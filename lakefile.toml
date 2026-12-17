@@ -1,0 +1,6 @@
+name = "apv-nissewaard"
+version = "0.1.0"
+defaultTargets = ["ApvNissewaard"]
+
+[[lean_lib]]
+name = "ApvNissewaard"
