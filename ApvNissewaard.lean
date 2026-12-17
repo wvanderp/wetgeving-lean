@@ -12,3 +12,4 @@ import ApvNissewaard.H2.Overlast
 import ApvNissewaard.H2.Dieren
 import ApvNissewaard.H2.HelingEnVuurwerk
 import ApvNissewaard.H2.Burgemeester
+import ApvNissewaard.H3.Vergunning

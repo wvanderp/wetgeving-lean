@@ -54,13 +54,13 @@ Er is (nog) geen afhankelijkheid van Mathlib.
 
 Hoofdstuk 1 bevat alle zeven geldende artikelen. Artikel 1:3 is vervallen.
 Hoofdstuk 2 bevat alle 88 geldende artikelen. Negentien artikelen zijn vervallen en 2:65 is gereserveerd.
+Hoofdstuk 3 bevat alle 23 geldende artikelen. Artikel 3:16 is gereserveerd.
 Zie de bevindingen voor [hoofdstuk 1](ApvNissewaard/H1/BEVINDINGEN_H1.md) en
-[hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md) en
+[hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md), [hoofdstuk 3](ApvNissewaard/H3/BEVINDINGEN_H3.md) en
 [COVERAGE.md](COVERAGE.md) voor de dekking per artikel.
 
 ## Mogelijke volgende stappen
 
 - Werk de externe definities uit aan de hand van [TODO.md](TODO.md).
-- Hoofdstuk 3 beoordelen tegen de vastgelegde artikeltekst.
 - Een echte kalender (datum + tijd, zomertijd volgens 2:29 lid 8).
 - Uitvoerbare beslisfuncties (`Decidable`), zodat je een concrete situatie kunt laten toetsen.

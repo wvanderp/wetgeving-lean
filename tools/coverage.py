@@ -29,7 +29,7 @@ def main():
     vervallen = {a["id"] for a in artikelen if a["vervallen"]}
     gereserveerd = {
         a["id"] for a in artikelen
-        if a["hoofdstuk"] == "2" and a["tekst"].strip().lower() == "[gereserveerd]"
+        if a["tekst"].strip().lower() == "[gereserveerd]"
     }
     actief = [a for a in artikelen if a["id"] not in vervallen | gereserveerd]
     done = [a for a in actief if a["id"] in found]

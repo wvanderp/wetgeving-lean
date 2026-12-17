@@ -7,3 +7,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [CVDR696526 versie 1, geldend op de peildatum](https://lokaleregelgeving.overheid.nl/CVDR696526/1)
 
 - [ ] APV 2:28b lid 1 a, 2:37b lid 3 b, 2:38 lid 5, 2:38a lid 5 en 2:39 lid 3 b → locatiegebonden activiteit- en gebruiksregels van het tijdelijke omgevingsplan. Selecteer de regeling en ruimtelijke besluiten die golden op 9 februari 2024.
+
+## Hoofdstuk 3
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 3:7 lid 1 k en 3:9 lid 1 g → [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1), toepasselijke locatiegebonden gebruiksregels en bij 3:7 ook de officieel bekendgemaakte ontwerpwijziging. Toelichting 3:2, 3:4 en 3:10 bespreekt oudere bestemmingsplannen; selecteer het ruimtelijk besluit per locatie.

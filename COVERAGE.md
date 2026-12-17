@@ -2,13 +2,13 @@
 
 _Gegenereerd door `tools/coverage.py`._
 
-**95 / 184** geldende artikelen hebben een formalisering (26 vervallen en 1 gereserveerde artikelen tellen niet mee).
+**118 / 183** geldende artikelen hebben een formalisering (26 vervallen en 2 gereserveerde artikelen tellen niet mee).
 
 | Hoofdstuk | Gedaan | Totaal |
 |---|---|---|
 | 1 | 7 | 7 |
 | 2 | 88 | 88 |
-| 3 | 0 | 24 |
+| 3 | 23 | 23 |
 | 4 | 0 | 24 |
 | 5 | 0 | 34 |
 | 6 | 0 | 7 |
@@ -112,30 +112,29 @@ _Gegenereerd door `tools/coverage.py`._
 | 2:77 | Cameratoezicht op openbare plaatsen | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 2:78 | Gebiedsontzeggingen | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 2:79 | Gedragsaanwijzing bij woonoverlast | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
-| 3:1 | Afbakening | ⬜ |
-| 3:2 | Definities | ⬜ |
-| 3:2a | Nadere regels | ⬜ |
-| 3:3 | Vergunning | ⬜ |
-| 3:4 | Concentratie seksinrichtingen | ⬜ |
-| 3:5 | Maximum aantal vergunningen | ⬜ |
-| 3:6 | Aanvraag | ⬜ |
-| 3:7 | Weigeringsgronden | ⬜ |
-| 3:8 | Eisen met betrekking tot de vergunning | ⬜ |
-| 3:8a | Sluiten van een seksinrichting | ⬜ |
-| 3:9 | Intrekkingsgronden | ⬜ |
-| 3:10 | Melding gewijzigde omstandigheden | ⬜ |
-| 3:11 | Verlenging vergunning | ⬜ |
-| 3:12 | Sluitingstijden seksinrichtingen; aanwezigheid; toegang | ⬜ |
-| 3:13 | Adverteren | ⬜ |
-| 3:14 | Leeftijd en verblijfstitel prostituees | ⬜ |
-| 3:15 | Bedrijfsplan | ⬜ |
-| 3:16 | Minimale verhuurperiode werkruimte | ⬜ |
-| 3:17 | Verdere verplichtingen van de exploitant en beheerder prostitutiebedrijf | ⬜ |
-| 3:18 | Raamprostitutie | ⬜ |
-| 3:19 | Straatprostitutie | ⬜ |
-| 3:20 | Handhaving straatprostitutie | ⬜ |
-| 3:21 | Verbodsbepalingen klanten | ⬜ |
-| 3:22 | Tentoonstellen, aanbieden en aanbrengen van erotisch – pornografische goederen, afbeeldingen en dergelijke | ⬜ |
+| 3:1 | Afbakening | ✅ `ApvNissewaard/H3/Begrippen.lean` |
+| 3:2 | Definities | ✅ `ApvNissewaard/H3/Begrippen.lean` |
+| 3:2a | Nadere regels | ✅ `ApvNissewaard/H3/Begrippen.lean` |
+| 3:3 | Vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:4 | Concentratie seksinrichtingen | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:5 | Maximum aantal vergunningen | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:6 | Aanvraag | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:7 | Weigeringsgronden | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:8 | Eisen met betrekking tot de vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:8a | Sluiten van een seksinrichting | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:9 | Intrekkingsgronden | ✅ `ApvNissewaard/H3/Vergunning.lean`, `ApvNissewaard/H3/Verwijzingen.lean` |
+| 3:10 | Melding gewijzigde omstandigheden | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:11 | Verlenging vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:12 | Sluitingstijden seksinrichtingen; aanwezigheid; toegang | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:13 | Adverteren | ✅ `ApvNissewaard/H3/Uitoefening.lean`, `ApvNissewaard/H3/Vergunning.lean` |
+| 3:14 | Leeftijd en verblijfstitel prostituees | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:15 | Bedrijfsplan | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:17 | Verdere verplichtingen van de exploitant en beheerder prostitutiebedrijf | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:18 | Raamprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:19 | Straatprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:20 | Handhaving straatprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:21 | Verbodsbepalingen klanten | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:22 | Tentoonstellen, aanbieden en aanbrengen van erotisch – pornografische goederen, afbeeldingen en dergelijke | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
 | 4:1 | Definities | ⬜ |
 | 4:2 | Aanwijzing collectieve festiviteiten | ⬜ |
 | 4:3 | Melding incidentele activiteiten | ⬜ |

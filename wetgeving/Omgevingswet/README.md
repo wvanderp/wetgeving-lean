@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0037885/2024-02-09)
 
 - [ ] APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4 → bijlage (beperkingengebied, weg en waterstaatswerk) en regels krachtens de wet. 2:14 lid 3 en 2:21 lid 2 → zorgplichten en hoofdstuk 10 (gedoogplichten). 2:28b lid 1 a, 2:37b lid 3 b, 2:38 lid 5, 2:38a lid 5 en 2:39 lid 3 b → art. 2.4 en toepasselijk omgevingsplan.
+
+## Hoofdstuk 3
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 3:7 lid 1 k en 3:9 lid 1 g → art. 2.4 (omgevingsplan) en art. 16.30 (voorbereiding) met de toepasselijke bekendmakingsregels. Volg het overgangsrecht voor het tijdelijke omgevingsplan en de oudere bestemmingsplannen in de toelichting 3:2, 3:4 en 3:10.

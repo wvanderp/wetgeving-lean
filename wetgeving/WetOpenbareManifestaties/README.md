@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0004318/2024-02-09)
 
 - [ ] APV 2:1 lid 5, 2:3 lid 1 en 2:24 lid 1 e → art. 1–5, met name samenkomsten in art. 3 lid 1 en kennisgeving art. 4. Toelichting 2:3 en 2:77 → ook beperkingsgronden, voorschriften en beëindiging in art. 2, 5–9 en 11.
+
+## Hoofdstuk 3
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 3:18 a, 3:19 en 3:21 lid 2 → via APV 1:1 art. 1 leden 1–2 (openbare plaats). Volg art. 6 lid 2 Grondwet voor de uitzondering.

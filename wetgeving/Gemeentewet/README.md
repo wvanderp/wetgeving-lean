@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0005416/2024-02-09)
 
 - [ ] APV 2:10 lid 7 en 2:33 → art. 174; 2:24 lid 1 c → art. 160 lid 1 g; 2:41 lid 1 → art. 174a; 2:75 → art. 154a; 2:76 → art. 151b; 2:77 → art. 151c; 2:79 → art. 151d. Toelichting 2:1, 2:3, 2:6, 2:9, 2:15, 2:25, 2:29–2:33, 2:41, 2:44, 2:46, 2:48, 2:57, 2:60 en 2:71 → verordenende bevoegdheid, toezicht en handhaving, waaronder art. 149, 156, 172 en 174.
+
+## Hoofdstuk 3
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 3:2 ‘bevoegd bestuursorgaan’ → art. 174, leden 1 en 3 (voor publiek openstaand gebouw en bijbehorend erf). Toelichting 3:2 → art. 160 lid 1 b en 168 lid 1 (uitvoering en mandaat).

@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0002448/2024-02-09)
 
 - [ ] APV Toelichting bij 2:3 en APV-termijnen in hoofdstuk 2 → art. 1–3, erkende feestdagen en berekening van termijnen.
+
+## Hoofdstuk 3
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 3:3 lid 3 en 3:11 lid 2 → art. 1–3 via art. 145 Gemeentewet. Onderzoek afzonderlijk de werking voor de terugrekenende aanvraaggrens.
