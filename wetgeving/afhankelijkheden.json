@@ -1,0 +1,4446 @@
+{
+ "regelingen": {
+  "APVBijlage1": {
+   "map": "APVBijlage1",
+   "naam": "APV Nissewaard, bijlage 1",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1"
+   ],
+   "apvHoofdstukken": [
+    "1"
+   ]
+  },
+  "APVHoofdstuk3": {
+   "map": "APVHoofdstuk3",
+   "naam": "APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 3",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:1",
+    "3:18",
+    "3:19",
+    "3:2",
+    "3:20",
+    "3:21",
+    "3:22",
+    "3:7",
+    "3:8a"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "APVHoofdstuk4": {
+   "map": "APVHoofdstuk4",
+   "naam": "APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 4",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:2",
+    "4:1",
+    "4:11",
+    "4:13",
+    "4:15",
+    "4:18",
+    "4:5",
+    "4:6b",
+    "4:7",
+    "4:9",
+    "6:1"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "APVHoofdstuk5": {
+   "map": "APVHoofdstuk5",
+   "naam": "APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:11",
+    "5:12",
+    "5:14",
+    "5:17",
+    "5:18",
+    "5:19",
+    "5:2",
+    "5:20",
+    "5:22",
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:31",
+    "5:32",
+    "5:33",
+    "5:34",
+    "5:36",
+    "5:6",
+    "5:7",
+    "5:9"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "APVHoofdstuk6": {
+   "map": "APVHoofdstuk6",
+   "naam": "APV Nissewaard, interne verwijzingen bij hoofdstuk 6",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:4",
+    "6:1",
+    "6:3",
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "APVNissewaard2016": {
+   "map": "APVNissewaard2016",
+   "naam": "Algemene plaatselijke verordening Nissewaard 2016",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:4",
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "AVG": {
+   "map": "AVG",
+   "naam": "Verordening (EU) 2016/679, Algemene verordening gegevensbescherming",
+   "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+   "id": "CELEX:32016R0679",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:17"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "AanpakWoonoverlastNissewaard": {
+   "map": "AanpakWoonoverlastNissewaard",
+   "naam": "Beleidsregels gedragsaanwijzing ernstige woonoverlast",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR489221/1",
+   "id": "CVDR489221",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:79"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "AanplakbordenNissewaard": {
+   "map": "AanplakbordenNissewaard",
+   "naam": "Aanwijzingsbesluit aanplakborden",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "AanwijzingMensenhandel": {
+   "map": "AanwijzingMensenhandel",
+   "naam": "Aanwijzing mensenhandel",
+   "bron": "https://zoek.officielebekendmakingen.nl/stcrt-2013-16816.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:17"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "AanwijzingsbesluitStandplaatsenNissewaard": {
+   "map": "AanwijzingsbesluitStandplaatsenNissewaard",
+   "naam": "Aanwijzingsbesluit Standplaatsen Nissewaard",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "ActiviteitenbesluitMilieubeheer": {
+   "map": "ActiviteitenbesluitMilieubeheer",
+   "naam": "Activiteitenbesluit milieubeheer",
+   "bron": "https://wetten.overheid.nl/BWBR0022762/2023-12-31",
+   "id": "BWBR0022762",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:29",
+    "4:1",
+    "4:15",
+    "4:2",
+    "4:3",
+    "4:5"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4"
+   ]
+  },
+  "AfwijkendeSluitingstijdenNissewaard2020": {
+   "map": "AfwijkendeSluitingstijdenNissewaard2020",
+   "naam": "Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "Alcoholbesluit": {
+   "map": "Alcoholbesluit",
+   "naam": "Alcoholbesluit",
+   "bron": "https://wetten.overheid.nl/BWBR0044984/2024-02-09",
+   "id": "BWBR0044984",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28d"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "Alcoholwet": {
+   "map": "Alcoholwet",
+   "naam": "Alcoholwet (voorheen Drank- en Horecawet)",
+   "bron": "https://wetten.overheid.nl/BWBR0002458/2024-02-09",
+   "id": "BWBR0002458",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:5",
+    "2:34a",
+    "2:34c",
+    "2:38a",
+    "2:48",
+    "3:2",
+    "3:7"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "AlgemeneTermijnenwet": {
+   "map": "AlgemeneTermijnenwet",
+   "naam": "Algemene termijnenwet",
+   "bron": "https://wetten.overheid.nl/BWBR0002448/2024-02-09",
+   "id": "BWBR0002448",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:3",
+    "3:11",
+    "3:3",
+    "4:2",
+    "4:3",
+    "5:13",
+    "5:24",
+    "5:8"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "AlgemeneWetBestuursrecht": {
+   "map": "AlgemeneWetBestuursrecht",
+   "naam": "Algemene wet bestuursrecht",
+   "bron": "https://wetten.overheid.nl/BWBR0005537/2024-02-09",
+   "id": "BWBR0005537",
+   "leanModules": [
+    "wetgeving.AlgemeneWetBestuursrecht.H01.Begrippen",
+    "wetgeving.AlgemeneWetBestuursrecht.H04.Aanvraag",
+    "wetgeving.AlgemeneWetBestuursrecht.H04.BeschikkingVanRechtswege",
+    "wetgeving.AlgemeneWetBestuursrecht.H04.Beslistermijn"
+   ],
+   "leanArtikelen": [
+    "1:1",
+    "1:3",
+    "4:13",
+    "4:14",
+    "4:15",
+    "4:20a",
+    "4:20b",
+    "4:20c",
+    "4:20d",
+    "4:20e",
+    "4:20f",
+    "4:5"
+   ],
+   "apvArtikelen": [
+    "1:2",
+    "1:3",
+    "1:6",
+    "2:10",
+    "2:25",
+    "2:28",
+    "2:29",
+    "2:37b",
+    "2:38a",
+    "2:39",
+    "2:64",
+    "2:67",
+    "2:72",
+    "2:73a",
+    "2:78",
+    "2:79",
+    "3:3",
+    "4:11",
+    "4:12",
+    "4:13",
+    "4:15",
+    "4:2",
+    "4:5",
+    "5:13",
+    "5:18",
+    "5:2",
+    "5:27",
+    "5:3",
+    "5:34",
+    "5:36",
+    "5:6",
+    "5:7",
+    "5:8",
+    "6:2",
+    "6:3",
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "toelichting"
+   ]
+  },
+  "AlgemeneWetInzakeRijksbelastingen": {
+   "map": "AlgemeneWetInzakeRijksbelastingen",
+   "naam": "Algemene wet inzake rijksbelastingen",
+   "bron": "https://wetten.overheid.nl/BWBR0002320/2024-02-09",
+   "id": "BWBR0002320",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:17",
+    "3:7"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "AlgemeneWetOpHetBinnentreden": {
+   "map": "AlgemeneWetOpHetBinnentreden",
+   "naam": "Algemene wet op het binnentreden",
+   "bron": "https://wetten.overheid.nl/BWBR0006763/2024-02-09",
+   "id": "BWBR0006763",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:66",
+    "6:3"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "6"
+   ]
+  },
+  "Arbeidsomstandighedenwet": {
+   "map": "Arbeidsomstandighedenwet",
+   "naam": "Arbeidsomstandighedenwet",
+   "bron": "https://wetten.overheid.nl/BWBR0010346/2024-02-09",
+   "id": "BWBR0010346",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:15"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "BegrippenHoofdstuk5": {
+   "map": "BegrippenHoofdstuk5",
+   "naam": "Dossierbegrippen bij APV-hoofdstuk 5",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:13",
+    "5:14",
+    "5:17",
+    "5:18",
+    "5:2",
+    "5:22",
+    "5:24",
+    "5:31",
+    "5:32",
+    "5:33",
+    "5:34",
+    "5:35",
+    "5:37",
+    "5:4",
+    "5:5",
+    "5:6",
+    "5:8",
+    "5:9"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "BeheersverordeningBegraafplaatsenNissewaard": {
+   "map": "BeheersverordeningBegraafplaatsenNissewaard",
+   "naam": "Beheersverordening gemeentelijke begraafplaatsen Nissewaard 2016",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:36"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Bekendmakingswet": {
+   "map": "Bekendmakingswet",
+   "naam": "Bekendmakingswet",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:6"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "BeleidSluitingstijdenNissewaard": {
+   "map": "BeleidSluitingstijdenNissewaard",
+   "naam": "Beleid sluitingstijden openbare inrichtingen Nissewaard",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR427013/1",
+   "id": "CVDR427013",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:29"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "BelemmeringenwetPrivaatrecht": {
+   "map": "BelemmeringenwetPrivaatrecht",
+   "naam": "Belemmeringenwet Privaatrecht",
+   "bron": "https://wetten.overheid.nl/BWBR0001936/2023-12-31",
+   "id": "BWBR0001936",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:21"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "BeoordelingObjectenLangsAutosnelwegen": {
+   "map": "BeoordelingObjectenLangsAutosnelwegen",
+   "naam": "Beoordeling van objecten langs auto(snel)wegen",
+   "bron": "https://open.rijkswaterstaat.nl/open-overheid/onderzoeksrapporten/%4031753/beoordeling-objecten-langs-auto-snel/",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:15"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "BesluitActiviteitenLeefomgeving": {
+   "map": "BesluitActiviteitenLeefomgeving",
+   "naam": "Besluit activiteiten leefomgeving",
+   "bron": "https://wetten.overheid.nl/BWBR0041330/2024-02-09",
+   "id": "BWBR0041330",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:11",
+    "4:13",
+    "4:6",
+    "5:20",
+    "5:24",
+    "5:25",
+    "5:32",
+    "5:34",
+    "5:5"
+   ],
+   "apvHoofdstukken": [
+    "4",
+    "5"
+   ]
+  },
+  "BesluitAdministratieveBepalingenScheepvaartverkeer": {
+   "map": "BesluitAdministratieveBepalingenScheepvaartverkeer",
+   "naam": "Besluit administratieve bepalingen scheepvaartverkeer",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "BesluitBeheerAutowrakken": {
+   "map": "BesluitBeheerAutowrakken",
+   "naam": "Besluit beheer autowrakken",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:4",
+    "5:5"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "BesluitBibob": {
+   "map": "BesluitBibob",
+   "naam": "Besluit Bibob",
+   "bron": "https://zoek.officielebekendmakingen.nl/stb-2020-279.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [],
+   "apvHoofdstukken": [
+    "toelichting"
+   ]
+  },
+  "BesluitBouwwerkenLeefomgeving": {
+   "map": "BesluitBouwwerkenLeefomgeving",
+   "naam": "Besluit bouwwerken leefomgeving",
+   "bron": "https://wetten.overheid.nl/BWBR0041297/2024-02-09",
+   "id": "BWBR0041297",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "4:9",
+    "5:22",
+    "5:25",
+    "5:9"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "4",
+    "5"
+   ]
+  },
+  "BesluitBuitengewoonOpsporingsambtenaar": {
+   "map": "BesluitBuitengewoonOpsporingsambtenaar",
+   "naam": "Besluit buitengewoon opsporingsambtenaar",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:2",
+    "6:3"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "BesluitGeluidhinder": {
+   "map": "BesluitGeluidhinder",
+   "naam": "Besluit geluidhinder",
+   "bron": "https://wetten.overheid.nl/BWBR0020445/2023-12-31",
+   "id": "BWBR0020445",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:5"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "BesluitGeluidproduktieSportmotoren": {
+   "map": "BesluitGeluidproduktieSportmotoren",
+   "naam": "Besluit geluidproduktie sportmotoren",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:32"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "BesluitGlastuinbouw": {
+   "map": "BesluitGlastuinbouw",
+   "naam": "Besluit glastuinbouw",
+   "bron": "https://wetten.overheid.nl/BWBR0013430",
+   "id": "BWBR0013430",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:3"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "BesluitLandbouwMilieubeheer": {
+   "map": "BesluitLandbouwMilieubeheer",
+   "naam": "Besluit landbouw milieubeheer",
+   "bron": "https://zoek.officielebekendmakingen.nl/stb-2006-390.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:3"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "BesluitOmgevingsrecht": {
+   "map": "BesluitOmgevingsrecht",
+   "naam": "Besluit omgevingsrecht",
+   "bron": "https://wetten.overheid.nl/BWBR0027464/2023-12-31",
+   "id": "BWBR0027464",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:25",
+    "4:11"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4"
+   ]
+  },
+  "BesluitOpDeLijkbezorging": {
+   "map": "BesluitOpDeLijkbezorging",
+   "naam": "Besluit op de lijkbezorging",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:35",
+    "5:36"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "BesluitVoertuigen": {
+   "map": "BesluitVoertuigen",
+   "naam": "Besluit voertuigen",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:4"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Binnenvaartpolitiereglement": {
+   "map": "Binnenvaartpolitiereglement",
+   "naam": "Binnenvaartpolitiereglement",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:30"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Binnenvaartwet": {
+   "map": "Binnenvaartwet",
+   "naam": "Binnenvaartwet",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Boswet": {
+   "map": "Boswet",
+   "naam": "Boswet",
+   "bron": "https://wetten.overheid.nl/BWBR0002357/2016-12-31",
+   "id": "BWBR0002357",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:11"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "Bouwbesluit2012": {
+   "map": "Bouwbesluit2012",
+   "naam": "Bouwbesluit 2012",
+   "bron": "https://wetten.overheid.nl/BWBR0030461/2023-12-31",
+   "id": "BWBR0030461",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:37a",
+    "2:79",
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "5"
+   ]
+  },
+  "BouwverordeningNissewaard": {
+   "map": "BouwverordeningNissewaard",
+   "naam": "Bouwverordening gemeente Nissewaard 2016",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR395246/1",
+   "id": "CVDR395246",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1"
+   ],
+   "apvHoofdstukken": [
+    "1"
+   ]
+  },
+  "BurgerlijkWetboek": {
+   "map": "BurgerlijkWetboek",
+   "naam": "Burgerlijk Wetboek",
+   "bron": "https://wetten.overheid.nl/BWBR0005288/2024-02-09",
+   "id": "BWBR0005288",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "3:17",
+    "3:22",
+    "3:6",
+    "3:7",
+    "4:11",
+    "4:15",
+    "4:18",
+    "4:9a",
+    "5:13",
+    "5:19",
+    "5:25",
+    "5:33"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "CameratoezichtNissewaard": {
+   "map": "CameratoezichtNissewaard",
+   "naam": "Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "CollecteroosterCBF": {
+   "map": "CollecteroosterCBF",
+   "naam": "Landelijk collecterooster CBF",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:13"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "CollectieveFestiviteitenNissewaard": {
+   "map": "CollectieveFestiviteitenNissewaard",
+   "naam": "Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024",
+   "bron": "https://zoek.officielebekendmakingen.nl/gmb-2023-496036.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:2",
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "4",
+    "6"
+   ]
+  },
+  "Dienstenrichtlijn": {
+   "map": "Dienstenrichtlijn",
+   "naam": "Dienstenrichtlijn (2006/123/EG)",
+   "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX%3A32006L0123",
+   "id": "CELEX%3A32006L0123",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:2",
+    "1:4",
+    "1:7",
+    "1:8",
+    "2:39",
+    "2:40",
+    "3:3",
+    "5:15",
+    "5:17",
+    "5:18",
+    "5:23"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3",
+    "5"
+   ]
+  },
+  "Dienstenwet": {
+   "map": "Dienstenwet",
+   "naam": "Dienstenwet",
+   "bron": "https://wetten.overheid.nl/BWBR0026759/2024-02-09",
+   "id": "BWBR0026759",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:3",
+    "5:15",
+    "5:18",
+    "5:23"
+   ],
+   "apvHoofdstukken": [
+    "3",
+    "5"
+   ]
+  },
+  "EVRM": {
+   "map": "EVRM",
+   "naam": "Europees Verdrag voor de Rechten van de Mens",
+   "bron": "https://wetten.overheid.nl/BWBV0001000",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "2:24",
+    "2:42",
+    "2:43",
+    "2:50",
+    "4:15",
+    "5:7",
+    "6:1",
+    "6:3"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  "FloraEnFaunawet": {
+   "map": "FloraEnFaunawet",
+   "naam": "Flora- en faunawet",
+   "bron": "https://wetten.overheid.nl/BWBR0009640/2016-12-31",
+   "id": "BWBR0009640",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:60",
+    "4:11"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4"
+   ]
+  },
+  "Gebruiksbesluit": {
+   "map": "Gebruiksbesluit",
+   "naam": "Besluit brandveilig gebruik bouwwerken",
+   "bron": "https://wetten.overheid.nl/BWBR0023931/2024-02-09",
+   "id": "BWBR0023931",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:25"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "GelijkstellingFeestdagen2022": {
+   "map": "GelijkstellingFeestdagen2022",
+   "naam": "Besluit gelijkstelling feestdagen van 8 maart 2022",
+   "bron": "https://zoek.officielebekendmakingen.nl/stcrt-2022-7812.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:3",
+    "5:8"
+   ],
+   "apvHoofdstukken": [
+    "4",
+    "5"
+   ]
+  },
+  "Gemeentewet": {
+   "map": "Gemeentewet",
+   "naam": "Gemeentewet",
+   "bron": "https://wetten.overheid.nl/BWBR0005416/2024-02-09",
+   "id": "BWBR0005416",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "1:2",
+    "2:1",
+    "2:10",
+    "2:15",
+    "2:24",
+    "2:25",
+    "2:29",
+    "2:3",
+    "2:33",
+    "2:41",
+    "2:44",
+    "2:46",
+    "2:48",
+    "2:57",
+    "2:6",
+    "2:60",
+    "2:71",
+    "2:75",
+    "2:76",
+    "2:77",
+    "2:79",
+    "2:9",
+    "3:2",
+    "4:2",
+    "4:3",
+    "4:7",
+    "5:13",
+    "5:14",
+    "5:17",
+    "5:22",
+    "5:24",
+    "5:25",
+    "6:1",
+    "6:2",
+    "6:3",
+    "6:5",
+    "6:6"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  "Grondwet": {
+   "map": "Grondwet",
+   "naam": "Grondwet",
+   "bron": "https://wetten.overheid.nl/BWBR0001840/2024-02-09",
+   "id": "BWBR0001840",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:10",
+    "2:24",
+    "2:3",
+    "2:42",
+    "2:6",
+    "2:9",
+    "3:15",
+    "3:22",
+    "4:15",
+    "5:13",
+    "5:14",
+    "5:15",
+    "5:17",
+    "5:36",
+    "5:7",
+    "6:3"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  "Handelsregisterwet2007": {
+   "map": "Handelsregisterwet2007",
+   "naam": "Handelsregisterwet 2007",
+   "bron": "https://wetten.overheid.nl/BWBR0021777/2024-02-09",
+   "id": "BWBR0021777",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28a",
+    "2:38a",
+    "3:6"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3"
+   ]
+  },
+  "HerzieneRijnvaartakte": {
+   "map": "HerzieneRijnvaartakte",
+   "naam": "Herziene Rijnvaartakte",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "HondenlosloopgebiedenNissewaard": {
+   "map": "HondenlosloopgebiedenNissewaard",
+   "naam": "Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "Huisvestingswet": {
+   "map": "Huisvestingswet",
+   "naam": "Huisvestingswet en opvolgend huisvestingsrecht",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "HygienerichtlijnSeksbedrijven": {
+   "map": "HygienerichtlijnSeksbedrijven",
+   "naam": "Hygiënerichtlijn voor seksbedrijven en sekswerkers",
+   "bron": "https://www.rivm.nl/hygienerichtlijnen/seksbedrijven-sekswerkers",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:15"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "IVBPR": {
+   "map": "IVBPR",
+   "naam": "Internationaal Verdrag inzake burgerrechten en politieke rechten",
+   "bron": "https://wetten.overheid.nl/BWBV0001017",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "2:42",
+    "4:15",
+    "5:7"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "4",
+    "5"
+   ]
+  },
+  "InvoeringsbesluitOmgevingswet": {
+   "map": "InvoeringsbesluitOmgevingswet",
+   "naam": "Invoeringsbesluit Omgevingswet",
+   "bron": "https://zoek.officielebekendmakingen.nl/stb-2020-400.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:13",
+    "4:2",
+    "4:6"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "InvoeringswetOmgevingswet": {
+   "map": "InvoeringswetOmgevingswet",
+   "naam": "Invoeringswet Omgevingswet",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:18",
+    "5:23"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "KaderrichtlijnAfvalstoffen": {
+   "map": "KaderrichtlijnAfvalstoffen",
+   "naam": "Kaderrichtlijn afvalstoffen",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:4",
+    "5:5"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "LegitimatiebewijsToezichthoudersAwb": {
+   "map": "LegitimatiebewijsToezichthoudersAwb",
+   "naam": "Regeling model legitimatiebewijs toezichthouders Awb",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:12",
+    "6:2"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "Maasverdrag": {
+   "map": "Maasverdrag",
+   "naam": "Verdragen inzake de Maas",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "MarktverordeningNissewaard": {
+   "map": "MarktverordeningNissewaard",
+   "naam": "Marktverordening Nissewaard 2015",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:14",
+    "5:17",
+    "5:22"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "ModelBouwverordeningVNG": {
+   "map": "ModelBouwverordeningVNG",
+   "naam": "Model-bouwverordening VNG",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:9"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "NadereRegelsOpenbarePlaats": {
+   "map": "NadereRegelsOpenbarePlaats",
+   "naam": "Nadere regels plaatsing voorwerpen op of aan de openbare plaats",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR448079/1",
+   "id": "CVDR448079",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:10"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "NadereRegelsStandplaatsenNissewaard": {
+   "map": "NadereRegelsStandplaatsenNissewaard",
+   "naam": "Nadere regels standplaatsen Nissewaard 2023",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:18",
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "5",
+    "6"
+   ]
+  },
+  "Natuurbeschermingswet1998": {
+   "map": "Natuurbeschermingswet1998",
+   "naam": "Natuurbeschermingswet 1998",
+   "bron": "https://wetten.overheid.nl/BWBR0010603/2016-12-31",
+   "id": "BWBR0010603",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:11"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "OmgevingsplanNissewaard": {
+   "map": "OmgevingsplanNissewaard",
+   "naam": "Omgevingsplan gemeente Nissewaard",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR696526/1",
+   "id": "CVDR696526",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28b",
+    "2:37b",
+    "2:38",
+    "2:38a",
+    "2:39",
+    "3:7",
+    "3:9",
+    "4:13",
+    "4:18",
+    "4:2",
+    "4:5",
+    "4:6",
+    "4:6a",
+    "5:18",
+    "5:23"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "Omgevingswet": {
+   "map": "Omgevingswet",
+   "naam": "Omgevingswet",
+   "bron": "https://wetten.overheid.nl/BWBR0037885/2024-02-09",
+   "id": "BWBR0037885",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "1:2",
+    "1:4",
+    "1:5",
+    "1:6",
+    "2:10",
+    "2:11",
+    "2:12",
+    "2:14",
+    "2:21",
+    "2:28b",
+    "2:37b",
+    "2:38",
+    "2:38a",
+    "2:39",
+    "2:46",
+    "2:64",
+    "3:7",
+    "3:9",
+    "4:1",
+    "4:11",
+    "4:13",
+    "4:18",
+    "4:5",
+    "4:6",
+    "4:6a",
+    "5:18",
+    "5:20",
+    "5:23",
+    "5:24",
+    "5:25",
+    "5:30",
+    "5:32",
+    "5:34",
+    "5:5",
+    "6:1"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  "Opiumwet": {
+   "map": "Opiumwet",
+   "naam": "Opiumwet",
+   "bron": "https://wetten.overheid.nl/BWBR0001941/2024-02-09",
+   "id": "BWBR0001941",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28b",
+    "2:30",
+    "2:41",
+    "2:74",
+    "2:74c",
+    "3:7"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3"
+   ]
+  },
+  "ParkeerexcessenGroteVoertuigenNissewaard": {
+   "map": "ParkeerexcessenGroteVoertuigenNissewaard",
+   "naam": "Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "Politiewet2012": {
+   "map": "Politiewet2012",
+   "naam": "Politiewet 2012 en historische Politiewet 1993",
+   "bron": "https://wetten.overheid.nl/BWBR0031788/2024-02-09",
+   "id": "BWBR0031788",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:1",
+    "2:48",
+    "2:74b",
+    "3:20",
+    "5:13",
+    "5:33",
+    "6:2",
+    "6:3"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "5",
+    "6"
+   ]
+  },
+  "RVV1990": {
+   "map": "RVV1990",
+   "naam": "Reglement verkeersregels en verkeerstekens 1990",
+   "bron": "https://wetten.overheid.nl/BWBR0004825/2024-02-09",
+   "id": "BWBR0004825",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "4:13",
+    "4:6b",
+    "4:6c",
+    "4:7",
+    "5:10",
+    "5:11",
+    "5:2",
+    "5:32",
+    "5:33",
+    "5:8a"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "4",
+    "5"
+   ]
+  },
+  "RegelingAanwijzingConsumentenvuurwerk": {
+   "map": "RegelingAanwijzingConsumentenvuurwerk",
+   "naam": "Regeling aanwijzing consumenten- en theatervuurwerk",
+   "bron": "https://wetten.overheid.nl/BWBR0027932/2024-02-09",
+   "id": "BWBR0027932",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:71"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "RegelingOmgevingsrecht": {
+   "map": "RegelingOmgevingsrecht",
+   "naam": "Regeling omgevingsrecht",
+   "bron": "https://wetten.overheid.nl/BWBR0027471/2023-12-31",
+   "id": "BWBR0027471",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:11",
+    "4:11"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4"
+   ]
+  },
+  "RegelingOptischeEnGeluidssignalen2009": {
+   "map": "RegelingOptischeEnGeluidssignalen2009",
+   "naam": "Regeling optische en geluidssignalen 2009",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:33"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "RegelingVoertuigen": {
+   "map": "RegelingVoertuigen",
+   "naam": "Regeling voertuigen",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:4"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "RichtlijnAutowrakken": {
+   "map": "RichtlijnAutowrakken",
+   "naam": "Richtlijn 2000/53/EG betreffende autowrakken",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:5"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "RichtlijnLichthinder": {
+   "map": "RichtlijnLichthinder",
+   "naam": "NSVV Richtlijn Lichthinder",
+   "bron": "https://www.nsvv.nl/publicaties/nsvv-richtlijn-lichthinder-2020/",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:15"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "Rijnvaartpolitiereglement1995": {
+   "map": "Rijnvaartpolitiereglement1995",
+   "naam": "Rijnvaartpolitiereglement 1995",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Scheepvaartverkeerswet": {
+   "map": "Scheepvaartverkeerswet",
+   "naam": "Scheepvaartverkeerswet",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Scheldeverdrag": {
+   "map": "Scheldeverdrag",
+   "naam": "Verdragen inzake de Schelde",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "TelecommunicatieverordeningNissewaard": {
+   "map": "TelecommunicatieverordeningNissewaard",
+   "naam": "Telecommunicatieverordening Nissewaard",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR406428/1",
+   "id": "CVDR406428",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:11",
+    "5:24"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "5"
+   ]
+  },
+  "Telecommunicatiewet": {
+   "map": "Telecommunicatiewet",
+   "naam": "Telecommunicatiewet",
+   "bron": "https://wetten.overheid.nl/BWBR0009950/2024-02-09",
+   "id": "BWBR0009950",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:11",
+    "5:24"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "5"
+   ]
+  },
+  "ToezichthoudersNissewaard": {
+   "map": "ToezichthoudersNissewaard",
+   "naam": "Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:11",
+    "5:14",
+    "6:2",
+    "6:3",
+    "6:5"
+   ],
+   "apvHoofdstukken": [
+    "6"
+   ]
+  },
+  "UitvoeringHoofdstuk3Nissewaard": {
+   "map": "UitvoeringHoofdstuk3Nissewaard",
+   "naam": "Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:12",
+    "3:17",
+    "3:2",
+    "3:20",
+    "3:2a",
+    "3:3",
+    "3:4",
+    "3:5",
+    "3:6",
+    "6:2"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "UitvoeringHoofdstuk4Nissewaard": {
+   "map": "UitvoeringHoofdstuk4Nissewaard",
+   "naam": "Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:10",
+    "4:11",
+    "4:13",
+    "4:19",
+    "4:2",
+    "4:3",
+    "4:7"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "UitvoeringHoofdstuk5Nissewaard": {
+   "map": "UitvoeringHoofdstuk5Nissewaard",
+   "naam": "Uitvoeringsbesluiten bij APV-hoofdstuk 5",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:10",
+    "5:12",
+    "5:18",
+    "5:25",
+    "5:3",
+    "5:32",
+    "5:33",
+    "5:36",
+    "5:6",
+    "5:8",
+    "5:8a"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "UitvoeringsbesluitArt437": {
+   "map": "UitvoeringsbesluitArt437",
+   "naam": "Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht",
+   "bron": "https://zoek.officielebekendmakingen.nl/stb-1992-36.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:32",
+    "2:66",
+    "2:67",
+    "2:68"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "UitvoeringsbesluitBegraafplaatsenNissewaard": {
+   "map": "UitvoeringsbesluitBegraafplaatsenNissewaard",
+   "naam": "Uitvoeringsbesluit gemeentelijke begraafplaatsen Nissewaard",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:36"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "VaststellingsbesluitBinnenvaartpolitiereglement": {
+   "map": "VaststellingsbesluitBinnenvaartpolitiereglement",
+   "naam": "Vaststellingsbesluit Binnenvaartpolitiereglement",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:30"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "VeiligheidsbesluitElektrischeSchrikdraden": {
+   "map": "VeiligheidsbesluitElektrischeSchrikdraden",
+   "naam": "Veiligheidsbesluit Elektrische Schrikdraden",
+   "bron": "https://wetten.overheid.nl/zoeken",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:19"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "VerklaringBetalingsgedrag": {
+   "map": "VerklaringBetalingsgedrag",
+   "naam": "Verklaring betalingsgedrag nakoming fiscale verplichtingen",
+   "bron": "https://www.belastingdienst.nl/wps/wcm/connect/nl/betalenenontvangen/content/verklaring-betalingsgedrag-nakoming-fiscale-verplichtingen",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:6"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "VerordeningCE": {
+   "map": "VerordeningCE",
+   "naam": "Verordening (EG) nr. 765/2008",
+   "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02008R0765-20210716",
+   "id": "CELEX:02008R0765",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:15"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "VerordeningMedischeHulpmiddelen": {
+   "map": "VerordeningMedischeHulpmiddelen",
+   "naam": "Verordening (EU) 2017/745 betreffende medische hulpmiddelen",
+   "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R0745-20230320",
+   "id": "CELEX:02017R0745",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:15"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "VerordeningNautischBeheerZuidHolland2022": {
+   "map": "VerordeningNautischBeheerZuidHolland2022",
+   "naam": "Verordening nautisch beheer Zuid-Holland 2022",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR703364/1",
+   "id": "CVDR703364",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:23"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "VerordeningSpeelautomatenhal": {
+   "map": "VerordeningSpeelautomatenhal",
+   "naam": "Verordening speelautomatenhal",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR398791/1",
+   "id": "CVDR398791",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:39"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "Vreemdelingenbesluit2000": {
+   "map": "Vreemdelingenbesluit2000",
+   "naam": "Vreemdelingenbesluit 2000",
+   "bron": "https://wetten.overheid.nl/BWBR0011825/2024-02-09",
+   "id": "BWBR0011825",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:8",
+    "3:14",
+    "3:6",
+    "3:7"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "3"
+   ]
+  },
+  "Vreemdelingenwet2000": {
+   "map": "Vreemdelingenwet2000",
+   "naam": "Vreemdelingenwet 2000",
+   "bron": "https://wetten.overheid.nl/BWBR0011823/2024-02-09",
+   "id": "BWBR0011823",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:8",
+    "2:28a",
+    "2:28b",
+    "3:14",
+    "3:6",
+    "3:7"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "Vuurwerkbesluit": {
+   "map": "Vuurwerkbesluit",
+   "naam": "Vuurwerkbesluit",
+   "bron": "https://wetten.overheid.nl/BWBR0013360/2024-02-09",
+   "id": "BWBR0013360",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:71",
+    "2:73",
+    "4:6"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4"
+   ]
+  },
+  "VuurwerkbesluitWetMilieugevaarlijkeStoffen": {
+   "map": "VuurwerkbesluitWetMilieugevaarlijkeStoffen",
+   "naam": "Vuurwerkbesluit Wet milieugevaarlijke stoffen",
+   "bron": "https://zoek.officielebekendmakingen.nl/stb-2002-33.html",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:71"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WarenwetbesluitSpeelgoed": {
+   "map": "WarenwetbesluitSpeelgoed",
+   "naam": "Warenwetbesluit speelgoed en opvolgend Warenwetbesluit speelgoed 2011",
+   "bron": "https://wetten.overheid.nl/BWBR0029963/2024-02-09",
+   "id": "BWBR0029963",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:71"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WaterschapsverordeningHollandseDelta": {
+   "map": "WaterschapsverordeningHollandseDelta",
+   "naam": "Waterschapsverordening Hollandse Delta",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR706094/2",
+   "id": "CVDR706094",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:10",
+    "2:11",
+    "2:12",
+    "2:46",
+    "2:64",
+    "5:24",
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "5"
+   ]
+  },
+  "Waterschapswet": {
+   "map": "Waterschapswet",
+   "naam": "Waterschapswet",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Waterstaatswet1900": {
+   "map": "Waterstaatswet1900",
+   "naam": "Waterstaatswet 1900",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Waterwet": {
+   "map": "Waterwet",
+   "naam": "Waterwet",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "Wegenverkeerswet1994": {
+   "map": "Wegenverkeerswet1994",
+   "naam": "Wegenverkeerswet 1994",
+   "bron": "https://wetten.overheid.nl/BWBR0006622/2024-02-09",
+   "id": "BWBR0006622",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "2:11",
+    "2:12",
+    "2:19",
+    "2:24",
+    "2:47",
+    "2:9",
+    "4:13",
+    "4:15",
+    "4:6b",
+    "4:7",
+    "5:12",
+    "5:15",
+    "5:2",
+    "5:32",
+    "5:33",
+    "5:4"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "4",
+    "5"
+   ]
+  },
+  "Wegenwet": {
+   "map": "Wegenwet",
+   "naam": "Wegenwet",
+   "bron": "https://wetten.overheid.nl/BWBR0001948/2024-02-09",
+   "id": "BWBR0001948",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "2:11",
+    "2:12"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2"
+   ]
+  },
+  "WetAlgemeneBepalingenOmgevingsrecht": {
+   "map": "WetAlgemeneBepalingenOmgevingsrecht",
+   "naam": "Wet algemene bepalingen omgevingsrecht",
+   "bron": "https://wetten.overheid.nl/BWBR0024779/2023-12-31",
+   "id": "BWBR0024779",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:10",
+    "2:12",
+    "2:25",
+    "3:2",
+    "4:11",
+    "4:15",
+    "6:1"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "4",
+    "6"
+   ]
+  },
+  "WetArbeidVreemdelingen": {
+   "map": "WetArbeidVreemdelingen",
+   "naam": "Wet arbeid vreemdelingen",
+   "bron": "https://wetten.overheid.nl/BWBR0007149/2024-02-09",
+   "id": "BWBR0007149",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28a",
+    "2:28b",
+    "3:14",
+    "3:7"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3"
+   ]
+  },
+  "WetBasisregistratiePersonen": {
+   "map": "WetBasisregistratiePersonen",
+   "naam": "Wet basisregistratie personen",
+   "bron": "https://wetten.overheid.nl/BWBR0033715/2024-02-09",
+   "id": "BWBR0033715",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:8a"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "WetBeheerRijkswaterstaatswerken": {
+   "map": "WetBeheerRijkswaterstaatswerken",
+   "naam": "Wet beheer rijkswaterstaatswerken",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:24",
+    "5:31"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "WetBibob": {
+   "map": "WetBibob",
+   "naam": "Wet bevordering integriteitsbeoordelingen door het openbaar bestuur",
+   "bron": "https://wetten.overheid.nl/BWBR0013798/2024-02-09",
+   "id": "BWBR0013798",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:38a",
+    "3:7",
+    "3:9"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3"
+   ]
+  },
+  "WetEconomischeDelicten": {
+   "map": "WetEconomischeDelicten",
+   "naam": "Wet op de economische delicten",
+   "bron": "https://wetten.overheid.nl/BWBR0002063/2024-02-09",
+   "id": "BWBR0002063",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:11",
+    "6:1"
+   ],
+   "apvHoofdstukken": [
+    "4",
+    "6"
+   ]
+  },
+  "WetGeluidhinder": {
+   "map": "WetGeluidhinder",
+   "naam": "Wet geluidhinder",
+   "bron": "https://wetten.overheid.nl/BWBR0003227/2023-12-31",
+   "id": "BWBR0003227",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:5"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "WetJustitieleEnStrafvorderlijkeGegevens": {
+   "map": "WetJustitieleEnStrafvorderlijkeGegevens",
+   "naam": "Wet justitiële en strafvorderlijke gegevens",
+   "bron": "https://wetten.overheid.nl/BWBR0014194/2024-02-09",
+   "id": "BWBR0014194",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:25",
+    "2:28a"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WetLuchtvaart": {
+   "map": "WetLuchtvaart",
+   "naam": "Wet luchtvaart",
+   "bron": "https://wetten.overheid.nl/BWBR0005555/2024-02-09",
+   "id": "BWBR0005555",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:9b"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "WetMilieubeheer": {
+   "map": "WetMilieubeheer",
+   "naam": "Wet milieubeheer",
+   "bron": "https://wetten.overheid.nl/BWBR0003245/2024-02-09",
+   "id": "BWBR0003245",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:25",
+    "2:29",
+    "2:60",
+    "2:73a",
+    "2:73b",
+    "4:1",
+    "4:13",
+    "4:6",
+    "4:6a",
+    "5:25",
+    "5:34",
+    "5:5"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4",
+    "5"
+   ]
+  },
+  "WetNatuurbescherming": {
+   "map": "WetNatuurbescherming",
+   "naam": "Wet natuurbescherming",
+   "bron": "https://wetten.overheid.nl/BWBR0037552/2023-12-31",
+   "id": "BWBR0037552",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:11"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "WetOpDeIdentificatieplicht": {
+   "map": "WetOpDeIdentificatieplicht",
+   "naam": "Wet op de identificatieplicht",
+   "bron": "https://wetten.overheid.nl/BWBR0006297/2024-02-09",
+   "id": "BWBR0006297",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28a",
+    "3:6",
+    "5:13"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "5"
+   ]
+  },
+  "WetOpDeKansspelen": {
+   "map": "WetOpDeKansspelen",
+   "naam": "Wet op de kansspelen",
+   "bron": "https://wetten.overheid.nl/BWBR0002469/2024-02-09",
+   "id": "BWBR0002469",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:24",
+    "2:38a",
+    "2:39",
+    "2:40"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WetOpDeLijkbezorging": {
+   "map": "WetOpDeLijkbezorging",
+   "naam": "Wet op de lijkbezorging",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:35",
+    "5:36",
+    "5:37"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "WetOpDeOpenluchtrecreatie": {
+   "map": "WetOpDeOpenluchtrecreatie",
+   "naam": "Wet op de openluchtrecreatie",
+   "bron": "https://wetten.overheid.nl/BWBR0006548/2007-12-31",
+   "id": "BWBR0006548",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "4:17",
+    "4:19"
+   ],
+   "apvHoofdstukken": [
+    "4"
+   ]
+  },
+  "WetOpWoonwagensEnWoonschepen": {
+   "map": "WetOpWoonwagensEnWoonschepen",
+   "naam": "Wet op Woonwagens en Woonschepen",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "WetOpenbareManifestaties": {
+   "map": "WetOpenbareManifestaties",
+   "naam": "Wet openbare manifestaties",
+   "bron": "https://wetten.overheid.nl/BWBR0004318/2024-02-09",
+   "id": "BWBR0004318",
+   "leanModules": [
+    "wetgeving.WetOpenbareManifestaties.H01.Begrippen",
+    "wetgeving.WetOpenbareManifestaties.H02.Bevoegdheden",
+    "wetgeving.WetOpenbareManifestaties.H02.Kennisgeving",
+    "wetgeving.WetOpenbareManifestaties.H03.AnderePlaatsen",
+    "wetgeving.WetOpenbareManifestaties.H04.BijzondereBepalingen",
+    "wetgeving.WetOpenbareManifestaties.H05.Strafbepaling"
+   ],
+   "leanArtikelen": [
+    "1",
+    "10",
+    "11",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "apvArtikelen": [
+    "1:1",
+    "2:1",
+    "2:24",
+    "2:3",
+    "2:77",
+    "3:18",
+    "3:19",
+    "3:21",
+    "4:15",
+    "4:6",
+    "4:8",
+    "5:14",
+    "5:17",
+    "5:36"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "WetPolitiegegevens": {
+   "map": "WetPolitiegegevens",
+   "naam": "Wet politiegegevens",
+   "bron": "https://wetten.overheid.nl/BWBR0022463/2024-02-09",
+   "id": "BWBR0022463",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:25"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WetRuimtelijkeOrdening": {
+   "map": "WetRuimtelijkeOrdening",
+   "naam": "Wet ruimtelijke ordening",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:18"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "WetVerduidelijkingVoorschriftenWoonboten": {
+   "map": "WetVerduidelijkingVoorschriftenWoonboten",
+   "naam": "Wet verduidelijking voorschriften woonboten",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR639813/8",
+   "id": "CVDR639813",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "5"
+   ]
+  },
+  "WetVervoerGevaarlijkeStoffen": {
+   "map": "WetVervoerGevaarlijkeStoffen",
+   "naam": "Wet vervoer gevaarlijke stoffen",
+   "bron": "https://wetten.overheid.nl/BWBR0007606/2024-02-09",
+   "id": "BWBR0007606",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:71",
+    "2:73b"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WetWapensEnMunitie": {
+   "map": "WetWapensEnMunitie",
+   "naam": "Wet wapens en munitie",
+   "bron": "https://wetten.overheid.nl/BWBR0008804/2024-02-09",
+   "id": "BWBR0008804",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:50a",
+    "2:73a",
+    "2:73b",
+    "2:76"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ]
+  },
+  "WetboekVanStrafrecht": {
+   "map": "WetboekVanStrafrecht",
+   "naam": "Wetboek van Strafrecht",
+   "bron": "https://wetten.overheid.nl/BWBR0001854/2024-02-09",
+   "id": "BWBR0001854",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:1",
+    "2:11",
+    "2:17",
+    "2:23",
+    "2:3",
+    "2:32",
+    "2:35",
+    "2:47",
+    "2:48",
+    "2:50",
+    "2:53",
+    "2:55",
+    "2:62",
+    "2:66",
+    "2:67",
+    "2:68",
+    "2:73",
+    "2:73a",
+    "2:73b",
+    "2:78",
+    "3:17",
+    "3:2",
+    "3:7",
+    "3:9",
+    "5:13",
+    "5:24",
+    "5:28",
+    "5:34",
+    "6:1",
+    "6:6"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "5",
+    "6"
+   ]
+  },
+  "WetboekVanStrafvordering": {
+   "map": "WetboekVanStrafvordering",
+   "naam": "Wetboek van Strafvordering",
+   "bron": "https://wetten.overheid.nl/BWBR0001903/2024-02-09",
+   "id": "BWBR0001903",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:43",
+    "2:66",
+    "2:68",
+    "3:7",
+    "6:2",
+    "6:3"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "6"
+   ]
+  },
+  "WetsvoorstelReguleringProstitutie": {
+   "map": "WetsvoorstelReguleringProstitutie",
+   "naam": "Wetsvoorstel regulering prostitutie en bestrijding misstanden seksbranche",
+   "bron": "https://zoek.officielebekendmakingen.nl/dossier/32211",
+   "id": null,
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "3:1"
+   ],
+   "apvHoofdstukken": [
+    "3"
+   ]
+  },
+  "WinkeltijdenNissewaard": {
+   "map": "WinkeltijdenNissewaard",
+   "naam": "Verordening Winkeltijden Nissewaard 2021",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR656966/1",
+   "id": "CVDR656966",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:29",
+    "3:12"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3"
+   ]
+  },
+  "Winkeltijdenwet": {
+   "map": "Winkeltijdenwet",
+   "naam": "Winkeltijdenwet",
+   "bron": "https://wetten.overheid.nl/BWBR0007952/2024-02-09",
+   "id": "BWBR0007952",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:28",
+    "2:29",
+    "3:12",
+    "5:14",
+    "5:23"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "3",
+    "5"
+   ]
+  },
+  "Woningwet": {
+   "map": "Woningwet",
+   "naam": "Woningwet",
+   "bron": "https://wetten.overheid.nl/BWBR0005181/2024-02-09",
+   "id": "BWBR0005181",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "1:1",
+    "4:15",
+    "5:25"
+   ],
+   "apvHoofdstukken": [
+    "1",
+    "4",
+    "5"
+   ]
+  },
+  "Zondagswet": {
+   "map": "Zondagswet",
+   "naam": "Zondagswet",
+   "bron": "https://wetten.overheid.nl/BWBR0002120/2024-02-09",
+   "id": "BWBR0002120",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:29",
+    "2:3",
+    "4:6",
+    "5:32"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4",
+    "5"
+   ]
+  },
+  "ZuidHollandseOmgevingsverordening": {
+   "map": "ZuidHollandseOmgevingsverordening",
+   "naam": "Zuid-Hollandse Omgevingsverordening",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR703362/1",
+   "id": "CVDR703362",
+   "leanModules": [],
+   "leanArtikelen": [],
+   "apvArtikelen": [
+    "2:10",
+    "2:11",
+    "2:12",
+    "2:46",
+    "2:64",
+    "4:13",
+    "4:6",
+    "5:20",
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:30",
+    "5:33",
+    "5:34",
+    "5:6"
+   ],
+   "apvHoofdstukken": [
+    "2",
+    "4",
+    "5"
+   ]
+  }
+ },
+ "verwijzingen": [
+  {
+   "van": "APV",
+   "naar": "APVBijlage1",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "APVHoofdstuk3",
+   "soort": "gepland",
+   "artikelen": [
+    "3:1",
+    "3:18",
+    "3:19",
+    "3:2",
+    "3:20",
+    "3:21",
+    "3:22",
+    "3:7",
+    "3:8a"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "APVHoofdstuk4",
+   "soort": "gepland",
+   "artikelen": [
+    "1:2",
+    "4:1",
+    "4:11",
+    "4:13",
+    "4:15",
+    "4:18",
+    "4:5",
+    "4:6b",
+    "4:7",
+    "4:9",
+    "6:1"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "APVHoofdstuk5",
+   "soort": "gepland",
+   "artikelen": [
+    "5:11",
+    "5:12",
+    "5:14",
+    "5:17",
+    "5:18",
+    "5:19",
+    "5:2",
+    "5:20",
+    "5:22",
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:31",
+    "5:32",
+    "5:33",
+    "5:34",
+    "5:36",
+    "5:6",
+    "5:7",
+    "5:9"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "APVHoofdstuk6",
+   "soort": "gepland",
+   "artikelen": [
+    "1:4",
+    "6:1",
+    "6:3",
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "APVNissewaard2016",
+   "soort": "gepland",
+   "artikelen": [
+    "6:4",
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AVG",
+   "soort": "gepland",
+   "artikelen": [
+    "3:17"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AanpakWoonoverlastNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:79"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AanplakbordenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AanwijzingMensenhandel",
+   "soort": "gepland",
+   "artikelen": [
+    "3:17"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AanwijzingsbesluitStandplaatsenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "ActiviteitenbesluitMilieubeheer",
+   "soort": "gepland",
+   "artikelen": [
+    "2:29",
+    "4:1",
+    "4:15",
+    "4:2",
+    "4:3",
+    "4:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AfwijkendeSluitingstijdenNissewaard2020",
+   "soort": "gepland",
+   "artikelen": [
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Alcoholbesluit",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28d"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Alcoholwet",
+   "soort": "gepland",
+   "artikelen": [
+    "1:5",
+    "2:34a",
+    "2:34c",
+    "2:38a",
+    "2:48",
+    "3:2",
+    "3:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneTermijnenwet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:3",
+    "3:11",
+    "3:3",
+    "4:2",
+    "4:3",
+    "5:13",
+    "5:24",
+    "5:8"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "gepland",
+   "artikelen": [
+    "1:2",
+    "1:3",
+    "1:6",
+    "2:10",
+    "2:25",
+    "2:28",
+    "2:29",
+    "2:37b",
+    "2:38a",
+    "2:39",
+    "2:64",
+    "2:67",
+    "2:72",
+    "2:73a",
+    "2:78",
+    "2:79",
+    "3:3",
+    "4:11",
+    "4:12",
+    "4:13",
+    "4:15",
+    "4:2",
+    "4:5",
+    "5:13",
+    "5:18",
+    "5:2",
+    "5:27",
+    "5:3",
+    "5:34",
+    "5:36",
+    "5:6",
+    "5:7",
+    "5:8",
+    "6:2",
+    "6:3",
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetInzakeRijksbelastingen",
+   "soort": "gepland",
+   "artikelen": [
+    "3:17",
+    "3:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetOpHetBinnentreden",
+   "soort": "gepland",
+   "artikelen": [
+    "2:66",
+    "6:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Arbeidsomstandighedenwet",
+   "soort": "gepland",
+   "artikelen": [
+    "3:15"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BegrippenHoofdstuk5",
+   "soort": "gepland",
+   "artikelen": [
+    "5:13",
+    "5:14",
+    "5:17",
+    "5:18",
+    "5:2",
+    "5:22",
+    "5:24",
+    "5:31",
+    "5:32",
+    "5:33",
+    "5:34",
+    "5:35",
+    "5:37",
+    "5:4",
+    "5:5",
+    "5:6",
+    "5:8",
+    "5:9"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BeheersverordeningBegraafplaatsenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "5:36"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Bekendmakingswet",
+   "soort": "gepland",
+   "artikelen": [
+    "6:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BeleidSluitingstijdenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:29"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BelemmeringenwetPrivaatrecht",
+   "soort": "gepland",
+   "artikelen": [
+    "2:21"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BeoordelingObjectenLangsAutosnelwegen",
+   "soort": "gepland",
+   "artikelen": [
+    "4:15"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitActiviteitenLeefomgeving",
+   "soort": "gepland",
+   "artikelen": [
+    "4:11",
+    "4:13",
+    "4:6",
+    "5:20",
+    "5:24",
+    "5:25",
+    "5:32",
+    "5:34",
+    "5:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitAdministratieveBepalingenScheepvaartverkeer",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitBeheerAutowrakken",
+   "soort": "gepland",
+   "artikelen": [
+    "5:4",
+    "5:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitBibob",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitBouwwerkenLeefomgeving",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "4:9",
+    "5:22",
+    "5:25",
+    "5:9"
+   ]
+  },
+  {
+   "van": "BesluitBouwwerkenLeefomgeving",
+   "naar": "Omgevingswet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitBuitengewoonOpsporingsambtenaar",
+   "soort": "gepland",
+   "artikelen": [
+    "6:2",
+    "6:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitGeluidhinder",
+   "soort": "gepland",
+   "artikelen": [
+    "4:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitGeluidproduktieSportmotoren",
+   "soort": "gepland",
+   "artikelen": [
+    "5:32"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitGlastuinbouw",
+   "soort": "gepland",
+   "artikelen": [
+    "4:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitLandbouwMilieubeheer",
+   "soort": "gepland",
+   "artikelen": [
+    "4:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitOmgevingsrecht",
+   "soort": "gepland",
+   "artikelen": [
+    "2:25",
+    "4:11"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitOpDeLijkbezorging",
+   "soort": "gepland",
+   "artikelen": [
+    "5:35",
+    "5:36"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitVoertuigen",
+   "soort": "gepland",
+   "artikelen": [
+    "5:4"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Binnenvaartpolitiereglement",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:30"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Binnenvaartwet",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Boswet",
+   "soort": "gepland",
+   "artikelen": [
+    "4:11"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Bouwbesluit2012",
+   "soort": "gepland",
+   "artikelen": [
+    "2:37a",
+    "2:79",
+    "5:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "BouwverordeningNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1"
+   ]
+  },
+  {
+   "van": "BouwverordeningNissewaard",
+   "naar": "Omgevingswet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "BurgerlijkWetboek",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "3:17",
+    "3:22",
+    "3:6",
+    "3:7",
+    "4:11",
+    "4:15",
+    "4:18",
+    "4:9a",
+    "5:13",
+    "5:19",
+    "5:25",
+    "5:33"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "CameratoezichtNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "CollecteroosterCBF",
+   "soort": "gepland",
+   "artikelen": [
+    "5:13"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "CollectieveFestiviteitenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "4:2",
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenrichtlijn",
+   "soort": "gepland",
+   "artikelen": [
+    "1:2",
+    "1:4",
+    "1:7",
+    "1:8",
+    "2:39",
+    "2:40",
+    "3:3",
+    "5:15",
+    "5:17",
+    "5:18",
+    "5:23"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "gepland",
+   "artikelen": [
+    "3:3",
+    "5:15",
+    "5:18",
+    "5:23"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "EVRM",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "2:24",
+    "2:42",
+    "2:43",
+    "2:50",
+    "4:15",
+    "5:7",
+    "6:1",
+    "6:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "FloraEnFaunawet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:60",
+    "4:11"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Gebruiksbesluit",
+   "soort": "gepland",
+   "artikelen": [
+    "2:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "GelijkstellingFeestdagen2022",
+   "soort": "gepland",
+   "artikelen": [
+    "4:3",
+    "5:8"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "1:2",
+    "2:1",
+    "2:10",
+    "2:15",
+    "2:24",
+    "2:25",
+    "2:29",
+    "2:3",
+    "2:33",
+    "2:41",
+    "2:44",
+    "2:46",
+    "2:48",
+    "2:57",
+    "2:6",
+    "2:60",
+    "2:71",
+    "2:75",
+    "2:76",
+    "2:77",
+    "2:79",
+    "2:9",
+    "3:2",
+    "4:2",
+    "4:3",
+    "4:7",
+    "5:13",
+    "5:14",
+    "5:17",
+    "5:22",
+    "5:24",
+    "5:25",
+    "6:1",
+    "6:2",
+    "6:3",
+    "6:5",
+    "6:6"
+   ]
+  },
+  {
+   "van": "Gemeentewet",
+   "naar": "AlgemeneTermijnenwet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:10",
+    "2:24",
+    "2:3",
+    "2:42",
+    "2:6",
+    "2:9",
+    "3:15",
+    "3:22",
+    "4:15",
+    "5:13",
+    "5:14",
+    "5:15",
+    "5:17",
+    "5:36",
+    "5:7",
+    "6:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Handelsregisterwet2007",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28a",
+    "2:38a",
+    "3:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "HerzieneRijnvaartakte",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "HondenlosloopgebiedenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Huisvestingswet",
+   "soort": "gepland",
+   "artikelen": [
+    "5:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "HygienerichtlijnSeksbedrijven",
+   "soort": "gepland",
+   "artikelen": [
+    "3:15"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "IVBPR",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "2:42",
+    "4:15",
+    "5:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "InvoeringsbesluitOmgevingswet",
+   "soort": "gepland",
+   "artikelen": [
+    "4:13",
+    "4:2",
+    "4:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "InvoeringswetOmgevingswet",
+   "soort": "gepland",
+   "artikelen": [
+    "5:18",
+    "5:23"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "KaderrichtlijnAfvalstoffen",
+   "soort": "gepland",
+   "artikelen": [
+    "5:4",
+    "5:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "LegitimatiebewijsToezichthoudersAwb",
+   "soort": "gepland",
+   "artikelen": [
+    "5:12",
+    "6:2"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Maasverdrag",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "MarktverordeningNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "5:14",
+    "5:17",
+    "5:22"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "ModelBouwverordeningVNG",
+   "soort": "gepland",
+   "artikelen": [
+    "4:9"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "NadereRegelsOpenbarePlaats",
+   "soort": "gepland",
+   "artikelen": [
+    "2:10"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "NadereRegelsStandplaatsenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "5:18",
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Natuurbeschermingswet1998",
+   "soort": "gepland",
+   "artikelen": [
+    "4:11"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "OmgevingsplanNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28b",
+    "2:37b",
+    "2:38",
+    "2:38a",
+    "2:39",
+    "3:7",
+    "3:9",
+    "4:13",
+    "4:18",
+    "4:2",
+    "4:5",
+    "4:6",
+    "4:6a",
+    "5:18",
+    "5:23"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "1:2",
+    "1:4",
+    "1:5",
+    "1:6",
+    "2:10",
+    "2:11",
+    "2:12",
+    "2:14",
+    "2:21",
+    "2:28b",
+    "2:37b",
+    "2:38",
+    "2:38a",
+    "2:39",
+    "2:46",
+    "2:64",
+    "3:7",
+    "3:9",
+    "4:1",
+    "4:11",
+    "4:13",
+    "4:18",
+    "4:5",
+    "4:6",
+    "4:6a",
+    "5:18",
+    "5:20",
+    "5:23",
+    "5:24",
+    "5:25",
+    "5:30",
+    "5:32",
+    "5:34",
+    "5:5",
+    "6:1"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Opiumwet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28b",
+    "2:30",
+    "2:41",
+    "2:74",
+    "2:74c",
+    "3:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "ParkeerexcessenGroteVoertuigenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Politiewet2012",
+   "soort": "gepland",
+   "artikelen": [
+    "2:1",
+    "2:48",
+    "2:74b",
+    "3:20",
+    "5:13",
+    "5:33",
+    "6:2",
+    "6:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "4:13",
+    "4:6b",
+    "4:6c",
+    "4:7",
+    "5:10",
+    "5:11",
+    "5:2",
+    "5:32",
+    "5:33",
+    "5:8a"
+   ]
+  },
+  {
+   "van": "RVV1990",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "RegelingAanwijzingConsumentenvuurwerk",
+   "soort": "gepland",
+   "artikelen": [
+    "2:71"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "RegelingOmgevingsrecht",
+   "soort": "gepland",
+   "artikelen": [
+    "2:11",
+    "4:11"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "RegelingOptischeEnGeluidssignalen2009",
+   "soort": "gepland",
+   "artikelen": [
+    "5:33"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "RegelingVoertuigen",
+   "soort": "gepland",
+   "artikelen": [
+    "5:4"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "RichtlijnAutowrakken",
+   "soort": "gepland",
+   "artikelen": [
+    "5:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "RichtlijnLichthinder",
+   "soort": "gepland",
+   "artikelen": [
+    "4:15"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Rijnvaartpolitiereglement1995",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Scheepvaartverkeerswet",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Scheldeverdrag",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "TelecommunicatieverordeningNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:11",
+    "5:24"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Telecommunicatiewet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:11",
+    "5:24"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "ToezichthoudersNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "5:11",
+    "5:14",
+    "6:2",
+    "6:3",
+    "6:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringHoofdstuk3Nissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "3:12",
+    "3:17",
+    "3:2",
+    "3:20",
+    "3:2a",
+    "3:3",
+    "3:4",
+    "3:5",
+    "3:6",
+    "6:2"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringHoofdstuk4Nissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "4:10",
+    "4:11",
+    "4:13",
+    "4:19",
+    "4:2",
+    "4:3",
+    "4:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringHoofdstuk5Nissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "5:10",
+    "5:12",
+    "5:18",
+    "5:25",
+    "5:3",
+    "5:32",
+    "5:33",
+    "5:36",
+    "5:6",
+    "5:8",
+    "5:8a"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringsbesluitArt437",
+   "soort": "gepland",
+   "artikelen": [
+    "2:32",
+    "2:66",
+    "2:67",
+    "2:68"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringsbesluitBegraafplaatsenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "5:36"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VaststellingsbesluitBinnenvaartpolitiereglement",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:30"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VeiligheidsbesluitElektrischeSchrikdraden",
+   "soort": "gepland",
+   "artikelen": [
+    "2:19"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VerklaringBetalingsgedrag",
+   "soort": "gepland",
+   "artikelen": [
+    "3:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VerordeningCE",
+   "soort": "gepland",
+   "artikelen": [
+    "3:15"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VerordeningMedischeHulpmiddelen",
+   "soort": "gepland",
+   "artikelen": [
+    "3:15"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VerordeningNautischBeheerZuidHolland2022",
+   "soort": "gepland",
+   "artikelen": [
+    "2:23"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VerordeningSpeelautomatenhal",
+   "soort": "gepland",
+   "artikelen": [
+    "2:39"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Vreemdelingenbesluit2000",
+   "soort": "gepland",
+   "artikelen": [
+    "1:8",
+    "3:14",
+    "3:6",
+    "3:7"
+   ]
+  },
+  {
+   "van": "Vreemdelingenbesluit2000",
+   "naar": "Vreemdelingenwet2000",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "Vreemdelingenwet2000",
+   "soort": "gepland",
+   "artikelen": [
+    "1:8",
+    "2:28a",
+    "2:28b",
+    "3:14",
+    "3:6",
+    "3:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "gepland",
+   "artikelen": [
+    "2:71",
+    "2:73",
+    "4:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "VuurwerkbesluitWetMilieugevaarlijkeStoffen",
+   "soort": "gepland",
+   "artikelen": [
+    "2:71"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WarenwetbesluitSpeelgoed",
+   "soort": "gepland",
+   "artikelen": [
+    "2:71"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WaterschapsverordeningHollandseDelta",
+   "soort": "gepland",
+   "artikelen": [
+    "2:10",
+    "2:11",
+    "2:12",
+    "2:46",
+    "2:64",
+    "5:24",
+    "5:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Waterschapswet",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Waterstaatswet1900",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Waterwet",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "2:11",
+    "2:12",
+    "2:19",
+    "2:24",
+    "2:47",
+    "2:9",
+    "4:13",
+    "4:15",
+    "4:6b",
+    "4:7",
+    "5:12",
+    "5:15",
+    "5:2",
+    "5:32",
+    "5:33",
+    "5:4"
+   ]
+  },
+  {
+   "van": "Wegenverkeerswet1994",
+   "naar": "RVV1990",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenwet",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "2:11",
+    "2:12"
+   ]
+  },
+  {
+   "van": "Wegenwet",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "WetAlgemeneBepalingenOmgevingsrecht",
+   "soort": "gepland",
+   "artikelen": [
+    "2:10",
+    "2:12",
+    "2:25",
+    "3:2",
+    "4:11",
+    "4:15",
+    "6:1"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetArbeidVreemdelingen",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28a",
+    "2:28b",
+    "3:14",
+    "3:7"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetBasisregistratiePersonen",
+   "soort": "gepland",
+   "artikelen": [
+    "3:8a"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetBeheerRijkswaterstaatswerken",
+   "soort": "gepland",
+   "artikelen": [
+    "5:24",
+    "5:31"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetBibob",
+   "soort": "gepland",
+   "artikelen": [
+    "2:38a",
+    "3:7",
+    "3:9"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetEconomischeDelicten",
+   "soort": "gepland",
+   "artikelen": [
+    "4:11",
+    "6:1"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetGeluidhinder",
+   "soort": "gepland",
+   "artikelen": [
+    "4:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetJustitieleEnStrafvorderlijkeGegevens",
+   "soort": "gepland",
+   "artikelen": [
+    "2:25",
+    "2:28a"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetLuchtvaart",
+   "soort": "gepland",
+   "artikelen": [
+    "4:9b"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetMilieubeheer",
+   "soort": "gepland",
+   "artikelen": [
+    "2:25",
+    "2:29",
+    "2:60",
+    "2:73a",
+    "2:73b",
+    "4:1",
+    "4:13",
+    "4:6",
+    "4:6a",
+    "5:25",
+    "5:34",
+    "5:5"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetNatuurbescherming",
+   "soort": "gepland",
+   "artikelen": [
+    "4:11"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpDeIdentificatieplicht",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28a",
+    "3:6",
+    "5:13"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpDeKansspelen",
+   "soort": "gepland",
+   "artikelen": [
+    "2:24",
+    "2:38a",
+    "2:39",
+    "2:40"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpDeLijkbezorging",
+   "soort": "gepland",
+   "artikelen": [
+    "5:35",
+    "5:36",
+    "5:37"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpDeOpenluchtrecreatie",
+   "soort": "gepland",
+   "artikelen": [
+    "4:17",
+    "4:19"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpWoonwagensEnWoonschepen",
+   "soort": "gepland",
+   "artikelen": [
+    "5:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "2:1",
+    "2:24",
+    "2:3",
+    "2:77",
+    "3:18",
+    "3:19",
+    "3:21",
+    "4:15",
+    "4:6",
+    "4:8",
+    "5:14",
+    "5:17",
+    "5:36"
+   ]
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "WetPolitiegegevens",
+   "soort": "gepland",
+   "artikelen": [
+    "2:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetRuimtelijkeOrdening",
+   "soort": "gepland",
+   "artikelen": [
+    "5:18"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetVerduidelijkingVoorschriftenWoonboten",
+   "soort": "gepland",
+   "artikelen": [
+    "5:25"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetVervoerGevaarlijkeStoffen",
+   "soort": "gepland",
+   "artikelen": [
+    "2:71",
+    "2:73b"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetWapensEnMunitie",
+   "soort": "gepland",
+   "artikelen": [
+    "2:50a",
+    "2:73a",
+    "2:73b",
+    "2:76"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "gepland",
+   "artikelen": [
+    "2:1",
+    "2:11",
+    "2:17",
+    "2:23",
+    "2:3",
+    "2:32",
+    "2:35",
+    "2:47",
+    "2:48",
+    "2:50",
+    "2:53",
+    "2:55",
+    "2:62",
+    "2:66",
+    "2:67",
+    "2:68",
+    "2:73",
+    "2:73a",
+    "2:73b",
+    "2:78",
+    "3:17",
+    "3:2",
+    "3:7",
+    "3:9",
+    "5:13",
+    "5:24",
+    "5:28",
+    "5:34",
+    "6:1",
+    "6:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafvordering",
+   "soort": "gepland",
+   "artikelen": [
+    "2:43",
+    "2:66",
+    "2:68",
+    "3:7",
+    "6:2",
+    "6:3"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetsvoorstelReguleringProstitutie",
+   "soort": "gepland",
+   "artikelen": [
+    "3:1"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WinkeltijdenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:29",
+    "3:12"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Winkeltijdenwet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:28",
+    "2:29",
+    "3:12",
+    "5:14",
+    "5:23"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "Woningwet",
+   "soort": "gepland",
+   "artikelen": [
+    "1:1",
+    "4:15",
+    "5:25"
+   ]
+  },
+  {
+   "van": "Woningwet",
+   "naar": "BesluitBouwwerkenLeefomgeving",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "Zondagswet",
+   "soort": "gepland",
+   "artikelen": [
+    "2:29",
+    "2:3",
+    "4:6",
+    "5:32"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "ZuidHollandseOmgevingsverordening",
+   "soort": "gepland",
+   "artikelen": [
+    "2:10",
+    "2:11",
+    "2:12",
+    "2:46",
+    "2:64",
+    "4:13",
+    "4:6",
+    "5:20",
+    "5:24",
+    "5:25",
+    "5:28",
+    "5:30",
+    "5:33",
+    "5:34",
+    "5:6"
+   ]
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "2:3",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "2:3",
+   "naarArtikel": "4",
+   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "1:2",
+   "naarArtikel": "4:20b",
+   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "2:64",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_64_lid6_ontheffingVanRechtswege",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "3:3",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_3_lid4_geen_fictieve_beschikking",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "4:20b",
+   "voorbeeld": "Apv.H5.FictieveBeschikking.beschikking",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.instDecidablePredPlaatsArt1_1_openbarePlaats",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "2:3",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.FictieveBeschikking.beschikking",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "3:3",
+   "naarArtikel": "4:15",
+   "voorbeeld": "Apv.H3.art3_3_lid3_uitersteBeslisdatumMetOpschorting",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "3:3",
+   "naarArtikel": "4:20b",
+   "voorbeeld": "Apv.H3.art3_3_lid4_geen_fictieve_beschikking",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "1:2",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "1:2",
+   "naarArtikel": "4:15",
+   "voorbeeld": "Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting",
+   "aantal": 1
+  }
+ ]
+}

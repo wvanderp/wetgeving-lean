@@ -1,3 +1,5 @@
+import wetgeving.Basis.Tijd
+
 /-!
 # Basis: tijd
 
@@ -11,6 +13,8 @@ Gedeelde begrippen voor tijd die in veel APV-artikelen terugkomen.
 -/
 
 namespace Apv
+
+export Wetgeving (Dag weken)
 
 inductive Weekdag where
   | maandag | dinsdag | woensdag | donderdag | vrijdag | zaterdag | zondag
@@ -34,12 +38,6 @@ structure Moment where
   dag : Weekdag
   minuut : Nat
   geldig : minuut < 1440
-
-/-- Een kalenderdag als dagnummer. Termijnen worden in dagen geteld. -/
-abbrev Dag := Nat
-
-/-- Een termijn in weken, omgerekend naar dagen. -/
-def weken (n : Nat) : Nat := 7 * n
 
 /-!
 ## Interpretatie van "tussen X en Y uur"

@@ -1,6 +1,9 @@
 import ApvNissewaard.H2.Lokaal
+import ApvNissewaard.H1.Algemeen
 
 namespace Apv.H2
+
+open Wetgeving
 
 /-- APV 2:57: drie afzonderlijke verboden, met een verschillende reikwijdte van de uitzonderingen. -/
 def art2_57_verboden (p : Plaats) (eigenaarOfHouder laatVerblijvenOfLopen speelplekOfAangewezen
@@ -61,5 +64,18 @@ def art2_64_verboden (houdtBijen : Prop) (afstandGebouw afstandPlaats : Option C
 
 /-- APV 2:64 lid 6: positieve fictieve beschikking is van toepassing. -/
 def art2_64_lid6_lexSilentioPositivo : Bool := true
+
+/-- APV 2:64 lid 6, APV 1:2 en Awb 4:15 en 4:20b: de ontheffing van rechtswege
+als er geen tijdig bekendgemaakt besluit is. -/
+def art2_64_lid6_ontheffingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
+    (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag)
+    (corrigeerEinddag : Dag → Dag := id) : Option Awb.BeschikkingVanRechtswege :=
+  H1.art1_2_beschikkingVanRechtswege { soort := .ontheffing, ontvangen := ontvangen }
+    v opschortingen art2_64_lid6_lexSilentioPositivo peildag bekendgemaakt corrigeerEinddag
+
+example : art2_64_lid6_ontheffingVanRechtswege 0 H1.geenVerdaging
+    [.aanvulling 10 (some 14)] 59 none = none := by decide
+example : (art2_64_lid6_ontheffingVanRechtswege 0 H1.geenVerdaging
+    [.aanvulling 10 (some 14)] 60 none).map (·.inWerking) = some 62 := by decide
 
 end Apv.H2

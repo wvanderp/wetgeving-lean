@@ -538,4 +538,7 @@ theorem art5_2_fictie_niet_uniform_afd1 :
     art5_8_lid5_fictie = .vanToepassing :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+example : art5_2_lid5_fictie.beschikking 56 57 none = none := by decide
+example : (art5_6_lid4_fictie.beschikking 56 57 none).map (·.inWerking) = some 59 := by decide
+
 end Apv.H5

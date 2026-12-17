@@ -1,4 +1,5 @@
 import ApvNissewaard.Basis.Besluit
+import wetgeving.WetOpenbareManifestaties.H01.Begrippen
 
 /-!
 # Hoofdstuk 1 — APV 1:1 Definities
@@ -55,7 +56,8 @@ wordt verstaan". Wom art. 1: een plaats die krachtens bestemming of vast gebruik
 het publiek, met uitzondering van een gebouw of besloten plaats als bedoeld in
 art. 6 lid 2 Grondwet. -/
 def art1_1_openbarePlaats (p : Plaats) : Prop :=
-  p.openVoorPubliek = true ∧ p.uitgezonderdVolgensGrondwet = false
+  Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats p.openVoorPubliek
+    p.uitgezonderdVolgensGrondwet
 
 /-- APV 1:1, "weg": "hetgeen daaronder wordt volstaan [lees: verstaan] in artikel 1, eerste lid,
 onder b, van de Wegenverkeerswet 1994": alle voor het openbaar verkeer openstaande wegen of paden
@@ -86,7 +88,7 @@ instance : DecidablePred art1_1_bebouwdeKom := fun p => by
 theorem art1_1_grondwet_uitzondering_openbarePlaats (p : Plaats)
     (h : p.uitgezonderdVolgensGrondwet = true) :
     ¬ art1_1_openbarePlaats p := by
-  simp [art1_1_openbarePlaats, h]
+  simp [art1_1_openbarePlaats, Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats, h]
 
 /-- Een vrij toegankelijke stationspassage kan voldoen aan de Wom-definitie. -/
 example : art1_1_openbarePlaats { openVoorPubliek := true } := by decide

@@ -1,6 +1,7 @@
 import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H1.Definities
 import ApvNissewaard.H1.Vergunning
+import wetgeving.AlgemeneWetBestuursrecht
 
 /-!
 # Hoofdstuk 1 — Algemene bepalingen
@@ -19,6 +20,8 @@ het hele hoofdstuk binnenhaalt.
 
 namespace Apv.H1
 
+open Wetgeving
+
 open Apv
 
 /-! ## APV 1:2 Beslistermijn -/
@@ -35,8 +38,8 @@ structure Verdaging where
 def geenVerdaging : Verdaging := ⟨0, by decide⟩
 
 /-- APV 1:2 lid 1 + 2: de uiterste beslisdatum, of `none` als het artikel niet geldt (lid 3).
-De APV-termijn is acht weken na ontvangst, plus een eventuele verdaging. Opschorting en
-kalendercorrecties uit andere wetten staan op de TODO-lijst. -/
+De APV-termijn is acht weken na ontvangst, plus een eventuele verdaging.
+Zie `art1_2_uitersteBeslisdatumMetOpschorting` voor toepassing van Awb 4:15. -/
 def art1_2_uitersteBeslisdatum (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
   if art1_2_vanToepassing a then some (a.ontvangen + weken 8 + v.dagen) else none
 
@@ -47,7 +50,28 @@ def art1_2_tijdigBesluit (a : Aanvraag) (v : Verdaging) (bevoegd beslisser : Bes
   beslisser = bevoegd ∧ a.ontvangen ≤ beslisdatum ∧
     ∃ uiterste, art1_2_uitersteBeslisdatum a v = some uiterste ∧ beslisdatum ≤ uiterste
 
-/-- Gevolg van APV 1:2: de berekende APV-termijn bedraagt hoogstens 16 weken na ontvangst. -/
+/-- APV 1:2 en Awb 4:15: de uiterste beslisdatum, voor zover die op de peildag
+is bereikt. De aanroeper kan de einddag volgens de Algemene termijnenwet corrigeren. -/
+def art1_2_uitersteBeslisdatumMetOpschorting (a : Aanvraag) (v : Verdaging)
+    (opschortingen : List Awb.Opschorting) (peildag : Dag)
+    (corrigeerEinddag : Dag → Dag := id) : Option Dag := do
+  let zonderOpschorting ← art1_2_uitersteBeslisdatum a v
+  let einddag ← Awb.art4_15_einddag a.ontvangen (zonderOpschorting - a.ontvangen)
+    opschortingen peildag
+  let uiterste := corrigeerEinddag einddag
+  if uiterste ≤ peildag then some uiterste else none
+
+/-- APV 1:2 en Awb 4:15, 4:20a en 4:20b: de uitkomst als het bijzondere
+APV-artikel § 4.1.3.3 van toepassing verklaart en er geen tijdig bekendgemaakt besluit is. -/
+def art1_2_beschikkingVanRechtswege (a : Aanvraag) (v : Verdaging)
+    (opschortingen : List Awb.Opschorting) (fictieVanToepassing : Bool)
+    (peildag : Dag) (bekendgemaakt : Option Dag)
+    (corrigeerEinddag : Dag → Dag := id) : Option Awb.BeschikkingVanRechtswege := do
+  let uiterste ← art1_2_uitersteBeslisdatumMetOpschorting a v opschortingen peildag corrigeerEinddag
+  Awb.art4_20b_beschikking fictieVanToepassing uiterste peildag bekendgemaakt
+
+/-- Gevolg van APV 1:2: zonder opschorting en kalendercorrectie bedraagt de berekende
+APV-termijn hoogstens 16 weken na ontvangst. -/
 theorem art1_2_hoogstens_zestien_weken (a : Aanvraag) (v : Verdaging) (d : Dag)
     (h : art1_2_uitersteBeslisdatum a v = some d) : d ≤ a.ontvangen + weken 16 := by
   unfold art1_2_uitersteBeslisdatum at h

@@ -20,7 +20,7 @@ DECL = re.compile(
 def main():
     artikelen = json.loads((ROOT / "bron" / "artikelen.json").read_text(encoding="utf-8"))
     found = {}
-    for f in sorted((ROOT / "ApvNissewaard").rglob("*.lean")):
+    for f in sorted((ROOT / "ApvNissewaard").glob("H[1-6]/**/*.lean")):
         rel = f.relative_to(ROOT).as_posix()
         for m in DECL.finditer(f.read_text(encoding="utf-8")):
             article = f"{m[1]}:{m[2]}" + (f"#{m[3]}" if m[3] else "")

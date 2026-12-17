@@ -4,7 +4,8 @@ APV 1:1, ‘openbare plaats’.
 
 [Brondocument](https://wetten.overheid.nl/BWBR0004318/2024-02-09)
 
-- [ ] Werk art. 1 uit. Volg voor lid 2 de verwijzing naar [art. 6 lid 2 Grondwet](../Grondwet/README.md).
+- [x] Art. 1 levert de definitie van openbare plaats voor APV 1:1.
+- [ ] Formaliseer de kwalificatie uit [art. 6 lid 2 Grondwet](../Grondwet/README.md). De Wom neemt die kwalificatie nu als invoergegeven aan.
 
 ## Hoofdstuk 2
 
@@ -12,7 +13,9 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0004318/2024-02-09)
 
-- [ ] APV 2:1 lid 5, 2:3 lid 1 en 2:24 lid 1 e → art. 1–5, met name samenkomsten in art. 3 lid 1 en kennisgeving art. 4. Toelichting 2:3 en 2:77 → ook beperkingsgronden, voorschriften en beëindiging in art. 2, 5–9 en 11.
+- [x] APV 2:3 lid 1 gebruikt de Wom voor betogingen en samenkomsten, inclusief de eenmalige kennisgeving van een reeks onder art. 3 lid 2. De bestaande APV-functies bepalen de termijn en de vereiste gegevens.
+- [x] De Lean-modules modelleren de beperkingsgronden, voorschriften, beëindigingsgronden en overtredingen uit art. 2–11. Zie ook de toelichting bij APV 2:3 en 2:77. De belangenafweging en de kwalificatie van de concrete manifestatie worden aangeleverd.
+- [ ] APV 2:1 lid 5 en 2:24 lid 1 e nemen de kwalificatie als Wom-manifestatie nog rechtstreeks als invoer aan.
 
 ## Hoofdstuk 3
 
@@ -36,3 +39,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] 5:14, 5:17 en 5:36 lid 1 a gebruiken de kwalificatie openbare plaats → art. 1 leden 1–2 via APV 1:1. Volg art. 6 lid 2 Grondwet.
+
+## Lean-modules
+
+Importeer `wetgeving.WetOpenbareManifestaties` voor de artikelen 1–11, verdeeld over `H01` tot en met `H05` volgens de paragrafen van de wet. De regeling voor Bonaire, Sint Eustatius en Saba en het overgangsrecht vallen buiten deze uitwerking voor Nissewaard. De strafbepaling gebruikt de wettelijke boetecategorie als invoer voor een eventuele uitwerking van het boetebedrag.

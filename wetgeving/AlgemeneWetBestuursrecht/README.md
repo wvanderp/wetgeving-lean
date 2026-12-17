@@ -2,9 +2,33 @@
 
 Gedeelde aanvraagbegrippen en de toelichting bij APV 1:2, 1:3 en 1:6.
 
-[Brondocument](https://wetten.overheid.nl/BWBR0005537/2024-02-09)
+[Brondocument](https://wetten.overheid.nl/BWBR0005537/2024-02-09).
+De [officiële consolidatie vanaf 1 januari 2024](https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240101/)
+gold op de APV-peildatum van 9 februari 2024.
 
-- [ ] Begin bij art. 1:1 en 1:3 voor bestuursorgaan, besluit en aanvraag. Werk art. 4:13–4:15 uit voor beslistermijn, kennisgeving en opschorting; volg ook art. 4:5, 4:8 en 6:2 onder b.
+## Lean-model
+
+[H01](H01/) en [H04](H04/) (namespace `Wetgeving.Awb`) bevatten de begrippen uit art. 1:1 en 1:3, de relevante regels voor buitenbehandelingstelling,
+beslistermijn, termijnmededeling en opschorting uit art. 4:5 en 4:13–4:15, en de regels voor
+beschikkingen van rechtswege uit art. 4:20a–4:20f.
+
+- APV 1:2 en 3:3 lid 3 gebruiken de opschortingsberekening. Alleen dagen na ontvangst
+  waarop de termijn loopt tellen mee. De aanvraag in APV 1:2 om een omgevingsvergunning
+  blijft buiten het bereik van die APV-termijn.
+- De toepasselijkheidskeuzes uit hoofdstuk 2 kunnen worden doorgegeven aan
+  `art1_2_beschikkingVanRechtswege` of rechtstreeks aan `Awb.art4_20b_beschikking`.
+  APV 2:64 lid 6 heeft een eigen functie die de termijn en de verlening combineert.
+  Hoofdstuk 5 gebruikt `FictieveBeschikking.beschikking`. Voor APV 3:3 lid 4 is bewezen
+  dat geen fictieve beschikking ontstaat.
+- Voor art. 4:20b telt rechtsgeldige bekendmaking van een reëel besluit binnen de
+  beslistermijn. Verlening van rechtswege, inwerkingtreding en de termijn voor
+  bekendmaking hebben eigen datums. Zie ook [ABRvS 201908580/1/R2](https://www.raadvanstate.nl/uitspraken/%40121753/201908580-1-r2/).
+
+Het dossier levert de toepasselijke opschortingsgronden, eventuele kalendercorrectie,
+rechtsgeldige bekendmaking en open normen zoals noodzakelijkheid. De berekening van
+art. 4:20d geeft de eerste mogelijke dwangsomdag en het tarief voor een vastgesteld
+aantal dagen. De procedure uit art. 4:18–4:20 en de gewone dwangsomprocedure staan open,
+evenals de nadere uitwerking van art. 4:8 en 6:2 onder b.
 
 ## Hoofdstuk 2
 

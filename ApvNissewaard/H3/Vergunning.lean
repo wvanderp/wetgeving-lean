@@ -1,4 +1,5 @@
 import ApvNissewaard.H3.Uitoefening
+import wetgeving.AlgemeneWetBestuursrecht
 
 /-!
 # Hoofdstuk 3, afdeling 2 — Vergunning seksbedrijf (3:3 t/m 3:11)
@@ -25,6 +26,8 @@ behalve de rekenvoorbeelden gelden voor elke waarde.
 -/
 
 namespace Apv.H3
+
+open Wetgeving
 
 open Apv
 
@@ -135,7 +138,14 @@ def art3_3_lid3_uitersteBeslisdatum (ontvangen : Dag)
     (v : art3_3_Verlenging := art3_3_geenVerlenging) : Dag :=
   ontvangen + weken 12 + v.dagen
 
-/-- Er wordt nooit later dan 24 weken na ontvangst beslist. -/
+/-- APV 3:3 lid 3 en Awb 4:15: beslisdeadline met opschorting, voor zover
+bereikt op de peildag. Een kalendercorrectie kan afzonderlijk worden toegepast. -/
+def art3_3_lid3_uitersteBeslisdatumMetOpschorting (ontvangen : Dag) (v : art3_3_Verlenging)
+    (opschortingen : List Awb.Opschorting) (peildag : Dag) : Option Dag :=
+  Awb.art4_15_einddag ontvangen (art3_3_lid3_uitersteBeslisdatum ontvangen v - ontvangen)
+    opschortingen peildag
+
+/-- De beslistermijn zonder opschorting bedraagt ten hoogste 24 weken na ontvangst. -/
 theorem art3_3_lid3_hoogstens_24_weken (d : Dag) (v : art3_3_Verlenging) :
     art3_3_lid3_uitersteBeslisdatum d v ≤ d + weken 24 := by
   have := v.maximaal
@@ -157,17 +167,24 @@ theorem art3_3_lid3_ruimer_dan_1_2 (d : Dag) :
 inductive Termijnoverschrijding where
   /-- Awb § 4.1.3.3: de vergunning is van rechtswege verleend (positieve fictieve beschikking). -/
   | vergunningVanRechtswege
-  /-- Geen vergunning; alleen de gewone Awb-rechtsmiddelen (dwangsom, beroep niet tijdig
-  beslissen). -/
+  /-- De termijnoverschrijding zelf verleent geen vergunning. -/
   | geenVergunning
   deriving DecidableEq, Repr
 
-/-- APV 3:3 lid 4: "Paragraaf 4.1.3.3. van de Algemene wet bestuursrecht is niet van
-toepassing." Te laat beslissen geeft dus geen vergunning van rechtswege. -/
-def art3_3_lid4_gevolg : Termijnoverschrijding := .geenVergunning
+/-- APV 3:3 lid 4: § 4.1.3.3 Awb is uitgesloten voor de vergunning. -/
+def art3_3_lid4_lexSilentioPositivo : Bool := false
+
+/-- APV 3:3 lid 4 en Awb 4:20b: ook na het verstrijken van de termijn ontstaat
+geen vergunning van rechtswege. -/
+def art3_3_lid4_gevolg : Termijnoverschrijding :=
+  if art3_3_lid4_lexSilentioPositivo then .vergunningVanRechtswege else .geenVergunning
 
 theorem art3_3_lid4_geen_vergunning_van_rechtswege :
     art3_3_lid4_gevolg ≠ .vergunningVanRechtswege := by decide
+
+theorem art3_3_lid4_geen_fictieve_beschikking (uiterste nu : Dag) (bekendgemaakt : Option Dag) :
+    Awb.art4_20b_beschikking art3_3_lid4_lexSilentioPositivo uiterste nu bekendgemaakt = none :=
+  rfl
 
 /-- APV 3:3 lid 8 (en 3:11): verlengen tot `nieuwTot`, alleen als er nog geen twee
 verlengingen zijn geweest. -/

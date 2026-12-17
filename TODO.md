@@ -11,13 +11,17 @@ aan de bestaande map. Voeg bij elk nieuw afhankelijk artikel of begrip een taak 
 wanneer de verwijzing uit een andere regeling komt. Volg eerst de definities en verwijs daarna
 in Lean vanuit het afhankelijke artikel naar het uitgewerkte begrip.
 
+Formaliseer een regeling in `wetgeving/<Regeling>/H<nn>/` (`python -I tools/wetgeving.py nieuw`).
+Kies de volgende regeling uit *Volgende kandidaten* in [AFHANKELIJKHEDEN.md](AFHANKELIJKHEDEN.md)
+en werk die boom bij met `python -I tools/wetgeving.py graaf`.
+
 ## Rechtstreeks aangehaald in de artikeltekst
 
 - [ ] [Omgevingswet](wetgeving/Omgevingswet/README.md). APV 1:1, 1:2 lid 3, 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2.
 - [ ] [Besluit bouwwerken leefomgeving](wetgeving/BesluitBouwwerkenLeefomgeving/README.md). APV 1:1, ‘gebouw’.
 - [ ] [Wegenverkeerswet 1994](wetgeving/Wegenverkeerswet1994/README.md). APV 1:1, ‘weg’ en ‘bromfiets’.
 - [ ] [Reglement verkeersregels en verkeerstekens 1990](wetgeving/RVV1990/README.md). APV 1:1, ‘motorvoertuig’, ‘parkeren’ en ‘voertuig’.
-- [ ] [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md). APV 1:1, ‘openbare plaats’.
+- [x] [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md). APV 1:1 gebruikt Wom art. 1 voor ‘openbare plaats’.
 
 ## Nodig voor de definities en beslistermijn
 
@@ -53,7 +57,8 @@ moet de toepasselijke versie en bepaling per geval nog worden geselecteerd.
 - [ ] [Gemeentewet](wetgeving/Gemeentewet/README.md), APV 2:10 lid 7 en 2:33.
 - [ ] [Wegenverkeerswet 1994](wetgeving/Wegenverkeerswet1994/README.md), APV 2:11 lid 3, 2:19 lid 3 en 2:47 lid 2.
 - [ ] [Wegenwet](wetgeving/Wegenwet/README.md), APV 2:11 lid 3 (en toelichting 2:11–2:12).
-- [ ] [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md), APV 2:1 lid 5, 2:3 lid 1 en 2:24 lid 1 e.
+- [x] [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md), APV 2:3 lid 1 en de eenmalige kennisgeving van Wom art. 3 lid 2.
+- [ ] [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md), APV 2:1 lid 5 en 2:24 lid 1 e. Werk de kwalificatie als Wom-manifestatie verder uit.
 - [ ] [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md), toelichting bij 2:3 en APV-termijnen in hoofdstuk 2.
 - [ ] [Zuid-Hollandse Omgevingsverordening](wetgeving/ZuidHollandseOmgevingsverordening/README.md), APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4.
 - [ ] [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md), APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4.

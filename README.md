@@ -4,8 +4,8 @@ Een formalisering van de **Algemene plaatselijke verordening Nissewaard 2020** i
 [Lean 4](https://lean-lang.org). Dat maakt drie dingen mogelijk:
 
 * elke regel **eenduidig** vastleggen (wat betekent "tussen 01.00 en 06.00 uur" precies?);
-* **eigenschappen bewijzen** (lid 1 en lid 5 van art. 2:29 zeggen hetzelfde; een beslistermijn
-  is nooit langer dan 16 weken);
+* **eigenschappen bewijzen** (lid 1 en lid 5 van art. 2:29 zeggen hetzelfde; de termijn van
+  art. 1:2 bedraagt vóór opschorting en kalendercorrectie ten hoogste 16 weken);
 * **fouten en onduidelijkheden** in de tekst vinden en bijhouden ([BEVINDINGEN.md](BEVINDINGEN.md)).
 
 Bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8), geldend vanaf
@@ -23,8 +23,19 @@ tools/extract.py           XML → json + markdown
 tools/coverage.py          schrijft COVERAGE.md (welke artikelen zijn al gedaan)
 BEVINDINGEN.md             gevonden fouten, onduidelijkheden en interpretatiekeuzes
 TODO.md                    openstaande verwijzingen en volgende hoofdstukken
-wetgeving/                 bron en afbakening per externe regeling
+wetgeving/<Regeling>/      per externe regeling: README (bron, verwijzingen, taken)
+  H01/ … H10/              Lean-formalisering per hoofdstuk van die regeling
+wetgeving/<Regeling>.lean  rootmodule met regelingsgegevens                     (gegenereerd)
+wetgeving/Basis/           gedeelde begrippen voor alle regelingen (dagen, regelingsgegevens)
+wetgeving.lean             importeert alle regelingen                           (gegenereerd)
+tools/wetgeving.py         sync, nieuwe hoofdstukken, afhankelijkheidsboom
+tools/Afhankelijkheden.lean  `lake exe afhankelijkheden`: formele verwijzingen uit Lean
+AFHANKELIJKHEDEN.md        boom van regelingen vanaf de APV                      (gegenereerd)
 ```
+
+De regelingen onder `wetgeving/` vormen een eigen Lean-bibliotheek (`Wetgeving`), los van de
+APV. Code van een regeling staat in `namespace Wetgeving.<Regeling>` (de Awb gebruikt de
+afkorting `Wetgeving.Awb`); de APV importeert de hoofdstukmodules die zij nodig heeft.
 
 ## Gebruik
 
@@ -32,7 +43,26 @@ wetgeving/                 bron en afbakening per externe regeling
 lake build                                          # alles typecheckt = alle bewijzen kloppen
 python -I tools/extract.py bron/CVDR639813_8.xml    # brontekst opnieuw genereren
 python -I tools/coverage.py                         # COVERAGE.md bijwerken
+python -I tools/wetgeving.py sync [--check]         # rootmodules van de regelingen bijwerken
+python -I tools/wetgeving.py nieuw Gemeentewet 4 Termijnen   # wetgeving/Gemeentewet/H04/Termijnen.lean
+python -I tools/wetgeving.py graaf                  # AFHANKELIJKHEDEN.md bijwerken
 ```
+
+### Afhankelijkheidsboom
+
+`tools/wetgeving.py graaf` bouwt de boom met de APV als wortel uit twee bronnen:
+
+* **gepland**: de README's van de regelingen. De secties `## Hoofdstuk n` en de inleiding geven
+  de APV-artikelen die naar een regeling verwijzen; links naar `../<Regeling>/README.md` geven
+  verwijzingen tussen regelingen.
+* **formeel**: `lake exe afhankelijkheden` laadt de gebouwde modules en geeft voor elke
+  declaratie de constanten uit een andere regeling die zij gebruikt, op artikelniveau
+  (`Apv.H1.art1_2_…` → `Wetgeving.Awb.art4_15_…`). Dat is Lean's eigen gebruiksgraaf, dus hij
+  klopt per definitie met de code.
+
+De sectie *Volgende kandidaten* in `AFHANKELIJKHEDEN.md` sorteert de regelingen zonder Lean-code
+op het aantal APV-artikelen dat ernaar verwijst. Zo bouw je de benodigde wetgeving stap voor
+stap uit.
 
 Vereist: [elan](https://github.com/leanprover/elan). De Lean-versie staat in `lean-toolchain`.
 Er is (nog) geen afhankelijkheid van Mathlib.

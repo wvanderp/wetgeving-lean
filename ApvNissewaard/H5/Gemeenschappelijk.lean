@@ -1,4 +1,5 @@
 import ApvNissewaard.Basis.Besluit
+import wetgeving.AlgemeneWetBestuursrecht
 
 /-!
 # Hoofdstuk 5 — gemeenschappelijke begrippen
@@ -19,6 +20,8 @@ verhuizen zijn gemarkeerd met **[Basis?]**.
 -/
 
 namespace Apv.H5
+
+open Wetgeving
 
 open Apv
 
@@ -204,5 +207,11 @@ inductive FictieveBeschikking where
   | vanToepassing
   | nietVanToepassing
   deriving DecidableEq, Repr
+
+/-- Awb 4:20a–4:20b: pas de keuze van het bijzondere APV-artikel toe op de
+beslistermijn van een vergunning of ontheffing. -/
+def FictieveBeschikking.beschikking (f : FictieveBeschikking) (uiterste nu : Dag)
+    (bekendgemaakt : Option Dag) : Option Awb.BeschikkingVanRechtswege :=
+  Awb.art4_20b_beschikking (decide (f = .vanToepassing)) uiterste nu bekendgemaakt
 
 end Apv.H5

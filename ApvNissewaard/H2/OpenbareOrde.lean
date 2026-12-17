@@ -1,4 +1,5 @@
 import ApvNissewaard.H2.Lokaal
+import wetgeving.WetOpenbareManifestaties.H02.Kennisgeving
 
 /-!
 # Hoofdstuk 2, afdeling 1 — Voorkomen of bestrijden van ongeregeldheden (2:1–2:9)
@@ -81,6 +82,26 @@ tijdstip voorafgaat vóór 12.00 uur", in minuten: uiterlijk 11.59 uur.
 
 /-- APV 2:3 lid 1: minimaal 48 uren vóór de betoging (in minuten). -/
 def art2_3_lid1_voorloop : Nat := 48 * 60
+
+open Wetgeving.WetOpenbareManifestaties in
+/-- APV 2:3 lid 1: kennisgeving voor een betoging of samenkomst op een openbare plaats.
+Voor een reeks die onder Wom art. 3 lid 2 valt, dekt een geldige kennisgeving van die reeks
+de afzonderlijke samenkomsten. -/
+def art2_3_lid1_kennisgevingVereist (p : Plaats) (soort : Manifestatie)
+    (regelmatigOpVoorafBepaalbareTijdstippen kwalificerendGenootschap
+    geldigeKennisgevingVoorReeks : Bool) : Bool :=
+  (art4_lid1_bereik p.openbaar soort && decide (soort = .betoging)) ||
+    (art3_lid1_bereik p.openbaar soort &&
+      !(art3_lid2_eenmaligVoldoende p.openbaar soort regelmatigOpVoorafBepaalbareTijdstippen
+        kwalificerendGenootschap && geldigeKennisgevingVoorReeks))
+
+example : art2_3_lid1_kennisgevingVereist {} .betoging true true true = true ∧
+    art2_3_lid1_kennisgevingVereist {} .vergadering false false false = false ∧
+    art2_3_lid1_kennisgevingVereist {} .godsdienstigeOfLevensbeschouwelijkeSamenkomst
+      true true false = true ∧
+    art2_3_lid1_kennisgevingVereist {} .godsdienstigeOfLevensbeschouwelijkeSamenkomst
+      true true true = false := by
+  decide
 
 /-- APV 2:3 lid 4: valt tijdstip `k` in het "bijzondere" venster (vrijdag na 12.00 uur,
 zaterdag, zondag of feestdag)? -/
