@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBV0001000)
 
 - [ ] APV Toelichting 2:24, 2:42–2:43 en 2:50 → art. 8, 10 en 11 (persoonlijke levenssfeer, uitingsvrijheid en vergadering).
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV Toelichting 4:15 → art. 10 (vrijheid van meningsuiting en beperkingen voor handelsreclame). Volg ECLI:NL:RVS:1994:AN4127 en ECLI:NL:HR:1997:ZD0677 in hun context.

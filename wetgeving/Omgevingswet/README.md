@@ -21,3 +21,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:7 lid 1 k en 3:9 lid 1 g → art. 2.4 (omgevingsplan) en art. 16.30 (voorbereiding) met de toepasselijke bekendmakingsregels. Volg het overgangsrecht voor het tijdelijke omgevingsplan en de oudere bestemmingsplannen in de toelichting 3:2, 3:4 en 3:10.
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 4:1, 4:5 lid 1 c, 4:6a en 4:13 lid 1 → inwerkingtreding op 1 januari 2024 als grens voor de historische doelversies. 4:6 lid 3, 4:6a–b lid 2 en 4:13 lid 3 → bepaal welke regel bij of krachtens de wet het onderwerp en de situatie dekt. 4:11 via 1:1 → art. 5.1, 5.8 e.v. en 22.8 (vergunningplicht en bevoegd gezag bij voortgezette gemeentelijke regels). 4:18 lid 1 → art. 2.4 en hoofdstuk 22 (omgevingsplan en overgang).

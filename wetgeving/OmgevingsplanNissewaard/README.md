@@ -15,3 +15,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:7 lid 1 k en 3:9 lid 1 g → [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1), toepasselijke locatiegebonden gebruiksregels en bij 3:7 ook de officieel bekendgemaakte ontwerpwijziging. Toelichting 3:2, 3:4 en 3:10 bespreekt oudere bestemmingsplannen; selecteer het ruimtelijk besluit per locatie.
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 4:18 lid 1 → [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1), locatiegebonden kampeerbestemming en bijbehorende planregels. 4:2–4:5 → volg in het tijdelijke plan de regels van de bruidsschat, in het bijzonder art. 22.63–22.73 (geluid en festiviteiten) en 22.239 (sportverlichting). 4:6, 4:6a–b en 4:13 → toepasselijke hinder- en opslagregels per locatie.

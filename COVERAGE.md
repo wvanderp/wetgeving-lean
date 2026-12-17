@@ -2,14 +2,14 @@
 
 _Gegenereerd door `tools/coverage.py`._
 
-**118 / 183** geldende artikelen hebben een formalisering (26 vervallen en 2 gereserveerde artikelen tellen niet mee).
+**138 / 179** geldende artikelen hebben een formalisering (30 vervallen en 2 gereserveerde artikelen tellen niet mee).
 
 | Hoofdstuk | Gedaan | Totaal |
 |---|---|---|
 | 1 | 7 | 7 |
 | 2 | 88 | 88 |
 | 3 | 23 | 23 |
-| 4 | 0 | 24 |
+| 4 | 20 | 20 |
 | 5 | 0 | 34 |
 | 6 | 0 | 7 |
 
@@ -135,30 +135,26 @@ _Gegenereerd door `tools/coverage.py`._
 | 3:20 | Handhaving straatprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:21 | Verbodsbepalingen klanten | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:22 | Tentoonstellen, aanbieden en aanbrengen van erotisch – pornografische goederen, afbeeldingen en dergelijke | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
-| 4:1 | Definities | ⬜ |
-| 4:2 | Aanwijzing collectieve festiviteiten | ⬜ |
-| 4:3 | Melding incidentele activiteiten | ⬜ |
-| 4:4 | Verboden incidentele festiviteiten | ⬜ |
-| 4:5 | Onversterkte muziek | ⬜ |
-| 4:6 | Overige geluidhinder | ⬜ |
-| 4:6a | (Geluid)hinder door dieren | ⬜ |
-| 4:6b | (Geluid)hinder door bromfietsen en dergelijke | ⬜ |
-| 4:6c | (Geluid)hinder door vrachtauto’s | ⬜ |
-| 4:7 | Straatvegen | ⬜ |
-| 4:8 | Natuurlijke behoefte doen | ⬜ |
-| 4:9 | Toestand van sloten en andere wateren en niet openbare riolen en putten buiten gebouwen | ⬜ |
-| 4:9a | bestrijding groep en verspreiding planten | ⬜ |
-| 4:9b | Verbod oplaten ballonnen | ⬜ |
-| 4:10 | Definities | ⬜ |
-| 4:11 | Kappen houtopstand | ⬜ |
-| 4:12 | Vergunning van rechtswege | ⬜ |
-| 4:13 | Opslag voertuigen, vaartuigen, mest, afvalstoffen en dergelijke | ⬜ |
-| 4:14 | Stankoverlast door gebruik van meststoffen | ⬜ |
-| 4:15 | Verbod hinderlijke of gevaarlijke reclame | ⬜ |
-| 4:16 | Vergunningsplicht lichtreclame | ⬜ |
-| 4:17 | Definitie | ⬜ |
-| 4:18 | Recreatief nachtverblijf buiten kampeerterreinen | ⬜ |
-| 4:19 | Aanwijzing kampeerplaatsen | ⬜ |
+| 4:1 | Definities | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
+| 4:2 | Aanwijzing collectieve festiviteiten | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
+| 4:3 | Melding incidentele activiteiten | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
+| 4:5 | Onversterkte muziek | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
+| 4:6 | Overige geluidhinder | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:6a | (Geluid)hinder door dieren | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:6b | (Geluid)hinder door bromfietsen en dergelijke | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:6c | (Geluid)hinder door vrachtauto’s | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:7 | Straatvegen | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:8 | Natuurlijke behoefte doen | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:9 | Toestand van sloten en andere wateren en niet openbare riolen en putten buiten gebouwen | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:9a | bestrijding groep en verspreiding planten | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:9b | Verbod oplaten ballonnen | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:10 | Definities | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:11 | Kappen houtopstand | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:13 | Opslag voertuigen, vaartuigen, mest, afvalstoffen en dergelijke | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:15 | Verbod hinderlijke of gevaarlijke reclame | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:17 | Definitie | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:18 | Recreatief nachtverblijf buiten kampeerterreinen | ✅ `ApvNissewaard/H4/Milieu.lean` |
+| 4:19 | Aanwijzing kampeerplaatsen | ✅ `ApvNissewaard/H4/Milieu.lean` |
 | 5:1 | Definities | ⬜ |
 | 5:2 | Voertuigen van autobedrijf en dergelijke | ⬜ |
 | 5:3 | Te koop aanbieden van voertuigen | ⬜ |

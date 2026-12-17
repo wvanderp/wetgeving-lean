@@ -15,3 +15,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV Toelichting 3:2 → historische Wabo, art. 1.1 en 2.1 lid 1 a (bouwwerk, woonboot). Gebruik de versie van vóór 1 januari 2024 en onderzoek de doorwerking naar het begrip gebouw in art. 174 Gemeentewet.
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV Toelichting 4:11 → art. 2.2 lid 1 g en art. 3.9 lid 3 (kapactiviteit en historische positieve fictieve beschikking); toelichting 4:15 → art. 2.1 en 2.2 (historische omgevingsvergunning voor bouwen of reclame). Gebruik 31 december 2023 en volg het overgangsrecht.

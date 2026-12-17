@@ -21,3 +21,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:18 a, 3:19 en 3:21 lid 2 → via APV 1:1 art. 1 leden 1–2 (openbare plaats). Volg art. 6 lid 2 Grondwet voor de uitzondering.
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 4:6 lid 3 → toepasselijke voorziening, onder meer art. 3–5 bij samenkomsten en betogingen. 4:8 en toelichting, en toelichting 4:15 → via APV 1:1 art. 1 leden 1–2 (openbare plaats), inclusief verwijzing naar art. 6 lid 2 Grondwet.

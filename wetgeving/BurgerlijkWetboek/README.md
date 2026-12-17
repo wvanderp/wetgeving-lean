@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:7 lid 1 a–b → Boek 1, art. 1:378 e.v., 1:266 e.v. en 1:327 e.v. (curatele, ouderlijk gezag en voogdij; verifieer de historische term ‘ontzet’). 3:6 lid 2 j en 3:22 lid 1 via APV 1:1 → gebruiksrecht, zakelijke/persoonlijke rechten en art. 3:3 (onroerende zaak). 3:17 lid 2 c → bepaal of art. 2:10 of 3:15i op het dossier van toepassing is.
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV 4:9a (‘grondeigenaar’, ‘recht op gebruik’), 4:15 (‘onroerende zaak’) en 4:18 lid 2 (‘rechthebbende’ via APV 1:1) → art. 3:3, Boek 5 en de toepasselijke persoonlijke gebruiksrechten, waaronder huur en pacht. Toelichting 4:11 → art. 5:42 (bomen bij de erfgrens) en [ABRvS 16 augustus 2017](https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RVS:2017:2197).

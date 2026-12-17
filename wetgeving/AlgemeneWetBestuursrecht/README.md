@@ -21,3 +21,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:3 lid 4 → § 4.1.3.3, art. 4:20a–4:20f. Volg voor 3:3 lid 3 en 3:11 art. 4:5 en 4:13–4:15 (aanvraag, aanvang en opschorting), en voor 3:2 en 3:20 art. 5:11 (toezichthouder).
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV Toelichting 4:2 lid 3 → art. 1:3, 3:40–3:42, 7:1 en 8:1 (gebiedsbesluit, bekendmaking, bezwaar en beroep). Toelichting 4:11 en de vervallen 4:12 → historisch § 4.1.3.3, mede via Wabo art. 3.9 lid 3.

@@ -13,3 +13,5 @@ import ApvNissewaard.H2.Dieren
 import ApvNissewaard.H2.HelingEnVuurwerk
 import ApvNissewaard.H2.Burgemeester
 import ApvNissewaard.H3.Vergunning
+import ApvNissewaard.H4.Festiviteiten
+import ApvNissewaard.H4.Milieu

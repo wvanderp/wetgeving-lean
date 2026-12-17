@@ -21,3 +21,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:2 ‘bevoegd bestuursorgaan’ → art. 174, leden 1 en 3 (voor publiek openstaand gebouw en bijbehorend erf). Toelichting 3:2 → art. 160 lid 1 b en 168 lid 1 (uitvoering en mandaat).
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV Toelichting 4:7 → art. 149 en rechtspraak over aan de verkeerswetgeving aanvullende regels. Termijnen van 4:2 lid 4 en 4:3 leden 1–2 en 6 → controleer art. 145 en de doorverwijzing naar de Algemene termijnenwet.

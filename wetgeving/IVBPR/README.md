@@ -13,3 +13,11 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBV0001017)
 
 - [ ] APV Toelichting 2:42 → art. 19 (uitingsvrijheid).
+
+## Hoofdstuk 4
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+
+Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
+
+- [ ] APV Toelichting 4:15 → art. 19 (vrijheid van meningsuiting en handelsreclame). Volg de bij het EVRM genoemde rechtspraak.
