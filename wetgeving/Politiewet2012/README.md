@@ -22,3 +22,10 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] 5:13 lid 4 h en 5:33 lid 3 a → art. 2–3 (politieambtenaar, taak). Volg de bevoegdheid voor de concrete aanwijzing en de aanwijzingen op basis van APV 6:2.
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] 6:2 lid 1 → art. 2–3 en de bepalingen over organisatie, aanstelling en taak voor de kwalificatie ‘functionarissen van de Nationale Politie’. 6:3 → relevante bevoegdheden per politiële taak. Vergelijk de oude verwijzing naar art. 2 Politiewet in de toelichting met de wet op de peildatum.

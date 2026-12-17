@@ -36,3 +36,10 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] 5:14, 5:17 en 5:36 lid 1 a → art. 6 lid 2 via Wom en APV 1:1. 5:15 lid 3 b en toelichting 5:13–5:15 → art. 7 lid 1, verspreiden en colporteren. Toelichting 5:7 → art. 7 lid 4 (handelsreclame).
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] 6:3 → art. 12 (huisrecht) met art. 149a Gemeentewet en de Awbi; leg de eisen aan de wettelijke grondslag, legitimatie, mededeling van het doel en kennisgeving van verslag vast. Volg waar relevant de doorwerking van art. 8 EVRM.

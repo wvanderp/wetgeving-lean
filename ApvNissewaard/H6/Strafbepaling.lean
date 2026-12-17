@@ -1,0 +1,438 @@
+import ApvNissewaard.H6.Artikellijst
+import ApvNissewaard.H1.Vergunning
+
+/-!
+# Hoofdstuk 6 — Art. 6:1 Strafbepaling
+
+Brontekst: `bron/tekst/H6.md`.
+
+Art. 6:1 noemt artikelen **bij nummer**. We leggen die opsomming vast als data
+(`art6_1_lid1`, `art6_1_lid2`, `art6_1_lid3`) en toetsen ze tegen de artikellijst
+(`Artikellijst.lean`). Alle controles zijn `decide`-bewijzen; ze breken zodra de data
+verandert, zodat een nieuwe APV-versie direct laat zien welke verwijzingen verschuiven.
+
+De toets volgt de vermelde artikelnummers en bewaart de omschrijvingen voor broncontrole.
+Zie de interpretatiekeuzes in `BEVINDINGEN_H6.md`.
+-/
+
+namespace Apv.H6
+
+/-- Een vermelding in de opsomming van APV 6:1 lid 1 of lid 2: artikelnummer plus de
+omschrijving die er tussen haakjes achter staat. -/
+structure Vermelding where
+  id : ArtId
+  omschrijving : String
+
+/-- APV 6:1 lid 1: overtreding van het bij of krachtens deze artikelen bepaalde (en de
+voorschriften en beperkingen op grond van art. 1:4) wordt gestraft met hechtenis van ten
+hoogste drie maanden of geldboete van de tweede categorie. Volgorde en omschrijvingen zoals in
+de tekst. -/
+def art6_1_lid1 : List Vermelding := [
+  ⟨⟨2, 1, .geen⟩, "samenscholing en ongeregeldheden"⟩,
+  ⟨⟨2, 9, .geen⟩, "straatartiest"⟩,
+  ⟨⟨2, 10, .geen⟩, "voorwerpen op of aan de weg"⟩,
+  ⟨⟨2, 14, .geen⟩, "winkelwagentjes"⟩,
+  ⟨⟨2, 16, .geen⟩, "openen straatkolken e.d."⟩,
+  ⟨⟨2, 19, .geen⟩, "gevaarlijk of hinderlijk voorwerp"⟩,
+  ⟨⟨2, 21, .geen⟩, "voorzieningen voor verkeer en verlichting"⟩,
+  ⟨⟨2, 23, .geen⟩, "veiligheid op het ijs"⟩,
+  ⟨⟨2, 25, .geen⟩, "evenement"⟩,
+  ⟨⟨2, 26, .geen⟩, "ordeverstoring"⟩,
+  ⟨⟨2, 28, .geen⟩, "exploitatie openbare inrichting"⟩,
+  ⟨⟨2, 29, .geen⟩, "sluitingstijd"⟩,
+  ⟨⟨2, 31, .geen⟩, "verboden gedragingen"⟩,
+  ⟨⟨2, 32, .geen⟩, "handel binnen openbare inrichtingen"⟩,
+  ⟨⟨2, 33, .geen⟩, "ordeverstoring"⟩,
+  ⟨⟨2, 36, .geen⟩, "kennisgeving exploitatie"⟩,
+  ⟨⟨2, 36, .a⟩, "verschaffing gegevens nachtregister"⟩,
+  ⟨⟨2, 37, .b⟩, "exploitatie kamerverhuurbedrijf"⟩,  -- in de tekst met een punt: "2.37b"
+  ⟨⟨2, 38, .geen⟩, "Sluiting voor publiek toegankelijke gebouwen"⟩,
+  ⟨⟨2, 38, .a⟩, "Tegengaan onveilig, niet leefbaar en malafide ondernemersklimaat"⟩,
+  ⟨⟨2, 39, .geen⟩, "speelgelegenheden"⟩,
+  ⟨⟨2, 41, .geen⟩, "betreden gesloten woning of lokaal"⟩,
+  ⟨⟨2, 41, .a⟩, "sluiting voor publiek toegankelijke gebouwen"⟩,
+  ⟨⟨2, 42, .geen⟩, "plakken en kladden"⟩,
+  ⟨⟨2, 44, .geen⟩, "vervoer inbrekerswerktuigen"⟩,
+  ⟨⟨2, 44, .a⟩, "vervoer geprepareerde voorwerpen"⟩,
+  ⟨⟨2, 48, .geen⟩, "verboden drankgebruik"⟩,
+  ⟨⟨2, 48, .a⟩, "verboden lachgasgebruik"⟩,
+  ⟨⟨2, 50, .a⟩, "messen en andere voorwerpen als wapen"⟩,
+  ⟨⟨2, 59, .geen⟩, "gevaarlijke honden"⟩,
+  ⟨⟨2, 72, .geen⟩, "ter beschikking stellen van consumentenvuurwerk tijdens de verkoopdagen"⟩,
+  ⟨⟨2, 73, .geen⟩, "gebruik van consumentenvuurwerk tijdens de jaarwisseling"⟩,
+  ⟨⟨2, 73, .a⟩, "carbidschieten in de open lucht"⟩,
+  ⟨⟨2, 73, .b⟩, "bij zich hebben van carbid"⟩,
+  ⟨⟨2, 74, .geen⟩, "drugshandel op straat"⟩,
+  ⟨⟨2, 74, .a⟩, "openlijk drugsgebruik"⟩,
+  ⟨⟨2, 78, .geen⟩, "gebiedsontzeggingen"⟩,
+  ⟨⟨3, 3, .geen⟩, "vergunning"⟩,
+  ⟨⟨3, 12, .geen⟩, "sluitingstijden seksinrichtingen; aanwezigheid; toegang"⟩,
+  ⟨⟨3, 13, .geen⟩, "adverteren"⟩,
+  ⟨⟨3, 14, .geen⟩, "leeftijd en verblijfstitel prostituees"⟩,
+  ⟨⟨3, 18, .geen⟩, "raamprostitutie"⟩,
+  ⟨⟨3, 19, .geen⟩, "straatprostitutie"⟩,
+  ⟨⟨3, 21, .geen⟩, "verbodsbepalingen klanten"⟩,
+  ⟨⟨3, 22, .geen⟩, "tentoonstellen, aanbieden en aanbrengen van erotisch - pornografische goederen, afbeeldingen en dergelijke"⟩,
+  ⟨⟨4, 13, .geen⟩, "opslag voertuigen, vaartuigen, mest, afvalstoffen enz."⟩,
+  ⟨⟨4, 15, .geen⟩, "verbod hinderlijke of gevaarlijke reclame"⟩,
+  ⟨⟨5, 2, .geen⟩, "parkeren van voertuigen van autobedrijf e.d."⟩,
+  ⟨⟨5, 3, .geen⟩, "te koop aanbieden van voertuigen"⟩,
+  ⟨⟨5, 4, .geen⟩, "defecte voertuigen"⟩,
+  ⟨⟨5, 5, .geen⟩, "voertuigwrakken"⟩,
+  ⟨⟨5, 6, .geen⟩, "kampeermiddelen e.a."⟩,
+  ⟨⟨5, 7, .geen⟩, "parkeren van reclamevoertuigen"⟩,
+  ⟨⟨5, 8, .geen⟩, "parkeren van grote voertuigen"⟩,
+  ⟨⟨5, 8, .a⟩, "verboden te slapen in grote voertuigen"⟩,
+  ⟨⟨5, 9, .geen⟩, "parkeren van uitzichtbelemmerende voertuigen"⟩,
+  ⟨⟨5, 15, .geen⟩, "ventverbod"⟩,
+  ⟨⟨5, 17, .geen⟩, "standplaatsvergunning, intrekking en weigeringsgronden"⟩,
+  ⟨⟨5, 18, .geen⟩, "nadere bepalingen standplaatsen"⟩,
+  ⟨⟨5, 23, .geen⟩, "organiseren van een snuffelmarkt"⟩,
+  ⟨⟨5, 24, .geen⟩, "voorwerpen op, in of boven openbaar water"⟩,
+  ⟨⟨5, 25, .geen⟩, "ligplaats woonschepen en overige vaartuigen"⟩,
+  ⟨⟨5, 26, .geen⟩, "aanwijzingen ligplaats"⟩,
+  ⟨⟨5, 27, .geen⟩, "verbod innemen ligplaats"⟩,
+  ⟨⟨5, 28, .geen⟩, "beschadigen van waterstaatswerken"⟩,
+  ⟨⟨5, 29, .geen⟩, "reddingsmiddelen"⟩,
+  ⟨⟨5, 32, .geen⟩, "crossterreinen"⟩,
+  ⟨⟨5, 33, .geen⟩, "beperking verkeer in natuurgebieden"⟩,
+  ⟨⟨5, 34, .geen⟩, "verbod afvalstoffen te verbranden buiten inrichtingen of anderszins vuur te stoken"⟩
+]
+
+/-- APV 6:1 lid 2: overtreding van het bij of krachtens deze artikelen bepaalde (en de
+voorschriften en beperkingen op grond van art. 1:4) wordt gestraft met geldboete van de eerste
+categorie. Volgorde en omschrijvingen zoals in de tekst. -/
+def art6_1_lid2 : List Vermelding := [
+  ⟨⟨2, 6, .geen⟩, "beperking aanbieden e.d. van geschreven of gedrukte stukken of afbeeldingen"⟩,
+  ⟨⟨2, 15, .geen⟩, "hinderlijke beplanting of gevaarlijk voorwerp"⟩,
+  ⟨⟨2, 43, .geen⟩, "vervoer plakgereedschap e.d."⟩,
+  ⟨⟨2, 45, .geen⟩, "betreden van plantsoenen e.d."⟩,
+  ⟨⟨2, 46, .geen⟩, "rijden over bermen e.d."⟩,
+  ⟨⟨2, 47, .geen⟩, "hinderlijk gedrag op openbare plaatsen"⟩,
+  ⟨⟨2, 48, .geen⟩, "verboden drankgebruik"⟩,
+  ⟨⟨2, 49, .geen⟩, "verboden gedrag bij of in gebouwen"⟩,
+  ⟨⟨2, 50, .geen⟩, "hinderlijk gedrag in voor publiek toegankelijke ruimten"⟩,
+  ⟨⟨2, 51, .geen⟩, "neerzetten van fietsen e.d."⟩,
+  ⟨⟨2, 52, .geen⟩, "overlast van fiets of bromfiets op markt en kermisterrein e.d."⟩,
+  ⟨⟨2, 57, .geen⟩, "loslopende honden"⟩,
+  ⟨⟨2, 58, .geen⟩, "verontreiniging door honden"⟩,
+  ⟨⟨2, 60, .geen⟩, "houden hinderlijke of schadelijke dieren"⟩,
+  ⟨⟨2, 62, .geen⟩, "loslopend vee"⟩,
+  ⟨⟨2, 63, .geen⟩, "duiven"⟩,
+  ⟨⟨2, 64, .geen⟩, "bijen"⟩,
+  ⟨⟨4, 3, .geen⟩, "kennisgeving incidentele festiviteiten"⟩,
+  ⟨⟨4, 6, .geen⟩, "overige geluidhinder"⟩,
+  ⟨⟨4, 6, .b⟩, "(geluid)hinder door dieren"⟩,
+  ⟨⟨4, 6, .c⟩, "(geluid)hinder door bromfietsen e.d."⟩,
+  ⟨⟨4, 6, .d⟩, "(geluid)hinder door vrachtauto's"⟩,
+  ⟨⟨4, 6, .f⟩, "[vervallen]"⟩,  -- 4:6f bestaat niet in de tekst
+  ⟨⟨4, 7, .geen⟩, "straatvegen"⟩,
+  ⟨⟨4, 8, .geen⟩, "natuurlijke behoefte doen"⟩,
+  ⟨⟨4, 9, .b⟩, "Verbod oplaten ballonnen"⟩,
+  ⟨⟨4, 18, .geen⟩, "recreatief nachtverblijf buiten kampeerterreinen"⟩,
+  ⟨⟨5, 11, .geen⟩, "aantasting groenvoorzieningen door voertuigen"⟩,
+  ⟨⟨5, 12, .geen⟩, "overlast van fiets of bromfiets"⟩,
+  ⟨⟨5, 13, .geen⟩, "inzameling van geld of goederen"⟩,
+  ⟨⟨5, 30, .geen⟩, "veiligheid op het water"⟩,
+  ⟨⟨5, 31, .geen⟩, "overlast van vaartuigen"⟩,
+  ⟨⟨5, 36, .geen⟩, "verboden plaatsen"⟩,
+  ⟨⟨5, 37, .geen⟩, "hinder of overlast"⟩
+]
+
+/-- Een verwijzing naar (een deel van) een artikel: artikel, eventueel lid, eventueel
+onderdeel (letter). `none` = het hele artikel resp. het hele lid. -/
+structure Verwijzing where
+  art : ArtId
+  lid : Option Nat := none
+  sub : Option Suffix := none
+  deriving DecidableEq, Repr
+
+/-- APV 6:1 lid 3: "In afwijking van het eerste en tweede lid is artikel 1a van de Wet op de
+economische delicten van toepassing op overtreding van het bepaalde bij of krachtens de
+artikelen 2:10, tweede lid, sub d, 2:11, tweede lid, 2:12." -/
+def art6_1_lid3 : List Verwijzing := [
+  ⟨⟨2, 10, .geen⟩, some 2, some .d⟩,
+  ⟨⟨2, 11, .geen⟩, some 2, none⟩,
+  ⟨⟨2, 12, .geen⟩, none, none⟩
+]
+
+/-! ## Strafmaxima -/
+
+/-- Een strafmaximum: hechtenis in maanden (`0` = geen hechtenis) en de categorie van de
+geldboete (art. 23 Sr). -/
+structure Strafmaximum where
+  hechtenisMaanden : Nat
+  boeteCategorie : Nat
+  deriving DecidableEq, Repr
+
+/-- APV 6:1 lid 1: hechtenis van ten hoogste drie maanden of geldboete van de tweede categorie. -/
+def art6_1_lid1_maximum : Strafmaximum := ⟨3, 2⟩
+
+/-- APV 6:1 lid 2: (alleen) geldboete van de eerste categorie. -/
+def art6_1_lid2_maximum : Strafmaximum := ⟨0, 1⟩
+
+/-- De bedragen van de boetecategorieën staan in art. 23 Sr en worden periodiek geïndexeerd.
+Ze zijn dus geen deel van de APV en worden een **parameter**. Het enige wat we aannemen is
+dat een hogere categorie niet lager is (art. 23 lid 4 Sr). -/
+structure Boetecategorieen where
+  bedrag : Nat → Nat
+  monotoon : ∀ c, bedrag c ≤ bedrag (c + 1)
+
+/-- Staat het artikel in de opsomming van lid 1? -/
+def art6_1_inLid1 (a : ArtId) : Bool := art6_1_lid1.any (·.id == a)
+
+/-- Staat het artikel in de opsomming van lid 2? -/
+def art6_1_inLid2 (a : ArtId) : Bool := art6_1_lid2.any (·.id == a)
+
+/-- Wordt het artikel (geheel of gedeeltelijk) in lid 3 genoemd? -/
+def art6_1_inLid3 (a : ArtId) : Bool := art6_1_lid3.any (·.art == a)
+
+/-- APV 6:1: het artikel komt ergens in art. 6:1 voor. -/
+def art6_1_genoemd (a : ArtId) : Bool := art6_1_inLid1 a || art6_1_inLid2 a || art6_1_inLid3 a
+
+/-- APV 6:1 lid 1 en 2: alle strafmaxima die de tekst aan een artikel verbindt (0, 1 of 2). -/
+def art6_1_strafmaxima (a : ArtId) : List Strafmaximum :=
+  (if art6_1_inLid1 a then [art6_1_lid1_maximum] else []) ++
+  (if art6_1_inLid2 a then [art6_1_lid2_maximum] else [])
+
+/-- Of een verwijzing onder lid 3 valt: zelfde artikel, en lid en onderdeel passen
+(`none` in lid 3 = het hele artikel resp. het hele lid). -/
+def Verwijzing.valtOnder (v r : Verwijzing) : Bool :=
+  v.art == r.art &&
+  (match r.lid with | none => true | some l => v.lid == some l) &&
+  (match r.sub with | none => true | some s => v.sub == some s)
+
+/-- Uitkomst van de verwijzingstoets in APV 6:1. De strafmaxima beschrijven de
+in het lid genoemde alternatieven voor hechtenis en geldboete. -/
+inductive Regime where
+  | apv (maximum : Strafmaximum)
+  | dubbeleMaxima (lid1 lid2 : Strafmaximum)
+  | wed
+  | geen
+  deriving DecidableEq, Repr
+
+/-- De APV-maxima van 6:1 leden 1–2. Een dubbele vermelding laat beide maxima open. -/
+def art6_1_apvRegime (a : ArtId) : Regime :=
+  match art6_1_inLid1 a, art6_1_inLid2 a with
+  | true, true => .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum
+  | true, false => .apv art6_1_lid1_maximum
+  | false, true => .apv art6_1_lid2_maximum
+  | false, false => .geen
+
+/-- Letterlijke verwijzing in APV 6:1, vóór toetsing van de geldigheid van het doel
+en de overtreding. De verwijzingen van lid 3 hebben tekstueel voorrang. -/
+def art6_1_bronregime (v : Verwijzing) : Regime :=
+  if art6_1_lid3.any v.valtOnder then .wed else art6_1_apvRegime v.art
+
+/-- APV 6:1. Het dossier levert een vastgestelde schending van een geldende gedragsnorm
+bij of krachtens de bepaling, met het lid en onderdeel waar dat nodig is. Dit is een
+toets van de APV-verwijzing. Zelfstandige toepasselijkheid van de WED en strafbaarheid
+van een concrete persoon vergen een verdere toets. -/
+def art6_1_regime (v : Verwijzing) (schendingGedragsnorm : Bool) : Regime :=
+  let ontbrekendDoel : Verwijzing := ⟨⟨2, 10, .geen⟩, some 2, some .d⟩
+  if schendingGedragsnorm && geldend v.art && (v.lid.map (heeftLid v.art)).getD true &&
+      !v.valtOnder ontbrekendDoel then
+    if art6_1_lid3.any (fun r => r.sub.isNone && v.valtOnder r) then .wed
+    else art6_1_apvRegime v.art
+  else .geen
+
+/-- APV 6:1 leden 1–2 met APV 1:4. Een voorschrift of beperking is gekoppeld aan de genoemde
+vergunning- of ontheffingsgrondslag. Het gaat om een bindend en op de houder toepasselijk
+voorschrift. Wettelijke voorwaarden voor de WED worden afzonderlijk getoetst. -/
+def art6_1_voorschriftGeschonden {P B : Type} (grondslag : ArtId) (v : H1.Vergunning P B)
+    (bindend nageleefd : H1.Voorschrift B → Prop) (regime : Regime) : Prop :=
+  geldend grondslag = true ∧ regime = art6_1_apvRegime grondslag ∧ regime ≠ .geen ∧
+    H1.art1_4_lid2_inOvertreding v (fun vs => bindend vs → nageleefd vs)
+
+/-! ## Eigenschappen van de strafmaxima -/
+
+/-- Lid 2 is nooit zwaarder dan lid 1: geen hechtenis, en een boete die voor elke indexering
+van art. 23 Sr niet hoger is. -/
+theorem art6_1_lid2_lichter_dan_lid1 (b : Boetecategorieen) :
+    art6_1_lid2_maximum.hechtenisMaanden < art6_1_lid1_maximum.hechtenisMaanden ∧
+    b.bedrag art6_1_lid2_maximum.boeteCategorie ≤ b.bedrag art6_1_lid1_maximum.boeteCategorie :=
+  ⟨by decide, b.monotoon 1⟩
+
+/-! ## Controle van de opsomming tegen de artikellijst -/
+
+set_option maxRecDepth 100000
+
+/-- De opsomming telt 69 vermeldingen in lid 1 en 34 in lid 2. -/
+theorem art6_1_aantallen : art6_1_lid1.length = 69 ∧ art6_1_lid2.length = 34 := by decide
+
+/-- **Verwijzingen naar vervallen artikelen** (bevinding 3): 2:41a, 5:26 en 5:27 staan in
+lid 1, maar zijn in de tekst vervallen. Er is niets meer om te overtreden. -/
+theorem art6_1_verwijst_naar_vervallen :
+    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => nietGeldend v.id)).map (·.id) =
+      [⟨2, 41, .a⟩, ⟨5, 26, .geen⟩, ⟨5, 27, .geen⟩] := by decide
+
+/-- **Verwijzingen naar niet-bestaande artikelen** (bevinding 4): 4:6d en 4:6f bestaan niet
+in de tekst (ook niet als vervallen artikel). -/
+theorem art6_1_verwijst_naar_onbestaand :
+    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => !bestaat v.id)).map (·.id) =
+      [⟨4, 6, .d⟩, ⟨4, 6, .f⟩] := by decide
+
+/-- Alle overige vermeldingen wijzen naar een geldend artikel: 103 vermeldingen, waarvan
+5 kapot (3 vervallen + 2 onbestaand), dus 98 naar een geldend artikel. -/
+theorem art6_1_rest_geldend :
+    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => geldend v.id)).length = 98 := by decide
+
+/-- **Dubbel genoemd** (bevinding 2): alleen 2:48 staat in lid 1 én lid 2, met verschillende
+strafmaxima. -/
+theorem art6_1_dubbel_genoemd :
+    (art6_1_lid1.filter (fun v => art6_1_inLid2 v.id)).map (·.id) = [⟨2, 48, .geen⟩] := by
+  decide
+
+/-- De twee maxima van 2:48 blijven naast elkaar zichtbaar. -/
+theorem art6_1_2_48_twee_maxima :
+    art6_1_strafmaxima ⟨2, 48, .geen⟩ = [art6_1_lid1_maximum, art6_1_lid2_maximum] ∧
+    art6_1_apvRegime ⟨2, 48, .geen⟩ = .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum := by decide
+
+/-- Elk ander genoemd artikel heeft precies één maximum. -/
+theorem art6_1_verder_eenduidig :
+    (art6_1_lid1 ++ art6_1_lid2).all
+      (fun v => v.id == ⟨2, 48, .geen⟩ || (art6_1_strafmaxima v.id).length == 1) = true := by
+  decide
+
+/-- **Dubbel nummer** (bevinding 5; BEVINDINGEN.md #1): 6:1 lid 1 noemt 2:38a, en dat nummer
+staat twee keer in de tekst. De omschrijving wijst naar afd. 6A; het andere 2:38a
+(definities speelgelegenheden) bevat geen gedragsnorm. -/
+theorem art6_1_2_38a_dubbelzinnig :
+    art6_1_inLid1 ⟨2, 38, .a⟩ = true ∧ aantalKeer ⟨2, 38, .a⟩ = 2 := by decide
+
+/-- De omschrijvingen in lid 2 zijn één letter verschoven. De nummers 4:6b en 4:6c
+zijn vermeld; 4:6a over dieren ontbreekt in alle drie de leden. -/
+theorem art6_1_4_6a_niet_genoemd :
+    geldend ⟨4, 6, .a⟩ = true ∧ art6_1_genoemd ⟨4, 6, .a⟩ = false ∧
+    art6_1_inLid2 ⟨4, 6, .b⟩ = true ∧ art6_1_inLid2 ⟨4, 6, .c⟩ = true := by decide
+
+/-- De omschrijving die lid 2 bij 4:6b zet, is die van 4:6a. -/
+example : (art6_1_lid2.find? (·.id == ⟨4, 6, .b⟩)).map (·.omschrijving) =
+    some "(geluid)hinder door dieren" := by decide
+
+/-- **Verschoven nummering 5:17–5:19** (bevinding 6). Lid 1 noemt 5:17
+("standplaatsvergunning …"), maar 5:17 is de definitie van standplaats; de vergunningplicht
+staat in 5:18. Het verbod van 5:19 (rechthebbende die een standplaats zonder vergunning
+toestaat) wordt niet genoemd. -/
+theorem art6_1_5_19_niet_genoemd :
+    art6_1_inLid1 ⟨5, 17, .geen⟩ = true ∧ art6_1_inLid1 ⟨5, 18, .geen⟩ = true ∧
+    geldend ⟨5, 19, .geen⟩ = true ∧ art6_1_genoemd ⟨5, 19, .geen⟩ = false := by decide
+
+/-! ## Lid 3 (Wet op de economische delicten) -/
+
+/-- De onderdelen van 2:10 lid 2 (weigeringsgronden): a, b en c. Met de hand overgenomen uit
+`bron/tekst/H2.md`. -/
+def art6_1_hulp_onderdelen_2_10_lid2 : List Suffix := [.a, .b, .c]
+
+/-- **Kapotte verwijzing** (bevinding 7): 6:1 lid 3 noemt "2:10, tweede lid, sub d", maar
+2:10 lid 2 heeft alleen de onderdelen a–c (en is bovendien een weigeringsgrond, geen
+gedragsnorm). -/
+theorem art6_1_lid3_2_10_lid2_sub_d_bestaat_niet :
+    heeftLid ⟨2, 10, .geen⟩ 2 = true ∧ Suffix.d ∉ art6_1_hulp_onderdelen_2_10_lid2 := by
+  decide
+
+/-- De artikelen in lid 3 bestaan en zijn geldend, en 2:11 heeft een tweede lid. -/
+theorem art6_1_lid3_artikelen_geldend :
+    art6_1_lid3.all (fun v => geldend v.art) = true ∧ heeftLid ⟨2, 11, .geen⟩ 2 = true := by
+  decide
+
+/-- Het tweede lid van 2:11 is de uitzondering. Het eerste lid staat niet in de opsomming.
+Voor de verbodsbepaling van 2:12 lid 1 is er wel een WED-verwijzing. -/
+theorem art6_1_2_11_lid1_niet_genoemd :
+    art6_1_bronregime ⟨⟨2, 11, .geen⟩, some 1, none⟩ = .geen ∧
+    art6_1_bronregime ⟨⟨2, 11, .geen⟩, some 2, none⟩ = .wed ∧
+    art6_1_regime ⟨⟨2, 11, .geen⟩, some 2, none⟩ false = .geen ∧
+    art6_1_regime ⟨⟨2, 12, .geen⟩, some 1, none⟩ true = .wed := by decide
+
+/-- Overtreding van 2:10 lid 1 behoudt de APV-strafroute. De d-verwijzing uit lid 3
+wordt alleen als brongegeven getoond. -/
+theorem art6_1_2_10_regime :
+    art6_1_regime ⟨⟨2, 10, .geen⟩, some 1, none⟩ true = .apv art6_1_lid1_maximum ∧
+    art6_1_bronregime ⟨⟨2, 10, .geen⟩, some 2, some .d⟩ = .wed ∧
+    art6_1_regime ⟨⟨2, 10, .geen⟩, some 2, some .d⟩ true = .geen := by decide
+
+/-! ## Wat staat er níet in? -/
+
+/-- Alle geldende artikelen uit H2–H5 die art. 6:1 nergens noemt (lid 1, 2 of 3). Berekend,
+niet met de hand: als een APV-wijziging de lijst verandert, faalt de stelling hieronder. -/
+def art6_1_nietGenoemdH2_5 : List ArtId :=
+  ((artikelen.filter (fun x => 2 ≤ x.id.hoofdstuk && x.id.hoofdstuk ≤ 5 &&
+      x.status == .geldend && !art6_1_genoemd x.id)).map (·.id))
+
+/-- De 64 geldende artikelen in H2–H5 die 6:1 niet noemt. Veel zijn definities of
+bevoegdheden; welke gedragsnormen bevatten staat in `art6_1_gedragsnormenNietGenoemd`. -/
+theorem art6_1_nietGenoemdH2_5_lijst : art6_1_nietGenoemdH2_5 = [
+    ⟨2, 3, .geen⟩, ⟨2, 17, .geen⟩, ⟨2, 24, .geen⟩, ⟨2, 27, .geen⟩,
+    ⟨2, 28, .a⟩, ⟨2, 28, .b⟩, ⟨2, 28, .c⟩, ⟨2, 28, .d⟩, ⟨2, 28, .e⟩, ⟨2, 28, .f⟩,
+    ⟨2, 28, .g⟩, ⟨2, 28, .h⟩, ⟨2, 28, .i⟩, ⟨2, 30, .geen⟩,
+    ⟨2, 34, .a⟩, ⟨2, 34, .b⟩, ⟨2, 34, .c⟩, ⟨2, 35, .geen⟩, ⟨2, 37, .a⟩, ⟨2, 37, .c⟩,
+    ⟨2, 37, .d⟩, ⟨2, 40, .geen⟩, ⟨2, 53, .geen⟩, ⟨2, 66, .geen⟩, ⟨2, 67, .geen⟩,
+    ⟨2, 68, .geen⟩, ⟨2, 71, .geen⟩, ⟨2, 74, .b⟩, ⟨2, 74, .c⟩, ⟨2, 75, .geen⟩,
+    ⟨2, 76, .geen⟩, ⟨2, 77, .geen⟩, ⟨2, 79, .geen⟩,
+    ⟨3, 1, .geen⟩, ⟨3, 2, .geen⟩, ⟨3, 2, .a⟩, ⟨3, 4, .geen⟩, ⟨3, 5, .geen⟩,
+    ⟨3, 6, .geen⟩, ⟨3, 7, .geen⟩, ⟨3, 8, .geen⟩, ⟨3, 8, .a⟩, ⟨3, 9, .geen⟩,
+    ⟨3, 10, .geen⟩, ⟨3, 11, .geen⟩, ⟨3, 15, .geen⟩, ⟨3, 17, .geen⟩, ⟨3, 20, .geen⟩,
+    ⟨4, 1, .geen⟩, ⟨4, 2, .geen⟩, ⟨4, 5, .geen⟩, ⟨4, 6, .a⟩, ⟨4, 9, .geen⟩,
+    ⟨4, 9, .a⟩, ⟨4, 10, .geen⟩, ⟨4, 11, .geen⟩, ⟨4, 17, .geen⟩, ⟨4, 19, .geen⟩,
+    ⟨5, 10, .geen⟩, ⟨5, 14, .geen⟩, ⟨5, 19, .geen⟩, ⟨5, 20, .geen⟩, ⟨5, 22, .geen⟩,
+    ⟨5, 35, .geen⟩
+  ] := by decide
+
+example : art6_1_nietGenoemdH2_5.length = 64 := by decide
+
+/-- **Interpretatie / handmatige classificatie** (bevinding 8). Geldende artikelen in H2–H5
+met een gedragsnorm voor burgers of bedrijven ("het is verboden", "is verplicht", "mogen
+niet", "draagt er zorg voor"), die buiten de opsomming van 6:1 vallen. De lijst is een selectie voor verdere toetsing
+van handhaving en samenloop met bijzondere wetten. -/
+def art6_1_gedragsnormenNietGenoemd : List ArtId := [
+  ⟨2, 17, .geen⟩,  -- kelderingangen mogen geen gevaar opleveren
+  ⟨2, 28, .e⟩,     -- verbod inrichting open zonder exploitant/leidinggevende
+  ⟨2, 28, .g⟩,     -- verplichte melding wijziging inrichting
+  ⟨2, 28, .i⟩,     -- melding beëindiging exploitatie
+  ⟨2, 37, .d⟩,     -- aanvraagplicht bestaande kamerverhuurbedrijven
+  ⟨2, 53, .geen⟩,  -- verbod bespieden van personen
+  ⟨2, 74, .b⟩,     -- verbod deelname aan verzameling i.v.m. drugs
+  ⟨2, 74, .c⟩,     -- verblijfsverbod drugsdealers (vgl. 2:78, dat wél genoemd wordt)
+  ⟨3, 8, .geen⟩,   -- lid 2: vergunning zichtbaar aanwezig
+  ⟨3, 10, .geen⟩,  -- melding gewijzigde omstandigheden
+  ⟨3, 15, .geen⟩,  -- bedrijfsplan prostitutiebedrijf
+  ⟨3, 17, .geen⟩,  -- verplichtingen exploitant prostitutiebedrijf
+  ⟨4, 5, .geen⟩,   -- onversterkte muziek
+  ⟨4, 6, .a⟩,      -- (geluid)hinder door dieren (zie bevinding 4)
+  ⟨4, 9, .geen⟩,   -- toestand sloten, riolen, putten
+  ⟨4, 9, .a⟩,      -- bestrijding woekerende planten
+  ⟨4, 11, .geen⟩,  -- kapverbod zonder vergunning
+  ⟨5, 10, .geen⟩,  -- parkeerverbod buiten de rijbaan
+  ⟨5, 19, .geen⟩   -- rechthebbende die standplaats zonder vergunning toestaat
+]
+
+/-- **Interpretatie** (bevinding 8). Normen die 6:1 niet noemt maar die waarschijnlijk via een
+andere wet strafbaar of handhaafbaar zijn: 2:3 (Wet openbare manifestaties), 2:34b
+(Alcoholwet, via de WED), 2:40 (Wet op de kansspelen), 2:67/2:68 (art. 437/437ter Sr),
+2:79 (art. 151d Gemeentewet: alleen bestuursdwang/dwangsom). -/
+def art6_1_elderGeregeld : List ArtId := [
+  ⟨2, 3, .geen⟩, ⟨2, 34, .b⟩, ⟨2, 40, .geen⟩, ⟨2, 67, .geen⟩, ⟨2, 68, .geen⟩, ⟨2, 79, .geen⟩
+]
+
+/-- Alle geselecteerde normen staan in een geldend artikel dat 6:1 inderdaad nergens noemt. -/
+theorem art6_1_gedragsnormenNietGenoemd_kloppen :
+    art6_1_gedragsnormenNietGenoemd.all (fun a => geldend a && !art6_1_genoemd a) = true ∧
+    art6_1_elderGeregeld.all (fun a => geldend a && !art6_1_genoemd a) = true := by decide
+
+/-- De classificatie is een deel van de berekende lijst. -/
+theorem art6_1_gedragsnormenNietGenoemd_deel :
+    (art6_1_gedragsnormenNietGenoemd ++ art6_1_elderGeregeld).all
+      (fun a => art6_1_nietGenoemdH2_5.contains a) = true := by decide
+
+/-! ## Voorbeelden -/
+
+example : art6_1_regime ⟨⟨2, 29, .geen⟩, none, none⟩ true = .apv ⟨3, 2⟩ := by decide
+example : art6_1_regime ⟨⟨2, 57, .geen⟩, some 1, none⟩ true = .apv ⟨0, 1⟩ := by decide
+example : art6_1_regime ⟨⟨2, 53, .geen⟩, some 1, none⟩ true = .geen := by decide
+example : art6_1_regime ⟨⟨5, 34, .geen⟩, none, none⟩ true = .apv art6_1_lid1_maximum := by decide
+
+example : art6_1_regime { art := ⟨5, 26, .geen⟩ } true = .geen := by decide
+example : art6_1_regime { art := ⟨2, 48, .geen⟩ } true =
+    .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum := by decide
+
+end Apv.H6

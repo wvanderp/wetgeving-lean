@@ -57,9 +57,11 @@ Hoofdstuk 2 bevat alle 88 geldende artikelen. Negentien artikelen zijn vervallen
 Hoofdstuk 3 bevat alle 23 geldende artikelen. Artikel 3:16 is gereserveerd.
 Hoofdstuk 4 bevat alle twintig geldende artikelen. Vier artikelen zijn vervallen.
 Hoofdstuk 5 bevat alle 33 geldende artikelen. Zeven artikelen zijn vervallen.
+Hoofdstuk 6 bevat alle zeven geldende artikelen.
 Zie de bevindingen voor [hoofdstuk 1](ApvNissewaard/H1/BEVINDINGEN_H1.md),
 [hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md), [hoofdstuk 3](ApvNissewaard/H3/BEVINDINGEN_H3.md)
-[hoofdstuk 4](ApvNissewaard/H4/BEVINDINGEN_H4.md) en [hoofdstuk 5](ApvNissewaard/H5/BEVINDINGEN_H5.md).
+[hoofdstuk 4](ApvNissewaard/H4/BEVINDINGEN_H4.md), [hoofdstuk 5](ApvNissewaard/H5/BEVINDINGEN_H5.md)
+en [hoofdstuk 6](ApvNissewaard/H6/BEVINDINGEN_H6.md).
 [COVERAGE.md](COVERAGE.md) toont de dekking per artikel.
 
 ## Mogelijke volgende stappen

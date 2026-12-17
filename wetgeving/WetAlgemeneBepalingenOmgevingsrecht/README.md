@@ -23,3 +23,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV Toelichting 4:11 → art. 2.2 lid 1 g en art. 3.9 lid 3 (kapactiviteit en historische positieve fictieve beschikking); toelichting 4:15 → art. 2.1 en 2.2 (historische omgevingsvergunning voor bouwen of reclame). Gebruik 31 december 2023 en volg het overgangsrecht.
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] Toelichting 6:1 lid 3 → historische art. 2.2 en 2.3 en WED vóór 1 januari 2024. Vergelijk bij het toepassen op APV 2:10–2:12 de opeenvolgende plaatselijke versies en het overgangsrecht van de Omgevingswet.

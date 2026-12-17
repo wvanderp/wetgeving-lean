@@ -28,3 +28,10 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] Toelichting 5:7 via toelichting 4:15 → art. 10, bescherming van uitingen en toepasselijke rechtspraak over commerciële reclame, op de APV-peildatum.
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] 6:1 → art. 7 (legaliteit) en toepasselijke rechtspraak bij onduidelijke strafverwijzingen en dubbele maxima. 6:3 → art. 8 (woning, wettelijke grondslag en evenredigheid), in samenhang met Grondwet en Awbi.

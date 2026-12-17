@@ -36,3 +36,10 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] 5:5 lid 2 en 5:34 lid 1 → datum 1 januari 2024 als grens voor de historische Wm. 5:18 leden 3 en 6 en 5:23 lid 3 → art. 2.4, 4.14 e.v. en hoofdstuk 22. 5:20 lid 1, 5:24 lid 4 en 5:25 lid 3 → art. 1.1 en bijlage (beperkingengebiedactiviteit, weg en waterstaatswerk), art. 5.1 en de toepasselijke uitvoeringsregels. 5:25 lid 3, 5:30 lid 2 en 5:32 lid 3 → toepasselijke regel per activiteit en locatie.
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] 6:1 lid 3 via WED en APV 2:10–2:12 → art. 5.1 lid 1 a en 22.8 met de regels voor uit de verordening voortgezette vergunningplichten. Onderzoek per voorschrift de juridische koppeling van de WED aan de omgevingsvergunning.

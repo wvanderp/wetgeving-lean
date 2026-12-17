@@ -2,7 +2,7 @@
 
 _Gegenereerd door `tools/coverage.py`._
 
-**171 / 178** geldende artikelen hebben een formalisering (31 vervallen en 2 gereserveerde artikelen tellen niet mee).
+**178 / 178** geldende artikelen hebben een formalisering (31 vervallen en 2 gereserveerde artikelen tellen niet mee).
 
 | Hoofdstuk | Gedaan | Totaal |
 |---|---|---|
@@ -11,7 +11,7 @@ _Gegenereerd door `tools/coverage.py`._
 | 3 | 23 | 23 |
 | 4 | 20 | 20 |
 | 5 | 33 | 33 |
-| 6 | 0 | 7 |
+| 6 | 7 | 7 |
 
 ## Per artikel
 
@@ -188,10 +188,10 @@ _Gegenereerd door `tools/coverage.py`._
 | 5:35 | Definitie | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
 | 5:36 | Verboden plaatsen | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
 | 5:37 | Hinder of overlast | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
-| 6:1 | Strafbepaling | ⬜ |
-| 6:2 | Toezichthouders | ⬜ |
-| 6:3 | Binnentreden woningen | ⬜ |
-| 6:4 | Intrekking oude verordening | ⬜ |
-| 6:5 | Overgangsbepaling | ⬜ |
-| 6:6 | Inwerkingtreding | ⬜ |
-| 6:7 | Citeertitel | ⬜ |
+| 6:1 | Strafbepaling | ✅ `ApvNissewaard/H6/Strafbepaling.lean` |
+| 6:2 | Toezichthouders | ✅ `ApvNissewaard/H6/Slotbepalingen.lean` |
+| 6:3 | Binnentreden woningen | ✅ `ApvNissewaard/H6/Slotbepalingen.lean` |
+| 6:4 | Intrekking oude verordening | ✅ `ApvNissewaard/H6/Slotbepalingen.lean` |
+| 6:5 | Overgangsbepaling | ✅ `ApvNissewaard/H6/Slotbepalingen.lean` |
+| 6:6 | Inwerkingtreding | ✅ `ApvNissewaard/H6/Slotbepalingen.lean` |
+| 6:7 | Citeertitel | ✅ `ApvNissewaard/H6/Slotbepalingen.lean` |

@@ -36,3 +36,10 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Doelbron: [Algemene wet bestuursrecht](https://wetten.overheid.nl/BWBR0005537/2024-02-09).
 
 - [ ] 5:2 lid 5, 5:3 lid 3 en 5:13 lid 5 sluiten § 4.1.3.3, art. 4:20a–4:20f, uit; 5:6 lid 4, 5:7 lid 3, 5:8 lid 5 en 5:36 lid 4 verklaren die van toepassing. Volg art. 4:5 en 4:13–4:15 voor aanvraag en termijn, en art. 1:3 en 3:40 e.v. voor besluiten. 5:13 lid 4 g → onderzoek kostenverhaal, in het bijzonder art. 5:25 wanneer sprake is van bestuursdwang. 5:18 lid 2 → art. 4:4–4:5; toelichting 5:34 → art. 4:5 en samenloop met de Wm.
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] 6:2–6:3 → art. 1:3, 3:40 e.v. en 5:11–5:20 (aanwijzingsbesluit, toezicht, legitimatie, reikwijdte en grens bij woningen); art. 5:27 bij bestuursdwang. 6:5 lid 1 en toelichting → art. 1:3 en titel 4.1 (kwalificatie, status besluit, overgang aanvraag of bezwaar per dossier). Toelichting handhaving → art. 1:6 en hoofdstuk 5 (onderscheid bestuurlijke sanctie en strafrecht).

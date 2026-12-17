@@ -22,3 +22,10 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] 5:24 lid 4 en 5:28 lid 2 → selecteer toepasselijke strafbepaling, in het bijzonder art. 162–163 en 427 onder 6 uit toelichting 5:24 en art. 350–351 bij beschadiging waar relevant. 5:34 lid 5 → art. 429 onder 1° en 3°. Toelichting 5:13 → vergelijk art. 435e en historische rechtspraak voor besloten kring en gedrukt materiaal.
+
+## Hoofdstuk 6
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, behalve voor de genoemde historische bronnen.
+Zie de hierboven vermelde doelbron.
+
+- [ ] 6:1 leden 1–2 → art. 1 en 23 (legaliteit, wijziging en boetecategorieën), en de toepasselijke straftoemetingsregels, onder meer art. 9, 18 en 91. Toelichting 6:1 → art. 424, 426, 431 en 437/437ter (samenloop en historische rechtspraak). 6:6 → art. 1 Sr voor werking van strafbepalingen in de tijd.
