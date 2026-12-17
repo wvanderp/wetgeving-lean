@@ -21,3 +21,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 4:9a (‘grondeigenaar’, ‘recht op gebruik’), 4:15 (‘onroerende zaak’) en 4:18 lid 2 (‘rechthebbende’ via APV 1:1) → art. 3:3, Boek 5 en de toepasselijke persoonlijke gebruiksrechten, waaronder huur en pacht. Toelichting 4:11 → art. 5:42 (bomen bij de erfgrens) en [ABRvS 16 augustus 2017](https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RVS:2017:2197).
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] 5:13 lid 3 c → Boek 2 art. 26–27 en 285–286 (vereniging, stichting en statuten). 5:19 en 5:25 leden 4–5 → APV 1:1 en de zakelijke of persoonlijke titel achter de zeggenschap. 5:33 lid 3 d–e → toepasselijke zakelijke rechten en Boek 7 art. 201 en 311 (huur en pacht).

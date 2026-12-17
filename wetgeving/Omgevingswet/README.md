@@ -29,3 +29,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 4:1, 4:5 lid 1 c, 4:6a en 4:13 lid 1 → inwerkingtreding op 1 januari 2024 als grens voor de historische doelversies. 4:6 lid 3, 4:6a–b lid 2 en 4:13 lid 3 → bepaal welke regel bij of krachtens de wet het onderwerp en de situatie dekt. 4:11 via 1:1 → art. 5.1, 5.8 e.v. en 22.8 (vergunningplicht en bevoegd gezag bij voortgezette gemeentelijke regels). 4:18 lid 1 → art. 2.4 en hoofdstuk 22 (omgevingsplan en overgang).
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] 5:5 lid 2 en 5:34 lid 1 → datum 1 januari 2024 als grens voor de historische Wm. 5:18 leden 3 en 6 en 5:23 lid 3 → art. 2.4, 4.14 e.v. en hoofdstuk 22. 5:20 lid 1, 5:24 lid 4 en 5:25 lid 3 → art. 1.1 en bijlage (beperkingengebiedactiviteit, weg en waterstaatswerk), art. 5.1 en de toepasselijke uitvoeringsregels. 5:25 lid 3, 5:30 lid 2 en 5:32 lid 3 → toepasselijke regel per activiteit en locatie.

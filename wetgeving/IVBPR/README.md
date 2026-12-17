@@ -21,3 +21,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV Toelichting 4:15 → art. 19 (vrijheid van meningsuiting en handelsreclame). Volg de bij het EVRM genoemde rechtspraak.
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] Toelichting 5:7 via toelichting 4:15 → art. 19 en toepasselijke reclamebeperkingen op de APV-peildatum.

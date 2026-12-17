@@ -15,3 +15,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 4:6 lid 3 → art. 3–4 en overige toepasselijke bepalingen over hoorbaar geluid en openbare vermakelijkheden. Selecteer de regel per situatie en tijdstip.
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] 5:32 lid 3 → art. 3–4 en overige toepasselijke bepalingen over hoorbaar geluid en openbare vermakelijkheden, afhankelijk van rit, tijdstip en locatie.

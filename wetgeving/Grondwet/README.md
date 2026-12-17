@@ -29,3 +29,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV Toelichting 4:15 → art. 7 leden 1 en 4 (handelsreclame en drukpers). 4:8 via APV 1:1 en art. 1 lid 2 Wom → art. 6 lid 2.
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] 5:14, 5:17 en 5:36 lid 1 a → art. 6 lid 2 via Wom en APV 1:1. 5:15 lid 3 b en toelichting 5:13–5:15 → art. 7 lid 1, verspreiden en colporteren. Toelichting 5:7 → art. 7 lid 4 (handelsreclame).

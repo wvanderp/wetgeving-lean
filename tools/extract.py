@@ -92,7 +92,7 @@ def main(src):
                 key = norm_id if seen[norm_id] == 1 else f"{norm_id}#{seen[norm_id]}"
                 body = render_block(child)
                 vervallen = "vervallen" in titel.lower() or (not titel and len(" ".join(body)) < 40)
-                if ch["nr"] in {"2", "4"}:
+                if ch["nr"] in {"2", "4", "5"}:
                     # These reviewed chapters also have titled articles with a repeal in the body.
                     vervallen = vervallen or "\n".join(body).strip().lower() in {"(vervallen)", "[vervallen]"}
                 rec = {

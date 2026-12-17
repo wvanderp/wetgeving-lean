@@ -15,3 +15,11 @@ import ApvNissewaard.H2.Burgemeester
 import ApvNissewaard.H3.Vergunning
 import ApvNissewaard.H4.Festiviteiten
 import ApvNissewaard.H4.Milieu
+import ApvNissewaard.H5.Parkeren
+import ApvNissewaard.H5.Collecteren
+import ApvNissewaard.H5.Venten
+import ApvNissewaard.H5.Standplaatsen
+import ApvNissewaard.H5.Snuffelmarkten
+import ApvNissewaard.H5.Water
+import ApvNissewaard.H5.Crossterreinen
+import ApvNissewaard.H5.VuurEnAs

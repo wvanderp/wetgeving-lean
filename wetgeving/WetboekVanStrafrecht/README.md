@@ -15,3 +15,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 3:7 lid 1 h–i en lid 2 a–b → art. 9 lid 1 a (hoofdstraffen), art. 74 lid 2 a (transactie); bepaal de toepasselijke strafbare feiten voor geweld, zeden en mensenhandel (3:7 lid 1 c en g, 3:9 lid 2 h en 3:17 lid 2 e). Toelichting 3:2 → art. 273f lid 1 onder 3° en 5° (begrip prostitutie).
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] 5:24 lid 4 en 5:28 lid 2 → selecteer toepasselijke strafbepaling, in het bijzonder art. 162–163 en 427 onder 6 uit toelichting 5:24 en art. 350–351 bij beschadiging waar relevant. 5:34 lid 5 → art. 429 onder 1° en 3°. Toelichting 5:13 → vergelijk art. 435e en historische rechtspraak voor besloten kring en gedrukt materiaal.

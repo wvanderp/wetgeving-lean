@@ -2,7 +2,7 @@
 
 _Gegenereerd door `tools/coverage.py`._
 
-**138 / 179** geldende artikelen hebben een formalisering (30 vervallen en 2 gereserveerde artikelen tellen niet mee).
+**171 / 178** geldende artikelen hebben een formalisering (31 vervallen en 2 gereserveerde artikelen tellen niet mee).
 
 | Hoofdstuk | Gedaan | Totaal |
 |---|---|---|
@@ -10,7 +10,7 @@ _Gegenereerd door `tools/coverage.py`._
 | 2 | 88 | 88 |
 | 3 | 23 | 23 |
 | 4 | 20 | 20 |
-| 5 | 0 | 34 |
+| 5 | 33 | 33 |
 | 6 | 0 | 7 |
 
 ## Per artikel
@@ -155,40 +155,39 @@ _Gegenereerd door `tools/coverage.py`._
 | 4:17 | Definitie | ✅ `ApvNissewaard/H4/Milieu.lean` |
 | 4:18 | Recreatief nachtverblijf buiten kampeerterreinen | ✅ `ApvNissewaard/H4/Milieu.lean` |
 | 4:19 | Aanwijzing kampeerplaatsen | ✅ `ApvNissewaard/H4/Milieu.lean` |
-| 5:1 | Definities | ⬜ |
-| 5:2 | Voertuigen van autobedrijf en dergelijke | ⬜ |
-| 5:3 | Te koop aanbieden van voertuigen | ⬜ |
-| 5:4 | Defecte voertuigen | ⬜ |
-| 5:5 | Voertuigwrakken | ⬜ |
-| 5:6 | Kampeermiddelen en andere vaartuigen | ⬜ |
-| 5:7 | Reclamevoertuigen | ⬜ |
-| 5:8 | Grote voertuigen | ⬜ |
-| 5:8a | Verboden te slapen in grote voertuigen | ⬜ |
-| 5:9 | Uitzichtbelemmerende voertuigen | ⬜ |
-| 5:10 | Parkeren of laten stilstaan van voertuigen anders dan op de rijbaan | ⬜ |
-| 5:11 | Aantasting groenvoorzieningen door voertuigen | ⬜ |
-| 5:12 | Overlast van fiets of bromfiets | ⬜ |
-| 5:13 | Inzameling van geld of goederen of leden of donateur werving | ⬜ |
-| 5:14 | Definitie | ⬜ |
-| 5:15 | Ventverbod | ⬜ |
-| 5:17 | Definitie | ⬜ |
-| 5:18 | Standplaatsvergunning en weigeringsgronden | ⬜ |
-| 5:19 | Toestemming rechthebbende | ⬜ |
-| 5:20 | Afbakeningsbepalingen | ⬜ |
-| 5:22 | Definitie | ⬜ |
-| 5:23 | Organiseren van een snuffelmarkt | ⬜ |
-| 5:24 | Voorwerpen op, in of boven openbaar water | ⬜ |
-| 5:25 | Ligplaats vaartuigen | ⬜ |
-| 5:28 | Beschadigen van waterstaatswerken | ⬜ |
-| 5:29 | Reddingsmiddelen | ⬜ |
-| 5:30 | Veiligheid op het water | ⬜ |
-| 5:31 | Overlast van vaartuigen | ⬜ |
-| 5:32 | Crossterreinen | ⬜ |
-| 5:33 | Beperking verkeer in natuurgebieden | ⬜ |
-| 5:34 | Verbod afvalstoffen te verbranden buiten inrichtingen of anderszins vuur te stoken | ⬜ |
-| 5:35 | Definitie | ⬜ |
-| 5:36 | Verboden plaatsen | ⬜ |
-| 5:37 | Hinder of overlast | ⬜ |
+| 5:2 | Voertuigen van autobedrijf en dergelijke | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:3 | Te koop aanbieden van voertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:4 | Defecte voertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:5 | Voertuigwrakken | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:6 | Kampeermiddelen en andere vaartuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:7 | Reclamevoertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:8 | Grote voertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:8a | Verboden te slapen in grote voertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:9 | Uitzichtbelemmerende voertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:10 | Parkeren of laten stilstaan van voertuigen anders dan op de rijbaan | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:11 | Aantasting groenvoorzieningen door voertuigen | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:12 | Overlast van fiets of bromfiets | ✅ `ApvNissewaard/H5/Parkeren.lean` |
+| 5:13 | Inzameling van geld of goederen of leden of donateur werving | ✅ `ApvNissewaard/H5/Collecteren.lean`, `ApvNissewaard/H5/Venten.lean` |
+| 5:14 | Definitie | ✅ `ApvNissewaard/H5/Venten.lean` |
+| 5:15 | Ventverbod | ✅ `ApvNissewaard/H5/Venten.lean` |
+| 5:17 | Definitie | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
+| 5:18 | Standplaatsvergunning en weigeringsgronden | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
+| 5:19 | Toestemming rechthebbende | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
+| 5:20 | Afbakeningsbepalingen | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
+| 5:22 | Definitie | ✅ `ApvNissewaard/H5/Snuffelmarkten.lean` |
+| 5:23 | Organiseren van een snuffelmarkt | ✅ `ApvNissewaard/H5/Snuffelmarkten.lean` |
+| 5:24 | Voorwerpen op, in of boven openbaar water | ✅ `ApvNissewaard/H5/Water.lean` |
+| 5:25 | Ligplaats vaartuigen | ✅ `ApvNissewaard/H5/Water.lean` |
+| 5:28 | Beschadigen van waterstaatswerken | ✅ `ApvNissewaard/H5/Water.lean` |
+| 5:29 | Reddingsmiddelen | ✅ `ApvNissewaard/H5/Water.lean` |
+| 5:30 | Veiligheid op het water | ✅ `ApvNissewaard/H5/Water.lean` |
+| 5:31 | Overlast van vaartuigen | ✅ `ApvNissewaard/H5/Water.lean` |
+| 5:32 | Crossterreinen | ✅ `ApvNissewaard/H5/Crossterreinen.lean` |
+| 5:33 | Beperking verkeer in natuurgebieden | ✅ `ApvNissewaard/H5/Crossterreinen.lean` |
+| 5:34 | Verbod afvalstoffen te verbranden buiten inrichtingen of anderszins vuur te stoken | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
+| 5:35 | Definitie | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
+| 5:36 | Verboden plaatsen | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
+| 5:37 | Hinder of overlast | ✅ `ApvNissewaard/H5/VuurEnAs.lean` |
 | 6:1 | Strafbepaling | ⬜ |
 | 6:2 | Toezichthouders | ⬜ |
 | 6:3 | Binnentreden woningen | ⬜ |

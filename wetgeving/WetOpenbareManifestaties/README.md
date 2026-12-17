@@ -29,3 +29,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 4:6 lid 3 → toepasselijke voorziening, onder meer art. 3–5 bij samenkomsten en betogingen. 4:8 en toelichting, en toelichting 4:15 → via APV 1:1 art. 1 leden 1–2 (openbare plaats), inclusief verwijzing naar art. 6 lid 2 Grondwet.
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
+
+- [ ] 5:14, 5:17 en 5:36 lid 1 a gebruiken de kwalificatie openbare plaats → art. 1 leden 1–2 via APV 1:1. Volg art. 6 lid 2 Grondwet.

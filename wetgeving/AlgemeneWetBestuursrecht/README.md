@@ -29,3 +29,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV Toelichting 4:2 lid 3 → art. 1:3, 3:40–3:42, 7:1 en 8:1 (gebiedsbesluit, bekendmaking, bezwaar en beroep). Toelichting 4:11 en de vervallen 4:12 → historisch § 4.1.3.3, mede via Wabo art. 3.9 lid 3.
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Doelbron: [Algemene wet bestuursrecht](https://wetten.overheid.nl/BWBR0005537/2024-02-09).
+
+- [ ] 5:2 lid 5, 5:3 lid 3 en 5:13 lid 5 sluiten § 4.1.3.3, art. 4:20a–4:20f, uit; 5:6 lid 4, 5:7 lid 3, 5:8 lid 5 en 5:36 lid 4 verklaren die van toepassing. Volg art. 4:5 en 4:13–4:15 voor aanvraag en termijn, en art. 1:3 en 3:40 e.v. voor besluiten. 5:13 lid 4 g → onderzoek kostenverhaal, in het bijzonder art. 5:25 wanneer sprake is van bestuursdwang. 5:18 lid 2 → art. 4:4–4:5; toelichting 5:34 → art. 4:5 en samenloop met de Wm.

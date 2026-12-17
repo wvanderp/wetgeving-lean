@@ -21,3 +21,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [ ] APV 4:6b en 4:13 lid 1 b → via APV 1:1 art. 1 lid 1 e (‘bromfiets’). 4:7 en 4:13 lid 1, en toelichting 4:15 → art. 1 lid 1 b (‘weg’). Toelichting 4:6b en 4:7 → ruimte voor aanvulling door de APV, mede art. 2 en 2a.
+
+## Hoofdstuk 5
+
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
+genoemde historische uitzonderingen. Doelbron: [Wegenverkeerswet 1994](https://wetten.overheid.nl/BWBR0006622/2024-02-09).
+
+- [ ] 5:2–5:12 en 5:32–5:33 → via APV 1:1 art. 1 lid 1 b en e (weg, bromfiets waar gebruikt). 5:15 lid 3 a → art. 5 (gevaar of hinder op de weg). Toelichting 5:4 → art. 71 e.v. en 72 e.v. met de Regeling voertuigen (technische eisen en APK); 5:33 → art. 18 (verkeersbesluiten).
