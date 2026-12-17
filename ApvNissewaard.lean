@@ -1,4 +1,14 @@
 import ApvNissewaard.Basis.Tijd
 import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H1.Algemeen
-import ApvNissewaard.H2.Sluitingstijden
+import ApvNissewaard.H2.OpenbareOrde
+import ApvNissewaard.H2.OpenbarePlaats
+import ApvNissewaard.H2.Evenementen
+import ApvNissewaard.H2.OpenbareInrichtingen
+import ApvNissewaard.H2.AlcoholEnKansspelen
+import ApvNissewaard.H2.Nachtverblijf
+import ApvNissewaard.H2.Sluitingsbevelen
+import ApvNissewaard.H2.Overlast
+import ApvNissewaard.H2.Dieren
+import ApvNissewaard.H2.HelingEnVuurwerk
+import ApvNissewaard.H2.Burgemeester

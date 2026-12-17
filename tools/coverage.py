@@ -1,7 +1,8 @@
 """Report which APV articles have a Lean formalization.
 
 Convention: a Lean declaration belongs to an article when its name starts with
-`art<hoofdstuk>_<nummer>`, e.g. `art2_29_lid1_inrichtingGesloten` -> 2:29, `art2_10a_...` -> 2:10a.
+`art<hoofdstuk>_<nummer>`, e.g. `art2_29_lid1_inrichtingGesloten` -> 2:29.
+A duplicate source number uses `_<occurrence>_`, e.g. `art2_38a_2_lid1` -> 2:38a#2.
 
 Usage:  python -I tools/coverage.py      (writes COVERAGE.md)
 """
@@ -10,7 +11,10 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DECL = re.compile(r"^\s*(?:theorem|def|structure|inductive|abbrev|instance\s*:\s*\w+)\s+(art(\d+)_(\d+[a-z]?)\w*)", re.M)
+DECL = re.compile(
+    r"^\s*(?:theorem|def|structure|inductive|abbrev)\s+art(\d+)_(\d+[a-z]?)(?:_(\d+)(?=_))?(?=_|\s|$)",
+    re.M,
+)
 
 
 def main():
@@ -19,13 +23,19 @@ def main():
     for f in sorted((ROOT / "ApvNissewaard").rglob("*.lean")):
         rel = f.relative_to(ROOT).as_posix()
         for m in DECL.finditer(f.read_text(encoding="utf-8")):
-            found.setdefault(f"{m.group(2)}:{m.group(3)}", set()).add(rel)
+            article = f"{m[1]}:{m[2]}" + (f"#{m[3]}" if m[3] else "")
+            found.setdefault(article, set()).add(rel)
 
-    actief = [a for a in artikelen if not a["vervallen"]]
+    vervallen = {a["id"] for a in artikelen if a["vervallen"]}
+    gereserveerd = {
+        a["id"] for a in artikelen
+        if a["hoofdstuk"] == "2" and a["tekst"].strip().lower() == "[gereserveerd]"
+    }
+    actief = [a for a in artikelen if a["id"] not in vervallen | gereserveerd]
     done = [a for a in actief if a["id"] in found]
     lines = ["# Dekking", "", "_Gegenereerd door `tools/coverage.py`._", "",
              f"**{len(done)} / {len(actief)}** geldende artikelen hebben een formalisering "
-             f"({len(artikelen) - len(actief)} vervallen artikelen tellen niet mee).", ""]
+             f"({len(vervallen)} vervallen en {len(gereserveerd)} gereserveerde artikelen tellen niet mee).", ""]
     per_h = {}
     for a in actief:
         per_h.setdefault(a["hoofdstuk"], []).append(a)

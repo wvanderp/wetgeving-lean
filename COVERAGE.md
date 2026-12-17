@@ -2,12 +2,12 @@
 
 _Gegenereerd door `tools/coverage.py`._
 
-**8 / 191** geldende artikelen hebben een formalisering (20 vervallen artikelen tellen niet mee).
+**95 / 184** geldende artikelen hebben een formalisering (26 vervallen en 1 gereserveerde artikelen tellen niet mee).
 
 | Hoofdstuk | Gedaan | Totaal |
 |---|---|---|
 | 1 | 7 | 7 |
-| 2 | 1 | 95 |
+| 2 | 88 | 88 |
 | 3 | 0 | 24 |
 | 4 | 0 | 24 |
 | 5 | 0 | 34 |
@@ -24,101 +24,94 @@ _Gegenereerd door `tools/coverage.py`._
 | 1:6 | Intrekking of wijziging van vergunning of ontheffing | ✅ `ApvNissewaard/H1/Vergunning.lean` |
 | 1:7 | Termijnen | ✅ `ApvNissewaard/H1/Vergunning.lean` |
 | 1:8 | Weigeringsgronden | ✅ `ApvNissewaard/H1/Algemeen.lean` |
-| 2:1 | Samenscholing en ongeregeldheden | ⬜ |
-| 2:3 | Kennisgeving betogingen op openbare plaatsen | ⬜ |
-| 2:6 | Beperking verspreiden geschreven of gedrukte stukken of afbeeldingen | ⬜ |
-| 2:9 | Vertoningen op openbare plaatsen | ⬜ |
-| 2:10 | Voorwerpen op of aan een openbare plaats | ⬜ |
-| 2:10a | Afbakeningsbepalingen en uitzonderingen | ⬜ |
-| 2:10b | Vrij te stellen categorieën | ⬜ |
-| 2:11 | (Omgevings-)vergunning voor het aanleggen, beschadigen en veranderen van een weg | ⬜ |
-| 2:12 | Maken, veranderen van een uitweg | ⬜ |
-| 2:14 | Winkelwagentjes | ⬜ |
-| 2:15 | Hinderlijke beplanting of gevaarlijk voorwerp | ⬜ |
-| 2:16 | Openen straatkolken en dergelijke | ⬜ |
-| 2:17 | Kelderingangen en dergelijke | ⬜ |
-| 2:18 | Rookverbod in bossen en natuurterreinen | ⬜ |
-| 2:19 | Gevaarlijk of hinderlijk voorwerp | ⬜ |
-| 2:19a | Gevaarlijke voorwerpen | ⬜ |
-| 2:20 | Vallende voorwerpen | ⬜ |
-| 2:21 | Voorzieningen voor verkeer en verlichting | ⬜ |
-| 2:22 | Objecten onder hoogspanningslijn | ⬜ |
-| 2:23 | Veiligheid op het ijs | ⬜ |
-| 2:24 | Definities | ⬜ |
-| 2:25 | Evenementen | ⬜ |
-| 2:26 | Ordeverstoring | ⬜ |
-| 2:27 | Definities | ⬜ |
-| 2:28 | Exploitatie openbare inrichting | ⬜ |
-| 2:28a | Indieningsvereisten exploitatievergunning openbare inrichting | ⬜ |
-| 2:28b | Weigeringsgronden | ⬜ |
-| 2:28c | Inhoud exploitatievergunning en aanhangsel vergunning | ⬜ |
-| 2:28d | Eisen aan exploitant en leidinggevenden | ⬜ |
-| 2:28e | Aanwezigheid exploitant/ leidinggevende | ⬜ |
-| 2:28f | Wijziging aanhangsel exploitatievergunning | ⬜ |
-| 2:28g | Wijziging exploitatievergunning openbare inrichting | ⬜ |
-| 2:28h | Intrekkings-, wijzigings- en schorsingsgronden | ⬜ |
-| 2:28i | Beëindiging en overgang exploitatie | ⬜ |
+| 2:1 | Samenscholing en ongeregeldheden | ✅ `ApvNissewaard/H2/OpenbareOrde.lean` |
+| 2:3 | Kennisgeving betogingen op openbare plaatsen | ✅ `ApvNissewaard/H2/OpenbareOrde.lean` |
+| 2:6 | Beperking verspreiden geschreven of gedrukte stukken of afbeeldingen | ✅ `ApvNissewaard/H2/OpenbareOrde.lean` |
+| 2:9 | Vertoningen op openbare plaatsen | ✅ `ApvNissewaard/H2/OpenbareOrde.lean` |
+| 2:10 | Voorwerpen op of aan een openbare plaats | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:11 | (Omgevings-)vergunning voor het aanleggen, beschadigen en veranderen van een weg | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:12 | Maken, veranderen van een uitweg | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:14 | Winkelwagentjes | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:15 | Hinderlijke beplanting of gevaarlijk voorwerp | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:16 | Openen straatkolken en dergelijke | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:17 | Kelderingangen en dergelijke | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:19 | Gevaarlijk of hinderlijk voorwerp | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:21 | Voorzieningen voor verkeer en verlichting | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:23 | Veiligheid op het ijs | ✅ `ApvNissewaard/H2/OpenbarePlaats.lean` |
+| 2:24 | Definities | ✅ `ApvNissewaard/H2/Evenementen.lean` |
+| 2:25 | Evenementen | ✅ `ApvNissewaard/H2/Evenementen.lean` |
+| 2:26 | Ordeverstoring | ✅ `ApvNissewaard/H2/Evenementen.lean` |
+| 2:27 | Definities | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28 | Exploitatie openbare inrichting | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28a | Indieningsvereisten exploitatievergunning openbare inrichting | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28b | Weigeringsgronden | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28c | Inhoud exploitatievergunning en aanhangsel vergunning | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28d | Eisen aan exploitant en leidinggevenden | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28e | Aanwezigheid exploitant/ leidinggevende | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28f | Wijziging aanhangsel exploitatievergunning | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28g | Wijziging exploitatievergunning openbare inrichting | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28h | Intrekkings-, wijzigings- en schorsingsgronden | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:28i | Beëindiging en overgang exploitatie | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
 | 2:29 | Sluitingstijden | ✅ `ApvNissewaard/H2/Sluitingstijden.lean` |
-| 2:30 | Afwijking sluitingstijd; tijdelijke sluiting | ⬜ |
-| 2:31 | Verboden gedragingen | ⬜ |
-| 2:32 | Handel binnen openbare inrichtingen | ⬜ |
-| 2:33 | het college als bevoegd bestuursorgaan | ⬜ |
-| 2:34a | Definities | ⬜ |
-| 2:34b | Regulering paracommerciële rechtspersonen | ⬜ |
-| 2:34c | Beperkingen voor horecabedrijven en slijtersbedrijven | ⬜ |
-| 2:35 | Definities | ⬜ |
-| 2:36 | Kennisgeving exploitatie | ⬜ |
-| 2:36a | Verschaffing gegevens nachtregister | ⬜ |
-| 2:37a | Begripsbepalingen | ⬜ |
-| 2:37b | Exploitatie kamerverhuurbedrijf | ⬜ |
-| 2:37c | Intrekking van de vergunning | ⬜ |
-| 2:37d | Overgangsbepaling | ⬜ |
-| 2:38 Sluiting voor publiek toegankelijke gebouwen |  | ⬜ |
-| 2:38a | Tegengaan onveilig, niet leefbaar en malafide ondernemersklimaat | ⬜ |
-| 2:38a#2 | Definities | ⬜ |
-| 2:39 | Speelgelegenheden | ⬜ |
-| 2:40 | Kansspelautomaten | ⬜ |
-| 2:41 | Betreden gesloten woning of lokaal | ⬜ |
-| 2:42 | Plakken en kladden | ⬜ |
-| 2:43 | Vervoer plakgereedschap en dergelijke | ⬜ |
-| 2:44 | Vervoer inbrekerswerktuigen | ⬜ |
-| 2:44a | Vervoer geprepareerde voorwerpen | ⬜ |
-| 2:45 | Betreden van plantsoenen en dergelijke | ⬜ |
-| 2:46 | Rijden over bermen en dergelijke | ⬜ |
-| 2:47 | Hinderlijk gedrag op openbare plaatsen | ⬜ |
-| 2:48 | Verboden drankgebruik | ⬜ |
-| 2:48a | Verboden lachgasgebruik | ⬜ |
-| 2:49 | Verboden gedrag bij of in gebouwen | ⬜ |
-| 2:50 | Hinderlijk gedrag in voor het publiek toegankelijke ruimten | ⬜ |
-| 2:50a | Messen en andere voorwerpen als wapen | ⬜ |
-| 2:51 | Neerzetten van fietsen of bromfietsen | ⬜ |
-| 2:52 | Overlast van fiets of bromfiets op markt en kermisterrein en dergelijke | ⬜ |
-| 2:53 | Bespieden van personen | ⬜ |
-| 2:57 | Loslopende honden | ⬜ |
-| 2:58 | Verontreiniging door honden | ⬜ |
-| 2:59 | Gevaarlijke honden | ⬜ |
-| 2:60 | Houden of voeren van hinderlijke of schadelijke dieren | ⬜ |
-| 2:62 | Loslopend vee | ⬜ |
-| 2:63 | Duiven | ⬜ |
-| 2:64 | Bijen | ⬜ |
-| 2:65 | Bedelarij | ⬜ |
-| 2:66 | Definitie | ⬜ |
-| 2:67 | Verplichtingen met betrekking tot het verkoopregister | ⬜ |
-| 2:68 | Voorschriften als bedoeld in artikel 437ter van het Wetboek van Strafrecht | ⬜ |
-| 2:71 | Definitie | ⬜ |
-| 2:72 | Ter beschikking stellen van consumentenvuurwerk tijdens de verkoopdagen | ⬜ |
-| 2:73 | Gebruik van consumentenvuurwerk tijdens de jaarwisseling | ⬜ |
-| 2:73a | Carbidschieten | ⬜ |
-| 2:73b | Vervoeren of bij zich hebben van carbid of soortgelijke stoffen | ⬜ |
-| 2:74 | Drugshandel op straat | ⬜ |
-| 2:74a | Openlijk drugsgebruik | ⬜ |
-| 2:74b | Verzamelingen van personen in verband met drugs | ⬜ |
-| 2:74c | verblijfsverbod drugsdealers. | ⬜ |
-| 2:75 | Bestuurlijke ophouding | ⬜ |
-| 2:76 | Veiligheidsrisicogebieden | ⬜ |
-| 2:77 | Cameratoezicht op openbare plaatsen | ⬜ |
-| 2:78 | Gebiedsontzeggingen | ⬜ |
-| 2:79 | Gedragsaanwijzing bij woonoverlast | ⬜ |
+| 2:30 | Afwijking sluitingstijd; tijdelijke sluiting | ✅ `ApvNissewaard/H2/Sluitingstijden.lean` |
+| 2:31 | Verboden gedragingen | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:32 | Handel binnen openbare inrichtingen | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:33 | het college als bevoegd bestuursorgaan | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:34a | Definities | ✅ `ApvNissewaard/H2/AlcoholEnKansspelen.lean` |
+| 2:34b | Regulering paracommerciële rechtspersonen | ✅ `ApvNissewaard/H2/AlcoholEnKansspelen.lean` |
+| 2:34c | Beperkingen voor horecabedrijven en slijtersbedrijven | ✅ `ApvNissewaard/H2/AlcoholEnKansspelen.lean` |
+| 2:35 | Definities | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:36 | Kennisgeving exploitatie | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:36a | Verschaffing gegevens nachtregister | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:37a | Begripsbepalingen | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:37b | Exploitatie kamerverhuurbedrijf | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:37c | Intrekking van de vergunning | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:37d | Overgangsbepaling | ✅ `ApvNissewaard/H2/Nachtverblijf.lean` |
+| 2:38 | Sluiting voor publiek toegankelijke gebouwen | ✅ `ApvNissewaard/H2/Sluitingsbevelen.lean` |
+| 2:38a | Tegengaan onveilig, niet leefbaar en malafide ondernemersklimaat | ✅ `ApvNissewaard/H2/Sluitingsbevelen.lean` |
+| 2:38a#2 | Definities | ✅ `ApvNissewaard/H2/AlcoholEnKansspelen.lean` |
+| 2:39 | Speelgelegenheden | ✅ `ApvNissewaard/H2/AlcoholEnKansspelen.lean` |
+| 2:40 | Kansspelautomaten | ✅ `ApvNissewaard/H2/AlcoholEnKansspelen.lean` |
+| 2:41 | Betreden gesloten woning of lokaal | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:42 | Plakken en kladden | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:43 | Vervoer plakgereedschap en dergelijke | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:44 | Vervoer inbrekerswerktuigen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:44a | Vervoer geprepareerde voorwerpen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:45 | Betreden van plantsoenen en dergelijke | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:46 | Rijden over bermen en dergelijke | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:47 | Hinderlijk gedrag op openbare plaatsen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:48 | Verboden drankgebruik | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:48a | Verboden lachgasgebruik | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:49 | Verboden gedrag bij of in gebouwen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:50 | Hinderlijk gedrag in voor het publiek toegankelijke ruimten | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:50a | Messen en andere voorwerpen als wapen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:51 | Neerzetten van fietsen of bromfietsen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:52 | Overlast van fiets of bromfiets op markt en kermisterrein en dergelijke | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:53 | Bespieden van personen | ✅ `ApvNissewaard/H2/Overlast.lean` |
+| 2:57 | Loslopende honden | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:58 | Verontreiniging door honden | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:59 | Gevaarlijke honden | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:60 | Houden of voeren van hinderlijke of schadelijke dieren | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:62 | Loslopend vee | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:63 | Duiven | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:64 | Bijen | ✅ `ApvNissewaard/H2/Dieren.lean` |
+| 2:66 | Definitie | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:67 | Verplichtingen met betrekking tot het verkoopregister | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:68 | Voorschriften als bedoeld in artikel 437ter van het Wetboek van Strafrecht | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:71 | Definitie | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:72 | Ter beschikking stellen van consumentenvuurwerk tijdens de verkoopdagen | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:73 | Gebruik van consumentenvuurwerk tijdens de jaarwisseling | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:73a | Carbidschieten | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:73b | Vervoeren of bij zich hebben van carbid of soortgelijke stoffen | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
+| 2:74 | Drugshandel op straat | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:74a | Openlijk drugsgebruik | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:74b | Verzamelingen van personen in verband met drugs | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:74c | verblijfsverbod drugsdealers. | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:75 | Bestuurlijke ophouding | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:76 | Veiligheidsrisicogebieden | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:77 | Cameratoezicht op openbare plaatsen | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:78 | Gebiedsontzeggingen | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:79 | Gedragsaanwijzing bij woonoverlast | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 3:1 | Afbakening | ⬜ |
 | 3:2 | Definities | ⬜ |
 | 3:2a | Nadere regels | ⬜ |

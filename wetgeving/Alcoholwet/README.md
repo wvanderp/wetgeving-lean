@@ -5,3 +5,11 @@ Toelichting bij APV 1:5.
 [Brondocument](https://wetten.overheid.nl/BWBR0002458/2024-02-09)
 
 - [ ] Volg de historische verwijzing naar art. 3 als voorbeeld van een persoonsgebonden vergunning.
+
+## Hoofdstuk 2
+
+Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 2024, behalve voor uitdrukkelijk historische verwijzingen.
+
+[Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0002458/2024-02-09)
+
+- [ ] APV 2:34a–2:34c → art. 1, 3 en 4 (acht begrippen, vergunning en paracommercie). 2:38a lid 1 c → vergunningplicht art. 3. 2:48 lid 2 → art. 1 en 35, in de APV met de oude naam Drank- en Horecawet. Toelichting afdeling 4 → ook art. 8 en eisen aan leidinggevenden.

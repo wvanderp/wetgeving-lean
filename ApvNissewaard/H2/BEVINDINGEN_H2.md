@@ -1,0 +1,48 @@
+# Bevindingen Hoofdstuk 2
+
+De formalisering volgt [APV Nissewaard CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8),
+met de [vastgelegde artikeltekst](../../bron/tekst/H2.md) als werkbron.
+De [bronnen en vervolgtaken](../../TODO.md) leggen vast waar externe definities, besluiten en
+beleidsregels de invoer voor het model leveren.
+
+## Status van artikelen
+
+- Vervallen volgens titel of artikeltekst: 2:2, 2:4, 2:5, 2:7, 2:8, 2:10a, 2:10b, 2:13,
+  2:18, 2:19a, 2:20, 2:22, 2:41a, 2:54, 2:55, 2:56, 2:61, 2:69 en 2:70.
+- 2:65 is gereserveerd. De titel “Bedelarij” bevat op zichzelf geen norm.
+- Twee geldende artikelen dragen het nummer 2:38a. De regeling tegen een malafide
+  ondernemersklimaat staat onder `art2_38a_…`, de definitie uit afdeling 7 onder
+  `art2_38a_2_…` en in de dekking als 2:38a#2.
+- De extractie normaliseert 2.37d tot 2:37d en het opschrift van 2.38 tot 2:38.
+
+## Tekst, interpretaties en parameters
+
+| Artikel | Bevinding en modelkeuze |
+|---|---|
+| 2:1, 2:3 | De Wom-uitzondering van 2:1 geldt voor het hele artikel. In 2:3 lid 4 passen we de weekendregel toe op de uiterste termijn van lid 1. “Na 12.00 uur” is strikt, “vóór 12.00 uur” betekent bij minuutprecisie uiterlijk 11.59 uur. Het bewijs in `OpenbareOrde.lean` laat zien dat een latere betoging daardoor een eerdere termijn kan hebben. Afwijking in lid 5 betreft de termijn. |
+| 2:9 | De letterlijke conjunctie van de vier belangen en de ruimere alternatieve lezing zijn beide beschikbaar. De aanwijzing zelf is een parameter. |
+| 2:10 | Lid 4 a wijst naar 2:27 lid 2. Daar staat dat het terras bij de inrichting hoort. De definitie staat in 2:27 lid 1 b. Terrassen en voorwerpen van lid 4 vragen naleving van nadere regels. Het evenementen- en standplaatsbegrip komt uit 2:24 en 5:17. |
+| 2:11–2:12, 2:46, 2:64 | De afbakening hangt af van de soort activiteit, de locatie en toepasselijke hogere regels. Waar dit een invoerfeit is, omvat het die combinatie. 2:12 lid 2 bevat verplichte weigeringsgronden in afwijking van 1:8. |
+| 2:19 en 2:64 | Afstanden zijn in gehele centimeters. “Lager dan 2,2 meter”, “grotere afstand dan 0,25 meter” en “binnen dertig meter” hebben strikte grenzen. Voor de bijenafscheiding gelden inclusieve ondergrenzen voor hoogte en een inclusieve bovengrens voor afstand. |
+| 2:24 | Lid 2 krijgt voorrang bij overlap met lid 1, bijvoorbeeld bij een sportwedstrijd op de weg. Beide lezingen en het verschil zijn uitgewerkt. De verwijzingen tussen 2:24 en 5:22 kunnen bij overlap twee consistente classificaties geven. Risicoklassen hangen af van beleidsregels die als invoer dienen. |
+| 2:25 | Beslis- en aanvraagtermijnen zijn nominaal. Snelle ontvangst, afwezigheid van verlenging en het meetellen van de evenementdag op de grens zijn voorwaarden bij de vergelijking van termijnen. Een verbodsbesluit tegen een gemeld categorie 0-evenement is een afzonderlijke handeling. |
+| 2:27–2:28 | De lijst van 2:27 lid 2 is zelfstandig toegepast. Daardoor kan een bezorgbedrijf zonder publieksruimte toch een openbare inrichting zijn. Bijbehorende terrassen en aanhorigheden behoren tot dezelfde inrichting. |
+| 2:28a–2:28b | De VOG-datum wordt per persoon getoetst op kalendermaand en dag. Randgevallen aan het einde van een korte maand blijven een kalendervraag. Lid 2 d verwijst naar een afwezig vijfde lid. Het model leest d als afwegingsvoorschrift voor lid 2 a. De driejaarshulp gebruikt 1095 dagen als benadering. |
+| 2:28g–2:28i | De tijdfuncties van 2:28g en 2:28h benaderen een maand en twee jaar met 31 en 730 dagen. De bewijsstelling voor 2:28h g groepeert verzoek en weigering in hetzelfde dossier en tijdvenster. Met afzonderlijke datums van verzoek en weigering moet de periode opnieuw worden getoetst. In 2:28i geldt toestemming tot de dag van beslissing in het dagmodel. |
+| 2:29–2:31 | Sluitingstijden gebruiken lokale kloktijd en halfopen intervallen. Lid 7 verwijst naar 2:28 lid 4 a, dat ontbreekt. We lezen dit als de winkelvrijstelling van lid 2 a. In lid 9 zijn de letterlijke verwijzing naar leden 1 en 6 en een alternatieve lezing voor de inrichting uitgewerkt. Het personeelvoorbehoud in 2:31 b is beperkt tot gewone sluitingstijd. De officiële klokwissel zelf wordt van buiten aangeleverd. |
+| 2:33 | Het bereik “2:28 tot en met 2:30” omvat in dit model 2:28a–2:28i. |
+| 2:34b | De schenktijd eindigt inclusief 00.00 uur. De sportuitloop vult de reguliere schenktijd aan. In lid 6 is gekozen voor een maximum per soort bijeenkomst. Een bijeenkomst die onder beide valt telt voor beide maxima. |
+| 2:37a–2:38a | De historische Bouwbesluitbegrippen en kalenderdeadlines worden aangeleverd. De vergunning van 2:37b lid 5 is gelezen als die van lid 1. 2:38 lid 5 mist een doelvergunning, omdat lid 3 alleen een gedoogplicht bevat. Dezelfde weigeringsregel heeft wel een toepassingsobject in 2:38a lid 5. |
+| 2:42–2:45 | Welke rechthebbende kan toestemmen blijft open (zie H1). De “of” in de uitzonderingen van 2:43 en 2:44 is letterlijk gemodelleerd. “Erfgereedschap” blijft een broncategorie. In 2:45 leest het model “buiten de daarin gelegen wegen of paden” als beperking van het verbod in gemeentelijk groen. |
+| 2:48–2:50 | De oude verwijzing naar de Drank- en Horecawet is opgenomen bij de Alcoholwet. Tijdsbeperkingen van een aanwijzing onder 2:48a zitten in de toepasselijkheid van het besluit. In 2:50 horen redelijk doel en hinder alleen bij de eerste gedraging. |
+| 2:59–2:60 | Lid 3 van 2:59 wordt letterlijk op een aanlijn- en/of muilkorfgebod toegepast. De voorwaarden uit 2:60 zijn afhankelijk van locatie, dier en het afzonderlijke aangewezen verbod. De Wet milieubeheer wordt daar op de pre-Omgevingswetdatum gelezen. |
+| 2:73–2:74c | De kop van 2:73 geeft in de leden geen afzonderlijk tijdvenster. 2:73a heeft dat wel. De vermoedelijke strijd met 2:73a is een afzonderlijk oordeel in 2:73b. De bevelsplicht in 2:74b lid 3 verwijst letterlijk naar de verzameling van lid 1. Kalendermaanden en het jaar voor herhaling in 2:74c worden buiten het dagmodel bepaald. |
+| 2:75–2:79 | De formele voorwaarden uit Gemeentewet en Awb, concrete aanwijzingen en de stappen uit de aanpak woonoverlast worden als invoer aangeleverd. De genoemde APV-voorschriften en hinderbronnen zijn limitatieve lijsten. |
+
+`Plaats.vanH1` verbindt de compacte beslisgegevens met APV 1:1. De begrippen weg en openbare
+plaats blijven afzonderlijk beschikbaar. Open normen worden beoordeeld door het daarvoor
+bevoegde orgaan of de rechter. Voor tijdsregels zonder uitgewerkte kalender specificeert het
+model de nominale duur of neemt het de kalendergrens als invoer.
+
+Coverage koppelt declaraties aan artikelnummers. De bevindingen en brontaken beschrijven welke
+interpretaties en externe afhankelijkheden achter die koppeling liggen.

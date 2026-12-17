@@ -85,10 +85,16 @@ def main(src):
                 nr, titel = kop(child)
                 raw_id = nr
                 norm_id = nr.replace(".", ":")  # source sometimes writes 2.38 for 2:38
+                # The XML of APV 2:38 places its title in <nr>.
+                if not titel and (embedded := re.fullmatch(r"(\d+:\d+[a-z]?)\s+(.+)", norm_id)):
+                    norm_id, titel = embedded.groups()
                 seen[norm_id] = seen.get(norm_id, 0) + 1
                 key = norm_id if seen[norm_id] == 1 else f"{norm_id}#{seen[norm_id]}"
                 body = render_block(child)
                 vervallen = "vervallen" in titel.lower() or (not titel and len(" ".join(body)) < 40)
+                if ch["nr"] == "2":
+                    # Chapter 2 also has titled articles with an explicit repeal in the body.
+                    vervallen = vervallen or "\n".join(body).strip().lower() in {"(vervallen)", "[vervallen]"}
                 rec = {
                     "id": key,
                     "bron_nr": raw_id,
