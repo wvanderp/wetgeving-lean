@@ -185,14 +185,22 @@ def art3_2_seksinrichting (a : Activiteit)
 
 /-- APV 3:2 "bevoegd bestuursorgaan: het college of, voor zover het betreft voor het publiek
 openstaande gebouwen en daarbij behorende erven als bedoeld in artikel 174 van de Gemeentewet,
-de burgemeester". Het argument zegt of het om zo'n gebouw of erf gaat. -/
-def art3_2_bevoegdBestuursorgaan (publiekGebouw : Bool) : Bestuursorgaan :=
-  if publiekGebouw then .burgemeester else .college
+de burgemeester". Het gebouw of erf wordt gekwalificeerd met art. 174 lid 1 Gemeentewet. -/
+def art3_2_bevoegdBestuursorgaan (o : Wetgeving.Gemeentewet.Art174_Object) : Bestuursorgaan :=
+  if Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o then .burgemeester else .college
 
 /-- Het bevoegd bestuursorgaan is nooit de gemeenteraad. -/
-theorem art3_2_bevoegd_nooit_raad (b : Bool) :
-    art3_2_bevoegdBestuursorgaan b ≠ .gemeenteraad := by
-  cases b <;> decide
+theorem art3_2_bevoegd_nooit_raad (o : Wetgeving.Gemeentewet.Art174_Object) :
+    art3_2_bevoegdBestuursorgaan o ≠ .gemeenteraad := by
+  unfold art3_2_bevoegdBestuursorgaan; split <;> decide
+
+/-- APV 3:2 volgt art. 174 lid 3 Gemeentewet voor publieke gebouwen en erven. -/
+theorem art3_2_volgt_art174 (o : Wetgeving.Gemeentewet.Art174_Object)
+    (h : Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o = true) :
+    (Wetgeving.Gemeentewet.art174_lid3_uitvoerder o).map Bestuursorgaan.vanGemeentewet =
+      some (art3_2_bevoegdBestuursorgaan o) := by
+  simp [Wetgeving.Gemeentewet.art174_lid3_publiekGebouwOfErf o h, art3_2_bevoegdBestuursorgaan,
+    h, Bestuursorgaan.vanGemeentewet]
 
 /-! ## APV 3:2a Nadere regels -/
 
@@ -207,6 +215,7 @@ def art3_2a_magNadereRegelsVaststellen (orgaan : Bestuursorgaan)
 bevoegdheden zoals genoemd in dit hoofdstuk", ook als die bevoegdheden bij de burgemeester
 liggen (3:2 bevoegd bestuursorgaan, 3:22). -/
 theorem art3_2a_college_ook_over_burgemeestersbevoegdheid :
-    art3_2a_bevoegd ≠ art3_2_bevoegdBestuursorgaan true := by decide
+    art3_2a_bevoegd ≠ art3_2_bevoegdBestuursorgaan { voorPubliekOpenstaandGebouw := true } := by
+  decide
 
 end Apv.H3

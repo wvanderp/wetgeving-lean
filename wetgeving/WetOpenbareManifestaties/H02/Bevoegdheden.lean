@@ -1,3 +1,5 @@
+import wetgeving.WetOpenbareManifestaties.H01.Begrippen
+
 /-! Wom paragraaf II, bevoegdheden voor manifestaties op openbare plaatsen. -/
 
 namespace Wetgeving.WetOpenbareManifestaties
@@ -13,6 +15,37 @@ structure Art2_Belangen where
 /-- Wom art. 2: de belangen die een beperking uit paragraaf II kunnen dragen. -/
 def art2_belangVordertMaatregel (b : Art2_Belangen) : Bool :=
   b.gezondheid || b.verkeer || b.wanordelijkheden
+
+/-- Gw art. 6 lid 2 en art. 9 lid 2: het doel uit de Grondwet dat een Wom-belang draagt. De
+drie belangen van Wom art. 2 zijn letterlijk de drie doelen uit de Grondwet. -/
+def art2_grondwetDoel (b : Art2_Belangen) : Option Grondwet.Beperkingsdoel :=
+  if b.gezondheid then some .gezondheid
+  else if b.verkeer then some .verkeer
+  else if b.wanordelijkheden then some .wanordelijkheden
+  else none
+
+/-- Wom art. 2 dekt precies de doelen van de Grondwet: een belang vordert een maatregel dan en
+slechts dan als er een grondwettelijk doel is. -/
+theorem art2_grondwetDoel_isSome (b : Art2_Belangen) :
+    (art2_grondwetDoel b).isSome = art2_belangVordertMaatregel b := by
+  cases hg : b.gezondheid <;> cases hv : b.verkeer <;> cases hw : b.wanordelijkheden <;>
+    simp [art2_grondwetDoel, art2_belangVordertMaatregel, hg, hv, hw]
+
+/-- De regel die de burgemeester krachtens de Wom stelt, als beperking in de zin van de
+Grondwet. -/
+def art2_alsGrondwetRegel (b : Art2_Belangen) : Grondwet.Regel :=
+  ⟨.krachtensWet, art2_grondwetDoel b⟩
+
+/-- Wom art. 2 en 1 lid 2: een maatregel die op een Wom-belang berust en een openbare plaats
+betreft, past binnen art. 6 lid 2 én art. 9 lid 2 Grondwet. -/
+theorem art2_conform_grondwet (o : Bool) (p : Grondwet.Art6_Plaats) (b : Art2_Belangen)
+    (hp : art1_openbarePlaats o p) (hb : art2_belangVordertMaatregel b = true) :
+    Grondwet.art6_lid2_regelToegestaan (art2_alsGrondwetRegel b) p = true ∧
+      Grondwet.art9_lid2_regelToegestaan (art2_alsGrondwetRegel b) = true := by
+  have hd : (art2_grondwetDoel b).isSome = true := by rw [art2_grondwetDoel_isSome]; exact hb
+  have hbuiten := art1_openbarePlaats_buiten o p hp
+  simp [Grondwet.art6_lid2_regelToegestaan, Grondwet.art9_lid2_regelToegestaan,
+    art2_alsGrondwetRegel, Grondwet.bijOfKrachtensDeWet, hd, hbuiten]
 
 /-- Wom art. 5 leden 1 en 3, met art. 2: voorwaarden voor voorschriften of beperkingen. -/
 def art5_grondVoorVoorschriftOfBeperking (openbarePlaats naarAanleidingVanKennisgeving

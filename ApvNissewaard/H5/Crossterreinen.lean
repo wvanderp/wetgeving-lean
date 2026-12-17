@@ -1,4 +1,5 @@
 import ApvNissewaard.H1.Definities
+import wetgeving.RVV1990.H02.Signalen
 
 /-! # Crossterreinen en verkeer in natuurgebieden (5:32–5:33) -/
 
@@ -72,6 +73,21 @@ inductive Art5_33_Gebruik where
   | beheer | onderhoud | exploitatie | wettelijkVerplichtWerk
   | zakelijkGerechtigde | huurder | pachter | bezoekAanGerechtigde | verzorgingGerechtigde
   deriving DecidableEq, Repr
+
+/-- APV 5:33 lid 3 onder a, gelezen met art. 29 lid 1 RVV 1990: de dienst waarvoor het gebruik
+plaatsvindt. Interpretatiekeuze: "geneeskundige hulpverlening" (APV) is de "spoedeisende medische
+hulpverlening" van het RVV. Letterlijk is de APV ruimer (ook niet-spoedeisende zorg). -/
+def art5_33_lid3a_dienst : Art5_33_Gebruik → Option Wetgeving.RVV1990.Art29_Dienst
+  | .politie => some .politie
+  | .brandweer => some .brandweer
+  | .geneeskundigeHulpverlening => some .spoedeisendeMedischeHulpverlening
+  | .aangewezenHulpverleningsdienst => some (.andereHulpverleningsdienst true)
+  | _ => none
+
+/-- Elk gebruik onder lid 3 onder a hoort bij een dienst die art. 29 lid 1 RVV 1990 noemt. -/
+theorem art5_33_lid3a_art29 (g : Art5_33_Gebruik) (d : Wetgeving.RVV1990.Art29_Dienst)
+    (h : art5_33_lid3a_dienst g = some d) : Wetgeving.RVV1990.art29_lid1_dienst d = true := by
+  cases g <;> simp [art5_33_lid3a_dienst] at h <;> subst h <;> rfl
 
 /-- APV 5:33 lid 5. -/
 def art5_33_lid5_ontheffingsorgaan : Bestuursorgaan := .college

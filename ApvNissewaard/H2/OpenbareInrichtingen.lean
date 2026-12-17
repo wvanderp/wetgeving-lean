@@ -1,5 +1,6 @@
 import ApvNissewaard.H2.Lokaal
 import ApvNissewaard.H2.Sluitingstijden
+import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 
 /-!
 # Hoofdstuk 2, afdeling 4 — Toezicht op openbare inrichtingen (2:27–2:33)
@@ -386,11 +387,24 @@ def art2_31_verboden (openbareInrichting ordeVerstoord aanwezig terrasVerstrektA
 
 /-! ## APV 2:32 Handel binnen openbare inrichtingen -/
 
-/-- APV 2:32: de exploitant laat toe dat een handelaar (art. 437 lid 1 Sr; zie 2:66) in de
-inrichting goederen verwerft, verkoopt of overdraagt. -/
-def art2_32_overtreding (handelaar vertegenwoordiger transactieInInrichting
-    exploitantStaatToe : Bool) : Bool :=
-  (handelaar || vertegenwoordiger) && transactieInInrichting && exploitantStaatToe
+/-- APV 2:32: de exploitant laat toe dat een handelaar (art. 437 lid 1 Sr; zie 2:66), of een
+voor hem handelend persoon (art. 437 lid 2 Sr), in de inrichting goederen verwerft, verkoopt
+of overdraagt. `dader` is wie de transactie verricht; `handelaar` is de handelaar voor wie hij
+eventueel optreedt. -/
+def art2_32_overtreding {P : Type} (amvb : Wetgeving.WetboekVanStrafrecht.Art437_Aanwijzing P)
+    (dader handelaar : P) (treedtOpVoorHandelaar transactieInInrichting exploitantStaatToe : Prop) :
+    Prop :=
+  (Wetgeving.WetboekVanStrafrecht.art437_lid1_handelaar amvb dader ∨
+      Wetgeving.WetboekVanStrafrecht.art437_lid2_optredendVoor amvb handelaar
+        treedtOpVoorHandelaar) ∧
+    transactieInInrichting ∧ exploitantStaatToe
+
+/-- Een persoon die niet bij de AMvB is aangewezen en voor niemand optreedt, valt buiten 2:32. -/
+theorem art2_32_alleenAangewezen {P : Type}
+    (amvb : Wetgeving.WetboekVanStrafrecht.Art437_Aanwijzing P) (d h : P) (t e : Prop)
+    (hd : ¬ amvb.aangewezen d) : ¬ art2_32_overtreding amvb d h False t e := by
+  simp [art2_32_overtreding, Wetgeving.WetboekVanStrafrecht.art437_lid1_handelaar,
+    Wetgeving.WetboekVanStrafrecht.art437_lid2_optredendVoor, hd]
 
 /-! ## APV 2:33 Het college als bevoegd bestuursorgaan -/
 
@@ -406,13 +420,25 @@ inductive Art2_33_Artikel where
 /-- APV 2:33: wie is bevoegd? Het college als de inrichting geen publiek gebouw of erf in de
 zin van art. 174 Gemeentewet is (en het artikel in de reeks 2:28–2:30 valt), anders de
 burgemeester (zoals in die artikelen zelf staat). -/
-def art2_33_bevoegd (publiekGebouw174 : Bool) (a : Art2_33_Artikel) : Bestuursorgaan :=
-  if !publiekGebouw174 && a != .ander then .college else .burgemeester
+def art2_33_bevoegd (o : Wetgeving.Gemeentewet.Art174_Object) (a : Art2_33_Artikel) :
+    Bestuursorgaan :=
+  if !Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o && a != .ander then .college
+  else .burgemeester
+
+/-- Voor een publiek gebouw of erf blijft de burgemeester bevoegd, in lijn met art. 174 lid 3
+Gemeentewet. -/
+theorem art2_33_volgt_art174 (o : Wetgeving.Gemeentewet.Art174_Object) (a : Art2_33_Artikel)
+    (h : Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o = true) :
+    (Wetgeving.Gemeentewet.art174_lid3_uitvoerder o).map Bestuursorgaan.vanGemeentewet =
+      some (art2_33_bevoegd o a) := by
+  simp [Wetgeving.Gemeentewet.art174_lid3_publiekGebouwOfErf o h, art2_33_bevoegd, h,
+    Bestuursorgaan.vanGemeentewet]
 
 /-- Voor een inrichting die geen publiek gebouw is (bijvoorbeeld alleen een terras of een
 maaltijdbezorger zonder publieksruimte), verleent het college de exploitatievergunning,
 hoewel 2:28 lid 1 "vergunning van de burgemeester" zegt. -/
-example : art2_33_bevoegd false .a2_28 = .college := by decide
-example : art2_33_bevoegd true .a2_28 = .burgemeester := by decide
+example : art2_33_bevoegd {} .a2_28 = .college := by decide
+example : art2_33_bevoegd { voorPubliekOpenstaandGebouw := true } .a2_28 = .burgemeester := by
+  decide
 
 end Apv.H2

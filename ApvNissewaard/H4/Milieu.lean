@@ -106,6 +106,13 @@ def art4_6c_vrachtauto (v : H1.Vervoermiddel) (ingerichtVoorPersonen : Bool)
   decide (H1.art1_1_motorvoertuig v) && !ingerichtVoorPersonen &&
     decide (3500 < toegestaneMaximummassaKg)
 
+/-- APV 4:6c volgt art. 1 RVV 1990: met de kenmerken van het voertuig zelf is
+`art4_6c_vrachtauto` precies de RVV-vrachtauto. Dat geldt dus ook voor APV 5:8a. -/
+theorem art4_6c_vrachtauto_rvv (v : H1.Vervoermiddel) :
+    art4_6c_vrachtauto v v.rvv.ingerichtVoorPersonenvervoer v.rvv.toegestaneMaximumMassa =
+      Wetgeving.RVV1990.art1_vrachtauto v.rvv := by
+  simp [art4_6c_vrachtauto, H1.art1_1_motorvoertuig, Wetgeving.RVV1990.art1_vrachtauto]
+
 /-- APV 4:6c lid 1–2: (geluid)hinder bij laden of lossen van een vrachtauto, behoudens ontheffing. -/
 def art4_6c_overtreding (v : H1.Vervoermiddel) (personenvervoer : Bool) (maximummassa : Nat)
     (ladenOfLossen : Bool) (h : Hinder) (ontheffing : Bool) : Bool :=
@@ -117,7 +124,8 @@ niet overtreden, 4:6b wel. Wie met een brommer hinder dreigt te veroorzaken, ove
 wie met een bladblazer hetzelfde doet, overtreedt 4:6 niet. -/
 theorem art4_6_vs_art4_6b_dreigende_hinder :
     art4_6_overtreding { buitenInrichting := true, hinder := .mogelijk } = false ∧
-    art4_6b_overtreding { wvwBromfiets := true } .mogelijk false = true := by decide
+    art4_6b_overtreding { rvv := Wetgeving.RVV1990.voorbeeldScooter } .mogelijk false = true := by
+  decide
 
 /-- Geen hinder, geen overtreding (voor alle vier de hinderartikelen). -/
 theorem art4_6_geen_hinder_geen_overtreding (s : Art4_6_Situatie) (h : s.hinder = .geen)

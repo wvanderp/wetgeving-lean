@@ -270,8 +270,17 @@
    "naam": "Algemene termijnenwet",
    "bron": "https://wetten.overheid.nl/BWBR0002448/2024-02-09",
    "id": "BWBR0002448",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.AlgemeneTermijnenwet.H01.Termijnen"
+   ],
+   "leanArtikelen": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "5a"
+   ],
    "apvArtikelen": [
     "2:3",
     "3:11",
@@ -981,8 +990,14 @@
    "naam": "Gemeentewet",
    "bron": "https://wetten.overheid.nl/BWBR0005416/2024-02-09",
    "id": "BWBR0005416",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.Gemeentewet.H11.Burgemeester"
+   ],
+   "leanArtikelen": [
+    "172",
+    "174",
+    "174a"
+   ],
    "apvArtikelen": [
     "1:1",
     "1:2",
@@ -1037,9 +1052,19 @@
    "naam": "Grondwet",
    "bron": "https://wetten.overheid.nl/BWBR0001840/2024-02-09",
    "id": "BWBR0001840",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.Grondwet.H01.Grondrechten"
+   ],
+   "leanArtikelen": [
+    "11",
+    "12",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
    "apvArtikelen": [
+    "1:1",
     "2:10",
     "2:24",
     "2:3",
@@ -1047,8 +1072,12 @@
     "2:6",
     "2:9",
     "3:15",
+    "3:18",
+    "3:19",
+    "3:21",
     "3:22",
     "4:15",
+    "4:8",
     "5:13",
     "5:14",
     "5:15",
@@ -1457,8 +1486,14 @@
    "naam": "Reglement verkeersregels en verkeerstekens 1990",
    "bron": "https://wetten.overheid.nl/BWBR0004825/2024-02-09",
    "id": "BWBR0004825",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.RVV1990.H01.Begrippen",
+    "wetgeving.RVV1990.H02.Signalen"
+   ],
+   "leanArtikelen": [
+    "1",
+    "29"
+   ],
    "apvArtikelen": [
     "1:1",
     "4:13",
@@ -2012,8 +2047,17 @@
    "naam": "Wegenverkeerswet 1994",
    "bron": "https://wetten.overheid.nl/BWBR0006622/2024-02-09",
    "id": "BWBR0006622",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.Wegenverkeerswet1994.H01.Begrippen",
+    "wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag"
+   ],
+   "leanArtikelen": [
+    "1",
+    "10",
+    "18",
+    "2",
+    "5"
+   ],
    "apvArtikelen": [
     "1:1",
     "2:11",
@@ -2453,8 +2497,23 @@
    "naam": "Wetboek van Strafrecht",
    "bron": "https://wetten.overheid.nl/BWBR0001854/2024-02-09",
    "id": "BWBR0001854",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.WetboekVanStrafrecht.Boek1.Straffen",
+    "wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen"
+   ],
+   "leanArtikelen": [
+    "1",
+    "18",
+    "23",
+    "424",
+    "427",
+    "429",
+    "431",
+    "437",
+    "74",
+    "9",
+    "91"
+   ],
    "apvArtikelen": [
     "2:1",
     "2:11",
@@ -2484,8 +2543,7 @@
     "5:24",
     "5:28",
     "5:34",
-    "6:1",
-    "6:6"
+    "6:1"
    ],
    "apvHoofdstukken": [
     "2",
@@ -3300,10 +3358,23 @@
    "artikelen": []
   },
   {
+   "van": "Gemeentewet",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "Gemeentewet",
+   "naar": "WetWapensEnMunitie",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
    "van": "APV",
    "naar": "Grondwet",
    "soort": "gepland",
    "artikelen": [
+    "1:1",
     "2:10",
     "2:24",
     "2:3",
@@ -3311,8 +3382,12 @@
     "2:6",
     "2:9",
     "3:15",
+    "3:18",
+    "3:19",
+    "3:21",
     "3:22",
     "4:15",
+    "4:8",
     "5:13",
     "5:14",
     "5:15",
@@ -3321,6 +3396,12 @@
     "5:7",
     "6:3"
    ]
+  },
+  {
+   "van": "Grondwet",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "gepland",
+   "artikelen": []
   },
   {
    "van": "APV",
@@ -3583,6 +3664,12 @@
     "5:33",
     "5:8a"
    ]
+  },
+  {
+   "van": "RVV1990",
+   "naar": "RegelingOptischeEnGeluidssignalen2009",
+   "soort": "gepland",
+   "artikelen": []
   },
   {
    "van": "RVV1990",
@@ -4230,9 +4317,26 @@
     "5:24",
     "5:28",
     "5:34",
-    "6:1",
-    "6:6"
+    "6:1"
    ]
+  },
+  {
+   "van": "WetboekVanStrafrecht",
+   "naar": "Gemeentewet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "WetboekVanStrafrecht",
+   "naar": "UitvoeringsbesluitArt437",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "WetboekVanStrafrecht",
+   "naar": "WetboekVanStrafvordering",
+   "soort": "gepland",
+   "artikelen": []
   },
   {
    "van": "APV",
@@ -4326,49 +4430,76 @@
    ]
   },
   {
-   "van": "APV",
-   "naar": "WetOpenbareManifestaties",
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
    "soort": "lean",
-   "vanArtikel": "2:3",
-   "naarArtikel": "3",
-   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "vanArtikel": null,
+   "naarArtikel": "9",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.Grondrecht.noConfusion",
+   "aantal": 30
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:23",
+   "naarArtikel": "427",
+   "voorbeeld": "Apv.H2.art2_23_wijkt_voor_427_onder6",
+   "aantal": 5
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "5:10",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H5.art5_10_nietRijbaan",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3:2a",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H3.art3_2a_college_ook_over_burgemeestersbevoegdheid",
    "aantal": 2
   },
   {
    "van": "APV",
-   "naar": "WetOpenbareManifestaties",
+   "naar": "Gemeentewet",
    "soort": "lean",
-   "vanArtikel": "2:3",
-   "naarArtikel": "4",
-   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": "1:2",
-   "naarArtikel": "4:20b",
-   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": "2:64",
+   "vanArtikel": "2:33",
    "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_64_lid6_ontheffingVanRechtswege",
+   "voorbeeld": "Apv.H2.art2_33_volgt_art174",
    "aantal": 3
   },
   {
    "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
+   "naar": "Wegenverkeerswet1994",
    "soort": "lean",
-   "vanArtikel": "3:3",
+   "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H3.art3_3_lid4_geen_fictieve_beschikking",
-   "aantal": 4
+   "voorbeeld": "Apv.H1.Plaats.noConfusionType",
+   "aantal": 56
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "5:34",
+   "naarArtikel": "429",
+   "voorbeeld": "Apv.H5.Art5_34_Situatie.mk.injEq",
+   "aantal": 58
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "6:1",
+   "naarArtikel": "9",
+   "voorbeeld": "Apv.H6.art6_1_taakstraf",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -4390,6 +4521,231 @@
   },
   {
    "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "2:19",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_19_lid3_art5_gaatVoor",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "3:22",
+   "naarArtikel": "7",
+   "voorbeeld": "Apv.H3.art3_22_lid2_drukpers.match_1_1",
+   "aantal": 14
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "6:3",
+   "naarArtikel": "12",
+   "voorbeeld": "Apv.H6.art6_3_grondwet12",
+   "aantal": 47
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "4:6",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_6_vs_art4_6b_dreigende_hinder",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "7",
+   "voorbeeld": "Apv.H1.Aanprijzing.alsUiting.eq_1",
+   "aantal": 9
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "2:19",
+   "naarArtikel": "5",
+   "voorbeeld": "Apv.H2.art2_19_lid3_metArt5",
+   "aantal": 14
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "2:19",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_19_lid3_art5_gaatVoor",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73",
+   "naarArtikel": "429",
+   "voorbeeld": "Apv.H2.art2_73_wijkt_voor_429",
+   "aantal": 13
+  },
+  {
+   "van": "RVV1990",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.RVV1990.Voertuig.mk",
+   "aantal": 70
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:11",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_11_verboden",
+   "aantal": 3
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": "6",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_conform_grondwet",
+   "aantal": 5
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:47",
+   "naarArtikel": "431",
+   "voorbeeld": "Apv.H2.art2_47_wijkt_voor_431",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:32",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.art2_32_alleenAangewezen",
+   "aantal": 14
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "4:6c",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_6c_vrachtauto_rvv",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.Vervoermiddel.mk",
+   "aantal": 39
+  },
+  {
+   "van": "RVV1990",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": "1",
+   "voorbeeld": "Wetgeving.RVV1990.art1_motorvoertuig",
+   "aantal": 20
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:10",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_10_lid7_volgt_art174",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:47",
+   "naarArtikel": "424",
+   "voorbeeld": "Apv.H2.art2_47_wijkt_voor_431",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "2:64",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_64_lid6_ontheffingVanRechtswege",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:47",
+   "naarArtikel": "426",
+   "voorbeeld": "Apv.H2.art2_47_wijkt_voor_431",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "6:1",
+   "naarArtikel": "18",
+   "voorbeeld": "Apv.H6.art6_1_binnen_sr",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "2:42",
+   "naarArtikel": "7",
+   "voorbeeld": "Apv.H2.art2_42_lid7_grondwet7",
+   "aantal": 15
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.art1_1_weg_en_openbarePlaats_onafhankelijk",
+   "aantal": 6
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": "6",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats",
+   "aantal": 20
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "7",
+   "voorbeeld": "Apv.H1.art1_1_handelsreclame_grondwet7_lid4",
+   "aantal": 9
+  },
+  {
+   "van": "APV",
    "naar": "WetOpenbareManifestaties",
    "soort": "lean",
    "vanArtikel": "2:3",
@@ -4399,12 +4755,12 @@
   },
   {
    "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
+   "naar": "RVV1990",
    "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H5.FictieveBeschikking.beschikking",
-   "aantal": 1
+   "vanArtikel": "1:1",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.art1_1_bromfiets",
+   "aantal": 12
   },
   {
    "van": "APV",
@@ -4417,12 +4773,183 @@
   },
   {
    "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:66",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.art2_66_handelaar",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H6.Strafmaximum.alsSr",
+   "aantal": 11
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.art1_1_bromfiets",
+   "aantal": 8
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "6:1",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H6.art6_1_heling_via_437ter",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "4:6c",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H4.art4_6c_vrachtauto_rvv",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:10",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H2.art2_10_lid7_volgt_art174",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "4:13",
+   "naarArtikel": "6",
+   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
+   "aantal": 5
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "23",
+   "voorbeeld": "Apv.H6.boetecategorieen2024",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.art1_1_bromfiets",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
    "vanArtikel": "3:3",
-   "naarArtikel": "4:20b",
+   "naarArtikel": null,
    "voorbeeld": "Apv.H3.art3_3_lid4_geen_fictieve_beschikking",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:41",
+   "naarArtikel": "174a",
+   "voorbeeld": "Apv.H2.art2_41_lid1_verboden.eq_1",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "4:13",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
+   "aantal": 10
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "6",
+   "voorbeeld": "Apv.H1.art1_1_grondwet_uitzondering_openbarePlaats",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:33",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H2.art2_33_bevoegd.eq_1",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "5:10",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.art5_10_nietRijbaan",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.FictieveBeschikking.beschikking",
+   "aantal": 1
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_grondwetDoel.eq_1",
+   "aantal": 26
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "6",
+   "voorbeeld": "Apv.H1.Plaats.noConfusionType",
+   "aantal": 49
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3:2",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H3.art3_2_bevoegdBestuursorgaan.eq_1",
+   "aantal": 16
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "1:2",
+   "naarArtikel": "4:15",
+   "voorbeeld": "Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting",
+   "aantal": 1
   },
   {
    "van": "APV",
@@ -4435,12 +4962,165 @@
   },
   {
    "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "2:3",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:23",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_23_verboden.eq_1",
+   "aantal": 12
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "2:3",
+   "naarArtikel": "4",
+   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
    "vanArtikel": "1:2",
-   "naarArtikel": "4:15",
-   "voorbeeld": "Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting",
+   "naarArtikel": "4:20b",
+   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
    "aantal": 1
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": "9",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_conform_grondwet",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:67",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.art2_67_strafbaar_via_437ter",
+   "aantal": 4
+  },
+  {
+   "van": "RVV1990",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.RVV1990.art1_motorvoertuig",
+   "aantal": 19
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.Bestuursorgaan.vanGemeentewet",
+   "aantal": 185
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneTermijnenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.Kalender.feestdagen",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneTermijnenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H4.Kalender.werkdag",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.Vervoermiddel.rvvVoertuig",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "5:15",
+   "naarArtikel": "5",
+   "voorbeeld": "Apv.H5.art5_15_lid3a_art5",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "3:3",
+   "naarArtikel": "4:20b",
+   "voorbeeld": "Apv.H3.art3_3_lid4_geen_fictieve_beschikking",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3:2",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_2_volgt_art174",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "6:1",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H6.art6_1_bedragen_peildatum",
+   "aantal": 19
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "5:33",
+   "naarArtikel": "29",
+   "voorbeeld": "Apv.H5.art5_33_lid3a_dienst.eq_1",
+   "aantal": 38
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "9",
+   "naarArtikel": "9",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.Grondrecht.art9",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:17",
+   "naarArtikel": "427",
+   "voorbeeld": "Apv.H2.art2_17_overtreding.eq_1",
+   "aantal": 29
   }
  ]
 }

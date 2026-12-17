@@ -1,5 +1,7 @@
 import ApvNissewaard.Basis.Besluit
 import wetgeving.WetOpenbareManifestaties.H01.Begrippen
+import wetgeving.Wegenverkeerswet1994.H01.Begrippen
+import wetgeving.RVV1990.H01.Begrippen
 
 /-!
 # Hoofdstuk 1 — APV 1:1 Definities
@@ -33,14 +35,12 @@ Standaard staat alles op `false`, zodat voorbeelden alleen de relevante kenmerke
 structure Plaats where
   /-- Wom art. 1: de plaats staat krachtens bestemming of vast gebruik open voor het publiek. -/
   openVoorPubliek : Bool := false
-  /-- Wom art. 1 lid 2: de plaats is een gebouw of besloten plaats als bedoeld in
-  art. 6 lid 2 Grondwet. -/
-  uitgezonderdVolgensGrondwet : Bool := false
-  /-- Wvw 1994 art. 1 lid 1 onder b: een weg of pad, met inbegrip van de daarin liggende bruggen
-  en duikers en de bijbehorende paden en bermen of zijkanten. -/
-  wegOfPad : Bool := false
-  /-- Wvw 1994 art. 1 lid 1 onder b: staat open voor het openbaar verkeer. -/
-  openVoorOpenbaarVerkeer : Bool := false
+  /-- Wom art. 1 lid 2: de kenmerken uit art. 6 lid 2 Grondwet (gebouw of besloten plaats). -/
+  grondwet : Wetgeving.Grondwet.Art6_Plaats := {}
+  /-- Wvw 1994 art. 1 lid 1 onder b: welk deel van een weg of pad de plaats is (weg of pad,
+  brug of duiker, bijbehorend pad, berm of zijkant) en of die weg openstaat voor het openbaar
+  verkeer. -/
+  wegvak : Wetgeving.Wegenverkeerswet1994.Wegvak := {}
   /-- De plaats is (een) water. -/
   water : Bool := false
   /-- Voor het publiek bevaarbaar. -/
@@ -56,14 +56,13 @@ wordt verstaan". Wom art. 1: een plaats die krachtens bestemming of vast gebruik
 het publiek, met uitzondering van een gebouw of besloten plaats als bedoeld in
 art. 6 lid 2 Grondwet. -/
 def art1_1_openbarePlaats (p : Plaats) : Prop :=
-  Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats p.openVoorPubliek
-    p.uitgezonderdVolgensGrondwet
+  Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats p.openVoorPubliek p.grondwet
 
 /-- APV 1:1, "weg": "hetgeen daaronder wordt volstaan [lees: verstaan] in artikel 1, eerste lid,
 onder b, van de Wegenverkeerswet 1994": alle voor het openbaar verkeer openstaande wegen of paden
 (met bruggen, duikers, bermen en zijkanten). -/
 def art1_1_weg (p : Plaats) : Prop :=
-  p.wegOfPad = true ∧ p.openVoorOpenbaarVerkeer = true
+  Wetgeving.Wegenverkeerswet1994.art1_lid1_b_weg p.wegvak = true
 
 /-- APV 1:1, "openbaar water": "wateren die voor het publiek bevaarbaar of op andere wijze
 toegankelijk zijn". -/
@@ -86,9 +85,14 @@ instance : DecidablePred art1_1_bebouwdeKom := fun p => by
 
 /-- APV 1:1 via Wom art. 1 lid 2: de uitzondering geldt ook bij openstelling voor het publiek. -/
 theorem art1_1_grondwet_uitzondering_openbarePlaats (p : Plaats)
-    (h : p.uitgezonderdVolgensGrondwet = true) :
+    (h : Wetgeving.Grondwet.art6_lid2_gebouwOfBeslotenPlaats p.grondwet = true) :
     ¬ art1_1_openbarePlaats p := by
   simp [art1_1_openbarePlaats, Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats, h]
+
+/-- APV 1:1 via Wom art. 1 lid 2 en art. 6 lid 2 Grondwet: een voor het publiek openstaand
+gebouw (bijv. een winkelcentrum of stationshal) is geen openbare plaats. -/
+example : ¬ art1_1_openbarePlaats { openVoorPubliek := true, grondwet := { gebouw := true } } := by
+  decide
 
 /-- Een vrij toegankelijke stationspassage kan voldoen aan de Wom-definitie. -/
 example : art1_1_openbarePlaats { openVoorPubliek := true } := by decide
@@ -101,7 +105,8 @@ insluiting in een van beide richtingen. Zie bevinding 16. -/
 theorem art1_1_weg_en_openbarePlaats_onafhankelijk :
     (∃ p, art1_1_weg p ∧ ¬ art1_1_openbarePlaats p) ∧
     (∃ p, art1_1_openbarePlaats p ∧ ¬ art1_1_weg p) :=
-  ⟨⟨{ wegOfPad := true, openVoorOpenbaarVerkeer := true }, by decide, by decide⟩,
+  ⟨⟨{ wegvak := { onderdeel := some .wegOfPad, openVoorOpenbaarVerkeer := true } },
+      by decide, by decide⟩,
     ⟨voorbeeldPlantsoen, by decide, by decide⟩⟩
 
 /-- APV 1:1, "openbaar water": een sloot die niet bevaarbaar is en nergens toegankelijk is,
@@ -111,29 +116,21 @@ example : art1_1_openbaarWater { water := true, bevaarbaarVoorPubliek := true } 
 
 /-! ## Voertuigen: voertuig, motorvoertuig, bromfiets, parkeren -/
 
-/-- Feitelijke kenmerken van een vervoermiddel. De eerste drie volgen uit de Wvw 1994 en het
-RVV 1990; `kleineWagen` is een open norm van de APV zelf ("kleine wagens zoals kruiwagens,
+/-- Feitelijke kenmerken van een vervoermiddel. `rvv` bevat de kenmerken waar RVV 1990 art. 1
+en Wvw 1994 art. 1 lid 1 op steunen (motor, wielen, snelheid, inrichting, massa);
+`kleineWagen` is een open norm van de APV zelf ("kleine wagens zoals kruiwagens,
 kinderwagens en rolstoelen"). -/
 structure Vervoermiddel where
-  /-- RVV 1990 art. 1: is een voertuig in de zin van het RVV. -/
-  rvvVoertuig : Bool := false
-  /-- RVV 1990 art. 1: is een motorvoertuig in de zin van het RVV. -/
-  rvvMotorvoertuig : Bool := false
-  /-- Wvw 1994 art. 1 lid 1 onder e: is een bromfiets. -/
-  wvwBromfiets : Bool := false
+  /-- De kenmerken voor RVV 1990 art. 1 en Wvw 1994 art. 1 lid 1. -/
+  rvv : Wetgeving.RVV1990.Voertuig := {}
   /-- APV 1:1 (open norm): valt onder "kleine wagens zoals kruiwagens, kinderwagens en
   rolstoelen". -/
   kleineWagen : Bool := false
   deriving DecidableEq, Repr
 
-/-- Samenhang tussen de kenmerken uit RVV 1990 art. 1 en Wvw 1994 art. 1 lid 1 onder e.
-Beide categorieën tellen als RVV-voertuig; bromfietsen zijn uitgezonderd van motorvoertuigen. -/
-def Vervoermiddel.samenhangend (v : Vervoermiddel) : Prop :=
-  (v.rvvMotorvoertuig = true → v.rvvVoertuig = true) ∧
-  (v.wvwBromfiets = true → v.rvvVoertuig = true ∧ v.rvvMotorvoertuig = false)
-
-instance (v : Vervoermiddel) : Decidable v.samenhangend := by
-  unfold Vervoermiddel.samenhangend; infer_instance
+/-- Is het vervoermiddel een voertuig in de zin van RVV 1990 art. 1? -/
+def Vervoermiddel.rvvVoertuig (v : Vervoermiddel) : Bool :=
+  Wetgeving.RVV1990.art1_voertuig v.rvv
 
 /-- APV 1:1, "voertuig": "hetgeen daaronder wordt verstaan in artikel 1 van het Reglement
 verkeersregels en verkeerstekens 1990, met uitzondering van kleine wagens zoals kruiwagens,
@@ -144,12 +141,34 @@ def art1_1_voertuig (v : Vervoermiddel) : Prop :=
 /-- APV 1:1, "motorvoertuig": "hetgeen daaronder wordt verstaan in artikel 1 van het RVV 1990".
 Anders dan bij "voertuig" geldt hier géén uitzondering voor kleine wagens. -/
 def art1_1_motorvoertuig (v : Vervoermiddel) : Prop :=
-  v.rvvMotorvoertuig = true
+  Wetgeving.RVV1990.art1_motorvoertuig v.rvv = true
 
 /-- APV 1:1, "bromfiets": "hetgeen daaronder wordt verstaan in artikel 1, eerste lid, onder e,
-van de Wegenverkeerswet 1994". -/
+van de Wegenverkeerswet 1994". De Wvw definieert het gehandicaptenvoertuig dat daar is
+uitgezonderd niet; we nemen de definitie uit art. 1 RVV 1990. -/
 def art1_1_bromfiets (v : Vervoermiddel) : Prop :=
-  v.wvwBromfiets = true
+  Wetgeving.Wegenverkeerswet1994.art1_lid1_e_bromfiets
+    (Wetgeving.RVV1990.art1_gehandicaptenvoertuig v.rvv) v.rvv.wvw = true
+
+/-- De APV-bromfiets valt samen met de bromfiets zoals het RVV die gebruikt. -/
+theorem art1_1_bromfiets_iff_rvv (v : Vervoermiddel) :
+    art1_1_bromfiets v ↔ Wetgeving.RVV1990.art1_bromfiets v.rvv = true := by
+  simp [art1_1_bromfiets, Wetgeving.RVV1990.art1_gehandicaptenvoertuig_vastPunt]
+
+/-- Samenhang tussen RVV 1990 art. 1 en Wvw 1994 art. 1 lid 1 onder e: elk motorvoertuig en elke
+bromfiets is een RVV-voertuig; een bromfiets is geen motorvoertuig. Tot de externe definities
+waren uitgewerkt was dit een aanname; nu volgt het uit `Vervoermiddel.altijdSamenhangend`. -/
+def Vervoermiddel.samenhangend (v : Vervoermiddel) : Prop :=
+  (art1_1_motorvoertuig v → v.rvvVoertuig = true) ∧
+  (art1_1_bromfiets v → v.rvvVoertuig = true ∧ ¬ art1_1_motorvoertuig v)
+
+/-- APV 1:1 met RVV 1990 art. 1 en Wvw 1994 art. 1: de samenhang geldt voor elk vervoermiddel
+(bevinding 13). -/
+theorem Vervoermiddel.altijdSamenhangend (v : Vervoermiddel) : v.samenhangend := by
+  refine ⟨fun h => Wetgeving.RVV1990.art1_motorvoertuig_is_voertuig _ h, fun h => ?_⟩
+  have hb := (art1_1_bromfiets_iff_rvv v).mp h
+  exact ⟨Wetgeving.RVV1990.art1_bromfiets_is_voertuig _ hb,
+    by simp [art1_1_motorvoertuig, Wetgeving.RVV1990.art1_bromfiets_geenMotorvoertuig _ hb]⟩
 
 instance : DecidablePred art1_1_voertuig := fun v => by
   unfold art1_1_voertuig; infer_instance
@@ -163,20 +182,39 @@ theorem art1_1_voertuig_is_rvvVoertuig (v : Vervoermiddel) (h : art1_1_voertuig 
     v.rvvVoertuig = true := h.1
 
 /-- APV 1:1: een motorvoertuig dat geen kleine wagen is, is een voertuig. -/
-theorem art1_1_motorvoertuig_is_voertuig (v : Vervoermiddel) (hs : v.samenhangend)
+theorem art1_1_motorvoertuig_is_voertuig (v : Vervoermiddel)
     (hm : art1_1_motorvoertuig v) (hk : v.kleineWagen = false) : art1_1_voertuig v :=
-  ⟨hs.1 hm, hk⟩
+  ⟨(Vervoermiddel.altijdSamenhangend v).1 hm, hk⟩
+
+/-- Een motorkruiwagen: een kruiwagen met een benzinemotor van 100 cm³, 6 km/h, op één wiel. Hij
+valt buiten de bromfiets (die vraagt twee tot vier wielen, of onder d een elektromotor) en is
+dus een RVV-motorvoertuig. -/
+def voorbeeldMotorkruiwagen : Vervoermiddel :=
+  { rvv :=
+      { wagen := true
+        wvw := { motor := some (.verbranding true 100 2000), wielen := 1,
+                 constructiesnelheid := 6, euTypegoedkeuringVereist := true } }
+    kleineWagen := true }
 
 /-- APV 1:1: een motorvoertuig is **niet** altijd een voertuig. Een gemotoriseerde kleine wagen
-(denk aan een elektrische kruiwagen, als het RVV die als motorvoertuig ziet) is een
-APV-motorvoertuig, maar door de uitzondering voor kleine wagens geen APV-voertuig.
-Zie bevinding 3 in `BEVINDINGEN_H1.md`. -/
+(de motorkruiwagen) is een APV-motorvoertuig, maar door de uitzondering voor kleine wagens geen
+APV-voertuig. Zie bevinding 3 in `BEVINDINGEN_H1.md`. -/
 theorem art1_1_motorvoertuig_niet_altijd_voertuig :
-    ∃ v : Vervoermiddel, v.samenhangend ∧ art1_1_motorvoertuig v ∧ ¬ art1_1_voertuig v :=
-  ⟨{ rvvVoertuig := true, rvvMotorvoertuig := true, kleineWagen := true },
-    by decide, by decide, by decide⟩
+    ∃ v : Vervoermiddel, art1_1_motorvoertuig v ∧ ¬ art1_1_voertuig v :=
+  ⟨voorbeeldMotorkruiwagen, by decide, by decide⟩
 
-/-- Het laten stilstaan van een vervoermiddel, voor het begrip "parkeren". -/
+/-- Een elektrische kruiwagen zonder Europese typegoedkeuringsplicht valt wel onder de
+bromfiets van Wvw art. 1 lid 1 onder e, subonderdeel d (elektromotor, ten hoogste 25 km/h).
+Hij is dan een APV-bromfiets maar geen APV-voertuig (bevinding 20). -/
+theorem art1_1_elektrischeKruiwagen_bromfiets :
+    ∃ v : Vervoermiddel, art1_1_bromfiets v ∧ ¬ art1_1_voertuig v ∧ ¬ art1_1_motorvoertuig v :=
+  ⟨{ rvv :=
+        { wagen := true,
+          wvw := { motor := some (.elektro 500), wielen := 1, constructiesnelheid := 6 } },
+     kleineWagen := true }, by decide, by decide, by decide⟩
+
+/-- Het laten stilstaan van een vervoermiddel, voor het begrip "parkeren" (RVV 1990 art. 1,
+`Wetgeving.RVV1990.Stilstand`, met een APV-vervoermiddel). -/
 structure Stilstand where
   vervoermiddel : Vervoermiddel
   /-- Hoe lang het stilstaat (minuten). -/
@@ -191,27 +229,34 @@ het laten stilstaan van een voertuig buiten de tijd die nodig is en gebruikt wor
 onmiddellijk in- of uitstappen of laden of lossen.
 Het gaat hier om een **RVV**-voertuig, niet om een APV-voertuig (zie de stelling hieronder). -/
 def art1_1_parkeren (s : Stilstand) : Prop :=
-  s.vervoermiddel.rvvVoertuig = true ∧ s.duur > s.nodigEnGebruiktVoorInUitstappenOfLaden
+  Wetgeving.RVV1990.art1_parkeren
+    ⟨s.vervoermiddel.rvv, s.duur, s.nodigEnGebruiktVoorInUitstappenOfLaden⟩ = true
 
 instance : DecidablePred art1_1_parkeren := fun s => by
   unfold art1_1_parkeren; infer_instance
 
 /-- Voorbeeld: een auto die 2 minuten stilstaat om iemand te laten uitstappen (waarvoor 2 minuten
 nodig is) parkeert niet; na 10 minuten wel. -/
-example : ¬ art1_1_parkeren ⟨{ rvvVoertuig := true, rvvMotorvoertuig := true }, 2, 2⟩ := by
+example : ¬ art1_1_parkeren ⟨{ rvv := Wetgeving.RVV1990.voorbeeldAuto }, 2, 2⟩ := by
   decide
-example : art1_1_parkeren ⟨{ rvvVoertuig := true, rvvMotorvoertuig := true }, 10, 2⟩ := by
+example : art1_1_parkeren ⟨{ rvv := Wetgeving.RVV1990.voorbeeldAuto }, 10, 2⟩ := by
   decide
 /-- Wachten op een passagier kan al parkeren zijn, ook als het wachten kort duurt. -/
-example : art1_1_parkeren ⟨{ rvvVoertuig := true, rvvMotorvoertuig := true }, 1, 0⟩ := by
+example : art1_1_parkeren ⟨{ rvv := Wetgeving.RVV1990.voorbeeldAuto }, 1, 0⟩ := by
   decide
+/-- De Wvw-bromfiets (scooter) is een APV-bromfiets en een APV-voertuig, maar geen
+motorvoertuig. -/
+example : art1_1_bromfiets { rvv := Wetgeving.RVV1990.voorbeeldScooter } ∧
+    art1_1_voertuig { rvv := Wetgeving.RVV1990.voorbeeldScooter } ∧
+    ¬ art1_1_motorvoertuig { rvv := Wetgeving.RVV1990.voorbeeldScooter } := by decide
 
 /-- APV 1:1: er kan "geparkeerd" worden met iets dat geen APV-voertuig is (bijv. een rolstoel,
 als het RVV die als voertuig ziet). De begrippen "parkeren" en "voertuig" sluiten dus niet op
-elkaar aan. Zie bevinding 4. -/
+elkaar aan. Zie bevinding 4. De rolstoel is in het RVV een gehandicaptenvoertuig. -/
 theorem art1_1_parkeren_zonder_voertuig :
     ∃ s : Stilstand, art1_1_parkeren s ∧ ¬ art1_1_voertuig s.vervoermiddel :=
-  ⟨⟨{ rvvVoertuig := true, kleineWagen := true }, 60, 0⟩, by decide, by decide⟩
+  ⟨⟨{ rvv := Wetgeving.RVV1990.voorbeeldRolstoel, kleineWagen := true }, 60, 0⟩,
+    by decide, by decide⟩
 
 /-! ## Bouwwerk en gebouw -/
 
@@ -361,5 +406,21 @@ handelsreclame. -/
 theorem art1_1_nietOpenbaar_geen_handelsreclame (o : Onderwerp) (c : Prop) :
     ¬ art1_1_handelsreclame ⟨false, o, c⟩ := by
   intro ⟨h, _, _⟩; cases h
+
+/-- Een aanprijzing als uiting in de zin van art. 7 Grondwet, verspreid met middel `m`.
+Interpretatiekeuze: het APV-begrip handelsreclame valt samen met "het maken van handelsreclame"
+uit art. 7 lid 4 Grondwet; de toelichting bij APV 1:1 verwijst daarnaar. -/
+def Aanprijzing.alsUiting (a : Aanprijzing) [Decidable a.kennelijkCommercieel]
+    (m : Wetgeving.Grondwet.Art7_Middel) : Wetgeving.Grondwet.Art7_Uiting :=
+  { middel := m, handelsreclame := decide (art1_1_handelsreclame a) }
+
+/-- APV 1:1 met art. 7 lid 4 Grondwet: voor handelsreclame verbiedt art. 7 geen voorafgaand
+verlof of toezicht. Daarom kan de APV handelsreclame aan een vergunning binden (bijv. 4:15) en
+van de aanplakborden weren (2:42 lid 6). -/
+theorem art1_1_handelsreclame_grondwet7_lid4 (a : Aanprijzing) [Decidable a.kennelijkCommercieel]
+    (m : Wetgeving.Grondwet.Art7_Middel) (e : Wetgeving.Grondwet.Art7_VoorafgaandeEis)
+    (h : art1_1_handelsreclame a) :
+    Wetgeving.Grondwet.art7_voorafgaandeEisVerboden (a.alsUiting m) e = false :=
+  Wetgeving.Grondwet.art7_lid4_handelsreclame _ _ (by simp [Aanprijzing.alsUiting, h])
 
 end Apv.H1

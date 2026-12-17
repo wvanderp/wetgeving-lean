@@ -1,4 +1,5 @@
 import ApvNissewaard.Basis.Tijd
+import wetgeving.AlgemeneTermijnenwet.H01.Termijnen
 
 /-!
 # Hoofdstuk 4 — lokale kalender
@@ -20,6 +21,7 @@ Keuzes:
 namespace Apv.H4
 
 open Apv
+open Wetgeving.AlgemeneTermijnenwet
 
 /-- Een kalenderdatum (jaar, maand 1–12, dag 1–31). -/
 structure Datum where
@@ -112,12 +114,19 @@ def pasen (j : Nat) : Datum :=
 def koningsdag (j : Nat) : Datum :=
   if weekdag (Datum.nr ⟨j, 4, 27⟩) = .zondag then ⟨j, 4, 26⟩ else ⟨j, 4, 27⟩
 
-/-- De algemeen erkende feestdagen in jaar `j` die door de week kunnen vallen
-(art. 3 Algemene termijnenwet), als dagnummers. -/
+/-- De algemeen erkende feestdagen in jaar `j` (art. 3 lid 1 Algemene termijnenwet),
+als dagnummers. -/
 def feestdagen (j : Nat) : List Nat :=
   let p := (pasen j).nr
-  [ (Datum.nr ⟨j, 1, 1⟩), p + 1, p + 39, p + 50, (koningsdag j).nr,
-    (Datum.nr ⟨j, 5, 5⟩), (Datum.nr ⟨j, 12, 25⟩), (Datum.nr ⟨j, 12, 26⟩) ]
+  art3_lid1_feestdagen
+    { nieuwjaarsdag := Datum.nr ⟨j, 1, 1⟩
+      tweedePaasdag := p + 1
+      hemelvaartsdag := p + 39
+      tweedePinksterdag := p + 50
+      verjaardagKoning := (koningsdag j).nr
+      vijfMei := Datum.nr ⟨j, 5, 5⟩
+      eersteKerstdag := Datum.nr ⟨j, 12, 25⟩
+      tweedeKerstdag := Datum.nr ⟨j, 12, 26⟩ }
 
 /-- Art. 3 lid 2 Algemene termijnenwet en de op de APV-peildatum vastgestelde
 gelijkstellingen voor 2023–2025 (Stcrt. 2022, 7812). -/
@@ -128,12 +137,12 @@ def gelijkgesteldeDagen (j : Nat) : List Nat :=
     else if j == 2024 then [Datum.nr ⟨j, 5, 10⟩, Datum.nr ⟨j, 12, 27⟩]
     else if j == 2025 then [Datum.nr ⟨j, 5, 30⟩]
     else []
-  goedeVrijdag :: bijzondereDagen
+  art3_gelijkgesteldeDagen goedeVrijdag bijzondereDagen
 
 /-- Is dagnummer `n` een werkdag? Interpretatiekeuze: geen weekend en geen feestdag. -/
 def werkdag (n : Nat) : Bool :=
   let j := jaarVan n
-  !(weekdag n).isWeekend && !(feestdagen j).contains n && !(gelijkgesteldeDagen j).contains n
+  art3_teltMee (weekdag n).isWeekend ((feestdagen j).contains n) ((gelijkgesteldeDagen j).contains n)
 
 /-- Aantal werkdagen **strikt tussen** dag `a` en dag `b` (beide uitgesloten).
 Interpretatie van "ten minste N werkdagen vóór de aanvang": de dag van de melding en de dag

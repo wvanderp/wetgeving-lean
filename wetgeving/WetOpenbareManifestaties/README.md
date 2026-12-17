@@ -5,7 +5,8 @@ APV 1:1, ‘openbare plaats’.
 [Brondocument](https://wetten.overheid.nl/BWBR0004318/2024-02-09)
 
 - [x] Art. 1 levert de definitie van openbare plaats voor APV 1:1.
-- [ ] Formaliseer de kwalificatie uit [art. 6 lid 2 Grondwet](../Grondwet/README.md). De Wom neemt die kwalificatie nu als invoergegeven aan.
+- [x] Art. 1 lid 2 gebruikt [art. 6 lid 2 Grondwet](../Grondwet/README.md) (`Grondwet.art6_lid2_gebouwOfBeslotenPlaats`). Of een plaats een gebouw of besloten plaats is, blijft invoer.
+- [x] Art. 2 is gekoppeld aan de doelen van art. 6 lid 2 en 9 lid 2 Grondwet (`art2_conform_grondwet`); `Manifestatie.grondrecht` geeft het grondrecht per categorie.
 
 ## Hoofdstuk 2
 
@@ -23,7 +24,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [ ] APV 3:18 a, 3:19 en 3:21 lid 2 → via APV 1:1 art. 1 leden 1–2 (openbare plaats). Volg art. 6 lid 2 Grondwet voor de uitzondering.
+- [x] APV 3:18 a, 3:19 en 3:21 lid 2 → via APV 1:1 art. 1 leden 1–2 (openbare plaats). Volg art. 6 lid 2 Grondwet voor de uitzondering.
 
 ## Hoofdstuk 4
 
@@ -38,7 +39,7 @@ Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalv
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
-- [ ] 5:14, 5:17 en 5:36 lid 1 a gebruiken de kwalificatie openbare plaats → art. 1 leden 1–2 via APV 1:1. Volg art. 6 lid 2 Grondwet.
+- [x] 5:14, 5:17 en 5:36 lid 1 a gebruiken de kwalificatie openbare plaats → art. 1 leden 1–2 via APV 1:1. Volg art. 6 lid 2 Grondwet.
 
 ## Lean-modules
 

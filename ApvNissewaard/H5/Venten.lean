@@ -1,5 +1,6 @@
 import ApvNissewaard.H5.Snuffelmarkten
 import ApvNissewaard.H5.Collecteren
+import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
 
 /-!
 # Hoofdstuk 5, afdeling 3 — Venten (art. 5:14 – 5:15)
@@ -74,6 +75,14 @@ def art5_15_lid2_ontheffingsorgaan : Bestuursorgaan := .college
 def art5_15_overtreding (s : Art5_15_Situatie) : Bool :=
   art5_14_venten s.activiteit && decide (art5_15_lid1_verbodenTijd s.moment) &&
     !s.ontheffing && !s.wvw5 && !s.gedrukteStukken
+
+/-- APV 5:15 lid 3 onder a met art. 5 Wvw 1994: wie 's avonds op de rijbaan vent en daarmee het
+verkeer kan hinderen, valt onder art. 5 en dus niet onder het ventverbod. -/
+theorem art5_15_lid3a_art5 (s : Art5_15_Situatie) (g : Wetgeving.Wegenverkeerswet1994.Art5_Gedraging)
+    (hs : s.wvw5 = Wetgeving.Wegenverkeerswet1994.art5_verboden g)
+    (hg : Wetgeving.Wegenverkeerswet1994.art5_verboden g = true) :
+    art5_15_overtreding s = false := by
+  simp [art5_15_overtreding, hs, hg]
 
 /-- Het ventverbod in gewone getallen: verboden precies buiten `[08.00, 20.00)`. -/
 theorem art5_15_lid1_buiten_dagvenster (t : Moment) :

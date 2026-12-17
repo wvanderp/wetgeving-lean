@@ -1,6 +1,7 @@
 import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H4.Kalender
 import ApvNissewaard.H6.Artikellijst
+import wetgeving.Grondwet.H01.Grondrechten
 
 /-!
 # Hoofdstuk 6 — Art. 6:2–6:7 Toezicht, binnentreden, overgangs- en slotbepalingen
@@ -127,6 +128,48 @@ example : art6_3_bevoegd ⟨⟨.politie, none⟩, false, false, true, true,
 
 example : art6_3_bevoegd ⟨⟨.overig, some .college⟩, false, false, true, true,
     fun b => b == .veiligheid, false⟩ = false := by decide
+
+/-! ### APV 6:3 en art. 12 Grondwet (huisrecht)
+
+APV 6:3 is een geval "krachtens de wet" bepaald (de raad verleent de bevoegdheid op grond van
+de Gemeentewet, zie art. 149a) en wijst de binnentreders aan. Dat vult alleen art. 12 lid 1
+Grondwet in. De vormvereisten van lid 2 (legitimatie, mededeling van het doel) en het verslag
+van lid 3 blijven gelden; de Algemene wet op het binnentreden werkt ze uit. -/
+
+/-- Een binnentreden onder APV 6:3, in de termen van art. 12 Grondwet. -/
+def art6_3_binnentreden (s : Art6_3_Situatie) (legitimatieVooraf doelMedegedeeld : Bool)
+    (verslag : Wetgeving.Grondwet.Art12_Verslag) : Wetgeving.Grondwet.Art12_Binnentreden where
+  woning := s.woning
+  toestemmingBewoner := s.toestemmingBewoner
+  gevalBijOfKrachtensWet := art6_3_bevoegd s
+  aangewezenBijOfKrachtensWet := art6_3_bevoegd s
+  legitimatieVooraf := legitimatieVooraf
+  doelMedegedeeld := doelMedegedeeld
+  verslag := verslag
+
+/-- APV 6:3 vervult art. 12 lid 1 Grondwet: wie onder 6:3 bevoegd is, heeft een grondslag. -/
+theorem art6_3_grondwet12_lid1 (s : Art6_3_Situatie) (l d : Bool)
+    (v : Wetgeving.Grondwet.Art12_Verslag) (h : art6_3_bevoegd s = true) :
+    Wetgeving.Grondwet.art12_lid1_grondslag (art6_3_binnentreden s l d v) = true := by
+  simp [Wetgeving.Grondwet.art12_lid1_grondslag, art6_3_binnentreden, h]
+
+/-- Bevoegd onder APV 6:3, met legitimatie, mededeling van het doel en een tijdig verslag: het
+binnentreden is in overeenstemming met art. 12 Grondwet. -/
+theorem art6_3_grondwet12 (s : Art6_3_Situatie) (h : art6_3_bevoegd s = true) :
+    Wetgeving.Grondwet.art12_geoorloofd
+      (art6_3_binnentreden s true true .zoSpoedigMogelijkVerstrekt) = true := by
+  simp [Wetgeving.Grondwet.art12_geoorloofd, Wetgeving.Grondwet.art12_lid1_grondslag,
+    Wetgeving.Grondwet.art12_lid2_vormNageleefd, Wetgeving.Grondwet.art12_lid3_verslagNageleefd,
+    art6_3_binnentreden, h]
+
+/-- De bevoegdheid uit APV 6:3 alleen is niet genoeg: zonder voorafgaande legitimatie is het
+binnentreden in een woning zonder toestemming in strijd met art. 12 lid 2 Grondwet. -/
+theorem art6_3_zonderLegitimatie (s : Art6_3_Situatie) (d : Bool)
+    (v : Wetgeving.Grondwet.Art12_Verslag) (hw : s.woning = true)
+    (ht : s.toestemmingBewoner = false) :
+    Wetgeving.Grondwet.art12_geoorloofd (art6_3_binnentreden s false d v) = false :=
+  Wetgeving.Grondwet.art12_lid2_vereist _ (by simp [Wetgeving.Grondwet.art12_zonderToestemming,
+    art6_3_binnentreden, hw, ht]) rfl rfl
 
 /-! ## APV 6:4 Intrekking oude verordening -/
 

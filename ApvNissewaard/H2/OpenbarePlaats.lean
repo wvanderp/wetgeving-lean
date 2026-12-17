@@ -1,4 +1,6 @@
 import ApvNissewaard.H2.Lokaal
+import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
+import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
 
 /-!
 # Hoofdstuk 2, afdeling 2 — Bruikbaarheid, uiterlijk aanzien en veilig gebruik van de
@@ -88,9 +90,18 @@ instance : DecidablePred art2_10_verboden := fun s => by
   unfold art2_10_verboden; infer_instance
 
 /-- APV 2:10 lid 7: het bevoegde bestuursorgaan. De burgemeester voor publiek openstaande
-gebouwen en erven (art. 174 Gemeentewet), anders het college. -/
-def art2_10_lid7_bevoegd (publiekGebouw174 : Bool) : Bestuursorgaan :=
-  if publiekGebouw174 then .burgemeester else .college
+gebouwen en daarbij behorende erven (art. 174 lid 1 Gemeentewet), anders het college. -/
+def art2_10_lid7_bevoegd (o : Wetgeving.Gemeentewet.Art174_Object) : Bestuursorgaan :=
+  if Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o then .burgemeester else .college
+
+/-- APV 2:10 lid 7 volgt art. 174 lid 3 Gemeentewet: waar dat artikel de burgemeester met de
+uitvoering belast, wijst ook de APV de burgemeester aan. -/
+theorem art2_10_lid7_volgt_art174 (o : Wetgeving.Gemeentewet.Art174_Object)
+    (h : Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o = true) :
+    (Wetgeving.Gemeentewet.art174_lid3_uitvoerder o).map Bestuursorgaan.vanGemeentewet =
+      some (art2_10_lid7_bevoegd o) := by
+  simp [Wetgeving.Gemeentewet.art174_lid3_publiekGebouwOfErf o h, art2_10_lid7_bevoegd, h,
+    Bestuursorgaan.vanGemeentewet]
 
 /-- APV 2:10 lid 2: weigeringsgronden (facultatief: "kan worden geweigerd"). -/
 inductive Art2_10_Weigeringsgrond where
@@ -138,9 +149,13 @@ een weg -/
 
 /-- APV 2:11: wegwerkzaamheden zonder (of in afwijking van) vergunning. Lid 2: werk in
 opdracht van een bestuursorgaan of openbaar lichaam; lid 3: beperkingengebied of
-voorziening in hogere regelgeving. -/
-def art2_11_verboden (wegwerk vergunningGevolgd inOpdrachtOverheid hogereRegeling : Bool) : Prop :=
-  overtreding wegwerk (vergunningGevolgd ∨ inOpdrachtOverheid ∨ hogereRegeling)
+voorziening in hogere regelgeving. Het Wetboek van Strafrecht uit lid 3 is `sr` (welke
+delictsomschrijvingen vervuld zijn, bijvoorbeeld art. 427 onder 2° of 6°); de overige
+regelingen van lid 3 (Omgevingswet, provinciale en waterschapsverordening, art. 5 WVW 1994,
+Wegenwet, Telecommunicatiewet) staan samen in `andereRegeling`. -/
+def art2_11_verboden (wegwerk vergunningGevolgd inOpdrachtOverheid : Bool)
+    (sr : Wetgeving.WetboekVanStrafrecht.Voorziening) (andereRegeling : Bool) : Prop :=
+  overtreding wegwerk (vergunningGevolgd ∨ inOpdrachtOverheid ∨ sr.voorziet ∨ andereRegeling)
 
 /-! ## APV 2:12 Maken, veranderen van een uitweg -/
 
@@ -214,10 +229,26 @@ def art2_16_verboden (_a : Art2_16_Afsluiting) (_h : Art2_16_Handeling) (bevoegd
     Prop :=
   bevoegd = false
 
+/-- APV 2:17 lid 2: art. 427, aanhef en onder 1° of 3°, Sr voorziet in de situatie. -/
+def art2_17_lid2_srVoorziet (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
+    (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) : Bool :=
+  Wetgeving.WetboekVanStrafrecht.art427_onder1_vervuld o1 ||
+    Wetgeving.WetboekVanStrafrecht.art427_onder3_vervuld o3
+
 /-- APV 2:17: een kelderingang (lager dan de weg) levert gevaar op, en art. 427 onder 1° of
 3° Sr voorziet er niet in (lid 2). -/
-def art2_17_overtreding (lagerDanWeg gevaar sr427 : Bool) : Prop :=
-  overtreding (lagerDanWeg ∧ gevaar) sr427
+def art2_17_overtreding (lagerDanWeg gevaar : Bool)
+    (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
+    (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) : Prop :=
+  overtreding (lagerDanWeg ∧ gevaar) (art2_17_lid2_srVoorziet o1 o3)
+
+/-- Heeft de eigenaar of gebruiker van een kelderingang aan de openbare weg niet de nodige
+voorzorg genomen, dan is art. 427 onder 1° Sr vervuld en geldt APV 2:17 lid 1 niet: de
+strafbepaling uit het wetboek gaat voor (geldboete eerste categorie in plaats van APV 6:1). -/
+theorem art2_17_wijkt_voor_427 (l g : Bool) (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) :
+    ¬ art2_17_overtreding l g ⟨true, true, false⟩ o3 := by
+  simp [art2_17_overtreding, art2_17_lid2_srVoorziet, overtreding,
+    Wetgeving.WetboekVanStrafrecht.art427_onder1_vervuld]
 
 /-! ## APV 2:19 Gevaarlijk of hinderlijk voorwerp
 
@@ -256,6 +287,23 @@ def art2_19_verboden (s : Art2_19_Situatie) : Prop :=
 instance : DecidablePred art2_19_verboden := fun s => by
   unfold art2_19_verboden art2_19_lid1_verbod art2_19_lid2_uitzondering; infer_instance
 
+/-- APV 2:19 lid 3 met art. 5 Wvw 1994: art. 5 "voorziet in het geregelde onderwerp" als het
+de gedraging verbiedt. Interpretatiekeuze: dat is het geval zodra het voorwerp gevaar op de weg
+veroorzaakt of kan veroorzaken; dan vult `wvw` zich met `Wetgeving.Wegenverkeerswet1994.art5_verboden`. -/
+def art2_19_lid3_metArt5 (s : Art2_19_Situatie) (g : Wetgeving.Wegenverkeerswet1994.Art5_Gedraging) :
+    Art2_19_Situatie :=
+  { s with wvw := Wetgeving.Wegenverkeerswet1994.art5_verboden g }
+
+/-- APV 2:19 met art. 5 Wvw 1994: scherpe voorwerpen lager dan 2,2 m boven het voet- of
+fietsgedeelte van een openbare weg kunnen bijna altijd gevaar op de weg veroorzaken. Dan
+verbiedt art. 5 het al en geldt 2:19 niet; de APV-norm houdt alleen betekenis waar geen gevaar
+kan ontstaan of het pad geen weg is. -/
+theorem art2_19_lid3_art5_gaatVoor (s : Art2_19_Situatie) (w : Wetgeving.Wegenverkeerswet1994.Wegvak)
+    (hw : Wetgeving.Wegenverkeerswet1994.art1_lid1_b_weg w = true) :
+    ¬ art2_19_verboden (art2_19_lid3_metArt5 s { plaats := w, gevaar := .mogelijk }) := by
+  simp [art2_19_verboden, art2_19_lid3_metArt5, overtreding,
+    Wetgeving.Wegenverkeerswet1994.art5_mogelijkGevaar_volstaat w hw]
+
 /-- De grenzen: op precies 2,20 m mag het; op precies 0,25 m van de boord niet. -/
 example : ¬ art2_19_verboden { hoogte := 220 } := by decide
 example : art2_19_verboden { hoogte := 219 } := by decide
@@ -287,8 +335,19 @@ inductive Art2_23_Gedraging where
 
 /-- APV 2:23: verboden gedrag op een voor het publiek toegankelijke ijsvlakte, tenzij hogere
 regelgeving erin voorziet (lid 2). -/
-def art2_23_verboden (_g : Art2_23_Gedraging) (publiekToegankelijkIjs hogereRegeling : Bool) :
+def art2_23_verboden (_g : Art2_23_Gedraging) (publiekToegankelijkIjs : Bool)
+    (sr : Wetgeving.WetboekVanStrafrecht.Voorziening) (omgevingsverordeningOfNautisch : Bool) :
     Prop :=
-  overtreding publiekToegankelijkIjs hogereRegeling
+  overtreding publiekToegankelijkIjs (sr.voorziet ∨ omgevingsverordeningOfNautisch)
+
+/-- Wie zonder verlof een ijsvlakte op een openbare waterweg verspert, valt onder art. 427
+onder 6° Sr; APV 2:23 lid 1 onder a wijkt dan (lid 2). -/
+theorem art2_23_wijkt_voor_427_onder6 (ijs ov : Bool)
+    (o2 : Wetgeving.WetboekVanStrafrecht.Art427_Onder2) (overig) :
+    ¬ art2_23_verboden .ijsvlakte ijs
+      (Wetgeving.WetboekVanStrafrecht.Voorziening.uit427 o2 ⟨true, true, false⟩ overig) ov := by
+  have h := Wetgeving.WetboekVanStrafrecht.Voorziening.uit427_onder6 o2 ⟨true, true, false⟩
+    overig rfl
+  simp [art2_23_verboden, overtreding, h]
 
 end Apv.H2

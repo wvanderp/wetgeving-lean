@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.RVV1990.H01.Begrippen
+import wetgeving.RVV1990.H02.Signalen
 
 /-!
 # Reglement verkeersregels en verkeerstekens 1990

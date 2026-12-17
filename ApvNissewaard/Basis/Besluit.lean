@@ -1,4 +1,5 @@
 import ApvNissewaard.Basis.Tijd
+import wetgeving.Gemeentewet.H11.Burgemeester
 
 /-!
 # Basis: bestuursorganen, vergunningen en aanvragen
@@ -14,6 +15,12 @@ inductive Bestuursorgaan where
   | college       -- APV art. 1:1: "college: het college van burgemeester en wethouders"
   | gemeenteraad
   deriving DecidableEq, Repr
+
+/-- Dezelfde drie organen als in art. 6 Gemeentewet. -/
+def Bestuursorgaan.vanGemeentewet : Wetgeving.Gemeentewet.Orgaan → Bestuursorgaan
+  | .raad => .gemeenteraad
+  | .college => .college
+  | .burgemeester => .burgemeester
 
 /-- Soort toestemming waarom gevraagd wordt. -/
 inductive Toestemming where

@@ -1,5 +1,7 @@
 import ApvNissewaard.H6.Artikellijst
 import ApvNissewaard.H1.Vergunning
+import wetgeving.WetboekVanStrafrecht.Boek1.Straffen
+import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 
 /-!
 # Hoofdstuk 6 — Art. 6:1 Strafbepaling
@@ -252,6 +254,58 @@ theorem art6_1_lid2_lichter_dan_lid1 (b : Boetecategorieen) :
     art6_1_lid2_maximum.hechtenisMaanden < art6_1_lid1_maximum.hechtenisMaanden ∧
     b.bedrag art6_1_lid2_maximum.boeteCategorie ≤ b.bedrag art6_1_lid1_maximum.boeteCategorie :=
   ⟨by decide, b.monotoon 1⟩
+
+/-! ## Aansluiting op het Wetboek van Strafrecht -/
+
+/-- De bedragen van art. 23 lid 4 Sr op de peildatum (per 1 januari 2024) als
+`Boetecategorieen`. -/
+def boetecategorieen2024 : Boetecategorieen where
+  bedrag := Wetgeving.WetboekVanStrafrecht.art23_lid4_bedragBijNummer
+  monotoon := Wetgeving.WetboekVanStrafrecht.art23_lid4_bedragBijNummer_monotoon
+
+/-- Een APV-strafmaximum als strafbedreiging in de zin van het Wetboek van Strafrecht.
+Hechtenis `0` betekent: geen hechtenis. -/
+def Strafmaximum.alsSr (m : Strafmaximum) : Wetgeving.WetboekVanStrafrecht.Strafbedreiging where
+  hechtenis := if m.hechtenisMaanden = 0 then none else some (.maanden m.hechtenisMaanden)
+  geldboete := match Wetgeving.WetboekVanStrafrecht.Boetecategorie.vanNummer m.boeteCategorie with
+    | some c => .categorie c
+    | none => .geen
+
+/-- Beide APV-maxima noemen een bestaande categorie van art. 23 lid 4 Sr, en de hechtenis van
+lid 1 blijft binnen art. 18 lid 1 Sr (ten hoogste een jaar). -/
+theorem art6_1_binnen_sr :
+    (Wetgeving.WetboekVanStrafrecht.Boetecategorie.vanNummer
+      art6_1_lid1_maximum.boeteCategorie).isSome ∧
+    (Wetgeving.WetboekVanStrafrecht.Boetecategorie.vanNummer
+      art6_1_lid2_maximum.boeteCategorie).isSome ∧
+    art6_1_lid1_maximum.hechtenisMaanden ≤ Wetgeving.WetboekVanStrafrecht.art18_lid1_maximumMaanden :=
+  by decide
+
+/-- Op de peildatum (9 februari 2024) bedraagt de maximale geldboete onder APV 6:1 lid 1
+€ 5.150 en onder lid 2 € 515 (art. 23 lid 4 Sr). -/
+theorem art6_1_bedragen_peildatum :
+    art6_1_lid1_maximum.alsSr.maximumGeldboete .overtreding = 5150 ∧
+    art6_1_lid2_maximum.alsSr.maximumGeldboete .overtreding = 515 ∧
+    boetecategorieen2024.bedrag art6_1_lid1_maximum.boeteCategorie = 5150 ∧
+    boetecategorieen2024.bedrag art6_1_lid2_maximum.boeteCategorie = 515 := by decide
+
+/-- Art. 9 lid 2 Sr: voor de overtredingen van lid 1 (bedreigd met hechtenis) kan de rechter
+een taakstraf opleggen; voor die van lid 2 (alleen geldboete) niet. -/
+theorem art6_1_taakstraf :
+    Wetgeving.WetboekVanStrafrecht.art9_lid2_taakstrafMogelijk .overtreding
+      (art6_1_lid1_maximum.hechtenisMaanden != 0) true false = true ∧
+    Wetgeving.WetboekVanStrafrecht.art9_lid2_taakstrafMogelijk .overtreding
+      (art6_1_lid2_maximum.hechtenisMaanden != 0) true false = false := by decide
+
+/-- APV 2:66–2:68 (heling) staan niet in APV 6:1. Voor de aangewezen handelaar volgt de straf
+uit art. 437ter lid 1 Sr: dezelfde hechtenis als APV 6:1 lid 1 (drie maanden), maar een
+geldboete van de derde in plaats van de tweede categorie. -/
+theorem art6_1_heling_via_437ter :
+    art6_1_genoemd ⟨2, 66, .geen⟩ = false ∧ art6_1_genoemd ⟨2, 67, .geen⟩ = false ∧
+    art6_1_genoemd ⟨2, 68, .geen⟩ = false ∧
+    Wetgeving.WetboekVanStrafrecht.art437ter_straf.hechtenis = art6_1_lid1_maximum.alsSr.hechtenis ∧
+    art6_1_lid1_maximum.alsSr.maximumGeldboete .overtreding <
+      Wetgeving.WetboekVanStrafrecht.art437ter_straf.maximumGeldboete .overtreding := by decide
 
 /-! ## Controle van de opsomming tegen de artikellijst -/
 

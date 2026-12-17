@@ -1,11 +1,15 @@
 import ApvNissewaard.H2.Lokaal
+import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 
 namespace Apv.H2
 
 open Apv
 
-/-- APV 2:66: handelaar volgens de AMvB krachtens art. 437 lid 1 Sr. -/
-def art2_66_handelaar {α : Type} (aangewezenBijAmvb : α → Prop) : α → Prop := aangewezenBijAmvb
+/-- APV 2:66: handelaar volgens de AMvB krachtens art. 437 lid 1 Sr. De AMvB zelf (het
+Uitvoeringsbesluit ex artikel 437) is een parameter. -/
+def art2_66_handelaar {α : Type} (amvb : Wetgeving.WetboekVanStrafrecht.Art437_Aanwijzing α) :
+    α → Prop :=
+  Wetgeving.WetboekVanStrafrecht.art437_lid1_handelaar amvb
 
 /-- APV 2:67 lid 1: registratie per gebruikt of ongeregeld goed dat wordt overgedragen. -/
 structure Art2_67_Aantekening where
@@ -22,6 +26,18 @@ def art2_67_nageleefd (handelaar overdrachtGebruiktOfOngeregeld vrijstelling
     onverwijldInDigitaalRegister : Prop) (aantekening : Option Art2_67_Aantekening) : Prop :=
   handelaar ∧ overdrachtGebruiktOfOngeregeld ∧ ¬ vrijstelling →
     onverwijldInDigitaalRegister ∧ ∃ a, aantekening = some a ∧ a.soortMerkNummerVoorZoverVanToepassing
+
+/-- APV 2:67–2:68 staan niet in APV 6:1; zij zijn een verordening ter bestrijding van heling.
+Een handelaar die 2:67 niet naleeft, is strafbaar op grond van art. 437ter lid 1 Sr (hechtenis
+van ten hoogste drie maanden of geldboete van de derde categorie). -/
+theorem art2_67_strafbaar_via_437ter {α : Type}
+    (amvb : Wetgeving.WetboekVanStrafrecht.Art437_Aanwijzing α) (p : α)
+    (overdracht vrijstelling register : Prop) (a : Option Art2_67_Aantekening)
+    (hp : art2_66_handelaar amvb p)
+    (hn : ¬ art2_67_nageleefd (art2_66_handelaar amvb p) overdracht vrijstelling register a) :
+    Wetgeving.WetboekVanStrafrecht.art437ter_lid1_strafbaar amvb p
+      (¬ art2_67_nageleefd (art2_66_handelaar amvb p) overdracht vrijstelling register a) :=
+  ⟨hp, hn⟩
 
 /-- APV 2:67 lid 3: positieve fictieve beschikking is van toepassing op de vrijstelling. -/
 def art2_67_lid3_lexSilentioPositivo : Bool := true
@@ -60,9 +76,18 @@ def art2_72_lid2_lexSilentioPositivo : Bool := false
 
 /-- APV 2:73 leden 1–3: aanwijzing of gevaar, schade of overlast op een openbare plaats. -/
 def art2_73_verboden (gebruikConsumentenvuurwerk aangewezenPlaats openbarePlaats
-    mogelijkGevaarSchadeOfOverlast sr429_1 : Prop) : Prop :=
+    mogelijkGevaarSchadeOfOverlast : Prop) (sr429 : Wetgeving.WetboekVanStrafrecht.Art429_Onder1) :
+    Prop :=
   overtreding (gebruikConsumentenvuurwerk ∧
-    (aangewezenPlaats ∨ (openbarePlaats ∧ mogelijkGevaarSchadeOfOverlast))) sr429_1
+    (aangewezenPlaats ∨ (openbarePlaats ∧ mogelijkGevaarSchadeOfOverlast)))
+    (Wetgeving.WetboekVanStrafrecht.art429_onder1_vervuld sr429)
+
+/-- Vuurwerk ontsteken zo dicht bij gebouwen of goederen dat brandgevaar kan ontstaan valt
+onder art. 429 onder 1° Sr (hechtenis van ten hoogste veertien dagen of geldboete van de
+tweede categorie); de verboden van 2:73 gelden dan niet (lid 3). -/
+theorem art2_73_wijkt_voor_429 (g a o m : Prop) :
+    ¬ art2_73_verboden g a o m ⟨some .vuurwerkOntsteken, true⟩ := by
+  simp [art2_73_verboden, overtreding, Wetgeving.WetboekVanStrafrecht.art429_onder1_vervuld]
 
 /-- APV 2:73a leden 1–3 en 5: regeling van verbod, ontheffing en voorrang.
 De kwalificatie van de handeling en de wettelijke veiligheidsvoorwaarden zijn invoerfeiten. -/

@@ -1,5 +1,6 @@
 import ApvNissewaard.H5.Gemeenschappelijk
 import ApvNissewaard.H1.Algemeen
+import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 
 /-! # Vuur stoken en incidentele asverstrooiing (5:34–5:37) -/
 
@@ -20,8 +21,10 @@ structure Art5_34_Situatie where
   gebruik : Vuurgebruik
   gevaarOverlastOfHinder : Bool
   ontheffing : Bool
-  strafrecht429Onder1 : Bool
-  strafrecht429Onder3 : Bool
+  /-- Lid 5: de feiten voor art. 429 onder 1° Sr (vuur bij gebouwen of goederen). -/
+  strafrecht429Onder1 : Wetgeving.WetboekVanStrafrecht.Art429_Onder1
+  /-- Lid 5: de feiten voor art. 429 onder 3° Sr (gevaar voor natuurbrand). -/
+  strafrecht429Onder3 : Wetgeving.WetboekVanStrafrecht.Art429_Onder3
   zuidHollandseOmgevingsverordening : Bool
 
 /-- APV 5:34 lid 2. De tekst noemt de afvalvoorwaarde uitdrukkelijk bij sfeervuren. -/
@@ -44,7 +47,15 @@ def art5_34_overtreding (s : Art5_34_Situatie) : Bool :=
   s.openlucht &&
     ((s.afvalVerbranden && s.buitenHistorischeInrichting) || s.anderszinsVuurAanleggenStokenOfHebben) &&
     !art5_34_lid2_uitgezonderd s && !s.ontheffing &&
-    !(s.strafrecht429Onder1 || s.strafrecht429Onder3 || s.zuidHollandseOmgevingsverordening)
+    !(Wetgeving.WetboekVanStrafrecht.art429_onder1_vervuld s.strafrecht429Onder1 ||
+      Wetgeving.WetboekVanStrafrecht.art429_onder3_vervuld s.strafrecht429Onder3 ||
+      s.zuidHollandseOmgevingsverordening)
+
+/-- APV 5:34 lid 5: wie door gebrek aan omzichtigheid gevaar voor bos-, heide- of grasbrand
+doet ontstaan, valt onder art. 429 onder 3° Sr; dan geldt het APV-verbod niet. -/
+theorem art5_34_wijkt_voor_429_onder3 (s : Art5_34_Situatie)
+    (h : s.strafrecht429Onder3 = ⟨true, true⟩) : art5_34_overtreding s = false := by
+  simp [art5_34_overtreding, h, Wetgeving.WetboekVanStrafrecht.art429_onder3_vervuld]
 
 /-- APV 5:35. De definitie betreft as in de zin van de Wet op de lijkbezorging
 en een door de overledene of de nabestaanden gewenste plek. -/

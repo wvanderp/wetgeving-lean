@@ -209,13 +209,29 @@ def art3_21_lid2_overtreding (plaats : H1.Plaats)
 inductive art3_22_Handeling where
   | tentoonstellen | aanbieden | aanbrengen
 
-/-- Leden 1 en 2. De bekendmaking betreft deze rechthebbende en wijze van handelen. -/
+/-- Leden 1 en 2. De bekendmaking betreft deze rechthebbende en wijze van handelen.
+Lid 2 zondert uit wat dient "tot het openbaren van gedachten en gevoelens, bedoeld in artikel 7,
+eerste lid, van de Grondwet": een uiting door de drukpers die geen handelsreclame is
+(`Wetgeving.Grondwet.art7_lid1_drukpers`). De kwalificatie van het materiaal als uiting is
+invoer. -/
 def art3_22_overtreding {Persoon Zaak : Type} (zeggenschap : List (H1.Zeggenschap Persoon Zaak))
     (persoon : Persoon) (onroerendeZaak : Zaak) (_handeling : art3_22_Handeling)
-    (inOfOpZaak openlijk erotischPornografischMateriaal burgemeesterMaakteGevaarBekend
-      grondwetArt7Lid1 : Bool) : Prop :=
+    (inOfOpZaak openlijk erotischPornografischMateriaal burgemeesterMaakteGevaarBekend : Bool)
+    (uiting : Wetgeving.Grondwet.Art7_Uiting) : Prop :=
   H1.art1_1_rechthebbende zeggenschap persoon onroerendeZaak ∧ inOfOpZaak = true ∧
     openlijk = true ∧ erotischPornografischMateriaal = true ∧
-    burgemeesterMaakteGevaarBekend = true ∧ grondwetArt7Lid1 = false
+    burgemeesterMaakteGevaarBekend = true ∧ Wetgeving.Grondwet.art7_lid1_drukpers uiting = false
+
+/-- 3:22 lid 2: drukwerk dat gedachten of gevoelens openbaart, valt nooit onder het verbod. -/
+theorem art3_22_lid2_drukpers {Persoon Zaak : Type} (zs : List (H1.Zeggenschap Persoon Zaak))
+    (p : Persoon) (z : Zaak) (h : art3_22_Handeling) (a b c d : Bool) :
+    ¬ art3_22_overtreding zs p z h a b c d { middel := .drukpers } := by
+  intro ⟨_, _, _, _, _, hu⟩
+  exact absurd hu (by decide)
+
+/-- 3:22 lid 2 volgt art. 7 lid 4 Grondwet: erotische handelsreclame in drukwerk is niet
+uitgezonderd. -/
+example : Wetgeving.Grondwet.art7_lid1_drukpers
+    { middel := .drukpers, handelsreclame := true } = false := rfl
 
 end Apv.H3

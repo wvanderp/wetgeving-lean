@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Wegenverkeerswet1994.H01.Begrippen
+import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
 
 /-!
 # Wegenverkeerswet 1994

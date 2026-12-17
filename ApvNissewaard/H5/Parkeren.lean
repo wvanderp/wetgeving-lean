@@ -471,6 +471,18 @@ structure Art5_10_Situatie where
 def art5_10_overtreding (s : Art5_10_Situatie) : Bool :=
   s.aangewezenWeggedeelte && s.parkerenOfStilstaan && !s.overheidsopdracht
 
+/-- APV 5:10 lid 1, "niet tot de rijbaan behorend weggedeelte", met de rijbaan van art. 1
+RVV 1990. Een aanwijzing door het college kan alleen zo'n weggedeelte betreffen. -/
+def art5_10_nietRijbaan (w : Wetgeving.RVV1990.Weggedeelte) : Bool :=
+  !Wetgeving.RVV1990.art1_rijbaan w
+
+/-- Een fietspad (en een trottoir, dat niet voor rijdende voertuigen bestemd is) kan het college
+onder 5:10 aanwijzen; een rijbaan niet. -/
+example : art5_10_nietRijbaan { bestemdVoorRijdendeVoertuigen := true,
+                                fietspadOfFietsBromfietspad := true } = true ∧
+    art5_10_nietRijbaan { bestemdVoorRijdendeVoertuigen := false } = true ∧
+    art5_10_nietRijbaan { bestemdVoorRijdendeVoertuigen := true } = false := by decide
+
 /-! ## APV 5:11 Aantasting groenvoorzieningen door voertuigen -/
 
 /-- Feiten bij APV 5:11. -/
