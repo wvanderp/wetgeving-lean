@@ -22,6 +22,8 @@ ApvNissewaard/H1/ … H6/    formalisering per hoofdstuk
 tools/extract.py           XML → json + markdown
 tools/coverage.py          schrijft COVERAGE.md (welke artikelen zijn al gedaan)
 BEVINDINGEN.md             gevonden fouten, onduidelijkheden en interpretatiekeuzes
+TODO.md                    openstaande verwijzingen en volgende hoofdstukken
+wetgeving/                 bron en afbakening per externe regeling
 ```
 
 ## Gebruik
@@ -50,11 +52,13 @@ Er is (nog) geen afhankelijkheid van Mathlib.
 
 ## Stand
 
-Zie [COVERAGE.md](COVERAGE.md). Gedaan: 1:2, 1:8, 2:29.
+Hoofdstuk 1 bevat alle zeven geldende artikelen. Artikel 1:3 is vervallen.
+Zie [de bevindingen voor hoofdstuk 1](ApvNissewaard/H1/BEVINDINGEN_H1.md) en
+[COVERAGE.md](COVERAGE.md) voor de dekking per artikel.
 
 ## Mogelijke volgende stappen
 
-- Art. 1:1 Definities als gedeelde typen (openbare plaats, weg, voertuig, …).
+- Werk de externe definities uit aan de hand van [TODO.md](TODO.md).
 - Afdeling 2.4 (openbare inrichtingen, 2:27–2:33) afmaken; 2:30 bouwt voort op 2:29.
 - 2:73 vuurwerk (tijdvensters rond de jaarwisseling) en 4:2–4:4 festiviteiten (aantallen per jaar).
 - Een echte kalender (datum + tijd, zomertijd volgens 2:29 lid 8).

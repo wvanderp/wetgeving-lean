@@ -29,5 +29,7 @@ structure Aanvraag where
   ontvangen : Dag
   /-- Beoogde datum van de activiteit, als die er is. -/
   beoogdeDatum : Option Dag := none
+  /-- Indieningsdatum, als die afzonderlijk is vastgelegd. -/
+  ingediend : Option Dag := none
 
 end Apv

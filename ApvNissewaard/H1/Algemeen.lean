@@ -1,9 +1,20 @@
 import ApvNissewaard.Basis.Besluit
+import ApvNissewaard.H1.Definities
+import ApvNissewaard.H1.Vergunning
 
 /-!
 # Hoofdstuk 1 — Algemene bepalingen
 
 Brontekst: `bron/tekst/H1.md`.
+
+* 1:1 Definities: `H1/Definities.lean`.
+* 1:2 Beslistermijn en 1:8 Weigeringsgronden: dit bestand (de aanvraag).
+* 1:3 is vervallen; hieruit volgt geen regel.
+* 1:4 t/m 1:7: `H1/Vergunning.lean` (de verleende vergunning).
+* Samenhang tussen de artikelen: onderaan dit bestand.
+
+Dit bestand importeert de andere H1-bestanden, zodat `import ApvNissewaard.H1.Algemeen`
+het hele hoofdstuk binnenhaalt.
 -/
 
 namespace Apv.H1
@@ -14,7 +25,7 @@ open Apv
 
 /-- APV 1:2 lid 3: het artikel geldt niet voor een aanvraag om een omgevingsvergunning. -/
 def art1_2_vanToepassing (a : Aanvraag) : Bool :=
-  a.soort != .omgevingsvergunning
+  geenOmgevingsvergunning a.soort
 
 /-- Verdaging van de beslistermijn (APV 1:2 lid 2): ten hoogste acht weken. -/
 structure Verdaging where
@@ -24,11 +35,19 @@ structure Verdaging where
 def geenVerdaging : Verdaging := ⟨0, by decide⟩
 
 /-- APV 1:2 lid 1 + 2: de uiterste beslisdatum, of `none` als het artikel niet geldt (lid 3).
-De termijn is acht weken na ontvangst, plus een eventuele verdaging. -/
+De APV-termijn is acht weken na ontvangst, plus een eventuele verdaging. Opschorting en
+kalendercorrecties uit andere wetten staan op de TODO-lijst. -/
 def art1_2_uitersteBeslisdatum (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
   if art1_2_vanToepassing a then some (a.ontvangen + weken 8 + v.dagen) else none
 
-/-- Gevolg van APV 1:2: er wordt nooit later dan 16 weken na ontvangst beslist. -/
+/-- APV 1:2 lid 1 en 2: het bevoegde orgaan beslist binnen de toepasselijke APV-termijn.
+Welk orgaan bevoegd is, volgt uit het vergunningstelsel voor de aangevraagde activiteit. -/
+def art1_2_tijdigBesluit (a : Aanvraag) (v : Verdaging) (bevoegd beslisser : Bestuursorgaan)
+    (beslisdatum : Dag) : Prop :=
+  beslisser = bevoegd ∧ a.ontvangen ≤ beslisdatum ∧
+    ∃ uiterste, art1_2_uitersteBeslisdatum a v = some uiterste ∧ beslisdatum ≤ uiterste
+
+/-- Gevolg van APV 1:2: de berekende APV-termijn bedraagt hoogstens 16 weken na ontvangst. -/
 theorem art1_2_hoogstens_zestien_weken (a : Aanvraag) (v : Verdaging) (d : Dag)
     (h : art1_2_uitersteBeslisdatum a v = some d) : d ≤ a.ontvangen + weken 16 := by
   unfold art1_2_uitersteBeslisdatum at h
@@ -44,7 +63,7 @@ theorem art1_2_hoogstens_zestien_weken (a : Aanvraag) (v : Verdaging) (d : Dag)
 /-- Gevolg van APV 1:2 lid 3: voor een omgevingsvergunning geeft het artikel geen termijn. -/
 theorem art1_2_niet_voor_omgevingsvergunning (a : Aanvraag) (v : Verdaging)
     (h : a.soort = .omgevingsvergunning) : art1_2_uitersteBeslisdatum a v = none := by
-  simp [art1_2_uitersteBeslisdatum, art1_2_vanToepassing, h]
+  simp [art1_2_uitersteBeslisdatum, art1_2_vanToepassing, geenOmgevingsvergunning, h]
 
 /-! ## APV 1:8 Weigeringsgronden -/
 
@@ -63,15 +82,23 @@ structure Art1_8_Oordeel where
   weigeringDient : Belang → Prop
   /-- Een behoorlijke behandeling van de aanvraag is nog mogelijk (lid 2). -/
   behoorlijkeBehandelingMogelijk : Prop
+  /-- De korte tijd sinds indiening verhindert een behoorlijke behandeling (lid 2). -/
+  teLateIndieningIsOorzaak : Prop
+
+/-- APV 1:8 lid 2: de indieningsdatum telt. Zonder aparte datum gebruiken we de
+ontvangstdatum als indieningsdatum; zie de bevindingen. -/
+def art1_8_indieningsdatum (a : Aanvraag) : Dag := a.ingediend.getD a.ontvangen
 
 /-- Waarom een vergunning of ontheffing op grond van APV 1:8 geweigerd mag worden. -/
 inductive Art1_8_Grond (a : Aanvraag) (o : Art1_8_Oordeel) : Prop where
   /-- Lid 1: weigeren in het belang van een van de genoemde belangen. -/
   | belang (b : Belang) (h : o.weigeringDient b) : Art1_8_Grond a o
   /-- Lid 2: ingediend minder dan drie weken vóór de beoogde datum **en** daardoor is
-  behoorlijke behandeling niet mogelijk. Beide voorwaarden zijn nodig. -/
-  | teLaat (d : Dag) (hd : a.beoogdeDatum = some d) (hlaat : a.ontvangen + weken 3 > d)
-      (h : ¬ o.behoorlijkeBehandelingMogelijk) : Art1_8_Grond a o
+  behoorlijke behandeling niet mogelijk. -/
+  | teLaat (d : Dag) (hd : a.beoogdeDatum = some d)
+      (hlaat : art1_8_indieningsdatum a + weken 3 > d)
+      (h : ¬ o.behoorlijkeBehandelingMogelijk) (hoorzaak : o.teLateIndieningIsOorzaak) :
+      Art1_8_Grond a o
 
 /-- Te laat indienen alleen is geen weigeringsgrond: als behoorlijke behandeling mogelijk is
 en weigeren geen enkel belang dient, geeft 1:8 geen grond. -/
@@ -81,12 +108,75 @@ theorem art1_8_te_laat_alleen_onvoldoende (a : Aanvraag) (o : Art1_8_Oordeel)
   intro g
   cases g with
   | belang b h => exact hGeen b h
-  | teLaat _ _ _ h => exact h hBeh
+  | teLaat _ _ _ h _ => exact h hBeh
+
+/-- APV 1:8 lid 2: een beletsel door een andere oorzaak levert deze weigeringsgrond niet op. -/
+theorem art1_8_lid2_oorzaak_nodig (a : Aanvraag) (o : Art1_8_Oordeel)
+    (hOorzaak : ¬ o.teLateIndieningIsOorzaak) (hGeen : ∀ b, ¬ o.weigeringDient b) :
+    ¬ Art1_8_Grond a o := by
+  intro g
+  cases g with
+  | belang b h => exact hGeen b h
+  | teLaat _ _ _ _ h => exact hOorzaak h
 
 /-
 Let op: "in ieder geval" in lid 1 betekent dat de lijst niet uitputtend is. Bijzondere
 artikelen (zoals 2:28b) voegen eigen gronden toe. `Art1_8_Grond` geeft daarom de
 gronden van 1:8 zelf, niet alle gronden van de APV.
 -/
+
+/-! ## Samenhang tussen de artikelen van hoofdstuk 1 -/
+
+/-- Voorbeeld APV 1:2: aanvraag ontvangen op dag 10, geen verdaging: uiterlijk dag 66 beslissen. -/
+example : art1_2_uitersteBeslisdatum ⟨.vergunning, 10, none, none⟩ = some 66 := by decide
+
+/-- APV 1:2 lid 3, 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2 maken dezelfde uitzondering voor de
+omgevingsvergunning (in iets andere bewoording: "aanvraag om een omgevingsvergunning" tegenover
+"omgevingsvergunning"). Voor een vergunning met dezelfde soort als de aanvraag vallen ze samen. -/
+theorem art1_2_uitzondering_als_art1_4_5_6 {P B : Type} (a : Aanvraag) (v : Vergunning P B)
+    (h : v.soort = a.soort) :
+    art1_2_vanToepassing a = art1_4_vanToepassing v ∧
+    art1_4_vanToepassing v = art1_6_vanToepassing v ∧
+    (art1_4_vanToepassing v = true ↔ (art1_5_persoonlijk v).isSome) := by
+  refine ⟨?_, rfl, ?_⟩
+  · simp [art1_2_vanToepassing, art1_4_vanToepassing, geenOmgevingsvergunning, h]
+  · simp only [art1_4_vanToepassing, art1_5_persoonlijk]
+    split <;> simp_all
+
+/-- APV 1:8 kent **geen** uitzondering voor de omgevingsvergunning (anders dan 1:2, 1:4, 1:5 en
+1:6). Letterlijk gelezen geeft 1:8 dus ook een weigeringsgrond voor een omgevingsvergunning.
+Zie bevinding 7 in `BEVINDINGEN_H1.md`. -/
+theorem art1_8_geen_uitzondering_omgevingsvergunning (a : Aanvraag) (o : Art1_8_Oordeel)
+    (_ : a.soort = .omgevingsvergunning) (h : o.weigeringDient .openbareOrde) :
+    Art1_8_Grond a o :=
+  .belang .openbareOrde h
+
+/-- APV 1:2 en 1:8 lid 2: wie zijn aanvraag op tijd indient (drie weken of meer vóór de beoogde
+datum), zodat 1:8 lid 2 geen weigeringsgrond geeft, kan toch pas ná de beoogde datum een besluit
+krijgen: de beslistermijn van 1:2 is acht weken (plus verdaging). Zie bevinding 6. -/
+theorem art1_8_lid2_op_tijd_maar_besluit_na_activiteit :
+    ∃ (a : Aanvraag) (d b : Dag), a.beoogdeDatum = some d ∧ art1_8_indieningsdatum a + weken 3 ≤ d ∧
+      art1_2_uitersteBeslisdatum a = some b ∧ d < b :=
+  ⟨⟨.vergunning, 0, some 21, none⟩, 21, 56, rfl, by decide, by decide, by decide⟩
+
+/-- APV 1:8 lid 2 is nooit van toepassing als de aanvraag op tijd is (drie weken of meer vóór de
+beoogde datum). -/
+theorem art1_8_lid2_niet_bij_tijdige_aanvraag (a : Aanvraag) (o : Art1_8_Oordeel) (d : Dag)
+    (hd : a.beoogdeDatum = some d) (hop : art1_8_indieningsdatum a + weken 3 ≤ d)
+    (hGeen : ∀ b, ¬ o.weigeringDient b) : ¬ Art1_8_Grond a o := by
+  intro g
+  cases g with
+  | belang b h => exact hGeen b h
+  | teLaat d' hd' hlaat _ _ =>
+    rw [hd] at hd'
+    have hdd : d = d' := Option.some.inj hd'
+    subst hdd
+    exact absurd hop (Nat.not_le_of_gt hlaat)
+
+/-- Bij latere ontvangst blijven de termijnen van 1:2 en 1:8 op hun eigen datum gebaseerd. -/
+example :
+    let a : Aanvraag := ⟨.vergunning, 2, some 21, some 0⟩
+    art1_8_indieningsdatum a + weken 3 = 21 ∧ art1_2_uitersteBeslisdatum a = some 58 := by
+  decide
 
 end Apv.H1

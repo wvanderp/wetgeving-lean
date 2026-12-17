@@ -2,11 +2,11 @@
 
 _Gegenereerd door `tools/coverage.py`._
 
-**3 / 191** geldende artikelen hebben een formalisering (20 vervallen artikelen tellen niet mee).
+**8 / 191** geldende artikelen hebben een formalisering (20 vervallen artikelen tellen niet mee).
 
 | Hoofdstuk | Gedaan | Totaal |
 |---|---|---|
-| 1 | 2 | 7 |
+| 1 | 7 | 7 |
 | 2 | 1 | 95 |
 | 3 | 0 | 24 |
 | 4 | 0 | 24 |
@@ -17,12 +17,12 @@ _Gegenereerd door `tools/coverage.py`._
 
 | Artikel | Titel | Lean |
 |---|---|---|
-| 1:1 | Definities | ⬜ |
+| 1:1 | Definities | ✅ `ApvNissewaard/H1/Definities.lean` |
 | 1:2 | Beslistermijn | ✅ `ApvNissewaard/H1/Algemeen.lean` |
-| 1:4 | Voorschriften en beperkingen | ⬜ |
-| 1:5 | Persoonlijk karakter van vergunning of ontheffing | ⬜ |
-| 1:6 | Intrekking of wijziging van vergunning of ontheffing | ⬜ |
-| 1:7 | Termijnen | ⬜ |
+| 1:4 | Voorschriften en beperkingen | ✅ `ApvNissewaard/H1/Vergunning.lean` |
+| 1:5 | Persoonlijk karakter van vergunning of ontheffing | ✅ `ApvNissewaard/H1/Vergunning.lean` |
+| 1:6 | Intrekking of wijziging van vergunning of ontheffing | ✅ `ApvNissewaard/H1/Vergunning.lean` |
+| 1:7 | Termijnen | ✅ `ApvNissewaard/H1/Vergunning.lean` |
 | 1:8 | Weigeringsgronden | ✅ `ApvNissewaard/H1/Algemeen.lean` |
 | 2:1 | Samenscholing en ongeregeldheden | ⬜ |
 | 2:3 | Kennisgeving betogingen op openbare plaatsen | ⬜ |
