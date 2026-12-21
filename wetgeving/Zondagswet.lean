@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Zondagswet.H01.Slotbepalingen
+import wetgeving.Zondagswet.H01.Verboden
 
 /-!
 # Zondagswet

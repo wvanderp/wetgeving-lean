@@ -2676,8 +2676,24 @@
    "naam": "Zondagswet",
    "bron": "https://wetten.overheid.nl/BWBR0002120/2024-02-09",
    "id": "BWBR0002120",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.Zondagswet.H01.Slotbepalingen",
+    "wetgeving.Zondagswet.H01.Verboden"
+   ],
+   "leanArtikelen": [
+    "1",
+    "10",
+    "12",
+    "13",
+    "2",
+    "3",
+    "4",
+    "5",
+    "5a",
+    "6",
+    "7",
+    "8"
+   ],
    "apvArtikelen": [
     "2:29",
     "2:3",
@@ -4462,6 +4478,12 @@
    ]
   },
   {
+   "van": "Zondagswet",
+   "naar": "Winkeltijdenwet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
    "van": "APV",
    "naar": "ZuidHollandseOmgevingsverordening",
    "soort": "gepland",
@@ -4482,15 +4504,6 @@
     "5:34",
     "5:6"
    ]
-  },
-  {
-   "van": "WetOpenbareManifestaties",
-   "naar": "Grondwet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "9",
-   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.Grondrecht.noConfusion",
-   "aantal": 30
   },
   {
    "van": "APV",
@@ -4514,19 +4527,523 @@
    "van": "APV",
    "naar": "Gemeentewet",
    "soort": "lean",
-   "vanArtikel": "3:2a",
-   "naarArtikel": "174",
-   "voorbeeld": "Apv.H3.art3_2a_college_ook_over_burgemeestersbevoegdheid",
+   "vanArtikel": "2:33",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_33_volgt_art174",
+   "aantal": 3
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "8",
+   "naarArtikel": "23",
+   "voorbeeld": "Wetgeving.Zondagswet.art8_maximumGeldboete",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "2:19",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_19_lid3_art5_gaatVoor",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.instDecidablePredPlaatsArt1_1_openbarePlaats",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "3:22",
+   "naarArtikel": "7",
+   "voorbeeld": "Apv.H3.art3_22_lid2_drukpers.match_1_1",
+   "aantal": 14
+  },
+  {
+   "van": "APV",
+   "naar": "Zondagswet",
+   "soort": "lean",
+   "vanArtikel": "4:6",
+   "naarArtikel": "4",
+   "voorbeeld": "Apv.H4.art4_6_zondagswet_afstand",
+   "aantal": 5
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "4:6",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_6_vs_art4_6b_dreigende_hinder",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "2:19",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_19_lid3_art5_gaatVoor",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73",
+   "naarArtikel": "429",
+   "voorbeeld": "Apv.H2.art2_73_wijkt_voor_429",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:11",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_11_verboden",
+   "aantal": 3
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": "6",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_conform_grondwet",
+   "aantal": 5
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.Vervoermiddel.mk",
+   "aantal": 39
+  },
+  {
+   "van": "RVV1990",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": "1",
+   "voorbeeld": "Wetgeving.RVV1990.art1_motorvoertuig",
+   "aantal": 20
+  },
+  {
+   "van": "APV",
+   "naar": "Zondagswet",
+   "soort": "lean",
+   "vanArtikel": "5:32",
+   "naarArtikel": "4",
+   "voorbeeld": "Apv.H5.art5_32_lid3_zondagswet",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:47",
+   "naarArtikel": "426",
+   "voorbeeld": "Apv.H2.art2_47_wijkt_voor_431",
+   "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "6:1",
+   "naarArtikel": "18",
+   "voorbeeld": "Apv.H6.art6_1_binnen_sr",
+   "aantal": 2
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "4",
+   "naarArtikel": "4:13",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art4_lid1_awb",
+   "aantal": 2
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art2_lid2_bevoegd",
+   "aantal": 2
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "10",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art10_feitsoort",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.art1_1_bromfiets",
+   "aantal": 12
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "3:3",
+   "naarArtikel": "4:15",
+   "voorbeeld": "Apv.H3.art3_3_lid3_uitersteBeslisdatumMetOpschorting",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:66",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.art2_66_handelaar",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.art1_1_bromfiets",
+   "aantal": 8
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "5",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art5_lid3_bevoegd",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "4:6c",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H4.art4_6c_vrachtauto_rvv",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "4:13",
+   "naarArtikel": "6",
+   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
+   "aantal": 5
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": "3",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_lid1_bevoegd_wet",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H1.art1_1_Beperkingengebiedactiviteit.vanOmgevingswet",
+   "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.Art3_Ontheffing.tijdsruimte",
+   "aantal": 69
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:41",
+   "naarArtikel": "174a",
+   "voorbeeld": "Apv.H2.art2_41_lid1_verboden.eq_1",
+   "aantal": 13
   },
   {
    "van": "APV",
    "naar": "Gemeentewet",
    "soort": "lean",
    "vanArtikel": "2:33",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H2.art2_33_bevoegd.eq_1",
+   "aantal": 13
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "5",
    "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_33_volgt_art174",
+   "voorbeeld": "Wetgeving.Zondagswet.art5_buitenGrondwetArt9",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.Bouwsel.vanOmgevingswet",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.FictieveBeschikking.beschikking",
+   "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "6",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art6_aanwijzendOrgaan",
+   "aantal": 1
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_grondwetDoel.eq_1",
+   "aantal": 26
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "1:2",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
+   "aantal": 6
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.splitter._sparseCasesOn_6",
+   "aantal": 83
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": null,
+   "voorbeeld": "_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.art2_geldt.match_1.eq_3",
+   "aantal": 54
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "2:3",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
+   "aantal": 2
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": "2",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_ontheffing_monotoon",
+   "aantal": 4
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Zondagswet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.eq_4",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "1:2",
+   "naarArtikel": "4:20b",
+   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
+   "aantal": 1
+  },
+  {
+   "van": "RVV1990",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.RVV1990.art1_motorvoertuig",
+   "aantal": 19
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art1_lid1_winkelsDicht",
+   "aantal": 11
+  },
+  {
+   "van": "APV",
+   "naar": "AlgemeneTermijnenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H4.Kalender.werkdag",
    "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "Zondagswet",
+   "soort": "lean",
+   "vanArtikel": "4:6",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H4.art4_6_zondagswet_afstand",
+   "aantal": 5
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art1_werkdag",
+   "aantal": 444
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H1.Bouwsel.vanOmgevingswet",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Wegenverkeerswet1994",
+   "soort": "lean",
+   "vanArtikel": "5:15",
+   "naarArtikel": "5",
+   "voorbeeld": "Apv.H5.art5_15_lid3a_art5",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3:2",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_2_volgt_art174",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "RVV1990",
+   "soort": "lean",
+   "vanArtikel": "5:33",
+   "naarArtikel": "29",
+   "voorbeeld": "Apv.H5.art5_33_lid3a_dienst.eq_1",
+   "aantal": 38
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "6:1",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H6.art6_1_bedragen_peildatum",
+   "aantal": 19
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art3_lid3_ontheffingsorgaan",
+   "aantal": 4
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.Art3_Feiten.recOn",
+   "aantal": 50
+  },
+  {
+   "van": "APV",
+   "naar": "Zondagswet",
+   "soort": "lean",
+   "vanArtikel": "5:32",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H5.art5_32_lid3_zondagswet",
+   "aantal": 3
+  },
+  {
+   "van": "WetOpenbareManifestaties",
+   "naar": "Grondwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "9",
+   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.Grondrecht.noConfusion",
+   "aantal": 30
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3:2a",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H3.art3_2a_college_ook_over_burgemeestersbevoegdheid",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -4566,57 +5083,12 @@
   },
   {
    "van": "APV",
-   "naar": "WetOpenbareManifestaties",
-   "soort": "lean",
-   "vanArtikel": "1:1",
-   "naarArtikel": "1",
-   "voorbeeld": "Apv.H1.instDecidablePredPlaatsArt1_1_openbarePlaats",
-   "aantal": 4
-  },
-  {
-   "van": "APV",
-   "naar": "Wegenverkeerswet1994",
-   "soort": "lean",
-   "vanArtikel": "2:19",
-   "naarArtikel": "1",
-   "voorbeeld": "Apv.H2.art2_19_lid3_art5_gaatVoor",
-   "aantal": 2
-  },
-  {
-   "van": "APV",
-   "naar": "Grondwet",
-   "soort": "lean",
-   "vanArtikel": "3:22",
-   "naarArtikel": "7",
-   "voorbeeld": "Apv.H3.art3_22_lid2_drukpers.match_1_1",
-   "aantal": 14
-  },
-  {
-   "van": "APV",
    "naar": "Grondwet",
    "soort": "lean",
    "vanArtikel": "6:3",
    "naarArtikel": "12",
    "voorbeeld": "Apv.H6.art6_3_grondwet12",
    "aantal": 47
-  },
-  {
-   "van": "APV",
-   "naar": "RVV1990",
-   "soort": "lean",
-   "vanArtikel": "4:6",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H4.art4_6_vs_art4_6b_dreigende_hinder",
-   "aantal": 2
-  },
-  {
-   "van": "APV",
-   "naar": "Grondwet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "7",
-   "voorbeeld": "Apv.H1.Aanprijzing.alsUiting.eq_1",
-   "aantal": 9
   },
   {
    "van": "APV",
@@ -4629,21 +5101,48 @@
   },
   {
    "van": "APV",
-   "naar": "Wegenverkeerswet1994",
+   "naar": "Grondwet",
    "soort": "lean",
-   "vanArtikel": "2:19",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_19_lid3_art5_gaatVoor",
-   "aantal": 2
+   "vanArtikel": null,
+   "naarArtikel": "7",
+   "voorbeeld": "Apv.H1.Aanprijzing.alsUiting.eq_1",
+   "aantal": 9
   },
   {
    "van": "APV",
-   "naar": "WetboekVanStrafrecht",
+   "naar": "Zondagswet",
    "soort": "lean",
-   "vanArtikel": "2:73",
-   "naarArtikel": "429",
-   "voorbeeld": "Apv.H2.art2_73_wijkt_voor_429",
-   "aantal": 13
+   "vanArtikel": "4:6",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_6_zondagswet_afstand",
+   "aantal": 6
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "7",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art7_lid4_regelgever",
+   "aantal": 3
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.Orgaan.gemeente.sizeOf_spec",
+   "aantal": 94
+  },
+  {
+   "van": "Zondagswet",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "5",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.instReprArt5_Soort.repr",
+   "aantal": 64
   },
   {
    "van": "RVV1990",
@@ -4655,22 +5154,13 @@
    "aantal": 70
   },
   {
-   "van": "APV",
-   "naar": "WetboekVanStrafrecht",
-   "soort": "lean",
-   "vanArtikel": "2:11",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_11_verboden",
-   "aantal": 3
-  },
-  {
-   "van": "WetOpenbareManifestaties",
+   "van": "Zondagswet",
    "naar": "Grondwet",
    "soort": "lean",
-   "vanArtikel": "2",
-   "naarArtikel": "6",
-   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_conform_grondwet",
-   "aantal": 5
+   "vanArtikel": "5",
+   "naarArtikel": "9",
+   "voorbeeld": "Wetgeving.Zondagswet.art5_buitenGrondwetArt9",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -4701,29 +5191,11 @@
   },
   {
    "van": "APV",
-   "naar": "RVV1990",
+   "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
-   "vanArtikel": null,
+   "vanArtikel": "2:64",
    "naarArtikel": null,
-   "voorbeeld": "Apv.H1.Vervoermiddel.mk",
-   "aantal": 39
-  },
-  {
-   "van": "RVV1990",
-   "naar": "Wegenverkeerswet1994",
-   "soort": "lean",
-   "vanArtikel": "1",
-   "naarArtikel": "1",
-   "voorbeeld": "Wetgeving.RVV1990.art1_motorvoertuig",
-   "aantal": 20
-  },
-  {
-   "van": "APV",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "2:10",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_10_lid7_volgt_art174",
+   "voorbeeld": "Apv.H2.art2_64_lid6_ontheffingVanRechtswege",
    "aantal": 3
   },
   {
@@ -4737,30 +5209,39 @@
   },
   {
    "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
+   "naar": "Gemeentewet",
    "soort": "lean",
-   "vanArtikel": "2:64",
+   "vanArtikel": "2:10",
    "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_64_lid6_ontheffingVanRechtswege",
+   "voorbeeld": "Apv.H2.art2_10_lid7_volgt_art174",
    "aantal": 3
   },
   {
    "van": "APV",
-   "naar": "WetboekVanStrafrecht",
+   "naar": "WetOpenbareManifestaties",
    "soort": "lean",
-   "vanArtikel": "2:47",
-   "naarArtikel": "426",
-   "voorbeeld": "Apv.H2.art2_47_wijkt_voor_431",
-   "aantal": 13
+   "vanArtikel": "4:6",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_6_zondagswet_afstand",
+   "aantal": 2
   },
   {
-   "van": "APV",
+   "van": "Zondagswet",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": "2",
+   "voorbeeld": "_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.art2_geldt.match_1.eq_3",
+   "aantal": 9
+  },
+  {
+   "van": "Zondagswet",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
-   "vanArtikel": "6:1",
-   "naarArtikel": "18",
-   "voorbeeld": "Apv.H6.art6_1_binnen_sr",
-   "aantal": 2
+   "vanArtikel": "8",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art8_straf",
+   "aantal": 9
   },
   {
    "van": "WinkeltijdenNissewaard",
@@ -4790,15 +5271,6 @@
    "aantal": 6
   },
   {
-   "van": "WinkeltijdenNissewaard",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": "4",
-   "naarArtikel": "4:13",
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art4_lid1_awb",
-   "aantal": 2
-  },
-  {
    "van": "WetOpenbareManifestaties",
    "naar": "Grondwet",
    "soort": "lean",
@@ -4826,31 +5298,13 @@
    "aantal": 4
   },
   {
-   "van": "APV",
-   "naar": "RVV1990",
+   "van": "Zondagswet",
+   "naar": "Gemeentewet",
    "soort": "lean",
-   "vanArtikel": "1:1",
-   "naarArtikel": "1",
-   "voorbeeld": "Apv.H1.art1_1_bromfiets",
-   "aantal": 12
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": "3:3",
-   "naarArtikel": "4:15",
-   "voorbeeld": "Apv.H3.art3_3_lid3_uitersteBeslisdatumMetOpschorting",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
-   "naar": "WetboekVanStrafrecht",
-   "soort": "lean",
-   "vanArtikel": "2:66",
-   "naarArtikel": "437",
-   "voorbeeld": "Apv.H2.art2_66_handelaar",
-   "aantal": 3
+   "vanArtikel": "4",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Zondagswet.art4_lid3_ontheffingsorgaan",
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -4863,29 +5317,11 @@
   },
   {
    "van": "APV",
-   "naar": "RVV1990",
-   "soort": "lean",
-   "vanArtikel": "1:1",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H1.art1_1_bromfiets",
-   "aantal": 8
-  },
-  {
-   "van": "APV",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
    "vanArtikel": "6:1",
    "naarArtikel": "437",
    "voorbeeld": "Apv.H6.art6_1_heling_via_437ter",
-   "aantal": 2
-  },
-  {
-   "van": "APV",
-   "naar": "RVV1990",
-   "soort": "lean",
-   "vanArtikel": "4:6c",
-   "naarArtikel": "1",
-   "voorbeeld": "Apv.H4.art4_6c_vrachtauto_rvv",
    "aantal": 2
   },
   {
@@ -4899,12 +5335,12 @@
   },
   {
    "van": "APV",
-   "naar": "Grondwet",
+   "naar": "Wegenverkeerswet1994",
    "soort": "lean",
-   "vanArtikel": "4:13",
-   "naarArtikel": "6",
-   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
-   "aantal": 5
+   "vanArtikel": "1:1",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H1.art1_1_bromfiets",
+   "aantal": 6
   },
   {
    "van": "APV",
@@ -4916,22 +5352,13 @@
    "aantal": 2
   },
   {
-   "van": "APV",
-   "naar": "Wegenverkeerswet1994",
-   "soort": "lean",
-   "vanArtikel": "1:1",
-   "naarArtikel": "1",
-   "voorbeeld": "Apv.H1.art1_1_bromfiets",
-   "aantal": 6
-  },
-  {
-   "van": "WinkeltijdenNissewaard",
+   "van": "Zondagswet",
    "naar": "Winkeltijdenwet",
    "soort": "lean",
-   "vanArtikel": "3",
-   "naarArtikel": "3",
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_lid1_bevoegd_wet",
-   "aantal": 1
+   "vanArtikel": "1",
+   "naarArtikel": "2",
+   "voorbeeld": "Wetgeving.Zondagswet.art1_lid1_winkelsDicht",
+   "aantal": 6
   },
   {
    "van": "WinkeltijdenNissewaard",
@@ -4961,40 +5388,13 @@
    "aantal": 4
   },
   {
-   "van": "APV",
-   "naar": "Omgevingswet",
-   "soort": "lean",
-   "vanArtikel": "1:1",
-   "naarArtikel": "1:1",
-   "voorbeeld": "Apv.H1.art1_1_Beperkingengebiedactiviteit.vanOmgevingswet",
-   "aantal": 1
-  },
-  {
-   "van": "WinkeltijdenNissewaard",
+   "van": "Zondagswet",
    "naar": "Winkeltijdenwet",
    "soort": "lean",
-   "vanArtikel": "3",
+   "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.Art3_Ontheffing.tijdsruimte",
-   "aantal": 69
-  },
-  {
-   "van": "APV",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "2:41",
-   "naarArtikel": "174a",
-   "voorbeeld": "Apv.H2.art2_41_lid1_verboden.eq_1",
-   "aantal": 13
-  },
-  {
-   "van": "APV",
-   "naar": "Wegenverkeerswet1994",
-   "soort": "lean",
-   "vanArtikel": "4:13",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
-   "aantal": 10
+   "voorbeeld": "Wetgeving.Zondagswet.Feestdag.winkeltijdenwet.eq_7",
+   "aantal": 120
   },
   {
    "van": "APV",
@@ -5007,12 +5407,12 @@
   },
   {
    "van": "APV",
-   "naar": "Gemeentewet",
+   "naar": "Wegenverkeerswet1994",
    "soort": "lean",
-   "vanArtikel": "2:33",
-   "naarArtikel": "174",
-   "voorbeeld": "Apv.H2.art2_33_bevoegd.eq_1",
-   "aantal": 13
+   "vanArtikel": "4:13",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
+   "aantal": 10
   },
   {
    "van": "APV",
@@ -5022,42 +5422,6 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.art5_10_nietRijbaan",
    "aantal": 2
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H5.FictieveBeschikking.beschikking",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
-   "naar": "Omgevingswet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H1.Bouwsel.vanOmgevingswet",
-   "aantal": 2
-  },
-  {
-   "van": "WinkeltijdenNissewaard",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "6",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art6_aanwijzendOrgaan",
-   "aantal": 1
-  },
-  {
-   "van": "WetOpenbareManifestaties",
-   "naar": "Grondwet",
-   "soort": "lean",
-   "vanArtikel": "2",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.WetOpenbareManifestaties.art2_grondwetDoel.eq_1",
-   "aantal": 26
   },
   {
    "van": "APV",
@@ -5087,24 +5451,6 @@
    "aantal": 16
   },
   {
-   "van": "Winkeltijdenwet",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "3",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.Winkeltijdenwet.art3_lid2_ontheffingsorgaan",
-   "aantal": 4
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": "1:2",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
-   "aantal": 6
-  },
-  {
    "van": "APV",
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
@@ -5114,22 +5460,13 @@
    "aantal": 1
   },
   {
-   "van": "WinkeltijdenNissewaard",
-   "naar": "Winkeltijdenwet",
+   "van": "Winkeltijdenwet",
+   "naar": "Gemeentewet",
    "soort": "lean",
-   "vanArtikel": null,
+   "vanArtikel": "3",
    "naarArtikel": null,
-   "voorbeeld": "_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.splitter._sparseCasesOn_6",
-   "aantal": 83
-  },
-  {
-   "van": "APV",
-   "naar": "WetOpenbareManifestaties",
-   "soort": "lean",
-   "vanArtikel": "2:3",
-   "naarArtikel": "3",
-   "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
-   "aantal": 2
+   "voorbeeld": "Wetgeving.Winkeltijdenwet.art3_lid2_ontheffingsorgaan",
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -5147,24 +5484,6 @@
    "vanArtikel": "2:3",
    "naarArtikel": "4",
    "voorbeeld": "Apv.H2.art2_3_lid1_kennisgevingVereist",
-   "aantal": 1
-  },
-  {
-   "van": "WinkeltijdenNissewaard",
-   "naar": "Winkeltijdenwet",
-   "soort": "lean",
-   "vanArtikel": "3",
-   "naarArtikel": "2",
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_ontheffing_monotoon",
-   "aantal": 4
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneWetBestuursrecht",
-   "soort": "lean",
-   "vanArtikel": "1:2",
-   "naarArtikel": "4:20b",
-   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
    "aantal": 1
   },
   {
@@ -5195,15 +5514,6 @@
    "aantal": 4
   },
   {
-   "van": "RVV1990",
-   "naar": "Wegenverkeerswet1994",
-   "soort": "lean",
-   "vanArtikel": "1",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.RVV1990.art1_motorvoertuig",
-   "aantal": 19
-  },
-  {
    "van": "APV",
    "naar": "Gemeentewet",
    "soort": "lean",
@@ -5220,15 +5530,6 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.Kalender.feestdagen",
    "aantal": 1
-  },
-  {
-   "van": "APV",
-   "naar": "AlgemeneTermijnenwet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "3",
-   "voorbeeld": "Apv.H4.Kalender.werkdag",
-   "aantal": 3
   },
   {
    "van": "APV",
@@ -5249,31 +5550,13 @@
    "aantal": 1
   },
   {
-   "van": "WinkeltijdenNissewaard",
-   "naar": "Winkeltijdenwet",
-   "soort": "lean",
-   "vanArtikel": "1",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art1_werkdag",
-   "aantal": 444
-  },
-  {
    "van": "APV",
-   "naar": "Omgevingswet",
+   "naar": "Zondagswet",
    "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "1:1",
-   "voorbeeld": "Apv.H1.Bouwsel.vanOmgevingswet",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
-   "naar": "Wegenverkeerswet1994",
-   "soort": "lean",
-   "vanArtikel": "5:15",
-   "naarArtikel": "5",
-   "voorbeeld": "Apv.H5.art5_15_lid3a_art5",
-   "aantal": 4
+   "vanArtikel": "4:6",
+   "naarArtikel": "5a",
+   "voorbeeld": "Apv.H4.art4_6_zondagswet_afstand",
+   "aantal": 2
   },
   {
    "van": "WinkeltijdenNissewaard",
@@ -5292,33 +5575,6 @@
    "naarArtikel": "4:20b",
    "voorbeeld": "Apv.H3.art3_3_lid4_geen_fictieve_beschikking",
    "aantal": 2
-  },
-  {
-   "van": "APV",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "3:2",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H3.art3_2_volgt_art174",
-   "aantal": 3
-  },
-  {
-   "van": "APV",
-   "naar": "WetboekVanStrafrecht",
-   "soort": "lean",
-   "vanArtikel": "6:1",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H6.art6_1_bedragen_peildatum",
-   "aantal": 19
-  },
-  {
-   "van": "APV",
-   "naar": "RVV1990",
-   "soort": "lean",
-   "vanArtikel": "5:33",
-   "naarArtikel": "29",
-   "voorbeeld": "Apv.H5.art5_33_lid3a_dienst.eq_1",
-   "aantal": 38
   },
   {
    "van": "APV",

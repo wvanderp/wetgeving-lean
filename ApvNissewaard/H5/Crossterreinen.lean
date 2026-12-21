@@ -1,5 +1,6 @@
 import ApvNissewaard.H1.Definities
 import wetgeving.RVV1990.H02.Signalen
+import wetgeving.Zondagswet.H01.Verboden
 
 /-! # Crossterreinen en verkeer in natuurgebieden (5:32–5:33) -/
 
@@ -38,6 +39,20 @@ def art5_32_overtreding (terrein : H1.Plaats) (voertuig : H1.Vervoermiddel)
     (decide (H1.art1_1_motorvoertuig voertuig) || decide (H1.art1_1_bromfiets voertuig)) &&
     handeling.isSome && !aangewezen &&
     !(r.omgevingswet || r.balAfdeling3_9 || r.zondagswet || r.besluitGeluidproduktieSportmotoren)
+
+/-- APV 5:32 lid 3 met Zondagswet art. 3 en 4: de Zondagswet voorziet in de crossrit of
+-wedstrijd als het geluid op zondag op meer dan 200 meter hoorbaar is, of als het een openbare
+vermakelijkheid is die art. 4 regelt (voor 13 uur, of later als de raad haar heeft verboden). -/
+def art5_32_lid3_zondagswet (geluid : Wetgeving.Zondagswet.Art3_Feiten)
+    (vermaak : Wetgeving.Zondagswet.Art4_Feiten) : Bool :=
+  Wetgeving.Zondagswet.art3_voorziet geluid || Wetgeving.Zondagswet.art4_voorziet vermaak
+
+/-- Een crosswedstrijd met publiek op zondag om 10.00 uur is een situatie waarin de Zondagswet
+voorziet (art. 4 lid 1), ook als het geluid niet verder draagt dan 200 meter. -/
+example :
+    let t : Wetgeving.Zondagswet.Tijdstip := { zondag := true, minuut := 10 * 60 }
+    art5_32_lid3_zondagswet { tijdstip := t, hoorbaarTotMeter := 150 }
+      { tijdstip := t, openbareVermakelijkheid := true } = true := by decide
 
 /-- APV 5:33 lid 1. Het terrein is toegankelijk voor het publiek of beschikbaar voor recreatie
 zoals gespecificeerd in het lid. -/

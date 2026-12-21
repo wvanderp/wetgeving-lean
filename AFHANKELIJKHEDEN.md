@@ -9,33 +9,39 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**11 / 143** regelingen hebben Lean-code; 143 zijn vanaf de APV bereikbaar.
+**12 / 143** regelingen hebben Lean-code; 143 zijn vanaf de APV bereikbaar.
 
 ## Boom
 
 - **APV Nissewaard** (`ApvNissewaard/`)
-  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟨 11 art. in Lean · APV 29 art. · 18 formele verwijzingen
+  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟨 11 art. in Lean · APV 29 art. · 21 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Wetboek van Strafvordering
     - ↩ Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht
-  - [Grondwet](wetgeving/Grondwet/README.md) · 🟨 6 art. in Lean · APV 21 art. · 14 formele verwijzingen
-    - ↩ Wet openbare manifestaties
-  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟨 3 art. in Lean · APV 38 art. · 13 formele verwijzingen
+  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟨 3 art. in Lean · APV 38 art. · 19 formele verwijzingen
     - ↩ Algemene wet bestuursrecht
     - ↩ Algemene termijnenwet
     - ↩ Wet wapens en munitie
+  - [Grondwet](wetgeving/Grondwet/README.md) · 🟨 6 art. in Lean · APV 21 art. · 16 formele verwijzingen
+    - ↩ Wet openbare manifestaties
+  - [Winkeltijdenwet](wetgeving/Winkeltijdenwet/README.md) · 🟨 4 art. in Lean · APV 5 art. · 15 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Verordening Winkeltijden Nissewaard 2021
   - [Wegenverkeerswet 1994](wetgeving/Wegenverkeerswet1994/README.md) · 🟨 5 art. in Lean · APV 17 art. · 11 formele verwijzingen
     - ↩ Reglement verkeersregels en verkeerstekens 1990
   - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟨 12 art. in Lean · APV 36 art. · 10 formele verwijzingen
   - [Reglement verkeersregels en verkeerstekens 1990](wetgeving/RVV1990/README.md) · 🟨 2 art. in Lean · APV 11 art. · 10 formele verwijzingen
     - ↩ Wegenverkeerswet 1994
     - ↩ Regeling optische en geluidssignalen 2009
-  - [Winkeltijdenwet](wetgeving/Winkeltijdenwet/README.md) · 🟨 4 art. in Lean · APV 5 art. · 10 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Verordening Winkeltijden Nissewaard 2021
-  - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟨 4 art. in Lean · APV 36 art. · 4 formele verwijzingen
-  - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟨 11 art. in Lean · APV 14 art. · 4 formele verwijzingen
+  - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟨 11 art. in Lean · APV 14 art. · 7 formele verwijzingen
     - ↩ Grondwet
+  - [Zondagswet](wetgeving/Zondagswet/README.md) · 🟨 12 art. in Lean · APV 4 art. · 7 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Gemeentewet
+    - ↩ Grondwet
+    - ↩ Winkeltijdenwet
+    - ↩ Wet openbare manifestaties
+  - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟨 4 art. in Lean · APV 36 art. · 4 formele verwijzingen
   - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟨 6 art. in Lean · APV 8 art. · 2 formele verwijzingen
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⬜ · APV 20 art.
   - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⬜ · APV 18 art.
@@ -73,7 +79,6 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
   - [Wet arbeid vreemdelingen](wetgeving/WetArbeidVreemdelingen/README.md) · ⬜ · APV 4 art.
   - [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md) · ⬜ · APV 4 art.
   - [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md) · ⬜ · APV 4 art.
-  - [Zondagswet](wetgeving/Zondagswet/README.md) · ⬜ · APV 4 art.
   - [Bouwbesluit 2012](wetgeving/Bouwbesluit2012/README.md) · ⬜ · APV 3 art.
   - [Handelsregisterwet 2007](wetgeving/Handelsregisterwet2007/README.md) · ⬜ · APV 3 art.
   - [Invoeringsbesluit Omgevingswet](wetgeving/InvoeringsbesluitOmgevingswet/README.md) · ⬜ · APV 3 art.
@@ -119,8 +124,9 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
   - [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md) · ⬜ · APV 2 art.
   - [Verordening Winkeltijden Nissewaard 2021](wetgeving/WinkeltijdenNissewaard/README.md) · 🟨 8 art. in Lean · APV 2 art.
     - ↩ Gemeentewet
-    - ↩ Algemene wet bestuursrecht
     - ↩ Winkeltijdenwet
+    - ↩ Algemene wet bestuursrecht
+    - ↩ Zondagswet
   - [APV Nissewaard, bijlage 1](wetgeving/APVBijlage1/README.md) · ⬜ · APV 1 art.
   - [Verordening (EU) 2016/679, Algemene verordening gegevensbescherming](wetgeving/AVG/README.md) · ⬜ · APV 1 art.
   - [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md) · ⬜ · APV 1 art.
@@ -275,11 +281,18 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 4:13 | Grondwet | 6 | `Apv.H4.art4_13_camper_altijd_onder_b` |
 | APV | 4:13 | Wegenverkeerswet1994 | – | `Apv.H4.art4_13_camper_altijd_onder_b` |
 | APV | 4:6 | RVV1990 | – | `Apv.H4.art4_6_vs_art4_6b_dreigende_hinder` |
+| APV | 4:6 | WetOpenbareManifestaties | – | `Apv.H4.art4_6_zondagswet_afstand` |
+| APV | 4:6 | Zondagswet | – | `Apv.H4.art4_6_zondagswet_afstand` |
+| APV | 4:6 | Zondagswet | 3 | `Apv.H4.art4_6_zondagswet_afstand` |
+| APV | 4:6 | Zondagswet | 4 | `Apv.H4.art4_6_zondagswet_afstand` |
+| APV | 4:6 | Zondagswet | 5a | `Apv.H4.art4_6_zondagswet_afstand` |
 | APV | 4:6c | RVV1990 | – | `Apv.H4.art4_6c_vrachtauto_rvv` |
 | APV | 4:6c | RVV1990 | 1 | `Apv.H4.art4_6c_vrachtauto_rvv` |
 | APV | 5:10 | RVV1990 | – | `Apv.H5.art5_10_nietRijbaan` |
 | APV | 5:10 | RVV1990 | 1 | `Apv.H5.art5_10_nietRijbaan` |
 | APV | 5:15 | Wegenverkeerswet1994 | 5 | `Apv.H5.art5_15_lid3a_art5` |
+| APV | 5:32 | Zondagswet | 3 | `Apv.H5.art5_32_lid3_zondagswet` |
+| APV | 5:32 | Zondagswet | 4 | `Apv.H5.art5_32_lid3_zondagswet` |
 | APV | 5:33 | RVV1990 | 29 | `Apv.H5.art5_33_lid3a_dienst.eq_1` |
 | APV | 5:34 | WetboekVanStrafrecht | 429 | `Apv.H5.Art5_34_Situatie.mk.injEq` |
 | APV | 6:1 | WetboekVanStrafrecht | – | `Apv.H6.art6_1_bedragen_peildatum` |
@@ -297,6 +310,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | WetOpenbareManifestaties | 2 | Grondwet | 9 | `Wetgeving.WetOpenbareManifestaties.art2_conform_grondwet` |
 | WetOpenbareManifestaties | 9 | Grondwet | 9 | `Wetgeving.WetOpenbareManifestaties.Grondrecht.art9` |
 | WinkeltijdenNissewaard | – | Winkeltijdenwet | – | `_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.splitter._sparseCasesOn_6` |
+| WinkeltijdenNissewaard | – | Zondagswet | – | `_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.eq_4` |
 | WinkeltijdenNissewaard | 1 | Gemeentewet | – | `Wetgeving.WinkeltijdenNissewaard.art1_college` |
 | WinkeltijdenNissewaard | 1 | Winkeltijdenwet | – | `Wetgeving.WinkeltijdenNissewaard.art1_werkdag` |
 | WinkeltijdenNissewaard | 1 | Winkeltijdenwet | 1 | `Wetgeving.WinkeltijdenNissewaard.art1_winkel` |
@@ -311,6 +325,24 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | WinkeltijdenNissewaard | 4 | AlgemeneWetBestuursrecht | 4:13 | `Wetgeving.WinkeltijdenNissewaard.art4_lid1_awb` |
 | WinkeltijdenNissewaard | 6 | Gemeentewet | – | `Wetgeving.WinkeltijdenNissewaard.art6_aanwijzendOrgaan` |
 | Winkeltijdenwet | 3 | Gemeentewet | – | `Wetgeving.Winkeltijdenwet.art3_lid2_ontheffingsorgaan` |
+| Zondagswet | – | Gemeentewet | – | `Wetgeving.Zondagswet.Orgaan.gemeente.sizeOf_spec` |
+| Zondagswet | – | Winkeltijdenwet | – | `Wetgeving.Zondagswet.Feestdag.winkeltijdenwet.eq_7` |
+| Zondagswet | 1 | Winkeltijdenwet | – | `Wetgeving.Zondagswet.art1_lid1_winkelsDicht` |
+| Zondagswet | 1 | Winkeltijdenwet | 2 | `Wetgeving.Zondagswet.art1_lid1_winkelsDicht` |
+| Zondagswet | 10 | WetboekVanStrafrecht | – | `Wetgeving.Zondagswet.art10_feitsoort` |
+| Zondagswet | 2 | Gemeentewet | – | `Wetgeving.Zondagswet.art2_lid2_bevoegd` |
+| Zondagswet | 2 | Winkeltijdenwet | – | `_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.art2_geldt.match_1.eq_3` |
+| Zondagswet | 2 | Winkeltijdenwet | 2 | `_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.art2_geldt.match_1.eq_3` |
+| Zondagswet | 3 | Gemeentewet | – | `Wetgeving.Zondagswet.art3_lid3_ontheffingsorgaan` |
+| Zondagswet | 3 | WetOpenbareManifestaties | – | `Wetgeving.Zondagswet.Art3_Feiten.recOn` |
+| Zondagswet | 4 | Gemeentewet | – | `Wetgeving.Zondagswet.art4_lid3_ontheffingsorgaan` |
+| Zondagswet | 5 | Gemeentewet | – | `Wetgeving.Zondagswet.art5_lid3_bevoegd` |
+| Zondagswet | 5 | Grondwet | – | `Wetgeving.Zondagswet.art5_buitenGrondwetArt9` |
+| Zondagswet | 5 | Grondwet | 9 | `Wetgeving.Zondagswet.art5_buitenGrondwetArt9` |
+| Zondagswet | 5 | WetOpenbareManifestaties | – | `Wetgeving.Zondagswet.instReprArt5_Soort.repr` |
+| Zondagswet | 7 | Gemeentewet | – | `Wetgeving.Zondagswet.art7_lid4_regelgever` |
+| Zondagswet | 8 | WetboekVanStrafrecht | – | `Wetgeving.Zondagswet.art8_straf` |
+| Zondagswet | 8 | WetboekVanStrafrecht | 23 | `Wetgeving.Zondagswet.art8_maximumGeldboete` |
 
 ## Niet bereikbaar vanaf de APV
 

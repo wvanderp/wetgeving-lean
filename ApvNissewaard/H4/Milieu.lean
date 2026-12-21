@@ -1,4 +1,5 @@
 import ApvNissewaard.H1.Algemeen
+import wetgeving.Zondagswet.H01.Verboden
 
 /-!
 # Hoofdstuk 4, afdelingen 1 (rest) t/m 5 — hinder, verontreiniging, houtopstanden, ontsiering,
@@ -84,6 +85,28 @@ geluidhinder "wordt veroorzaakt": alleen feitelijke hinder telt. -/
 def art4_6_overtreding (s : Art4_6_Situatie) : Bool :=
   s.buitenInrichting && s.toestelOfHandeling && s.hinder.feitelijkBool && !s.ontheffing &&
     !art4_6_lid3_uitgezonderd s.voorzienBij
+
+/-- APV 4:6 lid 3 met Zondagswet art. 3 en 4: de Zondagswet voorziet in het geluid als het op
+zondag (Zondagswet art. 1 lid 1) op meer dan 200 meter hoorbaar is, of bij een openbare
+vermakelijkheid hoort die art. 4 regelt. Zie bevinding 4:6 in `BEVINDINGEN_H4.md`. -/
+def art4_6_lid3_voorzienBijZondagswet (geluid : Wetgeving.Zondagswet.Art3_Feiten)
+    (vermaak : Option Wetgeving.Zondagswet.Art4_Feiten := none) : List Regeling :=
+  if Wetgeving.Zondagswet.art3_voorziet geluid ||
+      (vermaak.map Wetgeving.Zondagswet.art4_voorziet).getD false then [.zondagswet]
+  else []
+
+/-- Zondagochtend, buiten een inrichting, muziek die op 150 meter nog hoorbaar is: de
+Zondagswet voorziet er niet in, dus 4:6 geldt. Op 300 meter voorziet de Zondagswet wel, en is
+4:6 niet van toepassing, ook als de burgemeester ontheffing van art. 3 heeft verleend. Het
+gemeentelijk verbod valt dus weg precies waar het geluid verder draagt. -/
+theorem art4_6_zondagswet_afstand :
+    let t : Wetgeving.Zondagswet.Tijdstip := { zondag := true, minuut := 14 * 60 }
+    let s (m : Nat) : Art4_6_Situatie :=
+      { buitenInrichting := true, hinder := .feitelijk,
+        voorzienBij := art4_6_lid3_voorzienBijZondagswet
+          { tijdstip := t, hoorbaarTotMeter := m, ontheffing := true } }
+    art4_6_overtreding (s 150) = true ∧ art4_6_overtreding (s 300) = false := by
+  decide
 
 /-! ## 4:6a, 4:6b, 4:6c (Geluid)hinder door dieren, bromfietsen, vrachtauto's -/
 
