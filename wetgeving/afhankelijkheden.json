@@ -2601,8 +2601,22 @@
    "naam": "Verordening Winkeltijden Nissewaard 2021",
    "bron": "https://lokaleregelgeving.overheid.nl/CVDR656966/1",
    "id": "CVDR656966",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.WinkeltijdenNissewaard.H01.Begrippen",
+    "wetgeving.WinkeltijdenNissewaard.H01.Ontheffing",
+    "wetgeving.WinkeltijdenNissewaard.H01.Slotbepalingen",
+    "wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling"
+   ],
+   "leanArtikelen": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
    "apvArtikelen": [
     "2:29",
     "3:12"
@@ -2617,8 +2631,15 @@
    "naam": "Winkeltijdenwet",
    "bron": "https://wetten.overheid.nl/BWBR0007952/2024-02-09",
    "id": "BWBR0007952",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.Winkeltijdenwet.H01.Verboden"
+   ],
+   "leanArtikelen": [
+    "1",
+    "2",
+    "3",
+    "9"
+   ],
    "apvArtikelen": [
     "2:28",
     "2:29",
@@ -4378,6 +4399,24 @@
    ]
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Gemeentewet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "gepland",
+   "artikelen": []
+  },
+  {
    "van": "APV",
    "naar": "Winkeltijdenwet",
    "soort": "gepland",
@@ -4388,6 +4427,12 @@
     "5:14",
     "5:23"
    ]
+  },
+  {
+   "van": "Winkeltijdenwet",
+   "naar": "WinkeltijdenNissewaard",
+   "soort": "gepland",
+   "artikelen": []
   },
   {
    "van": "APV",
@@ -4718,6 +4763,15 @@
    "aantal": 2
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": "2",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art1_feestdag_eq_wet",
+   "aantal": 1
+  },
+  {
    "van": "APV",
    "naar": "Grondwet",
    "soort": "lean",
@@ -4734,6 +4788,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H1.art1_1_weg_en_openbarePlaats_onafhankelijk",
    "aantal": 6
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "4",
+   "naarArtikel": "4:13",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art4_lid1_awb",
+   "aantal": 2
   },
   {
    "van": "WetOpenbareManifestaties",
@@ -4862,6 +4925,33 @@
    "aantal": 6
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": "3",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_lid1_bevoegd_wet",
+   "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art2_magOpenZonderOntheffing",
+   "aantal": 229
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": "2",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art2_magOpenZonderOntheffing",
+   "aantal": 19
+  },
+  {
    "van": "APV",
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
@@ -4878,6 +4968,15 @@
    "naarArtikel": "1:1",
    "voorbeeld": "Apv.H1.art1_1_Beperkingengebiedactiviteit.vanOmgevingswet",
    "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.Art3_Ontheffing.tijdsruimte",
+   "aantal": 69
   },
   {
    "van": "APV",
@@ -4943,6 +5042,15 @@
    "aantal": 2
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "6",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art6_aanwijzendOrgaan",
+   "aantal": 1
+  },
+  {
    "van": "WetOpenbareManifestaties",
    "naar": "Grondwet",
    "soort": "lean",
@@ -4961,6 +5069,15 @@
    "aantal": 49
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_lid1_bevoegd_wet",
+   "aantal": 4
+  },
+  {
    "van": "APV",
    "naar": "Gemeentewet",
    "soort": "lean",
@@ -4968,6 +5085,15 @@
    "naarArtikel": "174",
    "voorbeeld": "Apv.H3.art3_2_bevoegdBestuursorgaan.eq_1",
    "aantal": 16
+  },
+  {
+   "van": "Winkeltijdenwet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Winkeltijdenwet.art3_lid2_ontheffingsorgaan",
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -4986,6 +5112,15 @@
    "naarArtikel": "4:15",
    "voorbeeld": "Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting",
    "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.splitter._sparseCasesOn_6",
+   "aantal": 83
   },
   {
    "van": "APV",
@@ -5015,6 +5150,15 @@
    "aantal": 1
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": "2",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_ontheffing_monotoon",
+   "aantal": 4
+  },
+  {
    "van": "APV",
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
@@ -5022,6 +5166,15 @@
    "naarArtikel": "4:20b",
    "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
    "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "2",
+   "naarArtikel": "9",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art2_vrijgesteld_binnenArt9",
+   "aantal": 3
   },
   {
    "van": "WetOpenbareManifestaties",
@@ -5087,6 +5240,24 @@
    "aantal": 6
   },
   {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": "1",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art1_winkel",
+   "aantal": 1
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art1_werkdag",
+   "aantal": 444
+  },
+  {
    "van": "APV",
    "naar": "Omgevingswet",
    "soort": "lean",
@@ -5103,6 +5274,15 @@
    "naarArtikel": "5",
    "voorbeeld": "Apv.H5.art5_15_lid3a_art5",
    "aantal": 4
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "1",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art1_college",
+   "aantal": 2
   },
   {
    "van": "APV",

@@ -1,5 +1,9 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.WinkeltijdenNissewaard.H01.Begrippen
+import wetgeving.WinkeltijdenNissewaard.H01.Ontheffing
+import wetgeving.WinkeltijdenNissewaard.H01.Slotbepalingen
+import wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling
 
 /-!
 # Verordening Winkeltijden Nissewaard 2021
