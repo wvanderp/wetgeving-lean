@@ -9,7 +9,7 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**8 / 143** regelingen hebben Lean-code; 143 zijn vanaf de APV bereikbaar.
+**9 / 143** regelingen hebben Lean-code; 143 zijn vanaf de APV bereikbaar.
 
 ## Boom
 
@@ -30,10 +30,10 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
     - ↩ Algemene termijnenwet
     - ↩ Wet wapens en munitie
   - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟨 12 art. in Lean · APV 36 art. · 9 formele verwijzingen
+  - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟨 4 art. in Lean · APV 36 art. · 4 formele verwijzingen
   - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟨 11 art. in Lean · APV 14 art. · 4 formele verwijzingen
     - ↩ Grondwet
   - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟨 6 art. in Lean · APV 8 art. · 2 formele verwijzingen
-  - [Omgevingswet](wetgeving/Omgevingswet/README.md) · ⬜ · APV 36 art.
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⬜ · APV 20 art.
   - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⬜ · APV 18 art.
   - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · ⬜ · APV 15 art.
@@ -180,7 +180,6 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 
 | Regeling | APV-artikelen | Hoofdstukken |
 |---|---|---|
-| [Omgevingswet](wetgeving/Omgevingswet/README.md) | 36 | 1, 2, 3, 4, 5, 6 |
 | [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) | 20 | 5 |
 | [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) | 18 | 5 |
 | [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) | 15 | 2, 3, 4, 5 |
@@ -205,6 +204,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | [Wetboek van Strafvordering](wetgeving/WetboekVanStrafvordering/README.md) | 6 | 2, 3, 6 |
 | [Besluit bouwwerken leefomgeving](wetgeving/BesluitBouwwerkenLeefomgeving/README.md) | 5 | 1, 4, 5 |
 | [Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening](wetgeving/ToezichthoudersNissewaard/README.md) | 5 | 6 |
+| [Winkeltijdenwet](wetgeving/Winkeltijdenwet/README.md) | 5 | 2, 3, 5 |
 
 ## Formele verwijzingen (Lean)
 
@@ -217,6 +217,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | Gemeentewet | – | `Apv.Bestuursorgaan.vanGemeentewet` |
 | APV | – | Grondwet | 6 | `Apv.H1.Plaats.noConfusionType` |
 | APV | – | Grondwet | 7 | `Apv.H1.Aanprijzing.alsUiting.eq_1` |
+| APV | – | Omgevingswet | – | `Apv.H1.Bouwsel.vanOmgevingswet` |
+| APV | – | Omgevingswet | 1:1 | `Apv.H1.Bouwsel.vanOmgevingswet` |
 | APV | – | RVV1990 | – | `Apv.H1.Vervoermiddel.mk` |
 | APV | – | RVV1990 | 1 | `Apv.H1.Vervoermiddel.rvvVoertuig` |
 | APV | – | Wegenverkeerswet1994 | – | `Apv.H1.Plaats.noConfusionType` |
@@ -224,6 +226,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | WetboekVanStrafrecht | 23 | `Apv.H6.boetecategorieen2024` |
 | APV | 1:1 | Grondwet | 6 | `Apv.H1.art1_1_grondwet_uitzondering_openbarePlaats` |
 | APV | 1:1 | Grondwet | 7 | `Apv.H1.art1_1_handelsreclame_grondwet7_lid4` |
+| APV | 1:1 | Omgevingswet | 1:1 | `Apv.H1.art1_1_Beperkingengebiedactiviteit.vanOmgevingswet` |
+| APV | 1:1 | Omgevingswet | 5:8 | `Apv.H1.art1_1_BevoegdGezag.voorEenActiviteit` |
 | APV | 1:1 | RVV1990 | – | `Apv.H1.art1_1_bromfiets` |
 | APV | 1:1 | RVV1990 | 1 | `Apv.H1.art1_1_bromfiets` |
 | APV | 1:1 | Wegenverkeerswet1994 | – | `Apv.H1.art1_1_weg_en_openbarePlaats_onafhankelijk` |

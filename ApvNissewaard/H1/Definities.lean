@@ -2,6 +2,7 @@ import ApvNissewaard.Basis.Besluit
 import wetgeving.WetOpenbareManifestaties.H01.Begrippen
 import wetgeving.Wegenverkeerswet1994.H01.Begrippen
 import wetgeving.RVV1990.H01.Begrippen
+import wetgeving.Omgevingswet.H05.Vergunning
 
 /-!
 # Hoofdstuk 1 — APV 1:1 Definities
@@ -268,6 +269,11 @@ structure Bouwsel where
   bblGebouw : Bool := false
   deriving DecidableEq, Repr
 
+/-- APV 1:1, bouwwerk en gebouw: bepaal het Ow-kenmerk uit de constructie.
+De kwalificatie als gebouw volgens het Bbl is invoer. -/
+def Bouwsel.vanOmgevingswet (c : Wetgeving.Omgevingswet.Constructie) (bblGebouw : Bool) : Bouwsel :=
+  ⟨Wetgeving.Omgevingswet.art1_1_bouwwerk c, bblGebouw⟩
+
 /-- Bbl bijlage I definieert een gebouw als een bouwwerk (met een overdekte, omsloten ruimte).
 Een aanname over de externe regelgeving. -/
 def Bouwsel.samenhangend (b : Bouwsel) : Prop :=
@@ -293,11 +299,31 @@ instance : DecidablePred art1_1_gebouw := fun b => by
 theorem art1_1_gebouw_is_bouwwerk (b : Bouwsel) (hs : b.samenhangend) (h : art1_1_gebouw b) :
     art1_1_bouwwerk b := hs h
 
+/-- Een constructie die ter plaatse op de grond steunt kan een APV-bouwwerk zijn. -/
+example : art1_1_bouwwerk (Bouwsel.vanOmgevingswet
+    { constructieVanEnigeOmvang := true, vindtSteunInOfOpGrond := true,
+      bedoeldOmTerPlaatseTeFunctioneren := true } false) := by decide
+
+/-- De uitzondering voor een schip vereist zowel bestemming als feitelijk gebruik voor de vaart. -/
+example :
+    let c : Wetgeving.Omgevingswet.Constructie :=
+      { constructieVanEnigeOmvang := true, verbondenMetGrond := true,
+        bedoeldOmTerPlaatseTeFunctioneren := true, schipGebruiktVoorVerblijf := true,
+        bestemdVoorVaart := true }
+    art1_1_bouwwerk (Bouwsel.vanOmgevingswet c false) ∧
+      ¬ art1_1_bouwwerk (Bouwsel.vanOmgevingswet { c with gebruiktVoorVaart := true } false) := by
+  decide
+
 /-- APV 1:1, "beperkingengebiedactiviteit": "hetgeen daaronder wordt verstaan in de bijlage,
-onder A, bij de Omgevingswet". Puur een verwijzing; we leggen alleen vast dát het een
-eigenschap van een activiteit is, gegeven door de Omgevingswet. -/
+onder A, bij de Omgevingswet". Gebruik `vanOmgevingswet` als de gebieden en ligging bekend zijn. -/
 structure art1_1_Beperkingengebiedactiviteit (Activiteit : Type) where
   isBeperkingengebiedactiviteit : Activiteit → Prop
+
+/-- APV 1:1: bepaal de kwalificatie aan de hand van de gebieden en de ligging van de activiteit. -/
+def art1_1_Beperkingengebiedactiviteit.vanOmgevingswet {Activiteit Gebied : Type}
+    (isBeperkingengebied : Gebied → Prop) (binnen : Activiteit → Gebied → Prop) :
+    art1_1_Beperkingengebiedactiviteit Activiteit :=
+  ⟨Wetgeving.Omgevingswet.art1_1_beperkingengebiedactiviteit isBeperkingengebied binnen⟩
 
 /-! ## Bestuursorganen: college, bevoegd gezag -/
 
@@ -318,6 +344,12 @@ aanzien van een omgevingsvergunning als bedoeld in de Omgevingswet". Wie dat is,
 Omgevingswet; hier een parameter per omgevingsvergunning. -/
 structure art1_1_BevoegdGezag (Omgevingsvergunning : Type) where
   bevoegdGezag : Omgevingsvergunning → Overheidsorgaan
+
+/-- APV 1:1 en Ow 5.8: bepaal het bevoegd gezag voor aanvragen die elk één activiteit
+betreffen, gegeven de eventuele aanwijzing van een ander orgaan. -/
+def art1_1_BevoegdGezag.voorEenActiviteit {Aanvraag : Type}
+    (anderAangewezen : Aanvraag → Option Overheidsorgaan) : art1_1_BevoegdGezag Aanvraag :=
+  ⟨fun a => Wetgeving.Omgevingswet.art5_8_bevoegdGezag (.gemeentelijk .college) (anderAangewezen a)⟩
 
 /-! ## Rechthebbende -/
 

@@ -1374,8 +1374,17 @@
    "naam": "Omgevingswet",
    "bron": "https://wetten.overheid.nl/BWBR0037885/2024-02-09",
    "id": "BWBR0037885",
-   "leanModules": [],
-   "leanArtikelen": [],
+   "leanModules": [
+    "wetgeving.Omgevingswet.H01.Begrippen",
+    "wetgeving.Omgevingswet.H05.Vergunning",
+    "wetgeving.Omgevingswet.H22.Overgangsrecht"
+   ],
+   "leanArtikelen": [
+    "1:1",
+    "22:8",
+    "5:1",
+    "5:8"
+   ],
    "apvArtikelen": [
     "1:1",
     "1:2",
@@ -4863,6 +4872,15 @@
   },
   {
    "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H1.art1_1_Beperkingengebiedactiviteit.vanOmgevingswet",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "Gemeentewet",
    "soort": "lean",
    "vanArtikel": "2:41",
@@ -4916,6 +4934,15 @@
    "aantal": 1
   },
   {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.Bouwsel.vanOmgevingswet",
+   "aantal": 2
+  },
+  {
    "van": "WetOpenbareManifestaties",
    "naar": "Grondwet",
    "soort": "lean",
@@ -4947,18 +4974,18 @@
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
    "vanArtikel": "1:2",
-   "naarArtikel": "4:15",
-   "voorbeeld": "Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting",
-   "aantal": 1
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
+   "aantal": 6
   },
   {
    "van": "APV",
    "naar": "AlgemeneWetBestuursrecht",
    "soort": "lean",
    "vanArtikel": "1:2",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H1.art1_2_beschikkingVanRechtswege",
-   "aantal": 6
+   "naarArtikel": "4:15",
+   "voorbeeld": "Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting",
+   "aantal": 1
   },
   {
    "van": "APV",
@@ -5061,6 +5088,15 @@
   },
   {
    "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H1.Bouwsel.vanOmgevingswet",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "Wegenverkeerswet1994",
    "soort": "lean",
    "vanArtikel": "5:15",
@@ -5103,6 +5139,15 @@
    "naarArtikel": "29",
    "voorbeeld": "Apv.H5.art5_33_lid3a_dienst.eq_1",
    "aantal": 38
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": "5:8",
+   "voorbeeld": "Apv.H1.art1_1_BevoegdGezag.voorEenActiviteit",
+   "aantal": 1
   },
   {
    "van": "WetOpenbareManifestaties",
