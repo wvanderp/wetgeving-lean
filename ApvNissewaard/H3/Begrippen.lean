@@ -1,5 +1,6 @@
 import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H3.Verwijzingen
+import wetgeving.Gemeentewet.H10.College
 
 /-!
 # Hoofdstuk 3, afdeling 1 — Begripsbepalingen (3:1, 3:2, 3:2a)
@@ -201,6 +202,24 @@ theorem art3_2_volgt_art174 (o : Wetgeving.Gemeentewet.Art174_Object)
       some (art3_2_bevoegdBestuursorgaan o) := by
   simp [Wetgeving.Gemeentewet.art174_lid3_publiekGebouwOfErf o h, art3_2_bevoegdBestuursorgaan,
     h, Bestuursorgaan.vanGemeentewet]
+
+/-- APV 3:2 volgt de hele verdeling van de Gemeentewet (art. 160 lid 1 onder b en art. 174
+lid 3), zolang het niet om een openbare samenkomst of vermakelijkheid gaat. -/
+theorem art3_2_volgt_art160 (o : Wetgeving.Gemeentewet.Art174_Object)
+    (hs : o.openbareSamenkomst = false) (hv : o.openbareVermakelijkheid = false) :
+    art3_2_bevoegdBestuursorgaan o =
+      Bestuursorgaan.vanGemeentewet (Wetgeving.Gemeentewet.art160_verordeningUitvoerder o) := by
+  unfold art3_2_bevoegdBestuursorgaan Wetgeving.Gemeentewet.art160_verordeningUitvoerder
+    Wetgeving.Gemeentewet.art174_lid3_uitvoerder Wetgeving.Gemeentewet.art174_lid1_onderToezicht
+  cases h : Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o <;>
+    simp [hs, hv, Wetgeving.Gemeentewet.art160_lid1_b_uitvoerder, Bestuursorgaan.vanGemeentewet]
+
+/-- APV 3:2 beperkt de burgemeester uitdrukkelijk tot gebouwen en erven. Bij een openbare
+vermakelijkheid buiten een publiek gebouw wijst 3:2 het college aan, terwijl art. 174 lid 3
+Gemeentewet de uitvoering van de verordening bij de burgemeester legt. -/
+example : art3_2_bevoegdBestuursorgaan { openbareVermakelijkheid := true } = .college ∧
+    Wetgeving.Gemeentewet.art160_verordeningUitvoerder { openbareVermakelijkheid := true } =
+      .burgemeester := by decide
 
 /-! ## APV 3:2a Nadere regels -/
 

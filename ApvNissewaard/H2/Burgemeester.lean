@@ -1,4 +1,5 @@
 import ApvNissewaard.H2.Lokaal
+import wetgeving.Gemeentewet.H09.Raad
 
 namespace Apv.H2
 
@@ -51,9 +52,39 @@ def art2_75_kanOphouden (groepsgewijsNietNageleefd : Art2_75_Voorschrift → Pro
     (voorwaarden154a aangewezenGroepEnPlaats tijdelijk : Prop) : Prop :=
   (∃ v, groepsgewijsNietNageleefd v) ∧ voorwaarden154a ∧ aangewezenGroepEnPlaats ∧ tijdelijk
 
+/-- APV 2:75 met een concrete ophouding in de zin van art. 154a Gemeentewet. "Tijdelijk" is
+de grens van art. 154a lid 7: ten hoogste twaalf uren. -/
+def art2_75_kanOphoudenGw (groepsgewijsNietNageleefd : Art2_75_Voorschrift → Prop)
+    (o : Wetgeving.Gemeentewet.Art154a_Ophouding) (aangewezenGroepEnPlaats : Prop) : Prop :=
+  art2_75_kanOphouden groepsgewijsNietNageleefd (o.rechtmatig = true) aangewezenGroepEnPlaats
+    (o.duurMinuten ≤ Wetgeving.Gemeentewet.art154a_lid7_maximumMinuten)
+
+/-- Een ophouding onder APV 2:75 duurt ten hoogste twaalf uur. -/
+theorem art2_75_hoogstensTwaalfUur (n : Art2_75_Voorschrift → Prop)
+    (o : Wetgeving.Gemeentewet.Art154a_Ophouding) (g : Prop) (h : art2_75_kanOphoudenGw n o g) :
+    o.duurMinuten ≤ 12 * 60 :=
+  Wetgeving.Gemeentewet.art154a_lid7_hoogstensTwaalfUur o h.2.1
+
 /-- APV 2:76: bevoegdheid tot aanwijzing van een veiligheidsrisicogebied. -/
 def art2_76_kanAanwijzen (voorwaarden151b ordeverstoringDoorWapens ernstigeVreesDaarvoor : Prop) : Prop :=
   voorwaarden151b ∧ (ordeverstoringDoorWapens ∨ ernstigeVreesDaarvoor)
+
+/-- APV 2:76 met een concrete aanwijzing in de zin van art. 151b Gemeentewet. -/
+def art2_76_kanAanwijzenGw (a : Wetgeving.Gemeentewet.Art151b_Aanwijzing) : Prop :=
+  art2_76_kanAanwijzen (a.rechtmatig = true) (a.verstoringDoorWapens = true)
+    (a.ernstigeVrees = true)
+
+/-- APV 2:76 voegt niets toe aan art. 151b: de grond die 2:76 herhaalt, zit al in lid 1. -/
+theorem art2_76_volgt_151b (a : Wetgeving.Gemeentewet.Art151b_Aanwijzing) :
+    art2_76_kanAanwijzenGw a ↔ a.rechtmatig = true := by
+  constructor
+  · exact fun h => h.1
+  · intro h
+    refine ⟨h, ?_⟩
+    have hg : a.grond = true := by
+      simp only [Wetgeving.Gemeentewet.Art151b_Aanwijzing.rechtmatig, Bool.and_eq_true] at h
+      exact h.1.1.1.1.2
+    simpa [Wetgeving.Gemeentewet.Art151b_Aanwijzing.grond] using hg
 
 /-- APV 2:77: tijdelijk cameratoezicht op openbare en andere voor ieder toegankelijke plaatsen. -/
 def art2_77_kanPlaatsen (voorwaarden151c toezicht bepaaldeDuur openbarePlaats
@@ -83,6 +114,26 @@ def art2_79_lid1_overtreding (gebruikerOfVerhuurderInZinVan151d gedragingInVanui
     ernstigeHinder herhaaldeHinder voorOmwonenden : Prop) : Prop :=
   gebruikerOfVerhuurderInZinVan151d ∧ gedragingInVanuitOfNabijWoningOfErf ∧
     ernstigeHinder ∧ herhaaldeHinder ∧ voorOmwonenden
+
+/-- APV 2:79 lid 1 is de zorgplicht van art. 151d lid 1 Gemeentewet. -/
+theorem art2_79_lid1_is_151d (a b c d e : Bool) :
+    art2_79_lid1_overtreding (a = true) (b = true) (c = true) (d = true) (e = true) ↔
+      Wetgeving.Gemeentewet.art151d_lid1_overtreding a b c d e = true := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;>
+    simp [art2_79_lid1_overtreding, Wetgeving.Gemeentewet.art151d_lid1_overtreding]
+
+/-- APV 2:79 lid 2 legt de last bij de burgemeester, zoals art. 151d lid 2 Gemeentewet. -/
+theorem art2_79_lid2_burgemeester :
+    Bestuursorgaan.vanGemeentewet Wetgeving.Gemeentewet.art151d_lid2_orgaan = .burgemeester := rfl
+
+/-- APV 2:79 lid 3 noemt geen looptijd van het aanwezigheidsverbod; die volgt uit art. 151d
+lid 3 Gemeentewet: tien dagen, bij ernstige vrees verlengbaar tot ten hoogste vier weken. -/
+def art2_79_lid3_looptijdToegestaan (dagen : Nat) (verlengd : Bool) : Bool :=
+  Wetgeving.Gemeentewet.art151d_lid3_looptijdToegestaan dagen verlengd
+
+theorem art2_79_lid3_hoogstens28 (n : Nat) (v : Bool)
+    (h : art2_79_lid3_looptijdToegestaan n v = true) : n ≤ 28 :=
+  Wetgeving.Gemeentewet.art151d_lid3_hoogstens28 n v h
 
 /-- De limitatieve hinderbronnen in APV 2:79 lid 4. -/
 inductive Art2_79_Hinderbron where

@@ -2,6 +2,7 @@ import ApvNissewaard.H6.Artikellijst
 import ApvNissewaard.H1.Vergunning
 import wetgeving.WetboekVanStrafrecht.Boek1.Straffen
 import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
+import wetgeving.Gemeentewet.H09.Raad
 
 /-!
 # Hoofdstuk 6 — Art. 6:1 Strafbepaling
@@ -280,6 +281,15 @@ theorem art6_1_binnen_sr :
       art6_1_lid2_maximum.boeteCategorie).isSome ∧
     art6_1_lid1_maximum.hechtenisMaanden ≤ Wetgeving.WetboekVanStrafrecht.art18_lid1_maximumMaanden :=
   by decide
+
+/-- APV 6:1 blijft binnen art. 154 lid 1 Gemeentewet: lid 1 gebruikt precies het maximum dat de
+raad mag stellen (hechtenis van ten hoogste drie maanden of geldboete van de tweede categorie),
+lid 2 blijft daaronder. De feiten zijn overtredingen (art. 154 lid 3). -/
+theorem art6_1_binnen_art154 :
+    Wetgeving.Gemeentewet.art154_lid1_toegestaan art6_1_lid1_maximum.alsSr = true ∧
+    Wetgeving.Gemeentewet.art154_lid1_toegestaan art6_1_lid2_maximum.alsSr = true ∧
+    art6_1_lid1_maximum.alsSr = Wetgeving.Gemeentewet.art154_lid1_maximum ∧
+    Wetgeving.Gemeentewet.art154_lid3_feitsoort = .overtreding := by decide
 
 /-- Op de peildatum (9 februari 2024) bedraagt de maximale geldboete onder APV 6:1 lid 1
 € 5.150 en onder lid 2 € 515 (art. 23 lid 4 Sr). -/

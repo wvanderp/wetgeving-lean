@@ -1,4 +1,5 @@
 import ApvNissewaard.H2.Lokaal
+import wetgeving.Gemeentewet.H10.College
 import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
 
@@ -102,6 +103,17 @@ theorem art2_10_lid7_volgt_art174 (o : Wetgeving.Gemeentewet.Art174_Object)
       some (art2_10_lid7_bevoegd o) := by
   simp [Wetgeving.Gemeentewet.art174_lid3_publiekGebouwOfErf o h, art2_10_lid7_bevoegd, h,
     Bestuursorgaan.vanGemeentewet]
+
+/-- APV 2:10 lid 7 volgt de hele verdeling van de Gemeentewet (art. 160 lid 1 onder b en
+art. 174 lid 3) buiten openbare samenkomsten en vermakelijkheden. -/
+theorem art2_10_lid7_volgt_art160 (o : Wetgeving.Gemeentewet.Art174_Object)
+    (hs : o.openbareSamenkomst = false) (hv : o.openbareVermakelijkheid = false) :
+    art2_10_lid7_bevoegd o =
+      Bestuursorgaan.vanGemeentewet (Wetgeving.Gemeentewet.art160_verordeningUitvoerder o) := by
+  unfold art2_10_lid7_bevoegd Wetgeving.Gemeentewet.art160_verordeningUitvoerder
+    Wetgeving.Gemeentewet.art174_lid3_uitvoerder Wetgeving.Gemeentewet.art174_lid1_onderToezicht
+  cases h : Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o <;>
+    simp [hs, hv, Wetgeving.Gemeentewet.art160_lid1_b_uitvoerder, Bestuursorgaan.vanGemeentewet]
 
 /-- APV 2:10 lid 2: weigeringsgronden (facultatief: "kan worden geweigerd"). -/
 inductive Art2_10_Weigeringsgrond where

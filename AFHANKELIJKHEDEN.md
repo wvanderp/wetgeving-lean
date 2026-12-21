@@ -14,15 +14,21 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 ## Boom
 
 - **APV Nissewaard** (`ApvNissewaard/`)
-  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟨 11 art. in Lean · APV 29 art. · 21 formele verwijzingen
+  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟨 22 art. in Lean · APV 38 art. · 27 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Grondwet
+    - ↩ Wegenverkeerswet 1994
+    - ↩ Algemene wet bestuursrecht
+    - ↩ Wet openbare manifestaties
+    - ↩ Algemene termijnenwet
+    - ↩ Politiewet 2012 en historische Politiewet 1993
+    - ↩ Wet wapens en munitie
+    - ↩ Wet politiegegevens
+  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟨 11 art. in Lean · APV 29 art. · 26 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Wetboek van Strafvordering
     - ↩ Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht
-  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟨 3 art. in Lean · APV 38 art. · 19 formele verwijzingen
-    - ↩ Algemene wet bestuursrecht
-    - ↩ Algemene termijnenwet
-    - ↩ Wet wapens en munitie
-  - [Grondwet](wetgeving/Grondwet/README.md) · 🟨 6 art. in Lean · APV 21 art. · 16 formele verwijzingen
+  - [Grondwet](wetgeving/Grondwet/README.md) · 🟨 6 art. in Lean · APV 21 art. · 17 formele verwijzingen
     - ↩ Wet openbare manifestaties
   - [Winkeltijdenwet](wetgeving/Winkeltijdenwet/README.md) · 🟨 4 art. in Lean · APV 5 art. · 15 formele verwijzingen
     - ↩ Gemeentewet
@@ -33,16 +39,16 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
   - [Reglement verkeersregels en verkeerstekens 1990](wetgeving/RVV1990/README.md) · 🟨 2 art. in Lean · APV 11 art. · 10 formele verwijzingen
     - ↩ Wegenverkeerswet 1994
     - ↩ Regeling optische en geluidssignalen 2009
-  - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟨 11 art. in Lean · APV 14 art. · 7 formele verwijzingen
+  - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟨 11 art. in Lean · APV 14 art. · 8 formele verwijzingen
     - ↩ Grondwet
+  - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟨 6 art. in Lean · APV 8 art. · 8 formele verwijzingen
   - [Zondagswet](wetgeving/Zondagswet/README.md) · 🟨 12 art. in Lean · APV 4 art. · 7 formele verwijzingen
-    - ↩ Wetboek van Strafrecht
     - ↩ Gemeentewet
+    - ↩ Wetboek van Strafrecht
     - ↩ Grondwet
     - ↩ Winkeltijdenwet
     - ↩ Wet openbare manifestaties
   - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟨 4 art. in Lean · APV 36 art. · 4 formele verwijzingen
-  - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟨 6 art. in Lean · APV 8 art. · 2 formele verwijzingen
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⬜ · APV 20 art.
   - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⬜ · APV 18 art.
   - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · ⬜ · APV 15 art.
@@ -244,10 +250,14 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 1:1 | Wegenverkeerswet1994 | – | `Apv.H1.art1_1_weg_en_openbarePlaats_onafhankelijk` |
 | APV | 1:1 | Wegenverkeerswet1994 | 1 | `Apv.H1.art1_1_bromfiets` |
 | APV | 1:1 | WetOpenbareManifestaties | 1 | `Apv.H1.instDecidablePredPlaatsArt1_1_openbarePlaats` |
+| APV | 1:2 | AlgemeneTermijnenwet | – | `Apv.H1.art1_2_atw` |
+| APV | 1:2 | AlgemeneTermijnenwet | 4 | `Apv.H1.art1_2_atw` |
 | APV | 1:2 | AlgemeneWetBestuursrecht | – | `Apv.H1.art1_2_beschikkingVanRechtswege` |
 | APV | 1:2 | AlgemeneWetBestuursrecht | 4:15 | `Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting` |
 | APV | 1:2 | AlgemeneWetBestuursrecht | 4:20b | `Apv.H1.art1_2_beschikkingVanRechtswege` |
+| APV | 1:2 | Gemeentewet | 145 | `Apv.H1.art1_2_atw` |
 | APV | 2:10 | Gemeentewet | – | `Apv.H2.art2_10_lid7_volgt_art174` |
+| APV | 2:10 | Gemeentewet | 160 | `Apv.H2.art2_10_lid7_volgt_art160` |
 | APV | 2:10 | Gemeentewet | 174 | `Apv.H2.art2_10_lid7_volgt_art174` |
 | APV | 2:11 | WetboekVanStrafrecht | – | `Apv.H2.art2_11_verboden` |
 | APV | 2:17 | WetboekVanStrafrecht | 427 | `Apv.H2.art2_17_overtreding.eq_1` |
@@ -271,13 +281,19 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:66 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_66_handelaar` |
 | APV | 2:67 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_67_strafbaar_via_437ter` |
 | APV | 2:73 | WetboekVanStrafrecht | 429 | `Apv.H2.art2_73_wijkt_voor_429` |
-| APV | 3:2 | Gemeentewet | – | `Apv.H3.art3_2_volgt_art174` |
+| APV | 2:75 | Gemeentewet | 154a | `Apv.H2.art2_75_hoogstensTwaalfUur` |
+| APV | 2:76 | Gemeentewet | 151b | `Apv.H2.art2_76_kanAanwijzenGw` |
+| APV | 2:79 | Gemeentewet | 151d | `Apv.H2.art2_79_lid2_burgemeester` |
+| APV | 3:2 | Gemeentewet | – | `Apv.H3.art3_2_volgt_art160` |
+| APV | 3:2 | Gemeentewet | 160 | `Apv.H3.art3_2_volgt_art160` |
 | APV | 3:2 | Gemeentewet | 174 | `Apv.H3.art3_2_bevoegdBestuursorgaan.eq_1` |
 | APV | 3:22 | Grondwet | 7 | `Apv.H3.art3_22_lid2_drukpers.match_1_1` |
 | APV | 3:2a | Gemeentewet | 174 | `Apv.H3.art3_2a_college_ook_over_burgemeestersbevoegdheid` |
 | APV | 3:3 | AlgemeneWetBestuursrecht | – | `Apv.H3.art3_3_lid4_geen_fictieve_beschikking` |
 | APV | 3:3 | AlgemeneWetBestuursrecht | 4:15 | `Apv.H3.art3_3_lid3_uitersteBeslisdatumMetOpschorting` |
 | APV | 3:3 | AlgemeneWetBestuursrecht | 4:20b | `Apv.H3.art3_3_lid4_geen_fictieve_beschikking` |
+| APV | 4 | AlgemeneTermijnenwet | – | `_private.ApvNissewaard.H1.Algemeen.0.Wetgeving.AlgemeneTermijnenwet.art4_uitgesloten.match_1.eq_1` |
+| APV | 4 | AlgemeneTermijnenwet | 4 | `_private.ApvNissewaard.H1.Algemeen.0.Wetgeving.AlgemeneTermijnenwet.art4_uitgesloten.match_1.eq_1` |
 | APV | 4:13 | Grondwet | 6 | `Apv.H4.art4_13_camper_altijd_onder_b` |
 | APV | 4:13 | Wegenverkeerswet1994 | – | `Apv.H4.art4_13_camper_altijd_onder_b` |
 | APV | 4:6 | RVV1990 | – | `Apv.H4.art4_6_vs_art4_6b_dreigende_hinder` |
@@ -295,11 +311,22 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 5:32 | Zondagswet | 4 | `Apv.H5.art5_32_lid3_zondagswet` |
 | APV | 5:33 | RVV1990 | 29 | `Apv.H5.art5_33_lid3a_dienst.eq_1` |
 | APV | 5:34 | WetboekVanStrafrecht | 429 | `Apv.H5.Art5_34_Situatie.mk.injEq` |
+| APV | 6:1 | Gemeentewet | 154 | `Apv.H6.art6_1_binnen_art154` |
 | APV | 6:1 | WetboekVanStrafrecht | – | `Apv.H6.art6_1_bedragen_peildatum` |
 | APV | 6:1 | WetboekVanStrafrecht | 18 | `Apv.H6.art6_1_binnen_sr` |
 | APV | 6:1 | WetboekVanStrafrecht | 437 | `Apv.H6.art6_1_heling_via_437ter` |
 | APV | 6:1 | WetboekVanStrafrecht | 9 | `Apv.H6.art6_1_taakstraf` |
+| APV | 6:3 | Gemeentewet | 149a | `Apv.H6.art6_3_belangVan149a.eq_3` |
 | APV | 6:3 | Grondwet | 12 | `Apv.H6.art6_3_grondwet12` |
+| Gemeentewet | – | WetboekVanStrafrecht | – | `Wetgeving.Gemeentewet.duurInDagen` |
+| Gemeentewet | 145 | AlgemeneTermijnenwet | – | `Wetgeving.Gemeentewet.art145_achtWeken` |
+| Gemeentewet | 145 | AlgemeneTermijnenwet | 4 | `Wetgeving.Gemeentewet.art145_atwVanToepassing` |
+| Gemeentewet | 151c | Grondwet | 6 | `Wetgeving.Gemeentewet.art151c_plaats` |
+| Gemeentewet | 151c | WetOpenbareManifestaties | 1 | `Wetgeving.Gemeentewet.art151c_plaats` |
+| Gemeentewet | 154 | WetboekVanStrafrecht | – | `Wetgeving.Gemeentewet.art154_lid1_toegestaan` |
+| Gemeentewet | 154 | WetboekVanStrafrecht | 23 | `Wetgeving.Gemeentewet.art154_lid1_toegestaan` |
+| Gemeentewet | 154b | WetboekVanStrafrecht | – | `Wetgeving.Gemeentewet.art154b_lid6_maximum` |
+| Gemeentewet | 154b | WetboekVanStrafrecht | 23 | `Wetgeving.Gemeentewet.art154b_lid6_maximum` |
 | RVV1990 | – | Wegenverkeerswet1994 | – | `Wetgeving.RVV1990.Voertuig.mk` |
 | RVV1990 | 1 | Wegenverkeerswet1994 | – | `Wetgeving.RVV1990.art1_motorvoertuig` |
 | RVV1990 | 1 | Wegenverkeerswet1994 | 1 | `Wetgeving.RVV1990.art1_motorvoertuig` |

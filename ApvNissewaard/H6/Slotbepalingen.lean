@@ -2,6 +2,7 @@ import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H4.Kalender
 import ApvNissewaard.H6.Artikellijst
 import wetgeving.Grondwet.H01.Grondrechten
+import wetgeving.Gemeentewet.H09.Raad
 
 /-!
 # Hoofdstuk 6 — Art. 6:2–6:7 Toezicht, binnentreden, overgangs- en slotbepalingen
@@ -125,6 +126,21 @@ theorem art6_3_ander_belang (s : Art6_3_Situatie) (h : ∀ b, s.voorschriftStrek
 
 example : art6_3_bevoegd ⟨⟨.politie, none⟩, false, false, true, true,
     fun b => b == .veiligheid, false⟩ = true := by decide
+
+/-- De belangen van art. 149a Gemeentewet, in de termen van APV 6:3. De opsommingen zijn gelijk. -/
+def art6_3_belangVan149a : Wetgeving.Gemeentewet.Art149a_Belang → Art6_3_Belang
+  | .openbareOrde => .openbareOrde
+  | .veiligheid => .veiligheid
+  | .levenOfGezondheid => .levenOfGezondheid
+
+/-- APV 6:3 blijft binnen art. 149a Gemeentewet: verleent 6:3 de bevoegdheid, dan strekt het
+voorschrift tot een belang waarvoor de raad haar mag verlenen. Of het toezicht of de opsporing
+het binnentreden "vereist", is een open norm; de raad heeft dat oordeel met 6:3 gegeven. -/
+theorem art6_3_binnen_art149a (s : Art6_3_Situatie) (h : art6_3_bevoegd s = true) :
+    Wetgeving.Gemeentewet.art149a_verleenbaar (s.voorschriftStrektTot ∘ art6_3_belangVan149a)
+      true = true := by
+  simp only [art6_3_bevoegd, Bool.and_eq_true] at h
+  simp [Wetgeving.Gemeentewet.art149a_verleenbaar, art6_3_belangVan149a, h.2]
 
 example : art6_3_bevoegd ⟨⟨.overig, some .college⟩, false, false, true, true,
     fun b => b == .veiligheid, false⟩ = false := by decide

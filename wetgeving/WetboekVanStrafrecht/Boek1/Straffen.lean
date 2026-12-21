@@ -25,7 +25,7 @@ bepalingen") zijn invoergegevens.
 namespace Wetgeving.WetboekVanStrafrecht
 
 /-- Boek 2 bevat misdrijven, Boek 3 overtredingen. Bij verordening strafbaar gestelde feiten
-zijn overtredingen (art. 154 lid 4 Gemeentewet; daar niet uitgewerkt). -/
+zijn overtredingen (art. 154 lid 3 Gemeentewet, `Gemeentewet.art154_lid3_feitsoort`). -/
 inductive Feitsoort where
   | misdrijf
   | overtreding

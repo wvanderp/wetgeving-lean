@@ -2,6 +2,7 @@ import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H1.Definities
 import ApvNissewaard.H1.Vergunning
 import wetgeving.AlgemeneWetBestuursrecht
+import wetgeving.Gemeentewet.H08.AlgemeneBepalingen
 
 /-!
 # Hoofdstuk 1 — Algemene bepalingen
@@ -83,6 +84,21 @@ theorem art1_2_hoogstens_zestien_weken (a : Aanvraag) (v : Verdaging) (d : Dag)
     rw [Nat.add_assoc]
     exact Nat.add_le_add_left (by omega) _
   · cases h
+
+/-- Art. 145 Gemeentewet: de Algemene termijnenwet geldt voor de termijn van APV 1:2 lid 1 en
+voor een verdaging van ten hoogste acht weken (lid 2); de APV bepaalt niet anders. Interpretatie:
+de beslistermijn en de verdaging zijn elk een termijn van ten hoogste twaalf weken in de zin van
+art. 4 onder a Atw. Telt men ze op (zestien weken), dan valt de verlengde termijn buiten de Atw. -/
+theorem art1_2_atw (v : Verdaging) :
+    Wetgeving.Gemeentewet.art145_atwVanToepassing false (.weken 8) .overig = true ∧
+    Wetgeving.Gemeentewet.art145_atwVanToepassing false (.dagen v.dagen) .overig = true ∧
+    Wetgeving.Gemeentewet.art145_atwVanToepassing false (.weken 16) .overig = false := by
+  have := v.maximaal
+  simp only [weken] at this
+  refine ⟨by decide, ?_, by decide⟩
+  simp [Wetgeving.Gemeentewet.art145_atwVanToepassing, Wetgeving.AlgemeneTermijnenwet.art4_uitgesloten,
+    Wetgeving.AlgemeneTermijnenwet.art4_a_uitgeslotenDuur]
+  omega
 
 /-- Gevolg van APV 1:2 lid 3: voor een omgevingsvergunning geeft het artikel geen termijn. -/
 theorem art1_2_niet_voor_omgevingsvergunning (a : Aanvraag) (v : Verdaging)

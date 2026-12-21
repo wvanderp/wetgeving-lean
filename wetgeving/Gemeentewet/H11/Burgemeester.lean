@@ -1,7 +1,8 @@
 import wetgeving.Basis.Tijd
+import wetgeving.Gemeentewet.H01.Gemeentebestuur
 
 /-!
-# Gemeentewet, hoofdstuk XI: de bevoegdheid van de burgemeester (art. 172, 174, 174a)
+# Gemeentewet, hoofdstuk XI: de bevoegdheid van de burgemeester (art. 172, 174, 174a, 175)
 
 Bron: BWBR0005416, toestand 31 januari 2024 (`BWBR0005416_2024-01-31_1.xml` uit de
 BWB-repository), geldend op de peildatum 9 februari 2024.
@@ -20,13 +21,6 @@ invoergegevens: de wet laat dat oordeel aan de burgemeester.
 -/
 
 namespace Wetgeving.Gemeentewet
-
-/-- Gemeentewet art. 6: "In elke gemeente is een raad, een college en een burgemeester." -/
-inductive Orgaan where
-  | raad
-  | college
-  | burgemeester
-  deriving DecidableEq, Repr
 
 /-! ## Art. 172: handhaving van de openbare orde -/
 
@@ -212,6 +206,45 @@ niet mogelijk is. -/
 def art174a_lid4_begunstigingstermijnVereist (spoedeisendEnVoorafgaandNietMogelijk : Bool) :
     Bool :=
   !spoedeisendEnVoorafgaandNietMogelijk
+
+/-! ## Art. 175: noodbevel -/
+
+/-- De omstandigheden van art. 175 lid 1. Ook art. 154a lid 2 onder a verwijst ernaar. -/
+inductive Art175_Omstandigheid where
+  | oproerigeBeweging
+  | andereErnstigeWanordelijkheden
+  | ramp
+  deriving DecidableEq, Repr
+
+/-- Art. 175 lid 1, eerste zin: de omstandigheid doet zich voor of er is ernstige vrees voor het
+ontstaan ervan, en de burgemeester acht het bevel nodig ter handhaving van de openbare orde of
+ter beperking van gevaar. -/
+def art175_lid1_grondVoorBevel (omstandigheid : Option Art175_Omstandigheid)
+    (ernstigeVreesVoorOmstandigheid nodigGeacht : Bool) : Bool :=
+  (omstandigheid.isSome || ernstigeVreesVoorOmstandigheid) && nodigGeacht
+
+/-- De rang van het voorschrift waarvan een noodbevel zou afwijken. -/
+inductive Art175_Voorschrift where
+  | grondwet
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 175 lid 1, tweede zin: van andere dan bij de Grondwet gestelde voorschriften mag
+worden afgeweken. -/
+def art175_lid1_afwijkingToegestaan : Art175_Voorschrift → Bool
+  | .grondwet => false
+  | .ander => true
+
+/-- Art. 175 lid 2: geen maatregelen van geweld zonder de nodige waarschuwing. -/
+def art175_lid2_geweldToegestaan (waarschuwingGedaan : Bool) : Bool := waarschuwingGedaan
+
+/-- Een noodbevel gaat verder dan een bevel onder art. 172 lid 3: het mag van wetten afwijken,
+maar nooit van de Grondwet. -/
+theorem art175_nietVanGrondwet : art175_lid1_afwijkingToegestaan .grondwet = false := rfl
+
+/-- Zonder omstandigheid en zonder vrees geen noodbevel. -/
+theorem art175_vereistAanleiding (n : Bool) : art175_lid1_grondVoorBevel none false n = false := by
+  cases n <;> rfl
 
 /-! Art. 174a lid 5 (Awb 5:25–5:28 van overeenkomstige toepassing, invordering van kosten
 bij dwangbevel) wacht op de uitwerking van Awb hoofdstuk 5. -/
