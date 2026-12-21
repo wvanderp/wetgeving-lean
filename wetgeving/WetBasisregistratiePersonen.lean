@@ -1,5 +1,13 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.WetBasisregistratiePersonen.H01.Algemeen
+import wetgeving.WetBasisregistratiePersonen.H02.Burger
+import wetgeving.WetBasisregistratiePersonen.H02.Inschrijving
+import wetgeving.WetBasisregistratiePersonen.H02.Mededelingen
+import wetgeving.WetBasisregistratiePersonen.H02.NietIngezetenen
+import wetgeving.WetBasisregistratiePersonen.H03.Verstrekking
+import wetgeving.WetBasisregistratiePersonen.H04.Slotbepalingen
+import wetgeving.WetBasisregistratiePersonen.H04.Toezicht
 
 /-!
 # Wet basisregistratie personen

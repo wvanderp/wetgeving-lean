@@ -1,0 +1,252 @@
+import wetgeving.WetBasisregistratiePersonen.H02.Inschrijving
+
+/-!
+# Wet BRP, hoofdstuk 2, afdeling 1, § 4 en § 4a: verplichtingen van overheidsorganen en
+ondersteuning bij adresonderzoek (art. 2.27–2.37g)
+
+Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+
+De paragraaf bestaat vooral uit mededelingsplichten: wie meldt wat aan welk college. Die staan
+in één tabel (`art2_27_37_mededelingen`). Paragraaf 4a (de Landelijke Aanpak Adreskwaliteit)
+legt grenzen aan de gegevensverwerking door Onze Minister.
+-/
+
+namespace Wetgeving.WetBasisregistratiePersonen
+
+/-! ## § 4. Art. 2.27–2.37: mededelingsplichten -/
+
+/-- Wanneer een mededeling moet worden gedaan. -/
+inductive Spoed where
+  | terstond
+  | zoSpoedigMogelijk
+  /-- Geen termijn genoemd. -/
+  | zonderTermijn
+  deriving DecidableEq, Repr
+
+/-- Aan welk college de mededeling gaat. -/
+inductive Geadresseerde where
+  /-- Het eigen college van de ambtenaar van de burgerlijke stand. -/
+  | eigenCollege
+  | collegeBijhoudingsgemeente
+  /-- Art. 2.35: het college van een andere gemeente. -/
+  | collegeAndereGemeente
+  /-- Art. 2.35 lid 3: een college dat er belang bij heeft. -/
+  | belanghebbendCollege
+  deriving DecidableEq, Repr
+
+/-- Een mededelingsplicht. -/
+structure Mededelingsplicht where
+  artikel : String
+  van : Orgaan
+  aan : Geadresseerde
+  onderwerp : String
+  spoed : Spoed
+  deriving DecidableEq, Repr
+
+/-- Art. 2.27–2.35: de mededelingsplichten die de wet zelf oplegt (art. 2.31, 2.33, 2.36 en 2.37
+laten dat aan een AMvB). -/
+def art2_27_37_mededelingen : List Mededelingsplicht := [
+  ⟨"2.27 lid 1", .ambtenaarBurgerlijkeStand, .eigenCollege,
+    "feit in de registers van de burgerlijke stand", .terstond⟩,
+  ⟨"2.27 lid 2", .ambtenaarBurgerlijkeStand, .eigenCollege,
+    "kennisgeving krachtens verdrag", .terstond⟩,
+  ⟨"2.27 lid 3", .ambtenaarBurgerlijkeStand, .eigenCollege,
+    "inlichtingen op verzoek", .zoSpoedigMogelijk⟩,
+  ⟨"2.27 lid 4", .ambtenaarBurgerlijkeStand, .eigenCollege,
+    "afschrift besluit art. 1:20e BW zonder akte ('s-Gravenhage)", .zonderTermijn⟩,
+  ⟨"2.28 lid 1–2", .griffier, .collegeBijhoudingsgemeente,
+    "curatele, vernietiging en beëindiging", .zonderTermijn⟩,
+  ⟨"2.28 lid 3–4", .griffier, .collegeBijhoudingsgemeente,
+    "rechtsfeit gezag over een minderjarige", .zonderTermijn⟩,
+  ⟨"2.29 lid 1", .ministerJenV, .collegeBijhoudingsgemeente,
+    "verkrijging of verlies Nederlanderschap", .zonderTermijn⟩,
+  ⟨"2.29 lid 3", .griffier, .collegeBijhoudingsgemeente,
+    "uitspraak vaststelling (niet-)Nederlanderschap", .zonderTermijn⟩,
+  ⟨"2.30", .ministerJenV, .collegeBijhoudingsgemeente,
+    "verblijfsrecht van de vreemdeling", .zonderTermijn⟩,
+  ⟨"2.32", .griffier, .collegeBijhoudingsgemeente,
+    "uitspraak art. 1:9 BW (onbevoegd tot naamgebruik)", .zonderTermijn⟩,
+  ⟨"2.34 lid 1", .bestuursorgaan, .collegeBijhoudingsgemeente,
+    "gerede twijfel over een authentiek gegeven (terugmelding)", .zonderTermijn⟩,
+  ⟨"2.35 lid 1", college, .collegeAndereGemeente,
+    "gegevens van de burgerlijke stand voor een andere gemeente", .terstond⟩,
+  ⟨"2.35 lid 2", college, .collegeAndereGemeente,
+    "kennisgeving krachtens verdrag voor een andere gemeente", .terstond⟩,
+  ⟨"2.35 lid 3", .onzeMinister, .belanghebbendCollege,
+    "inlichtingen voor de taak", .zoSpoedigMogelijk⟩ ]
+
+/-- Art. 2.29 lid 2: de mededeling van de Minister van JenV blijft achterwege als art. 2.14 lid 3
+geldt (uitreiking of afstand in een gemeente). -/
+def art2_29_lid2_mededelingNodig (art2_14_lid3 : Bool) : Bool := !art2_14_lid3
+
+/-- Art. 2.34 lid 1 en 2: terugmeldplicht. Bij authentieke gegevens altijd; bij andere gegevens
+alleen voor bestuursorganen die Onze Minister (lid 2) of het college voor eigen organen (lid 4)
+daartoe heeft aangewezen. -/
+def art2_34_terugmeldplicht (geredeTwijfel authentiek aangewezenVoorOverige : Bool) : Bool :=
+  geredeTwijfel && (authentiek || aangewezenVoorOverige)
+
+/-- Art. 2.34 lid 5: gaat het om een gegeven dat uit een andere registratie is overgenomen, dan
+stuurt het college de melding door naar de verantwoordelijke van die registratie. -/
+def art2_34_lid5_doorsturen (overgenomenUitAndereRegistratie : Bool) : Bool :=
+  overgenomenUitAndereRegistratie
+
+/-- Gerede twijfel over een authentiek gegeven moet worden gemeld, ook zonder aanwijzing. -/
+theorem art2_34_authentiekAltijd (a : Bool) : art2_34_terugmeldplicht true true a = true := rfl
+
+/-! ## § 4a. Art. 2.37a–2.37g: ondersteuning bij adresonderzoek -/
+
+/-- Soorten gegevens die bij de ondersteuning ter sprake komen. -/
+inductive Art2_37_Gegevenssoort where
+  | adres
+  | gezondheid
+  | nationaliteit
+  | geboorteplaats
+  /-- Een gegeven afgeleid van nationaliteit of geboorteplaats. -/
+  | afgeleidVanNationaliteitOfGeboorteplaats
+  | overig
+  deriving DecidableEq, Repr
+
+/-- Art. 2.37a lid 3: deze gegevens mag Onze Minister niet verwerken voor zover dat leidt tot
+discriminatoire selectie van personen. -/
+def Art2_37_Gegevenssoort.discriminatiegevoelig : Art2_37_Gegevenssoort → Bool
+  | .nationaliteit | .geboorteplaats | .afgeleidVanNationaliteitOfGeboorteplaats => true
+  | _ => false
+
+/-- Art. 2.37a lid 2 en 3: mag Onze Minister dit gegeven verwerken voor de ondersteuning? Lid 2
+staat bijzondere persoonsgegevens alleen toe voor zover het om gezondheid gaat; lid 3 verbiedt de
+verwerking die tot discriminatoire selectie leidt. -/
+def art2_37a_verwerkingToegestaan (s : Art2_37_Gegevenssoort) (bijzonderPersoonsgegeven
+    leidtTotDiscriminatoireSelectie : Bool) : Bool :=
+  (!bijzonderPersoonsgegeven || s == .gezondheid) &&
+    !(s.discriminatiegevoelig && leidtTotDiscriminatoireSelectie)
+
+/-- Nationaliteit mag niet worden gebruikt als het tot discriminatoire selectie leidt, wat de
+andere omstandigheden ook zijn. -/
+theorem art2_37a_lid3_nationaliteit (b : Bool) :
+    art2_37a_verwerkingToegestaan .nationaliteit b true = false := by
+  cases b <;> rfl
+
+/-- Bevinding: lid 3 verbiedt nationaliteit, geboorteplaats en afgeleide gegevens alleen "voor
+zover die verwerking discriminatoire selectie van personen tot gevolg heeft". Andere gegevens die
+tot discriminatoire selectie leiden (bijvoorbeeld een postcode als stand-in voor afkomst) vallen
+niet onder lid 3; daarvoor gelden alleen de algemene regels (art. 2.37c lid 3, 2.37g, AVG). -/
+theorem art2_37a_lid3_alleenGenoemdeGegevens :
+    art2_37a_verwerkingToegestaan .adres false true = true := rfl
+
+/-- Art. 2.37b: wie aan Onze Minister mag melden (in plaats van aan het college). -/
+inductive Art2_37b_Melder where
+  /-- Lid 1: een bij ministeriële regeling aangewezen bestuursorgaan. -/
+  | aangewezenBestuursorgaan
+  /-- Lid 3: een aangewezen derde die op grond van art. 3.3 gegevens krijgt. -/
+  | aangewezenDerdeArt3_3
+  deriving DecidableEq, Repr
+
+/-- Art. 2.37b lid 1: waarover de melding gaat. -/
+inductive Art2_37b_Onderwerp where
+  | twijfelAdres
+  | ontbrekendAdres
+  | briefadres
+  deriving DecidableEq, Repr
+
+/-- Art. 2.37c lid 1: de gegevens die Onze Minister mag verwerken. -/
+inductive Art2_37c_Bron where
+  /-- a: de centrale voorziening voor systematische verstrekking. -/
+  | centraleVoorziening
+  /-- b: meldingen van aangewezen bestuursorganen en derden (art. 2.37b). -/
+  | meldingen
+  /-- c: andere bij AMvB bepaalde gegevens. -/
+  | amvb
+  /-- Art. 2.37e lid 2: teruggekoppelde resultaten. -/
+  | terugkoppeling
+  deriving DecidableEq, Repr
+
+/-- Feiten over een analyse door Onze Minister (art. 2.37c lid 2–3, 2.37g). -/
+structure Art2_37_Analyse where
+  bronnen : List Art2_37c_Bron
+  /-- Lid 2: analyse aan de hand van profielen of patronen. -/
+  profielen : Bool
+  /-- Lid 3: passende maatregelen voor menselijke controle bij de ontwikkeling van profielen. -/
+  menselijkeTussenkomstBijOntwikkeling : Bool
+  gegevens : List Art2_37_Gegevenssoort
+  leidtTotDiscriminatoireSelectie : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2.37a lid 3 en art. 2.37c lid 3: de analyse is rechtmatig. -/
+def Art2_37_Analyse.rechtmatig (a : Art2_37_Analyse) : Bool :=
+  (!a.profielen || a.menselijkeTussenkomstBijOntwikkeling) &&
+    a.gegevens.all (fun s => !(s.discriminatiegevoelig && a.leidtTotDiscriminatoireSelectie))
+
+/-- Art. 2.37d: Onze Minister deelt resultaten mee aan het college van de gemeente waar de persoon
+mogelijk moet worden ingeschreven, of aan de bijhoudingsgemeente, met de redenen (lid 2). -/
+def art2_37d_ontvanger (alIngezetene : Bool) : Geadresseerde :=
+  if alIngezetene then .collegeBijhoudingsgemeente else .collegeAndereGemeente
+
+/-- Art. 2.37e lid 1: wat het college terugkoppelt aan Onze Minister. -/
+inductive Art2_37e_Terugkoppeling where
+  /-- Of de melding heeft geleid tot opneming, verbetering, aanvulling of verwijdering, of tot
+  een aantekening van onderzoek (art. 2.26). Binnen een AMvB-termijn. -/
+  | aanleiding
+  /-- De resultaten van het onderzoek, zo spoedig mogelijk, uiterlijk binnen een AMvB-termijn. -/
+  | resultaten
+  deriving DecidableEq, Repr
+
+/-- Art. 2.37e lid 3: Onze Minister mag de resultaten doorgeven aan de melder. -/
+def art2_37e_lid3_doorgevenAan : Art2_37b_Melder → Bool := fun _ => true
+
+/-- Art. 2.37g: bij een onderzoek naar aanleiding van een mededeling van Onze Minister heeft de
+betrokkene ten minste recht op voorafgaande menselijke controle. -/
+def art2_37g_onderzoekZorgvuldig (passendeMaatregelen voorafgaandeMenselijkeControle : Bool) :
+    Bool :=
+  passendeMaatregelen && voorafgaandeMenselijkeControle
+
+/-- Art. 2.37c lid 5 en 2.37f lid 2: voorhang van vier weken bij beide kamers. -/
+def art2_37c_voorhangDagen : Nat := weken 4
+
+/-! ## Opvragen per artikel -/
+
+/-- De mededelingsplichten van een artikel (op het artikelnummer aan het begin). -/
+def mededelingenVan (art : String) : List Mededelingsplicht :=
+  art2_27_37_mededelingen.filter (fun m => m.artikel.startsWith art)
+
+/-- Art. 2.28: de griffier meldt curatele en gezag. -/
+def art2_28_mededelingen : List Mededelingsplicht := mededelingenVan "2.28"
+
+/-- Art. 2.30: de Minister van JenV meldt het verblijfsrecht. -/
+def art2_30_mededelingen : List Mededelingsplicht := mededelingenVan "2.30"
+
+/-- Art. 2.32: de griffier zendt een uitspraak over naamgebruik (art. 1:9 BW). -/
+def art2_32_mededelingen : List Mededelingsplicht := mededelingenVan "2.32"
+
+/-- Art. 2.35: het college geeft gegevens door aan andere gemeenten; Onze Minister en colleges
+verstrekken elkaar inlichtingen. -/
+def art2_35_mededelingen : List Mededelingsplicht := mededelingenVan "2.35"
+
+/-- Art. 2.31, 2.33, 2.36 en 2.37: plichten die pas bij AMvB ontstaan. -/
+inductive Art2_31_37_Amvb where
+  /-- Art. 2.31: het college zendt de korpschef (Vw 2000) een afschrift van een beslissing om een
+  gegeven over een vreemdeling wegens strijd met de openbare orde (art. 2.10 lid 2) niet op te
+  nemen. -/
+  | art2_31_afschriftKorpschef
+  /-- Art. 2.33: overheidsorganen melden dat art. 2.6 van toepassing is. -/
+  | art2_33_meldingCategorieArt2_6
+  /-- Art. 2.36: overheidsorganen leveren de Kieswet- en Paspoortwetgegevens aan. -/
+  | art2_36_kieswetPaspoortwet
+  /-- Art. 2.37: de wijze waarop aan de plichten van § 4 wordt voldaan. -/
+  | art2_37_wijze
+  deriving DecidableEq, Repr
+
+def art2_31_regelgever : Orgaan := .kroon
+def art2_33_regelgever : Orgaan := .kroon
+def art2_36_regelgever : Orgaan := .kroon
+
+/-- Art. 2.37f lid 1: de AMvB bepaalt welke gegevens Onze Minister en het college elkaar bij de
+ondersteuning verstrekken, en hoe; lid 2: met voorhang. -/
+inductive Art2_37f_Onderwerp where
+  | gegevensMinisterAanCollege
+  | gegevensCollegeAanMinister
+  | wijzeVanVerstrekking
+  deriving DecidableEq, Repr
+
+def art2_37f_voorhangDagen : Nat := art2_37c_voorhangDagen
+
+end Wetgeving.WetBasisregistratiePersonen
