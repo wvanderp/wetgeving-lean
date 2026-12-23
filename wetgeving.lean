@@ -1,6 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
 import wetgeving.Basis.Tijd
+import wetgeving.Basis.Kalender
 import wetgeving.APVBijlage1
 import wetgeving.APVHoofdstuk3
 import wetgeving.APVHoofdstuk4

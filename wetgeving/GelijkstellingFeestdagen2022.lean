@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.GelijkstellingFeestdagen2022.H01.Gelijkstelling
 
 /-!
 # Besluit gelijkstelling feestdagen van 8 maart 2022

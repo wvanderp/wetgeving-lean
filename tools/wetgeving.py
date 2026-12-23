@@ -115,7 +115,8 @@ def root_module(map_):
 
 
 def bibliotheek():
-    regels = [KOP, "import wetgeving.Basis.Regeling", "import wetgeving.Basis.Tijd"]
+    regels = [KOP, "import wetgeving.Basis.Regeling", "import wetgeving.Basis.Tijd",
+              "import wetgeving.Basis.Kalender"]
     regels += [f"import wetgeving.{m}" for m in regelingen()]
     return "\n".join(regels) + "\n"
 
