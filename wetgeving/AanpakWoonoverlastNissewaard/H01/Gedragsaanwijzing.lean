@@ -74,8 +74,9 @@ structure Betrokkene where
   gebruikerIngezeteneInGemeente : Bool := false
   deriving DecidableEq, Repr
 
-/-- § 3.4, naar art. 151d lid 1 Gemeentewet: gebruiker, of verhuurder aan iemand die niet als
-ingezetene is ingeschreven. Koppelpunt voor `gebruikerOfVerhuurderInZinVan151d` in APV 2:79. -/
+/-- § 3.4, naar de tekst van art. 151d lid 1 Gemeentewet van voor 2021: gebruiker, of verhuurder aan
+iemand die niet als ingezetene is ingeschreven. APV 2:79 volgt de geldende tekst van de wet, zonder die
+beperking. -/
 def par3_4_gebruiker (b : Betrokkene) : Bool :=
   b.bewoontFeitelijk || (b.geeftTegenBetalingInGebruik && !b.gebruikerIngezeteneInGemeente)
 
@@ -89,7 +90,7 @@ structure Dossier where
   geenAnderePassendeWijze : Bool
   deriving DecidableEq, Repr
 
-/-- Koppelpunt voor `andereInstrumentenZonderResultaat` in APV 2:79 lid 2: er zijn instrumenten
+/-- Koppelpunt voor APV 2:79 lid 2: er zijn instrumenten
 uit de aanpak ingezet en die hebben niet geholpen. -/
 def par3_instrumentenZonderResultaat (d : Dossier) : Bool := !d.ingezet.isEmpty && d.hinderDuurtVoort
 

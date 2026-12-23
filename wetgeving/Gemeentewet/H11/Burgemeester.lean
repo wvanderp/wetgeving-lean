@@ -2,7 +2,7 @@ import wetgeving.Basis.Tijd
 import wetgeving.Gemeentewet.H01.Gemeentebestuur
 
 /-!
-# Gemeentewet, hoofdstuk XI: de bevoegdheid van de burgemeester (art. 172, 174, 174a, 175)
+# Gemeentewet, hoofdstuk XI: de bevoegdheid van de burgemeester (art. 172, 174, 174a, 175, 177)
 
 Bron: BWBR0005416, toestand 31 januari 2024 (`BWBR0005416_2024-01-31_1.xml` uit de
 BWB-repository), geldend op de peildatum 9 februari 2024.
@@ -245,6 +245,28 @@ theorem art175_nietVanGrondwet : art175_lid1_afwijkingToegestaan .grondwet = fal
 /-- Zonder omstandigheid en zonder vrees geen noodbevel. -/
 theorem art175_vereistAanleiding (n : Bool) : art175_lid1_grondVoorBevel none false n = false := by
   cases n <;> rfl
+
+/-! ## Art. 177: machtiging van een ambtenaar van politie -/
+
+/-- De grondslag van een besluit van de burgemeester, voor zover lid 2 die uitsluit. -/
+inductive Art177_Grondslag where
+  | art151b | art154a | art172 | art172a | art172b | art174_lid2
+  /-- Art. 174a tot en met 176a. -/
+  | art174aTotEnMet176a
+  /-- Een andere grondslag, zoals een bevoegdheid uit een verordening. -/
+  | overig
+  deriving DecidableEq, Repr
+
+/-- Art. 177: de burgemeester kan een in de gemeente dienstdoende ambtenaar van politie machtigen in zijn
+naam besluiten te nemen (lid 1), maar niet voor besluiten ingevolge de artikelen van lid 2. -/
+def art177_machtigingMogelijk (g : Art177_Grondslag) (ambtenaarVanPolitieInGemeente : Bool) : Bool :=
+  ambtenaarVanPolitieInGemeente && g == .overig
+
+/-- Een bevel op grond van art. 172 lid 3 kan de politie niet namens de burgemeester geven, een bevel uit
+een verordening wel. -/
+example : art177_machtigingMogelijk .art172 true = false ∧
+    art177_machtigingMogelijk .overig true = true ∧
+    art177_machtigingMogelijk .overig false = false := by decide
 
 /-! Art. 174a lid 5 (Awb 5:25–5:28 van overeenkomstige toepassing, invordering van kosten
 bij dwangbevel) wacht op de uitwerking van Awb hoofdstuk 5. -/

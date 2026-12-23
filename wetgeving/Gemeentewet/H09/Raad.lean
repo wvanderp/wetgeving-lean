@@ -199,6 +199,12 @@ def art151c_lid5_intrekkingVerplicht (nogNoodzakelijk : Bool) : Bool := !nogNood
 
 /-! ## Art. 151d: woonoverlast -/
 
+/-- Art. 151d lid 1: tot wie de zorgplicht zich richt: wie een woning of bijbehorend erf gebruikt, of
+haar tegen betaling in gebruik geeft. In de tekst die sinds 1 januari 2021 geldt (Stb. 2020, 460) maakt
+het niet uit of de feitelijke gebruiker als ingezetene is ingeschreven. -/
+def art151d_lid1_gebruikerOfVerhuurder (gebruikt geeftTegenBetalingInGebruik : Bool) : Bool :=
+  gebruikt || geeftTegenBetalingInGebruik
+
 /-- Art. 151d lid 1: de zorgplicht die de raad bij verordening kan opleggen aan wie een woning
 of erf gebruikt of tegen betaling in gebruik geeft. Overtreding: door gedragingen in of vanuit
 de woning of het erf, of in de onmiddellijke nabijheid, ontstaat ernstige en herhaaldelijke

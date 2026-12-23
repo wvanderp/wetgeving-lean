@@ -103,10 +103,10 @@ _Gegenereerd door `tools/coverage.py`._
 | 2:73 | Gebruik van consumentenvuurwerk tijdens de jaarwisseling | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
 | 2:73a | Carbidschieten | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
 | 2:73b | Vervoeren of bij zich hebben van carbid of soortgelijke stoffen | ✅ `ApvNissewaard/H2/HelingEnVuurwerk.lean` |
-| 2:74 | Drugshandel op straat | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
-| 2:74a | Openlijk drugsgebruik | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
-| 2:74b | Verzamelingen van personen in verband met drugs | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
-| 2:74c | verblijfsverbod drugsdealers. | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
+| 2:74 | Drugshandel op straat | ✅ `ApvNissewaard/H2/Drugsoverlast.lean` |
+| 2:74a | Openlijk drugsgebruik | ✅ `ApvNissewaard/H2/Drugsoverlast.lean` |
+| 2:74b | Verzamelingen van personen in verband met drugs | ✅ `ApvNissewaard/H2/Drugsoverlast.lean` |
+| 2:74c | verblijfsverbod drugsdealers. | ✅ `ApvNissewaard/H2/Drugsoverlast.lean` |
 | 2:75 | Bestuurlijke ophouding | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 2:76 | Veiligheidsrisicogebieden | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 2:77 | Cameratoezicht op openbare plaatsen | ✅ `ApvNissewaard/H2/Burgemeester.lean` |

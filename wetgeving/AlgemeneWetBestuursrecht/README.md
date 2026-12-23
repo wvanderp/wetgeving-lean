@@ -42,7 +42,7 @@ aantal dagen. Art. 4:8, 4:19 en 6:2 zijn niet uitgewerkt: geen APV-norm gebruikt
   `last_voldoet` is het koppelpunt voor APV 2:79; art. 5:27 lid 2 gebruikt de
   [Algemene wet op het binnentreden](../AlgemeneWetOpHetBinnentreden/README.md).
 - [x] Gekoppeld via APV 6:2: 3:2 en 3:20 (`Apv.H3.art3_2_bezoeker`, `Apv.H3.art3_20_magVerwijderingsbevelGeven`).
-- [ ] Koppelen (fase 2): APV 2:79 (`Apv.H2`, vormen van de last).
+- [x] Gekoppeld: APV 2:79 (`Apv.H2.art2_79_kanLastOpleggen`, vormen van de last).
 - [x] Gekoppeld: APV 6:2 met `art5_11_toezichthouder` (`Apv.H6.art6_2_awb5_11`).
 - Bevindingen: art. 5:15 geeft een toezichthouder geen toegang tot een woning zonder toestemming; APV 6:3 is daarvoor de
   afzonderlijke grondslag. Het model van het legitimatiebewijs (art. 5:12 lid 3) staat in een

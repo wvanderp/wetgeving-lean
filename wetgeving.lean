@@ -59,6 +59,7 @@ import wetgeving.Dienstenwet
 import wetgeving.DrankgebruikNissewaard
 import wetgeving.EVRM
 import wetgeving.FloraEnFaunawet
+import wetgeving.GebiedsontzeggingNissewaard
 import wetgeving.Gebruiksbesluit
 import wetgeving.GelijkstellingFeestdagen2022
 import wetgeving.Gemeentewet
