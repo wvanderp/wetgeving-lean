@@ -31,7 +31,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
-- [x] 5:32 lid 3 → `afd3_9_voorziet`; de afzonderlijke vermelding naast de Omgevingswet is overbodig (`afd3_9_voorziet_dan_bal`). Alleen een *geëxploiteerd* terrein telt (`art3_304_incidenteel_niet`).
+- [x] 5:32 lid 3 → `afd3_9_voorziet`; gekoppeld in `Apv.H5.art5_32_lid3_afdeling3_9`, alleen voor motorsport. In de ruime lezing van "de Omgevingswet" is de afzonderlijke vermelding overbodig (`afd3_9_voorziet_dan_bal`). Alleen een *geëxploiteerd* terrein telt (`art3_304_incidenteel_niet`).
 - [x] 5:20 lid 1, 5:24 lid 4, 5:25 lid 3 en 5:30 lid 2 → `art6_1_regelsGesteld` en (5:20) `art8_1_regelsGesteld`. Bevinding: op rijkswateren valt elke activiteit onder art. 6.6 en 6.57 onder c, ook zwemmen en afmeren (`art6_1_zwemmen`); deze APV-artikelen gelden daar dus niet. Gekoppeld in `Apv.H5` (`Water.lean`).
 - [x] 5:34 verwijst niet naar het Bal. Voor de samenloop is art. 3.40d uitgewerkt (`art3_40d_aangewezen`): bedrijfsafval in de openlucht verbranden is een aangewezen activiteit, nog niet ingezameld huishoudelijk afval niet.
 - Alleen in de toelichting: 5:5 en 5:34 → vergelijk het historische regime met de peildatum, onder meer § 3.8.4 en de toepasselijke regels voor afvalverbranding.

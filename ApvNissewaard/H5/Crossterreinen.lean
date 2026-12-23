@@ -3,6 +3,7 @@ import ApvNissewaard.H1.Definities
 import wetgeving.BesluitActiviteitenLeefomgeving.H02.Zorgplicht
 import wetgeving.BesluitGeluidproduktieSportmotoren.H01.Sportmotoren
 import wetgeving.BurgerlijkWetboek.Boek5.Rechten
+import wetgeving.Omgevingswet.H04.Voorzieningen
 import wetgeving.RegelingOptischeEnGeluidssignalen2009.H01.Hulpverleningsdiensten
 import wetgeving.Zondagswet.H01.Kalender
 import wetgeving.ZuidHollandseOmgevingsverordening.H03.Stiltegebieden
@@ -49,8 +50,9 @@ structure Art5_32_Situatie where
   voertuig : Wetgeving.BesluitGeluidproduktieSportmotoren.Voertuig
   /-- APV 1:1: een kleine wagen (telt voor dit artikel niet). -/
   kleineWagen : Bool := false
-  /-- De activiteit volgens hoofdstuk 3 Bal, zoals de exploitatie van een motorsportterrein. -/
-  milieubelastend : Wetgeving.BesluitActiviteitenLeefomgeving.MbaFeiten := {}
+  /-- Art. 3.304 Bal: de exploitatie van het terrein voor motorsport; `none`: niemand exploiteert
+  het. Wat er verder op het terrein gebeurt (vee, een zwembad) raakt het crossen niet. -/
+  motorsport : Option Wetgeving.BesluitActiviteitenLeefomgeving.Art3_304_Feiten := none
   /-- Zondagswet art. 3: de grootste afstand in meters waarop het geluid hoorbaar is. -/
   hoorbaarTotMeter : Nat := 0
   /-- Zondagswet art. 4: de rit of wedstrijd is een openbare vermakelijkheid in de gewone betekenis
@@ -58,8 +60,8 @@ structure Art5_32_Situatie where
   haar kan uitzonderen. -/
   vermakelijkheid : Option Wetgeving.BesluitArt4Lid4Zondagswet.Bijeenkomst := none
   /-- Zondagswet art. 4 lid 2: de looptijd van elke verordening waarin de raad deze vermakelijkheid
-  ook na 13 uur verbiedt. Voor Nissewaard is er geen gevonden. -/
-  verordeningenNa13 : List Wetgeving.Looptijd := []
+  ook na 13 uur verbiedt. Voor Nissewaard is er geen gevonden; `[]` betekent dat er geen is. -/
+  verordeningenNa13 : List Wetgeving.Looptijd
 
 /-- Het vervoermiddel in de termen van APV 1:1. -/
 def Art5_32_Situatie.vervoermiddel (s : Art5_32_Situatie) : H1.Vervoermiddel :=
@@ -72,16 +74,22 @@ def Crosshandeling.gebruiktVoertuig : Crosshandeling → Bool
   | .voertuigMetKennelijkDoelAanwezig => false
   | _ => true
 
-/-- APV 5:32 lid 3, "de Omgevingswet": het Bal (een AMvB op grond van die wet) wijst de activiteit
-aan en stelt er regels over. Afdeling 3.9 Bal is daar een onderdeel van. **Interpretatie:** "door de
-Omgevingswet" omvat de regels krachtens die wet; anders zou de wet zelf nooit in crossen voorzien.
-Het omgevingsplan telt niet mee: dat is geen rijksregeling en de APV noemt het hier niet. -/
-def art5_32_lid3_omgevingswet (s : Art5_32_Situatie) : Bool :=
-  Wetgeving.BesluitActiviteitenLeefomgeving.art2_11_voorziet s.milieubelastend .geluidhinder
-
-/-- APV 5:32 lid 3, "afdeling 3.9 van het Besluit activiteiten leefomgeving". -/
+/-- APV 5:32 lid 3, "afdeling 3.9 van het Besluit activiteiten leefomgeving": alleen de motorsport
+van art. 3.304, niet de andere activiteiten uit die afdeling. -/
 def art5_32_lid3_afdeling3_9 (s : Art5_32_Situatie) : Bool :=
-  Wetgeving.BesluitActiviteitenLeefomgeving.afd3_9_voorziet s.milieubelastend
+  Wetgeving.BesluitActiviteitenLeefomgeving.afd3_9_voorziet { motorsport := s.motorsport }
+
+/-- APV 5:32 lid 3, "de Omgevingswet", in de **ruime lezing**: ook de regels krachtens die wet
+tellen, dus het hele Bal en het omgevingsplan. `a` zijn de feiten voor het omgevingsplan.
+
+Het model volgt deze lezing niet. Lid 3 zegt "door de Omgevingswet" en niet "bij of krachtens", en
+noemt afdeling 3.9 Bal apart. Letterlijk telt dus alleen de wet zelf. Die regelt crossen niet;
+haar algemene zorgplicht (art. 1.6 en 1.7) telt nergens in dit model als "voorzien" (zie
+`wetgeving/Omgevingswet/H04/Voorzieningen.lean`). -/
+def art5_32_lid3_omgevingswet_ruim (s : Art5_32_Situatie)
+    (a : Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten) : Bool :=
+  Wetgeving.Omgevingswet.apv5_32_voorziet Wetgeving.Omgevingswet.kapstokTelt
+    { a with mba := { motorsport := s.motorsport } }
 
 /-- APV 5:32 lid 3 met Zondagswet art. 3 en 4: de Zondagswet voorziet in de crossrit of
 -wedstrijd als het geluid op zondag op meer dan 200 meter hoorbaar is, of als het een openbare
@@ -101,10 +109,10 @@ def art5_32_lid3_sportmotoren (s : Art5_32_Situatie) : Bool :=
   Wetgeving.BesluitGeluidproduktieSportmotoren.art2_voorziet
     { voertuig := s.voertuig, gebruik := s.handeling.any Crosshandeling.gebruiktVoertuig }
 
-/-- APV 5:32 lid 3. -/
+/-- APV 5:32 lid 3, letterlijk gelezen. De Omgevingswet zelf staat er niet bij, omdat zij niets over
+crossen regelt (zie `art5_32_lid3_omgevingswet_ruim`). -/
 def art5_32_lid3_uitgezonderd (s : Art5_32_Situatie) : Bool :=
-  art5_32_lid3_omgevingswet s || art5_32_lid3_afdeling3_9 s || art5_32_lid3_zondagswet s ||
-    art5_32_lid3_sportmotoren s
+  art5_32_lid3_afdeling3_9 s || art5_32_lid3_zondagswet s || art5_32_lid3_sportmotoren s
 
 /-- APV 5:32 leden 1–3. -/
 def art5_32_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_32_Situatie) : Bool :=
@@ -113,11 +121,13 @@ def art5_32_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_32_Situa
       decide (H1.art1_1_bromfiets s.vervoermiddel)) &&
     s.handeling.isSome && !aangewezenOp besluiten s.locatie s.dag && !art5_32_lid3_uitgezonderd s
 
-/-- De afzonderlijke vermelding van afdeling 3.9 Bal in lid 3 voegt niets toe aan "de
-Omgevingswet". -/
+/-- In de ruime lezing voegt de afzonderlijke vermelding van afdeling 3.9 Bal niets toe. Ook dat
+pleit voor de letterlijke lezing. -/
 theorem art5_32_lid3_afdeling3_9_overbodig (s : Art5_32_Situatie)
-    (h : art5_32_lid3_afdeling3_9 s = true) : art5_32_lid3_omgevingswet s = true :=
-  Wetgeving.BesluitActiviteitenLeefomgeving.afd3_9_voorziet_dan_bal _ h
+    (a : Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten)
+    (h : art5_32_lid3_afdeling3_9 s = true) : art5_32_lid3_omgevingswet_ruim s a = true := by
+  simp only [art5_32_lid3_afdeling3_9] at h
+  simp [art5_32_lid3_omgevingswet_ruim, Wetgeving.Omgevingswet.apv5_32_voorziet, h]
 
 /-- **Wat er van het verbod overblijft.** Met een crossmotor zonder kenteken is rijden nooit een
 overtreding van 5:32: het Besluit geluidproduktie sportmotoren voorziet dan altijd. -/
@@ -132,14 +142,13 @@ theorem art5_32_crossmotor_zonder_kenteken (b : List Aanwijzingsbesluit) (s : Ar
 12.00 uur, hoorbaar tot 300 meter. -/
 def art5_32_voorbeeldWeiland : Art5_32_Situatie :=
   { locatie := "weiland", dag := peildatum.nr, minuut := hm 12 0
-    handeling := some .ritHouden, hoorbaarTotMeter := 300
+    handeling := some .ritHouden, hoorbaarTotMeter := 300, verordeningenNa13 := []
     voertuig :=
       { Wetgeving.BesluitGeluidproduktieSportmotoren.voorbeeldCrossmotor with kenteken := true } }
 
 /-- Iemand exploiteert het terrein voor de motorsport (art. 3.304 Bal). -/
-def motorsportterrein : Wetgeving.BesluitActiviteitenLeefomgeving.MbaFeiten :=
-  { motorsport := some
-      { exploiteertTerreinOfGebouw := true, sportenOfRecreerenGemotoriseerd := true } }
+def motorsportterrein : Wetgeving.BesluitActiviteitenLeefomgeving.Art3_304_Feiten :=
+  { exploiteertTerreinOfGebouw := true, sportenOfRecreerenGemotoriseerd := true }
 
 /-- Geen van de regelingen voorziet: het verbod geldt. Zonder kenteken, op zondag 11 februari of op
 een geëxploiteerd motorsportterrein wijkt het. Alleen aanwezig zijn met de kentekenloze motor
@@ -153,8 +162,15 @@ example :
     art5_32_overtreding []
       { zonderKenteken with handeling := some .voertuigMetKennelijkDoelAanwezig } = true ∧
     art5_32_overtreding [] { s with dag := s.dag + 2 } = false ∧
-    art5_32_overtreding [] { s with milieubelastend := motorsportterrein } = false := by
+    art5_32_overtreding [] { s with motorsport := some motorsportterrein } = false := by
   decide +kernel
+
+/-- De lezingen verschillen op een open terrein dat niemand exploiteert: ruim gelezen voorziet het
+omgevingsplan in het geluid en wijkt 5:32, letterlijk gelezen blijft het verbod gelden. -/
+example :
+    art5_32_lid3_omgevingswet_ruim art5_32_voorbeeldWeiland
+      { plaats := .openErfOfTerrein, milieubelastend := true } = true ∧
+    art5_32_lid3_uitgezonderd art5_32_voorbeeldWeiland = false := by decide +kernel
 
 /-- Een crosswedstrijd als openbare vermakelijkheid, zondagmiddag om 14.00 uur en op meer dan 200
 meter niet hoorbaar: de Zondagswet voorziet alleen als een geldende verordening haar dan verbiedt.
@@ -169,7 +185,7 @@ example :
   decide +kernel
 
 /-- Op zondagochtend voorziet de Zondagswet in de wedstrijd als vermakelijkheid. De AMvB zondert
-haar alleen uit als zij in een besloten ruimte is en de verheffing van het publiek ten doel heeft. -/
+haar alleen uit als zij in een besloten ruimte is en verheffing van het publiek ten doel heeft. -/
 example :
     let s := { art5_32_voorbeeldWeiland with
       dag := peildatum.nr + 2, minuut := hm 11 0, hoorbaarTotMeter := 100

@@ -10,6 +10,13 @@ werken en regelingen:
 
 * 5:24 lid 4 en 5:25 lid 3: alleen bij een *waterstaatswerk*; Omgevingswet, provincie en waterschap;
 * 5:20 lid 1 (weg of waterstaatswerk) en 5:30 lid 2: Omgevingswet en provincie, geen waterschap.
+
+Het omgevingsplan telt mee bij 5:25 en 5:30 (`planVoorzietOpWater`), niet bij 5:20 en de eerste
+route van 5:24. Die twee vragen om een *beperkingengebiedactiviteit*, dus om een aangewezen
+beperkingengebied bij het werk. Het Rijk, de provincie en het waterschap wijzen die aan. Hoofdstuk
+22 van het omgevingsplan (tekst van Stb. 2020, 400) noemt geen beperkingengebied; de lokale plandelen
+zijn daarop niet nagezocht. 5:25 en 5:30 gaan ook over andere situaties waarin krachtens de
+Omgevingswet is voorzien.
 -/
 
 namespace Apv
