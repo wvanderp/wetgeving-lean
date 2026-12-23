@@ -7,6 +7,7 @@ import ApvNissewaard.H2.OpenbareOrde
 import ApvNissewaard.H2.OpenbarePlaats
 import ApvNissewaard.H2.Evenementen
 import ApvNissewaard.H2.OpenbareInrichtingen
+import ApvNissewaard.H2.Aanwijzing
 import ApvNissewaard.H2.AlcoholEnKansspelen
 import ApvNissewaard.H2.Nachtverblijf
 import ApvNissewaard.H2.Sluitingsbevelen

@@ -1,4 +1,7 @@
+import ApvNissewaard.H2.Aanwijzing
 import ApvNissewaard.H2.Lokaal
+import ApvNissewaard.H2.Werkdagen
+import wetgeving.Politiewet2012.H01.Politie
 import wetgeving.WetOpenbareManifestaties.H02.Kennisgeving
 
 /-!
@@ -10,17 +13,23 @@ vervallen).
 Het interessantste artikel is **2:3** (kennisgeving van een betoging): ten minste 48 uur van
 tevoren, met een weekendregel in lid 4. We bewijzen dat de letterlijke lezing van lid 4 **niet
 monotoon** is: een latere betoging kan een vroegere uiterste kennisgevingstermijn hebben.
+
+Weekdagen, feestdagen en werkdagen komen uit de Algemene termijnenwet, de soorten manifestaties uit
+de Wet openbare manifestaties (Wom) en de ambtenaar van politie uit de Politiewet 2012.
 -/
 
 namespace Apv.H2
 
 open Apv
+open Wetgeving.WetOpenbareManifestaties (Manifestatie)
+open Wetgeving.Politiewet2012 (Aanstelling)
 
 /-! ## APV 2:1 Samenscholing en ongeregeldheden -/
 
-/-- De feiten die 2:1 gebruikt. -/
+/-- De feiten die 2:1 leden 1 en 3 gebruiken. De drie gedragingen zijn open normen ("onnodig",
+"uitdagend"). -/
 structure Art2_1_Situatie where
-  plaats : Plaats
+  plaats : H1.Plaats
   /-- Lid 1: deelnemen aan een samenscholing. -/
   samenscholing : Bool := false
   /-- Lid 1: onnodig opdringen. -/
@@ -31,41 +40,67 @@ structure Art2_1_Situatie where
   afgezet : Bool := false
   /-- Lid 4: ontheffing van de burgemeester van het verbod in lid 3. -/
   ontheffing : Bool := false
-  /-- Lid 5: het gaat om een betoging, vergadering of samenkomst in de zin van de Wom. -/
-  womManifestatie : Bool := false
+  /-- Lid 5: de manifestatie in de zin van de Wom waar het om gaat, als die er is. -/
+  manifestatie : Option Manifestatie := none
   deriving DecidableEq, Repr
+
+/-- APV 2:1 lid 5: betogingen, vergaderingen en godsdienstige en levensbeschouwelijke samenkomsten.
+Dat zijn precies de drie soorten manifestatie van de Wom. -/
+def art2_1_lid5_uitgezonderd (m : Option Manifestatie) : Bool := m.isSome
 
 /-- APV 2:1 lid 1 (met lid 5): verboden gedrag op een openbare plaats. -/
 def art2_1_lid1_verboden (s : Art2_1_Situatie) : Prop :=
-  overtreding (s.plaats.openbaar ∧ (s.samenscholing ∨ s.opdringen ∨ s.uitdagend))
-    s.womManifestatie
+  overtreding (H1.art1_1_openbarePlaats s.plaats ∧ (s.samenscholing ∨ s.opdringen ∨ s.uitdagend))
+    (art2_1_lid5_uitgezonderd s.manifestatie)
 
 /-- APV 2:1 lid 3 (met lid 4 en 5): zich bevinden op een afgezette openbare plaats, zonder
 ontheffing. -/
 def art2_1_lid3_verboden (s : Art2_1_Situatie) : Prop :=
-  overtreding (s.plaats.openbaar ∧ s.afgezet) (s.ontheffing ∨ s.womManifestatie)
+  overtreding (H1.art1_1_openbarePlaats s.plaats ∧ s.afgezet)
+    (s.ontheffing ∨ art2_1_lid5_uitgezonderd s.manifestatie)
 
 instance : DecidablePred art2_1_lid1_verboden := fun s => by
   unfold art2_1_lid1_verboden; infer_instance
 instance : DecidablePred art2_1_lid3_verboden := fun s => by
   unfold art2_1_lid3_verboden; infer_instance
 
-/-- APV 2:1 lid 2: wie op een openbare plaats bij een voorval, toeloop of samenscholing
-aanwezig is, moet een politiebevel tot doorlopen opvolgen. -/
-def art2_1_lid2_bevelPlicht (openbaar voorval toeloop samenscholing
-    politiebevel womManifestatie : Bool) : Bool :=
-  openbaar && (voorval || toeloop || samenscholing) && politiebevel && !womManifestatie
+/-- APV 2:1 lid 2 a–c: waarbij iemand aanwezig is. -/
+inductive Art2_1_Aanleiding where
+  /-- a: een voorval waardoor ongeregeldheden ontstaan of dreigen. -/
+  | voorval
+  /-- b: een gebeurtenis die een toeloop veroorzaakt waardoor ongeregeldheden ontstaan. -/
+  | toeloop
+  /-- c. -/
+  | samenscholing
+  deriving DecidableEq, Repr
+
+/-- APV 2:1 lid 2: wie op een openbare plaats bij een voorval, toeloop of samenscholing aanwezig is,
+moet het bevel van een ambtenaar van politie (Politiewet 2012 art. 2) opvolgen. `bevelVan`: de
+aanstelling van wie het bevel geeft. -/
+def art2_1_lid2_bevelPlicht (p : H1.Plaats) (aanleiding : Option Art2_1_Aanleiding)
+    (bevelVan : Option Aanstelling) (m : Option Manifestatie) : Bool :=
+  decide (H1.art1_1_openbarePlaats p) && aanleiding.isSome &&
+    bevelVan.any Wetgeving.Politiewet2012.art2_ambtenaarVanPolitie && !art2_1_lid5_uitgezonderd m
+
+/-- Een bevel van een politieambtenaar bij een samenscholing moet worden opgevolgd, dat van een
+gemeentelijke handhaver zonder politieaanstelling niet, en bij een betoging geldt het artikel niet. -/
+example :
+    let p := H1.voorbeeldPlantsoen
+    art2_1_lid2_bevelPlicht p (some .samenscholing) (some (.politie .politietaak)) none = true ∧
+    art2_1_lid2_bevelPlicht p (some .samenscholing) (some .geen) none = false ∧
+    art2_1_lid2_bevelPlicht p (some .samenscholing) (some (.politie .politietaak))
+      (some .betoging) = false := by decide
 
 /-- APV 2:1 lid 5: het artikel geldt niet voor manifestaties in de zin van de Wom. -/
-theorem art2_1_lid5_wom (s : Art2_1_Situatie) (h : s.womManifestatie = true) :
+theorem art2_1_lid5_wom (s : Art2_1_Situatie) (m : Manifestatie) (h : s.manifestatie = some m) :
     ¬ art2_1_lid1_verboden s ∧ ¬ art2_1_lid3_verboden s := by
-  simp [art2_1_lid1_verboden, art2_1_lid3_verboden, overtreding, h]
+  simp [art2_1_lid1_verboden, art2_1_lid3_verboden, art2_1_lid5_uitgezonderd, overtreding, h]
 
 /-- APV 2:1 lid 4: de ontheffing werkt alleen voor lid 3, niet voor lid 1. Wie met ontheffing
 een afgezette plaats betreedt en daar aan een samenscholing deelneemt, overtreedt lid 1 nog. -/
 theorem art2_1_lid4_ontheffing_alleen_lid3 :
     ∃ s, s.ontheffing = true ∧ ¬ art2_1_lid3_verboden s ∧ art2_1_lid1_verboden s :=
-  ⟨{ plaats := {}, samenscholing := true, afgezet := true, ontheffing := true },
+  ⟨{ plaats := H1.voorbeeldPlantsoen, samenscholing := true, afgezet := true, ontheffing := true },
     rfl, by decide, by decide⟩
 
 /-! ## APV 2:3 Kennisgeving betogingen op openbare plaatsen
@@ -77,7 +112,9 @@ als: het **uiterste** tijdstip volgens lid 1 (48 uur vóór de betoging). Valt d
 genoemde venster, dan wordt de termijn "uiterlijk op de werkdag die aan de dag van dat
 tijdstip voorafgaat vóór 12.00 uur", in minuten: uiterlijk 11.59 uur.
 
-"Na 12.00 uur" lezen we strikt (12.00 uur zelf valt er niet onder).
+"Na 12.00 uur" lezen we strikt (12.00 uur zelf valt er niet onder). Feestdagen zijn die van art. 3
+lid 1 van de Algemene termijnenwet. De "werkdag" telt volgens `Werkdagen.lean`; daar zijn ook Goede
+Vrijdag en de gelijkgestelde dagen geen werkdag, hoewel lid 4 die niet als feestdag noemt.
 -/
 
 /-- APV 2:3 lid 1: minimaal 48 uren vóór de betoging (in minuten). -/
@@ -87,44 +124,50 @@ open Wetgeving.WetOpenbareManifestaties in
 /-- APV 2:3 lid 1: kennisgeving voor een betoging of samenkomst op een openbare plaats.
 Voor een reeks die onder Wom art. 3 lid 2 valt, dekt een geldige kennisgeving van die reeks
 de afzonderlijke samenkomsten. -/
-def art2_3_lid1_kennisgevingVereist (p : Plaats) (soort : Manifestatie)
+def art2_3_lid1_kennisgevingVereist (p : H1.Plaats) (soort : Manifestatie)
     (regelmatigOpVoorafBepaalbareTijdstippen kwalificerendGenootschap
     geldigeKennisgevingVoorReeks : Bool) : Bool :=
-  (art4_lid1_bereik p.openbaar soort && decide (soort = .betoging)) ||
-    (art3_lid1_bereik p.openbaar soort &&
-      !(art3_lid2_eenmaligVoldoende p.openbaar soort regelmatigOpVoorafBepaalbareTijdstippen
+  let openbaar := decide (H1.art1_1_openbarePlaats p)
+  (art4_lid1_bereik openbaar soort && decide (soort = .betoging)) ||
+    (art3_lid1_bereik openbaar soort &&
+      !(art3_lid2_eenmaligVoldoende openbaar soort regelmatigOpVoorafBepaalbareTijdstippen
         kwalificerendGenootschap && geldigeKennisgevingVoorReeks))
 
-example : art2_3_lid1_kennisgevingVereist {} .betoging true true true = true ∧
-    art2_3_lid1_kennisgevingVereist {} .vergadering false false false = false ∧
-    art2_3_lid1_kennisgevingVereist {} .godsdienstigeOfLevensbeschouwelijkeSamenkomst
+example :
+    let p := H1.voorbeeldPlantsoen
+    art2_3_lid1_kennisgevingVereist p .betoging true true true = true ∧
+    art2_3_lid1_kennisgevingVereist p .vergadering false false false = false ∧
+    art2_3_lid1_kennisgevingVereist p .godsdienstigeOfLevensbeschouwelijkeSamenkomst
       true true false = true ∧
-    art2_3_lid1_kennisgevingVereist {} .godsdienstigeOfLevensbeschouwelijkeSamenkomst
-      true true true = false := by
+    art2_3_lid1_kennisgevingVereist p .godsdienstigeOfLevensbeschouwelijkeSamenkomst
+      true true true = false ∧
+    art2_3_lid1_kennisgevingVereist {} .betoging false false false = false := by
   decide
 
-/-- APV 2:3 lid 4: valt tijdstip `k` in het "bijzondere" venster (vrijdag na 12.00 uur,
-zaterdag, zondag of feestdag)? -/
-def art2_3_lid4_bijzonder (f : Feestdagen) (k : Tijdstip) : Bool :=
-  (weekdagIndex k.dag == 4 && 12 * 60 < k.minuut) || 5 ≤ weekdagIndex k.dag || f k.dag
+/-- APV 2:3 lid 4: valt moment `k` in het "bijzondere" venster (vrijdag na 12.00 uur,
+zaterdag, zondag of algemeen erkende feestdag)? -/
+def art2_3_lid4_bijzonder (k : Moment) : Bool :=
+  (k.weekdag == .vrijdag && hm 12 0 < k.minuut) || k.weekdag.isWeekend ||
+    Wetgeving.AlgemeneTermijnenwet.isFeestdag k.dag
 
-/-- APV 2:3 lid 1 en 4: het laatste tijdstip (inclusief) waarop de kennisgeving voor een
-betoging op tijdstip `t` gedaan kan worden. `none` als er geen is (de betoging ligt te dicht
-bij het begin van de telling of er is geen voorafgaande werkdag). -/
-def art2_3_uitersteKennisgeving (f : Feestdagen) (t : Tijdstip) : Option Tijdstip :=
-  if t < art2_3_lid1_voorloop then none
+/-- APV 2:3 lid 1 en 4: het laatste moment (inclusief) waarop de kennisgeving voor een
+betoging op moment `t` gedaan kan worden. `none` als er geen is (alleen aan het begin van de
+jaartelling). -/
+def art2_3_uitersteKennisgeving (t : Moment) : Option Moment :=
+  if t.tijdstip < art2_3_lid1_voorloop then none
   else
-    let k := t - art2_3_lid1_voorloop
-    if art2_3_lid4_bijzonder f k then (vorigeWerkdag f k.dag).map (fun d => op d 11 59)
+    let k := Moment.vanTijdstip (t.tijdstip - art2_3_lid1_voorloop)
+    if art2_3_lid4_bijzonder k then
+      (Wetgeving.AlgemeneTermijnenwet.vorigeWerkdag k.dag).map fun d => ⟨d, hm 11 59, by decide⟩
     else some k
 
-/-- Een kennisgeving op tijdstip `s` voor een betoging op tijdstip `t` is tijdig. -/
-def art2_3_tijdig (f : Feestdagen) (t s : Tijdstip) : Prop :=
-  match art2_3_uitersteKennisgeving f t with
-  | some u => s ≤ u
+/-- Een kennisgeving op moment `s` voor een betoging op moment `t` is tijdig. -/
+def art2_3_tijdig (t s : Moment) : Prop :=
+  match art2_3_uitersteKennisgeving t with
+  | some u => s.tijdstip ≤ u.tijdstip
   | none => False
 
-instance (f : Feestdagen) (t s : Tijdstip) : Decidable (art2_3_tijdig f t s) := by
+instance (t s : Moment) : Decidable (art2_3_tijdig t s) := by
   unfold art2_3_tijdig; split <;> infer_instance
 
 /-- APV 2:3 lid 2: de verplichte inhoud van een kennisgeving. Route en samenstelling
@@ -149,86 +192,92 @@ def art2_3_lid2_volledig (k : Art2_3_Kennisgeving) : Bool :=
 
 /-- APV 2:3 leden 1 en 5: schriftelijke kennisgeving aan de burgemeester. Een afwijking
 dekt de termijn, met behoud van de eis van kennisgeving vóór de openbare aankondiging. -/
-def art2_3_lid1_nageleefd (f : Feestdagen) (betoging kennisgeving : Tijdstip)
-    (aankondiging : Option Tijdstip) (schriftelijkAanBurgemeester
+def art2_3_lid1_nageleefd (betoging kennisgeving : Moment)
+    (aankondiging : Option Moment) (schriftelijkAanBurgemeester
     afwijkingOpVerzoekWegensBijzondereOmstandigheden : Prop) : Prop :=
-  schriftelijkAanBurgemeester ∧ (∀ t, aankondiging = some t → kennisgeving < t) ∧
-    (art2_3_tijdig f betoging kennisgeving ∨ afwijkingOpVerzoekWegensBijzondereOmstandigheden)
+  schriftelijkAanBurgemeester ∧
+    (∀ t, aankondiging = some t → kennisgeving.tijdstip < t.tijdstip) ∧
+    (art2_3_tijdig betoging kennisgeving ∨ afwijkingOpVerzoekWegensBijzondereOmstandigheden)
 
 /-- APV 2:3 lid 3: het bewijs bevat het werkelijke tijdstip van kennisgeving. -/
-def art2_3_lid3_nageleefd (kennisgeving : Tijdstip) (bewijsOntvangen : Option Tijdstip) : Prop :=
+def art2_3_lid3_nageleefd (kennisgeving : Moment) (bewijsOntvangen : Option Moment) : Prop :=
   bewijsOntvangen = some kennisgeving
 
 /-! ### Stellingen over 2:3 -/
 
 /-- APV 2:3 lid 4 maakt de termijn nooit **later** dan lid 1: de uiterste kennisgeving ligt
 altijd ten minste 48 uur vóór de betoging. -/
-theorem art2_3_lid4_nooit_later (f : Feestdagen) (t u : Nat)
-    (h : art2_3_uitersteKennisgeving f t = some u) : u + art2_3_lid1_voorloop ≤ t := by
+theorem art2_3_lid4_nooit_later (t u : Moment)
+    (h : art2_3_uitersteKennisgeving t = some u) :
+    u.tijdstip + art2_3_lid1_voorloop ≤ t.tijdstip := by
   unfold art2_3_uitersteKennisgeving at h
   split at h
   · cases h
   · rename_i hlt
+    generalize t.tijdstip = n at *
     simp only at h
     split at h
-    · cases hw : vorigeWerkdag f (Tijdstip.dag (t - art2_3_lid1_voorloop)) 14 with
-      | none => simp [hw] at h
-      | some d =>
-        simp [hw] at h
-        have hd := vorigeWerkdag_lt f _ _ _ hw
-        subst h
-        simp only [Tijdstip.dag, op, dagBegin, hm, art2_3_lid1_voorloop] at *
+    · obtain ⟨d, hd, rfl⟩ := Option.map_eq_some_iff.1 h
+      have hd := vorigeWerkdag_eerder _ _ hd
+      have key : ∀ d n : Nat, ¬ n < 2880 → d < (n - 2880) / 1440 → d * 1440 + 719 + 2880 ≤ n := by
         omega
-    · simp only [Option.some.injEq] at h
-      have h2 : t - art2_3_lid1_voorloop = u := h
-      have h3 : ¬ t < art2_3_lid1_voorloop := hlt
-      simp only [art2_3_lid1_voorloop] at *; omega
+      exact key d n hlt hd
+    · cases h
+      rw [Moment.tijdstip_vanTijdstip]
+      exact Nat.le_of_eq (Nat.sub_add_cancel (Nat.not_lt.1 hlt))
 
-/-- Voorbeeld (zonder feestdagen): een betoging op maandag (dag 7) om 10.00 uur. 48 uur
-eerder is zaterdag 10.00 uur, dus geldt lid 4: uiterlijk vrijdag (dag 4) 11.59 uur. -/
-example : art2_3_uitersteKennisgeving geenFeestdagen (op 7 10 0) = some (op 4 11 59) := by
-  decide
+/-- Voor de voorbeelden: datum en kloktijd van de uiterste kennisgeving. -/
+def art2_3_uiterlijk (t : Moment) : Option (Datum × Nat) :=
+  (art2_3_uitersteKennisgeving t).map fun m => (m.datum, m.minuut)
 
-/-- Een betoging op woensdag (dag 2) 15.00 uur: gewoon maandag 15.00 uur. -/
-example : art2_3_uitersteKennisgeving geenFeestdagen (op 2 15 0) = some (op 0 15 0) := by
-  decide
+/-- Een betoging op maandag 12 februari 2024 om 10.00 uur. 48 uur eerder is zaterdag 10.00 uur, dus
+geldt lid 4: uiterlijk vrijdag 9 februari 11.59 uur. Voor woensdag 14 februari 15.00 uur geldt gewoon
+maandag 15.00 uur. -/
+example : art2_3_uiterlijk (.op ⟨2024, 2, 12⟩ 10 0) = some (⟨2024, 2, 9⟩, hm 11 59) ∧
+    art2_3_uiterlijk (.op ⟨2024, 2, 14⟩ 15 0) = some (⟨2024, 2, 12⟩, hm 15 0) := by
+  decide +kernel
 
-/-- **Bevinding: lid 4 is niet monotoon.** Een betoging op zondag 11.00 uur moet uiterlijk
-vrijdag 11.00 uur gemeld zijn (48 uur; vrijdag vóór 12.00 uur valt niet onder lid 4). Een
-betoging **twee uur later**, zondag 13.00 uur, valt wel onder lid 4 ("vrijdag na 12.00 uur"),
+/-- **Bevinding: lid 4 is niet monotoon.** Een betoging op zondag 11 februari 2024 om 11.00 uur moet
+uiterlijk vrijdag 11.00 uur gemeld zijn (48 uur; vrijdag vóór 12.00 uur valt niet onder lid 4). Een
+betoging **twee uur later**, om 13.00 uur, valt wel onder lid 4 ("vrijdag na 12.00 uur"),
 en "de werkdag die aan die dag voorafgaat" is dan **donderdag**: uiterlijk donderdag 11.59 uur.
 Wie vrijdag 11.00 uur meldt, is op tijd voor de vroege betoging en te laat voor de latere. -/
 theorem art2_3_lid4_niet_monotoon :
-    ∃ t₁ t₂ s, t₁ < t₂ ∧ art2_3_tijdig geenFeestdagen t₁ s ∧ ¬ art2_3_tijdig geenFeestdagen t₂ s :=
-  ⟨op 6 11 0, op 6 13 0, op 4 11 0, by decide, by decide, by decide⟩
+    ∃ t₁ t₂ s : Moment, t₁.tijdstip < t₂.tijdstip ∧ art2_3_tijdig t₁ s ∧ ¬ art2_3_tijdig t₂ s :=
+  ⟨.op ⟨2024, 2, 11⟩ 11 0, .op ⟨2024, 2, 11⟩ 13 0, .op ⟨2024, 2, 9⟩ 11 0,
+    by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Het sprongeffect is een volle dag: voor zondag 13.00 uur is de termijn donderdag 11.59 uur,
 terwijl het voor zaterdag 13.00 uur (48 uur eerder: donderdag 13.00) gewoon donderdag
 13.00 uur is. Een betoging een dag later moet dus eerder gemeld worden. -/
-example : art2_3_uitersteKennisgeving geenFeestdagen (op 6 13 0) = some (op 3 11 59) ∧
-    art2_3_uitersteKennisgeving geenFeestdagen (op 5 13 0) = some (op 3 13 0) := by
-  decide
+example : art2_3_uiterlijk (.op ⟨2024, 2, 11⟩ 13 0) = some (⟨2024, 2, 8⟩, hm 11 59) ∧
+    art2_3_uiterlijk (.op ⟨2024, 2, 10⟩ 13 0) = some (⟨2024, 2, 8⟩, hm 13 0) := by
+  decide +kernel
 
-/-- Met een feestdag: is dinsdag (dag 1) een feestdag, dan moet voor een betoging op
-donderdag (dag 3) 09.00 uur uiterlijk maandag (dag 0) 11.59 uur gemeld worden. -/
-example : art2_3_uitersteKennisgeving (fun d => d == 1) (op 3 9 0) = some (op 0 11 59) := by
-  decide
+/-- Met een feestdag: 48 uur voor zaterdag 11 mei 2024 om 09.00 uur is Hemelvaartsdag. De
+kennisgeving moet dan uiterlijk woensdag 8 mei 11.59 uur binnen zijn. -/
+example : art2_3_uiterlijk (.op ⟨2024, 5, 11⟩ 9 0) = some (⟨2024, 5, 8⟩, hm 11 59) := by
+  decide +kernel
 
 /-! ## APV 2:6 Beperking verspreiden geschreven of gedrukte stukken of afbeeldingen -/
 
 /-- APV 2:6: verspreiden of openlijk aanbieden op een door het college aangewezen openbare
-plaats is verboden (lid 1), tenzij huis-aan-huis (lid 2) of met ontheffing (lid 3). -/
-def art2_6_verboden (aangewezen : Aanwijzing) (p : Plaats)
-    (verspreiden huisAanHuis ontheffing : Bool) : Prop :=
-  overtreding (p.openbaar ∧ aangewezen p ∧ verspreiden) (huisAanHuis ∨ ontheffing)
+plaats is verboden (lid 1), tenzij huis-aan-huis (lid 2) of met ontheffing (lid 3). Een
+aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten van het college zijn daarom
+invoer. -/
+def art2_6_verboden (besluiten : List H5.Aanwijzingsbesluit) (p : H1.Plaats) (l : H5.Locatie)
+    (d : Dag) (verspreiden huisAanHuis ontheffing : Bool) : Prop :=
+  overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .college besluiten l d ∧ verspreiden)
+    (huisAanHuis ∨ ontheffing)
 
-instance (a : Aanwijzing) (p : Plaats) (v h o : Bool) : Decidable (art2_6_verboden a p v h o) := by
+instance (b : List H5.Aanwijzingsbesluit) (p : H1.Plaats) (l : H5.Locatie) (d : Dag)
+    (v h o : Bool) : Decidable (art2_6_verboden b p l d v h o) := by
   unfold art2_6_verboden; infer_instance
 
 /-- Zonder aanwijzing door het college is 2:6 nergens van toepassing. -/
-theorem art2_6_zonder_aanwijzing (p : Plaats) (v h o : Bool) :
-    ¬ art2_6_verboden geenAanwijzing p v h o := by
-  simp [art2_6_verboden, overtreding, geenAanwijzing]
+theorem art2_6_zonder_aanwijzing (p : H1.Plaats) (l : H5.Locatie) (d : Dag) (v h o : Bool) :
+    ¬ art2_6_verboden [] p l d v h o := by
+  simp [art2_6_verboden, overtreding, aangewezenDoor]
 
 /-! ## APV 2:9 Vertoningen op openbare plaatsen
 
@@ -267,9 +316,22 @@ inductive Art2_9_Optreden where
   deriving DecidableEq, Repr
 
 /-- APV 2:9: optreden op een door de burgemeester aangewezen openbare plaats zonder
-ontheffing (lid 2). -/
-def art2_9_verboden (aangewezen : Aanwijzing) (p : Plaats) (_o : Art2_9_Optreden)
-    (ontheffing : Bool) : Prop :=
-  overtreding (p.openbaar ∧ aangewezen p) ontheffing
+ontheffing (lid 2). Een aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten zijn
+invoer. -/
+def art2_9_verboden (besluiten : List H5.Aanwijzingsbesluit) (p : H1.Plaats) (l : H5.Locatie)
+    (d : Dag) (_o : Art2_9_Optreden) (ontheffing : Bool) : Prop :=
+  overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .burgemeester besluiten l d) ontheffing
+
+/-- Zonder aanwijzing is optreden vrij. -/
+theorem art2_9_zonder_aanwijzing (p : H1.Plaats) (l : H5.Locatie) (d : Dag) (o : Art2_9_Optreden)
+    (b : Bool) : ¬ art2_9_verboden [] p l d o b := by
+  simp [art2_9_verboden, overtreding, aangewezenDoor]
+
+/-- Een straatartiest op een aangewezen plein: verboden zonder ontheffing. -/
+example :
+    let a := art2_9_verboden [voorbeeldAanwijzing] H1.voorbeeldPlantsoen "Raadhuislaan" peildatum.nr
+      .straatartiest
+    a false ∧ ¬ a true := by
+  simp only [art2_9_verboden, overtreding]; decide +kernel
 
 end Apv.H2
