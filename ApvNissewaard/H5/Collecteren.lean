@@ -1,4 +1,6 @@
 import ApvNissewaard.H5.Gemeenschappelijk
+import wetgeving.BurgerlijkWetboek.Boek2.Rechtspersonen
+import wetgeving.CollecteroosterCBF
 
 /-!
 # Hoofdstuk 5, afdeling 2 — Collecteren (art. 5:13)
@@ -29,15 +31,19 @@ structure Art5_13_Inzameling where
   vergunning : Bool
   /-- Lid 3 onder a: in besloten kring. -/
   beslotenKring : Bool
-  /-- Lid 3 onder b: collectieplaninstelling op het rooster die geld of goederen verzamelt
-  in de haar toegewezen periode. -/
-  cbfRoosterEnPeriode : Bool
-  /-- Lid 3 onder c: een in Nissewaard gevestigde vereniging/stichting met een doel van
-  algemeen belang blijkend uit statuten en activiteiten, die geld of goederen verzamelt
-  in een collectevrije periode. -/
-  lokaalAlgemeenNutCollectevrij : Bool
+  /-- Lid 3 onder b en c: het gaat om geld of goederen (niet om leden- of donateurswerving). -/
+  geldOfGoederen : Bool := true
+  /-- Lid 3 onder b: de naam van de instelling, zoals op het rooster van het CBF. -/
+  instelling : String := ""
+  /-- Lid 3 onder c: de vereniging of stichting. -/
+  organisatie : Option Wetgeving.BurgerlijkWetboek.Organisatie := none
+  /-- Lid 3 onder c: het statutaire doel is van algemeen belang (open norm). -/
+  doelAlgemeenBelang : Bool := false
+  /-- Lid 3 onder c: ook de activiteiten streven dat doel na ("krachtens statuten en
+  activiteiten"; feit). -/
+  activiteitenVolgenDoel : Bool := false
   /-- Lid 3 onder c: dag van de melding bij de gemeente, als er gemeld is. -/
-  meldingsdag : Option Dag
+  meldingsdag : Option Dag := none
   /-- De dag van de inzameling. -/
   inzameldag : Dag
   deriving Repr
@@ -53,10 +59,29 @@ def art5_13_lid3c_tijdigGemeld (i : Art5_13_Inzameling) : Bool :=
   | some d => decide (d + 10 ≤ i.inzameldag)
   | none => false
 
+/-- APV 5:13 lid 3 onder b: de instelling zamelt in tijdens de periode die het CBF haar op het
+landelijke collecterooster heeft toegewezen. -/
+def art5_13_lid3b_cbf (i : Art5_13_Inzameling) : Bool :=
+  i.geldOfGoederen &&
+    Wetgeving.CollecteroosterCBF.toegewezen i.instelling (Wetgeving.Kalender.datumVan i.inzameldag)
+
+/-- APV 5:13 lid 3 onder c: een collectevrije periode, dus zonder landelijke collecte op het
+CBF-rooster. Alleen het rooster van 2024 is uitgewerkt; daarbuiten is de vrijstelling hier niet
+vast te stellen en geldt zij niet. -/
+def art5_13_lid3c_collectevrij (i : Art5_13_Inzameling) : Bool :=
+  Wetgeving.CollecteroosterCBF.collectevrij (Wetgeving.Kalender.datumVan i.inzameldag) == some true
+
+/-- APV 5:13 lid 3 onder c, zonder de melding: een vereniging of stichting (BW Boek 2) met
+statutaire
+zetel in Nissewaard en een doel van algemeen belang, in een collectevrije periode. -/
+def art5_13_lid3c_lokaal (i : Art5_13_Inzameling) : Bool :=
+  i.geldOfGoederen && i.activiteitenVolgenDoel && art5_13_lid3c_collectevrij i &&
+    i.organisatie.any (Wetgeving.BurgerlijkWetboek.statutairAlgemeenBelangIn "Nissewaard"
+      fun _ => i.doelAlgemeenBelang)
+
 /-- APV 5:13 lid 3: vrijgestelde inzamelingen. -/
 def art5_13_lid3_vrijgesteld (i : Art5_13_Inzameling) : Bool :=
-  i.beslotenKring || i.cbfRoosterEnPeriode ||
-    (i.lokaalAlgemeenNutCollectevrij && art5_13_lid3c_tijdigGemeld i)
+  i.beslotenKring || art5_13_lid3b_cbf i || (art5_13_lid3c_lokaal i && art5_13_lid3c_tijdigGemeld i)
 
 /-- APV 5:13 lid 1–3: overtreding van de vergunningplicht. -/
 def art5_13_overtreding (i : Art5_13_Inzameling) : Bool :=
@@ -135,18 +160,46 @@ theorem art5_13_vrijgesteld_geen_overtreding (i : Art5_13_Inzameling)
     (h : art5_13_lid3_vrijgesteld i = true) : art5_13_overtreding i = false := by
   simp [art5_13_overtreding, h]
 
-/-- Een melding 9 dagen vooraf is te laat, 10 dagen vooraf is op tijd. -/
-example : art5_13_lid3c_tijdigGemeld
-    ⟨true, true, false, false, false, true, some 1, 10⟩ = false := by decide
-example : art5_13_lid3c_tijdigGemeld
-    ⟨true, true, false, false, false, true, some 0, 10⟩ = true := by decide
+/-- Onder b en onder c gelden nooit op dezelfde dag: een week is toegewezen of collectevrij. -/
+theorem art5_13_lid3_b_c_disjunct (i : Art5_13_Inzameling) (h : art5_13_lid3c_lokaal i = true) :
+    art5_13_lid3b_cbf i = false := by
+  simp only [art5_13_lid3c_lokaal, art5_13_lid3c_collectevrij, Bool.and_eq_true, beq_iff_eq] at h
+  simp [art5_13_lid3b_cbf,
+    Wetgeving.CollecteroosterCBF.collectevrij_nietToegewezen _ i.instelling h.1.2]
+
+/-- Een landelijke instelling op de peildatum, vrijdag 9 februari 2024. -/
+def art5_13_voorbeeldLandelijk (instelling : String) : Art5_13_Inzameling :=
+  { inzamelingOfWerving := true, liefdadigDoel := true, vergunning := false, beslotenKring := false
+    instelling := instelling, inzameldag := peildatum.nr }
+
+/-- Hartekind heeft deze week op het rooster; de Hartstichting (april) heeft nu een vergunning
+nodig. Ook Hartekind heeft die nodig voor het werven van donateurs. -/
+example : art5_13_overtreding (art5_13_voorbeeldLandelijk "Hartekind") = false ∧
+    art5_13_overtreding (art5_13_voorbeeldLandelijk "Hartstichting") = true ∧
+    art5_13_overtreding
+      { art5_13_voorbeeldLandelijk "Hartekind" with geldOfGoederen := false } = true := by
+  decide +kernel
+
+/-- Een Nissewaardse stichting die op maandag 12 februari 2024 (een vrije week) collecteert. -/
+def art5_13_voorbeeldLokaal (gemeld : Datum) : Art5_13_Inzameling :=
+  { inzamelingOfWerving := true, liefdadigDoel := true, vergunning := false, beslotenKring := false
+    organisatie := some Wetgeving.BurgerlijkWetboek.voorbeeldStichting
+    doelAlgemeenBelang := true, activiteitenVolgenDoel := true
+    meldingsdag := some gemeld.nr, inzameldag := (⟨2024, 2, 12⟩ : Datum).nr }
+
+/-- Een melding 10 dagen vooraf is op tijd, 9 dagen vooraf niet. In de week van Hartekind helpt een
+tijdige melding niet. -/
+example : art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 2⟩) = false ∧
+    art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 3⟩) = true ∧
+    art5_13_overtreding { art5_13_voorbeeldLokaal ⟨2024, 1, 2⟩ with
+      inzameldag := peildatum.nr } = true := by decide +kernel
 
 /-- Een collectant van 13 jaar maakt de uitvoering in strijd met lid 4. -/
 example : art5_13_lid4_naleving
-    ⟨(.inPeilweek .zaterdag 10 0), [13, 40], true, some true, none, none, 5, none, true⟩ = false := by
+    ⟨.inPeilweek .zaterdag 10 0, [13, 40], true, some true, none, none, 5, none, true⟩ = false := by
   decide
 example : art5_13_lid4_naleving
-    ⟨(.inPeilweek .zaterdag 10 0), [14, 40], true, some true, none, none, 5, none, true⟩ = true := by
+    ⟨.inPeilweek .zaterdag 10 0, [14, 40], true, some true, none, none, 5, none, true⟩ = true := by
   decide
 
 end Apv.H5

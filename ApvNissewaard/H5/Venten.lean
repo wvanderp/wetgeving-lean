@@ -12,7 +12,8 @@ Verwijzingen gecontroleerd:
 * 5:14 lid 2 onder c → art. 5:17 (standplaats): bestaat en de uitzondering heeft wel effect
   (`art5_14_lid2c_standplaats_nodig`).
 * 5:15 lid 3 onder a → artikel 5 Wegenverkeerswet 1994 (algemeen verbod gevaar/hinder op de
-  weg veroorzaken): extern, niet geformaliseerd.
+  weg veroorzaken): `art5_verboden` beslist (`art5_15_wijkt_voor_wvw5`).
+* 5:14 lid 2 onder a → winkel in de Winkeltijdenwet: `Winkeltijdenwet.bezorgingVanuitWinkel`.
 -/
 
 namespace Apv.H5
@@ -61,12 +62,13 @@ structure Art5_15_Situatie where
   activiteit : Verkoopactiviteit
   moment : Moment
   /-- Lid 2: ontheffing van het college. -/
-  ontheffing : Bool
-  /-- Lid 3 onder a: situatie voorzien door art. 5 Wegenverkeerswet 1994. -/
-  wvw5 : Bool
+  ontheffing : Bool := false
+  /-- Lid 3 onder a: de plek en het (mogelijke) gevaar of de (mogelijke) hinder voor het verkeer,
+  voor art. 5 Wegenverkeerswet 1994. -/
+  verkeer : Wetgeving.Wegenverkeerswet1994.Art5_Gedraging
   /-- Lid 3 onder b: venten met gedrukte of geschreven stukken waarin gedachten en gevoelens
   worden geopenbaard. -/
-  gedrukteStukken : Bool
+  gedrukteStukken : Bool := false
 
 /-- APV 5:15 lid 2. -/
 def art5_15_lid2_ontheffingsorgaan : Bestuursorgaan := .college
@@ -74,15 +76,14 @@ def art5_15_lid2_ontheffingsorgaan : Bestuursorgaan := .college
 /-- APV 5:15: overtreding van het ventverbod. -/
 def art5_15_overtreding (s : Art5_15_Situatie) : Bool :=
   art5_14_venten s.activiteit && decide (art5_15_lid1_verbodenTijd s.moment) &&
-    !s.ontheffing && !s.wvw5 && !s.gedrukteStukken
+    !s.ontheffing && !Wetgeving.Wegenverkeerswet1994.art5_verboden s.verkeer && !s.gedrukteStukken
 
-/-- APV 5:15 lid 3 onder a met art. 5 Wvw 1994: wie 's avonds op de rijbaan vent en daarmee het
-verkeer kan hinderen, valt onder art. 5 en dus niet onder het ventverbod. -/
-theorem art5_15_lid3a_art5 (s : Art5_15_Situatie) (g : Wetgeving.Wegenverkeerswet1994.Art5_Gedraging)
-    (hs : s.wvw5 = Wetgeving.Wegenverkeerswet1994.art5_verboden g)
-    (hg : Wetgeving.Wegenverkeerswet1994.art5_verboden g = true) :
+/-- APV 5:15 lid 3 onder a: het verbod geldt niet in situaties waarin art. 5 Wvw 1994 voorziet, dus
+waarin het venten gevaar of hinder op de weg geeft of kan geven. -/
+theorem art5_15_wijkt_voor_wvw5 (s : Art5_15_Situatie)
+    (h : Wetgeving.Wegenverkeerswet1994.art5_verboden s.verkeer = true) :
     art5_15_overtreding s = false := by
-  simp [art5_15_overtreding, hs, hg]
+  simp [art5_15_overtreding, h]
 
 /-- Het ventverbod in gewone getallen: verboden precies buiten `[08.00, 20.00)`. -/
 theorem art5_15_lid1_buiten_dagvenster (t : Moment) :
@@ -103,12 +104,22 @@ example : ¬ art5_15_lid1_verbodenTijd (.inPeilweek .maandag 8 0) := by decide
 example : art5_15_lid1_verbodenTijd (.inPeilweek .maandag 7 59) := by decide
 example : art5_15_lid1_verbodenTijd (.inPeilweek .zondag 0 0) := by decide
 
-/-- De ijscoman om 21.00 uur zonder ontheffing overtreedt het verbod; met ontheffing niet. -/
-example : art5_15_overtreding
-    ⟨art5_14_voorbeeldIjscoman, (.inPeilweek .vrijdag 21 0), false, false, false⟩ = true := by
-  decide
-example : art5_15_overtreding
-    ⟨art5_14_voorbeeldIjscoman, (.inPeilweek .vrijdag 21 0), true, false, false⟩ = false := by
+/-- De ijscoman op een plein, om 21.00 uur zonder ontheffing en zonder verkeer te hinderen. -/
+def art5_15_voorbeeldIjscoman : Art5_15_Situatie :=
+  { activiteit := art5_14_voorbeeldIjscoman, moment := .inPeilweek .vrijdag 21 0
+    verkeer := { plaats := {} } }
+
+/-- Hij overtreedt het verbod; met ontheffing niet. Staat hij op de rijbaan en kan hij het verkeer
+hinderen, dan geldt niet de APV maar art. 5 Wvw 1994. -/
+example :
+    let s := art5_15_voorbeeldIjscoman
+    let straat : Wetgeving.Wegenverkeerswet1994.Wegvak :=
+      { onderdeel := some .wegOfPad, openVoorOpenbaarVerkeer := true }
+    art5_15_overtreding s = true ∧
+    art5_15_overtreding { s with ontheffing := true } = false ∧
+    art5_15_overtreding { s with verkeer := { plaats := straat } } = true ∧
+    art5_15_overtreding
+      { s with verkeer := { plaats := straat, hinderVoorHetVerkeer := .mogelijk } } = false := by
   decide
 
 /-! ## Samenhang venten (5:15) en collecteren (5:13) -/
