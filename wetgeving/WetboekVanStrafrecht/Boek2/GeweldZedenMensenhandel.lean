@@ -43,15 +43,20 @@ def titelXIV : List Boek2Artikel :=
 /-- Zedendelict: een misdrijf uit Titel XIV. -/
 def BewezenMisdrijf.zedendelict (m : BewezenMisdrijf) : Bool := titelXIV.contains m.artikel
 
-/-- Misdrijven die naar hun omschrijving altijd geweld tegen personen of goederen zijn: art. 141,
-287–291, 300–303, 306 en 385d. -/
+/-- Misdrijven die naar hun omschrijving altijd geweld tegen personen of goederen zijn: art. 117b, 141,
+287–291, 300–303, 306, 382 en 385d. -/
 def altijdGeweld : List Boek2Artikel :=
-  [⟨141, none⟩, ⟨287, none⟩, ⟨288, none⟩, ⟨288, some 'a'⟩, ⟨289, none⟩, ⟨290, none⟩, ⟨291, none⟩,
-   ⟨300, none⟩, ⟨301, none⟩, ⟨302, none⟩, ⟨303, none⟩, ⟨306, none⟩, ⟨385, some 'd'⟩]
+  [⟨117, some 'b'⟩, ⟨141, none⟩, ⟨287, none⟩, ⟨288, none⟩, ⟨288, some 'a'⟩, ⟨289, none⟩, ⟨290, none⟩, ⟨291, none⟩,
+   ⟨300, none⟩, ⟨301, none⟩, ⟨302, none⟩, ⟨303, none⟩, ⟨306, none⟩, ⟨382, none⟩,
+   ⟨385, some 'd'⟩]
 
-/-- Misdrijven waarvan (bedreiging met) geweld een bestanddeel of een van de middelen is. -/
+/-- Misdrijven waarvan (bedreiging met) geweld een bestanddeel of een van de middelen is. Art. 95–125
+beschermen vergaderingen van staatsorganen en verkiezingen. Gelegenheid geven tot geweld (art. 141a)
+en opruiing daartoe (art. 131, 132, 137d en 137e) tellen niet mee: daar is het geweld van een ander. -/
 def mogelijkGeweld : List Boek2Artikel :=
-  [⟨143, none⟩, ⟨145, none⟩, ⟨179, none⟩, ⟨180, none⟩, ⟨242, none⟩, ⟨246, none⟩, ⟨248, some 'f'⟩,
+  [⟨95, none⟩, ⟨95, some 'a'⟩, ⟨121, none⟩, ⟨121, some 'a'⟩, ⟨123, none⟩, ⟨123, some 'a'⟩,
+   ⟨124, some 'a'⟩, ⟨125, none⟩,
+   ⟨143, none⟩, ⟨145, none⟩, ⟨179, none⟩, ⟨180, none⟩, ⟨242, none⟩, ⟨246, none⟩, ⟨248, some 'f'⟩,
    ⟨252, none⟩, ⟨273, some 'f'⟩, ⟨279, none⟩, ⟨281, none⟩, ⟨284, none⟩, ⟨285, none⟩, ⟨312, none⟩,
    ⟨317, none⟩, ⟨381, none⟩, ⟨385, some 'a'⟩, ⟨385, some 'b'⟩, ⟨395, none⟩]
 

@@ -8,7 +8,8 @@ Bron: BWBR0001854, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 157, 
 
 APV 2:11 lid 3, 2:23 lid 2, 2:73a lid 5, 2:73b lid 3, 5:24 lid 4 en 5:28 lid 2 wijken voor "situaties
 waarin wordt voorzien door het Wetboek van Strafrecht". `Situatie.voorziening` berekent uit de feiten
-welke strafbepalingen vervuld zijn. Alleen het voltooide feit telt; poging en deelneming niet.
+welke strafbepalingen vervuld zijn. Alleen het voltooide feit telt; poging en deelneming niet. Niet
+uitgewerkt zijn onder meer art. 350c (storing van telecommunicatie) en de misdrijven tegen personen.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -228,6 +229,10 @@ structure Situatie where
   vuur : Option Art429_Onder1 := none
   natuurbrand : Option Art429_Onder3 := none
   overig429 : Option Art429_Overig := none
+  /-- Art. 424, 426bis en 431: baldadigheid, opdringen en burengerucht. -/
+  straatschenderij : Option Art424_Feiten := none
+  belemmeren : Option Art426bis_Feiten := none
+  burengerucht : Option Art431_Feiten := none
   deriving DecidableEq, Repr
 
 /-- De bepaling als haar delictsomschrijving vervuld is. -/
@@ -248,7 +253,10 @@ def Situatie.voorziening (s : Situatie) : Voorziening where
     bijVervulling s.versperring art427_onder6_vervuld (.art427 6) ++
     bijVervulling s.vuur art429_onder1_vervuld (.art429 1) ++
     bijVervulling s.natuurbrand art429_onder3_vervuld (.art429 3) ++
-    bijVervulling s.overig429 art429_overig_vervuld (.art429 ((s.overig429.map (·.onder)).getD 0))
+    bijVervulling s.overig429 art429_overig_vervuld (.art429 ((s.overig429.map (·.onder)).getD 0)) ++
+    bijVervulling s.straatschenderij art424_lid1_vervuld .art424 ++
+    bijVervulling s.belemmeren art426bis_vervuld .art426bis ++
+    bijVervulling s.burengerucht art431_vervuld .art431
 
 /-- Koppelpunt: voorziet het Wetboek van Strafrecht in de situatie? -/
 def Situatie.voorziet (s : Situatie) : Bool := s.voorziening.voorziet
@@ -274,6 +282,10 @@ strafbaar in deze artikelen. Het APV-verbod houdt daar eigen betekenis. -/
 example : Situatie.voorziet { aantasting := some {
       aantasting := .beschadigen, schuld := .schuld, wederrechtelijk := true
       object := { werkOpenbaarVerkeer := true, vanEenAnder := true } } } = false := by decide
+
+/-- APV 2:73a: carbidschieten waardoor de nachtrust kan worden verstoord, valt onder art. 431, ook
+zonder gevaar. -/
+example : (Situatie.voorziening { burengerucht := some ⟨true, true⟩ }).vervuld = [.art431] := by decide
 
 /-- APV 2:73a: carbidschieten zonder gevaar vervult art. 157 niet; met te duchten gemeen gevaar voor
 goederen wel. -/
