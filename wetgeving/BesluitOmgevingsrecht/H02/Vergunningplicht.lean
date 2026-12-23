@@ -7,8 +7,8 @@ Bron: BWBR0027464, toestand 1 juli 2023, geldend op 31 december 2023. Vergunning
 art. 2.1 lid 1 onder e) zijn inrichtingen met een IPPC-installatie en de inrichtingen die bijlage I
 onderdeel B en C als zodanig aanwijst.
 
-Uitgewerkt zijn onderdeel B en de onderdelen 1.4 a en c, 2.7 d–f, m en p, 3.6, 7.5 d, 8.3 i, j en l,
-17.3, 19.4, 20.6, 21.3, 24.3 en 26.2: wat bij horeca, sport, recreatie, evenementen en maneges kan
+Uitgewerkt zijn onderdeel B en de onderdelen 1.4 a en c, 2.7 d–f, m en p, 3.6 en 3.7, 7.5 d,
+8.3 i, j en l, 17.3, 19.4, 20.6, 21.3, 24.3 en 26.2: wat bij horeca, sport, recreatie, evenementen en maneges kan
 voorkomen, en wat uit `Kenmerken` volgt. De overige onderdelen (industrie, chemie, afvalverwerking,
 defensie) staan in `NietUitgewerkt`. Wie een van die bedrijven beoordeelt, vult het onderdeel in.
 -/
@@ -83,6 +83,8 @@ structure Vergunningfeiten where
   noodsignalenGram : Nat := 0
   /-- 3.6 i: opslag van een andere ontplofbare stof van ADR-klasse 1. -/
   andereOntplofbareStof : Bool := false
+  /-- 3.7: de Nederlandse of een bondgenootschappelijke krijgsmacht gebruikt de inrichting. -/
+  krijgsmacht : Bool := false
   /-- 8.3 i: paarden, zonder de bijbehorende dieren in opfok jonger dan drie jaar. -/
   paarden : Nat := 0
   /-- 8.3 j: landbouwhuisdieren die niet onder een ander onderdeel vallen, geen pluimvee,
@@ -120,15 +122,16 @@ def cat2_7_vergunningplichtig (v : Vergunningfeiten) : Bool :=
     (!v.propaantanks.isEmpty && v.propaanVloeibaarOnttrokken) || v.lpgAfleveren ||
     decide (1500 < v.koelingAmmoniakKg) || decide (100 < v.koelingPropaanKg)
 
-/-- 3.6. Onder g en h gelden aparte grenzen voor vuurwapens en schiethamers: elke regel in
-`stoffen` telt daarom apart. -/
+/-- 3.6 en 3.7: ontplofbare stoffen in inrichtingen van de krijgsmacht tellen niet mee. Onder g
+en h gelden aparte grenzen voor vuurwapens en schiethamers: elke regel in `stoffen` telt daarom
+apart. -/
 def cat3_6_vergunningplichtig (k : Kenmerken) (v : Vergunningfeiten) : Bool :=
-  decide (25000 < v.theatervuurwerkGram) ||
+  !v.krijgsmacht && (decide (25000 < v.theatervuurwerkGram) ||
     decide (10000000 < opgeslagen k .consumentenvuurwerk) ||
     decide (25000 < v.politiebureauVuurwerkGram) || decide (1000 < opgeslagen k .zwartBuskruit) ||
     decide (50000 < opgeslagen k .rookzwakBuskruit) || decide (50000 < v.noodsignalenGram) ||
     k.stoffen.any (fun s => s.groep == .patronen && s.handeling == .opslaan &&
-      decide (250000 < s.hoeveelheid)) || v.andereOntplofbareStof
+      decide (250000 < s.hoeveelheid)) || v.andereOntplofbareStof)
 
 /-- 7.5 d: meer dan 600 m³ vaste dierlijke mest. -/
 def cat7_5_vergunningplichtig (k : Kenmerken) : Bool :=
@@ -194,5 +197,11 @@ example :
     art2_1_lid2_vergunningplichtig {} v = false ∧
     art2_1_lid2_vergunningplichtig { stoffen := [⟨.zwartBuskruit, .opslaan, 1001, none⟩] } v = true ∧
     art2_1_lid2_vergunningplichtig {} { schieten := some {} } = true := by decide
+
+/-- 3.7: zwart kruit bij de krijgsmacht telt niet voor 3.6. -/
+example :
+    let k : Kenmerken := { stoffen := [⟨.zwartBuskruit, .opslaan, 1001, none⟩] }
+    cat3_6_vergunningplichtig k {} = true ∧
+    cat3_6_vergunningplichtig k { krijgsmacht := true } = false := by decide
 
 end Wetgeving.BesluitOmgevingsrecht
