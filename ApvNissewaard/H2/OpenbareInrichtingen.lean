@@ -593,12 +593,21 @@ theorem art2_31_b_bezoeker_na_sluitingstijd (w : Option Winkel) (t : Moment)
     (h : art2_29_lid7_gesloten w t) : art2_31_b_verboden w none none false t :=
   Or.inl ⟨(art2_30_zonder_besluit w none t).mpr h, rfl⟩
 
-/-- APV 2:31 onderdelen a–d, inclusief het specifieke aanwezigheidsverbod. -/
-def art2_31_verboden (openbareInrichting ordeVerstoord aanwezig terrasVerstrektAanNietGebruiker
+/-- APV 2:31 onderdelen a–d, inclusief het specifieke aanwezigheidsverbod. Of de ruimte een openbare
+inrichting is, volgt uit 2:27. -/
+def art2_31_verboden (ruimte : Art2_27_Ruimte) (ordeVerstoord aanwezig terrasVerstrektAanNietGebruiker
     dienstKennelijkOnderInvloed : Prop) (winkel : Option Winkel) (b : Option Art2_30_Besluit)
     (opium : Option Wetgeving.Opiumwet.Art13b_Feiten) (personeel : Bool) (t : Moment) : Prop :=
-  openbareInrichting ∧ (ordeVerstoord ∨ (aanwezig ∧ art2_31_b_verboden winkel b opium personeel t) ∨
+  art2_27_isOpenbareInrichting ruimte = true ∧ (ordeVerstoord ∨ (aanwezig ∧ art2_31_b_verboden winkel b opium personeel t) ∨
     terrasVerstrektAanNietGebruiker ∨ dienstKennelijkOnderInvloed)
+
+/-- 2:27 beslist: orde verstoren in een café is verboden op grond van 2:31, in een ruimte die geen
+openbare inrichting is niet. -/
+example (b : Option Art2_30_Besluit) (t : Moment) :
+    let ruimte : Art2_27_Ruimte := { bedrijfsmatig := false }
+    art2_31_verboden { soort := .cafe } True False False False none b none false t ∧
+    ¬ art2_31_verboden ruimte True False False False none b none false t :=
+  ⟨⟨by decide, .inl trivial⟩, fun h => absurd h.1 (by decide)⟩
 
 /-! ## APV 2:32 Handel binnen openbare inrichtingen -/
 

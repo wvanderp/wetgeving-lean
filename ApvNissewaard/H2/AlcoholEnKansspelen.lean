@@ -231,29 +231,46 @@ def art2_38a_2_lid2_betekenis : Art2_38a_2_Begrip → Bool
 
 /-! ## 2:39 Speelgelegenheden -/
 
+/-- De feiten over een gelegenheid die 2:38a (afdeling 7) lid 1 toetst. -/
+structure Art2_39_Gelegenheid where
+  publiekToegankelijk : Bool := true
+  bedrijfsmatig : Bool := true
+  /-- Er wordt enig spel beoefend. -/
+  spel : Bool := true
+  /-- Daarbij kunnen geld of in geld inwisselbare voorwerpen worden gewonnen of verloren. -/
+  geldOfInwisselbaar : Bool := true
+  deriving DecidableEq, Repr
+
+/-- De gelegenheid is een speelgelegenheid volgens 2:38a (afdeling 7) lid 1. -/
+def Art2_39_Gelegenheid.isSpeelgelegenheid (g : Art2_39_Gelegenheid) : Prop :=
+  art2_38a_2_lid1_speelgelegenheid (g.publiekToegankelijk = true) (g.bedrijfsmatig = true)
+    (g.spel = true) (g.geldOfInwisselbaar = true)
+
 /-- APV 2:39 leden 1 en 2: vergunningplicht en afbakening. De Wet op de kansspelen beslist over het
 aanbod, de Verordening speelautomatenhal over de hal (`none`: er is geen hal). -/
-def art2_39_verboden (exploitatieSpeelgelegenheid : Prop) (vergunning : Bool) (aanbod : List Aanbod)
+def art2_39_verboden (gelegenheid : Art2_39_Gelegenheid) (vergunning : Bool) (aanbod : List Aanbod)
     (hal : Option Wetgeving.VerordeningSpeelautomatenhal.Hal) : Prop :=
-  overtreding exploitatieSpeelgelegenheid
+  overtreding gelegenheid.isSpeelgelegenheid
     (vergunning = true ∨ Wetgeving.WetOpDeKansspelen.speelgelegenheid_voorziet aanbod = true ∨
       hal.any Wetgeving.VerordeningSpeelautomatenhal.art4_voorziet = true)
 
-instance (e : Prop) [Decidable e] (v : Bool) (a : List Aanbod)
+instance (e : Art2_39_Gelegenheid) (v : Bool) (a : List Aanbod)
     (h : Option Wetgeving.VerordeningSpeelautomatenhal.Hal) : Decidable (art2_39_verboden e v a h) := by
-  unfold art2_39_verboden; infer_instance
+  unfold art2_39_verboden Art2_39_Gelegenheid.isSpeelgelegenheid art2_38a_2_lid1_speelgelegenheid
+  infer_instance
 
 /-- De wet beslist: voor bingo om geld geldt het APV-verbod niet (de Wet op de kansspelen verbiedt het
 al), voor een zaal met poolbiljart om geld wel. Een speelautomatenhal valt onder de verordening, maar
-niet op een datum voordat die gold. -/
+niet op een datum voordat die gold. Zonder geldprijs is het geen speelgelegenheid (2:38a lid 1). -/
 example :
     let bingo : Aanbod := .spel ⟨true, true, false, true, true, false⟩
     let biljart : Aanbod := .spel ⟨true, false, true, true, true, false⟩
     let hal (op : Datum) : Wetgeving.VerordeningSpeelautomatenhal.Hal :=
       { op, speelautomatenhal := true }
-    ¬ art2_39_verboden True false [bingo] none ∧ art2_39_verboden True false [biljart] none ∧
-    ¬ art2_39_verboden True false [biljart] (some (hal peildatum)) ∧
-    art2_39_verboden True false [biljart] (some (hal ⟨2015, 2, 12⟩)) := by decide
+    ¬ art2_39_verboden {} false [bingo] none ∧ art2_39_verboden {} false [biljart] none ∧
+    ¬ art2_39_verboden {} false [biljart] (some (hal peildatum)) ∧
+    art2_39_verboden {} false [biljart] (some (hal ⟨2015, 2, 12⟩)) ∧
+    ¬ art2_39_verboden { geldOfInwisselbaar := false } false [biljart] none := by decide
 
 /-- APV 2:39 lid 3: verplichte weigering, naast de algemene weigeringsgronden. Onder a is een oordeel
 van de burgemeester; onder b volgt uit het omgevingsplan. -/
