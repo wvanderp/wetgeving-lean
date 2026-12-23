@@ -1,5 +1,8 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Opiumwet.H01.Lijsten
+import wetgeving.Opiumwet.H01.Middelen
+import wetgeving.Opiumwet.H01.Sluiting
 
 /-!
 # Opiumwet
