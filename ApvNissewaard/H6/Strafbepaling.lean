@@ -1,3 +1,4 @@
+import ApvNissewaard.H2.OpenbarePlaats
 import ApvNissewaard.H6.Artikellijst
 import ApvNissewaard.H1.Vergunning
 import wetgeving.WetboekVanStrafrecht.Boek1.Straffen
@@ -229,13 +230,14 @@ en de overtreding. De verwijzingen van lid 3 hebben tekstueel voorrang. -/
 def art6_1_bronregime (v : Verwijzing) : Regime :=
   if art6_1_lid3.any v.valtOnder then .wed else art6_1_apvRegime v.art
 
-/-- APV 6:1. Het dossier levert een vastgestelde schending van een geldende gedragsnorm
-bij of krachtens de bepaling, met het lid en onderdeel waar dat nodig is. Dit is een
+/-- APV 6:1. `schending` is de overtreding van de gedragsnorm zelf: de uitkomst van het genoemde artikel
+(bijvoorbeeld `H2.art2_10_verboden s`), of van een voorschrift krachtens dat artikel. `v` noemt het lid
+en onderdeel waar dat nodig is. Dit is een
 toets van de APV-verwijzing. Zelfstandige toepasselijkheid van de WED en strafbaarheid
 van een concrete persoon vergen een verdere toets. -/
-def art6_1_regime (v : Verwijzing) (schendingGedragsnorm : Bool) : Regime :=
+def art6_1_regime (v : Verwijzing) (schending : Prop) [Decidable schending] : Regime :=
   let ontbrekendDoel : Verwijzing := ⟨⟨2, 10, .geen⟩, some 2, some .d⟩
-  if schendingGedragsnorm && geldend v.art && (v.lid.map (heeftLid v.art)).getD true &&
+  if decide schending && geldend v.art && (v.lid.map (heeftLid v.art)).getD true &&
       !v.valtOnder ontbrekendDoel then
     if art6_1_lid3.any (fun r => r.sub.isNone && v.valtOnder r) then .wed
     else art6_1_apvRegime v.art
@@ -519,9 +521,11 @@ def art6_1_gedragsnormenNietGenoemd : List ArtId := [
   ⟨2, 74, .b⟩,     -- verbod deelname aan verzameling i.v.m. drugs
   ⟨2, 74, .c⟩,     -- verblijfsverbod drugsdealers (vgl. 2:78, dat wél genoemd wordt)
   ⟨3, 8, .geen⟩,   -- lid 2: vergunning zichtbaar aanwezig
+  ⟨3, 8, .a⟩,      -- leden 3–5: gedogen van het afschrift, geen bezoekers in een gesloten inrichting
   ⟨3, 10, .geen⟩,  -- melding gewijzigde omstandigheden
   ⟨3, 15, .geen⟩,  -- bedrijfsplan prostitutiebedrijf
   ⟨3, 17, .geen⟩,  -- verplichtingen exploitant prostitutiebedrijf
+  ⟨4, 2, .geen⟩,   -- lid 6: geluidsnorm bij collectieve festiviteiten
   ⟨4, 5, .geen⟩,   -- onversterkte muziek
   ⟨4, 6, .a⟩,      -- (geluid)hinder door dieren (zie bevinding 4)
   ⟨4, 9, .geen⟩,   -- toestand sloten, riolen, putten
@@ -550,6 +554,16 @@ theorem art6_1_gedragsnormenNietGenoemd_deel :
       (fun a => art6_1_nietGenoemdH2_5.contains a) = true := by decide +kernel
 
 /-! ## Voorbeelden -/
+
+/-- Het artikel zelf beslist of er een overtreding is. Een container zonder melding overtreedt 2:10 en
+is strafbaar volgens lid 1; dezelfde container met een tijdige melding niet. -/
+example :
+    let container (m : Option Dag) := { H2.art2_10_voorbeeldContainer with melding := m }
+    art6_1_regime ⟨⟨2, 10, .geen⟩, some 1, none⟩ (H2.art2_10_verboden (container none)) =
+      .apv art6_1_lid1_maximum ∧
+    art6_1_regime ⟨⟨2, 10, .geen⟩, some 1, none⟩
+      (H2.art2_10_verboden (container (some (⟨2024, 2, 2⟩ : Datum).nr))) = .geen := by
+  decide +kernel
 
 example : art6_1_regime ⟨⟨2, 29, .geen⟩, none, none⟩ true = .apv ⟨3, 2⟩ := by decide +kernel
 example : art6_1_regime ⟨⟨2, 57, .geen⟩, some 1, none⟩ true = .apv ⟨0, 1⟩ := by decide +kernel
