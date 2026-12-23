@@ -30,7 +30,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] APV 3:7 lid 1 k → `H16/VoorbereidingOmgevingsplan.lean`, `art16_30_strijdMetPlanOfOntwerp` (geldend plan of bekendgemaakte ontwerpwijziging). 3:9 lid 1 g → `art2_4_strijdMetOmgevingsplan`.
+- [x] APV 3:7 lid 1 k → `H16/VoorbereidingOmgevingsplan.lean`, `art16_30_strijdMetPlanOfOntwerp` (geldend plan of bekendgemaakte ontwerpwijziging). 3:9 lid 1 g → `art2_4_strijdMetOmgevingsplan`. Gekoppeld in `Apv.H3.art3_7_Situatie.strijdMetPlanOfOntwerp`.
 - Alleen in de toelichting van de APV, dus niet uitgewerkt: volg het overgangsrecht voor het tijdelijke omgevingsplan en de oudere bestemmingsplannen in de toelichting 3:2, 3:4 en 3:10.
 
 ## Hoofdstuk 4

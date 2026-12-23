@@ -14,8 +14,8 @@ BWB-toestand 2024-01-01_0.
 - [x] [Boek4/ToegangHandelaar.lean](Boek4/ToegangHandelaar.lean): art. 552, `art552_toegang`.
 - [x] [Boek6/Tenuitvoerlegging.lean](Boek6/Tenuitvoerlegging.lean): art. 6:1:16, 6:1:17 en 6:6:21,
   `Art6_6_21_Bevel.geldtAlsVrijheidsstraf` (APV 3:7 lid 2 a).
-- [ ] Koppelen (fase 2): APV 3:7 lid 1 h–i in `ApvNissewaard/H3/Vergunning.lean` → `Veroordeling.onherroepelijk`
-  afleiden met `Einduitspraak.onherroepelijkOp` of `Strafbeschikking.onherroepelijkOp`.
+- [x] Gekoppeld: APV 3:7 lid 1 c, h en i, lid 2 a en 3:9 lid 2 h in `ApvNissewaard/H3/Vergunning.lean`
+  (`Apv.H3.Afdoening.onherroepelijkOp`).
 - [x] Gekoppeld: APV 6:2 en 6:3 in `ApvNissewaard/H6/Slotbepalingen.lean` (`Persoon.functie`,
   `Persoon.belastMetOpsporing` met `art141_opsporingsambtenaar`).
 - Bevinding: een strafbeschikking kent geen vrijheidsstraf. Zij kan daarom APV 3:7 lid 1 onder h niet vervullen,

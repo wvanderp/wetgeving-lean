@@ -52,7 +52,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] APV 3:3 lid 3 en 3:11 lid 2 → art. 1–3 via art. 145 Gemeentewet. De terugrekenende aanvraaggrens valt onder art. 1 lid 2.
+- [x] APV 3:3 lid 3 en 3:11 lid 2 → art. 1–3 via art. 145 Gemeentewet. De terugrekenende aanvraaggrens valt onder art. 1 lid 2. Gekoppeld in `Apv.H3.art3_3_lid3_uitersteBeslisdatum`.
 
 ## Hoofdstuk 4
 

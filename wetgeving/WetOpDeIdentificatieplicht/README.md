@@ -6,7 +6,8 @@
 reisdocumenten van art. 2 [Paspoortwet](https://wetten.overheid.nl/BWBR0005212/2024-02-09).
 
 - [x] Koppelpunt: `art1_identiteitsbewijs : Document → Bool` ("geldig identiteitsbewijs als bedoeld in artikel 1").
-- [ ] Koppelen (fase 2): APV 2:28a lid 2 a en 3:6 lid 2 g en lid 3 → vervang de vlag voor het identiteitsbewijs door een
+- [x] Gekoppeld: APV 3:6 lid 2 g en lid 3 (`Apv.H3.art3_6_lid2_voldoet`).
+- [ ] Koppelen (fase 2): APV 2:28a lid 2 a → vervang de vlag voor het identiteitsbewijs door een
   `Document` met `art1_identiteitsbewijs`.
 - Interpretatie: de slotvoorwaarden van art. 1 lid 1 onder 4° (geen maatregel, geen ontzegging, pasfoto) zijn op alle
   rijbewijzen toegepast. De woonplaatseis geldt alleen voor het buitenlandse rijbewijs.

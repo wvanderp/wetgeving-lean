@@ -19,4 +19,4 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] Koppelpunt `nummerVanOnderneming register nummer dag` (3:6 lid 2 b). Voor een beheerder (lid 3) die geen eigen onderneming heeft, bestaat zo'n nummer niet; 3:6 lid 3 vraagt het toch. APV 3:6 lid 2 b en lid 3 → art. 5–6 en 9–12 (inschrijving en identificatie); volg het Handelsregisterbesluit voor de registratiegegevens.
+- [x] Koppelpunt `nummerVanOnderneming register nummer dag` (3:6 lid 2 b). Voor een beheerder (lid 3) die geen eigen onderneming heeft, bestaat zo'n nummer niet; 3:6 lid 3 vraagt het toch. APV 3:6 lid 2 b en lid 3 → art. 5–6 en 9–12 (inschrijving en identificatie); volg het Handelsregisterbesluit voor de registratiegegevens. Gekoppeld in `Apv.H3.art3_6_lid2_voldoet`.

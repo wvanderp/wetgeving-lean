@@ -9,9 +9,8 @@
   `BewezenMisdrijf.geweldZedenOfMensenhandel` voor APV 3:7 lid 1 c en 3:9 lid 2 h.
 - [x] Boek 3 is aangevuld met art. 427 onder 4° en 5° en art. 429 onder 2° en 4°–6°.
 - [ ] Koppelen (fase 2): APV 2:73a lid 5 en 2:73b lid 3 → vervang `srVoorziet` door `Situatie.voorziet`. APV 2:11 lid 3,
-  2:23 lid 2, 5:24 lid 4 en 5:28 lid 2 → `Situatie.voorziening`. APV 3:7 lid 1 c → vervang
-  `Persoon.veroordeeldGeweldZeden` door een lijst `BewezenMisdrijf` met de onherroepelijkheid uit
-  [Sv](../WetboekVanStrafvordering/README.md); APV 3:9 lid 2 h idem.
+  2:23 lid 2, 5:24 lid 4 en 5:28 lid 2 → `Situatie.voorziening`. APV 3:7 lid 1 c en
+  3:9 lid 2 h zijn gekoppeld: `Apv.H3.Veroordeling.geweldZeden`.
 - Interpretatie: het wetboek definieert "geweldsdelict" en "zedendelict" niet. Zedendelict = een strafbepaling uit
   Titel XIV. Geweldsdelict = art. 287–291, Titel XX, of een misdrijf waarvan de omschrijving geweld noemt; is geweld
   daar één van meer middelen, dan moet het bewezen zijn. Misdrijven buiten Boek 2 en oud recht zijn niet opgenomen.
@@ -41,7 +40,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] APV 3:7 lid 1 i en lid 2 b → art. 9 lid 1 a (hoofdstraffen; `art9_lid1_a_geldboete`) en art. 74 lid 2 a (transactie; `art74_lid2_a_geldsomToegestaan`). De `Afdoening` in `H3/Vergunning.lean` gebruikt deze definities nog niet rechtstreeks.
+- [x] APV 3:7 lid 1 i en lid 2 b → art. 9 lid 1 a (hoofdstraffen; `art9_lid1_a_geldboete`) en art. 74 lid 2 a (transactie; `art74_lid2_a_geldsomToegestaan`). `Apv.H3.Afdoening.hoofdstraffen` en `Apv.H3.art3_7_lid1_h_zwaar` gebruiken `Straf` en `Hoofdstraf`.
 - [x] APV 3:7 lid 1 h en lid 2 a, 3:7 lid 1 c en g, 3:9 lid 2 h en 3:17 lid 2 e → bepaal de toepasselijke strafbare feiten voor geweld, zeden en mensenhandel (Boek 2). Toelichting 3:2 → art. 273f lid 1 onder 3° en 5° (begrip prostitutie).
 
 ## Hoofdstuk 5

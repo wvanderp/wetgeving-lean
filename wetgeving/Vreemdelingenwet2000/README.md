@@ -23,6 +23,6 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] APV 3:6 lid 2 h en lid 3 → `verblijfstitelNodig`; 3:7 lid 1 g en 3:14 lid 1 b → `verblijftInStrijd` en `verblijftOfWerktInStrijd`; 3:7 lid 1 i → `art108_strafbaar`.
+- [x] APV 3:6 lid 2 h en lid 3 → `verblijfstitelNodig`; 3:7 lid 1 g en 3:14 lid 1 b → `verblijftInStrijd` en `verblijftOfWerktInStrijd`; 3:7 lid 1 i → `art108_strafbaar`. Gekoppeld in `Apv.H3.art3_6_gegevensVolledig`, `Werkzame.strijdVreemdelingenwet` en `Feit.genoemdInOnderI`.
 - [ ] Bevinding: verblijf zonder verblijfsrecht is zelf niet strafbaar (`illegaalVerblijf_nietStrafbaar`) en telt dus niet voor 3:7 lid 1 i.
 - [ ] Bevinding: 3:7 lid 1 g en 3:14 lid 1 b noemen alleen deze wet, niet de Wav. De wet kent geen algemeen arbeidsverbod; "werken in strijd met" is gelezen als werken buiten de beperking van de vergunning (invoer per geval).

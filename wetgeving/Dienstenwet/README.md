@@ -6,7 +6,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 [Dienstenwet op de peildatum](https://wetten.overheid.nl/BWBR0026759/2024-02-09)
 
-- [x] APV Toelichting 3:3 lid 4 → art. 28 in `H05/Fictie.lean` (`art28_fictieVanToepassing`), art. 1–2 in `H01/Toepassing.lean`. Bron: toestand 1 juli 2021, geldend op 9 februari 2024.
+- [x] APV Toelichting 3:3 lid 4 → art. 28 in `H05/Fictie.lean` (`art28_fictieVanToepassing`), art. 1–2 in `H01/Toepassing.lean`. Bron: toestand 1 juli 2021, geldend op 9 februari 2024. Gekoppeld in `Apv.H3.art3_3_lid4_gevolg`.
 
 ## Hoofdstuk 5
 

@@ -9,8 +9,8 @@ Toelichting bij APV CVDR639813 versie 8, afdeling 4 en art. 2:38a (ondernemerskl
 [H01/Weigering.lean](H01/Weigering.lean) formaliseert art. 3 en 7 (BWB-toestand 2024-01-01_0).
 
 - [x] Koppelpunt: `Intrekking.opGrondVanArt3` (eerdere intrekking), `art3_grond` en `art7_valtOnder`.
-- [ ] Koppelen (fase 2): APV 3:7 lid 5 a in `ApvNissewaard/H3/Vergunning.lean` → `art3_9_Grond.bibob` een
-  `WetBibob.Intrekking` laten dragen.
+- [x] Gekoppeld: APV 3:7 lid 5 a in `ApvNissewaard/H3/Vergunning.lean`: `art3_9_Grond.bibob` draagt een `Beoordeling` en
+  telt als `art3_intrekkingMogelijk` geldt (`Apv.H3.art3_7_lid5_a_relevant`).
 - Ernstig gevaar, de relatie tot strafbare feiten en evenredigheid zijn oordelen van het bestuursorgaan en blijven
   invoer.
 

@@ -16,7 +16,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] `strijdMetOmgevingsplan`; voor een bekendgemaakte ontwerpwijziging `Omgevingswet.art16_30_strijdMetPlanOfOntwerp`. APV 3:7 lid 1 k en 3:9 lid 1 g → [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1), toepasselijke locatiegebonden gebruiksregels en bij 3:7 ook de officieel bekendgemaakte ontwerpwijziging. Toelichting 3:2, 3:4 en 3:10 bespreekt oudere bestemmingsplannen; selecteer het ruimtelijk besluit per locatie.
+- [x] `strijdMetOmgevingsplan`; voor een bekendgemaakte ontwerpwijziging `Omgevingswet.art16_30_strijdMetPlanOfOntwerp`. APV 3:7 lid 1 k en 3:9 lid 1 g → [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1), toepasselijke locatiegebonden gebruiksregels en bij 3:7 ook de officieel bekendgemaakte ontwerpwijziging. Toelichting 3:2, 3:4 en 3:10 bespreekt oudere bestemmingsplannen; selecteer het ruimtelijk besluit per locatie. Gekoppeld in `Apv.H3.art3_7_Situatie.strijdMetPlan` en `strijdMetPlanOfOntwerp`.
 
 ## Hoofdstuk 4
 

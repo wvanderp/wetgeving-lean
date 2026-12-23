@@ -17,9 +17,9 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1. APV 3:7 lid 1 a–b → Boek 1, art. 1:378 e.v., 1:266 e.v. en 1:327 e.v. (curatele, ouderlijk gezag en voogdij; verifieer de historische term ‘ontzet’). 3:6 lid 2 j en 3:22 lid 1 via APV 1:1 → gebruiksrecht, zakelijke/persoonlijke rechten en art. 3:3 (onroerende zaak). 
+- [x] `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1. APV 3:7 lid 1 a–b → Boek 1, art. 1:378 e.v., 1:266 e.v. en 1:327 e.v. (curatele, ouderlijk gezag en voogdij; verifieer de historische term ‘ontzet’). 3:6 lid 2 j en 3:22 lid 1 via APV 1:1 → gebruiksrecht, zakelijke/persoonlijke rechten en art. 3:3 (onroerende zaak).  Gekoppeld in `Apv.H3.art3_7_lid1_geldt`, `art3_6_lid2_voldoet` en `rechthebbendeOpOnroerendeZaak`.
 - [ ] Bevinding: "ontzet uit het ouderlijk gezag of de voogdij" bestaat niet meer. In de toestand van 1 november 2014 kenden 1:269 en 1:327 ontzetting; het geldende recht kent alleen beëindiging (1:266, 1:327). Letterlijk gelezen is APV 3:7 lid 1 b leeg voor maatregelen naar geldend recht (`ontzet_letterlijk_leegNaarGeldendRecht`). De gronden verschillen ook: slecht levensgedrag en een veroordeling zijn geen grond meer.
-- [x] APV 3:17 lid 2 c → 2:10 lid 3 en 3:15i (zeven jaren) in `Boek2/Administratie.lean`: `art2_10_bewaarjaren`, `art2_10_bewaringNageleefd`. Beide gelden met dezelfde termijn. De fiscale bewaarplicht staat in de Algemene wet inzake rijksbelastingen (andere regeling). Wanneer de zeven jaren beginnen, zegt de tekst niet.
+- [x] APV 3:17 lid 2 c → 2:10 lid 3 en 3:15i (zeven jaren) in `Boek2/Administratie.lean`: `art2_10_bewaarjaren`, `art2_10_bewaringNageleefd`. Beide gelden met dezelfde termijn. De fiscale bewaarplicht staat in de Algemene wet inzake rijksbelastingen (andere regeling). Wanneer de zeven jaren beginnen, zegt de tekst niet. Gekoppeld in `Apv.H3.art3_17_Stuk.bewaringNageleefd`.
 
 ## Hoofdstuk 4
 
