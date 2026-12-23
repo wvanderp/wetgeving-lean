@@ -30,6 +30,7 @@ import wetgeving.BelemmeringenwetPrivaatrecht
 import wetgeving.BeoordelingObjectenLangsAutosnelwegen
 import wetgeving.BesluitActiviteitenLeefomgeving
 import wetgeving.BesluitAdministratieveBepalingenScheepvaartverkeer
+import wetgeving.BesluitArt4Lid4Zondagswet
 import wetgeving.BesluitBeheerAutowrakken
 import wetgeving.BesluitBibob
 import wetgeving.BesluitBouwwerkenLeefomgeving

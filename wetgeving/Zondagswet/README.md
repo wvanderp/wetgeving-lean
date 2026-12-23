@@ -10,7 +10,7 @@
 - [ ] Bevinding: art. 8 stelt overtreding van het verbod krachtens art. 4 lid 2 niet strafbaar (`art8_art4_lid2_nietStrafbaar`); de verordening moet zelf een strafbepaling geven (art. 154 Gemeentewet).
 - [x] `H01/Kalender.lean`: `Tijdstip.op` leidt zondag en feestdagen af uit de datum.
 - [ ] Bevinding: de termijn van art. 5a lid 1 (18 maanden na 27 april 1988) is verlopen; nieuwe tradities kunnen niet meer worden aangewezen (`art5a_lid1_verlopen`). Welke aanwijzingen voor Nissewaard (en de voormalige gemeenten Spijkenisse en Bernisse) bestaan, en of Nissewaard onder art. 5a lid 2 valt, is niet onderzocht: invoer via `Art5a_Aanwijzingen`.
-- [ ] De AMvB van art. 4 lid 4 (Besluit van 1953 over uitgezonderde vermakelijkheden) is niet uitgewerkt; invoer via `art4_lid4_openbareVermakelijkheid`.
+- [x] De AMvB van art. 4 lid 4 is het [Besluit van 27 november 1953](../BesluitArt4Lid4Zondagswet/README.md); `art4_lid4_openbareVermakelijkheid` past haar toe. Of iets een vermakelijkheid in de gewone betekenis is, blijft een feit.
 
 ## Hoofdstuk 2
 

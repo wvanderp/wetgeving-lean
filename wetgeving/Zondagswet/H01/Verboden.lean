@@ -1,4 +1,5 @@
 import wetgeving.Basis.Tijd
+import wetgeving.BesluitArt4Lid4Zondagswet.H01.Uitzondering
 import wetgeving.Gemeentewet.H11.Burgemeester
 import wetgeving.WetOpenbareManifestaties.H01.Begrippen
 import wetgeving.Grondwet.H01.Grondrechten
@@ -211,9 +212,19 @@ def art3_voorziet (f : Art3_Feiten) : Bool :=
 /-! ## Art. 4: openbare vermakelijkheden -/
 
 /-- Art. 4 lid 4: wat geen beletselen voor de viering of verstoring van de zondagsrust kan
-opleveren, is bij AMvB uitgezonderd. Die AMvB is invoer. -/
-def art4_lid4_openbareVermakelijkheid (openbareVermakelijkheid uitgezonderdBijAmvb : Bool) : Bool :=
-  openbareVermakelijkheid && !uitgezonderdBijAmvb
+opleveren, is bij AMvB uitgezonderd: art. 1 van het Besluit van 27 november 1953
+(`BesluitArt4Lid4Zondagswet`). De invoer is `some b` als er een openbare vermakelijkheid in de
+gewone betekenis is, met de kenmerken `b`. De wet omschrijft dat begrip niet; dat blijft dus een
+feit. -/
+def art4_lid4_openbareVermakelijkheid
+    (vermakelijkheid : Option BesluitArt4Lid4Zondagswet.Bijeenkomst) : Bool :=
+  vermakelijkheid.any fun b => !BesluitArt4Lid4Zondagswet.art1_uitgezonderd b
+
+/-- Een kermis op het plein is een openbare vermakelijkheid in de zin van de wet; een concert met
+cultureel doel in een zaal niet. -/
+example :
+    art4_lid4_openbareVermakelijkheid (some {}) = true ∧
+    art4_lid4_openbareVermakelijkheid (some ⟨.concert, true, true⟩) = false := by decide
 
 def art4_lid4_regelgever : Orgaan := .kroon
 
