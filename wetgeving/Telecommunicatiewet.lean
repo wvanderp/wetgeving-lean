@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Telecommunicatiewet.H05.Kabels
 
 /-!
 # Telecommunicatiewet
