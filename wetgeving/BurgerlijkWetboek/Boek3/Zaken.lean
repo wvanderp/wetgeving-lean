@@ -1,0 +1,72 @@
+/-!
+# Burgerlijk Wetboek Boek 3: zaken, onroerend en roerend, vruchtgebruik en zekerheidsrechten
+
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml` uit de BWB-repository),
+geldend op de peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+
+De APV gebruikt "zaak" (1:1 rechthebbende) en "onroerende zaak" (2:60, 3:22, 4:15) zonder
+definitie; Boek 3 geeft die. Of een gebouw "duurzaam met de grond is verenigd" is een feit van
+het geval en dus invoer.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-- De feiten over een object die art. 3:2, 3:2a en 3:3 gebruiken. -/
+structure Object where
+  /-- Art. 3:2: een stoffelijk object dat voor menselijke beheersing vatbaar is. -/
+  stoffelijk : Bool := true
+  beheersbaar : Bool := true
+  /-- Art. 3:2a: een dier. -/
+  dier : Bool := false
+  grond : Bool := false
+  nogNietGewonnenDelfstof : Bool := false
+  beplantingMetGrondVerenigd : Bool := false
+  gebouwOfWerk : Bool := false
+  /-- Art. 3:3 lid 1: duurzaam met de grond verenigd, rechtstreeks. -/
+  duurzaamRechtstreeksVerenigd : Bool := false
+  /-- Art. 3:3 lid 1: duurzaam met de grond verenigd door vereniging met andere gebouwen of
+  werken. -/
+  duurzaamViaAnderGebouwOfWerk : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3:2 en 3:2a lid 1: "Zaken zijn de voor menselijke beheersing vatbare stoffelijke
+objecten." "Dieren zijn geen zaken." -/
+def art3_2_zaak (o : Object) : Bool := o.stoffelijk && o.beheersbaar && !o.dier
+
+/-- Art. 3:2a lid 2: de bepalingen over zaken zijn wel op dieren van toepassing (behoudens de
+daar genoemde beperkingen). -/
+def art3_2a_zaakbepalingenGelden (o : Object) : Bool := o.stoffelijk && o.beheersbaar
+
+/-- Art. 3:3 lid 1: "Onroerend zijn de grond, de nog niet gewonnen delfstoffen, de met de grond
+verenigde beplantingen, alsmede de gebouwen en werken die duurzaam met de grond zijn verenigd,
+hetzij rechtstreeks, hetzij door vereniging met andere gebouwen of werken." -/
+def art3_3_onroerend (o : Object) : Bool :=
+  art3_2_zaak o &&
+    (o.grond || o.nogNietGewonnenDelfstof || o.beplantingMetGrondVerenigd ||
+      (o.gebouwOfWerk && (o.duurzaamRechtstreeksVerenigd || o.duurzaamViaAnderGebouwOfWerk)))
+
+/-- Art. 3:3 lid 2: "Roerend zijn alle zaken die niet onroerend zijn." -/
+def art3_3_lid2_roerend (o : Object) : Bool := art3_2_zaak o && !art3_3_onroerend o
+
+/-- Elke zaak is óf onroerend óf roerend. -/
+theorem art3_3_verdeling (o : Object) (h : art3_2_zaak o = true) :
+    art3_3_onroerend o = !art3_3_lid2_roerend o := by
+  simp [art3_3_lid2_roerend, h]
+
+def voorbeeldPerceel : Object := { grond := true }
+def voorbeeldWoning : Object := { gebouwOfWerk := true, duurzaamRechtstreeksVerenigd := true }
+/-- Een losse marktkraam: een werk dat niet duurzaam met de grond is verenigd. -/
+def voorbeeldKraam : Object := { gebouwOfWerk := true }
+
+example : art3_3_onroerend voorbeeldWoning = true ∧ art3_3_lid2_roerend voorbeeldKraam = true := by
+  decide
+
+/-- Een uithangbord aan een woning kan via dat gebouw onroerend zijn. -/
+example : art3_3_onroerend { gebouwOfWerk := true, duurzaamViaAnderGebouwOfWerk := true } = true := by
+  decide
+
+/-- Een hond is geen zaak en dus ook niet roerend; wel gelden de bepalingen over zaken. -/
+theorem art3_2a_hond : art3_3_lid2_roerend { dier := true } = false ∧
+    art3_2a_zaakbepalingenGelden { dier := true } = true := by decide
+
+end Wetgeving.BurgerlijkWetboek

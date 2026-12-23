@@ -1,5 +1,11 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.BurgerlijkWetboek.Boek1.CurateleEnGezag
+import wetgeving.BurgerlijkWetboek.Boek2.Administratie
+import wetgeving.BurgerlijkWetboek.Boek2.Rechtspersonen
+import wetgeving.BurgerlijkWetboek.Boek3.Zaken
+import wetgeving.BurgerlijkWetboek.Boek5.Rechten
+import wetgeving.BurgerlijkWetboek.Boek7.HuurEnPacht
 
 /-!
 # Burgerlijk Wetboek
