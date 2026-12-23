@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.CollecteroosterCBF.H01.Rooster2024
 
 /-!
 # Landelijk collecterooster CBF
@@ -13,7 +14,7 @@ namespace Wetgeving.CollecteroosterCBF
 def regeling : Regelingsgegevens where
   map := "CollecteroosterCBF"
   naam := "Landelijk collecterooster CBF"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := none
+  bron := some "https://cbf.nl/collecterooster"
 
 end Wetgeving.CollecteroosterCBF
