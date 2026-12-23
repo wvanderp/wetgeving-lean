@@ -37,6 +37,31 @@ end Looptijd
 /-- De peildatum van dit project (APV Nissewaard, CVDR639813 versie 8). -/
 def peildatum : Datum := ⟨2024, 2, 9⟩
 
+/-- Wat het bronnenonderzoek opleverde voor een besluit dat de APV mogelijk maakt maar niet met
+naam noemt. "Niet gevonden" is iets anders dan "bestaat niet": in dat geval houdt de APV-norm het
+besluit als parameter. -/
+inductive Vindstatus where
+  /-- Het besluit geldt op de peildatum. -/
+  | geldend (bron : String)
+  /-- Er was een besluit, maar het gold volgens zijn eigen tekst nog tot en met deze dag. -/
+  | vervallen (bron : String) (laatsteDag : Datum)
+  /-- Het oudste gevonden besluit geldt pas vanaf een dag na de peildatum. -/
+  | pasLater (bron : String) (eersteDag : Datum)
+  /-- Niets gevonden in CVDR en Gemeenteblad. -/
+  | nietGevonden
+  deriving DecidableEq, Repr
+
+/-- Is er op de peildatum een geldend besluit bekend? -/
+def Vindstatus.bekend : Vindstatus → Bool
+  | .geldend _ => true
+  | _ => false
+
+/-- Kloppen de datums van een vindstatus met de peildatum? -/
+def Vindstatus.klopt : Vindstatus → Bool
+  | .geldend _ | .nietGevonden => true
+  | .vervallen _ d => decide (d.nr < peildatum.nr)
+  | .pasLater _ d => decide (peildatum.nr < d.nr)
+
 /-- Kloktijd als minuten na middernacht. -/
 def klok (uur minuut : Nat) : Nat := uur * 60 + minuut
 

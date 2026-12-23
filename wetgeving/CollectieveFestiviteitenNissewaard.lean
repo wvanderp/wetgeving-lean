@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.CollectieveFestiviteitenNissewaard.H01.Aanwijzing
 
 /-!
 # Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024
@@ -13,7 +14,7 @@ namespace Wetgeving.CollectieveFestiviteitenNissewaard
 def regeling : Regelingsgegevens where
   map := "CollectieveFestiviteitenNissewaard"
   naam := "Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024"
-  id := none
-  bron := some "https://zoek.officielebekendmakingen.nl/gmb-2023-496036.html"
+  id := some "CVDR703909"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR703909/1"
 
 end Wetgeving.CollectieveFestiviteitenNissewaard
