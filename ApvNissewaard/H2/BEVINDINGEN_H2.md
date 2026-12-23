@@ -61,10 +61,9 @@ beleidsregels de invoer voor het model leveren.
 | 2:78 | De burgemeester heeft de teamchef van de politie gemachtigd om het bevel van lid 1 te geven (`GebiedsontzeggingNissewaard`), voor zeventien APV-artikelen; gedrag op het ijs (2:23) hoort daar niet bij, hoewel 2:75 het wel noemt. In lid 2 staat "bovengenoemde overtredingen", maar lid 1 noemt geen overtredingen, alleen strafbare feiten en ordeverstoringen. |
 | 2:79 | Lid 3 noemt geen duur; art. 151d lid 3 Gemeentewet wel: tien dagen, ten hoogste vier weken. De beleidsregels van 2018 (§ 3.4) volgen de tekst van art. 151d lid 1 van voor 2021: zij sluiten de verhuurder van een ingeschreven bewoner uit. De wet en 2:79 doen dat niet meer (`art2_79_ruimerDanBeleid`). |
 
-`Plaats.vanH1` verbindt de compacte beslisgegevens met APV 1:1. De begrippen weg en openbare
-plaats blijven afzonderlijk beschikbaar. Open normen worden beoordeeld door het daarvoor
-bevoegde orgaan of de rechter. Voor tijdsregels zonder uitgewerkte kalender specificeert het
-model de nominale duur of neemt het de kalendergrens als invoer.
+Plaatsen zijn die van APV 1:1 (`H1/Definities.lean`); de begrippen weg en openbare plaats
+blijven afzonderlijk beschikbaar. Open normen worden beoordeeld door het daarvoor bevoegde
+orgaan of de rechter. Termijnen rekenen met de kalender en de Algemene termijnenwet.
 
 Coverage koppelt declaraties aan artikelnummers. De bevindingen en brontaken beschrijven welke
 interpretaties en externe afhankelijkheden achter die koppeling liggen.
