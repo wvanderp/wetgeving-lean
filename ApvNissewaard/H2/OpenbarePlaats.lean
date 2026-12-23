@@ -28,13 +28,20 @@ open Apv
 
 /-! ## APV 2:10 Voorwerpen op of aan een openbare plaats -/
 
+/-- APV 2:10 lid 4: de categorieën voorwerpen a tot en met g. -/
+inductive Art2_10_Categorie where
+  | terras | uitstalling | bouwobject | container | reclamebord | plantenbakOfBank
+  /-- g: nader door het college aan te wijzen voorwerpen. -/
+  | aangewezenVoorwerp
+  deriving DecidableEq, Repr
+
 /-- Een besluit van het college over 2:10 lid 4 en 5: nadere regels voor een categorie, of (onderdeel g)
 de aanwijzing van een voorwerp. Nissewaard had op de peildatum geen van beide
 (`wetgeving/NadereRegelsOpenbarePlaats`); zulke besluiten zijn daarom invoer. -/
 structure Art2_10_NadereRegel where
   looptijd : Wetgeving.Looptijd
   /-- De categorie van lid 4 waarvoor de regel geldt. -/
-  categorie : String
+  categorie : Art2_10_Categorie
   /-- In dit geval is de regel nageleefd. -/
   nageleefd : Bool
   deriving DecidableEq, Repr
@@ -66,6 +73,17 @@ inductive Art2_10_Gebruik where
   /-- Al het andere. Lid 4 g: vrij als het college dit voorwerp heeft aangewezen. -/
   | overig (voorwerp : String)
 
+/-- De categorie van lid 4 waar het gebruik onder valt. -/
+def Art2_10_Gebruik.categorie : Art2_10_Gebruik → Option Art2_10_Categorie
+  | .activiteit .. | .verkoop _ | .meningsuiting => none
+  | .terras .. => some .terras
+  | .uitstalling => some .uitstalling
+  | .bouwobject => some .bouwobject
+  | .container => some .container
+  | .reclamebord => some .reclamebord
+  | .plantenbakOfBank => some .plantenbakOfBank
+  | .overig _ => some .aangewezenVoorwerp
+
 /-- Een besluit van het college dat voorwerpen aanwijst (lid 4 g). -/
 structure Art2_10_Lid4g_Besluit where
   looptijd : Wetgeving.Looptijd
@@ -81,7 +99,8 @@ structure Art2_10_Situatie where
   /-- Lid 1: het gebruik is anders dan overeenkomstig de publieke functie (open norm). -/
   andersDanPubliekeFunctie : Bool := true
   vergunning : Bool := false
-  /-- Lid 4 aanhef en lid 5: de nadere regels die op dit gebruik van toepassing zijn. -/
+  /-- Lid 4 aanhef en lid 5: de nadere regels van het college. Een regel werkt alleen voor zijn eigen
+  categorie. -/
   nadereRegels : List Art2_10_NadereRegel := []
   /-- Lid 4 g. -/
   aanwijzingen : List Art2_10_Lid4g_Besluit := []
@@ -104,10 +123,11 @@ def art2_10_lid3_uitgezonderd (s : Art2_10_Situatie) : Bool :=
 /-- APV 2:10 lid 4 c/d: melding "uiterlijk vijf werkdagen van tevoren" (`Werkdagen.lean`). -/
 def art2_10_lid4_meldingTijdig (s : Art2_10_Situatie) : Bool := meldingVooraf 5 s.dag s.melding
 
-/-- APV 2:10 lid 4 aanhef: aan de geldende nadere regels wordt voldaan. **Interpretatie:** zijn er
-geen nadere regels, dan is aan deze voorwaarde voldaan. -/
+/-- APV 2:10 lid 4 aanhef: aan de geldende nadere regels voor deze categorie wordt voldaan.
+**Interpretatie:** zijn er geen nadere regels, dan is aan deze voorwaarde voldaan. -/
 def art2_10_lid4_regelsNageleefd (s : Art2_10_Situatie) : Bool :=
-  s.nadereRegels.all fun n => !n.looptijd.geldtOp s.datum || n.nageleefd
+  s.nadereRegels.all fun n =>
+    s.gebruik.categorie != some n.categorie || !n.looptijd.geldtOp s.datum || n.nageleefd
 
 /-- APV 2:10 lid 4: uitgezonderd mits aan de nadere regels wordt voldaan, en voor
 bouwobjecten en containers mits tijdig gemeld. -/
@@ -165,12 +185,16 @@ inductive Art2_10_Weigeringsgrond where
   deriving DecidableEq, Repr
 
 /-- APV 2:10 lid 2: aanwezigheid van een facultatieve weigeringsgrond. -/
-def art2_10_lid2_kanWeigeren (schadeOfGevaar welstand overlast : Prop) : Prop :=
-  schadeOfGevaar ∨ welstand ∨ overlast
+def art2_10_lid2_kanWeigeren (aanwezig : List Art2_10_Weigeringsgrond) : Bool := aanwezig != []
 
-/-- APV 2:10 lid 5: het college stelt voor de categorieën van lid 4 nadere regels. -/
-def art2_10_lid5_nageleefd (regelsVoorCategorieenLid4Vastgesteld : Prop) : Prop :=
-  regelsVoorCategorieenLid4Vastgesteld
+/-- APV 2:10 lid 5: "Het college stelt nadere regels voor de categorieën, bedoeld in het vierde lid":
+voor elke categorie geldt op deze dag een regeling. -/
+def art2_10_lid5_nageleefd (regels : List Art2_10_NadereRegel) (op : Datum) : Bool :=
+  [Art2_10_Categorie.terras, .uitstalling, .bouwobject, .container, .reclamebord, .plantenbakOfBank,
+    .aangewezenVoorwerp].all fun c => regels.any fun n => n.categorie == c && n.looptijd.geldtOp op
+
+/-- Zonder nadere regels heeft het college lid 5 niet uitgevoerd. Er zijn er geen gevonden. -/
+theorem art2_10_lid5_zonderRegels (op : Datum) : art2_10_lid5_nageleefd [] op = false := rfl
 
 open Wetgeving.WetAlgemeneBepalingenOmgevingsrecht (LokaleActiviteit) in
 /-- APV 2:10 lid 8: paragraaf 4.1.3.3 Awb geldt niet, tenzij de vergunning een omgevingsvergunning is;
@@ -218,12 +242,20 @@ example :
 /-- Lid 3 werkt zonder voorwaarden: een evenement is uitgezonderd, ook als er niet aan
 nadere regels wordt voldaan. Voor een terras (lid 4) is dat anders. -/
 theorem art2_10_lid3_onvoorwaardelijk_lid4_niet :
-    let regel : Art2_10_NadereRegel := ⟨⟨⟨2024, 1, 1⟩, none⟩, "terras", false⟩
+    let regel : Art2_10_NadereRegel := ⟨⟨⟨2024, 1, 1⟩, none⟩, .terras, false⟩
     let bij (g : Art2_10_Gebruik) (n : List Art2_10_NadereRegel) : Art2_10_Situatie :=
       { gebruik := g, plaats := voorbeeldStraat, dag := peildatum.nr, nadereRegels := n }
     ¬ art2_10_verboden (bij (.activiteit {}) [regel]) ∧
     art2_10_verboden (bij (.terras true true true) [regel]) ∧
     ¬ art2_10_verboden (bij (.terras true true true) []) := by
+  decide +kernel
+
+/-- Een geschonden regel voor terrassen raakt een tijdig gemelde container niet; een geschonden regel
+voor containers wel. -/
+example :
+    let regel (c : Art2_10_Categorie) : Art2_10_NadereRegel := ⟨⟨⟨2024, 1, 1⟩, none⟩, c, false⟩
+    ¬ art2_10_verboden { art2_10_voorbeeldContainer with nadereRegels := [regel .terras] } ∧
+    art2_10_verboden { art2_10_voorbeeldContainer with nadereRegels := [regel .container] } := by
   decide +kernel
 
 /-- Lid 4 g: een ander voorwerp is alleen vrij zolang een aanwijzing geldt. Het laadsnoerbesluit van
@@ -340,15 +372,18 @@ theorem art2_12_lid2_d_niet_overbodig :
       f.groenAangetast = false :=
   ⟨⟨false, false, false, true, true⟩, rfl, rfl, rfl, rfl⟩
 
-/-- APV 2:12 lid 1 en 3: uitweg maken of veranderen zonder vergunning. -/
-def art2_12_verboden (uitwegWerk vergunningGevolgd : Bool)
+/-- APV 2:12 lid 1 en 3: een uitweg maken of een bestaande uitweg veranderen zonder vergunning. De
+uitweg komt uit op `naar`; dat moet een weg zijn in de zin van APV 1:1. -/
+def art2_12_verboden (maaktOfVerandertUitweg : Bool) (naar : H1.Plaats) (vergunningGevolgd : Bool)
     (beperkingengebied : Beperkingengebiedactiviteit) : Prop :=
-  overtreding uitwegWerk (vergunningGevolgd ∨ beperkingengebied.regelsGesteld)
+  overtreding (maaktOfVerandertUitweg ∧ H1.art1_1_weg naar)
+    (vergunningGevolgd ∨ beperkingengebied.regelsGesteld)
 
 /-- Een uitweg naar een gemeentelijke straat vraagt een APV-vergunning, een uitweg naar een provinciale
-weg niet: daar geldt de omgevingsverordening. -/
-example : art2_12_verboden true false {} ∧
-    ¬ art2_12_verboden true false .voorbeeldProvincialeBerm := by
+weg niet: daar geldt de omgevingsverordening. Een uitweg naar een plantsoen valt niet onder 2:12. -/
+example : art2_12_verboden true voorbeeldStraat false {} ∧
+    ¬ art2_12_verboden true voorbeeldStraat false .voorbeeldProvincialeBerm ∧
+    ¬ art2_12_verboden true H1.voorbeeldPlantsoen false {} := by
   simp only [art2_12_verboden, overtreding]; decide
 
 /-! ## APV 2:14 Winkelwagentjes -/
@@ -405,18 +440,28 @@ def art2_17_lid2_srVoorziet (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
   Wetgeving.WetboekVanStrafrecht.art427_onder1_vervuld o1 ||
     Wetgeving.WetboekVanStrafrecht.art427_onder3_vervuld o3
 
-/-- APV 2:17: een kelderingang (lager dan de weg) levert gevaar op, en art. 427 onder 1° of
-3° Sr voorziet er niet in (lid 2). -/
-def art2_17_overtreding (lagerDanWeg gevaar : Bool)
+/-- APV 2:17: een betreedbaar deel van een bouwwerk dat lager ligt dan de aangrenzende weg levert gevaar
+op voor weggebruikers, en art. 427 onder 1° of 3° Sr voorziet er niet in (lid 2). -/
+def art2_17_overtreding (b : H1.Bouwsel) (aangrenzend : H1.Plaats)
+    (betreedbaarDeelLagerDanWeg gevaar : Bool)
     (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
     (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) : Prop :=
-  overtreding (lagerDanWeg ∧ gevaar) (art2_17_lid2_srVoorziet o1 o3)
+  overtreding (H1.art1_1_bouwwerk b ∧ H1.art1_1_weg aangrenzend ∧ betreedbaarDeelLagerDanWeg ∧ gevaar)
+    (art2_17_lid2_srVoorziet o1 o3)
+
+/-- Een gevaarlijke keldertrap onder een schuur aan de straat valt onder 2:17, aan een plantsoen niet. -/
+example : art2_17_overtreding H1.voorbeeldSchuur voorbeeldStraat true true ⟨false, false, false⟩
+      ⟨false, false⟩ ∧
+    ¬ art2_17_overtreding H1.voorbeeldSchuur H1.voorbeeldPlantsoen true true ⟨false, false, false⟩
+      ⟨false, false⟩ := by
+  simp only [art2_17_overtreding, overtreding]; decide
 
 /-- Heeft de eigenaar of gebruiker van een kelderingang aan de openbare weg niet de nodige
 voorzorg genomen, dan is art. 427 onder 1° Sr vervuld en geldt APV 2:17 lid 1 niet: de
 strafbepaling uit het wetboek gaat voor (geldboete eerste categorie in plaats van APV 6:1). -/
-theorem art2_17_wijkt_voor_427 (l g : Bool) (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) :
-    ¬ art2_17_overtreding l g ⟨true, true, false⟩ o3 := by
+theorem art2_17_wijkt_voor_427 (b : H1.Bouwsel) (p : H1.Plaats) (l g : Bool)
+    (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) :
+    ¬ art2_17_overtreding b p l g ⟨true, true, false⟩ o3 := by
   simp [art2_17_overtreding, art2_17_lid2_srVoorziet, overtreding,
     Wetgeving.WetboekVanStrafrecht.art427_onder1_vervuld]
 
@@ -428,9 +473,11 @@ is `> 25`. Beide grenzen zijn strikt.
 
 /-- Feiten bij 2:19. -/
 structure Art2_19_Situatie where
+  /-- De plaats waar het voorwerp hangt; dat moet een weg zijn (APV 1:1). -/
+  plaats : H1.Plaats
   /-- Prikkeldraad, schrikdraad, puntdraad of ander scherp voorwerp. -/
   scherp : Bool := true
-  /-- Op, aan of boven het voetgangers- of (brom)fietsgedeelte van de weg. -/
+  /-- Op, aan of boven het deel daarvan dat voor voetgangers of (brom)fietsers is bestemd. -/
   bijVoetOfFietsdeel : Bool := true
   /-- Hoogte boven dat weggedeelte, in cm. -/
   hoogte : Cm
@@ -438,13 +485,14 @@ structure Art2_19_Situatie where
   afgewendDeel : Bool := false
   /-- Lid 2: afstand tot de uiterste boord van de weg, in cm. -/
   afstandBoord : Cm := 0
-  /-- Lid 3: het gevaar of de hinder die het voorwerp veroorzaakt, voor art. 5 WVW 1994. -/
-  wvw : Option Wetgeving.Wegenverkeerswet1994.Art5_Gedraging := none
+  /-- Lid 3: het gevaar op de weg, en de hinder voor het verkeer, voor art. 5 WVW 1994. -/
+  gevaar : Wetgeving.Wegenverkeerswet1994.Art5_Mate := .geen
+  hinderVoorHetVerkeer : Wetgeving.Wegenverkeerswet1994.Art5_Mate := .geen
   deriving DecidableEq, Repr
 
 /-- APV 2:19 lid 1. -/
 def art2_19_lid1_verbod (s : Art2_19_Situatie) : Prop :=
-  s.scherp ∧ s.bijVoetOfFietsdeel ∧ s.hoogte < 220
+  s.scherp ∧ H1.art1_1_weg s.plaats ∧ s.bijVoetOfFietsdeel ∧ s.hoogte < 220
 
 /-- APV 2:19 lid 2. -/
 def art2_19_lid2_uitzondering (s : Art2_19_Situatie) : Prop :=
@@ -454,7 +502,8 @@ def art2_19_lid2_uitzondering (s : Art2_19_Situatie) : Prop :=
 verbiedt. Interpretatiekeuze: dat is het geval zodra het voorwerp gevaar op de weg veroorzaakt of kan
 veroorzaken. -/
 def art2_19_lid3_uitzondering (s : Art2_19_Situatie) : Bool :=
-  s.wvw.any Wetgeving.Wegenverkeerswet1994.art5_verboden
+  Wetgeving.Wegenverkeerswet1994.art5_verboden
+    { plaats := s.plaats.wegvak, gevaar := s.gevaar, hinderVoorHetVerkeer := s.hinderVoorHetVerkeer }
 
 /-- APV 2:19 lid 1–3: overtreding. -/
 def art2_19_verboden (s : Art2_19_Situatie) : Prop :=
@@ -465,29 +514,33 @@ instance : DecidablePred art2_19_verboden := fun s => by
 
 /-- APV 2:19 met art. 5 Wvw 1994: scherpe voorwerpen lager dan 2,2 m boven het voet- of
 fietsgedeelte van een openbare weg kunnen bijna altijd gevaar op de weg veroorzaken. Dan
-verbiedt art. 5 het al en geldt 2:19 niet; de APV-norm houdt alleen betekenis waar geen gevaar
-kan ontstaan of het pad geen weg is. -/
-theorem art2_19_lid3_art5_gaatVoor (s : Art2_19_Situatie) (w : Wetgeving.Wegenverkeerswet1994.Wegvak)
-    (hw : Wetgeving.Wegenverkeerswet1994.art1_lid1_b_weg w = true) :
-    ¬ art2_19_verboden { s with wvw := some { plaats := w, gevaar := .mogelijk } } := by
-  simp [art2_19_verboden, art2_19_lid3_uitzondering, overtreding,
-    Wetgeving.Wegenverkeerswet1994.art5_mogelijkGevaar_volstaat w hw]
+verbiedt art. 5 het al en geldt 2:19 niet. De APV en de Wvw gebruiken hetzelfde begrip "weg"; buiten de
+weg geldt 2:19 dus ook niet. De APV-norm houdt alleen betekenis waar geen gevaar of hinder kan
+ontstaan. -/
+theorem art2_19_lid3_art5_gaatVoor (s : Art2_19_Situatie)
+    (h : s.gevaar.minstensMogelijk = true ∨ s.hinderVoorHetVerkeer.minstensMogelijk = true) :
+    ¬ art2_19_verboden s := by
+  rintro ⟨⟨_, hw, _⟩, hn⟩
+  refine hn (.inr ?_)
+  unfold H1.art1_1_weg at hw
+  rcases h with h | h <;>
+    simp [art2_19_lid3_uitzondering, Wetgeving.Wegenverkeerswet1994.art5_verboden, hw, h]
 
-/-- Op een pad dat niet voor het openbaar verkeer openstaat, geldt art. 5 niet. -/
-example : art2_19_verboden { hoogte := 100, wvw := some { plaats := {}, gevaar := .mogelijk } } := by
-  decide
+/-- Op een pad dat geen weg is, geldt 2:19 niet. -/
+example : ¬ art2_19_verboden { plaats := H1.voorbeeldPlantsoen, hoogte := 100 } := by decide
 
 /-- De grenzen: op precies 2,20 m mag het; op precies 0,25 m van de boord niet. -/
-example : ¬ art2_19_verboden { hoogte := 220 } := by decide
-example : art2_19_verboden { hoogte := 219 } := by decide
-example : art2_19_verboden { hoogte := 100, afgewendDeel := true, afstandBoord := 25 } := by decide
-example : ¬ art2_19_verboden { hoogte := 100, afgewendDeel := true, afstandBoord := 26 } := by
-  decide
+example : ¬ art2_19_verboden { plaats := voorbeeldStraat, hoogte := 220 } := by decide
+example : art2_19_verboden { plaats := voorbeeldStraat, hoogte := 219 } := by decide
+example : art2_19_verboden
+    { plaats := voorbeeldStraat, hoogte := 100, afgewendDeel := true, afstandBoord := 25 } := by decide
+example : ¬ art2_19_verboden
+    { plaats := voorbeeldStraat, hoogte := 100, afgewendDeel := true, afstandBoord := 26 } := by decide
 
 /-- Vanaf 2,2 meter hoogte is er nooit een overtreding, wat de rest ook is. -/
 theorem art2_19_hoog_genoeg (s : Art2_19_Situatie) (h : 220 ≤ s.hoogte) :
     ¬ art2_19_verboden s := by
-  intro ⟨⟨_, _, hl⟩, _⟩; exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le hl h)
+  intro ⟨⟨_, _, _, hl⟩, _⟩; exact Nat.lt_irrefl _ (Nat.lt_of_lt_of_le hl h)
 
 /-! ## APV 2:21 Voorzieningen voor verkeer en verlichting -/
 
@@ -541,9 +594,10 @@ structure Art2_23_Situatie where
   vaarweg : Option Wetgeving.ZuidHollandseOmgevingsverordening.Art3_157_Feiten := none
   /-- De vaarweg volgens de Verordening nautisch beheer. -/
   nautischeVaarweg : Option Wetgeving.ZuidHollandseOmgevingsverordening.Vaarwegnummer := none
-  /-- Voor data vóór 2024: de oude omgevingsverordening voorzag erin. Haar inhoud is niet
-  geformaliseerd; op de peildatum doet dit er niet toe. -/
-  oudeVerordeningVoorziet : Bool := false
+  /-- De oude omgevingsverordening, die tot 2024 gold, voorzag erin. Haar inhoud is niet geformaliseerd;
+  daarom moet dit altijd worden opgegeven. Vanaf 1 januari 2024 maakt het geen verschil
+  (`art2_23_lid2_alleenSr`). -/
+  oudeVerordeningVoorziet : Bool
   deriving DecidableEq, Repr
 
 open Wetgeving.ZuidHollandseOmgevingsverordening (Titellezing) in
@@ -588,7 +642,8 @@ theorem art2_23_wijkt_voor_427_onder6 (l) (s : Art2_23_Situatie)
 
 /-- Op een dichtgevroren plas buiten elke vaarweg geldt 2:23, ook voor wie een baken weghaalt zonder
 het te beschadigen. -/
-example : art2_23_verboden .letterlijk { gedraging := .baken } := by
-  simp only [art2_23_verboden, overtreding]; decide
+example (oud : Bool) : art2_23_verboden .letterlijk
+    { gedraging := .baken, oudeVerordeningVoorziet := oud } := by
+  simp only [art2_23_verboden, overtreding]; cases oud <;> decide
 
 end Apv.H2

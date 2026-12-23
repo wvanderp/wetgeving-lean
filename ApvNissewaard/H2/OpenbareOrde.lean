@@ -190,14 +190,43 @@ def art2_3_lid2_volledig (k : Art2_3_Kennisgeving) : Bool :=
   (!k.routeVanToepassing || k.route) && (!k.samenstellingVanToepassing || k.samenstelling) &&
   k.maatregelen
 
-/-- APV 2:3 leden 1 en 5: schriftelijke kennisgeving aan de burgemeester. Een afwijking
-dekt de termijn, met behoud van de eis van kennisgeving vóór de openbare aankondiging. -/
-def art2_3_lid1_nageleefd (betoging kennisgeving : Moment)
-    (aankondiging : Option Moment) (schriftelijkAanBurgemeester
-    afwijkingOpVerzoekWegensBijzondereOmstandigheden : Prop) : Prop :=
-  schriftelijkAanBurgemeester ∧
-    (∀ t, aankondiging = some t → kennisgeving.tijdstip < t.tijdstip) ∧
-    (art2_3_tijdig betoging kennisgeving ∨ afwijkingOpVerzoekWegensBijzondereOmstandigheden)
+/-- De feiten van 2:3 lid 1. -/
+structure Art2_3_Situatie where
+  plaats : H1.Plaats
+  soort : Wetgeving.WetOpenbareManifestaties.Manifestatie
+  /-- Voor Wom art. 3 lid 2: een reeks samenkomsten. -/
+  regelmatigOpVoorafBepaalbareTijdstippen : Bool := false
+  kwalificerendGenootschap : Bool := false
+  geldigeKennisgevingVoorReeks : Bool := false
+  begin : Moment
+  /-- Wanneer schriftelijk kennis is gegeven aan de burgemeester (`none`: niet). -/
+  kennisgeving : Option Moment := none
+  aankondiging : Option Moment := none
+  /-- Lid 5: de burgemeester neemt de kennisgeving wegens bijzondere omstandigheden op verzoek buiten de
+  termijn in behandeling. -/
+  afwijkingLid5 : Bool := false
+
+/-- APV 2:3 leden 1 en 5: is een kennisgeving vereist, dan is zij schriftelijk aan de burgemeester
+gedaan, vóór de openbare aankondiging en op tijd. Een afwijking (lid 5) dekt alleen de termijn. -/
+def art2_3_lid1_nageleefd (s : Art2_3_Situatie) : Bool :=
+  !art2_3_lid1_kennisgevingVereist s.plaats s.soort s.regelmatigOpVoorafBepaalbareTijdstippen
+      s.kwalificerendGenootschap s.geldigeKennisgevingVoorReeks ||
+    s.kennisgeving.any fun k =>
+      s.aankondiging.all (fun t => decide (k.tijdstip < t.tijdstip)) &&
+        (decide (art2_3_tijdig s.begin k) || s.afwijkingLid5)
+
+/-- Een betoging op maandag 12 februari 2024 om 10.00 uur: kennis geven op vrijdag 9 februari om 11.59
+uur is op tijd, om 12.00 uur niet meer. Voor een vergadering is geen kennisgeving nodig. -/
+example :
+    let s : Art2_3_Situatie :=
+      { plaats := H1.voorbeeldPlantsoen, soort := .betoging, begin := .op ⟨2024, 2, 12⟩ 10 0 }
+    let om (u m : Nat) (h : hm u m < 1440 := by decide) : Option Moment := some (.op ⟨2024, 2, 9⟩ u m h)
+    art2_3_lid1_nageleefd s = false ∧
+    art2_3_lid1_nageleefd { s with kennisgeving := om 11 59 } = true ∧
+    art2_3_lid1_nageleefd { s with kennisgeving := om 12 0 } = false ∧
+    art2_3_lid1_nageleefd { s with kennisgeving := om 12 0, afwijkingLid5 := true } = true ∧
+    art2_3_lid1_nageleefd { s with soort := .vergadering } = true := by
+  decide +kernel
 
 /-- APV 2:3 lid 3: het bewijs bevat het werkelijke tijdstip van kennisgeving. -/
 def art2_3_lid3_nageleefd (kennisgeving : Moment) (bewijsOntvangen : Option Moment) : Prop :=
@@ -310,28 +339,48 @@ theorem art2_9_letterlijk_strenger :
   refine ⟨?_, ⟨⟨true, false, false, false⟩, rfl, rfl⟩⟩
   intro ⟨a, b, c, d⟩; cases a <;> cases b <;> cases c <;> cases d <;> decide
 
+/-- De twee lezingen van "en" in 2:9 lid 1. -/
+inductive Art2_9_Lezing where
+  | letterlijk | ruim
+  deriving DecidableEq, Repr
+
+/-- De grond voor een aanwijzing in deze lezing. -/
+def art2_9_aanwijzingGrond : Art2_9_Lezing → Art2_9_Belangen → Bool
+  | .letterlijk => art2_9_aanwijzingGrond_letterlijk
+  | .ruim => art2_9_aanwijzingGrond_ruim
+
+/-- Een aanwijzing van de burgemeester met de belangen die zij dient. -/
+structure Art2_9_Aanwijzing where
+  besluit : H5.Aanwijzingsbesluit
+  belangen : Art2_9_Belangen
+  deriving DecidableEq, Repr
+
 /-- Wie optreedt als straatartiest, straatfotograaf, tekenaar, filmoperateur of gids (lid 1). -/
 inductive Art2_9_Optreden where
   | straatartiest | straatfotograaf | tekenaar | filmoperateur | gids
   deriving DecidableEq, Repr
 
 /-- APV 2:9: optreden op een door de burgemeester aangewezen openbare plaats zonder
-ontheffing (lid 2). Een aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten zijn
-invoer. -/
-def art2_9_verboden (besluiten : List H5.Aanwijzingsbesluit) (p : H1.Plaats) (l : H5.Locatie)
+ontheffing (lid 2). Alleen een aanwijzing in het belang van wat lid 1 noemt telt mee. Een
+aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten zijn invoer. -/
+def art2_9_verboden (lezing : Art2_9_Lezing) (besluiten : List Art2_9_Aanwijzing) (p : H1.Plaats) (l : H5.Locatie)
     (d : Dag) (_o : Art2_9_Optreden) (ontheffing : Bool) : Prop :=
-  overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .burgemeester besluiten l d) ontheffing
+  overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .burgemeester
+    ((besluiten.filter fun b => art2_9_aanwijzingGrond lezing b.belangen).map (·.besluit)) l d)
+    ontheffing
 
 /-- Zonder aanwijzing is optreden vrij. -/
-theorem art2_9_zonder_aanwijzing (p : H1.Plaats) (l : H5.Locatie) (d : Dag) (o : Art2_9_Optreden)
-    (b : Bool) : ¬ art2_9_verboden [] p l d o b := by
+theorem art2_9_zonder_aanwijzing (lz : Art2_9_Lezing) (p : H1.Plaats) (l : H5.Locatie) (d : Dag)
+    (o : Art2_9_Optreden) (b : Bool) : ¬ art2_9_verboden lz [] p l d o b := by
   simp [art2_9_verboden, overtreding, aangewezenDoor]
 
-/-- Een straatartiest op een aangewezen plein: verboden zonder ontheffing. -/
+/-- Een straatartiest op een plein dat alleen voor de openbare orde is aangewezen: verboden in de ruime
+lezing, tenzij met ontheffing. In de letterlijke lezing moet de aanwijzing alle vier belangen dienen. -/
 example :
-    let a := art2_9_verboden [voorbeeldAanwijzing] H1.voorbeeldPlantsoen "Raadhuislaan" peildatum.nr
-      .straatartiest
-    a false ∧ ¬ a true := by
+    let a (lz : Art2_9_Lezing) (b : Art2_9_Belangen) := art2_9_verboden lz [⟨voorbeeldAanwijzing, b⟩]
+      H1.voorbeeldPlantsoen "Raadhuislaan" peildatum.nr .straatartiest
+    a .ruim ⟨true, false, false, false⟩ false ∧ ¬ a .ruim ⟨true, false, false, false⟩ true ∧
+    ¬ a .letterlijk ⟨true, false, false, false⟩ false ∧ a .letterlijk ⟨true, true, true, true⟩ false := by
   simp only [art2_9_verboden, overtreding]; decide +kernel
 
 end Apv.H2

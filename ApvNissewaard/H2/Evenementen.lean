@@ -319,11 +319,22 @@ theorem art2_25_lid7_iff_niet_lid5 (c : Art2_24_Categorie) (o e : Nat) (hc : c �
   cases c <;> simp_all [art2_25_lid7_weigeringsgrond, art2_25_lid5_tijdig, art2_25_termijnWeken,
     weken]
 
-/-- APV 2:25 lid 6: de uiterste beslisdatum (zonder verlenging): termijn na ontvangst. Art. 145
-Gemeentewet verklaart de Algemene termijnenwet van toepassing. Die verlengt acht weken tot de eerste
+/-- APV 2:25 lid 6: de uiterste beslisdatum: de termijn na ontvangst, of een latere dag tot waar de
+burgemeester de termijn heeft verlengd (`verlengdTot`). Art. 145 Gemeentewet verklaart de Algemene termijnenwet van toepassing. Die verlengt acht weken tot de eerste
 werkdag, maar geldt niet voor dertien en zesentwintig weken (art. 4). -/
-def art2_25_lid6_beslisdatum (c : Art2_24_Categorie) (ontvangen : Dag) : Option Dag :=
-  (art2_25_termijnWeken c).bind fun w => laatsteDag ontvangen (.weken w)
+def art2_25_lid6_beslisdatum (c : Art2_24_Categorie) (ontvangen : Dag)
+    (verlengdTot : Option Dag := none) : Option Dag :=
+  ((art2_25_termijnWeken c).bind fun w => laatsteDag ontvangen (.weken w)).map fun d =>
+    (verlengdTot.map (max d)).getD d
+
+/-- Verlengen maakt de termijn nooit korter en kan tot elke latere dag: lid 6 noemt geen maximum. -/
+theorem art2_25_lid6_verlenging (c : Art2_24_Categorie) (o v b : Nat)
+    (hb : art2_25_lid6_beslisdatum c o = some b) :
+    art2_25_lid6_beslisdatum c o (some v) = some (max b v) := by
+  unfold art2_25_lid6_beslisdatum at hb ⊢
+  obtain ⟨d, hd, he⟩ := Option.map_eq_some_iff.1 hb
+  cases he
+  rw [hd]; rfl
 
 /-- Voor B- en C-evenementen gebruikt lid 6 precies de termijnen van lid 5. Bij een tijdige aanvraag
 valt de beslissing (zonder verlenging) uiterlijk op de dag van het evenement. -/
@@ -387,12 +398,62 @@ def art2_25_lid2_vrijgesteld (c : Art2_24_Categorie) (e : Art2_25_Cat0) : Bool :
 def art2_25_lid1_verboden (c : Art2_24_Categorie) (e : Art2_25_Cat0) (vergunning : Bool) : Prop :=
   overtreding True (vergunning ∨ art2_25_lid2_vrijgesteld c e)
 
+/-- APV 2:25 lid 3: de laatste dag waarop het verbod op een gemeld Categorie 0-evenement kan vallen:
+binnen 5 dagen na ontvangst van de melding, met de verlenging van de Algemene termijnenwet (art. 145
+Gemeentewet). -/
+def art2_25_lid3_uitersteVerbodsdag (meldingOntvangen : Dag) : Dag :=
+  Wetgeving.AlgemeneTermijnenwet.art1_2_einddag Wetgeving.AlgemeneTermijnenwet.teltMee 5 (meldingOntvangen + 1)
+    (meldingOntvangen + 5)
+
+/-- Dit is de einddag volgens de Algemene termijnenwet. -/
+theorem art2_25_lid3_volgtAtw (m : Nat) :
+    Wetgeving.AlgemeneTermijnenwet.einddag m (.dagen 5) = some (art2_25_lid3_uitersteVerbodsdag m) := by
+  simp only [Wetgeving.AlgemeneTermijnenwet.einddag, Wetgeving.AlgemeneTermijnenwet.nominaleEinddag,
+    Option.map_some, art2_25_lid3_uitersteVerbodsdag]
+  rw [ite_eq_right (by decide), show m + 5 - m = 5 from Nat.add_sub_cancel_left m 5]
+
+/-- APV 2:25 lid 3: tijdvak en grond voor het gemeentelijke verbodsbesluit. -/
+def art2_25_lid3_kanVerbieden (c : Art2_24_Categorie) (ontvangst besluit : Dag)
+    (vermoedenGevaarVoorOrdeVeiligheidGezondheidOfMilieu : Bool) : Prop :=
+  c = .nul ∧ ontvangst ≤ besluit ∧ besluit ≤ art2_25_lid3_uitersteVerbodsdag ontvangst ∧
+    vermoedenGevaarVoorOrdeVeiligheidGezondheidOfMilieu
+
+instance (c : Art2_24_Categorie) (o b : Dag) (g : Bool) :
+    Decidable (art2_25_lid3_kanVerbieden c o b g) := by
+  unfold art2_25_lid3_kanVerbieden; infer_instance
+
+/-- Een besluit van de burgemeester om een Categorie 0-evenement te verbieden (lid 3). -/
+structure Art2_25_Verbodsbesluit where
+  dag : Dag
+  /-- Er is aanleiding te vermoeden dat de openbare orde, de openbare veiligheid, de volksgezondheid of
+  het milieu in gevaar komt (een oordeel van de burgemeester). -/
+  vermoedenGevaar : Bool
+  deriving DecidableEq, Repr
+
+/-- APV 2:25 lid 3: het evenement is verboden: het besluit viel op tijd na de melding en heeft een van
+de genoemde gronden. -/
+def art2_25_lid3_verboden (c : Art2_24_Categorie) (e : Art2_25_Cat0)
+    (besluit : Option Art2_25_Verbodsbesluit) : Prop :=
+  match e.melding, besluit with
+  | some m, some b => art2_25_lid3_kanVerbieden c m b.dag b.vermoedenGevaar
+  | _, _ => False
+
+instance (c : Art2_24_Categorie) (e : Art2_25_Cat0) (b : Option Art2_25_Verbodsbesluit) :
+    Decidable (art2_25_lid3_verboden c e b) := by
+  unfold art2_25_lid3_verboden; split <;> infer_instance
+
 /-- APV 2:25 leden 1–3: voor een evenement geldt een vergunningplicht en kan
-een afzonderlijk rechtsgeldig verbodsbesluit een gemeld categorie 0-evenement verhinderen. -/
-def art2_25_verboden (vechtsport : List Art2_24_Vechtsportbesluit) (a : Art2_24_Activiteit) (c : Art2_24_Categorie) (e : Art2_25_Cat0)
-    (organiseert passendeVergunning : Bool) (geldigVerbodsbesluit : Prop) : Prop :=
+een verbodsbesluit volgens lid 3 een gemeld categorie 0-evenement verhinderen. -/
+def art2_25_verboden (vechtsport : List Art2_24_Vechtsportbesluit) (a : Art2_24_Activiteit)
+    (c : Art2_24_Categorie) (e : Art2_25_Cat0) (organiseert passendeVergunning : Bool)
+    (verbod : Option Art2_25_Verbodsbesluit := none) : Prop :=
   art2_24_isEvenement vechtsport e.begin.datum a ∧ organiseert ∧
-    (art2_25_lid1_verboden c e passendeVergunning ∨ (c = .nul ∧ geldigVerbodsbesluit))
+    (art2_25_lid1_verboden c e passendeVergunning ∨ art2_25_lid3_verboden c e verbod)
+
+instance (v : List Art2_24_Vechtsportbesluit) (a : Art2_24_Activiteit) (c : Art2_24_Categorie)
+    (e : Art2_25_Cat0) (o p : Bool) (b : Option Art2_25_Verbodsbesluit) :
+    Decidable (art2_25_verboden v a c e o p b) := by
+  unfold art2_25_verboden art2_25_lid1_verboden overtreding; infer_instance
 
 /-- Een buurtbarbecue met 150 gasten op zaterdag 6 april 2024 van 12.00 tot 22.00 uur, zonder muziek. -/
 def art2_25_barbecue : Art2_25_Cat0 :=
@@ -411,31 +472,21 @@ example :
     art2_25_lid2_vrijgesteld .nul { art2_25_barbecue with melding := none } = false := by
   decide +kernel
 
+/-- De barbecue is gemeld op 21 maart. Een verbod op dinsdag 26 maart is op tijd, een verbod op
+woensdag 27 maart niet, en een verbod zonder grond telt niet. -/
+example :
+    let bbq (b : Option Art2_25_Verbodsbesluit) := art2_25_verboden []
+      { mede := some .straatfeestOfBuurtbarbecue } .nul art2_25_barbecue true false b
+    ¬ bbq none ∧ bbq (some ⟨(⟨2024, 3, 26⟩ : Datum).nr, true⟩) ∧
+    ¬ bbq (some ⟨(⟨2024, 3, 27⟩ : Datum).nr, true⟩) ∧
+    ¬ bbq (some ⟨(⟨2024, 3, 26⟩ : Datum).nr, false⟩) := by
+  decide +kernel
+
 /-- Een A-evenement is nooit vrijgesteld (lid 2 geldt alleen voor categorie 0). -/
 theorem art2_25_lid2_alleen_cat0 (c : Art2_24_Categorie) (e : Art2_25_Cat0)
     (h : art2_25_lid2_vrijgesteld c e = true) : c = .nul := by
   simp only [art2_25_lid2_vrijgesteld, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.1.1.1.1.1.1.1
-
-/-- APV 2:25 lid 3: de laatste dag waarop het verbod op een gemeld Categorie 0-evenement kan vallen:
-binnen 5 dagen na ontvangst van de melding, met de verlenging van de Algemene termijnenwet (art. 145
-Gemeentewet). -/
-def art2_25_lid3_uitersteVerbodsdag (meldingOntvangen : Dag) : Dag :=
-  Wetgeving.AlgemeneTermijnenwet.art1_2_einddag Wetgeving.AlgemeneTermijnenwet.teltMee 5 (meldingOntvangen + 1)
-    (meldingOntvangen + 5)
-
-/-- Dit is de einddag volgens de Algemene termijnenwet. -/
-theorem art2_25_lid3_volgtAtw (m : Nat) :
-    Wetgeving.AlgemeneTermijnenwet.einddag m (.dagen 5) = some (art2_25_lid3_uitersteVerbodsdag m) := by
-  simp only [Wetgeving.AlgemeneTermijnenwet.einddag, Wetgeving.AlgemeneTermijnenwet.nominaleEinddag,
-    Option.map_some, art2_25_lid3_uitersteVerbodsdag]
-  rw [ite_eq_right (by decide), show m + 5 - m = 5 from Nat.add_sub_cancel_left m 5]
-
-/-- APV 2:25 lid 3: tijdvak en grond voor het gemeentelijke verbodsbesluit. -/
-def art2_25_lid3_kanVerbieden (c : Art2_24_Categorie) (ontvangst besluit : Dag)
-    (vermoedenGevaarVoorOrdeVeiligheidGezondheidOfMilieu : Prop) : Prop :=
-  c = .nul ∧ ontvangst ≤ besluit ∧ besluit ≤ art2_25_lid3_uitersteVerbodsdag ontvangst ∧
-    vermoedenGevaarVoorOrdeVeiligheidGezondheidOfMilieu
 
 /-- APV 2:25 lid 4: voor categorie A, B en C is het vastgestelde formulier vereist. -/
 def art2_25_lid4_nageleefd (c : Art2_24_Categorie)
