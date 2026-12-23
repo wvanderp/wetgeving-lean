@@ -40,10 +40,10 @@ inductive Hulphond where
 structure Hondsituatie where
   plaats : H1.Plaats
   /-- De plaats zoals een aanwijzingsbesluit haar aanduidt. -/
-  locatie : Locatie := ""
+  locatie : Locatie
   /-- De plaats op de themakaart van het Aanwijzingsbesluit hondenlosloopgebieden en
   -uitlaatstroken; `none`: niet op een van de kaarten. -/
-  kaart : Option HondenlosloopgebiedenNissewaard.Kaartplaats := none
+  kaart : Option HondenlosloopgebiedenNissewaard.Kaartplaats
   dag : Dag
   /-- De eigenaar of houder laat de hond hier verblijven of lopen. -/
   eigenaarOfHouder : Bool := true
@@ -57,6 +57,13 @@ structure Hondsituatie where
   hulphond : Option Hulphond := none
   deriving DecidableEq, Repr
 
+/-- De kaartplaats, als zij past bij de plaats: wie binnen een komgrens is, kan alleen op de
+themakaart van diezelfde kern staan. Buiten elke komgrens is er niets te vergelijken; een themakaart
+kan ook het gebied rond de kern tonen. -/
+def Hondsituatie.passendeKaart (s : Hondsituatie) :
+    Option HondenlosloopgebiedenNissewaard.Kaartplaats :=
+  s.kaart.filter fun k => s.plaats.ligging.binnenKomgrens.all (· == .kern k.kern)
+
 /-- APV 2:57 lid 1 onder a. Naast de speelplekken gelden de "andere door het college aangewezen"
 plaatsen. Daarvoor is geen besluit gevonden; de besluiten zijn invoer. -/
 def art2_57_lid1a_verboden (besluiten : List Aanwijzingsbesluit) (s : Hondsituatie) : Bool :=
@@ -66,7 +73,8 @@ def art2_57_lid1a_verboden (besluiten : List Aanwijzingsbesluit) (s : Hondsituat
 aangewezen openbare plaatsen. -/
 def art2_57_lid2_losloopgebied (s : Hondsituatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) &&
-    s.kaart.any (HondenlosloopgebiedenNissewaard.art1_losloopgebied · (Kalender.datumVan s.dag))
+    s.passendeKaart.any
+      (HondenlosloopgebiedenNissewaard.art1_losloopgebied · (Kalender.datumVan s.dag))
 
 /-- APV 2:57 lid 1 onder b en lid 2: los op de weg binnen de bebouwde kom. -/
 def art2_57_lid1b_verboden (s : Hondsituatie) : Bool :=
@@ -94,7 +102,7 @@ def voorbeeldHond : Hondsituatie :=
   { plaats :=
       { openVoorPubliek := true, ligging := ⟨some (.kern .heenvliet)⟩
         wegvak := { onderdeel := some .wegOfPad, openVoorOpenbaarVerkeer := true } }
-    dag := peildatum.nr, identificatie := true }
+    locatie := "straat", kaart := none, dag := peildatum.nr, identificatie := true }
 
 /-- Los op straat is verboden, aan de lijn niet, en los in het gele gebied van Heenvliet ook niet.
 Voor het besluit gold (3 maart 2016) hielp het gele gebied niet. -/
@@ -105,6 +113,15 @@ example :
     art2_57_overtreding [] geel = false ∧
     art2_57_overtreding [] { geel with dag := (⟨2016, 3, 3⟩ : Datum).nr } = true := by
   decide +kernel
+
+/-- In Spijkenisse is geen losloopgebied, wat er ook als kaartplaats is ingevuld. -/
+theorem art2_57_spijkenisse_geenLosloopgebied (s : Hondsituatie)
+    (h : s.plaats.ligging.binnenKomgrens = some (.kern .spijkenisse)) :
+    art2_57_lid2_losloopgebied s = false := by
+  rcases hk : s.kaart with _ | ⟨k, c⟩
+  · simp [art2_57_lid2_losloopgebied, Hondsituatie.passendeKaart, hk]
+  · cases k <;> simp [art2_57_lid2_losloopgebied, Hondsituatie.passendeKaart, hk, h,
+      Option.filter, HondenlosloopgebiedenNissewaard.art1_losloopgebied]
 
 /-- Op een speelplek helpt een lijn niet, en op een door het college aangewezen plaats evenmin. -/
 example :
@@ -119,7 +136,8 @@ example :
 
 /-- APV 2:58 lid 3 met art. 2 van het Aanwijzingsbesluit: een uitlaatstrook. -/
 def art2_58_lid3_uitlaatstrook (s : Hondsituatie) : Bool :=
-  s.kaart.any (HondenlosloopgebiedenNissewaard.art2_uitlaatstrook · (Kalender.datumVan s.dag))
+  s.passendeKaart.any
+    (HondenlosloopgebiedenNissewaard.art2_uitlaatstrook · (Kalender.datumVan s.dag))
 
 /-- APV 2:58: wie zich met een hond op een openbare plaats begeeft, moet de uitwerpselen
 onmiddellijk verwijderen. Lid 1 richt zich tot iedereen met een hond, ook wie geen eigenaar of
@@ -148,7 +166,7 @@ example :
 op de weg niet los. -/
 theorem art2_58_uitlaatstrook_welAanlijnen (s : Hondsituatie)
     (h : art2_58_lid3_uitlaatstrook s = true) : art2_57_lid2_losloopgebied s = false := by
-  cases hk : s.kaart with
+  cases hk : s.passendeKaart with
   | none => simp [art2_57_lid2_losloopgebied, hk]
   | some k =>
     have := HondenlosloopgebiedenNissewaard.art1_art2_sluitenElkaarUit k (Kalender.datumVan s.dag)
@@ -201,12 +219,16 @@ structure Art2_59_Situatie where
   chip : Bool := false
   deriving DecidableEq, Repr
 
-/-- APV 2:59 lid 1: het gebod geldt nu, en "voor zover die hond verblijft of loopt op een openbare
+/-- Een bevoegd opgelegd gebod dat op deze dag loopt, los van de plaats. -/
+def art2_59_gebodLoopt (s : Art2_59_Situatie) : Bool :=
+  art2_59_lid1_kanOpleggen s.gebod && s.gebod.looptijd.geldtOp (Kalender.datumVan s.dag)
+
+/-- APV 2:59 lid 1: het gebod geldt hier en nu: "voor zover die hond verblijft of loopt op een openbare
 plaats of op het terrein van een ander". **Interpretatie:** het terrein is van een ander als de
 eigenaar of houder er geen rechthebbende (1:1) van is; de huurder van een tuin laat de hond dus op
 eigen terrein lopen. -/
 def art2_59_lid1_gebodGeldt (s : Art2_59_Situatie) : Bool :=
-  art2_59_lid1_kanOpleggen s.gebod && s.gebod.looptijd.geldtOp (Kalender.datumVan s.dag) &&
+  art2_59_gebodLoopt s &&
     (decide (H1.art1_1_openbarePlaats s.plaats) || !rechthebbendeOp s.rechtOpTerrein s.terrein)
 
 /-- APV 2:59 lid 2: "ten hoogste 1,50 meter". -/
@@ -218,10 +240,16 @@ alleen een aanlijngebod. -/
 def art2_59_lid3_nageleefd (s : Art2_59_Situatie) : Bool :=
   !(s.gebod.aanlijngebod || s.gebod.muilkorfgebod) || s.muilkorf.any art2_59_lid3_muilkorf
 
+/-- APV 2:59 lid 4: de chipplicht. **Interpretatie:** zij geldt overal zolang het gebod loopt, ook
+thuis. "Een hond als bedoeld in het eerste lid" wijst de hond aan, niet de plaats; het "voor zover"
+van lid 1 begrenst alleen het gebod. Een chip zit bovendien blijvend in de hond. -/
+def art2_59_lid4_overtreding (s : Art2_59_Situatie) : Bool :=
+  art2_59_gebodLoopt s && !s.chip
+
 /-- APV 2:59 leden 1–4: overtreding. -/
 def art2_59_overtreding (s : Art2_59_Situatie) : Bool :=
-  art2_59_lid1_gebodGeldt s &&
-    !(art2_59_lid2_nageleefd s && art2_59_lid3_nageleefd s && s.chip)
+  (art2_59_lid1_gebodGeldt s && !(art2_59_lid2_nageleefd s && art2_59_lid3_nageleefd s)) ||
+    art2_59_lid4_overtreding s
 
 /-- Een hond met een aanlijngebod, kort aangelijnd en gechipt, maar zonder muilkorf. -/
 def voorbeeldAanlijngebod : Art2_59_Situatie :=
@@ -234,11 +262,12 @@ theorem art2_59_aanlijngebod_eist_muilkorf :
     art2_59_overtreding { voorbeeldAanlijngebod with muilkorf := some ⟨true, true, true⟩ } =
       false := by decide +kernel
 
-/-- In de eigen gehuurde tuin geldt het gebod niet; op andermans erf wel. Een gebod van het college
-bindt niet. -/
+/-- In de eigen gehuurde tuin geldt het gebod niet, maar de chipplicht wel; op andermans erf geldt
+ook het gebod. Een gebod van het college bindt niet. -/
 example :
     let tuin := { voorbeeldAanlijngebod with plaats := {} }
     art2_59_overtreding { tuin with rechtOpTerrein := some .huur } = false ∧
+    art2_59_overtreding { tuin with rechtOpTerrein := some .huur, chip := false } = true ∧
     art2_59_overtreding tuin = true ∧
     art2_59_overtreding { voorbeeldAanlijngebod with
       gebod := { voorbeeldAanlijngebod.gebod with orgaan := .college } } = false := by
@@ -312,24 +341,30 @@ theorem art2_60_zonder_besluit (s : Art2_60_Situatie) : art2_60_overtreding [] s
   simp [art2_60_overtreding]
 
 /-- APV 2:60 lid 2: het college kan ontheffing geven aan de rechthebbende (1:1) op een onroerende
-zaak (art. 3:3 BW) binnen de aangewezen plaats. -/
-def art2_60_lid2_kanOntheffen (orgaan : Bestuursorgaan) (recht : Option BurgerlijkWetboek.Recht)
-    (zaak : BurgerlijkWetboek.Object) (binnenAangewezenPlaats : Bool) : Bool :=
-  orgaan == .college && binnenAangewezenPlaats && BurgerlijkWetboek.art3_3_onroerend zaak &&
-    rechthebbendeOp recht zaak
+zaak (art. 3:3 BW) binnen een plaats die een geldend besluit aanwijst. `locatie` is de plaats waar
+de zaak ligt. -/
+def art2_60_lid2_kanOntheffen (besluiten : List Dierenbesluit) (orgaan : Bestuursorgaan)
+    (recht : Option BurgerlijkWetboek.Recht) (zaak : BurgerlijkWetboek.Object) (locatie : Locatie)
+    (dag : Dag) : Bool :=
+  orgaan == .college && besluiten.any (·.plaatsen.geldtVoor locatie dag) &&
+    BurgerlijkWetboek.art3_3_onroerend zaak && rechthebbendeOp recht zaak
 
-/-- Een huurder van een woning kan ontheffing krijgen; de huurder van een losse kraam niet. -/
-example :
-    art2_60_lid2_kanOntheffen .college (some .huur) BurgerlijkWetboek.voorbeeldWoning true = true ∧
-    art2_60_lid2_kanOntheffen .college (some .huur) BurgerlijkWetboek.voorbeeldKraam true =
-      false := by decide
+/-- Een verzonnen besluit: in het centrum geen duiven voeren en hooguit tien houden. -/
+def voorbeeldDierenbesluit : Dierenbesluit :=
+  { plaatsen := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["centrum"] }
+    dieren := ["duif"], verboden := [.voeren, .meerDan 10] }
 
-/-- Een verzonnen besluit: in het centrum geen duiven voeren en hooguit tien houden. Een ontheffing
-voor het aantal dekt het voeren niet. -/
+/-- Een huurder van een woning kan ontheffing krijgen; de huurder van een losse kraam niet,
+en buiten de aangewezen plaats niemand. -/
 example :
-    let b : Dierenbesluit :=
-      { plaatsen := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["centrum"] }
-        dieren := ["duif"], verboden := [.voeren, .meerDan 10] }
+    let kan := art2_60_lid2_kanOntheffen [voorbeeldDierenbesluit] .college (some .huur)
+    kan BurgerlijkWetboek.voorbeeldWoning "centrum" peildatum.nr = true ∧
+    kan BurgerlijkWetboek.voorbeeldKraam "centrum" peildatum.nr = false ∧
+    kan BurgerlijkWetboek.voorbeeldWoning "elders" peildatum.nr = false := by decide +kernel
+
+/-- Tien duiven mag, elf niet. Een ontheffing voor het aantal dekt het voeren niet. -/
+example :
+    let b := voorbeeldDierenbesluit
     let s : Art2_60_Situatie := { locatie := "centrum", dag := peildatum.nr, dier := "duif" }
     art2_60_overtreding [b] { s with aantal := 10 } = false ∧
     art2_60_overtreding [b] { s with aantal := 11 } = true ∧
