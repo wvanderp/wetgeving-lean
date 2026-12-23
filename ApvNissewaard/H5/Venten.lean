@@ -34,7 +34,7 @@ def art5_14_lid1_kern (a : Verkoopactiviteit) : Bool :=
 Gemeentewet-markten en snuffelmarkten (lid 2 onder b), standplaatsen (lid 2 onder c). -/
 def art5_14_venten (a : Verkoopactiviteit) : Bool :=
   art5_14_lid1_kern a && !a.winkelbezorging && !a.opGemeentewetMarkt &&
-    !a.markt.any art5_22_snuffelmarkt && !art5_17_standplaats a
+    !a.opSnuffelmarkt && !art5_17_standplaats a
 
 /-- De standplaats-uitzondering (lid 2 onder c) heeft wél effect: een ambulante handelaar met
 een kraam op een vaste openbare plek valt onder lid 1 én is een standplaats. -/
@@ -58,7 +58,9 @@ theorem art5_14_lid2b_snuffelmarkt_overbodig (a : Verkoopactiviteit)
 example :
     let a (t : Moment) : Verkoopactiviteit :=
       { art5_14_voorbeeldIjscoman with
-        markt := some { collegemarkt := some (.weekmarkt .breedstraat t {}) } }
+        dag := t.datum
+        gebeurtenis := some (marktZonderVermaak
+          { collegemarkt := some (.weekmarkt .breedstraat t {}) }) }
     art5_14_venten (a (.op ⟨2024, 2, 7⟩ 12 0)) = false ∧
       art5_14_venten (a (.op ⟨2024, 2, 9⟩ 12 0)) = true := by
   decide +kernel
@@ -68,7 +70,7 @@ publiek toegankelijk is (een webwinkel) wel, als het ambulante handel is. -/
 example :
     let a (r : Wetgeving.Winkeltijdenwet.Ruimte) : Verkoopactiviteit :=
       { ambulanteHandel := true, ligging := .aanHuis, vastePlaats := false
-        fysiekeMiddelen := false, bezorging := some { herkomst := r } }
+        fysiekeMiddelen := false, dag := peildatum, bezorging := some { herkomst := r } }
     art5_14_venten (a ⟨true, true, true⟩) = false ∧
       art5_14_venten (a ⟨false, true, true⟩) = true := by decide
 

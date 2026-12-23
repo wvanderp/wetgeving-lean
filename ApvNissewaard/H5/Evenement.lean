@@ -1,51 +1,73 @@
 import ApvNissewaard.H2.Evenementen
-import ApvNissewaard.H5.Standplaatsen
 
 /-!
-# Hoofdstuk 5 — "evenement als bedoeld in artikel 2:24" (5:17 lid 2 onder b, 5:22 lid 2 onder b)
+# Hoofdstuk 5 — markten, verkoop en evenementen (5:14, 5:17 en 5:22 met 2:24)
 
-5:17 en 5:22 sluiten evenementen uit, en 2:24 sluit op zijn beurt snuffelmarkten uit. Daarom staat
-de uitkomst van 2:24 in hoofdstuk 5 als veld (`isEvenement`, `opEvenement`). Dit bestand vult die
-velden met het antwoord van 2:24 zelf. De functies hier zijn de volledige toets.
+5:17 lid 2 onder b en 5:22 lid 2 onder b sluiten een "evenement als bedoeld in artikel 2:24" uit, en 2:24
+sluit op zijn beurt snuffelmarkten uit. Of iets een evenement is, beslist hier 2:24 zelf.
 -/
 
 namespace Apv.H5
 
+open Apv
 open Apv.H2 (Art2_24_Activiteit art2_24_isEvenement)
 
-/-- De markt, met het antwoord van 2:24 op de vraag of zij een evenement is. `a` geeft de overige
-feiten voor 2:24, zoals een braderie. -/
-def Markt.volgens2_24 (m : Markt) (op : Datum)
-    (a : Art2_24_Activiteit) : Markt :=
-  { m with isEvenement := art2_24_isEvenement op { a with markt := some m } }
+/-- APV 5:22 leden 1 en 2: de gebeurtenis is een snuffelmarkt en geen evenement. -/
+def art5_22_snuffelmarkt (op : Datum) (a : Art2_24_Activiteit) : Bool :=
+  a.markt.any Markt.snuffelmarktZonderLid2b && !art2_24_isEvenement op a
 
-/-- APV 5:22 met 2:24: de markt is een snuffelmarkt en geen evenement. -/
-def art5_22_snuffelmarkt_volgens2_24 (m : Markt)
-    (op : Datum) (a : Art2_24_Activiteit) : Bool :=
-  art5_22_snuffelmarkt (m.volgens2_24 op a)
+/-- 2:24 lid 1 onder c en 5:22 lid 2 onder b kloppen samen: vult men de uitkomst van 5:22 in bij 2:24,
+dan geeft 2:24 dezelfde uitkomst. -/
+theorem art5_22_consistentMet2_24 (op : Datum) (a : Art2_24_Activiteit) (m : Markt)
+    (hm : a.markt = some m) :
+    H2.art2_24_isEvenementBij (art5_22_snuffelmarkt op a) op a = art2_24_isEvenement op a := by
+  simpa [art5_22_snuffelmarkt, hm] using H2.art2_24_lid1c_consistent op a m hm
 
-/-- APV 5:17 met 2:24: de activiteit is een standplaats. `gebeurtenis` is wat er ter plaatse gaande
-is; `none`: niets. Of dat een evenement is, beslist 2:24. -/
-def art5_17_standplaats_volgens2_24 (v : Verkoopactiviteit)
-    (op : Datum)
-    (gebeurtenis : Option Art2_24_Activiteit) : Bool :=
-  art5_17_standplaats
-    { v with opEvenement := gebeurtenis.any (art2_24_isEvenement op) }
-
-/-- De rommelmarkt in de sporthal is een snuffelmarkt; is zij tegelijk een braderie, dan is zij een
-evenement en geen snuffelmarkt. -/
+/-- De rommelmarkt in de sporthal is een snuffelmarkt. Is zij tegelijk een braderie, dan is zij een
+evenement en geen snuffelmarkt. Een overkapping zonder wanden is geen gebouw. -/
 example :
-    art5_22_snuffelmarkt_volgens2_24 art5_22_voorbeeldSporthal peildatum {} = true ∧
-    art5_22_snuffelmarkt_volgens2_24 art5_22_voorbeeldSporthal peildatum
-      { mede := some .braderie } = false := by decide +kernel
+    let hal : Art2_24_Activiteit := { markt := some art5_22_voorbeeldSporthal }
+    art5_22_snuffelmarkt peildatum hal = true ∧
+    art5_22_snuffelmarkt peildatum { hal with mede := some .braderie } = false ∧
+    art5_22_snuffelmarkt peildatum { markt := some { art5_22_voorbeeldSporthal with
+      bouwsel := { H1.voorbeeldSchuur with ruimte := ⟨true, true, false⟩ } } } = false := by
+  decide +kernel
 
-/-- Een viskraam op een braderie is geen standplaats. Bij een gewone sportwedstrijd is hij dat wel,
-want die is volgens 2:24 lid 1 onder g geen evenement. -/
-example :
-    art5_17_standplaats_volgens2_24 art5_17_voorbeeldViskraam peildatum none = true ∧
-    art5_17_standplaats_volgens2_24 art5_17_voorbeeldViskraam peildatum
-      (some { mede := some .braderie }) = false ∧
-    art5_17_standplaats_volgens2_24 art5_17_voorbeeldViskraam peildatum
-      (some { sportwedstrijd := true }) = true := by decide +kernel
+/-- Feiten over een activiteit waarbij goederen of diensten worden aangeboden. -/
+structure Verkoopactiviteit where
+  /-- Te koop aanbieden, verkopen of afleveren van goederen, of aanbieden van diensten. -/
+  aanbieden : Bool := true
+  /-- In de uitoefening van de ambulante handel (5:14 lid 1). -/
+  ambulanteHandel : Bool
+  ligging : Ligging
+  /-- Vanaf een vaste plaats (5:17 lid 1). -/
+  vastePlaats : Bool
+  /-- Met fysieke middelen zoals een kraam, wagen of tafel (5:17 lid 1). -/
+  fysiekeMiddelen : Bool
+  dag : Datum
+  /-- Wat er ter plaatse gaande is, zoals een markt of een feest; `none`: niets. Of dat een evenement of
+  een snuffelmarkt is, beslissen 2:24 en 5:22. -/
+  gebeurtenis : Option Art2_24_Activiteit := none
+  bezorging : Option Bezorging := none
+
+/-- 5:14 lid 2 onder b en 5:17 lid 2 onder a: op een (jaar)markt van het college. -/
+def Verkoopactiviteit.opGemeentewetMarkt (a : Verkoopactiviteit) : Bool :=
+  a.gebeurtenis.any fun g => g.markt.any Markt.opGemeentewetMarkt
+
+/-- 5:17 lid 2 onder b: op een evenement als bedoeld in 2:24. -/
+def Verkoopactiviteit.opEvenement (a : Verkoopactiviteit) : Bool :=
+  a.gebeurtenis.any (art2_24_isEvenement a.dag)
+
+/-- 5:14 lid 2 onder b: op een snuffelmarkt als bedoeld in 5:22. -/
+def Verkoopactiviteit.opSnuffelmarkt (a : Verkoopactiviteit) : Bool :=
+  a.gebeurtenis.any (art5_22_snuffelmarkt a.dag)
+
+/-- 5:14 lid 2 onder a: aan huis afleveren in het kader van de exploitatie van een winkel. -/
+def Verkoopactiviteit.winkelbezorging (a : Verkoopactiviteit) : Bool :=
+  a.bezorging.any fun b => Wetgeving.Winkeltijdenwet.bezorgingVanuitWinkel b.herkomst
+    b.aanHuisAfleverenVanGoederen b.inKaderVanExploitatie
+
+/-- Een gewone markt, zonder verrichting van vermaak. -/
+def marktZonderVermaak (m : Markt) : Art2_24_Activiteit := { vermaak := false, markt := some m }
 
 end Apv.H5

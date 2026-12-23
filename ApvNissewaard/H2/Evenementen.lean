@@ -3,7 +3,7 @@ import ApvNissewaard.H2.OpenbareInrichtingen
 import ApvNissewaard.H2.OpenbareOrde
 import ApvNissewaard.H2.Termijnen
 import ApvNissewaard.H2.Werkdagen
-import ApvNissewaard.H5.Snuffelmarkten
+import ApvNissewaard.H5.Gemeenschappelijk
 import wetgeving.VechtsportNissewaard.H01.Aanwijzing
 import wetgeving.WetOpDeKansspelen.Titel1.Kansspel
 
@@ -93,7 +93,7 @@ structure Art2_24_Activiteit where
   voorstellingInGebouw : Bool := false
   /-- Lid 1 b. -/
   inrichting : Option Art2_24_InInrichting := none
-  /-- Lid 1 c: de markt, als het er een is. Het veld `isEvenement` van de markt telt hier niet mee. -/
+  /-- Lid 1 c: de markt, als het er een is. -/
   markt : Option H5.Markt := none
   /-- Lid 1 d: de gelegenheid tot spelen, voor de Wet op de kansspelen. -/
   kansspel : Option Wetgeving.WetOpDeKansspelen.Gelegenheid := none
@@ -137,7 +137,7 @@ def art2_24_lid1_uitgezonderdZonderC (op : Datum)
 /-- APV 2:24 lid 1 onder c: een (jaar)markt van het college of een markt die voldoet aan de
 omschrijving van 5:22, los van de vraag of het een evenement is. -/
 def art2_24_lid1c_markt (a : Art2_24_Activiteit) : Bool :=
-  a.markt.any fun m => m.opGemeentewetMarkt || H5.art5_22_snuffelmarkt { m with isEvenement := false }
+  a.markt.any fun m => m.opGemeentewetMarkt || m.snuffelmarktZonderLid2b
 
 /-- APV 2:24 lid 1 a–g samen. -/
 def art2_24_lid1_uitgezonderd (op : Datum)
@@ -253,16 +253,17 @@ def art2_24_isEvenementBij (snuf : Bool) (op : Datum)
   art2_24_lid2_mede op a || (a.vermaak && a.publiekToegankelijk &&
     !(art2_24_lid1_uitgezonderdZonderC op a || a.markt.any (·.opGemeentewetMarkt) || snuf))
 
-/-- De keuze van `art2_24_isEvenement` is consistent met 5:22 lid 2 b. Vul de uitkomst in bij de markt
+/-- De keuze van `art2_24_isEvenement` is consistent met 5:22 lid 2 b (`H5.art5_22_consistentMet2_24`). Vul de uitkomst in bij de markt
 en laat 5:22 beslissen of het een snuffelmarkt is; dan geeft 2:24 weer dezelfde uitkomst. Bij overlap
 is de markt dus een snuffelmarkt, tenzij lid 2 haar tot evenement maakt. -/
 theorem art2_24_lid1c_consistent (op : Datum)
     (a : Art2_24_Activiteit) (m : H5.Markt) (hm : a.markt = some m) :
     art2_24_isEvenementBij
-      (H5.art5_22_snuffelmarkt { m with isEvenement := art2_24_isEvenement op a }) op a =
+      (m.snuffelmarktZonderLid2b && !art2_24_isEvenement op a) op a =
       art2_24_isEvenement op a := by
   simp only [art2_24_isEvenementBij, art2_24_isEvenement, art2_24_lid1_uitgezonderd,
-    art2_24_lid1c_markt, hm, Option.any_some, H5.art5_22_snuffelmarkt, H5.Markt.opGemeentewetMarkt]
+    art2_24_lid1c_markt, hm, Option.any_some, H5.Markt.snuffelmarktZonderLid2b,
+    H5.Markt.opGemeentewetMarkt]
   cases art2_24_lid2_mede op a <;> cases art2_24_lid1_uitgezonderdZonderC op a <;>
     cases a.vermaak <;> cases a.publiekToegankelijk <;>
     cases m.collegemarkt.any H5.Collegemarkt.ingesteld <;> simp

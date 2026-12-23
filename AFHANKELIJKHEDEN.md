@@ -117,12 +117,12 @@ Geen.
   - [Bekendmakingswet](wetgeving/Bekendmakingswet/README.md) · 🟩 5 art. in Lean · APV 1 art. · 12 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Algemene wet bestuursrecht
+  - [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md) · 🟩 6 art. in Lean · APV 4 art. · 11 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Alcoholwet (voorheen Drank- en Horecawet)
   - [Wet op de identificatieplicht](wetgeving/WetOpDeIdentificatieplicht/README.md) · 🟩 2 art. in Lean · APV 3 art. · 11 formele verwijzingen
     - ↩ Vreemdelingenwet 2000
     - ↩ Vreemdelingenbesluit 2000
-  - [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md) · 🟩 6 art. in Lean · APV 4 art. · 10 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Alcoholwet (voorheen Drank- en Horecawet)
   - [Wet ruimtelijke ordening](wetgeving/WetRuimtelijkeOrdening/README.md) · 🟩 2 art. in Lean · APV 1 art. · 10 formele verwijzingen
     - ↩ Omgevingswet
     - ↩ Invoeringswet Omgevingswet
@@ -418,7 +418,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | HygienerichtlijnSeksbedrijven | – | `Apv.H3.voorbeeldBedrijfsplan` |
 | APV | – | InvoeringsbesluitOmgevingswet | – | `Apv.H5.planVoorzietOpWater` |
 | APV | – | MarktverordeningNissewaard | – | `Apv.H5.Collegemarkt.ingesteld.match_1` |
-| APV | – | OmgevingsplanNissewaard | – | `Apv.H5.voorbeeldPlan` |
+| APV | – | OmgevingsplanNissewaard | – | `Apv.H5.planVoorzietOpWater` |
 | APV | – | Omgevingswet | – | `Apv.H1.Bouwsel.mk` |
 | APV | – | Omgevingswet | 4:1 | `Apv.H5.planVoorzietOpWater` |
 | APV | – | Opiumwet | – | `Apv.H2.erfVan.match_1` |
@@ -454,8 +454,9 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | WetMilieubeheer | – | `Apv.H2.wmVoorziet.eq_1` |
 | APV | – | WetMilieubeheer | 1:1 | `Apv.H2.wmVoorziet_geenAfval` |
 | APV | – | WetOpDeIdentificatieplicht | – | `Apv.H3.voorbeeldStukken` |
-| APV | – | WetOpenbareManifestaties | – | `Apv.H4.voorbeeldStraatmuziek` |
-| APV | – | WetRuimtelijkeOrdening | – | `Apv.H5.voorbeeldPlan` |
+| APV | – | WetOpDeKansspelen | – | `Apv.H5.marktZonderVermaak` |
+| APV | – | WetOpenbareManifestaties | – | `Apv.H5.marktZonderVermaak` |
+| APV | – | WetRuimtelijkeOrdening | – | `Apv.H5.planVoorzietOpWater_leeg` |
 | APV | – | WetWapensEnMunitie | – | `Apv.H2.voorbeeldCarbid` |
 | APV | – | WetboekVanStrafrecht | – | `Apv.H2.voorbeeldCarbid` |
 | APV | – | WetboekVanStrafrecht | 157 | `Apv.H2.voorbeeldCarbid` |

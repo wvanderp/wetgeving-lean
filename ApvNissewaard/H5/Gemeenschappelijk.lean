@@ -237,12 +237,21 @@ structure Markt where
   hoofdzakelijkDiensten : Bool := false
   /-- De markt van het college waar het om gaat, als die er is. -/
   collegemarkt : Option Collegemarkt := none
-  /-- Een evenement als bedoeld in art. 2:24. Een veld, omdat 2:24 en 5:22 elkaar over en weer
-  uitsluiten; `Markt.volgens2_24` (`H5/Evenement.lean`) vult het met de uitkomst van 2:24. -/
-  isEvenement : Bool := false
 
 /-- De markt is een (jaar)markt die het college heeft ingesteld. -/
 def Markt.opGemeentewetMarkt (m : Markt) : Bool := m.collegemarkt.any Collegemarkt.ingesteld
+
+/-- APV 5:22 lid 1 en lid 2 onder a: "een markt in een voor het publiek toegankelijk gebouw waar
+hoofdzakelijk tweedehands en incourante goederen worden verhandeld of diensten worden aangeboden", en geen
+markt van het college. 5:22 lid 2 onder b (geen evenement) ontbreekt hier, omdat 2:24 deze omschrijving
+zelf gebruikt; de hele definitie is `art5_22_snuffelmarkt` (`H5/Evenement.lean`). -/
+def Markt.snuffelmarktZonderLid2b (m : Markt) : Bool :=
+  m.publiekToegankelijk && decide (H1.art1_1_gebouw m.bouwsel) &&
+    (m.hoofdzakelijkTweedehands || m.hoofdzakelijkDiensten) && !m.opGemeentewetMarkt
+
+/-- Voorbeeld: een rommelmarkt in een sporthal. -/
+def art5_22_voorbeeldSporthal : Markt :=
+  { bouwsel := H1.voorbeeldSchuur, hoofdzakelijkTweedehands := true }
 
 /-- Aan huis afleveren van goederen, met de herkomst (5:14 lid 2 onder a). -/
 structure Bezorging where
@@ -252,32 +261,6 @@ structure Bezorging where
   /-- Het afleveren hoort bij de exploitatie van de winkel. -/
   inKaderVanExploitatie : Bool := true
   deriving DecidableEq, Repr
-
-/-- Feiten over een activiteit waarbij goederen of diensten worden aangeboden. -/
-structure Verkoopactiviteit where
-  /-- Te koop aanbieden, verkopen of afleveren van goederen, of aanbieden van diensten. -/
-  aanbieden : Bool := true
-  /-- In de uitoefening van de ambulante handel (5:14 lid 1). -/
-  ambulanteHandel : Bool
-  ligging : Ligging
-  /-- Vanaf een vaste plaats (5:17 lid 1). -/
-  vastePlaats : Bool
-  /-- Met fysieke middelen zoals een kraam, wagen of tafel (5:17 lid 1). -/
-  fysiekeMiddelen : Bool
-  /-- De markt waarop de activiteit plaatsvindt. -/
-  markt : Option Markt := none
-  /-- Op een evenement als bedoeld in art. 2:24; `art5_17_standplaats_volgens2_24` vult het in. -/
-  opEvenement : Bool := false
-  bezorging : Option Bezorging := none
-
-/-- 5:14 lid 2 onder b en 5:17 lid 2 onder a: op een (jaar)markt van het college. -/
-def Verkoopactiviteit.opGemeentewetMarkt (a : Verkoopactiviteit) : Bool :=
-  a.markt.any Markt.opGemeentewetMarkt
-
-/-- 5:14 lid 2 onder a: aan huis afleveren in het kader van de exploitatie van een winkel. -/
-def Verkoopactiviteit.winkelbezorging (a : Verkoopactiviteit) : Bool :=
-  a.bezorging.any fun b => Wetgeving.Winkeltijdenwet.bezorgingVanuitWinkel b.herkomst
-    b.aanHuisAfleverenVanGoederen b.inKaderVanExploitatie
 
 /-! ## Awb paragraaf 4.1.3.3 -/
 

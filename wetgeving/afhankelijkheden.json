@@ -7603,21 +7603,21 @@
   },
   {
    "van": "APV",
-   "naar": "Omgevingswet",
-   "soort": "lean",
-   "vanArtikel": "3:7",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H3.art3_7_Situatie.recOn",
-   "aantal": 23
-  },
-  {
-   "van": "APV",
    "naar": "Dienstenrichtlijn",
    "soort": "lean",
    "vanArtikel": "5:23",
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.art5_23_fictie",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingswet",
+   "soort": "lean",
+   "vanArtikel": "3:7",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_7_Situatie.recOn",
+   "aantal": 23
   },
   {
    "van": "APV",
@@ -8059,6 +8059,15 @@
    "naarArtikel": null,
    "voorbeeld": "Wetgeving.WetboekVanStrafvordering.instDecidableEqStrafbeschikking.decEq._proof_7",
    "aantal": 45
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpDeKansspelen",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.marktZonderVermaak",
+   "aantal": 1
   },
   {
    "van": "APV",
@@ -8637,15 +8646,6 @@
    "aantal": 1
   },
   {
-   "van": "Gemeentewet",
-   "naar": "Bekendmakingswet",
-   "soort": "lean",
-   "vanArtikel": "139:2020",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.Gemeentewet.art139_2020_bekendgemaakt",
-   "aantal": 12
-  },
-  {
    "van": "APV",
    "naar": "OmgevingsplanNissewaard",
    "soort": "lean",
@@ -8653,6 +8653,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.art5_23_lid3_moetWeigeren",
    "aantal": 5
+  },
+  {
+   "van": "Gemeentewet",
+   "naar": "Bekendmakingswet",
+   "soort": "lean",
+   "vanArtikel": "139:2020",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Gemeentewet.art139_2020_bekendgemaakt",
+   "aantal": 12
   },
   {
    "van": "APV",
@@ -9272,8 +9281,8 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H4.voorbeeldStraatmuziek",
-   "aantal": 1
+   "voorbeeld": "Apv.H5.marktZonderVermaak",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -9628,21 +9637,21 @@
   },
   {
    "van": "APV",
-   "naar": "Dienstenwet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H1.LexSilentio.artikel",
-   "aantal": 118
-  },
-  {
-   "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
    "vanArtikel": "2:11",
    "naarArtikel": "8:1",
    "voorbeeld": "Apv.H2.Art2_11_Situatie.beperkingengebied._default",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.LexSilentio.artikel",
+   "aantal": 118
   },
   {
    "van": "InvoeringswetOmgevingswet",
@@ -9848,7 +9857,7 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H5.voorbeeldPlan",
+   "voorbeeld": "Apv.H5.planVoorzietOpWater_leeg",
    "aantal": 12
   },
   {
@@ -12400,21 +12409,21 @@
   },
   {
    "van": "APV",
-   "naar": "Dienstenwet",
-   "soort": "lean",
-   "vanArtikel": "3:3",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H3.art3_3_lid4_gevolg",
-   "aantal": 14
-  },
-  {
-   "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
    "vanArtikel": "2:10",
    "naarArtikel": "8:1",
    "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
    "aantal": 8
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "lean",
+   "vanArtikel": "3:3",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_3_lid4_gevolg",
+   "aantal": 14
   },
   {
    "van": "APV",
@@ -12764,7 +12773,7 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H5.voorbeeldPlan",
+   "voorbeeld": "Apv.H5.planVoorzietOpWater",
    "aantal": 35
   },
   {
@@ -16368,15 +16377,6 @@
    "aantal": 1
   },
   {
-   "van": "WetEconomischeDelicten",
-   "naar": "WetboekVanStrafrecht",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.WetEconomischeDelicten.Voorschrift.feitsoort",
-   "aantal": 83
-  },
-  {
    "van": "APV",
    "naar": "WetOpDeLijkbezorging",
    "soort": "lean",
@@ -16384,6 +16384,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.art5_36_lid3_alleen_asbus",
    "aantal": 18
+  },
+  {
+   "van": "WetEconomischeDelicten",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.WetEconomischeDelicten.Voorschrift.feitsoort",
+   "aantal": 83
   },
   {
    "van": "Omgevingswet",

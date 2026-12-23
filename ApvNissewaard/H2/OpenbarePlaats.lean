@@ -116,7 +116,7 @@ def Art2_10_Situatie.datum (s : Art2_10_Situatie) : Datum := Wetgeving.Kalender.
 def art2_10_lid3_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   match s.gebruik with
   | .activiteit a => art2_24_isEvenement s.datum a
-  | .verkoop a => H5.art5_17_standplaats a
+  | .verkoop a => H5.art5_17_standplaats { a with dag := s.datum }
   | .meningsuiting => true
   | _ => false
 

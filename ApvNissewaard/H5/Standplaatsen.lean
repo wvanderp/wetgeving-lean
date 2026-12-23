@@ -1,4 +1,5 @@
 import ApvNissewaard.H5.Afbakening
+import ApvNissewaard.H5.Evenement
 import ApvNissewaard.H1.Algemeen
 import wetgeving.Dienstenrichtlijn.H03.Vergunningstelsels
 import wetgeving.NadereRegelsStandplaatsenNissewaard.H01.Standplaatsen
@@ -33,12 +34,14 @@ def art5_17_standplaats (a : Verkoopactiviteit) : Bool :=
 /-- Een voorbeeld-viskraam op het Nico de Regtplein in Heenvliet. -/
 def art5_17_voorbeeldViskraam : Verkoopactiviteit :=
   { ambulanteHandel := true, ligging := .openbaarOpenLucht, vastePlaats := true
-    fysiekeMiddelen := true }
+    fysiekeMiddelen := true, dag := peildatum }
 
 /-- Dezelfde kraam op het weekmarktterrein, op moment `t`. -/
 def art5_17_viskraamOpMarkt (t : Moment) : Verkoopactiviteit :=
   { art5_17_voorbeeldViskraam with
-    markt := some { collegemarkt := some (.weekmarkt .nicoDeRegtplein t {}) } }
+    dag := t.datum
+    gebeurtenis := some (marktZonderVermaak
+      { collegemarkt := some (.weekmarkt .nicoDeRegtplein t {}) }) }
 
 /-- **De markttijd beslist.** Op vrijdag 9 februari 2024 om 12.00 uur staat de kraam op de weekmarkt
 en is hij geen standplaats. Om 15.00 uur is de markt afgelopen, en op donderdag is er geen markt:
@@ -47,6 +50,14 @@ theorem art5_17_weekmarkt :
     art5_17_standplaats (art5_17_viskraamOpMarkt (.op ⟨2024, 2, 9⟩ 12 0)) = false ∧
     art5_17_standplaats (art5_17_viskraamOpMarkt (.op ⟨2024, 2, 9⟩ 15 0)) = true ∧
     art5_17_standplaats (art5_17_viskraamOpMarkt (.op ⟨2024, 2, 8⟩ 12 0)) = true := by
+  decide +kernel
+
+/-- Een viskraam op een braderie is geen standplaats. Bij een gewone sportwedstrijd is hij dat wel,
+want die is volgens 2:24 lid 1 onder g geen evenement. -/
+example :
+    let bij (g : H2.Art2_24_Activiteit) :=
+      art5_17_standplaats { art5_17_voorbeeldViskraam with gebeurtenis := some g }
+    bij { mede := some .braderie } = false ∧ bij { sportwedstrijd := true } = true := by
   decide +kernel
 
 /-- Een standplaats ligt altijd in de open lucht, dus nooit in een gebouw. Een plaats op een

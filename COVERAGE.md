@@ -170,11 +170,11 @@ _Gegenereerd door `tools/coverage.py`._
 | 5:13 | Inzameling van geld of goederen of leden of donateur werving | ✅ `ApvNissewaard/H5/Collecteren.lean`, `ApvNissewaard/H5/Venten.lean` |
 | 5:14 | Definitie | ✅ `ApvNissewaard/H5/Venten.lean` |
 | 5:15 | Ventverbod | ✅ `ApvNissewaard/H5/Venten.lean` |
-| 5:17 | Definitie | ✅ `ApvNissewaard/H5/Evenement.lean`, `ApvNissewaard/H5/Standplaatsen.lean` |
+| 5:17 | Definitie | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
 | 5:18 | Standplaatsvergunning en weigeringsgronden | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
 | 5:19 | Toestemming rechthebbende | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
 | 5:20 | Afbakeningsbepalingen | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
-| 5:22 | Definitie | ✅ `ApvNissewaard/H5/Evenement.lean`, `ApvNissewaard/H5/Snuffelmarkten.lean` |
+| 5:22 | Definitie | ✅ `ApvNissewaard/H5/Evenement.lean`, `ApvNissewaard/H5/Gemeenschappelijk.lean` |
 | 5:23 | Organiseren van een snuffelmarkt | ✅ `ApvNissewaard/H5/Snuffelmarkten.lean` |
 | 5:24 | Voorwerpen op, in of boven openbaar water | ✅ `ApvNissewaard/H5/Water.lean` |
 | 5:25 | Ligplaats vaartuigen | ✅ `ApvNissewaard/H5/Water.lean` |
