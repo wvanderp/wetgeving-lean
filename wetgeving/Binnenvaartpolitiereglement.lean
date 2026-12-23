@@ -1,5 +1,22 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
+import wetgeving.Binnenvaartpolitiereglement.H01.Begrippen
+import wetgeving.Binnenvaartpolitiereglement.H02.Kentekens
+import wetgeving.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
+import wetgeving.Binnenvaartpolitiereglement.H03.Tekens
+import wetgeving.Binnenvaartpolitiereglement.H04.Geluidsseinen
+import wetgeving.Binnenvaartpolitiereglement.H04.MarifoonRadarAis
+import wetgeving.Binnenvaartpolitiereglement.H05.Verkeerstekens
+import wetgeving.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
+import wetgeving.Binnenvaartpolitiereglement.H06.Vaarregels
+import wetgeving.Binnenvaartpolitiereglement.H07.Ligplaats
+import wetgeving.Binnenvaartpolitiereglement.H08.AanvullendeBepalingen
+import wetgeving.Binnenvaartpolitiereglement.H09.Rijksvaarwegen
+import wetgeving.Binnenvaartpolitiereglement.H10.Zeehavens
+import wetgeving.Binnenvaartpolitiereglement.H11.Maas
+import wetgeving.Binnenvaartpolitiereglement.H12.Westerschelde
+import wetgeving.Binnenvaartpolitiereglement.H13.DenHelder
 
 /-!
 # Binnenvaartpolitiereglement
@@ -13,7 +30,7 @@ namespace Wetgeving.Binnenvaartpolitiereglement
 def regeling : Regelingsgegevens where
   map := "Binnenvaartpolitiereglement"
   naam := "Binnenvaartpolitiereglement"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "BWBR0003628"
+  bron := some "https://wetten.overheid.nl/BWBR0003628/2024-02-09"
 
 end Wetgeving.Binnenvaartpolitiereglement

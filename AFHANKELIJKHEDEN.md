@@ -9,12 +9,12 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**12 / 143** regelingen hebben Lean-code; 143 zijn vanaf de APV bereikbaar.
+**14 / 143** regelingen hebben Lean-code; 143 zijn vanaf de APV bereikbaar.
 
 ## Boom
 
 - **APV Nissewaard** (`ApvNissewaard/`)
-  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟨 22 art. in Lean · APV 38 art. · 27 formele verwijzingen
+  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟨 22 art. in Lean · APV 38 art. · 30 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Grondwet
     - ↩ Wegenverkeerswet 1994
@@ -49,6 +49,7 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
     - ↩ Winkeltijdenwet
     - ↩ Wet openbare manifestaties
   - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟨 4 art. in Lean · APV 36 art. · 4 formele verwijzingen
+  - [Binnenvaartpolitiereglement](wetgeving/Binnenvaartpolitiereglement/README.md) · 🟨 147 art. in Lean · APV 3 art. · 2 formele verwijzingen
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⬜ · APV 20 art.
   - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⬜ · APV 18 art.
   - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · ⬜ · APV 15 art.
@@ -75,7 +76,6 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
     - ↩ Omgevingswet
   - [Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening](wetgeving/ToezichthoudersNissewaard/README.md) · ⬜ · APV 5 art.
   - [APV Nissewaard, interne verwijzingen bij hoofdstuk 6](wetgeving/APVHoofdstuk6/README.md) · ⬜ · APV 4 art.
-  - [Binnenvaartpolitiereglement](wetgeving/Binnenvaartpolitiereglement/README.md) · ⬜ · APV 4 art.
   - [Dienstenwet](wetgeving/Dienstenwet/README.md) · ⬜ · APV 4 art.
   - [Internationaal Verdrag inzake burgerrechten en politieke rechten](wetgeving/IVBPR/README.md) · ⬜ · APV 4 art.
   - [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md) · ⬜ · APV 4 art.
@@ -180,7 +180,13 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
   - [Verordening speelautomatenhal](wetgeving/VerordeningSpeelautomatenhal/README.md) · ⬜ · APV 1 art.
   - [Vuurwerkbesluit Wet milieugevaarlijke stoffen](wetgeving/VuurwerkbesluitWetMilieugevaarlijkeStoffen/README.md) · ⬜ · APV 1 art.
   - [Warenwetbesluit speelgoed en opvolgend Warenwetbesluit speelgoed 2011](wetgeving/WarenwetbesluitSpeelgoed/README.md) · ⬜ · APV 1 art.
-  - [Wet basisregistratie personen](wetgeving/WetBasisregistratiePersonen/README.md) · ⬜ · APV 1 art.
+  - [Wet basisregistratie personen](wetgeving/WetBasisregistratiePersonen/README.md) · 🟨 155 art. in Lean · APV 1 art.
+    - ↩ Gemeentewet
+    - ↩ Algemene wet bestuursrecht
+    - ↩ Burgerlijk Wetboek
+    - ↩ Vreemdelingenwet 2000
+    - ↩ Wet op de identificatieplicht
+    - ↩ Verordening (EU) 2016/679, Algemene verordening gegevensbescherming
   - [Wet geluidhinder](wetgeving/WetGeluidhinder/README.md) · ⬜ · APV 1 art.
   - [Wet luchtvaart](wetgeving/WetLuchtvaart/README.md) · ⬜ · APV 1 art.
   - [Wet natuurbescherming](wetgeving/WetNatuurbescherming/README.md) · ⬜ · APV 1 art.
@@ -307,6 +313,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 5:10 | RVV1990 | – | `Apv.H5.art5_10_nietRijbaan` |
 | APV | 5:10 | RVV1990 | 1 | `Apv.H5.art5_10_nietRijbaan` |
 | APV | 5:15 | Wegenverkeerswet1994 | 5 | `Apv.H5.art5_15_lid3a_art5` |
+| APV | 5:24 | Binnenvaartpolitiereglement | 1:15 | `Apv.H5.art5_24_lid4_bpr.eq_1` |
+| APV | 5:30 | Binnenvaartpolitiereglement | 8:08 | `Apv.H5.art5_30_lid2_bpr` |
 | APV | 5:32 | Zondagswet | 3 | `Apv.H5.art5_32_lid3_zondagswet` |
 | APV | 5:32 | Zondagswet | 4 | `Apv.H5.art5_32_lid3_zondagswet` |
 | APV | 5:33 | RVV1990 | 29 | `Apv.H5.art5_33_lid3a_dienst.eq_1` |
@@ -330,6 +338,9 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | RVV1990 | – | Wegenverkeerswet1994 | – | `Wetgeving.RVV1990.Voertuig.mk` |
 | RVV1990 | 1 | Wegenverkeerswet1994 | – | `Wetgeving.RVV1990.art1_motorvoertuig` |
 | RVV1990 | 1 | Wegenverkeerswet1994 | 1 | `Wetgeving.RVV1990.art1_motorvoertuig` |
+| WetBasisregistratiePersonen | – | Gemeentewet | – | `Wetgeving.WetBasisregistratiePersonen.Orgaan.gemeente.sizeOf_spec` |
+| WetBasisregistratiePersonen | 2:41 | Gemeentewet | – | `Wetgeving.WetBasisregistratiePersonen.art2_41_oordeel` |
+| WetBasisregistratiePersonen | 4:3 | Gemeentewet | – | `Wetgeving.WetBasisregistratiePersonen.art4_3_uittrekselNaar._sparseCasesOn_1` |
 | WetOpenbareManifestaties | – | Grondwet | 9 | `Wetgeving.WetOpenbareManifestaties.Grondrecht.noConfusion` |
 | WetOpenbareManifestaties | 1 | Grondwet | 6 | `Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats` |
 | WetOpenbareManifestaties | 2 | Grondwet | – | `Wetgeving.WetOpenbareManifestaties.art2_grondwetDoel.eq_1` |

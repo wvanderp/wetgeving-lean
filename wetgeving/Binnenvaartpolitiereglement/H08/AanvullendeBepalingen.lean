@@ -1,0 +1,208 @@
+import wetgeving.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
+
+/-!
+# Binnenvaartpolitiereglement, hoofdstuk 8: snelle motorboten, waterskiën en watersport
+
+Bron en keuzes: zie `H01/Begrippen`. Hoofdstuk 8 legt verplichtingen op de eigenaar of houder
+(art. 8.04), de bestuurder (art. 8.05) en de schipper (art. 8.07) van een snelle motorboot, en
+op zwemmers en andere watersporters (art. 8.08).
+-/
+
+namespace Wetgeving.Binnenvaartpolitiereglement
+
+/-! ## Art. 8.01–8.03: registratie en inrichting -/
+
+/-- Art. 8.01 lid 1 en 2: registratie ten name van de eigenaar bij de aangewezen instelling, met
+registratieteken en registratiebewijs; het bewijs is tijdens het varen aan boord. -/
+def art8_01_nageleefd (geregistreerdOpNaamEigenaar bewijsAanBoord varend : Bool) : Bool :=
+  geregistreerdOpNaamEigenaar && (!varend || bewijsAanBoord)
+
+/-- Art. 8.02: het registratieteken: letters en een nummer, ten minste 150 mm hoog, 100 mm
+breed en 20 mm stamdikte, aan beide zijden, goed waarneembaar en in een afwijkende kleur. Lid 2:
+als de constructie dat niet toelaat, ten minste 100, 60 en 15 mm. -/
+structure Registratieteken where
+  hoogte : Nat     -- mm
+  breedte : Nat    -- mm
+  stamdikte : Nat  -- mm
+  beideZijden : Bool
+  waarneembaarEnAfwijkendeKleur : Bool
+  deriving DecidableEq, Repr
+
+def art8_02_voldoet (t : Registratieteken) (constructieBeperkt : Bool) : Bool :=
+  let (h, b, s) := if constructieBeperkt then (100, 60, 15) else (150, 100, 20)
+  decide (h ≤ t.hoogte) && decide (b ≤ t.breedte) && decide (s ≤ t.stamdikte) &&
+    t.beideZijden && t.waarneembaarEnAfwijkendeKleur
+
+/-- Art. 8.03 onder a–f: de inrichting van een snelle motorboot. -/
+structure Art8_03_Inrichting where
+  /-- a: geen gevaar voor brand of ontploffing en geen hinder door rook, damp of walm. -/
+  brandveiligEnZonderWalm : Bool
+  /-- b: uitlaatgassen door een behoorlijk geluiddempende voorziening. -/
+  geluiddemper : Bool
+  /-- c: deugdelijke en doelmatige stuurinrichting. -/
+  stuurinrichting : Bool
+  /-- d: dodemansknop (bij onderbreken van de besturing direct (nagenoeg) stilstand), niet nodig
+  bij een gesloten binnenbesturing. -/
+  dodemansinrichting : Bool
+  geslotenBinnenbesturing : Bool := false
+  /-- e: een reddingsvest onder handbereik voor iedere opvarende. -/
+  reddingsvesten : Nat
+  opvarenden : Nat
+  /-- f: een deugdelijk brandblusapparaat. -/
+  brandblusser : Bool
+  deriving DecidableEq, Repr
+
+def art8_03_voldoet (i : Art8_03_Inrichting) : Bool :=
+  i.brandveiligEnZonderWalm && i.geluiddemper && i.stuurinrichting &&
+    (i.dodemansinrichting || i.geslotenBinnenbesturing) &&
+    decide (i.opvarenden ≤ i.reddingsvesten) && i.brandblusser
+
+/-- Art. 8.04 en 8.07: wie mede verantwoordelijk is. De eigenaar of houder voor 8.01–8.03, de
+schipper voor 8.05 en 8.06; de bestuurder (8.05) zelf. -/
+def art8_verantwoordelijken (artikel : String) : List Verantwoordelijke :=
+  match artikel with
+  | "8.01" | "8.02" | "8.03" => [.schipper, .eigenaarOfHouder]
+  | "8.05" => [.bestuurder, .schipper]
+  | "8.06" => [.schipper]
+  | _ => [.schipper]
+
+/-- Bevinding: art. 8.01 lid 1 noemt de Minister van Infrastructuur en Milieu, lid 3 nog de
+Minister van Verkeer en Waterstaat. -/
+def art8_01_ministers : List String := ["Infrastructuur en Milieu", "Verkeer en Waterstaat"]
+
+/-! ## Art. 8.05: de bestuurder -/
+
+/-- Art. 8.05: het gedrag van de bestuurder van een snelle motorboot. -/
+structure Art8_05_Gedrag where
+  /-- Lid 1 onder a: gezeten op de bestuurdersplaats (lid 4: tenzij de boot ook (of alleen)
+  staande veilig kan worden bestuurd). -/
+  gezeten : Bool
+  staandBestuurbaar : Bool := false
+  /-- Lid 1 onder b: gebruikt de dodemansinrichting van art. 8.03 onder d. -/
+  dodemansinrichtingInGebruik : Bool
+  geslotenBinnenbesturing : Bool := false
+  /-- Lid 1 onder c: veroorzaakt geen hinder of gevaar (open norm). -/
+  hinderOfGevaar : Bool := false
+  /-- Lid 2: onnodige geluidhinder door de motor. -/
+  onnodigeGeluidhinder : Bool := false
+  /-- Lid 3: de motor van de stilliggende boot draait onnodig lang of zonder redelijk doel. -/
+  motorOnnodigStationair : Bool := false
+  /-- Lid 5: bestuurt staande en draagt een reddingsvest. -/
+  reddingsvest : Bool := false
+  deriving DecidableEq, Repr
+
+def art8_05_overtreding (g : Art8_05_Gedrag) : Bool :=
+  (!g.gezeten && !g.staandBestuurbaar) ||
+    (!g.dodemansinrichtingInGebruik && !g.geslotenBinnenbesturing) ||
+    g.hinderOfGevaar || g.onnodigeGeluidhinder || g.motorOnnodigStationair ||
+    (!g.gezeten && !g.geslotenBinnenbesturing && !g.reddingsvest)
+
+/-- Wie op een staand bestuurbare waterscooter staat, moet een reddingsvest dragen. -/
+example : art8_05_overtreding
+    { gezeten := false, staandBestuurbaar := true, dodemansinrichtingInGebruik := true } =
+      true := rfl
+
+/-! ## Art. 8.06: snel varen en waterskiën -/
+
+/-- Art. 8.06 lid 1: de aanwijzing van een vaarweg(gedeelte) door de bevoegde autoriteit. Zij kan
+het verbod opheffen of een andere maximumsnelheid stellen, en onderscheid maken naar dag en
+nacht, bedrijfsmatige en recreatieve vaart en veerdiensten. -/
+structure Snelvaarzone where
+  /-- `none`: geen maximum. -/
+  maximum : Option MPerUur
+  /-- De aanwijzing geldt voor het tijdstip en de soort vaart. -/
+  geldt : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 8.06 lid 1: de maximumsnelheid van een snelle motorboot. Buiten een aanwijzing 20 km per
+uur ten opzichte van het water. -/
+def art8_06_lid1_maximum (zone : Option Snelvaarzone) : Option MPerUur :=
+  match zone with
+  | some z => if z.geldt then z.maximum else some (kmPerUur 20)
+  | none => some (kmPerUur 20)
+
+def art8_06_lid1_overtreding (v : Vaartuig) (snelheid : MPerUur) (zone : Option Snelvaarzone) :
+    Bool :=
+  art1_01_A17_snelleMotorboot v &&
+    match art8_06_lid1_maximum zone with
+    | some m => decide (m < snelheid)
+    | none => false
+
+/-- Bevinding: art. 8.06 lid 1 begrenst alleen de snelle motorboot (een klein schip dat sneller
+dan 20 km per uur kan). Een kleine motorboot die hoogstens 20 km per uur haalt, kan 20 km per uur
+niet overschrijden; een groot schip valt erbuiten. Het BPR kent geen algemene snelheidslimiet; die
+komt uit verkeerstekens (B.6) of andere regelgeving. -/
+theorem art8_06_alleenSnelleMotorboot :
+    art8_06_lid1_overtreding
+      { lengte := 2500, voortbeweging := .motor, maximumSnelheid := kmPerUur 35 }
+      (kmPerUur 30) none = false := rfl
+
+/-- Art. 8.06 lid 2: waterskiën (of iets soortgelijks, of dat laten doen) is verboden, behalve
+overdag op vaarwegen die de bevoegde autoriteit aanwijst. -/
+def art8_06_lid2_overtreding (waterskien aangewezenVaarweg overdag : Bool) : Bool :=
+  waterskien && !(aangewezenVaarweg && overdag)
+
+/-- Art. 8.06 lid 3: wie waterskiërs voortbeweegt, heeft een mede-opvarende van ten minste 15 jaar
+als uitkijk. Lid 4: de skiër veroorzaakt geen gevaar of hinder. -/
+def art8_06_lid3_nageleefd (sleeptSkiers : Bool) (leeftijdUitkijk : Option Nat) : Bool :=
+  !sleeptSkiers || (leeftijdUitkijk.map (fun l => decide (15 ≤ l))).getD false
+
+/-- Een uitkijk van 14 jaar volstaat niet. -/
+example : art8_06_lid3_nageleefd true (some 14) = false := rfl
+
+/-! ## Art. 8.08: watersport zonder schip -/
+
+/-- Art. 8.08 lid 2 onder a–g: waar zwemmen, watersport zonder schip en onderwatersport verboden
+zijn. -/
+inductive Zwemverbodsplaats where
+  /-- a: op een wachtplaats of in de onmiddellijke nabijheid van een brug, sluis of stuw. -/
+  | bijKunstwerk
+  /-- b: in gedeelten voor de doorgaande scheepvaart. -/
+  | doorgaandeScheepvaart
+  /-- c: in routes van veerponten. -/
+  | veerpontroute
+  /-- d: in havens en nabij de ingangen daarvan. -/
+  | haven
+  /-- e: in de nabijheid van meergelegenheden. -/
+  | meergelegenheid
+  /-- f: in gebieden voor snelvaren of waterskiën. -/
+  | snelvaargebied
+  /-- g: in door de bevoegde autoriteit aangewezen gebieden. -/
+  | aangewezen
+  deriving DecidableEq, Repr
+
+/-- Feiten bij art. 8.08. -/
+structure Art8_08_Feiten where
+  /-- Zwemmen, watersport zonder schip of onderwatersport. -/
+  zwemmenOfWatersport : Bool
+  plaatsen : List Zwemverbodsplaats
+  /-- Lid 1: houdt voldoende afstand van varende schepen en werkende drijvende werktuigen. -/
+  voldoendeAfstand : Bool := true
+  /-- Lid 3: vrijstelling of ontheffing van de bevoegde autoriteit (met voorschriften). -/
+  vrijstellingOfOntheffing : Bool := false
+  voorschriftenNageleefd : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 8.08 lid 2 en 3: het zwemverbod is overtreden. -/
+def art8_08_lid2_overtreding (f : Art8_08_Feiten) : Bool :=
+  f.zwemmenOfWatersport && !f.plaatsen.isEmpty &&
+    !(f.vrijstellingOfOntheffing && f.voorschriftenNageleefd)
+
+/-- Art. 8.08 lid 1 en 2: overtreding van het artikel. -/
+def art8_08_overtreding (f : Art8_08_Feiten) : Bool :=
+  (f.zwemmenOfWatersport && !f.voldoendeAfstand) || art8_08_lid2_overtreding f
+
+/-- Zwemmen in een jachthaven is verboden, tenzij met ontheffing. -/
+example : art8_08_overtreding { zwemmenOfWatersport := true, plaatsen := [.haven] } = true := rfl
+example : art8_08_overtreding
+    { zwemmenOfWatersport := true, plaatsen := [.haven], vrijstellingOfOntheffing := true } =
+      false := rfl
+
+/-- Bevinding: "watersport zonder gebruik te maken van een schip" omvat kitesurfen niet: een
+kiteboard is een "door een vlieger voortbewogen plank" en daarmee een vaartuig waarop art. 9.05
+lid 2 ziet. Een zwemmer midden op een rustig, breed meer buiten de plaatsen van lid 2 handelt
+niet in strijd met art. 8.08, ook als het meer een vaarweg is. -/
+theorem art8_08_openWater :
+    art8_08_overtreding { zwemmenOfWatersport := true, plaatsen := [] } = false := rfl
+
+end Wetgeving.Binnenvaartpolitiereglement

@@ -1,0 +1,135 @@
+import wetgeving.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
+import wetgeving.Binnenvaartpolitiereglement.H09.Rijksvaarwegen
+
+/-!
+# Binnenvaartpolitiereglement, hoofdstuk 10 en bijlagen 11 en 12: vaarwegen tussen zee en
+zeehavens
+
+Bron en keuzes: zie `H01/Begrippen`. Art. 10.07 en 10.07a zijn vervallen.
+-/
+
+namespace Wetgeving.Binnenvaartpolitiereglement
+
+/-- Bijlage 11: de vaarwegen en havens van art. 10.01 lid 1 (en van art. 1.01 onder A.7 en 4.05
+lid 9). Onder een haven valt ook een laad- of losplaats (art. 10.01 lid 2). -/
+def bijlage11 : List String :=
+  ["de vaarweg ten westen van de Noordzeesluizen te IJmuiden, het Noordzeekanaal en de zijkanalen daarvan met inbegrip van de Voorzaan noordwaarts tot aan de Zaansluizen en het IJ, alsmede de havens aan deze vaarwegen",
+   "de Maasmond, de Nieuwe Waterweg, het Scheur, de Nieuwe Maas, het Beerkanaal, het Calandkanaal, het Hartelkanaal en het Yangtzekanaal, alsmede de havens aan deze vaarwegen",
+   "de Noord, de Oude Maas, de Dordtsche Kil, daarop aansluitend de vaarweg naar het Industrie- en Havenschap Moerdijk, alsmede de havens aan deze vaarwegen en de haven van dat Industrie- en Havenschap",
+   "de vaarweg tussen de zee en de haven van Den Helder, alsmede deze haven",
+   "de vaarwegen tussen de zee en de havens aan de Waddenzee, alsmede deze havens, niet zijnde voorhavens van sluizen",
+   "de havens van Termunten, van Delfzijl en van Scheveningen",
+   "de zeehaven van de gemeente Eemsmond (Eemshaven)",
+   "de havens en voorhavens die met de Westerschelde in open verbinding staan"]
+
+/-- Het onderdeel van bijlage 11 waaronder een water langs Nissewaard valt: de Oude Maas onder 3,
+het Hartelkanaal onder 2. Het Spui staat niet in bijlage 11; daar geldt hoofdstuk 10 niet. -/
+def NissewaardWater.bijlage11 : NissewaardWater → Option Nat
+  | .oudeMaas => some 3
+  | .hartelkanaal => some 2
+  | .spui => none
+
+theorem bijlage11_onderdelen :
+    bijlage11[2]? = some "de Noord, de Oude Maas, de Dordtsche Kil, daarop aansluitend de vaarweg naar het Industrie- en Havenschap Moerdijk, alsmede de havens aan deze vaarwegen en de haven van dat Industrie- en Havenschap" := by
+  decide
+
+/-- Bijlage 12 onder 1: de lading van een zeegaand schip, als totaal bruto gewicht in kg per
+onderdeel. -/
+structure Bijlage12_Lading where
+  /-- Onder a: klasse 1, gevarengroep 1.1 en 1.5. -/
+  klasse1_1en1_5 : Nat := 0
+  /-- Onder b: klasse 1, gevarengroep 1.2, 1.3, 1.4 en 1.6, en klasse 5.2 met etiket
+  "ontplofbaar". -/
+  klasse1_overigEn5_2 : Nat := 0
+  /-- Onder c: klasse 2 met etiket "giftig". -/
+  klasse2Giftig : Nat := 0
+  deriving DecidableEq, Repr
+
+/-- Bijlage 12: de lading valt onder art. 10.04. Onder 1: meer dan 100 kg (a) of 1000 kg (b, c)
+"in totaal". Onder 2 en 3: bij een tankschip alle klassen, ook de gassen die tijdens het vervoer
+zijn ontstaan en nog in de tanks zitten. -/
+def bijlage12_gevaarlijk (tankschipMetGevaarlijkeStof : Bool) (l : Bijlage12_Lading) : Bool :=
+  tankschipMetGevaarlijkeStof || decide (100 < l.klasse1_1en1_5) ||
+    decide (1000 < l.klasse1_overigEn5_2) || decide (1000 < l.klasse2Giftig)
+
+/-- Bevinding: de drempels gelden per onderdeel. Een schip met 900 kg uit onderdeel b en 900 kg
+uit onderdeel c (samen 1800 kg) valt er niet onder; 1100 kg uit onderdeel b wel. -/
+theorem bijlage12_perOnderdeel :
+    bijlage12_gevaarlijk false { klasse1_overigEn5_2 := 900, klasse2Giftig := 900 } = false ∧
+      bijlage12_gevaarlijk false { klasse1_overigEn5_2 := 1100 } = true := by decide
+
+/-! ## Art. 10.02–10.06: bovenmaatse schepen, tekens en seinen -/
+
+/-- Art. 10.02 lid 2: wat de voorschriften voor bovenmaatse zeegaande schepen kunnen betreffen. -/
+inductive Art10_02_Onderwerp where
+  | afmetingen | bouwUitrustingVermogenManoeuvreerbaarheid | maximumsnelheid | weersomstandigheden
+  | route
+  deriving DecidableEq, Repr
+
+/-- Art. 10.03: een varend bovenmaats zeegaand schip voert naast de tekens van art. 3.08 drie rode
+rondom lichten boven elkaar of een zwarte cilinder. -/
+def art10_03 : Tekens :=
+  { nacht := List.replicate 3 (rondom .rood .helder), dag := [⟨.cilinder, .zwart⟩] }
+
+/-- Art. 10.04: een zeegaand schip met gevaarlijke stoffen van bijlage 12 voert een rood helder
+rondom licht of de seinvlag B, op ten minste 6 m. -/
+def art10_04 : Tekens := { nacht := [rondom .rood .helder], dag := [⟨.seinvlagB, .rood⟩] }
+
+def art10_04_lid2_minHoogte : Cm := 600
+
+/-- Art. 10.05: een zeegaand schip mag de vlaggeseinen A, B, G, H, P, Q en Z geven. -/
+def art10_05_vlaggeseinen : List Char := ['A', 'B', 'G', 'H', 'P', 'Q', 'Z']
+
+/-- Art. 10.06: een zeegaand motorschip hoeft het gele lichtsein bij geluidsseinen niet te tonen
+(lid 1); het mag in plaats daarvan de seinen van afdeling A aanvullen met een wit lichtsein (lid
+2), herhaald (lid 3), maar niet bij klokslagen (lid 4) en niet samen met het gele. -/
+inductive Lichtsein where
+  | geel | wit | geen
+  deriving DecidableEq, Repr
+
+def art10_06_toegestaan (zeegaand : Bool) (s : Geluidssein) (l : Lichtsein) : Bool :=
+  if !zeegaand then l != .wit
+  else match l with
+    | .wit => s.afdeling == .A && s != .noodsein && s != .stilliggendGevaarlijk
+    | _ => true
+
+/-! ## Art. 10.08–10.11: voorrang, afstanden en marifoon -/
+
+/-- Art. 10.08 lid 1: in afwijking van hoofdstuk 6 verleent elk schip voorrang aan een bovenmaats
+zeegaand schip. Lid 4: bovenmaatse schepen onderling volgen hoofdstuk 6 (zonder 6.04a, lid 3). -/
+def art10_08 (aBovenmaats bBovenmaats : Bool) (hoofdstuk6 : Uitkomst) : Uitkomst :=
+  if aBovenmaats && !bBovenmaats then .tweedeVerleent
+  else if bBovenmaats && !aBovenmaats then .eersteVerleent
+  else hoofdstuk6
+
+/-- Op de Oude Maas verleent een klein schip dat de stuurboordszijde volgt toch voorrang aan een
+bovenmaats zeeschip dat dat niet doet. -/
+example : art10_08 false true
+    (art6_04 { groot := false, aandrijving := .motor, stuurboordzijde := true }
+      { groot := true, aandrijving := .motor }) = .eersteVerleent := rfl
+
+/-- Art. 10.08 lid 2: art. 6.09 lid 2 (voorbijlopen vergemakkelijken) geldt niet voor een schip
+met de tekens van 10.03; lid 3: art. 6.04a niet als een van beide die tekens voert. Zie
+`art6_09_lid2_moetVergemakkelijken` en `art6_04a_magVerlangen`. -/
+theorem art10_08_lid2 : art6_09_lid2_moetVergemakkelijken true true true = false := rfl
+
+/-- Art. 10.09: buiten voorbijlopen en voorbijvaren niet binnen 50 m van een schip met de tekens
+van art. 10.04. Art. 10.10: geen ligplaats binnen 50 m (lid 1), behalve met toestemming (lid 2);
+het schip met die tekens neemt zelf geen ligplaats binnen 50 m van andere schepen (lid 3). -/
+def art10_09_overtreding (afstand : Meter) (voorbijlopenOfVaren : Bool) : Bool :=
+  decide (afstand < 50) && !voorbijlopenOfVaren
+
+def art10_10_overtreding (afstand : Meter) (afwijkingToegestaan : Bool) : Bool :=
+  decide (afstand < 50) && !afwijkingToegestaan
+
+/-- Bevinding: art. 10.10 lid 2 laat de bevoegde autoriteit afwijken van "het ligplaats nemen",
+zonder te zeggen of dat ook voor lid 3 geldt. Het model past de afwijking op beide toe. -/
+theorem art10_10_afwijking : art10_10_overtreding 20 true = false := rfl
+
+/-- Art. 10.11: een zeegaand groot schip mag, in afwijking van art. 4.05 lid 1, een marifoon
+hebben die is toegelaten voor de band 156–174 MHz. -/
+def art10_11_marifoonToegestaan (zeegaandGroot conformRegionaleRegeling band156_174 : Bool) :
+    Bool :=
+  conformRegionaleRegeling || (zeegaandGroot && band156_174)
+
+end Wetgeving.Binnenvaartpolitiereglement

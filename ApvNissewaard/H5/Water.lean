@@ -1,5 +1,7 @@
 import ApvNissewaard.H5.Gemeenschappelijk
 import ApvNissewaard.H1.Definities
+import wetgeving.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
+import wetgeving.Binnenvaartpolitiereglement.H08.AanvullendeBepalingen
 
 /-!
 # Hoofdstuk 5, afdeling "5." — Openbaar water en waterstaatswerken (art. 5:24 – 5:31)
@@ -203,6 +205,32 @@ def art5_30_overtreding (baderOfZwemmerInOpenbaarWater kanHinderOfGevaar : Bool)
     (regelingen : List Waterregeling) : Bool :=
   baderOfZwemmerInOpenbaarWater && kanHinderOfGevaar &&
     !(regelingen.any fun r => r == .binnenvaartpolitiereglement || r == .zuidHolland || r == .omgevingswet)
+
+/-- Koppeling APV 5:30 lid 2 met BPR art. 8.08: voorziet het Binnenvaartpolitiereglement in het
+gedrag (zwemmen zonder voldoende afstand of op een zwemverbodsplaats), dan telt het als
+samenloopbron. -/
+def art5_30_lid2_bpr (f : Wetgeving.Binnenvaartpolitiereglement.Art8_08_Feiten) :
+    List Waterregeling :=
+  if Wetgeving.Binnenvaartpolitiereglement.art8_08_overtreding f then [.binnenvaartpolitiereglement]
+  else []
+
+/-- Is het gedrag al een overtreding van BPR 8.08, dan is APV 5:30 niet van toepassing. -/
+theorem art5_30_wijkt_voor_bpr8_08 (f : Wetgeving.Binnenvaartpolitiereglement.Art8_08_Feiten)
+    (b k : Bool) (h : Wetgeving.Binnenvaartpolitiereglement.art8_08_overtreding f = true) :
+    art5_30_overtreding b k (art5_30_lid2_bpr f) = false := by
+  simp [art5_30_lid2_bpr, art5_30_overtreding, h]
+
+/-- Koppeling APV 5:24 lid 4 met BPR art. 1.15 lid 1 (voorwerpen te water die de scheepvaart in
+gevaar kunnen brengen). -/
+def art5_24_lid4_bpr (vanafObject teWaterGedaan kanScheepvaartBrengenInGevaar : Bool) :
+    List Waterregeling :=
+  if Wetgeving.Binnenvaartpolitiereglement.art1_15_lid1_overtreding vanafObject teWaterGedaan
+      kanScheepvaartBrengenInGevaar then [.binnenvaartpolitiereglement] else []
+
+theorem art5_24_lid4_bpr_uitgezonderd (b : List Waterregeling) :
+    art5_24_lid4_uitgezonderd b (art5_24_lid4_bpr true true true) = true := by
+  simp [art5_24_lid4_bpr, art5_24_lid4_uitgezonderd,
+    Wetgeving.Binnenvaartpolitiereglement.art1_15_lid1_overtreding]
 
 /-! ## APV 5:31 Overlast van vaartuigen -/
 
