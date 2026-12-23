@@ -1,7 +1,7 @@
 # Activiteitenbesluit milieubeheer
 
 - [x] Bron: toestand 1 juli 2023 (`BWBR0022762_2023-07-01_0.xml`), geldend op 31 december 2023.
-- [x] `H01/Begrippen.lean`: inrichting type A, B en C (art. 1.2), gevoelige gebouwen en terreinen (art. 1.1, 1.3c), zorgplicht voor lichthinder (art. 2.1, 2.1a). Koppelpunten: `art1_2_type` in `Apv.H4.art4_1_afd1VanToepassing` (4:1); `art1_1_gevoeligGebouw` en `art1_1_gevoeligTerrein` in `Apv.H4.art4_5_lid1_meetpunt` (4:5) en `art4_2_lid6_meetpunt` (4:2); `reclame_voorziet` vervangt `voorzienBijActiviteitenbesluit` in APV 4:15.
+- [x] `H01/Begrippen.lean`: inrichting type A, B en C (art. 1.2), gevoelige gebouwen en terreinen (art. 1.1, 1.3c), zorgplicht voor lichthinder (art. 2.1, 2.1a). Koppelpunten: `art1_2_type` in `Apv.H4.art4_1_afd1VanToepassing` (4:1); `art1_1_gevoeligGebouw` en `art1_1_gevoeligTerrein` in `Apv.H4.art4_5_lid1_meetpunt` (4:5) en `art4_2_lid6_meetpunt` (4:2); `reclame_voorziet` in `Apv.H4.art4_15_overtreding` (4:15).
 - [x] `H02/Geluid.lean`: art. 2.16b, 2.17 (tabellen 2.17a en 2.17c–g), 2.17a, 2.18 lid 1 en 5, 2.19a, 2.20, 2.21. Koppelpunt `geldendeNorm (s : Geluidsituatie)`: de grenswaarde achter `Apv.H4.Regime.activiteitenbesluit`.
 - [x] `H03/Sportverlichting.lean`: art. 3.147 en 3.148. Koppelpunt `art3_148_overtreding` voor APV 4:2 lid 2 en 4:3 lid 2.
 - [x] Niet gemodelleerd: de verordening voor agrarische gebieden (art. 2.17 lid 7–9), de meetregels van art. 2.18 lid 2–4 en 6–10, art. 2.22 en de overige activiteiten van hoofdstuk 3 en 4. Of een activiteit uit hoofdstuk 3 of 4 type A uitsluit (onderdeel i), is één feit; de vergunningplicht (type C) ook.
