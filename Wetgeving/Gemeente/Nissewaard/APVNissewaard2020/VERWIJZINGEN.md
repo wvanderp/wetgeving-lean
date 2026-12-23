@@ -22,7 +22,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 ## Algemene termijnenwet
 
 - APV 1:2 via art. 145 Gemeentewet.
-- Koppelen (fase 2): APV 1:2 is gekoppeld (`APVNissewaard2020.H1.art1_2_uitersteBeslisdatum` gebruikt `verschuif`); APV 4:2–4:3 ook (`APVNissewaard2020.H4.art4_3_lid2_tijdig` en `art4_3_lid6_omwonendenTijdig` gebruiken `werkdagenTussen`); APV 2:9, 5:13 lid 3 c en 5:24 lid 2 → `isFeestdag`/`vorigeWerkdag` in plaats van de parameter `Feestdagen` in `APVNissewaard2020/H2/Lokaal.lean`.
+- APV 1:2 is gekoppeld (`APVNissewaard2020.H1.art1_2_uitersteBeslisdatum` gebruikt `verschuif`); APV 4:2–4:3 ook (`APVNissewaard2020.H4.art4_3_lid2_tijdig` en `art4_3_lid6_omwonendenTijdig` gebruiken `werkdagenTussen`); APV 2:9, 5:13 lid 3 c en 5:24 lid 2 → `isFeestdag`/`vorigeWerkdag` in plaats van de parameter `Feestdagen` in `APVNissewaard2020/H2/Lokaal.lean`.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:28g en 2:28i → `binnenTermijn` (`H2/Termijnen.lean`), via art. 145 Gemeentewet.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:36 → `art2_36_nageleefd`; 2:37d → `art2_37d_nageleefd`; 2:34b lid 7 → `art2_34b_lid7_tijdig`.
 - APV 3:3 lid 3 en 3:11 lid 2 → art. 1–3 via art. 145 Gemeentewet. De terugrekenende aanvraaggrens valt onder art. 1 lid 2. Gekoppeld in `APVNissewaard2020.H3.art3_3_lid3_uitersteBeslisdatum`.
@@ -186,7 +186,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - APV 1:1 ‘handelsreclame’ is gekoppeld via `Aanprijzing.alsUiting`.
 - Werk de rechtspraak over het verspreidingsrecht (art. 7 lid 1, Tilburgse APV-arrest) verder uit dan de open norm "maakt het middel geheel onmogelijk", en bepaal welke APV-verboden (2:42, 5:15, 5:17) verspreidingsregels zijn.
 - Toets of APV-begrip handelsreclame en het grondwettelijke begrip echt samenvallen (nu een interpretatiekeuze in APV 1:1).
-- Nagelopen voor de APV-normen: 2:42 lid 7, 3:22 lid 2, 5:15 lid 3 b en 6:3 hebben een koppelpunt (`art7_lid1_drukpers` voor 5:15). De overige open punten zijn rechtspraak of verwijzingen uit de toelichting; daarvan hangt geen uitkomst van een norm af. Koppelen (fase 2): 5:15 lid 3 b.
+- Nagelopen voor de APV-normen: 2:42 lid 7, 3:22 lid 2, 5:15 lid 3 b en 6:3 hebben een koppelpunt (`art7_lid1_drukpers` voor 5:15). De overige open punten zijn rechtspraak of verwijzingen uit de toelichting; daarvan hangt geen uitkomst van een norm af. 5:15 lid 3 b.
 - APV 2:42 lid 7 → art. 7: `art2_42_lid7_grondwet7` bewijst dat een inhoudsneutrale nadere regel niet onder het verlofverbod van art. 7 leden 2–3 valt.
 - APV 3:22 lid 2 → art. 7 lid 1 (openbaren van gedachten en gevoelens): `art3_22_overtreding` gebruikt `art7_lid1_drukpers`.
 - Via APV 1:1 en art. 1 lid 2 Wom gebruikt ‘openbare plaats’ in 3:18, 3:19 en 3:21 art. 6 lid 2.
@@ -252,7 +252,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 ## Politiewet 2012 en historische Politiewet 1993
 
 - Koppelpunten: `functionarisNationalePolitie : Aanstelling → Bool` ("functionarissen van de Nationale Politie", APV 6:2 lid 1), `art2_ambtenaarVanPolitie` ("politieambtenaar", APV 3:20, 5:13 en 5:33), `art11_12_gezag` en `art13_driehoeksoverleg` (overleg in art. 151b, 151c en 154b [Gemeentewet](../../../Rijk/Gemeentewet/README.md)).
-- Koppelen (fase 2): `APVNissewaard2020.H6.Functie.politie` en de parameter `politieambtenaar` van `APVNissewaard2020.H3.art3_20_magVerwijderingsbevelGeven`.
+- `APVNissewaard2020.H6.Functie.politie` en de parameter `politieambtenaar` van `APVNissewaard2020.H3.art3_20_magVerwijderingsbevelGeven`.
 - APV 2:74b lid 3 → art. 2, ambtenaar van politie (`APVNissewaard2020.H2.art2_74b_lid3_bevelPlicht`).
 - APV 3:20 → art. 2–3 (politieambtenaar en taak). Het verwijderingsbevel zelf volgt uit APV 3:20; de toezichthouders volgen uit APV 6:2 en eventuele aanwijzingsbesluiten. Gekoppeld in `APVNissewaard2020.H3.art3_20_magVerwijderingsbevelGeven`.
 - 5:13 lid 4 h en 5:33 lid 3 a → art. 2–3 (politieambtenaar, taak). Volg de bevoegdheid voor de concrete aanwijzing en de aanwijzingen op basis van APV 6:2.
@@ -423,7 +423,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Wet justitiële en strafvorderlijke gegevens
 
-- Koppelen (fase 2): APV 2:28a lid 2 h in `APVNissewaard2020/H2/OpenbareInrichtingen.lean` → `vogDatums` vervangen door een lijst `Verklaring`.
+- APV 2:28a lid 2 h in `APVNissewaard2020/H2/OpenbareInrichtingen.lean` → `vogDatums` vervangen door een lijst `Verklaring`.
 - APV 2:28a lid 2 h → art. 28 e.v., verklaring omtrent het gedrag; de termijn van drie maanden komt uit de APV.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:28a lid 2 h → `Art2_28a_Persoon.h`.
 
@@ -445,7 +445,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 ## Wet op de identificatieplicht
 
 - Gekoppeld: APV 3:6 lid 2 g en lid 3 (`APVNissewaard2020.H3.art3_6_lid2_voldoet`).
-- Koppelen (fase 2): APV 2:28a lid 2 a → vervang de vlag voor het identiteitsbewijs door een `Document` met `art1_identiteitsbewijs`.
+- APV 2:28a lid 2 a → vervang de vlag voor het identiteitsbewijs door een `Document` met `art1_identiteitsbewijs`.
 - 5:13 lid 4 b: de APV vraagt alleen dat de collectant zich kan legitimeren en noemt deze wet niet. Art. 1 is daar geen afhankelijkheid van de norm.
 - APV 2:28a lid 2 a → art. 1, geldige identiteitsdocumenten voor exploitant en leidinggevenden.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:28a lid 2 a → `Art2_28a_Persoon.a`.

@@ -459,6 +459,18 @@ def art2_38a_lid9_kanSluiten (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38
   art2_38a_lid1c_bedrijf s.activiteit &&
     (art2_38a_lid3_verboden besluiten s.activiteit s.vergund d || art2_38a_lid8_grond besluiten s d)
 
+/-- **Bevinding.** De letterlijke lezing van lid 12 werkt door in lid 8 onder c en lid 9. Een kapper zonder
+vergunning die open is, kan dan worden gesloten, ook als de burgemeester niets heeft aangewezen en er geen
+vergunningplicht is. -/
+theorem art2_38a_lid9_zonderAanwijzing (s : Art2_38a_Situatie) (d : Dag)
+    (hb : art2_38a_lid1c_bedrijf s.activiteit = true) (hv : s.vergunning = none)
+    (ho : s.geopend = true) :
+    art2_38a_lid3_verboden [] s.activiteit s.vergund d = false ∧
+      art2_38a_lid9_kanSluiten [] s d = true := by
+  refine ⟨art2_38a_zonderBesluit _ _ _, ?_⟩
+  simp [art2_38a_lid9_kanSluiten, art2_38a_lid8_grond, art2_38a_lid8c_strijd, art2_38a_lid12_verboden,
+    hb, hv, ho]
+
 /-- APV 2:38a lid 10: een krachtens lid 9 gesloten bedrijf betreden of er verblijven zonder schriftelijke
 toestemming van de burgemeester. `sluiting`: de situatie waarin en de dag waarop de burgemeester het bedrijf
 sloot, als dat is gebeurd; lid 9 beslist of dat kon. -/
