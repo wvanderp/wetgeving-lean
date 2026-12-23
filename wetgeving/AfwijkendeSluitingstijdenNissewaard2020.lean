@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.AfwijkendeSluitingstijdenNissewaard2020.H01.Aanwijzing
 
 /-!
 # Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020
@@ -13,7 +14,7 @@ namespace Wetgeving.AfwijkendeSluitingstijdenNissewaard2020
 def regeling : Regelingsgegevens where
   map := "AfwijkendeSluitingstijdenNissewaard2020"
   naam := "Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR634952"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR634952/1"
 
 end Wetgeving.AfwijkendeSluitingstijdenNissewaard2020
