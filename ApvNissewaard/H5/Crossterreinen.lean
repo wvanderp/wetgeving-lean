@@ -1,8 +1,19 @@
+import ApvNissewaard.H5.Gemeenschappelijk
 import ApvNissewaard.H1.Definities
-import wetgeving.RVV1990.H02.Signalen
-import wetgeving.Zondagswet.H01.Verboden
+import wetgeving.BesluitActiviteitenLeefomgeving.H02.Zorgplicht
+import wetgeving.BesluitGeluidproduktieSportmotoren.H01.Sportmotoren
+import wetgeving.BurgerlijkWetboek.Boek5.Rechten
+import wetgeving.RegelingOptischeEnGeluidssignalen2009.H01.Hulpverleningsdiensten
+import wetgeving.Zondagswet.H01.Kalender
+import wetgeving.ZuidHollandseOmgevingsverordening.H03.Stiltegebieden
 
-/-! # Crossterreinen en verkeer in natuurgebieden (5:32–5:33) -/
+/-!
+# Crossterreinen en verkeer in natuurgebieden (5:32–5:33)
+
+De regelingen waarvoor de APV wijkt (5:32 lid 3, 5:33 lid 3 en lid 4 onder b) beslissen zelf, uit de
+feiten, of zij voorzien. Voor de terreinen die het college kan aanwijzen (5:32 lid 2, 5:33 lid 2) is
+geen besluit gevonden; de besluiten zijn daarom een parameter (`Aanwijzingsbesluit`).
+-/
 
 namespace Apv.H5
 
@@ -18,41 +29,132 @@ inductive Crossbelang where
   | veiligheidDeelnemers | veiligheidPubliek
   deriving DecidableEq, Repr
 
-/-- APV 5:32 lid 2. Het college kan voor aangewezen terreinen regels stellen voor de
+/-- APV 5:32 lid 2. Het college kan voor een aangewezen terrein regels stellen voor de
 genoemde belangen. -/
-def art5_32_lid2_magRegelen (orgaan : Bestuursorgaan) (aangewezen : Bool)
-    (_belang : Crossbelang) : Bool :=
-  orgaan == .college && aangewezen
+def art5_32_lid2_magRegelen (orgaan : Bestuursorgaan) (besluiten : List Aanwijzingsbesluit)
+    (terrein : Locatie) (dag : Dag) (_belang : Crossbelang) : Bool :=
+  orgaan == .college && aangewezenOp besluiten terrein dag
 
-/-- APV 5:32 lid 3. Per regeling wordt vastgesteld of deze in de situatie voorziet. -/
-structure Art5_32_Samenloop where
-  omgevingswet : Bool
-  balAfdeling3_9 : Bool
-  zondagswet : Bool
-  besluitGeluidproduktieSportmotoren : Bool
+/-- APV 5:32: de feiten. Het voertuig komt uit de gegevens die het Besluit geluidproduktie
+sportmotoren nodig heeft; dezelfde kenmerken bepalen of het een motorvoertuig of bromfiets is. -/
+structure Art5_32_Situatie where
+  /-- De plaats, voor de vraag of het een weg is, en haar aanduiding in een aanwijzingsbesluit. -/
+  terrein : H1.Plaats := {}
+  locatie : Locatie
+  dag : Dag
+  /-- Minuten na middernacht. -/
+  minuut : Nat
+  handeling : Option Crosshandeling
+  /-- Voertuig, met kenteken en bestemming voor de motorsport. -/
+  voertuig : Wetgeving.BesluitGeluidproduktieSportmotoren.Voertuig
+  /-- APV 1:1: een kleine wagen (telt voor dit artikel niet). -/
+  kleineWagen : Bool := false
+  /-- De activiteit volgens hoofdstuk 3 Bal, zoals de exploitatie van een motorsportterrein. -/
+  milieubelastend : Wetgeving.BesluitActiviteitenLeefomgeving.MbaFeiten := {}
+  /-- Zondagswet art. 3: de grootste afstand in meters waarop het geluid hoorbaar is. -/
+  hoorbaarTotMeter : Nat := 0
+  /-- Zondagswet art. 4: een openbare vermakelijkheid (open begrip in die wet). -/
+  openbareVermakelijkheid : Bool := false
+  /-- Zondagswet art. 4 lid 2: de raad heeft de vermakelijkheid ook na 13 uur verboden. Zo'n
+  verordening is voor Nissewaard niet gevonden. -/
+  verbodNa13BijVerordening : Bool := false
 
-/-- APV 5:32 leden 1–3. De handeling heeft betrekking op het opgegeven vervoermiddel
-en vindt op het opgegeven terrein plaats. -/
-def art5_32_overtreding (terrein : H1.Plaats) (voertuig : H1.Vervoermiddel)
-    (handeling : Option Crosshandeling) (aangewezen : Bool) (r : Art5_32_Samenloop) : Bool :=
-  !decide (H1.art1_1_weg terrein) &&
-    (decide (H1.art1_1_motorvoertuig voertuig) || decide (H1.art1_1_bromfiets voertuig)) &&
-    handeling.isSome && !aangewezen &&
-    !(r.omgevingswet || r.balAfdeling3_9 || r.zondagswet || r.besluitGeluidproduktieSportmotoren)
+/-- Het vervoermiddel in de termen van APV 1:1. -/
+def Art5_32_Situatie.vervoermiddel (s : Art5_32_Situatie) : H1.Vervoermiddel :=
+  { rvv := s.voertuig.rvv, kleineWagen := s.kleineWagen }
+
+/-- Een sportmotor wordt gebruikt als ermee gereden wordt; wie hem alleen aanwezig heeft met het
+kennelijke doel van een rit, gebruikt hem (nog) niet. Wie een ander laat rijden, betrekt wel een
+situatie waarin gereden wordt. -/
+def Crosshandeling.gebruiktVoertuig : Crosshandeling → Bool
+  | .voertuigMetKennelijkDoelAanwezig => false
+  | _ => true
+
+/-- APV 5:32 lid 3, "de Omgevingswet": het Bal (een AMvB op grond van die wet) wijst de activiteit
+aan en stelt er regels over. Afdeling 3.9 Bal is daar een onderdeel van. **Interpretatie:** "door de
+Omgevingswet" omvat de regels krachtens die wet; anders zou de wet zelf nooit in crossen voorzien.
+Het omgevingsplan telt niet mee: dat is geen rijksregeling en de APV noemt het hier niet. -/
+def art5_32_lid3_omgevingswet (s : Art5_32_Situatie) : Bool :=
+  Wetgeving.BesluitActiviteitenLeefomgeving.art2_11_voorziet s.milieubelastend .geluidhinder
+
+/-- APV 5:32 lid 3, "afdeling 3.9 van het Besluit activiteiten leefomgeving". -/
+def art5_32_lid3_afdeling3_9 (s : Art5_32_Situatie) : Bool :=
+  Wetgeving.BesluitActiviteitenLeefomgeving.afd3_9_voorziet s.milieubelastend
 
 /-- APV 5:32 lid 3 met Zondagswet art. 3 en 4: de Zondagswet voorziet in de crossrit of
 -wedstrijd als het geluid op zondag op meer dan 200 meter hoorbaar is, of als het een openbare
 vermakelijkheid is die art. 4 regelt (voor 13 uur, of later als de raad haar heeft verboden). -/
-def art5_32_lid3_zondagswet (geluid : Wetgeving.Zondagswet.Art3_Feiten)
-    (vermaak : Wetgeving.Zondagswet.Art4_Feiten) : Bool :=
-  Wetgeving.Zondagswet.art3_voorziet geluid || Wetgeving.Zondagswet.art4_voorziet vermaak
+def art5_32_lid3_zondagswet (s : Art5_32_Situatie) : Bool :=
+  let t := Wetgeving.Zondagswet.Tijdstip.op s.dag s.minuut
+  Wetgeving.Zondagswet.art3_voorziet { tijdstip := t, hoorbaarTotMeter := s.hoorbaarTotMeter } ||
+    Wetgeving.Zondagswet.art4_voorziet
+      { tijdstip := t, openbareVermakelijkheid := s.openbareVermakelijkheid
+        verbodNa13BijVerordening := s.verbodNa13BijVerordening }
 
-/-- Een crosswedstrijd met publiek op zondag om 10.00 uur is een situatie waarin de Zondagswet
-voorziet (art. 4 lid 1), ook als het geluid niet verder draagt dan 200 meter. -/
+/-- APV 5:32 lid 3, "het Besluit geluidproduktie sportmotoren": er wordt een sportmotor gebruikt. -/
+def art5_32_lid3_sportmotoren (s : Art5_32_Situatie) : Bool :=
+  Wetgeving.BesluitGeluidproduktieSportmotoren.art2_voorziet
+    { voertuig := s.voertuig, gebruik := s.handeling.any Crosshandeling.gebruiktVoertuig }
+
+/-- APV 5:32 lid 3. -/
+def art5_32_lid3_uitgezonderd (s : Art5_32_Situatie) : Bool :=
+  art5_32_lid3_omgevingswet s || art5_32_lid3_afdeling3_9 s || art5_32_lid3_zondagswet s ||
+    art5_32_lid3_sportmotoren s
+
+/-- APV 5:32 leden 1–3. -/
+def art5_32_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_32_Situatie) : Bool :=
+  !decide (H1.art1_1_weg s.terrein) &&
+    (decide (H1.art1_1_motorvoertuig s.vervoermiddel) ||
+      decide (H1.art1_1_bromfiets s.vervoermiddel)) &&
+    s.handeling.isSome && !aangewezenOp besluiten s.locatie s.dag && !art5_32_lid3_uitgezonderd s
+
+/-- De afzonderlijke vermelding van afdeling 3.9 Bal in lid 3 voegt niets toe aan "de
+Omgevingswet". -/
+theorem art5_32_lid3_afdeling3_9_overbodig (s : Art5_32_Situatie)
+    (h : art5_32_lid3_afdeling3_9 s = true) : art5_32_lid3_omgevingswet s = true :=
+  Wetgeving.BesluitActiviteitenLeefomgeving.afd3_9_voorziet_dan_bal _ h
+
+/-- **Wat er van het verbod overblijft.** Met een crossmotor zonder kenteken is rijden nooit een
+overtreding van 5:32: het Besluit geluidproduktie sportmotoren voorziet dan altijd. -/
+theorem art5_32_crossmotor_zonder_kenteken (b : List Aanwijzingsbesluit) (s : Art5_32_Situatie)
+    (hv : Wetgeving.BesluitGeluidproduktieSportmotoren.art1_sportmotor s.voertuig = true)
+    (hh : s.handeling.any Crosshandeling.gebruiktVoertuig = true) :
+    art5_32_overtreding b s = false := by
+  simp [art5_32_overtreding, art5_32_lid3_uitgezonderd, art5_32_lid3_sportmotoren,
+    Wetgeving.BesluitGeluidproduktieSportmotoren.art2_voorziet, hv, hh]
+
+/-- Een training met een crossmotor **met** kenteken op een weiland, op vrijdag 9 februari 2024 om
+12.00 uur, hoorbaar tot 300 meter. -/
+def art5_32_voorbeeldWeiland : Art5_32_Situatie :=
+  { locatie := "weiland", dag := peildatum.nr, minuut := hm 12 0
+    handeling := some .ritHouden, hoorbaarTotMeter := 300
+    voertuig :=
+      { Wetgeving.BesluitGeluidproduktieSportmotoren.voorbeeldCrossmotor with kenteken := true } }
+
+/-- Iemand exploiteert het terrein voor de motorsport (art. 3.304 Bal). -/
+def motorsportterrein : Wetgeving.BesluitActiviteitenLeefomgeving.MbaFeiten :=
+  { motorsport := some
+      { exploiteertTerreinOfGebouw := true, sportenOfRecreerenGemotoriseerd := true } }
+
+/-- Geen van de regelingen voorziet: het verbod geldt. Zonder kenteken, op zondag 11 februari of op
+een geëxploiteerd motorsportterrein wijkt het. Alleen aanwezig zijn met de kentekenloze motor
+blijft verboden. -/
 example :
-    let t : Wetgeving.Zondagswet.Tijdstip := { zondag := true, minuut := 10 * 60 }
-    art5_32_lid3_zondagswet { tijdstip := t, hoorbaarTotMeter := 150 }
-      { tijdstip := t, openbareVermakelijkheid := true } = true := by decide
+    let s := art5_32_voorbeeldWeiland
+    let zonderKenteken := { s with
+      voertuig := Wetgeving.BesluitGeluidproduktieSportmotoren.voorbeeldCrossmotor }
+    art5_32_overtreding [] s = true ∧
+    art5_32_overtreding [] zonderKenteken = false ∧
+    art5_32_overtreding []
+      { zonderKenteken with handeling := some .voertuigMetKennelijkDoelAanwezig } = true ∧
+    art5_32_overtreding [] { s with dag := s.dag + 2 } = false ∧
+    art5_32_overtreding [] { s with milieubelastend := motorsportterrein } = false := by
+  decide +kernel
+
+/-- Een aanwijzing van het college zet het verbod opzij zolang zij geldt. -/
+example :
+    let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["weiland"] }
+    art5_32_overtreding [b] art5_32_voorbeeldWeiland = false := by decide +kernel
 
 /-- APV 5:33 lid 1. Het terrein is toegankelijk voor het publiek of beschikbaar voor recreatie
 zoals gespecificeerd in het lid. -/
@@ -77,59 +179,136 @@ inductive Natuurbelang where
   deriving DecidableEq, Repr
 
 /-- APV 5:33 lid 2. Nadere gebruiksregels op een aangewezen terrein. -/
-def art5_33_lid2_magRegelen (orgaan : Bestuursorgaan) (aangewezen : Bool)
-    (_belang : Natuurbelang) : Bool :=
-  orgaan == .college && aangewezen
+def art5_33_lid2_magRegelen (orgaan : Bestuursorgaan) (besluiten : List Aanwijzingsbesluit)
+    (terrein : Locatie) (dag : Dag) (_belang : Natuurbelang) : Bool :=
+  orgaan == .college && aangewezenOp besluiten terrein dag
 
-/-- APV 5:33 lid 3. De overige hulpverleningsdienst moet volgens art. 29 lid 1 RVV 1990
-door de bevoegde minister zijn aangewezen. Bij d en e ligt het betrokken perceel in het terrein. -/
+/-- Een recht van een persoon op een perceel; `binnenTerrein`: het perceel ligt binnen het
+natuurgebied, park, plantsoen of recreatieterrein (een feit van ligging). -/
+structure Perceelsrecht where
+  recht : Wetgeving.BurgerlijkWetboek.Recht
+  perceel : Wetgeving.BurgerlijkWetboek.Object := { grond := true }
+  binnenTerrein : Bool
+  deriving DecidableEq, Repr
+
+/-- APV 5:33 lid 3 onder d met het BW: de zakelijk gerechtigde, huurder of pachter van een perceel
+binnen het terrein. -/
+def Perceelsrecht.gerechtigde (p : Perceelsrecht) : Bool :=
+  p.binnenTerrein &&
+    Wetgeving.BurgerlijkWetboek.zakelijkGerechtigdeHuurderOfPachter p.recht p.perceel
+
+/-- APV 5:33 lid 3: waarvoor het voertuig, de fiets of het paard wordt gebruikt. Of het gebruik
+werkelijk daarvoor is, is een feit. -/
 inductive Art5_33_Gebruik where
-  | politie | brandweer | geneeskundigeHulpverlening | aangewezenHulpverleningsdienst
+  | politie | brandweer | geneeskundigeHulpverlening
+  /-- Onder a: een andere hulpverleningsdienst. -/
+  | andereDienst (d : Wetgeving.RegelingOptischeEnGeluidssignalen2009.Dienst)
   | beheer | onderhoud | exploitatie | wettelijkVerplichtWerk
-  | zakelijkGerechtigde | huurder | pachter | bezoekAanGerechtigde | verzorgingGerechtigde
+  /-- Onder d. -/
+  | gerechtigde (p : Perceelsrecht)
+  /-- Onder e: bezoek aan of verzorging van iemand die het genoemde recht heeft. -/
+  | bezoekOfVerzorging (vanWie : Perceelsrecht)
+  | overig
   deriving DecidableEq, Repr
 
 /-- APV 5:33 lid 3 onder a, gelezen met art. 29 lid 1 RVV 1990: de dienst waarvoor het gebruik
-plaatsvindt. Interpretatiekeuze: "geneeskundige hulpverlening" (APV) is de "spoedeisende medische
+plaatsvindt. De aanwijzing van andere diensten staat in de Regeling optische en geluidssignalen
+2009. Interpretatiekeuze: "geneeskundige hulpverlening" (APV) is de "spoedeisende medische
 hulpverlening" van het RVV. Letterlijk is de APV ruimer (ook niet-spoedeisende zorg). -/
 def art5_33_lid3a_dienst : Art5_33_Gebruik → Option Wetgeving.RVV1990.Art29_Dienst
   | .politie => some .politie
   | .brandweer => some .brandweer
   | .geneeskundigeHulpverlening => some .spoedeisendeMedischeHulpverlening
-  | .aangewezenHulpverleningsdienst => some (.andereHulpverleningsdienst true)
+  | .andereDienst d => some (Wetgeving.RegelingOptischeEnGeluidssignalen2009.art29_dienst d)
   | _ => none
 
-/-- Elk gebruik onder lid 3 onder a hoort bij een dienst die art. 29 lid 1 RVV 1990 noemt. -/
-theorem art5_33_lid3a_art29 (g : Art5_33_Gebruik) (d : Wetgeving.RVV1990.Art29_Dienst)
-    (h : art5_33_lid3a_dienst g = some d) : Wetgeving.RVV1990.art29_lid1_dienst d = true := by
-  cases g <;> simp [art5_33_lid3a_dienst] at h <;> subst h <;> rfl
+/-- APV 5:33 lid 3 onder a–e: het gebruik is uitgezonderd. -/
+def art5_33_lid3_uitgezonderd (g : Art5_33_Gebruik) : Bool :=
+  (art5_33_lid3a_dienst g).any Wetgeving.RVV1990.art29_lid1_dienst ||
+    match g with
+    | .beheer | .onderhoud | .exploitatie | .wettelijkVerplichtWerk => true
+    | .gerechtigde p | .bezoekOfVerzorging p => p.gerechtigde
+    | _ => false
+
+/-- De DCMR en een weginspecteur van Rijkswaterstaat mogen het park in; een niet aangewezen
+beveiliger niet. -/
+example : art5_33_lid3_uitgezonderd (.andereDienst .dcmrMilieudienstRijnmond) = true ∧
+    art5_33_lid3_uitgezonderd (.andereDienst .rijkswaterstaat) = true ∧
+    art5_33_lid3_uitgezonderd (.andereDienst .overig) = false := by decide
+
+/-- De pachter van een perceel in het gebied valt onder d, wie het perceel leent (bruikleen) niet.
+Een perceel buiten het gebied helpt niet. -/
+example :
+    let mag (p : Perceelsrecht) := art5_33_lid3_uitgezonderd (.gerechtigde p)
+    mag { recht := .pacht, binnenTerrein := true } = true ∧
+    mag { recht := .bruikleen, binnenTerrein := true } = false ∧
+    mag { recht := .pacht, binnenTerrein := false } = false := by
+  decide
+
+/-- De bron van geluid in de termen van de Zuid-Hollandse Omgevingsverordening. -/
+def Natuurvervoer.geluidsbron :
+    Natuurvervoer → Wetgeving.ZuidHollandseOmgevingsverordening.Geluidsbron
+  | .paard => .menselijkeEnergie
+  | .voertuig v _ =>
+      if Wetgeving.Wegenverkeerswet1994.art1_lid1_c_motorrijtuig v.rvv.wvw then .motorrijtuig
+      else .menselijkeEnergie
+
+/-- APV 5:33 lid 4 onder b: het vervoermiddel is een motorrijtuig dat de provinciale verordening als
+"toestel" aanwijst. Een paard is geen motorrijtuig. -/
+def art5_33_lid4b_toestel (v : Natuurvervoer) : Bool :=
+  v.geluidsbron == .motorrijtuig &&
+    Wetgeving.ZuidHollandseOmgevingsverordening.art1_1_toestel v.geluidsbron
+
+/-- **De uitzondering van lid 4 onder b is leeg.** De verordening omschrijft "toestel" zo dat
+motorrijtuigen er juist niet onder vallen (zij regelt die apart, in art. 3.16). -/
+theorem art5_33_lid4b_leeg (v : Natuurvervoer) : art5_33_lid4b_toestel v = false := by
+  unfold art5_33_lid4b_toestel
+  cases h : v.geluidsbron <;>
+    simp [Wetgeving.ZuidHollandseOmgevingsverordening.art1_1_toestel]
 
 /-- APV 5:33 lid 5. -/
 def art5_33_lid5_ontheffingsorgaan : Bestuursorgaan := .college
 
-/-- APV 5:33 leden 1–5. De uitzondering van lid 4 b vereist zowel een aangewezen stiltegebied
-als een motorrijtuig dat in de provinciale regeling als toestel is aangewezen. -/
+/-- APV 5:33 leden 1–5. -/
 structure Art5_33_Situatie where
   terrein : Option Natuurterrein
-  plaats : H1.Plaats
-  rijdtOfBevindtZich : Bool
+  /-- De kenmerken van de plek zelf, voor lid 4 onder a (weg). -/
+  plaats : H1.Plaats := {}
+  /-- De aanduiding van het terrein in een aanwijzingsbesluit (lid 2). -/
+  locatie : Locatie
+  dag : Dag
+  rijdtOfBevindtZich : Bool := true
   vervoer : Natuurvervoer
-  aangewezenTerrein : Bool
-  gebruikLid3 : Option Art5_33_Gebruik
-  aangewezenStiltegebied : Bool
-  motorrijtuigAangewezenAlsToestel : Bool
-  ontheffing : Bool
+  gebruik : Art5_33_Gebruik := .overig
+  /-- Binnen een stiltegebied. De ligging staat op de kaart bij art. 2.1 van de provinciale
+  verordening en is een feit. -/
+  inStiltegebied : Bool := false
+  ontheffing : Bool := false
 
 /-- APV 5:33 leden 1–5. -/
-def art5_33_overtreding (s : Art5_33_Situatie) : Bool :=
+def art5_33_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_33_Situatie) : Bool :=
   s.terrein.isSome && s.rijdtOfBevindtZich && art5_33_lid1_vervoermiddel s.vervoer &&
-    !s.aangewezenTerrein && !s.gebruikLid3.isSome && !decide (H1.art1_1_weg s.plaats) &&
-    !(s.aangewezenStiltegebied && s.motorrijtuigAangewezenAlsToestel) && !s.ontheffing
+    !aangewezenOp besluiten s.locatie s.dag && !art5_33_lid3_uitgezonderd s.gebruik &&
+    !decide (H1.art1_1_weg s.plaats) &&
+    !(s.inStiltegebied && art5_33_lid4b_toestel s.vervoer) && !s.ontheffing
 
-example : art5_33_overtreding ⟨some .toegankelijkPark, {}, true, .paard,
-    false, some .verzorgingGerechtigde, false, false, false⟩ = false := by decide
+/-- Gevolg van `art5_33_lid4b_leeg`: de ligging in een stiltegebied maakt voor 5:33 niet uit. -/
+theorem art5_33_stiltegebied_onbelangrijk (b : List Aanwijzingsbesluit) (s : Art5_33_Situatie) :
+    art5_33_overtreding b { s with inStiltegebied := true } =
+      art5_33_overtreding b { s with inStiltegebied := false } := by
+  simp [art5_33_overtreding, art5_33_lid4b_leeg]
 
-example : art5_33_overtreding ⟨some .toegankelijkPark, {}, true, .paard,
-    false, none, true, false, false⟩ = true := by decide
+/-- Een ruiter in een park, op bezoek bij de huurder van een perceel in dat park, mag er rijden; een
+andere ruiter niet, tenzij het college het terrein heeft aangewezen. -/
+example :
+    let ruiter : Art5_33_Situatie :=
+      { terrein := some .toegankelijkPark, locatie := "park", dag := peildatum.nr
+        vervoer := .paard }
+    let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["park"] }
+    art5_33_overtreding [] ruiter = true ∧
+    art5_33_overtreding []
+      { ruiter with gebruik := .bezoekOfVerzorging { recht := .huur, binnenTerrein := true } } =
+        false ∧
+    art5_33_overtreding [b] ruiter = false := by decide +kernel
 
 end Apv.H5
