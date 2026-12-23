@@ -82,6 +82,7 @@ import wetgeving.ParkeerexcessenGroteVoertuigenNissewaard
 import wetgeving.Politiewet2012
 import wetgeving.RVV1990
 import wetgeving.RegelingAanwijzingConsumentenvuurwerk
+import wetgeving.RegelingGeluidproduktieSportmotoren
 import wetgeving.RegelingOmgevingsrecht
 import wetgeving.RegelingOptischeEnGeluidssignalen2009
 import wetgeving.RegelingVoertuigen
