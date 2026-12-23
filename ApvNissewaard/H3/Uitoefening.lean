@@ -25,8 +25,8 @@ def art3_12_lid2_overtreding (gesloten bezoekerAanwezig : Bool) : Bool :=
 def art3_12_lid3_overtreding (leeftijd : Nat) (laatToe laatVerblijven : Bool) : Bool :=
   decide (leeftijd < 18) && (laatToe || laatVerblijven)
 
-example : art3_12_gesloten ⟨.maandag, hm 1 0, by decide⟩ none = true := by decide
-example : art3_12_gesloten ⟨.maandag, hm 10 0, by decide⟩ none = false := by decide
+example : art3_12_gesloten (.inPeilweek .maandag 1 0) none = true := by decide
+example : art3_12_gesloten (.inPeilweek .maandag 10 0) none = false := by decide
 
 structure art3_13_Advertentie where
   telefoonnummers : List Nat

@@ -369,7 +369,7 @@ def art2_31_b_verboden (b : Option Art2_30_Besluit) (personeel : Bool) (t : Mome
 grond van 2:30 overtreedt 2:31 b; na de gewone sluitingstijd (2:29) niet. -/
 theorem art2_31_b_personeel_niet_bij_2_30 (t : Moment) :
     art2_31_b_verboden (some .sluiting) true t ∧
-    ¬ art2_31_b_verboden none true ⟨.vrijdag, hm 3 0, by decide⟩ := by
+    ¬ art2_31_b_verboden none true (.inPeilweek .vrijdag 3 0) := by
   refine ⟨Or.inr ⟨rfl, by simp [art2_30_gesloten]⟩, ?_⟩
   simp [art2_31_b_verboden]
 

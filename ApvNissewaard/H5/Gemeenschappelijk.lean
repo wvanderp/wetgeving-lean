@@ -37,20 +37,8 @@ def minutenPerEtmaal : Nat := 1440
 /-- **[Basis?]** De kalenderdag (dagnummer) waarin een tijdstip valt. -/
 def kalenderdag (t : Nat) : Nat := t / 1440
 
-/-- **[Basis?]** De weekdag van een dagnummer; dag 0 is een maandag. -/
-def weekdagVan (d : Dag) : Weekdag :=
-  match d % 7 with
-  | 0 => .maandag
-  | 1 => .dinsdag
-  | 2 => .woensdag
-  | 3 => .donderdag
-  | 4 => .vrijdag
-  | 5 => .zaterdag
-  | _ => .zondag
-
-/-- **[Basis?]** Het `Moment` (weekdag + kloktijd) van een absoluut tijdstip. -/
-def momentVan (t : Tijdstip) : Moment :=
-  ⟨weekdagVan (kalenderdag t), t % 1440, Nat.mod_lt _ (by decide)⟩
+/-- Het `Moment` (kalenderdag + kloktijd) van een absoluut tijdstip. -/
+def momentVan (t : Tijdstip) : Moment := Moment.vanTijdstip t
 
 /-- **[Basis?]** Een aaneengesloten tijdvak van `begin` tot en met `eind`. Het `eind` is het
 laatste tijdstip waarop de toestand (bijv. "geparkeerd op de weg") nog bestaat. -/

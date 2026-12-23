@@ -68,7 +68,7 @@ def art5_13_lid1_vergunningorgaan : Bestuursorgaan := .college
 /-- APV 5:13 lid 4 onder a: inzameling "van maandag tot en met zaterdag van 9:00 uur tot 21:00
 uur" (halfopen `[09.00, 21.00)`). -/
 def art5_13_lid4a_toegestaneTijd (t : Moment) : Bool :=
-  decide (t.dag ≠ .zondag) && decide (tussen (hm 9 0) (hm 21 0) t.minuut)
+  decide (t.weekdag ≠ .zondag) && decide (tussen (hm 9 0) (hm 21 0) t.minuut)
 
 /-- APV 5:13 lid 4 onder c: "collectanten hebben de minimale leeftijd van 14 jaar". -/
 def art5_13_lid4c_leeftijdOk (leeftijd : Nat) : Bool :=
@@ -118,13 +118,13 @@ def art5_13_lid5_fictie : FictieveBeschikking := .nietVanToepassing
 /-! ## Stellingen -/
 
 /-- Op zondag mag nooit ingezameld worden (lid 4 onder a). -/
-theorem art5_13_lid4a_nooit_zondag (t : Moment) (h : t.dag = .zondag) :
+theorem art5_13_lid4a_nooit_zondag (t : Moment) (h : t.weekdag = .zondag) :
     art5_13_lid4a_toegestaneTijd t = false := by
   simp [art5_13_lid4a_toegestaneTijd, h]
 
 /-- Lid 4 onder a als vergelijking: op maandag t/m zaterdag mag het van 540 tot 1260 minuten na
 middernacht (twaalf uur per dag). -/
-theorem art5_13_lid4a_venster (t : Moment) (h : t.dag ≠ .zondag) :
+theorem art5_13_lid4a_venster (t : Moment) (h : t.weekdag ≠ .zondag) :
     art5_13_lid4a_toegestaneTijd t = true ↔ 540 ≤ t.minuut ∧ t.minuut < 1260 := by
   simp only [art5_13_lid4a_toegestaneTijd, h, tussen, hm, ne_eq, not_false_eq_true,
     decide_true, Bool.true_and]
@@ -143,10 +143,10 @@ example : art5_13_lid3c_tijdigGemeld
 
 /-- Een collectant van 13 jaar maakt de uitvoering in strijd met lid 4. -/
 example : art5_13_lid4_naleving
-    ⟨⟨.zaterdag, hm 10 0, by decide⟩, [13, 40], true, some true, none, none, 5, none, true⟩ = false := by
+    ⟨(.inPeilweek .zaterdag 10 0), [13, 40], true, some true, none, none, 5, none, true⟩ = false := by
   decide
 example : art5_13_lid4_naleving
-    ⟨⟨.zaterdag, hm 10 0, by decide⟩, [14, 40], true, some true, none, none, 5, none, true⟩ = true := by
+    ⟨(.inPeilweek .zaterdag 10 0), [14, 40], true, some true, none, none, 5, none, true⟩ = true := by
   decide
 
 end Apv.H5

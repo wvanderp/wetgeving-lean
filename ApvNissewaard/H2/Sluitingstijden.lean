@@ -17,24 +17,24 @@ open Apv
 
 /-- APV 2:29 lid 1: wanneer een openbare inrichting gesloten is. -/
 def art2_29_lid1_inrichtingGesloten (t : Moment) : Prop :=
-  if t.dag.isWeekend then tussen (hm 5 30) (hm 7 0) t.minuut
+  if t.weekdag.isWeekend then tussen (hm 5 30) (hm 7 0) t.minuut
   else tussen (hm 1 0) (hm 6 0) t.minuut
 
 /-- APV 2:29 lid 2: wanneer een terras gesloten is. -/
 def art2_29_lid2_terrasGesloten (t : Moment) : Prop :=
-  if t.dag.isWeekend then tussen (hm 2 0) (hm 7 0) t.minuut
+  if t.weekdag.isWeekend then tussen (hm 2 0) (hm 7 0) t.minuut
   else tussen (hm 1 0) (hm 6 0) t.minuut
 
 /-- APV 2:29 lid 5: verbod om een openbare inrichting geopend te hebben (tenzij er een
 ontheffing geldt, lid 3). Zo opgeschreven als het opsommingsteken in de brontekst. -/
 def art2_29_lid5_verbodenGeopend (t : Moment) : Prop :=
-  match t.dag with
+  match t.weekdag with
   | .maandag | .dinsdag | .woensdag | .donderdag | .vrijdag => tussen (hm 1 0) (hm 6 0) t.minuut
   | .zaterdag | .zondag => tussen (hm 5 30) (hm 7 0) t.minuut
 
 /-- APV 2:29 lid 6: verbod om een terras geopend te hebben. -/
 def art2_29_lid6_terrasVerboden (t : Moment) : Prop :=
-  match t.dag with
+  match t.weekdag with
   | .maandag | .dinsdag | .woensdag | .donderdag | .vrijdag => tussen (hm 1 0) (hm 6 0) t.minuut
   | .zaterdag | .zondag => tussen (hm 2 0) (hm 7 0) t.minuut
 
@@ -60,38 +60,37 @@ def art2_29_overtredingInrichting (o : Option Ontheffing) (t : Moment) : Prop :=
 /-- Lid 1 en lid 5 noemen dezelfde tijden. -/
 theorem art2_29_lid1_iff_lid5 (t : Moment) :
     art2_29_lid1_inrichtingGesloten t ↔ art2_29_lid5_verbodenGeopend t := by
-  obtain ⟨d, m, _⟩ := t
-  cases d <;> simp [art2_29_lid1_inrichtingGesloten, art2_29_lid5_verbodenGeopend, Weekdag.isWeekend]
+  unfold art2_29_lid1_inrichtingGesloten art2_29_lid5_verbodenGeopend
+  cases t.weekdag <;> simp [Wetgeving.Weekdag.isWeekend]
 
 /-- Lid 2 en lid 6 noemen dezelfde tijden. -/
 theorem art2_29_lid2_iff_lid6 (t : Moment) :
     art2_29_lid2_terrasGesloten t ↔ art2_29_lid6_terrasVerboden t := by
-  obtain ⟨d, m, _⟩ := t
-  cases d <;> simp [art2_29_lid2_terrasGesloten, art2_29_lid6_terrasVerboden, Weekdag.isWeekend]
+  unfold art2_29_lid2_terrasGesloten art2_29_lid6_terrasVerboden
+  cases t.weekdag <;> simp [Wetgeving.Weekdag.isWeekend]
 
 /-- Is de inrichting dicht, dan is het terras ook dicht. Anders gezegd: een terras is nooit
 open terwijl de inrichting zelf dicht moet zijn. -/
 theorem art2_29_inrichting_dicht_dan_terras_dicht (t : Moment) :
     art2_29_lid1_inrichtingGesloten t → art2_29_lid2_terrasGesloten t := by
-  obtain ⟨d, m, _⟩ := t
-  cases d <;> simp [art2_29_lid1_inrichtingGesloten, art2_29_lid2_terrasGesloten,
-    Weekdag.isWeekend, tussen, hm] <;> omega
+  unfold art2_29_lid1_inrichtingGesloten art2_29_lid2_terrasGesloten
+  cases t.weekdag <;> simp [Wetgeving.Weekdag.isWeekend, tussen, hm] <;> omega
 
 /-- Omgekeerd geldt het niet: op zaterdag om 03.00 uur moet het terras dicht zijn, terwijl
 de inrichting open mag zijn. -/
 theorem art2_29_terras_dicht_inrichting_open :
     ∃ t, art2_29_lid2_terrasGesloten t ∧ ¬ art2_29_lid1_inrichtingGesloten t :=
-  ⟨⟨.zaterdag, hm 3 0, by decide⟩, by decide, by decide⟩
+  ⟨(.inPeilweek .zaterdag 3 0), by decide, by decide⟩
 
 /-- Op een doordeweekse dag zijn inrichting en terras precies even lang dicht. -/
-theorem art2_29_doordeweeks_gelijk (t : Moment) (h : t.dag.isWeekend = false) :
+theorem art2_29_doordeweeks_gelijk (t : Moment) (h : t.weekdag.isWeekend = false) :
     art2_29_lid1_inrichtingGesloten t ↔ art2_29_lid2_terrasGesloten t := by
   simp [art2_29_lid1_inrichtingGesloten, art2_29_lid2_terrasGesloten, h]
 
 /-- Voorbeeld: in de nacht van vrijdag op zaterdag mag een café om 04.00 uur open zijn
 (het is dan zaterdag). In de nacht van donderdag op vrijdag mag dat niet. -/
-example : ¬ art2_29_lid1_inrichtingGesloten ⟨.zaterdag, hm 4 0, by decide⟩ := by decide
-example : art2_29_lid1_inrichtingGesloten ⟨.vrijdag, hm 4 0, by decide⟩ := by decide
+example : ¬ art2_29_lid1_inrichtingGesloten (.inPeilweek .zaterdag 4 0) := by decide
+example : art2_29_lid1_inrichtingGesloten (.inPeilweek .vrijdag 4 0) := by decide
 
 /-
 Bevindingen bij dit artikel (zie ook BEVINDINGEN.md en H2/BEVINDINGEN_H2.md):
@@ -163,8 +162,8 @@ theorem art2_29_lid9_bedoeld_vrij (o : Option Ontheffing) (t : Moment) :
 
 /-- De twee lezingen verschillen echt: vrijdag 03.00 uur in een Wm-situatie. -/
 theorem art2_29_lid9_lezingen_verschillen :
-    art2_29_lid9_overtredingInrichting_letterlijk true none ⟨.vrijdag, hm 3 0, by decide⟩ ∧
-    ¬ art2_29_lid9_overtredingInrichting_bedoeld true none ⟨.vrijdag, hm 3 0, by decide⟩ := by
+    art2_29_lid9_overtredingInrichting_letterlijk true none (.inPeilweek .vrijdag 3 0) ∧
+    ¬ art2_29_lid9_overtredingInrichting_bedoeld true none (.inPeilweek .vrijdag 3 0) := by
   refine ⟨⟨by decide, by simp⟩, by simp [art2_29_lid9_overtredingInrichting_bedoeld]⟩
 
 /-- Overgang tussen zomer- en wintertijd (lid 8: "geldt de officiële tijd"). -/
@@ -233,8 +232,8 @@ theorem art2_30_sluiting_altijd (t : Moment) : art2_30_gesloten (some .sluiting)
 /-- 2:30 kan de sluitingstijden ook **verruimen**: met een besluit "nooit gesloten" mag een
 café op vrijdag om 03.00 uur open zijn, wat 2:29 lid 1 verbiedt. -/
 theorem art2_30_kan_verruimen :
-    ¬ art2_30_gesloten (some (.andereTijden (fun _ => False))) false ⟨.vrijdag, hm 3 0, by decide⟩ ∧
-    art2_29_lid1_inrichtingGesloten ⟨.vrijdag, hm 3 0, by decide⟩ := by
+    ¬ art2_30_gesloten (some (.andereTijden (fun _ => False))) false (.inPeilweek .vrijdag 3 0) ∧
+    art2_29_lid1_inrichtingGesloten (.inPeilweek .vrijdag 3 0) := by
   refine ⟨by simp [art2_30_gesloten], by decide⟩
 
 /-- Zonder besluit geeft 2:30 precies 2:29 lid 1. -/

@@ -98,17 +98,17 @@ theorem art5_15_gewoon_tussen_leeg (t : Moment) : ¬ tussen (hm 20 0) (hm 8 0) t
 
 /-- Grenzen (halfopen lezing): om 20.00 uur geldt het verbod, om 08.00 uur niet meer, om
 07.59 uur nog wel. -/
-example : art5_15_lid1_verbodenTijd ⟨.maandag, hm 20 0, by decide⟩ := by decide
-example : ¬ art5_15_lid1_verbodenTijd ⟨.maandag, hm 8 0, by decide⟩ := by decide
-example : art5_15_lid1_verbodenTijd ⟨.maandag, hm 7 59, by decide⟩ := by decide
-example : art5_15_lid1_verbodenTijd ⟨.zondag, hm 0 0, by decide⟩ := by decide
+example : art5_15_lid1_verbodenTijd (.inPeilweek .maandag 20 0) := by decide
+example : ¬ art5_15_lid1_verbodenTijd (.inPeilweek .maandag 8 0) := by decide
+example : art5_15_lid1_verbodenTijd (.inPeilweek .maandag 7 59) := by decide
+example : art5_15_lid1_verbodenTijd (.inPeilweek .zondag 0 0) := by decide
 
 /-- De ijscoman om 21.00 uur zonder ontheffing overtreedt het verbod; met ontheffing niet. -/
 example : art5_15_overtreding
-    ⟨art5_14_voorbeeldIjscoman, ⟨.vrijdag, hm 21 0, by decide⟩, false, false, false⟩ = true := by
+    ⟨art5_14_voorbeeldIjscoman, (.inPeilweek .vrijdag 21 0), false, false, false⟩ = true := by
   decide
 example : art5_15_overtreding
-    ⟨art5_14_voorbeeldIjscoman, ⟨.vrijdag, hm 21 0, by decide⟩, true, false, false⟩ = false := by
+    ⟨art5_14_voorbeeldIjscoman, (.inPeilweek .vrijdag 21 0), true, false, false⟩ = false := by
   decide
 
 /-! ## Samenhang venten (5:15) en collecteren (5:13) -/
@@ -119,14 +119,14 @@ of kaarten verkopen voor een goed doel) kan, als zij ook "ambulante handel" is, 
 artikelen vallen. -/
 theorem art5_13_art5_15_venster_overlap :
     ∃ t : Moment, art5_13_lid4a_toegestaneTijd t = true ∧ art5_15_lid1_verbodenTijd t :=
-  ⟨⟨.maandag, hm 20 30, by decide⟩, by decide, by decide⟩
+  ⟨(.inPeilweek .maandag 20 30), by decide, by decide⟩
 
 /-- Omgekeerd: binnen het collectevenster van 5:13 is venten alleen verboden in het uur
 20.00–21.00. -/
 theorem art5_13_art5_15_overlap_precies (t : Moment)
     (h13 : art5_13_lid4a_toegestaneTijd t = true) (h15 : art5_15_lid1_verbodenTijd t) :
     1200 ≤ t.minuut ∧ t.minuut < 1260 := by
-  have hd : t.dag ≠ .zondag := by
+  have hd : t.weekdag ≠ .zondag := by
     intro hz; rw [art5_13_lid4a_nooit_zondag t hz] at h13; cases h13
   rw [art5_13_lid4a_venster t hd] at h13
   rw [art5_15_lid1_buiten_dagvenster] at h15

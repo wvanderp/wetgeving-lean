@@ -323,7 +323,7 @@ structure Art5_8_Situatie where
 /-- APV 5:8 lid 3 onder b: "werkdagen van maandag tot en met vrijdag". **Interpretatie:** een
 erkende feestdag (Algemene termijnenwet) op een doordeweekse dag is geen werkdag. -/
 def art5_8_lid3b_werkdag (t : Moment) (feestdag : Bool) : Bool :=
-  !t.dag.isWeekend && !feestdag
+  !t.weekdag.isWeekend && !feestdag
 
 /-- APV 5:8 lid 3 onder b: het verbod van lid 2 geldt niet op werkdagen "dagelijks van 08.00 uur
 tot 18.00 uur" (halfopen, zoals `Apv.tussen`). -/
@@ -363,14 +363,14 @@ example : art5_8_lid1_groot ⟨600, 241⟩ = true := by decide
 
 /-- Lid 3 onder b: het verbod van lid 2 geldt op een werkdag tussen 08.00 en 18.00 uur niet,
 in het weekend wel. -/
-example : art5_8_lid3b_vrijgesteld ⟨.dinsdag, hm 12 0, by decide⟩ false = true := by decide
-example : art5_8_lid3b_vrijgesteld ⟨.dinsdag, hm 18 0, by decide⟩ false = false := by decide
-example : art5_8_lid3b_vrijgesteld ⟨.zaterdag, hm 12 0, by decide⟩ false = false := by decide
+example : art5_8_lid3b_vrijgesteld (.inPeilweek .dinsdag 12 0) false = true := by decide
+example : art5_8_lid3b_vrijgesteld (.inPeilweek .dinsdag 18 0) false = false := by decide
+example : art5_8_lid3b_vrijgesteld (.inPeilweek .zaterdag 12 0) false = false := by decide
 /-- Tweede Kerstdag op een dinsdag, 12.00 uur: geen werkdag, dus wel verboden (interpretatie). -/
-example : art5_8_lid3b_vrijgesteld ⟨.dinsdag, hm 12 0, by decide⟩ true = false := by decide
+example : art5_8_lid3b_vrijgesteld (.inPeilweek .dinsdag 12 0) true = false := by decide
 
 /-- De vrijstelling van lid 3 onder b geldt nooit in het weekend. -/
-theorem art5_8_lid3b_nooit_weekend (t : Moment) (f : Bool) (h : t.dag.isWeekend = true) :
+theorem art5_8_lid3b_nooit_weekend (t : Moment) (f : Bool) (h : t.weekdag.isWeekend = true) :
     art5_8_lid3b_vrijgesteld t f = false := by
   simp [art5_8_lid3b_vrijgesteld, art5_8_lid3b_werkdag, h]
 
@@ -396,7 +396,7 @@ zaterdag om 12.00 uur. -/
 def art5_8_voorbeeldCamper : Art5_8_Situatie :=
   { afmetingen := ⟨700, 300⟩, aangewezenPlaatsLid1 := false, aangewezenWegLid2 := true,
     invalidenvervoer := false, kampeervoertuig := true,
-    periode := ⟨0, 5 * 1440, by decide⟩, moment := ⟨.zaterdag, hm 12 0, by decide⟩,
+    periode := ⟨0, 5 * 1440, by decide⟩, moment := (.inPeilweek .zaterdag 12 0),
     feestdag := false, ontheffingLid1 := false, ontheffingLid2 := false }
 
 /-- Twee ontheffingen nodig: een camper die langer dan drie dagen blijft staan met een
