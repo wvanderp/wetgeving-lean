@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.NadereRegelsStandplaatsenNissewaard.H01.Standplaatsen
 
 /-!
 # Nadere regels standplaatsen Nissewaard 2023
@@ -13,7 +14,7 @@ namespace Wetgeving.NadereRegelsStandplaatsenNissewaard
 def regeling : Regelingsgegevens where
   map := "NadereRegelsStandplaatsenNissewaard"
   naam := "Nadere regels standplaatsen Nissewaard 2023"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR701460"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR701460/2"
 
 end Wetgeving.NadereRegelsStandplaatsenNissewaard
