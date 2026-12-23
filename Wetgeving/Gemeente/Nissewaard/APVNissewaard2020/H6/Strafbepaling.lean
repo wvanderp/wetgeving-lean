@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Omgevingsbesluit.H02.GemeentelijkeRegels
-import Wetgeving.Rijk.WetEconomischeDelicten.H01.Delicten
+import Wetgeving.Rijk.WetEconomischeDelicten.H02.Straffen
 
 /-!
 # Hoofdstuk 6 — Art. 6:1 Strafbepaling
