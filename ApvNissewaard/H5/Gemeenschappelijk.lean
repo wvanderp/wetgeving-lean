@@ -1,5 +1,6 @@
 import ApvNissewaard.Basis.Besluit
 import wetgeving.AlgemeneWetBestuursrecht
+import wetgeving.Basis.Looptijd
 
 /-!
 # Hoofdstuk 5 — gemeenschappelijke begrippen
@@ -8,13 +9,14 @@ Begrippen die meerdere artikelen van hoofdstuk 5 gebruiken, maar die (nog) niet 
 `ApvNissewaard/Basis` staan. Ze zijn hier lokaal gedefinieerd; kandidaten om naar `Basis` te
 verhuizen zijn gemarkeerd met **[Basis?]**.
 
-* `Tijdstip`: absolute tijd in minuten sinds een vast nulpunt (dag 0, 00.00 uur, een maandag).
+* `Tijdstip`: absolute tijd in minuten sinds dag 0 van de gedeelde kalender.
 * `Periode`: een aaneengesloten tijdvak (bijv. de tijd dat een voertuig op de weg staat).
 * `DagenLezing` en `langerDanDagen`: twee lezingen van "langer dan N (achtereenvolgende) dagen".
 * `tussenCyclisch`: "tussen X uur en Y uur" waarbij het interval over middernacht mag lopen
   (art. 5:15: "tussen 20.00 uur en 08.00 uur").
 * `Ligging` en `Verkoopactiviteit`: gedeeld feitenmodel voor venten (5:14), standplaatsen
   (5:17) en snuffelmarkten (5:22).
+* `Aanwijzingsbesluit`: een besluit waarmee het college plaatsen aanwijst.
 * `FictieveBeschikking`: of paragraaf 4.1.3.3 Awb (positieve fictieve beschikking) van
   toepassing is.
 -/
@@ -27,8 +29,8 @@ open Apv
 
 /-! ## Absolute tijd -/
 
-/-- **[Basis?]** Absolute tijd in minuten sinds een vast nulpunt. Dag 0 begint om 00.00 uur en
-is een maandag. Een echte kalender (data, zomertijd) is buiten scope. -/
+/-- Absolute tijd in minuten sinds 1 januari van het jaar 1 om 00.00 uur, dag 0 van
+`wetgeving.Basis.Kalender` (een maandag). Zomertijd is buiten scope. -/
 abbrev Tijdstip := Nat
 
 /-- Het aantal minuten in een etmaal. -/
@@ -186,6 +188,47 @@ structure Verkoopactiviteit where
   /-- Aan huis afleveren in het kader van de exploitatie van een winkel (Winkeltijdenwet). -/
   winkelbezorging : Bool
   deriving DecidableEq, Repr
+
+/-!
+## Aanwijzingsbesluiten van het college
+
+Veel verboden van hoofdstuk 5 gelden alleen op, of juist niet op, "door het college aangewezen"
+plaatsen. Waar het besluit van Nissewaard bekend is, gebruikt het artikel dat besluit zelf
+(5:8 lid 2 en 5:8a). Voor de andere is op de peildatum geen besluit gevonden. Het artikel vraagt
+dan de besluiten als invoer: `[]` betekent dat er geen besluit is.
+-/
+
+/-- De aanduiding van een weg, plaats, terrein of gedeelte van een water in een besluit. -/
+abbrev Locatie := String
+
+/-- Een besluit van het college dat locaties aanwijst. De looptijd begint op de dag van
+inwerkingtreding, dus nooit voor de bekendmaking (art. 3:40 Awb). -/
+structure Aanwijzingsbesluit where
+  /-- Alleen een besluit van het college telt: alle artikelen zeggen "door het college". -/
+  orgaan : Bestuursorgaan := .college
+  looptijd : Looptijd
+  locaties : List Locatie
+  deriving DecidableEq, Repr
+
+/-- Dit besluit wijst de locatie aan op deze dag. -/
+def Aanwijzingsbesluit.geldtVoor (b : Aanwijzingsbesluit) (l : Locatie) (d : Dag) : Bool :=
+  b.orgaan == .college && b.looptijd.geldtOp (Kalender.datumVan d) && b.locaties.contains l
+
+/-- De locatie is op deze dag door het college aangewezen. -/
+def aangewezenOp (besluiten : List Aanwijzingsbesluit) (l : Locatie) (d : Dag) : Bool :=
+  besluiten.any (·.geldtVoor l d)
+
+/-- Zonder besluit is er geen aangewezen plaats. -/
+@[simp] theorem aangewezenOp_nil (l : Locatie) (d : Dag) : aangewezenOp [] l d = false := rfl
+
+/-- Een besluit van een ander orgaan wijst niets aan. Een besluit werkt niet voor zijn looptijd. -/
+example :
+    let b : Aanwijzingsbesluit :=
+      { looptijd := ⟨⟨2024, 3, 1⟩, none⟩, locaties := ["Stationsplein"] }
+    aangewezenOp [b] "Stationsplein" (Datum.nr ⟨2024, 3, 1⟩) = true ∧
+    aangewezenOp [b] "Stationsplein" (Datum.nr ⟨2024, 2, 29⟩) = false ∧
+    aangewezenOp [{ b with orgaan := .burgemeester }] "Stationsplein" (Datum.nr ⟨2024, 3, 1⟩) =
+      false := by decide +kernel
 
 /-! ## Awb paragraaf 4.1.3.3 -/
 
