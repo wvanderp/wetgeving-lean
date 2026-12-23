@@ -5,6 +5,7 @@ import wetgeving.WetOpenbareManifestaties.H02.Bevoegdheden
 import wetgeving.WetOpenbareManifestaties.H02.Kennisgeving
 import wetgeving.WetOpenbareManifestaties.H03.AnderePlaatsen
 import wetgeving.WetOpenbareManifestaties.H04.BijzondereBepalingen
+import wetgeving.WetOpenbareManifestaties.H04.Voorziening
 import wetgeving.WetOpenbareManifestaties.H05.Strafbepaling
 
 /-!

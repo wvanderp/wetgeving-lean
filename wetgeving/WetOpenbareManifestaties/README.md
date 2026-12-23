@@ -32,7 +32,8 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [ ] APV 4:6 lid 3 → toepasselijke voorziening, onder meer art. 3–5 bij samenkomsten en betogingen. 4:8 en toelichting, en toelichting 4:15 → via APV 1:1 art. 1 leden 1–2 (openbare plaats), inclusief verwijzing naar art. 6 lid 2 Grondwet.
+- [x] APV 4:6 lid 3 → [Voorziening](H04/Voorziening.lean): `Situatie.voorziet`, gebruikt in `Apv.H4.art4_6_lid3_uitgezonderd`. De wet voorziet zodra art. 3, 4, 8 of 10 op de situatie van toepassing is, ook zonder concrete maatregel (interpretatiekeuze).
+- [x] 4:8 en toelichting, en toelichting 4:15 → via APV 1:1 art. 1 leden 1–2 (openbare plaats), inclusief verwijzing naar art. 6 lid 2 Grondwet.
 
 ## Hoofdstuk 5
 
