@@ -1,0 +1,22 @@
+import Basis.Regeling
+import Wetgeving.Rijk.RijkswetNederlanderschap.H01.Begrippen
+import Wetgeving.Rijk.RijkswetNederlanderschap.H02.VanRechtswege
+import Wetgeving.Rijk.RijkswetNederlanderschap.H03.Optie
+import Wetgeving.Rijk.RijkswetNederlanderschap.H04.Naturalisatie
+import Wetgeving.Rijk.RijkswetNederlanderschap.H05.Verlies
+import Wetgeving.Rijk.RijkswetNederlanderschap.H06.Vaststelling
+import Wetgeving.Rijk.RijkswetNederlanderschap.H07.Rechtsbescherming
+import Wetgeving.Rijk.RijkswetNederlanderschap.H08.Slotbepalingen
+
+/-! # Rijkswet op het Nederlanderschap -/
+
+namespace Wetgeving.RijkswetNederlanderschap
+
+def regeling : Regelingsgegevens where
+  naam := "Rijkswet op het Nederlanderschap"
+  soort := .wet
+  id := some "BWBR0003738"
+  toestand := some "2023-10-01"
+  bron := some "https://wetten.overheid.nl/BWBR0003738/2024-02-09"
+
+end Wetgeving.RijkswetNederlanderschap

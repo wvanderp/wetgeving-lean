@@ -1,0 +1,271 @@
+import Wetgeving.Rijk.RijkswetNederlanderschap.H02.VanRechtswege
+
+/-!
+# Rijkswet op het Nederlanderschap, hoofdstuk 5: verlies
+
+Bron: zie `H01/Begrippen.lean`; daar staat ook `Verliesgrond`, de volledige lijst (art. 14 lid 7).
+
+Interpretatiekeuze bij de dertien jaar van art. 15 lid 1 onder c: een dienstverband met het Koninkrijk begint de periode
+opnieuw, hoe kort het ook duurt. Art. 15 lid 3 noemt alleen een kort hoofdverblijf in het Koninkrijk of de Unie. Vóór
+1 april 2022 was de periode tien jaar; dat overgangsrecht staat hier niet in.
+-/
+
+namespace Wetgeving.RijkswetNederlanderschap
+
+/-! ## Art. 14: intrekking -/
+
+/-- Art. 14 lid 1: intrekking wegens een valse verklaring, bedrog of verzwijging. Dat kan niet meer als er twaalf jaar zijn
+verstreken, behalve na een veroordeling voor een misdrijf uit art. 6–8 bis van het Statuut van Rome. -/
+@[artikel "14" 1]
+def art14_lid1_intrekking (bedrogOfVerzwijging : Bool) (verkregen besluit : Dag) (statuutVanRome : Bool) : Bool :=
+  bedrogOfVerzwijging && (!jarenVol (some verkregen) 12 besluit || statuutVanRome)
+
+vereist StatuutVanRome voor art14_lid1_intrekking omdat "art. 6, 7, 8 en 8 bis: internationale misdrijven"
+
+/-- Een onherroepelijke veroordeling. Bij a en c hoort de gevangenisstraf in jaren die op het misdrijf staat. -/
+@[artikel "14" 2]
+inductive Veroordeling where
+  /-- a: titel I–IV van het Tweede Boek Sr. -/
+  | titelIToEnMetIV (strafmaximum : Nat)
+  /-- b: art. 83, 134a of 205 Sr. -/
+  | terroristischMisdrijf
+  /-- c: soortgelijk aan a, volgens de strafwet van een land van het Koninkrijk. -/
+  | soortgelijkAanA (strafmaximum : Nat)
+  /-- c: soortgelijk aan b. -/
+  | soortgelijkAanB
+  /-- d: art. 6, 7, 8 of 8 bis Statuut van Rome. -/
+  | statuutVanRome
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 14 lid 2: na welke veroordeling de Minister kan intrekken. -/
+@[artikel "14" 2]
+def art14_lid2_intrekking : Veroordeling → Bool
+  | .titelIToEnMetIV n | .soortgelijkAanA n => decide (8 ≤ n)
+  | .terroristischMisdrijf | .soortgelijkAanB | .statuutVanRome => true
+  | .ander => false
+
+vereist WetboekVanStrafrecht art "83" voor art14_lid2_intrekking omdat "onder b: terroristische misdrijven"
+vereist WetboekVanStrafrecht art "134a" voor art14_lid2_intrekking omdat "onder b: training voor terrorisme"
+vereist WetboekVanStrafrecht art "205" voor art14_lid2_intrekking omdat "onder b: werven voor gewapende strijd"
+
+/-- Art. 14 lid 3: vrijwillig in dienst bij een krijgsmacht die tegen het Koninkrijk of een bondgenootschap vecht. -/
+@[artikel "14" 3]
+def art14_lid3_intrekking (geboren : Datum) (op : Dag) (vrijwilligInVijandelijkeKrijgsdienst : Bool) : Bool :=
+  oud geboren 16 op && vrijwilligInVijandelijkeKrijgsdienst
+
+/-- Art. 14 lid 4: aansluiting bij een organisatie op de lijst, door iemand van minstens achttien buiten het Koninkrijk. -/
+@[artikel "14" 4]
+def art14_lid4_intrekking (geboren : Datum) (op : Dag) (buitenKoninkrijk aangesloten organisatieOpLijst
+    belangNationaleVeiligheid : Bool) : Bool :=
+  oud geboren 18 op && buitenKoninkrijk && aangesloten && organisatieOpLijst && belangNationaleVeiligheid
+
+vereist BesluitVerkrijgingEnVerliesNederlanderschap art "68c" voor art14_lid4_intrekking
+  omdat "art. 14 lid 10: de belangenafweging bij intrekking"
+
+/-- Art. 14 lid 5, tweede zin: herkrijging in een bijzonder geval kan pas vijf jaar na het verlies. -/
+@[artikel "14" 5]
+def art14_lid5_herkrijging (verloren besluit : Dag) (bijzonderGeval raadVanStateGehoord : Bool) : Bool :=
+  jarenVol (some verloren) 5 besluit && bijzonderGeval && raadVanStateGehoord
+
+/-- Art. 14 lid 6: een minderjarige verliest het Nederlanderschap als de familieband vervalt waaraan hij het ontleent,
+tenzij de andere ouder Nederlander is (of bij overlijden was) of het ook op art. 3 lid 3 (of art. 2 onder a van de wet van
+1892) steunt. -/
+@[artikel "14" 6]
+def art14_lid6_verlies (minderjarig betrekkingVervallen : Bool) (vervallenOp : Dag) (andereOuder : Option Ouder)
+    (ookViaDerdeGeneratie : Bool) : Bool :=
+  minderjarig && betrekkingVervallen && !andereOuder.any (·.nederlander vervallenOp) && !ookViaDerdeGeneratie
+
+/-- Art. 14 lid 8: geen verlies als iemand daardoor staatloos wordt, behalve bij bedrog (lid 1). -/
+@[artikel "14" 8]
+def art14_lid8_verliesMogelijk (g : Verliesgrond) (wordtStaatloos : Bool) : Bool := g == .art14_lid1 || !wordtStaatloos
+
+/-- Alleen intrekking wegens bedrog kan iemand staatloos maken. -/
+theorem art14_lid8_alleenBedrog (g : Verliesgrond) (h : art14_lid8_verliesMogelijk g true = true) : g = .art14_lid1 := by
+  simpa [art14_lid8_verliesMogelijk] using h
+
+/-- De terugwerkende kracht van lid 1 raakt ook het kind. Een moeder krijgt in 2015 door bedrog het Nederlanderschap, haar kind
+wordt in 2018 geboren. Na intrekking was zij die dag geen Nederlander, dus steunt het kind niet meer op art. 3 lid 1.
+Verliest zij het in 2020 zonder terugwerkende kracht, dan wel. -/
+theorem art14_lid1_kind :
+    let verkregen := Datum.nr ⟨2015, 5, 1⟩
+    let bezit : Bezit := [{ vanaf := verkregen }]
+    let geboren := Datum.nr ⟨2018, 3, 1⟩
+    art3_lid1_nederlander geboren [{ bezit }] = true ∧
+      art3_lid1_nederlander geboren [{ bezit := bezit.vervalt verkregen }] = false ∧
+      art3_lid1_nederlander geboren [{ bezit := bezit.verlies (Datum.nr ⟨2020, 1, 1⟩) }] = true := by decide +kernel
+
+/-! ## Art. 15: meerderjarigen -/
+
+/-- Art. 15 lid 2: de band met het land van de andere nationaliteit. -/
+@[artikel "15" 2]
+structure BandMetLand where
+  /-- a: daar geboren, en daar hoofdverblijf bij de verkrijging. -/
+  geborenEnWoonachtig : Bool := false
+  /-- b: daar als minderjarige vijf jaar onafgebroken hoofdverblijf. -/
+  vijfJaarAlsMinderjarige : Bool := false
+  /-- c: gehuwd met iemand van die nationaliteit. -/
+  gehuwdMetOnderdaan : Option Verbintenis := none
+  deriving DecidableEq, Repr
+
+/-- Art. 15 lid 2: de uitzondering. Bij art. 15A onder a telt een geregistreerd partnerschap niet (art. 1 lid 2). -/
+@[artikel "15" 2]
+def art15_lid2_uitgezonderd (b : BandMetLand) (voorArt15Aa : Bool := false) : Bool :=
+  b.geborenEnWoonachtig || b.vijfJaarAlsMinderjarige || b.gehuwdMetOnderdaan.any (art1_lid2_huwelijk · voorArt15Aa)
+
+/-- Art. 15 lid 1 onder a: verlies door vrijwillig een andere nationaliteit te verkrijgen. -/
+@[artikel "15" 1]
+def art15_lid1_a_verlies (vrijwilligVerkregen : Bool) (b : BandMetLand) : Bool :=
+  vrijwilligVerkregen && !art15_lid2_uitgezonderd b
+
+/-- Wat de periode van dertien jaar raakt. -/
+@[artikel "15" 3, artikel "15" 4]
+inductive Gebeurtenis where
+  /-- Lid 4: verstrekking van een verklaring over het Nederlanderschap, een reisdocument of een identiteitskaart. -/
+  | document (op : Dag)
+  /-- Lid 3: hoofdverblijf in het Koninkrijk of de Unie, van `van` tot `tot`. -/
+  | terugkeer (van tot : Dag)
+  /-- Lid 1 onder c: dienstverband met het Koninkrijk of een internationaal orgaan, ook van de partner. -/
+  | dienstverband (van tot : Dag)
+  deriving DecidableEq, Repr
+
+/-- Wanneer een gebeurtenis ingaat, en wanneer daarna een nieuwe periode begint; `none` als de oude doorloopt. -/
+def Gebeurtenis.nieuweStart : Gebeurtenis → Dag × Option Dag
+  | .document op => (op, some op)
+  | .terugkeer van tot => (van, if Kalender.jarenLater van 1 ≤ tot then some tot else none)
+  | .dienstverband van tot => (van, some tot)
+
+/-- Art. 15 lid 1 onder c, 3 en 4: de dag waarop het Nederlanderschap verloren gaat als er niets meer gebeurt. `start` is
+de eerste dag waarop iemand meerderjarig is, twee nationaliteiten heeft en buiten het Koninkrijk en de Unie woont; na
+herkrijging onder p is het de dag van de bevestiging. De gebeurtenissen staan op volgorde. Wat na het verlies komt, telt niet. -/
+@[artikel "15" 1, artikel "15" 3, artikel "15" 4]
+def art15_lid1_c_verliesdag (start : Dag) : List Gebeurtenis → Dag
+  | [] => Kalender.jarenLater start 13
+  | g :: gs =>
+    if g.nieuweStart.1 < Kalender.jarenLater start 13 then
+      art15_lid1_c_verliesdag (g.nieuweStart.2.getD start) gs
+    else Kalender.jarenLater start 13
+
+vereist Paspoortwet art "2" voor art15_lid1_c_verliesdag omdat "lid 4: reisdocumenten en identiteitskaart"
+
+/-- Een paspoort op tijd begint een nieuwe periode. -/
+theorem art15_lid4_opTijd (s d : Dag) (gs : List Gebeurtenis) (h : d < Kalender.jarenLater s 13) :
+    art15_lid1_c_verliesdag s (.document d :: gs) = art15_lid1_c_verliesdag d gs := by
+  simp [art15_lid1_c_verliesdag, Gebeurtenis.nieuweStart, h]
+
+/-- Een paspoort dat te laat komt, herstelt niets. -/
+theorem art15_lid4_teLaat (s d : Dag) (gs : List Gebeurtenis) (h : Kalender.jarenLater s 13 ≤ d) :
+    art15_lid1_c_verliesdag s (.document d :: gs) = Kalender.jarenLater s 13 := by
+  simp [art15_lid1_c_verliesdag, Gebeurtenis.nieuweStart, Nat.not_lt.2 h]
+
+/-- Een terugkeer van minder dan een jaar helpt niet. -/
+theorem art15_lid3_korteTerugkeer (s v t : Dag) (gs : List Gebeurtenis) (h : t < Kalender.jarenLater v 1)
+    (hv : v < Kalender.jarenLater s 13) :
+    art15_lid1_c_verliesdag s (.terugkeer v t :: gs) = art15_lid1_c_verliesdag s gs := by
+  simp [art15_lid1_c_verliesdag, Gebeurtenis.nieuweStart, Nat.not_le.2 h, hv]
+
+/-- Geëmigreerd op 1 juli 2010, paspoort op 1 maart 2015: verlies op 1 maart 2028. Zonder dat paspoort op 1 juli 2023. -/
+example : let start := Datum.nr ⟨2010, 7, 1⟩
+    art15_lid1_c_verliesdag start [.document (Datum.nr ⟨2015, 3, 1⟩)] = Datum.nr ⟨2028, 3, 1⟩ ∧
+      art15_lid1_c_verliesdag start [] = Datum.nr ⟨2023, 7, 1⟩ := by decide +kernel
+
+/-- Art. 15 lid 1 onder d en e: intrekking omdat iemand na naturalisatie, of na optie onder e, zijn oude nationaliteit niet
+opgeeft. -/
+@[artikel "15" 1]
+def art15_lid1_d_e_grond (doorNaturalisatie doorOptieOnderE nagelaten : Bool) : Option Verliesgrond :=
+  if !nagelaten then none
+  else if doorNaturalisatie then some .art15_lid1_d
+  else if doorOptieOnderE then some .art15_lid1_e
+  else none
+
+/-! ## Art. 15A en 16A: verdragen -/
+
+/-- Art. 15A onder a en 16A: vrijwillig de nationaliteit van een staat bij het Verdrag van Straatsburg van 1963. -/
+@[artikel "15A", artikel "16A"]
+structure Verdragsverkrijging where
+  partijVerdrag1963 : Bool
+  /-- Het verdrag brengt dat verlies mee. -/
+  verdragBrengtVerliesMee : Bool
+  partijTweedeProtocol : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 15A onder a en 16A: verlies, tenzij die staat ook partij is bij het Tweede Protocol en iemand is uitgezonderd. -/
+@[artikel "15A", artikel "16A"]
+def art15A_16A_verlies (v : Verdragsverkrijging) (uitgezonderd : Bool) : Bool :=
+  v.partijVerdrag1963 && v.verdragBrengtVerliesMee && !(v.partijTweedeProtocol && uitgezonderd)
+
+vereist VerdragMeervoudigeNationaliteit art "1" voor art15A_16A_verlies omdat "wanneer het verdrag verlies meebrengt"
+
+/-- Een geregistreerd partner van iemand met die andere nationaliteit houdt het Nederlanderschap bij art. 15, maar verliest
+het bij een staat van het Verdrag van 1963. Een echtgenoot houdt het in beide gevallen. -/
+theorem art15A_partnerschap :
+    let v : Verdragsverkrijging := ⟨true, true, true⟩
+    let band (partnerschap : Bool) : BandMetLand := { gehuwdMetOnderdaan := some { sinds := 0, partnerschap } }
+    art15_lid1_a_verlies true (band true) = false ∧
+      art15A_16A_verlies v (art15_lid2_uitgezonderd (band true) true) = true ∧
+      art15A_16A_verlies v (art15_lid2_uitgezonderd (band false) true) = false := by decide
+
+/-! ## Art. 16: minderjarigen -/
+
+/-- De gronden van art. 16 lid 1, a tot en met e. -/
+@[artikel "16" 1]
+inductive Art16Grond where
+  /-- Een vreemdeling wordt ouder en het kind krijgt of heeft diens nationaliteit. -/
+  | a
+  /-- Verklaring van afstand; het kind heeft de nationaliteit van een ouder. -/
+  | b
+  /-- Een ouder verkrijgt vrijwillig een andere nationaliteit die het kind ook krijgt of heeft. -/
+  | c
+  /-- Een ouder verliest het Nederlanderschap. -/
+  | d
+  /-- Het kind verkrijgt zelfstandig de nationaliteit van een ouder. -/
+  | e
+  deriving DecidableEq, Repr
+
+/-- Art. 16 lid 1 onder d: het verlies van de ouder dat het kind meeneemt. -/
+@[artikel "16" 1]
+def art16_lid1_d_meegenomen : Verliesgrond → Bool
+  | .art15_lid1_b | .art15_lid1_c | .art15_lid1_d | .art15A_a | .art15A_b => true
+  | _ => false
+
+/-- Verliest de ouder na naturalisatie omdat hij geen afstand deed (d), dan gaat het kind mee; na optie (e) niet. -/
+theorem art16_lid1_d_nietNaOptie :
+    art16_lid1_d_meegenomen .art15_lid1_d = true ∧ art16_lid1_d_meegenomen .art15_lid1_e = false := ⟨rfl, rfl⟩
+
+/-- De uitzonderingen van art. 16 lid 2. Een adoptiefouder of mede-gezagsdrager telt bij a, b, c en g als ouder. -/
+@[artikel "16" 2]
+structure Art16Uitzonderingen where
+  /-- a: een ouder is Nederlander. -/
+  ouderIsNederlander : Bool := false
+  /-- b: een ouder overleed na de dag waarop het verlies zou intreden. -/
+  ouderNadienOverleden : Bool := false
+  /-- c: een ouder is daarvoor als Nederlander overleden. -/
+  ouderAlsNederlanderOverleden : Bool := false
+  /-- d: derde generatie (art. 3 lid 3, of art. 2 onder a van de wet van 1892). -/
+  derdeGeneratie : Bool := false
+  /-- e: geboren en woonachtig in het land van de verkregen nationaliteit. -/
+  daarGeborenEnWoonachtig : Bool := false
+  /-- f: daar vijf jaar onafgebroken hoofdverblijf. -/
+  vijfJaarDaar : Bool := false
+  /-- g: een ouder was Nederlander toen het kind de nationaliteit verkreeg. -/
+  ouderNederlanderBijVerkrijging : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 16 lid 2: het verlies treedt niet in. Bij afstand (b) gelden d, e en f niet; g geldt alleen bij e. -/
+@[artikel "16" 2]
+def art16_lid2_geenVerlies (g : Art16Grond) (u : Art16Uitzonderingen) : Bool :=
+  u.ouderIsNederlander || u.ouderNadienOverleden || u.ouderAlsNederlanderOverleden ||
+    (g != .b && (u.derdeGeneratie || u.daarGeborenEnWoonachtig || u.vijfJaarDaar)) ||
+    (g == .e && u.ouderNederlanderBijVerkrijging)
+
+/-- Zolang een ouder Nederlander is, verliest een kind niets, ook niet door zelf afstand te doen. -/
+theorem art16_ouderNederlander (g : Art16Grond) (u : Art16Uitzonderingen) (h : u.ouderIsNederlander = true) :
+    art16_lid2_geenVerlies g u = true := by simp [art16_lid2_geenVerlies, h]
+
+/-- Art. 16 lid 1, slot: de afstandsverklaring van een minderjarige werkt pas als hij vanaf twaalf jaar is gehoord, en niet
+als hij en de ouder die geen vertegenwoordiger is allebei bedenkingen hebben. -/
+@[artikel "16" 1]
+def art16_lid1_b_afstandWerkt (geboren : Datum) (op : Dag) (gehoord bedenkingKind bedenkingOuder : Bool) : Bool :=
+  (!oud geboren 12 op || gehoord) && !(bedenkingKind && bedenkingOuder)
+
+end Wetgeving.RijkswetNederlanderschap
