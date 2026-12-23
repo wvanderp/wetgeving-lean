@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.H07.Activiteit
 
 /-!
@@ -45,6 +46,7 @@ inductive Meetplaats where
   deriving DecidableEq, Repr
 
 /-- Art. 22.63 lid 1, tabel 22.3.1, in dB(A). -/
+@[artikel "22.63" 1]
 def art22_63_lid1_waarde : Grootheid → Periode → Nat
   | .LArLT, .dag => 50
   | .LArLT, .avond => 45
@@ -55,6 +57,7 @@ def art22_63_lid1_waarde : Grootheid → Periode → Nat
 
 /-- Art. 22.63 leden 1–3: de waarden in dB(A). Tabel 22.3.2 ligt steeds 5 dB hoger dan tabel 22.3.1,
 tabel 22.3.3 steeds 15 dB lager. -/
+@[artikel "22.63"]
 def art22_63_waarde : Meetplaats → Grootheid → Periode → Nat
   | .gevel, g, p => art22_63_lid1_waarde g p
   | .gevelBedrijventerrein, g, p => art22_63_lid1_waarde g p + 5
@@ -76,6 +79,7 @@ example : (art22_63_waarde .gevelBedrijventerrein .LArLT .dag,
 
 /-- Art. 22.70 lid 1: geluid dat bij het bepalen van de niveaus buiten beschouwing blijft, voor
 zover van belang voor de APV. -/
+@[artikel "22.70" 1]
 inductive Geluidbron where
   /-- Onder a. -/
   | hulpverlening
@@ -93,6 +97,7 @@ inductive Geluidbron where
 
 /-- Art. 22.70 lid 1: blijft het geluid buiten beschouwing? Onversterkte muziek alleen "behalve voor
 zover daarvoor bij gemeentelijke verordening regels zijn gesteld". -/
+@[artikel "22.70" 1]
 def art22_70_buitenBeschouwing (verordeningRegeltOnversterkt : Bool) : Geluidbron → Bool
   | .andere => false
   | .onversterkteMuziek => !verordeningRegeltOnversterkt
@@ -104,6 +109,7 @@ theorem art22_70_lid1i_door_verordening :
     art22_70_buitenBeschouwing false .onversterkteMuziek = true := by decide
 
 /-- Art. 22.70 lid 2 en 3: geluid dat alleen voor het maximale geluidniveau (LAmax) wegvalt. -/
+@[artikel "22.70" 2]
 inductive Piekbron where
   /-- Lid 2 onder a: komen en gaan van bezoekers bij een activiteit met horeca, sport of recreatie als
   kern. -/
@@ -116,6 +122,7 @@ inductive Piekbron where
   deriving DecidableEq, Repr
 
 /-- Art. 22.70 lid 2 (altijd) en lid 3 (alleen tussen 23.00 en 7.00 uur). -/
+@[artikel "22.70" 2]
 def art22_70_piekTeltNiet (p : Periode) : Piekbron → Bool
   | .bezoekersHorecaSportRecreatie | .sportOpenLucht => true
   | .aandrijfgeluidLadenLossen nietTeVoorkomen op7_5m =>
@@ -142,14 +149,17 @@ structure Geluid where
 
 /-- Art. 22.67 lid 1: in een bij verordening aangewezen horeca- of winkelconcentratiegebied gelden de
 waarden van die verordening. -/
+@[artikel "22.67" 1]
 abbrev Verordeningswaarden := Meetplaats → Grootheid → Periode → Nat
 
 /-- Art. 22.63 en 22.67: de waarde die geldt. -/
+@[artikel "22.67"]
 def art22_67_geldendeWaarde (verordening : Option Verordeningswaarden) (g : Geluid) : Nat :=
   verordening.elim (art22_63_waarde g.meetplaats g.grootheid g.periode)
     (fun w => w g.meetplaats g.grootheid g.periode)
 
 /-- Art. 22.73 lid 1: festiviteiten waarvoor de waarden niet gelden. -/
+@[artikel "22.73" 1]
 inductive Festiviteit where
   /-- Onder a: bij of krachtens gemeentelijke verordening aangewezen (APV 4:2). `inGebied`: de
   aanwijzing geldt op deze plaats. -/
@@ -160,6 +170,7 @@ inductive Festiviteit where
   deriving DecidableEq, Repr
 
 /-- Art. 22.73 lid 1: hooguit twaalf dagen of dagdelen, ook als de verordening er meer toestaat. -/
+@[artikel "22.73" 1]
 def art22_73_waardenGeldenNiet (nalevingRedelijkerwijsTeVergen : Bool) : Option Festiviteit → Bool
   | none => false
   | some (.aangewezen inGebied) => inGebied && !nalevingRedelijkerwijsTeVergen
@@ -168,6 +179,7 @@ def art22_73_waardenGeldenNiet (nalevingRedelijkerwijsTeVergen : Bool) : Option 
 
 /-- Art. 22.54 lid 4: detailhandel valt alleen onder § 22.3.4 met elektromotoren van samen meer dan
 1,5 kW of een stookinstallatie van meer dan 130 kW. -/
+@[artikel "22.54" 4]
 def art22_54_lid4_binnenBereik (a : Activiteitfeiten) : Bool :=
   a.detailhandel.all fun d => decide (1500 < d.elektromotorenWatt ∨ 130 < d.stookinstallatieKw)
 
@@ -176,6 +188,7 @@ def par22_3_4_regelt (a : Activiteitfeiten) : Bool :=
   art22_41_vanToepassing a && art22_54_lid4_binnenBereik a
 
 /-- § 22.3.4.2: het geluid overschrijdt een geldende waarde. -/
+@[artikel "22.63"]
 def art22_63_overtreding (a : Activiteitfeiten) (verordeningRegeltOnversterkt : Bool)
     (verordening : Option Verordeningswaarden) (festiviteit : Option Festiviteit)
     (nalevingTeVergen : Bool) (g : Geluid) : Bool :=
@@ -233,6 +246,7 @@ structure Sportverlichting where
   deriving DecidableEq, Repr
 
 /-- Art. 22.239 lid 2 (onder b na Stb. 2022, 172: ten hoogste twaalf dagen). -/
+@[artikel "22.239" 2]
 def art22_239_lid2_uitzondering (s : Sportverlichting) : Bool :=
   (match s.festiviteit with
    | none => false
@@ -242,6 +256,7 @@ def art22_239_lid2_uitzondering (s : Sportverlichting) : Bool :=
 
 /-- Art. 22.239 lid 1: de verlichting moet uit zijn tussen 23.00 en 07.00 uur en als er niet wordt
 gesport of onderhouden. -/
+@[artikel "22.239" 1]
 def art22_239_overtreding (s : Sportverlichting) : Bool :=
   s.buitensportMetTerreinverlichting && s.aan &&
     (periodeVan s.minuut == .nacht || !s.sportOfOnderhoud) && !art22_239_lid2_uitzondering s
@@ -273,6 +288,7 @@ inductive Activiteitenbesluitgrond where
 
 /-- Art. 8.2.2: een verordening op een van deze gronden die van kracht was, blijft gelden tot een bij
 koninklijk besluit te bepalen tijdstip. Daarop rust de voortgezette werking van APV 4:2–4:5. -/
+@[artikel "8.2.2"]
 def art8_2_2_blijftGelden (g : Activiteitenbesluitgrond) (vanKracht tijdstipVerstreken : Bool) :
     Bool :=
   g != .andere && vanKracht && !tijdstipVerstreken

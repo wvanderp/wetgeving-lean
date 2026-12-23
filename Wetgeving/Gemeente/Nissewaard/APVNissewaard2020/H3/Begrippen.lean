@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Verwijzingen
 import Wetgeving.Rijk.Gemeentewet.H10.College
@@ -32,6 +33,7 @@ open Wetgeving.APVNissewaard2020
 
 /-- APV 3:1: "De artikelen 1:2 en 1:5 tot en met 1:8 zijn niet van toepassing op het bij of
 krachtens dit hoofdstuk bepaalde." -/
+@[artikel "3:1"]
 def art3_1_nietVanToepassing : List ArtNr := [⟨1, 2, 0⟩, ⟨1, 5, 0⟩, ⟨1, 6, 0⟩, ⟨1, 7, 0⟩, ⟨1, 8, 0⟩]
 
 /-- Welk artikel uit hoofdstuk 3 de plaats inneemt van een door 3:1 uitgeschakeld artikel
@@ -41,6 +43,7 @@ def art3_1_nietVanToepassing : List ArtNr := [⟨1, 2, 0⟩, ⟨1, 5, 0⟩, ⟨1
 * 1:6 intrekking → 3:9;
 * 1:7 termijnen (onbepaalde tijd) → 3:3 lid 6 (bepaalde tijd);
 * 1:8 weigeringsgronden → 3:7. -/
+@[artikel "3:1"]
 def art3_1_vervanger : ArtNr → Option ArtNr
   | ⟨1, 2, 0⟩ => some ⟨3, 3, 0⟩
   | ⟨1, 5, 0⟩ => some ⟨3, 3, 0⟩
@@ -84,10 +87,12 @@ structure Activiteit where
 
 /-- APV 3:2 "prostitutiebedrijf: de activiteit, bestaande uit het bedrijfsmatig gelegenheid
 geven tot prostitutie". -/
+@[artikel "3:2"]
 def art3_2_prostitutiebedrijf (a : Activiteit) : Prop := a.gelegenheidTotProstitutie = true
 
 /-- APV 3:2 "escortbedrijf: de activiteit, bestaande uit het bedrijfsmatig gelegenheid geven tot
 prostitutie in de vorm van bemiddeling tussen klant en prostituee". -/
+@[artikel "3:2"]
 def art3_2_escortbedrijf (a : Activiteit) : Prop :=
   a.gelegenheidTotProstitutie = true ∧ a.viaBemiddeling = true
 
@@ -95,6 +100,7 @@ def art3_2_escortbedrijf (a : Activiteit) : Prop :=
 prostitutie of tot het verrichten van seksuele handelingen voor een ander tegen betaling of uit
 het bedrijfsmatig aanbieden van vertoningen van erotisch-pornografische aard in een
 seksinrichting tegen betaling". -/
+@[artikel "3:2"]
 def art3_2_seksbedrijf (a : Activiteit) : Prop :=
   a.gelegenheidTotProstitutie = true ∨ a.gelegenheidTotSeksueleHandelingen = true ∨
     (a.erotischeVertoningen = true ∧ a.vertoningInBeslotenRuimte = true)
@@ -129,14 +135,17 @@ theorem art3_2_seksbedrijf_niet_altijd_prostitutie :
 theorem art3_2_vertoning_buiten_inrichting_geen_seksbedrijf :
     ¬ art3_2_seksbedrijf ⟨false, false, false, true, false, false⟩ := by decide
 
+@[artikel "3:2"]
 def art3_2_advertentie (commercieel inMedium brengtSeksbedrijfOfProstitueeOnderAandacht : Bool) :
     Bool :=
   commercieel && inMedium && brengtSeksbedrijfOfProstitueeOnderAandacht
 
+@[artikel "3:2"]
 def art3_2_beheerder (a : Activiteit)
     (natuurlijkPersoon aangesteldDoorExploitant feitelijkeLeiding : Bool) : Bool :=
   decide (art3_2_seksbedrijf a) && natuurlijkPersoon && aangesteldDoorExploitant && feitelijkeLeiding
 
+@[artikel "3:2"]
 def art3_2_exploitant (a : Activiteit)
     (voorEigenRekeningEnRisico bestuurder bevoegdeNatuurlijkeVertegenwoordiger
       voorRekeningEnRisicoRechtspersoon : Bool) : Bool :=
@@ -144,15 +153,19 @@ def art3_2_exploitant (a : Activiteit)
     (voorEigenRekeningEnRisico ||
       ((bestuurder || bevoegdeNatuurlijkeVertegenwoordiger) && voorRekeningEnRisicoRechtspersoon))
 
+@[artikel "3:2"]
 def art3_2_klant (afnameSeksueleDienst aanbodExploitantProstitutiebedrijf aanbodProstituee : Bool) :
     Bool :=
   afnameSeksueleDienst && (aanbodExploitantProstitutiebedrijf || aanbodProstituee)
 
+@[artikel "3:2"]
 def art3_2_prostitutie (beschikbaarVoorSeksueleHandelingenMetAnder tegenBetaling : Bool) : Bool :=
   beschikbaarVoorSeksueleHandelingenMetAnder && tegenBetaling
 
+@[artikel "3:2"]
 def art3_2_prostituee := art3_2_prostitutie
 
+@[artikel "3:2"]
 def art3_2_seksinrichting (a : Activiteit)
     (publiekToegankelijk beslotenRuimte onderdeelVanBedrijf : Bool) : Bool :=
   publiekToegankelijk && beslotenRuimte && onderdeelVanBedrijf && decide (art3_2_seksbedrijf a)
@@ -206,6 +219,7 @@ example :
 /-- APV 3:2 "bevoegd bestuursorgaan: het college of, voor zover het betreft voor het publiek
 openstaande gebouwen en daarbij behorende erven als bedoeld in artikel 174 van de Gemeentewet,
 de burgemeester". Het gebouw of erf wordt gekwalificeerd met art. 174 lid 1 Gemeentewet. -/
+@[artikel "3:2"]
 def art3_2_bevoegdBestuursorgaan (o : Wetgeving.Gemeentewet.Art174_Object) : Bestuursorgaan :=
   if Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o then .burgemeester else .college
 
@@ -243,8 +257,10 @@ example : art3_2_bevoegdBestuursorgaan { openbareVermakelijkheid := true } = .co
 /-! ## APV 3:2a Nadere regels -/
 
 /-- APV 3:2a: "kan het college … nadere regels vaststellen". -/
+@[artikel "3:2a"]
 def art3_2a_bevoegd : Bestuursorgaan := .college
 
+@[artikel "3:2a"]
 def art3_2a_magNadereRegelsVaststellen (orgaan : Bestuursorgaan)
     (overBevoegdheidHoofdstuk3 metOogOpBelangenHoofdstuk3 : Bool) : Prop :=
   orgaan = art3_2a_bevoegd ∧ overBevoegdheidHoofdstuk3 = true ∧ metOogOpBelangenHoofdstuk3 = true

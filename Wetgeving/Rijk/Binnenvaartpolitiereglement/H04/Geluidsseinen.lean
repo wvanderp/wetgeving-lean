@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
 
 /-!
@@ -138,6 +139,7 @@ theorem bijlage6_tweeKort :
 /-! ## Art. 4.01: algemene bepalingen -/
 
 /-- Art. 4.01 lid 1: het middel waarmee de seinen (niet de klokslagen) worden gegeven. -/
+@[artikel "4.01" 1]
 inductive Seinmiddel where
   | mechanischeInstallatie
   | toeterOfHoorn
@@ -148,6 +150,7 @@ inductive Seinmiddel where
 installatie, hoog en vrij naar voren (en zo mogelijk naar achteren); een ander groot schip en een
 klein motorschip een installatie of een geschikte toeter of hoorn. Voor andere kleine schepen
 schrijft het artikel niets voor. -/
+@[artikel "4.01" 1]
 def art4_01_lid1_middelToegestaan (v : Vaartuig) (m : Seinmiddel) : Bool :=
   if art1_01_A3_grootSchip v && art1_01_A2_motorschip v then m == .mechanischeInstallatie
   else if art1_01_A3_grootSchip v || art1_01_A2_motorschip v then m != .mond
@@ -155,12 +158,14 @@ def art4_01_lid1_middelToegestaan (v : Vaartuig) (m : Seinmiddel) : Bool :=
 
 /-- Art. 4.01 lid 2: een groot motorschip toont tegelijk met een geluidssein (niet bij klokslagen)
 een geel helder rondom lichtsein. Art. 10.06: een zeegaand motorschip hoeft dat niet. -/
+@[artikel "4.01" 2]
 def art4_01_lid2_geelLichtVereist (v : Vaartuig) (sein : List Stoot) : Bool :=
   art1_01_A3_grootSchip v && art1_01_A2_motorschip v && !art1_01_A7_zeegaand v &&
     !sein.all (· == .klokslagen)
 
 /-- Art. 4.01 lid 3: in een samenstel geeft alleen het schip met de schipper van het samenstel
 de seinen. -/
+@[artikel "4.01" 3]
 def art4_01_lid3_magSeinen (inSamenstel schipperVanSamenstelAanBoord : Bool) : Bool :=
   !inSamenstel || schipperVanSamenstelAanBoord
 
@@ -169,6 +174,7 @@ def art4_01_lid3_magSeinen (inSamenstel schipperVanSamenstelAanBoord : Bool) : B
 /-- Art. 4.02 lid 2 en 3: de seinen die een klein schip mag geven. Verplicht zo nodig:
 attentie, "Ik kan niet manoeuvreren" en het noodsein; toegestaan: de overige algemene seinen van
 afdeling A en het mistsein van afdeling G. Verboden: de manoeuvreerseinen van B–E. -/
+@[artikel "4.02"]
 def art4_02_kleinMag (s : Geluidssein) : Bool :=
   match s.afdeling with
   | .A | .G => true
@@ -176,6 +182,7 @@ def art4_02_kleinMag (s : Geluidssein) : Bool :=
 
 /-- Art. 4.02 lid 2: de seinen die een klein schip ter voorkoming van aanvaring zo nodig moet
 geven. -/
+@[artikel "4.02" 2]
 def art4_02_lid2_kleinMoet (s : Geluidssein) : Bool :=
   s == .attentie || s == .ikKanNietManoeuvreren || s == .noodsein
 
@@ -187,6 +194,7 @@ theorem art4_02_lid3 :
 /-- Art. 4.03: de installatie mag alleen voor de seinen van het reglement worden gebruikt, in de
 voorziene omstandigheden, of voor berichten aan schepen of de wal als dat niet tot verwarring
 kan leiden. -/
+@[artikel "4.03"]
 def art4_03_gebruikToegestaan (reglementairSein voorzieneOmstandigheid bericht verwarring :
     Bool) : Bool :=
   (reglementairSein && voorzieneOmstandigheid) || (bericht && !verwarring)
@@ -197,6 +205,7 @@ def art4_03_gebruikToegestaan (reglementairSein voorzieneOmstandigheid bericht v
 3.14 lid 1 of 2 en schepen met de tekens van lid 3, bij een gebeurtenis waardoor de vervoerde
 gevaarlijke stoffen kunnen vrijkomen; niet een duwbak of ander schip zonder bemanning (in een
 samenstel geeft het schip van de schipper het sein). -/
+@[artikel "4.04"]
 def art4_04_moetSeinen (tankschip : Bool) (stof : GevaarlijkeStof) (dreigtVrijTeKomen
     bemand : Bool) : Bool :=
   dreigtVrijTeKomen && bemand &&
@@ -206,6 +215,7 @@ def art4_04_moetSeinen (tankschip : Bool) (stof : GevaarlijkeStof) (dreigtVrijTe
 
 /-- Art. 4.04 lid 2: het sein wordt ten minste 15 minuten ononderbroken herhaald, automatisch na
 inschakelen, zonder dat het ongewild in werking kan treden. -/
+@[artikel "4.04" 2]
 def art4_04_lid2_nageleefd (minutenHerhaald : Nat) (automatisch nietOngewild : Bool) : Bool :=
   decide (15 ≤ minutenHerhaald) && automatisch && nietOngewild
 

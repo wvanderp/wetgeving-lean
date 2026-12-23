@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -73,6 +74,7 @@ def binnenKaart (ks : List Kaart) (l : Ligging) : Bool :=
 /-- APV 1:1, "bebouwde kom": de plaats ligt binnen een komgrens op de kaart in bijlage 1.
 Interpretatiekeuze: alle zeven bekendgemaakte kaarten horen bij bijlage 1, ook de kaart van
 Oudenhoorn die de toelichting niet noemt. -/
+@[artikel "1:1"]
 def art1_1_binnenBebouwdeKom (l : Ligging) : Bool := binnenKaart bijlage1_kaarten l
 
 /-- Elke kern heeft een bebouwde kom op een van de zeven kaarten. -/

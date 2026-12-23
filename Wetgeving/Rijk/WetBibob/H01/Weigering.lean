@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -12,6 +13,7 @@ APV 3:7 lid 5 onder a verwijst naar een eerdere intrekking op grond van art. 3. 
 namespace Wetgeving.WetBibob
 
 /-- Art. 3 lid 1: waarvoor de beschikking mede zal worden gebruikt. -/
+@[artikel "3" 1]
 inductive Art3_Gebruik where
   /-- a: voordelen uit gepleegde strafbare feiten benutten. -/
   | voordeelBenutten
@@ -20,6 +22,7 @@ inductive Art3_Gebruik where
   deriving DecidableEq, Repr
 
 /-- Art. 3 lid 4: de relatie van de betrokkene tot de strafbare feiten. -/
+@[artikel "3" 4]
 inductive Art3_lid4_Relatie where
   /-- a: zelf begaan. -/
   | zelf
@@ -57,23 +60,28 @@ structure Beoordeling where
 
 /-- Art. 3 leden 1–5: weigering of intrekking wegens ernstig gevaar. De ernst van de feiten (lid 5
 onder b) telt alleen bij gevaar voor nieuwe strafbare feiten. -/
+@[artikel "3" 1]
 def art3_lid1_grond (b : Beoordeling) : Bool :=
   b.relatie.inRelatie && b.evenredigMetGevaar &&
     (b.ernstigGevaar.contains .voordeelBenutten ||
       (b.ernstigGevaar.contains .strafbareFeitenPlegen && b.evenredigMetErnstFeiten))
 
 /-- Art. 3 lid 6. -/
+@[artikel "3" 6]
 def art3_lid6_grond (b : Beoordeling) : Bool := b.feitTerVerkrijging && b.evenredigLid6
 
 /-- Art. 3: een van de gronden voor weigering of intrekking. -/
+@[artikel "3"]
 def art3_grond (b : Beoordeling) : Bool := art3_lid1_grond b || art3_lid6_grond b
 
 /-- Art. 3 lid 7: voorschriften zijn mogelijk bij mindere mate van gevaar, of bij ernstig gevaar waarbij
 de ernst van de feiten weigering of intrekking niet rechtvaardigt. -/
+@[artikel "3" 7]
 def art3_lid7_voorschriftenMogelijk (b : Beoordeling) : Bool :=
   if b.ernstigGevaar.isEmpty then b.minderGevaar else !b.evenredigMetErnstFeiten
 
 /-- Art. 3 lid 7, laatste zin: intrekken kan ook als een Bibob-voorschrift niet wordt nageleefd. -/
+@[artikel "3" 7]
 def art3_intrekkingMogelijk (b : Beoordeling) (voorschriftLid7Geschonden : Bool) : Bool :=
   art3_grond b || voorschriftLid7Geschonden
 
@@ -87,6 +95,7 @@ inductive Beschikking where
 /-- Art. 7 leden 1 en 3: de gemeentelijke beschikking die krachtens een verordening verplicht is. Lid 1
 geldt voor een vergunning voor een inrichting of bedrijf; lid 3 verklaart dat van overeenkomstige
 toepassing op een ontheffing. -/
+@[artikel "7"]
 def art7_valtOnder (b : Beschikking) (krachtensVerordeningVerplicht voorInrichtingOfBedrijf : Bool) :
     Bool :=
   (b == .vergunning || b == .ontheffing) && krachtensVerordeningVerplicht && voorInrichtingOfBedrijf

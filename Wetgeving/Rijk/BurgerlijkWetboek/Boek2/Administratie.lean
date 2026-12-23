@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -23,6 +24,7 @@ inductive Administratieplichtige where
   deriving DecidableEq, Repr
 
 /-- Art. 2:10 lid 3 ("gedurende zeven jaren") en 3:15i lid 2: de bewaartermijn in jaren. -/
+@[artikel "2:10" 3]
 def art2_10_bewaarjaren : Administratieplichtige → Option Nat
   | .geen => none
   | _ => some 7
@@ -30,6 +32,7 @@ def art2_10_bewaarjaren : Administratieplichtige → Option Nat
 /-- **Koppelpunt APV 3:17 lid 2 onder c**: een stuk dat tot de administratie van 2:10 lid 1 of
 3:15i lid 1 behoort, mag op dag `t` niet ontbreken. `eindeTermijn` is de dag waarop de zeven
 jaren zijn verstreken (reken met `Wetgeving.Kalender`); wanneer zij beginnen, zegt art. 2:10 niet. -/
+@[artikel "2:10"]
 def art2_10_bewaringNageleefd (wie : Administratieplichtige) (behoortTotAdministratie bewaard : Bool)
     (eindeTermijn t : Dag) : Bool :=
   !((art2_10_bewaarjaren wie).isSome && behoortTotAdministratie && decide (t < eindeTermijn)) ||

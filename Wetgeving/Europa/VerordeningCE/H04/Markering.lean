@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Verordening (EG) nr. 765/2008, art. 30 en bijlage II: de CE-markering
 
@@ -25,6 +26,7 @@ def bijlageII_vorm (m : Markering) : Bool :=
 
 /-- Art. 30 lid 1 en 2: de markering is rechtsgeldig. `voorzien`: specifieke harmonisatiewetgeving
 voorziet in CE-markering van dit product; op andere producten is zij verboden. -/
+@[artikel "30"]
 def art30_geldig (voorzien : Bool) (m : Markering) : Bool :=
   voorzien && m.doorFabrikantOfGemachtigde && bijlageII_vorm m
 

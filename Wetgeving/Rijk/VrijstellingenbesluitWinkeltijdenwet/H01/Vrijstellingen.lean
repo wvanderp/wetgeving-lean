@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 
 /-!
@@ -43,6 +44,7 @@ structure Winkelfeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 2–9, telkens lid 1: de winkel is vrijgesteld van de verboden van Wtw art. 2 lid 1. -/
+@[artikel "2", artikel "3", artikel "4", artikel "5", artikel "6", artikel "7", artikel "7a", artikel "8", artikel "9"]
 def art2_9_winkelVrijgesteld (w : Winkelfeiten) : Bool :=
   w.apotheek || (w.bijZiekenhuisOfVerpleeghuis && w.hoofdzakelijkZiekenhuisassortiment) ||
     w.inStation || w.intercontinentaleLuchthaven || w.benzinestationMetVoertuigomzet ||
@@ -50,6 +52,7 @@ def art2_9_winkelVrijgesteld (w : Winkelfeiten) : Bool :=
     w.hoofdzakelijkBeroepsscheepvaart || w.hoofdzakelijkNieuwsbladen
 
 /-- De vrijstelling geldt voor de verboden van Wtw art. 2 lid 1 en op elk tijdstip. -/
+@[artikel "2", artikel "9"]
 def art2_9_vrijstelling (w : Winkelfeiten) : Winkeltijdenwet.Verbod → Winkeltijdenwet.Tijdstip → Bool
   | .lid2, _ => false
   | _, _ => art2_9_winkelVrijgesteld w

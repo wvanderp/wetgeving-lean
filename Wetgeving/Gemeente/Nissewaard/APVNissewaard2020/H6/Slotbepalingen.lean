@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Artikellijst
 import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.H01.Binnentreden
@@ -60,17 +61,20 @@ def Persoon.aanstelling (p : Persoon) : Wetgeving.Politiewet2012.Aanstelling :=
 
 /-- APV 6:2 lid 1: functionarissen van de Nationale Politie (Politiewet 2012) en boa's in dienst van
 de gemeente. De tekst knoopt aan bij de functie; een geldige titel is voor toezicht niet nodig. -/
+@[artikel "6:2" 1]
 def art6_2_lid1 (p : Persoon) : Bool :=
   Wetgeving.Politiewet2012.functionarisNationalePolitie p.aanstelling ||
     (p.boa.isSome && p.inDienstGemeente)
 
 /-- APV 6:2 lid 2: aangewezen bij een geldend besluit van het college of de burgemeester dat dit
 voorschrift omvat. -/
+@[artikel "6:2" 2]
 def art6_2_lid2 (p : Persoon) (voorschrift : ArtId) (op : Datum) : Bool :=
   p.aanwijzing.any fun a =>
     (a.organen.contains .college || a.organen.contains .burgemeester) && a.omvat voorschrift op
 
 /-- APV 6:2: belast met het toezicht op de naleving van dit voorschrift. -/
+@[artikel "6:2"]
 def art6_2_toezichthouder (p : Persoon) (voorschrift : ArtId) (op : Datum) : Bool :=
   art6_2_lid1 p || art6_2_lid2 p voorschrift op
 
@@ -121,6 +125,7 @@ example :
 
 /-- De belangen die APV 6:3 noemt. Volgens de tekst: "openbare orde of veiligheid of
 bescherming van het leven of de gezondheid van personen". -/
+@[artikel "6:3"]
 inductive Art6_3_Belang where
   | openbareOrde
   | veiligheid
@@ -137,6 +142,7 @@ def Persoon.belastMetOpsporing (p : Persoon) (voorschrift : ArtId) (dag : Dag) :
 
 /-- Een situatie waarin iemand een woning wil binnentreden. Waartoe een voorschrift "strekt" is
 een **open norm** (`voorschriftStrektTot`): parameter, geen definitie. -/
+@[artikel "6:3"]
 structure Art6_3_Situatie where
   persoon : Persoon
   dag : Dag
@@ -152,6 +158,7 @@ structure Art6_3_Situatie where
 
 Dit is de bevoegdheidsgrondslag in de APV. De voorwaarden en vormvereisten volgen uit de Algemene
 wet op het binnentreden (`art6_3_rechtmatig`). -/
+@[artikel "6:3"]
 def art6_3_bevoegd (s : Art6_3_Situatie) : Bool :=
   s.woning && geldend s.voorschrift &&
     (art6_2_toezichthouder s.persoon s.voorschrift (Wetgeving.Kalender.datumVan s.dag) ||
@@ -177,6 +184,7 @@ theorem art6_3_ander_belang (s : Art6_3_Situatie) (h : ∀ b, s.voorschriftStrek
   simp [art6_3_bevoegd, h]
 
 /-- Toezicht op een veiligheidsvoorschrift door de politie. -/
+@[artikel "6:3"]
 def art6_3_voorbeeld : Art6_3_Situatie where
   persoon := { functie := .politie (.politie .politietaak) }
   dag := peildatum.nr
@@ -198,6 +206,7 @@ example :
   decide +kernel
 
 /-- De belangen van art. 149a Gemeentewet, in de termen van APV 6:3. De opsommingen zijn gelijk. -/
+@[artikel "6:3"]
 def art6_3_belangVan149a : Wetgeving.Gemeentewet.Art149a_Belang → Art6_3_Belang
   | .openbareOrde => .openbareOrde
   | .veiligheid => .veiligheid
@@ -218,6 +227,7 @@ open Wetgeving.AlgemeneWetOpHetBinnentreden in
 /-- Het binnentreden op grond van APV 6:3 voldoet ook aan de Algemene wet op het binnentreden:
 legitimatie, machtiging en de regels voor de nacht en bij afwezigheid. De bevoegdheid en de dag
 komen uit de APV-situatie; de andere feiten uit `b`. -/
+@[artikel "6:3"]
 def art6_3_rechtmatig (s : Art6_3_Situatie) (b : Binnentreding) : Bool :=
   rechtmatigZonderToestemming { b with bevoegdheid := art6_3_bevoegd s, dag := s.dag }
 
@@ -246,6 +256,7 @@ Grondwet in. De vormvereisten van lid 2 (legitimatie, mededeling van het doel) e
 van lid 3 blijven gelden; de Algemene wet op het binnentreden werkt ze uit. -/
 
 /-- Een binnentreden onder APV 6:3, in de termen van art. 12 Grondwet. -/
+@[artikel "6:3"]
 def art6_3_binnentreden (s : Art6_3_Situatie) (legitimatieVooraf doelMedegedeeld : Bool)
     (verslag : Wetgeving.Grondwet.Art12_Verslag) : Wetgeving.Grondwet.Art12_Binnentreden where
   woning := s.woning
@@ -286,10 +297,12 @@ open Wetgeving.Bekendmakingswet (Plaatsing) in
 /-- APV 6:6: de verordening wijst "de dag na de dag van bekendmaking" aan. Art. 142 Gemeentewet, zoals
 het in 2020 luidde, bepaalt wat dat oplevert; zonder publicatie in het gemeenteblad treedt zij niet in
 werking. Voor latere wijzigingen gelden de wijzigingsbesluiten. -/
+@[artikel "6:6"]
 def art6_6_inwerkingtreding (p : Plaatsing) : Option Dag :=
   Wetgeving.Gemeentewet.art142_2020_inwerkingtreding p (some (p.datum + 1))
 
 /-- APV 6:6: de verordening geldt op dag `d`. -/
+@[artikel "6:6"]
 def art6_6_inWerking (p : Wetgeving.Bekendmakingswet.Plaatsing) (d : Dag) : Bool :=
   (art6_6_inwerkingtreding p).any (· ≤ d)
 
@@ -301,6 +314,7 @@ theorem art6_6_na_bekendmaking (b d : Nat) :
   rfl
 
 /-- APV 6:6. Oorspronkelijke bekendmaking in Gemeenteblad 2020, 107666. -/
+@[artikel "6:6"]
 def art6_6_bekendmaking2020 : Wetgeving.Bekendmakingswet.Plaatsing :=
   ⟨.gemeenteblad, (⟨2020, 4, 28⟩ : Datum).nr⟩
 
@@ -321,6 +335,7 @@ inductive Verordening where
   deriving DecidableEq, Repr
 
 /-- APV 6:4: de oude APV Nissewaard wordt ingetrokken. -/
+@[artikel "6:4"]
 def art6_4_ingetrokken : Verordening → Bool
   | .apvNissewaardOud => true
   | .apvNissewaard2020 => false
@@ -329,6 +344,7 @@ theorem art6_4_alleen_oude : ∀ v, art6_4_ingetrokken v = true ↔ v = .apvNiss
   intro v; cases v <;> simp [art6_4_ingetrokken]
 
 /-- APV 6:4 en 6:6. De intrekking werkt vanaf de oorspronkelijke inwerkingtreding. -/
+@[artikel "6:4"]
 def art6_4_ingetrokkenOp (p : Wetgeving.Bekendmakingswet.Plaatsing) (d : Dag) (v : Verordening) :
     Bool :=
   art6_4_ingetrokken v && art6_6_inWerking p d
@@ -360,6 +376,7 @@ def bepalingGeldt (b : Bepaling) : Bool :=
 /-- Een besluit voor 6:5 lid 1: de grondslag in de oude APV, de overeenkomstige bepaling in deze APV
 (`none`: die is er niet) en de dagen waarop het gold, rekening houdend met intrekking. Of een bepaling
 "overeenkomstig" is, is een oordeel per besluit. -/
+@[artikel "6:5"]
 structure Art6_5_OudBesluit where
   oudeGrondslag : Option Bepaling
   nieuweGrondslag : Option Bepaling
@@ -373,6 +390,7 @@ def Art6_5_OudBesluit.van (b : OudBesluit) : Art6_5_OudBesluit :=
 /-- APV 6:5 lid 1: een oud besluit geldt als besluit krachtens deze verordening als het berustte op de
 oude APV, gold op het moment van inwerkingtreding (6:6) en de nieuwe APV een overeenkomstig besluit
 kent. -/
+@[artikel "6:5" 1]
 def art6_5_lid1_geldtAlsNieuw (inwerkingtreding : Datum) (o : Art6_5_OudBesluit) : Bool :=
   o.oudeGrondslag.isSome && o.looptijd.geldtOp inwerkingtreding && o.nieuweGrondslag.any bepalingGeldt
 
@@ -398,6 +416,7 @@ example :
 
 /-- Een toedeling uit 6:5 leden 2–9. De grondslag die het lid noemt staat bij het besluit
 (`OudBesluit.volgensArt6_5`). -/
+@[artikel "6:5"]
 structure Art6_5_Toedeling where
   lid : Nat
   besluit : OudBesluit
@@ -407,6 +426,7 @@ structure Art6_5_Toedeling where
 
 /-- APV 6:5 leden 2–9. Lid 2 noemt twee leden als grondslag: 2:42 lid 5 voor de borden en lid 7 voor de
 regels. Leden 4 en 5 gaan over artikel 1 en artikel 2 van hetzelfde hondenbesluit. -/
+@[artikel "6:5"]
 def art6_5_toedelingen : List Art6_5_Toedeling := [
   ⟨2, .aanplakbordenAanwijzing, false⟩,
   ⟨2, .aanplakbordenRegels, false⟩,
@@ -421,6 +441,7 @@ def art6_5_toedelingen : List Art6_5_Toedeling := [
 
 /-- De grondslag die leden 2–9 aan een besluit toedelen, met het lid. De geldingsduur van het besluit
 zelf verandert daardoor niet. -/
+@[artikel "6:5"]
 def art6_5_grondslag (b : OudBesluit) : Option (Nat × Bepaling) :=
   (art6_5_toedelingen.find? (·.besluit == b)).bind fun t => b.volgensArt6_5.map (t.lid, ·)
 
@@ -448,9 +469,11 @@ theorem art6_5_opPeildatum :
 /-! ## APV 6:7 Citeertitel -/
 
 /-- APV 6:7: de citeertitel. -/
+@[artikel "6:7"]
 def art6_7_citeertitel : String := "Algemene plaatselijke verordening Nissewaard 2020"
 
 /-- De citeertitel van een verordening. Voor de oude APV staat alleen de naam in 6:4. -/
+@[artikel "6:7"]
 def art6_7_naam : Verordening → String
   | .apvNissewaard2020 => art6_7_citeertitel
   | .apvNissewaardOud => "Algemene plaatselijke verordening Nissewaard"

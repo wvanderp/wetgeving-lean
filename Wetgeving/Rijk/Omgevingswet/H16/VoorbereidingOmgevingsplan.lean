@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.Omgevingswet.H02.Omgevingsplan
 
@@ -24,11 +25,13 @@ variable {L A : Type}
 
 /-- Art. 16.30 lid 1: het ontwerp is op deze dag bekendgemaakt. De kennisgeving van alleen het
 *voornemen* (art. 16.29) telt niet: dan is er nog geen ontwerp. -/
+@[artikel "16.30" 1]
 def art16_30_ontwerpBekendgemaakt (o : Ontwerpwijziging L A) (nu : Dag) : Bool :=
   o.kennisgeving.any (· ≤ nu) && o.terInzage.any (· ≤ nu)
 
 /-- Koppelpunt voor APV 3:7 lid 1 onder k: strijd met het geldende plan of met een bekendgemaakte
 ontwerpwijziging. -/
+@[artikel "16.30"]
 def art16_30_strijdMetPlanOfOntwerp (p : Omgevingsplan L A) (ontwerpen : List (Ontwerpwijziging L A))
     (nu : Dag) (l : L) (a : A) : Bool :=
   art2_4_strijdMetOmgevingsplan p l a ||

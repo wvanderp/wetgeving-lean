@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Zondagswet.H01.Verboden
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 
@@ -14,11 +15,13 @@ namespace Wetgeving.Zondagswet
 /-- Art. 7 lid 1: een plaatselijke verordening over punten waarin de wet niet voorziet, mag geen
 verbod bevatten op sport of andere ontspanning op zondag die geen openbare vermakelijkheid is.
 De gemeente moet een openbare vermakelijkheid dus via art. 4 lid 2 regelen. -/
+@[artikel "7" 1]
 def art7_lid1_toegestaan (verbiedtSportOfOntspanningOpZondag openbareVermakelijkheid : Bool) :
     Bool :=
   !(verbiedtSportOfOntspanningOpZondag && !openbareVermakelijkheid)
 
 /-- Art. 7 lid 2 en 3: wie besluiten neemt. -/
+@[artikel "7" 2]
 inductive Besluitnemer where
   | gemeente (o : Gemeentewet.Orgaan)
   /-- Lid 3 onder a: een orgaan ingesteld tot uitvoering van een gemeenschappelijke regeling. -/
@@ -31,6 +34,7 @@ inductive Besluitnemer where
 
 /-- Art. 7 lid 3: wat met een "orgaan van de gemeente" wordt gelijkgesteld. Onder b alleen voor
 besluiten over de exploitatie van die inrichting. -/
+@[artikel "7" 3]
 def art7_lid3_orgaanVanGemeente (b : Besluitnemer) (overExploitatie : Bool) : Bool :=
   match b with
   | .gemeente _ | .gemeenschappelijkeRegeling => true
@@ -39,6 +43,7 @@ def art7_lid3_orgaanVanGemeente (b : Besluitnemer) (overExploitatie : Bool) : Bo
 
 /-- Art. 7 lid 2: zo'n besluit mag geen beletsel bevatten voor sport of ontspanning op zondag die
 geen openbare vermakelijkheid is. -/
+@[artikel "7" 2]
 def art7_lid2_toegestaan (b : Besluitnemer) (overExploitatie beletselOpZondag
     openbareVermakelijkheid : Bool) : Bool :=
   !(art7_lid3_orgaanVanGemeente b overExploitatie && beletselOpZondag && !openbareVermakelijkheid)
@@ -48,6 +53,7 @@ example : art7_lid2_toegestaan (.exploitant false false) true true false = true 
 
 /-- Art. 7 lid 4 (in `Verboden`: `Tijdstip.aangewezenArt7Lid4`): de raad kan art. 2 laten
 gelden op kerkelijke rust- of feestdagen. -/
+@[artikel "7" 4]
 def art7_lid4_regelgever : Gemeentewet.Orgaan := .raad
 
 /-! ## Art. 8 en 10: strafbepalingen -/
@@ -72,10 +78,12 @@ inductive Strafbaar where
 
 /-- Art. 8 lid 1 en 2: hechtenis van ten hoogste twee maanden of geldboete van de tweede
 categorie, voor elk feit. -/
+@[artikel "8"]
 def art8_straf (_ : Strafbaar) : WetboekVanStrafrecht.Strafbedreiging :=
   { hechtenis := some (.maanden 2), geldboete := .categorie .tweede }
 
 /-- Art. 10: de strafbare feiten zijn overtredingen. -/
+@[artikel "10"]
 def art10_feitsoort (_ : Strafbaar) : WetboekVanStrafrecht.Feitsoort := .overtreding
 
 /-- De maximale geldboete is die van de tweede categorie (Sr art. 23 lid 4). -/
@@ -94,6 +102,7 @@ inductive Verbod where
   deriving DecidableEq, Repr
 
 /-- Art. 8 lid 1: het strafbare feit bij overtreding van een verbod. -/
+@[artikel "8" 1]
 def art8_lid1_strafbaar : Verbod → Option Strafbaar
   | .art2_lid1 => some .art2_lid1
   | .art3_lid1 => some .art3_lid1
@@ -110,10 +119,12 @@ theorem art8_art4_lid2_nietStrafbaar : art8_lid1_strafbaar .art4_lid2 = none := 
 
 /-- Art. 12: de wet van 1 maart 1815 (Stb. 21) en het Besluit van 1 oktober 1814, no. 68 zijn
 vervallen. -/
+@[artikel "12"]
 def art12_ingetrokken : List String :=
   ["Wet van 1 maart 1815, Stb. 21", "Besluit van de Souvereine Vorst van 1 oktober 1814, no. 68"]
 
 /-- Art. 13: citeertitel. -/
+@[artikel "13"]
 def art13_citeertitel : String := "Zondagswet"
 
 end Wetgeving.Zondagswet

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.Begrippen
 
 /-!
@@ -70,6 +71,7 @@ structure Kentekens where
   deriving DecidableEq, Repr
 
 /-- Art. 2.01: een groot schip mag deelnemen aan de scheepvaart. -/
+@[artikel "2.01"]
 def art2_01_voldoet (v : Vaartuig) (k : Kentekens) : Bool :=
   k.naamAanBeideZijden && (art1_01_A10_duwbak v || k.naamVanAchterenZichtbaar) &&
     k.thuishavenEnLand.isSome && k.contrastLeesbaarOnuitwisbaar &&
@@ -80,11 +82,13 @@ def art2_01_voldoet (v : Vaartuig) (k : Kentekens) : Bool :=
 /-- Art. 2.02 lid 3: geen kentekenplicht van lid 1 voor een snelle motorboot met het
 registratieteken van art. 8.02, een door spierkracht voortbewogen schip en een zeilschip korter
 dan 7 m. -/
+@[artikel "2.02" 3]
 def art2_02_lid3_vrijgesteld (v : Vaartuig) (registratieteken : Bool) : Bool :=
   (art1_01_A17_snelleMotorboot v && registratieteken) || spierkrachtschip v ||
     (art1_01_A15_zeilschip v && decide (v.lengte < 700))
 
 /-- Art. 2.02 lid 1 en 2: een klein schip mag deelnemen aan de scheepvaart. -/
+@[artikel "2.02"]
 def art2_02_voldoet (v : Vaartuig) (k : Kentekens) (bijboot registratieteken : Bool) : Bool :=
   art2_02_lid3_vrijgesteld v registratieteken ||
     (if bijboot then k.eigenaarHerleidbaar

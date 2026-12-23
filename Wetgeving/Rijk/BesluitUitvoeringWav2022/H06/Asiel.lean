@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H02.Kennismigrant
 
 /-!
@@ -13,9 +14,11 @@ namespace Wetgeving.BesluitUitvoeringWav2022
 open Wetgeving.Vreemdelingenwet2000
 
 /-- Art. 6.1: verblijfsvergunning asiel voor bepaalde tijd (art. 28 Vw). -/
+@[artikel "6.1"]
 def art6_1_asiel (v : Verblijf) (d : Dag) : Bool := heeft v d (· == .asielBepaald)
 
 /-- Art. 6.5: tijdelijke bescherming. -/
+@[artikel "6.5"]
 def art6_5_tijdelijkeBescherming (f : Categoriefeiten) : Bool :=
   f.tijdelijkeBescherming && (f.arbeidsovereenkomst || f.tijdelijkeBeschermingZelfstandigeToegestaan)
 

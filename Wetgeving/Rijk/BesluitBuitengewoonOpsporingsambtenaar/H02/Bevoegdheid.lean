@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
 
 /-!
@@ -14,6 +15,7 @@ open Wetgeving.WetboekVanStrafvordering (Boa art142_opsporingsbevoegd)
 
 /-- Art. 2 onder c en 19 lid 2: de akte van beëdiging vermeldt de feiten en het grondgebied.
 `F`: strafbare feiten; `G`: gemeenten of andere gebieden. -/
+@[artikel "2"]
 structure AkteVanBeediging (F G : Type) where
   uitgereiktOp : Dag
   feiten : F → Bool
@@ -32,12 +34,14 @@ structure Persoon (F G : Type) where
   akte : Option (AkteVanBeediging F G)
 
 /-- Art. 4 leden 2–3: ten hoogste vijf jaren (telkens te verlengen). -/
+@[artikel "4"]
 def art4_titelGeldtOp (looptijd : Option (Dag × Nat)) (d : Dag) : Bool :=
   looptijd.all fun (begin_, jaren) =>
     decide (jaren ≤ 5) && decide (begin_ ≤ d) && decide (d < Kalender.jarenLater begin_ jaren)
 
 /-- Art. 2: bevoegd om op dag `d` in gebied `g` feit `f` op te sporen. De feiten moeten zowel in
 de titel (art. 142 Sv) als in de akte van beëdiging staan. -/
+@[artikel "2"]
 def art2_opsporingsbevoegd {F G : Type} (p : Persoon F G) (f : F) (g : G) (d : Dag) : Bool :=
   art142_opsporingsbevoegd p.boa f && art4_titelGeldtOp p.titelLooptijd d &&
     p.bekwaam && p.betrouwbaar &&

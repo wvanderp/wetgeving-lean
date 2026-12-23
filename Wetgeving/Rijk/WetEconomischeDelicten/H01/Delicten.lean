@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H22.Overgangsrecht
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 
@@ -18,6 +19,7 @@ namespace Wetgeving.WetEconomischeDelicten
 open Wetgeving.WetboekVanStrafrecht
 
 /-- De categorieën van art. 1a. -/
+@[artikel "1a"]
 inductive Art1a_Categorie where
   | onder1
   | onder2
@@ -25,6 +27,7 @@ inductive Art1a_Categorie where
   deriving DecidableEq, Repr
 
 /-- Art. 1a onder 1°: de belangen waarmee het verbod van Omgevingswet 5.1 lid 1 onder a is gesteld. -/
+@[artikel "1a"]
 inductive Belang where
   | veiligheid
   | gezondheid
@@ -38,11 +41,13 @@ inductive Belang where
 
 /-- Art. 1a onder 1° en 2°: Omgevingswet 5.1 lid 1 onder a. Met een genoemd belang valt het verbod onder
 1°, "in overige gevallen" onder 2°. -/
+@[artikel "1a"]
 def art1a_ow5_1_lid1_a (belangen : List Belang) : Art1a_Categorie :=
   if belangen.any (· != .ander) then .onder1 else .onder2
 
 /-- Koppelpunt: de categorie voor het handelen zonder een vergunning die de APV eist. `none` als de
 vergunningplicht geen omgevingsvergunningplicht is; dan is art. 1a niet van toepassing. -/
+@[artikel "1a"]
 def art1a_lokaleVergunning (vergunningVereist alleenInOmgevingsplan : Bool) (belangen : List Belang) :
     Option Art1a_Categorie :=
   if Omgevingswet.art22_8_isOmgevingsvergunning vergunningVereist alleenInOmgevingsplan then
@@ -51,6 +56,7 @@ def art1a_lokaleVergunning (vergunningVereist alleenInOmgevingsplan : Bool) (bel
 
 /-- Art. 2 leden 1 en 4: misdrijf bij opzet (onder 1° en 2°), anders overtreding; onder 3° altijd een
 overtreding. -/
+@[artikel "2"]
 def art2_feitsoort (c : Art1a_Categorie) (opzettelijk : Bool) : Feitsoort :=
   match c with
   | .onder1 | .onder2 => if opzettelijk then .misdrijf else .overtreding
@@ -64,6 +70,7 @@ structure Strafmaximum where
   deriving DecidableEq, Repr
 
 /-- Art. 6 lid 1 onder 1°–5°. Onder 3° geldt alleen voor de misdrijven van onder 2°. -/
+@[artikel "6" 1]
 def art6_lid1 (c : Art1a_Categorie) (opzettelijk gewoonte : Bool) : Strafmaximum :=
   match art2_feitsoort c opzettelijk, c with
   | .misdrijf, .onder1 => ⟨.gevangenisstraf, 72, .vijfde⟩
@@ -73,6 +80,7 @@ def art6_lid1 (c : Art1a_Categorie) (opzettelijk gewoonte : Bool) : Strafmaximum
 
 /-- Art. 6 lid 1, slot: de naast hogere categorie als de waarde van de goederen hoger is dan een vierde
 van het maximum. De zesde categorie heeft geen hogere. -/
+@[artikel "6" 1]
 def art6_lid1_boete (s : Strafmaximum) (waardeGoederen : Nat) : Boetecategorie :=
   if art23_lid4_bedrag s.geldboete < 4 * waardeGoederen then s.geldboete.volgende.getD s.geldboete
   else s.geldboete

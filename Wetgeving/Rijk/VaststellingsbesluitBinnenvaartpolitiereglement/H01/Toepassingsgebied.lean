@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -15,6 +16,7 @@ het BPR op het water geldt; dat bepaalt art. 2 van dit besluit. De koppelpunten 
 namespace Wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement
 
 /-- Art. 2 lid 1 onder a–g: de wateren waar het BPR niet (geheel) geldt. -/
+@[artikel "2" 1]
 inductive Uitgezonderd where
   /-- a: Boven-Rijn, Waal, Pannerdensch Kanaal, Neder-Rijn en Lek (Rijnvaartpolitiereglement). -/
   | rijntakken
@@ -41,6 +43,7 @@ structure Water where
   deriving DecidableEq, Repr
 
 /-- Art. 2 lid 1: het hele BPR geldt op het water. -/
+@[artikel "2" 1]
 def art2_lid1_geldt (w : Water) : Bool :=
   w.openbaar && w.openVoorScheepvaart && w.uitgezonderd.isNone
 
@@ -53,11 +56,13 @@ structure BprArtikel where
 /-- Art. 2 lid 3: de artikelen die ook op de Rijntakken en de daaraan gelegen havens en plassen
 gelden: 8.01–8.08, 9.04 en 9.05. (Ook 1.01 onder A, 16°–18°, en 1.09 lid 1 onder a, maar dat zijn
 onderdelen van een artikel; zij staan hier niet in.) -/
+@[artikel "2" 3]
 def art2_lid3_artikel (a : BprArtikel) : Bool :=
   (a.hoofdstuk == 8 && decide (1 ≤ a.nummer ∧ a.nummer ≤ 8)) ||
     (a.hoofdstuk == 9 && (a.nummer == 4 || a.nummer == 5))
 
 /-- Art. 2: geldt de bepaling op dit water? -/
+@[artikel "2"]
 def art2_geldt (w : Water) (a : BprArtikel) : Bool :=
   w.openbaar && w.openVoorScheepvaart &&
     (match w.uitgezonderd with
@@ -77,6 +82,7 @@ theorem art2_geenScheepvaart (w : Water) (a : BprArtikel) (h : w.openVoorScheepv
   simp [art2_geldt, h]
 
 /-- Art. 5 lid 1: wie de bevoegde autoriteit aanwijst. -/
+@[artikel "5" 1]
 inductive Aanwijzer where
   | minister
   | bestuurOpenbaarLichaam
@@ -91,6 +97,7 @@ inductive Beheer where
   deriving DecidableEq, Repr
 
 /-- Art. 5 lid 1. -/
+@[artikel "5" 1]
 def art5_lid1_aanwijzer : Beheer → Aanwijzer
   | .rijk => .minister
   | .anderOpenbaarLichaam => .bestuurOpenbaarLichaam
@@ -98,12 +105,14 @@ def art5_lid1_aanwijzer : Beheer → Aanwijzer
 
 /-- Art. 5 lid 2: bepalingen waarvoor ook de politie bevoegde autoriteit is. De lijst
 noemt de leden; leeg betekent het hele artikel (1.14 en 1.20). -/
+@[artikel "5" 2]
 def art5_lid2_politie : List (BprArtikel × List Nat) :=
   [(⟨1, 10⟩, [4]), (⟨1, 12⟩, [3, 4]), (⟨1, 13⟩, [2, 3]), (⟨1, 14⟩, []), (⟨1, 15⟩, [2]),
    (⟨1, 17⟩, [1]), (⟨1, 20⟩, []), (⟨6, 19⟩, [6]), (⟨7, 2⟩, [3])]
 
 /-- Art. 7a: overtreding van het BPR, of van voorwaarden bij een aanwijzing, vergunning,
 vrijstelling of ontheffing, is een strafbaar feit. -/
+@[artikel "7a"]
 def art7a_strafbaar (overtredingBpr overtredingVoorwaarde : Bool) : Bool :=
   overtredingBpr || overtredingVoorwaarde
 

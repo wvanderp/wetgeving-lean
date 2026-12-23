@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 
 /-!
@@ -11,6 +12,7 @@ hier omdat zij bij de kwalificatie van de ambtenaar horen.
 namespace Wetgeving.Politiewet2012
 
 /-- Art. 2: waarvoor iemand is aangesteld. -/
+@[artikel "2"]
 inductive Taakaanstelling where
   | politietaak
   | technischAdministratiefAnders
@@ -25,11 +27,13 @@ inductive Aanstelling where
   deriving DecidableEq, Repr
 
 /-- Art. 2: ambtenaar van politie in de zin van de wet. -/
+@[artikel "2"]
 def art2_ambtenaarVanPolitie : Aanstelling → Bool
   | .geen => false
   | _ => true
 
 /-- Aangesteld voor de uitvoering van de politietaak: de groep van art. 7, 8 en Sv 141 onder b. -/
+@[artikel "2"]
 def art2_voorPolitietaak : Aanstelling → Bool
   | .politie .politietaak | .vrijwilligePolitie .politietaak | .rijksrecherche .politietaak => true
   | _ => false
@@ -37,11 +41,13 @@ def art2_voorPolitietaak : Aanstelling → Bool
 /-- Art. 1 lid 1 onder b met art. 25 lid 1: "politie" is het landelijke politiekorps. De
 rijksrecherche is wel ambtenaar van politie (art. 2 onder d), maar hoort niet tot dat korps.
 Deze kwalificatie vult "functionarissen van de Nationale Politie" in APV 6:2 lid 1 in. -/
+@[artikel "1" 1]
 def functionarisNationalePolitie : Aanstelling → Bool
   | .politie _ | .vrijwilligePolitie _ => true
   | _ => false
 
 /-- Art. 3: de onderdelen van de politietaak. -/
+@[artikel "3"]
 inductive Taak where
   | handhavingRechtsorde
   | hulpverlening
@@ -49,16 +55,19 @@ inductive Taak where
 
 /-- Art. 3: het optreden hoort bij de politietaak als het de rechtsorde handhaaft of hulp
 verleent, in ondergeschiktheid aan het bevoegd gezag en volgens de geldende rechtsregels. -/
+@[artikel "3"]
 def art3_politietaak (taak : Option Taak) (ondergeschiktAanGezag volgensRechtsregels : Bool) : Bool :=
   taak.isSome && ondergeschiktAanGezag && volgensRechtsregels
 
 /-- Art. 8 leden 1–2: inzage van een identiteitsbewijs vorderen. `boa`: buitengewoon
 opsporingsambtenaar als bedoeld in art. 142 lid 1 Sv. -/
+@[artikel "8"]
 def art8_magIdentiteitsbewijsVorderen (a : Aanstelling) (boa redelijkerwijsNoodzakelijk : Bool) :
     Bool :=
   (art2_voorPolitietaak a || boa) && redelijkerwijsNoodzakelijk
 
 /-- Art. 8 met art. 2 Wet op de identificatieplicht: wie moet het identiteitsbewijs tonen. -/
+@[artikel "8"]
 def art8_toonplicht (a : Aanstelling) (boa noodzakelijk : Bool) (geboren op : Datum) : Bool :=
   WetOpDeIdentificatieplicht.art2_toonplicht geboren op
     (art8_magIdentiteitsbewijsVorderen a boa noodzakelijk)

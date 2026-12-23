@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 
@@ -58,6 +59,7 @@ def Recht.soort : Recht → Rechtssoort
   | _ => .zakelijk
 
 /-- Art. 3:8: een beperkt recht is afgeleid uit een meer omvattend recht. -/
+@[artikel "3:8"]
 def art3_8_beperkt : Recht → Bool
   | .erfdienstbaarheid | .erfpacht | .opstal | .vruchtgebruik | .gebruikOfBewoning | .pand
   | .hypotheek => true
@@ -118,6 +120,7 @@ theorem bruikleen_en_erfdienstbaarheid_verschillen :
     zakelijkGerechtigdeHuurderOfPachter .erfdienstbaarheid voorbeeldPerceel = true := by decide
 
 /-- Art. 5:20 lid 1: wat de eigendom van de grond omvat. -/
+@[artikel "5:20" 1]
 inductive Art5_20_Onderdeel where
   | bovengrond | aardlagen | opgekomenGrondwater
   | waterZonderOpenGemeenschap
@@ -128,6 +131,7 @@ inductive Art5_20_Onderdeel where
 
 /-- Art. 5:20 lid 1, "voor zover de wet niet anders bepaalt" (bijvoorbeeld bij een opstalrecht,
 art. 5:101, of een net, lid 2). -/
+@[artikel "5:20" 1]
 def art5_20_lid1_vanGrondeigenaar (wetBepaaltAnders : Bool) : Art5_20_Onderdeel → Bool
   | .gebouwOfWerk duurzaam vanAnder => !wetBepaaltAnders && duurzaam && !vanAnder
   | _ => !wetBepaaltAnders

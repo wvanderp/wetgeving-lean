@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wabo, art. 2.2 lid 1: vergunningen uit een gemeentelijke verordening
 
@@ -38,6 +39,7 @@ inductive LokaleActiviteit where
 
 /-- Art. 2.2 lid 1 en 2: de vergunning- of ontheffingplicht voor deze activiteit gold als een
 verbod om zonder omgevingsvergunning te handelen. -/
+@[artikel "2.2"]
 def art2_2_activiteit : LokaleActiviteit → Bool
   | .verordeningsmonument | .sloopInStadsgezicht | .uitweg | .alarminstallatie
   | .houtopstandVellen | .zelfAangewezen => true

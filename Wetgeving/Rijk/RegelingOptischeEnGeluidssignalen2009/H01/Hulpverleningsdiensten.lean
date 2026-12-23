@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.RVV1990.H02.Signalen
 
 /-!
@@ -14,6 +15,7 @@ APV 5:33 lid 3 onder a zondert het gebruik uit door "andere krachtens artikel 29
 namespace Wetgeving.RegelingOptischeEnGeluidssignalen2009
 
 /-- Art. 1 lid 2: de aangewezen diensten, met de beperkingen die daar staan. -/
+@[artikel "1" 2]
 inductive Dienst where
   /-- a: door de directie van het Rode Kruis aangewezen onderdelen van Noodhulp Nationaal. -/
   | rodeKruisNoodhulp
@@ -75,6 +77,7 @@ inductive Dienst where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 2: de dienst is voor deze inzet aangewezen. -/
+@[artikel "1" 2]
 def art1_lid2_aangewezen : Dienst → Bool
   | .overig => false
   | .sanquin b | .prorail b | .rotterdamPortAuthority b | .dienstJustitieleInrichtingen b
@@ -82,6 +85,7 @@ def art1_lid2_aangewezen : Dienst → Bool
   | _ => true
 
 /-- Art. 2: wanneer sprake is van een dringende taak. -/
+@[artikel "2"]
 inductive Taak where
   /-- a: een voor de mens levensbedreigende situatie die directe hulp vergt. -/
   | levensbedreigend
@@ -94,10 +98,12 @@ inductive Taak where
   deriving DecidableEq, Repr
 
 /-- Art. 2. -/
+@[artikel "2"]
 def art2_dringendeTaak (t : Taak) : Bool := t != .overig
 
 /-- Art. 1: aangewezen zijn de diensten van lid 2, voor zover hun taak daarin voorziet
 (`takenpakket`) en ingezet voor een dringende taak (lid 1 met art. 2). -/
+@[artikel "1"]
 def art1_aangewezen (d : Dienst) (takenpakket : Bool) (t : Taak) : Bool :=
   art1_lid2_aangewezen d && takenpakket && art2_dringendeTaak t
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wet milieubeheer, art. 1.1 en hoofdstuk 10: afvalstoffen (31 december 2023 en 9 februari 2024)
 
@@ -44,18 +45,22 @@ structure Voorwerp where
   deriving DecidableEq, Repr
 
 /-- Art. 1.1 lid 1, "afvalstoffen", met lid 6 en 8. In beide teksten gelijk. -/
+@[artikel "1.1" 1]
 def art1_1_afvalstof (v : Voorwerp) : Bool :=
   (v.ontdoet || v.voornemensTeOntdoen || v.moetOntdoen) && !v.bijproduct && !v.eindeAfvalstatus
 
 /-- Art. 1.1 lid 1, "huishoudelijke afvalstoffen". -/
+@[artikel "1.1" 1]
 def art1_1_huishoudelijk (v : Voorwerp) : Bool :=
   art1_1_afvalstof v && v.uitHuishouden && !v.ingezameldAlsGevaarlijk
 
 /-- Art. 1.1 lid 1, "gevaarlijke afvalstof". -/
+@[artikel "1.1" 1]
 def art1_1_gevaarlijk (v : Voorwerp) : Bool :=
   art1_1_afvalstof v && v.gevaarlijkeEigenschap
 
 /-- Art. 1.1 lid 1, "bedrijfsafvalstoffen": de rest. -/
+@[artikel "1.1" 1]
 def art1_1_bedrijfsafval (v : Voorwerp) : Bool :=
   art1_1_afvalstof v && !art1_1_huishoudelijk v && !art1_1_gevaarlijk v
 
@@ -102,10 +107,12 @@ structure Situatie where
   deriving DecidableEq, Repr
 
 /-- Art. 10.1 lid 1: de zorgplicht geldt (maatregelen nemen of nalaten). -/
+@[artikel "10.1" 1]
 def art10_1_lid1_zorgplicht (s : Situatie) : Bool :=
   art1_1_afvalstof s.voorwerp && s.nadeligeGevolgen && s.wistOfKonWeten
 
 /-- Art. 10.1 lid 2, 3 en 5: verboden handeling of nalaten. -/
+@[artikel "10.1"]
 def art10_1_verboden (s : Situatie) : Bool :=
   art10_1_lid1_zorgplicht s && !s.uitdrukkelijkToegestaan &&
     (s.bijBetrokkeneOntstaan || (s.bedrijfsmatig && s.handeling != .nalaten))
@@ -116,6 +123,7 @@ en ontheffing.
 * 2023: zich van **afvalstoffen** ontdoen door ze **buiten een inrichting** te storten, op of in de
   bodem te brengen of te verbranden;
 * 2024: **huishoudelijke** afvalstoffen storten, op of in de bodem brengen of verbranden. -/
+@[artikel "10.2" 1]
 def art10_2_lid1_bereik (t : Tekst) (s : Situatie) : Bool :=
   s.handeling.vanArt10_2 &&
     match t with
@@ -123,6 +131,7 @@ def art10_2_lid1_bereik (t : Tekst) (s : Situatie) : Bool :=
     | .februari2024 => art1_1_huishoudelijk s.voorwerp && !s.afgegevenOfIngezameld
 
 /-- Art. 10.2 lid 1 en 2 met art. 10.63. Ontheffing kan niet voor gevaarlijke afvalstoffen. -/
+@[artikel "10.2"]
 def art10_2_verboden (t : Tekst) (s : Situatie) : Bool :=
   art10_2_lid1_bereik t s && !s.vrijstelling &&
     !(s.ontheffing && !art1_1_gevaarlijk s.voorwerp)
@@ -133,6 +142,7 @@ inductive Ontheffingsorgaan where
   deriving DecidableEq, Repr
 
 /-- Art. 10.63 lid 1 (verbranden) en lid 2 (storten, bodem); `none` als er geen verbod is. -/
+@[artikel "10.63" 1]
 def art10_63_orgaan : Handeling → Option Ontheffingsorgaan
   | .verbranden => some .burgemeesterEnWethouders
   | .storten | .opOfInBodemBrengen => some .gedeputeerdeStaten

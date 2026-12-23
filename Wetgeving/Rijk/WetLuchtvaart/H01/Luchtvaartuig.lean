@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wet luchtvaart, art. 1.1 lid 1: luchtvaartuig
 
@@ -39,6 +40,7 @@ structure Voorwerp where
   deriving DecidableEq, Repr
 
 /-- **Art. 1.1 lid 1**, "luchtvaartuig". Koppelpunt voor APV 4:9b lid 3. -/
+@[artikel "1.1"]
 def art1_1_luchtvaartuig (v : Voorwerp) : Bool := v.toestel && v.draagkracht.vanDeLucht
 
 /-- Een bemande luchtballon (een toestel met opwaartse kracht) is een luchtvaartuig. -/

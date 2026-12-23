@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -30,15 +31,18 @@ structure Verklaring where
   deriving DecidableEq, Repr
 
 /-- Art. 28: is dit een verklaring omtrent het gedrag? -/
+@[artikel "28"]
 def art28_vog (v : Verklaring) : Bool :=
   v.afgever == .minister && v.onderzoekNaarGedrag && v.geenBezwarenGebleken
 
 /-- Art. 30 lid 1: waar een natuurlijk persoon de aanvraag indient. -/
+@[artikel "30" 1]
 def art30_lid1_indienenBij (ingezeteneInBasisregistratie : Bool) : Afgever :=
   if ingezeteneInBasisregistratie then .burgemeester else .minister
 
 /-- Art. 35 lid 1: de minister weigert als een geregistreerd strafbaar feit bij herhaling het doel in de
 weg staat. Lid 3: een feit met een onherroepelijke vrijspraak telt niet mee. -/
+@[artikel "35" 1]
 def art35_weigert (feiten : List (Bool × Bool)) : Bool :=
   feiten.any fun (staatDoelInDeWeg, onherroepelijkVrijgesproken) =>
     staatDoelInDeWeg && !onherroepelijkVrijgesproken

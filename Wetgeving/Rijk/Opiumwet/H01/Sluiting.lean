@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Opiumwet.H01.Middelen
 import Basis.Tijd
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -21,6 +22,7 @@ inhoud van die last. Art. 13b kent geen maximale duur; het besluit bepaalt haar.
 namespace Wetgeving.Opiumwet
 
 /-- Art. 13b lid 1, aanhef: waar de middelen of voorwerpen zijn. -/
+@[artikel "13b" 1]
 inductive Pand where
   | woning
   | lokaal (publiekToegankelijk : Bool)
@@ -30,6 +32,7 @@ inductive Pand where
   deriving DecidableEq, Repr
 
 /-- Art. 13b lid 1 onder a: wat er met het middel gebeurt. -/
+@[artikel "13b" 1]
 inductive Gebruik where
   | verkocht
   | afgeleverd
@@ -46,6 +49,7 @@ def Gebruik.handel : Gebruik → Bool
 
 /-- Art. 13b lid 1 onder b: een voorwerp of stof waarvan de houder weet of ernstige reden heeft om
 te vermoeden dat het bestemd is tot een feit. -/
+@[artikel "13b" 1]
 inductive Voorbereiding where
   /-- Art. 10a lid 1 onder 3°: bestemd tot een feit van art. 10 lid 4 of 5. -/
   | art10a_onder3
@@ -54,6 +58,7 @@ inductive Voorbereiding where
   deriving DecidableEq, Repr
 
 /-- Feiten bij art. 13b lid 1 en 2. -/
+@[artikel "13b"]
 structure Art13b_Feiten where
   pand : Pand
   middelen : List (Waar × Gebruik) := []
@@ -64,17 +69,21 @@ structure Art13b_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 13b lid 1 onder a. -/
+@[artikel "13b" 1]
 def art13b_lid1_a (f : Art13b_Feiten) : Bool :=
   f.middelen.any fun m => art2_3_middel m.1 && m.2.handel
 
 /-- Art. 13b lid 1 onder b. -/
+@[artikel "13b" 1]
 def art13b_lid1_b (f : Art13b_Feiten) : Bool := f.voorbereiding.isSome
 
 /-- **Art. 13b leden 1 en 2**: de bevoegdheid bestaat. Koppelpunt voor APV 2:30 lid 2. -/
+@[artikel "13b"]
 def art13b_voorziet (f : Art13b_Feiten) : Bool :=
   (art13b_lid1_a f || art13b_lid1_b f) && !f.medischGebruik
 
 /-- Art. 13b lid 1: de burgemeester is bevoegd. -/
+@[artikel "13b" 1]
 def art13b_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
 /-- Een besluit van de burgemeester tot sluiting op grond van art. 13b. Een besluit geldt zolang

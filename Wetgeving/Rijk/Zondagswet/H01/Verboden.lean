@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.H01.Uitzondering
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -44,6 +45,7 @@ inductive Feestdag where
 
 /-- Art. 1 lid 1: Hemelvaartsdag en eerste Kerstdag gelden voor de hele wet als zondag. De
 overige dagen (lid 2) alleen voor art. 2. -/
+@[artikel "1" 1]
 def Feestdag.voorDeHeleWet : Feestdag → Bool
   | .hemelvaartsdag | .eersteKerstdag => true
   | _ => false
@@ -61,12 +63,14 @@ structure Tijdstip where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1: de dag geldt als "Zondag" voor de toepassing van de wet (art. 3–6). -/
+@[artikel "1" 1]
 def art1_lid1_zondag (t : Tijdstip) : Bool :=
   t.zondag || t.feestdagen.any Feestdag.voorDeHeleWet
 
 /-- Art. 1 lid 2 met art. 7 lid 4: de dag geldt als "Zondag" voor de toepassing van art. 2.
 Lid 2 voegt de tweede Paas-, Pinkster- en Kerstdag, Goede Vrijdag en Nieuwjaarsdag toe; art. 7
 lid 4 de dagen die de raad bij verordening noemt. -/
+@[artikel "1" 2]
 def art1_lid2_zondagVoorArt2 (t : Tijdstip) : Bool :=
   art1_lid1_zondag t || !t.feestdagen.isEmpty || t.aangewezenArt7Lid4
 
@@ -86,6 +90,7 @@ def voor13 (t : Tijdstip) : Bool := decide (t.minuut < 13 * 60)
 /-! ## Art. 2: gerucht bij kerken -/
 
 /-- Feiten bij art. 2 lid 1. -/
+@[artikel "2"]
 structure Art2_Feiten where
   tijdstip : Tijdstip
   /-- In de nabijheid van kerken of andere gebouwen in gebruik voor de openbare eredienst. -/
@@ -98,16 +103,19 @@ structure Art2_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 2 lid 1: verboden gerucht bij een kerk op zondag (in de ruime zin van art. 1 lid 2). -/
+@[artikel "2" 1]
 def art2_lid1_verboden (f : Art2_Feiten) : Bool :=
   art1_lid2_zondagVoorArt2 f.tijdstip && f.nabijKerk && f.geruchtVerwekt &&
     !f.striktNoodzakelijk && f.godsdienstoefeningGehinderd
 
 /-- Art. 2 lid 2: de burgemeester treft de maatregelen tegen verkeersgerucht bij kerken. -/
+@[artikel "2" 2]
 def art2_lid2_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
 /-- Art. 2 lid 2: grond voor een maatregel (verbiedend of bevelend): op zondag veroorzaakt het
 verkeer op land- en waterwegen bij een kerk meer hinderlijk gerucht dan met het oog op de eisen
 van dat verkeer redelijkerwijze onvermijdelijk is. Het laatste is een open norm. -/
+@[artikel "2" 2]
 def art2_lid2_grondVoorMaatregel (t : Tijdstip) (verkeerNabijKerk meerDanOnvermijdelijk : Bool) :
     Bool :=
   art1_lid2_zondagVoorArt2 t && verkeerNabijKerk && meerDanOnvermijdelijk
@@ -117,6 +125,7 @@ def art2_lid2_grondVoorMaatregel (t : Tijdstip) (verkeerNabijKerk meerDanOnvermi
 Art. 5a staat hier vóór art. 3–5 omdat die artikelen het gebruiken. -/
 
 /-- Art. 5a lid 1 en 2: Gedeputeerde Staten wijzen aan, na burgemeester en wethouders te horen. -/
+@[artikel "5a" 1]
 inductive Orgaan where
   | gemeente (o : Gemeentewet.Orgaan)
   | gedeputeerdeStaten
@@ -124,18 +133,22 @@ inductive Orgaan where
   | kroon
   deriving DecidableEq, Repr
 
+@[artikel "5a"]
 def art5a_aanwijzingsorgaan : Orgaan := .gedeputeerdeStaten
 
 /-- Art. 5a lid 1: aanwijzing "kan slechts geschieden binnen 18 maanden na het in werking treden
 van dit artikel". -/
+@[artikel "5a" 1]
 def art5a_lid1_termijnMaanden : Nat := 18
 
 /-- Art. 5a is ingevoegd bij de Wet openbare manifestaties (Stb. 1988, 157) en in werking
 getreden op 27 april 1988. Maanden van april 1988 tot februari 2024. -/
+@[artikel "5a"]
 def art5a_maandenTotPeildatum : Nat := (2024 - 1988) * 12 + 2 - 4
 
 /-- Art. 5a lid 1: een aanwijzing van GS is tijdig, `maanden` na inwerkingtreding van art. 5a
 (afgerond naar boven), en na het horen van B en W. -/
+@[artikel "5a" 1]
 def art5a_lid1_aanwijzingGeldig (maanden : Nat) (bwGehoord : Bool) : Bool :=
   decide (maanden ≤ art5a_lid1_termijnMaanden) && bwGehoord
 
@@ -145,6 +158,7 @@ theorem art5a_lid1_verlopen (b : Bool) :
   simp [art5a_lid1_aanwijzingGeldig, art5a_maandenTotPeildatum, art5a_lid1_termijnMaanden]
 
 /-- De provinciale aanwijzingen die voor een situatie gelden. -/
+@[artikel "5a"]
 structure Art5a_Aanwijzingen where
   /-- Lid 1: een (tijdig) door GS aangewezen traditie of gebruik, in 1953 in de gemeente
   bestaand en in het volksleven geworteld. -/
@@ -157,6 +171,7 @@ structure Art5a_Aanwijzingen where
 /-! ## Art. 3: gerucht hoorbaar op meer dan 200 meter -/
 
 /-- Feiten bij art. 3. -/
+@[artikel "3"]
 structure Art3_Feiten where
   tijdstip : Tijdstip
   /-- De grootste afstand (in meters) van het punt van verwekking waarop het gerucht hoorbaar is. -/
@@ -172,25 +187,31 @@ structure Art3_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 3 lid 1: het verbod, zonder de uitzonderingen. -/
+@[artikel "3" 1]
 def art3_lid1_verboden (f : Art3_Feiten) : Bool :=
   art1_lid1_zondag f.tijdstip && !f.striktNoodzakelijk && decide (200 < f.hoorbaarTotMeter)
 
 /-- Art. 3 lid 2, eerste zin: uitingen bij Wom-manifestaties vallen buiten lid 1. -/
+@[artikel "3" 2]
 def art3_lid2_uitgezonderd (f : Art3_Feiten) : Bool := f.uitingBij.isSome
 
 /-- Art. 3 lid 2, tweede zin: de burgemeester voegt (zo nodig) voorschriften en beperkingen toe
 aan die van Wom art. 5 lid 1, of geeft aanwijzingen. -/
+@[artikel "3" 2]
 def art3_lid2_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
 /-- Art. 3 lid 3 met art. 5a lid 2: de burgemeester kan ontheffing verlenen, alleen voor
 andere gevallen dan lid 2, voor de tijd na 13 uur, en niet in een door GS aangewezen gemeente. -/
+@[artikel "3" 3]
 def art3_lid3_ontheffingMogelijk (f : Art3_Feiten) : Bool :=
   !art3_lid2_uitgezonderd f && !voor13 f.tijdstip && !f.provincie.geenOntheffingen
 
+@[artikel "3" 3]
 def art3_lid3_ontheffingsorgaan : Gemeentewet.Orgaan := .burgemeester
 
 /-- Art. 3 met art. 5a: overtreding van het verbod. Een ontheffing telt alleen als de
 burgemeester haar kon verlenen. -/
+@[artikel "3"]
 def art3_overtreding (f : Art3_Feiten) : Bool :=
   art3_lid1_verboden f && !art3_lid2_uitgezonderd f &&
     !(f.ontheffing && art3_lid3_ontheffingMogelijk f) && !f.provincie.traditie
@@ -206,6 +227,7 @@ theorem art3_voor13_geenOntheffing (f : Art3_Feiten) (h : voor13 f.tijdstip = tr
 verbod van art. 3 lid 1 haar regelt: zondag in de zin van art. 1 lid 1 en hoorbaar op meer dan
 200 meter. Strikte noodzaak, de uitzondering van lid 2, ontheffing en tradities horen bij het
 stelsel van art. 3 en nemen het voorzien niet weg. Zie de README. -/
+@[artikel "3"]
 def art3_voorziet (f : Art3_Feiten) : Bool :=
   art1_lid1_zondag f.tijdstip && decide (200 < f.hoorbaarTotMeter)
 
@@ -216,6 +238,7 @@ opleveren, is bij AMvB uitgezonderd: art. 1 van het Besluit van 27 november 1953
 (`BesluitArt4Lid4Zondagswet`). De invoer is `some b` als er een openbare vermakelijkheid in de
 gewone betekenis is, met de kenmerken `b`. De wet omschrijft dat begrip niet; dat blijft dus een
 feit. -/
+@[artikel "4" 4]
 def art4_lid4_openbareVermakelijkheid
     (vermakelijkheid : Option BesluitArt4Lid4Zondagswet.Bijeenkomst) : Bool :=
   vermakelijkheid.any fun b => !BesluitArt4Lid4Zondagswet.art1_uitgezonderd b
@@ -226,9 +249,11 @@ example :
     art4_lid4_openbareVermakelijkheid (some {}) = true ∧
     art4_lid4_openbareVermakelijkheid (some ⟨.concert, true, true⟩) = false := by decide
 
+@[artikel "4" 4]
 def art4_lid4_regelgever : Orgaan := .kroon
 
 /-- Feiten bij art. 4. -/
+@[artikel "4"]
 structure Art4_Feiten where
   tijdstip : Tijdstip
   /-- Een openbare vermakelijkheid in de zin van de wet (`art4_lid4_openbareVermakelijkheid`). -/
@@ -243,26 +268,32 @@ structure Art4_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 4 lid 1: geen openbare vermakelijkheden op zondag voor 13 uur. -/
+@[artikel "4" 1]
 def art4_lid1_verboden (f : Art4_Feiten) : Bool :=
   art1_lid1_zondag f.tijdstip && voor13 f.tijdstip && f.openbareVermakelijkheid && f.betrokken
 
 /-- Art. 4 lid 2: het verbod dat de raad voor na 13 uur kan vaststellen. -/
+@[artikel "4" 2]
 def art4_lid2_verboden (f : Art4_Feiten) : Bool :=
   art1_lid1_zondag f.tijdstip && !voor13 f.tijdstip && f.openbareVermakelijkheid &&
     f.verbodNa13BijVerordening && f.betrokken
 
+@[artikel "4" 2]
 def art4_lid2_regelgever : Gemeentewet.Orgaan := .raad
+@[artikel "4" 3]
 def art4_lid3_ontheffingsorgaan : Gemeentewet.Orgaan := .burgemeester
 
 /-- Art. 4 met art. 5a lid 2: overtreding van lid 1 of het verbod krachtens lid 2, zonder
 geldige ontheffing. Anders dan art. 3 lid 3 kent art. 4 lid 3 geen tijdsgrens: ook voor 13 uur
 kan de burgemeester ontheffing geven. -/
+@[artikel "4"]
 def art4_overtreding (f : Art4_Feiten) : Bool :=
   (art4_lid1_verboden f || art4_lid2_verboden f) &&
     !(f.ontheffing && !f.provincie.geenOntheffingen)
 
 /-- Zondagswet "voorziet" in een vermakelijkheid als art. 4 lid 1 of een verbod krachtens lid 2
 haar regelt. -/
+@[artikel "4"]
 def art4_voorziet (f : Art4_Feiten) : Bool :=
   art1_lid1_zondag f.tijdstip && f.openbareVermakelijkheid &&
     (voor13 f.tijdstip || f.verbodNa13BijVerordening)
@@ -279,6 +310,7 @@ theorem art3_art4_ontheffingVerschil :
 /-! ## Art. 5: optochten en bijeenkomsten -/
 
 /-- Het soort optocht of bijeenkomst bij art. 5. -/
+@[artikel "5"]
 inductive Art5_Soort where
   /-- Een Wom-manifestatie (samenkomst tot belijden, vergadering of betoging). -/
   | manifestatie (m : WetOpenbareManifestaties.Manifestatie)
@@ -289,12 +321,14 @@ inductive Art5_Soort where
 
 /-- Art. 5 lid 2: uitgezonderd zijn samenkomsten tot het belijden van godsdienst of
 levensovertuiging (a) en wandeltochten zonder muziek (b). -/
+@[artikel "5" 2]
 def art5_lid2_uitgezonderd : Art5_Soort → Bool
   | .manifestatie .godsdienstigeOfLevensbeschouwelijkeSamenkomst => true
   | .wandeltocht metMuziek => !metMuziek
   | _ => false
 
 /-- Feiten bij art. 5. -/
+@[artikel "5"]
 structure Art5_Feiten where
   tijdstip : Tijdstip
   /-- Op een openbare plaats. De wet definieert die niet; de Wom-definitie
@@ -307,12 +341,14 @@ structure Art5_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 5 lid 1 en 2 met art. 5a lid 1: overtreding. Art. 5 kent geen ontheffing. -/
+@[artikel "5"]
 def art5_overtreding (f : Art5_Feiten) : Bool :=
   art1_lid1_zondag f.tijdstip && voor13 f.tijdstip && f.openbarePlaats && f.betrokken &&
     !art5_lid2_uitgezonderd f.soort && !f.provincie.traditie
 
 /-- Art. 5 lid 3: voor samenkomsten (lid 2 onder a) voegt de burgemeester voorschriften en
 beperkingen over tijd, plaats en duur toe aan die van Wom art. 5 lid 1. -/
+@[artikel "5" 3]
 def art5_lid3_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
 /-- Art. 3 lid 2 en art. 5 lid 2 verschillen: de uitingen van een betoging op zondagochtend vallen
@@ -336,6 +372,7 @@ theorem art5_buitenGrondwetArt9 :
 
 /-- Art. 6: verboden op zondag zonder genoegzame reden de openbare rust door arbeid in beroep
 of bedrijf te verstoren. -/
+@[artikel "6"]
 def art6_verboden (t : Tijdstip) (arbeidInBeroepOfBedrijf verstoortOpenbareRust
     genoegzameReden : Bool) : Bool :=
   art1_lid1_zondag t && arbeidInBeroepOfBedrijf && verstoortOpenbareRust && !genoegzameReden

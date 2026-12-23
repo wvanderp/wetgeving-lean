@@ -13,3 +13,13 @@ globs = ["Bronnen.+"]
 [[lean_lib]]
 name = "Wetgeving"
 globs = ["Wetgeving", "Wetgeving.+"]
+
+[[lean_lib]]
+name = "Kaart"
+srcDir = "tools"
+
+[[lean_exe]]
+name = "wetgeving"
+srcDir = "tools"
+root = "Kaart"
+supportInterpreter = true

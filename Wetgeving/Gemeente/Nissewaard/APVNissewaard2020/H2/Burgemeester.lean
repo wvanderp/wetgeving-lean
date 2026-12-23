@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Ordeovertredingen
 import Wetgeving.Gemeente.Nissewaard.AanpakWoonoverlastNissewaard.H01.Gedragsaanwijzing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
@@ -21,6 +22,7 @@ open Wetgeving
 
 /-- APV 2:75: de groep leeft een voorschrift uit de lijst groepsgewijs niet na: er zijn ten minste twee
 personen en ieder van hen overtreedt datzelfde voorschrift. `alsGroep`: zij doen dat samen (open norm). -/
+@[artikel "2:75"]
 def art2_75_groepsgewijs (v : Art2_75_Voorschrift) (groep : List Ordeovertreding) (alsGroep : Bool) :
     Bool :=
   alsGroep && decide (2 ≤ groep.length) &&
@@ -29,6 +31,7 @@ def art2_75_groepsgewijs (v : Art2_75_Voorschrift) (groep : List Ordeovertreding
 /-- APV 2:75: de burgemeester laat een groep die hij heeft aangewezen, tijdelijk ophouden op een plaats die
 hij heeft aangewezen, "overeenkomstig artikel 154a van de Gemeentewet". Dat de raad de bevoegdheid heeft
 verleend en het voorschrift heeft aangewezen, volgt uit 2:75; of de groep het niet naleeft, uit de APV. -/
+@[artikel "2:75"]
 def art2_75_kanOphouden (v : Art2_75_Voorschrift) (groep : List Ordeovertreding) (alsGroep : Bool)
     (o : Gemeentewet.Art154a_Ophouding) (groepEnPlaatsAangewezen : Bool) : Bool :=
   { o with
@@ -79,6 +82,7 @@ example :
 /-- APV 2:76: de burgemeester mag het gebied aanwijzen "overeenkomstig artikel 151b van de Gemeentewet",
 bij verstoring van de openbare orde door wapens of ernstige vrees daarvoor. De verordening die art. 151b
 lid 1 eist, is 2:76 zelf. -/
+@[artikel "2:76"]
 def art2_76_kanAanwijzen (a : Gemeentewet.Art151b_Aanwijzing) : Bool :=
   { a with verleendBijVerordening := true }.rechtmatig && (a.verstoringDoorWapens || a.ernstigeVrees)
 
@@ -93,12 +97,14 @@ theorem art2_76_volgt_151b (a : Gemeentewet.Art151b_Aanwijzing) (h : a.verleendB
 
 /-- APV 2:76: de plek ligt op dag `d` in een aangewezen veiligheidsrisicogebied. Ook de voor het publiek
 openstaande gebouwen in het gebied met hun erven tellen mee. -/
+@[artikel "2:76"]
 def art2_76_veiligheidsrisicogebied (g : Option VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag) :
     Bool :=
   VeiligheidsrisicogebiedenNissewaard.art1_aangewezen g (Kalender.datumVan d)
 
 /-- De officier van justitie mag er de bevoegdheden van art. 50–52 van de Wet wapens en munitie toepassen
 (art. 151b lid 1 Gemeentewet), als duur en gebied niet ruimer zijn dan strikt noodzakelijk. -/
+@[artikel "2:76"]
 def art2_76_officierBevoegd (g : Option VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag)
     (striktNoodzakelijk : Bool) : Bool :=
   let b := VeiligheidsrisicogebiedenNissewaard.besluit151b striktNoodzakelijk
@@ -119,6 +125,7 @@ example :
 /-- Art. 151c lid 1 Gemeentewet laat camera's op andere plaatsen dan openbare plaatsen alleen toe als die
 "bij verordening" zijn aangewezen. APV 2:77 lid 2 noemt "andere voor een ieder toegankelijke plaatsen",
 zonder plaatsen te noemen. -/
+@[artikel "2:77"]
 inductive Art2_77_Lezing where
   /-- Lid 2 wijst al die plaatsen aan. -/
   | algemeneAanwijzing
@@ -127,6 +134,7 @@ inductive Art2_77_Lezing where
   deriving DecidableEq, Repr
 
 /-- Een plaats binnen het cameragebied. -/
+@[artikel "2:77"]
 structure Art2_77_Plaats where
   plaats : H1.Plaats
   /-- Lid 2: voor een ieder toegankelijk. -/
@@ -140,11 +148,13 @@ def Art2_77_Plaats.gemeentewet (l : Art2_77_Lezing) (p : Art2_77_Plaats) : Gemee
 
 /-- APV 2:77: de burgemeester mag voor een bepaalde duur camera's laten plaatsen "overeenkomstig artikel
 151c van de Gemeentewet". De verordening die lid 1 van dat artikel eist, is 2:77 zelf. -/
+@[artikel "2:77"]
 def art2_77_kanPlaatsen (l : Art2_77_Lezing) (b : Gemeentewet.Art151c_Besluit)
     (plaatsen : List Art2_77_Plaats) : Bool :=
   { b with verleendBijVerordening := true, gebied := plaatsen.map (Art2_77_Plaats.gemeentewet l) }.rechtmatig
 
 /-- APV 2:77: het gebied is op dag `d` aangewezen in het besluit van de burgemeester. -/
+@[artikel "2:77"]
 def art2_77_cameragebied (g : Option CameratoezichtNissewaard.Gebied) (d : Dag) : Bool :=
   g.any (CameratoezichtNissewaard.art1_aangewezen · (Kalender.datumVan d))
 
@@ -170,6 +180,7 @@ example :
 /-! ## 2:78 Gebiedsontzeggingen -/
 
 /-- APV 2:78 lid 1: wat de persoon heeft gedaan. -/
+@[artikel "2:78" 1]
 inductive Art2_78_Aanleiding where
   /-- Een overtreding van de APV die in de lijsten van 2:75 of bijlage 2 van de machtiging staat. Art. 6:1
   stelt daar straf op, of zij verstoort de openbare orde. -/
@@ -185,11 +196,13 @@ def Art2_78_Aanleiding.telt : Art2_78_Aanleiding → Bool
   | .anderStrafbaarFeit | .ordeverstoring => true
 
 /-- De belangen van 2:78 lid 1. -/
+@[artikel "2:78"]
 inductive Art2_78_Belang where
   | openbareOrde | overlast | woonEnLeefklimaat | veiligheid | gezondheid | zedelijkheid
   deriving DecidableEq, Repr
 
 /-- Een bevel van 2:78: gegeven op grond van lid 1 of lid 2. -/
+@[artikel "2:78"]
 structure Art2_78_Bevel where
   gegeven : Moment
   krachtensLid2 : Bool
@@ -197,12 +210,15 @@ structure Art2_78_Bevel where
   duur : Nat
 
 /-- APV 2:78 lid 1: de maximumduur, 72 uur. -/
+@[artikel "2:78" 1]
 def art2_78_lid1_maximum : Nat := 72 * 60
 
 /-- APV 2:78 lid 2: de maximumduur, zes weken. -/
+@[artikel "2:78" 2]
 def art2_78_lid2_maximum : Nat := weken 6 * 1440
 
 /-- APV 2:78 lid 3: het feit vindt plaats binnen zes maanden na het geven van een eerder bevel. -/
+@[artikel "2:78" 3]
 def art2_78_lid3_binnenZesMaanden (eerder : Art2_78_Bevel) (feit : Moment) : Bool :=
   decide (eerder.gegeven.tijdstip < feit.tijdstip) &&
     decide (feit.dag ≤ Kalender.maandenLater eerder.gegeven.dag 6)
@@ -210,6 +226,7 @@ def art2_78_lid3_binnenZesMaanden (eerder : Art2_78_Bevel) (feit : Moment) : Boo
 /-- APV 2:78 leden 1–4: de burgemeester mag het bevel geven. `eerdere`: alle eerdere bevelen aan deze
 persoon. `feit`: wanneer de gedraging plaatsvond. `persoonlijkeOmstandigheden`: lid 4, als de burgemeester
 een beperking noodzakelijk oordeelt, of hij die heeft aangebracht. -/
+@[artikel "2:78"]
 def art2_78_kanBevelen (belangen : List Art2_78_Belang) (a : Art2_78_Aanleiding) (feit : Moment)
     (eerdere : List Art2_78_Bevel) (b : Art2_78_Bevel)
     (persoonlijkeOmstandigheden : Option Bool := none) : Bool :=
@@ -245,6 +262,7 @@ example :
 /-- APV 2:78 lid 1 met art. 177 Gemeentewet: het besluit van 8 mei 2023 machtigt de teamchef van de politie
 om het bevel namens de burgemeester te geven, voor de gedragingen van bijlage 2. `aannemelijkBijTerugkeer`:
 het is aannemelijk dat hij zo'n gedraging bij terugkeer begaat (art. 3 van het besluit). -/
+@[artikel "2:78" 1]
 def art2_78_namensBurgemeester (o : Ordeovertreding) (aannemelijkBijTerugkeer : Bool)
     (b : GebiedsontzeggingNissewaard.Bevel) : Bool :=
   GebiedsontzeggingNissewaard.machtiging_toegestaan b
@@ -270,15 +288,18 @@ example :
 
 /-- APV 2:78 lid 5: op aanvraag tijdelijk ontheffing van een bevel. De ontheffing eindigt voor of met het
 bevel, anders is zij niet tijdelijk. -/
+@[artikel "2:78" 5]
 def art2_78_lid5_kanOntheffen (aangevraagd : Bool) (b : Art2_78_Bevel) (van tot : Moment) : Bool :=
   aangevraagd && decide (b.gegeven.tijdstip ≤ van.tijdstip) && decide (van.tijdstip < tot.tijdstip) &&
     decide (tot.tijdstip ≤ b.gegeven.tijdstip + b.duur)
 
 /-- APV 2:78 lid 6: geen beschikking van rechtswege (paragraaf 4.1.3.3 Awb) op de aanvraag van lid 5. -/
+@[artikel "2:78" 6]
 def art2_78_lid6_lexSilentioPositivo : Dienstenwet.Regeling := .nietVanToepassing
 
 /-- APV 2:78 leden 1 en 2: wie een bevel heeft, houdt zich tijdens de duur ervan op een openbare plaats in
 het aangewezen deel van de gemeente op, zonder ontheffing van lid 5. -/
+@[artikel "2:78"]
 def art2_78_overtreding (b : Art2_78_Bevel) (plaats : H1.Plaats) (inAangewezenDeel : Bool) (t : Moment)
     (ontheffing : Option (Moment × Moment) := none) : Bool :=
   decide (H1.art1_1_openbarePlaats plaats) && inAangewezenDeel &&
@@ -302,11 +323,13 @@ example :
 /-! ## 2:79 Gedragsaanwijzing bij woonoverlast -/
 
 /-- De limitatieve hinderbronnen in APV 2:79 lid 4. -/
+@[artikel "2:79"]
 inductive Art2_79_Hinderbron where
   | dieren | geluid | geur | intimidatie | vervuiling | verwaarlozing
   deriving DecidableEq, Repr
 
 /-- De feiten van 2:79 lid 1. -/
+@[artikel "2:79"]
 structure Art2_79_Situatie where
   /-- De gebruiker of verhuurder. -/
   betrokkene : AanpakWoonoverlastNissewaard.Betrokkene
@@ -322,6 +345,7 @@ structure Art2_79_Situatie where
 
 /-- APV 2:79 lid 1: de zorgplicht "bedoeld in artikel 151d, eerste lid, van de Gemeentewet" is
 geschonden. Wat onder de onmiddellijke nabijheid valt, volgt uit § 3.3 van de beleidsregels. -/
+@[artikel "2:79" 1]
 def art2_79_lid1_overtreding (s : Art2_79_Situatie) : Bool :=
   Gemeentewet.art151d_lid1_overtreding
     (Gemeentewet.art151d_lid1_gebruikerOfVerhuurder s.betrokkene.bewoontFeitelijk
@@ -333,6 +357,7 @@ theorem art2_79_lid2_burgemeester :
     Bestuursorgaan.vanGemeentewet Gemeentewet.art151d_lid2_orgaan = .burgemeester := rfl
 
 /-- Een aanwezigheidsverbod (lid 3): de duur in dagen en of het wegens ernstige vrees is verlengd. -/
+@[artikel "2:79"]
 structure Art2_79_Verbod where
   dagen : Nat
   verlengdWegensErnstigeVrees : Bool := false
@@ -340,6 +365,7 @@ structure Art2_79_Verbod where
 
 /-- APV 2:79 lid 3 noemt geen duur; art. 151d lid 3 Gemeentewet wel: tien dagen, te verlengen tot ten
 hoogste vier weken. -/
+@[artikel "2:79" 3]
 def art2_79_lid3_duurToegestaan (v : Art2_79_Verbod) : Bool :=
   Gemeentewet.art151d_lid3_looptijdToegestaan v.dagen v.verlengdWegensErnstigeVrees
 
@@ -347,6 +373,7 @@ def art2_79_lid3_duurToegestaan (v : Art2_79_Verbod) : Bool :=
 de aanpak woonoverlast hielpen niet (lid 2), de hinder komt uit een bron van lid 4, het kan niet op een
 andere geschikte wijze (art. 151d lid 2 Gemeentewet), de last voldoet aan titel 5.3 Awb en een
 aanwezigheidsverbod duurt niet te lang. -/
+@[artikel "2:79"]
 def art2_79_kanLastOpleggen (s : Art2_79_Situatie) (d : AanpakWoonoverlastNissewaard.Dossier)
     (l : Awb.Last) (verbod : Option Art2_79_Verbod := none) : Bool :=
   let volgtVerordening :=
@@ -364,6 +391,7 @@ theorem art2_79_lid3_hoogstens28 (s : Art2_79_Situatie) (d : AanpakWoonoverlastN
   exact Gemeentewet.art151d_lid3_hoogstens28 _ _ h.2
 
 /-- APV 2:79 lid 5: er zijn op dag `op` beleidsregels van de burgemeester. -/
+@[artikel "2:79" 5]
 def art2_79_lid5_nageleefd (op : Datum) : Bool :=
   AanpakWoonoverlastNissewaard.par10_looptijd.geldtOp op
 

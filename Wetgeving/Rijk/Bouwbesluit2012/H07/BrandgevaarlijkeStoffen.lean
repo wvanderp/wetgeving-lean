@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Bouwbesluit 2012, art. 7.6: brandgevaarlijke stoffen
 
@@ -45,6 +46,7 @@ def hoeveelheidVan (l : List Stofvoorraad) (t : Tabel7_6) : Nat :=
 
 /-- Art. 7.6 lid 2 onder a: per stof de tabel en samen ten hoogste 100 kilogram of liter; onder b en
 c; en lid 3 onder a–d, met gasflessen tot een totale waterinhoud van 115 liter. -/
+@[artikel "7.6" 2]
 def art7_6_lid2_lid3_toegestaan (l : List Stofvoorraad) : Bool :=
   let stoffen : List Tabel7_6 :=
     [.klasse2, .klasse3groepII, .klasse3groepIII, .klasse4, .klasse5_1, .klasse5_2]

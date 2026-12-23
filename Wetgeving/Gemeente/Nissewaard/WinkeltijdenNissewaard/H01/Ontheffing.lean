@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.H01.Vrijstelling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Beslistermijn
 
@@ -18,6 +19,7 @@ open Wetgeving.Winkeltijdenwet (Tijdstip Verbod art2_geldt)
 /-! ## Art. 3: ontheffing -/
 
 /-- Art. 3 lid 1: burgemeester en wethouders verlenen de ontheffing. -/
+@[artikel "3" 1]
 def art3_lid1_bevoegd : Gemeentewet.Orgaan := .college
 
 /-- Art. 3 lid 1 gebruikt de bevoegdheid die Wtw art. 3 lid 2 de raad laat toekennen. -/
@@ -28,6 +30,7 @@ theorem art3_lid1_bevoegd_wet : art3_lid1_bevoegd = Winkeltijdenwet.art3_lid2_on
 vervatte verboden", dus alle verboden van art. 2, ook onder c en lid 2.
 Lid 2: een beperking naar tijdsruimte en naar waren die mogen worden verkocht. `none` is geen
 beperking. `Waar` is het soort goed dat de aanvrager wil verkopen. -/
+@[artikel "3" 1]
 structure Art3_Ontheffing (Waar : Type) where
   verboden : List Verbod
   tijdsruimte : Option (Tijdstip → Bool) := none
@@ -35,6 +38,7 @@ structure Art3_Ontheffing (Waar : Type) where
 
 /-- Art. 3 leden 1–2: de ontheffing heft verbod `v` op `t` op, als bij het openhouden alleen
 `verkocht` wordt verkocht. -/
+@[artikel "3"]
 def Art3_Ontheffing.dekt {Waar : Type} (o : Art3_Ontheffing Waar) (verkocht : List Waar)
     (v : Verbod) (t : Tijdstip) : Bool :=
   o.verboden.contains v && (o.tijdsruimte.map (· t)).getD true &&
@@ -42,6 +46,7 @@ def Art3_Ontheffing.dekt {Waar : Type} (o : Art3_Ontheffing Waar) (verkocht : Li
 
 /-- Art. 2 en 3 met Wtw art. 2 lid 1: een geopende winkel is in overtreding. De vrijstellingen
 van Wtw art. 6 en 8 (geloof, AMvB) zijn invoer via `anders`. -/
+@[artikel "3"]
 def art3_overtreding {Waar : Type} (o : Option (Art3_Ontheffing Waar)) (verkocht : List Waar)
     (anders : Verbod → Tijdstip → Bool) (t : Tijdstip) : Bool :=
   Winkeltijdenwet.art2_lid1_overtreding (fun v t => art2_vrijgesteld v t || anders v t)
@@ -66,6 +71,7 @@ theorem art3_ontheffing_monotoon {Waar : Type} (o : Art3_Ontheffing Waar) (verko
 openbare orde in de omgeving van de winkel op ontoelaatbare wijze nadelig wordt beïnvloed door
 de openstelling op basis van de ontheffing. Beide oordelen zijn invoer. De verordening noemt
 geen andere weigeringsgronden. -/
+@[artikel "3" 3]
 def art3_lid3_weigeringsgrond (woonEnLeefsituatieOntoelaatbaarNadelig
     openbareOrdeOntoelaatbaarNadelig : Bool) : Bool :=
   woonEnLeefsituatieOntoelaatbaarNadelig || openbareOrdeOntoelaatbaarNadelig
@@ -73,13 +79,16 @@ def art3_lid3_weigeringsgrond (woonEnLeefsituatieOntoelaatbaarNadelig
 /-! ## Art. 4: beslistermijn -/
 
 /-- Art. 4 lid 1: binnen acht weken na de dag waarop de aanvraag is ontvangen. -/
+@[artikel "4" 1]
 def art4_lid1_beslistermijn : Nat := weken 8
 
 /-- Art. 4 lid 2: verdaging met ten hoogste acht weken. -/
+@[artikel "4" 2]
 def art4_lid2_verdagingToegestaan (verdaging : Nat) : Bool := decide (verdaging ≤ weken 8)
 
 /-- Art. 4: de laatste dag van de beslistermijn, eventueel verdaagd. Opschorting en
 kalendercorrectie lopen via de Awb (`Awb.art4_15_einddag`). -/
+@[artikel "4"]
 def art4_uitersteDag (ontvangen : Dag) (verdaging : Nat) : Dag :=
   ontvangen + art4_lid1_beslistermijn + verdaging
 
@@ -99,6 +108,7 @@ theorem art4_tenHoogste16Weken (ontvangen : Dag) (verdaging : Nat)
 /-! ## Art. 5: intrekken of wijzigen -/
 
 /-- Art. 5: de gronden om een ontheffing in te trekken of te wijzigen. -/
+@[artikel "5"]
 inductive Art5_Grond where
   /-- a: onjuiste of onvolledige gegevens verstrekt ter verkrijging. -/
   | onjuisteGegevens
@@ -118,6 +128,7 @@ inductive Art5_Grond where
 
 /-- Art. 5 onder e: alleen als bij de ontheffing een termijn is gesteld, die is verstreken
 zonder dat de ontheffing is gebruikt. -/
+@[artikel "5"]
 def art5_e_nietGebruikt (termijn : Option Dag) (eersteGebruik : Option Dag) (nu : Dag) : Bool :=
   match termijn with
   | none => false
@@ -125,6 +136,7 @@ def art5_e_nietGebruikt (termijn : Option Dag) (eersteGebruik : Option Dag) (nu 
 
 /-- Art. 5: het college "kan" intrekken of wijzigen als één grond geldt; de keuze om het te
 doen blijft bij het college. -/
+@[artikel "5"]
 def art5_bevoegd (geldt : Art5_Grond → Bool) : Bool :=
   [Art5_Grond.onjuisteGegevens, .veranderdeOmstandigheden, .gevaarExploitatie, .nietNagekomen,
     .nietGebruikt, .verzoekHouder].any geldt

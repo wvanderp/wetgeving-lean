@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
 /-!
@@ -19,12 +20,14 @@ inductive Perceelsoort where
   deriving DecidableEq, Repr
 
 /-- Art. 5.12 lid 4: de grootste breedte zonder vergunning, in centimeters. -/
+@[artikel "5.12" 4]
 def art5_12_lid4_maxBreedteCm : Perceelsoort → Nat
   | .landbouw => 800
   | .bedrijfMetGroteVoertuigen => 450
   | .overig => 350
 
 /-- Feiten over het maken van een uitweg (art. 5.12). -/
+@[artikel "5.12"]
 structure Art5_12_Uitweg where
   inBeperkingengebiedWaterkering : Bool := false
   /-- Lid 2: het kadastrale perceel heeft al een uitweg. -/
@@ -41,6 +44,7 @@ structure Art5_12_Uitweg where
 
 /-- Art. 5.12: vergunningplichtige uitwegen. Voor de andere volstaan een melding, drie weken
 vooraf (art. 5.14), en de algemene regels van art. 5.15 en 5.16. -/
+@[artikel "5.12"]
 def art5_12_vergunningplicht (u : Art5_12_Uitweg) : Bool :=
   u.inBeperkingengebiedWaterkering || u.alOntsloten || !u.opErftoegangsweg ||
     decide (art5_12_lid4_maxBreedteCm u.perceel < u.breedteCm) || decide (u.afstandCm < 500) ||
@@ -70,6 +74,7 @@ inductive Wegactiviteit where
   deriving DecidableEq, Repr
 
 /-- Feiten over plaats en activiteit. -/
+@[artikel "5.45"]
 structure Art5_45_Feiten where
   /-- Art. 1.5: binnen het beperkingengebied weg. -/
   binnenBeperkingengebied : Bool
@@ -81,11 +86,13 @@ structure Art5_45_Feiten where
 /-- **Koppelpunt.** De verordening stelt regels voor deze beperkingengebiedactiviteit bij een weg.
 Anders dan bij waterstaatswerken vangt de zorgplicht van art. 1.8 hier niets op: die beschermt
 alleen het watersysteem. De activiteit moet dus zelf in hoofdstuk 5 geregeld zijn. -/
+@[artikel "5.45"]
 def art5_45_regelsGesteld (f : Art5_45_Feiten) : Bool :=
   f.binnenBeperkingengebied && f.activiteit != .andere
 
 /-- Hoofdstuk 5 met art. 1.13: een omgevingsvergunning is nodig. Herstel van
 verharding kent geen vergunningplicht, alleen een informatieplicht en algemene regels. -/
+@[artikel "5.46"]
 def art5_46_vergunningplicht (f : Art5_45_Feiten) : Bool :=
   art5_45_regelsGesteld f && !f.beheerWaterschap &&
     match f.activiteit with
@@ -94,6 +101,7 @@ def art5_46_vergunningplicht (f : Art5_45_Feiten) : Bool :=
     | _ => true
 
 /-- Het beperkingengebied in de beschrijving van de Omgevingswet. -/
+@[artikel "1.5"]
 def art1_5_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .weg, aangewezenDoor := .waterschap, regelsVanwegeWerk := true, ligtIn := ligtIn }
 

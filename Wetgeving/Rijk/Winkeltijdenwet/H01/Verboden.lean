@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 
@@ -24,16 +25,19 @@ namespace Wetgeving.Winkeltijdenwet
 
 /-- Wtw art. 1: "winkel: een voor het publiek toegankelijke besloten ruimte, waarin goederen
 aan particulieren plegen te worden verkocht." De drie kenmerken zijn invoer. -/
+@[artikel "1"]
 def art1_winkel (voorPubliekToegankelijk beslotenRuimte goederenAanParticulierenVerkocht : Bool) :
     Bool :=
   voorPubliekToegankelijk && beslotenRuimte && goederenAanParticulierenVerkocht
 
 /-- Wtw art. 1: "goederen": roerende lichamelijke zaken, behalve wettige betaalmiddelen. -/
+@[artikel "1"]
 def art1_goed (roerendLichamelijk wettigBetaalmiddel : Bool) : Bool :=
   roerendLichamelijk && !wettigBetaalmiddel
 
 /-- Wtw art. 1: "particulier": wie een goed koopt anders dan in de uitoefening van een beroep
 of bedrijf. -/
+@[artikel "1"]
 def art1_particulier (kooptInBeroepOfBedrijf : Bool) : Bool := !kooptInBeroepOfBedrijf
 
 /-- De dagen van art. 2 lid 1 onder b. -/
@@ -51,6 +55,7 @@ inductive Feestdag where
 
 /-- Art. 2 lid 1 onder b: vanaf welke minuut van de dag het verbod geldt. Goede Vrijdag,
 24 december en 4 mei gelden alleen "na 19 uur", de andere dagen de hele dag. -/
+@[artikel "2" 1]
 def Feestdag.vanaf : Feestdag → Nat
   | .goedeVrijdag | .vierentwintigDecember | .vierMei => 19 * 60
   | _ => 0
@@ -76,19 +81,23 @@ inductive Verbod where
   deriving DecidableEq, Repr
 
 /-- Wtw art. 2 lid 1 onder a: op zondag. -/
+@[artikel "2" 1]
 def art2_lid1a (t : Tijdstip) : Bool := t.zondag
 
 /-- Wtw art. 2 lid 1 onder b: op de genoemde dagen, voor Goede Vrijdag, 24 december en 4 mei
 pas na 19 uur. -/
+@[artikel "2" 1]
 def art2_lid1b (t : Tijdstip) : Bool :=
   t.feestdagen.any fun f => decide (f.vanaf ≤ t.minuut)
 
 /-- Wtw art. 2 lid 1 onder c: op werkdagen voor 6 uur en na 22 uur. -/
+@[artikel "2" 1]
 def art2_lid1c (t : Tijdstip) : Bool :=
   !t.zondag && (decide (t.minuut < 6 * 60) || decide (22 * 60 ≤ t.minuut))
 
 /-- Wtw art. 2 lid 1: het verbod `v` geldt op tijdstip `t`. Lid 2 gebruikt "de in het eerste
 lid bedoelde dagen en tijden", dus dezelfde momenten als lid 1. -/
+@[artikel "2"]
 def art2_geldt : Verbod → Tijdstip → Bool
   | .lid1a, t => art2_lid1a t
   | .lid1b, t => art2_lid1b t
@@ -96,14 +105,17 @@ def art2_geldt : Verbod → Tijdstip → Bool
   | .lid2, t => art2_lid1a t || art2_lid1b t || art2_lid1c t
 
 /-- De verboden van lid 1, voor een winkel. -/
+@[artikel "2" 1]
 def art2_lid1_verboden : List Verbod := [.lid1a, .lid1b, .lid1c]
 
 /-- Wtw art. 2 lid 1: een winkel mag op `t` niet voor het publiek geopend zijn. -/
+@[artikel "2" 1]
 def art2_lid1_gesloten (t : Tijdstip) : Bool :=
   art2_lid1_verboden.any fun v => art2_geldt v t
 
 /-- Wtw art. 2 lid 2: het verbod op bedrijfsmatige verkoop aan en in rechtstreekse aanraking
 met particulieren, anders dan in een winkel, op de dagen en tijden van lid 1. -/
+@[artikel "2" 2]
 def art2_lid2_verboden (inUitoefeningBedrijf inWinkel rechtstreeksMetParticulier : Bool)
     (t : Tijdstip) : Bool :=
   inUitoefeningBedrijf && !inWinkel && rechtstreeksMetParticulier && art2_geldt .lid2 t
@@ -115,20 +127,24 @@ theorem art2_lid2_zelfdeTijden (t : Tijdstip) : art2_geldt .lid2 t = art2_lid1_g
 /-! ## Art. 3: vrijstelling en ontheffing door de gemeente -/
 
 /-- Wtw art. 3 lid 1: de raad verleent bij verordening vrijstelling. -/
+@[artikel "3" 1]
 def art3_lid1_vrijstellingsorgaan : Gemeentewet.Orgaan := .raad
 
 /-- Wtw art. 3 lid 2: de raad kan aan burgemeester en wethouders de bevoegdheid geven om op
 verzoek ontheffing te verlenen. -/
+@[artikel "3" 2]
 def art3_lid2_ontheffingsorgaan : Gemeentewet.Orgaan := .college
 
 /-- Wtw art. 3 lid 2: de voorwaarden voor een ontheffingsbevoegdheid van het college. De wet
 vraagt dat de verordening "de gevallen" aanwijst en regels stelt; of dat zo is, is invoer. -/
+@[artikel "3" 2]
 def art3_lid2_bevoegdheidVerleend (bijVerordening gevallenAangewezen opVerzoek : Bool) : Bool :=
   bijVerordening && gevallenAangewezen && opVerzoek
 
 /-- Wtw art. 2 met art. 3 (en art. 6 en 8 via `vrijgesteld` en `ontheffing`): een open winkel
 is in overtreding als een verbod van lid 1 geldt dat niet door een vrijstelling of ontheffing
 is opgeheven. Art. 3 lid 3: beperkingen zitten in de predicaten zelf. -/
+@[artikel "2" 1]
 def art2_lid1_overtreding (vrijgesteld ontheffing : Verbod → Tijdstip → Bool) (t : Tijdstip) :
     Bool :=
   art2_lid1_verboden.any fun v => art2_geldt v t && !vrijgesteld v t && !ontheffing v t
@@ -142,6 +158,7 @@ theorem art2_lid1_overtreding_zonder (t : Tijdstip) :
 
 /-- Wtw art. 9: verordeningen "kunnen geen betrekking hebben op de openingstijden van winkels op
 werkdagen tussen 6 uur en 22 uur". Met werkdag als "geen zondag". -/
+@[artikel "9"]
 def art9_buitenBereik (t : Tijdstip) : Bool :=
   !t.zondag && decide (6 * 60 ≤ t.minuut) && decide (t.minuut < 22 * 60)
 
@@ -157,6 +174,7 @@ theorem art9_botstMet_lid1b :
 /-- De doelgerichte lezing van art. 9: een verordening mag niets regelen op een werkdag tussen
 6 en 22 uur waarop geen verbod van art. 2 lid 1 geldt. Een vrijstelling of ontheffing die
 alleen een geldend verbod opheft, voldoet daar altijd aan. -/
+@[artikel "9"]
 def art9_grens (t : Tijdstip) : Bool := art9_buitenBereik t && !art2_lid1_gesloten t
 
 /-- Op momenten binnen de grens van art. 9 is een winkel volgens art. 2 lid 1 nooit gesloten.

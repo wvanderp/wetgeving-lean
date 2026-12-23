@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Europa.VerordeningCE.H04.Markering
 
 /-!
@@ -34,9 +35,11 @@ def condoom : Hulpmiddel := { contraceptieOfSoaPreventie := true }
 example : bijlageVIII_regel15 condoom = some .IIb := by decide
 
 /-- Art. 20 lid 1: de verordening voorziet in CE-markering. -/
+@[artikel "20" 1]
 def art20_lid1_voorziet (h : Hulpmiddel) : Bool := !h.naarMaatOfVoorOnderzoek
 
 /-- Art. 20 lid 1–5: de markering op een product. -/
+@[artikel "20" 1]
 structure Aangebracht where
   markering : VerordeningCE.Markering
   /-- Lid 1: het product wordt geacht aan de verordening te voldoen, of mag op grond van het

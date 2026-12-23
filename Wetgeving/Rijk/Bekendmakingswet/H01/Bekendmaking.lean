@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -25,6 +26,7 @@ inductive Blad where
   deriving DecidableEq, Repr
 
 /-- Art. 2 leden 1–5: het eigen publicatieblad van een openbaar lichaam. -/
+@[artikel "2"]
 def art2_blad : Lichaam → Option Blad
   | .provincie => some .provinciaalBlad
   | .gemeente => some .gemeenteblad
@@ -44,6 +46,7 @@ inductive Besluitsoort where
   deriving DecidableEq, Repr
 
 /-- Art. 4–6: het blad waarin een besluit van dit lichaam moet worden geplaatst. -/
+@[artikel "4", artikel "5", artikel "6"]
 def art4_5_6_voorgeschrevenBlad (l : Lichaam) (b : Besluitsoort) : Blad :=
   if b = .wetOfAmvb then .staatsblad else (art2_blad l).getD .staatscourant
 
@@ -54,6 +57,7 @@ structure Plaatsing where
   deriving DecidableEq, Repr
 
 /-- Art. 4–6: bekendmaking op de voorgeschreven wijze. -/
+@[artikel "6"]
 def art6_bekendgemaakt (l : Lichaam) (b : Besluitsoort) (p : Plaatsing) : Bool :=
   p.blad == art4_5_6_voorgeschrevenBlad l b
 
@@ -61,6 +65,7 @@ def art6_bekendgemaakt (l : Lichaam) (b : Besluitsoort) (p : Plaatsing) : Bool :
 dan het Rijk geldt. `aangewezen` is het tijdstip dat in of krachtens het voorschrift of de wet
 is bepaald, berekend uit de bekendmaking. Zonder tijdstip is dat de achtste dag na de
 bekendmaking. Een eerder tijdstip schuift door art. 8 op naar de bekendmaking. -/
+@[artikel "10" 2]
 def art10_lid2_inwerkingtreding (bekendgemaakt : Dag) (aangewezen : Option Dag) : Dag :=
   match aangewezen with
   | none => bekendgemaakt + 8
@@ -68,6 +73,7 @@ def art10_lid2_inwerkingtreding (bekendgemaakt : Dag) (aangewezen : Option Dag) 
 
 /-- Art. 6, 8 en 10 lid 2 samen, voor een gemeentelijke verordening: vanaf wanneer zij geldt.
 `none` als zij niet in het gemeenteblad is geplaatst. -/
+@[artikel "6"]
 def verordening_inwerkingtreding (p : Plaatsing) (aangewezen : Option Dag) : Option Dag :=
   if art6_bekendgemaakt .gemeente .algemeenVerbindendVoorschrift p then
     some (art10_lid2_inwerkingtreding p.datum aangewezen)

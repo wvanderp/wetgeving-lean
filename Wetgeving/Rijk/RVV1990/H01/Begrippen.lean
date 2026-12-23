@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
 
 /-!
@@ -52,11 +53,13 @@ def Voertuig.gemotoriseerd (v : Voertuig) : Bool :=
 /-- De kenmerken van een gehandicaptenvoertuig, behalve "en geen bromfiets is": ingericht voor
 het vervoer van een gehandicapte, niet breder dan 1,10 meter en zonder motor of met een motor
 met een door de constructie bepaalde maximumsnelheid van ten hoogste 45 km/h. -/
+@[artikel "1"]
 def art1_gehandicaptenvoertuigKenmerken (v : Voertuig) : Bool :=
   v.ingerichtVoorGehandicapte && decide (v.breedte ≤ 110) &&
     (v.wvw.motor.isNone || decide (v.wvw.constructiesnelheid ≤ 45))
 
 /-- Bromfiets: art. 1 lid 1 onder e Wvw 1994, met de gehandicaptenkenmerken van art. 1 RVV. -/
+@[artikel "1"]
 def art1_bromfiets (v : Voertuig) : Bool :=
   art1_lid1_e_bromfiets (art1_gehandicaptenvoertuigKenmerken v) v.wvw
 
@@ -64,6 +67,7 @@ def art1_bromfiets (v : Voertuig) : Bool :=
 gehandicapte, niet breder is dan 1,10 meter en niet is uitgerust met een motor, dan wel is
 uitgerust met een motor waarvan de door de constructie bepaalde maximumsnelheid niet meer dan
 45 km per uur bedraagt, en geen bromfiets is". -/
+@[artikel "1"]
 def art1_gehandicaptenvoertuig (v : Voertuig) : Bool :=
   art1_gehandicaptenvoertuigKenmerken v && !art1_bromfiets v
 
@@ -90,6 +94,7 @@ theorem art1_gehandicapt_metBromfietskenteken (v : Voertuig)
 /-- Art. 1, "motorvoertuigen: alle gemotoriseerde voertuigen behalve bromfietsen, fietsen met
 trapondersteuning en gehandicaptenvoertuigen, bestemd om anders dan langs rails te worden
 voortbewogen". -/
+@[artikel "1"]
 def art1_motorvoertuig (v : Voertuig) : Bool :=
   v.gemotoriseerd && !art1_bromfiets v && !art1_lid1_ea_fietsMetTrapondersteuning v.wvw &&
     !art1_gehandicaptenvoertuig v && !v.wvw.langsSpoorstaven
@@ -97,6 +102,7 @@ def art1_motorvoertuig (v : Voertuig) : Bool :=
 /-- Art. 1, "voertuigen: fietsen, bromfietsen, gehandicaptenvoertuigen, motorvoertuigen, trams
 en wagens". "Gemotoriseerde voertuigen" in de definitie van motorvoertuig lezen we als
 gemotoriseerde vervoermiddelen; anders verwijzen de twee definities in een kring naar elkaar. -/
+@[artikel "1"]
 def art1_voertuig (v : Voertuig) : Bool :=
   v.wvw.fiets || art1_bromfiets v || art1_gehandicaptenvoertuig v || art1_motorvoertuig v ||
     v.tram || v.wagen
@@ -144,16 +150,19 @@ structure Stilstand where
 /-- Art. 1, "parkeren: het laten stilstaan van een voertuig anders dan gedurende de tijd die
 nodig is voor en gebruikt wordt tot het onmiddellijk in- of uitstappen van passagiers of voor
 het onmiddellijk laden of lossen van goederen". -/
+@[artikel "1"]
 def art1_parkeren (s : Stilstand) : Bool :=
   art1_voertuig s.voertuig && decide (s.nodigEnGebruiktVoorInUitstappenOfLaden < s.duur)
 
 /-- Art. 1, "vrachtauto: motorvoertuig, niet ingericht voor het vervoer van personen, waarvan
 de toegestane maximum massa meer bedraagt dan 3500 kg". -/
+@[artikel "1"]
 def art1_vrachtauto (v : Voertuig) : Bool :=
   art1_motorvoertuig v && !v.ingerichtVoorPersonenvervoer && decide (3500 < v.toegestaneMaximumMassa)
 
 /-- Art. 1, "bestelauto: motorvoertuig, bestemd voor het vervoer van goederen, waarvan de
 toegestane maximum massa niet meer bedraagt dan 3500 kg". -/
+@[artikel "1"]
 def art1_bestelauto (v : Voertuig) : Bool :=
   art1_motorvoertuig v && v.bestemdVoorGoederenvervoer && decide (v.toegestaneMaximumMassa ≤ 3500)
 
@@ -171,6 +180,7 @@ structure Weggedeelte where
 
 /-- Art. 1, "rijbaan: elk voor rijdende voertuigen bestemd weggedeelte met uitzondering van de
 fietspaden en de fiets/bromfietspaden". -/
+@[artikel "1"]
 def art1_rijbaan (w : Weggedeelte) : Bool :=
   w.bestemdVoorRijdendeVoertuigen && !w.fietspadOfFietsBromfietspad
 

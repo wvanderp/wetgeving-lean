@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.AlcoholEnKansspelen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareInrichtingen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareOrde
@@ -34,6 +35,7 @@ open Wetgeving.WetOpenbareManifestaties (Manifestatie)
 /-! ## APV 2:24 Definities -/
 
 /-- APV 2:24 lid 1 onder b: vermaak in een openbare inrichting. -/
+@[artikel "2:24" 1]
 structure Art2_24_InInrichting where
   ruimte : Art2_27_Ruimte
   /-- De vergunning van 2:28 heeft mede betrekking op deze verrichtingen. -/
@@ -47,6 +49,7 @@ def Art2_24_InInrichting.uitgezonderd (i : Art2_24_InInrichting) : Bool :=
   art2_27_isOpenbareInrichting i.ruimte && i.vergunningOmvatVermaak && i.alleenInBeslotenRuimte
 
 /-- De feiten van 2:38a (afdeling 7) over een speelgelegenheid, waar 2:39 over gaat. -/
+@[artikel "2:24"]
 structure Art2_24_Speelgelegenheid where
   publiekToegankelijk : Bool := true
   bedrijfsmatig : Bool := true
@@ -65,6 +68,7 @@ instance (s : Art2_24_Speelgelegenheid) : Decidable s.is2_39 := by
 
 /-- APV 2:24 lid 2 a–f: wat **mede** onder evenement valt. Het gaat om feiten; de APV omschrijft
 "braderie", "straatfeest" en dergelijke niet. -/
+@[artikel "2:24" 2]
 inductive Art2_24_Mede where
   | herdenking
   | braderie
@@ -79,12 +83,14 @@ inductive Art2_24_Mede where
   deriving DecidableEq, Repr
 
 /-- APV 2:24 lid 3: risicoklassen. -/
+@[artikel "2:24" 3]
 inductive Art2_24_Categorie where
   | nul | A | B | C
   deriving DecidableEq, Repr
 
 /-- Een activiteit, beschreven met de feiten die 2:24 gebruikt. Of zij onder een andere regeling valt,
 beslist die regeling. -/
+@[artikel "2:24"]
 structure Art2_24_Activiteit where
   /-- Een verrichting van vermaak (open norm). -/
   vermaak : Bool := true
@@ -109,6 +115,7 @@ structure Art2_24_Activiteit where
 
 /-- APV 2:24 lid 2 f: een categorie vechtsportwedstrijden of -gala's die de burgemeester heeft
 aangewezen (Gemeenteblad 2023, 83132). -/
+@[artikel "2:24" 2]
 def art2_24_lid2f_aangewezen (op : Datum) (a : Art2_24_Activiteit) : Bool :=
   match a.mede with
   | some (.vechtsport v) => VechtsportNissewaard.art1_aangewezen v op
@@ -116,6 +123,7 @@ def art2_24_lid2f_aangewezen (op : Datum) (a : Art2_24_Activiteit) : Bool :=
 
 /-- APV 2:24 lid 2: de activiteit is mede een evenement. Een optocht moet op de weg zijn en geen
 betoging (Wom), een feest op of aan de weg. -/
+@[artikel "2:24" 2]
 def art2_24_lid2_mede (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   match a.mede with
@@ -127,6 +135,7 @@ def art2_24_lid2_mede (op : Datum)
 
 /-- APV 2:24 lid 1 onder a, b en d–g: uitgezonderd volgens de regeling waar het onderdeel naar
 verwijst. -/
+@[artikel "2:24" 1]
 def art2_24_lid1_uitgezonderdZonderC (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   a.voorstellingInGebouw || a.inrichting.any (·.uitgezonderd) ||
@@ -136,21 +145,25 @@ def art2_24_lid1_uitgezonderdZonderC (op : Datum)
 
 /-- APV 2:24 lid 1 onder c: een (jaar)markt van het college of een markt die voldoet aan de
 omschrijving van 5:22, los van de vraag of het een evenement is. -/
+@[artikel "2:24" 1]
 def art2_24_lid1c_markt (a : Art2_24_Activiteit) : Bool :=
   a.markt.any fun m => m.opGemeentewetMarkt || m.snuffelmarktZonderLid2b
 
 /-- APV 2:24 lid 1 a–g samen. -/
+@[artikel "2:24" 1]
 def art2_24_lid1_uitgezonderd (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   art2_24_lid1_uitgezonderdZonderC op a || art2_24_lid1c_markt a
 
 /-- APV 2:24, lezing "lid 2 gaat voor": wat onder lid 2 valt, is altijd een evenement. -/
+@[artikel "2:24"]
 def art2_24_isEvenement (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   art2_24_lid2_mede op a ||
     (a.vermaak && a.publiekToegankelijk && !art2_24_lid1_uitgezonderd op a)
 
 /-- APV 2:24, lezing "lid 1 gaat voor": een uitzondering uit lid 1 wint ook van lid 2. -/
+@[artikel "2:24"]
 def art2_24_isEvenement_lid1Voor (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   !art2_24_lid1_uitgezonderd op a &&
@@ -196,6 +209,7 @@ example :
 volgens beleidsregels van de burgemeester. De beleidsregels leveren de classificatie. Beleidsregels met
 de indeling zelf zijn niet gevonden; de Beleidsregels evenementenlocaties Spijkenisse (CVDR611288)
 gaan over locaties. -/
+@[artikel "2:24" 3]
 def art2_24_lid3_risicoklasse {α β γ : Type} (beleid : α → β → γ → Art2_24_Categorie)
     (activiteit : α) (publiek : β) (ruimte : γ) : Art2_24_Categorie :=
   beleid activiteit publiek ruimte
@@ -230,6 +244,7 @@ oplossingen. -/
 /-- Een paar (is evenement, is snuffelmarkt) is consistent met 2:24 lid 1 c en 5:22 lid 2 b,
 gegeven de basisomschrijvingen (`vermaak`: valt onder de hoofdregel van 2:24 lid 1;
 `markt`: valt onder 5:22 lid 1). -/
+@[artikel "2:24"]
 def art2_24_consistentMet5_22 (vermaak markt : Bool) (ev snuf : Bool) : Bool :=
   (ev == (vermaak && !snuf)) && (snuf == (markt && !ev))
 
@@ -248,6 +263,7 @@ theorem art2_24_uniek_zonder_overlap (v m e s e' s' : Bool) (h : !(v && m))
   cases v <;> cases m <;> cases e <;> cases s <;> cases e' <;> cases s' <;> simp_all [art2_24_consistentMet5_22]
 
 /-- APV 2:24 lid 1, met onder c de uitkomst van 5:22 zelf: `snuf` zegt of de markt een snuffelmarkt is. -/
+@[artikel "2:24" 1]
 def art2_24_isEvenementBij (snuf : Bool) (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   art2_24_lid2_mede op a || (a.vermaak && a.publiekToegankelijk &&
@@ -282,6 +298,7 @@ example :
 
 /-- APV 2:25 lid 5 (en lid 6, lid 7): de termijn in weken per categorie. Categorie 0 heeft
 geen vergunning en dus geen termijn. -/
+@[artikel "2:25" 5]
 def art2_25_termijnWeken : Art2_24_Categorie → Option Nat
   | .nul => none
   | .A => some 8
@@ -290,6 +307,7 @@ def art2_25_termijnWeken : Art2_24_Categorie → Option Nat
 
 /-- APV 2:25 lid 5: de aanvraag (ontvangen op dag `ontvangen`) is tijdig voor een evenement
 op dag `evenement`. -/
+@[artikel "2:25" 5]
 def art2_25_lid5_tijdig (c : Art2_24_Categorie) (ontvangen evenement : Dag) : Prop :=
   match art2_25_termijnWeken c with
   | some w => ontvangen + weken w ≤ evenement
@@ -297,6 +315,7 @@ def art2_25_lid5_tijdig (c : Art2_24_Categorie) (ontvangen evenement : Dag) : Pr
 
 /-- APV 2:25 lid 7: de weigeringsgrond "niet ten minste 8/13/26 weken voor aanvang
 aangevraagd", hier apart uitgeschreven zoals in de tekst. -/
+@[artikel "2:25" 7]
 def art2_25_lid7_weigeringsgrond (c : Art2_24_Categorie) (ontvangen evenement : Dag) : Prop :=
   match c with
   | .A => ¬ (ontvangen + 7 * 8 ≤ evenement)
@@ -319,6 +338,7 @@ theorem art2_25_lid7_iff_niet_lid5 (c : Art2_24_Categorie) (o e : Nat) (hc : c �
 /-- APV 2:25 lid 6: de uiterste beslisdatum: de termijn na ontvangst, of een latere dag tot waar de
 burgemeester de termijn heeft verlengd (`verlengdTot`). Art. 145 Gemeentewet verklaart de Algemene termijnenwet van toepassing. Die verlengt acht weken tot de eerste
 werkdag, maar geldt niet voor dertien en zesentwintig weken (art. 4). -/
+@[artikel "2:25" 6]
 def art2_25_lid6_beslisdatum (c : Art2_24_Categorie) (ontvangen : Dag)
     (verlengdTot : Option Dag := none) : Option Dag :=
   ((art2_25_termijnWeken c).bind fun w => laatsteDag ontvangen (.weken w)).map fun d =>
@@ -356,6 +376,7 @@ theorem art2_25_lid7_omvat_1_8_lid2 (c : Art2_24_Categorie) (o e : Nat) (hc : c 
   cases c <;> simp_all [art2_25_lid7_weigeringsgrond, weken] <;> omega
 
 /-- APV 2:25 lid 2: de feiten voor de vrijstelling van een Categorie 0-evenement. -/
+@[artikel "2:25" 2]
 structure Art2_25_Cat0 where
   /-- a: aantal aanwezigen. -/
   aanwezigen : Nat
@@ -376,12 +397,14 @@ structure Art2_25_Cat0 where
 
 /-- APV 2:25 lid 2 b: "tussen 11:00 uur en 23:00 uur plaatsvindt" — het hele evenement ligt
 op één dag in `[11:00, 23:00]`. -/
+@[artikel "2:25" 2]
 def art2_25_lid2b_binnenTijden (begin eind : Moment) : Bool :=
   begin.dag == eind.dag && hm 11 0 ≤ begin.minuut && begin.minuut ≤ eind.minuut &&
     eind.minuut ≤ hm 23 0
 
 /-- APV 2:25 lid 2: geen vergunning nodig voor een Categorie 0-evenement als aan **alle**
 voorwaarden a–g is voldaan. De tien werkdagen telt `Werkdagen.lean`. -/
+@[artikel "2:25" 2]
 def art2_25_lid2_vrijgesteld (c : Art2_24_Categorie) (e : Art2_25_Cat0) : Bool :=
   c == .nul &&
   e.aanwezigen ≤ 150 &&
@@ -392,12 +415,14 @@ def art2_25_lid2_vrijgesteld (c : Art2_24_Categorie) (e : Art2_25_Cat0) : Bool :
   meldingVooraf 10 e.begin.dag e.melding
 
 /-- APV 2:25 lid 1: een evenement organiseren zonder vergunning (en zonder vrijstelling). -/
+@[artikel "2:25" 1]
 def art2_25_lid1_verboden (c : Art2_24_Categorie) (e : Art2_25_Cat0) (vergunning : Bool) : Prop :=
   overtreding True (vergunning ∨ art2_25_lid2_vrijgesteld c e)
 
 /-- APV 2:25 lid 3: de laatste dag waarop het verbod op een gemeld Categorie 0-evenement kan vallen:
 binnen 5 dagen na ontvangst van de melding, met de verlenging van de Algemene termijnenwet (art. 145
 Gemeentewet). -/
+@[artikel "2:25" 3]
 def art2_25_lid3_uitersteVerbodsdag (meldingOntvangen : Dag) : Dag :=
   Wetgeving.AlgemeneTermijnenwet.art1_2_einddag Wetgeving.AlgemeneTermijnenwet.teltMee 5 (meldingOntvangen + 1)
     (meldingOntvangen + 5)
@@ -410,6 +435,7 @@ theorem art2_25_lid3_volgtAtw (m : Nat) :
   rw [ite_eq_right (by decide), show m + 5 - m = 5 from Nat.add_sub_cancel_left m 5]
 
 /-- APV 2:25 lid 3: tijdvak en grond voor het gemeentelijke verbodsbesluit. -/
+@[artikel "2:25" 3]
 def art2_25_lid3_kanVerbieden (c : Art2_24_Categorie) (ontvangst besluit : Dag)
     (vermoedenGevaarVoorOrdeVeiligheidGezondheidOfMilieu : Bool) : Prop :=
   c = .nul ∧ ontvangst ≤ besluit ∧ besluit ≤ art2_25_lid3_uitersteVerbodsdag ontvangst ∧
@@ -420,6 +446,7 @@ instance (c : Art2_24_Categorie) (o b : Dag) (g : Bool) :
   unfold art2_25_lid3_kanVerbieden; infer_instance
 
 /-- Een besluit van de burgemeester om een Categorie 0-evenement te verbieden (lid 3). -/
+@[artikel "2:25"]
 structure Art2_25_Verbodsbesluit where
   dag : Dag
   /-- Er is aanleiding te vermoeden dat de openbare orde, de openbare veiligheid, de volksgezondheid of
@@ -429,6 +456,7 @@ structure Art2_25_Verbodsbesluit where
 
 /-- APV 2:25 lid 3: het evenement is verboden: het besluit viel op tijd na de melding en heeft een van
 de genoemde gronden. -/
+@[artikel "2:25" 3]
 def art2_25_lid3_verboden (c : Art2_24_Categorie) (e : Art2_25_Cat0)
     (besluit : Option Art2_25_Verbodsbesluit) : Prop :=
   match e.melding, besluit with
@@ -441,6 +469,7 @@ instance (c : Art2_24_Categorie) (e : Art2_25_Cat0) (b : Option Art2_25_Verbodsb
 
 /-- APV 2:25 leden 1–3: voor een evenement geldt een vergunningplicht en kan
 een verbodsbesluit volgens lid 3 een gemeld categorie 0-evenement verhinderen. -/
+@[artikel "2:25"]
 def art2_25_verboden (a : Art2_24_Activiteit)
     (c : Art2_24_Categorie) (e : Art2_25_Cat0) (organiseert passendeVergunning : Bool)
     (verbod : Option Art2_25_Verbodsbesluit := none) : Prop :=
@@ -453,6 +482,7 @@ instance (a : Art2_24_Activiteit) (c : Art2_24_Categorie)
   unfold art2_25_verboden art2_25_lid1_verboden overtreding; infer_instance
 
 /-- Een buurtbarbecue met 150 gasten op zaterdag 6 april 2024 van 12.00 tot 22.00 uur, zonder muziek. -/
+@[artikel "2:25"]
 def art2_25_barbecue : Art2_25_Cat0 :=
   { aanwezigen := 150, begin := .op ⟨2024, 4, 6⟩ 12 0, eind := .op ⟨2024, 4, 6⟩ 22 0
     melding := some (⟨2024, 3, 21⟩ : Datum).nr }
@@ -486,11 +516,13 @@ theorem art2_25_lid2_alleen_cat0 (c : Art2_24_Categorie) (e : Art2_25_Cat0)
   exact h.1.1.1.1.1.1.1.1
 
 /-- APV 2:25 lid 4: voor categorie A, B en C is het vastgestelde formulier vereist. -/
+@[artikel "2:25" 4]
 def art2_25_lid4_nageleefd (c : Art2_24_Categorie)
     (schriftelijk elektronisch vastgesteldFormulier : Prop) : Prop :=
   c ≠ .nul → (schriftelijk ∨ elektronisch) ∧ vastgesteldFormulier
 
 /-- APV 2:25 lid 9: geen positieve fictieve beschikking. -/
+@[artikel "2:25" 9]
 def art2_25_lid9_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVanToepassing
 
 /-- Zoeken naar de eerste meetellende dag gaat niet voorbij een meetellende dag. -/
@@ -536,6 +568,7 @@ theorem art2_25_lid3_verbod_voor_evenement (evenement melding : Nat)
 
 /-- APV 2:25 lid 8: aanvullende weigeringsgrond voor vechtsportevenementen (2:24 lid 2 f). "In enig
 opzicht van slecht levensgedrag" is een oordeel van de burgemeester. -/
+@[artikel "2:25" 8]
 def art2_25_lid8_weigeringsgrond (op : Datum)
     (a : Art2_24_Activiteit) (slechtLevensgedrag : Bool) : Bool :=
   art2_24_lid2f_aangewezen op a && slechtLevensgedrag
@@ -543,6 +576,7 @@ def art2_25_lid8_weigeringsgrond (op : Datum)
 /-! ## APV 2:26 Ordeverstoring -/
 
 /-- APV 2:26: de orde verstoren bij een evenement. "De orde verstoren" is een open norm. -/
+@[artikel "2:26"]
 def art2_26_verboden (op : Datum) (a : Art2_24_Activiteit) (ordeVerstoord : Prop) : Prop :=
   art2_24_isEvenement op a = true ∧ ordeVerstoord
 

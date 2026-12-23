@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Termijnen
 import Wetgeving.Rijk.GelijkstellingFeestdagen2022.H01.Gelijkstelling
 
@@ -25,10 +26,12 @@ open Wetgeving.Kalender
 
 /-- Art. 3 lid 1: "de dag waarop de verjaardag van de Koning wordt gevierd". De wet noemt de
 datum niet. Aanname voor 2014 en later: 27 april, en 26 april als 27 april een zondag is. -/
+@[artikel "3" 1]
 def koningsdag (j : Nat) : Datum :=
   if weekdag (Datum.nr ⟨j, 4, 27⟩) = .zondag then ⟨j, 4, 26⟩ else ⟨j, 4, 27⟩
 
 /-- Art. 3 lid 1: de feestdagen van kalenderjaar `j`. -/
+@[artikel "3" 1]
 def feestdagenVan (j : Nat) : Feestdagen :=
   let p := (pasen j).nr
   { nieuwjaarsdag := Datum.nr ⟨j, 1, 1⟩
@@ -42,15 +45,18 @@ def feestdagenVan (j : Nat) : Feestdagen :=
 
 /-- Art. 3 lid 1: is de dag een algemeen erkende feestdag? Eerste Paas- en Pinksterdag staan
 niet in de opsomming; zij vallen altijd op zondag. -/
+@[artikel "3" 1]
 def isFeestdag (d : Dag) : Bool :=
   (art3_lid1_feestdagen (feestdagenVan (jaarVan d))).contains d
 
 /-- Art. 3 leden 2 en 3: Goede Vrijdag en de dagen uit het gelijkstellingsbesluit. -/
+@[artikel "3"]
 def isGelijkgesteld (d : Dag) : Bool :=
   (art3_gelijkgesteldeDagen ((pasen (jaarVan d)).nr - 2)
     (GelijkstellingFeestdagen2022.art1_gelijkgesteldeDagen.map Datum.nr)).contains d
 
 /-- Art. 1–3 op de echte kalender: geen zaterdag, zondag, feestdag of gelijkgestelde dag. -/
+@[artikel "1"]
 def teltMee (d : Dag) : Bool :=
   art3_teltMee (weekdag d).isWeekend (isFeestdag d) (isGelijkgesteld d)
 
@@ -81,6 +87,7 @@ def zoekruimte : Nat := 14
 
 /-- Art. 1 lid 1 en art. 2: de gecorrigeerde einddag van een vooruitgerekende termijn.
 `eerste` is de eerste dag van de termijn, `nominaal` de laatste dag vóór correctie. -/
+@[artikel "1", artikel "2"]
 def art1_2_einddag (telt : Dag → Bool) (nominaleDuur : Nat) (eerste nominaal : Dag) : Dag :=
   let een := eersteVanaf telt zoekruimte eerste
   let twee := eersteVanaf telt zoekruimte (een + 1)
@@ -133,6 +140,7 @@ def nominaleEinddag (beginpunt : Dag) : Termijnduur → Option Dag
 
 /-- Art. 1–4 samen: de laatste dag van een wettelijke, vooruitgerekende termijn die op de dag
 na `beginpunt` begint. Valt de termijn onder art. 4, dan blijft de nominale dag staan. -/
+@[artikel "1"]
 def einddag (beginpunt : Dag) (duur : Termijnduur) (onderwerp : Onderwerp := .overig) :
     Option Dag :=
   (nominaleEinddag beginpunt duur).map fun n =>
@@ -141,6 +149,7 @@ def einddag (beginpunt : Dag) (duur : Termijnduur) (onderwerp : Onderwerp := .ov
 
 /-- Art. 1 lid 1 als correctie op een losse einddag. Bruikbaar als `corrigeerEinddag` bij
 termijnen van twee tot en met twaalf weken: art. 4 sluit die niet uit. -/
+@[artikel "1" 1]
 def verschuif : Dag → Dag := eersteVanaf teltMee zoekruimte
 
 /-- Aantal meetellende dagen strikt tussen dag `a` en dag `b`. -/

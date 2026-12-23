@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -79,12 +80,14 @@ structure Regel where
 gemeenschap met anderen, vrij te belijden, behoudens ieders verantwoordelijkheid volgens de wet."
 Het voorbehoud is "volgens de wet": alleen de formele wetgever kan de verantwoordelijkheid
 achteraf (bijv. strafbaarheid) vastleggen. -/
+@[artikel "6" 1]
 def art6_lid1_beperkingMogelijk (g : Grondslag) : Bool := bijDeWet g
 
 /-- De kenmerken van een plaats voor art. 6 lid 2. Wat een "besloten plaats" is, laat de
 Grondwet open; volgens de toelichting bij de grondwetsherziening van 1983 gaat het om een
 plaats die, zonder gebouw te zijn, door afscheiding van de openbare ruimte is afgesloten. Dat
 oordeel is een invoergegeven. -/
+@[artikel "6"]
 structure Art6_Plaats where
   /-- De plaats is (in) een gebouw. -/
   gebouw : Bool := false
@@ -94,10 +97,12 @@ structure Art6_Plaats where
 
 /-- Art. 6 lid 2: de plaats is een gebouw of besloten plaats. Wom art. 1 lid 2 neemt juist deze
 plaatsen uit van het begrip openbare plaats. -/
+@[artikel "6" 2]
 def art6_lid2_gebouwOfBeslotenPlaats (p : Art6_Plaats) : Bool :=
   p.gebouw || p.beslotenPlaats
 
 /-- Art. 6 lid 2: de plaats ligt "buiten gebouwen en besloten plaatsen". -/
+@[artikel "6" 2]
 def art6_lid2_buiten (p : Art6_Plaats) : Bool :=
   !art6_lid2_gebouwOfBeslotenPlaats p
 
@@ -108,6 +113,7 @@ verkeer en ter bestrijding of voorkoming van wanordelijkheden."
 Een regel over de uitoefening van de godsdienstvrijheid op plaats `p` past binnen lid 2 als
 hij een wettelijke grondslag heeft (delegatie toegestaan), een van de drie doelen dient en
 een plaats buiten gebouwen en besloten plaatsen betreft. -/
+@[artikel "6" 2]
 def art6_lid2_regelToegestaan (r : Regel) (p : Art6_Plaats) : Bool :=
   bijOfKrachtensDeWet r.grondslag && r.doel.isSome && art6_lid2_buiten p
 
@@ -133,6 +139,7 @@ example : art6_lid2_regelToegestaan ⟨.krachtensWet, some .verkeer⟩ {} = true
 /-! ## Art. 7: vrijheid van meningsuiting -/
 
 /-- Het middel waarmee gedachten of gevoelens worden geopenbaard (art. 7 leden 1–3). -/
+@[artikel "7"]
 inductive Art7_Middel where
   /-- Lid 1: de drukpers (drukwerk, affiches, pamfletten). -/
   | drukpers
@@ -144,6 +151,7 @@ inductive Art7_Middel where
 
 /-- Een uiting. Of iets een openbaring van gedachten of gevoelens is, en of het handelsreclame
 is (lid 4), zijn kwalificaties van de concrete uiting. -/
+@[artikel "7"]
 structure Art7_Uiting where
   middel : Art7_Middel
   /-- Het openbaren van gedachten of gevoelens. -/
@@ -154,16 +162,19 @@ structure Art7_Uiting where
 
 /-- Art. 7 lid 4: "De voorgaande leden zijn niet van toepassing op het maken van handelsreclame."
 De uiting valt onder de bescherming van de leden 1–3. -/
+@[artikel "7" 4]
 def art7_beschermd (u : Art7_Uiting) : Bool :=
   u.gedachtenOfGevoelens && !u.handelsreclame
 
 /-- Art. 7 lid 1: een door de drukpers geopenbaarde gedachte of gevoel, geen handelsreclame.
 Dit is de categorie die APV 3:22 lid 2 uitzondert. -/
+@[artikel "7" 1]
 def art7_lid1_drukpers (u : Art7_Uiting) : Bool :=
   art7_beschermd u && u.middel == .drukpers
 
 /-- Een preventieve eis: voorafgaand verlof (leden 1 en 3) of voorafgaand toezicht (lid 2).
 `betreftInhoud`: de eis is gesteld wegens de inhoud van de uiting. -/
+@[artikel "7"]
 structure Art7_VoorafgaandeEis where
   betreftInhoud : Bool
   deriving DecidableEq, Repr
@@ -179,6 +190,7 @@ Interpretatiekeuze: lid 1 is letterlijk gemodelleerd. Volgens vaste rechtspraak 
 28 november 1950, NJ 1951/137, Tilburgse APV) mag een lagere regelgever de verspreiding van
 drukwerk wel inhoudsneutraal regelen, zolang het gebruik van het middel niet geheel wordt
 onmogelijk gemaakt; zie `art7_lid1_verspreidingsregelToegestaan`. -/
+@[artikel "7"]
 def art7_voorafgaandeEisVerboden (u : Art7_Uiting) (e : Art7_VoorafgaandeEis) : Bool :=
   art7_beschermd u &&
     match u.middel with
@@ -189,6 +201,7 @@ def art7_voorafgaandeEisVerboden (u : Art7_Uiting) (e : Art7_VoorafgaandeEis) : 
 /-- Art. 7 lid 1 met de rechtspraak over het verspreidingsrecht: een regel over de verspreiding
 van drukwerk is toegestaan als hij de inhoud niet betreft en het gebruik van het
 verspreidingsmiddel niet geheel onmogelijk maakt (open norm). -/
+@[artikel "7" 1]
 def art7_lid1_verspreidingsregelToegestaan (betreftInhoud maaktMiddelGeheelOnmogelijk : Bool) :
     Bool :=
   !betreftInhoud && !maaktMiddelGeheelOnmogelijk
@@ -214,6 +227,7 @@ example : art7_voorafgaandeEisVerboden { middel := .ander } ⟨true⟩ = true :=
 
 /-- Art. 8: "Het recht tot vereniging wordt erkend. Bij de wet kan dit recht worden beperkt in
 het belang van de openbare orde." Alleen de formele wetgever, en alleen voor de openbare orde. -/
+@[artikel "8"]
 def art8_beperkingToegestaan (g : Grondslag) (inBelangOpenbareOrde : Bool) : Bool :=
   bijDeWet g && inBelangOpenbareOrde
 
@@ -223,6 +237,7 @@ theorem art8_nietKrachtensWet (b : Bool) : art8_beperkingToegestaan .krachtensWe
 /-! ## Art. 9: vergadering en betoging -/
 
 /-- De twee rechten van art. 9 lid 1. -/
+@[artikel "9"]
 inductive Art9_Recht where
   | vergadering
   | betoging
@@ -231,6 +246,7 @@ inductive Art9_Recht where
 /-- Art. 9 lid 2: "De wet kan regels stellen ter bescherming van de gezondheid, in het belang van
 het verkeer en ter bestrijding of voorkoming van wanordelijkheden." Anders dan art. 6 lid 2
 geldt dit ook in gebouwen en besloten plaatsen; de Wom maakt dat onderscheid zelf (art. 8). -/
+@[artikel "9" 2]
 def art9_lid2_regelToegestaan (r : Regel) : Bool :=
   bijOfKrachtensDeWet r.grondslag && r.doel.isSome
 
@@ -245,11 +261,13 @@ theorem art6_lid2_buiten_is_art9_lid2 (r : Regel) (p : Art6_Plaats)
 
 /-- Art. 11: "Ieder heeft, behoudens bij of krachtens de wet te stellen beperkingen, recht op
 onaantastbaarheid van zijn lichaam." -/
+@[artikel "11"]
 def art11_beperkingToegestaan (g : Grondslag) : Bool := bijOfKrachtensDeWet g
 
 /-! ## Art. 12: huisrecht -/
 
 /-- Een gerechtvaardigde reden om het verslag van lid 3 uit te stellen. -/
+@[artikel "12"]
 inductive Art12_UitstelBelang where
   | nationaleVeiligheid
   | strafvordering
@@ -257,6 +275,7 @@ inductive Art12_UitstelBelang where
 
 /-- Wat er met het schriftelijk verslag van lid 3 is gebeurd. `bijWetGeregeld` geeft aan dat het
 uitstel of het achterwege laten berust op een regel of geval "bij de wet" bepaald. -/
+@[artikel "12"]
 inductive Art12_Verslag where
   /-- "zo spoedig mogelijk een schriftelijk verslag … verstrekt" -/
   | zoSpoedigMogelijkVerstrekt
@@ -270,6 +289,7 @@ inductive Art12_Verslag where
 
 /-- Een binnentreden. `gevalBijOfKrachtensWet` en `aangewezenBijOfKrachtensWet` zijn de twee
 eisen van lid 1; welke regeling ze vervult, blijft buiten dit model (bijv. APV 6:3). -/
+@[artikel "12"]
 structure Art12_Binnentreden where
   woning : Bool := true
   toestemmingBewoner : Bool := false
@@ -288,24 +308,28 @@ structure Art12_Binnentreden where
   deriving DecidableEq, Repr
 
 /-- Art. 12 is van toepassing: binnentreden in een woning zonder toestemming van de bewoner. -/
+@[artikel "12"]
 def art12_zonderToestemming (b : Art12_Binnentreden) : Bool :=
   b.woning && !b.toestemmingBewoner
 
 /-- Art. 12 lid 1: "Het binnentreden in een woning zonder toestemming van de bewoner is alleen
 geoorloofd in de gevallen bij of krachtens de wet bepaald, door hen die daartoe bij of krachtens
 de wet zijn aangewezen." -/
+@[artikel "12" 1]
 def art12_lid1_grondslag (b : Art12_Binnentreden) : Bool :=
   b.gevalBijOfKrachtensWet && b.aangewezenBijOfKrachtensWet
 
 /-- Art. 12 lid 2: "Voor het binnentreden overeenkomstig het eerste lid zijn voorafgaande
 legitimatie en mededeling van het doel van het binnentreden vereist, behoudens bij de wet
 gestelde uitzonderingen." -/
+@[artikel "12" 2]
 def art12_lid2_vormNageleefd (b : Art12_Binnentreden) : Bool :=
   b.wettelijkeUitzonderingLid2 || (b.legitimatieVooraf && b.doelMedegedeeld)
 
 /-- Art. 12 lid 3: verslag zo spoedig mogelijk; uitstel alleen voor nationale veiligheid of
 strafvordering volgens bij de wet te stellen regels; achterwege laten alleen in bij de wet te
 bepalen gevallen. -/
+@[artikel "12" 3]
 def art12_lid3_verslagNageleefd (b : Art12_Binnentreden) : Bool :=
   match b.verslag with
   | .zoSpoedigMogelijkVerstrekt => true
@@ -315,6 +339,7 @@ def art12_lid3_verslagNageleefd (b : Art12_Binnentreden) : Bool :=
 
 /-- Art. 12: het binnentreden voldoet aan het huisrecht. Met toestemming, of buiten een
 woning, stelt art. 12 geen eisen. -/
+@[artikel "12"]
 def art12_geoorloofd (b : Art12_Binnentreden) : Bool :=
   !art12_zonderToestemming b ||
     (art12_lid1_grondslag b && art12_lid2_vormNageleefd b && art12_lid3_verslagNageleefd b)

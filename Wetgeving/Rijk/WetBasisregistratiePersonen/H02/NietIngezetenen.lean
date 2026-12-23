@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Burger
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Mededelingen
 
@@ -17,6 +18,7 @@ namespace Wetgeving.WetBasisregistratiePersonen
 
 /-- Art. 2.63 lid 1: afdeling 2 geldt voor wie niet als ingezetene is ingeschreven, behalve wie
 bij overlijden ingezetene was (die blijft onder afdeling 1, art. 2.1 lid 1). -/
+@[artikel "2.63" 1]
 def art2_63_vanToepassing (alsIngezeteneIngeschreven ingezeteneBijOverlijden : Bool) : Bool :=
   !alsIngezeteneIngeschreven && !ingezeteneBijOverlijden
 
@@ -27,10 +29,12 @@ theorem art2_1_art2_63_partitie (a b : Bool) :
 
 /-- Art. 2.63 lid 3 en 4: wordt de ingeschrevene ingezetene, dan worden de gegevens opnieuw
 vastgesteld volgens afdeling 1, behalve het tijdelijk verblijfsadres en de contactgegevens. -/
+@[artikel "2.63"]
 def art2_63_opnieuwVastTeStellen (tijdelijkVerblijfsadresOfContact : Bool) : Bool :=
   !tijdelijkVerblijfsadresOfContact
 
 /-- Art. 2.64: de voorzieningen die Onze Minister in Nederland in stand houdt. -/
+@[artikel "2.64"]
 inductive Art2_64_Inschrijfvoorziening where
   | inschrijven
   | verzoekenIndienen
@@ -39,6 +43,7 @@ inductive Art2_64_Inschrijfvoorziening where
 /-- Art. 2.65: een aangewezen bestuursorgaan mag om inschrijving verzoeken (art. 2.68) of een
 opgave doen (art. 2.70 lid 3 onder a), voor de taken en gevallen waarvoor de AMvB het aanwijst
 (art. 2.62). -/
+@[artikel "2.65"]
 structure Art2_65_Aanwijzing where
   taken : List String
   /-- Geen beperking tot gevallen als `none`. -/
@@ -51,6 +56,7 @@ def Art2_65_Aanwijzing.omvat (a : Art2_65_Aanwijzing) (taak geval : String) : Bo
 /-! ## § 2. Art. 2.66–2.68: de inschrijving -/
 
 /-- Wie om inschrijving als niet-ingezetene verzoekt. -/
+@[artikel "2.66"]
 inductive Art2_66_Verzoeker where
   /-- Art. 2.67: de betrokkene zelf (of ouders voor kinderen onder 16). -/
   | betrokkene
@@ -59,6 +65,7 @@ inductive Art2_66_Verzoeker where
   deriving DecidableEq, Repr
 
 /-- Feiten bij een verzoek om inschrijving. -/
+@[artikel "2.66"]
 structure Art2_66_Feiten where
   verzoeker : Art2_66_Verzoeker
   alIngeschreven : Bool := false
@@ -76,6 +83,7 @@ structure Art2_66_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 2.66–2.68: Onze Minister schrijft in. -/
+@[artikel "2.66"]
 def art2_66_inschrijven (f : Art2_66_Feiten) : Bool :=
   !f.alIngeschreven && f.identiteitVastgesteld && !f.ingezeteneWaardig &&
     match f.verzoeker with
@@ -100,6 +108,7 @@ theorem art2_68_zonderVerschijning :
 /-! ## § 3. Art. 2.69–2.76: de opneming van persoonsgegevens -/
 
 /-- Art. 2.69 lid 1 onder a: de algemene gegevens over een niet-ingezetene. -/
+@[artikel "2.69" 1]
 inductive Art2_69_AlgemeenGegeven where
   /-- 1°: naam, geboorte, geslacht en overlijden (geen ouders, huwelijk of kinderen). -/
   | burgerlijkeStaat
@@ -113,6 +122,7 @@ inductive Art2_69_AlgemeenGegeven where
   deriving DecidableEq, Repr
 
 /-- Art. 2.69 lid 1 onder b: de administratieve gegevens. -/
+@[artikel "2.69" 1]
 inductive Art2_69_AdministratiefGegeven where
   | inschrijving
   | nietIngezetenschap
@@ -138,6 +148,7 @@ theorem art2_69_alleenNietIngezetenen (g : Art2_69_AlgemeenGegeven) :
   cases g <;> simp [Art2_69_AlgemeenGegeven.alsArt2_7]
 
 /-- Art. 2.70: de herkomst van een algemeen gegeven over een niet-ingezetene. -/
+@[artikel "2.70"]
 inductive Art2_70_Herkomst where
   /-- Lid 1: het BSN, overeenkomstig art. 2.24. -/
   | bsn
@@ -153,16 +164,19 @@ inductive Art2_70_Herkomst where
 
 /-- Art. 2.71: wie art. 2.72–2.75a toepast: het bestuursorgaan bij een eigen opgave (lid 1),
 anders Onze Minister (lid 3). -/
+@[artikel "2.71"]
 def art2_71_toetser : Art2_70_Herkomst → Orgaan
   | .opgaveBestuursorgaan => .aangewezenBestuursorgaan
   | _ => .onzeMinister
 
 /-- Art. 2.71 lid 2: moet het bestuursorgaan krachtens wet, verdrag of besluit van een
 volkenrechtelijke organisatie gegevens ontlenen aan een buitenlandse opgave, dan doet het dat. -/
+@[artikel "2.71" 2]
 def art2_71_lid2_buitenlandseOpgave (verplichtDoorWetOfVerdrag : Bool) : Bool :=
   verplichtDoorWetOfVerdrag
 
 /-- Art. 2.72–2.75a: volgens welke regels een gegeven wordt vastgesteld. -/
+@[artikel "2.72"]
 inductive Art2_72_Regel where
   /-- Art. 2.72: art. 2.8 en 2.10. -/
   | art2_8_en_2_10
@@ -176,6 +190,7 @@ inductive Art2_72_Regel where
   | art2_24
   deriving DecidableEq, Repr
 
+@[artikel "2.72"]
 def art2_72_regel : Art2_69_AlgemeenGegeven → Art2_72_Regel
   | .burgerlijkeStaat => .art2_8_en_2_10
   | .nationaliteit => .art2_14_en_2_15
@@ -195,15 +210,18 @@ theorem art2_69_geenCurateleGezagOfKind (g : Art2_69_AlgemeenGegeven) :
 
 /-- Art. 2.75: woonadres en tijdelijk verblijfsadres. Uit de opgave, tenzij aannemelijk onjuist
 (lid 2); zonder (bruikbare) opgave kunnen zij ambtshalve worden vastgesteld (lid 3). -/
+@[artikel "2.75"]
 inductive Art2_75_Vaststelling where
   | uitOpgave
   | ambtshalveMogelijk
   deriving DecidableEq, Repr
 
+@[artikel "2.75"]
 def art2_75_vaststelling (opgaveGedaan aannemelijkOnjuist : Bool) : Art2_75_Vaststelling :=
   if opgaveGedaan && !aannemelijkOnjuist then .uitOpgave else .ambtshalveMogelijk
 
 /-- Art. 2.75a: contactgegevens alleen uit de opgave, niet ambtshalve. -/
+@[artikel "2.75a"]
 def art2_75a_opnemen (opgaveGedaan aannemelijkOnjuist : Bool) : Bool :=
   opgaveGedaan && !aannemelijkOnjuist
 
@@ -216,29 +234,35 @@ theorem art2_75a_nietAmbtshalve :
 
 /-- Art. 2.78 lid 1: een aangewezen bestuursorgaan doet opgave alleen over gegevens die het zelf
 voor zijn taak verwerkt; krijgt het zulke gegevens, dan moet het opgave doen. -/
+@[artikel "2.78" 1]
 def art2_78_lid1_opgaveplicht (eigenTaak kanLeidenTotBijhouding : Bool) : Bool :=
   eigenTaak && kanLeidenTotBijhouding
 
 /-- Art. 2.78 lid 3: de ambtenaar van de burgerlijke stand meldt het overlijden terstond aan Onze
 Minister. -/
+@[artikel "2.78" 3]
 def art2_78_lid3_spoed : Spoed := .terstond
 
 /-- Art. 2.79 lid 1 en 3: verzoeken aan Onze Minister gaan via een inschrijfvoorziening; rechten
 mogen alleen worden geheven voor handelingen die niet kosteloos moeten zijn. -/
+@[artikel "2.79"]
 def art2_79_rechtenToegestaan (kosteloosVoorgeschreven : Bool) : Bool := !kosteloosVoorgeschreven
 
 /-- Art. 2.80: op verzoek van Onze Minister is de betrokkene verplicht een identiteitsdocument
 over te leggen. -/
+@[artikel "2.80"]
 def art2_80_documentplicht (verzocht : Bool) : Bool := verzocht
 
 /-- Art. 2.81 lid 3: de bepalingen over de rechten van de burger die voor niet-ingezetenen van
 overeenkomstige toepassing zijn, met Onze Minister in plaats van het college. -/
+@[artikel "2.81" 3]
 def art2_81_lid3_overeenkomstig : List String :=
   ["2.54 lid 2", "2.54 lid 3", "2.55", "2.56a lid 4", "2.57", "2.58", "2.58a", "2.60", "2.61"]
 
 /-- Art. 2.81: het verzoek van een niet-ingezetene en de vraag of het bestaat. Art. 2.56 (naam-
 gebruik) en art. 2.56a lid 1 (opneming van een overleden kind) gelden niet: art. 2.69 kent die
 gegevens niet. -/
+@[artikel "2.81"]
 def art2_81_verzoekMogelijk : Art2_53_Verzoek → Bool
   | .naamgebruik => false
   | .overledenKind => true   -- alleen verwijdering (art. 2.56a lid 4)
@@ -257,21 +281,26 @@ theorem art2_81_lid3_2_56a :
 
 /-- Art. 2.81 lid 1: Onze Minister stelt binnen vier weken na inschrijving een overzicht van de
 persoonslijst ter beschikking (art. 2.54 lid 1 voor ingezetenen). -/
+@[artikel "2.81" 1]
 def art2_81_lid1_uiterlijk (inschrijving : Dag) : Dag := inschrijving + weken 4
 
 /-- Art. 2.81 lid 4: een inzageverzoek kan ook bij elke gemeente. -/
+@[artikel "2.81" 4]
 def art2_81_lid4_loket : Loket → Bool := fun _ => true
 
 /-! ## Overige artikelen van afdeling 2 -/
 
 /-- Art. 2.62: een aangewezen bestuursorgaan is een orgaan als bedoeld in art. 2.65, voor de taken
 en gevallen van de aanwijzing. -/
+@[artikel "2.62"]
 def art2_62_aangewezen (a : Art2_65_Aanwijzing) (taak geval : String) : Bool := a.omvat taak geval
 
 /-- Art. 2.73: nationaliteit volgens art. 2.14 en 2.15. -/
+@[artikel "2.73"]
 def art2_73_regel : Art2_72_Regel := art2_72_regel .nationaliteit
 
 /-- Art. 2.74: verblijfsrecht uit de gegevens van de Minister van JenV. -/
+@[artikel "2.74"]
 def art2_74_regel : Art2_72_Regel := art2_72_regel .verblijfsrecht
 
 theorem art2_73_74 : art2_73_regel = .art2_14_en_2_15 ∧ art2_74_regel = .gegevensJenV :=
@@ -280,6 +309,7 @@ theorem art2_73_74 : art2_73_regel = .art2_14_en_2_15 ∧ art2_74_regel = .gegev
 /-- Art. 2.76: bij een niet-ingezetene dezelfde aantekeningen als bij art. 2.26. Het verschil:
 art. 2.26 spreekt van een "beslissing" van het college, art. 2.76 van een "vaststelling" door Onze
 Minister; dat laatste is via art. 2.81 lid 3 en art. 2.60 onder f toch een besluit. -/
+@[artikel "2.76"]
 def art2_76_aantekeningMogelijk (a : Aantekening) (g : Art2_69_AlgemeenGegeven) : Bool :=
   match a with
   | .strijdOpenbareOrde => g == .burgerlijkeStaat
@@ -288,6 +318,12 @@ def art2_76_aantekeningMogelijk (a : Aantekening) (g : Art2_69_AlgemeenGegeven) 
 
 /-- Art. 2.77: de AMvB regelt hoe verzoeken (art. 2.68) en opgaven (art. 2.70 lid 3) worden
 gedaan. -/
+@[artikel "2.77"]
 def art2_77_regelgever : Orgaan := .kroon
+
+/-! ## Nodig uit andere regelingen -/
+
+vereist WetOpDeIdentificatieplicht art "1" voor art2_80_documentplicht
+  omdat "welk document moet worden getoond"
 
 end Wetgeving.WetBasisregistratiePersonen

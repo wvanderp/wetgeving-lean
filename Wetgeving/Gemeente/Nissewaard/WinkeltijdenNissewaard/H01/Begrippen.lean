@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 
 /-!
@@ -16,12 +17,14 @@ namespace Wetgeving.WinkeltijdenNissewaard
 open Wetgeving.Winkeltijdenwet (Feestdag Tijdstip)
 
 /-- Art. 1 onder "De wet": de Winkeltijdenwet. -/
+@[artikel "1"]
 def art1_deWet : String := "Winkeltijdenwet"
 
 /-- Art. 1 onder "Feestdagen": "Nieuwjaarsdag, Goede vrijdag na 19.00 uur, tweede Paasdag,
 4 mei na 19.00 uur, Hemelvaartsdag, tweede Pinksterdag, 24 december na 19.00 uur en eerste en
 tweede Kerstdag". Per dag de minuut vanaf wanneer het een feestdag is; eigen opsomming, los van
 de wet, zodat `art1_feestdag_eq_wet` iets zegt. -/
+@[artikel "1"]
 def art1_feestdagVanaf : Feestdag → Nat
   | .nieuwjaarsdag => 0
   | .goedeVrijdag => 19 * 60
@@ -34,6 +37,7 @@ def art1_feestdagVanaf : Feestdag → Nat
   | .tweedeKerstdag => 0
 
 /-- Art. 1: het tijdstip valt op een feestdag in de zin van de verordening. -/
+@[artikel "1"]
 def art1_feestdag (t : Tijdstip) : Bool :=
   t.feestdagen.any fun f => decide (art1_feestdagVanaf f ≤ t.minuut)
 
@@ -48,9 +52,11 @@ theorem art1_feestdag_eq_wet (t : Tijdstip) :
 
 /-- Art. 1 onder "Werkdagen": maandag tot en met zaterdag. Het begrip wordt verder in de
 verordening niet gebruikt. -/
+@[artikel "1"]
 def art1_werkdag (t : Tijdstip) : Bool := !t.zondag
 
 /-- Art. 1 onder "Winkel": een winkel als bedoeld in art. 1 van de wet. -/
+@[artikel "1"]
 def art1_winkel (voorPubliekToegankelijk beslotenRuimte goederenAanParticulierenVerkocht : Bool) :
     Bool :=
   Winkeltijdenwet.art1_winkel voorPubliekToegankelijk beslotenRuimte
@@ -58,6 +64,7 @@ def art1_winkel (voorPubliekToegankelijk beslotenRuimte goederenAanParticulieren
 
 /-- Art. 1 onder "College": het college van burgemeester en wethouders van Nissewaard. De
 artikelen 3–7 zeggen steeds "burgemeester en wethouders"; dat is hetzelfde orgaan. -/
+@[artikel "1"]
 def art1_college : Gemeentewet.Orgaan := .college
 
 end Wetgeving.WinkeltijdenNissewaard

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BesluitOmgevingsrecht.H02.Inrichting
 
 /-!
@@ -156,6 +157,7 @@ def Activiteit.vergunningplichtig (a : Activiteit) : Bool :=
   | _ => false
 
 /-- Art. 2.1 lid 2. -/
+@[artikel "2.1" 2]
 def art2_1_lid2_vergunningplichtig (k : Kenmerken) (v : Vergunningfeiten) : Bool :=
   v.ippcInstallatie || !k.onderdeelB.isEmpty || cat1_4_vergunningplichtig k v ||
     cat2_7_vergunningplichtig v || cat3_6_vergunningplichtig k v || cat7_5_vergunningplichtig k ||

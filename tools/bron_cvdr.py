@@ -1,10 +1,11 @@
-"""Extract the APV Nissewaard from the official CVDR XML into reviewable sources.
+"""Haal de tekst van een lokale regeling uit de officiële CVDR-XML van lokaleregelgeving.overheid.nl.
 
-Usage:  python -I tools/extract.py bron/CVDR639813_8.xml
+Gebruik:  python3 -I tools/bron_cvdr.py <map van de regeling>/bron/CVDR….xml
 
-Produces:
-  bron/artikelen.json   one record per article (id, chapter, paragraph, title, text, lids)
-  bron/tekst/H<n>.md    human-readable text per chapter, the reference for formalizers
+Schrijft naast de XML:
+  artikelen.json   per artikel: nummer, hoofdstuk, paragraaf, titel, tekst
+  artikelen.txt    de nummers van de niet-vervallen artikelen, voor `lake exe wetgeving`
+  tekst/H<n>.md    leesbare tekst per hoofdstuk
 """
 import json
 import pathlib
@@ -27,7 +28,7 @@ def kop(el):
 
 
 def render_block(el, indent=""):
-    """Render the body of an article (al / lid / lijst) as Markdown lines."""
+    """De tekst van een artikel (al / lid / lijst) als Markdownregels."""
     out = []
     for child in el:
         tag = child.tag.replace(NS, "")
@@ -84,8 +85,8 @@ def main(src):
             elif tag == "artikel":
                 nr, titel = kop(child)
                 raw_id = nr
-                norm_id = nr.replace(".", ":")  # source sometimes writes 2.38 for 2:38
-                # The XML of APV 2:38 places its title in <nr>.
+                norm_id = nr.replace(".", ":")  # de bron schrijft soms 2.38 voor 2:38
+                # Bij APV Nissewaard 2:38 staat de titel in <nr>.
                 if not titel and (embedded := re.fullmatch(r"(\d+:\d+[a-z]?)\s+(.+)", norm_id)):
                     norm_id, titel = embedded.groups()
                 seen[norm_id] = seen.get(norm_id, 0) + 1
@@ -93,7 +94,7 @@ def main(src):
                 body = render_block(child)
                 vervallen = "vervallen" in titel.lower() or (not titel and len(" ".join(body)) < 40)
                 if ch["nr"] in {"2", "4", "5"}:
-                    # These reviewed chapters also have titled articles with a repeal in the body.
+                    # APV Nissewaard: in deze hoofdstukken staat "(vervallen)" soms alleen in de tekst.
                     vervallen = vervallen or "\n".join(body).strip().lower() in {"(vervallen)", "[vervallen]"}
                 rec = {
                     "id": key,
@@ -114,11 +115,14 @@ def main(src):
 
     out = pathlib.Path(src).parent
     (out / "artikelen.json").write_text(json.dumps(articles, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    (out / "artikelen.txt").write_text(
+        f"# {pathlib.Path(src).stem}; `#2` is het tweede artikel met hetzelfde nummer\n"
+        + "\n".join(a["id"] for a in articles if not a["vervallen"]) + "\n", encoding="utf-8", newline="\n")
     tdir = out / "tekst"
     tdir.mkdir(exist_ok=True)
     for i, ch in enumerate(chapters, 1):
         lines = [f"# Hoofdstuk {ch['nr']} — {ch['titel']}", "",
-                 "_Gegenereerd door tools/extract.py uit de CVDR-XML. Niet met de hand bewerken._", ""]
+                 "_Gegenereerd door tools/bron_cvdr.py uit de CVDR-XML. Niet met de hand bewerken._", ""]
         for kind, item in ch["items"]:
             if kind == "par":
                 lines += [f"## {item}", ""]

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Vergunning
@@ -31,6 +32,7 @@ open Wetgeving.APVNissewaard2020
 /-! ## APV 1:2 Beslistermijn -/
 
 /-- APV 1:2 lid 3: het artikel geldt niet voor een aanvraag om een omgevingsvergunning. -/
+@[artikel "1:2" 3]
 def art1_2_vanToepassing (a : Aanvraag) : Bool :=
   geenOmgevingsvergunning a.grondslag a.planologisch
 
@@ -44,17 +46,20 @@ def geenVerdaging : Verdaging := ⟨0, by decide⟩
 /-- APV 1:2 lid 1 en 2: de laatste dag van de termijn vóór toepassing van de Algemene
 termijnenwet, of `none` als het artikel niet geldt (lid 3): acht weken na ontvangst, plus een
 eventuele verdaging. -/
+@[artikel "1:2"]
 def art1_2_nominaleEinddag (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
   if art1_2_vanToepassing a then some (a.ontvangen + weken 8 + v.dagen) else none
 
 /-- APV 1:2 lid 1 en 2 met art. 145 Gemeentewet en art. 1 Algemene termijnenwet: de uiterste
 beslisdatum. Eindigt de termijn op een zaterdag, zondag of feestdag, dan loopt hij door tot en met
 de eerstvolgende werkdag. Zie `art1_2_uitersteBeslisdatumMetOpschorting` voor Awb 4:15. -/
+@[artikel "1:2"]
 def art1_2_uitersteBeslisdatum (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
   (art1_2_nominaleEinddag a v).map AlgemeneTermijnenwet.verschuif
 
 /-- APV 1:2 lid 1 en 2: het bevoegde orgaan beslist binnen de toepasselijke APV-termijn.
 Welk orgaan bevoegd is, volgt uit het vergunningstelsel voor de aangevraagde activiteit. -/
+@[artikel "1:2"]
 def art1_2_tijdigBesluit (a : Aanvraag) (v : Verdaging) (bevoegd beslisser : Bestuursorgaan)
     (beslisdatum : Dag) : Prop :=
   beslisser = bevoegd ∧ a.ontvangen ≤ beslisdatum ∧
@@ -62,6 +67,7 @@ def art1_2_tijdigBesluit (a : Aanvraag) (v : Verdaging) (bevoegd beslisser : Bes
 
 /-- APV 1:2 en Awb 4:15: de uiterste beslisdatum, voor zover die op de peildag
 is bereikt. De opschorting verlengt de termijn; daarna volgt de Algemene termijnenwet. -/
+@[artikel "1:2"]
 def art1_2_uitersteBeslisdatumMetOpschorting (a : Aanvraag) (v : Verdaging)
     (opschortingen : List Awb.Opschorting) (peildag : Dag) : Option Dag := do
   let zonderOpschorting ← art1_2_nominaleEinddag a v
@@ -89,6 +95,7 @@ def LexSilentio.geldt (l : LexSilentio) : Bool :=
 
 /-- APV 1:2 en Awb 4:15, 4:20a en 4:20b: de beschikking van rechtswege als § 4.1.3.3 geldt en er
 geen tijdig bekendgemaakt besluit is. -/
+@[artikel "1:2"]
 def art1_2_beschikkingVanRechtswege (a : Aanvraag) (v : Verdaging)
     (opschortingen : List Awb.Opschorting) (fictie : LexSilentio)
     (peildag : Dag) (bekendgemaakt : Option Dag) : Option Awb.BeschikkingVanRechtswege := do
@@ -185,6 +192,7 @@ inductive Belang where
 
 /-- Feiten die de APV niet zelf bepaalt (open normen). Het bestuursorgaan stelt ze vast,
 en uiteindelijk de rechter. In Lean zijn het parameters, geen definities. -/
+@[artikel "1:8"]
 structure Art1_8_Oordeel where
   /-- Weigeren dient het genoemde belang (lid 1). -/
   weigeringDient : Belang → Prop
@@ -195,9 +203,11 @@ structure Art1_8_Oordeel where
 
 /-- APV 1:8 lid 2: de indieningsdatum telt. Zonder aparte datum gebruiken we de
 ontvangstdatum als indieningsdatum; zie de bevindingen. -/
+@[artikel "1:8" 2]
 def art1_8_indieningsdatum (a : Aanvraag) : Dag := a.ingediend.getD a.ontvangen
 
 /-- Waarom een vergunning of ontheffing op grond van APV 1:8 geweigerd mag worden. -/
+@[artikel "1:8"]
 inductive Art1_8_Grond (a : Aanvraag) (o : Art1_8_Oordeel) : Prop where
   /-- Lid 1: weigeren in het belang van een van de genoemde belangen. -/
   | belang (b : Belang) (h : o.weigeringDient b) : Art1_8_Grond a o

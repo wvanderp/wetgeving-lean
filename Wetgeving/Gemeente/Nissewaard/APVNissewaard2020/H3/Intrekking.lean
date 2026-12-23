@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Prostitutie
 
 /-!
@@ -16,10 +17,12 @@ open Wetgeving
 
 /-- APV 3:10: de vergunninghouder moet melden als het bedrijf "niet langer in overeenstemming is
 met de op grond van artikel 3:8, eerste lid, in de vergunning opgenomen gegevens". -/
+@[artikel "3:10"]
 def art3_10_meldplichtig (v : art3_3_Vergunning) (feitelijk : art3_8_Gegevens) : Prop :=
   feitelijk ≠ v.gegevens
 
 /-- APV 3:10: de vergunninghouder meldt zo spoedig mogelijk aan het bevoegde orgaan. -/
+@[artikel "3:10"]
 def art3_10_overtreding (v : art3_3_Vergunning) (feitelijk : art3_8_Gegevens)
     (zoSpoedigMogelijkAanBevoegdOrgaanGemeld : Bool) : Prop :=
   art3_10_meldplichtig v feitelijk ∧ zoSpoedigMogelijkAanBevoegdOrgaanGemeld = false
@@ -38,6 +41,7 @@ inductive Gevaar where
   deriving DecidableEq, Repr
 
 /-- De feiten over een prostitutiebedrijf voor 3:14, 3:15 en 3:17. -/
+@[artikel "3:9"]
 structure art3_9_Prostitutiefeiten where
   /-- 3:14 lid 1: de prostituees die de exploitant laat werken -/
   prostituees : List Werkzame := []
@@ -58,6 +62,7 @@ structure art3_9_Prostitutiefeiten where
   zorgplichten : art3_17_Feiten
 
 /-- 3:15 is nageleefd, alle leden. -/
+@[artikel "3:15"]
 def art3_15_nageleefd (f : art3_9_Prostitutiefeiten) (a : Activiteit) (inrichting : Option Nat) :
     Bool :=
   art3_15_planVoldoet f.plan && art3_15_lid3_nageleefd a f.planBijAanvraag &&
@@ -67,6 +72,7 @@ def art3_15_nageleefd (f : art3_9_Prostitutiefeiten) (a : Activiteit) (inrichtin
     art3_15_lid6_nageleefd inrichting f.bekendmaking.1 f.bekendmaking.2.1 f.bekendmaking.2.2
 
 /-- De feiten over een uitstalling voor 3:22. -/
+@[artikel "3:22"]
 structure art3_22_Geval where
   zeggenschap : List (H1.Zeggenschap Nat Nat)
   zaak : Nat
@@ -79,6 +85,7 @@ structure art3_22_Geval where
 
 /-- De feiten over een vergund seksbedrijf waaraan 3:9 toetst. Of een ander artikel is overtreden,
 volgt uit dat artikel. -/
+@[artikel "3:9"]
 structure art3_9_Feiten where
   vergunning : art3_3_Vergunning
   /-- De gegevens van 3:8 lid 1 zoals het bedrijf feitelijk is. -/
@@ -134,6 +141,7 @@ structure art3_9_Feiten where
 
 /-- Een nadere regel van 3:2a. Er is er geen gevonden
 (`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk3.grondslagen`). -/
+@[artikel "3:2a"]
 structure art3_2a_NadereRegel where
   orgaan : Bestuursorgaan := .college
   looptijd : Looptijd
@@ -165,6 +173,7 @@ def art3_9_Feiten.prostitutieAny (f : art3_9_Feiten) (g : art3_9_Prostitutiefeit
 /-- APV 3:9 lid 1 onder c: strijd met 3:10, 3:13 onder a, 3:14 lid 1, 3:15, 3:17 lid 1 of 3:17
 lid 2, onderdeel b, aanhef en onder 1°, op dag `nu`. De aanhef van b eist een deugdelijke
 administratie. -/
+@[artikel "3:9" 1]
 def art3_9_lid1_c (f : art3_9_Feiten) (nu : Dag) : Bool :=
   let v := f.vergunning.gegevens
   decide (art3_10_overtreding f.vergunning f.feitelijk f.gemeld) ||
@@ -179,12 +188,14 @@ def art3_9_lid1_c (f : art3_9_Feiten) (nu : Dag) : Bool :=
 
 /-- APV 3:9 lid 1 onder b: "in strijd met een wettelijk voorschrift … gegeven". Een vergunning van
 een onbevoegd orgaan (3:2) of voor raamprostitutie (3:5 lid 3) is dat altijd. -/
+@[artikel "3:9" 1]
 def art3_9_lid1_b (f : art3_9_Feiten) : Bool :=
   !f.vergunning.bevoegdVerleend || !art3_5_lid3_verleenbaar f.vergunning.gegevens.activiteit ||
     f.anderszinsOnrechtmatigVerleend
 
 /-- APV 3:9 lid 1 onder d: "feiten … die de vrees wettigen, dat het van kracht blijven van de
 vergunning gevaar oplevert voor de openbare orde of veiligheid". -/
+@[artikel "3:9" 1]
 def art3_9_lid1_d (o : art3_9_Feiten) : Bool :=
   o.vreesVoorGevaar .openbareOrde || o.vreesVoorGevaar .veiligheid
 
@@ -199,6 +210,7 @@ def art3_9_Feiten.sluitingOvertreden (f : art3_9_Feiten) : Bool :=
 /-- APV 3:9 lid 2 onder d: strijd met een bepaling "bij of krachtens dit hoofdstuk": naast lid 1 onder c ook
 3:3 lid 1, 3:8 lid 2, 3:8a, 3:12, 3:13, 3:14 lid 2, 3:17 lid 2, 3:18, 3:19, 3:21, 3:22 en de nadere
 regels van 3:2a. -/
+@[artikel "3:9" 2]
 def art3_9_lid2_d (regels : List art3_2a_NadereRegel) (f : art3_9_Feiten) (nu : Dag) : Bool :=
   art3_9_lid1_c f nu || regels.any (·.overtreden f nu) ||
     decide (art3_3_lid1_overtreding f.register f.uitoefening nu) || f.sluitingOvertreden ||
@@ -216,15 +228,18 @@ def art3_9_lid2_d (regels : List art3_2a_NadereRegel) (f : art3_9_Feiten) (nu : 
       u.handeling u.inOfOpZaak u.openlijk u.erotischPornografisch u.bekendgemaakt nu u.uiting)
 
 /-- APV 3:9 lid 2 onder f: "… gevaar oplevert" (zonder te zeggen waarvoor). -/
+@[artikel "3:9" 2]
 def art3_9_lid2_f (vrees : Gevaar → Bool) : Bool :=
   vrees .openbareOrde || vrees .veiligheid || vrees .overig
 
 /-- APV 3:9 lid 2 onder h: van wie bij het bedrijf tewerkgesteld is, is iemand onherroepelijk veroordeeld. -/
+@[artikel "3:9" 2]
 def art3_9_lid2_h (veroordelingen : List Veroordeling) (nu : Dag) : Bool :=
   veroordelingen.any (·.geweldZeden nu)
 
 /-- APV 3:9 lid 2 onder a t/m i op dag `nu`. Bij i lopen de zes (kalender)maanden vanaf het laatste
 gebruik, of vanaf de verlening als de vergunning nooit is gebruikt. -/
+@[artikel "3:9" 2]
 def art3_9_lid2_grond (regels : List art3_2a_NadereRegel) (f : art3_9_Feiten) (nu : Dag) :
     art3_9_lid2_Onderdeel → Bool
   | .a => f.vergunning.gegevens.voorschriften.any f.geschondenVoorschriften.contains
@@ -240,6 +255,7 @@ def art3_9_lid2_grond (regels : List art3_2a_NadereRegel) (f : art3_9_Feiten) (n
 
 /-- APV 3:8a lid 1 op dag `nu`: een seksinrichting waar "het seksbedrijf wordt geëxploiteerd zonder geldige
 vergunning" (3:3 lid 1 is overtreden), of waar 3:9 lid 2 onder f of h geldt. -/
+@[artikel "3:8a" 1]
 def art3_8a_lid1_magSluiten (vs : Vergunningenregister) (u : Uitoefening) (nu : Dag)
     (vrees : Gevaar → Bool) (veroordelingenTewerkgestelden : List Veroordeling) : Bool :=
   u.inrichting.isSome && art3_8a_lid1_grond (decide (art3_3_lid1_overtreding vs u nu)) fun
@@ -269,22 +285,26 @@ theorem art3_9_lid1_d_dan_lid2_f (o : art3_9_Feiten) :
 
 /-- APV 3:9 lid 1 onder e: "zich een omstandigheid voordoet als bedoeld in artikel 3:7, eerste
 lid, onder a tot en met i". De peildatum is de dag van intrekking (3:7 lid 3). -/
+@[artikel "3:9" 1]
 def art3_9_lid1_e (s : art3_7_Situatie) : Bool :=
   [.a, .b, .c, .d, .e, .f, .g, .h, .i].any (art3_7_lid1_geldt s)
 
 /-- APV 3:9 lid 1 onder g: strijd met het omgevingsplan of met een aanwijzing (3:4). Anders dan 3:7
 lid 1 onder k noemt onder g een ontwerpwijziging niet. -/
+@[artikel "3:9" 1]
 def art3_9_lid1_g (s : art3_7_Situatie) (aanwijzing : Option art3_4_Aanwijzing) : Bool :=
   s.strijdMetPlan || !art3_4_vestigingToegestaan aanwijzing s.inrichting
 
 /-- APV 3:9 lid 1: de vergunning **moet** worden ingetrokken. `s.peildatum` is de dag van de
 intrekking (3:7 lid 3). -/
+@[artikel "3:9" 1]
 def art3_9_lid1_intrekken (f : art3_9_Feiten) (s : art3_7_Situatie)
     (aanwijzing : Option art3_4_Aanwijzing) : Bool :=
   f.onjuisteGegevens || art3_9_lid1_b f || art3_9_lid1_c f s.peildatum || art3_9_lid1_d f ||
     art3_9_lid1_e s || f.opVerzoek || art3_9_lid1_g s aanwijzing
 
 /-- De discretionaire keuze van lid 2 wijkt voor de verplichte intrekking van lid 1. -/
+@[artikel "3:9" 2]
 def art3_9_lid2_magSchorsenOfIntrekken (regels : List art3_2a_NadereRegel) (f : art3_9_Feiten)
     (s : art3_7_Situatie) (aanwijzing : Option art3_4_Aanwijzing) : Bool :=
   !art3_9_lid1_intrekken f s aanwijzing &&
@@ -414,6 +434,7 @@ theorem art3_9_lid2_c_dan_meldplicht (v : art3_3_Vergunning) (f : art3_8_Gegeven
 vereisten voldoet." Vereisten zijn hier de dwingende eisen: geen weigeringsgrond van 3:7 lid 1 in de
 gewijzigde situatie `s`, geen raamprostitutie (3:5 lid 3) en bij een prostitutiebedrijf een bedrijfsplan
 volgens 3:15. Nummer en geldigheidsduur blijven gelijk. -/
+@[artikel "3:10"]
 def art3_10_gewijzigd (v : art3_3_Vergunning) (f : art3_8_Gegevens) (s : art3_7_Situatie) :
     Option art3_3_Vergunning :=
   if !art3_7_lid1_weigeren s && art3_5_lid3_verleenbaar f.activiteit &&
@@ -448,6 +469,7 @@ theorem art3_10_na_wijziging_geen_meldplicht (v w : art3_3_Vergunning) (f : art3
 
 /-- APV 3:11 lid 1: actuele stukken die het bevoegde orgaan al heeft voldoen ook voor de
 verlengingsaanvraag. Dezelfde toets van 3:6 en 3:15 lid 3 geldt daarna voor het dossier. -/
+@[artikel "3:11" 1]
 def art3_11_lid1_aanvraagVolledig (r : art3_6_Aanvraag) (bijOrgaan bijOrgaanBeheerder :
     List art3_6_Stukken) (aanvullendBijOrgaan planBijOrgaan : Bool) : Bool :=
   art3_6_volledig { r with
@@ -466,6 +488,7 @@ example :
       false := by decide +kernel
 
 /-- Een aanvraag om verlenging, met wat het bevoegde orgaan al heeft (3:11 lid 1). -/
+@[artikel "3:11"]
 structure art3_11_Aanvraag where
   aanvraag : art3_6_Aanvraag
   bijOrgaan : List art3_6_Stukken := []
@@ -479,6 +502,7 @@ def art3_11_Aanvraag.volledig (r : art3_11_Aanvraag) : Bool :=
 
 /-- 3:11 lid 1: verlenging volgens 3:3, 3:5, 3:6 en 3:7. `maaktGebruikVanLid5`: het orgaan kiest ervoor te
 weigeren; dat kan alleen als 3:7 lid 5 die ruimte geeft. -/
+@[artikel "3:11" 1]
 def art3_11_lid1_verleng (v : art3_3_Vergunning) (s : art3_7_Situatie) (nieuwTot : Dag)
     (r : art3_11_Aanvraag) (maaktGebruikVanLid5 : Bool) : Option art3_3_Vergunning :=
   if r.volledig && !(maaktGebruikVanLid5 && art3_7_lid5_magWeigeren s) &&
@@ -498,6 +522,7 @@ example :
 /-- APV 3:11 lid 2: "Als ten minste twaalf weken voorafgaand aan de vervaltermijn van de
 vergunning verlenging van de vergunning is aangevraagd, blijft de vergunning van kracht totdat
 op de aanvraag om verlenging is besloten." -/
+@[artikel "3:11" 2]
 def art3_11_lid2_vanKracht (v : art3_3_Vergunning) (aanvraag besluit : Option Dag) (t : Dag) :
     Prop :=
   v.verleend ≤ t ∧

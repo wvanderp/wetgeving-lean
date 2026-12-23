@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetLuchtvaart.H01.Luchtvaartuig
 
 /-!
@@ -24,26 +25,32 @@ structure Ballon where
   deriving DecidableEq, Repr
 
 /-- Art. 1: diameter van ten hoogste 2 m of inhoud van ten hoogste 4 m³. -/
+@[artikel "1"]
 def art1_klein (b : Ballon) : Bool := decide (b.diameterCm ≤ 200) || decide (b.inhoudLiter ≤ 4000)
 
 /-- Art. 1: kleine vrije ballon. -/
+@[artikel "1"]
 def art1_kleineVrijeBallon (b : Ballon) : Bool := !b.verbondenMetAardoppervlak && art1_klein b
 
 /-- Art. 1: sfeerballon: een kleine vrije ballon met een hoogte of breedte van ten hoogste
 75 cm. -/
+@[artikel "1"]
 def art1_sfeerballon (b : Ballon) : Bool :=
   art1_kleineVrijeBallon b && (decide (b.hoogteCm ≤ 75) || decide (b.breedteCm ≤ 75))
 
 /-- Art. 3 lid 2–4 en art. 4 lid 1: voor het oplaten bij een luchthaven of zweefvliegterrein
 gelden toestemming, kennisgeving of overleg; voor sfeerballons pas vanaf 1000 tegelijk. -/
+@[artikel "3"]
 def art3_art4_procedureGeldt (b : Ballon) (aantal : Nat) : Bool :=
   art1_kleineVrijeBallon b && (!art1_sfeerballon b || decide (1000 ≤ aantal))
 
 /-- Art. 4 lid 3: sfeerballons bevatten geen metalen voorwerpen of onderdelen. -/
+@[artikel "4" 3]
 def art4_lid3_verboden (b : Ballon) (metaal : Bool) : Bool := art1_sfeerballon b && metaal
 
 /-- De uitleg die art. 1b lid 2 aan de ballon geeft: een toestel met opwaartse kracht, dus een
 luchtvaartuig in de zin van de wet. -/
+@[artikel "1b"]
 def art1b_alsLuchtvaartuig (_ : Ballon) : WetLuchtvaart.Voorwerp := ⟨true, .opwaarts⟩
 
 /-- In de uitleg van deze regeling is elke ballon die opstijgt een luchtvaartuig. De uitzondering

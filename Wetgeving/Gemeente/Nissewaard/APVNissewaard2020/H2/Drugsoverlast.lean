@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Rijk.Opiumwet.H01.Middelen
@@ -35,6 +36,7 @@ def voorbeeldTabak : Drugswaar := { waar := { middel := .substantie (.stof "taba
 /-! ## APV 2:74 Drugshandel op straat -/
 
 /-- De feiten van 2:74. -/
+@[artikel "2:74"]
 structure Art2_74_Situatie where
   plaats : H1.Plaats
   waar : Drugswaar
@@ -44,6 +46,7 @@ structure Art2_74_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:74. -/
+@[artikel "2:74"]
 def art2_74_overtreding (s : Art2_74_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && s.kennelijkHandelsdoel && s.waar.valtOnder
 
@@ -61,6 +64,7 @@ example :
 /-! ## APV 2:74a Openlijk drugsgebruik -/
 
 /-- De handelingen van 2:74a. -/
+@[artikel "2:74a"]
 inductive Art2_74a_Handeling where
   | gebruiken | toedienen | voorbereiden
   /-- Voorwerpen of stoffen voorhanden hebben voor dat gebruik. -/
@@ -68,6 +72,7 @@ inductive Art2_74a_Handeling where
   deriving DecidableEq, Repr
 
 /-- De feiten van 2:74a. -/
+@[artikel "2:74a"]
 structure Art2_74a_Situatie where
   plaats : H1.Plaats
   /-- Het gebouw waarin het gebeurt en of het voor publiek toegankelijk is. -/
@@ -77,6 +82,7 @@ structure Art2_74a_Situatie where
   handeling : Option Art2_74a_Handeling
 
 /-- APV 2:74a. -/
+@[artikel "2:74a"]
 def art2_74a_overtreding (s : Art2_74a_Situatie) : Bool :=
   (decide (H1.art1_1_weg s.plaats) || decide (H1.art1_1_openbarePlaats s.plaats) ||
       s.gebouw.any fun (b, toegankelijk) => decide (H1.art1_1_gebouw b) && toegankelijk) &&
@@ -95,6 +101,7 @@ example :
 /-! ## APV 2:74b Verzamelingen van personen in verband met drugs -/
 
 /-- De feiten van 2:74b. -/
+@[artikel "2:74b"]
 structure Art2_74b_Situatie where
   plaats : H1.Plaats
   locatie : Locatie
@@ -109,6 +116,7 @@ structure Art2_74b_Situatie where
 /-- APV 2:74b leden 1–2: een verzameling van meer dan vier personen, in verband met middelen van de
 Opiumwet, op een openbare plaats die de burgemeester heeft aangewezen. Er is geen aanwijzing gevonden;
 `besluiten` is invoer. "Daarop gelijkende waar" staat niet in 2:74b. -/
+@[artikel "2:74b"]
 def art2_74b_verboden (besluiten : List Aanwijzingsbesluit) (s : Art2_74b_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) &&
     aangewezenDoor .burgemeester besluiten s.locatie s.dag && decide (4 < s.aantal) &&
@@ -117,11 +125,13 @@ def art2_74b_verboden (besluiten : List Aanwijzingsbesluit) (s : Art2_74b_Situat
 /-- APV 2:74b lid 3: wie zich in zo'n verzameling bevindt, moet het bevel van een ambtenaar van politie
 (Politiewet 2012 art. 2) opvolgen. Lid 2 beperkt alleen "het in het eerste lid gestelde verbod"; "een
 verzameling als in het eerste lid bedoeld" lezen we als een verboden verzameling. -/
+@[artikel "2:74b" 3]
 def art2_74b_lid3_bevelPlicht (besluiten : List Aanwijzingsbesluit) (s : Art2_74b_Situatie)
     (bevelVan : Option Politiewet2012.Aanstelling) : Bool :=
   art2_74b_verboden besluiten s && bevelVan.any Politiewet2012.art2_ambtenaarVanPolitie
 
 /-- APV 2:74b: deelnemen, of een bevel van de politie niet opvolgen. -/
+@[artikel "2:74b"]
 def art2_74b_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art2_74b_Situatie)
     (bevelVan : Option Politiewet2012.Aanstelling := none) (opgevolgd : Bool := true) : Bool :=
   art2_74b_verboden besluiten s || (art2_74b_lid3_bevelPlicht besluiten s bevelVan && !opgevolgd)
@@ -150,6 +160,7 @@ example :
 /-! ## APV 2:74c Verblijfsverbod drugsdealers -/
 
 /-- De feiten waarop de burgemeester een bevel van 2:74c baseert. -/
+@[artikel "2:74c"]
 structure Art2_74c_Situatie where
   plaats : H1.Plaats
   gebied : Locatie
@@ -166,18 +177,21 @@ structure Art2_74c_Situatie where
 
 /-- APV 2:74c lid 1: het gedrag in een gebied dat het college heeft aangewezen. Er is geen aanwijzing
 gevonden; `besluiten` is invoer. -/
+@[artikel "2:74c" 1]
 def art2_74c_gedraging (besluiten : List Aanwijzingsbesluit) (s : Art2_74c_Situatie) : Bool :=
   aangewezenDoor .college besluiten s.gebied s.dag && s.ernstigeOverlast &&
     decide (H1.art1_1_openbarePlaats s.plaats) && s.aannemelijkVerkoopdoel && s.waar.valtOnder &&
     s.antecedenten
 
 /-- Een gegeven bevel: de dag en de eerste dag waarop hij terug mag. -/
+@[artikel "2:74c"]
 structure Art2_74c_Bevel where
   dag : Dag
   tot : Dag
   deriving DecidableEq, Repr
 
 /-- APV 2:74c lid 1: het eerste bevel duurt precies drie maanden. -/
+@[artikel "2:74c" 1]
 def art2_74c_lid1_bevelMag (besluiten : List Aanwijzingsbesluit) (s : Art2_74c_Situatie)
     (tot : Dag) : Bool :=
   art2_74c_gedraging besluiten s && tot == Kalender.maandenLater s.dag 3
@@ -185,6 +199,7 @@ def art2_74c_lid1_bevelMag (besluiten : List Aanwijzingsbesluit) (s : Art2_74c_S
 /-- APV 2:74c lid 2: binnen een jaar na een bevel van lid 1 opnieuw; ten hoogste zes maanden.
 **Interpretatie:** lid 1 bevat geen bepaling die de betrokkene kan overtreden; "de in dat lid genoemde
 bepalingen overtreedt" is het gedrag van lid 1. -/
+@[artikel "2:74c" 2]
 def art2_74c_lid2_bevelMag (besluiten : List Aanwijzingsbesluit) (s : Art2_74c_Situatie)
     (eerder : Art2_74c_Bevel) (tot : Dag) : Bool :=
   art2_74c_gedraging besluiten s && decide (eerder.dag < s.dag) &&
@@ -193,6 +208,7 @@ def art2_74c_lid2_bevelMag (besluiten : List Aanwijzingsbesluit) (s : Art2_74c_S
 
 /-- APV 2:74c lid 3: wie een bevel heeft, mag tot het einde ervan niet in het gebied zijn.
 `vertrokken`: hij is na het bevel onmiddellijk weggegaan. -/
+@[artikel "2:74c" 3]
 def art2_74c_lid3_overtreding (b : Art2_74c_Bevel) (vertrokken : Bool) (inGebied : List Dag) : Bool :=
   !vertrokken || inGebied.any fun d => decide (b.dag < d) && decide (d < b.tot)
 

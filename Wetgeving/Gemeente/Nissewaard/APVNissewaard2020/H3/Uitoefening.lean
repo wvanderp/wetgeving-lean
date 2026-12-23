@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Tijd
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Begrippen
@@ -20,6 +21,7 @@ open Wetgeving.APVNissewaard2020
 open Wetgeving
 
 /-- 3:12 lid 1. Een vergunning kan een ruimer of beperkter sluitingsrooster vastleggen. -/
+@[artikel "3:12"]
 def art3_12_gesloten (tijd : Moment) (vergunningSluitingsrooster : Option (Moment → Bool)) :
     Bool :=
   match vergunningSluitingsrooster with
@@ -28,6 +30,7 @@ def art3_12_gesloten (tijd : Moment) (vergunningSluitingsrooster : Option (Momen
 
 /-- 3:12 lid 3: iemand die op dag `op` nog geen 18 is in een seksinrichting (3:2) toelaten of laten
 verblijven. -/
+@[artikel "3:12" 3]
 def art3_12_lid3_overtreding (r : Ruimte) (geboren op : Datum) (laatToe laatVerblijven : Bool) :
     Bool :=
   r.seksinrichting && !geboren.leeftijdBereikt op 18 && (laatToe || laatVerblijven)
@@ -46,6 +49,7 @@ example :
 example : art3_12_gesloten (.inPeilweek .maandag 1 0) none = true := by decide
 example : art3_12_gesloten (.inPeilweek .maandag 10 0) none = false := by decide
 
+@[artikel "3:13"]
 structure art3_13_Advertentie where
   /-- 3:2 "advertentie": commercieel, in een medium, en brengt een seksbedrijf of prostituee onder de
   aandacht van het publiek -/
@@ -62,10 +66,12 @@ structure art3_13_Advertentie where
 def art3_13_Advertentie.isAdvertentie (ad : art3_13_Advertentie) : Bool :=
   art3_2_advertentie ad.commercieel ad.inMedium ad.onderDeAandacht
 
+@[artikel "3:13"]
 def art3_13_a_overtreding (ad : art3_13_Advertentie) (telefoon nummer : Nat) : Bool :=
   ad.isAdvertentie && !(ad.telefoonnummers.contains telefoon &&
     ad.vergunningnummer == some nummer && ad.bedrijfsnaamVermeld)
 
+@[artikel "3:13"]
 def art3_13_b_overtreding (ad : art3_13_Advertentie) (telefoon : Nat) : Bool :=
   ad.isAdvertentie && ad.telefoonnummers.any (· != telefoon)
 
@@ -76,6 +82,7 @@ example :
     art3_13_a_overtreding advertentie 10 1 = false ∧ art3_13_b_overtreding advertentie 10 = true ∧
       art3_13_b_overtreding { advertentie with commercieel := false } 10 = false := by decide
 
+@[artikel "3:13"]
 def art3_13_c_overtreding (ad : art3_13_Advertentie) (a : Activiteit) : Bool :=
   ad.isAdvertentie && decide (art3_2_prostitutiebedrijf a) &&
     (ad.biedtOnveiligeSeksAan || ad.garandeertSoaVrij)
@@ -97,6 +104,7 @@ def Werkzame.strijdVreemdelingenwet (w : Werkzame) (op : Datum) : Bool :=
 
 /-- 3:14 lid 1: de exploitant laat een prostituee werken die nog geen 21 is (a) of in Nederland
 verblijft of werkt in strijd met de Vreemdelingenwet 2000 (b). -/
+@[artikel "3:14" 1]
 def art3_14_lid1_overtreding (laatWerken : Bool) (prostituee : Werkzame) (op : Datum) : Bool :=
   laatWerken && (!prostituee.geboren.leeftijdBereikt op 21 || prostituee.strijdVreemdelingenwet op)
 
@@ -112,12 +120,14 @@ example :
       peildatum = false := by decide
 
 /-- 3:15 lid 1 a–d. De waarden betreffen de beschrijving van maatregelen in het bedrijfsplan. -/
+@[artikel "3:15"]
 structure art3_15_Maatregelen where
   hygiëne : Bool
   gezondheidVeiligheidZelfbeschikkingProstituee : Bool
   gezondheidKlanten : Bool
   voorkomenStrafbareFeiten : Bool
 
+@[artikel "3:15" 1]
 def art3_15_lid1_voldoet (m : art3_15_Maatregelen) : Bool :=
   m.hygiëne && m.gezondheidVeiligheidZelfbeschikkingProstituee && m.gezondheidKlanten &&
     m.voorkomenStrafbareFeiten
@@ -126,6 +136,7 @@ def art3_15_lid1_voldoet (m : art3_15_Maatregelen) : Bool :=
 onder a en b. Bij een bedrijf zonder werkruimte worden locatiegebonden eisen naar toepasselijkheid
 beoordeeld. Onder a, c en j verwijst de APV naar eisen van buiten; daar staan de feiten waaraan die
 eisen toetsen. De andere onderdelen zijn eigen normen van de APV. -/
+@[artikel "3:15"]
 structure art3_15_Waarborgen where
   /-- a: hoe elke norm van de hygiënerichtlijn voor seksbedrijven is ingevuld. -/
   hygiëne : Bronnen.HygienerichtlijnSeksbedrijven.Norm → Bronnen.HygienerichtlijnSeksbedrijven.Invulling
@@ -157,21 +168,25 @@ structure art3_15_Waarborgen where
 
 /-- 3:15 lid 2 onder a: de algemene hygiëne-eisen in de branche, gelezen als de landelijke
 hygiënerichtlijn. -/
+@[artikel "3:15" 2]
 def art3_15_lid2_a (w : art3_15_Waarborgen) : Bool :=
   Bronnen.HygienerichtlijnSeksbedrijven.hygiëneVolgensRichtlijn w.hygiëne w.overigeHygiënenormenVoldoen
     w.hygiëneControleerbaar
 
 /-- 3:15 lid 2 onder c: steeds voldoende condooms met een geldige CE-markering. -/
+@[artikel "3:15" 2]
 def art3_15_lid2_c (w : art3_15_Waarborgen) : Bool :=
   VerordeningMedischeHulpmiddelen.voldoendeCondooms w.condooms w.condoomsNodig &&
     w.condoomsSteedsAangevuld
 
 /-- 3:15 lid 2 onder j: de professionele eisen aan elke beheerder. Voor bedrijfshulpverlening zijn dat
 de taken van art. 15 lid 2 Arbeidsomstandighedenwet. -/
+@[artikel "3:15" 2]
 def art3_15_lid2_j (w : art3_15_Waarborgen) : Bool :=
   w.beheerders.all Arbeidsomstandighedenwet.beheerderGeschiktVoorBhv &&
     w.eisenAgressiebeheersingEnScholing
 
+@[artikel "3:15" 2]
 def art3_15_lid2_voldoet (w : art3_15_Waarborgen) : Bool :=
   art3_15_lid2_a w &&
   w.gezondeVeiligeWerkmaatregelenInzichtelijkEnControleerbaar &&
@@ -184,10 +199,12 @@ def art3_15_lid2_voldoet (w : art3_15_Waarborgen) : Bool :=
   w.regelmatigeDwangcontroleEnInformatieHulpverlening && w.informatieOverHulpBijStoppen &&
   w.beperkingOverlastOmgeving
 
+@[artikel "3:15"]
 structure art3_15_Bedrijfsplan where
   maatregelen : art3_15_Maatregelen
   waarborgen : art3_15_Waarborgen
 
+@[artikel "3:15"]
 def art3_15_planVoldoet (plan : Option art3_15_Bedrijfsplan) : Bool :=
   plan.any fun p => art3_15_lid1_voldoet p.maatregelen && art3_15_lid2_voldoet p.waarborgen
 
@@ -232,32 +249,39 @@ example :
     met { p.waarborgen with beheerders := [⟨.zelfstandige, true, true, false⟩] } = false := by
   decide
 
+@[artikel "3:15" 3]
 def art3_15_lid3_nageleefd (a : Activiteit) (planBijAanvraagBeschikbaar : Bool) : Bool :=
   !decide (art3_2_prostitutiebedrijf a) || planBijAanvraagBeschikbaar
 
+@[artikel "3:15" 4]
 def art3_15_lid4_meldingNageleefd (wijzigingVoorgenomen onverwijldAanBevoegdOrgaanGemeld : Bool) :
     Bool :=
   !wijzigingVoorgenomen || onverwijldAanBevoegdOrgaanGemeld
 
+@[artikel "3:15" 4]
 def art3_15_lid4_wijzigingOnderdeel (gewijzigdPlan : art3_15_Bedrijfsplan)
     (doorBevoegdOrgaanGoedgekeurd : Bool) : Bool :=
   doorBevoegdOrgaanGoedgekeurd && art3_15_planVoldoet (some gewijzigdPlan)
 
+@[artikel "3:15" 5]
 def art3_15_lid5_nageleefd (werkzameProstituee rechtenOpSchrift
     uitgereiktInBegrijpelijkeTaal : Bool) : Bool :=
   !werkzameProstituee || (rechtenOpSchrift && uitgereiktInBegrijpelijkeTaal)
 
 /-- 3:15 lid 6. `inrichting`: het adres van de seksinrichting van het bedrijf (3:8 lid 1); een
 escortbedrijf zonder inrichting hoeft niets bekend te maken. -/
+@[artikel "3:15" 6]
 def art3_15_lid6_nageleefd (inrichting : Option Nat) (zichtbaarVoorKlant
     alleWeigeringsrechtenVermeld : Bool) (aantalVerschillendeTalen : Nat) : Bool :=
   inrichting.isNone ||
     (zichtbaarVoorKlant && alleWeigeringsrechtenVermeld && decide (2 ≤ aantalVerschillendeTalen))
 
+@[artikel "3:17" 1]
 def art3_17_lid1_overtreding (daadwerkelijkUitgeoefend exploitantAanwezig beheerderAanwezig :
     Bool) : Bool :=
   daadwerkelijkUitgeoefend && !(exploitantAanwezig || beheerderAanwezig)
 
+@[artikel "3:17"]
 structure art3_17_Administratie where
   deugdelijk : Bool
   actueleWerkzameProstituees : Bool
@@ -265,11 +289,13 @@ structure art3_17_Administratie where
   actueleZelfredzaamheidsdocumentatiePerProstituee : Bool
   actueleBeheerdersroosters : Bool
 
+@[artikel "3:17" 2]
 def art3_17_lid2_b_nageleefd (a : art3_17_Administratie) : Bool :=
   a.deugdelijk && a.actueleWerkzameProstituees && a.actueleVerhuur &&
     a.actueleZelfredzaamheidsdocumentatiePerProstituee && a.actueleBeheerdersroosters
 
 /-- Een stuk uit de bedrijfsadministratie, met de feiten voor de wettelijke bewaartermijnen. -/
+@[artikel "3:17"]
 structure art3_17_Stuk where
   /-- Wie de administratie voert, voor art. 2:10 en 3:15i BW. -/
   burgerlijk : BurgerlijkWetboek.Administratieplichtige := .bedrijfOfBeroep
@@ -296,6 +322,7 @@ def art3_17_Stuk.bewaringNageleefd (s : art3_17_Stuk) (op : Datum) : Bool :=
 
 /-- 3:17 lid 2 onder c: "met inachtneming van de wettelijke termijnen" bewaard en steeds beschikbaar
 voor toezichthouders. -/
+@[artikel "3:17" 2]
 def art3_17_lid2_c_nageleefd (stukken : List art3_17_Stuk) (op : Datum)
     (steedsBeschikbaarVoorToezicht : Bool) : Bool :=
   stukken.all (·.bewaringNageleefd op) && steedsBeschikbaarVoorToezicht
@@ -311,6 +338,7 @@ example :
   decide +kernel
 
 /-- Van wie een medewerker komt die voorlichting wil geven. -/
+@[artikel "3:17"]
 inductive art3_17_Instelling where
   | ggd
   /-- Een andere instelling, met een volgnummer. -/
@@ -320,6 +348,7 @@ inductive art3_17_Instelling where
 /-- 3:17 lid 2 onder d. `aangewezen` is het besluit van de burgemeester of het college dat
 instellingen aanwijst; er is geen besluit gevonden
 (`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk3.grondslagen`). De GGD hoeft niet te zijn aangewezen. -/
+@[artikel "3:17" 2]
 def art3_17_lid2_d_nageleefd (aangewezen : List Nat) (instelling : Option art3_17_Instelling)
     (ruimte : Ruimte) (voorlichtingPreventieOfVerspreiding toegelaten : Bool) : Bool :=
   let bevoegd := instelling.any fun
@@ -336,12 +365,14 @@ example :
     weigert [1] (.anders 1) voorbeeldRuimte = false ∧
     weigert [] .ggd { voorbeeldRuimte with publiekToegankelijk := false } = true := by decide
 
+@[artikel "3:17" 2]
 def art3_17_lid2_e_nageleefd (signaalMensenhandelDwangOfUitbuiting onverwijldBijPolitieGemeld :
     Bool) : Bool :=
   !signaalMensenhandelDwangOfUitbuiting || onverwijldBijPolitieGemeld
 
 /-- 3:17 lid 2 onder f: een voorgenomen periode zonder gebruik, van `van` tot `tot`, van ten minste
 één (kalender)maand wordt gemeld. -/
+@[artikel "3:17" 2]
 def art3_17_lid2_f_nageleefd (nietGebruik : Option (Datum × Datum))
     (onverwijldAanBevoegdOrgaanGemeld redenVermeld verwachteDuurVermeld : Bool) : Bool :=
   !nietGebruik.any (fun (van, tot) => decide ((van.plusMaanden 1).nr ≤ tot.nr)) ||
@@ -355,6 +386,7 @@ example :
 
 /-- De feiten over een prostitutiebedrijf voor de zorgplichten van 3:17 lid 2. Voor d, e en f per
 bezoek, signaal en periode. -/
+@[artikel "3:17"]
 structure art3_17_Feiten where
   eigenWerktijdenRedelijkerwijsMogelijk : Bool
   administratie : art3_17_Administratie
@@ -372,6 +404,7 @@ structure art3_17_Feiten where
   nodigeVoorGoedeGangVanZaken : Bool
 
 /-- Zorgplichten 3:17 lid 2 a–g op dag `op`. -/
+@[artikel "3:17" 2]
 def art3_17_lid2_nageleefd (f : art3_17_Feiten) (op : Datum) : Bool :=
   f.eigenWerktijdenRedelijkerwijsMogelijk && art3_17_lid2_b_nageleefd f.administratie &&
     art3_17_lid2_c_nageleefd f.stukken op f.steedsBeschikbaarVoorToezicht &&
@@ -383,6 +416,7 @@ def art3_17_lid2_nageleefd (f : art3_17_Feiten) (op : Datum) : Bool :=
     f.nodigeVoorGoedeGangVanZaken
 
 /-- Een gedraging van een prostituee, met de feiten voor 3:18. -/
+@[artikel "3:18"]
 structure art3_18_Gedraging where
   /-- a: de plaats waar de klanten zijn -/
   plaatsVanKlanten : H1.Plaats := {}
@@ -395,14 +429,17 @@ structure art3_18_Gedraging where
   achterRaamOfInToegangSeksinrichting : Bool := false
 
 /-- 3:18 onder a: de plaats van de klanten is een openbare plaats (APV 1:1). -/
+@[artikel "3:18"]
 def art3_18_a_overtreding (g : art3_18_Gedraging) : Bool :=
   g.vanuitGebouwOfToegang && g.steltZichBeschikbaar &&
     decide (H1.art1_1_openbarePlaats g.plaatsVanKlanten)
 
+@[artikel "3:18"]
 def art3_18_b_overtreding (g : art3_18_Gedraging) : Bool :=
   g.bejegentHinderlijk || g.dringtZichOp ||
     (g.vrijwelOfGeheelOngekleed && g.achterRaamOfInToegangSeksinrichting)
 
+@[artikel "3:18"]
 def art3_18_overtreding (g : art3_18_Gedraging) : Bool :=
   art3_18_a_overtreding g || art3_18_b_overtreding g
 
@@ -414,6 +451,7 @@ example :
     art3_18_overtreding g = true ∧ art3_18_overtreding { g with plaatsVanKlanten := {} } = false := by
   decide
 
+@[artikel "3:22"]
 inductive art3_22_Handeling where
   | tentoonstellen | aanbieden | aanbrengen
 
@@ -442,6 +480,7 @@ Lid 2 zondert uit wat dient "tot het openbaren van gedachten en gevoelens, bedoe
 eerste lid, van de Grondwet": een uiting door de drukpers die geen handelsreclame is
 (`Wetgeving.Grondwet.art7_lid1_drukpers`). De kwalificatie van het materiaal als uiting is
 invoer. -/
+@[artikel "3:22"]
 def art3_22_overtreding {Persoon Zaak : Type} (zeggenschap : List (H1.Zeggenschap Persoon Zaak))
     (persoon : Persoon) (onroerendeZaak : Zaak) (_handeling : art3_22_Handeling)
     (inOfOpZaak openlijk erotischPornografischMateriaal : Bool) (bekendgemaakt : Option Dag)

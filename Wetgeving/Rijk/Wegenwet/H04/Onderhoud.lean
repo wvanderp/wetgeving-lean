@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Wegenwet.H02.Openbaarheid
 
 /-!
@@ -35,6 +36,7 @@ structure Verkeer where
   deriving DecidableEq, Repr
 
 /-- Art. 14 lid 1 en 2: rechthebbende en onderhoudplichtige moeten het verkeer dulden. -/
+@[artikel "14" 1]
 def art14_lid1_lid2_dulden (w : Weg) (v : Verkeer) : Bool :=
   openbareWeg w && (if v.opBerm then v.gebillijkt else !v.buitenBeperking)
 
@@ -57,6 +59,7 @@ inductive Werk where
   deriving DecidableEq, Repr
 
 /-- Art. 14 lid 3: werken die rechthebbende en onderhoudplichtige moeten dulden. -/
+@[artikel "14" 3]
 def art14_lid3_dulden (w : Weg) (k : Werk) : Bool := openbareWeg w && k != .ander
 
 /-! ## Art. 15–17: onderhoudsplicht en zorgplicht -/
@@ -78,6 +81,7 @@ structure Onderhoud where
 
 /-- Art. 15 lid 1 en 2 en art. 50: het openbare lichaam moet de weg onderhouden, omdat het die
 tot openbare weg heeft bestemd, tien jaar heeft onderhouden of als zodanig op de legger staat. -/
+@[artikel "15"]
 def art15_onderhoudsplichtig (w : Weg) (o : Onderhoud) (l : Lichaam) : Bool :=
   openbareWeg w &&
     (w.bestemming.any (fun b => b.door == some l && art5_geldig b) ||
@@ -86,11 +90,13 @@ def art15_onderhoudsplichtig (w : Weg) (o : Onderhoud) (l : Lichaam) : Bool :=
 
 /-- Art. 17: het waterschap zorgt voor de goede staat van de wegen die het onderhoudt of waarop
 het heeft toe te zien. -/
+@[artikel "17"]
 def art17_zorgWaterschap (w : Weg) (o : Onderhoud) : Bool :=
   openbareWeg w && (o.onderhoudenDoor == some .waterschap || o.toezichtWaterschap)
 
 /-- Art. 16: de gemeente zorgt voor de goede staat van alle andere wegen op haar gebied, behalve
 die van Rijk of provincie, die van art. 17 en wegen waarop een ander tol heft. -/
+@[artikel "16"]
 def art16_zorgGemeente (w : Weg) (o : Onderhoud) : Bool :=
   openbareWeg w && o.onderhoudenDoor != some .rijk && o.onderhoudenDoor != some .provincie &&
     !art17_zorgWaterschap w o && !o.tolDoorAnder
@@ -102,6 +108,7 @@ theorem art16_art17_nietBeide (w : Weg) (o : Onderhoud) :
   cases art17_zorgWaterschap w o <;> simp
 
 /-- Heeft dit lichaam volgens art. 15–17 of 50 een taak bij het onderhoud van de weg? -/
+@[artikel "15"]
 def art15_art17_onderhoudstaak (w : Weg) (o : Onderhoud) (l : Lichaam) : Bool :=
   art15_onderhoudsplichtig w o l ||
     (l == .gemeente && art16_zorgGemeente w o) || (l == .waterschap && art17_zorgWaterschap w o)
@@ -121,6 +128,7 @@ structure Wegwerk where
 
 /-- De Wegenwet voorziet in het werk aan de weg (APV 2:11 lid 3). Zie de moduledoc voor de
 interpretatie. -/
+@[artikel "14"]
 def art14_art17_voorziet (f : Wegwerk) : Bool :=
   art14_lid3_dulden f.weg f.werk &&
     (f.werk != .onderhoudOfVerbetering ||

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H03.MilieubelastendeActiviteiten
 
@@ -15,6 +16,7 @@ namespace Wetgeving.BesluitActiviteitenLeefomgeving
 
 /-- Art. 2.2 lid 1: oogmerken van de regels over milieubelastende activiteiten, voor zover van
 belang voor de APV. -/
+@[artikel "2.2" 1]
 inductive Oogmerk where
   /-- Onder a. -/
   | veiligheid
@@ -31,16 +33,19 @@ inductive Oogmerk where
   deriving DecidableEq, Repr
 
 /-- Art. 2.2 lid 1. -/
+@[artikel "2.2" 1]
 def art2_2_oogmerk : Oogmerk → Bool
   | .uiterlijkAanzien => false
   | _ => true
 
 /-- Art. 2.11 lid 1: overtreding van de specifieke zorgplicht bij een aangewezen activiteit. -/
+@[artikel "2.11" 1]
 def art2_11_overtreding (mba : MbaFeiten) (z : Omgevingswet.Art1_7_Feiten) : Bool :=
   art2_1_aangewezen mba && !(Omgevingswet.art1_7_nageleefd { z with specifiekeRegels := false })
 
 /-- Art. 2.1, 2.2 en 2.11: het Bal voorziet in de situatie, gezien het belang waarop de
 APV-bepaling ziet. -/
+@[artikel "2.11"]
 def art2_11_voorziet (mba : MbaFeiten) (belang : Oogmerk) : Bool :=
   art2_1_aangewezen mba && art2_2_oogmerk belang
 

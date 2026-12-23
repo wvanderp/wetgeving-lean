@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Grondwet.H01.Grondrechten
 
 /-!
@@ -12,6 +13,7 @@ namespace Wetgeving.WetOpenbareManifestaties
 gebruik openstaat voor het publiek, "met uitzondering van gebouwen en besloten plaatsen als
 bedoeld in artikel 6, tweede lid, van de Grondwet" (lid 2). De uitzondering gebruikt
 `Grondwet.art6_lid2_gebouwOfBeslotenPlaats`. -/
+@[artikel "1"]
 def art1_openbarePlaats (openKrachtensBestemmingOfVastGebruik : Bool)
     (plaats : Grondwet.Art6_Plaats) : Prop :=
   openKrachtensBestemmingOfVastGebruik = true ∧

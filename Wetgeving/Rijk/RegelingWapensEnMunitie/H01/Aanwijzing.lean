@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Regeling wapens en munitie, art. 2 en 3: messen en aangewezen voorwerpen
 
@@ -42,32 +43,40 @@ structure Mes where
   deriving DecidableEq, Repr
 
 /-- Art. 2 lid 1 onder a. -/
+@[artikel "2" 1]
 def art2_lid1_a_stiletto (m : Mes) : Bool := m.opvouwbaar && m.opening == .drukknopZijdelings
 
 /-- Art. 2 lid 1 onder b. -/
+@[artikel "2" 1]
 def art2_lid1_b_valmes (m : Mes) : Bool := m.opening == .rechtstandig
 
 /-- Art. 2 lid 1 onder c. -/
+@[artikel "2" 1]
 def art2_lid1_c_vlindermes (m : Mes) : Bool := m.opening == .gedeeldHeft
 
 /-- Art. 2 lid 1 onder d. -/
+@[artikel "2" 1]
 def art2_lid1_d_vilmes (m : Mes) : Bool := m.heftHaaksInPalm
 
 /-- Art. 2 lid 1 onder e. -/
+@[artikel "2" 1]
 def art2_lid1_e_ballistischMes (m : Mes) : Bool := m.opening == .gedrevenUitCilinder
 
 /-- Art. 2 lid 1 onder g: een ploertendoder is een verende of uitschuifbare staaf met een
 verzwaard uiteinde. -/
+@[artikel "2" 1]
 def art2_lid1_g_ploertendoder (verendOfUitschuifbaar verzwaardUiteinde : Bool) : Bool :=
   verendOfUitschuifbaar && verzwaardUiteinde
 
 /-- Art. 2 lid 2: geen wurgstok is een voorwerp voor de serieuze beoefening van vechtsport in
 verenigingsverband dat naar constructie of materiaal niet bestemd is om ernstig letsel toe te
 brengen. -/
+@[artikel "2" 2]
 def art2_lid2_wurgstok (verenigingsvechtsport nietVoorErnstigLetsel : Bool) : Bool :=
   !(verenigingsvechtsport && nietVoorErnstigLetsel)
 
 /-- Kenmerken voor art. 3. -/
+@[artikel "3"]
 structure Art3_Kenmerken where
   /-- a: sprekende gelijkenis in vorm en afmetingen met een vuurwapen of een voor ontploffing
   bestemd voorwerp. -/
@@ -90,6 +99,7 @@ structure Art3_Kenmerken where
 
 /-- **Art. 3**: aangewezen als voorwerp van categorie I onder 7°. Onderdeel d (stiletto, valmes of
 vlindermes met stootplaat) volgt uit het mes. -/
+@[artikel "3"]
 def art3_aangewezen (k : Art3_Kenmerken) (mes : Option Mes) : Bool :=
   ((k.lijktOpVuurwapenOfExplosief || k.opLijstBijlageI) && !k.speelgoedRichtlijn) ||
     k.verborgenLuchtwapen ||

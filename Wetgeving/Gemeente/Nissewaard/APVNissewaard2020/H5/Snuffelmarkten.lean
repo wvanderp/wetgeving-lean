@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Evenement
 import Wetgeving.Gemeente.Nissewaard.OmgevingsplanNissewaard.H22.Plan
 
@@ -24,6 +25,7 @@ open Wetgeving.APVNissewaard2020
 /-! ## APV 5:23 Organiseren van een snuffelmarkt -/
 
 /-- APV 5:23 lid 1: de burgemeester beslist op de vergunningaanvraag. -/
+@[artikel "5:23" 1]
 def art5_23_lid1_vergunningorgaan : Bestuursorgaan := .burgemeester
 
 /-- Hoe de ruimte van de markt wordt gebruikt (5:23 lid 2). -/
@@ -38,10 +40,12 @@ structure Marktruimte where
 
 /-- APV 5:23 lid 2: het verbod geldt niet voor ruimten die (nagenoeg) geheel en voortdurend als
 winkel in de zin van de Winkeltijdenwet in gebruik zijn. -/
+@[artikel "5:23" 2]
 def art5_23_lid2_uitgezonderd (r : Marktruimte) : Bool :=
   Wetgeving.Winkeltijdenwet.voortdurendWinkelruimte r.ruimte r.nagenoegGeheelAlsWinkel r.voortdurend
 
 /-- APV 5:23 lid 1 en 2: op dag `op` organiseren zonder vergunning van de burgemeester. -/
+@[artikel "5:23"]
 def art5_23_overtreding (op : Datum) (a : H2.Art2_24_Activiteit) (r : Marktruimte)
     (organiseert vergunning : Bool) : Bool :=
   organiseert && art5_22_snuffelmarkt op a && !art5_23_lid2_uitgezonderd r && !vergunning
@@ -49,15 +53,18 @@ def art5_23_overtreding (op : Datum) (a : H2.Art2_24_Activiteit) (r : Marktruimt
 /-- APV 5:23 lid 3: de burgemeester weigert de vergunning bij strijd met het omgevingsplan
 (dwingend). `d` is het deel van het plan dat per perceel verschilt en in het Omgevingsloket staat;
 de rijksregels zitten al in het plan. Verdere weigeringsgronden volgen uit art. 1:8. -/
+@[artikel "5:23" 3]
 def art5_23_lid3_moetWeigeren (d : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Locatie)
     (dag : Dag) (l : Locatie) : Bool :=
   Wetgeving.OmgevingsplanNissewaard.strijdMetOmgevingsplan d dag l
     { gebruik := .snuffelmarkt, feiten := { plaats := .bouwwerk } }
 
 /-- APV 5:23 zwijgt over paragraaf 4.1.3.3 Awb. -/
+@[artikel "5:23"]
 def art5_23_fictie := fictieBijZwijgen
 
 /-- Een sporthal: publiek toegankelijk, maar er worden gewoonlijk geen goederen verkocht. -/
+@[artikel "5:23"]
 def art5_23_voorbeeldRuimte : Marktruimte := { ruimte := ⟨true, true, false⟩ }
 
 /-- Zonder vergunning mag de markt niet in de sporthal. Als braderie valt zij niet onder 5:23 (wel onder

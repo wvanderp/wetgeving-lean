@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -52,12 +53,14 @@ inductive Document where
 /-- Art. 1 lid 1 onder 4°. De voorwaarde van woonplaats, de maatregel en de ontzegging leest
 het model bij alle rijbewijzen; de tekst laat open of zij alleen op buitenlandse rijbewijzen
 slaat. -/
+@[artikel "1" 1]
 def art1_lid1_4_rijbewijs (r : Rijbewijs) : Bool :=
   (r.nederlands || (r.andereEerStaat && r.houderWoontInNederland)) && r.geldig &&
     !r.administratieveMaatregel && !r.rijontzegging && r.pasfoto
 
 /-- Art. 1: is dit een document waarmee de identiteit kan worden vastgesteld ("identiteitsbewijs
 als bedoeld in artikel 1")? Lid 1 onder 1° noemt alle reisdocumenten behalve onder f. -/
+@[artikel "1"]
 def art1_identiteitsbewijs : Document → Bool
   | .reisdocument r geldig => geldig && r != .nooddocument
   | .identiteitskaart geldig => geldig
@@ -69,6 +72,7 @@ def art1_identiteitsbewijs : Document → Bool
 
 /-- Art. 2: vanaf veertien jaar geldt de toonplicht, na een vordering van een bevoegde
 politieambtenaar, een ambtenaar van een bijzondere opsporingsdienst of een toezichthouder. -/
+@[artikel "2"]
 def art2_toonplicht (geboren op : Datum) (vorderingDoorBevoegde : Bool) : Bool :=
   vorderingDoorBevoegde && geboren.leeftijdBereikt op 14
 

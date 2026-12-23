@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H07.Ligplaats
 
@@ -308,6 +309,7 @@ theorem bijlagen_spelling :
 /-! ## Art. 9.01 en 9.02 -/
 
 /-- Art. 9.01: waar hoofdstuk 9 geldt. -/
+@[artikel "9.01"]
 structure Vaarwegligging where
   /-- Een vaarweg onder art. 2 lid 1 of 3 van het Vaststellingsbesluit, in beheer bij het Rijk. -/
   rijksvaarweg : Bool
@@ -317,17 +319,20 @@ structure Vaarwegligging where
 
 def Vaarwegligging.in_ (l : Vaarwegligging) (b : String) : Bool := l.bijlagen.contains b
 
+@[artikel "9.01"]
 def art9_01_vanToepassing (l : Vaarwegligging) : Bool := l.rijksvaarweg || l.in_ "10"
 
 /-- Art. 9.02 lid 1: houdt zich aan de grootste lengte, breedte en diepgang van de ministeriële
 regeling. Lid 2: een vergunning voor een bijzonder transport die de afmetingen op de route
 meeneemt, telt als voldoen. Lid 3: ontheffing. -/
+@[artikel "9.02" 1]
 def art9_02_nageleefd (binnenMaten vergunningBijzonderTransport ontheffing : Bool) : Bool :=
   binnenMaten || vergunningBijzonderTransport || ontheffing
 
 /-! ## Art. 9.03: ligplaats nemen -/
 
 /-- Art. 9.03 lid 3: termijnen in uren voor vlucht-, overnachtings- en werkhavens. -/
+@[artikel "9.03" 3]
 structure Verblijf where
   /-- Begin en einde in uren. -/
   begin : Nat
@@ -336,11 +341,13 @@ structure Verblijf where
 
 /-- Art. 9.03 lid 3: verplaatsen over minder dan 500 m beëindigt het ligplaats nemen niet. Twee
 verblijven gelden als één als de verplaatsing korter is dan 500 m. -/
+@[artikel "9.03" 3]
 def art9_03_lid3_samenvoegen (a b : Verblijf) (verplaatsing : Meter) : Option Verblijf :=
   if verplaatsing < 500 then some ⟨a.begin, b.einde⟩ else none
 
 /-- Art. 9.03 lid 3 onder a: niet langer dan drie achtereenvolgende dagen (72 uur). Onder b: niet
 binnen twaalf uur daarna opnieuw. Behoudens toestemming. -/
+@[artikel "9.03" 3]
 def art9_03_lid3_overtreding (eerste : Verblijf) (tweede : Option Verblijf) (toestemming : Bool) :
     Bool :=
   !toestemming &&
@@ -358,6 +365,7 @@ example :
 /-- Art. 9.03 lid 1, 5 en 6: ligplaats nemen (ankeren en meren) op een vaarweg van bijlage 14
 onder a. Lid 5: niet voor een klein schip op een veilige plaats buiten het vaarwater voor de
 doorgaande scheepvaart, op de vaarwegen van bijlage 14 onder b. Lid 6: ontheffing. -/
+@[artikel "9.03" 1]
 def art9_03_lid1_overtreding (l : Vaarwegligging) (klein veiligBuitenVaarwater ontheffing : Bool) :
     Bool :=
   art9_01_vanToepassing l && l.in_ "14a" && !ontheffing &&
@@ -373,10 +381,12 @@ theorem art9_03_oudeMaasKleinSchip :
 /-- Art. 9.03 lid 2: waar ligplaats nemen mag, geen herstelwerkzaamheden en geen laden, lossen of
 ontgassen zonder toestemming. Lid 4: een groot duwstel (art. 9.06 lid 1) alleen samenstellen of
 ontkoppelen op aangewezen plaatsen. -/
+@[artikel "9.03" 2]
 inductive Art9_03_Handeling where
   | herstel | laden | lossen | ontgassen
   deriving DecidableEq, Repr
 
+@[artikel "9.03" 2]
 def art9_03_lid2_overtreding (_ : Art9_03_Handeling) (toestemming : Bool) : Bool := !toestemming
 
 /-! ## Art. 9.04 en 9.05: kleine schepen en zeilplanken -/
@@ -385,6 +395,7 @@ def art9_03_lid2_overtreding (_ : Art9_03_Handeling) (toestemming : Bool) : Bool
 met een motor die direct gereed is en ten minste 6 km per uur ten opzichte van het water kan
 handhaven. Lid 4: niet voor een schip dat door spierkracht wordt voortbewogen (behalve ten
 westen van de sluizen van IJmuiden, waar lid 5 ontheffing toelaat). -/
+@[artikel "9.04" 1]
 def art9_04_lid1_overtreding (l : Vaarwegligging) (v : Vaartuig) (motorGereed : Bool)
     (handhaafbareSnelheid : MPerUur) (westIJmuiden ontheffing : Bool) : Bool :=
   art9_01_vanToepassing l && l.in_ "15a" && art1_01_A4_kleinSchip v &&
@@ -401,9 +412,11 @@ example : art9_04_lid1_overtreding ⟨true, ["15a"]⟩
 Neder-Rijn en Pannerdensch Kanaal, houdt een klein schip zo veel mogelijk stuurboord. Lid 3: niet
 opkruisen. Lid 6: op bijlage 15 onder b een radarreflector bij slecht zicht (varend of geankerd).
 -/
+@[artikel "9.04" 2]
 def art9_04_lid2_stuurboordPlicht (l : Vaarwegligging) (rivierUitgezonderd : Bool) : Bool :=
   l.in_ "15a" && !rivierUitgezonderd
 
+@[artikel "9.04" 6]
 def art9_04_lid6_radarreflectorVereist (l : Vaarwegligging) (klein slechtZicht : Bool)
     (t : Toestand) : Bool :=
   l.in_ "15b" && klein && slechtZicht && (t == .varend || t == .tenAnker)
@@ -413,6 +426,7 @@ def art9_04_lid6_radarreflectorVereist (l : Vaarwegligging) (klein slechtZicht :
 bijlage 15). Lid 2: varen met een door een vlieger voortbewogen plank of klein schip
 (kitesurfen) is verboden; lid 3: behalve overdag op door de bevoegde autoriteit aangewezen
 vaarwegen. -/
+@[artikel "9.05" 1]
 def art9_05_overtreding (l : Vaarwegligging) (zeilplank opDoorgaandeVaart vlieger
     aangewezenVoorVlieger overdag : Bool) : Bool :=
   art9_01_vanToepassing l &&
@@ -429,6 +443,7 @@ theorem art9_05_kitesurfenRijkswater :
 
 /-- Art. 9.06 lid 1 onder a–e: grote duwstellen en gekoppelde samenstellen (meer dan 193 m lang
 of 22,90 m breed) op de vaarwegen van bijlage 17 onder a. -/
+@[artikel "9.06" 1]
 structure Art9_06_Lid1 where
   /-- a: de maten, formatie en belading staan in het certificaat van onderzoek. -/
   inCertificaat : Bool
@@ -444,12 +459,14 @@ structure Art9_06_Lid1 where
   adnLading : Bool
   deriving DecidableEq, Repr
 
+@[artikel "9.06" 1]
 def art9_06_lid1_toegestaan (f : Art9_06_Lid1) : Bool :=
   f.inCertificaat && decide (f.duwbakken ≤ 6) && decide (f.diepeBakkenInAfvaart ≤ 4) &&
     f.kopbesturing && decide (850 ≤ f.lobith ∧ f.lobith ≤ 1350) && !f.adnLading
 
 /-- Art. 9.06 lid 4–7: de lengte (cm) waarboven een kopbesturing vanuit de stuurhut nodig is,
 per onderdeel van bijlage 17. Lid 5 (onder d) geldt alleen voor duwstellen van 137 tot 193 m. -/
+@[artikel "9.06"]
 def art9_06_kopbesturingVanaf : String → Option Cm
   | "17c" => some 9000
   | "17d" => some 13700
@@ -459,6 +476,7 @@ def art9_06_kopbesturingVanaf : String → Option Cm
 
 /-- Art. 9.06 lid 8: de boegschroef van de duwboot telt als kopbesturing als zij op ten hoogste 45%
 van de lengte vanaf de kop zit. -/
+@[artikel "9.06" 8]
 def art9_06_lid8_boegschroefTelt (afstandVanKop lengte : Cm) : Bool :=
   decide (100 * afstandVanKop ≤ 45 * lengte)
 
@@ -468,6 +486,7 @@ def art9_06_lid8_boegschroefTelt (afstandVanKop lengte : Cm) : Bool :=
 bijzondere transporten en drijvende inrichtingen en voorwerpen; kleine schepen met gevaarlijke of
 schadelijke stoffen (richtlijn 2002/59/EG art. 3 onder g en h); niet wie zich al op grond van het
 Besluit meldingsformaliteiten moet melden. -/
+@[artikel "9.07"]
 def art9_07_meldplicht (grootAangewezen bijzonderTransport drijvend kleinMetGevaarlijkeStof
     alGemeld : Bool) : Bool :=
   (grootAangewezen || bijzonderTransport || drijvend || kleinMetGevaarlijkeStof) && !alGemeld
@@ -475,12 +494,14 @@ def art9_07_meldplicht (grootAangewezen bijzonderTransport drijvend kleinMetGeva
 /-- Art. 9.07 lid 2 en 4: uitluisteren en zo nodig communiceren op het aangewezen kanaal op de
 vaarwegen van bijlage 9 en 10: grote schepen van lid 1, en kleine schepen met de stoffen van lid 3
 of met een marifoon. -/
+@[artikel "9.07"]
 def art9_07_uitluisterplicht (l : Vaarwegligging) (grootAangewezen kleinMetStof
     kleinMetMarifoon : Bool) : Bool :=
   (l.in_ "9" || l.in_ "10") && (grootAangewezen || kleinMetStof || kleinMetMarifoon)
 
 /-- Art. 9.08: varend brandstof afleveren is op de vaarwegen van bijlage 18 verboden, behalve met
 toestemming. -/
+@[artikel "9.08"]
 def art9_08_overtreding (l : Vaarwegligging) (varendAfleveren toestemming : Bool) : Bool :=
   l.in_ "18" && varendAfleveren && !toestemming
 

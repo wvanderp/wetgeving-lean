@@ -1,0 +1,25 @@
+name: Controle
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bouw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          test: false
+          lint: false
+      - name: Opzet van het project
+        run: lake exe wetgeving controleer
+      - name: AFHANKELIJKHEDEN.md is bijgewerkt
+        run: lake exe wetgeving kaart --check
+      - name: Geen onbewezen stellingen
+        run: "! grep -rnE '^[^-]*\\b(sorry|native_decide)\\b|^axiom ' Basis Bronnen Wetgeving --include='*.lean'"

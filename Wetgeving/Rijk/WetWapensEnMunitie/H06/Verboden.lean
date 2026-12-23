@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetWapensEnMunitie.H01.Wapens
 
 /-!
@@ -49,25 +50,30 @@ structure Situatie where
   deriving DecidableEq, Repr
 
 /-- Art. 1 onder 9°: vervoer van een wapen. -/
+@[artikel "1"]
 def art1_9_vervoer (s : Situatie) : Bool :=
   art2_wapen s.voorwerp && s.publiekToegankelijk && s.verpakt
 
 /-- Art. 1 onder 10°: dragen van een wapen. -/
+@[artikel "1"]
 def art1_10_dragen (s : Situatie) : Bool :=
   art2_wapen s.voorwerp && s.publiekToegankelijk && !s.verpakt
 
 private def cat (s : Situatie) (c : Categorie) : Bool := art2_inCategorie s.voorwerp c
 
 /-- Art. 13 lid 1: een wapen van categorie I voorhanden hebben, dragen of vervoeren. -/
+@[artikel "13" 1]
 def art13_lid1_verboden (s : Situatie) : Bool := cat s .i && !s.bevoegdheid.ontheffingI
 
 /-- Art. 26 lid 1 en 2: een wapen van categorie II of III voorhanden hebben. Verlof (art. 28 lid 1)
 en jachtgeweervergunning gelden alleen voor categorie III. -/
+@[artikel "26" 1]
 def art26_lid1_verboden (s : Situatie) : Bool :=
   cat s .ii || (cat s .iii && !s.bevoegdheid.verlofVoorhanden && !s.bevoegdheid.jachtgeweervergunning)
 
 /-- Art. 26 lid 5: een wapen van categorie IV voorhanden hebben onder de achttien jaar. (De
 vrijstelling voor verenigingssport, art. 26 van de regeling, volgt `art28_sport`.) -/
+@[artikel "26" 5]
 def art26_lid5_verboden (s : Situatie) : Bool :=
   cat s .iv && decide (s.leeftijd < 18) && s.bevoegdheid.draagvrijstelling != some .art28_sport
 
@@ -84,6 +90,7 @@ def draagvrijstelling_geldt (d : Draagvrijstelling) (v : Voorwerp) : Bool :=
   | .art32_studentenweerbaarheid => art2_inCategorie v .iii || iv.contains 2
 
 /-- Art. 27: een wapen van categorie II, III of IV dragen. -/
+@[artikel "27" 1]
 def art27_lid1_verboden (s : Situatie) : Bool :=
   art1_10_dragen s && (cat s .ii || cat s .iii || cat s .iv) &&
     !(s.bevoegdheid.verlofDragen && !cat s .ii) &&
@@ -91,6 +98,7 @@ def art27_lid1_verboden (s : Situatie) : Bool :=
     !(s.bevoegdheid.draagvrijstelling.any (draagvrijstelling_geldt · s.voorwerp) && !cat s .ii)
 
 /-- Art. 22 lid 1: een wapen van categorie II of III vervoeren zonder vergunning of verlof. -/
+@[artikel "22" 1]
 def art22_lid1_verboden (s : Situatie) : Bool :=
   art1_9_vervoer s && (cat s .ii || cat s .iii) && !s.bevoegdheid.vervoerToegestaan
 

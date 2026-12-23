@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Inschrijving
 
 /-!
@@ -18,6 +19,7 @@ namespace Wetgeving.WetBasisregistratiePersonen
 /-! ## § 5. Art. 2.38–2.52: de verplichtingen van de burger -/
 
 /-- Art. 2.38 lid 6: aangifte van verblijf en adres blijft achterwege. -/
+@[artikel "2.38" 6]
 structure Art2_38_Uitzondering where
   /-- a: verblijf begint door geboorte en inschrijving volgt op de geboorteakte (art. 2.3). -/
   geboorteMetAkte : Bool := false
@@ -31,6 +33,7 @@ def Art2_38_Uitzondering.geldt (u : Art2_38_Uitzondering) : Bool :=
   u.geboorteMetAkte || u.categorieArt2_6 || u.vreemdelingZonderRechtmatigVerblijf
 
 /-- Art. 2.38 lid 1 en 6: de aangifteplicht. -/
+@[artikel "2.38"]
 def art2_38_aangifteplicht (p : Perioden) (verwachteDagenInNederland : Nat)
     (u : Art2_38_Uitzondering) : Bool :=
   art2_4_verblijfsdrempel p verwachteDagenInNederland && !u.geldt
@@ -38,20 +41,24 @@ def art2_38_aangifteplicht (p : Perioden) (verwachteDagenInNederland : Nat)
 /-- Art. 2.38 lid 1 en 5: de laatste dag voor de aangifte. Normaal uiterlijk de vijfde dag na de
 aanvang van het verblijf; bij het einde van een categorie van art. 2.6 (lid 4) begint de termijn
 op de dag na die waarop de situatie is ingetreden. -/
+@[artikel "2.38"]
 def art2_38_uiterlijk (aanvang : Dag) (eindeCategorieArt2_6 : Bool) : Dag :=
   if eindeCategorieArt2_6 then aanvang + 1 + 5 else aanvang + 5
 
 /-- Art. 2.38 lid 1: tijdig is een aangifte uiterlijk op de vijfde dag. -/
+@[artikel "2.38" 1]
 def art2_38_tijdig (aanvang aangifte : Dag) (eindeCategorieArt2_6 : Bool := false) : Bool :=
   decide (aangifte ≤ art2_38_uiterlijk aanvang eindeCategorieArt2_6)
 
 /-- Art. 2.38 lid 1: waar de aangifte moet worden gedaan: de gemeente van het woonadres, of bij
 gebrek daaraan van een gekozen briefadres. In persoon en schriftelijk. -/
+@[artikel "2.38" 1]
 def art2_38_gemeente {G : Type} (woonadresGemeente : Option G) (briefadresGemeente : G) : G :=
   woonadresGemeente.getD briefadresGemeente
 
 /-- Art. 2.38 lid 3: wat bij de aangifte moet worden overgelegd, naast inlichtingen over
 burgerlijke staat, nationaliteit en eerder verblijf. -/
+@[artikel "2.38" 3]
 inductive Art2_38_Stuk where
   | geschriftenBurgerlijkeStaat
   /-- Op verzoek: een beëdigde vertaling. -/
@@ -60,12 +67,14 @@ inductive Art2_38_Stuk where
   | verhuisbericht
   deriving DecidableEq, Repr
 
+@[artikel "2.38" 3]
 def art2_38_lid3_stukken (vertalingGevraagd uitCaribischGebied : Bool) : List Art2_38_Stuk :=
   [.geschriftenBurgerlijkeStaat] ++ (if vertalingGevraagd then [.beedigdeVertaling] else []) ++
     (if uitCaribischGebied then [.verhuisbericht] else [])
 
 /-- Art. 2.39 lid 2: het venster voor aangifte van adreswijziging: niet eerder dan vier weken
 vóór de beoogde datum, niet later dan de vijfde dag erna. -/
+@[artikel "2.39" 2]
 def art2_39_tijdig (adreswijziging aangifte : Dag) : Bool :=
   decide (adreswijziging ≤ aangifte + weken 4) && decide (aangifte ≤ adreswijziging + 5)
 
@@ -77,9 +86,11 @@ theorem art2_39_venster :
 theorem art2_39_teVroeg : art2_39_tijdig 100 65 = false := by decide
 
 /-- Art. 2.39 lid 1: aangifte bij het college van de gemeente van het nieuwe adres. -/
+@[artikel "2.39" 1]
 def art2_39_gemeente {G : Type} (_oud nieuw : G) : G := nieuw
 
 /-- Art. 2.40 lid 3 en 4: instellingen waar men een briefadres mag kiezen. -/
+@[artikel "2.40"]
 inductive Art2_40_Instelling where
   /-- Lid 3, aangewezen door Onze Minister. -/
   | gezondheidszorg
@@ -90,24 +101,29 @@ inductive Art2_40_Instelling where
   deriving DecidableEq, Repr
 
 /-- Art. 2.40 lid 3 en 4: wie een instelling aanwijst. -/
+@[artikel "2.40" 3]
 def Art2_40_Instelling.aanwijzer : Art2_40_Instelling → Orgaan
   | .beschermdWonenOfOpvang => college
   | _ => .onzeMinister
 
 /-- Art. 2.40 lid 2: aanwijzing alleen als opname van het adres de persoonlijke levenssfeer
 onevenredig zou kunnen schaden (open norm). -/
+@[artikel "2.40" 2]
 def art2_40_lid2_aanwijsbaar (onevenredigeSchade : Bool) : Bool := onevenredigeSchade
 
 /-- Art. 2.40 lid 1 en 2.41 lid 1: mag betrokkene een briefadres kiezen terwijl hij een woonadres
 heeft? Bij woonadres in een aangewezen instelling, of als de burgemeester het opnemen van het
 woonadres om veiligheidsredenen onwenselijk vindt. -/
+@[artikel "2.40", artikel "2.41"]
 def art2_40_41_briefadresKeuze (aangewezenInstelling burgemeesterVeiligheid : Bool) : Bool :=
   aangewezenInstelling || burgemeesterVeiligheid
 
 /-- Art. 2.41 lid 1: het oordeel ligt bij de burgemeester, niet bij het college. -/
+@[artikel "2.41" 1]
 def art2_41_oordeel : Orgaan := .gemeente .burgemeester
 
 /-- Art. 2.42: wie briefadresgever kan zijn. -/
+@[artikel "2.42"]
 inductive Art2_42_Briefadresgever where
   /-- a: een natuurlijk persoon die als ingezetene is ingeschreven. -/
   | ingezetene
@@ -115,6 +131,7 @@ inductive Art2_42_Briefadresgever where
   | aangewezenRechtspersoon
   deriving DecidableEq, Repr
 
+@[artikel "2.42"]
 def art2_42_geschikt (natuurlijkPersoon ingezetene zetelInNederland aangewezenDoorCollege : Bool) :
     Option Art2_42_Briefadresgever :=
   if natuurlijkPersoon then (if ingezetene then some .ingezetene else none)
@@ -125,11 +142,13 @@ def art2_42_geschikt (natuurlijkPersoon ingezetene zetelInNederland aangewezenDo
 theorem art2_42_geenNietIngezetene (z a : Bool) : art2_42_geschikt true false z a = none := rfl
 
 /-- Art. 2.43 lid 1: de aangifteplicht bij vertrek. -/
+@[artikel "2.43" 1]
 def art2_43_aangifteplicht (p : Perioden) (verwachteDagenBuitenland : Nat) : Bool :=
   art2_21_vertrekdrempel p verwachteDagenBuitenland
 
 /-- Art. 2.43 lid 1: het venster voor aangifte van vertrek. De termijn vangt aan op de vijfde dag
 vóór de dag van vertrek en de aangifte geschiedt "voor zijn vertrek". -/
+@[artikel "2.43" 1]
 def art2_43_tijdig (vertrek aangifte : Dag) : Bool :=
   decide (vertrek ≤ aangifte + 5) && decide (aangifte < vertrek)
 
@@ -141,6 +160,7 @@ theorem art2_43_venster :
 
 /-- Een gezinslid zoals art. 2.43 lid 3 het bedoelt: met hetzelfde woonadres, en echtgenoot,
 geregistreerd partner, levensgezel of bloed- of aanverwant tot en met de tweede graad. -/
+@[artikel "2.43"]
 structure Art2_43_Huisgenoot where
   /-- De vertrekplicht wordt door of voor dit gezinslid vervuld. -/
   aangifteVervuld : Bool
@@ -149,6 +169,7 @@ structure Art2_43_Huisgenoot where
 /-- Art. 2.43 lid 3: de aangever verschijnt in persoon, tenzij alle gezinsleden met hetzelfde
 woonadres hun vertrekplicht vervullen (of die voor hen wordt vervuld). Lid 3 onder a en b samen
 komen daarop neer. -/
+@[artikel "2.43" 3]
 def art2_43_lid3_inPersoon (gezin : List Art2_43_Huisgenoot) : Bool :=
   !gezin.all (·.aangifteVervuld)
 
@@ -159,6 +180,7 @@ theorem art2_43_lid3_achterblijver :
     art2_43_lid3_inPersoon [⟨true⟩, ⟨false⟩] = true := by decide
 
 /-- Art. 2.43 lid 4: een minderjarige verschijnt in persoon, tenzij het hele gezin vertrekt. -/
+@[artikel "2.43" 4]
 def art2_43_lid4_minderjarigeInPersoon (gezin : List Art2_43_Huisgenoot) : Bool :=
   art2_43_lid3_inPersoon gezin
 
@@ -172,6 +194,7 @@ structure Informatieplicht where
   deriving DecidableEq, Repr
 
 /-- Art. 2.44–2.47, 2.50–2.51: de informatieplichten. -/
+@[artikel "2.44", artikel "2.51"]
 def art2_44_51_informatieplichten : List Informatieplicht := [
   ⟨"2.44: feiten burgerlijke staat en nationaliteit buiten Nederland", true, true⟩,
   ⟨"2.45 lid 1: inlichtingen over de eigen aangifte", false, true⟩,
@@ -187,10 +210,12 @@ theorem art2_44_enigeEigenInitiatief :
 
 /-- Art. 2.45 lid 2: in de aangifte van een briefadres staan de redenen, met een schriftelijke
 instemmingsverklaring van de briefadresgever. -/
+@[artikel "2.45" 2]
 def art2_45_lid2_volledig (redenenVermeld instemmingBriefadresgever : Bool) : Bool :=
   redenenVermeld && instemmingBriefadresgever
 
 /-- Over wie een verplichting gaat (art. 2.48). -/
+@[artikel "2.48"]
 structure Art2_48_Betrokkene where
   leeftijd : Nat
   /-- Inwonend bij ouders, voogden of verzorgers. -/
@@ -201,6 +226,7 @@ structure Art2_48_Betrokkene where
   deriving DecidableEq, Repr
 
 /-- Wie de verplichtingen van art. 2.38, 2.39 en 2.43–2.47 draagt. -/
+@[artikel "2.48"]
 inductive Art2_48_Plichtige where
   | zelf
   | oudersVoogdenVerzorgers
@@ -208,6 +234,7 @@ inductive Art2_48_Plichtige where
   deriving DecidableEq, Repr
 
 /-- Art. 2.48: de plichtige. -/
+@[artikel "2.48"]
 def art2_48_plichtige (b : Art2_48_Betrokkene) : Art2_48_Plichtige :=
   if b.onderCuratele then .curator                                         -- c
   else if b.leeftijd < 16 then .oudersVoogdenVerzorgers                    -- a
@@ -222,6 +249,7 @@ theorem art2_48_zeventienjarige :
     art2_48_plichtige { leeftijd := 17, vervultZelf := true } = .zelf := by decide
 
 /-- Art. 2.49 lid 1: wie de verplichting van een ander mag vervullen. -/
+@[artikel "2.49" 1]
 inductive Art2_49_Vertegenwoordiger where
   /-- a: ouder en meerderjarig kind met hetzelfde woonadres, voor elkaar. -/
   | ouderOfKind
@@ -235,6 +263,7 @@ inductive Art2_49_Vertegenwoordiger where
   deriving DecidableEq, Repr
 
 /-- Over welke verplichting het gaat. -/
+@[artikel "2.49"]
 inductive Art2_49_Plicht where
   /-- Art. 2.38: aangifte van verblijf en adres. -/
   | eersteAangifte
@@ -251,6 +280,7 @@ inductive Art2_49_Plicht where
 * lid 3: 2.38 alleen in bij AMvB bepaalde gevallen;
 * lid 4: 2.43 alleen onder a, b en d (geen gemachtigde), en voor a en b alleen als de
   vertegenwoordiger zelf ook vertrekt en het hele gezin de plicht vervult. -/
+@[artikel "2.49"]
 def art2_49_vervulbaar (v : Art2_49_Vertegenwoordiger) (p : Art2_49_Plicht)
     (amvbGeval zelfOokVertrek heleGezinVervult : Bool) : Bool :=
   match p with
@@ -269,6 +299,7 @@ theorem art2_49_gemachtigdeVertrek (a b c : Bool) :
 
 /-- Art. 2.50: het hoofd van een aangewezen instelling of bedrijf geeft inlichtingen over wie er
 voor onbepaalde tijd verblijft of in drie maanden ten minste twee derde van de tijd overnacht. -/
+@[artikel "2.50"]
 def art2_50_meldplichtigVerblijf (p : Perioden) (onbepaaldeTijd : Bool) (nachtenDrieMaanden : Nat) :
     Bool :=
   onbepaaldeTijd || tenMinsteTweeDerde nachtenDrieMaanden p.drieMaanden
@@ -276,12 +307,14 @@ def art2_50_meldplichtigVerblijf (p : Perioden) (onbepaaldeTijd : Bool) (nachten
 /-- Art. 2.52: wie in persoon verschijnt, legt desgevraagd een identiteitsdocument over (art. 1
 Wet op de identificatieplicht); ouders en curatoren laten de vertegenwoordigde zo nodig
 verschijnen (lid 2). -/
+@[artikel "2.52"]
 def art2_52_identificatie (inPersoon gevraagd documentOvergelegd : Bool) : Bool :=
   !(inPersoon && gevraagd) || documentOvergelegd
 
 /-! ## § 6. Art. 2.53–2.61: de rechten van de burger -/
 
 /-- Een verzoek op grond van § 6. -/
+@[artikel "2.53"]
 inductive Art2_53_Verzoek where
   /-- Art. 2.55: inzage (art. 15 AVG). -/
   | inzage
@@ -307,6 +340,7 @@ inductive Loket where
 
 /-- Art. 2.53: elk verzoek bij de bijhoudingsgemeente; inzage ook bij elke andere gemeente en bij
 Onze Minister. -/
+@[artikel "2.53"]
 def art2_53_loketToegestaan : Art2_53_Verzoek → Loket → Bool
   | _, .bijhoudingsgemeente => true
   | .inzage, _ => true
@@ -314,14 +348,17 @@ def art2_53_loketToegestaan : Art2_53_Verzoek → Loket → Bool
 
 /-- Art. 2.54 lid 1: binnen vier weken na inschrijving (of na het ingezetene worden) stuurt het
 college een volledig overzicht van de persoonslijst. -/
+@[artikel "2.54" 1]
 def art2_54_uiterlijk (inschrijving : Dag) : Dag := inschrijving + weken 4
 
 /-- Art. 2.55–2.59: de beslistermijn in dagen. Art. 2.58 kan worden verlengd. -/
+@[artikel "2.55", artikel "2.56", artikel "2.56a", artikel "2.57", artikel "2.58", artikel "2.58a", artikel "2.59"]
 def art2_55_59_termijn : Art2_53_Verzoek → Nat
   | _ => weken 4
 
 /-- Art. 2.58 lid 3: de termijn voor rectificatie, na `n` verlengingen van acht weken. Verlenging
 mag alleen als het verzoek de burgerlijke staat of de nationaliteit betreft. -/
+@[artikel "2.58" 3]
 def art2_58_termijn (burgerlijkeStaatOfNationaliteit : Bool) (verlengingen : Nat) : Nat :=
   weken 4 + (if burgerlijkeStaatOfNationaliteit then verlengingen * weken 8 else 0)
 
@@ -337,12 +374,14 @@ theorem art2_58_adresNietVerlengbaar (n : Nat) : art2_58_termijn false n = 28 :=
 
 /-- Art. 2.55 lid 2 (van overeenkomstige toepassing via 2.57 lid 5, 2.58 lid 4, 2.59 lid 2): wie
 het verzoek doet. -/
+@[artikel "2.55" 2]
 def art2_55_lid2_verzoeker (b : Art2_48_Betrokkene) : Art2_48_Plichtige :=
   if b.onderCuratele then .curator
   else if b.leeftijd < 16 then .oudersVoogdenVerzorgers
   else .zelf
 
 /-- Art. 2.57: wat op verzoek wordt verwijderd. -/
+@[artikel "2.57"]
 inductive Art2_57_Grond where
   /-- Lid 1: adoptiefkind van 16 of ouder: naam, ouders, verloren nationaliteit, adres en
   verblijf van vóór de adoptie. -/
@@ -359,12 +398,14 @@ inductive Art2_57_Grond where
   deriving DecidableEq, Repr
 
 /-- Art. 2.57: minimumleeftijd van de verzoeker, als die er is. -/
+@[artikel "2.57"]
 def Art2_57_Grond.minimumleeftijd : Art2_57_Grond → Option Nat
   | .adoptiefkind | .geslachtswijzigingVerwant => some 16
   | _ => none
 
 /-- Art. 2.57: mag de verzoeker het verzoek zelf doen? Bij lid 3 geldt via lid 5 art. 2.55 lid 2
 (ouders voor kinderen onder 16). -/
+@[artikel "2.57"]
 def art2_57_zelfVerzoeken (g : Art2_57_Grond) (leeftijd : Nat) : Bool :=
   match g.minimumleeftijd with
   | some m => decide (m ≤ leeftijd)
@@ -374,6 +415,7 @@ def art2_57_zelfVerzoeken (g : Art2_57_Grond) (leeftijd : Nat) : Bool :=
 
 /-- Art. 2.60: beslissingen van het college die gelijkstaan met een besluit in de zin van de Awb
 (bezwaar en beroep staan open). -/
+@[artikel "2.60"]
 inductive Art2_60_Beslissing where
   /-- a: een aangifte (deels) niet volgen. -/
   | aangifteNietGevolgd
@@ -393,9 +435,11 @@ inductive Art2_60_Beslissing where
   deriving DecidableEq, Repr
 
 /-- Art. 2.60: elke beslissing in de lijst geldt als besluit in de zin van de Awb. -/
+@[artikel "2.60"]
 def art2_60_besluitAwb (_ : Art2_60_Beslissing) : Bool := true
 
 /-- Art. 2.60 onder f: de aantekeningen die als besluit gelden. -/
+@[artikel "2.60"]
 def art2_60_f_aantekeningen : List Aantekening := [.onjuist, .strijdOpenbareOrde]
 
 /-- Bevinding: art. 2.60 onder f noemt alleen een aantekening over onjuistheid of strijd met de
@@ -407,12 +451,14 @@ theorem art2_60_f_geenOnderzoek : art2_60_f_aantekeningen.contains .onderzoek = 
 /-- Art. 2.61 lid 2 en 3: bij een besluit over het Nederlanderschap of staatloosheid staat alleen
 een verzoek bij de rechtbank Den Haag open (art. 17 RWN of art. 2 Wet vaststellingsprocedure
 staatloosheid), niet het gewone Awb-beroep. -/
+@[artikel "2.61"]
 inductive Art2_61_Rechtsgang where
   | awb
   | rechtbankDenHaagArt17RWN
   | rechtbankDenHaagStaatloosheid
   deriving DecidableEq, Repr
 
+@[artikel "2.61"]
 def art2_61_rechtsgang (nederlanderschap staatloosheid : Bool) : Art2_61_Rechtsgang :=
   if nederlanderschap then .rechtbankDenHaagArt17RWN
   else if staatloosheid then .rechtbankDenHaagStaatloosheid
@@ -421,16 +467,19 @@ def art2_61_rechtsgang (nederlanderschap staatloosheid : Bool) : Art2_61_Rechtsg
 /-! ## Overige artikelen van § 5 en § 6 -/
 
 /-- Art. 2.46: inlichtingenplicht van de ingezetene op verzoek. -/
+@[artikel "2.46"]
 def art2_46_plicht : Informatieplicht :=
   ⟨"2.46: burgerlijke staat en nationaliteit op verzoek", false, true⟩
 
 /-- Art. 2.47: bij een redelijk vermoeden van verzuim noemt het college een termijn; de
 inlichtingen zijn tijdig als zij binnen die termijn komen. -/
+@[artikel "2.47"]
 def art2_47_tijdig (verzoek termijnDagen ontvangst : Dag) : Bool :=
   decide (ontvangst ≤ verzoek + termijnDagen)
 
 /-- Art. 2.51: de nabestaanden die op verzoek inlichtingen geven over een overlijden in het
 buitenland. -/
+@[artikel "2.51"]
 inductive Art2_51_Nabestaande where
   | echtgenoot
   | geregistreerdPartner
@@ -438,17 +487,20 @@ inductive Art2_51_Nabestaande where
   | verwant (graad : Nat)
   deriving DecidableEq, Repr
 
+@[artikel "2.51"]
 def art2_51_plichtig : Art2_51_Nabestaande → Bool
   | .verwant g => decide (g ≤ 2)
   | _ => true
 
 /-- Art. 2.56 lid 1: opneming van naamgebruik, kosteloos binnen vier weken; lid 2: terstond
 schriftelijke mededeling. -/
+@[artikel "2.56" 1]
 def art2_56_uiterlijk (verzoek : Dag) : Dag := verzoek + weken 4
 
 /-- Art. 2.56a lid 1: het college neemt op verzoek van de ouder gegevens op over een levenloos
 geboren kind, als de ouder als ingezetene is of wordt ingeschreven. Lid 4: verwijdering op
 verzoek. -/
+@[artikel "2.56a" 1]
 def art2_56a_lid1_opnemen (schriftelijkVerzoek ouderIngezetene : Bool) : Bool :=
   schriftelijkVerzoek && ouderIngezetene
 
@@ -457,15 +509,27 @@ theorem art2_56a_art2_11 : art2_11_kindOpnemen true false true = true := rfl
 
 /-- Art. 2.58a en 3.20a: het recht op beperking van de verwerking (art. 18 AVG) geldt niet voor
 de bijhouding en de verstrekking. -/
+@[artikel "2.58a"]
 def art2_58a_avgArt18VanToepassing : Bool := false
 
 /-- Art. 2.59 lid 1: geheimhouding op verzoek, kosteloos, binnen vier weken, of direct als het
 verzoek bij de aangifte van verblijf en adres wordt gedaan. -/
+@[artikel "2.59" 1]
 def art2_59_uiterlijk (verzoek : Dag) (bijAangifte : Bool) : Dag :=
   if bijAangifte then verzoek else verzoek + weken 4
 
 /-- Art. 2.54 lid 4: bij de aangifte van verblijf en adres wordt betrokkene schriftelijk gewezen
 op het recht van art. 2.59. -/
+@[artikel "2.59"]
 def art2_59_gewezenBijAangifte : Bool := true
+
+/-! ## Nodig uit andere regelingen -/
+
+vereist WetOpDeIdentificatieplicht art "1" voor art2_52_identificatie
+  omdat "welk document moet worden overgelegd"
+vereist AVG art "15" voor art2_55_59_termijn
+  omdat "art. 2.55 lid 1: het recht van inzage"
+vereist AlgemeneWetBestuursrecht art "1:3" voor art2_60_besluitAwb
+  omdat "gelijkgesteld met een besluit"
 
 end Wetgeving.WetBasisregistratiePersonen

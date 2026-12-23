@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 3: zaken, onroerend en roerend, vruchtgebruik en zekerheidsrechten
 
@@ -31,21 +32,25 @@ structure Object where
 
 /-- Art. 3:2 en 3:2a lid 1: "Zaken zijn de voor menselijke beheersing vatbare stoffelijke
 objecten." "Dieren zijn geen zaken." -/
+@[artikel "3:2"]
 def art3_2_zaak (o : Object) : Bool := o.stoffelijk && o.beheersbaar && !o.dier
 
 /-- Art. 3:2a lid 2: de bepalingen over zaken zijn wel op dieren van toepassing (behoudens de
 daar genoemde beperkingen). -/
+@[artikel "3:2a" 2]
 def art3_2a_zaakbepalingenGelden (o : Object) : Bool := o.stoffelijk && o.beheersbaar
 
 /-- Art. 3:3 lid 1: "Onroerend zijn de grond, de nog niet gewonnen delfstoffen, de met de grond
 verenigde beplantingen, alsmede de gebouwen en werken die duurzaam met de grond zijn verenigd,
 hetzij rechtstreeks, hetzij door vereniging met andere gebouwen of werken." -/
+@[artikel "3:3" 1]
 def art3_3_onroerend (o : Object) : Bool :=
   art3_2_zaak o &&
     (o.grond || o.nogNietGewonnenDelfstof || o.beplantingMetGrondVerenigd ||
       (o.gebouwOfWerk && (o.duurzaamRechtstreeksVerenigd || o.duurzaamViaAnderGebouwOfWerk)))
 
 /-- Art. 3:3 lid 2: "Roerend zijn alle zaken die niet onroerend zijn." -/
+@[artikel "3:3" 2]
 def art3_3_lid2_roerend (o : Object) : Bool := art3_2_zaak o && !art3_3_onroerend o
 
 /-- Elke zaak is óf onroerend óf roerend. -/

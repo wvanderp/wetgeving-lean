@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H02.Zorgplicht
 
 /-!
@@ -26,6 +27,7 @@ inductive Plaats where
   deriving DecidableEq, Repr
 
 /-- Art. 22.41 lid 2 onder e: een evenement. -/
+@[artikel "22.41" 2]
 structure Evenement where
   opEvenementenlocatie : Bool := false
   /-- Festiviteit als bedoeld in art. 5.68 Besluit kwaliteit leefomgeving. -/
@@ -68,6 +70,7 @@ inductive Overlast where
   deriving DecidableEq, Repr
 
 /-- Art. 22.54 lid 4: installaties bij detailhandel. -/
+@[artikel "22.54" 4]
 structure Detailhandel where
   /-- Onder a: gezamenlijk vermogen van de elektromotoren in watt, zonder motoren van 0,25 kW of
   minder. -/
@@ -89,10 +92,12 @@ structure Activiteitfeiten where
   detailhandel : Option Detailhandel := none
 
 /-- Art. 22.41 lid 2 onder e. De drie onderdelen zijn met "of" verbonden: één is genoeg. -/
+@[artikel "22.41" 2]
 def art22_41_evenementUitgezonderd (e : Evenement) : Bool :=
   !e.opEvenementenlocatie || !e.festiviteitArt5_68Bkl || e.geluidregelsInVerordening
 
 /-- Art. 22.41 lid 2 (tekst na Stb. 2022, 172): de uitzonderingen. -/
+@[artikel "22.41" 2]
 def art22_41_lid2_uitgezonderd (a : Activiteitfeiten) : Bool :=
   a.plaats == .openbareBuitenruimte ||
   match a.aard with
@@ -103,6 +108,7 @@ def art22_41_lid2_uitgezonderd (a : Activiteitfeiten) : Bool :=
 
 /-- Art. 22.41 leden 1 en 2: afdeling 22.3 (milieubelastende activiteiten) is van toepassing. De
 uitzondering van lid 3 voor lozingen speelt voor de APV geen rol. -/
+@[artikel "22.41"]
 def art22_41_vanToepassing (a : Activiteitfeiten) : Bool :=
   a.milieubelastend && !art22_41_lid2_uitgezonderd a
 
@@ -121,22 +127,26 @@ theorem art22_41_evenement_met_eigen_regels (a : Activiteitfeiten) (e : Evenemen
 /-! ## De zorgplichten -/
 
 /-- Art. 22.42: de oogmerken van afdeling 22.3 (veiligheid, gezondheid, milieu). -/
+@[artikel "22.42"]
 def art22_42_oogmerk : Overlast → Bool
   | .uiterlijkAanzien => false
   | _ => true
 
 /-- Art. 22.44 leden 1 en 4: de specifieke zorgplicht regelt deze overlast. Voor activiteiten die
 hoofdstuk 3 Bal aanwijst, geldt in plaats daarvan art. 2.11 Bal. -/
+@[artikel "22.44"]
 def art22_44_regelt (a : Activiteitfeiten) (o : Overlast) : Bool :=
   art22_41_vanToepassing a && art22_42_oogmerk o &&
     !BesluitActiviteitenLeefomgeving.art2_1_aangewezen a.mba
 
 /-- Art. 22.18 lid 2: zorgplicht voor wie in, op of aan een bouwwerk overlast veroorzaakt of kan
 veroorzaken. Ook bewoners vallen eronder. -/
+@[artikel "22.18" 2]
 def art22_18_regelt (a : Activiteitfeiten) (o : Overlast) : Bool :=
   a.plaats == .bouwwerk && o != .uiterlijkAanzien
 
 /-- Art. 22.20 lid 3: dezelfde zorgplicht op een open erf of terrein. -/
+@[artikel "22.20" 3]
 def art22_20_regelt (a : Activiteitfeiten) (o : Overlast) : Bool :=
   a.plaats == .openErfOfTerrein && o != .uiterlijkAanzien
 

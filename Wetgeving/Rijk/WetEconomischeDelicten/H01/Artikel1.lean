@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 
 /-!
@@ -27,6 +28,7 @@ structure Voorschrift where
   deriving DecidableEq, Repr
 
 /-- De categorieën van art. 1 waarin deze twee regelingen staan. -/
+@[artikel "1"]
 inductive Art1_Categorie where
   | onder1
   | onder4
@@ -35,6 +37,7 @@ inductive Art1_Categorie where
 /-- Art. 1 onder 4°, "de Alcoholwet, de artikelen 2, 2a, 3, 4, 12 tot en met 19, 20, eerste tot en met
 vijfde lid, 20a, tweede tot en met vierde lid, 21, 22, eerste en tweede lid, 24, 25, 25a tot en met 25g,
 29, derde lid, 35, tweede en vierde lid, en 38". -/
+@[artikel "1"]
 def art1_onder4_alcoholwet (v : Voorschrift) : Bool :=
   let lid (ls : List Nat) := v.lid.any ls.contains
   match v.artikel, v.letter with
@@ -49,9 +52,11 @@ def art1_onder4_alcoholwet (v : Voorschrift) : Bool :=
 
 /-- Art. 1 onder 1°, "de Wet arbeid vreemdelingen, artikel 17b, zesde lid": een bevel tot staken van het
 werk niet opvolgen. De rest van die wet staat niet in art. 1. -/
+@[artikel "1"]
 def art1_onder1_wetArbeidVreemdelingen (v : Voorschrift) : Bool :=
   v.artikel == 17 && v.letter == some 'b' && v.lid == some 6
 
+@[artikel "1"]
 def art1_categorie (v : Voorschrift) : Option Art1_Categorie :=
   match v.regeling with
   | .alcoholwet => if art1_onder4_alcoholwet v then some .onder4 else none
@@ -60,6 +65,7 @@ def art1_categorie (v : Voorschrift) : Option Art1_Categorie :=
 
 /-- Art. 2 lid 1 en 4: onder 1° een misdrijf bij opzet en anders een overtreding, onder 4° altijd een
 overtreding. -/
+@[artikel "2"]
 def art2_feitsoort_art1 (c : Art1_Categorie) (opzettelijk : Bool) : Feitsoort :=
   match c with
   | .onder1 => if opzettelijk then .misdrijf else .overtreding
@@ -67,6 +73,7 @@ def art2_feitsoort_art1 (c : Art1_Categorie) (opzettelijk : Bool) : Feitsoort :=
 
 /-- Art. 45 en 45a Alcoholwet (toestand 1 januari 2024) stellen zelf straf op drank bij iemand onder de 18
 en op drank geven aan zo iemand op een voor publiek toegankelijke plaats. Beide zijn overtredingen. -/
+@[artikel "45"]
 def alcoholwet_eigenStrafbepaling (v : Voorschrift) : Bool :=
   v.regeling == .alcoholwet && v.artikel == 45 && v.lid == some 1 &&
     (v.letter.isNone || v.letter == some 'a')

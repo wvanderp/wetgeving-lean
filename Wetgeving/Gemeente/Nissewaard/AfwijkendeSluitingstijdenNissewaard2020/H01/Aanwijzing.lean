@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -28,13 +29,16 @@ inductive Lezing where
   deriving DecidableEq, Repr
 
 /-- Art. 2 (2020): het besluit geldt voor het jaar 2020. -/
+@[artikel "2"]
 def art2_looptijd2020 : Looptijd := ⟨⟨2020, 1, 1⟩, some ⟨2020, 12, 31⟩⟩
 
 /-- Art. 2 (2024): in werking op 1 januari 2024, ingetrokken met ingang van 3 januari 2024. -/
+@[artikel "2"]
 def art2_looptijd2024 : Looptijd := ⟨⟨2024, 1, 1⟩, some ⟨2024, 1, 2⟩⟩
 
 /-- Art. 1 lid 2–4 (2020). Geeft `none` als het besluit voor die dag geen andere sluitingstijd
 vaststelt, en anders of de inrichting op die minuut gesloten is. -/
+@[artikel "1"]
 def art1_gesloten2020 (l : Lezing) (g : Gebied) (d : Datum) (minuut : Nat) : Option Bool :=
   if d = ⟨2020, 1, 1⟩ then some false
   else if d = ⟨2020, 4, 27⟩ then
@@ -46,11 +50,13 @@ def art1_gesloten2020 (l : Lezing) (g : Gebied) (d : Datum) (minuut : Nat) : Opt
 /-- Art. 1 lid 2 (2024): één uur langer open; gesloten vanaf 02.00 uur op 1 januari 2024. Het
 besluit noemt geen eindtijd. Interpretatie: de gewone eindtijd van een maandag, 06.00 uur
 (APV 2:29 lid 1). -/
+@[artikel "1" 2]
 def art1_gesloten2024 (d : Datum) (minuut : Nat) : Option Bool :=
   if d = ⟨2024, 1, 1⟩ then some (inTijdvak (klok 2 0) (klok 6 0) minuut) else none
 
 /-- Koppelpunt voor APV 2:30: de afwijkende sluitingstijd op een datum, of `none` als alleen de
 gewone tijden van 2:29 gelden. -/
+@[artikel "1"]
 def art1_afwijking (l : Lezing) (g : Gebied) (d : Datum) (minuut : Nat) : Option Bool :=
   (art1_gesloten2020 l g d minuut).orElse fun _ => art1_gesloten2024 d minuut
 

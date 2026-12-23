@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -27,19 +28,23 @@ inductive Vechtsport where
 
 /-- Art. 1, eerste categorie: Mixed Martial Arts, waaronder in ieder geval Free Fight, Vale Tudo en
 Cage Fight. -/
+@[artikel "1"]
 def art1_mixedMartialArts : Vechtsport → Bool
   | .mixedMartialArts | .freeFight | .valeTudo | .cageFight => true
   | _ => false
 
 /-- Art. 1, tweede categorie: kickboksen en Muay Thai in al hun varianten. -/
+@[artikel "1"]
 def art1_kickboksenOfMuayThai : Vechtsport → Bool
   | .kickboksen | .muayThai => true
   | _ => false
 
 /-- Art. 2: in werking op de dag na de bekendmaking van 24 februari 2023. -/
+@[artikel "2"]
 def art2_looptijd : Looptijd := ⟨⟨2023, 2, 25⟩, none⟩
 
 /-- Koppelpunt voor APV 2:24 lid 2 f: de vechtsport valt op datum `op` in een aangewezen categorie. -/
+@[artikel "1"]
 def art1_aangewezen (v : Vechtsport) (op : Datum) : Bool :=
   art2_looptijd.geldtOp op && (art1_mixedMartialArts v || art1_kickboksenOfMuayThai v)
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Alcoholwet, art. 1: begrippen
 
@@ -22,12 +23,15 @@ structure Drank where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1: "voor meer dan een half volumeprocent uit alcohol". -/
+@[artikel "1" 1]
 def art1_alcoholhoudend (d : Drank) : Bool := decide (5 < d.promille)
 
 /-- Art. 1 lid 1: "vijftien of meer volumenprocenten", met uitzondering van wijn. -/
+@[artikel "1" 1]
 def art1_sterkeDrank (d : Drank) : Bool := decide (150 ≤ d.promille) && !d.wijn
 
 /-- Art. 1 lid 1: alcoholhoudende drank, met uitzondering van sterke drank. -/
+@[artikel "1" 1]
 def art1_zwakAlcoholhoudend (d : Drank) : Bool := art1_alcoholhoudend d && !art1_sterkeDrank d
 
 /-- Alcoholhoudende drank is óf sterk óf zwak-alcoholhoudend. -/
@@ -63,11 +67,13 @@ def Verstrekking.bedrijfsmatigOfTegenVergoeding (v : Verstrekking) : Bool :=
 
 /-- Art. 1 lid 1, horecabedrijf: "de activiteit in ieder geval bestaande uit het bedrijfsmatig of
 anders dan om niet verstrekken van alcoholhoudende drank voor gebruik ter plaatse". -/
+@[artikel "1" 1]
 def art1_horecabedrijf (vs : List Verstrekking) : Bool :=
   vs.any fun v => v.bedrijfsmatigOfTegenVergoeding && art1_alcoholhoudend v.drank && v.terPlaatse
 
 /-- Art. 1 lid 1, slijtersbedrijf: het zo verstrekken van **sterke drank** aan particulieren voor
 gebruik elders. De verkoop van andere drank en de aangewezen handelingen zijn bijkomend. -/
+@[artikel "1" 1]
 def art1_slijtersbedrijf (vs : List Verstrekking) : Bool :=
   vs.any fun v => v.bedrijfsmatigOfTegenVergoeding && art1_sterkeDrank v.drank && !v.terPlaatse &&
     v.aanParticulier
@@ -102,12 +108,14 @@ structure Ruimte where
 /-- Art. 1 lid 1 en 2, inrichting: de lokaliteiten waarin het slijters- of horecabedrijf wordt
 uitgeoefend, met de bijbehorende terrassen die in ieder geval voor alcohol ter plaatse bestemd
 zijn. Dit predicaat beslist of een ruimte tot de inrichting behoort. -/
+@[artikel "1"]
 def art1_inrichting (r : Ruimte) : Bool :=
   !r.rondtrekkendVervoermiddel &&
     if r.terras then r.bestemdVoorAlcoholTerPlaatse
     else r.besloten && (art1_horecabedrijf r.verstrekkingen || art1_slijtersbedrijf r.verstrekkingen)
 
 /-- Art. 1 lid 1, horecalokaliteit. -/
+@[artikel "1" 1]
 def art1_horecalokaliteit (r : Ruimte) : Bool :=
   !r.terras && art1_inrichting r && art1_horecabedrijf r.verstrekkingen && r.afsluitbareToegang &&
     r.bestemdVoorAlcoholTerPlaatse
@@ -138,6 +146,7 @@ structure Organisatie where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1, paracommerciële rechtspersoon. -/
+@[artikel "1" 1]
 def art1_paracommercieel (o : Organisatie) : Bool :=
   o.vorm != .naamlozeVennootschap && o.vorm != .beslotenVennootschap &&
     o.vorm != .geenRechtspersoon && !o.activiteiten.isEmpty && o.horecabedrijfInEigenBeheer
@@ -155,6 +164,7 @@ example : paracommercieelSportief ⟨.vereniging, [.sportief], true⟩ = true �
 /-! ## Werkingssfeer -/
 
 /-- Art. 1 lid 3: plaatsen waar de wet niet geldt, op art. 20, 21, 24 lid 3, 45 en 45a na. -/
+@[artikel "1" 3]
 inductive Art1_Lid3_Plaats where
   /-- Onder a: vervoermiddel voor personen, tijdens gebruik als zodanig. -/
   | personenvervoer
@@ -165,6 +175,7 @@ inductive Art1_Lid3_Plaats where
   | elders
   deriving DecidableEq, Repr
 
+@[artikel "1" 3]
 def art1_lid3_wetGeldt (p : Art1_Lid3_Plaats) : Bool := p == .elders
 
 end Wetgeving.Alcoholwet

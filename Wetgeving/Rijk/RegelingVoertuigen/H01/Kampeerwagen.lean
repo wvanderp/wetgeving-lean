@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Regeling voertuigen, art. 1.1: kampeerwagen
 
@@ -36,6 +37,7 @@ structure Kampeerkenmerken where
 
 /-- Art. 1.1, kampeerwagen: een voertuig met een woongedeelte "met ten minste" de uitrusting onder
 a–e, en "in ieder geval" een voertuig van categorie M met subcategorie SA. -/
+@[artikel "1.1"]
 def art1_1_kampeerwagen (k : Kampeerkenmerken) : Bool :=
   k.categorieMSubcategorieSA || k.woongedeelte.any fun w =>
     w.tafel && w.vasteStoelen && w.vasteSlaapgelegenheid && w.vasteKookvoorzieningen &&

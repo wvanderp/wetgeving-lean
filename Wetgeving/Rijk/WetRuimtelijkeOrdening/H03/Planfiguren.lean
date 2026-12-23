@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 import Wetgeving.Rijk.Omgevingswet.H02.Omgevingsplan
 
@@ -39,6 +40,7 @@ structure RuimtelijkBesluit (Locatie Activiteit : Type) where
   inwerkingtreding : Dag
 
 /-- Art. 3.7: voorbereidingsbesluit van de gemeenteraad. -/
+@[artikel "3.7"]
 structure Voorbereidingsbesluit (Locatie Activiteit : Type) where
   /-- Lid 2: het gebied waarvoor het geldt. -/
   gebied : Locatie → Bool
@@ -55,16 +57,19 @@ structure Voorbereidingsbesluit (Locatie Activiteit : Type) where
 variable {L A : Type}
 
 /-- Art. 3.7 lid 5: binnen een jaar na inwerkingtreding moet het ontwerp ter inzage liggen. -/
+@[artikel "3.7" 5]
 def art3_7_lid5_ontwerpTijdig (v : Voorbereidingsbesluit L A) : Bool :=
   v.ontwerpTerInzage.any fun d => decide (d ≤ Kalender.jarenLater v.inwerkingtreding 1)
 
 /-- Art. 3.7 leden 2, 5 en 6: geldt het voorbereidingsbesluit op dag `nu`? -/
+@[artikel "3.7"]
 def art3_7_geldt (v : Voorbereidingsbesluit L A) (nu : Dag) : Bool :=
   decide (v.inwerkingtreding ≤ nu) &&
     (decide (nu ≤ Kalender.jarenLater v.inwerkingtreding 1) || art3_7_lid5_ontwerpTijdig v) &&
     !v.planInWerking.any (fun d => decide (d ≤ nu))
 
 /-- Art. 3.7 lid 4: de planregel die het gebruikswijzigingsverbod oplevert. -/
+@[artikel "3.7" 4]
 def art3_7_lid4_regel (v : Voorbereidingsbesluit L A) : Planregel L A :=
   { bron := "Wro art. 3.7 lid 4", geldtOp := v.gebied, werking := .verbod v.verbodenGebruikswijziging }
 

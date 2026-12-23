@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
 
 /-!
@@ -17,6 +18,7 @@ inductive Helingfeit where
 437bis of 437ter Sr, hebben toegang tot plaatsen waarvan redelijkerwijs kan worden vermoed dat een
 handelaar als bedoeld in die artikelen ze gebruikt. Overtreding van APV 2:67–2:68 is strafbaar via
 art. 437ter Sr, zodat de toegang ook daarvoor geldt. -/
+@[artikel "552"]
 def art552_toegang (functie : Art141_Functie) (boa : Option (Boa Helingfeit))
     (vermoedenGebruikDoorHandelaar : Bool) : Bool :=
   vermoedenGebruikDoorHandelaar && (art141_opsporingsambtenaar functie ||

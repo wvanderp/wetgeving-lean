@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Burger
 
 /-!
@@ -11,13 +12,16 @@ namespace Wetgeving.WetBasisregistratiePersonen
 /-! ## Art. 4.17: bestuurlijke boete -/
 
 /-- Art. 4.17: het maximum van de bestuurlijke boete in euro. -/
+@[artikel "4.17"]
 def art4_17_maximumEuro : Nat := 325
 
 /-- Art. 4.17 onder a: de artikelen waarvan overtreding beboetbaar is. -/
+@[artikel "4.17"]
 def art4_17_a_artikelen : List String :=
   ["2.38", "2.39", "2.40 lid 5", "2.43", "2.44", "2.45", "2.46", "2.47", "2.50", "2.51", "2.52"]
 
 /-- Art. 4.17: de beboetbare feiten. -/
+@[artikel "4.17"]
 inductive Art4_17_Feit where
   /-- a: overtreding van een van de genoemde plichten. -/
   | overtreding (artikel : String)
@@ -27,11 +31,13 @@ inductive Art4_17_Feit where
   deriving DecidableEq, Repr
 
 /-- Art. 4.17: is het feit beboetbaar? -/
+@[artikel "4.17"]
 def art4_17_beboetbaar : Art4_17_Feit → Bool
   | .overtreding a => art4_17_a_artikelen.contains a
   | .bewustToelatenOnjuisteInschrijving w => w
 
 /-- Art. 4.17: het college kan een boete opleggen tot ten hoogste het maximum. -/
+@[artikel "4.17"]
 def art4_17_boeteToegestaan (f : Art4_17_Feit) (bedrag : Nat) : Bool :=
   art4_17_beboetbaar f && decide (bedrag ≤ art4_17_maximumEuro)
 
@@ -56,6 +62,7 @@ theorem art4_17_b_wetenschap : art4_17_beboetbaar (.bewustToelatenOnjuisteInschr
 /-! ## Art. 4.18: archieftermijn -/
 
 /-- Feiten bij art. 4.18. -/
+@[artikel "4.18"]
 structure Art4_18_Feiten where
   geboorte : Dag
   overlijden : Option Dag
@@ -71,6 +78,7 @@ def honderdJaarNa (geboorte : Dag) : Dag := geboorte + 36525
 /-- Art. 4.18: de dag waarop de termijn van art. 12 lid 1 Archiefwet 1995 (overbrenging naar een
 archiefbewaarplaats) aanvangt: bij overlijden als ingezetene die dag; voor wie honderd jaar na de
 geboorte geen ingezetene is, die dag. De vroegste van beide. -/
+@[artikel "4.18"]
 def art4_18_aanvang (f : Art4_18_Feiten) : Option Dag :=
   let h := honderdJaarNa f.geboorte
   let doodAlsIngezetene : Option Dag := if f.ingezeteneBijOverlijden then f.overlijden else none
@@ -100,12 +108,15 @@ theorem art4_18_overledenIngezetene (g d : Dag) (h : d < honderdJaarNa g) :
 /-! ## Art. 4.19–4.21 -/
 
 /-- Art. 4.19: de Wet gemeentelijke basisadministratie persoonsgegevens is ingetrokken. -/
+@[artikel "4.19"]
 def art4_19_ingetrokken : String := "Wet gemeentelijke basisadministratie persoonsgegevens"
 
 /-- Art. 4.20: inwerkingtreding bij koninklijk besluit (6 januari 2014, de eerste toestand). -/
+@[artikel "4.20"]
 def art4_20_inwerkingtreding : String := "2014-01-06"
 
 /-- Art. 4.21: de citeertitel. -/
+@[artikel "4.21"]
 def art4_21_citeertitel : String := "Wet basisregistratie personen"
 
 end Wetgeving.WetBasisregistratiePersonen

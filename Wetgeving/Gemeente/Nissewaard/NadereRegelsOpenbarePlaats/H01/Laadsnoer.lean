@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -29,6 +30,7 @@ theorem geenRegelsBekend : lid5_nadereRegels.bekend = false ∧ lid4g_aanwijzing
 
 /-- Art. 3 lid 1: in werking de dag na bekendmaking (10 februari 2016), van kracht tot 1 januari
 2018. -/
+@[artikel "3" 1]
 def art3_looptijd : Looptijd := ⟨⟨2016, 2, 11⟩, some ⟨2017, 12, 31⟩⟩
 
 /-- Een laadsnoer over de openbare weg. -/
@@ -46,6 +48,7 @@ structure Laadsnoer where
   deriving DecidableEq, Repr
 
 /-- Art. 1 en 2: vergunningvrij onder de regels a–e en lid 2. -/
+@[artikel "1"]
 def art1_art2_vergunningvrij (s : Laadsnoer) (op : Datum) : Bool :=
   art3_looptijd.geldtOp op && !s.eigenParkeergelegenheid && s.vakGrenstAanTrottoir &&
     s.kabelInGoedeStaat && s.inRechteLijn && decide (s.lengteCm ≤ 1000) &&

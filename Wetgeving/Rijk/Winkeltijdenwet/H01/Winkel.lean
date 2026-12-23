@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 
 /-!
@@ -21,6 +22,7 @@ structure Ruimte where
   deriving DecidableEq, Repr
 
 /-- Art. 1: de ruimte is een winkel. -/
+@[artikel "1"]
 def Ruimte.isWinkel (r : Ruimte) : Bool :=
   art1_winkel r.voorPubliekToegankelijk r.besloten r.goederenAanParticulieren
 
@@ -53,16 +55,19 @@ example : (Ruimte.isWinkel ⟨true, true, false⟩) = false ∧
 /-! ## Art. 6: ontheffing wegens een andere rustdag -/
 
 /-- Art. 6 lid 1: burgemeester en wethouders **moeten** de ontheffing op verzoek verlenen. -/
+@[artikel "6" 1]
 def art6_lid1_moetVerlenen (opVerzoek kerkgenootschapMetAndereRustdag verklaringTeGoederTrouw : Bool) :
     Bool :=
   opVerzoek && (kerkgenootschapMetAndereRustdag || verklaringTeGoederTrouw)
 
 /-- Art. 6 lid 1: een verleende ontheffing heft het verbod van art. 2 lid 1 onder a op. -/
+@[artikel "6" 1]
 def art6_ontheffing (verleend : Bool) : Verbod → Tijdstip → Bool
   | .lid1a, _ => verleend
   | _, _ => false
 
 /-- Art. 6 lid 2: het voorschrift dat de winkel op de andere rustdag gesloten is. -/
+@[artikel "6" 2]
 def art6_lid2_gesloten (verleend andereRustdag : Bool) : Bool := verleend && andereRustdag
 
 /-- De ontheffing heft alleen onder a op: op eerste Kerstdag op zondag blijft de winkel dicht. -/

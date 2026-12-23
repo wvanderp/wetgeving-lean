@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
 /-!
@@ -26,6 +27,7 @@ inductive Wegactiviteit where
   deriving DecidableEq, Repr
 
 /-- Feiten over plaats en activiteit. -/
+@[artikel "8.1"]
 structure Art8_1_Feiten where
   /-- De weg is in beheer bij het Rijk. -/
   beheerRijk : Bool
@@ -44,10 +46,12 @@ structure Art8_1_Feiten where
 
 /-- Koppelpunt: het Bal stelt regels voor deze beperkingengebiedactiviteit bij een weg (art. 8.1
 en de specifieke zorgplicht van art. 8.6, die voor elke activiteit geldt). -/
+@[artikel "8.1"]
 def art8_1_regelsGesteld (f : Art8_1_Feiten) : Bool := f.beheerRijk && f.binnenBeperkingengebied
 
 /-- Art. 8.16: vergunningplicht. Voor materieel, "andere activiteiten" en kabels en leidingen is
 er geen; voor materieel en kabels wel een meldplicht (art. 8.17, 8.20). -/
+@[artikel "8.16"]
 def art8_16_vergunningplicht (f : Art8_1_Feiten) : Bool :=
   art8_1_regelsGesteld f && !f.doorWegbeheerder && !f.bestendigGebruik && !f.verzorgingsplaats &&
     match f.activiteit with
@@ -56,6 +60,7 @@ def art8_16_vergunningplicht (f : Art8_1_Feiten) : Bool :=
     | .materieel | .andere | .kabelOfLeiding => false
 
 /-- In de beschrijving van een beperkingengebied van de Omgevingswet. -/
+@[artikel "8.1"]
 def art8_1_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .weg, aangewezenDoor := .rijk, regelsVanwegeWerk := true, ligtIn := ligtIn }
 

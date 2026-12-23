@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Scheepvaartverkeerswet.H01.Begrippen
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H02.Locaties
 
@@ -15,12 +16,14 @@ open ZuidHollandseOmgevingsverordening (Vaarwegnummer art2_4_provincialeVaarweg)
 /-- Art. 3: van toepassing op provinciale en regionale vaarwegen (bijlage VII bij de
 omgevingsverordening, lijst A.1 en A.2), behalve de Amstel (nummer A-11). `none`: water dat niet
 op de lijst staat. -/
+@[artikel "3"]
 def art3_vanToepassing (v : Option Vaarwegnummer) : Bool := v.any (· != .a 11)
 
 /-- Art. 4 lid 1: de vaarwegbeheerder is nautisch beheerder. Hier alleen uitgewerkt voor de
 provinciale vaarwegen en de twee vaarwegen van waterschap Hollandse Delta (B-7 en B-8); `none`
 voor de andere. Het overgangsrecht van art. 10 lid 1 (een aanwijzing uit 1992) gaat voor en is
 invoer: `aanwijzing1992`. -/
+@[artikel "4" 1]
 def art4_nautischBeheerder (v : Vaarwegnummer)
     (aanwijzing1992 : Option Scheepvaartverkeerswet.BevoegdGezag := none) :
     Option Scheepvaartverkeerswet.BevoegdGezag :=
@@ -47,6 +50,7 @@ inductive Gedrag where
 /-- **Koppelpunt APV 2:23 lid 2.** De verordening zelf voorziet in de situatie. Zij regelt schepen
 op provinciale vaarwegen (art. 6) en bedieningstijden (art. 7), maar geen ijs. Regels *krachtens*
 art. 4 lid 2 en 3 tellen niet mee: de APV zegt "voorzien door", niet "bij of krachtens". -/
+@[artikel "6"]
 def art6_art7_voorziet (v : Option Vaarwegnummer) : Gedrag → Bool
   | .nietToegelatenSchip => art3_vanToepassing v && v.any art2_4_provincialeVaarweg
   | .bedieningBuitenTijden => art3_vanToepassing v

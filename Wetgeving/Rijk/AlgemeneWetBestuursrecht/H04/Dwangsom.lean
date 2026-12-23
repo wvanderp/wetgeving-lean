@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.BeschikkingVanRechtswege
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
@@ -12,6 +13,7 @@ Awb-termijnen op de echte kalender, met de correctie van de Algemene termijnenwe
 namespace Wetgeving.Awb
 
 /-- Art. 4:17 lid 6: de uitzonderingen. -/
+@[artikel "4:17" 6]
 structure Art4_17_Uitzondering where
   onredelijkLaat : Bool := false
   aanvragerIsBelanghebbende : Bool := true
@@ -23,6 +25,7 @@ def Art4_17_Uitzondering.geldt (u : Art4_17_Uitzondering) : Bool :=
 
 /-- Art. 4:17 lid 3 en 6: de eerste dwangsomdag, twee weken na een ingebrekestelling die is
 ontvangen nadat de beslistermijn is verstreken. Zelfde telling als `art4_20d_eersteDwangsomdag`. -/
+@[artikel "4:17"]
 def art4_17_eersteDwangsomdag (fictieVanToepassing : Bool) (uitersteBeslisdatum : Dag)
     (ingebrekestelling : Dag) (u : Art4_17_Uitzondering)
     (corrigeerEinddag : Dag → Dag := id) : Option Dag :=
@@ -33,15 +36,18 @@ def art4_17_eersteDwangsomdag (fictieVanToepassing : Bool) (uitersteBeslisdatum 
 
 /-- Art. 4:17 leden 1–2: de dwangsom in euro als op dag `beslist` alsnog is beslist (die dag telt
 niet mee), over ten hoogste 42 dagen. -/
+@[artikel "4:17"]
 def art4_17_dwangsom (eerste beslist : Dag) : Nat :=
   art4_20d_dwangsom (min (beslist - eerste) 42)
 
 /-- Art. 4:18: vaststelling binnen twee weken na de laatste dwangsomdag. -/
+@[artikel "4:18"]
 def art4_18_uitersteVaststelling (laatsteDwangsomdag : Dag)
     (corrigeerEinddag : Dag → Dag := id) : Dag :=
   corrigeerEinddag (laatsteDwangsomdag + weken 2)
 
 /-- Art. 4:20: terugvorderen kan zolang nog geen vijf jaren zijn verstreken na de vaststelling. -/
+@[artikel "4:20"]
 def art4_20_kanTerugvorderen (vastgesteld nu : Dag) : Bool :=
   decide (nu ≤ Kalender.jarenLater vastgesteld 5)
 

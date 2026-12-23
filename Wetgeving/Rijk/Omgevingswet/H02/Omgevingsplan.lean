@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
@@ -35,6 +36,7 @@ structure Planregel (Locatie Activiteit : Type) where
 
 /-- Art. 2.4 en 22.1: één omgevingsplan per gemeente. In de overgangsfase bestaat het uit een
 tijdelijk deel (oude besluiten en rijksregels) en een nieuw deel. -/
+@[artikel "2.4"]
 structure Omgevingsplan (Locatie Activiteit : Type) where
   /-- Art. 22.1 onder a en b: onder meer bestemmingsplannen en beheersverordeningen. -/
   oudeBesluiten : List (Planregel Locatie Activiteit) := []
@@ -49,6 +51,7 @@ def Omgevingsplan.regels (p : Omgevingsplan L A) : List (Planregel L A) :=
   p.oudeBesluiten ++ p.rijksregels ++ p.nieuwDeel
 
 /-- Art. 22.1: het tijdelijke deel. -/
+@[artikel "22.1"]
 def art22_1_tijdelijkDeel (p : Omgevingsplan L A) : List (Planregel L A) :=
   p.oudeBesluiten ++ p.rijksregels
 
@@ -77,14 +80,17 @@ def Planregel.regeltSpecifiek (r : Planregel L A) (l : L) (a : A) : Bool :=
 
 /-- Art. 2.4: strijd met het omgevingsplan. Dit is het koppelpunt voor de weigeringsgronden
 "strijd met het omgevingsplan" in de APV. -/
+@[artikel "2.4"]
 def art2_4_strijdMetOmgevingsplan (p : Omgevingsplan L A) (l : L) (a : A) : Bool :=
   p.regels.any (·.strijdig l a)
 
 /-- Art. 4.4 lid 2: het plan eist een omgevingsvergunning. -/
+@[artikel "4.4" 2]
 def art4_4_lid2_vergunningplicht (p : Omgevingsplan L A) (l : L) (a : A) : Bool :=
   p.regels.any (·.eistVergunning l a)
 
 /-- Art. 4.1 lid 1: het plan stelt voor deze activiteit op deze locatie een specifieke regel. -/
+@[artikel "4.1" 1]
 def art4_1_planVoorziet (p : Omgevingsplan L A) (l : L) (a : A) : Bool :=
   p.regels.any (·.regeltSpecifiek l a)
 
@@ -99,6 +105,7 @@ inductive Omgevingsplanactiviteit where
   deriving DecidableEq, Repr
 
 /-- Bijlage A, omgevingsplanactiviteit onder a–c: bepaal de vorm uit het plan zelf. -/
+@[artikel "1.1"]
 def art1_1_omgevingsplanactiviteitVorm (p : Omgevingsplan L A) (l : L) (a : A) :
     Option Omgevingsplanactiviteit :=
   match art4_4_lid2_vergunningplicht p l a, art2_4_strijdMetOmgevingsplan p l a with
@@ -128,6 +135,7 @@ theorem art22_1_tijdelijkDeel_strijd (p : Omgevingsplan L A) (l : L) (a : A)
 /-! ## Voorbereidingsbesluit (art. 4.14) -/
 
 /-- Art. 4.14: een voorbereidingsbesluit. -/
+@[artikel "4.14"]
 structure Voorbereidingsbesluit (Locatie Activiteit : Type) where
   /-- Lid 2 en 3 onder a: voorbeschermingsregels, een verbod of een verbod zonder melding of
   vergunning voor activiteiten die nog niet plaatsvinden. -/
@@ -142,10 +150,12 @@ structure Voorbereidingsbesluit (Locatie Activiteit : Type) where
 
 /-- Art. 4.14 lid 4: gelden de voorbeschermingsregels op deze dag? Als het plan binnen de termijn
 is bekendgemaakt (alleen dan is het veld gevuld), eindigen zij bij de inwerkingtreding. -/
+@[artikel "4.14" 4]
 def art4_14_lid4_geldt (v : Voorbereidingsbesluit L A) (nu : Dag) : Bool :=
   decide (v.inwerkingtreding ≤ nu) && decide (nu < v.planInWerkingOfVernietigd.getD v.eindeTermijn)
 
 /-- Art. 4.14 lid 2: het voorbereidingsbesluit wijzigt het omgevingsplan zelf. -/
+@[artikel "4.14" 2]
 def art4_14_lid2_metVoorbescherming (p : Omgevingsplan L A) (vs : List (Voorbereidingsbesluit L A))
     (nu : Dag) : Omgevingsplan L A :=
   { p with nieuwDeel := p.nieuwDeel ++ (vs.filter (art4_14_lid4_geldt · nu)).flatMap (·.regels) }
@@ -155,6 +165,7 @@ def art4_14_lid2_metVoorbescherming (p : Omgevingsplan L A) (vs : List (Voorbere
 /-- Art. 2.7 lid 1 met art. 22.4: regels over de fysieke leefomgeving moeten in het omgevingsplan
 staan als de AMvB dat geval aanwijst. Vóór het in art. 22.4 bedoelde tijdstip geldt die plicht
 nog niet voor gemeentelijke verordeningen: zij blijven zolang naast het plan bestaan. -/
+@[artikel "2.7" 1]
 def art2_7_lid1_magInVerordening (aangewezenBijAMvB tijdstipArt22_4Bereikt : Bool) : Bool :=
   !(aangewezenBijAMvB && tijdstipArt22_4Bereikt)
 

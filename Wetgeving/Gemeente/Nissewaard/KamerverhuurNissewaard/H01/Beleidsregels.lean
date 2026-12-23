@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -12,6 +13,7 @@ niet uitgewerkt; geen APV-norm toetst eraan.
 namespace Wetgeving.KamerverhuurNissewaard
 
 /-- Art. 9: de looptijd. -/
+@[artikel "9"]
 def beleidsregels_looptijd : Looptijd := ⟨⟨2022, 4, 1⟩, none⟩
 
 /-- De feiten over een voorgenomen verkamering. Afstanden zijn in hele meters, oppervlakten van
@@ -46,21 +48,25 @@ structure Verkamering where
   deriving DecidableEq, Repr
 
 /-- Onder c. -/
+@[artikel "3" 2]
 def art3_lid2_c (v : Verkamering) : Bool :=
   !(decide (v.bewoners ≤ v.fietsplaatsen) && decide (150 ≤ v.oppervlakteFietsplaats) &&
     v.inpandigeStallingInOrde)
 
 /-- Onder e: minder dan 52 dB luchtgeluidisolatie of meer dan 54 dB contactgeluid. -/
+@[artikel "3" 2]
 def art3_lid2_e (v : Verkamering) : Bool :=
   decide (v.luchtgeluidIsolatie < 52) || decide (54 < v.contactgeluidNiveau)
 
 /-- Onder h: binnen of geraakt door een cirkel van 40 meter rond "een bestaand kamersgewijs bewoond
 pand en/of bestaande woning". -/
+@[artikel "3" 2]
 def art3_lid2_h (v : Verkamering) : Bool :=
   v.afstandKamerpand.any (fun d => decide (d ≤ 40)) || v.afstandWoning.any (fun d => decide (d ≤ 40))
 
 /-- **Koppelpunt APV 2:37b lid 3 onder a**, art. 3 lid 2: een geval waarin "in ieder geval sprake" is
 van een ontoelaatbare nadelige beïnvloeding. -/
+@[artikel "3" 2]
 def art3_lid2_ontoelaatbaar (v : Verkamering) : Bool :=
   v.sluitWoningIn || !v.adequateAfvalvoorziening || art3_lid2_c v ||
     decide (80 ≤ v.bezettingsgraadParkeren) || art3_lid2_e v || v.flatwoning ||
@@ -68,6 +74,7 @@ def art3_lid2_ontoelaatbaar (v : Verkamering) : Bool :=
 
 /-- Art. 8: het college kan gemotiveerd afwijken als strikte toepassing door bijzondere
 omstandigheden onredelijk is. Dat is een oordeel van het college. -/
+@[artikel "3"]
 def art3_art8_ontoelaatbaar (v : Verkamering) (hardheidsclausule : Bool) : Bool :=
   art3_lid2_ontoelaatbaar v && !hardheidsclausule
 

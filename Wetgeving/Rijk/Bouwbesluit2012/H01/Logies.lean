@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.H01.Begrippen
 
 /-!
@@ -31,17 +32,20 @@ structure Verhuurgebouw where
 
 /-- Art. 1.1 lid 3, logiesverblijf: "voor een enkel persoon of een afzonderlijke groep personen
 bestemd gedeelte van een logiesfunctie". -/
+@[artikel "1.1" 3]
 def art1_1_logiesverblijf (g : Verhuurgebouw) : Bool :=
   g.functieKamer == .logies && g.kamerVoorEenPersoonOfGroep
 
 /-- Art. 1.1 lid 3, logiesgebouw: "gebouw of gedeelte van een gebouw, waarin meer dan een
 logiesverblijf ligt, dat is aangewezen op een gezamenlijke verkeersroute". Anders dan het Bbl eist
 het Bouwbesluit niet dat er alleen logiesfuncties zijn. -/
+@[artikel "1.1" 3]
 def art1_1_logiesgebouw (g : Verhuurgebouw) : Bool :=
   decide (1 < g.logiesverblijven) && g.gezamenlijkeVerkeersroute
 
 /-- Koppelpunt voor APV 2:37a onder a: de kamer valt onder het begrip logiesgebouw en/of
 logiesverblijf. -/
+@[artikel "1.1"]
 def art1_1_valtOnderLogies (g : Verhuurgebouw) : Bool :=
   art1_1_logiesverblijf g || art1_1_logiesgebouw g
 

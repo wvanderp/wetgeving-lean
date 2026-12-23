@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wet op de kansspelen, art. 1, 2 en 27g: kansspel en speelcasino
 
@@ -27,23 +28,28 @@ structure Gelegenheid where
   deriving DecidableEq, Repr
 
 /-- **Koppelpunt APV 2:24 lid 1 onder d**: een kansspel als omschreven in art. 1 lid 1 onder a. -/
+@[artikel "1"]
 def art1_kansspel (g : Gelegenheid) : Bool :=
   g.prijzenOfPremies && g.kansbepaling && !g.overwegendeInvloed
 
 /-- Art. 2: gelegenheden waarop art. 1 niet van toepassing is. -/
+@[artikel "2"]
 def art2_uitgezonderd (g : Gelegenheid) : Bool :=
   (!g.publiekOpengesteld && !g.bedrijfsmatig) || g.levensverzekeringOfPremielening
 
 /-- Art. 1 lid 1 onder a met art. 2: gelegenheid geven zonder vergunning is verboden. Titel Va
 (speelautomaten) gaat voor. -/
+@[artikel "1" 1]
 def art1_lid1_a_verboden (g : Gelegenheid) (vergunning : Bool) : Bool :=
   art1_kansspel g && !art2_uitgezonderd g && !vergunning
 
 /-- Art. 1 lid 1 onder a: de wet regelt deze gelegenheid, met of zonder vergunning. -/
+@[artikel "1" 1]
 def art1_voorziet (g : Gelegenheid) : Bool := art1_kansspel g && !art2_uitgezonderd g
 
 /-- Art. 27g lid 2: speelcasino, een voor het publiek opengestelde of bedrijfsmatige inrichting met
 gemeenschappelijk beoefende kansspelen. -/
+@[artikel "27g" 2]
 def art27g_speelcasino (g : Gelegenheid) (inrichting gemeenschappelijkBeoefend : Bool) : Bool :=
   inrichting && gemeenschappelijkBeoefend && art1_kansspel g &&
     (g.publiekOpengesteld || g.bedrijfsmatig)

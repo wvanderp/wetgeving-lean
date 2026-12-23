@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Rijk.WetOpenbareManifestaties.H01.Begrippen
 import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
@@ -60,23 +61,27 @@ structure Plaats where
 wordt verstaan". Wom art. 1: een plaats die krachtens bestemming of vast gebruik openstaat voor
 het publiek, met uitzondering van een gebouw of besloten plaats als bedoeld in
 art. 6 lid 2 Grondwet. -/
+@[artikel "1:1"]
 def art1_1_openbarePlaats (p : Plaats) : Prop :=
   Wetgeving.WetOpenbareManifestaties.art1_openbarePlaats p.openVoorPubliek p.grondwet
 
 /-- APV 1:1, "weg": "hetgeen daaronder wordt volstaan [lees: verstaan] in artikel 1, eerste lid,
 onder b, van de Wegenverkeerswet 1994": alle voor het openbaar verkeer openstaande wegen of paden
 (met bruggen, duikers, bermen en zijkanten). -/
+@[artikel "1:1"]
 def art1_1_weg (p : Plaats) : Prop :=
   Wetgeving.Wegenverkeerswet1994.art1_lid1_b_weg p.wegvak = true
 
 /-- APV 1:1, "openbaar water": "wateren die voor het publiek bevaarbaar of op andere wijze
 toegankelijk zijn". -/
+@[artikel "1:1"]
 def art1_1_openbaarWater (p : Plaats) : Prop :=
   p.water = true ∧ (p.bevaarbaarVoorPubliek = true ∨ p.andersToegankelijkVoorPubliek = true)
 
 /-- APV 1:1, "bebouwde kom": "de bebouwde kommen weergegeven op de kaart in bijlage 1 bij deze
 verordening": de plaats ligt binnen een komgrens op een van de zeven kaarten. Dit is dus níet de
 bebouwde kom van het RVV (borden H1/H2). -/
+@[artikel "1:1"]
 def art1_1_bebouwdeKom (p : Plaats) : Prop :=
   Wetgeving.APVNissewaard2020.Bijlage1.art1_1_binnenBebouwdeKom p.ligging = true
 
@@ -147,17 +152,20 @@ def Vervoermiddel.rvvVoertuig (v : Vervoermiddel) : Bool :=
 /-- APV 1:1, "voertuig": "hetgeen daaronder wordt verstaan in artikel 1 van het Reglement
 verkeersregels en verkeerstekens 1990, met uitzondering van kleine wagens zoals kruiwagens,
 kinderwagens en rolstoelen". -/
+@[artikel "1:1"]
 def art1_1_voertuig (v : Vervoermiddel) : Prop :=
   v.rvvVoertuig = true ∧ v.kleineWagen = false
 
 /-- APV 1:1, "motorvoertuig": "hetgeen daaronder wordt verstaan in artikel 1 van het RVV 1990".
 Anders dan bij "voertuig" geldt hier géén uitzondering voor kleine wagens. -/
+@[artikel "1:1"]
 def art1_1_motorvoertuig (v : Vervoermiddel) : Prop :=
   Wetgeving.RVV1990.art1_motorvoertuig v.rvv = true
 
 /-- APV 1:1, "bromfiets": "hetgeen daaronder wordt verstaan in artikel 1, eerste lid, onder e,
 van de Wegenverkeerswet 1994". De Wvw definieert het gehandicaptenvoertuig dat daar is
 uitgezonderd niet; we nemen de definitie uit art. 1 RVV 1990. -/
+@[artikel "1:1"]
 def art1_1_bromfiets (v : Vervoermiddel) : Prop :=
   Wetgeving.Wegenverkeerswet1994.art1_lid1_e_bromfiets
     (Wetgeving.RVV1990.art1_gehandicaptenvoertuig v.rvv) v.rvv.wvw = true
@@ -240,6 +248,7 @@ structure Stilstand where
 het laten stilstaan van een voertuig buiten de tijd die nodig is en gebruikt wordt voor
 onmiddellijk in- of uitstappen of laden of lossen.
 Het gaat hier om een **RVV**-voertuig, niet om een APV-voertuig (zie de stelling hieronder). -/
+@[artikel "1:1"]
 def art1_1_parkeren (s : Stilstand) : Prop :=
   Wetgeving.RVV1990.art1_parkeren
     ⟨s.vervoermiddel.rvv, s.duur, s.nodigEnGebruiktVoorInUitstappenOfLaden⟩ = true
@@ -280,12 +289,14 @@ structure Bouwsel where
 
 /-- APV 1:1, "bouwwerk": "bouwwerk: hetgeen daaronder wordt verstaan in de bijlage, onder A,
 bij de Omgevingswet". -/
+@[artikel "1:1"]
 def art1_1_bouwwerk (b : Bouwsel) : Prop :=
   Wetgeving.Omgevingswet.art1_1_bouwwerk b.constructie = true
 
 /-- APV 1:1, "gebouw": "hetgeen daaronder wordt verstaan in bijlage I bij het Besluit bouwwerken
 leefomgeving". Bijlage I definieert "gebouw" zelf niet; de definitie van bijlage A bij de
 Omgevingswet werkt daar door (bevinding 22). -/
+@[artikel "1:1"]
 def art1_1_gebouw (b : Bouwsel) : Prop :=
   Wetgeving.BesluitBouwwerkenLeefomgeving.bijlageI_gebouw b.constructie b.ruimte = true
 
@@ -322,6 +333,7 @@ example :
 /-- APV 1:1, "beperkingengebiedactiviteit": "hetgeen daaronder wordt verstaan in de bijlage,
 onder A, bij de Omgevingswet". `gebieden` zijn de aangewezen beperkingengebieden, `w` het werk
 waar het artikel op ziet (bijvoorbeeld een weg) en `plaats` de plaats van de activiteit. -/
+@[artikel "1:1"]
 def art1_1_beperkingengebiedactiviteit {Locatie : Type}
     (gebieden : List (Wetgeving.Omgevingswet.Gebied Locatie)) (w : Wetgeving.Omgevingswet.Werk)
     (plaats : Locatie) : Prop :=
@@ -344,6 +356,7 @@ example :
 /-! ## Bestuursorganen: college, bevoegd gezag -/
 
 /-- APV 1:1, "college": "het college van burgemeester en wethouders". -/
+@[artikel "1:1"]
 def art1_1_college : Bestuursorgaan := .college
 
 /-- APV 1:1, "bevoegd gezag": "bestuursorgaan dat bevoegd is tot het nemen van een besluit ten
@@ -351,6 +364,7 @@ aanzien van een omgevingsvergunning als bedoeld in de Omgevingswet". Afdeling 5.
 hoofdstuk 4 Omgevingsbesluit wijzen het aan op grond van de aangevraagde activiteiten. Het hoeft
 geen gemeentelijk orgaan te zijn. `none`: lege aanvraag, of een meervoudige aanvraag zonder
 gemeentelijke activiteit (art. 5.12 lid 3 Ow, niet uitgewerkt). -/
+@[artikel "1:1"]
 def art1_1_bevoegdGezag (aanvraag : List Wetgeving.Omgevingswet.Activiteit) :
     Option Wetgeving.Omgevingswet.Gezag :=
   Wetgeving.Omgevingsbesluit.art4_1_bevoegdGezag aanvraag
@@ -382,6 +396,7 @@ def Zeggenschap.rechtsgrond {Persoon Zaak : Type} (x : Zeggenschap Persoon Zaak)
 
 /-- APV 1:1, "rechthebbende": "degene die over een zaak zeggenschap heeft krachtens een zakelijk
 of persoonlijk recht". `zs` is de lijst van alle verhoudingen tot zaken. -/
+@[artikel "1:1"]
 def art1_1_rechthebbende {Persoon Zaak : Type} (zs : List (Zeggenschap Persoon Zaak))
     (p : Persoon) (z : Zaak) : Prop :=
   ∃ x ∈ zs, x.persoon = p ∧ x.zaak = z ∧ x.rechtsgrond.isSome = true
@@ -442,6 +457,7 @@ structure Aanprijzing where
 
 /-- APV 1:1, "handelsreclame": "iedere openbare aanprijzing van goederen of diensten, waarmee
 kennelijk beoogd wordt een commercieel belang te dienen". -/
+@[artikel "1:1"]
 def art1_1_handelsreclame (a : Aanprijzing) : Prop :=
   a.openbaar = true ∧ a.onderwerp ≠ .anders ∧ a.kennelijkCommercieel
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 
@@ -15,6 +16,7 @@ namespace Wetgeving.UitvoeringsbesluitArt437
 open Wetgeving.WetboekVanStrafrecht
 
 /-- Art. 1 lid 1: de goederen waarin de aangewezen handelaar handelt. -/
+@[artikel "1" 1]
 inductive Goed where
   | gebruikt
   | ongeregeld
@@ -47,6 +49,7 @@ structure Handelaar where
 /-- Art. 1 lid 1: de aangewezen handelaren. Interpretatiekeuzes: "gebruikte en ongeregelde goederen"
 noemt twee soorten, niet één soort met beide eigenschappen; de genoemde soorten daarna (metalen,
 auto's, fietsen enz.) tellen ook als zij nieuw zijn. -/
+@[artikel "1" 1]
 def art1_aangewezen (h : Handelaar) : Bool :=
   h.opkoperOfHandelaar && h.goederen.any Goed.aangewezen
 
@@ -65,9 +68,11 @@ structure Inkoop where
   gecontroleerdMet : Option WetOpDeIdentificatieplicht.Document := none
 
 /-- Art. 2 lid 1: bij contante betaling van koper en koperlegeringen is identiteitscontrole nodig. -/
+@[artikel "2" 1]
 def art2_lid1_controleNodig (i : Inkoop) : Bool := i.koperOfKoperlegering && i.contantBetaald
 
 /-- Art. 2 lid 1: nageleefd met een identiteitsbewijs in de zin van art. 1 WID. -/
+@[artikel "2" 1]
 def art2_lid1_nageleefd (i : Inkoop) : Bool :=
   !art2_lid1_controleNodig i || i.gecontroleerdMet.any WetOpDeIdentificatieplicht.art1_identiteitsbewijs
 
@@ -86,6 +91,7 @@ structure Aantekening where
 
 /-- Art. 2 lid 2: het register voldoet, voor deze inkoop. Onderdeel f geldt alleen bij contant betaald
 koper. -/
+@[artikel "2" 2]
 def art2_lid2_voldoet (doorlopend gewaarmerktDoorOfNamensBurgemeester : Bool) (i : Inkoop)
     (a : Aantekening) : Bool :=
   doorlopend && gewaarmerktDoorOfNamensBurgemeester && a.onverwijld && a.a_volgnummer &&

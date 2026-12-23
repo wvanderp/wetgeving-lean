@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 
 /-!
@@ -43,6 +44,7 @@ def heeft (v : Verblijf) (d : Dag) (p : Vergunningsoort → Bool) : Bool :=
   v.vergunningen.any fun x => x.geldtOp d && p x.soort
 
 /-- Art. 2.1 lid 1 a, 2, 4 en 6: kennismigrant. -/
+@[artikel "2.1" 1]
 def art2_1_kennismigrant (v : Verblijf) (d : Dag) (f : Categoriefeiten) : Bool :=
   heeft v d (· == .regulierBepaald .kennismigrant) && f.voldoetAanKennismigrantEisen &&
     !f.beroepsvoetballerOfGeestelijke && !f.seksueleHandelingen

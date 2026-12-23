@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Termijnen
 
@@ -23,6 +24,7 @@ namespace Wetgeving.Gemeentewet
 /-- Art. 108 leden 1 en 2: een bevoegdheid van het gemeentebestuur is autonoom (regeling en
 bestuur van de eigen huishouding, lid 1) of medebewind (gevorderd bij of krachtens een andere
 wet, lid 2). -/
+@[artikel "108"]
 inductive Art108_Bevoegdheid where
   | autonomie
   | medebewind
@@ -31,6 +33,7 @@ inductive Art108_Bevoegdheid where
 /-- Art. 108 lid 2: aanwijzingen geven aan, of beslissingen opleggen aan of in de plaats van,
 het gemeentebestuur kan alleen in medebewind, en alleen als de bevoegdheid daartoe bij de wet
 of krachtens de wet bij provinciale verordening is toegekend. -/
+@[artikel "108" 2]
 def art108_lid2_aanwijzingMogelijk (b : Art108_Bevoegdheid) (bijWetOfProvincialeVerordening : Bool) :
     Bool :=
   b == .medebewind && bijWetOfProvincialeVerordening
@@ -46,6 +49,7 @@ een wet, AMvB of provinciale verordening voorziet, "voor zover de verordeningen 
 algemene maatregelen van bestuur en provinciale verordeningen niet in strijd zijn". Of een
 hogere regeling in het onderwerp voorziet, doet er dus niet toe; alleen strijd telt. Strijd is
 een open norm (invoer). -/
+@[artikel "121"]
 def art121_verordeningToegestaan (_hogereRegelingVoorziet inStrijdMetHogereRegeling : Bool) :
     Bool :=
   !inStrijdMetHogereRegeling
@@ -63,6 +67,7 @@ theorem art121_strijd (v : Bool) : art121_verordeningToegestaan v true = false :
 /-- Art. 125 lid 1: het gemeentebestuur is bevoegd een last onder bestuursdwang op te leggen.
 Lid 2 en 3 wijzen het orgaan aan naar het orgaan dat de te handhaven regels uitvoert: de
 burgemeester bij regels die hij uitvoert (lid 3), anders het college (lid 2). -/
+@[artikel "125" 1]
 def art125_bestuursdwangOrgaan (uitvoerderVanDeRegels : Orgaan) : Orgaan :=
   match uitvoerderVanDeRegels with
   | .burgemeester => .burgemeester
@@ -74,6 +79,7 @@ theorem art125_nooitRaad (u : Orgaan) : art125_bestuursdwangOrgaan u ≠ .raad :
 
 /-- Art. 125 lid 4: een bestuurscommissie heeft de bevoegdheid tot bestuursdwang, en tot het
 machtigen tot binnentreden van een woning, alleen als die uitdrukkelijk is overgedragen. -/
+@[artikel "125" 4]
 def art125_lid4_bestuurscommissieBevoegd (uitdrukkelijkOvergedragen : Bool) : Bool :=
   uitdrukkelijkOvergedragen
 
@@ -83,11 +89,13 @@ def art125_lid4_bestuurscommissieBevoegd (uitdrukkelijkOvergedragen : Bool) : Bo
 termijnenwet van overeenkomstige toepassing, tenzij de verordening anders bepaalt. Of de
 termijn binnen de Atw valt, beslist art. 4 Atw (duur en onderwerp). Art. 5 Atw (AMvB's) wordt
 niet van toepassing verklaard. -/
+@[artikel "145"]
 def art145_atwVanToepassing (verordeningBepaaltAnders : Bool)
     (duur : AlgemeneTermijnenwet.Termijnduur) (onderwerp : AlgemeneTermijnenwet.Onderwerp) : Bool :=
   !verordeningBepaaltAnders && !AlgemeneTermijnenwet.art4_uitgesloten duur onderwerp
 
 /-- Art. 145: de artikelen van de Atw die doorwerken. -/
+@[artikel "145"]
 def art145_atwArtikelen : List Nat := [1, 2, 3, 4]
 
 /-- Een termijn van acht weken (APV 1:2 lid 1, ook verlengd met acht weken: APV 1:2 lid 2)

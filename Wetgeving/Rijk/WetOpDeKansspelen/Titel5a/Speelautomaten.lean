@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetOpDeKansspelen.Titel1.Kansspel
 import Wetgeving.Rijk.Alcoholwet.H01.Begrippen
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -29,14 +30,17 @@ structure Toestel where
   deriving DecidableEq, Repr
 
 /-- Art. 30 onder a. -/
+@[artikel "30"]
 def art30_a_speelautomaat (t : Toestel) : Bool := t.spelproces && t.uitkeringMogelijk
 
 /-- Art. 30 onder b. -/
+@[artikel "30"]
 def art30_b_behendigheidsautomaat (t : Toestel) : Bool :=
   art30_a_speelautomaat t && t.alleenSpeelduurOfGratisSpel && t.beinvloedbaar &&
     t.vrijwelGeheelBehendigheid
 
 /-- Art. 30 onder c: een speelautomaat die geen behendigheidsautomaat is. -/
+@[artikel "30"]
 def art30_c_kansspelautomaat (t : Toestel) : Bool :=
   art30_a_speelautomaat t && !art30_b_behendigheidsautomaat t
 
@@ -58,10 +62,12 @@ def Horeca.rechtmatigeInrichting (h : Horeca) : Bool :=
     h.rechtmatig
 
 /-- Art. 30 onder d: hoogdrempelige inrichting. -/
+@[artikel "30"]
 def art30_d_hoogdrempelig (h : Horeca) : Bool :=
   h.rechtmatigeInrichting && h.bezoekStaatOpZichzelf && h.gerichtOp18Plus
 
 /-- Art. 30 onder e: laagdrempelige inrichting. -/
+@[artikel "30"]
 def art30_e_laagdrempelig (h : Horeca) : Bool :=
   h.rechtmatigeInrichting && !art30_d_hoogdrempelig h
 
@@ -88,15 +94,18 @@ inductive Plaats where
   deriving DecidableEq, Repr
 
 /-- Art. 30b lid 1 (met lid 2): een vergunning van de burgemeester is vereist. -/
+@[artikel "30b" 1]
 def art30b_vergunningVereist (p : Plaats) (alleenVoorHandel : Bool) : Bool :=
   match p with
   | .openbareWeg => true
   | .publiekToegankelijk _ | .speelautomatenhal _ => !alleenVoorHandel
   | .besloten b => b
 
+@[artikel "30b"]
 def art30b_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
 /-- Art. 30c lid 1: waarvoor de vergunning kan worden verleend. -/
+@[artikel "30c" 1]
 def art30c_lid1_verleenbaar : Plaats → Bool
   | .publiekToegankelijk h => h.any art30_d_hoogdrempelig
   | .speelautomatenhal t => t
@@ -104,6 +113,7 @@ def art30c_lid1_verleenbaar : Plaats → Bool
 
 /-- Art. 30c lid 2: het aantal waarvoor vergunning kan worden verleend. Voor een hoogdrempelige
 inrichting is dat twee; voor een hal bepaalt de verordening het (`halMaximum`). -/
+@[artikel "30c" 2]
 def art30c_lid2_aantal (halMaximum : Nat) (p : Plaats) : Nat :=
   if art30c_lid1_verleenbaar p then
     match p with
@@ -127,6 +137,7 @@ theorem art30c_aantal_per_inrichting (n : Nat) (h : Horeca) :
 /-- Art. 30c lid 4: een horecalokaliteit binnen een laagdrempelige inrichting geldt als
 hoogdrempelig, als zij zelf aan art. 30 onder d voldoet en de overige ruimten bereikbaar zijn
 zonder haar te betreden. -/
+@[artikel "30c" 4]
 def art30c_lid4_alsHoogdrempelig (lokaliteit : Horeca) (binnenLaagdrempelige : Bool)
     (overigeRuimtenLosBereikbaar : Bool) : Bool :=
   binnenLaagdrempelige && Alcoholwet.art1_horecalokaliteit lokaliteit.ruimte &&

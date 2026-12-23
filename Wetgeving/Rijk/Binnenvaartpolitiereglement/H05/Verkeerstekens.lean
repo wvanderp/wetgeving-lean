@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.Begrippen
 
 /-!
@@ -103,6 +104,7 @@ theorem bijlage7_E5_3 :
 /-! ## Art. 5.01 en 5.02 -/
 
 /-- Art. 5.01 lid 1: de strekking van een verkeersteken. -/
+@[artikel "5.01" 1]
 inductive Strekking where
   | verbod | gebod | aanbeveling | inlichting
   /-- Bijlage 8: markering van het vaarwater of van obstakels. -/
@@ -121,9 +123,11 @@ def Tekengroep.strekking : Tekengroep → Strekking
 
 /-- Art. 5.01 lid 1 en 2: een verbod of gebod (ook als bekendmaking met dezelfde strekking) moet
 worden opgevolgd. -/
+@[artikel "5.01"]
 def art5_01_moetGevolgGeven (s : Strekking) : Bool := s == .verbod || s == .gebod
 
 /-- Art. 5.01 lid 1: met een aanbeveling, inlichting of markering moet rekening worden gehouden. -/
+@[artikel "5.01" 1]
 def art5_01_rekeningHouden (s : Strekking) : Bool := !art5_01_moetGevolgGeven s
 
 /-- Bevinding: C.5 ("het op het bord voorkomende getal geeft ... de afstand aan die de schepen uit
@@ -133,6 +137,7 @@ te houden. -/
 theorem art5_01_C5 : art5_01_moetGevolgGeven (Tekengroep.C.strekking) = false := rfl
 
 /-- Art. 5.02: de rangorde van regels. -/
+@[artikel "5.02"]
 inductive Regelsoort where
   | gedragsregel | verkeersteken | verkeersaanwijzing
   /-- Art. 1.04 en 1.05 (goed zeemanschap) gaan voor alles ("onverminderd"). -/
@@ -143,6 +148,7 @@ def Regelsoort.rang : Regelsoort → Nat
   | .gedragsregel => 0 | .verkeersteken => 1 | .verkeersaanwijzing => 2 | .zeemanschap => 3
 
 /-- Art. 5.02: welke van twee tegenstrijdige regels voorgaat. -/
+@[artikel "5.02"]
 def art5_02_voorrang (a b : Regelsoort) : Regelsoort := if a.rang < b.rang then b else a
 
 /-- Een verkeersaanwijzing (art. 1.19) gaat boven een verkeersteken en een gedragsregel; goed

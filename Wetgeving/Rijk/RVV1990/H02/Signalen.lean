@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.RVV1990.H01.Begrippen
 
 /-!
@@ -16,6 +17,7 @@ aangewezen, staat in de Regeling optische en geluidssignalen 2009; hier is dat e
 namespace Wetgeving.RVV1990
 
 /-- De diensten die art. 29 lid 1 noemt. -/
+@[artikel "29"]
 inductive Art29_Dienst where
   | politie
   | brandweer
@@ -29,12 +31,14 @@ inductive Art29_Dienst where
 /-- Art. 29 lid 1: bestuurders van motorvoertuigen in gebruik bij deze diensten voeren blauw
 zwaai-, flits- of knipperlicht en een tweetonige hoorn om kenbaar te maken dat zij een dringende
 taak vervullen. Geeft de dienst die bevoegdheid? -/
+@[artikel "29" 1]
 def art29_lid1_dienst : Art29_Dienst → Bool
   | .andereHulpverleningsdienst aangewezen => aangewezen
   | _ => true
 
 /-- Art. 29 lid 1: het voertuig moet een motorvoertuig zijn (art. 1), in gebruik bij een dienst
 uit lid 1, dat een dringende taak vervult. -/
+@[artikel "29" 1]
 def art29_lid1_magSignalenVoeren (v : Voertuig) (d : Art29_Dienst) (dringendeTaak : Bool) : Bool :=
   art1_motorvoertuig v && art29_lid1_dienst d && dringendeTaak
 

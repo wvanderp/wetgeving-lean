@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
 
 /-!
@@ -33,10 +34,12 @@ def bijlage : Kern → Option (Nat × String)
   | _ => none
 
 /-- Art. 3: de dag na bekendmaking (3 maart 2016), zonder einddatum. -/
+@[artikel "3"]
 def art3_looptijd : Looptijd := ⟨⟨2016, 3, 4⟩, none⟩
 
 /-- Art. 1: de aanlijnplicht (APV 2:57 lid 1 onder b) geldt niet op de gele plaatsen in
 Abbenbroek en Heenvliet (bijlagen 1 en 3). Koppelpunt voor `uitloopplaats` in APV 2:57. -/
+@[artikel "1"]
 def art1_losloopgebied (p : Kaartplaats) (op : Datum) : Bool :=
   art3_looptijd.geldtOp op && (p.kern == .abbenbroek || p.kern == .heenvliet) &&
     p.kleur == some .geel
@@ -44,6 +47,7 @@ def art1_losloopgebied (p : Kaartplaats) (op : Datum) : Bool :=
 /-- Art. 2: de opruimplicht (APV 2:58 lid 1) geldt niet op de groene plaatsen in Abbenbroek,
 Geervliet, Heenvliet, Simonshaven en Zuidland (bijlagen 1–5). Koppelpunt voor
 `aangewezenPlaats` in APV 2:58. -/
+@[artikel "2"]
 def art2_uitlaatstrook (p : Kaartplaats) (op : Datum) : Bool :=
   art3_looptijd.geldtOp op && (bijlage p.kern).isSome && p.kleur == some .groen
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -10,10 +11,12 @@ Algemene termijnenwet. https://zoek.officielebekendmakingen.nl/stcrt-2022-7812.h
 namespace Wetgeving.GelijkstellingFeestdagen2022
 
 /-- Art. 1: de dagen die met een algemeen erkende feestdag worden gelijkgesteld. -/
+@[artikel "1"]
 def art1_gelijkgesteldeDagen : List Datum :=
   [⟨2023, 4, 28⟩, ⟨2023, 5, 19⟩, ⟨2024, 5, 10⟩, ⟨2024, 12, 27⟩, ⟨2025, 5, 30⟩]
 
 /-- Art. 1, op dagnummer. -/
+@[artikel "1"]
 def art1_isGelijkgesteld (d : Dag) : Bool :=
   (art1_gelijkgesteldeDagen.map Datum.nr).contains d
 

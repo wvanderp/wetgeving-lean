@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.RegelingWapensEnMunitie.H01.Aanwijzing
 
 /-!
@@ -28,6 +29,7 @@ inductive Categorie where
 
 /-- Art. 1 onder 3°: een vuurwapen (projectielen of stoffen door een loop afschieten door een
 scheikundige reactie), met de kenmerken die art. 2 gebruikt. -/
+@[artikel "1"]
 structure Vuurwapen where
   /-- In de vorm van een geweer, revolver of pistool. -/
   geweerRevolverPistool : Bool
@@ -96,6 +98,7 @@ def Aard.blankWapen : Aard → Bool
   | _ => false
 
 /-- Art. 2 lid 1, categorie I onder 1° en 3° (messen) en 2°. -/
+@[artikel "2" 1]
 def mesOnderdelenI (m : Mes) : List Nat :=
   if art2_lid1_a_stiletto m || art2_lid1_b_valmes m || art2_lid1_c_vlindermes m then [1]
   else if art2_lid1_d_vilmes m || art2_lid1_e_ballistischMes m then [3]
@@ -103,6 +106,7 @@ def mesOnderdelenI (m : Mes) : List Nat :=
   else []
 
 /-- Art. 2 lid 1, categorie I: de onderdelen waaronder het voorwerp valt. -/
+@[artikel "2" 1]
 def art2_lid1_categorieI (v : Voorwerp) : List Nat :=
   (match v.aard with
     | .mes m => mesOnderdelenI m
@@ -117,6 +121,7 @@ def art2_lid1_categorieI (v : Voorwerp) : List Nat :=
 
 /-- Art. 2 lid 1, categorie III. Een vuurwapen valt hierin als het de vorm van een geweer,
 revolver of pistool heeft en niet onder II onder 2°, 3° of 6° valt. -/
+@[artikel "2" 1]
 def art2_lid1_categorieIII (v : Voorwerp) : List Nat :=
   match v.aard with
   | .vuurwapen w =>
@@ -128,6 +133,7 @@ def art2_lid1_categorieIII (v : Voorwerp) : List Nat :=
 
 /-- Art. 2 lid 1, categorie II. Onder 1° vallen vuurwapens "die niet onder een van de andere
 categorieën vallen". -/
+@[artikel "2" 1]
 def art2_lid1_categorieII (v : Voorwerp) : List Nat :=
   match v.aard with
   | .vuurwapen w =>
@@ -141,6 +147,7 @@ def art2_lid1_categorieII (v : Voorwerp) : List Nat :=
 
 /-- Art. 2 lid 1, categorie IV. Onder 1° alleen wat niet onder categorie I valt; onder 7° alleen
 wat onder geen andere categorie valt. -/
+@[artikel "2" 1]
 def art2_lid1_categorieIV (v : Voorwerp) : List Nat :=
   let eigen := match v.aard with
     | .mes m => if decide (1 < m.snijkanten) && (art2_lid1_categorieI v).isEmpty then [1] else []
@@ -155,6 +162,7 @@ def art2_lid1_categorieIV (v : Voorwerp) : List Nat :=
 
 /-- Art. 2 lid 1 en 4: valt het voorwerp in een categorie? Speelgoed (lid 4) is geen wapen,
 "onverminderd" categorie I onder 7°. -/
+@[artikel "2"]
 def art2_inCategorie (v : Voorwerp) (c : Categorie) : Bool :=
   let o := match c with
     | .i => art2_lid1_categorieI v
@@ -164,6 +172,7 @@ def art2_inCategorie (v : Voorwerp) (c : Categorie) : Bool :=
   if v.onschuldigSpeelgoed then c == .i && o.contains 7 else !o.isEmpty
 
 /-- **Art. 2 lid 1**: het voorwerp is een wapen in de zin van de wet. -/
+@[artikel "2"]
 def art2_wapen (v : Voorwerp) : Bool :=
   [Categorie.i, .ii, .iii, .iv].any (art2_inCategorie v)
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H06.Asiel
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H08.Weigering
@@ -18,6 +19,7 @@ open Wetgeving.Vreemdelingenwet2000 (Verblijf art1_vreemdeling art8_rechtmatigVe
 open Wetgeving.BesluitUitvoeringWav2022 (Categoriefeiten vrijgesteldeCategorie art8_1_geweigerd heeft)
 
 /-- Art. 1 lid 1 b: wie een ander arbeid laat verrichten, en in welke hoedanigheid. -/
+@[artikel "1" 1]
 inductive Opdrachtgever where
   /-- 1° in de uitoefening van een ambt, beroep of bedrijf. -/
   | ambtBeroepBedrijf
@@ -27,6 +29,7 @@ inductive Opdrachtgever where
 
 /-- Art. 1 b: werkgever. Een arbeidsovereenkomst is niet nodig: de exploitant bij wie een zelfstandige
 werkt, is ook werkgever. -/
+@[artikel "1"]
 def art1_werkgever : Opdrachtgever → Bool
   | .ambtBeroepBedrijf => true
   | .natuurlijkPersoon dienst => dienst
@@ -53,20 +56,24 @@ structure Arbeid where
 
 /-- Art. 2: er is een vergunning die deze arbeid dekt. Voor seksuele handelingen met of voor derden moet
 elke vergunning worden geweigerd (Besluit art. 8.1); een vergunning voor ander werk dekt ze niet. -/
+@[artikel "2"]
 def art2_vergund (a : Arbeid) : Bool :=
   (a.vergunning || a.vergunningAndereWerkgever) && !art8_1_geweigerd a.categorie.seksueleHandelingen
 
 /-- Art. 3 lid 1. -/
+@[artikel "3" 1]
 def art3_uitgezonderd (v : Verblijf) (d : Dag) (a : Arbeid) : Bool :=
   a.verdragsvrijstelling ||
     (a.alsZelfstandige && heeft v d (· == .regulierBepaald .zelfstandige)) ||
     vrijgesteldeCategorie v d a.categorie
 
 /-- Art. 4 lid 1: een verblijfsvergunning met de aantekening. -/
+@[artikel "4" 1]
 def art4_lid1_vrij (v : Verblijf) (d : Dag) (a : Arbeid) : Bool :=
   heeft v d (fun _ => true) && a.aantekeningVrijeArbeid
 
 /-- Art. 4 lid 2: de aantekening wordt afgegeven. -/
+@[artikel "4" 2]
 def art4_lid2_afgifte (v : Verblijf) (d : Dag) (vijfJaarArbeidsvergunning categorieBesluit : Bool) :
     Bool :=
   (Vreemdelingenwet2000.art8_gronden v d).any (fun grond => grond == .b || grond == .d) ||
@@ -74,6 +81,7 @@ def art4_lid2_afgifte (v : Verblijf) (d : Dag) (vijfJaarArbeidsvergunning catego
 
 /-- **Koppelpunt APV 2:28b lid 2 c** (`illegaleArbeid`, onderdeel Wav): de opdrachtgever laat een
 vreemdeling arbeid verrichten in strijd met art. 2 lid 1. -/
+@[artikel "2" 1]
 def art2_lid1_overtreding (v : Verblijf) (d : Dag) (a : Arbeid) : Bool :=
   art1_vreemdeling v.status && art1_werkgever a.opdrachtgever && !art2_vergund a &&
     !art3_uitgezonderd v d a && !art4_lid1_vrij v d a
@@ -146,6 +154,7 @@ inductive Afdoening where
 rechterlijke uitspraken en strafbeschikkingen "wegens overtreding van" onder meer de Wav, en grijpt
 daarom bij een gewone Wav-boete niet aan. De Wet op de economische delicten stelt alleen art. 17b lid 6
 (een bevel tot staken) strafbaar: `Wetgeving.WetEconomischeDelicten.art1_onder1_wetArbeidVreemdelingen`. -/
+@[artikel "18"]
 def art18_voorziet : Afdoening → Bool
   | .bestuurlijkeBoete => true
   | .rechterlijkeVeroordeling => false

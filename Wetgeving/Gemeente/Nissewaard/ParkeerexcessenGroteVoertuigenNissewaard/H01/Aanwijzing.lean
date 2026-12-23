@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -20,14 +21,17 @@ inductive Weggedeelte where
   deriving DecidableEq, Repr
 
 /-- Art. 6: één dag na bekendmaking (2 mei 2016), zonder einddatum. -/
+@[artikel "6"]
 def art6_looptijd : Looptijd := ⟨⟨2016, 5, 3⟩, none⟩
 
 /-- Art. 4: aangewezen voor APV 5:8 lid 2 (voertuigen langer dan 6 meter): de hele gemeente,
 behalve gebied 2 en 3. Koppelpunt voor `aangewezenWegLid2`. -/
+@[artikel "4"]
 def art4_aangewezen (w : Weggedeelte) (op : Datum) : Bool := art6_looptijd.geldtOp op && w == .elders
 
 /-- Art. 5: aangewezen voor APV 5:8a (slapen in een vrachtauto): de hele gemeente, zonder
 uitzondering. Koppelpunt voor de aangewezen plaats in APV 5:8a. -/
+@[artikel "5"]
 def art5_aangewezen (_w : Weggedeelte) (op : Datum) : Bool := art6_looptijd.geldtOp op
 
 /-- APV 5:8 lid 1 (uiterlijk aanzien, ook hoger dan 2,4 meter): dit besluit wijst daarvoor niets

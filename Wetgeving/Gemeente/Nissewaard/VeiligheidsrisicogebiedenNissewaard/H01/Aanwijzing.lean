@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 
@@ -28,10 +29,12 @@ inductive Gebied where
   deriving DecidableEq, Repr
 
 /-- Art. 3: van 16 maart 2023 tot en met 15 maart 2024. -/
+@[artikel "3"]
 def art3_looptijd : Looptijd := ⟨⟨2023, 3, 16⟩, some ⟨2024, 3, 15⟩⟩
 
 /-- Koppelpunt voor APV 2:76: een plek in gebied `g` (`none`: in geen van de gebieden) is op datum
 `op` aangewezen als veiligheidsrisicogebied. -/
+@[artikel "1"]
 def art1_aangewezen (g : Option Gebied) (op : Datum) : Bool := g.isSome && art3_looptijd.geldtOp op
 
 /-- Het besluit in de vorm van art. 151b Gemeentewet. Volgens de overwegingen zijn er wapens

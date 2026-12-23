@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Algemene verordening gegevensbescherming, art. 5, 6 en 9: bewaren van de bedrijfsadministratie
 
@@ -27,6 +28,7 @@ structure Gegeven where
   deriving DecidableEq, Repr
 
 /-- Art. 5 lid 1 e, 6 lid 1 en 9: het gegeven mag (nog) herleidbaar worden bewaard. -/
+@[artikel "5" 1]
 def magBewaren (g : Gegeven) : Bool :=
   !g.persoonsgegeven ||
     (g.grondslag && (!g.bijzonder || g.uitzonderingBijzonder) && g.nogNoodzakelijk)

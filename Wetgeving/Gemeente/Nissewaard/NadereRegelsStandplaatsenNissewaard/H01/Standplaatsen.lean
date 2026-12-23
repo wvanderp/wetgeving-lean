@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.AanwijzingsbesluitStandplaatsenNissewaard.H01.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
 import Basis.Looptijd
@@ -16,9 +17,11 @@ open Wetgeving.APVNissewaard2020.Bijlage1 (Kern)
 open AanwijzingsbesluitStandplaatsenNissewaard (Plek)
 
 /-- Versie 1 gold vanaf 6 oktober 2023; versie 2 wijzigde alleen de kaarten van bijlage 1. -/
+@[artikel "14"]
 def art14_looptijd : Looptijd := ⟨⟨2023, 10, 6⟩, none⟩
 
 /-- De versie met de kaarten die op de peildatum gelden. -/
+@[artikel "14"]
 def art14_looptijdVersie2 : Looptijd := ⟨⟨2023, 12, 9⟩, none⟩
 
 /-! ## Bijlage 1 en art. 2: locaties -/
@@ -49,6 +52,7 @@ inductive Seizoen where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1: vaste, seizoens- of tijdelijke standplaats. -/
+@[artikel "1" 1]
 inductive Soort where
   | vast
   | seizoen (s : Seizoen)
@@ -86,6 +90,7 @@ def Capaciteit.aantal (c : Capaciteit) : Soort → Nat
 /-- Art. 2 lid 1: alleen op een locatie uit bijlage 1 kan vergunning worden verleend. Bijlage 1
 bepaalt ook voor welke soort. Lid 2 (`andersAangewezen`): wegens omstandigheden kan een andere
 locatie worden aangewezen. Koppelpunt voor de nadere regels van APV 5:18 lid 5. -/
+@[artikel "2" 1]
 def art2_locatieToegestaan (l : Option Locatie) (s : Soort) (andersAangewezen : Bool := false) :
     Bool :=
   andersAangewezen || l.any (fun l => decide (0 < (bijlage1 l).aantal s))
@@ -127,6 +132,7 @@ theorem vondelsingel_vervallen (l : Locatie) : l.in2017 ≠ some .vondelsingel :
 
 /-- Art. 1 lid 3: valt de dag in het seizoen? `startHaring`: de dag waarop het haringseizoen
 landelijk begint; `kanSchaatsen`: er kan in de directe nabijheid worden geschaatst. -/
+@[artikel "1" 3]
 def art1_lid3_inSeizoen (startHaring : Option Datum) (kanSchaatsen : Bool) (d : Datum) :
     Seizoen → Bool
   | .haring => startHaring.any fun s => decide (s.nr ≤ d.nr) && decide (d.nr < s.nr + weken 12)
@@ -147,6 +153,7 @@ structure Gebruik where
 
 /-- Art. 1 leden 2–4: ten hoogste vijftien jaar met minstens één (vast) of twee (seizoen) vaste
 dagen per week; tijdelijk ten hoogste een jaar en 1 tot en met 24 dagen. -/
+@[artikel "1"]
 def art1_duurToegestaan (g : Gebruik) : Bool :=
   match g.soort with
   | .vast => decide (g.duurMaanden ≤ 180 ∧ 1 ≤ g.dagenPerWeek)
@@ -160,6 +167,7 @@ example : art1_lid3_inSeizoen none false peildatum .oliebollen = false ∧
 /-! ## Art. 4: aanvraag -/
 
 /-- Art. 4 lid 2 onder a–g. -/
+@[artikel "4" 2]
 inductive Aanvraaggegeven where
   | persoonsgegevens | identiteitsbewijs | uittrekselHandelsregister | plaatsDagenTijden
   | goederenOfDoel | fotoEnAfmetingen | stroom
@@ -170,11 +178,13 @@ def Aanvraaggegeven.alle : List Aanvraaggegeven :=
     .goederenOfDoel, .fotoEnAfmetingen, .stroom]
 
 /-- Art. 4 lid 2 onder c: het uittreksel is niet ouder dan zes maanden. -/
+@[artikel "4" 2]
 def art4_uittrekselActueel (afgifte aanvraag : Datum) : Bool :=
   decide (aanvraag.nr ≤ (afgifte.plusMaanden 6).nr)
 
 /-- Art. 4: op het vastgestelde formulier en met alle gegevens. Koppelpunt bij
 `Wetgeving.APVNissewaard2020.H5.art5_18_lid2_aanvraagOpFormulier`; het formulier zelf is niet gevonden. -/
+@[artikel "4"]
 def art4_volledig (opFormulier : Bool) (verstrekt : Aanvraaggegeven → Bool) : Bool :=
   opFormulier && Aanvraaggegeven.alle.all verstrekt
 
@@ -190,10 +200,12 @@ structure Aanvraag where
   deriving DecidableEq, Repr
 
 /-- Art. 5: `a` gaat voor op `b`: eerder ontvangen, of op dezelfde dag met meer punten. -/
+@[artikel "5"]
 def art5_gaatVoor (a b : Aanvraag) : Bool :=
   decide (a.ontvangen < b.ontvangen) || (a.ontvangen == b.ontvangen && decide (b.punten < a.punten))
 
 /-- Art. 5 lid 2: alleen bij gelijke dag én gelijke punten wordt geloot. -/
+@[artikel "5" 2]
 def art5_lid2_loting (a b : Aanvraag) : Bool := !art5_gaatVoor a b && !art5_gaatVoor b a
 
 theorem art5_loting_iff (a b : Aanvraag) :
@@ -232,12 +244,14 @@ theorem bijlage2_sluit :
 /-! ## Art. 7 en 9: weigering -/
 
 /-- Art. 7 lid 1: wie een vergunning kan krijgen. -/
+@[artikel "7" 1]
 structure Aanvrager where
   natuurlijkPersoonInHandelsregister : Bool
   geboren : Datum
   handelingsbekwaam : Bool
   arbeidsgerechtigd : Bool
 
+@[artikel "7" 1]
 def art7_lid1_voldoet (a : Aanvrager) (op : Datum) : Bool :=
   a.natuurlijkPersoonInHandelsregister && Datum.leeftijdBereikt a.geboren op 18 &&
     a.handelingsbekwaam && a.arbeidsgerechtigd
@@ -253,10 +267,12 @@ structure Weigeringsfeiten where
   verkoopmiddelTeGroot : Bool
 
 /-- Art. 9 lid 2 onder b en art. 1 lid 4: binnen een jaar na de eerdere volledige aanvraag. -/
+@[artikel "9" 2]
 def art9_lid2_b_binnenJaar (eerder nu : Datum) : Bool :=
   decide (eerder.nr ≤ nu.nr ∧ nu.nr < (eerder.plusJaren 1).nr)
 
 /-- Art. 9 lid 2: wanneer de vergunning "in ieder geval" wordt geweigerd. -/
+@[artikel "9" 2]
 def art9_lid2_weigeren (s : Soort) (f : Weigeringsfeiten) (nu : Datum) : Bool :=
   f.nietBeschikbaar || f.verkoopmiddelTeGroot ||
     (s == .tijdelijk && f.eerdereTijdelijkeAanvraag.any (art9_lid2_b_binnenJaar · nu))
@@ -272,10 +288,12 @@ def voldoetAanNadereRegels (l : Option Locatie) (andersAangewezen : Bool) (g : G
 /-! ## Art. 8 en 11 -/
 
 /-- Art. 8 lid 4: overdracht aanvragen tot drie maanden na de gebeurtenis. -/
+@[artikel "8" 4]
 def art8_lid4_tijdig (gebeurtenis aanvraag : Datum) : Bool :=
   decide (gebeurtenis.nr ≤ aanvraag.nr ∧ aanvraag.nr ≤ (gebeurtenis.plusMaanden 3).nr)
 
 /-- Art. 8 lid 1 en 2: de gebeurtenis die overdracht mogelijk maakt. -/
+@[artikel "8"]
 inductive Art8_Aanleiding where
   /-- lid 1 a -/
   | bedrijfsbeeindiging
@@ -288,6 +306,7 @@ inductive Art8_Aanleiding where
   deriving DecidableEq, Repr
 
 /-- Art. 8 lid 3: de verhouding van de verkrijger tot de vergunninghouder. -/
+@[artikel "8" 3]
 inductive Art8_Verkrijger where
   /-- a: bloed- of aanverwant in deze graad -/
   | verwant (graad : Nat)
@@ -297,6 +316,7 @@ inductive Art8_Verkrijger where
   deriving DecidableEq, Repr
 
 /-- Een verzoek om een standplaatsvergunning over te dragen. -/
+@[artikel "8"]
 structure Art8_Overdracht where
   aanleiding : Art8_Aanleiding
   gebeurtenis : Datum
@@ -305,6 +325,7 @@ structure Art8_Overdracht where
   persoon : Aanvrager
 
 /-- Art. 8 lid 3. -/
+@[artikel "8" 3]
 def art8_lid3_magVerkrijgen (v : Art8_Verkrijger) (op : Datum) : Bool :=
   match v with
   | .verwant g => decide (g = 1 ∨ g = 2)
@@ -313,12 +334,14 @@ def art8_lid3_magVerkrijgen (v : Art8_Verkrijger) (op : Datum) : Bool :=
 
 /-- Art. 8: de standplaatsvergunning kan worden overgedragen. De eis van art. 7 lid 1 staat alleen in lid
 1; bij overlijden noemt lid 2 haar niet. -/
+@[artikel "8"]
 def art8_overdraagbaar (o : Art8_Overdracht) : Bool :=
   art14_looptijd.geldtOp o.aanvraag && art8_lid4_tijdig o.gebeurtenis o.aanvraag &&
     art8_lid3_magVerkrijgen o.verkrijger o.aanvraag &&
     (o.aanleiding == .overlijden || art7_lid1_voldoet o.persoon o.aanvraag)
 
 /-- Art. 11 lid 1: verboden zonder voorschrift in de vergunning. -/
+@[artikel "11" 1]
 inductive Handeling where
   | versterktGeluid
   | brandstofaggregaat
@@ -327,12 +350,14 @@ inductive Handeling where
   | terras (statafels andereVoorwerpen : Nat)
   deriving DecidableEq, Repr
 
+@[artikel "11" 1]
 def art11_lid1_verboden (h : Handeling) (voorschriftStaatToe : Bool) : Bool :=
   !voorschriftStaatToe && match h with
     | .terras n overig => decide (2 < n ∨ 0 < overig)
     | _ => true
 
 /-- Art. 11 lid 2: ontruimd binnen een uur na de verkoop, behalve een seizoensstandplaats. -/
+@[artikel "11" 2]
 def art11_lid2_overtreden (s : Soort) (minutenNaVerkoop : Nat) (afwijkingLid3 : Bool := false) :
     Bool :=
   !afwijkingLid3 && decide (60 < minutenNaVerkoop) &&

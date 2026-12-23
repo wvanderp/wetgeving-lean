@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Vergunning
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Slotbepalingen
 
@@ -33,11 +34,13 @@ def Vergunningenregister.seksinrichting (vs : Vergunningenregister) (adres : Nat
 /-- APV 3:14 lid 2: een prostituee werkt voor of bij een exploitant "aan wie geen vergunning voor een
 prostitutiebedrijf is verleend". `exploitant`: voor of bij wie de prostituee werkt; `none`:
 zelfstandig. -/
+@[artikel "3:14" 2]
 def art3_14_lid2_overtreding (vs : Vergunningenregister) (exploitant : Option Nat) (t : Dag) :
     Bool :=
   exploitant.any fun e => !vs.prostitutiebedrijf e t
 
 /-- Een gedraging op, aan of zichtbaar vanaf een openbare plaats, met de feiten voor 3:19. -/
+@[artikel "3:19"]
 structure art3_19_Gedraging where
   /-- de openbare plaats waarop of waaraan men zich bevindt of vanwaar men zichtbaar is -/
   plaats : H1.Plaats
@@ -49,6 +52,7 @@ structure art3_19_Gedraging where
   ontuchtKennelijkInKaderVanProstitutie : Bool := false
 
 /-- APV 3:19. -/
+@[artikel "3:19"]
 def art3_19_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_19_Gedraging) : Bool :=
   decide (H1.art1_1_openbarePlaats g.plaats) &&
     (((g.opOfAanPlaats || g.zichtbaarVanafPlaats) && !g.inInrichting.any (vs.seksinrichting · t) &&
@@ -56,6 +60,7 @@ def art3_19_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_19_Gedra
 
 /-- APV 3:20: een politieambtenaar (art. 2 Politiewet 2012) of een toezichthouder (APV 6:2) mag op dag
 `op` bevelen zich onmiddellijk in een bepaalde richting te verwijderen. -/
+@[artikel "3:20"]
 def art3_20_magVerwijderingsbevelGeven (wie : H6.Persoon) (op : Datum)
     (metOogOpNalevingArt3_19 onmiddellijkInBepaaldeRichting : Bool) : Bool :=
   (Politiewet2012.art2_ambtenaarVanPolitie wie.aanstelling ||
@@ -63,6 +68,7 @@ def art3_20_magVerwijderingsbevelGeven (wie : H6.Persoon) (op : Datum)
     metOogOpNalevingArt3_19 && onmiddellijkInBepaaldeRichting
 
 /-- Het gebruik van de diensten van een prostituee, met de feiten voor 3:21. -/
+@[artikel "3:21"]
 structure art3_21_Gedraging where
   /-- lid 1: een klant (3:2) verricht seksuele handelingen met de prostituee -/
   seksueleHandelingen : Bool := false
@@ -79,16 +85,19 @@ structure art3_21_Gedraging where
   inInrichting : Option Nat := none
 
 /-- APV 3:21 lid 1. -/
+@[artikel "3:21" 1]
 def art3_21_lid1_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging) : Bool :=
   g.seksueleHandelingen && art3_14_lid2_overtreding vs g.exploitant t && g.weetOfMoetVermoeden
 
 /-- APV 3:21 leden 2 en 3. De uitzondering voor een vergunde seksinrichting geldt uitsluitend voor het
 locatieverbod. -/
+@[artikel "3:21" 2]
 def art3_21_lid2_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging) : Bool :=
   g.gebruiktDiensten && !g.inInrichting.any (vs.seksinrichting · t) &&
     ((g.opOfAanPlaats && decide (H1.art1_1_openbarePlaats g.plaats)) ||
       g.inAnderePubliekToegankelijkePlaats)
 
+@[artikel "3:21"]
 def art3_21_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging) : Bool :=
   art3_21_lid1_overtreding vs t g || art3_21_lid2_overtreding vs t g
 
@@ -146,6 +155,7 @@ example :
 /-- APV 3:2 "bezoeker … niet zijnde … de toezichthouders". De APV koppelt die status aan "artikel
 Toezichthouders" (6:2) en niet aan een bepaald voorschrift; `voorschrift` is het artikel van
 hoofdstuk 3 waarop de aanwezige toeziet. -/
+@[artikel "3:2"]
 def art3_2_bezoeker (r : Ruimte) (b : Betrokkene) (persoon : H6.Persoon) (voorschrift : H6.ArtId)
     (op : Datum) : Bool :=
   r.seksinrichting && !b.exploitant r.activiteit && !b.beheerder r.activiteit && !b.prostituee &&
@@ -177,16 +187,19 @@ def Aanwezige.bezoeker (a : Aanwezige) (r : Ruimte) (voorschrift : H6.ArtId) : B
 
 /-- 3:12 lid 1: de exploitant of beheerder heeft de seksinrichting op moment `t` voor bezoekers geopend
 terwijl zij gesloten moet zijn. -/
+@[artikel "3:12" 1]
 def art3_12_lid1_geopend_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (t : Moment)
     (openVoorBezoekers : Bool) : Bool :=
   r.seksinrichting && art3_12_gesloten t rooster && openVoorBezoekers
 
 /-- 3:12 lid 1: de exploitant of beheerder laat dan een bezoeker toe of laat die verblijven. -/
+@[artikel "3:12" 1]
 def art3_12_lid1_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (a : Aanwezige)
     (laatToe laatVerblijven : Bool) : Bool :=
   a.bezoeker r ⟨3, 12, .geen⟩ && art3_12_gesloten a.op rooster && (laatToe || laatVerblijven)
 
 /-- 3:12 lid 2: een bezoeker is aanwezig terwijl de seksinrichting gesloten moet zijn. -/
+@[artikel "3:12" 2]
 def art3_12_lid2_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (a : Aanwezige) : Bool :=
   a.bezoeker r ⟨3, 12, .geen⟩ && art3_12_gesloten a.op rooster
 
@@ -212,12 +225,14 @@ theorem art3_12_lid2_dan_lid1 (r : Ruimte) (rooster : Option (Moment → Bool)) 
 
 /-- APV 3:8a lid 4: de exploitant of beheerder laat bezoekers toe of laat ze verblijven terwijl de
 sluiting van kracht is. -/
+@[artikel "3:8a" 4]
 def art3_8a_lid4_overtreding (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige)
     (laatToe laatVerblijven : Bool) : Prop :=
   art3_8a_vanKracht s a.op.tijdstip ∧ a.bezoeker r ⟨3, 8, .a⟩ = true ∧
     (laatToe || laatVerblijven) = true
 
 /-- APV 3:8a lid 5: iemand bezoekt een gesloten seksinrichting of verblijft er als bezoeker. -/
+@[artikel "3:8a" 5]
 def art3_8a_lid5_overtreding (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige) : Prop :=
   art3_8a_vanKracht s a.op.tijdstip ∧ a.bezoeker r ⟨3, 8, .a⟩ = true
 

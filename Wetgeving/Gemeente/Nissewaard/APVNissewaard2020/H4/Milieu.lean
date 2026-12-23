@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Gemeenschappelijk
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.H01.Begrippen
@@ -78,8 +79,11 @@ example : buitenInrichting (some voorbeeldCafebedrijf) = false ∧
     buitenInrichting none = true := by decide
 
 /-- APV 4:6 lid 2, 4:6c lid 2 en 4:18 lid 3 wijzen het college aan voor ontheffingen. -/
+@[artikel "4:6" 2]
 def art4_6_lid2_ontheffingsorgaan : Bestuursorgaan := .college
+@[artikel "4:6c" 2]
 def art4_6c_lid2_ontheffingsorgaan : Bestuursorgaan := .college
+@[artikel "4:18" 3]
 def art4_18_lid3_ontheffingsorgaan : Bestuursorgaan := .college
 
 /-! ## 4:6 Overige geluidhinder -/
@@ -92,6 +96,7 @@ structure Vuurwerkfeiten where
   deriving DecidableEq, Repr
 
 /-- Situatie bij 4:6. -/
+@[artikel "4:6"]
 structure Art4_6_Situatie where
   moment : Moment
   plaats : H1.Plaats := { openVoorPubliek := true }
@@ -170,11 +175,13 @@ def Art4_6_Situatie.omgevingsverordening (s : Art4_6_Situatie) : Bool :=
 /-- APV 4:6 lid 3: het verbod geldt niet als voorzien wordt bij of krachtens de Omgevingswet,
 de Zondagswet, de Wet openbare manifestaties, het Vuurwerkbesluit of de Zuid-Hollandse
 Omgevingsverordening. -/
+@[artikel "4:6" 3]
 def art4_6_lid3_uitgezonderd (s : Art4_6_Situatie) : Bool :=
   s.omgevingswet || s.zondagswet || s.wom || s.vuurwerkbesluit || s.omgevingsverordening
 
 /-- APV 4:6 lid 1–3: overtreding van het verbod op overige geluidhinder. Lid 1 eist dat
 geluidhinder "wordt veroorzaakt": alleen feitelijke hinder telt. -/
+@[artikel "4:6"]
 def art4_6_overtreding (s : Art4_6_Situatie) : Bool :=
   buitenInrichting s.bedrijvigheid && s.toestelOfHandeling && s.hinder.feitelijkBool &&
     !s.ontheffing && !art4_6_lid3_uitgezonderd s
@@ -237,6 +244,7 @@ theorem art4_6_erf_en_bouwwerk_vrij (s : Art4_6_Situatie)
 /-- APV 4:6a lid 1–2: wie buiten een inrichting de zorg heeft voor een dier, moet voorkomen
 dat dit (geluid)hinder "veroorzaakt of kan worden veroorzaakt", voor zover de Omgevingswet er niet in
 voorziet. `a`: waar het dier de hinder geeft. -/
+@[artikel "4:6a"]
 def art4_6a_overtreding (bedrijvigheid : Option Bedrijvigheid) (zorgVoorDier : Bool) (h : Hinder)
     (a : Activiteitfeiten) : Bool :=
   buitenInrichting bedrijvigheid && zorgVoorDier && h.minstensMogelijk &&
@@ -252,6 +260,7 @@ theorem art4_6a_hond_straat_en_tuin :
 
 /-- APV 4:6b lid 1–2: gedrag met een motorvoertuig of bromfiets waardoor (geluid)hinder
 "ontstaat of kan ontstaan", voor zover de Omgevingswet er niet in voorziet. -/
+@[artikel "4:6b"]
 def art4_6b_overtreding (voertuig : H1.Vervoermiddel) (h : Hinder) (a : Activiteitfeiten) : Bool :=
   decide (H1.art1_1_motorvoertuig voertuig ∨ H1.art1_1_bromfiets voertuig) &&
     h.minstensMogelijk && !Samenloop.apv4_6b_voorziet kapstokTelt a
@@ -266,9 +275,11 @@ theorem art4_6b_scooter :
       { plaats := .openbareBuitenruimte } = false := by decide
 
 /-- APV 4:6c lid 1 verwijst naar de definitie ‘vrachtauto’ in art. 1 RVV 1990. -/
+@[artikel "4:6c" 1]
 def art4_6c_vrachtauto (v : H1.Vervoermiddel) : Bool := Wetgeving.RVV1990.art1_vrachtauto v.rvv
 
 /-- APV 4:6c lid 1–2: (geluid)hinder bij laden of lossen van een vrachtauto, behoudens ontheffing. -/
+@[artikel "4:6c"]
 def art4_6c_overtreding (v : H1.Vervoermiddel) (ladenOfLossen : Bool) (h : Hinder)
     (ontheffing : Bool) : Bool :=
   art4_6c_vrachtauto v && ladenOfLossen && h.minstensMogelijk && !ontheffing
@@ -305,12 +316,14 @@ theorem art4_6_lid2_ontheffing (s : Art4_6_Situatie) (h : s.ontheffing = true) :
 
 /-- Een aanwijzing van weggedeelten door het college, met de aangeduide tijdsperiode. Op de
 peildatum is geen aanwijzing gevonden; het besluit is daarom invoer. -/
+@[artikel "4:7"]
 structure Art4_7_Aanwijzing where
   besluit : Aanwijzingsbesluit
   periode : Moment → Bool
 
 /-- APV 4:7: verboden op een aangewezen weggedeelte een voertuig te parkeren of een ander
 voorwerp te laten staan gedurende de aangeduide tijdsperiode. -/
+@[artikel "4:7"]
 def art4_7_overtreding (aanwijzingen : List Art4_7_Aanwijzing) (plaats : H1.Plaats)
     (weggedeelte : Locatie) (stilstand : Option H1.Stilstand) (anderVoorwerpLatenStaan : Bool)
     (t : Moment) : Bool :=
@@ -348,12 +361,14 @@ example :
 
 /-- APV 4:8: verboden op een openbare plaats zijn natuurlijke behoefte te doen buiten de
 daarvoor bestemde toiletgelegenheden. -/
+@[artikel "4:8"]
 def art4_8_overtreding (plaats : H1.Plaats) (doetNatuurlijkeBehoefte inBestemdToilet : Bool) : Bool :=
   doetNatuurlijkeBehoefte && decide (H1.art1_1_openbarePlaats plaats) && !inBestemdToilet
 
 /-! ## 4:9 Toestand van sloten, wateren, riolen en putten -/
 
 /-- De objecten van 4:9. -/
+@[artikel "4:9"]
 inductive Art4_9_Object where
   | sloot | anderWater
   /-- Een riool; `openbaar`: een openbaar riool valt buiten het artikel. -/
@@ -363,6 +378,7 @@ inductive Art4_9_Object where
 
 /-- APV 4:9: "sloten en andere wateren en niet openbare riolen en putten buiten gebouwen". `in_`: het
 bouwsel waarin een riool of put ligt. Of dat een gebouw is, volgt uit APV 1:1. -/
+@[artikel "4:9"]
 def art4_9_valtOnder (o : Art4_9_Object) (in_ : Option H1.Bouwsel) : Bool :=
   let buitenGebouw := !in_.any (fun b => decide (H1.art1_1_gebouw b))
   match o with
@@ -374,6 +390,7 @@ def art4_9_valtOnder (o : Art4_9_Object) (in_ : Option H1.Bouwsel) : Bool :=
 veiligheid, nadeel voor de gezondheid of hinder voor de gebruikers van de gebouwen of anderen.
 Open normen als parameters. Het artikel noemt **geen normadressaat** (wie moet zorgen dat het
 object niet in die toestand is?). -/
+@[artikel "4:9"]
 def art4_9_verbodenToestand (o : Art4_9_Object) (in_ : Option H1.Bouwsel)
     (gevaar nadeelGezondheid hinder : Bool) : Bool :=
   art4_9_valtOnder o in_ && (gevaar || nadeelGezondheid || hinder)
@@ -397,6 +414,7 @@ inductive Plant where
   deriving DecidableEq, Repr
 
 /-- APV 4:9a onder a: de vier soorten die niet tot bloei mogen komen. -/
+@[artikel "4:9a"]
 def art4_9a_onderA_soort : Plant → Bool
   | .akkerdistel | .perzischeBereklauw | .reuzenbereklauw | .jakobskruiskruid => true
   | _ => false
@@ -404,10 +422,12 @@ def art4_9a_onderA_soort : Plant → Bool
 /-- APV 4:9a onder a: "akker- of landbouwgronden, met inbegrip van daaraan grenzende stroken
 grond van 50 m". Interpretatie: grond op ten hoogste 50 meter van akker- of
 landbouwgrond (grens inbegrepen). -/
+@[artikel "4:9a"]
 def art4_9a_onderA_gebied (akkerOfLandbouw : Bool) (afstandTotAkkerM : Nat) : Bool :=
   akkerOfLandbouw || decide (afstandTotAkkerM ≤ 50)
 
 /-- Situatie op een stuk grond. -/
+@[artikel "4:9a"]
 structure Art4_9a_Situatie where
   /-- Het recht van de betrokkene op de grond; `none`: geen recht. Of het "de grondeigenaar of
   degene die een recht op gebruik van de grond heeft" oplevert, volgt uit het Burgerlijk Wetboek. -/
@@ -422,6 +442,7 @@ structure Art4_9a_Situatie where
 
 /-- APV 4:9a: de plicht is geschonden als (a) een van de vier soorten in het gebied tot bloei
 komt, of (b) de grond niet gezuiverd is van Japanse duizendknoop (overal). -/
+@[artikel "4:9a"]
 def art4_9a_overtreding (s : Art4_9a_Situatie) : Bool :=
   s.recht.any (Wetgeving.BurgerlijkWetboek.grondeigenaarOfGebruiksgerechtigde · { grond := true }) &&
     ((art4_9a_onderA_soort s.plant && art4_9a_onderA_gebied s.akkerOfLandbouw s.afstandTotAkkerM
@@ -473,6 +494,7 @@ inductive Vulling where
   deriving DecidableEq, Repr
 
 /-- Situatie bij 4:9b. -/
+@[artikel "4:9b"]
 structure Art4_9b_Situatie where
   soort : Ballonsoort
   vulling : Vulling
@@ -486,12 +508,14 @@ structure Art4_9b_Situatie where
 
 /-- APV 4:9b lid 1: "door middel van helium of enig ander gas dat lichter dan lucht is".
 Of **warme lucht** daaronder valt, zegt de tekst niet: we maken het een parameter. -/
+@[artikel "4:9b" 1]
 def art4_9b_lid1_lichterDanLucht (warmeLuchtTelt : Bool) : Vulling → Bool
   | .helium | .anderLichtGas => true
   | .warmeLucht => warmeLuchtTelt
   | .lucht => false
 
 /-- APV 4:9b lid 1–3: overtreding van het verbod om ballonnen op te laten. -/
+@[artikel "4:9b"]
 def art4_9b_overtreding (warmeLuchtTelt : Bool) (s : Art4_9b_Situatie) : Bool :=
   s.laatOp && art4_9b_lid1_lichterDanLucht warmeLuchtTelt s.vulling && s.inBuitenlucht &&
     !s.verbondenMetAardoppervlak && !Wetgeving.WetLuchtvaart.art1_1_luchtvaartuig s.voorwerp
@@ -544,6 +568,7 @@ structure Gewas where
 
 /-- APV 4:10 lid 1 onder a: "een boom met een stamdiameter van 70 centimeter of meer, gemeten
 op 130 centimeter boven het maaiveld". -/
+@[artikel "4:10" 1]
 def art4_10_lid1a (g : Gewas) : Bool := g.soort == .boom && decide (70 ≤ g.stamdiameterCm)
 
 /-- De aanwijzingen waarmee een geval wordt beoordeeld (4:10 lid 3): de besluiten van het college en
@@ -554,12 +579,15 @@ structure Waardevolbesluiten where
   deriving DecidableEq, Repr
 
 /-- APV 4:10 lid 1 onder b (met lid 3): een als waardevol aangewezen boom, houtwal of struik. -/
+@[artikel "4:10" 1]
 def art4_10_lid1b (w : Waardevolbesluiten) (g : Gewas) : Bool :=
   aangewezenOp w.besluiten g.aanduiding w.dag
 
+@[artikel "4:10" 3]
 def art4_10_lid3_aanwijzingsorgaan : Bestuursorgaan := .college
 
 /-- APV 4:10 lid 1: houtopstand. -/
+@[artikel "4:10" 1]
 def art4_10_lid1_houtopstand (w : Waardevolbesluiten) (g : Gewas) : Bool :=
   art4_10_lid1a g || art4_10_lid1b w g
 
@@ -592,6 +620,7 @@ inductive Handeling where
 kandelaberen, kandelaren, en het verrichten van handelingen die de dood of ernstige
 beschadiging of ontsiering … ten gevolge kunnen hebben". "Kandelaberen" en "kandelaren" zijn
 synoniemen. -/
+@[artikel "4:10" 2]
 def art4_10_lid2_vellen : Handeling → Bool
   | .lichtSnoeien => false
   | _ => true
@@ -618,6 +647,7 @@ inductive Weigeringsgrond where
 /-- APV 4:11 lid 2: "In afwijking van artikel 1:8 kan de vergunning worden geweigerd op grond
 van" de vijf waarden. Lezing: "in afwijking van" betekent dat **alleen** deze gronden
 gelden, niet die van 1:8. -/
+@[artikel "4:11" 2]
 def art4_11_lid2_grond : Weigeringsgrond → Bool
   | .houtwaarde _ => true
   | _ => false
@@ -625,6 +655,7 @@ def art4_11_lid2_grond : Weigeringsgrond → Bool
 /-- APV 4:18 lid 4: "Onverminderd het bepaalde in artikel 1:8 kan de ontheffing worden
 geweigerd in het belang van de bescherming van: a. natuur en landschap; of b. een
 stadsgezicht." De gronden van 1:8 blijven dus gelden. -/
+@[artikel "4:18" 4]
 def art4_18_lid4_grond : Weigeringsgrond → Bool
   | .apv1_8 _ | .natuurEnLandschap | .stadsgezicht => true
   | .houtwaarde _ => false
@@ -637,6 +668,7 @@ theorem art4_11_vs_art4_18_openbare_veiligheid :
     art4_18_lid4_grond (.apv1_8 .openbareVeiligheid) = true := by decide
 
 /-- Situatie bij 4:11. -/
+@[artikel "4:11"]
 structure Art4_11_Situatie where
   object : Gewas
   /-- De aanwijzingen van waardevolle houtopstand (4:10 lid 3) en de dag. -/
@@ -656,18 +688,21 @@ structure Art4_11_Situatie where
 /-- APV 4:11 lid 3: wanneer lid 1 niet van toepassing is. Onder a verwijst naar "de in
 artikel 4:10, eerste lid, aanhef en onder b, bedoelde houtopstand" (de als waardevol
 aangewezen houtopstand): die verwijzing bestaat en klopt. -/
+@[artikel "4:11" 3]
 def art4_11_lid3_uitgezonderd (s : Art4_11_Situatie) : Bool :=
   (art4_10_lid1b s.waardevol s.object && s.noodzakelijkVoorOnderhoud) ||
     (s.toestemmingBurgemeester && (s.spoedeisendBelangOpenbareOrde || s.directGevaarPersonenOfGoederen))
 
 /-- APV 4:11 lid 1 (met 4:10 en lid 3): vellen of doen vellen zonder vergunning van het
 bevoegd gezag. -/
+@[artikel "4:11" 1]
 def art4_11_overtreding (s : Art4_11_Situatie) : Bool :=
   art4_10_lid1_houtopstand s.waardevol s.object && art4_10_lid2_vellen s.handeling && !s.vergunning &&
     !art4_11_lid3_uitgezonderd s
 
 /-- APV 4:11 lid 4: het bevoegd gezag kan herplant voorschrijven onder nader te stellen
 voorwaarden. De bevoegdheid voor de betrokken activiteit volgt uit APV 1:1. -/
+@[artikel "4:11" 4]
 def art4_11_lid4_magHerplantOpleggen (aanvraag : List Wetgeving.Omgevingswet.Activiteit)
     (orgaan : Wetgeving.Omgevingswet.Gezag) : Prop :=
   H1.art1_1_bevoegdGezag aanvraag = some orgaan
@@ -720,6 +755,7 @@ structure Onderkomen where
 
 /-- APV 4:17: "een niet-grondgebonden onderkomen of voertuig, dat bestemd of opgericht is dan
 wel gebruikt wordt of kan worden gebruikt voor recreatief nachtverblijf". -/
+@[artikel "4:17"]
 def art4_17_kampeermiddel (o : Onderkomen) : Bool :=
   !o.grondgebonden && (o.bestemdOfOpgericht || o.gebruikt || o.kanWordenGebruikt)
 
@@ -738,6 +774,7 @@ def voorbeeldCamper : Onderkomen :=
 /-! ## 4:13 Opslag voertuigen, vaartuigen, mest, afvalstoffen -/
 
 /-- Wat er wordt opgeslagen of aanwezig is. -/
+@[artikel "4:13"]
 structure Art4_13_Voorwerp where
   /-- Onder a: onbruikbaar of aan de oorspronkelijke bestemming onttrokken voer- of vaartuig
   (of onderdeel). -/
@@ -756,6 +793,7 @@ structure Art4_13_Voorwerp where
 /-- APV 4:13 lid 1 onder a–d. Onder c verwijst naar "kampeermiddelen als bedoeld in artikel
 4:17": die verwijzing bestaat; 4:17 definieert het begrip "in deze afdeling" (afd. 5), maar de
 uitdrukkelijke verwijzing maakt het ook in afd. 4 bruikbaar. -/
+@[artikel "4:13" 1]
 def art4_13_lid1_categorie (v : Art4_13_Voorwerp) : Bool :=
   v.onbruikbaarVoerOfVaartuig ||
   (v.onderkomen.voertuig.any (fun m => decide (H1.art1_1_motorvoertuig m ∨ H1.art1_1_bromfiets m)) ||
@@ -764,6 +802,7 @@ def art4_13_lid1_categorie (v : Art4_13_Voorwerp) : Bool :=
   v.mestOfAfval
 
 /-- Situatie bij 4:13. -/
+@[artikel "4:13"]
 structure Art4_13_Situatie where
   voorwerp : Art4_13_Voorwerp
   opgeslagenGeplaatstOfAanwezig : Bool := true
@@ -787,6 +826,7 @@ structure Art4_13_Situatie where
     Option Wetgeving.ZuidHollandseOmgevingsverordening.Grondwateractiviteit := none
 
 /-- APV 4:13 lid 3: de Omgevingswet of de Zuid-Hollandse Omgevingsverordening voorziet erin. -/
+@[artikel "4:13" 3]
 def art4_13_lid3_uitgezonderd (s : Art4_13_Situatie) : Bool :=
   Samenloop.apv4_13_voorziet kapstokTelt s.activiteit s.agrarischeOpslag
       s.overlast ||
@@ -794,6 +834,7 @@ def art4_13_lid3_uitgezonderd (s : Art4_13_Situatie) : Bool :=
       (Wetgeving.ZuidHollandseOmgevingsverordening.art3_37_art3_50_aangewezen s.grondwatergebied)
 
 /-- APV 4:13 lid 1 en 3: overtreding van het opslagverbod. -/
+@[artikel "4:13"]
 def art4_13_overtreding (s : Art4_13_Situatie) : Bool :=
   s.opgeslagenGeplaatstOfAanwezig && aangewezenOp s.aanwijzingen s.plek s.dag &&
     buitenInrichting s.bedrijvigheid &&
@@ -802,6 +843,7 @@ def art4_13_overtreding (s : Art4_13_Situatie) : Bool :=
 
 /-- APV 4:13 lid 1–2. De nadere regels horen bij een aanwijzing van het college voor ten
 minste één genoemd belang. De concrete regels komen uit het aanwijzingsbesluit. -/
+@[artikel "4:13" 2]
 def art4_13_lid2_magNadereRegelsStellen (orgaan : Bestuursorgaan)
     (bijAanwijzing uiterlijkAanzien overlast openbareGezondheid : Bool) : Prop :=
   orgaan =.college ∧ bijAanwijzing = true ∧ (uiterlijkAanzien || overlast || openbareGezondheid) = true
@@ -873,6 +915,7 @@ inductive Lezing4_15 where
   deriving DecidableEq, Repr
 
 /-- APV 4:15 lid 2: het Activiteitenbesluit voorziet erin. -/
+@[artikel "4:15" 2]
 def art4_15_lid2_voorzien (lezing : Lezing4_15)
     (licht : Option Wetgeving.ActiviteitenbesluitMilieubeheer.Lichthinder) : Bool :=
   lezing == .oudeTekst && licht.any Wetgeving.ActiviteitenbesluitMilieubeheer.reclame_voorziet
@@ -882,6 +925,7 @@ gevaar wordt gebracht of ernstige hinder voor de omgeving ontstaat, tenzij het
 Activiteitenbesluit erin voorziet. Dat besluit noemt reclame niet en werkt alleen via de zorgplicht
 tegen lichthinder; `licht`: de feiten daarvoor, `none` als de reclame geen licht van een inrichting
 geeft. Of het licht van een inrichting komt en van welk type, volgt uit de feiten (`art1_2_type`). `zaak`: waar de reclame op of aan zit; "onroerend" volgt art. 3:3 BW. `lezing`: of het vervallen besluit nog telt. -/
+@[artikel "4:15"]
 def art4_15_overtreding (lezing : Lezing4_15) (reclame : H1.Aanprijzing) (zaak : Wetgeving.BurgerlijkWetboek.Object)
     (doorOpschriftAankondigingOfAfbeelding verkeersgevaar ernstigeHinder : Bool)
     (licht : Option Wetgeving.ActiviteitenbesluitMilieubeheer.Lichthinder) : Prop :=
@@ -918,6 +962,7 @@ theorem art4_15_lichtbak :
 /-! ## 4:18 en 4:19 Kamperen buiten kampeerterreinen -/
 
 /-- Situatie bij 4:18. -/
+@[artikel "4:18"]
 structure Art4_18_Situatie where
   middel : Onderkomen
   /-- Geplaatst (of geplaatst gehouden) ten behoeve van recreatief nachtverblijf. -/
@@ -939,19 +984,23 @@ structure Art4_18_Situatie where
   aanwijzingen : List Aanwijzingsbesluit
 
 /-- APV 4:18 lid 1: op een kampeerterrein dat als zodanig in het omgevingsplan is (mede) bestemd. -/
+@[artikel "4:18" 1]
 def art4_18_lid1_opKampeerterrein (s : Art4_18_Situatie) : Bool :=
   Wetgeving.OmgevingsplanNissewaard.kampeerterreinBestemd s.omgevingsplan s.dag s.terrein
 
 /-- APV 4:18 lid 2: "voor eigen gebruik door de rechthebbende op een terrein" (APV 1:1). -/
+@[artikel "4:18" 2]
 def art4_18_lid2_eigenGebruik (s : Art4_18_Situatie) : Bool :=
   s.voorEigenGebruik && decide (H1.art1_1_rechthebbende s.zeggenschap s.plaatser s.terrein)
 
 /-- APV 4:19 lid 1: "Artikel 4:18, eerste lid, is niet van toepassing op door het college
 aangewezen plaatsen." (Verwijzing bestaat en klopt.) -/
+@[artikel "4:19" 1]
 def art4_19_lid1_uitgezonderd (s : Art4_18_Situatie) : Bool :=
   aangewezenOp s.aanwijzingen s.terrein s.dag
 
 /-- APV 4:18 lid 1–3 met 4:19 lid 1: overtreding van het kampeerverbod. -/
+@[artikel "4:18"]
 def art4_18_overtreding (s : Art4_18_Situatie) : Bool :=
   art4_17_kampeermiddel s.middel && s.voorRecreatiefNachtverblijf &&
     !art4_18_lid1_opKampeerterrein s && !art4_18_lid2_eigenGebruik s && !s.ontheffing &&
@@ -960,16 +1009,19 @@ def art4_18_overtreding (s : Art4_18_Situatie) : Bool :=
 /-- APV 4:19 lid 2: het college kan nadere regels stellen "ter bescherming van de belangen
 genoemd in artikel 4:18, vierde lid". Die verwijzing bestaat en wijst precies natuur en
 landschap en stadsgezicht aan (niet de 1:8-belangen, die 4:18 lid 4 "onverminderd" laat). -/
+@[artikel "4:19" 2]
 def art4_19_lid2_belang : Weigeringsgrond → Bool
   | .natuurEnLandschap | .stadsgezicht => true
   | _ => false
 
 /-- APV 4:18 lid 4 neemt ook de algemene indieningsgrond uit APV 1:8 lid 2 mee. -/
+@[artikel "4:18" 4]
 def art4_18_lid4_magOntheffingWeigeren (a : Aanvraag) (o : H1.Art1_8_Oordeel)
     (beschermtNatuurEnLandschap beschermtStadsgezicht : Bool) : Prop :=
   H1.Art1_8_Grond a o ∨ (beschermtNatuurEnLandschap || beschermtStadsgezicht) = true
 
 /-- APV 4:19 lid 2: het college kan bij de aanwijzing regels stellen voor de genoemde belangen. -/
+@[artikel "4:19" 2]
 def art4_19_lid2_magNadereRegelsStellen (orgaan : Bestuursorgaan)
     (bijAanwijzing : Bool) (grond : Weigeringsgrond) : Prop :=
   orgaan =.college ∧ bijAanwijzing = true ∧ art4_19_lid2_belang grond = true

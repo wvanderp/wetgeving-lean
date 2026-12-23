@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Gedragsnormen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Vergunning
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
@@ -32,6 +33,7 @@ structure Vermelding where
 voorschriften en beperkingen op grond van art. 1:4) wordt gestraft met hechtenis van ten
 hoogste drie maanden of geldboete van de tweede categorie. Volgorde en omschrijvingen zoals in
 de tekst. -/
+@[artikel "6:1" 1]
 def art6_1_lid1 : List Vermelding := [
   ⟨⟨2, 1, .geen⟩, "samenscholing en ongeregeldheden"⟩,
   ⟨⟨2, 9, .geen⟩, "straatartiest"⟩,
@@ -107,6 +109,7 @@ def art6_1_lid1 : List Vermelding := [
 /-- APV 6:1 lid 2: overtreding van het bij of krachtens deze artikelen bepaalde (en de
 voorschriften en beperkingen op grond van art. 1:4) wordt gestraft met geldboete van de eerste
 categorie. Volgorde en omschrijvingen zoals in de tekst. -/
+@[artikel "6:1" 2]
 def art6_1_lid2 : List Vermelding := [
   ⟨⟨2, 6, .geen⟩, "beperking aanbieden e.d. van geschreven of gedrukte stukken of afbeeldingen"⟩,
   ⟨⟨2, 15, .geen⟩, "hinderlijke beplanting of gevaarlijk voorwerp"⟩,
@@ -147,6 +150,7 @@ def art6_1_lid2 : List Vermelding := [
 /-- APV 6:1 lid 3: "In afwijking van het eerste en tweede lid is artikel 1a van de Wet op de
 economische delicten van toepassing op overtreding van het bepaalde bij of krachtens de
 artikelen 2:10, tweede lid, sub d, 2:11, tweede lid, 2:12." -/
+@[artikel "6:1" 3]
 def art6_1_lid3 : List Verwijzing := [
   ⟨⟨2, 10, .geen⟩, some 2, some .d⟩,
   ⟨⟨2, 11, .geen⟩, some 2, none⟩,
@@ -163,9 +167,11 @@ structure Strafmaximum where
   deriving DecidableEq, Repr
 
 /-- APV 6:1 lid 1: hechtenis van ten hoogste drie maanden of geldboete van de tweede categorie. -/
+@[artikel "6:1" 1]
 def art6_1_lid1_maximum : Strafmaximum := ⟨3, 2⟩
 
 /-- APV 6:1 lid 2: (alleen) geldboete van de eerste categorie. -/
+@[artikel "6:1" 2]
 def art6_1_lid2_maximum : Strafmaximum := ⟨0, 1⟩
 
 /-- De bedragen van de boetecategorieën staan in art. 23 Sr en worden periodiek geïndexeerd.
@@ -176,18 +182,23 @@ structure Boetecategorieen where
   monotoon : ∀ c, bedrag c ≤ bedrag (c + 1)
 
 /-- Staat het artikel in de opsomming van lid 1? -/
+@[artikel "6:1"]
 def art6_1_inLid1 (a : ArtId) : Bool := art6_1_lid1.any (·.id == a)
 
 /-- Staat het artikel in de opsomming van lid 2? -/
+@[artikel "6:1"]
 def art6_1_inLid2 (a : ArtId) : Bool := art6_1_lid2.any (·.id == a)
 
 /-- Wordt het artikel (geheel of gedeeltelijk) in lid 3 genoemd? -/
+@[artikel "6:1"]
 def art6_1_inLid3 (a : ArtId) : Bool := art6_1_lid3.any (·.art == a)
 
 /-- APV 6:1: het artikel komt ergens in art. 6:1 voor. -/
+@[artikel "6:1"]
 def art6_1_genoemd (a : ArtId) : Bool := art6_1_inLid1 a || art6_1_inLid2 a || art6_1_inLid3 a
 
 /-- APV 6:1 lid 1 en 2: alle strafmaxima die de tekst aan een artikel verbindt (0, 1 of 2). -/
+@[artikel "6:1"]
 def art6_1_strafmaxima (a : ArtId) : List Strafmaximum :=
   (if art6_1_inLid1 a then [art6_1_lid1_maximum] else []) ++
   (if art6_1_inLid2 a then [art6_1_lid2_maximum] else [])
@@ -209,6 +220,7 @@ inductive Regime where
   deriving DecidableEq, Repr
 
 /-- De APV-maxima van 6:1 leden 1–2. Een dubbele vermelding laat beide maxima open. -/
+@[artikel "6:1"]
 def art6_1_apvRegime (a : ArtId) : Regime :=
   match art6_1_inLid1 a, art6_1_inLid2 a with
   | true, true => .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum
@@ -218,12 +230,14 @@ def art6_1_apvRegime (a : ArtId) : Regime :=
 
 /-- Letterlijke verwijzing in APV 6:1, vóór toetsing van de geldigheid van het doel
 en de overtreding. De verwijzingen van lid 3 hebben tekstueel voorrang. -/
+@[artikel "6:1"]
 def art6_1_bronregime (v : Verwijzing) : Regime :=
   if art6_1_lid3.any v.valtOnder then .wed else art6_1_apvRegime v.art
 
 /-- De strafroute die APV 6:1 aan een voorschrift verbindt, los van de vraag of het is overtreden. `v` noemt
 het lid en onderdeel waar dat nodig is. Een verwijzing naar een vervallen of niet-bestaand artikel of
 onderdeel levert niets op. -/
+@[artikel "6:1"]
 def art6_1_regimeVan (v : Verwijzing) : Regime :=
   let ontbrekendDoel : Verwijzing := ⟨⟨2, 10, .geen⟩, some 2, some .d⟩
   if geldend v.art && (v.lid.map (heeftLid v.art)).getD true && !v.valtOnder ontbrekendDoel then
@@ -234,6 +248,7 @@ def art6_1_regimeVan (v : Verwijzing) : Regime :=
 /-- APV 6:1 voor een overtreding. De norm komt uit `Gedragsnorm`: het genoemde artikel beslist zelf of er een
 overtreding `P` is. Dit is een toets van de APV-verwijzing. Zelfstandige toepasselijkheid van de WED en
 strafbaarheid van een concrete persoon vergen een verdere toets. -/
+@[artikel "6:1"]
 def art6_1_regime {v : Verwijzing} {P : Prop} (_norm : Gedragsnorm v P) [Decidable P] : Regime :=
   if P then art6_1_regimeVan v else .geen
 
@@ -244,6 +259,7 @@ theorem art6_1_geenOvertreding {v : Verwijzing} {P : Prop} (n : Gedragsnorm v P)
 /-- APV 6:1 leden 1–2 met APV 1:4. Een voorschrift of beperking is gekoppeld aan de genoemde
 vergunning- of ontheffingsgrondslag. Het gaat om een bindend en op de houder toepasselijk
 voorschrift. Wettelijke voorwaarden voor de WED worden afzonderlijk getoetst. -/
+@[artikel "6:1"]
 def art6_1_voorschriftGeschonden {P B : Type} (grondslag : ArtId) (v : H1.Vergunning P B)
     (bindend nageleefd : H1.Voorschrift B → Prop) (regime : Regime) : Prop :=
   geldend grondslag = true ∧ regime = art6_1_apvRegime grondslag ∧ regime ≠ .geen ∧
@@ -386,6 +402,7 @@ theorem art6_1_5_19_niet_genoemd :
 
 /-- De onderdelen van 2:10 lid 2 (weigeringsgronden): a, b en c. Met de hand overgenomen uit
 `bron/tekst/H2.md`. -/
+@[artikel "6:1"]
 def art6_1_hulp_onderdelen_2_10_lid2 : List Suffix := [.a, .b, .c]
 
 /-- **Kapotte verwijzing** (bevinding 7): 6:1 lid 3 noemt "2:10, tweede lid, sub d", maar
@@ -424,6 +441,7 @@ open Wetgeving.WetEconomischeDelicten (Art1a_Categorie Belang)
 
 /-- De categorie van art. 1a WED voor handelen zonder de vergunning van dit artikel; `none` als de WED niet
 geldt. `belangen`: de belangen waarmee het verbod is gesteld (een oordeel). -/
+@[artikel "6:1" 3]
 def art6_1_lid3_economischDelict (a : ArtId) (planologisch : Bool) (belangen : List Belang) :
     Option Art1a_Categorie :=
   Wetgeving.WetEconomischeDelicten.art1a_lokaleVergunning true
@@ -469,6 +487,7 @@ example : (art6_1_lid3_economischDelict ⟨2, 12, .geen⟩ false [.veiligheid]).
 
 /-- Alle geldende artikelen uit H2–H5 die art. 6:1 nergens noemt (lid 1, 2 of 3). Berekend,
 niet met de hand: als een APV-wijziging de lijst verandert, faalt de stelling hieronder. -/
+@[artikel "6:1"]
 def art6_1_nietGenoemdH2_5 : List ArtId :=
   ((artikelen.filter (fun x => 2 ≤ x.id.hoofdstuk && x.id.hoofdstuk ≤ 5 &&
       x.status == .geldend && !art6_1_genoemd x.id)).map (·.id))
@@ -495,6 +514,7 @@ theorem art6_1_nietGenoemdH2_5_lijst : art6_1_nietGenoemdH2_5 = [
 example : art6_1_nietGenoemdH2_5.length = 64 := by decide +kernel
 
 /-- De artikelen die 6:1 leden 1 en 2 noemen, die gelden, maar geen gedragsnorm bevatten. -/
+@[artikel "6:1"]
 def art6_1_genoemdZonderNorm : List ArtId :=
   ((art6_1_lid1 ++ art6_1_lid2).map (·.id)).filter
     fun a => geldend a && !gedragsnormartikelen.contains a
@@ -505,6 +525,7 @@ theorem art6_1_genoemdZonderNorm_lijst :
     art6_1_genoemdZonderNorm = [⟨2, 33, .geen⟩, ⟨5, 17, .geen⟩] := by decide +kernel
 
 /-- De artikelen met een gedragsnorm die 6:1 nergens noemt, berekend uit `Gedragsnorm`. -/
+@[artikel "6:1"]
 def art6_1_normenNietGenoemd : List ArtId :=
   gedragsnormartikelen.filter (!art6_1_genoemd ·)
 
@@ -512,6 +533,7 @@ def art6_1_normenNietGenoemd : List ArtId :=
 andere wet strafbaar of handhaafbaar zijn: 2:3 (Wet openbare manifestaties), 2:34b
 (Alcoholwet, via de WED), 2:40 (Wet op de kansspelen), 2:67/2:68 (art. 437/437ter Sr),
 2:79 (art. 151d Gemeentewet: alleen bestuursdwang/dwangsom). -/
+@[artikel "6:1"]
 def art6_1_elderGeregeld : List ArtId := [
   ⟨2, 3, .geen⟩, ⟨2, 34, .b⟩, ⟨2, 40, .geen⟩, ⟨2, 67, .geen⟩, ⟨2, 68, .geen⟩, ⟨2, 79, .geen⟩
 ]

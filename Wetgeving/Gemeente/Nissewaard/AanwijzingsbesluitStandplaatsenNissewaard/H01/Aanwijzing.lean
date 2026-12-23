@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -38,6 +39,7 @@ structure Standplaats where
   deriving DecidableEq, Repr
 
 /-- Art. 1–6. De nummers volgen de tabel bij de kaarten. -/
+@[artikel "1"]
 def aangewezen : List Standplaats := [
   ⟨1, .nieuwstraat, .vast, 450⟩, ⟨3, .breedstraat, .vast, 2500⟩, ⟨4, .akkerhof, .vast, 2500⟩,
   ⟨5, .waterland, .vast, 2500⟩, ⟨6, .maaswijk, .vast, 2500⟩, ⟨7, .groenewoud, .vast, 2500⟩,
@@ -57,15 +59,18 @@ def aangewezen : List Standplaats := [
   ⟨30, .theaterplein, .tijdelijk, 450⟩, ⟨31, .uitplein, .tijdelijkOliebollen, 1600⟩]
 
 /-- Art. 9 en de intrekking: de periode waarin het besluit gold. -/
+@[artikel "9"]
 def art9_looptijd : Looptijd := ⟨⟨2017, 5, 13⟩, some ⟨2023, 10, 3⟩⟩
 
 /-- Was op datum `op` op deze plek een standplaats van deze soort aangewezen? Koppelpunt voor
 APV 6:5 lid 9. -/
+@[artikel "1", artikel "2", artikel "3", artikel "4", artikel "5", artikel "6"]
 def art1_6_aangewezen (p : Plek) (s : Soort) (op : Datum) : Bool :=
   art9_looptijd.geldtOp op && aangewezen.any (fun a => a.plek == p && a.soort == s)
 
 /-- Art. 6 lid 4: een ongebruikte plaats voor haring of oliebollen mag een ander ten hoogste
 twaalf dagen per jaar per locatie innemen. `dagenDitJaar` telt de gevraagde dag mee. -/
+@[artikel "6" 4]
 def art6_lid4_tijdelijkGebruik (s : Soort) (inGebruikBijAnder : Bool) (dagenDitJaar : Nat) : Bool :=
   (s == .haring || s == .oliebollen) && !inGebruikBijAnder && decide (dagenDitJaar ≤ 12)
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
 
 /-!
@@ -15,6 +16,7 @@ namespace Wetgeving.Binnenvaartpolitiereglement
 /-! ## Art. 4.05: marifoon -/
 
 /-- Feiten bij art. 4.05. -/
+@[artikel "4.05"]
 structure Art4_05_Feiten where
   varend : Bool
   groot : Bool
@@ -36,6 +38,7 @@ structure Art4_05_Feiten where
 
 /-- Art. 4.05 lid 3: een varend groot schip heeft een goed functionerende marifoon, op een vaarweg
 van bijlage 9 twee. Lid 5 en 7: uitzonderingen. -/
+@[artikel "4.05" 3]
 def art4_05_lid3_nageleefd (f : Art4_05_Feiten) : Bool :=
   !(f.varend && f.groot && f.ookSchipperVanSamenstel && !f.ontheffingLid7) ||
     decide ((if f.bijlage9 then 2 else 1) ≤ f.marifoons)
@@ -43,6 +46,7 @@ def art4_05_lid3_nageleefd (f : Art4_05_Feiten) : Bool :=
 /-- Art. 4.05 lid 4 en 8: uitluisteren. Een varend groot schip luistert uit, op een vaarweg van
 bijlage 9 tegelijk op beide kanalen. Een klein schip met één marifoon luistert ook uit (eerste en
 tweede volzin), met meer dan één marifoon ook gelijktijdig (derde volzin). -/
+@[artikel "4.05" 4]
 def art4_05_lid4_nageleefd (f : Art4_05_Feiten) : Bool :=
   let plicht := f.varend && f.ookSchipperVanSamenstel && !f.ontheffingLid7 &&
     (f.groot || decide (0 < f.marifoons))
@@ -51,14 +55,17 @@ def art4_05_lid4_nageleefd (f : Art4_05_Feiten) : Bool :=
 
 /-- Art. 4.05 lid 4: het schip-schipkanaal is kanaal 10, tenzij een ander kanaal als blokkanaal
 is aangewezen. -/
+@[artikel "4.05" 4]
 def art4_05_lid4_schipSchipKanaal (blokkanaal : Option Nat) : Nat := blokkanaal.getD 10
 
 /-- Art. 4.05 lid 9: bij communicatieproblemen op rijksvaarwegen wordt Duits gebruikt; op de
 vaarwegen van bijlage 11 mag ook Engels. -/
+@[artikel "4.05" 9]
 inductive Taal where
   | nederlands | duits | engels
   deriving DecidableEq, Repr
 
+@[artikel "4.05" 9]
 def art4_05_lid9_taalToegestaan (rijksvaarweg communicatieprobleem bijlage11 : Bool) (t : Taal) :
     Bool :=
   if rijksvaarweg && communicatieprobleem then t == .duits || (bijlage11 && t == .engels)
@@ -74,6 +81,7 @@ example : art4_05_lid4_nageleefd
 /-! ## Art. 4.06: radar -/
 
 /-- Feiten bij art. 4.06. -/
+@[artikel "4.06"]
 structure Art4_06_Feiten where
   /-- Lid 1 onder a: goedgekeurde radarinstallatie (of Inland ECDIS in navigatiemodus) en
   bochtaanwijzer, goed functionerend. Lid 3 en 4: een alternatief op aangewezen vaarwegen. -/
@@ -89,6 +97,7 @@ structure Art4_06_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 4.06 lid 1 en 2: een schip mag radar gebruiken. -/
+@[artikel "4.06"]
 def art4_06_radarToegestaan (v : Vaartuig) (f : Art4_06_Feiten) : Bool :=
   f.goedgekeurdeRadarEnBochtaanwijzer &&
     (f.radarpatentAanBoord || f.oefenenBijGoedZicht || f.ontheffingVeerpont) &&
@@ -96,6 +105,7 @@ def art4_06_radarToegestaan (v : Vaartuig) (f : Art4_06_Feiten) : Bool :=
 
 /-- Art. 4.06 lid 7: een schip langer dan 110 m vaart alleen met radar en bochtaanwijzer volgens
 lid 1. Lid 8: een snel schip gebruikt tijdens de vaart radar. -/
+@[artikel "4.06" 7]
 def art4_06_lid7_8_nageleefd (v : Vaartuig) (radarAanBoordVolgensLid1 radarInGebruik : Bool) :
     Bool :=
   (!decide (11000 < v.lengte) || radarAanBoordVolgensLid1) &&
@@ -104,6 +114,7 @@ def art4_06_lid7_8_nageleefd (v : Vaartuig) (radarAanBoordVolgensLid1 radarInGeb
 /-! ## Art. 4.07 en bijlage 4: Inland AIS -/
 
 /-- Feiten bij art. 4.07. -/
+@[artikel "4.07"]
 structure Art4_07_Feiten where
   klasse : CemtKlasse
   /-- Lid 1 onder a: een schip van een duwstel of gekoppeld samenstel dat niet hoofdzakelijk voor
@@ -118,6 +129,7 @@ structure Art4_07_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 4.07 lid 1: het schip moet een goed functionerend Inland AIS-apparaat hebben. -/
+@[artikel "4.07" 1]
 def art4_07_lid1_aisPlicht (v : Vaartuig) (f : Art4_07_Feiten) : Bool :=
   f.klasse.tenMinste .I && !f.nietVoortbewegendInSamenstel && !f.zonderEigenVoortbeweging &&
     (!art1_01_A4_kleinSchip v || f.politieMetRadar || f.rosrCertificaat)
@@ -134,6 +146,7 @@ de bevoegde autoriteit uitgezonderde, bouwkundig gescheiden wateren; b. bij poli
 uitzenden de opdracht in gevaar kan brengen; c. stilliggend langs een vaarweg van klasse II of
 lager. Schepen onder lid 1 onder a schakelen het apparaat uit zolang zij deel van het samenstel
 zijn. -/
+@[artikel "4.07" 2]
 def art4_07_lid2_moetAan (f : Art4_07_Feiten) (uitzonderingWateren politieopdracht stilliggend :
     Bool) : Bool :=
   !f.nietVoortbewegendInSamenstel && !uitzonderingWateren && !(f.politieMetRadar && politieopdracht) &&
@@ -146,16 +159,19 @@ theorem art4_07_lid2_uitschakelen :
       false := rfl
 
 /-- Art. 4.07 lid 3 onder a–l: de gegevens die worden uitgezonden. -/
+@[artikel "4.07" 3]
 inductive AisGegeven where
   | userIdentifier | naam | scheepsOfSamensteltype | eniOfImo | lengte | breedte | positie
   | snelheidOverGrond | koersOverGrond | tijd | vaarstatus | referentiepunt
   deriving DecidableEq, Repr
 
+@[artikel "4.07" 3]
 def art4_07_lid3 : List AisGegeven :=
   [.userIdentifier, .naam, .scheepsOfSamensteltype, .eniOfImo, .lengte, .breedte, .positie,
    .snelheidOverGrond, .koersOverGrond, .tijd, .vaarstatus, .referentiepunt]
 
 /-- Art. 4.07 lid 4: de gegevens die de schipper bij een wijziging onmiddellijk bijwerkt. -/
+@[artikel "4.07" 4]
 def art4_07_lid4 : List AisGegeven := [.lengte, .breedte, .scheepsOfSamensteltype, .vaarstatus,
   .referentiepunt]
 
@@ -163,10 +179,12 @@ def art4_07_lid4 : List AisGegeven := [.lengte, .breedte, .scheepsOfSamensteltyp
 theorem art4_07_lid4_deelVanLid3 : art4_07_lid4.all art4_07_lid3.contains = true := by decide
 
 /-- Art. 4.07 lid 6: een klein schip zonder ENI hoeft onderdeel d niet uit te zenden. -/
+@[artikel "4.07" 6]
 def art4_07_teZenden (klein heeftEni : Bool) : List AisGegeven :=
   if klein && !heeftEni then art4_07_lid3.filter (· != .eniOfImo) else art4_07_lid3
 
 /-- Art. 4.07 lid 5 en 8: het type AIS-apparaat. -/
+@[artikel "4.07" 5]
 inductive AisType where
   | inland | klasseA | klasseB
   deriving DecidableEq, Repr
@@ -174,6 +192,7 @@ inductive AisType where
 /-- Art. 4.07 lid 5 en 8: welk apparaat is toegestaan. Een klein schip dat AIS gebruikt: Inland,
 klasse A of klasse B (met de genoemde normen). Een groot schip met AIS-plicht: Inland; op de
 vaarwegen van bijlage 4 onder 3 ook klasse A. -/
+@[artikel "4.07"]
 def art4_07_typeToegestaan (klein bijlage4Vaarweg : Bool) : AisType → Bool
   | .inland => true
   | .klasseA => klein || bijlage4Vaarweg
@@ -181,6 +200,7 @@ def art4_07_typeToegestaan (klein bijlage4Vaarweg : Bool) : AisType → Bool
 
 /-- Art. 4.07 lid 7: een varend klein schip dat AIS gebruikt, heeft ook een werkende marifoon voor
 schip-schip, ingeschakeld voor ontvangst. -/
+@[artikel "4.07" 7]
 def art4_07_lid7_nageleefd (kleinVarendMetAis marifoonOntvangst : Bool) : Bool :=
   !kleinVarendMetAis || marifoonOntvangst
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Scheepvaartverkeerswet.H01.Begrippen
 
 /-!
@@ -22,15 +23,18 @@ structure Voorwerp where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1 onder g: verkeersteken. -/
+@[artikel "1" 1]
 def art1_lid1_g_verkeersteken (v : Voorwerp) : Bool :=
   art1_lid1_d_scheepvaartweg v.water && v.geeftInlichtingOfBevel
 
 /-- Art. 5 lid 1: over het aanbrengen of verwijderen van een verkeersteken beslist het bevoegd
 gezag. Dit is het koppelpunt voor APV 5:24 lid 4: voor een voorwerp dat een verkeersteken is,
 voorziet de wet; voor een steiger of meerpaal niet. -/
+@[artikel "5" 1]
 def art5_voorziet (v : Voorwerp) : Bool := art1_lid1_g_verkeersteken v
 
 /-- Art. 5 lid 1: het teken is geplaatst op beslissing van het bevoegd gezag. -/
+@[artikel "5" 1]
 def art5_lid1_bevoegdGeplaatst (v : Voorwerp) (a : Aanwijzingen) (door : BevoegdGezag) : Bool :=
   art5_voorziet v && art2_bevoegdGezag v.water.beheerder a == some door
 
@@ -40,6 +44,7 @@ theorem art5_steiger (w : Water) : art5_voorziet ⟨w, false⟩ = false := by
   simp [art5_voorziet, art1_lid1_g_verkeersteken]
 
 /-- Art. 3 lid 1 en 2: de belangen waarvoor art. 4 mag worden toegepast. -/
+@[artikel "3"]
 inductive Art3_Belang where
   | veiligVlotVerkeer
   | instandhoudingScheepvaartweg
@@ -58,11 +63,13 @@ def Art3_Belang.lid1 : Art3_Belang → Bool
   | _ => true
 
 /-- Art. 3: regels krachtens art. 4 dienen ten minste één belang van lid 1. -/
+@[artikel "3"]
 def art3_regelToegestaan (belangen : List Art3_Belang) : Bool := belangen.any Art3_Belang.lid1
 
 /-- Art. 42: de gemeenteraad mag over hetzelfde onderwerp regels stellen, voor zover die niet in
 strijd zijn met regels bij of krachtens deze wet. Dit is de grondslag voor de aanvullende APV-regels
 op het water. -/
+@[artikel "42"]
 def art42_gemeenteMagRegelen (strijdigMetHogereRegel : Bool) : Bool := !strijdigMetHogereRegel
 
 end Wetgeving.Scheepvaartverkeerswet

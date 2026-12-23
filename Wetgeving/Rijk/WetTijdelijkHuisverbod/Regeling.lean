@@ -1,0 +1,14 @@
+import Basis.Regeling
+
+/-! # Wet tijdelijk huisverbod -/
+
+namespace Wetgeving.WetTijdelijkHuisverbod
+
+def regeling : Regelingsgegevens where
+  naam := "Wet tijdelijk huisverbod"
+  soort := .wet
+  id := some "BWBR0024649"
+  toestand := some "2020-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0024649/2024-02-09"
+
+end Wetgeving.WetTijdelijkHuisverbod

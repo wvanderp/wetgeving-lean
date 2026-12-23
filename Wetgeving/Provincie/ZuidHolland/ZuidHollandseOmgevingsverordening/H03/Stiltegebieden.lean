@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Zuid-Hollandse Omgevingsverordening, afdeling 3.2: stiltegebieden
 
@@ -30,6 +31,7 @@ inductive Geluidsbron where
 /-- Bijlage I en art. 3.16 lid 2: toestel. "Toestel dat bij gebruik anders dan door menselijke
 energie geluidhinder kan veroorzaken, een luchtvaartuig of motorrijtuig daaronder niet
 begrepen". -/
+@[artikel "1.1"]
 def art1_1_toestel : Geluidsbron → Bool
   | .luchtvaartuig | .motorrijtuig | .menselijkeEnergie => false
   | _ => true
@@ -51,6 +53,7 @@ inductive Rijplaats where
   deriving DecidableEq, Repr
 
 /-- Art. 3.16 lid 1: stiltegebiedactiviteiten met vergunningplicht. -/
+@[artikel "3.16" 1]
 inductive Stilteactiviteit where
   /-- Onder a; `kanVerstoren`: de natuurlijke geluiden kunnen worden verstoord. -/
   | toestel (bron : Geluidsbron) (kanVerstoren : Bool)
@@ -65,6 +68,7 @@ inductive Stilteactiviteit where
   deriving DecidableEq, Repr
 
 /-- Art. 3.16 lid 1: de activiteit staat in de lijst. -/
+@[artikel "3.16" 1]
 def art3_16_aangewezen : Stilteactiviteit → Bool
   | .toestel b kanVerstoren => art1_1_toestel b && kanVerstoren
   | .rijden p => p == .elders || p == .voetOfFietspad
@@ -73,6 +77,7 @@ def art3_16_aangewezen : Stilteactiviteit → Bool
   | .andere => false
 
 /-- Feiten voor de vrijstellingen van art. 3.17. -/
+@[artikel "3.17"]
 structure Art3_17_Feiten where
   /-- Lid 1 onder a: in of bij een woning, op 50 meter niet hoorbaar. -/
   bijWoningNietHoorbaarOp50m : Bool := false
@@ -90,6 +95,7 @@ structure Art3_17_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 3.17: vrijgesteld van het verbod van art. 3.16. -/
+@[artikel "3.17"]
 def art3_17_vrijgesteld (a : Stilteactiviteit) (f : Art3_17_Feiten) : Bool :=
   match a with
   | .toestel b _ => f.bijWoningNietHoorbaarOp50m || (b == .schietwapen && f.noodseinOfJacht) ||
@@ -101,12 +107,14 @@ def art3_17_vrijgesteld (a : Stilteactiviteit) (f : Art3_17_Feiten) : Bool :=
   | .andere => false
 
 /-- Art. 3.16 en 3.17: in een stiltegebied is een omgevingsvergunning nodig. -/
+@[artikel "3.16"]
 def art3_16_vergunningplicht (inStiltegebied : Bool) (a : Stilteactiviteit) (f : Art3_17_Feiten) :
     Bool := inStiltegebied && art3_16_aangewezen a && !art3_17_vrijgesteld a f
 
 /-- **Koppelpunt APV 4:6 lid 3.** De verordening voorziet in geluid in een stiltegebied als de
 activiteit is aangewezen (ook als art. 3.17 haar vrijstelt: dan is zij uitdrukkelijk toegestaan),
 of als het geluid de stilte significant kan verstoren (zorgplicht, art. 3.14). -/
+@[artikel "3.14"]
 def art3_14_voorzietGeluid (inStiltegebied : Bool) (a : Stilteactiviteit)
     (significanteVerstoring : Bool) : Bool :=
   inStiltegebied && (art3_16_aangewezen a || significanteVerstoring)

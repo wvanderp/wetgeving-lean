@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vuurwerkbesluit.H01A.Categorie
 
 /-!
@@ -33,6 +34,7 @@ def mg (n : Nat) : Gewicht := 1000 * n
 def gram (n : Nat) : Gewicht := 1000000 * n
 
 /-- Art. 1: de stof van een burstlading of knallading. -/
+@[artikel "1"]
 inductive Lading where
   | zwartBuskruit
   | nitraatMetaal
@@ -204,6 +206,7 @@ def overigeEisen (a : Artikel) : Bool :=
   | _ => true
 
 /-- Art. 2 lid 1 onder b–d voor een enkelvoudig artikel, tegen de rij van zijn soort. -/
+@[artikel "2" 1]
 def Artikel.voldoetAanRij (a : Artikel) : Bool :=
   a.soort.categorieen.contains a.categorie &&
   decide (a.gewicht ≤ maximumgewicht a.soort a.categorie a.basis) &&
@@ -245,6 +248,7 @@ def Geheel.voldoetAanRij : Geheel → Bool
           [Soort.fontein, .mijn, .romeinseKaars, .enkelschotsbuis].contains a.soort
 
 /-- Art. 2 lid 6: hoe de artikelen van samengesteld vuurwerk zijn verbonden. -/
+@[artikel "2" 6]
 structure Assemblage where
   /-- Eén aansteeklont en één reservelont. -/
   eenAansteekEnEenReservelont : Bool
@@ -260,6 +264,7 @@ inductive Samenstel where
   deriving DecidableEq, Repr
 
 /-- Art. 2 leden 2–5: kenmerken die voor alle consumentenvuurwerk gelden. -/
+@[artikel "2"]
 structure Uitvoering where
   /-- Lid 2: een externe ondersteuner; `some true` als het een plastic pin of metalen beugel is. -/
   externeOndersteuner : Option Bool := none
@@ -283,6 +288,7 @@ def Samenstel.categorie : Samenstel → Categorie
 
 /-- Art. 2 lid 1 onder b–d met bijlage I en II. Samengesteld vuurwerk: ten hoogste 2000 gram in
 totaal, met lid 6 en zonder externe ondersteuning. -/
+@[artikel "2" 1]
 def art2_lid1_voldoetAanBijlage (v : Vuurwerk) : Bool :=
   match v.samenstel with
   | .enkel g => g.voldoetAanRij
@@ -294,24 +300,28 @@ def art2_lid1_voldoetAanBijlage (v : Vuurwerk) : Bool :=
 
 /-- Art. 2 lid 3: alleen Bengaalse lucifers en schertslucifers mogen een wrijvingsontsteker
 hebben. -/
+@[artikel "2" 3]
 def art2_lid3_wrijvingsontstekerToegestaan (v : Vuurwerk) : Bool :=
   match v.samenstel with
   | .enkel (.los a) => a.soort == .bengaalseLucifer || a.soort == .schertslucifer
   | _ => false
 
 /-- Art. 2 leden 2–5. -/
+@[artikel "2"]
 def art2_lid2tot5_uitvoering (v : Vuurwerk) : Bool :=
   v.uitvoering.externeOndersteuner.all id &&
     (!v.uitvoering.wrijvingsontsteker || art2_lid3_wrijvingsontstekerToegestaan v) &&
     v.uitvoering.lanceerbuis.all id && !v.uitvoering.rookAlsEffect
 
 /-- **Art. 2**: het vuurwerk is aangewezen als consumentenvuurwerk. -/
+@[artikel "2"]
 def art2_aangewezen (v : Vuurwerk) : Bool :=
   art2_lid1_voldoetAanBijlage v && art2_lid2tot5_uitvoering v
 
 /-- **Art. 3**: aangewezen als fop- en schertsvuurwerk: een soort uit bijlage II die voldoet aan
 art. 2 lid 1 onder a, b en d. (Onderdeel c speelt in bijlage II niet: daar staan geen
 grenzen voor perchloraat/metaal.) -/
+@[artikel "3"]
 def art3_fopEnScherts (v : Vuurwerk) : Bool :=
   match v.samenstel with
   | .enkel (.los a) => a.soort.bijlage == .ii && a.voldoetAanRij

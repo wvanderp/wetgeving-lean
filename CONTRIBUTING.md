@@ -1,0 +1,62 @@
+# Meewerken
+
+## Een artikel uitwerken
+
+1. Kies iets uit `lake exe wetgeving volgende`, of een artikel dat je zelf nodig hebt.
+2. Bestaat de regeling nog niet? Maak de map en haal de artikelnummers op:
+
+   ```sh
+   lake exe wetgeving nieuw Rijk/Paspoortwet "Paspoortwet" BWBR0005212
+   python3 -I tools/bron_bwb.py Paspoortwet
+   ```
+
+   De mapnaam is de sleutel van de regeling. Zij is uniek en begint met een hoofdletter.
+3. Lees het artikel in de officiële tekst, in de versie van de peildatum (9 februari 2024).
+4. Verwijst het artikel naar een andere regeling? Schrijf die verwijzing eerst op met `vereist` en koppel
+   haar zodra de andere bepaling er is.
+5. Zet de regels in `H<hoofdstuk>/<Onderwerp>.lean` en werk de importlijsten bij: `lake exe wetgeving sync`.
+6. Beschrijf in de README van de regeling wat je hebt uitgewerkt, welke lezing je koos en wat ontbreekt.
+7. Controleer alles:
+
+   ```sh
+   lake build
+   lake exe wetgeving controleer
+   lake exe wetgeving kaart      # werkt AFHANKELIJKHEDEN.md bij
+   ```
+
+## Afspraken voor de code
+
+1. **Namen volgen het artikel**: `art2_29_lid1_inrichtingGesloten` hoort bij art. 2:29 lid 1. Zet er
+   `@[artikel "2:29" 1]` boven, met het nummer zoals de officiële tekst het schrijft.
+2. **Elke definitie noemt haar bron** in de docstring: artikel, lid en waar het erop aankomt de woorden zelf.
+3. **Open normen worden invoer.** "In het belang van de openbare orde" is een oordeel van een
+   bestuursorgaan of rechter. Leg de structuur vast, niet het oordeel.
+4. **Geen nagebootste afhankelijkheden.** Beslist een andere regeling of een ander artikel, reken dan met
+   dat artikel. Invoer is alleen een feit, een open norm of een besluit dat niet is gevonden. Kan het nog
+   niet, schrijf dan `vereist`.
+5. **Interpretatiekeuzes** staan op één plek, met de andere lezing erbij.
+6. **Geen `sorry`, geen `axiom` en geen `native_decide`.**
+7. **Een hogere regeling steunt niet op een gemeentelijke.** Wat een wet voor één verordening betekent, staat
+   bij die verordening, zoals in `Samenloop/` van de APV Nissewaard.
+
+## `vereist`
+
+```lean
+vereist Alcoholwet art "3" lid 1 voor mijnRegel omdat "vergunningplicht"
+vereist Alcoholbesluit voor mijnRegel omdat "verdere eisen aan leidinggevenden"
+```
+
+`art` en `lid` mogen weg als het om de hele regeling gaat. De andere regeling hoeft niet te worden
+geïmporteerd, maar haar map moet wel bestaan; `lake exe wetgeving controleer` kijkt daar naar, en ook of het
+artikel bestaat. Wat Lean al ziet, omdat je definitie een definitie uit een andere regeling gebruikt, hoef je
+niet op te schrijven. Is een `vereist` gekoppeld, dan mag de regel weg.
+
+## Bevindingen
+
+Zie je een fout of onduidelijkheid in de wettekst, zet die dan in `BEVINDINGEN.md` van die regeling, met het
+artikel, wat er staat en waarom dat niet klopt. Een stelling die het laat zien, maakt een bevinding sterker.
+Gaat het om twee regelingen, dan hoort zij bij de regeling die verwijst.
+
+## Licentie
+
+Je bijdrage valt onder [CC0 1.0](LICENSE).

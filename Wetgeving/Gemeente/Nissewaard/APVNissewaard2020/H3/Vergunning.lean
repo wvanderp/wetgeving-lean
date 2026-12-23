@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Uitoefening
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Regeling
@@ -52,6 +53,7 @@ open Wetgeving.APVNissewaard2020
 
 /-- De gegevens die volgens APV 3:8 lid 1 in de vergunning staan (onder a t/m i). Personen en
 adressen zijn nummers. -/
+@[artikel "3:8"]
 structure art3_8_Gegevens where
   /-- a. de (naam van de) exploitant -/
   exploitant : Nat
@@ -75,6 +77,7 @@ structure art3_8_Gegevens where
   deriving DecidableEq, Repr
 
 /-- Een verleende vergunning (APV 3:3 lid 5 t/m 8, 3:8 lid 1). -/
+@[artikel "3:3"]
 structure art3_3_Vergunning where
   gegevens : art3_8_Gegevens
   verleend : Dag
@@ -108,6 +111,7 @@ def art3_3_Vergunning.bevoegdVerleend (v : art3_3_Vergunning) : Bool :=
       Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk3.mandaatApv g false voorleggen
 
 /-- 3:11 lid 2. Het dossier levert de aanvraagdatum en de datum van het eventuele besluit. -/
+@[artikel "3:11" 2]
 def art3_11_lid2_verlengdeWerking (v : art3_3_Vergunning) (aanvraag besluit : Option Dag)
     (t : Dag) : Bool :=
   aanvraag.any (fun a => decide (a + weken 12 ≤ v.geldigTot)) &&
@@ -161,6 +165,7 @@ def art3_3_Vergunning.dekt (v : art3_3_Vergunning) (u : Uitoefening) (t : Dag)
 
 /-- APV 3:3 lid 1: "Het is verboden een seksbedrijf uit te oefenen zonder vergunning van het
 bevoegde bestuursorgaan." `vs` zijn alle verleende vergunningen. -/
+@[artikel "3:3" 1]
 def art3_3_lid1_overtreding (vs : Vergunningenregister) (u : Uitoefening) (t : Dag) : Prop :=
   art3_2_seksbedrijf u.activiteit ∧
     vs.any (fun (v, aanvraag, besluit) => v.dekt u t aanvraag besluit) = false
@@ -207,25 +212,30 @@ example :
   decide +kernel
 
 /-- APV 3:3 lid 2: de zorgplicht bij verdeling van beschikbare vergunningen. -/
+@[artikel "3:3" 2]
 def art3_3_lid2_nageleefd (beschikbareVergunningen onpartijdig transparant : Bool) : Bool :=
   !beschikbareVergunningen || (onpartijdig && transparant)
 
 /-- Verlenging van de beslistermijn (APV 3:3 lid 3): "met ten hoogste twaalf weken". -/
+@[artikel "3:3"]
 structure art3_3_Verlenging where
   dagen : Nat
   maximaal : dagen ≤ weken 12
 
+@[artikel "3:3"]
 def art3_3_geenVerlenging : art3_3_Verlenging := ⟨0, by decide⟩
 
 /-- APV 3:3 lid 3: "Op een aanvraag om een vergunning wordt binnen twaalf weken beslist. Deze
 termijn kan met ten hoogste twaalf weken worden verlengd." De laatste dag vóór toepassing van de
 Algemene termijnenwet. -/
+@[artikel "3:3" 3]
 def art3_3_lid3_nominaleEinddag (ontvangen : Dag)
     (v : art3_3_Verlenging := art3_3_geenVerlenging) : Dag :=
   ontvangen + weken 12 + v.dagen
 
 /-- De uiterste beslisdatum. Art. 145 Gemeentewet maakt de Algemene termijnenwet van toepassing;
 twaalf weken vallen daar nog net onder (art. 4 onder a), net als elke verlenging op zich. -/
+@[artikel "3:3" 3]
 def art3_3_lid3_uitersteBeslisdatum (ontvangen : Dag)
     (v : art3_3_Verlenging := art3_3_geenVerlenging) : Dag :=
   AlgemeneTermijnenwet.verschuif (art3_3_lid3_nominaleEinddag ontvangen v)
@@ -234,6 +244,7 @@ theorem art3_3_lid3_atw :
     Gemeentewet.art145_atwVanToepassing false (.weken 12) .overig = true := by decide
 
 /-- APV 3:3 lid 3 en Awb 4:15: beslisdeadline met opschorting, voor zover bereikt op de peildag. -/
+@[artikel "3:3" 3]
 def art3_3_lid3_uitersteBeslisdatumMetOpschorting (ontvangen : Dag) (v : art3_3_Verlenging)
     (opschortingen : List Awb.Opschorting) (peildag : Dag) : Option Dag :=
   ((Awb.art4_15_einddag ontvangen (art3_3_lid3_nominaleEinddag ontvangen v - ontvangen)
@@ -278,10 +289,12 @@ inductive Termijnoverschrijding where
 
 /-- APV 3:3 lid 4: "Paragraaf 4.1.3.3. van de Algemene wet bestuursrecht is niet van
 toepassing." -/
+@[artikel "3:3" 4]
 def art3_3_lid4_lexSilentioPositivo : Dienstenwet.Regeling := .nietVanToepassing
 
 /-- APV 3:3 lid 4 met art. 28 Dienstenwet: het gevolg van te laat beslissen op een aanvraag voor deze
 activiteit. -/
+@[artikel "3:3" 4]
 def art3_3_lid4_gevolg (a : Dienstenrichtlijn.Activiteit) : Termijnoverschrijding :=
   if H1.LexSilentio.geldt { artikel := art3_3_lid4_lexSilentioPositivo, activiteit := a,
                             besluit := .toegangTotOfUitoefeningVanDienst }
@@ -316,6 +329,7 @@ example :
 
 /-- APV 3:3 lid 8 (en 3:11): verlengen tot `nieuwTot`, alleen als er nog geen twee
 verlengingen zijn geweest. -/
+@[artikel "3:3" 8]
 def art3_3_lid8_verleng (v : art3_3_Vergunning) (nieuwTot : Dag) : Option art3_3_Vergunning :=
   if h : v.verlengingen < 2 ∧ v.geldigTot < nieuwTot then
     some { v with
@@ -368,15 +382,18 @@ theorem art3_8_lid1_h_altijd_van_toepassing (v : art3_3_Vergunning) :
 /-- APV 3:4: "Het college kan delen van de gemeente aanwijzen waarbinnen voor het vestigen van
 seksinrichtingen een vergunning wordt verleend." Op de peildatum is geen aanwijzing gevonden; het
 besluit is een parameter. -/
+@[artikel "3:4"]
 structure art3_4_Aanwijzing where
   /-- Ligt een adres binnen de aangewezen delen? -/
   binnen : Nat → Bool
 
 /-- APV 3:4: het **college** wijst aan (niet het "bevoegd bestuursorgaan" uit 3:2). -/
+@[artikel "3:4"]
 def art3_4_bevoegd : Bestuursorgaan := .college
 
 /-- APV 3:4: een aanwijzing beperkt de locaties waarvoor een vestigingsvergunning kan worden
 verleend. Bij een activiteit zonder vestiging van een seksinrichting geldt de beperking niet. -/
+@[artikel "3:4"]
 def art3_4_vestigingToegestaan (aanwijzing : Option art3_4_Aanwijzing)
     (inrichtingsadres : Option Nat) : Bool :=
   inrichtingsadres.all (fun adres => aanwijzing.all (fun gebied => gebied.binnen adres))
@@ -388,6 +405,7 @@ besluit gevonden (`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk3.grondslagen`
 parameter. `none`: niet vastgesteld. Lid 1 en 2 zeggen "stelt … een
 maximum" (verplicht), maar 3:7 lid 1 onder j zegt "er een maximum … is vastgesteld" (alsof het
 kan ontbreken). We laten beide toe. -/
+@[artikel "3:5"]
 structure art3_5_Maxima where
   /-- lid 1: seksinrichtingen van seksbedrijven, niet zijnde raamprostitutiebedrijven -/
   inrichtingen : Option Nat
@@ -396,16 +414,19 @@ structure art3_5_Maxima where
   deriving DecidableEq, Repr
 
 /-- APV 3:5 leden 1 en 2 verplichten het vaststellen van beide maxima. -/
+@[artikel "3:5"]
 def art3_5_maximaVastgesteld (m : art3_5_Maxima) : Bool :=
   m.inrichtingen.isSome && m.prostitutiebedrijven.isSome
 
 /-- Hoeveel vergunningen er al zijn, per maximum. -/
+@[artikel "3:5"]
 structure art3_5_Stand where
   inrichtingen : Nat
   prostitutiebedrijven : Nat
   deriving DecidableEq, Repr
 
 /-- Onder welk maximum een aanvraag valt. -/
+@[artikel "3:5"]
 structure art3_5_Soort where
   heeftInrichting : Bool
   prostitutie : Bool
@@ -418,12 +439,14 @@ def art3_5_Soort.van (a : Activiteit) (inrichting : Option Nat) : art3_5_Soort :
 
 /-- APV 3:5 (en 3:7 lid 1 onder j): is een voor deze soort geldend maximum al bereikt?
 Interpretatie: "bereikt" = het aantal is gelijk aan of groter dan het maximum. -/
+@[artikel "3:5"]
 def art3_5_maximumBereikt (m : art3_5_Maxima) (s : art3_5_Stand) (k : art3_5_Soort) : Bool :=
   (k.heeftInrichting && m.inrichtingen.any (fun n => decide (n ≤ s.inrichtingen))) ||
   (k.prostitutie && m.prostitutiebedrijven.any (fun n => decide (n ≤ s.prostitutiebedrijven)))
 
 /-- Een vergunning verlenen telt mee in de stand, maar alleen als het maximum niet bereikt is
 (3:7 lid 1 onder j). -/
+@[artikel "3:5"]
 def art3_5_verleen (m : art3_5_Maxima) (s : art3_5_Stand) (k : art3_5_Soort) :
     Option art3_5_Stand :=
   if art3_5_maximumBereikt m s k then none
@@ -457,6 +480,7 @@ theorem art3_5_lid2_maximum_blijft (m : art3_5_Maxima) (s s' : art3_5_Stand) (k 
 
 /-- APV 3:5 lid 3: "Voor het uitoefenen van een raamprostitutiebedrijf wordt geen vergunning
 verleend." -/
+@[artikel "3:5" 3]
 def art3_5_lid3_verleenbaar (a : Activiteit) : Bool := !a.raam
 
 /-- Gevolg van 3:3 lid 1 en 3:5 lid 3: raamprostitutie kan nooit rechtmatig worden
@@ -478,6 +502,7 @@ theorem art3_5_raamprostitutie_altijd_overtreding (vs : Vergunningenregister) (u
 /-! ## APV 3:6 Aanvraag -/
 
 /-- De gegevens en bescheiden van APV 3:6 lid 2, onder a t/m l. -/
+@[artikel "3:6"]
 inductive art3_6_Gegeven where
   | a  -- persoonsgegevens exploitant
   | b  -- KvK-nummer
@@ -499,6 +524,7 @@ def art3_6_Gegeven.alle : List art3_6_Gegeven := [.a, .b, .c, .d, .e, .f, .g, .h
 is een seksinrichting (k, l) of de persoon heeft een verblijfstitel nodig (h). Onder e staat
 geen "indien van toepassing", maar een escortbedrijf heeft geen inrichting; we lezen e daarom
 ook als "indien er een inrichting is" (interpretatiekeuze). -/
+@[artikel "3:6" 2]
 def art3_6_lid2_vereist (heeftInrichting verblijfstitelNodig : Bool) : art3_6_Gegeven → Bool
   | .e | .k | .l => heeftInrichting
   | .h => verblijfstitelNodig
@@ -506,11 +532,13 @@ def art3_6_lid2_vereist (heeftInrichting verblijfstitelNodig : Bool) : art3_6_Ge
 
 /-- APV 3:6 lid 3: "Als er een beheerder is aangesteld, is het tweede lid, onder a, b, c, g en h,
 van overeenkomstige toepassing op de beheerder." -/
+@[artikel "3:6" 3]
 def art3_6_lid3_beheerder : List art3_6_Gegeven := [.a, .b, .c, .g, .h]
 
 /-- Een pakket stukken over één persoon (en het bedrijf). Waar 3:6 lid 2 naar een andere regeling
 verwijst, staat het stuk zelf erin (b, g, i, j); voor de andere onderdelen volstaat dat het gegeven
 is overgelegd. -/
+@[artikel "3:6"]
 structure art3_6_Stukken where
   overgelegd : art3_6_Gegeven → Bool := fun _ => false
   /-- b. het opgegeven nummer -/
@@ -523,6 +551,7 @@ structure art3_6_Stukken where
   gebruiksrechten : List (BurgerlijkWetboek.Recht × BurgerlijkWetboek.Object) := []
 
 /-- Een aanvraag om een vergunning (APV 3:6). -/
+@[artikel "3:6"]
 structure art3_6_Aanvraag where
   /-- lid 1: op het vastgestelde formulier (er is geen vastgesteld formulier gevonden) -/
   opFormulier : Bool
@@ -548,6 +577,7 @@ structure art3_6_Aanvraag where
   bedrijfsplanOvergelegd : Bool := false
 
 /-- Voldoet dit pakket aan onderdeel `o` van lid 2? -/
+@[artikel "3:6" 2]
 def art3_6_lid2_voldoet (r : art3_6_Aanvraag) (s : art3_6_Stukken) : art3_6_Gegeven → Bool
   | .b => s.handelsregisternummer.any
       (Handelsregisterwet2007.nummerVanOnderneming r.handelsregister · r.datum.nr)
@@ -558,6 +588,7 @@ def art3_6_lid2_voldoet (r : art3_6_Aanvraag) (s : art3_6_Stukken) : art3_6_Gege
   | o => s.overgelegd o
 
 /-- Is de aanvraag volledig volgens 3:6 (en 3:15 lid 3)? -/
+@[artikel "3:6"]
 def art3_6_gegevensVolledig (r : art3_6_Aanvraag) : Bool :=
   let voldoet (v : Vreemdelingenwet2000.Verblijf) (stukken : List art3_6_Stukken)
       (o : art3_6_Gegeven) : Bool :=
@@ -567,6 +598,7 @@ def art3_6_gegevensVolledig (r : art3_6_Aanvraag) : Bool :=
     art3_6_Gegeven.alle.all (voldoet r.verblijf r.stukken) &&
     r.beheerder.all fun (verblijf, stukken) => art3_6_lid3_beheerder.all (voldoet verblijf stukken)
 
+@[artikel "3:6"]
 def art3_6_volledig (r : art3_6_Aanvraag) : Bool :=
   art3_6_gegevensVolledig r &&
     r.activiteit.all (art3_15_lid3_nageleefd · r.bedrijfsplanOvergelegd)
@@ -630,16 +662,19 @@ example :
 /-! ## APV 3:9 Intrekkingsgronden (onderdelen; nodig voor 3:7 lid 5 en 3:8a) -/
 
 /-- De onderdelen van 3:9 lid 1 (a t/m g). -/
+@[artikel "3:9" 1]
 inductive art3_9_lid1_Onderdeel where
   | a | b | c | d | e | f | g
   deriving DecidableEq, Repr
 
 /-- De onderdelen van 3:9 lid 2 (a t/m i). Er is **geen** onderdeel j (zie 3:8a lid 1). -/
+@[artikel "3:9" 2]
 inductive art3_9_lid2_Onderdeel where
   | a | b | c | d | e | f | g | h | i
   deriving DecidableEq, Repr
 
 /-- Op welke grond een vergunning eerder is ingetrokken. -/
+@[artikel "3:9"]
 inductive art3_9_Grond where
   | lid1 (o : art3_9_lid1_Onderdeel)
   | lid2 (o : art3_9_lid2_Onderdeel)
@@ -786,6 +821,7 @@ def leeftijdBereiktOp (geboren : Datum) (nu : Dag) (jaren : Nat) : Bool :=
 
 /-- APV 3:7 lid 1 onder h/i met lid 3 en 4: de afdoening van dag `datum` is "minder dan vijf jaar
 geleden" vóór de peildatum, waarbij de tijd in detentie niet meetelt (lid 4). -/
+@[artikel "3:7" 1]
 def art3_7_binnenVijfJaar (peildatum datum : Dag) (detentie : Nat) : Bool :=
   decide (datum < peildatum) && decide (peildatum < Kalender.jarenLater datum 5 + detentie)
 
@@ -796,11 +832,13 @@ def Persoon.binnenVijfJaar (p : Persoon) (peildatum : Dag) (v : Veroordeling) : 
 
 /-- APV 3:7 lid 3: "De periode van vijf jaar … wordt bij de intrekking van een vergunning
 teruggerekend vanaf de datum van de intrekking". Anders: de dag van de aanvraag (lid 1 h, i). -/
+@[artikel "3:7" 3]
 def art3_7_lid3_peildatum (aanvraag : Dag) (intrekking : Option Dag) : Dag :=
   intrekking.getD aanvraag
 
 /-- APV 3:7 lid 1 onder h met lid 2: telt de afdoening als "onvoorwaardelijke vrijheidsstraf
 van meer dan zes maanden" (of daarmee gelijkgesteld)? -/
+@[artikel "3:7" 1]
 def art3_7_lid1_h_zwaar : Afdoening → Bool
   | .vonnis _ _ straffen => straffen.any fun s => !s.voorwaardelijk && decide (6 < s.omvang) &&
       match s.straf with
@@ -831,6 +869,7 @@ def Afdoening.hoofdstraffen : Afdoening → List (WetboekVanStrafrecht.Hoofdstra
 /-- APV 3:7 lid 1 onder i, **bedoelde** lezing: "onvoorwaardelijke geldboete van € 500 [of] meer
 of … een andere hoofdstraf" = geldboete van ten minste € 500, of een vrijheids- of taakstraf.
 "Onvoorwaardelijk" staat alleen bij de geldboete; een voorwaardelijke vrijheidsstraf telt dus mee. -/
+@[artikel "3:7" 1]
 def art3_7_lid1_i_telt (a : Afdoening) : Bool :=
   a.hoofdstraffen.any fun (h, voorwaardelijk, omvang) =>
     if h = .geldboete then !voorwaardelijk && decide (500 ≤ omvang) else true
@@ -838,6 +877,7 @@ def art3_7_lid1_i_telt (a : Afdoening) : Bool :=
 /-- APV 3:7 lid 1 onder i, **letterlijke** lezing: art. 9 lid 1 onder a Sr noemt als
 hoofdstraffen gevangenisstraf, hechtenis, taakstraf **en geldboete**. Een kleine geldboete is
 dus ook "een andere hoofdstraf als bedoeld in artikel 9, eerste lid, onder a". -/
+@[artikel "3:7" 1]
 def art3_7_lid1_i_teltLetterlijk (a : Afdoening) : Bool :=
   a.hoofdstraffen.any fun (h, _, _) => WetboekVanStrafrecht.art9_lid1_a_hoofdstraf (.hoofd h)
 
@@ -858,6 +898,7 @@ theorem art3_7_lid1_i_lezingen_verschillen :
 /-- APV 3:7 lid 1 onder h: "minder dan vijf jaar geleden voor de dag dat de vergunning wordt
 aangevraagd, wegens een misdrijf onherroepelijk is veroordeeld tot een onvoorwaardelijke
 vrijheidsstraf van meer dan zes maanden" (met lid 2, 3 en 4). -/
+@[artikel "3:7" 1]
 def art3_7_lid1_h (peildatum : Dag) (p : Persoon) : Bool :=
   p.veroordelingen.any fun v =>
     v.afdoening.onherroepelijkOp peildatum && v.feiten.any (·.misdrijf) &&
@@ -865,12 +906,14 @@ def art3_7_lid1_h (peildatum : Dag) (p : Persoon) : Bool :=
 
 /-- Telt deze veroordeling mee voor onder i? "wegens dan wel mede wegens": één van de feiten
 volstaat. -/
+@[artikel "3:7" 1]
 def art3_7_lid1_i_teltMee (peildatum : Dag) (p : Persoon) (v : Veroordeling) : Bool :=
   v.afdoening.onherroepelijkOp peildatum && v.feiten.any (·.genoemdInOnderI) &&
     art3_7_lid1_i_telt v.afdoening && p.binnenVijfJaar peildatum v
 
 /-- APV 3:7 lid 1 onder i: "bij meer dan één rechterlijke uitspraak of strafbeschikking
 onherroepelijk veroordeeld …" (bedoelde lezing van het bedrag). -/
+@[artikel "3:7" 1]
 def art3_7_lid1_i (peildatum : Dag) (p : Persoon) : Bool :=
   decide (2 ≤ (p.veroordelingen.filter (art3_7_lid1_i_teltMee peildatum p)).length)
 
@@ -886,6 +929,7 @@ structure Medewerker extends Werkzame where
 betreft, nog niet de leeftijd van 21 jaar …, als het overige personen betreft, nog niet de leeftijd
 van 18 jaar …, slachtoffer zijn van mensenhandel of verblijven of werken in strijd met … de
 Vreemdelingenwet 2000". -/
+@[artikel "3:7" 1]
 def art3_7_lid1_g_bezwaar (nu : Dag) (m : Medewerker) : Bool :=
   !leeftijdBereiktOp m.geboren nu (if m.prostituee then 21 else 18) ||
     m.slachtofferMensenhandel || m.strijdVreemdelingenwet (Kalender.datumVan nu)
@@ -902,6 +946,7 @@ example :
   decide +kernel
 
 /-- De open normen van 3:7 (oordeel van het bevoegd bestuursorgaan). -/
+@[artikel "3:7"]
 structure art3_7_Oordeel where
   /-- lid 1 e: de feitelijke toestand zal niet met de aanvraag overeenstemmen -/
   feitelijkeToestandAfwijkend : Bool := false
@@ -913,6 +958,7 @@ structure art3_7_Oordeel where
   deriving DecidableEq, Repr
 
 /-- Een eerdere intrekking (voor 3:7 lid 5 onder a en c). -/
+@[artikel "3:7"]
 structure art3_7_Intrekking where
   datum : Dag
   grond : art3_9_Grond
@@ -924,6 +970,7 @@ structure art3_7_Intrekking where
 
 /-- Alles wat het bestuursorgaan bij een aanvraag (of bij intrekking, 3:9 lid 1 onder e) moet
 weten om 3:7 toe te passen. -/
+@[artikel "3:7"]
 structure art3_7_Situatie where
   exploitant : Persoon
   beheerder : Option Persoon := none
@@ -961,6 +1008,7 @@ structure art3_7_Situatie where
   aannemelijk3_17 : Option (List (Bool × Bool) × art3_17_Feiten) := none
 
 /-- De onderdelen van 3:7 lid 1 (a t/m k). -/
+@[artikel "3:7" 1]
 inductive art3_7_lid1_Onderdeel where
   | a | b | c | d | e | f | g | h | i | j | k
   deriving DecidableEq, Repr
@@ -985,6 +1033,7 @@ def art3_7_Situatie.personen (s : art3_7_Situatie) : List Persoon :=
   s.exploitant :: s.beheerder.toList
 
 /-- APV 3:7 lid 1: geldt onderdeel `o`? ("Een vergunning wordt geweigerd als: …") -/
+@[artikel "3:7" 1]
 def art3_7_lid1_geldt (s : art3_7_Situatie) : art3_7_lid1_Onderdeel → Bool
   | .a => s.personen.any (BurgerlijkWetboek.staatOnderCuratele ·.curatelen s.peildatum)
   -- letterlijke lezing: beëindiging van gezag naar geldend recht is geen ontzetting
@@ -1001,10 +1050,12 @@ def art3_7_lid1_geldt (s : art3_7_Situatie) : art3_7_lid1_Onderdeel → Bool
   | .k => s.strijdMetPlanOfOntwerp
 
 /-- APV 3:7 lid 1: de vergunning **moet** geweigerd worden. -/
+@[artikel "3:7" 1]
 def art3_7_lid1_weigeren (s : art3_7_Situatie) : Bool :=
   art3_7_lid1_Onderdeel.alle.any (art3_7_lid1_geldt s)
 
 /-- De onderdelen van 3:7 lid 5 (a t/m f). -/
+@[artikel "3:7" 5]
 inductive art3_7_lid5_Onderdeel where
   | a | b | c | d | e | f
   deriving DecidableEq, Repr
@@ -1014,12 +1065,14 @@ def art3_7_lid5_Onderdeel.alle : List art3_7_lid5_Onderdeel := [.a, .b, .c, .d, 
 /-- APV 3:7 lid 5 onder a: welke eerdere intrekkingen tellen? "op grond van artikel 3:9, eerste
 lid, aanhef en onder a tot en met f, of tweede lid, aanhef onder a tot en met g, of … artikel 3
 van de Wet Bibob". -/
+@[artikel "3:7" 5]
 def art3_7_lid5_a_relevant : art3_9_Grond → Bool
   | .lid1 o => o != .g
   | .lid2 o => o != .h && o != .i
   | .bibob oordeel geschonden => WetBibob.art3_intrekkingMogelijk oordeel geschonden
 
 /-- APV 3:7 lid 5: geldt onderdeel `o`? ("Een vergunning kan in ieder geval worden geweigerd") -/
+@[artikel "3:7" 5]
 def art3_7_lid5_geldt (s : art3_7_Situatie) : art3_7_lid5_Onderdeel → Bool
   | .a => s.eerdereIntrekkingen.any fun i =>
       i.zelfdeBedrijf && art3_7_lid5_a_relevant i.grond && decide (i.datum ≤ s.peildatum) &&
@@ -1040,6 +1093,7 @@ def art3_7_lid5_geldt (s : art3_7_Situatie) : art3_7_lid5_Onderdeel → Bool
 
 /-- APV 3:7 lid 5: de vergunning **mag** geweigerd worden (de lijst is niet uitputtend: "in
 ieder geval"). -/
+@[artikel "3:7" 5]
 def art3_7_lid5_magWeigeren (s : art3_7_Situatie) : Bool :=
   art3_7_lid5_Onderdeel.alle.any (art3_7_lid5_geldt s)
 
@@ -1254,11 +1308,13 @@ example :
 /-- APV 3:8 lid 2: de vergunning (of een afschrift) is zichtbaar aanwezig in de seksinrichting
 **en** aan de buitenzijde is zichtbaar dat er een vergunning is. Alleen van belang als de
 vergunning mede voor een seksinrichting is verleend. -/
+@[artikel "3:8" 2]
 def art3_8_lid2_nageleefd (v : art3_3_Vergunning) (afschriftBinnen zichtbaarBuiten : Bool) : Bool :=
   v.gegevens.inrichting.isNone || (afschriftBinnen && zichtbaarBuiten)
 
 /-- APV 3:13 a en b gebruiken het telefoon- en vergunningnummer uit 3:8 lid 1. Een advertentie
 voor een onvergund seksbedrijf mist de wettelijk vereiste vermelding onder a. -/
+@[artikel "3:13"]
 def art3_13_overtreding (ad : art3_13_Advertentie) (a : Activiteit)
     (vergunningsgegevens : Option art3_8_Gegevens) : Bool :=
   decide (art3_2_seksbedrijf a) &&
@@ -1274,6 +1330,7 @@ inductive Sluitingsbereik where
   deriving DecidableEq, Repr
 
 /-- Een sluitingsbevel (APV 3:8a). -/
+@[artikel "3:8a"]
 structure art3_8a_Sluiting where
   bereik : Sluitingsbereik
   /-- lid 2: "De sluiting treedt in werking op het moment dat bedoeld afschrift is
@@ -1287,15 +1344,18 @@ structure art3_8a_Sluiting where
 geldige vergunning dan wel een van de in artikel 3:9, tweede lid onder f, h en j genoemde
 situaties zich voor doet". Onder **j bestaat niet** (zie `art3_verwijzingen_kapot`); we nemen
 alleen f en h op. -/
+@[artikel "3:8a" 1]
 def art3_8a_lid1_grond (zonderGeldigeVergunning : Bool) (lid2 : art3_9_lid2_Onderdeel → Bool) :
     Bool :=
   zonderGeldigeVergunning || lid2 .f || lid2 .h
   -- De bron biedt geen inhoud voor onderdeel j.
 
 /-- APV 3:8a lid 2: het bevoegde orgaan maakt het bevel bekend op of nabij de toegang(en). -/
+@[artikel "3:8a" 2]
 def art3_8a_lid2_bekendgemaakt (afschriftBevelOpOfNabijToegangen : Bool) : Bool :=
   afschriftBevelOpOfNabijToegangen
 
+@[artikel "3:8a"]
 def art3_8a_vanKracht (s : art3_8a_Sluiting) (t : Nat) : Prop :=
   s.aangebracht ≤ t ∧ ∀ e, s.tot = some e → t < e
 
@@ -1309,6 +1369,7 @@ instance (s : art3_8a_Sluiting) (t : Nat) : Decidable (art3_8a_vanKracht s t) :=
                   else isFalse (fun ⟨h1, h2⟩ => h ⟨h1, h2 e rfl⟩)
 
 /-- APV 3:8a lid 3: aanbrengen moet worden toegelaten en het afschrift moet kunnen blijven. -/
+@[artikel "3:8a" 3]
 def art3_8a_lid3_overtreding (s : art3_8a_Sluiting) (t : Nat)
     (verhindertAanbrengen verhindertAangeplaktBlijven : Bool) : Prop :=
   verhindertAanbrengen = true ∨
@@ -1318,6 +1379,7 @@ instance (s : art3_8a_Sluiting) (t : Nat) (a b : Bool) : Decidable (art3_8a_lid3
   unfold art3_8a_lid3_overtreding; infer_instance
 
 /-- APV 3:8a lid 6: het bevoegde orgaan kan een sluiting op aanvraag opheffen. -/
+@[artikel "3:8a" 6]
 def art3_8a_lid6_magOpheffen (aanvraagBelanghebbende laterBekendeFeitenGevenAanleiding
     voldoendeGarantiesTegenHerhaling : Bool) : Bool :=
   aanvraagBelanghebbende && laterBekendeFeitenGevenAanleiding && voldoendeGarantiesTegenHerhaling

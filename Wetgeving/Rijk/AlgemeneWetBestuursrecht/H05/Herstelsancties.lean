@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.H01.Binnentreden
 
 /-!
@@ -10,10 +11,12 @@ namespace Wetgeving.Awb
 
 /-- Art. 5:1 leden 1–2: overtreder is wie een gedraging in strijd met een wettelijk voorschrift
 pleegt of medepleegt. -/
+@[artikel "5:1"]
 def art5_1_overtreder (inStrijdMetVoorschrift pleegtOfMedepleegt : Bool) : Bool :=
   inStrijdMetVoorschrift && pleegtOfMedepleegt
 
 /-- Art. 5:2 lid 1: de soorten bestuurlijke sanctie. -/
+@[artikel "5:2" 1]
 inductive Sanctiesoort where
   | herstelsanctie | bestraffendeSanctie
   deriving DecidableEq, Repr
@@ -24,10 +27,12 @@ inductive LastSoort where
   deriving DecidableEq, Repr
 
 /-- Art. 5:21 en 5:31d: beide lasten zijn herstelsancties, geen straf. -/
+@[artikel "5:21"]
 def LastSoort.sanctie : LastSoort → Sanctiesoort
   | .bestuursdwang | .dwangsom => .herstelsanctie
 
 /-- Art. 5:32b lid 1: hoe de dwangsom is vastgesteld. -/
+@[artikel "5:32b" 1]
 inductive Dwangsomwijze where
   | ineens | perTijdseenheid | perOvertreding
   deriving DecidableEq, Repr
@@ -54,10 +59,12 @@ structure Last where
 /-- Art. 5:32 lid 1: wie een last onder bestuursdwang mag opleggen, mag ook een last onder
 dwangsom opleggen. De bevoegdheid tot bestuursdwang volgt uit een andere wet, voor de gemeente
 uit art. 125 Gemeentewet. -/
+@[artikel "5:32" 1]
 def art5_32_bevoegd (bevoegdTotBestuursdwang : Bool) : LastSoort → Bool
   | .bestuursdwang | .dwangsom => bevoegdTotBestuursdwang
 
 /-- Art. 5:21, 5:24, 5:31d–5:32b: de last voldoet aan de eisen van titel 5.3. -/
+@[artikel "5:21"]
 def last_voldoet (bevoegdTotBestuursdwang : Bool) (l : Last) : Bool :=
   art5_32_bevoegd bevoegdTotBestuursdwang l.soort && l.overtreding &&
     l.herstelmaatregelenOmschreven &&
@@ -68,6 +75,7 @@ def last_voldoet (bevoegdTotBestuursdwang : Bool) (l : Last) : Bool :=
           l.dwangsom.isSome && l.maximum.isSome && l.evenredig && !l.belangVerzetZichTegenDwangsom
 
 /-- Art. 5:32b leden 1–2: het verbeurde bedrag na `n` tijdseenheden of overtredingen. -/
+@[artikel "5:32b"]
 def art5_32b_verbeurd (l : Last) (n : Nat) : Nat :=
   let som := match l.dwangsom with
     | none => 0
@@ -79,11 +87,13 @@ def art5_32b_verbeurd (l : Last) (n : Nat) : Nat :=
 
 /-- Art. 5:31: bestuursdwang zonder voorafgaande last in spoedeisende gevallen. In het
 allerspoedeisendste geval volgt het besluit achteraf (lid 2). -/
+@[artikel "5:31"]
 inductive Spoed where
   | geen | spoedeisend | besluitNietAfTeWachten
   deriving DecidableEq, Repr
 
 /-- Art. 5:21 onder b, 5:24 lid 2 en 5:31: mag het bestuursorgaan feitelijk handelen? -/
+@[artikel "5:21", artikel "5:31"]
 def art5_21_31_magFeitelijkHandelen (s : Spoed) (lastOpgelegd nietTijdigUitgevoerd
     besluitBestuursdwang : Bool) : Bool :=
   match s with
@@ -94,11 +104,13 @@ def art5_21_31_magFeitelijkHandelen (s : Spoed) (lastOpgelegd nietTijdigUitgevoe
 /-- Art. 5:25 leden 1–2: de kosten van bestuursdwang zijn voor de overtreder voor zover de last (of
 bij spoed het besluit) dat vermeldt en zij redelijkerwijs te zijnen laste komen. `deel` en
 `redelijk` zijn bedragen in euro. -/
+@[artikel "5:25"]
 def art5_25_verhaalbaar (werkelijk vermeld redelijkTenLaste : Nat) : Nat :=
   min werkelijk (min vermeld redelijkTenLaste)
 
 /-- Art. 5:27 lid 3–4: betreden van een plaats die niet bij de overtreding is betrokken, in uren
 na de schriftelijke aanzegging. -/
+@[artikel "5:27" 3]
 def art5_27_lid3_magBetreden (betrokkenBijOvertreding spoed : Bool) (urenNaAanzegging : Option Nat) :
     Bool :=
   betrokkenBijOvertreding || spoed || urenNaAanzegging.any (fun u => decide (48 ≤ u))
@@ -111,6 +123,7 @@ theorem art5_27_lid2_machtiging (inGemeente : Bool) :
 
 /-- Art. 5:30 leden 1 en 3: verkoop van een meegevoerde zaak kan na dertien weken, en niet binnen
 twee weken na het afschrift van het proces-verbaal. -/
+@[artikel "5:30"]
 def art5_30_verkoopMogelijk (meegevoerd afschrift nu : Dag) (kostenOnevenredig
     gevaarlijkOfBederfelijk : Bool) : Bool :=
   (decide (meegevoerd + weken 13 ≤ nu) || kostenOnevenredig) &&

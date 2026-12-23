@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -13,6 +14,7 @@ zomertijd geldt de officiële tijd."
 namespace Wetgeving.BesluitVaststellingZomertijd
 
 /-- Art. 1: in de zomertijd staat de klok "zestig minuten vooruit". -/
+@[artikel "1"]
 def art1_minuten : Nat := 60
 
 /-- Een dag waarop de klok wordt verzet. -/
@@ -30,6 +32,7 @@ def laatsteZondagVan (maand : Nat) (d : Dag) : Bool :=
 
 /-- Art. 2: de zomertijd loopt "met ingang van 2002" van de laatste zondag van maart om 02.00 uur
 tot de laatste zondag van oktober om 03.00 uur. `none`: op die dag verandert de klok niet. -/
+@[artikel "2"]
 def art2_overgang (d : Dag) : Option Overgang :=
   if (Kalender.datumVan d).jaar < 2002 then none
   else if laatsteZondagVan 3 d then some .begin
@@ -37,6 +40,7 @@ def art2_overgang (d : Dag) : Option Overgang :=
   else none
 
 /-- De kloktijd (minuut van de dag) waarop de klok wordt verzet. -/
+@[artikel "2"]
 def art2_kloktijd : Overgang → Nat
   | .begin => klok 2 0
   | .einde => klok 3 0

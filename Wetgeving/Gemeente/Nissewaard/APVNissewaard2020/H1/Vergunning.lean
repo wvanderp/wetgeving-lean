@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Artikellijst
 import Wetgeving.Gemeente.Nissewaard.NadereRegelsStandplaatsenNissewaard.H01.Standplaatsen
@@ -70,6 +71,7 @@ variable {P B : Type}
 /-! ## APV 1:4 Voorschriften en beperkingen -/
 
 /-- APV 1:4 lid 3: "Dit artikel is niet van toepassing op een omgevingsvergunning." -/
+@[artikel "1:4" 3]
 def art1_4_vanToepassing (v : Vergunning P B) : Bool := geenOmgevingsvergunning v.grondslag v.planologisch
 
 /-- APV 1:4 lid 1, tweede zin: voorschriften en beperkingen "strekken slechts tot bescherming van
@@ -77,11 +79,13 @@ het belang of de belangen in verband waarmee de vergunning of ontheffing is vere
 Interpretatiekeuze: een voorschrift moet tot **minstens één** belang strekken (een voorschrift
 zonder doel valt niet onder "strekken tot bescherming"), en **elk** belang waartoe het strekt moet
 een vereist belang zijn. Zie bevinding 8. -/
+@[artikel "1:4" 1]
 def art1_4_lid1_voorschriftToegestaan (v : Vergunning P B) (vs : Voorschrift B) : Prop :=
   vs.strektTot ≠ [] ∧ ∀ b ∈ vs.strektTot, b ∈ v.vereistVoor
 
 /-- APV 1:4 lid 1 en 3: als het artikel van toepassing is, moeten alle verbonden
 voorschriften aan de belangenvoorwaarde van lid 1 voldoen. -/
+@[artikel "1:4" 1]
 def art1_4_lid1_voorschriftenRechtmatig (v : Vergunning P B) : Prop :=
   art1_4_vanToepassing v = true → ∀ vs ∈ v.voorschriften, art1_4_lid1_voorschriftToegestaan v vs
 
@@ -95,6 +99,7 @@ instance [DecidableEq B] (v : Vergunning P B) :
 /-- APV 1:4 lid 2: de houder is verplicht de voorschriften en beperkingen na te komen. De houder
 is in overtreding als het artikel geldt (lid 3) en een voorschrift niet wordt nageleefd.
 `nageleefd` is een feitelijke vaststelling. -/
+@[artikel "1:4" 2]
 def art1_4_lid2_inOvertreding (v : Vergunning P B) (nageleefd : Voorschrift B → Prop) : Prop :=
   art1_4_vanToepassing v = true ∧ ∃ vs ∈ v.voorschriften, ¬ nageleefd vs
 
@@ -156,6 +161,7 @@ overdraagbaar.
   overdraagbaar".
 * Art. 8 Nadere regels standplaatsen Nissewaard 2023 (5:18) staat overdracht in bepaalde gevallen toe.
   Dat is de enige afwijking. -/
+@[artikel "1:5"]
 def art1_5_grondslagen : List H6.ArtId :=
   [⟨2, 1, .geen⟩, ⟨2, 6, .geen⟩, ⟨2, 9, .geen⟩, ⟨2, 10, .geen⟩, ⟨2, 11, .geen⟩, ⟨2, 12, .geen⟩,
    ⟨2, 25, .geen⟩, ⟨2, 28, .geen⟩, ⟨2, 29, .geen⟩, ⟨2, 37, .b⟩, ⟨2, 38, .a⟩, ⟨2, 39, .geen⟩,
@@ -171,6 +177,7 @@ example : art1_5_grondslagen.all (fun a =>
 /-- APV 1:5 lid 1, "tenzij bij of krachtens deze verordening anders is bepaald": het grondslagartikel, of
 een besluit daarop, staat deze overdracht toe. Alleen art. 8 van de Nadere regels standplaatsen doet
 dat. `overdracht`: het verzoek met de feiten van dat artikel, als dat er is. -/
+@[artikel "1:5" 1]
 def art1_5_andersBepaald (grondslag : H6.ArtId)
     (overdracht : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht) : Bool :=
   grondslag == ⟨5, 18, .geen⟩ &&
@@ -183,12 +190,14 @@ theorem art1_5_alleen_standplaats (g : H6.ArtId) (hg : g ≠ ⟨5, 18, .geen⟩)
 
 /-- APV 1:5 geldt niet voor een omgevingsvergunning (lid 2) en niet in hoofdstuk 3 (APV 3:1; daar geldt
 3:3 lid 7). -/
+@[artikel "1:5"]
 def art1_5_vanToepassing (v : Vergunning P B) : Bool :=
   geenOmgevingsvergunning v.grondslag v.planologisch && v.grondslag.hoofdstuk != 3
 
 /-- APV 1:5: is de vergunning persoonlijk ten aanzien van deze overdracht? `some true`: ja (lid 1);
 `some false`: nee, "bij of krachtens deze verordening [is] anders bepaald"; `none`: het artikel is niet
 van toepassing. -/
+@[artikel "1:5"]
 def art1_5_persoonlijk (v : Vergunning P B)
     (overdracht : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht := none) :
     Option Bool :=
@@ -196,6 +205,7 @@ def art1_5_persoonlijk (v : Vergunning P B)
 
 /-- APV 1:5: een persoonlijke vergunning kan volgens de toelichting niet op naam van een
 andere houder komen. Dit predicaat geeft alleen de beperking uit 1:5 weer. -/
+@[artikel "1:5"]
 def art1_5_overdrachtToegestaan (v : Vergunning P B) (p : P)
     (overdracht : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht := none) :
     Prop :=
@@ -234,6 +244,7 @@ theorem art1_5_lid2_omgevingsvergunning (v : Vergunning P B)
 /-! ## APV 1:6 Intrekking of wijziging -/
 
 /-- De feiten en oordelen waar 1:6 lid 1 op steunt. Open normen zijn velden. -/
+@[artikel "1:6"]
 structure Art1_6_Feiten (B : Type) where
   /-- Onder a: ter verkrijging zijn onjuiste of onvolledige gegevens verstrekt. -/
   onjuisteGegevens : Prop
@@ -255,14 +266,17 @@ structure Art1_6_Feiten (B : Type) where
   geenGebruikOp : Dag → Prop := fun _ => False
 
 /-- APV 1:6 lid 2: "Het eerste lid is niet van toepassing op een omgevingsvergunning." -/
+@[artikel "1:6" 2]
 def art1_6_vanToepassing (v : Vergunning P B) : Bool := geenOmgevingsvergunning v.grondslag v.planologisch
 
 /-- APV 1:6 lid 1 onder d: de termijn waarbinnen gebruik moet beginnen, als die variant geldt. -/
+@[artikel "1:6" 1]
 def art1_6_gebruikstermijn (v : Vergunning P B) (f : Art1_6_Feiten B) : Nat :=
   v.gebruikstermijn.getD f.redelijkeTermijn
 
 /-- APV 1:6 lid 1 onder d: op dag `nu` is de termijn verstreken zonder eerste gebruik op of
 voor de einddag. Bij alleen een gestelde gebruiksperiode geldt de redelijke termijn niet. -/
+@[artikel "1:6" 1]
 def art1_6_geenTijdigGebruik (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) : Prop :=
   let eind := v.verleend + art1_6_gebruikstermijn v f
   (v.gebruikstermijn.isSome = true ∨ v.gebruikGedurende = none) ∧
@@ -278,11 +292,13 @@ instance (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) :
 /-- APV 1:6 lid 1 onder d: gedurende de gestelde periode is vereist gebruik uitgebleven.
 De periode omvat beide grensdagen; alleen op voltooide dagen kan een ontbrekend gebruik
 worden vastgesteld. Zie bevinding 11. -/
+@[artikel "1:6" 1]
 def art1_6_geenGebruikGedurende (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) : Prop :=
   ∃ periode dag, v.gebruikGedurende = some periode ∧
     v.verleend ≤ dag ∧ periode.begin ≤ dag ∧ dag ≤ periode.einde ∧ dag < nu ∧ f.geenGebruikOp dag
 
 /-- APV 1:6 lid 1: de gronden waarop de vergunning kan worden ingetrokken of gewijzigd. -/
+@[artikel "1:6" 1]
 inductive Art1_6_Grond (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) : Prop where
   /-- a. ter verkrijging daarvan zijn onjuiste of onvolledige gegevens verstrekt. -/
   | a (h : f.onjuisteGegevens)
@@ -297,6 +313,7 @@ inductive Art1_6_Grond (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) : P
   | e (h : f.verzoekHouder)
 
 /-- APV 1:6: de vergunning kan op dag `nu` worden ingetrokken of gewijzigd. -/
+@[artikel "1:6"]
 def art1_6_intrekbaar (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) : Prop :=
   art1_6_vanToepassing v = true ∧ Art1_6_Grond v f nu
 
@@ -361,6 +378,7 @@ example : ¬ art1_6_geenTijdigGebruik
 /-! ## APV 1:7 Termijnen -/
 
 /-- De schaarste-situatie van APV 1:7 lid 2. -/
+@[artikel "1:7"]
 structure Art1_7_Schaarste where
   /-- Het aantal beschikbare vergunningen, als dat beperkt is. `none`: niet beperkt. -/
   beschikbaar : Option Nat
@@ -370,6 +388,7 @@ structure Art1_7_Schaarste where
 
 /-- APV 1:7 lid 2: "het aantal vergunningen of ontheffingen is beperkt en het aantal mogelijke
 aanvragers [overtreft] het aantal beschikbare vergunningen of ontheffingen". -/
+@[artikel "1:7" 2]
 def art1_7_lid2_schaars (s : Art1_7_Schaarste) : Bool :=
   match s.beschikbaar with
   | none => false
@@ -378,17 +397,20 @@ def art1_7_lid2_schaars (s : Art1_7_Schaarste) : Bool :=
 /-- Het oordeel of "de aard van de vergunning of ontheffing zich verzet" tegen gelding voor
 onbepaalde tijd (1:7 lid 1, open norm). Lid 2 bindt dat oordeel: bij schaarste verzet de aard
 zich "in ieder geval". -/
+@[artikel "1:7"]
 structure Art1_7_Oordeel (s : Art1_7_Schaarste) where
   aardVerzetZich : Prop
   lid2 : art1_7_lid2_schaars s = true → aardVerzetZich
 
 /-- APV 1:7 lid 1: de vergunning geldt voor onbepaalde tijd, "tenzij bij de vergunning of
 ontheffing anders is bepaald of de aard van de vergunning of ontheffing zich daartegen verzet". -/
+@[artikel "1:7" 1]
 def art1_7_onbepaaldeTijd (v : Vergunning P B) {s : Art1_7_Schaarste} (o : Art1_7_Oordeel s) :
     Prop :=
   v.geldigheidsduur = none ∧ ¬ o.aardVerzetZich
 
 /-- APV 1:7 lid 1: de laatste dag van gelding, als die bij de vergunning is bepaald. -/
+@[artikel "1:7" 1]
 def art1_7_geldigTot (v : Vergunning P B) : Option Dag :=
   v.geldigheidsduur.map (v.verleend + ·)
 

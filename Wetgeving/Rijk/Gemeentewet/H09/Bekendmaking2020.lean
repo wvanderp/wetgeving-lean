@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Bekendmakingswet.H01.Bekendmaking
 
 /-!
@@ -16,11 +17,13 @@ open Wetgeving.Bekendmakingswet (Plaatsing)
 
 /-- Art. 139 lid 1 (2020): een algemeen verbindend voorschrift verbindt pas na bekendmaking in het
 gemeenteblad. -/
+@[artikel "139" 1]
 def art139_2020_bekendgemaakt (p : Plaatsing) : Bool := p.blad == .gemeenteblad
 
 /-- Art. 142 (2020): inwerkingtreding op de achtste dag na die van de bekendmaking, "tenzij in deze
 besluiten daarvoor een ander tijdstip is aangewezen". `none` zonder bekendmaking. Een aangewezen dag
 vóór de bekendmaking kan niet vóór die dag verbinden (art. 139 lid 1). -/
+@[artikel "142"]
 def art142_2020_inwerkingtreding (p : Plaatsing) (aangewezen : Option Dag) : Option Dag :=
   if art139_2020_bekendgemaakt p then some (max p.datum (aangewezen.getD (p.datum + 8))) else none
 

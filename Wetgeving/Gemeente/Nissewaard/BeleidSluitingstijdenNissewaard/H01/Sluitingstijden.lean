@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
 
 /-!
@@ -16,6 +17,7 @@ namespace Wetgeving.BeleidSluitingstijdenNissewaard
 open Wetgeving.APVNissewaard2020.Bijlage1
 
 /-- Art. 2: de horecacategorieën van de bestemmingsplannen in de dorpen. -/
+@[artikel "2"]
 inductive Categorie where
   /-- Snackbar, cafetaria, lunchroom, ijssalon, tearoom. -/
   | een
@@ -42,15 +44,18 @@ inductive Inrichting where
   deriving DecidableEq, Repr
 
 /-- Art. 2 en 4: de zes dorpen van het beleid. -/
+@[artikel "2"]
 def art2_dorpen : List Kern :=
   [.abbenbroek, .geervliet, .heenvliet, .simonshaven, .oudenhoorn, .zuidland]
 
 /-- Art. 3 lid 1 en 4: de dorpen die in het verbod zelf staan. -/
+@[artikel "3"]
 def art3_dorpen : List Kern := [.abbenbroek, .geervliet, .simonshaven, .oudenhoorn, .zuidland]
 
 /-- Art. 3 lid 1 en 3: gesloten in de dorpen. Bij categorie 2 loopt de sluiting van maandag tot
 en met donderdag vanaf 23.00 uur en op de andere dagen vanaf 24.00 uur, telkens tot 06.00 uur de
 volgende dag. -/
+@[artikel "3"]
 def art3_gesloten (c : Categorie) (dag : Weekdag) (minuut : Nat) : Bool :=
   match c with
   | .een => inTijdvak (klok 22 0) (klok 24 0) minuut || inTijdvak 0 (klok 6 0) minuut
@@ -64,6 +69,7 @@ def art3_gesloten (c : Categorie) (dag : Weekdag) (minuut : Nat) : Bool :=
   | .maatschappelijkSportRecreatie => inTijdvak (klok 1 0) (klok 7 0) minuut
 
 /-- Art. 3 lid 4: wanneer het terras in de dorpen open mag zijn. -/
+@[artikel "3" 4]
 def art3_lid4_terrasOpen (dag : Weekdag) (minuut : Nat) : Bool :=
   match dag with
   | .maandag | .dinsdag | .woensdag | .donderdag => inTijdvak (klok 10 0) (klok 23 0) minuut
@@ -72,6 +78,7 @@ def art3_lid4_terrasOpen (dag : Weekdag) (minuut : Nat) : Bool :=
 
 /-- Art. 5: gesloten in Spijkenisse en Hekelingen. Lid 3 noemt maandag tot en met vrijdag en
 zaterdag, maar niet zondag. -/
+@[artikel "5"]
 def art5_gesloten (i : Inrichting) (dag : Weekdag) (minuut : Nat) : Bool :=
   match i with
   | .dorp .. => false
@@ -109,6 +116,7 @@ structure Grens where
   deriving DecidableEq, Repr
 
 /-- Art. 4 lid 2–4 en art. 6: de grenzen per regime; `none` als er geen ontheffing komt. -/
+@[artikel "4"]
 def art4_art6_grens : Inrichting → Option Grens
   | .dorp _ .een => none
   | .dorp _ .twee => some { aantalPerJaar := 10, maximumMinuten := some 120 }
@@ -136,6 +144,7 @@ structure Aanvraag where
   deriving DecidableEq, Repr
 
 /-- Koppelpunt voor APV 2:29 lid 3 en 4: past de ontheffing binnen het beleid? -/
+@[artikel "4"]
 def art4_art6_binnenBeleid (a : Aanvraag) : Bool :=
   match art4_art6_grens a.inrichting with
   | none => false
@@ -159,6 +168,7 @@ structure Afkoelhalfuur where
   deriving DecidableEq, Repr
 
 /-- Art. 7 lid 1 en 2: voor wie het afkoelhalfuur geldt. -/
+@[artikel "7" 2]
 def art7_lid2_geldt (i : Inrichting) (drankEnHorecavergunning : Bool) : Bool :=
   drankEnHorecavergunning &&
     match i with
@@ -167,17 +177,20 @@ def art7_lid2_geldt (i : Inrichting) (drankEnHorecavergunning : Bool) : Bool :=
     | _ => false
 
 /-- Art. 7 lid 3–6: de regels tijdens het afkoelhalfuur. -/
+@[artikel "7"]
 def art7_nageleefd (a : Afkoelhalfuur) : Bool :=
   !a.muziek && !a.nieuweDrankenGeschonken && (!a.etenswarenVerstrekt || a.shoarmaOfBroodjeszaak) &&
     a.hoofdverlichtingAan && a.sfeerverlichtingUit
 
 /-- Art. 8: de drive-through mag 24 uur per dag open zijn. "Bebouwde kom" lezen wij zoals in
 APV 1:1; het beleid zelf geeft geen omschrijving. -/
+@[artikel "8"]
 def art8_driveThrough24uur (binnenBestemming overlast drankEnHorecavergunning : Bool)
     (l : Ligging) : Bool :=
   binnenBestemming && !overlast && !art1_1_binnenBebouwdeKom l && !drankEnHorecavergunning
 
 /-- Art. 10: de dag na bekendmaking (2 december 2016), zonder einddatum. -/
+@[artikel "10"]
 def art10_looptijd : Looptijd := ⟨⟨2016, 12, 3⟩, none⟩
 
 /-- Koppelpunt voor APV 2:29 lid 4: er zijn op de peildatum beleidsregels over ontheffing. -/

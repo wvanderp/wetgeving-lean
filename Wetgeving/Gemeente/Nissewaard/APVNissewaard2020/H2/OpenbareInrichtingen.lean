@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingstijden
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Termijnen
@@ -32,6 +33,7 @@ open Wetgeving.APVNissewaard2020
 
 /-- APV 2:28 lid 2: plaatsen waar geen vergunning nodig is. De APV omschrijft de plaatsen van b tot
 en met e niet; dat iets een zorginstelling of museum is, is een feit. -/
+@[artikel "2:28" 2]
 inductive Art2_28_Locatie where
   /-- a: in een ruimte die misschien een winkel is. Of de activiteiten een nevenactiviteit van de
   winkelactiviteit vormen, is een feitelijke beoordeling. -/
@@ -43,6 +45,7 @@ inductive Art2_28_Locatie where
 
 /-- APV 2:28 lid 2: vrijgesteld van de vergunningplicht. De Winkeltijdenwet beslist wat een winkel
 is. -/
+@[artikel "2:28" 2]
 def art2_28_lid2_vrijgesteld : Art2_28_Locatie → Bool
   | .winkel r n => Wetgeving.Winkeltijdenwet.nevenactiviteitInWinkel r n
   | .elders => false
@@ -57,9 +60,11 @@ def Art2_28_Locatie.winkelVan (l : Art2_28_Locatie) (w : Winkel) : Option Winkel
 
 /-- APV 2:28 lid 3: een besluit van de burgemeester dat categorieën inrichtingen vrijstelt. In CVDR
 is zo'n besluit niet gevonden; daarom is het een parameter. -/
+@[artikel "2:28" 3]
 abbrev Art2_28_Lid3_Besluit := Art2_27_Ruimte → Bool
 
 /-- APV 2:28 lid 1 (met lid 2 en 3): exploiteren zonder vergunning. -/
+@[artikel "2:28" 1]
 def art2_28_lid1_verboden (r : Art2_27_Ruimte) (l : Art2_28_Locatie)
     (lid3 : Option Art2_28_Lid3_Besluit) (vergunning : Bool) : Prop :=
   overtreding (art2_27_isOpenbareInrichting r = true)
@@ -79,11 +84,13 @@ example :
     art2_28_lid1_verboden cafe (.winkel ⟨true, true, true⟩ false) none false := by decide
 
 /-- APV 2:28 lid 4: geen positieve fictieve beschikking. -/
+@[artikel "2:28" 4]
 def art2_28_lid4_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVanToepassing
 
 /-! ## APV 2:28d Eisen aan exploitant en leidinggevenden -/
 
 /-- Een persoon (exploitant of leidinggevende) met de feiten die 2:28d toetst. -/
+@[artikel "2:28d"]
 structure Art2_28d_Persoon where
   geboren : Datum
   /-- Onder b: "in enig opzicht van slecht levensgedrag" is een oordeel van de burgemeester. -/
@@ -94,6 +101,7 @@ structure Art2_28d_Persoon where
 
 /-- APV 2:28d: de persoon voldoet op datum `op` aan de eisen: achttien jaar bereikt, geen slecht
 levensgedrag, niet onder curatele (art. 1:381 en 1:389 BW). -/
+@[artikel "2:28d"]
 def art2_28d_voldoet (p : Art2_28d_Persoon) (op : Datum) : Bool :=
   p.geboren.leeftijdBereikt op 18 && !p.slechtLevensgedrag &&
     !Wetgeving.BurgerlijkWetboek.staatOnderCuratele p.curatelen op.nr
@@ -112,6 +120,7 @@ example :
 /-! ## APV 2:28a Indieningsvereisten -/
 
 /-- Wat de aanvraag over één exploitant of leidinggevende bevat (2:28a lid 2 onder a, b, c en h). -/
+@[artikel "2:28a"]
 structure Art2_28a_Persoon where
   /-- a: de persoonsgegevens zijn vermeld. -/
   persoonsgegevens : Bool := true
@@ -153,6 +162,7 @@ def Art2_28a_Persoon.h (p : Art2_28a_Persoon) (dag : Dag) : Bool :=
   p.vog.any (Wetgeving.WetJustitieleEnStrafvorderlijkeGegevens.vogOpgesteldBinnen 3 · dag)
 
 /-- APV 2:28a lid 2: de gegevens in de aanvraag. Adressen zijn tekst. -/
+@[artikel "2:28a" 2]
 structure Art2_28a_Aanvraag where
   /-- De exploitant (bij een rechtspersoon: de bestuurders, 2:27 lid 3) en de leidinggevenden. -/
   personen : List Art2_28a_Persoon
@@ -183,6 +193,7 @@ def Art2_28a_Aanvraag.g (a : Art2_28a_Aanvraag) : Bool :=
   a.recht.any fun r => (Wetgeving.BurgerlijkWetboek.rechtsgrondVanZeggenschap r a.ruimte).isSome
 
 /-- APV 2:28a lid 2: de aanvraag is volledig, gegeven het handelsregister. -/
+@[artikel "2:28a" 2]
 def art2_28a_lid2_volledig (register : List (Wetgeving.Handelsregisterwet2007.Inschrijving String))
     (a : Art2_28a_Aanvraag) : Bool :=
   !a.personen.isEmpty &&
@@ -191,6 +202,7 @@ def art2_28a_lid2_volledig (register : List (Wetgeving.Handelsregisterwet2007.In
 
 /-- APV 2:28a leden 1–3: aanvraag door de exploitant op het vastgestelde formulier,
 met alle toepasselijke gegevens en eventueel gevraagde aanvullingen. -/
+@[artikel "2:28a"]
 def art2_28a_nageleefd (register : List (Wetgeving.Handelsregisterwet2007.Inschrijving String))
     (a : Art2_28a_Aanvraag) (aanvrager : Art2_27_Betrokkene) (vastgesteldFormulier
     aanvullendeGegevensVerlangd aanvullendeGegevens : Prop) : Prop :=
@@ -198,6 +210,7 @@ def art2_28a_nageleefd (register : List (Wetgeving.Handelsregisterwet2007.Inschr
     (aanvullendeGegevensVerlangd → aanvullendeGegevens)
 
 /-- Een volledige aanvraag op 9 februari 2024 voor het café in het voorbeeldregister. -/
+@[artikel "2:28a"]
 def art2_28a_voorbeeld : Art2_28a_Aanvraag where
   personen := [{ identiteitsdocument := some (.identiteitskaart true)
                  vog := some ⟨.minister, true, true, (⟨2023, 11, 9⟩ : Datum).nr⟩ }]
@@ -229,12 +242,14 @@ example :
 
 /-- APV 2:28b lid 1 onder a: de exploitatie van een openbare inrichting is op die plaats in strijd met
 het omgevingsplan. Het plan per perceel (`d`) is wat het Omgevingsloket voor die locatie toont. -/
+@[artikel "2:28b" 1]
 def art2_28b_lid1a_strijdOmgevingsplan {L : Type} (d : Wetgeving.OmgevingsplanNissewaard.LokaalDeel L)
     (op : Datum) (plaats : L) (a : Wetgeving.OmgevingsplanNissewaard.Activiteit) : Bool :=
   Wetgeving.OmgevingsplanNissewaard.strijdMetOmgevingsplan d op.nr plaats
     { a with gebruik := .openbareInrichting }
 
 /-- APV 2:28b lid 1: de burgemeester **moet** weigeren. -/
+@[artikel "2:28b" 1]
 def art2_28b_lid1_moetWeigeren {L : Type} (d : Wetgeving.OmgevingsplanNissewaard.LokaalDeel L)
     (op : Datum) (plaats : L) (a : Wetgeving.OmgevingsplanNissewaard.Activiteit)
     (personen : List Art2_28d_Persoon) : Bool :=
@@ -255,6 +270,7 @@ example :
 
 /-- APV 2:28b lid 2 onder c: iemand die in de inrichting werkt, met de feiten zoals die uit de
 aanwijzingen blijken. Of er zulke "aanwijzingen" zijn, blijft een waardering van bewijs. -/
+@[artikel "2:28b" 2]
 structure Art2_28b_Werkende where
   verblijf : Wetgeving.Vreemdelingenwet2000.Verblijf
   arbeid : Wetgeving.WetArbeidVreemdelingen.Arbeid := {}
@@ -264,6 +280,7 @@ structure Art2_28b_Werkende where
 
 /-- APV 2:28b lid 2 onder c: iemand werkt er op dag `dag` in strijd met de Wet arbeid vreemdelingen of
 de Vreemdelingenwet 2000. -/
+@[artikel "2:28b" 2]
 def art2_28b_lid2c_illegaleArbeid (werkenden : List Art2_28b_Werkende) (dag : Dag) : Bool :=
   werkenden.any fun w =>
     Wetgeving.WetArbeidVreemdelingen.werktInStrijdMetWavOfVw w.verblijf dag w.arbeid
@@ -281,6 +298,7 @@ example :
   by decide +kernel
 
 /-- APV 2:28b lid 2 onder e: een eerdere sluiting van een inrichting. -/
+@[artikel "2:28b" 2]
 inductive Art2_28b_Sluiting where
   /-- Gesloten wegens (ernstige vrees voor) verstoring van de openbare orde of aantasting van het
   woon- of leefklimaat, van `van` tot (niet met) `tot`. Welk besluit dat was (bijvoorbeeld APV 2:30 of
@@ -297,6 +315,7 @@ def Art2_28b_Sluiting.inPeriode (begin eind : Dag) : Art2_28b_Sluiting → Bool
   | .opiumwet b => b.geslotenGeweest begin eind
 
 /-- Een inrichting die de exploitant of leidinggevende eerder exploiteerde. -/
+@[artikel "2:28b"]
 structure Art2_28b_EerdereExploitatie where
   van : Dag
   /-- Eerste dag na de exploitatie; `none` als zij nog loopt. -/
@@ -306,6 +325,7 @@ structure Art2_28b_EerdereExploitatie where
 
 /-- De eerste dag van de drie jaar voor de aanvraag. Bij een aanvraag op 29 februari is dat
 28 februari. -/
+@[artikel "2:28b" 2]
 def art2_28b_lid2e_beginDrieJaar (aanvraag : Datum) : Dag :=
   let j := aanvraag.jaar - 3
   (⟨j, aanvraag.maand, min aanvraag.dag (Wetgeving.Kalender.maandLengte j aanvraag.maand)⟩ : Datum).nr
@@ -313,6 +333,7 @@ def art2_28b_lid2e_beginDrieJaar (aanvraag : Datum) : Dag :=
 /-- APV 2:28b lid 2 onder e. **Interpretatie:** "binnen drie jaar voor de aanvraag" geldt zowel voor
 de exploitatie als voor de sluiting. Letterlijk hoort de termijn alleen bij "geëxploiteerd"; dan zou
 ook een sluiting van lang geleden, onder een andere exploitant, meetellen. -/
+@[artikel "2:28b" 2]
 def art2_28b_lid2e_eerdereSluiting (eerder : List Art2_28b_EerdereExploitatie) (aanvraag : Datum) :
     Bool :=
   let begin := art2_28b_lid2e_beginDrieJaar aanvraag
@@ -334,6 +355,7 @@ example :
 
 /-- APV 2:28b lid 2: de facultatieve weigeringsgronden, naast 1:8. Onderdeel a (met d als
 afwegingskader) en b zijn oordelen van de burgemeester; c en e volgen uit de feiten. -/
+@[artikel "2:28b" 2]
 def art2_28b_lid2_kanWeigeren (gevaarOrdeOfWoonLeefklimaat verwachteAfwijkingAanvraag : Prop)
     (werkenden : List Art2_28b_Werkende) (eerder : List Art2_28b_EerdereExploitatie)
     (aanvraag : Datum) : Prop :=
@@ -344,6 +366,7 @@ def art2_28b_lid2_kanWeigeren (gevaarOrdeOfWoonLeefklimaat verwachteAfwijkingAan
 /-! ## APV 2:28c Inhoud exploitatievergunning -/
 
 /-- APV 2:28c lid 1 onder b–d: de omschrijving van de inrichting in de vergunning. -/
+@[artikel "2:28c" 1]
 structure Art2_28c_Omschrijving where
   bedrijfsuitoefening : String
   plaats : String
@@ -352,6 +375,7 @@ structure Art2_28c_Omschrijving where
   deriving DecidableEq, Repr
 
 /-- APV 2:28c lid 1 en 2: wat in de vergunning en het aanhangsel staat. -/
+@[artikel "2:28c"]
 structure Art2_28c_Vergunning extends Art2_28c_Omschrijving where
   vergunninghouder : String
   voorschriften : List String := []
@@ -364,12 +388,14 @@ def Art2_28c_Vergunning.vermeldt (v : Art2_28c_Vergunning) (naam : String) : Boo
   naam == v.vergunninghouder || v.aanhangsel.contains naam
 
 /-- APV 2:28c lid 3: vergunning en aanhangsel (of afschriften) zijn in de inrichting aanwezig. -/
+@[artikel "2:28c" 3]
 def art2_28c_lid3_nageleefd (vergunningAanwezig aanhangselAanwezig : Bool) : Bool :=
   vergunningAanwezig && aanhangselAanwezig
 
 /-! ## APV 2:28e / 2:28f Aanwezigheid en bijschrijving leidinggevende -/
 
 /-- De status van een verzoek om bijschrijving (2:28f). -/
+@[artikel "2:28f"]
 structure Art2_28f_Verzoek where
   /-- De persoon om wiens bijschrijving is verzocht. -/
   persoon : String
@@ -381,6 +407,7 @@ structure Art2_28f_Verzoek where
 
 /-- APV 2:28f leden 1–2: melding door exploitant en onverwijlde schriftelijke of
 elektronische ontvangstbevestiging door de burgemeester. -/
+@[artikel "2:28f" 2]
 def art2_28f_lid2_nageleefd (exploitantHeeftGemeld onverwijld schriftelijk elektronisch : Prop) : Prop :=
   exploitantHeeftGemeld → onverwijld ∧ (schriftelijk ∨ elektronisch)
 
@@ -388,6 +415,7 @@ def art2_28f_lid2_nageleefd (exploitantHeeftGemeld onverwijld schriftelijk elekt
 exploitant of leidinggevende aanwezig is, of (b) een persoon wiens bijschrijving is gevraagd, terwijl
 de ontvangst is bevestigd en nog niet is beslist. `vergunning`: de verleende vergunning, als die er
 is; `aanwezigen`: wie er is. -/
+@[artikel "2:28e"]
 def art2_28e_verboden (ruimte : Art2_27_Ruimte) (geopend : Bool) (vergunning : Option Art2_28c_Vergunning)
     (aanwezigen : List String) (verzoeken : List Art2_28f_Verzoek) : Prop :=
   overtreding (art2_27_isOpenbareInrichting ruimte = true ∧ geopend = true)
@@ -417,6 +445,7 @@ theorem art2_28e_vergunningvrij (r : Art2_27_Ruimte) (h : art2_27_isOpenbareInri
 
 /-- APV 2:28f lid 3: de burgemeester weigert de bijschrijving als de persoon niet aan 2:28d
 voldoet (en, gelezen als "alleen dan", verleent haar anders). -/
+@[artikel "2:28f" 3]
 def art2_28f_lid3_weigeren (p : Art2_28d_Persoon) (op : Datum) : Bool := !art2_28d_voldoet p op
 
 /-- 2:28b lid 1 b en 2:28f lid 3 zijn consistent: een persoon die bij bijschrijving geweigerd
@@ -433,6 +462,7 @@ theorem art2_28f_consistent_met_2_28b {L : Type} (p : Art2_28d_Persoon)
 
 /-- APV 2:28g lid 1: een wijziging moet "binnen één maand" gemeld worden: een kalendermaand, met de
 Algemene termijnenwet. -/
+@[artikel "2:28g" 1]
 def art2_28g_lid1_tijdigGemeld (wijziging melding : Dag) : Bool :=
   binnenTermijn wijziging melding (.maanden 1)
 
@@ -446,6 +476,7 @@ example :
 
 /-- APV 2:28g lid 1: is de inrichting (`werkelijk`) niet langer in overeenstemming met de omschrijving
 in de vergunning (2:28c lid 1), dan moet dat worden gemeld. -/
+@[artikel "2:28g" 1]
 def art2_28g_lid1_nageleefd (vergund werkelijk : Art2_28c_Omschrijving)
     (wijziging : Dag) (meldingAanBurgemeester : Option Dag) : Prop :=
   werkelijk ≠ vergund → meldingAanBurgemeester.any (art2_28g_lid1_tijdigGemeld wijziging) = true
@@ -457,6 +488,7 @@ instance (v w : Art2_28c_Omschrijving) (d : Dag) (m : Option Dag) :
 /-- APV 2:28g lid 2: bij een wijziging verstrekt de burgemeester een gewijzigde vergunning als aan de
 gestelde eisen is voldaan. Dat zijn in dit model de eisen waarbij een nieuwe vergunning moet worden
 geweigerd (2:28b lid 1): het omgevingsplan en, voor exploitant en leidinggevenden, 2:28d. -/
+@[artikel "2:28g" 2]
 def art2_28g_lid2_moetVerstrekken {L : Type} (vergund werkelijk : Art2_28c_Omschrijving)
     (d : Wetgeving.OmgevingsplanNissewaard.LokaalDeel L) (op : Datum) (plaats : L)
     (a : Wetgeving.OmgevingsplanNissewaard.Activiteit) (personen : List Art2_28d_Persoon) : Prop :=
@@ -488,6 +520,7 @@ example :
 /-! ## APV 2:28h Intrekkings-, wijzigings- en schorsingsgronden -/
 
 /-- Een verzoek om bijschrijving (2:28f lid 1) en het besluit daarop. -/
+@[artikel "2:28h"]
 structure Art2_28h_Verzoek where
   dag : Dag
   /-- De burgemeester heeft het geweigerd op grond van 2:28f lid 3. Dat is een genomen besluit, dus een
@@ -496,11 +529,13 @@ structure Art2_28h_Verzoek where
   deriving DecidableEq, Repr
 
 /-- Verzoeken in de periode van twee kalenderjaren tot en met dag `t`. -/
+@[artikel "2:28h"]
 def art2_28h_inPeriode (t : Dag) (v : Art2_28h_Verzoek) : Bool :=
   v.dag ≤ t && t < Wetgeving.Kalender.jarenLater v.dag 2
 
 /-- APV 2:28h onder g: in een periode van twee jaar ten minste drie verzoeken **en** ten
 minste drie weigeringen. -/
+@[artikel "2:28h"]
 def art2_28h_g (vs : List Art2_28h_Verzoek) (t : Dag) : Bool :=
   3 ≤ (vs.filter (art2_28h_inPeriode t)).length &&
   3 ≤ ((vs.filter (art2_28h_inPeriode t)).filter (·.geweigerd)).length
@@ -519,22 +554,26 @@ theorem art2_28h_g_verzoeken_overbodig (vs : List Art2_28h_Verzoek) (t : Dag) :
     cases decide (3 ≤ (vs.filter (art2_28h_inPeriode t)).length) <;> rfl
 
 /-- Onder b koppelt aan 2:28d. -/
+@[artikel "2:28h"]
 def art2_28h_b (personen : List Art2_28d_Persoon) (op : Datum) : Bool :=
   personen.any (fun p => !art2_28d_voldoet p op)
 
 /-! ## APV 2:28i Beëindiging en overgang exploitatie -/
 
 /-- APV 2:28i lid 1: melding van beëindiging "binnen twee weken". -/
+@[artikel "2:28i" 1]
 def art2_28i_lid1_tijdig (beeindiging melding : Dag) : Bool :=
   binnenTermijn beeindiging melding (.weken 2)
 
 /-- APV 2:28i lid 2: de toestemming tot voortzetting geldt totdat op de aanvraag is beslist. -/
+@[artikel "2:28i" 2]
 def art2_28i_lid2_toestemmingGeldt (toestemming : Bool) (beslisdag : Option Dag) (t : Dag) : Bool :=
   toestemming && match beslisdag with
     | none => true
     | some b => t < b
 
 /-- APV 2:28i lid 2: voortzetting na aanvraag bij ongewijzigde overname. -/
+@[artikel "2:28i" 2]
 def art2_28i_lid2_kanToestaan (ongewijzigdeOvername verzoekRechtsopvolger aanvraagIngediend : Prop) :
     Prop :=
   ongewijzigdeOvername ∧ verzoekRechtsopvolger ∧ aanvraagIngediend
@@ -542,6 +581,7 @@ def art2_28i_lid2_kanToestaan (ongewijzigdeOvername verzoekRechtsopvolger aanvra
 /-! ## APV 2:31 Verboden gedragingen -/
 
 /-- De gedragingen van 2:31. -/
+@[artikel "2:31"]
 inductive Art2_31_Gedraging where
   /-- a: de orde verstoren. -/
   | ordeVerstoren
@@ -557,6 +597,7 @@ inductive Art2_31_Gedraging where
 of (2) tijdens een sluiting krachtens een besluit van 2:30 lid 1. Grammaticaal hoort "tenzij het
 personeel betreft" alleen bij (1). Een ontheffing (2:29 lid 3) of een verruimend besluit (2:30)
 verschuift de sluitingstijd. -/
+@[artikel "2:31"]
 def art2_31_b_verboden (i : Art2_29_Inrichting) (personeel : Bool) (t : Moment) : Prop :=
   (art2_30_gesloten i t ∧ personeel = false) ∨ art2_30_bepaalt i.besluit i.opium t = some true
 
@@ -590,6 +631,7 @@ example :
 
 /-- APV 2:31 onderdelen a–d: wanneer de gedraging verboden is. Of de ruimte een openbare
 inrichting is, volgt uit 2:27. -/
+@[artikel "2:31"]
 def art2_31_verboden (i : Art2_29_Inrichting) (g : Art2_31_Gedraging) (personeel : Bool)
     (t : Moment) : Prop :=
   art2_27_isOpenbareInrichting i.ruimte = true ∧
@@ -605,6 +647,7 @@ example (t : Moment) :
 /-! ## APV 2:32 Handel binnen openbare inrichtingen -/
 
 /-- De feiten over handel in een inrichting. `dader` verricht de transactie. -/
+@[artikel "2:32"]
 structure Art2_32_Handel where
   dader : Wetgeving.UitvoeringsbesluitArt437.Handelaar
   /-- De handelaar voor wie de dader optreedt. -/
@@ -618,6 +661,7 @@ structure Art2_32_Handel where
 /-- APV 2:32: de exploitant laat toe dat een handelaar, aangewezen in het Uitvoeringsbesluit ex
 artikel 437, eerste lid, Sr, of een voor hem handelend persoon (art. 437 lid 2 Sr), in de openbare
 inrichting goederen verwerft, verkoopt of overdraagt. -/
+@[artikel "2:32"]
 def art2_32_overtreding (ruimte : Art2_27_Ruimte) (h : Art2_32_Handel) : Prop :=
   art2_27_isOpenbareInrichting ruimte = true ∧
     (Wetgeving.WetboekVanStrafrecht.art437_lid1_handelaar
@@ -645,6 +689,7 @@ example :
 
 /-- Wat een exploitant of leidinggevende doet of nalaat, met de feiten voor elk gebod en verbod van
 afdeling 4 dat zich tot hem kan richten (2:28h onder a). De eisen van 2:28d vallen onder b. -/
+@[artikel "2:28h"]
 inductive Art2_28h_Feit where
   /-- 2:28 lid 1: de inrichting exploiteren. -/
   | exploiteren (locatie : Art2_28_Locatie) (lid3 : Option Art2_28_Lid3_Besluit) (vergunning : Bool)
@@ -681,6 +726,7 @@ def Art2_28h_Feit.overtreedt (r : Art2_27_Ruimte) : Art2_28h_Feit → Prop
 
 /-- APV 2:28h onder a: de exploitant of een leidinggevende (2:27) overtreedt een bepaling van de
 afdeling. -/
+@[artikel "2:28h"]
 def art2_28h_a (r : Art2_27_Ruimte) (feiten : List (Art2_27_Betrokkene × Art2_28h_Feit)) : Prop :=
   art2_27_isOpenbareInrichting r = true ∧ ∃ f ∈ feiten,
     (art2_27_lid3_exploitant f.1 = true ∨ art2_27_lid4_leidinggevende f.1 = true) ∧ f.2.overtreedt r
@@ -704,6 +750,7 @@ example :
 /-- APV 2:28h: facultatieve gronden a–g. Onder c–f zijn feiten en oordelen die de burgemeester
 vaststelt; a, b en g volgen uit de andere artikelen van de afdeling. De herhaalde weigeringen komen uit
 één dossier. -/
+@[artikel "2:28h"]
 def art2_28h_kanIngrijpen (r : Art2_27_Ruimte)
     (feiten : List (Art2_27_Betrokkene × Art2_28h_Feit)) (personen : List Art2_28d_Persoon)
     (verzoeken : List Art2_28h_Verzoek) (op : Datum)
@@ -715,6 +762,7 @@ def art2_28h_kanIngrijpen (r : Art2_27_Ruimte)
 
 /-- De artikelen die 2:33 noemt: "artikel 2:28 tot en met 2:30". We lezen dat inclusief
 2:28a–2:28i (die tussen 2:28 en 2:29 staan). -/
+@[artikel "2:33"]
 inductive Art2_33_Artikel where
   | a2_28 | a2_28a | a2_28b | a2_28c | a2_28d | a2_28e | a2_28f | a2_28g | a2_28h | a2_28i
   | a2_29 | a2_30
@@ -725,6 +773,7 @@ inductive Art2_33_Artikel where
 /-- APV 2:33: wie is bevoegd? Het college als de inrichting geen publiek gebouw of erf in de
 zin van art. 174 Gemeentewet is (en het artikel in de reeks 2:28–2:30 valt), anders de
 burgemeester (zoals in die artikelen zelf staat). -/
+@[artikel "2:33"]
 def art2_33_bevoegd (o : Wetgeving.Gemeentewet.Art174_Object) (a : Art2_33_Artikel) :
     Bestuursorgaan :=
   if !Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o && a != .ander then .college

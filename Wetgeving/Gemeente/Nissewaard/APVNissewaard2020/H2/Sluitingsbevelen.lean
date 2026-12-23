@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareInrichtingen
@@ -26,6 +27,7 @@ open H5 (Aanwijzingsbesluit Locatie)
 /-! ## 2:38 Sluiting van voor het publiek toegankelijke gebouwen -/
 
 /-- Wat de burgemeester wil sluiten. -/
+@[artikel "2:38"]
 inductive Art2_38_Object where
   /-- Een voor het publiek openstaand gebouw of het erf daarvan (art. 174 lid 1 Gemeentewet). `seks`: de
   activiteit die er plaatsvindt, met de drie ruimtekenmerken van een seksinrichting (3:2). -/
@@ -44,12 +46,14 @@ def Art2_38_Object.sluitbaar : Art2_38_Object → Bool
   | .perceelOfRuimte woning => !woning
 
 /-- De belangen van 2:38 lid 1. -/
+@[artikel "2:38"]
 inductive Art2_38_Belang where
   | openbareOrde | overlast | woonOfLeefklimaat
   deriving DecidableEq, Repr
 
 /-- APV 2:38 lid 1: de burgemeester kan de sluiting bevelen. `vereistVoor`: de belangen waarvoor de sluiting
 naar zijn oordeel vereist is. -/
+@[artikel "2:38" 1]
 def art2_38_lid1_kanSluiten (o : Art2_38_Object) (vereistVoor : List Art2_38_Belang) : Bool :=
   o.sluitbaar && !vereistVoor.isEmpty
 
@@ -75,6 +79,7 @@ theorem art2_38_ruimerDan174a :
   decide
 
 /-- Een sluiting van 2:38. -/
+@[artikel "2:38"]
 structure Art2_38_Sluiting where
   /-- Lid 2: wanneer het afschrift bij de toegang is aangebracht. -/
   aangebracht : Option Moment
@@ -91,6 +96,7 @@ def Art2_38_Sluiting.vanKracht (s : Art2_38_Sluiting) (t : Moment) : Bool :=
     s.opgeheven.all fun o => decide (t.tijdstip < o.tijdstip)
 
 /-- Wat iemand bij een sluiting doet. -/
+@[artikel "2:38"]
 inductive Art2_38_Gedraging where
   /-- Lid 3: verhinderen dat het afschrift wordt aangebracht. -/
   | aanbrengenVerhinderen
@@ -102,6 +108,7 @@ inductive Art2_38_Gedraging where
   deriving DecidableEq, Repr
 
 /-- APV 2:38 leden 3–4: de gedraging is op `t` een overtreding. -/
+@[artikel "2:38"]
 def art2_38_overtreding (s : Art2_38_Sluiting) (g : Art2_38_Gedraging) (t : Moment) : Bool :=
   match g with
   | .aanbrengenVerhinderen => true
@@ -121,6 +128,7 @@ example :
 
 /-- APV 2:38 lid 6: opheffing op aanvraag van een belanghebbende. Er zijn altijd voldoende garanties nodig
 (oordeel). Bij een sluiting voor bepaalde duur moeten er ook later bekend geworden feiten zijn. -/
+@[artikel "2:38" 6]
 def art2_38_lid6_kanOpheffen (s : Art2_38_Sluiting) (aanvraagBelanghebbende voldoendeGaranties
     nieuweFeitenGevenAanleiding : Bool) : Bool :=
   aanvraagBelanghebbende && voldoendeGaranties && (s.einde.isNone || nieuweFeitenGevenAanleiding)
@@ -142,6 +150,7 @@ abbrev Bedrijfsactiviteit := String
 
 /-- Een bedrijfsmatige activiteit, met de feiten die lid 1 onder c nodig heeft. De uitgezonderde bedrijven
 worden door de artikelen en wetten zelf herkend. -/
+@[artikel "2:38a"]
 structure Art2_38a_Activiteit where
   activiteit : Bedrijfsactiviteit
   locatie : Locatie
@@ -174,6 +183,7 @@ def Art2_38a_Activiteit.vergunningplichtigeHoreca (a : Art2_38a_Activiteit) : Bo
     a.inrichting.any fun (r, l) => decide (art2_28_lid1_verboden r l a.vrijstelling2_28 false)
 
 /-- APV 2:38a lid 1 onder c: een bedrijf in de zin van dit artikel. -/
+@[artikel "2:38a" 1]
 def art2_38a_lid1c_bedrijf (a : Art2_38a_Activiteit) : Bool :=
   a.bedrijfsmatig && Gemeentewet.art174_lid1_publiekGebouwOfErf a.gebouw && !a.seksbedrijf &&
     !a.vergunningplichtigeHoreca && !a.coffeeshop && !a.woningInGebruik
@@ -192,6 +202,7 @@ example :
 
 /-- APV 2:38a lid 1 onder a: de exploitant is de natuurlijke persoon, bestuurder of vertegenwoordiger voor
 wiens rekening en risico de activiteiten worden uitgeoefend. Onder b: de exploitant en wie leiding geeft. -/
+@[artikel "2:38a" 1]
 structure Art2_38a_Betrokkene where
   naam : String
   voorRekeningEnRisico : Bool := false
@@ -200,15 +211,18 @@ structure Art2_38a_Betrokkene where
   slechtLevensgedrag : Bool := false
   deriving DecidableEq, Repr
 
+@[artikel "2:38a" 1]
 def art2_38a_lid1a_exploitant (b : Art2_38a_Betrokkene) : Bool := b.voorRekeningEnRisico
 
 /-- APV 2:38a lid 1 onder b. **Bevinding.** Het artikel gebruikt "leidinggevende" verder niet; de leden 4, 6,
 8, 12 en 13 noemen een "beheerder", die lid 1 niet omschrijft. **Interpretatie:** dat is de
 leidinggevende. -/
+@[artikel "2:38a" 1]
 def art2_38a_lid1b_leidinggevende (b : Art2_38a_Betrokkene) : Bool :=
   art2_38a_lid1a_exploitant b || b.geeftLeiding
 
 /-- Wat een aanwijzing van lid 2 aanwijst. -/
+@[artikel "2:38a"]
 inductive Art2_38a_Bereik where
   /-- Een gebouw of gebied; `activiteiten`: de activiteiten waartoe de aanwijzing zich beperkt, `none`:
   geen beperking. -/
@@ -218,6 +232,7 @@ inductive Art2_38a_Bereik where
   deriving DecidableEq, Repr
 
 /-- Een aanwijzing van APV 2:38a lid 2. -/
+@[artikel "2:38a"]
 structure Art2_38a_Aanwijzing where
   besluit : Aanwijzingsbesluit
   bereik : Art2_38a_Bereik
@@ -229,6 +244,7 @@ structure Art2_38a_Aanwijzing where
 
 /-- APV 2:38a lid 2: de aanwijzing mocht worden gegeven. Ernstige vrees is alleen genoeg voor een gebouw of
 gebied, niet voor een activiteit in de hele gemeente. -/
+@[artikel "2:38a" 2]
 def art2_38a_lid2_kanAanwijzen (a : Art2_38a_Aanwijzing) : Bool :=
   a.besluit.orgaan == .burgemeester &&
     match a.bereik with
@@ -247,6 +263,7 @@ def Art2_38a_Aanwijzing.treft (b : Art2_38a_Aanwijzing) (a : Art2_38a_Activiteit
 
 /-- APV 2:38a lid 3: een bedrijf uitoefenen of wijzigen zonder vergunning, waar een aanwijzing geldt. Er is
 geen aanwijzing gevonden; `besluiten` is invoer. -/
+@[artikel "2:38a" 3]
 def art2_38a_lid3_verboden (besluiten : List Art2_38a_Aanwijzing) (a : Art2_38a_Activiteit)
     (vergunning : Bool) (d : Dag) : Bool :=
   art2_38a_lid1c_bedrijf a && besluiten.any (·.treft a d) && !vergunning
@@ -274,6 +291,7 @@ example :
   decide +kernel
 
 /-- APV 2:38a lid 4: gronden naast 1:8. Onder a, b en d zijn het oordelen van de burgemeester. -/
+@[artikel "2:38a" 4]
 structure Art2_38a_Weigeringsoordeel where
   /-- a. -/
   voorkomenStrafbareFeiten : Bool := false
@@ -284,6 +302,7 @@ structure Art2_38a_Weigeringsoordeel where
   deriving DecidableEq, Repr
 
 /-- APV 2:38a lid 4, met 1:8 ("onverminderd"): de burgemeester kan de vergunning weigeren. -/
+@[artikel "2:38a" 4]
 def art2_38a_lid4_kanWeigeren (aanvraag : Aanvraag) (o : H1.Art1_8_Oordeel)
     (w : Art2_38a_Weigeringsoordeel) (betrokkenen : List Art2_38a_Betrokkene) : Prop :=
   H1.Art1_8_Grond aanvraag o ∨ w.voorkomenStrafbareFeiten = true ∨
@@ -293,6 +312,7 @@ def art2_38a_lid4_kanWeigeren (aanvraag : Aanvraag) (o : H1.Art1_8_Oordeel)
 
 /-- APV 2:38a lid 5: de burgemeester moet weigeren als de vestiging of de exploitatie op die plaats in strijd
 is met het omgevingsplan. Het plan per perceel (`d`) is wat het Omgevingsloket daar toont. -/
+@[artikel "2:38a" 5]
 def art2_38a_lid5_moetWeigeren {L : Type} (d : OmgevingsplanNissewaard.LokaalDeel L) (op : Datum)
     (plaats : L) (a : OmgevingsplanNissewaard.Activiteit) : Bool :=
   OmgevingsplanNissewaard.strijdMetOmgevingsplan d op.nr plaats { a with gebruik := .bedrijf }
@@ -310,6 +330,7 @@ example :
   decide +kernel
 
 /-- De aanvraag van APV 2:38a leden 6 en 7. -/
+@[artikel "2:38a"]
 structure Art2_38a_Aanvraag where
   aanvrager : Art2_38a_Betrokkene
   vastgesteldFormulier : Bool := true
@@ -327,6 +348,7 @@ structure Art2_38a_Aanvraag where
 
 /-- APV 2:38a leden 6 en 7: de aanvraag voldoet. Het handelsregister bevestigt het nummer: het hoort bij een
 onderneming met een vestiging op het opgegeven adres. `betrokkenen`: alle exploitanten en beheerders. -/
+@[artikel "2:38a" 6]
 def art2_38a_lid6_volledig (register : List (Handelsregisterwet2007.Inschrijving String))
     (betrokkenen : List Art2_38a_Betrokkene) (a : Art2_38a_Aanvraag) : Bool :=
   art2_38a_lid1a_exploitant a.aanvrager && a.vastgesteldFormulier && !a.activiteiten.isEmpty &&
@@ -354,6 +376,7 @@ example :
   decide +kernel
 
 /-- De vergunning van 2:38a. -/
+@[artikel "2:38a"]
 structure Art2_38a_Vergunning where
   activiteiten : List Bedrijfsactiviteit
   /-- Lid 12: de vermelde beheerders. -/
@@ -364,12 +387,14 @@ structure Art2_38a_Vergunning where
   deriving DecidableEq, Repr
 
 /-- APV 2:38a lid 12: geopend voor bezoekers zonder dat een vermelde beheerder aanwezig is. -/
+@[artikel "2:38a" 12]
 def art2_38a_lid12_verboden (v : Option Art2_38a_Vergunning) (geopend : Bool) (aanwezigen : List String) :
     Bool :=
   geopend && !aanwezigen.any fun n => v.any (·.beheerders.contains n)
 
 /-- APV 2:38a lid 13: exploitant en beheerder zien erop toe dat er geen strafbare feiten plaatsvinden. Wie
 toezicht houdt, voldoet, ook als er toch een feit plaatsvindt. -/
+@[artikel "2:38a" 13]
 def art2_38a_lid13_nageleefd (b : Art2_38a_Betrokkene) (houdtToezicht : Bool) : Bool :=
   !art2_38a_lid1b_leidinggevende b || houdtToezicht
 
@@ -381,6 +406,7 @@ theorem art2_38a_lid12_letterlijk (aanwezigen : List String) :
   simp [art2_38a_lid12_verboden]
 
 /-- De situatie van een vergund of vergunningplichtig bedrijf, voor de leden 8 en 9. -/
+@[artikel "2:38a"]
 structure Art2_38a_Situatie where
   activiteit : Art2_38a_Activiteit
   vergunning : Option Art2_38a_Vergunning
@@ -406,24 +432,28 @@ def Art2_38a_Situatie.vergund (s : Art2_38a_Situatie) : Bool :=
 
 /-- APV 2:38a lid 8 onder c: gehandeld in strijd met dit artikel: lid 3, 12 of 13. Lid 10 komt pas na een
 sluiting aan bod. -/
+@[artikel "2:38a" 8]
 def art2_38a_lid8c_strijd (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag) : Bool :=
   art2_38a_lid3_verboden besluiten s.activiteit s.vergund d ||
     art2_38a_lid12_verboden s.vergunning s.geopend s.aanwezigen ||
     s.betrokkenen.any fun (b, toezicht) => !art2_38a_lid13_nageleefd b toezicht
 
 /-- APV 2:38a lid 8 onder a–g: de gronden om in te trekken of te wijzigen, naast die van 1:6. -/
+@[artikel "2:38a" 8]
 def art2_38a_lid8_grond (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag) : Bool :=
   s.ordeAangetastOfDreiging || s.leefbaarheidNadeligOfDreiging || art2_38a_lid8c_strijd besluiten s d ||
     s.betrokkenen.any (fun (b, _) => art2_38a_lid1b_leidinggevende b && b.slechtLevensgedrag) ||
     s.betrokkenNalatigOfGedogend || s.strafbareFeiten || s.afwijkingVanVergunning
 
 /-- APV 2:38a lid 8 met 1:6 ("onverminderd"): de burgemeester kan de vergunning intrekken of wijzigen. -/
+@[artikel "2:38a" 8]
 def art2_38a_lid8_kanIntrekken {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_Feiten B)
     (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag) : Prop :=
   s.vergunning.isSome = true ∧ (H1.art1_6_intrekbaar v f d ∨ art2_38a_lid8_grond besluiten s d = true)
 
 /-- APV 2:38a lid 9: de burgemeester kan het bedrijf sluiten bij strijd met lid 3 of in een situatie van
 lid 8. -/
+@[artikel "2:38a" 9]
 def art2_38a_lid9_kanSluiten (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag) :
     Bool :=
   art2_38a_lid1c_bedrijf s.activiteit &&
@@ -432,6 +462,7 @@ def art2_38a_lid9_kanSluiten (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38
 /-- APV 2:38a lid 10: een krachtens lid 9 gesloten bedrijf betreden of er verblijven zonder schriftelijke
 toestemming van de burgemeester. `sluiting`: de situatie waarin en de dag waarop de burgemeester het bedrijf
 sloot, als dat is gebeurd; lid 9 beslist of dat kon. -/
+@[artikel "2:38a" 10]
 def art2_38a_lid10_verboden (besluiten : List Art2_38a_Aanwijzing)
     (sluiting : Option (Art2_38a_Situatie × Dag)) (d : Dag)
     (betreedtOfVerblijft schriftelijkeToestemming : Bool) : Bool :=
@@ -461,6 +492,7 @@ example :
   decide +kernel
 
 /-- Het gebruik van een vergunning, voor lid 11. -/
+@[artikel "2:38a"]
 structure Art2_38a_Gebruik where
   /-- a: de exploitatie is feitelijk beëindigd of overgedragen. -/
   beeindigdOfOvergedragen : Bool := false
@@ -473,6 +505,7 @@ structure Art2_38a_Gebruik where
 /-- APV 2:38a lid 11: op dag `nu` is de vergunning vervallen: (a) beëindigd of overgedragen; (b) zes maanden
 na het onherroepelijk worden nog niet gebruikt; (c) een jaar lang niet gebruikt, behalve bij overmacht. Het
 jaar loopt vanaf de verlening of het laatste gebruik. -/
+@[artikel "2:38a" 11]
 def art2_38a_lid11_vervallen (v : Art2_38a_Vergunning) (g : Art2_38a_Gebruik) (nu : Dag) : Bool :=
   g.beeindigdOfOvergedragen ||
     v.onherroepelijk.any (fun o => decide (Kalender.maandenLater o 6 < nu) &&
@@ -493,6 +526,7 @@ example :
   decide +kernel
 
 /-- APV 2:38a lid 14: geen beschikking van rechtswege (paragraaf 4.1.3.3 Awb). -/
+@[artikel "2:38a" 14]
 def art2_38a_lid14_lexSilentioPositivo : Dienstenwet.Regeling := .nietVanToepassing
 
 end Wetgeving.APVNissewaard2020.H2

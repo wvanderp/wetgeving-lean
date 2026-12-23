@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H05.Vergunning
 
 namespace Wetgeving.Omgevingswet
@@ -6,11 +7,13 @@ namespace Wetgeving.Omgevingswet
 werkt door als verbod in de zin van art. 5.1 lid 1 onder a voor zover art. 2.7 lid 1
 de regels over het geval voorbehoudt aan het omgevingsplan. De kwalificatie onder
 art. 2.7 lid 1 en de uitvoeringsregels is invoer. -/
+@[artikel "22.8"]
 def art22_8_geldtAlsVerbod (lokaleVergunningOfOntheffingVereist alleenInOmgevingsplan : Prop) : Prop :=
   lokaleVergunningOfOntheffingVereist ∧ alleenInOmgevingsplan
 
 /-- Art. 22.8 en art. 5.1 lid 1 onder a: toets het voortgezette verbod met de
 vergunningvrijstelling bij AMvB en een eventuele verleende omgevingsvergunning. -/
+@[artikel "22.8"]
 def art22_8_verboden (lokaleVergunningOfOntheffingVereist alleenInOmgevingsplan
     vergunningvrijBijAMvB vergunningVerleend : Prop) : Prop :=
   art5_1_lid1a_verboden (art22_8_geldtAlsVerbod lokaleVergunningOfOntheffingVereist
@@ -27,6 +30,7 @@ def laatsteDagOudRecht : Nat × Nat × Nat := (2023, 12, 31)
 /-- Art. 22.8, als berekening: de bepaling uit de gemeentelijke verordening eist een vergunning of
 ontheffing voor een geval dat volgens art. 2.7 lid 1 alleen in het omgevingsplan mag staan. Welke
 gevallen dat in de overgangsfase zijn, bepaalt art. 2.1a Omgevingsbesluit. -/
+@[artikel "22.8"]
 def art22_8_isOmgevingsvergunning (lokaleVergunningOfOntheffingVereist alleenInOmgevingsplan : Bool) :
     Bool :=
   lokaleVergunningOfOntheffingVereist && alleenInOmgevingsplan

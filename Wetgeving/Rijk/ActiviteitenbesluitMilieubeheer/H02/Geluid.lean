@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.H01.Begrippen
 
 /-!
@@ -115,6 +116,7 @@ structure Meting where
   deriving DecidableEq, Repr
 
 /-- Art. 2.17 lid 1–6: de grenswaarde in dB(A), of geen. -/
+@[artikel "2.17"]
 def art2_17_waarde (m : Meting) : Option Nat :=
   let d := m.regime.dagdeel m.minuut
   let gevel := tabelGevel m.regime m.grootheid d
@@ -170,6 +172,7 @@ structure Afwijking where
   deriving DecidableEq, Repr
 
 /-- Art. 2.17 met 2.17a. -/
+@[artikel "2.17a"]
 def art2_17a_waarde (m : Meting) (a : Afwijking) : Option Nat :=
   if a.eigenWoningOudeInrichting && m.meetpunt.gebouw then none
   else (art2_17_waarde m).map fun w =>
@@ -188,6 +191,7 @@ def tabel2_19a (g : Grootheid) (d : Dagdeel) : Nat :=
 /-- Art. 2.19a lid 2–4: in een concentratiegebied vervangt dit art. 2.17. Op de gevel is LAr,LT ten
 hoogste de waarde van art. 2.17 of, als dat hoger is, het referentieniveau. Voor LAmax op de gevel
 noemt lid 3 geen waarde. -/
+@[artikel "2.19a"]
 def art2_19a_waarde (m : Meting) (a : Afwijking) (referentieniveau : Nat) : Option Nat :=
   if a.eigenWoningOudeInrichting && m.meetpunt == .gevel then none
   else match m.meetpunt, m.grootheid with
@@ -205,6 +209,7 @@ def norm (m : Meting) (a : Afwijking) : Option Nat :=
 
 /-- Art. 2.20 lid 2 en 3: een hogere waarde dan de norm mag alleen als binnen gevoelige ruimten een
 etmaalwaarde van ten hoogste 35 dB(A) is gewaarborgd, tenzij de gebruiker metingen weigert. -/
+@[artikel "2.20"]
 def art2_20_maatwerkToegestaan (zonder waarde etmaalwaardeBinnen : Nat) (metingGeweigerd : Bool) :
     Bool :=
   decide (waarde ≤ zonder) || metingGeweigerd || decide (etmaalwaardeBinnen ≤ 35)
@@ -233,6 +238,7 @@ inductive Geluidbron where
 
 /-- Art. 2.18 lid 1: het geluid telt niet mee voor de normen. "Tenzij en voor zover daarvoor bij
 gemeentelijke verordening regels zijn gesteld" geldt bij f en g. -/
+@[artikel "2.18" 1]
 def art2_18_lid1_buitenBeschouwing : Geluidbron → Bool
   | .stemgeluidTerrein binnenterrein => !binnenterrein
   | .stemgeluidSportRecreatie | .godsdienst | .militaireMuziek | .kinderenSchoolOfOpvang => true
@@ -241,6 +247,7 @@ def art2_18_lid1_buitenBeschouwing : Geluidbron → Bool
 
 /-- Art. 2.18 lid 5: de onderwerpen waarover de gemeente regels kan stellen. APV 4:5 gebruikt
 onderdeel a. -/
+@[artikel "2.18" 5]
 def art2_18_lid5_verordeningMogelijk : Geluidbron → Bool
   | .onversterkteMuziek _ | .traditioneelSchieten _ => true
   | _ => false
@@ -257,10 +264,12 @@ inductive Festiviteit where
   deriving DecidableEq, Repr
 
 /-- Art. 2.21 lid 1 onder b: de verordening mag ten hoogste twaalf dagen of dagdelen aanwijzen. -/
+@[artikel "2.21" 1]
 def art2_21_maximumGeldig (maximum : Nat) : Bool := decide (maximum ≤ 12)
 
 /-- Art. 2.21 lid 1: de normen gelden niet, "voor zover de naleving van deze normen redelijkerwijs
 niet kan worden gevergd" (open norm). -/
+@[artikel "2.21" 1]
 def art2_21_vrijgesteld (nalevingNietTeVergen : Bool) : Festiviteit → Bool
   | .aangewezen => nalevingNietTeVergen
   | .inInrichting n maximum =>
@@ -268,6 +277,7 @@ def art2_21_vrijgesteld (nalevingNietTeVergen : Bool) : Festiviteit → Bool
 
 /-- Art. 2.21 lid 3: een festiviteit van hoogstens een etmaal die over middernacht loopt, telt als één
 dag. Tijden in minuten sinds een vast nulpunt. -/
+@[artikel "2.21" 3]
 def art2_21_lid3_eenDag (van tot : Nat) : Bool := decide (van ≤ tot ∧ tot ≤ van + 1440)
 
 /-- De situatie waarvoor een grenswaarde wordt gezocht. -/
@@ -283,6 +293,7 @@ structure Geluidsituatie where
   deriving DecidableEq, Repr
 
 /-- Art. 2.16b: de afdeling geldt voor inrichtingen type A en B, zonder windturbine. -/
+@[artikel "2.16b"]
 def art2_16b_reikwijdte (type : Option Inrichtingtype) (windturbine : Bool) : Bool :=
   (type == some .A || type == some .B) && !windturbine
 

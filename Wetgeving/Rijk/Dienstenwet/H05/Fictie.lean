@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Dienstenwet.H01.Toepassing
 
 /-!
@@ -20,6 +21,7 @@ inductive Regeling where
 
 /-- **Koppelpunt voor elk APV-artikel met een vergunning of ontheffing** (`fictieVanToepassing` van
 `Awb.art4_20b_beschikking`): art. 28 met Awb 4:20a lid 1. `uitvoeringEuVerordening`: lid 2. -/
+@[artikel "28"]
 def art28_fictieVanToepassing (dienstenvergunning uitvoeringEuVerordening : Bool) : Regeling → Bool
   | .welVanToepassing => true
   | .nietVanToepassing => false

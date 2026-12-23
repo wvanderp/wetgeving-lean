@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Regeling geluidproduktie sportmotoren (art. 1)
 
@@ -12,6 +13,7 @@ geluidproduktie sportmotoren verwijst.
 namespace Wetgeving.RegelingGeluidproduktieSportmotoren
 
 /-- Art. 1 lid 1, eerste kolom: waarvoor de sportmotor bedoeld is. -/
+@[artikel "1" 1]
 inductive Wedstrijdsoort where
   /-- Behendigheidswedstrijden (trial). -/
   | trial
@@ -21,6 +23,7 @@ inductive Wedstrijdsoort where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1, tweede kolom: toelaatbaar geluiddrukniveau in dB(A). -/
+@[artikel "1" 1]
 def art1_lid1_grenswaarde : Wedstrijdsoort → Nat
   | .trial => 94
   | .cross => 98
@@ -28,6 +31,7 @@ def art1_lid1_grenswaarde : Wedstrijdsoort → Nat
   | .wegraceAndereCategorie => 105
 
 /-- Art. 1: het gemeten niveau (volgens de bijlage, lid 2) overschrijdt de grenswaarde. -/
+@[artikel "1"]
 def art1_overschrijdt (s : Wedstrijdsoort) (gemeten : Nat) : Bool :=
   decide (art1_lid1_grenswaarde s < gemeten)
 

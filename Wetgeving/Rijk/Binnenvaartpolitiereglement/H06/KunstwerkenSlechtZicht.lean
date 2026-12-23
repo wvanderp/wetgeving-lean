@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.Vaarregels
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H04.Geluidsseinen
 
@@ -14,6 +15,7 @@ namespace Wetgeving.Binnenvaartpolitiereglement
 /-- Art. 6.23 lid 1: een veerpont vertrekt, keert of steekt over na zich te hebben vergewist dat
 het veilig kan. Lid 2: hij mag medewerking verlangen van een groot schip. Lid 3: een klein schip
 verleent voorrang aan een vertrekkende, kerende of overstekende veerpont. -/
+@[artikel "6.23" 1]
 def art6_23 (veerpontManoeuvreert anderGroot : Bool) : Uitkomst :=
   if !veerpontManoeuvreert then .geenRegel
   else if anderGroot then .geenRegel  -- lid 2: medewerking, geen voorrang
@@ -29,19 +31,23 @@ theorem art6_23_grootSchip : art6_23 true true = .geenRegel := rfl
 
 /-- Art. 6.24 lid 2: A.10 verbiedt buiten de borden te varen; D.2 beveelt aan erbinnen te
 blijven. -/
+@[artikel "6.24" 2]
 def art6_24_lid2_overtreding (tekenA10 buitenBegrenzing : Bool) : Bool := tekenA10 && buitenBegrenzing
 
 /-- Art. 6.25: een vaste brug (ook het vaste deel van een brug, lid 3). Lid 1: niet door een
 opening met A.1. Lid 2: D.1a of D.1b raadt de opening aan; bij D.1b is de doorvaart uit de
 tegengestelde richting verboden. -/
+@[artikel "6.25"]
 inductive BrugTeken where
   | A1 | D1a | D1b | geen
   deriving DecidableEq, Repr
 
+@[artikel "6.25"]
 def art6_25_doorvaartVerboden (t : BrugTeken) (vanTegengesteldeZijdeVanD1b : Bool) : Bool :=
   t == .A1 || (t == .D1b && vanTegengesteldeZijdeVanD1b)
 
 /-- Art. 6.26 lid 4 en 6.28a lid 1–2: de lichten bij een beweegbare brug of sluis. -/
+@[artikel "6.26" 4]
 inductive Seinbeeld where
   /-- a: twee rode vaste lichten boven elkaar (A.1). -/
   | tweeRood
@@ -69,6 +75,7 @@ structure Betekenis where
   deriving DecidableEq, Repr
 
 /-- Art. 6.26 lid 4 onder a–f: beweegbare brug. -/
+@[artikel "6.26" 4]
 def art6_26_lid4 (s : Seinbeeld) (kanNietMeerStilhouden : Bool) : Betekenis :=
   match s with
   | .tweeRood => { doorvaren := false, bediend := false }
@@ -79,6 +86,7 @@ def art6_26_lid4 (s : Seinbeeld) (kanNietMeerStilhouden : Bool) : Betekenis :=
   | .roodBovenGroenFlikker => { doorvaren := kanNietMeerStilhouden, bediend := true }
 
 /-- Art. 6.28a lid 1: invaren van een sluis. -/
+@[artikel "6.28a" 1]
 def art6_28a_lid1 : Seinbeeld → Option Betekenis
   | .tweeRood => some { doorvaren := false, bediend := false }
   | .eenRood => some { doorvaren := false, bediend := true }
@@ -94,11 +102,13 @@ theorem art6_26_6_28a_gelijk (s : Seinbeeld) (h : s ≠ .roodBovenGroenFlikker) 
   cases s <;> first | rfl | exact absurd rfl h
 
 /-- Art. 6.28a lid 2: uitvaren van een sluis: één rood verbiedt, één groen staat toe. -/
+@[artikel "6.28a" 2]
 def art6_28a_lid2_uitvarenToegestaan (eenGroen : Bool) : Bool := eenGroen
 
 /-- Art. 6.26 lid 4 onder g en h: met een of twee gele lichten boven de doorvaartopening bij
 seinbeeld a, b of c mogen schepen van beperkte hoogte toch door (D.1a, D.1b: bij twee gele
 lichten niet uit de andere richting). -/
+@[artikel "6.26" 4]
 def art6_26_lid4_gh (s : Seinbeeld) (geleLichten : Nat) (beperkteHoogte vanAndereRichting :
     Bool) : Bool :=
   (s == .tweeRood || s == .eenRood || s == .roodBovenGroen) && beperkteHoogte &&
@@ -110,6 +120,7 @@ theorem art6_26_tweeGroen : (art6_26_lid4 .tweeGroen false).beideRichtingen = tr
 
 /-- Art. 6.26 lid 3 en 6.28 lid 1–10: gedrag bij het naderen van, op de wachtplaats van en in een
 beweegbare brug of sluis. -/
+@[artikel "6.26" 3]
 structure KunstwerkGedrag where
   /-- 6.26 lid 3 onder a, 6.28 lid 3: uitluisteren op het kanaal van brug of sluis (met
   marifoon). -/
@@ -127,6 +138,7 @@ structure KunstwerkGedrag where
   ligplaatsAndersDanWachten : Bool := false
   deriving DecidableEq, Repr
 
+@[artikel "6.26", artikel "6.28"]
 def art6_26_28_nageleefd (marifoonAanBoord moetStilhouden isBrug : Bool) (g : KunstwerkGedrag) :
     Bool :=
   (!marifoonAanBoord || g.uitluisteren) && g.snelheidVerminderd &&
@@ -136,12 +148,14 @@ def art6_26_28_nageleefd (marifoonAanBoord moetStilhouden isBrug : Bool) (g : Ku
 
 /-- Art. 6.26 lid 6 en 6.28 lid 4: het verzoek om bediening (lang, kort, lang) of roepen; niet
 herhalen als de bevoegde autoriteit te kennen heeft gegeven het te hebben gehoord. -/
+@[artikel "6.26" 6]
 def art6_26_lid6_herhalenToegestaan (gehoordBevestigd : Bool) : Bool := !gehoordBevestigd
 
 theorem art6_26_lid6_sein : Geluidssein.verzoekBrugOfSluis.patroon = [.lang, .kort, .lang] := rfl
 
 /-- Art. 6.27: een stuw. Lid 1: niet door een opening met A.1; lid 2: alleen door een opening met
 aan weerszijden E.1; lid 3: of onder een brug met D.1a/D.1b. -/
+@[artikel "6.27"]
 def art6_27_doorvaartToegestaan (a1 e1BeideZijden : Bool) (brugteken : BrugTeken)
     (vanTegengesteldeZijdeVanD1b : Bool) : Bool :=
   !a1 && (e1BeideZijden || brugteken == .D1a ||
@@ -153,6 +167,7 @@ def art6_27_doorvaartToegestaan (a1 e1BeideZijden : Bool) (brugteken : BrugTeken
 schip vaart na de grote schepen. Art. 6.28b: voorschutting voor schepen van toezicht,
 opsporing en brandweer in spoed, en voor schepen met dat recht van de bevoegde autoriteit, als
 zij de rode wimpel voeren. -/
+@[artikel "6.28" 5]
 structure Wachtend where
   aankomst : Nat
   groot : Bool
@@ -160,6 +175,7 @@ structure Wachtend where
   deriving DecidableEq, Repr
 
 /-- `a` mag voor `b` de sluis invaren. -/
+@[artikel "6.28" 5]
 def art6_28_lid5_eerder (a b : Wachtend) : Bool :=
   if a.voorschutting != b.voorschutting then a.voorschutting
   else if a.groot != b.groot then a.groot
@@ -184,6 +200,7 @@ structure Sluisschip where
 drie blauwe tekens wordt afzonderlijk geschut; lid 13: behalve containerschepen met twee blauwe
 kegels onderling of met schepen van art. 3.14 lid 1 of 7. Lid 14: een schip met één blauwe kegel
 niet samen met een passagiersschip. -/
+@[artikel "6.28"]
 def art6_28_samenSchutten (a b : Sluisschip) : Bool :=
   let lid13 (x y : Sluisschip) : Bool :=
     x.blauw == 2 && x.containersLid13 &&
@@ -201,6 +218,7 @@ theorem art6_28_samenSchutten_symm (a b : Sluisschip) :
 
 /-- Art. 6.28 lid 11 en 13: de minimale zijwaartse afstand (en bij lid 13 ook boeg-hek) in de
 sluis en op de wachtplaats. -/
+@[artikel "6.28" 11]
 def art6_28_lid11_minAfstand (a b : Sluisschip) : Meter :=
   let een (x y : Sluisschip) : Bool := x.blauw == 1 && y.blauw != 1 && !y.certificaatLid7
   if een a b || een b a then 10
@@ -224,6 +242,7 @@ theorem art6_28_drieBlauw (b : Sluisschip) :
 stopstrepen, goed gemeerd, alleen drijvend wrijfhout, geen water storten, geen voortstuwing na het
 meren tot het uitvaren, een klein schip op afstand van een groot. Lid 15: verkeersaanwijzingen van
 de bevoegde autoriteit gaan voor (en mogen van dit artikel afwijken). -/
+@[artikel "6.28"]
 structure Art6_28_InSluis where
   ankersVoorgehaald : Bool
   binnenStopstrepen : Bool
@@ -233,6 +252,7 @@ structure Art6_28_InSluis where
   voortstuwingNaMeren : Bool := false
   deriving DecidableEq, Repr
 
+@[artikel "6.28" 7]
 def art6_28_lid7_9_nageleefd (s : Art6_28_InSluis) : Bool :=
   s.ankersVoorgehaald && s.binnenStopstrepen && s.goedGemeerd && s.wrijfhoutDrijvend &&
     !s.waterGestort && !s.voortstuwingNaMeren
@@ -242,6 +262,7 @@ def art6_28_lid7_9_nageleefd (s : Art6_28_InSluis) : Bool :=
 /-- Art. 6.29 lid 3: op de vaarwegen van bijlage 9 vaart een schip bij slecht zicht op radar; wie
 dat niet kan, gaat op de dichtstbijzijnde geschikte plaats stilliggen. Lid 4: niet voor schepen die
 bedrijfsmatig diensten verlenen aan zeeschepen en waarop een radar technisch niet kan. -/
+@[artikel "6.29" 3]
 def art6_29_lid3_moetOpRadar (slechtZicht bijlage9 dienstZeeschipZonderRadarMogelijk : Bool) :
     Bool :=
   slechtZicht && bijlage9 && !dienstZeeschipZonderRadarMogelijk
@@ -249,12 +270,14 @@ def art6_29_lid3_moetOpRadar (slechtZicht bijlage9 dienstZeeschipZonderRadarMoge
 /-- Art. 6.30: alle varende schepen bij slecht zicht: aangepaste snelheid (lid 1), zo veel
 mogelijk stuurboordszijde (lid 2; art. 6.04a en 6.05 gelden niet), stilliggen als het niet
 veilig verder kan (lid 3) en dan het vaarwater zo veel mogelijk vrijmaken (lid 4). -/
+@[artikel "6.30"]
 def art6_30_nageleefd (aangepasteSnelheid stuurboordzijde veiligVerder stilgelegd vaarwaterVrij :
     Bool) : Bool :=
   aangepasteSnelheid && stuurboordzijde && (veiligVerder || (stilgelegd && vaarwaterVrij))
 
 /-- Art. 6.30 lid 2: bij slecht zicht is het vragen om stuurboord op stuurboord voorbij te varen
 (art. 6.04a) uitgesloten. -/
+@[artikel "6.30" 2]
 def art6_30_lid2_6_04aToegestaan (slechtZicht : Bool) : Bool := !slechtZicht
 
 /-- Art. 6.31: een schip dat op een gevaarlijke plaats in of bij het vaarwater stilligt of is
@@ -263,10 +286,12 @@ klokslagen, herhaald met tussenpozen van ten hoogste een minuut. Niet in een hav
 aangewezen ligplaats; in een duwstel alleen de duwboot; in een gekoppeld samenstel het
 voortbewegende schip (bij twee motorschepen dat aan stuurboord). Lid 3: een zeegaand schip mag kort,
 lang, kort geven. -/
+@[artikel "6.31"]
 def art6_31_plicht (gevaarlijkePlaats inHavenOfAangewezen naderendGemerkt voertTekenInSamenstel :
     Bool) : Bool :=
   gevaarlijkePlaats && !inHavenOfAangewezen && naderendGemerkt && voertTekenInSamenstel
 
+@[artikel "6.31"]
 def art6_31_toegestaneSeinen (zeegaand : Bool) : List Geluidssein :=
   [.stilliggendGevaarlijk] ++ (if zeegaand then [.stilliggendZeegaand] else [])
 
@@ -274,6 +299,7 @@ def art6_31_toegestaneSeinen (zeegaand : Bool) : List Geluidssein :=
 vaarbevoegdheidsbewijs en een tweede persoon die voldoende op de hoogte is; bij een
 eenmansstuurstelling hoeft de tweede alleen beschikbaar te zijn aan boord. Ontheffing mogelijk
 voor een niet-vrijvarende veerpont. -/
+@[artikel "6.32" 1]
 def art6_32_lid1_bemanning (radarpatentEnVaarbewijsInStuurhut tweedeInStuurhut
     tweedeAanBoord eenmansstuurstelling ontheffingVeerpont : Bool) : Bool :=
   ontheffingVeerpont ||
@@ -282,18 +308,21 @@ def art6_32_lid1_bemanning (radarpatentEnVaarbewijsInStuurhut tweedeInStuurhut
 
 /-- Art. 6.32 lid 3 en 4 en 6.33 lid 1 onder c: wat een schip bij slecht zicht per marifoon
 opgeeft. -/
+@[artikel "6.32" 3]
 inductive Positiemelding where
   | naam | positie | vaarrichting | categorie
   /-- Lid 3 en 4: een klein of snel schip geeft ook de zijde op waarnaar het uitwijkt. -/
   | uitwijkzijde
   deriving DecidableEq, Repr
 
+@[artikel "6.32"]
 def art6_32_melding (kleinOfSnel : Bool) : List Positiemelding :=
   [.naam, .positie, .vaarrichting, .categorie] ++ (if kleinOfSnel then [.uitwijkzijde] else [])
 
 /-- Art. 6.32 lid 5: zonder marifooncontact geeft een op radar varend schip één lange stoot (een
 veerpont lang en vier kort), zo dikwijls als nodig, en vermindert het snelheid en houdt het zo
 nodig stil. Lid 6: in een duwstel of gekoppeld samenstel alleen het schip van de schipper. -/
+@[artikel "6.32" 5]
 def art6_32_lid5_sein (veerpont : Bool) : Geluidssein :=
   if veerpont then .opRadarVeerpont else .opRadarVarend
 
@@ -302,22 +331,27 @@ tussenpozen van ten hoogste een minuut (onder a); een uitkijk voorop binnen gezi
 de schipper of met spreekverbinding, niet bij een klein schip of veerpont (onder b); per marifoon
 antwoorden en het voorbijvaren afspreken (onder c); zonder marifooncontact de oever aanhouden
 of het vaarwater vrijmaken (onder d). Lid 3: een klein schip mag het mistsein geven. -/
+@[artikel "6.33" 1]
 def art6_33_lid1_uitkijkVereist (klein veerpont voorsteVanSamenstel : Bool) : Bool :=
   !klein && !veerpont && voorsteVanSamenstel
 
+@[artikel "6.33" 1]
 def art6_33_lid1_mistseinVerplicht (klein : Bool) : Bool := !klein
 
 /-- Art. 6.33 lid 1 onder a en 12.07 lid 2: de grootste tussenpoos tussen mistseinen in seconden.
 -/
+@[artikel "6.33" 1]
 def art6_33_maxTussenpoos (westerscheldeGestopt : Bool) : Nat :=
   if westerscheldeGestopt then 120 else 60
 
 /-- Art. 6.33 lid 1 onder d: wat te doen bij een ander schip zonder marifooncontact. -/
+@[artikel "6.33" 1]
 inductive Art6_33_Handeling where
   | oeverAanhoudenEnZoNodigStilliggen
   | vaarwaterVrijmaken
   deriving DecidableEq, Repr
 
+@[artikel "6.33" 1]
 def art6_33_lid1d (nabijOever : Bool) : Art6_33_Handeling :=
   if nabijOever then .oeverAanhoudenEnZoNodigStilliggen else .vaarwaterVrijmaken
 

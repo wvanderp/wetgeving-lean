@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H05.BevoegdGezag
 
 /-!
@@ -18,6 +19,7 @@ activiteit. `none`: het college (art. 5.8 Ow).
 Vereenvoudigd: bij `milieubelastend` is het college het gezag; de gevallen van art. 4.6 lid 1
 onder c, 4.10 lid 1 onder a en 4.11 lid 1 onder b (zware industrie, mijnbouw, defensie) spelen
 voor de APV niet en zijn niet uitgewerkt. -/
+@[artikel "4.1"]
 def art4_1_aanwijzing : Aanwijzing
   | .omgevingsplan .provincie => some .gedeputeerdeStaten                    -- 4.6 lid 1 a
   | .omgevingsplan .rijk => some .ministerBinnenlandseZaken                  -- 4.8 lid 1
@@ -58,6 +60,7 @@ def art4_1_aanwijzing : Aanwijzing
 van nationaal of provinciaal belang trekken de hele aanvraag naar zich toe ("magneet"). De
 overige magneetactiviteiten (ontgronding vanaf 100.000 m³, zware milieubelastende activiteiten,
 mijnbouw) zijn niet uitgewerkt. -/
+@[artikel "4.15"]
 def art4_15_magneet (as : List Activiteit) : Option Gezag :=
   if as.contains (.omgevingsplan .rijk) then some .ministerBinnenlandseZaken
   else if as.contains (.omgevingsplan .provincie) then some .gedeputeerdeStaten
@@ -66,6 +69,7 @@ def art4_15_magneet (as : List Activiteit) : Option Gezag :=
 /-- Koppelpunt voor APV 1:1 "bevoegd gezag": het orgaan dat op de aanvraag beslist, voor zover
 het Omgevingsbesluit hier is uitgewerkt. Een meervoudige aanvraag zonder enige gemeentelijke
 activiteit (art. 5.12 lid 3 Ow) geeft `none`. -/
+@[artikel "4.1"]
 def art4_1_bevoegdGezag (aanvraag : List Activiteit) : Option Gezag :=
   art5_12_gezag art4_1_aanwijzing art4_15_magneet (fun _ => none) aanvraag
 

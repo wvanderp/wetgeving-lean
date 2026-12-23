@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
@@ -30,6 +31,7 @@ open Wetgeving.UitvoeringsbesluitArt437 (Handelaar)
 /-! ## 2:66 Definitie -/
 
 /-- APV 2:66: de handelaar die het Uitvoeringsbesluit ex artikel 437 Sr aanwijst. -/
+@[artikel "2:66"]
 def art2_66_handelaar (h : Handelaar) : Bool := UitvoeringsbesluitArt437.art1_aangewezen h
 
 /-- Dit is de handelaar van art. 437 lid 1 Sr. -/
@@ -40,6 +42,7 @@ theorem art2_66_is437 (h : Handelaar) :
 /-! ## 2:67 Verkoopregister -/
 
 /-- Een goed dat de handelaar verkoopt of op andere wijze overdraagt. -/
+@[artikel "2:67"]
 structure Art2_67_Goed where
   gebruikt : Bool := false
   /-- Art. 437 lid 4 Sr (open normen): wegens aard of uitvoering, herkomst of staat niet algemeen
@@ -55,6 +58,7 @@ def Art2_67_Goed.registerplichtig (g : Art2_67_Goed) : Bool :=
     WetboekVanStrafrecht.art437_lid4_ongeregeld g.afwijkendeAard g.afwijkendeHerkomst g.afwijkendeStaat
 
 /-- De aantekening van lid 1 onder a–e: welke gegevens zijn opgenomen. -/
+@[artikel "2:67"]
 structure Art2_67_Aantekening where
   a_volgnummer : Bool := true
   b_datum : Bool := true
@@ -73,6 +77,7 @@ def Art2_67_Aantekening.voldoet (a : Art2_67_Aantekening) : Bool :=
     a.e_naamEnAdresVerkrijger && a.inDigitaalRegister && a.onverwijld
 
 /-- Een overdracht door de handelaar. -/
+@[artikel "2:67"]
 structure Art2_67_Situatie where
   handelaar : Handelaar
   goed : Art2_67_Goed
@@ -84,6 +89,7 @@ structure Art2_67_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:67 leden 1 en 2. -/
+@[artikel "2:67"]
 def art2_67_overtreding (s : Art2_67_Situatie) : Bool :=
   art2_66_handelaar s.handelaar && s.goed.registerplichtig &&
     !s.vrijstelling.any (·.geldtOp (Kalender.datumVan s.dag)) &&
@@ -107,11 +113,13 @@ example :
   decide +kernel
 
 /-- APV 2:67 lid 3: paragraaf 4.1.3.3 van de Awb is van toepassing. -/
+@[artikel "2:67" 3]
 def art2_67_lid3_lexSilentioPositivo : Dienstenwet.Regeling := .welVanToepassing
 
 /-- APV 2:67 lid 3 en Awb 4:20b: de vrijstelling van rechtswege als er geen tijdig bekendgemaakt besluit
 is. **Interpretatie:** 1:2 noemt alleen de vergunning en de ontheffing. Een vrijstelling op aanvraag van
 één handelaar is naar haar aard een ontheffing; anders zou lid 3 geen beslistermijn hebben. -/
+@[artikel "2:67" 3]
 def art2_67_lid3_vrijstellingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
     (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag) :
     Option Awb.BeschikkingVanRechtswege :=
@@ -129,6 +137,7 @@ example :
 /-! ## 2:68 Voorschriften als bedoeld in art. 437ter Sr -/
 
 /-- Onder a: wat de burgemeester moet weten. -/
+@[artikel "2:68"]
 inductive Art2_68_Aanleiding where
   /-- Sub 1: hij oefent het beroep uit, met vermelding van zijn woonadres en het adres van de vestiging. -/
   | uitoefening (woonadresVermeld vestigingsadresVermeld : Bool)
@@ -142,6 +151,7 @@ inductive Art2_68_Aanleiding where
   deriving DecidableEq, Repr
 
 /-- Een aanleiding voor een kennisgeving, met de dag waarop zij zich voordeed. -/
+@[artikel "2:68"]
 structure Art2_68_Kennisgeving where
   aanleiding : Art2_68_Aanleiding
   opgetreden : Dag
@@ -167,12 +177,14 @@ def Art2_68_Kennisgeving.overtredenOp (k : Art2_68_Kennisgeving) (d : Dag) : Boo
   !k.voldoet && k.uiterlijk.any fun e => decide (e < d)
 
 /-- Onder c: het kenteken aan de hoofdingang van een vestiging. -/
+@[artikel "2:68"]
 structure Art2_68_Vestiging where
   naamZichtbaar : Bool
   aardZichtbaar : Bool
   deriving DecidableEq, Repr
 
 /-- Onder d: een door opkoop verkregen goed. -/
+@[artikel "2:68"]
 structure Art2_68_Opkoop where
   verkregen : Dag
   /-- De dag waarop het goed de deur uitging of is veranderd; `none`: nog niet. -/
@@ -185,6 +197,7 @@ def Art2_68_Opkoop.teVroeg (o : Art2_68_Opkoop) : Bool :=
   o.wegOfVeranderd.any fun w => (laatsteDag o.verkregen (.dagen 5)).any fun e => decide (w ≤ e)
 
 /-- De feiten bij 2:68 op een peildag. -/
+@[artikel "2:68"]
 structure Art2_68_Situatie where
   handelaar : Handelaar
   peildag : Dag
@@ -197,6 +210,7 @@ structure Art2_68_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:68 onder a–d: een van de verplichtingen is niet nagekomen. -/
+@[artikel "2:68"]
 def art2_68_overtreding (s : Art2_68_Situatie) : Bool :=
   art2_66_handelaar s.handelaar &&
     (s.kennisgevingen.any (·.overtredenOp s.peildag) || (s.inzageGevraagd && !s.inzageGegeven) ||
@@ -250,6 +264,7 @@ theorem art2_68_a_ruimerDan437ter :
 
 /-- APV 2:71: vuurwerk van categorie F1, F2 of F3 dat op grond van art. 2.1.1 van het Vuurwerkbesluit is
 aangewezen. -/
+@[artikel "2:71"]
 def art2_71_consumentenvuurwerk (a : Vuurwerkbesluit.PyrotechnischArtikel) : Bool :=
   (a.categorie == .f1 || a.categorie == .f2 || a.categorie == .f3) && Vuurwerkbesluit.art2_1_1_aangewezen a
 
@@ -281,6 +296,7 @@ example : art2_71_consumentenvuurwerk voorbeeldSterretje = true ∧
 /-! ## 2:72 Ter beschikking stellen van consumentenvuurwerk -/
 
 /-- De feiten bij 2:72. -/
+@[artikel "2:72"]
 structure Art2_72_Situatie where
   artikel : Vuurwerkbesluit.PyrotechnischArtikel
   dag : Dag
@@ -294,12 +310,14 @@ structure Art2_72_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:72 lid 1. -/
+@[artikel "2:72" 1]
 def art2_72_overtreding (s : Art2_72_Situatie) : Bool :=
   art2_71_consumentenvuurwerk s.artikel && s.bedrijfOfNevenbedrijf &&
     (s.terBeschikkingGesteld || s.daarvoorAanwezig) &&
     !s.vergunning.any (·.geldtOp (Kalender.datumVan s.dag))
 
 /-- APV 2:72 lid 2: geen vergunning van rechtswege. -/
+@[artikel "2:72" 2]
 def art2_72_lid2_lexSilentioPositivo : Dienstenwet.Regeling := .nietVanToepassing
 
 /-- Ook een voorraad vraagt een vergunning. Een particulier valt niet onder 2:72, en professioneel vuurwerk
@@ -330,6 +348,7 @@ theorem art2_72_heleJaar :
 /-! ## 2:73 Gebruik van consumentenvuurwerk -/
 
 /-- De feiten bij het gebruiken (afsteken) van vuurwerk. -/
+@[artikel "2:73"]
 structure Art2_73_Situatie where
   artikel : Vuurwerkbesluit.PyrotechnischArtikel
   plaats : H1.Plaats
@@ -343,19 +362,23 @@ structure Art2_73_Situatie where
 
 /-- APV 2:73 lid 1: een plaats die het college heeft aangewezen. Er is geen aanwijzingsbesluit gevonden;
 `besluiten` is invoer. -/
+@[artikel "2:73" 1]
 def art2_73_lid1_verboden (besluiten : List Aanwijzingsbesluit) (s : Art2_73_Situatie) : Bool :=
   art2_71_consumentenvuurwerk s.artikel && aangewezenDoor .college besluiten s.locatie s.dag
 
 /-- APV 2:73 lid 2: een openbare plaats, als het gevaar, schade of overlast kan veroorzaken. -/
+@[artikel "2:73" 2]
 def art2_73_lid2_verboden (s : Art2_73_Situatie) : Bool :=
   art2_71_consumentenvuurwerk s.artikel && decide (H1.art1_1_openbarePlaats s.plaats) &&
     s.kanGevaarSchadeOfOverlast
 
 /-- APV 2:73 lid 3: art. 429 onder 1° Sr voorziet in de situatie. -/
+@[artikel "2:73" 3]
 def art2_73_lid3_voorzien (s : Art2_73_Situatie) : Bool :=
   WetboekVanStrafrecht.art429_onder1_vervuld ⟨some .vuurwerkOntsteken, s.brandgevaarDoorAfstand⟩
 
 /-- APV 2:73. -/
+@[artikel "2:73"]
 def art2_73_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art2_73_Situatie) : Bool :=
   (art2_73_lid1_verboden besluiten s || art2_73_lid2_verboden s) && !art2_73_lid3_voorzien s
 
@@ -393,6 +416,7 @@ theorem art2_73_fopEnSchertsHeleJaar :
 /-! ## 2:73a Carbidschieten -/
 
 /-- Welk gas wordt verbrand. -/
+@[artikel "2:73a"]
 inductive Art2_73a_Gas where
   /-- Acetyleengas uit een reactie van carbid met water. -/
   | acetyleenUitCarbid
@@ -402,6 +426,7 @@ inductive Art2_73a_Gas where
   deriving DecidableEq, Repr
 
 /-- Lid 2 en 3: de ontheffing van het college, met een locatie en een tijdvak. -/
+@[artikel "2:73a"]
 structure Art2_73a_Ontheffing where
   locatie : Locatie
   begin : Moment
@@ -415,6 +440,7 @@ def Art2_73a_Ontheffing.binnenJaarwisseling (o : Art2_73a_Ontheffing) : Bool :=
     decide (o.eind.tijdstip ≤ (Moment.op ⟨jaar + 1, 1, 1⟩ 2 0).tijdstip)
 
 /-- De feiten bij het carbidschieten. -/
+@[artikel "2:73a"]
 structure Art2_73a_Situatie where
   gas : Art2_73a_Gas := .acetyleenUitCarbid
   /-- Op explosieve wijze verbrand. -/
@@ -438,9 +464,11 @@ structure Art2_73a_Situatie where
   sr : WetboekVanStrafrecht.Situatie := {}
 
 /-- APV 2:73a lid 1. -/
+@[artikel "2:73a" 1]
 def art2_73a_lid1_verboden (s : Art2_73a_Situatie) : Bool := s.gas != .ander && s.explosief
 
 /-- APV 2:73a lid 3 onder a–c: de voorwaarden die in ieder geval gelden. -/
+@[artikel "2:73a" 3]
 def art2_73a_lid3_voorwaarden (s : Art2_73a_Situatie) : Bool :=
   !s.gevaarSchadeOfHinderTeVermoeden &&
     decide ((s.bussen.filter fun a => decide (a ≤ meter 100)).length ≤ 2) &&
@@ -448,6 +476,7 @@ def art2_73a_lid3_voorwaarden (s : Art2_73a_Situatie) : Bool :=
 
 /-- APV 2:73a leden 2 en 3: een geldige ontheffing voor deze plaats en dit moment, en de voorwaarden zijn
 nageleefd. -/
+@[artikel "2:73a"]
 def art2_73a_ontheven (s : Art2_73a_Situatie) : Bool :=
   s.ontheffing.any (fun o => o.binnenJaarwisseling && o.locatie == s.locatie &&
     decide (o.begin.tijdstip ≤ s.moment.tijdstip) && decide (s.moment.tijdstip < o.eind.tijdstip)) &&
@@ -461,14 +490,17 @@ def wmVoorziet (s : Option WetMilieubeheer.Situatie) (dag : Dag) : Bool :=
 
 /-- APV 2:73a lid 5: de Wet milieubeheer, de Wet wapens en munitie of het Wetboek van Strafrecht voorziet
 in de situatie. -/
+@[artikel "2:73a" 5]
 def art2_73a_lid5_voorzien (s : Art2_73a_Situatie) : Bool :=
   wmVoorziet s.afval s.moment.dag || WetWapensEnMunitie.voorwerp_voorziet s.voorwerp || s.sr.voorziet
 
 /-- APV 2:73a. -/
+@[artikel "2:73a"]
 def art2_73a_overtreding (s : Art2_73a_Situatie) : Bool :=
   art2_73a_lid1_verboden s && !art2_73a_ontheven s && !art2_73a_lid5_voorzien s
 
 /-- APV 2:73a lid 4: geen ontheffing van rechtswege. -/
+@[artikel "2:73a" 4]
 def art2_73a_lid4_lexSilentioPositivo : Dienstenwet.Regeling := .nietVanToepassing
 
 /-- Carbidschieten op oudjaarsmiddag 2023 in een weiland, zonder ontheffing. -/
@@ -515,6 +547,7 @@ theorem wmVoorziet_geenAfval (s : WetMilieubeheer.Situatie) (d : Dag)
 /-! ## 2:73b Vervoeren of bij zich hebben van carbid -/
 
 /-- Wat iemand vervoert of bij zich heeft. -/
+@[artikel "2:73b"]
 inductive Art2_73b_Zaak where
   | carbid
   /-- Een stof die een gasmengsel met vergelijkbare eigenschappen geeft. -/
@@ -530,6 +563,7 @@ def Art2_73b_Zaak.stof : Art2_73b_Zaak → WetVervoerGevaarlijkeStoffen.Stof
   | .voorwerp => {}
 
 /-- De feiten bij 2:73b. -/
+@[artikel "2:73b"]
 structure Art2_73b_Situatie where
   zaak : Art2_73b_Zaak
   plaats : H1.Plaats
@@ -558,19 +592,23 @@ def Art2_73b_Situatie.vervoer (s : Art2_73b_Situatie) : WetVervoerGevaarlijkeSto
   middel := s.middel
 
 /-- APV 2:73b lid 1. -/
+@[artikel "2:73b" 1]
 def art2_73b_lid1_verboden (s : Art2_73b_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && s.verwachtGebruik.any art2_73a_overtreding
 
 /-- APV 2:73b lid 2. De uitzonderingen noemen alleen carbid, niet de soortgelijke stoffen en voorwerpen. -/
+@[artikel "2:73b" 2]
 def art2_73b_lid2_uitgezonderd (s : Art2_73b_Situatie) : Bool :=
   s.zaak == .carbid && (s.onderwegNaAflevering || s.voorBeroepOfBedrijf)
 
 /-- APV 2:73b lid 3: een van de vier wetten voorziet in de situatie. -/
+@[artikel "2:73b" 3]
 def art2_73b_lid3_voorzien (s : Art2_73b_Situatie) : Bool :=
   wmVoorziet s.afval s.dag || WetWapensEnMunitie.voorwerp_voorziet s.voorwerp ||
     WetVervoerGevaarlijkeStoffen.art2_vanToepassing s.vervoer || s.sr.voorziet
 
 /-- APV 2:73b. -/
+@[artikel "2:73b"]
 def art2_73b_overtreding (s : Art2_73b_Situatie) : Bool :=
   art2_73b_lid1_verboden s && !art2_73b_lid2_uitgezonderd s && !art2_73b_lid3_voorzien s
 

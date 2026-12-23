@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 2: vereniging, stichting en statuten
 
@@ -29,12 +30,14 @@ structure Statuten where
 
 /-- Art. 2:27 lid 4: de verplichte inhoud van de statuten van een notarieel opgerichte
 vereniging. -/
+@[artikel "2:27" 4]
 def art2_27_lid4_volledig (s : Statuten) : Bool :=
   s.naam.isSome && s.zetel.isSome && s.doel.isSome && s.verplichtingenLeden &&
     s.bijeenroepingAlgemeneVergadering && s.benoemingEnOntslagBestuurders && s.bestemmingSaldo
 
 /-- Art. 2:286 lid 4: de verplichte inhoud van de statuten van een stichting. Dat het woord
 "stichting" deel is van de naam, is invoer. -/
+@[artikel "2:286" 4]
 def art2_286_lid4_volledig (s : Statuten) (woordStichtingInNaam : Bool) : Bool :=
   s.naam.isSome && woordStichtingInNaam && s.doel.isSome && s.benoemingEnOntslagBestuurders &&
     s.zetel.isSome && s.bestemmingSaldo
@@ -59,14 +62,17 @@ structure Organisatie where
   deriving DecidableEq, Repr
 
 /-- Art. 2:26 lid 1 en 2: vereniging. Een notariële akte is niet vereist (vgl. 2:28, 2:30). -/
+@[artikel "2:26"]
 def art2_26_vereniging (o : Organisatie) : Bool :=
   o.heeftLeden && o.bepaaldDoel && !o.doelVanCooperatieOfOnderlinge && o.meerzijdigOpgericht
 
 /-- Art. 2:27 en 2:30 lid 1: statuten in een notariële akte, met de voorgeschreven inhoud. -/
+@[artikel "2:27"]
 def art2_27_statutenInAkte (o : Organisatie) : Bool :=
   o.notarieleAkte && o.statuten.any art2_27_lid4_volledig
 
 /-- Art. 2:285 lid 1 met 2:286 lid 1 en 4: stichting. -/
+@[artikel "2:285" 1]
 def art2_285_stichting (o : Organisatie) : Bool :=
   !o.heeftLeden && o.bestemdVermogen && o.notarieleAkte &&
     o.statuten.any (art2_286_lid4_volledig · o.woordStichtingInNaam)

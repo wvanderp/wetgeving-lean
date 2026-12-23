@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -14,18 +15,21 @@ namespace Wetgeving.Awb
 
 /-- Awb 4:13 lid 1: bij een wettelijke beslistermijn geldt die termijn. Anders geldt een
 redelijke termijn, waarvan de duur een oordeel in het concrete dossier is. -/
+@[artikel "4:13"]
 def art4_13_beslisduur (wettelijk : Option Nat) (redelijk : Nat) : Nat :=
   wettelijk.getD redelijk
 
 /-- Awb 4:14 leden 1–2: bij verwachte overschrijding van de wettelijke termijn is een
 mededeling vereist als het bestuursorgaan na afloop bevoegd blijft. De mededeling
 noemt een zo kort mogelijke nadere termijn en wijzigt de wettelijke termijn zelf niet. -/
+@[artikel "4:14" 1]
 def art4_14_lid1_mededelingVereist
     (wettelijkeTermijnKanNietWordenGehaald bevoegdheidBlijft : Prop) : Prop :=
   wettelijkeTermijnKanNietWordenGehaald ∧ bevoegdheidBlijft
 
 /-- Awb 4:14 lid 3: zonder wettelijke termijn vereist een verwachte overschrijding
 van acht weken binnen die acht weken een mededeling met een redelijke nadere termijn. -/
+@[artikel "4:14" 3]
 def art4_14_lid3_mededelingVereist (wettelijk : Option Nat)
     (achtWekenKanNietWordenGehaald : Prop) : Prop :=
   wettelijk = none ∧ achtWekenKanNietWordenGehaald
@@ -33,6 +37,7 @@ def art4_14_lid3_mededelingVereist (wettelijk : Option Nat)
 /-- Awb 4:13 lid 2 en 4:14 lid 3: zonder wettelijke termijn geldt bij het ontbreken van
 een tijdige beschikking én van een tijdige mededeling met redelijke termijn deze
 bovengrens. Geef de toepasselijke einddag van de achtwekentermijn mee. -/
+@[artikel "4:13" 2]
 def art4_13_lid2_inIederGevalVerstreken (wettelijk : Option Nat) (achtWekenEinddag nu : Dag)
     (tijdigeBeschikking tijdigeMededelingMetRedelijkeTermijn : Prop) : Prop :=
   wettelijk = none ∧ achtWekenEinddag < nu ∧
@@ -74,6 +79,7 @@ def Opschorting.eindmededelingVereist : Opschorting → Bool
 De ontvangstdag telt niet mee en overlappingen schorten een dag maar eenmaal op.
 `none` betekent dat de einddag nog niet is bereikt. Een kalendercorrectie op de
 gevonden einddag volgt zonodig afzonderlijk. -/
+@[artikel "4:15"]
 def art4_15_einddag (ontvangen : Dag) (duur : Nat) (opschortingen : List Opschorting)
     (tot : Dag) : Option Dag :=
   if duur = 0 then

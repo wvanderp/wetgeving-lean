@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Wegenwet.H02.Openbaarheid
 import Basis.Tijd
 
@@ -34,10 +35,12 @@ structure Netwerk where
   deriving DecidableEq, Repr
 
 /-- Art. 1.1: openbaar elektronisch communicatienetwerk. -/
+@[artikel "1.1"]
 def art1_1_openbaarNetwerk (n : Netwerk) : Bool :=
   n.brengtSignalenOver && (n.openbareDiensten || n.programmasAanPubliek)
 
 /-- Art. 5.16: voor hoofdstuk 5 telt een aangewezen netwerk voor publieke taken mee. -/
+@[artikel "5.16"]
 def art5_16_netwerkHoofdstuk5 (n : Netwerk) : Bool :=
   art1_1_openbaarNetwerk n || (n.brengtSignalenOver && n.aangewezenPubliekeTaken)
 
@@ -57,11 +60,13 @@ inductive Voorwerp where
 
 /-- Art. 1.1: kabels. De inrichtingen voor de verbinding met gebouwen (slot van de definitie)
 vallen onder `bijbehorendWerk`. -/
+@[artikel "1.1"]
 def art1_1_kabel : Voorwerp → Bool
   | .geleidingsdraden | .bijbehorendWerk => true
   | _ => false
 
 /-- Art. 5.15: hoofdstuk 5 geldt ook voor lege buizen met dat oogmerk. -/
+@[artikel "5.15"]
 def art5_15_kabelHoofdstuk5 (v : Voorwerp) : Bool :=
   art1_1_kabel v || v == .leegWerk true
 
@@ -79,6 +84,7 @@ inductive Grond where
 /-- Art. 1.1: openbare gronden. De eis "voor eenieder toegankelijk" lezen we als eis aan alles
 onder b, dus ook aan het water zelf. De wet definieert "openbare weg" niet; we volgen de
 Wegenwet. -/
+@[artikel "1.1"]
 def art1_1_openbareGronden : Grond → Bool
   | .weg w => Wegenwet.openbareWeg w
   | .water t => t
@@ -116,12 +122,14 @@ def Kabelwerk.hoofdstuk5 (k : Kabelwerk) : Bool :=
 
 /-- Art. 5.2 lid 1: rechthebbende en beheerder moeten het kabelwerk in en op openbare gronden
 gedogen. -/
+@[artikel "5.2" 1]
 def art5_2_lid1_gedogen (k : Kabelwerk) : Bool :=
   k.hoofdstuk5 && art1_1_openbareGronden k.grond
 
 /-- Art. 5.4 lid 1 (en 5.6): de wet regelt het werk van een aanbieder in of op openbare gronden.
 Dit is het koppelpunt voor APV 2:11 lid 3 en 5:24 lid 4 ("situaties waarin wordt voorzien door
 het bepaalde bij of krachtens de Telecommunicatiewet"). -/
+@[artikel "5.4" 1]
 def art5_4_voorziet (k : Kabelwerk) : Bool :=
   art5_2_lid1_gedogen k && k.aanbieder
 
@@ -134,10 +142,12 @@ inductive Procedure where
   deriving DecidableEq, Repr
 
 /-- Art. 5.6 lid 1: alleen de instandhouding van kabels valt onder de spoedregeling. -/
+@[artikel "5.6" 1]
 def art5_6_spoed (k : Kabelwerk) : Bool :=
   k.spoedeisendeStoring && k.handeling == .instandhouding && !k.gebiedUitgesloten
 
 /-- Art. 5.4 en 5.6: de procedure voor het werk, of `none` buiten hoofdstuk 5 § 5.1.2. -/
+@[artikel "5.4"]
 def art5_4_procedure (k : Kabelwerk) : Option Procedure :=
   if art5_4_voorziet k then
     some (if art5_6_spoed k then .meldingBurgemeester else .instemming)
@@ -152,6 +162,7 @@ structure Stappen where
   deriving DecidableEq, Repr
 
 /-- Art. 5.4 lid 1 en 5.6 lid 1 en 2: de aanbieder mag met het werk beginnen. -/
+@[artikel "5.4"]
 def art5_4_magBeginnen (k : Kabelwerk) (s : Stappen) : Bool :=
   match art5_4_procedure k with
   | some .instemming => s.schriftelijkGemeldBijCollege && s.instemmingCollege
@@ -160,6 +171,7 @@ def art5_4_magBeginnen (k : Kabelwerk) (s : Stappen) : Bool :=
 
 /-- Art. 5.4 lid 2: beslistermijn in dagen vanaf de ontvangst van de melding: acht weken, te
 verlengen met ten hoogste acht weken. -/
+@[artikel "5.4" 2]
 def art5_4_lid2_beslistermijn (verlengingWeken : Nat) : Nat :=
   weken (8 + min verlengingWeken 8)
 
@@ -168,6 +180,7 @@ theorem art5_4_lid2_ten_hoogste (n : Nat) : art5_4_lid2_beslistermijn n ≤ weke
   simp only [art5_4_lid2_beslistermijn, weken]; omega
 
 /-- Art. 5.4 lid 2: gronden voor voorschriften in het instemmingsbesluit. -/
+@[artikel "5.4" 2]
 inductive Art5_4_Reden where
   | openbareOrde
   | veiligheid

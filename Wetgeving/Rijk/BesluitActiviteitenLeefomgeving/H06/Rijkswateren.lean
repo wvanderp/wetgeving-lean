@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
 /-!
@@ -37,6 +38,7 @@ inductive Wateractiviteit where
   deriving DecidableEq, Repr
 
 /-- Feiten over plaats en activiteit. -/
+@[artikel "6.1"]
 structure Art6_1_Feiten where
   /-- Het waterstaatswerk is in beheer bij het Rijk. -/
   beheerRijk : Bool
@@ -49,15 +51,18 @@ structure Art6_1_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 6.1 lid 1 onder a: hoofdstuk 6 gaat over deze activiteit. -/
+@[artikel "6.1" 1]
 def art6_1_vanToepassing (f : Art6_1_Feiten) : Bool := f.beheerRijk && f.binnenBeperkingengebied
 
 /-- Koppelpunt: het Bal stelt regels voor deze beperkingengebiedactiviteit bij een
 waterstaatswerk. Art. 6.6 geeft een specifieke zorgplicht voor *elke* activiteit van art. 6.1 en
 art. 6.57 onder c vangt "andere activiteiten" op; het soort activiteit doet er dus niet toe. -/
+@[artikel "6.1"]
 def art6_1_regelsGesteld (f : Art6_1_Feiten) : Bool := art6_1_vanToepassing f
 
 /-- Art. 6.17, 6.18, 6.58 en 6.59: vergunningplicht (art. 5.1 lid 2 onder f 2° Ow). Uitgewerkt voor
 de activiteiten hierboven. -/
+@[artikel "6.17"]
 def art6_17_vergunningplicht (f : Art6_1_Feiten) : Bool :=
   art6_1_vanToepassing f && !f.onderhoudDoorBeheerder &&
     match f.werk, f.activiteit with
@@ -74,6 +79,7 @@ def art6_17_vergunningplicht (f : Art6_1_Feiten) : Bool :=
 
 /-- In de beschrijving van een beperkingengebied van de Omgevingswet: het Rijk heeft het gebied
 rond het waterstaatswerk aangewezen en er gelden regels. -/
+@[artikel "6.1"]
 def art6_1_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .waterstaatswerk, aangewezenDoor := .rijk, regelsVanwegeWerk := true, ligtIn := ligtIn }
 

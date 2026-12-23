@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -46,6 +47,7 @@ structure Water where
 
 /-- Art. 1 lid 1 onder d: scheepvaartwegen. De openstelling betrekken we ook op de territoriale
 zee, die voor het openbaar verkeer openstaat. -/
+@[artikel "1" 1]
 def art1_lid1_d_scheepvaartweg (w : Water) : Bool :=
   w.binnenwaterOfTerritorialeZee && w.openVoorScheepvaart
 
@@ -63,6 +65,7 @@ structure Aanwijzingen where
 /-- Art. 2 lid 1 en 3–5: het bevoegd gezag voor een scheepvaartweg (binnenwater; lid 2 over de
 territoriale zee is weggelaten). `none`: provinciale staten hebben voor een waterschapsweg nog
 niets bepaald. -/
+@[artikel "2"]
 def art2_bevoegdGezag (b : Beheerder) (a : Aanwijzingen) : Option BevoegdGezag :=
   match b with
   | .rijk => some (a.rijkswegLid5.getD .minister)

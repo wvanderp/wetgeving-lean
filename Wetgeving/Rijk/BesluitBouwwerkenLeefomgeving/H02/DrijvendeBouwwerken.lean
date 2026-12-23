@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.H01.Begrippen
 
 /-!
@@ -36,11 +37,13 @@ structure DrijvendObject where
 
 
 /-- Art. 2.31: het bouwwerk is een woonschip dat uit een schip is ontstaan. -/
+@[artikel "2.31"]
 def art2_31_uitgezonderdWoonschip (o : DrijvendObject) : Bool :=
   art1_1_bouwwerk o.constructie && o.drijft && o.woonfunctie && o.uitSchipOntstaan
 
 /-- Art. 3.1–7.1 met art. 2.31: gelden de inhoudelijke regels van het hoofdstuk voor dit bouwwerk?
 Voor het woonschip van art. 2.31 vallen de hoofdstukken 3 tot en met 5 weg. -/
+@[artikel "2.31"]
 def art2_31_hoofdstukGeldt (o : DrijvendObject) : Bouwwerkactiviteit → Bool
   | .inStandHouden | .nieuwbouw | .verbouwOfVerplaatsing =>
       art1_1_bouwwerk o.constructie && !art2_31_uitgezonderdWoonschip o
@@ -48,6 +51,7 @@ def art2_31_hoofdstukGeldt (o : DrijvendObject) : Bouwwerkactiviteit → Bool
 
 /-- Art. 3.5 blijft ook voor het woonschip van art. 2.31 gelden: de specifieke zorgplicht voor
 bestaande bouwwerken. -/
+@[artikel "3.5"]
 def art3_5_zorgplicht (o : DrijvendObject) : Bool := art1_1_bouwwerk o.constructie
 
 /-- Koppelpunt voor APV 5:25 lid 3. Interpretatie: het Bbl voorziet in de situatie zodra het

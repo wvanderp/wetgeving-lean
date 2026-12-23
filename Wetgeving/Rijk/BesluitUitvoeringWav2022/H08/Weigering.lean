@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Besluit uitvoering Wav 2022, art. 8.1: seksuele handelingen
 
@@ -8,6 +9,7 @@ namespace Wetgeving.BesluitUitvoeringWav2022
 
 /-- Art. 8.1: een tewerkstellingsvergunning of gecombineerde vergunning wordt geweigerd voor
 werkzaamheden die geheel of ten dele bestaan in seksuele handelingen met of voor derden. -/
+@[artikel "8.1"]
 def art8_1_geweigerd (seksueleHandelingenMetOfVoorDerden : Bool) : Bool :=
   seksueleHandelingenMetOfVoorDerden
 

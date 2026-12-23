@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Beperkingengebied
@@ -66,26 +67,31 @@ def Hondsituatie.passendeKaart (s : Hondsituatie) :
 
 /-- APV 2:57 lid 1 onder a. Naast de speelplekken gelden de "andere door het college aangewezen"
 plaatsen. Daarvoor is geen besluit gevonden; de besluiten zijn invoer. -/
+@[artikel "2:57" 1]
 def art2_57_lid1a_verboden (besluiten : List Aanwijzingsbesluit) (s : Hondsituatie) : Bool :=
   s.speelplek || aangewezenOp besluiten s.locatie s.dag
 
 /-- APV 2:57 lid 2 met art. 1 van het Aanwijzingsbesluit: een losloopgebied. Lid 2 spreekt van
 aangewezen openbare plaatsen. -/
+@[artikel "2:57" 2]
 def art2_57_lid2_losloopgebied (s : Hondsituatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) &&
     s.passendeKaart.any
       (HondenlosloopgebiedenNissewaard.art1_losloopgebied · (Kalender.datumVan s.dag))
 
 /-- APV 2:57 lid 1 onder b en lid 2: los op de weg binnen de bebouwde kom. -/
+@[artikel "2:57" 1]
 def art2_57_lid1b_verboden (s : Hondsituatie) : Bool :=
   decide (H1.art1_1_bebouwdeKom s.plaats) && decide (H1.art1_1_weg s.plaats) && !s.aangelijnd &&
     !art2_57_lid2_losloopgebied s
 
 /-- APV 2:57 lid 1 onder c. -/
+@[artikel "2:57" 1]
 def art2_57_lid1c_verboden (s : Hondsituatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && !s.identificatie
 
 /-- APV 2:57: overtreding. Lid 3 (hulphonden, ook in opleiding) zet alleen a en b opzij. -/
+@[artikel "2:57"]
 def art2_57_overtreding (besluiten : List Aanwijzingsbesluit) (s : Hondsituatie) : Bool :=
   s.eigenaarOfHouder &&
     (((art2_57_lid1a_verboden besluiten s || art2_57_lid1b_verboden s) && s.hulphond.isNone) ||
@@ -135,6 +141,7 @@ example :
 /-! ## 2:58 Verontreiniging door honden -/
 
 /-- APV 2:58 lid 3 met art. 2 van het Aanwijzingsbesluit: een uitlaatstrook. -/
+@[artikel "2:58" 3]
 def art2_58_lid3_uitlaatstrook (s : Hondsituatie) : Bool :=
   s.passendeKaart.any
     (HondenlosloopgebiedenNissewaard.art2_uitlaatstrook · (Kalender.datumVan s.dag))
@@ -142,11 +149,13 @@ def art2_58_lid3_uitlaatstrook (s : Hondsituatie) : Bool :=
 /-- APV 2:58: wie zich met een hond op een openbare plaats begeeft, moet de uitwerpselen
 onmiddellijk verwijderen. Lid 1 richt zich tot iedereen met een hond, ook wie geen eigenaar of
 houder is; de uitzondering van lid 2 geldt alleen voor de eigenaar of houder. -/
+@[artikel "2:58"]
 def art2_58_verwijderplicht (s : Hondsituatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) &&
     !(s.eigenaarOfHouder && s.hulphond == some .begeleidt) && !art2_58_lid3_uitlaatstrook s
 
 /-- APV 2:58: overtreding. -/
+@[artikel "2:58"]
 def art2_58_overtreding (s : Hondsituatie) (onmiddellijkVerwijderd : Bool) : Bool :=
   art2_58_verwijderplicht s && !onmiddellijkVerwijderd
 
@@ -186,6 +195,7 @@ structure Hondengebod where
   deriving DecidableEq, Repr
 
 /-- APV 2:59 lid 1: de burgemeester kan dit gebod opleggen. -/
+@[artikel "2:59" 1]
 def art2_59_lid1_kanOpleggen (g : Hondengebod) : Bool :=
   g.orgaan == .burgemeester && g.gevaarlijkOfHinderlijk && (g.aanlijngebod || g.muilkorfgebod)
 
@@ -200,10 +210,12 @@ structure Muilkorf where
   deriving DecidableEq, Repr
 
 /-- APV 2:59 lid 3 onder a–c. -/
+@[artikel "2:59" 3]
 def art2_59_lid3_muilkorf (m : Muilkorf) : Bool :=
   m.stevigMateriaal && m.leerenRiemVast && m.veiligIngericht
 
 /-- De feiten bij 2:59. -/
+@[artikel "2:59"]
 structure Art2_59_Situatie where
   gebod : Hondengebod
   plaats : H1.Plaats
@@ -220,6 +232,7 @@ structure Art2_59_Situatie where
   deriving DecidableEq, Repr
 
 /-- Een bevoegd opgelegd gebod dat op deze dag loopt, los van de plaats. -/
+@[artikel "2:59"]
 def art2_59_gebodLoopt (s : Art2_59_Situatie) : Bool :=
   art2_59_lid1_kanOpleggen s.gebod && s.gebod.looptijd.geldtOp (Kalender.datumVan s.dag)
 
@@ -227,26 +240,31 @@ def art2_59_gebodLoopt (s : Art2_59_Situatie) : Bool :=
 openbare plaats of op het terrein van een ander". **Interpretatie:** het terrein is van een ander
 als de eigenaar of houder er geen rechthebbende (1:1) van is; de huurder van een tuin laat de hond dus op
 eigen terrein lopen. -/
+@[artikel "2:59" 1]
 def art2_59_lid1_gebodGeldt (s : Art2_59_Situatie) : Bool :=
   art2_59_gebodLoopt s &&
     (decide (H1.art1_1_openbarePlaats s.plaats) || !rechthebbendeOp s.rechtOpTerrein s.terrein)
 
 /-- APV 2:59 lid 2: "ten hoogste 1,50 meter". -/
+@[artikel "2:59" 2]
 def art2_59_lid2_nageleefd (s : Art2_59_Situatie) : Bool :=
   !s.gebod.aanlijngebod || s.lijnlengte.any fun n => decide (n ≤ 150)
 
 /-- APV 2:59 lid 3, letterlijk: een muilkorf bij een "aanlijn- en/of muilkorfgebod", dus ook bij
 alleen een aanlijngebod. -/
+@[artikel "2:59" 3]
 def art2_59_lid3_nageleefd (s : Art2_59_Situatie) : Bool :=
   !(s.gebod.aanlijngebod || s.gebod.muilkorfgebod) || s.muilkorf.any art2_59_lid3_muilkorf
 
 /-- APV 2:59 lid 4: de chipplicht. **Interpretatie:** zij geldt overal zolang het gebod loopt, ook
 thuis. "Een hond als bedoeld in het eerste lid" wijst de hond aan, niet de plaats; het "voor zover"
 van lid 1 begrenst alleen het gebod. Een chip zit bovendien blijvend in de hond. -/
+@[artikel "2:59" 4]
 def art2_59_lid4_overtreding (s : Art2_59_Situatie) : Bool :=
   art2_59_gebodLoopt s && !s.chip
 
 /-- APV 2:59 leden 1–4: overtreding. -/
+@[artikel "2:59"]
 def art2_59_overtreding (s : Art2_59_Situatie) : Bool :=
   (art2_59_lid1_gebodGeldt s && !(art2_59_lid2_nageleefd s && art2_59_lid3_nageleefd s)) ||
     art2_59_lid4_overtreding s
@@ -305,6 +323,7 @@ structure Dierenbesluit where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:60. -/
+@[artikel "2:60"]
 structure Art2_60_Situatie where
   locatie : Locatie
   dag : Dag
@@ -330,6 +349,7 @@ def Dierenverbod.geschonden (s : Art2_60_Situatie) : Dierenverbod → Bool
 
 /-- APV 2:60: overtreding, buiten een inrichting in de zin van art. 1.1 lid 4 Wet milieubeheer op
 31 december 2023. De ontheffing moet het geschonden onderdeel dekken. -/
+@[artikel "2:60"]
 def art2_60_overtreding (besluiten : List Dierenbesluit) (s : Art2_60_Situatie) : Bool :=
   !s.bedrijvigheid.any WetMilieubeheer.art1_1_lid4_inrichting &&
     besluiten.any fun b =>
@@ -343,6 +363,7 @@ theorem art2_60_zonder_besluit (s : Art2_60_Situatie) : art2_60_overtreding [] s
 /-- APV 2:60 lid 2: het college kan ontheffing geven aan de rechthebbende (1:1) op een onroerende
 zaak (art. 3:3 BW) binnen een plaats die een geldend besluit aanwijst. `locatie` is de plaats waar
 de zaak ligt. -/
+@[artikel "2:60" 2]
 def art2_60_lid2_kanOntheffen (besluiten : List Dierenbesluit) (orgaan : Bestuursorgaan)
     (recht : Option BurgerlijkWetboek.Recht) (zaak : BurgerlijkWetboek.Object) (locatie : Locatie)
     (dag : Dag) : Bool :=
@@ -383,6 +404,7 @@ inductive Diersoort where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:62. -/
+@[artikel "2:62"]
 structure Art2_62_Situatie where
   /-- Het recht op de dieren. -/
   recht : Option BurgerlijkWetboek.Recht
@@ -396,11 +418,13 @@ structure Art2_62_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:62: de rechthebbende (1:1) moet zorgen voor maatregelen. -/
+@[artikel "2:62"]
 def art2_62_maatregelplicht (s : Art2_62_Situatie) : Bool :=
   rechthebbendeOp s.recht dierObject && s.dier != .anders &&
     decide (H1.art1_1_weg s.aangrenzend) && !s.deugdelijkeVeekering
 
 /-- APV 2:62: overtreding. -/
+@[artikel "2:62"]
 def art2_62_overtreding (s : Art2_62_Situatie) : Bool :=
   art2_62_maatregelplicht s && !s.maatregelen
 
@@ -431,10 +455,12 @@ structure Duivenmededeling where
   deriving DecidableEq, Repr
 
 /-- APV 2:63: op dag `d` heeft het college dit schriftelijk meegedeeld. -/
+@[artikel "2:63"]
 def art2_63_meegedeeld (ms : List Duivenmededeling) (d : Dag) : Bool :=
   ms.any fun m => m.orgaan == .college && m.schriftelijk && m.hinderlijkGeacht && decide (m.dag ≤ d)
 
 /-- APV 2:63: de rechthebbende laat de duiven uitvliegen op dag `d`. -/
+@[artikel "2:63"]
 def art2_63_overtreding (recht : Option BurgerlijkWetboek.Recht) (ms : List Duivenmededeling)
     (laatUitvliegen : Bool) (d : Dag) : Bool :=
   rechthebbendeOp recht dierObject && laatUitvliegen && art2_63_meegedeeld ms d
@@ -460,6 +486,7 @@ structure Buurgebouw where
   recht : Option BurgerlijkWetboek.Recht := none
 
 /-- De feiten bij 2:64: iemand houdt bijen. -/
+@[artikel "2:64"]
 structure Art2_64_Situatie where
   dag : Dag
   gebouwen : List Buurgebouw := []
@@ -478,6 +505,7 @@ structure Art2_64_Situatie where
 /-- APV 2:64 lid 1 onder a en lid 3: binnen dertig meter van een woning of ander gebouw waar overdag
 mensen verblijven, waarvan de bijenhouder geen rechthebbende (1:1) is. "Woningen of andere gebouwen"
 veronderstelt dat ook de woning een gebouw is. -/
+@[artikel "2:64" 1]
 def art2_64_lid1a_verboden (s : Art2_64_Situatie) : Bool :=
   s.gebouwen.any fun g =>
     decide (g.afstand < meter 30) && decide (H1.art1_1_gebouw g.bouwsel) &&
@@ -485,10 +513,12 @@ def art2_64_lid1a_verboden (s : Art2_64_Situatie) : Bool :=
 
 /-- APV 2:64 lid 4: regels voor een beperkingengebiedactiviteit "met betrekking tot een weg". Anders
 dan bij 2:10–2:12 telt een waterstaatswerk hier niet mee. -/
+@[artikel "2:64" 4]
 def art2_64_lid4_wegregels (a : Beperkingengebiedactiviteit) : Bool :=
   { a with rijkswater := none, provincialeVaarweg := none, waterschapswater := none }.regelsGesteld
 
 /-- APV 2:64 lid 1 onder b en lid 4: binnen dertig meter van een openbare plaats. -/
+@[artikel "2:64" 1]
 def art2_64_lid1b_verboden (s : Art2_64_Situatie) : Bool :=
   (s.plaatsen.any fun (afstand, p) =>
     decide (afstand < meter 30) && decide (H1.art1_1_openbarePlaats p)) &&
@@ -496,20 +526,24 @@ def art2_64_lid1b_verboden (s : Art2_64_Situatie) : Bool :=
 
 /-- APV 2:64 lid 2: een afscheiding op ten hoogste zes meter, van twee meter "of zoveel hoger als
 noodzakelijk is". -/
+@[artikel "2:64" 2]
 def art2_64_lid2_afgescheiden (s : Art2_64_Situatie) : Bool :=
   s.afscheiding.any fun (afstand, hoogte) =>
     decide (afstand ≤ meter 6) && decide (max (meter 2) s.nodigeHoogte ≤ hoogte)
 
 /-- APV 2:64 leden 1–5: overtreding. -/
+@[artikel "2:64"]
 def art2_64_overtreding (s : Art2_64_Situatie) : Bool :=
   (art2_64_lid1a_verboden s || art2_64_lid1b_verboden s) && !art2_64_lid2_afgescheiden s &&
     !s.ontheffing.any fun d => decide (d ≤ s.dag)
 
 /-- APV 2:64 lid 6: positieve fictieve beschikking is van toepassing. -/
+@[artikel "2:64" 6]
 def art2_64_lid6_lexSilentioPositivo : Dienstenwet.Regeling := .welVanToepassing
 
 /-- APV 2:64 lid 6, APV 1:2 en Awb 4:15 en 4:20b: de ontheffing van rechtswege
 als er geen tijdig bekendgemaakt besluit is. -/
+@[artikel "2:64" 6]
 def art2_64_lid6_ontheffingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
     (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag) :
     Option Awb.BeschikkingVanRechtswege :=

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.H01.Sluitingstijd
 import Wetgeving.Gemeente.Nissewaard.BeleidSluitingstijdenNissewaard.H01.Sluitingstijden
@@ -29,6 +30,7 @@ open Wetgeving.APVNissewaard2020
 /-! ## APV 2:27 Definities -/
 
 /-- APV 2:27 lid 2: de soorten die "in ieder geval" openbare inrichting zijn. -/
+@[artikel "2:27" 2]
 inductive Art2_27_Soort where
   | hotel | restaurant | pension | cafe | waterpijpcafe | cafetaria | snackbar | discotheek
   | buurthuis | clubhuis | afhaalpunt | takeAway | maaltijdbezorging
@@ -37,6 +39,7 @@ inductive Art2_27_Soort where
   deriving DecidableEq, Repr
 
 /-- De kenmerken van een ruimte die 2:27 lid 1 a gebruikt. -/
+@[artikel "2:27"]
 structure Art2_27_Ruimte where
   soort : Art2_27_Soort := .anders
   publiekToegankelijk : Bool := true
@@ -55,6 +58,7 @@ structure Art2_27_Ruimte where
 /-- APV 2:27 lid 1 a en lid 2: is dit een openbare inrichting? Lid 2 ("in ieder geval")
 gaat voor: een soort uit de lijst is altijd een openbare inrichting, ook als lid 1 a niet
 past (bijvoorbeeld maaltijdbezorging zonder publiek toegankelijke ruimte). -/
+@[artikel "2:27" 1]
 def art2_27_isOpenbareInrichting (r : Art2_27_Ruimte) : Bool :=
   r.soort != .anders ||
   (r.publiekToegankelijk && r.besloten && r.bedrijfsmatig &&
@@ -69,10 +73,12 @@ theorem art2_27_lid2_ruimer_dan_lid1 :
 
 /-- APV 2:27 lid 1 b: een terras (buiten de besloten ruimte, sta- of zitgelegenheid, tegen
 vergoeding dranken of spijzen). Lid 2 tweede zin: een terras hoort bij de inrichting. -/
+@[artikel "2:27" 1]
 def art2_27_isTerras (buitenBeslotenRuimte zitOfStaGelegenheid tegenVergoeding : Bool) : Bool :=
   buitenBeslotenRuimte && zitOfStaGelegenheid && tegenVergoeding
 
 /-- De feiten over iemand die bij een openbare inrichting is betrokken (2:27 leden 3 en 4). -/
+@[artikel "2:27"]
 structure Art2_27_Betrokkene where
   /-- De inrichting wordt voor diens rekening en risico gedreven. -/
   voorRekeningEnRisico : Bool := false
@@ -85,14 +91,17 @@ structure Art2_27_Betrokkene where
   deriving DecidableEq, Repr
 
 /-- APV 2:27 lid 3: exploitant. -/
+@[artikel "2:27" 3]
 def art2_27_lid3_exploitant (b : Art2_27_Betrokkene) : Bool :=
   b.voorRekeningEnRisico || b.bestuurderOfGevolmachtigde
 
 /-- APV 2:27 lid 4: leidinggevende. -/
+@[artikel "2:27" 4]
 def art2_27_lid4_leidinggevende (b : Art2_27_Betrokkene) : Bool :=
   b.natuurlijkPersoon && b.feitelijkeLeiding
 
 /-- Een café, voor de voorbeelden. -/
+@[artikel "2:27"]
 def art2_27_voorbeeldCafe : Art2_27_Ruimte := { soort := .cafe, schenktDranken := true }
 
 /-- Lid 1 a: een zaal waar koffie wordt geschonken is een openbare inrichting, ook als dat gratis is.
@@ -103,23 +112,27 @@ example : art2_27_isOpenbareInrichting { schenktDranken := true } = true ∧
 /-! ## APV 2:29 Sluitingstijden -/
 
 /-- APV 2:29 lid 1: wanneer een openbare inrichting gesloten is. -/
+@[artikel "2:29" 1]
 def art2_29_lid1_inrichtingGesloten (t : Moment) : Prop :=
   if t.weekdag.isWeekend then tussen (hm 5 30) (hm 7 0) t.minuut
   else tussen (hm 1 0) (hm 6 0) t.minuut
 
 /-- APV 2:29 lid 2: wanneer een terras gesloten is. -/
+@[artikel "2:29" 2]
 def art2_29_lid2_terrasGesloten (t : Moment) : Prop :=
   if t.weekdag.isWeekend then tussen (hm 2 0) (hm 7 0) t.minuut
   else tussen (hm 1 0) (hm 6 0) t.minuut
 
 /-- APV 2:29 lid 5: verbod om een openbare inrichting geopend te hebben (tenzij er een
 ontheffing geldt, lid 3). Zo opgeschreven als het opsommingsteken in de brontekst. -/
+@[artikel "2:29" 5]
 def art2_29_lid5_verbodenGeopend (t : Moment) : Prop :=
   match t.weekdag with
   | .maandag | .dinsdag | .woensdag | .donderdag | .vrijdag => tussen (hm 1 0) (hm 6 0) t.minuut
   | .zaterdag | .zondag => tussen (hm 5 30) (hm 7 0) t.minuut
 
 /-- APV 2:29 lid 6: verbod om een terras geopend te hebben. -/
+@[artikel "2:29" 6]
 def art2_29_lid6_terrasVerboden (t : Moment) : Prop :=
   match t.weekdag with
   | .maandag | .dinsdag | .woensdag | .donderdag | .vrijdag => tussen (hm 1 0) (hm 6 0) t.minuut
@@ -151,17 +164,20 @@ abbrev Winkel := Wetgeving.WinkeltijdenNissewaard.Winkel String
 
 /-- APV 2:29 leden 5 en 7: wanneer de inrichting niet geopend mag zijn. Een inrichting in een winkel
 (`winkel`, zie `Art2_28_Locatie.winkelVan`) volgt de winkel. -/
+@[artikel "2:29" 5]
 def art2_29_lid5_7_verbodenGeopend (winkel : Option Winkel) (t : Moment) : Prop :=
   match winkel with
   | some w => Wetgeving.WinkeltijdenNissewaard.winkelGesloten w t.dag t.minuut = true
   | none => art2_29_lid5_verbodenGeopend t
 
 /-- Er geldt op `t` een ontheffing (lid 3). -/
+@[artikel "2:29" 3]
 def art2_29_lid3_ontheven (o : Option Ontheffing) (t : Moment) : Bool := o.any (·.bevat t)
 
 /-! ### Besluiten op grond van 2:30 -/
 
 /-- Een besluit van de burgemeester op grond van 2:30 lid 1. -/
+@[artikel "2:30"]
 inductive Art2_30_Besluit where
   /-- Tijdelijk andere sluitingstijden (ruimer of strenger): gesloten of open op een moment, of
   `none` als het besluit over dat moment niets zegt. -/
@@ -176,17 +192,20 @@ def Art2_30_Besluit.bepaalt : Art2_30_Besluit → Moment → Option Bool
 
 /-- APV 2:30 lid 2: art. 13b Opiumwet voorziet in de situatie. `none`: er zijn geen drugs of
 voorbereidingsmiddelen aangetroffen. Of de burgemeester 13b ook gebruikt, doet er niet toe. -/
+@[artikel "2:30" 2]
 def art2_30_lid2_opiumwetVoorziet (f : Option Wetgeving.Opiumwet.Art13b_Feiten) : Bool :=
   f.any Wetgeving.Opiumwet.art13b_voorziet
 
 /-- Wat een besluit van lid 1 voor een moment bepaalt, met lid 2: in een situatie van art. 13b
 Opiumwet geldt 2:30 niet en bepaalt het besluit niets. Een sluiting op grond van 13b zelf is
 `Opiumwet.Sluitingsbesluit`. -/
+@[artikel "2:30"]
 def art2_30_bepaalt (b : Option Art2_30_Besluit) (opium : Option Wetgeving.Opiumwet.Art13b_Feiten)
     (t : Moment) : Option Bool :=
   if art2_30_lid2_opiumwetVoorziet opium then none else b.bind (·.bepaalt t)
 
 /-- Een inrichting met alles wat haar sluitingstijden bepaalt. -/
+@[artikel "2:29"]
 structure Art2_29_Inrichting where
   /-- Alleen een openbare inrichting (2:27) heeft sluitingstijden. -/
   ruimte : Art2_27_Ruimte
@@ -203,6 +222,7 @@ structure Art2_29_Inrichting where
 ontheffing en zonder besluit van 2:30 dat openstelling toestaat. Is zij open tijdens een sluiting op
 grond van 2:30 buiten de tijden van lid 5, dan is niet lid 5 overtreden maar het besluit
 (`art2_30_overtreding`). -/
+@[artikel "2:29"]
 def art2_29_overtredingInrichting (i : Art2_29_Inrichting) (t : Moment) : Prop :=
   art2_27_isOpenbareInrichting i.ruimte = true ∧ art2_29_lid5_7_verbodenGeopend i.winkel t ∧
     ¬ art2_29_lid3_ontheven i.ontheffing t = true ∧
@@ -211,6 +231,7 @@ def art2_29_overtredingInrichting (i : Art2_29_Inrichting) (t : Moment) : Prop :
 /-- De inrichting is geopend tijdens een sluiting op grond van 2:30. De ontheffing van 2:29 lid 3 helpt
 daar niet tegen. Art. 6:1 noemt 2:30 niet, zodat voor de exploitant geen straf is bepaald; voor
 bezoekers en personeel geldt 2:31 onder b. -/
+@[artikel "2:30"]
 def art2_30_overtreding (i : Art2_29_Inrichting) (t : Moment) : Prop :=
   art2_27_isOpenbareInrichting i.ruimte = true ∧ art2_30_bepaalt i.besluit i.opium t = some true
 
@@ -275,6 +296,7 @@ open Wetgeving.BeleidSluitingstijdenNissewaard in
 /-- APV 2:29 leden 3 en 4: valt de ontheffing binnen de beleidsregels (art. 4 en 6)? Duur, eindtijd
 en weekdag volgen uit de ontheffing zelf: zij begint op het sluitingsuur (lid 1). Het regime van de
 inrichting en het aantal eerdere ontheffingen dit jaar zijn feiten. -/
+@[artikel "2:29" 4]
 def art2_29_lid4_binnenBeleid (inrichting : Inrichting) (eerderDitJaar : Nat)
     (afkoelhalfuurVolgt : Bool) (o : Ontheffing) : Bool :=
   art4_art6_binnenBeleid
@@ -282,6 +304,7 @@ def art2_29_lid4_binnenBeleid (inrichting : Inrichting) (eerderDitJaar : Nat)
       minuten := o.tot.tijdstip - o.van.tijdstip, eindtijd := o.tot.minuut }
 
 /-- APV 2:29 lid 4: op de datum zijn er beleidsregels over de ontheffing. -/
+@[artikel "2:29" 4]
 def art2_29_lid4_nageleefd (op : Datum) : Bool :=
   Wetgeving.BeleidSluitingstijdenNissewaard.art10_looptijd.geldtOp op
 
@@ -305,6 +328,7 @@ example :
 /-- APV 2:29 lid 7 (met de herstelde verwijzing naar 2:28 lid 2 onder a): een openbare inrichting in
 een winkel heeft de sluitingstijden van de winkel, zoals die volgen uit de Winkeltijdenwet, het
 Vrijstellingenbesluit en de Verordening winkeltijden Nissewaard. `none`: niet in een winkel. -/
+@[artikel "2:29" 7]
 def art2_29_lid7_gesloten (winkel : Option Winkel) (t : Moment) : Prop :=
   match winkel with
   | some w => Wetgeving.WinkeltijdenNissewaard.winkelGesloten w t.dag t.minuut = true
@@ -340,24 +364,28 @@ theorem art2_29_lid7_vrijgesteldeWinkel (i : Art2_29_Inrichting) (w : Winkel) (t
 /-! ## 2:29 lid 9: Wet milieubeheer -/
 
 /-- APV 2:29 lid 9: de Wet milieubeheer (tekst van de peildatum) voorziet in de situatie. -/
+@[artikel "2:29" 9]
 def art2_29_lid9_wmVoorziet (s : Wetgeving.WetMilieubeheer.Situatie) : Bool :=
   Wetgeving.WetMilieubeheer.voorziet .februari2024 s
 
 /-- APV 2:29 lid 9, letterlijk: in een situatie die de Wet milieubeheer regelt, gelden lid 1
 en lid 6 niet, maar lid 2 en lid 5 wel. Overtreding van de sluitingstijd van de inrichting
 loopt via het verbod van lid 5, dus de situatie `_s` speelt geen rol. -/
+@[artikel "2:29" 9]
 def art2_29_lid9_overtredingInrichting_letterlijk (_s : Wetgeving.WetMilieubeheer.Situatie)
     (i : Art2_29_Inrichting) (t : Moment) : Prop :=
   art2_29_overtredingInrichting i t
 
 /-- APV 2:29 lid 9, vermoedelijk bedoeld: in een Wm-situatie gelden lid 1 en 5 (de
 inrichting) niet. -/
+@[artikel "2:29" 9]
 def art2_29_lid9_overtredingInrichting_bedoeld (s : Wetgeving.WetMilieubeheer.Situatie)
     (i : Art2_29_Inrichting) (t : Moment) : Prop :=
   art2_29_lid9_wmVoorziet s = false ∧ art2_29_overtredingInrichting i t
 
 /-- APV 2:29 leden 3, 6 en 9: het bezoekersverbod voor het terras met de letterlijke uitzondering.
 Een besluit van 2:30 dat de inrichting langer openstelt, geldt niet vanzelf voor het terras. -/
+@[artikel "2:29" 9]
 def art2_29_lid9_overtredingTerras (s : Wetgeving.WetMilieubeheer.Situatie) (i : Art2_29_Inrichting)
     (t : Moment) (geopendOfBezoekersToegelaten : Prop) : Prop :=
   art2_27_isOpenbareInrichting i.ruimte = true ∧ geopendOfBezoekersToegelaten ∧ art2_29_lid6_terrasVerboden t ∧
@@ -386,6 +414,7 @@ theorem art2_29_lid9_geenAfvalstof (s : Wetgeving.WetMilieubeheer.Situatie)
     art2_29_lid9_wmVoorziet, Wetgeving.WetMilieubeheer.geenAfvalstof_voorzietNiet _ s h]
 
 /-- Een café dat 's nachts huishoudelijk afval stort. -/
+@[artikel "2:29"]
 def art2_29_voorbeeldAfval : Wetgeving.WetMilieubeheer.Situatie :=
   { voorwerp := { ontdoet := true, uitHuishouden := true }, handeling := .storten }
 
@@ -407,6 +436,7 @@ open Wetgeving.BesluitVaststellingZomertijd in
 /-- APV 2:29 lid 8: de **werkelijke** duur (in minuten) van een sluiting van `van` tot `tot` op dag
 `d`. De officiële tijd volgt het Besluit vaststelling zomertijd: ligt de klokwisseling (tussen 02.00
 en 03.00 uur) in de sluiting, dan duurt die een uur korter of langer. -/
+@[artikel "2:29" 8]
 def art2_29_lid8_duur (van tot : Nat) (d : Dag) : Nat :=
   if van ≤ hm 2 0 ∧ hm 3 0 ≤ tot then
     match art2_overgang d with
@@ -430,17 +460,20 @@ theorem art2_29_lid8_inrichting_na_klokwissel (d : Dag) :
 
 /-- APV 2:29 lid 10: op de aanvraag tot ontheffing is de positieve fictieve beschikking
 (Awb § 4.1.3.3) niet van toepassing. -/
+@[artikel "2:29" 10]
 def art2_29_lid10_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVanToepassing
 
 /-! ## APV 2:30 Afwijking sluitingstijd; tijdelijke sluiting -/
 
 open Wetgeving.AfwijkendeSluitingstijdenNissewaard2020 in
 /-- De aanwijzingsbesluiten voor Nieuwjaarsnacht (2020 en 2024) en Koningsnacht (2020). -/
+@[artikel "2:30"]
 def art2_30_nieuwjaarEnKoningsnacht (l : Lezing) (g : Gebied) : Art2_30_Besluit :=
   .andereTijden fun t => art1_afwijking l g t.datum t.minuut
 
 /-- APV 2:30 leden 1–2: gronden voor een tijdelijk besluit, buiten door art. 13b Opiumwet geregelde
 situaties. De vijf gronden zijn open normen, te beoordelen door de burgemeester. -/
+@[artikel "2:30"]
 def art2_30_kanBesluiten (orde veiligheid zedelijkheid gezondheid bijzonder : Prop)
     (opium : Option Wetgeving.Opiumwet.Art13b_Feiten) : Prop :=
   (orde ∨ veiligheid ∨ zedelijkheid ∨ gezondheid ∨ bijzonder) ∧
@@ -448,6 +481,7 @@ def art2_30_kanBesluiten (orde veiligheid zedelijkheid gezondheid bijzonder : Pr
 
 /-- APV 2:29 en 2:30: wanneer de inrichting gesloten moet zijn. Bepaalt een besluit niets, dan gelden
 de gewone tijden van 2:29 (lid 1 en 7), behalve tijdens een ontheffing (lid 3). -/
+@[artikel "2:30"]
 def art2_30_gesloten (i : Art2_29_Inrichting) (t : Moment) : Prop :=
   match art2_30_bepaalt i.besluit i.opium t with
   | some gesloten => gesloten = true

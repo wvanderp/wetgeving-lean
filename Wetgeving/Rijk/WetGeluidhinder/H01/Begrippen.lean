@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wet geluidhinder, art. 1: woning en geluidsgevoelige ruimte
 
@@ -37,6 +38,7 @@ def Ruimtefunctie.gevoelig : Ruimtefunctie → Bool
 /-- Art. 1, "geluidsgevoelige ruimte": "ruimte binnen een woning voor zover die kennelijk als
 slaap-, woon-, of eetkamer wordt gebruikt of voor een zodanig gebruik is bestemd, alsmede een keuken
 van ten minste 11 m²". -/
+@[artikel "1"]
 def art1_geluidsgevoeligeRuimte (r : Ruimte) : Bool :=
   r.binnenWoning && (r.gebruik ++ r.bestemming).any (·.gevoelig)
 
@@ -50,6 +52,7 @@ structure Bewoning where
 
 /-- Art. 1, "woning": "gebouw of gedeelte van een gebouw waar bewoning is toegestaan". Feitelijke
 bewoning is niet genoeg en niet nodig. Art. 1.3 van het Besluit geluidhinder maakt uitzonderingen. -/
+@[artikel "1"]
 def art1_woning (gebouwOfDeel : Bool) (b : Bewoning) : Bool :=
   gebouwOfDeel && (b.bestemmingsplan || b.beheersverordening || b.omgevingsvergunning)
 

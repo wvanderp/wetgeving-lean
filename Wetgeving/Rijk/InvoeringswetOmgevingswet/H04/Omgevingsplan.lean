@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H22.Overgangsrecht
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.H03.Planfiguren
 
@@ -21,12 +22,14 @@ def inwerkingtreding : Dag :=
 
 /-- Art. 4.6 lid 1 onder g–m: welke Wro-besluiten gelden als deel van het omgevingsplan? Een
 exploitatieplan alleen als het bij een bestemmings- of wijzigingsplan hoort (onder m). -/
+@[artikel "4.6" 1]
 def art4_6_lid1_deelVanOmgevingsplan : Planfiguur → Bool
   | .exploitatieplan bijPlan => bijPlan
   | _ => true
 
 /-- Art. 4.6 lid 2: ligt het ontwerp vóór 1 januari 2024 ter inzage, dan blijft het oude recht van
 toepassing tot het besluit van kracht is. Voor een beheersverordening telt de vaststelling. -/
+@[artikel "4.6" 2]
 def art4_6_lid2_oudRecht (f : Planfiguur) (ontwerpTerInzage vastgesteld : Option Dag) : Bool :=
   match f with
   | .beheersverordening => vastgesteld.any (fun d => decide (d < inwerkingtreding))
@@ -36,6 +39,7 @@ variable {L A : Type}
 
 /-- Art. 4.6 lid 1: de planregels die op dag `nu` uit de oude besluiten in het tijdelijke deel van
 het omgevingsplan staan (Omgevingswet art. 22.1 onder a). -/
+@[artikel "4.6" 1]
 def art4_6_oudeBesluiten (besluiten : List (RuimtelijkBesluit L A)) (nu : Dag) :
     List (Planregel L A) :=
   (besluiten.filter fun b =>
@@ -62,6 +66,7 @@ theorem art4_6_exploitatieplan_bij_vergunning_niet :
     art4_6_lid1_deelVanOmgevingsplan (.exploitatieplan false) = false := rfl
 
 /-- Art. 4.103: wat er met een gemeentelijk voorbereidingsbesluit gebeurt. -/
+@[artikel "4.103"]
 inductive Art4_103_Gevolg where
   /-- Lid 1: het oude recht blijft gelden tot het plan van kracht is; het besluit is dan deel van
   het omgevingsplan (art. 4.6 lid 1 onder p). -/
@@ -72,12 +77,14 @@ inductive Art4_103_Gevolg where
 
 /-- Art. 4.103 leden 1 en 2. Lid 2 spreekt van een voorbereidingsbesluit "op grond van artikel 3.1"
 Wro; de bevoegdheid staat in art. 3.7. Gelezen als art. 3.7, zoals in lid 1. -/
+@[artikel "4.103"]
 def art4_103_gevolg (v : WetRuimtelijkeOrdening.Voorbereidingsbesluit L A) : Art4_103_Gevolg :=
   if v.ontwerpTerInzage.any (fun d => decide (d < inwerkingtreding)) then .oudRecht
   else .alsOmgevingswet
 
 /-- Art. 4.103 lid 2, tweede volzin: de termijn van een jaar en zes maanden (art. 4.14 lid 4
 Omgevingswet) loopt vanaf 1 januari 2024. -/
+@[artikel "4.103" 2]
 def art4_103_lid2_omgezet (v : WetRuimtelijkeOrdening.Voorbereidingsbesluit L A) :
     Omgevingswet.Voorbereidingsbesluit L A :=
   { regels := [art3_7_lid4_regel v]
@@ -87,6 +94,7 @@ def art4_103_lid2_omgezet (v : WetRuimtelijkeOrdening.Voorbereidingsbesluit L A)
 
 /-- Strijd met een voorbereidingsbesluit uit de tijd van de Wro op een dag na 1 januari 2024. Het
 besluit moet bij de inwerkingtreding nog gelden. -/
+@[artikel "4.103"]
 def art4_103_strijd (v : WetRuimtelijkeOrdening.Voorbereidingsbesluit L A) (nu : Dag) (l : L)
     (a : A) : Bool :=
   WetRuimtelijkeOrdening.art3_7_geldt v (inwerkingtreding - 1) &&

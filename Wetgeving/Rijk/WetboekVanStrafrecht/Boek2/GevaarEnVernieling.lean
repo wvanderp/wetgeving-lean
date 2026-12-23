@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 
 /-!
@@ -50,6 +51,7 @@ structure Gevolgen where
 /-! ## Art. 157 en 158: brand, ontploffing, overstroming -/
 
 /-- Art. 157 en 158: feiten. -/
+@[artikel "157"]
 structure Art157_Feiten where
   /-- Brand, een ontploffing of een overstroming is veroorzaakt. -/
   brandOntploffingOfOverstroming : Bool
@@ -59,12 +61,14 @@ structure Art157_Feiten where
 
 /-- Art. 157: opzettelijk, met te duchten gemeen gevaar voor goederen, levensgevaar of gevaar voor
 zwaar lichamelijk letsel. -/
+@[artikel "157"]
 def art157_vervuld (f : Art157_Feiten) : Bool :=
   f.brandOntploffingOfOverstroming && f.schuld == .opzet &&
     (f.gevolgen.teDuchten.gemeenGevaarGoederen || f.gevolgen.teDuchten.levensgevaar ||
       f.gevolgen.teDuchten.zwaarLetselGevaar)
 
 /-- Art. 158: door schuld, met werkelijk ontstaan gevaar of de dood als gevolg. -/
+@[artikel "158"]
 def art158_vervuld (f : Art157_Feiten) : Bool :=
   f.brandOntploffingOfOverstroming && f.schuld == .schuld &&
     (f.gevolgen.ontstaan.gemeenGevaarGoederen || f.gevolgen.ontstaan.levensgevaar ||
@@ -128,12 +132,14 @@ def Aantasting.storendeAantasting : Aantasting → Bool
   | _ => false
 
 /-- Art. 161bis: opzettelijke aantasting van een elektriciteitswerk. -/
+@[artikel "161bis"]
 def art161bis_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.elektriciteitswerk && f.aantasting.storendeAantasting && f.schuld == .opzet &&
     (f.gevolgen.stroomleveringVerhinderd || f.gevolgen.teDuchten.gemeenGevaarGoederen ||
       f.gevolgen.teDuchten.levensgevaar)
 
 /-- Art. 161ter: aantasting van een elektriciteitswerk door schuld. -/
+@[artikel "161ter"]
 def art161ter_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.elektriciteitswerk && f.aantasting.storendeAantasting && f.schuld == .schuld &&
     (f.gevolgen.stroomleveringVerhinderd || f.gevolgen.ontstaan.gemeenGevaarGoederen ||
@@ -141,12 +147,14 @@ def art161ter_vervuld (f : Aantastingsfeiten) : Bool :=
 
 /-- Art. 161sexies: opzettelijke aantasting van een geautomatiseerd werk of werk voor
 telecommunicatie. -/
+@[artikel "161sexies"]
 def art161sexies_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.geautomatiseerdOfTelecom && f.aantasting.storendeAantasting && f.schuld == .opzet &&
     (f.gevolgen.teDuchten.gemeenGevaarGoederen || f.gevolgen.teDuchten.gemeenGevaarDiensten ||
       f.gevolgen.teDuchten.levensgevaar)
 
 /-- Art. 161septies: dezelfde aantasting door schuld. -/
+@[artikel "161septies"]
 def art161septies_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.geautomatiseerdOfTelecom && f.aantasting.storendeAantasting && f.schuld == .schuld &&
     (f.gevolgen.telecommunicatieGestoord || f.gevolgen.ontstaan.gemeenGevaarGoederen ||
@@ -154,6 +162,7 @@ def art161septies_vervuld (f : Aantastingsfeiten) : Bool :=
 
 /-- De gedragingen van art. 162 en 163: een verkeerswerk aantasten, een openbare weg versperren of
 een veiligheidsmaatregel voor een van beide verijdelen. -/
+@[artikel "162", artikel "163"]
 def art162_163_gedraging (f : Aantastingsfeiten) : Bool :=
   match f.aantasting with
   | .vernielen | .beschadigen | .onbruikbaarMaken => f.object.werkOpenbaarVerkeer
@@ -162,15 +171,18 @@ def art162_163_gedraging (f : Aantastingsfeiten) : Bool :=
   | _ => false
 
 /-- Art. 162: opzettelijk, met te duchten gevaar voor de veiligheid van het verkeer. -/
+@[artikel "162"]
 def art162_vervuld (f : Aantastingsfeiten) : Bool :=
   art162_163_gedraging f && f.schuld == .opzet && f.gevolgen.teDuchten.verkeer
 
 /-- Art. 163: door schuld, waardoor het verkeer onveilig wordt of iemand overlijdt. -/
+@[artikel "163"]
 def art163_vervuld (f : Aantastingsfeiten) : Bool :=
   art162_163_gedraging f && f.schuld == .schuld && (f.gevolgen.ontstaan.verkeer || f.gevolgen.dood)
 
 /-- Art. 350: opzettelijk en wederrechtelijk vernielen, beschadigen, onbruikbaar maken of wegmaken
 van een goed (lid 1) of dier (lid 2) van een ander. Het doden van een dier (lid 2) is `vernielen`. -/
+@[artikel "350"]
 def art350_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.vanEenAnder && f.schuld == .opzet && f.wederrechtelijk &&
     match f.aantasting with
@@ -179,24 +191,29 @@ def art350_vervuld (f : Aantastingsfeiten) : Bool :=
 
 /-- De objecten van art. 351 en 351bis. "Voor zover ten algemenen nutte gebezigd" geldt niet voor
 goederen of werken van de landsverdediging. -/
+@[artikel "351"]
 def Object.art351_werk (o : Object) : Bool :=
   (o.algemeenNut && (o.spoorwegwerk || o.elektriciteitswerk || o.geautomatiseerdOfTelecom ||
     o.waterkeringLozingLeidingOfRiolering)) || o.landsverdediging
 
 /-- De gedragingen van art. 351 en 351bis. -/
+@[artikel "351"]
 def Aantasting.art351 : Aantasting → Bool
   | .vernielen | .beschadigen | .onbruikbaarMaken | .onklaarMaken | .wegmaken => true
   | _ => false
 
 /-- Art. 351: opzettelijke en wederrechtelijke aantasting van een werk van algemeen nut. -/
+@[artikel "351"]
 def art351_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.art351_werk && f.aantasting.art351 && f.schuld == .opzet && f.wederrechtelijk
 
 /-- Art. 351bis: dezelfde aantasting door schuld. -/
+@[artikel "351bis"]
 def art351bis_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.art351_werk && f.aantasting.art351 && f.schuld == .schuld
 
 /-- Art. 352: opzettelijke en wederrechtelijke aantasting van een gebouw of vaartuig van een ander. -/
+@[artikel "352"]
 def art352_vervuld (f : Aantastingsfeiten) : Bool :=
   f.object.gebouwOfVaartuig && f.object.vanEenAnder && f.schuld == .opzet && f.wederrechtelijk &&
     match f.aantasting with

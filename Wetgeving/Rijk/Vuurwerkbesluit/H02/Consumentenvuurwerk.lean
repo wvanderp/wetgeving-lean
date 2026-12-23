@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vuurwerkbesluit.H01.Begrippen
 
 /-!
@@ -41,6 +42,7 @@ def Moment.zondagOp (m : Moment) (d : Nat) : Bool :=
 /-- Art. 2.3.2 lid 2: de dagen waarop consumentenvuurwerk aan een particulier ter beschikking mag
 worden gesteld: 29, 30 en 31 december, maar niet op zondag; valt een van die dagen op zondag,
 dan ook 28 december. -/
+@[artikel "2.3.2" 2]
 def art2_3_2_lid2_verkoopdag (m : Moment) : Bool :=
   m.maand == 12 &&
     (([29, 30, 31].contains m.dag && !m.zondagOp m.dag) ||
@@ -61,34 +63,41 @@ structure Verkoop where
   deriving DecidableEq, Repr
 
 /-- Art. 2.3.2 met art. 2.3.7: verboden dag. -/
+@[artikel "2.3.2"]
 def art2_3_2_verboden (v : Verkoop) : Bool :=
   art1_1_1_consumentenvuurwerk v.artikel && !art1_1_1_fopEnScherts v.artikel &&
     !art2_3_2_lid2_verkoopdag v.moment
 
 /-- Art. 2.3.3 met art. 2.3.7: meer dan 25 kg per levering. -/
+@[artikel "2.3.3"]
 def art2_3_3_verboden (v : Verkoop) : Bool :=
   art1_1_1_consumentenvuurwerk v.artikel && !art1_1_1_fopEnScherts v.artikel &&
     decide (25000 < v.gewichtGram)
 
 /-- Art. 2.3.4: bedrijfsmatig buiten de verkoopruimte. -/
+@[artikel "2.3.4"]
 def art2_3_4_verboden (v : Verkoop) : Bool :=
   art1_1_1_consumentenvuurwerk v.artikel && v.bedrijfsmatig && !v.inVerkoopruimte
 
 /-- Art. 2.3.5: minimumleeftijd 12 (F1) of 16 jaar (F2). -/
+@[artikel "2.3.5"]
 def art2_3_5_minimumleeftijd : Categorie → Nat
   | .f1 => 12
   | _ => 16
 
+@[artikel "2.3.5"]
 def art2_3_5_verboden (v : Verkoop) : Bool :=
   art1_1_1_consumentenvuurwerk v.artikel &&
     decide (v.leeftijdKoper < art2_3_5_minimumleeftijd v.artikel.categorie)
 
 /-- Art. 2.3.5a met art. 2.3.7. -/
+@[artikel "2.3.5a"]
 def art2_3_5a_verboden (v : Verkoop) : Bool :=
   art1_1_1_consumentenvuurwerk v.artikel && !art1_1_1_fopEnScherts v.artikel &&
     !v.metBrilLontEnInstructies
 
 /-- Art. 2.3.2–2.3.5a: de verkoop aan een particulier is verboden. -/
+@[artikel "2.3.2"]
 def verkoopAanParticulier_verboden (v : Verkoop) : Bool :=
   art2_3_2_verboden v || art2_3_3_verboden v || art2_3_4_verboden v || art2_3_5_verboden v ||
     art2_3_5a_verboden v
@@ -96,6 +105,7 @@ def verkoopAanParticulier_verboden (v : Verkoop) : Bool :=
 /-! ## Afsteken -/
 
 /-- Art. 2.3.6: tussen 31 december 18.00 uur en 1 januari 02.00 uur. -/
+@[artikel "2.3.6"]
 def art2_3_6_tijdvak (m : Moment) : Bool :=
   (m.maand == 12 && m.dag == 31 && decide (18 * 60 ≤ m.minuut)) ||
     (m.maand == 1 && m.dag == 1 && decide (m.minuut < 2 * 60))
@@ -111,12 +121,14 @@ structure Afsteken where
 /-- Art. 2.3.6 is op de situatie van toepassing: vuurwerk, anders dan bedrijfsmatig, binnen de
 reikwijdte van het besluit, geen fop- en schertsvuurwerk (art. 2.3.7) en geen
 onderzoeksinstelling (art. 1.1.5). -/
+@[artikel "2.3.6"]
 def art2_3_6_vanToepassing (f : Afsteken) : Bool :=
   art1_1_3_vanToepassing f.artikel f.uitzondering && art1_1_1_vuurwerk f.artikel &&
     !f.gebruiker.bedrijfsmatig && !f.gebruiker.onderzoeksinstelling &&
     !art1_1_1_fopEnScherts f.artikel
 
 /-- **Art. 2.3.6**: verboden om buiten het tijdvak vuurwerk af te steken. -/
+@[artikel "2.3.6"]
 def art2_3_6_verboden (f : Afsteken) : Bool :=
   art2_3_6_vanToepassing f && !art2_3_6_tijdvak f.moment
 
@@ -124,18 +136,21 @@ def art2_3_6_verboden (f : Afsteken) : Bool :=
 bedoeld in artikel 2.3.6" en buiten een onderzoeksinstelling. Die situatie lezen we als:
 vuurwerk anders dan bedrijfsmatig tot ontbranding brengen. Art. 2.3.6 noemt alleen vuurwerk, dus
 voor theaterartikelen (T1, T2) geldt het vergunningvereiste ook buiten beroep of bedrijf. -/
+@[artikel "3B.1" 1]
 def art3B_1_lid1_vanToepassing (f : Afsteken) : Bool :=
   art1_1_3_vanToepassing f.artikel f.uitzondering &&
     (f.gebruiker.bedrijfsmatig || !art1_1_1_vuurwerk f.artikel) &&
     !f.gebruiker.onderzoeksinstelling
 
 /-- **Art. 3B.1 lid 1**: verboden zonder toepassingsvergunning. -/
+@[artikel "3B.1" 1]
 def art3B_1_lid1_verboden (f : Afsteken) : Bool :=
   art3B_1_lid1_vanToepassing f && !f.gebruiker.toepassingsvergunning
 
 /-- Art. 3B.1 lid 3 onder a met art. 3B.4 lid 1: een vergunninghouder heeft toestemming van
 gedeputeerde staten nodig, tenzij het om ten hoogste 200 kg consumentenvuurwerk of 20 kg
 theaterartikelen gaat; dan volstaat een melding. -/
+@[artikel "3B.4" 1]
 def art3B_4_lid1_meldingVolstaat (a : PyrotechnischArtikel) (gewichtKg : Nat) : Bool :=
   (art1A_1_3_lid3_b_theatergebruik a.categorie && decide (gewichtKg ≤ 20)) ||
     (art1_1_1_consumentenvuurwerk a && decide (gewichtKg ≤ 200))
@@ -151,6 +166,7 @@ def afsteken_voorziet (f : Afsteken) : Bool :=
 hebben. Toegestaan is ten hoogste 25 kg: in de verkoop- of afsteekperiode overal, daarbuiten op
 een plaats die niet voor het publiek toegankelijk is. (De onderdelen c–e en lid 4 betreffen
 professioneel gebruik, opslag en vervoer.) -/
+@[artikel "1.2.4" 1]
 def art1_2_4_consumentVerboden (a : PyrotechnischArtikel) (m : Moment) (gewichtGram : Nat)
     (publiekToegankelijk : Bool) : Bool :=
   art1_1_1_consumentenvuurwerk a && !art1_1_1_fopEnScherts a &&

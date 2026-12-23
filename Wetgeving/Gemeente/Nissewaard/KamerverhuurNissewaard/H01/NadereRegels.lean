@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -11,6 +12,7 @@ vraagt, zijn hier niet afzonderlijk uitgewerkt.
 namespace Wetgeving.KamerverhuurNissewaard
 
 /-- Art. 3: de looptijd. -/
+@[artikel "3"]
 def nadereRegels_looptijd : Looptijd := ⟨⟨2022, 7, 9⟩, none⟩
 
 /-- Hoe een aanvraag is gedaan. -/
@@ -26,6 +28,7 @@ structure Aanvraag where
   deriving DecidableEq, Repr
 
 /-- **Koppelpunt APV 2:37b lid 2**, art. 1 leden 2–4: de aanvraag voldoet. -/
+@[artikel "1"]
 def art1_voldoet (a : Aanvraag) : Bool :=
   a.doorEigenaar && a.formulierBijlageI && a.schriftelijkBijCollege && !a.elektronisch
 

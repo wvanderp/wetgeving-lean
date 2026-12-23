@@ -95,4 +95,9 @@ theorem opPeildatum : omvatApvVoorschrift .boaStaatsbosbeheer peildatum true = t
 theorem markt_alleenVTH (g : Groep) :
     g.belastMet .marktverordening = true ↔ g = .onbezoldigdTeamVTH := by cases g <;> decide
 
+/-! ## Nodig uit andere regelingen -/
+
+vereist RegelingDomeinlijstenBoa voor Groep.belastMet
+  omdat "het ROBT-besluit wijst aan voor heel Domein I"
+
 end Wetgeving.ToezichthoudersNissewaard

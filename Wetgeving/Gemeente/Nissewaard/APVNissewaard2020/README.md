@@ -1,0 +1,45 @@
+# Algemene plaatselijke verordening Nissewaard 2020
+
+CVDR639813, versie 8, geldend vanaf 9 februari 2024:
+[brontekst](https://lokaleregelgeving.overheid.nl/CVDR639813/8). De officiële XML staat in [bron](bron/), met
+per hoofdstuk een leesbare tekst in [bron/tekst](bron/tekst/).
+
+## Uitgewerkt
+
+Alle geldende artikelen hebben regels in Lean.
+
+| Hoofdstuk | Onderwerp | Bevindingen |
+|---|---|---|
+| [H1](H1/) | Algemene bepalingen | [bevindingen](H1/BEVINDINGEN.md) |
+| [H2](H2/) | Openbare orde, veiligheid en volksgezondheid | [bevindingen](H2/BEVINDINGEN.md) |
+| [H3](H3/) | Seksinrichtingen, sekswinkels, straatprostitutie e.d. | [bevindingen](H3/BEVINDINGEN.md) |
+| [H4](H4/) | Bescherming van het milieu en het natuurschoon en zorg voor het uiterlijk aanzien van de gemeente | [bevindingen](H4/BEVINDINGEN.md) |
+| [H5](H5/) | Andere onderwerpen betreffende de huishouding van de gemeente | [bevindingen](H5/BEVINDINGEN.md) |
+| [H6](H6/) | Straf-, overgangs- en slotbepalingen | [bevindingen](H6/BEVINDINGEN.md) |
+
+- `Bijlage1/`: de bebouwde kommen.
+- `Samenloop/`: wat andere wetten voor een APV-artikel betekenen, bijvoorbeeld wanneer de Omgevingswet al in een
+  situatie voorziet. Zie ook [Bevindingen bij de samenloop](BEVINDINGEN_SAMENLOOP.md).
+- `Onderzoek/`: welke lokale besluiten bij hoofdstuk 3, 4 en 5 zijn gezocht en gevonden.
+- [Verwijzingen](VERWIJZINGEN.md): welke regelingen de APV gebruikt, per artikel, met de gemaakte keuzes.
+- `H6/Gedragsnormen.lean` verzamelt alle verboden en plichten, zodat art. 6:1 rekent met de overtreding die elk
+  artikel zelf bepaalt.
+
+Twee artikelen dragen het nummer 2:38a. Het tweede heet in Lean `art2_38a_2_…` en in de tags `2:38a#2`.
+
+## Besluiten die niet zijn gevonden
+
+De APV verwijst naar besluiten die niet in CVDR of het Gemeenteblad zijn gevonden. De regel neemt ze dan als invoer.
+
+- Hoofdstuk 2: 2:6; 2:9; 2:10 lid 4 onder g en lid 5; 2:24 lid 4 (evenementenbeleid); 2:38a lid 2; 2:48a lid 2; 2:52;
+  2:73 lid 1; 2:74b; 2:74c.
+- Hoofdstuk 3: 3:2a; 3:3 lid 2; 3:4; 3:5 (maxima); 3:17 lid 2 onder d.
+- Hoofdstuk 4: 4:2 lid 2; 4:3 (formulier); 4:7; 4:10 lid 3; 4:11 lid 4; 4:13. Voor 4:19 is er pas een besluit vanaf
+  19 december 2025.
+- Hoofdstuk 5: 5:3; 5:6 lid 1 onder b; 5:8 lid 1; 5:10; 5:18 (formulier); 5:25; 5:32; 5:33; 5:36 lid 2. Voor 5:12 is er pas
+  een besluit vanaf november 2025.
+
+## Een nieuwe versie
+
+Zet de nieuwe XML in `bron/` en draai `python3 -I tools/bron_cvdr.py <pad naar de XML>`. Pas dan de regels aan. Bewijzen
+die breken, wijzen de verschoven verwijzingen aan.

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Europa.Dienstenrichtlijn.H01.Begrippen
 
 /-!
@@ -22,10 +23,12 @@ structure Toets where
 
 /-- Art. 9 lid 1: een vergunningstelsel is alleen toegestaan als het niet discrimineert,
 gerechtvaardigd is om een dwingende reden, en geen lichter middel volstaat. -/
+@[artikel "9" 1]
 def art9_lid1_toegestaan (t : Toets) : Bool :=
   !t.discriminerend && art4_8_dwingendeReden t.reden && !t.minderBeperkendMogelijk
 
 /-- Art. 10 lid 2: de eisen aan de criteria van een vergunningstelsel, a–g. -/
+@[artikel "10" 2]
 structure Criteria where
   nietDiscriminatoir : Bool
   reden : Reden
@@ -36,11 +39,13 @@ structure Criteria where
   transparantEnToegankelijk : Bool
   deriving DecidableEq, Repr
 
+@[artikel "10" 2]
 def art10_lid2_voldoet (c : Criteria) : Bool :=
   c.nietDiscriminatoir && art4_8_dwingendeReden c.reden && c.evenredig &&
     c.duidelijkEnOndubbelzinnig && c.objectief && c.voorafBekendgemaakt && c.transparantEnToegankelijk
 
 /-- Art. 11 lid 1: een vergunning mag voor bepaalde tijd gelden. -/
+@[artikel "11" 1]
 def art11_lid1_magTijdelijk (automatischVerlengd aantalBeperktOmDwingendeReden
     duurGerechtvaardigdOmDwingendeReden : Bool) : Bool :=
   automatischVerlengd || aantalBeperktOmDwingendeReden || duurGerechtvaardigdOmDwingendeReden
@@ -59,6 +64,7 @@ structure Verdeling where
 
 /-- Art. 12 lid 1 en 2. Bij andere schaarste, zoals een zelf gekozen maximum, geldt art. 12 naar de
 letter niet; dan is `true` geen oordeel over andere verdelingsregels. -/
+@[artikel "12"]
 def art12_voldoet (v : Verdeling) : Bool :=
   !v.natuurlijkeOfTechnischeSchaarste ||
     (v.onpartijdigEnTransparant && v.toereikendBekendgemaakt && v.passendeBeperkteDuur &&
@@ -66,11 +72,13 @@ def art12_voldoet (v : Verdeling) : Bool :=
 
 /-- Art. 13 lid 4: blijft een antwoord uit, dan geldt de vergunning als verleend, tenzij een andere
 regeling gerechtvaardigd is om een dwingende reden. -/
+@[artikel "13" 4]
 def art13_lid4_andereRegelingToegestaan (reden : Reden) (gerechtvaardigd : Bool) : Bool :=
   art4_8_dwingendeReden reden && gerechtvaardigd
 
 /-- Art. 15 lid 3: een eis van lid 2, zoals een kwantitatieve of territoriale beperking (lid 2 a), is
 alleen verenigbaar met de richtlijn als hij niet discrimineert, noodzakelijk en evenredig is. -/
+@[artikel "15" 3]
 def art15_lid3_verenigbaar (t : Toets) : Bool :=
   !t.discriminerend && art4_8_dwingendeReden t.reden && t.geschikt && !t.minderBeperkendMogelijk
 

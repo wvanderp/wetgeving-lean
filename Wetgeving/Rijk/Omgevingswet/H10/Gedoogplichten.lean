@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
 /-!
@@ -30,6 +31,7 @@ inductive Gedoogvoorwerp where
   deriving DecidableEq, Repr
 
 /-- Feiten voor art. 10.2. -/
+@[artikel "10.2"]
 structure Art10_2_Feiten where
   /-- Art. 10.1: de betrokkene heeft enig recht op de onroerende zaak. -/
   rechthebbende : Bool := true
@@ -49,6 +51,7 @@ structure Art10_2_Feiten where
 
 /-- Art. 10.2 lid 1 en 2: gedoogplicht van rechtswege. Onder c stelt niet de eis dat de
 beheerder het werk (laat) uitvoeren. -/
+@[artikel "10.2"]
 def art10_2_gedoogplicht (f : Art10_2_Feiten) : Bool :=
   f.rechthebbende && f.voorWegOfWaterstaatswerk &&
     ((match f.voorwerp with
@@ -74,6 +77,7 @@ structure Gedoogplichtbeschikking where
   deriving DecidableEq, Repr
 
 /-- Art. 10.11: de gedoogplicht *kon* worden opgelegd. -/
+@[artikel "10.11"]
 def art10_11_magOpleggen (b : Gedoogplichtbeschikking) : Bool :=
   b.gebruikNodig && b.geenOvereenstemming && b.belemmeringBeperkt && b.onteigeningNietGevorderd
 

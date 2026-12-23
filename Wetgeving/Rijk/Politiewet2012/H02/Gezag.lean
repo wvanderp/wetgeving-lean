@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Politiewet2012.H01.Politie
 
 /-!
@@ -19,17 +20,20 @@ inductive Gezag where
 
 /-- Art. 11 lid 1 en 12 lid 1: onder wiens gezag de politie staat (als geen wet afwijkt). Dit
 gezag kan ook de nodige aanwijzingen geven (lid 2). -/
+@[artikel "11", artikel "12"]
 def art11_12_gezag : Optreden → Gezag
   | .openbareOrde | .hulpverlening => .burgemeester
   | .strafrechtelijkeHandhaving | .dienstVanJustitie => .officierVanJustitie
 
 /-- De deelnemers aan het driehoeksoverleg die art. 13 lid 1 altijd vraagt. -/
+@[artikel "13"]
 inductive Art13_Deelnemer where
   | burgemeester | officierVanJustitie | hoofdTerritoriaalOnderdeel
   deriving DecidableEq, Repr
 
 /-- Art. 13 lid 1: overleg als bedoeld in art. 151b lid 2, 151c lid 3 en 154b lid 5
 Gemeentewet, als alle drie deelnemen. -/
+@[artikel "13" 1]
 def art13_driehoeksoverleg (aanwezig : List Art13_Deelnemer) : Bool :=
   [Art13_Deelnemer.burgemeester, .officierVanJustitie, .hoofdTerritoriaalOnderdeel].all
     aanwezig.contains

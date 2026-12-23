@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 
@@ -33,24 +34,29 @@ structure Aanwijzing where
   deriving DecidableEq, Repr
 
 /-- Versie 1, vervangen op 8 juni 2023. -/
+@[artikel "1"]
 def art1_versie1 : Aanwijzing :=
   ⟨[.spijkenisseCentrum, .akkersCentrum], ⟨⟨2019, 12, 28⟩, some ⟨2023, 6, 7⟩⟩⟩
 
 /-- Versie 2. Volgens CVDR is deze tekst op 19 september 2024 door een volgende versie
 vervangen; art. 2 noemt 31 december 2025 als laatste dag. -/
+@[artikel "1"]
 def art1_versie2 : Aanwijzing :=
   ⟨[.spijkenisseCentrum, .akkersCentrum, .metrostationHeemraadlaan],
     ⟨⟨2023, 6, 8⟩, some ⟨2024, 9, 18⟩⟩⟩
 
 /-- Art. 2: het besluit geldt tot en met 31 december 2025. -/
+@[artikel "2"]
 def art2_laatsteDag : Datum := ⟨2025, 12, 31⟩
 
 /-- Koppelpunt voor APV 2:77: is het gebied op datum `op` aangewezen voor cameratoezicht? -/
+@[artikel "1"]
 def art1_aangewezen (g : Gebied) (op : Datum) : Bool :=
   [art1_versie1, art1_versie2].any (fun a => a.looptijd.geldtOp op && a.gebieden.contains g)
 
 /-- De inzet is voor bepaalde duur (art. 151c lid 2 onder b Gemeentewet; `bepaaldeDuur` in
 APV 2:77): het besluit noemt een laatste dag. -/
+@[artikel "2"]
 def art2_bepaaldeDuur (a : Aanwijzing) : Bool :=
   a.looptijd.totEnMet.isSome && decide (a.looptijd.van.nr ≤ art2_laatsteDag.nr)
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Besluit van 27 november 1953 bij de Zondagswet, art. 1
 
@@ -13,6 +14,7 @@ Zondagswet) is vervallen; art. 3 regelt alleen de inwerkingtreding.
 namespace Wetgeving.BesluitArt4Lid4Zondagswet
 
 /-- Art. 1: de genoemde soorten bijeenkomsten. -/
+@[artikel "1"]
 inductive Soort where
   | toneelvoorstelling | filmvoorstelling | concert | andereOpenbareBijeenkomst
   deriving DecidableEq, Repr
@@ -34,6 +36,7 @@ ontwikkeling van het publiek ten doel hebben".
 **Interpretatie:** de bijzin na de komma geldt voor de hele opsomming, dus ook voor een toneel- of
 filmvoorstelling of concert. Het soort maakt dan niet uit, want "andere openbare bijeenkomsten"
 vangt elk ander soort op. -/
+@[artikel "1"]
 def art1_uitgezonderd (b : Bijeenkomst) : Bool :=
   b.inBeslotenRuimte && b.verheffingTenDoel
 

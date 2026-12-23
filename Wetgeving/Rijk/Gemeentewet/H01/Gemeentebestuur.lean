@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Gemeentewet, Titel II hoofdstuk I: algemene bepaling (art. 6)
 
@@ -9,6 +10,7 @@ BWB-repository), geldend op de peildatum 9 februari 2024.
 namespace Wetgeving.Gemeentewet
 
 /-- Art. 6: "In elke gemeente is een raad, een college en een burgemeester." -/
+@[artikel "6"]
 inductive Orgaan where
   | raad
   | college
@@ -16,6 +18,7 @@ inductive Orgaan where
   deriving DecidableEq, Repr
 
 /-- Art. 6: de drie organen van het gemeentebestuur, in de volgorde van de wet. -/
+@[artikel "6"]
 def art6_organen : List Orgaan := [.raad, .college, .burgemeester]
 
 /-- Art. 6 noemt elk orgaan precies één keer. -/

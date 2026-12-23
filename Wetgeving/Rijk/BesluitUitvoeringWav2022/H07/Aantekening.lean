@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 
 /-!
@@ -28,6 +29,7 @@ inductive Hoofdpersoon where
 
 /-- Art. 7.1–7.7, voor een houder van een vergunning van art. 14 Vw. `eerderVrijeArbeid`: art. 7.2;
 `zevenJaarZeevaartOfMijnbouw`: art. 7.3. -/
+@[artikel "7.1", artikel "7.2", artikel "7.3", artikel "7.4", artikel "7.5", artikel "7.6", artikel "7.7"]
 def art7_aantekening (b : Beperking) (hoofdpersoon : Hoofdpersoon)
     (eerderVrijeArbeid zevenJaarZeevaartOfMijnbouw : Bool) : Bool :=
   match b with

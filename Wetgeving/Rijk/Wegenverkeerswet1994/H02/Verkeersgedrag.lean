@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
 
 /-!
@@ -23,6 +24,7 @@ namespace Wetgeving.Wegenverkeerswet1994
 
 /-- In welke mate een gevolg intreedt. Art. 5 noemt beide graden: "wordt veroorzaakt of kan
 worden veroorzaakt", "wordt gehinderd of kan worden gehinderd". -/
+@[artikel "5"]
 inductive Art5_Mate where
   | geen
   | mogelijk
@@ -37,6 +39,7 @@ def Art5_Mate.minstensMogelijk : Art5_Mate → Bool
 /-- Een gedraging, met de plaats waar het gevaar of de hinder zich voordoet. De gedraging zelf
 hoeft niet op de weg plaats te vinden en de dader hoeft geen weggebruiker te zijn: art. 5
 richt zich tot "een ieder" (bijv. prikkeldraad boven een fietspad, APV 2:19). -/
+@[artikel "5"]
 structure Art5_Gedraging where
   /-- Waar het gevaar ontstaat of het verkeer wordt gehinderd. -/
   plaats : Wegvak
@@ -47,6 +50,7 @@ structure Art5_Gedraging where
 /-- Art. 5: "Het is een ieder verboden zich zodanig te gedragen dat gevaar op de weg wordt
 veroorzaakt of kan worden veroorzaakt of dat het verkeer op de weg wordt gehinderd of kan
 worden gehinderd." -/
+@[artikel "5"]
 def art5_verboden (g : Art5_Gedraging) : Bool :=
   art1_lid1_b_weg g.plaats && (g.gevaar.minstensMogelijk || g.hinderVoorHetVerkeer.minstensMogelijk)
 
@@ -63,6 +67,7 @@ theorem art5_alleenOpDeWeg (g : Art5_Gedraging) (h : art1_lid1_b_weg g.plaats = 
 /-! ## Art. 10: wedstrijden op de weg -/
 
 /-- Een rit met voertuigen. -/
+@[artikel "10"]
 structure Art10_Rit where
   plaats : Wegvak
   metVoertuigen : Bool := true
@@ -74,10 +79,12 @@ structure Art10_Rit where
 /-- Art. 10 lid 2: wedstrijd is "elk rijden met voertuigen ter vaststelling of vergelijking van
 prestaties hetzij van de deelnemers, hetzij van de voertuigen, hetzij van onderdelen daarvan,
 hetzij van bedrijfsstoffen". -/
+@[artikel "10" 2]
 def art10_lid2_wedstrijd (r : Art10_Rit) : Bool :=
   r.metVoertuigen && r.prestatievergelijking
 
 /-- De rol van een persoon bij een rit. -/
+@[artikel "10"]
 inductive Art10_Rol where
   /-- Houdt (organiseert) de wedstrijd. -/
   | houder
@@ -90,12 +97,14 @@ inductive Art10_Rol where
   deriving DecidableEq, Repr
 
 /-- Art. 10 lid 3: wie als deelnemer wordt beschouwd. -/
+@[artikel "10" 3]
 def art10_lid3_deelnemer : Art10_Rol → Bool
   | .bestuurder | .eigenaarDieLaatDeelnemen => true
   | _ => false
 
 /-- Art. 10 lid 1: "Het is verboden op de weg een wedstrijd met voertuigen te houden of daaraan
 deel te nemen." -/
+@[artikel "10" 1]
 def art10_lid1_verboden (r : Art10_Rit) (rol : Art10_Rol) : Bool :=
   art1_lid1_b_weg r.plaats && art10_lid2_wedstrijd r &&
     (rol == .houder || art10_lid3_deelnemer rol)
@@ -107,6 +116,7 @@ theorem art10_toeschouwer (r : Art10_Rit) : art10_lid1_verboden r .overig = fals
 /-! ## Art. 18: bevoegdheid tot verkeersbesluiten -/
 
 /-- De beheerder van de weg waarop het verkeersbesluit betrekking heeft. -/
+@[artikel "18"]
 inductive Art18_Wegbeheerder where
   | rijk
   | provincie
@@ -116,6 +126,7 @@ inductive Art18_Wegbeheerder where
   deriving DecidableEq, Repr
 
 /-- De organen die art. 18 lid 1 aanwijst. -/
+@[artikel "18"]
 inductive Art18_Orgaan where
   | minister
   | gedeputeerdeStaten
@@ -129,6 +140,7 @@ inductive Art18_Orgaan where
 waterschap (onder c) of burgemeester en wethouders (onder d) hebben de bevoegdheid bij besluit
 aan het dagelijks bestuur of een door hen ingestelde bestuurscommissie gegeven. Bij het Rijk
 en de provincie heeft `doorgegeven` geen betekenis. -/
+@[artikel "18" 1]
 def art18_lid1_bevoegd : Art18_Wegbeheerder → (doorgegeven : Bool) → Art18_Orgaan
   | .rijk, _ => .minister
   | .provincie, _ => .gedeputeerdeStaten
@@ -144,6 +156,7 @@ theorem art18_gemeentelijkeWeg :
 
 /-- Art. 18 lid 2: na overdracht van het beheer blijven de verkeersbesluiten van de
 oorspronkelijke beheerder van kracht totdat zij zijn vervangen. -/
+@[artikel "18" 2]
 def art18_lid2_vanKracht (besluitOorspronkelijkeBeheerder vervangen : Bool) : Bool :=
   besluitOorspronkelijkeBeheerder && !vervangen
 

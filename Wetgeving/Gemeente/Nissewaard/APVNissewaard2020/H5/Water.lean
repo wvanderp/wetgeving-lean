@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Afbakening
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Binnenvaartpolitiereglement
@@ -32,6 +33,7 @@ abbrev Vaarwater := Samenloop.Vaarwater
 /-! ## APV 5:24 Voorwerpen op, in of boven openbaar water -/
 
 /-- Feiten bij APV 5:24 lid 1 en 4. -/
+@[artikel "5:24"]
 structure Art5_24_Situatie where
   water : H1.Plaats
   /-- Een voorwerp op, in of boven het water plaatsen, aanbrengen of hebben. -/
@@ -54,6 +56,7 @@ structure Art5_24_Situatie where
 
 /-- APV 5:24 lid 4, tweede route: Wetboek van Strafrecht, Scheepvaartverkeerswet,
 Binnenvaartpolitiereglement of Telecommunicatiewet voorziet in de situatie. -/
+@[artikel "5:24" 4]
 def art5_24_lid4_voorzien (s : Art5_24_Situatie) : Bool :=
   s.strafrecht.voorziet || s.scheepvaart.any Wetgeving.Scheepvaartverkeerswet.art5_voorziet ||
     s.binnenvaart.any
@@ -61,10 +64,12 @@ def art5_24_lid4_voorzien (s : Art5_24_Situatie) : Bool :=
     s.kabelwerk.any Wetgeving.Telecommunicatiewet.art5_4_voorziet
 
 /-- APV 5:24 lid 4. -/
+@[artikel "5:24" 4]
 def art5_24_lid4_uitgezonderd (s : Art5_24_Situatie) : Bool :=
   s.beperkingengebied.regelsWaterstaatswerk || art5_24_lid4_voorzien s
 
 /-- APV 5:24 lid 1 en 4: overtreding. Er is geen ontheffing. -/
+@[artikel "5:24" 1]
 def art5_24_lid1_overtreding (s : Art5_24_Situatie) : Bool :=
   s.plaatsenAanbrengenOfHebben && !s.vaartuig && decide (H1.art1_1_openbaarWater s.water) &&
     s.gevaarOfBelemmering && !art5_24_lid4_uitgezonderd s
@@ -81,6 +86,7 @@ def voorbeeldWaterschapswater : Beperkingengebiedactiviteit :=
   { waterschapswater := some ⟨true, .voorwerp, false⟩ }
 
 /-- Een onveilige steiger in gemeentelijk openbaar water. -/
+@[artikel "5:24"]
 def art5_24_voorbeeldSteiger : Art5_24_Situatie :=
   { water := voorbeeldOpenbaarWater, gevaarOfBelemmering := true
     scheepvaart := some ⟨{ openVoorScheepvaart := true, beheerder := .gemeente }, false⟩
@@ -124,6 +130,7 @@ theorem art5_24_lid4_telecommunicatieverordening (s : Art5_24_Situatie)
   simp [art5_24_lid1_overtreding, art5_24_lid4_uitgezonderd, art5_24_lid4_voorzien, hs, h]
 
 /-- APV 5:24 lid 3: inhoud van de melding ("in ieder geval"). -/
+@[artikel "5:24" 3]
 structure Art5_24_Melding where
   naam : Option String
   adres : Option String
@@ -136,16 +143,19 @@ structure Art5_24_Melding where
   deriving Repr
 
 /-- APV 5:24 lid 3: de melding bevat de verplichte gegevens. -/
+@[artikel "5:24" 3]
 def art5_24_lid3_volledig (m : Art5_24_Melding) : Bool :=
   m.naam.isSome && m.adres.isSome && m.contactgegevens.isSome && m.beschrijving.isSome
 
 /-- APV 5:24 lid 2: een steiger, meerpaal of ander voorwerp met een permanent karakter wordt
 "uiterlijk twee weken tevoren" gemeld. **Interpretatie:** `meldingsdag + 14 ≤ plaatsingsdag`. De
 Algemene termijnenwet verlengt een teruggerekende termijn niet (art. 1 lid 2). -/
+@[artikel "5:24" 2]
 def art5_24_lid2_tijdig (m : Art5_24_Melding) (plaatsingsdag : Dag) : Bool :=
   decide (m.dag + weken 2 ≤ plaatsingsdag)
 
 /-- Een voorgenomen plaatsing op, in of boven water. -/
+@[artikel "5:24"]
 structure Art5_24_Plaatsing where
   water : H1.Plaats
   /-- Een steiger, een meerpaal of een ander voorwerp met een permanent karakter (open norm). -/
@@ -154,11 +164,13 @@ structure Art5_24_Plaatsing where
 
 /-- APV 5:24 lid 2: deze plaatsing moet worden gemeld. Lid 4 zondert alleen "het verbod" uit; de
 meldplicht geldt dus ook waar het verbod wijkt. -/
+@[artikel "5:24" 2]
 def art5_24_lid2_meldplichtig (p : Art5_24_Plaatsing) : Bool :=
   p.permanentKarakter && decide (H1.art1_1_openbaarWater p.water)
 
 /-- APV 5:24 lid 2 en 3: de plaatsing is niet meldplichtig, of tijdig en volledig bij het college
 gemeld. -/
+@[artikel "5:24"]
 def art5_24_meldplichtNageleefd (p : Art5_24_Plaatsing) (m : Option Art5_24_Melding) : Bool :=
   !art5_24_lid2_meldplichtig p || m.any fun m =>
     m.ontvanger == .college && art5_24_lid2_tijdig m p.dag && art5_24_lid3_volledig m
@@ -186,6 +198,7 @@ example :
 /-! ## APV 5:25 Ligplaats vaartuigen -/
 
 /-- Feiten bij APV 5:25. -/
+@[artikel "5:25"]
 structure Art5_25_Situatie where
   /-- Met een vaartuig een ligplaats innemen of hebben, of er een beschikbaar stellen. -/
   ligplaats : Bool := true
@@ -208,6 +221,7 @@ structure Art5_25_Situatie where
 /-- APV 5:25 lid 3, tweede route. Met "het overige bepaalde bij of krachtens de Omgevingswet" komt
 hier alleen het omgevingsplan in beeld: een planregel die voor deze plaats iets over de ligplaats
 bepaalt. De bruidsschat stelt op het water niets over ligplaatsen. -/
+@[artikel "5:25" 3]
 def art5_25_lid3_voorzien (s : Art5_25_Situatie) : Bool :=
   s.object.any Wetgeving.BesluitBouwwerkenLeefomgeving.vaartuig_voorziet ||
     planVoorzietOpWater s.plan s.dag s.locatie ||
@@ -215,17 +229,20 @@ def art5_25_lid3_voorzien (s : Art5_25_Situatie) : Bool :=
     s.binnenvaart.any Samenloop.art7_02_voorzietLigplaats
 
 /-- APV 5:25 lid 3. -/
+@[artikel "5:25" 3]
 def art5_25_lid3_uitgezonderd (s : Art5_25_Situatie) : Bool :=
   s.beperkingengebied.regelsWaterstaatswerk || art5_25_lid3_voorzien s
 
 /-- APV 5:25 lid 1 en 3: overtreding. Er is geen ontheffing. Een aanwijzingsbesluit is niet
 gevonden; de besluiten zijn invoer (`[]`: er is geen verbod). -/
+@[artikel "5:25" 1]
 def art5_25_lid1_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_25_Situatie) : Bool :=
   s.ligplaats && decide (H1.art1_1_openbaarWater s.water) &&
     aangewezenOp besluiten s.locatie s.dag && !art5_25_lid3_uitgezonderd s
 
 /-- APV 5:25 lid 2: het college kan nadere regels en beperkingen stellen voor ligplaatsen op
 **niet** aangewezen gedeelten. Zulke regels zijn niet gevonden. -/
+@[artikel "5:25" 2]
 def art5_25_lid2_nadereRegelsMogelijk (besluiten : List Aanwijzingsbesluit)
     (s : Art5_25_Situatie) : Bool :=
   s.ligplaats && decide (H1.art1_1_openbaarWater s.water) &&
@@ -242,6 +259,7 @@ inductive Ligplaatsregel where
   | beperkingNaarSoort | beperkingNaarAantal
 
 /-- APV 5:25 lid 2. -/
+@[artikel "5:25" 2]
 def art5_25_lid2_magRegelen (orgaan : Bestuursorgaan) (besluiten : List Aanwijzingsbesluit)
     (s : Art5_25_Situatie) (_regel : Ligplaatsregel) : Bool :=
   orgaan == .college && art5_25_lid2_nadereRegelsMogelijk besluiten s
@@ -252,6 +270,7 @@ inductive Ligplaatsaanwijzing where
   deriving DecidableEq, Repr
 
 /-- APV 5:25 lid 4. De aanwijzing richt zich tot de rechthebbende (APV 1:1) op het vaartuig. -/
+@[artikel "5:25" 4]
 def art5_25_lid4_magAanwijzen {Persoon Vaartuig : Type} [DecidableEq Persoon]
     [DecidableEq Vaartuig] (orgaan : Bestuursorgaan)
     (rechten : List (H1.Zeggenschap Persoon Vaartuig)) (persoon : Persoon) (vaartuig : Vaartuig)
@@ -260,6 +279,7 @@ def art5_25_lid4_magAanwijzen {Persoon Vaartuig : Type} [DecidableEq Persoon]
 
 /-- APV 5:25 lid 5: een rechthebbende op een vaartuig moet gegeven aanwijzingen opvolgen. De lijst
 bevat per aanwijzing van het college of die is opgevolgd. -/
+@[artikel "5:25" 5]
 def art5_25_lid5_overtreding {Persoon Vaartuig : Type} [DecidableEq Persoon] [DecidableEq Vaartuig]
     (rechten : List (H1.Zeggenschap Persoon Vaartuig)) (persoon : Persoon) (vaartuig : Vaartuig)
     (opgevolgd : List Bool) : Bool :=
@@ -280,6 +300,7 @@ theorem art5_25_wm_alleen_afval (s : Wetgeving.WetMilieubeheer.Situatie)
   Wetgeving.WetMilieubeheer.geenAfvalstof_voorzietNiet _ _ h
 
 /-- Een plezierjacht in een gemeentelijke haven. -/
+@[artikel "5:25"]
 def art5_25_voorbeeldJacht : Art5_25_Situatie :=
   { water := voorbeeldOpenbaarWater, locatie := "haven", dag := peildatum.nr, plan := {}
     binnenvaart := some { water := ⟨true, true, none⟩ } }
@@ -320,6 +341,7 @@ inductive GemeentelijkWaterwerk where
   deriving DecidableEq, Repr
 
 /-- Beschadiging in de termen van het Binnenvaartpolitiereglement. -/
+@[artikel "5:28"]
 structure Art5_28_Binnenvaart where
   water : Vaarwater
   /-- Door een schip, drijvend voorwerp of drijvende inrichting. -/
@@ -327,6 +349,7 @@ structure Art5_28_Binnenvaart where
   beschadigd : Samenloop.Beschadigd
 
 /-- Feiten bij APV 5:28. -/
+@[artikel "5:28"]
 structure Art5_28_Situatie where
   werk : Option GemeentelijkWaterwerk
   /-- Schade toebrengen aan, of de toestand veranderen van, het werk. -/
@@ -341,6 +364,7 @@ structure Art5_28_Situatie where
   beperkingengebied : Beperkingengebiedactiviteit := {}
 
 /-- APV 5:28 lid 2. -/
+@[artikel "5:28" 2]
 def art5_28_lid2_voorzien (s : Art5_28_Situatie) : Bool :=
   s.strafrecht.voorziet ||
     s.binnenvaart.any (fun b => Samenloop.art1_13_voorzietBeschadiging
@@ -348,10 +372,12 @@ def art5_28_lid2_voorzien (s : Art5_28_Situatie) : Bool :=
     s.beperkingengebied.provincialeRegels
 
 /-- APV 5:28 lid 1 en 2. Geen ontheffing. -/
+@[artikel "5:28"]
 def art5_28_overtreding (s : Art5_28_Situatie) : Bool :=
   s.werk.isSome && s.schadeOfVerandering && s.gemeentelijkBeheer && !art5_28_lid2_voorzien s
 
 /-- Schade aan een aanlegpaal van de gemeente, met de gegeven schuldvorm. -/
+@[artikel "5:28"]
 def art5_28_voorbeeldAanlegpaal (vorm : Wetgeving.WetboekVanStrafrecht.Schuld) :
     Art5_28_Situatie :=
   { werk := some .aanlegpaal
@@ -377,12 +403,14 @@ example :
 
 /-- APV 5:29: verboden een reddingsmiddel voor een ander doel te gebruiken of voor dadelijk
 gebruik ongeschikt te maken. -/
+@[artikel "5:29"]
 def art5_29_overtreding (reddingsmiddel anderDoel ongeschiktGemaakt : Bool) : Bool :=
   reddingsmiddel && (anderDoel || ongeschiktGemaakt)
 
 /-! ## APV 5:30 Veiligheid op het water -/
 
 /-- Feiten bij APV 5:30. -/
+@[artikel "5:30"]
 structure Art5_30_Situatie where
   water : H1.Plaats
   baderOfZwemmer : Bool := true
@@ -402,11 +430,13 @@ structure Art5_30_Situatie where
 /-- APV 5:30 lid 2. Het omgevingsplan telt mee, anders dan bij 5:20 en 5:24: dit lid gaat over elke
 "situatie" waarin krachtens de Omgevingswet is voorzien, niet alleen over beperkingengebieden. Zie
 `regelsRijkOfProvincie` voor de waterschapsverordening, die dit lid niet noemt. -/
+@[artikel "5:30" 2]
 def art5_30_lid2_voorzien (s : Art5_30_Situatie) : Bool :=
   s.binnenvaart.any (fun (w, f) => Samenloop.art8_08_voorziet w f) ||
     s.beperkingengebied.regelsRijkOfProvincie || planVoorzietOpWater s.plan s.dag s.locatie
 
 /-- APV 5:30 lid 1 en 2. -/
+@[artikel "5:30"]
 def art5_30_overtreding (s : Art5_30_Situatie) : Bool :=
   s.baderOfZwemmer && decide (H1.art1_1_openbaarWater s.water) && s.kanHinderOfGevaar &&
     !art5_30_lid2_voorzien s
@@ -444,6 +474,7 @@ inductive Vaartuighandeling where
   deriving DecidableEq, Repr
 
 /-- Feiten bij APV 5:31. Dat het om een vaartuig gaat, is een feit: de APV omschrijft het niet. -/
+@[artikel "5:31"]
 structure Art5_31_Situatie where
   /-- Het water waarin of (lid 2) waaraan het vaartuig ligt. -/
   water : H1.Plaats
@@ -459,17 +490,20 @@ structure Art5_31_Situatie where
   andersBevoegd : Bool := false
 
 /-- APV 5:31 lid 1: zonder redelijk doel aan of op een vaartuig in openbaar water. -/
+@[artikel "5:31" 1]
 def art5_31_lid1_overtreding (s : Art5_31_Situatie) : Bool :=
   decide (H1.art1_1_openbaarWater s.water) && s.inHetWater && s.handeling != .losmaken &&
     !s.redelijkDoel
 
 /-- APV 5:31 lid 2: bevoegd is in elk geval wie krachtens een recht zeggenschap over het vaartuig
 heeft (BW, zoals bij de rechthebbende van 1:1). Een vaartuig is een roerende zaak. -/
+@[artikel "5:31" 2]
 def art5_31_lid2_bevoegd (s : Art5_31_Situatie) : Bool :=
   s.andersBevoegd ||
     s.recht.any fun r => (Wetgeving.BurgerlijkWetboek.rechtsgrondVanZeggenschap r {}).isSome
 
 /-- APV 5:31 lid 2: onbevoegd losmaken van een vaartuig "in of aan een openbaar water". -/
+@[artikel "5:31" 2]
 def art5_31_lid2_overtreding (s : Art5_31_Situatie) : Bool :=
   decide (H1.art1_1_openbaarWater s.water) && s.handeling == .losmaken && !art5_31_lid2_bevoegd s
 

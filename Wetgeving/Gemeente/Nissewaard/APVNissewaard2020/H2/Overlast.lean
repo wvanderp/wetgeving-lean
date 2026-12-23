@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Beperkingengebied
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
@@ -55,6 +56,7 @@ def hoortBij (gesloten betreden : Opiumwet.Pand) : Bool :=
   betreden == gesloten || betreden == erfVan gesloten
 
 /-- De feiten bij 2:41. De besluiten gaan over het pand waar het om gaat. -/
+@[artikel "2:41"]
 structure Art2_41_Situatie where
   /-- Wat iemand betreedt. -/
   betreedt : Opiumwet.Pand
@@ -73,14 +75,17 @@ def omvat174a : Gemeentewet.Art174a_Object → Opiumwet.Pand → Bool
   | .erfBijWoningOfLokaal, p => p == .erfBijWoning || p == .erfBijLokaal false
 
 /-- APV 2:41 lid 1: het besluit van art. 174a Gemeentewet geldt op die dag voor dit pand. -/
+@[artikel "2:41" 1]
 def art2_41_lid1_gesloten (s : Art2_41_Situatie) : Bool :=
   s.sluiting174a.any fun b => b.geslotenOp s.dag && omvat174a b.object s.betreedt
 
 /-- APV 2:41 lid 2: hetzelfde voor een besluit krachtens art. 13b Opiumwet. -/
+@[artikel "2:41" 2]
 def art2_41_lid2_gesloten (s : Art2_41_Situatie) : Bool :=
   s.sluiting13b.any fun b => b.geslotenOp s.dag && hoortBij b.feiten.pand s.betreedt
 
 /-- APV 2:41 leden 1–3. -/
+@[artikel "2:41"]
 def art2_41_overtreding (s : Art2_41_Situatie) : Bool :=
   (art2_41_lid1_gesloten s || art2_41_lid2_gesloten s) && !s.dringendNoodzakelijk
 
@@ -144,6 +149,7 @@ structure Plaktoestemming where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:42 leden 1–3. -/
+@[artikel "2:42"]
 structure Art2_42_Situatie where
   plaats : H1.Plaats
   waarop : Plakplaats
@@ -165,19 +171,23 @@ def Art2_42_Situatie.bereik (s : Art2_42_Situatie) : Bool :=
     | .deelVanZaak zichtbaar => zichtbaar && BurgerlijkWetboek.art3_3_onroerend s.zaak
 
 /-- APV 2:42 lid 1: bekrassen of bekladden, zonder uitzondering voor toestemming. -/
+@[artikel "2:42" 1]
 def art2_42_lid1_verboden (s : Art2_42_Situatie) : Bool :=
   s.bereik && (s.handeling == .bekrassen || s.handeling == .bekladden)
 
 /-- APV 2:42 lid 2: schriftelijke toestemming van een rechthebbende (1:1). -/
+@[artikel "2:42" 2]
 def art2_42_lid2_toestemming (s : Art2_42_Situatie) : Bool :=
   s.toestemmingen.any fun t => t.schriftelijk && rechthebbendeOp t.recht s.zaak
 
 /-- APV 2:42 leden 2 en 3. -/
+@[artikel "2:42" 2]
 def art2_42_lid2_verboden (s : Art2_42_Situatie) : Bool :=
   s.bereik && (s.handeling == .geschriftAanbrengen || s.handeling == .verfAanbrengen) &&
     !art2_42_lid2_toestemming s && !s.wettelijkVoorschrift
 
 /-- APV 2:42 leden 1–3. -/
+@[artikel "2:42"]
 def art2_42_verboden (s : Art2_42_Situatie) : Bool :=
   art2_42_lid1_verboden s || art2_42_lid2_verboden s
 
@@ -203,6 +213,7 @@ theorem art2_42_lid1_ookMetToestemming (s : Art2_42_Situatie) (ts : List Plaktoe
     art2_42_lid1_verboden { s with toestemmingen := ts } = art2_42_lid1_verboden s := rfl
 
 /-- APV 2:42 lid 4: de houder van de toestemming en de vordering die hij krijgt. -/
+@[artikel "2:42" 4]
 structure Art2_42_Vordering where
   /-- Functie van degene die vordert (art. 141 Sv). -/
   functie : WetboekVanStrafvordering.Art141_Functie
@@ -212,6 +223,7 @@ structure Art2_42_Vordering where
   terstondTerInzage : Bool
 
 /-- APV 2:42 lid 4: niet nagekomen. Alleen een opsporingsambtenaar kan vorderen. -/
+@[artikel "2:42" 4]
 def art2_42_lid4_overtreding (v : Art2_42_Vordering) : Bool :=
   (WetboekVanStrafvordering.art141_opsporingsambtenaar v.functie ||
     v.boa.any (WetboekVanStrafvordering.art142_opsporingsbevoegd · ())) && !v.terstondTerInzage
@@ -234,11 +246,13 @@ structure Bordgebruik where
   deriving DecidableEq, Repr
 
 /-- APV 2:42 lid 5: het college wees dit bord aan (Aanwijzingsbesluit van 2018). -/
+@[artikel "2:42" 5]
 def art2_42_lid5_aangewezen (g : Bordgebruik) : Bool :=
   AanplakbordenNissewaard.art1_art2_aangewezen g.bord g.dag
 
 /-- APV 2:42 lid 6: handelsreclame (1:1) op een aangewezen aanplakbord. Wat op een bord hangt, is een
 openbare aanprijzing. -/
+@[artikel "2:42" 6]
 def art2_42_lid6_verboden (g : Bordgebruik) : Bool :=
   art2_42_lid5_aangewezen g &&
     decide (H1.art1_1_handelsreclame ⟨true, g.onderwerp, g.kennelijkCommercieel = true⟩)
@@ -254,6 +268,7 @@ example :
     art2_42_lid6_verboden ⟨⟨l, false⟩, peildatum, .goederen, true⟩ = false := by decide
 
 /-- Een nadere regel van het college. -/
+@[artikel "2:42"]
 structure Art2_42_NadereRegel where
   /-- Zij gaat over het aanbrengen van meningsuitingen en bekendmakingen. -/
   overAanbrengen : Bool
@@ -261,6 +276,7 @@ structure Art2_42_NadereRegel where
   deriving DecidableEq, Repr
 
 /-- APV 2:42 lid 7: nadere regels mogen niet over de inhoud gaan. -/
+@[artikel "2:42" 7]
 def art2_42_lid7_toegestaan (r : Art2_42_NadereRegel) : Bool := r.overAanbrengen && !r.betreftInhoud
 
 /-- De nadere regel in art. 3 van het Aanwijzingsbesluit (niet over andere uitingen heen plakken)
@@ -291,6 +307,7 @@ inductive Plakmateriaal where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:43: iemand vervoert iets of heeft het bij zich. -/
+@[artikel "2:43"]
 structure Art2_43_Situatie where
   plaats : H1.Plaats
   materiaal : Plakmateriaal
@@ -302,10 +319,12 @@ structure Art2_43_Situatie where
 
 /-- APV 2:43 lid 2, letterlijk: de uitzondering geldt al als het materiaal niet is gebruikt **of** niet
 is bestemd voor een handeling die 2:42 verbiedt. -/
+@[artikel "2:43" 2]
 def art2_43_lid2_uitgezonderd (s : Art2_43_Situatie) : Bool :=
   !s.gebruiktVoor.any art2_42_verboden || !s.bestemdVoor.any art2_42_verboden
 
 /-- APV 2:43: op een openbare plaats of openbaar water (1:1). -/
+@[artikel "2:43"]
 def art2_43_overtreding (s : Art2_43_Situatie) : Bool :=
   (decide (H1.art1_1_openbarePlaats s.plaats) || decide (H1.art1_1_openbaarWater s.plaats)) &&
     s.materiaal != .anders && !art2_43_lid2_uitgezonderd s
@@ -338,6 +357,7 @@ inductive Inbraakdoel where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:44. -/
+@[artikel "2:44"]
 structure Art2_44_Situatie where
   plaats : H1.Plaats
   /-- Het is een inbrekerswerktuig (de APV omschrijft dat niet). -/
@@ -347,6 +367,7 @@ structure Art2_44_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:44, met de uitzondering letterlijk ("niet zijn gebruikt of niet zijn bestemd"). -/
+@[artikel "2:44"]
 def art2_44_overtreding (s : Art2_44_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && s.inbrekerswerktuig &&
     !(s.gebruiktVoor.isNone || s.bestemdVoor.isNone)
@@ -372,6 +393,7 @@ def NabijeWinkel.open? (w : NabijeWinkel) (d : Dag) (minuut : Nat) : Bool :=
   w.opening.bevat minuut && !WinkeltijdenNissewaard.winkelGesloten w.winkel d minuut
 
 /-- De feiten bij 2:44a. -/
+@[artikel "2:44a"]
 structure Art2_44a_Situatie where
   plaats : H1.Plaats
   dag : Dag
@@ -385,6 +407,7 @@ structure Art2_44a_Situatie where
   redelijkerwijsAndereBestemming : Bool := false
 
 /-- APV 2:44a. -/
+@[artikel "2:44a"]
 def art2_44a_overtreding (s : Art2_44a_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && s.winkels.any (·.open? s.dag s.minuut) &&
     s.geprepareerd && !s.redelijkerwijsAndereBestemming
@@ -412,6 +435,7 @@ inductive Opdrachtgever where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:45. -/
+@[artikel "2:45"]
 structure Art2_45_Situatie where
   terrein : Groen
   onderhoudDoorGemeente : Bool
@@ -425,6 +449,7 @@ structure Art2_45_Situatie where
 
 /-- APV 2:45. "Of buiten de daarin gelegen wegen of paden" lezen we als beperking van het verbod: op de
 paden mag men lopen. -/
+@[artikel "2:45"]
 def art2_45_overtreding (s : Art2_45_Situatie) : Bool :=
   s.terrein != .anders && s.onderhoudDoorGemeente && !s.opWegOfPad &&
     !s.ontheffing.any (·.geldtOp s.dag) &&
@@ -440,6 +465,7 @@ example :
 /-! ## 2:46 Rijden over bermen -/
 
 /-- De feiten bij 2:46. -/
+@[artikel "2:46"]
 structure Art2_46_Situatie where
   voertuig : H1.Vervoermiddel
   rubberbanden : Bool
@@ -454,6 +480,7 @@ structure Art2_46_Situatie where
 
 /-- APV 2:46: een voertuig (1:1) zonder rubberbanden op de berm, glooiing of zijkant van een weg
 (1:1). -/
+@[artikel "2:46"]
 def art2_46_overtreding (s : Art2_46_Situatie) : Bool :=
   decide (H1.art1_1_voertuig s.voertuig) && !s.rubberbanden &&
     decide (H1.art1_1_weg s.plaats) && s.plaats.wegvak.onderdeel == some .bermOfZijkant &&
@@ -494,6 +521,7 @@ def Klimobject.genoemd : Klimobject → Bool
 
 /-- De feiten bij 2:47. De velden vanaf `baldadigheid` zijn de feiten van de strafbepalingen die lid 2
 noemt. -/
+@[artikel "2:47"]
 structure Art2_47_Situatie where
   plaats : H1.Plaats
   /-- Lid 1 a. -/
@@ -530,6 +558,7 @@ def Art2_47_Situatie.sr426bis (s : Art2_47_Situatie) : WetboekVanStrafrecht.Art4
     blijftOpdringen := s.blijftOpdringen, blijftHinderlijkVolgen := s.blijftHinderlijkVolgen }
 
 /-- APV 2:47 lid 2: art. 424, 426bis of 431 Sr of art. 5 Wvw 1994 voorziet in de situatie. -/
+@[artikel "2:47" 2]
 def art2_47_lid2_voorzien (s : Art2_47_Situatie) : Bool :=
   WetboekVanStrafrecht.art424_lid1_vervuld s.sr424 ||
     WetboekVanStrafrecht.art426bis_vervuld s.sr426bis ||
@@ -538,6 +567,7 @@ def art2_47_lid2_voorzien (s : Art2_47_Situatie) : Bool :=
       { plaats := s.plaats.wegvak, gevaar := s.wegGevaar, hinderVoorHetVerkeer := s.wegHinder }
 
 /-- APV 2:47. -/
+@[artikel "2:47"]
 def art2_47_overtreding (s : Art2_47_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) &&
     (s.klimtOfBevindtZichOp.any Klimobject.genoemd || s.onnodigeHinder) && !art2_47_lid2_voorzien s
@@ -564,6 +594,7 @@ example :
 /-! ## 2:48 Verboden drankgebruik -/
 
 /-- De feiten bij 2:48. -/
+@[artikel "2:48"]
 structure Art2_48_Situatie where
   leeftijd : Nat
   plaats : H1.Plaats
@@ -583,11 +614,13 @@ structure Art2_48_Situatie where
 
 /-- APV 2:48 lid 2 a: een terras bij een horecabedrijf. De APV noemt de Drank- en Horecawet; die heet
 sinds 1 juli 2021 Alcoholwet. -/
+@[artikel "2:48" 2]
 def art2_48_lid2a_terras (s : Art2_48_Situatie) : Bool :=
   s.terras.any fun (terras, hoofd) => Alcoholwet.terrasBijHorecabedrijf terras hoofd
 
 /-- APV 2:48. Het college heeft de gebieden aangewezen in het Aanwijzingsbesluit gebieden verboden
 drankgebruik Nissewaard 2022. -/
+@[artikel "2:48"]
 def art2_48_overtreding (s : Art2_48_Situatie) : Bool :=
   decide (18 ≤ s.leeftijd) && decide (H1.art1_1_openbarePlaats s.plaats) &&
     DrankgebruikNissewaard.art1_aangewezen s.gebied (Kalender.datumVan s.dag) &&
@@ -637,6 +670,7 @@ inductive Lachgasgedraging where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:48a. -/
+@[artikel "2:48a"]
 structure Art2_48a_Situatie where
   plaats : H1.Plaats
   locatie : Locatie
@@ -659,10 +693,12 @@ structure Lachgasbesluit where
   deriving DecidableEq, Repr
 
 /-- APV 2:48a lid 1. -/
+@[artikel "2:48a" 1]
 def art2_48a_lid1_verboden (s : Art2_48a_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && s.recreatief && s.hinder
 
 /-- APV 2:48a leden 2 en 3. Er is geen aanwijzingsbesluit gevonden; `besluiten` is invoer. -/
+@[artikel "2:48a" 2]
 def art2_48a_lid2_verboden (besluiten : List Lachgasbesluit) (s : Art2_48a_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && s.recreatief &&
     besluiten.any fun b =>
@@ -670,6 +706,7 @@ def art2_48a_lid2_verboden (besluiten : List Lachgasbesluit) (s : Art2_48a_Situa
         b.tijden.all (·.any (·.bevat s.minuut))
 
 /-- APV 2:48a. -/
+@[artikel "2:48a"]
 def art2_48a_overtreding (besluiten : List Lachgasbesluit) (s : Art2_48a_Situatie) : Bool :=
   art2_48a_lid1_verboden s || art2_48a_lid2_verboden besluiten s
 
@@ -708,6 +745,7 @@ inductive Gebouwsoort where
   deriving DecidableEq, Repr
 
 /-- De gedragingen van 2:49. -/
+@[artikel "2:49"]
 inductive Art2_49_Gedraging where
   /-- Lid 1 a: zich ophouden in een portiek of poort. -/
   | inPortiekOfPoort
@@ -717,6 +755,7 @@ inductive Art2_49_Gedraging where
   | gemeenschappelijkeRuimte (gebouw : H1.Bouwsel) (soort : Gebouwsoort) (bewonerOfGebruiker : Bool)
 
 /-- APV 2:49. Of een doel redelijk is, is een open norm. "Gebouw" volgt 1:1. -/
+@[artikel "2:49"]
 def art2_49_overtreding (g : Art2_49_Gedraging) (redelijkDoel : Bool) : Bool :=
   !redelijkDoel &&
     match g with
@@ -747,6 +786,7 @@ def PubliekeRuimte.toegankelijk : PubliekeRuimte → Bool
   | _ => true
 
 /-- De feiten bij 2:50; alle vier zijn open normen of feiten van de zaak. -/
+@[artikel "2:50"]
 structure Art2_50_Situatie where
   ruimte : PubliekeRuimte
   /-- Hij houdt zich op een voor anderen hinderlijke wijze op. -/
@@ -758,6 +798,7 @@ structure Art2_50_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:50. Redelijk doel en hinder horen alleen bij het ophouden. -/
+@[artikel "2:50"]
 def art2_50_overtreding (s : Art2_50_Situatie) : Bool :=
   s.ruimte.toegankelijk &&
     ((s.hinderlijkOphouden && !s.redelijkDoel) || s.verontreinigen || s.anderDoelDanBestemming)
@@ -771,6 +812,7 @@ example :
 /-! ## 2:50a Messen en andere voorwerpen als wapen -/
 
 /-- De feiten bij 2:50a. -/
+@[artikel "2:50a"]
 structure Art2_50a_Situatie where
   plaats : H1.Plaats
   /-- Lid 1: het gebouw waarin hij is, en of dat voor publiek toegankelijk is. -/
@@ -786,6 +828,7 @@ structure Art2_50a_Situatie where
 
 /-- APV 2:50a leden 1–3. De Wet wapens en munitie voorziet erin als het voorwerp een wapen in de zin
 van haar art. 2 is. -/
+@[artikel "2:50a"]
 def art2_50a_overtreding (s : Art2_50a_Situatie) : Bool :=
   (decide (H1.art1_1_openbarePlaats s.plaats) ||
       s.gebouw.any fun (b, toegankelijk) => decide (H1.art1_1_gebouw b) && toegankelijk) &&
@@ -822,6 +865,7 @@ inductive Stalplaats where
   | elders
 
 /-- De feiten bij 2:51. -/
+@[artikel "2:51"]
 structure Art2_51_Situatie where
   plaats : H1.Plaats
   vervoermiddel : H1.Vervoermiddel
@@ -831,6 +875,7 @@ structure Art2_51_Situatie where
   ingangVersperd : Bool := false
 
 /-- APV 2:51. -/
+@[artikel "2:51"]
 def art2_51_overtreding (s : Art2_51_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) && fietsOfBromfiets s.vervoermiddel &&
     (match s.stalplaats with
@@ -864,6 +909,7 @@ structure Fietsverbodbesluit where
   deriving DecidableEq, Repr
 
 /-- De feiten bij 2:52. -/
+@[artikel "2:52"]
 structure Art2_52_Situatie where
   vervoermiddel : H1.Vervoermiddel
   locatie : Locatie
@@ -876,6 +922,7 @@ structure Art2_52_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:52. Er is geen aanwijzingsbesluit gevonden; `besluiten` is invoer. -/
+@[artikel "2:52"]
 def art2_52_overtreding (besluiten : List Fietsverbodbesluit) (s : Art2_52_Situatie) : Bool :=
   fietsOfBromfiets s.vervoermiddel && s.gebeurtenis.isSome && s.trektPubliek && s.kenbaar &&
     besluiten.any fun b =>
@@ -912,6 +959,7 @@ def Verblijf.genoemd : Verblijf → Bool
   | .elders => false
 
 /-- De feiten bij 2:53. -/
+@[artikel "2:53"]
 structure Art2_53_Situatie where
   verblijf : Verblijf
   /-- Lid 1: zich in de nabijheid van de persoon ophouden (open norm). -/
@@ -924,6 +972,7 @@ structure Art2_53_Situatie where
   bespiedtMetInstrument : Bool := false
 
 /-- APV 2:53 leden 1 en 2. -/
+@[artikel "2:53"]
 def art2_53_overtreding (s : Art2_53_Situatie) : Bool :=
   ((s.nabijPersoon || (s.nabijVerblijf && s.verblijf.genoemd)) && s.kennelijkeBedoeling) ||
     (s.bespiedtMetInstrument && s.verblijf.genoemd)

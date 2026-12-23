@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
@@ -250,6 +251,7 @@ def Markt.snuffelmarktZonderLid2b (m : Markt) : Bool :=
     (m.hoofdzakelijkTweedehands || m.hoofdzakelijkDiensten) && !m.opGemeentewetMarkt
 
 /-- Voorbeeld: een rommelmarkt in een sporthal. -/
+@[artikel "5:22"]
 def art5_22_voorbeeldSporthal : Markt :=
   { bouwsel := H1.voorbeeldSchuur, hoofdzakelijkTweedehands := true }
 

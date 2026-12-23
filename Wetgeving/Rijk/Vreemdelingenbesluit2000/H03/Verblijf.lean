@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 
 /-!
@@ -14,9 +15,11 @@ namespace Wetgeving.Vreemdelingenbesluit2000
 
 /-- Art. 3.1 lid 1: een reguliere aanvraag, of een verlenging of wijziging, schort de uitzetting op,
 behalve naar het voorlopig oordeel van de minister in de gevallen a en b. -/
+@[artikel "3.1" 1]
 def art3_1_lid1_achterwege (herhaaldeAanvraag gevaar : Bool) : Bool := !(herhaaldeAanvraag || gevaar)
 
 /-- Art. 3.1 lid 2: de uitzonderingen a–e bij een eerste of volgende asielaanvraag. -/
+@[artikel "3.1" 2]
 structure Asieluitzonderingen where
   a_opvolgendNaAfwijzingOpvolgende : Bool := false
   b_eerderNietInBehandeling : Bool := false
@@ -28,6 +31,7 @@ structure Asieluitzonderingen where
 /-- Art. 3.1 lid 2 en 3: een asielaanvraag schort de uitzetting op, tenzij een uitzondering geldt;
 de uitzonderingen gelden niet bij strijd met het Vluchtelingenverdrag, Unierecht, het EVRM of het
 Antifolterverdrag. -/
+@[artikel "3.1" 2]
 def art3_1_lid2_3_achterwege (u : Asieluitzonderingen) (verdragsschendingBijUitzetting : Bool) : Bool :=
   verdragsschendingBijUitzetting ||
     !(u.a_opvolgendNaAfwijzingOpvolgende || u.b_eerderNietInBehandeling ||
@@ -35,6 +39,7 @@ def art3_1_lid2_3_achterwege (u : Asieluitzonderingen) (verdragsschendingBijUitz
 
 /-- Art. 3.3 lid 1: de groepen. Waar het besluit de duur aan het visum of de reis overlaat, is die
 invoer. -/
+@[artikel "3.3" 1]
 inductive Groep where
   /-- a: doorreis, met de noodzakelijke reistijd in dagen. -/
   | doorreis (noodzakelijkeDagen : Nat)
@@ -59,6 +64,7 @@ inductive Groep where
   deriving DecidableEq, Repr
 
 /-- Art. 3.3 lid 1, 4 en 5: de vrije termijn in dagen. -/
+@[artikel "3.3"]
 def art3_3_dagen : Groep → Nat
   | .doorreis n | .reisvisum n | .mvv n => n
   | .kortVerblijf verlengd | .schengentitel verlengd => if verlengd then 180 else 90
@@ -75,6 +81,7 @@ theorem art3_3_lid5_bovenWettelijkMaximum : 180 < art3_3_dagen .studentMobilitei
 achtste dag nadat blijkt dat de vreemdeling langer wil blijven. `voornemen` telt de dagen sinds
 inreis tot die omstandigheden (0 op de dag van inreis). De achtste dag daarna hoort nog bij de
 termijn en is, met de dag van inreis als eerste dag, dag `n + 9`. -/
+@[artikel "3.3" 2]
 def art3_3_lid2_3_dagen (g : Groep) (voornemen : Option Nat) : Nat :=
   match g, voornemen with
   | .reisvisum _, some n | .kortVerblijf _, some n => min (art3_3_dagen g) (n + 9)

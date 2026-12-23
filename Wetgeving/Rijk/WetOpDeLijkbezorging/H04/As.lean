@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wet op de lijkbezorging, art. 58–60, 66, 66a, 66b en 81: as en verstrooiing
 
@@ -40,6 +41,7 @@ structure Terrein where
   deriving DecidableEq, Repr
 
 /-- **Koppelpunt APV 5:35** (`permanentBestemdTerrein`): art. 66b, met de vergunning. -/
+@[artikel "66b"]
 def art66b_permanentTerrein (t : Terrein) : Bool := t.bestemdPermanent && t.vergunning
 
 /-- **Koppelpunt APV 5:35** (`verstrooitAsVolgensWet`): as als bedoeld in de wet. Ook de anders geborgen
@@ -47,6 +49,7 @@ as van art. 58 lid 3 is as in de zin van de wet. -/
 def asVolgensWet (a : As) : Bool := a.menselijkLijk
 
 /-- Art. 66a: de verstrooiing van as uit een asbus is toegestaan. -/
+@[artikel "66a"]
 def art66a_toegestaan (v : Verstrooier) (t : Terrein) : Bool :=
   match v with
   | .zorgdragendeNabestaande => true
@@ -55,6 +58,7 @@ def art66a_toegestaan (v : Verstrooier) (t : Terrein) : Bool :=
 
 /-- Art. 66a regelt alleen "de as in een asbus". Voor anders geborgen as (art. 58 lid 3) stelt de wet
 geen regels over het verstrooien. -/
+@[artikel "66a"]
 def art66a_overtreding (a : As) (v : Verstrooier) (t : Terrein) : Bool :=
   asVolgensWet a && a.berging == .asbus && !art66a_toegestaan v t
 
@@ -75,6 +79,7 @@ def zorgdragendeNabestaande (nabestaande asbusTerBeschikkingOfUitBuitenland : Bo
 
 /-- Art. 59 lid 1 en 60 lid 2: de asbus wordt minstens een maand bewaard, behalve met ontheffing van de
 officier van justitie (art. 59 lid 4). `maandVerstreken` telt vanaf het bergen, of vanaf de invoer. -/
+@[artikel "59", artikel "60"]
 def art59_60_magBestemmen (maandVerstreken ontheffingOvj : Bool) : Bool :=
   maandVerstreken || ontheffingOvj
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Gemeenschappelijk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
 import Bronnen.CollecteroosterCBF.Bron
@@ -19,6 +20,7 @@ namespace Wetgeving.APVNissewaard2020.H5
 open Wetgeving.APVNissewaard2020
 
 /-- Feiten over een inzameling of werving. -/
+@[artikel "5:13"]
 structure Art5_13_Inzameling where
   /-- Lid 1/2: een openbare inzameling, een intekenlijst daarvoor, openbare leden- of
   donateurswerving, of het openbaar aanvaarden van geld of goederen bij het aanbieden van
@@ -49,11 +51,13 @@ structure Art5_13_Inzameling where
   deriving Repr
 
 /-- APV 5:13 lid 1 en 2: valt de activiteit onder de vergunningplicht? -/
+@[artikel "5:13" 1]
 def art5_13_lid1_vergunningplichtig (i : Art5_13_Inzameling) : Bool :=
   i.inzamelingOfWerving && i.liefdadigDoel
 
 /-- APV 5:13 lid 3 onder c: "minimaal 10 dagen vooraf gemeld". **Interpretatie:** tussen de
 meldingsdag en de inzameldag zitten ten minste 10 dagen (`meldingsdag + 10 ≤ inzameldag`). -/
+@[artikel "5:13" 3]
 def art5_13_lid3c_tijdigGemeld (i : Art5_13_Inzameling) : Bool :=
   match i.meldingsdag with
   | some d => decide (d + 10 ≤ i.inzameldag)
@@ -61,6 +65,7 @@ def art5_13_lid3c_tijdigGemeld (i : Art5_13_Inzameling) : Bool :=
 
 /-- APV 5:13 lid 3 onder b: de instelling zamelt in tijdens de periode die het CBF haar op het
 landelijke collecterooster heeft toegewezen. -/
+@[artikel "5:13" 3]
 def art5_13_lid3b_cbf (i : Art5_13_Inzameling) : Bool :=
   i.geldOfGoederen &&
     Bronnen.CollecteroosterCBF.toegewezen i.instelling (Wetgeving.Kalender.datumVan i.inzameldag)
@@ -68,43 +73,52 @@ def art5_13_lid3b_cbf (i : Art5_13_Inzameling) : Bool :=
 /-- APV 5:13 lid 3 onder c: een collectevrije periode, dus zonder landelijke collecte op het
 CBF-rooster. Alleen het rooster van 2024 is uitgewerkt; daarbuiten is de vrijstelling hier niet
 vast te stellen en geldt zij niet. -/
+@[artikel "5:13" 3]
 def art5_13_lid3c_collectevrij (i : Art5_13_Inzameling) : Bool :=
   Bronnen.CollecteroosterCBF.collectevrij (Wetgeving.Kalender.datumVan i.inzameldag) == some true
 
 /-- APV 5:13 lid 3 onder c, zonder de melding: een vereniging of stichting (BW Boek 2) met
 statutaire
 zetel in Nissewaard en een doel van algemeen belang, in een collectevrije periode. -/
+@[artikel "5:13" 3]
 def art5_13_lid3c_lokaal (i : Art5_13_Inzameling) : Bool :=
   i.geldOfGoederen && i.activiteitenVolgenDoel && art5_13_lid3c_collectevrij i &&
     i.organisatie.any (Wetgeving.BurgerlijkWetboek.statutairAlgemeenBelangIn "Nissewaard"
       fun _ => i.doelAlgemeenBelang)
 
 /-- APV 5:13 lid 3: vrijgestelde inzamelingen. -/
+@[artikel "5:13" 3]
 def art5_13_lid3_vrijgesteld (i : Art5_13_Inzameling) : Bool :=
   i.beslotenKring || art5_13_lid3b_cbf i || (art5_13_lid3c_lokaal i && art5_13_lid3c_tijdigGemeld i)
 
 /-- APV 5:13 lid 1–3: overtreding van de vergunningplicht. -/
+@[artikel "5:13"]
 def art5_13_overtreding (i : Art5_13_Inzameling) : Bool :=
   art5_13_lid1_vergunningplichtig i && !art5_13_lid3_vrijgesteld i && !i.vergunning
 
 /-- APV 5:13 lid 1. -/
+@[artikel "5:13" 1]
 def art5_13_lid1_vergunningorgaan : Bestuursorgaan := .college
 
 /-- APV 5:13 lid 4 onder a: inzameling "van maandag tot en met zaterdag van 9:00 uur tot 21:00
 uur" (halfopen `[09.00, 21.00)`). -/
+@[artikel "5:13" 4]
 def art5_13_lid4a_toegestaneTijd (t : Moment) : Bool :=
   decide (t.weekdag ≠ .zondag) && decide (tussen (hm 9 0) (hm 21 0) t.minuut)
 
 /-- APV 5:13 lid 4 onder c: "collectanten hebben de minimale leeftijd van 14 jaar". -/
+@[artikel "5:13" 4]
 def art5_13_lid4c_leeftijdOk (leeftijd : Nat) : Bool :=
   decide (14 ≤ leeftijd)
 
 /-- APV 5:13 lid 4 onder f: "het inzamelmiddel mag niet eerder buitengezet worden dan op de dag
 van inzameling". -/
+@[artikel "5:13" 4]
 def art5_13_lid4f_buitenzettenOk (buitenzetdag inzameldag : Dag) : Bool :=
   decide (inzameldag ≤ buitenzetdag)
 
 /-- De feitelijke uitvoering van een inzameling, voor de toetsing aan lid 4. -/
+@[artikel "5:13"]
 structure Art5_13_Uitvoering where
   moment : Moment
   /-- Leeftijden van de collectanten. -/
@@ -125,10 +139,12 @@ structure Art5_13_Uitvoering where
 
 /-- APV 5:13 lid 4 onder g. Werkelijk gemaakte schoonmaakkosten voor vervuiling
 door de inzameling (in centen) worden verhaald. -/
+@[artikel "5:13" 4]
 def art5_13_lid4g_teVerhalenKosten (vervuilingDoorInzameling : Bool) (kostenCent : Nat) : Nat :=
   if vervuilingDoorInzameling then kostenCent else 0
 
 /-- APV 5:13 lid 4: voldoet de uitvoering aan de algemene regels? -/
+@[artikel "5:13" 4]
 def art5_13_lid4_naleving (u : Art5_13_Uitvoering) : Bool :=
   art5_13_lid4a_toegestaneTijd u.moment && u.legitimatie &&
     u.leeftijden.all art5_13_lid4c_leeftijdOk &&
@@ -138,6 +154,7 @@ def art5_13_lid4_naleving (u : Art5_13_Uitvoering) : Bool :=
     u.aanwijzingenOpgevolgd
 
 /-- APV 5:13 lid 5: § 4.1.3.3 Awb **niet** van toepassing op de vergunning. -/
+@[artikel "5:13" 5]
 def art5_13_lid5_fictie : H1.LexSilentio := { artikel := .nietVanToepassing }
 
 /-! ## Stellingen -/
@@ -168,6 +185,7 @@ theorem art5_13_lid3_b_c_disjunct (i : Art5_13_Inzameling) (h : art5_13_lid3c_lo
     Bronnen.CollecteroosterCBF.collectevrij_nietToegewezen _ i.instelling h.1.2]
 
 /-- Een landelijke instelling op de peildatum, vrijdag 9 februari 2024. -/
+@[artikel "5:13"]
 def art5_13_voorbeeldLandelijk (instelling : String) : Art5_13_Inzameling :=
   { inzamelingOfWerving := true, liefdadigDoel := true, vergunning := false, beslotenKring := false
     instelling := instelling, inzameldag := peildatum.nr }
@@ -181,6 +199,7 @@ example : art5_13_overtreding (art5_13_voorbeeldLandelijk "Hartekind") = false �
   decide +kernel
 
 /-- Een Nissewaardse stichting die op maandag 12 februari 2024 (een vrije week) collecteert. -/
+@[artikel "5:13"]
 def art5_13_voorbeeldLokaal (gemeld : Datum) : Art5_13_Inzameling :=
   { inzamelingOfWerving := true, liefdadigDoel := true, vergunning := false, beslotenKring := false
     organisatie := some Wetgeving.BurgerlijkWetboek.voorbeeldStichting

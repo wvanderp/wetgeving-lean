@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -18,6 +19,7 @@ namespace Wetgeving.BurgerlijkWetboek
 /-! ## Curatele (1:378, 1:381, 1:389) -/
 
 /-- Art. 1:378 lid 1: de gronden. -/
+@[artikel "1:378" 1]
 inductive Art1_378_Grond where
   /-- Onder a: lichamelijke of geestelijke toestand. -/
   | toestand
@@ -27,6 +29,7 @@ inductive Art1_378_Grond where
 
 /-- Art. 1:378 lid 1: de kantonrechter kan onder curatele stellen. De drie voorwaarden zijn
 oordelen van de rechter. -/
+@[artikel "1:378" 1]
 def art1_378_lid1_kan (grond : Option Art1_378_Grond)
     (belangenNietBehoorlijkOfVeiligheidInGevaar minderVerstrekkendeVoorzieningVolstaat : Bool) :
     Bool :=
@@ -47,6 +50,7 @@ structure Curatele where
 
 /-- Art. 1:381 lid 1: de curatele werkt met ingang van de dag van de uitspraak, of van de
 meerderjarigheid als zij eerder is uitgesproken. -/
+@[artikel "1:381" 1]
 def art1_381_lid1_werktVanaf (c : Curatele) : Dag :=
   match c.meerderjarigOp with
   | some d => max d c.uitgesproken
@@ -54,6 +58,7 @@ def art1_381_lid1_werktVanaf (c : Curatele) : Dag :=
 
 /-- **Koppelpunt APV 3:7 lid 1 onder a** (en Alcoholwet art. 8 lid 1 onder c): de levende
 persoon staat op dag `t` onder curatele (1:381 en 1:389). -/
+@[artikel "1:381"]
 def art1_381_onderCuratele (c : Curatele) (t : Dag) : Bool :=
   decide (art1_381_lid1_werktVanaf c ≤ t) &&
     c.tijdsduurTot.all (fun e => decide (t < e)) &&
@@ -71,11 +76,13 @@ theorem art1_389_naOpheffing (c : Curatele) (e t : Dag) (h : c.vervangenOfOpgehe
 
 /-- Art. 1:245 lid 2 en 3: gezag is ouderlijk gezag (door een ouder) of voogdij (door een
 ander). -/
+@[artikel "1:245" 2]
 inductive Gezag where
   | ouderlijkGezag
   | voogdij
   deriving DecidableEq, Repr
 
+@[artikel "1:245" 3]
 def art1_245_lid3_gezag (isOuder : Bool) : Gezag := if isOuder then .ouderlijkGezag else .voogdij
 
 /-- De feiten voor de gronden van 1:266 lid 1 en 1:327. -/
@@ -91,6 +98,7 @@ structure Beeindigingsfeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 1:266 lid 1 (ouder) en 1:327 (voogd, natuurlijk persoon): de rechtbank kan beëindigen. -/
+@[artikel "1:266", artikel "1:327"]
 def art1_266_327_kanBeeindigen (g : Gezag) (f : Beeindigingsfeiten) : Bool :=
   (f.ernstigBedreigd && f.nietInStaatBinnenTermijn) || f.gezagMisbruikt ||
     (g == .voogdij && f.beginseltoestemmingOntbreekt)

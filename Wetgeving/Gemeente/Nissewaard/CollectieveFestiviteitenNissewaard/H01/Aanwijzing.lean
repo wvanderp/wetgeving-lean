@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
 
 /-!
@@ -72,6 +73,7 @@ private def s24 : Gebied := .kernen [.spijkenisse]
 private def hs20 : Gebied := .kernen [.hekelingen, .spijkenisse]
 
 /-- Art. 1 en 3 van het besluit voor 2024: dertien tijdvakken. -/
+@[artikel "1"]
 def art1_besluit2024 : Besluit where
   jaar := 2024
   bekendgemaakt := ⟨2023, 11, 22⟩
@@ -92,6 +94,7 @@ def art1_besluit2024 : Besluit where
      ⟨"Oudejaarsavond", ⟨2024, 12, 31⟩, 20, 24, .heleGemeente, some .zaterdag⟩]
 
 /-- Art. 1 en 3 van het besluit voor 2020: zeventien tijdvakken. -/
+@[artikel "1"]
 def art1_besluit2020 : Besluit where
   jaar := 2020
   bekendgemaakt := ⟨2019, 12, 27⟩
@@ -117,6 +120,7 @@ def art1_besluit2020 : Besluit where
 
 /-- Art. 2 verwijst voor de geluidsniveaus naar de waarden van APV 4:2 zelf; het besluit stelt
 geen eigen normen. Het bereik is het bebouwde gedeelte van een inrichting type A of B. -/
+@[artikel "2"]
 def art2_bereik (typeAofB bebouwdeGedeelte : Bool) : Bool := typeAofB && bebouwdeGedeelte
 
 /-- Het besluit voor 2024 geldt op de peildatum en is op tijd bekendgemaakt. -/

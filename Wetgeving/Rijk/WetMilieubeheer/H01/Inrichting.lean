@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.BesluitOmgevingsrecht.H02.Inrichting
 
 /-!
@@ -36,11 +37,13 @@ structure Bedrijvigheid where
 /-- Art. 1.1 lid 1, "inrichting": "elke door de mens bedrijfsmatig of in een omvang alsof zij
 bedrijfsmatig was, ondernomen bedrijvigheid die binnen een zekere begrenzing pleegt te worden
 verricht". -/
+@[artikel "1.1" 1]
 def art1_1_lid1_inrichting (b : Bedrijvigheid) : Bool :=
   b.doorDeMens && (b.bedrijfsmatig || b.omvangAlsofBedrijfsmatig) && b.binnenBegrenzingPlegen
 
 /-- Art. 1.1 lid 3 en 4: een inrichting die behoort tot een aangewezen categorie. Dit is het begrip
 van de rest van de wet en van het Activiteitenbesluit, en het koppelpunt voor de APV. -/
+@[artikel "1.1" 4]
 def art1_1_lid4_inrichting (b : Bedrijvigheid) : Bool :=
   art1_1_lid1_inrichting b && BesluitOmgevingsrecht.art2_1_aangewezen b.kenmerken
 
@@ -56,6 +59,7 @@ structure Samenhang where
 
 /-- Art. 1.1 lid 4, tweede volzin: samen één inrichting. "Technische, organisatorische of
 functionele bindingen" lezen we als alternatieven. -/
+@[artikel "1.1" 4]
 def art1_1_lid4_eenInrichting (s : Samenhang) : Bool :=
   s.zelfdeOndernemingOfInstelling &&
     (s.technischeBinding || s.organisatorischeBinding || s.functioneleBinding) &&

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
 
 /-!
@@ -34,6 +35,7 @@ structure Locatie where
   deriving DecidableEq, Repr
 
 /-- Art. 1 onder a: Spijkenisse Noord en Centrum. -/
+@[artikel "1"]
 def art1_a : List Locatie :=
   let l := Locatie.mk .spijkenisseNoordEnCentrum .spijkenisse
   [l "Groene Kruisweg" "hoek met Sportlaan, ter hoogte van de bushalte",
@@ -45,6 +47,7 @@ def art1_a : List Locatie :=
    l "Ruwaard van Puttenweg" "tussen Thorbeckelaan en Centrumlaan, aan de noordzijde"]
 
 /-- Art. 1 onder b: Spijkenisse Oost. -/
+@[artikel "1"]
 def art1_b : List Locatie :=
   let l := Locatie.mk .spijkenisseOost .spijkenisse
   [l "Schenkelweg" "hoek met Donaulaan, nabij huisnummer 100",
@@ -59,6 +62,7 @@ def art1_b : List Locatie :=
    l "Dorpsstraat" "hoek met Kluivertweg, nabij de ondergrondse afvalcontainers"]
 
 /-- Art. 1 onder c: Spijkenisse West. -/
+@[artikel "1"]
 def art1_c : List Locatie :=
   let l := Locatie.mk .spijkenisseWest .spijkenisse
   [l "Ouverturelaan" "hoek met Dallelaan",
@@ -72,6 +76,7 @@ def art1_c : List Locatie :=
    l "Westdijk" "hoek met Wachthoevestraat, ter hoogte van het verkeersbord bebouwde kom"]
 
 /-- Art. 2 onder a: Heenvliet, Geervliet en Abbenbroek, alleen in een verkiezingsperiode. -/
+@[artikel "2"]
 def art2_a : List Locatie :=
   let l := Locatie.mk .heenvlietGeervlietAbbenbroek
   [l .heenvliet "Burghtweg" "hoek met van Duyvenvoordeweg, aan de zuidzijde op het grasveld",
@@ -81,6 +86,7 @@ def art2_a : List Locatie :=
    l .abbenbroek "Gemeenlandsedijk Noord" "hoek met Ring, nabij de bushalte en het water"]
 
 /-- Art. 2 onder b: Zuidland en Simonshaven, alleen in een verkiezingsperiode. -/
+@[artikel "2"]
 def art2_b : List Locatie :=
   let l := Locatie.mk .zuidlandSimonshaven
   [l .zuidland "Ring" "aan de waterkant tegenover het restaurant",
@@ -89,12 +95,15 @@ def art2_b : List Locatie :=
    l .simonshaven "Molendijk" "hoek met Ring, aan de zuidzijde achter de glasbak"]
 
 /-- Art. 1: vaste aanplakborden. -/
+@[artikel "1"]
 def art1_locaties : List Locatie := art1_a ++ art1_b ++ art1_c
 
 /-- Art. 2: tijdelijke aanplakborden. -/
+@[artikel "2"]
 def art2_locaties : List Locatie := art2_a ++ art2_b
 
 /-- Art. 5: de dag na bekendmaking in het Gemeenteblad (9 februari 2018), zonder einddatum. -/
+@[artikel "5"]
 def art5_looptijd : Looptijd := ⟨⟨2018, 2, 10⟩, none⟩
 
 /-- Een bord waarop iemand iets wil aanbrengen. -/
@@ -106,15 +115,18 @@ structure Bord where
   deriving DecidableEq, Repr
 
 /-- Koppelpunt voor APV 2:42 lid 5 en 6: is dit een door het college aangewezen aanplakbord? -/
+@[artikel "1"]
 def art1_art2_aangewezen (b : Bord) (op : Datum) : Bool :=
   art5_looptijd.geldtOp op &&
     (art1_locaties.contains b.locatie || (art2_locaties.contains b.locatie && b.verkiezingsperiode))
 
 /-- Art. 3, nadere regel op grond van APV 2:42 lid 7: niet over een andere uiting heen plakken. -/
+@[artikel "3"]
 def art3_nageleefd (overAndereUitingHeen : Bool) : Bool := !overAndereUitingHeen
 
 /-- Waarop heeft de nadere regel van art. 3 betrekking? Alleen op de wijze van aanbrengen,
 niet op de inhoud; dat eist APV 2:42 lid 7. -/
+@[artikel "3"]
 def art3_betreftInhoud : Bool := false
 
 /-- Het besluit wijst 26 vaste en 9 tijdelijke locaties aan. -/

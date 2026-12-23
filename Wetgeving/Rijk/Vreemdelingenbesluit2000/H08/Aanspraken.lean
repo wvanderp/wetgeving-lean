@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 
 /-!
@@ -24,6 +25,7 @@ inductive Wetsbeschikking where
   | andere
   deriving DecidableEq, Repr
 
+@[artikel "8.3" 1]
 def art8_3_lid1_genoemd (b : Wetsbeschikking) : Bool := b != .andere
 
 /-- Lid 2: waarop een vergunning of ontheffing van een gemeente, provincie, waterschap of
@@ -35,11 +37,13 @@ inductive Onderwerp where
   | ander
   deriving DecidableEq, Repr
 
+@[artikel "8.3" 2]
 def art8_3_lid2_genoemd (o : Onderwerp) : Bool := o != .ander
 
 /-- **Aanvulling op APV 1:8**: de aanvrager kan op de dag van de beslissing geen aanspraak maken op de
 vergunning of ontheffing. Bruikbaar bij APV 2:25 (evenement), 2:28 (openbare inrichting), 3:3
 (seksbedrijf), 5:13 (collecteren), 5:15 (venten), 5:18 (standplaats) en 5:23 (snuffelmarkt). -/
+@[artikel "8.3" 2]
 def art8_3_lid2_geenAanspraak (aanvrager : Vreemdelingenwet2000.Verblijf) (dag : Dag)
     (o : Onderwerp) : Bool :=
   Vreemdelingenwet2000.verblijftInStrijd aanvrager dag && art8_3_lid2_genoemd o

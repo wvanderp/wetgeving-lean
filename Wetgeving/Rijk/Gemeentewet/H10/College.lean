@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Gemeentewet.H03.College
 import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -22,6 +23,7 @@ namespace Wetgeving.Gemeentewet
 /-! ## Art. 160 lid 1 -/
 
 /-- De onderdelen van art. 160 lid 1 op de peildatum. Er is geen onderdeel h. -/
+@[artikel "160"]
 inductive Art160_Onderdeel where
   /-- a: het dagelijks bestuur. -/
   | a
@@ -44,9 +46,11 @@ def Art160_Onderdeel.letter : Art160_Onderdeel → Char
   | .a => 'a' | .b => 'b' | .c => 'c' | .d => 'd' | .e => 'e' | .f => 'f' | .g => 'g'
 
 /-- Art. 160 lid 1: de onderdelen in volgorde. -/
+@[artikel "160" 1]
 def art160_lid1_onderdelen : List Art160_Onderdeel := [.a, .b, .c, .d, .e, .f, .g]
 
 /-- Het onderdeel bij een letter, als het bestaat. -/
+@[artikel "160" 1]
 def art160_lid1_onderdeel (l : Char) : Option Art160_Onderdeel :=
   art160_lid1_onderdelen.find? (·.letter == l)
 
@@ -57,15 +61,18 @@ theorem art160_lid1_geenOnderdeelH :
     art160_lid1_onderdeel 'h' = none ∧ art160_lid1_onderdeel 'g' = some .g := by decide
 
 /-- Art. 160 lid 1 aanhef: het college is "in ieder geval bevoegd" tot elk onderdeel. -/
+@[artikel "160" 1]
 def art160_lid1_orgaan (_ : Art160_Onderdeel) : Orgaan := art34_orgaan
 
 /-- Art. 160 lid 1 onder b: het college voert de beslissingen van de raad uit (dus ook de
 verordeningen), tenzij bij of krachtens de wet de burgemeester daarmee is belast. -/
+@[artikel "160" 1]
 def art160_lid1_b_uitvoerder (wetBelastBurgemeester : Bool) : Orgaan :=
   if wetBelastBurgemeester then .burgemeester else .college
 
 /-- Art. 160 lid 1 onder b met art. 174 lid 3: wie een verordening uitvoert die (mogelijk)
 het toezicht van art. 174 lid 1 betreft. -/
+@[artikel "160" 1]
 def art160_verordeningUitvoerder (o : Art174_Object) : Orgaan :=
   match art174_lid3_uitvoerder o with
   | some g => g
@@ -92,6 +99,7 @@ theorem art125_publiekGebouwOfErf (o : Art174_Object)
 
 /-- Art. 160 lid 1 onder g: het college stelt jaarmarkten en marktdagen in, schaft ze af of
 verandert ze. -/
+@[artikel "160" 1]
 def art160_lid1_g_marktbesluitOrgaan : Orgaan := art160_lid1_orgaan .g
 
 /-! ## Art. 168: machtiging van collegeleden -/
@@ -99,12 +107,14 @@ def art160_lid1_g_marktbesluitOrgaan : Orgaan := art160_lid1_orgaan .g
 /-- Art. 168 lid 1: het college kan een of meer leden machtigen tot uitoefening van een of
 meer van zijn bevoegdheden, tenzij de regeling waarop de bevoegdheid steunt zich daartegen
 verzet. -/
+@[artikel "168" 1]
 def art168_lid1_machtigingMogelijk {P : Type} (c : Art34_College P) (gemachtigden : List P)
     (regelingVerzetZich : Bool) : Prop :=
   gemachtigden ≠ [] ∧ (∀ g ∈ gemachtigden, g ∈ c.leden) ∧ regelingVerzetZich = false
 
 /-- Art. 168 lid 2: de bevoegdheid wordt uit naam en onder verantwoordelijkheid van het
 college uitgeoefend; het besluit is dus een besluit van het college. -/
+@[artikel "168" 2]
 def art168_lid2_toegerekendAan : Orgaan := .college
 
 /-- De burgemeester kan als collegelid gemachtigd worden. -/

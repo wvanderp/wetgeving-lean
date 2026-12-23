@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Begrippen
 import Wetgeving.Rijk.Bekendmakingswet.H01.Bekendmaking
 
@@ -34,6 +35,7 @@ def Bekendmaking.dag : Bekendmaking → Dag
 
 /-- Art. 3:41 en 3:42 (met art. 5 en 6 Bekendmakingswet): is het besluit van een orgaan van dit
 lichaam op de voorgeschreven wijze bekendgemaakt? -/
+@[artikel "3:41", artikel "3:42"]
 def art3_41_42_voorgeschrevenWijze (lichaam : Lichaam) : Adressering → Bekendmaking → Bool
   | .belanghebbenden, .toezending _ | .belanghebbenden, .uitreiking _ => true
   | .belanghebbenden, .andereGeschikteWijze _ onmogelijk => onmogelijk
@@ -45,6 +47,7 @@ def art3_41_42_voorgeschrevenWijze (lichaam : Lichaam) : Adressering → Bekendm
 besluit of de wet zelf aanwijst; zonder aanwijzing is dat de dag van bekendmaking. Nooit eerder
 dan de bekendmaking; `none` als die niet op de voorgeschreven wijze heeft plaatsgevonden. Voor
 algemeen verbindende voorschriften geldt art. 10 Bekendmakingswet. -/
+@[artikel "3:40"]
 def art3_40_inwerkingtreding (lichaam : Lichaam) (a : Adressering) (b : Option Bekendmaking)
     (tijdstip : Option Dag := none) : Option Dag :=
   match b with
@@ -53,6 +56,7 @@ def art3_40_inwerkingtreding (lichaam : Lichaam) (a : Adressering) (b : Option B
       some (max (tijdstip.getD b.dag) b.dag) else none
 
 /-- Werkt het besluit op dag `d`? (Intrekking en looptijd blijven buiten beschouwing.) -/
+@[artikel "3:40"]
 def art3_40_werktOp (lichaam : Lichaam) (a : Adressering) (b : Option Bekendmaking)
     (tijdstip : Option Dag) (d : Dag) : Bool :=
   (art3_40_inwerkingtreding lichaam a b tijdstip).any (fun begin_ => decide (begin_ ≤ d))

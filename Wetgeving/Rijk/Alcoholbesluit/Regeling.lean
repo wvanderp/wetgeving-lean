@@ -1,0 +1,14 @@
+import Basis.Regeling
+
+/-! # Alcoholbesluit -/
+
+namespace Wetgeving.Alcoholbesluit
+
+def regeling : Regelingsgegevens where
+  naam := "Alcoholbesluit"
+  soort := .amvb
+  id := some "BWBR0045211"
+  toestand := some "2024-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0045211/2024-02-09"
+
+end Wetgeving.Alcoholbesluit

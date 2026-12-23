@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H02.Locaties
 
 /-!
@@ -11,6 +12,7 @@ Bron: CVDR703362 versie 1, art. 3.170–3.180. Voor APV 2:10 lid 6, 2:11 lid 3, 
 namespace Wetgeving.ZuidHollandseOmgevingsverordening
 
 /-- Art. 3.177 lid 1: de activiteiten van paragraaf 3.8.2. -/
+@[artikel "3.177" 1]
 inductive Wegactiviteit where
   /-- Onder a: de vorm, loop, constructie of het profiel van de weg veranderen. -/
   | wegVeranderen
@@ -27,6 +29,7 @@ inductive Wegactiviteit where
   deriving DecidableEq, Repr
 
 /-- Art. 3.179 lid 1 onder a–f: licht werk. -/
+@[artikel "3.179" 1]
 inductive LichtWerk where
   /-- Onder a: huis-, bouw- of kastaansluiting (lengte in meters). -/
   | aansluiting (lengteM : Nat)
@@ -38,6 +41,7 @@ inductive LichtWerk where
   deriving DecidableEq, Repr
 
 /-- Feiten voor art. 3.179. -/
+@[artikel "3.179"]
 structure Art3_179_Feiten where
   soort : LichtWerk
   /-- Ten minste 200 meter vrij zicht op de weg. -/
@@ -53,12 +57,14 @@ structure Art3_179_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 3.179: licht werk waarvoor een melding volstaat. -/
+@[artikel "3.179"]
 def art3_179_meldingsplicht (f : Art3_179_Feiten) : Bool :=
   f.zicht200m && !f.wegInVoorbereiding &&
     (match f.soort with | .aansluiting l => decide (l ≤ 20) | _ => true) &&
     !(f.openbrekenGeslotenVerharding || f.teOndiep || f.dichtLangsVerharding)
 
 /-- Feiten over een activiteit bij een weg. -/
+@[artikel "3.170"]
 structure Art3_170_Feiten where
   ligging : Wegligging
   activiteit : Wegactiviteit
@@ -71,18 +77,22 @@ structure Art3_170_Feiten where
 /-- **Koppelpunt.** De verordening stelt regels voor deze beperkingengebiedactiviteit bij een weg.
 De specifieke zorgplicht van art. 3.173 geldt voor *elke* beperkingengebiedactiviteit bij een
 provinciale weg; het soort activiteit doet er dus niet toe. -/
+@[artikel "3.170"]
 def art3_170_regelsGesteld (f : Art3_170_Feiten) : Bool := art2_9_beperkingengebied f.ligging
 
 /-- Art. 3.177: de inhoudelijke regels van paragraaf 3.8.2 gelden. Dit is de engere lezing van
 "regels gesteld", waarin de zorgplicht niet meetelt. -/
+@[artikel "3.177"]
 def art3_177_inhoudelijkeRegels (f : Art3_170_Feiten) : Bool :=
   art2_9_beperkingengebied f.ligging && f.activiteit != .andere && !f.doorGedeputeerdeStaten
 
 /-- Art. 3.178 lid 1 en 2: een omgevingsvergunning is nodig, tenzij een melding volstaat. -/
+@[artikel "3.178"]
 def art3_178_vergunningplicht (f : Art3_170_Feiten) : Bool :=
   art3_177_inhoudelijkeRegels f && !(f.lichtWerk.any art3_179_meldingsplicht)
 
 /-- Het beperkingengebied in de beschrijving van de Omgevingswet. -/
+@[artikel "2.9"]
 def art2_9_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .weg, aangewezenDoor := .provincie, regelsVanwegeWerk := true, ligtIn := ligtIn }
 

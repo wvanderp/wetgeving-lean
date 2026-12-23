@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.InvoeringswetOmgevingswet.H04.Omgevingsplan
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.H07.Opslag
 
@@ -55,6 +56,7 @@ structure Activiteit where
 
 /-- Art. 22.63 en 22.73. APV 4:5 regelt onversterkte muziek, zodat die meetelt (art. 22.70 lid 1
 onder i). De APV wijst geen concentratiegebied met eigen waarden aan (art. 22.67). -/
+@[artikel "22.63"]
 def art22_63_voldoet (a : Activiteit) : Bool :=
   a.geluid.all fun g =>
     !art22_63_overtreding a.feiten true none a.festiviteit a.nalevingTeVergen g

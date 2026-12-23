@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Bal, hoofdstuk 3: aangewezen milieubelastende activiteiten
 
@@ -10,6 +11,7 @@ namespace Wetgeving.BesluitActiviteitenLeefomgeving
 
 /-- § 3.9.1, art. 3.304: exploiteren van een terrein of gebouw voor sporten of recreëren met
 gemotoriseerde voertuigen. -/
+@[artikel "3.304"]
 structure Art3_304_Feiten where
   /-- Iemand exploiteert het terrein of gebouw (biedt het daarvoor aan), anders dan dat er
   incidenteel iemand rijdt. -/
@@ -23,10 +25,12 @@ structure Art3_304_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 3.304 lid 1. -/
+@[artikel "3.304" 1]
 def art3_304_aangewezen (f : Art3_304_Feiten) : Bool :=
   f.exploiteertTerreinOfGebouw && f.sportenOfRecreerenGemotoriseerd
 
 /-- Art. 3.305 jo. art. 5.1 lid 2 onder b Ow: omgevingsvergunning vereist. -/
+@[artikel "3.305"]
 def art3_305_vergunningplicht (f : Art3_304_Feiten) : Bool :=
   art3_304_aangewezen f && f.verbrandingsmotor && f.buitenlucht
 
@@ -42,6 +46,7 @@ inductive Afvalsoort where
 /-- Art. 3.39 lid 1 onder a en b: opslag voorafgaand aan inzameling of afgifte, op een andere
 locatie dan die van de productie. Hoeveelheid in ton (gevaarlijk afval) of m³ (bedrijfsafval).
 Mengen, scheiden en verdichten (onder c–i) zijn niet uitgewerkt. -/
+@[artikel "3.39" 1]
 def art3_39_opslagAangewezen (soort : Afvalsoort) (opProductielocatie voorAfgifte : Bool)
     (hoeveelheid : Nat) : Bool :=
   !opProductielocatie && voorAfgifte && match soort with
@@ -52,12 +57,14 @@ def art3_39_opslagAangewezen (soort : Afvalsoort) (opProductielocatie voorAfgift
 /-- Art. 3.40b lid 1 en 2 onder g: afvalstoffen op of in de bodem brengen. De overige
 uitzonderingen (nuttige toepassing van mest, bouwstoffen en grond, stortplaatsen, lozen) zijn één
 feit. -/
+@[artikel "3.40b"]
 def art3_40b_aangewezen (soort : Afvalsoort) (andereParagraafGeldt : Bool) : Bool :=
   (soort == .bedrijfsafval || soort == .gevaarlijkAfval) && !andereParagraafGeldt
 
 /-- Art. 3.40d: bedrijfsafval of gevaarlijk afval verbranden buiten een installatie of in een
 andere milieubelastende installatie, maar niet in een ippc-installatie. Niet ingezameld
 huishoudelijk afval en dierlijke mest zijn uitgezonderd. -/
+@[artikel "3.40d"]
 def art3_40d_aangewezen (soort : Afvalsoort) (ippcInstallatie : Bool) : Bool :=
   (soort == .bedrijfsafval || soort == .gevaarlijkAfval) && !ippcInstallatie
 
@@ -70,6 +77,7 @@ structure Wrakkendemontage where
 
 /-- Art. 3.152: ingezamelde of afgegeven autowrakken demonteren. Alleen hebben of opslaan is dat
 niet. -/
+@[artikel "3.152"]
 def art3_152_aangewezen (w : Wrakkendemontage) : Bool :=
   w.ingezameldOfAfgegeven && !w.voorOefeningOfOpleiding
 
@@ -84,12 +92,14 @@ structure Dieren where
 /-- Art. 3.200 lid 1 onder b, 2 en 4: landbouwhuisdieren houden boven een van de grenzen, en niet
 alleen voor natuurbeheer, educatie of onderzoek. Huisdieren zoals een hond of een hobbyhaan vallen
 er dus niet onder. -/
+@[artikel "3.200" 1]
 def art3_200_aangewezen (d : Dieren) (natuurbeheerEducatieOfOnderzoek : Bool := false) : Bool :=
   !natuurbeheerEducatieOfOnderzoek &&
     (decide (10 < d.rundvee) || decide (15 < d.varkens) || decide (350 < d.kippen) ||
       decide (25 < d.overige))
 
 /-- Art. 3.208 lid 1 en 3.211 lid 1: waar gewassen worden geteeld of behandeld. -/
+@[artikel "3.208" 1]
 inductive Teeltwijze where
   | openlucht
   /-- 3.208 lid 1 onder b: gewassen behandelen direct voor of na de teelt. -/
@@ -99,6 +109,7 @@ inductive Teeltwijze where
   deriving DecidableEq, Repr
 
 /-- Art. 3.208 lid 3 en 3.211 lid 3: waarbij of waarvoor de teelt plaatsvindt. -/
+@[artikel "3.208" 3]
 inductive Teeltdoel where
   | bedrijf
   /-- Bij een huishouden of bij beroep of bedrijf aan huis. -/
@@ -110,15 +121,18 @@ inductive Teeltdoel where
 
 /-- Art. 3.208: gewassen telen in de openlucht of behandelen bij de teelt, tenzij alleen bij een
 huishouden of beroep aan huis, voor educatie of onderzoek, of bij volkstuinen. -/
+@[artikel "3.208"]
 def art3_208_aangewezen (wijze : Teeltwijze) (doel : Teeltdoel) : Bool :=
   (wijze == .openlucht || wijze == .behandelenBijTeelt) && doel == .bedrijf
 
 /-- Art. 3.211: gewassen telen in een gebouw anders dan een kas. Volkstuinen zijn hier niet
 uitgezonderd. -/
+@[artikel "3.211"]
 def art3_211_aangewezen (wijze : Teeltwijze) (doel : Teeltdoel) : Bool :=
   wijze == .gebouwGeenKas && (doel == .bedrijf || doel == .volkstuin)
 
 /-- Art. 3.215 lid 1: activiteiten voor agrarisch loonwerk. -/
+@[artikel "3.215" 1]
 structure AgrarischLoonwerk where
   /-- Onder a: stoffen opslaan. -/
   opslaan : Bool := true
@@ -129,6 +143,7 @@ structure AgrarischLoonwerk where
   deriving DecidableEq, Repr
 
 /-- Art. 3.215 lid 1: op een andere locatie dan die van het loonwerk. -/
+@[artikel "3.215" 1]
 def art3_215_aangewezen (l : AgrarischLoonwerk) : Bool :=
   (l.opslaan || l.onderhouden) && !l.opLocatieLoonwerk
 
@@ -142,11 +157,13 @@ structure Mestbehandeling where
 
 /-- Art. 3.90 (§ 3.3.14): meer dan 25.000 m³ dierlijke meststoffen per jaar behandelen, elders dan
 waar zij zijn geproduceerd. -/
+@[artikel "3.90"]
 def art3_90_aangewezen (m : Mestbehandeling) : Bool :=
   decide (25000 < m.dierlijkeMestM3PerJaar) && !m.opProductielocatie
 
 /-- Art. 3.225 lid 1 en 3: iedere andere mestbehandeling en het vergisten van plantaardig
 materiaal. -/
+@[artikel "3.225"]
 def art3_225_aangewezen (m : Mestbehandeling) : Bool :=
   (decide (0 < m.dierlijkeMestM3PerJaar) || m.vergistenPlantaardig) && !art3_90_aangewezen m
 
@@ -164,6 +181,7 @@ structure Voertuigbedrijf where
   deriving DecidableEq, Repr
 
 /-- Art. 3.265 en 3.276. -/
+@[artikel "3.265", artikel "3.276"]
 def art3_265_3_276_aangewezen (v : Voertuigbedrijf) : Bool :=
   v.autoberging ||
     ((v.voorDerdenOnderhoudOfReparatie || v.gelegenheidSchoonmaken) && !v.alleenArt3_276Lid3)
@@ -196,6 +214,7 @@ structure MbaFeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 3.308 lid 1 en 3. -/
+@[artikel "3.308"]
 def art3_308_aangewezen (ligplaatsen : Nat) (zeegaand : Bool) : Bool :=
   decide (50 < ligplaatsen) || zeegaand
 
@@ -206,6 +225,7 @@ def afd3_9_aangewezen (f : MbaFeiten) : Bool :=
 
 /-- Art. 2.1: de activiteit is een in (het uitgewerkte deel van) hoofdstuk 3 aangewezen
 milieubelastende activiteit. -/
+@[artikel "2.1"]
 def art2_1_aangewezen (f : MbaFeiten) : Bool :=
   afd3_9_aangewezen f || art3_200_aangewezen f.dieren ||
     f.afvalopslag.any (fun (s, p, v, n) => art3_39_opslagAangewezen s p v n) ||

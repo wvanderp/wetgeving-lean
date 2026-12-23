@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Opiumwet.H01.Lijsten
 
 /-!
@@ -21,6 +22,7 @@ Keuzes:
 namespace Wetgeving.Opiumwet
 
 /-- Art. 1 lid 1 onder b: een substantie. -/
+@[artikel "1" 1]
 inductive Substantie where
   /-- Een stof met de naam uit een van de lijsten (of een andere naam: dan staat zij er niet op). -/
   | stof (naam : String)
@@ -32,6 +34,7 @@ inductive Substantie where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1 onder c en d: een middel is een substantie of een preparaat (mengsel). -/
+@[artikel "1" 1]
 inductive Middel where
   | substantie (s : Substantie)
   | preparaat (bestanddelen : List Substantie)
@@ -70,13 +73,16 @@ structure Waar where
   deriving DecidableEq, Repr
 
 /-- Art. 2, aanhef: een middel van lijst I of aangewezen krachtens art. 3a lid 5. -/
+@[artikel "2"]
 def art2_middel (w : Waar) : Bool := lijstI w.middel || w.spoedaanwijzingArt2
 
 /-- Art. 3, aanhef: een middel van lijst II of aangewezen krachtens art. 3a lid 5. -/
+@[artikel "3"]
 def art3_middel (w : Waar) : Bool := lijstII w.middel || w.spoedaanwijzingArt3
 
 /-- **Koppelpunt voor APV 2:74–2:74b**: "middelen als bedoeld in de artikelen 2 en 3 van de
 Opiumwet". -/
+@[artikel "2", artikel "3"]
 def art2_3_middel (w : Waar) : Bool := art2_middel w || art3_middel w
 
 /-! ## De verboden -/
@@ -113,9 +119,11 @@ structure Feit where
   deriving DecidableEq, Repr
 
 /-- **Art. 2**. -/
+@[artikel "2"]
 def art2_verboden (f : Feit) : Bool := art2_middel f.waar && !f.toegestaan
 
 /-- **Art. 3**. -/
+@[artikel "3"]
 def art3_verboden (f : Feit) : Bool := art3_middel f.waar && !f.toegestaan
 
 /-! ## Strafbepalingen (APV 3:7 lid 1 onder i) -/
@@ -138,6 +146,7 @@ def Strafbepaling.bestaat : Strafbepaling → Bool
 
 /-- **Art. 13 leden 1 en 2**: alleen art. 10 lid 1 en art. 11 lid 1 zijn overtredingen; de rest
 zijn misdrijven. -/
+@[artikel "13"]
 def art13_misdrijf : Strafbepaling → Bool
   | .art10 1 | .art11 1 => false
   | _ => true
@@ -157,6 +166,7 @@ structure Schuld where
 
 /-- Art. 10 leden 1 en 3–6: overtreding van art. 2. Lid 6 verwijst naar lid 2, 3 en 5, dus niet
 naar lid 4 (telen, verkopen, vervaardigen …). -/
+@[artikel "10"]
 def art10_bepaling (h : Handeling) (s : Schuld) : Strafbepaling :=
   if !s.opzet then .art10 1
   else match h.onderdeel with
@@ -166,6 +176,7 @@ def art10_bepaling (h : Handeling) (s : Schuld) : Strafbepaling :=
 
 /-- Art. 11 leden 1–7: overtreding van art. 3. `hennep` geeft aan dat het middel hennep of
 hasjiesj is: dan geldt lid 7 niet, maar lid 6 wel. -/
+@[artikel "11"]
 def art11_bepaling (h : Handeling) (hennep : Bool) (s : Schuld) : Strafbepaling :=
   if !s.opzet then .art11 1
   else if s.beroepOfBedrijf && h.onderdeel == .b then .art11 3

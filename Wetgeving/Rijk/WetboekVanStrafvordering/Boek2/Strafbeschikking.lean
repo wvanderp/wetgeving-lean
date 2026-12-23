@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 
@@ -13,6 +14,7 @@ namespace Wetgeving.WetboekVanStrafvordering
 open Wetgeving.WetboekVanStrafrecht (Feitsoort Hoofdstraf)
 
 /-- Art. 257a lid 2: de straffen en maatregelen van een strafbeschikking. -/
+@[artikel "257a" 2]
 inductive Art257a_Sanctie where
   | taakstraf (uren : Nat)
   | geldboete (euro : Nat)
@@ -22,6 +24,7 @@ inductive Art257a_Sanctie where
   deriving DecidableEq, Repr
 
 /-- Art. 257a lid 2: de maxima. De hoogte van de geldboete volgt uit het strafbare feit. -/
+@[artikel "257a" 2]
 def Art257a_Sanctie.toegestaan : Art257a_Sanctie → Bool
   | .taakstraf u => decide (u ≤ 180)
   | .rijontzegging m => decide (m ≤ 6)
@@ -34,6 +37,7 @@ def Art257a_Sanctie.hoofdstraf : Art257a_Sanctie → Option Hoofdstraf
   | _ => none
 
 /-- Art. 257a lid 1: een overtreding, of een misdrijf met ten hoogste zes jaar gevangenisstraf. -/
+@[artikel "257a" 1]
 def art257a_lid1_mogelijk (soort : Feitsoort) (maximumMaanden : Nat) : Bool :=
   match soort with
   | .overtreding => true
@@ -59,6 +63,7 @@ def Strafbeschikking.geldboete (s : Strafbeschikking) : Nat :=
 
 /-- Art. 257e lid 1, tweede zin: een geldboete van ten hoogste € 340 wegens een overtreding die
 ten hoogste vier maanden voor de toezending is gepleegd. -/
+@[artikel "257e" 1]
 def art257e_kleineBoete (s : Strafbeschikking) : Bool :=
   s.soort == .overtreding && decide (0 < s.geldboete) && decide (s.geldboete ≤ 340) &&
     s.toegezonden.any (fun d => decide (d ≤ Kalender.maandenLater s.gepleegdOp 4))
@@ -72,6 +77,7 @@ def vroegste : Option Dag → Option Dag → Option Dag
 /-- Art. 257e lid 1: de laatste dag voor verzet, met de correctie van de Algemene termijnenwet.
 `none`: de termijn loopt nog niet. De termijn van zes weken geldt "onverminderd" die van veertien
 dagen, dus de laatste van beide telt. -/
+@[artikel "257e" 1]
 def art257e_uitersteVerzet (s : Strafbeschikking) : Option Dag :=
   let gewoon := (vroegste s.inPersoonUitgereikt s.bekendGebleken).map
     (fun d => AlgemeneTermijnenwet.verschuif (d + 14))

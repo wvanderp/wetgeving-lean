@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H09.Rijksvaarwegen
 
@@ -54,6 +55,7 @@ theorem bijlage12_perOnderdeel :
 /-! ## Art. 10.02–10.06: bovenmaatse schepen, tekens en seinen -/
 
 /-- Art. 10.02 lid 2: wat de voorschriften voor bovenmaatse zeegaande schepen kunnen betreffen. -/
+@[artikel "10.02" 2]
 inductive Art10_02_Onderwerp where
   | afmetingen | bouwUitrustingVermogenManoeuvreerbaarheid | maximumsnelheid | weersomstandigheden
   | route
@@ -61,25 +63,31 @@ inductive Art10_02_Onderwerp where
 
 /-- Art. 10.03: een varend bovenmaats zeegaand schip voert naast de tekens van art. 3.08 drie rode
 rondom lichten boven elkaar of een zwarte cilinder. -/
+@[artikel "10.03"]
 def art10_03 : Tekens :=
   { nacht := List.replicate 3 (rondom .rood .helder), dag := [⟨.cilinder, .zwart⟩] }
 
 /-- Art. 10.04: een zeegaand schip met gevaarlijke stoffen van bijlage 12 voert een rood helder
 rondom licht of de seinvlag B, op ten minste 6 m. -/
+@[artikel "10.04"]
 def art10_04 : Tekens := { nacht := [rondom .rood .helder], dag := [⟨.seinvlagB, .rood⟩] }
 
+@[artikel "10.04" 2]
 def art10_04_lid2_minHoogte : Cm := 600
 
 /-- Art. 10.05: een zeegaand schip mag de vlaggeseinen A, B, G, H, P, Q en Z geven. -/
+@[artikel "10.05"]
 def art10_05_vlaggeseinen : List Char := ['A', 'B', 'G', 'H', 'P', 'Q', 'Z']
 
 /-- Art. 10.06: een zeegaand motorschip hoeft het gele lichtsein bij geluidsseinen niet te tonen
 (lid 1); het mag in plaats daarvan de seinen van afdeling A aanvullen met een wit lichtsein (lid
 2), herhaald (lid 3), maar niet bij klokslagen (lid 4) en niet samen met het gele. -/
+@[artikel "10.06"]
 inductive Lichtsein where
   | geel | wit | geen
   deriving DecidableEq, Repr
 
+@[artikel "10.06"]
 def art10_06_toegestaan (zeegaand : Bool) (s : Geluidssein) (l : Lichtsein) : Bool :=
   if !zeegaand then l != .wit
   else match l with
@@ -90,6 +98,7 @@ def art10_06_toegestaan (zeegaand : Bool) (s : Geluidssein) (l : Lichtsein) : Bo
 
 /-- Art. 10.08 lid 1: in afwijking van hoofdstuk 6 verleent elk schip voorrang aan een bovenmaats
 zeegaand schip. Lid 4: bovenmaatse schepen onderling volgen hoofdstuk 6 (zonder 6.04a, lid 3). -/
+@[artikel "10.08" 1]
 def art10_08 (aBovenmaats bBovenmaats : Bool) (hoofdstuk6 : Uitkomst) : Uitkomst :=
   if aBovenmaats && !bBovenmaats then .tweedeVerleent
   else if bBovenmaats && !aBovenmaats then .eersteVerleent
@@ -109,9 +118,11 @@ theorem art10_08_lid2 : art6_09_lid2_moetVergemakkelijken true true true = false
 /-- Art. 10.09: buiten voorbijlopen en voorbijvaren niet binnen 50 m van een schip met de tekens
 van art. 10.04. Art. 10.10: geen ligplaats binnen 50 m (lid 1), behalve met toestemming (lid 2);
 het schip met die tekens neemt zelf geen ligplaats binnen 50 m van andere schepen (lid 3). -/
+@[artikel "10.09"]
 def art10_09_overtreding (afstand : Meter) (voorbijlopenOfVaren : Bool) : Bool :=
   decide (afstand < 50) && !voorbijlopenOfVaren
 
+@[artikel "10.10"]
 def art10_10_overtreding (afstand : Meter) (afwijkingToegestaan : Bool) : Bool :=
   decide (afstand < 50) && !afwijkingToegestaan
 
@@ -121,6 +132,7 @@ theorem art10_10_afwijking : art10_10_overtreding 20 true = false := rfl
 
 /-- Art. 10.11: een zeegaand groot schip mag, in afwijking van art. 4.05 lid 1, een marifoon
 hebben die is toegelaten voor de band 156–174 MHz. -/
+@[artikel "10.11"]
 def art10_11_marifoonToegestaan (zeegaandGroot conformRegionaleRegeling band156_174 : Bool) :
     Bool :=
   conformRegionaleRegeling || (zeegaandGroot && band156_174)

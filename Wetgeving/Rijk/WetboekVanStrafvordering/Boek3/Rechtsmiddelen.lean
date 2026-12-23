@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
 /-!
@@ -33,6 +34,7 @@ structure Einduitspraak where
 
 /-- Art. 408 leden 1–2 en 432 leden 1–2: de laatste dag van de termijn van veertien dagen, met de
 correctie van de Algemene termijnenwet. `none`: de termijn loopt nog niet. -/
+@[artikel "408", artikel "432"]
 def art408_432_laatsteDag (u : Einduitspraak) : Option Dag :=
   (if u.termijnVanafUitspraak then some u.datum else u.bekendGebleken).map
     (fun d => AlgemeneTermijnenwet.verschuif (d + 14))

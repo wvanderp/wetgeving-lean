@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H02.Locaties
 
 /-!
@@ -34,6 +35,7 @@ def Grondwatergebied.streng : Grondwatergebied → Bool
 /-- **Koppelpunt APV 4:13 lid 3 en 5:34 lid 5.** De activiteit is aangewezen in art. 3.37, 3.44
 of 3.50; daarmee gelden de zorgplicht en de verboden van afdeling 3.3. `none`: buiten elk
 grondwaterbeschermingsgebied. -/
+@[artikel "3.37"]
 def art3_37_art3_50_aangewezen (g : Option Grondwatergebied) (a : Grondwateractiviteit) : Bool :=
   g.any fun g => match a with
     | .schadelijkeStoffenOpslaan bodem gering => !gering && (g.streng || bodem)
@@ -43,6 +45,7 @@ def art3_37_art3_50_aangewezen (g : Option Grondwatergebied) (a : Grondwateracti
 
 /-- Art. 3.45 en 3.51: verboden zonder dat een vergunning mogelijk is. Afval nuttig toepassen in
 grond-, weg- of waterbouw (art. 3.52) is hier niet gemodelleerd. -/
+@[artikel "3.45"]
 def art3_45_art3_51_verboden (g : Option Grondwatergebied) (a : Grondwateractiviteit) : Bool :=
   art3_37_art3_50_aangewezen g a && match a with
     | .mestOpslaan dierlijk _ => dierlijk && g == some .waterwingebied

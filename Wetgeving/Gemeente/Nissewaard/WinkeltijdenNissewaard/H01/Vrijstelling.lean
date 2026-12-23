@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.H01.Begrippen
 
 /-!
@@ -19,25 +20,30 @@ namespace Wetgeving.WinkeltijdenNissewaard
 open Wetgeving.Winkeltijdenwet (Feestdag Tijdstip Verbod art2_geldt art2_lid1_gesloten)
 
 /-- Art. 2 lid 1: het tijdvak van de vrijstelling, 09:00 tot 20:00 uur. -/
+@[artikel "2" 1]
 def art2_lid1_tijdvak (t : Tijdstip) : Bool :=
   decide (9 * 60 ≤ t.minuut) && decide (t.minuut < 20 * 60)
 
 /-- Art. 2 lid 1: de vrijstelling betreft de verboden onder a en b. -/
+@[artikel "2" 1]
 def art2_lid1_betreft : Verbod → Bool
   | .lid1a | .lid1b => true
   | _ => false
 
 /-- Art. 2 lid 2: de uitgezonderde avonden (4 mei, Goede vrijdag en 24 december na 19.00 uur). -/
+@[artikel "2" 2]
 def art2_lid2_uitgezonderd (t : Tijdstip) : Bool :=
   decide (19 * 60 ≤ t.minuut) &&
     t.feestdagen.any fun f => f == .vierMei || f == .goedeVrijdag || f == .vierentwintigDecember
 
 /-- Art. 2: de algemene vrijstelling van verbod `v` op tijdstip `t`, voor een winkel. -/
+@[artikel "2"]
 def art2_vrijgesteld (v : Verbod) (t : Tijdstip) : Bool :=
   art2_lid1_betreft v && (t.zondag || art1_feestdag t) && art2_lid1_tijdvak t &&
     !art2_lid2_uitgezonderd t
 
 /-- Art. 2 met Wtw art. 2 lid 1: de winkel mag open zonder ontheffing. -/
+@[artikel "2"]
 def art2_magOpenZonderOntheffing (t : Tijdstip) : Bool :=
   !Winkeltijdenwet.art2_lid1_overtreding art2_vrijgesteld (fun _ _ => false) t
 

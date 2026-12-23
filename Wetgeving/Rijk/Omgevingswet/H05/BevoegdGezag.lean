@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 import Wetgeving.Rijk.Omgevingswet.H02.Omgevingsplan
 import Wetgeving.Rijk.Omgevingswet.H05.Vergunning
@@ -79,6 +80,7 @@ inductive Verbodsvorm where
   deriving DecidableEq, Repr
 
 /-- Art. 5.1 lid 1 en 2, 5.3 en 5.4. -/
+@[artikel "5.1"]
 def art5_1_vorm : Activiteit → Verbodsvorm
   | .omgevingsplan _ | .rijksmonument _ | .ontgronding _ | .stortingOpZee | .natura2000 _
   | .jachtgeweer | .valkenier => .tenzijAangewezen
@@ -87,6 +89,7 @@ def art5_1_vorm : Activiteit → Verbodsvorm
 
 /-- Art. 5.1, 5.3 en 5.4: is een omgevingsvergunning vereist? `aangewezen`: een AMvB of
 verordening wijst dit geval aan. -/
+@[artikel "5.1"]
 def art5_1_vergunningplicht (a : Activiteit) (aangewezen : Bool) : Bool :=
   match art5_1_vorm a with
   | .tenzijAangewezen => !aangewezen
@@ -99,6 +102,7 @@ theorem art5_1_vergunningplicht_omgevingsplan (b : Overheid) (v : Bool) :
   cases v <;> simp [art5_1_vergunningplicht, art5_1_vorm, art5_1_lid1a_vergunningplicht]
 
 /-- Bijlage A, wateractiviteit. -/
+@[artikel "1.1"]
 def art1_1_wateractiviteit : Activiteit → Bool
   | .beperkingengebied .waterstaatswerk _ | .lozing _ | .stortingOpZee | .wateronttrekking _
   | .waterschapsverordening => true
@@ -114,12 +118,14 @@ abbrev Aanwijzing := Activiteit → Option Gezag
 
 /-- Art. 5.8 met 5.9a: het gezag voor een aanvraag over één activiteit, gegeven de aanwijzing in
 het Omgevingsbesluit. -/
+@[artikel "5.8"]
 def art5_8_gezag (aanwijzing : Aanwijzing) (a : Activiteit) : Gezag :=
   art5_8_bevoegdGezag .college (if a = .jachtgeweer then some .korpschef else aanwijzing a)
 
 /-- Art. 5.12 lid 2: is het college voor ten minste één activiteit bevoegd, dan beslist het op
 de hele aanvraag, tenzij de AMvB een ander aanwijst (`magneet`). In andere gevallen (lid 3)
 beslist het bij AMvB aangewezen orgaan (`overig`). -/
+@[artikel "5.12" 2]
 def art5_12_gezag (aanwijzing : Aanwijzing) (magneet overig : List Activiteit → Option Gezag)
     (aanvraag : List Activiteit) : Option Gezag :=
   match aanvraag with

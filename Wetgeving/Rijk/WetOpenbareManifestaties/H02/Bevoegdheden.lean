@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetOpenbareManifestaties.H01.Begrippen
 
 /-! Wom paragraaf II, bevoegdheden voor manifestaties op openbare plaatsen. -/
@@ -6,6 +7,7 @@ namespace Wetgeving.WetOpenbareManifestaties
 
 /-- De belangen in Wom art. 2. Elk veld geeft aan of het belang de maatregel in de
 concrete situatie vordert. -/
+@[artikel "2"]
 structure Art2_Belangen where
   gezondheid : Bool := false
   verkeer : Bool := false
@@ -13,11 +15,13 @@ structure Art2_Belangen where
   deriving DecidableEq, Repr
 
 /-- Wom art. 2: de belangen die een beperking uit paragraaf II kunnen dragen. -/
+@[artikel "2"]
 def art2_belangVordertMaatregel (b : Art2_Belangen) : Bool :=
   b.gezondheid || b.verkeer || b.wanordelijkheden
 
 /-- Gw art. 6 lid 2 en art. 9 lid 2: het doel uit de Grondwet dat een Wom-belang draagt. De
 drie belangen van Wom art. 2 zijn letterlijk de drie doelen uit de Grondwet. -/
+@[artikel "2"]
 def art2_grondwetDoel (b : Art2_Belangen) : Option Grondwet.Beperkingsdoel :=
   if b.gezondheid then some .gezondheid
   else if b.verkeer then some .verkeer
@@ -33,6 +37,7 @@ theorem art2_grondwetDoel_isSome (b : Art2_Belangen) :
 
 /-- De regel die de burgemeester krachtens de Wom stelt, als beperking in de zin van de
 Grondwet. -/
+@[artikel "2"]
 def art2_alsGrondwetRegel (b : Art2_Belangen) : Grondwet.Regel :=
   ⟨.krachtensWet, art2_grondwetDoel b⟩
 
@@ -48,6 +53,7 @@ theorem art2_conform_grondwet (o : Bool) (p : Grondwet.Art6_Plaats) (b : Art2_Be
     art2_alsGrondwetRegel, Grondwet.bijOfKrachtensDeWet, hd, hbuiten]
 
 /-- Wom art. 5 leden 1 en 3, met art. 2: voorwaarden voor voorschriften of beperkingen. -/
+@[artikel "5"]
 def art5_grondVoorVoorschriftOfBeperking (openbarePlaats naarAanleidingVanKennisgeving
     betreftInhoud : Bool) (b : Art2_Belangen) : Bool :=
   openbarePlaats && naarAanleidingVanKennisgeving && !betreftInhoud &&
@@ -55,6 +61,7 @@ def art5_grondVoorVoorschriftOfBeperking (openbarePlaats naarAanleidingVanKennis
 
 /-- Wom art. 5 leden 2 en 3: de opgesomde verbodsgronden en de grens van lid 3.
 Een grond voor een verbod laat de noodzakelijkheidstoets in het concrete geval open. -/
+@[artikel "5"]
 def art5_grondVoorVerbod (openbarePlaats vereisteKennisgevingNietTijdig
     vereisteGegevensNietTijdig betreftInhoud : Bool) (b : Art2_Belangen) : Bool :=
   openbarePlaats && !betreftInhoud &&
@@ -62,17 +69,20 @@ def art5_grondVoorVerbod (openbarePlaats vereisteKennisgevingNietTijdig
 
 /-- Wom art. 5 lid 4: de beschikking wordt zo spoedig mogelijk bekendgemaakt aan de melder.
 Wat in het geval zo spoedig mogelijk is, blijft een beoordeling. -/
+@[artikel "5" 4]
 def art5_lid4_nageleefd (aanMelder zoSpoedigMogelijk : Bool) : Bool :=
   aanMelder && zoSpoedigMogelijk
 
 /-- Wom art. 6 met art. 2: voorwaarden voor een aanwijzing van de burgemeester tijdens
 een manifestatie. Organisatoren en deelnemers moeten de aanwijzing in acht nemen. -/
+@[artikel "6"]
 def art6_grondVoorAanwijzing (openbarePlaats tijdensManifestatie : Bool)
     (b : Art2_Belangen) : Bool :=
   openbarePlaats && tijdensManifestatie && art2_belangVordertMaatregel b
 
 /-- Wom art. 7: gronden om organisatoren en deelnemers op te dragen de manifestatie
 terstond te beëindigen en uiteen te gaan. -/
+@[artikel "7"]
 def art7_grondVoorBeëindiging (openbarePlaats vereisteKennisgevingOntbreekt verbodGegeven
     strijdMetVoorschriftBeperkingOfAanwijzing : Bool) (b : Art2_Belangen) : Bool :=
   openbarePlaats && (vereisteKennisgevingOntbreekt || verbodGegeven ||

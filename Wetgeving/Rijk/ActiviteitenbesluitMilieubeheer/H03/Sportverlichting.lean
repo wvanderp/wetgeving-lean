@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.H02.Geluid
 
 /-!
@@ -12,6 +13,7 @@ APV 4:2 lid 2 en 4:3 lid 2 stellen vrij van art. 3.148 lid 1.
 namespace Wetgeving.ActiviteitenbesluitMilieubeheer
 
 /-- Art. 3.148 lid 2: dagen of dagdelen waarop lid 1 niet geldt. -/
+@[artikel "3.148" 2]
 inductive Sportvrijstelling where
   /-- a: bij of krachtens verordening aangewezen festiviteit (APV 4:2 lid 2). -/
   | aangewezenFestiviteit
@@ -23,6 +25,7 @@ inductive Sportvrijstelling where
   deriving DecidableEq, Repr
 
 /-- Art. 3.148 lid 2, met het maximum van twaalf per kalenderjaar onder b en c. -/
+@[artikel "3.148" 2]
 def art3_148_lid2_vrijgesteld : Sportvrijstelling → Bool
   | .aangewezenFestiviteit => true
   | .festiviteitInInrichting n maximum => decide (maximum ≤ 12 ∧ n ≤ maximum)
@@ -41,11 +44,13 @@ structure Sportverlichting where
 
 /-- Art. 3.148 lid 1: de verlichting moet uit zijn tussen 23.00 en 07.00 uur, en als er geen sport
 wordt beoefend en geen onderhoud plaatsvindt. -/
+@[artikel "3.148" 1]
 def art3_148_lid1_moetUit (minuut : Nat) (sportOfOnderhoud : Bool) : Bool :=
   decide (1380 ≤ minuut ∨ minuut < 420) || !sportOfOnderhoud
 
 /-- Koppelpunt APV 4:2 lid 2 en 4:3 lid 2: overtreding van art. 3.148. Hoofdstuk 3 geldt voor de typen
 A, B en C (art. 3). -/
+@[artikel "3.148"]
 def art3_148_overtreding (s : Sportverlichting) : Bool :=
   s.type.isSome && s.buitenlucht && s.aan && art3_148_lid1_moetUit s.minuut s.sportOfOnderhoud &&
     !s.vrijstelling.any art3_148_lid2_vrijgesteld

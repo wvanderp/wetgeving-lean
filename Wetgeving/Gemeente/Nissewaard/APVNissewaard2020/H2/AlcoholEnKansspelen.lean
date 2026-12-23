@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingstijden
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Werkdagen
@@ -21,12 +22,14 @@ open Wetgeving.WetOpDeKansspelen (Aanbod Horeca Toestel)
 /-! ## 2:34a Definities -/
 
 /-- De acht begrippen van APV 2:34a. -/
+@[artikel "2:34a"]
 inductive art2_34a_Begrip where
   | alcoholhoudendeDrank | horecabedrijf | horecalokaliteit | inrichting
   | paracommercieleRechtspersoon | sterkeDrank | slijtersbedrijf | zwakAlcoholhoudendeDrank
   deriving DecidableEq, Repr
 
 /-- Waarover een begrip van 2:34a iets zegt. -/
+@[artikel "2:34a"]
 inductive Art2_34a_Zaak where
   | drank (d : Drank)
   /-- Een activiteit: de verstrekkingen die ertoe horen. -/
@@ -37,6 +40,7 @@ inductive Art2_34a_Zaak where
 
 open Wetgeving.Alcoholwet in
 /-- APV 2:34a: "dat wat daaronder wordt verstaan in de Alcoholwet" (art. 1). -/
+@[artikel "2:34a"]
 def art2_34a_betekenis : art2_34a_Begrip → Art2_34a_Zaak → Bool
   | .alcoholhoudendeDrank, .drank d => art1_alcoholhoudend d
   | .sterkeDrank, .drank d => art1_sterkeDrank d
@@ -57,6 +61,7 @@ example :
 /-! ## 2:34b Paracommerciële rechtspersonen -/
 
 /-- Categorieën in APV 2:34b leden 1, 3 en 4. -/
+@[artikel "2:34b"]
 inductive Art2_34b_Soort where
   | sportief | socialeInteractie | overige
   deriving DecidableEq, Repr
@@ -65,6 +70,7 @@ inductive Art2_34b_Soort where
 rechtspersoon is en 2:34b niet geldt. `socialeInteractieUitDoel`: het faciliteren van sociale
 interactie vloeit direct voort uit de doelstellingen (lid 3), een beoordeling van de statuten. Een
 studentensportvereniging valt onder lid 1 én 3; wij kiezen lid 1, dat door lid 2 ruimer is. -/
+@[artikel "2:34b"]
 def art2_34b_soort (o : Organisatie) (socialeInteractieUitDoel : Bool) : Option Art2_34b_Soort :=
   if !Wetgeving.Alcoholwet.art1_paracommercieel o then none
   else if Wetgeving.Alcoholwet.paracommercieelSportief o then some .sportief
@@ -72,12 +78,14 @@ def art2_34b_soort (o : Organisatie) (socialeInteractieUitDoel : Bool) : Option 
   else some .overige
 
 /-- APV 2:34b leden 1 en 3: "van 12:00 uur tot en met 00:00 uur". -/
+@[artikel "2:34b"]
 def art2_34b_regulier (t : Moment) : Bool := decide (hm 12 0 ≤ t.minuut) || t.minuut == 0
 
 /-- APV 2:34b lid 2: na een verenigings- of wedstrijdactiviteit die eindigt in het laatste uur vóór
 of na afloop van de schenktijd (00.00 uur), mag tot één uur na het einde worden verstrekt. `t` valt na
 die middernacht. De activiteit was toen al begonnen en eindigt vóór de volgende schenktijd (12.00
 uur); een activiteit overdag geeft dus geen uitloop. -/
+@[artikel "2:34b" 2]
 def art2_34b_lid2_uitloop (activiteit : Periode) (t : Moment) : Bool :=
   let middernacht := t.dag * 1440
   decide (activiteit.van.tijdstip ≤ middernacht) &&
@@ -86,12 +94,14 @@ def art2_34b_lid2_uitloop (activiteit : Periode) (t : Moment) : Bool :=
     decide (t.tijdstip ≤ activiteit.tot.tijdstip + 60)
 
 /-- APV 2:34b lid 4: van één uur vóór tot één uur na een activiteit binnen de statutaire doelen. -/
+@[artikel "2:34b" 4]
 def art2_34b_lid4_rondActiviteit (activiteit : Periode) (t : Moment) : Bool :=
   decide (activiteit.van.tijdstip ≤ t.tijdstip + 60) &&
     decide (t.tijdstip ≤ activiteit.tot.tijdstip + 60)
 
 /-- APV 2:34b leden 1–4: alcohol mag op `t` worden verstrekt. `activiteiten`: verenigings- en
 wedstrijdactiviteiten (lid 2) of activiteiten binnen de statutaire doelen (lid 4). -/
+@[artikel "2:34b"]
 def art2_34b_schenktijd (soort : Art2_34b_Soort) (activiteiten : List Periode) (t : Moment) : Bool :=
   match soort with
   | .sportief => art2_34b_regulier t || activiteiten.any (art2_34b_lid2_uitloop · t)
@@ -100,6 +110,7 @@ def art2_34b_schenktijd (soort : Art2_34b_Soort) (activiteiten : List Periode) (
 
 /-- Een ontheffing van de burgemeester op grond van art. 4 lid 4 Alcoholwet. 2:34b noemt haar niet;
 zij volgt rechtstreeks uit de wet. -/
+@[artikel "2:34b"]
 structure Art2_34b_Ontheffing where
   van : Dag
   totEnMet : Dag
@@ -114,6 +125,7 @@ def Art2_34b_Ontheffing.geldtOp (o : Art2_34b_Ontheffing) (d : Dag) : Bool :=
 
 /-- APV 2:34b leden 1–4: een paracommerciële rechtspersoon verstrekt buiten de schenktijden
 alcoholhoudende drank. -/
+@[artikel "2:34b" 1]
 def art2_34b_lid1_4_overtreding (o : Organisatie) (socialeInteractieUitDoel : Bool) (drank : Drank)
     (activiteiten : List Periode) (ontheffing : Option Art2_34b_Ontheffing) (t : Moment) : Bool :=
   (art2_34b_soort o socialeInteractieUitDoel).any fun s =>
@@ -149,6 +161,7 @@ example :
   decide +kernel
 
 /-- Een bijeenkomst als bedoeld in leden 5–7. -/
+@[artikel "2:34b"]
 structure Art2_34b_Bijeenkomst where
   dag : Dag
   /-- Bijeenkomst van persoonlijke aard: niet gerelateerd aan de doelstelling (lid 5). -/
@@ -158,6 +171,7 @@ structure Art2_34b_Bijeenkomst where
   deriving DecidableEq, Repr
 
 /-- Aantal bijeenkomsten van een soort in het kalenderjaar van dag `d`. -/
+@[artikel "2:34b" 6]
 def art2_34b_lid6_aantal (soort : Art2_34b_Bijeenkomst → Bool) (alle : List Art2_34b_Bijeenkomst)
     (d : Dag) : Nat :=
   (alle.filter fun b =>
@@ -167,6 +181,7 @@ def art2_34b_lid6_aantal (soort : Art2_34b_Bijeenkomst → Bool) (alle : List Ar
 soort bijeenkomst. `alle` bevat de beoordeelde bijeenkomst `b` en de eerdere waarbij alcohol is
 verstrekt; een overlappende
 bijeenkomst telt voor beide. -/
+@[artikel "2:34b" 6]
 def art2_34b_lid6_binnenMaximum (alle : List Art2_34b_Bijeenkomst) (b : Art2_34b_Bijeenkomst) : Bool :=
   (!b.persoonlijk || decide (art2_34b_lid6_aantal (·.persoonlijk) alle b.dag ≤ 10)) &&
     (!b.externPubliek || decide (art2_34b_lid6_aantal (·.externPubliek) alle b.dag ≤ 10))
@@ -175,6 +190,7 @@ def art2_34b_lid6_binnenMaximum (alle : List Art2_34b_Bijeenkomst) (b : Art2_34b
 mededinging leidt (lid 5, oordeel van de burgemeester), en ook niet boven het maximum van lid 6. Lid 5
 geldt "onverminderd" lid 6: beide gelden naast elkaar, zodat het maximum geen vrijstelling van lid 5
 is. -/
+@[artikel "2:34b" 5]
 def art2_34b_lid5_6_verboden (alle : List Art2_34b_Bijeenkomst) (b : Art2_34b_Bijeenkomst)
     (oneerlijkeMededinging : Prop) : Prop :=
   (b.persoonlijk = true ∨ b.externPubliek = true) ∧
@@ -198,6 +214,7 @@ example :
   decide +kernel
 
 /-- APV 2:34b lid 7: melding aan de burgemeester uiterlijk tien werkdagen vóór de bijeenkomst. -/
+@[artikel "2:34b" 7]
 def art2_34b_lid7_tijdig (b : Art2_34b_Bijeenkomst) (melding : Option Dag) : Bool :=
   meldingVooraf 10 b.dag melding
 
@@ -212,12 +229,14 @@ example :
 /-- APV 2:34c: de burgemeester kan aan een vergunning van art. 3 Alcoholwet voorschriften verbinden en
 haar beperken tot zwak-alcoholhoudende drank. De Alcoholwet beslist of zo'n vergunning voor de
 activiteit bestaat; de vier belangen zijn oordelen van de burgemeester. -/
+@[artikel "2:34c"]
 def art2_34c_kanBeperken (plaats : Wetgeving.Alcoholwet.Art1_Lid3_Plaats) (vs : List Verstrekking)
     (orde veiligheid zedelijkheid volksgezondheid : Prop) : Prop :=
   Wetgeving.Alcoholwet.art3_vergunningplichtig plaats vs = true ∧
     (orde ∨ veiligheid ∨ zedelijkheid ∨ volksgezondheid)
 
 /-- Wat een beperkte vergunning nog toelaat. -/
+@[artikel "2:34c"]
 def art2_34c_magNogVerstrekken (d : Drank) : Bool := Wetgeving.Alcoholwet.art1_zwakAlcoholhoudend d
 
 /-- Een café dat bier schenkt valt onder 2:34c, een koffiehuis zonder alcohol niet. Na de beperking
@@ -233,11 +252,13 @@ example :
 /-! ## 2:38a (afdeling 7) Definities -/
 
 /-- APV 2:38a (tweede voorkomen, afdeling 7) lid 1: definitie speelgelegenheid. -/
+@[artikel "2:38a#2" 1]
 def art2_38a_2_lid1_speelgelegenheid (publiekToegankelijk bedrijfsmatig spel
     geldOfInwisselbaarTeWinnenOfVerliezen : Prop) : Prop :=
   publiekToegankelijk ∧ bedrijfsmatig ∧ spel ∧ geldOfInwisselbaarTeWinnenOfVerliezen
 
 /-- De begrippen van afdeling 7 die de Wet op de kansspelen omschrijft (2:39 en 2:40). -/
+@[artikel "2:38a#2"]
 inductive Art2_38a_2_Begrip where
   | kansspelautomaat (t : Toestel)
   | hoogdrempeligeInrichting (h : Horeca)
@@ -247,6 +268,7 @@ inductive Art2_38a_2_Begrip where
 open Wetgeving.WetOpDeKansspelen in
 /-- APV 2:38a (afdeling 7) lid 2: deze begrippen hebben de betekenis van de Wet op de kansspelen
 (art. 30). -/
+@[artikel "2:38a#2" 2]
 def art2_38a_2_lid2_betekenis : Art2_38a_2_Begrip → Bool
   | .kansspelautomaat t => art30_c_kansspelautomaat t
   | .hoogdrempeligeInrichting h => art30_d_hoogdrempelig h
@@ -255,6 +277,7 @@ def art2_38a_2_lid2_betekenis : Art2_38a_2_Begrip → Bool
 /-! ## 2:39 Speelgelegenheden -/
 
 /-- De feiten over een gelegenheid die 2:38a (afdeling 7) lid 1 toetst. -/
+@[artikel "2:39"]
 structure Art2_39_Gelegenheid where
   publiekToegankelijk : Bool := true
   bedrijfsmatig : Bool := true
@@ -271,6 +294,7 @@ def Art2_39_Gelegenheid.isSpeelgelegenheid (g : Art2_39_Gelegenheid) : Prop :=
 
 /-- APV 2:39 leden 1 en 2: vergunningplicht en afbakening. De Wet op de kansspelen beslist over het
 aanbod, de Verordening speelautomatenhal over de hal (`none`: er is geen hal). -/
+@[artikel "2:39"]
 def art2_39_verboden (gelegenheid : Art2_39_Gelegenheid) (vergunning : Bool) (aanbod : List Aanbod)
     (hal : Option Wetgeving.VerordeningSpeelautomatenhal.Hal) : Prop :=
   overtreding gelegenheid.isSpeelgelegenheid
@@ -297,6 +321,7 @@ example :
 
 /-- APV 2:39 lid 3: verplichte weigering, naast de algemene weigeringsgronden. Onder a is een oordeel
 van de burgemeester; onder b volgt uit het omgevingsplan. -/
+@[artikel "2:39" 3]
 def art2_39_lid3_moetWeigeren {L : Type} (ontoelaatbareInvloedWoonLeefOfOrde : Prop)
     (d : Wetgeving.OmgevingsplanNissewaard.LokaalDeel L) (op : Datum) (plaats : L)
     (a : Wetgeving.OmgevingsplanNissewaard.Activiteit) : Prop :=
@@ -318,18 +343,21 @@ example :
   ⟨.inr (by decide +kernel), fun h => h.elim id fun h => absurd h (by decide +kernel)⟩
 
 /-- APV 2:39 lid 4: geen positieve fictieve beschikking. -/
+@[artikel "2:39" 4]
 def art2_39_lid4_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVanToepassing
 
 /-! ## 2:40 Kansspelautomaten -/
 
 /-- APV 2:40: het maximum voor hoogdrempelige (twee) en laagdrempelige (nul) inrichtingen, zoals de
 Wet op de kansspelen die onderscheidt. `none`: geen van beide; 2:40 zegt dan niets. -/
+@[artikel "2:40"]
 def art2_40_maximum (h : Horeca) : Option Nat :=
   if art2_38a_2_lid2_betekenis (.hoogdrempeligeInrichting h) then some 2
   else if art2_38a_2_lid2_betekenis (.laagdrempeligeInrichting h) then some 0
   else none
 
 /-- APV 2:40: het aantal kansspelautomaten onder de aanwezige toestellen blijft binnen het maximum. -/
+@[artikel "2:40"]
 def art2_40_toegestaan (h : Horeca) (toestellen : List Toestel) : Bool :=
   (art2_40_maximum h).all fun m =>
     decide ((toestellen.filter fun t => art2_38a_2_lid2_betekenis (.kansspelautomaat t)).length ≤ m)

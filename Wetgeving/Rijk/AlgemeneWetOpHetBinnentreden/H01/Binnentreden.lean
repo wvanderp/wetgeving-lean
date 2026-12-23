@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -26,6 +27,7 @@ inductive Doel where
 
 /-- Art. 3 leden 1–2, met Awb 5:27 lid 2 als afwijkende wet in de zin van lid 2: bij
 bestuursdwang geeft het bestuursorgaan dat die toepast de machtiging. -/
+@[artikel "3"]
 def art3_bevoegd (doel : Doel) (woningBinnenGemeente : Bool) : Gever → Bool
   | .advocaatGeneraal | .officierVanJustitie | .hulpofficierVanJustitie => true
   | .burgemeester => woningBinnenGemeente && doel == .overig
@@ -47,11 +49,13 @@ structure Machtiging where
 
 /-- Art. 5 lid 1: één woning, en zo nodig ten hoogste drie andere. De ruimere machtigingen van
 leden 2 en 3 (misdrijven, aanhouding, inbeslagneming) vallen buiten het model. -/
+@[artikel "5" 1]
 def art5_lid1_aantalWoningen (m : Machtiging) : Bool :=
   decide (1 ≤ m.woningen.length) && decide (m.woningen.length ≤ 4)
 
 /-- Art. 6 lid 2: van kracht tot en met de derde dag na die waarop zij is gegeven. De Algemene
 termijnenwet geldt niet, dus de termijn schuift niet op bij een weekend of feestdag. -/
+@[artikel "6" 2]
 def art6_lid2_vanKracht (m : Machtiging) (d : Dag) : Bool :=
   decide (m.gegevenOp ≤ d) && decide (d ≤ m.gegevenOp + 3)
 
@@ -83,24 +87,29 @@ structure Binnentreding where
   deriving DecidableEq, Repr
 
 /-- Art. 1 leden 1–2. -/
+@[artikel "1"]
 def art1_legitimatie (b : Binnentreding) : Bool :=
   b.gelegitimeerdEnDoelGemeld || b.legitimatieNietTeVergen
 
 /-- Art. 7 lid 1: tussen middernacht en 6 uur 's morgens. -/
+@[artikel "7" 1]
 def art7_lid1_nacht (b : Binnentreding) : Bool := decide (b.minuut < 6 * 60)
 
 /-- Art. 2 lid 1, 3, 5 lid 1 en 6: de machtiging dekt dit binnentreden. -/
+@[artikel "2" 1]
 def machtigingDekt (b : Binnentreding) (m : Machtiging) : Bool :=
   art3_bevoegd b.doel b.woningBinnenGemeente m.gever && m.volledig &&
     art5_lid1_aantalWoningen m && m.woningen.contains b.woning && art6_lid2_vanKracht m b.dag
 
 /-- Art. 2: een dekkende machtiging, of een geval waarin die niet nodig is (lid 1, slot; lid 3). -/
+@[artikel "2"]
 def art2_machtigingInOrde (b : Binnentreding) : Bool :=
   b.uitgezonderdAmbt || b.terstondWegensGevaar ||
     b.machtiging.any (fun m => machtigingDekt b m && b.redelijkerwijsVereist)
 
 /-- Art. 7: 's nachts of bij afwezigheid alleen als dat dringend noodzakelijk is en de
 machtiging, als krachtens een machtiging wordt binnengetreden, dit uitdrukkelijk bepaalt. -/
+@[artikel "7"]
 def art7_tijdEnAfwezigheid (b : Binnentreding) : Bool :=
   let krachtensMachtiging := !b.uitgezonderdAmbt && !b.terstondWegensGevaar
   (!art7_lid1_nacht b || (b.dringendNoodzakelijk &&
@@ -109,15 +118,18 @@ def art7_tijdEnAfwezigheid (b : Binnentreding) : Bool :=
     (!krachtensMachtiging || b.machtiging.any (·.bijAfwezigheid))))
 
 /-- Art. 1, 2, 4 en 7 samen: het binnentreden zonder toestemming voldoet aan deze wet. -/
+@[artikel "1"]
 def rechtmatigZonderToestemming (b : Binnentreding) : Bool :=
   b.bevoegdheid && art1_legitimatie b && art2_machtigingInOrde b && art7_tijdEnAfwezigheid b
 
 /-- Art. 10 en 11 leden 1–2: na binnentreden zonder toestemming wordt het verslag uiterlijk op
 de vierde dag erna toegezonden, en in afschrift aan de bewoner uitgereikt of toegezonden. Het
 uitstel voor de bewoner (lid 2) blijft buiten deze berekening. -/
+@[artikel "11"]
 def art11_uitersteVerslag (b : Binnentreding) : Dag := b.dag + 4
 
 /-- Art. 11 lid 1: wie het verslag krijgt. Bij een hulpofficier ook de officier van justitie. -/
+@[artikel "11" 1]
 def art11_lid1_ontvangers (b : Binnentreding) : List Gever :=
   if b.terstondWegensGevaar then
     [if b.doel == .strafvordering then .officierVanJustitie else .burgemeester]
@@ -127,10 +139,12 @@ def art11_lid1_ontvangers (b : Binnentreding) : List Gever :=
         else [m.gever]
 
 /-- Art. 12: ruimten waar tijdens het gebruik niet wordt binnengetreden, behalve op heterdaad. -/
+@[artikel "12"]
 inductive Art12_Ruimte where
   | vergaderendVertegenwoordigendOrgaan | godsdienstoefening | terechtzitting | overig
   deriving DecidableEq, Repr
 
+@[artikel "12"]
 def art12_toegestaan (r : Art12_Ruimte) (inGebruik heterdaad : Bool) : Bool :=
   heterdaad || !inGebruik || r == .overig
 

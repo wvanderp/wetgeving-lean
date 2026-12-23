@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Werkdagen
@@ -28,6 +29,7 @@ open Wetgeving.Politiewet2012 (Aanstelling)
 
 /-- De feiten die 2:1 leden 1 en 3 gebruiken. De drie gedragingen zijn open normen ("onnodig",
 "uitdagend"). -/
+@[artikel "2:1"]
 structure Art2_1_Situatie where
   plaats : H1.Plaats
   /-- Lid 1: deelnemen aan een samenscholing. -/
@@ -46,15 +48,18 @@ structure Art2_1_Situatie where
 
 /-- APV 2:1 lid 5: betogingen, vergaderingen en godsdienstige en levensbeschouwelijke samenkomsten.
 Dat zijn precies de drie soorten manifestatie van de Wom. -/
+@[artikel "2:1" 5]
 def art2_1_lid5_uitgezonderd (m : Option Manifestatie) : Bool := m.isSome
 
 /-- APV 2:1 lid 1 (met lid 5): verboden gedrag op een openbare plaats. -/
+@[artikel "2:1" 1]
 def art2_1_lid1_verboden (s : Art2_1_Situatie) : Prop :=
   overtreding (H1.art1_1_openbarePlaats s.plaats ∧ (s.samenscholing ∨ s.opdringen ∨ s.uitdagend))
     (art2_1_lid5_uitgezonderd s.manifestatie)
 
 /-- APV 2:1 lid 3 (met lid 4 en 5): zich bevinden op een afgezette openbare plaats, zonder
 ontheffing. -/
+@[artikel "2:1" 3]
 def art2_1_lid3_verboden (s : Art2_1_Situatie) : Prop :=
   overtreding (H1.art1_1_openbarePlaats s.plaats ∧ s.afgezet)
     (s.ontheffing ∨ art2_1_lid5_uitgezonderd s.manifestatie)
@@ -65,6 +70,7 @@ instance : DecidablePred art2_1_lid3_verboden := fun s => by
   unfold art2_1_lid3_verboden; infer_instance
 
 /-- APV 2:1 lid 2 a–c: waarbij iemand aanwezig is. -/
+@[artikel "2:1" 2]
 inductive Art2_1_Aanleiding where
   /-- a: een voorval waardoor ongeregeldheden ontstaan of dreigen. -/
   | voorval
@@ -77,6 +83,7 @@ inductive Art2_1_Aanleiding where
 /-- APV 2:1 lid 2: wie op een openbare plaats bij een voorval, toeloop of samenscholing aanwezig is,
 moet het bevel van een ambtenaar van politie (Politiewet 2012 art. 2) opvolgen. `bevelVan`: de
 aanstelling van wie het bevel geeft. -/
+@[artikel "2:1" 2]
 def art2_1_lid2_bevelPlicht (p : H1.Plaats) (aanleiding : Option Art2_1_Aanleiding)
     (bevelVan : Option Aanstelling) (m : Option Manifestatie) : Bool :=
   decide (H1.art1_1_openbarePlaats p) && aanleiding.isSome &&
@@ -118,12 +125,14 @@ Vrijdag en de gelijkgestelde dagen geen werkdag, hoewel lid 4 die niet als feest
 -/
 
 /-- APV 2:3 lid 1: minimaal 48 uren vóór de betoging (in minuten). -/
+@[artikel "2:3" 1]
 def art2_3_lid1_voorloop : Nat := 48 * 60
 
 open Wetgeving.WetOpenbareManifestaties in
 /-- APV 2:3 lid 1: kennisgeving voor een betoging of samenkomst op een openbare plaats.
 Voor een reeks die onder Wom art. 3 lid 2 valt, dekt een geldige kennisgeving van die reeks
 de afzonderlijke samenkomsten. -/
+@[artikel "2:3" 1]
 def art2_3_lid1_kennisgevingVereist (p : H1.Plaats) (soort : Manifestatie)
     (regelmatigOpVoorafBepaalbareTijdstippen kwalificerendGenootschap
     geldigeKennisgevingVoorReeks : Bool) : Bool :=
@@ -146,6 +155,7 @@ example :
 
 /-- APV 2:3 lid 4: valt moment `k` in het "bijzondere" venster (vrijdag na 12.00 uur,
 zaterdag, zondag of algemeen erkende feestdag)? -/
+@[artikel "2:3" 4]
 def art2_3_lid4_bijzonder (k : Moment) : Bool :=
   (k.weekdag == .vrijdag && hm 12 0 < k.minuut) || k.weekdag.isWeekend ||
     Wetgeving.AlgemeneTermijnenwet.isFeestdag k.dag
@@ -153,6 +163,7 @@ def art2_3_lid4_bijzonder (k : Moment) : Bool :=
 /-- APV 2:3 lid 1 en 4: het laatste moment (inclusief) waarop de kennisgeving voor een
 betoging op moment `t` gedaan kan worden. `none` als er geen is (alleen aan het begin van de
 jaartelling). -/
+@[artikel "2:3"]
 def art2_3_uitersteKennisgeving (t : Moment) : Option Moment :=
   if t.tijdstip < art2_3_lid1_voorloop then none
   else
@@ -162,6 +173,7 @@ def art2_3_uitersteKennisgeving (t : Moment) : Option Moment :=
     else some k
 
 /-- Een kennisgeving op moment `s` voor een betoging op moment `t` is tijdig. -/
+@[artikel "2:3"]
 def art2_3_tijdig (t s : Moment) : Prop :=
   match art2_3_uitersteKennisgeving t with
   | some u => s.tijdstip ≤ u.tijdstip
@@ -172,6 +184,7 @@ instance (t s : Moment) : Decidable (art2_3_tijdig t s) := by
 
 /-- APV 2:3 lid 2: de verplichte inhoud van een kennisgeving. Route en samenstelling
 hoeven alleen "voor zover van toepassing". -/
+@[artikel "2:3" 2]
 structure Art2_3_Kennisgeving where
   naamEnAdres : Bool
   doel : Bool
@@ -185,12 +198,14 @@ structure Art2_3_Kennisgeving where
   deriving DecidableEq, Repr
 
 /-- APV 2:3 lid 2: de kennisgeving is volledig. -/
+@[artikel "2:3" 2]
 def art2_3_lid2_volledig (k : Art2_3_Kennisgeving) : Bool :=
   k.naamEnAdres && k.doel && k.datumEnTijden && k.plaats &&
   (!k.routeVanToepassing || k.route) && (!k.samenstellingVanToepassing || k.samenstelling) &&
   k.maatregelen
 
 /-- De feiten van 2:3 lid 1. -/
+@[artikel "2:3"]
 structure Art2_3_Situatie where
   plaats : H1.Plaats
   soort : Wetgeving.WetOpenbareManifestaties.Manifestatie
@@ -208,6 +223,7 @@ structure Art2_3_Situatie where
 
 /-- APV 2:3 leden 1 en 5: is een kennisgeving vereist, dan is zij schriftelijk aan de burgemeester
 gedaan, vóór de openbare aankondiging en op tijd. Een afwijking (lid 5) dekt alleen de termijn. -/
+@[artikel "2:3" 1]
 def art2_3_lid1_nageleefd (s : Art2_3_Situatie) : Bool :=
   !art2_3_lid1_kennisgevingVereist s.plaats s.soort s.regelmatigOpVoorafBepaalbareTijdstippen
       s.kwalificerendGenootschap s.geldigeKennisgevingVoorReeks ||
@@ -229,6 +245,7 @@ example :
   decide +kernel
 
 /-- APV 2:3 lid 3: het bewijs bevat het werkelijke tijdstip van kennisgeving. -/
+@[artikel "2:3" 3]
 def art2_3_lid3_nageleefd (kennisgeving : Moment) (bewijsOntvangen : Option Moment) : Prop :=
   bewijsOntvangen = some kennisgeving
 
@@ -256,6 +273,7 @@ theorem art2_3_lid4_nooit_later (t u : Moment)
       exact Nat.le_of_eq (Nat.sub_add_cancel (Nat.not_lt.1 hlt))
 
 /-- Voor de voorbeelden: datum en kloktijd van de uiterste kennisgeving. -/
+@[artikel "2:3"]
 def art2_3_uiterlijk (t : Moment) : Option (Datum × Nat) :=
   (art2_3_uitersteKennisgeving t).map fun m => (m.datum, m.minuut)
 
@@ -294,6 +312,7 @@ example : art2_3_uiterlijk (.op ⟨2024, 5, 11⟩ 9 0) = some (⟨2024, 5, 8⟩,
 plaats is verboden (lid 1), tenzij huis-aan-huis (lid 2) of met ontheffing (lid 3). Een
 aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten van het college zijn daarom
 invoer. -/
+@[artikel "2:6"]
 def art2_6_verboden (besluiten : List H5.Aanwijzingsbesluit) (p : H1.Plaats) (l : H5.Locatie)
     (d : Dag) (verspreiden huisAanHuis ontheffing : Bool) : Prop :=
   overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .college besluiten l d ∧ verspreiden)
@@ -316,6 +335,7 @@ dienen; bedoeld is vermoedelijk "of" (zoals in 1:8). Zie BEVINDINGEN_H2.md.
 -/
 
 /-- De vier belangen van 2:9 lid 1. -/
+@[artikel "2:9"]
 structure Art2_9_Belangen where
   openbareOrde : Bool
   openbareVeiligheid : Bool
@@ -324,10 +344,12 @@ structure Art2_9_Belangen where
   deriving DecidableEq, Repr
 
 /-- APV 2:9 lid 1, letterlijke lezing: de aanwijzing dient alle vier belangen. -/
+@[artikel "2:9" 1]
 def art2_9_aanwijzingGrond_letterlijk (b : Art2_9_Belangen) : Bool :=
   b.openbareOrde && b.openbareVeiligheid && b.volksgezondheid && b.milieu
 
 /-- APV 2:9 lid 1, vermoedelijk bedoelde lezing: één van de belangen volstaat. -/
+@[artikel "2:9" 1]
 def art2_9_aanwijzingGrond_ruim (b : Art2_9_Belangen) : Bool :=
   b.openbareOrde || b.openbareVeiligheid || b.volksgezondheid || b.milieu
 
@@ -340,22 +362,26 @@ theorem art2_9_letterlijk_strenger :
   intro ⟨a, b, c, d⟩; cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 /-- De twee lezingen van "en" in 2:9 lid 1. -/
+@[artikel "2:9"]
 inductive Art2_9_Lezing where
   | letterlijk | ruim
   deriving DecidableEq, Repr
 
 /-- De grond voor een aanwijzing in deze lezing. -/
+@[artikel "2:9"]
 def art2_9_aanwijzingGrond : Art2_9_Lezing → Art2_9_Belangen → Bool
   | .letterlijk => art2_9_aanwijzingGrond_letterlijk
   | .ruim => art2_9_aanwijzingGrond_ruim
 
 /-- Een aanwijzing van de burgemeester met de belangen die zij dient. -/
+@[artikel "2:9"]
 structure Art2_9_Aanwijzing where
   besluit : H5.Aanwijzingsbesluit
   belangen : Art2_9_Belangen
   deriving DecidableEq, Repr
 
 /-- Wie optreedt als straatartiest, straatfotograaf, tekenaar, filmoperateur of gids (lid 1). -/
+@[artikel "2:9"]
 inductive Art2_9_Optreden where
   | straatartiest | straatfotograaf | tekenaar | filmoperateur | gids
   deriving DecidableEq, Repr
@@ -363,6 +389,7 @@ inductive Art2_9_Optreden where
 /-- APV 2:9: optreden op een door de burgemeester aangewezen openbare plaats zonder
 ontheffing (lid 2). Alleen een aanwijzing in het belang van wat lid 1 noemt telt mee. Een
 aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten zijn invoer. -/
+@[artikel "2:9"]
 def art2_9_verboden (lezing : Art2_9_Lezing) (besluiten : List Art2_9_Aanwijzing) (p : H1.Plaats) (l : H5.Locatie)
     (d : Dag) (_o : Art2_9_Optreden) (ontheffing : Bool) : Prop :=
   overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .burgemeester

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Arbeidsomstandighedenwet, art. 1 en 15: werkgever en bedrijfshulpverlening
 
@@ -22,6 +23,7 @@ inductive Werkverhouding where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 1 en 2: de ander is werknemer van de exploitant. -/
+@[artikel "1"]
 def art1_werknemer : Werkverhouding → Bool
   | .arbeidsovereenkomst uitgeleend => !uitgeleend
   | .ingeleend => true
@@ -41,6 +43,7 @@ structure Bedrijfshulpverlener where
 
 /-- Lid 1 en 3: een werknemer met de opleiding en uitrusting voor de taken van lid 2. Dat alle
 hulpverleners elk alle taken beheersen eist de wet niet; samen moeten zij het kunnen. -/
+@[artikel "15" 3]
 def art15_lid3_dekt (bhv : List Bedrijfshulpverlener) : Bool :=
   let w := bhv.filter (art1_werknemer ·.verhouding)
   !w.isEmpty && w.any (·.kanEersteHulp) && w.any (·.kanBrandEnGevolgenBeperken) &&
@@ -48,6 +51,7 @@ def art15_lid3_dekt (bhv : List Bedrijfshulpverlener) : Bool :=
 
 /-- Art. 15: de bedrijfshulpverlening is geregeld. De plicht rust alleen op een werkgever.
 `aantalEnOrganisatieVoldoende` is de open norm van lid 3. -/
+@[artikel "15"]
 def art15_voldoet (werkzaam : List Werkverhouding) (bhv : List Bedrijfshulpverlener)
     (aantalEnOrganisatieVoldoende : Bool) : Bool :=
   !werkzaam.any art1_werknemer || (art15_lid3_dekt bhv && aantalEnOrganisatieVoldoende)

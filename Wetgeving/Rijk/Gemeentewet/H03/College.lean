@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 
 /-!
@@ -14,15 +15,18 @@ namespace Wetgeving.Gemeentewet
 
 /-- Art. 34 lid 1: het college bestaat uit de burgemeester en de wethouders. `P` is het type
 van de personen. -/
+@[artikel "34" 1]
 structure Art34_College (P : Type) where
   burgemeester : P
   wethouders : List P
 
 /-- Art. 34 lid 1: de leden van het college, de burgemeester voorop. -/
+@[artikel "34" 1]
 def Art34_College.leden {P : Type} (c : Art34_College P) : List P :=
   c.burgemeester :: c.wethouders
 
 /-- Art. 34 lid 2: de burgemeester is voorzitter van het college. -/
+@[artikel "34" 2]
 def Art34_College.voorzitter {P : Type} (c : Art34_College P) : P := c.burgemeester
 
 /-- De voorzitter is altijd lid van het college. -/
@@ -36,6 +40,7 @@ theorem art34_wethouderIsLid {P : Type} (c : Art34_College P) (w : P) (h : w ∈
 
 /-- Art. 34 lid 1 met art. 6: het college van burgemeester en wethouders is het orgaan
 `Orgaan.college`. -/
+@[artikel "34" 1]
 def art34_orgaan : Orgaan := .college
 
 end Wetgeving.Gemeentewet

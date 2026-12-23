@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -15,6 +16,7 @@ verlenen, wordt niet beoordeeld: alleen de verleende vergunning telt.
 namespace Wetgeving.Vreemdelingenwet2000
 
 /-- Art. 1, gemeenschapsonderdanen: de zes groepen. -/
+@[artikel "1"]
 inductive Gemeenschapsonderdaan where
   /-- 1° onderdaan van een EU-lidstaat. -/
   | unieburger
@@ -43,6 +45,7 @@ inductive Status where
   deriving DecidableEq, Repr
 
 /-- Art. 1: vreemdeling. -/
+@[artikel "1"]
 def art1_vreemdeling : Status → Bool
   | .nederlander | .alsNederlanderBehandeld => false
   | _ => true
@@ -110,6 +113,7 @@ inductive Procedure where
   deriving DecidableEq, Repr
 
 /-- Art. 12: de vrije termijn. De lengte staat in art. 3.3 Vreemdelingenbesluit 2000. -/
+@[artikel "12"]
 structure VrijeTermijn where
   inreis : Dag
   dagen : Nat
@@ -127,6 +131,7 @@ structure VrijeTermijn where
 
 /-- Art. 12: verblijf in de vrije termijn is op dag `d` toegestaan. De dag van inreis telt als
 eerste dag. -/
+@[artikel "12"]
 def art12_toegestaan (v : VrijeTermijn) (d : Dag) : Bool :=
   v.binnenkomstInOrde && v.regelsInAcht && v.voldoendeMiddelen && !v.arbeidInStrijdMetWav &&
     !v.gevaar && decide (v.inreis ≤ d) && decide (d < v.inreis + v.dagen)
@@ -172,12 +177,14 @@ def Procedure.grond : Procedure → Grond
   | .rechtsmiddel => .h
 
 /-- Art. 8 e: gemeenschapsonderdaan met verblijf op grond van het Unierecht. -/
+@[artikel "8"]
 def Verblijf.alsGemeenschapsonderdaan (v : Verblijf) : Bool :=
   match v.status with
   | .gemeenschapsonderdaan _ => v.verblijfsrechtUnie
   | _ => false
 
 /-- Alle gronden van art. 8 waarop de vreemdeling op dag `dag` rechtmatig verblijft. -/
+@[artikel "8"]
 def art8_gronden (v : Verblijf) (dag : Dag) : List Grond :=
   if !art1_vreemdeling v.status then [] else
   (v.vergunningen.filter (·.geldtOp dag)).map (·.soort.grond) ++
@@ -192,6 +199,7 @@ def art8_gronden (v : Verblijf) (dag : Dag) : List Grond :=
   (if v.wachtOpDublinoverdracht then [.m] else [])
 
 /-- Art. 8: de vreemdeling heeft rechtmatig verblijf ("uitsluitend" op deze gronden). -/
+@[artikel "8"]
 def art8_rechtmatigVerblijf (v : Verblijf) (dag : Dag) : Bool := !(art8_gronden v dag).isEmpty
 
 /-- **Koppelpunt APV 2:28b lid 2 c, 3:7 lid 1 g en 3:14 lid 1 b**: de persoon verblijft in Nederland
@@ -212,6 +220,7 @@ theorem nederlander_nooitInStrijd (v : Verblijf) (h : v.status = .nederlander) (
 
 /-- Art. 9 lid 1–3: de minister verschaft op deze grond een document of schriftelijke verklaring;
 `verzoek` telt alleen in de vrije termijn (lid 3). -/
+@[artikel "9"]
 def art9_documentVoor (v : Verblijf) (verzoek : Bool) : Grond → Bool
   | .e =>
     match v.status with
@@ -220,6 +229,7 @@ def art9_documentVoor (v : Verblijf) (verzoek : Bool) : Grond → Bool
   | .i => verzoek
   | _ => true
 
+@[artikel "9"]
 def art9_document (v : Verblijf) (dag : Dag) (verzoek : Bool) : Bool :=
   (art8_gronden v dag).any (art9_documentVoor v verzoek)
 

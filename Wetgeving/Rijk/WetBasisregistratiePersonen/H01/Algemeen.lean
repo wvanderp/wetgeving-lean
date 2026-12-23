@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 
@@ -86,6 +87,7 @@ structure Persoonslijststatus where
 
 /-- Art. 1.1 onder f: de ingezetene is de ingeschrevene met een adres in een Nederlandse
 gemeente, zonder actueel gegeven van overlijden of vertrek. -/
+@[artikel "1.1"]
 def art1_1_f_ingezetene (p : Persoonslijststatus) : Bool :=
   p.adresInNederlandseGemeente && !p.overlijdenActueel && !p.vertrekActueel
 
@@ -97,6 +99,7 @@ theorem art1_1_f_overledenGeenIngezetene (p : Persoonslijststatus) (h : p.overli
 
 /-- Art. 1.1 onder i: een vreemdeling bezit de Nederlandse nationaliteit niet en wordt niet op
 grond van een wettelijke bepaling als Nederlander behandeld. -/
+@[artikel "1.1"]
 def art1_1_i_vreemdeling (nederlander behandeldAlsNederlander : Bool) : Bool :=
   !nederlander && !behandeldAlsNederlander
 
@@ -140,6 +143,7 @@ maanden ten minste twee derde van de tijd zal overnachten.
 
 Bij gelijke stand onder 1° geeft de wet geen keuze; deze functie neemt het eerstgenoemde adres
 (zie `art1_1_o_gelijkeStand`). -/
+@[artikel "1.1"]
 def art1_1_o_woonadres {A : Type} (p : Perioden) (plaatsen : List (Verblijfplaats A)) :
     Option A :=
   match plaatsen.filter Verblijfplaats.woonadresKandidaat with
@@ -172,6 +176,7 @@ theorem art1_1_o_geenWoonadres :
 
 /-- Art. 1.1 onder q: het adres is het woonadres; bij het ontbreken daarvan, of als art. 2.40
 (instelling) of art. 2.41 (veiligheid) wordt toegepast, het briefadres. -/
+@[artikel "1.1"]
 def art1_1_q_adres {A : Type} (woonadres briefadres : Option A) (art2_40of2_41 : Bool) :
     Option A :=
   match woonadres, art2_40of2_41 with
@@ -186,6 +191,7 @@ theorem art1_1_q_adresNietAltijdWoonadres :
 /-- Art. 1.1 onder z: het tijdelijk verblijfsadres is een adres in Nederland, geen woon- of
 briefadres, waar betrokkene naar redelijke verwachting gedurende een maand meestentijds en
 gedurende een half jaar minder dan twee derde van de tijd zal overnachten. -/
+@[artikel "1.1"]
 def art1_1_z_tijdelijkVerblijfsadres {A : Type} (p : Perioden) (v : Verblijfplaats A)
     (inNederland woonOfBriefadres : Bool) : Bool :=
   inNederland && !woonOfBriefadres && meestentijds v.nachtenMaand p.maand &&
@@ -193,6 +199,7 @@ def art1_1_z_tijdelijkVerblijfsadres {A : Type} (p : Perioden) (v : Verblijfplaa
 
 /-- Art. 1.1 onder t: een overheidsorgaan is een orgaan van een publiekrechtelijke
 rechtspersoon (1°) of een ander persoon of college met enig openbaar gezag (2°). -/
+@[artikel "1.1"]
 def art1_1_t_overheidsorgaan (orgaanPubliekrechtelijkeRechtspersoon openbaarGezag : Bool) :
     Bool :=
   orgaanPubliekrechtelijkeRechtspersoon || openbaarGezag
@@ -215,6 +222,7 @@ def Ontvanger.overheidsorgaan (o : Ontvanger) : Bool :=
 /-- Art. 1.1 onder u: een derde is een natuurlijk persoon die geen overheidsorgaan of de
 ingeschrevene is, of een rechtspersoon die niet krachtens publiekrecht is ingesteld en geen
 openbaar gezag heeft. -/
+@[artikel "1.1"]
 def art1_1_u_derde (o : Ontvanger) : Bool :=
   if o.natuurlijkPersoon then !o.overheidsorgaan && !o.isIngeschrevene
   else !o.publiekrechtelijkeRechtspersoon && !o.openbaarGezag
@@ -235,6 +243,7 @@ theorem art1_1_publiekrechtelijkeRechtspersoonNergens :
 
 /-- Art. 1.1 onder v: de openbare lichamen. Samen met Aruba, Curaçao en Sint Maarten vormen
 zij de Caribische delen van het Koninkrijk die de wet noemt (art. 2.5, 2.21, 2.38, 3.12). -/
+@[artikel "1.1"]
 inductive CaribischGebied where
   | aruba | curacao | sintMaarten
   | bonaire | sintEustatius | saba
@@ -249,11 +258,13 @@ def CaribischGebied.openbaarLichaam : CaribischGebied → Bool
 
 /-- Art. 1.2: over wie de basisregistratie gegevens bevat. Ingezetenen altijd, niet-ingezetenen
 voor zover de wet daarin voorziet. -/
+@[artikel "1.2"]
 def art1_2_bevatGegevensOver (ingezetene wetVoorzietBijNietIngezetene : Bool) : Bool :=
   ingezetene || wetVoorzietBijNietIngezetene
 
 /-- Art. 1.3 lid 1: overheidsorganen krijgen gegevens voor zover noodzakelijk voor hun taak;
 lid 2: derden alleen in bij of krachtens de wet aangewezen gevallen. -/
+@[artikel "1.3" 1]
 def art1_3_doel (o : Ontvanger) (noodzakelijkVoorTaak aangewezenGeval : Bool) : Bool :=
   (o.overheidsorgaan && noodzakelijkVoorTaak) || (art1_1_u_derde o && aangewezenGeval)
 
@@ -269,6 +280,7 @@ inductive Onderwerp where
   deriving DecidableEq, Repr
 
 /-- Art. 1.4 en 1.9: wie verantwoordelijk is. -/
+@[artikel "1.4"]
 def art1_4_verantwoordelijke : Onderwerp → Orgaan
   | .bijhoudingIngezetenen => college          -- art. 1.4 lid 1
   | .bijhoudingNietIngezetenen => .onzeMinister -- art. 1.4 lid 2
@@ -278,9 +290,11 @@ def art1_4_verantwoordelijke : Onderwerp → Orgaan
 
 /-- Art. 1.5: voor een verstrekking op grond van hoofdstuk 3 is verantwoordelijk wie haar doet
 (Onze Minister in lid 1, het college in lid 2). -/
+@[artikel "1.5"]
 def art1_5_verantwoordelijke (verstrekker : Orgaan) : Orgaan := verstrekker
 
 /-- Art. 1.9 lid 1: de basisregistratie bestaat uit gemeentelijke en centrale voorzieningen. -/
+@[artikel "1.9" 1]
 inductive Voorziening where
   | gemeentelijk
   | centraal
@@ -289,9 +303,11 @@ inductive Voorziening where
 /-! ## Art. 1.6–1.8: verplicht gebruik van authentieke gegevens -/
 
 /-- Art. 1.6: welke algemene gegevens authentiek zijn, bepaalt de AMvB (Besluit BRP). Invoer. -/
+@[artikel "1.6"]
 def art1_6_bevoegd : Orgaan := .kroon
 
 /-- Feiten bij art. 1.7. -/
+@[artikel "1.7"]
 structure Art1_7_Feiten where
   /-- De informatie is als authentiek gegeven beschikbaar in de basisregistratie. -/
   authentiekBeschikbaar : Bool
@@ -306,16 +322,19 @@ structure Art1_7_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 1.7 lid 2: een van de uitzonderingen doet zich voor. -/
+@[artikel "1.7" 2]
 def Art1_7_Feiten.uitzondering (f : Art1_7_Feiten) : Bool :=
   f.aantekening || f.terugmelding || f.wettelijkAnders || f.taakBelet
 
 /-- Art. 1.7 lid 1: het bestuursorgaan moet het authentieke gegeven gebruiken. -/
+@[artikel "1.7" 1]
 def art1_7_gebruiksplicht (f : Art1_7_Feiten) : Bool :=
   f.authentiekBeschikbaar && !f.uitzondering
 
 /-- Art. 1.8: de ingeschrevene hoeft een gegeven waarvoor de gebruiksplicht geldt niet zelf te
 verstrekken, behalve als het bestuursorgaan het nodig vindt voor een deugdelijke vaststelling
 van zijn identiteit. -/
+@[artikel "1.8"]
 def art1_8_hoeftNietMeeTeDelen (f : Art1_7_Feiten) (nodigVoorIdentiteit : Bool) : Bool :=
   art1_7_gebruiksplicht f && !nodigVoorIdentiteit
 
@@ -329,11 +348,13 @@ theorem art1_8_aantekening (f : Art1_7_Feiten) (h : f.aantekening = true) (b : B
 
 /-- Art. 1.11: wie zorgt dat welk deel volgens de regels van art. 1.10 werkt. Lid 3: de
 ontvanger van systematische verstrekkingen voor zijn kant van de berichtuitwisseling. -/
+@[artikel "1.11"]
 inductive Art1_11_Partij where
   | orgaan (o : Orgaan)
   | ontvangerSystematisch
   deriving DecidableEq, Repr
 
+@[artikel "1.11"]
 def art1_11_zorgdrager : Voorziening ⊕ Unit → Art1_11_Partij
   | .inl .gemeentelijk => .orgaan college
   | .inl .centraal => .orgaan .onzeMinister
@@ -342,12 +363,14 @@ def art1_11_zorgdrager : Voorziening ⊕ Unit → Art1_11_Partij
 /-- Art. 1.12 lid 1, 2 en 4: Onze Minister kan onderzoeken of een ontvanger van systematische
 verstrekkingen de regels naleeft, behalve bij organen van gemeenten, provincies en hun
 gemeenschappelijke regelingen. -/
+@[artikel "1.12"]
 def art1_12_onderzoekMogelijk (ontvangtSystematisch orgaanGemeenteProvincieOfGR : Bool) :
     Bool :=
   ontvangtSystematisch && !orgaanGemeenteProvincieOfGR
 
 /-- Art. 1.13: art. 37 van de Uitvoeringswet AVG is van overeenkomstige toepassing. Het
 artikelnummer; de inhoud van de UAVG is niet uitgewerkt. -/
+@[artikel "1.13"]
 def art1_13_uavgArtikel : Nat := 37
 
 /-! ## Art. 1.14–1.15: kosten en overleg -/
@@ -359,12 +382,14 @@ inductive Verstrekkingsgrond where
 
 /-- Art. 1.14 lid 1: gemeenten en ontvangers op grond van art. 3.2, 3.3, 3.13 of 3.14 dragen
 bij in de kosten. -/
+@[artikel "1.14" 1]
 def art1_14_bijdrageplichtig : Verstrekkingsgrond → Bool
   | .art3_2 | .art3_3 | .art3_13 | .art3_14 => true
   | _ => false
 
 /-- Art. 1.14 lid 1, tweede zin: zonder rechtspersoonlijkheid draagt de rechtspersoon waartoe
 de ontvanger behoort de bijdrage. -/
+@[artikel "1.14" 1]
 def art1_14_draagtBijdrage {P : Type} (betrokkene : P) (rechtspersoonlijkheid : Bool)
     (rechtspersoon : P) : P :=
   if rechtspersoonlijkheid then betrokkene else rechtspersoon
@@ -372,6 +397,7 @@ def art1_14_draagtBijdrage {P : Type} (betrokkene : P) (rechtspersoonlijkheid : 
 /-- Art. 1.15 lid 1: periodiek overleg met gemeenten, aangewezen bestuursorganen (art. 2.65) en
 ontvangers op grond van art. 3.2, 3.3 of 3.13. Art. 3.14 hoort er, anders dan in art. 1.14, niet
 bij. -/
+@[artikel "1.15" 1]
 def art1_15_overlegpartner : Verstrekkingsgrond → Bool
   | .art3_2 | .art3_3 | .art3_13 => true
   | _ => false
@@ -383,6 +409,7 @@ theorem art1_14_art1_15_verschil :
   decide
 
 /-- Art. 1.15 lid 2: onderwerpen waarover in ieder geval wordt overlegd. -/
+@[artikel "1.15" 2]
 inductive Art1_15_Onderwerp where
   | wetswijziging
   | kwaliteitsbeleid
@@ -392,11 +419,13 @@ inductive Art1_15_Onderwerp where
 /-! ## Art. 1.9–1.10: voorzieningen en regels -/
 
 /-- Art. 1.9 lid 2 en 3: wie verantwoordelijk is voor welke voorziening. -/
+@[artikel "1.9"]
 def art1_9_verantwoordelijke : Voorziening → Orgaan
   | .gemeentelijk => college
   | .centraal => .onzeMinister
 
 /-- Art. 1.10: de onderwerpen waarover bij of krachtens AMvB regels worden gesteld. -/
+@[artikel "1.10"]
 inductive Art1_10_Onderwerp where
   /-- a: technische en administratieve inrichting, werking en beveiliging. -/
   | inrichtingEnBeveiliging
@@ -405,6 +434,7 @@ inductive Art1_10_Onderwerp where
   | berichtuitwisseling
   deriving DecidableEq, Repr
 
+@[artikel "1.10"]
 def art1_10_regelgever : Orgaan := .kroon
 
 /-- Art. 1.9 en 1.4 stemmen overeen: wie de bijhouding doet, beheert ook de voorziening daarvoor. -/

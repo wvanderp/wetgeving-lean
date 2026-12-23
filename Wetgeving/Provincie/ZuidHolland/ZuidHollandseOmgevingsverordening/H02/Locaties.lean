@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
 /-!
@@ -11,6 +12,7 @@ daarom een feit. Welke vaarwegen provinciaal zijn staat wel in tekst: bijlage VI
 namespace Wetgeving.ZuidHollandseOmgevingsverordening
 
 /-- Art. 2.2 lid 2: de onderdelen van een grondwaterbeschermingsgebied. -/
+@[artikel "2.2" 2]
 inductive Grondwatergebied where
   | waterwingebied | grondwaterbeschermingszone | boringsvrijeZone | strategischeVoorraad
   deriving DecidableEq, Repr
@@ -25,11 +27,13 @@ inductive Vaarwegnummer where
 
 /-- Art. 2.4 lid 1 en 6.3 met bijlage VII, onder A.1: provinciale vaarweg, in beheer bij
 gedeputeerde staten. -/
+@[artikel "2.4"]
 def art2_4_provincialeVaarweg : Vaarwegnummer → Bool
   | .a n => decide (1 ≤ n) && decide (n ≤ 11)
   | .b _ => false
 
 /-- Art. 2.8 en 2.9: feiten over de ligging bij een weg. -/
+@[artikel "2.8"]
 structure Wegligging where
   /-- De weg is een provinciale weg. Wijkt de kaart af van de wegenlegger, dan gaat de legger
   voor (art. 2.8 lid 2). -/
@@ -42,6 +46,7 @@ structure Wegligging where
 
 /-- Art. 2.9: binnen het beperkingengebied van een provinciale weg. Lid 2 geldt alleen als de
 kaart geen begrenzing geeft. -/
+@[artikel "2.9"]
 def art2_9_beperkingengebied (l : Wegligging) : Bool :=
   l.provincialeWeg && l.volgensKaart.getD (Omgevingswet.art1_1_weg l.onderdeel)
 

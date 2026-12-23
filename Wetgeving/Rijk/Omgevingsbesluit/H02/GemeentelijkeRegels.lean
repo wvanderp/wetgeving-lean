@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 import Wetgeving.Rijk.Omgevingswet.H22.Overgangsrecht
 import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.H02.LokaleVergunningen
@@ -16,11 +17,13 @@ open Wetgeving.WetAlgemeneBepalingenOmgevingsrecht (LokaleActiviteit art2_2_acti
 
 /-- Art. 2.1 lid 1: regels over activiteiten die onderdelen van de fysieke leefomgeving wijzigen
 (art. 1.2 lid 3 onder a Ow) staan alleen in het omgevingsplan. -/
+@[artikel "2.1" 1]
 def art2_1_lid1_alleenInOmgevingsplan (wijzigtFysiekeLeefomgeving : Bool) : Bool :=
   wijzigtFysiekeLeefomgeving
 
 /-- Art. 2.1 lid 2: Gemeentewetbepalingen waarop regels berusten die juist *niet* in het
 omgevingsplan mogen staan. -/
+@[artikel "2.1" 2]
 inductive Art2_1_Uitgesloten where
   /-- Onder a: seksinrichtingen (151a), veiligheidsrisicogebied (151b), cameratoezicht (151c),
   woonoverlast (151d) en bestuurlijke ophouding (154a). -/
@@ -37,6 +40,7 @@ inductive Art2_1_Uitgesloten where
 of het gaat om een activiteit van art. 2.2 Wabo, zoals die gold tot 1 januari 2024. Onderdeel a
 beperkt art. 2.1 lid 1 en onderdeel b breidt het uit; samen valt het criterium van art. 2.1
 lid 1 weg. -/
+@[artikel "2.1a"]
 def art2_1a_alleenInOmgevingsplan (tijdstipArt22_4Bereikt wijzigtFysiekeLeefomgeving : Bool)
     (a : LokaleActiviteit) : Bool :=
   if tijdstipArt22_4Bereikt then art2_1_lid1_alleenInOmgevingsplan wijzigtFysiekeLeefomgeving
@@ -45,6 +49,7 @@ def art2_1a_alleenInOmgevingsplan (tijdstipArt22_4Bereikt wijzigtFysiekeLeefomge
 /-- Art. 2.1a jo. art. 22.8 Ow op de peildatum: de lokale vergunning (of ontheffing) voor deze
 activiteit is een omgevingsvergunning. Koppelpunt voor APV 1:2 lid 3, 1:4 lid 3, 1:5 lid 2, 1:6
 lid 2 en 2:10 lid 8 (soort vergunning) en 1:1 (bevoegd gezag). -/
+@[artikel "2.1a"]
 def art2_1a_isOmgevingsvergunning (a : LokaleActiviteit) : Bool :=
   art22_8_isOmgevingsvergunning true (art2_1a_alleenInOmgevingsplan false true a)
 

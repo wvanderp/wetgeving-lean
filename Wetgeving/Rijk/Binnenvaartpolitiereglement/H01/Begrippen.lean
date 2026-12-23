@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -102,36 +103,45 @@ structure Vaartuig where
   deriving DecidableEq, Repr
 
 /-- A.1: schip. -/
+@[artikel "1.01"]
 def art1_01_A1_schip (v : Vaartuig) : Bool := v.vervoermiddelTeWater
 
 /-- A.2: motorschip. Een schip dat zijn mechanische middelen tot voortbeweging gebruikt, behalve
 als de motor alleen de bestuurbaarheid verbetert terwijl het wordt gesleept of geduwd. -/
+@[artikel "1.01"]
 def art1_01_A2_motorschip (v : Vaartuig) : Bool :=
   v.voortbeweging == .motor && !v.motorAlleenVoorBestuurbaarheid
 
 /-- A.6: passagiersschip, een schip dat meer dan 12 passagiers mag vervoeren. -/
+@[artikel "1.01"]
 def art1_01_A6_passagiersschip (v : Vaartuig) : Bool := decide (12 < v.toegestanePassagiers)
 
 /-- A.13: vissersschip. -/
+@[artikel "1.01"]
 def art1_01_A13_vissersschip (v : Vaartuig) : Bool := v.vissersschip
 
 /-- A.14: veerpont. -/
+@[artikel "1.01"]
 def art1_01_A14_veerpont (v : Vaartuig) : Bool := v.veerpont
 
 /-- A.10: duwbak. -/
+@[artikel "1.01"]
 def art1_01_A10_duwbak (v : Vaartuig) : Bool := v.duwbak
 
 /-- A.4 onder a–e: de schepen die ondanks een lengte van minder dan 20 m geen klein schip zijn. -/
+@[artikel "1.01"]
 def art1_01_A4_uitzondering (v : Vaartuig) : Bool :=
   v.verplaatstGrootSchip || art1_01_A6_passagiersschip v ||
     (art1_01_A14_veerpont v && v.vaarwegKlasseIIOfHoger) ||
     art1_01_A13_vissersschip v || art1_01_A10_duwbak v
 
 /-- A.4: klein schip, lengte minder dan 20 m, behalve de uitzonderingen onder a–e. -/
+@[artikel "1.01"]
 def art1_01_A4_kleinSchip (v : Vaartuig) : Bool :=
   art1_01_A1_schip v && decide (v.lengte < 2000) && !art1_01_A4_uitzondering v
 
 /-- A.3: groot schip, een schip dat geen klein schip is. -/
+@[artikel "1.01"]
 def art1_01_A3_grootSchip (v : Vaartuig) : Bool :=
   art1_01_A1_schip v && !art1_01_A4_kleinSchip v
 
@@ -142,27 +152,34 @@ theorem art1_01_grootOfKlein (v : Vaartuig) (h : art1_01_A1_schip v = true) :
   unfold art1_01_A3_grootSchip; cases art1_01_A4_kleinSchip v <;> simp [h]
 
 /-- A.5: snel schip, een groot motorschip dat sneller dan 40 km per uur kan varen. -/
+@[artikel "1.01"]
 def art1_01_A5_snelSchip (v : Vaartuig) : Bool :=
   art1_01_A3_grootSchip v && art1_01_A2_motorschip v &&
     decide (kmPerUur 40 < v.maximumSnelheid)
 
 /-- A.7: zeegaand schip. -/
+@[artikel "1.01"]
 def art1_01_A7_zeegaand (v : Vaartuig) : Bool :=
   art1_01_A3_grootSchip v && v.vanOfNaarZeeOpBijlage11
 
 /-- A.8: bovenmaats schip. -/
+@[artikel "1.01"]
 def art1_01_A8_bovenmaats (v : Vaartuig) : Bool := v.aangewezenBovenmaats
 
 /-- A.9: duwboot. -/
+@[artikel "1.01"]
 def art1_01_A9_duwboot (v : Vaartuig) : Bool := art1_01_A2_motorschip v && v.duwboot
 
 /-- A.11: zeeschipbak. -/
+@[artikel "1.01"]
 def art1_01_A11_zeeschipbak (v : Vaartuig) : Bool := art1_01_A10_duwbak v && v.zeeschipbak
 
 /-- A.12: drijvend werktuig. -/
+@[artikel "1.01"]
 def art1_01_A12_drijvendWerktuig (v : Vaartuig) : Bool := v.drijvendWerktuig
 
 /-- A.15: zeilschip, uitsluitend door zijn zeilen voortbewogen. -/
+@[artikel "1.01"]
 def art1_01_A15_zeilschip (v : Vaartuig) : Bool := v.voortbeweging == .zeil
 
 /-- A.15, tweede volzin: wie zeilt en tegelijk de motor gebruikt, is een motorschip en geen
@@ -173,15 +190,18 @@ theorem art1_01_A15_motorzeilen (v : Vaartuig) (_hz : v.onderZeil = true)
   simp [art1_01_A2_motorschip, art1_01_A15_zeilschip, hm, hb]
 
 /-- A.16: zeilplank. -/
+@[artikel "1.01"]
 def art1_01_A16_zeilplank (v : Vaartuig) : Bool :=
   art1_01_A4_kleinSchip v && art1_01_A15_zeilschip v && v.vrijeZeiltuigage
 
 /-- A.17: snelle motorboot, een klein schip dat met zijn mechanische middelen sneller dan
 20 km per uur kan varen. -/
+@[artikel "1.01"]
 def art1_01_A17_snelleMotorboot (v : Vaartuig) : Bool :=
   art1_01_A4_kleinSchip v && decide (kmPerUur 20 < v.maximumSnelheid)
 
 /-- A.18: waterscooter. -/
+@[artikel "1.01"]
 def art1_01_A18_waterscooter (v : Vaartuig) : Bool :=
   art1_01_A17_snelleMotorboot v && v.skiendVoortbewogen
 
@@ -243,10 +263,12 @@ structure SamenstelFeiten where
   deriving DecidableEq, Repr
 
 /-- B.3: duwstel. -/
+@[artikel "1.01"]
 def art1_01_B3_duwstel (f : SamenstelFeiten) : Bool :=
   f.hecht && decide (0 < f.duwboten) && decide (0 < f.schepenVoorDuwboot)
 
 /-- B.4: gekoppeld samenstel. -/
+@[artikel "1.01"]
 def art1_01_B4_gekoppeld (f : SamenstelFeiten) : Bool :=
   f.langszij && f.schepenVoorMotorschip == 0
 
@@ -271,10 +293,12 @@ structure Tijdstip where
 
 /-- C.2: overdag, tussen zonsopgang en zonsondergang. **Interpretatie:** halfopen, het moment
 van zonsopgang hoort bij de dag, dat van zonsondergang bij de nacht. -/
+@[artikel "1.01"]
 def art1_01_C2_overdag (t : Tijdstip) : Bool :=
   decide (t.zonsopgang ≤ t.minuut) && decide (t.minuut < t.zonsondergang)
 
 /-- C.1: 's nachts, tussen zonsondergang en zonsopgang. -/
+@[artikel "1.01"]
 def art1_01_C1_snachts (t : Tijdstip) : Bool := !art1_01_C2_overdag t
 
 /-- Met de halfopen lezing is elk moment precies overdag of 's nachts. -/
@@ -297,8 +321,10 @@ def Sterkte.rang : Sterkte → Nat
   | .gewoon => 0 | .helder => 1 | .krachtig => 2
 
 /-- C.5 en C.6: flikkeringen per minuut. -/
+@[artikel "1.01"]
 def art1_01_C5_flikkerlicht (perMinuut : Nat) : Bool := decide (50 ≤ perMinuut ∧ perMinuut ≤ 60)
 
+@[artikel "1.01"]
 def art1_01_C6_snelFlikkerlicht (perMinuut : Nat) : Bool :=
   decide (100 ≤ perMinuut ∧ perMinuut ≤ 150)
 
@@ -335,6 +361,7 @@ def Stoot.duurKwartseconden : Stoot → Nat
   | .kort => 4 | .lang => 16 | .zeerKort => 1 | .klokslagen => 16
 
 /-- C.8: een reeks zeer korte stoten heeft er ten minste 6. -/
+@[artikel "1.01"]
 def art1_01_C8_reeksZeerKort (n : Nat) : List Stoot := List.replicate (max n 6) .zeerKort
 
 theorem art1_01_C8_tenminste6 (n : Nat) : 6 ≤ (art1_01_C8_reeksZeerKort n).length := by
@@ -362,11 +389,13 @@ inductive Toestand where
   deriving DecidableEq, Repr
 
 /-- D.3: stilliggend, ten anker of gemeerd. -/
+@[artikel "1.01"]
 def art1_01_D3_stilliggend : Toestand → Bool
   | .tenAnker | .gemeerd => true
   | _ => false
 
 /-- D.4: varend, niet ten anker, gemeerd of vastgevaren. -/
+@[artikel "1.01"]
 def art1_01_D4_varend : Toestand → Bool
   | .varend => true
   | _ => false
@@ -385,8 +414,10 @@ structure Water where
   feitelijkBevaarbaar : Bool
   deriving DecidableEq, Repr
 
+@[artikel "1.01"]
 def art1_01_D5_vaarweg (w : Water) : Bool := w.openbaarVerkeer
 
+@[artikel "1.01"]
 def art1_01_D6_vaarwater (w : Water) : Bool := art1_01_D5_vaarweg w && w.feitelijkBevaarbaar
 
 /-- D.7: exploitant. -/
@@ -426,6 +457,7 @@ structure Uitluisteren where
   deelnemenVoorZoverNodig : Bool
   deriving DecidableEq, Repr
 
+@[artikel "1.01"]
 def art1_01_D12_uitluisteren (u : Uitluisteren) : Bool :=
   u.luisterenNaarGesprekken && u.oproepenBeantwoorden && u.deelnemenVoorZoverNodig
 

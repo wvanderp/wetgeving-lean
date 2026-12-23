@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Drugsoverlast
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Evenementen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.HelingEnVuurwerk
@@ -73,6 +74,7 @@ instance : DecidablePred Ordeovertreding.begaan := fun o => by
     (try unfold art2_26_verboden) <;> (try unfold art2_31_verboden) <;> infer_instance
 
 /-- De limitatieve lijst van voorschriften in APV 2:75. -/
+@[artikel "2:75"]
 inductive Art2_75_Voorschrift where
   | art2_1_lid1 | art2_10_lid1 | art2_11 | art2_16 | art2_23_lid1 | art2_47_lid1 | art2_48_lid1
   | art2_49 | art2_50 | art2_73 | art5_34_lid1

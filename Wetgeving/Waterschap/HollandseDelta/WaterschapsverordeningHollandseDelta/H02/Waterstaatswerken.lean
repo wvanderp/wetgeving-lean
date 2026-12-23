@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
 /-!
@@ -12,6 +13,7 @@ daarbinnen ligt is een feit.
 namespace Wetgeving.WaterschapsverordeningHollandseDelta
 
 /-- Feiten over een steiger of vlonder (art. 2.2). Afstanden en breedtes in centimeters. -/
+@[artikel "2.2"]
 structure Art2_2_Steiger where
   inBeperkingengebiedWaterkering : Bool := false
   /-- Afstand tot de perceelgrens die haaks op het water staat. -/
@@ -31,6 +33,7 @@ structure Art2_2_Steiger where
 
 /-- Art. 2.2: vergunningplichtige steigers. Voor de andere volstaan een melding, drie weken vooraf
 (art. 2.4), en de algemene regels van art. 2.5–2.10. -/
+@[artikel "2.2"]
 def art2_2_vergunningplicht (s : Art2_2_Steiger) : Bool :=
   s.inBeperkingengebiedWaterkering ||
   decide (s.afstandPerceelgrensCm < if s.waterInBeheerBijWaterschap then 250 else 150) ||
@@ -38,6 +41,7 @@ def art2_2_vergunningplicht (s : Art2_2_Steiger) : Bool :=
   s.specifiekeNatuurdoeleinden || s.primaireWatergang
 
 /-- Feiten over recreatief gebruik van een object op het water (art. 2.129). -/
+@[artikel "2.129"]
 structure Art2_129_Gebruik where
   waterHeeftRecreatieveHoofdfunctie : Bool
   verbrandingsmotor : Bool := false
@@ -64,6 +68,7 @@ inductive Wateractiviteit where
   deriving DecidableEq, Repr
 
 /-- Feiten over plaats en activiteit. -/
+@[artikel "1.3"]
 structure Art1_3_Feiten where
   /-- Art. 1.3, 1.4 en 1.6: binnen het beperkingengebied van een waterstaatswerk. -/
   binnenBeperkingengebied : Bool
@@ -76,13 +81,16 @@ structure Art1_3_Feiten where
 waterstaatswerk. De zorgplicht van art. 1.8 geldt voor elke activiteit met mogelijke gevolgen voor
 het watersysteem en paragraaf 2.19.1 voor "alle activiteiten" zonder eigen regeling; het soort
 activiteit doet er dus niet toe. -/
+@[artikel "1.8"]
 def art1_8_art2_124_regelsGesteld (f : Art1_3_Feiten) : Bool := f.binnenBeperkingengebied
 
 /-- De engere lezing: hoofdstuk 2 geeft voor de activiteit een eigen inhoudelijke regel. -/
+@[artikel "2.125"]
 def art2_125_inhoudelijkeRegels (f : Art1_3_Feiten) : Bool :=
   f.binnenBeperkingengebied && f.activiteit != .andere
 
 /-- Hoofdstuk 2 met art. 1.13: een omgevingsvergunning is nodig. -/
+@[artikel "2.125"]
 def art2_125_vergunningplicht (f : Art1_3_Feiten) : Bool :=
   f.binnenBeperkingengebied && !f.beheerWaterschap &&
     match f.activiteit with
@@ -93,6 +101,7 @@ def art2_125_vergunningplicht (f : Art1_3_Feiten) : Bool :=
     | .andere => false
 
 /-- Het beperkingengebied in de beschrijving van de Omgevingswet. -/
+@[artikel "1.3"]
 def art1_3_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .waterstaatswerk, aangewezenDoor := .waterschap, regelsVanwegeWerk := true
     ligtIn := ligtIn }

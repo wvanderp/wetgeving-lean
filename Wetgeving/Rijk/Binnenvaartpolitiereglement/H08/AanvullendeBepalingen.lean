@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
 
 /-!
@@ -14,12 +15,14 @@ namespace Wetgeving.Binnenvaartpolitiereglement
 
 /-- Art. 8.01 lid 1 en 2: registratie ten name van de eigenaar bij de aangewezen instelling, met
 registratieteken en registratiebewijs; het bewijs is tijdens het varen aan boord. -/
+@[artikel "8.01"]
 def art8_01_nageleefd (geregistreerdOpNaamEigenaar bewijsAanBoord varend : Bool) : Bool :=
   geregistreerdOpNaamEigenaar && (!varend || bewijsAanBoord)
 
 /-- Art. 8.02: het registratieteken: letters en een nummer, ten minste 150 mm hoog, 100 mm
 breed en 20 mm stamdikte, aan beide zijden, goed waarneembaar en in een afwijkende kleur. Lid 2:
 als de constructie dat niet toelaat, ten minste 100, 60 en 15 mm. -/
+@[artikel "8.02"]
 structure Registratieteken where
   hoogte : Nat     -- mm
   breedte : Nat    -- mm
@@ -28,12 +31,14 @@ structure Registratieteken where
   waarneembaarEnAfwijkendeKleur : Bool
   deriving DecidableEq, Repr
 
+@[artikel "8.02"]
 def art8_02_voldoet (t : Registratieteken) (constructieBeperkt : Bool) : Bool :=
   let (h, b, s) := if constructieBeperkt then (100, 60, 15) else (150, 100, 20)
   decide (h ≤ t.hoogte) && decide (b ≤ t.breedte) && decide (s ≤ t.stamdikte) &&
     t.beideZijden && t.waarneembaarEnAfwijkendeKleur
 
 /-- Art. 8.03 onder a–f: de inrichting van een snelle motorboot. -/
+@[artikel "8.03"]
 structure Art8_03_Inrichting where
   /-- a: geen gevaar voor brand of ontploffing en geen hinder door rook, damp of walm. -/
   brandveiligEnZonderWalm : Bool
@@ -52,6 +57,7 @@ structure Art8_03_Inrichting where
   brandblusser : Bool
   deriving DecidableEq, Repr
 
+@[artikel "8.03"]
 def art8_03_voldoet (i : Art8_03_Inrichting) : Bool :=
   i.brandveiligEnZonderWalm && i.geluiddemper && i.stuurinrichting &&
     (i.dodemansinrichting || i.geslotenBinnenbesturing) &&
@@ -68,11 +74,13 @@ def art8_verantwoordelijken (artikel : String) : List Verantwoordelijke :=
 
 /-- Bevinding: art. 8.01 lid 1 noemt de Minister van Infrastructuur en Milieu, lid 3 nog de
 Minister van Verkeer en Waterstaat. -/
+@[artikel "8.01"]
 def art8_01_ministers : List String := ["Infrastructuur en Milieu", "Verkeer en Waterstaat"]
 
 /-! ## Art. 8.05: de bestuurder -/
 
 /-- Art. 8.05: het gedrag van de bestuurder van een snelle motorboot. -/
+@[artikel "8.05"]
 structure Art8_05_Gedrag where
   /-- Lid 1 onder a: gezeten op de bestuurdersplaats (lid 4: tenzij de boot ook (of alleen)
   staande veilig kan worden bestuurd). -/
@@ -91,6 +99,7 @@ structure Art8_05_Gedrag where
   reddingsvest : Bool := false
   deriving DecidableEq, Repr
 
+@[artikel "8.05"]
 def art8_05_overtreding (g : Art8_05_Gedrag) : Bool :=
   (!g.gezeten && !g.staandBestuurbaar) ||
     (!g.dodemansinrichtingInGebruik && !g.geslotenBinnenbesturing) ||
@@ -107,6 +116,7 @@ example : art8_05_overtreding
 /-- Art. 8.06 lid 1: de aanwijzing van een vaarweg(gedeelte) door de bevoegde autoriteit. Zij kan
 het verbod opheffen of een andere maximumsnelheid stellen, en onderscheid maken naar dag en
 nacht, bedrijfsmatige en recreatieve vaart en veerdiensten. -/
+@[artikel "8.06" 1]
 structure Snelvaarzone where
   /-- `none`: geen maximum. -/
   maximum : Option MPerUur
@@ -116,11 +126,13 @@ structure Snelvaarzone where
 
 /-- Art. 8.06 lid 1: de maximumsnelheid van een snelle motorboot. Buiten een aanwijzing 20 km per
 uur ten opzichte van het water. -/
+@[artikel "8.06" 1]
 def art8_06_lid1_maximum (zone : Option Snelvaarzone) : Option MPerUur :=
   match zone with
   | some z => if z.geldt then z.maximum else some (kmPerUur 20)
   | none => some (kmPerUur 20)
 
+@[artikel "8.06" 1]
 def art8_06_lid1_overtreding (v : Vaartuig) (snelheid : MPerUur) (zone : Option Snelvaarzone) :
     Bool :=
   art1_01_A17_snelleMotorboot v &&
@@ -139,11 +151,13 @@ theorem art8_06_alleenSnelleMotorboot :
 
 /-- Art. 8.06 lid 2: waterskiën (of iets soortgelijks, of dat laten doen) is verboden, behalve
 overdag op vaarwegen die de bevoegde autoriteit aanwijst. -/
+@[artikel "8.06" 2]
 def art8_06_lid2_overtreding (waterskien aangewezenVaarweg overdag : Bool) : Bool :=
   waterskien && !(aangewezenVaarweg && overdag)
 
 /-- Art. 8.06 lid 3: wie waterskiërs voortbeweegt, heeft een mede-opvarende van ten minste 15 jaar
 als uitkijk. Lid 4: de skiër veroorzaakt geen gevaar of hinder. -/
+@[artikel "8.06" 3]
 def art8_06_lid3_nageleefd (sleeptSkiers : Bool) (leeftijdUitkijk : Option Nat) : Bool :=
   !sleeptSkiers || (leeftijdUitkijk.map (fun l => decide (15 ≤ l))).getD false
 
@@ -154,6 +168,7 @@ example : art8_06_lid3_nageleefd true (some 14) = false := rfl
 
 /-- Art. 8.08 lid 2 onder a–g: waar zwemmen, watersport zonder schip en onderwatersport verboden
 zijn. -/
+@[artikel "8.08" 2]
 inductive Zwemverbodsplaats where
   /-- a: op een wachtplaats of in de onmiddellijke nabijheid van een brug, sluis of stuw. -/
   | bijKunstwerk
@@ -172,6 +187,7 @@ inductive Zwemverbodsplaats where
   deriving DecidableEq, Repr
 
 /-- Feiten bij art. 8.08. -/
+@[artikel "8.08"]
 structure Art8_08_Feiten where
   /-- Zwemmen, watersport zonder schip of onderwatersport. -/
   zwemmenOfWatersport : Bool
@@ -184,11 +200,13 @@ structure Art8_08_Feiten where
   deriving DecidableEq, Repr
 
 /-- Art. 8.08 lid 2 en 3: het zwemverbod is overtreden. -/
+@[artikel "8.08" 2]
 def art8_08_lid2_overtreding (f : Art8_08_Feiten) : Bool :=
   f.zwemmenOfWatersport && !f.plaatsen.isEmpty &&
     !(f.vrijstellingOfOntheffing && f.voorschriftenNageleefd)
 
 /-- Art. 8.08 lid 1 en 2: overtreding van het artikel. -/
+@[artikel "8.08"]
 def art8_08_overtreding (f : Art8_08_Feiten) : Bool :=
   (f.zwemmenOfWatersport && !f.voldoendeAfstand) || art8_08_lid2_overtreding f
 

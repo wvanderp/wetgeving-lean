@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Beperkingengebied
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Evenementen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Standplaatsen
@@ -30,6 +31,7 @@ open Wetgeving.APVNissewaard2020
 /-! ## APV 2:10 Voorwerpen op of aan een openbare plaats -/
 
 /-- APV 2:10 lid 4: de categorieën voorwerpen a tot en met g. -/
+@[artikel "2:10" 4]
 inductive Art2_10_Categorie where
   | terras | uitstalling | bouwobject | container | reclamebord | plantenbakOfBank
   /-- g: nader door het college aan te wijzen voorwerpen. -/
@@ -39,6 +41,7 @@ inductive Art2_10_Categorie where
 /-- Een besluit van het college over 2:10 lid 4 en 5: nadere regels voor een categorie, of (onderdeel g)
 de aanwijzing van een voorwerp. Nissewaard had op de peildatum geen van beide
 (`Wetgeving/Gemeente/Nissewaard/NadereRegelsOpenbarePlaats`); zulke besluiten zijn daarom invoer. -/
+@[artikel "2:10"]
 structure Art2_10_NadereRegel where
   looptijd : Wetgeving.Looptijd
   /-- De categorie van lid 4 waarvoor de regel geldt. -/
@@ -50,6 +53,7 @@ structure Art2_10_NadereRegel where
 /-- Waarvoor een openbare plaats (anders dan volgens de publieke functie) gebruikt wordt.
 De categorieën komen uit lid 3 en lid 4. Of iets een evenement, standplaats of terras is, beslist het
 artikel waarnaar 2:10 verwijst. -/
+@[artikel "2:10"]
 inductive Art2_10_Gebruik where
   /-- Lid 3 a: een activiteit die een evenement als bedoeld in 2:24 kan zijn. -/
   | activiteit (a : Art2_24_Activiteit)
@@ -85,12 +89,14 @@ def Art2_10_Gebruik.categorie : Art2_10_Gebruik → Option Art2_10_Categorie
   | .overig _ => some .aangewezenVoorwerp
 
 /-- Een besluit van het college dat voorwerpen aanwijst (lid 4 g). -/
+@[artikel "2:10"]
 structure Art2_10_Lid4g_Besluit where
   looptijd : Wetgeving.Looptijd
   voorwerpen : List String
   deriving DecidableEq, Repr
 
 /-- De feiten die 2:10 gebruikt. -/
+@[artikel "2:10"]
 structure Art2_10_Situatie where
   gebruik : Art2_10_Gebruik
   plaats : H1.Plaats
@@ -113,6 +119,7 @@ structure Art2_10_Situatie where
 def Art2_10_Situatie.datum (s : Art2_10_Situatie) : Datum := Wetgeving.Kalender.datumVan s.dag
 
 /-- APV 2:10 lid 3: uitgezonderd zonder verdere voorwaarden. -/
+@[artikel "2:10" 3]
 def art2_10_lid3_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   match s.gebruik with
   | .activiteit a => art2_24_isEvenement s.datum a
@@ -121,16 +128,19 @@ def art2_10_lid3_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   | _ => false
 
 /-- APV 2:10 lid 4 c/d: melding "uiterlijk vijf werkdagen van tevoren" (`Werkdagen.lean`). -/
+@[artikel "2:10" 4]
 def art2_10_lid4_meldingTijdig (s : Art2_10_Situatie) : Bool := meldingVooraf 5 s.dag s.melding
 
 /-- APV 2:10 lid 4 aanhef: aan de geldende nadere regels voor deze categorie wordt voldaan.
 **Interpretatie:** zijn er geen nadere regels, dan is aan deze voorwaarde voldaan. -/
+@[artikel "2:10" 4]
 def art2_10_lid4_regelsNageleefd (s : Art2_10_Situatie) : Bool :=
   s.nadereRegels.all fun n =>
     s.gebruik.categorie != some n.categorie || !n.looptijd.geldtOp s.datum || n.nageleefd
 
 /-- APV 2:10 lid 4: uitgezonderd mits aan de nadere regels wordt voldaan, en voor
 bouwobjecten en containers mits tijdig gemeld. -/
+@[artikel "2:10" 4]
 def art2_10_lid4_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   art2_10_lid4_regelsNageleefd s &&
   match s.gebruik with
@@ -141,6 +151,7 @@ def art2_10_lid4_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   | _ => false
 
 /-- APV 2:10 lid 1 met de uitzonderingen van lid 3, 4 en 6: overtreding. -/
+@[artikel "2:10" 1]
 def art2_10_verboden (s : Art2_10_Situatie) : Prop :=
   overtreding (H1.art1_1_openbarePlaats s.plaats ∧ s.andersDanPubliekeFunctie)
     (s.vergunning ∨ art2_10_lid3_uitgezonderd s ∨ art2_10_lid4_uitgezonderd s ∨
@@ -151,6 +162,7 @@ instance : DecidablePred art2_10_verboden := fun s => by
 
 /-- APV 2:10 lid 7: het bevoegde bestuursorgaan. De burgemeester voor publiek openstaande
 gebouwen en daarbij behorende erven (art. 174 lid 1 Gemeentewet), anders het college. -/
+@[artikel "2:10" 7]
 def art2_10_lid7_bevoegd (o : Wetgeving.Gemeentewet.Art174_Object) : Bestuursorgaan :=
   if Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o then .burgemeester else .college
 
@@ -175,6 +187,7 @@ theorem art2_10_lid7_volgt_art160 (o : Wetgeving.Gemeentewet.Art174_Object)
     simp [hs, hv, Wetgeving.Gemeentewet.art160_lid1_b_uitvoerder, Bestuursorgaan.vanGemeentewet]
 
 /-- APV 2:10 lid 2: weigeringsgronden (facultatief: "kan worden geweigerd"). -/
+@[artikel "2:10" 2]
 inductive Art2_10_Weigeringsgrond where
   /-- a: schade, gevaar voor bruikbaarheid of veilig gebruik, belemmering van beheer. -/
   | schadeOfGevaar
@@ -185,10 +198,12 @@ inductive Art2_10_Weigeringsgrond where
   deriving DecidableEq, Repr
 
 /-- APV 2:10 lid 2: aanwezigheid van een facultatieve weigeringsgrond. -/
+@[artikel "2:10" 2]
 def art2_10_lid2_kanWeigeren (aanwezig : List Art2_10_Weigeringsgrond) : Bool := aanwezig != []
 
 /-- APV 2:10 lid 5: "Het college stelt nadere regels voor de categorieën, bedoeld in het vierde lid":
 voor elke categorie geldt op deze dag een regeling. -/
+@[artikel "2:10" 5]
 def art2_10_lid5_nageleefd (regels : List Art2_10_NadereRegel) (op : Datum) : Bool :=
   [Art2_10_Categorie.terras, .uitstalling, .bouwobject, .container, .reclamebord, .plantenbakOfBank,
     .aangewezenVoorwerp].all fun c => regels.any fun n => n.categorie == c && n.looptijd.geldtOp op
@@ -199,6 +214,7 @@ theorem art2_10_lid5_zonderRegels (op : Datum) : art2_10_lid5_nageleefd [] op = 
 open Wetgeving.WetAlgemeneBepalingenOmgevingsrecht (LokaleActiviteit) in
 /-- APV 2:10 lid 8: paragraaf 4.1.3.3 Awb geldt niet, tenzij de vergunning een omgevingsvergunning is;
 dan zegt lid 8 niets. Het Omgevingsbesluit bepaalt welke lokale vergunning dat is. -/
+@[artikel "2:10" 8]
 def art2_10_lid8_regeling (a : LokaleActiviteit) : Wetgeving.Dienstenwet.Regeling :=
   if Wetgeving.Omgevingsbesluit.art2_1a_isOmgevingsvergunning a then .zwijgt else .nietVanToepassing
 
@@ -208,6 +224,7 @@ theorem art2_10_lid8_voorwerpen (p : Bool) :
     art2_10_lid8_regeling (lokaleActiviteit ⟨2, 10, .geen⟩ p) = .nietVanToepassing := by cases p <;> rfl
 
 /-- Een container op vrijdag 9 februari 2024, voor de voorbeelden. -/
+@[artikel "2:10"]
 def art2_10_voorbeeldContainer : Art2_10_Situatie :=
   { gebruik := .container, plaats := voorbeeldStraat, dag := peildatum.nr
     melding := some (⟨2024, 2, 2⟩ : Datum).nr }
@@ -277,11 +294,13 @@ theorem art2_10_publieke_functie_vrij (s : Art2_10_Situatie)
 een weg -/
 
 /-- De werkzaamheden van 2:11 lid 1. -/
+@[artikel "2:11"]
 inductive Art2_11_Werk where
   | wegAanleggen | verhardingOpbreken | gravenOfSpitten | aardOfBreedteVeranderen | andereVerandering
   deriving DecidableEq, Repr
 
 /-- De feiten van 2:11. Elke regeling uit lid 3 krijgt haar eigen feiten en beslist zelf. -/
+@[artikel "2:11"]
 structure Art2_11_Situatie where
   werk : Art2_11_Werk
   /-- De plaats van het werk. Bij de aanleg van een weg hoeft daar nog geen weg te zijn. -/
@@ -300,16 +319,19 @@ structure Art2_11_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:11 lid 1: werk aan een weg in de zin van APV 1:1, of de aanleg van een weg. -/
+@[artikel "2:11" 1]
 def art2_11_lid1_wegwerk (s : Art2_11_Situatie) : Prop :=
   s.werk = .wegAanleggen ∨ H1.art1_1_weg s.plaats
 
 /-- APV 2:11 lid 3: een andere regeling stelt regels of voorziet in de situatie. -/
+@[artikel "2:11" 3]
 def art2_11_lid3_uitgezonderd (s : Art2_11_Situatie) : Bool :=
   s.beperkingengebied.regelsGesteld || s.wvw.any Wetgeving.Wegenverkeerswet1994.art5_verboden ||
     s.wegenwet.any Wetgeving.Wegenwet.art14_art17_voorziet || s.sr.voorziet ||
     s.telecom.any Wetgeving.Telecommunicatiewet.art5_4_voorziet
 
 /-- APV 2:11: wegwerkzaamheden zonder (of in afwijking van) vergunning. -/
+@[artikel "2:11"]
 def art2_11_verboden (s : Art2_11_Situatie) : Prop :=
   overtreding (art2_11_lid1_wegwerk s)
     (s.vergunningGevolgd ∨ s.inOpdrachtOverheid ∨ art2_11_lid3_uitgezonderd s)
@@ -357,6 +379,7 @@ example :
 
 /-- APV 2:12 lid 2: de verplichte weigeringsgronden ("In afwijking van het bepaalde in
 artikel 1:8 wordt de vergunning geweigerd"). -/
+@[artikel "2:12" 2]
 structure Art2_12_Feiten where
   /-- a: gevaar voor het verkeer op de weg. -/
   verkeersgevaar : Bool
@@ -371,6 +394,7 @@ structure Art2_12_Feiten where
   deriving DecidableEq, Repr
 
 /-- APV 2:12 lid 2: de vergunning **moet** geweigerd worden. -/
+@[artikel "2:12" 2]
 def art2_12_lid2_moetWeigeren (f : Art2_12_Feiten) : Bool :=
   f.verkeersgevaar || f.parkeerplaatsZonderNoodzaak || f.groenAangetast ||
   (f.alOntsloten && f.tenKosteVanParkerenOfGroen)
@@ -385,6 +409,7 @@ theorem art2_12_lid2_d_niet_overbodig :
 
 /-- APV 2:12 lid 1 en 3: een uitweg maken of een bestaande uitweg veranderen zonder vergunning. De
 uitweg komt uit op `naar`; dat moet een weg zijn in de zin van APV 1:1. -/
+@[artikel "2:12"]
 def art2_12_verboden (maaktOfVerandertUitweg : Bool) (naar : H1.Plaats) (vergunningGevolgd : Bool)
     (beperkingengebied : Beperkingengebiedactiviteit) : Prop :=
   overtreding (maaktOfVerandertUitweg ∧ H1.art1_1_weg naar)
@@ -402,6 +427,7 @@ example : art2_12_verboden true voorbeeldStraat false {} ∧
 /-- APV 2:14 lid 1 (met lid 3): de plichten van een winkelier die winkelwagentjes ter
 beschikking stelt. Onder b vervalt als de Omgevingswet erin voorziet: art. 22.53 van het omgevingsplan
 regelt het opruimen binnen 25 meter van de winkel. `afstandM`: de afstand van het wagentje. -/
+@[artikel "2:14" 1]
 def art2_14_lid1_nageleefd (herkenningsteken terstondVerwijderd : Bool)
     (winkel : Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten) (afstandM : Nat) : Bool :=
   herkenningsteken &&
@@ -415,6 +441,7 @@ example :
     art2_14_lid1_nageleefd true false winkel 60 = false := by decide
 
 /-- APV 2:14 lid 2: winkelwagentje na gebruik onbeheerd achterlaten op een openbare plaats. -/
+@[artikel "2:14" 2]
 def art2_14_lid2_verboden (p : H1.Plaats) (onbeheerdAchtergelaten : Bool) : Prop :=
   H1.art1_1_openbarePlaats p ∧ onbeheerdAchtergelaten
 
@@ -427,25 +454,30 @@ theorem art2_14_lid3_alleen_b (b : Bool) (w) (a : Nat) :
 
 /-- APV 2:15: beplanting of voorwerp dat het uitzicht van het wegverkeer belemmert of
 anderszins hinder of gevaar oplevert. Of dat zo is, is een open norm. -/
+@[artikel "2:15"]
 def art2_15_verboden (uitzichtBelemmerd hinderOfGevaar : Prop) : Prop :=
   uitzichtBelemmerd ∨ hinderOfGevaar
 
 /-- De afsluitingen van 2:16. -/
+@[artikel "2:16"]
 inductive Art2_16_Afsluiting where
   | straatkolk | rioolput | brandkraan | andereNutsafsluiting
   deriving DecidableEq, Repr
 
 /-- De handelingen van 2:16. -/
+@[artikel "2:16"]
 inductive Art2_16_Handeling where
   | openen | onzichtbaarMaken | afdekken
   deriving DecidableEq, Repr
 
 /-- APV 2:16: een onbevoegde opent, verbergt of dekt een afsluiting af. -/
+@[artikel "2:16"]
 def art2_16_verboden (_a : Art2_16_Afsluiting) (_h : Art2_16_Handeling) (bevoegd : Bool) :
     Prop :=
   bevoegd = false
 
 /-- APV 2:17 lid 2: art. 427, aanhef en onder 1° of 3°, Sr voorziet in de situatie. -/
+@[artikel "2:17" 2]
 def art2_17_lid2_srVoorziet (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
     (o3 : Wetgeving.WetboekVanStrafrecht.Art427_Onder3) : Bool :=
   Wetgeving.WetboekVanStrafrecht.art427_onder1_vervuld o1 ||
@@ -453,6 +485,7 @@ def art2_17_lid2_srVoorziet (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
 
 /-- APV 2:17: een betreedbaar deel van een bouwwerk dat lager ligt dan de aangrenzende weg levert gevaar
 op voor weggebruikers, en art. 427 onder 1° of 3° Sr voorziet er niet in (lid 2). -/
+@[artikel "2:17"]
 def art2_17_overtreding (b : H1.Bouwsel) (aangrenzend : H1.Plaats)
     (betreedbaarDeelLagerDanWeg gevaar : Bool)
     (o1 : Wetgeving.WetboekVanStrafrecht.Art427_Onder1)
@@ -483,6 +516,7 @@ is `> 25`. Beide grenzen zijn strikt.
 -/
 
 /-- Feiten bij 2:19. -/
+@[artikel "2:19"]
 structure Art2_19_Situatie where
   /-- De plaats waar het voorwerp hangt; dat moet een weg zijn (APV 1:1). -/
   plaats : H1.Plaats
@@ -502,21 +536,25 @@ structure Art2_19_Situatie where
   deriving DecidableEq, Repr
 
 /-- APV 2:19 lid 1. -/
+@[artikel "2:19" 1]
 def art2_19_lid1_verbod (s : Art2_19_Situatie) : Prop :=
   s.scherp ∧ H1.art1_1_weg s.plaats ∧ s.bijVoetOfFietsdeel ∧ s.hoogte < 220
 
 /-- APV 2:19 lid 2. -/
+@[artikel "2:19" 2]
 def art2_19_lid2_uitzondering (s : Art2_19_Situatie) : Prop :=
   s.afgewendDeel ∧ 25 < s.afstandBoord
 
 /-- APV 2:19 lid 3: art. 5 WVW 1994 "voorziet in het geregelde onderwerp" als het de gedraging
 verbiedt. Interpretatiekeuze: dat is het geval zodra het voorwerp gevaar op de weg veroorzaakt of kan
 veroorzaken. -/
+@[artikel "2:19" 3]
 def art2_19_lid3_uitzondering (s : Art2_19_Situatie) : Bool :=
   Wetgeving.Wegenverkeerswet1994.art5_verboden
     { plaats := s.plaats.wegvak, gevaar := s.gevaar, hinderVoorHetVerkeer := s.hinderVoorHetVerkeer }
 
 /-- APV 2:19 lid 1–3: overtreding. -/
+@[artikel "2:19"]
 def art2_19_verboden (s : Art2_19_Situatie) : Prop :=
   overtreding (art2_19_lid1_verbod s) (art2_19_lid2_uitzondering s ∨ art2_19_lid3_uitzondering s)
 
@@ -558,6 +596,7 @@ theorem art2_19_hoog_genoeg (s : Art2_19_Situatie) (h : 220 ≤ s.hoogte) :
 /-- APV 2:21: de rechthebbende op een bouwwerk moet aanbrengen e.d. van verkeers- en
 verlichtingsvoorzieningen gedogen, tenzij hoofdstuk 10 Omgevingswet erin voorziet (lid 2). `recht`: het
 recht van de betrokkene op de zaak `object`; het Burgerlijk Wetboek beslist of dat zeggenschap geeft. -/
+@[artikel "2:21"]
 def art2_21_gedoogplicht (bouwsel : H1.Bouwsel) (recht : Option Wetgeving.BurgerlijkWetboek.Recht)
     (object : Wetgeving.BurgerlijkWetboek.Object) (voorzieningVerkeerOfVerlichting : Bool)
     (ow : Wetgeving.Omgevingswet.Art10_2_Feiten)
@@ -581,6 +620,7 @@ example :
 /-! ## APV 2:23 Veiligheid op het ijs -/
 
 /-- De gedragingen van 2:23 lid 1. -/
+@[artikel "2:23"]
 inductive Art2_23_Gedraging where
   /-- a: ijsvlakte beschadigen, verontreinigen, versperren of verkeer belemmeren. -/
   | ijsvlakte
@@ -595,6 +635,7 @@ def Art2_23_Gedraging.nautisch :
   | .baken => .baken
 
 /-- De feiten van 2:23. -/
+@[artikel "2:23"]
 structure Art2_23_Situatie where
   gedraging : Art2_23_Gedraging
   /-- De ijsvlakte is voor het publiek toegankelijk. -/
@@ -615,6 +656,7 @@ open Wetgeving.ZuidHollandseOmgevingsverordening (Titellezing) in
 /-- APV 2:23 lid 2: het Wetboek van Strafrecht of een van de twee provinciale verordeningen voorziet
 erin. `lezing`: de APV noemt de "Omgevingsverordening Zuid-Holland", die op 1 januari 2024 is
 ingetrokken; de lezing bepaalt of haar opvolger meetelt. -/
+@[artikel "2:23" 2]
 def art2_23_lid2_uitgezonderd (lezing : Titellezing) (s : Art2_23_Situatie) : Bool :=
   s.sr.voorziet ||
     (match s.vaarweg with
@@ -628,6 +670,7 @@ def art2_23_lid2_uitgezonderd (lezing : Titellezing) (s : Art2_23_Situatie) : Bo
 open Wetgeving.ZuidHollandseOmgevingsverordening (Titellezing) in
 /-- APV 2:23: verboden gedrag op een voor het publiek toegankelijke ijsvlakte, tenzij hogere
 regelgeving erin voorziet (lid 2). -/
+@[artikel "2:23"]
 def art2_23_verboden (lezing : Titellezing) (s : Art2_23_Situatie) : Prop :=
   overtreding s.publiekToegankelijkIjs (art2_23_lid2_uitgezonderd lezing s)
 

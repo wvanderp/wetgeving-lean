@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
 
 /-!
@@ -29,6 +30,7 @@ inductive Lichaam where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 2: soorten verkeersbanen. Wat een "weg" is, definieert de wet verder niet. -/
+@[artikel "1" 2]
 inductive Baan where
   /-- Een gewone weg. -/
   | weg
@@ -42,6 +44,7 @@ inductive Baan where
   deriving DecidableEq, Repr
 
 /-- Art. 1 lid 2: onder wegen worden mede verstaan paden voor beperkt gebruik en bruggen. -/
+@[artikel "1" 2]
 def art1_lid2_weg : Baan → Bool
   | .geen => false
   | _ => true
@@ -50,6 +53,7 @@ def art1_lid2_weg : Baan → Bool
 
 /-- Art. 4 lid 1 onder III en art. 5: de rechthebbende krachtens burgerlijk recht (art. 3)
 heeft de weg tot openbare weg bestemd. -/
+@[artikel "4" 1]
 structure Bestemming where
   /-- `none`: een particulier; anders het openbare lichaam dat de bestemming geeft. -/
   door : Option Lichaam
@@ -60,6 +64,7 @@ structure Bestemming where
 
 /-- Art. 5 lid 1 en 2: na de inwerkingtreding is medewerking van de gemeenteraad nodig, tenzij
 Rijk, provincie of waterschap de bestemming geeft. -/
+@[artikel "5"]
 def art5_geldig (b : Bestemming) : Bool :=
   !b.naInwerkingtreding || b.medewerkingRaad ||
     (match b.door with
@@ -94,16 +99,19 @@ structure Weg where
   deriving DecidableEq, Repr
 
 /-- Art. 4 lid 2: de uitzondering voor toegankelijkheid ter bede. -/
+@[artikel "4" 2]
 def art4_lid2_terBede (w : Weg) : Bool := decide (1 ≤ w.jarenTerBedeKenbaar)
 
 /-- Art. 4 lid 1 en 2: de weg is openbaar geworden. De uitzondering van lid 2 geldt voor I en
 II, niet voor de bestemming van III. -/
+@[artikel "4"]
 def art4_ontstaan (w : Weg) : Bool :=
   ((decide (30 ≤ w.jarenToegankelijk) || decide (10 ≤ w.jarenToegankelijkEnOnderhouden)) &&
       !art4_lid2_terBede w) ||
     w.bestemming.any art5_geldig
 
 /-- Art. 7: de weg heeft opgehouden openbaar te zijn. -/
+@[artikel "7"]
 def art7_opgehouden (w : Weg) : Bool :=
   decide (30 ≤ w.jarenNietToegankelijk) || w.onttrokken
 
@@ -143,6 +151,7 @@ inductive Onttrekker where
 `toezichtWaterschap`: het waterschap heeft krachtens inrichting of reglement op de weg toe te
 zien. Art. 8 lid 3: een projectbesluit (Omgevingswet art. 5.52) kan in plaats komen van het
 besluit van de Kroon of provinciale staten. -/
+@[artikel "8"]
 def art8_art9_onttrekker (onderhouder : Option Lichaam) (toezichtWaterschap : Bool) : Onttrekker :=
   match onderhouder with
   | some .rijk => .kroon

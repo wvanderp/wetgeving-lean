@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Gemeenschappelijk
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
@@ -57,6 +58,7 @@ example : voorbeeldAutoOpStraat.opDeWegGeparkeerd = true ∧
 
 /-- De bedrijfsactiviteiten van APV 5:2 lid 3 ("stallen, herstellen, slopen, verhuren of
 verhandelen"), plus de twee vormen die volgens lid 1 als verhuren gelden. -/
+@[artikel "5:2"]
 inductive Art5_2_Activiteit where
   | stallen
   | herstellen
@@ -73,12 +75,14 @@ inductive Art5_2_Activiteit where
 
 /-- APV 5:2 lid 1: "Onder verhuren … wordt mede verstaan" lesgeven (a) en betaald
 personenvervoer (b). -/
+@[artikel "5:2" 1]
 def art5_2_lid1_geldtAlsVerhuren : Art5_2_Activiteit → Bool
   | .verhuren | .lesgeven | .betaaldPersonenvervoer => true
   | _ => false
 
 /-- APV 5:2 lid 3, aanhef: de activiteit is er een van "stallen, herstellen, slopen, verhuren
 of verhandelen" (verhuren in de ruime zin van lid 1). -/
+@[artikel "5:2" 3]
 def art5_2_lid3_relevanteActiviteit (a : Art5_2_Activiteit) : Bool :=
   match a with
   | .stallen | .herstellen | .slopen | .verhandelen => true
@@ -87,6 +91,7 @@ def art5_2_lid3_relevanteActiviteit (a : Art5_2_Activiteit) : Bool :=
 /-- APV 5:2 lid 3, aanhef: de normadressaat, "degene die er zijn bedrijf, nevenbedrijf dan wel
 een gewoonte van maakt voertuigen te stallen, te herstellen, te slopen, te verhuren of te
 verhandelen". -/
+@[artikel "5:2" 3]
 structure Art5_2_Persoon where
   /-- Maakt er een bedrijf, nevenbedrijf of gewoonte van. -/
   bedrijfsmatig : Bool
@@ -94,10 +99,12 @@ structure Art5_2_Persoon where
   deriving Repr
 
 /-- APV 5:2 lid 3, aanhef: valt de persoon onder het verbod? -/
+@[artikel "5:2" 3]
 def art5_2_lid3_normadressaat (p : Art5_2_Persoon) : Bool :=
   p.bedrijfsmatig && p.activiteiten.any art5_2_lid3_relevanteActiviteit
 
 /-- Een voertuig in de situatie van APV 5:2. Posities in hele meters. -/
+@[artikel "5:2"]
 structure Art5_2_Voertuig where
   x : Int
   y : Int
@@ -114,12 +121,14 @@ structure Art5_2_Voertuig where
 /-- APV 5:2 lid 2: voertuigen die "niet gerekend" worden tot de voertuigen van dit artikel:
 (a) waaraan op dit moment herstel- of onderhoudswerk gebeurt van in totaal niet meer dan een
 uur; (b) voor persoonlijk gebruik. -/
+@[artikel "5:2" 2]
 def art5_2_lid2_uitgezonderd (v : Art5_2_Voertuig) : Bool :=
   (match v.herstelMinutenTotaal with
    | some n => decide (n ≤ 60)
    | none => false) || v.persoonlijkGebruik
 
 /-- APV 5:2 lid 3 onder a: telt het voertuig mee voor de "drie of meer voertuigen"? -/
+@[artikel "5:2" 3]
 def art5_2_lid3a_telt (v : Art5_2_Voertuig) : Bool :=
   v.stand.opDeWegGeparkeerd && v.toebehorendOfToevertrouwd && !art5_2_lid2_uitgezonderd v
 
@@ -131,6 +140,7 @@ def binnenStraal (r : Nat) (c v : Art5_2_Voertuig) : Bool :=
 /-- APV 5:2 lid 3 onder a: "drie of meer voertuigen … op de weg te parkeren binnen een cirkel
 met een straal van 50 meter met als middelpunt een van deze voertuigen". Het middelpunt-voertuig
 telt zelf mee (het is "een van deze voertuigen"). -/
+@[artikel "5:2" 3]
 def art5_2_lid3a_verboden (vs : List Art5_2_Voertuig) : Bool :=
   let ts := vs.filter art5_2_lid3a_telt
   ts.any fun c => decide (3 ≤ (ts.filter (binnenStraal 50 c)).length)
@@ -138,6 +148,7 @@ def art5_2_lid3a_verboden (vs : List Art5_2_Voertuig) : Bool :=
 /-- APV 5:2 lid 3 en lid 4: overtreding van lid 3 onder a of b, door een normadressaat, zonder
 ontheffing voor de betrokken gedraging. Lid 4 kan op beide onderdelen worden toegepast.
 Het werkplaatsfeit betreft een voertuig dat niet onder lid 2 is uitgezonderd. -/
+@[artikel "5:2" 3]
 def art5_2_overtreding (p : Art5_2_Persoon) (vs : List Art5_2_Voertuig)
     (wegAlsWerkplaats ontheffingParkeren ontheffingWerkplaats : Bool) : Bool :=
   art5_2_lid3_normadressaat p &&
@@ -145,6 +156,7 @@ def art5_2_overtreding (p : Art5_2_Persoon) (vs : List Art5_2_Voertuig)
       (wegAlsWerkplaats && !ontheffingWerkplaats))
 
 /-- APV 5:2 lid 5: op de ontheffing is § 4.1.3.3 Awb **niet** van toepassing. -/
+@[artikel "5:2" 5]
 def art5_2_lid5_fictie : H1.LexSilentio := { artikel := .nietVanToepassing }
 
 /-- Met minder dan drie meetellende voertuigen kan lid 3 onder a nooit overtreden worden. -/
@@ -196,6 +208,7 @@ example : art5_2_lid3a_verboden
 /-! ## APV 5:3 Te koop aanbieden van voertuigen -/
 
 /-- Feiten bij APV 5:3. -/
+@[artikel "5:3"]
 structure Art5_3_Situatie where
   stand : Stand
   /-- De weg, zoals een aanwijzingsbesluit hem aanduidt. -/
@@ -209,6 +222,7 @@ structure Art5_3_Situatie where
 
 /-- APV 5:3 lid 1 en 2: overtreding. Voor lid 1 is geen aanwijzingsbesluit gevonden; de besluiten
 zijn een parameter. -/
+@[artikel "5:3"]
 def art5_3_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_3_Situatie) : Bool :=
   s.stand.opDeWegGeparkeerd && aangewezenOp besluiten s.locatie s.dag &&
     s.kennelijkVerkoopdoel && !s.ontheffing
@@ -226,11 +240,13 @@ example :
       art5_3_overtreding [b] { s with locatie := "Dorpsstraat" } = false := by decide +kernel
 
 /-- APV 5:3 lid 3: § 4.1.3.3 Awb **niet** van toepassing. -/
+@[artikel "5:3" 3]
 def art5_3_lid3_fictie : H1.LexSilentio := { artikel := .nietVanToepassing }
 
 /-! ## APV 5:4 Defecte voertuigen -/
 
 /-- Feiten bij APV 5:4. -/
+@[artikel "5:4"]
 structure Art5_4_Situatie where
   /-- Er kan of mag niet mee gereden worden door "andere dan eenvoudig te verhelpen gebreken". -/
   nietEenvoudigTeVerhelpenGebrek : Bool
@@ -241,6 +257,7 @@ structure Art5_4_Situatie where
 
 /-- APV 5:4: verboden een defect voertuig "langer dan drie achtereenvolgende dagen op de weg te
 parkeren". De lezing van "dagen" is een parameter (zie `DagenLezing`). Er is geen ontheffing. -/
+@[artikel "5:4"]
 def art5_4_overtreding (l : DagenLezing) (s : Art5_4_Situatie) : Bool :=
   s.nietEenvoudigTeVerhelpenGebrek && s.stand.opDeWegGeparkeerd && langerDanDagen l 3 s.periode
 
@@ -273,6 +290,7 @@ theorem art5_4_verlopenKeuring :
 /-! ## APV 5:5 Voertuigwrakken -/
 
 /-- Feiten bij APV 5:5. -/
+@[artikel "5:5"]
 structure Art5_5_Situatie where
   stand : Stand
   /-- "rijtechnisch in onvoldoende staat van onderhoud" (open norm). -/
@@ -287,12 +305,14 @@ structure Art5_5_Situatie where
 
 /-- APV 5:5 lid 2: de Wet milieubeheer "zoals die wet luidde direct voorafgaand aan de
 inwerkingtreding van de Omgevingswet" (dus de tekst van december 2023) voorziet in de situatie. -/
+@[artikel "5:5" 2]
 def art5_5_lid2_wetMilieubeheer (s : Art5_5_Situatie) : Bool :=
   Wetgeving.WetMilieubeheer.voorziet .december2023 s.afval
 
 /-- APV 5:5 lid 1 en 2. **Interpretatie:** "in onvoldoende staat van onderhoud of tevens in een
 verwaarloosde toestand" lezen we als een gewone "of" (één van beide volstaat); "of tevens" is
 taalkundig onduidelijk. -/
+@[artikel "5:5"]
 def art5_5_overtreding (s : Art5_5_Situatie) : Bool :=
   s.stand.opDeWegGeparkeerd && (s.rijtechnischOnvoldoende || s.verwaarloosd) &&
     !art5_5_lid2_wetMilieubeheer s
@@ -319,6 +339,7 @@ example :
 /-! ## APV 5:6 Kampeermiddelen en andere vaartuigen [sic] -/
 
 /-- Feiten bij APV 5:6. -/
+@[artikel "5:6"]
 structure Art5_6_Situatie where
   stand : Stand
   /-- Een voertuig "dat voor recreatie of anderszins voor andere dan verkeersdoeleinden wordt
@@ -340,27 +361,32 @@ def Art5_6_Situatie.recreatievoertuig (s : Art5_6_Situatie) : Bool :=
 
 /-- APV 5:6 lid 1 onder a: "langer dan op drie achtereenvolgende dagen" plaatsen of hebben op de
 weg. -/
+@[artikel "5:6" 1]
 def art5_6_lid1a_verboden (l : DagenLezing) (s : Art5_6_Situatie) : Bool :=
   s.recreatievoertuig && decide (H1.art1_1_weg s.stand.plaats) && langerDanDagen l 3 s.periode
 
 /-- APV 5:6 lid 1 onder b: parkeren op een plaats die het college heeft aangewezen omdat het daar
 naar zijn oordeel schadelijk is voor het uiterlijk aanzien. Zo'n besluit is niet gevonden. -/
+@[artikel "5:6" 1]
 def art5_6_lid1b_verboden (besluiten : List Aanwijzingsbesluit) (s : Art5_6_Situatie) : Bool :=
   s.recreatievoertuig && s.stand.geparkeerd && aangewezenOp besluiten s.locatie s.dag
 
 /-- APV 5:6 lid 3: de Zuid-Hollandse Omgevingsverordening stelt regels voor deze
 beperkingengebiedactiviteit bij een weg. De zorgplicht (art. 3.173) telt mee. -/
+@[artikel "5:6" 3]
 def art5_6_lid3_uitgezonderd (s : Art5_6_Situatie) : Bool :=
   Wetgeving.ZuidHollandseOmgevingsverordening.art3_170_regelsGesteld s.provincialeWeg
 
 /-- APV 5:6 lid 1–3: overtreding. Lid 2 geeft alleen ontheffing van lid 1 onder a; lid 3 sluit
 het hele eerste lid uit. -/
+@[artikel "5:6"]
 def art5_6_overtreding (l : DagenLezing) (besluiten : List Aanwijzingsbesluit)
     (s : Art5_6_Situatie) : Bool :=
   !art5_6_lid3_uitgezonderd s &&
     ((art5_6_lid1a_verboden l s && !s.ontheffingLid1a) || art5_6_lid1b_verboden besluiten s)
 
 /-- APV 5:6 lid 4: § 4.1.3.3 Awb **wel** van toepassing. -/
+@[artikel "5:6" 4]
 def art5_6_lid4_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-- Een ontheffing (lid 2) helpt niet tegen het verbod van lid 1 onder b. -/
@@ -375,6 +401,7 @@ theorem art5_6_lid3_alleen_provinciale_weg (s : Art5_6_Situatie)
   Wetgeving.ZuidHollandseOmgevingsverordening.art3_170_alleen_provinciale_weg _ h
 
 /-- Een caravan, vijf dagen op dezelfde plek. -/
+@[artikel "5:6"]
 def art5_6_voorbeeldCaravan (provinciaal : Bool) : Art5_6_Situatie :=
   { stand := standOpStraat { rvv := { wagen := true } }, recreatiefGebruik := true
     periode := ⟨0, 5 * 1440, by decide⟩, locatie := "Groene Kruisweg", dag := 5
@@ -388,6 +415,7 @@ example (l : DagenLezing) :
 /-! ## APV 5:7 Reclamevoertuigen -/
 
 /-- Feiten bij APV 5:7. -/
+@[artikel "5:7"]
 structure Art5_7_Situatie where
   stand : Stand
   /-- De aanduiding op het voertuig: waar zij over gaat; `none` als er geen is. -/
@@ -406,6 +434,7 @@ def Art5_7_Situatie.handelsreclame (s : Art5_7_Situatie) : Bool :=
     decide (H1.art1_1_handelsreclame ⟨true, o, s.kennelijkCommercieel = true⟩)
 
 /-- APV 5:7 lid 1 en 2: overtreding. -/
+@[artikel "5:7"]
 def art5_7_overtreding (s : Art5_7_Situatie) : Bool :=
   s.stand.opDeWegGeparkeerd && s.handelsreclame && s.kennelijkReclamedoel && !s.ontheffing
 
@@ -415,6 +444,7 @@ example :
     art5_7_overtreding (s .goederen) = true ∧ art5_7_overtreding (s .anders) = false := by decide
 
 /-- APV 5:7 lid 3: § 4.1.3.3 Awb **wel** van toepassing. -/
+@[artikel "5:7" 3]
 def art5_7_lid3_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-! ## APV 5:8 Grote voertuigen -/
@@ -426,14 +456,17 @@ structure Afmetingen where
   deriving DecidableEq, Repr
 
 /-- APV 5:8 lid 1: "een lengte … van meer dan 6 meter of een hoogte van meer dan 2,4 meter". -/
+@[artikel "5:8" 1]
 def art5_8_lid1_groot (a : Afmetingen) : Bool :=
   decide (a.lengteCm > 600) || decide (a.hoogteCm > 240)
 
 /-- APV 5:8 lid 2: "een lengte … van meer dan 6 meter" (hoogte speelt hier geen rol). -/
+@[artikel "5:8" 2]
 def art5_8_lid2_groot (a : Afmetingen) : Bool :=
   decide (a.lengteCm > 600)
 
 /-- Feiten bij APV 5:8. -/
+@[artikel "5:8"]
 structure Art5_8_Situatie where
   stand : Stand
   afmetingen : Afmetingen
@@ -470,36 +503,43 @@ def Art5_8_Situatie.kampeervoertuig (s : Art5_8_Situatie) : Bool :=
 algemeen erkende feestdag (Algemene termijnenwet art. 3 lid 1) op een doordeweekse dag is geen
 werkdag. Goede Vrijdag en de gelijkgestelde dagen (art. 3 lid 2 en 3) zijn dat hier wel: zij zijn
 geen erkende feestdag, maar worden er alleen voor termijnen mee gelijkgesteld. -/
+@[artikel "5:8" 3]
 def art5_8_lid3b_werkdag (d : Dag) : Bool :=
   !(Wetgeving.Kalender.weekdag d).isWeekend && !Wetgeving.AlgemeneTermijnenwet.isFeestdag d
 
 /-- APV 5:8 lid 3 onder b: het verbod van lid 2 geldt niet op werkdagen "dagelijks van 08.00 uur
 tot 18.00 uur" (halfopen, zoals `Wetgeving.APVNissewaard2020.tussen`). -/
+@[artikel "5:8" 3]
 def art5_8_lid3b_vrijgesteld (t : Moment) : Bool :=
   art5_8_lid3b_werkdag t.dag && decide (tussen (hm 8 0) (hm 18 0) t.minuut)
 
 /-- APV 5:8 lid 3 onder c: kampeervoertuigen die "niet langer dan drie achtereenvolgende dagen
 op de weg worden geplaatst of gehouden" vallen niet onder lid 2. -/
+@[artikel "5:8" 3]
 def art5_8_lid3c_vrijgesteld (l : DagenLezing) (s : Art5_8_Situatie) : Bool :=
   s.kampeervoertuig && !langerDanDagen l 3 s.periode
 
 /-- APV 5:8 lid 1: de plaats is aangewezen. Voor lid 1 is geen besluit gevonden (`lid1_aanwijzing`);
 de besluiten zijn een parameter. -/
+@[artikel "5:8" 1]
 def art5_8_lid1_verboden (besluiten : List Aanwijzingsbesluit) (s : Art5_8_Situatie) : Bool :=
   s.stand.geparkeerd && art5_8_lid1_groot s.afmetingen &&
     aangewezenOp besluiten s.locatie s.moment.dag && !s.invalidenvervoer
 
 /-- APV 5:8 lid 2: de weg is aangewezen volgens art. 4 van het Aanwijzingsbesluit. -/
+@[artikel "5:8" 2]
 def art5_8_lid2_aangewezen (s : Art5_8_Situatie) : Bool :=
   Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard.art4_aangewezen s.weggedeelte
     s.moment.datum
 
 /-- APV 5:8 lid 2 en lid 3 onder b en c. -/
+@[artikel "5:8" 2]
 def art5_8_lid2_verboden (l : DagenLezing) (s : Art5_8_Situatie) : Bool :=
   s.stand.opDeWegGeparkeerd && art5_8_lid2_groot s.afmetingen && art5_8_lid2_aangewezen s &&
     !art5_8_lid3b_vrijgesteld s.moment && !art5_8_lid3c_vrijgesteld l s
 
 /-- APV 5:8 lid 1–4: overtreding. -/
+@[artikel "5:8"]
 def art5_8_overtreding (l : DagenLezing) (besluitenLid1 : List Aanwijzingsbesluit)
     (s : Art5_8_Situatie) : Bool :=
   (art5_8_lid1_verboden besluitenLid1 s && !s.ontheffingLid1) ||
@@ -515,6 +555,7 @@ theorem art5_8_lid2_uitgezonderde_plekken (l : DagenLezing) (s : Art5_8_Situatie
   simp [art5_8_lid2_verboden, this]
 
 /-- APV 5:8 lid 5: § 4.1.3.3 Awb **wel** van toepassing. -/
+@[artikel "5:8" 5]
 def art5_8_lid5_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-- Wat voor lid 2 "groot" is, is dat ook voor lid 1. -/
@@ -547,6 +588,7 @@ theorem art5_8_lid3b_nooit_weekend (t : Moment) (h : t.weekdag.isWeekend = true)
 
 /-- Een kampeervoertuig als situatie voor 5:6, afgeleid uit een 5:8-situatie langs een weg die niet
 van de provincie is. -/
+@[artikel "5:8"]
 def art5_8_als_art5_6 (s : Art5_8_Situatie) (ontheffing5_6 : Bool) : Art5_6_Situatie :=
   { stand := s.stand, recreatiefGebruik := s.kampeervoertuig, periode := s.periode
     locatie := s.locatie, dag := s.moment.dag
@@ -567,6 +609,7 @@ theorem art5_8_lid3c_iff_niet_art5_6_lid1a (l : DagenLezing) (s : Art5_8_Situati
 
 /-- Een voorbeeld-camper van 7 meter, sinds vijf dagen op straat, beoordeeld op zaterdag 10 februari
 2024 om 12.00 uur. -/
+@[artikel "5:8"]
 def art5_8_voorbeeldCamper : Art5_8_Situatie :=
   { stand := voorbeeldAutoOpStraat, afmetingen := ⟨700, 300⟩, locatie := "Hoofdweg"
     weggedeelte := .elders
@@ -604,6 +647,7 @@ example (l : DagenLezing) :
 /-! ## APV 5:8a Verboden te slapen in grote voertuigen -/
 
 /-- Feiten bij APV 5:8a. -/
+@[artikel "5:8a"]
 structure Art5_8a_Situatie where
   stand : Stand
   weggedeelte : Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard.Weggedeelte
@@ -616,6 +660,7 @@ structure Art5_8a_Situatie where
 parkeerexcessen grote voertuigen aanwijst. Het artikel kent geen ontheffing en geen maatcriterium:
 ondanks de titel ("grote voertuigen") gaat het om elke vrachtauto, ongeacht de afmetingen van
 5:8. -/
+@[artikel "5:8a"]
 def art5_8a_overtreding (s : Art5_8a_Situatie) : Bool :=
   Wetgeving.RVV1990.art1_vrachtauto s.stand.stilstand.vervoermiddel.rvv && s.stand.geparkeerd &&
     Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard.art5_aangewezen s.weggedeelte
@@ -633,10 +678,12 @@ example :
 /-! ## APV 5:9 Uitzichtbelemmerende voertuigen -/
 
 /-- APV 5:9 lid 1: "een lengte van meer dan 6 meter of een hoogte van meer dan 2,4 meter". -/
+@[artikel "5:9" 1]
 def art5_9_groot (a : Afmetingen) : Bool :=
   art5_8_lid1_groot a
 
 /-- Feiten bij APV 5:9. -/
+@[artikel "5:9"]
 structure Art5_9_Situatie where
   afmetingen : Afmetingen
   stand : Stand
@@ -650,6 +697,7 @@ structure Art5_9_Situatie where
 
 /-- APV 5:9: "bij of binnen een afstand van 6 meter" lezen we als afstand ≤ 6 meter. Er is geen
 ontheffing. -/
+@[artikel "5:9"]
 def art5_9_overtreding (s : Art5_9_Situatie) : Bool :=
   art5_9_groot s.afmetingen && s.stand.opDeWegGeparkeerd && decide (s.afstandTotGebouwCm ≤ 600) &&
     s.hinderlijk && !s.noodzakelijkeWerkzaamheden
@@ -661,6 +709,7 @@ theorem art5_9_groot_eq_art5_8_lid1 (a : Afmetingen) : art5_9_groot a = art5_8_l
 /-! ## APV 5:10 Parkeren of laten stilstaan anders dan op de rijbaan -/
 
 /-- Feiten bij APV 5:10. -/
+@[artikel "5:10"]
 structure Art5_10_Situatie where
   /-- Het voertuig; parkeren en laten stilstaan vallen beide onder lid 1. -/
   voertuig : H1.Vervoermiddel
@@ -674,11 +723,13 @@ structure Art5_10_Situatie where
 
 /-- APV 5:10 lid 1, "niet tot de rijbaan behorend weggedeelte", met de rijbaan van art. 1
 RVV 1990. Een aanwijzing door het college kan alleen zo'n weggedeelte betreffen. -/
+@[artikel "5:10" 1]
 def art5_10_nietRijbaan (w : Wetgeving.RVV1990.Weggedeelte) : Bool :=
   !Wetgeving.RVV1990.art1_rijbaan w
 
 /-- APV 5:10 lid 1 en 2. Geen ontheffing. Er is geen aanwijzingsbesluit gevonden; de besluiten zijn
 een parameter. -/
+@[artikel "5:10"]
 def art5_10_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_10_Situatie) : Bool :=
   decide (H1.art1_1_voertuig s.voertuig) && s.staatStil && art5_10_nietRijbaan s.weggedeelte &&
     aangewezenOp besluiten s.locatie s.dag && !s.overheidsopdracht
@@ -698,6 +749,7 @@ example : art5_10_nietRijbaan { bestemdVoorRijdendeVoertuigen := true,
 /-! ## APV 5:11 Aantasting groenvoorzieningen door voertuigen -/
 
 /-- Feiten bij APV 5:11. -/
+@[artikel "5:11"]
 structure Art5_11_Situatie where
   /-- Rijden door, of laten staan in, een park, plantsoen, gemeentelijke beplanting of
   groenstrook. -/
@@ -714,6 +766,7 @@ structure Art5_11_Situatie where
   deriving Repr
 
 /-- APV 5:11 lid 1–3: overtreding. -/
+@[artikel "5:11"]
 def art5_11_overtreding (s : Art5_11_Situatie) : Bool :=
   s.inGroen && decide (H1.art1_1_voertuig s.voertuig) && !decide (H1.art1_1_weg s.plaats) &&
     !s.overheidswerk && !s.standplaatsterrein && !s.ontheffing
@@ -721,6 +774,7 @@ def art5_11_overtreding (s : Art5_11_Situatie) : Bool :=
 /-! ## APV 5:12 Overlast van fiets of bromfiets -/
 
 /-- Feiten bij APV 5:12. -/
+@[artikel "5:12"]
 structure Art5_12_Situatie where
   /-- Het vervoermiddel. Bromfiets volgt uit 1:1, fiets uit de Wvw-kenmerken (`Voertuig.fiets`);
   wat een fiets is, omschrijven APV, Wvw en RVV niet. -/
@@ -739,11 +793,13 @@ def Art5_12_Situatie.fietsOfBromfiets (s : Art5_12_Situatie) : Bool :=
 
 /-- APV 5:12 lid 1: op plaatsen die zijn aangewezen in het belang van het uiterlijk aanzien, tegen
 overlast of tegen schade aan de openbare gezondheid. -/
+@[artikel "5:12" 1]
 def art5_12_lid1_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_12_Situatie) : Bool :=
   s.fietsOfBromfiets && aangewezenOp besluiten s.locatie s.dag && s.onbeheerdBuitenStalling
 
 /-- APV 5:12 lid 2: "langer dan dertig dagen onafgebroken", op plaatsen die daarvoor zijn
 aangewezen. -/
+@[artikel "5:12" 2]
 def art5_12_lid2_overtreding (l : DagenLezing) (besluiten : List Aanwijzingsbesluit)
     (s : Art5_12_Situatie) : Bool :=
   s.fietsOfBromfiets && aangewezenOp besluiten s.locatie s.dag && langerDanDagen l 30 s.periode
@@ -751,6 +807,7 @@ def art5_12_lid2_overtreding (l : DagenLezing) (besluiten : List Aanwijzingsbesl
 /-- APV 5:12: overtreding van lid 1 of lid 2. Er is geen ontheffing. De aanwijzingen voor lid 1 en
 lid 2 zijn aparte besluiten. Op de peildatum is geen van beide bekend; het eerste gevonden besluit
 (Gemeenteblad 2025, 474389) geldt pas vanaf 6 november 2025. -/
+@[artikel "5:12"]
 def art5_12_overtreding (l : DagenLezing) (besluitenLid1 besluitenLid2 : List Aanwijzingsbesluit)
     (s : Art5_12_Situatie) : Bool :=
   art5_12_lid1_overtreding besluitenLid1 s || art5_12_lid2_overtreding l besluitenLid2 s

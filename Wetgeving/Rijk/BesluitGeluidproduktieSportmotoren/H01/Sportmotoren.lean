@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.RVV1990.H01.Begrippen
 import Wetgeving.Rijk.RegelingGeluidproduktieSportmotoren.H01.Grenswaarden
 
@@ -30,6 +31,7 @@ structure Voertuig where
 /-- Art. 1: "sportmotor: motorrijtuig op minder dan vier wielen, a. dat niet voorzien is van een
 kenteken […] en b. dat bestemd is of gebruikt wordt voor de beoefening van de motorsport".
 "Motorrijtuig" is het begrip van art. 1 lid 1 onder c Wvw 1994; het besluit definieert het niet. -/
+@[artikel "1"]
 def art1_sportmotor (v : Voertuig) : Bool :=
   Wegenverkeerswet1994.art1_lid1_c_motorrijtuig v.rvv.wvw && decide (v.rvv.wvw.wielen < 4) &&
     !v.kenteken && v.motorsport
@@ -59,19 +61,23 @@ structure Feiten where
 
 /-- Art. 2 onder a met art. 3 lid 1 en art. 4: te veel geluid, zonder ontheffing. De ontheffing
 bestaat alleen voor een evenement op een vergund terrein. -/
+@[artikel "2"]
 def art2_a_overtreding (f : Feiten) : Bool :=
   art1_sportmotor f.voertuig && f.gebruik && art1_overschrijdt f.soort f.gemeten &&
     !(f.ontheffingGeluid && f.vergundTerrein)
 
 /-- Art. 2 onder b met art. 3 lid 2: gebruik buiten een vergund terrein, zonder ontheffing. -/
+@[artikel "2"]
 def art2_b_overtreding (f : Feiten) : Bool :=
   art1_sportmotor f.voertuig && f.gebruik && !f.vergundTerrein && !f.ontheffingTerrein
 
 /-- Art. 2: het is verboden de sportmotor zo te gebruiken. Art. 5 (overgangsrecht voor typen van
 vóór 1 mei 1996) is sinds 1 mei 1997 uitgewerkt. -/
+@[artikel "2"]
 def art2_verboden (f : Feiten) : Bool := art2_a_overtreding f || art2_b_overtreding f
 
 /-- Koppelpunt voor APV 5:32 lid 3: het besluit voorziet in het gebruik van een sportmotor. -/
+@[artikel "2"]
 def art2_voorziet (f : Feiten) : Bool := art1_sportmotor f.voertuig && f.gebruik
 
 /-- Wat art. 2 verbiedt, is altijd een situatie waarin het besluit voorziet. -/

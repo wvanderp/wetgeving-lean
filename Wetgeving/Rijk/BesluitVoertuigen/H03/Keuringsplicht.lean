@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -34,18 +35,22 @@ structure Voertuig where
   deriving Repr
 
 /-- Art. 5–8: aantal jaren na de eerste toelating waarin nog geen keuringsbewijs nodig is. -/
+@[artikel "5"]
 def art5_art8_vrijeJaren (v : Voertuig) : Nat :=
   if v.zwaarGeenTrekker || v.taxiOfOvAuto || v.ambulance then 1 else if v.gasOfDiesel then 3 else 4
 
 /-- De dag waarop art. 72 lid 1 Wvw 1994 voor het voertuig gaat gelden. -/
+@[artikel "5"]
 def art5_art8_begin (v : Voertuig) : Dag :=
   Kalender.jarenLater v.eersteToelating (art5_art8_vrijeJaren v)
 
 /-- Art. 4 lid 2: vrijgesteld vanaf vijftig jaar na de eerste toelating. -/
+@[artikel "4" 2]
 def art4_lid2_vijftigJaar (v : Voertuig) (op : Dag) : Bool :=
   !(v.taxiOfOvAuto || v.bus) && decide (Kalender.jarenLater v.eersteToelating 50 ≤ op)
 
 /-- Art. 72 lid 1 en 73 Wvw 1994 met art. 4–12 van dit besluit: een keuringsbewijs is nodig. -/
+@[artikel "4"]
 def art4_keuringsplicht (v : Voertuig) (op : Dag) : Bool :=
   v.kenteken && !v.art4_lid1_uitgezonderd && !v.geschorst && !v.overigeUitzondering &&
     decide (art5_art8_begin v ≤ op) && !art4_lid2_vijftigJaar v op
@@ -53,6 +58,7 @@ def art4_keuringsplicht (v : Voertuig) (op : Dag) : Bool :=
 /-- Art. 11 met art. 72 Wvw 1994: het voertuig mag op de weg *staan*. `geldigTotEnMet` is de
 laatste geldige dag van het keuringsbewijs. Na het begin van de plicht (lid 1) en na afloop van
 het bewijs (lid 2) geldt een termijn van twee maanden. Voor *rijden* geldt die termijn niet. -/
+@[artikel "11"]
 def art11_magOpDeWegStaan (v : Voertuig) (geldigTotEnMet : Option Dag) (op : Dag) : Bool :=
   !art4_keuringsplicht v op ||
     match geldigTotEnMet with

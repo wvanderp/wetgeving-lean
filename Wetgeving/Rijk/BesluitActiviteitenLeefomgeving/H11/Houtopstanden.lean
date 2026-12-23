@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 
@@ -37,22 +38,26 @@ structure HoutFeiten where
 
 /-- Art. 11.111 lid 1 en 2: valt het vellen onder afdeling 11.3? Onder j is gelezen als: een
 oppervlakte kleiner dan 10 are, of een rijbeplanting van 20 of minder bomen. -/
+@[artikel "11.111"]
 def art11_111_vanToepassing (h : HoutFeiten) : Bool :=
   Omgevingswet.art1_1_houtopstand h.beplanting h.zelfstandigeEenheid &&
     !h.binnenBebouwingscontour && !h.opErfOfInTuin && !h.uitgezonderdeTeeltOfBeplanting &&
     !h.dunnen && !decide (h.oppervlakteAre < 10) && !h.bomenInRij.any (fun n => decide (n ≤ 20))
 
 /-- Art. 11.126: meldplicht. -/
+@[artikel "11.126"]
 def art11_126_meldplicht (h : HoutFeiten) : Bool :=
   art11_111_vanToepassing h && !h.periodiekGriendOfHakhout && !h.uitgezonderdArt11_131
 
 /-- Art. 11.126 lid 1: ten minste vier weken en niet eerder dan een jaar vooraf. `jaarEerder` is de
 dag een jaar vóór het begin (kalenderberekening als invoer). -/
+@[artikel "11.126" 1]
 def art11_126_tijdig (melding begin jaarEerder : Dag) : Bool :=
   decide (melding + weken 4 ≤ begin) && decide (jaarEerder ≤ melding)
 
 /-- Art. 11.129 lid 1: herbeplanten binnen drie jaar. De plicht geldt van rechtswege, anders dan de
 herplantplicht van APV 4:11 lid 4, die het bevoegd gezag oplegt. -/
+@[artikel "11.129" 1]
 def art11_129_herplantplicht (h : HoutFeiten) : Bool :=
   art11_111_vanToepassing h && !h.periodiekGriendOfHakhout && !h.uitgezonderdArt11_131
 

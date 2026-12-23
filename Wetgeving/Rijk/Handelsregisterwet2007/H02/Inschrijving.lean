@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -52,6 +53,7 @@ inductive Eigenaar where
 
 /-- Art. 5: de onderneming wordt ingeschreven. Onder f: een in Nederland opgerichte maatschap, vof,
 cv of rederij met een onderneming buiten Nederland. -/
+@[artikel "5"]
 def art5_inschrijfplicht (e : Eigenaar) (inNederlandGevestigd vestigingInNederland
     nederlandsePersonenvennootschap : Bool) : Bool :=
   match e with
@@ -63,6 +65,7 @@ def art5_inschrijfplicht (e : Eigenaar) (inNederlandGevestigd vestigingInNederla
 
 /-- Art. 11: de gegevens over een vestiging: "een gebouw of complex van gebouwen waar duurzame
 uitoefening van de activiteiten … plaatsvindt" (art. 1 lid 1 onder j). Adressen zijn sleutels. -/
+@[artikel "11"]
 structure Vestiging (Adres : Type) where
   /-- Art. 11 lid 1 onder a: uniek nummer. -/
   nummer : Nat
@@ -75,6 +78,7 @@ structure Vestiging (Adres : Type) where
   deriving DecidableEq, Repr
 
 /-- Art. 9: de gegevens over een onderneming. -/
+@[artikel "9"]
 structure Inschrijving (Adres : Type) where
   /-- Art. 9 onder a: uniek nummer. -/
   nummer : Nat

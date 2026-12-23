@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetMilieubeheer.H01.Inrichting
 import Wetgeving.Rijk.BesluitGeluidhinder.H01.Begrippen
 import Wetgeving.Rijk.BesluitOmgevingsrecht.H02.Vergunningplicht
@@ -62,6 +63,7 @@ inductive ActiviteitH3H4 where
   deriving DecidableEq, Repr
 
 /-- Art. 1.2, "inrichting type A", onder i, 1°–16°: de activiteit staat op de lijst. -/
+@[artikel "1.2"]
 def ActiviteitH3H4.opLijstTypeA : ActiviteitH3H4 → Bool
   | .voedingsmiddelen eigen => eigen
   | .stookinstallatie kW verwarming => decide (kW ≤ 1000) && verwarming
@@ -106,6 +108,7 @@ structure TypeAFeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 1.2, "inrichting type A", onder b–i. -/
+@[artikel "1.2"]
 def TypeAFeiten.voldoet (f : TypeAFeiten) : Bool :=
   (!f.gevoeligObjectBinnen50m || decide (f.zwaarTransportAvondNacht ≤ 40)) &&
   decide (f.muziekVertrekAanpandig ≤ 70) && decide (f.muziekOverigVertrek ≤ 80) &&
@@ -136,6 +139,7 @@ inductive Inrichtingtype where
 
 **Interpretatie:** type C noemt de categorieën van art. 1.1 lid 3 van de Wabo, type A en B de
 vergunning van art. 2.1 lid 1 onder e van de Wabo. Dat lezen we als elkaars tegendeel. -/
+@[artikel "1.2"]
 def art1_2_type (f : Inrichtingfeiten) : Option Inrichtingtype :=
   if !art1_1_lid4_inrichting f.bedrijvigheid then none
   else if f.vergunningplichtig then some .C
@@ -155,11 +159,13 @@ structure Gebouw where
 
 /-- Art. 1.1, "gevoelige gebouwen": woningen en andere geluidsgevoelige gebouwen, behalve die bij de
 inrichting zelf. -/
+@[artikel "1.1"]
 def art1_1_gevoeligGebouw (g : Gebouw) : Bool :=
   (BesluitGeluidhinder.woning g.soort true g.bewoning ||
     BesluitGeluidhinder.art1_2_lid1_anderGeluidsgevoelig g.soort) && !g.bijInrichting
 
 /-- Art. 1.1, "gevoelige terreinen". -/
+@[artikel "1.1"]
 def art1_1_gevoeligTerrein (t : BesluitGeluidhinder.Terrein) (bijInrichting : Bool) : Bool :=
   BesluitGeluidhinder.art1_2_lid3_geluidsgevoeligTerrein t && !bijInrichting
 
@@ -167,6 +173,7 @@ def art1_1_gevoeligTerrein (t : BesluitGeluidhinder.Terrein) (bijInrichting : Bo
 
 /-- Art. 2.1 lid 1, voor lichthinder (lid 2 onder h). Art. 2.1a: type A en B, en type C voor zover
 hoofdstuk 3 geldt. -/
+@[artikel "2.1" 1]
 structure Lichthinder where
   /-- De inrichting waarvan het licht komt; `none` als het licht nergens bij hoort. Het type volgt uit
   `art1_2_type`. -/
@@ -180,6 +187,7 @@ structure Lichthinder where
   deriving DecidableEq, Repr
 
 /-- Art. 2.1a: reikwijdte van de zorgplicht. -/
+@[artikel "2.1a"]
 def art2_1a_reikwijdte (type : Option Inrichtingtype) (activiteitHoofdstuk3 : Bool) : Bool :=
   match type with
   | some .A | some .B => true

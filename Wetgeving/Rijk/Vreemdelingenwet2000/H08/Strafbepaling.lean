@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Vreemdelingenwet 2000, art. 108: strafbare feiten
 
@@ -25,6 +26,7 @@ inductive Voorschrift where
   deriving DecidableEq, Repr
 
 /-- Art. 108 lid 1, 2 en 6: strafbaar, en volgens lid 3 steeds een overtreding, geen misdrijf. -/
+@[artikel "108"]
 def art108_strafbaar : Voorschrift → Bool
   | .verblijfOndanksInreisverbod lid7 => !lid7
   | .verblijfZonderRecht | .overig => false

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -54,6 +55,7 @@ structure Wegvak where
 /-- Art. 1 lid 1 onder b: "wegen: alle voor het openbaar verkeer openstaande wegen of paden met
 inbegrip van de daarin liggende bruggen en duikers en de tot die wegen behorende paden en
 bermen of zijkanten". -/
+@[artikel "1" 1]
 def art1_lid1_b_weg (w : Wegvak) : Bool :=
   w.onderdeel.isSome && w.openVoorOpenbaarVerkeer
 
@@ -109,6 +111,7 @@ structure Voertuig where
 elektrische hulpmotor met een nominaal continu vermogen van maximaal 0,25 kW en waarvan de
 aandrijfkracht geleidelijk vermindert en tenslotte wordt onderbroken wanneer het voertuig een
 snelheid van 25 km/h bereikt, of eerder, indien de bestuurder ophoudt met trappen". -/
+@[artikel "1" 1]
 def art1_lid1_ea_fietsMetTrapondersteuning (v : Voertuig) : Bool :=
   v.fiets && v.hulpmotorSchakeltAf &&
     match v.motor with
@@ -119,6 +122,7 @@ def art1_lid1_ea_fietsMetTrapondersteuning (v : Voertuig) : Bool :=
 spoorstaven te worden voortbewogen uitsluitend of mede door een mechanische kracht, op of aan
 het voertuig zelf aanwezig dan wel door elektrische tractie met stroomtoevoer van elders, met
 uitzondering van fietsen met trapondersteuning". -/
+@[artikel "1" 1]
 def art1_lid1_c_motorrijtuig (v : Voertuig) : Bool :=
   !v.langsSpoorstaven && (v.motor.isSome || v.tractieVanElders) &&
     !art1_lid1_ea_fietsMetTrapondersteuning v
@@ -150,18 +154,21 @@ def Motor.elektroTot4kW : Motor → Bool
 maximumsnelheid van niet meer dan 25 km/h, uitgerust met een elektromotor [≤ 4 kW], niet zijnde
 een gehandicaptenvoertuig, waarvoor geen typegoedkeuring overeenkomstig in het kader van de
 Europese Unie tot stand gekomen voorschriften vereist is". `gehandicapt`: zie de moduledoc. -/
+@[artikel "1" 1]
 def art1_lid1_e_d (gehandicapt : Bool) (v : Voertuig) : Bool :=
   art1_lid1_c_motorrijtuig v && decide (v.constructiesnelheid ≤ 25) &&
     v.motor.any Motor.elektroTot4kW && !gehandicapt && !v.euTypegoedkeuringVereist
 
 /-- Art. 1 lid 1 onder e, subonderdeel a: motorrijtuig op twee wielen, ten hoogste 45 km/h,
 motor als in `Motor.bromfietsTweewieler`, geen gehandicaptenvoertuig en niet onder d. -/
+@[artikel "1" 1]
 def art1_lid1_e_a (gehandicapt : Bool) (v : Voertuig) : Bool :=
   art1_lid1_c_motorrijtuig v && v.wielen == 2 && decide (v.constructiesnelheid ≤ 45) &&
     v.motor.any Motor.bromfietsTweewieler && !gehandicapt && !art1_lid1_e_d gehandicapt v
 
 /-- Art. 1 lid 1 onder e, subonderdeel b: motorrijtuig op drie wielen, ten hoogste 45 km/h,
 geen gehandicaptenvoertuig en niet onder d, met een motor als in 1°–3°. -/
+@[artikel "1" 1]
 def art1_lid1_e_b (gehandicapt : Bool) (v : Voertuig) : Bool :=
   art1_lid1_c_motorrijtuig v && v.wielen == 3 && decide (v.constructiesnelheid ≤ 45) &&
     v.motor.any Motor.bromfietsMeerwieler && !gehandicapt && !art1_lid1_e_d gehandicapt v
@@ -169,6 +176,7 @@ def art1_lid1_e_b (gehandicapt : Bool) (v : Voertuig) : Bool :=
 /-- Art. 1 lid 1 onder e, subonderdeel c: motorrijtuig op vier wielen, ten hoogste 45 km/h,
 ledige massa (zonder batterijen) minder dan 350 kg, geen gehandicaptenvoertuig en niet onder d,
 met een motor als in 1°–3°. -/
+@[artikel "1" 1]
 def art1_lid1_e_c (gehandicapt : Bool) (v : Voertuig) : Bool :=
   art1_lid1_c_motorrijtuig v && v.wielen == 4 && decide (v.constructiesnelheid ≤ 45) &&
     decide (v.ledigeMassa < 350) && v.motor.any Motor.bromfietsMeerwieler && !gehandicapt &&
@@ -177,6 +185,7 @@ def art1_lid1_e_c (gehandicapt : Bool) (v : Voertuig) : Bool :=
 /-- Art. 1 lid 1 onder e: bromfiets. Subonderdelen a–d, en: "In ieder geval wordt als
 bromfiets aangemerkt een voertuig dat blijkens het afgegeven kentekenbewijs als bromfiets is
 aangeduid". `gehandicapt` zegt of het voertuig een gehandicaptenvoertuig is (art. 1 RVV 1990). -/
+@[artikel "1" 1]
 def art1_lid1_e_bromfiets (gehandicapt : Bool) (v : Voertuig) : Bool :=
   art1_lid1_e_a gehandicapt v || art1_lid1_e_b gehandicapt v || art1_lid1_e_c gehandicapt v ||
     art1_lid1_e_d gehandicapt v || v.kentekenbewijsBromfiets
@@ -261,6 +270,7 @@ example : art1_lid1_e_bromfiets false { voorbeeldScooter with
 (uitvoering van verdragen en EU-besluiten) is hier weggelaten. Een gemeentelijke verordening
 mag de verkeersregels alleen aanvullen voor zover zij andere belangen dient (vergelijk de
 toelichting bij APV 4:6b en 4:7; art. 121 Gemeentewet). -/
+@[artikel "2"]
 inductive Art2_Belang where
   /-- Lid 1 a. -/
   | veiligheidOpDeWeg
@@ -279,6 +289,7 @@ inductive Art2_Belang where
   deriving DecidableEq, Repr
 
 /-- Art. 2 lid 1: de kernbelangen van de verkeersregels. -/
+@[artikel "2" 1]
 def art2_lid1_kernbelang : Art2_Belang → Bool
   | .veiligheidOpDeWeg | .beschermingWeggebruikersEnPassagiers
   | .instandhoudingEnBruikbaarheidWeg | .vrijheidVanHetVerkeer => true

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H10.College
@@ -21,6 +22,7 @@ open Wetgeving.APVNissewaard2020.Bijlage1 (Kern)
 
 /-- Marktverordening art. 20: in werking op 11 februari 2015, met terugwerkende kracht tot en
 met 1 januari 2015. -/
+@[artikel "20"]
 def art20_looptijd : Looptijd := ⟨⟨2015, 1, 1⟩, none⟩
 
 /-- Inrichtingsplan, versie 2: geldt sinds 11 oktober 2023. -/
@@ -110,6 +112,7 @@ def jaarmarktbesluit : Vindstatus := .nietGevonden
 /-! ## Inrichtingsplan art. 2: standplaatsen -/
 
 /-- Art. 2 lid 1: het vastgestelde aantal standplaatsen. -/
+@[artikel "2" 1]
 def plan_art2_lid1_aantal : Weekdag → Nat
   | .dinsdag => 45
   | .zaterdag => 53
@@ -118,6 +121,7 @@ def plan_art2_lid1_aantal : Weekdag → Nat
   | _ => 0
 
 /-- Art. 2 lid 3: de vaste standplaatsnummers van de dinsdagmarkt, "1 tot en met 45 + 42A". -/
+@[artikel "2" 3]
 def plan_art2_dinsdagNummers : List String :=
   (List.range 45).map (fun n => toString (n + 1)) ++ ["42A"]
 
@@ -127,6 +131,7 @@ theorem plan_art2_dinsdag_eenTeVeel :
     plan_art2_dinsdagNummers.length = plan_art2_lid1_aantal .dinsdag + 1 := by decide
 
 /-- Art. 2 lid 4: alleen hier mag met verwarmingstoestellen of gasflessen worden bereid. -/
+@[artikel "2" 4]
 def plan_art2_lid4_bakplaatsen : Weekdag → List Nat
   | .dinsdag => [1, 2, 3, 4, 8, 9, 10, 11, 23, 33, 34, 35, 36, 41, 43, 44, 45]
   | .zaterdag => [1, 2, 3, 4, 8, 9, 10, 11, 27, 41, 42, 43, 44, 49, 51, 52, 53]
@@ -153,6 +158,7 @@ inductive Marktactiviteit where
   deriving DecidableEq, Repr
 
 /-- Art. 3 leden 1, 4 en 5: welke vergunning volstaat voor welke activiteit. -/
+@[artikel "3"]
 def art3_volstaat : Marktactiviteit → Vergunning → Bool
   | .standplaatsInnemen, .vasteStandplaats | .standplaatsInnemen, .dagplaats => true
   | .standwerken, .standwerk => true
@@ -160,9 +166,11 @@ def art3_volstaat : Marktactiviteit → Vergunning → Bool
   | _, _ => false
 
 /-- Art. 3: verboden zonder een passende vergunning van burgemeester en wethouders. -/
+@[artikel "3"]
 def art3_verboden (a : Marktactiviteit) (v : List Vergunning) : Bool := !v.any (art3_volstaat a)
 
 /-- Art. 3 lid 7: alleen een handelingsbekwame natuurlijke persoon die hier mag werken. -/
+@[artikel "3" 7]
 def art3_lid7_verleenbaar (natuurlijkPersoon handelingsbekwaam arbeidsgerechtigd : Bool) : Bool :=
   natuurlijkPersoon && handelingsbekwaam && arbeidsgerechtigd
 
@@ -171,6 +179,7 @@ example : art3_verboden .standwerken [.vasteStandplaats, .dagplaats, .bedien] = 
 
 /-- Art. 7 lid 4: om 08.30 uur niet ingenomen en geen tegenbericht: de vergunning vervalt voor
 de rest van de dag. `ingenomenOm`: minuut waarop de plaats is ingenomen. -/
+@[artikel "7" 4]
 def art7_lid4_vervaltVoorDeDag (ingenomenOm : Option Nat) (tegenbericht : Bool) : Bool :=
   !tegenbericht && !ingenomenOm.any (fun m => decide (m ≤ klok 8 30))
 
@@ -183,6 +192,7 @@ structure Uitsluitingsgrond where
 
 /-- Art. 9 lid 2: komt een gegadigde in aanmerking voor een dagplaats? De termijn van vier
 marktdagen kan volgens lid 3 langer worden. -/
+@[artikel "9" 2]
 def art9_lid2_komtInAanmerking (aanvraagOm : Nat) (voldoetAanBranche : Bool)
     (gronden : List Uitsluitingsgrond) (termijn : Nat := 4) : Bool :=
   decide (aanvraagOm < klok 8 30) && voldoetAanBranche &&
@@ -190,6 +200,7 @@ def art9_lid2_komtInAanmerking (aanvraagOm : Nat) (voldoetAanBranche : Bool)
       !g.buitenToepassing)
 
 /-- Art. 14 lid 1: niet meer dan 3 uur vóór en 1,5 uur na de markt ruimte innemen. -/
+@[artikel "14" 1]
 def art14_lid1_verboden (m : Markt) (minuut : Nat) : Bool :=
   decide (minuut + 180 < m.van) || decide (m.tot + 90 < minuut)
 
@@ -206,6 +217,7 @@ theorem art14_dinsdag (minuut : Nat) :
 /-! ## Marktverordening: straf -/
 
 /-- Art. 18: geldboete van de tweede categorie of hechtenis van ten hoogste drie maanden. -/
+@[artikel "18"]
 def art18_straf : WetboekVanStrafrecht.Strafbedreiging where
   hechtenis := some (.maanden 3)
   geldboete := .categorie .tweede

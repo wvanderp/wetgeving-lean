@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Besluit omgevingsrecht, art. 2.1 en bijlage I: aangewezen categorieën inrichtingen
 
@@ -219,6 +220,7 @@ def Stofactiviteit.buitenBeschouwing (s : Stofactiviteit) : Bool :=
 
 /-- Art. 2.1 lid 4: op- of overslag die een inrichting voor **detailhandel** niet aanwijst:
 4.1 b–f, 6.1, 8.1, 9.1, 11.1 (behalve asbest), 12.1, 15 en 16.1. -/
+@[artikel "2.1" 4]
 def Stofactiviteit.detailhandelUitgezonderd (s : Stofactiviteit) : Bool :=
   (s.handeling == .opslaan || s.handeling == .overslaan) &&
     (s.groep == .chemischProduct ||
@@ -446,6 +448,7 @@ def bijlageI_C_categorieen (k : Kenmerken) : List Nat :=
 
 /-- Art. 2.1 lid 1 (met lid 4): de bedrijvigheid behoort tot een aangewezen categorie als bedoeld
 in art. 1.1 lid 3 van de Wet milieubeheer. -/
+@[artikel "2.1" 1]
 def art2_1_aangewezen (k : Kenmerken) : Bool :=
   !k.onderdeelB.isEmpty || !(bijlageI_C_categorieen k).isEmpty
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetGeluidhinder.H01.Begrippen
 
 /-!
@@ -35,6 +36,7 @@ inductive Ruimtesoort where
 
 /-- Art. 1.1 lid 1 onder d, 1°–5°: "verblijfsruimten". Onder 3° staat "verzorgingshuizen"; dat lezen
 we als het "verzorgingstehuis" van art. 1.2 lid 1 onder d. -/
+@[artikel "1.1" 1]
 def art1_1_lid1d_verblijfsruimte : Gebouw → Ruimtesoort → Bool
   | .onderwijsgebouw, r => r == .leslokaal || r == .theorielokaal || r == .theorievaklokaal
   | .ziekenhuis, r | .verpleeghuis, r =>
@@ -46,6 +48,7 @@ def art1_1_lid1d_verblijfsruimte : Gebouw → Ruimtesoort → Bool
   | _, _ => false
 
 /-- Art. 1.2 lid 1: aangewezen andere geluidsgevoelige gebouwen. -/
+@[artikel "1.2" 1]
 def art1_2_lid1_anderGeluidsgevoelig : Gebouw → Bool
   | .onderwijsgebouw | .ziekenhuis | .verpleeghuis | .verzorgingstehuis
   | .psychiatrischeInrichting | .kinderdagverblijf => true
@@ -53,6 +56,7 @@ def art1_2_lid1_anderGeluidsgevoelig : Gebouw → Bool
 
 /-- Art. 1.2 lid 1 en 2: het gebouwdeel. De aanwijzing geldt niet voor delen met een andere
 bestemming dan de verblijfsruimten van art. 1.1 onder d. -/
+@[artikel "1.2" 2]
 def art1_2_lid2_deelGeluidsgevoelig (g : Gebouw) (r : Ruimtesoort) : Bool :=
   art1_2_lid1_anderGeluidsgevoelig g && art1_1_lid1d_verblijfsruimte g r
 
@@ -68,11 +72,13 @@ inductive Terrein where
 /-- Art. 1.2 lid 3: geluidsgevoelige terreinen. De tijdelijke uitzonderingen van lid 5 en 6 voor het
 Activiteitenbesluit duurden drie jaar na de inwerkingtreding van "dat lid" en zijn niet
 gemodelleerd. -/
+@[artikel "1.2" 3]
 def art1_2_lid3_geluidsgevoeligTerrein : Terrein → Bool
   | .standplaatsWoonwagen | .ligplaatsWoonschip => true
   | .overig => false
 
 /-- Art. 1.3: gebouwen die geen woning zijn, ook al is bewoning toegestaan. -/
+@[artikel "1.3"]
 def art1_3_geenWoning : Gebouw → Bool
   | .penitentiair | .justitieleJeugdinrichting | .tbsInstelling => true
   | _ => false

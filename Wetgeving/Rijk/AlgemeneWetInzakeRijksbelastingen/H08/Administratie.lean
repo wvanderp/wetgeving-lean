@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
@@ -12,6 +13,7 @@ wordt bewaard. Art. 52 lid 4 geeft voor de fiscale administratie een termijn van
 namespace Wetgeving.AlgemeneWetInzakeRijksbelastingen
 
 /-- Art. 52 lid 2: administratieplichtigen. -/
+@[artikel "52" 2]
 inductive Administratieplichtige where
   | lichaam
   /-- b: natuurlijk persoon met een bedrijf, zelfstandig beroep of winst uit onderneming. -/
@@ -22,15 +24,18 @@ inductive Administratieplichtige where
   | geen
   deriving DecidableEq, Repr
 
+@[artikel "52" 2]
 def art52_lid2_administratieplichtig : Administratieplichtige → Bool
   | .geen => false
   | _ => true
 
 /-- Art. 52 lid 4: zeven jaar. -/
+@[artikel "52" 4]
 def art52_lid4_jaren : Nat := 7
 
 /-- Art. 52 lid 4: is een gegevensdrager op dag `nu` lang genoeg bewaard, als hij op `vernietigd` is
 weggedaan? De wet noemt het begin van de termijn niet; `vanaf` is daarom invoer. -/
+@[artikel "52" 4]
 def art52_lid4_nageleefd (wie : Administratieplichtige) (andersBepaald : Bool) (vanaf nu : Dag)
     (vernietigd : Option Dag) : Bool :=
   !art52_lid2_administratieplichtig wie || andersBepaald ||

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Europa.Dienstenrichtlijn.H01.Begrippen
 
 /-!
@@ -22,6 +23,7 @@ inductive Besluitsoort where
   deriving DecidableEq, Repr
 
 /-- Art. 1 en 2: het besluit is een vergunning voor een dienst waarop de wet van toepassing is. -/
+@[artikel "2"]
 def art2_dienstenvergunning (a : Dienstenrichtlijn.Activiteit) (b : Besluitsoort) : Bool :=
   Dienstenrichtlijn.art2_vanToepassing a && b == .toegangTotOfUitoefeningVanDienst
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -61,10 +62,12 @@ inductive Gebied where
 
 /-- Art. 3: in werking op de dag na de bekendmaking van 26 juli 2022. Art. 2 trekt alle eerdere
 aanwijzingen in. -/
+@[artikel "3"]
 def art3_looptijd : Looptijd := ⟨⟨2022, 7, 27⟩, none⟩
 
 /-- Koppelpunt voor APV 2:48 lid 1: een plek in gebied `g` (`none`: in geen van de gebieden) is op
 datum `op` aangewezen. -/
+@[artikel "1"]
 def art1_aangewezen (g : Option Gebied) (op : Datum) : Bool :=
   g.isSome && art3_looptijd.geldtOp op
 

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Werkdagen
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.H03.Sportverlichting
@@ -34,16 +35,19 @@ open Wetgeving.CollectieveFestiviteitenNissewaard (Plaats)
 
 /-- APV 4:1, "inrichting": art. 1.1 Wet milieubeheer zoals die luidde op 31 december 2023. Dat is
 hier het begrip van lid 4: een bedrijvigheid uit een aangewezen categorie. -/
+@[artikel "4:1"]
 def art4_1_inrichting (i : Inrichtingfeiten) : Bool :=
   Wetgeving.WetMilieubeheer.art1_1_lid4_inrichting i.bedrijvigheid
 
 /-- APV 4:1, "inrichting": "met dien verstande dat de artikelen 4:2 tot en met 4:5 uitsluitend
 van toepassing zijn op inrichtingen type A of type B als bedoeld in het Activiteitenbesluit
 milieubeheer". 4:4 valt in dit bereik en is vervallen. -/
+@[artikel "4:1"]
 def art4_1_afd1VanToepassing (i : Inrichtingfeiten) : Bool :=
   art1_2_type i == some .A || art1_2_type i == some .B
 
 /-- APV 4:1. De houder drijft de inrichting. De titel waaronder dat gebeurt kan verschillen. -/
+@[artikel "4:1"]
 def art4_1_houder (i : Inrichtingfeiten) (drijftInrichting : Bool) : Bool :=
   art4_1_inrichting i && drijftInrichting
 
@@ -86,11 +90,13 @@ structure Festiviteit where
 
 /-- APV 4:1, "incidentele festiviteit: festiviteit of activiteit die gebonden is aan één of
 een klein aantal inrichtingen". -/
+@[artikel "4:1"]
 def art4_1_incidenteel (f : Festiviteit) : Bool :=
   f.gebondenInrichtingen == 1 || (decide (1 ≤ f.gebondenInrichtingen) && f.kleinAantal)
 
 /-- APV 4:1, "collectieve festiviteit: festiviteit die niet specifiek aan één of een klein
 aantal inrichtingen is verbonden". -/
+@[artikel "4:1"]
 def art4_1_collectief (f : Festiviteit) : Bool :=
   !(f.gebondenInrichtingen == 1 || (decide (1 ≤ f.gebondenInrichtingen) && f.kleinAantal))
 
@@ -111,11 +117,13 @@ structure Muziek where
 
 /-- APV 4:1, "onversterkte muziek: muziek die niet elektronisch is versterkt", gelezen met
 4:5 lid 3: zodra één element versterkt is, is het geheel versterkte muziek. -/
+@[artikel "4:1"]
 def art4_1_onversterkt (m : Muziek) : Bool := m.elementen.all (· == false)
 
 /-- APV 4:5 lid 3: "Als versterkte elementen worden gecombineerd met onversterkte elementen,
 wordt het hele samenspel beschouwd als versterkte muziek en is dit artikel niet van
 toepassing." -/
+@[artikel "4:5" 3]
 def art4_5_lid3_versterkt (m : Muziek) : Bool := m.elementen.any (· == true)
 
 /-- 4:1 en 4:5 lid 3 sluiten op elkaar aan: muziek is onversterkt precies als ze volgens
@@ -151,6 +159,7 @@ inductive Periode where
 /-- APV 4:2 lid 6, tabelkop: "Dagperiode 07.00-19.00, Avondperiode 19.00-23.00,
 Nachtperiode 23.00-02.00". Halfopen intervallen (zoals `Basis.tussen`). Tussen 02.00 en
 07.00 uur noemt de tabel **geen** periode: dan `none`. -/
+@[artikel "4:2" 6]
 def art4_2_lid6_periode (minuut : Nat) : Option Periode :=
   if tussen (hm 7 0) (hm 19 0) minuut then some .dag
   else if tussen (hm 19 0) (hm 23 0) minuut then some .avond
@@ -159,12 +168,14 @@ def art4_2_lid6_periode (minuut : Nat) : Option Periode :=
 
 /-- APV 4:5 lid 2, tabelkop: "7.00-19.00 uur, 19.00-23.00 uur, 23.00-7.00 uur". Deze
 tabel dekt het hele etmaal. -/
+@[artikel "4:5" 2]
 def art4_5_lid2_periode (minuut : Nat) : Periode :=
   if tussen (hm 7 0) (hm 19 0) minuut then .dag
   else if tussen (hm 19 0) (hm 23 0) minuut then .avond
   else .nacht
 
 /-- APV 4:2 lid 6: de tabel met geluidsnormen tijdens festiviteiten, in dB(A). -/
+@[artikel "4:2" 6]
 def art4_2_lid6_norm : Grootheid → Meetpunt → Periode → Nat
   | .LArLT, .gevel,    .dag => 68 | .LArLT, .gevel,    .avond => 63 | .LArLT, .gevel,    .nacht => 58
   | .LArLT, .inpandig, .dag => 53 | .LArLT, .inpandig, .avond => 48 | .LArLT, .inpandig, .nacht => 43
@@ -172,6 +183,7 @@ def art4_2_lid6_norm : Grootheid → Meetpunt → Periode → Nat
   | .LAmax, .inpandig, .dag => 63 | .LAmax, .inpandig, .avond => 58 | .LAmax, .inpandig, .nacht => 53
 
 /-- APV 4:5 lid 2: de tabel voor onversterkte muziek, in dB(A). -/
+@[artikel "4:5" 2]
 def art4_5_lid2_norm : Grootheid → Meetpunt → Periode → Nat
   | .LArLT, .gevel,    .dag => 50 | .LArLT, .gevel,    .avond => 45 | .LArLT, .gevel,    .nacht => 40
   | .LArLT, .inpandig, .dag => 35 | .LArLT, .inpandig, .avond => 30 | .LArLT, .inpandig, .nacht => 25
@@ -281,6 +293,7 @@ inductive Meetlocatie where
 
 /-- APV 4:5 lid 1 onder c: "voor zover het woningen betreft" gelden de binnenwaarden alleen in
 geluidsgevoelige ruimten en verblijfsruimten. -/
+@[artikel "4:5" 1]
 def art4_5_lid1c_ruimte (g : Gebouw) (r : Binnenruimte) : Bool :=
   !Wetgeving.BesluitGeluidhinder.woning g.soort true g.bewoning ||
     Wetgeving.WetGeluidhinder.art1_geluidsgevoeligeRuimte r.wgh ||
@@ -289,6 +302,7 @@ def art4_5_lid1c_ruimte (g : Gebouw) (r : Binnenruimte) : Bool :=
 /-- APV 4:5 lid 1 onder a en b: welke kolom van de tabel op een meetlocatie geldt, of geen.
 * onder a: binnenwaarden gelden niet zonder toestemming voor metingen;
 * onder b: de gevelwaarden gelden ook op de grens van een gevoelig terrein. -/
+@[artikel "4:5" 1]
 def art4_5_lid1_meetpunt : Meetlocatie → Option Meetpunt
   | .gevelGebouw g => if art1_1_gevoeligGebouw g then some .gevel else none
   | .grensTerrein t bij => if art1_1_gevoeligTerrein t bij then some .gevel else none
@@ -298,6 +312,7 @@ def art4_5_lid1_meetpunt : Meetlocatie → Option Meetpunt
 
 /-- APV 4:2 lid 6 en 4:3 lid 7. De gevelwaarde geldt op 1,5 m hoogte. De
 toestemmings- en woningvoorwaarden horen bij 4:5 lid 1. -/
+@[artikel "4:2" 6]
 def art4_2_lid6_meetpunt (locatie : Meetlocatie) (gevelOpHoogteVan150Cm : Bool) :
     Option Meetpunt :=
   match locatie with
@@ -319,15 +334,18 @@ structure Geluidsmeting where
   muziektoeslagToegepast : Bool
   bedrijfsduurcorrectieToegepast : Bool
 
+@[artikel "4:2" 6]
 def art4_2_lid6_metingBruikbaar (meting : Geluidsmeting) : Bool :=
   meting.onversterkteMuziekInbegrepen && !meting.muziektoeslagToegepast &&
     !meting.bedrijfsduurcorrectieToegepast
 
+@[artikel "4:5" 1]
 def art4_5_lid1d_metingBruikbaar (meting : Geluidsmeting) : Bool :=
   !meting.bedrijfsduurcorrectieToegepast
 
 /-- APV 4:5 lid 1 + 2: de toepasselijke grenswaarde voor onversterkte muziek binnen een
 inrichting op een meetlocatie en tijdstip. -/
+@[artikel "4:5" 1]
 def art4_5_grenswaarde (g : Grootheid) (loc : Meetlocatie) (minuut : Nat) : Option Nat :=
   (art4_5_lid1_meetpunt loc).map fun mp => art4_5_lid2_norm g mp (art4_5_lid2_periode minuut)
 
@@ -390,6 +408,7 @@ def Eenheid.omvat (e : Eenheid) (datum minuut : Nat) : Bool :=
       datum == e.datum && decide (tot ≤ hm 24 0 ∧ tussen van tot minuut)
 
 /-- Een aanwijzing door het college (4:2 lid 1 onder b, lid 2, lid 3). -/
+@[artikel "4:2"]
 structure Art4_2_Aanwijzing where
   /-- Het kalenderjaar waarvoor wordt aangewezen ("per kalenderjaar"). -/
   jaar : Nat
@@ -410,6 +429,7 @@ structure Art4_2_Aanwijzing where
   terstondAangewezen : Bool := false
 
 /-- APV 4:2 lid 1 onder a: "Koningsdag (27 april)". Letterlijk: de datum 27 april. -/
+@[artikel "4:2" 1]
 def art4_2_lid1a_koningsdag (d : Datum) : Bool := d.geldig && d.maand == 4 && d.dag == 27
 
 /-- De APV legt Koningsdag vast op 27 april. Valt 27 april op zondag, dan wordt
@@ -422,18 +442,22 @@ theorem art4_2_koningsdag_verschuift :
 /-- APV 4:2 lid 4 (met lid 5): de aanwijzing is tijdig bekendgemaakt als dat ten minste vier
 weken vóór het begin van het kalenderjaar gebeurde, of als de festiviteit redelijkerwijs niet
 te voorzien was (lid 5: "terstond"). -/
+@[artikel "4:2" 4]
 def art4_2_lid4_tijdig (a : Art4_2_Aanwijzing) : Bool :=
   decide (a.bekendgemaakt + weken 4 ≤ Kalender.beginJaar a.jaar)
 
 /-- APV 4:2 lid 5 wijkt af voor geluid via lid 1. De jaarlijkse bekendmaking blijft gelden
 voor de verlichting van lid 2. -/
+@[artikel "4:2" 5]
 def art4_2_lid5_terstond (a : Art4_2_Aanwijzing) : Bool :=
   a.onvoorzien && a.terstondAangewezen
 
+@[artikel "4:2"]
 def art4_2_kalenderjaarGeldig (a : Art4_2_Aanwijzing) : Bool :=
   !a.eenheden.isEmpty && a.eenheden.all (fun e => e.jaar == a.jaar)
 
 /-- APV 4:2 lid 1 b, leden 2–5. Toets de aanwijzing per soort, locatie en moment. -/
+@[artikel "4:2" 1]
 def art4_2_aangewezen (a : Art4_2_Aanwijzing) (voorGeluid : Bool) (locatie : Plaats)
     (datum minuut : Nat) : Bool :=
   art4_1_collectief a.festiviteit && art4_2_kalenderjaarGeldig a &&
@@ -455,6 +479,7 @@ example : art4_2_lid4_tijdig (aanwijzingGeluid 2026 ⟨2025, 11, 1⟩) = true :=
 tijdvak heeft een eigen gebied (lid 3) en wordt daarom een eigen aanwijzing. Het besluit noemt
 geluid; over sportverlichting (lid 2) is geen besluit gevonden. Het gaat om markten, kermissen en
 festivals in een kern of gebied: zij zijn aan geen enkele inrichting gebonden. -/
+@[artikel "4:2" 1]
 def art4_2_lid1b_uitBesluit (b : Wetgeving.CollectieveFestiviteitenNissewaard.Besluit) :
     List Art4_2_Aanwijzing :=
   b.tijdvakken.map fun v =>
@@ -467,6 +492,7 @@ def art4_2_lid1b_uitBesluit (b : Wetgeving.CollectieveFestiviteitenNissewaard.Be
       bekendgemaakt := b.bekendgemaakt.nr }
 
 /-- De aanwijzingen die op de peildatum golden: het besluit voor 2024. -/
+@[artikel "4:2"]
 def art4_2_aanwijzingen2024 : List Art4_2_Aanwijzing :=
   art4_2_lid1b_uitBesluit Wetgeving.CollectieveFestiviteitenNissewaard.art1_besluit2024
 
@@ -485,6 +511,7 @@ inductive Meldingsoort where
   deriving DecidableEq, Repr
 
 /-- Een melding van een incidentele festiviteit door de houder van een inrichting. -/
+@[artikel "4:3"]
 structure Art4_3_Melding where
   soort : Meldingsoort
   /-- De dag of het dagdeel van de festiviteit. -/
@@ -505,20 +532,24 @@ structure Art4_3_Melding where
   deriving DecidableEq, Repr
 
 /-- APV 4:3 lid 1: melding "ten minste twee weken voor de aanvang van de festiviteit". -/
+@[artikel "4:3" 1]
 def art4_3_lid1_tijdig (m : Art4_3_Melding) : Bool :=
   decide (m.gedaanOp + weken 2 ≤ m.aanvangsdag.getD m.eenheid.datum)
 
 /-- APV 4:3 lid 2: melding "ten minste tien werkdagen voor de aanvang van de festiviteit".
 Dezelfde telling als bij 2:25 (`H2.meldingVooraf`): de dag van aanvang telt niet mee, de dag van de
 melding wel. -/
+@[artikel "4:3" 2]
 def art4_3_lid2_tijdig (m : Art4_3_Melding) : Bool :=
   H2.meldingVooraf 10 (m.aanvangsdag.getD m.eenheid.datum) (some m.gedaanOp)
 
 /-- APV 4:3 lid 3. Het college stelt het formulier voor de melding vast. -/
+@[artikel "4:3" 3]
 def art4_3_lid3_formulierVastgesteld (orgaan : Bestuursorgaan) : Prop :=
   orgaan =.college
 
 /-- De termijn die bij de soort melding hoort. -/
+@[artikel "4:3"]
 def art4_3_tijdig (m : Art4_3_Melding) : Bool :=
   match m.soort with
   | .geluid => art4_3_lid1_tijdig m
@@ -528,6 +559,7 @@ def art4_3_tijdig (m : Art4_3_Melding) : Bool :=
 tijdig op de juiste plaats is ingeleverd (lid 4), of geldt als gedaan als het college een
 onvoorziene festiviteit terstond toestaat (lid 5). Alleen de houder van een inrichting type A of B
 (4:1) kan melden, en alleen een incidentele festiviteit. -/
+@[artikel "4:3" 4]
 def art4_3_lid4_gedaan (i : Inrichtingfeiten) (m : Art4_3_Melding) : Bool :=
   art4_1_afd1VanToepassing i && art4_1_houder i m.melderDrijftInrichting &&
     art4_1_incidenteel m.festiviteit &&
@@ -535,16 +567,19 @@ def art4_3_lid4_gedaan (i : Inrichtingfeiten) (m : Art4_3_Melding) : Bool :=
     ((m.formulierInOrde && art4_3_tijdig m) || m.terstondToegestaan)
 
 /-- Aantal geldige meldingen van een soort in kalenderjaar `j`. -/
+@[artikel "4:3"]
 def art4_3_aantal (s : Meldingsoort) (j : Nat) (l : List Art4_3_Melding) : Nat :=
   (l.filter fun m => m.soort == s && m.eenheid.jaar == j).length
 
 /-- APV 4:3 lid 1/2: een nieuwe melding is toegestaan als zij gedaan is en het maximum van
 10 dagen of dagdelen per kalenderjaar (voor die soort) daarmee niet wordt overschreden.
 Interpretatie: een hele dag en een dagdeel tellen allebei als één. -/
+@[artikel "4:3" 1]
 def art4_3_toegestaan (i : Inrichtingfeiten) (eerder : List Art4_3_Melding) (m : Art4_3_Melding) : Bool :=
   art4_3_lid4_gedaan i m && decide (art4_3_aantal m.soort m.eenheid.jaar (m :: eerder) ≤ 10)
 
 /-- Een reeks meldingen verwerken: elke melding wordt getoetst tegen de eerder toegestane. -/
+@[artikel "4:3"]
 def art4_3_verwerk (i : Inrichtingfeiten) : List Art4_3_Melding → List Art4_3_Melding
   | [] => []
   | m :: ms =>
@@ -617,11 +652,13 @@ theorem art4_3_lid2_minstens_10_dagen (m : Art4_3_Melding) (h : art4_3_lid2_tijd
 /-- APV 4:3 lid 6: de houder stelt de direct omwonenden ten minste vijf werkdagen voor de
 aanvang in kennis. (Geen voorwaarde voor de geldigheid van de melding: lid 1 noemt alleen de
 melding aan het college.) -/
+@[artikel "4:3" 6]
 def art4_3_lid6_omwonendenTijdig (kennisgeving aanvang : Nat) : Bool :=
   H2.meldingVooraf 5 aanvang (some kennisgeving)
 
 /-- APV 4:3 lid 6: de plicht rust op de houder van een inrichting type A of B (4:1). Bij een andere
 inrichting valt er niets na te leven. -/
+@[artikel "4:3" 6]
 def art4_3_lid6_nageleefd (i : Inrichtingfeiten)
     (kennisgevingenPerDirectOmwonende : List (Option Nat)) (aanvang : Nat) : Bool :=
   !art4_1_afd1VanToepassing i || kennisgevingenPerDirectOmwonende.all (fun kennisgeving =>
@@ -630,6 +667,7 @@ def art4_3_lid6_nageleefd (i : Inrichtingfeiten)
 /-- APV 4:3 lid 10: overtreding van de plicht ramen en deuren gesloten te houden bij muziek,
 "behoudens voor het onmiddellijk doorlaten van personen of goederen". Zij geldt alleen in een
 inrichting type A of B (4:1). -/
+@[artikel "4:3" 10]
 def art4_3_lid10_overtreding (i : Inrichtingfeiten) (muziekgeluid openStaan doorlaten : Bool) :
     Bool :=
   art4_1_afd1VanToepassing i && muziekgeluid && openStaan && !doorlaten
@@ -644,6 +682,7 @@ example : art4_3_lid10_overtreding voorbeeldCafe true true false = true ∧
 
 /-- APV 4:3 leden 1–2. De lijst betreft één inrichting en heeft de nieuwste meldingen vooraan.
 Alleen verwerkte meldingen kunnen de vrijstelling op het opgegeven moment activeren. -/
+@[artikel "4:3"]
 def art4_3_festiviteitGeldt (i : Inrichtingfeiten) (meldingen : List Art4_3_Melding)
     (soort : Meldingsoort) (datum minuut : Nat) : Bool :=
   (art4_3_verwerk i meldingen).any (fun melding =>

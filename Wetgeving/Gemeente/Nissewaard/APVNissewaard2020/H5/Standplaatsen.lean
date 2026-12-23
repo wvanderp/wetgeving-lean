@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Afbakening
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Evenement
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
@@ -27,16 +28,19 @@ open Wetgeving.APVNissewaard2020
 openbare en in de openlucht gelegen plaats te koop aanbieden, verkopen of afleveren van goederen
 dan wel diensten, gebruikmakend van fysieke middelen", maar niet op een markt in de zin van de
 Gemeentewet (lid 2 onder a) of op een evenement (lid 2 onder b). -/
+@[artikel "5:17"]
 def art5_17_standplaats (a : Verkoopactiviteit) : Bool :=
   a.aanbieden && a.vastePlaats && decide (a.ligging = .openbaarOpenLucht) && a.fysiekeMiddelen &&
     !a.opGemeentewetMarkt && !a.opEvenement
 
 /-- Een voorbeeld-viskraam op het Nico de Regtplein in Heenvliet. -/
+@[artikel "5:17"]
 def art5_17_voorbeeldViskraam : Verkoopactiviteit :=
   { ambulanteHandel := true, ligging := .openbaarOpenLucht, vastePlaats := true
     fysiekeMiddelen := true, dag := peildatum }
 
 /-- Dezelfde kraam op het weekmarktterrein, op moment `t`. -/
+@[artikel "5:17"]
 def art5_17_viskraamOpMarkt (t : Moment) : Verkoopactiviteit :=
   { art5_17_voorbeeldViskraam with
     dag := t.datum
@@ -71,10 +75,12 @@ theorem art5_17_niet_in_gebouw (a : Verkoopactiviteit) (h : art5_17_standplaats 
 
 /-- APV 5:18 leden 1, 2 en 5. Het college verleent vergunningen, stelt het formulier
 vast en kan nadere regels over standplaatsen stellen. -/
+@[artikel "5:18"]
 def art5_18_bevoegdOrgaan : Bestuursorgaan := .college
 
 /-- APV 5:18 lid 2. Een vastgesteld formulier is niet gevonden
 (`NadereRegelsStandplaatsenNissewaard.formulier`), dus het is invoer. -/
+@[artikel "5:18" 2]
 def art5_18_lid2_aanvraagOpFormulier {Formulier : Type} [DecidableEq Formulier]
     (vastgesteld : Formulier) (ingediend : Option Formulier) : Bool :=
   ingediend == some vastgesteld
@@ -82,6 +88,7 @@ def art5_18_lid2_aanvraagOpFormulier {Formulier : Type} [DecidableEq Formulier]
 /-- APV 5:18 lid 1 met 5:20 lid 1: verboden zonder vergunning een standplaats in te nemen of te
 hebben, tenzij het Rijk of de provincie voor de activiteit regels heeft gesteld in het
 beperkingengebied van een weg of waterstaatswerk. -/
+@[artikel "5:18" 1]
 def art5_18_lid1_overtreding (a : Verkoopactiviteit) (neemtInOfHeeft vergunning : Bool)
     (b : Beperkingengebiedactiviteit) : Bool :=
   neemtInOfHeeft && art5_17_standplaats a && !vergunning && !b.regelsRijkOfProvincie
@@ -89,6 +96,7 @@ def art5_18_lid1_overtreding (a : Verkoopactiviteit) (neemtInOfHeeft vergunning 
 /-- APV 5:18 lid 4 onder b: de voorgenomen beperking. Bijzondere omstandigheden en noodzaak zijn
 open normen; of de reden dwingend is en de beperking met het EU-recht strookt, bepaalt de
 Dienstenrichtlijn. -/
+@[artikel "5:18" 4]
 structure Art5_18_Beperking where
   activiteit : Wetgeving.Dienstenrichtlijn.Activiteit
   bijzondereOmstandigheden : Bool
@@ -97,6 +105,7 @@ structure Art5_18_Beperking where
   deriving DecidableEq, Repr
 
 /-- De feiten waarop de beslissing over een standplaatsvergunning rust. -/
+@[artikel "5:18"]
 structure Art5_18_Feiten where
   /-- De plaats, zoals plannen die aanduiden. -/
   locatie : Locatie
@@ -117,29 +126,35 @@ def standplaatsActiviteit : Wetgeving.OmgevingsplanNissewaard.Activiteit :=
 
 /-- APV 5:18 lid 3: strijd met een geldend bestemmingsplan, beheersverordening, exploitatieplan of
 voorbereidingsbesluit. -/
+@[artikel "5:18" 3]
 def art5_18_lid3_grond (f : Art5_18_Feiten) : Bool :=
   Wetgeving.OmgevingsplanNissewaard.strijdMetOudPlan f.plan f.dag f.locatie standplaatsActiviteit
 
 /-- APV 5:18 lid 6: strijd met het omgevingsplan. -/
+@[artikel "5:18" 6]
 def art5_18_lid6_grond (f : Art5_18_Feiten) : Bool :=
   Wetgeving.OmgevingsplanNissewaard.strijdMetOmgevingsplan f.plan f.dag f.locatie
     standplaatsActiviteit
 
 /-- APV 5:18 lid 3 en lid 6: de **dwingende** weigeringsgronden ("wordt geweigerd",
 "weigert"). -/
+@[artikel "5:18" 3]
 def art5_18_moetWeigeren (f : Art5_18_Feiten) : Bool := art5_18_lid3_grond f || art5_18_lid6_grond f
 
 /-- APV 5:18 lid 4 onder a, met de afbakening van 5:20 lid 2: welstand is geen grond bij een
 bouwwerk (APV 1:1, Omgevingswet). -/
+@[artikel "5:18" 4]
 def art5_18_lid4a_grond (f : Art5_18_Feiten) : Bool :=
   f.welstandOnvoldoende && !decide (H1.art1_1_bouwwerk f.bouwsel)
 
 /-- APV 5:18 lid 4 onder b, met de Dienstenrichtlijn. -/
+@[artikel "5:18" 4]
 def art5_18_lid4b_grond (f : Art5_18_Feiten) : Bool :=
   f.beperking.any fun b => Wetgeving.Dienstenrichtlijn.beperkingNoodzakelijk b.activiteit
     b.bijzondereOmstandigheden b.noodzakelijk b.toets
 
 /-- APV 5:18 leden 3, 4 en 6, met 1:8. -/
+@[artikel "5:18"]
 def art5_18_magWeigeren (f : Art5_18_Feiten) (a : Aanvraag) (o : H1.Art1_8_Oordeel) : Prop :=
   art5_18_moetWeigeren f = true ∨ art5_18_lid4a_grond f = true ∨ art5_18_lid4b_grond f = true ∨
     H1.Art1_8_Grond a o
@@ -191,11 +206,13 @@ example :
     art5_18_lid4b_grond (f .openbareOrde true) = false := by decide
 
 /-- APV 5:18 zwijgt over paragraaf 4.1.3.3 Awb. -/
+@[artikel "5:18"]
 def art5_18_fictie := fictieBijZwijgen
 
 /-! ### APV 5:18 lid 5: de Nadere regels standplaatsen Nissewaard 2023 -/
 
 /-- Een aanvraag in de termen van de nadere regels. -/
+@[artikel "5:18"]
 structure Art5_18_Aanvraag where
   /-- De locatie van bijlage 1; `none` als de plaats daar niet staat. -/
   locatie : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Locatie
@@ -208,11 +225,13 @@ structure Art5_18_Aanvraag where
   hardheidsclausule : Bool := false
 
 /-- APV 5:18 lid 5: de aanvraag voldoet aan de geldende nadere regels. -/
+@[artikel "5:18" 5]
 def art5_18_lid5_voldoet (a : Art5_18_Aanvraag) (nu : Datum) : Bool :=
   Wetgeving.NadereRegelsStandplaatsenNissewaard.voldoetAanNadereRegels a.locatie
     a.andersAangewezen a.gebruik a.aanvrager a.weigering nu a.hardheidsclausule
 
 /-- Een ondernemer vraagt een vaste standplaats aan, twee dagen per week, voor vijf jaar. -/
+@[artikel "5:18"]
 def art5_18_voorbeeldAanvraag
     (l : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Locatie) : Art5_18_Aanvraag :=
   { locatie := l, gebruik := { soort := .vast, duurMaanden := 60, dagenPerWeek := 2 }
@@ -230,6 +249,7 @@ theorem art5_18_lid5_strenger_dan_apv :
 /-! ## APV 5:19 Toestemming rechthebbende -/
 
 /-- APV 5:19. De standplaats wordt of is op het betrokken perceel ingenomen. -/
+@[artikel "5:19"]
 def art5_19_overtreding {Persoon Perceel : Type} [DecidableEq Persoon] [DecidableEq Perceel]
     (a : Verkoopactiviteit) (rechten : List (H1.Zeggenschap Persoon Perceel))
     (persoon : Persoon) (perceel : Perceel) (vergunning staatToe : Bool) : Bool :=

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Gemeenschappelijk
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
@@ -21,6 +22,7 @@ inductive Vuurgebruik where
   deriving DecidableEq, Repr
 
 /-- APV 5:34 leden 1–3 en 5. -/
+@[artikel "5:34"]
 structure Art5_34_Situatie where
   openlucht : Bool := true
   /-- Wat er brandt, voor het begrip afvalstof van de Wet milieubeheer. -/
@@ -53,22 +55,26 @@ def Art5_34_Situatie.binnenInrichting (s : Art5_34_Situatie) : Bool :=
   s.bedrijvigheid.any Wetgeving.WetMilieubeheer.art1_1_lid4_inrichting
 
 /-- APV 5:34 lid 2. De tekst noemt de afvalvoorwaarde uitdrukkelijk bij sfeervuren. -/
+@[artikel "5:34" 2]
 def art5_34_lid2_uitgezonderd (s : Art5_34_Situatie) : Bool :=
   !s.gevaarOverlastOfHinder &&
     (s.gebruik == .verlichting || (s.gebruik == .sfeervuur && !s.afvalVerbranden) ||
       s.gebruik == .kokenBakkenBraden)
 
 /-- APV 5:34 lid 3. -/
+@[artikel "5:34" 3]
 def art5_34_lid3_ontheffingsorgaan : Bestuursorgaan := .college
 
 /-- APV 5:34 lid 4. De bescherming van flora en fauna is een aanvullende,
 discretionaire weigeringsgrond. -/
+@[artikel "5:34" 4]
 def art5_34_lid4_magWeigeren (a : Aanvraag) (o : H1.Art1_8_Oordeel)
     (beschermingFloraEnFauna : Bool) : Prop :=
   beschermingFloraEnFauna = true ∨ H1.Art1_8_Grond a o
 
 /-- APV 5:34 lid 5: art. 429 onder 1° of 3° Sr is vervuld, of de Omgevingsverordening regelt het
 verbranden van afval in dit gebied (art. 3.50). Over ander vuur stelt die verordening niets. -/
+@[artikel "5:34" 5]
 def art5_34_lid5_voorzien (s : Art5_34_Situatie) : Bool :=
   Wetgeving.WetboekVanStrafrecht.art429_onder1_vervuld s.strafrecht429Onder1 ||
     Wetgeving.WetboekVanStrafrecht.art429_onder3_vervuld s.strafrecht429Onder3 ||
@@ -76,6 +82,7 @@ def art5_34_lid5_voorzien (s : Art5_34_Situatie) : Bool :=
       s.grondwatergebied .afvalVerbranden)
 
 /-- APV 5:34 leden 1–3 en 5. -/
+@[artikel "5:34"]
 def art5_34_overtreding (s : Art5_34_Situatie) : Bool :=
   s.openlucht &&
     ((s.afvalVerbranden && !s.binnenInrichting) || s.anderszinsVuurAanleggenStokenOfHebben) &&
@@ -106,6 +113,7 @@ example :
     art5_34_overtreding { korf with brandstof := afval } = true := by decide
 
 /-- APV 5:35. De as en het terrein in de termen van de Wet op de lijkbezorging. -/
+@[artikel "5:35"]
 structure Art5_35_Verstrooiing where
   as : Wetgeving.WetOpDeLijkbezorging.As := { menselijkLijk := true, berging := .asbus }
   /-- De overledene of de nabestaanden hebben de plek gewenst (een feit). -/
@@ -115,6 +123,7 @@ structure Art5_35_Verstrooiing where
 
 /-- APV 5:35: as als bedoeld in de wet, op een gewenste plek buiten een permanent daartoe bestemd
 terrein (art. 66b van die wet, dus met vergunning). -/
+@[artikel "5:35"]
 def art5_35_incidenteel (s : Art5_35_Verstrooiing) : Bool :=
   Wetgeving.WetOpDeLijkbezorging.asVolgensWet s.as && s.plekGewenstDoorOverledeneOfNabestaanden &&
     !Wetgeving.WetOpDeLijkbezorging.art66b_permanentTerrein s.terrein
@@ -129,6 +138,7 @@ example : art5_35_incidenteel {} = true ∧
 
 /-- APV 5:36 lid 1. Verharding, begraafplaats, crematoriumterrein en speelplek zijn feiten over de
 strooiplek; de APV omschrijft ze niet. -/
+@[artikel "5:36" 1]
 structure Art5_36_Plaats where
   plaats : H1.Plaats
   verhard : Bool
@@ -137,17 +147,20 @@ structure Art5_36_Plaats where
   speelplek : Bool
 
 /-- APV 5:36 lid 1 onder a–c. -/
+@[artikel "5:36" 1]
 def art5_36_lid1_verbodenPlaats (p : Art5_36_Plaats) : Bool :=
   (p.verhard && decide (H1.art1_1_openbarePlaats p.plaats)) ||
     p.gemeentelijkeBegraafplaats || p.crematoriumterrein || p.speelplek
 
 /-- APV 5:36 lid 2: een geldig tijdelijk verbod. Het college wijst de plaats aan voor een bepaalde
 termijn, dus met een einddatum. Zo'n besluit is niet gevonden; de besluiten zijn invoer. -/
+@[artikel "5:36" 2]
 def art5_36_lid2_tijdelijkVerbod (besluiten : List Aanwijzingsbesluit) (l : Locatie) (d : Dag) :
     Bool :=
   aangewezenOp (besluiten.filter fun b => b.looptijd.totEnMet.isSome) l d
 
 /-- Wie de ontheffing van lid 3 vraagt, in de termen van de Wet op de lijkbezorging. -/
+@[artikel "5:36"]
 structure Art5_36_Verzoeker where
   nabestaande : Bool
   /-- De asbus is aan deze persoon ter beschikking gesteld, of deze liet de as uit het buitenland
@@ -157,6 +170,7 @@ structure Art5_36_Verzoeker where
 
 /-- APV 5:36 lid 3. Het verzoek komt van de nabestaande die voor de asbus zorgt. "Bijzondere
 omstandigheden" is een open norm. -/
+@[artikel "5:36" 3]
 def art5_36_lid3_magOntheffen (orgaan : Bestuursorgaan) (p : Art5_36_Plaats)
     (v : Art5_36_Verzoeker) (as : Wetgeving.WetOpDeLijkbezorging.As)
     (bijzondereOmstandigheden : Bool) : Bool :=
@@ -175,6 +189,7 @@ theorem art5_36_lid3_alleen_asbus (o : Bestuursorgaan) (p : Art5_36_Plaats)
 
 /-- APV 5:36 leden 1–3. Een ontheffing kan het verbod van lid 1 opheffen, niet op begraafplaatsen en
 crematoriumterreinen. -/
+@[artikel "5:36"]
 def art5_36_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_35_Verstrooiing)
     (p : Art5_36_Plaats) (l : Locatie) (dag : Dag) (ontheffing : Bool) : Bool :=
   art5_35_incidenteel s &&
@@ -183,9 +198,11 @@ def art5_36_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art5_35_Verst
     else art5_36_lid2_tijdelijkVerbod besluiten l dag)
 
 /-- APV 5:36 lid 4. -/
+@[artikel "5:36" 4]
 def art5_36_lid4_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-- APV 5:37. Hinder of overlast voor derden door de verstrooiing vormt een zelfstandig verbod. -/
+@[artikel "5:37"]
 def art5_37_overtreding (s : Art5_35_Verstrooiing) (hinderOfOverlastDerden : Bool) : Bool :=
   art5_35_incidenteel s && hinderOfOverlastDerden
 

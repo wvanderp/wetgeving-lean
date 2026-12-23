@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.H01.Reikwijdte
 import Wetgeving.Rijk.Vuurwerkbesluit.H01.Begrippen
 
@@ -17,6 +18,7 @@ namespace Wetgeving.BesluitVervoerGevaarlijkeStoffen
 open Wetgeving.WetVervoerGevaarlijkeStoffen
 
 /-- Art. 4 lid 1: de grond waarop de handeling is toegestaan. -/
+@[artikel "4" 1]
 inductive Art4_Grond where
   /-- a–f: ambtenaren, opruimingsdiensten, munitie en landbouw. -/
   | bijzondereGroep
@@ -30,6 +32,7 @@ inductive Art4_Grond where
   deriving DecidableEq, Repr
 
 /-- Art. 4 lid 1. -/
+@[artikel "4" 1]
 def art4_lid1_toegestaan : Art4_Grond → Bool
   | .bijzondereGroep => true
   | .g_huishoudelijk beroep geschikt hoeveelheid => !beroep && geschikt && hoeveelheid
@@ -37,6 +40,7 @@ def art4_lid1_toegestaan : Art4_Grond → Bool
 
 /-- Art. 4 lid 4: alleen als de stof deugdelijk is verpakt of bewaard en de handelingen met de
 vereiste behoedzaamheid geschieden. -/
+@[artikel "4" 4]
 def art4_lid4_toegestaan (g : Art4_Grond) (deugdelijkVerpakt behoedzaam : Bool) : Bool :=
   art4_lid1_toegestaan g && deugdelijkVerpakt && behoedzaam
 
@@ -45,5 +49,10 @@ onderdeel g beroepen als het niet voor huishoudelijk gebruik is bestemd. -/
 theorem art4_carbidschieten (h : Bool) :
     art4_lid1_toegestaan (.g_huishoudelijk false false h) = false := by
   simp [art4_lid1_toegestaan]
+
+/-! ## Nodig uit andere regelingen -/
+
+vereist RegelingVervoerOverLandGevaarlijkeStoffen voor art4_lid4_toegestaan
+  omdat "welke stoffen zijn aangewezen en welke eisen anders gelden"
 
 end Wetgeving.BesluitVervoerGevaarlijkeStoffen

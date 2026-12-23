@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.H07.Geluid
 
 /-!
@@ -13,6 +14,7 @@ open Wetgeving.BesluitActiviteitenLeefomgeving (MbaFeiten)
 
 /-- Art. 22.53: materialen die van de activiteit afkomstig zijn, worden binnen 25 m van de
 begrenzing van de locatie verwijderd. -/
+@[artikel "22.53"]
 def art22_53_regelt (a : Activiteitfeiten) (afstandM : Nat) : Bool :=
   art22_41_vanToepassing a && decide (afstandM ≤ 25)
 
@@ -27,12 +29,14 @@ inductive Agrarischeopslag where
 /-- Art. 22.240 lid 2 onder b en 22.246 lid 2: een activiteit die het Bal in de daar genoemde
 artikelen aanwijst, omvat de opslag. `a.mba` geeft de feiten van de activiteit waar de opslag bij
 hoort. -/
+@[artikel "22.240" 2]
 def Agrarischeopslag.omvatDoorBal (o : Agrarischeopslag) (mba : MbaFeiten) : Bool :=
   match o with
   | .vasteMest .. => BesluitActiviteitenLeefomgeving.omvatOpslagVasteMest mba
   | .kuilvoerOfBijvoer _ => BesluitActiviteitenLeefomgeving.omvatOpslagKuilvoer mba
 
 /-- Art. 22.240 en 22.246: § 22.3.23 of 22.3.24 is van toepassing. -/
+@[artikel "22.240", artikel "22.246"]
 def art22_240_art22_246_regelt (a : Activiteitfeiten) (o : Agrarischeopslag) : Bool :=
   art22_41_vanToepassing a && !o.omvatDoorBal a.mba && match o with
     | .vasteMest v lang => decide (3 ≤ v) && decide (v ≤ 600) && lang

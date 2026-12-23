@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Evenementen
 
 /-!
@@ -13,6 +14,7 @@ open Wetgeving.APVNissewaard2020
 open Wetgeving.APVNissewaard2020.H2 (Art2_24_Activiteit art2_24_isEvenement)
 
 /-- APV 5:22 leden 1 en 2: de gebeurtenis is een snuffelmarkt en geen evenement. -/
+@[artikel "5:22"]
 def art5_22_snuffelmarkt (op : Datum) (a : Art2_24_Activiteit) : Bool :=
   a.markt.any Markt.snuffelmarktZonderLid2b && !art2_24_isEvenement op a
 

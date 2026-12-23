@@ -1,107 +1,102 @@
-# APV Nissewaard in Lean 4
+# Nederlandse wetgeving in Lean
 
-Een formalisering van de **Algemene plaatselijke verordening Nissewaard 2020** in
-[Lean 4](https://lean-lang.org). Dat maakt drie dingen mogelijk:
+Dit project legt het Nederlandse recht vast in [Lean 4](https://lean-lang.org): wetten, besluiten en
+verordeningen als definities waarmee je kunt rekenen en waarover je stellingen kunt bewijzen. Het
+einddoel is de hele Nederlandse wetgeving, met alle verwijzingen ertussen.
 
-* elke regel **eenduidig** vastleggen (wat betekent "tussen 01.00 en 06.00 uur" precies?);
-* **eigenschappen bewijzen** (lid 1 en lid 5 van art. 2:29 zeggen hetzelfde; de termijn van
-  art. 1:2 bedraagt vóór opschorting en kalendercorrectie ten hoogste 16 weken);
-* **fouten en onduidelijkheden** in de tekst vinden en bijhouden ([BEVINDINGEN.md](BEVINDINGEN.md)).
+Dat levert drie dingen op:
 
-Bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8), geldend vanaf
-09-02-2024. De officiële XML staat in `bron/`.
-
-## Structuur
-
-```
-bron/CVDR639813_8.xml      officiële XML (lokaleregelgeving.overheid.nl)
-bron/artikelen.json        per artikel: nummer, hoofdstuk, afdeling, titel, tekst   (gegenereerd)
-bron/tekst/H1..H6.md       leesbare brontekst per hoofdstuk                         (gegenereerd)
-ApvNissewaard/Basis/       gedeelde begrippen: tijd, bestuursorganen, aanvragen
-ApvNissewaard/H1/ … H6/    formalisering per hoofdstuk
-tools/extract.py           XML → json + markdown
-tools/coverage.py          schrijft COVERAGE.md (welke artikelen zijn al gedaan)
-BEVINDINGEN.md             gevonden fouten, onduidelijkheden en interpretatiekeuzes
-TODO.md                    register van verwijzingen en niet gevonden besluiten
-wetgeving/<Regeling>/      per externe regeling: README (bron, verwijzingen, taken)
-  H01/ … H10/              Lean-formalisering per hoofdstuk van die regeling
-wetgeving/<Regeling>.lean  rootmodule met regelingsgegevens                     (gegenereerd)
-wetgeving/Basis/           gedeelde begrippen voor alle regelingen (dagen, regelingsgegevens)
-wetgeving.lean             importeert alle regelingen                           (gegenereerd)
-tools/wetgeving.py         sync, nieuwe hoofdstukken, afhankelijkheidsboom
-tools/Afhankelijkheden.lean  `lake exe afhankelijkheden`: formele verwijzingen uit Lean
-AFHANKELIJKHEDEN.md        boom van regelingen vanaf de APV                      (gegenereerd)
-```
-
-De regelingen onder `wetgeving/` vormen een eigen Lean-bibliotheek (`Wetgeving`), los van de
-APV. Code van een regeling staat in `namespace Wetgeving.<Regeling>` (de Awb gebruikt de
-afkorting `Wetgeving.Awb`); de APV importeert de hoofdstukmodules die zij nodig heeft.
-
-## Gebruik
-
-```sh
-lake build                                          # alles typecheckt = alle bewijzen kloppen
-python -I tools/extract.py bron/CVDR639813_8.xml    # brontekst opnieuw genereren
-python -I tools/coverage.py                         # COVERAGE.md bijwerken
-python -I tools/wetgeving.py sync [--check]         # rootmodules van de regelingen bijwerken
-python -I tools/wetgeving.py nieuw Gemeentewet 4 Termijnen   # wetgeving/Gemeentewet/H04/Termijnen.lean
-python -I tools/wetgeving.py graaf                  # AFHANKELIJKHEDEN.md bijwerken
-```
-
-### Afhankelijkheidsboom
-
-`tools/wetgeving.py graaf` bouwt de boom met de APV als wortel uit twee bronnen:
-
-* **gepland**: de README's van de regelingen. De secties `## Hoofdstuk n` en de inleiding geven
-  de APV-artikelen die naar een regeling verwijzen; links naar `../<Regeling>/README.md` geven
-  verwijzingen tussen regelingen.
-* **formeel**: `lake exe afhankelijkheden` laadt de gebouwde modules en geeft voor elke
-  declaratie de constanten uit een andere regeling die zij gebruikt, op artikelniveau
-  (`Apv.H1.art1_2_…` → `Wetgeving.Awb.art4_15_…`). Dat is Lean's eigen gebruiksgraaf, dus hij
-  klopt per definitie met de code.
-
-Elke regeling die de APV-tekst nodig heeft, staat in Lean en is vanaf de APV bereikbaar. De overige
-regelingen (⚪) noemt alleen de toelichting, of het zijn verwijzingen binnen de APV.
-
-Vereist: [elan](https://github.com/leanprover/elan). De Lean-versie staat in `lean-toolchain`.
-Er is (nog) geen afhankelijkheid van Mathlib.
-
-## Conventies
-
-1. **Namen volgen het artikelnummer**: `art2_29_lid1_inrichtingGesloten` hoort bij art. 2:29 lid 1.
-   `tools/coverage.py` herkent artikelen aan dat voorvoegsel.
-2. **Elke definitie citeert de bron** in de docstring (artikel en lid).
-3. **Open normen** ("in het belang van de openbare orde", "behoorlijke behandeling mogelijk")
-   worden **parameters**, geen definities. De APV laat het oordeel aan een bestuursorgaan;
-   de formalisering legt alleen de structuur vast. Zie `Art1_8_Oordeel`.
-4. **Interpretatiekeuzes** staan op één plek, met uitleg, en worden genoemd in BEVINDINGEN.md.
-5. **Verboden** worden predicaten op een situatie (`… → Prop`). Een overtreding is dan
-   "verbod geldt ∧ geen ontheffing".
-6. **Geen `sorry`** in de hoofdtak.
-7. **Geen nagebootste afhankelijkheden**: beslist een andere wet, een lokaal besluit of een ander
-   APV-artikel, dan rekent de regel met dat artikel. Invoer is alleen een feit, een open norm of een
-   besluit dat niet is gevonden (`ApvNissewaard/H2/Aanwijzing.lean`).
+* **Eén betekenis.** Een regel in Lean zegt precies wanneer hij geldt. Waar de tekst meer lezingen
+  toelaat, staat de gekozen lezing erbij.
+* **Bewijzen.** Bijvoorbeeld dat twee leden hetzelfde zeggen, dat een uitzondering nooit van
+  toepassing is of dat een termijn niet langer kan duren dan de wet toelaat.
+* **Fouten in de tekst.** Verwijzingen naar vervallen artikelen, gaten en tegenspraken komen vanzelf
+  boven. Zij staan in een `BEVINDINGEN.md` bij de regeling.
 
 ## Stand
 
-Hoofdstuk 1 bevat alle zeven geldende artikelen. Artikel 1:3 is vervallen.
-Hoofdstuk 2 bevat alle 88 geldende artikelen. Negentien artikelen zijn vervallen en 2:65 is gereserveerd.
-Hoofdstuk 3 bevat alle 23 geldende artikelen. Artikel 3:16 is gereserveerd.
-Hoofdstuk 4 bevat alle twintig geldende artikelen. Vier artikelen zijn vervallen.
-Hoofdstuk 5 bevat alle 33 geldende artikelen. Zeven artikelen zijn vervallen.
-Hoofdstuk 6 bevat alle zeven geldende artikelen.
-Zie de bevindingen voor [hoofdstuk 1](ApvNissewaard/H1/BEVINDINGEN_H1.md),
-[hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md), [hoofdstuk 3](ApvNissewaard/H3/BEVINDINGEN_H3.md),
-[hoofdstuk 4](ApvNissewaard/H4/BEVINDINGEN_H4.md), [hoofdstuk 5](ApvNissewaard/H5/BEVINDINGEN_H5.md)
-en [hoofdstuk 6](ApvNissewaard/H6/BEVINDINGEN_H6.md).
-[COVERAGE.md](COVERAGE.md) toont de dekking per artikel.
+Dit is een begin. De Algemene plaatselijke verordening (APV) van Nissewaard is als eerste regeling
+helemaal uitgewerkt, en ook van de Wet basisregistratie personen en de Zondagswet staat bijna alles in
+Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ander artikel ze nodig had.
+Van sommige wetten is dat één artikel. [AFHANKELIJKHEDEN.md](AFHANKELIJKHEDEN.md) geeft per regeling het
+aantal artikelen, wat zij gebruikt en wat nog ontbreekt.
 
-Van de 157 regelingen in `wetgeving/` staan er 107 in Lean, elk voor zover de APV ze nodig heeft, en
-alle 107 zijn vanaf de APV bereikbaar ([AFHANKELIJKHEDEN.md](AFHANKELIJKHEDEN.md)).
-`ApvNissewaard/H6/Gedragsnormen.lean` bevat alle verboden en plichten, zodat 6:1 rekent met de
-overtreding die elk artikel zelf bepaalt.
+De peildatum is 9 februari 2024. Een regeling die toen al was vervallen, staat er in de versie waarnaar
+een andere regeling nog verwijst.
 
-## Mogelijke volgende stappen
+> **Geen juridisch advies.** De code is grotendeels met AI geschreven en niet door juristen
+> gecontroleerd. Lean controleert of de bewijzen kloppen, niet of een definitie de wet goed weergeeft.
+> Alleen de officiële bekendmaking telt.
 
-- Voeg een besluit toe zodra het gevonden is; [TODO.md](TODO.md) noemt de ontbrekende besluiten.
-- Vergelijk een nieuwe APV-versie met deze. Bewijzen die breken, wijzen de verschoven verwijzingen aan.
+## Een voorbeeld
+
+Art. 151b lid 1 van de Gemeentewet laat de officier van justitie bevoegdheden uit een andere wet
+gebruiken. Die staan nog niet in Lean. Dat leg je zo vast:
+
+```lean
+/-- Art. 151b lid 1, tweede zin: de bevoegdheden van de officier van justitie uit de Wet wapens
+en munitie, als (artikel, lid). -/
+@[artikel "151b" 1]
+def art151b_lid1_officierBevoegdheden : List (Nat × Nat) := [(50, 3), (51, 3), (52, 3)]
+
+vereist WetWapensEnMunitie art "50" lid 3 voor art151b_lid1_officierBevoegdheden
+  omdat "lid 1: de officier van justitie kan deze bevoegdheid toepassen"
+```
+
+`@[artikel]` zegt welk artikel een definitie vastlegt. `vereist` zegt welke bepaling uit een andere
+regeling nog nodig is, ook als die nog niet bestaat in Lean. Gebruikt een definitie al iets uit een
+andere regeling, dan ziet Lean dat zelf en hoef je niets op te schrijven.
+
+## Welke wet is nodig voor welke wet?
+
+```sh
+lake build                                         # controleert alle bewijzen; de eerste keer enkele minuten
+lake exe wetgeving nodig Alcoholwet                # wat de Alcoholwet nodig heeft, en in welke volgorde
+lake exe wetgeving nodig APVNissewaard2020 2:34b   # hetzelfde voor één artikel
+lake exe wetgeving gebruikt-door Gemeentewet       # wat van de Gemeentewet afhangt
+lake exe wetgeving volgende                        # wat nog ontbreekt, het meest gevraagde eerst
+lake exe wetgeving dekking Opiumwet                # welke artikelen al in Lean staan
+```
+
+Een nodige bepaling is **open** (staat niet in Lean), **beschikbaar** (staat er wel, maar de vragende regel
+gebruikt haar nog niet) of **gekoppeld**.
+
+Je hebt alleen [elan](https://github.com/leanprover/elan) nodig; dat installeert de juiste Lean-versie.
+Het project gebruikt geen Mathlib. De twee scripts die officiële bronnen ophalen, vragen Python 3.
+
+## Indeling
+
+```
+Wetgeving/
+  Europa/                     verordeningen en richtlijnen
+  Rijk/                       wetten, besluiten en ministeriële regelingen
+  Provincie/ZuidHolland/
+  Waterschap/HollandseDelta/
+  Gemeente/Nissewaard/        de APV en de besluiten die erop berusten
+Bronnen/                      wat geen regelgeving is, zoals een richtlijn van het RIVM of een collecterooster
+Basis/                        gedeelde begrippen: datum en tijd, looptijd, artikeltags
+tools/                        `lake exe wetgeving` en de scripts die officiële bronnen ophalen
+```
+
+Elke regeling heeft een eigen map met daarin:
+
+| Bestand | Inhoud |
+|---|---|
+| `Regeling.lean` | naam, soort, officieel nummer en versie; importeert alle modules van de regeling |
+| `README.md` | wat is uitgewerkt, welke keuzes zijn gemaakt en wat ontbreekt |
+| `BEVINDINGEN.md` | fouten en onduidelijkheden in de tekst, als die er zijn |
+| `H01/`, `H02/`, … | de artikelen per hoofdstuk |
+| `bron/artikelen.txt` | de officiële artikelnummers, waar beschikbaar |
+
+Een regeling staat pas in dit project als er regels van in Lean staan of als een andere regeling haar nodig
+heeft. Een goed beginpunt is de [APV Nissewaard](Wetgeving/Gemeente/Nissewaard/APVNissewaard2020/README.md).
+
+## Meedoen
+
+Zie [CONTRIBUTING.md](CONTRIBUTING.md). Een fout in de weergave van een wet melden helpt ook, liefst met het
+artikel en een voorbeeld waarin de uitkomst niet klopt.
+
+## Licentie
+
+[CC0 1.0](LICENSE): alles mag, zonder voorwaarden of naamsvermelding. Op wetten en besluiten zelf rust
+geen auteursrecht (art. 11 Auteurswet).

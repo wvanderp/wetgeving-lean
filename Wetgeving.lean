@@ -29,6 +29,7 @@ import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.Regeling
 import Wetgeving.Provincie.ZuidHolland.VerordeningNautischBeheerZuidHolland2022.Regeling
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.Regeling
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.Regeling
+import Wetgeving.Rijk.Alcoholbesluit.Regeling
 import Wetgeving.Rijk.Alcoholwet.Regeling
 import Wetgeving.Rijk.AlgemeneTermijnenwet.Regeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Regeling
@@ -38,6 +39,7 @@ import Wetgeving.Rijk.Arbeidsomstandighedenwet.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
+import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
 import Wetgeving.Rijk.BesluitGeluidhinder.Regeling
@@ -63,9 +65,12 @@ import Wetgeving.Rijk.Opiumwet.Regeling
 import Wetgeving.Rijk.Politiewet2012.Regeling
 import Wetgeving.Rijk.RVV1990.Regeling
 import Wetgeving.Rijk.RegelingAanwijzingConsumentenvuurwerk.Regeling
+import Wetgeving.Rijk.RegelingDomeinlijstenBoa.Regeling
 import Wetgeving.Rijk.RegelingGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.Regeling
+import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.Regeling
 import Wetgeving.Rijk.RegelingOptischeEnGeluidssignalen2009.Regeling
+import Wetgeving.Rijk.RegelingVervoerOverLandGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.RegelingVoertuigen.Regeling
 import Wetgeving.Rijk.RegelingWapensEnMunitie.Regeling
 import Wetgeving.Rijk.Scheepvaartverkeerswet.Regeling
@@ -91,7 +96,9 @@ import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
 import Wetgeving.Rijk.WetOpenbareManifestaties.Regeling
+import Wetgeving.Rijk.WetPolitiegegevens.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling
+import Wetgeving.Rijk.WetTijdelijkHuisverbod.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Regeling

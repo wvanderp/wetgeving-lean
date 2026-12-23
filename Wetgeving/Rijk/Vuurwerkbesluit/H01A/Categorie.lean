@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Vuurwerkbesluit, art. 1A.1.3: de categorieën
 
@@ -35,11 +36,13 @@ inductive Categorie where
   deriving DecidableEq, Repr
 
 /-- Art. 1A.1.3 lid 3 onder a: de categorieën vuurwerk. -/
+@[artikel "1A.1.3" 3]
 def art1A_1_3_lid3_a_vuurwerk : Categorie → Bool
   | .f1 | .f2 | .f3 | .f4 => true
   | _ => false
 
 /-- Art. 1A.1.3 lid 3 onder b: de categorieën voor theatergebruik. -/
+@[artikel "1A.1.3" 3]
 def art1A_1_3_lid3_b_theatergebruik : Categorie → Bool
   | .t1 | .t2 => true
   | _ => false

@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Snuffelmarkten
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Standplaatsen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Collecteren
@@ -26,12 +27,14 @@ open Wetgeving.APVNissewaard2020
 /-- APV 5:14 lid 1: de kern van "venten": "het in de uitoefening van de ambulante handel te koop
 aanbieden, verkopen of afleveren van goederen dan wel diensten aan te bieden op een openbare en
 in de open lucht gelegen plaats of aan huis". -/
+@[artikel "5:14" 1]
 def art5_14_lid1_kern (a : Verkoopactiviteit) : Bool :=
   a.aanbieden && a.ambulanteHandel &&
     (decide (a.ligging = .openbaarOpenLucht) || decide (a.ligging = .aanHuis))
 
 /-- APV 5:14 lid 1 en 2: is de activiteit venten? Uitgezonderd: winkelbezorging (lid 2 onder a),
 Gemeentewet-markten en snuffelmarkten (lid 2 onder b), standplaatsen (lid 2 onder c). -/
+@[artikel "5:14"]
 def art5_14_venten (a : Verkoopactiviteit) : Bool :=
   art5_14_lid1_kern a && !a.winkelbezorging && !a.opGemeentewetMarkt &&
     !a.opSnuffelmarkt && !art5_17_standplaats a
@@ -43,6 +46,7 @@ theorem art5_14_lid2c_standplaats_nodig :
     art5_14_venten art5_17_voorbeeldViskraam = false := by decide
 
 /-- Een ijscoman die met zijn kar door de straten trekt (geen vaste plaats) vent wel. -/
+@[artikel "5:14"]
 def art5_14_voorbeeldIjscoman : Verkoopactiviteit :=
   { art5_17_voorbeeldViskraam with vastePlaats := false }
 
@@ -78,6 +82,7 @@ example :
 
 /-- APV 5:15 lid 1: "tussen 20.00 uur en 08.00 uur". Het interval loopt over middernacht:
 `[20.00, 24.00) ∪ [00.00, 08.00)`. -/
+@[artikel "5:15" 1]
 def art5_15_lid1_verbodenTijd (t : Moment) : Prop :=
   tussenCyclisch (hm 20 0) (hm 8 0) t.minuut
 
@@ -85,6 +90,7 @@ instance : DecidablePred art5_15_lid1_verbodenTijd := fun t => by
   unfold art5_15_lid1_verbodenTijd; infer_instance
 
 /-- Feiten bij APV 5:15. -/
+@[artikel "5:15"]
 structure Art5_15_Situatie where
   activiteit : Verkoopactiviteit
   moment : Moment
@@ -98,12 +104,15 @@ structure Art5_15_Situatie where
   gedrukteStukken : Bool := false
 
 /-- APV 5:15 zwijgt over paragraaf 4.1.3.3 Awb. -/
+@[artikel "5:15"]
 def art5_15_fictie := fictieBijZwijgen
 
 /-- APV 5:15 lid 2. -/
+@[artikel "5:15" 2]
 def art5_15_lid2_ontheffingsorgaan : Bestuursorgaan := .college
 
 /-- APV 5:15: overtreding van het ventverbod. -/
+@[artikel "5:15"]
 def art5_15_overtreding (s : Art5_15_Situatie) : Bool :=
   art5_14_venten s.activiteit && decide (art5_15_lid1_verbodenTijd s.moment) &&
     !s.ontheffing && !Wetgeving.Wegenverkeerswet1994.art5_verboden s.verkeer && !s.gedrukteStukken
@@ -135,6 +144,7 @@ example : art5_15_lid1_verbodenTijd (.inPeilweek .maandag 7 59) := by decide
 example : art5_15_lid1_verbodenTijd (.inPeilweek .zondag 0 0) := by decide
 
 /-- De ijscoman op een plein, om 21.00 uur zonder ontheffing en zonder verkeer te hinderen. -/
+@[artikel "5:15"]
 def art5_15_voorbeeldIjscoman : Art5_15_Situatie :=
   { activiteit := art5_14_voorbeeldIjscoman, moment := .inPeilweek .vrijdag 21 0
     verkeer := { plaats := {} } }

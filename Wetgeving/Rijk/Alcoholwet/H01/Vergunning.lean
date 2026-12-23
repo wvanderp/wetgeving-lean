@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Alcoholwet.H01.Begrippen
 import Basis.Tijd
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -21,6 +22,7 @@ structure Leider where
 
 /-- Art. 35 lid 1: een ontheffing voor een bijzondere gelegenheid van zeer tijdelijke aard. De
 periode loopt van `van` tot en met `totEnMet`. -/
+@[artikel "35" 1]
 structure Art35_Ontheffing where
   van : Dag
   totEnMet : Dag
@@ -31,17 +33,20 @@ structure Art35_Ontheffing where
 
 /-- Art. 35 lid 1: "een aaneengesloten periode van ten hoogste twaalf dagen", onder leiding van
 iemand van ten minste 21 jaar die niet van slecht levensgedrag is. -/
+@[artikel "35" 1]
 def art35_lid1_kanWorden (o : Art35_Ontheffing) : Bool :=
   o.bijzondereGelegenheid && decide (o.van ≤ o.totEnMet) && decide (o.totEnMet < o.van + 12) &&
     decide (21 ≤ o.leider.leeftijd) && !o.leider.slechtLevensgedrag
 
 /-- Art. 35 lid 1: de ontheffing dekt op dag `t` deze verstrekking: alleen zwak-alcoholhoudende
 drank. -/
+@[artikel "35" 1]
 def art35_dekt (o : Art35_Ontheffing) (t : Dag) (v : Verstrekking) : Bool :=
   decide (o.van ≤ t) && decide (t ≤ o.totEnMet) && art1_zwakAlcoholhoudend v.drank
 
 /-- **Koppelpunt APV 2:48 lid 2 onder b**: op dag `t` geldt voor de plaats een ontheffing krachtens
 art. 35. -/
+@[artikel "35"]
 def art35_geldt (o : Option Art35_Ontheffing) (t : Dag) : Bool :=
   o.any fun o => decide (o.van ≤ t) && decide (t ≤ o.totEnMet)
 
@@ -56,15 +61,18 @@ example : art35_lid1_kanWorden ⟨100, 111, true, ⟨21, false⟩⟩ = true ∧
 /-! ## Art. 3: vergunningplicht -/
 
 /-- Art. 3 lid 1: de burgemeester verleent de vergunning. -/
+@[artikel "3" 1]
 def art3_lid1_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
 /-- **Koppelpunt APV 2:38a lid 1 onder c en 2:34c**: voor deze activiteit is een vergunning op grond
 van art. 3 vereist: horecabedrijf of slijtersbedrijf, binnen de werkingssfeer van art. 1 lid 3. -/
+@[artikel "3"]
 def art3_vergunningplichtig (p : Art1_Lid3_Plaats) (vs : List Verstrekking) : Bool :=
   art1_lid3_wetGeldt p && (art1_horecabedrijf vs || art1_slijtersbedrijf vs)
 
 /-- Art. 3 lid 1 met art. 35: verboden zonder vergunning. De ontheffing heft alleen het verbod op
 het horecabedrijf op, voor de verstrekkingen die zij dekt. -/
+@[artikel "3" 1]
 def art3_lid1_overtreding (p : Art1_Lid3_Plaats) (vs : List Verstrekking) (vergunning : Bool)
     (ontheffing : Option Art35_Ontheffing) (t : Dag) : Bool :=
   !vergunning && art3_vergunningplichtig p
@@ -78,15 +86,18 @@ example :
   decide
 
 /-- Art. 3 lid 2, 4 lid 6 en 35 lid 6: geen positieve fictieve beschikking. -/
+@[artikel "3" 2]
 def art3_lid2_lexSilentioPositivo : Bool := false
 
 /-! ## Art. 4: regels voor paracommerciële rechtspersonen -/
 
 /-- Art. 4 lid 3: onderwerpen die de gemeentelijke verordening in elk geval regelt. -/
+@[artikel "4" 3]
 inductive Art4_Lid3_Onderwerp where
   | schenktijden | persoonlijkeBijeenkomsten | bijeenkomstenVoorBuitenstaanders
   deriving DecidableEq, Repr
 
+@[artikel "4" 3]
 def art4_lid3_volledig (geregeld : List Art4_Lid3_Onderwerp) : Bool :=
   [.schenktijden, .persoonlijkeBijeenkomsten, .bijeenkomstenVoorBuitenstaanders].all
     geregeld.contains
@@ -94,6 +105,7 @@ def art4_lid3_volledig (geregeld : List Art4_Lid3_Onderwerp) : Bool :=
 /-- Art. 4 lid 4: ontheffing van de regels van APV 2:34b door de burgemeester, voor een bijzondere
 gelegenheid van zeer tijdelijke aard en ten hoogste twaalf aaneengesloten dagen. De APV noemt deze
 ontheffing niet; zij volgt rechtstreeks uit de wet. -/
+@[artikel "4" 4]
 def art4_lid4_kanOntheffen (o : Gemeentewet.Orgaan) (bijzondereGelegenheid : Bool)
     (aaneengeslotenDagen : Nat) : Bool :=
   o == .burgemeester && bijzondereGelegenheid && decide (1 ≤ aaneengeslotenDagen) &&
@@ -104,10 +116,16 @@ def art4_lid4_kanOntheffen (o : Gemeentewet.Orgaan) (bijzondereGelegenheid : Boo
 /-- Art. 8 lid 1: ten minste 21 jaar, niet in enig opzicht van slecht levensgedrag, niet onder
 curatele. Bepaal de curatele met `BurgerlijkWetboek.staatOnderCuratele`. De eisen krachtens lid 2
 (Alcoholbesluit) en lid 3 (sociale hygiëne) staan hier niet in. -/
+@[artikel "8" 1]
 def art8_lid1_voldoet (l : Leider) (onderCuratele : Bool) : Bool :=
   decide (21 ≤ l.leeftijd) && !l.slechtLevensgedrag && !onderCuratele
 
 /-- APV 2:28d vraagt 18 jaar; voor een horecabedrijf met alcohol geldt daarnaast 21 jaar. -/
 example : art8_lid1_voldoet ⟨19, false⟩ false = false := by decide
+
+/-! ## Nodig uit andere regelingen -/
+
+vereist Alcoholbesluit voor art8_lid1_voldoet
+  omdat "lid 2: verdere eisen aan het zedelijk gedrag van leidinggevenden"
 
 end Wetgeving.Alcoholwet

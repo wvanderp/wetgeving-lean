@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.Telecommunicatiewet.H05.Kabels
 
 /-!
@@ -16,6 +17,7 @@ namespace Wetgeving.TelecommunicatieverordeningNissewaard
 open Wetgeving.Telecommunicatiewet (Kabelwerk art5_4_voorziet art5_6_spoed)
 
 /-- Art. 1 onder m: de drie soorten werk die niet-ingrijpend kunnen zijn, en de rest. -/
+@[artikel "1"]
 inductive Soort where
   /-- Kabels aanbrengen in of verwijderen uit reeds aangebrachte voorzieningen. -/
   | inBestaandeVoorziening
@@ -37,10 +39,12 @@ structure Werkzaamheid where
 
 /-- Art. 1 onder g: werkzaamheden aan kabels ten dienste van een openbaar netwerk in of op
 openbare gronden, door een aanbieder (onder f). Precies de situatie van art. 5.4 Tw. -/
+@[artikel "1"]
 def art1_g_werkzaamheden (w : Werkzaamheid) : Bool := art5_4_voorziet w.werk
 
 /-- Art. 1 onder m: werkzaamheden van niet-ingrijpende aard. De lengtegrens van tien meter geldt
 voor reparaties en huisaansluitingen, niet voor kabels in bestaande voorzieningen. -/
+@[artikel "1"]
 def art1_m_nietIngrijpend (w : Werkzaamheid) : Bool :=
   !w.kruisingOfRotonde &&
     (match w.soort with
@@ -57,6 +61,7 @@ inductive Meldtermijn where
   deriving DecidableEq, Repr
 
 /-- Art. 3 lid 1 en 4 en art. 4 lid 1: de termijn waarop de melding gedaan moet zijn. -/
+@[artikel "3"]
 def art3_meldtermijn (w : Werkzaamheid) : Option Meldtermijn :=
   if !art1_g_werkzaamheden w then none
   else if art5_6_spoed w.werk then some .vooraf
@@ -77,6 +82,7 @@ theorem art3_meldtermijn_iff (w : Werkzaamheid) :
 /-- Art. 6: de beslissing op een melding komt uiterlijk acht weken na ontvangst, of binnen een
 door het college genoemde redelijke termijn. De verordening begrenst die niet, de wet wel
 (art. 5.4 lid 2 Tw: ten hoogste acht weken extra). `redelijkeTermijn`: extra weken. -/
+@[artikel "6"]
 def art6_beslistermijnGeldig (redelijkeTermijn : Nat) : Bool := decide (redelijkeTermijn ≤ 8)
 
 /-- Binnen de wettelijke grens blijft de beslistermijn ten hoogste zestien weken. -/

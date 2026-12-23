@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 /-!
 # Wet vervoer gevaarlijke stoffen, art. 1–5: begrippen, reikwijdte en verboden
 
@@ -19,6 +20,7 @@ namespace Wetgeving.WetVervoerGevaarlijkeStoffen
 /-! ## Begrippen (art. 1) -/
 
 /-- Art. 1 lid 1, "gevaarlijke stoffen", onder a–l. -/
+@[artikel "1" 1]
 inductive Gevaarssoort where
   | ontplofbaar                  -- a
   | gasOnderDruk                 -- b
@@ -46,6 +48,7 @@ structure Stof where
 
 /-- Art. 1 lid 1 en 2: een gevaarlijke stof, of een voorwerp dat haar bevat met behoud van de
 gevaarlijke eigenschappen. -/
+@[artikel "1"]
 def art1_gevaarlijkeStof (s : Stof) : Bool :=
   s.soorten.any fun g => g != .anders || s.aangewezen
 
@@ -67,6 +70,7 @@ inductive Middel where
 2008/68/EG. Een voertuig is een motorvoertuig op ten minste vier wielen met een maximumsnelheid
 van meer dan 25 km/h, of een aanhangwagen; niet: trekkers en mobiele machines die tijdens het
 vervoer niet harder dan 40 km/h rijden. -/
+@[artikel "1" 1]
 def art1_vervoermiddel : Middel → Bool
   | .motorvoertuigVierWielen v => decide (25 < v)
   | .landbouwtrekkerOfMobieleMachine v => decide (40 < v)
@@ -76,6 +80,7 @@ def art1_vervoermiddel : Middel → Bool
 /-! ## Reikwijdte (art. 2) -/
 
 /-- Art. 2 lid 1 onder a–j: de handelingen. -/
+@[artikel "2" 1]
 inductive Handeling where
   | vervoeren
   | aanbiedenOfAannemen
@@ -103,6 +108,7 @@ structure Vervoer where
   deriving DecidableEq, Repr
 
 /-- **Art. 2**: de wet is van toepassing. Koppelpunt voor APV 2:73b lid 3. -/
+@[artikel "2"]
 def art2_vanToepassing (v : Vervoer) : Bool :=
   v.handeling != .geen && art1_gevaarlijkeStof v.stof && art1_vervoermiddel v.middel &&
     !v.internationaalMilitair && !v.stof.nucleair && !v.binnenAfgeslotenGebied
@@ -110,6 +116,7 @@ def art2_vanToepassing (v : Vervoer) : Bool :=
 /-! ## Verboden (art. 3–5) -/
 
 /-- Art. 3: hoe de stof met dit vervoermiddel is aangewezen. -/
+@[artikel "3"]
 inductive Aanwijzing where
   /-- Onder a: niet toegestaan. -/
   | nietToegestaan
@@ -119,6 +126,7 @@ inductive Aanwijzing where
   deriving DecidableEq, Repr
 
 /-- Art. 4 en 5: verboden handelingen met aangewezen stoffen. -/
+@[artikel "4"]
 def art4_art5_verboden (v : Vervoer) (a : Aanwijzing) (regelsNageleefd : Bool) : Bool :=
   art2_vanToepassing v &&
     match a with

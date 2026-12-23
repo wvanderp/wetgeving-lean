@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Tijd
 
 /-!
@@ -35,6 +36,7 @@ inductive Feitsoort where
 
 /-- Art. 1 lid 1: "Geen feit is strafbaar dan uit kracht van een daaraan voorafgegane
 wettelijke strafbepaling." -/
+@[artikel "1" 1]
 def art1_lid1_strafbaar (voorafgaandeWettelijkeStrafbepaling : Bool) : Bool :=
   voorafgaandeWettelijkeStrafbepaling
 
@@ -42,6 +44,7 @@ def art1_lid1_strafbaar (voorafgaandeWettelijkeStrafbepaling : Bool) : Bool :=
 de verdachte gunstigste bepalingen toegepast. Welke bepaling gunstiger is, is een oordeel; we
 leggen het vast met een maat `zwaarte` (lager = gunstiger). Bij gelijke zwaarte blijft de oude
 bepaling gelden. -/
+@[artikel "1" 2]
 def art1_lid2_toepasselijk {α : Type} (zwaarte : α → Nat) (oud nieuw : α)
     (gewijzigdNaFeit : Bool) : α :=
   if gewijzigdNaFeit && decide (zwaarte nieuw < zwaarte oud) then nieuw else oud
@@ -62,6 +65,7 @@ theorem art1_lid2_gunstigste {α : Type} (z : α → Nat) (oud nieuw : α) :
 /-! ## Art. 9: de straffen -/
 
 /-- Art. 9 lid 1 onder a: de hoofdstraffen. -/
+@[artikel "9" 1]
 inductive Hoofdstraf where
   | gevangenisstraf
   | hechtenis
@@ -70,6 +74,7 @@ inductive Hoofdstraf where
   deriving DecidableEq, Repr
 
 /-- Art. 9 lid 1 onder b: de bijkomende straffen. -/
+@[artikel "9" 1]
 inductive BijkomendeStraf where
   | ontzettingVanRechten
   | verbeurdverklaring
@@ -77,12 +82,14 @@ inductive BijkomendeStraf where
   deriving DecidableEq, Repr
 
 /-- Art. 9 lid 1: een straf is een hoofdstraf of een bijkomende straf. -/
+@[artikel "9" 1]
 inductive Straf where
   | hoofd (h : Hoofdstraf)
   | bijkomend (b : BijkomendeStraf)
   deriving DecidableEq, Repr
 
 /-- Art. 9 lid 1 onder a: is de straf een hoofdstraf? -/
+@[artikel "9" 1]
 def art9_lid1_a_hoofdstraf : Straf → Bool
   | .hoofd _ => true
   | .bijkomend _ => false
@@ -98,6 +105,7 @@ theorem art9_lid1_a_geldboete : art9_lid1_a_hoofdstraf (.hoofd .geldboete) = tru
 /-- Art. 9 lid 2: een taakstraf kan in plaats van de bedreigde straf worden opgelegd bij een
 misdrijf bedreigd met vrijheidsstraf of geldboete, en bij een overtreding bedreigd met een
 vrijheidsstraf, "behoudens in bij de wet bepaalde gevallen". -/
+@[artikel "9" 2]
 def art9_lid2_taakstrafMogelijk (soort : Feitsoort) (bedreigdMetVrijheidsstraf
     bedreigdMetGeldboete wettelijkUitgezonderd : Bool) : Bool :=
   !wettelijkUitgezonderd &&
@@ -113,13 +121,16 @@ theorem art9_lid2_alleenGeldboete (b u : Bool) :
 /-! ## Art. 18: de duur van de hechtenis -/
 
 /-- Art. 18 lid 1: ten minste een dag. -/
+@[artikel "18" 1]
 def art18_lid1_minimumDagen : Nat := 1
 
 /-- Art. 18 lid 1: ten hoogste een jaar (in maanden). -/
+@[artikel "18" 1]
 def art18_lid1_maximumMaanden : Nat := 12
 
 /-- Art. 18 leden 2 en 3: bij strafverhoging wegens samenloop, herhaling of art. 44 ten
 hoogste een jaar en vier maanden, en nooit langer. -/
+@[artikel "18"]
 def art18_maximumMaanden (strafverhoging : Bool) : Nat :=
   if strafverhoging then 16 else art18_lid1_maximumMaanden
 
@@ -136,6 +147,7 @@ inductive Duur where
 /-! ## Art. 23: de geldboete -/
 
 /-- Art. 23 lid 4: "Er zijn zes categorieën". -/
+@[artikel "23" 4]
 inductive Boetecategorie where
   | eerste
   | tweede
@@ -174,9 +186,11 @@ def Boetecategorie.volgende : Boetecategorie → Option Boetecategorie
   | .zesde => none
 
 /-- Art. 23 lid 2: de geldboete is ten minste € 3. -/
+@[artikel "23" 2]
 def art23_lid2_minimum : Nat := 3
 
 /-- Art. 23 lid 4: de bedragen in euro per 1 januari 2024 (geldend op de peildatum). -/
+@[artikel "23" 4]
 def art23_lid4_bedrag : Boetecategorie → Nat
   | .eerste => 515
   | .tweede => 5150
@@ -186,6 +200,7 @@ def art23_lid4_bedrag : Boetecategorie → Nat
   | .zesde => 1030000
 
 /-- Art. 23 lid 4: de bedragen in de wettekst vóór de indexering per 1 januari 2024. -/
+@[artikel "23" 4]
 def art23_lid4_bedragVoorIndexering : Boetecategorie → Nat
   | .eerste => 335
   | .tweede => 3350
@@ -196,6 +211,7 @@ def art23_lid4_bedragVoorIndexering : Boetecategorie → Nat
 
 /-- Art. 23 lid 9: de "onderlinge verhouding tussen de bedragen", als veelvoud van de eerste
 categorie. -/
+@[artikel "23" 9]
 def art23_lid9_verhouding : Boetecategorie → Nat
   | .eerste => 1
   | .tweede => 10
@@ -221,6 +237,7 @@ theorem art23_lid4_monotoon (c d : Boetecategorie) (h : c.nummer ≤ d.nummer) :
 
 /-- Art. 23 lid 4 per rangnummer. Nummer 0 is geen categorie (bedrag 0); boven de zesde blijft
 het bedrag dat van de zesde, zodat de functie monotoon is. -/
+@[artikel "23" 4]
 def art23_lid4_bedragBijNummer (n : Nat) : Nat :=
   match Boetecategorie.vanNummer (min n 6) with
   | some c => art23_lid4_bedrag c
@@ -251,12 +268,14 @@ inductive Boetebedreiging where
 
 /-- Art. 23 leden 5 en 6: de terugvalcategorie: de eerste voor een overtreding, de derde voor
 een misdrijf. -/
+@[artikel "23" 5]
 def art23_lid5_categorie : Feitsoort → Boetecategorie
   | .overtreding => .eerste
   | .misdrijf => .derde
 
 /-- Art. 23 leden 3, 5 en 6: de geldboete die voor het feit ten hoogste kan worden opgelegd
 (natuurlijk persoon; zie lid 7 voor rechtspersonen). -/
+@[artikel "23"]
 def art23_maximum (soort : Feitsoort) : Boetebedreiging → Nat
   | .categorie c => art23_lid4_bedrag c
   | .bedrag e => max e (art23_lid4_bedrag (art23_lid5_categorie soort))
@@ -265,6 +284,7 @@ def art23_maximum (soort : Feitsoort) : Boetebedreiging → Nat
 /-- Art. 23 lid 7: maximum voor een rechtspersoon als de categorie geen passende bestraffing
 toelaat: de naast hogere categorie; voor de zesde categorie tien procent van de jaaromzet
 (als dat meer is). -/
+@[artikel "23" 7]
 def art23_lid7_maximum (c : Boetecategorie) (passend : Bool) (jaaromzet : Nat) : Nat :=
   if passend then art23_lid4_bedrag c
   else match c.volgende with
@@ -289,6 +309,7 @@ structure Strafbedreiging where
   deriving DecidableEq, Repr
 
 /-- Art. 23: de maximale geldboete bij een strafbedreiging. -/
+@[artikel "23"]
 def Strafbedreiging.maximumGeldboete (s : Strafbedreiging) (soort : Feitsoort) : Nat :=
   art23_maximum soort s.geldboete
 
@@ -297,6 +318,7 @@ def Strafbedreiging.maximumGeldboete (s : Strafbedreiging) (soort : Feitsoort) :
 /-- Art. 74 lid 1: de officier van justitie kan voorwaarden stellen ter voorkoming van
 vervolging wegens overtreding, en wegens een misdrijf waarop niet meer dan zes jaar
 gevangenisstraf is gesteld. -/
+@[artikel "74" 1]
 def art74_lid1_mogelijk (soort : Feitsoort) (maximumGevangenisstrafJaren : Nat) : Bool :=
   match soort with
   | .overtreding => true
@@ -304,6 +326,7 @@ def art74_lid1_mogelijk (soort : Feitsoort) (maximumGevangenisstrafJaren : Nat) 
 
 /-- Art. 74 lid 2 onder a: een geldsom van ten minste € 3 en ten hoogste het maximum van de
 geldboete voor het feit. -/
+@[artikel "74" 2]
 def art74_lid2_a_geldsomToegestaan (geldsom maximumGeldboete : Nat) : Bool :=
   decide (3 ≤ geldsom) && decide (geldsom ≤ maximumGeldboete)
 
@@ -311,6 +334,7 @@ def art74_lid2_a_geldsomToegestaan (geldsom maximumGeldboete : Nat) : Bool :=
 
 /-- Art. 91: de bepalingen van de titels I–VIII A van Boek 1 zijn ook toepasselijk op feiten
 waarop bij andere wetten of verordeningen straf is gesteld, "tenzij de wet anders bepaalt". -/
+@[artikel "91"]
 def art91_toepasselijk (wetBepaaltAnders : Bool) : Bool := !wetBepaaltAnders
 
 end Wetgeving.WetboekVanStrafrecht

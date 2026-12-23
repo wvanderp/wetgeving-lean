@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Basis.Looptijd
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -20,10 +21,12 @@ inductive Gedraging where
   deriving DecidableEq, Repr
 
 /-- Art. 6: in werking op de dag na de uitgifte van het Gemeenteblad van 15 mei 2023. -/
+@[artikel "6"]
 def art6_looptijd : Looptijd := ⟨⟨2023, 5, 16⟩, none⟩
 
 /-- Art. 4: de dagen waarop de machtiging geldt: vrijdag, zaterdag, zondag, oudjaarsdag, nieuwjaarsdag,
 de dag voor Koningsdag en Koningsdag. -/
+@[artikel "4"]
 def art4_dag (d : Dag) : Bool :=
   let datum := Kalender.datumVan d
   let koning := (AlgemeneTermijnenwet.koningsdag datum.jaar).nr
@@ -33,6 +36,7 @@ def art4_dag (d : Dag) : Bool :=
 
 /-- Art. 4: het uiterste einde van een bevel, in minuten sinds dag 0: de eerstvolgende werkdag om
 07.00 uur, maar niet langer dan 72 uur na het begin. -/
+@[artikel "4"]
 def art4_uiterlijk (dag : Dag) (minuut : Nat) : Nat :=
   let werkdag := AlgemeneTermijnenwet.eersteVanaf AlgemeneTermijnenwet.teltMee 14 (dag + 1)
   min (werkdag * 1440 + klok 7 0) (dag * 1440 + minuut + 72 * 60)
@@ -62,6 +66,7 @@ structure Bevel where
 
 /-- Art. 1–6: het bevel past binnen de machtiging. `grond`: een gedraging uit bijlage 2 is begaan of het
 is aannemelijk dat zij bij terugkeer wordt begaan (art. 3). -/
+@[artikel "1"]
 def machtiging_toegestaan (b : Bevel) (grond : Bool) : Bool :=
   Gemeentewet.art177_machtigingMogelijk .overig (Politiewet2012.art2_ambtenaarVanPolitie b.aanstelling) &&
     art6_looptijd.geldtOp (Kalender.datumVan b.dag) && b.doorTeamchef &&
