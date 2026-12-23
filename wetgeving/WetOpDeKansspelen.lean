@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.WetOpDeKansspelen.Titel1.Kansspel
+import wetgeving.WetOpDeKansspelen.Titel5a.Speelautomaten
 
 /-!
 # Wet op de kansspelen
