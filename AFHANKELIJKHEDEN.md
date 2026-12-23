@@ -11,308 +11,289 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**99** van de 150 regelingen hebben Lean-code, **20** daarvan zijn vanaf de APV formeel bereikbaar. 51 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
+**103** van de 153 regelingen hebben Lean-code, **94** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
 
 ## Niet gekoppeld
 
 Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de APV bereikt.
 
-- [APV Nissewaard, bijlage 1](wetgeving/APVBijlage1/README.md)
-- [Algemene plaatselijke verordening Nissewaard 2016](wetgeving/APVNissewaard2016/README.md)
-- [Verordening (EU) 2016/679, Algemene verordening gegevensbescherming](wetgeving/AVG/README.md)
 - [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md)
-- [Aanwijzingsbesluit aanplakborden](wetgeving/AanplakbordenNissewaard/README.md)
-- [Aanwijzingsbesluit Standplaatsen Nissewaard](wetgeving/AanwijzingsbesluitStandplaatsenNissewaard/README.md)
-- [Activiteitenbesluit milieubeheer](wetgeving/ActiviteitenbesluitMilieubeheer/README.md)
-- [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020](wetgeving/AfwijkendeSluitingstijdenNissewaard2020/README.md)
-- [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md)
-- [Algemene wet inzake rijksbelastingen](wetgeving/AlgemeneWetInzakeRijksbelastingen/README.md)
-- [Arbeidsomstandighedenwet](wetgeving/Arbeidsomstandighedenwet/README.md)
-- [Beleid sluitingstijden openbare inrichtingen Nissewaard](wetgeving/BeleidSluitingstijdenNissewaard/README.md)
-- [Besluit buitengewoon opsporingsambtenaar](wetgeving/BesluitBuitengewoonOpsporingsambtenaar/README.md)
-- [Besluit geluidhinder](wetgeving/BesluitGeluidhinder/README.md)
-- [Besluit geluidproduktie sportmotoren](wetgeving/BesluitGeluidproduktieSportmotoren/README.md)
-- [Besluit omgevingsrecht](wetgeving/BesluitOmgevingsrecht/README.md)
-- [Besluit uitvoering Wet arbeid vreemdelingen 2022](wetgeving/BesluitUitvoeringWav2022/README.md)
 - [Besluit vervoer gevaarlijke stoffen](wetgeving/BesluitVervoerGevaarlijkeStoffen/README.md)
 - [Besluit voertuigen](wetgeving/BesluitVoertuigen/README.md)
-- [Bouwbesluit 2012](wetgeving/Bouwbesluit2012/README.md)
-- [Burgerlijk Wetboek](wetgeving/BurgerlijkWetboek/README.md)
-- [Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025](wetgeving/CameratoezichtNissewaard/README.md)
-- [Landelijk collecterooster CBF](wetgeving/CollecteroosterCBF/README.md)
-- [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024](wetgeving/CollectieveFestiviteitenNissewaard/README.md)
-- [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md)
-- [Dienstenwet](wetgeving/Dienstenwet/README.md)
-- [Handelsregisterwet 2007](wetgeving/Handelsregisterwet2007/README.md)
-- [Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken](wetgeving/HondenlosloopgebiedenNissewaard/README.md)
-- [Hygiënerichtlijn voor seksbedrijven en sekswerkers](wetgeving/HygienerichtlijnSeksbedrijven/README.md)
-- [Invoeringswet Omgevingswet](wetgeving/InvoeringswetOmgevingswet/README.md)
-- [Marktverordening Nissewaard 2015](wetgeving/MarktverordeningNissewaard/README.md)
 - [Nadere regels plaatsing voorwerpen op of aan de openbare plaats](wetgeving/NadereRegelsOpenbarePlaats/README.md)
-- [Nadere regels standplaatsen Nissewaard 2023](wetgeving/NadereRegelsStandplaatsenNissewaard/README.md)
-- [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md)
-- [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md)
-- [Opiumwet](wetgeving/Opiumwet/README.md)
-- [Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016](wetgeving/ParkeerexcessenGroteVoertuigenNissewaard/README.md)
-- [Politiewet 2012 en historische Politiewet 1993](wetgeving/Politiewet2012/README.md)
-- [Regeling aanwijzing consumentenvuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md)
-- [Regeling geluidproduktie sportmotoren](wetgeving/RegelingGeluidproduktieSportmotoren/README.md)
 - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md)
-- [Regeling optische en geluidssignalen 2009](wetgeving/RegelingOptischeEnGeluidssignalen2009/README.md)
-- [Regeling wapens en munitie](wetgeving/RegelingWapensEnMunitie/README.md)
-- [Scheepvaartverkeerswet](wetgeving/Scheepvaartverkeerswet/README.md)
 - [Telecommunicatieverordening Nissewaard](wetgeving/TelecommunicatieverordeningNissewaard/README.md)
-- [Telecommunicatiewet](wetgeving/Telecommunicatiewet/README.md)
-- [Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening](wetgeving/ToezichthoudersNissewaard/README.md)
-- [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3](wetgeving/UitvoeringHoofdstuk3Nissewaard/README.md)
 - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md)
 - [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md)
-- [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md)
-- [Verklaring betalingsgedrag nakoming fiscale verplichtingen](wetgeving/VerklaringBetalingsgedrag/README.md)
-- [Verordening (EG) nr. 765/2008](wetgeving/VerordeningCE/README.md)
-- [Verordening (EU) 2017/745 betreffende medische hulpmiddelen](wetgeving/VerordeningMedischeHulpmiddelen/README.md)
-- [Verordening nautisch beheer Zuid-Holland 2022](wetgeving/VerordeningNautischBeheerZuidHolland2022/README.md)
-- [Verordening speelautomatenhal](wetgeving/VerordeningSpeelautomatenhal/README.md)
-- [Vreemdelingenbesluit 2000](wetgeving/Vreemdelingenbesluit2000/README.md)
-- [Vreemdelingenwet 2000](wetgeving/Vreemdelingenwet2000/README.md)
-- [Vrijstellingenbesluit Winkeltijdenwet](wetgeving/VrijstellingenbesluitWinkeltijdenwet/README.md)
-- [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md)
-- [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md)
-- [Wegenwet](wetgeving/Wegenwet/README.md)
-- [Wet algemene bepalingen omgevingsrecht](wetgeving/WetAlgemeneBepalingenOmgevingsrecht/README.md)
-- [Wet arbeid vreemdelingen](wetgeving/WetArbeidVreemdelingen/README.md)
-- [Wet basisregistratie personen](wetgeving/WetBasisregistratiePersonen/README.md)
-- [Wet bevordering integriteitsbeoordelingen door het openbaar bestuur](wetgeving/WetBibob/README.md)
-- [Wet op de economische delicten](wetgeving/WetEconomischeDelicten/README.md)
-- [Wet geluidhinder](wetgeving/WetGeluidhinder/README.md)
-- [Wet justitiële en strafvorderlijke gegevens](wetgeving/WetJustitieleEnStrafvorderlijkeGegevens/README.md)
-- [Wet luchtvaart](wetgeving/WetLuchtvaart/README.md)
-- [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md)
-- [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md)
-- [Wet op de lijkbezorging](wetgeving/WetOpDeLijkbezorging/README.md)
-- [Wet ruimtelijke ordening](wetgeving/WetRuimtelijkeOrdening/README.md)
 - [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md)
-- [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md)
-- [Wetboek van Strafvordering](wetgeving/WetboekVanStrafvordering/README.md)
-- [Verordening Winkeltijden Nissewaard 2021](wetgeving/WinkeltijdenNissewaard/README.md)
-- [Zuid-Hollandse Omgevingsverordening](wetgeving/ZuidHollandseOmgevingsverordening/README.md)
 
 ## Boom
 
 - **APV Nissewaard** (`ApvNissewaard/`)
-  - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟩 19 art. in Lean · APV 39 art. · 39 formele verwijzingen
-    - ↩ Besluit activiteiten leefomgeving
-    - ↩ Invoeringsbesluit Omgevingswet
-    - ↩ Besluit bouwwerken leefomgeving
-    - [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md) · 🟩 4 art. in Lean
-      - ↩ Omgevingswet
-      - ↩ Wet algemene bepalingen omgevingsrecht
-  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟩 24 art. in Lean · APV 38 art. · 39 formele verwijzingen
-    - ↩ Wetboek van Strafrecht
-    - ↩ Grondwet
-    - ↩ Wegenverkeerswet 1994
-    - ↩ Algemene termijnenwet
-    - ↩ Bekendmakingswet
-    - ↩ Wet openbare manifestaties
-    - ↩ Politiewet 2012 en historische Politiewet 1993
-    - ↩ Wet wapens en munitie
-    - ↩ Wet politiegegevens
-  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟩 19 art. in Lean · APV 29 art. · 36 formele verwijzingen
+  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟩 19 art. in Lean · APV 29 art. · 63 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Wetboek van Strafvordering
     - ↩ Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht
-  - [Winkeltijdenwet](wetgeving/Winkeltijdenwet/README.md) · 🟩 5 art. in Lean · APV 5 art. · 21 formele verwijzingen
+  - [Besluit activiteiten leefomgeving](wetgeving/BesluitActiviteitenLeefomgeving/README.md) · 🟩 24 art. in Lean · APV 17 art. · 59 formele verwijzingen
+    - ↩ Omgevingswet
+  - [Omgevingswet](wetgeving/Omgevingswet/README.md) · 🟩 19 art. in Lean · APV 39 art. · 57 formele verwijzingen
+    - ↩ Besluit activiteiten leefomgeving
+    - ↩ Invoeringsbesluit Omgevingswet
+    - ↩ Besluit bouwwerken leefomgeving
+    - ↩ Omgevingsbesluit
+  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟩 24 art. in Lean · APV 38 art. · 46 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Wegenverkeerswet 1994
+    - ↩ Grondwet
+    - ↩ Algemene termijnenwet
+    - ↩ Wet openbare manifestaties
+    - ↩ Bekendmakingswet
+    - ↩ Politiewet 2012 en historische Politiewet 1993
+    - ↩ Wet wapens en munitie
+    - ↩ Wet politiegegevens
+  - [Zuid-Hollandse Omgevingsverordening](wetgeving/ZuidHollandseOmgevingsverordening/README.md) · 🟩 19 art. in Lean · APV 16 art. · 44 formele verwijzingen
+    - ↩ Omgevingswet
+  - [Invoeringsbesluit Omgevingswet](wetgeving/InvoeringsbesluitOmgevingswet/README.md) · 🟩 14 art. in Lean · APV 6 art. · 33 formele verwijzingen
+    - ↩ Besluit activiteiten leefomgeving
+  - [APV Nissewaard, bijlage 1](wetgeving/APVBijlage1/README.md) · 🟩 1 art. in Lean · APV 1 art. · 30 formele verwijzingen
+  - [Wegenverkeerswet 1994](wetgeving/Wegenverkeerswet1994/README.md) · 🟩 5 art. in Lean · APV 17 art. · 28 formele verwijzingen
+    - ↩ Reglement verkeersregels en verkeerstekens 1990
+    - ↩ Besluit voertuigen
+  - [Winkeltijdenwet](wetgeving/Winkeltijdenwet/README.md) · 🟩 5 art. in Lean · APV 5 art. · 24 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Vrijstellingenbesluit Winkeltijdenwet
     - ↩ Verordening Winkeltijden Nissewaard 2021
-  - [Besluit activiteiten leefomgeving](wetgeving/BesluitActiviteitenLeefomgeving/README.md) · 🟩 20 art. in Lean · APV 17 art. · 18 formele verwijzingen
-    - ↩ Omgevingswet
-  - [Grondwet](wetgeving/Grondwet/README.md) · 🟩 6 art. in Lean · APV 21 art. · 17 formele verwijzingen
+  - [Grondwet](wetgeving/Grondwet/README.md) · 🟩 6 art. in Lean · APV 21 art. · 23 formele verwijzingen
     - ↩ Wet openbare manifestaties
-  - [APV Nissewaard, bijlage 1](wetgeving/APVBijlage1/README.md) · 🟩 1 art. in Lean · APV 1 art. · 17 formele verwijzingen
-  - [Wegenverkeerswet 1994](wetgeving/Wegenverkeerswet1994/README.md) · 🟩 5 art. in Lean · APV 17 art. · 16 formele verwijzingen
-    - ↩ Reglement verkeersregels en verkeerstekens 1990
-    - ↩ Besluit voertuigen
-  - [Invoeringsbesluit Omgevingswet](wetgeving/InvoeringsbesluitOmgevingswet/README.md) · 🟩 13 art. in Lean · APV 6 art. · 15 formele verwijzingen
-    - ↩ Besluit activiteiten leefomgeving
-  - [Vreemdelingenwet 2000](wetgeving/Vreemdelingenwet2000/README.md) · 🟩 5 art. in Lean · APV 6 art. · 14 formele verwijzingen
-  - [Reglement verkeersregels en verkeerstekens 1990](wetgeving/RVV1990/README.md) · 🟩 2 art. in Lean · APV 11 art. · 13 formele verwijzingen
+  - [Burgerlijk Wetboek](wetgeving/BurgerlijkWetboek/README.md) · 🟩 19 art. in Lean · APV 17 art. · 23 formele verwijzingen
+  - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟩 7 art. in Lean · APV 14 art. · 22 formele verwijzingen
+    - ↩ Besluit gelijkstelling feestdagen van 8 maart 2022
+  - [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md) · 🟩 4 art. in Lean · APV 12 art. · 21 formele verwijzingen
+    - ↩ Activiteitenbesluit milieubeheer
+    - ↩ Besluit omgevingsrecht
+  - [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md) · 🟩 11 art. in Lean · APV 9 art. · 21 formele verwijzingen
+    - ↩ Omgevingswet
+  - [Vreemdelingenwet 2000](wetgeving/Vreemdelingenwet2000/README.md) · 🟩 5 art. in Lean · APV 6 art. · 21 formele verwijzingen
+  - [Reglement verkeersregels en verkeerstekens 1990](wetgeving/RVV1990/README.md) · 🟩 2 art. in Lean · APV 11 art. · 19 formele verwijzingen
     - ↩ Wegenverkeerswet 1994
     - ↩ Regeling optische en geluidssignalen 2009
-  - [Vaststellingsbesluit Binnenvaartpolitiereglement](wetgeving/VaststellingsbesluitBinnenvaartpolitiereglement/README.md) · 🟩 3 art. in Lean · APV 4 art. · 13 formele verwijzingen
-    - ↩ Binnenvaartpolitiereglement
-  - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟩 32 art. in Lean · APV 36 art. · 12 formele verwijzingen
-    - ↩ Bekendmakingswet
-    - ↩ Wet op de identificatieplicht
-    - ↩ Algemene wet op het binnentreden
-  - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟩 7 art. in Lean · APV 9 art. · 11 formele verwijzingen
-    - ↩ Besluit gelijkstelling feestdagen van 8 maart 2022
-  - [Bekendmakingswet](wetgeving/Bekendmakingswet/README.md) · 🟩 5 art. in Lean · APV 1 art. · 10 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Algemene wet bestuursrecht
-  - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟩 11 art. in Lean · APV 14 art. · 8 formele verwijzingen
-    - ↩ Grondwet
-  - [Zondagswet](wetgeving/Zondagswet/README.md) · 🟩 12 art. in Lean · APV 4 art. · 7 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Wetboek van Strafrecht
-    - ↩ Winkeltijdenwet
-    - ↩ Grondwet
-    - ↩ Wet openbare manifestaties
-  - [Wet op de identificatieplicht](wetgeving/WetOpDeIdentificatieplicht/README.md) · 🟩 2 art. in Lean · APV 3 art. · 6 formele verwijzingen
-    - ↩ Vreemdelingenwet 2000
-    - ↩ Vreemdelingenbesluit 2000
-  - [Besluit uitvoering Wet arbeid vreemdelingen 2022](wetgeving/BesluitUitvoeringWav2022/README.md) · 🟩 5 art. in Lean · APV 1 art. · 6 formele verwijzingen
-    - ↩ Vreemdelingenwet 2000
-    - ↩ Wet arbeid vreemdelingen
-  - [Zuid-Hollandse Omgevingsverordening](wetgeving/ZuidHollandseOmgevingsverordening/README.md) · 🟩 19 art. in Lean · APV 16 art. · 5 formele verwijzingen
-    - ↩ Omgevingswet
-  - [Wetboek van Strafvordering](wetgeving/WetboekVanStrafvordering/README.md) · 🟩 8 art. in Lean · APV 6 art. · 5 formele verwijzingen
+  - [Dienstenwet](wetgeving/Dienstenwet/README.md) · 🟩 2 art. in Lean · APV 4 art. · 19 formele verwijzingen
+    - ↩ Dienstenrichtlijn (2006/123/EG)
+  - [Wetboek van Strafvordering](wetgeving/WetboekVanStrafvordering/README.md) · 🟩 8 art. in Lean · APV 6 art. · 17 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Algemene termijnenwet
     - ↩ Politiewet 2012 en historische Politiewet 1993
     - ↩ Besluit buitengewoon opsporingsambtenaar
-  - [Telecommunicatiewet](wetgeving/Telecommunicatiewet/README.md) · 🟩 6 art. in Lean · APV 2 art. · 5 formele verwijzingen
-    - ↩ Wegenwet
-    - ↩ Telecommunicatieverordening Nissewaard
-  - [Regeling aanwijzing consumentenvuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md) · 🟩 2 art. in Lean · APV 1 art. · 5 formele verwijzingen
-    - ↩ Vuurwerkbesluit
-  - [Wet ruimtelijke ordening](wetgeving/WetRuimtelijkeOrdening/README.md) · 🟩 2 art. in Lean · APV 1 art. · 5 formele verwijzingen
-    - ↩ Omgevingswet
-    - ↩ Invoeringswet Omgevingswet
-  - [Besluit bouwwerken leefomgeving](wetgeving/BesluitBouwwerkenLeefomgeving/README.md) · 🟩 4 art. in Lean · APV 5 art. · 4 formele verwijzingen
-    - ↩ Omgevingswet
-  - [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md) · 🟩 4 art. in Lean · APV 3 art. · 4 formele verwijzingen
-    - ↩ Regeling aanwijzing consumentenvuurwerk
-  - [Besluit omgevingsrecht](wetgeving/BesluitOmgevingsrecht/README.md) · 🟩 1 art. in Lean · APV 2 art. · 4 formele verwijzingen
-    - ↩ Wet milieubeheer
-  - [Invoeringswet Omgevingswet](wetgeving/InvoeringswetOmgevingswet/README.md) · 🟩 2 art. in Lean · APV 2 art. · 4 formele verwijzingen
-    - ↩ Omgevingswet
-    - ↩ Wet ruimtelijke ordening
-  - [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md) · 🟩 4 art. in Lean · APV 12 art. · 3 formele verwijzingen
-    - ↩ Besluit omgevingsrecht
-    - ↩ Activiteitenbesluit milieubeheer
-  - [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md) · 🟩 5 art. in Lean · APV 7 art. · 3 formele verwijzingen
-    - ↩ Gemeentewet
-  - [Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016](wetgeving/ParkeerexcessenGroteVoertuigenNissewaard/README.md) · 🟩 3 art. in Lean · APV 3 art. · 3 formele verwijzingen
-  - [Besluit geluidhinder](wetgeving/BesluitGeluidhinder/README.md) · 🟩 3 art. in Lean · APV 1 art. · 3 formele verwijzingen
-    - ↩ Wet geluidhinder
-  - [Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025](wetgeving/CameratoezichtNissewaard/README.md) · 🟩 2 art. in Lean · APV 1 art. · 3 formele verwijzingen
-    - ↩ Gemeentewet
-  - [Regeling geluidproduktie sportmotoren](wetgeving/RegelingGeluidproduktieSportmotoren/README.md) · 🟩 1 art. in Lean · APV 1 art. · 3 formele verwijzingen
-    - ↩ Besluit geluidproduktie sportmotoren
-  - [Vrijstellingenbesluit Winkeltijdenwet](wetgeving/VrijstellingenbesluitWinkeltijdenwet/README.md) · 🟩 1 art. in Lean · APV 1 art. · 3 formele verwijzingen
-    - ↩ Winkeltijdenwet
-  - [Wet geluidhinder](wetgeving/WetGeluidhinder/README.md) · 🟩 1 art. in Lean · APV 1 art. · 3 formele verwijzingen
-    - ↩ Besluit geluidhinder
-    - ↩ Activiteitenbesluit milieubeheer
-  - [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md) · 🟩 9 art. in Lean · APV 8 art. · 2 formele verwijzingen
-  - [Politiewet 2012 en historische Politiewet 1993](wetgeving/Politiewet2012/README.md) · 🟩 5 art. in Lean · APV 8 art. · 2 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Wet op de identificatieplicht
-  - [Wet algemene bepalingen omgevingsrecht](wetgeving/WetAlgemeneBepalingenOmgevingsrecht/README.md) · 🟩 1 art. in Lean · APV 7 art. · 2 formele verwijzingen
-    - [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md) · 🟩 4 art. in Lean
-      - ↩ Omgevingswet
-      - ↩ Wet algemene bepalingen omgevingsrecht
-  - [Binnenvaartpolitiereglement](wetgeving/Binnenvaartpolitiereglement/README.md) · 🟩 148 art. in Lean · APV 5 art. · 2 formele verwijzingen
-    - ↩ Vaststellingsbesluit Binnenvaartpolitiereglement
-  - [Wegenwet](wetgeving/Wegenwet/README.md) · 🟩 10 art. in Lean · APV 3 art. · 2 formele verwijzingen
-    - ↩ Wegenverkeerswet 1994
-  - [Aanwijzingsbesluit Standplaatsen Nissewaard](wetgeving/AanwijzingsbesluitStandplaatsenNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 2 formele verwijzingen
-  - [Algemene wet op het binnentreden](wetgeving/AlgemeneWetOpHetBinnentreden/README.md) · 🟩 8 art. in Lean · APV 2 art. · 2 formele verwijzingen
-    - ↩ Algemene wet bestuursrecht
-  - [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024](wetgeving/CollectieveFestiviteitenNissewaard/README.md) · 🟩 4 art. in Lean · APV 2 art. · 2 formele verwijzingen
-    - ↩ APV Nissewaard, bijlage 1
-  - [Nadere regels standplaatsen Nissewaard 2023](wetgeving/NadereRegelsStandplaatsenNissewaard/README.md) · 🟩 9 art. in Lean · APV 1 art. · 2 formele verwijzingen
-    - ↩ APV Nissewaard, bijlage 1
-    - ↩ Aanwijzingsbesluit Standplaatsen Nissewaard
-  - [Scheepvaartverkeerswet](wetgeving/Scheepvaartverkeerswet/README.md) · 🟩 5 art. in Lean · APV 1 art. · 2 formele verwijzingen
+  - [Vaststellingsbesluit Binnenvaartpolitiereglement](wetgeving/VaststellingsbesluitBinnenvaartpolitiereglement/README.md) · 🟩 3 art. in Lean · APV 4 art. · 17 formele verwijzingen
     - ↩ Binnenvaartpolitiereglement
-  - [Verordening (EG) nr. 765/2008](wetgeving/VerordeningCE/README.md) · 🟩 1 art. in Lean · APV 1 art. · 2 formele verwijzingen
-    - ↩ Verordening (EU) 2017/745 betreffende medische hulpmiddelen
-  - [Wet luchtvaart](wetgeving/WetLuchtvaart/README.md) · 🟩 1 art. in Lean · APV 1 art. · 2 formele verwijzingen
-    - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md) · 🟩 4 art. in Lean
-      - ↩ Wet luchtvaart
-  - [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md) · 🟩 6 art. in Lean · APV 4 art. · 1 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Alcoholwet (voorheen Drank- en Horecawet)
-  - [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020](wetgeving/AfwijkendeSluitingstijdenNissewaard2020/README.md) · 🟩 2 art. in Lean · APV 3 art. · 1 formele verwijzingen
-  - [Aanwijzingsbesluit aanplakborden](wetgeving/AanplakbordenNissewaard/README.md) · 🟩 4 art. in Lean · APV 2 art. · 1 formele verwijzingen
-    - ↩ APV Nissewaard, bijlage 1
-  - [Besluit gelijkstelling feestdagen van 8 maart 2022](wetgeving/GelijkstellingFeestdagen2022/README.md) · 🟩 1 art. in Lean · APV 2 art. · 1 formele verwijzingen
-    - ↩ Algemene termijnenwet
-  - [Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken](wetgeving/HondenlosloopgebiedenNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 1 formele verwijzingen
-    - ↩ APV Nissewaard, bijlage 1
-  - [Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening](wetgeving/ToezichthoudersNissewaard/README.md) · 🟩 0 art. in Lean · APV 2 art. · 1 formele verwijzingen
-    - ↩ Gemeentewet
-    - ↩ Algemene wet bestuursrecht
-  - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⚪ intern · APV 20 art.
-  - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⚪ intern · APV 18 art.
-  - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · 🟩 2 art. in Lean · APV 15 art.
-    - ↩ Omgevingswet
+  - [Regeling wapens en munitie](wetgeving/RegelingWapensEnMunitie/README.md) · 🟩 2 art. in Lean · 16 formele verwijzingen
+    - ↩ Wet wapens en munitie
+  - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · 🟩 2 art. in Lean · APV 15 art. · 15 formele verwijzingen
     - ↩ Besluit activiteiten leefomgeving
+    - ↩ Omgevingswet
     - ↩ Invoeringsbesluit Omgevingswet
     - ↩ Wet ruimtelijke ordening
     - ↩ Invoeringswet Omgevingswet
-  - [Burgerlijk Wetboek](wetgeving/BurgerlijkWetboek/README.md) · 🟩 19 art. in Lean · APV 14 art.
+  - [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md) · 🟩 9 art. in Lean · APV 8 art. · 15 formele verwijzingen
+  - [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md) · 🟩 5 art. in Lean · APV 7 art. · 14 formele verwijzingen
+    - ↩ Gemeentewet
+  - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟩 32 art. in Lean · APV 36 art. · 13 formele verwijzingen
+    - ↩ Bekendmakingswet
+    - ↩ Wet op de identificatieplicht
+    - ↩ Algemene wet op het binnentreden
+  - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟩 11 art. in Lean · APV 14 art. · 13 formele verwijzingen
+    - ↩ Grondwet
+  - [Activiteitenbesluit milieubeheer](wetgeving/ActiviteitenbesluitMilieubeheer/README.md) · 🟩 11 art. in Lean · APV 6 art. · 12 formele verwijzingen
+    - ↩ Wet milieubeheer
+    - ↩ Besluit omgevingsrecht
+    - ↩ Besluit geluidhinder
+    - ↩ Wet geluidhinder
+    - ↩ Bouwbesluit 2012
+  - [Bekendmakingswet](wetgeving/Bekendmakingswet/README.md) · 🟩 5 art. in Lean · APV 1 art. · 12 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Algemene wet bestuursrecht
+  - [Opiumwet](wetgeving/Opiumwet/README.md) · 🟩 7 art. in Lean · APV 6 art. · 11 formele verwijzingen
+    - ↩ Gemeentewet
+  - [Wet op de identificatieplicht](wetgeving/WetOpDeIdentificatieplicht/README.md) · 🟩 2 art. in Lean · APV 3 art. · 11 formele verwijzingen
+    - ↩ Vreemdelingenwet 2000
+    - ↩ Vreemdelingenbesluit 2000
+  - [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md) · 🟩 6 art. in Lean · APV 4 art. · 10 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Alcoholwet (voorheen Drank- en Horecawet)
+  - [Wet ruimtelijke ordening](wetgeving/WetRuimtelijkeOrdening/README.md) · 🟩 2 art. in Lean · APV 1 art. · 10 formele verwijzingen
+    - ↩ Omgevingswet
+    - ↩ Invoeringswet Omgevingswet
+  - [Besluit bouwwerken leefomgeving](wetgeving/BesluitBouwwerkenLeefomgeving/README.md) · 🟩 4 art. in Lean · APV 5 art. · 9 formele verwijzingen
+    - ↩ Omgevingswet
+  - [Binnenvaartpolitiereglement](wetgeving/Binnenvaartpolitiereglement/README.md) · 🟩 148 art. in Lean · APV 4 art. · 9 formele verwijzingen
+    - ↩ Vaststellingsbesluit Binnenvaartpolitiereglement
+  - [Telecommunicatiewet](wetgeving/Telecommunicatiewet/README.md) · 🟩 6 art. in Lean · APV 2 art. · 9 formele verwijzingen
+    - ↩ Wegenwet
+    - ↩ Telecommunicatieverordening Nissewaard
+  - [Politiewet 2012 en historische Politiewet 1993](wetgeving/Politiewet2012/README.md) · 🟩 5 art. in Lean · APV 8 art. · 8 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Wet op de identificatieplicht
+  - [Zondagswet](wetgeving/Zondagswet/README.md) · 🟩 12 art. in Lean · APV 4 art. · 8 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Gemeentewet
+    - ↩ Winkeltijdenwet
+    - ↩ Grondwet
+    - ↩ Wet openbare manifestaties
+    - ↩ Besluit ex artikel 4, vierde lid, en artikel 5, tweede lid, der Zondagswet
+    - ↩ Verordening Winkeltijden Nissewaard 2021
+  - [Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016](wetgeving/ParkeerexcessenGroteVoertuigenNissewaard/README.md) · 🟩 3 art. in Lean · APV 3 art. · 8 formele verwijzingen
+  - [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md) · 🟩 4 art. in Lean · APV 3 art. · 8 formele verwijzingen
+    - ↩ Regeling aanwijzing consumentenvuurwerk
+  - [Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken](wetgeving/HondenlosloopgebiedenNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 8 formele verwijzingen
+    - ↩ APV Nissewaard, bijlage 1
+  - [Besluit omgevingsrecht](wetgeving/BesluitOmgevingsrecht/README.md) · 🟩 1 art. in Lean · APV 2 art. · 7 formele verwijzingen
+    - ↩ Wet milieubeheer
+  - [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024](wetgeving/CollectieveFestiviteitenNissewaard/README.md) · 🟩 4 art. in Lean · APV 2 art. · 7 formele verwijzingen
+    - ↩ APV Nissewaard, bijlage 1
+  - [Besluit geluidhinder](wetgeving/BesluitGeluidhinder/README.md) · 🟩 3 art. in Lean · APV 1 art. · 7 formele verwijzingen
+    - ↩ Wet geluidhinder
+  - [Besluit uitvoering Wet arbeid vreemdelingen 2022](wetgeving/BesluitUitvoeringWav2022/README.md) · 🟩 5 art. in Lean · APV 1 art. · 7 formele verwijzingen
+    - ↩ Vreemdelingenwet 2000
+    - ↩ Wet arbeid vreemdelingen
+  - [Algemene wet op het binnentreden](wetgeving/AlgemeneWetOpHetBinnentreden/README.md) · 🟩 8 art. in Lean · APV 2 art. · 6 formele verwijzingen
+    - ↩ Algemene wet bestuursrecht
+  - [Regeling aanwijzing consumentenvuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md) · 🟩 2 art. in Lean · APV 1 art. · 6 formele verwijzingen
+    - ↩ Vuurwerkbesluit
+  - [Algemene plaatselijke verordening Nissewaard 2016](wetgeving/APVNissewaard2016/README.md) · 🟩 1 art. in Lean · APV 5 art. · 5 formele verwijzingen
+    - ↩ Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
+    - ↩ Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken
+    - ↩ Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024
+    - ↩ Aanwijzingsbesluit aanplakborden
+    - ↩ Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020
+    - ↩ Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening
+    - ↩ Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025
+    - ↩ Aanwijzingsbesluit Standplaatsen Nissewaard
+  - [Invoeringswet Omgevingswet](wetgeving/InvoeringswetOmgevingswet/README.md) · 🟩 2 art. in Lean · APV 2 art. · 5 formele verwijzingen
+    - ↩ Omgevingswet
+    - ↩ Wet ruimtelijke ordening
+  - [Besluit ex artikel 4, vierde lid, en artikel 5, tweede lid, der Zondagswet](wetgeving/BesluitArt4Lid4Zondagswet/README.md) · 🟩 1 art. in Lean · APV 1 art. · 5 formele verwijzingen
+    - ↩ Zondagswet
+  - [Nadere regels standplaatsen Nissewaard 2023](wetgeving/NadereRegelsStandplaatsenNissewaard/README.md) · 🟩 9 art. in Lean · APV 1 art. · 5 formele verwijzingen
+    - ↩ APV Nissewaard, bijlage 1
+    - ↩ Aanwijzingsbesluit Standplaatsen Nissewaard
+  - [Wet geluidhinder](wetgeving/WetGeluidhinder/README.md) · 🟩 1 art. in Lean · APV 1 art. · 5 formele verwijzingen
+    - ↩ Activiteitenbesluit milieubeheer
+    - ↩ Besluit geluidhinder
+  - [Wet algemene bepalingen omgevingsrecht](wetgeving/WetAlgemeneBepalingenOmgevingsrecht/README.md) · 🟩 1 art. in Lean · APV 7 art. · 4 formele verwijzingen
+    - ↩ Omgevingsbesluit
+  - [Bouwbesluit 2012](wetgeving/Bouwbesluit2012/README.md) · 🟩 2 art. in Lean · APV 4 art. · 4 formele verwijzingen
+    - ↩ Besluit bouwwerken leefomgeving
+  - [Wegenwet](wetgeving/Wegenwet/README.md) · 🟩 10 art. in Lean · APV 3 art. · 4 formele verwijzingen
+    - ↩ Wegenverkeerswet 1994
+  - [Aanwijzingsbesluit aanplakborden](wetgeving/AanplakbordenNissewaard/README.md) · 🟩 4 art. in Lean · APV 2 art. · 4 formele verwijzingen
+    - ↩ APV Nissewaard, bijlage 1
+  - [Besluit buitengewoon opsporingsambtenaar](wetgeving/BesluitBuitengewoonOpsporingsambtenaar/README.md) · 🟩 2 art. in Lean · APV 2 art. · 4 formele verwijzingen
+    - ↩ Wetboek van Strafvordering
+  - [Kamerverhuur Nissewaard: gebiedsaanwijzing, beleidsregels en nadere regels](wetgeving/KamerverhuurNissewaard/README.md) · 🟩 2 art. in Lean · APV 2 art. · 4 formele verwijzingen
+  - [Regeling geluidproduktie sportmotoren](wetgeving/RegelingGeluidproduktieSportmotoren/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
+    - ↩ Besluit geluidproduktie sportmotoren
+  - [Scheepvaartverkeerswet](wetgeving/Scheepvaartverkeerswet/README.md) · 🟩 5 art. in Lean · APV 1 art. · 4 formele verwijzingen
+    - ↩ Binnenvaartpolitiereglement
+  - [Vrijstellingenbesluit Winkeltijdenwet](wetgeving/VrijstellingenbesluitWinkeltijdenwet/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
+    - ↩ Winkeltijdenwet
+  - [Wet luchtvaart](wetgeving/WetLuchtvaart/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
+    - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md) · 🟩 4 art. in Lean
+      - ↩ Wet luchtvaart
+  - [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020](wetgeving/AfwijkendeSluitingstijdenNissewaard2020/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
+  - [Handelsregisterwet 2007](wetgeving/Handelsregisterwet2007/README.md) · 🟩 1 art. in Lean · APV 3 art. · 3 formele verwijzingen
+  - [Wet bevordering integriteitsbeoordelingen door het openbaar bestuur](wetgeving/WetBibob/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
+  - [Wet op de lijkbezorging](wetgeving/WetOpDeLijkbezorging/README.md) · 🟩 3 art. in Lean · APV 3 art. · 3 formele verwijzingen
+  - [Algemene wet inzake rijksbelastingen](wetgeving/AlgemeneWetInzakeRijksbelastingen/README.md) · 🟩 2 art. in Lean · APV 2 art. · 3 formele verwijzingen
+    - ↩ Wetboek van Strafvordering
+  - [Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening](wetgeving/ToezichthoudersNissewaard/README.md) · 🟩 0 art. in Lean · APV 2 art. · 3 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Algemene wet bestuursrecht
+  - [Wet op de economische delicten](wetgeving/WetEconomischeDelicten/README.md) · 🟩 4 art. in Lean · APV 2 art. · 3 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Omgevingswet
+  - [Verordening Winkeltijden Nissewaard 2021](wetgeving/WinkeltijdenNissewaard/README.md) · 🟩 8 art. in Lean · APV 2 art. · 3 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Winkeltijdenwet
+    - ↩ Algemene wet bestuursrecht
+    - ↩ Vrijstellingenbesluit Winkeltijdenwet
+  - [Beleid sluitingstijden openbare inrichtingen Nissewaard](wetgeving/BeleidSluitingstijdenNissewaard/README.md) · 🟩 7 art. in Lean · APV 1 art. · 3 formele verwijzingen
+    - ↩ APV Nissewaard, bijlage 1
+  - [Besluit geluidproduktie sportmotoren](wetgeving/BesluitGeluidproduktieSportmotoren/README.md) · 🟩 3 art. in Lean · APV 1 art. · 3 formele verwijzingen
+    - ↩ Besluit activiteiten leefomgeving
+    - ↩ Wegenverkeerswet 1994
+    - ↩ Reglement verkeersregels en verkeerstekens 1990
+    - ↩ Regeling geluidproduktie sportmotoren
+  - [Besluit vaststelling zomertijd](wetgeving/BesluitVaststellingZomertijd/README.md) · 🟩 2 art. in Lean · APV 1 art. · 3 formele verwijzingen
+  - [Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025](wetgeving/CameratoezichtNissewaard/README.md) · 🟩 2 art. in Lean · APV 1 art. · 3 formele verwijzingen
+    - ↩ Gemeentewet
+  - [Verordening (EG) nr. 765/2008](wetgeving/VerordeningCE/README.md) · 🟩 1 art. in Lean · APV 1 art. · 3 formele verwijzingen
+    - ↩ Verordening (EU) 2017/745 betreffende medische hulpmiddelen
+  - [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md) · 🟩 4 art. in Lean · 3 formele verwijzingen
+    - ↩ Omgevingswet
+    - ↩ Wet algemene bepalingen omgevingsrecht
+  - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3](wetgeving/UitvoeringHoofdstuk3Nissewaard/README.md) · 🟩 1 art. in Lean · APV 10 art. · 2 formele verwijzingen
+  - [Vreemdelingenbesluit 2000](wetgeving/Vreemdelingenbesluit2000/README.md) · 🟩 3 art. in Lean · APV 4 art. · 2 formele verwijzingen
+    - ↩ Vreemdelingenwet 2000
+  - [Wet arbeid vreemdelingen](wetgeving/WetArbeidVreemdelingen/README.md) · 🟩 5 art. in Lean · APV 4 art. · 2 formele verwijzingen
+    - ↩ Vreemdelingenwet 2000
+    - ↩ Besluit uitvoering Wet arbeid vreemdelingen 2022
+    - ↩ Wet op de economische delicten
+  - [Marktverordening Nissewaard 2015](wetgeving/MarktverordeningNissewaard/README.md) · 🟩 6 art. in Lean · APV 3 art. · 2 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Gemeentewet
+    - ↩ APV Nissewaard, bijlage 1
+    - ↩ Algemene termijnenwet
+  - [Aanwijzingsbesluit Standplaatsen Nissewaard](wetgeving/AanwijzingsbesluitStandplaatsenNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 2 formele verwijzingen
+  - [Regeling voertuigen](wetgeving/RegelingVoertuigen/README.md) · 🟩 1 art. in Lean · APV 2 art. · 2 formele verwijzingen
+    - ↩ Reglement verkeersregels en verkeerstekens 1990
+    - ↩ Besluit voertuigen
+  - [Wet basisregistratie personen](wetgeving/WetBasisregistratiePersonen/README.md) · 🟩 155 art. in Lean · APV 2 art. · 2 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Burgerlijk Wetboek
+    - ↩ Vreemdelingenwet 2000
+    - ↩ Algemene wet bestuursrecht
+    - ↩ Wet op de identificatieplicht
+    - ↩ Verordening (EU) 2016/679, Algemene verordening gegevensbescherming
+  - [Arbeidsomstandighedenwet](wetgeving/Arbeidsomstandighedenwet/README.md) · 🟩 2 art. in Lean · APV 1 art. · 2 formele verwijzingen
+  - [Hygiënerichtlijn voor seksbedrijven en sekswerkers](wetgeving/HygienerichtlijnSeksbedrijven/README.md) · 🟩 0 art. in Lean · APV 1 art. · 2 formele verwijzingen
+  - [Regeling optische en geluidssignalen 2009](wetgeving/RegelingOptischeEnGeluidssignalen2009/README.md) · 🟩 3 art. in Lean · APV 1 art. · 2 formele verwijzingen
+    - ↩ Reglement verkeersregels en verkeerstekens 1990
+  - [Verklaring betalingsgedrag nakoming fiscale verplichtingen](wetgeving/VerklaringBetalingsgedrag/README.md) · 🟩 0 art. in Lean · APV 1 art. · 2 formele verwijzingen
+  - [Verordening (EU) 2017/745 betreffende medische hulpmiddelen](wetgeving/VerordeningMedischeHulpmiddelen/README.md) · 🟩 1 art. in Lean · APV 1 art. · 2 formele verwijzingen
+    - ↩ Verordening (EG) nr. 765/2008
+  - [Verordening nautisch beheer Zuid-Holland 2022](wetgeving/VerordeningNautischBeheerZuidHolland2022/README.md) · 🟩 3 art. in Lean · APV 1 art. · 2 formele verwijzingen
+    - ↩ Zuid-Hollandse Omgevingsverordening
+    - ↩ Scheepvaartverkeerswet
+  - [Verordening speelautomatenhal](wetgeving/VerordeningSpeelautomatenhal/README.md) · 🟩 8 art. in Lean · APV 1 art. · 2 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Gemeentewet
+    - ↩ Wet op de kansspelen
+  - [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md) · 🟩 2 art. in Lean · APV 4 art. · 1 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Wet op de identificatieplicht
+  - [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md) · 🟩 8 art. in Lean · APV 4 art. · 1 formele verwijzingen
+    - ↩ Regeling wapens en munitie
+  - [Besluit gelijkstelling feestdagen van 8 maart 2022](wetgeving/GelijkstellingFeestdagen2022/README.md) · 🟩 1 art. in Lean · APV 2 art. · 1 formele verwijzingen
+    - ↩ Algemene termijnenwet
+  - [Wet justitiële en strafvorderlijke gegevens](wetgeving/WetJustitieleEnStrafvorderlijkeGegevens/README.md) · 🟩 3 art. in Lean · APV 2 art. · 1 formele verwijzingen
+  - [Verordening (EU) 2016/679, Algemene verordening gegevensbescherming](wetgeving/AVG/README.md) · 🟩 0 art. in Lean · APV 1 art. · 1 formele verwijzingen
+    - ↩ Burgerlijk Wetboek
+  - [Landelijk collecterooster CBF](wetgeving/CollecteroosterCBF/README.md) · 🟩 0 art. in Lean · APV 1 art. · 1 formele verwijzingen
+  - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⚪ intern · APV 20 art.
+  - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⚪ intern · APV 18 art.
   - [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md) · 🟩 0 art. in Lean · APV 13 art.
     - ↩ Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
     - ↩ Nadere regels standplaatsen Nissewaard 2023
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 4](wetgeving/APVHoofdstuk4/README.md) · ⚪ intern · APV 11 art.
-  - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3](wetgeving/UitvoeringHoofdstuk3Nissewaard/README.md) · 🟩 1 art. in Lean · APV 10 art.
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 3](wetgeving/APVHoofdstuk3/README.md) · ⚪ intern · APV 9 art.
   - [Europees Verdrag voor de Rechten van de Mens](wetgeving/EVRM/README.md) · ⚪ alleen toelichting · APV 9 art.
-  - [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md) · 🟩 11 art. in Lean · APV 9 art.
-    - ↩ Omgevingswet
-  - [Activiteitenbesluit milieubeheer](wetgeving/ActiviteitenbesluitMilieubeheer/README.md) · 🟩 11 art. in Lean · APV 6 art.
-    - ↩ Besluit omgevingsrecht
-    - ↩ Wet milieubeheer
-    - ↩ Besluit geluidhinder
-    - ↩ Wet geluidhinder
-  - [Opiumwet](wetgeving/Opiumwet/README.md) · 🟩 7 art. in Lean · APV 6 art.
-    - ↩ Gemeentewet
   - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md) · 🟩 1 art. in Lean · APV 6 art.
-  - [Algemene plaatselijke verordening Nissewaard 2016](wetgeving/APVNissewaard2016/README.md) · 🟩 1 art. in Lean · APV 5 art.
-    - ↩ Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
-    - ↩ Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025
-    - ↩ Aanwijzingsbesluit Standplaatsen Nissewaard
-    - ↩ Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024
-    - ↩ Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020
-    - ↩ Aanwijzingsbesluit aanplakborden
-    - ↩ Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken
-    - ↩ Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening
   - [APV Nissewaard, interne verwijzingen bij hoofdstuk 6](wetgeving/APVHoofdstuk6/README.md) · ⚪ intern · APV 4 art.
-  - [Dienstenwet](wetgeving/Dienstenwet/README.md) · 🟩 2 art. in Lean · APV 4 art.
-    - ↩ Dienstenrichtlijn (2006/123/EG)
   - [Internationaal Verdrag inzake burgerrechten en politieke rechten](wetgeving/IVBPR/README.md) · ⚪ alleen toelichting · APV 4 art.
-  - [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md) · 🟩 2 art. in Lean · APV 4 art.
-    - ↩ Wetboek van Strafrecht
-    - ↩ Wet op de identificatieplicht
-  - [Vreemdelingenbesluit 2000](wetgeving/Vreemdelingenbesluit2000/README.md) · 🟩 3 art. in Lean · APV 4 art.
-    - ↩ Vreemdelingenwet 2000
-  - [Wet arbeid vreemdelingen](wetgeving/WetArbeidVreemdelingen/README.md) · 🟩 5 art. in Lean · APV 4 art.
-    - ↩ Vreemdelingenwet 2000
-    - ↩ Besluit uitvoering Wet arbeid vreemdelingen 2022
-  - [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md) · 🟩 8 art. in Lean · APV 4 art.
-    - [Regeling wapens en munitie](wetgeving/RegelingWapensEnMunitie/README.md) · 🟩 2 art. in Lean · 15 formele verwijzingen
-      - ↩ Wet wapens en munitie
-  - [Bouwbesluit 2012](wetgeving/Bouwbesluit2012/README.md) · 🟩 1 art. in Lean · APV 3 art.
-    - ↩ Besluit bouwwerken leefomgeving
-  - [Handelsregisterwet 2007](wetgeving/Handelsregisterwet2007/README.md) · 🟩 1 art. in Lean · APV 3 art.
-  - [Marktverordening Nissewaard 2015](wetgeving/MarktverordeningNissewaard/README.md) · 🟩 6 art. in Lean · APV 3 art.
-    - ↩ Gemeentewet
-    - ↩ Wetboek van Strafrecht
-    - ↩ APV Nissewaard, bijlage 1
-    - ↩ Algemene termijnenwet
-  - [Wet bevordering integriteitsbeoordelingen door het openbaar bestuur](wetgeving/WetBibob/README.md) · 🟩 2 art. in Lean · APV 3 art.
-  - [Wet op de lijkbezorging](wetgeving/WetOpDeLijkbezorging/README.md) · 🟩 3 art. in Lean · APV 3 art.
   - [Woningwet](wetgeving/Woningwet/README.md) · ⚪ alleen toelichting · APV 3 art.
     - ↩ Besluit bouwwerken leefomgeving
-  - [Algemene wet inzake rijksbelastingen](wetgeving/AlgemeneWetInzakeRijksbelastingen/README.md) · 🟩 2 art. in Lean · APV 2 art.
-    - ↩ Wetboek van Strafvordering
   - [Besluit administratieve bepalingen scheepvaartverkeer](wetgeving/BesluitAdministratieveBepalingenScheepvaartverkeer/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Besluit beheer autowrakken](wetgeving/BesluitBeheerAutowrakken/README.md) · ⚪ alleen toelichting · APV 2 art.
-  - [Besluit buitengewoon opsporingsambtenaar](wetgeving/BesluitBuitengewoonOpsporingsambtenaar/README.md) · 🟩 2 art. in Lean · APV 2 art.
-    - ↩ Wetboek van Strafvordering
   - [Besluit op de lijkbezorging](wetgeving/BesluitOpDeLijkbezorging/README.md) · ⚪ alleen toelichting · APV 2 art.
     - ↩ Wet op de lijkbezorging
   - [Binnenvaartwet](wetgeving/Binnenvaartwet/README.md) · ⚪ alleen toelichting · APV 2 art.
@@ -330,78 +311,35 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Waterstaatswet 1900](wetgeving/Waterstaatswet1900/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Waterwet](wetgeving/Waterwet/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Wet beheer rijkswaterstaatswerken](wetgeving/WetBeheerRijkswaterstaatswerken/README.md) · ⚪ alleen toelichting · APV 2 art.
-  - [Wet op de economische delicten](wetgeving/WetEconomischeDelicten/README.md) · 🟩 3 art. in Lean · APV 2 art.
-    - ↩ Omgevingswet
-    - ↩ Wetboek van Strafrecht
-  - [Wet justitiële en strafvorderlijke gegevens](wetgeving/WetJustitieleEnStrafvorderlijkeGegevens/README.md) · 🟩 3 art. in Lean · APV 2 art.
   - [Wet op de openluchtrecreatie](wetgeving/WetOpDeOpenluchtrecreatie/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md) · 🟩 3 art. in Lean · APV 2 art.
     - [Besluit vervoer gevaarlijke stoffen](wetgeving/BesluitVervoerGevaarlijkeStoffen/README.md) · 🟩 1 art. in Lean
       - ↩ Vuurwerkbesluit
       - ↩ Wet vervoer gevaarlijke stoffen
-  - [Verordening Winkeltijden Nissewaard 2021](wetgeving/WinkeltijdenNissewaard/README.md) · 🟩 8 art. in Lean · APV 2 art.
-    - ↩ Gemeentewet
-    - ↩ Winkeltijdenwet
-    - ↩ Algemene wet bestuursrecht
-    - ↩ Zondagswet
-    - ↩ Vrijstellingenbesluit Winkeltijdenwet
-  - [Verordening (EU) 2016/679, Algemene verordening gegevensbescherming](wetgeving/AVG/README.md) · 🟩 0 art. in Lean · APV 1 art.
-    - ↩ Burgerlijk Wetboek
   - [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md) · 🟩 0 art. in Lean · APV 1 art.
     - ↩ Gemeentewet
   - [Aanwijzing mensenhandel](wetgeving/AanwijzingMensenhandel/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Alcoholbesluit](wetgeving/Alcoholbesluit/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Arbeidsomstandighedenwet](wetgeving/Arbeidsomstandighedenwet/README.md) · 🟩 2 art. in Lean · APV 1 art.
   - [Beheersverordening gemeentelijke begraafplaatsen Nissewaard 2016](wetgeving/BeheersverordeningBegraafplaatsenNissewaard/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Beleid sluitingstijden openbare inrichtingen Nissewaard](wetgeving/BeleidSluitingstijdenNissewaard/README.md) · 🟩 7 art. in Lean · APV 1 art.
-    - ↩ APV Nissewaard, bijlage 1
   - [Belemmeringenwet Privaatrecht](wetgeving/BelemmeringenwetPrivaatrecht/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Beoordeling van objecten langs auto(snel)wegen](wetgeving/BeoordelingObjectenLangsAutosnelwegen/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Besluit geluidproduktie sportmotoren](wetgeving/BesluitGeluidproduktieSportmotoren/README.md) · 🟩 3 art. in Lean · APV 1 art.
-    - ↩ Besluit activiteiten leefomgeving
-    - ↩ Wegenverkeerswet 1994
-    - ↩ Reglement verkeersregels en verkeerstekens 1990
-    - ↩ Regeling geluidproduktie sportmotoren
   - [Besluit glastuinbouw](wetgeving/BesluitGlastuinbouw/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Besluit landbouw milieubeheer](wetgeving/BesluitLandbouwMilieubeheer/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Besluit voertuigen](wetgeving/BesluitVoertuigen/README.md) · 🟩 3 art. in Lean · APV 1 art.
   - [Boswet](wetgeving/Boswet/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Bouwverordening gemeente Nissewaard 2016](wetgeving/BouwverordeningNissewaard/README.md) · ⚪ alleen toelichting · APV 1 art.
     - ↩ Omgevingswet
-  - [Landelijk collecterooster CBF](wetgeving/CollecteroosterCBF/README.md) · 🟩 0 art. in Lean · APV 1 art.
   - [Besluit brandveilig gebruik bouwwerken](wetgeving/Gebruiksbesluit/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Huisvestingswet en opvolgend huisvestingsrecht](wetgeving/Huisvestingswet/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Hygiënerichtlijn voor seksbedrijven en sekswerkers](wetgeving/HygienerichtlijnSeksbedrijven/README.md) · 🟩 0 art. in Lean · APV 1 art.
   - [Model-bouwverordening VNG](wetgeving/ModelBouwverordeningVNG/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Nadere regels plaatsing voorwerpen op of aan de openbare plaats](wetgeving/NadereRegelsOpenbarePlaats/README.md) · 🟩 2 art. in Lean · APV 1 art.
   - [Natuurbeschermingswet 1998](wetgeving/Natuurbeschermingswet1998/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Regeling optische en geluidssignalen 2009](wetgeving/RegelingOptischeEnGeluidssignalen2009/README.md) · 🟩 3 art. in Lean · APV 1 art.
-    - ↩ Reglement verkeersregels en verkeerstekens 1990
-  - [Regeling voertuigen](wetgeving/RegelingVoertuigen/README.md) · ⚪ alleen toelichting · APV 1 art.
-    - ↩ Besluit voertuigen
   - [Richtlijn 2000/53/EG betreffende autowrakken](wetgeving/RichtlijnAutowrakken/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [NSVV Richtlijn Lichthinder](wetgeving/RichtlijnLichthinder/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Uitvoeringsbesluit gemeentelijke begraafplaatsen Nissewaard](wetgeving/UitvoeringsbesluitBegraafplaatsenNissewaard/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Veiligheidsbesluit Elektrische Schrikdraden](wetgeving/VeiligheidsbesluitElektrischeSchrikdraden/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Verklaring betalingsgedrag nakoming fiscale verplichtingen](wetgeving/VerklaringBetalingsgedrag/README.md) · 🟩 0 art. in Lean · APV 1 art.
-  - [Verordening (EU) 2017/745 betreffende medische hulpmiddelen](wetgeving/VerordeningMedischeHulpmiddelen/README.md) · 🟩 1 art. in Lean · APV 1 art.
-    - ↩ Verordening (EG) nr. 765/2008
-  - [Verordening nautisch beheer Zuid-Holland 2022](wetgeving/VerordeningNautischBeheerZuidHolland2022/README.md) · 🟩 3 art. in Lean · APV 1 art.
-    - ↩ Zuid-Hollandse Omgevingsverordening
-    - ↩ Scheepvaartverkeerswet
-  - [Verordening speelautomatenhal](wetgeving/VerordeningSpeelautomatenhal/README.md) · 🟩 8 art. in Lean · APV 1 art.
-    - ↩ Gemeentewet
-    - ↩ Wetboek van Strafrecht
-    - ↩ Wet op de kansspelen
   - [Vuurwerkbesluit Wet milieugevaarlijke stoffen](wetgeving/VuurwerkbesluitWetMilieugevaarlijkeStoffen/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Warenwetbesluit speelgoed en opvolgend Warenwetbesluit speelgoed 2011](wetgeving/WarenwetbesluitSpeelgoed/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Wet basisregistratie personen](wetgeving/WetBasisregistratiePersonen/README.md) · 🟩 155 art. in Lean · APV 1 art.
-    - ↩ Gemeentewet
-    - ↩ Vreemdelingenwet 2000
-    - ↩ Algemene wet bestuursrecht
-    - ↩ Wet op de identificatieplicht
-    - ↩ Burgerlijk Wetboek
-    - ↩ Verordening (EU) 2016/679, Algemene verordening gegevensbescherming
   - [Wet natuurbescherming](wetgeving/WetNatuurbescherming/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Wet op Woonwagens en Woonschepen](wetgeving/WetOpWoonwagensEnWoonschepen/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Wet politiegegevens](wetgeving/WetPolitiegegevens/README.md) · ⚪ alleen toelichting · APV 1 art.
@@ -420,99 +358,651 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 
 | Van | Artikel | Naar | Artikel | Voorbeeld |
 |---|---|---|---|---|
-| APV | – | AlgemeneTermijnenwet | – | `Apv.H4.Kalender.feestdagen` |
-| APV | – | AlgemeneTermijnenwet | 3 | `Apv.H4.Kalender.werkdag` |
-| APV | – | AlgemeneWetBestuursrecht | – | `Apv.H5.FictieveBeschikking.beschikking` |
-| APV | – | AlgemeneWetBestuursrecht | 4:20b | `Apv.H5.FictieveBeschikking.beschikking` |
+| APV | – | APVBijlage1 | – | `Apv.H1.Plaats.noConfusionType` |
+| APV | – | APVNissewaard2016 | – | `Apv.H6.bepalingGeldt` |
+| APV | – | AanplakbordenNissewaard | – | `Apv.H2.Bordgebruik.mk._flat_ctor` |
+| APV | – | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.Meetlocatie.gevelGebouw.inj` |
+| APV | – | AlgemeneTermijnenwet | – | `Apv.H2.werkdagenVooraf._unsafe_rec` |
+| APV | – | AlgemeneWetBestuursrecht | – | `Apv.H5.voorbeeldTeLaatBeslist` |
+| APV | – | AlgemeneWetInzakeRijksbelastingen | 76 | `Apv.H3.Transactiegrond.bestaat` |
+| APV | – | Arbeidsomstandighedenwet | – | `Apv.H3.voorbeeldBedrijfsplan` |
+| APV | – | BesluitActiviteitenLeefomgeving | – | `Apv.H5.planVoorzietOpWater` |
+| APV | – | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H5.planVoorzietOpWater` |
+| APV | – | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | – | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | – | BesluitArt4Lid4Zondagswet | 4 | `Apv.H4.voorbeeldStraatmuziek` |
+| APV | – | BesluitBouwwerkenLeefomgeving | – | `Apv.H5.voorbeeldWoonboot` |
+| APV | – | BesluitBuitengewoonOpsporingsambtenaar | – | `Apv.H6.Persoon.boa._default` |
+| APV | – | BesluitBuitengewoonOpsporingsambtenaar | 2 | `Apv.H6.Persoon.belastMetOpsporing` |
+| APV | – | BesluitGeluidhinder | – | `Apv.H4.Meetlocatie.recOn` |
+| APV | – | BesluitOmgevingsrecht | – | `Apv.H4.voorbeeldLogies` |
+| APV | – | Binnenvaartpolitiereglement | – | `Apv.H5.Vaarwater` |
+| APV | – | BurgerlijkWetboek | – | `Apv.H1.Zeggenschap.recOn` |
+| APV | – | BurgerlijkWetboek | 3:3 | `Apv.H3.rechthebbendeOpOnroerendeZaak` |
+| APV | – | CollectieveFestiviteitenNissewaard | – | `Apv.H4.aanwijzingGeluid` |
+| APV | – | Dienstenrichtlijn | – | `Apv.H1.LexSilentio.activiteit` |
+| APV | – | Dienstenwet | – | `Apv.H1.LexSilentio.artikel` |
+| APV | – | Dienstenwet | 2 | `Apv.H1.LexSilentio.geldt` |
+| APV | – | Dienstenwet | 28 | `Apv.H1.LexSilentio.geldt` |
 | APV | – | Gemeentewet | – | `Apv.Bestuursorgaan.vanGemeentewet` |
+| APV | – | Gemeentewet | 174 | `Apv.H3.voorbeeldVergunning` |
+| APV | – | Gemeentewet | 174a | `Apv.H2.omvat174a.match_1.congr_eq_2` |
 | APV | – | Grondwet | 6 | `Apv.H1.Plaats.noConfusionType` |
 | APV | – | Grondwet | 7 | `Apv.H1.Aanprijzing.alsUiting.eq_1` |
-| APV | – | Omgevingswet | – | `Apv.H1.Bouwsel.vanOmgevingswet` |
-| APV | – | Omgevingswet | 1:1 | `Apv.H1.Bouwsel.vanOmgevingswet` |
+| APV | – | Handelsregisterwet2007 | – | `Apv.H3.voorbeeldEscortAanvraag` |
+| APV | – | HondenlosloopgebiedenNissewaard | – | `Apv.H2.Hondsituatie.casesOn` |
+| APV | – | HygienerichtlijnSeksbedrijven | – | `Apv.H3.voorbeeldBedrijfsplan` |
+| APV | – | InvoeringsbesluitOmgevingswet | – | `Apv.H5.planVoorzietOpWater` |
+| APV | – | MarktverordeningNissewaard | – | `Apv.H5.Collegemarkt.ingesteld.match_1` |
+| APV | – | OmgevingsplanNissewaard | – | `Apv.H5.voorbeeldPlan` |
+| APV | – | Omgevingswet | – | `Apv.H1.Bouwsel.mk` |
+| APV | – | Omgevingswet | 4:1 | `Apv.H5.planVoorzietOpWater` |
+| APV | – | Opiumwet | – | `Apv.H2.erfVan.match_1` |
+| APV | – | Opiumwet | 13 | `Apv.H3.Feit.misdrijf` |
+| APV | – | Opiumwet | 13b | `Apv.H2.voorbeeldSluiting13b` |
+| APV | – | Politiewet2012 | – | `Apv.H6.Persoon.aanstelling.match_1.congr_eq_1` |
 | APV | – | RVV1990 | – | `Apv.H1.Vervoermiddel.mk` |
 | APV | – | RVV1990 | 1 | `Apv.H1.Vervoermiddel.rvvVoertuig` |
+| APV | – | ToezichthoudersNissewaard | – | `Apv.H6.Aanwijzing.ctorElim` |
+| APV | – | UitvoeringHoofdstuk3Nissewaard | – | `Apv.H3.voorbeeldVergunning` |
+| APV | – | VerklaringBetalingsgedrag | – | `Apv.H3.voorbeeldStukken` |
+| APV | – | VerordeningCE | – | `Apv.H3.voorbeeldCondoom` |
+| APV | – | VerordeningMedischeHulpmiddelen | – | `Apv.H3.voorbeeldCondoom` |
+| APV | – | Vreemdelingenwet2000 | – | `Apv.H3.instReprWerkzame.repr` |
+| APV | – | Vreemdelingenwet2000 | 108 | `Apv.H3.Feit.genoemdInOnderI` |
+| APV | – | Vuurwerkbesluit | – | `Apv.H4.Vuurwerkfeiten.mk.inj` |
+| APV | – | Vuurwerkbesluit | 1:1 | `Apv.H4.Vuurwerkfeiten.mk.inj` |
+| APV | – | WaterschapsverordeningHollandseDelta | – | `Apv.Beperkingengebiedactiviteit.regelsWaterstaatswerk_zorgplicht` |
+| APV | – | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | – | WaterschapsverordeningHollandseDelta | 1:8 | `Apv.Beperkingengebiedactiviteit.waterschapsregels` |
+| APV | – | WaterschapsverordeningHollandseDelta | 2:125 | `Apv.Beperkingengebiedactiviteit.regelsWaterstaatswerk_zorgplicht` |
+| APV | – | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
 | APV | – | Wegenverkeerswet1994 | – | `Apv.H1.Plaats.noConfusionType` |
-| APV | – | WetboekVanStrafrecht | – | `Apv.H6.Strafmaximum.alsSr` |
+| APV | – | Wegenverkeerswet1994 | 1 | `Apv.H5.Natuurvervoer.geluidsbron` |
+| APV | – | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.H6.lokaleActiviteit` |
+| APV | – | WetEconomischeDelicten | – | `Apv.H3.instDecidableEqFeit.decEq._proof_19` |
+| APV | – | WetGeluidhinder | – | `Apv.H4.Binnenruimte._sizeOf_1` |
+| APV | – | WetMilieubeheer | – | `Apv.H4.voorbeeldLogies` |
+| APV | – | WetMilieubeheer | 1:1 | `Apv.H4.buitenInrichting` |
+| APV | – | WetOpDeIdentificatieplicht | – | `Apv.H3.voorbeeldStukken` |
+| APV | – | WetOpenbareManifestaties | – | `Apv.H4.voorbeeldStraatmuziek` |
+| APV | – | WetRuimtelijkeOrdening | – | `Apv.H5.voorbeeldPlan` |
+| APV | – | WetboekVanStrafrecht | – | `Apv.H3.instDecidableEqFeit.decEq._proof_1` |
 | APV | – | WetboekVanStrafrecht | 23 | `Apv.H6.boetecategorieen2024` |
+| APV | – | WetboekVanStrafvordering | – | `Apv.H3.instDecidableEqAfdoening.decEq._proof_12` |
+| APV | – | WetboekVanStrafvordering | 141 | `Apv.H6.Persoon.aanstelling.match_1.congr_eq_1` |
+| APV | – | WetboekVanStrafvordering | 257a | `Apv.H3.Afdoening.hoofdstraffen._sparseCasesOn_1` |
+| APV | – | WetboekVanStrafvordering | 6:6 | `Apv.H3.instDecidableEqAfdoening.decEq._proof_12` |
+| APV | – | WinkeltijdenNissewaard | – | `Apv.H2.Winkel` |
+| APV | – | Winkeltijdenwet | – | `Apv.H5.instDecidableEqBezorging.decEq` |
+| APV | – | ZuidHollandseOmgevingsverordening | – | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | – | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | – | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | – | ZuidHollandseOmgevingsverordening | 3:179 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
+| APV | 1:1 | APVBijlage1 | – | `Apv.H1.art1_1_weg_en_openbarePlaats_onafhankelijk` |
+| APV | 1:1 | APVBijlage1 | 1:1 | `Apv.H1.instDecidablePredPlaatsArt1_1_bebouwdeKom` |
+| APV | 1:1 | BesluitBouwwerkenLeefomgeving | – | `Apv.H1.art1_1_gebouw_is_bouwwerk` |
+| APV | 1:1 | BurgerlijkWetboek | – | `Apv.H1.instDecidableArt1_1_rechthebbendeOfDecidableEq` |
 | APV | 1:1 | Grondwet | 6 | `Apv.H1.art1_1_grondwet_uitzondering_openbarePlaats` |
 | APV | 1:1 | Grondwet | 7 | `Apv.H1.art1_1_handelsreclame_grondwet7_lid4` |
-| APV | 1:1 | Omgevingswet | 1:1 | `Apv.H1.art1_1_Beperkingengebiedactiviteit.vanOmgevingswet` |
-| APV | 1:1 | Omgevingswet | 5:8 | `Apv.H1.art1_1_BevoegdGezag.voorEenActiviteit` |
+| APV | 1:1 | Omgevingsbesluit | 4:1 | `Apv.H1.art1_1_bevoegdGezag` |
+| APV | 1:1 | Omgevingswet | – | `Apv.H1.art1_1_bevoegdGezag` |
+| APV | 1:1 | Omgevingswet | 1:1 | `Apv.H1.art1_1_beperkingengebiedactiviteit` |
 | APV | 1:1 | RVV1990 | – | `Apv.H1.art1_1_bromfiets` |
 | APV | 1:1 | RVV1990 | 1 | `Apv.H1.art1_1_bromfiets` |
 | APV | 1:1 | Wegenverkeerswet1994 | – | `Apv.H1.art1_1_weg_en_openbarePlaats_onafhankelijk` |
 | APV | 1:1 | Wegenverkeerswet1994 | 1 | `Apv.H1.art1_1_bromfiets` |
 | APV | 1:1 | WetOpenbareManifestaties | 1 | `Apv.H1.instDecidablePredPlaatsArt1_1_openbarePlaats` |
+| APV | 1:1 | ZuidHollandseOmgevingsverordening | – | `_private.ApvNissewaard.H5.Crossterreinen.0.Wetgeving.ZuidHollandseOmgevingsverordening.art1_1_toestel.match_1.eq_1` |
+| APV | 1:1 | ZuidHollandseOmgevingsverordening | 1:1 | `_private.ApvNissewaard.H5.Crossterreinen.0.Wetgeving.ZuidHollandseOmgevingsverordening.art1_1_toestel.match_1.eq_1` |
 | APV | 1:2 | AlgemeneTermijnenwet | – | `Apv.H1.art1_2_atw` |
 | APV | 1:2 | AlgemeneTermijnenwet | 4 | `Apv.H1.art1_2_atw` |
 | APV | 1:2 | AlgemeneWetBestuursrecht | – | `Apv.H1.art1_2_beschikkingVanRechtswege` |
 | APV | 1:2 | AlgemeneWetBestuursrecht | 4:15 | `Apv.H1.art1_2_uitersteBeslisdatumMetOpschorting` |
 | APV | 1:2 | AlgemeneWetBestuursrecht | 4:20b | `Apv.H1.art1_2_beschikkingVanRechtswege` |
 | APV | 1:2 | Gemeentewet | 145 | `Apv.H1.art1_2_atw` |
+| APV | 1:2 | NadereRegelsStandplaatsenNissewaard | 8 | `Apv.H1.art1_2_uitzondering_als_art1_4_5_6` |
+| APV | 1:5 | NadereRegelsStandplaatsenNissewaard | 8 | `Apv.H1.art1_5_andersBepaald` |
+| APV | 1:8 | Vreemdelingenbesluit2000 | – | `Apv.H1.art1_8_niet_uitputtend_vreemdelingenbesluit` |
+| APV | 1:8 | Vreemdelingenbesluit2000 | 8:3 | `Apv.H1.art1_8_niet_uitputtend_vreemdelingenbesluit` |
+| APV | 1:8 | Vreemdelingenwet2000 | – | `Apv.H1.art1_8_niet_uitputtend_vreemdelingenbesluit` |
+| APV | 2:1 | Politiewet2012 | – | `Apv.H2.art2_1_lid2_bevelPlicht` |
+| APV | 2:1 | Politiewet2012 | 2 | `Apv.H2.art2_1_lid2_bevelPlicht` |
+| APV | 2:1 | WetOpenbareManifestaties | – | `Apv.H2.Art2_1_Situatie.noConfusion` |
+| APV | 2:10 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | Dienstenwet | – | `Apv.H2.art2_10_lid8_voorwerpen` |
 | APV | 2:10 | Gemeentewet | – | `Apv.H2.art2_10_lid7_volgt_art174` |
 | APV | 2:10 | Gemeentewet | 160 | `Apv.H2.art2_10_lid7_volgt_art160` |
 | APV | 2:10 | Gemeentewet | 174 | `Apv.H2.art2_10_lid7_volgt_art174` |
-| APV | 2:11 | WetboekVanStrafrecht | – | `Apv.H2.art2_11_verboden` |
+| APV | 2:10 | Omgevingsbesluit | 2:1a | `Apv.H2.art2_10_lid8_regeling` |
+| APV | 2:10 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.H2.art2_10_lid8_voorwerpen` |
+| APV | 2:10 | WetOpDeKansspelen | – | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | WetOpenbareManifestaties | – | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:10 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
+| APV | 2:11 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:11 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:11 | Telecommunicatiewet | – | `Apv.H2.Art2_11_Situatie.casesOn` |
+| APV | 2:11 | Telecommunicatiewet | 5:4 | `Apv.H2.art2_11_lid3_uitgezonderd` |
+| APV | 2:11 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:11 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:11 | Wegenverkeerswet1994 | 5 | `Apv.H2.Art2_11_Situatie.casesOn` |
+| APV | 2:11 | Wegenwet | – | `Apv.H2.Art2_11_Situatie.casesOn` |
+| APV | 2:11 | Wegenwet | 14 | `Apv.H2.art2_11_lid3_uitgezonderd` |
+| APV | 2:11 | WetboekVanStrafrecht | – | `Apv.H2.Art2_11_Situatie.casesOn` |
+| APV | 2:11 | WetboekVanStrafrecht | 157 | `Apv.H2.Art2_11_Situatie.sr._default` |
+| APV | 2:11 | WetboekVanStrafrecht | 424 | `Apv.H2.Art2_11_Situatie.sr._default` |
+| APV | 2:11 | WetboekVanStrafrecht | 426 | `Apv.H2.Art2_11_Situatie.sr._default` |
+| APV | 2:11 | WetboekVanStrafrecht | 427 | `Apv.H2.Art2_11_Situatie.sr._default` |
+| APV | 2:11 | WetboekVanStrafrecht | 429 | `Apv.H2.Art2_11_Situatie.sr._default` |
+| APV | 2:11 | WetboekVanStrafrecht | 431 | `Apv.H2.Art2_11_Situatie.sr._default` |
+| APV | 2:11 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:11 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:14 | InvoeringsbesluitOmgevingswet | – | `Apv.H2.art2_14_lid1_nageleefd` |
+| APV | 2:14 | Omgevingswet | – | `Apv.H2.art2_14_lid1_nageleefd` |
+| APV | 2:17 | ActiviteitenbesluitMilieubeheer | – | `_private.ApvNissewaard.H4.Festiviteiten.0.Wetgeving.ActiviteitenbesluitMilieubeheer.art2_17_waarde.match_6.congr_eq_2._sparseCasesOn_1` |
 | APV | 2:17 | WetboekVanStrafrecht | 427 | `Apv.H2.art2_17_overtreding.eq_1` |
-| APV | 2:19 | Wegenverkeerswet1994 | – | `Apv.H2.art2_19_lid3_art5_gaatVoor` |
 | APV | 2:19 | Wegenverkeerswet1994 | 1 | `Apv.H2.art2_19_lid3_art5_gaatVoor` |
-| APV | 2:19 | Wegenverkeerswet1994 | 5 | `Apv.H2.art2_19_lid3_metArt5` |
-| APV | 2:23 | WetboekVanStrafrecht | – | `Apv.H2.art2_23_verboden.eq_1` |
-| APV | 2:23 | WetboekVanStrafrecht | 427 | `Apv.H2.art2_23_wijkt_voor_427_onder6` |
-| APV | 2:3 | WetOpenbareManifestaties | – | `Apv.H2.art2_3_lid1_kennisgevingVereist` |
+| APV | 2:19 | Wegenverkeerswet1994 | 5 | `Apv.H2.Art2_19_Situatie.hinderVoorHetVerkeer` |
+| APV | 2:21 | BurgerlijkWetboek | – | `Apv.H2.art2_21_gedoogplicht` |
+| APV | 2:21 | Omgevingswet | – | `Apv.H2.art2_21_gedoogplicht` |
+| APV | 2:21 | Omgevingswet | 10 | `Apv.H2.art2_21_gedoogplicht` |
+| APV | 2:21 | Omgevingswet | 10:2 | `Apv.H2.art2_21_gedoogplicht` |
+| APV | 2:23 | VerordeningNautischBeheerZuidHolland2022 | – | `Apv.H2.Art2_23_Gedraging.nautisch` |
+| APV | 2:23 | VerordeningNautischBeheerZuidHolland2022 | 6 | `Apv.H2.art2_23_lid2_alleenSr` |
+| APV | 2:23 | WetboekVanStrafrecht | – | `Apv.H2.instReprArt2_23_Situatie.repr` |
+| APV | 2:23 | WetboekVanStrafrecht | 157 | `Apv.H2.Art2_23_Situatie.sr._default` |
+| APV | 2:23 | WetboekVanStrafrecht | 424 | `Apv.H2.Art2_23_Situatie.sr._default` |
+| APV | 2:23 | WetboekVanStrafrecht | 426 | `Apv.H2.Art2_23_Situatie.sr._default` |
+| APV | 2:23 | WetboekVanStrafrecht | 427 | `Apv.H2.Art2_23_Situatie.sr._default` |
+| APV | 2:23 | WetboekVanStrafrecht | 429 | `Apv.H2.Art2_23_Situatie.sr._default` |
+| APV | 2:23 | WetboekVanStrafrecht | 431 | `Apv.H2.Art2_23_Situatie.sr._default` |
+| APV | 2:23 | ZuidHollandseOmgevingsverordening | – | `Apv.H2.instReprArt2_23_Situatie.repr` |
+| APV | 2:23 | ZuidHollandseOmgevingsverordening | 15:1 | `Apv.H2.art2_23_lid2_alleenSr` |
+| APV | 2:23 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.instReprArt2_23_Situatie.repr` |
+| APV | 2:24 | WetOpDeKansspelen | – | `Apv.H2.Art2_24_Activiteit.noConfusion` |
+| APV | 2:24 | WetOpDeKansspelen | 1 | `Apv.H2.art2_24_lid1_uitgezonderdZonderC` |
+| APV | 2:24 | WetOpenbareManifestaties | – | `Apv.H2.Art2_24_Activiteit.noConfusion` |
+| APV | 2:25 | AlgemeneTermijnenwet | – | `Apv.H2.art2_25_lid3_uitersteVerbodsdag.eq_1` |
+| APV | 2:25 | AlgemeneTermijnenwet | 1:2 | `Apv.H2.art2_25_lid3_uitersteVerbodsdag.eq_1` |
+| APV | 2:25 | AlgemeneTermijnenwet | 4 | `Apv.H2.art2_25_lid6_beslissing_tijdig` |
+| APV | 2:25 | Dienstenwet | – | `Apv.H2.art2_25_lid9_lexSilentioPositivo` |
+| APV | 2:28 | Dienstenwet | – | `Apv.H2.art2_28_lid4_lexSilentioPositivo` |
+| APV | 2:28 | Winkeltijdenwet | – | `Apv.H2.Art2_28_Locatie.winkel.sizeOf_spec` |
+| APV | 2:28a | BurgerlijkWetboek | – | `Apv.H2.Art2_28a_Aanvraag.recht` |
+| APV | 2:28a | Handelsregisterwet2007 | – | `Apv.H2.art2_28a_lid2_volledig` |
+| APV | 2:28a | Vreemdelingenwet2000 | – | `Apv.H2.instDecidableEqArt2_28a_Persoon.decEq` |
+| APV | 2:28a | WetArbeidVreemdelingen | – | `Apv.H2.instDecidableEqArt2_28a_Persoon.decEq` |
+| APV | 2:28a | WetJustitieleEnStrafvorderlijkeGegevens | – | `Apv.H2.instDecidableEqArt2_28a_Persoon.decEq` |
+| APV | 2:28a | WetOpDeIdentificatieplicht | – | `Apv.H2.Art2_28a_Persoon.identiteitsdocument` |
+| APV | 2:28a | WetOpDeIdentificatieplicht | 1 | `Apv.H2.Art2_28a_Persoon.a` |
+| APV | 2:28b | BesluitUitvoeringWav2022 | – | `Apv.H2.Art2_28b_Werkende.arbeid._default` |
+| APV | 2:28b | OmgevingsplanNissewaard | – | `Apv.H2.art2_28b_lid1_moetWeigeren` |
+| APV | 2:28b | Opiumwet | – | `Apv.H2.Art2_28b_Sluiting.noConfusionType` |
+| APV | 2:28b | Vreemdelingenwet2000 | – | `Apv.H2.Art2_28b_Werkende.mk.inj` |
+| APV | 2:28b | WetArbeidVreemdelingen | – | `Apv.H2.Art2_28b_Werkende.mk.inj` |
+| APV | 2:28d | BurgerlijkWetboek | – | `Apv.H2.Art2_28d_Persoon.mk` |
+| APV | 2:28f | OmgevingsplanNissewaard | – | `Apv.H2.art2_28f_consistent_met_2_28b` |
+| APV | 2:28g | AlgemeneTermijnenwet | – | `Apv.H2.art2_28g_lid1_tijdigGemeld` |
+| APV | 2:28g | OmgevingsplanNissewaard | – | `Apv.H2.art2_28g_lid2_moetVerstrekken` |
+| APV | 2:28h | WetMilieubeheer | – | `Apv.H2.Art2_28h_Feit.casesOn` |
+| APV | 2:28i | AlgemeneTermijnenwet | – | `Apv.H2.art2_28i_lid1_tijdig` |
+| APV | 2:29 | BeleidSluitingstijdenNissewaard | – | `Apv.H2.art2_29_lid4_binnenBeleid` |
+| APV | 2:29 | BeleidSluitingstijdenNissewaard | 10 | `Apv.H2.art2_29_lid4_nageleefd` |
+| APV | 2:29 | BeleidSluitingstijdenNissewaard | 4 | `Apv.H2.art2_29_lid4_binnenBeleid` |
+| APV | 2:29 | BesluitVaststellingZomertijd | – | `Apv.H2.art2_29_lid8_duur.match_1` |
+| APV | 2:29 | BesluitVaststellingZomertijd | 1 | `Apv.H2.art2_29_lid8_duur.eq_1` |
+| APV | 2:29 | BesluitVaststellingZomertijd | 2 | `Apv.H2.art2_29_lid8_duur.eq_1` |
+| APV | 2:29 | Dienstenwet | – | `Apv.H2.art2_29_lid10_lexSilentioPositivo` |
+| APV | 2:29 | Opiumwet | 13b | `Apv.H2.Art2_29_Inrichting.opium` |
+| APV | 2:29 | VrijstellingenbesluitWinkeltijdenwet | 2:9 | `Apv.H2.art2_29_lid7_vrijgesteldeWinkel` |
+| APV | 2:29 | WetMilieubeheer | – | `Apv.H2.art2_29_lid9_lezingen_verschillen` |
+| APV | 2:29 | WetMilieubeheer | 1:1 | `Apv.H2.art2_29_lid9_geenAfvalstof` |
+| APV | 2:29 | WinkeltijdenNissewaard | – | `Apv.H2.Art2_29_Inrichting._sizeOf_1` |
+| APV | 2:3 | AlgemeneTermijnenwet | – | `Apv.H2.art2_3_lid4_bijzonder` |
+| APV | 2:3 | WetOpenbareManifestaties | – | `Apv.H2.Art2_3_Situatie.mk.inj` |
 | APV | 2:3 | WetOpenbareManifestaties | 3 | `Apv.H2.art2_3_lid1_kennisgevingVereist` |
 | APV | 2:3 | WetOpenbareManifestaties | 4 | `Apv.H2.art2_3_lid1_kennisgevingVereist` |
-| APV | 2:32 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_32_alleenAangewezen` |
+| APV | 2:30 | AfwijkendeSluitingstijdenNissewaard2020 | – | `Apv.H2.art2_30_kan_verruimen` |
+| APV | 2:30 | AfwijkendeSluitingstijdenNissewaard2020 | 1 | `Apv.H2.art2_30_nieuwjaarEnKoningsnacht` |
+| APV | 2:30 | Opiumwet | 13b | `Apv.H2.art2_30_kan_verruimen` |
+| APV | 2:31 | Opiumwet | 13b | `Apv.H2.art2_31_b_personeel_niet_bij_2_30` |
+| APV | 2:32 | UitvoeringsbesluitArt437 | 437 | `Apv.H2.Art2_32_Handel.mk` |
+| APV | 2:32 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_32_overtreding` |
 | APV | 2:33 | Gemeentewet | – | `Apv.H2.art2_33_volgt_art174` |
 | APV | 2:33 | Gemeentewet | 174 | `Apv.H2.art2_33_bevoegd.eq_1` |
-| APV | 2:41 | Gemeentewet | 174a | `Apv.H2.art2_41_lid1_verboden.eq_1` |
+| APV | 2:34a | Alcoholwet | – | `Apv.H2.Art2_34a_Zaak.ctorElim` |
+| APV | 2:34a | Alcoholwet | 1 | `Apv.H2.art2_34a_betekenis` |
+| APV | 2:34b | Alcoholwet | – | `Apv.H2.art2_34b_soort` |
+| APV | 2:34b | Alcoholwet | 1 | `Apv.H2.art2_34b_soort` |
+| APV | 2:34b | Alcoholwet | 4 | `Apv.H2.Art2_34b_Ontheffing.geldtOp` |
+| APV | 2:34b | Gemeentewet | – | `Apv.H2.Art2_34b_Ontheffing.geldtOp` |
+| APV | 2:34c | Alcoholwet | – | `Apv.H2.art2_34c_magNogVerstrekken` |
+| APV | 2:34c | Alcoholwet | 1 | `Apv.H2.art2_34c_magNogVerstrekken` |
+| APV | 2:34c | Alcoholwet | 3 | `Apv.H2.art2_34c_kanBeperken` |
+| APV | 2:36 | AlgemeneTermijnenwet | – | `Apv.H2.instDecidableArt2_36_nageleefd` |
+| APV | 2:37a | BesluitBouwwerkenLeefomgeving | – | `Apv.H2.art2_37a_voorbeeld` |
+| APV | 2:37a | Bouwbesluit2012 | – | `Apv.H2.Art2_37a_Pand.noConfusion` |
+| APV | 2:37a | Bouwbesluit2012 | 1:1 | `Apv.H2.art2_37a_kamerverhuurbedrijf` |
+| APV | 2:37b | BurgerlijkWetboek | – | `Apv.H2.Art2_37b_EigenWoning.volledigEigenaar` |
+| APV | 2:37b | Dienstenwet | – | `Apv.H2.art2_37b_lid5_lexSilentioPositivo` |
+| APV | 2:37b | KamerverhuurNissewaard | – | `Apv.H2.instDecidableArt2_37b_verboden` |
+| APV | 2:37b | KamerverhuurNissewaard | 1 | `Apv.H2.art2_37b_lid2_nageleefd` |
+| APV | 2:37b | KamerverhuurNissewaard | 3 | `Apv.H2.art2_37b_lid3_moetWeigeren` |
+| APV | 2:37b | OmgevingsplanNissewaard | – | `Apv.H2.art2_37b_lid3_moetWeigeren` |
+| APV | 2:37b | WetBasisregistratiePersonen | – | `Apv.H2.Art2_37b_EigenWoning.persoonslijst` |
+| APV | 2:37b | WetBasisregistratiePersonen | 1:1 | `Apv.H2.Art2_37b_EigenWoning.ingeschreven` |
+| APV | 2:37d | AlgemeneTermijnenwet | – | `Apv.H2.instDecidableArt2_37d_nageleefd` |
+| APV | 2:37d | KamerverhuurNissewaard | – | `Apv.H2.art2_37d_besluitII_vlakVoorEinde._proof_1_1` |
+| APV | 2:38a | WetOpDeKansspelen | – | `Apv.H2.instDecidableEqArt2_38a_2_Begrip.decEq._proof_6` |
+| APV | 2:38a | WetOpDeKansspelen | 30 | `Apv.H2.art2_38a_2_lid2_betekenis.eq_1` |
+| APV | 2:39 | Dienstenwet | – | `Apv.H2.art2_39_lid4_lexSilentioPositivo` |
+| APV | 2:39 | OmgevingsplanNissewaard | – | `Apv.H2.art2_39_lid3_moetWeigeren` |
+| APV | 2:39 | VerordeningSpeelautomatenhal | – | `Apv.H2.art2_39_verboden` |
+| APV | 2:39 | VerordeningSpeelautomatenhal | 4 | `Apv.H2.art2_39_verboden` |
+| APV | 2:39 | WetOpDeKansspelen | – | `Apv.H2.art2_39_verboden` |
+| APV | 2:40 | WetOpDeKansspelen | – | `Apv.H2.art2_40_volgt_art30c` |
+| APV | 2:40 | WetOpDeKansspelen | 30 | `Apv.H2.art2_40_volgt_art30c` |
+| APV | 2:40 | WetOpDeKansspelen | 30c | `Apv.H2.art2_40_volgt_art30c` |
+| APV | 2:41 | Gemeentewet | 174a | `Apv.H2.art2_41_lid1_nietPubliek` |
+| APV | 2:41 | Opiumwet | – | `Apv.H2.art2_41_lid1_nietPubliek` |
+| APV | 2:41 | Opiumwet | 13b | `Apv.H2.art2_41_lid2_gesloten` |
+| APV | 2:42 | AanplakbordenNissewaard | 1 | `Apv.H2.art2_42_lid5_aangewezen` |
+| APV | 2:42 | AanplakbordenNissewaard | 3 | `Apv.H2.art2_42_lid7_aanwijzingsbesluit` |
+| APV | 2:42 | BurgerlijkWetboek | – | `Apv.H2.Art2_42_Situatie.mk` |
+| APV | 2:42 | BurgerlijkWetboek | 3:3 | `Apv.H2.Art2_42_Situatie.bereik` |
 | APV | 2:42 | Grondwet | 7 | `Apv.H2.art2_42_lid7_grondwet7` |
+| APV | 2:42 | WetboekVanStrafvordering | – | `Apv.H2.Art2_42_Vordering.noConfusion` |
+| APV | 2:42 | WetboekVanStrafvordering | 141 | `Apv.H2.Art2_42_Vordering.noConfusion` |
+| APV | 2:42 | WetboekVanStrafvordering | 142 | `Apv.H2.art2_42_lid4_overtreding` |
+| APV | 2:46 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H2.Art2_46_Situatie.activiteit._default` |
+| APV | 2:46 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H2.Art2_46_Situatie.activiteit._default` |
+| APV | 2:46 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.Art2_46_Situatie.activiteit._default` |
+| APV | 2:46 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.Art2_46_Situatie.activiteit._default` |
+| APV | 2:46 | Wegenverkeerswet1994 | – | `Apv.H2.art2_46_overtreding` |
+| APV | 2:46 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.Art2_46_Situatie.activiteit._default` |
+| APV | 2:46 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H2.Art2_46_Situatie.activiteit._default` |
+| APV | 2:47 | Wegenverkeerswet1994 | 5 | `Apv.H2.instDecidableEqArt2_47_Situatie.decEq._proof_4` |
 | APV | 2:47 | WetboekVanStrafrecht | 424 | `Apv.H2.art2_47_wijkt_voor_431` |
 | APV | 2:47 | WetboekVanStrafrecht | 426 | `Apv.H2.art2_47_wijkt_voor_431` |
-| APV | 2:47 | WetboekVanStrafrecht | 431 | `Apv.H2.art2_47_wijkt_voor_431` |
+| APV | 2:47 | WetboekVanStrafrecht | 431 | `Apv.H2.Art2_47_Situatie.burengerucht._default` |
+| APV | 2:48 | Alcoholwet | – | `Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5` |
+| APV | 2:48 | Alcoholwet | 1 | `Apv.H2.art2_48_overtreding.eq_1` |
+| APV | 2:48 | Alcoholwet | 35 | `Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5` |
+| APV | 2:48a | Opiumwet | – | `Apv.H2.art2_48a_ookOpiumwet` |
+| APV | 2:48a | Opiumwet | 3 | `Apv.H2.art2_48a_ookOpiumwet` |
+| APV | 2:50a | RegelingWapensEnMunitie | – | `Apv.H2.art2_50a_wijkt_voor_wwm` |
+| APV | 2:50a | WetWapensEnMunitie | – | `Apv.H2.Art2_50a_Situatie.noConfusion` |
+| APV | 2:57 | APVBijlage1 | – | `Apv.H2.art2_57_spijkenisse_geenLosloopgebied` |
+| APV | 2:57 | HondenlosloopgebiedenNissewaard | – | `Apv.H2.art2_57_spijkenisse_geenLosloopgebied` |
+| APV | 2:57 | HondenlosloopgebiedenNissewaard | 1 | `Apv.H2.art2_57_spijkenisse_geenLosloopgebied` |
+| APV | 2:57 | HondenlosloopgebiedenNissewaard | 3 | `Apv.H2.art2_57_spijkenisse_geenLosloopgebied` |
+| APV | 2:58 | HondenlosloopgebiedenNissewaard | – | `Apv.H2.art2_58_lid3_uitlaatstrook` |
+| APV | 2:58 | HondenlosloopgebiedenNissewaard | 1 | `Apv.H2.art2_58_uitlaatstrook_welAanlijnen` |
+| APV | 2:58 | HondenlosloopgebiedenNissewaard | 2 | `Apv.H2.art2_58_lid3_uitlaatstrook` |
+| APV | 2:59 | BurgerlijkWetboek | – | `Apv.H2.Art2_59_Situatie.casesOn` |
+| APV | 2:60 | BurgerlijkWetboek | – | `Apv.H2.art2_60_lid2_kanOntheffen` |
+| APV | 2:60 | BurgerlijkWetboek | 3:3 | `Apv.H2.art2_60_lid2_kanOntheffen` |
+| APV | 2:60 | WetMilieubeheer | – | `Apv.H2.art2_60_zonder_besluit` |
+| APV | 2:60 | WetMilieubeheer | 1:1 | `Apv.H2.art2_60_zonder_besluit` |
+| APV | 2:62 | BurgerlijkWetboek | – | `Apv.H2.Art2_62_Situatie.recOn` |
+| APV | 2:63 | BurgerlijkWetboek | – | `Apv.H2.art2_63_overtreding` |
 | APV | 2:64 | AlgemeneWetBestuursrecht | – | `Apv.H2.art2_64_lid6_ontheffingVanRechtswege` |
+| APV | 2:64 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
+| APV | 2:64 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
+| APV | 2:64 | Dienstenrichtlijn | – | `Apv.H2.art2_64_lid6_ontheffingVanRechtswege` |
+| APV | 2:64 | Dienstenwet | – | `Apv.H2.art2_64_lid6_lexSilentioPositivo` |
+| APV | 2:64 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
+| APV | 2:64 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
+| APV | 2:64 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
+| APV | 2:64 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
 | APV | 2:66 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_66_handelaar` |
 | APV | 2:67 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_67_strafbaar_via_437ter` |
 | APV | 2:73 | WetboekVanStrafrecht | 429 | `Apv.H2.art2_73_wijkt_voor_429` |
 | APV | 2:75 | Gemeentewet | 154a | `Apv.H2.art2_75_hoogstensTwaalfUur` |
 | APV | 2:76 | Gemeentewet | 151b | `Apv.H2.art2_76_kanAanwijzenGw` |
 | APV | 2:79 | Gemeentewet | 151d | `Apv.H2.art2_79_lid2_burgemeester` |
+| APV | 3:11 | AlgemeneTermijnenwet | – | `Apv.H3.art3_11_lid2_hoogstens_twaalf_weken_na_verval` |
+| APV | 3:11 | Vreemdelingenwet2000 | – | `Apv.H3.art3_11_lid1_aanvraagVolledig.match_1` |
+| APV | 3:15 | Arbeidsomstandighedenwet | – | `Apv.H3.art3_15_Waarborgen.casesOn` |
+| APV | 3:15 | HygienerichtlijnSeksbedrijven | – | `Apv.H3.art3_15_Waarborgen.casesOn` |
+| APV | 3:15 | VerordeningMedischeHulpmiddelen | – | `Apv.H3.art3_15_Waarborgen.casesOn` |
+| APV | 3:17 | AVG | – | `Apv.H3.art3_17_Stuk.casesOn` |
+| APV | 3:17 | AlgemeneWetInzakeRijksbelastingen | – | `Apv.H3.art3_17_Stuk.casesOn` |
+| APV | 3:17 | AlgemeneWetInzakeRijksbelastingen | 52 | `Apv.H3.art3_17_Stuk.bewaringNageleefd` |
+| APV | 3:17 | BurgerlijkWetboek | – | `Apv.H3.art3_17_Stuk.casesOn` |
+| APV | 3:17 | BurgerlijkWetboek | 2:10 | `Apv.H3.art3_17_Stuk.bewaringNageleefd` |
+| APV | 3:18 | APVBijlage1 | – | `Apv.H3.art3_18_Gedraging.plaatsVanKlanten._default` |
+| APV | 3:18 | Grondwet | 6 | `Apv.H3.art3_18_Gedraging.plaatsVanKlanten._default` |
+| APV | 3:18 | Wegenverkeerswet1994 | – | `Apv.H3.art3_18_Gedraging.plaatsVanKlanten._default` |
 | APV | 3:2 | Gemeentewet | – | `Apv.H3.art3_2_volgt_art160` |
 | APV | 3:2 | Gemeentewet | 160 | `Apv.H3.art3_2_volgt_art160` |
 | APV | 3:2 | Gemeentewet | 174 | `Apv.H3.art3_2_bevoegdBestuursorgaan.eq_1` |
+| APV | 3:20 | Politiewet2012 | 2 | `Apv.H3.art3_20_magVerwijderingsbevelGeven` |
+| APV | 3:21 | APVBijlage1 | – | `Apv.H3.art3_21_Gedraging.plaats._default` |
+| APV | 3:21 | Grondwet | 6 | `Apv.H3.art3_21_Gedraging.plaats._default` |
+| APV | 3:21 | Wegenverkeerswet1994 | – | `Apv.H3.art3_21_Gedraging.plaats._default` |
 | APV | 3:22 | Grondwet | 7 | `Apv.H3.art3_22_lid2_drukpers.match_1_1` |
 | APV | 3:2a | Gemeentewet | 174 | `Apv.H3.art3_2a_college_ook_over_burgemeestersbevoegdheid` |
+| APV | 3:3 | AlgemeneTermijnenwet | – | `Apv.H3.art3_3_lid3_nominaal_le_uiterste` |
 | APV | 3:3 | AlgemeneWetBestuursrecht | – | `Apv.H3.art3_3_lid4_geen_fictieve_beschikking` |
 | APV | 3:3 | AlgemeneWetBestuursrecht | 4:15 | `Apv.H3.art3_3_lid3_uitersteBeslisdatumMetOpschorting` |
 | APV | 3:3 | AlgemeneWetBestuursrecht | 4:20b | `Apv.H3.art3_3_lid4_geen_fictieve_beschikking` |
+| APV | 3:3 | Dienstenrichtlijn | – | `Apv.H3.art3_3_lid4_gevolg` |
+| APV | 3:3 | Dienstenwet | – | `Apv.H3.art3_3_lid4_gevolg` |
+| APV | 3:3 | Dienstenwet | 2 | `Apv.H3.art3_3_lid4_geen_fictieve_beschikking` |
+| APV | 3:3 | Gemeentewet | 145 | `Apv.H3.art3_3_lid3_atw` |
+| APV | 3:3 | Gemeentewet | 174 | `Apv.H3.art3_3_Vergunning._sizeOf_1` |
+| APV | 3:3 | UitvoeringHoofdstuk3Nissewaard | – | `Apv.H3.art3_3_Vergunning._sizeOf_1` |
+| APV | 3:6 | BurgerlijkWetboek | – | `Apv.H3.art3_6_Stukken.noConfusionType` |
+| APV | 3:6 | Handelsregisterwet2007 | – | `Apv.H3.art3_6_Aanvraag.recOn` |
+| APV | 3:6 | VerklaringBetalingsgedrag | – | `Apv.H3.art3_6_Stukken.noConfusionType` |
+| APV | 3:6 | Vreemdelingenwet2000 | – | `Apv.H3.art3_6_Aanvraag.verblijf._default` |
+| APV | 3:6 | WetOpDeIdentificatieplicht | – | `Apv.H3.art3_6_Stukken.noConfusionType` |
+| APV | 3:6 | WetOpDeIdentificatieplicht | 1 | `Apv.H3.art3_6_lid2_voldoet` |
+| APV | 3:7 | BesluitActiviteitenLeefomgeving | – | `Apv.H3.art3_7_Situatie.gebruik._default` |
+| APV | 3:7 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H3.art3_7_Situatie.gebruik._default` |
+| APV | 3:7 | BurgerlijkWetboek | – | `Apv.H3.art3_7_lid1_geldt.eq_1` |
+| APV | 3:7 | InvoeringsbesluitOmgevingswet | – | `Apv.H3.art3_7_Situatie.gebruik._default` |
+| APV | 3:7 | OmgevingsplanNissewaard | – | `Apv.H3.art3_7_Situatie.gebruik` |
+| APV | 3:7 | Omgevingswet | – | `Apv.H3.art3_7_Situatie.recOn` |
+| APV | 3:7 | Omgevingswet | 16:30 | `Apv.H3.art3_7_Situatie.strijdMetPlanOfOntwerp` |
+| APV | 3:7 | WetBibob | – | `Apv.H3.art3_7_lid5_a_relevant` |
+| APV | 3:7 | WetBibob | 3 | `Apv.H3.art3_7_lid5_a_relevant` |
+| APV | 3:7 | WetboekVanStrafrecht | – | `Apv.H3.art3_7_lid1_i_lezingen_verschillen` |
+| APV | 3:7 | WetboekVanStrafrecht | 9 | `Apv.H3.art3_7_lid1_i_teltLetterlijk` |
+| APV | 3:7 | WetboekVanStrafvordering | – | `Apv.H3.art3_7_lid1_h_zwaar` |
+| APV | 3:7 | WetboekVanStrafvordering | 257a | `Apv.H3.art3_7_lid1_h_geen_strafbeschikking` |
+| APV | 3:7 | WetboekVanStrafvordering | 6:6 | `Apv.H3.art3_7_lid1_h_zwaar` |
+| APV | 3:9 | OmgevingsplanNissewaard | – | `Apv.H3.art3_9_lid1_g_zonder_ontwerp` |
+| APV | 3:9 | Omgevingswet | – | `Apv.H3.art3_9_lid1_g_zonder_ontwerp` |
+| APV | 3:9 | WetBibob | – | `Apv.H3.instDecidableEqArt3_9_Grond.decEq._proof_4` |
+| APV | 4 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_landelijkeNorm_is_activiteitenbesluit` |
+| APV | 4 | ActiviteitenbesluitMilieubeheer | 2:17 | `Apv.H4.art4_landelijkeNorm_is_activiteitenbesluit` |
 | APV | 4 | AlgemeneTermijnenwet | – | `_private.ApvNissewaard.H1.Algemeen.0.Wetgeving.AlgemeneTermijnenwet.art4_uitgesloten.match_1.eq_1` |
 | APV | 4 | AlgemeneTermijnenwet | 4 | `_private.ApvNissewaard.H1.Algemeen.0.Wetgeving.AlgemeneTermijnenwet.art4_uitgesloten.match_1.eq_1` |
+| APV | 4 | BesluitActiviteitenLeefomgeving | – | `Apv.H4.art4_geluidsituatie` |
+| APV | 4 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H4.art4_geluidsituatie` |
+| APV | 4 | CollectieveFestiviteitenNissewaard | – | `Apv.H4.art4_geluidsituatie` |
+| APV | 4 | InvoeringsbesluitOmgevingswet | – | `Apv.H4.art4_festiviteit_nooit_strenger` |
+| APV | 4 | InvoeringsbesluitOmgevingswet | 22:239 | `Apv.H4.art4_sportverlichting_overtreding` |
+| APV | 4 | InvoeringsbesluitOmgevingswet | 22:63 | `Apv.H4.art4_landelijkeNorm` |
+| APV | 4:1 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_1_inrichting.eq_1` |
+| APV | 4:1 | ActiviteitenbesluitMilieubeheer | 1:2 | `Apv.H4.art4_1_afd1VanToepassing.eq_1` |
+| APV | 4:1 | WetMilieubeheer | 1:1 | `Apv.H4.art4_1_inrichting.eq_1` |
+| APV | 4:11 | Omgevingswet | – | `Apv.H4.art4_11_lid4_magHerplantOpleggen` |
+| APV | 4:13 | APVBijlage1 | – | `Apv.H4.art4_13_camper_altijd_onder_b` |
+| APV | 4:13 | BesluitActiviteitenLeefomgeving | – | `Apv.H4.art4_13_camper_altijd_onder_b` |
+| APV | 4:13 | BesluitActiviteitenLeefomgeving | 2:11 | `Apv.H4.art4_13_erf_alleen_uiterlijk_aanzien` |
+| APV | 4:13 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H4.art4_13_camper_altijd_onder_b` |
 | APV | 4:13 | Grondwet | 6 | `Apv.H4.art4_13_camper_altijd_onder_b` |
+| APV | 4:13 | InvoeringsbesluitOmgevingswet | – | `Apv.H4.Art4_13_Situatie.agrarischeOpslag._default` |
+| APV | 4:13 | InvoeringsbesluitOmgevingswet | 22:18 | `Apv.H4.art4_13_erf_alleen_uiterlijk_aanzien` |
+| APV | 4:13 | InvoeringsbesluitOmgevingswet | 22:20 | `Apv.H4.art4_13_erf_alleen_uiterlijk_aanzien` |
+| APV | 4:13 | InvoeringsbesluitOmgevingswet | 22:240 | `Apv.H4.art4_13_erf_alleen_uiterlijk_aanzien` |
+| APV | 4:13 | InvoeringsbesluitOmgevingswet | 22:44 | `Apv.H4.art4_13_erf_alleen_uiterlijk_aanzien` |
+| APV | 4:13 | Omgevingswet | – | `Apv.H4.art4_13_lid3_uitgezonderd` |
 | APV | 4:13 | Wegenverkeerswet1994 | – | `Apv.H4.art4_13_camper_altijd_onder_b` |
+| APV | 4:13 | WetMilieubeheer | – | `Apv.H4.Art4_13_Situatie.rec` |
+| APV | 4:13 | ZuidHollandseOmgevingsverordening | – | `Apv.H4.Art4_13_Situatie.rec` |
+| APV | 4:13 | ZuidHollandseOmgevingsverordening | 3:37 | `Apv.H4.art4_13_lid3_uitgezonderd` |
+| APV | 4:15 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_15_lichtbak` |
+| APV | 4:15 | BesluitOmgevingsrecht | – | `Apv.H4.art4_15_lichtbak` |
+| APV | 4:15 | BurgerlijkWetboek | – | `Apv.H4.art4_15_lichtbak` |
+| APV | 4:15 | BurgerlijkWetboek | 3:3 | `Apv.H4.art4_15_lichtbak` |
+| APV | 4:15 | WetMilieubeheer | – | `Apv.H4.art4_15_lichtbak` |
+| APV | 4:17 | RVV1990 | – | `Apv.H4.art4_17_personenauto_is_kampeermiddel` |
+| APV | 4:18 | OmgevingsplanNissewaard | – | `Apv.H4.art4_18_bestemmingsplan._proof_1_1` |
+| APV | 4:18 | Omgevingswet | – | `Apv.H4.art4_18_bestemmingsplan._proof_1_1` |
+| APV | 4:18 | RVV1990 | – | `Apv.H4.art4_18_slapen_in_auto` |
+| APV | 4:18 | WetRuimtelijkeOrdening | – | `Apv.H4.art4_18_bestemmingsplan._proof_1_1` |
+| APV | 4:19 | OmgevingsplanNissewaard | – | `Apv.H4.art4_19_looptijd` |
+| APV | 4:19 | WetRuimtelijkeOrdening | – | `Apv.H4.art4_19_looptijd` |
+| APV | 4:2 | APVBijlage1 | – | `Apv.H4.art4_2_paardenmarkt` |
+| APV | 4:2 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_2_lid6_meetpunt` |
+| APV | 4:2 | ActiviteitenbesluitMilieubeheer | 1:1 | `Apv.H4.art4_2_lid6_meetpunt` |
+| APV | 4:2 | AlgemeneTermijnenwet | – | `Apv.H4.art4_2_koningsdag_verschuift` |
+| APV | 4:2 | BesluitActiviteitenLeefomgeving | – | `Apv.H4.art4_2_koningsdag_nacht_geen_norm` |
+| APV | 4:2 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H4.art4_2_koningsdag_nacht_geen_norm` |
+| APV | 4:2 | BesluitGeluidhinder | – | `Apv.H4.art4_2_lid6_meetpunt` |
+| APV | 4:2 | CollectieveFestiviteitenNissewaard | – | `Apv.H4.art4_2_paardenmarkt` |
+| APV | 4:2 | CollectieveFestiviteitenNissewaard | 1 | `Apv.H4.art4_2_lid4_besluiten` |
+| APV | 4:2 | InvoeringsbesluitOmgevingswet | – | `Apv.H4.art4_2_koningsdag_nacht_geen_norm` |
+| APV | 4:2 | InvoeringsbesluitOmgevingswet | 22:73 | `Apv.H4.art4_2_verder_dan_art22_73` |
+| APV | 4:3 | APVBijlage1 | – | `Apv.H4.art4_3_lid2_sportverlichting` |
+| APV | 4:3 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_3_verwerk._unsafe_rec` |
+| APV | 4:3 | CollectieveFestiviteitenNissewaard | – | `Apv.H4.art4_3_lid2_sportverlichting` |
+| APV | 4:5 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_5_ongevoelig_geen_norm` |
+| APV | 4:5 | ActiviteitenbesluitMilieubeheer | 1:1 | `Apv.H4.art4_5_ongevoelig_geen_norm` |
+| APV | 4:5 | BesluitGeluidhinder | – | `Apv.H4.art4_5_lid1c_ruimte` |
+| APV | 4:5 | BesluitGeluidhinder | 1:1 | `Apv.H4.art4_5_lid1c_ruimte` |
+| APV | 4:5 | WetGeluidhinder | 1 | `Apv.H4.art4_5_lid1c_ruimte` |
+| APV | 4:6 | APVBijlage1 | – | `Apv.H4.Art4_6_Situatie.plaats._default` |
+| APV | 4:6 | BesluitActiviteitenLeefomgeving | – | `Apv.H4.art4_6_zondagswet_afstand` |
+| APV | 4:6 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H4.art4_6_zondagswet_afstand` |
+| APV | 4:6 | BesluitArt4Lid4Zondagswet | 4 | `Apv.H4.Art4_6_Situatie.rec` |
+| APV | 4:6 | Grondwet | 6 | `Apv.H4.Art4_6_Situatie.plaats._default` |
+| APV | 4:6 | InvoeringsbesluitOmgevingswet | – | `Apv.H4.Art4_6_Situatie.rec` |
+| APV | 4:6 | Omgevingswet | – | `Apv.H4.art4_6_erf_en_bouwwerk_vrij` |
 | APV | 4:6 | RVV1990 | – | `Apv.H4.art4_6_vs_art4_6b_dreigende_hinder` |
-| APV | 4:6 | WetOpenbareManifestaties | – | `Apv.H4.art4_6_zondagswet_afstand` |
-| APV | 4:6 | Zondagswet | – | `Apv.H4.art4_6_zondagswet_afstand` |
-| APV | 4:6 | Zondagswet | 3 | `Apv.H4.art4_6_zondagswet_afstand` |
-| APV | 4:6 | Zondagswet | 4 | `Apv.H4.art4_6_zondagswet_afstand` |
-| APV | 4:6 | Zondagswet | 5a | `Apv.H4.art4_6_zondagswet_afstand` |
-| APV | 4:6c | RVV1990 | – | `Apv.H4.art4_6c_vrachtauto_rvv` |
-| APV | 4:6c | RVV1990 | 1 | `Apv.H4.art4_6c_vrachtauto_rvv` |
-| APV | 5:10 | RVV1990 | – | `Apv.H5.art5_10_nietRijbaan` |
-| APV | 5:10 | RVV1990 | 1 | `Apv.H5.art5_10_nietRijbaan` |
-| APV | 5:15 | Wegenverkeerswet1994 | 5 | `Apv.H5.art5_15_lid3a_art5` |
-| APV | 5:24 | Binnenvaartpolitiereglement | 1:15 | `Apv.H5.art5_24_lid4_bpr.eq_1` |
-| APV | 5:30 | Binnenvaartpolitiereglement | 8:08 | `Apv.H5.art5_30_lid2_bpr` |
+| APV | 4:6 | RegelingAanwijzingConsumentenvuurwerk | – | `Apv.H4.art4_6_vuurwerk` |
+| APV | 4:6 | Vuurwerkbesluit | – | `Apv.H4.art4_6_vuurwerk` |
+| APV | 4:6 | Vuurwerkbesluit | 1:1 | `Apv.H4.art4_6_vuurwerk` |
+| APV | 4:6 | Wegenverkeerswet1994 | – | `Apv.H4.Art4_6_Situatie.plaats._default` |
+| APV | 4:6 | WetMilieubeheer | – | `Apv.H4.Art4_6_Situatie.rec` |
+| APV | 4:6 | WetOpenbareManifestaties | – | `Apv.H4.Art4_6_Situatie.rec` |
+| APV | 4:6 | Zondagswet | – | `Apv.H4.Art4_6_Situatie.zondagswet` |
+| APV | 4:6 | Zondagswet | 3 | `Apv.H4.Art4_6_Situatie.zondagswet` |
+| APV | 4:6 | Zondagswet | 4 | `Apv.H4.Art4_6_Situatie.zondagswet` |
+| APV | 4:6 | Zondagswet | 5a | `Apv.H4.Art4_6_Situatie.zondagswet` |
+| APV | 4:6 | ZuidHollandseOmgevingsverordening | – | `Apv.H4.Art4_6_Situatie.rec` |
+| APV | 4:6 | ZuidHollandseOmgevingsverordening | 3:14 | `Apv.H4.Art4_6_Situatie.omgevingsverordening` |
+| APV | 4:6a | BesluitActiviteitenLeefomgeving | – | `Apv.H4.art4_6a_hond_straat_en_tuin` |
+| APV | 4:6a | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H4.art4_6a_hond_straat_en_tuin` |
+| APV | 4:6a | InvoeringsbesluitOmgevingswet | – | `Apv.H4.art4_6a_hond_straat_en_tuin` |
+| APV | 4:6a | Omgevingswet | – | `Apv.H4.art4_6a_overtreding.eq_1` |
+| APV | 4:6a | WetMilieubeheer | – | `Apv.H4.art4_6a_hond_straat_en_tuin` |
+| APV | 4:6b | BesluitActiviteitenLeefomgeving | – | `Apv.H4.art4_6b_scooter` |
+| APV | 4:6b | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H4.art4_6b_scooter` |
+| APV | 4:6b | InvoeringsbesluitOmgevingswet | – | `Apv.H4.art4_6b_overtreding` |
+| APV | 4:6b | Omgevingswet | – | `Apv.H4.art4_6b_overtreding` |
+| APV | 4:6b | RVV1990 | – | `Apv.H4.art4_6b_scooter` |
+| APV | 4:6c | RVV1990 | 1 | `Apv.H4.art4_6c_vrachtauto` |
+| APV | 4:9a | BurgerlijkWetboek | – | `Apv.H4.Art4_9a_Situatie.noConfusionType` |
+| APV | 4:9b | WetLuchtvaart | – | `Apv.H4.Art4_9b_Situatie.recOn` |
+| APV | 4:9b | WetLuchtvaart | 1:1 | `Apv.H4.art4_9b_overtreding.eq_1` |
+| APV | 5:10 | RVV1990 | – | `Apv.H5.Art5_10_Situatie.noConfusion` |
+| APV | 5:10 | RVV1990 | 1 | `Apv.H5.art5_10_nietRijbaan.eq_1` |
+| APV | 5:12 | RVV1990 | – | `Apv.H5.Art5_12_Situatie.voertuig._default` |
+| APV | 5:12 | Wegenverkeerswet1994 | – | `Apv.H5.Art5_12_Situatie.voertuig._default` |
+| APV | 5:13 | BurgerlijkWetboek | – | `Apv.H5.Art5_13_Inzameling.mk.inj` |
+| APV | 5:13 | CollecteroosterCBF | – | `Apv.H5.art5_13_lid3b_cbf` |
+| APV | 5:13 | Dienstenrichtlijn | – | `Apv.H5.art5_13_lid5_fictie` |
+| APV | 5:13 | Dienstenwet | – | `Apv.H5.art5_13_lid5_fictie` |
+| APV | 5:15 | Dienstenrichtlijn | – | `Apv.H5.art5_15_fictie` |
+| APV | 5:15 | Wegenverkeerswet1994 | – | `Apv.H5.art5_15_voorbeeldIjscoman` |
+| APV | 5:15 | Wegenverkeerswet1994 | 5 | `Apv.H5.Art5_15_Situatie.verkeer` |
+| APV | 5:17 | MarktverordeningNissewaard | – | `Apv.H5.art5_17_viskraamOpMarkt` |
+| APV | 5:17 | Omgevingswet | – | `Apv.H5.art5_17_viskraamOpMarkt` |
+| APV | 5:18 | Dienstenrichtlijn | – | `Apv.H5.instDecidableEqArt5_18_Beperking.decEq._proof_1` |
+| APV | 5:18 | InvoeringswetOmgevingswet | 4:6 | `Apv.H5.art5_18_lid3_overbodig` |
+| APV | 5:18 | NadereRegelsStandplaatsenNissewaard | – | `Apv.H5.Art5_18_Aanvraag.gebruik` |
+| APV | 5:18 | OmgevingsplanNissewaard | – | `Apv.H5.Art5_18_Feiten.mk.injEq` |
+| APV | 5:18 | OmgevingsplanNissewaard | 5:18 | `Apv.H5.art5_18_lid3_overbodig` |
+| APV | 5:18 | Omgevingswet | – | `Apv.H5.Art5_18_Feiten.bouwsel._default` |
+| APV | 5:18 | WetRuimtelijkeOrdening | – | `Apv.H5.Art5_18_Feiten.plan._default` |
+| APV | 5:2 | Dienstenrichtlijn | – | `Apv.H5.art5_2_lid5_fictie` |
+| APV | 5:2 | Dienstenwet | – | `Apv.H5.art5_2_lid5_fictie` |
+| APV | 5:23 | BesluitActiviteitenLeefomgeving | – | `Apv.H5.art5_23_lid3_moetWeigeren` |
+| APV | 5:23 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H5.art5_23_lid3_moetWeigeren` |
+| APV | 5:23 | Dienstenrichtlijn | – | `Apv.H5.art5_23_fictie` |
+| APV | 5:23 | InvoeringsbesluitOmgevingswet | – | `Apv.H5.art5_23_lid3_moetWeigeren` |
+| APV | 5:23 | OmgevingsplanNissewaard | – | `Apv.H5.art5_23_lid3_moetWeigeren` |
+| APV | 5:23 | Winkeltijdenwet | – | `Apv.H5.art5_23_lid2_uitgezonderd` |
+| APV | 5:24 | APVBijlage1 | – | `Apv.H5.art5_24_melding_heft_verbod_niet_op` |
+| APV | 5:24 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H5.Art5_24_Situatie.beperkingengebied._default` |
+| APV | 5:24 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H5.Art5_24_Situatie.beperkingengebied._default` |
+| APV | 5:24 | Binnenvaartpolitiereglement | – | `Apv.H5.Art5_24_Situatie.noConfusionType` |
+| APV | 5:24 | Binnenvaartpolitiereglement | 7:01 | `Apv.H5.art5_24_lid4_voorzien` |
+| APV | 5:24 | Grondwet | 6 | `Apv.H5.art5_24_melding_heft_verbod_niet_op` |
+| APV | 5:24 | Scheepvaartverkeerswet | – | `Apv.H5.Art5_24_Situatie.noConfusionType` |
+| APV | 5:24 | Scheepvaartverkeerswet | 5 | `Apv.H5.art5_24_lid4_voorzien` |
+| APV | 5:24 | Telecommunicatiewet | – | `Apv.H5.Art5_24_Situatie.noConfusionType` |
+| APV | 5:24 | Telecommunicatiewet | 5:4 | `Apv.H5.art5_24_lid4_voorzien` |
+| APV | 5:24 | VaststellingsbesluitBinnenvaartpolitiereglement | – | `Apv.H5.Art5_24_Situatie._sizeOf_1` |
+| APV | 5:24 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H5.Art5_24_Situatie.beperkingengebied._default` |
+| APV | 5:24 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H5.Art5_24_Situatie.beperkingengebied._default` |
+| APV | 5:24 | Wegenverkeerswet1994 | – | `Apv.H5.art5_24_melding_heft_verbod_niet_op` |
+| APV | 5:24 | WetboekVanStrafrecht | – | `Apv.H5.Art5_24_Situatie.noConfusionType` |
+| APV | 5:24 | WetboekVanStrafrecht | 157 | `Apv.H5.art5_24_voorbeeldSteiger` |
+| APV | 5:24 | WetboekVanStrafrecht | 424 | `Apv.H5.art5_24_voorbeeldSteiger` |
+| APV | 5:24 | WetboekVanStrafrecht | 426 | `Apv.H5.art5_24_voorbeeldSteiger` |
+| APV | 5:24 | WetboekVanStrafrecht | 427 | `Apv.H5.art5_24_voorbeeldSteiger` |
+| APV | 5:24 | WetboekVanStrafrecht | 429 | `Apv.H5.art5_24_voorbeeldSteiger` |
+| APV | 5:24 | WetboekVanStrafrecht | 431 | `Apv.H5.art5_24_voorbeeldSteiger` |
+| APV | 5:24 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H5.Art5_24_Situatie.beperkingengebied._default` |
+| APV | 5:24 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H5.Art5_24_Situatie.beperkingengebied._default` |
+| APV | 5:25 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | BesluitBouwwerkenLeefomgeving | – | `Apv.H5.Art5_25_Situatie.mk.inj` |
+| APV | 5:25 | BesluitBouwwerkenLeefomgeving | 5:25 | `Apv.H5.art5_25_lid3_voorzien` |
+| APV | 5:25 | Binnenvaartpolitiereglement | – | `Apv.H5.Art5_25_Situatie.mk.inj` |
+| APV | 5:25 | Binnenvaartpolitiereglement | 7:01 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | Binnenvaartpolitiereglement | 7:02 | `Apv.H5.art5_25_lid3_voorzien` |
+| APV | 5:25 | OmgevingsplanNissewaard | – | `Apv.H5.Art5_25_Situatie.mk.inj` |
+| APV | 5:25 | VaststellingsbesluitBinnenvaartpolitiereglement | – | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | WetMilieubeheer | – | `Apv.H5.Art5_25_Situatie.mk.inj` |
+| APV | 5:25 | WetMilieubeheer | 1:1 | `Apv.H5.art5_25_wm_alleen_afval` |
+| APV | 5:25 | WetRuimtelijkeOrdening | – | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:25 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H5.art5_25_voorbeeldJacht` |
+| APV | 5:28 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H5.Art5_28_Situatie.beperkingengebied._default` |
+| APV | 5:28 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H5.Art5_28_Situatie.beperkingengebied._default` |
+| APV | 5:28 | Binnenvaartpolitiereglement | – | `Apv.H5.Art5_28_Binnenvaart.beschadigd` |
+| APV | 5:28 | Binnenvaartpolitiereglement | 1:13 | `Apv.H5.art5_28_lid2_voorzien` |
+| APV | 5:28 | VaststellingsbesluitBinnenvaartpolitiereglement | – | `Apv.H5.Art5_28_Binnenvaart._sizeOf_1` |
+| APV | 5:28 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H5.Art5_28_Situatie.beperkingengebied._default` |
+| APV | 5:28 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H5.Art5_28_Situatie.beperkingengebied._default` |
+| APV | 5:28 | WetboekVanStrafrecht | – | `Apv.H5.Art5_28_Situatie._sizeOf_1` |
+| APV | 5:28 | WetboekVanStrafrecht | 157 | `Apv.H5.Art5_28_Situatie.strafrecht._default` |
+| APV | 5:28 | WetboekVanStrafrecht | 424 | `Apv.H5.Art5_28_Situatie.strafrecht._default` |
+| APV | 5:28 | WetboekVanStrafrecht | 426 | `Apv.H5.Art5_28_Situatie.strafrecht._default` |
+| APV | 5:28 | WetboekVanStrafrecht | 427 | `Apv.H5.Art5_28_Situatie.strafrecht._default` |
+| APV | 5:28 | WetboekVanStrafrecht | 429 | `Apv.H5.Art5_28_Situatie.strafrecht._default` |
+| APV | 5:28 | WetboekVanStrafrecht | 431 | `Apv.H5.Art5_28_Situatie.strafrecht._default` |
+| APV | 5:28 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H5.Art5_28_Situatie.beperkingengebied._default` |
+| APV | 5:28 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H5.Art5_28_Situatie.beperkingengebied._default` |
+| APV | 5:3 | Dienstenrichtlijn | – | `Apv.H5.art5_3_lid3_fictie` |
+| APV | 5:3 | Dienstenwet | – | `Apv.H5.art5_3_lid3_fictie` |
+| APV | 5:30 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H5.Art5_30_Situatie.beperkingengebied._default` |
+| APV | 5:30 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H5.Art5_30_Situatie.beperkingengebied._default` |
+| APV | 5:30 | Binnenvaartpolitiereglement | 8:08 | `Apv.H5.Art5_30_Situatie.noConfusionType` |
+| APV | 5:30 | OmgevingsplanNissewaard | – | `Apv.H5.Art5_30_Situatie.noConfusionType` |
+| APV | 5:30 | VaststellingsbesluitBinnenvaartpolitiereglement | – | `Apv.H5.Art5_30_Situatie._sizeOf_1` |
+| APV | 5:30 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H5.Art5_30_Situatie.beperkingengebied._default` |
+| APV | 5:30 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H5.Art5_30_Situatie.beperkingengebied._default` |
+| APV | 5:30 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H5.Art5_30_Situatie.beperkingengebied._default` |
+| APV | 5:30 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H5.Art5_30_Situatie.beperkingengebied._default` |
+| APV | 5:31 | BurgerlijkWetboek | – | `Apv.H5.Art5_31_Situatie.mk` |
+| APV | 5:32 | APVBijlage1 | – | `Apv.H5.art5_32_voorbeeldWeiland` |
+| APV | 5:32 | BesluitActiviteitenLeefomgeving | – | `Apv.H5.art5_32_lid3_omgevingswet_ruim` |
+| APV | 5:32 | BesluitActiviteitenLeefomgeving | 3:304 | `Apv.H5.Art5_32_Situatie.casesOn` |
+| APV | 5:32 | BesluitArt4Lid4Zondagswet | 4 | `Apv.H5.Art5_32_Situatie.casesOn` |
+| APV | 5:32 | BesluitGeluidproduktieSportmotoren | – | `Apv.H5.Art5_32_Situatie.casesOn` |
+| APV | 5:32 | BesluitGeluidproduktieSportmotoren | 1 | `Apv.H5.art5_32_crossmotor_zonder_kenteken` |
+| APV | 5:32 | BesluitGeluidproduktieSportmotoren | 2 | `Apv.H5.art5_32_lid3_sportmotoren` |
+| APV | 5:32 | Grondwet | 6 | `Apv.H5.art5_32_voorbeeldWeiland` |
+| APV | 5:32 | InvoeringsbesluitOmgevingswet | – | `Apv.H5.art5_32_lid3_omgevingswet_ruim` |
+| APV | 5:32 | Omgevingswet | – | `Apv.H5.art5_32_lid3_omgevingswet_ruim` |
+| APV | 5:32 | RegelingGeluidproduktieSportmotoren | – | `Apv.H5.art5_32_lid3_sportmotoren` |
+| APV | 5:32 | Wegenverkeerswet1994 | – | `Apv.H5.art5_32_voorbeeldWeiland` |
+| APV | 5:32 | WetOpenbareManifestaties | – | `Apv.H5.art5_32_lid3_zondagswet` |
+| APV | 5:32 | Zondagswet | – | `Apv.H5.art5_32_lid3_zondagswet` |
 | APV | 5:32 | Zondagswet | 3 | `Apv.H5.art5_32_lid3_zondagswet` |
 | APV | 5:32 | Zondagswet | 4 | `Apv.H5.art5_32_lid3_zondagswet` |
-| APV | 5:33 | RVV1990 | 29 | `Apv.H5.art5_33_lid3a_dienst.eq_1` |
+| APV | 5:32 | Zondagswet | 5a | `Apv.H5.art5_32_lid3_zondagswet` |
+| APV | 5:33 | APVBijlage1 | – | `Apv.H5.Art5_33_Situatie.plaats._default` |
+| APV | 5:33 | Grondwet | 6 | `Apv.H5.Art5_33_Situatie.plaats._default` |
+| APV | 5:33 | RVV1990 | – | `Apv.H5.art5_33_lid1_vervoermiddel` |
+| APV | 5:33 | RVV1990 | 29 | `Apv.H5.art5_33_lid3_uitgezonderd` |
+| APV | 5:33 | RegelingOptischeEnGeluidssignalen2009 | – | `Apv.H5.Art5_33_Gebruik.andereDienst.noConfusion` |
+| APV | 5:33 | RegelingOptischeEnGeluidssignalen2009 | 29 | `Apv.H5.art5_33_lid3a_dienst` |
+| APV | 5:33 | Wegenverkeerswet1994 | – | `Apv.H5.art5_33_lid1_vervoermiddel` |
+| APV | 5:33 | ZuidHollandseOmgevingsverordening | – | `Apv.H5.art5_33_lid4b_leeg` |
+| APV | 5:33 | ZuidHollandseOmgevingsverordening | 1:1 | `Apv.H5.art5_33_lid4b_leeg` |
+| APV | 5:34 | WetMilieubeheer | – | `Apv.H5.Art5_34_Situatie.mk.injEq` |
+| APV | 5:34 | WetMilieubeheer | 1:1 | `Apv.H5.Art5_34_Situatie.binnenInrichting` |
 | APV | 5:34 | WetboekVanStrafrecht | 429 | `Apv.H5.Art5_34_Situatie.mk.injEq` |
+| APV | 5:34 | ZuidHollandseOmgevingsverordening | – | `Apv.H5.Art5_34_Situatie.mk.injEq` |
+| APV | 5:34 | ZuidHollandseOmgevingsverordening | 3:37 | `Apv.H5.art5_34_lid5_voorzien.eq_1` |
+| APV | 5:35 | WetOpDeLijkbezorging | – | `Apv.H5.Art5_35_Verstrooiing.noConfusionType` |
+| APV | 5:35 | WetOpDeLijkbezorging | 66b | `Apv.H5.art5_35_incidenteel` |
+| APV | 5:36 | Dienstenrichtlijn | – | `Apv.H5.art5_36_lid4_fictie` |
+| APV | 5:36 | Dienstenwet | – | `Apv.H5.art5_36_lid4_fictie` |
+| APV | 5:36 | WetOpDeLijkbezorging | – | `Apv.H5.art5_36_lid3_alleen_asbus` |
+| APV | 5:5 | WetMilieubeheer | – | `Apv.H5.instReprArt5_5_Situatie.repr` |
+| APV | 5:5 | WetMilieubeheer | 1:1 | `Apv.H5.art5_5_geen_afvalstof` |
+| APV | 5:6 | Dienstenrichtlijn | – | `Apv.H5.art5_6_lid4_fictie` |
+| APV | 5:6 | Dienstenwet | – | `Apv.H5.art5_6_lid4_fictie` |
+| APV | 5:6 | Omgevingswet | – | `Apv.H5.art5_6_voorbeeldCaravan` |
+| APV | 5:6 | RVV1990 | – | `Apv.H5.art5_6_voorbeeldCaravan` |
+| APV | 5:6 | Wegenverkeerswet1994 | – | `Apv.H5.art5_6_voorbeeldCaravan` |
+| APV | 5:6 | ZuidHollandseOmgevingsverordening | – | `Apv.H5.art5_6_lid3_alleen_provinciale_weg` |
+| APV | 5:6 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H5.art5_6_lid3_uitgezonderd` |
+| APV | 5:6 | ZuidHollandseOmgevingsverordening | 3:179 | `Apv.H5.art5_6_voorbeeldCaravan` |
+| APV | 5:7 | Dienstenrichtlijn | – | `Apv.H5.art5_7_lid3_fictie` |
+| APV | 5:7 | Dienstenwet | – | `Apv.H5.art5_7_lid3_fictie` |
+| APV | 5:8 | AlgemeneTermijnenwet | – | `Apv.H5.art5_8_lid3b_nooit_weekend` |
+| APV | 5:8 | Dienstenrichtlijn | – | `Apv.H5.art5_8_lid5_fictie` |
+| APV | 5:8 | Dienstenwet | – | `Apv.H5.art5_8_lid5_fictie` |
+| APV | 5:8 | Omgevingswet | – | `Apv.H5.art5_8_als_art5_6.eq_1` |
+| APV | 5:8 | ParkeerexcessenGroteVoertuigenNissewaard | – | `Apv.H5.Art5_8_Situatie.recOn` |
+| APV | 5:8 | ParkeerexcessenGroteVoertuigenNissewaard | 4 | `Apv.H5.art5_8_lid2_aangewezen.eq_1` |
+| APV | 5:8 | ParkeerexcessenGroteVoertuigenNissewaard | 6 | `Apv.H5.art5_8_lid2_uitgezonderde_plekken` |
+| APV | 5:8 | RegelingVoertuigen | – | `Apv.H5.Art5_8_Situatie.recOn` |
+| APV | 5:8 | RegelingVoertuigen | 1:1 | `Apv.H5.Art5_8_Situatie.kampeervoertuig` |
+| APV | 5:8 | ZuidHollandseOmgevingsverordening | – | `Apv.H5.art5_8_als_art5_6.eq_1` |
+| APV | 5:8 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H5.art5_8_als_art5_6.eq_1` |
+| APV | 5:8 | ZuidHollandseOmgevingsverordening | 3:179 | `Apv.H5.art5_8_als_art5_6.eq_1` |
+| APV | 5:8a | ParkeerexcessenGroteVoertuigenNissewaard | – | `Apv.H5.Art5_8a_Situatie.mk.injEq` |
+| APV | 5:8a | ParkeerexcessenGroteVoertuigenNissewaard | 5 | `Apv.H5.art5_8a_overtreding` |
+| APV | 5:8a | RVV1990 | 1 | `Apv.H5.art5_8a_overtreding` |
 | APV | 6:1 | Gemeentewet | 154 | `Apv.H6.art6_1_binnen_art154` |
+| APV | 6:1 | Omgevingsbesluit | 2:1a | `Apv.H6.art6_1_lid3_economischDelict` |
+| APV | 6:1 | WetEconomischeDelicten | – | `Apv.H6.art6_1_lid3_voorwerpen` |
+| APV | 6:1 | WetEconomischeDelicten | 1a | `Apv.H6.art6_1_lid3_voorwerpen` |
 | APV | 6:1 | WetboekVanStrafrecht | – | `Apv.H6.art6_1_bedragen_peildatum` |
 | APV | 6:1 | WetboekVanStrafrecht | 18 | `Apv.H6.art6_1_binnen_sr` |
 | APV | 6:1 | WetboekVanStrafrecht | 437 | `Apv.H6.art6_1_heling_via_437ter` |
 | APV | 6:1 | WetboekVanStrafrecht | 9 | `Apv.H6.art6_1_taakstraf` |
+| APV | 6:2 | AlgemeneWetBestuursrecht | – | `Apv.H6.art6_2_awb5_11` |
+| APV | 6:2 | AlgemeneWetBestuursrecht | 5:11 | `Apv.H6.art6_2_awb5_11` |
+| APV | 6:2 | BesluitBuitengewoonOpsporingsambtenaar | – | `Apv.H6.art6_2_externe_boa` |
+| APV | 6:2 | Gemeentewet | – | `Apv.H6.art6_2_raad_wijst_niet_aan` |
+| APV | 6:2 | Politiewet2012 | – | `Apv.H6.art6_2_lid1.eq_1` |
+| APV | 6:2 | ToezichthoudersNissewaard | – | `Apv.H6.art6_2_raad_wijst_niet_aan` |
+| APV | 6:2 | WetboekVanStrafvordering | 141 | `Apv.H6.art6_2_externe_boa` |
+| APV | 6:3 | AlgemeneWetOpHetBinnentreden | – | `Apv.H6.art6_3_rechtmatig` |
+| APV | 6:3 | AlgemeneWetOpHetBinnentreden | 1 | `Apv.H6.art6_3_machtigingNietGenoeg` |
+| APV | 6:3 | AlgemeneWetOpHetBinnentreden | 2 | `Apv.H6.art6_3_machtigingNietGenoeg` |
+| APV | 6:3 | AlgemeneWetOpHetBinnentreden | 7 | `Apv.H6.art6_3_machtigingNietGenoeg` |
+| APV | 6:3 | BesluitBuitengewoonOpsporingsambtenaar | – | `Apv.H6.art6_3_voorbeeld` |
 | APV | 6:3 | Gemeentewet | 149a | `Apv.H6.art6_3_belangVan149a.eq_3` |
 | APV | 6:3 | Grondwet | 12 | `Apv.H6.art6_3_grondwet12` |
+| APV | 6:3 | Politiewet2012 | – | `Apv.H6.art6_3_voorbeeld` |
+| APV | 6:3 | WetboekVanStrafvordering | 141 | `Apv.H6.art6_3_voorbeeld` |
+| APV | 6:4 | APVNissewaard2016 | – | `Apv.H6.art6_4_sluitAan._proof_1_1` |
+| APV | 6:4 | Bekendmakingswet | – | `Apv.H6.art6_4_ingetrokkenOp` |
+| APV | 6:5 | APVNissewaard2016 | – | `Apv.H6.art6_5_opPeildatum` |
+| APV | 6:5 | APVNissewaard2016 | 6:5 | `Apv.H6.art6_5_grondslagen_bestaan` |
+| APV | 6:6 | APVNissewaard2016 | – | `Apv.H6.art6_6_inwerkingtreding2020._proof_1_1` |
+| APV | 6:6 | Bekendmakingswet | – | `Apv.H6.art6_6_inWerking.eq_1` |
+| APV | 6:6 | Gemeentewet | 142:2020 | `Apv.H6.art6_6_na_bekendmaking` |
 | APVNissewaard2016 | – | AanplakbordenNissewaard | 5 | `Wetgeving.APVNissewaard2016.OudBesluit.looptijd` |
 | APVNissewaard2016 | – | AanwijzingsbesluitStandplaatsenNissewaard | 9 | `Wetgeving.APVNissewaard2016.OudBesluit.looptijd` |
 | APVNissewaard2016 | – | AfwijkendeSluitingstijdenNissewaard2020 | 2 | `Wetgeving.APVNissewaard2016.OudBesluit.looptijd` |
@@ -529,7 +1019,10 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | AanplakbordenNissewaard | 1 | APVBijlage1 | – | `Wetgeving.AanplakbordenNissewaard.art1_art2_geenBord` |
 | AanplakbordenNissewaard | 2 | APVBijlage1 | – | `Wetgeving.AanplakbordenNissewaard.art2_a` |
 | ActiviteitenbesluitMilieubeheer | – | BesluitGeluidhinder | – | `Wetgeving.ActiviteitenbesluitMilieubeheer.Gebouw.mk` |
-| ActiviteitenbesluitMilieubeheer | – | BesluitOmgevingsrecht | – | `Wetgeving.ActiviteitenbesluitMilieubeheer.cafe` |
+| ActiviteitenbesluitMilieubeheer | – | BesluitOmgevingsrecht | – | `Wetgeving.ActiviteitenbesluitMilieubeheer.Inrichtingfeiten._sizeOf_1` |
+| ActiviteitenbesluitMilieubeheer | – | BesluitOmgevingsrecht | 2:1 | `Wetgeving.ActiviteitenbesluitMilieubeheer.Inrichtingfeiten.vergunningplichtig` |
+| ActiviteitenbesluitMilieubeheer | – | Bouwbesluit2012 | – | `Wetgeving.ActiviteitenbesluitMilieubeheer.ActiviteitH3H4.match_on_same_ctor._@.wetgeving.ActiviteitenbesluitMilieubeheer.H01.Begrippen.1667246218._hygCtx._hyg.74` |
+| ActiviteitenbesluitMilieubeheer | – | Bouwbesluit2012 | 7:6 | `Wetgeving.ActiviteitenbesluitMilieubeheer.ActiviteitH3H4.opLijstTypeA` |
 | ActiviteitenbesluitMilieubeheer | – | WetGeluidhinder | – | `Wetgeving.ActiviteitenbesluitMilieubeheer.Gebouw.mk` |
 | ActiviteitenbesluitMilieubeheer | – | WetMilieubeheer | – | `Wetgeving.ActiviteitenbesluitMilieubeheer.Inrichtingfeiten._sizeOf_1` |
 | ActiviteitenbesluitMilieubeheer | – | WetMilieubeheer | 1:1 | `Wetgeving.ActiviteitenbesluitMilieubeheer.muziekBuiten_nietA` |
@@ -629,11 +1122,13 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | InvoeringsbesluitOmgevingswet | – | BesluitActiviteitenLeefomgeving | 3:304 | `Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten.mba._default` |
 | InvoeringsbesluitOmgevingswet | 22:20 | BesluitActiviteitenLeefomgeving | – | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_20_hond_in_tuin_en_op_straat` |
 | InvoeringsbesluitOmgevingswet | 22:20 | BesluitActiviteitenLeefomgeving | 3:304 | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_20_hond_in_tuin_en_op_straat` |
-| InvoeringsbesluitOmgevingswet | 22:240 | BesluitActiviteitenLeefomgeving | – | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_240_art22_246_grens` |
-| InvoeringsbesluitOmgevingswet | 22:240 | BesluitActiviteitenLeefomgeving | 3:304 | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_240_art22_246_grens` |
+| InvoeringsbesluitOmgevingswet | 22:240 | BesluitActiviteitenLeefomgeving | – | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_240_art22_246_bal` |
+| InvoeringsbesluitOmgevingswet | 22:240 | BesluitActiviteitenLeefomgeving | 3:304 | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_240_art22_246_bal` |
 | InvoeringsbesluitOmgevingswet | 22:44 | BesluitActiviteitenLeefomgeving | 2:1 | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_44_regelt` |
 | InvoeringsbesluitOmgevingswet | 22:63 | BesluitActiviteitenLeefomgeving | – | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_63_cafe_en_festiviteit` |
 | InvoeringsbesluitOmgevingswet | 22:63 | BesluitActiviteitenLeefomgeving | 3:304 | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_63_cafe_en_festiviteit` |
+| InvoeringsbesluitOmgevingswet | 22:70 | BesluitActiviteitenLeefomgeving | – | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_70_vertrekkendeBezoekers` |
+| InvoeringsbesluitOmgevingswet | 22:70 | BesluitActiviteitenLeefomgeving | 3:304 | `Wetgeving.InvoeringsbesluitOmgevingswet.art22_70_vertrekkendeBezoekers` |
 | InvoeringswetOmgevingswet | – | Omgevingswet | – | `Wetgeving.InvoeringswetOmgevingswet.inwerkingtreding` |
 | InvoeringswetOmgevingswet | 4:103 | Omgevingswet | – | `Wetgeving.InvoeringswetOmgevingswet.art4_103_lid2_termijn` |
 | InvoeringswetOmgevingswet | 4:103 | Omgevingswet | 4:14 | `Wetgeving.InvoeringswetOmgevingswet.art4_103_lid2_termijn` |
@@ -761,9 +1256,9 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | WetBasisregistratiePersonen | – | Gemeentewet | – | `Wetgeving.WetBasisregistratiePersonen.Orgaan.gemeente.sizeOf_spec` |
 | WetBasisregistratiePersonen | 2:41 | Gemeentewet | – | `Wetgeving.WetBasisregistratiePersonen.art2_41_oordeel` |
 | WetBasisregistratiePersonen | 4:3 | Gemeentewet | – | `Wetgeving.WetBasisregistratiePersonen.art4_3_uittrekselNaar._sparseCasesOn_1` |
-| WetEconomischeDelicten | – | WetboekVanStrafrecht | – | `Wetgeving.WetEconomischeDelicten.Strafmaximum._sizeOf_1` |
+| WetEconomischeDelicten | – | WetboekVanStrafrecht | – | `Wetgeving.WetEconomischeDelicten.Voorschrift.feitsoort` |
 | WetEconomischeDelicten | 1a | Omgevingswet | 22:8 | `Wetgeving.WetEconomischeDelicten.art1a_apvVergunning` |
-| WetEconomischeDelicten | 2 | WetboekVanStrafrecht | – | `Wetgeving.WetEconomischeDelicten.art2_feitsoort` |
+| WetEconomischeDelicten | 2 | WetboekVanStrafrecht | – | `Wetgeving.WetEconomischeDelicten.art2_feitsoort_art1.eq_1` |
 | WetEconomischeDelicten | 6 | WetboekVanStrafrecht | – | `Wetgeving.WetEconomischeDelicten.art6_lid1.match_1` |
 | WetEconomischeDelicten | 6 | WetboekVanStrafrecht | 23 | `Wetgeving.WetEconomischeDelicten.art6_lid1_boete` |
 | WetMilieubeheer | – | BesluitOmgevingsrecht | – | `Wetgeving.WetMilieubeheer.instDecidableEqBedrijvigheid.decEq._proof_1` |
@@ -808,7 +1303,6 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | WinkeltijdenNissewaard | – | Winkeltijdenwet | – | `_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.splitter._sparseCasesOn_6` |
 | WinkeltijdenNissewaard | – | Winkeltijdenwet | 2 | `Wetgeving.WinkeltijdenNissewaard.vrijgesteldeWinkel_nooitGesloten` |
 | WinkeltijdenNissewaard | – | Winkeltijdenwet | 6 | `Wetgeving.WinkeltijdenNissewaard.vrijgesteldeWinkel_nooitGesloten` |
-| WinkeltijdenNissewaard | – | Zondagswet | – | `_private.wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.eq_4` |
 | WinkeltijdenNissewaard | 1 | Gemeentewet | – | `Wetgeving.WinkeltijdenNissewaard.art1_college` |
 | WinkeltijdenNissewaard | 1 | Winkeltijdenwet | – | `Wetgeving.WinkeltijdenNissewaard.art1_werkdag` |
 | WinkeltijdenNissewaard | 1 | Winkeltijdenwet | 1 | `Wetgeving.WinkeltijdenNissewaard.art1_winkel` |
@@ -826,6 +1320,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | WinkeltijdenNissewaard | 6 | Gemeentewet | – | `Wetgeving.WinkeltijdenNissewaard.art6_aanwijzendOrgaan` |
 | Winkeltijdenwet | 3 | Gemeentewet | – | `Wetgeving.Winkeltijdenwet.art3_lid2_ontheffingsorgaan` |
 | Zondagswet | – | Gemeentewet | – | `Wetgeving.Zondagswet.Orgaan.gemeente.sizeOf_spec` |
+| Zondagswet | – | WinkeltijdenNissewaard | – | `_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.eq_4` |
 | Zondagswet | – | Winkeltijdenwet | – | `Wetgeving.Zondagswet.Feestdag.winkeltijdenwet.eq_7` |
 | Zondagswet | 1 | Winkeltijdenwet | – | `Wetgeving.Zondagswet.art1_lid1_winkelsDicht` |
 | Zondagswet | 1 | Winkeltijdenwet | 2 | `Wetgeving.Zondagswet.art1_lid1_winkelsDicht` |
@@ -835,6 +1330,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | Zondagswet | 2 | Winkeltijdenwet | 2 | `_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.art2_geldt.match_1.eq_3` |
 | Zondagswet | 3 | Gemeentewet | – | `Wetgeving.Zondagswet.art3_lid3_ontheffingsorgaan` |
 | Zondagswet | 3 | WetOpenbareManifestaties | – | `Wetgeving.Zondagswet.Art3_Feiten.recOn` |
+| Zondagswet | 4 | BesluitArt4Lid4Zondagswet | 1 | `Wetgeving.Zondagswet.art4_lid4_openbareVermakelijkheid` |
+| Zondagswet | 4 | BesluitArt4Lid4Zondagswet | 4 | `Wetgeving.Zondagswet.art4_lid4_openbareVermakelijkheid` |
 | Zondagswet | 4 | Gemeentewet | – | `Wetgeving.Zondagswet.art4_lid3_ontheffingsorgaan` |
 | Zondagswet | 5 | Gemeentewet | – | `Wetgeving.Zondagswet.art5_lid3_bevoegd` |
 | Zondagswet | 5 | Grondwet | – | `Wetgeving.Zondagswet.art5_buitenGrondwetArt9` |

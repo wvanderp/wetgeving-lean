@@ -41,7 +41,7 @@ _Gegenereerd door `tools/coverage.py`._
 | 2:24 | Definities | ✅ `ApvNissewaard/H2/Evenementen.lean` |
 | 2:25 | Evenementen | ✅ `ApvNissewaard/H2/Evenementen.lean` |
 | 2:26 | Ordeverstoring | ✅ `ApvNissewaard/H2/Evenementen.lean` |
-| 2:27 | Definities | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
+| 2:27 | Definities | ✅ `ApvNissewaard/H2/Sluitingstijden.lean` |
 | 2:28 | Exploitatie openbare inrichting | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
 | 2:28a | Indieningsvereisten exploitatievergunning openbare inrichting | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
 | 2:28b | Weigeringsgronden | ✅ `ApvNissewaard/H2/OpenbareInrichtingen.lean` |
@@ -113,28 +113,28 @@ _Gegenereerd door `tools/coverage.py`._
 | 2:78 | Gebiedsontzeggingen | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 2:79 | Gedragsaanwijzing bij woonoverlast | ✅ `ApvNissewaard/H2/Burgemeester.lean` |
 | 3:1 | Afbakening | ✅ `ApvNissewaard/H3/Begrippen.lean` |
-| 3:2 | Definities | ✅ `ApvNissewaard/H3/Begrippen.lean` |
-| 3:2a | Nadere regels | ✅ `ApvNissewaard/H3/Begrippen.lean` |
+| 3:2 | Definities | ✅ `ApvNissewaard/H3/Begrippen.lean`, `ApvNissewaard/H3/Prostitutie.lean` |
+| 3:2a | Nadere regels | ✅ `ApvNissewaard/H3/Begrippen.lean`, `ApvNissewaard/H3/Intrekking.lean` |
 | 3:3 | Vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
-| 3:4 | Concentratie seksinrichtingen | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:4 | Concentratie seksinrichtingen | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean` |
 | 3:5 | Maximum aantal vergunningen | ✅ `ApvNissewaard/H3/Vergunning.lean` |
 | 3:6 | Aanvraag | ✅ `ApvNissewaard/H3/Vergunning.lean` |
 | 3:7 | Weigeringsgronden | ✅ `ApvNissewaard/H3/Vergunning.lean` |
 | 3:8 | Eisen met betrekking tot de vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
-| 3:8a | Sluiten van een seksinrichting | ✅ `ApvNissewaard/H3/Vergunning.lean` |
-| 3:9 | Intrekkingsgronden | ✅ `ApvNissewaard/H3/Vergunning.lean`, `ApvNissewaard/H3/Verwijzingen.lean` |
-| 3:10 | Melding gewijzigde omstandigheden | ✅ `ApvNissewaard/H3/Vergunning.lean` |
-| 3:11 | Verlenging vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
+| 3:8a | Sluiten van een seksinrichting | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean` |
+| 3:9 | Intrekkingsgronden | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean`, `ApvNissewaard/H3/Verwijzingen.lean` |
+| 3:10 | Melding gewijzigde omstandigheden | ✅ `ApvNissewaard/H3/Intrekking.lean` |
+| 3:11 | Verlenging vergunning | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean` |
 | 3:12 | Sluitingstijden seksinrichtingen; aanwezigheid; toegang | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:13 | Adverteren | ✅ `ApvNissewaard/H3/Uitoefening.lean`, `ApvNissewaard/H3/Vergunning.lean` |
-| 3:14 | Leeftijd en verblijfstitel prostituees | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
-| 3:15 | Bedrijfsplan | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:14 | Leeftijd en verblijfstitel prostituees | ✅ `ApvNissewaard/H3/Prostitutie.lean`, `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:15 | Bedrijfsplan | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:17 | Verdere verplichtingen van de exploitant en beheerder prostitutiebedrijf | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:18 | Raamprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
-| 3:19 | Straatprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
-| 3:20 | Handhaving straatprostitutie | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
-| 3:21 | Verbodsbepalingen klanten | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
-| 3:22 | Tentoonstellen, aanbieden en aanbrengen van erotisch – pornografische goederen, afbeeldingen en dergelijke | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:19 | Straatprostitutie | ✅ `ApvNissewaard/H3/Prostitutie.lean` |
+| 3:20 | Handhaving straatprostitutie | ✅ `ApvNissewaard/H3/Prostitutie.lean` |
+| 3:21 | Verbodsbepalingen klanten | ✅ `ApvNissewaard/H3/Prostitutie.lean` |
+| 3:22 | Tentoonstellen, aanbieden en aanbrengen van erotisch – pornografische goederen, afbeeldingen en dergelijke | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Uitoefening.lean` |
 | 4:1 | Definities | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
 | 4:2 | Aanwijzing collectieve festiviteiten | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
 | 4:3 | Melding incidentele activiteiten | ✅ `ApvNissewaard/H4/Festiviteiten.lean` |
@@ -170,11 +170,11 @@ _Gegenereerd door `tools/coverage.py`._
 | 5:13 | Inzameling van geld of goederen of leden of donateur werving | ✅ `ApvNissewaard/H5/Collecteren.lean`, `ApvNissewaard/H5/Venten.lean` |
 | 5:14 | Definitie | ✅ `ApvNissewaard/H5/Venten.lean` |
 | 5:15 | Ventverbod | ✅ `ApvNissewaard/H5/Venten.lean` |
-| 5:17 | Definitie | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
+| 5:17 | Definitie | ✅ `ApvNissewaard/H5/Evenement.lean`, `ApvNissewaard/H5/Standplaatsen.lean` |
 | 5:18 | Standplaatsvergunning en weigeringsgronden | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
 | 5:19 | Toestemming rechthebbende | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
 | 5:20 | Afbakeningsbepalingen | ✅ `ApvNissewaard/H5/Standplaatsen.lean` |
-| 5:22 | Definitie | ✅ `ApvNissewaard/H5/Snuffelmarkten.lean` |
+| 5:22 | Definitie | ✅ `ApvNissewaard/H5/Evenement.lean`, `ApvNissewaard/H5/Snuffelmarkten.lean` |
 | 5:23 | Organiseren van een snuffelmarkt | ✅ `ApvNissewaard/H5/Snuffelmarkten.lean` |
 | 5:24 | Voorwerpen op, in of boven openbaar water | ✅ `ApvNissewaard/H5/Water.lean` |
 | 5:25 | Ligplaats vaartuigen | ✅ `ApvNissewaard/H5/Water.lean` |
