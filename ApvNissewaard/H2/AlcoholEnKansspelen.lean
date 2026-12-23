@@ -75,11 +75,15 @@ def art2_34b_soort (o : Organisatie) (socialeInteractieUitDoel : Bool) : Option 
 def art2_34b_regulier (t : Moment) : Bool := decide (hm 12 0 ≤ t.minuut) || t.minuut == 0
 
 /-- APV 2:34b lid 2: na een verenigings- of wedstrijdactiviteit die eindigt in het laatste uur vóór
-of na 00.00 uur, mag tot één uur na het einde worden verstrekt. `t` valt na middernacht. -/
+of na afloop van de schenktijd (00.00 uur), mag tot één uur na het einde worden verstrekt. `t` valt na
+die middernacht. De activiteit was toen al begonnen en eindigt vóór de volgende schenktijd (12.00
+uur); een activiteit overdag geeft dus geen uitloop. -/
 def art2_34b_lid2_uitloop (activiteit : Periode) (t : Moment) : Bool :=
   let middernacht := t.dag * 1440
-  decide (middernacht ≤ activiteit.tot.tijdstip + 60) &&
-    decide (activiteit.van.tijdstip ≤ t.tijdstip) && decide (t.tijdstip ≤ activiteit.tot.tijdstip + 60)
+  decide (activiteit.van.tijdstip ≤ middernacht) &&
+    decide (middernacht ≤ activiteit.tot.tijdstip + 60) &&
+    decide (activiteit.tot.tijdstip < middernacht + hm 12 0) &&
+    decide (t.tijdstip ≤ activiteit.tot.tijdstip + 60)
 
 /-- APV 2:34b lid 4: van één uur vóór tot één uur na een activiteit binnen de statutaire doelen. -/
 def art2_34b_lid4_rondActiviteit (activiteit : Periode) (t : Moment) : Bool :=
@@ -137,6 +141,13 @@ example :
     art2_34b_schenktijd .socialeInteractie [w] (.inPeilweek .zaterdag 0 30) = false := by
   decide +kernel
 
+/-- Een wedstrijd op zaterdag van 10.00 tot 14.00 uur vervroegt de schenktijd niet. -/
+example :
+    let w : Periode := ⟨.inPeilweek .zaterdag 10 0, .inPeilweek .zaterdag 14 0⟩
+    art2_34b_schenktijd .sportief [w] (.inPeilweek .zaterdag 11 0) = false ∧
+    art2_34b_schenktijd .sportief [w] (.inPeilweek .zaterdag 12 0) = true := by
+  decide +kernel
+
 /-- Een bijeenkomst als bedoeld in leden 5–7. -/
 structure Art2_34b_Bijeenkomst where
   dag : Dag
@@ -153,18 +164,30 @@ def art2_34b_lid6_aantal (soort : Art2_34b_Bijeenkomst → Bool) (alle : List Ar
     soort b && Wetgeving.Kalender.jaarVan b.dag == Wetgeving.Kalender.jaarVan d).length
 
 /-- APV 2:34b lid 6: gekozen lezing met een afzonderlijk maximum van tien per kalenderjaar en per
-soort bijeenkomst. `alle` bevat de beoordeelde bijeenkomst `b` en de eerdere; een overlappende
+soort bijeenkomst. `alle` bevat de beoordeelde bijeenkomst `b` en de eerdere waarbij alcohol is
+verstrekt; een overlappende
 bijeenkomst telt voor beide. -/
 def art2_34b_lid6_binnenMaximum (alle : List Art2_34b_Bijeenkomst) (b : Art2_34b_Bijeenkomst) : Bool :=
   (!b.persoonlijk || decide (art2_34b_lid6_aantal (·.persoonlijk) alle b.dag ≤ 10)) &&
     (!b.externPubliek || decide (art2_34b_lid6_aantal (·.externPubliek) alle b.dag ≤ 10))
 
 /-- APV 2:34b leden 5 en 6: geen alcohol bij een bijzondere bijeenkomst als dat tot oneerlijke
-mededinging leidt (oordeel van de burgemeester), behalve binnen het maximum van lid 6. -/
-def art2_34b_lid5_verboden (alle : List Art2_34b_Bijeenkomst) (b : Art2_34b_Bijeenkomst)
+mededinging leidt (lid 5, oordeel van de burgemeester), en ook niet boven het maximum van lid 6. Lid 5
+geldt "onverminderd" lid 6: beide gelden naast elkaar, zodat het maximum geen vrijstelling van lid 5
+is. -/
+def art2_34b_lid5_6_verboden (alle : List Art2_34b_Bijeenkomst) (b : Art2_34b_Bijeenkomst)
     (oneerlijkeMededinging : Prop) : Prop :=
-  overtreding ((b.persoonlijk = true ∨ b.externPubliek = true) ∧ oneerlijkeMededinging)
-    (art2_34b_lid6_binnenMaximum alle b = true)
+  (b.persoonlijk = true ∨ b.externPubliek = true) ∧
+    (oneerlijkeMededinging ∨ art2_34b_lid6_binnenMaximum alle b = false)
+
+/-- De elfde bruiloft in een jaar is verboden, ook zonder oneerlijke mededinging; de tiende niet. -/
+example :
+    let bruiloft (d : Datum) : Art2_34b_Bijeenkomst := { dag := d.nr, persoonlijk := true }
+    let b := bruiloft ⟨2024, 2, 9⟩
+    let eerder (n : Nat) := b :: List.replicate n (bruiloft ⟨2024, 1, 5⟩)
+    art2_34b_lid5_6_verboden (eerder 10) b False ∧ ¬ art2_34b_lid5_6_verboden (eerder 9) b False := by
+  unfold art2_34b_lid5_6_verboden
+  decide +kernel
 
 /-- Tien bruiloften in 2023 tellen niet mee voor 2024; tien eerdere in 2024 wel. -/
 example :

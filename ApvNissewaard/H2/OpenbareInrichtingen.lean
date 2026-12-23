@@ -13,7 +13,7 @@ import wetgeving.OmgevingsplanNissewaard.H22.Plan
 # Hoofdstuk 2, afdeling 4 — Toezicht op openbare inrichtingen (2:27–2:33)
 
 Brontekst: `bron/tekst/H2.md`. De sluitingstijden (2:29, 2:30) staan in
-`Sluitingstijden.lean`; hier de rest van de afdeling: 2:27, 2:28, 2:28a–2:28i, 2:31, 2:32, 2:33.
+`Sluitingstijden.lean`, met de definities van 2:27; hier de rest van de afdeling: 2:28, 2:28a–2:28i, 2:31, 2:32, 2:33.
 
 Bewezen of vastgelegd:
 * 2:28h onder g: de eis "ten minste drie maal verzocht" is overbodig naast "ten minste drie maal
@@ -27,67 +27,6 @@ Bewezen of vastgelegd:
 namespace Apv.H2
 
 open Apv
-
-/-! ## APV 2:27 Definities -/
-
-/-- APV 2:27 lid 2: de soorten die "in ieder geval" openbare inrichting zijn. -/
-inductive Art2_27_Soort where
-  | hotel | restaurant | pension | cafe | waterpijpcafe | cafetaria | snackbar | discotheek
-  | buurthuis | clubhuis | afhaalpunt | takeAway | maaltijdbezorging
-  /-- Iets anders dan de lijst van lid 2. -/
-  | anders
-  deriving DecidableEq, Repr
-
-/-- De kenmerken van een ruimte die 2:27 lid 1 a gebruikt. -/
-structure Art2_27_Ruimte where
-  soort : Art2_27_Soort := .anders
-  publiekToegankelijk : Bool := true
-  besloten : Bool := true
-  /-- Bedrijfsmatig of in een omvang alsof het bedrijfsmatig was. -/
-  bedrijfsmatig : Bool := true
-  /-- Dranken schenken, rookwaren of spijzen verstrekken of bereiden, of anders dan om niet
-  eet- of drinkwaar laten verkrijgen, afhalen of gebruiken. -/
-  verstrektEetOfDrinkwaar : Bool := true
-  deriving DecidableEq, Repr
-
-/-- APV 2:27 lid 1 a en lid 2: is dit een openbare inrichting? Lid 2 ("in ieder geval")
-gaat voor: een soort uit de lijst is altijd een openbare inrichting, ook als lid 1 a niet
-past (bijvoorbeeld maaltijdbezorging zonder publiek toegankelijke ruimte). -/
-def art2_27_isOpenbareInrichting (r : Art2_27_Ruimte) : Bool :=
-  r.soort != .anders ||
-  (r.publiekToegankelijk && r.besloten && r.bedrijfsmatig && r.verstrektEetOfDrinkwaar)
-
-/-- Maaltijdbezorging zonder publiek toegankelijke, besloten ruimte is toch een openbare
-inrichting (lid 2), hoewel het niet aan lid 1 a voldoet. -/
-theorem art2_27_lid2_ruimer_dan_lid1 :
-    art2_27_isOpenbareInrichting
-      { soort := .maaltijdbezorging, publiekToegankelijk := false, besloten := false } = true := by
-  decide
-
-/-- APV 2:27 lid 1 b: een terras (buiten de besloten ruimte, sta- of zitgelegenheid, tegen
-vergoeding dranken of spijzen). Lid 2 tweede zin: een terras hoort bij de inrichting. -/
-def art2_27_isTerras (buitenBeslotenRuimte zitOfStaGelegenheid tegenVergoeding : Bool) : Bool :=
-  buitenBeslotenRuimte && zitOfStaGelegenheid && tegenVergoeding
-
-/-- De feiten over iemand die bij een openbare inrichting is betrokken (2:27 leden 3 en 4). -/
-structure Art2_27_Betrokkene where
-  /-- De inrichting wordt voor diens rekening en risico gedreven. -/
-  voorRekeningEnRisico : Bool := false
-  /-- Bestuurder van de rechtspersoon voor wiens rekening en risico dat gebeurt, of diens
-  gevolmachtigde. -/
-  bestuurderOfGevolmachtigde : Bool := false
-  natuurlijkPersoon : Bool := true
-  /-- Oefent de onmiddellijke feitelijke leiding uit. -/
-  feitelijkeLeiding : Bool := false
-  deriving DecidableEq, Repr
-
-/-- APV 2:27 lid 3: exploitant. -/
-def art2_27_lid3_exploitant (b : Art2_27_Betrokkene) : Bool :=
-  b.voorRekeningEnRisico || b.bestuurderOfGevolmachtigde
-
-/-- APV 2:27 lid 4: leidinggevende. -/
-def art2_27_lid4_leidinggevende (b : Art2_27_Betrokkene) : Bool :=
-  b.natuurlijkPersoon && b.feitelijkeLeiding
 
 /-! ## APV 2:28 Exploitatie openbare inrichting -/
 
@@ -134,7 +73,7 @@ instance (r : Art2_27_Ruimte) (l : Art2_28_Locatie) (b : Option Art2_28_Lid3_Bes
 nodig, in een showroom waar niet aan particulieren wordt verkocht wel. Is het café geen
 nevenactiviteit, dan helpt de winkel niet. -/
 example :
-    let cafe : Art2_27_Ruimte := { soort := .cafe }
+    let cafe := art2_27_voorbeeldCafe
     ¬ art2_28_lid1_verboden cafe (.winkel ⟨true, true, true⟩ true) none false ∧
     art2_28_lid1_verboden cafe (.winkel ⟨true, true, false⟩ true) none false ∧
     art2_28_lid1_verboden cafe (.winkel ⟨true, true, true⟩ false) none false := by decide
@@ -449,15 +388,15 @@ def art2_28f_lid2_nageleefd (exploitantHeeftGemeld onverwijld schriftelijk elekt
 exploitant of leidinggevende aanwezig is, of (b) een persoon wiens bijschrijving is gevraagd, terwijl
 de ontvangst is bevestigd en nog niet is beslist. `vergunning`: de verleende vergunning, als die er
 is; `aanwezigen`: wie er is. -/
-def art2_28e_verboden (geopend : Bool) (vergunning : Option Art2_28c_Vergunning)
+def art2_28e_verboden (ruimte : Art2_27_Ruimte) (geopend : Bool) (vergunning : Option Art2_28c_Vergunning)
     (aanwezigen : List String) (verzoeken : List Art2_28f_Verzoek) : Prop :=
-  overtreding (geopend = true)
+  overtreding (art2_27_isOpenbareInrichting ruimte = true ∧ geopend = true)
     (aanwezigen.any (fun n => vergunning.any (·.vermeldt n)) = true ∨
       verzoeken.any (fun v =>
         aanwezigen.contains v.persoon && v.ontvangstBevestigd && !v.beslist) = true)
 
-instance (g : Bool) (v : Option Art2_28c_Vergunning) (a : List String) (l : List Art2_28f_Verzoek) :
-    Decidable (art2_28e_verboden g v a l) := by
+instance (r : Art2_27_Ruimte) (g : Bool) (v : Option Art2_28c_Vergunning) (a : List String)
+    (l : List Art2_28f_Verzoek) : Decidable (art2_28e_verboden r g v a l) := by
   unfold art2_28e_verboden; infer_instance
 
 /-- De vergunning (2:28c) en het verzoek (2:28f) beslissen: met leidinggevende B van het aanhangsel
@@ -466,15 +405,15 @@ example :
     let v : Art2_28c_Vergunning :=
       { bedrijfsuitoefening := "café", plaats := "Markt 1", vergunninghouder := "A",
         aanhangsel := ["B"] }
-    ¬ art2_28e_verboden true (some v) ["B"] [] ∧ art2_28e_verboden true (some v) ["C"] [] ∧
-    ¬ art2_28e_verboden true (some v) ["C"] [⟨"C", true, false⟩] ∧
-    art2_28e_verboden true (some v) ["C"] [⟨"C", true, true⟩] := by decide
+    ¬ art2_28e_verboden art2_27_voorbeeldCafe true (some v) ["B"] [] ∧ art2_28e_verboden art2_27_voorbeeldCafe true (some v) ["C"] [] ∧
+    ¬ art2_28e_verboden art2_27_voorbeeldCafe true (some v) ["C"] [⟨"C", true, false⟩] ∧
+    art2_28e_verboden art2_27_voorbeeldCafe true (some v) ["C"] [⟨"C", true, true⟩] := by decide
 
 /-- **Bevinding.** 2:28e maakt geen uitzondering voor een inrichting die volgens 2:28 lid 2 of 3 geen
 vergunning nodig heeft. Letterlijk mag die nooit open: er is geen vergunning waarop iemand staat. -/
-theorem art2_28e_vergunningvrij (aanwezigen : List String) :
-    art2_28e_verboden true none aanwezigen [] := by
-  simp [art2_28e_verboden, overtreding]
+theorem art2_28e_vergunningvrij (r : Art2_27_Ruimte) (h : art2_27_isOpenbareInrichting r = true)
+    (aanwezigen : List String) : art2_28e_verboden r true none aanwezigen [] := by
+  simp [art2_28e_verboden, overtreding, h]
 
 /-- APV 2:28f lid 3: de burgemeester weigert de bijschrijving als de persoon niet aan 2:28d
 voldoet (en, gelezen als "alleen dan", verleent haar anders). -/
@@ -616,40 +555,51 @@ inductive Art2_31_Gedraging where
 
 /-- APV 2:31 onder b: zich in de inrichting bevinden (1) na sluitingstijd, tenzij personeel,
 of (2) tijdens een sluiting krachtens een besluit van 2:30 lid 1. Grammaticaal hoort "tenzij het
-personeel betreft" alleen bij (1). `winkel`: de inrichting volgt de tijden van een winkel (2:29
-lid 7); `opium`: feiten voor 2:30 lid 2. -/
-def art2_31_b_verboden (winkel : Option Winkel) (b : Option Art2_30_Besluit)
-    (opium : Option Wetgeving.Opiumwet.Art13b_Feiten) (personeel : Bool) (t : Moment) : Prop :=
-  (art2_30_gesloten winkel b opium t ∧ personeel = false) ∨ art2_30_bepaalt b opium t = some true
+personeel betreft" alleen bij (1). Een ontheffing (2:29 lid 3) of een verruimend besluit (2:30)
+verschuift de sluitingstijd. -/
+def art2_31_b_verboden (i : Art2_29_Inrichting) (personeel : Bool) (t : Moment) : Prop :=
+  (art2_30_gesloten i t ∧ personeel = false) ∨ art2_30_bepaalt i.besluit i.opium t = some true
+
+instance (i : Art2_29_Inrichting) (p : Bool) (t : Moment) : Decidable (art2_31_b_verboden i p t) := by
+  unfold art2_31_b_verboden; infer_instance
 
 /-- **Gevolg van de letterlijke tekst:** personeel dat aanwezig is tijdens een sluiting op
 grond van 2:30 overtreedt 2:31 b; na de gewone sluitingstijd (2:29) niet. -/
-theorem art2_31_b_personeel_niet_bij_2_30 (w : Option Winkel) (p : Periode) (t t' : Moment)
-    (hp : p.bevat t = true) :
-    art2_31_b_verboden w (some (.sluiting p)) none true t ∧ ¬ art2_31_b_verboden w none none true t' := by
+theorem art2_31_b_personeel_niet_bij_2_30 (i : Art2_29_Inrichting) (p : Periode) (t t' : Moment)
+    (ho : i.opium = none) (hp : p.bevat t = true) :
+    art2_31_b_verboden { i with besluit := some (.sluiting p) } true t ∧
+    ¬ art2_31_b_verboden { i with besluit := none } true t' := by
   constructor
-  · right; simp [art2_30_bepaalt, art2_30_lid2_opiumwetVoorziet, Art2_30_Besluit.bepaalt, hp]
+  · right; simp [art2_30_bepaalt, art2_30_lid2_opiumwetVoorziet, Art2_30_Besluit.bepaalt, hp, ho]
   · simp [art2_31_b_verboden, art2_30_bepaalt]
 
 /-- Bezoekers (geen personeel) mogen na sluitingstijd (2:29 lid 1 en 7) niet in de inrichting zijn. -/
-theorem art2_31_b_bezoeker_na_sluitingstijd (w : Option Winkel) (t : Moment)
-    (h : art2_29_lid7_gesloten w t) : art2_31_b_verboden w none none false t :=
-  Or.inl ⟨(art2_30_zonder_besluit w none t).mpr h, rfl⟩
+theorem art2_31_b_bezoeker_na_sluitingstijd (i : Art2_29_Inrichting) (t : Moment)
+    (hb : i.besluit = none) (ho : i.ontheffing = none) (h : art2_29_lid7_gesloten i.winkel t) :
+    art2_31_b_verboden i false t :=
+  Or.inl ⟨(art2_30_zonder_besluit i t hb ho).mpr h, rfl⟩
+
+/-- 2:29 lid 3 beslist mee: met een ontheffing tot 02.00 uur mag een bezoeker vrijdag om 01.30 uur
+binnen zijn, zonder niet. -/
+example :
+    let i : Art2_29_Inrichting := { ruimte := art2_27_voorbeeldCafe }
+    let o : Ontheffing := ⟨.inPeilweek .vrijdag 1 0, .inPeilweek .vrijdag 2 0⟩
+    art2_31_b_verboden i false (.inPeilweek .vrijdag 1 30) ∧
+    ¬ art2_31_b_verboden { i with ontheffing := some o } false (.inPeilweek .vrijdag 1 30) := by
+  decide +kernel
 
 /-- APV 2:31 onderdelen a–d: wanneer de gedraging verboden is. Of de ruimte een openbare
 inrichting is, volgt uit 2:27. -/
-def art2_31_verboden (ruimte : Art2_27_Ruimte) (g : Art2_31_Gedraging) (winkel : Option Winkel)
-    (b : Option Art2_30_Besluit) (opium : Option Wetgeving.Opiumwet.Art13b_Feiten) (personeel : Bool)
+def art2_31_verboden (i : Art2_29_Inrichting) (g : Art2_31_Gedraging) (personeel : Bool)
     (t : Moment) : Prop :=
-  art2_27_isOpenbareInrichting ruimte = true ∧
-    (g = .aanwezig → art2_31_b_verboden winkel b opium personeel t)
+  art2_27_isOpenbareInrichting i.ruimte = true ∧
+    (g = .aanwezig → art2_31_b_verboden i personeel t)
 
 /-- 2:27 beslist: orde verstoren in een café is verboden op grond van 2:31, in een ruimte die geen
 openbare inrichting is niet. -/
-example (b : Option Art2_30_Besluit) (t : Moment) :
-    let ruimte : Art2_27_Ruimte := { bedrijfsmatig := false }
-    art2_31_verboden { soort := .cafe } .ordeVerstoren none b none false t ∧
-    ¬ art2_31_verboden ruimte .ordeVerstoren none b none false t :=
+example (t : Moment) :
+    art2_31_verboden { ruimte := art2_27_voorbeeldCafe } .ordeVerstoren false t ∧
+    ¬ art2_31_verboden { ruimte := { bedrijfsmatig := false } } .ordeVerstoren false t :=
   ⟨⟨by decide, nofun⟩, fun h => absurd h.1 (by decide)⟩
 
 /-! ## APV 2:32 Handel binnen openbare inrichtingen -/
@@ -680,7 +630,7 @@ def art2_32_overtreding (ruimte : Art2_27_Ruimte) (h : Art2_32_Handel) : Prop :=
 verkoop door iemand die alleen nieuwe, niet genoemde waar verkoopt niet. 2:27 beslist wie exploitant
 is: staat alleen een gast het toe, dan geldt 2:32 niet. -/
 example :
-    let cafe : Art2_27_Ruimte := { soort := .cafe }
+    let cafe := art2_27_voorbeeldCafe
     let exploitant : Art2_27_Betrokkene := { voorRekeningEnRisico := true }
     art2_32_overtreding cafe { dader := ⟨true, [.gebruikt]⟩, toegestaanDoor := [exploitant] } ∧
     ¬ art2_32_overtreding cafe { dader := ⟨true, [.overig]⟩, toegestaanDoor := [exploitant] } ∧
@@ -707,30 +657,26 @@ inductive Art2_28h_Feit where
   | wijzigen (vergund werkelijk : Art2_28c_Omschrijving) (dag : Dag) (melding : Option Dag)
   /-- 2:28i lid 1: de exploitatie beëindigen, en of dat is gemeld. -/
   | beeindigen (dag : Dag) (melding : Option Dag)
-  /-- 2:29 leden 1, 5 en 7 en 2:30: de inrichting op `t` geopend hebben. -/
-  | inrichtingOpen (winkel : Option Winkel) (ontheffing : Option Ontheffing)
-      (besluit : Option Art2_30_Besluit) (opium : Option Wetgeving.Opiumwet.Art13b_Feiten) (t : Moment)
+  /-- 2:29 leden 1, 5 en 7 en 2:30: de inrichting `i` op `t` geopend hebben. -/
+  | inrichtingOpen (i : Art2_29_Inrichting) (t : Moment)
   /-- 2:29 leden 2, 6 en 9: het terras op `t` geopend hebben. -/
-  | terrasOpen (wm : Wetgeving.WetMilieubeheer.Situatie) (ontheffing : Option Ontheffing) (t : Moment)
+  | terrasOpen (wm : Wetgeving.WetMilieubeheer.Situatie) (i : Art2_29_Inrichting) (t : Moment)
   /-- 2:31: een gedraging in de inrichting. -/
-  | gedraging (g : Art2_31_Gedraging) (winkel : Option Winkel) (besluit : Option Art2_30_Besluit)
-      (opium : Option Wetgeving.Opiumwet.Art13b_Feiten) (personeel : Bool) (t : Moment)
+  | gedraging (g : Art2_31_Gedraging) (i : Art2_29_Inrichting) (personeel : Bool) (t : Moment)
   /-- 2:32: handel toestaan. -/
   | handel (h : Art2_32_Handel)
 
-/-- Het artikel dat bij het feit hoort, beslist of het een overtreding is. Een besluit van 2:30 gaat
-voor de gewone sluitingstijden van 2:29. -/
+/-- Het artikel dat bij het feit hoort, beslist of het een overtreding is. -/
 def Art2_28h_Feit.overtreedt (r : Art2_27_Ruimte) : Art2_28h_Feit → Prop
   | .exploiteren l lid3 v => art2_28_lid1_verboden r l lid3 v
   | .stukken v a => art2_28c_lid3_nageleefd v a = false
-  | .geopendMet v a vs => art2_28e_verboden true v a vs
+  | .geopendMet v a vs => art2_28e_verboden r true v a vs
   | .wijzigen v w d m => ¬ art2_28g_lid1_nageleefd v w d m
   | .beeindigen d m => m.any (art2_28i_lid1_tijdig d) = false
-  | .inrichtingOpen w o b opium t => match art2_30_bepaalt b opium t with
-    | some gesloten => gesloten = true
-    | none => art2_29_overtredingInrichting w o t
-  | .terrasOpen wm o t => art2_29_lid9_overtredingTerras wm o t True
-  | .gedraging g w b opium p t => art2_31_verboden r g w b opium p t
+  | .inrichtingOpen i t => art2_29_overtredingInrichting { i with ruimte := r } t ∨
+      art2_30_overtreding { i with ruimte := r } t
+  | .terrasOpen wm i t => art2_29_lid9_overtredingTerras wm { i with ruimte := r } t True
+  | .gedraging g i p t => art2_31_verboden { i with ruimte := r } g p t
   | .handel h => art2_32_overtreding r h
 
 /-- APV 2:28h onder a: de exploitant of een leidinggevende (2:27) overtreedt een bepaling van de
@@ -742,17 +688,17 @@ def art2_28h_a (r : Art2_27_Ruimte) (feiten : List (Art2_27_Betrokkene × Art2_2
 /-- De artikelen van de afdeling beslissen. Een café dat vrijdag om 03.00 uur open is, geeft een grond;
 met een ontheffing of om 00.30 uur niet. Doet een gast iets, dan is er geen grond. -/
 example :
-    let cafe : Art2_27_Ruimte := { soort := .cafe }
+    let cafe := art2_27_voorbeeldCafe
     let exploitant : Art2_27_Betrokkene := { voorRekeningEnRisico := true }
     let nacht : Moment := .inPeilweek .vrijdag 3 0
-    let open_ (o : Option Ontheffing) (t : Moment) : Art2_28h_Feit := .inrichtingOpen none o none none t
+    let open_ (o : Option Ontheffing) (t : Moment) : Art2_28h_Feit :=
+      .inrichtingOpen { ruimte := cafe, ontheffing := o } t
     art2_28h_a cafe [(exploitant, open_ none nacht)] ∧
     ¬ art2_28h_a cafe [(exploitant,
       open_ (some ⟨.inPeilweek .vrijdag 1 0, .inPeilweek .vrijdag 4 0⟩) nacht)] ∧
     ¬ art2_28h_a cafe [(exploitant, open_ none (.inPeilweek .vrijdag 0 30))] ∧
     ¬ art2_28h_a cafe [({}, open_ none nacht)] := by
-  simp only [art2_28h_a, List.mem_singleton, exists_eq_left, Art2_28h_Feit.overtreedt, art2_30_bepaalt,
-    art2_30_lid2_opiumwetVoorziet, Option.any_none, Option.bind_none, Bool.false_eq_true, ite_false]
+  simp only [art2_28h_a, List.mem_singleton, exists_eq_left, Art2_28h_Feit.overtreedt]
   decide +kernel
 
 /-- APV 2:28h: facultatieve gronden a–g. Onder c–f zijn feiten en oordelen die de burgemeester
