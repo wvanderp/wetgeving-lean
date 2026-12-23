@@ -107,6 +107,7 @@ import wetgeving.UitvoeringHoofdstuk5Nissewaard
 import wetgeving.UitvoeringsbesluitArt437
 import wetgeving.UitvoeringsbesluitBegraafplaatsenNissewaard
 import wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement
+import wetgeving.VechtsportNissewaard
 import wetgeving.VeiligheidsbesluitElektrischeSchrikdraden
 import wetgeving.VerklaringBetalingsgedrag
 import wetgeving.VerordeningCE

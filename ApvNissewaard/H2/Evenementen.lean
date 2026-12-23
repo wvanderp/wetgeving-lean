@@ -4,6 +4,7 @@ import ApvNissewaard.H2.OpenbareOrde
 import ApvNissewaard.H2.Termijnen
 import ApvNissewaard.H2.Werkdagen
 import ApvNissewaard.H5.Snuffelmarkten
+import wetgeving.VechtsportNissewaard.H01.Aanwijzing
 import wetgeving.WetOpDeKansspelen.Titel1.Kansspel
 
 /-!
@@ -27,6 +28,7 @@ Bewezen:
 namespace Apv.H2
 
 open Apv
+open Wetgeving
 open Wetgeving.WetOpenbareManifestaties (Manifestatie)
 
 /-! ## APV 2:24 Definities -/
@@ -72,8 +74,8 @@ inductive Art2_24_Mede where
   de weg. -/
   | feestMuziekOfWedstrijd (plaats : H1.Plaats) (aanDeWeg : Bool)
   | straatfeestOfBuurtbarbecue
-  /-- f: een vechtsportwedstrijd of -gala van deze categorie. -/
-  | vechtsport (categorie : String)
+  /-- f: een wedstrijd of gala in deze vechtsport. -/
+  | vechtsport (sport : VechtsportNissewaard.Vechtsport)
   deriving DecidableEq, Repr
 
 /-- APV 2:24 lid 3: risicoklassen. -/
@@ -105,39 +107,32 @@ structure Art2_24_Activiteit where
   sportwedstrijd : Bool := false
   mede : Option Art2_24_Mede := none
 
-/-- Een besluit van de burgemeester dat categorieën vechtsport aanwijst (lid 2 f). Een besluit van
-Nissewaard is niet gevonden; daarom is het invoer. -/
-structure Art2_24_Vechtsportbesluit where
-  looptijd : Wetgeving.Looptijd
-  categorieën : List String
-  deriving DecidableEq, Repr
-
-/-- APV 2:24 lid 2 f: een aangewezen categorie vechtsportwedstrijden of -gala's. -/
-def art2_24_lid2f_aangewezen (besluiten : List Art2_24_Vechtsportbesluit) (op : Datum)
-    (a : Art2_24_Activiteit) : Bool :=
+/-- APV 2:24 lid 2 f: een categorie vechtsportwedstrijden of -gala's die de burgemeester heeft
+aangewezen (Gemeenteblad 2023, 83132). -/
+def art2_24_lid2f_aangewezen (op : Datum) (a : Art2_24_Activiteit) : Bool :=
   match a.mede with
-  | some (.vechtsport c) => besluiten.any fun b => b.looptijd.geldtOp op && b.categorieën.contains c
+  | some (.vechtsport v) => VechtsportNissewaard.art1_aangewezen v op
   | _ => false
 
 /-- APV 2:24 lid 2: de activiteit is mede een evenement. Een optocht moet op de weg zijn en geen
 betoging (Wom), een feest op of aan de weg. -/
-def art2_24_lid2_mede (besluiten : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_24_lid2_mede (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   match a.mede with
   | none => false
   | some (.optocht p) => decide (H1.art1_1_weg p) && a.manifestatie != some .betoging
   | some (.feestMuziekOfWedstrijd p aan) => decide (H1.art1_1_weg p) || aan
-  | some (.vechtsport _) => art2_24_lid2f_aangewezen besluiten op a
+  | some (.vechtsport _) => art2_24_lid2f_aangewezen op a
   | some _ => true
 
 /-- APV 2:24 lid 1 onder a, b en d–g: uitgezonderd volgens de regeling waar het onderdeel naar
 verwijst. -/
-def art2_24_lid1_uitgezonderdZonderC (besluiten : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_24_lid1_uitgezonderdZonderC (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
   a.voorstellingInGebouw || a.inrichting.any (·.uitgezonderd) ||
     a.kansspel.any Wetgeving.WetOpDeKansspelen.art1_kansspel || a.manifestatie.isSome ||
     a.optreden.isSome || a.speelgelegenheid.any (fun s => decide s.is2_39) ||
-    (a.sportwedstrijd && !art2_24_lid2f_aangewezen besluiten op a)
+    (a.sportwedstrijd && !art2_24_lid2f_aangewezen op a)
 
 /-- APV 2:24 lid 1 onder c: een (jaar)markt van het college of een markt die voldoet aan de
 omschrijving van 5:22, los van de vraag of het een evenement is. -/
@@ -145,27 +140,27 @@ def art2_24_lid1c_markt (a : Art2_24_Activiteit) : Bool :=
   a.markt.any fun m => m.opGemeentewetMarkt || H5.art5_22_snuffelmarkt { m with isEvenement := false }
 
 /-- APV 2:24 lid 1 a–g samen. -/
-def art2_24_lid1_uitgezonderd (besluiten : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_24_lid1_uitgezonderd (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
-  art2_24_lid1_uitgezonderdZonderC besluiten op a || art2_24_lid1c_markt a
+  art2_24_lid1_uitgezonderdZonderC op a || art2_24_lid1c_markt a
 
 /-- APV 2:24, lezing "lid 2 gaat voor": wat onder lid 2 valt, is altijd een evenement. -/
-def art2_24_isEvenement (besluiten : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_24_isEvenement (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
-  art2_24_lid2_mede besluiten op a ||
-    (a.vermaak && a.publiekToegankelijk && !art2_24_lid1_uitgezonderd besluiten op a)
+  art2_24_lid2_mede op a ||
+    (a.vermaak && a.publiekToegankelijk && !art2_24_lid1_uitgezonderd op a)
 
 /-- APV 2:24, lezing "lid 1 gaat voor": een uitzondering uit lid 1 wint ook van lid 2. -/
-def art2_24_isEvenement_lid1Voor (besluiten : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_24_isEvenement_lid1Voor (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
-  !art2_24_lid1_uitgezonderd besluiten op a &&
-    (art2_24_lid2_mede besluiten op a || (a.vermaak && a.publiekToegankelijk))
+  !art2_24_lid1_uitgezonderd op a &&
+    (art2_24_lid2_mede op a || (a.vermaak && a.publiekToegankelijk))
 
 /-- Per onderdeel een geval waarin de regeling wel en een waarin zij niet geldt: bingo is een kansspel,
 een schaaktoernooi om een prijs niet; vermaak in een café met passende vergunning is geen evenement,
 op het terras wel; een betoging is geen evenement. -/
 example :
-    let ev := art2_24_isEvenement [] peildatum
+    let ev := art2_24_isEvenement peildatum
     let cafe : Art2_24_InInrichting := ⟨{ soort := .cafe }, true, true⟩
     ev {} = true ∧
     ev { kansspel := some ⟨true, true, false, true, true, false⟩ } = false ∧
@@ -185,15 +180,16 @@ def voorbeeldStraat : H1.Plaats :=
 
 /-- Een intocht over straat is een evenement (lid 2 c), een protestmars niet. Een vechtsportgala is een
 evenement als het geen sportwedstrijd is; een wedstrijd alleen als de burgemeester de categorie heeft
-aangewezen. -/
+aangewezen: kooivechten sinds 25 februari 2023, boksen niet. -/
 example :
-    let b : Art2_24_Vechtsportbesluit := ⟨⟨⟨2020, 1, 1⟩, none⟩, ["kooivechten"]⟩
-    let gala : Art2_24_Activiteit := { sportwedstrijd := true, mede := some (.vechtsport "kooivechten") }
-    art2_24_isEvenement [] peildatum { mede := some (.optocht voorbeeldStraat) } = true ∧
-    art2_24_isEvenement [] peildatum
+    let gala (v : VechtsportNissewaard.Vechtsport) : Art2_24_Activiteit :=
+      { sportwedstrijd := true, mede := some (.vechtsport v) }
+    art2_24_isEvenement peildatum { mede := some (.optocht voorbeeldStraat) } = true ∧
+    art2_24_isEvenement peildatum
       { mede := some (.optocht voorbeeldStraat), manifestatie := some .betoging } = false ∧
-    art2_24_isEvenement [b] peildatum gala = true ∧
-    art2_24_isEvenement [] peildatum gala = false := by
+    art2_24_isEvenement peildatum (gala .cageFight) = true ∧
+    art2_24_isEvenement ⟨2023, 2, 24⟩ (gala .cageFight) = false ∧
+    art2_24_isEvenement peildatum (gala (.andere "boksen")) = false := by
   decide +kernel
 
 /-- APV 2:24 leden 3 en 4: de risicoklasse berust op activiteit, publiek en ruimte,
@@ -211,15 +207,15 @@ lezingen geven een verschillend antwoord. Wij kiezen "lid 2 gaat voor" (`art2_24
 theorem art2_24_lid1g_botst_met_lid2d :
     let a : Art2_24_Activiteit :=
       { sportwedstrijd := true, mede := some (.feestMuziekOfWedstrijd voorbeeldStraat false) }
-    art2_24_isEvenement [] peildatum a = true ∧
-      art2_24_isEvenement_lid1Voor [] peildatum a = false := by
+    art2_24_isEvenement peildatum a = true ∧
+      art2_24_isEvenement_lid1Voor peildatum a = false := by
   decide +kernel
 
 /-- Zonder botsing tussen lid 1 en lid 2 zijn de twee lezingen gelijk. -/
-theorem art2_24_lezingen_gelijk_zonder_botsing (b : List Art2_24_Vechtsportbesluit) (op : Datum)
+theorem art2_24_lezingen_gelijk_zonder_botsing (op : Datum)
     (a : Art2_24_Activiteit)
-    (h : art2_24_lid1_uitgezonderd b op a = false ∨ art2_24_lid2_mede b op a = false) :
-    art2_24_isEvenement b op a = art2_24_isEvenement_lid1Voor b op a := by
+    (h : art2_24_lid1_uitgezonderd op a = false ∨ art2_24_lid2_mede op a = false) :
+    art2_24_isEvenement op a = art2_24_isEvenement_lid1Voor op a := by
   unfold art2_24_isEvenement art2_24_isEvenement_lid1Voor
   rcases h with h | h <;> rw [h] <;> simp [Bool.and_comm]
 
@@ -252,22 +248,22 @@ theorem art2_24_uniek_zonder_overlap (v m e s e' s' : Bool) (h : !(v && m))
   cases v <;> cases m <;> cases e <;> cases s <;> cases e' <;> cases s' <;> simp_all [art2_24_consistentMet5_22]
 
 /-- APV 2:24 lid 1, met onder c de uitkomst van 5:22 zelf: `snuf` zegt of de markt een snuffelmarkt is. -/
-def art2_24_isEvenementBij (snuf : Bool) (b : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_24_isEvenementBij (snuf : Bool) (op : Datum)
     (a : Art2_24_Activiteit) : Bool :=
-  art2_24_lid2_mede b op a || (a.vermaak && a.publiekToegankelijk &&
-    !(art2_24_lid1_uitgezonderdZonderC b op a || a.markt.any (·.opGemeentewetMarkt) || snuf))
+  art2_24_lid2_mede op a || (a.vermaak && a.publiekToegankelijk &&
+    !(art2_24_lid1_uitgezonderdZonderC op a || a.markt.any (·.opGemeentewetMarkt) || snuf))
 
 /-- De keuze van `art2_24_isEvenement` is consistent met 5:22 lid 2 b. Vul de uitkomst in bij de markt
 en laat 5:22 beslissen of het een snuffelmarkt is; dan geeft 2:24 weer dezelfde uitkomst. Bij overlap
 is de markt dus een snuffelmarkt, tenzij lid 2 haar tot evenement maakt. -/
-theorem art2_24_lid1c_consistent (b : List Art2_24_Vechtsportbesluit) (op : Datum)
+theorem art2_24_lid1c_consistent (op : Datum)
     (a : Art2_24_Activiteit) (m : H5.Markt) (hm : a.markt = some m) :
     art2_24_isEvenementBij
-      (H5.art5_22_snuffelmarkt { m with isEvenement := art2_24_isEvenement b op a }) b op a =
-      art2_24_isEvenement b op a := by
+      (H5.art5_22_snuffelmarkt { m with isEvenement := art2_24_isEvenement op a }) op a =
+      art2_24_isEvenement op a := by
   simp only [art2_24_isEvenementBij, art2_24_isEvenement, art2_24_lid1_uitgezonderd,
     art2_24_lid1c_markt, hm, Option.any_some, H5.art5_22_snuffelmarkt, H5.Markt.opGemeentewetMarkt]
-  cases art2_24_lid2_mede b op a <;> cases art2_24_lid1_uitgezonderdZonderC b op a <;>
+  cases art2_24_lid2_mede op a <;> cases art2_24_lid1_uitgezonderdZonderC op a <;>
     cases a.vermaak <;> cases a.publiekToegankelijk <;>
     cases m.collegemarkt.any H5.Collegemarkt.ingesteld <;> simp
 
@@ -275,10 +271,10 @@ theorem art2_24_lid1c_consistent (b : List Art2_24_Vechtsportbesluit) (op : Datu
 zonder wanden, dan is het geen snuffelmarkt en wel een evenement. Een braderie blijft een evenement. -/
 example :
     let hal := H5.art5_22_voorbeeldSporthal
-    art2_24_isEvenement [] peildatum { markt := some hal } = false ∧
-    art2_24_isEvenement [] peildatum { markt := some { hal with
+    art2_24_isEvenement peildatum { markt := some hal } = false ∧
+    art2_24_isEvenement peildatum { markt := some { hal with
       bouwsel := { H1.voorbeeldSchuur with ruimte := ⟨true, true, false⟩ } } } = true ∧
-    art2_24_isEvenement [] peildatum { markt := some hal, mede := some .braderie } = true := by
+    art2_24_isEvenement peildatum { markt := some hal, mede := some .braderie } = true := by
   decide +kernel
 
 /-! ## APV 2:25 Evenementen -/
@@ -444,15 +440,15 @@ instance (c : Art2_24_Categorie) (e : Art2_25_Cat0) (b : Option Art2_25_Verbodsb
 
 /-- APV 2:25 leden 1–3: voor een evenement geldt een vergunningplicht en kan
 een verbodsbesluit volgens lid 3 een gemeld categorie 0-evenement verhinderen. -/
-def art2_25_verboden (vechtsport : List Art2_24_Vechtsportbesluit) (a : Art2_24_Activiteit)
+def art2_25_verboden (a : Art2_24_Activiteit)
     (c : Art2_24_Categorie) (e : Art2_25_Cat0) (organiseert passendeVergunning : Bool)
     (verbod : Option Art2_25_Verbodsbesluit := none) : Prop :=
-  art2_24_isEvenement vechtsport e.begin.datum a ∧ organiseert ∧
+  art2_24_isEvenement e.begin.datum a ∧ organiseert ∧
     (art2_25_lid1_verboden c e passendeVergunning ∨ art2_25_lid3_verboden c e verbod)
 
-instance (v : List Art2_24_Vechtsportbesluit) (a : Art2_24_Activiteit) (c : Art2_24_Categorie)
+instance (a : Art2_24_Activiteit) (c : Art2_24_Categorie)
     (e : Art2_25_Cat0) (o p : Bool) (b : Option Art2_25_Verbodsbesluit) :
-    Decidable (art2_25_verboden v a c e o p b) := by
+    Decidable (art2_25_verboden a c e o p b) := by
   unfold art2_25_verboden art2_25_lid1_verboden overtreding; infer_instance
 
 /-- Een buurtbarbecue met 150 gasten op zaterdag 6 april 2024 van 12.00 tot 22.00 uur, zonder muziek. -/
@@ -475,7 +471,7 @@ example :
 /-- De barbecue is gemeld op 21 maart. Een verbod op dinsdag 26 maart is op tijd, een verbod op
 woensdag 27 maart niet, en een verbod zonder grond telt niet. -/
 example :
-    let bbq (b : Option Art2_25_Verbodsbesluit) := art2_25_verboden []
+    let bbq (b : Option Art2_25_Verbodsbesluit) := art2_25_verboden
       { mede := some .straatfeestOfBuurtbarbecue } .nul art2_25_barbecue true false b
     ¬ bbq none ∧ bbq (some ⟨(⟨2024, 3, 26⟩ : Datum).nr, true⟩) ∧
     ¬ bbq (some ⟨(⟨2024, 3, 27⟩ : Datum).nr, true⟩) ∧
@@ -539,14 +535,14 @@ theorem art2_25_lid3_verbod_voor_evenement (evenement melding : Nat)
 
 /-- APV 2:25 lid 8: aanvullende weigeringsgrond voor vechtsportevenementen (2:24 lid 2 f). "In enig
 opzicht van slecht levensgedrag" is een oordeel van de burgemeester. -/
-def art2_25_lid8_weigeringsgrond (vechtsport : List Art2_24_Vechtsportbesluit) (op : Datum)
+def art2_25_lid8_weigeringsgrond (op : Datum)
     (a : Art2_24_Activiteit) (slechtLevensgedrag : Bool) : Bool :=
-  art2_24_lid2f_aangewezen vechtsport op a && slechtLevensgedrag
+  art2_24_lid2f_aangewezen op a && slechtLevensgedrag
 
 /-! ## APV 2:26 Ordeverstoring -/
 
 /-- APV 2:26: de orde verstoren bij een evenement. "De orde verstoren" is een open norm. -/
-def art2_26_verboden (vechtsport : List Art2_24_Vechtsportbesluit) (op : Datum) (a : Art2_24_Activiteit) (ordeVerstoord : Prop) : Prop :=
-  art2_24_isEvenement vechtsport op a = true ∧ ordeVerstoord
+def art2_26_verboden (op : Datum) (a : Art2_24_Activiteit) (ordeVerstoord : Prop) : Prop :=
+  art2_24_isEvenement op a = true ∧ ordeVerstoord
 
 end Apv.H2

@@ -50,9 +50,8 @@ structure Art2_10_NadereRegel where
 De categorieën komen uit lid 3 en lid 4. Of iets een evenement, standplaats of terras is, beslist het
 artikel waarnaar 2:10 verwijst. -/
 inductive Art2_10_Gebruik where
-  /-- Lid 3 a: een activiteit die een evenement als bedoeld in 2:24 kan zijn, met de aanwijzingen van
-  vechtsport. -/
-  | activiteit (a : Art2_24_Activiteit) (vechtsport : List Art2_24_Vechtsportbesluit := [])
+  /-- Lid 3 a: een activiteit die een evenement als bedoeld in 2:24 kan zijn. -/
+  | activiteit (a : Art2_24_Activiteit)
   /-- Lid 3 b: een verkoopactiviteit die een standplaats als bedoeld in 5:17 kan zijn. -/
   | verkoop (a : H5.Verkoopactiviteit)
   /-- Lid 3 c: voorwerpen of stoffen waarop gedachten of gevoelens worden geopenbaard. -/
@@ -115,7 +114,7 @@ def Art2_10_Situatie.datum (s : Art2_10_Situatie) : Datum := Wetgeving.Kalender.
 /-- APV 2:10 lid 3: uitgezonderd zonder verdere voorwaarden. -/
 def art2_10_lid3_uitgezonderd (s : Art2_10_Situatie) : Bool :=
   match s.gebruik with
-  | .activiteit a b => art2_24_isEvenement b s.datum a
+  | .activiteit a => art2_24_isEvenement s.datum a
   | .verkoop a => H5.art5_17_standplaats a
   | .meningsuiting => true
   | _ => false

@@ -2782,6 +2782,28 @@
    ],
    "status": null
   },
+  "VechtsportNissewaard": {
+   "map": "VechtsportNissewaard",
+   "naam": "Aanwijzingsbesluit categorieën vechtsportwedstrijden en vechtsportgala's",
+   "bron": "https://zoek.officielebekendmakingen.nl/gmb-2023-83132.html",
+   "id": null,
+   "leanModules": [
+    "wetgeving.VechtsportNissewaard.H01.Aanwijzing"
+   ],
+   "leanArtikelen": [
+    "1",
+    "2"
+   ],
+   "apvArtikelen": [
+    "2:24",
+    "2:25",
+    "2:26"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ],
+   "status": null
+  },
   "VeiligheidsbesluitElektrischeSchrikdraden": {
    "map": "VeiligheidsbesluitElektrischeSchrikdraden",
    "naam": "Veiligheidsbesluit Elektrische Schrikdraden",
@@ -5673,6 +5695,16 @@
    "naar": "Binnenvaartpolitiereglement",
    "soort": "gepland",
    "artikelen": []
+  },
+  {
+   "van": "APV",
+   "naar": "VechtsportNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:24",
+    "2:25",
+    "2:26"
+   ]
   },
   {
    "van": "APV",
@@ -11470,21 +11502,21 @@
   },
   {
    "van": "APV",
-   "naar": "BesluitOmgevingsrecht",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H4.voorbeeldLogies",
-   "aantal": 33
-  },
-  {
-   "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
    "vanArtikel": "4:6b",
    "naarArtikel": "3:304",
    "voorbeeld": "Apv.H4.art4_6b_scooter",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitOmgevingsrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.voorbeeldLogies",
+   "aantal": 33
   },
   {
    "van": "APV",
@@ -13512,6 +13544,15 @@
    "aantal": 29
   },
   {
+   "van": "APV",
+   "naar": "VechtsportNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:24",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_24_lid2f_aangewezen",
+   "aantal": 1
+  },
+  {
    "van": "VrijstellingenbesluitWinkeltijdenwet",
    "naar": "Winkeltijdenwet",
    "soort": "lean",
@@ -13735,6 +13776,15 @@
    "naarArtikel": "2",
    "voorbeeld": "Wetgeving.Binnenvaartpolitiereglement.art1_14_meldplicht",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "VechtsportNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:24",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.instDecidableEqArt2_24_Mede.decEq",
+   "aantal": 67
   },
   {
    "van": "APV",

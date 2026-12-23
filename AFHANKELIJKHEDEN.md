@@ -11,7 +11,7 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**103** van de 153 regelingen hebben Lean-code, **94** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
+**104** van de 154 regelingen hebben Lean-code, **95** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
 
 ## Niet gekoppeld
 
@@ -243,6 +243,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Gemeentewet
     - ↩ APV Nissewaard, bijlage 1
     - ↩ Algemene termijnenwet
+  - [Aanwijzingsbesluit categorieën vechtsportwedstrijden en vechtsportgala's](wetgeving/VechtsportNissewaard/README.md) · 🟩 2 art. in Lean · APV 3 art. · 2 formele verwijzingen
   - [Aanwijzingsbesluit Standplaatsen Nissewaard](wetgeving/AanwijzingsbesluitStandplaatsenNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 2 formele verwijzingen
   - [Regeling voertuigen](wetgeving/RegelingVoertuigen/README.md) · 🟩 1 art. in Lean · APV 2 art. · 2 formele verwijzingen
     - ↩ Reglement verkeersregels en verkeerstekens 1990
@@ -523,6 +524,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:23 | ZuidHollandseOmgevingsverordening | – | `Apv.H2.instReprArt2_23_Situatie.repr` |
 | APV | 2:23 | ZuidHollandseOmgevingsverordening | 15:1 | `Apv.H2.art2_23_lid2_alleenSr` |
 | APV | 2:23 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.instReprArt2_23_Situatie.repr` |
+| APV | 2:24 | VechtsportNissewaard | – | `Apv.H2.instDecidableEqArt2_24_Mede.decEq` |
+| APV | 2:24 | VechtsportNissewaard | 1 | `Apv.H2.art2_24_lid2f_aangewezen` |
 | APV | 2:24 | WetOpDeKansspelen | – | `Apv.H2.Art2_24_Activiteit.noConfusion` |
 | APV | 2:24 | WetOpDeKansspelen | 1 | `Apv.H2.art2_24_lid1_uitgezonderdZonderC` |
 | APV | 2:24 | WetOpenbareManifestaties | – | `Apv.H2.Art2_24_Activiteit.noConfusion` |
