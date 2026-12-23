@@ -60,4 +60,4 @@ Zie de hierboven vermelde doelbron.
 
 - De algemene zorgplicht (art. 1.6 en 1.7) telt niet als "voorzien". Anders zou geen enkele APV-bepaling met deze uitzondering nog iets betekenen.
 - Op straat voorziet de wet nooit in hinder door geluid of dieren (`overlast_op_straat_niet_voorzien`).
-- Op een erf of in een bouwwerk hangt dat af van de lezing van art. 22.18 en 22.20 van het omgevingsplan (`overlast_in_tuin_hangt_af_van_lezing`).
+- **Interpretatiekeuze** `kapstokTelt` (= `true`, de letterlijke lezing), voor de hele APV op één plek vastgelegd in [Voorzieningen](H04/Voorzieningen.lean). Op een erf of in een bouwwerk hangt het antwoord af van de lezing van art. 22.18 en 22.20 van het omgevingsplan (`overlast_in_tuin_hangt_af_van_lezing`). Met de gekozen lezing gelden APV 4:6 en 4:6a daar niet (`kapstokTelt_erf_en_bouwwerk`).
