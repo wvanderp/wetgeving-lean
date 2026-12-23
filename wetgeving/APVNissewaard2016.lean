@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.APVNissewaard2016.H01.Overgang
 
 /-!
 # Algemene plaatselijke verordening Nissewaard 2016
@@ -13,7 +14,7 @@ namespace Wetgeving.APVNissewaard2016
 def regeling : Regelingsgegevens where
   map := "APVNissewaard2016"
   naam := "Algemene plaatselijke verordening Nissewaard 2016"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR445575"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR445575/3"
 
 end Wetgeving.APVNissewaard2016
