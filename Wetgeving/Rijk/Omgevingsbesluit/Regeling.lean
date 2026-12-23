@@ -1,0 +1,16 @@
+import Basis.Regeling
+import Wetgeving.Rijk.Omgevingsbesluit.H02.GemeentelijkeRegels
+import Wetgeving.Rijk.Omgevingsbesluit.H04.BevoegdGezag
+
+/-! # Omgevingsbesluit -/
+
+namespace Wetgeving.Omgevingsbesluit
+
+def regeling : Regelingsgegevens where
+  naam := "Omgevingsbesluit"
+  soort := .amvb
+  id := some "BWBR0041278"
+  toestand := some "2024-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0041278/2024-02-09"
+
+end Wetgeving.Omgevingsbesluit

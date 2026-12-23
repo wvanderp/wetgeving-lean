@@ -1,0 +1,16 @@
+import Basis.Regeling
+import Wetgeving.Rijk.WetWapensEnMunitie.H01.Wapens
+import Wetgeving.Rijk.WetWapensEnMunitie.H06.Verboden
+
+/-! # Wet wapens en munitie -/
+
+namespace Wetgeving.WetWapensEnMunitie
+
+def regeling : Regelingsgegevens where
+  naam := "Wet wapens en munitie"
+  soort := .wet
+  id := some "BWBR0008804"
+  toestand := some "2024-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0008804/2024-02-09"
+
+end Wetgeving.WetWapensEnMunitie

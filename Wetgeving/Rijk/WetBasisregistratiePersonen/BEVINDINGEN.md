@@ -1,0 +1,21 @@
+# Bevindingen: Wet basisregistratie personen
+
+- Art. 1.1 onder o, 1°: bij een gelijk aantal overnachtingen op twee woonadressen bepaalt de wet niet welk adres het woonadres is (`art1_1_o_gelijkeStand`).
+- Art. 1.1 onder t en u: een publiekrechtelijke rechtspersoon zelf is geen overheidsorgaan (geen orgaan) en geen derde (`art1_1_publiekrechtelijkeRechtspersoonNergens`).
+- Art. 2.7 lid 3 noemt alleen art. 2.57 als grond om een algemeen gegeven te verwijderen, maar art. 2.56a lid 4 verwijdert ook gegevens over een levenloos geboren kind (`art2_7_lid3_overledenKind`).
+- Art. 2.8a lid 2 verwijst naar "een geschrift als bedoeld onder d", maar onderdeel d beschrijft alleen een verklaring (`art2_8a_lid2_verklaringAlsLaatste`).
+- Art. 2.19 lid 4: ook bij tijdige aangifte geldt de ontvangstdatum, niet de aanvang van het verblijf; bij adreswijziging telt wel de opgegeven datum (`art2_19_ontvangstdatum`).
+- Art. 2.4 en 2.21: wie al ingezetene is, blijft dat bij een verblijfspatroon dat voor inschrijving te kort was; de drempels zijn niet symmetrisch (`art2_21_art2_4_asymmetrie`).
+- Art. 2.37a lid 3 verbiedt discriminatoire selectie alleen bij nationaliteit, geboorteplaats en afgeleide gegevens (`art2_37a_lid3_alleenGenoemdeGegevens`).
+- Art. 2.43 lid 1: "voor zijn vertrek" laat open of aangifte op de vertrekdag zelf nog kan (`art2_43_venster`).
+- Art. 2.58 lid 3: verlenging "met telkens acht weken" kent geen maximum, anders dan art. 12 lid 3 AVG (twee maanden) (`art2_58_onbegrensd`).
+- Art. 2.60 onder f: een aantekening "in onderzoek" is geen gelijkgesteld besluit, terwijl zij de gebruiksplicht van art. 1.7 opheft (`art2_60_f_geenOnderzoek`).
+- Art. 2.68: inschrijving in de RNI op verzoek van een bestuursorgaan vereist geen verschijning in persoon, op eigen verzoek wel (`art2_68_zonderVerschijning`).
+- Art. 2.81 lid 3 verklaart art. 2.56a lid 4 van overeenkomstige toepassing op niet-ingezetenen, terwijl art. 2.69 die gegevens niet kent (`art2_81_lid3_2_56a`).
+- Art. 3.21 lid 1 onder b: bij geheimhouding verstrekt de bijhoudingsgemeente op grond van art. 3.9 ook niet met toestemming van de ingeschrevene (`art3_21_toestemmingBijGeheimhouding`).
+- Art. 3.12 lid 4 eist een kostenregeling, art. 3.17 lid 3 maakt verstrekking op grond van art. 3.12 kosteloos (`art3_12_art3_17_spanning`).
+- Art. 4.5 lid 4 verklaart art. 4.4 lid 3 (beperking van wat mag worden verstrekt) niet van toepassing op het schakelregister (`art4_5_schakelregisterZonderLid3`).
+- Art. 4.9 lid 1 en 2 verwijzen naar "hoofdstuk 1, afdeling 1 (2), paragraaf 2"; hoofdstuk 1 heeft geen afdelingen, bedoeld is hoofdstuk 2 (`art4_9_verwijzing`).
+- Art. 4.16a lid 5: een experiment kan bij een aanhangig wetsvoorstel onbeperkt worden verlengd (`art4_16a_vierJaar`).
+- Art. 4.17: overtreding van art. 2.80 (identiteitsdocument voor Onze Minister) is niet beboetbaar (`art4_17_art2_80_nietBeboetbaar`).
+- Art. 4.18: voor wie op zijn honderdste ingezetene is en daarna in het buitenland overlijdt, begint de archieftermijn nooit (`art4_18_emigrantNa100`).

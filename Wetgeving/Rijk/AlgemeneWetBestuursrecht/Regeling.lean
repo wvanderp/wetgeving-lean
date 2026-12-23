@@ -1,0 +1,21 @@
+import Basis.Regeling
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Begrippen
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Bekendmaking
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Aanvraag
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.BeschikkingVanRechtswege
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Beslistermijn
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Dwangsom
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
+
+/-! # Algemene wet bestuursrecht -/
+
+namespace Wetgeving.AlgemeneWetBestuursrecht
+
+def regeling : Regelingsgegevens where
+  naam := "Algemene wet bestuursrecht"
+  soort := .wet
+  id := some "BWBR0005537"
+  bron := some "https://wetten.overheid.nl/BWBR0005537/2024-02-09"
+
+end Wetgeving.AlgemeneWetBestuursrecht

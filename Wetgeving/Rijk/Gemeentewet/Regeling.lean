@@ -1,0 +1,21 @@
+import Basis.Regeling
+import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
+import Wetgeving.Rijk.Gemeentewet.H03.College
+import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
+import Wetgeving.Rijk.Gemeentewet.H09.Bekendmaking2020
+import Wetgeving.Rijk.Gemeentewet.H09.Raad
+import Wetgeving.Rijk.Gemeentewet.H10.College
+import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
+
+/-! # Gemeentewet -/
+
+namespace Wetgeving.Gemeentewet
+
+def regeling : Regelingsgegevens where
+  naam := "Gemeentewet"
+  soort := .wet
+  id := some "BWBR0005416"
+  toestand := some "2024-01-31"
+  bron := some "https://wetten.overheid.nl/BWBR0005416/2024-02-09"
+
+end Wetgeving.Gemeentewet

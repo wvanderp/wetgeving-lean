@@ -1,0 +1,6 @@
+# Bevindingen: Zondagswet
+
+- art. 3 lid 2 zondert uitingen bij vergaderingen en betogingen uit, art. 5 lid 2 alleen samenkomsten tot belijden en wandeltochten zonder muziek. Een betoging op een openbare plaats op zondag voor 13 uur is dus verboden, al mag het geluid ervan wel (`art5_betogingVerboden`). Dat beperkt art. 9 Grondwet voor een doel (zondagsrust) dat niet in art. 9 lid 2 staat (`art5_buitenGrondwetArt9`); art. 120 Grondwet sluit toetsing uit.
+- art. 3 lid 3 staat ontheffing alleen "voor de tijd na 13 uur" toe, art. 4 lid 3 kent die grens niet. Een vermakelijkheid om 11.00 uur kan ontheffing krijgen, het geluid ervan (hoorbaar op meer dan 200 meter) niet (`art3_art4_ontheffingVerschil`).
+- art. 8 stelt overtreding van het verbod krachtens art. 4 lid 2 niet strafbaar (`art8_art4_lid2_nietStrafbaar`); de verordening moet zelf een strafbepaling geven (art. 154 Gemeentewet).
+- De termijn van art. 5a lid 1 (18 maanden na 27 april 1988) is verlopen; nieuwe tradities kunnen niet meer worden aangewezen (`art5a_lid1_verlopen`). Welke aanwijzingen voor Nissewaard (en de voormalige gemeenten Spijkenisse en Bernisse) bestaan, en of Nissewaard onder art. 5a lid 2 valt, is niet onderzocht: invoer via `Art5a_Aanwijzingen`.

@@ -1,0 +1,15 @@
+import Basis.Regeling
+import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.H02.LokaleVergunningen
+
+/-! # Wet algemene bepalingen omgevingsrecht -/
+
+namespace Wetgeving.WetAlgemeneBepalingenOmgevingsrecht
+
+def regeling : Regelingsgegevens where
+  naam := "Wet algemene bepalingen omgevingsrecht"
+  soort := .wet
+  id := some "BWBR0024779"
+  toestand := some "2023-04-19"
+  bron := some "https://wetten.overheid.nl/BWBR0024779/2023-12-31"
+
+end Wetgeving.WetAlgemeneBepalingenOmgevingsrecht

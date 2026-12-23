@@ -1,16 +1,15 @@
-name = "apv-nissewaard"
+name = "wetgeving-lean"
 version = "0.1.0"
-defaultTargets = ["ApvNissewaard", "Wetgeving"]
+defaultTargets = ["Basis", "Bronnen", "Wetgeving"]
+
+[[lean_lib]]
+name = "Basis"
+globs = ["Basis.+"]
+
+[[lean_lib]]
+name = "Bronnen"
+globs = ["Bronnen.+"]
 
 [[lean_lib]]
 name = "Wetgeving"
-roots = ["wetgeving"]
-globs = ["wetgeving.*"]
-
-[[lean_lib]]
-name = "ApvNissewaard"
-
-[[lean_exe]]
-name = "afhankelijkheden"
-root = "tools.Afhankelijkheden"
-supportInterpreter = true
+globs = ["Wetgeving", "Wetgeving.+"]

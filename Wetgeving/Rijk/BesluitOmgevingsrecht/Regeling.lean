@@ -1,0 +1,16 @@
+import Basis.Regeling
+import Wetgeving.Rijk.BesluitOmgevingsrecht.H02.Inrichting
+import Wetgeving.Rijk.BesluitOmgevingsrecht.H02.Vergunningplicht
+
+/-! # Besluit omgevingsrecht -/
+
+namespace Wetgeving.BesluitOmgevingsrecht
+
+def regeling : Regelingsgegevens where
+  naam := "Besluit omgevingsrecht"
+  soort := .amvb
+  id := some "BWBR0027464"
+  toestand := some "2023-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0027464/2023-12-31"
+
+end Wetgeving.BesluitOmgevingsrecht

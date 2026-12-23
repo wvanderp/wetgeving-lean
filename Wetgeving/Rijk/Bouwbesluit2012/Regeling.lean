@@ -1,0 +1,16 @@
+import Basis.Regeling
+import Wetgeving.Rijk.Bouwbesluit2012.H01.Logies
+import Wetgeving.Rijk.Bouwbesluit2012.H07.BrandgevaarlijkeStoffen
+
+/-! # Bouwbesluit 2012 -/
+
+namespace Wetgeving.Bouwbesluit2012
+
+def regeling : Regelingsgegevens where
+  naam := "Bouwbesluit 2012"
+  soort := .amvb
+  id := some "BWBR0030461"
+  toestand := some "2023-09-07"
+  bron := some "https://wetten.overheid.nl/BWBR0030461/2023-12-31"
+
+end Wetgeving.Bouwbesluit2012

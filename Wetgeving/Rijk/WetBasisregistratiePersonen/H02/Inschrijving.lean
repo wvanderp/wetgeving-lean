@@ -1,0 +1,536 @@
+import Wetgeving.Rijk.WetBasisregistratiePersonen.H01.Algemeen
+
+/-!
+# Wet BRP, hoofdstuk 2, afdeling 1, § 1–3: inschrijving en opneming van gegevens over
+ingezetenen (art. 2.1–2.26)
+
+Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+
+Keuzes:
+* De rangorde van bronnen in art. 2.8 en 2.8a is een lijst van rangen: het gegeven wordt
+  ontleend aan een beschikbaar geschrift met de laagste rang. Gelijke rang (art. 2.8 lid 2
+  onder b of c) laat de keuze vrij.
+* Datums zijn dagnummers (`Wetgeving.Dag`).
+-/
+
+namespace Wetgeving.WetBasisregistratiePersonen
+
+/-! ## § 1. Art. 2.1: toepassingsbereik -/
+
+/-- Art. 2.1 lid 1: afdeling 1 geldt voor wie als ingezetene is of wordt ingeschreven, en voor
+ingeschrevenen die bij overlijden ingezetene waren. -/
+def art2_1_lid1_vanToepassing (alsIngezeteneIngeschreven ingezeteneBijOverlijden : Bool) : Bool :=
+  alsIngezeteneIngeschreven || ingezeteneBijOverlijden
+
+/-- Art. 2.1 lid 2 en 3: over een ingeschrevene die geen ingezetene meer is, worden geen nieuwe
+algemene gegevens opgenomen, behalve over feiten uit de tijd van het ingezetenschap of in bij
+AMvB bepaalde gevallen. -/
+def art2_1_nieuwGegevenOpnemen (nogIngezetene feitUitIngezetenTijd amvb : Bool) : Bool :=
+  nogIngezetene || feitUitIngezetenTijd || amvb
+
+/-! ## § 2. Art. 2.2–2.6: de inschrijving -/
+
+/-- Art. 2.2: de grondslagen van inschrijving. -/
+inductive Art2_2_Grondslag where
+  /-- Art. 2.3. -/
+  | geboorteakte
+  /-- Art. 2.4 lid 1. -/
+  | aangifte
+  /-- Art. 2.4 lid 2. -/
+  | ambtshalve
+  deriving DecidableEq, Repr
+
+/-- Feiten bij art. 2.3. -/
+structure Art2_3_Feiten where
+  /-- De akte is opgemaakt door een ambtenaar van de burgerlijke stand in Nederland. -/
+  akteInNederland : Bool
+  /-- Op de akte staat een geboorteplaats in Nederland. -/
+  geboorteplaatsInNederland : Bool
+  kindAlIngeschreven : Bool := false
+  /-- De moeder uit wie het kind is geboren is op de geboortedatum als ingezetene ingeschreven. -/
+  moederIngezetene : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2.3: inschrijving op grond van de geboorteakte, door het college van de gemeente waar
+de moeder is ingeschreven. -/
+def art2_3_inschrijvingOpGeboorteakte (f : Art2_3_Feiten) : Bool :=
+  f.akteInNederland && f.geboorteplaatsInNederland && !f.kindAlIngeschreven && f.moederIngezetene
+
+/-- Bevinding: art. 2.3 kijkt alleen naar de moeder uit wie het kind is geboren. Is alleen de
+andere ouder ingezetene, of is het kind in Nederland geboren bij een moeder die geen
+ingezetene is, dan volgt geen inschrijving op de geboorteakte; dan is aangifte (art. 2.4) nodig. -/
+theorem art2_3_alleenDeMoeder :
+    art2_3_inschrijvingOpGeboorteakte
+      { akteInNederland := true, geboorteplaatsInNederland := true, moederIngezetene := false }
+      = false := rfl
+
+/-- Feiten bij art. 2.4 en 2.19 (eerste inschrijving van een ingezetene). -/
+structure Art2_4_Feiten where
+  rechtmatigVerblijf : Bool
+  alIngeschreven : Bool := false
+  /-- Verwachte dagen in Nederland in het komende half jaar. -/
+  verwachteDagenInNederland : Nat
+  /-- Betrokkene heeft zijn adres in de gemeente. -/
+  adresInGemeente : Bool
+  /-- Art. 2.4 lid 3: de identiteit is deugdelijk vastgesteld. -/
+  identiteitVastgesteld : Bool
+  /-- Art. 2.6: betrokkene valt onder een bij AMvB uitgesloten categorie. -/
+  uitgeslotenCategorie : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2.4 lid 1 (en art. 2.38 lid 1): de verblijfsdrempel: naar redelijke verwachting
+gedurende een half jaar ten minste twee derde van de tijd in Nederland. -/
+def art2_4_verblijfsdrempel (p : Perioden) (dagen : Nat) : Bool :=
+  tenMinsteTweeDerde dagen p.halfJaar
+
+/-- Art. 2.4 lid 1, 3 en art. 2.6: het college schrijft in. -/
+def art2_4_inschrijven (p : Perioden) (f : Art2_4_Feiten) : Bool :=
+  f.rechtmatigVerblijf && !f.alIngeschreven && art2_4_verblijfsdrempel p f.verwachteDagenInNederland &&
+    f.adresInGemeente && f.identiteitVastgesteld && !f.uitgeslotenCategorie
+
+/-- Art. 2.4 lid 2: ontbreekt de aangifte, dan schrijft het college ambtshalve in; na afloop van
+de aangiftetermijn kan het college alsnog op aangifte inschrijven. -/
+def art2_4_lid2_grondslag (aangifteGedaan : Bool) : Art2_2_Grondslag :=
+  if aangifteGedaan then .aangifte else .ambtshalve
+
+/-- Wie geen rechtmatig verblijf heeft, wordt niet ingeschreven, hoe lang hij ook blijft. -/
+theorem art2_4_geenRechtmatigVerblijf (p : Perioden) (f : Art2_4_Feiten)
+    (h : f.rechtmatigVerblijf = false) : art2_4_inschrijven p f = false := by
+  simp [art2_4_inschrijven, h]
+
+/-- Art. 2.5: inschrijving van iemand die komt uit Aruba, Curaçao, Sint Maarten of een openbaar
+lichaam pas na overlegging van een verhuisbericht (lid 1), tenzij het college afwijkt omdat het
+vertrek anderszins blijkt of betrokkene daar niet ingeschreven was (lid 2). -/
+def art2_5_inschrijvingMogelijk (komtUitCaribischGebied verhuisberichtOvergelegd
+    collegeWijktAfLid2 : Bool) : Bool :=
+  !komtUitCaribischGebied || verhuisberichtOvergelegd || collegeWijktAfLid2
+
+/-- Art. 2.6 lid 2: wat de AMvB kan regelen voor uitgesloten categorieën. -/
+inductive Art2_6_Regel where
+  | nietInschrijven
+  | aanmerkenAlsVertrokken
+  deriving DecidableEq, Repr
+
+/-! ## § 3. Art. 2.7: de gegevens -/
+
+/-- Art. 2.7 lid 1 onder a: de algemene gegevens. -/
+inductive Art2_7_AlgemeenGegeven where
+  /-- 1°: naam, geboorte, geslacht, ouders, huwelijk/partnerschap, echtgenoot/partner, kinderen,
+  overlijden. -/
+  | burgerlijkeStaat
+  /-- 2°: levenloos geboren of overleden kinderen die zelf geen ingeschrevene zijn. -/
+  | overledenKind
+  | curatele
+  | gezag
+  | nationaliteit
+  | verblijfsrecht
+  /-- 7°: bijhoudingsgemeente, adres, verblijf, vertrek. -/
+  | adresEnVerblijf
+  | burgerservicenummer
+  | bsnVerwanten
+  | geslachtsnaamgebruik
+  | kieswet
+  | paspoortwet
+  deriving DecidableEq, Repr
+
+/-- Art. 2.7 lid 1 onder b: de administratieve gegevens. -/
+inductive Art2_7_AdministratiefGegeven where
+  | inschrijvingEnWijzigingBijhoudingsgemeente
+  | aktenEnRechtsgrond
+  /-- 3°: onjuistheid, strijd met de openbare orde, onderzoek, en andere bijhoudingsgegevens. -/
+  | onjuistheidEnOnderzoek
+  | verstrekkingsbeperking
+  deriving DecidableEq, Repr
+
+/-- Art. 2.7 lid 1: een gegeven op de persoonslijst van een ingezetene. -/
+inductive Art2_7_Gegeven where
+  | algemeen (g : Art2_7_AlgemeenGegeven)
+  | administratief (g : Art2_7_AdministratiefGegeven)
+  deriving DecidableEq, Repr
+
+/-- Art. 2.7 lid 3: een opgenomen algemeen gegeven blijft opgenomen, behalve bij verwijdering op
+grond van art. 2.57 en behalve de Kieswet- en Paspoortwetgegevens (11° en 12°). -/
+def art2_7_lid3_blijftOpgenomen (g : Art2_7_AlgemeenGegeven) (verwijderdArt2_57 : Bool) : Bool :=
+  match g with
+  | .kieswet | .paspoortwet => false
+  | _ => !verwijderdArt2_57
+
+/-- Art. 2.7 lid 4: de AMvB regelt verwijdering en vernietiging van 11°, 12° en alle
+administratieve gegevens. -/
+def art2_7_lid4_verwijderingBijAmvb : Art2_7_Gegeven → Bool
+  | .algemeen .kieswet | .algemeen .paspoortwet => true
+  | .administratief _ => true
+  | _ => false
+
+/-- Bevinding: art. 2.7 lid 3 noemt art. 2.57 als enige uitzondering, maar art. 2.56a lid 4
+verwijdert ook algemene gegevens (over een overleden kind, 2°). Die verwijdering is in lid 3 niet
+genoemd; lid 3 en art. 2.56a lid 4 spreken elkaar daar tegen, tenzij men art. 2.56a lid 4 als
+lex specialis leest. -/
+theorem art2_7_lid3_overledenKind :
+    art2_7_lid3_blijftOpgenomen .overledenKind false = true := rfl
+
+/-! ## Art. 2.8–2.12: gegevens over de burgerlijke staat -/
+
+/-- De geschriften van art. 2.8 lid 2 (feiten buiten Nederland). -/
+inductive Art2_8_Geschrift where
+  /-- a: akte in de registers van de Nederlandse burgerlijke stand. -/
+  | nlAkte
+  /-- b: in Nederland gedane rechterlijke uitspraak in kracht van gewijsde. -/
+  | nlUitspraak
+  /-- c: buitenlandse akte of uitspraak, of een beëdigde verklaring (art. 1:45 BW). -/
+  | buitenlandseAkte
+  /-- d: ander buitenlands geschrift van een bevoegde instantie. -/
+  | buitenlandsGeschrift
+  /-- e: verklaring onder eed of belofte bij een aangewezen ambtenaar. -/
+  | verklaringOnderEed
+  deriving DecidableEq, Repr
+
+/-- Art. 2.8 lid 2: de rang. b en c zijn gelijkwaardig ("onder b of c"). -/
+def Art2_8_Geschrift.rang : Art2_8_Geschrift → Nat
+  | .nlAkte => 0
+  | .nlUitspraak | .buitenlandseAkte => 1
+  | .buitenlandsGeschrift => 2
+  | .verklaringOnderEed => 3
+
+/-- De laagste rang onder de beschikbare geschriften. -/
+def laagsteRang {B : Type} (rang : B → Nat) : List B → Option Nat
+  | [] => none
+  | b :: bs => some (match laagsteRang rang bs with
+      | none => rang b
+      | some r => min (rang b) r)
+
+/-- Art. 2.8 lid 2: aan dit geschrift mag het gegeven worden ontleend: het is beschikbaar en
+er is geen beschikbaar geschrift van hogere rang. -/
+def art2_8_lid2_toegestaneBron (beschikbaar : List Art2_8_Geschrift) (g : Art2_8_Geschrift) :
+    Bool :=
+  beschikbaar.contains g && laagsteRang Art2_8_Geschrift.rang beschikbaar == some g.rang
+
+/-- Een verklaring onder eed (onder e) is alleen bruikbaar als er geen enkel ander geschrift is. -/
+theorem art2_8_lid2_eedAlsLaatste :
+    art2_8_lid2_toegestaneBron [.buitenlandsGeschrift, .verklaringOnderEed] .verklaringOnderEed
+      = false ∧
+    art2_8_lid2_toegestaneBron [.verklaringOnderEed] .verklaringOnderEed = true := by decide
+
+/-- Bij een Nederlandse uitspraak én een buitenlandse akte zijn beide bruikbaar (gelijke rang). -/
+theorem art2_8_lid2_bOfC :
+    art2_8_lid2_toegestaneBron [.nlUitspraak, .buitenlandseAkte] .nlUitspraak = true ∧
+    art2_8_lid2_toegestaneBron [.nlUitspraak, .buitenlandseAkte] .buitenlandseAkte = true := by
+  decide
+
+/-- Art. 2.8 lid 1 (feiten in Nederland): a (akte in de registers), anders b (andere akte,
+besluit, uitspraak of notariële akte). -/
+inductive Art2_8_Lid1_Geschrift where
+  | akteInRegisters
+  | ander
+  deriving DecidableEq, Repr
+
+def art2_8_lid1_bron (akteInRegistersBeschikbaar : Bool) : Art2_8_Lid1_Geschrift :=
+  if akteInRegistersBeschikbaar then .akteInRegisters else .ander
+
+/-- Art. 2.8 lid 3: bij een feit in Nederland waarvan een geaccrediteerde consulaire ambtenaar
+van een ander land een akte heeft opgemaakt, wordt aan die akte ontleend. -/
+def art2_8_lid3_consulaireAkte (feitInNederland consulaireAkte : Bool) : Bool :=
+  feitInNederland && consulaireAkte
+
+/-- Art. 2.8a lid 2: de geschriften voor een levenloos geboren kind (feit buiten Nederland). -/
+inductive Art2_8a_Geschrift where
+  | overlijdensregister
+  | buitenlandseAkte
+  | buitenlandsGeschrift
+  | verklaringOnderEed
+  deriving DecidableEq, Repr
+
+/-- Art. 2.8a lid 2: strikte rangorde a, b, c, d. -/
+def Art2_8a_Geschrift.rang : Art2_8a_Geschrift → Nat
+  | .overlijdensregister => 0
+  | .buitenlandseAkte => 1
+  | .buitenlandsGeschrift => 2
+  | .verklaringOnderEed => 3
+
+def art2_8a_lid2_toegestaneBron (beschikbaar : List Art2_8a_Geschrift) (g : Art2_8a_Geschrift) :
+    Bool :=
+  beschikbaar.contains g && laagsteRang Art2_8a_Geschrift.rang beschikbaar == some g.rang
+
+/-- Bevinding: art. 2.8a lid 2 zegt dat het gegeven bij gebreke van a–c wordt ontleend aan "een
+verklaring als bedoeld onder d, aangevuld met een geschrift als bedoeld onder d". Onderdeel d
+beschrijft alleen een verklaring (zo mogelijk aangevuld met een verklaring van een arts of
+verloskundige); een "geschrift onder d" bestaat niet. Bedoeld is vermoedelijk de verklaring van
+de arts of verloskundige. Het model kent alleen de verklaring zelf. -/
+theorem art2_8a_lid2_verklaringAlsLaatste :
+    art2_8a_lid2_toegestaneBron [.verklaringOnderEed] .verklaringOnderEed = true := by decide
+
+/-- Art. 2.8a lid 3: ontbreekt de naam op de akte, dan geldt de opgave van de verzoekende ouder. -/
+def art2_8a_lid3_naamBron (naamOpAkte : Bool) : String :=
+  if naamOpAkte then "akte of geschrift" else "opgave van de ouder"
+
+/-- Feiten bij art. 2.9 (gegevens over een huwelijk of geregistreerd partnerschap, lid 3). -/
+structure Art2_9_Feiten where
+  /-- Het gegeven wordt ontleend aan art. 2.8 lid 2 onder c, d of e, of lid 3. -/
+  buitenlandsOfConsulairGeschrift : Bool
+  tenMinsteEenVreemdeling : Bool
+  verklaringAfgelegd : Bool
+  /-- Lid 2 onder a. -/
+  jarenSindsVoltrekking : Nat
+  geeindigd : Bool := false
+  /-- Lid 2 onder b. -/
+  ambtshalve : Bool := false
+  /-- Lid 2 onder c: rechtmatig verblijf als bedoeld in art. 8 onder b, d of e Vw 2000. -/
+  verblijfArt8bde : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2.9 lid 2: de verklaring is niet vereist. -/
+def Art2_9_Feiten.verklaringNietVereist (f : Art2_9_Feiten) : Bool :=
+  decide (10 ≤ f.jarenSindsVoltrekking) || f.geeindigd || f.ambtshalve || f.verblijfArt8bde
+
+/-- Art. 2.9 lid 1: het huwelijksgegeven mag worden opgenomen. -/
+def art2_9_opneembaar (f : Art2_9_Feiten) : Bool :=
+  !f.buitenlandsOfConsulairGeschrift || !f.tenMinsteEenVreemdeling || f.verklaringAfgelegd ||
+    f.verklaringNietVereist
+
+/-- Feiten bij art. 2.10. -/
+structure Art2_10_Feiten where
+  geschrift : Art2_8_Geschrift
+  /-- Lid 1: het gegeven gaat over familierechtelijke betrekkingen, huwelijk of partnerschap. -/
+  familierechtelijk : Bool
+  /-- Lid 1: aannemelijk is dat een geschrift onder c of d kan worden verschaft. -/
+  cOfDVerschafbaar : Bool := false
+  /-- Lid 2: de Nederlandse openbare orde verzet zich tegen erkenning. -/
+  strijdOpenbareOrde : Bool := false
+  /-- Lid 3: aannemelijk is dat de gegevens onjuist zijn. -/
+  aannemelijkOnjuist : Bool := false
+  /-- Lid 4: de gegevens zijn zoveel mogelijk geverifieerd. -/
+  geverifieerd : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2.10: mag het gegeven aan het geschrift worden ontleend? Lid 2 geldt voor c, d, e (en
+consulaire akten, lid 3 van art. 2.8, hier niet apart). -/
+def art2_10_ontleenbaar (f : Art2_10_Feiten) : Bool :=
+  let g := f.geschrift
+  let lid1 := !(g == .verklaringOnderEed && f.familierechtelijk && f.cOfDVerschafbaar)
+  let lid2 := !((g == .buitenlandseAkte || g == .buitenlandsGeschrift || g == .verklaringOnderEed) &&
+    f.strijdOpenbareOrde)
+  let lid3 := !((g == .buitenlandsGeschrift || g == .verklaringOnderEed) && f.aannemelijkOnjuist)
+  let lid4 := !(g == .verklaringOnderEed && !f.geverifieerd)
+  lid1 && lid2 && lid3 && lid4
+
+/-- Art. 2.10 lid 3 laat een buitenlandse akte (onder c) staan, ook als aannemelijk is dat zij
+onjuist is; alleen d en e worden dan geweigerd. -/
+theorem art2_10_lid3_nietVoorAkten :
+    art2_10_ontleenbaar { geschrift := .buitenlandseAkte, familierechtelijk := false,
+                          aannemelijkOnjuist := true } = true := rfl
+
+/-- Art. 2.11: geen gegevens over een kind dat bij de inschrijving van de ouder al overleden was
+en zelf geen ingeschrevene is, behalve op verzoek van de ouder (art. 2.56a). -/
+def art2_11_kindOpnemen (kindOverledenBijInschrijving kindIngeschreven verzoekArt2_56a : Bool) :
+    Bool :=
+  !kindOverledenBijInschrijving || kindIngeschreven || verzoekArt2_56a
+
+/-- Art. 2.12: van wie advies wordt ingewonnen bij gerede twijfel. -/
+inductive Art2_12_Adviseur where
+  | ambtenaarBurgerlijkeStand
+  | commissieBurgerlijkeStaatEnNationaliteit
+  deriving DecidableEq, Repr
+
+/-- Art. 2.12: bij gerede twijfel eerst de ambtenaar van de burgerlijke stand (lid 1); blijft de
+twijfel of wil het college afwijken, ook de Commissie (lid 2). -/
+def art2_12_adviseurs (geredeTwijfel twijfelBlijftOfAfwijken : Bool) : List Art2_12_Adviseur :=
+  if !geredeTwijfel then []
+  else if twijfelBlijftOfAfwijken then [.ambtenaarBurgerlijkeStand, .commissieBurgerlijkeStaatEnNationaliteit]
+  else [.ambtenaarBurgerlijkeStand]
+
+/-! ## Art. 2.13–2.17: curatele, gezag, nationaliteit en verblijfsrecht -/
+
+/-- De bron van een gegeven (art. 2.13–2.17, 2.24). -/
+inductive Bron where
+  | curateleEnBewindregister
+  | gezagsregister
+  /-- Art. 2.14: Rijkswet op het Nederlanderschap en verdragen. -/
+  | nationaliteitsrecht
+  /-- Art. 2.14 lid 6: Wet betreffende de positie van Molukkers. -/
+  | wetPositieMolukkers
+  /-- Art. 2.15 lid 4: Wet vaststellingsprocedure staatloosheid. -/
+  | vaststellingStaatloosheid
+  | mededelingMinisterJenV
+  | persoonslijstMoeder
+  | aangifte
+  | ambtshalve
+  | persoonslijstVerwant
+  deriving DecidableEq, Repr
+
+/-- Art. 2.13: curatele uit het curatele- en bewindregister (lid 1), gezag uit het
+gezagsregister (lid 2). -/
+def art2_13_bron : Art2_7_AlgemeenGegeven → Option Bron
+  | .curatele => some .curateleEnBewindregister
+  | .gezag => some .gezagsregister
+  | _ => none
+
+/-- Art. 2.15 lid 3: kan de nationaliteit niet worden vastgesteld, dan wordt dát opgenomen. -/
+inductive Art2_15_Nationaliteit where
+  | vreemd (land : String)
+  | onbekend
+  /-- Lid 3, tweede zin: de rechter heeft vastgesteld dat betrokkene geen Nederlander is. -/
+  | geenNederlanderVolgensRechter
+  /-- Lid 4: staatloos. -/
+  | staatloos
+  deriving DecidableEq, Repr
+
+/-- Art. 2.7 lid 1 onder a, 5°: naast het Nederlanderschap (of de behandeling als Nederlander)
+wordt geen vreemde nationaliteit opgenomen. -/
+def art2_7_nationaliteitenOpnemen (nederlander : Bool) (vreemd : List String) : List String :=
+  if nederlander then [] else vreemd
+
+/-- Art. 2.17: bij inschrijving van een vreemdeling worden geboortedatum en nationaliteit die
+niet volgens art. 2.8 en 2.15 kunnen worden opgenomen, ontleend aan een mededeling van de Minister
+van JenV, voor zover die bij de toelating is vastgesteld. -/
+def art2_17_bron (vreemdeling regulierVastTeStellen doorJenVVastgesteld : Bool) : Option Bron :=
+  if vreemdeling && !regulierVastTeStellen && doorJenVVastgesteld then some .mededelingMinisterJenV
+  else none
+
+/-! ## Art. 2.18–2.23: verblijf, adres en vertrek -/
+
+/-- Art. 2.18: bij inschrijving op de geboorteakte komt het adres van de persoonslijst van de
+moeder en is de inschrijvingsdatum de geboortedatum. -/
+def art2_18_inschrijvingsdatum (geboortedatum : Dag) : Dag := geboortedatum
+
+/-- Art. 2.19 lid 4 en art. 2.21 lid 3: de opgenomen datum is de dag waarop de aangifte is
+ontvangen, of bij ambtshalve opneming de dag van de schriftelijke mededeling van het voornemen. -/
+def art2_19_datum (aangifteOntvangen : Option Dag) (mededelingVoornemen : Dag) : Dag :=
+  aangifteOntvangen.getD mededelingVoornemen
+
+/-- Bevinding: wie zich op tijd meldt (art. 2.38: binnen vijf dagen), krijgt toch de
+ontvangstdatum en niet de werkelijke aanvang van het verblijf als datum. Bij adreswijziging
+(art. 2.20 lid 3 onder a) telt bij tijdige aangifte wél de opgegeven datum. -/
+theorem art2_19_ontvangstdatum (aanvang ontvangst : Dag) :
+    art2_19_datum (some ontvangst) aanvang = ontvangst := rfl
+
+/-- Art. 2.20 lid 3: de datum van adreswijziging. -/
+def art2_20_lid3_datum (aangifte : Option (Dag × Bool)) (opgegeven mededelingVoornemen : Dag) :
+    Dag :=
+  match aangifte with
+  | some (_, true) => opgegeven          -- a: tijdige aangifte, de opgegeven datum
+  | some (ontvangen, false) => ontvangen -- b: de dag van ontvangst
+  | none => mededelingVoornemen          -- c: ambtshalve
+
+/-- Art. 2.20 lid 1: het adres uit de aangifte, tenzij aannemelijk is dat het onjuist is. -/
+def art2_20_lid1_ontlenen (aannemelijkOnjuist identiteitVastgesteld : Bool) : Bool :=
+  !aannemelijkOnjuist && identiteitVastgesteld
+
+/-- Art. 2.21 lid 1 (en art. 2.43 lid 1): de vertrekdrempel: naar redelijke verwachting
+gedurende een jaar ten minste twee derde van de tijd buiten Nederland. -/
+def art2_21_vertrekdrempel (p : Perioden) (dagenBuitenland : Nat) : Bool :=
+  tenMinsteTweeDerde dagenBuitenland p.jaar
+
+/-- Wie een half jaar op reis gaat, hoeft geen vertrek te melden: een half jaar is minder dan
+twee derde van een jaar. -/
+theorem art2_21_halfJaarGeenVertrek : art2_21_vertrekdrempel {} 183 = false := by decide
+
+/-- Bevinding: tussen de drempels zit een gat. Wie een jaar lang 60% van de tijd in het
+buitenland verblijft, hoeft geen vertrek te melden, terwijl een nieuwkomer met dat
+verblijfspatroon (40% in Nederland) niet onder de inschrijvingsdrempel van art. 2.4 valt. Wie al
+ingezetene is, blijft dat dus bij een verblijf dat voor inschrijving niet genoeg was. -/
+theorem art2_21_art2_4_asymmetrie :
+    art2_21_vertrekdrempel {} 219 = false ∧ art2_4_verblijfsdrempel {} 73 = false := by decide
+
+/-- Art. 2.21 lid 5: bij vertrek naar Aruba, Curaçao, Sint Maarten of een openbaar lichaam krijgt
+de ingezetene kosteloos een verhuisbericht. -/
+def art2_21_lid5_verhuisbericht (bestemming : Option CaribischGebied) : Bool :=
+  bestemming.isSome
+
+/-- Feiten bij art. 2.22 (vertrek onbekend waarheen). -/
+structure Art2_22_Feiten where
+  nietBereikbaar : Bool
+  geenAangifte : Bool
+  /-- Na gedegen onderzoek zijn geen gegevens over verblijf of vertrek te achterhalen. -/
+  gedegenOnderzoekZonderResultaat : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2.22 lid 1: ambtshalve opneming van vertrek. -/
+def art2_22_ambtshalveVertrek (f : Art2_22_Feiten) : Bool :=
+  f.nietBereikbaar && f.geenAangifte && f.gedegenOnderzoekZonderResultaat
+
+/-- Art. 2.22 lid 2: de vertrekdatum is de dag van bekendmaking van het voornemen. -/
+def art2_22_lid2_datum (bekendmakingVoornemen : Dag) : Dag := bekendmakingVoornemen
+
+/-- Art. 2.23: welk briefadres wordt opgenomen. -/
+inductive Art2_23_Briefadres where
+  /-- Lid 1: op aangifte. -/
+  | opAangifte
+  /-- Lid 3: het adres van een instemmende briefadresgever. -/
+  | briefadresgever
+  /-- Lid 3: een adres van de gemeente. -/
+  | gemeentehuis
+  deriving DecidableEq, Repr
+
+/-- Art. 2.23: een briefadres wordt opgenomen als het woonadres ontbreekt of art. 2.40/2.41
+geldt; ambtshalve alleen bij ontbrekend woonadres zonder aangifte. -/
+def art2_23_briefadres (woonadresOntbreekt art2_40of2_41 aangifteBriefadres
+    briefadresgeverStemtIn : Bool) : Option Art2_23_Briefadres :=
+  if (woonadresOntbreekt || art2_40of2_41) && aangifteBriefadres then some .opAangifte
+  else if woonadresOntbreekt then
+    some (if briefadresgeverStemtIn then .briefadresgever else .gemeentehuis)
+  else none
+
+/-- Wie geen woonadres heeft, krijgt altijd een adres: zo nodig dat van de gemeente. Daardoor
+heeft iedere ingezetene een adres (art. 1.1 onder f). -/
+theorem art2_23_altijdAdres (a b : Bool) :
+    (art2_23_briefadres true false a b).isSome = true := by
+  cases a <;> cases b <;> rfl
+
+/-! ## Art. 2.24–2.26 -/
+
+/-- Art. 2.24 lid 1: het BSN wordt opgenomen vóór de eerste verstrekking. -/
+def art2_24_bsnTijdig (bsnOpgenomen : Bool) (eersteVerstrekking : Bool) : Bool :=
+  !eersteVerstrekking || bsnOpgenomen
+
+/-- Art. 2.25 (en art. 2.56): gegevens over geslachtsnaamgebruik op schriftelijk verzoek van de
+krachtens art. 1:9 BW bevoegde ingeschrevene, of op grond van een uitspraak daarover. -/
+def art2_25_opnemen (schriftelijkVerzoekBevoegde uitspraakArt1_9BW : Bool) : Bool :=
+  schriftelijkVerzoekBevoegde || uitspraakArt1_9BW
+
+/-- Art. 2.26 (en art. 2.76): waarover een aantekening wordt geplaatst. -/
+inductive Aantekening where
+  | onjuist
+  | strijdOpenbareOrde
+  | onderzoek
+  | geenIngezeteneMeer
+  /-- Art. 2.59 en 2.81 lid 2: geheimhouding (beperking van verstrekking aan derden). -/
+  | verstrekkingsbeperking
+  deriving DecidableEq, Repr
+
+/-- Art. 2.26: strijd met de openbare orde kan alleen bij een gegeven over de burgerlijke staat. -/
+def art2_26_aantekeningMogelijk (a : Aantekening) (g : Art2_7_AlgemeenGegeven) : Bool :=
+  match a with
+  | .strijdOpenbareOrde => g == .burgerlijkeStaat
+  | .verstrekkingsbeperking => false
+  | _ => true
+
+/-! ## Art. 2.14 en 2.16: bronnen voor Nederlanderschap en verblijfsrecht -/
+
+/-- Art. 2.14: waaraan het gegeven over het Nederlanderschap wordt ontleend. -/
+inductive Art2_14_Bron where
+  /-- Lid 2: akten in het register van art. 22 lid 1 RWN (of een afschrift uit het register van
+  lid 2). -/
+  | registerRWN
+  /-- Lid 3: bevestiging of uittreksel uitgereikt in de eigen gemeente, of een verklaring van
+  afstand daar; of de mededeling van de burgemeester van een andere gemeente. -/
+  | uitreikingOfMededelingGemeente
+  /-- Lid 4: een Nederlandse uitspraak in kracht van gewijsde (art. 17 RWN). -/
+  | uitspraakNederland
+  /-- Lid 5: een uitspraak van het Gemeenschappelijk Hof van Justitie (art. 17 RWN). -/
+  | uitspraakGemeenschappelijkHof
+  /-- Lid 6: behandeling als Nederlander op grond van de Wet betreffende de positie van
+  Molukkers. -/
+  | wetMolukkers
+  deriving DecidableEq, Repr
+
+/-- Art. 2.14 lid 3, laatste zin: bij verkrijging of verlening gaat de uitreiking in de gemeente
+voor op het register van lid 2. -/
+def art2_14_bron (registerAkte uitreikingInGemeente : Bool) : Option Art2_14_Bron :=
+  if uitreikingInGemeente then some .uitreikingOfMededelingGemeente
+  else if registerAkte then some .registerRWN
+  else none
+
+/-- Art. 2.16: gegevens over het verblijfsrecht komen uit mededelingen van de Minister van JenV. -/
+def art2_16_bron : Bron := .mededelingMinisterJenV
+
+end Wetgeving.WetBasisregistratiePersonen

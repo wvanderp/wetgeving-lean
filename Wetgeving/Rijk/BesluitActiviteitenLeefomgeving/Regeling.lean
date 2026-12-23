@@ -1,0 +1,19 @@
+import Basis.Regeling
+import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H02.Zorgplicht
+import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H03.MilieubelastendeActiviteiten
+import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H06.Rijkswateren
+import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H08.Rijkswegen
+import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H11.Houtopstanden
+
+/-! # Besluit activiteiten leefomgeving -/
+
+namespace Wetgeving.BesluitActiviteitenLeefomgeving
+
+def regeling : Regelingsgegevens where
+  naam := "Besluit activiteiten leefomgeving"
+  soort := .amvb
+  id := some "BWBR0041330"
+  toestand := some "2024-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0041330/2024-02-09"
+
+end Wetgeving.BesluitActiviteitenLeefomgeving

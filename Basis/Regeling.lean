@@ -1,0 +1,39 @@
+/-!
+# Basis: regelingsgegevens
+
+Elke regeling heeft een eigen map onder `Wetgeving/<laag>/` met een `Regeling.lean`: de gegevens
+van de regeling en de imports van al haar modules. Een bron die geen regelgeving is, staat onder
+`Bronnen/` en heeft een `Bron.lean`. De mapnaam is de sleutel van de regeling, bijvoorbeeld in
+`vereist Alcoholwet art "3" …` (zie `Basis.Verwijzing`).
+-/
+
+namespace Wetgeving
+
+/-- Het soort regeling. -/
+inductive Soort where
+  | grondwet | wet | amvb | ministerieleRegeling
+  | euVerordening | euRichtlijn | verdrag
+  /-- Verordening van provincie, waterschap of gemeente, ook een omgevingsplan. -/
+  | verordening
+  /-- Aanwijzingsbesluit, nadere regels of ander besluit van een bestuursorgaan. -/
+  | besluit
+  | beleidsregel
+  /-- Geen regelgeving; hoort onder `Bronnen/`. -/
+  | overig
+  deriving DecidableEq, Repr, Inhabited
+
+structure Regelingsgegevens where
+  /-- Officiële of gangbare naam. -/
+  naam : String
+  soort : Soort
+  /-- Identificatie in het officiële register: BWBR…, CVDR…, CELEX:…, stcrt-… of gmb-…. -/
+  id : Option String := none
+  /-- Verdere identificaties, als één map meer documenten beslaat (de boeken van het BW). -/
+  overigeIds : List String := []
+  /-- Eerste dag van de gebruikte toestand in het Basiswettenbestand. -/
+  toestand : Option String := none
+  /-- Brondocument in de gebruikte versie. -/
+  bron : Option String := none
+  deriving Repr, Inhabited
+
+end Wetgeving

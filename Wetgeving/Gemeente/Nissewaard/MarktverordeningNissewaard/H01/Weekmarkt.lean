@@ -1,0 +1,217 @@
+import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
+import Wetgeving.Rijk.Gemeentewet.H09.Raad
+import Wetgeving.Rijk.Gemeentewet.H10.College
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
+import Basis.Looptijd
+
+/-!
+# Marktverordening en Inrichtingsplan Weekmarkt Nissewaard 2015
+
+* Marktverordening Nissewaard 2015 (CVDR353987/1), raadsbesluit van 2 januari 2015.
+* Inrichtingsplan Weekmarkt Nissewaard 2015 (CVDR396232/2, Gemeenteblad 2023, 436410),
+  collegebesluit; de markten hieronder gelden zo sinds 11 oktober 2023.
+
+Dit zijn de markten waarnaar APV 5:14 lid 2 b, 5:17 lid 2 a en 5:22 lid 2 a verwijzen (markten
+die het college op grond van art. 160 lid 1 Gemeentewet instelt).
+-/
+
+namespace Wetgeving.MarktverordeningNissewaard
+
+open Wetgeving.APVNissewaard2020.Bijlage1 (Kern)
+
+/-- Marktverordening art. 20: in werking op 11 februari 2015, met terugwerkende kracht tot en
+met 1 januari 2015. -/
+def art20_looptijd : Looptijd := ⟨⟨2015, 1, 1⟩, none⟩
+
+/-- Inrichtingsplan, versie 2: geldt sinds 11 oktober 2023. -/
+def plan_looptijd : Looptijd := ⟨⟨2023, 10, 11⟩, none⟩
+
+/-! ## Inrichtingsplan art. 1: dag, tijd en plaats -/
+
+/-- De drie marktterreinen (bijlagen 1a–1c). -/
+inductive Marktterrein where
+  /-- Nabij de Dorpskerk, Eerste Heulbrugstraat, Spijkenisse. -/
+  | eersteHeulbrugstraat
+  /-- Breedstraat, Zuidland. -/
+  | breedstraat
+  /-- Nico de Regtplein, Heenvliet. -/
+  | nicoDeRegtplein
+  deriving DecidableEq, Repr
+
+/-- De kern waarin het terrein ligt. Voor het Nico de Regtplein noemt het plan geen kern; die
+volgt uit bijlage 1 bij de Nadere regels standplaatsen Nissewaard 2023. -/
+def Marktterrein.kern : Marktterrein → Kern
+  | .eersteHeulbrugstraat => .spijkenisse
+  | .breedstraat => .zuidland
+  | .nicoDeRegtplein => .heenvliet
+
+/-- Een markt: het terrein en de markttijd in minuten na middernacht. -/
+structure Markt where
+  terrein : Marktterrein
+  van : Nat
+  tot : Nat
+  deriving DecidableEq, Repr
+
+/-- Inrichtingsplan art. 1 lid 1: de markt van elke weekdag. -/
+def plan_art1_lid1_markt : Weekdag → Option Markt
+  | .dinsdag | .zaterdag => some ⟨.eersteHeulbrugstraat, klok 9 0, klok 16 0⟩
+  | .woensdag => some ⟨.breedstraat, klok 9 0, klok 15 0⟩
+  | .vrijdag => some ⟨.nicoDeRegtplein, klok 9 0, klok 15 0⟩
+  | _ => none
+
+/-- Inrichtingsplan art. 1 lid 3: Nieuwjaarsdag, eerste en tweede Kerstdag en de dag waarop de
+verjaardag van de Koning wordt gevierd. -/
+def plan_art1_lid3_uitgezonderdeDag (d : Datum) : Bool :=
+  d == ⟨d.jaar, 1, 1⟩ || d == ⟨d.jaar, 12, 25⟩ || d == ⟨d.jaar, 12, 26⟩ ||
+    d == AlgemeneTermijnenwet.koningsdag d.jaar
+
+/-- Wat het college voor een dag heeft vastgesteld. -/
+structure Dagbesluit where
+  /-- Lid 3 slot: volgens een enquête komen voldoende vergunninghouders. -/
+  enqueteVoldoende : Bool := false
+  /-- Lid 4: geen markt wegens een grootschalig evenement, naar het oordeel van het college. -/
+  geenMarktWegensEvenement : Bool := false
+  /-- Lid 2: tijdelijke afwijking om dringende redenen. `some none`: de markt is opgeheven;
+  `some (some m)`: in plaats daarvan markt `m`. -/
+  afwijkingLid2 : Option (Option Markt) := none
+
+/-- Inrichtingsplan art. 1: de weekmarkt die op datum `d` wordt gehouden. -/
+def plan_art1_marktOp (d : Datum) (b : Dagbesluit := {}) : Option Markt :=
+  if !plan_looptijd.geldtOp d then none else
+  match b.afwijkingLid2 with
+  | some m => m
+  | none =>
+    if b.geenMarktWegensEvenement || (plan_art1_lid3_uitgezonderdeDag d && !b.enqueteVoldoende)
+    then none else plan_art1_lid1_markt (Kalender.weekdag d.nr)
+
+/-- Is er op dit terrein, deze datum en deze minuut een door het college ingestelde weekmarkt?
+Koppelpunt voor `Verkoopactiviteit.opGemeentewetMarkt` (APV 5:14, 5:17 en 5:22). -/
+def opWeekmarkt (t : Marktterrein) (d : Datum) (minuut : Nat) (b : Dagbesluit := {}) : Bool :=
+  (plan_art1_marktOp d b).any fun m => m.terrein == t && inTijdvak m.van m.tot minuut
+
+/-- De peildatum is een vrijdag: tot 15.00 uur markt op het Nico de Regtplein, elders niet. -/
+example : opWeekmarkt .nicoDeRegtplein peildatum (klok 12 0) = true ∧
+    opWeekmarkt .nicoDeRegtplein peildatum (klok 15 0) = false ∧
+    opWeekmarkt .breedstraat peildatum (klok 12 0) = false := by decide
+
+/-- Koningsdag 2024 viel op een zaterdag: geen markt, tenzij de enquête genoeg animo toont. -/
+example : plan_art1_marktOp ⟨2024, 4, 27⟩ = none ∧
+    (plan_art1_marktOp ⟨2024, 4, 27⟩ { enqueteVoldoende := true }).isSome = true := by decide
+
+/-- Zonder afwijkend besluit is er op maandag, donderdag en zondag nergens weekmarkt. -/
+theorem plan_art1_geenMarktdag (d : Datum) (b : Dagbesluit) (h : b.afwijkingLid2 = none)
+    (hd : plan_art1_lid1_markt (Kalender.weekdag d.nr) = none) :
+    plan_art1_marktOp d b = none := by
+  simp [plan_art1_marktOp, h, hd]
+
+/-- Jaarmarkten: een afzonderlijk instellingsbesluit is niet gevonden. -/
+def jaarmarktbesluit : Vindstatus := .nietGevonden
+
+/-! ## Inrichtingsplan art. 2: standplaatsen -/
+
+/-- Art. 2 lid 1: het vastgestelde aantal standplaatsen. -/
+def plan_art2_lid1_aantal : Weekdag → Nat
+  | .dinsdag => 45
+  | .zaterdag => 53
+  | .woensdag => 6
+  | .vrijdag => 10
+  | _ => 0
+
+/-- Art. 2 lid 3: de vaste standplaatsnummers van de dinsdagmarkt, "1 tot en met 45 + 42A". -/
+def plan_art2_dinsdagNummers : List String :=
+  (List.range 45).map (fun n => toString (n + 1)) ++ ["42A"]
+
+/-- **Bevinding**: op dinsdag zijn 46 vaste standplaatsen aangewezen bij een vastgesteld aantal
+van 45. -/
+theorem plan_art2_dinsdag_eenTeVeel :
+    plan_art2_dinsdagNummers.length = plan_art2_lid1_aantal .dinsdag + 1 := by decide
+
+/-- Art. 2 lid 4: alleen hier mag met verwarmingstoestellen of gasflessen worden bereid. -/
+def plan_art2_lid4_bakplaatsen : Weekdag → List Nat
+  | .dinsdag => [1, 2, 3, 4, 8, 9, 10, 11, 23, 33, 34, 35, 36, 41, 43, 44, 45]
+  | .zaterdag => [1, 2, 3, 4, 8, 9, 10, 11, 27, 41, 42, 43, 44, 49, 51, 52, 53]
+  | _ => []
+
+/-! ## Marktverordening: vergunningen -/
+
+/-- De vier vergunningen van art. 3. -/
+inductive Vergunning where
+  | vasteStandplaats
+  | dagplaats
+  | standwerk
+  | bedien
+  deriving DecidableEq, Repr
+
+/-- Wat iemand op de markt doet. -/
+inductive Marktactiviteit where
+  /-- Lid 1: een standplaats voor markthandel innemen. -/
+  | standplaatsInnemen
+  /-- Lid 4: als standwerker optreden. -/
+  | standwerken
+  /-- Lid 5: vergunninghouders tegen betaling van eten of drinken voorzien. -/
+  | bedienen
+  deriving DecidableEq, Repr
+
+/-- Art. 3 leden 1, 4 en 5: welke vergunning volstaat voor welke activiteit. -/
+def art3_volstaat : Marktactiviteit → Vergunning → Bool
+  | .standplaatsInnemen, .vasteStandplaats | .standplaatsInnemen, .dagplaats => true
+  | .standwerken, .standwerk => true
+  | .bedienen, .bedien => true
+  | _, _ => false
+
+/-- Art. 3: verboden zonder een passende vergunning van burgemeester en wethouders. -/
+def art3_verboden (a : Marktactiviteit) (v : List Vergunning) : Bool := !v.any (art3_volstaat a)
+
+/-- Art. 3 lid 7: alleen een handelingsbekwame natuurlijke persoon die hier mag werken. -/
+def art3_lid7_verleenbaar (natuurlijkPersoon handelingsbekwaam arbeidsgerechtigd : Bool) : Bool :=
+  natuurlijkPersoon && handelingsbekwaam && arbeidsgerechtigd
+
+/-- Een standplaatsvergunning geeft geen recht om te standwerken. -/
+example : art3_verboden .standwerken [.vasteStandplaats, .dagplaats, .bedien] = true := by decide
+
+/-- Art. 7 lid 4: om 08.30 uur niet ingenomen en geen tegenbericht: de vergunning vervalt voor
+de rest van de dag. `ingenomenOm`: minuut waarop de plaats is ingenomen. -/
+def art7_lid4_vervaltVoorDeDag (ingenomenOm : Option Nat) (tegenbericht : Bool) : Bool :=
+  !tegenbericht && !ingenomenOm.any (fun m => decide (m ≤ klok 8 30))
+
+/-- Een uitsluitingsgrond van art. 9 lid 2, met het aantal marktdagen geleden. -/
+structure Uitsluitingsgrond where
+  marktdagenGeleden : Nat
+  /-- Art. 9 lid 3: het college bepaalt dat de grond niet geldt. -/
+  buitenToepassing : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 9 lid 2: komt een gegadigde in aanmerking voor een dagplaats? De termijn van vier
+marktdagen kan volgens lid 3 langer worden. -/
+def art9_lid2_komtInAanmerking (aanvraagOm : Nat) (voldoetAanBranche : Bool)
+    (gronden : List Uitsluitingsgrond) (termijn : Nat := 4) : Bool :=
+  decide (aanvraagOm < klok 8 30) && voldoetAanBranche &&
+    !gronden.any (fun g => decide (1 ≤ g.marktdagenGeleden ∧ g.marktdagenGeleden ≤ termijn) &&
+      !g.buitenToepassing)
+
+/-- Art. 14 lid 1: niet meer dan 3 uur vóór en 1,5 uur na de markt ruimte innemen. -/
+def art14_lid1_verboden (m : Markt) (minuut : Nat) : Bool :=
+  decide (minuut + 180 < m.van) || decide (m.tot + 90 < minuut)
+
+/-- Op de dinsdagmarkt mag dat dus van 06.00 tot en met 17.30 uur. -/
+theorem art14_dinsdag (minuut : Nat) :
+    art14_lid1_verboden ⟨.eersteHeulbrugstraat, klok 9 0, klok 16 0⟩ minuut = false ↔
+      klok 6 0 ≤ minuut ∧ minuut ≤ klok 17 30 := by
+  have h : art14_lid1_verboden ⟨.eersteHeulbrugstraat, klok 9 0, klok 16 0⟩ minuut =
+      (decide (minuut + 180 < 540) || decide (1050 < minuut)) := rfl
+  rw [h, Bool.or_eq_false_iff, decide_eq_false_iff_not, decide_eq_false_iff_not]
+  show _ ↔ 360 ≤ minuut ∧ minuut ≤ 1050
+  omega
+
+/-! ## Marktverordening: straf -/
+
+/-- Art. 18: geldboete van de tweede categorie of hechtenis van ten hoogste drie maanden. -/
+def art18_straf : WetboekVanStrafrecht.Strafbedreiging where
+  hechtenis := some (.maanden 3)
+  geldboete := .categorie .tweede
+
+/-- De strafbepaling blijft binnen art. 154 lid 1 Gemeentewet en benut het maximum. -/
+theorem art18_binnenGemeentewet : art18_straf = Gemeentewet.art154_lid1_maximum ∧
+    Gemeentewet.art154_lid1_toegestaan art18_straf = true := by decide
+
+end Wetgeving.MarktverordeningNissewaard

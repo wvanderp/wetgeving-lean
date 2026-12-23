@@ -1,0 +1,20 @@
+# Wet basisregistratie personen
+
+BWBR0033715, toestand van 2023-10-01, [brontekst](https://wetten.overheid.nl/BWBR0033715/2024-02-09).
+
+## Uitgewerkt
+
+- Alle 154 geldende artikelen, bron toestand 1 oktober 2023 (`BWBR0033715_2023-10-01_0.xml`), geldend op 9 februari 2024 (de volgende toestand begint op 12 februari 2025). Art. 4.14 is vervallen.
+  - `H01/Algemeen.lean`: art. 1.1–1.15. Begrippen (ingezetene, woonadres, adres, tijdelijk verblijfsadres, overheidsorgaan, derde), doel, verantwoordelijkheden, verplicht gebruik van authentieke gegevens (art. 1.7–1.8), kosten en overleg.
+  - `H02/Inschrijving.lean`: art. 2.1–2.26. Inschrijving van ingezetenen, de gegevens van art. 2.7, de rangorde van bronnen (art. 2.8, 2.8a), datums van verblijf, adreswijziging en vertrek, briefadres en aantekeningen.
+  - `H02/Mededelingen.lean`: art. 2.27–2.37g. Mededelingsplichten van overheidsorganen in één tabel, terugmelding (art. 2.34) en de ondersteuning bij adresonderzoek met het verbod op discriminatoire selectie (§ 4a).
+  - `H02/Burger.lean`: art. 2.38–2.61. Aangifteplichten met termijnvensters, briefadres, wie de plichten draagt en wie ze voor een ander mag vervullen, rechten van de burger, besluiten (art. 2.60) en rechtsgang (art. 2.61).
+  - `H02/NietIngezetenen.lean`: art. 2.62–2.81. Inschrijving in de RNI, de gegevens van art. 2.69 en hun bronnen.
+  - `H03/Verstrekking.lean`: art. 3.1–3.24. De drie routes (Onze Minister systematisch, elk college, de bijhoudingsgemeente via verordening) in `route`, de toegestane gegevens van art. 3.9 lid 4, geheimhouding (art. 3.21), kosten en de rechten van de burger.
+  - `H04/Toezicht.lean`: art. 4.1–4.16a. Toezicht, oude registers, A-nummer, overgang van GBA naar BRP en experimenten.
+  - `H04/Slotbepalingen.lean`: art. 4.17–4.21. Bestuurlijke boete (ten hoogste € 325), archieftermijn, intrekking en citeertitel.
+- Samenhang: [Algemene wet bestuursrecht](../AlgemeneWetBestuursrecht/README.md) (art. 2.60, 3.18, 3.24: besluit), [AVG](../../Europa/AVG/README.md) (art. 2.54, 2.55, 2.58, 2.58a, 3.20a), [Gemeentewet](../Gemeentewet/README.md) (art. 4.1 lid 2: art. 124 en 268 buiten toepassing; `Gemeentewet.Orgaan` in `Orgaan.gemeente`), [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md) (art. 2.9 lid 2 onder c, 2.31), [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md) (art. 2.8 lid 2 onder c, 2.25, 2.27 lid 4, 2.32), [Wet op de identificatieplicht](../WetOpDeIdentificatieplicht/README.md) (art. 2.52, 2.80). Die verwijzingen zijn alleen als artikelnummer vastgelegd.
+
+## Interpretatiekeuzes
+
+- verwachtingen over verblijf ("gedurende een half jaar ten minste twee derde van de tijd") zijn invoer in dagen; "ten minste twee derde" is `3 · deel ≥ 2 · totaal`. De lengte van maand, drie maanden, half jaar en jaar is een parameter (`Perioden`, standaard 30, 91, 183 en 365 dagen). Open normen ("woont", "gerede twijfel", "onevenredig geschaad") zijn invoer.

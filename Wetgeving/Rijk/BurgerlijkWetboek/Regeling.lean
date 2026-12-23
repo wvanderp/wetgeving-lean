@@ -1,0 +1,21 @@
+import Basis.Regeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.CurateleEnGezag
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
+
+/-! # Burgerlijk Wetboek -/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+def regeling : Regelingsgegevens where
+  naam := "Burgerlijk Wetboek"
+  soort := .wet
+  id := some "BWBR0005288"
+  overigeIds := ["BWBR0002656", "BWBR0003045", "BWBR0005291", "BWBR0005289", "BWBR0005290", "BWBR0006000"]
+  toestand := some "2024-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0005288/2024-02-09"
+
+end Wetgeving.BurgerlijkWetboek
