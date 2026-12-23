@@ -111,6 +111,7 @@ import wetgeving.VerordeningNautischBeheerZuidHolland2022
 import wetgeving.VerordeningSpeelautomatenhal
 import wetgeving.Vreemdelingenbesluit2000
 import wetgeving.Vreemdelingenwet2000
+import wetgeving.VrijstellingenbesluitWinkeltijdenwet
 import wetgeving.Vuurwerkbesluit
 import wetgeving.VuurwerkbesluitWetMilieugevaarlijkeStoffen
 import wetgeving.WarenwetbesluitSpeelgoed

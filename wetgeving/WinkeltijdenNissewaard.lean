@@ -3,6 +3,7 @@ import wetgeving.Basis.Regeling
 import wetgeving.WinkeltijdenNissewaard.H01.Begrippen
 import wetgeving.WinkeltijdenNissewaard.H01.Ontheffing
 import wetgeving.WinkeltijdenNissewaard.H01.Slotbepalingen
+import wetgeving.WinkeltijdenNissewaard.H01.Sluitingstijd
 import wetgeving.WinkeltijdenNissewaard.H01.Vrijstelling
 
 /-!

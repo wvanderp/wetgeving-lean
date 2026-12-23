@@ -1,6 +1,8 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Winkeltijdenwet.H01.Kalender
 import wetgeving.Winkeltijdenwet.H01.Verboden
+import wetgeving.Winkeltijdenwet.H01.Winkel
 
 /-!
 # Winkeltijdenwet

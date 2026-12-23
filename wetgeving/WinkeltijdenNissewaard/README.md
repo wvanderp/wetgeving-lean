@@ -29,7 +29,8 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 [Brondocument of versieoverzicht](https://lokaleregelgeving.overheid.nl/CVDR656966/1)
 
-- [ ] APV 2:29 lid 7 en toelichting bij afdeling 4 → algemene vrijstellingen en ontheffingen in art. 2–3, voor de winkel waarvan de inrichting nevenactiviteit is. Art. 2–3 staan in Lean (`art2_magOpenZonderOntheffing`, `art3_overtreding`); koppel `art2_29_lid7_gesloten` eraan zodra `Apv.Moment` feestdagen kent.
+- [x] APV 2:29 lid 7 → `winkelGesloten` in `H01/Sluitingstijd.lean`: brengt Winkeltijdenwet art. 2, 6 en 8, het [Vrijstellingenbesluit](../VrijstellingenbesluitWinkeltijdenwet/README.md) en art. 2–3 van de verordening samen op een kalenderdag en minuut. `Apv.Moment` kent alleen de weekdag; voor de koppeling is een kalenderdag nodig.
+- [ ] Bevinding: "dezelfde sluitingstijden als voor de winkel gelden" is gelezen als de wettelijk verplichte sluiting, niet als de tijden die de winkelier zelf kiest. Een inrichting in een vrijgestelde winkel heeft dan geen sluitingstijd (`vrijgesteldeWinkel_nooitGesloten`).
 
 ## Hoofdstuk 3
 
@@ -37,8 +38,8 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [ ] APV Toelichting 3:12 → via de Winkeltijdenwet, selecteer de openingstijden en uitzonderingen die op 9 februari 2024 voor de betrokken winkel golden.
+- [ ] APV Toelichting 3:12 → alleen toelichting, geen norm; `winkelGesloten` geeft de tijden.
 
 ## Lean-modules
 
-Importeer `wetgeving.WinkeltijdenNissewaard` voor art. 1–8 in `H01` (de verordening is doorlopend genummerd). Een tijdstip is `Winkeltijdenwet.Tijdstip`: zondag ja/nee, de feestdagen van die dag en de minuut. Welke datum Goede vrijdag of Hemelvaartsdag is, is invoer. Open normen (art. 3 lid 3, art. 5 onder b en c) en de aanwijzing van toezichthouders (art. 6) zijn invoer.
+Importeer `wetgeving.WinkeltijdenNissewaard` voor art. 1–8 in `H01` (de verordening is doorlopend genummerd). Een tijdstip is `Winkeltijdenwet.Tijdstip`: zondag ja/nee, de feestdagen van die dag en de minuut. `Winkeltijdenwet.Tijdstip.op` leidt die af uit de datum. Open normen (art. 3 lid 3, art. 5 onder b en c) en de aanwijzing van toezichthouders (art. 6) zijn invoer.
