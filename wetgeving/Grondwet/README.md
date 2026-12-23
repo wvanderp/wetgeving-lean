@@ -9,6 +9,8 @@ Wom art. 1 lid 2 via APV 1:1. De toelichting bij handelsreclame noemt ook art. 7
 - [ ] Werk de rechtspraak over het verspreidingsrecht (art. 7 lid 1, Tilburgse APV-arrest) verder uit dan de open norm "maakt het middel geheel onmogelijk", en bepaal welke APV-verboden (2:42, 5:15, 5:17) verspreidingsregels zijn.
 - [ ] Toets of APV-begrip handelsreclame en het grondwettelijke begrip echt samenvallen (nu een interpretatiekeuze in APV 1:1).
 
+Nagelopen voor de APV-normen: 2:42 lid 7, 3:22 lid 2, 5:15 lid 3 b en 6:3 hebben een koppelpunt (`art7_lid1_drukpers` voor 5:15). De overige open punten zijn rechtspraak of verwijzingen uit de toelichting; daarvan hangt geen uitkomst van een norm af. Koppelen (fase 2): 5:15 lid 3 b.
+
 ## Lean-modules
 
 `H01/Grondrechten.lean`, bron BWBR0001840 toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op 9 februari 2024. Bevat art. 6, 7, 8, 9, 11 en 12 en de gedeelde begrippen `Grondslag` ("bij de wet" tegenover "bij of krachtens de wet"), `Beperkingsdoel` en `Regel`. Wat een besloten plaats, handelsreclame of woning is, blijft invoer.
