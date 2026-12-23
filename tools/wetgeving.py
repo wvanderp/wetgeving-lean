@@ -161,7 +161,7 @@ def nieuw(map_, hoofdstuk, onderwerp, naam=None, bron=None):
         regels = [f"# {naam or map_}", ""]
         if bron:
             regels += [f"[Brondocument]({bron})", ""]
-        (base / "README.md").write_text("\n".join(regels), encoding="utf-8")
+        (base / "README.md").write_text("\n".join(regels), encoding="utf-8", newline="\n")
     doel = base / hmap / f"{onderwerp}.lean"
     if doel.exists():
         sys.exit(f"Bestaat al: {doel.relative_to(ROOT).as_posix()}")
@@ -182,7 +182,7 @@ def nieuw(map_, hoofdstuk, onderwerp, naam=None, bron=None):
         "",
         f"end Wetgeving.{map_}",
         "",
-    ]), encoding="utf-8")
+    ]), encoding="utf-8", newline="\n")
     print(f"aangemaakt: {doel.relative_to(ROOT).as_posix()}")
     return sync()
 
@@ -364,10 +364,10 @@ def graaf(zonder_lean=False):
     regels += ["", "## Niet bereikbaar vanaf de APV", ""]
     regels += [f"- [{knopen[m]['naam']}](wetgeving/{m}/README.md)" for m in los] or ["_Geen._"]
 
-    (ROOT / "AFHANKELIJKHEDEN.md").write_text("\n".join(regels) + "\n", encoding="utf-8")
+    (ROOT / "AFHANKELIJKHEDEN.md").write_text("\n".join(regels) + "\n", encoding="utf-8", newline="\n")
     (WET / "afhankelijkheden.json").write_text(
         json.dumps({"regelingen": knopen, "verwijzingen": randen}, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     print(f"{len(bereikt)}/{len(maps)} regelingen bereikbaar vanaf de APV, "
           f"{len(geformaliseerd)} met Lean-code, {len(lean)} formele verwijzingen")
     return 0

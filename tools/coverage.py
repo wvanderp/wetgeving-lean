@@ -46,7 +46,7 @@ def main():
     for a in actief:
         where = ", ".join(f"`{p}`" for p in sorted(found.get(a["id"], ()))) or ""
         lines.append(f"| {a['id']} | {a['titel']} | {'✅ ' + where if where else '⬜'} |")
-    (ROOT / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(done)}/{len(actief)} artikelen geformaliseerd")
 
 

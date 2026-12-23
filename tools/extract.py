@@ -113,7 +113,7 @@ def main(src):
     walk(tekst if tekst is not None else regeling, None, None)
 
     out = pathlib.Path(src).parent
-    (out / "artikelen.json").write_text(json.dumps(articles, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "artikelen.json").write_text(json.dumps(articles, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     tdir = out / "tekst"
     tdir.mkdir(exist_ok=True)
     for i, ch in enumerate(chapters, 1):
@@ -126,7 +126,7 @@ def main(src):
                 flag = " _(vervallen)_" if item["vervallen"] else ""
                 note = f" _(in bron genummerd als `{item['bron_nr']}`)_" if item["bron_nr"] != item["id"].split("#")[0] else ""
                 lines += [f"### Artikel {item['id']} {item['titel']}{flag}{note}", "", item["tekst"], ""]
-        (tdir / f"H{i}.md").write_text("\n".join(lines), encoding="utf-8")
+        (tdir / f"H{i}.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
     dups = [a["id"] for a in articles if "#" in a["id"]]
     print(f"{len(articles)} artikelen in {len(chapters)} hoofdstukken; dubbele nummers: {dups}")
