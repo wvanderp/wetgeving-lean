@@ -1,9 +1,15 @@
 # Nadere regels plaatsing voorwerpen op of aan de openbare plaats
 
+[Brondocument](https://lokaleregelgeving.overheid.nl/CVDR746286/1)
+
 ## Hoofdstuk 2
 
-Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 2024, behalve voor uitdrukkelijk historische verwijzingen.
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024.
 
-[Brondocument of versieoverzicht](https://lokaleregelgeving.overheid.nl/CVDR448079/1)
-
-- [ ] APV 2:10 leden 4–5 → ruimtelijke, veiligheids- en meldingseisen bij categorieën. Bepaal de gelding op de peildatum; latere opvolger CVDR746286/1 vanaf 2025 is afzonderlijk gedateerd.
+- [x] APV 2:10 leden 4 g en 5 in `H01/Laadsnoer.lean`: op 9 februari 2024 is geen geldende regeling gevonden (`geenRegelsBekend`).
+- [x] Het laadsnoerbesluit, [Gemeenteblad 2016, 15569](https://zoek.officielebekendmakingen.nl/gmb-2016-15569.html), is uitgewerkt (`art1_art2_vergunningvrij`) en gold tot en met 31 december 2017.
+- [ ] `voldoetNadereRegels` in `Apv.H2.Art2_10_Situatie` blijft een parameter. Koppel haar niet aan de latere regels.
+- [ ] Pas later: [Gemeenteblad 2025, 215105](https://zoek.officielebekendmakingen.nl/gmb-2025-215105.html) (vanaf 22 mei 2025) en het brondocument hierboven (vanaf 6 november 2025).
+- [ ] Bevinding: de eerder genoemde bron [CVDR448079/1](https://lokaleregelgeving.overheid.nl/CVDR448079/1) is een regeling van Hendrik-Ido-Ambacht, niet van Nissewaard.
+- [ ] Bevinding: het college “stelt” volgens lid 5 nadere regels. Zonder die regels is niet te zeggen wanneer een terras of uitstalling onder de vrijstelling van lid 4 valt.
+- [ ] Bevinding: de regeling van mei 2025 trekt “Gemeenteblad 2025, 154999” in; dat nummer is een publicatie van de gemeente Westerkwartier. Mogelijk bestaat er dus nog een eerdere regeling die niet is gevonden.

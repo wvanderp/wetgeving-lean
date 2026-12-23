@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.NadereRegelsOpenbarePlaats.H01.Laadsnoer
 
 /-!
 # Nadere regels plaatsing voorwerpen op of aan de openbare plaats
@@ -13,7 +14,7 @@ namespace Wetgeving.NadereRegelsOpenbarePlaats
 def regeling : Regelingsgegevens where
   map := "NadereRegelsOpenbarePlaats"
   naam := "Nadere regels plaatsing voorwerpen op of aan de openbare plaats"
-  id := some "CVDR448079"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR448079/1"
+  id := some "CVDR746286"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR746286/1"
 
 end Wetgeving.NadereRegelsOpenbarePlaats
