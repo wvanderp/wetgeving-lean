@@ -1,5 +1,8 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.InvoeringsbesluitOmgevingswet.H07.Activiteit
+import wetgeving.InvoeringsbesluitOmgevingswet.H07.Geluid
+import wetgeving.InvoeringsbesluitOmgevingswet.H07.Opslag
 
 /-!
 # Invoeringsbesluit Omgevingswet
