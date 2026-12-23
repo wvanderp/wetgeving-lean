@@ -450,10 +450,9 @@ def art4_11_overtreding (s : Art4_11_Situatie) : Bool :=
 
 /-- APV 4:11 lid 4: het bevoegd gezag kan herplant voorschrijven onder nader te stellen
 voorwaarden. De bevoegdheid voor de betrokken activiteit volgt uit APV 1:1. -/
-def art4_11_lid4_magHerplantOpleggen {Omgevingsvergunning : Type}
-    (gezag : H1.art1_1_BevoegdGezag Omgevingsvergunning)
-    (vergunning : Omgevingsvergunning) (orgaan : H1.Overheidsorgaan) : Prop :=
-  orgaan = gezag.bevoegdGezag vergunning
+def art4_11_lid4_magHerplantOpleggen (aanvraag : List Wetgeving.Omgevingswet.Activiteit)
+    (orgaan : Wetgeving.Omgevingswet.Gezag) : Prop :=
+  H1.art1_1_bevoegdGezag aanvraag = some orgaan
 
 /-- Een gewone boom (dunner dan 70 cm, niet aangewezen) mag zonder vergunning gekapt worden. -/
 theorem art4_11_dunne_boom_vrij (s : Art4_11_Situatie) (hb : s.object.stamdiameterCm < 70)

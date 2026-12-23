@@ -2,7 +2,10 @@ import ApvNissewaard.Basis.Besluit
 import wetgeving.WetOpenbareManifestaties.H01.Begrippen
 import wetgeving.Wegenverkeerswet1994.H01.Begrippen
 import wetgeving.RVV1990.H01.Begrippen
-import wetgeving.Omgevingswet.H05.Vergunning
+import wetgeving.Omgevingsbesluit.H04.BevoegdGezag
+import wetgeving.BesluitBouwwerkenLeefomgeving.H01.Begrippen
+import wetgeving.BurgerlijkWetboek.Boek5.Rechten
+import wetgeving.APVBijlage1.H01.BebouwdeKommen
 
 /-!
 # Hoofdstuk 1 — APV 1:1 Definities
@@ -10,8 +13,8 @@ import wetgeving.Omgevingswet.H05.Vergunning
 Brontekst: `bron/tekst/H1.md`, artikel 1:1.
 
 Bijna alle definities in 1:1 verwijzen naar een andere regeling (Wegenverkeerswet 1994,
-RVV 1990, Wet openbare manifestaties, Omgevingswet, Besluit bouwwerken leefomgeving).
-Zie `TODO.md` voor de bronnen en de nog uit te werken definities.
+RVV 1990, Wet openbare manifestaties, Omgevingswet, Besluit bouwwerken leefomgeving). Die
+definities staan in `wetgeving/`; dit bestand past ze toe.
 
 * De **feitelijke kenmerken** waar de externe definitie op steunt (staat open voor het publiek,
   is een gebouw, is een RVV-voertuig, …) zijn velden van een record. Wat de waarde is, bepaalt
@@ -48,8 +51,9 @@ structure Plaats where
   bevaarbaarVoorPubliek : Bool := false
   /-- Op andere wijze voor het publiek toegankelijk. -/
   andersToegankelijkVoorPubliek : Bool := false
-  /-- Valt binnen een bebouwde kom op de kaart in bijlage 1 van de APV. -/
-  binnenKaartBijlage1 : Bool := false
+  /-- De ligging volgens de kaarten van bijlage 1 bij de APV: binnen welke komgrens, als dat zo
+  is. Een van de kaart afgelezen feit. -/
+  ligging : Wetgeving.APVBijlage1.Ligging := {}
   deriving DecidableEq, Repr
 
 /-- APV 1:1, "openbare plaats": "hetgeen in artikel 1 van de Wet openbare manifestaties daaronder
@@ -71,9 +75,10 @@ def art1_1_openbaarWater (p : Plaats) : Prop :=
   p.water = true ∧ (p.bevaarbaarVoorPubliek = true ∨ p.andersToegankelijkVoorPubliek = true)
 
 /-- APV 1:1, "bebouwde kom": "de bebouwde kommen weergegeven op de kaart in bijlage 1 bij deze
-verordening". Dit is dus níet de bebouwde kom van het RVV (borden H1/H2). -/
+verordening": de plaats ligt binnen een komgrens op een van de zeven kaarten. Dit is dus níet de
+bebouwde kom van het RVV (borden H1/H2). -/
 def art1_1_bebouwdeKom (p : Plaats) : Prop :=
-  p.binnenKaartBijlage1 = true
+  Wetgeving.APVBijlage1.art1_1_binnenBebouwdeKom p.ligging = true
 
 instance : DecidablePred art1_1_openbarePlaats := fun p => by
   unfold art1_1_openbarePlaats; infer_instance
@@ -83,6 +88,12 @@ instance : DecidablePred art1_1_openbaarWater := fun p => by
   unfold art1_1_openbaarWater; infer_instance
 instance : DecidablePred art1_1_bebouwdeKom := fun p => by
   unfold art1_1_bebouwdeKom; infer_instance
+
+/-- De kaart beslist: een plaats in de kern Oudenhoorn of op het terrein Beerenplaat ligt binnen de
+bebouwde kom, een plaats buiten elke komgrens niet. -/
+example : art1_1_bebouwdeKom { ligging := ⟨some (.kern .oudenhoorn)⟩ } ∧
+    art1_1_bebouwdeKom { ligging := ⟨some .beerenplaat⟩ } ∧
+    ¬ art1_1_bebouwdeKom {} := by decide
 
 /-- APV 1:1 via Wom art. 1 lid 2: de uitzondering geldt ook bij openstelling voor het publiek. -/
 theorem art1_1_grondwet_uitzondering_openbarePlaats (p : Plaats)
@@ -261,48 +272,42 @@ theorem art1_1_parkeren_zonder_voertuig :
 
 /-! ## Bouwwerk en gebouw -/
 
-/-- Feitelijke kenmerken van een bouwsel (Omgevingswet bijlage A, Bbl bijlage I). -/
+/-- Feitelijke kenmerken van een bouwsel: de constructie en de ruimte die zij vormt, zoals
+bijlage A bij de Omgevingswet die gebruikt. -/
 structure Bouwsel where
-  /-- Omgevingswet, bijlage onder A: is een bouwwerk. -/
-  owBouwwerk : Bool := false
-  /-- Bbl bijlage I: is een gebouw. -/
-  bblGebouw : Bool := false
-  deriving DecidableEq, Repr
-
-/-- APV 1:1, bouwwerk en gebouw: bepaal het Ow-kenmerk uit de constructie.
-De kwalificatie als gebouw volgens het Bbl is invoer. -/
-def Bouwsel.vanOmgevingswet (c : Wetgeving.Omgevingswet.Constructie) (bblGebouw : Bool) : Bouwsel :=
-  ⟨Wetgeving.Omgevingswet.art1_1_bouwwerk c, bblGebouw⟩
-
-/-- Bbl bijlage I definieert een gebouw als een bouwwerk (met een overdekte, omsloten ruimte).
-Een aanname over de externe regelgeving. -/
-def Bouwsel.samenhangend (b : Bouwsel) : Prop :=
-  b.bblGebouw = true → b.owBouwwerk = true
-
-instance (b : Bouwsel) : Decidable b.samenhangend := by
-  unfold Bouwsel.samenhangend; infer_instance
+  constructie : Wetgeving.Omgevingswet.Constructie := {}
+  ruimte : Wetgeving.Omgevingswet.Ruimte := {}
 
 /-- APV 1:1, "bouwwerk": "bouwwerk: hetgeen daaronder wordt verstaan in de bijlage, onder A,
 bij de Omgevingswet". -/
-def art1_1_bouwwerk (b : Bouwsel) : Prop := b.owBouwwerk = true
+def art1_1_bouwwerk (b : Bouwsel) : Prop :=
+  Wetgeving.Omgevingswet.art1_1_bouwwerk b.constructie = true
 
 /-- APV 1:1, "gebouw": "hetgeen daaronder wordt verstaan in bijlage I bij het Besluit bouwwerken
-leefomgeving". -/
-def art1_1_gebouw (b : Bouwsel) : Prop := b.bblGebouw = true
+leefomgeving". Bijlage I definieert "gebouw" zelf niet; de definitie van bijlage A bij de
+Omgevingswet werkt daar door (bevinding 22). -/
+def art1_1_gebouw (b : Bouwsel) : Prop :=
+  Wetgeving.BesluitBouwwerkenLeefomgeving.bijlageI_gebouw b.constructie b.ruimte = true
 
 instance : DecidablePred art1_1_bouwwerk := fun b => by
   unfold art1_1_bouwwerk; infer_instance
 instance : DecidablePred art1_1_gebouw := fun b => by
   unfold art1_1_gebouw; infer_instance
 
-/-- APV 1:1: elk gebouw is een bouwwerk (gegeven de samenhang van Ow en Bbl). -/
-theorem art1_1_gebouw_is_bouwwerk (b : Bouwsel) (hs : b.samenhangend) (h : art1_1_gebouw b) :
-    art1_1_bouwwerk b := hs h
+/-- APV 1:1: elk gebouw is een bouwwerk. Dit volgt uit de Omgevingswet en het Bbl. -/
+theorem art1_1_gebouw_is_bouwwerk (b : Bouwsel) (h : art1_1_gebouw b) : art1_1_bouwwerk b :=
+  Wetgeving.BesluitBouwwerkenLeefomgeving.bijlageI_gebouw_is_bouwwerk _ _ h
 
-/-- Een constructie die ter plaatse op de grond steunt kan een APV-bouwwerk zijn. -/
-example : art1_1_bouwwerk (Bouwsel.vanOmgevingswet
-    { constructieVanEnigeOmvang := true, vindtSteunInOfOpGrond := true,
-      bedoeldOmTerPlaatseTeFunctioneren := true } false) := by decide
+/-- Een schuur: op de grond steunend, met een toegankelijke, overdekte en omsloten ruimte. -/
+def voorbeeldSchuur : Bouwsel where
+  constructie := { constructieVanEnigeOmvang := true, vindtSteunInOfOpGrond := true,
+                   bedoeldOmTerPlaatseTeFunctioneren := true }
+  ruimte := ⟨true, true, true⟩
+
+/-- De schuur is een gebouw; een carport zonder wanden is alleen een bouwwerk. -/
+example : art1_1_gebouw voorbeeldSchuur ∧
+    ¬ art1_1_gebouw { voorbeeldSchuur with ruimte := ⟨true, true, false⟩ } ∧
+    art1_1_bouwwerk { voorbeeldSchuur with ruimte := ⟨true, true, false⟩ } := by decide
 
 /-- De uitzondering voor een schip vereist zowel bestemming als feitelijk gebruik voor de vaart. -/
 example :
@@ -310,83 +315,92 @@ example :
       { constructieVanEnigeOmvang := true, verbondenMetGrond := true,
         bedoeldOmTerPlaatseTeFunctioneren := true, schipGebruiktVoorVerblijf := true,
         bestemdVoorVaart := true }
-    art1_1_bouwwerk (Bouwsel.vanOmgevingswet c false) ∧
-      ¬ art1_1_bouwwerk (Bouwsel.vanOmgevingswet { c with gebruiktVoorVaart := true } false) := by
+    art1_1_bouwwerk { constructie := c } ∧
+      ¬ art1_1_bouwwerk { constructie := { c with gebruiktVoorVaart := true } } := by
   decide
 
 /-- APV 1:1, "beperkingengebiedactiviteit": "hetgeen daaronder wordt verstaan in de bijlage,
-onder A, bij de Omgevingswet". Gebruik `vanOmgevingswet` als de gebieden en ligging bekend zijn. -/
-structure art1_1_Beperkingengebiedactiviteit (Activiteit : Type) where
-  isBeperkingengebiedactiviteit : Activiteit → Prop
+onder A, bij de Omgevingswet". `gebieden` zijn de aangewezen beperkingengebieden, `w` het werk
+waar het artikel op ziet (bijvoorbeeld een weg) en `plaats` de plaats van de activiteit. -/
+def art1_1_beperkingengebiedactiviteit {Locatie : Type}
+    (gebieden : List (Wetgeving.Omgevingswet.Gebied Locatie)) (w : Wetgeving.Omgevingswet.Werk)
+    (plaats : Locatie) : Prop :=
+  Wetgeving.Omgevingswet.art1_1_beperkingengebiedactiviteitBij gebieden w plaats = true
 
-/-- APV 1:1: bepaal de kwalificatie aan de hand van de gebieden en de ligging van de activiteit. -/
-def art1_1_Beperkingengebiedactiviteit.vanOmgevingswet {Activiteit Gebied : Type}
-    (isBeperkingengebied : Gebied → Prop) (binnen : Activiteit → Gebied → Prop) :
-    art1_1_Beperkingengebiedactiviteit Activiteit :=
-  ⟨Wetgeving.Omgevingswet.art1_1_beperkingengebiedactiviteit isBeperkingengebied binnen⟩
+instance {Locatie : Type} (gebieden : List (Wetgeving.Omgevingswet.Gebied Locatie))
+    (w : Wetgeving.Omgevingswet.Werk) (plaats : Locatie) :
+    Decidable (art1_1_beperkingengebiedactiviteit gebieden w plaats) := by
+  unfold art1_1_beperkingengebiedactiviteit; infer_instance
+
+/-- Een gebied tot 50 meter langs een rijksweg, met de afstand in meters als plaats: op 10 meter
+wel, op 80 meter niet, en ook niet met betrekking tot een ander werk. -/
+example :
+    let g : Wetgeving.Omgevingswet.Gebied Nat :=
+      { werk := .weg, aangewezenDoor := .rijk, regelsVanwegeWerk := true, ligtIn := (· ≤ 50) }
+    art1_1_beperkingengebiedactiviteit [g] .weg 10 ∧
+    ¬ art1_1_beperkingengebiedactiviteit [g] .weg 80 ∧
+    ¬ art1_1_beperkingengebiedactiviteit [g] .waterstaatswerk 10 := by decide
 
 /-! ## Bestuursorganen: college, bevoegd gezag -/
 
 /-- APV 1:1, "college": "het college van burgemeester en wethouders". -/
 def art1_1_college : Bestuursorgaan := .college
 
-/-- Bestuursorganen die bevoegd gezag voor een omgevingsvergunning kunnen zijn. Dat is niet altijd
-een gemeentelijk orgaan, dus `Bestuursorgaan` (alleen gemeentelijke organen) is te smal. -/
-inductive Overheidsorgaan where
-  | gemeentelijk (b : Bestuursorgaan)
-  | gedeputeerdeStaten
-  | minister
-  | waterschapsbestuur
-  deriving DecidableEq, Repr
-
 /-- APV 1:1, "bevoegd gezag": "bestuursorgaan dat bevoegd is tot het nemen van een besluit ten
-aanzien van een omgevingsvergunning als bedoeld in de Omgevingswet". Wie dat is, bepaalt de
-Omgevingswet; hier een parameter per omgevingsvergunning. -/
-structure art1_1_BevoegdGezag (Omgevingsvergunning : Type) where
-  bevoegdGezag : Omgevingsvergunning → Overheidsorgaan
+aanzien van een omgevingsvergunning als bedoeld in de Omgevingswet". Afdeling 5.1 Omgevingswet en
+hoofdstuk 4 Omgevingsbesluit wijzen het aan op grond van de aangevraagde activiteiten. Het hoeft
+geen gemeentelijk orgaan te zijn. `none`: lege aanvraag, of een meervoudige aanvraag zonder
+gemeentelijke activiteit (art. 5.12 lid 3 Ow, niet uitgewerkt). -/
+def art1_1_bevoegdGezag (aanvraag : List Wetgeving.Omgevingswet.Activiteit) :
+    Option Wetgeving.Omgevingswet.Gezag :=
+  Wetgeving.Omgevingsbesluit.art4_1_bevoegdGezag aanvraag
 
-/-- APV 1:1 en Ow 5.8: bepaal het bevoegd gezag voor aanvragen die elk één activiteit
-betreffen, gegeven de eventuele aanwijzing van een ander orgaan. -/
-def art1_1_BevoegdGezag.voorEenActiviteit {Aanvraag : Type}
-    (anderAangewezen : Aanvraag → Option Overheidsorgaan) : art1_1_BevoegdGezag Aanvraag :=
-  ⟨fun a => Wetgeving.Omgevingswet.art5_8_bevoegdGezag (.gemeentelijk .college) (anderAangewezen a)⟩
+/-- Voor kappen (een gemeentelijke omgevingsplanactiviteit) is het college bevoegd gezag; hangt de
+kap samen met een activiteit van provinciaal belang, dan zijn dat gedeputeerde staten. -/
+theorem art1_1_bevoegdGezag_niet_altijd_college :
+    art1_1_bevoegdGezag [.omgevingsplan .gemeente] = some .college ∧
+    art1_1_bevoegdGezag [.omgevingsplan .gemeente, .omgevingsplan .provincie] =
+      some .gedeputeerdeStaten := by decide
 
 /-! ## Rechthebbende -/
 
-/-- De grondslag van zeggenschap over een zaak. -/
-inductive Recht where
-  /-- Een zakelijk recht: eigendom, erfpacht, opstal, vruchtgebruik, … -/
-  | zakelijk
-  /-- Een persoonlijk recht: huur, pacht, bruikleen, … -/
-  | persoonlijk
-  deriving DecidableEq, Repr
-
-/-- Iemand heeft zeggenschap over een zaak, al dan niet krachtens een recht
-(`krachtens = none`: alleen feitelijke zeggenschap, bijv. een kraker). -/
+/-- Iemand heeft feitelijk iets over een zaak te zeggen, al dan niet krachtens een recht.
+`krachtens = none`: alleen feitelijke zeggenschap, bijv. een kraker. Of het recht op deze zaak kan
+rusten en zeggenschap geeft, bepaalt het Burgerlijk Wetboek. -/
 structure Zeggenschap (Persoon Zaak : Type) where
   persoon : Persoon
   zaak : Zaak
-  krachtens : Option Recht
+  /-- De kenmerken van de zaak voor art. 3:2 en 3:3 BW (grond, gebouw, roerend, …). -/
+  object : Wetgeving.BurgerlijkWetboek.Object
+  krachtens : Option Wetgeving.BurgerlijkWetboek.Recht
   deriving DecidableEq, Repr
 
+/-- De rechtsgrond van de zeggenschap volgens het BW: zakelijk, persoonlijk of geen. -/
+def Zeggenschap.rechtsgrond {Persoon Zaak : Type} (x : Zeggenschap Persoon Zaak) :
+    Option Wetgeving.BurgerlijkWetboek.Rechtssoort :=
+  x.krachtens.bind (Wetgeving.BurgerlijkWetboek.rechtsgrondVanZeggenschap · x.object)
+
 /-- APV 1:1, "rechthebbende": "degene die over een zaak zeggenschap heeft krachtens een zakelijk
-of persoonlijk recht". `zs` is de lijst van alle zeggenschapsverhoudingen. -/
+of persoonlijk recht". `zs` is de lijst van alle verhoudingen tot zaken. -/
 def art1_1_rechthebbende {Persoon Zaak : Type} (zs : List (Zeggenschap Persoon Zaak))
     (p : Persoon) (z : Zaak) : Prop :=
-  ∃ x ∈ zs, x.persoon = p ∧ x.zaak = z ∧ x.krachtens.isSome = true
+  ∃ x ∈ zs, x.persoon = p ∧ x.zaak = z ∧ x.rechtsgrond.isSome = true
 
 instance {Persoon Zaak : Type} [DecidableEq Persoon] [DecidableEq Zaak]
     (zs : List (Zeggenschap Persoon Zaak)) (p : Persoon) (z : Zaak) :
     Decidable (art1_1_rechthebbende zs p z) := by
   unfold art1_1_rechthebbende; infer_instance
 
-/-- Voorbeeld: een pand (zaak `()`) met eigenaar 1, huurder 2 en kraker 3. -/
+/-- Voorbeeld: een pand (zaak `()`) met eigenaar 1, huurder 2, kraker 3 en hypotheekhouder 4. -/
 def voorbeeldPand : List (Zeggenschap Nat Unit) :=
-  [⟨1, (), some .zakelijk⟩, ⟨2, (), some .persoonlijk⟩, ⟨3, (), none⟩]
+  let woning := Wetgeving.BurgerlijkWetboek.voorbeeldWoning
+  [⟨1, (), woning, some .eigendom⟩, ⟨2, (), woning, some .huur⟩, ⟨3, (), woning, none⟩,
+    ⟨4, (), woning, some .hypotheek⟩]
 
 /-- APV 1:1: een zaak kan **meer dan één** rechthebbende hebben (eigenaar en huurder).
-Artikelen die "toestemming van de rechthebbende" eisen (bijv. 2:42 lid 2) of een plicht op "de rechthebbende" leggen (2:21, 5:19) zeggen niet wiens
-toestemming dan nodig is. Zie bevinding 5. -/
+Artikelen die "toestemming van de rechthebbende" eisen (bijv. 2:42 lid 2) of een plicht op
+"de rechthebbende" leggen (2:21, 5:19) zeggen niet wiens toestemming dan nodig is.
+Zie bevinding 5. -/
 theorem art1_1_meerdere_rechthebbenden :
     ∃ p q, p ≠ q ∧ art1_1_rechthebbende voorbeeldPand p () ∧
       art1_1_rechthebbende voorbeeldPand q () :=
@@ -395,11 +409,19 @@ theorem art1_1_meerdere_rechthebbenden :
 /-- APV 1:1: feitelijke zeggenschap zonder recht maakt niemand rechthebbende. -/
 example : ¬ art1_1_rechthebbende voorbeeldPand 3 () := by decide
 
-/-- APV 1:1: wie zeggenschap heeft krachtens een recht, is rechthebbende. -/
+/-- APV 1:1 met art. 3:227 BW: de hypotheekhouder heeft een zakelijk recht, maar geen
+zeggenschap, en is dus geen rechthebbende. -/
+theorem art1_1_hypotheekhouder_geen_rechthebbende :
+    ¬ art1_1_rechthebbende voorbeeldPand 4 () := by decide
+
+/-- APV 1:1: wie een recht heeft dat volgens het BW zeggenschap over deze zaak geeft, is
+rechthebbende. -/
 theorem art1_1_recht_geeft_rechthebbende {Persoon Zaak : Type}
-    (zs : List (Zeggenschap Persoon Zaak)) (p : Persoon) (z : Zaak) (r : Recht)
-    (h : ⟨p, z, some r⟩ ∈ zs) : art1_1_rechthebbende zs p z :=
-  ⟨_, h, rfl, rfl, rfl⟩
+    (zs : List (Zeggenschap Persoon Zaak)) (p : Persoon) (z : Zaak)
+    (o : Wetgeving.BurgerlijkWetboek.Object) (r : Wetgeving.BurgerlijkWetboek.Recht)
+    (hr : (Wetgeving.BurgerlijkWetboek.rechtsgrondVanZeggenschap r o).isSome = true)
+    (h : ⟨p, z, o, some r⟩ ∈ zs) : art1_1_rechthebbende zs p z :=
+  ⟨_, h, rfl, rfl, hr⟩
 
 /-! ## Handelsreclame -/
 

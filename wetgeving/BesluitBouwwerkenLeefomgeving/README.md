@@ -4,7 +4,7 @@ APV 1:1, ‘gebouw’.
 
 [Brondocument](https://wetten.overheid.nl/BWBR0041297/2024-02-09)
 
-- [x] ‘gebouw’ → `bijlageI_gebouw`, gebouwd op `Omgevingswet.art1_1_gebouw`; `bijlageI_gebouw_is_bouwwerk` bewijst dat een gebouw altijd een bouwwerk is.
+- [x] ‘gebouw’ → `bijlageI_gebouw`, gebouwd op `Omgevingswet.art1_1_gebouw`; `bijlageI_gebouw_is_bouwwerk` bewijst dat een gebouw altijd een bouwwerk is. Gekoppeld in `Apv.H1.art1_1_gebouw` en `Apv.H1.art1_1_gebouw_is_bouwwerk`.
 
 **Bevinding.** APV 1:1 verwijst voor ‘gebouw’ naar bijlage I bij dit besluit, maar die bijlage definieert ‘gebouw’ niet. De definitie staat in bijlage A bij de [Omgevingswet](../Omgevingswet/README.md) en geldt via art. 1.1 lid 1 van die wet ook voor dit besluit. Het model leest de verwijzing zo.
 

@@ -3,6 +3,9 @@ import ApvNissewaard.H1.Definities
 import ApvNissewaard.H1.Vergunning
 import wetgeving.AlgemeneWetBestuursrecht
 import wetgeving.Gemeentewet.H08.AlgemeneBepalingen
+import wetgeving.AlgemeneTermijnenwet.H01.Kalender
+import wetgeving.Dienstenwet.H05.Fictie
+import wetgeving.Vreemdelingenbesluit2000.H08.Aanspraken
 
 /-!
 # Hoofdstuk 1 — Algemene bepalingen
@@ -38,11 +41,17 @@ structure Verdaging where
 
 def geenVerdaging : Verdaging := ⟨0, by decide⟩
 
-/-- APV 1:2 lid 1 + 2: de uiterste beslisdatum, of `none` als het artikel niet geldt (lid 3).
-De APV-termijn is acht weken na ontvangst, plus een eventuele verdaging.
-Zie `art1_2_uitersteBeslisdatumMetOpschorting` voor toepassing van Awb 4:15. -/
-def art1_2_uitersteBeslisdatum (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
+/-- APV 1:2 lid 1 en 2: de laatste dag van de termijn vóór toepassing van de Algemene
+termijnenwet, of `none` als het artikel niet geldt (lid 3): acht weken na ontvangst, plus een
+eventuele verdaging. -/
+def art1_2_nominaleEinddag (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
   if art1_2_vanToepassing a then some (a.ontvangen + weken 8 + v.dagen) else none
+
+/-- APV 1:2 lid 1 en 2 met art. 145 Gemeentewet en art. 1 Algemene termijnenwet: de uiterste
+beslisdatum. Eindigt de termijn op een zaterdag, zondag of feestdag, dan loopt hij door tot en met
+de eerstvolgende werkdag. Zie `art1_2_uitersteBeslisdatumMetOpschorting` voor Awb 4:15. -/
+def art1_2_uitersteBeslisdatum (a : Aanvraag) (v : Verdaging := geenVerdaging) : Option Dag :=
+  (art1_2_nominaleEinddag a v).map AlgemeneTermijnenwet.verschuif
 
 /-- APV 1:2 lid 1 en 2: het bevoegde orgaan beslist binnen de toepasselijke APV-termijn.
 Welk orgaan bevoegd is, volgt uit het vergunningstelsel voor de aangevraagde activiteit. -/
@@ -52,30 +61,59 @@ def art1_2_tijdigBesluit (a : Aanvraag) (v : Verdaging) (bevoegd beslisser : Bes
     ∃ uiterste, art1_2_uitersteBeslisdatum a v = some uiterste ∧ beslisdatum ≤ uiterste
 
 /-- APV 1:2 en Awb 4:15: de uiterste beslisdatum, voor zover die op de peildag
-is bereikt. De aanroeper kan de einddag volgens de Algemene termijnenwet corrigeren. -/
+is bereikt. De opschorting verlengt de termijn; daarna volgt de Algemene termijnenwet. -/
 def art1_2_uitersteBeslisdatumMetOpschorting (a : Aanvraag) (v : Verdaging)
-    (opschortingen : List Awb.Opschorting) (peildag : Dag)
-    (corrigeerEinddag : Dag → Dag := id) : Option Dag := do
-  let zonderOpschorting ← art1_2_uitersteBeslisdatum a v
+    (opschortingen : List Awb.Opschorting) (peildag : Dag) : Option Dag := do
+  let zonderOpschorting ← art1_2_nominaleEinddag a v
   let einddag ← Awb.art4_15_einddag a.ontvangen (zonderOpschorting - a.ontvangen)
     opschortingen peildag
-  let uiterste := corrigeerEinddag einddag
+  let uiterste := AlgemeneTermijnenwet.verschuif einddag
   if uiterste ≤ peildag then some uiterste else none
 
-/-- APV 1:2 en Awb 4:15, 4:20a en 4:20b: de uitkomst als het bijzondere
-APV-artikel § 4.1.3.3 van toepassing verklaart en er geen tijdig bekendgemaakt besluit is. -/
-def art1_2_beschikkingVanRechtswege (a : Aanvraag) (v : Verdaging)
-    (opschortingen : List Awb.Opschorting) (fictieVanToepassing : Bool)
-    (peildag : Dag) (bekendgemaakt : Option Dag)
-    (corrigeerEinddag : Dag → Dag := id) : Option Awb.BeschikkingVanRechtswege := do
-  let uiterste ← art1_2_uitersteBeslisdatumMetOpschorting a v opschortingen peildag corrigeerEinddag
-  Awb.art4_20b_beschikking fictieVanToepassing uiterste peildag bekendgemaakt
+/-- Wat beslist of § 4.1.3.3 Awb (beschikking van rechtswege) geldt: de tekst van het bijzondere
+APV-artikel en, als dat zwijgt, of het om een vergunning voor een dienst gaat (art. 28
+Dienstenwet). -/
+structure LexSilentio where
+  artikel : Dienstenwet.Regeling
+  /-- De kenmerken van de aangevraagde activiteit; standaard geen economische dienst. -/
+  activiteit : Dienstenrichtlijn.Activiteit := ⟨false, false, false, none⟩
+  besluit : Dienstenwet.Besluitsoort := .anders
+  /-- Art. 28 lid 2 Dienstenwet: de vergunning geeft uitvoering aan een EU-verordening. -/
+  uitvoeringEuVerordening : Bool := false
+  deriving DecidableEq, Repr
 
-/-- Gevolg van APV 1:2: zonder opschorting en kalendercorrectie bedraagt de berekende
-APV-termijn hoogstens 16 weken na ontvangst. -/
+/-- Awb 4:20a lid 1 en art. 28 Dienstenwet: geldt § 4.1.3.3 Awb? -/
+def LexSilentio.geldt (l : LexSilentio) : Bool :=
+  Dienstenwet.art28_fictieVanToepassing
+    (Dienstenwet.art2_dienstenvergunning l.activiteit l.besluit) l.uitvoeringEuVerordening l.artikel
+
+/-- APV 1:2 en Awb 4:15, 4:20a en 4:20b: de beschikking van rechtswege als § 4.1.3.3 geldt en er
+geen tijdig bekendgemaakt besluit is. -/
+def art1_2_beschikkingVanRechtswege (a : Aanvraag) (v : Verdaging)
+    (opschortingen : List Awb.Opschorting) (fictie : LexSilentio)
+    (peildag : Dag) (bekendgemaakt : Option Dag) : Option Awb.BeschikkingVanRechtswege := do
+  let uiterste ← art1_2_uitersteBeslisdatumMetOpschorting a v opschortingen peildag
+  Awb.art4_20b_beschikking fictie.geldt uiterste peildag bekendgemaakt
+
+/-- De Dienstenwet beslist als het APV-artikel zwijgt: een standplaats (dienst tegen vergoeding)
+wordt bij stilzitten van rechtswege vergund, een niet-economische activiteit niet. Bepaalt het
+artikel dat § 4.1.3.3 niet geldt, dan helpt ook een dienst niet. -/
+example :
+    let a : Aanvraag := { soort := .vergunning, ontvangen := (⟨2024, 1, 8⟩ : Datum).nr }
+    let dienst : LexSilentio :=
+      { artikel := .zwijgt, activiteit := ⟨true, false, true, none⟩,
+        besluit := .toegangTotOfUitoefeningVanDienst }
+    let na := (⟨2024, 4, 1⟩ : Datum).nr
+    (art1_2_beschikkingVanRechtswege a geenVerdaging [] dienst na none).isSome = true ∧
+    art1_2_beschikkingVanRechtswege a geenVerdaging [] { artikel := .zwijgt } na none = none ∧
+    art1_2_beschikkingVanRechtswege a geenVerdaging [] { dienst with artikel := .nietVanToepassing }
+      na none = none := by decide +kernel
+
+/-- Gevolg van APV 1:2: zonder opschorting eindigt de termijn vóór kalendercorrectie hoogstens
+16 weken na ontvangst. -/
 theorem art1_2_hoogstens_zestien_weken (a : Aanvraag) (v : Verdaging) (d : Dag)
-    (h : art1_2_uitersteBeslisdatum a v = some d) : d ≤ a.ontvangen + weken 16 := by
-  unfold art1_2_uitersteBeslisdatum at h
+    (h : art1_2_nominaleEinddag a v = some d) : d ≤ a.ontvangen + weken 16 := by
+  unfold art1_2_nominaleEinddag at h
   split at h
   · simp only [Option.some.injEq] at h
     subst h
@@ -84,6 +122,24 @@ theorem art1_2_hoogstens_zestien_weken (a : Aanvraag) (v : Verdaging) (d : Dag)
     rw [Nat.add_assoc]
     exact Nat.add_le_add_left (by omega) _
   · cases h
+
+/-- De Algemene termijnenwet verkort de beslistermijn nooit, en elke overgeslagen dag is een
+zaterdag, zondag, feestdag of gelijkgestelde dag. -/
+theorem art1_2_atw_verlengt_alleen (a : Aanvraag) (v : Verdaging) (n d : Dag)
+    (hn : art1_2_nominaleEinddag a v = some n) (hd : art1_2_uitersteBeslisdatum a v = some d) :
+    n ≤ d ∧ ∀ x : Dag, n ≤ x → x < d → AlgemeneTermijnenwet.teltMee x = false := by
+  simp only [art1_2_uitersteBeslisdatum, hn, Option.map_some, Option.some.injEq] at hd
+  subst hd
+  exact AlgemeneTermijnenwet.eersteVanaf_grens _ _ n
+
+/-- Een aanvraag van zaterdag 3 februari 2024: acht weken later is zaterdag 30 maart, gevolgd door
+Pasen, dus beslist het orgaan uiterlijk op dinsdag 2 april. Bij ontvangst op vrijdag 9 februari
+2024 is het gewoon vrijdag 5 april. -/
+example :
+    (art1_2_uitersteBeslisdatum ⟨.vergunning, (⟨2024, 2, 3⟩ : Datum).nr, none, none⟩ =
+      some (⟨2024, 4, 2⟩ : Datum).nr) ∧
+    (art1_2_uitersteBeslisdatum ⟨.vergunning, (⟨2024, 2, 9⟩ : Datum).nr, none, none⟩ =
+      some (⟨2024, 4, 5⟩ : Datum).nr) := by decide +kernel
 
 /-- Art. 145 Gemeentewet: de Algemene termijnenwet geldt voor de termijn van APV 1:2 lid 1 en
 voor een verdaging van ten hoogste acht weken (lid 2); de APV bepaalt niet anders. Interpretatie:
@@ -103,7 +159,8 @@ theorem art1_2_atw (v : Verdaging) :
 /-- Gevolg van APV 1:2 lid 3: voor een omgevingsvergunning geeft het artikel geen termijn. -/
 theorem art1_2_niet_voor_omgevingsvergunning (a : Aanvraag) (v : Verdaging)
     (h : a.soort = .omgevingsvergunning) : art1_2_uitersteBeslisdatum a v = none := by
-  simp [art1_2_uitersteBeslisdatum, art1_2_vanToepassing, geenOmgevingsvergunning, h]
+  simp [art1_2_uitersteBeslisdatum, art1_2_nominaleEinddag, art1_2_vanToepassing,
+    geenOmgevingsvergunning, h]
 
 /-! ## APV 1:8 Weigeringsgronden -/
 
@@ -159,6 +216,17 @@ theorem art1_8_lid2_oorzaak_nodig (a : Aanvraag) (o : Art1_8_Oordeel)
   | belang b h => exact hGeen b h
   | teLaat _ _ _ _ h => exact hOorzaak h
 
+/-- Naast 1:8 (dat met "in ieder geval" niet uitputtend is) werkt art. 8.3 lid 2
+Vreemdelingenbesluit 2000: een aanvrager die in strijd met de Vreemdelingenwet verblijft, heeft
+geen aanspraak op de daar genoemde vergunningen, zoals die voor een standplaats, ook als 1:8 zelf
+geen grond geeft. De APV noemt dit bij 1:8 niet (bevinding 25). -/
+theorem art1_8_niet_uitputtend_vreemdelingenbesluit :
+    ∃ (a : Aanvraag) (o : Art1_8_Oordeel) (v : Vreemdelingenwet2000.Verblijf) (dag : Dag),
+      ¬ Art1_8_Grond a o ∧
+        Vreemdelingenbesluit2000.art8_3_lid2_geenAanspraak v dag .standplaats = true :=
+  ⟨⟨.vergunning, 0, none, none⟩, ⟨fun _ => False, True, False⟩, { status := .andere }, 0,
+    art1_8_te_laat_alleen_onvoldoende _ _ trivial (fun _ h => h), by decide⟩
+
 /-
 Let op: "in ieder geval" in lid 1 betekent dat de lijst niet uitputtend is. Bijzondere
 artikelen (zoals 2:28b) voegen eigen gronden toe. `Art1_8_Grond` geeft daarom de
@@ -166,9 +234,6 @@ gronden van 1:8 zelf, niet alle gronden van de APV.
 -/
 
 /-! ## Samenhang tussen de artikelen van hoofdstuk 1 -/
-
-/-- Voorbeeld APV 1:2: aanvraag ontvangen op dag 10, geen verdaging: uiterlijk dag 66 beslissen. -/
-example : art1_2_uitersteBeslisdatum ⟨.vergunning, 10, none, none⟩ = some 66 := by decide
 
 /-- APV 1:2 lid 3, 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2 maken dezelfde uitzondering voor de
 omgevingsvergunning (in iets andere bewoording: "aanvraag om een omgevingsvergunning" tegenover
@@ -197,7 +262,7 @@ krijgen: de beslistermijn van 1:2 is acht weken (plus verdaging). Zie bevinding 
 theorem art1_8_lid2_op_tijd_maar_besluit_na_activiteit :
     ∃ (a : Aanvraag) (d b : Dag), a.beoogdeDatum = some d ∧ art1_8_indieningsdatum a + weken 3 ≤ d ∧
       art1_2_uitersteBeslisdatum a = some b ∧ d < b :=
-  ⟨⟨.vergunning, 0, some 21, none⟩, 21, 56, rfl, by decide, by decide, by decide⟩
+  ⟨⟨.vergunning, 0, some 21, none⟩, 21, 56, rfl, by decide, by decide +kernel, by decide⟩
 
 /-- APV 1:8 lid 2 is nooit van toepassing als de aanvraag op tijd is (drie weken of meer vóór de
 beoogde datum). -/
@@ -217,6 +282,6 @@ theorem art1_8_lid2_niet_bij_tijdige_aanvraag (a : Aanvraag) (o : Art1_8_Oordeel
 example :
     let a : Aanvraag := ⟨.vergunning, 2, some 21, some 0⟩
     art1_8_indieningsdatum a + weken 3 = 21 ∧ art1_2_uitersteBeslisdatum a = some 58 := by
-  decide
+  decide +kernel
 
 end Apv.H1

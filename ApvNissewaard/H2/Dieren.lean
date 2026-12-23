@@ -63,19 +63,19 @@ def art2_64_verboden (houdtBijen : Prop) (afstandGebouw afstandPlaats : Option C
     (beschermd ∨ ontheffing)
 
 /-- APV 2:64 lid 6: positieve fictieve beschikking is van toepassing. -/
-def art2_64_lid6_lexSilentioPositivo : Bool := true
+def art2_64_lid6_lexSilentioPositivo : Dienstenwet.Regeling := .welVanToepassing
 
 /-- APV 2:64 lid 6, APV 1:2 en Awb 4:15 en 4:20b: de ontheffing van rechtswege
 als er geen tijdig bekendgemaakt besluit is. -/
 def art2_64_lid6_ontheffingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
-    (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag)
-    (corrigeerEinddag : Dag → Dag := id) : Option Awb.BeschikkingVanRechtswege :=
+    (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag) :
+    Option Awb.BeschikkingVanRechtswege :=
   H1.art1_2_beschikkingVanRechtswege { soort := .ontheffing, ontvangen := ontvangen }
-    v opschortingen art2_64_lid6_lexSilentioPositivo peildag bekendgemaakt corrigeerEinddag
+    v opschortingen { artikel := art2_64_lid6_lexSilentioPositivo } peildag bekendgemaakt
 
 example : art2_64_lid6_ontheffingVanRechtswege 0 H1.geenVerdaging
-    [.aanvulling 10 (some 14)] 59 none = none := by decide
+    [.aanvulling 10 (some 14)] 59 none = none := by decide +kernel
 example : (art2_64_lid6_ontheffingVanRechtswege 0 H1.geenVerdaging
-    [.aanvulling 10 (some 14)] 60 none).map (·.inWerking) = some 62 := by decide
+    [.aanvulling 10 (some 14)] 60 none).map (·.inWerking) = some 62 := by decide +kernel
 
 end Apv.H2

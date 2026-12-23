@@ -6,7 +6,7 @@ Toelichting bij APV 1:1, ‘openbaar water’ en ‘rechthebbende’.
 
 Bronnen (BWB-repository, geldend op 9 februari 2024): Boek 1 BWBR0002656 (toestand 1-1-2024; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-1-2024), Boek 3 BWBR0005291 (25-6-2023), Boek 5 BWBR0005288 (1-1-2024), Boek 7 BWBR0005290 (1-1-2024), Boek 7A BWBR0006000 (1-1-2019).
 
-- [x] APV 1:1 "rechthebbende" → `Boek5/Rechten.lean`: `Recht`, `Recht.soort` (zakelijk of persoonlijk), `Recht.geeftGebruik` en het koppelpunt `rechtsgrondVanZeggenschap : Recht → Object → Option Rechtssoort` (vervangt de vrije invoer `krachtens` in `Apv.H1.Zeggenschap`). "Openbaar water" definieert de APV zelf; Boek 5 is daarvoor niet nodig.
+- [x] APV 1:1 "rechthebbende" → `Boek5/Rechten.lean`: `Recht`, `Recht.soort` (zakelijk of persoonlijk), `Recht.geeftGebruik` en het koppelpunt `rechtsgrondVanZeggenschap : Recht → Object → Option Rechtssoort` (gekoppeld in `Apv.H1.Zeggenschap.rechtsgrond` en `Apv.H1.art1_1_rechthebbende`). "Openbaar water" definieert de APV zelf; Boek 5 is daarvoor niet nodig.
 - [x] Zaak, onroerend en roerend (3:2, 3:2a, 3:3) in `Boek3/Zaken.lean`: `art3_2_zaak`, `art3_3_onroerend`, `art3_3_lid2_roerend`.
 - [ ] Bevinding: het BW definieert "zakelijk recht" en "persoonlijk recht" niet. De indeling in `Recht.soort` is een interpretatie; alleen erfpacht (5:85) en opstal (5:101) noemt de wet zelf zakelijk recht.
 - [ ] Bevinding: pand- en hypotheekhouder en de gerechtigde tot een erfdienstbaarheid zijn wel zakelijk gerechtigd, maar hebben geen zeggenschap over de zaak en zijn dus geen rechthebbende (`hypotheekhouder_geenZeggenschap`).
