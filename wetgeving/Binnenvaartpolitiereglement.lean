@@ -11,6 +11,7 @@ import wetgeving.Binnenvaartpolitiereglement.H05.Verkeerstekens
 import wetgeving.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
 import wetgeving.Binnenvaartpolitiereglement.H06.Vaarregels
 import wetgeving.Binnenvaartpolitiereglement.H07.Ligplaats
+import wetgeving.Binnenvaartpolitiereglement.H07.Voorziening
 import wetgeving.Binnenvaartpolitiereglement.H08.AanvullendeBepalingen
 import wetgeving.Binnenvaartpolitiereglement.H09.Rijksvaarwegen
 import wetgeving.Binnenvaartpolitiereglement.H10.Zeehavens
