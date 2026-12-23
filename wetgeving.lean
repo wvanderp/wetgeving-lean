@@ -40,6 +40,7 @@ import wetgeving.BesluitGlastuinbouw
 import wetgeving.BesluitLandbouwMilieubeheer
 import wetgeving.BesluitOmgevingsrecht
 import wetgeving.BesluitOpDeLijkbezorging
+import wetgeving.BesluitVervoerGevaarlijkeStoffen
 import wetgeving.BesluitVoertuigen
 import wetgeving.Binnenvaartpolitiereglement
 import wetgeving.Binnenvaartwet
@@ -83,6 +84,7 @@ import wetgeving.Politiewet2012
 import wetgeving.RVV1990
 import wetgeving.RegelingAanwijzingConsumentenvuurwerk
 import wetgeving.RegelingGeluidproduktieSportmotoren
+import wetgeving.RegelingKabelvliegersEnKleineBallons
 import wetgeving.RegelingOmgevingsrecht
 import wetgeving.RegelingOptischeEnGeluidssignalen2009
 import wetgeving.RegelingVoertuigen
