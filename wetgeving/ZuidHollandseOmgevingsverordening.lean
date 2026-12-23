@@ -1,5 +1,11 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.ZuidHollandseOmgevingsverordening.H02.Locaties
+import wetgeving.ZuidHollandseOmgevingsverordening.H03.Grondwaterbescherming
+import wetgeving.ZuidHollandseOmgevingsverordening.H03.Stiltegebieden
+import wetgeving.ZuidHollandseOmgevingsverordening.H03.Vaarwegen
+import wetgeving.ZuidHollandseOmgevingsverordening.H03.Wegen
+import wetgeving.ZuidHollandseOmgevingsverordening.H15.Overgang
 
 /-!
 # Zuid-Hollandse Omgevingsverordening
