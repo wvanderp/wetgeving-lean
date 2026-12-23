@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Alcoholwet.H01.Begrippen
+import wetgeving.Alcoholwet.H01.Vergunning
 
 /-!
 # Alcoholwet (voorheen Drank- en Horecawet)
