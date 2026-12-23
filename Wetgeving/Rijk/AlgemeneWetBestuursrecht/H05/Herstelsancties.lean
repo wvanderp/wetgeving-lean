@@ -4,7 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.H01.Binnentreden
 /-!
 # Awb titels 5.1 en 5.3: overtreding, last onder bestuursdwang en last onder dwangsom
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 5:1, 5:2, 5:21, 5:24, 5:25, 5:27, 5:30–5:32b.
+Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 5:1, 5:2, 5:21, 5:24, 5:25, 5:27, 5:28,
+5:30–5:32b.
 -/
 
 namespace Wetgeving.Awb
@@ -120,6 +121,21 @@ machtiging van art. 2 Algemene wet op het binnentreden. -/
 theorem art5_27_lid2_machtiging (inGemeente : Bool) :
     AlgemeneWetOpHetBinnentreden.art3_bevoegd .bestuursdwang inGemeente
       .bestuursorgaanBestuursdwang = true := rfl
+
+/-- Wat art. 5:28 noemt om te verzegelen. -/
+@[artikel "5:28"]
+inductive Art5_28_Object where
+  | gebouw
+  | terrein
+  /-- Wat zich in een gebouw of op een terrein bevindt. -/
+  | daarinOfDaarop
+  | anders
+  deriving DecidableEq, Repr
+
+/-- Art. 5:28: het orgaan dat bestuursdwang toepast, mag verzegelen. -/
+@[artikel "5:28"]
+def art5_28_magVerzegelen (pastBestuursdwangToe : Bool) (o : Art5_28_Object) : Bool :=
+  pastBestuursdwangToe && o != .anders
 
 /-- Art. 5:30 leden 1 en 3: verkoop van een meegevoerde zaak kan na dertien weken, en niet binnen
 twee weken na het afschrift van het proces-verbaal. -/

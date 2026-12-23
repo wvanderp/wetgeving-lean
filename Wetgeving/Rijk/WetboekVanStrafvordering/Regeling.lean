@@ -1,5 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Raadsman
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Rechtsmiddelen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.ToegangHandelaar

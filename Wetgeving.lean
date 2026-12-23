@@ -26,6 +26,8 @@ import Wetgeving.Gemeente.Nissewaard.VechtsportNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.VeiligheidsrisicogebiedenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.VerordeningSpeelautomatenhal.Regeling
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.Regeling
+import Wetgeving.Internationaal.EVRM.Regeling
+import Wetgeving.Internationaal.IVRK.Regeling
 import Wetgeving.Provincie.ZuidHolland.VerordeningNautischBeheerZuidHolland2022.Regeling
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.Regeling
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.Regeling
@@ -95,12 +97,14 @@ import Wetgeving.Rijk.WetMilieubeheer.Regeling
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Regeling
 import Wetgeving.Rijk.WetOpenbareManifestaties.Regeling
 import Wetgeving.Rijk.WetPolitiegegevens.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling
 import Wetgeving.Rijk.WetTijdelijkHuisverbod.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Regeling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Regeling
 import Wetgeving.Rijk.WetboekVanStrafvordering.Regeling
 import Wetgeving.Rijk.Winkeltijdenwet.Regeling

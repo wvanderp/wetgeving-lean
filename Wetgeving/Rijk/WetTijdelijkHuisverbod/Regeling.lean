@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetTijdelijkHuisverbod.H01.Huisverbod
 
 /-! # Wet tijdelijk huisverbod -/
 

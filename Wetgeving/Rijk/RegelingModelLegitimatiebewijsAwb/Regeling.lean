@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.H01.Legitimatiebewijs
 
 /-! # Regeling model legitimatiebewijs toezichthouders Awb -/
 

@@ -1,12 +1,15 @@
 import Basis.Regeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Begrippen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Bekendmaking
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Belangenafweging
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Aanvraag
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.BeschikkingVanRechtswege
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Beslistermijn
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Dwangsom
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.Gelijkstelling
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.VoorlopigeVoorziening
 
 /-! # Algemene wet bestuursrecht -/
 

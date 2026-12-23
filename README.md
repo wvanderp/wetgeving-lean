@@ -21,7 +21,7 @@ Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ande
 Van sommige wetten is dat één artikel. `lake exe wetgeving dekking` geeft per
 regeling het aantal artikelen, `lake exe wetgeving volgende` wat nog ontbreekt.
 
-De peildatum is 9 februari 2024. Een regeling die toen al was vervallen, staat er in de versie waarnaar
+De peildatum is 9 februari 2024; een uitspraak wordt getoetst aan het recht van haar eigen datum. Een regeling die toen al was vervallen, staat er in de versie waarnaar
 een andere regeling nog verwijst.
 
 > **Geen juridisch advies.** De code is grotendeels met AI geschreven en niet door juristen
@@ -47,6 +47,12 @@ vereist WetWapensEnMunitie art "50" lid 3 voor art151b_lid1_officierBevoegdheden
 regeling nog nodig is, ook als die nog niet bestaat in Lean. Gebruikt een definitie al iets uit een
 andere regeling, dan ziet Lean dat zelf en hoef je niets op te schrijven.
 
+## Rechtspraak toetsen
+
+Een rechter past het recht toe. Onder [`Rechtspraak/`](Rechtspraak/README.md) staan uitspraken die we aan de wet toetsen:
+volgt de beslissing uit de wet en uit wat de rechter heeft vastgesteld? Zo niet, dan laat Lean zien welke stap ontbreekt.
+De eerste zaak gaat over [consulaire bijstand aan een ziek kind in Gaza](Rechtspraak/GerechtshofDenHaag/ConsulaireBijstandGazaHof2026/README.md).
+
 ## Welke wet is nodig voor welke wet?
 
 ```sh
@@ -68,11 +74,13 @@ Het project gebruikt geen Mathlib. De twee scripts die officiële bronnen ophale
 
 ```
 Wetgeving/
+  Internationaal/             verdragen
   Europa/                     verordeningen en richtlijnen
   Rijk/                       wetten, besluiten en ministeriële regelingen
   Provincie/ZuidHolland/
   Waterschap/HollandseDelta/
   Gemeente/Nissewaard/        de APV en de besluiten die erop berusten
+Rechtspraak/                  uitspraken, per rechterlijke instantie
 Bronnen/                      wat geen regelgeving is, zoals een richtlijn van het RIVM of een collecterooster
 Basis/                        gedeelde begrippen: datum en tijd, looptijd, artikeltags
 tools/                        `lake exe wetgeving` en de scripts die officiële bronnen ophalen

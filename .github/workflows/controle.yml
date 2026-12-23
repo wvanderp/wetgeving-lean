@@ -20,4 +20,4 @@ jobs:
       - name: Opzet van het project
         run: lake exe wetgeving controleer
       - name: Geen onbewezen stellingen
-        run: "! grep -rnE '^[^-]*\\b(sorry|native_decide)\\b|^axiom ' Basis Bronnen Wetgeving --include='*.lean'"
+        run: "! grep -rnE '^[^-]*\\b(sorry|native_decide)\\b|^axiom ' Basis Bronnen Wetgeving Rechtspraak --include='*.lean'"

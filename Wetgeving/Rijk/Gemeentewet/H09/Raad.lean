@@ -3,6 +3,13 @@ import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 import Wetgeving.Rijk.WetOpenbareManifestaties.H01.Begrippen
+import Wetgeving.Rijk.WetWapensEnMunitie.H11a.Opsporing
+import Wetgeving.Rijk.WetPolitiegegevens.H02.DagelijksePolitietaak
+import Wetgeving.Rijk.Politiewet2012.H02.Gezag
+import Wetgeving.Rijk.WetTijdelijkHuisverbod.H01.Huisverbod
+import Wetgeving.Rijk.Wegenverkeerswet1994.H11.Aansprakelijkheid
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.VoorlopigeVoorziening
+import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.H01.Boete
 
 /-!
 # Gemeentewet, Titel III hoofdstuk IX: de bevoegdheid van de raad
@@ -24,6 +31,11 @@ Keuzes:
 * Open normen ("in het belang van de gemeente nodig", "strikt noodzakelijk", "noodzakelijk",
   "redelijkerwijs niet op een andere geschikte wijze") zijn invoer (README, conventie 3).
 * Een duur in maanden wordt met art. 88 Sr omgerekend: een maand is dertig dagen.
+* Art. 151c lid 9: de vier weken gelden voor de beelden. De andere gegevens van het toezicht volgen art. 8
+  Wet politiegegevens. "Vernietigd" lezen we zo dat beelden die voor de opsporing nodig zijn, daarvoor
+  langer mogen worden gebruikt.
+* Art. 151d lid 3: de verwijzing naar art. 9 Wet tijdelijk huisverbod geeft dezelfde bovengrens als de
+  laatste zin van het lid zelf, vier weken na het opleggen.
 -/
 
 namespace Wetgeving.Gemeentewet
@@ -97,8 +109,9 @@ structure Art151b_Aanwijzing where
   verstoringDoorWapens : Bool
   /-- Lid 1: ernstige vrees voor het ontstaan daarvan. -/
   ernstigeVrees : Bool
-  /-- Lid 2: overleg met de officier van justitie in de driehoek (art. 13 Politiewet 2012). -/
-  overlegOfficier : Bool
+  /-- Lid 2: wie deelnam aan het overleg van art. 13 lid 1 Politiewet 2012 dat aan de aanwijzing
+  voorafging. -/
+  overleg : List Politiewet2012.Art13_Deelnemer
   /-- Lid 3: duur en gebied zijn niet ruimer dan strikt noodzakelijk (open norm). -/
   striktNoodzakelijk : Bool
   /-- Lid 4: de beslissing is op schrift, omschrijft het gebied en vermeldt de duur. -/
@@ -115,28 +128,45 @@ def Art151b_Aanwijzing.grond (a : Art151b_Aanwijzing) : Bool :=
 /-- Art. 151b leden 1–4: de aanwijzing is rechtmatig, voor een bepaalde (niet-lege) duur. -/
 @[artikel "151b"]
 def Art151b_Aanwijzing.rechtmatig (a : Art151b_Aanwijzing) : Bool :=
-  a.verleendBijVerordening && a.grond && a.overlegOfficier && a.striktNoodzakelijk &&
-    a.opSchriftMetGebiedEnDuur && decide (a.van < a.tot)
+  a.verleendBijVerordening && a.grond && Politiewet2012.art13_driehoeksoverleg a.overleg &&
+    a.striktNoodzakelijk && a.opSchriftMetGebiedEnDuur && decide (a.van < a.tot)
 
-/-- Art. 151b lid 1, tweede zin: de bevoegdheden van de officier van justitie uit de Wet wapens
-en munitie, als (artikel, lid). -/
+/-- Art. 151b lid 1, tweede zin: de bevoegdheden van de officier van justitie uit art. 50 lid 3, 51 lid 3
+en 52 lid 3 Wet wapens en munitie. -/
 @[artikel "151b" 1]
-def art151b_lid1_officierBevoegdheden : List (Nat × Nat) := [(50, 3), (51, 3), (52, 3)]
+def art151b_lid1_officierBevoegdheden : List WetWapensEnMunitie.Onderzoek :=
+  [.verpakking, .vervoermiddel, .kleding]
 
 /-- Art. 151b lid 1: op dag `d` mag de officier van justitie die bevoegdheden toepassen. -/
 @[artikel "151b" 1]
 def Art151b_Aanwijzing.officierBevoegdOp (a : Art151b_Aanwijzing) (d : Dag) : Bool :=
   a.rechtmatig && decide (a.van ≤ d) && decide (d < a.tot)
 
+/-- Art. 151b lid 1 met art. 50–52 Wet wapens en munitie: op dag `d` is dit bevel van de officier van
+justitie geldig voor een plek in het gebied (`inGebied`). -/
+@[artikel "151b" 1]
+def Art151b_Aanwijzing.bevelGeldigOp (a : Art151b_Aanwijzing) (b : WetWapensEnMunitie.Bevel) (d : Dag)
+    (inGebied : Bool) : Bool :=
+  art151b_lid1_officierBevoegdheden.contains b.onderzoek &&
+    b.geldig (a.officierBevoegdOp d && inGebied)
+
+/-- Buiten de duur van de aanwijzing of buiten het gebied is geen enkel bevel tot preventief fouilleren
+geldig. -/
+theorem art151b_lid1_geenBevelBuitenGebied (a : Art151b_Aanwijzing) (b : WetWapensEnMunitie.Bevel)
+    (d : Dag) (g : Bool) (h : (a.officierBevoegdOp d && g) = false) : a.bevelGeldigOp b d g = false := by
+  simp [Art151b_Aanwijzing.bevelGeldigOp, WetWapensEnMunitie.Bevel.geldig, h]
+
 /-- Art. 151b lid 6: zodra de grond geweken is, moet de burgemeester de aanwijzing intrekken,
 en (lid 5) de raad en de officier daarvan op de hoogte brengen. -/
 @[artikel "151b" 6]
 def art151b_lid6_intrekkingVerplicht (grondGeweken : Bool) : Bool := grondGeweken
 
-/-- Zonder overleg met de officier geen rechtmatige aanwijzing. -/
-theorem art151b_lid2_overlegVereist (a : Art151b_Aanwijzing) (h : a.overlegOfficier = false) :
-    a.rechtmatig = false := by
-  simp [Art151b_Aanwijzing.rechtmatig, h]
+/-- Zonder overleg met de officier in de driehoek geen rechtmatige aanwijzing. -/
+theorem art151b_lid2_overlegVereist (a : Art151b_Aanwijzing)
+    (h : a.overleg.contains .officierVanJustitie = false) : a.rechtmatig = false := by
+  have : Politiewet2012.art13_driehoeksoverleg a.overleg = false := by
+    simp only [Politiewet2012.art13_driehoeksoverleg, List.all_cons, h, Bool.false_and, Bool.and_false]
+  simp [Art151b_Aanwijzing.rechtmatig, this]
 
 /-! ## Art. 151c: cameratoezicht -/
 
@@ -197,20 +227,54 @@ def Art151c_Besluit.rechtmatig (b : Art151c_Besluit) : Bool :=
   b.verleendBijVerordening && b.noodzakelijk && !b.gebied.isEmpty &&
     b.gebied.all art151c_lid7_beeldenToegestaan && decide (b.van < b.tot) && b.kenbaar
 
+/-- Art. 151c lid 3: de periode waarin de camera's daadwerkelijk worden gebruikt. -/
+@[artikel "151c" 3]
+structure Art151c_Periode where
+  van : Dag
+  tot : Dag
+  /-- Wie deelnam aan het overleg van art. 13 lid 1 Politiewet 2012 dat aan de vaststelling voorafging. -/
+  overleg : List Politiewet2012.Art13_Deelnemer
+  /-- De beelden worden in elk geval in deze periode rechtstreeks bekeken. -/
+  rechtstreeksBekeken : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 151c lid 1–3, 6 en 7: op dag `d` mogen de camera's daadwerkelijk worden gebruikt. Het besluit is
+rechtmatig, en de dag valt binnen de duur daarvan en binnen een periode die na het driehoeksoverleg is
+vastgesteld. -/
+@[artikel "151c"]
+def Art151c_Besluit.magGebruikenOp (b : Art151c_Besluit) (p : Art151c_Periode) (d : Dag) : Bool :=
+  b.rechtmatig && Politiewet2012.art13_driehoeksoverleg p.overleg && p.rechtstreeksBekeken &&
+    decide (b.van ≤ d) && decide (d < b.tot) && decide (p.van ≤ d) && decide (d < p.tot)
+
 /-- Art. 151c lid 9: de vastgelegde beelden worden na ten hoogste vier weken vernietigd. -/
 @[artikel "151c" 9]
 def art151c_lid9_bewaartermijnDagen : Nat := weken 4
 
-/-- Art. 151c lid 9: mag een opname `dagen` dagen na het maken nog bewaard worden? Langer dan
-vier weken alleen voor de opsporing van een strafbaar feit waarvoor concrete aanleiding
-bestaat. -/
+/-- Art. 151c lid 8 en 9: wat bij het cameratoezicht wordt verwerkt. -/
 @[artikel "151c" 9]
-def art151c_lid9_bewarenToegestaan (dagen : Nat) (concreteAanleidingOpsporing : Bool) : Bool :=
-  decide (dagen ≤ art151c_lid9_bewaartermijnDagen) || concreteAanleidingOpsporing
+inductive Art151c_Gegeven where
+  | beeld
+  /-- Een ander gegeven, zoals een verslag van wat op de beelden te zien was. -/
+  | ander
+  deriving DecidableEq, Repr
 
-/-- Zonder aanleiding tot opsporing is dag 29 te laat. -/
-example : art151c_lid9_bewarenToegestaan 28 false = true ∧
-    art151c_lid9_bewarenToegestaan 29 false = false := by decide
+/-- Art. 151c lid 9: mag een gegeven van datum `gemaakt` op datum `op` nog worden bewaard? Beelden ten
+hoogste vier weken, in afwijking van art. 8 Wet politiegegevens; langer alleen voor de opsporing van een
+strafbaar feit waarvoor concrete aanleiding bestaat. Voor andere gegevens geldt art. 8 lid 6 van die wet:
+zolang noodzakelijk, en ten hoogste vijf jaar. -/
+@[artikel "151c" 9]
+def art151c_lid9_bewarenToegestaan (g : Art151c_Gegeven) (gemaakt op : Datum)
+    (noodzakelijkPolitietaak concreteAanleidingOpsporing : Bool) : Bool :=
+  concreteAanleidingOpsporing || match g with
+    | .beeld => decide (op.nr ≤ gemaakt.nr + art151c_lid9_bewaartermijnDagen)
+    | .ander => WetPolitiegegevens.art8_lid6_aanwezig gemaakt op noodzakelijkPolitietaak
+
+/-- Zonder aanleiding tot opsporing is dag 29 te laat voor een beeld, maar niet voor een ander gegeven dat
+de politie nog nodig heeft. -/
+example : art151c_lid9_bewarenToegestaan .beeld ⟨2024, 1, 12⟩ ⟨2024, 2, 9⟩ true false = true ∧
+    art151c_lid9_bewarenToegestaan .beeld ⟨2024, 1, 11⟩ ⟨2024, 2, 9⟩ true false = false ∧
+    art151c_lid9_bewarenToegestaan .beeld ⟨2024, 1, 11⟩ ⟨2024, 2, 9⟩ true true = true ∧
+    art151c_lid9_bewarenToegestaan .ander ⟨2024, 1, 11⟩ ⟨2024, 2, 9⟩ true false = true := by decide
 
 /-- Art. 151c lid 5: zodra de inzet niet langer noodzakelijk is, trekt de burgemeester het
 besluit in. -/
@@ -262,23 +326,73 @@ vier weken. -/
 @[artikel "151d" 3]
 def art151d_lid3_maximumDagen : Nat := weken 4
 
-/-- Art. 151d lid 3: een toegestane looptijd van het aanwezigheidsverbod in dagen. -/
+/-- Art. 151d lid 3 met art. 2 lid 1, 9 lid 1 en 13 Wet tijdelijk huisverbod: een toegestane looptijd van
+het aanwezigheidsverbod in dagen. -/
 @[artikel "151d" 3]
 def art151d_lid3_looptijdToegestaan (dagen : Nat) (verlengdWegensErnstigeVrees : Bool) : Bool :=
-  if verlengdWegensErnstigeVrees then
-    decide (art151d_lid3_verbodDagen ≤ dagen) && decide (dagen ≤ art151d_lid3_maximumDagen)
-  else decide (dagen = art151d_lid3_verbodDagen)
+  WetTijdelijkHuisverbod.looptijdToegestaan dagen verlengdWegensErnstigeVrees
+
+/-- De looptijden van lid 3 zelf zijn dezelfde als die van de Wet tijdelijk huisverbod. -/
+theorem art151d_lid3_zelfdeLooptijd :
+    art151d_lid3_verbodDagen = WetTijdelijkHuisverbod.art2_lid1_dagen ∧
+    art151d_lid3_maximumDagen = WetTijdelijkHuisverbod.art9_lid1_maximumDagen := ⟨rfl, rfl⟩
 
 /-- Art. 151d lid 3: een verbod duurt nooit langer dan 28 dagen. -/
 theorem art151d_lid3_hoogstens28 (n : Nat) (v : Bool) (h : art151d_lid3_looptijdToegestaan n v = true) :
-    n ≤ 28 := by
-  cases v
-  · have : n = 10 := of_decide_eq_true h
-    omega
-  · simp only [art151d_lid3_looptijdToegestaan, ite_true, Bool.and_eq_true] at h
-    have : n ≤ weken 4 := of_decide_eq_true h.2
-    simp only [weken] at this
-    omega
+    n ≤ 28 := WetTijdelijkHuisverbod.looptijd_hoogstens28 n v h
+
+/-- Art. 151d lid 3: een verbod om aanwezig te zijn in of bij de woning of op of bij het erf. -/
+@[artikel "151d" 3]
+structure Art151d_Verbod where
+  dagen : Nat := 10
+  verlengdWegensErnstigeVrees : Bool := false
+  opgelegd : Datum
+  /-- Geboortedatum van degene aan wie het wordt opgelegd. -/
+  geboren : Datum
+  meerderjarigVerklaard : Bool := false
+  /-- Wat het verbod bevat. Onder c (contactpersonen) is niet van toepassing. -/
+  inhoud : WetTijdelijkHuisverbod.Art2_Lid4_Inhoud := ⟨true, true, false⟩
+  deriving DecidableEq, Repr
+
+/-- Art. 151d lid 3 met art. 2 lid 2 en lid 4 onder a en b, en art. 9 Wet tijdelijk huisverbod: het verbod
+is toegestaan. -/
+@[artikel "151d" 3]
+def Art151d_Verbod.toegestaan (v : Art151d_Verbod) : Bool :=
+  art151d_lid3_looptijdToegestaan v.dagen v.verlengdWegensErnstigeVrees &&
+    WetTijdelijkHuisverbod.art2_lid2_meerderjarig v.geboren v.opgelegd v.meerderjarigVerklaard &&
+    v.inhoud.a_b
+
+/-- Art. 151d lid 3 met art. 13 Wet tijdelijk huisverbod: de dag waarop het verbod eindigt, ook als dat in
+een weekend is. -/
+@[artikel "151d" 3]
+def Art151d_Verbod.einde (v : Art151d_Verbod) : Dag :=
+  WetTijdelijkHuisverbod.einde v.opgelegd.nr v.dagen v.verlengdWegensErnstigeVrees
+
+/-- Art. 151d lid 3 met art. 5 Wet tijdelijk huisverbod: de burgemeester meldt de raad voor rechtsbijstand dat
+een raadsman nodig is. -/
+@[artikel "151d" 3]
+def art151d_lid3_raadsmanMelden (heeftRaadsman wenstDesgevraagd : Bool) : Bool :=
+  WetTijdelijkHuisverbod.art5_lid1_meldenAanRaad heeftRaadsman wenstDesgevraagd
+
+/-- Art. 151d lid 3 met art. 6 Wet tijdelijk huisverbod: de behandeling van een verzoek om voorlopige
+voorziening tegen het verbod. -/
+@[artikel "151d" 3]
+def art151d_lid3_voorziening : Awb.Voorzieningregime := WetTijdelijkHuisverbod.art6_regime
+
+/-- Art. 151d lid 3 met art. 8 lid 1 onder a en b Wet tijdelijk huisverbod: wie een afschrift van de uitspraak
+krijgt. Onderdeel c (Veilig Thuis) is niet van toepassing. -/
+@[artikel "151d" 3]
+def art151d_lid3_afschrift (o : WetTijdelijkHuisverbod.Art8_Ontvanger) : Bool :=
+  o != .veiligThuis && WetTijdelijkHuisverbod.art8_lid1_ontvangt false o
+
+/-- Tegen een aanwezigheidsverbod is een voorlopige voorziening gratis. -/
+example : art151d_lid3_voorziening.verschuldigd .natuurlijk = 0 := by decide
+
+/-- Een minderjarige kan geen aanwezigheidsverbod krijgen. -/
+theorem art151d_lid3_nietAanMinderjarige (v : Art151d_Verbod)
+    (m : BurgerlijkWetboek.art1_233_minderjarig v.geboren v.opgelegd v.meerderjarigVerklaard = true) :
+    v.toegestaan = false := by
+  simp [Art151d_Verbod.toegestaan, WetTijdelijkHuisverbod.art2_lid2_meerderjarig, m]
 
 /-! ## Art. 154: strafbaarstelling -/
 
@@ -319,10 +433,20 @@ example : art154_lid1_toegestaan { hechtenis := some (.maanden 4) } = false ∧
     art154_lid1_toegestaan { hechtenis := some (.dagen 90) } [.openbaarmakingUitspraak] = true ∧
     art154_lid1_toegestaan {} [.verbeurdverklaring] = false := by decide
 
-/-- Art. 154 lid 2: bij parkeerovertredingen op terreinen of weggedeelten van art. 225 zijn
-art. 181 en 182 Wegenverkeerswet 1994 van overeenkomstige toepassing. -/
+/-- Art. 154 lid 2: bij overtreding van voorschriften over het plaatsen of laten staan van motorrijtuigen op
+parkeerterreinen of weggedeelten van art. 225 kan de eigenaar of houder worden gestraft, met
+overeenkomstige toepassing van art. 181 en 182 Wegenverkeerswet 1994. Lid 1 van die artikelen vraagt een
+overtreding van de Wegenverkeerswet; daarvoor komt hier de gemeentelijke overtreding in de plaats. -/
 @[artikel "154" 2]
-def art154_lid2_wvwArtikelen : List Nat := [181, 182]
+def art154_lid2_eigenaarStrafbaar (parkeervoorschriftArt225 krachtensLid1Strafbaar : Bool)
+    (z : Wegenverkeerswet1994.Eigenaarzaak) (a : Wegenverkeerswet1994.Afdoening) : Bool :=
+  parkeervoorschriftArt225 &&
+    Wegenverkeerswet1994.art181_182_strafbaar { z with strafbareOvertreding := krachtensLid1Strafbaar } a
+
+/-- Buiten art. 225 is de eigenaar van een geparkeerde auto niet aansprakelijk voor de onbekende
+bestuurder. -/
+theorem art154_lid2_alleenArt225 (s : Bool) (z : Wegenverkeerswet1994.Eigenaarzaak)
+    (a : Wegenverkeerswet1994.Afdoening) : art154_lid2_eigenaarStrafbaar false s z a = false := rfl
 
 /-- Art. 154 lid 3: de feiten zijn overtredingen. -/
 @[artikel "154" 3]
@@ -370,6 +494,34 @@ theorem art154a_lid7_hoogstensTwaalfUur (o : Art154a_Ophouding) (h : o.rechtmati
   simp only [Art154a_Ophouding.rechtmatig, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.2
 
+/-- Art. 154a lid 10 onder a–c: de behandeling van een verzoek om voorlopige voorziening tegen de ophouding, in
+afwijking van art. 8:82 lid 1, 8:83 lid 1 en 8:84 lid 1 Awb. -/
+@[artikel "154a" 10]
+def art154a_lid10_regime : Awb.Voorzieningregime where
+  griffierecht := false
+  horen := .zoMogelijkTijdensOphouding
+  uitspraak := .onmiddellijkNaHoren none
+
+/-- Art. 154a lid 10, aanhef, met art. 8:81 Awb: een voorziening tegen de beschikking tot ophouding is
+mogelijk. -/
+@[artikel "154a" 10]
+def art154a_lid10_kanTreffen (hoofdzaak : Option Awb.Hoofdzaak) (v : Awb.Verzoeker)
+    (onverwijldeSpoed : Bool) : Bool :=
+  Awb.art8_81_kanTreffen hoofdzaak v onverwijldeSpoed
+
+/-- Art. 154a lid 12: ook de anderen die op grond van dezelfde beschikking zijn opgehouden kunnen vrijkomen, als
+een verzoek wordt toegewezen omdat de beschikking naar voorlopig oordeel onrechtmatig is. -/
+@[artikel "154a" 12]
+def art154a_lid12_allenVrij (u : Awb.Voorzieninguitspraak) (beschikkingOnrechtmatig : Bool) : Bool :=
+  beschikkingOnrechtmatig && match u with
+    | .toewijzing _ => true
+    | _ => false
+
+/-- Anders dan bij een huisverbod kan de rechter de uitspraak over een ophouding nooit uitstellen. -/
+theorem art154a_lid10_geenUitstel (uren : Nat) (b s : Bool) :
+    art154a_lid10_regime.uitspraak.opTijd uren b s = (uren == 0) := by
+  simp [art154a_lid10_regime, Awb.Uitspraakmoment.opTijd]
+
 /-! ## Art. 154b: bestuurlijke boete overlast in de openbare ruimte -/
 
 /-- Art. 154b lid 4: het college legt de boete op, de burgemeester als de boete dient tot
@@ -384,6 +536,46 @@ persoon, € 2250 voor een rechtspersoon. -/
 @[artikel "154b" 6]
 def art154b_lid6_maximum (rechtspersoon : Bool) : Nat :=
   if rechtspersoon then 2250 else WetboekVanStrafrecht.art23_lid4_bedrag .eerste
+
+/-- Art. 154b lid 1: het voorschrift waarvan de overtreding met een bestuurlijke boete wordt bestraft. -/
+@[artikel "154b" 1]
+inductive Art154b_Voorschrift where
+  /-- a: over gedragingen die tot overlast in de openbare ruimte kunnen leiden; `uitgezonderd`: het
+  onderwerp van art. 2 van het besluit, als het voorschrift daarop betrekking heeft. -/
+  | overlast (uitgezonderd : Option BesluitBestuurlijkeBoeteOverlast.Art2_Uitgezonderd)
+  /-- b: gesteld op grond van art. 10.23–10.26 en 10.28 Wet milieubeheer; `onderwerp`: dat van art. 3 van
+  het besluit. -/
+  | afval (onderwerp : Option BesluitBestuurlijkeBoeteOverlast.Art3_Afvalvoorschrift)
+  deriving DecidableEq, Repr
+
+/-- Art. 154b lid 1: voor overtreding kan de raad een bestuurlijke boete invoeren. -/
+@[artikel "154b" 1]
+def art154b_lid1_beboetbaar (v : Art154b_Voorschrift) (strafbaarGesteld : Bool) : Bool :=
+  strafbaarGesteld && match v with
+    | .overlast u => !BesluitBestuurlijkeBoeteOverlast.art2_uitgezonderd u
+    | .afval o => o.isSome
+
+/-- Art. 154b lid 6: de hoogte van de boete. Het bedrag van het besluit gaat voor; staat het voorschrift daar
+niet in (`nummer`), of is de overtreder een rechtspersoon, dan geldt het bedrag van de raad, tot het
+maximum. `none`: er is geen geldig bedrag. -/
+@[artikel "154b" 6]
+def art154b_lid6_bedrag (nummer : Option BesluitBestuurlijkeBoeteOverlast.Nummer)
+    (bedragRaad : Option Nat) (rechtspersoon : Bool) : Option Nat :=
+  match nummer.bind (BesluitBestuurlijkeBoeteOverlast.art4_bedrag · rechtspersoon) with
+  | some b => some b
+  | none => bedragRaad.filter fun b => decide (b ≤ art154b_lid6_maximum rechtspersoon)
+
+/-- Alle bedragen van het besluit blijven onder het maximum voor natuurlijke personen. -/
+theorem art154b_lid6_besluitBinnenMaximum :
+    BesluitBestuurlijkeBoeteOverlast.bijlage.all
+      (fun r => decide (r.boete ≤ art154b_lid6_maximum false)) = true := by decide +kernel
+
+/-- Wildplassen kost € 150, wat de raad ook bepaalt. Voor een rechtspersoon telt wel het bedrag van de raad.
+Samenscholing kan niet met een bestuurlijke boete worden bestraft. -/
+example : art154b_lid6_bedrag (some (.a 29 0)) (some 200) false = some 150 ∧
+    art154b_lid6_bedrag (some (.a 46 0)) (some 1000) true = some 1000 ∧
+    art154b_lid6_bedrag none (some 600) false = none ∧
+    art154b_lid1_beboetbaar (.overlast (some .samenscholingen)) true = false := by decide +kernel
 
 /-- Art. 154b lid 7: geen boete onder de twaalf jaar; gehalveerd onder de zestien jaar. De
 leeftijd is die ten tijde van de overtreding. -/
@@ -452,46 +644,5 @@ theorem art156_strafstellingBijRaad (v : Bool) : art156_overdraagbaar .strafstel
 theorem art156_lid3_alleenNadereRegels (v : Bool) :
     art156_overdraagbaar (.gehandhaafdeVerordening false) v = false := by
   cases v <;> rfl
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist WetWapensEnMunitie art "50" lid 3 voor art151b_lid1_officierBevoegdheden
-  omdat "lid 1: de officier van justitie kan deze bevoegdheid toepassen"
-vereist WetWapensEnMunitie art "51" lid 3 voor art151b_lid1_officierBevoegdheden
-  omdat "lid 1: de officier van justitie kan deze bevoegdheid toepassen"
-vereist WetWapensEnMunitie art "52" lid 3 voor art151b_lid1_officierBevoegdheden
-  omdat "lid 1: de officier van justitie kan deze bevoegdheid toepassen"
-vereist Politiewet2012 art "13" lid 1 voor Art151b_Aanwijzing.rechtmatig
-  omdat "lid 2: aanwijzing pas na het overleg van dat artikel"
-vereist Politiewet2012 art "13" lid 1 voor Art151c_Besluit.rechtmatig
-  omdat "lid 3: periode van cameratoezicht pas na het overleg van dat artikel"
-vereist WetPolitiegegevens art "8" voor art151c_lid9_bewarenToegestaan
-  omdat "lid 9 wijkt af van de bewaartermijn van dat artikel"
-vereist WetTijdelijkHuisverbod art "2" voor art151d_lid3_looptijdToegestaan
-  omdat "lid 3: van overeenkomstige toepassing op het huisverbod"
-vereist WetTijdelijkHuisverbod art "5" voor art151d_lid3_looptijdToegestaan
-  omdat "lid 3: van overeenkomstige toepassing op het huisverbod"
-vereist WetTijdelijkHuisverbod art "6" voor art151d_lid3_looptijdToegestaan
-  omdat "lid 3: van overeenkomstige toepassing op het huisverbod"
-vereist WetTijdelijkHuisverbod art "8" voor art151d_lid3_looptijdToegestaan
-  omdat "lid 3: van overeenkomstige toepassing op het huisverbod"
-vereist WetTijdelijkHuisverbod art "9" voor art151d_lid3_looptijdToegestaan
-  omdat "lid 3: van overeenkomstige toepassing op het huisverbod"
-vereist WetTijdelijkHuisverbod art "13" voor art151d_lid3_looptijdToegestaan
-  omdat "lid 3: van overeenkomstige toepassing op het huisverbod"
-vereist Wegenverkeerswet1994 art "181" voor art154_lid2_wvwArtikelen
-  omdat "lid 2: van overeenkomstige toepassing bij parkeerovertredingen"
-vereist Wegenverkeerswet1994 art "182" voor art154_lid2_wvwArtikelen
-  omdat "lid 2: van overeenkomstige toepassing bij parkeerovertredingen"
-vereist AlgemeneWetBestuursrecht art "8:81" voor Art154a_Ophouding.rechtmatig
-  omdat "lid 10: voorlopige voorziening tegen de ophouding"
-vereist AlgemeneWetBestuursrecht art "8:82" voor Art154a_Ophouding.rechtmatig
-  omdat "lid 10: voorlopige voorziening tegen de ophouding"
-vereist AlgemeneWetBestuursrecht art "8:83" voor Art154a_Ophouding.rechtmatig
-  omdat "lid 10: voorlopige voorziening tegen de ophouding"
-vereist AlgemeneWetBestuursrecht art "8:84" voor Art154a_Ophouding.rechtmatig
-  omdat "lid 10: voorlopige voorziening tegen de ophouding"
-vereist BesluitBestuurlijkeBoeteOverlast voor art154b_lid6_maximum
-  omdat "lid 1 en 6: uitgezonderde voorschriften, categorieën en hoogte van de boete"
 
 end Wetgeving.Gemeentewet

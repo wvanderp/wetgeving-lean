@@ -1,5 +1,6 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
+import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.H01.Legitimatiebewijs
 
 /-!
 # Awb titel 5.2: toezicht op de naleving
@@ -52,20 +53,29 @@ def art5_13_14_magUitoefenen (toezichthouder redelijkerwijsNodig : Bool)
 def art5_15_magBetreden (magUitoefenen woning toestemmingBewoner : Bool) : Bool :=
   magUitoefenen && (!woning || toestemmingBewoner)
 
-/-- Art. 5:12: het legitimatiebewijs. Het model staat in een ministeriële regeling. -/
+/-- Art. 5:12: het legitimatiebewijs dat een toezichthouder bij zich draagt. -/
 @[artikel "5:12"]
 structure Legitimatiebewijs where
+  /-- Lid 1: uitgegeven door het bestuursorgaan onder verantwoordelijkheid waarvan hij werkzaam is. -/
   uitgegevenDoorVerantwoordelijkOrgaan : Bool
-  foto : Bool
-  naam : Bool
-  hoedanigheid : Bool
+  /-- Lid 3: wat op het bewijs staat, volgens het model van de ministeriële regeling. -/
+  bewijs : RegelingModelLegitimatiebewijsAwb.Legitimatiebewijs
   deriving DecidableEq, Repr
 
-/-- Art. 5:12 leden 1–3: het bewijs voldoet, is aanwezig en wordt op verzoek getoond. -/
+/-- Art. 5:12 leden 1–3: het bewijs volgt het model, is aanwezig en wordt op verzoek getoond. -/
 @[artikel "5:12"]
 def art5_12_nageleefd (l : Option Legitimatiebewijs) (gevraagd getoond : Bool) : Bool :=
-  l.any (fun l => l.uitgegevenDoorVerantwoordelijkOrgaan && l.foto && l.naam && l.hoedanigheid) &&
-    (!gevraagd || getoond)
+  l.any (fun l => l.uitgegevenDoorVerantwoordelijkOrgaan &&
+    RegelingModelLegitimatiebewijsAwb.volgtModel l.bewijs) && (!gevraagd || getoond)
+
+/-- Art. 5:12 lid 3, tweede zin: het bewijs bevat een foto en vermeldt in ieder geval naam en
+hoedanigheid. Wie het model volgt, voldoet daaraan. -/
+theorem art5_12_lid3_fotoNaamHoedanigheid (l : RegelingModelLegitimatiebewijsAwb.Legitimatiebewijs)
+    (h : RegelingModelLegitimatiebewijsAwb.volgtModel l = true) :
+    l.foto = true ∧ l.naam = true ∧ l.hoedanigheid = true := by
+  simp only [RegelingModelLegitimatiebewijsAwb.volgtModel, RegelingModelLegitimatiebewijsAwb.art1_volledig,
+    Bool.and_eq_true] at h
+  simp_all
 
 /-- Art. 5:16a: voldoet wat iemand toont aan de vordering van een identiteitsbewijs? -/
 @[artikel "5:16a"]
@@ -87,10 +97,5 @@ theorem art5_15_nietInWoning (m : Bool) : art5_15_magBetreden m true false = fal
 /-- Zonder grondslag is niemand toezichthouder. -/
 theorem art5_11_grondslagNodig {V : Type} (f : V → Bool) (v : V) :
     art5_11_toezichthouder none f v = false := by simp [art5_11_toezichthouder]
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist RegelingModelLegitimatiebewijsAwb voor art5_12_nageleefd
-  omdat "lid 3: het model van het legitimatiebewijs"
 
 end Wetgeving.Awb

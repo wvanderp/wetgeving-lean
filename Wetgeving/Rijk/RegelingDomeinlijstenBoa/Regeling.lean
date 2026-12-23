@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.RegelingDomeinlijstenBoa.H01.Domeinen
 
 /-! # Regeling domeinlijsten buitengewoon opsporingsambtenaar -/
 

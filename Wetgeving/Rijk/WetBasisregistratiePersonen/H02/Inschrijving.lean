@@ -1,5 +1,8 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H01.Algemeen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BeedigdeVerklaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Naamgebruik
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 
 /-!
 # Wet BRP, hoofdstuk 2, afdeling 1, § 1–3: inschrijving en opneming van gegevens over
@@ -195,8 +198,10 @@ inductive Art2_8_Geschrift where
   | nlAkte
   /-- b: in Nederland gedane rechterlijke uitspraak in kracht van gewijsde. -/
   | nlUitspraak
-  /-- c: buitenlandse akte of uitspraak, of een beëdigde verklaring (art. 1:45 BW). -/
+  /-- c: buitenlandse akte of uitspraak. -/
   | buitenlandseAkte
+  /-- c: bij gebreke daarvan een beëdigde verklaring (art. 1:45 BW). -/
+  | beedigdeVerklaring (v : BurgerlijkWetboek.Art1_45_Verklaring)
   /-- d: ander buitenlands geschrift van een bevoegde instantie. -/
   | buitenlandsGeschrift
   /-- e: verklaring onder eed of belofte bij een aangewezen ambtenaar. -/
@@ -207,9 +212,17 @@ inductive Art2_8_Geschrift where
 @[artikel "2.8" 2]
 def Art2_8_Geschrift.rang : Art2_8_Geschrift → Nat
   | .nlAkte => 0
-  | .nlUitspraak | .buitenlandseAkte => 1
+  | .nlUitspraak | .buitenlandseAkte | .beedigdeVerklaring _ => 1
   | .buitenlandsGeschrift => 2
   | .verklaringOnderEed => 3
+
+/-- Art. 2.8 lid 2 onder c met art. 1:45 BW: een beëdigde verklaring telt alleen mee als zij aan dat artikel
+voldoet en er geen buitenlandse akte of uitspraak is ("bij gebreke daarvan"). -/
+@[artikel "2.8" 2]
+def Art2_8_Geschrift.bruikbaar (beschikbaar : List Art2_8_Geschrift) : Art2_8_Geschrift → Bool
+  | .beedigdeVerklaring v =>
+      BurgerlijkWetboek.art1_45_lid1_geldig v && !beschikbaar.contains .buitenlandseAkte
+  | _ => true
 
 /-- De laagste rang onder de beschikbare geschriften. -/
 def laagsteRang {B : Type} (rang : B → Nat) : List B → Option Nat
@@ -223,7 +236,8 @@ er is geen beschikbaar geschrift van hogere rang. -/
 @[artikel "2.8" 2]
 def art2_8_lid2_toegestaneBron (beschikbaar : List Art2_8_Geschrift) (g : Art2_8_Geschrift) :
     Bool :=
-  beschikbaar.contains g && laagsteRang Art2_8_Geschrift.rang beschikbaar == some g.rang
+  let bruikbaar := beschikbaar.filter (·.bruikbaar beschikbaar)
+  bruikbaar.contains g && laagsteRang Art2_8_Geschrift.rang bruikbaar == some g.rang
 
 /-- Een verklaring onder eed (onder e) is alleen bruikbaar als er geen enkel ander geschrift is. -/
 theorem art2_8_lid2_eedAlsLaatste :
@@ -236,6 +250,19 @@ theorem art2_8_lid2_bOfC :
     art2_8_lid2_toegestaneBron [.nlUitspraak, .buitenlandseAkte] .nlUitspraak = true ∧
     art2_8_lid2_toegestaneBron [.nlUitspraak, .buitenlandseAkte] .buitenlandseAkte = true := by
   decide
+
+/-- Een beëdigde verklaring gaat voor op een ander buitenlands geschrift, maar wijkt voor een buitenlandse
+akte. Een verklaring van wie wel een geboorteakte kan overleggen, telt niet. -/
+example :
+    let v : BurgerlijkWetboek.Art1_45_Verklaring :=
+      { nietVerifieerbaar := true, geenGeboorteakteMogelijk := true, beedigdVoorHuwelijksambtenaar := true }
+    let ongeldig := { v with geenGeboorteakteMogelijk := false }
+    art2_8_lid2_toegestaneBron [.beedigdeVerklaring v, .buitenlandsGeschrift] (.beedigdeVerklaring v)
+      = true ∧
+    art2_8_lid2_toegestaneBron [.beedigdeVerklaring v, .buitenlandseAkte] (.beedigdeVerklaring v)
+      = false ∧
+    art2_8_lid2_toegestaneBron [.beedigdeVerklaring ongeldig, .buitenlandsGeschrift]
+      .buitenlandsGeschrift = true := by decide
 
 /-- Art. 2.8 lid 1 (feiten in Nederland): a (akte in de registers), anders b (andere akte,
 besluit, uitspraak of notariële akte). -/
@@ -302,20 +329,41 @@ structure Art2_9_Feiten where
   geeindigd : Bool := false
   /-- Lid 2 onder b. -/
   ambtshalve : Bool := false
-  /-- Lid 2 onder c: rechtmatig verblijf als bedoeld in art. 8 onder b, d of e Vw 2000. -/
-  verblijfArt8bde : Bool := false
+  /-- Lid 2 onder c: de verblijfsfeiten van de vreemdeling en de dag waarop de gegevens worden
+  opgenomen. -/
+  verblijf : Option (Vreemdelingenwet2000.Verblijf × Dag) := none
   deriving DecidableEq, Repr
+
+/-- Art. 2.9 lid 2 onder c: rechtmatig verblijf als bedoeld in art. 8 onder b, d of e
+Vreemdelingenwet 2000. -/
+@[artikel "2.9" 2]
+def art2_9_lid2_c_verblijf (v : Vreemdelingenwet2000.Verblijf) (dag : Dag) : Bool :=
+  (Vreemdelingenwet2000.art8_gronden v dag).any [Vreemdelingenwet2000.Grond.b, .d, .e].contains
 
 /-- Art. 2.9 lid 2: de verklaring is niet vereist. -/
 @[artikel "2.9" 2]
 def Art2_9_Feiten.verklaringNietVereist (f : Art2_9_Feiten) : Bool :=
-  decide (10 ≤ f.jarenSindsVoltrekking) || f.geeindigd || f.ambtshalve || f.verblijfArt8bde
+  decide (10 ≤ f.jarenSindsVoltrekking) || f.geeindigd || f.ambtshalve ||
+    f.verblijf.any fun (v, dag) => art2_9_lid2_c_verblijf v dag
 
 /-- Art. 2.9 lid 1: het huwelijksgegeven mag worden opgenomen. -/
 @[artikel "2.9" 1]
 def art2_9_opneembaar (f : Art2_9_Feiten) : Bool :=
   !f.buitenlandsOfConsulairGeschrift || !f.tenMinsteEenVreemdeling || f.verklaringAfgelegd ||
     f.verklaringNietVereist
+
+/-- Een Unieburger met verblijfsrecht hoeft geen verklaring af te leggen. Een vreemdeling met een
+studievergunning (art. 8 onder a) wel. -/
+example :
+    let f : Art2_9_Feiten :=
+      { buitenlandsOfConsulairGeschrift := true, tenMinsteEenVreemdeling := true,
+        verklaringAfgelegd := false, jarenSindsVoltrekking := 2 }
+    let unieburger : Vreemdelingenwet2000.Verblijf :=
+      { status := .gemeenschapsonderdaan .unieburger, verblijfsrechtUnie := true }
+    let student : Vreemdelingenwet2000.Verblijf :=
+      { status := .andere, vergunningen := [⟨.regulierBepaald .studie, 0, none⟩] }
+    art2_9_opneembaar { f with verblijf := some (unieburger, 100) } = true ∧
+    art2_9_opneembaar { f with verblijf := some (student, 100) } = false := by decide
 
 /-- Feiten bij art. 2.10. -/
 @[artikel "2.10"]
@@ -339,8 +387,7 @@ consulaire akten, lid 3 van art. 2.8, hier niet apart). -/
 def art2_10_ontleenbaar (f : Art2_10_Feiten) : Bool :=
   let g := f.geschrift
   let lid1 := !(g == .verklaringOnderEed && f.familierechtelijk && f.cOfDVerschafbaar)
-  let lid2 := !((g == .buitenlandseAkte || g == .buitenlandsGeschrift || g == .verklaringOnderEed) &&
-    f.strijdOpenbareOrde)
+  let lid2 := !(g != .nlAkte && g != .nlUitspraak && f.strijdOpenbareOrde)
   let lid3 := !((g == .buitenlandsGeschrift || g == .verklaringOnderEed) && f.aannemelijkOnjuist)
   let lid4 := !(g == .verklaringOnderEed && !f.geverifieerd)
   lid1 && lid2 && lid3 && lid4
@@ -533,11 +580,26 @@ theorem art2_23_altijdAdres (a b : Bool) :
 def art2_24_bsnTijdig (bsnOpgenomen : Bool) (eersteVerstrekking : Bool) : Bool :=
   !eersteVerstrekking || bsnOpgenomen
 
-/-- Art. 2.25 (en art. 2.56): gegevens over geslachtsnaamgebruik op schriftelijk verzoek van de
-krachtens art. 1:9 BW bevoegde ingeschrevene, of op grond van een uitspraak daarover. -/
+/-- Art. 2.25: waarop de opneming van het naamgebruik berust. -/
 @[artikel "2.25"]
-def art2_25_opnemen (schriftelijkVerzoekBevoegde uitspraakArt1_9BW : Bool) : Bool :=
-  schriftelijkVerzoekBevoegde || uitspraakArt1_9BW
+inductive Art2_25_Grondslag where
+  /-- Schriftelijk verzoek van de ingeschrevene. `band` en `ontnomen` bepalen of die krachtens art. 1:9 BW
+  bevoegd is. -/
+  | verzoek (schriftelijk : Bool) (band : BurgerlijkWetboek.Art1_9_Band) (ontnomen : Bool)
+  /-- Een rechterlijke uitspraak als bedoeld in art. 1:9 BW, die de bevoegdheid ontneemt. -/
+  | uitspraak
+  deriving DecidableEq, Repr
+
+/-- Art. 2.25 (en art. 2.56): gegevens over geslachtsnaamgebruik worden opgenomen op schriftelijk verzoek van
+de krachtens art. 1:9 BW bevoegde ingeschrevene, of op grond van een uitspraak daarover. -/
+@[artikel "2.25"]
+def art2_25_opnemen : Art2_25_Grondslag → Bool
+  | .verzoek schriftelijk band ontnomen => schriftelijk && BurgerlijkWetboek.art1_9_bevoegd band ontnomen
+  | .uitspraak => true
+
+/-- Na een scheiding kan de naam van de ex-partner worden opgenomen, maar niet meer na een nieuw huwelijk. -/
+example : art2_25_opnemen (.verzoek true (.geeindigd (.echtscheiding true) false) false) = true ∧
+    art2_25_opnemen (.verzoek true (.geeindigd (.echtscheiding true) true) false) = false := by decide
 
 /-- Art. 2.26 (en art. 2.76): waarover een aantekening wordt geplaatst. -/
 @[artikel "2.26"]
@@ -589,14 +651,5 @@ def art2_14_bron (registerAkte uitreikingInGemeente : Bool) : Option Art2_14_Bro
 /-- Art. 2.16: gegevens over het verblijfsrecht komen uit mededelingen van de Minister van JenV. -/
 @[artikel "2.16"]
 def art2_16_bron : Bron := .mededelingMinisterJenV
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist BurgerlijkWetboek art "1:45" voor art2_8_lid2_toegestaneBron
-  omdat "lid 2 onder c: de beëdigde verklaring"
-vereist Vreemdelingenwet2000 art "8" voor Art2_9_Feiten.verklaringNietVereist
-  omdat "lid 2 onder c: rechtmatig verblijf onder b, d of e"
-vereist BurgerlijkWetboek art "1:9" voor art2_25_opnemen
-  omdat "wie het naamgebruik mag laten opnemen"
 
 end Wetgeving.WetBasisregistratiePersonen

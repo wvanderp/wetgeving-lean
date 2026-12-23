@@ -69,6 +69,19 @@ initialize registerBuiltinAttribute {
       modifyEnv (kaartExt.addEntry · (.artikel ⟨decl, a.getString, l.map (·.getNat)⟩))
     | _ => throwUnsupportedSyntax }
 
+/-- `@[overweging "3.10.2"]`: deze declaratie legt rechtsoverweging 3.10.2 vast van de uitspraak
+waarin het bestand staat. Op de kaart telt een overweging als een artikel. -/
+syntax (name := overwegingAttr) &"overweging" str : attr
+
+initialize registerBuiltinAttribute {
+  name := `overwegingAttr
+  descr := "legt een rechtsoverweging vast van de uitspraak waarin het bestand staat"
+  add := fun decl stx _ => match stx with
+    | `(attr| overweging $a:str) => do
+      if a.getString.trimAscii.isEmpty then throwErrorAt a "leeg overwegingsnummer"
+      modifyEnv (kaartExt.addEntry · (.artikel ⟨decl, a.getString, none⟩))
+    | _ => throwUnsupportedSyntax }
+
 /-- `vereist Alcoholwet art "3" lid 1 voor decl omdat "…"`: `decl` heeft deze bepaling nodig. -/
 syntax (name := vereistCmd)
   "vereist " ident (&" art " str (&" lid " num)?)? &" voor " ident &" omdat " str : command

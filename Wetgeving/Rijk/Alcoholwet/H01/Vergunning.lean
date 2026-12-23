@@ -2,9 +2,10 @@ import Basis.Verwijzing
 import Wetgeving.Rijk.Alcoholwet.H01.Begrippen
 import Basis.Tijd
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
+import Wetgeving.Rijk.Alcoholbesluit.H03.ZedelijkGedrag
 
 /-!
-# Alcoholwet, art. 3, 4, 8 lid 1 en 35: vergunning, paracommercie en ontheffing
+# Alcoholwet, art. 3, 4, 8 lid 1 en 2 en 35: vergunning, paracommercie en ontheffing
 
 Bron en peildatum: zie `Begrippen`. "In enig opzicht van slecht levensgedrag" is een open norm en
 dus invoer.
@@ -111,11 +112,11 @@ def art4_lid4_kanOntheffen (o : Gemeentewet.Orgaan) (bijzondereGelegenheid : Boo
   o == .burgemeester && bijzondereGelegenheid && decide (1 ≤ aaneengeslotenDagen) &&
     decide (aaneengeslotenDagen ≤ 12)
 
-/-! ## Art. 8 lid 1: eisen aan leidinggevenden -/
+/-! ## Art. 8 lid 1 en 2: eisen aan leidinggevenden -/
 
 /-- Art. 8 lid 1: ten minste 21 jaar, niet in enig opzicht van slecht levensgedrag, niet onder
-curatele. Bepaal de curatele met `BurgerlijkWetboek.staatOnderCuratele`. De eisen krachtens lid 2
-(Alcoholbesluit) en lid 3 (sociale hygiëne) staan hier niet in. -/
+curatele. Bepaal de curatele met `BurgerlijkWetboek.staatOnderCuratele`. Lid 2 staat in
+`art8_lid2_voldoet`; lid 3 (sociale hygiëne) is niet uitgewerkt. -/
 @[artikel "8" 1]
 def art8_lid1_voldoet (l : Leider) (onderCuratele : Bool) : Bool :=
   decide (21 ≤ l.leeftijd) && !l.slechtLevensgedrag && !onderCuratele
@@ -123,9 +124,20 @@ def art8_lid1_voldoet (l : Leider) (onderCuratele : Bool) : Bool :=
 /-- APV 2:28d vraagt 18 jaar; voor een horecabedrijf met alcohol geldt daarnaast 21 jaar. -/
 example : art8_lid1_voldoet ⟨19, false⟩ false = false := by decide
 
-/-! ## Nodig uit andere regelingen -/
+/-- Art. 8 lid 2: de verdere eisen aan het zedelijk gedrag, uit hoofdstuk 3 van het Alcoholbesluit. -/
+@[artikel "8" 2]
+def art8_lid2_voldoet (v : Alcoholbesluit.Verleden) (b : Alcoholbesluit.Art3_3_Besluit) : Bool :=
+  Alcoholbesluit.art3_1_voldoet v b
 
-vereist Alcoholbesluit voor art8_lid1_voldoet
-  omdat "lid 2: verdere eisen aan het zedelijk gedrag van leidinggevenden"
+/-- Art. 8 lid 1 en 2 samen, op het moment van het besluit over de vergunning. -/
+@[artikel "8"]
+def art8_lid1_2_voldoet (l : Leider) (onderCuratele : Bool) (v : Alcoholbesluit.Verleden)
+    (b : Alcoholbesluit.Art3_3_Besluit) : Bool :=
+  art8_lid1_voldoet l onderCuratele && art8_lid2_voldoet v b
+
+/-- Wie ter beschikking is gesteld, kan geen leidinggevende zijn, ook niet als de burgemeester het
+levensgedrag verder niet slecht vindt. -/
+example : art8_lid1_2_voldoet ⟨30, false⟩ false { terBeschikkingGesteld := true }
+    (.weigering ⟨2024, 2, 9⟩) = false := by decide
 
 end Wetgeving.Alcoholwet

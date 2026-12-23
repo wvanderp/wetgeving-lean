@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Europa.AVG.H02.Bewaren
+import Wetgeving.Europa.AVG.H03.Inzage
 
 /-! # Verordening (EU) 2016/679, Algemene verordening gegevensbescherming -/
 

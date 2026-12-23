@@ -1,5 +1,8 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Inschrijving
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Begrippen
+import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
+import Wetgeving.Europa.AVG.H03.Inzage
 
 /-!
 # Wet BRP, hoofdstuk 2, afdeling 1, § 5 en § 6: verplichtingen en rechten van de burger
@@ -308,8 +311,9 @@ def art2_50_meldplichtigVerblijf (p : Perioden) (onbepaaldeTijd : Bool) (nachten
 Wet op de identificatieplicht); ouders en curatoren laten de vertegenwoordigde zo nodig
 verschijnen (lid 2). -/
 @[artikel "2.52"]
-def art2_52_identificatie (inPersoon gevraagd documentOvergelegd : Bool) : Bool :=
-  !(inPersoon && gevraagd) || documentOvergelegd
+def art2_52_identificatie (inPersoon gevraagd : Bool)
+    (overgelegd : Option WetOpDeIdentificatieplicht.Document) : Bool :=
+  !(inPersoon && gevraagd) || overgelegd.any WetOpDeIdentificatieplicht.art1_identiteitsbewijs
 
 /-! ## § 6. Art. 2.53–2.61: de rechten van de burger -/
 
@@ -355,6 +359,14 @@ def art2_54_uiterlijk (inschrijving : Dag) : Dag := inschrijving + weken 4
 @[artikel "2.55", artikel "2.56", artikel "2.56a", artikel "2.57", artikel "2.58", artikel "2.58a", artikel "2.59"]
 def art2_55_59_termijn : Art2_53_Verzoek → Nat
   | _ => weken 4
+
+/-- Art. 2.55 lid 1 en 4 met art. 15 AVG: het college heeft op tijd en volledig aan het verzoek om inzage
+voldaan, na een deugdelijke vaststelling van de identiteit van de verzoeker. -/
+@[artikel "2.55"]
+def art2_55_inzageVoldaan (verzoek antwoordOp : Dag) (v : AVG.Art15_Verwerking)
+    (a : AVG.Art15_Antwoord) (identiteitVastgesteld : Bool) : Bool :=
+  identiteitVastgesteld && decide (antwoordOp ≤ verzoek + art2_55_59_termijn .inzage) &&
+    AVG.art15_voldaan v a
 
 /-- Art. 2.58 lid 3: de termijn voor rectificatie, na `n` verlengingen van acht weken. Verlenging
 mag alleen als het verzoek de burgerlijke staat of de nationaliteit betreft. -/
@@ -434,9 +446,15 @@ inductive Art2_60_Beslissing where
   | verzoekGeweigerd
   deriving DecidableEq, Repr
 
-/-- Art. 2.60: elke beslissing in de lijst geldt als besluit in de zin van de Awb. -/
+/-- Art. 2.60: elke beslissing in de lijst geldt als besluit in de zin van de Awb. Een andere beslissing
+(`none`) is alleen een besluit als zij zelf aan art. 1:3 Awb voldoet. -/
 @[artikel "2.60"]
-def art2_60_besluitAwb (_ : Art2_60_Beslissing) : Bool := true
+def art2_60_besluitAwb (b : Option Art2_60_Beslissing) (f : Awb.Besluitfeiten) : Prop :=
+  b.isSome = true ∨ Awb.art1_3_besluit f
+
+/-- Een beslissing uit de lijst is een besluit, ook als zij niet op rechtsgevolg is gericht. -/
+theorem art2_60_gelijkgesteld (b : Art2_60_Beslissing) (f : Awb.Besluitfeiten) :
+    art2_60_besluitAwb (some b) f := .inl rfl
 
 /-- Art. 2.60 onder f: de aantekeningen die als besluit gelden. -/
 @[artikel "2.60"]
@@ -522,14 +540,5 @@ def art2_59_uiterlijk (verzoek : Dag) (bijAangifte : Bool) : Dag :=
 op het recht van art. 2.59. -/
 @[artikel "2.59"]
 def art2_59_gewezenBijAangifte : Bool := true
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist WetOpDeIdentificatieplicht art "1" voor art2_52_identificatie
-  omdat "welk document moet worden overgelegd"
-vereist AVG art "15" voor art2_55_59_termijn
-  omdat "art. 2.55 lid 1: het recht van inzage"
-vereist AlgemeneWetBestuursrecht art "1:3" voor art2_60_besluitAwb
-  omdat "gelijkgesteld met een besluit"
 
 end Wetgeving.WetBasisregistratiePersonen

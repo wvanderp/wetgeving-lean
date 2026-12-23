@@ -1,6 +1,7 @@
 import Basis.Looptijd
 import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
+import Wetgeving.Rijk.RegelingDomeinlijstenBoa.H01.Domeinen
 
 /-!
 # Aanwijzing van toezichthouders voor de APV Nissewaard (APV 6:2 lid 2)
@@ -38,9 +39,8 @@ def Groep.looptijd : Groep → Looptijd
   | .onbezoldigdTeamVTH => ⟨⟨2021, 5, 21⟩, none⟩
   | .medewerkerROBT => ⟨⟨2023, 3, 2⟩, none⟩
 
-/-- De regelingen waarop de besluiten toezicht opdragen, voor zover zij die bij naam noemen.
-Het ROBT-besluit verwijst ook naar heel Domein I van de Regeling domeinlijsten; dat is hier niet
-uitgeschreven. -/
+/-- De regelingen waarop de besluiten toezicht opdragen, voor zover zij die bij naam noemen,
+en de voorschriften van Domein I van de Regeling domeinlijsten, waarnaar het ROBT-besluit verwijst. -/
 inductive Regeling where
   | apvNissewaard
   | wetOpDeKansspelen
@@ -52,6 +52,8 @@ inductive Regeling where
   | wetBasisregistratiePersonen
   | verordeningToegangWoningmarkt
   | verordeningWoonruimtebemiddeling
+  /-- Een voorschrift uit Domein I (Openbare ruimte). -/
+  | domeinI (voorschrift : RegelingDomeinlijstenBoa.DomeinI_Voorschrift)
   deriving DecidableEq, Repr
 
 /-- Het opgedragen toezicht per groep. -/
@@ -60,6 +62,7 @@ def Groep.belastMet : Groep → Regeling → Bool
   | .onbezoldigdTeamVTH, r =>
       [.wetOpDeKansspelen, .apvNissewaard, .parkeerverordening, .afvalstoffenverordening,
         .marktverordening, .winkeltijdenverordening].contains r
+  | .medewerkerROBT, .domeinI v => RegelingDomeinlijstenBoa.domeinI_omvat v
   | .medewerkerROBT, r =>
       [.wabo, .wetBasisregistratiePersonen, .afvalstoffenverordening, .apvNissewaard,
         .verordeningToegangWoningmarkt, .winkeltijdenverordening,
@@ -95,9 +98,10 @@ theorem opPeildatum : omvatApvVoorschrift .boaStaatsbosbeheer peildatum true = t
 theorem markt_alleenVTH (g : Groep) :
     g.belastMet .marktverordening = true ↔ g = .onbezoldigdTeamVTH := by cases g <;> decide
 
-/-! ## Nodig uit andere regelingen -/
-
-vereist RegelingDomeinlijstenBoa voor Groep.belastMet
-  omdat "het ROBT-besluit wijst aan voor heel Domein I"
+/-- Via Domein I ziet het ROBT ook toe op de Alcoholwet en de Winkeltijdenwet; de andere groepen niet. -/
+theorem domeinI_alleenROBT (g : Groep) :
+    (g.belastMet (.domeinI .alcoholwet) = true ↔ g = .medewerkerROBT) ∧
+    (g.belastMet (.domeinI .winkeltijdenwet) = true ↔ g = .medewerkerROBT) := by
+  cases g <;> decide
 
 end Wetgeving.ToezichthoudersNissewaard

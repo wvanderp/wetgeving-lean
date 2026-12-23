@@ -1,18 +1,18 @@
 import Basis.Regeling
 
-/-! De mappen van regelingen en bronnen, en de importlijsten die daaruit volgen. -/
+/-! De mappen van regelingen, bronnen en uitspraken, en de importlijsten die daaruit volgen. -/
 
 namespace Kaart
 
 open System
 
-/-- Een map met een `Regeling.lean` of `Bron.lean`. -/
+/-- Een map met een `Regeling.lean`, `Bron.lean` of `Uitspraak.lean`. -/
 structure Map where
   /-- Mapnaam, tegelijk de sleutel in `vereist`. -/
   sleutel : String
   /-- Pad als modulenaam: `#["Wetgeving", "Rijk", "Alcoholwet"]`. -/
   delen : Array String
-  /-- `Regeling` of `Bron`. -/
+  /-- `Regeling`, `Bron` of `Uitspraak`. -/
   hoofd : String
   /-- Modules in de map, zonder de hoofdmodule. -/
   modules : Array String
@@ -21,7 +21,10 @@ structure Map where
 def Map.pad (m : Map) : FilePath := "/".intercalate m.delen.toList
 def Map.module (m : Map) : String := ".".intercalate (m.delen.push m.hoofd).toList
 def Map.laag (m : Map) : String :=
-  if m.hoofd == "Bron" then "Bronnen" else m.delen.getD 1 ""
+  match m.hoofd with | "Bron" => "Bronnen" | "Uitspraak" => "Rechtspraak" | _ => m.delen.getD 1 ""
+
+/-- De namen van het hoofdbestand in een map. -/
+def hoofden : List String := ["Regeling", "Bron", "Uitspraak"]
 
 /-- Alle `.lean`-modules onder `dir`, met `pre` als modulevoorvoegsel. -/
 partial def modulesOnder (dir : FilePath) (pre : String) : IO (Array String) := do
@@ -32,7 +35,7 @@ partial def modulesOnder (dir : FilePath) (pre : String) : IO (Array String) := 
   return r.qsort (· < ·)
 
 partial def zoekMappen (dir : FilePath) (delen : Array String) : IO (Array Map) := do
-  for hoofd in ["Regeling", "Bron"] do
+  for hoofd in hoofden do
     if ← (dir / s!"{hoofd}.lean").pathExists then
       let pre := ".".intercalate delen.toList
       let ms := (← modulesOnder dir pre).filter (· != s!"{pre}.{hoofd}")
@@ -43,12 +46,13 @@ partial def zoekMappen (dir : FilePath) (delen : Array String) : IO (Array Map) 
   return r
 
 def alleMappen : IO (Array Map) := do
-  let r := (← zoekMappen "Wetgeving" #["Wetgeving"]) ++ (← zoekMappen "Bronnen" #["Bronnen"])
+  let r := (← zoekMappen "Wetgeving" #["Wetgeving"]) ++ (← zoekMappen "Bronnen" #["Bronnen"]) ++
+    (← zoekMappen "Rechtspraak" #["Rechtspraak"])
   return r.qsort (·.module < ·.module)
 
-/-- `.lean`-bestanden die in geen enkele map van een regeling of bron staan. -/
+/-- `.lean`-bestanden die in geen enkele map van een regeling, bron of uitspraak staan. -/
 partial def losseBestanden (dir : FilePath) : IO (Array String) := do
-  if (← (dir / "Regeling.lean").pathExists) || (← (dir / "Bron.lean").pathExists) then return #[]
+  if ← hoofden.anyM fun h => (dir / s!"{h}.lean").pathExists then return #[]
   let mut r := #[]
   for e in ← dir.readDir do
     if ← e.path.isDir then r := r ++ (← losseBestanden e.path)

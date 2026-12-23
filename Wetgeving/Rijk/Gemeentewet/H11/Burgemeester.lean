@@ -1,6 +1,7 @@
 import Basis.Verwijzing
 import Basis.Tijd
 import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
 
 /-!
 # Gemeentewet, hoofdstuk XI: de bevoegdheid van de burgemeester (art. 172, 174, 174a, 175, 177)
@@ -227,6 +228,26 @@ def art174a_lid4_begunstigingstermijnVereist (spoedeisendEnVoorafgaandNietMogeli
     Bool :=
   !spoedeisendEnVoorafgaandNietMogelijk
 
+/-- Art. 174a lid 5 met art. 5:25 Awb: de kosten van de sluiting die de overtreder verschuldigd is, in euro.
+De burgemeester kan ze invorderen bij dwangbevel. De last van art. 5:25 lid 2 Awb is hier het
+sluitingsbesluit. -/
+@[artikel "174a" 5]
+def Art174a_Besluit.verhaalbareKosten (b : Art174a_Besluit) (werkelijk vermeld redelijkTenLaste : Nat) :
+    Nat :=
+  if b.rechtmatig then Awb.art5_25_verhaalbaar werkelijk vermeld redelijkTenLaste else 0
+
+/-- Art. 174a lid 5 met art. 5:27 lid 3 en 4 Awb: om te sluiten mag deze plaats worden betreden. -/
+@[artikel "174a" 5]
+def Art174a_Besluit.magBetreden (b : Art174a_Besluit) (betrokkenBijOvertreding spoed : Bool)
+    (urenNaAanzegging : Option Nat) : Bool :=
+  b.rechtmatig && Awb.art5_27_lid3_magBetreden betrokkenBijOvertreding spoed urenNaAanzegging
+
+/-- Art. 174a lid 5 met art. 5:28 Awb: de burgemeester mag de gesloten woning, het lokaal of het erf
+verzegelen. -/
+@[artikel "174a" 5]
+def Art174a_Besluit.magVerzegelen (b : Art174a_Besluit) (o : Awb.Art5_28_Object) : Bool :=
+  Awb.art5_28_magVerzegelen b.rechtmatig o
+
 /-! ## Art. 175: noodbevel -/
 
 /-- De omstandigheden van art. 175 lid 1. Ook art. 154a lid 2 onder a verwijst ernaar. -/
@@ -294,17 +315,5 @@ een verordening wel. -/
 example : art177_machtigingMogelijk .art172 true = false ∧
     art177_machtigingMogelijk .overig true = true ∧
     art177_machtigingMogelijk .overig false = false := by decide
-
-/-! Art. 174a lid 5 (Awb 5:25–5:28 van overeenkomstige toepassing, invordering van kosten
-bij dwangbevel) wacht op de uitwerking van Awb hoofdstuk 5. -/
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist AlgemeneWetBestuursrecht art "5:25" voor Art174a_Besluit.rechtmatig
-  omdat "lid 5: kosten van de bestuursdwang"
-vereist AlgemeneWetBestuursrecht art "5:27" voor Art174a_Besluit.rechtmatig
-  omdat "lid 5: kosten van de bestuursdwang"
-vereist AlgemeneWetBestuursrecht art "5:28" voor Art174a_Besluit.rechtmatig
-  omdat "lid 5: kosten van de bestuursdwang"
 
 end Wetgeving.Gemeentewet

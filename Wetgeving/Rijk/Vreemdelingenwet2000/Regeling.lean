@@ -1,5 +1,7 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Vreemdelingenwet2000.H01a.Mvv
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
+import Wetgeving.Rijk.Vreemdelingenwet2000.H07.Rechtsmiddelen
 import Wetgeving.Rijk.Vreemdelingenwet2000.H08.Strafbepaling
 
 /-! # Vreemdelingenwet 2000 -/

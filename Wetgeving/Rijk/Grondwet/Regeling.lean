@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Grondwet.H01.Grondrechten
+import Wetgeving.Rijk.Grondwet.H06.Rechtspraak
 
 /-! # Grondwet -/
 

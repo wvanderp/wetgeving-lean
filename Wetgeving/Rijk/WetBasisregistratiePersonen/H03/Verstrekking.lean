@@ -295,10 +295,12 @@ theorem art3_17_art1_14 (g : Verstrekkingsgrond) (h : art1_14_bijdrageplichtig g
     art3_17_kosteloos g false = true := by
   cases g <;> simp_all [art1_14_bijdrageplichtig, art3_17_kosteloos]
 
-/-- Art. 3.18 en 3.24: een beslissing over verstrekking of over een verzoek van de burger geldt
-als besluit in de zin van de Awb. -/
+/-- Art. 3.18: een beslissing op grond van afdeling 1 over het verstrekken van gegevens of het ter beschikking
+stellen van informatie (`overVerstrekking`) geldt als besluit in de zin van de Awb; een andere beslissing
+alleen als zij aan art. 1:3 Awb voldoet. -/
 @[artikel "3.18"]
-def art3_18_besluitAwb : Bool := true
+def art3_18_besluitAwb (overVerstrekking : Bool) (f : Awb.Besluitfeiten) : Prop :=
+  overVerstrekking = true ∨ Awb.art1_3_besluit f
 
 /-! ## Afdeling 2: de rechten van de burger -/
 
@@ -426,16 +428,10 @@ def art3_20_grondslag (ingezetene : Bool) : List String :=
 @[artikel "3.20a"]
 def art3_20a_avgArt18VanToepassing : Bool := false
 
-/-- Art. 3.24: een beslissing op een verzoek van afdeling 2 geldt als besluit in de zin van de
-Awb. -/
+/-- Art. 3.24: een beslissing op een verzoek van afdeling 2 geldt als besluit in de zin van de Awb; een andere
+beslissing (`none`) alleen als zij aan art. 1:3 Awb voldoet. -/
 @[artikel "3.24"]
-def art3_24_besluitAwb (_ : Art3_19_Verzoek) : Bool := true
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist AlgemeneWetBestuursrecht art "1:3" voor art3_18_besluitAwb
-  omdat "gelijkgesteld met een besluit"
-vereist AlgemeneWetBestuursrecht art "1:3" voor art3_24_besluitAwb
-  omdat "gelijkgesteld met een besluit"
+def art3_24_besluitAwb (v : Option Art3_19_Verzoek) (f : Awb.Besluitfeiten) : Prop :=
+  v.isSome = true ∨ Awb.art1_3_besluit f
 
 end Wetgeving.WetBasisregistratiePersonen

@@ -249,9 +249,11 @@ mogen alleen worden geheven voor handelingen die niet kosteloos moeten zijn. -/
 def art2_79_rechtenToegestaan (kosteloosVoorgeschreven : Bool) : Bool := !kosteloosVoorgeschreven
 
 /-- Art. 2.80: op verzoek van Onze Minister is de betrokkene verplicht een identiteitsdocument
-over te leggen. -/
+over te leggen (art. 1 Wet op de identificatieplicht). De plicht is nageleefd. -/
 @[artikel "2.80"]
-def art2_80_documentplicht (verzocht : Bool) : Bool := verzocht
+def art2_80_documentplicht (verzocht : Bool)
+    (overgelegd : Option WetOpDeIdentificatieplicht.Document) : Bool :=
+  !verzocht || overgelegd.any WetOpDeIdentificatieplicht.art1_identiteitsbewijs
 
 /-- Art. 2.81 lid 3: de bepalingen over de rechten van de burger die voor niet-ingezetenen van
 overeenkomstige toepassing zijn, met Onze Minister in plaats van het college. -/
@@ -320,10 +322,5 @@ def art2_76_aantekeningMogelijk (a : Aantekening) (g : Art2_69_AlgemeenGegeven) 
 gedaan. -/
 @[artikel "2.77"]
 def art2_77_regelgever : Orgaan := .kroon
-
-/-! ## Nodig uit andere regelingen -/
-
-vereist WetOpDeIdentificatieplicht art "1" voor art2_80_documentplicht
-  omdat "welk document moet worden getoond"
 
 end Wetgeving.WetBasisregistratiePersonen

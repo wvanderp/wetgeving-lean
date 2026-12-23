@@ -2,7 +2,7 @@
 
 Gebruik:  python3 -I tools/bron_bwb.py [--datum JJJJ-MM-DD] [Sleutel ...]
 
-Voor elke regeling met een BWBR-nummer in Regeling.lean (standaard: alle) schrijft het script
+Voor elke regeling met een BWBR- of BWBV-nummer (verdrag) in Regeling.lean (standaard: alle) schrijft het script
 `bron/artikelen.txt`: één nummer per regel, zonder de vervallen artikelen. Regels die met `+`
 beginnen blijven staan (zie Kaart/Bestanden.lean). Zonder --datum geldt de `toestand` uit
 Regeling.lean, en anders de peildatum 9 februari 2024.
@@ -95,12 +95,12 @@ def main():
     a = p.parse_args()
     werk = {}
     for r in sorted(pathlib.Path("Wetgeving").rglob("Regeling.lean")):
-        ids = re.findall(r'"(BWBR\d+)"', r.read_text())
+        ids = re.findall(r'"(BWB[RV]\d+)"', r.read_text())
         if ids and (not a.sleutels or r.parent.name in a.sleutels):
             t = re.search(r'toestand := some "([\d-]+)"', r.read_text())
             werk[r.parent] = ids, a.datum or (t[1] if t and len(ids) == 1 else "2024-02-09")
     for s in set(a.sleutels) - {m.name for m in werk}:
-        print(f"{s}: geen map met een BWBR-nummer", file=sys.stderr)
+        print(f"{s}: geen map met een BWBR- of BWBV-nummer", file=sys.stderr)
     mis = 0
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
         taken = {ex.submit(verwerk, m, i, d): m for m, (i, d) in werk.items()}

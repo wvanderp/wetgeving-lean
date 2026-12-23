@@ -44,7 +44,7 @@ def besluit151b (striktNoodzakelijk : Bool) : Gemeentewet.Art151b_Aanwijzing whe
   verleendBijVerordening := true
   verstoringDoorWapens := true
   ernstigeVrees := true
-  overlegOfficier := true
+  overleg := [.burgemeester, .officierVanJustitie, .hoofdTerritoriaalOnderdeel]
   striktNoodzakelijk := striktNoodzakelijk
   opSchriftMetGebiedEnDuur := true
   van := art3_looptijd.van.nr

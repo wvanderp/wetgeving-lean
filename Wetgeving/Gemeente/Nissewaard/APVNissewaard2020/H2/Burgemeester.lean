@@ -356,39 +356,33 @@ def art2_79_lid1_overtreding (s : Art2_79_Situatie) : Bool :=
 theorem art2_79_lid2_burgemeester :
     Bestuursorgaan.vanGemeentewet Gemeentewet.art151d_lid2_orgaan = .burgemeester := rfl
 
-/-- Een aanwezigheidsverbod (lid 3): de duur in dagen en of het wegens ernstige vrees is verlengd. -/
-@[artikel "2:79"]
-structure Art2_79_Verbod where
-  dagen : Nat
-  verlengdWegensErnstigeVrees : Bool := false
-  deriving DecidableEq, Repr
-
-/-- APV 2:79 lid 3 noemt geen duur; art. 151d lid 3 Gemeentewet wel: tien dagen, te verlengen tot ten
-hoogste vier weken. -/
+/-- APV 2:79 lid 3 noemt geen duur en geen andere eisen; art. 151d lid 3 Gemeentewet wel: tien dagen, te
+verlengen tot ten hoogste vier weken, alleen aan een meerderjarige en met vermelding van plaats, duur en
+feiten. -/
 @[artikel "2:79" 3]
-def art2_79_lid3_duurToegestaan (v : Art2_79_Verbod) : Bool :=
-  Gemeentewet.art151d_lid3_looptijdToegestaan v.dagen v.verlengdWegensErnstigeVrees
+def art2_79_lid3_verbodToegestaan (v : Gemeentewet.Art151d_Verbod) : Bool := v.toegestaan
 
 /-- APV 2:79 leden 1–4: de burgemeester kan de last opleggen. De zorgplicht is geschonden, de instrumenten uit
 de aanpak woonoverlast hielpen niet (lid 2), de hinder komt uit een bron van lid 4, het kan niet op een
 andere geschikte wijze (art. 151d lid 2 Gemeentewet), de last voldoet aan titel 5.3 Awb en een
-aanwezigheidsverbod duurt niet te lang. -/
+aanwezigheidsverbod voldoet aan art. 151d lid 3 Gemeentewet. -/
 @[artikel "2:79"]
 def art2_79_kanLastOpleggen (s : Art2_79_Situatie) (d : AanpakWoonoverlastNissewaard.Dossier)
-    (l : Awb.Last) (verbod : Option Art2_79_Verbod := none) : Bool :=
+    (l : Awb.Last) (verbod : Option Gemeentewet.Art151d_Verbod := none) : Bool :=
   let volgtVerordening :=
     AanpakWoonoverlastNissewaard.par3_instrumentenZonderResultaat d && !s.bronnen.isEmpty
   Gemeentewet.art151d_lid2_lastToegestaan (art2_79_lid1_overtreding s) d.geenAnderePassendeWijze
       volgtVerordening &&
     Awb.last_voldoet true { l with overtreding := art2_79_lid1_overtreding s } &&
-    verbod.all art2_79_lid3_duurToegestaan
+    verbod.all art2_79_lid3_verbodToegestaan
 
 /-- Een aanwezigheidsverbod duurt nooit langer dan 28 dagen. -/
 theorem art2_79_lid3_hoogstens28 (s : Art2_79_Situatie) (d : AanpakWoonoverlastNissewaard.Dossier)
-    (l : Awb.Last) (v : Art2_79_Verbod) (h : art2_79_kanLastOpleggen s d l (some v) = true) :
+    (l : Awb.Last) (v : Gemeentewet.Art151d_Verbod) (h : art2_79_kanLastOpleggen s d l (some v) = true) :
     v.dagen ≤ 28 := by
-  simp only [art2_79_kanLastOpleggen, Bool.and_eq_true, Option.all_some] at h
-  exact Gemeentewet.art151d_lid3_hoogstens28 _ _ h.2
+  simp only [art2_79_kanLastOpleggen, Bool.and_eq_true, Option.all_some, art2_79_lid3_verbodToegestaan,
+    Gemeentewet.Art151d_Verbod.toegestaan] at h
+  exact Gemeentewet.art151d_lid3_hoogstens28 _ _ h.2.1.1
 
 /-- APV 2:79 lid 5: er zijn op dag `op` beleidsregels van de burgemeester. -/
 @[artikel "2:79" 5]
@@ -401,7 +395,7 @@ example : art2_79_lid5_nageleefd peildatum = true ∧ art2_79_lid5_nageleefd ⟨
 
 /-- Aanhoudende geluidsoverlast na een waarschuwing: de burgemeester kan een last onder dwangsom opleggen,
 of een aanwezigheidsverbod van tien dagen. Zonder eerdere instrumenten, bij een hinderbron buiten de lijst van
-lid 4 of met een verbod van dertig dagen kan het niet. -/
+lid 4, met een verbod van dertig dagen of met een verbod voor een zeventienjarige kan het niet. -/
 example :
     let s : Art2_79_Situatie :=
       { betrokkene := { bewoontFeitelijk := true }, plek := .woonruimte, ernstig := true,
@@ -412,9 +406,11 @@ example :
         begunstigingstermijn := some 7, dwangsom := some .perOvertreding, bedrag := 500,
         maximum := some 5000 }
     let bd : Awb.Last := { dw with soort := .bestuursdwang }
+    let verbod : Gemeentewet.Art151d_Verbod := { opgelegd := peildatum, geboren := ⟨1980, 5, 1⟩ }
     art2_79_kanLastOpleggen s d dw = true ∧
-    art2_79_kanLastOpleggen s d bd (some ⟨10, false⟩) = true ∧
-    art2_79_kanLastOpleggen s d bd (some ⟨30, true⟩) = false ∧
+    art2_79_kanLastOpleggen s d bd (some verbod) = true ∧
+    art2_79_kanLastOpleggen s d bd (some { verbod with dagen := 30, verlengdWegensErnstigeVrees := true }) = false ∧
+    art2_79_kanLastOpleggen s d bd (some { verbod with geboren := ⟨2006, 5, 1⟩ }) = false ∧
     art2_79_kanLastOpleggen s { d with ingezet := [] } dw = false ∧
     art2_79_kanLastOpleggen { s with bronnen := [] } d dw = false ∧
     art2_79_kanLastOpleggen { s with plek := .elders } d dw = false := by

@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.H01.Wapens
 import Wetgeving.Rijk.WetWapensEnMunitie.H06.Verboden
+import Wetgeving.Rijk.WetWapensEnMunitie.H11a.Opsporing
 
 /-! # Wet wapens en munitie -/
 

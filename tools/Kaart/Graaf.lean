@@ -57,7 +57,7 @@ structure Kaart where
   /-- Kanten tussen artikelen; het doel heeft geen artikel als de gebruikte declaratie er geen heeft. -/
   artikelkanten : Kanten
   eisen : Array Eis
-  /-- Imports van een hogere laag naar de gemeente. -/
+  /-- Imports die niet mogen: van een hogere laag naar de gemeente, of van een regeling naar een uitspraak. -/
   omgekeerd : Array (String × String)
   deriving Inhabited
 
@@ -67,7 +67,7 @@ def voegToe (k : Kanten) (a b : Plek) : Kanten :=
 unsafe def laad (mappen : Array Map) : IO Kaart := do
   enableInitializersExecution
   initSearchPath (← findSysroot) [".lake/build/lib/lean"]
-  let env ← try importModules (#[{ module := `Wetgeving }] ++ (mappen.filter (·.hoofd == "Bron")).map fun m => { module := m.module.toName }) {} (loadExts := true)
+  let env ← try importModules (#[{ module := `Wetgeving }] ++ (mappen.filter (·.hoofd != "Regeling")).map fun m => { module := m.module.toName }) {} (loadExts := true)
     catch e => throw <| IO.userError s!"{e}\nBouw eerst het project: lake build"
   -- module → regeling
   let mut eigenaar : Array (Option String) := Array.replicate env.header.moduleNames.size none
@@ -84,7 +84,7 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
   let mut gegevens := {}
   for m in mappen do
     let c := (env.header.moduleNames.findIdx? (·.toString == m.module)).bind fun i =>
-      env.header.moduleData[i]!.constNames.find? fun c => c.getString! == "regeling"
+      env.header.moduleData[i]!.constNames.find? fun c => c.getString! == "regeling" || c.getString! == "uitspraak"
     if let some c := c then
       match env.evalConstCheck Regelingsgegevens {} ``Regelingsgegevens c with
       | .ok g => gegevens := gegevens.insert m.sleutel g
@@ -175,13 +175,14 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
       eisen := eisen.push {
         v, van, vanArtikelen := (tagsVan v.door).map (·.artikel)
         status := if raak then .gekoppeld else if bestaat then .beschikbaar else .open_ }
-  -- een hogere laag mag niet op een lagere steunen
+  -- een hogere laag mag niet op een lagere steunen, en geen regeling op een uitspraak
   let mut omgekeerd := #[]
   for h : i in [0:env.header.moduleData.size] do
     let some s := eigenaar[i]! | continue
-    if laagVan.getD s "" == "Gemeente" then continue
+    let laag := laagVan.getD s ""
     for imp in env.header.moduleData[i].imports do
-      if (`Wetgeving.Gemeente).isPrefixOf imp.module then
+      if (!["Gemeente", "Rechtspraak"].contains laag && (`Wetgeving.Gemeente).isPrefixOf imp.module) ||
+          (laag != "Rechtspraak" && (`Rechtspraak).isPrefixOf imp.module) then
         omgekeerd := omgekeerd.push (env.header.moduleNames[i]!.toString, imp.module.toString)
   return { mappen, gegevens, lijsten, artikelen, onbekend, regelingen, artikelkanten, eisen, omgekeerd }
 

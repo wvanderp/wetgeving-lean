@@ -179,14 +179,14 @@ def dekking (k : Kaart) : Option String → IO Unit
 def controleer (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   for (p, _) in ← teSynchroniseren k.mappen do f := f.push s!"{p}: importlijst klopt niet; draai `lake exe wetgeving sync`"
-  for dir in ["Wetgeving", "Bronnen"] do
-    for l in ← losseBestanden dir do f := f.push s!"{l}: staat niet in de map van een regeling"
+  for dir in ["Wetgeving", "Bronnen", "Rechtspraak"] do
+    for l in ← losseBestanden dir do f := f.push s!"{l}: staat niet in de map van een regeling, bron of uitspraak"
   let mut namen : Std.HashSet String := {}
   for m in k.mappen do
     if namen.contains m.sleutel then f := f.push s!"{m.sleutel}: deze mapnaam komt twee keer voor"
     namen := namen.insert m.sleutel
     unless ← (m.pad / "README.md").pathExists do f := f.push s!"{m.pad}: README.md ontbreekt"
-    unless k.gegevens.contains m.sleutel do f := f.push s!"{m.module}: `def regeling` ontbreekt"
+    unless k.gegevens.contains m.sleutel do f := f.push s!"{m.module}: `def {if m.hoofd == "Uitspraak" then "uitspraak" else "regeling"}` ontbreekt"
     if m.modules.isEmpty && !k.eisen.any (·.v.regeling == m.sleutel) then
       f := f.push s!"{m.sleutel}: geen regels in Lean en geen enkele `vereist` vraagt erom"
   for (d, p) in k.onbekend do f := f.push s!"{d}: artikel {p.artikel.getD ""} staat niet in {p.sleutel}/bron/artikelen.txt"
@@ -197,14 +197,14 @@ def controleer (k : Kaart) : IO (Array String) := do
       unless (k.lijsten.getD e.v.regeling {}).kent p.artikel do
         f := f.push s!"{e.v.door}: vereist {e.doel.toont}, maar dat artikel bestaat niet"
     if e.van == e.v.regeling then f := f.push s!"{e.v.door}: `vereist` is voor een andere regeling"
-  for (a, b) in k.omgekeerd do f := f.push s!"{a}: importeert {b}, maar een hogere regeling mag niet op een gemeentelijke steunen"
+  for (a, b) in k.omgekeerd do f := f.push s!"{a}: importeert {b}, maar een {if b.startsWith "Rechtspraak" then "regeling mag niet op een uitspraak" else "hogere regeling mag niet op een gemeentelijke"} steunen"
   return f
 
 def nieuw (pad naam : String) (id : Option String) : IO Unit := do
   let delen := #["Wetgeving"] ++ (pad.splitOn "/").toArray
   let m : Map := ⟨delen.back!, delen, "Regeling", #[]⟩
-  unless ["Rijk", "Europa", "Provincie", "Waterschap", "Gemeente"].contains m.laag && delen.size > 2 do
-    fout "Geef <laag>/<Sleutel>, met als laag Rijk, Europa, Provincie, Waterschap of Gemeente."
+  unless ["Rijk", "Internationaal", "Europa", "Provincie", "Waterschap", "Gemeente"].contains m.laag && delen.size > 2 do
+    fout "Geef <laag>/<Sleutel>, met als laag Rijk, Internationaal, Europa, Provincie, Waterschap of Gemeente."
   if ← m.pad.pathExists then fout s!"{m.pad} bestaat al."
   if (← alleMappen).any (·.sleutel == m.sleutel) then fout s!"De sleutel {m.sleutel} bestaat al."
   IO.FS.createDirAll m.pad
@@ -217,7 +217,7 @@ namespace Wetgeving.{m.sleutel}
 
 def regeling : Regelingsgegevens where
   naam := \"{naam}\"
-  soort := .{if m.laag == "Rijk" then "wet" else if m.laag == "Europa" then "euVerordening" else "verordening"}{idRegel}
+  soort := .{if m.laag == "Rijk" then "wet" else if m.laag == "Europa" then "euVerordening" else if m.laag == "Internationaal" then "verdrag" else "verordening"}{idRegel}
 
 end Wetgeving.{m.sleutel}
 "

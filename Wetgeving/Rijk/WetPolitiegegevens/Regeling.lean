@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetPolitiegegevens.H02.DagelijksePolitietaak
 
 /-! # Wet politiegegevens -/
 

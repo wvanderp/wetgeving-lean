@@ -38,6 +38,9 @@
 7. **Een hogere regeling steunt niet op een gemeentelijke.** Wat een wet voor één verordening betekent, staat
    bij die verordening, zoals in `Samenloop/` van de APV Nissewaard.
 
+8. **Een regeling steunt niet op een uitspraak.** Uitspraken staan in `Rechtspraak/` en gebruiken de wet, niet andersom.
+   Zie [Rechtspraak/README.md](Rechtspraak/README.md) voor de werkwijze.
+
 ## `vereist`
 
 ```lean

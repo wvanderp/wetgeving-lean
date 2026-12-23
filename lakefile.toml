@@ -1,6 +1,6 @@
 name = "wetgeving-lean"
 version = "0.1.0"
-defaultTargets = ["Basis", "Bronnen", "Wetgeving"]
+defaultTargets = ["Basis", "Bronnen", "Wetgeving", "Rechtspraak"]
 
 [[lean_lib]]
 name = "Basis"
@@ -13,6 +13,10 @@ globs = ["Bronnen.+"]
 [[lean_lib]]
 name = "Wetgeving"
 globs = ["Wetgeving", "Wetgeving.+"]
+
+[[lean_lib]]
+name = "Rechtspraak"
+globs = ["Rechtspraak.+"]
 
 [[lean_lib]]
 name = "Kaart"

@@ -1,9 +1,14 @@
 import Basis.Regeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BeedigdeVerklaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.CurateleEnGezag
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Naamgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtsvorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 
 /-! # Burgerlijk Wetboek -/

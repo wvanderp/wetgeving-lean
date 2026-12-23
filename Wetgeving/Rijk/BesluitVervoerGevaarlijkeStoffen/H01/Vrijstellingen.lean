@@ -1,6 +1,7 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.H01.Reikwijdte
 import Wetgeving.Rijk.Vuurwerkbesluit.H01.Begrippen
+import Wetgeving.Rijk.RegelingVervoerOverLandGevaarlijkeStoffen.H01.Vervoer
 
 /-!
 # Besluit vervoer gevaarlijke stoffen, art. 4: toegestane handelingen
@@ -50,9 +51,25 @@ theorem art4_carbidschieten (h : Bool) :
     art4_lid1_toegestaan (.g_huishoudelijk false false h) = false := by
   simp [art4_lid1_toegestaan]
 
-/-! ## Nodig uit andere regelingen -/
+/-- Art. 4 naast de gewone regels: de handeling is toegestaan. De vrijstelling van art. 4 geldt (`grond`), of
+de Regeling vervoer over land van gevaarlijke stoffen verbiedt de handeling niet. -/
+@[artikel "4"]
+def art4_handelingToegestaan (grond : Option Art4_Grond) (deugdelijkVerpakt behoedzaam : Bool)
+    (v : Vervoer) (a : Aanwijzing) (t : RegelingVervoerOverLandGevaarlijkeStoffen.Transport)
+    (overigeVoorschriften : Bool) : Bool :=
+  grond.any (art4_lid4_toegestaan · deugdelijkVerpakt behoedzaam) ||
+    !RegelingVervoerOverLandGevaarlijkeStoffen.art3_verboden v a t overigeVoorschriften
 
-vereist RegelingVervoerOverLandGevaarlijkeStoffen voor art4_lid4_toegestaan
-  omdat "welke stoffen zijn aangewezen en welke eisen anders gelden"
+/-- Wie carbid voor eigen huishoudelijk gebruik goed verpakt in de auto vervoert, hoeft niet aan de
+voorschriften van het ADR te voldoen. Is het carbid voor carbidschieten, dan wel. -/
+example :
+    let v : Vervoer :=
+      { stof := carbid, handeling := .vervoeren, middel := .motorvoertuigVierWielen 180 }
+    art4_handelingToegestaan (some (.g_huishoudelijk false true true)) true true v .voorwaardelijk
+      { zicht := 1000 } false = true ∧
+    art4_handelingToegestaan (some (.g_huishoudelijk false false true)) true true v .voorwaardelijk
+      { zicht := 1000 } false = false ∧
+    art4_handelingToegestaan none true true v .voorwaardelijk { zicht := 1000 } true = true := by
+  decide
 
 end Wetgeving.BesluitVervoerGevaarlijkeStoffen
