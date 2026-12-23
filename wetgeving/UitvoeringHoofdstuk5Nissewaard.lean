@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.UitvoeringHoofdstuk5Nissewaard.H01.Onderzoek
 
 /-!
 # Uitvoeringsbesluiten bij APV-hoofdstuk 5

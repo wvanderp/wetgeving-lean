@@ -1,9 +1,13 @@
 # Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3
 
+[Brondocument](https://lokaleregelgeving.overheid.nl/CVDR639813/8)
+
 ## Hoofdstuk 3
 
-Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
+Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024.
 
-[Delegatiegrondslagen in APV CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8)
-
-- [ ] APV 3:2a (nadere regels), 3:3 lid 2 (selectiebeleid), 3:4 (concentratiebesluiten), 3:5 (maxima), 3:6 leden 1 en 4 (formulieren en aanvullende stukken), 3:12 lid 1 (afwijkende vergunningvoorschriften), 3:17 lid 2 d (aangewezen instellingen), en 3:2 en 3:20 via 6:2 (toezichthouders). Zoek per grondslag het besluit, zijn geldingsperiode en de relevante bepalingen; de APV noemt geen besluitnummer. Onderzoek ook eventueel mandaat bij 3:2.
+- [x] Per grondslag de vindstatus op 9 februari 2024 in `H01/Onderzoek.lean` (`grondslagen`).
+- [x] Gevonden: het [Mandaatbesluit gemeente Nissewaard 2021, CVDR655428/6](https://lokaleregelgeving.overheid.nl/CVDR655428/6) voor 3:2 (`mandaatApv`) en toezichthouders voor 3:2 en 3:20 via 6:2, zie `ToezichthoudersNissewaard` (`alleenMandaatEnToezichtBekend`).
+- [ ] Niet gevonden: nadere regels (3:2a), selectiebeleid (3:3 lid 2), concentratiegebieden (3:4), maxima (3:5), formulier en aanvullende stukken (3:6 leden 1 en 4), afwijkende sluitingstijden (3:12 lid 1) en aangewezen instellingen (3:17 lid 2 d). Aanvraagformulieren mogen in mandaat worden vastgesteld (art. 4 lid 1 Mandaatbesluit), wat kan verklaren dat zij niet zijn bekendgemaakt.
+- [ ] Bevinding: 3:5 verplicht het bevoegde orgaan een maximum vast te stellen (“stelt”). Zonder bekend maximum geeft `art3_5_binnenMaximum` geen uitkomst.
+- [ ] “Niet gevonden” betekent: niet in CVDR of het Gemeenteblad. Het besluit kan toch bestaan; de APV-norm houdt het als parameter.
