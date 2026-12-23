@@ -237,8 +237,8 @@ structure Markt where
   hoofdzakelijkDiensten : Bool := false
   /-- De markt van het college waar het om gaat, als die er is. -/
   collegemarkt : Option Collegemarkt := none
-  /-- Een evenement als bedoeld in art. 2:24. Invoer, omdat 2:24 en 5:22 elkaar over en weer
-  uitsluiten; `Evenementen.lean` in hoofdstuk 2 behandelt die kringverwijzing. -/
+  /-- Een evenement als bedoeld in art. 2:24. Een veld, omdat 2:24 en 5:22 elkaar over en weer
+  uitsluiten; `Markt.volgens2_24` (`H5/Evenement.lean`) vult het met de uitkomst van 2:24. -/
   isEvenement : Bool := false
 
 /-- De markt is een (jaar)markt die het college heeft ingesteld. -/
@@ -266,7 +266,7 @@ structure Verkoopactiviteit where
   fysiekeMiddelen : Bool
   /-- De markt waarop de activiteit plaatsvindt. -/
   markt : Option Markt := none
-  /-- Op een evenement als bedoeld in art. 2:24; zie `Markt.isEvenement`. -/
+  /-- Op een evenement als bedoeld in art. 2:24; `art5_17_standplaats_volgens2_24` vult het in. -/
   opEvenement : Bool := false
   bezorging : Option Bezorging := none
 
