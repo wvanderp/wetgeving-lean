@@ -2,6 +2,7 @@ import ApvNissewaard.H5.Gemeenschappelijk
 import ApvNissewaard.H1.Definities
 import wetgeving.AlgemeneTermijnenwet.H01.Kalender
 import wetgeving.ParkeerexcessenGroteVoertuigenNissewaard
+import wetgeving.RegelingVoertuigen.H01.Kampeerwagen
 import wetgeving.WetMilieubeheer.H10.Afvalstoffen
 import wetgeving.ZuidHollandseOmgevingsverordening.H03.Wegen
 
@@ -429,10 +430,15 @@ structure Art5_8_Situatie where
   locatie : Locatie
   /-- Lid 2: de weg volgens het Aanwijzingsbesluit parkeerexcessen grote voertuigen. -/
   weggedeelte : Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard.Weggedeelte
-  /-- Lid 3 onder a: gebruikt door of ten behoeve van het vervoer van invaliden. -/
+  /-- Lid 3 onder a: gebruikt door of ten behoeve van het vervoer van invaliden. Dit blijft een
+  feit: het gaat om het gebruik. Het gehandicaptenvoertuig van art. 1 RVV 1990 gaat over de
+  inrichting, en is hooguit 1,10 meter breed; een grote rolstoelbus valt daar juist buiten. -/
   invalidenvervoer : Bool := false
-  /-- Lid 3 onder c: camper, kampeerauto, caravan of kampeerwagen. -/
-  kampeervoertuig : Bool := false
+  /-- Lid 3 onder c: de kenmerken voor "kampeerwagen" (Regeling voertuigen art. 1.1). -/
+  kampeerkenmerken : Wetgeving.RegelingVoertuigen.Kampeerkenmerken := {}
+  /-- Lid 3 onder c: het is een caravan. RVV, Wvw en Regeling voertuigen omschrijven dat woord
+  niet; het blijft een feit. -/
+  caravan : Bool := false
   /-- Periode dat het voertuig onafgebroken op de weg staat (lid 3 onder c). -/
   periode : Periode
   /-- Het moment waarop de situatie beoordeeld wordt (lid 3 onder b en de aanwijzingen). -/
@@ -441,6 +447,13 @@ structure Art5_8_Situatie where
   ontheffingLid1 : Bool := false
   /-- Lid 4: ontheffing voor het verbod van lid 2. -/
   ontheffingLid2 : Bool := false
+
+/-- APV 5:8 lid 3 onder c: "campers, kampeerauto's, caravans en kampeerwagens".
+**Interpretatie:** camper, kampeerauto en kampeerwagen zijn woorden voor hetzelfde voertuig, de
+kampeerwagen van art. 1 RVV 1990 en art. 1.1 Regeling voertuigen. Een busje met alleen een matras
+telt dan niet mee. -/
+def Art5_8_Situatie.kampeervoertuig (s : Art5_8_Situatie) : Bool :=
+  s.caravan || Wetgeving.RegelingVoertuigen.art1_1_kampeerwagen s.kampeerkenmerken
 
 /-- APV 5:8 lid 3 onder b: "werkdagen van maandag tot en met vrijdag". **Interpretatie:** een
 algemeen erkende feestdag (Algemene termijnenwet art. 3 lid 1) op een doordeweekse dag is geen
@@ -545,7 +558,9 @@ theorem art5_8_lid3c_iff_niet_art5_6_lid1a (l : DagenLezing) (s : Art5_8_Situati
 2024 om 12.00 uur. -/
 def art5_8_voorbeeldCamper : Art5_8_Situatie :=
   { stand := voorbeeldAutoOpStraat, afmetingen := ⟨700, 300⟩, locatie := "Hoofdweg"
-    weggedeelte := .elders, kampeervoertuig := true
+    weggedeelte := .elders
+    kampeerkenmerken :=
+      { woongedeelte := some Wetgeving.RegelingVoertuigen.voorbeeldWoongedeelte }
     periode := ⟨0, 5 * 1440, by decide⟩, moment := .op ⟨2024, 2, 10⟩ 12 0 }
 
 /-- Twee ontheffingen nodig: een camper die langer dan drie dagen blijft staan met een
@@ -556,6 +571,14 @@ theorem art5_8_ontheffing_5_6_niet_genoeg (l : DagenLezing) :
     art5_6_overtreding l [] (art5_8_als_art5_6 art5_8_voorbeeldCamper true) = false ∧
     art5_8_overtreding l [] art5_8_voorbeeldCamper = true := by
   cases l <;> decide +kernel
+
+/-- Na twee dagen staat de camper er nog vrij; een even grote bus zonder woongedeelte niet. -/
+example :
+    let s := { art5_8_voorbeeldCamper with periode := ⟨0, 2 * 1440, by decide⟩ }
+    art5_8_overtreding .etmalen [] s = false ∧
+    art5_8_overtreding .etmalen [] { s with kampeerkenmerken := {} } = true ∧
+    art5_8_overtreding .etmalen [] { s with kampeerkenmerken := {}, caravan := true } = false := by
+  decide +kernel
 
 /-- Dezelfde camper aan de Mosterweg, of voordat het Aanwijzingsbesluit gold (3 mei 2016), is geen
 overtreding. -/
@@ -688,10 +711,9 @@ def art5_11_overtreding (s : Art5_11_Situatie) : Bool :=
 
 /-- Feiten bij APV 5:12. -/
 structure Art5_12_Situatie where
-  /-- Het vervoermiddel, voor het begrip bromfiets (1:1). -/
+  /-- Het vervoermiddel. Bromfiets volgt uit 1:1, fiets uit de Wvw-kenmerken (`Voertuig.fiets`);
+  wat een fiets is, omschrijven APV, Wvw en RVV niet. -/
   voertuig : H1.Vervoermiddel := {}
-  /-- Het is een fiets. De APV en de Wegenverkeerswet omschrijven dat woord niet. -/
-  fiets : Bool := false
   locatie : Locatie
   dag : Dag
   /-- Lid 1: onbeheerd buiten de daarvoor bestemde ruimten of plaatsen. -/
@@ -699,9 +721,10 @@ structure Art5_12_Situatie where
   /-- Periode dat de fiets of bromfiets onafgebroken staat. -/
   periode : Periode
 
-/-- Een fiets of bromfiets. -/
+/-- Een fiets of bromfiets. Een fiets met trapondersteuning (Wvw art. 1 lid 1 onder ea) is een
+fiets. -/
 def Art5_12_Situatie.fietsOfBromfiets (s : Art5_12_Situatie) : Bool :=
-  s.fiets || decide (H1.art1_1_bromfiets s.voertuig)
+  s.voertuig.rvv.wvw.fiets || decide (H1.art1_1_bromfiets s.voertuig)
 
 /-- APV 5:12 lid 1: op plaatsen die zijn aangewezen in het belang van het uiterlijk aanzien, tegen
 overlast of tegen schade aan de openbare gezondheid. -/
@@ -726,7 +749,8 @@ etmalen-lezing niet "langer dan dertig dagen", maar raakt wel 31 kalenderdagen. 
 example :
     let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["station"] }
     let s : Art5_12_Situatie :=
-      { fiets := true, locatie := "station", dag := peildatum.nr
+      { voertuig := { rvv := { wvw := { fiets := true } } }, locatie := "station"
+        dag := peildatum.nr
         onbeheerdBuitenStalling := false, periode := ⟨0, 30 * 1440, by decide⟩ }
     art5_12_lid2_overtreding .etmalen [b] s = false ∧
     art5_12_lid2_overtreding .kalenderdagen [b] s = true ∧

@@ -53,8 +53,10 @@ structure Art5_32_Situatie where
   milieubelastend : Wetgeving.BesluitActiviteitenLeefomgeving.MbaFeiten := {}
   /-- Zondagswet art. 3: de grootste afstand in meters waarop het geluid hoorbaar is. -/
   hoorbaarTotMeter : Nat := 0
-  /-- Zondagswet art. 4: een openbare vermakelijkheid (open begrip in die wet). -/
-  openbareVermakelijkheid : Bool := false
+  /-- Zondagswet art. 4: de rit of wedstrijd is een openbare vermakelijkheid in de gewone betekenis
+  (een feit: de wet omschrijft het begrip niet), met de kenmerken waarop de AMvB van art. 4 lid 4
+  haar kan uitzonderen. -/
+  vermakelijkheid : Option Wetgeving.BesluitArt4Lid4Zondagswet.Bijeenkomst := none
   /-- Zondagswet art. 4 lid 2: de looptijd van elke verordening waarin de raad deze vermakelijkheid
   ook na 13 uur verbiedt. Voor Nissewaard is er geen gevonden. -/
   verordeningenNa13 : List Wetgeving.Looptijd := []
@@ -88,7 +90,9 @@ def art5_32_lid3_zondagswet (s : Art5_32_Situatie) : Bool :=
   let t := Wetgeving.Zondagswet.Tijdstip.op s.dag s.minuut
   Wetgeving.Zondagswet.art3_voorziet { tijdstip := t, hoorbaarTotMeter := s.hoorbaarTotMeter } ||
     Wetgeving.Zondagswet.art4_voorziet
-      { tijdstip := t, openbareVermakelijkheid := s.openbareVermakelijkheid
+      { tijdstip := t
+        openbareVermakelijkheid :=
+          Wetgeving.Zondagswet.art4_lid4_openbareVermakelijkheid s.vermakelijkheid
         verbodNa13BijVerordening :=
           s.verordeningenNa13.any (·.geldtOp (Wetgeving.Kalender.datumVan s.dag)) }
 
@@ -153,14 +157,28 @@ example :
   decide +kernel
 
 /-- Een crosswedstrijd als openbare vermakelijkheid, zondagmiddag om 14.00 uur en op meer dan 200
-meter niet hoorbaar: de Zondagswet voorziet alleen als een geldende verordening haar dan verbiedt. -/
+meter niet hoorbaar: de Zondagswet voorziet alleen als een geldende verordening haar dan verbiedt.
+-/
 example :
     let s := { art5_32_voorbeeldWeiland with
       dag := peildatum.nr + 2, minuut := hm 14 0, hoorbaarTotMeter := 100
-      openbareVermakelijkheid := true }
+      vermakelijkheid := some {} }
     art5_32_lid3_zondagswet s = false ∧
     art5_32_lid3_zondagswet { s with verordeningenNa13 := [⟨⟨2020, 1, 1⟩, none⟩] } = true ∧
     art5_32_lid3_zondagswet { s with verordeningenNa13 := [⟨⟨2024, 3, 1⟩, none⟩] } = false := by
+  decide +kernel
+
+/-- Op zondagochtend voorziet de Zondagswet in de wedstrijd als vermakelijkheid. De AMvB zondert
+haar alleen uit als zij in een besloten ruimte is en de verheffing van het publiek ten doel heeft. -/
+example :
+    let s := { art5_32_voorbeeldWeiland with
+      dag := peildatum.nr + 2, minuut := hm 11 0, hoorbaarTotMeter := 100
+      vermakelijkheid := some {} }
+    art5_32_lid3_zondagswet s = true ∧
+    art5_32_lid3_zondagswet
+      { s with vermakelijkheid := some ⟨.andereOpenbareBijeenkomst, true, false⟩ } = true ∧
+    art5_32_lid3_zondagswet
+      { s with vermakelijkheid := some ⟨.andereOpenbareBijeenkomst, true, true⟩ } = false := by
   decide +kernel
 
 /-- Een aanwijzing van het college zet het verbod opzij zolang zij geldt. -/
@@ -174,16 +192,17 @@ inductive Natuurterrein where
   | toegankelijkNatuurgebied | toegankelijkPark | toegankelijkPlantsoen | recreatieterrein
   deriving DecidableEq, Repr
 
-/-- APV 5:33 leden 1 en 3. De kwalificatie van voertuig en fiets volgt het verkeersrecht. -/
+/-- APV 5:33 leden 1 en 3. De kwalificatie van het voertuig volgt het
+verkeersrecht; of het een fiets is, staat bij de Wvw-kenmerken. -/
 inductive Natuurvervoer where
-  | voertuig (v : H1.Vervoermiddel) (fiets : Bool)
+  | voertuig (v : H1.Vervoermiddel)
   | paard
 
 /-- APV 5:33 lid 1. -/
 def art5_33_lid1_vervoermiddel : Natuurvervoer → Bool
   | .paard => true
-  | .voertuig v fiets =>
-      decide (H1.art1_1_motorvoertuig v) || decide (H1.art1_1_bromfiets v) || fiets
+  | .voertuig v =>
+      decide (H1.art1_1_motorvoertuig v) || decide (H1.art1_1_bromfiets v) || v.rvv.wvw.fiets
 
 /-- APV 5:33 lid 2 onder a–c. -/
 inductive Natuurbelang where
@@ -261,7 +280,7 @@ example :
 def Natuurvervoer.geluidsbron :
     Natuurvervoer → Wetgeving.ZuidHollandseOmgevingsverordening.Geluidsbron
   | .paard => .menselijkeEnergie
-  | .voertuig v _ =>
+  | .voertuig v =>
       if Wetgeving.Wegenverkeerswet1994.art1_lid1_c_motorrijtuig v.rvv.wvw then .motorrijtuig
       else .menselijkeEnergie
 

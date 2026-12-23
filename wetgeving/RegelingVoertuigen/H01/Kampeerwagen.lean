@@ -44,7 +44,8 @@ def art1_1_kampeerwagen (k : Kampeerkenmerken) : Bool :=
 /-- Een volledig ingericht woongedeelte. -/
 def voorbeeldWoongedeelte : Woongedeelte := ⟨true, true, true, true, true⟩
 
-/-- Een busje met alleen een matras en een tafel is geen kampeerwagen; met de hele uitrusting wel. -/
+/-- Een busje met alleen een matras en een tafel is geen kampeerwagen; met alles erop en eraan
+wel. -/
 example :
     art1_1_kampeerwagen { woongedeelte := some voorbeeldWoongedeelte } = true ∧
     art1_1_kampeerwagen { woongedeelte := some { tafel := true, vasteSlaapgelegenheid := true } } =
