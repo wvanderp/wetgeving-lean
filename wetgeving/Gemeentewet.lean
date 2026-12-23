@@ -3,6 +3,7 @@ import wetgeving.Basis.Regeling
 import wetgeving.Gemeentewet.H01.Gemeentebestuur
 import wetgeving.Gemeentewet.H03.College
 import wetgeving.Gemeentewet.H08.AlgemeneBepalingen
+import wetgeving.Gemeentewet.H09.Bekendmaking2020
 import wetgeving.Gemeentewet.H09.Raad
 import wetgeving.Gemeentewet.H10.College
 import wetgeving.Gemeentewet.H11.Burgemeester

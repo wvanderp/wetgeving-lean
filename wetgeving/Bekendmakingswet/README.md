@@ -8,7 +8,7 @@
   (de [Awb](../AlgemeneWetBestuursrecht/README.md), art. 3:42, gebruikt dit).
 - [ ] Koppelen (fase 2): APV 6:6 in `ApvNissewaard/H6/Slotbepalingen.lean`.
 - Bevinding: het gemodelleerde art. 6 geldt sinds de Wet elektronische publicaties. De APV is op 28 april 2020
-  bekendgemaakt, onder de toen geldende Gemeentewet. Die oude tekst is niet uitgewerkt; de feiten van plaatsing in het
+  bekendgemaakt, onder de toen geldende Gemeentewet. Die oude tekst staat in `H09/Bekendmaking2020.lean` van de [Gemeentewet](../Gemeentewet/README.md) en geeft dezelfde dag; de feiten van plaatsing in het
   gemeenteblad en de dag zijn invoer.
 
 ## Hoofdstuk 6
