@@ -1,5 +1,7 @@
 # Waterstaatswet 1900
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 ## Hoofdstuk 5
 
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder

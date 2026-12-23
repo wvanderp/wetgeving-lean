@@ -1,5 +1,7 @@
 # Wetsvoorstel regulering prostitutie en bestrijding misstanden seksbranche
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 ## Hoofdstuk 3
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8.

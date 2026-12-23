@@ -237,6 +237,16 @@ def geplande_verwijzingen(map_, apv):
     return artikelen, hoofdstukken, gelinkt
 
 
+STATUS = re.compile(r"^Status: (alleen toelichting|intern)\b", re.M)
+
+
+def readme_status(map_):
+    """`Status: alleen toelichting` (geen APV-norm hangt ervan af) of `Status: intern`
+    (geen regeling, maar verwijzingen binnen de APV zelf), op een eigen regel in de README."""
+    m = STATUS.search(readme(map_))
+    return m[1] if m else None
+
+
 def lake():
     for kandidaat in (shutil.which("lake"), pathlib.Path.home() / ".elan" / "bin" / "lake.exe",
                       pathlib.Path.home() / ".elan" / "bin" / "lake"):
@@ -261,7 +271,8 @@ def graaf(zonder_lean=False):
         g = gegevens(m)
         artikelen, hoofdstukken, gelinkt = geplande_verwijzingen(m, apv)
         g |= {"leanModules": modules(m), "leanArtikelen": sorted(lean_artikelen(m)),
-              "apvArtikelen": sorted(artikelen), "apvHoofdstukken": sorted(hoofdstukken)}
+              "apvArtikelen": sorted(artikelen), "apvHoofdstukken": sorted(hoofdstukken),
+              "status": readme_status(m)}
         knopen[m] = g
         if artikelen or hoofdstukken:
             randen.append({"van": "APV", "naar": m, "soort": "gepland",
@@ -285,8 +296,8 @@ def graaf(zonder_lean=False):
     def status(m):
         k = knopen[m]
         if k["leanModules"]:
-            return f"🟨 {len(k['leanArtikelen'])} art. in Lean"
-        return "⬜"
+            return f"🟩 {len(k['leanArtikelen'])} art. in Lean"
+        return {"alleen toelichting": "⚪ alleen toelichting", "intern": "⚪ intern"}.get(k["status"], "⬜")
 
     def label(m):
         k = knopen[m]
@@ -314,14 +325,35 @@ def graaf(zonder_lean=False):
               "De APV is de wortel. Een regeling staat onder de regeling via welke zij het eerst",
               "bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.",
               "",
-              "* ⬜ nog niet in Lean · 🟨 deels in Lean",
+              "* 🟩 in Lean, voor zover de APV de regeling nodig heeft · ⬜ nog niet in Lean",
+              "* ⚪ geen formalisering nodig: alleen de toelichting van de APV noemt de regeling, of het",
+              "  is een interne verwijzing van de APV",
               "* *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling",
               "* *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt",
               ""]
     bereikt = [m for m in maps if m in diepte]
     geformaliseerd = [m for m in maps if knopen[m]["leanModules"]]
-    regels += [f"**{len(geformaliseerd)} / {len(maps)}** regelingen hebben Lean-code; "
-               f"{len(bereikt)} zijn vanaf de APV bereikbaar.", "", "## Boom", ""]
+    # Formeel bereikbaar: langs Lean-verwijzingen vanaf de APV, dus via code die de regeling gebruikt.
+    lean_uit = defaultdict(set)
+    for r in lean:
+        lean_uit[r["van"]].add(r["naar"])
+    formeel, wachtrij = set(), ["APV"]
+    while wachtrij:
+        for kind in lean_uit[wachtrij.pop()] - formeel:
+            formeel.add(kind)
+            wachtrij.append(kind)
+    los = [m for m in geformaliseerd if m not in formeel]
+    open_ = [m for m in maps if not knopen[m]["leanModules"] and not knopen[m]["status"]]
+    regels += [f"**{len(geformaliseerd)}** van de {len(maps)} regelingen hebben Lean-code, "
+               f"**{len(geformaliseerd) - len(los)}** daarvan zijn vanaf de APV formeel bereikbaar. "
+               f"{len(maps) - len(geformaliseerd) - len(open_)} hoeven niet in Lean (⚪); "
+               f"**{len(open_)}** staan nog open (⬜).", ""]
+    if not zonder_lean:
+        regels += ["## Niet gekoppeld", "",
+                   "Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de APV bereikt.", ""]
+        regels += [f"- [{knopen[m]['naam']}](wetgeving/{m}/README.md)" for m in los] or ["Geen."]
+        regels += [""]
+    regels += ["## Boom", ""]
 
     def boom(knoop, niveau, pad):
         for kind in sorted(kinderen[knoop], key=volgorde):
@@ -343,7 +375,7 @@ def graaf(zonder_lean=False):
     regels += ["", "## Volgende kandidaten", "",
                "Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar verwijst.", "",
                "| Regeling | APV-artikelen | Hoofdstukken |", "|---|---|---|"]
-    kandidaten = sorted((m for m in maps if not knopen[m]["leanModules"] and m in diepte),
+    kandidaten = sorted((m for m in open_ if m in diepte),
                         key=lambda m: (-apv_gewicht[m], m))
     for m in kandidaten[:25]:
         k = knopen[m]
@@ -361,9 +393,9 @@ def graaf(zonder_lean=False):
             regels.append(f"| {r['van']} | {r['vanArtikel'] or '–'} | {r['naar']} | "
                           f"{r['naarArtikel'] or '–'} | `{r['voorbeeld']}` |")
 
-    los = [m for m in maps if m not in diepte]
+    onbereikt = [m for m in maps if m not in diepte]
     regels += ["", "## Niet bereikbaar vanaf de APV", ""]
-    regels += [f"- [{knopen[m]['naam']}](wetgeving/{m}/README.md)" for m in los] or ["_Geen._"]
+    regels += [f"- [{knopen[m]['naam']}](wetgeving/{m}/README.md)" for m in onbereikt] or ["_Geen._"]
 
     (ROOT / "AFHANKELIJKHEDEN.md").write_text("\n".join(regels) + "\n", encoding="utf-8", newline="\n")
     (WET / "afhankelijkheden.json").write_text(

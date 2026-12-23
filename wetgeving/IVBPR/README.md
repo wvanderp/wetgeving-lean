@@ -1,5 +1,7 @@
 # Internationaal Verdrag inzake burgerrechten en politieke rechten
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 Toelichting bij APV 1:1, ‘handelsreclame’.
 
 [Brondocument](https://wetten.overheid.nl/BWBV0001017)

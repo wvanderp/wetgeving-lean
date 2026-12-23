@@ -1,5 +1,7 @@
 # APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 4
 
+Status: intern (geen regeling, maar verwijzingen binnen de APV zelf).
+
 ## Hoofdstuk 4
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8.

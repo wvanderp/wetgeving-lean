@@ -1,5 +1,7 @@
 # Woningwet
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 Toelichting bij APV 1:1, ‘gebouw’.
 
 Geen artikel of definitie van de APV verwijst naar deze wet; alleen de toelichting doet dat. Er is daarom niets geformaliseerd.

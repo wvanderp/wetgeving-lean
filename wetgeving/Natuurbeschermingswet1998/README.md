@@ -1,5 +1,7 @@
 # Natuurbeschermingswet 1998
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 ## Hoofdstuk 4
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8.

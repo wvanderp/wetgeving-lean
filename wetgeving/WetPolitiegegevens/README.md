@@ -1,5 +1,7 @@
 # Wet politiegegevens
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 Toelichting bij APV CVDR639813 versie 8, art. 2:25.
 [Wet politiegegevens op 9 februari 2024](https://wetten.overheid.nl/BWBR0022463/2024-02-09)
 

@@ -1,5 +1,7 @@
 # Besluit Bibob
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 Toelichting bij APV CVDR639813 versie 8, afdeling 4.
 [Wijzigingsbesluit Stb. 2020, 279](https://zoek.officielebekendmakingen.nl/stb-2020-279.html)
 

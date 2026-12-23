@@ -1,5 +1,7 @@
 # Veiligheidsbesluit Elektrische Schrikdraden
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 ## Hoofdstuk 2
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 2024, behalve voor uitdrukkelijk historische verwijzingen.

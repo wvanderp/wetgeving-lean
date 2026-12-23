@@ -1,5 +1,7 @@
 # APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5
 
+Status: intern (geen regeling, maar verwijzingen binnen de APV zelf).
+
 ## Hoofdstuk 5
 
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder

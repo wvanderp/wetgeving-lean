@@ -1,5 +1,7 @@
 # Europees Verdrag voor de Rechten van de Mens
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 Toelichting bij APV 1:1, ‘handelsreclame’.
 
 [Brondocument](https://wetten.overheid.nl/BWBV0001000)

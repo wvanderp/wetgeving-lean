@@ -1,5 +1,7 @@
 # Bouwverordening gemeente Nissewaard 2016
 
+Status: alleen toelichting (geen norm of definitie van de APV hangt ervan af; niet geformaliseerd).
+
 Toelichting bij APV 1:1, ‘bouwwerk’.
 
 [Brondocument](https://lokaleregelgeving.overheid.nl/CVDR395246/1)
