@@ -1,5 +1,24 @@
 # Wetboek van Strafrecht
 
+## Boek 2 en de voorziening
+
+- [x] [Boek2/GevaarEnVernieling.lean](Boek2/GevaarEnVernieling.lean): art. 157, 158, 161bis, 161ter, 161sexies,
+  161septies, 162, 163, 350, 351, 351bis en 352. Koppelpunt: `Situatie.voorziening` en `Situatie.voorziet` berekenen
+  uit de feiten welke bepalingen van Boek 2 en van art. 427 en 429 vervuld zijn.
+- [x] [Boek2/GeweldZedenMensenhandel.lean](Boek2/GeweldZedenMensenhandel.lean): koppelpunt
+  `BewezenMisdrijf.geweldZedenOfMensenhandel` voor APV 3:7 lid 1 c en 3:9 lid 2 h.
+- [x] Boek 3 is aangevuld met art. 427 onder 4° en 5° en art. 429 onder 2° en 4°–6°.
+- [ ] Koppelen (fase 2): APV 2:73a lid 5 en 2:73b lid 3 → vervang `srVoorziet` door `Situatie.voorziet`. APV 2:11 lid 3,
+  2:23 lid 2, 5:24 lid 4 en 5:28 lid 2 → `Situatie.voorziening`. APV 3:7 lid 1 c → vervang
+  `Persoon.veroordeeldGeweldZeden` door een lijst `BewezenMisdrijf` met de onherroepelijkheid uit
+  [Sv](../WetboekVanStrafvordering/README.md); APV 3:9 lid 2 h idem.
+- Interpretatie: het wetboek definieert "geweldsdelict" en "zedendelict" niet. Zedendelict = een strafbepaling uit
+  Titel XIV. Geweldsdelict = art. 287–291, Titel XX, of een misdrijf waarvan de omschrijving geweld noemt; is geweld
+  daar één van meer middelen, dan moet het bewezen zijn. Misdrijven buiten Boek 2 en oud recht zijn niet opgenomen.
+- "Voorziet" telt alleen het voltooide feit. Poging en deelneming tellen niet mee.
+- Bevinding: opzettelijke schade aan een gemeentelijk waterstaatswerk valt vrijwel altijd onder art. 350 of 351. APV
+  5:28 houdt dan vooral betekenis voor schade door onachtzaamheid en voor veranderingen zonder schade.
+
 ## Hoofdstuk 2
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 2024, behalve voor uitdrukkelijk historische verwijzingen.
@@ -12,8 +31,8 @@ Formalisering: BWB-toestand `BWBR0001854_2024-01-01_0` (geldend van 1 januari 20
 - [x] Boek 3 (`Boek3/Overtredingen.lean`): art. 424, 426bis, 427 onder 1°, 2°, 3° en 6°, 429 onder 1° en 3°, 431, 437 (handelaar, gedragingen a–g, ongeregelde goederen), 437bis en 437ter, met hun strafbedreigingen. `Voorziening` legt vast in welke situatie het wetboek "voorziet".
 - [x] APV 2:17 lid 2 → art. 427, aanhef en onder 1° of 3° (`art2_17_lid2_srVoorziet`, `art2_17_wijkt_voor_427`). 2:32 en 2:66 → art. 437 leden 1 en 2 (`Art437_Aanwijzing`; de AMvB is een parameter). 2:47 lid 2 → art. 424, 426bis en 431 (`art2_47_wijkt_voor_431`). 2:67–2:68 → art. 437ter lid 1 (`art2_67_strafbaar_via_437ter`). 2:73 lid 3 → art. 429, aanhef en onder 1° (`art2_73_wijkt_voor_429`).
 - [x] APV 2:11 lid 3 en 2:23 lid 2 → het hele wetboek, als `Voorziening` (lijst van vervulde delictsomschrijvingen); voorbeeld: art. 427 onder 6° bij versperring van een ijsvlakte op een openbare waterweg (`art2_23_wijkt_voor_427_onder6`).
-- [ ] 2:73a lid 5 en 2:73b lid 3 → samenloop met toepasselijke strafbepaling; de APV-code gebruikt nog een `srVoorziet`-parameter. Toelichting 2:1, 2:3, 2:35–2:37, 2:48, 2:50, 2:53–2:55, 2:62 en 2:78 → onder meer art. 138, 139, 143–146, 184, 285b, 424, 425 en 438; 2:66–2:68 → ook art. 416–417ter en 437quater (Boek 2, misdrijven, nog niet uitgewerkt).
-- [ ] Art. 427 onder 4° en 5°, en art. 429 onder 2° en 4°–6°, zijn niet uitgewerkt. Art. 437 lid 1 verwijst naar het [Uitvoeringsbesluit ex artikel 437](../UitvoeringsbesluitArt437/README.md) (aanwijzing handelaar en regels voor de aantekening) en, onder c, naar art. 552 van het [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) (opsporingsambtenaren).
+- [x] 2:73a lid 5 en 2:73b lid 3 → samenloop met toepasselijke strafbepaling; `Situatie.voorziet`. De volgende artikelen staan alleen in de toelichting en zijn geen afhankelijkheid van een norm. Toelichting 2:1, 2:3, 2:35–2:37, 2:48, 2:50, 2:53–2:55, 2:62 en 2:78 → onder meer art. 138, 139, 143–146, 184, 285b, 424, 425 en 438; 2:66–2:68 → ook art. 416–417ter en 437quater (Boek 2, misdrijven, niet uitgewerkt).
+- [x] Art. 437 lid 1 verwijst naar het [Uitvoeringsbesluit ex artikel 437](../UitvoeringsbesluitArt437/README.md) (aanwijzing handelaar en regels voor de aantekening) en, onder c, naar art. 552 van het [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) (opsporingsambtenaren).
 - [ ] Interpretatiekeuzes: "voorzien door" = de delictsomschrijving is in de concrete situatie vervuld; bij art. 426bis hoort "met een of meer anderen" bij het opdringen en het volgen, niet bij het belemmeren.
 
 ## Hoofdstuk 3
@@ -23,7 +42,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
 - [x] APV 3:7 lid 1 i en lid 2 b → art. 9 lid 1 a (hoofdstraffen; `art9_lid1_a_geldboete`) en art. 74 lid 2 a (transactie; `art74_lid2_a_geldsomToegestaan`). De `Afdoening` in `H3/Vergunning.lean` gebruikt deze definities nog niet rechtstreeks.
-- [ ] APV 3:7 lid 1 h en lid 2 a, 3:7 lid 1 c en g, 3:9 lid 2 h en 3:17 lid 2 e → bepaal de toepasselijke strafbare feiten voor geweld, zeden en mensenhandel (Boek 2). Toelichting 3:2 → art. 273f lid 1 onder 3° en 5° (begrip prostitutie).
+- [x] APV 3:7 lid 1 h en lid 2 a, 3:7 lid 1 c en g, 3:9 lid 2 h en 3:17 lid 2 e → bepaal de toepasselijke strafbare feiten voor geweld, zeden en mensenhandel (Boek 2). Toelichting 3:2 → art. 273f lid 1 onder 3° en 5° (begrip prostitutie).
 
 ## Hoofdstuk 5
 
@@ -31,7 +50,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [x] 5:34 lid 5 → art. 429 onder 1° en 3° (`Art5_34_Situatie` gebruikt `Art429_Onder1` en `Art429_Onder3`; `art5_34_wijkt_voor_429_onder3`).
-- [ ] 5:24 lid 4 en 5:28 lid 2 → selecteer toepasselijke strafbepaling, in het bijzonder art. 162–163 en 427 onder 6 uit toelichting 5:24 (art. 427 onder 6° is uitgewerkt) en art. 350–351 bij beschadiging waar relevant. Toelichting 5:13 → vergelijk art. 435e en historische rechtspraak voor besloten kring en gedrukt materiaal.
+- [x] 5:24 lid 4 en 5:28 lid 2 → selecteer toepasselijke strafbepaling, in het bijzonder art. 162–163 en 427 onder 6 uit toelichting 5:24 (art. 427 onder 6° is uitgewerkt) en art. 350–351 bij beschadiging waar relevant. Toelichting 5:13 → vergelijk art. 435e en historische rechtspraak voor besloten kring en gedrukt materiaal.
 
 ## Hoofdstuk 6
 

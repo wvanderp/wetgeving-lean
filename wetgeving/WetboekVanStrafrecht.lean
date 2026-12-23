@@ -1,6 +1,8 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
 import wetgeving.WetboekVanStrafrecht.Boek1.Straffen
+import wetgeving.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
+import wetgeving.WetboekVanStrafrecht.Boek2.GeweldZedenMensenhandel
 import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 
 /-!

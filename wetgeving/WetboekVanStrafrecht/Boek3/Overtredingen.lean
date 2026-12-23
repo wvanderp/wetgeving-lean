@@ -22,8 +22,7 @@ delictsomschrijving is daarom een functie van de feiten. Open normen ("nodige
 voorzorgsmaatregelen", "baldadigheid", "op zo korte afstand dat brandgevaar kan ontstaan")
 zijn invoergegevens.
 
-Deze module bevat geen artikel van Boek 2 (misdrijven). De toelichtingen noemen daar onder
-meer art. 138, 139, 143–146, 162–163, 184, 285b, 350–351 en 416–417ter; zie de README.
+De misdrijven waar een APV-norm van afhangt staan in Boek 2 (`Boek2/`).
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -119,6 +118,30 @@ structure Art427_Onder3 where
 def art427_onder3_vervuld (f : Art427_Onder3) : Bool :=
   f.verrichtingOpOfAanOpenbareWeg && !f.nodigeWaarschuwing
 
+/-- Art. 427 onder 4°: feiten. -/
+structure Art427_Onder4 where
+  /-- Iets plaatsen op of aan, of werpen of uitgieten uit een gebouw. -/
+  plaatstWerptOfGietUitGebouw : Bool
+  /-- Iemand die van de openbare weg gebruikmaakt, kan daardoor nadeel ondervinden. -/
+  nadeelWeggebruikerMogelijk : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 427 onder 4°. -/
+def art427_onder4_vervuld (f : Art427_Onder4) : Bool :=
+  f.plaatstWerptOfGietUitGebouw && f.nadeelWeggebruikerMogelijk
+
+/-- Art. 427 onder 5°: feiten. -/
+structure Art427_Onder5 where
+  /-- Een rij-, trek- of lastdier op de openbare weg laten staan. -/
+  laatDierStaan : Bool
+  /-- De nodige voorzorgsmaatregelen tegen het aanrichten van schade zijn genomen. -/
+  nodigeVoorzorg : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 427 onder 5°. -/
+def art427_onder5_vervuld (f : Art427_Onder5) : Bool :=
+  f.laatDierStaan && !f.nodigeVoorzorg
+
 /-- Art. 427 onder 6°: feiten. -/
 structure Art427_Onder6 where
   /-- Een openbare land- of waterweg. -/
@@ -165,6 +188,33 @@ structure Art429_Onder3 where
 /-- Art. 429 onder 3°. -/
 def art429_onder3_vervuld (f : Art429_Onder3) : Bool :=
   f.gebrekAanOmzichtigheidOfVoorzorg && f.gevaarNatuurbrand
+
+/-- De gedragingen van art. 429 onder 2° en 4°–6°. -/
+inductive Art429_Overig where
+  /-- 2°: een ballon oplaten waaraan brandende stoffen gehecht zijn. -/
+  | brandendeBallon (toegelatenWetLuchtvaart : Bool)
+  /-- 4°: een stof in oppervlaktewater brengen waardoor nadeel voor het gewone gebruik kan ontstaan. -/
+  | stofInOppervlaktewater (wederrechtelijk nadeelGewoonGebruikMogelijk : Bool)
+  /-- 5°: een vlieger aan een lijn; de kleinste afstand in meters tot een bovengrondse
+  elektrische hoogspanningsleiding. -/
+  | vlieger (afstandHoogspanningMeter : Nat)
+  /-- 6°: gedrag dat het luchtverkeer in gevaar brengt of hindert, of dat kan doen. -/
+  | luchtverkeer (gevaarOfHinderMogelijk : Bool)
+  deriving DecidableEq, Repr
+
+/-- Het onderdeel van art. 429. -/
+def Art429_Overig.onder : Art429_Overig → Nat
+  | .brandendeBallon _ => 2
+  | .stofInOppervlaktewater .. => 4
+  | .vlieger _ => 5
+  | .luchtverkeer _ => 6
+
+/-- Art. 429 onder 2° en 4°–6°. "Binnen een afstand van vijfhonderd meter": minder dan 500 meter. -/
+def art429_overig_vervuld : Art429_Overig → Bool
+  | .brandendeBallon toegelaten => !toegelaten
+  | .stofInOppervlaktewater w n => w && n
+  | .vlieger m => decide (m < 500)
+  | .luchtverkeer g => g
 
 /-- Art. 429 aanhef: hechtenis van ten hoogste veertien dagen of geldboete van de tweede
 categorie. -/
@@ -275,8 +325,11 @@ def art437ter_straf : Strafbedreiging :=
 /-! ## "Voorzien door het Wetboek van Strafrecht" -/
 
 /-- De bepalingen van het wetboek waarvan de delictsomschrijving in een situatie vervuld kan
-zijn. Voor niet uitgewerkte artikelen (bijvoorbeeld art. 350 vernieling) is er `overig`. -/
+zijn. De misdrijven van Boek 2 staan in `Boek2/GevaarEnVernieling.lean`. Voor niet uitgewerkte
+artikelen is er `overig`. -/
 inductive Bepaling where
+  /-- Een misdrijf van Boek 2: artikelnummer met toevoeging, bijvoorbeeld `"161bis"`. -/
+  | boek2 (artikel : String)
   | art424
   | art426bis
   | art427 (onder : Nat)
