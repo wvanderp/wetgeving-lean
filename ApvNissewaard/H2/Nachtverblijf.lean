@@ -1,3 +1,4 @@
+import ApvNissewaard.H1.Vergunning
 import ApvNissewaard.H2.Lokaal
 import ApvNissewaard.H2.Termijnen
 import wetgeving.Bouwbesluit2012.H01.Logies
@@ -193,10 +194,20 @@ example :
 /-- APV 2:37b lid 5: geen positieve fictieve beschikking bij de vergunning van lid 1. -/
 def art2_37b_lid5_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVanToepassing
 
-/-- APV 2:37c: aanvullende intrekkingsgrond naast 1:6. -/
-def art2_37c_kanIntrekken (grondArt1_6 ontoelaatbareWoonOfLeefsituatie
-    ontoelaatbareAantastingOrde : Prop) : Prop :=
-  grondArt1_6 ∨ ontoelaatbareWoonOfLeefsituatie ∨ ontoelaatbareAantastingOrde
+/-- APV 2:37c: aanvullende intrekkingsgronden naast 1:6. Of 1:6 intrekking toelaat, beslist dat
+artikel zelf; de twee andere gronden zijn oordelen van het college. -/
+def art2_37c_kanIntrekken {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_Feiten B) (nu : Dag)
+    (ontoelaatbareWoonOfLeefsituatie ontoelaatbareAantastingOrde : Prop) : Prop :=
+  H1.art1_6_intrekbaar v f nu ∨ ontoelaatbareWoonOfLeefsituatie ∨ ontoelaatbareAantastingOrde
+
+/-- 1:6 beslist: op verzoek van de houder kan de vergunning altijd worden ingetrokken; is er geen
+grond van 1:6, dan alleen om de woon- en leefsituatie of de openbare orde. -/
+theorem art2_37c_volgt_1_6 {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_Feiten B) (nu : Dag)
+    (hs : v.soort ≠ .omgevingsvergunning) :
+    (f.verzoekHouder → art2_37c_kanIntrekken v f nu False False) ∧
+    (¬ H1.Art1_6_Grond v f nu → ¬ art2_37c_kanIntrekken v f nu False False) :=
+  ⟨fun h => .inl (H1.art1_6_lid1e_verzoek_volstaat v f nu hs h),
+   fun h g => g.elim (fun g => h g.2) (·.elim id id)⟩
 
 /-! ## 2:37d Overgangsbepaling -/
 
