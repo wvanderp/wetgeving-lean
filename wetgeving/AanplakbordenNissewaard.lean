@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.AanplakbordenNissewaard.H01.Aanwijzing
 
 /-!
 # Aanwijzingsbesluit aanplakborden
@@ -13,7 +14,7 @@ namespace Wetgeving.AanplakbordenNissewaard
 def regeling : Regelingsgegevens where
   map := "AanplakbordenNissewaard"
   naam := "Aanwijzingsbesluit aanplakborden"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR485256"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR485256/1"
 
 end Wetgeving.AanplakbordenNissewaard
