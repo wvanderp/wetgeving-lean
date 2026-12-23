@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.WaterschapsverordeningHollandseDelta.H02.Waterstaatswerken
+import wetgeving.WaterschapsverordeningHollandseDelta.H05.Wegen
 
 /-!
 # Waterschapsverordening Hollandse Delta
