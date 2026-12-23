@@ -223,9 +223,9 @@ structure Art2_59_Situatie where
 def art2_59_gebodLoopt (s : Art2_59_Situatie) : Bool :=
   art2_59_lid1_kanOpleggen s.gebod && s.gebod.looptijd.geldtOp (Kalender.datumVan s.dag)
 
-/-- APV 2:59 lid 1: het gebod geldt hier en nu: "voor zover die hond verblijft of loopt op een openbare
-plaats of op het terrein van een ander". **Interpretatie:** het terrein is van een ander als de
-eigenaar of houder er geen rechthebbende (1:1) van is; de huurder van een tuin laat de hond dus op
+/-- APV 2:59 lid 1: het gebod geldt hier en nu: "voor zover die hond verblijft of loopt op een
+openbare plaats of op het terrein van een ander". **Interpretatie:** het terrein is van een ander
+als de eigenaar of houder er geen rechthebbende (1:1) van is; de huurder van een tuin laat de hond dus op
 eigen terrein lopen. -/
 def art2_59_lid1_gebodGeldt (s : Art2_59_Situatie) : Bool :=
   art2_59_gebodLoopt s &&
