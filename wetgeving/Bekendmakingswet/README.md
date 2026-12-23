@@ -6,7 +6,7 @@
   verordening geldt, of `none` zonder plaatsing in het gemeenteblad. `verordening_dagNaBekendmaking` past dit toe op
   de formulering van APV 6:6. `art4_5_6_voorgeschrevenBlad` geeft het blad voor elk ander besluit
   (de [Awb](../AlgemeneWetBestuursrecht/README.md), art. 3:42, gebruikt dit).
-- [ ] Koppelen (fase 2): APV 6:6 in `ApvNissewaard/H6/Slotbepalingen.lean`.
+- [x] Gekoppeld: APV 6:6 in `ApvNissewaard/H6/Slotbepalingen.lean` (`art6_6_inwerkingtreding` neemt een `Plaatsing`).
 - Bevinding: het gemodelleerde art. 6 geldt sinds de Wet elektronische publicaties. De APV is op 28 april 2020
   bekendgemaakt, onder de toen geldende Gemeentewet. Die oude tekst staat in `H09/Bekendmaking2020.lean` van de [Gemeentewet](../Gemeentewet/README.md) en geeft dezelfde dag; de feiten van plaatsing in het
   gemeenteblad en de dag zijn invoer.

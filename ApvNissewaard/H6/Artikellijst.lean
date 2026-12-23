@@ -19,7 +19,24 @@ structure ArtId where
   hoofdstuk : Nat
   nummer : Nat
   suffix : Suffix := .geen
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Vergelijking met `Nat.beq`. De kernel rekent die direct uit, wat de controles over de hele lijst snel
+maakt. -/
+def ArtId.gelijk (a b : ArtId) : Bool :=
+  Nat.beq a.nummer b.nummer &&
+    (Nat.beq a.hoofdstuk b.hoofdstuk && Nat.beq a.suffix.ctorIdx b.suffix.ctorIdx)
+
+theorem ArtId.gelijk_iff (a b : ArtId) : a.gelijk b = true ↔ a = b := by
+  obtain ⟨h, n, s⟩ := a
+  obtain ⟨h', n', s'⟩ := b
+  simp only [ArtId.gelijk, Bool.and_eq_true, Nat.beq_eq, ArtId.mk.injEq]
+  constructor
+  · rintro ⟨rfl, rfl, hs⟩
+    exact ⟨rfl, rfl, by cases s <;> cases s' <;> first | rfl | exact absurd hs (by decide)⟩
+  · rintro ⟨rfl, rfl, rfl⟩; exact ⟨rfl, rfl, rfl⟩
+
+instance : DecidableEq ArtId := fun a b => decidable_of_iff _ (ArtId.gelijk_iff a b)
 
 /-- Status van een artikel in de geldende tekst (versie 8). -/
 inductive Status where
@@ -272,14 +289,12 @@ def vanHoofdstuk (h : Nat) : List ArtikelInfo := artikelen.filter (·.id.hoofdst
 
 /-! ## Sanity checks op de data -/
 
-set_option maxRecDepth 100000
-
-example : artikelen.length = 211 := by decide
-example : (vanHoofdstuk 6).length = 7 := by decide
-example : heeftLid ⟨4, 5, .geen⟩ 4 = false ∧ heeftLid ⟨4, 5, .geen⟩ 5 = true := by decide
+example : artikelen.length = 211 := by decide +kernel
+example : (vanHoofdstuk 6).length = 7 := by decide +kernel
+example : heeftLid ⟨4, 5, .geen⟩ 4 = false ∧ heeftLid ⟨4, 5, .geen⟩ 5 = true := by decide +kernel
 /-- Het nummer 2:38a komt twee keer voor (zie ook BEVINDINGEN.md #1). -/
-example : aantalKeer ⟨2, 38, .a⟩ = 2 := by decide
+example : aantalKeer ⟨2, 38, .a⟩ = 2 := by decide +kernel
 /-- Elk ander nummer komt precies één keer voor. -/
-example : artikelen.all (fun x => x.id == ⟨2, 38, .a⟩ || aantalKeer x.id == 1) = true := by decide
+example : artikelen.all (fun x => x.id == ⟨2, 38, .a⟩ || aantalKeer x.id == 1) = true := by decide +kernel
 
 end Apv.H6

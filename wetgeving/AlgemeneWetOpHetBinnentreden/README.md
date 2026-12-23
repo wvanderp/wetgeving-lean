@@ -8,7 +8,7 @@
   (art. 2–6) en de nachtelijke uren en afwezigheid (art. 7). `Binnentreding.bevoegdheid` is de plek voor de uitkomst van
   APV 6:3 en `Gemeentewet.art149a`.
 - [x] `art2_zonderMachtigingOnrechtmatig`: een bevoegdheid uit APV 6:3 alleen is niet genoeg.
-- [ ] Koppelen (fase 2): `Apv.H6.art6_3_*` → `Binnentreding.bevoegdheid`.
+- [x] Gekoppeld: `Apv.H6.art6_3_rechtmatig` vult `Binnentreding.bevoegdheid` met APV 6:3.
 - Art. 5 leden 2–3 (ruimere machtigingen voor misdrijven, aanhouding en inbeslagneming) zijn niet gemodelleerd; zij
   gelden niet voor toezicht op de APV. Art. 9 (toegang met de sterke arm) en 13 e.v. evenmin.
 - Bij bestuursdwang geeft het bestuursorgaan zelf de machtiging: Awb 5:27 lid 2

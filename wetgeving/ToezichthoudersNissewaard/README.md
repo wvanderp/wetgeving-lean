@@ -7,7 +7,7 @@
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024.
 
 - [x] Drie besluiten die op 9 februari 2024 gelden, in `H01/Aanwijzing.lean` (`Groep`, `Groep.looptijd`, `Groep.belastMet`): boa's van Staatsbosbeheer ([Gemeenteblad 2020, 93434](https://zoek.officielebekendmakingen.nl/gmb-2020-93434.html)), onbezoldigde ambtenaren van team VTH ([CVDR657814/1](https://lokaleregelgeving.overheid.nl/CVDR657814/1)) en medewerkers van het ROBT ([CVDR692941/1](https://lokaleregelgeving.overheid.nl/CVDR692941/1)).
-- [x] Koppelpunt APV 6:2 lid 2 en 6:3: `omvatApvVoorschrift` voor `besluitGeldtEnOmvatVoorschrift` in `Apv.H6.art6_2_toezichtOpVoorschrift`; `Groep.organen` voor `Persoon.aangewezenDoor`. De besluiten omvatten de hele APV.
+- [x] Koppelpunt APV 6:2 lid 2 en 6:3: `omvatApvVoorschrift` en `Groep.organen`, gebruikt door `Apv.H6.Aanwijzing` in `Apv.H6.art6_2_lid2`. De besluiten omvatten de hele APV.
 - [x] Aansluiting op Awb 5:11 (`awb5_11`). De overgang van het besluit voor Staatsbosbeheer naar de APV 2020 staat in `APVNissewaard2016` (`allesOvergegaan`).
 - [ ] Staatsbosbeheer is alleen aangewezen voor gebieden die het beheert of bezit. Welke gebieden dat zijn, staat niet in het besluit: `gebiedVanSBB` is een feit in het dossier.
 - [ ] Het ROBT-besluit wijst ook aan voor alle voorschriften van Domein I van de Regeling domeinlijsten boa; die lijst is niet uitgeschreven.

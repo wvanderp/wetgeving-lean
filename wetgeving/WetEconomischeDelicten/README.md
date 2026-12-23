@@ -5,7 +5,7 @@ leden 1 en 4 en 6 lid 1 (BWB-toestand 2024-01-01_0).
 
 - [x] Koppelpunt: `art1a_apvVergunning vergunningVereist alleenInOmgevingsplan belangen`, dan `art2_feitsoort` en
   `art6_lid1`. De doorwerking loopt via art. 22.8 van de [Omgevingswet](../Omgevingswet/README.md).
-- [ ] Koppelen (fase 2): APV 6:1 lid 3 in `ApvNissewaard/H6/Strafbepaling.lean`.
+- [x] Gekoppeld: APV 6:1 lid 3 in `ApvNissewaard/H6/Strafbepaling.lean` (`art6_1_lid3_economischDelict`).
 - Bevinding: art. 1a noemt geen gemeentelijke verordening. Het geldt voor APV 2:10 lid 2 d, 2:11 en 2:12 alleen voor
   zover de vergunning een omgevingsvergunning is.
 - Bevinding: APV 6:1 lid 3 noemt 2:11 lid 2. Dat lid is een uitzondering en bevat geen verbod; het verbod staat in 2:11

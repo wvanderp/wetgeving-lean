@@ -4,7 +4,7 @@
 
 - [x] Koppelpunt: `art2_opsporingsbevoegd persoon feit gebied dag`: titel van art. 142 Sv, akte van beëdiging, feit en
   gebied samen.
-- [ ] Koppelen (fase 2): APV 6:2 en 6:3 in `ApvNissewaard/H6/Slotbepalingen.lean` → `Functie.boa` met een `Persoon`.
+- [x] Gekoppeld: APV 6:2 en 6:3 in `ApvNissewaard/H6/Slotbepalingen.lean` (`Persoon.boa`, `Persoon.belastMetOpsporing`, `art6_3_bevoegd`).
 - De akte, het gebied en de looptijd van een concrete persoon zijn feiten; de akten zelf zijn niet openbaar.
 
 ## Hoofdstuk 6

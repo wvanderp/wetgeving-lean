@@ -3,6 +3,8 @@ import ApvNissewaard.H1.Vergunning
 import wetgeving.WetboekVanStrafrecht.Boek1.Straffen
 import wetgeving.WetboekVanStrafrecht.Boek3.Overtredingen
 import wetgeving.Gemeentewet.H09.Raad
+import wetgeving.Omgevingsbesluit.H02.GemeentelijkeRegels
+import wetgeving.WetEconomischeDelicten.H01.Delicten
 
 /-!
 # Hoofdstuk 6 — Art. 6:1 Strafbepaling
@@ -319,60 +321,58 @@ theorem art6_1_heling_via_437ter :
 
 /-! ## Controle van de opsomming tegen de artikellijst -/
 
-set_option maxRecDepth 100000
-
 /-- De opsomming telt 69 vermeldingen in lid 1 en 34 in lid 2. -/
-theorem art6_1_aantallen : art6_1_lid1.length = 69 ∧ art6_1_lid2.length = 34 := by decide
+theorem art6_1_aantallen : art6_1_lid1.length = 69 ∧ art6_1_lid2.length = 34 := by decide +kernel
 
 /-- **Verwijzingen naar vervallen artikelen** (bevinding 3): 2:41a, 5:26 en 5:27 staan in
 lid 1, maar zijn in de tekst vervallen. Er is niets meer om te overtreden. -/
 theorem art6_1_verwijst_naar_vervallen :
     ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => nietGeldend v.id)).map (·.id) =
-      [⟨2, 41, .a⟩, ⟨5, 26, .geen⟩, ⟨5, 27, .geen⟩] := by decide
+      [⟨2, 41, .a⟩, ⟨5, 26, .geen⟩, ⟨5, 27, .geen⟩] := by decide +kernel
 
 /-- **Verwijzingen naar niet-bestaande artikelen** (bevinding 4): 4:6d en 4:6f bestaan niet
 in de tekst (ook niet als vervallen artikel). -/
 theorem art6_1_verwijst_naar_onbestaand :
     ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => !bestaat v.id)).map (·.id) =
-      [⟨4, 6, .d⟩, ⟨4, 6, .f⟩] := by decide
+      [⟨4, 6, .d⟩, ⟨4, 6, .f⟩] := by decide +kernel
 
 /-- Alle overige vermeldingen wijzen naar een geldend artikel: 103 vermeldingen, waarvan
 5 kapot (3 vervallen + 2 onbestaand), dus 98 naar een geldend artikel. -/
 theorem art6_1_rest_geldend :
-    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => geldend v.id)).length = 98 := by decide
+    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => geldend v.id)).length = 98 := by decide +kernel
 
 /-- **Dubbel genoemd** (bevinding 2): alleen 2:48 staat in lid 1 én lid 2, met verschillende
 strafmaxima. -/
 theorem art6_1_dubbel_genoemd :
     (art6_1_lid1.filter (fun v => art6_1_inLid2 v.id)).map (·.id) = [⟨2, 48, .geen⟩] := by
-  decide
+  decide +kernel
 
 /-- De twee maxima van 2:48 blijven naast elkaar zichtbaar. -/
 theorem art6_1_2_48_twee_maxima :
     art6_1_strafmaxima ⟨2, 48, .geen⟩ = [art6_1_lid1_maximum, art6_1_lid2_maximum] ∧
-    art6_1_apvRegime ⟨2, 48, .geen⟩ = .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum := by decide
+    art6_1_apvRegime ⟨2, 48, .geen⟩ = .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum := by decide +kernel
 
 /-- Elk ander genoemd artikel heeft precies één maximum. -/
 theorem art6_1_verder_eenduidig :
     (art6_1_lid1 ++ art6_1_lid2).all
       (fun v => v.id == ⟨2, 48, .geen⟩ || (art6_1_strafmaxima v.id).length == 1) = true := by
-  decide
+  decide +kernel
 
 /-- **Dubbel nummer** (bevinding 5; BEVINDINGEN.md #1): 6:1 lid 1 noemt 2:38a, en dat nummer
 staat twee keer in de tekst. De omschrijving wijst naar afd. 6A; het andere 2:38a
 (definities speelgelegenheden) bevat geen gedragsnorm. -/
 theorem art6_1_2_38a_dubbelzinnig :
-    art6_1_inLid1 ⟨2, 38, .a⟩ = true ∧ aantalKeer ⟨2, 38, .a⟩ = 2 := by decide
+    art6_1_inLid1 ⟨2, 38, .a⟩ = true ∧ aantalKeer ⟨2, 38, .a⟩ = 2 := by decide +kernel
 
 /-- De omschrijvingen in lid 2 zijn één letter verschoven. De nummers 4:6b en 4:6c
 zijn vermeld; 4:6a over dieren ontbreekt in alle drie de leden. -/
 theorem art6_1_4_6a_niet_genoemd :
     geldend ⟨4, 6, .a⟩ = true ∧ art6_1_genoemd ⟨4, 6, .a⟩ = false ∧
-    art6_1_inLid2 ⟨4, 6, .b⟩ = true ∧ art6_1_inLid2 ⟨4, 6, .c⟩ = true := by decide
+    art6_1_inLid2 ⟨4, 6, .b⟩ = true ∧ art6_1_inLid2 ⟨4, 6, .c⟩ = true := by decide +kernel
 
 /-- De omschrijving die lid 2 bij 4:6b zet, is die van 4:6a. -/
 example : (art6_1_lid2.find? (·.id == ⟨4, 6, .b⟩)).map (·.omschrijving) =
-    some "(geluid)hinder door dieren" := by decide
+    some "(geluid)hinder door dieren" := by decide +kernel
 
 /-- **Verschoven nummering 5:17–5:19** (bevinding 6). Lid 1 noemt 5:17
 ("standplaatsvergunning …"), maar 5:17 is de definitie van standplaats; de vergunningplicht
@@ -380,7 +380,7 @@ staat in 5:18. Het verbod van 5:19 (rechthebbende die een standplaats zonder ver
 toestaat) wordt niet genoemd. -/
 theorem art6_1_5_19_niet_genoemd :
     art6_1_inLid1 ⟨5, 17, .geen⟩ = true ∧ art6_1_inLid1 ⟨5, 18, .geen⟩ = true ∧
-    geldend ⟨5, 19, .geen⟩ = true ∧ art6_1_genoemd ⟨5, 19, .geen⟩ = false := by decide
+    geldend ⟨5, 19, .geen⟩ = true ∧ art6_1_genoemd ⟨5, 19, .geen⟩ = false := by decide +kernel
 
 /-! ## Lid 3 (Wet op de economische delicten) -/
 
@@ -393,12 +393,12 @@ def art6_1_hulp_onderdelen_2_10_lid2 : List Suffix := [.a, .b, .c]
 gedragsnorm). -/
 theorem art6_1_lid3_2_10_lid2_sub_d_bestaat_niet :
     heeftLid ⟨2, 10, .geen⟩ 2 = true ∧ Suffix.d ∉ art6_1_hulp_onderdelen_2_10_lid2 := by
-  decide
+  decide +kernel
 
 /-- De artikelen in lid 3 bestaan en zijn geldend, en 2:11 heeft een tweede lid. -/
 theorem art6_1_lid3_artikelen_geldend :
     art6_1_lid3.all (fun v => geldend v.art) = true ∧ heeftLid ⟨2, 11, .geen⟩ 2 = true := by
-  decide
+  decide +kernel
 
 /-- Het tweede lid van 2:11 is de uitzondering. Het eerste lid staat niet in de opsomming.
 Voor de verbodsbepaling van 2:12 lid 1 is er wel een WED-verwijzing. -/
@@ -406,14 +406,75 @@ theorem art6_1_2_11_lid1_niet_genoemd :
     art6_1_bronregime ⟨⟨2, 11, .geen⟩, some 1, none⟩ = .geen ∧
     art6_1_bronregime ⟨⟨2, 11, .geen⟩, some 2, none⟩ = .wed ∧
     art6_1_regime ⟨⟨2, 11, .geen⟩, some 2, none⟩ false = .geen ∧
-    art6_1_regime ⟨⟨2, 12, .geen⟩, some 1, none⟩ true = .wed := by decide
+    art6_1_regime ⟨⟨2, 12, .geen⟩, some 1, none⟩ true = .wed := by decide +kernel
 
 /-- Overtreding van 2:10 lid 1 behoudt de APV-strafroute. De d-verwijzing uit lid 3
 wordt alleen als brongegeven getoond. -/
 theorem art6_1_2_10_regime :
     art6_1_regime ⟨⟨2, 10, .geen⟩, some 1, none⟩ true = .apv art6_1_lid1_maximum ∧
     art6_1_bronregime ⟨⟨2, 10, .geen⟩, some 2, some .d⟩ = .wed ∧
-    art6_1_regime ⟨⟨2, 10, .geen⟩, some 2, some .d⟩ true = .geen := by decide
+    art6_1_regime ⟨⟨2, 10, .geen⟩, some 2, some .d⟩ true = .geen := by decide +kernel
+
+/-! ### Wanneer geldt art. 1a WED werkelijk?
+
+Art. 1a WED noemt geen gemeentelijke verordening. Het artikel is alleen van toepassing als de APV-vergunning
+volgens art. 22.8 Omgevingswet als omgevingsvergunning geldt. Dat hangt af van de activiteit (art. 2.1a
+Omgevingsbesluit). APV 6:1 lid 3 kan daar niets aan toevoegen. -/
+
+open Wetgeving.WetAlgemeneBepalingenOmgevingsrecht (LokaleActiviteit)
+open Wetgeving.WetEconomischeDelicten (Art1a_Categorie Belang)
+
+/-- De activiteit waarvoor een artikel een vergunning eist, in de termen van art. 2.2 Wabo (zoals dat
+gold tot 1 januari 2024). `planologisch`: er geldt voor het werk ook een vergunningplicht in een oud
+ruimtelijk plan (een feit per perceel; alleen van belang voor 2:11). -/
+def lokaleActiviteit (a : ArtId) (planologisch : Bool) : LokaleActiviteit :=
+  if a == ⟨2, 11, .geen⟩ then .wegAanleggenOfVeranderen planologisch
+  else if a == ⟨2, 12, .geen⟩ then .uitweg
+  else if a == ⟨4, 11, .geen⟩ then .houtopstandVellen
+  else .anders
+
+/-- De categorie van art. 1a WED voor handelen zonder de vergunning van dit artikel; `none` als de WED niet
+geldt. `belangen`: de belangen waarmee het verbod is gesteld (een oordeel). -/
+def art6_1_lid3_economischDelict (a : ArtId) (planologisch : Bool) (belangen : List Belang) :
+    Option Art1a_Categorie :=
+  Wetgeving.WetEconomischeDelicten.art1a_apvVergunning true
+    (Wetgeving.Omgevingsbesluit.art2_1a_alleenInOmgevingsplan false true
+      (lokaleActiviteit a planologisch)) belangen
+
+/-- Een uitweg zonder vergunning (2:12) is altijd een economisch delict; bij het belang van de
+verkeersveiligheid in de zwaarste categorie. -/
+theorem art6_1_lid3_uitweg (p : Bool) (b : List Belang) :
+    (art6_1_lid3_economischDelict ⟨2, 12, .geen⟩ p b).isSome = true ∧
+    art6_1_lid3_economischDelict ⟨2, 12, .geen⟩ p [.veiligheid] = some .onder1 := by
+  cases p <;> exact ⟨rfl, rfl⟩
+
+/-- Voorwerpen op een openbare plaats zonder vergunning (2:10) zijn nooit een economisch delict, wat 6:1
+lid 3 ook zegt. Daar geldt de straf van lid 1. -/
+theorem art6_1_lid3_voorwerpen (p : Bool) (b : List Belang) :
+    art6_1_lid3_economischDelict ⟨2, 10, .geen⟩ p b = none := by cases p <;> rfl
+
+/-- **Gat in de strafbepaling.** Een weg opbreken zonder vergunning (2:11 lid 1) is alleen een economisch
+delict als er ook een planologische vergunningplicht geldt. Zonder die plicht is er geen WED-straf, en
+omdat 2:11 niet in lid 1 of lid 2 staat ook geen APV-straf. -/
+theorem art6_1_2_11_zonderStraf (b : List Belang) :
+    (art6_1_lid3_economischDelict ⟨2, 11, .geen⟩ true b).isSome = true ∧
+    art6_1_lid3_economischDelict ⟨2, 11, .geen⟩ false b = none ∧
+    art6_1_strafmaxima ⟨2, 11, .geen⟩ = [] := by
+  exact ⟨rfl, rfl, by decide⟩
+
+/-- Omgekeerd noemt 6:1 het kapverbod (4:11) nergens, maar kappen zonder omgevingsvergunning valt
+rechtstreeks onder de WED. -/
+theorem art6_1_kappen_rechtstreeksWed (p : Bool) (b : List Belang) :
+    art6_1_genoemd ⟨4, 11, .geen⟩ = false ∧
+    (art6_1_lid3_economischDelict ⟨4, 11, .geen⟩ p b).isSome = true := by
+  refine ⟨by decide +kernel, ?_⟩
+  cases p <;> rfl
+
+/-- Verkeersgevaarlijk een uitweg maken, met opzet: een misdrijf met ten hoogste zes jaar
+gevangenisstraf, tegen drie maanden hechtenis onder lid 1. -/
+example : (art6_1_lid3_economischDelict ⟨2, 12, .geen⟩ false [.veiligheid]).map
+    (Wetgeving.WetEconomischeDelicten.art6_lid1 · true false) =
+      some ⟨.gevangenisstraf, 72, .vijfde⟩ := by decide
 
 /-! ## Wat staat er níet in? -/
 
@@ -440,9 +501,9 @@ theorem art6_1_nietGenoemdH2_5_lijst : art6_1_nietGenoemdH2_5 = [
     ⟨4, 9, .a⟩, ⟨4, 10, .geen⟩, ⟨4, 11, .geen⟩, ⟨4, 17, .geen⟩, ⟨4, 19, .geen⟩,
     ⟨5, 10, .geen⟩, ⟨5, 14, .geen⟩, ⟨5, 19, .geen⟩, ⟨5, 20, .geen⟩, ⟨5, 22, .geen⟩,
     ⟨5, 35, .geen⟩
-  ] := by decide
+  ] := by decide +kernel
 
-example : art6_1_nietGenoemdH2_5.length = 64 := by decide
+example : art6_1_nietGenoemdH2_5.length = 64 := by decide +kernel
 
 /-- **Interpretatie / handmatige classificatie** (bevinding 8). Geldende artikelen in H2–H5
 met een gedragsnorm voor burgers of bedrijven ("het is verboden", "is verplicht", "mogen
@@ -481,22 +542,22 @@ def art6_1_elderGeregeld : List ArtId := [
 /-- Alle geselecteerde normen staan in een geldend artikel dat 6:1 inderdaad nergens noemt. -/
 theorem art6_1_gedragsnormenNietGenoemd_kloppen :
     art6_1_gedragsnormenNietGenoemd.all (fun a => geldend a && !art6_1_genoemd a) = true ∧
-    art6_1_elderGeregeld.all (fun a => geldend a && !art6_1_genoemd a) = true := by decide
+    art6_1_elderGeregeld.all (fun a => geldend a && !art6_1_genoemd a) = true := by decide +kernel
 
 /-- De classificatie is een deel van de berekende lijst. -/
 theorem art6_1_gedragsnormenNietGenoemd_deel :
     (art6_1_gedragsnormenNietGenoemd ++ art6_1_elderGeregeld).all
-      (fun a => art6_1_nietGenoemdH2_5.contains a) = true := by decide
+      (fun a => art6_1_nietGenoemdH2_5.contains a) = true := by decide +kernel
 
 /-! ## Voorbeelden -/
 
-example : art6_1_regime ⟨⟨2, 29, .geen⟩, none, none⟩ true = .apv ⟨3, 2⟩ := by decide
-example : art6_1_regime ⟨⟨2, 57, .geen⟩, some 1, none⟩ true = .apv ⟨0, 1⟩ := by decide
-example : art6_1_regime ⟨⟨2, 53, .geen⟩, some 1, none⟩ true = .geen := by decide
-example : art6_1_regime ⟨⟨5, 34, .geen⟩, none, none⟩ true = .apv art6_1_lid1_maximum := by decide
+example : art6_1_regime ⟨⟨2, 29, .geen⟩, none, none⟩ true = .apv ⟨3, 2⟩ := by decide +kernel
+example : art6_1_regime ⟨⟨2, 57, .geen⟩, some 1, none⟩ true = .apv ⟨0, 1⟩ := by decide +kernel
+example : art6_1_regime ⟨⟨2, 53, .geen⟩, some 1, none⟩ true = .geen := by decide +kernel
+example : art6_1_regime ⟨⟨5, 34, .geen⟩, none, none⟩ true = .apv art6_1_lid1_maximum := by decide +kernel
 
-example : art6_1_regime { art := ⟨5, 26, .geen⟩ } true = .geen := by decide
+example : art6_1_regime { art := ⟨5, 26, .geen⟩ } true = .geen := by decide +kernel
 example : art6_1_regime { art := ⟨2, 48, .geen⟩ } true =
-    .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum := by decide
+    .dubbeleMaxima art6_1_lid1_maximum art6_1_lid2_maximum := by decide +kernel
 
 end Apv.H6
