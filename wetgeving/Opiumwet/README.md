@@ -4,7 +4,7 @@
 
 - [x] Bron: toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op 9 februari 2024. `H01/Lijsten.lean`: de tabellen van lijst I en II met de paddo's, met een script uit de XML gehaald. `H01/Middelen.lean`: art. 1 lid 1 en 2 (substantie, preparaat, middel, zouten), 2, 3, 3a lid 5, 10, 11 en 13 lid 1–2 (welke strafbepaling, misdrijf of overtreding). `H01/Sluiting.lean`: art. 13b.
 - [x] Koppelpunt APV 2:30 lid 2: `art13b_voorziet (f : Art13b_Feiten)` vervangt `opium13bVoorziet` in `Apv.H2.art2_30_kanBesluiten` en `opium13b` in `Apv.H2.art2_30_gesloten`.
-- [x] Koppelpunt APV 2:41 lid 2: `Sluitingsbesluit.geslotenOp` vervangt `sluitingOpiumwet13b` in `Apv.H2.art2_41_verboden`. APV 2:28b lid 2 onder e: `Sluitingsbesluit.geslotenGeweest` (begin = drie jaar voor de aanvraag, eind = de aanvraag).
+- [x] Gekoppeld: APV 2:41 lid 2 (`Apv.H2.art2_41_lid2_gesloten` gebruikt `Sluitingsbesluit.geslotenOp`). APV 2:28b lid 2 onder e: `Sluitingsbesluit.geslotenGeweest` (begin = drie jaar voor de aanvraag, eind = de aanvraag).
 - [x] Koppelpunt APV 2:74–2:74b: `art2_3_middel (w : Waar)` voor "middelen als bedoeld in de artikelen 2 en 3"; "daarop gelijkende waar" blijft een feit van de APV.
 - [x] Koppelpunt APV 3:7 lid 1 onder h en i: een veroordeling "wegens overtreding van bepalingen bij of krachtens de Opiumwet" noemt een `Strafbepaling`; `art13_misdrijf` levert het veld `misdrijf` van `Apv.H3.Veroordeling`. Gekoppeld in `Apv.H3.Feit.misdrijf` en `Feit.genoemdInOnderI`.
 - Bevinding: art. 13b noemt geen sluiting maar een last onder bestuursdwang, en kent geen maximale duur. Art. 174a Gemeentewet noemt sluiting wel. APV 2:28b en 2:41 ("krachtens artikel 13b gesloten") veronderstellen dat de last sluiting inhoudt.
