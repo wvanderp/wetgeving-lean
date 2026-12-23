@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.BesluitBouwwerkenLeefomgeving.H01.Begrippen
+import wetgeving.BesluitBouwwerkenLeefomgeving.H02.DrijvendeBouwwerken
 
 /-!
 # Besluit bouwwerken leefomgeving

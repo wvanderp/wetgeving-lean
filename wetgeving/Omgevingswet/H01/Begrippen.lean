@@ -20,6 +20,25 @@ def art1_1_bouwwerk (c : Constructie) : Bool :=
     c.bedoeldOmTerPlaatseTeFunctioneren &&
     !(c.schipGebruiktVoorVerblijf && c.bestemdVoorVaart && c.gebruiktVoorVaart)
 
+/-- Art. 1.1 en bijlage A, gebouw: "bouwwerk dat een voor mensen toegankelijke overdekte geheel of
+gedeeltelijk met wanden omsloten ruimte vormt". De vier kenmerken zijn feiten. -/
+structure Ruimte where
+  toegankelijkVoorMensen : Bool := false
+  overdekt : Bool := false
+  /-- Geheel of gedeeltelijk met wanden omsloten. -/
+  metWandenOmsloten : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 1.1 en bijlage A, gebouw. -/
+def art1_1_gebouw (c : Constructie) (r : Ruimte) : Bool :=
+  art1_1_bouwwerk c && r.toegankelijkVoorMensen && r.overdekt && r.metWandenOmsloten
+
+/-- Elk gebouw is een bouwwerk. -/
+theorem art1_1_gebouw_is_bouwwerk (c : Constructie) (r : Ruimte) (h : art1_1_gebouw c r = true) :
+    art1_1_bouwwerk c = true := by
+  simp only [art1_1_gebouw, Bool.and_eq_true] at h
+  exact h.1.1.1
+
 /-- Art. 1.1 en bijlage A, beperkingengebied: aanwijzing bij of krachtens de wet en regels
 vanwege mogelijke gevolgen van activiteiten voor een aanwezig werk of object. -/
 def art1_1_beperkingengebied (wettelijkAangewezen regelsTerBeschermingVanWerkOfObject : Prop) : Prop :=

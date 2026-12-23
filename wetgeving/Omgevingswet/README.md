@@ -4,7 +4,7 @@ APV 1:1, 1:2 lid 3, 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2.
 
 [Brondocument](https://wetten.overheid.nl/BWBR0037885/2024-02-09)
 
-- [x] Formaliseer de begrippen bouwwerk, beperkingengebied, beperkingengebiedactiviteit en omgevingsplanactiviteit uit [bijlage A](H01/Begrippen.lean). APV 1:1 kan de eerste kwalificaties afleiden uit constructie- en gebiedsgegevens.
+- [x] Formaliseer de begrippen bouwwerk, gebouw (`art1_1_gebouw`), beperkingengebied, beperkingengebiedactiviteit en omgevingsplanactiviteit uit [bijlage A](H01/Begrippen.lean). APV 1:1 kan de eerste kwalificaties afleiden uit constructie- en gebiedsgegevens.
 - [x] Formaliseer de vergunningplicht voor omgevingsplanactiviteiten en de hoofdregel voor het bevoegd gezag bij een enkelvoudige aanvraag in [art. 5.1 lid 1 a en 5.8](H05/Vergunning.lean). Leg het algemene overgangscriterium vast in [art. 22.8](H22/Overgangsrecht.lean).
 - [x] Bijlage A uitgebreid met weg, waterstaatswerk, beperkingengebied (`Gebied`), houtopstand en vellen; art. 1.2, 1.7, 1.7a en 1.8 (algemene zorgplicht) in [Begrippen](H01/Begrippen.lean).
 - [x] Bevoegd gezag bij één en bij meer activiteiten: art. 5.1–5.4 en 5.8–5.12 in [BevoegdGezag](H05/BevoegdGezag.lean), met de aanwijzingen uit het [Omgevingsbesluit](../Omgevingsbesluit/README.md) (afdeling 4.1). Koppelpunt voor APV 1:1 "bevoegd gezag": `Wetgeving.Omgevingsbesluit.art4_1_bevoegdGezag`.
