@@ -5,7 +5,7 @@
 
 - [x] Koppelpunt: `aanwijzing : Art437_Aanwijzing Handelaar` (art. 1). Daarnaast `art2_lid1_nageleefd`
   (identiteitscontrole bij contant betaald koper) en `art2_lid2_voldoet` (inkoopregister).
-- [ ] Koppelen (fase 2): APV 2:32, 2:66, 2:67 en 2:68 → gebruik `aanwijzing` in plaats van de parameter `amvb` in
+- [x] Gekoppeld: APV 2:32, 2:66, 2:67 en 2:68 → `art1_aangewezen`, in
   `ApvNissewaard/H2/HelingEnVuurwerk.lean` en `ApvNissewaard/H2/OpenbareInrichtingen.lean`.
 - Interpretatie: "gebruikte en ongeregelde goederen" zijn twee soorten. Naar de letter valt ook een handelaar in
   alleen nieuwe fietsen of auto's onder de aanwijzing.

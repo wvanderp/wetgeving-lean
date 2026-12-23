@@ -11,26 +11,24 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**105** van de 155 regelingen hebben Lean-code, **96** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
+**105** van de 155 regelingen hebben Lean-code, **98** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
 
 ## Niet gekoppeld
 
 Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de APV bereikt.
 
 - [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md)
-- [Besluit vervoer gevaarlijke stoffen](wetgeving/BesluitVervoerGevaarlijkeStoffen/README.md)
 - [Besluit voertuigen](wetgeving/BesluitVoertuigen/README.md)
 - [Nadere regels plaatsing voorwerpen op of aan de openbare plaats](wetgeving/NadereRegelsOpenbarePlaats/README.md)
 - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md)
 - [Telecommunicatieverordening Nissewaard](wetgeving/TelecommunicatieverordeningNissewaard/README.md)
 - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md)
 - [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md)
-- [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md)
 
 ## Boom
 
 - **APV Nissewaard** (`ApvNissewaard/`)
-  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟩 19 art. in Lean · APV 29 art. · 63 formele verwijzingen
+  - [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md) · 🟩 19 art. in Lean · APV 29 art. · 84 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Wetboek van Strafvordering
     - ↩ Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht
@@ -66,19 +64,21 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Grondwet](wetgeving/Grondwet/README.md) · 🟩 6 art. in Lean · APV 21 art. · 23 formele verwijzingen
     - ↩ Wet openbare manifestaties
   - [Burgerlijk Wetboek](wetgeving/BurgerlijkWetboek/README.md) · 🟩 19 art. in Lean · APV 17 art. · 23 formele verwijzingen
-  - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟩 7 art. in Lean · APV 14 art. · 22 formele verwijzingen
+  - [Algemene termijnenwet](wetgeving/AlgemeneTermijnenwet/README.md) · 🟩 7 art. in Lean · APV 14 art. · 23 formele verwijzingen
     - ↩ Besluit gelijkstelling feestdagen van 8 maart 2022
-  - [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md) · 🟩 4 art. in Lean · APV 12 art. · 21 formele verwijzingen
+  - [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md) · 🟩 4 art. in Lean · APV 12 art. · 23 formele verwijzingen
     - ↩ Activiteitenbesluit milieubeheer
     - ↩ Besluit omgevingsrecht
+  - [Dienstenwet](wetgeving/Dienstenwet/README.md) · 🟩 2 art. in Lean · APV 4 art. · 22 formele verwijzingen
+    - ↩ Dienstenrichtlijn (2006/123/EG)
   - [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md) · 🟩 11 art. in Lean · APV 9 art. · 21 formele verwijzingen
     - ↩ Omgevingswet
   - [Vreemdelingenwet 2000](wetgeving/Vreemdelingenwet2000/README.md) · 🟩 5 art. in Lean · APV 6 art. · 21 formele verwijzingen
   - [Reglement verkeersregels en verkeerstekens 1990](wetgeving/RVV1990/README.md) · 🟩 2 art. in Lean · APV 11 art. · 19 formele verwijzingen
     - ↩ Wegenverkeerswet 1994
     - ↩ Regeling optische en geluidssignalen 2009
-  - [Dienstenwet](wetgeving/Dienstenwet/README.md) · 🟩 2 art. in Lean · APV 4 art. · 19 formele verwijzingen
-    - ↩ Dienstenrichtlijn (2006/123/EG)
+  - [Regeling wapens en munitie](wetgeving/RegelingWapensEnMunitie/README.md) · 🟩 2 art. in Lean · 19 formele verwijzingen
+    - ↩ Wet wapens en munitie
   - [Wetboek van Strafvordering](wetgeving/WetboekVanStrafvordering/README.md) · 🟩 8 art. in Lean · APV 6 art. · 17 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Algemene termijnenwet
@@ -86,21 +86,21 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Besluit buitengewoon opsporingsambtenaar
   - [Vaststellingsbesluit Binnenvaartpolitiereglement](wetgeving/VaststellingsbesluitBinnenvaartpolitiereglement/README.md) · 🟩 3 art. in Lean · APV 4 art. · 17 formele verwijzingen
     - ↩ Binnenvaartpolitiereglement
-  - [Regeling wapens en munitie](wetgeving/RegelingWapensEnMunitie/README.md) · 🟩 2 art. in Lean · 16 formele verwijzingen
-    - ↩ Wet wapens en munitie
+  - [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md) · 🟩 9 art. in Lean · APV 8 art. · 16 formele verwijzingen
   - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · 🟩 2 art. in Lean · APV 15 art. · 15 formele verwijzingen
     - ↩ Besluit activiteiten leefomgeving
     - ↩ Omgevingswet
     - ↩ Invoeringsbesluit Omgevingswet
     - ↩ Wet ruimtelijke ordening
     - ↩ Invoeringswet Omgevingswet
-  - [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md) · 🟩 9 art. in Lean · APV 8 art. · 15 formele verwijzingen
-  - [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md) · 🟩 5 art. in Lean · APV 7 art. · 14 formele verwijzingen
-    - ↩ Gemeentewet
-  - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟩 32 art. in Lean · APV 36 art. · 13 formele verwijzingen
+  - [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md) · 🟩 4 art. in Lean · APV 3 art. · 15 formele verwijzingen
+    - ↩ Regeling aanwijzing consumentenvuurwerk
+  - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟩 32 art. in Lean · APV 36 art. · 14 formele verwijzingen
     - ↩ Bekendmakingswet
     - ↩ Wet op de identificatieplicht
     - ↩ Algemene wet op het binnentreden
+  - [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md) · 🟩 5 art. in Lean · APV 7 art. · 14 formele verwijzingen
+    - ↩ Gemeentewet
   - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟩 11 art. in Lean · APV 14 art. · 13 formele verwijzingen
     - ↩ Grondwet
   - [Activiteitenbesluit milieubeheer](wetgeving/ActiviteitenbesluitMilieubeheer/README.md) · 🟩 11 art. in Lean · APV 6 art. · 12 formele verwijzingen
@@ -142,8 +142,6 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Besluit ex artikel 4, vierde lid, en artikel 5, tweede lid, der Zondagswet
     - ↩ Verordening Winkeltijden Nissewaard 2021
   - [Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016](wetgeving/ParkeerexcessenGroteVoertuigenNissewaard/README.md) · 🟩 3 art. in Lean · APV 3 art. · 8 formele verwijzingen
-  - [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md) · 🟩 4 art. in Lean · APV 3 art. · 8 formele verwijzingen
-    - ↩ Regeling aanwijzing consumentenvuurwerk
   - [Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken](wetgeving/HondenlosloopgebiedenNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 8 formele verwijzingen
     - ↩ APV Nissewaard, bijlage 1
   - [Besluit omgevingsrecht](wetgeving/BesluitOmgevingsrecht/README.md) · 🟩 1 art. in Lean · APV 2 art. · 7 formele verwijzingen
@@ -155,10 +153,10 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Besluit uitvoering Wet arbeid vreemdelingen 2022](wetgeving/BesluitUitvoeringWav2022/README.md) · 🟩 5 art. in Lean · APV 1 art. · 7 formele verwijzingen
     - ↩ Vreemdelingenwet 2000
     - ↩ Wet arbeid vreemdelingen
+  - [Regeling aanwijzing consumentenvuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md) · 🟩 2 art. in Lean · APV 1 art. · 7 formele verwijzingen
+    - ↩ Vuurwerkbesluit
   - [Algemene wet op het binnentreden](wetgeving/AlgemeneWetOpHetBinnentreden/README.md) · 🟩 8 art. in Lean · APV 2 art. · 6 formele verwijzingen
     - ↩ Algemene wet bestuursrecht
-  - [Regeling aanwijzing consumentenvuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md) · 🟩 2 art. in Lean · APV 1 art. · 6 formele verwijzingen
-    - ↩ Vuurwerkbesluit
   - [Algemene plaatselijke verordening Nissewaard 2016](wetgeving/APVNissewaard2016/README.md) · 🟩 1 art. in Lean · APV 5 art. · 5 formele verwijzingen
     - ↩ Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
     - ↩ Aanwijzingsbesluit hondenlosloopgebieden en -uitlaatstroken
@@ -168,6 +166,9 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Aanwijzingsbesluit Toezichthouder Algemene Plaatselijke Verordening
     - ↩ Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025
     - ↩ Aanwijzingsbesluit Standplaatsen Nissewaard
+  - [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md) · 🟩 2 art. in Lean · APV 4 art. · 5 formele verwijzingen
+    - ↩ Wetboek van Strafrecht
+    - ↩ Wet op de identificatieplicht
   - [Invoeringswet Omgevingswet](wetgeving/InvoeringswetOmgevingswet/README.md) · 🟩 2 art. in Lean · APV 2 art. · 5 formele verwijzingen
     - ↩ Omgevingswet
     - ↩ Wet ruimtelijke ordening
@@ -183,6 +184,8 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Omgevingsbesluit
   - [Bouwbesluit 2012](wetgeving/Bouwbesluit2012/README.md) · 🟩 2 art. in Lean · APV 4 art. · 4 formele verwijzingen
     - ↩ Besluit bouwwerken leefomgeving
+  - [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md) · 🟩 8 art. in Lean · APV 4 art. · 4 formele verwijzingen
+    - ↩ Regeling wapens en munitie
   - [Wegenwet](wetgeving/Wegenwet/README.md) · 🟩 10 art. in Lean · APV 3 art. · 4 formele verwijzingen
     - ↩ Wegenverkeerswet 1994
   - [Aanwijzingsbesluit aanplakborden](wetgeving/AanplakbordenNissewaard/README.md) · 🟩 4 art. in Lean · APV 2 art. · 4 formele verwijzingen
@@ -211,6 +214,8 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Wet op de economische delicten](wetgeving/WetEconomischeDelicten/README.md) · 🟩 4 art. in Lean · APV 2 art. · 3 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Omgevingswet
+  - [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md) · 🟩 3 art. in Lean · APV 2 art. · 3 formele verwijzingen
+    - ↩ Besluit vervoer gevaarlijke stoffen
   - [Verordening Winkeltijden Nissewaard 2021](wetgeving/WinkeltijdenNissewaard/README.md) · 🟩 8 art. in Lean · APV 2 art. · 3 formele verwijzingen
     - ↩ Gemeentewet
     - ↩ Winkeltijdenwet
@@ -270,17 +275,15 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Wetboek van Strafrecht
     - ↩ Gemeentewet
     - ↩ Wet op de kansspelen
-  - [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md) · 🟩 2 art. in Lean · APV 4 art. · 1 formele verwijzingen
-    - ↩ Wetboek van Strafrecht
-    - ↩ Wet op de identificatieplicht
-  - [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md) · 🟩 8 art. in Lean · APV 4 art. · 1 formele verwijzingen
-    - ↩ Regeling wapens en munitie
   - [Besluit gelijkstelling feestdagen van 8 maart 2022](wetgeving/GelijkstellingFeestdagen2022/README.md) · 🟩 1 art. in Lean · APV 2 art. · 1 formele verwijzingen
     - ↩ Algemene termijnenwet
   - [Wet justitiële en strafvorderlijke gegevens](wetgeving/WetJustitieleEnStrafvorderlijkeGegevens/README.md) · 🟩 3 art. in Lean · APV 2 art. · 1 formele verwijzingen
   - [Verordening (EU) 2016/679, Algemene verordening gegevensbescherming](wetgeving/AVG/README.md) · 🟩 0 art. in Lean · APV 1 art. · 1 formele verwijzingen
     - ↩ Burgerlijk Wetboek
   - [Landelijk collecterooster CBF](wetgeving/CollecteroosterCBF/README.md) · 🟩 0 art. in Lean · APV 1 art. · 1 formele verwijzingen
+  - [Besluit vervoer gevaarlijke stoffen](wetgeving/BesluitVervoerGevaarlijkeStoffen/README.md) · 🟩 1 art. in Lean · 1 formele verwijzingen
+    - ↩ Vuurwerkbesluit
+    - ↩ Wet vervoer gevaarlijke stoffen
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⚪ intern · APV 20 art.
   - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⚪ intern · APV 18 art.
   - [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md) · 🟩 0 art. in Lean · APV 13 art.
@@ -314,10 +317,6 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Waterwet](wetgeving/Waterwet/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Wet beheer rijkswaterstaatswerken](wetgeving/WetBeheerRijkswaterstaatswerken/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Wet op de openluchtrecreatie](wetgeving/WetOpDeOpenluchtrecreatie/README.md) · ⚪ alleen toelichting · APV 2 art.
-  - [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md) · 🟩 3 art. in Lean · APV 2 art.
-    - [Besluit vervoer gevaarlijke stoffen](wetgeving/BesluitVervoerGevaarlijkeStoffen/README.md) · 🟩 1 art. in Lean
-      - ↩ Vuurwerkbesluit
-      - ↩ Wet vervoer gevaarlijke stoffen
   - [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md) · 🟩 0 art. in Lean · APV 1 art.
     - ↩ Gemeentewet
   - [Aanwijzing mensenhandel](wetgeving/AanwijzingMensenhandel/README.md) · ⚪ alleen toelichting · APV 1 art.
@@ -405,6 +404,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | Politiewet2012 | – | `Apv.H6.Persoon.aanstelling.match_1.congr_eq_1` |
 | APV | – | RVV1990 | – | `Apv.H1.Vervoermiddel.mk` |
 | APV | – | RVV1990 | 1 | `Apv.H1.Vervoermiddel.rvvVoertuig` |
+| APV | – | RegelingAanwijzingConsumentenvuurwerk | – | `Apv.H2.voorbeeldSterretje` |
+| APV | – | RegelingWapensEnMunitie | 3 | `Apv.H2.voorbeeldCarbid` |
 | APV | – | ToezichthoudersNissewaard | – | `Apv.H6.Aanwijzing.ctorElim` |
 | APV | – | UitvoeringHoofdstuk3Nissewaard | – | `Apv.H3.voorbeeldVergunning` |
 | APV | – | VerklaringBetalingsgedrag | – | `Apv.H3.voorbeeldStukken` |
@@ -412,7 +413,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | VerordeningMedischeHulpmiddelen | – | `Apv.H3.voorbeeldCondoom` |
 | APV | – | Vreemdelingenwet2000 | – | `Apv.H3.instReprWerkzame.repr` |
 | APV | – | Vreemdelingenwet2000 | 108 | `Apv.H3.Feit.genoemdInOnderI` |
-| APV | – | Vuurwerkbesluit | – | `Apv.H4.Vuurwerkfeiten.mk.inj` |
+| APV | – | Vuurwerkbesluit | – | `Apv.H2.voorbeeldSterretje` |
 | APV | – | Vuurwerkbesluit | 1:1 | `Apv.H4.Vuurwerkfeiten.mk.inj` |
 | APV | – | WaterschapsverordeningHollandseDelta | – | `Apv.Beperkingengebiedactiviteit.regelsWaterstaatswerk_zorgplicht` |
 | APV | – | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
@@ -424,13 +425,20 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.H6.lokaleActiviteit` |
 | APV | – | WetEconomischeDelicten | – | `Apv.H3.instDecidableEqFeit.decEq._proof_19` |
 | APV | – | WetGeluidhinder | – | `Apv.H4.Binnenruimte._sizeOf_1` |
-| APV | – | WetMilieubeheer | – | `Apv.H4.voorbeeldLogies` |
-| APV | – | WetMilieubeheer | 1:1 | `Apv.H4.buitenInrichting` |
+| APV | – | WetMilieubeheer | – | `Apv.H2.wmVoorziet.eq_1` |
+| APV | – | WetMilieubeheer | 1:1 | `Apv.H2.wmVoorziet_geenAfval` |
 | APV | – | WetOpDeIdentificatieplicht | – | `Apv.H3.voorbeeldStukken` |
 | APV | – | WetOpenbareManifestaties | – | `Apv.H4.voorbeeldStraatmuziek` |
 | APV | – | WetRuimtelijkeOrdening | – | `Apv.H5.voorbeeldPlan` |
-| APV | – | WetboekVanStrafrecht | – | `Apv.H3.instDecidableEqFeit.decEq._proof_1` |
+| APV | – | WetWapensEnMunitie | – | `Apv.H2.voorbeeldCarbid` |
+| APV | – | WetboekVanStrafrecht | – | `Apv.H2.voorbeeldCarbid` |
+| APV | – | WetboekVanStrafrecht | 157 | `Apv.H2.voorbeeldCarbid` |
 | APV | – | WetboekVanStrafrecht | 23 | `Apv.H6.boetecategorieen2024` |
+| APV | – | WetboekVanStrafrecht | 424 | `Apv.H2.voorbeeldCarbid` |
+| APV | – | WetboekVanStrafrecht | 426 | `Apv.H2.voorbeeldCarbid` |
+| APV | – | WetboekVanStrafrecht | 427 | `Apv.H2.voorbeeldCarbid` |
+| APV | – | WetboekVanStrafrecht | 429 | `Apv.H2.voorbeeldCarbid` |
+| APV | – | WetboekVanStrafrecht | 431 | `Apv.H2.voorbeeldCarbid` |
 | APV | – | WetboekVanStrafvordering | – | `Apv.H3.instDecidableEqAfdoening.decEq._proof_12` |
 | APV | – | WetboekVanStrafvordering | 141 | `Apv.H6.Persoon.aanstelling.match_1.congr_eq_1` |
 | APV | – | WetboekVanStrafvordering | 257a | `Apv.H3.Afdoening.hoofdstraffen._sparseCasesOn_1` |
@@ -666,9 +674,51 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:64 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
 | APV | 2:64 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
 | APV | 2:64 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H2.Art2_64_Situatie.activiteit._default` |
-| APV | 2:66 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_66_handelaar` |
-| APV | 2:67 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_67_strafbaar_via_437ter` |
-| APV | 2:73 | WetboekVanStrafrecht | 429 | `Apv.H2.art2_73_wijkt_voor_429` |
+| APV | 2:66 | UitvoeringsbesluitArt437 | 1 | `Apv.H2.art2_66_handelaar` |
+| APV | 2:66 | UitvoeringsbesluitArt437 | 437 | `Apv.H2.art2_66_is437` |
+| APV | 2:66 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_66_is437` |
+| APV | 2:67 | AlgemeneWetBestuursrecht | – | `Apv.H2.art2_67_lid3_vrijstellingVanRechtswege` |
+| APV | 2:67 | Dienstenrichtlijn | – | `Apv.H2.art2_67_lid3_vrijstellingVanRechtswege` |
+| APV | 2:67 | Dienstenwet | – | `Apv.H2.art2_67_lid3_lexSilentioPositivo` |
+| APV | 2:67 | UitvoeringsbesluitArt437 | 437 | `Apv.H2.Art2_67_Situatie.casesOn` |
+| APV | 2:67 | WetboekVanStrafrecht | 437 | `Apv.H2.Art2_67_Goed.registerplichtig` |
+| APV | 2:68 | AlgemeneTermijnenwet | – | `Apv.H2.Art2_68_Kennisgeving.uiterlijk` |
+| APV | 2:68 | UitvoeringsbesluitArt437 | 437 | `Apv.H2.Art2_68_Situatie.mk` |
+| APV | 2:68 | WetboekVanStrafrecht | 437 | `Apv.H2.art2_68_a_ruimerDan437ter` |
+| APV | 2:71 | Vuurwerkbesluit | – | `Apv.H2.art2_71_consumentenvuurwerk.eq_1` |
+| APV | 2:71 | Vuurwerkbesluit | 1:1 | `Apv.H2.art2_71_isVuurwerkbesluit` |
+| APV | 2:71 | Vuurwerkbesluit | 2:1 | `Apv.H2.art2_71_consumentenvuurwerk.eq_1` |
+| APV | 2:72 | Dienstenwet | – | `Apv.H2.art2_72_lid2_lexSilentioPositivo` |
+| APV | 2:72 | Vuurwerkbesluit | – | `Apv.H2.art2_72_heleJaar` |
+| APV | 2:73 | Vuurwerkbesluit | – | `Apv.H2.Art2_73_Situatie.mk._flat_ctor` |
+| APV | 2:73 | Vuurwerkbesluit | 1:1 | `Apv.H2.art2_73_fopEnSchertsHeleJaar` |
+| APV | 2:73 | Vuurwerkbesluit | 2:3 | `Apv.H2.art2_73_fopEnSchertsHeleJaar` |
+| APV | 2:73 | WetboekVanStrafrecht | 429 | `Apv.H2.art2_73_lid3_voorzien.eq_1` |
+| APV | 2:73a | Dienstenwet | – | `Apv.H2.art2_73a_lid4_lexSilentioPositivo` |
+| APV | 2:73a | RegelingWapensEnMunitie | 3 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetMilieubeheer | – | `Apv.H2.Art2_73a_Situatie.mk` |
+| APV | 2:73a | WetWapensEnMunitie | – | `Apv.H2.Art2_73a_Situatie.voorwerp` |
+| APV | 2:73a | WetboekVanStrafrecht | – | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetboekVanStrafrecht | 157 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetboekVanStrafrecht | 424 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetboekVanStrafrecht | 426 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetboekVanStrafrecht | 427 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetboekVanStrafrecht | 429 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73a | WetboekVanStrafrecht | 431 | `Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1` |
+| APV | 2:73b | BesluitVervoerGevaarlijkeStoffen | 4 | `Apv.H2.art2_73b_inAuto` |
+| APV | 2:73b | RegelingWapensEnMunitie | 3 | `Apv.H2.Art2_73b_Situatie.voorwerp._default` |
+| APV | 2:73b | WetMilieubeheer | – | `Apv.H2.Art2_73b_Situatie.recOn` |
+| APV | 2:73b | WetVervoerGevaarlijkeStoffen | – | `Apv.H2.Art2_73b_Zaak.stof` |
+| APV | 2:73b | WetVervoerGevaarlijkeStoffen | 1 | `Apv.H2.art2_73b_inAuto` |
+| APV | 2:73b | WetVervoerGevaarlijkeStoffen | 2 | `Apv.H2.art2_73b_inAuto` |
+| APV | 2:73b | WetWapensEnMunitie | – | `Apv.H2.Art2_73b_Situatie.recOn` |
+| APV | 2:73b | WetboekVanStrafrecht | – | `Apv.H2.Art2_73b_Situatie.recOn` |
+| APV | 2:73b | WetboekVanStrafrecht | 157 | `Apv.H2.Art2_73b_Situatie.sr._default` |
+| APV | 2:73b | WetboekVanStrafrecht | 424 | `Apv.H2.Art2_73b_Situatie.sr._default` |
+| APV | 2:73b | WetboekVanStrafrecht | 426 | `Apv.H2.Art2_73b_Situatie.sr._default` |
+| APV | 2:73b | WetboekVanStrafrecht | 427 | `Apv.H2.Art2_73b_Situatie.sr._default` |
+| APV | 2:73b | WetboekVanStrafrecht | 429 | `Apv.H2.Art2_73b_Situatie.sr._default` |
+| APV | 2:73b | WetboekVanStrafrecht | 431 | `Apv.H2.Art2_73b_Situatie.sr._default` |
 | APV | 2:75 | Gemeentewet | 154a | `Apv.H2.art2_75_hoogstensTwaalfUur` |
 | APV | 2:76 | Gemeentewet | 151b | `Apv.H2.art2_76_kanAanwijzenGw` |
 | APV | 2:79 | Gemeentewet | 151d | `Apv.H2.art2_79_lid2_burgemeester` |

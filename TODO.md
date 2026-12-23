@@ -64,8 +64,8 @@ moet de toepasselijke versie en bepaling per geval nog worden geselecteerd.
 - [ ] [Zuid-Hollandse Omgevingsverordening](wetgeving/ZuidHollandseOmgevingsverordening/README.md), APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4.
 - [ ] [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md), APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4.
 - [ ] [Verordening nautisch beheer Zuid-Holland 2022](wetgeving/VerordeningNautischBeheerZuidHolland2022/README.md), APV 2:23 lid 2.
-- [x] [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md), APV 2:11 lid 3 en 2:23 lid 2 (`Voorziening`), 2:17 lid 2 (art. 427), 2:32 en 2:66 (art. 437), 2:47 lid 2 (art. 424, 426bis, 431), 2:67–2:68 (art. 437ter) en 2:73 lid 3 (art. 429). Open: 2:73a lid 5, 2:73b lid 3 en de misdrijven uit de toelichting (Boek 2).
-- [ ] [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md), APV 2:32 en 2:66 (via art. 437 lid 1 Sr) en 2:67–2:68 (via 2:66).
+- [x] [Wetboek van Strafrecht](wetgeving/WetboekVanStrafrecht/README.md), APV 2:11 lid 3 en 2:23 lid 2 (`Voorziening`), 2:17 lid 2 (art. 427), 2:32 en 2:66 (art. 437), 2:47 lid 2 (art. 424, 426bis, 431), 2:67–2:68 (art. 437ter) en 2:73 lid 3 (art. 429). 2:73a lid 5 en 2:73b lid 3 (`Situatie.voorziet`).
+- [x] [Uitvoeringsbesluit ex artikel 437, eerste lid, van het Wetboek van Strafrecht](wetgeving/UitvoeringsbesluitArt437/README.md), APV 2:32 en 2:66 (via art. 437 lid 1 Sr) en 2:67–2:68 (via 2:66).
 - [ ] [Telecommunicatiewet](wetgeving/Telecommunicatiewet/README.md), APV 2:11 lid 3.
 - [ ] [Telecommunicatieverordening Nissewaard](wetgeving/TelecommunicatieverordeningNissewaard/README.md), toelichting bij 2:11.
 - [ ] [Wet op de kansspelen](wetgeving/WetOpDeKansspelen/README.md), APV 2:24 lid 1 d.
@@ -80,11 +80,11 @@ moet de toepasselijke versie en bepaling per geval nog worden geselecteerd.
 - [ ] [Opiumwet](wetgeving/Opiumwet/README.md), APV 2:28b lid 2 e, 2:30 lid 2 en 2:41 lid 2.
 - [ ] [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md), APV 2:34a–2:34c.
 - [ ] [Bouwbesluit 2012](wetgeving/Bouwbesluit2012/README.md), APV 2:37a a en toelichting bij 2:79.
-- [ ] [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md), APV 2:29 lid 9, 2:73a lid 5 en 2:73b lid 3.
-- [ ] [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md), APV 2:50a lid 3, 2:73a lid 5 en 2:73b lid 3.
-- [ ] [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md), APV 2:71.
-- [ ] [Regeling aanwijzing consumenten- en theatervuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md), APV 2:71 via Vuurwerkbesluit art. 2.1.1.
-- [ ] [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md), APV 2:73b lid 3, en toelichting 2:71.
+- [x] [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md), APV 2:29 lid 9, 2:73a lid 5 en 2:73b lid 3.
+- [x] [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md), APV 2:50a lid 3, 2:73a lid 5 en 2:73b lid 3.
+- [x] [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md), APV 2:71.
+- [x] [Regeling aanwijzing consumenten- en theatervuurwerk](wetgeving/RegelingAanwijzingConsumentenvuurwerk/README.md), APV 2:71 via Vuurwerkbesluit art. 2.1.1.
+- [x] [Wet vervoer gevaarlijke stoffen](wetgeving/WetVervoerGevaarlijkeStoffen/README.md), APV 2:73b lid 3, en toelichting 2:71.
 - [ ] [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md), APV 2:79 leden 2 en 5.
 - [x] [Grondwet](wetgeving/Grondwet/README.md), 2:42 lid 7 → art. 7 (inhoudsneutrale nadere regels).
 - [ ] [Grondwet](wetgeving/Grondwet/README.md), toelichting 2:3, 2:6, 2:9, 2:10 en 2:24 → art. 6–9.

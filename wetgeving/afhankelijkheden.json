@@ -6688,6 +6688,15 @@
   },
   {
    "van": "APV",
+   "naar": "AlgemeneWetBestuursrecht",
+   "soort": "lean",
+   "vanArtikel": "2:67",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_67_lid3_vrijstellingVanRechtswege",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
    "naar": "BurgerlijkWetboek",
    "soort": "lean",
    "vanArtikel": "2:37b",
@@ -6728,8 +6737,8 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H4.voorbeeldLogies",
-   "aantal": 7
+   "voorbeeld": "Apv.H2.wmVoorziet.eq_1",
+   "aantal": 28
   },
   {
    "van": "APV",
@@ -6766,6 +6775,15 @@
    "naarArtikel": "3:157",
    "voorbeeld": "Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm",
    "aantal": 57
+  },
+  {
+   "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:72",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_72_heleJaar",
+   "aantal": 58
   },
   {
    "van": "APV",
@@ -7228,21 +7246,21 @@
   },
   {
    "van": "APV",
-   "naar": "OmgevingsplanNissewaard",
-   "soort": "lean",
-   "vanArtikel": "2:28b",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_28b_lid1_moetWeigeren",
-   "aantal": 20
-  },
-  {
-   "van": "APV",
    "naar": "WetOpenbareManifestaties",
    "soort": "lean",
    "vanArtikel": "4:6",
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.Art4_6_Situatie.rec",
    "aantal": 37
+  },
+  {
+   "van": "APV",
+   "naar": "OmgevingsplanNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:28b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_28b_lid1_moetWeigeren",
+   "aantal": 20
   },
   {
    "van": "APV",
@@ -7459,6 +7477,15 @@
    "naarArtikel": "1",
    "voorbeeld": "Apv.H2.art2_29_lid8_duur.eq_1",
    "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetWapensEnMunitie",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.recOn",
+   "aantal": 30
   },
   {
    "van": "WetRuimtelijkeOrdening",
@@ -7696,21 +7723,21 @@
   },
   {
    "van": "APV",
-   "naar": "WetMilieubeheer",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "1:1",
-   "voorbeeld": "Apv.H4.buitenInrichting",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
    "naar": "Alcoholwet",
    "soort": "lean",
    "vanArtikel": "2:34b",
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.art2_34b_soort",
    "aantal": 7
+  },
+  {
+   "van": "APV",
+   "naar": "WetMilieubeheer",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H2.wmVoorziet_geenAfval",
+   "aantal": 3
   },
   {
    "van": "OmgevingsplanNissewaard",
@@ -7747,6 +7774,15 @@
    "naarArtikel": "1",
    "voorbeeld": "Apv.H5.art5_10_nietRijbaan.eq_1",
    "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "157",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.sr._default",
+   "aantal": 1
   },
   {
    "van": "AanplakbordenNissewaard",
@@ -7804,21 +7840,30 @@
   },
   {
    "van": "APV",
-   "naar": "WetboekVanStrafvordering",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "257a",
-   "voorbeeld": "Apv.H3.Afdoening.hoofdstraffen._sparseCasesOn_1",
-   "aantal": 21
-  },
-  {
-   "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
    "vanArtikel": "4:13",
    "naarArtikel": "3:304",
    "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
    "aantal": 10
+  },
+  {
+   "van": "APV",
+   "naar": "RegelingAanwijzingConsumentenvuurwerk",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.voorbeeldSterretje",
+   "aantal": 12
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafvordering",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "257a",
+   "voorbeeld": "Apv.H3.Afdoening.hoofdstraffen._sparseCasesOn_1",
+   "aantal": 21
   },
   {
    "van": "APV",
@@ -7873,6 +7918,24 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.Art2_62_Situatie.recOn",
    "aantal": 41
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "157",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 7
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "157",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 1
   },
   {
    "van": "Gemeentewet",
@@ -7965,6 +8028,15 @@
    "aantal": 3
   },
   {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "lean",
+   "vanArtikel": "2:72",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_72_lid2_lexSilentioPositivo",
+   "aantal": 2
+  },
+  {
    "van": "UitvoeringHoofdstuk5Nissewaard",
    "naar": "ParkeerexcessenGroteVoertuigenNissewaard",
    "soort": "lean",
@@ -7972,6 +8044,15 @@
    "naarArtikel": "6",
    "voorbeeld": "Wetgeving.UitvoeringHoofdstuk5Nissewaard.bekend_gelden",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "RegelingWapensEnMunitie",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 1
   },
   {
    "van": "APV",
@@ -8071,6 +8152,24 @@
    "naarArtikel": "157",
    "voorbeeld": "Apv.H2.Art2_11_Situatie.sr._default",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "427",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 24
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 43
   },
   {
    "van": "TelecommunicatieverordeningNissewaard",
@@ -8371,6 +8470,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetLuchtvaart",
+   "soort": "lean",
+   "vanArtikel": "4:9b",
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H4.art4_9b_overtreding.eq_1",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
    "naar": "OmgevingsplanNissewaard",
    "soort": "lean",
    "vanArtikel": "5:23",
@@ -8386,15 +8494,6 @@
    "naarArtikel": null,
    "voorbeeld": "Wetgeving.Gemeentewet.art139_2020_bekendgemaakt",
    "aantal": 12
-  },
-  {
-   "van": "APV",
-   "naar": "WetLuchtvaart",
-   "soort": "lean",
-   "vanArtikel": "4:9b",
-   "naarArtikel": "1:1",
-   "voorbeeld": "Apv.H4.art4_9b_overtreding.eq_1",
-   "aantal": 3
   },
   {
    "van": "APV",
@@ -8445,19 +8544,19 @@
    "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
-   "vanArtikel": "4:13",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
-   "aantal": 91
+   "vanArtikel": "4:6a",
+   "naarArtikel": "3:304",
+   "voorbeeld": "Apv.H4.art4_6a_hond_straat_en_tuin",
+   "aantal": 2
   },
   {
    "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
-   "vanArtikel": "4:6a",
-   "naarArtikel": "3:304",
-   "voorbeeld": "Apv.H4.art4_6a_hond_straat_en_tuin",
-   "aantal": 2
+   "vanArtikel": "4:13",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_13_camper_altijd_onder_b",
+   "aantal": 91
   },
   {
    "van": "APV",
@@ -8510,8 +8609,8 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H3.instDecidableEqFeit.decEq._proof_1",
-   "aantal": 191
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 193
   },
   {
    "van": "APV",
@@ -8677,21 +8776,21 @@
   },
   {
    "van": "APV",
-   "naar": "BurgerlijkWetboek",
-   "soort": "lean",
-   "vanArtikel": "1:1",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H1.instDecidableArt1_1_rechthebbendeOfDecidableEq",
-   "aantal": 11
-  },
-  {
-   "van": "APV",
    "naar": "Wegenverkeerswet1994",
    "soort": "lean",
    "vanArtikel": "4:6",
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.Art4_6_Situatie.plaats._default",
    "aantal": 8
+  },
+  {
+   "van": "APV",
+   "naar": "BurgerlijkWetboek",
+   "soort": "lean",
+   "vanArtikel": "1:1",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H1.instDecidableArt1_1_rechthebbendeOfDecidableEq",
+   "aantal": 11
   },
   {
    "van": "APV",
@@ -9253,6 +9352,15 @@
   },
   {
    "van": "APV",
+   "naar": "RegelingWapensEnMunitie",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
    "naar": "Omgevingswet",
    "soort": "lean",
    "vanArtikel": "2:14",
@@ -9378,15 +9486,6 @@
    "aantal": 2
   },
   {
-   "van": "WinkeltijdenNissewaard",
-   "naar": "VrijstellingenbesluitWinkeltijdenwet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "2:9",
-   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.vrijgesteldeWinkel_nooitGesloten",
-   "aantal": 6
-  },
-  {
    "van": "APV",
    "naar": "InvoeringsbesluitOmgevingswet",
    "soort": "lean",
@@ -9394,6 +9493,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.Art4_13_Situatie.agrarischeOpslag._default",
    "aantal": 166
+  },
+  {
+   "van": "WinkeltijdenNissewaard",
+   "naar": "VrijstellingenbesluitWinkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "2:9",
+   "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.vrijgesteldeWinkel_nooitGesloten",
+   "aantal": 6
   },
   {
    "van": "VerordeningSpeelautomatenhal",
@@ -9586,6 +9694,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetMilieubeheer",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73a_Situatie.mk",
+   "aantal": 25
+  },
+  {
+   "van": "APV",
    "naar": "OmgevingsplanNissewaard",
    "soort": "lean",
    "vanArtikel": "4:19",
@@ -9765,6 +9882,15 @@
    "aantal": 29
   },
   {
+   "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:71",
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H2.art2_71_isVuurwerkbesluit",
+   "aantal": 2
+  },
+  {
    "van": "HondenlosloopgebiedenNissewaard",
    "naar": "APVBijlage1",
    "soort": "lean",
@@ -9772,6 +9898,15 @@
    "naarArtikel": null,
    "voorbeeld": "Wetgeving.HondenlosloopgebiedenNissewaard.Kaartplaats.noConfusion",
    "aantal": 272
+  },
+  {
+   "van": "APV",
+   "naar": "WetWapensEnMunitie",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -9790,6 +9925,15 @@
    "naarArtikel": "2:17",
    "voorbeeld": "Apv.H4.art4_landelijkeNorm_is_activiteitenbesluit",
    "aantal": 5
+  },
+  {
+   "van": "APV",
+   "naar": "WetVervoerGevaarlijkeStoffen",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "2",
+   "voorbeeld": "Apv.H2.art2_73b_inAuto",
+   "aantal": 3
   },
   {
    "van": "VrijstellingenbesluitWinkeltijdenwet",
@@ -9964,6 +10108,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetWapensEnMunitie",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73a_Situatie.voorwerp",
+   "aantal": 34
+  },
+  {
+   "van": "APV",
    "naar": "OmgevingsplanNissewaard",
    "soort": "lean",
    "vanArtikel": "3:7",
@@ -10040,8 +10193,8 @@
    "soort": "lean",
    "vanArtikel": "2:73",
    "naarArtikel": "429",
-   "voorbeeld": "Apv.H2.art2_73_wijkt_voor_429",
-   "aantal": 13
+   "voorbeeld": "Apv.H2.art2_73_lid3_voorzien.eq_1",
+   "aantal": 8
   },
   {
    "van": "VerordeningNautischBeheerZuidHolland2022",
@@ -10080,6 +10233,15 @@
    "aantal": 1
   },
   {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "426",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 4
+  },
+  {
    "van": "InvoeringsbesluitOmgevingswet",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
@@ -10087,6 +10249,15 @@
    "naarArtikel": "3:304",
    "voorbeeld": "Wetgeving.InvoeringsbesluitOmgevingswet.art22_20_hond_in_tuin_en_op_straat",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:68",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.art2_68_a_ruimerDan437ter",
+   "aantal": 3
   },
   {
    "van": "APV",
@@ -10387,6 +10558,15 @@
   },
   {
    "van": "APV",
+   "naar": "RegelingWapensEnMunitie",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.voorwerp._default",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "BesluitOmgevingsrecht",
    "soort": "lean",
    "vanArtikel": "4:15",
@@ -10621,6 +10801,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetVervoerGevaarlijkeStoffen",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_73b_inAuto",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
    "vanArtikel": "2:11",
@@ -10675,6 +10864,15 @@
   },
   {
    "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:71",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_71_consumentenvuurwerk.eq_1",
+   "aantal": 24
+  },
+  {
+   "van": "APV",
    "naar": "Politiewet2012",
    "soort": "lean",
    "vanArtikel": "6:2",
@@ -10693,21 +10891,21 @@
   },
   {
    "van": "APV",
-   "naar": "KamerverhuurNissewaard",
-   "soort": "lean",
-   "vanArtikel": "2:37b",
-   "naarArtikel": "3",
-   "voorbeeld": "Apv.H2.art2_37b_lid3_moetWeigeren",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
    "naar": "WetRuimtelijkeOrdening",
    "soort": "lean",
    "vanArtikel": "4:19",
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_19_looptijd",
    "aantal": 6
+  },
+  {
+   "van": "APV",
+   "naar": "KamerverhuurNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:37b",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_37b_lid3_moetWeigeren",
+   "aantal": 1
   },
   {
    "van": "ZuidHollandseOmgevingsverordening",
@@ -10891,6 +11089,15 @@
   },
   {
    "van": "APV",
+   "naar": "UitvoeringsbesluitArt437",
+   "soort": "lean",
+   "vanArtikel": "2:66",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_66_handelaar",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "BesluitGeluidproduktieSportmotoren",
    "soort": "lean",
    "vanArtikel": "5:32",
@@ -11062,6 +11269,24 @@
   },
   {
    "van": "APV",
+   "naar": "UitvoeringsbesluitArt437",
+   "soort": "lean",
+   "vanArtikel": "2:67",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.Art2_67_Situatie.casesOn",
+   "aantal": 45
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "431",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.sr._default",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "WinkeltijdenNissewaard",
    "soort": "lean",
    "vanArtikel": "2:29",
@@ -11104,6 +11329,15 @@
    "naarArtikel": "3:157",
    "voorbeeld": "Apv.H5.Art5_28_Situatie.beperkingengebied._default",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "427",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 6
   },
   {
    "van": "AlgemeneWetBestuursrecht",
@@ -11178,15 +11412,6 @@
    "aantal": 69
   },
   {
-   "van": "Opiumwet",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "13b",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.Opiumwet.art13b_bevoegd",
-   "aantal": 2
-  },
-  {
    "van": "Zondagswet",
    "naar": "Grondwet",
    "soort": "lean",
@@ -11196,6 +11421,15 @@
    "aantal": 6
   },
   {
+   "van": "Opiumwet",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "13b",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Opiumwet.art13b_bevoegd",
+   "aantal": 2
+  },
+  {
    "van": "APV",
    "naar": "ActiviteitenbesluitMilieubeheer",
    "soort": "lean",
@@ -11203,6 +11437,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_5_ongevoelig_geen_norm",
    "aantal": 13
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringsbesluitArt437",
+   "soort": "lean",
+   "vanArtikel": "2:68",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.Art2_68_Situatie.mk",
+   "aantal": 45
   },
   {
    "van": "APV",
@@ -11296,6 +11539,15 @@
   },
   {
    "van": "APV",
+   "naar": "BesluitVervoerGevaarlijkeStoffen",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "4",
+   "voorbeeld": "Apv.H2.art2_73b_inAuto",
+   "aantal": 5
+  },
+  {
+   "van": "APV",
    "naar": "ZuidHollandseOmgevingsverordening",
    "soort": "lean",
    "vanArtikel": "5:6",
@@ -11310,6 +11562,15 @@
    "vanArtikel": null,
    "naarArtikel": "22:240",
    "voorbeeld": "Wetgeving.Omgevingswet.apv4_13_voorziet",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "424",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
    "aantal": 1
   },
   {
@@ -11493,6 +11754,15 @@
    "aantal": 70
   },
   {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "424",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 4
+  },
+  {
    "van": "InvoeringswetOmgevingswet",
    "naar": "Omgevingswet",
    "soort": "lean",
@@ -11509,6 +11779,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.art2_60_zonder_besluit",
    "aantal": 52
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenrichtlijn",
+   "soort": "lean",
+   "vanArtikel": "2:67",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_67_lid3_vrijstellingVanRechtswege",
+   "aantal": 2
   },
   {
    "van": "WinkeltijdenNissewaard",
@@ -11737,6 +12016,15 @@
   },
   {
    "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:73",
+   "naarArtikel": "1:1",
+   "voorbeeld": "Apv.H2.art2_73_fopEnSchertsHeleJaar",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
    "naar": "VaststellingsbesluitBinnenvaartpolitiereglement",
    "soort": "lean",
    "vanArtikel": "5:28",
@@ -11858,8 +12146,8 @@
    "soort": "lean",
    "vanArtikel": "2:67",
    "naarArtikel": "437",
-   "voorbeeld": "Apv.H2.art2_67_strafbaar_via_437ter",
-   "aantal": 4
+   "voorbeeld": "Apv.H2.Art2_67_Goed.registerplichtig",
+   "aantal": 3
   },
   {
    "van": "APV",
@@ -12321,6 +12609,15 @@
    "aantal": 56
   },
   {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "424",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.sr._default",
+   "aantal": 1
+  },
+  {
    "van": "InvoeringsbesluitOmgevingswet",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
@@ -12598,6 +12895,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.Art2_42_Vordering.noConfusion",
    "aantal": 26
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.recOn",
+   "aantal": 30
   },
   {
    "van": "WetEconomischeDelicten",
@@ -12897,6 +13203,15 @@
    "aantal": 1
   },
   {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "427",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.sr._default",
+   "aantal": 6
+  },
+  {
    "van": "OmgevingsplanNissewaard",
    "naar": "InvoeringswetOmgevingswet",
    "soort": "lean",
@@ -12961,6 +13276,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetVervoerGevaarlijkeStoffen",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73b_Zaak.stof",
+   "aantal": 120
+  },
+  {
+   "van": "APV",
    "naar": "BesluitGeluidhinder",
    "soort": "lean",
    "vanArtikel": "4:2",
@@ -12994,6 +13318,15 @@
    "naarArtikel": "1",
    "voorbeeld": "Wetgeving.UitvoeringsbesluitArt437.art2_lid1_nageleefd",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "WetMilieubeheer",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.recOn",
+   "aantal": 25
   },
   {
    "van": "APV",
@@ -13050,15 +13383,6 @@
    "aantal": 455
   },
   {
-   "van": "Gemeentewet",
-   "naar": "WetOpenbareManifestaties",
-   "soort": "lean",
-   "vanArtikel": "151c",
-   "naarArtikel": "1",
-   "voorbeeld": "Wetgeving.Gemeentewet.art151c_plaats",
-   "aantal": 7
-  },
-  {
    "van": "APV",
    "naar": "WetMilieubeheer",
    "soort": "lean",
@@ -13066,6 +13390,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_15_lichtbak",
    "aantal": 12
+  },
+  {
+   "van": "Gemeentewet",
+   "naar": "WetOpenbareManifestaties",
+   "soort": "lean",
+   "vanArtikel": "151c",
+   "naarArtikel": "1",
+   "voorbeeld": "Wetgeving.Gemeentewet.art151c_plaats",
+   "aantal": 7
   },
   {
    "van": "APV",
@@ -13334,8 +13667,8 @@
    "soort": "lean",
    "vanArtikel": "2:66",
    "naarArtikel": "437",
-   "voorbeeld": "Apv.H2.art2_66_handelaar",
-   "aantal": 3
+   "voorbeeld": "Apv.H2.art2_66_is437",
+   "aantal": 1
   },
   {
    "van": "VerordeningMedischeHulpmiddelen",
@@ -13363,6 +13696,15 @@
    "naarArtikel": "22:20",
    "voorbeeld": "Wetgeving.Omgevingswet.kapstokTelt_erf_en_bouwwerk",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "429",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 3
   },
   {
    "van": "APVNissewaard2016",
@@ -13545,6 +13887,15 @@
    "aantal": 6
   },
   {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "426",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 1
+  },
+  {
    "van": "RegelingKabelvliegersEnKleineBallons",
    "naar": "WetLuchtvaart",
    "soort": "lean",
@@ -13662,15 +14013,6 @@
    "aantal": 6
   },
   {
-   "van": "Omgevingswet",
-   "naar": "BesluitActiviteitenLeefomgeving",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": "3:304",
-   "voorbeeld": "Wetgeving.Omgevingswet.overlast_op_straat_niet_voorzien",
-   "aantal": 6
-  },
-  {
    "van": "APV",
    "naar": "Omgevingswet",
    "soort": "lean",
@@ -13678,6 +14020,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_13_lid3_uitgezonderd",
    "aantal": 8
+  },
+  {
+   "van": "Omgevingswet",
+   "naar": "BesluitActiviteitenLeefomgeving",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "3:304",
+   "voorbeeld": "Wetgeving.Omgevingswet.overlast_op_straat_niet_voorzien",
+   "aantal": 6
   },
   {
    "van": "Zondagswet",
@@ -13705,6 +14056,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.Art2_28b_Werkende.mk.inj",
    "aantal": 42
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "429",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.sr._default",
+   "aantal": 3
   },
   {
    "van": "APV",
@@ -13759,6 +14119,15 @@
    "naarArtikel": "4:6",
    "voorbeeld": "Apv.H5.art5_18_lid3_overbodig",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "431",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 7
   },
   {
    "van": "APV",
@@ -13969,6 +14338,15 @@
   },
   {
    "van": "APV",
+   "naar": "AlgemeneTermijnenwet",
+   "soort": "lean",
+   "vanArtikel": "2:68",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_68_Kennisgeving.uiterlijk",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
    "vanArtikel": "3:7",
@@ -14122,6 +14500,15 @@
   },
   {
    "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:73",
+   "naarArtikel": "2:3",
+   "voorbeeld": "Apv.H2.art2_73_fopEnSchertsHeleJaar",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
    "naar": "WetBibob",
    "soort": "lean",
    "vanArtikel": "3:7",
@@ -14193,15 +14580,6 @@
    "aantal": 26
   },
   {
-   "van": "ActiviteitenbesluitMilieubeheer",
-   "naar": "BesluitGeluidhinder",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.ActiviteitenbesluitMilieubeheer.Gebouw.mk",
-   "aantal": 40
-  },
-  {
    "van": "APV",
    "naar": "InvoeringsbesluitOmgevingswet",
    "soort": "lean",
@@ -14209,6 +14587,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_6a_hond_straat_en_tuin",
    "aantal": 18
+  },
+  {
+   "van": "ActiviteitenbesluitMilieubeheer",
+   "naar": "BesluitGeluidhinder",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.ActiviteitenbesluitMilieubeheer.Gebouw.mk",
+   "aantal": 40
   },
   {
    "van": "APV",
@@ -14262,6 +14649,15 @@
    "vanArtikel": "6:6",
    "naarArtikel": "142:2020",
    "voorbeeld": "Apv.H6.art6_6_na_bekendmaking",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "lean",
+   "vanArtikel": "2:67",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_67_lid3_lexSilentioPositivo",
    "aantal": 3
   },
   {
@@ -14338,21 +14734,21 @@
   },
   {
    "van": "APV",
-   "naar": "WetboekVanStrafvordering",
-   "soort": "lean",
-   "vanArtikel": "2:42",
-   "naarArtikel": "142",
-   "voorbeeld": "Apv.H2.art2_42_lid4_overtreding",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
    "naar": "RVV1990",
    "soort": "lean",
    "vanArtikel": "4:6",
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_6_vs_art4_6b_dreigende_hinder",
    "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafvordering",
+   "soort": "lean",
+   "vanArtikel": "2:42",
+   "naarArtikel": "142",
+   "voorbeeld": "Apv.H2.art2_42_lid4_overtreding",
+   "aantal": 1
   },
   {
    "van": "InvoeringsbesluitOmgevingswet",
@@ -14454,6 +14850,15 @@
    "aantal": 2
   },
   {
+   "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:73",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_73_Situatie.mk._flat_ctor",
+   "aantal": 52
+  },
+  {
    "van": "MarktverordeningNissewaard",
    "naar": "Gemeentewet",
    "soort": "lean",
@@ -14461,6 +14866,15 @@
    "naarArtikel": "154",
    "voorbeeld": "Wetgeving.MarktverordeningNissewaard.art18_binnenGemeentewet",
    "aantal": 4
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": "429",
+   "voorbeeld": "Apv.H2.art2_73a_wijktBijErgereGevallen._proof_1_1",
+   "aantal": 12
   },
   {
    "van": "APV",
@@ -14497,6 +14911,15 @@
    "naarArtikel": "3",
    "voorbeeld": "Wetgeving.WinkeltijdenNissewaard.art3_lid1_bevoegd_wet",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringsbesluitArt437",
+   "soort": "lean",
+   "vanArtikel": "2:66",
+   "naarArtikel": "437",
+   "voorbeeld": "Apv.H2.art2_66_is437",
+   "aantal": 5
   },
   {
    "van": "APV",
@@ -14577,6 +15000,15 @@
    "vanArtikel": "3:21",
    "naarArtikel": "6",
    "voorbeeld": "Apv.H3.art3_21_Gedraging.plaats._default",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": "2:73b",
+   "naarArtikel": "426",
+   "voorbeeld": "Apv.H2.Art2_73b_Situatie.sr._default",
    "aantal": 1
   },
   {
@@ -14702,8 +15134,8 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H4.Vuurwerkfeiten.mk.inj",
-   "aantal": 79
+   "voorbeeld": "Apv.H2.voorbeeldSterretje",
+   "aantal": 82
   },
   {
    "van": "APV",
@@ -14794,6 +15226,15 @@
    "naarArtikel": null,
    "voorbeeld": "Wetgeving.Zondagswet.Art3_Feiten.recOn",
    "aantal": 50
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "lean",
+   "vanArtikel": "2:73a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_73a_lid4_lexSilentioPositivo",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -15030,21 +15471,21 @@
    "aantal": 1
   },
   {
-   "van": "BesluitVervoerGevaarlijkeStoffen",
-   "naar": "Vuurwerkbesluit",
-   "soort": "lean",
-   "vanArtikel": "4",
-   "naarArtikel": "2:1",
-   "voorbeeld": "Wetgeving.BesluitVervoerGevaarlijkeStoffen.art4_lid1_toegestaan.eq_3",
-   "aantal": 2
-  },
-  {
    "van": "WetOpDeKansspelen",
    "naar": "Alcoholwet",
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": "1",
    "voorbeeld": "Wetgeving.WetOpDeKansspelen.Horeca.rechtmatigeInrichting",
+   "aantal": 2
+  },
+  {
+   "van": "BesluitVervoerGevaarlijkeStoffen",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "4",
+   "naarArtikel": "2:1",
+   "voorbeeld": "Wetgeving.BesluitVervoerGevaarlijkeStoffen.art4_lid1_toegestaan.eq_3",
    "aantal": 2
   },
   {
@@ -15076,6 +15517,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetboekVanStrafrecht",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "431",
+   "voorbeeld": "Apv.H2.voorbeeldCarbid",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "HondenlosloopgebiedenNissewaard",
    "soort": "lean",
    "vanArtikel": null,
@@ -15094,21 +15544,21 @@
   },
   {
    "van": "APV",
-   "naar": "Gemeentewet",
-   "soort": "lean",
-   "vanArtikel": "2:10",
-   "naarArtikel": "174",
-   "voorbeeld": "Apv.H2.art2_10_lid7_volgt_art174",
-   "aantal": 22
-  },
-  {
-   "van": "APV",
    "naar": "WetMilieubeheer",
    "soort": "lean",
    "vanArtikel": "4:6a",
    "naarArtikel": null,
    "voorbeeld": "Apv.H4.art4_6a_hond_straat_en_tuin",
    "aantal": 6
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:10",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H2.art2_10_lid7_volgt_art174",
+   "aantal": 22
   },
   {
    "van": "APV",
@@ -15334,6 +15784,15 @@
    "naarArtikel": "13b",
    "voorbeeld": "Apv.H2.art2_30_kan_verruimen",
    "aantal": 15
+  },
+  {
+   "van": "APV",
+   "naar": "Vuurwerkbesluit",
+   "soort": "lean",
+   "vanArtikel": "2:71",
+   "naarArtikel": "2:1",
+   "voorbeeld": "Apv.H2.art2_71_consumentenvuurwerk.eq_1",
+   "aantal": 4
   },
   {
    "van": "InvoeringsbesluitOmgevingswet",
