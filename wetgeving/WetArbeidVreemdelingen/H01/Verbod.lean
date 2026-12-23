@@ -144,7 +144,8 @@ inductive Afdoening where
 
 /-- Art. 18 en 19d: de wet zelf voorziet alleen in een bestuurlijke boete. APV 3:7 lid 1 i telt
 rechterlijke uitspraken en strafbeschikkingen "wegens overtreding van" onder meer de Wav, en grijpt
-daarom bij een gewone Wav-boete niet aan. -/
+daarom bij een gewone Wav-boete niet aan. De Wet op de economische delicten stelt alleen art. 17b lid 6
+(een bevel tot staken) strafbaar: `Wetgeving.WetEconomischeDelicten.art1_onder1_wetArbeidVreemdelingen`. -/
 def art18_voorziet : Afdoening → Bool
   | .bestuurlijkeBoete => true
   | .rechterlijkeVeroordeling => false

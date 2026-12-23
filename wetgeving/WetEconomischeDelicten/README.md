@@ -13,6 +13,11 @@ leden 1 en 4 en 6 lid 1 (BWB-toestand 2024-01-01_0).
 - Met welk belang het APV-verbod is gesteld, is invoer. Bij een belang uit art. 1a onder 1° is het maximum zes jaar bij
   opzet, bij andere belangen twee jaar.
 
+[H01/Artikel1.lean](H01/Artikel1.lean) formaliseert art. 1 onder 1° en 4° voor de Wet arbeid vreemdelingen en de Alcoholwet.
+
+- [x] Gekoppeld: APV 3:7 lid 1 h en i gebruiken `Voorschrift.feitsoort`. Van de Wav is alleen art. 17b lid 6 strafbaar; een
+  overtreding van de Alcoholwet is nooit een misdrijf (`alcoholwet_nooitMisdrijf`).
+
 ## Hoofdstuk 4
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8.

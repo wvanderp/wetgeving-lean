@@ -13,6 +13,9 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 ## Hoofdstuk 3
 
+- [x] APV 3:7 lid 1 i: alleen het negeren van een bevel tot staken (art. 17b lid 6) is strafbaar, via art. 1 onder 1° van de
+  [WED](../WetEconomischeDelicten/README.md).
+
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
