@@ -70,6 +70,7 @@ import wetgeving.IVBPR
 import wetgeving.InvoeringsbesluitOmgevingswet
 import wetgeving.InvoeringswetOmgevingswet
 import wetgeving.KaderrichtlijnAfvalstoffen
+import wetgeving.KamerverhuurNissewaard
 import wetgeving.LegitimatiebewijsToezichthoudersAwb
 import wetgeving.Maasverdrag
 import wetgeving.MarktverordeningNissewaard
