@@ -11,7 +11,7 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**104** van de 154 regelingen hebben Lean-code, **95** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
+**105** van de 155 regelingen hebben Lean-code, **96** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
 
 ## Niet gekoppeld
 
@@ -226,6 +226,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Besluit vaststelling zomertijd](wetgeving/BesluitVaststellingZomertijd/README.md) · 🟩 2 art. in Lean · APV 1 art. · 3 formele verwijzingen
   - [Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025](wetgeving/CameratoezichtNissewaard/README.md) · 🟩 2 art. in Lean · APV 1 art. · 3 formele verwijzingen
     - ↩ Gemeentewet
+  - [Aanwijzingsbesluit gebieden verboden drankgebruik Nissewaard 2022](wetgeving/DrankgebruikNissewaard/README.md) · 🟩 2 art. in Lean · APV 1 art. · 3 formele verwijzingen
   - [Verordening (EG) nr. 765/2008](wetgeving/VerordeningCE/README.md) · 🟩 1 art. in Lean · APV 1 art. · 3 formele verwijzingen
     - ↩ Verordening (EU) 2017/745 betreffende medische hulpmiddelen
   - [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md) · 🟩 4 art. in Lean · 3 formele verwijzingen
@@ -635,6 +636,9 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:48 | Alcoholwet | – | `Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5` |
 | APV | 2:48 | Alcoholwet | 1 | `Apv.H2.art2_48_overtreding.eq_1` |
 | APV | 2:48 | Alcoholwet | 35 | `Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5` |
+| APV | 2:48 | DrankgebruikNissewaard | – | `Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5` |
+| APV | 2:48 | DrankgebruikNissewaard | 1 | `Apv.H2.art2_48_overtreding.eq_1` |
+| APV | 2:48 | DrankgebruikNissewaard | 3 | `Apv.H2.art2_48_buitenGebied` |
 | APV | 2:48a | Opiumwet | – | `Apv.H2.art2_48a_ookOpiumwet` |
 | APV | 2:48a | Opiumwet | 3 | `Apv.H2.art2_48a_ookOpiumwet` |
 | APV | 2:50a | RegelingWapensEnMunitie | – | `Apv.H2.art2_50a_wijkt_voor_wwm` |

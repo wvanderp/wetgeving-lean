@@ -3,6 +3,7 @@ import ApvNissewaard.H2.Beperkingengebied
 import ApvNissewaard.H2.Lokaal
 import wetgeving.AanplakbordenNissewaard.H01.Aanwijzing
 import wetgeving.Alcoholwet.H01.Vergunning
+import wetgeving.DrankgebruikNissewaard.H01.Aanwijzing
 import wetgeving.Gemeentewet.H11.Burgemeester
 import wetgeving.Opiumwet.H01.Sluiting
 import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
@@ -19,8 +20,9 @@ Brontekst: `bron/tekst/H2.md`. Art. 2:41a is vervallen.
 Per artikel staan de feiten in een structuur en beslist een functie `…_overtreding` of
 `…_verboden`. Wat een andere regeling of een besluit bepaalt, rekent die regeling uit: de sluiting
 (Gemeentewet en Opiumwet), de aanplakborden (aanwijzingsbesluit van 2018), de winkeltijden, de
-strafbepalingen, de Alcoholwet en de Wet wapens en munitie. Voor 2:48, 2:48a en 2:52 is geen
-aanwijzingsbesluit gevonden; de besluiten zijn daar invoer.
+strafbepalingen, de Alcoholwet, de gebieden met een drankverbod (aanwijzingsbesluit van 2022) en de Wet
+wapens en munitie. Voor 2:48a en 2:52 is geen aanwijzingsbesluit gevonden; de besluiten zijn daar
+invoer.
 
 Open normen ("hinder", "redelijk doel", "in de nabijheid", "kennelijk") blijven feiten van de zaak.
 -/
@@ -565,7 +567,8 @@ example :
 structure Art2_48_Situatie where
   leeftijd : Nat
   plaats : H1.Plaats
-  locatie : Locatie
+  /-- Het gebied van het aanwijzingsbesluit waarin de plaats ligt; `none`: in geen enkel gebied. -/
+  gebied : Option DrankgebruikNissewaard.Gebied
   dag : Dag
   drank : Alcoholwet.Drank
   /-- Hij gebruikt de drank. -/
@@ -583,35 +586,45 @@ sinds 1 juli 2021 Alcoholwet. -/
 def art2_48_lid2a_terras (s : Art2_48_Situatie) : Bool :=
   s.terras.any fun (terras, hoofd) => Alcoholwet.terrasBijHorecabedrijf terras hoofd
 
-/-- APV 2:48. Er is geen aanwijzingsbesluit gevonden; `besluiten` is invoer. -/
-def art2_48_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art2_48_Situatie) : Bool :=
+/-- APV 2:48. Het college heeft de gebieden aangewezen in het Aanwijzingsbesluit gebieden verboden
+drankgebruik Nissewaard 2022. -/
+def art2_48_overtreding (s : Art2_48_Situatie) : Bool :=
   decide (18 ≤ s.leeftijd) && decide (H1.art1_1_openbarePlaats s.plaats) &&
-    aangewezenDoor .college besluiten s.locatie s.dag &&
+    DrankgebruikNissewaard.art1_aangewezen s.gebied (Kalender.datumVan s.dag) &&
     Alcoholwet.art1_alcoholhoudend s.drank && (s.gebruikt || s.aangebrokenBijZich) &&
     !art2_48_lid2a_terras s && !Alcoholwet.art35_geldt s.ontheffing35 s.dag
 
-/-- Zonder besluit van het college geldt het verbod nergens. -/
-theorem art2_48_zonderBesluit (s : Art2_48_Situatie) : art2_48_overtreding [] s = false := by
-  simp [art2_48_overtreding]
+/-- Buiten de aangewezen gebieden geldt het verbod niet. -/
+theorem art2_48_buitenGebied (s : Art2_48_Situatie) (h : s.gebied = none) :
+    art2_48_overtreding s = false := by
+  simp [art2_48_overtreding, DrankgebruikNissewaard.art1_aangewezen, h]
 
-/-- Bier op straat in een (verzonnen) aangewezen gebied is verboden vanaf achttien jaar; alcoholvrij
-bier niet. Op een terras van een café of met een ontheffing van art. 35 mag het. -/
+/-- Bier op straat in het centrum van Spijkenisse is verboden vanaf achttien jaar; alcoholvrij bier
+niet. Buiten de gebieden, voor 27 juli 2022, op een terras van een café of met een ontheffing van
+art. 35 mag het. -/
 example :
-    let b : Aanwijzingsbesluit := { voorbeeldAanwijzing with orgaan := .college }
     let bier : Alcoholwet.Drank := { promille := 50 }
     let s : Art2_48_Situatie :=
-      { leeftijd := 30, plaats := H1.voorbeeldPlantsoen, locatie := "Raadhuislaan"
+      { leeftijd := 30, plaats := H1.voorbeeldPlantsoen, gebied := some .spijkenisseCentrum
         dag := peildatum.nr, drank := bier, gebruikt := true }
     let cafe : Alcoholwet.Ruimte :=
       { besloten := true, verstrekkingen := [⟨bier, true, false, true, true⟩] }
-    art2_48_overtreding [b] s = true ∧
-    art2_48_overtreding [b] { s with leeftijd := 17 } = false ∧
-    art2_48_overtreding [b] { s with drank := { promille := 0 } } = false ∧
-    art2_48_overtreding [b] { s with terras := some ({ besloten := false, terras := true }, cafe) }
+    art2_48_overtreding s = true ∧
+    art2_48_overtreding { s with gebied := none } = false ∧
+    art2_48_overtreding { s with dag := (⟨2022, 7, 26⟩ : Datum).nr } = false ∧
+    art2_48_overtreding { s with leeftijd := 17 } = false ∧
+    art2_48_overtreding { s with drank := { promille := 0 } } = false ∧
+    art2_48_overtreding { s with terras := some ({ besloten := false, terras := true }, cafe) }
       = false ∧
-    art2_48_overtreding [b] { s with
+    art2_48_overtreding { s with
       ontheffing35 := some ⟨peildatum.nr, peildatum.nr, true, ⟨30, false⟩⟩ } = false := by
   decide +kernel
+
+/-- Wie jonger is dan achttien, valt niet onder 2:48. -/
+theorem art2_48_minderjarig (s : Art2_48_Situatie) (h : s.leeftijd < 18) :
+    art2_48_overtreding s = false := by
+  have : ¬ 18 ≤ s.leeftijd := by omega
+  simp [art2_48_overtreding, this]
 
 /-! ## 2:48a Verboden lachgasgebruik -/
 

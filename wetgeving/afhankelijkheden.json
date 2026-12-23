@@ -1507,6 +1507,26 @@
    ],
    "status": null
   },
+  "DrankgebruikNissewaard": {
+   "map": "DrankgebruikNissewaard",
+   "naam": "Aanwijzingsbesluit gebieden verboden drankgebruik Nissewaard 2022",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR680095/1",
+   "id": "CVDR680095",
+   "leanModules": [
+    "wetgeving.DrankgebruikNissewaard.H01.Aanwijzing"
+   ],
+   "leanArtikelen": [
+    "1",
+    "3"
+   ],
+   "apvArtikelen": [
+    "2:48"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ],
+   "status": null
+  },
   "EVRM": {
    "map": "EVRM",
    "naam": "Europees Verdrag voor de Rechten van de Mens",
@@ -4951,6 +4971,14 @@
   },
   {
    "van": "APV",
+   "naar": "DrankgebruikNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:48"
+   ]
+  },
+  {
+   "van": "APV",
    "naar": "EVRM",
    "soort": "gepland",
    "artikelen": [
@@ -7668,21 +7696,21 @@
   },
   {
    "van": "APV",
-   "naar": "Alcoholwet",
-   "soort": "lean",
-   "vanArtikel": "2:34b",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_34b_soort",
-   "aantal": 7
-  },
-  {
-   "van": "APV",
    "naar": "WetMilieubeheer",
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": "1:1",
    "voorbeeld": "Apv.H4.buitenInrichting",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Alcoholwet",
+   "soort": "lean",
+   "vanArtikel": "2:34b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_34b_soort",
+   "aantal": 7
   },
   {
    "van": "OmgevingsplanNissewaard",
@@ -7898,7 +7926,7 @@
    "vanArtikel": "2:48",
    "naarArtikel": "35",
    "voorbeeld": "Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5",
-   "aantal": 54
+   "aantal": 55
   },
   {
    "van": "APV",
@@ -8466,6 +8494,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.art2_37b_lid5_lexSilentioPositivo",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "DrankgebruikNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:48",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_48_overtreding.eq_1",
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -10098,6 +10135,15 @@
   },
   {
    "van": "APV",
+   "naar": "DrankgebruikNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:48",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.instDecidableEqArt2_48_Situatie.decEq._proof_5",
+   "aantal": 51
+  },
+  {
+   "van": "APV",
    "naar": "Dienstenwet",
    "soort": "lean",
    "vanArtikel": "5:2",
@@ -10517,7 +10563,7 @@
    "vanArtikel": "2:48",
    "naarArtikel": "1",
    "voorbeeld": "Apv.H2.art2_48_overtreding.eq_1",
-   "aantal": 3
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -12066,6 +12112,15 @@
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.art5_8_lid3b_nooit_weekend",
    "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "DrankgebruikNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:48",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_48_buitenGebied",
+   "aantal": 1
   },
   {
    "van": "APV",
