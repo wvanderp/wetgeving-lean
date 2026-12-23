@@ -22,7 +22,6 @@ def Map.pad (m : Map) : FilePath := "/".intercalate m.delen.toList
 def Map.module (m : Map) : String := ".".intercalate (m.delen.push m.hoofd).toList
 def Map.laag (m : Map) : String :=
   if m.hoofd == "Bron" then "Bronnen" else m.delen.getD 1 ""
-def Map.link (m : Map) : String := s!"[{m.sleutel}]({"/".intercalate m.delen.toList}/README.md)"
 
 /-- Alle `.lean`-modules onder `dir`, met `pre` als modulevoorvoegsel. -/
 partial def modulesOnder (dir : FilePath) (pre : String) : IO (Array String) := do

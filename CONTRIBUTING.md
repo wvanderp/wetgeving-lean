@@ -21,7 +21,6 @@
    ```sh
    lake build
    lake exe wetgeving controleer
-   lake exe wetgeving kaart      # werkt AFHANKELIJKHEDEN.md bij
    ```
 
 ## Afspraken voor de code

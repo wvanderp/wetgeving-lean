@@ -20,7 +20,6 @@ Vragen aan de kaart (bouw eerst: lake build)
 
 Onderhoud
   sync [--check]                      werk de importlijsten bij (Regeling.lean, Bron.lean, Wetgeving.lean)
-  kaart [--check]                     werk AFHANKELIJKHEDEN.md bij
   controleer                          controleer de opzet van het project
   nieuw <laag>/<Sleutel> \"<naam>\" [id]  maak de map van een regeling, bijvoorbeeld
                                       nieuw Rijk/Paspoortwet \"Paspoortwet\" BWBR0005212"
@@ -177,29 +176,6 @@ def dekking (k : Kaart) : Option String → IO Unit
       IO.println s!"{m.sleutel}: {dekkingTekst d}"
     IO.println s!"\nSamen {n} van {t} artikelen, bij de regelingen met een officiële artikellijst."
 
-def kaarttekst (k : Kaart) : String := Id.run do
-  let mut r := "# Afhankelijkheden
-
-Gemaakt met `lake exe wetgeving kaart`; niet met de hand aanpassen. Een artikel telt mee zodra er één
-regel van in Lean staat. Dat is niet hetzelfde als volledig uitgewerkt: zie de README van de regeling.
-Zonder officiële artikellijst staat er alleen een aantal.
-"
-  let os := k.ontbrekend
-  unless os.isEmpty do
-    r := r ++ "\n## Nog nodig\n\n| Bepaling | Status | Nodig voor | Waarom |\n|---|---|---|---|\n"
-    for o in os do for e in o.eisen do
-      r := r ++ s!"| {e.doelTekst} | {e.status.toont} | {e.vanTekst} | {e.v.reden} |\n"
-  let terug := omkeren k.regelingen
-  for laag in ["Europa", "Rijk", "Provincie", "Waterschap", "Gemeente", "Bronnen"] do
-    let ms := k.mappen.filter (·.laag == laag)
-    if ms.isEmpty then continue
-    r := r ++ s!"\n## {laag}\n\n| Regeling | Artikelen in Lean | Rekent met | Gebruikt door |\n|---|---|---|---|\n"
-    for m in ms do
-      let nodig := (k.regelingen.getD ⟨m.sleutel, none⟩ {}).toArray.map (·.sleutel) |>.qsort (· < ·)
-      let aantal := (terug.getD ⟨m.sleutel, none⟩ {}).size
-      r := r ++ s!"| {m.link} | {dekkingTekst (k.dekkingVan m.sleutel)} | {komma nodig} | {aantal} |\n"
-  return r
-
 def controleer (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   for (p, _) in ← teSynchroniseren k.mappen do f := f.push s!"{p}: importlijst klopt niet; draai `lake exe wetgeving sync`"
@@ -264,11 +240,6 @@ unsafe def voerUit : List String → IO UInt32
   | "sync" :: r => do werkBij (r == ["--check"]) (← teSynchroniseren (← alleMappen))
   | ["nieuw", p, n] => do nieuw p n none; return 0
   | ["nieuw", p, n, i] => do nieuw p n (some i); return 0
-  | "kaart" :: r => do
-    let t := kaarttekst (← laad (← alleMappen))
-    let f : System.FilePath := "AFHANKELIJKHEDEN.md"
-    let oud ← if ← f.pathExists then IO.FS.readFile f else pure ""
-    werkBij (r == ["--check"]) (if oud == t then #[] else #[(f, t)])
   | ["nodig", s] => do nodig (← laad (← alleMappen)) s none; return 0
   | ["nodig", s, a] => do nodig (← laad (← alleMappen)) s (some a); return 0
   | ["gebruikt-door", s] => do gebruiktDoor (← laad (← alleMappen)) s none; return 0

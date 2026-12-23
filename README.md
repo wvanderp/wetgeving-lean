@@ -18,8 +18,8 @@ Dat levert drie dingen op:
 Dit is een begin. De Algemene plaatselijke verordening (APV) van Nissewaard is als eerste regeling
 helemaal uitgewerkt, en ook van de Wet basisregistratie personen en de Zondagswet staat bijna alles in
 Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ander artikel ze nodig had.
-Van sommige wetten is dat één artikel. [AFHANKELIJKHEDEN.md](AFHANKELIJKHEDEN.md) geeft per regeling het
-aantal artikelen, wat zij gebruikt en wat nog ontbreekt.
+Van sommige wetten is dat één artikel. `lake exe wetgeving dekking` geeft per
+regeling het aantal artikelen, `lake exe wetgeving volgende` wat nog ontbreekt.
 
 De peildatum is 9 februari 2024. Een regeling die toen al was vervallen, staat er in de versie waarnaar
 een andere regeling nog verwijst.
