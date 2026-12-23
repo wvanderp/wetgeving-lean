@@ -20,8 +20,8 @@ voor de toets aan de wettelijke grens.
   `isFeestdag`, `isGelijkgesteld`, `teltMee` (art. 3, met het
   [gelijkstellingsbesluit](../GelijkstellingFeestdagen2022/README.md)), `einddag beginpunt duur` (art. 1, 2 en 4,
   bewezen met `art1_2_einddag_juist`), `verschuif` (als `corrigeerEinddag`), `werkdagenTussen` en `vorigeWerkdag`.
-- [ ] Koppelen (fase 2): APV 1:2 is gekoppeld (`Apv.H1.art1_2_uitersteBeslisdatum` gebruikt `verschuif`); APV 4:2–4:3 →
-  vervang `ApvNissewaard/H4/Kalender.lean` (dag 0 daar is 1-1-2000) door deze kalender; APV 2:9, 5:13 lid 3 c en 5:24
+- [ ] Koppelen (fase 2): APV 1:2 is gekoppeld (`Apv.H1.art1_2_uitersteBeslisdatum` gebruikt `verschuif`); APV 4:2–4:3
+  ook (`Apv.H4.art4_3_lid2_tijdig` en `art4_3_lid6_omwonendenTijdig` gebruiken `werkdagenTussen`); APV 2:9, 5:13 lid 3 c en 5:24
   lid 2 → `isFeestdag`/`vorigeWerkdag` in plaats van de parameter `Feestdagen` in `ApvNissewaard/H2/Lokaal.lean`.
 
 ## Bevindingen
