@@ -5,6 +5,7 @@ import wetgeving.Gemeentewet.H10.College
 import wetgeving.Omgevingsbesluit.H02.GemeentelijkeRegels
 import wetgeving.Omgevingswet.H04.Voorzieningen
 import wetgeving.Omgevingswet.H10.Gedoogplichten
+import wetgeving.TelecommunicatieverordeningNissewaard.H01.Werkzaamheden
 import wetgeving.Telecommunicatiewet.H05.Kabels
 import wetgeving.VerordeningNautischBeheerZuidHolland2022.H01.NautischBeheer
 import wetgeving.Wegenwet.H04.Onderhoud
@@ -259,7 +260,7 @@ example :
 
 /-- Lid 4 g: een ander voorwerp is alleen vrij zolang een aanwijzing geldt. Het laadsnoerbesluit van
 2016 gold op de peildatum niet meer. -/
-example :
+theorem art2_10_lid4_g_laadsnoer :
     let snoer (d : Datum) : Art2_10_Situatie :=
       { gebruik := .overig "laadsnoer", plaats := voorbeeldStraat, dag := d.nr
         aanwijzingen := [⟨Wetgeving.NadereRegelsOpenbarePlaats.art3_looptijd, ["laadsnoer"]⟩] }
@@ -326,6 +327,16 @@ example :
     art2_11_verboden { s with telecom := some { glas with netwerk := {} } } ∧
     ¬ art2_11_verboden { s with inOpdrachtOverheid := true } := by
   decide +kernel
+
+/-- APV 2:11 lid 3 "bij of krachtens de Telecommunicatiewet": kabelwerk waarvoor de
+Telecommunicatieverordening Nissewaard een meldtermijn geeft, valt nooit onder het verbod. -/
+theorem art2_11_lid3_telecommunicatieverordening (s : Art2_11_Situatie)
+    (w : Wetgeving.TelecommunicatieverordeningNissewaard.Werkzaamheid)
+    (hs : s.telecom = some w.werk)
+    (h : (Wetgeving.TelecommunicatieverordeningNissewaard.art3_meldtermijn w).isSome = true) :
+    ¬ art2_11_verboden s := by
+  rw [Wetgeving.TelecommunicatieverordeningNissewaard.art3_meldtermijn_iff] at h
+  simp [art2_11_verboden, overtreding, art2_11_lid3_uitgezonderd, hs, h]
 
 /-- De andere regelingen: onderhoud door de gemeente volgt de Wegenwet, een onverlichte opgraving valt
 onder art. 427 onder 2° Sr en gevaar op de weg onder art. 5 Wvw 1994. Is de opgraving verlicht en is er

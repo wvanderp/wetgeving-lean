@@ -2724,6 +2724,7 @@
     "4:10",
     "4:11",
     "4:13",
+    "4:19",
     "4:2",
     "4:3",
     "4:7"
@@ -5734,6 +5735,7 @@
     "4:10",
     "4:11",
     "4:13",
+    "4:19",
     "4:2",
     "4:3",
     "4:7"
@@ -6967,7 +6969,7 @@
    "vanArtikel": "2:11",
    "naarArtikel": "5",
    "voorbeeld": "Apv.H2.Art2_11_Situatie.casesOn",
-   "aantal": 53
+   "aantal": 57
   },
   {
    "van": "APV",
@@ -6994,7 +6996,7 @@
    "vanArtikel": "2:10",
    "naarArtikel": "1:3",
    "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 5
+   "aantal": 8
   },
   {
    "van": "APV",
@@ -7300,7 +7302,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": "7:01",
    "voorbeeld": "Apv.H5.art5_24_lid4_voorzien",
-   "aantal": 1
+   "aantal": 3
   },
   {
    "van": "APV",
@@ -7438,6 +7440,15 @@
    "aantal": 60
   },
   {
+   "van": "APV",
+   "naar": "UitvoeringHoofdstuk5Nissewaard",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H6.grondslagen_bestaan._proof_1_1",
+   "aantal": 3
+  },
+  {
    "van": "Vuurwerkbesluit",
    "naar": "RegelingAanwijzingConsumentenvuurwerk",
    "soort": "lean",
@@ -7511,6 +7522,15 @@
   },
   {
    "van": "APV",
+   "naar": "TelecommunicatieverordeningNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:11",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_11_lid3_telecommunicatieverordening",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
    "naar": "GebiedsontzeggingNissewaard",
    "soort": "lean",
    "vanArtikel": null,
@@ -7546,21 +7566,21 @@
    "aantal": 3
   },
   {
-   "van": "TelecommunicatieverordeningNissewaard",
-   "naar": "Telecommunicatiewet",
-   "soort": "lean",
-   "vanArtikel": "3",
-   "naarArtikel": "5:4",
-   "voorbeeld": "Wetgeving.TelecommunicatieverordeningNissewaard.art3_meldtermijn_iff",
-   "aantal": 2
-  },
-  {
    "van": "APV",
    "naar": "BesluitGeluidproduktieSportmotoren",
    "soort": "lean",
    "vanArtikel": "5:32",
    "naarArtikel": "1",
    "voorbeeld": "Apv.H5.art5_32_crossmotor_zonder_kenteken",
+   "aantal": 2
+  },
+  {
+   "van": "TelecommunicatieverordeningNissewaard",
+   "naar": "Telecommunicatiewet",
+   "soort": "lean",
+   "vanArtikel": "3",
+   "naarArtikel": "5:4",
+   "voorbeeld": "Wetgeving.TelecommunicatieverordeningNissewaard.art3_meldtermijn_iff",
    "aantal": 2
   },
   {
@@ -7660,7 +7680,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": "5",
    "voorbeeld": "Apv.H5.art5_24_lid4_voorzien",
-   "aantal": 1
+   "aantal": 3
   },
   {
    "van": "MarktverordeningNissewaard",
@@ -8641,7 +8661,7 @@
    "vanArtikel": "4:9b",
    "naarArtikel": "1:1",
    "voorbeeld": "Apv.H4.art4_9b_overtreding.eq_1",
-   "aantal": 3
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -8740,7 +8760,7 @@
    "vanArtikel": "2:10",
    "naarArtikel": "6:1",
    "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 5
+   "aantal": 8
   },
   {
    "van": "WetboekVanStrafvordering",
@@ -8902,7 +8922,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": "5:4",
    "voorbeeld": "Apv.H5.art5_24_lid4_voorzien",
-   "aantal": 1
+   "aantal": 3
   },
   {
    "van": "ToezichthoudersNissewaard",
@@ -8930,6 +8950,15 @@
    "naarArtikel": null,
    "voorbeeld": "Wetgeving.Dienstenwet.art2_dienstenvergunning",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitVoertuigen",
+   "soort": "lean",
+   "vanArtikel": "5:4",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.art5_4_verlopenKeuring._proof_1_1",
+   "aantal": 5
   },
   {
    "van": "InvoeringswetOmgevingswet",
@@ -9271,7 +9300,7 @@
    "vanArtikel": "2:11",
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.Art2_11_Situatie.casesOn",
-   "aantal": 52
+   "aantal": 54
   },
   {
    "van": "UitvoeringsbesluitArt437",
@@ -9599,21 +9628,21 @@
   },
   {
    "van": "APV",
-   "naar": "BesluitActiviteitenLeefomgeving",
-   "soort": "lean",
-   "vanArtikel": "2:11",
-   "naarArtikel": "8:1",
-   "voorbeeld": "Apv.H2.Art2_11_Situatie.beperkingengebied._default",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
    "naar": "Dienstenwet",
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
    "voorbeeld": "Apv.H1.LexSilentio.artikel",
    "aantal": 118
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitActiviteitenLeefomgeving",
+   "soort": "lean",
+   "vanArtikel": "2:11",
+   "naarArtikel": "8:1",
+   "voorbeeld": "Apv.H2.Art2_11_Situatie.beperkingengebied._default",
+   "aantal": 1
   },
   {
    "van": "InvoeringswetOmgevingswet",
@@ -9787,6 +9816,15 @@
    "aantal": 11
   },
   {
+   "van": "APV",
+   "naar": "TelecommunicatieverordeningNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:11",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_11_lid3_telecommunicatieverordening",
+   "aantal": 3
+  },
+  {
    "van": "Zondagswet",
    "naar": "WetOpenbareManifestaties",
    "soort": "lean",
@@ -9918,8 +9956,8 @@
    "soort": "lean",
    "vanArtikel": "2:11",
    "naarArtikel": "14",
-   "voorbeeld": "Apv.H2.art2_11_lid3_uitgezonderd",
-   "aantal": 1
+   "voorbeeld": "Apv.H2.art2_11_lid3_uitgezonderd.eq_1",
+   "aantal": 3
   },
   {
    "van": "APV",
@@ -9937,6 +9975,15 @@
    "vanArtikel": null,
    "naarArtikel": null,
    "voorbeeld": "Apv.H3.voorbeeldBedrijfsplan",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
+   "naar": "NadereRegelsOpenbarePlaats",
+   "soort": "lean",
+   "vanArtikel": "2:10",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.art2_10_lid4_g_laadsnoer",
    "aantal": 3
   },
   {
@@ -10153,7 +10200,7 @@
    "vanArtikel": "2:10",
    "naarArtikel": "3:157",
    "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 5
+   "aantal": 8
   },
   {
    "van": "APV",
@@ -10971,8 +11018,8 @@
    "soort": "lean",
    "vanArtikel": "2:11",
    "naarArtikel": "5:4",
-   "voorbeeld": "Apv.H2.art2_11_lid3_uitgezonderd",
-   "aantal": 1
+   "voorbeeld": "Apv.H2.art2_11_lid3_uitgezonderd.eq_1",
+   "aantal": 3
   },
   {
    "van": "APV",
@@ -11062,7 +11109,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.Art5_24_Situatie.noConfusionType",
-   "aantal": 30
+   "aantal": 34
   },
   {
    "van": "APV",
@@ -11183,6 +11230,15 @@
   },
   {
    "van": "APV",
+   "naar": "BesluitVoertuigen",
+   "soort": "lean",
+   "vanArtikel": "5:4",
+   "naarArtikel": "11",
+   "voorbeeld": "Apv.H5.art5_4_verlopenKeuring._proof_1_1",
+   "aantal": 4
+  },
+  {
+   "van": "APV",
    "naar": "BeleidSluitingstijdenNissewaard",
    "soort": "lean",
    "vanArtikel": "2:29",
@@ -11288,6 +11344,15 @@
    "naarArtikel": "174",
    "voorbeeld": "Apv.H2.instReprArt2_38_Object.repr.match_1",
    "aantal": 45
+  },
+  {
+   "van": "APV",
+   "naar": "UitvoeringHoofdstuk4Nissewaard",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H6.grondslagen_bestaan._proof_1_1",
+   "aantal": 3
   },
   {
    "van": "UitvoeringHoofdstuk5Nissewaard",
@@ -12335,21 +12400,21 @@
   },
   {
    "van": "APV",
-   "naar": "BesluitActiviteitenLeefomgeving",
-   "soort": "lean",
-   "vanArtikel": "2:10",
-   "naarArtikel": "8:1",
-   "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 5
-  },
-  {
-   "van": "APV",
    "naar": "Dienstenwet",
    "soort": "lean",
    "vanArtikel": "3:3",
    "naarArtikel": null,
    "voorbeeld": "Apv.H3.art3_3_lid4_gevolg",
    "aantal": 14
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitActiviteitenLeefomgeving",
+   "soort": "lean",
+   "vanArtikel": "2:10",
+   "naarArtikel": "8:1",
+   "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
+   "aantal": 8
   },
   {
    "van": "APV",
@@ -12691,7 +12756,7 @@
    "vanArtikel": null,
    "naarArtikel": null,
    "voorbeeld": "Apv.H3.voorbeeldVergunning",
-   "aantal": 1
+   "aantal": 4
   },
   {
    "van": "APV",
@@ -12983,6 +13048,15 @@
   },
   {
    "van": "APV",
+   "naar": "RegelingKabelvliegersEnKleineBallons",
+   "soort": "lean",
+   "vanArtikel": "4:9b",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H4.art4_9b_lid3_regelingKleineBallons",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
    "naar": "WetBasisregistratiePersonen",
    "soort": "lean",
    "vanArtikel": "2:37b",
@@ -13249,7 +13323,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.Art5_24_Situatie.noConfusionType",
-   "aantal": 27
+   "aantal": 30
   },
   {
    "van": "APV",
@@ -13406,6 +13480,15 @@
   },
   {
    "van": "APV",
+   "naar": "UitvoeringHoofdstuk4Nissewaard",
+   "soort": "lean",
+   "vanArtikel": "4:19",
+   "naarArtikel": "4:19",
+   "voorbeeld": "Apv.H4.art4_19_volgtOnderzoek",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
    "naar": "BesluitActiviteitenLeefomgeving",
    "soort": "lean",
    "vanArtikel": "3:7",
@@ -13424,12 +13507,12 @@
   },
   {
    "van": "APV",
-   "naar": "WaterschapsverordeningHollandseDelta",
+   "naar": "UitvoeringHoofdstuk3Nissewaard",
    "soort": "lean",
-   "vanArtikel": "2:46",
-   "naarArtikel": "1:3",
-   "voorbeeld": "Apv.H2.Art2_46_Situatie.activiteit._default",
-   "aantal": 1
+   "vanArtikel": "3:3",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_3_Vergunning._sizeOf_1",
+   "aantal": 31
   },
   {
    "van": "APV",
@@ -13442,12 +13525,12 @@
   },
   {
    "van": "APV",
-   "naar": "UitvoeringHoofdstuk3Nissewaard",
+   "naar": "WaterschapsverordeningHollandseDelta",
    "soort": "lean",
-   "vanArtikel": "3:3",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H3.art3_3_Vergunning._sizeOf_1",
-   "aantal": 31
+   "vanArtikel": "2:46",
+   "naarArtikel": "1:3",
+   "voorbeeld": "Apv.H2.Art2_46_Situatie.activiteit._default",
+   "aantal": 1
   },
   {
    "van": "Omgevingswet",
@@ -13708,7 +13791,7 @@
    "vanArtikel": "2:10",
    "naarArtikel": "3:170",
    "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 5
+   "aantal": 8
   },
   {
    "van": "UitvoeringsbesluitArt437",
@@ -14486,6 +14569,15 @@
   },
   {
    "van": "APV",
+   "naar": "TelecommunicatieverordeningNissewaard",
+   "soort": "lean",
+   "vanArtikel": "5:24",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.art5_24_lid4_telecommunicatieverordening",
+   "aantal": 6
+  },
+  {
+   "van": "APV",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
    "vanArtikel": "2:73b",
@@ -14626,7 +14718,7 @@
    "vanArtikel": "2:10",
    "naarArtikel": "5:45",
    "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 5
+   "aantal": 8
   },
   {
    "van": "Binnenvaartpolitiereglement",
@@ -14981,6 +15073,15 @@
   },
   {
    "van": "APV",
+   "naar": "RegelingKabelvliegersEnKleineBallons",
+   "soort": "lean",
+   "vanArtikel": "4:9b",
+   "naarArtikel": "1b",
+   "voorbeeld": "Apv.H4.art4_9b_lid3_regelingKleineBallons",
+   "aantal": 2
+  },
+  {
+   "van": "APV",
    "naar": "WaterschapsverordeningHollandseDelta",
    "soort": "lean",
    "vanArtikel": "5:30",
@@ -15175,7 +15276,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.Art5_24_Situatie.noConfusionType",
-   "aantal": 30
+   "aantal": 32
   },
   {
    "van": "InvoeringswetOmgevingswet",
@@ -15256,7 +15357,7 @@
    "vanArtikel": "2:11",
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.Art2_11_Situatie.casesOn",
-   "aantal": 54
+   "aantal": 56
   },
   {
    "van": "BesluitGeluidproduktieSportmotoren",
@@ -15557,6 +15658,15 @@
   },
   {
    "van": "APV",
+   "naar": "TelecommunicatieverordeningNissewaard",
+   "soort": "lean",
+   "vanArtikel": "5:24",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H5.art5_24_lid4_telecommunicatieverordening",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
    "naar": "ParkeerexcessenGroteVoertuigenNissewaard",
    "soort": "lean",
    "vanArtikel": "5:8a",
@@ -15598,7 +15708,7 @@
    "vanArtikel": "5:24",
    "naarArtikel": null,
    "voorbeeld": "Apv.H5.Art5_24_Situatie.noConfusionType",
-   "aantal": 30
+   "aantal": 32
   },
   {
    "van": "APV",
@@ -16258,15 +16368,6 @@
    "aantal": 1
   },
   {
-   "van": "APV",
-   "naar": "WetOpDeLijkbezorging",
-   "soort": "lean",
-   "vanArtikel": "5:36",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H5.art5_36_lid3_alleen_asbus",
-   "aantal": 18
-  },
-  {
    "van": "WetEconomischeDelicten",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
@@ -16274,6 +16375,15 @@
    "naarArtikel": null,
    "voorbeeld": "Wetgeving.WetEconomischeDelicten.Voorschrift.feitsoort",
    "aantal": 83
+  },
+  {
+   "van": "APV",
+   "naar": "WetOpDeLijkbezorging",
+   "soort": "lean",
+   "vanArtikel": "5:36",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.art5_36_lid3_alleen_asbus",
+   "aantal": 18
   },
   {
    "van": "Omgevingswet",
@@ -16426,7 +16536,7 @@
    "vanArtikel": "2:11",
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.Art2_11_Situatie.casesOn",
-   "aantal": 52
+   "aantal": 55
   }
  ]
 }

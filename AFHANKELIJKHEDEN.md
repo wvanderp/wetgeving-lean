@@ -11,18 +11,13 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**107** van de 157 regelingen hebben Lean-code, **101** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
+**107** van de 157 regelingen hebben Lean-code, **107** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
 
 ## Niet gekoppeld
 
 Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de APV bereikt.
 
-- [Besluit voertuigen](wetgeving/BesluitVoertuigen/README.md)
-- [Nadere regels plaatsing voorwerpen op of aan de openbare plaats](wetgeving/NadereRegelsOpenbarePlaats/README.md)
-- [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md)
-- [Telecommunicatieverordening Nissewaard](wetgeving/TelecommunicatieverordeningNissewaard/README.md)
-- [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md)
-- [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md)
+Geen.
 
 ## Boom
 
@@ -201,6 +196,8 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Besluit buitengewoon opsporingsambtenaar](wetgeving/BesluitBuitengewoonOpsporingsambtenaar/README.md) · 🟩 2 art. in Lean · APV 2 art. · 4 formele verwijzingen
     - ↩ Wetboek van Strafvordering
   - [Kamerverhuur Nissewaard: gebiedsaanwijzing, beleidsregels en nadere regels](wetgeving/KamerverhuurNissewaard/README.md) · 🟩 2 art. in Lean · APV 2 art. · 4 formele verwijzingen
+  - [Telecommunicatieverordening Nissewaard](wetgeving/TelecommunicatieverordeningNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art. · 4 formele verwijzingen
+    - ↩ Telecommunicatiewet
   - [Regeling geluidproduktie sportmotoren](wetgeving/RegelingGeluidproduktieSportmotoren/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
     - ↩ Besluit geluidproduktie sportmotoren
   - [Scheepvaartverkeerswet](wetgeving/Scheepvaartverkeerswet/README.md) · 🟩 5 art. in Lean · APV 1 art. · 4 formele verwijzingen
@@ -208,8 +205,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Vrijstellingenbesluit Winkeltijdenwet](wetgeving/VrijstellingenbesluitWinkeltijdenwet/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
     - ↩ Winkeltijdenwet
   - [Wet luchtvaart](wetgeving/WetLuchtvaart/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
-    - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md) · 🟩 4 art. in Lean
-      - ↩ Wet luchtvaart
+    - ↩ Regeling kabelvliegers en kleine ballons
   - [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020](wetgeving/AfwijkendeSluitingstijdenNissewaard2020/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Wet bevordering integriteitsbeoordelingen door het openbaar bestuur](wetgeving/WetBibob/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Wet op de lijkbezorging](wetgeving/WetOpDeLijkbezorging/README.md) · 🟩 3 art. in Lean · APV 3 art. · 3 formele verwijzingen
@@ -243,6 +239,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Omgevingswet
     - ↩ Wet algemene bepalingen omgevingsrecht
   - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3](wetgeving/UitvoeringHoofdstuk3Nissewaard/README.md) · 🟩 1 art. in Lean · APV 10 art. · 2 formele verwijzingen
+  - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md) · 🟩 1 art. in Lean · APV 7 art. · 2 formele verwijzingen
   - [Vreemdelingenbesluit 2000](wetgeving/Vreemdelingenbesluit2000/README.md) · 🟩 3 art. in Lean · APV 4 art. · 2 formele verwijzingen
     - ↩ Vreemdelingenwet 2000
   - [Wet arbeid vreemdelingen](wetgeving/WetArbeidVreemdelingen/README.md) · 🟩 5 art. in Lean · APV 4 art. · 2 formele verwijzingen
@@ -267,6 +264,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Wet op de identificatieplicht
     - ↩ Verordening (EU) 2016/679, Algemene verordening gegevensbescherming
   - [Arbeidsomstandighedenwet](wetgeving/Arbeidsomstandighedenwet/README.md) · 🟩 2 art. in Lean · APV 1 art. · 2 formele verwijzingen
+  - [Besluit voertuigen](wetgeving/BesluitVoertuigen/README.md) · 🟩 3 art. in Lean · APV 1 art. · 2 formele verwijzingen
   - [Hygiënerichtlijn voor seksbedrijven en sekswerkers](wetgeving/HygienerichtlijnSeksbedrijven/README.md) · 🟩 0 art. in Lean · APV 1 art. · 2 formele verwijzingen
   - [Regeling optische en geluidssignalen 2009](wetgeving/RegelingOptischeEnGeluidssignalen2009/README.md) · 🟩 3 art. in Lean · APV 1 art. · 2 formele verwijzingen
     - ↩ Reglement verkeersregels en verkeerstekens 1990
@@ -283,6 +281,11 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Wetboek van Strafrecht
     - ↩ Gemeentewet
     - ↩ Wet op de kansspelen
+  - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md) · 🟩 4 art. in Lean · 2 formele verwijzingen
+    - ↩ Wet luchtvaart
+  - [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md) · 🟩 0 art. in Lean · APV 13 art. · 1 formele verwijzingen
+    - ↩ Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
+    - ↩ Nadere regels standplaatsen Nissewaard 2023
   - [Besluit gelijkstelling feestdagen van 8 maart 2022](wetgeving/GelijkstellingFeestdagen2022/README.md) · 🟩 1 art. in Lean · APV 2 art. · 1 formele verwijzingen
     - ↩ Algemene termijnenwet
   - [Wet justitiële en strafvorderlijke gegevens](wetgeving/WetJustitieleEnStrafvorderlijkeGegevens/README.md) · 🟩 3 art. in Lean · APV 2 art. · 1 formele verwijzingen
@@ -291,18 +294,15 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Beleidsregels gedragsaanwijzing ernstige woonoverlast](wetgeving/AanpakWoonoverlastNissewaard/README.md) · 🟩 0 art. in Lean · APV 1 art. · 1 formele verwijzingen
     - ↩ Gemeentewet
   - [Landelijk collecterooster CBF](wetgeving/CollecteroosterCBF/README.md) · 🟩 0 art. in Lean · APV 1 art. · 1 formele verwijzingen
+  - [Nadere regels plaatsing voorwerpen op of aan de openbare plaats](wetgeving/NadereRegelsOpenbarePlaats/README.md) · 🟩 2 art. in Lean · APV 1 art. · 1 formele verwijzingen
   - [Besluit vervoer gevaarlijke stoffen](wetgeving/BesluitVervoerGevaarlijkeStoffen/README.md) · 🟩 1 art. in Lean · 1 formele verwijzingen
     - ↩ Vuurwerkbesluit
     - ↩ Wet vervoer gevaarlijke stoffen
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 5](wetgeving/APVHoofdstuk5/README.md) · ⚪ intern · APV 20 art.
   - [Dossierbegrippen bij APV-hoofdstuk 5](wetgeving/BegrippenHoofdstuk5/README.md) · ⚪ intern · APV 18 art.
-  - [Uitvoeringsbesluiten bij APV-hoofdstuk 5](wetgeving/UitvoeringHoofdstuk5Nissewaard/README.md) · 🟩 0 art. in Lean · APV 13 art.
-    - ↩ Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
-    - ↩ Nadere regels standplaatsen Nissewaard 2023
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 4](wetgeving/APVHoofdstuk4/README.md) · ⚪ intern · APV 11 art.
   - [APV Nissewaard, interne definities en verwijzingen bij hoofdstuk 3](wetgeving/APVHoofdstuk3/README.md) · ⚪ intern · APV 9 art.
   - [Europees Verdrag voor de Rechten van de Mens](wetgeving/EVRM/README.md) · ⚪ alleen toelichting · APV 9 art.
-  - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md) · 🟩 1 art. in Lean · APV 6 art.
   - [APV Nissewaard, interne verwijzingen bij hoofdstuk 6](wetgeving/APVHoofdstuk6/README.md) · ⚪ intern · APV 4 art.
   - [Internationaal Verdrag inzake burgerrechten en politieke rechten](wetgeving/IVBPR/README.md) · ⚪ alleen toelichting · APV 4 art.
   - [Woningwet](wetgeving/Woningwet/README.md) · ⚪ alleen toelichting · APV 3 art.
@@ -320,8 +320,6 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Regeling omgevingsrecht](wetgeving/RegelingOmgevingsrecht/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Rijnvaartpolitiereglement 1995](wetgeving/Rijnvaartpolitiereglement1995/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Verdragen inzake de Schelde](wetgeving/Scheldeverdrag/README.md) · ⚪ alleen toelichting · APV 2 art.
-  - [Telecommunicatieverordening Nissewaard](wetgeving/TelecommunicatieverordeningNissewaard/README.md) · 🟩 3 art. in Lean · APV 2 art.
-    - ↩ Telecommunicatiewet
   - [Waterschapswet](wetgeving/Waterschapswet/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Waterstaatswet 1900](wetgeving/Waterstaatswet1900/README.md) · ⚪ alleen toelichting · APV 2 art.
   - [Waterwet](wetgeving/Waterwet/README.md) · ⚪ alleen toelichting · APV 2 art.
@@ -334,14 +332,12 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Beoordeling van objecten langs auto(snel)wegen](wetgeving/BeoordelingObjectenLangsAutosnelwegen/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Besluit glastuinbouw](wetgeving/BesluitGlastuinbouw/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Besluit landbouw milieubeheer](wetgeving/BesluitLandbouwMilieubeheer/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Besluit voertuigen](wetgeving/BesluitVoertuigen/README.md) · 🟩 3 art. in Lean · APV 1 art.
   - [Boswet](wetgeving/Boswet/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Bouwverordening gemeente Nissewaard 2016](wetgeving/BouwverordeningNissewaard/README.md) · ⚪ alleen toelichting · APV 1 art.
     - ↩ Omgevingswet
   - [Besluit brandveilig gebruik bouwwerken](wetgeving/Gebruiksbesluit/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Huisvestingswet en opvolgend huisvestingsrecht](wetgeving/Huisvestingswet/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Model-bouwverordening VNG](wetgeving/ModelBouwverordeningVNG/README.md) · ⚪ alleen toelichting · APV 1 art.
-  - [Nadere regels plaatsing voorwerpen op of aan de openbare plaats](wetgeving/NadereRegelsOpenbarePlaats/README.md) · 🟩 2 art. in Lean · APV 1 art.
   - [Natuurbeschermingswet 1998](wetgeving/Natuurbeschermingswet1998/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [Richtlijn 2000/53/EG betreffende autowrakken](wetgeving/RichtlijnAutowrakken/README.md) · ⚪ alleen toelichting · APV 1 art.
   - [NSVV Richtlijn Lichthinder](wetgeving/RichtlijnLichthinder/README.md) · ⚪ alleen toelichting · APV 1 art.
@@ -436,6 +432,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | RegelingWapensEnMunitie | 3 | `Apv.H2.voorbeeldCarbid` |
 | APV | – | ToezichthoudersNissewaard | – | `Apv.H6.Aanwijzing.ctorElim` |
 | APV | – | UitvoeringHoofdstuk3Nissewaard | – | `Apv.H3.voorbeeldVergunning` |
+| APV | – | UitvoeringHoofdstuk4Nissewaard | – | `Apv.H6.grondslagen_bestaan._proof_1_1` |
+| APV | – | UitvoeringHoofdstuk5Nissewaard | – | `Apv.H6.grondslagen_bestaan._proof_1_1` |
 | APV | – | VerklaringBetalingsgedrag | – | `Apv.H3.voorbeeldStukken` |
 | APV | – | VerordeningCE | – | `Apv.H3.voorbeeldCondoom` |
 | APV | – | VerordeningMedischeHulpmiddelen | – | `Apv.H3.voorbeeldCondoom` |
@@ -513,6 +511,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:10 | Gemeentewet | – | `Apv.H2.art2_10_lid7_volgt_art174` |
 | APV | 2:10 | Gemeentewet | 160 | `Apv.H2.art2_10_lid7_volgt_art160` |
 | APV | 2:10 | Gemeentewet | 174 | `Apv.H2.art2_10_lid7_volgt_art174` |
+| APV | 2:10 | NadereRegelsOpenbarePlaats | 3 | `Apv.H2.art2_10_lid4_g_laadsnoer` |
 | APV | 2:10 | Omgevingsbesluit | 2:1a | `Apv.H2.art2_10_lid8_regeling` |
 | APV | 2:10 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
 | APV | 2:10 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
@@ -523,13 +522,15 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:10 | ZuidHollandseOmgevingsverordening | 3:170 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
 | APV | 2:11 | BesluitActiviteitenLeefomgeving | 6:1 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
 | APV | 2:11 | BesluitActiviteitenLeefomgeving | 8:1 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
+| APV | 2:11 | TelecommunicatieverordeningNissewaard | – | `Apv.H2.art2_11_lid3_telecommunicatieverordening` |
+| APV | 2:11 | TelecommunicatieverordeningNissewaard | 3 | `Apv.H2.art2_11_lid3_telecommunicatieverordening` |
 | APV | 2:11 | Telecommunicatiewet | – | `Apv.H2.Art2_11_Situatie.casesOn` |
-| APV | 2:11 | Telecommunicatiewet | 5:4 | `Apv.H2.art2_11_lid3_uitgezonderd` |
+| APV | 2:11 | Telecommunicatiewet | 5:4 | `Apv.H2.art2_11_lid3_uitgezonderd.eq_1` |
 | APV | 2:11 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
 | APV | 2:11 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.Art2_11_Situatie.beperkingengebied._default` |
 | APV | 2:11 | Wegenverkeerswet1994 | 5 | `Apv.H2.Art2_11_Situatie.casesOn` |
 | APV | 2:11 | Wegenwet | – | `Apv.H2.Art2_11_Situatie.casesOn` |
-| APV | 2:11 | Wegenwet | 14 | `Apv.H2.art2_11_lid3_uitgezonderd` |
+| APV | 2:11 | Wegenwet | 14 | `Apv.H2.art2_11_lid3_uitgezonderd.eq_1` |
 | APV | 2:11 | WetboekVanStrafrecht | – | `Apv.H2.Art2_11_Situatie.casesOn` |
 | APV | 2:11 | WetboekVanStrafrecht | 157 | `Apv.H2.Art2_11_Situatie.sr._default` |
 | APV | 2:11 | WetboekVanStrafrecht | 424 | `Apv.H2.Art2_11_Situatie.sr._default` |
@@ -867,6 +868,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 4:18 | RVV1990 | – | `Apv.H4.art4_18_slapen_in_auto` |
 | APV | 4:18 | WetRuimtelijkeOrdening | – | `Apv.H4.art4_18_bestemmingsplan._proof_1_1` |
 | APV | 4:19 | OmgevingsplanNissewaard | – | `Apv.H4.art4_19_looptijd` |
+| APV | 4:19 | UitvoeringHoofdstuk4Nissewaard | 4:19 | `Apv.H4.art4_19_volgtOnderzoek` |
 | APV | 4:19 | WetRuimtelijkeOrdening | – | `Apv.H4.art4_19_looptijd` |
 | APV | 4:2 | APVBijlage1 | – | `Apv.H4.art4_2_paardenmarkt` |
 | APV | 4:2 | ActiviteitenbesluitMilieubeheer | – | `Apv.H4.art4_2_lid6_meetpunt` |
@@ -919,6 +921,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 4:6b | RVV1990 | – | `Apv.H4.art4_6b_scooter` |
 | APV | 4:6c | RVV1990 | 1 | `Apv.H4.art4_6c_vrachtauto` |
 | APV | 4:9a | BurgerlijkWetboek | – | `Apv.H4.Art4_9a_Situatie.noConfusionType` |
+| APV | 4:9b | RegelingKabelvliegersEnKleineBallons | – | `Apv.H4.art4_9b_lid3_regelingKleineBallons` |
+| APV | 4:9b | RegelingKabelvliegersEnKleineBallons | 1b | `Apv.H4.art4_9b_lid3_regelingKleineBallons` |
 | APV | 4:9b | WetLuchtvaart | – | `Apv.H4.Art4_9b_Situatie.recOn` |
 | APV | 4:9b | WetLuchtvaart | 1:1 | `Apv.H4.art4_9b_overtreding.eq_1` |
 | APV | 5:10 | RVV1990 | – | `Apv.H5.Art5_10_Situatie.noConfusion` |
@@ -957,6 +961,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 5:24 | Grondwet | 6 | `Apv.H5.art5_24_melding_heft_verbod_niet_op` |
 | APV | 5:24 | Scheepvaartverkeerswet | – | `Apv.H5.Art5_24_Situatie.noConfusionType` |
 | APV | 5:24 | Scheepvaartverkeerswet | 5 | `Apv.H5.art5_24_lid4_voorzien` |
+| APV | 5:24 | TelecommunicatieverordeningNissewaard | – | `Apv.H5.art5_24_lid4_telecommunicatieverordening` |
+| APV | 5:24 | TelecommunicatieverordeningNissewaard | 3 | `Apv.H5.art5_24_lid4_telecommunicatieverordening` |
 | APV | 5:24 | Telecommunicatiewet | – | `Apv.H5.Art5_24_Situatie.noConfusionType` |
 | APV | 5:24 | Telecommunicatiewet | 5:4 | `Apv.H5.art5_24_lid4_voorzien` |
 | APV | 5:24 | VaststellingsbesluitBinnenvaartpolitiereglement | – | `Apv.H5.Art5_24_Situatie._sizeOf_1` |
@@ -1052,6 +1058,8 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 5:36 | Dienstenrichtlijn | – | `Apv.H5.art5_36_lid4_fictie` |
 | APV | 5:36 | Dienstenwet | – | `Apv.H5.art5_36_lid4_fictie` |
 | APV | 5:36 | WetOpDeLijkbezorging | – | `Apv.H5.art5_36_lid3_alleen_asbus` |
+| APV | 5:4 | BesluitVoertuigen | – | `Apv.H5.art5_4_verlopenKeuring._proof_1_1` |
+| APV | 5:4 | BesluitVoertuigen | 11 | `Apv.H5.art5_4_verlopenKeuring._proof_1_1` |
 | APV | 5:5 | WetMilieubeheer | – | `Apv.H5.instReprArt5_5_Situatie.repr` |
 | APV | 5:5 | WetMilieubeheer | 1:1 | `Apv.H5.art5_5_geen_afvalstof` |
 | APV | 5:6 | Dienstenrichtlijn | – | `Apv.H5.art5_6_lid4_fictie` |

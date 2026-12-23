@@ -3,6 +3,7 @@ import ApvNissewaard.H5.Gemeenschappelijk
 import wetgeving.ActiviteitenbesluitMilieubeheer.H01.Begrippen
 import wetgeving.Omgevingswet.H04.Voorzieningen
 import wetgeving.OmgevingsplanNissewaard.H22.Plan
+import wetgeving.RegelingKabelvliegersEnKleineBallons.H01.Ballons
 import wetgeving.UitvoeringHoofdstuk4Nissewaard.H01.Onderzoek
 import wetgeving.Vuurwerkbesluit.H02.Consumentenvuurwerk
 import wetgeving.WetLuchtvaart.H01.Luchtvaartuig
@@ -510,6 +511,16 @@ theorem art4_9b_lid3_toestel (w : Bool) (so : Ballonsoort) :
     art4_9b_overtreding w { soort := so, vulling := .helium } = true := by
   cases w <;> cases so <;> decide
 
+/-- **Bevinding.** De Regeling kabelvliegers en kleine ballons behandelt een kleine vrije ballon als
+luchtvaartuig. Volgt men die uitleg bij lid 3, dan is het oplaten van geen enkele ballon verboden en is
+het hele artikel leeg. -/
+theorem art4_9b_lid3_regelingKleineBallons (w : Bool) (s : Art4_9b_Situatie)
+    (b : Wetgeving.RegelingKabelvliegersEnKleineBallons.Ballon) :
+    art4_9b_overtreding w { s with
+      voorwerp := Wetgeving.RegelingKabelvliegersEnKleineBallons.art1b_alsLuchtvaartuig b } = false := by
+  simp [art4_9b_overtreding,
+    Wetgeving.RegelingKabelvliegersEnKleineBallons.art1b_ballonIsLuchtvaartuig]
+
 /-- Een heliumballon aan een touwtje is nooit verboden. -/
 theorem art4_9b_verbonden_toegestaan (w : Bool) (s : Art4_9b_Situatie)
     (h : s.verbondenMetAardoppervlak = true) : art4_9b_overtreding w s = false := by
@@ -1003,6 +1014,15 @@ theorem art4_19_looptijd :
         aanwijzingen := [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := ["camperplaats"] }] }
     art4_18_overtreding (s peildatum) = true ∧ art4_18_overtreding (s ⟨2025, 12, 19⟩) = false := by
   decide +kernel
+
+/-- De enige gevonden aanwijzing (CVDR750300) geeft in 4:19 op elke dag dezelfde uitkomst als het
+onderzoek van de uitvoeringsbesluiten: op de peildatum nog geen vrijstelling. -/
+theorem art4_19_volgtOnderzoek (s : Art4_18_Situatie) (plaatsen : List Locatie)
+    (h : s.aanwijzingen = [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := plaatsen }]) :
+    art4_19_lid1_uitgezonderd s = Wetgeving.UitvoeringHoofdstuk4Nissewaard.art4_19_aangewezen
+      (plaatsen.contains s.terrein) (Wetgeving.Kalender.datumVan s.dag) := by
+  simp [art4_19_lid1_uitgezonderd, h, aangewezenOp, Aanwijzingsbesluit.geldtVoor,
+    Wetgeving.UitvoeringHoofdstuk4Nissewaard.art4_19_aangewezen, Bool.and_comm]
 
 /-- Elk van de uitzonderingen (kampeerterrein, eigen gebruik, ontheffing, aanwijzing) sluit
 een overtreding uit. -/

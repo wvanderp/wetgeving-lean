@@ -1,6 +1,7 @@
 import ApvNissewaard.H5.Gemeenschappelijk
 import ApvNissewaard.H1.Definities
 import wetgeving.AlgemeneTermijnenwet.H01.Kalender
+import wetgeving.BesluitVoertuigen.H03.Keuringsplicht
 import wetgeving.ParkeerexcessenGroteVoertuigenNissewaard
 import wetgeving.RegelingVoertuigen.H01.Kampeerwagen
 import wetgeving.WetMilieubeheer.H10.Afvalstoffen
@@ -258,6 +259,16 @@ example : art5_4_overtreding .kalenderdagen
 example : art5_4_overtreding .etmalen
     { nietEenvoudigTeVerhelpenGebrek := true
       periode := ⟨hm 23 0, 3 * 1440 + hm 1 0, by unfold hm; omega⟩ } = false := by decide
+
+/-- **Bevinding.** Een verlopen keuring is op zichzelf geen gebrek. Een auto kan volgens het Besluit
+voertuigen niet meer op de weg mogen staan, terwijl 5:4 voor geen enkele periode is overtreden. -/
+theorem art5_4_verlopenKeuring :
+    let auto : Wetgeving.BesluitVoertuigen.Voertuig := { eersteToelating := (⟨2015, 5, 1⟩ : Datum).nr }
+    Wetgeving.BesluitVoertuigen.art11_magOpDeWegStaan auto (some (⟨2023, 11, 30⟩ : Datum).nr)
+      peildatum.nr = false ∧
+    ∀ (l : DagenLezing) (p : Periode),
+      art5_4_overtreding l { nietEenvoudigTeVerhelpenGebrek := false, periode := p } = false :=
+  ⟨by decide +kernel, fun _ _ => by simp [art5_4_overtreding]⟩
 
 /-! ## APV 5:5 Voertuigwrakken -/
 

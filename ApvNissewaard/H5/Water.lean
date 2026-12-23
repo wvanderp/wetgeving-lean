@@ -5,6 +5,7 @@ import wetgeving.BesluitBouwwerkenLeefomgeving.H02.DrijvendeBouwwerken
 import wetgeving.BurgerlijkWetboek.Boek5.Rechten
 import wetgeving.OmgevingsplanNissewaard.H22.Plan
 import wetgeving.Scheepvaartverkeerswet.H02.Verkeerstekens
+import wetgeving.TelecommunicatieverordeningNissewaard.H01.Werkzaamheden
 import wetgeving.Telecommunicatiewet.H05.Kabels
 import wetgeving.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import wetgeving.WetMilieubeheer.H10.Afvalstoffen
@@ -111,6 +112,16 @@ example :
     art5_24_lid1_overtreding { s with kabelwerk := some k } = false ∧
     art5_24_lid1_overtreding { s with kabelwerk := some { k with voorwerp := .ander } } = true := by
   decide
+
+/-- APV 5:24 lid 4: kabelwerk waarvoor de Telecommunicatieverordening Nissewaard een meldtermijn geeft,
+valt niet onder het verbod. -/
+theorem art5_24_lid4_telecommunicatieverordening (s : Art5_24_Situatie)
+    (w : Wetgeving.TelecommunicatieverordeningNissewaard.Werkzaamheid)
+    (hs : s.kabelwerk = some w.werk)
+    (h : (Wetgeving.TelecommunicatieverordeningNissewaard.art3_meldtermijn w).isSome = true) :
+    art5_24_lid1_overtreding s = false := by
+  rw [Wetgeving.TelecommunicatieverordeningNissewaard.art3_meldtermijn_iff] at h
+  simp [art5_24_lid1_overtreding, art5_24_lid4_uitgezonderd, art5_24_lid4_voorzien, hs, h]
 
 /-- APV 5:24 lid 3: inhoud van de melding ("in ieder geval"). -/
 structure Art5_24_Melding where

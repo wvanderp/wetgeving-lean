@@ -8,4 +8,4 @@ genoemde historische uitzonderingen. Doelbron: [Besluit voertuigen](https://wett
 Bron: BWB-toestand `2023-01-01_0`.
 
 - [x] 5:4 (alleen via de toelichting) → art. 4–12 met art. 72 en 73 Wvw 1994 (`H03/Keuringsplicht.lean`): keuringsplicht (`art4_keuringsplicht`) en op de weg staan (`art11_magOpDeWegStaan`).
-- [ ] Bevinding: een verlopen keuring is op zichzelf geen "gebrek". APV 5:4 vraagt dat het voertuig "als gevolg van … gebreken" niet kan of mag rijden; `art4_keuringsplicht` kan de invoer `nietEenvoudigTeVerhelpenGebrek` dus niet vervangen. Dat blijft een feit.
+- [ ] Bevinding: een verlopen keuring is op zichzelf geen "gebrek". APV 5:4 vraagt dat het voertuig "als gevolg van … gebreken" niet kan of mag rijden; `art4_keuringsplicht` kan de invoer `nietEenvoudigTeVerhelpenGebrek` dus niet vervangen. Dat blijft een feit (`Apv.H5.art5_4_verlopenKeuring`).
