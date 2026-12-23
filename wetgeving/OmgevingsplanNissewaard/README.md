@@ -30,7 +30,7 @@ Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalv
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Doelbron: [Omgevingsplan gemeente Nissewaard](https://lokaleregelgeving.overheid.nl/CVDR696526/1).
 
-- [x] `strijdMetOudPlan` (lid 3) en `strijdMetOmgevingsplan` (lid 6 en 5:23 lid 3). 5:18 leden 3 en 6 en 5:23 lid 3 → op de peildatum geldende planregels per standplaats- of marktlocatie, inclusief tijdelijk deel en doorwerkende besluiten. Noteer de kaart, lokale planidentificatie en toepasselijke gebruiksregel.
+- [x] `strijdMetOudPlan` (lid 3) en `strijdMetOmgevingsplan` (lid 6 en 5:23 lid 3). 5:18 leden 3 en 6 en 5:23 lid 3 → op de peildatum geldende planregels per standplaats- of marktlocatie, inclusief tijdelijk deel en doorwerkende besluiten. Noteer de kaart, lokale planidentificatie en toepasselijke gebruiksregel. Gekoppeld in `Apv.H5` (`art5_18_lid3_grond`, `art5_18_lid6_grond`, `art5_23_lid3_moetWeigeren`).
 
 ## Bronnen en grenzen
 

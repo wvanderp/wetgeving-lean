@@ -29,5 +29,5 @@ Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalv
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
-- [x] 5:18 lid 4 b → `beperkingNoodzakelijk`. Bevinding: de APV noemt alleen noodzaak wegens een dwingende reden; is de standplaats een dienst, dan eist art. 15 lid 3 ook evenredigheid en geen discriminatie (`lichterMiddel_geenBeperking`).
+- [x] 5:18 lid 4 b → `beperkingNoodzakelijk`. Bevinding: de APV noemt alleen noodzaak wegens een dwingende reden; is de standplaats een dienst, dan eist art. 15 lid 3 ook evenredigheid en geen discriminatie (`lichterMiddel_geenBeperking`). Gekoppeld in `Apv.H5.art5_18_lid4b_grond`.
 - [ ] [Visser Vastgoed](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:62016CJ0031) (detailhandel als dienst) is niet verwerkt; de uitkomst is invoer (`Activiteit`).

@@ -54,7 +54,7 @@ Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalv
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Doelbron: [Gemeentewet](https://wetten.overheid.nl/BWBR0005416/2024-02-09).
 
-- [ ] 5:14 lid 2 b, 5:17 lid 2 a en 5:22 lid 2 a noemen art. 160 lid 1 h; volg de materiële bevoegdheid in g (jaarmarkten en gewone marktdagen), vergelijk APV 2:24 lid 1 c en leg marktbesluiten per locatie vast. 5:13 lid 3 c en 5:24 lid 2 → art. 145. Toelichting water en 5:25 → art. 149 en 156 (verordenende bevoegdheid, delegatie).
+- [x] 5:14 lid 2 b, 5:17 lid 2 a en 5:22 lid 2 a noemen art. 160 lid 1 h; volg de materiële bevoegdheid in g (jaarmarkten en gewone marktdagen), vergelijk APV 2:24 lid 1 c en leg marktbesluiten per locatie vast. 5:13 lid 3 c en 5:24 lid 2 → art. 145. Toelichting water en 5:25 → art. 149 en 156 (verordenende bevoegdheid, delegatie). Gekoppeld in `Apv.H5.Collegemarkt`.
 
 ## Hoofdstuk 6
 

@@ -33,4 +33,4 @@ Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalv
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
-- [x] 5:14 lid 2 a → `bezorgingVanuitWinkel`; 5:23 lid 2 → `voortdurendWinkelruimte`. Bevinding: bezorging door een webwinkel zonder toegankelijke winkelruimte valt niet onder de uitzondering (`webwinkel_geenUitzondering`).
+- [x] 5:14 lid 2 a → `bezorgingVanuitWinkel`; 5:23 lid 2 → `voortdurendWinkelruimte`. Bevinding: bezorging door een webwinkel zonder toegankelijke winkelruimte valt niet onder de uitzondering (`webwinkel_geenUitzondering`). Gekoppeld in `Apv.H5` (`Verkoopactiviteit.winkelbezorging`, `art5_23_lid2_uitgezonderd`).

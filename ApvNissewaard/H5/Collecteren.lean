@@ -138,7 +138,7 @@ def art5_13_lid4_naleving (u : Art5_13_Uitvoering) : Bool :=
     u.aanwijzingenOpgevolgd
 
 /-- APV 5:13 lid 5: § 4.1.3.3 Awb **niet** van toepassing op de vergunning. -/
-def art5_13_lid5_fictie : FictieveBeschikking := .nietVanToepassing
+def art5_13_lid5_fictie : H1.LexSilentio := { artikel := .nietVanToepassing }
 
 /-! ## Stellingen -/
 

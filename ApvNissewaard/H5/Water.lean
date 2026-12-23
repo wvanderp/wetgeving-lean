@@ -229,8 +229,8 @@ inductive Ligplaatsaanwijzing where
 /-- APV 5:25 lid 4. De aanwijzing richt zich tot de rechthebbende (APV 1:1) op het vaartuig. -/
 def art5_25_lid4_magAanwijzen {Persoon Vaartuig : Type} [DecidableEq Persoon]
     [DecidableEq Vaartuig] (orgaan : Bestuursorgaan)
-    (rechten : List (H1.Zeggenschap Persoon Vaartuig)) (persoon : Persoon) (vaartuig : Vaartuig) (_onderwerp : Ligplaatsaanwijzing)
-    (_belang : Ligplaatsbelang) : Bool :=
+    (rechten : List (H1.Zeggenschap Persoon Vaartuig)) (persoon : Persoon) (vaartuig : Vaartuig)
+    (_onderwerp : Ligplaatsaanwijzing) (_belang : Ligplaatsbelang) : Bool :=
   orgaan == .college && decide (H1.art1_1_rechthebbende rechten persoon vaartuig)
 
 /-- APV 5:25 lid 5: een rechthebbende op een vaartuig moet gegeven aanwijzingen opvolgen. De lijst

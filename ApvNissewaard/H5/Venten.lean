@@ -1,4 +1,5 @@
 import ApvNissewaard.H5.Snuffelmarkten
+import ApvNissewaard.H5.Standplaatsen
 import ApvNissewaard.H5.Collecteren
 import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
 
@@ -8,7 +9,7 @@ import wetgeving.Wegenverkeerswet1994.H02.Verkeersgedrag
 Brontekst: `bron/tekst/H5.md`. Art. 5:16 is vervallen.
 
 Verwijzingen gecontroleerd:
-* 5:14 lid 2 onder b → art. 5:22: kwalificeer de markt los van de handeling van de handelaar.
+* 5:14 lid 2 onder b → art. 5:22: `art5_22_snuffelmarkt` op de markt waar wordt gehandeld.
 * 5:14 lid 2 onder c → art. 5:17 (standplaats): bestaat en de uitzondering heeft wel effect
   (`art5_14_lid2c_standplaats_nodig`).
 * 5:15 lid 3 onder a → artikel 5 Wegenverkeerswet 1994 (algemeen verbod gevaar/hinder op de
@@ -33,7 +34,7 @@ def art5_14_lid1_kern (a : Verkoopactiviteit) : Bool :=
 Gemeentewet-markten en snuffelmarkten (lid 2 onder b), standplaatsen (lid 2 onder c). -/
 def art5_14_venten (a : Verkoopactiviteit) : Bool :=
   art5_14_lid1_kern a && !a.winkelbezorging && !a.opGemeentewetMarkt &&
-    !a.opSnuffelmarkt && !art5_17_standplaats a
+    !a.markt.any art5_22_snuffelmarkt && !art5_17_standplaats a
 
 /-- De standplaats-uitzondering (lid 2 onder c) heeft wél effect: een ambulante handelaar met
 een kraam op een vaste openbare plek valt onder lid 1 én is een standplaats. -/
@@ -46,6 +47,30 @@ def art5_14_voorbeeldIjscoman : Verkoopactiviteit :=
   { art5_17_voorbeeldViskraam with vastePlaats := false }
 
 example : art5_14_venten art5_14_voorbeeldIjscoman = true := by decide
+
+/-- **Bevinding:** de uitzondering voor snuffelmarkten (lid 2 onder b) heeft geen effect. Wie in een
+gebouw staat, valt al buiten lid 1: dat vraagt de open lucht of "aan huis". -/
+theorem art5_14_lid2b_snuffelmarkt_overbodig (a : Verkoopactiviteit)
+    (h : a.ligging = .publiekGebouw) : art5_14_lid1_kern a = false := by
+  simp [art5_14_lid1_kern, h]
+
+/-- Een visboer die op de Breedstraat rondloopt vent, behalve tijdens de weekmarkt op woensdag. -/
+example :
+    let a (t : Moment) : Verkoopactiviteit :=
+      { art5_14_voorbeeldIjscoman with
+        markt := some { collegemarkt := some (.weekmarkt .breedstraat t {}) } }
+    art5_14_venten (a (.op ⟨2024, 2, 7⟩ 12 0)) = false ∧
+      art5_14_venten (a (.op ⟨2024, 2, 9⟩ 12 0)) = true := by
+  decide +kernel
+
+/-- Aan huis bezorgen vanuit een winkel is geen venten. Vanuit een magazijn dat niet voor het
+publiek toegankelijk is (een webwinkel) wel, als het ambulante handel is. -/
+example :
+    let a (r : Wetgeving.Winkeltijdenwet.Ruimte) : Verkoopactiviteit :=
+      { ambulanteHandel := true, ligging := .aanHuis, vastePlaats := false
+        fysiekeMiddelen := false, bezorging := some { herkomst := r } }
+    art5_14_venten (a ⟨true, true, true⟩) = false ∧
+      art5_14_venten (a ⟨false, true, true⟩) = true := by decide
 
 /-! ## APV 5:15 Ventverbod -/
 
@@ -69,6 +94,9 @@ structure Art5_15_Situatie where
   /-- Lid 3 onder b: venten met gedrukte of geschreven stukken waarin gedachten en gevoelens
   worden geopenbaard. -/
   gedrukteStukken : Bool := false
+
+/-- APV 5:15 zwijgt over paragraaf 4.1.3.3 Awb. -/
+def art5_15_fictie := fictieBijZwijgen
 
 /-- APV 5:15 lid 2. -/
 def art5_15_lid2_ontheffingsorgaan : Bestuursorgaan := .college

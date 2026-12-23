@@ -143,7 +143,7 @@ def art5_2_overtreding (p : Art5_2_Persoon) (vs : List Art5_2_Voertuig)
       (wegAlsWerkplaats && !ontheffingWerkplaats))
 
 /-- APV 5:2 lid 5: op de ontheffing is § 4.1.3.3 Awb **niet** van toepassing. -/
-def art5_2_lid5_fictie : FictieveBeschikking := .nietVanToepassing
+def art5_2_lid5_fictie : H1.LexSilentio := { artikel := .nietVanToepassing }
 
 /-- Met minder dan drie meetellende voertuigen kan lid 3 onder a nooit overtreden worden. -/
 theorem art5_2_lid3a_minder_dan_drie (vs : List Art5_2_Voertuig)
@@ -224,7 +224,7 @@ example :
       art5_3_overtreding [b] { s with locatie := "Dorpsstraat" } = false := by decide +kernel
 
 /-- APV 5:3 lid 3: § 4.1.3.3 Awb **niet** van toepassing. -/
-def art5_3_lid3_fictie : FictieveBeschikking := .nietVanToepassing
+def art5_3_lid3_fictie : H1.LexSilentio := { artikel := .nietVanToepassing }
 
 /-! ## APV 5:4 Defecte voertuigen -/
 
@@ -349,7 +349,7 @@ def art5_6_overtreding (l : DagenLezing) (besluiten : List Aanwijzingsbesluit)
     ((art5_6_lid1a_verboden l s && !s.ontheffingLid1a) || art5_6_lid1b_verboden besluiten s)
 
 /-- APV 5:6 lid 4: § 4.1.3.3 Awb **wel** van toepassing. -/
-def art5_6_lid4_fictie : FictieveBeschikking := .vanToepassing
+def art5_6_lid4_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-- Een ontheffing (lid 2) helpt niet tegen het verbod van lid 1 onder b. -/
 theorem art5_6_ontheffing_niet_voor_lid1b (l : DagenLezing) (b : List Aanwijzingsbesluit)
@@ -403,7 +403,7 @@ example :
     art5_7_overtreding (s .goederen) = true ∧ art5_7_overtreding (s .anders) = false := by decide
 
 /-- APV 5:7 lid 3: § 4.1.3.3 Awb **wel** van toepassing. -/
-def art5_7_lid3_fictie : FictieveBeschikking := .vanToepassing
+def art5_7_lid3_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-! ## APV 5:8 Grote voertuigen -/
 
@@ -491,7 +491,7 @@ theorem art5_8_lid2_uitgezonderde_plekken (l : DagenLezing) (s : Art5_8_Situatie
   simp [art5_8_lid2_verboden, this]
 
 /-- APV 5:8 lid 5: § 4.1.3.3 Awb **wel** van toepassing. -/
-def art5_8_lid5_fictie : FictieveBeschikking := .vanToepassing
+def art5_8_lid5_fictie : H1.LexSilentio := { artikel := .welVanToepassing }
 
 /-- Wat voor lid 2 "groot" is, is dat ook voor lid 1. -/
 theorem art5_8_lid2_groot_dan_lid1_groot (a : Afmetingen)
@@ -741,12 +741,19 @@ def parkeerOntheffingsorgaan : Bestuursorgaan := .college
 sluiten haar uit, 5:6, 5:7 en 5:8 verklaren haar van toepassing, zonder zichtbare reden voor
 het verschil. -/
 theorem art5_2_fictie_niet_uniform_afd1 :
-    art5_2_lid5_fictie = .nietVanToepassing ∧ art5_3_lid3_fictie = .nietVanToepassing ∧
-    art5_6_lid4_fictie = .vanToepassing ∧ art5_7_lid3_fictie = .vanToepassing ∧
-    art5_8_lid5_fictie = .vanToepassing :=
+    art5_2_lid5_fictie.geldt = false ∧ art5_3_lid3_fictie.geldt = false ∧
+    art5_6_lid4_fictie.geldt = true ∧ art5_7_lid3_fictie.geldt = true ∧
+    art5_8_lid5_fictie.geldt = true :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-example : art5_2_lid5_fictie.beschikking 56 57 none = none := by decide
-example : (art5_6_lid4_fictie.beschikking 56 57 none).map (·.inWerking) = some 59 := by decide
+/-- Er is een ontheffing van rechtswege als zij op 8 januari 2024 is gevraagd en er op 1 april nog
+geen besluit is. -/
+def voorbeeldTeLaatBeslist (f : H1.LexSilentio) : Bool :=
+  (H1.art1_2_beschikkingVanRechtswege
+    { soort := .ontheffing, ontvangen := (⟨2024, 1, 8⟩ : Datum).nr } H1.geenVerdaging [] f
+    (⟨2024, 4, 1⟩ : Datum).nr none).isSome
+
+example : voorbeeldTeLaatBeslist art5_6_lid4_fictie = true ∧
+    voorbeeldTeLaatBeslist art5_2_lid5_fictie = false := by decide +kernel
 
 end Apv.H5

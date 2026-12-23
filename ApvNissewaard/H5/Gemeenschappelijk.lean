@@ -1,6 +1,9 @@
 import ApvNissewaard.Basis.Besluit
-import wetgeving.AlgemeneWetBestuursrecht
+import ApvNissewaard.H1.Algemeen
+import ApvNissewaard.H1.Definities
 import wetgeving.Basis.Looptijd
+import wetgeving.MarktverordeningNissewaard.H01.Weekmarkt
+import wetgeving.Winkeltijdenwet.H01.Winkel
 
 /-!
 # Hoofdstuk 5 — gemeenschappelijke begrippen
@@ -14,11 +17,11 @@ verhuizen zijn gemarkeerd met **[Basis?]**.
 * `DagenLezing` en `langerDanDagen`: twee lezingen van "langer dan N (achtereenvolgende) dagen".
 * `tussenCyclisch`: "tussen X uur en Y uur" waarbij het interval over middernacht mag lopen
   (art. 5:15: "tussen 20.00 uur en 08.00 uur").
-* `Ligging` en `Verkoopactiviteit`: gedeeld feitenmodel voor venten (5:14), standplaatsen
+* `Ligging`, `Markt` en `Verkoopactiviteit`: gedeeld feitenmodel voor venten (5:14), standplaatsen
   (5:17) en snuffelmarkten (5:22).
 * `Aanwijzingsbesluit`: een besluit waarmee het college plaatsen aanwijst.
-* `FictieveBeschikking`: of paragraaf 4.1.3.3 Awb (positieve fictieve beschikking) van
-  toepassing is.
+* `fictieBijZwijgen`: of bij te laat beslissen een vergunning van rechtswege ontstaat als het
+  artikel daarover zwijgt.
 -/
 
 namespace Apv.H5
@@ -143,53 +146,6 @@ theorem tussenCyclisch_gewoon {van tot : Nat} (h : van ≤ tot) (t : Nat) :
   simp [tussenCyclisch, h]
 
 /-!
-## Verkoopactiviteiten: venten, standplaatsen, snuffelmarkten
-
-De definities in 5:14 (venten), 5:17 (standplaats) en 5:22 (snuffelmarkt) verwijzen naar elkaar.
-Om ze te kunnen vergelijken gebruiken ze één feitenmodel.
--/
-
-/-- Waar een activiteit plaatsvindt. Een plaats in een gebouw ligt per definitie niet in de open
-lucht (modelkeuze, zie BEVINDINGEN_H5). -/
-inductive Ligging where
-  /-- Een openbare en in de open lucht gelegen plaats (5:14 lid 1, 5:17 lid 1). -/
-  | openbaarOpenLucht
-  /-- Een voor het publiek toegankelijk gebouw (5:22 lid 1). -/
-  | publiekGebouw
-  /-- Aan huis (5:14 lid 1: "of aan huis"). -/
-  | aanHuis
-  /-- Elders (besloten terrein, niet-openbaar gebouw, …). -/
-  | elders
-  deriving DecidableEq, Repr
-
-/-- Feiten over een activiteit waarbij goederen of diensten worden aangeboden. -/
-structure Verkoopactiviteit where
-  /-- Te koop aanbieden, verkopen of afleveren van goederen, of aanbieden van diensten. -/
-  aanbieden : Bool
-  /-- In de uitoefening van de ambulante handel (5:14 lid 1). -/
-  ambulanteHandel : Bool
-  ligging : Ligging
-  /-- Vanaf een vaste plaats (5:17 lid 1). -/
-  vastePlaats : Bool
-  /-- Met fysieke middelen zoals een kraam, wagen of tafel (5:17 lid 1). -/
-  fysiekeMiddelen : Bool
-  /-- Het is (onderdeel van) een markt: een bijeenkomst van aanbieders (5:22 lid 1). -/
-  isMarkt : Bool
-  /-- Hoofdzakelijk tweedehands en incourante goederen (5:22 lid 1). -/
-  hoofdzakelijkTweedehands : Bool
-  /-- Op de markt worden hoofdzakelijk diensten aangeboden (5:22 lid 1). -/
-  hoofdzakelijkDiensten : Bool := false
-  /-- Op een jaarmarkt of markt als bedoeld in art. 160 lid 1 onder h Gemeentewet. -/
-  opGemeentewetMarkt : Bool
-  /-- De activiteit vindt plaats op een afzonderlijk volgens art. 5:22 gekwalificeerde markt. -/
-  opSnuffelmarkt : Bool := false
-  /-- Op of als een evenement als bedoeld in art. 2:24, vastgesteld in het dossier. -/
-  opEvenement : Bool
-  /-- Aan huis afleveren in het kader van de exploitatie van een winkel (Winkeltijdenwet). -/
-  winkelbezorging : Bool
-  deriving DecidableEq, Repr
-
-/-!
 ## Aanwijzingsbesluiten van het college
 
 Veel verboden van hoofdstuk 5 gelden alleen op, of juist niet op, "door het college aangewezen"
@@ -230,19 +186,109 @@ example :
     aangewezenOp [{ b with orgaan := .burgemeester }] "Stationsplein" (Datum.nr ⟨2024, 3, 1⟩) =
       false := by decide +kernel
 
-/-! ## Awb paragraaf 4.1.3.3 -/
+/-!
+## Verkoopactiviteiten: venten, standplaatsen, snuffelmarkten
 
-/-- Of paragraaf 4.1.3.3 Awb (positieve fictieve beschikking bij niet tijdig
-beslissen) van toepassing is op een vergunning of ontheffing. -/
-inductive FictieveBeschikking where
-  | vanToepassing
-  | nietVanToepassing
+De definities in 5:14 (venten), 5:17 (standplaats) en 5:22 (snuffelmarkt) verwijzen naar elkaar.
+Om ze te kunnen vergelijken gebruiken ze één feitenmodel.
+-/
+
+/-- Waar een activiteit plaatsvindt. Een plaats in een gebouw ligt per definitie niet in de open
+lucht (modelkeuze, zie BEVINDINGEN_H5). -/
+inductive Ligging where
+  /-- Een openbare en in de open lucht gelegen plaats (5:14 lid 1, 5:17 lid 1). -/
+  | openbaarOpenLucht
+  /-- Een voor het publiek toegankelijk gebouw (5:22 lid 1). -/
+  | publiekGebouw
+  /-- Aan huis (5:14 lid 1: "of aan huis"). -/
+  | aanHuis
+  /-- Elders (besloten terrein, niet-openbaar gebouw, …). -/
+  | elders
   deriving DecidableEq, Repr
 
-/-- Awb 4:20a–4:20b: pas de keuze van het bijzondere APV-artikel toe op de
-beslistermijn van een vergunning of ontheffing. -/
-def FictieveBeschikking.beschikking (f : FictieveBeschikking) (uiterste nu : Dag)
-    (bekendgemaakt : Option Dag) : Option Awb.BeschikkingVanRechtswege :=
-  Awb.art4_20b_beschikking (decide (f = .vanToepassing)) uiterste nu bekendgemaakt
+/-! ### Markten van het college (5:14 lid 2 onder b, 5:17 lid 2 onder a, 5:22 lid 2 onder a) -/
+
+/-- Een markt waarop de activiteit plaatsvindt, met wat nodig is om te bepalen of het college die
+markt daar op dat moment heeft ingesteld. De APV noemt art. 160 lid 1 onder h Gemeentewet; dat
+onderdeel bestaat niet, bedoeld is onder g (`Gemeentewet.art160_lid1_geenOnderdeelH`). -/
+inductive Collegemarkt where
+  /-- De weekmarkt van het Inrichtingsplan Weekmarkt Nissewaard 2015. `besluit`: wat het college
+  voor die dag heeft bepaald (enquête, evenement, tijdelijke afwijking). -/
+  | weekmarkt (terrein : Wetgeving.MarktverordeningNissewaard.Marktterrein) (moment : Moment)
+      (besluit : Wetgeving.MarktverordeningNissewaard.Dagbesluit)
+  /-- Een jaarmarkt. Een besluit is niet gevonden (`MarktverordeningNissewaard.jaarmarktbesluit`);
+  de besluiten van het college zijn daarom invoer. -/
+  | jaarmarkt (besluiten : List Aanwijzingsbesluit) (locatie : Locatie) (dag : Dag)
+
+/-- Het college heeft de markt daar op dat moment ingesteld. -/
+def Collegemarkt.ingesteld : Collegemarkt → Bool
+  | .weekmarkt t m b => Wetgeving.MarktverordeningNissewaard.opWeekmarkt t m.datum m.minuut b
+  | .jaarmarkt bs l d => aangewezenOp bs l d
+
+/-- Een markt: een bijeenkomst van aanbieders (5:22 lid 1). -/
+structure Markt where
+  /-- Het bouwsel waarin de markt wordt gehouden, voor het begrip gebouw van APV 1:1. -/
+  bouwsel : H1.Bouwsel := {}
+  /-- Het bouwsel is voor het publiek toegankelijk. -/
+  publiekToegankelijk : Bool := true
+  /-- Hoofdzakelijk tweedehands en incourante goederen. -/
+  hoofdzakelijkTweedehands : Bool := false
+  /-- Er worden hoofdzakelijk diensten aangeboden. -/
+  hoofdzakelijkDiensten : Bool := false
+  /-- De markt van het college waar het om gaat, als die er is. -/
+  collegemarkt : Option Collegemarkt := none
+  /-- Een evenement als bedoeld in art. 2:24. Invoer, omdat 2:24 en 5:22 elkaar over en weer
+  uitsluiten; `Evenementen.lean` in hoofdstuk 2 behandelt die kringverwijzing. -/
+  isEvenement : Bool := false
+
+/-- De markt is een (jaar)markt die het college heeft ingesteld. -/
+def Markt.opGemeentewetMarkt (m : Markt) : Bool := m.collegemarkt.any Collegemarkt.ingesteld
+
+/-- Aan huis afleveren van goederen, met de herkomst (5:14 lid 2 onder a). -/
+structure Bezorging where
+  /-- De ruimte van waaruit wordt geleverd, voor het begrip winkel van de Winkeltijdenwet. -/
+  herkomst : Wetgeving.Winkeltijdenwet.Ruimte
+  aanHuisAfleverenVanGoederen : Bool := true
+  /-- Het afleveren hoort bij de exploitatie van de winkel. -/
+  inKaderVanExploitatie : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Feiten over een activiteit waarbij goederen of diensten worden aangeboden. -/
+structure Verkoopactiviteit where
+  /-- Te koop aanbieden, verkopen of afleveren van goederen, of aanbieden van diensten. -/
+  aanbieden : Bool := true
+  /-- In de uitoefening van de ambulante handel (5:14 lid 1). -/
+  ambulanteHandel : Bool
+  ligging : Ligging
+  /-- Vanaf een vaste plaats (5:17 lid 1). -/
+  vastePlaats : Bool
+  /-- Met fysieke middelen zoals een kraam, wagen of tafel (5:17 lid 1). -/
+  fysiekeMiddelen : Bool
+  /-- De markt waarop de activiteit plaatsvindt. -/
+  markt : Option Markt := none
+  /-- Op een evenement als bedoeld in art. 2:24; zie `Markt.isEvenement`. -/
+  opEvenement : Bool := false
+  bezorging : Option Bezorging := none
+
+/-- 5:14 lid 2 onder b en 5:17 lid 2 onder a: op een (jaar)markt van het college. -/
+def Verkoopactiviteit.opGemeentewetMarkt (a : Verkoopactiviteit) : Bool :=
+  a.markt.any Markt.opGemeentewetMarkt
+
+/-- 5:14 lid 2 onder a: aan huis afleveren in het kader van de exploitatie van een winkel. -/
+def Verkoopactiviteit.winkelbezorging (a : Verkoopactiviteit) : Bool :=
+  a.bezorging.any fun b => Wetgeving.Winkeltijdenwet.bezorgingVanuitWinkel b.herkomst
+    b.aanHuisAfleverenVanGoederen b.inKaderVanExploitatie
+
+/-! ## Awb paragraaf 4.1.3.3 -/
+
+/-- Een APV-artikel dat over paragraaf 4.1.3.3 Awb zwijgt (5:15, 5:18 en 5:23). Dan beslist art. 28
+Dienstenwet: is de activiteit een dienst, dan ontstaat bij te laat beslissen een vergunning van
+rechtswege. -/
+def fictieBijZwijgen (activiteit : Wetgeving.Dienstenrichtlijn.Activiteit) : H1.LexSilentio :=
+  { artikel := .zwijgt, activiteit := activiteit, besluit := .toegangTotOfUitoefeningVanDienst }
+
+/-- Een viskraam is een dienst; zonder vergoeding iets aanbieden niet. -/
+example : (fictieBijZwijgen ⟨true, false, true, none⟩).geldt = true ∧
+    (fictieBijZwijgen ⟨false, false, false, none⟩).geldt = false := by decide
 
 end Apv.H5
