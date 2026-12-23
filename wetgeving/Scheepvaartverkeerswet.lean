@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Scheepvaartverkeerswet.H01.Begrippen
+import wetgeving.Scheepvaartverkeerswet.H02.Verkeerstekens
 
 /-!
 # Scheepvaartverkeerswet
