@@ -115,7 +115,8 @@ is. **Interpretatie:** 1:2 noemt alleen de vergunning en de ontheffing. Een vrij
 def art2_67_lid3_vrijstellingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
     (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag) :
     Option Awb.BeschikkingVanRechtswege :=
-  H1.art1_2_beschikkingVanRechtswege { soort := .ontheffing, ontvangen := ontvangen }
+  H1.art1_2_beschikkingVanRechtswege
+    { soort := .ontheffing, grondslag := ⟨2, 67, .geen⟩, ontvangen := ontvangen }
     v opschortingen { artikel := art2_67_lid3_lexSilentioPositivo } peildag bekendgemaakt
 
 /-- Een aanvraag van 8 januari 2024 waarop op 1 april niet is beslist, geeft een vrijstelling; op

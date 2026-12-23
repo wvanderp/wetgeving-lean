@@ -206,6 +206,9 @@ Geen.
     - ↩ Winkeltijdenwet
   - [Wet luchtvaart](wetgeving/WetLuchtvaart/README.md) · 🟩 1 art. in Lean · APV 1 art. · 4 formele verwijzingen
     - ↩ Regeling kabelvliegers en kleine ballons
+  - [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md) · 🟩 4 art. in Lean · 4 formele verwijzingen
+    - ↩ Omgevingswet
+    - ↩ Wet algemene bepalingen omgevingsrecht
   - [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020](wetgeving/AfwijkendeSluitingstijdenNissewaard2020/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Wet bevordering integriteitsbeoordelingen door het openbaar bestuur](wetgeving/WetBibob/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Wet op de lijkbezorging](wetgeving/WetOpDeLijkbezorging/README.md) · 🟩 3 art. in Lean · APV 3 art. · 3 formele verwijzingen
@@ -239,9 +242,6 @@ Geen.
     - ↩ Wetboek van Strafrecht
     - ↩ Gemeentewet
     - ↩ Wet op de kansspelen
-  - [Omgevingsbesluit](wetgeving/Omgevingsbesluit/README.md) · 🟩 4 art. in Lean · 3 formele verwijzingen
-    - ↩ Omgevingswet
-    - ↩ Wet algemene bepalingen omgevingsrecht
   - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 3](wetgeving/UitvoeringHoofdstuk3Nissewaard/README.md) · 🟩 1 art. in Lean · APV 10 art. · 2 formele verwijzingen
   - [Uitvoeringsbesluiten en beleid bij APV-hoofdstuk 4](wetgeving/UitvoeringHoofdstuk4Nissewaard/README.md) · 🟩 1 art. in Lean · APV 7 art. · 2 formele verwijzingen
   - [Vreemdelingenbesluit 2000](wetgeving/Vreemdelingenbesluit2000/README.md) · 🟩 3 art. in Lean · APV 4 art. · 2 formele verwijzingen
@@ -420,6 +420,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | InvoeringsbesluitOmgevingswet | – | `Apv.H5.planVoorzietOpWater` |
 | APV | – | KamerverhuurNissewaard | – | `Apv.H6.Gedragsnorm.recOn` |
 | APV | – | MarktverordeningNissewaard | – | `Apv.H5.Collegemarkt.ingesteld.match_1` |
+| APV | – | Omgevingsbesluit | 2:1a | `Apv.isOmgevingsvergunning` |
 | APV | – | OmgevingsplanNissewaard | – | `Apv.H5.planVoorzietOpWater` |
 | APV | – | Omgevingswet | – | `Apv.H1.Bouwsel.mk` |
 | APV | – | Omgevingswet | 10:2 | `Apv.H6.Gedragsnorm.recOn` |
@@ -452,7 +453,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | – | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.Beperkingengebiedactiviteit.voorbeeldProvincialeBerm` |
 | APV | – | Wegenverkeerswet1994 | – | `Apv.H1.Plaats.noConfusionType` |
 | APV | – | Wegenverkeerswet1994 | 1 | `Apv.H5.Natuurvervoer.geluidsbron` |
-| APV | – | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.H6.lokaleActiviteit` |
+| APV | – | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.lokaleActiviteit` |
 | APV | – | WetEconomischeDelicten | – | `Apv.H3.instDecidableEqFeit.decEq._proof_19` |
 | APV | – | WetGeluidhinder | – | `Apv.H4.Binnenruimte._sizeOf_1` |
 | APV | – | WetMilieubeheer | – | `Apv.H2.wmVoorziet.eq_1` |
@@ -520,7 +521,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:10 | Omgevingsbesluit | 2:1a | `Apv.H2.art2_10_lid8_regeling` |
 | APV | 2:10 | WaterschapsverordeningHollandseDelta | 1:3 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
 | APV | 2:10 | WaterschapsverordeningHollandseDelta | 5:45 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
-| APV | 2:10 | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.H2.art2_10_lid8_voorwerpen` |
+| APV | 2:10 | WetAlgemeneBepalingenOmgevingsrecht | – | `Apv.H2.art2_10_lid8_regeling` |
 | APV | 2:10 | WetOpDeKansspelen | – | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
 | APV | 2:10 | WetOpenbareManifestaties | – | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |
 | APV | 2:10 | ZuidHollandseOmgevingsverordening | 3:157 | `Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet` |

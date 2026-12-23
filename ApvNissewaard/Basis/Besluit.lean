@@ -1,5 +1,7 @@
 import ApvNissewaard.Basis.Tijd
+import ApvNissewaard.H6.Artikellijst
 import wetgeving.Gemeentewet.H11.Burgemeester
+import wetgeving.Omgevingsbesluit.H02.GemeentelijkeRegels
 
 /-!
 # Basis: bestuursorganen, vergunningen en aanvragen
@@ -26,17 +28,36 @@ def Bestuursorgaan.vanGemeentewet : Wetgeving.Gemeentewet.Orgaan → Bestuursorg
 inductive Toestemming where
   | vergunning
   | ontheffing
-  | omgevingsvergunning
   deriving DecidableEq, Repr
+
+open Wetgeving.WetAlgemeneBepalingenOmgevingsrecht (LokaleActiviteit) in
+/-- De activiteit waarvoor een artikel een vergunning eist, in de termen van art. 2.2 Wabo (zoals dat
+gold tot 1 januari 2024). `planologisch`: er geldt voor het werk ook een vergunningplicht in een oud
+ruimtelijk plan (een feit per perceel; alleen van belang voor 2:11). -/
+def lokaleActiviteit (a : H6.ArtId) (planologisch : Bool) : LokaleActiviteit :=
+  if a == ⟨2, 11, .geen⟩ then .wegAanleggenOfVeranderen planologisch
+  else if a == ⟨2, 12, .geen⟩ then .uitweg
+  else if a == ⟨4, 11, .geen⟩ then .houtopstandVellen
+  else .anders
+
+/-- Is de vergunning of ontheffing van dit APV-artikel een omgevingsvergunning? Dat beslissen art. 22.8
+Omgevingswet en art. 2.1a Omgevingsbesluit. -/
+def isOmgevingsvergunning (grondslag : H6.ArtId) (planologisch : Bool) : Bool :=
+  Wetgeving.Omgevingsbesluit.art2_1a_isOmgevingsvergunning (lokaleActiviteit grondslag planologisch)
 
 /-- Een aanvraag om een vergunning of ontheffing. -/
 structure Aanvraag where
   soort : Toestemming
+  /-- Het APV-artikel dat de vergunning of ontheffing eist. Dat bepaalt of het om een
+  omgevingsvergunning gaat. -/
+  grondslag : H6.ArtId
   /-- Datum van ontvangst door het bestuursorgaan. -/
   ontvangen : Dag
   /-- Beoogde datum van de activiteit, als die er is. -/
   beoogdeDatum : Option Dag := none
   /-- Indieningsdatum, als die afzonderlijk is vastgelegd. -/
   ingediend : Option Dag := none
+  /-- Alleen bij 2:11: ook een oud ruimtelijk plan eist een vergunning (zie `lokaleActiviteit`). -/
+  planologisch : Bool := false
 
 end Apv

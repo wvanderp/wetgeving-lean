@@ -785,7 +785,7 @@ theorem art5_2_fictie_niet_uniform_afd1 :
 geen besluit is. -/
 def voorbeeldTeLaatBeslist (f : H1.LexSilentio) : Bool :=
   (H1.art1_2_beschikkingVanRechtswege
-    { soort := .ontheffing, ontvangen := (⟨2024, 1, 8⟩ : Datum).nr } H1.geenVerdaging [] f
+    { soort := .ontheffing, grondslag := ⟨5, 2, .geen⟩, ontvangen := (⟨2024, 1, 8⟩ : Datum).nr } H1.geenVerdaging [] f
     (⟨2024, 4, 1⟩ : Datum).nr none).isSome
 
 example : voorbeeldTeLaatBeslist art5_6_lid4_fictie = true ∧

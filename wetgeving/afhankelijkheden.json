@@ -7314,15 +7314,6 @@
    "aantal": 6
   },
   {
-   "van": "Omgevingsbesluit",
-   "naar": "WetAlgemeneBepalingenOmgevingsrecht",
-   "soort": "lean",
-   "vanArtikel": "2:1a",
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.Omgevingsbesluit.art2_1a_alleenInOmgevingsplan",
-   "aantal": 14
-  },
-  {
    "van": "APV",
    "naar": "WetOpDeKansspelen",
    "soort": "lean",
@@ -7330,6 +7321,15 @@
    "naarArtikel": "30",
    "voorbeeld": "Apv.H2.art2_40_volgt_art30c",
    "aantal": 2
+  },
+  {
+   "van": "Omgevingsbesluit",
+   "naar": "WetAlgemeneBepalingenOmgevingsrecht",
+   "soort": "lean",
+   "vanArtikel": "2:1a",
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.Omgevingsbesluit.art2_1a_alleenInOmgevingsplan",
+   "aantal": 14
   },
   {
    "van": "GebiedsontzeggingNissewaard",
@@ -7652,8 +7652,8 @@
    "soort": "lean",
    "vanArtikel": "2:10",
    "naarArtikel": null,
-   "voorbeeld": "Apv.H2.art2_10_lid8_voorwerpen",
-   "aantal": 4
+   "voorbeeld": "Apv.H2.art2_10_lid8_regeling",
+   "aantal": 2
   },
   {
    "van": "APV",
@@ -9247,6 +9247,15 @@
    "naarArtikel": "1:1",
    "voorbeeld": "Wetgeving.BesluitBouwwerkenLeefomgeving.art3_5_zorgplicht",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Omgevingsbesluit",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "2:1a",
+   "voorbeeld": "Apv.isOmgevingsvergunning",
+   "aantal": 1
   },
   {
    "van": "APV",
@@ -12445,21 +12454,21 @@
   },
   {
    "van": "APV",
-   "naar": "BesluitActiviteitenLeefomgeving",
-   "soort": "lean",
-   "vanArtikel": "2:10",
-   "naarArtikel": "8:1",
-   "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
-   "aantal": 8
-  },
-  {
-   "van": "APV",
    "naar": "Dienstenwet",
    "soort": "lean",
    "vanArtikel": "3:3",
    "naarArtikel": null,
    "voorbeeld": "Apv.H3.art3_3_lid4_gevolg",
    "aantal": 14
+  },
+  {
+   "van": "APV",
+   "naar": "BesluitActiviteitenLeefomgeving",
+   "soort": "lean",
+   "vanArtikel": "2:10",
+   "naarArtikel": "8:1",
+   "voorbeeld": "Apv.H2.art2_10_lid3_onvoorwaardelijk_lid4_niet",
+   "aantal": 8
   },
   {
    "van": "APV",
@@ -12513,7 +12522,7 @@
    "vanArtikel": "2:10",
    "naarArtikel": null,
    "voorbeeld": "Apv.H2.art2_10_lid8_voorwerpen",
-   "aantal": 9
+   "aantal": 8
   },
   {
    "van": "APV",
@@ -13610,7 +13619,7 @@
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
-   "voorbeeld": "Apv.H6.lokaleActiviteit",
+   "voorbeeld": "Apv.lokaleActiviteit",
    "aantal": 6
   },
   {

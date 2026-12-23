@@ -22,9 +22,9 @@ open Apv
 /-! ## Gemeenschappelijk -/
 
 /-- De uitzondering voor de omgevingsvergunning, zoals die in 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2
-staat (en in 1:2 lid 3 voor de aanvraag). **Niet** in 1:7 en 1:8; zie bevinding 7. -/
-def geenOmgevingsvergunning (s : Toestemming) : Bool :=
-  s != .omgevingsvergunning
+staat (en in 1:2 lid 3 voor de aanvraag). Of het een omgevingsvergunning is, volgt uit het Omgevingsbesluit. **Niet** in 1:7 en 1:8; zie bevinding 7. -/
+def geenOmgevingsvergunning (grondslag : H6.ArtId) (planologisch : Bool) : Bool :=
+  !isOmgevingsvergunning grondslag planologisch
 
 /-- Een voorschrift of beperking verbonden aan een vergunning (1:4 lid 1), met de belangen
 waartoe het strekt. -/
@@ -42,8 +42,11 @@ structure Gebruiksperiode where
 /-- Een verleende vergunning of ontheffing. -/
 structure Vergunning (P B : Type) where
   soort : Toestemming
-  /-- Het APV-artikel op grond waarvan is verleend. Dat bepaalt of de vergunning persoonlijk is (1:5). -/
+  /-- Het APV-artikel op grond waarvan is verleend. Dat bepaalt of de vergunning persoonlijk is (1:5)
+  en of zij een omgevingsvergunning is. -/
   grondslag : H6.ArtId
+  /-- Alleen bij 2:11: ook een oud ruimtelijk plan eist een vergunning (zie `lokaleActiviteit`). -/
+  planologisch : Bool := false
   houder : P
   /-- Dag van verlening. -/
   verleend : Dag
@@ -67,7 +70,7 @@ variable {P B : Type}
 /-! ## APV 1:4 Voorschriften en beperkingen -/
 
 /-- APV 1:4 lid 3: "Dit artikel is niet van toepassing op een omgevingsvergunning." -/
-def art1_4_vanToepassing (v : Vergunning P B) : Bool := geenOmgevingsvergunning v.soort
+def art1_4_vanToepassing (v : Vergunning P B) : Bool := geenOmgevingsvergunning v.grondslag v.planologisch
 
 /-- APV 1:4 lid 1, tweede zin: voorschriften en beperkingen "strekken slechts tot bescherming van
 het belang of de belangen in verband waarmee de vergunning of ontheffing is vereist".
@@ -112,7 +115,7 @@ theorem art1_4_lid2_zonder_voorschriften (v : Vergunning P B) (n : Voorschrift B
 /-- APV 1:4 lid 3: bij een omgevingsvergunning is er geen overtreding van 1:4 lid 2
 (de voorschriften volgen dan uit de Omgevingswet). -/
 theorem art1_4_niet_voor_omgevingsvergunning (v : Vergunning P B) (n : Voorschrift B → Prop)
-    (h : v.soort = .omgevingsvergunning) : ¬ art1_4_lid2_inOvertreding v n := by
+    (h : isOmgevingsvergunning v.grondslag v.planologisch = true) : ¬ art1_4_lid2_inOvertreding v n := by
   intro ⟨ht, _⟩
   simp [art1_4_vanToepassing, geenOmgevingsvergunning, h] at ht
 
@@ -127,8 +130,19 @@ def voorbeeldVergunning : Vergunning Nat Nat :=
 example : art1_4_lid1_voorschriftToegestaan voorbeeldVergunning ⟨"voorschrift voor belang 1", [1]⟩ := by
   decide
 example : ¬ art1_4_lid1_voorschriftenRechtmatig voorbeeldVergunning := by decide
+
+/-- 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2: een vergunning voor een uitweg (2:12) of om te kappen (4:11) is een
+omgevingsvergunning, die voor een evenement (2:25) niet. Een weg opbreken (2:11) alleen als ook het
+ruimtelijk plan een vergunning eist. -/
+theorem art1_4_lid3_omgevingsvergunning :
+    let geldt (g : H6.ArtId) (p : Bool) :=
+      art1_4_vanToepassing { voorbeeldVergunning with grondslag := g, planologisch := p }
+    geldt ⟨2, 25, .geen⟩ false = true ∧ geldt ⟨2, 12, .geen⟩ false = false ∧
+    geldt ⟨4, 11, .geen⟩ false = false ∧ geldt ⟨2, 11, .geen⟩ false = true ∧
+    geldt ⟨2, 11, .geen⟩ true = false := by decide
+
 example : art1_4_lid1_voorschriftenRechtmatig
-    { voorbeeldVergunning with soort := .omgevingsvergunning } := by decide
+    { voorbeeldVergunning with grondslag := ⟨2, 12, .geen⟩ } := by decide
 
 /-! ## APV 1:5 Persoonlijk karakter -/
 
@@ -170,7 +184,7 @@ theorem art1_5_alleen_standplaats (g : H6.ArtId) (hg : g ≠ ⟨5, 18, .geen⟩)
 /-- APV 1:5 geldt niet voor een omgevingsvergunning (lid 2) en niet in hoofdstuk 3 (APV 3:1; daar geldt
 3:3 lid 7). -/
 def art1_5_vanToepassing (v : Vergunning P B) : Bool :=
-  geenOmgevingsvergunning v.soort && v.grondslag.hoofdstuk != 3
+  geenOmgevingsvergunning v.grondslag v.planologisch && v.grondslag.hoofdstuk != 3
 
 /-- APV 1:5: is de vergunning persoonlijk ten aanzien van deze overdracht? `some true`: ja (lid 1);
 `some false`: nee, "bij of krachtens deze verordening [is] anders bepaald"; `none`: het artikel is niet
@@ -214,7 +228,7 @@ example :
 
 /-- APV 1:5 lid 2: voor een omgevingsvergunning zegt 1:5 niets. -/
 theorem art1_5_lid2_omgevingsvergunning (v : Vergunning P B)
-    (h : v.soort = .omgevingsvergunning) : art1_5_persoonlijk v = none := by
+    (h : isOmgevingsvergunning v.grondslag v.planologisch = true) : art1_5_persoonlijk v = none := by
   simp [art1_5_persoonlijk, art1_5_vanToepassing, geenOmgevingsvergunning, h]
 
 /-! ## APV 1:6 Intrekking of wijziging -/
@@ -241,7 +255,7 @@ structure Art1_6_Feiten (B : Type) where
   geenGebruikOp : Dag → Prop := fun _ => False
 
 /-- APV 1:6 lid 2: "Het eerste lid is niet van toepassing op een omgevingsvergunning." -/
-def art1_6_vanToepassing (v : Vergunning P B) : Bool := geenOmgevingsvergunning v.soort
+def art1_6_vanToepassing (v : Vergunning P B) : Bool := geenOmgevingsvergunning v.grondslag v.planologisch
 
 /-- APV 1:6 lid 1 onder d: de termijn waarbinnen gebruik moet beginnen, als die variant geldt. -/
 def art1_6_gebruikstermijn (v : Vergunning P B) (f : Art1_6_Feiten B) : Nat :=
@@ -288,7 +302,7 @@ def art1_6_intrekbaar (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag) : Pr
 
 /-- APV 1:6 lid 2: een omgevingsvergunning kan niet op grond van 1:6 worden ingetrokken. -/
 theorem art1_6_niet_voor_omgevingsvergunning (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag)
-    (h : v.soort = .omgevingsvergunning) : ¬ art1_6_intrekbaar v f nu := by
+    (h : isOmgevingsvergunning v.grondslag v.planologisch = true) : ¬ art1_6_intrekbaar v f nu := by
   intro ⟨ht, _⟩
   simp [art1_6_vanToepassing, geenOmgevingsvergunning, h] at ht
 
@@ -302,9 +316,9 @@ theorem art1_6_lid1c_na_art1_4_lid2 (v : Vergunning P B) (f : Art1_6_Feiten B) (
 /-- APV 1:6 lid 1 onder e: een verzoek van de houder is altijd voldoende (behalve bij een
 omgevingsvergunning). -/
 theorem art1_6_lid1e_verzoek_volstaat (v : Vergunning P B) (f : Art1_6_Feiten B) (nu : Dag)
-    (hs : v.soort ≠ .omgevingsvergunning) (h : f.verzoekHouder) : art1_6_intrekbaar v f nu := by
+    (hs : isOmgevingsvergunning v.grondslag v.planologisch = false) (h : f.verzoekHouder) : art1_6_intrekbaar v f nu := by
   refine ⟨?_, .e h⟩
-  cases hsrt : v.soort <;> simp_all [art1_6_vanToepassing, geenOmgevingsvergunning]
+  simp [art1_6_vanToepassing, geenOmgevingsvergunning, hs]
 
 /-- APV 1:6 lid 1 onder d: is in de vergunning een termijn gesteld, dan doet de redelijke
 termijn er niet toe. -/

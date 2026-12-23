@@ -204,7 +204,8 @@ def art2_10_lid8_regeling (a : LokaleActiviteit) : Wetgeving.Dienstenwet.Regelin
 
 /-- Voorwerpen plaatsen staat niet op de lijst van het Omgevingsbesluit. De vergunning van 2:10 is dus
 geen omgevingsvergunning en ontstaat nooit van rechtswege. -/
-theorem art2_10_lid8_voorwerpen : art2_10_lid8_regeling .anders = .nietVanToepassing := by decide
+theorem art2_10_lid8_voorwerpen (p : Bool) :
+    art2_10_lid8_regeling (lokaleActiviteit ⟨2, 10, .geen⟩ p) = .nietVanToepassing := by cases p <;> rfl
 
 /-- Een container op vrijdag 9 februari 2024, voor de voorbeelden. -/
 def art2_10_voorbeeldContainer : Art2_10_Situatie :=

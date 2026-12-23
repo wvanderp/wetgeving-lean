@@ -222,7 +222,7 @@ def art2_37c_kanIntrekken {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_Fe
 /-- 1:6 beslist: op verzoek van de houder kan de vergunning altijd worden ingetrokken; is er geen
 grond van 1:6, dan alleen om de woon- en leefsituatie of de openbare orde. -/
 theorem art2_37c_volgt_1_6 {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_Feiten B) (nu : Dag)
-    (hs : v.soort ≠ .omgevingsvergunning) :
+    (hs : isOmgevingsvergunning v.grondslag v.planologisch = false) :
     (f.verzoekHouder → art2_37c_kanIntrekken v f nu False False) ∧
     (¬ H1.Art1_6_Grond v f nu → ¬ art2_37c_kanIntrekken v f nu False False) :=
   ⟨fun h => .inl (H1.art1_6_lid1e_verzoek_volstaat v f nu hs h),

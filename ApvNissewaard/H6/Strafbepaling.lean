@@ -420,17 +420,7 @@ Art. 1a WED noemt geen gemeentelijke verordening. Het artikel is alleen van toep
 volgens art. 22.8 Omgevingswet als omgevingsvergunning geldt. Dat hangt af van de activiteit (art. 2.1a
 Omgevingsbesluit). APV 6:1 lid 3 kan daar niets aan toevoegen. -/
 
-open Wetgeving.WetAlgemeneBepalingenOmgevingsrecht (LokaleActiviteit)
 open Wetgeving.WetEconomischeDelicten (Art1a_Categorie Belang)
-
-/-- De activiteit waarvoor een artikel een vergunning eist, in de termen van art. 2.2 Wabo (zoals dat
-gold tot 1 januari 2024). `planologisch`: er geldt voor het werk ook een vergunningplicht in een oud
-ruimtelijk plan (een feit per perceel; alleen van belang voor 2:11). -/
-def lokaleActiviteit (a : ArtId) (planologisch : Bool) : LokaleActiviteit :=
-  if a == ⟨2, 11, .geen⟩ then .wegAanleggenOfVeranderen planologisch
-  else if a == ⟨2, 12, .geen⟩ then .uitweg
-  else if a == ⟨4, 11, .geen⟩ then .houtopstandVellen
-  else .anders
 
 /-- De categorie van art. 1a WED voor handelen zonder de vergunning van dit artikel; `none` als de WED niet
 geldt. `belangen`: de belangen waarmee het verbod is gesteld (een oordeel). -/

@@ -513,7 +513,8 @@ als er geen tijdig bekendgemaakt besluit is. -/
 def art2_64_lid6_ontheffingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
     (opschortingen : List Awb.Opschorting) (peildag : Dag) (bekendgemaakt : Option Dag) :
     Option Awb.BeschikkingVanRechtswege :=
-  H1.art1_2_beschikkingVanRechtswege { soort := .ontheffing, ontvangen := ontvangen }
+  H1.art1_2_beschikkingVanRechtswege
+    { soort := .ontheffing, grondslag := ⟨2, 64, .geen⟩, ontvangen := ontvangen }
     v opschortingen { artikel := art2_64_lid6_lexSilentioPositivo } peildag bekendgemaakt
 
 example : art2_64_lid6_ontheffingVanRechtswege 0 H1.geenVerdaging
