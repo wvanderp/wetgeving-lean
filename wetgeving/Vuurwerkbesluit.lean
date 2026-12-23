@@ -1,5 +1,8 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Vuurwerkbesluit.H01.Begrippen
+import wetgeving.Vuurwerkbesluit.H01A.Categorie
+import wetgeving.Vuurwerkbesluit.H02.Consumentenvuurwerk
 
 /-!
 # Vuurwerkbesluit
