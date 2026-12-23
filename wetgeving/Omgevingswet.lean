@@ -1,7 +1,11 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
 import wetgeving.Omgevingswet.H01.Begrippen
+import wetgeving.Omgevingswet.H02.Omgevingsplan
+import wetgeving.Omgevingswet.H05.BevoegdGezag
 import wetgeving.Omgevingswet.H05.Vergunning
+import wetgeving.Omgevingswet.H10.Gedoogplichten
+import wetgeving.Omgevingswet.H16.VoorbereidingOmgevingsplan
 import wetgeving.Omgevingswet.H22.Overgangsrecht
 
 /-!

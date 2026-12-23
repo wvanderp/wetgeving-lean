@@ -73,6 +73,7 @@ import wetgeving.ModelBouwverordeningVNG
 import wetgeving.NadereRegelsOpenbarePlaats
 import wetgeving.NadereRegelsStandplaatsenNissewaard
 import wetgeving.Natuurbeschermingswet1998
+import wetgeving.Omgevingsbesluit
 import wetgeving.OmgevingsplanNissewaard
 import wetgeving.Omgevingswet
 import wetgeving.Opiumwet

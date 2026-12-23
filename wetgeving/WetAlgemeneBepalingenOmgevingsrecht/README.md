@@ -1,5 +1,12 @@
 # Wet algemene bepalingen omgevingsrecht
 
+[Brondocument](https://wetten.overheid.nl/BWBR0024779/2023-12-31)
+
+Formalisering: BWB-toestand `BWBR0024779_2023-04-19_0`, geldend tot en met 31 december 2023.
+
+- [x] Art. 2.2 (`H02/LokaleVergunningen.lean`): `art2_2_activiteit` bepaalt welke vergunningen uit een gemeentelijke verordening omgevingsvergunningen waren. Art. 2.1a van het [Omgevingsbesluit](../Omgevingsbesluit/README.md) gebruikt die lijst nog; daarom is dit artikel een afhankelijkheid van APV 1:1, 1:2 lid 3, 1:4–1:6, 2:11, 2:12 en 4:11.
+- [ ] De overige verwijzingen hieronder staan alleen in de toelichting van de APV en zijn geen afhankelijkheid van de normen; niet uitgewerkt.
+
 ## Hoofdstuk 2
 
 Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 2024, behalve voor uitdrukkelijk historische verwijzingen.
