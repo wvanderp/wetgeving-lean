@@ -47,6 +47,7 @@ import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
 import Wetgeving.Rijk.BesluitGeluidhinder.Regeling
 import Wetgeving.Rijk.BesluitGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.BesluitOmgevingsrecht.Regeling
+import Wetgeving.Rijk.BesluitProceskostenBestuursrecht.Regeling
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.BesluitVaststellingZomertijd.Regeling
 import Wetgeving.Rijk.BesluitVervoerGevaarlijkeStoffen.Regeling
@@ -61,6 +62,9 @@ import Wetgeving.Rijk.Grondwet.Regeling
 import Wetgeving.Rijk.Handelsregisterwet2007.Regeling
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.Regeling
 import Wetgeving.Rijk.InvoeringswetOmgevingswet.Regeling
+import Wetgeving.Rijk.Invorderingswet1990.Regeling
+import Wetgeving.Rijk.Kieswet.Regeling
+import Wetgeving.Rijk.KostenwetInvorderingRijksbelastingen.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling
 import Wetgeving.Rijk.Omgevingswet.Regeling
 import Wetgeving.Rijk.Opiumwet.Regeling

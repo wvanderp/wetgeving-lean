@@ -19,6 +19,7 @@ BWBR0005416, toestand van 2024-01-31, [brontekst](https://wetten.overheid.nl/BWB
 - `H10/College.lean`: art. 160 lid 1 (a–g) en 168. `art160_verordeningUitvoerder` combineert art. 160 lid 1 onder b met art. 174 lid 3
 - `H11/Burgemeester.lean`: art. 175 (noodbevel), ook nodig voor art. 154a lid 2 onder a.
 - `H11/Burgemeester.lean`: art. 177 (machtiging van een ambtenaar van politie), voor de [machtiging gebiedsontzegging](../../Gemeente/Nissewaard/GebiedsontzeggingNissewaard/README.md).
+- `H15/Belastingen.lean`: art. 231 lid 1 en 2 onder b en c en 236 lid 2 (beslistermijn tot het einde van het kalenderjaar, alleen voor de heffingsambtenaar), voor de [zaak over aanmaningskosten in Renkum](../../../Rechtspraak/GerechtshofArnhemLeeuwarden/AanmaningskostenRenkumHof2025/README.md).
 
 ## Interpretatiekeuzes
 
