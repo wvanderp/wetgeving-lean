@@ -1,7 +1,7 @@
 # Wet geluidhinder
 
 - [x] Bron: toestand 1 mei 2017 (`BWBR0003227_2017-05-01_0.xml`), geldend op 31 december 2023. `H01/Begrippen.lean`: art. 1, "geluidsgevoelige ruimte" en "woning". Alleen deze begrippen zijn nodig voor de APV; de zone- en wegverkeersregels zijn niet gemodelleerd.
-- [x] Koppelpunt APV 4:5 lid 1 c: `art1_geluidsgevoeligeRuimte (r : Ruimte)` vervangt het veld `geluidsgevoeligeRuimte` van `Apv.H4.Meetlocatie.inpandigeWoning`. `art1_woning` gebruikt het [Besluit geluidhinder](../BesluitGeluidhinder/README.md) (met de uitzonderingen van art. 1.3) en het [Activiteitenbesluit](../ActiviteitenbesluitMilieubeheer/README.md) ("gevoelige gebouwen").
+- [x] Koppelpunt APV 4:5 lid 1 c: `art1_geluidsgevoeligeRuimte (r : Ruimte)` is gebruikt in `Apv.H4.art4_5_lid1c_ruimte`. `art1_woning` gebruikt het [Besluit geluidhinder](../BesluitGeluidhinder/README.md) (met de uitzonderingen van art. 1.3) en het [Activiteitenbesluit](../ActiviteitenbesluitMilieubeheer/README.md) ("gevoelige gebouwen").
 
 ## Hoofdstuk 4
 

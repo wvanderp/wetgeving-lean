@@ -8,7 +8,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 
 - [x] Art. 1–3 van het besluit voor 2024 ([Gemeenteblad 2023, 496036](https://zoek.officielebekendmakingen.nl/gmb-2023-496036.html)) in `H01/Aanwijzing.lean`: dertien tijdvakken (`art1_besluit2024`). Geldt op 9 februari 2024 en is tijdig bekendgemaakt (`art1_2024_geldig`).
 - [x] Art. 1–3 van het [besluit voor 2020, CVDR634953/1](https://lokaleregelgeving.overheid.nl/CVDR634953/1), genoemd in APV 6:5 lid 7: zeventien tijdvakken (`art1_besluit2020`), geldig tot en met 31 december 2020.
-- [x] Koppelpunt APV 4:2 leden 1 b, 3, 4 en 6: `Besluit.aangewezen` (plaats, datum, minuut) en `Besluit.tijdigBekendgemaakt`. `Besluit.tijdvakken` levert de `eenheden` en het `gebied` van `Apv.H4.Art4_2_Aanwijzing`; de APV-kalender telt vanaf 1-1-2000, `Datum.nr` vanaf 1-1-0001.
+- [x] Koppelpunt APV 4:2 leden 1 b, 3, 4 en 6: `Besluit.aangewezen` (plaats, datum, minuut) en `Besluit.tijdigBekendgemaakt`. Gekoppeld in `Apv.H4.art4_2_lid1b_uitBesluit` en `art4_2_aanwijzingen2024`.
 - [ ] Bevinding: de tabel noemt 31 december 2024 een zaterdag; het was een dinsdag (`art1_2024_foutieveWeekdag`). Wij volgen de datum.
 - [ ] Bevinding: het Spijkenisse Festival loopt tot 03.00 uur, terwijl de nachtperiode in APV 4:2 lid 6 om 02.00 uur eindigt (`art1_2024_naTweeUur`).
 - [ ] Bevinding: het besluit voor 2020 is op 27 december 2019 bekendgemaakt, vijf dagen in plaats van vier weken voor het nieuwe jaar (`art1_2020_teLaat`).

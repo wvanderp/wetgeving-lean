@@ -1,14 +1,14 @@
 # Activiteitenbesluit milieubeheer
 
 - [x] Bron: toestand 1 juli 2023 (`BWBR0022762_2023-07-01_0.xml`), geldend op 31 december 2023.
-- [x] `H01/Begrippen.lean`: inrichting type A, B en C (art. 1.2), gevoelige gebouwen en terreinen (art. 1.1, 1.3c), zorgplicht voor lichthinder (art. 2.1, 2.1a). Koppelpunten: `art1_2_type` levert `Apv.H4.InrichtingType` (`none` = `.buitenInrichting`); `art1_1_gevoeligGebouw` en `art1_1_gevoeligTerrein` bepalen of een `Meetlocatie` bestaat; `reclame_voorziet` vervangt `voorzienBijActiviteitenbesluit` in APV 4:15.
+- [x] `H01/Begrippen.lean`: inrichting type A, B en C (art. 1.2), gevoelige gebouwen en terreinen (art. 1.1, 1.3c), zorgplicht voor lichthinder (art. 2.1, 2.1a). Koppelpunten: `art1_2_type` in `Apv.H4.art4_1_afd1VanToepassing` (4:1); `art1_1_gevoeligGebouw` en `art1_1_gevoeligTerrein` in `Apv.H4.art4_5_lid1_meetpunt` (4:5) en `art4_2_lid6_meetpunt` (4:2); `reclame_voorziet` vervangt `voorzienBijActiviteitenbesluit` in APV 4:15.
 - [x] `H02/Geluid.lean`: art. 2.16b, 2.17 (tabellen 2.17a en 2.17c–g), 2.17a, 2.18 lid 1 en 5, 2.19a, 2.20, 2.21. Koppelpunt `geldendeNorm (s : Geluidsituatie)`: de grenswaarde achter `Apv.H4.Regime.activiteitenbesluit`.
 - [x] `H03/Sportverlichting.lean`: art. 3.147 en 3.148. Koppelpunt `art3_148_overtreding` voor APV 4:2 lid 2 en 4:3 lid 2.
 - [x] Niet gemodelleerd: de verordening voor agrarische gebieden (art. 2.17 lid 7–9), de meetregels van art. 2.18 lid 2–4 en 6–10, art. 2.22 en de overige activiteiten van hoofdstuk 3 en 4. Of een activiteit uit hoofdstuk 3 of 4 type A uitsluit (onderdeel i), is één feit; de vergunningplicht (type C) ook.
 - [x] Art. 2.19, dat APV 4:2 en 4:3 noemen, staat niet in de geldende tekst: art. 2.19a lid 1 geldt "tot de inwerkingtreding van artikel 2.19".
-- [ ] Bevinding: art. 2.21 lid 1 stelt alleen vrij "voor zover de naleving van deze normen redelijkerwijs niet kan worden gevergd". APV 4:2 lid 1 en 4:3 lid 1 stellen zonder die voorwaarde vrij (`naleving_te_vergen_geenVrijstelling`). Het maximum van tien dagen in APV 4:3 blijft binnen de twaalf van het besluit.
-- [ ] Bevinding: art. 3.148 geldt ook voor inrichtingen type C (art. 3), maar APV 4:2 en 4:3 alleen voor type A en B (APV 4:1). Een sportcomplex type C krijgt dus geen vrijstelling voor de verlichting (`typeC_verlichting`).
-- [ ] Bevinding: het besluit noemt "reclame" niet. APV 4:15 lid 2 werkt daarom alleen via de zorgplicht tegen lichthinder van een inrichting; bij verkeersgevaar door een onverlicht bord blijft het APV-verbod gelden (`reclame_zonderLicht_ofInrichting`).
+- Bevinding: art. 2.21 lid 1 stelt alleen vrij "voor zover de naleving van deze normen redelijkerwijs niet kan worden gevergd". APV 4:2 lid 1 en 4:3 lid 1 stellen zonder die voorwaarde vrij (`naleving_te_vergen_geenVrijstelling`). Het maximum van tien dagen in APV 4:3 blijft binnen de twaalf van het besluit.
+- Bevinding: art. 3.148 geldt ook voor inrichtingen type C (art. 3), maar APV 4:2 en 4:3 alleen voor type A en B (APV 4:1). Een sportcomplex type C krijgt dus geen vrijstelling voor de verlichting (`typeC_verlichting`).
+- Bevinding: het besluit noemt "reclame" niet. APV 4:15 lid 2 werkt daarom alleen via de zorgplicht tegen lichthinder van een inrichting; bij verkeersgevaar door een onverlicht bord blijft het APV-verbod gelden (`reclame_zonderLicht_ofInrichting`).
 - [x] Art. 4.113, dat de APV-toelichting noemt, is in deze tekst leeg; de regel over sportverlichting is art. 3.148.
 - [x] Interpretatie: tabel 2.17c noemt alleen gevoelige gebouwen *op* het bedrijventerrein. Voor een gebouw daarbuiten is het regime `.algemeen` bedoeld; de tekst zegt dat niet uitdrukkelijk.
 
