@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.CameratoezichtNissewaard.H01.Aanwijzing
 
 /-!
 # Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025
@@ -13,7 +14,7 @@ namespace Wetgeving.CameratoezichtNissewaard
 def regeling : Regelingsgegevens where
   map := "CameratoezichtNissewaard"
   naam := "Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2020–2025"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR634951"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR634951/2"
 
 end Wetgeving.CameratoezichtNissewaard
