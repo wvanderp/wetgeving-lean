@@ -6,7 +6,8 @@ import wetgeving.InvoeringsbesluitOmgevingswet.H07.Activiteit
 Stb. 2020, 400, art. 22.54, 22.62, 22.63, 22.67, 22.70, 22.73 en 22.239, met de wijzigingen van
 Stb. 2020, 557 (tabel 22.3.2: 65 dB(A) in de nacht) en Stb. 2022, 172. Voor APV 4:2–4:5.
 Niet uitgewerkt: tankstations, agrarische activiteiten, windturbines en schietbanen
-(art. 22.64–22.66 en § 22.3.4.3–22.3.4.4).
+(art. 22.64–22.66 en § 22.3.4.3–22.3.4.4), verplaatsbare mijnbouwwerken en spoorwegemplacementen
+(art. 22.54 lid 3) en de overgangsregels van art. 22.55.
 -/
 
 namespace Wetgeving.InvoeringsbesluitOmgevingswet
@@ -102,11 +103,30 @@ theorem art22_70_lid1i_door_apv_4_5 :
     art22_70_buitenBeschouwing true .onversterkteMuziek = false ∧
     art22_70_buitenBeschouwing false .onversterkteMuziek = true := by decide
 
+/-- Art. 22.70 lid 2 en 3: geluid dat alleen voor het maximale geluidniveau (LAmax) wegvalt. -/
+inductive Piekbron where
+  /-- Lid 2 onder a: komen en gaan van bezoekers bij een activiteit met horeca, sport of recreatie als
+  kern. -/
+  | bezoekersHorecaSportRecreatie
+  /-- Lid 2 onder b: sport in de open lucht en wat daarmee nauw verband houdt. -/
+  | sportOpenLucht
+  /-- Lid 3: aandrijfgeluid van motorvoertuigen bij laden en lossen. `nietTeVoorkomen`: de waarde is
+  niet te bereiken door maatregelen; `op7_5m`: niveau in dB(A) op 7,5 m van het motorvoertuig. -/
+  | aandrijfgeluidLadenLossen (nietTeVoorkomen : Bool) (op7_5m : Nat)
+  deriving DecidableEq, Repr
+
+/-- Art. 22.70 lid 2 (altijd) en lid 3 (alleen tussen 23.00 en 7.00 uur). -/
+def art22_70_piekTeltNiet (p : Periode) : Piekbron → Bool
+  | .bezoekersHorecaSportRecreatie | .sportOpenLucht => true
+  | .aandrijfgeluidLadenLossen nietTeVoorkomen op7_5m =>
+      p == .nacht && nietTeVoorkomen && decide (op7_5m ≤ 65)
+
 /-- Een geluidmeting bij een geluidgevoelig gebouw. -/
 structure Geluid where
-  /-- Art. 22.54 lid 1: de activiteit is op de locatie toegelaten op grond van het omgevingsplan of
-  een omgevingsvergunning. -/
-  opLocatieToegelaten : Bool := true
+  /-- Art. 22.54 lid 1 (na Stb. 2022, 172: "dat is toegelaten"): het geluidgevoelige gebouw is
+  toegelaten op grond van een omgevingsplan of een omgevingsvergunning voor een
+  omgevingsplanactiviteit. -/
+  gebouwToegelaten : Bool := true
   /-- Art. 22.54 lid 2: gezoneerd industrieterrein, tijdelijk gebouw of niet-geluidgevoelige gevel. -/
   uitgezonderdGebouw : Bool := false
   bron : Geluidbron := .andere
@@ -114,8 +134,10 @@ structure Geluid where
   grootheid : Grootheid
   periode : Periode
   niveau : Nat
-  /-- Art. 22.63 lid 4 en 22.70 lid 3: het geluid komt van laden en lossen. -/
+  /-- Art. 22.63 lid 4: het geluid komt van laden en lossen. -/
   ladenEnLossen : Bool := false
+  /-- Art. 22.70 lid 2 en 3. -/
+  piekbron : Option Piekbron := none
   deriving DecidableEq, Repr
 
 /-- Art. 22.67 lid 1: in een bij verordening aangewezen horeca- of winkelconcentratiegebied gelden de
@@ -144,18 +166,25 @@ def art22_73_waardenGeldenNiet (nalevingRedelijkerwijsTeVergen : Bool) : Option 
   | some (.eigen n maximum) =>
       decide (n ≤ maximum) && decide (n ≤ 12) && !nalevingRedelijkerwijsTeVergen
 
+/-- Art. 22.54 lid 4: detailhandel valt alleen onder § 22.3.4 met elektromotoren van samen meer dan
+1,5 kW of een stookinstallatie van meer dan 130 kW. -/
+def art22_54_lid4_binnenBereik (a : Activiteitfeiten) : Bool :=
+  a.detailhandel.all fun d => decide (1500 < d.elektromotorenWatt ∨ 130 < d.stookinstallatieKw)
+
+/-- § 22.3.4 stelt geluidwaarden aan de activiteit (los van overschrijding). -/
+def par22_3_4_regelt (a : Activiteitfeiten) : Bool :=
+  art22_41_vanToepassing a && art22_54_lid4_binnenBereik a
+
 /-- § 22.3.4.2: het geluid overschrijdt een geldende waarde. -/
 def art22_63_overtreding (a : Activiteitfeiten) (verordeningRegeltOnversterkt : Bool)
     (verordening : Option Verordeningswaarden) (festiviteit : Option Festiviteit)
     (nalevingTeVergen : Bool) (g : Geluid) : Bool :=
-  art22_41_vanToepassing a && g.opLocatieToegelaten && !g.uitgezonderdGebouw &&
+  par22_3_4_regelt a && g.gebouwToegelaten && !g.uitgezonderdGebouw &&
     !art22_70_buitenBeschouwing verordeningRegeltOnversterkt g.bron &&
     !(g.ladenEnLossen && g.grootheid == .LAmax && g.periode == .dag) &&
+    !(g.grootheid == .LAmax && g.piekbron.any (art22_70_piekTeltNiet g.periode)) &&
     !art22_73_waardenGeldenNiet nalevingTeVergen festiviteit &&
     decide (art22_67_geldendeWaarde verordening g < g.niveau)
-
-/-- De regel dat § 22.3.4 geluidwaarden aan de activiteit stelt (los van overschrijding). -/
-def par22_3_4_regelt (a : Activiteitfeiten) : Bool := art22_41_vanToepassing a
 
 /-- APV 4:3 lid 1 staat tien incidentele festiviteiten toe. Dat past binnen de twaalf van
 art. 22.73: alle tien schorsen de waarden, de elfde niet. -/
@@ -171,6 +200,21 @@ theorem art22_63_cafe_en_festiviteit :
     let g : Geluid := { meetplaats := .gevel, grootheid := .LArLT, periode := .avond, niveau := 60 }
     art22_63_overtreding cafe true none none false g = true ∧
     art22_63_overtreding cafe true none (some (.aangewezen true)) false g = false := by decide
+
+/-- Art. 22.70 lid 2: vertrekkende cafébezoekers tellen 's nachts niet mee voor het maximale
+geluidniveau, wel voor het langtijdgemiddelde. -/
+theorem art22_70_vertrekkendeBezoekers :
+    let cafe : Activiteitfeiten := { plaats := .bouwwerk, milieubelastend := true }
+    let g : Geluid := { meetplaats := .gevel, grootheid := .LAmax, periode := .nacht, niveau := 75,
+                        piekbron := some .bezoekersHorecaSportRecreatie }
+    art22_63_overtreding cafe true none none true g = false ∧
+    art22_63_overtreding cafe true none none true { g with piekbron := none } = true ∧
+    art22_63_overtreding cafe true none none true { g with grootheid := .LArLT } = true := by decide
+
+/-- Art. 22.54 lid 4: aan een winkel zonder zware installaties stelt § 22.3.4 geen waarden. -/
+theorem art22_54_winkel (a : Activiteitfeiten) (h : a.detailhandel = some {}) :
+    par22_3_4_regelt a = false := by
+  simp [par22_3_4_regelt, art22_54_lid4_binnenBereik, h]
 
 /-! ## Sportverlichting (art. 22.237–22.239) -/
 

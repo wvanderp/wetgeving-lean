@@ -67,6 +67,15 @@ inductive Overlast where
   | uiterlijkAanzien
   deriving DecidableEq, Repr
 
+/-- Art. 22.54 lid 4: installaties bij detailhandel. -/
+structure Detailhandel where
+  /-- Onder a: gezamenlijk vermogen van de elektromotoren in watt, zonder motoren van 0,25 kW of
+  minder. -/
+  elektromotorenWatt : Nat := 0
+  /-- Onder b: nominaal thermisch ingangsvermogen van de grootste stookinstallatie in kW. -/
+  stookinstallatieKw : Nat := 0
+  deriving DecidableEq, Repr
+
 /-- Feiten over een activiteit. -/
 structure Activiteitfeiten where
   aard : Aard := .andere
@@ -76,6 +85,8 @@ structure Activiteitfeiten where
   milieubelastend : Bool := false
   /-- Feiten waarmee hoofdstuk 3 Bal de activiteit wel of niet aanwijst. -/
   mba : MbaFeiten := {}
+  /-- Art. 22.54 lid 4: `some` als het om activiteiten bij detailhandel gaat. -/
+  detailhandel : Option Detailhandel := none
 
 /-- Art. 22.41 lid 2 onder e. De drie onderdelen zijn met "of" verbonden: één is genoeg. -/
 def art22_41_evenementUitgezonderd (e : Evenement) : Bool :=
