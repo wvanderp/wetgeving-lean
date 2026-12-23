@@ -1,5 +1,6 @@
 import wetgeving.Basis.Looptijd
 import wetgeving.Gemeentewet.H09.Raad
+import wetgeving.WetOpDeKansspelen.Titel5a.Speelautomaten
 
 /-!
 # Verordening speelautomatenhal (CVDR398791/1)
@@ -32,6 +33,12 @@ structure Hal where
   /-- Geboortedata van de bezoekers die zijn toegelaten. -/
   toegelaten : List Datum := []
   deriving DecidableEq, Repr
+
+/-- Is de plaats een speelautomatenhal in de zin van art. 30c lid 1 onder b Wok? Levert het veld
+`Hal.speelautomatenhal`. -/
+def isSpeelautomatenhal : Wetgeving.WetOpDeKansspelen.Plaats → Bool
+  | .speelautomatenhal _ => true
+  | _ => false
 
 /-- Koppelpunt voor APV 2:39 lid 2: voorziet de verordening in de situatie? Dat doet zij voor
 elke speelautomatenhal, want art. 4 lid 1 stelt daarvoor een eigen vergunningplicht. -/
