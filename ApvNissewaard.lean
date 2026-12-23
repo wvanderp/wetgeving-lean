@@ -1,6 +1,8 @@
 import ApvNissewaard.Basis.Tijd
 import ApvNissewaard.Basis.Besluit
 import ApvNissewaard.H1.Algemeen
+import ApvNissewaard.H2.Beperkingengebied
+import ApvNissewaard.H2.Werkdagen
 import ApvNissewaard.H2.OpenbareOrde
 import ApvNissewaard.H2.OpenbarePlaats
 import ApvNissewaard.H2.Evenementen
