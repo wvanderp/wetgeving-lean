@@ -18,6 +18,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 - [x] APV 2:28 lid 2 a → `nevenactiviteitInWinkel`.
 - [x] APV 2:29 lid 7 → `WinkeltijdenNissewaard.winkelGesloten`.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:28 lid 2 a → `art2_28_lid2_vrijgesteld`; 2:29 lid 7 → `Art2_28_Locatie.winkelVan`.
 
 ## Hoofdstuk 3
 

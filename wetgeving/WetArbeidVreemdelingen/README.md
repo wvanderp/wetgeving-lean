@@ -8,6 +8,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 - [x] Art. 1–4 en 18 in `H01/Verbod.lean` (de wet heeft geen hoofdstukken), bron toestand 1 januari 2024. Uitzonderingen in het [Besluit uitvoering Wav 2022](../BesluitUitvoeringWav2022/README.md).
 - [x] APV 2:28a lid 2 c → `gerechtigdTotArbeid`; 2:28b lid 2 c → `art2_lid1_overtreding` en `werktInStrijdMetWavOfVw`.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:28a lid 2 c → `Art2_28a_Persoon.c`; 2:28b lid 2 c → `art2_28b_lid2c_illegaleArbeid`.
 - [ ] Invoer: verdragsvrijstelling (art. 3 lid 1 a), waaronder het vrije verkeer van werknemers. Het VWEU is niet uitgewerkt.
 
 ## Hoofdstuk 3

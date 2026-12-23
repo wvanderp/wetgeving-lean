@@ -11,6 +11,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 - [ ] Bevinding: "het nummer van inschrijving van de openbare inrichting" bestaat niet als zodanig. De wet kent een nummer voor de onderneming (9 a), de vestiging (11 lid 1 a) en de rechtspersoon (12 a). Het model aanvaardt elk van de drie als er een vestiging op het adres staat.
 - [ ] Bevinding: bij een nog te openen inrichting is er mogelijk nog geen vestiging, terwijl 2:28a lid 2 f het nummer zonder "indien van toepassing" vraagt.
 - [x] APV 2:28a lid 2 f en 2:38a lid 6 b → art. 5–6 en 9–12 (inschrijving, identificatie van onderneming en vestiging).
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:28a lid 2 f → `Art2_28a_Aanvraag.f`.
 
 ## Hoofdstuk 3
 

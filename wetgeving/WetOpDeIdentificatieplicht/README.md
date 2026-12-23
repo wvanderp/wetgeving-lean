@@ -24,6 +24,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0006297/2024-02-09)
 
 - [x] APV 2:28a lid 2 a → art. 1, geldige identiteitsdocumenten voor exploitant en leidinggevenden.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:28a lid 2 a → `Art2_28a_Persoon.a`.
 
 ## Hoofdstuk 3
 

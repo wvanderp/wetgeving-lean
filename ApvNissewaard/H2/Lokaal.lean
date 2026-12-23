@@ -7,8 +7,7 @@ import ApvNissewaard.H1.Definities
 Begrippen die in hoofdstuk 2 vaak terugkomen maar (nog) niet in `Basis/` staan. Ze zijn hier
 lokaal gedefinieerd zodat hoofdstuk 2 los van de andere hoofdstukken kan groeien.
 **Kandidaten om naar `Basis/` te verhuizen**: `Plaats` (uit 1:1), `Tijdstip` (minuten sinds
-een maandag 00.00 uur, met weekdag), `Datum`/`KalenderMoment` (voor de jaarwisseling),
-`overtreding` (verbod ∧ geen uitzondering) en `Cm` (lengtematen).
+een maandag 00.00 uur, met weekdag), `overtreding` (verbod ∧ geen uitzondering) en `Cm` (lengtematen).
 
 Geen enkel begrip hier is een artikel; daarom heeft niets hier een `art2_…`-naam.
 -/
@@ -146,34 +145,5 @@ theorem werkdagenVoor_le (f : Feestdagen) :
       have h1 := ih e d' h
       have h2 := vorigeWerkdag_lt f d 14 e hv
       omega
-
-/-! ## Kalenderdatum (voor de jaarwisseling)
-
-Voor 2:73a (carbidschieten tussen 31 december en 1 januari) is een echte datum nodig. -/
-
-structure Datum where
-  jaar : Nat
-  maand : Nat
-  dag : Nat
-  deriving DecidableEq, Repr
-
-/-- Een moment op de kalender: datum en minuut van de dag. -/
-structure KalenderMoment where
-  datum : Datum
-  minuut : Nat
-  deriving DecidableEq, Repr
-
-/-- Sorteersleutel: lexicografisch op (jaar, maand, dag, minuut). Klopt voor geldige
-waarden (maand ≤ 12, dag ≤ 31, minuut < 1440). -/
-def KalenderMoment.sleutel (k : KalenderMoment) : Nat :=
-  ((k.datum.jaar * 13 + k.datum.maand) * 32 + k.datum.dag) * 1440 + k.minuut
-
-instance : LE KalenderMoment := ⟨fun a b => a.sleutel ≤ b.sleutel⟩
-instance : LT KalenderMoment := ⟨fun a b => a.sleutel < b.sleutel⟩
-instance (a b : KalenderMoment) : Decidable (a ≤ b) := Nat.decLe _ _
-instance (a b : KalenderMoment) : Decidable (a < b) := Nat.decLt _ _
-
-/-- Kort: `km j m d h mi` is `d-m-j h:mi`. -/
-def km (j m d h mi : Nat) : KalenderMoment := ⟨⟨j, m, d⟩, hm h mi⟩
 
 end Apv.H2

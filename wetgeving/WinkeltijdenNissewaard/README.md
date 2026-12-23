@@ -30,6 +30,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://lokaleregelgeving.overheid.nl/CVDR656966/1)
 
 - [x] APV 2:29 lid 7 → `winkelGesloten` in `H01/Sluitingstijd.lean`: brengt Winkeltijdenwet art. 2, 6 en 8, het [Vrijstellingenbesluit](../VrijstellingenbesluitWinkeltijdenwet/README.md) en art. 2–3 van de verordening samen op een kalenderdag en minuut. `Apv.Moment` kent alleen de weekdag; voor de koppeling is een kalenderdag nodig.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:29 lid 7 → `art2_29_lid7_gesloten`, `art2_29_overtredingInrichting`.
 - [ ] Bevinding: "dezelfde sluitingstijden als voor de winkel gelden" is gelezen als de wettelijk verplichte sluiting, niet als de tijden die de winkelier zelf kiest. Een inrichting in een vrijgestelde winkel heeft dan geen sluitingstijd (`vrijgesteldeWinkel_nooitGesloten`).
 
 ## Hoofdstuk 3

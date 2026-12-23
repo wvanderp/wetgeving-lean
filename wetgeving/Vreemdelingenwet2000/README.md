@@ -15,6 +15,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 - [x] APV 2:28a lid 2 b → `verblijfstitelNodig` en `art9_document`. Bevinding: een EU-burger zonder duurzaam verblijfsrecht heeft geen verblijfstitel (`unieburger_zonderDocument`).
 - [x] APV 2:28a lid 2 c en 2:28b lid 2 c → `WetArbeidVreemdelingen.gerechtigdTotArbeid` en `werktInStrijdMetWavOfVw`.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:28a lid 2 b en c → `Art2_28a_Persoon.b`, `Art2_28a_Persoon.c`; 2:28b lid 2 c → `art2_28b_lid2c_illegaleArbeid`.
 
 ## Hoofdstuk 3
 

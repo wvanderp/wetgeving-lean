@@ -19,6 +19,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0001941/2024-02-09)
 
 - [x] APV 2:28b lid 2 e, 2:30 lid 2 en 2:41 lid 2 → art. 13b, bevoegdheid en objecten van sluiting. 2:74–2:74c → art. 2–3 en lijsten I en II; vergelijk de toelichting bij afdelingen 4, 6A, 8 en 11.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:30 lid 2 → `art2_30_lid2_opiumwetVoorziet`; 2:28b lid 2 e → `Art2_28b_Sluiting.opiumwet`, `art2_28b_lid2e_eerdereSluiting`.
 
 ## Hoofdstuk 3
 
