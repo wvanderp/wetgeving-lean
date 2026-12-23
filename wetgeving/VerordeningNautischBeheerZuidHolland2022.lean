@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.VerordeningNautischBeheerZuidHolland2022.H01.NautischBeheer
 
 /-!
 # Verordening nautisch beheer Zuid-Holland 2022
