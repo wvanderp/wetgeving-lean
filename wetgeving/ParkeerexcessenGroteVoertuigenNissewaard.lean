@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.ParkeerexcessenGroteVoertuigenNissewaard.H01.Aanwijzing
 
 /-!
 # Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016
@@ -13,7 +14,7 @@ namespace Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard
 def regeling : Regelingsgegevens where
   map := "ParkeerexcessenGroteVoertuigenNissewaard"
   naam := "Aanwijzingsbesluit parkeerexcessen grote voertuigen Nissewaard 2016"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR404478"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR404478/1"
 
 end Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard
