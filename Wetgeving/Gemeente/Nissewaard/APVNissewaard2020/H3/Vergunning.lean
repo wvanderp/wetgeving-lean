@@ -12,7 +12,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Onderzoek.Hoofdstuk3
 import Bronnen.VerklaringBetalingsgedrag.H01.Verklaring
 import Wetgeving.Rijk.Vreemdelingenwet2000.H08.Strafbepaling
 import Wetgeving.Rijk.WetBibob.H01.Weigering
-import Wetgeving.Rijk.WetEconomischeDelicten.H01.Artikel1
+import Wetgeving.Rijk.WetEconomischeDelicten.H01.Delicten
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GeweldZedenMensenhandel
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Rechtsmiddelen
@@ -757,7 +757,7 @@ def Feit.misdrijf : Feit → Bool
   | .boek2 _ => true
   | .opiumwet s => Opiumwet.art13_misdrijf s
   | .vreemdelingenwet _ | .apvHoofdstuk3 => false
-  | .economisch v opzettelijk => v.feitsoort opzettelijk == some .misdrijf
+  | .economisch v opzettelijk => v.strafbaarAls opzettelijk == some .misdrijf
   | .ander s => s == .misdrijf
 
 /-- Lid 1 onder i: overtreding van een van de genoemde regelingen. Alleen een bestaande strafbepaling
@@ -768,7 +768,7 @@ Strafrecht (art. 197b); dat telt voor onder h en niet voor onder i. -/
 def Feit.genoemdInOnderI : Feit → Bool
   | .opiumwet s => s.bestaat
   | .vreemdelingenwet v => Vreemdelingenwet2000.art108_strafbaar v
-  | .economisch v opzettelijk => (v.feitsoort opzettelijk).isSome
+  | .economisch v opzettelijk => (v.strafbaarAls opzettelijk).isSome
   | .apvHoofdstuk3 => true
   | .boek2 _ | .ander _ => false
 
@@ -1243,9 +1243,9 @@ example :
         veroordelingen := List.replicate 2
           ⟨voorbeeldVonnis (Datum.nr ⟨2022, 1, 3⟩) [⟨.hoofd .geldboete, 500, false⟩], [g]⟩ }
     let illegaleArbeid : Feit := .boek2 ⟨⟨197, some 'b'⟩, false⟩
-    i (.economisch ⟨.alcoholwet, 20, none, some 1⟩ false) = true ∧
-    i (.economisch ⟨.wetArbeidVreemdelingen, 17, some 'b', some 6⟩ true) = true ∧
-    i (.economisch ⟨.wetArbeidVreemdelingen, 2, none, some 1⟩ true) = false ∧
+    i (.economisch { wet := .alcoholwet, artikel := nr!"20", lid := some 1 } false) = true ∧
+    i (.economisch { wet := .wetArbeidVreemdelingen, artikel := nr!"17b", lid := some 6 } true) = true ∧
+    i (.economisch { wet := .wetArbeidVreemdelingen, artikel := nr!"2", lid := some 1 } true) = false ∧
     i illegaleArbeid = false ∧ illegaleArbeid.misdrijf = true := by decide +kernel
 
 /-- Rekenvoorbeeld lid 1 onder h met lid 4: twaalf maanden gevangenisstraf op 2 januari 2018 voor
