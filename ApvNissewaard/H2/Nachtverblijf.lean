@@ -22,30 +22,49 @@ open Apv
 open Wetgeving.KamerverhuurNissewaard (Gebied Verkamering)
 open Wetgeving.OmgevingsplanNissewaard (LokaalDeel Activiteit)
 
-/-- APV 2:35: beslotenheid speelt geen rol bij beroeps- of bedrijfsmatig nachtverblijf. -/
-def art2_35_inrichting (ruimte beroepsOfBedrijfsmatig nachtverblijf kamperen : Prop) : Prop :=
-  ruimte ∧ beroepsOfBedrijfsmatig ∧ (nachtverblijf ∨ kamperen)
+/-- De feiten over een ruimte, "al dan niet besloten" (2:35). -/
+structure Art2_35_Ruimte where
+  /-- In de uitoefening van beroep of bedrijf. -/
+  beroepsOfBedrijfsmatig : Bool := true
+  /-- Er wordt gelegenheid gegeven tot nachtverblijf, of tot kamperen. -/
+  nachtverblijf : Bool := false
+  kamperen : Bool := false
+  deriving DecidableEq, Repr
+
+/-- APV 2:35: inrichting. Beslotenheid speelt geen rol. -/
+def art2_35_inrichting (r : Art2_35_Ruimte) : Bool :=
+  r.beroepsOfBedrijfsmatig && (r.nachtverblijf || r.kamperen)
 
 /-- Gebeurtenissen waarvoor APV 2:36 een kennisgeving verlangt. -/
 inductive Art2_36_Gebeurtenis where
   | oprichting | overname | verplaatsing | eindeExploitatie | eindeFeitelijkeLeiding
 
 /-- APV 2:36: schriftelijk aan de burgemeester, "binnen drie dagen daarna" (met de Algemene
-termijnenwet). -/
-def art2_36_nageleefd (_ : Art2_36_Gebeurtenis) (gebeurtenis melding : Dag)
-    (schriftelijkAanBurgemeester : Prop) : Prop :=
-  schriftelijkAanBurgemeester ∧ binnenTermijn gebeurtenis melding (.dagen 3) = true
+termijnenwet). Alleen voor een inrichting volgens 2:35. -/
+def art2_36_nageleefd (r : Art2_35_Ruimte) (_ : Art2_36_Gebeurtenis) (gebeurtenis : Dag)
+    (schriftelijkeKennisgeving : Option Dag) : Prop :=
+  art2_35_inrichting r = true →
+    schriftelijkeKennisgeving.any (binnenTermijn gebeurtenis · (.dagen 3)) = true
 
-/-- Na een overname op vrijdag 9 februari 2024 is dinsdag 13 februari op tijd en woensdag niet. -/
+instance (r : Art2_35_Ruimte) (g : Art2_36_Gebeurtenis) (d : Dag) (k : Option Dag) :
+    Decidable (art2_36_nageleefd r g d k) := by
+  unfold art2_36_nageleefd; infer_instance
+
+/-- Na de overname van een hotel op vrijdag 9 februari 2024 is dinsdag 13 februari op tijd en woensdag
+niet. Wie niet beroepsmatig logies geeft, hoeft niets te melden. -/
 example :
-    art2_36_nageleefd .overname (⟨2024, 2, 9⟩ : Datum).nr (⟨2024, 2, 13⟩ : Datum).nr True ∧
-    ¬ art2_36_nageleefd .overname (⟨2024, 2, 9⟩ : Datum).nr (⟨2024, 2, 14⟩ : Datum).nr True :=
-  ⟨⟨trivial, by decide +kernel⟩, fun h => absurd h.2 (by decide +kernel)⟩
+    let overname := (⟨2024, 2, 9⟩ : Datum).nr
+    let hotel : Art2_35_Ruimte := { nachtverblijf := true }
+    art2_36_nageleefd hotel .overname overname (some (⟨2024, 2, 13⟩ : Datum).nr) ∧
+    ¬ art2_36_nageleefd hotel .overname overname (some (⟨2024, 2, 14⟩ : Datum).nr) ∧
+    art2_36_nageleefd { hotel with beroepsOfBedrijfsmatig := false } .overname overname none := by
+  decide +kernel
 
-/-- APV 2:36a: de gast of kampeerder verstrekt alle gegevens naar waarheid. -/
-def art2_36a_nageleefd (aanExploitantOfLeidinggevende naam woonplaats aankomst vertrek
-    naarWaarheid : Prop) : Prop :=
-  aanExploitantOfLeidinggevende ∧ naam ∧ woonplaats ∧ aankomst ∧ vertrek ∧ naarWaarheid
+/-- APV 2:36a: de gast of kampeerder in een inrichting (2:35) verstrekt de exploitant of feitelijk
+leidinggevende alle gegevens naar waarheid. -/
+def art2_36a_nageleefd (r : Art2_35_Ruimte) (naam woonplaats aankomst vertrek naarWaarheid : Prop) :
+    Prop :=
+  art2_35_inrichting r = true → naam ∧ woonplaats ∧ aankomst ∧ vertrek ∧ naarWaarheid
 
 /-! ## 2:37a Begripsbepalingen -/
 
@@ -215,11 +234,21 @@ theorem art2_37c_volgt_1_6 {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_F
 17 juli 2021. -/
 def art2_37d_inwerkingtreding : Datum := ⟨2021, 7, 17⟩
 
-/-- APV 2:37d: wie bij de inwerkingtreding een kamerverhuurbedrijf exploiteerde, vraagt binnen vier
-maanden een vergunning aan. -/
-def art2_37d_nageleefd (bestaandeExploitatie : Prop) (aanvraag : Option Dag) : Prop :=
-  bestaandeExploitatie →
+/-- APV 2:37d: wie bij de inwerkingtreding een kamerverhuurbedrijf (2:37a) exploiteerde, vraagt binnen
+vier maanden een vergunning aan. -/
+def art2_37d_nageleefd (pand : Art2_37a_Pand) (geexploiteerdBijInwerkingtreding : Bool)
+    (aanvraag : Option Dag) : Prop :=
+  art2_37a_kamerverhuurbedrijf pand → geexploiteerdBijInwerkingtreding = true →
     aanvraag.any (binnenTermijn art2_37d_inwerkingtreding.nr · (.maanden 4)) = true
+
+instance (p : Art2_37a_Pand) (b : Bool) (a : Option Dag) : Decidable (art2_37d_nageleefd p b a) := by
+  unfold art2_37d_nageleefd; infer_instance
+
+/-- Voor een bestaand studentenhuis was 17 november 2021 op tijd en 18 november niet. -/
+example :
+    art2_37d_nageleefd art2_37a_voorbeeld true (some (⟨2021, 11, 17⟩ : Datum).nr) ∧
+    ¬ art2_37d_nageleefd art2_37a_voorbeeld true (some (⟨2021, 11, 18⟩ : Datum).nr) := by
+  decide +kernel
 
 /-- De laatste dag was woensdag 17 november 2021. De Algemene termijnenwet geldt niet voor termijnen
 van meer dan drie maanden. -/
