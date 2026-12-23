@@ -40,6 +40,7 @@ import wetgeving.BesluitGlastuinbouw
 import wetgeving.BesluitLandbouwMilieubeheer
 import wetgeving.BesluitOmgevingsrecht
 import wetgeving.BesluitOpDeLijkbezorging
+import wetgeving.BesluitUitvoeringWav2022
 import wetgeving.BesluitVervoerGevaarlijkeStoffen
 import wetgeving.BesluitVoertuigen
 import wetgeving.Binnenvaartpolitiereglement

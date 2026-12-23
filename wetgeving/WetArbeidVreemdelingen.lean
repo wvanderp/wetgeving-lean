@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.WetArbeidVreemdelingen.H01.Verbod
 
 /-!
 # Wet arbeid vreemdelingen
