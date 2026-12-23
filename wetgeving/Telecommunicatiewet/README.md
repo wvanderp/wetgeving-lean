@@ -13,7 +13,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0009950/2024-02-09)
 
-- [x] APV 2:11 lid 3 → hoofdstuk 5, in het bijzonder art. 5.2 en 5.4 (gedoogplicht en instemmingsbesluit voor kabelwerkzaamheden). **Koppelpunt:** `art5_4_voorziet` op een `Kabelwerk` vervangt het deel "Telecommunicatiewet" van `andereRegeling` in `Apv.H2.art2_11_verboden`. Bewezen: de wet voorziet ook als de instemming ontbreekt (`voorziet_zonderInstemming`) en nooit voor nutsleidingen (`voorziet_geenNutsleiding`), zoals de toelichting zegt.
+- [x] APV 2:11 lid 3 → hoofdstuk 5, in het bijzonder art. 5.2 en 5.4 (gedoogplicht en instemmingsbesluit voor kabelwerkzaamheden). **Koppelpunt:** `art5_4_voorziet` op een `Kabelwerk` is gekoppeld in `Apv.H2.art2_11_lid3_uitgezonderd`. Bewezen: de wet voorziet ook als de instemming ontbreekt (`voorziet_zonderInstemming`) en nooit voor nutsleidingen (`voorziet_geenNutsleiding`), zoals de toelichting zegt.
 
 ## Hoofdstuk 5
 

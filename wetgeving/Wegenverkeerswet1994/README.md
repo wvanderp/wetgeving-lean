@@ -21,7 +21,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0006622/2024-02-09)
 
 - [x] Art. 5 (`H02/Verkeersgedrag.lean`, `art5_verboden` op een `Art5_Gedraging`). APV 2:19 lid 3 is gekoppeld (`art2_19_lid3_metArt5`). Bewezen: bij een scherp voorwerp dat gevaar op een weg kan veroorzaken gaat art. 5 voor en geldt 2:19 niet (`art2_19_lid3_art5_gaatVoor`). 2:19 houdt dus alleen betekenis waar geen gevaar kan ontstaan of waar het pad geen weg is.
-- [x] **Koppelpunt** voor APV 2:11 lid 3 (`andereRegeling`) en 2:47 lid 2 (`wvw5`): `art5_verboden` op een `Art5_Gedraging`. Beide normen nemen art. 5 nog als invoer aan. Omdat art. 5 een gevaarzettingsdelict is, wijkt de APV al als gevaar of hinder op de weg mogelijk is (`art5_mogelijkGevaar_volstaat`), en nooit buiten de weg (`art5_alleenOpDeWeg`).
+- [x] **Koppelpunt** voor APV 2:11 lid 3 en 2:19 lid 3 (gekoppeld: `Apv.H2.art2_11_lid3_uitgezonderd`, `Apv.H2.art2_19_lid3_uitzondering`) en 2:47 lid 2 (`wvw5`): `art5_verboden` op een `Art5_Gedraging`. Omdat art. 5 een gevaarzettingsdelict is, wijkt de APV al als gevaar of hinder op de weg mogelijk is (`art5_mogelijkGevaar_volstaat`), en nooit buiten de weg (`art5_alleenOpDeWeg`).
 - [x] Art. 10 (wedstrijden op de weg, `art10_lid1_verboden`, met de deelnemers van lid 3) voor de toelichting bij 2:24. Art. 1 en 2 voor de toelichting bij 2:9 en 2:12.
 
 ## Hoofdstuk 4

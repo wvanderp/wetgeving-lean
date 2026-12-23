@@ -8,9 +8,10 @@
 - [x] [Boek2/GeweldZedenMensenhandel.lean](Boek2/GeweldZedenMensenhandel.lean): koppelpunt
   `BewezenMisdrijf.geweldZedenOfMensenhandel` voor APV 3:7 lid 1 c en 3:9 lid 2 h.
 - [x] Boek 3 is aangevuld met art. 427 onder 4° en 5° en art. 429 onder 2° en 4°–6°.
-- [ ] Koppelen (fase 2): APV 2:73a lid 5 en 2:73b lid 3 → vervang `srVoorziet` door `Situatie.voorziet`. APV 2:11 lid 3,
-  2:23 lid 2, 5:24 lid 4 en 5:28 lid 2 → `Situatie.voorziening`. APV 3:7 lid 1 c en
+- [x] Gekoppeld: APV 2:11 lid 3 en 2:23 lid 2 met `Situatie.voorziet` (`Apv.H2.art2_11_lid3_uitgezonderd`,
+  `Apv.H2.art2_23_lid2_uitgezonderd`). APV 5:24 lid 4 en 5:28 lid 2 zijn in hoofdstuk 5 gekoppeld. APV 3:7 lid 1 c en
   3:9 lid 2 h zijn gekoppeld: `Apv.H3.Veroordeling.geweldZeden`.
+- [ ] Koppelen (fase 2): APV 2:73a lid 5 en 2:73b lid 3 → vervang `srVoorziet` door `Situatie.voorziet`.
 - Interpretatie: het wetboek definieert "geweldsdelict" en "zedendelict" niet. Zedendelict = een strafbepaling uit
   Titel XIV. Geweldsdelict = art. 287–291, Titel XX, of een misdrijf waarvan de omschrijving geweld noemt; is geweld
   daar één van meer middelen, dan moet het bewezen zijn. Misdrijven buiten Boek 2 en oud recht zijn niet opgenomen.

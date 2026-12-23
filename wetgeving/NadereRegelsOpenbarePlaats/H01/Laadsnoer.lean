@@ -20,8 +20,8 @@ def lid5_nadereRegels : Vindstatus := .pasLater "Gemeenteblad 2025, 215105" ⟨2
 /-- APV 2:10 lid 4 onder g: aangewezen voorwerpen. Alleen het laadsnoerbesluit is gevonden. -/
 def lid4g_aanwijzing : Vindstatus := .vervallen "Gemeenteblad 2016, 15569" ⟨2017, 12, 31⟩
 
-/-- Voor geen van beide is een besluit bekend dat op de peildatum geldt. `voldoetNadereRegels` in
-`Apv.H2.Art2_10_Situatie` blijft daarom een gegeven uit het dossier. -/
+/-- Voor geen van beide is een besluit bekend dat op de peildatum geldt. `nadereRegels` en
+`aanwijzingen` in `Apv.H2.Art2_10_Situatie` zijn daarom invoer. -/
 theorem geenRegelsBekend : lid5_nadereRegels.bekend = false ∧ lid4g_aanwijzing.bekend = false ∧
     lid5_nadereRegels.klopt = true ∧ lid4g_aanwijzing.klopt = true := by decide
 
