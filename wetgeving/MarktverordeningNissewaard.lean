@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.MarktverordeningNissewaard.H01.Weekmarkt
 
 /-!
 # Marktverordening Nissewaard 2015
@@ -13,7 +14,7 @@ namespace Wetgeving.MarktverordeningNissewaard
 def regeling : Regelingsgegevens where
   map := "MarktverordeningNissewaard"
   naam := "Marktverordening Nissewaard 2015"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "CVDR353987"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR353987/1"
 
 end Wetgeving.MarktverordeningNissewaard
