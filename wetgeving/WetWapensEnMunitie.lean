@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.WetWapensEnMunitie.H01.Wapens
+import wetgeving.WetWapensEnMunitie.H06.Verboden
 
 /-!
 # Wet wapens en munitie

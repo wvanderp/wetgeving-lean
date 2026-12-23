@@ -83,6 +83,7 @@ import wetgeving.RegelingAanwijzingConsumentenvuurwerk
 import wetgeving.RegelingOmgevingsrecht
 import wetgeving.RegelingOptischeEnGeluidssignalen2009
 import wetgeving.RegelingVoertuigen
+import wetgeving.RegelingWapensEnMunitie
 import wetgeving.RichtlijnAutowrakken
 import wetgeving.RichtlijnLichthinder
 import wetgeving.Rijnvaartpolitiereglement1995
