@@ -3,6 +3,8 @@
 Onduidelijkheden, inconsistenties en fouten in de brontekst die bij het formaliseren opvallen.
 Bron: APV Nissewaard 2020, CVDR639813 versie 8 (geldend vanaf 09-02-2024).
 
+Dit zijn de eerste, algemene bevindingen. De uitgebreide lijst staat per hoofdstuk: [hoofdstuk 1](ApvNissewaard/H1/BEVINDINGEN_H1.md), [hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md), [hoofdstuk 3](ApvNissewaard/H3/BEVINDINGEN_H3.md), [hoofdstuk 4](ApvNissewaard/H4/BEVINDINGEN_H4.md), [hoofdstuk 5](ApvNissewaard/H5/BEVINDINGEN_H5.md), [hoofdstuk 6](ApvNissewaard/H6/BEVINDINGEN_H6.md).
+
 | # | Artikel | Bevinding | Soort | Status |
 |---|---|---|---|---|
 | 1 | 2:38a | Het nummer 2:38a staat twee keer in de tekst: in afd. 6A ("Tegengaan onveilig … ondernemersklimaat") en in afd. 7 ("Definities"). | Nummering | open |

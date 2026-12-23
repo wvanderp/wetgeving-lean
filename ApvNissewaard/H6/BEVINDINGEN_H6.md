@@ -38,4 +38,4 @@ andere regels. Een exploitant die openblijft tijdens een tijdelijke sluiting
 overtreedt 2:30, maar 6:1 noemt dat artikel niet (`art6_1_2_30_exploitantZonderStraf`). De bezoeker is wel
 strafbaar, via 2:31. Voor een concrete aanwijzing of strafzaak blijft toetsing van
 de bevoegdheid, geldende norm, normadressaat en overige wetgeving nodig.
-[TODO.md](../../TODO.md) legt die externe afhankelijkheden en de vervolgopgaven vast.
+[TODO.md](../../TODO.md) is het register van de externe verwijzingen.

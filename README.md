@@ -22,7 +22,7 @@ ApvNissewaard/H1/ … H6/    formalisering per hoofdstuk
 tools/extract.py           XML → json + markdown
 tools/coverage.py          schrijft COVERAGE.md (welke artikelen zijn al gedaan)
 BEVINDINGEN.md             gevonden fouten, onduidelijkheden en interpretatiekeuzes
-TODO.md                    openstaande verwijzingen en volgende hoofdstukken
+TODO.md                    register van verwijzingen en niet gevonden besluiten
 wetgeving/<Regeling>/      per externe regeling: README (bron, verwijzingen, taken)
   H01/ … H10/              Lean-formalisering per hoofdstuk van die regeling
 wetgeving/<Regeling>.lean  rootmodule met regelingsgegevens                     (gegenereerd)
@@ -60,9 +60,8 @@ python -I tools/wetgeving.py graaf                  # AFHANKELIJKHEDEN.md bijwer
   (`Apv.H1.art1_2_…` → `Wetgeving.Awb.art4_15_…`). Dat is Lean's eigen gebruiksgraaf, dus hij
   klopt per definitie met de code.
 
-De sectie *Volgende kandidaten* in `AFHANKELIJKHEDEN.md` sorteert de regelingen zonder Lean-code
-op het aantal APV-artikelen dat ernaar verwijst. Zo bouw je de benodigde wetgeving stap voor
-stap uit.
+Elke regeling die de APV-tekst nodig heeft, staat in Lean en is vanaf de APV bereikbaar. De overige
+regelingen (⚪) noemt alleen de toelichting, of het zijn verwijzingen binnen de APV.
 
 Vereist: [elan](https://github.com/leanprover/elan). De Lean-versie staat in `lean-toolchain`.
 Er is (nog) geen afhankelijkheid van Mathlib.
@@ -78,7 +77,10 @@ Er is (nog) geen afhankelijkheid van Mathlib.
 4. **Interpretatiekeuzes** staan op één plek, met uitleg, en worden genoemd in BEVINDINGEN.md.
 5. **Verboden** worden predicaten op een situatie (`… → Prop`). Een overtreding is dan
    "verbod geldt ∧ geen ontheffing".
-6. **Geen `sorry`** in de hoofdtak. Wat nog niet af is, krijgt een `TODO`-commentaar.
+6. **Geen `sorry`** in de hoofdtak.
+7. **Geen nagebootste afhankelijkheden**: beslist een andere wet, een lokaal besluit of een ander
+   APV-artikel, dan rekent de regel met dat artikel. Invoer is alleen een feit, een open norm of een
+   besluit dat niet is gevonden (`ApvNissewaard/H2/Aanwijzing.lean`).
 
 ## Stand
 
@@ -89,13 +91,17 @@ Hoofdstuk 4 bevat alle twintig geldende artikelen. Vier artikelen zijn vervallen
 Hoofdstuk 5 bevat alle 33 geldende artikelen. Zeven artikelen zijn vervallen.
 Hoofdstuk 6 bevat alle zeven geldende artikelen.
 Zie de bevindingen voor [hoofdstuk 1](ApvNissewaard/H1/BEVINDINGEN_H1.md),
-[hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md), [hoofdstuk 3](ApvNissewaard/H3/BEVINDINGEN_H3.md)
+[hoofdstuk 2](ApvNissewaard/H2/BEVINDINGEN_H2.md), [hoofdstuk 3](ApvNissewaard/H3/BEVINDINGEN_H3.md),
 [hoofdstuk 4](ApvNissewaard/H4/BEVINDINGEN_H4.md), [hoofdstuk 5](ApvNissewaard/H5/BEVINDINGEN_H5.md)
 en [hoofdstuk 6](ApvNissewaard/H6/BEVINDINGEN_H6.md).
 [COVERAGE.md](COVERAGE.md) toont de dekking per artikel.
 
+Van de 157 regelingen in `wetgeving/` staan er 107 in Lean, elk voor zover de APV ze nodig heeft, en
+alle 107 zijn vanaf de APV bereikbaar ([AFHANKELIJKHEDEN.md](AFHANKELIJKHEDEN.md)).
+`ApvNissewaard/H6/Gedragsnormen.lean` bevat alle verboden en plichten, zodat 6:1 rekent met de
+overtreding die elk artikel zelf bepaalt.
+
 ## Mogelijke volgende stappen
 
-- Werk de externe definities uit aan de hand van [TODO.md](TODO.md).
-- Een echte kalender (datum + tijd, zomertijd volgens 2:29 lid 8).
-- Uitvoerbare beslisfuncties (`Decidable`), zodat je een concrete situatie kunt laten toetsen.
+- Voeg een besluit toe zodra het gevonden is; [TODO.md](TODO.md) noemt de ontbrekende besluiten.
+- Vergelijk een nieuwe APV-versie met deze. Bewijzen die breken, wijzen de verschoven verwijzingen aan.
