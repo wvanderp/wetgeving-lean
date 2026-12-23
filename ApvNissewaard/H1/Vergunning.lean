@@ -1,4 +1,6 @@
 import ApvNissewaard.Basis.Besluit
+import ApvNissewaard.H6.Artikellijst
+import wetgeving.NadereRegelsStandplaatsenNissewaard.H01.Standplaatsen
 
 /-!
 # Hoofdstuk 1 — APV 1:4 t/m 1:7: de verleende vergunning of ontheffing
@@ -40,6 +42,8 @@ structure Gebruiksperiode where
 /-- Een verleende vergunning of ontheffing. -/
 structure Vergunning (P B : Type) where
   soort : Toestemming
+  /-- Het APV-artikel op grond waarvan is verleend. Dat bepaalt of de vergunning persoonlijk is (1:5). -/
+  grondslag : H6.ArtId
   houder : P
   /-- Dag van verlening. -/
   verleend : Dag
@@ -48,8 +52,6 @@ structure Vergunning (P B : Type) where
   vereistVoor : List B
   /-- De verbonden voorschriften en beperkingen (1:4). -/
   voorschriften : List (Voorschrift B) := []
-  /-- Bij of krachtens de verordening is bepaald dat de vergunning niet persoonlijk is (1:5). -/
-  nietPersoonlijkBepaald : Bool := false
   /-- Een in de vergunning gestelde termijn (dagen na verlening) waarbinnen gebruik moet worden
   gemaakt (1:6 lid 1 onder d). -/
   gebruikstermijn : Option Nat := none
@@ -114,47 +116,106 @@ theorem art1_4_niet_voor_omgevingsvergunning (v : Vergunning P B) (n : Voorschri
   intro ⟨ht, _⟩
   simp [art1_4_vanToepassing, geenOmgevingsvergunning, h] at ht
 
-/-- Voorbeeld: een evenementenvergunning vereist voor openbare orde (0) en veiligheid (1).
-Een voorschrift over geluid (belang 2, milieu) mag er op grond van 1:4 niet aan verbonden worden. -/
-def voorbeeldEvenement : Vergunning Nat Nat :=
-  { soort := .vergunning, houder := 7, verleend := 0, vereistVoor := [0, 1],
-    voorschriften := [⟨"hekken plaatsen", [1]⟩, ⟨"max. 80 dB(A)", [2]⟩] }
+/-- Een verzonnen vergunning, vereist voor de belangen 0 en 1, met een voorschrift dat belang 1 dient en
+een dat alleen belang 2 dient. Welke belangen een echte vergunning beschermt, volgt uit het bijzondere
+artikel en 1:8. Het grondslagartikel (2:25) doet er hier niet toe. -/
+def voorbeeldVergunning : Vergunning Nat Nat :=
+  { soort := .vergunning, grondslag := ⟨2, 25, .geen⟩, houder := 7, verleend := 0,
+    vereistVoor := [0, 1],
+    voorschriften := [⟨"voorschrift voor belang 1", [1]⟩, ⟨"voorschrift voor belang 2", [2]⟩] }
 
-example : art1_4_lid1_voorschriftToegestaan voorbeeldEvenement ⟨"hekken plaatsen", [1]⟩ := by
+example : art1_4_lid1_voorschriftToegestaan voorbeeldVergunning ⟨"voorschrift voor belang 1", [1]⟩ := by
   decide
-example : ¬ art1_4_lid1_voorschriftenRechtmatig voorbeeldEvenement := by decide
+example : ¬ art1_4_lid1_voorschriftenRechtmatig voorbeeldVergunning := by decide
 example : art1_4_lid1_voorschriftenRechtmatig
-    { voorbeeldEvenement with soort := .omgevingsvergunning } := by decide
+    { voorbeeldVergunning with soort := .omgevingsvergunning } := by decide
 
 /-! ## APV 1:5 Persoonlijk karakter -/
 
-/-- APV 1:5: is de vergunning persoonlijk? `some true`: ja (lid 1); `some false`: nee, "bij of
-krachtens deze verordening [is] anders bepaald"; `none`: lid 1 is niet van toepassing, want het
-is een omgevingsvergunning (lid 2). -/
-def art1_5_persoonlijk (v : Vergunning P B) : Option Bool :=
-  if geenOmgevingsvergunning v.soort then some (!v.nietPersoonlijkBepaald) else none
+/-- De APV-artikelen die een vergunning of ontheffing kennen. Alle zijn voor 1:5 nagelopen, met de
+gevonden uitvoeringsbesluiten van Nissewaard. Geen enkel APV-artikel verklaart de vergunning
+overdraagbaar.
+* 3:3 lid 7 zegt zelf "niet overdraagbaar" (en 3:1 sluit 1:5 voor hoofdstuk 3 uit).
+* 2:28i lid 2 geeft bij bedrijfsovername een tijdelijke toestemming; de rechtsopvolger vraagt zelf een
+  vergunning aan.
+* Art. 6 Beleidsregels APV Kamerverhuur 2022 (2:37b) zegt "persoons- en objectgebonden" en "niet
+  overdraagbaar".
+* Art. 8 Nadere regels standplaatsen Nissewaard 2023 (5:18) staat overdracht in bepaalde gevallen toe.
+  Dat is de enige afwijking. -/
+def art1_5_grondslagen : List H6.ArtId :=
+  [⟨2, 1, .geen⟩, ⟨2, 6, .geen⟩, ⟨2, 9, .geen⟩, ⟨2, 10, .geen⟩, ⟨2, 11, .geen⟩, ⟨2, 12, .geen⟩,
+   ⟨2, 25, .geen⟩, ⟨2, 28, .geen⟩, ⟨2, 29, .geen⟩, ⟨2, 37, .b⟩, ⟨2, 38, .a⟩, ⟨2, 39, .geen⟩,
+   ⟨2, 45, .geen⟩, ⟨2, 60, .geen⟩, ⟨2, 64, .geen⟩, ⟨2, 72, .geen⟩, ⟨2, 73, .a⟩, ⟨2, 78, .geen⟩,
+   ⟨3, 3, .geen⟩, ⟨4, 6, .geen⟩, ⟨4, 6, .c⟩, ⟨4, 11, .geen⟩, ⟨4, 18, .geen⟩, ⟨5, 2, .geen⟩,
+   ⟨5, 3, .geen⟩, ⟨5, 6, .geen⟩, ⟨5, 7, .geen⟩, ⟨5, 8, .geen⟩, ⟨5, 11, .geen⟩, ⟨5, 13, .geen⟩,
+   ⟨5, 15, .geen⟩, ⟨5, 18, .geen⟩, ⟨5, 23, .geen⟩, ⟨5, 33, .geen⟩, ⟨5, 34, .geen⟩, ⟨5, 36, .geen⟩]
+
+/-- Alle grondslagen staan als geldend artikel in de APV. -/
+example : art1_5_grondslagen.all (fun a =>
+    H6.artikelen.any fun i => i.id == a && i.status == .geldend) = true := by decide +kernel
+
+/-- APV 1:5 lid 1, "tenzij bij of krachtens deze verordening anders is bepaald": het grondslagartikel, of
+een besluit daarop, staat deze overdracht toe. Alleen art. 8 van de Nadere regels standplaatsen doet
+dat. `overdracht`: het verzoek met de feiten van dat artikel, als dat er is. -/
+def art1_5_andersBepaald (grondslag : H6.ArtId)
+    (overdracht : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht) : Bool :=
+  grondslag == ⟨5, 18, .geen⟩ &&
+    overdracht.any Wetgeving.NadereRegelsStandplaatsenNissewaard.art8_overdraagbaar
+
+/-- Geen ander artikel wijkt van 1:5 af. -/
+theorem art1_5_alleen_standplaats (g : H6.ArtId) (hg : g ≠ ⟨5, 18, .geen⟩) (o) :
+    art1_5_andersBepaald g o = false := by
+  simp [art1_5_andersBepaald, hg]
+
+/-- APV 1:5 geldt niet voor een omgevingsvergunning (lid 2) en niet in hoofdstuk 3 (APV 3:1; daar geldt
+3:3 lid 7). -/
+def art1_5_vanToepassing (v : Vergunning P B) : Bool :=
+  geenOmgevingsvergunning v.soort && v.grondslag.hoofdstuk != 3
+
+/-- APV 1:5: is de vergunning persoonlijk ten aanzien van deze overdracht? `some true`: ja (lid 1);
+`some false`: nee, "bij of krachtens deze verordening [is] anders bepaald"; `none`: het artikel is niet
+van toepassing. -/
+def art1_5_persoonlijk (v : Vergunning P B)
+    (overdracht : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht := none) :
+    Option Bool :=
+  if art1_5_vanToepassing v then some (!art1_5_andersBepaald v.grondslag overdracht) else none
 
 /-- APV 1:5: een persoonlijke vergunning kan volgens de toelichting niet op naam van een
 andere houder komen. Dit predicaat geeft alleen de beperking uit 1:5 weer. -/
-def art1_5_overdrachtToegestaan (v : Vergunning P B) (p : P) : Prop :=
-  art1_5_persoonlijk v = some true → p = v.houder
+def art1_5_overdrachtToegestaan (v : Vergunning P B) (p : P)
+    (overdracht : Option Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht := none) :
+    Prop :=
+  art1_5_persoonlijk v overdracht = some true → p = v.houder
 
-instance [DecidableEq P] (v : Vergunning P B) (p : P) :
-    Decidable (art1_5_overdrachtToegestaan v p) := by
+instance [DecidableEq P] (v : Vergunning P B) (p : P) (o) :
+    Decidable (art1_5_overdrachtToegestaan v p o) := by
   unfold art1_5_overdrachtToegestaan; infer_instance
 
 /-- APV 1:5 lid 1: een persoonlijke vergunning is niet overdraagbaar aan een ander. -/
-theorem art1_5_lid1_geen_overdracht (v : Vergunning P B) (p : P)
-    (hs : v.soort ≠ .omgevingsvergunning) (hb : v.nietPersoonlijkBepaald = false)
-    (hp : p ≠ v.houder) : ¬ art1_5_overdrachtToegestaan v p := by
+theorem art1_5_lid1_geen_overdracht (v : Vergunning P B) (p : P) (o)
+    (ht : art1_5_vanToepassing v = true) (hg : v.grondslag ≠ ⟨5, 18, .geen⟩)
+    (hp : p ≠ v.houder) : ¬ art1_5_overdrachtToegestaan v p o := by
   intro h
-  apply hp; apply h
-  cases hsrt : v.soort <;> simp_all [art1_5_persoonlijk, geenOmgevingsvergunning]
+  exact hp (h (by simp [art1_5_persoonlijk, ht, art1_5_alleen_standplaats _ hg]))
+
+/-- Een standplaatsvergunning gaat bij overlijden op 5 januari 2024 over op een kind (eerste graad) dat dat
+op tijd vraagt. Een buurman, een verzoek na meer dan drie maanden en dezelfde overgang van een
+evenementenvergunning kunnen niet. -/
+example :
+    let v := { voorbeeldVergunning with grondslag := ⟨5, 18, .geen⟩ }
+    let o : Wetgeving.NadereRegelsStandplaatsenNissewaard.Art8_Overdracht :=
+      { aanleiding := .overlijden, gebeurtenis := ⟨2024, 1, 5⟩, aanvraag := ⟨2024, 2, 9⟩
+        verkrijger := .verwant 1, persoon := ⟨true, ⟨1990, 1, 1⟩, true, true⟩ }
+    art1_5_overdrachtToegestaan v 8 (some o) ∧
+    ¬ art1_5_overdrachtToegestaan v 8 (some { o with verkrijger := .ander }) ∧
+    ¬ art1_5_overdrachtToegestaan v 8 (some { o with aanvraag := ⟨2024, 4, 6⟩ }) ∧
+    ¬ art1_5_overdrachtToegestaan v 8 ∧
+    ¬ art1_5_overdrachtToegestaan voorbeeldVergunning 8 (some o) := by decide
 
 /-- APV 1:5 lid 2: voor een omgevingsvergunning zegt 1:5 niets. -/
 theorem art1_5_lid2_omgevingsvergunning (v : Vergunning P B)
     (h : v.soort = .omgevingsvergunning) : art1_5_persoonlijk v = none := by
-  simp [art1_5_persoonlijk, geenOmgevingsvergunning, h]
+  simp [art1_5_persoonlijk, art1_5_vanToepassing, geenOmgevingsvergunning, h]
 
 /-! ## APV 1:6 Intrekking of wijziging -/
 
@@ -266,21 +327,21 @@ def voorbeeldFeiten : Art1_6_Feiten Nat :=
 
 /-- Voorbeeld 1:6 lid 1 onder d: een vergunning met gestelde gebruikstermijn van 30 dagen, nooit
 gebruikt: op dag 31 is grond d er, op dag 30 nog niet. -/
-example : art1_6_geenTijdigGebruik { voorbeeldEvenement with gebruikstermijn := some 30 }
+example : art1_6_geenTijdigGebruik { voorbeeldVergunning with gebruikstermijn := some 30 }
     voorbeeldFeiten 31 := by decide
-example : ¬ art1_6_geenTijdigGebruik { voorbeeldEvenement with gebruikstermijn := some 30 }
+example : ¬ art1_6_geenTijdigGebruik { voorbeeldVergunning with gebruikstermijn := some 30 }
     voorbeeldFeiten 30 := by decide
 /-- Zonder gestelde termijn geldt de redelijke termijn (hier 90 dagen). -/
-example : ¬ art1_6_geenTijdigGebruik voorbeeldEvenement voorbeeldFeiten 31 := by decide
+example : ¬ art1_6_geenTijdigGebruik voorbeeldVergunning voorbeeldFeiten 31 := by decide
 
 /-- Tijdig begonnen, maar op dag 30 ontbrak het vereiste gebruik tijdens de gestelde periode. -/
 example : art1_6_intrekbaar
-    { voorbeeldEvenement with gebruikstermijn := some 10, gebruikGedurende := some ⟨10, 30⟩ }
+    { voorbeeldVergunning with gebruikstermijn := some 10, gebruikGedurende := some ⟨10, 30⟩ }
     { voorbeeldFeiten with eersteGebruik := some 10, geenGebruikOp := (· = 30) } 31 := by
   exact ⟨rfl, .d (Or.inr ⟨⟨10, 30⟩, 30, rfl, by decide, by decide, by decide, by decide, rfl⟩)⟩
 
 example : ¬ art1_6_geenTijdigGebruik
-    { voorbeeldEvenement with gebruikGedurende := some ⟨100, 110⟩ } voorbeeldFeiten 91 := by
+    { voorbeeldVergunning with gebruikGedurende := some ⟨100, 110⟩ } voorbeeldFeiten 91 := by
   decide
 
 /-! ## APV 1:7 Termijnen -/
@@ -336,7 +397,7 @@ tijd én is er geen einddatum. Het artikel zegt niet hoe lang zij dan wel geldt.
 theorem art1_7_leemte :
     ∃ (v : Vergunning Nat Nat) (s : Art1_7_Schaarste) (o : Art1_7_Oordeel s),
       ¬ art1_7_onbepaaldeTijd v o ∧ art1_7_geldigTot v = none :=
-  ⟨voorbeeldEvenement, ⟨some 3, 5⟩, ⟨True, fun _ => trivial⟩,
+  ⟨voorbeeldVergunning, ⟨some 3, 5⟩, ⟨True, fun _ => trivial⟩,
     fun ⟨_, h⟩ => h trivial, rfl⟩
 
 /-- Voorbeeld 1:7 lid 2: 3 standplaatsvergunningen, 5 mogelijke aanvragers: schaars.

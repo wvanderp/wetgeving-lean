@@ -469,8 +469,8 @@ def Aanprijzing.alsUiting (a : Aanprijzing) [Decidable a.kennelijkCommercieel]
   { middel := m, handelsreclame := decide (art1_1_handelsreclame a) }
 
 /-- APV 1:1 met art. 7 lid 4 Grondwet: voor handelsreclame verbiedt art. 7 geen voorafgaand
-verlof of toezicht. Daarom kan de APV handelsreclame aan een vergunning binden (bijv. 4:15) en
-van de aanplakborden weren (2:42 lid 6). -/
+verlof of toezicht. Daarom kan de APV handelsreclame van de aanplakborden weren (2:42 lid 6) en haar
+verbieden als zij gevaar of hinder geeft (4:15). -/
 theorem art1_1_handelsreclame_grondwet7_lid4 (a : Aanprijzing) [Decidable a.kennelijkCommercieel]
     (m : Wetgeving.Grondwet.Art7_Middel) (e : Wetgeving.Grondwet.Art7_VoorafgaandeEis)
     (h : art1_1_handelsreclame a) :

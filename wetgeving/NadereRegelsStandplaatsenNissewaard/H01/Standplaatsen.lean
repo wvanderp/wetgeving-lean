@@ -275,6 +275,49 @@ def voldoetAanNadereRegels (l : Option Locatie) (andersAangewezen : Bool) (g : G
 def art8_lid4_tijdig (gebeurtenis aanvraag : Datum) : Bool :=
   decide (gebeurtenis.nr ≤ aanvraag.nr ∧ aanvraag.nr ≤ (gebeurtenis.plusMaanden 3).nr)
 
+/-- Art. 8 lid 1 en 2: de gebeurtenis die overdracht mogelijk maakt. -/
+inductive Art8_Aanleiding where
+  /-- lid 1 a -/
+  | bedrijfsbeeindiging
+  /-- lid 1 b -/
+  | pensioenleeftijd
+  /-- lid 1 c -/
+  | arbeidsongeschikt
+  /-- lid 2 -/
+  | overlijden
+  deriving DecidableEq, Repr
+
+/-- Art. 8 lid 3: de verhouding van de verkrijger tot de vergunninghouder. -/
+inductive Art8_Verkrijger where
+  /-- a: bloed- of aanverwant in deze graad -/
+  | verwant (graad : Nat)
+  /-- b: mede-eigenaar van het bedrijf sinds deze dag -/
+  | medeEigenaar (sinds : Datum)
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Een verzoek om een standplaatsvergunning over te dragen. -/
+structure Art8_Overdracht where
+  aanleiding : Art8_Aanleiding
+  gebeurtenis : Datum
+  aanvraag : Datum
+  verkrijger : Art8_Verkrijger
+  persoon : Aanvrager
+
+/-- Art. 8 lid 3. -/
+def art8_lid3_magVerkrijgen (v : Art8_Verkrijger) (op : Datum) : Bool :=
+  match v with
+  | .verwant g => decide (g = 1 ∨ g = 2)
+  | .medeEigenaar sinds => decide ((sinds.plusJaren 1).nr < op.nr)
+  | .ander => false
+
+/-- Art. 8: de standplaatsvergunning kan worden overgedragen. De eis van art. 7 lid 1 staat alleen in lid
+1; bij overlijden noemt lid 2 haar niet. -/
+def art8_overdraagbaar (o : Art8_Overdracht) : Bool :=
+  art14_looptijd.geldtOp o.aanvraag && art8_lid4_tijdig o.gebeurtenis o.aanvraag &&
+    art8_lid3_magVerkrijgen o.verkrijger o.aanvraag &&
+    (o.aanleiding == .overlijden || art7_lid1_voldoet o.persoon o.aanvraag)
+
 /-- Art. 11 lid 1: verboden zonder voorschrift in de vergunning. -/
 inductive Handeling where
   | versterktGeluid

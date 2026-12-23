@@ -341,7 +341,7 @@ structure art3_17_Feiten where
   steedsBeschikbaarVoorToezicht : Bool
   /-- d: het aanwijzingsbesluit, en per bezoek de instelling, of het bezoek een seksinrichting en
   voorlichting betreft, en of de medewerker is toegelaten. -/
-  aangewezenInstellingen : List Nat := []
+  aangewezenInstellingen : List Nat
   bezoeken : List (Option art3_17_Instelling × Bool × Bool × Bool) := []
   /-- e: per signaal van mensenhandel, dwang of uitbuiting: onverwijld bij de politie gemeld. -/
   signalenGemeld : List Bool := []
@@ -361,15 +361,37 @@ def art3_17_lid2_nageleefd (f : art3_17_Feiten) (op : Datum) : Bool :=
       art3_17_lid2_f_nageleefd (some periode) gemeld reden duur) &&
     f.nodigeVoorGoedeGangVanZaken
 
-def art3_18_a_overtreding (prostituee vanuitGebouwOfToegang steltZichBeschikbaar : Bool)
-    (plaatsVanKlanten : H1.Plaats) : Bool :=
-  prostituee && vanuitGebouwOfToegang && steltZichBeschikbaar &&
-    decide (H1.art1_1_openbarePlaats plaatsVanKlanten)
+/-- Een gedraging van een prostituee, met de feiten voor 3:18. -/
+structure art3_18_Gedraging where
+  /-- a: de plaats waar de klanten zijn -/
+  plaatsVanKlanten : H1.Plaats := {}
+  vanuitGebouwOfToegang : Bool := false
+  steltZichBeschikbaar : Bool := false
+  /-- b -/
+  bejegentHinderlijk : Bool := false
+  dringtZichOp : Bool := false
+  vrijwelOfGeheelOngekleed : Bool := false
+  achterRaamOfInToegangSeksinrichting : Bool := false
 
-def art3_18_b_overtreding (prostituee bejegentHinderlijk dringtZichOp
-    vrijwelOfGeheelOngekleed achterRaamOfInToegangSeksinrichting : Bool) : Bool :=
-  prostituee && (bejegentHinderlijk || dringtZichOp ||
-    (vrijwelOfGeheelOngekleed && achterRaamOfInToegangSeksinrichting))
+/-- 3:18 onder a: de plaats van de klanten is een openbare plaats (APV 1:1). -/
+def art3_18_a_overtreding (g : art3_18_Gedraging) : Bool :=
+  g.vanuitGebouwOfToegang && g.steltZichBeschikbaar &&
+    decide (H1.art1_1_openbarePlaats g.plaatsVanKlanten)
+
+def art3_18_b_overtreding (g : art3_18_Gedraging) : Bool :=
+  g.bejegentHinderlijk || g.dringtZichOp ||
+    (g.vrijwelOfGeheelOngekleed && g.achterRaamOfInToegangSeksinrichting)
+
+def art3_18_overtreding (g : art3_18_Gedraging) : Bool :=
+  art3_18_a_overtreding g || art3_18_b_overtreding g
+
+/-- Klanten in een plantsoen lokken mag niet; klanten in een besloten ruimte vallen niet onder a. -/
+example :
+    let g : art3_18_Gedraging :=
+      { plaatsVanKlanten := H1.voorbeeldPlantsoen, vanuitGebouwOfToegang := true
+        steltZichBeschikbaar := true }
+    art3_18_overtreding g = true ∧ art3_18_overtreding { g with plaatsVanKlanten := {} } = false := by
+  decide
 
 inductive art3_22_Handeling where
   | tentoonstellen | aanbieden | aanbrengen
@@ -407,6 +429,11 @@ def art3_22_overtreding {Persoon Zaak : Type} (zeggenschap : List (H1.Zeggenscha
     openlijk = true ∧ erotischPornografischMateriaal = true ∧
     bekendgemaakt.any (fun d => decide (d ≤ op)) = true ∧
     Wetgeving.Grondwet.art7_lid1_drukpers uiting = false
+
+instance {Persoon Zaak : Type} [DecidableEq Persoon] [DecidableEq Zaak]
+    (zs : List (H1.Zeggenschap Persoon Zaak)) (p : Persoon) (z : Zaak) (h a b c d op u) :
+    Decidable (art3_22_overtreding zs p z h a b c d op u) := by
+  unfold art3_22_overtreding; infer_instance
 
 /-- 3:22 lid 2: drukwerk dat gedachten of gevoelens openbaart, valt nooit onder het verbod. -/
 theorem art3_22_lid2_drukpers {Persoon Zaak : Type} (zs : List (H1.Zeggenschap Persoon Zaak))

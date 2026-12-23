@@ -13,9 +13,9 @@ namespace Apv.H3
 open Apv
 open Wetgeving
 
-/-- De verleende vergunningen, elk met de dag van een aanvraag om verlenging en van het besluit daarop
-(voor de verlengde werking van 3:11 lid 2). -/
-abbrev Vergunningenregister := List (art3_3_Vergunning × Option Dag × Option Dag)
+/-! Een vergunning van een onbevoegd orgaan telt hier als verleend: 3:14 lid 2, 3:19 en 3:21 vragen alleen of
+een vergunning "is verleend". Alleen 3:3 lid 1 eist een vergunning "van het bevoegde bestuursorgaan"; voor
+zo'n vergunning regelt 3:9 lid 1 onder b de intrekking. -/
 
 /-- Aan deze exploitant is een vergunning voor een prostitutiebedrijf verleend die op dag `t` van
 kracht is. -/
@@ -37,14 +37,22 @@ def art3_14_lid2_overtreding (vs : Vergunningenregister) (exploitant : Option Na
     Bool :=
   exploitant.any fun e => !vs.prostitutiebedrijf e t
 
-/-- APV 3:19. De plaats is de openbare plaats waarop of waaraan men zich bevindt of vanwaar men
-zichtbaar is. `inInrichting`: het adres van de seksinrichting waarin men zich bevindt. -/
-def art3_19_overtreding (vs : Vergunningenregister) (t : Dag) (plaats : H1.Plaats)
-    (inInrichting : Option Nat) (opOfAanPlaats zichtbaarVanafPlaats houdtZichOpMetKennelijkDoel
-      ontuchtKennelijkInKaderVanProstitutie : Bool) : Bool :=
-  decide (H1.art1_1_openbarePlaats plaats) &&
-    (((opOfAanPlaats || zichtbaarVanafPlaats) && !inInrichting.any (vs.seksinrichting · t) &&
-      houdtZichOpMetKennelijkDoel) || (opOfAanPlaats && ontuchtKennelijkInKaderVanProstitutie))
+/-- Een gedraging op, aan of zichtbaar vanaf een openbare plaats, met de feiten voor 3:19. -/
+structure art3_19_Gedraging where
+  /-- de openbare plaats waarop of waaraan men zich bevindt of vanwaar men zichtbaar is -/
+  plaats : H1.Plaats
+  /-- het adres van de seksinrichting waarin men zich bevindt -/
+  inInrichting : Option Nat := none
+  opOfAanPlaats : Bool := false
+  zichtbaarVanafPlaats : Bool := false
+  houdtZichOpMetKennelijkDoel : Bool := false
+  ontuchtKennelijkInKaderVanProstitutie : Bool := false
+
+/-- APV 3:19. -/
+def art3_19_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_19_Gedraging) : Bool :=
+  decide (H1.art1_1_openbarePlaats g.plaats) &&
+    (((g.opOfAanPlaats || g.zichtbaarVanafPlaats) && !g.inInrichting.any (vs.seksinrichting · t) &&
+      g.houdtZichOpMetKennelijkDoel) || (g.opOfAanPlaats && g.ontuchtKennelijkInKaderVanProstitutie))
 
 /-- APV 3:20: een politieambtenaar (art. 2 Politiewet 2012) of een toezichthouder (APV 6:2) mag op dag
 `op` bevelen zich onmiddellijk in een bepaalde richting te verwijderen. -/
@@ -54,25 +62,40 @@ def art3_20_magVerwijderingsbevelGeven (wie : H6.Persoon) (op : Datum)
     H6.art6_2_toezichthouder wie ⟨3, 19, .geen⟩ op) &&
     metOogOpNalevingArt3_19 && onmiddellijkInBepaaldeRichting
 
-/-- APV 3:21 lid 1: de klant weet of moet redelijkerwijs vermoeden dat de prostituee werkt voor of bij
-een exploitant zonder vergunning voor een prostitutiebedrijf. -/
-def art3_21_lid1_overtreding (vs : Vergunningenregister) (exploitant : Option Nat) (t : Dag)
-    (klant seksueleHandelingenMetProstituee weetOfMoetRedelijkerwijsVermoeden : Bool) : Bool :=
-  klant && seksueleHandelingenMetProstituee && art3_14_lid2_overtreding vs exploitant t &&
-    weetOfMoetRedelijkerwijsVermoeden
+/-- Het gebruik van de diensten van een prostituee, met de feiten voor 3:21. -/
+structure art3_21_Gedraging where
+  /-- lid 1: een klant (3:2) verricht seksuele handelingen met de prostituee -/
+  seksueleHandelingen : Bool := false
+  /-- lid 1: voor of bij wie de prostituee werkt; `none`: zelfstandig -/
+  exploitant : Option Nat := none
+  /-- lid 1: weet of moet redelijkerwijs vermoeden dat die exploitant geen vergunning heeft -/
+  weetOfMoetVermoeden : Bool := false
+  /-- lid 2: maakt gebruik van de diensten -/
+  gebruiktDiensten : Bool := false
+  plaats : H1.Plaats := {}
+  opOfAanPlaats : Bool := false
+  inAnderePubliekToegankelijkePlaats : Bool := false
+  /-- lid 3: het adres van de seksinrichting waarin dat gebeurt -/
+  inInrichting : Option Nat := none
+
+/-- APV 3:21 lid 1. -/
+def art3_21_lid1_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging) : Bool :=
+  g.seksueleHandelingen && art3_14_lid2_overtreding vs g.exploitant t && g.weetOfMoetVermoeden
 
 /-- APV 3:21 leden 2 en 3. De uitzondering voor een vergunde seksinrichting geldt uitsluitend voor het
 locatieverbod. -/
-def art3_21_lid2_overtreding (vs : Vergunningenregister) (t : Dag) (plaats : H1.Plaats)
-    (inInrichting : Option Nat) (opOfAanPlaats inAnderePubliekToegankelijkePlaats
-      gebruiktDienstenProstituee : Bool) : Bool :=
-  gebruiktDienstenProstituee && !inInrichting.any (vs.seksinrichting · t) &&
-    ((opOfAanPlaats && decide (H1.art1_1_openbarePlaats plaats)) || inAnderePubliekToegankelijkePlaats)
+def art3_21_lid2_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging) : Bool :=
+  g.gebruiktDiensten && !g.inInrichting.any (vs.seksinrichting · t) &&
+    ((g.opOfAanPlaats && decide (H1.art1_1_openbarePlaats g.plaats)) ||
+      g.inAnderePubliekToegankelijkePlaats)
+
+def art3_21_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging) : Bool :=
+  art3_21_lid1_overtreding vs t g || art3_21_lid2_overtreding vs t g
 
 /-- De klant kan 3:21 lid 1 alleen overtreden als de prostituee 3:14 lid 2 overtreedt. -/
-theorem art3_21_lid1_dan_3_14_lid2 (vs : Vergunningenregister) (e : Option Nat) (t : Dag)
-    (a b c : Bool) (h : art3_21_lid1_overtreding vs e t a b c = true) :
-    art3_14_lid2_overtreding vs e t = true := by
+theorem art3_21_lid1_dan_3_14_lid2 (vs : Vergunningenregister) (t : Dag) (g : art3_21_Gedraging)
+    (h : art3_21_lid1_overtreding vs t g = true) :
+    art3_14_lid2_overtreding vs g.exploitant t = true := by
   simp only [art3_21_lid1_overtreding, Bool.and_eq_true] at h
   exact h.1.2
 
@@ -83,14 +106,16 @@ def voorbeeldRegister : Vergunningenregister :=
 
 /-- De vergunning beslist. Werken voor exploitant 1 mag, voor exploitant 2 niet; na het verval op 5
 januari 2027, na intrekking, of met alleen een vergunning voor een seksbioscoop ook niet meer voor
-exploitant 1. -/
+exploitant 1. Een vergunning van het onbevoegde college is wel verleend. -/
 example :
     let nu := peildatum.nr
     art3_14_lid2_overtreding voorbeeldRegister (some 1) nu = false ∧
     art3_14_lid2_overtreding voorbeeldRegister (some 2) nu = true ∧
     art3_14_lid2_overtreding voorbeeldRegister (some 1) (Datum.nr ⟨2027, 1, 5⟩) = true ∧
     art3_14_lid2_overtreding (voorbeeldRegister.map fun (v, d) =>
-      ({ v with ongeschorstEnNietIngetrokken := false }, d)) (some 1) nu = true ∧
+      ({ v with ingetrokken := some nu }, d)) (some 1) nu = true ∧
+    art3_14_lid2_overtreding (voorbeeldRegister.map fun (v, d) =>
+      ({ v with namens := .college }, d)) (some 1) nu = false ∧
     art3_14_lid2_overtreding [(voorbeeldVergunning, none, none)] (some 1) nu = true ∧
     art3_14_lid2_overtreding voorbeeldRegister none nu = false := by decide +kernel
 
@@ -99,9 +124,12 @@ onvergunde op adres 5 wel. -/
 example :
     let nu := peildatum.nr
     let zichtbaar (i : Nat) :=
-      art3_19_overtreding voorbeeldRegister nu H1.voorbeeldPlantsoen (some i) false true true false
+      art3_19_overtreding voorbeeldRegister nu { plaats := H1.voorbeeldPlantsoen, inInrichting := some i
+                                                 zichtbaarVanafPlaats := true
+                                                 houdtZichOpMetKennelijkDoel := true }
     let klant (i : Nat) :=
-      art3_21_lid2_overtreding voorbeeldRegister nu H1.voorbeeldPlantsoen (some i) false true true
+      art3_21_overtreding voorbeeldRegister nu { gebruiktDiensten := true, inInrichting := some i
+                                                 inAnderePubliekToegankelijkePlaats := true }
     zichtbaar 0 = false ∧ zichtbaar 5 = true ∧ klant 0 = false ∧ klant 5 = true := by decide +kernel
 
 /-- 3:20: de politie en een aangewezen ROBT-medewerker mogen het bevel geven, een burger niet en de

@@ -237,16 +237,17 @@ gronden van 1:8 zelf, niet alle gronden van de APV.
 
 /-- APV 1:2 lid 3, 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2 maken dezelfde uitzondering voor de
 omgevingsvergunning (in iets andere bewoording: "aanvraag om een omgevingsvergunning" tegenover
-"omgevingsvergunning"). Voor een vergunning met dezelfde soort als de aanvraag vallen ze samen. -/
+"omgevingsvergunning"). Voor een vergunning met dezelfde soort als de aanvraag vallen ze samen, buiten
+hoofdstuk 3 (daar sluit APV 3:1 onder meer 1:5 uit). -/
 theorem art1_2_uitzondering_als_art1_4_5_6 {P B : Type} (a : Aanvraag) (v : Vergunning P B)
-    (h : v.soort = a.soort) :
+    (h : v.soort = a.soort) (h3 : v.grondslag.hoofdstuk ≠ 3) :
     art1_2_vanToepassing a = art1_4_vanToepassing v ∧
     art1_4_vanToepassing v = art1_6_vanToepassing v ∧
     (art1_4_vanToepassing v = true ↔ (art1_5_persoonlijk v).isSome) := by
   refine ⟨?_, rfl, ?_⟩
   · simp [art1_2_vanToepassing, art1_4_vanToepassing, geenOmgevingsvergunning, h]
-  · simp only [art1_4_vanToepassing, art1_5_persoonlijk]
-    split <;> simp_all
+  · simp only [art1_4_vanToepassing, art1_5_persoonlijk, art1_5_vanToepassing]
+    by_cases hg : geenOmgevingsvergunning v.soort = true <;> simp [hg, h3]
 
 /-- APV 1:8 kent **geen** uitzondering voor de omgevingsvergunning (anders dan 1:2, 1:4, 1:5 en
 1:6). Letterlijk gelezen geeft 1:8 dus ook een weigeringsgrond voor een omgevingsvergunning.
