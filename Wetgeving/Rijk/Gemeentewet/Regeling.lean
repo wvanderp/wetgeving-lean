@@ -6,6 +6,7 @@ import Wetgeving.Rijk.Gemeentewet.H09.Bekendmaking2020
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H10.College
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
+import Wetgeving.Rijk.Gemeentewet.H15.Belastingen
 
 /-! # Gemeentewet -/
 

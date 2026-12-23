@@ -1,0 +1,45 @@
+import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
+
+/-!
+# Awb, art. 6:7–6:11: de termijn voor bezwaar en beroep
+
+Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
+<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+
+Van art. 6:8 staat alleen de hoofdregel van lid 1 erin.
+-/
+
+namespace Wetgeving.Awb
+
+/-- Art. 6:7: zes weken. -/
+@[artikel "6:7"]
+def art6_7_termijn : AlgemeneTermijnenwet.Termijnduur := .weken 6
+
+/-- Art. 6:7 en 6:8 lid 1: de laatste dag. De termijn begint op de dag na `beginpunt`, in de regel de dag van de
+bekendmaking. -/
+@[artikel "6:7", artikel "6:8" 1]
+def art6_8_laatsteDag (beginpunt : Dag) : Option Dag :=
+  AlgemeneTermijnenwet.einddag beginpunt art6_7_termijn
+
+/-- Hoe en wanneer een bezwaar- of beroepschrift is ingediend. -/
+@[artikel "6:9"]
+structure Indiening where
+  ontvangen : Dag
+  /-- De dag waarop het stuk ter post is bezorgd; `none` als het niet per post is verzonden. -/
+  terPost : Option Dag := none
+  deriving DecidableEq, Repr
+
+/-- Art. 6:9: op tijd is een stuk dat vóór het einde van de termijn is ontvangen (lid 1), of dat vóór dat einde ter
+post is bezorgd en niet later dan een week na afloop is ontvangen (lid 2). -/
+@[artikel "6:9"]
+def art6_9_tijdig (laatsteDag : Dag) (i : Indiening) : Bool :=
+  decide (i.ontvangen ≤ laatsteDag) ||
+    i.terPost.any fun p => decide (p ≤ laatsteDag) && decide (i.ontvangen ≤ laatsteDag + weken 1)
+
+/-- Art. 6:9 en 6:11: de termijn staat niet in de weg, omdat het stuk op tijd is of omdat de indiener
+redelijkerwijs niet in verzuim is geweest. -/
+@[artikel "6:11"]
+def art6_11_termijnGeenBeletsel (laatsteDag : Dag) (i : Indiening) (nietInVerzuim : Bool) : Bool :=
+  art6_9_tijdig laatsteDag i || nietInVerzuim
+
+end Wetgeving.Awb
