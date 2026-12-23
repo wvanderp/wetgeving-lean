@@ -62,6 +62,20 @@ def Vindstatus.klopt : Vindstatus → Bool
   | .vervallen _ d => decide (d.nr < peildatum.nr)
   | .pasLater _ d => decide (peildatum.nr < d.nr)
 
+/-- Een bepaling die een uitvoeringsbesluit mogelijk maakt, met wat het onderzoek opleverde. -/
+structure Grondslagonderzoek where
+  /-- Artikel van de APV, bijvoorbeeld "4:10". -/
+  artikel : String
+  /-- De leden; leeg als het om het hele artikel gaat. -/
+  leden : List Nat
+  onderwerp : String
+  status : Vindstatus
+  deriving DecidableEq, Repr
+
+/-- De grondslagen waarvoor op de peildatum een geldend besluit bekend is. -/
+def metBesluit (l : List Grondslagonderzoek) : List (String × List Nat) :=
+  (l.filter (·.status.bekend)).map fun g => (g.artikel, g.leden)
+
 /-- Kloktijd als minuten na middernacht. -/
 def klok (uur minuut : Nat) : Nat := uur * 60 + minuut
 
