@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.AlgemeneWetInzakeRijksbelastingen.H08.Administratie
+import wetgeving.AlgemeneWetInzakeRijksbelastingen.H09.Strafbeschikking
 
 /-!
 # Algemene wet inzake rijksbelastingen
