@@ -63,7 +63,8 @@ theorem art3_304_incidenteel_niet :
                                            sportenOfRecreerenGemotoriseerd := true } } = false := by
   decide
 
-/-- Een hond of enkele kippen: het Bal voorziet niet, APV 4:6a geldt. Een veehouderij met 400
+/-- Een hond of enkele kippen: het Bal voorziet niet (het omgevingsplan soms
+wel, zie `Omgevingswet.apv4_6a_voorziet`). Een veehouderij met 400
 kippen: het Bal voorziet wel. -/
 theorem art3_200_huisdier_niet :
     art2_11_voorziet { dieren := { kippen := 5 } } .geluidhinder = false ∧
