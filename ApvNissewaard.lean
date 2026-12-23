@@ -30,5 +30,6 @@ import ApvNissewaard.H5.Crossterreinen
 import ApvNissewaard.H5.Evenement
 import ApvNissewaard.H5.VuurEnAs
 import ApvNissewaard.H6.Besluiten
+import ApvNissewaard.H6.Gedragsnormen
 import ApvNissewaard.H6.Strafbepaling
 import ApvNissewaard.H6.Slotbepalingen

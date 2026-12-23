@@ -430,12 +430,17 @@ def art2_38a_lid9_kanSluiten (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38
     (art2_38a_lid3_verboden besluiten s.activiteit s.vergund d || art2_38a_lid8_grond besluiten s d)
 
 /-- APV 2:38a lid 10: een krachtens lid 9 gesloten bedrijf betreden of er verblijven zonder schriftelijke
-toestemming van de burgemeester. -/
-def art2_38a_lid10_verboden (gesloten betreedtOfVerblijft schriftelijkeToestemming : Bool) : Bool :=
-  gesloten && betreedtOfVerblijft && !schriftelijkeToestemming
+toestemming van de burgemeester. `sluiting`: de situatie waarin en de dag waarop de burgemeester het bedrijf
+sloot, als dat is gebeurd; lid 9 beslist of dat kon. -/
+def art2_38a_lid10_verboden (besluiten : List Art2_38a_Aanwijzing)
+    (sluiting : Option (Art2_38a_Situatie × Dag)) (d : Dag)
+    (betreedtOfVerblijft schriftelijkeToestemming : Bool) : Bool :=
+  sluiting.any (fun (s, van) => art2_38a_lid9_kanSluiten besluiten s van && decide (van ≤ d)) &&
+    betreedtOfVerblijft && !schriftelijkeToestemming
 
 /-- Een vergunde kapper met een vermelde beheerder geeft geen grond. Zonder die beheerder, bij slecht
-levensgedrag of zonder vergunning in een aangewezen straat kan de burgemeester sluiten. -/
+levensgedrag of zonder vergunning in een aangewezen straat kan de burgemeester sluiten. Pas na die
+sluiting is het verboden het bedrijf te betreden (lid 10). -/
 example :
     let k : Art2_38a_Activiteit := { activiteit := "kapper", locatie := "Raadhuislaan" }
     let b : Art2_38a_Aanwijzing :=
@@ -449,7 +454,10 @@ example :
     art2_38a_lid9_kanSluiten [b] { s with aanwezigen := ["B"] } d = true ∧
     art2_38a_lid9_kanSluiten [b] { s with betrokkenen := [({ e with slechtLevensgedrag := true }, true)] } d
       = true ∧
-    art2_38a_lid9_kanSluiten [b] { s with vergunning := none } d = true := by
+    art2_38a_lid9_kanSluiten [b] { s with vergunning := none } d = true ∧
+    art2_38a_lid10_verboden [b] (some ({ s with vergunning := none }, d)) (d + 1) true false = true ∧
+    art2_38a_lid10_verboden [b] (some (s, d)) (d + 1) true false = false ∧
+    art2_38a_lid10_verboden [b] (some ({ s with vergunning := none }, d)) (d - 1) true false = false := by
   decide +kernel
 
 /-- Het gebruik van een vergunning, voor lid 11. -/
