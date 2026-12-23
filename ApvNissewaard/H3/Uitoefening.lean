@@ -9,7 +9,9 @@ import wetgeving.HygienerichtlijnSeksbedrijven.H01.Normen
 import wetgeving.VerordeningMedischeHulpmiddelen.H02.CEMarkering
 import wetgeving.Vreemdelingenwet2000.H03.Verblijf
 
-/-! # APV 3:12–3:22 — Uitoefening en overige bepalingen -/
+/-! # APV 3:12–3:18 en 3:22 — Uitoefening en overige bepalingen
+
+3:14 lid 2 en 3:19–3:21 hangen van de vergunning af en staan in `Prostitutie.lean`. -/
 
 namespace Apv.H3
 
@@ -93,10 +95,6 @@ example :
     art3_14_lid1_overtreding true { w with
       verblijf := { status := .gemeenschapsonderdaan .unieburger, verblijfsrechtUnie := true } }
       peildatum = false := by decide
-
-def art3_14_lid2_overtreding (werktAlsProstitueeVoorOfBijExploitant
-    exploitantHeeftProstitutiebedrijfsvergunning : Bool) : Bool :=
-  werktAlsProstitueeVoorOfBijExploitant && !exploitantHeeftProstitutiebedrijfsvergunning
 
 /-- 3:15 lid 1 a–d. De waarden betreffen de beschrijving van maatregelen in het bedrijfsplan. -/
 structure art3_15_Maatregelen where
@@ -372,31 +370,6 @@ def art3_18_b_overtreding (prostituee bejegentHinderlijk dringtZichOp
     vrijwelOfGeheelOngekleed achterRaamOfInToegangSeksinrichting : Bool) : Bool :=
   prostituee && (bejegentHinderlijk || dringtZichOp ||
     (vrijwelOfGeheelOngekleed && achterRaamOfInToegangSeksinrichting))
-
-/-- De plaats is de openbare plaats waarop of waaraan men zich bevindt of vanwaar men zichtbaar is. -/
-def art3_19_overtreding (plaats : H1.Plaats)
-    (opOfAanPlaats zichtbaarVanafPlaats vergundeSeksinrichting houdtZichOpMetKennelijkDoel
-      ontuchtKennelijkInKaderVanProstitutie : Bool) : Bool :=
-  decide (H1.art1_1_openbarePlaats plaats) &&
-    (((opOfAanPlaats || zichtbaarVanafPlaats) && !vergundeSeksinrichting &&
-      houdtZichOpMetKennelijkDoel) || (opOfAanPlaats && ontuchtKennelijkInKaderVanProstitutie))
-
-def art3_20_magVerwijderingsbevelGeven (politieambtenaar toezichthouder
-    metOogOpNalevingArt3_19 onmiddellijkInBepaaldeRichting : Bool) : Bool :=
-  (politieambtenaar || toezichthouder) && metOogOpNalevingArt3_19 &&
-    onmiddellijkInBepaaldeRichting
-
-def art3_21_lid1_overtreding (klant seksueleHandelingenMetProstituee werkVoorOfBijOnvergundeExploitant
-    weetOfMoetRedelijkerwijsVermoeden : Bool) : Bool :=
-  klant && seksueleHandelingenMetProstituee && werkVoorOfBijOnvergundeExploitant &&
-    weetOfMoetRedelijkerwijsVermoeden
-
-/-- 3:21 leden 2 en 3. De uitzondering geldt uitsluitend voor het locatieverbod. -/
-def art3_21_lid2_overtreding (plaats : H1.Plaats)
-    (opOfAanPlaats inAnderePubliekToegankelijkePlaats vergundeSeksinrichting
-      gebruiktDienstenProstituee : Bool) : Bool :=
-  gebruiktDienstenProstituee && !vergundeSeksinrichting &&
-    ((opOfAanPlaats && decide (H1.art1_1_openbarePlaats plaats)) || inAnderePubliekToegankelijkePlaats)
 
 inductive art3_22_Handeling where
   | tentoonstellen | aanbieden | aanbrengen

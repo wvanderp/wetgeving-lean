@@ -41,7 +41,8 @@ aantal dagen. Art. 4:8, 4:19 en 6:2 zijn niet uitgewerkt: geen APV-norm gebruikt
 - [x] [H05/Herstelsancties.lean](H05/Herstelsancties.lean): art. 5:1, 5:2, 5:21, 5:24, 5:25, 5:27, 5:30–5:32b.
   `last_voldoet` is het koppelpunt voor APV 2:79; art. 5:27 lid 2 gebruikt de
   [Algemene wet op het binnentreden](../AlgemeneWetOpHetBinnentreden/README.md).
-- [ ] Koppelen (fase 2): APV 2:79 (`Apv.H2`, vormen van de last), 3:2 en 3:20 (parameter `toezichthouder`), 1:2 (`corrigeerEinddag`).
+- [x] Gekoppeld via APV 6:2: 3:2 en 3:20 (`Apv.H3.art3_2_bezoeker`, `Apv.H3.art3_20_magVerwijderingsbevelGeven`).
+- [ ] Koppelen (fase 2): APV 2:79 (`Apv.H2`, vormen van de last).
 - [x] Gekoppeld: APV 6:2 met `art5_11_toezichthouder` (`Apv.H6.art6_2_awb5_11`).
 - Bevindingen: art. 5:15 geeft een toezichthouder geen toegang tot een woning zonder toestemming; APV 6:3 is daarvoor de
   afzonderlijke grondslag. Het model van het legitimatiebewijs (art. 5:12 lid 3) staat in een

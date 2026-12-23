@@ -28,7 +28,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalve waar een historische bron staat.
 
-- [x] APV 3:20 → art. 2–3 (politieambtenaar en taak). Het verwijderingsbevel zelf volgt uit APV 3:20; de toezichthouders volgen uit APV 6:2 en eventuele aanwijzingsbesluiten.
+- [x] APV 3:20 → art. 2–3 (politieambtenaar en taak). Het verwijderingsbevel zelf volgt uit APV 3:20; de toezichthouders volgen uit APV 6:2 en eventuele aanwijzingsbesluiten. Gekoppeld in `Apv.H3.art3_20_magVerwijderingsbevelGeven`.
 
 ## Hoofdstuk 5
 

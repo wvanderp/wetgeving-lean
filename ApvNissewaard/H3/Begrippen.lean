@@ -129,32 +129,18 @@ theorem art3_2_seksbedrijf_niet_altijd_prostitutie :
 theorem art3_2_vertoning_buiten_inrichting_geen_seksbedrijf :
     ¬ art3_2_seksbedrijf ⟨false, false, false, true, false, false⟩ := by decide
 
-/-- De rol van iemand die in een seksinrichting aanwezig is. -/
+/-- De rol van iemand die in een seksinrichting aanwezig is. Of iemand toezichthouder is, volgt uit
+APV 6:2; zie `art3_2_bezoeker` in `Prostitutie.lean`. -/
 inductive Rol where
   | exploitant
   | beheerder
   | prostituee
-  /-- Toezichthouder "aangewezen op grond van artikel Toezichthouders" (bedoeld: 6:2). -/
-  | toezichthouder
   /-- Iemand wiens aanwezigheid "wegens dringende redenen noodzakelijk is" (open norm: de rol
   wordt gegeven, niet afgeleid). -/
   | dringendNoodzakelijk
   | klant
   | overig
   deriving DecidableEq, Repr
-
-/-- APV 3:2 "bezoeker: degene die aanwezig is in een seksinrichting, niet zijnde de exploitant,
-de beheerder, de prostituee(s), de toezichthouders … of andere personen wier aanwezigheid in de
-seksinrichting wegens dringende redenen noodzakelijk is". -/
-def art3_2_bezoeker (aanwezigInSeksinrichting : Bool) (rollen : List Rol) : Bool :=
-  aanwezigInSeksinrichting && !rollen.any (fun
-    | .klant | .overig => false
-    | _ => true)
-
-/-- Rollen kunnen samenvallen, bijvoorbeeld bij een zelfstandig werkende exploitant. -/
-theorem art3_2_alleen_klant_is_bezoeker : art3_2_bezoeker true [.klant] = true := rfl
-theorem art3_2_prostituee_geen_bezoeker (a : Bool) : art3_2_bezoeker a [.prostituee] = false := by
-  cases a <;> rfl
 
 def art3_2_advertentie (commercieel inMedium brengtSeksbedrijfOfProstitueeOnderAandacht : Bool) :
     Bool :=
