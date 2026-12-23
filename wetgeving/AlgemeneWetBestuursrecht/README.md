@@ -18,7 +18,7 @@ beschikkingen van rechtswege uit art. 4:20a–4:20f.
 - De toepasselijkheidskeuzes uit hoofdstuk 2 kunnen worden doorgegeven aan
   `art1_2_beschikkingVanRechtswege` of rechtstreeks aan `Awb.art4_20b_beschikking`.
   APV 2:64 lid 6 heeft een eigen functie die de termijn en de verlening combineert.
-  Hoofdstuk 5 gebruikt `FictieveBeschikking.beschikking`. Voor APV 3:3 lid 4 is bewezen
+  Hoofdstuk 5 gebruikt `Apv.H1.LexSilentio`. Voor APV 3:3 lid 4 is bewezen
   dat geen fictieve beschikking ontstaat.
 - Voor art. 4:20b telt rechtsgeldige bekendmaking van een reëel besluit binnen de
   beslistermijn. Verlening van rechtswege, inwerkingtreding en de termijn voor

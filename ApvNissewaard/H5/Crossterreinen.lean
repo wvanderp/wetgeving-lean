@@ -55,9 +55,9 @@ structure Art5_32_Situatie where
   hoorbaarTotMeter : Nat := 0
   /-- Zondagswet art. 4: een openbare vermakelijkheid (open begrip in die wet). -/
   openbareVermakelijkheid : Bool := false
-  /-- Zondagswet art. 4 lid 2: de raad heeft de vermakelijkheid ook na 13 uur verboden. Zo'n
-  verordening is voor Nissewaard niet gevonden. -/
-  verbodNa13BijVerordening : Bool := false
+  /-- Zondagswet art. 4 lid 2: de looptijd van elke verordening waarin de raad deze vermakelijkheid
+  ook na 13 uur verbiedt. Voor Nissewaard is er geen gevonden. -/
+  verordeningenNa13 : List Wetgeving.Looptijd := []
 
 /-- Het vervoermiddel in de termen van APV 1:1. -/
 def Art5_32_Situatie.vervoermiddel (s : Art5_32_Situatie) : H1.Vervoermiddel :=
@@ -89,7 +89,8 @@ def art5_32_lid3_zondagswet (s : Art5_32_Situatie) : Bool :=
   Wetgeving.Zondagswet.art3_voorziet { tijdstip := t, hoorbaarTotMeter := s.hoorbaarTotMeter } ||
     Wetgeving.Zondagswet.art4_voorziet
       { tijdstip := t, openbareVermakelijkheid := s.openbareVermakelijkheid
-        verbodNa13BijVerordening := s.verbodNa13BijVerordening }
+        verbodNa13BijVerordening :=
+          s.verordeningenNa13.any (·.geldtOp (Wetgeving.Kalender.datumVan s.dag)) }
 
 /-- APV 5:32 lid 3, "het Besluit geluidproduktie sportmotoren": er wordt een sportmotor gebruikt. -/
 def art5_32_lid3_sportmotoren (s : Art5_32_Situatie) : Bool :=
@@ -149,6 +150,17 @@ example :
       { zonderKenteken with handeling := some .voertuigMetKennelijkDoelAanwezig } = true ∧
     art5_32_overtreding [] { s with dag := s.dag + 2 } = false ∧
     art5_32_overtreding [] { s with milieubelastend := motorsportterrein } = false := by
+  decide +kernel
+
+/-- Een crosswedstrijd als openbare vermakelijkheid, zondagmiddag om 14.00 uur en op meer dan 200
+meter niet hoorbaar: de Zondagswet voorziet alleen als een geldende verordening haar dan verbiedt. -/
+example :
+    let s := { art5_32_voorbeeldWeiland with
+      dag := peildatum.nr + 2, minuut := hm 14 0, hoorbaarTotMeter := 100
+      openbareVermakelijkheid := true }
+    art5_32_lid3_zondagswet s = false ∧
+    art5_32_lid3_zondagswet { s with verordeningenNa13 := [⟨⟨2020, 1, 1⟩, none⟩] } = true ∧
+    art5_32_lid3_zondagswet { s with verordeningenNa13 := [⟨⟨2024, 3, 1⟩, none⟩] } = false := by
   decide +kernel
 
 /-- Een aanwijzing van het college zet het verbod opzij zolang zij geldt. -/
