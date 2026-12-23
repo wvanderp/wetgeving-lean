@@ -110,6 +110,7 @@ import wetgeving.UitvoeringsbesluitBegraafplaatsenNissewaard
 import wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement
 import wetgeving.VechtsportNissewaard
 import wetgeving.VeiligheidsbesluitElektrischeSchrikdraden
+import wetgeving.VeiligheidsrisicogebiedenNissewaard
 import wetgeving.VerklaringBetalingsgedrag
 import wetgeving.VerordeningCE
 import wetgeving.VerordeningMedischeHulpmiddelen

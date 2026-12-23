@@ -2840,6 +2840,26 @@
    ],
    "status": "alleen toelichting"
   },
+  "VeiligheidsrisicogebiedenNissewaard": {
+   "map": "VeiligheidsrisicogebiedenNissewaard",
+   "naam": "Aanwijzingsbesluit veiligheidsrisicogebieden Nissewaard 16 maart 2023 tot en met 15 maart 2024",
+   "bron": "https://lokaleregelgeving.overheid.nl/CVDR693516/1",
+   "id": "CVDR693516",
+   "leanModules": [
+    "wetgeving.VeiligheidsrisicogebiedenNissewaard.H01.Aanwijzing"
+   ],
+   "leanArtikelen": [
+    "1",
+    "3"
+   ],
+   "apvArtikelen": [
+    "2:76"
+   ],
+   "apvHoofdstukken": [
+    "2"
+   ],
+   "status": null
+  },
   "VerklaringBetalingsgedrag": {
    "map": "VerklaringBetalingsgedrag",
    "naam": "Verklaring betalingsgedrag nakoming fiscale verplichtingen",
@@ -5741,6 +5761,20 @@
    "artikelen": [
     "2:19"
    ]
+  },
+  {
+   "van": "APV",
+   "naar": "VeiligheidsrisicogebiedenNissewaard",
+   "soort": "gepland",
+   "artikelen": [
+    "2:76"
+   ]
+  },
+  {
+   "van": "VeiligheidsrisicogebiedenNissewaard",
+   "naar": "WetWapensEnMunitie",
+   "soort": "gepland",
+   "artikelen": []
   },
   {
    "van": "APV",
@@ -9108,6 +9142,15 @@
    "aantal": 25
   },
   {
+   "van": "APV",
+   "naar": "VeiligheidsrisicogebiedenNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:76",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_76_veiligheidsrisicogebied",
+   "aantal": 5
+  },
+  {
    "van": "Zondagswet",
    "naar": "Gemeentewet",
    "soort": "lean",
@@ -11340,6 +11383,15 @@
    "aantal": 6
   },
   {
+   "van": "VeiligheidsrisicogebiedenNissewaard",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": "151b",
+   "voorbeeld": "Wetgeving.VeiligheidsrisicogebiedenNissewaard.besluit151b_rechtmatig",
+   "aantal": 6
+  },
+  {
    "van": "AlgemeneWetBestuursrecht",
    "naar": "AlgemeneWetOpHetBinnentreden",
    "soort": "lean",
@@ -13410,6 +13462,15 @@
    "aantal": 2
   },
   {
+   "van": "APV",
+   "naar": "VeiligheidsrisicogebiedenNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:76",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.art2_76_veiligheidsrisicogebied",
+   "aantal": 1
+  },
+  {
    "van": "WinkeltijdenNissewaard",
    "naar": "VrijstellingenbesluitWinkeltijdenwet",
    "soort": "lean",
@@ -13959,15 +14020,6 @@
    "aantal": 1
   },
   {
-   "van": "VrijstellingenbesluitWinkeltijdenwet",
-   "naar": "Winkeltijdenwet",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Wetgeving.VrijstellingenbesluitWinkeltijdenwet.vrijgesteld_nooitGesloten",
-   "aantal": 7
-  },
-  {
    "van": "Zondagswet",
    "naar": "WinkeltijdenNissewaard",
    "soort": "lean",
@@ -13975,6 +14027,15 @@
    "naarArtikel": null,
    "voorbeeld": "_private.wetgeving.Zondagswet.H01.Verboden.0.Wetgeving.Winkeltijdenwet.Feestdag.vanaf.match_1.eq_4",
    "aantal": 1
+  },
+  {
+   "van": "VrijstellingenbesluitWinkeltijdenwet",
+   "naar": "Winkeltijdenwet",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Wetgeving.VrijstellingenbesluitWinkeltijdenwet.vrijgesteld_nooitGesloten",
+   "aantal": 7
   },
   {
    "van": "APV",
@@ -14972,8 +15033,8 @@
    "soort": "lean",
    "vanArtikel": "2:76",
    "naarArtikel": "151b",
-   "voorbeeld": "Apv.H2.art2_76_kanAanwijzenGw",
-   "aantal": 18
+   "voorbeeld": "Apv.H2.art2_76_kanAanwijzen",
+   "aantal": 40
   },
   {
    "van": "APV",

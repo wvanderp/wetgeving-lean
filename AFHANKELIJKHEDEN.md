@@ -11,7 +11,7 @@ bereikt wordt; ↩ betekent dat zij al hoger in de boom staat.
 * *APV n art.*: zoveel APV-artikelen verwijzen volgens de README naar de regeling
 * *formele verwijzingen*: (artikel → artikel)-paren waarbij Lean-code de regeling echt gebruikt
 
-**105** van de 155 regelingen hebben Lean-code, **98** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
+**106** van de 156 regelingen hebben Lean-code, **99** daarvan zijn vanaf de APV formeel bereikbaar. 50 hoeven niet in Lean (⚪); **0** staan nog open (⬜).
 
 ## Niet gekoppeld
 
@@ -39,7 +39,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Invoeringsbesluit Omgevingswet
     - ↩ Besluit bouwwerken leefomgeving
     - ↩ Omgevingsbesluit
-  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟩 24 art. in Lean · APV 38 art. · 46 formele verwijzingen
+  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟩 24 art. in Lean · APV 38 art. · 47 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Wegenverkeerswet 1994
     - ↩ Grondwet
@@ -265,6 +265,9 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
   - [Hygiënerichtlijn voor seksbedrijven en sekswerkers](wetgeving/HygienerichtlijnSeksbedrijven/README.md) · 🟩 0 art. in Lean · APV 1 art. · 2 formele verwijzingen
   - [Regeling optische en geluidssignalen 2009](wetgeving/RegelingOptischeEnGeluidssignalen2009/README.md) · 🟩 3 art. in Lean · APV 1 art. · 2 formele verwijzingen
     - ↩ Reglement verkeersregels en verkeerstekens 1990
+  - [Aanwijzingsbesluit veiligheidsrisicogebieden Nissewaard 16 maart 2023 tot en met 15 maart 2024](wetgeving/VeiligheidsrisicogebiedenNissewaard/README.md) · 🟩 2 art. in Lean · APV 1 art. · 2 formele verwijzingen
+    - ↩ Gemeentewet
+    - ↩ Wet wapens en munitie
   - [Verklaring betalingsgedrag nakoming fiscale verplichtingen](wetgeving/VerklaringBetalingsgedrag/README.md) · 🟩 0 art. in Lean · APV 1 art. · 2 formele verwijzingen
   - [Verordening (EU) 2017/745 betreffende medische hulpmiddelen](wetgeving/VerordeningMedischeHulpmiddelen/README.md) · 🟩 1 art. in Lean · APV 1 art. · 2 formele verwijzingen
     - ↩ Verordening (EG) nr. 765/2008
@@ -720,7 +723,9 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:73b | WetboekVanStrafrecht | 429 | `Apv.H2.Art2_73b_Situatie.sr._default` |
 | APV | 2:73b | WetboekVanStrafrecht | 431 | `Apv.H2.Art2_73b_Situatie.sr._default` |
 | APV | 2:75 | Gemeentewet | 154a | `Apv.H2.art2_75_hoogstensTwaalfUur` |
-| APV | 2:76 | Gemeentewet | 151b | `Apv.H2.art2_76_kanAanwijzenGw` |
+| APV | 2:76 | Gemeentewet | 151b | `Apv.H2.art2_76_kanAanwijzen` |
+| APV | 2:76 | VeiligheidsrisicogebiedenNissewaard | – | `Apv.H2.art2_76_veiligheidsrisicogebied` |
+| APV | 2:76 | VeiligheidsrisicogebiedenNissewaard | 1 | `Apv.H2.art2_76_veiligheidsrisicogebied` |
 | APV | 2:79 | Gemeentewet | 151d | `Apv.H2.art2_79_lid2_burgemeester` |
 | APV | 3:11 | AlgemeneTermijnenwet | – | `Apv.H3.art3_11_lid2_hoogstens_twaalf_weken_na_verval` |
 | APV | 3:11 | Vreemdelingenwet2000 | – | `Apv.H3.art3_11_lid1_aanvraagVolledig.match_1` |
@@ -1270,6 +1275,7 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | UitvoeringsbesluitArt437 | 2 | WetOpDeIdentificatieplicht | 1 | `Wetgeving.UitvoeringsbesluitArt437.art2_lid1_nageleefd` |
 | UitvoeringsbesluitArt437 | 437 | WetOpDeIdentificatieplicht | – | `Wetgeving.UitvoeringsbesluitArt437.Inkoop.noConfusionType` |
 | UitvoeringsbesluitArt437 | 437 | WetboekVanStrafrecht | 437 | `Wetgeving.UitvoeringsbesluitArt437.aanwijzing` |
+| VeiligheidsrisicogebiedenNissewaard | – | Gemeentewet | 151b | `Wetgeving.VeiligheidsrisicogebiedenNissewaard.besluit151b_rechtmatig` |
 | VerordeningMedischeHulpmiddelen | – | VerordeningCE | – | `Wetgeving.VerordeningMedischeHulpmiddelen.Aangebracht.markering` |
 | VerordeningMedischeHulpmiddelen | – | VerordeningCE | 30 | `Wetgeving.VerordeningMedischeHulpmiddelen.condoomMetGeldigeCEMarkering` |
 | VerordeningNautischBeheerZuidHolland2022 | 3 | ZuidHollandseOmgevingsverordening | – | `Wetgeving.VerordeningNautischBeheerZuidHolland2022.art3_vanToepassing` |

@@ -1,7 +1,10 @@
 import ApvNissewaard.H2.Lokaal
 import wetgeving.Gemeentewet.H09.Raad
+import wetgeving.VeiligheidsrisicogebiedenNissewaard.H01.Aanwijzing
 
 namespace Apv.H2
+
+open Wetgeving
 
 /-- APV 2:74: op openbare plaatsen ophouden met het kennelijke handelsdoel. -/
 def art2_74_verboden (openbarePlaats ophouden kennelijkDoelAfleverenAanbiedenVerwervenOfBemiddelen
@@ -65,26 +68,45 @@ theorem art2_75_hoogstensTwaalfUur (n : Art2_75_Voorschrift → Prop)
     o.duurMinuten ≤ 12 * 60 :=
   Wetgeving.Gemeentewet.art154a_lid7_hoogstensTwaalfUur o h.2.1
 
-/-- APV 2:76: bevoegdheid tot aanwijzing van een veiligheidsrisicogebied. -/
-def art2_76_kanAanwijzen (voorwaarden151b ordeverstoringDoorWapens ernstigeVreesDaarvoor : Prop) : Prop :=
-  voorwaarden151b ∧ (ordeverstoringDoorWapens ∨ ernstigeVreesDaarvoor)
+/-! ## 2:76 Veiligheidsrisicogebieden -/
 
-/-- APV 2:76 met een concrete aanwijzing in de zin van art. 151b Gemeentewet. -/
-def art2_76_kanAanwijzenGw (a : Wetgeving.Gemeentewet.Art151b_Aanwijzing) : Prop :=
-  art2_76_kanAanwijzen (a.rechtmatig = true) (a.verstoringDoorWapens = true)
-    (a.ernstigeVrees = true)
+/-- APV 2:76: de burgemeester mag het gebied aanwijzen "overeenkomstig artikel 151b van de Gemeentewet",
+bij verstoring van de openbare orde door wapens of ernstige vrees daarvoor. De verordening die art. 151b
+lid 1 eist, is 2:76 zelf. -/
+def art2_76_kanAanwijzen (a : Gemeentewet.Art151b_Aanwijzing) : Bool :=
+  { a with verleendBijVerordening := true }.rechtmatig && (a.verstoringDoorWapens || a.ernstigeVrees)
 
-/-- APV 2:76 voegt niets toe aan art. 151b: de grond die 2:76 herhaalt, zit al in lid 1. -/
-theorem art2_76_volgt_151b (a : Wetgeving.Gemeentewet.Art151b_Aanwijzing) :
-    art2_76_kanAanwijzenGw a ↔ a.rechtmatig = true := by
-  constructor
-  · exact fun h => h.1
-  · intro h
-    refine ⟨h, ?_⟩
-    have hg : a.grond = true := by
-      simp only [Wetgeving.Gemeentewet.Art151b_Aanwijzing.rechtmatig, Bool.and_eq_true] at h
-      exact h.1.1.1.1.2
-    simpa [Wetgeving.Gemeentewet.Art151b_Aanwijzing.grond] using hg
+/-- **Bevinding.** 2:76 voegt aan art. 151b alleen de vereiste verordening toe: de grond die het artikel
+herhaalt, staat al in lid 1 van de wet. -/
+theorem art2_76_volgt_151b (a : Gemeentewet.Art151b_Aanwijzing) (h : a.verleendBijVerordening = true) :
+    art2_76_kanAanwijzen a = a.rechtmatig := by
+  have e : { a with verleendBijVerordening := true } = a := by cases a; cases h; rfl
+  rw [art2_76_kanAanwijzen, e]
+  cases hv : a.verstoringDoorWapens <;> cases he : a.ernstigeVrees <;>
+    simp [Gemeentewet.Art151b_Aanwijzing.rechtmatig, Gemeentewet.Art151b_Aanwijzing.grond, hv, he]
+
+/-- APV 2:76: de plek ligt op dag `d` in een aangewezen veiligheidsrisicogebied. Ook de voor het publiek
+openstaande gebouwen in het gebied met hun erven tellen mee. -/
+def art2_76_veiligheidsrisicogebied (g : Option VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag) :
+    Bool :=
+  VeiligheidsrisicogebiedenNissewaard.art1_aangewezen g (Kalender.datumVan d)
+
+/-- De officier van justitie mag er de bevoegdheden van art. 50–52 van de Wet wapens en munitie toepassen
+(art. 151b lid 1 Gemeentewet), als duur en gebied niet ruimer zijn dan strikt noodzakelijk. -/
+def art2_76_officierBevoegd (g : Option VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag)
+    (striktNoodzakelijk : Bool) : Bool :=
+  let b := VeiligheidsrisicogebiedenNissewaard.besluit151b striktNoodzakelijk
+  g.isSome && art2_76_kanAanwijzen b && b.officierBevoegdOp d
+
+/-- Op de peildatum mag er in de vier gebieden preventief worden gefouilleerd, daarbuiten niet. Na 15 maart
+2024 geldt dit besluit niet meer. -/
+example :
+    art2_76_veiligheidsrisicogebied (some .a) peildatum.nr = true ∧
+    art2_76_veiligheidsrisicogebied none peildatum.nr = false ∧
+    art2_76_officierBevoegd (some .a) peildatum.nr true = true ∧
+    art2_76_officierBevoegd (some .a) peildatum.nr false = false ∧
+    art2_76_officierBevoegd (some .a) (⟨2024, 3, 16⟩ : Datum).nr true = false := by
+  decide +kernel
 
 /-- APV 2:77: tijdelijk cameratoezicht op openbare en andere voor ieder toegankelijke plaatsen. -/
 def art2_77_kanPlaatsen (voorwaarden151c toezicht bepaaldeDuur openbarePlaats
