@@ -47,6 +47,22 @@ def art76_onderdelen : Nat → List Char
 /-- De verwijzing van APV 3:7 lid 2 onder b naar lid 3 onder a loopt op de peildatum leeg. -/
 theorem art76_lid3_geenOnderdeelA : 'a' ∉ art76_onderdelen 3 := by decide
 
+/-- De eerste dag van de huidige tekst (Wet OM-afdoening, Stb. 2006/330, i.w.tr. Stb. 2011/308). -/
+def art76_huidigeTekstVanaf : Datum := ⟨2011, 7, 1⟩
+
+/-- De onderdelen van art. 76 op dag `op`. Vóór 1 juli 2011 noemde lid 3 de voorwaarden waaronder het
+bestuur van 's Rijks belastingen van strafvervolging afzag: a. betaling van een geldsom, b. afstand,
+c. uitlevering, d. voldoening van het voordeel en e. alsnog voldoen aan de verplichting (bron:
+toestand 2011-01-01_0; die tekst van art. 76 gold sinds 1 februari 2006). Is zo'n voorwaarde vóór 1 juli
+2011 gesteld, dan blijft de oude tekst gelden (Stb. 2006/330, art. XI). -/
+def art76_onderdelenOp (op : Datum) (lid : Nat) : List Char :=
+  if op.nr < art76_huidigeTekstVanaf.nr then
+    if lid = 3 then ['a', 'b', 'c', 'd', 'e'] else []
+  else art76_onderdelen lid
+
+example : (art76_onderdelenOp ⟨2011, 6, 30⟩ 3).contains 'a' = true ∧
+    (art76_onderdelenOp ⟨2011, 7, 1⟩ 3).contains 'a' = false := by decide
+
 /-- Een fiscale strafbeschikking is zelf een strafbeschikking. Zij telt daarom, met een geldboete van
 € 500 of meer, langs APV 3:7 lid 1 onder i mee zodra zij onherroepelijk is. -/
 def FiscaleStrafbeschikking.onherroepelijkOp (s : FiscaleStrafbeschikking)
