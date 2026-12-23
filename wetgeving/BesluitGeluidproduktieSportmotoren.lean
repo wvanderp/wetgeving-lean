@@ -14,7 +14,7 @@ namespace Wetgeving.BesluitGeluidproduktieSportmotoren
 def regeling : Regelingsgegevens where
   map := "BesluitGeluidproduktieSportmotoren"
   naam := "Besluit geluidproduktie sportmotoren"
-  id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  id := some "BWBR0007578"
+  bron := some "https://wetten.overheid.nl/BWBR0007578/2024-02-09"
 
 end Wetgeving.BesluitGeluidproduktieSportmotoren

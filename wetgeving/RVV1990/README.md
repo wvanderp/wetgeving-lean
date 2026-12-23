@@ -28,5 +28,5 @@ genoemde historische uitzonderingen. Doelbron: [Reglement verkeersregels en verk
 - [x] 5:2–5:11 en 5:32–5:33 → via APV 1:1 relevante definities in art. 1, waaronder parkeren, voertuig en motorvoertuig.
 - [x] 5:8a → art. 1 vrachtauto (via APV 4:6c, `art4_6c_vrachtauto_rvv`); 5:10 → art. 1 rijbaan (`H5.art5_10_nietRijbaan`).
 - [x] 5:33 lid 3 a → art. 29 lid 1 (`H02/Signalen.lean`; `H5.art5_33_lid3a_art29`). Interpretatiekeuze: APV "geneeskundige hulpverlening" = RVV "spoedeisende medische hulpverlening"; letterlijk is de APV ruimer.
-- [ ] Welke andere hulpverleningsdiensten de minister heeft aangewezen, volgt uit de [Regeling optische en geluidssignalen 2009](../RegelingOptischeEnGeluidssignalen2009/README.md); nu invoer (`andereHulpverleningsdienst aangewezen`).
+- [x] Welke andere hulpverleningsdiensten de minister heeft aangewezen: `art29_dienst` in de [Regeling optische en geluidssignalen 2009](../RegelingOptischeEnGeluidssignalen2009/README.md) bepaalt de invoer van `andereHulpverleningsdienst`.
 - [ ] De parkeer- en stilstaanverboden van art. 23–24 (§ 9–10) zijn niet uitgewerkt; vergelijk ze met APV 5:2–5:10 op overlap.
