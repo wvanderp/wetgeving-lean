@@ -89,9 +89,12 @@ def art3_208_aangewezen (teeltInOpenlucht alleenHuishoudenEducatieOnderzoekOfVol
   teeltInOpenlucht && !alleenHuishoudenEducatieOnderzoekOfVolkstuin
 
 /-- Art. 3.265 en 3.276: autoberging en pechhulp (opslaan of repareren elders dan bij de pech), en
-voor derden onderhouden, repareren, schoonmaken of ombouwen van motorvoertuigen. -/
-def art3_265_3_276_aangewezen (autoberging voorDerdenOnderhoudOfReparatie : Bool) : Bool :=
-  autoberging || voorDerdenOnderhoudOfReparatie
+voor derden onderhouden, repareren, schoonmaken of ombouwen van gemotoriseerde voertuigen, of
+gelegenheid bieden om ze schoon te maken. `alleenArt3_276Lid3`: alleen landbouwwerktuigen, autobussen
+of spoorvoertuigen, of elektrische tweewielers (art. 3.276 lid 3). -/
+def art3_265_3_276_aangewezen (autoberging voorDerdenOnderhoudOfReparatie
+    gelegenheidSchoonmaken alleenArt3_276Lid3 : Bool) : Bool :=
+  autoberging || ((voorDerdenOnderhoudOfReparatie || gelegenheidSchoonmaken) && !alleenArt3_276Lid3)
 
 /-- De feiten over een activiteit waarmee hoofdstuk 3 hier wordt getoetst. -/
 structure MbaFeiten where

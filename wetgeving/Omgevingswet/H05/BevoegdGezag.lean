@@ -102,7 +102,8 @@ theorem art5_1_vergunningplicht_omgevingsplan (b : Overheid) (v : Bool) :
 def art1_1_wateractiviteit : Activiteit → Bool
   | .beperkingengebied .waterstaatswerk _ | .lozing _ | .stortingOpZee | .wateronttrekking _
   | .waterschapsverordening => true
-  /- Een installatie in een waterstaatswerk telt mee, behalve een mijnbouwinstallatie. -/
+  /- Een installatie in een waterstaatswerk telt mee, behalve een mijnbouwinstallatie. Bij het
+  Rijk gaat het hier om mijnbouwinstallaties (art. 5.11 lid 1 onder f onder 4°). -/
   | .beperkingengebied .installatieInWaterstaatswerk _ => false
   | .omgevingsverordening w => w
   | _ => false

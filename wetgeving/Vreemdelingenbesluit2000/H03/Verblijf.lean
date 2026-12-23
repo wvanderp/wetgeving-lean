@@ -73,11 +73,19 @@ theorem art3_3_lid5_bovenWettelijkMaximum : 180 < art3_3_dagen .studentMobilitei
 
 /-- Art. 3.3 lid 2 en 3: bij een reisvisum en bij kort verblijf eindigt de termijn uiterlijk op de
 achtste dag nadat blijkt dat de vreemdeling langer wil blijven. `voornemen` telt de dagen sinds
-inreis tot die omstandigheden. -/
+inreis tot die omstandigheden (0 op de dag van inreis). De achtste dag daarna hoort nog bij de
+termijn en is, met de dag van inreis als eerste dag, dag `n + 9`. -/
 def art3_3_lid2_3_dagen (g : Groep) (voornemen : Option Nat) : Nat :=
   match g, voornemen with
-  | .reisvisum _, some n | .kortVerblijf _, some n => min (art3_3_dagen g) (n + 8)
+  | .reisvisum _, some n | .kortVerblijf _, some n => min (art3_3_dagen g) (n + 9)
   | _, _ => art3_3_dagen g
+
+/-- Blijkt het voornemen op de dag van inreis (dag 100), dan is dag 108 de laatste dag. -/
+example :
+    let t : Vreemdelingenwet2000.VrijeTermijn :=
+      { inreis := 100, dagen := art3_3_lid2_3_dagen (.kortVerblijf false) (some 0) }
+    Vreemdelingenwet2000.art12_toegestaan t 108 = true ∧
+      Vreemdelingenwet2000.art12_toegestaan t 109 = false := by decide
 
 /-- De vrije termijn voor art. 8 onder i Vw. -/
 def vrijeTermijn (inreis : Dag) (g : Groep) (voornemen : Option Nat := none) :

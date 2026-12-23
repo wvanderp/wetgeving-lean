@@ -262,7 +262,7 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "UR-144"⟩,
   ⟨none, some "valerylfentanyl"⟩,
   ⟨none, some "XLR-11"⟩,
-  ⟨some "zipeprol", some "– |"⟩]
+  ⟨some "zipeprol", none⟩]
 
 /-- Lijst II, eerste tabel. -/
 def lijstII_tabel : List Regel := [
@@ -347,7 +347,7 @@ def lijstII_tabel : List Regel := [
   ⟨some "tetrazepam", none⟩,
   ⟨some "triazolam", none⟩,
   ⟨some "vinylbital", none⟩,
-  ⟨some "zolpidem", some "– |"⟩]
+  ⟨some "zolpidem", none⟩]
 
 /-- Lijst II, paddo's onder A: van nature psilocine of psilocybine. -/
 def lijstII_paddosA : List Regel := [
