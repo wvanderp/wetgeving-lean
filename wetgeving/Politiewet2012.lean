@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Politiewet2012.H01.Politie
+import wetgeving.Politiewet2012.H02.Gezag
 
 /-!
 # Politiewet 2012 en historische Politiewet 1993
