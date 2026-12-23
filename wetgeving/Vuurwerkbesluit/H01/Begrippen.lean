@@ -25,15 +25,18 @@ structure PyrotechnischArtikel where
   `none` als het artikel tot geen enkele soort van de bijlagen behoort. -/
   samenstelling : Option Vuurwerk := none
   /-- Art. 1.1.3 lid 2: een artikel van categorie P1 of P2 dat als vuurwerk wordt gebruikt of
-  kennelijk daarvoor is bestemd. -/
+  kennelijk daarvoor is bestemd. Bij een niet ingedeeld artikel: het is een artikel ter vermaak
+  (art. 1.1.1), zoals illegaal vuurwerk zonder categorie. -/
   alsVuurwerkGebruikt : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 1.1.1 lid 1: "vuurwerk: pyrotechnische artikelen ter vermaak" (categorie F1–F4), met
+/-- Art. 1.1.1 lid 1: "vuurwerk: pyrotechnische artikelen ter vermaak". Dat zijn F1–F4 en ook een
+artikel ter vermaak dat niet is ingedeeld: de omschrijving stelt indeling niet als eis. Met
 art. 1.1.3 lid 2: het besluit geldt ook voor P1 en P2 die als vuurwerk worden gebruikt. -/
 def art1_1_1_vuurwerk (a : PyrotechnischArtikel) : Bool :=
   art1A_1_3_lid3_a_vuurwerk a.categorie ||
-    ((a.categorie == .p1 || a.categorie == .p2) && a.alsVuurwerkGebruikt)
+    ((a.categorie == .p1 || a.categorie == .p2 || a.categorie == .nietIngedeeld) &&
+      a.alsVuurwerkGebruikt)
 
 /-- **Art. 2.1.1**: bij regeling van de Minister is het vuurwerk aangewezen als vuurwerk dat ter
 beschikking mag worden gesteld voor particulier gebruik. Dat is de Regeling aanwijzing

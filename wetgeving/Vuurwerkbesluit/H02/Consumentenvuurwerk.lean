@@ -122,9 +122,11 @@ def art2_3_6_verboden (f : Afsteken) : Bool :=
 
 /-- Art. 3B.1 lid 1 is van toepassing: vuurwerk of een theaterartikel, buiten "de situatie,
 bedoeld in artikel 2.3.6" en buiten een onderzoeksinstelling. Die situatie lezen we als:
-anders dan bedrijfsmatig tot ontbranding brengen. -/
+vuurwerk anders dan bedrijfsmatig tot ontbranding brengen. Art. 2.3.6 noemt alleen vuurwerk, dus
+voor theaterartikelen (T1, T2) geldt het vergunningvereiste ook buiten beroep of bedrijf. -/
 def art3B_1_lid1_vanToepassing (f : Afsteken) : Bool :=
-  art1_1_3_vanToepassing f.artikel f.uitzondering && f.gebruiker.bedrijfsmatig &&
+  art1_1_3_vanToepassing f.artikel f.uitzondering &&
+    (f.gebruiker.bedrijfsmatig || !art1_1_1_vuurwerk f.artikel) &&
     !f.gebruiker.onderzoeksinstelling
 
 /-- **Art. 3B.1 lid 1**: verboden zonder toepassingsvergunning. -/
@@ -167,13 +169,23 @@ theorem afsteken_verboden_voorziet (f : Afsteken)
 theorem art2_3_6_art3B_1_uitsluitend (f : Afsteken) :
     (art2_3_6_vanToepassing f && art3B_1_lid1_vanToepassing f) = false := by
   simp only [art2_3_6_vanToepassing, art3B_1_lid1_vanToepassing]
-  cases f.gebruiker.bedrijfsmatig <;> simp
+  cases f.gebruiker.bedrijfsmatig <;> cases art1_1_1_vuurwerk f.artikel <;> simp
 
 /-- Fop- en schertsvuurwerk door een particulier: het besluit regelt het tijdstip niet, dus de
 APV (4:6) vult aan. -/
 theorem fopEnScherts_nietVoorzien (f : Afsteken) (h : art1_1_1_fopEnScherts f.artikel = true)
-    (hb : f.gebruiker.bedrijfsmatig = false) : afsteken_voorziet f = false := by
-  simp [afsteken_voorziet, art2_3_6_vanToepassing, art3B_1_lid1_vanToepassing, h, hb]
+    (hv : art1_1_1_vuurwerk f.artikel = true) (hb : f.gebruiker.bedrijfsmatig = false) : afsteken_voorziet f = false := by
+  simp [afsteken_voorziet, art2_3_6_vanToepassing, art3B_1_lid1_vanToepassing, h, hv, hb]
+
+/-- Niet ingedeeld (illegaal) vuurwerk en een theaterartikel, op 1 december door een particulier:
+het besluit voorziet in beide gevallen en verbiedt het afsteken. -/
+example :
+    let illegaal : Afsteken :=
+      { artikel := { categorie := .nietIngedeeld, alsVuurwerkGebruikt := true }
+        moment := ⟨12, 1, 4, 1200⟩ }
+    let theater : Afsteken := { artikel := { categorie := .t2 }, moment := ⟨12, 1, 4, 1200⟩ }
+    (afsteken_voorziet illegaal && art2_3_6_verboden illegaal && afsteken_voorziet theater &&
+      art3B_1_lid1_verboden theater) = true := by decide
 
 /-- 31 december 2023 was een zondag: verkoop op 28, 29 en 30 december, niet op 31 december. -/
 example :
