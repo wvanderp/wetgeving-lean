@@ -12,7 +12,7 @@ Versie 2 gold van 2 januari tot en met 6 juni 2024.
 - [x] APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3 en 2:46 lid 2, bij een waterstaatswerk → **koppelpunt** `art1_8_art2_124_regelsGesteld` (`H02/Waterstaatswerken.lean`).
 - [ ] Interpretatiekeuze: bij waterstaatswerken telt de zorgplicht van art. 1.8 mee als regel, dus elke activiteit in het gebied is geregeld (enger: `art2_125_inhoudelijkeRegels`). Bij wegen kan dat niet, omdat art. 1.8 alleen het watersysteem beschermt; daar moet hoofdstuk 5 de activiteit zelf noemen.
 - [ ] Of rijden zonder rubberbanden over een berm (APV 2:46) "gebruik in strijd met het doel" van de weg is (art. 5.46 lid 1), is een oordeel over de feiten.
-- [x] Bevinding: bijenkasten in de berm (APV 2:64) vallen onder "dieren hebben" in art. 5.46 lid 4.
+- [x] Bevinding: bijenkasten in de berm (APV 2:64) vallen onder "dieren hebben" in art. 5.46 lid 4. Gekoppeld in `Apv.H2.art2_64_lid4_wegregels`.
 - [ ] De begrenzing (bijlage III) is alleen als geografisch informatieobject beschikbaar; de ligging is een feit. Niet uitgewerkt zijn hoofdstuk 3, 4 en 6 en de afdelingen van hoofdstuk 2 en 5 die geen APV-norm raken.
 
 ## Hoofdstuk 5
