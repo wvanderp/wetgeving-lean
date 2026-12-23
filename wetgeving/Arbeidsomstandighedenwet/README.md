@@ -6,4 +6,6 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 [Arbeidsomstandighedenwet op de peildatum](https://wetten.overheid.nl/BWBR0010346/2024-02-09)
 
-- [ ] APV 3:15 lid 2 j → art. 15 (bedrijfshulpverlening). Onderzoek de verhouding tussen de wettelijke BHV-eisen, de professionele eisen uit het bedrijfsplan en zo nodig de scholing.
+- [x] APV 3:15 lid 2 j → art. 1 en 15 in `H03/Bedrijfshulpverlening.lean` (`beheerderGeschiktVoorBhv`, `art15_voldoet`). Bron: toestand 20 juni 2023, geldend op 9 februari 2024.
+- [ ] Bevinding: werken er alleen zelfstandigen, dan verplicht de wet niet tot bedrijfshulpverlening (`alleenZelfstandigen_geenPlicht`); de APV stelt de eis aan de beheerder dan zelfstandig.
+- [ ] De eisen voor agressiebeheersing in 3:15 lid 2 j staan niet in deze wet als concrete norm en blijven invoer.

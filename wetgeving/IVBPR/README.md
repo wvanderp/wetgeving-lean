@@ -28,3 +28,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [ ] Toelichting 5:7 via toelichting 4:15 → art. 19 en toepasselijke reclamebeperkingen op de APV-peildatum.
+
+## Besluit voor de formalisatie
+
+- [ ] Overgeslagen: geen normtekst van de APV verwijst naar dit verdrag, alleen toelichtingen en de bevindingen bij hoofdstuk 6. De toetsing van APV-bepalingen aan grondrechten is een oordeel per geval en is niet als feit gemodelleerd.

@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Dienstenrichtlijn.H01.Begrippen
+import wetgeving.Dienstenrichtlijn.H03.Vergunningstelsels
 
 /-!
 # Dienstenrichtlijn (2006/123/EG)

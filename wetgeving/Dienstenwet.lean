@@ -1,5 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.Dienstenwet.H01.Toepassing
+import wetgeving.Dienstenwet.H05.Fictie
 
 /-!
 # Dienstenwet

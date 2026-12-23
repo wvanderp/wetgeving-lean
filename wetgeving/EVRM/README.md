@@ -35,3 +35,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 Zie de hierboven vermelde doelbron.
 
 - [ ] 6:1 → art. 7 (legaliteit) en toepasselijke rechtspraak bij onduidelijke strafverwijzingen en dubbele maxima. 6:3 → art. 8 (woning, wettelijke grondslag en evenredigheid), in samenhang met Grondwet en Awbi.
+
+## Besluit voor de formalisatie
+
+- [ ] Overgeslagen: geen normtekst van de APV verwijst naar dit verdrag, alleen toelichtingen en de bevindingen bij hoofdstuk 6. De toetsing van APV-bepalingen aan grondrechten is een oordeel per geval en is niet als feit gemodelleerd.

@@ -1,5 +1,6 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.VerordeningCE.H04.Markering
 
 /-!
 # Verordening (EG) nr. 765/2008

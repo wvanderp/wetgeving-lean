@@ -5,4 +5,7 @@
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Doelbron: [Wet op de lijkbezorging](https://wetten.overheid.nl/BWBR0005009/2024-02-09).
 
-- [ ] 5:35 en 5:36 leden 1 en 3 → art. 35 en 58–66b (begraafplaatsen, as, asbus, nabestaande, verstrooiing, permanent terrein). Toelichting 5:37 → wetsgeschiedenis bij de wijziging van 26 maart 1998, onder meer [Kamerstuk 25 272, nr. 3](https://zoek.officielebekendmakingen.nl/kst-25272-3.html). Volg de uitvoeringsregels voor asbezorging en de plaatselijke beheersverordening.
+- [x] 5:35 → `asVolgensWet` en `art66b_permanentTerrein`; 5:36 lid 3 → `zorgdragendeNabestaande`, in `H04/As.lean` (art. 58–60, 66a en 66b). Bron: toestand 1 januari 2022, geldend op 9 februari 2024.
+- [ ] Bevinding: een crematorium of begraafplaatshouder mag op land alleen op een permanent terrein verstrooien (art. 66a lid 3), dus incidentele verstrooiing is altijd die van de nabestaande (`houder_nooitIncidenteel`).
+- [ ] Bevinding: art. 66a regelt alleen as in een asbus. As die een nabestaande op andere wijze geborgen krijgt (art. 58 lid 3) valt buiten art. 66a, en 5:36 lid 3 APV (nabestaande die zorg draagt voor de asbus) past er niet op.
+- [ ] Art. 35 (tijden van begraven) raakt geen APV-norm. Toelichting 5:37 (wetsgeschiedenis) is geen norm en is overgeslagen.
