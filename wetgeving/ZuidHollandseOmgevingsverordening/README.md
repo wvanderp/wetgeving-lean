@@ -42,7 +42,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [x] 5:6 lid 3 en 5:20 lid 1 → afdeling 3.8. Een standplaats voor handel staat in art. 3.177 lid 1 onder e en heeft een provinciale vergunning nodig.
-- [x] 5:24 lid 4, 5:25 lid 3, 5:28 lid 2 en 5:30 lid 2 → afdeling 3.7, met de ligplaatsregels van art. 3.169.
+- [x] 5:24 lid 4, 5:25 lid 3, 5:28 lid 2 en 5:30 lid 2 → afdeling 3.7, met de ligplaatsregels van art. 3.169. Gekoppeld in `Apv.H5` (`Water.lean`).
 - [ ] Bevinding: afdeling 3.7 geldt alleen op de provinciale vaarwegen A-1 tot en met A-11 van bijlage VII. De vaarwegen van waterschap Hollandse Delta (B-7 Voedingskanaal en B-8 Brielse Maas/Brielse Meer) horen daar niet bij (`art3_157_niet_op_b`). Voor zover in Nissewaard geen vaarweg van lijst A.1 ligt, hebben de verwijzingen in 5:24, 5:25, 5:28 en 5:30 dus geen gevolg.
 - [x] 5:33 lid 4 b → bevinding: het begrip toestel (bijlage I) sluit motorrijtuigen uit. "Motorrijtuigen die zijn aangewezen als toestel" bestaan niet, dus `motorrijtuigAangewezenAlsToestel` is altijd onwaar. Rijden met een motorrijtuig buiten de weg is in een stiltegebied wel apart vergunningplichtig (art. 3.16 lid 1 b, `art3_16_crossmotor`).
 - [x] 5:34 lid 5 → bevinding: over vuur regelt de verordening alleen het verbranden van *afvalstoffen* in een waterwingebied of grondwaterbeschermingszone (art. 3.50 en 3.51). Overig stoken is niet geregeld.

@@ -20,5 +20,5 @@ Versie 2 gold van 2 januari tot en met 6 juni 2024.
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
-- [x] 5:24 lid 4 en 5:25 lid 3 → **koppelpunt** `art1_8_art2_124_regelsGesteld` levert `.waterschap` in `Apv.H5.Waterregeling`. Steigers: `art2_2_vergunningplicht`; ook een steiger die alleen gemeld hoeft te worden is geregeld (`art2_4_gemelde_steiger`).
+- [x] 5:24 lid 4 en 5:25 lid 3 → **koppelpunt** `art1_8_art2_124_regelsGesteld` is gekoppeld in `Apv.Beperkingengebiedactiviteit.regelsWaterstaatswerk`. Steigers: `art2_2_vergunningplicht`; ook een steiger die alleen gemeld hoeft te worden is geregeld (`art2_4_gemelde_steiger`).
 - [ ] Bevinding: APV 5:6 lid 3 en 5:20 lid 1 noemen de waterschapsverordening niet, hoewel art. 5.6 lid 6 standplaatsen langs waterschapswegen vergunningplichtig maakt. APV 5:20 wijkt daar alleen als de verordening telt als regel "krachtens de Omgevingswet". Vraag dit na bij de gemeente.

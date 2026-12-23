@@ -20,5 +20,5 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
-- [x] 5:24 lid 4 → hoofdstuk 5 (kabels) in openbare wateren (`Grond.water`). **Koppelpunt:** `art5_4_voorziet` levert de waarde `.telecommunicatiewet` in `Apv.H5.Waterregeling`. De uitvoeringsregels staan in de [Telecommunicatieverordening Nissewaard](../TelecommunicatieverordeningNissewaard/README.md).
+- [x] 5:24 lid 4 → hoofdstuk 5 (kabels) in openbare wateren (`Grond.water`). **Koppelpunt:** `art5_4_voorziet` is gekoppeld in `Apv.H5.art5_24_lid4_voorzien`. De uitvoeringsregels staan in de [Telecommunicatieverordening Nissewaard](../TelecommunicatieverordeningNissewaard/README.md).
 - [ ] Interpretatiekeuze: "voor eenieder toegankelijk" (art. 1.1, openbare gronden onder b) betrokken op alles onder b, ook op het water zelf.

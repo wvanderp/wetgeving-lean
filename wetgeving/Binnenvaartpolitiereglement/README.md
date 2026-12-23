@@ -56,11 +56,9 @@ bijlage 6 volgen de CEVNI-lezing van de afbeeldingen.
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder
 genoemde historische uitzonderingen. Doelbron: [Binnenvaartpolitiereglement](https://wetten.overheid.nl/BWBR0003628/2024-02-09).
 
-- [x] 5:24 lid 4 → art. 1.15 (`Apv.H5.art5_24_lid4_bpr`); 5:30 lid 2 → art. 8.08
-  (`Apv.H5.art5_30_lid2_bpr`, `Apv.H5.art5_30_wijkt_voor_bpr8_08`).
-- [x] **Koppelpunten** met toepassingsgebied ([Vaststellingsbesluit](../VaststellingsbesluitBinnenvaartpolitiereglement/README.md)) in `H07/Voorziening.lean`, elk levert `.binnenvaartpolitiereglement` in `Apv.H5.Waterregeling`:
+- [x] **Koppelpunten** met toepassingsgebied ([Vaststellingsbesluit](../VaststellingsbesluitBinnenvaartpolitiereglement/README.md)) in `H07/Voorziening.lean`:
   5:24 → `art7_01_voorzietVoorwerp`; 5:25 → `art7_02_voorzietLigplaats`; 5:28 → `art1_13_voorzietBeschadiging`; 5:30 → `art8_08_voorziet`.
-  De bestaande `Apv.H5.art5_24_lid4_bpr` en `art5_30_lid2_bpr` toetsen het toepassingsgebied nog niet; vervang ze door deze.
+  Gekoppeld in `Apv.H5`: `art5_24_lid4_voorzien`, `art5_25_lid3_voorzien`, `art5_28_lid2_voorzien` en `art5_30_lid2_voorzien` (`art5_30_wijkt_voor_bpr8_08`).
 - [ ] Interpretatiekeuze 5:28: art. 1.13 verbiedt een schip een verkeersteken te beschadigen en voorziet dus; art. 1.14 legt bij een kunstwerk alleen een meldplicht op, die volgens de toelichting "bovendien nog" naast APV 5:28 geldt (`art1_14_brug`).
 - [ ] Interpretatiekeuze 5:25: het BPR voorziet als het de ligplaats verbiedt of met een teken E.5–E.7 toestaat. Bevinding: op de Oude Maas en het Spui verbiedt art. 9.03 elke ligplaats al (`art7_02_spui`), zodat een aanwijzing op grond van APV 5:25 daar niets toevoegt.
 - [ ] Vergelijk het begrip schip met de dossierkwalificatie ‘vaartuig’ in 5:24–5:25 en 5:31.

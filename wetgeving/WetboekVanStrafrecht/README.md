@@ -50,7 +50,7 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 genoemde historische uitzonderingen. Zie de hierboven vermelde doelbron.
 
 - [x] 5:34 lid 5 → art. 429 onder 1° en 3° (`Art5_34_Situatie` gebruikt `Art429_Onder1` en `Art429_Onder3`; `art5_34_wijkt_voor_429_onder3`).
-- [x] 5:24 lid 4 en 5:28 lid 2 → selecteer toepasselijke strafbepaling, in het bijzonder art. 162–163 en 427 onder 6 uit toelichting 5:24 (art. 427 onder 6° is uitgewerkt) en art. 350–351 bij beschadiging waar relevant. Toelichting 5:13 → vergelijk art. 435e en historische rechtspraak voor besloten kring en gedrukt materiaal.
+- [x] 5:24 lid 4 en 5:28 lid 2 → selecteer toepasselijke strafbepaling, in het bijzonder art. 162–163 en 427 onder 6 uit toelichting 5:24 (art. 427 onder 6° is uitgewerkt) en art. 350–351 bij beschadiging waar relevant. Toelichting 5:13 → vergelijk art. 435e en historische rechtspraak voor besloten kring en gedrukt materiaal. Gekoppeld in `Apv.H5` (`Water.lean`).
 
 ## Hoofdstuk 6
 
