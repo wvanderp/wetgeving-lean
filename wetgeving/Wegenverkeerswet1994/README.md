@@ -21,7 +21,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 [Brondocument of versieoverzicht](https://wetten.overheid.nl/BWBR0006622/2024-02-09)
 
 - [x] Art. 5 (`H02/Verkeersgedrag.lean`, `art5_verboden` op een `Art5_Gedraging`). APV 2:19 lid 3 is gekoppeld (`art2_19_lid3_metArt5`). Bewezen: bij een scherp voorwerp dat gevaar op een weg kan veroorzaken gaat art. 5 voor en geldt 2:19 niet (`art2_19_lid3_art5_gaatVoor`). 2:19 houdt dus alleen betekenis waar geen gevaar kan ontstaan of waar het pad geen weg is.
-- [ ] APV 2:11 lid 3 (`andereRegeling`) en 2:47 lid 2 (`wvw5`) nemen art. 5 nog als invoer aan. Vervang die door `art5_verboden` zodra de koppeling met het Wetboek van Strafrecht in die artikelen stabiel is.
+- [x] **Koppelpunt** voor APV 2:11 lid 3 (`andereRegeling`) en 2:47 lid 2 (`wvw5`): `art5_verboden` op een `Art5_Gedraging`. Beide normen nemen art. 5 nog als invoer aan. Omdat art. 5 een gevaarzettingsdelict is, wijkt de APV al als gevaar of hinder op de weg mogelijk is (`art5_mogelijkGevaar_volstaat`), en nooit buiten de weg (`art5_alleenOpDeWeg`).
 - [x] Art. 10 (wedstrijden op de weg, `art10_lid1_verboden`, met de deelnemers van lid 3) voor de toelichting bij 2:24. Art. 1 en 2 voor de toelichting bij 2:9 en 2:12.
 
 ## Hoofdstuk 4
@@ -40,4 +40,4 @@ genoemde historische uitzonderingen. Doelbron: [Wegenverkeerswet 1994](https://w
 - [x] 5:2–5:12 en 5:32–5:33 → via APV 1:1 art. 1 lid 1 b en e (weg, bromfiets waar gebruikt). Deze artikelen gebruiken `H1.art1_1_weg` en `H1.art1_1_bromfiets`, die nu op art. 1 steunen.
 - [x] 5:15 lid 3 a → art. 5 (`art5_15_lid3a_art5`: valt de gedraging onder art. 5, dan is het ventverbod niet overtreden).
 - [x] 5:33 → art. 18 lid 1 (`art18_lid1_bevoegd`): op gemeentelijke wegen neemt het college de verkeersbesluiten.
-- [ ] Toelichting 5:4 → art. 71 e.v. en 72 e.v. met de Regeling voertuigen (technische eisen en APK).
+- [x] Toelichting 5:4 → art. 72 en 73 (keuringsplicht) staan bij het [Besluit voertuigen](../BesluitVoertuigen/README.md) (`art4_keuringsplicht`). De technische eisen krachtens art. 71 zijn niet uitgewerkt; de APV-norm verwijst er niet naar.
