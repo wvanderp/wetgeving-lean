@@ -13,7 +13,7 @@ BWBR0003628, toestand van 2017-01-01, [brontekst](https://wetten.overheid.nl/BWB
 - Hoofdstuk 6 `H06/Vaarregels.lean` (art. 6.01–6.22) en `H06/KunstwerkenSlechtZicht.lean` (art. 6.23–6.33: veerponten, bruggen, stuwen, sluizen, slecht zicht).
 - Hoofdstuk 7 `H07/Ligplaats.lean`: art. 7.01–7.11.
 - Hoofdstuk 8 `H08/AanvullendeBepalingen.lean`: art. 8.01–8.08 (kleine schepen, snelle motorboten, waterskiën, zwemmen).
-- Hoofdstuk 9 `H09/Rijksvaarwegen.lean`: art. 9.01–9.08 en bijlagen 9, 10, 13–18, met de wateren rond Nissewaard (`NissewaardWater`: Oude Maas, Spui, Hartelkanaal).
+- Hoofdstuk 9 `H09/Rijksvaarwegen.lean`: art. 9.01–9.08 en bijlagen 9, 10, 13–18.
 - Hoofdstuk 10 `H10/Zeehavens.lean`: art. 10.01–10.11, bijlagen 11 en 12.
 - Hoofdstuk 11 `H11/Maas.lean` (vervallen), hoofdstuk 12 `H12/Westerschelde.lean`, hoofdstuk 13 `H13/DenHelder.lean`.
 

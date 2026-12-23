@@ -99,7 +99,7 @@ def art22_70_buitenBeschouwing (verordeningRegeltOnversterkt : Bool) : Geluidbro
   | _ => true
 
 /-- APV 4:5 regelt onversterkte muziek. Daardoor telt zij in Nissewaard mee; zonder APV 4:5 niet. -/
-theorem art22_70_lid1i_door_apv_4_5 :
+theorem art22_70_lid1i_door_verordening :
     art22_70_buitenBeschouwing true .onversterkteMuziek = false ∧
     art22_70_buitenBeschouwing false .onversterkteMuziek = true := by decide
 
@@ -188,7 +188,7 @@ def art22_63_overtreding (a : Activiteitfeiten) (verordeningRegeltOnversterkt : 
 
 /-- APV 4:3 lid 1 staat tien incidentele festiviteiten toe. Dat past binnen de twaalf van
 art. 22.73: alle tien schorsen de waarden, de elfde niet. -/
-theorem art22_73_apv_tien_dagen (n : Nat) :
+theorem art22_73_tien_dagen (n : Nat) :
     art22_73_waardenGeldenNiet false (some (.eigen n 10)) = decide (n ≤ 10) := by
   simp only [art22_73_waardenGeldenNiet, Bool.not_false, Bool.and_true]
   by_cases h : n ≤ 10 <;> simp [h] <;> omega

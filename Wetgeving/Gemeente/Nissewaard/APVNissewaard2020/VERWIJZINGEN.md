@@ -85,7 +85,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - APV 1:1, ‘gebouw’.
 - ‘gebouw’ → `bijlageI_gebouw`, gebouwd op `Omgevingswet.art1_1_gebouw`; `bijlageI_gebouw_is_bouwwerk` bewijst dat een gebouw altijd een bouwwerk is. Gekoppeld in `APVNissewaard2020.H1.art1_1_gebouw` en `APVNissewaard2020.H1.art1_1_gebouw_is_bouwwerk`.
 - `bijlageI_gebouw`. APV 4:9 gebruikt ‘gebouwen’ uit APV 1:1 → bijlage I, ‘gebouw’. Volg de daarin gebruikte begrippen en bepaal bij concrete riolen of putten de ligging ten opzichte van het gebouw.
-- `bijlageI_gebouw`, `art5_25_voorziet`, `art2_31_hoofdstukGeldt`, `art2_31_uitgezonderdWoonschip`, `art3_5_zorgplicht`. 5:9 en 5:22 → bijlage I, gebouw via 1:1. 5:25 lid 3 → selecteer bouwregels voor het betrokken woonschip of andere bouwwerken; volg ook bijlage Omgevingswet (bouwwerk, uitzonderingen voor varende schepen). Vergelijk de historische toelichting over het Bouwbesluit 2012. Gekoppeld in `APVNissewaard2020.H5` (`Water.lean`).
+- `bijlageI_gebouw`, `vaartuig_voorziet`, `art2_31_hoofdstukGeldt`, `art2_31_uitgezonderdWoonschip`, `art3_5_zorgplicht`. 5:9 en 5:22 → bijlage I, gebouw via 1:1. 5:25 lid 3 → selecteer bouwregels voor het betrokken woonschip of andere bouwwerken; volg ook bijlage Omgevingswet (bouwwerk, uitzonderingen voor varende schepen). Vergelijk de historische toelichting over het Bouwbesluit 2012. Gekoppeld in `APVNissewaard2020.H5` (`Water.lean`).
 
 ## Besluit buitengewoon opsporingsambtenaar
 
@@ -125,7 +125,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Binnenvaartpolitiereglement
 
-- **Koppelpunten** met toepassingsgebied ([Vaststellingsbesluit](../../../Rijk/VaststellingsbesluitBinnenvaartpolitiereglement/README.md)) in `H07/Voorziening.lean`: 5:24 → `art7_01_voorzietVoorwerp`; 5:25 → `art7_02_voorzietLigplaats`; 5:28 → `art1_13_voorzietBeschadiging`; 5:30 → `art8_08_voorziet`. Gekoppeld in `APVNissewaard2020.H5`: `art5_24_lid4_voorzien`, `art5_25_lid3_voorzien`, `art5_28_lid2_voorzien` en `art5_30_lid2_voorzien` (`art5_30_wijkt_voor_bpr8_08`).
+- **Koppelpunten** met toepassingsgebied ([Vaststellingsbesluit](../../../Rijk/VaststellingsbesluitBinnenvaartpolitiereglement/README.md)) in [Samenloop](Samenloop/Binnenvaartpolitiereglement.lean): 5:24 → `art7_01_voorzietVoorwerp`; 5:25 → `art7_02_voorzietLigplaats`; 5:28 → `art1_13_voorzietBeschadiging`; 5:30 → `art8_08_voorziet`. Gekoppeld in `APVNissewaard2020.H5`: `art5_24_lid4_voorzien`, `art5_25_lid3_voorzien`, `art5_28_lid2_voorzien` en `art5_30_lid2_voorzien` (`art5_30_wijkt_voor_bpr8_08`).
 - Interpretatiekeuze 5:28: art. 1.13 verbiedt een schip een verkeersteken te beschadigen en voorziet dus; art. 1.14 legt bij een kunstwerk alleen een meldplicht op, die volgens de toelichting "bovendien nog" naast APV 5:28 geldt (`art1_14_brug`).
 - Interpretatiekeuze 5:25: het BPR voorziet als het de ligplaats verbiedt of met een teken E.5–E.7 toestaat. Bevinding: op de Oude Maas en het Spui verbiedt art. 9.03 elke ligplaats al (`art7_02_spui`), zodat een aanwijzing op grond van APV 5:25 daar niets toevoegt.
 
@@ -236,7 +236,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - 5:18 en 5:23 → `OmgevingsplanNissewaard.strijdMetOmgevingsplan`. 5:5 lid 2 en 5:34 lid 1 → datum 1 januari 2024 als grens voor de historische Wm. 5:18 leden 3 en 6 en 5:23 lid 3 → art. 2.4, 4.14 e.v. en hoofdstuk 22. 5:20 lid 1, 5:24 lid 4 en 5:25 lid 3 → art. 1.1 en bijlage (beperkingengebiedactiviteit, weg en waterstaatswerk), art. 5.1 en de toepasselijke uitvoeringsregels. 5:25 lid 3, 5:30 lid 2 en 5:32 lid 3 → toepasselijke regel per activiteit en locatie.
 - Aan de kant van de Omgevingswet: `Omgevingsbesluit.art2_1a_isOmgevingsvergunning` bepaalt welke APV-vergunning onder art. 5.1 lid 1 a valt; de strafbaarstelling zelf hoort bij de WED. 6:1 lid 3 via WED en APV 2:10–2:12 → art. 5.1 lid 1 a en 22.8 met de regels voor uit de verordening voortgezette vergunningplichten. Onderzoek per voorschrift de juridische koppeling van de WED aan de omgevingsvergunning.
 - De algemene zorgplicht (art. 1.6 en 1.7) telt niet als "voorzien". Anders zou geen enkele APV-bepaling met deze uitzondering nog iets betekenen.
-- **Interpretatiekeuze** `kapstokTelt` (= `true`, de letterlijke lezing), voor de hele APV op één plek vastgelegd in [Voorzieningen](../../../Rijk/Omgevingswet/H04/Voorzieningen.lean). Op een erf of in een bouwwerk hangt het antwoord af van de lezing van art. 22.18 en 22.20 van het omgevingsplan (`overlast_in_tuin_hangt_af_van_lezing`). Met de gekozen lezing gelden APV 4:6 en 4:6a daar niet (`kapstokTelt_erf_en_bouwwerk`).
+- **Interpretatiekeuze** `kapstokTelt` (= `true`, de letterlijke lezing), voor de hele APV op één plek vastgelegd in [Samenloop](Samenloop/Omgevingswet.lean). Op een erf of in een bouwwerk hangt het antwoord af van de lezing van art. 22.18 en 22.20 van het omgevingsplan (`overlast_in_tuin_hangt_af_van_lezing`). Met de gekozen lezing gelden APV 4:6 en 4:6a daar niet (`kapstokTelt_erf_en_bouwwerk`).
 
 ## Opiumwet
 
@@ -316,7 +316,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Vaststellingsbesluit Binnenvaartpolitiereglement
 
-- De koppelpunten voor de APV gebruiken dit toepassingsgebied: `H07/Voorziening.lean` van het [BPR](../../../Rijk/Binnenvaartpolitiereglement/README.md).
+- De koppelpunten voor de APV gebruiken dit toepassingsgebied: [Samenloop/Binnenvaartpolitiereglement](Samenloop/Binnenvaartpolitiereglement.lean).
 - 5:24 lid 4, 5:25 lid 3, 5:28 lid 2 en 5:30 lid 2 via BPR → art. 1–2 en 5 (vaststelling, geografisch toepassingsgebied en bevoegde autoriteit), met vaarweg en aanlegplaats per dossier.
 
 ## Verklaring betalingsgedrag nakoming fiscale verplichtingen
@@ -454,7 +454,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Wet op de kansspelen
 
-- Koppelpunten: `art1_kansspel` (2:24 lid 1 d); `speelgelegenheid_voorziet` voor `wokVoorziet` in `APVNissewaard2020.H2.art2_39_verboden`; `art30_d_hoogdrempelig`, `art30_e_laagdrempelig` en `art30c_lid2_aantal` (2:40, met bewijs `art30c_volgtApv2_40`); `art30_c_kansspelautomaat` (2:38a afdeling 7).
+- Koppelpunten: `art1_kansspel` (2:24 lid 1 d); `speelgelegenheid_voorziet` voor `wokVoorziet` in `APVNissewaard2020.H2.art2_39_verboden`; `art30_d_hoogdrempelig`, `art30_e_laagdrempelig` en `art30c_lid2_aantal` (2:40, met bewijs `art30c_aantal_per_inrichting`); `art30_c_kansspelautomaat` (2:38a afdeling 7).
 - De aanwijzing van laagdrempelige inrichtingen bij AMvB (art. 30c lid 3) en de afzonderlijke kansspelvergunningen (titels Ia–IVa, Vb) zijn niet uitgewerkt: APV 2:39 vraagt alleen of de wet voorziet.
 - APV 2:24 lid 1 d → art. 1 en bijzondere kansspelregimes. 2:38a lid 2 (afdeling 7), 2:39 lid 2 en 2:40 → art. 30 (kansspelautomaat, hoog- en laagdrempelige inrichting), 30b–30c (aanwezigheidsvergunning en aantallen).
 - Gekoppeld in `APVNissewaard2020/H2`: 2:38a lid 2 (afdeling 7) → `art2_38a_2_lid2_betekenis`; 2:39 lid 2 → `art2_39_verboden`; 2:40 → `art2_40_toegestaan` (`art2_40_volgt_art30c`).

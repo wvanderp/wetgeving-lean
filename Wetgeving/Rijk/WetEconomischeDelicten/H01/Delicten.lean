@@ -43,7 +43,7 @@ def art1a_ow5_1_lid1_a (belangen : List Belang) : Art1a_Categorie :=
 
 /-- Koppelpunt: de categorie voor het handelen zonder een vergunning die de APV eist. `none` als de
 vergunningplicht geen omgevingsvergunningplicht is; dan is art. 1a niet van toepassing. -/
-def art1a_apvVergunning (vergunningVereist alleenInOmgevingsplan : Bool) (belangen : List Belang) :
+def art1a_lokaleVergunning (vergunningVereist alleenInOmgevingsplan : Bool) (belangen : List Belang) :
     Option Art1a_Categorie :=
   if Omgevingswet.art22_8_isOmgevingsvergunning vergunningVereist alleenInOmgevingsplan then
     some (art1a_ow5_1_lid1_a belangen)
@@ -79,19 +79,19 @@ def art6_lid1_boete (s : Strafmaximum) (waardeGoederen : Nat) : Boetecategorie :
 
 /-- Zelfs de lichtste straf voor een economisch delict uit art. 1a is zwaarder dan APV 6:1 lid 1 (drie
 maanden hechtenis of een boete van de tweede categorie). -/
-theorem art6_zwaarderDanApv (c : Art1a_Categorie) (o g : Bool) :
+theorem art6_zwaarderDanGemeentelijkeStraf (c : Art1a_Categorie) (o g : Bool) :
     3 < (art6_lid1 c o g).maanden ∧ Boetecategorie.nummer .tweede < (art6_lid1 c o g).geldboete.nummer := by
   cases c <;> cases o <;> cases g <;> decide
 
 /-- Een uitweg maken zonder vergunning, met een verbod in het belang van de verkeersveiligheid: categorie
 1°. Opzettelijk is dat een misdrijf met ten hoogste zes jaar. -/
-example : art1a_apvVergunning true true [.veiligheid, .ander] = some .onder1 ∧
+example : art1a_lokaleVergunning true true [.veiligheid, .ander] = some .onder1 ∧
     art2_feitsoort .onder1 true = .misdrijf ∧
     art6_lid1 .onder1 true false = ⟨.gevangenisstraf, 72, .vijfde⟩ := by decide
 
 /-- Is de vergunning geen omgevingsvergunning, dan levert art. 1a niets op. -/
 theorem art1a_buitenOmgevingsplan (v : Bool) (b : List Belang) :
-    art1a_apvVergunning v false b = none := by
+    art1a_lokaleVergunning v false b = none := by
   cases v <;> rfl
 
 end Wetgeving.WetEconomischeDelicten

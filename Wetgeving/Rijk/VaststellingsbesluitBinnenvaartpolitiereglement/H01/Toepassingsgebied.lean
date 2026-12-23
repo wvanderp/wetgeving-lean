@@ -9,7 +9,7 @@ BWB-repository), geldend tot 1 januari 2025 en dus op de peildatum 9 februari 20
 
 APV 5:24, 5:25, 5:28 en 5:30 wijken voor het Binnenvaartpolitiereglement (BPR). Dat kan alleen als
 het BPR op het water geldt; dat bepaalt art. 2 van dit besluit. De koppelpunten staan in
-`Wetgeving/Rijk/Binnenvaartpolitiereglement/H07/Voorziening.lean`.
+`Samenloop/Binnenvaartpolitiereglement.lean` van de APV.
 -/
 
 namespace Wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement

@@ -426,7 +426,7 @@ open Wetgeving.WetEconomischeDelicten (Art1a_Categorie Belang)
 geldt. `belangen`: de belangen waarmee het verbod is gesteld (een oordeel). -/
 def art6_1_lid3_economischDelict (a : ArtId) (planologisch : Bool) (belangen : List Belang) :
     Option Art1a_Categorie :=
-  Wetgeving.WetEconomischeDelicten.art1a_apvVergunning true
+  Wetgeving.WetEconomischeDelicten.art1a_lokaleVergunning true
     (Wetgeving.Omgevingsbesluit.art2_1a_alleenInOmgevingsplan false true
       (lokaleActiviteit a planologisch)) belangen
 

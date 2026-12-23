@@ -22,13 +22,6 @@ def bijlage11 : List String :=
    "de zeehaven van de gemeente Eemsmond (Eemshaven)",
    "de havens en voorhavens die met de Westerschelde in open verbinding staan"]
 
-/-- Het onderdeel van bijlage 11 waaronder een water langs Nissewaard valt: de Oude Maas onder 3,
-het Hartelkanaal onder 2. Het Spui staat niet in bijlage 11; daar geldt hoofdstuk 10 niet. -/
-def NissewaardWater.bijlage11 : NissewaardWater → Option Nat
-  | .oudeMaas => some 3
-  | .hartelkanaal => some 2
-  | .spui => none
-
 theorem bijlage11_onderdelen :
     bijlage11[2]? = some "de Noord, de Oude Maas, de Dordtsche Kil, daarop aansluitend de vaarweg naar het Industrie- en Havenschap Moerdijk, alsmede de havens aan deze vaarwegen en de haven van dat Industrie- en Havenschap" := by
   decide

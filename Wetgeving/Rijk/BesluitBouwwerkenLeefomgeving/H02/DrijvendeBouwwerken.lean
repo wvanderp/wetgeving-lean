@@ -54,18 +54,18 @@ def art3_5_zorgplicht (o : DrijvendObject) : Bool := art1_1_bouwwerk o.construct
 vaartuig een bouwwerk is, want dan gelden er regels voor het in stand houden en gebruiken ervan
 (art. 3.5 en 6.1). Een strengere lezing, dat het Bbl over de *ligplaats* moet gaan, zou deze
 uitzondering leeg maken: het Bbl stelt daar geen regel over. -/
-def art5_25_voorziet (o : DrijvendObject) : Bool := art3_5_zorgplicht o
+def vaartuig_voorziet (o : DrijvendObject) : Bool := art3_5_zorgplicht o
 
 /-- Een varend schip waarop iemand woont is geen bouwwerk: het Bbl voorziet niet en APV 5:25 blijft
 gelden. Ligt het er permanent zonder nog te varen, dan voorziet het Bbl wel. -/
-theorem art5_25_varend_en_liggend_woonschip :
+theorem vaartuig_varend_en_liggend_woonschip :
     let varend : Constructie :=
       { constructieVanEnigeOmvang := true, vindtSteunInOfOpGrond := true,
         bedoeldOmTerPlaatseTeFunctioneren := true, schipGebruiktVoorVerblijf := true,
         bestemdVoorVaart := true, gebruiktVoorVaart := true }
-    art5_25_voorziet { constructie := varend, woonfunctie := true } = false ∧
-    art5_25_voorziet { constructie := { varend with gebruiktVoorVaart := false },
-                       woonfunctie := true, uitSchipOntstaan := true } = true := by decide
+    vaartuig_voorziet { constructie := varend, woonfunctie := true } = false ∧
+    vaartuig_voorziet { constructie := { varend with gebruiktVoorVaart := false },
+                        woonfunctie := true, uitSchipOntstaan := true } = true := by decide
 
 /-- Voor het woonschip van art. 2.31 gelden de bouwtechnische regels voor bestaande bouw niet, maar
 de zorgplicht en de regels over gebruik wel. -/

@@ -1,4 +1,4 @@
-import Wetgeving.Rijk.Omgevingswet.H04.Voorzieningen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Omgevingswet
 import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.H02.Waterstaatswerken
 import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.H05.Wegen
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H03.Vaarwegen
@@ -34,7 +34,7 @@ namespace Beperkingengebiedactiviteit
 
 /-- Rijksregels krachtens de Omgevingswet (Besluit activiteiten leefomgeving, H6 en H8). -/
 def rijksregels (a : Beperkingengebiedactiviteit) : Bool :=
-  Omgevingswet.beperkingengebied_rijksregels a.rijksweg a.rijkswater
+  Samenloop.beperkingengebied_rijksregels a.rijksweg a.rijkswater
 
 /-- Regels in de Zuid-Hollandse Omgevingsverordening (afdelingen 3.7 en 3.8). -/
 def provincialeRegels (a : Beperkingengebiedactiviteit) : Bool :=

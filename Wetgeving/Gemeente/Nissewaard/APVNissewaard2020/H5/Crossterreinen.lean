@@ -3,7 +3,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H02.Zorgplicht
 import Wetgeving.Rijk.BesluitGeluidproduktieSportmotoren.H01.Sportmotoren
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
-import Wetgeving.Rijk.Omgevingswet.H04.Voorzieningen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Omgevingswet
 import Wetgeving.Rijk.RegelingOptischeEnGeluidssignalen2009.H01.Hulpverleningsdiensten
 import Wetgeving.Rijk.Zondagswet.H01.Kalender
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H03.Stiltegebieden
@@ -85,10 +85,10 @@ tellen, dus het hele Bal en het omgevingsplan. `a` zijn de feiten voor het omgev
 Het model volgt deze lezing niet. Lid 3 zegt "door de Omgevingswet" en niet "bij of krachtens", en
 noemt afdeling 3.9 Bal apart. Letterlijk telt dus alleen de wet zelf. Die regelt crossen niet;
 haar algemene zorgplicht (art. 1.6 en 1.7) telt nergens in dit model als "voorzien" (zie
-`Wetgeving/Rijk/Omgevingswet/H04/Voorzieningen.lean`). -/
+`Samenloop/Omgevingswet.lean`). -/
 def art5_32_lid3_omgevingswet_ruim (s : Art5_32_Situatie)
     (a : Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten) : Bool :=
-  Wetgeving.Omgevingswet.apv5_32_voorziet Wetgeving.Omgevingswet.kapstokTelt
+  Samenloop.apv5_32_voorziet Samenloop.kapstokTelt
     { a with mba := { motorsport := s.motorsport } }
 
 /-- APV 5:32 lid 3 met Zondagswet art. 3 en 4: de Zondagswet voorziet in de crossrit of
@@ -127,7 +127,7 @@ theorem art5_32_lid3_afdeling3_9_overbodig (s : Art5_32_Situatie)
     (a : Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten)
     (h : art5_32_lid3_afdeling3_9 s = true) : art5_32_lid3_omgevingswet_ruim s a = true := by
   simp only [art5_32_lid3_afdeling3_9] at h
-  simp [art5_32_lid3_omgevingswet_ruim, Wetgeving.Omgevingswet.apv5_32_voorziet, h]
+  simp [art5_32_lid3_omgevingswet_ruim, Samenloop.apv5_32_voorziet, h]
 
 /-- **Wat er van het verbod overblijft.** Met een crossmotor zonder kenteken is rijden nooit een
 overtreding van 5:32: het Besluit geluidproduktie sportmotoren voorziet dan altijd. -/

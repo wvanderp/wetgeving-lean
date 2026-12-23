@@ -145,7 +145,7 @@ overtreden, doet er niet toe. Een vrijstelling of ontheffing is dus ook voorzien
 def voorziet (t : Tekst) (s : Situatie) : Bool :=
   art10_1_lid1_zorgplicht s || art10_2_lid1_bereik t s
 
-/-! ## Gevolgen voor de APV -/
+/-! ## Gevolgen -/
 
 /-- Zonder afvalstof voorziet de wet niet. Dat geldt voor het openhouden van een horecabedrijf
 (2:29), het bij zich hebben van carbid voor gebruik (2:73a/b) en het innemen van een ligplaats
@@ -153,22 +153,6 @@ def voorziet (t : Tekst) (s : Situatie) : Bool :=
 theorem geenAfvalstof_voorzietNiet (t : Tekst) (s : Situatie)
     (h : art1_1_afvalstof s.voorwerp = false) : voorziet t s = false := by
   cases t <;> simp [voorziet, art10_1_lid1_zorgplicht, art10_2_lid1_bereik, art1_1_huishoudelijk, h]
-
-/-- APV 5:5: een wrak waarvan de houder zich wil ontdoen, lekt olie. De wet voorziet erin, en het
-APV-verbod wijkt. -/
-example : voorziet .december2023
-    { voorwerp := { voornemensTeOntdoen := true }, handeling := .nalaten,
-      nadeligeGevolgen := true, wistOfKonWeten := true } = true := by decide
-
-/-- APV 5:5: een verwaarloosde auto die de eigenaar wil houden en opknappen, is geen afvalstof. -/
-example : voorziet .december2023
-    { voorwerp := {}, handeling := .nalaten, nadeligeGevolgen := true, wistOfKonWeten := true } =
-      false := by decide
-
-/-- APV 5:34: tuinafval verbranden buiten een inrichting is in beide teksten verboden. -/
-example (t : Tekst) : art10_2_verboden t
-    { voorwerp := { ontdoet := true, uitHuishouden := true }, handeling := .verbranden } = true := by
-  cases t <;> decide
 
 /-- **Verschil tussen de teksten:** bedrijfsafval buiten een inrichting verbranden valt in 2023 onder
 art. 10.2, in 2024 niet meer (het verbod betreft dan alleen huishoudelijke afvalstoffen). -/

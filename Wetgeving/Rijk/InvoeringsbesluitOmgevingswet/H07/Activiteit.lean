@@ -113,7 +113,7 @@ theorem art22_41_openbare_ruimte_niet (a : Activiteitfeiten)
   simp [art22_41_vanToepassing, art22_41_lid2_uitgezonderd, h]
 
 /-- Een evenement met geluidregels in de APV valt erbuiten, ook op een evenementenlocatie. -/
-theorem art22_41_evenement_met_apv_regels (a : Activiteitfeiten) (e : Evenement)
+theorem art22_41_evenement_met_eigen_regels (a : Activiteitfeiten) (e : Evenement)
     (ha : a.aard = .evenement e) (h : e.geluidregelsInVerordening = true) :
     art22_41_vanToepassing a = false := by
   simp [art22_41_vanToepassing, art22_41_lid2_uitgezonderd, ha, art22_41_evenementUitgezonderd, h]

@@ -20,7 +20,9 @@ De parameter `kapstok` gaat over de zorgplichten van art. 22.18 en 22.20 van het
 `kapstokTelt` hieronder.
 -/
 
-namespace Wetgeving.Omgevingswet
+namespace Wetgeving.APVNissewaard2020.Samenloop
+
+open Wetgeving.Omgevingswet
 
 open Wetgeving.BesluitActiviteitenLeefomgeving
 open Wetgeving.InvoeringsbesluitOmgevingswet
@@ -87,7 +89,7 @@ def beperkingengebied_rijksregels (weg : Option Art8_1_Feiten) (water : Option A
 /-- APV 5:25 lid 3: het Bbl (het vaartuig is een bouwwerk) of regels bij een rijkswater. -/
 def apv5_25_voorziet (o : BesluitBouwwerkenLeefomgeving.DrijvendObject)
     (water : Option Art6_1_Feiten) : Bool :=
-  BesluitBouwwerkenLeefomgeving.art5_25_voorziet o || beperkingengebied_rijksregels none water
+  BesluitBouwwerkenLeefomgeving.vaartuig_voorziet o || beperkingengebied_rijksregels none water
 
 /-- Muziek op straat of een blaffende hond op het trottoir: de Omgevingswet voorziet er niet in,
 hoe men de kapstok ook leest. De APV geldt. -/
@@ -126,4 +128,4 @@ theorem apv2_14_afstand :
     let winkel : Activiteitfeiten := { plaats := .bouwwerk, milieubelastend := true }
     apv2_14_voorziet winkel 20 = true ∧ apv2_14_voorziet winkel 60 = false := by decide
 
-end Wetgeving.Omgevingswet
+end Wetgeving.APVNissewaard2020.Samenloop

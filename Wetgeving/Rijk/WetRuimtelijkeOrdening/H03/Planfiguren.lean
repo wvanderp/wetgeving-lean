@@ -79,7 +79,7 @@ def strijdMetVoorbereidingsbesluit (vs : List (Voorbereidingsbesluit L A)) (nu :
   vs.any fun v => art3_7_geldt v nu && (art3_7_lid4_regel v).strijdig l a
 
 /-- APV 5:18 lid 3 in zijn geheel. -/
-def art5_18_lid3_strijd (besluiten : List (RuimtelijkBesluit L A))
+def strijdMetPlanOfVoorbereidingsbesluit (besluiten : List (RuimtelijkBesluit L A))
     (vs : List (Voorbereidingsbesluit L A)) (nu : Dag) (l : L) (a : A) : Bool :=
   strijdMetPlan besluiten nu l a || strijdMetVoorbereidingsbesluit vs nu l a
 

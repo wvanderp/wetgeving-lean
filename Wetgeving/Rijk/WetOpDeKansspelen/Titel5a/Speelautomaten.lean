@@ -113,7 +113,7 @@ def art30c_lid2_aantal (halMaximum : Nat) (p : Plaats) : Nat :=
 
 /-- **Koppelpunt APV 2:40**: twee automaten in een hoogdrempelige inrichting, geen in een
 laagdrempelige. De APV-norm volgt precies uit art. 30c. -/
-theorem art30c_volgtApv2_40 (n : Nat) (h : Horeca) :
+theorem art30c_aantal_per_inrichting (n : Nat) (h : Horeca) :
     (art30_d_hoogdrempelig h = true → art30c_lid2_aantal n (.publiekToegankelijk (some h)) = 2) ∧
     (art30_e_laagdrempelig h = true → art30c_lid2_aantal n (.publiekToegankelijk (some h)) = 0) := by
   constructor

@@ -3,7 +3,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Evenementen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Standplaatsen
 import Wetgeving.Rijk.Gemeentewet.H10.College
 import Wetgeving.Rijk.Omgevingsbesluit.H02.GemeentelijkeRegels
-import Wetgeving.Rijk.Omgevingswet.H04.Voorzieningen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Omgevingswet
 import Wetgeving.Rijk.Omgevingswet.H10.Gedoogplichten
 import Wetgeving.Gemeente.Nissewaard.TelecommunicatieverordeningNissewaard.H01.Werkzaamheden
 import Wetgeving.Rijk.Telecommunicatiewet.H05.Kabels
@@ -405,7 +405,7 @@ regelt het opruimen binnen 25 meter van de winkel. `afstandM`: de afstand van he
 def art2_14_lid1_nageleefd (herkenningsteken terstondVerwijderd : Bool)
     (winkel : Wetgeving.InvoeringsbesluitOmgevingswet.Activiteitfeiten) (afstandM : Nat) : Bool :=
   herkenningsteken &&
-    (terstondVerwijderd || Wetgeving.Omgevingswet.apv2_14_voorziet winkel afstandM)
+    (terstondVerwijderd || Samenloop.apv2_14_voorziet winkel afstandM)
 
 /-- Een wagentje op 20 meter van de winkel valt onder het omgevingsplan, op 60 meter onder de APV. -/
 example :

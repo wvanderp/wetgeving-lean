@@ -337,7 +337,7 @@ def art2_40_toegestaan (h : Horeca) (toestellen : List Toestel) : Bool :=
 /-- 2:40 zegt voor beide soorten hetzelfde als art. 30c lid 2 van de wet. -/
 theorem art2_40_volgt_art30c (h : Horeca) (n m : Nat) (hm : art2_40_maximum h = some m) :
     m = Wetgeving.WetOpDeKansspelen.art30c_lid2_aantal n (.publiekToegankelijk (some h)) := by
-  obtain ⟨h1, h2⟩ := Wetgeving.WetOpDeKansspelen.art30c_volgtApv2_40 n h
+  obtain ⟨h1, h2⟩ := Wetgeving.WetOpDeKansspelen.art30c_aantal_per_inrichting n h
   simp only [art2_40_maximum, art2_38a_2_lid2_betekenis] at hm
   by_cases hd : Wetgeving.WetOpDeKansspelen.art30_d_hoogdrempelig h = true
   · rw [h1 hd]; simpa [hd] using hm.symm

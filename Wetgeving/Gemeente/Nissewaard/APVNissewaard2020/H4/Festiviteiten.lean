@@ -653,7 +653,7 @@ def art4_3_festiviteitGeldt (i : Inrichtingfeiten) (meldingen : List Art4_3_Meld
 /-- APV 4:2 lid 2 en 4:3 lid 2: de festiviteit die de buitenverlichting voor sport vrijstelt, in de
 termen van art. 22.239 van het omgevingsplan (de opvolger van art. 3.148 Activiteitenbesluit). Een
 vrijstelling voor geluid werkt hier niet door. Het volgnummer is hier het maximum 10: eerdere dagen
-geven dezelfde uitkomst (`art22_73_apv_tien_dagen`), en meer dan 10 kan niet
+geven dezelfde uitkomst (`art22_73_tien_dagen`), en meer dan 10 kan niet
 (`art4_3_hoogstens_tien`). -/
 def art4_sportverlichtingFestiviteit (i : Inrichtingfeiten)
     (aanwijzingen : List Art4_2_Aanwijzing) (meldingen : List Art4_3_Melding)

@@ -18,12 +18,13 @@ geldt en (2) of zij de situatie regelt:
 * APV 5:30 (zwemmen) → `art8_08_voorziet`: art. 8.08.
 -/
 
-namespace Wetgeving.Binnenvaartpolitiereglement
+namespace Wetgeving.APVNissewaard2020.Samenloop
 
+open Wetgeving.Binnenvaartpolitiereglement
 open Wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement (art2_geldt)
 
 /-- Het water met zijn ligging, voor het toepassingsgebied. -/
-abbrev Vaarwater := VaststellingsbesluitBinnenvaartpolitiereglement.Water
+abbrev Vaarwater := Wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement.Water
 
 /-! ## APV 5:24: voorwerpen op, in of boven water -/
 
@@ -141,4 +142,4 @@ theorem art8_08_plas (w : Vaarwater) (f : Art8_08_Feiten) (h : w.openVoorScheepv
     art8_08_voorziet w f = false := by
   simp [art8_08_voorziet, art2_geldt, h]
 
-end Wetgeving.Binnenvaartpolitiereglement
+end Wetgeving.APVNissewaard2020.Samenloop

@@ -10,8 +10,7 @@ en 3 van het Vaststellingsbesluit Binnenvaartpolitiereglement en op de vaarwegen
 
 De bijlagen zijn lijsten van vaarwegen, hier letterlijk overgenomen (zonder het nummer en de
 puntkomma). Een vaarweg is een naam; of een plaats op een genoemde vaarweg ligt, is invoer
-(`Vaarwegligging`). Voor Nissewaard zijn de Oude Maas, het Spui en het Hartelkanaal van belang
-(`NissewaardWater`).
+(`Vaarwegligging`).
 -/
 
 namespace Wetgeving.Binnenvaartpolitiereglement
@@ -305,38 +304,6 @@ theorem bijlagen_spelling :
     bijlage9.contains "de Bergse Maas" = true ∧ bijlage14a.contains "de Bergsche Maas" = true ∧
       bijlage17a.contains "de Dordtse Kil" = true ∧ bijlage14a.contains "de Dordtsche Kil" = true :=
   by decide
-
-/-! ## Nissewaard -/
-
-/-- De rijkswateren langs Nissewaard. -/
-inductive NissewaardWater where
-  | oudeMaas | spui | hartelkanaal
-  deriving DecidableEq, Repr
-
-/-- De bijlagen van hoofdstuk 9 waarin het water staat. -/
-def NissewaardWater.bijlagen : NissewaardWater → List String
-  | .oudeMaas => ["9", "14a", "15a", "15b", "16", "17a", "11"]
-  | .spui => ["14a"]
-  | .hartelkanaal => ["9", "10", "15b", "17a", "11"]
-
-/-- De vermeldingen kloppen met de lijsten. Op de Oude Maas en het Spui is ligplaats nemen
-verboden (art. 9.03 lid 1), op het Hartelkanaal niet op grond van bijlage 14; op de Oude Maas
-varen kleine schepen alleen met motor (art. 9.04 lid 1) en zeilplanken niet op de doorgaande
-vaart (art. 9.05 lid 1). -/
-theorem nissewaard_bijlagen :
-    bijlage14a.contains "de Oude Maas" = true ∧ bijlage14a.contains "het Spui" = true ∧
-      bijlage15a.contains "de Oude Maas" = true ∧ bijlage16.contains "de Oude Maas" = true ∧
-      bijlage17a.contains "de Oude Maas" = true ∧ bijlage17a.contains "het Hartelkanaal" = true ∧
-      bijlage9.contains "de Oude Maas, alsmede de havens aan deze vaarweg" = true ∧
-      bijlage9.contains "het Hartelkanaal, alsmede de havens aan deze vaarweg" = true ∧
-      bijlage10.contains "het Hartelkanaal, alsmede de havens aan deze vaarweg" = true := by
-  decide
-
-/-- Bevinding: het Spui staat in bijlage 14 (ligplaatsverbod) maar niet in bijlage 15 (kleine
-schepen alleen met motor) of 16 (zeilplanken). Een zeilboot zonder motor mag het Spui op, maar
-er niet ankeren of meren; op de Oude Maas mag hij er niet eens varen. -/
-theorem nissewaard_spui :
-    bijlage15a.contains "het Spui" = false ∧ bijlage16.contains "het Spui" = false := by decide
 
 /-! ## Art. 9.01 en 9.02 -/
 

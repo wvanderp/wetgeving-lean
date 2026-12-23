@@ -1,7 +1,7 @@
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Algemeen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Gemeenschappelijk
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.H01.Begrippen
-import Wetgeving.Rijk.Omgevingswet.H04.Voorzieningen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Omgevingswet
 import Wetgeving.Gemeente.Nissewaard.OmgevingsplanNissewaard.H22.Plan
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.H01.Ballons
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Onderzoek.Hoofdstuk4
@@ -38,7 +38,7 @@ open Wetgeving.APVNissewaard2020
 open Wetgeving.APVNissewaard2020.H5 (Aanwijzingsbesluit Locatie aangewezenOp)
 open Wetgeving.WetMilieubeheer (Bedrijvigheid)
 open Wetgeving.InvoeringsbesluitOmgevingswet (Activiteitfeiten)
-open Wetgeving.Omgevingswet (kapstokTelt)
+open Wetgeving.APVNissewaard2020.Samenloop (kapstokTelt)
 
 /-! ## Gedeelde begrippen voor dit bestand -/
 
@@ -128,7 +128,7 @@ structure Art4_6_Situatie where
 
 /-- De Omgevingswet voorziet: het Bal of het omgevingsplan regelt dit geluid. -/
 def Art4_6_Situatie.omgevingswet (s : Art4_6_Situatie) : Bool :=
-  Wetgeving.Omgevingswet.apv4_6_voorziet kapstokTelt s.activiteit
+  Samenloop.apv4_6_voorziet kapstokTelt s.activiteit
 
 /-- De Zondagswet voorziet: het is zondag (art. 1 lid 1) en het geluid is op meer dan 200 meter
 hoorbaar (art. 3), of het hoort bij een openbare vermakelijkheid die art. 4 regelt. -/
@@ -229,7 +229,7 @@ omgevingsplan. -/
 theorem art4_6_erf_en_bouwwerk_vrij (s : Art4_6_Situatie)
     (h : s.activiteit.plaats = .openErfOfTerrein ∨ s.activiteit.plaats = .bouwwerk) :
     art4_6_overtreding s = false := by
-  have := (Wetgeving.Omgevingswet.kapstokTelt_erf_en_bouwwerk s.activiteit h).1
+  have := (Samenloop.kapstokTelt_erf_en_bouwwerk s.activiteit h).1
   simp [art4_6_overtreding, art4_6_lid3_uitgezonderd, Art4_6_Situatie.omgevingswet, this]
 
 /-! ## 4:6a, 4:6b, 4:6c (Geluid)hinder door dieren, bromfietsen, vrachtauto's -/
@@ -240,7 +240,7 @@ voorziet. `a`: waar het dier de hinder geeft. -/
 def art4_6a_overtreding (bedrijvigheid : Option Bedrijvigheid) (zorgVoorDier : Bool) (h : Hinder)
     (a : Activiteitfeiten) : Bool :=
   buitenInrichting bedrijvigheid && zorgVoorDier && h.minstensMogelijk &&
-    !Wetgeving.Omgevingswet.apv4_6a_voorziet kapstokTelt a
+    !Samenloop.apv4_6a_voorziet kapstokTelt a
 
 /-- De hond die op straat blaft, valt onder 4:6a. Blaft hij in de tuin, dan voorziet art. 22.20 van
 het omgevingsplan erin, en geldt 4:6a niet. -/
@@ -254,7 +254,7 @@ theorem art4_6a_hond_straat_en_tuin :
 "ontstaat of kan ontstaan", voor zover de Omgevingswet er niet in voorziet. -/
 def art4_6b_overtreding (voertuig : H1.Vervoermiddel) (h : Hinder) (a : Activiteitfeiten) : Bool :=
   decide (H1.art1_1_motorvoertuig voertuig ∨ H1.art1_1_bromfiets voertuig) &&
-    h.minstensMogelijk && !Wetgeving.Omgevingswet.apv4_6b_voorziet kapstokTelt a
+    h.minstensMogelijk && !Samenloop.apv4_6b_voorziet kapstokTelt a
 
 /-- Met een scooter hinder geven op straat is verboden; op een eigen terrein regelt het
 omgevingsplan het. Een fiets valt nooit onder 4:6b. -/
@@ -788,7 +788,7 @@ structure Art4_13_Situatie where
 
 /-- APV 4:13 lid 3: de Omgevingswet of de Zuid-Hollandse Omgevingsverordening voorziet erin. -/
 def art4_13_lid3_uitgezonderd (s : Art4_13_Situatie) : Bool :=
-  Wetgeving.Omgevingswet.apv4_13_voorziet kapstokTelt s.activiteit s.agrarischeOpslag
+  Samenloop.apv4_13_voorziet kapstokTelt s.activiteit s.agrarischeOpslag
       s.overlast ||
     s.grondwateractiviteit.any
       (Wetgeving.ZuidHollandseOmgevingsverordening.art3_37_art3_50_aangewezen s.grondwatergebied)
@@ -852,14 +852,14 @@ theorem art4_13_erf_alleen_uiterlijk_aanzien (s : Art4_13_Situatie)
     (o : Wetgeving.InvoeringsbesluitOmgevingswet.Overlast) (ho : o ∈ s.overlast)
     (hu : o ≠ .uiterlijkAanzien) : art4_13_overtreding s = false := by
   have h : s.overlast.any
-      (Wetgeving.Omgevingswet.overlast_voorziet kapstokTelt s.activiteit) = true := by
+      (Samenloop.overlast_voorziet kapstokTelt s.activiteit) = true := by
     refine List.any_eq_true.2 ⟨o, ho, ?_⟩
     rcases hp with hp | hp <;>
-      simp [Wetgeving.Omgevingswet.overlast_voorziet, kapstokTelt,
+      simp [Samenloop.overlast_voorziet, kapstokTelt,
         Wetgeving.InvoeringsbesluitOmgevingswet.bruidsschat_voorziet,
         Wetgeving.InvoeringsbesluitOmgevingswet.art22_18_regelt,
         Wetgeving.InvoeringsbesluitOmgevingswet.art22_20_regelt, hp, hu]
-  simp [art4_13_overtreding, art4_13_lid3_uitgezonderd, Wetgeving.Omgevingswet.apv4_13_voorziet, h]
+  simp [art4_13_overtreding, art4_13_lid3_uitgezonderd, Samenloop.apv4_13_voorziet, h]
 
 /-! ## 4:15 Hinderlijke of gevaarlijke reclame -/
 

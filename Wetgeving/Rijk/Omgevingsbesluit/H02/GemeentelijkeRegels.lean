@@ -48,16 +48,6 @@ lid 2 en 2:10 lid 8 (soort vergunning) en 1:1 (bevoegd gezag). -/
 def art2_1a_isOmgevingsvergunning (a : LokaleActiviteit) : Bool :=
   art22_8_isOmgevingsvergunning true (art2_1a_alleenInOmgevingsplan false true a)
 
-/-- De APV-vergunningen: kappen (4:11) en een uitweg (2:12) zijn omgevingsvergunningen; een weg
-aanleggen (2:11) alleen als ook het ruimtelijk plan een vergunning eist. Een evenement of terras
-is het niet. -/
-theorem art2_1a_apv :
-    art2_1a_isOmgevingsvergunning .houtopstandVellen = true ∧
-    art2_1a_isOmgevingsvergunning .uitweg = true ∧
-    art2_1a_isOmgevingsvergunning (.wegAanleggenOfVeranderen true) = true ∧
-    art2_1a_isOmgevingsvergunning (.wegAanleggenOfVeranderen false) = false ∧
-    art2_1a_isOmgevingsvergunning .anders = false := by decide
-
 /-- In de overgangsfase doet het er niet toe of de activiteit de leefomgeving wijzigt. -/
 theorem art2_1a_wijziging_irrelevant (w w' : Bool) (a : LokaleActiviteit) :
     art2_1a_alleenInOmgevingsplan false w a = art2_1a_alleenInOmgevingsplan false w' a := rfl
