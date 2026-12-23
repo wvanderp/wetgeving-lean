@@ -1,0 +1,54 @@
+# Kieswet
+
+BWBR0004627, toestand van 2023-06-20, [brontekst](https://wetten.overheid.nl/BWBR0004627/2024-02-09).
+
+De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De regels voor het Europees Parlement, het kiescollege voor niet-ingezetenen en de openbare lichamen (hoofdstuk Y, Pa en Ya) staan bij het onderwerp waarvan zij afwijken.
+
+## Uitgewerkt
+
+- [HA/Begrippen.lean](HA/Begrippen.lean): de vertegenwoordigende organen (`Vertegenwoordiging`), het publicatieblad, de centraal stembureaus en de Kiesraad.
+- [HB/Kiesrecht.lean](HB/Kiesrecht.lean): wie mag stemmen, voor elk orgaan: art. B 1–B 6, Pa 2, Y 3 en Ya 14. Het verblijfsrecht komt uit art. 8 [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md), het vermoeden van woonplaats uit de [Wet basisregistratie personen](../WetBasisregistratiePersonen/README.md).
+- [HC/Zittingsduur.lean](HC/Zittingsduur.lean): zittingsduur, dag van kandidaatstelling, stemming en aftreden, met de verschuiving van art. Z 12. Bewezen: tussen stemming en aftreden liggen in een gewoon jaar altijd veertien dagen.
+- [HC/Termijnen.lean](HC/Termijnen.lean): de andere termijnen rond een verkiezing, met als voorbeeld de raadsverkiezing van 18 maart 2026.
+- [HD/Registratie.lean](HD/Registratie.lean): de registratie als kiezer en de rechtsbescherming van art. D 8.
+- [HE/Stembureaus.lean](HE/Stembureaus.lean): de tabel met twintig kieskringen (`art_E1_kieskring`) en wie lid van een stembureau kan zijn.
+- [HG/Aanduiding.lean](HG/Aanduiding.lean): registratie van de aanduiding en het logo van een partij, en de doorwerking naar andere verkiezingen.
+- [HH/Kandidatenlijst.lean](HH/Kandidatenlijst.lean): ondersteuningsverklaringen, het hoogste aantal kandidaten en de waarborgsom (hoofdstuk H en R).
+- [HI/Onderzoek.lean](HI/Onderzoek.lean): schrappen van kandidaten, ongeldige lijsten, herstel van verzuimen en de nummering (hoofdstuk I en S). Bewezen is welke gebreken niet te herstellen zijn.
+- [HJ/Stemming.lean](HJ/Stemming.lean) en [HJ/Briefstemmen.lean](HJ/Briefstemmen.lean): openingstijden, toelating in het stemlokaal, kiezerspas, volmacht en stemmen per brief (hoofdstuk J–M).
+- [HN/Stemopneming.lean](HN/Stemopneming.lean): geldige, blanco en ongeldige stemmen, het telverschil en wanneer opnieuw wordt geteld (hoofdstuk N–P § 1).
+- [HP/Zetelverdeling.lean](HP/Zetelverdeling.lean): `zetelverdeling orgaan zetels lijsten` rekent art. P 5–P 10 en U 7–U 10 uit. Bewezen: er worden nooit meer zetels verdeeld dan er zijn (`zetels_som`).
+- [HP/Kandidaten.lean](HP/Kandidaten.lean): voorkeurstemmen, de toewijzing aan kandidaten en de rangschikking (art. P 12–P 19a en U 15).
+- [HU/EersteKamer.lean](HU/EersteKamer.lean): stemmen in de Staten, de stemwaarde en het gewogen stemcijfer (hoofdstuk T, U en Ua).
+- [HV/Opvolging.lean](HV/Opvolging.lean): aannemen en toelaten, opvolging, einde van het lidmaatschap en tijdelijke vervanging (hoofdstuk V, W en X).
+- [HY/EuropeesParlement.lean](HY/EuropeesParlement.lean): wie lid kan zijn van het Europees Parlement.
+- [HZ/Strafbepalingen.lean](HZ/Strafbepalingen.lean): de straffen, met de boetebedragen uit het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md), en de uitzonderingen op de AVG.
+
+### Getoetst aan echte uitslagen
+
+Lean bewijst dat de regels deze uitkomsten geven. De cijfers komen van Wikipedia, niet uit de processen-verbaal van de Kiesraad.
+
+- Tweede Kamer, [22 november 2023](https://nl.wikipedia.org/wiki/Tweede_Kamerverkiezingen_2023): alle 150 zetels (`tweedeKamer2023_uitslag`).
+- Eerste Kamer, [30 mei 2023](https://nl.wikipedia.org/wiki/Eerste_Kamerverkiezingen_2023): alle 75 zetels (`eersteKamer2023_uitslag`) en de stemwaarde van de twaalf provincies, Bonaire, Sint Eustatius, Saba en het kiescollege voor niet-ingezetenen.
+
+De regels voor raden met minder dan negentien zetels en de toewijzing aan kandidaten zijn alleen met verzonnen voorbeelden getoetst.
+
+## Interpretatiekeuzes
+
+- **Loting.** De wet laat gelijke standen aan het lot. Een functie geeft elke lijst of persoon een lotnummer; het laagste wint. Zonder opgave wint wie het eerst staat.
+- **Laatste zetel, art. P 16 lid 2.** Vervallen moet de zetel die "het laatst was toegewezen". Hier is dat de laatste restzetel op een lijst die nog een vrije zetel heeft. Kreeg geen lijst een restzetel, dan wijst de wet geen zetel aan en is de uitkomst `none`.
+- **Voorkeurdrempel in het kiescollege van een openbaar lichaam.** Art. Ya 29a leest alleen in art. P 15 lid 1 50% in plaats van 25%. Art. P 19 lid 2 en W 1 lid 3 noemt het niet. Hier geldt 50% overal. Letterlijk zou bij rangschikking en opvolging 25% gelden.
+- **Opvolging uit een lijstengroep, art. W 1 lid 3.** Een kandidaat op een andere lijst van de groep met genoeg voorkeurstemmen gaat voor, ook als iemand op de eigen lijst meer stemmen heeft.
+- **Dubbele ondersteuning, art. I 2 lid 1 onder a.** Wie twee verklaringen tekent, telt bij geen enkele lijst mee. De alternatieve lezing laat de eerste verklaring gelden.
+- **Briefstem op alleen een lijst, art. N 26 lid 4.** Onderdeel a en b staan zonder voegwoord onder elkaar. Hier gelden ze allebei: alleen de lijst is ingekleurd, en bijschrijvingen wijzen niet op een ander.
+- **Volgorde bij art. Y 35a en Y 35c.** Die artikelen zeggen niet wanneer deze kandidaten worden geschrapt. Hier gebeurt dat vóór het maximum van art. I 6 lid 1 onder i.
+- **Geen gemachtigde, art. Pa 13.** Wie bij het kiescollege voor niet-ingezetenen kiest voor elektronische berichten, wordt niet geschrapt omdat een gemachtigde ontbreekt, al past de wet art. I 6 niet aan.
+- **Vervroegde kandidaatstelling, art. F 1 lid 3.** Zie [HC/Zittingsduur.lean](HC/Zittingsduur.lean).
+
+## Niet uitgewerkt
+
+- Wat het Kiesbesluit, de Kiesregeling en andere lagere regels bepalen, zoals het aantal leden van een stembureau, de beslistermijnen bij registratie en de modellen.
+- Werkinstructies: inrichting van het stemlokaal, stembussen, verzegeling, vervoer, processen-verbaal, openbaarmaking, bewaren en vernietigen (een groot deel van hoofdstuk N, Na, O en P § 1).
+- De rechtsgang bij het Gemeenschappelijk Hof (art. Ya 40–Ya 46), de digitale zittingen van hoofdstuk Pa en de aanwijzingen van art. Z 11c.
+- De vereisten voor het lidmaatschap en de onverenigbare betrekkingen: die staan in de Grondwet, Provinciewet, Waterschapswet en Gemeentewet. Hun uitkomst is hier invoer.
+- `lake exe wetgeving dekking Kieswet` geeft de stand per artikel. Een artikel telt daar mee zodra een deel ervan in Lean staat.

@@ -1,0 +1,265 @@
+import Wetgeving.Rijk.Kieswet.HD.Registratie
+import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
+
+/-!
+# Kieswet, hoofdstuk J, K en L: stemmen in het stemlokaal, met een kiezerspas en bij volmacht
+
+Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). De termijnen voor verzoeken staan in
+`HC/Termijnen.lean`; briefstemmen in `HJ/Briefstemmen.lean`.
+-/
+
+namespace Wetgeving.Kieswet
+
+open Wetgeving.WetOpDeIdentificatieplicht (Document art1_identiteitsbewijs)
+
+/-! ## Art. J 1: openingstijden, in minuten na middernacht -/
+
+/-- Art. J 1 lid 2: van half acht tot negen uur 's avonds. -/
+@[artikel "J 1" 2]
+def art_J1_lid2_tijden : Nat × Nat := (uur 7 30, uur 21)
+
+/-- Art. J 1 lid 3 en 5: burgemeester en wethouders mogen eerder of later beginnen en eerder sluiten, niet later. Zo'n bureau
+is ten minste acht uur aaneen open; voor een mobiel stembureau (art. J 4a) geldt dat minimum niet. -/
+@[artikel "J 1" 3, artikel "J 1" 5, artikel "J 4a"]
+def art_J1_lid3_toegestaan (open_ dicht : Nat) (mobiel : Bool) : Bool :=
+  decide (open_ < dicht) && decide (dicht ≤ art_J1_lid2_tijden.2) && (mobiel || decide (open_ + uur 8 ≤ dicht))
+
+/-- De gewone openingstijden voldoen ook aan de eisen voor afwijkende tijden. -/
+theorem art_J1_gewoneTijden : art_J1_lid3_toegestaan (uur 7 30) (uur 21) false = true := by decide
+
+/-- Een niet-mobiel stembureau opent op zijn laatst om één uur 's middags. -/
+theorem art_J1_lid5_uiterlijkEenUur (o d : Nat) (h : art_J1_lid3_toegestaan o d false = true) : o ≤ uur 13 := by
+  simp only [art_J1_lid3_toegestaan, Bool.and_eq_true, decide_eq_true_eq, Bool.false_or] at h
+  have h2 : d ≤ 1260 := h.1.2
+  have h3 : o + 480 ≤ d := h.2
+  show o ≤ 780
+  omega
+
+/-- Art. J 10: een werkgever geeft gelegenheid om te stemmen als dat niet buiten werktijd kan, voor ten hoogste twee uur. -/
+@[artikel "J 10"]
+def art_J10_verplicht (kanBuitenWerktijd : Bool) (minutenAfwezig : Nat) : Bool :=
+  !kanBuitenWerktijd && decide (minutenAfwezig ≤ uur 2)
+
+/-- Art. J 12 lid 1: steeds de voorzitter en twee leden aanwezig. -/
+@[artikel "J 12" 1]
+def art_J12_lid1_aanwezig (voorzitter : Bool) (leden : Nat) : Bool := voorzitter && decide (2 ≤ leden)
+
+/-- Art. J 13: bij staking beslist de voorzitter. -/
+@[artikel "J 13"]
+def art_J13_beslissing (voor tegen : Nat) (voorzitter : Bool) : Bool :=
+  if voor = tegen then voorzitter else decide (tegen < voor)
+
+/-! ## Art. J 5, J 11, K 1 en L 14: waar -/
+
+/-- Waarmee iemand stemt. -/
+inductive Pas where
+  | stempas | kiezerspas
+  /-- Hoofdstuk L § 2: volmachtbewijs op schriftelijke aanvraag. -/
+  | schriftelijkeVolmacht
+  /-- Hoofdstuk L § 3: een stempas die in een volmacht is omgezet. -/
+  | volmachtOpStempas
+  /-- Hoofdstuk L § 3: een kiezerspas die in een volmacht is omgezet. -/
+  | volmachtOpKiezerspas
+  deriving DecidableEq, Repr
+
+def Pas.isVolmacht : Pas → Bool
+  | .stempas | .kiezerspas => false
+  | _ => true
+
+/-- Art. J 5, J 11, K 1 en L 14 lid 1: kan met deze pas in dit stemlokaal worden gestemd? `eigenGemeente` is de gemeente waar de
+kiezer (bij volmacht: de volmachtgever) is geregistreerd. Buiten het gebied van het orgaan kan het alleen in de lokalen die
+burgemeester en wethouders aanwijzen (art. J 5 lid 2 en K 1 lid 2); voor de stempas alleen in de eigen gemeente.
+`lidStembureau` is art. J 11: wie in dat bureau werkt, kan daar stemmen, behalve bij de gemeenteraad. -/
+@[artikel "J 5", artikel "J 11", artikel "K 1", artikel "L 14" 1]
+def stemlokaalToegestaan (orgaan : Vertegenwoordiging) (pas : Pas)
+    (eigenGemeente binnenGebied aangewezenBuitenGebied lidStembureau : Bool) : Bool :=
+  let plaats := binnenGebied || aangewezenBuitenGebied
+  match pas with
+  | .stempas => (eigenGemeente && plaats) ||
+      (lidStembureau && orgaan != .gemeenteraad && orgaan != .eilandsraad)
+  | .volmachtOpStempas => eigenGemeente && plaats
+  | .kiezerspas | .volmachtOpKiezerspas | .schriftelijkeVolmacht => plaats
+
+/-! ## Art. J 7a: ongeldige stempassen -/
+
+/-- Art. J 7a lid 2: waarom een stempas ongeldig is. -/
+@[artikel "J 7a" 2]
+inductive OngeldigeStempas where
+  | a_kiezerspasOfVolmacht | b_vervangen | c_briefstembewijs | d_geenKiezerOfOverleden | e_ontvreemd
+  deriving DecidableEq, Repr
+
+/-- Art. J 8 lid 5: na de gronden a, c, d en e komt er geen nieuwe stempas. Is de pas al eens vervangen (b), dan kan het
+wel. -/
+@[artikel "J 8" 5]
+def art_J8_lid5_nieuweStempas : Option OngeldigeStempas → Bool
+  | none | some .b_vervangen => true
+  | _ => false
+
+/-! ## Art. J 24, J 25, K 11 en L 17: toelating -/
+
+/-- Het identiteitsdocument: art. J 24 lid 1 onder a, of de bevestiging van een gemelde vermissing met een ander document
+met naam en foto (lid 2). -/
+@[artikel "J 24"]
+inductive Identificatie where
+  | document (d : Document)
+  | vermissingGemeld (bevestigingAutoriteit documentMetNaamEnFoto : Bool)
+  | geen
+  deriving DecidableEq, Repr
+
+@[artikel "J 24" 1, artikel "J 24" 2]
+def Identificatie.geldig : Identificatie → Bool
+  | .document d => art1_identiteitsbewijs d
+  | .vermissingGemeld b f => b && f
+  | .geen => false
+
+/-- Wat het stembureau vaststelt over degene die komt stemmen. -/
+structure Aanmelding where
+  identificatie : Identificatie
+  pas : Pas
+  pasEcht : Bool := true
+  /-- Het volgnummer staat in het uittreksel van ongeldige stempassen. -/
+  nummerOngeldig : Bool := false
+  /-- De gegevens op het document en de pas komen overeen. Bij een volmacht: met die van de gemachtigde. -/
+  gegevensKomenOvereen : Bool := true
+  /-- Art. L 17 lid 2: kopie van het identiteitsdocument van de volmachtgever. -/
+  kopieVolmachtgever : Bool := false
+  deriving DecidableEq, Repr
+
+/-- De uitkomst aan de tafel van het stembureau. -/
+inductive Toelating where
+  | toegelaten
+  /-- Art. J 25 lid 2. -/
+  | geenGeldigDocument
+  /-- Art. J 25 lid 4: de pas wordt ingenomen. -/
+  | pasNietEcht
+  /-- Art. J 25 lid 5: de pas wordt ingenomen. -/
+  | pasOngeldig
+  /-- Art. J 25 lid 6. -/
+  | gegevensVerschillen
+  /-- Art. L 17 lid 2. -/
+  | kopieOntbreekt
+  deriving DecidableEq, Repr
+
+/-- Art. J 25 lid 2–7, K 11 lid 2 en L 17: de controles in de volgorde van de wet. Bij de kiezerspas vervalt lid 5: art. K 11
+verklaart lid 2 tot en met 4 en 6 tot en met 10 van toepassing. De plaats van de kopie bij een volmacht noemt de wet niet; hier
+komt zij als laatste. -/
+@[artikel "J 25", artikel "K 11", artikel "L 17"]
+def art_J25_toelating (a : Aanmelding) : Toelating :=
+  if !a.identificatie.geldig then .geenGeldigDocument
+  else if !a.pasEcht then .pasNietEcht
+  else if a.pas != .kiezerspas && a.nummerOngeldig then .pasOngeldig
+  else if !a.gegevensKomenOvereen then .gegevensVerschillen
+  else if (a.pas == .volmachtOpStempas || a.pas == .volmachtOpKiezerspas) && !a.kopieVolmachtgever then .kopieOntbreekt
+  else .toegelaten
+
+/-- Zonder geldig document komt niemand door de controle, welke pas hij ook heeft. -/
+theorem art_J24_documentVereist (a : Aanmelding) (h : art_J25_toelating a = .toegelaten) :
+    a.identificatie.geldig = true := by
+  cases hg : a.identificatie.geldig with
+  | true => rfl
+  | false => simp [art_J25_toelating, hg] at h
+
+/-- Art. J 25 lid 4 en 5: het bureau neemt een valse of ongeldige pas in, en de pas van wie is toegelaten (lid 7). Klopt het
+document niet, dan houdt de kiezer zijn pas. -/
+@[artikel "J 25"]
+def Toelating.pasIngenomen : Toelating → Bool
+  | .toegelaten | .pasNietEcht | .pasOngeldig => true
+  | _ => false
+
+/-- Art. J 27 lid 1: na een vergissing eenmaal een nieuw stembiljet (ook voor een statenlid: art. T 4 lid 3). -/
+@[artikel "J 27" 1, artikel "T 4" 3]
+def art_J27_nieuwBiljet (alGekregen : Nat) : Bool := decide (alGekregen < 1)
+
+/-- Art. J 30: na sluitingstijd stemt alleen wie dan al in het lokaal of bij de ingang is. -/
+@[artikel "J 30"]
+def art_J30_magNog (nu sluiting : Nat) (aanwezigBijSluiting : Bool) : Bool :=
+  decide (nu < sluiting) || aanwezigBijSluiting
+
+/-- Art. J 35 lid 1: ieder mag in het stemlokaal zijn zolang de orde en de voortgang niet lijden. -/
+@[artikel "J 35" 1]
+def art_J35_magVerblijven (tijdensZitting ordeVerstoord voortgangBelemmerd : Bool) : Bool :=
+  tijdensZitting && !ordeVerstoord && !voortgangBelemmerd
+
+/-! ## Hoofdstuk K: de kiezerspas -/
+
+/-- Welke andere manier van stemmen iemand al heeft. -/
+structure Verstrekt where
+  kiezerspas : Bool := false
+  /-- Volmacht op schriftelijke aanvraag. -/
+  volmacht : Bool := false
+  briefstembewijs : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. K 2 en K 8 lid 2: de kiezerspas wordt alleen geweigerd aan wie niet is geregistreerd of al bij volmacht of per brief
+stemt. -/
+@[artikel "K 2", artikel "K 8" 2]
+def art_K8_lid2_toewijzen (geregistreerd : Bool) (v : Verstrekt) : Bool :=
+  geregistreerd && !v.volmacht && !v.briefstembewijs
+
+/-! ## Hoofdstuk L: volmacht -/
+
+/-- Een schriftelijke aanvraag (art. L 8 en L 10). -/
+@[artikel "L 10"]
+structure Volmachtaanvraag where
+  zelfAangewezen : Bool := true
+  verstrekt : Verstrekt := {}
+  gemachtigdeBereid : Bool := true
+  /-- De gemachtigde is geregistreerd binnen het gebied van de verkiezing. -/
+  gemachtigdeInGebied : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. L 10 en L 2 lid 2: toewijzen als geen afwijzingsgrond geldt. -/
+@[artikel "L 10", artikel "L 2" 2]
+def art_L10_toewijzen (a : Volmachtaanvraag) : Bool :=
+  a.zelfAangewezen && !(a.verstrekt.kiezerspas || a.verstrekt.briefstembewijs) && a.gemachtigdeBereid &&
+    a.gemachtigdeInGebied
+
+/-- Kiezerspas, schriftelijke volmacht en briefstembewijs sluiten elkaar uit: wie een kiezerspas heeft, krijgt geen
+schriftelijke volmacht, en andersom. -/
+theorem art_K2_L2_sluitenUit (a : Volmachtaanvraag) (g : Bool) :
+    (a.verstrekt.kiezerspas = true → art_L10_toewijzen a = false) ∧
+    (a.verstrekt.volmacht = true → art_K8_lid2_toewijzen g a.verstrekt = false) := by
+  constructor <;> intro h <;> simp [art_L10_toewijzen, art_K8_lid2_toewijzen, h]
+
+/-- Art. L 14 en L 15: volmacht door overdracht van de pas: beiden tekenen, en niet in een stemlokaal. -/
+@[artikel "L 14", artikel "L 15" 1]
+def art_L14_geldig (getekendDoorKiezer medeOndertekend inStemlokaal : Bool) : Bool :=
+  getekendDoorKiezer && medeOndertekend && !inStemlokaal
+
+/-- Art. L 5: een schriftelijke volmacht kan na verlening niet meer worden ingetrokken; de overdracht van een pas wel, tot de
+gemachtigde heeft gestemd. Een aanvraag kan worden ingetrokken tot daarop is beslist (lid 3). -/
+@[artikel "L 5"]
+def art_L5_intrekbaar (p : Pas) (verleend gestemd : Bool) : Bool :=
+  match p with
+  | .schriftelijkeVolmacht => !verleend
+  | .volmachtOpStempas | .volmachtOpKiezerspas => !gestemd
+  | _ => false
+
+/-- Art. L 3 en L 4: de gemachtigde brengt ten hoogste twee volmachtstemmen uit, tegelijk met zijn eigen stem. -/
+@[artikel "L 3", artikel "L 4"]
+def art_L3_L4_toegestaan (volmachten : Nat) (tegelijkMetEigenStem : Bool) : Bool :=
+  decide (volmachten = 0) || (tegelijkMetEigenStem && decide (volmachten ≤ 2))
+
+/-- Eén kiezer brengt dus nooit meer dan drie stemmen uit. -/
+theorem art_L4_hoogstensDrie (v : Nat) (t : Bool) (h : art_L3_L4_toegestaan v t = true) : 1 + v ≤ 3 := by
+  simp [art_L3_L4_toegestaan] at h; omega
+
+/-- Art. B 6 en Pa 21: wie vastzit, stemt alleen bij volmacht. Voor het kiescollege voor niet-ingezetenen bestaan volmacht en
+kiezerspas niet: daar stemt iedereen per brief (art. Pa 20). -/
+@[artikel "Pa 20", artikel "Pa 21", artikel "B 6"]
+def art_Pa21_kanVolmachtOfKiezerspas : Vertegenwoordiging → Bool
+  | .kiescollegeNietIngezetenen => false
+  | .eersteKamer => false
+  | _ => true
+
+/-! ## Voorbeelden -/
+
+/-- Een kiezer met een geldige identiteitskaart en een eigen stempas. -/
+def voorbeeldAanmelding : Aanmelding := { identificatie := .document (.identiteitskaart true), pas := .stempas }
+
+example : art_J25_toelating voorbeeldAanmelding = .toegelaten ∧
+    art_J25_toelating { voorbeeldAanmelding with identificatie := .document (.identiteitskaart false) } =
+      .geenGeldigDocument ∧
+    art_J25_toelating { voorbeeldAanmelding with pas := .volmachtOpStempas } = .kopieOntbreekt := by decide
+
+end Wetgeving.Kieswet

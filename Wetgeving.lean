@@ -61,6 +61,7 @@ import Wetgeving.Rijk.Grondwet.Regeling
 import Wetgeving.Rijk.Handelsregisterwet2007.Regeling
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.Regeling
 import Wetgeving.Rijk.InvoeringswetOmgevingswet.Regeling
+import Wetgeving.Rijk.Kieswet.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling
 import Wetgeving.Rijk.Omgevingswet.Regeling
 import Wetgeving.Rijk.Opiumwet.Regeling

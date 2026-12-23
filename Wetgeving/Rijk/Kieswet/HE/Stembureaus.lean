@@ -1,0 +1,196 @@
+import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
+
+/-!
+# Kieswet, hoofdstuk E: kieskringen en stembureaus
+
+Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`), met de tabel bij art. E 1 (art. Z 13). Het aantal
+leden van een stembureau, briefstembureau en gemeentelijk stembureau staat in een algemene maatregel van bestuur
+en ontbreekt. Welk orgaan welk centraal stembureau heeft, staat in `HA/Begrippen.lean`.
+-/
+
+namespace Wetgeving.Kieswet
+
+/-! ## Art. E 1: de kieskringen -/
+
+inductive Provincie where
+  | groningen | fryslan | drenthe | overijssel | flevoland | gelderland | utrecht | noordHolland | zuidHolland
+  | zeeland | noordBrabant | limburg
+  deriving DecidableEq, Repr
+
+/-- De Gelderse gemeenten van kieskring 6. -/
+@[artikel "E 1" 1]
+def kieskring6 : List String :=
+  ["Berg en Dal", "Beuningen", "Buren", "Culemborg", "Druten", "Heumen", "Maasdriel", "Neder-Betuwe",
+  "Nijmegen", "Tiel", "West Betuwe", "West Maas en Waal", "Wijchen", "Zaltbommel"]
+
+/-- De Noord-Hollandse gemeenten van kieskring 10. -/
+@[artikel "E 1" 1]
+def kieskring10 : List String :=
+  ["Aalsmeer", "Amstelveen", "Beverwijk", "Blaricum", "Bloemendaal", "Diemen", "Gooise Meren", "Haarlem",
+  "Haarlemmermeer", "Heemskerk", "Heemstede", "Hilversum", "Huizen", "Laren", "Ouder-Amstel", "Uithoorn",
+  "Velsen", "Wijdemeren", "Zandvoort"]
+
+/-- De Zuid-Hollandse gemeenten van kieskring 14. -/
+@[artikel "E 1" 1]
+def kieskring14 : List String :=
+  ["Alblasserdam", "Albrandswaard", "Barendrecht", "Delft", "Dordrecht", "Goeree-Overflakkee",
+  "Gorinchem", "Hardinxveld-Giessendam", "Hendrik-Ido-Ambacht", "Hoeksche Waard", "Maassluis",
+  "Midden-Delfland", "Molenlanden", "Nissewaard", "Papendrecht", "Ridderkerk", "Rijswijk", "Schiedam",
+  "Sliedrecht", "Vlaardingen", "Voorne aan Zee", "Westland", "Zwijndrecht"]
+
+/-- De Noord-Brabantse gemeenten van kieskring 17. -/
+@[artikel "E 1" 1]
+def kieskring17 : List String :=
+  ["Alphen-Chaam", "Altena", "Baarle-Nassau", "Bergen op Zoom", "Breda", "Dongen", "Drimmelen",
+  "Etten-Leur", "Geertruidenberg", "Gilze en Rijen", "Goirle", "Halderberge", "Hilvarenbeek", "Loon op
+  Zand", "Moerdijk", "Oisterwijk", "Oosterhout", "Roosendaal", "Rucphen", "Steenbergen", "Tilburg",
+  "Waalwijk", "Woensdrecht", "Zundert"]
+
+/-- Waar een kiezer woont, voor de tabel. -/
+inductive Kiesgebied where
+  | gemeente (p : Provincie) (naam : String)
+  | openbaarLichaam
+  | buitenNederland
+  deriving DecidableEq, Repr
+
+/-- Art. E 1 lid 1 en de tabel: de kieskring voor de Tweede Kamer. De naam van de gemeente moet zijn geschreven zoals in
+de tabel; een onbekende naam valt in de restkring van de provincie. -/
+@[artikel "E 1" 1, artikel "Z 13"]
+def art_E1_kieskring : Kiesgebied → Nat
+  | .gemeente .groningen _ => 1
+  | .gemeente .fryslan _ => 2
+  | .gemeente .drenthe _ => 3
+  | .gemeente .overijssel _ => 4
+  | .gemeente .flevoland _ => 5
+  | .gemeente .gelderland g => if kieskring6.contains g then 6 else 7
+  | .gemeente .utrecht _ => 8
+  | .gemeente .noordHolland g => if g == "Amsterdam" then 9 else if kieskring10.contains g then 10 else 11
+  | .gemeente .zuidHolland g =>
+    if g == "'s-Gravenhage" then 12 else if g == "Rotterdam" then 13 else if kieskring14.contains g then 14 else 15
+  | .gemeente .zeeland _ => 16
+  | .gemeente .noordBrabant g => if kieskring17.contains g then 17 else 18
+  | .gemeente .limburg _ => 19
+  | .openbaarLichaam => 20
+  | .buitenNederland => 12
+
+/-- Art. E 10 lid 1 en de tabel: waar het hoofdstembureau zit. -/
+@[artikel "E 10" 1]
+def art_E10_hoofdstembureaus : List (Nat × Kiesgebied) := [
+  (1, .gemeente .groningen "Groningen"), (2, .gemeente .fryslan "Leeuwarden"), (3, .gemeente .drenthe "Assen"),
+  (4, .gemeente .overijssel "Zwolle"), (5, .gemeente .flevoland "Lelystad"), (6, .gemeente .gelderland "Nijmegen"),
+  (7, .gemeente .gelderland "Arnhem"), (8, .gemeente .utrecht "Utrecht"), (9, .gemeente .noordHolland "Amsterdam"),
+  (10, .gemeente .noordHolland "Haarlem"), (11, .gemeente .noordHolland "Den Helder"),
+  (12, .gemeente .zuidHolland "'s-Gravenhage"), (13, .gemeente .zuidHolland "Rotterdam"),
+  (14, .gemeente .zuidHolland "Dordrecht"), (15, .gemeente .zuidHolland "Leiden"),
+  (16, .gemeente .zeeland "Middelburg"), (17, .gemeente .noordBrabant "Tilburg"),
+  (18, .gemeente .noordBrabant "'s-Hertogenbosch"), (19, .gemeente .limburg "Maastricht"), (20, .openbaarLichaam)]
+
+/-- Elk hoofdstembureau zit in zijn eigen kieskring. -/
+theorem art_E10_inEigenKring :
+    art_E10_hoofdstembureaus.all (fun (n, g) => art_E1_kieskring g == n) = true := by decide
+
+-- Nissewaard hoort bij kieskring 14, met het hoofdstembureau in Dordrecht.
+example : art_E1_kieskring (.gemeente .zuidHolland "Nissewaard") = 14 := by decide
+
+/-- De provincies waarin de Tweede Kamerkringen meer dan één kieskring maken (art. E 1 lid 2). -/
+@[artikel "E 1" 2]
+def Provincie.kringen : Provincie → List Nat
+  | .groningen => [1] | .fryslan => [2] | .drenthe => [3] | .overijssel => [4] | .flevoland => [5]
+  | .gelderland => [6, 7] | .utrecht => [8] | .noordHolland => [9, 10, 11] | .zuidHolland => [12, 13, 14, 15]
+  | .zeeland => [16] | .noordBrabant => [17, 18] | .limburg => [19]
+
+/-- Art. E 1 lid 2: de kring van een gemeente is een van de kringen van haar provincie. -/
+theorem art_E1_lid2_kringInProvincie (p : Provincie) (g : String) :
+    art_E1_kieskring (.gemeente p g) ∈ p.kringen := by
+  cases p <;> simp only [art_E1_kieskring, Provincie.kringen] <;> (repeat' split) <;> decide
+
+/-- Art. E 1 lid 3 en 4, Pa 4, Y 12, Ya 13 en Ya 23: de organen met één kieskring. Bij het Europees Parlement geldt dat
+voor de lijsten (hoofdstukken H en I); gestemd wordt per kieskring van art. E 1. -/
+@[artikel "E 1" 3, artikel "E 1" 4, artikel "Pa 4", artikel "Y 12", artikel "Ya 23"]
+def eenKieskring : Vertegenwoordiging → Bool
+  | .algemeenBestuur | .gemeenteraad | .kiescollegeNietIngezetenen | .europeesParlement | .eilandsraad
+  | .kiescollegeCaribisch => true
+  | .tweedeKamer | .provincialeStaten | .eersteKamer => false
+
+/-- Art. E 10 en E 11: een hoofdstembureau is er bij de Tweede Kamer (en via art. Y 2 bij het Europees Parlement) en in
+een provincie met meer kieskringen. -/
+@[artikel "E 10" 1, artikel "E 11" 1]
+def art_E10_E11_hoofdstembureau (orgaan : Vertegenwoordiging) (kieskringen : Nat) : Bool :=
+  match orgaan with
+  | .tweedeKamer | .europeesParlement => true
+  | .provincialeStaten => decide (1 < kieskringen)
+  | _ => false
+
+/-! ## Wie lid van een stembureau kan zijn -/
+
+/-- De soorten bureaus. -/
+inductive Bureau where
+  | stembureau | briefstembureau | gemeentelijk | hoofd | nationaalBrief | centraal
+  deriving DecidableEq, Repr
+
+/-- Het aantal leden, waar de wet dat noemt: art. E 10 lid 2, E 11 lid 2, E 13 lid 2, E 17–E 19 lid 1–2. Bij de gemeenteraad
+kiest men tussen drie en vijf. De andere aantallen staan in een algemene maatregel van bestuur. -/
+@[artikel "E 10" 2, artikel "E 11" 2, artikel "E 13" 2, artikel "E 17" 2, artikel "E 18" 2, artikel "E 19" 1]
+def Bureau.aantallen (orgaan : Vertegenwoordiging) : Bureau → Option (List Nat)
+  | .hoofd | .nationaalBrief => some [5]
+  | .centraal => match orgaan with
+    | .gemeenteraad | .eilandsraad | .kiescollegeCaribisch => some [3, 5]
+    | .provincialeStaten | .algemeenBestuur | .kiescollegeNietIngezetenen => some [5]
+    | _ => none
+  | _ => none
+
+/-- Met welke andere bureaus voor dezelfde verkiezing het lidmaatschap niet samengaat: art. E 4 lid 2 onder b, E 6 lid 2, E 8
+lid 2, E 12 lid 2 onder b en E 13 lid 4. Art. E 20 lid 1 neemt onderdeel b niet over voor het centraal stembureau. -/
+@[artikel "E 4" 2, artikel "E 6" 2, artikel "E 8" 2, artikel "E 12" 2, artikel "E 13" 4, artikel "E 20" 1]
+def Bureau.onverenigbaarMet : Bureau → List Bureau
+  | .stembureau => [.gemeentelijk, .hoofd, .centraal]
+  | .briefstembureau => [.nationaalBrief, .centraal]
+  | .gemeentelijk => [.stembureau, .hoofd, .centraal]
+  | .hoofd => [.stembureau, .gemeentelijk, .centraal]
+  | .nationaalBrief => [.briefstembureau, .centraal]
+  | .centraal => []
+
+/-- Onder de bureaus die niet centraal zijn, werkt de onverenigbaarheid naar twee kanten. -/
+theorem Bureau.onverenigbaarMet_wederkerig (a b : Bureau) (hb : b ≠ .centraal) :
+    a.onverenigbaarMet.contains b = true → b.onverenigbaarMet.contains a = true ∨ a = .centraal := by
+  cases a <;> cases b <;> simp_all [Bureau.onverenigbaarMet]
+
+/-- Wat over een beoogd lid moet vaststaan (art. E 4 lid 2 en E 12 lid 2). -/
+@[artikel "E 4" 2, artikel "E 12" 2]
+structure Bureaukandidaat where
+  geboren : Datum
+  trainingGevolgdEnKundig : Bool := true
+  /-- Onder a: ontzet van het kiesrecht op de dag van de kandidaatstelling. -/
+  ontzet : Bool := false
+  /-- Onder b: andere bureaus voor deze verkiezing waarvan hij lid is. -/
+  andereBureaus : List Bureau := []
+  /-- Onder c: handelde als lid bij een vorige verkiezing in strijd met de wet. -/
+  eerderInStrijdMetWet : Bool := false
+  /-- Onder d: kandidaat voor deze verkiezing. -/
+  kandidaat : Bool := false
+  /-- Onder d bij art. E 4: kandidaat in deze kieskring. -/
+  kandidaatInDezeKring : Bool := false
+  /-- Onder e: gekozen lid van het orgaan. -/
+  lidVanOrgaan : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. E 4 lid 2, E 6 lid 2, E 8 lid 2, E 12 lid 2, E 13 lid 4 en E 20 lid 1: kan deze persoon worden benoemd? De
+trainingseis geldt niet voor het hoofdstembureau en het centraal stembureau. Bij het hoofdstembureau telt elke
+kandidatuur, elders alleen die in de betreffende kieskring. -/
+@[artikel "E 4" 2, artikel "E 6" 2, artikel "E 8" 2, artikel "E 12" 2, artikel "E 13" 4, artikel "E 20" 1]
+def art_E4_benoembaar (b : Bureau) (p : Bureaukandidaat) (peildag : Datum) : Bool :=
+  Datum.leeftijdBereikt p.geboren peildag 18 &&
+    (p.trainingGevolgdEnKundig || b == .hoofd || b == .centraal) &&
+    !p.ontzet && !p.andereBureaus.any (b.onverenigbaarMet.contains ·) && !p.eerderInStrijdMetWet &&
+    !(if b == .hoofd then p.kandidaat || p.kandidaatInDezeKring else p.kandidaatInDezeKring) && !p.lidVanOrgaan
+
+/-- Een zittend raadslid kan in geen enkel bureau voor de raadsverkiezing zitten. -/
+theorem art_E4_lidUitgesloten (b : Bureau) (p : Bureaukandidaat) (d : Datum) (h : p.lidVanOrgaan = true) :
+    art_E4_benoembaar b p d = false := by simp [art_E4_benoembaar, h]
+
+/-- Art. E 20 lid 2: benoeming voor vier kalenderjaren; een opvolger treedt af met zijn voorganger. -/
+@[artikel "E 20" 2]
+def art_E20_lid2_laatsteJaar (eersteJaar : Nat) (laatsteJaarVoorganger : Option Nat) : Nat :=
+  laatsteJaarVoorganger.getD (eersteJaar + 3)
+
+end Wetgeving.Kieswet

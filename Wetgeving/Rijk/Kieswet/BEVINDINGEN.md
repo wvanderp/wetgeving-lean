@@ -1,0 +1,40 @@
+# Bevindingen: Kieswet
+
+Gevonden bij het uitwerken van de toestand van 20 juni 2023. Latere wijzigingen zijn niet nagegaan.
+
+## Inhoud
+
+- **Stemming op donderdag in 2027.** Treedt de Tweede Kamer af in een jaar met verkiezingen voor provinciale staten of de gemeenteraad, dan is de kandidaatstelling voor de Tweede Kamer eind maart of begin april (art. C 3 en F 1 lid 2). In 2027 zou dat tweede paasdag zijn (29 maart). Art. Z 12 schuift de dag door naar dinsdag, en de stemming komt dan op donderdag (`art_F1_lid2_tweedePaasdag2027`). Of dit in 2027 speelt, hangt af van het werkelijke verkiezingsjaar.
+- **Waterschap ruimer dan gemeente.** Art. B 2a neemt van art. B 3 lid 2 alleen onderdeel a over. Een inwoner van buiten de Unie met verblijfsrecht mag dus zonder vijf jaar wachten stemmen voor het waterschap, maar niet voor de raad (`art_B2a_ruimerDanB3`).
+- **Burgers van de Unie in Caribisch Nederland.** Voor de eilandsraad stelt art. Ya 14 de eis van vijf jaar verblijf aan iedere niet-Nederlander. Art. B 3 stelt burgers van andere lidstaten daarvan vrij.
+- **Blanco of ongeldig.** Wie niets invult maar wel iets op het biljet schrijft, stemt in het stemlokaal ongeldig (art. N 7) en per brief blanco (art. N 26 lid 5), zolang de tekst hem niet herkenbaar maakt (`art_N7_N26_verschil`).
+- **Te vroeg getekende ondersteuning.** Art. H 4 lid 3 geeft veertien dagen om te tekenen, maar art. I 2 lid 1 onder a noemt die termijn niet bij de verklaringen die niet meetellen.
+- **Drempel van 50% onvolledig.** Art. Ya 29a past alleen art. P 15 lid 1 aan. Art. P 19 lid 2 en W 1 lid 3 noemen nog 25%.
+- **Geen zetel om te laten vervallen.** Art. P 16 lid 2 zegt niet welke zetel vervalt als de groep geen restzetels heeft verdeeld.
+- **Twee gelijke partijnamen op één dag.** Komen twee gelijkluidende verzoeken zonder ander gebrek op dezelfde dag binnen, dan worden ze allebei afgewezen (`art_G1_lid4f_beideAfgewezen`).
+
+## Verwijzingen die niet kloppen
+
+| Vindplaats | Er staat | Bedoeld lijkt |
+|---|---|---|
+| J 25 lid 5 | art. J 7a, tweede volzin | art. J 7a lid 1, tweede volzin |
+| N 19 lid 3 en N 22 lid 1 onder b | art. N 18 lid 2 | art. N 18 lid 3 |
+| N 36 | paragraaf 3 (de eigen paragraaf) | paragraaf 2 |
+| Na 32 lid 1 | art. Na 7 | art. Na 9 |
+| P 1g lid 1 en 2 | art. P 1ea (bestaat niet) | onbekend |
+| P 1i lid 3 onder c en d | art. O 4 en O 5 in art. P 1g | art. O 8 en O 9 |
+| P 1j lid 1 | bestand van art. O 22 lid 3 | art. O 22 lid 2 |
+| P 1j lid 2 en P 21 lid 5 | art. P 1i lid 4 (bestaat niet) | onbekend |
+| Pa 5 lid 1 | gemeentelijk stembureau van art. E 6 lid 1 | art. E 7 lid 1 |
+| Pa 5 lid 3 | art. E 5a (bestaat niet) | art. E 6 lid 1 |
+| Pa 17 | verklaring van art. Pa 11 | art. Pa 12 |
+| Xa 2 lid 1 | gemachtigde van art. Pa 12 | art. Pa 13 |
+| Y 22b lid 1 | gemeentelijk stembureau en art. O 14 | art. O 14 gaat over het nationaal briefstembureau |
+| Y 22b lid 2 | art. O 38 (bestaat niet) | onbekend |
+| Ya 46 lid 3 | art. G 5 lid 1, onderdelen b en c | onderdelen a en b (c bestaat niet) |
+
+## Taalfouten
+
+- O 11 lid 1: "nadat over de toelating van de gekozenen is het bestand": "beslist" ontbreekt.
+- R 4 lid 2: "ten hoogste tachtig zetels": bedoeld zijn tachtig kandidaten.
+- Ua 2: "voor zover deze paragraaf niet anders bepaalt", maar het hoofdstuk heeft geen paragrafen.
