@@ -6629,6 +6629,15 @@
   },
   {
    "van": "APV",
+   "naar": "Alcoholwet",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": "1",
+   "voorbeeld": "Apv.H2.Art2_38a_Activiteit._sizeOf_1",
+   "aantal": 27
+  },
+  {
+   "van": "APV",
    "naar": "WaterschapsverordeningHollandseDelta",
    "soort": "lean",
    "vanArtikel": "2:64",
@@ -7574,21 +7583,21 @@
   },
   {
    "van": "APV",
-   "naar": "Dienstenrichtlijn",
-   "soort": "lean",
-   "vanArtikel": "5:23",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H5.art5_23_fictie",
-   "aantal": 1
-  },
-  {
-   "van": "APV",
    "naar": "Omgevingswet",
    "soort": "lean",
    "vanArtikel": "3:7",
    "naarArtikel": null,
    "voorbeeld": "Apv.H3.art3_7_Situatie.recOn",
    "aantal": 23
+  },
+  {
+   "van": "APV",
+   "naar": "Dienstenrichtlijn",
+   "soort": "lean",
+   "vanArtikel": "5:23",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.art5_23_fictie",
+   "aantal": 1
   },
   {
    "van": "APV",
@@ -9500,6 +9509,15 @@
   },
   {
    "van": "APV",
+   "naar": "OmgevingsplanNissewaard",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_38a_lid5_moetWeigeren",
+   "aantal": 12
+  },
+  {
+   "van": "APV",
    "naar": "Opiumwet",
    "soort": "lean",
    "vanArtikel": "2:29",
@@ -10534,6 +10552,15 @@
    "aantal": 7
   },
   {
+   "van": "APV",
+   "naar": "Dienstenwet",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_38a_lid14_lexSilentioPositivo",
+   "aantal": 2
+  },
+  {
    "van": "Gemeentewet",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
@@ -11075,6 +11102,15 @@
   },
   {
    "van": "APV",
+   "naar": "Alcoholwet",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": "3",
+   "voorbeeld": "Apv.H2.Art2_38a_Activiteit.vergunningplichtigeHoreca",
+   "aantal": 1
+  },
+  {
+   "van": "APV",
    "naar": "Politiewet2012",
    "soort": "lean",
    "vanArtikel": "6:2",
@@ -11243,6 +11279,15 @@
    "naarArtikel": "1:8",
    "voorbeeld": "Apv.Beperkingengebiedactiviteit.waterschapsregels",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:38",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H2.instReprArt2_38_Object.repr.match_1",
+   "aantal": 45
   },
   {
    "van": "UitvoeringHoofdstuk5Nissewaard",
@@ -12641,21 +12686,21 @@
   },
   {
    "van": "APV",
-   "naar": "OmgevingsplanNissewaard",
-   "soort": "lean",
-   "vanArtikel": null,
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H5.voorbeeldPlan",
-   "aantal": 35
-  },
-  {
-   "van": "APV",
    "naar": "UitvoeringHoofdstuk3Nissewaard",
    "soort": "lean",
    "vanArtikel": null,
    "naarArtikel": null,
    "voorbeeld": "Apv.H3.voorbeeldVergunning",
    "aantal": 1
+  },
+  {
+   "van": "APV",
+   "naar": "OmgevingsplanNissewaard",
+   "soort": "lean",
+   "vanArtikel": null,
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H5.voorbeeldPlan",
+   "aantal": 35
   },
   {
    "van": "Zondagswet",
@@ -13547,6 +13592,15 @@
    "naarArtikel": "6:6",
    "voorbeeld": "Apv.H3.instDecidableEqAfdoening.decEq._proof_12",
    "aantal": 55
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": "174",
+   "voorbeeld": "Apv.H2.Art2_38a_Activiteit.gebouw",
+   "aantal": 27
   },
   {
    "van": "APV",
@@ -14873,6 +14927,15 @@
   },
   {
    "van": "APV",
+   "naar": "WetBibob",
+   "soort": "lean",
+   "vanArtikel": "3:7",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H3.art3_7_lid5_a_relevant",
+   "aantal": 3
+  },
+  {
+   "van": "APV",
    "naar": "WaterschapsverordeningHollandseDelta",
    "soort": "lean",
    "vanArtikel": "2:64",
@@ -14887,15 +14950,6 @@
    "vanArtikel": "2:73",
    "naarArtikel": "2:3",
    "voorbeeld": "Apv.H2.art2_73_fopEnSchertsHeleJaar",
-   "aantal": 3
-  },
-  {
-   "van": "APV",
-   "naar": "WetBibob",
-   "soort": "lean",
-   "vanArtikel": "3:7",
-   "naarArtikel": null,
-   "voorbeeld": "Apv.H3.art3_7_lid5_a_relevant",
    "aantal": 3
   },
   {
@@ -14942,6 +14996,15 @@
    "naarArtikel": "1:7",
    "voorbeeld": "Wetgeving.BesluitActiviteitenLeefomgeving.art2_11_overtreding",
    "aantal": 10
+  },
+  {
+   "van": "APV",
+   "naar": "Handelsregisterwet2007",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.art2_38a_lid6_volledig",
+   "aantal": 3
   },
   {
    "van": "APVNissewaard2016",
@@ -15557,6 +15620,15 @@
   },
   {
    "van": "APV",
+   "naar": "Alcoholwet",
+   "soort": "lean",
+   "vanArtikel": "2:38a",
+   "naarArtikel": null,
+   "voorbeeld": "Apv.H2.Art2_38a_Activiteit._sizeOf_1",
+   "aantal": 25
+  },
+  {
+   "van": "APV",
    "naar": "WetboekVanStrafrecht",
    "soort": "lean",
    "vanArtikel": "5:24",
@@ -16040,6 +16112,15 @@
    "naarArtikel": "6",
    "voorbeeld": "Apv.H5.art5_32_voorbeeldWeiland",
    "aantal": 2
+  },
+  {
+   "van": "APV",
+   "naar": "Gemeentewet",
+   "soort": "lean",
+   "vanArtikel": "2:38",
+   "naarArtikel": "174a",
+   "voorbeeld": "Apv.H2.art2_38_ruimerDan174a",
+   "aantal": 6
   },
   {
    "van": "Omgevingswet",

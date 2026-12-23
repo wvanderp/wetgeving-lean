@@ -38,7 +38,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Invoeringsbesluit Omgevingswet
     - ↩ Besluit bouwwerken leefomgeving
     - ↩ Omgevingsbesluit
-  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟩 25 art. in Lean · APV 38 art. · 50 formele verwijzingen
+  - [Gemeentewet](wetgeving/Gemeentewet/README.md) · 🟩 25 art. in Lean · APV 38 art. · 53 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Wegenverkeerswet 1994
     - ↩ Algemene termijnenwet
@@ -63,14 +63,14 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Gemeentewet
     - ↩ Vrijstellingenbesluit Winkeltijdenwet
     - ↩ Verordening Winkeltijden Nissewaard 2021
+  - [Dienstenwet](wetgeving/Dienstenwet/README.md) · 🟩 2 art. in Lean · APV 4 art. · 24 formele verwijzingen
+    - ↩ Dienstenrichtlijn (2006/123/EG)
   - [Grondwet](wetgeving/Grondwet/README.md) · 🟩 6 art. in Lean · APV 21 art. · 23 formele verwijzingen
     - ↩ Wet openbare manifestaties
   - [Burgerlijk Wetboek](wetgeving/BurgerlijkWetboek/README.md) · 🟩 19 art. in Lean · APV 17 art. · 23 formele verwijzingen
   - [Wet milieubeheer](wetgeving/WetMilieubeheer/README.md) · 🟩 4 art. in Lean · APV 12 art. · 23 formele verwijzingen
     - ↩ Activiteitenbesluit milieubeheer
     - ↩ Besluit omgevingsrecht
-  - [Dienstenwet](wetgeving/Dienstenwet/README.md) · 🟩 2 art. in Lean · APV 4 art. · 23 formele verwijzingen
-    - ↩ Dienstenrichtlijn (2006/123/EG)
   - [Waterschapsverordening Hollandse Delta](wetgeving/WaterschapsverordeningHollandseDelta/README.md) · 🟩 11 art. in Lean · APV 9 art. · 21 formele verwijzingen
     - ↩ Omgevingswet
   - [Vreemdelingenwet 2000](wetgeving/Vreemdelingenwet2000/README.md) · 🟩 5 art. in Lean · APV 6 art. · 21 formele verwijzingen
@@ -84,6 +84,8 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Aanwijzingsbesluit gebieden verboden drankgebruik Nissewaard 2022
   - [Regeling wapens en munitie](wetgeving/RegelingWapensEnMunitie/README.md) · 🟩 2 art. in Lean · 19 formele verwijzingen
     - ↩ Wet wapens en munitie
+  - [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md) · 🟩 5 art. in Lean · APV 7 art. · 17 formele verwijzingen
+    - ↩ Gemeentewet
   - [Wetboek van Strafvordering](wetgeving/WetboekVanStrafvordering/README.md) · 🟩 8 art. in Lean · APV 6 art. · 17 formele verwijzingen
     - ↩ Wetboek van Strafrecht
     - ↩ Algemene termijnenwet
@@ -91,21 +93,19 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Besluit buitengewoon opsporingsambtenaar
   - [Vaststellingsbesluit Binnenvaartpolitiereglement](wetgeving/VaststellingsbesluitBinnenvaartpolitiereglement/README.md) · 🟩 3 art. in Lean · APV 4 art. · 17 formele verwijzingen
     - ↩ Binnenvaartpolitiereglement
-  - [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md) · 🟩 9 art. in Lean · APV 8 art. · 16 formele verwijzingen
-  - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟩 32 art. in Lean · APV 36 art. · 15 formele verwijzingen
-    - ↩ Bekendmakingswet
-    - ↩ Wet op de identificatieplicht
-    - ↩ Algemene wet op het binnentreden
-  - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · 🟩 2 art. in Lean · APV 15 art. · 15 formele verwijzingen
+  - [Omgevingsplan gemeente Nissewaard](wetgeving/OmgevingsplanNissewaard/README.md) · 🟩 2 art. in Lean · APV 15 art. · 16 formele verwijzingen
     - ↩ Besluit activiteiten leefomgeving
     - ↩ Omgevingswet
     - ↩ Invoeringsbesluit Omgevingswet
     - ↩ Wet ruimtelijke ordening
     - ↩ Invoeringswet Omgevingswet
+  - [Dienstenrichtlijn (2006/123/EG)](wetgeving/Dienstenrichtlijn/README.md) · 🟩 9 art. in Lean · APV 8 art. · 16 formele verwijzingen
+  - [Algemene wet bestuursrecht](wetgeving/AlgemeneWetBestuursrecht/README.md) · 🟩 32 art. in Lean · APV 36 art. · 15 formele verwijzingen
+    - ↩ Bekendmakingswet
+    - ↩ Wet op de identificatieplicht
+    - ↩ Algemene wet op het binnentreden
   - [Vuurwerkbesluit](wetgeving/Vuurwerkbesluit/README.md) · 🟩 4 art. in Lean · APV 3 art. · 15 formele verwijzingen
     - ↩ Regeling aanwijzing consumentenvuurwerk
-  - [Alcoholwet (voorheen Drank- en Horecawet)](wetgeving/Alcoholwet/README.md) · 🟩 5 art. in Lean · APV 7 art. · 14 formele verwijzingen
-    - ↩ Gemeentewet
   - [Opiumwet](wetgeving/Opiumwet/README.md) · 🟩 7 art. in Lean · APV 6 art. · 14 formele verwijzingen
     - ↩ Gemeentewet
   - [Wet openbare manifestaties](wetgeving/WetOpenbareManifestaties/README.md) · 🟩 11 art. in Lean · APV 14 art. · 13 formele verwijzingen
@@ -193,6 +193,7 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - ↩ Besluit bouwwerken leefomgeving
   - [Wet wapens en munitie](wetgeving/WetWapensEnMunitie/README.md) · 🟩 8 art. in Lean · APV 4 art. · 4 formele verwijzingen
     - ↩ Regeling wapens en munitie
+  - [Handelsregisterwet 2007](wetgeving/Handelsregisterwet2007/README.md) · 🟩 1 art. in Lean · APV 3 art. · 4 formele verwijzingen
   - [Wegenwet](wetgeving/Wegenwet/README.md) · 🟩 10 art. in Lean · APV 3 art. · 4 formele verwijzingen
     - ↩ Wegenverkeerswet 1994
   - [Aanwijzingsbesluit aanplakborden](wetgeving/AanplakbordenNissewaard/README.md) · 🟩 4 art. in Lean · APV 2 art. · 4 formele verwijzingen
@@ -210,7 +211,6 @@ Regelingen met Lean-code die geen enkele keten van Lean-verwijzingen vanaf de AP
     - [Regeling kabelvliegers en kleine ballons](wetgeving/RegelingKabelvliegersEnKleineBallons/README.md) · 🟩 4 art. in Lean
       - ↩ Wet luchtvaart
   - [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht en Koningsnacht Nissewaard 2020](wetgeving/AfwijkendeSluitingstijdenNissewaard2020/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
-  - [Handelsregisterwet 2007](wetgeving/Handelsregisterwet2007/README.md) · 🟩 1 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Wet bevordering integriteitsbeoordelingen door het openbaar bestuur](wetgeving/WetBibob/README.md) · 🟩 2 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Wet op de lijkbezorging](wetgeving/WetOpDeLijkbezorging/README.md) · 🟩 3 art. in Lean · APV 3 art. · 3 formele verwijzingen
   - [Algemene wet inzake rijksbelastingen](wetgeving/AlgemeneWetInzakeRijksbelastingen/README.md) · 🟩 2 art. in Lean · APV 2 art. · 3 formele verwijzingen
@@ -637,6 +637,15 @@ Regelingen zonder Lean-code, gesorteerd op het aantal APV-artikelen dat ernaar v
 | APV | 2:37b | WetBasisregistratiePersonen | 1:1 | `Apv.H2.Art2_37b_EigenWoning.ingeschreven` |
 | APV | 2:37d | AlgemeneTermijnenwet | – | `Apv.H2.instDecidableArt2_37d_nageleefd` |
 | APV | 2:37d | KamerverhuurNissewaard | – | `Apv.H2.art2_37d_besluitII_vlakVoorEinde._proof_1_1` |
+| APV | 2:38 | Gemeentewet | 174 | `Apv.H2.instReprArt2_38_Object.repr.match_1` |
+| APV | 2:38 | Gemeentewet | 174a | `Apv.H2.art2_38_ruimerDan174a` |
+| APV | 2:38a | Alcoholwet | – | `Apv.H2.Art2_38a_Activiteit._sizeOf_1` |
+| APV | 2:38a | Alcoholwet | 1 | `Apv.H2.Art2_38a_Activiteit._sizeOf_1` |
+| APV | 2:38a | Alcoholwet | 3 | `Apv.H2.Art2_38a_Activiteit.vergunningplichtigeHoreca` |
+| APV | 2:38a | Dienstenwet | – | `Apv.H2.art2_38a_lid14_lexSilentioPositivo` |
+| APV | 2:38a | Gemeentewet | 174 | `Apv.H2.Art2_38a_Activiteit.gebouw` |
+| APV | 2:38a | Handelsregisterwet2007 | – | `Apv.H2.art2_38a_lid6_volledig` |
+| APV | 2:38a | OmgevingsplanNissewaard | – | `Apv.H2.art2_38a_lid5_moetWeigeren` |
 | APV | 2:38a | WetOpDeKansspelen | – | `Apv.H2.instDecidableEqArt2_38a_2_Begrip.decEq._proof_6` |
 | APV | 2:38a | WetOpDeKansspelen | 30 | `Apv.H2.art2_38a_2_lid2_betekenis.eq_1` |
 | APV | 2:39 | Dienstenwet | – | `Apv.H2.art2_39_lid4_lexSilentioPositivo` |
