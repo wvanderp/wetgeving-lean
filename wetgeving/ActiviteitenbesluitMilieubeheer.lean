@@ -1,5 +1,8 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
+import wetgeving.ActiviteitenbesluitMilieubeheer.H01.Begrippen
+import wetgeving.ActiviteitenbesluitMilieubeheer.H02.Geluid
+import wetgeving.ActiviteitenbesluitMilieubeheer.H03.Sportverlichting
 
 /-!
 # Activiteitenbesluit milieubeheer
