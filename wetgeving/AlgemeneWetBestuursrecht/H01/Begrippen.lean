@@ -39,4 +39,19 @@ def art1_3_beschikking (f : Besluitfeiten) : Prop :=
 def art1_3_aanvraag (belanghebbende verzoektOmBesluit : Prop) : Prop :=
   belanghebbende ∧ verzoektOmBesluit
 
+/-- Awb 1:3 lid 4: een bij besluit vastgestelde algemene regel, geen algemeen verbindend
+voorschrift, over de afweging van belangen, de vaststelling van feiten of de uitleg van
+voorschriften bij het gebruik van een bevoegdheid. -/
+def art1_3_beleidsregel (f : Besluitfeiten) (algemeneRegel algemeenVerbindendVoorschrift
+    overGebruikVanBevoegdheid : Prop) : Prop :=
+  art1_3_besluit f ∧ algemeneRegel ∧ ¬ algemeenVerbindendVoorschrift ∧ overGebruikVanBevoegdheid
+
+/-- Awb 1:6 onder a: op opsporing, vervolging en strafrechtelijke tenuitvoerlegging zijn de
+hoofdstukken 2–8 en 10 niet van toepassing. Een strafbeschikking is dus geen Awb-beschikking met
+bezwaar en beroep. De onderdelen b–e raken de APV niet. -/
+def art1_6_hoofdstukkenVanToepassing (opsporingVervolgingOfTenuitvoerlegging : Bool)
+    (hoofdstuk : Nat) : Bool :=
+  !(opsporingVervolgingOfTenuitvoerlegging &&
+    ((2 ≤ hoofdstuk && hoofdstuk ≤ 8) || hoofdstuk == 10))
+
 end Wetgeving.Awb
