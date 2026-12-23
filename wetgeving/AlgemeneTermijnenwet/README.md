@@ -44,6 +44,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 - [x] APV Toelichting bij 2:3 en APV-termijnen in hoofdstuk 2 → art. 1–3, erkende feestdagen en berekening van termijnen.
 - [x] Gekoppeld in `ApvNissewaard/H2`: 2:28g en 2:28i → `binnenTermijn` (`H2/Termijnen.lean`), via art. 145 Gemeentewet.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:36 → `art2_36_nageleefd`; 2:37d → `art2_37d_nageleefd`; 2:34b lid 7 → `art2_34b_lid7_tijdig`.
 
 ## Hoofdstuk 3
 

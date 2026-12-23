@@ -8,6 +8,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 - [x] `strijdMetOmgevingsplan` in [Plan](H22/Plan.lean). APV 2:28b lid 1 a, 2:37b lid 3 b, 2:38 lid 5, 2:38a lid 5 en 2:39 lid 3 b → locatiegebonden activiteit- en gebruiksregels van het tijdelijke omgevingsplan. Selecteer de regeling en ruimtelijke besluiten die golden op 9 februari 2024.
 - [x] Gekoppeld in `ApvNissewaard/H2`: 2:28b lid 1 a → `art2_28b_lid1a_strijdOmgevingsplan`.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:37b lid 3 b → `art2_37b_lid3_moetWeigeren`; 2:39 lid 3 b → `art2_39_lid3_moetWeigeren`.
 
 ## Hoofdstuk 3
 

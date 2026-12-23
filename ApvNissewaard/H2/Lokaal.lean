@@ -58,6 +58,20 @@ abbrev Aanwijzing := Plaats → Bool
 /-- Er is niets aangewezen. -/
 def geenAanwijzing : Aanwijzing := fun _ => false
 
+/-! ## Rechthebbende -/
+
+/-- Iemand met recht `r` op zaak `o` is rechthebbende in de zin van APV 1:1. `none`: alleen feitelijke
+zeggenschap. Of het recht zeggenschap geeft, beslist het Burgerlijk Wetboek. -/
+def rechthebbendeOp (r : Option Wetgeving.BurgerlijkWetboek.Recht)
+    (o : Wetgeving.BurgerlijkWetboek.Object) : Bool :=
+  (⟨(), (), o, r⟩ : H1.Zeggenschap Unit Unit).rechtsgrond.isSome
+
+/-- Dit is de definitie van APV 1:1, voor één verhouding. -/
+theorem rechthebbendeOp_iff (r : Option Wetgeving.BurgerlijkWetboek.Recht)
+    (o : Wetgeving.BurgerlijkWetboek.Object) :
+    rechthebbendeOp r o = true ↔ H1.art1_1_rechthebbende [⟨(), (), o, r⟩] () () := by
+  simp [rechthebbendeOp, H1.art1_1_rechthebbende]
+
 /-! ## Lengtes
 
 Lengtes rekenen we in hele centimeters, zodat "2,2 meter" en "0,25 meter" exacte

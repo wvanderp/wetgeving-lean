@@ -29,4 +29,5 @@ Zie de hierboven vermelde doelbron. Gebruik de versie op 9 februari 2024, behalv
 - [ ] APV 2:48 noemt de Drank- en Horecawet; de wet heet in de geldende tekst Alcoholwet. Gelezen als dezelfde wet.
 - [ ] Een openbare inrichting zonder alcohol is geen horecabedrijf in de zin van art. 1 (`art1_horecabedrijf_vereistAlcohol`). De uitzondering van APV 2:48 lid 2 a helpt dus alleen terrassen waar ook alcohol wordt geschonken.
 - [ ] APV 2:28d vraagt een leeftijd van 18 jaar, art. 8 lid 1 a vraagt 21 jaar voor leidinggevenden van een horecabedrijf. Beide gelden naast elkaar.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:34a → `art2_34a_betekenis`; 2:34b → `art2_34b_soort`, `art2_34b_lid1_4_overtreding` en `Art2_34b_Ontheffing.geldtOp`; 2:34c → `art2_34c_kanBeperken`.
 - [ ] Art. 35 lid 1: "ten hoogste twaalf dagen" is gelezen als twaalf kalenderdagen, begin- en einddag meegeteld.

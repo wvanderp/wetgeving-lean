@@ -12,5 +12,6 @@ Besluiten van het college op grond van APV 2:37b, alle geldend op 9 februari 202
 - [x] 2:37b lid 1 → `aangewezen` (`H01/Aanwijzing.lean`): De Hoek, Sterrenkwartier, Waterland, Vierambachten, ’t Plateau e.o., Vriesland-Noord, De Akkers en Vriesland. De ligging op de kaarten is een afgelezen feit.
 - [x] 2:37b lid 2 → `art1_voldoet` (`H01/NadereRegels.lean`).
 - [x] 2:37b lid 3 a → `art3_lid2_ontoelaatbaar`, `art3_art8_ontoelaatbaar` (`H01/Beleidsregels.lean`).
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:37b leden 1–3 → `art2_37b_verboden`, `art2_37b_lid2_nageleefd`, `art2_37b_lid3_moetWeigeren`; 2:37d → `art2_37d_besluitII_vlakVoorEinde`.
 
 **Bevindingen.** Art. 3 lid 2 onder h van de beleidsregels verbiedt verkamering binnen 40 meter van een kamerpand “en/of bestaande woning”. De toelichting herhaalt dat. Letterlijk moet dan in een woonwijk bijna elke aanvraag worden geweigerd (`art3_lid2_h_bestaandeWoning`). Het aanvraagformulier van 2022 vraagt nog een melding op grond van paragraaf 1.5 van het Bouwbesluit 2012, dat op 1 januari 2024 is ingetrokken. De afzonderlijke bijlagen bij het formulier zijn niet uitgewerkt.

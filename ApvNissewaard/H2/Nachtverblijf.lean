@@ -1,8 +1,25 @@
 import ApvNissewaard.H2.Lokaal
+import ApvNissewaard.H2.Termijnen
+import wetgeving.Bouwbesluit2012.H01.Logies
+import wetgeving.KamerverhuurNissewaard.H01.Aanwijzing
+import wetgeving.KamerverhuurNissewaard.H01.Beleidsregels
+import wetgeving.KamerverhuurNissewaard.H01.NadereRegels
+import wetgeving.OmgevingsplanNissewaard.H22.Plan
+import wetgeving.WetBasisregistratiePersonen.H01.Algemeen
+import wetgeving.Dienstenwet.H05.Fictie
+
+/-!
+# Hoofdstuk 2, afdeling 6 en 6A — nachtverblijf en kamerverhuur (2:35–2:37d)
+
+Brontekst: `bron/tekst/H2.md`. De aangewezen plaatsen, nadere regels en beleidsregels voor
+kamerverhuur zijn echte besluiten van het college (`wetgeving/KamerverhuurNissewaard`).
+-/
 
 namespace Apv.H2
 
 open Apv
+open Wetgeving.KamerverhuurNissewaard (Gebied Verkamering)
+open Wetgeving.OmgevingsplanNissewaard (LokaalDeel Activiteit)
 
 /-- APV 2:35: beslotenheid speelt geen rol bij beroeps- of bedrijfsmatig nachtverblijf. -/
 def art2_35_inrichting (ruimte beroepsOfBedrijfsmatig nachtverblijf kamperen : Prop) : Prop :=
@@ -12,58 +29,196 @@ def art2_35_inrichting (ruimte beroepsOfBedrijfsmatig nachtverblijf kamperen : P
 inductive Art2_36_Gebeurtenis where
   | oprichting | overname | verplaatsing | eindeExploitatie | eindeFeitelijkeLeiding
 
-/-- APV 2:36: schriftelijk aan de burgemeester binnen drie dagen. -/
+/-- APV 2:36: schriftelijk aan de burgemeester, "binnen drie dagen daarna" (met de Algemene
+termijnenwet). -/
 def art2_36_nageleefd (_ : Art2_36_Gebeurtenis) (gebeurtenis melding : Dag)
     (schriftelijkAanBurgemeester : Prop) : Prop :=
-  schriftelijkAanBurgemeester ∧ gebeurtenis ≤ melding ∧ melding ≤ gebeurtenis + 3
+  schriftelijkAanBurgemeester ∧ binnenTermijn gebeurtenis melding (.dagen 3) = true
+
+/-- Na een overname op vrijdag 9 februari 2024 is dinsdag 13 februari op tijd en woensdag niet. -/
+example :
+    art2_36_nageleefd .overname (⟨2024, 2, 9⟩ : Datum).nr (⟨2024, 2, 13⟩ : Datum).nr True ∧
+    ¬ art2_36_nageleefd .overname (⟨2024, 2, 9⟩ : Datum).nr (⟨2024, 2, 14⟩ : Datum).nr True :=
+  ⟨⟨trivial, by decide +kernel⟩, fun h => absurd h.2 (by decide +kernel)⟩
 
 /-- APV 2:36a: de gast of kampeerder verstrekt alle gegevens naar waarheid. -/
 def art2_36a_nageleefd (aanExploitantOfLeidinggevende naam woonplaats aankomst vertrek
     naarWaarheid : Prop) : Prop :=
   aanExploitantOfLeidinggevende ∧ naam ∧ woonplaats ∧ aankomst ∧ vertrek ∧ naarWaarheid
 
+/-! ## 2:37a Begripsbepalingen -/
+
 /-- APV 2:37a b: alleenstaande of ten minste twee personen met een gemeenschappelijke huishouding. -/
 def art2_37a_huishouden (personen : Nat) (gemeenschappelijk : Prop) : Prop :=
   personen = 1 ∨ (2 ≤ personen ∧ gemeenschappelijk)
 
-/-- APV 2:37a a: begrip kamerverhuurbedrijf. De logiesbegrippen komen uit het Bouwbesluit. -/
-def art2_37a_kamerverhuurbedrijf (gebouwOfDeel bedrijfsmatigeVerhuur logiesgebouw
-    logiesverblijf apartHoofdverblijfBuitenHuishouden : Prop) : Prop :=
-  gebouwOfDeel ∧ bedrijfsmatigeVerhuur ∧ ¬ logiesgebouw ∧ ¬ logiesverblijf ∧
-    apartHoofdverblijfBuitenHuishouden
+/-- De feiten over een pand waarin kamers worden verhuurd (2:37a onder a). -/
+structure Art2_37a_Pand where
+  bouwsel : H1.Bouwsel
+  /-- Bedrijfsmatig of in een omvang alsof zij bedrijfsmatig was (feitelijke beoordeling). -/
+  bedrijfsmatigeVerhuur : Bool
+  /-- De kamers worden of kunnen apart als hoofdverblijf worden bewoond door personen die niet in het
+  verband van een huishouden (onder b) leven. -/
+  apartHoofdverblijfBuitenHuishouden : Bool
+  /-- De gebruiksfuncties en kamers, voor de begrippen van het Bouwbesluit. -/
+  verhuur : Wetgeving.Bouwbesluit2012.Verhuurgebouw
+
+/-- APV 2:37a a: kamerverhuurbedrijf. Een gebouw volgens APV 1:1, en geen logiesgebouw of
+logiesverblijf volgens het Bouwbesluit 2012 (laatste tekst vóór de intrekking op 1 januari 2024). -/
+def art2_37a_kamerverhuurbedrijf (p : Art2_37a_Pand) : Prop :=
+  H1.art1_1_gebouw p.bouwsel ∧ p.bedrijfsmatigeVerhuur = true ∧
+    Wetgeving.Bouwbesluit2012.art1_1_valtOnderLogies p.verhuur = false ∧
+    p.apartHoofdverblijfBuitenHuishouden = true
+
+instance : DecidablePred art2_37a_kamerverhuurbedrijf := fun p => by
+  unfold art2_37a_kamerverhuurbedrijf; infer_instance
+
+/-- Een studentenhuis. -/
+def art2_37a_voorbeeld : Art2_37a_Pand where
+  bouwsel := H1.voorbeeldSchuur
+  bedrijfsmatigeVerhuur := true
+  apartHoofdverblijfBuitenHuishouden := true
+  verhuur := { functies := [.woon], functieKamer := .woon }
+
+/-- Het Bouwbesluit beslist: het studentenhuis is een kamerverhuurbedrijf. Met twee logieskamers in
+hetzelfde pand is het dat niet meer, ook niet voor de gewone kamers. -/
+example : art2_37a_kamerverhuurbedrijf art2_37a_voorbeeld ∧
+    ¬ art2_37a_kamerverhuurbedrijf { art2_37a_voorbeeld with
+      verhuur := { functies := [.woon, .logies], functieKamer := .woon, logiesverblijven := 2 } } := by
+  decide
+
+/-! ## 2:37b Exploitatie kamerverhuurbedrijf -/
+
+/-- De verhuurder van kamers in de eigen woning (lid 4 onder b). `Adres` is een sleutel. -/
+structure Art2_37b_EigenWoning (Adres : Type) where
+  woning : Adres
+  /-- Aantal bewoners per onzelfstandige woonruimte. -/
+  personenPerRuimte : List Nat
+  /-- Percentage van de beschikbare oppervlakte dat de verhuurder zelf gebruikt. -/
+  aandeelEigenGebruik : Nat
+  /-- Het recht van de verhuurder op de woning, en zijn aandeel daarin in procenten. -/
+  recht : Wetgeving.BurgerlijkWetboek.Recht
+  aandeelJuridisch : Nat := 100
+  /-- Economische eigendom is geen begrip van het Burgerlijk Wetboek; het aandeel is een feit. -/
+  aandeelEconomisch : Nat := 100
+  woontZelfInWoning : Bool
+  /-- De persoonslijst van de verhuurder in de basisregistratie personen en het adres daarop. -/
+  persoonslijst : Wetgeving.WetBasisregistratiePersonen.Persoonslijststatus
+  ingeschrevenAdres : Adres
+  voorzieningenGedeeld : Bool
+
+variable {Adres : Type} [DecidableEq Adres]
+
+/-- APV 2:37b lid 4 b, eerste streepje: volledig juridisch en economisch eigenaar. Een
+appartementseigenaar telt mee (interpretatie); een huurder of erfpachter niet. -/
+def Art2_37b_EigenWoning.volledigEigenaar (w : Art2_37b_EigenWoning Adres) : Bool :=
+  (w.recht == .eigendom || w.recht == .appartementsrecht) && w.aandeelJuridisch == 100 &&
+    w.aandeelEconomisch == 100
+
+/-- APV 2:37b lid 4 b, tweede streepje: ingezetene volgens de Wet basisregistratie personen, op het
+adres van de woning. -/
+def Art2_37b_EigenWoning.ingeschreven (w : Art2_37b_EigenWoning Adres) : Bool :=
+  Wetgeving.WetBasisregistratiePersonen.art1_1_f_ingezetene w.persoonslijst &&
+    w.ingeschrevenAdres == w.woning
 
 /-- APV 2:37b lid 4 b: de cumulatieve voorwaarden voor verhuur in de eigen woning. -/
-def art2_37b_lid4b_vrij (personenPerRuimte : List Nat) (aandeelEigenGebruik : Nat)
-    (volledigEigendom zelfBewoond ingeschreven voorzieningenGedeeld : Prop) : Prop :=
-  personenPerRuimte.length ≤ 2 ∧ (∀ n ∈ personenPerRuimte, n ≤ 1) ∧
-    50 ≤ aandeelEigenGebruik ∧ volledigEigendom ∧ zelfBewoond ∧ ingeschreven ∧
-    voorzieningenGedeeld
+def art2_37b_lid4b_vrij (w : Art2_37b_EigenWoning Adres) : Bool :=
+  decide (w.personenPerRuimte.length ≤ 2) && w.personenPerRuimte.all (· ≤ 1) &&
+    decide (50 ≤ w.aandeelEigenGebruik) && w.volledigEigenaar && w.woontZelfInWoning &&
+    w.ingeschreven && w.voorzieningenGedeeld
 
-/-- APV 2:37b leden 1 en 4: vergunningplicht op aangewezen plaatsen, met beide vrijstellingen. -/
-def art2_37b_verboden (kamerverhuurbedrijf aangewezen vergunning
-    doelmatigGebruikteBijzondereWoonvorm vrijstellingEigenWoning : Prop) : Prop :=
-  overtreding (kamerverhuurbedrijf ∧ aangewezen)
-    (vergunning ∨ doelmatigGebruikteBijzondereWoonvorm ∨ vrijstellingEigenWoning)
+/-- Een hospita met twee kamers heeft geen vergunning nodig; als huurder, of ingeschreven op een ander
+adres, wel. -/
+example :
+    let w : Art2_37b_EigenWoning Nat :=
+      { woning := 1, personenPerRuimte := [1, 1], aandeelEigenGebruik := 60, recht := .eigendom,
+        woontZelfInWoning := true, persoonslijst := { adresInNederlandseGemeente := true },
+        ingeschrevenAdres := 1, voorzieningenGedeeld := true }
+    art2_37b_lid4b_vrij w = true ∧ art2_37b_lid4b_vrij { w with recht := .huur } = false ∧
+    art2_37b_lid4b_vrij { w with ingeschrevenAdres := 2 } = false := by decide
 
-/-- APV 2:37b lid 2: het college kan de aanvraag nader regelen. -/
-def art2_37b_lid2_kanRegelsStellen (betreftVergunningaanvraag : Prop) : Prop :=
-  betreftVergunningaanvraag
+/-- APV 2:37b leden 1 en 4: vergunningplicht op aangewezen plaatsen, met beide vrijstellingen.
+`gebieden`: de aangewezen gebieden waarin het pand volgens de kaarten ligt. Of een woonvorm een
+seniorencomplex, zorginstelling of iets gelijksoortigs is dat volgens zijn doel wordt gebruikt
+(lid 4 a), is een feitelijke beoordeling. -/
+def art2_37b_verboden (pand : Art2_37a_Pand) (gebieden : List Gebied) (op : Datum)
+    (vergunning doelmatigGebruikteBijzondereWoonvorm : Bool)
+    (eigenWoning : Option (Art2_37b_EigenWoning Adres)) : Prop :=
+  overtreding (art2_37a_kamerverhuurbedrijf pand ∧
+      Wetgeving.KamerverhuurNissewaard.aangewezen gebieden op = true)
+    (vergunning = true ∨ doelmatigGebruikteBijzondereWoonvorm = true ∨
+      eigenWoning.any art2_37b_lid4b_vrij = true)
 
-/-- APV 2:37b lid 3: verplichte weigering door het college. -/
-def art2_37b_lid3_moetWeigeren (ontoelaatbareWoonOfLeefsituatie strijdOmgevingsplan : Prop) : Prop :=
-  ontoelaatbareWoonOfLeefsituatie ∨ strijdOmgevingsplan
+instance (p : Art2_37a_Pand) (g : List Gebied) (op : Datum) (v b : Bool)
+    (e : Option (Art2_37b_EigenWoning Adres)) : Decidable (art2_37b_verboden p g op v b e) := by
+  unfold art2_37b_verboden; infer_instance
+
+/-- De aanwijzingsbesluiten beslissen: een studentenhuis zonder vergunning is op de peildatum in het
+Sterrenkwartier verboden, buiten de aangewezen gebieden niet, en in De Akkers pas vanaf 13 november
+2021. -/
+example :
+    let verboden (g : List Gebied) (op : Datum) :=
+      art2_37b_verboden (Adres := Nat) art2_37a_voorbeeld g op false false none
+    verboden [.sterrenkwartier] peildatum ∧ ¬ verboden [] peildatum ∧
+    ¬ verboden [.deAkkers] ⟨2021, 11, 12⟩ ∧ verboden [.deAkkers] ⟨2021, 11, 13⟩ := by decide
+
+/-- APV 2:37b lid 2: de vergunningaanvraag voldoet aan de nadere regels van het college (2022). -/
+def art2_37b_lid2_nageleefd (a : Wetgeving.KamerverhuurNissewaard.Aanvraag) : Bool :=
+  Wetgeving.KamerverhuurNissewaard.art1_voldoet a
+
+/-- APV 2:37b lid 3: verplichte weigering door het college. Onder a is een oordeel van het college;
+de beleidsregels van 2022 zeggen wanneer het in ieder geval ontoelaatbaar is, behoudens de
+hardheidsclausule. Onder b: strijd met het omgevingsplan. -/
+def art2_37b_lid3_moetWeigeren {L : Type} (overigOordeelOntoelaatbaar : Prop) (v : Verkamering)
+    (hardheidsclausule : Bool) (d : LokaalDeel L) (op : Datum) (plaats : L) (a : Activiteit) : Prop :=
+  overigOordeelOntoelaatbaar ∨
+    Wetgeving.KamerverhuurNissewaard.art3_art8_ontoelaatbaar v hardheidsclausule = true ∨
+    Wetgeving.OmgevingsplanNissewaard.strijdMetOmgevingsplan d op.nr plaats
+      { a with gebruik := .kamerverhuurbedrijf } = true
+
+/-- De beleidsregels beslissen: vier bewoners op 80 m² is geen reden om te weigeren, vijf wel. -/
+example :
+    let weiger (n : Nat) := art2_37b_lid3_moetWeigeren False
+      { Wetgeving.KamerverhuurNissewaard.voorbeeldVerkamering with bewoners := n } false
+      ({} : LokaalDeel Unit) peildatum ()
+      { gebruik := .kamerverhuurbedrijf, feiten := { plaats := .bouwwerk } }
+    ¬ weiger 4 ∧ weiger 5 := by
+  unfold art2_37b_lid3_moetWeigeren
+  refine ⟨?_, .inr (.inl (by decide))⟩
+  rintro (h | h | h)
+  · exact h
+  · exact absurd h (by decide)
+  · exact absurd h (by decide +kernel)
 
 /-- APV 2:37b lid 5: geen positieve fictieve beschikking bij de vergunning van lid 1. -/
-def art2_37b_lid5_lexSilentioPositivo : Bool := false
+def art2_37b_lid5_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVanToepassing
 
 /-- APV 2:37c: aanvullende intrekkingsgrond naast 1:6. -/
 def art2_37c_kanIntrekken (grondArt1_6 ontoelaatbareWoonOfLeefsituatie
     ontoelaatbareAantastingOrde : Prop) : Prop :=
   grondArt1_6 ∨ ontoelaatbareWoonOfLeefsituatie ∨ ontoelaatbareAantastingOrde
 
-/-- APV 2:37d: de kalenderdeadline is vier maanden na inwerkingtreding van de afdeling. -/
-def art2_37d_nageleefd (bestaandeExploitatie : Prop) (inwerkingtreding uitersteDag : Dag)
-    (aanvraag : Option Dag) : Prop :=
-  bestaandeExploitatie → ∃ d, aanvraag = some d ∧ inwerkingtreding ≤ d ∧ d ≤ uitersteDag
+/-! ## 2:37d Overgangsbepaling -/
+
+/-- Afdeling 6A staat voor het eerst in versie 3 van de APV (CVDR639813/3), geldend van
+17 juli 2021. -/
+def art2_37d_inwerkingtreding : Datum := ⟨2021, 7, 17⟩
+
+/-- APV 2:37d: wie bij de inwerkingtreding een kamerverhuurbedrijf exploiteerde, vraagt binnen vier
+maanden een vergunning aan. -/
+def art2_37d_nageleefd (bestaandeExploitatie : Prop) (aanvraag : Option Dag) : Prop :=
+  bestaandeExploitatie →
+    aanvraag.any (binnenTermijn art2_37d_inwerkingtreding.nr · (.maanden 4)) = true
+
+/-- De laatste dag was woensdag 17 november 2021. De Algemene termijnenwet geldt niet voor termijnen
+van meer dan drie maanden. -/
+example : laatsteDag art2_37d_inwerkingtreding.nr (.maanden 4) = some (⟨2021, 11, 17⟩ : Datum).nr := by
+  decide +kernel
+
+/-- **Bevinding.** De Akkers en Vriesland zijn pas op 13 november 2021 aangewezen, vier dagen voor het
+einde van de overgangstermijn. 2:37d kent voor later aangewezen plaatsen geen eigen termijn. -/
+theorem art2_37d_besluitII_vlakVoorEinde :
+    Wetgeving.KamerverhuurNissewaard.besluitII_looptijd.van.nr + 4 =
+      (⟨2021, 11, 17⟩ : Datum).nr := by decide +kernel
 
 end Apv.H2

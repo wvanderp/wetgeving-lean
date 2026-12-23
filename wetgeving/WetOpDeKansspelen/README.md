@@ -13,3 +13,4 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 - [ ] Bevinding: APV 2:40 zegt niets over een inrichting zonder rechtmatig horecabedrijf met alcohol; die is hoog- noch laagdrempelig (`art30_geenVanBeide`). Daar geldt het verbod van art. 30b.
 - [ ] De aanwijzing van laagdrempelige inrichtingen bij AMvB (art. 30c lid 3) en de afzonderlijke kansspelvergunningen (titels Ia–IVa, Vb) zijn niet uitgewerkt: APV 2:39 vraagt alleen of de wet voorziet.
 - [x] APV 2:24 lid 1 d → art. 1 en bijzondere kansspelregimes. 2:38a lid 2 (afdeling 7), 2:39 lid 2 en 2:40 → art. 30 (kansspelautomaat, hoog- en laagdrempelige inrichting), 30b–30c (aanwezigheidsvergunning en aantallen).
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:38a lid 2 (afdeling 7) → `art2_38a_2_lid2_betekenis`; 2:39 lid 2 → `art2_39_verboden`; 2:40 → `art2_40_toegestaan` (`art2_40_volgt_art30c`).

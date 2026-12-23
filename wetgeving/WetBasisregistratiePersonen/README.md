@@ -44,3 +44,4 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8.
 
 - [x] APV Toelichting 3:8a → art. 1.1 (woonadres) en art. 2.7 (opgenomen gegevens). Het adres in de basisregistratie is het woonadres of een briefadres (art. 1.1 onder q, `art1_1_q_adres`); het woonadres volgt uit de verwachte overnachtingen (onder o, `art1_1_o_woonadres`). Inschrijving is dus een aanwijzing voor bewoning, geen bewijs (`art1_1_q_adresNietAltijdWoonadres`). Het adres is een algemeen gegeven (art. 2.7 lid 1 onder a, 7°).
 - [ ] Koppel de APV (`ApvNissewaard/H3`) aan `art1_1_o_woonadres` en `art1_1_q_adres` waar de toelichting bij 3:8a inschrijving als aanwijzing voor bewoning gebruikt.
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:37b lid 4 b → `Art2_37b_EigenWoning.ingeschreven`.

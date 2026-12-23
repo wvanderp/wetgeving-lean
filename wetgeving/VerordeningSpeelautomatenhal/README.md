@@ -10,5 +10,6 @@ Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CV
 - [x] Koppelpunt APV 2:39 lid 2: `art4_voorziet` vervangt `speelautomatenhalVoorziet` in `Apv.H2.art2_39_verboden`.
 - [x] De verordening omschrijft “speelautomatenhal” niet; het begrip komt uit art. 30c lid 1 onder b [Wet op de kansspelen](../WetOpDeKansspelen/README.md) (`isSpeelautomatenhal`).
 - [ ] Bevinding: een hal zonder vergunning overtreedt alleen art. 4 lid 1 van de verordening, niet ook APV 2:39 lid 1 (`art4_zonderVergunningTochVoorzien`).
+- [x] Gekoppeld in `ApvNissewaard/H2`: 2:39 lid 2 → `art2_39_verboden`.
 - [ ] Bevinding: art. 10 lid 5 verwijst voor de verdaging naar de termijn in het derde lid; die staat in het vierde lid.
 - [ ] De [Beleidsregels speelautomatenhal](https://lokaleregelgeving.overheid.nl/CVDR398811/1) (aanvraagprocedure, vergunningvoorschriften) zijn gelezen maar niet uitgewerkt; de APV verwijst er niet naar.
