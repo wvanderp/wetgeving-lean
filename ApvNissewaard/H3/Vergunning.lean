@@ -568,8 +568,8 @@ def art3_6_gegevensVolledig (r : art3_6_Aanvraag) : Bool :=
     r.beheerder.all fun (verblijf, stukken) => art3_6_lid3_beheerder.all (voldoet verblijf stukken)
 
 def art3_6_volledig (r : art3_6_Aanvraag) : Bool :=
-  art3_6_gegevensVolledig r && art3_15_lid3_nageleefd
-    (r.activiteit.any fun a => decide (art3_2_prostitutiebedrijf a)) r.bedrijfsplanOvergelegd
+  art3_6_gegevensVolledig r &&
+    r.activiteit.all (art3_15_lid3_nageleefd · r.bedrijfsplanOvergelegd)
 
 /-- De onderdelen die lid 3 op de beheerder toepast, zijn allemaal onderdelen van lid 2 die
 geen seksinrichting veronderstellen. -/
@@ -1314,40 +1314,12 @@ def art3_8a_lid3_overtreding (s : art3_8a_Sluiting) (t : Nat)
   verhindertAanbrengen = true ∨
     (art3_8a_vanKracht s t ∧ verhindertAangeplaktBlijven = true)
 
-/-- APV 3:8a lid 4: de exploitant of beheerder laat bezoekers toe of laat ze verblijven terwijl
-de sluiting van kracht is. -/
-def art3_8a_lid4_overtreding (s : art3_8a_Sluiting) (t : Nat) (laatBezoekerToeOfVerblijven : Bool) :
-    Prop :=
-  art3_8a_vanKracht s t ∧ laatBezoekerToeOfVerblijven = true
-
-/-- APV 3:8a lid 5: iemand bezoekt een gesloten seksinrichting of verblijft er als bezoeker. -/
-def art3_8a_lid5_overtreding (s : art3_8a_Sluiting) (t : Nat) (alsBezoekerBinnen : Bool) : Prop :=
-  art3_8a_vanKracht s t ∧ alsBezoekerBinnen = true
-
 instance (s : art3_8a_Sluiting) (t : Nat) (a b : Bool) : Decidable (art3_8a_lid3_overtreding s t a b) := by
   unfold art3_8a_lid3_overtreding; infer_instance
-
-instance (s : art3_8a_Sluiting) (t : Nat) (b : Bool) : Decidable (art3_8a_lid4_overtreding s t b) := by
-  unfold art3_8a_lid4_overtreding; infer_instance
-
-instance (s : art3_8a_Sluiting) (t : Nat) (b : Bool) : Decidable (art3_8a_lid5_overtreding s t b) := by
-  unfold art3_8a_lid5_overtreding; infer_instance
 
 /-- APV 3:8a lid 6: het bevoegde orgaan kan een sluiting op aanvraag opheffen. -/
 def art3_8a_lid6_magOpheffen (aanvraagBelanghebbende laterBekendeFeitenGevenAanleiding
     voldoendeGarantiesTegenHerhaling : Bool) : Bool :=
   aanvraagBelanghebbende && laterBekendeFeitenGevenAanleiding && voldoendeGarantiesTegenHerhaling
-
-/-- APV 3:8a lid 2: vóór het aanbrengen van het afschrift is de sluiting niet van kracht, en
-dus kan lid 4 of lid 5 dan niet overtreden worden. -/
-theorem art3_8a_lid2_niet_voor_aanbrengen (s : art3_8a_Sluiting) (t : Nat) (b : Bool)
-    (h : t < s.aangebracht) :
-    ¬ art3_8a_lid4_overtreding s t b ∧ ¬ art3_8a_lid5_overtreding s t b := by
-  constructor <;> (intro ⟨⟨h1, _⟩, _⟩; omega)
-
-/-- Lid 4 en lid 5 gelden in precies dezelfde periode: als een bezoeker lid 5 overtreedt, dan
-overtreedt de exploitant die hem binnen laat lid 4. -/
-theorem art3_8a_lid5_dan_lid4 (s : art3_8a_Sluiting) (t : Nat) :
-    art3_8a_lid5_overtreding s t true ↔ art3_8a_lid4_overtreding s t true := Iff.rfl
 
 end Apv.H3

@@ -129,19 +129,6 @@ theorem art3_2_seksbedrijf_niet_altijd_prostitutie :
 theorem art3_2_vertoning_buiten_inrichting_geen_seksbedrijf :
     ¬ art3_2_seksbedrijf ⟨false, false, false, true, false, false⟩ := by decide
 
-/-- De rol van iemand die in een seksinrichting aanwezig is. Of iemand toezichthouder is, volgt uit
-APV 6:2; zie `art3_2_bezoeker` in `Prostitutie.lean`. -/
-inductive Rol where
-  | exploitant
-  | beheerder
-  | prostituee
-  /-- Iemand wiens aanwezigheid "wegens dringende redenen noodzakelijk is" (open norm: de rol
-  wordt gegeven, niet afgeleid). -/
-  | dringendNoodzakelijk
-  | klant
-  | overig
-  deriving DecidableEq, Repr
-
 def art3_2_advertentie (commercieel inMedium brengtSeksbedrijfOfProstitueeOnderAandacht : Bool) :
     Bool :=
   commercieel && inMedium && brengtSeksbedrijfOfProstitueeOnderAandacht
@@ -169,6 +156,52 @@ def art3_2_prostituee := art3_2_prostitutie
 def art3_2_seksinrichting (a : Activiteit)
     (publiekToegankelijk beslotenRuimte onderdeelVanBedrijf : Bool) : Bool :=
   publiekToegankelijk && beslotenRuimte && onderdeelVanBedrijf && decide (art3_2_seksbedrijf a)
+
+/-- Een ruimte met de feiten waaraan 3:2 "seksinrichting" toetst, en het bedrijf waartoe zij hoort. -/
+structure Ruimte where
+  activiteit : Activiteit
+  publiekToegankelijk : Bool
+  besloten : Bool
+  onderdeelVanBedrijf : Bool
+  deriving DecidableEq, Repr
+
+def Ruimte.seksinrichting (r : Ruimte) : Bool :=
+  art3_2_seksinrichting r.activiteit r.publiekToegankelijk r.besloten r.onderdeelVanBedrijf
+
+/-- Wat iemand bij een seksbedrijf doet, met de feiten waaraan de persoonsbegrippen van 3:2 toetsen.
+Zonder feiten is iemand geen exploitant, beheerder of prostituee. -/
+structure Betrokkene where
+  natuurlijkPersoon : Bool := true
+  /-- exploitant: het bedrijf wordt voor diens rekening en risico uitgeoefend -/
+  voorEigenRekeningEnRisico : Bool := false
+  bestuurder : Bool := false
+  bevoegdeVertegenwoordiger : Bool := false
+  voorRekeningEnRisicoRechtspersoon : Bool := false
+  aangesteldDoorExploitant : Bool := false
+  feitelijkeLeiding : Bool := false
+  beschikbaarVoorSeksueleHandelingen : Bool := false
+  tegenBetaling : Bool := false
+  /-- bezoeker: aanwezigheid "wegens dringende redenen noodzakelijk" (open norm) -/
+  dringendNoodzakelijk : Bool := false
+  deriving DecidableEq, Repr
+
+def Betrokkene.exploitant (b : Betrokkene) (a : Activiteit) : Bool :=
+  art3_2_exploitant a b.voorEigenRekeningEnRisico b.bestuurder b.bevoegdeVertegenwoordiger
+    b.voorRekeningEnRisicoRechtspersoon
+
+def Betrokkene.beheerder (b : Betrokkene) (a : Activiteit) : Bool :=
+  art3_2_beheerder a b.natuurlijkPersoon b.aangesteldDoorExploitant b.feitelijkeLeiding
+
+def Betrokkene.prostituee (b : Betrokkene) : Bool :=
+  art3_2_prostituee b.beschikbaarVoorSeksueleHandelingen b.tegenBetaling
+
+/-- Een bestuurder is exploitant als het bedrijf voor rekening van de rechtspersoon loopt. Wie zelf
+feitelijk leiding geeft zonder door de exploitant te zijn aangesteld, is geen beheerder. -/
+example :
+    let b : Betrokkene := { bestuurder := true, voorRekeningEnRisicoRechtspersoon := true }
+    b.exploitant voorbeeldVertoning = true ∧
+    { b with voorRekeningEnRisicoRechtspersoon := false }.exploitant voorbeeldVertoning = false ∧
+    Betrokkene.beheerder { feitelijkeLeiding := true } voorbeeldVertoning = false := by decide
 
 /-- APV 3:2 "bevoegd bestuursorgaan: het college of, voor zover het betreft voor het publiek
 openstaande gebouwen en daarbij behorende erven als bedoeld in artikel 174 van de Gemeentewet,

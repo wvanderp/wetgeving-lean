@@ -2,7 +2,7 @@ import ApvNissewaard.H3.Vergunning
 import ApvNissewaard.H6.Slotbepalingen
 
 /-!
-# APV 3:14 lid 2 en 3:19–3:21 — Regels die van de vergunning afhangen
+# APV 3:12, 3:14 lid 2, 3:19–3:21 en 3:8a leden 4 en 5 — Vergunning, toezicht en bezoekers
 
 Brontekst: `bron/tekst/H3.md`. Of een exploitant of seksinrichting vergund is, volgt uit de verleende
 vergunningen (`art3_3_Vergunning`). Wie toezichthouder is, volgt uit APV 6:2.
@@ -146,20 +146,100 @@ example :
 /-- APV 3:2 "bezoeker … niet zijnde … de toezichthouders". De APV koppelt die status aan "artikel
 Toezichthouders" (6:2) en niet aan een bepaald voorschrift; `voorschrift` is het artikel van
 hoofdstuk 3 waarop de aanwezige toeziet. -/
-def art3_2_bezoeker (aanwezigInSeksinrichting : Bool) (rollen : List Rol) (persoon : H6.Persoon)
-    (voorschrift : H6.ArtId) (op : Datum) : Bool :=
-  aanwezigInSeksinrichting && !rollen.any (fun
-    | .klant | .overig => false
-    | _ => true) && !H6.art6_2_toezichthouder persoon voorschrift op
+def art3_2_bezoeker (r : Ruimte) (b : Betrokkene) (persoon : H6.Persoon) (voorschrift : H6.ArtId)
+    (op : Datum) : Bool :=
+  r.seksinrichting && !b.exploitant r.activiteit && !b.beheerder r.activiteit && !b.prostituee &&
+    !b.dringendNoodzakelijk && !H6.art6_2_toezichthouder persoon voorschrift op
 
-/-- Rollen kunnen samenvallen, bijvoorbeeld bij een zelfstandig werkende exploitant. Een klant is
-bezoeker; een prostituee en een toezichthouder zijn dat niet. -/
+/-- Wie niets met het bedrijf te maken heeft (een klant) is bezoeker. Een zelfstandig werkende
+exploitant, een prostituee en een toezichthouder zijn dat niet. -/
 example :
-    let bezoeker (r : List Rol) (p : H6.Persoon) := art3_2_bezoeker true r p ⟨3, 12, .geen⟩ peildatum
-    bezoeker [.klant] {} = true ∧ bezoeker [.exploitant, .klant] {} = false ∧
-    bezoeker [.overig] { functie := .politie (.politie .politietaak) } = false := by decide
+    let bezoeker (b : Betrokkene) (p : H6.Persoon) :=
+      art3_2_bezoeker voorbeeldRuimte b p ⟨3, 12, .geen⟩ peildatum
+    bezoeker {} {} = true ∧ bezoeker { voorEigenRekeningEnRisico := true } {} = false ∧
+    bezoeker {} { functie := .politie (.politie .politietaak) } = false := by decide
 
-theorem art3_2_prostituee_geen_bezoeker (a : Bool) (p : H6.Persoon) (v : H6.ArtId) (op : Datum) :
-    art3_2_bezoeker a [.prostituee] p v op = false := by simp [art3_2_bezoeker]
+theorem art3_2_prostituee_geen_bezoeker (r : Ruimte) (b : Betrokkene) (p : H6.Persoon)
+    (v : H6.ArtId) (op : Datum) (h : b.prostituee = true) : art3_2_bezoeker r b p v op = false := by
+  simp [art3_2_bezoeker, h]
+
+/-! ## APV 3:12 leden 1 en 2 en 3:8a leden 4 en 5 — Bezoekers in een gesloten seksinrichting -/
+
+/-- Iemand die op moment `op` in een seksinrichting wordt toegelaten of daar verblijft. -/
+structure Aanwezige where
+  op : Moment
+  geboren : Datum
+  betrokkene : Betrokkene := {}
+  persoon : H6.Persoon := {}
+
+def Aanwezige.bezoeker (a : Aanwezige) (r : Ruimte) (voorschrift : H6.ArtId) : Bool :=
+  art3_2_bezoeker r a.betrokkene a.persoon voorschrift a.op.datum
+
+/-- 3:12 lid 1: de exploitant of beheerder heeft de seksinrichting op moment `t` voor bezoekers geopend
+terwijl zij gesloten moet zijn. -/
+def art3_12_lid1_geopend_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (t : Moment)
+    (openVoorBezoekers : Bool) : Bool :=
+  r.seksinrichting && art3_12_gesloten t rooster && openVoorBezoekers
+
+/-- 3:12 lid 1: de exploitant of beheerder laat dan een bezoeker toe of laat die verblijven. -/
+def art3_12_lid1_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (a : Aanwezige)
+    (laatToe laatVerblijven : Bool) : Bool :=
+  a.bezoeker r ⟨3, 12, .geen⟩ && art3_12_gesloten a.op rooster && (laatToe || laatVerblijven)
+
+/-- 3:12 lid 2: een bezoeker is aanwezig terwijl de seksinrichting gesloten moet zijn. -/
+def art3_12_lid2_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (a : Aanwezige) : Bool :=
+  a.bezoeker r ⟨3, 12, .geen⟩ && art3_12_gesloten a.op rooster
+
+/-- Om 2 uur 's nachts mag een klant er niet zijn, om 23 uur wel. De exploitant zelf mag er 's nachts zijn,
+en een vergunning met een ander rooster beslist. -/
+example :
+    let klant (uur : Nat) (h : hm uur 0 < 1440 := by decide) : Aanwezige :=
+      { op := ⟨peildatum.nr, hm uur 0, h⟩, geboren := ⟨1990, 1, 1⟩ }
+    let mag (a : Aanwezige) (rooster : Option (Moment → Bool)) :=
+      !art3_12_lid2_overtreding voorbeeldRuimte rooster a
+    mag (klant 2) none = false ∧ mag (klant 23) none = true ∧
+    mag { klant 2 with betrokkene := { voorEigenRekeningEnRisico := true } } none = true ∧
+    mag (klant 2) (some fun _ => false) = true ∧
+    art3_12_lid1_overtreding voorbeeldRuimte none (klant 2) true false = true ∧
+    art3_12_lid1_geopend_overtreding voorbeeldRuimte none (klant 2).op true = true := by
+  decide +kernel
+
+/-- Een bezoeker die lid 2 overtreedt, maakt dat ook de exploitant die diens verblijf toelaat lid 1
+overtreedt. -/
+theorem art3_12_lid2_dan_lid1 (r : Ruimte) (rooster : Option (Moment → Bool)) (a : Aanwezige) :
+    art3_12_lid1_overtreding r rooster a false true = art3_12_lid2_overtreding r rooster a := by
+  simp [art3_12_lid1_overtreding, art3_12_lid2_overtreding]
+
+/-- APV 3:8a lid 4: de exploitant of beheerder laat bezoekers toe of laat ze verblijven terwijl de
+sluiting van kracht is. -/
+def art3_8a_lid4_overtreding (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige)
+    (laatToe laatVerblijven : Bool) : Prop :=
+  art3_8a_vanKracht s a.op.tijdstip ∧ a.bezoeker r ⟨3, 8, .a⟩ = true ∧
+    (laatToe || laatVerblijven) = true
+
+/-- APV 3:8a lid 5: iemand bezoekt een gesloten seksinrichting of verblijft er als bezoeker. -/
+def art3_8a_lid5_overtreding (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige) : Prop :=
+  art3_8a_vanKracht s a.op.tijdstip ∧ a.bezoeker r ⟨3, 8, .a⟩ = true
+
+instance (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige) (x y : Bool) :
+    Decidable (art3_8a_lid4_overtreding s r a x y) := by
+  unfold art3_8a_lid4_overtreding; infer_instance
+
+instance (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige) :
+    Decidable (art3_8a_lid5_overtreding s r a) := by
+  unfold art3_8a_lid5_overtreding; infer_instance
+
+/-- APV 3:8a lid 2: vóór het aanbrengen van het afschrift is de sluiting niet van kracht, en
+dus kan lid 4 of lid 5 dan niet overtreden worden. -/
+theorem art3_8a_lid2_niet_voor_aanbrengen (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige)
+    (x y : Bool) (h : a.op.tijdstip < s.aangebracht) :
+    ¬ art3_8a_lid4_overtreding s r a x y ∧ ¬ art3_8a_lid5_overtreding s r a := by
+  constructor <;> (intro ⟨⟨h1, _⟩, _⟩; omega)
+
+/-- Lid 4 en lid 5 gelden in precies dezelfde periode: als een bezoeker lid 5 overtreedt, dan
+overtreedt de exploitant die hem binnen laat lid 4. -/
+theorem art3_8a_lid5_dan_lid4 (s : art3_8a_Sluiting) (r : Ruimte) (a : Aanwezige) :
+    art3_8a_lid5_overtreding s r a ↔ art3_8a_lid4_overtreding s r a true false := by
+  simp [art3_8a_lid5_overtreding, art3_8a_lid4_overtreding]
 
 end Apv.H3

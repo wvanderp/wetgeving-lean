@@ -121,11 +121,11 @@ _Gegenereerd door `tools/coverage.py`._
 | 3:6 | Aanvraag | ✅ `ApvNissewaard/H3/Vergunning.lean` |
 | 3:7 | Weigeringsgronden | ✅ `ApvNissewaard/H3/Vergunning.lean` |
 | 3:8 | Eisen met betrekking tot de vergunning | ✅ `ApvNissewaard/H3/Vergunning.lean` |
-| 3:8a | Sluiten van een seksinrichting | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean` |
+| 3:8a | Sluiten van een seksinrichting | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Prostitutie.lean`, `ApvNissewaard/H3/Vergunning.lean` |
 | 3:9 | Intrekkingsgronden | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean`, `ApvNissewaard/H3/Verwijzingen.lean` |
 | 3:10 | Melding gewijzigde omstandigheden | ✅ `ApvNissewaard/H3/Intrekking.lean` |
 | 3:11 | Verlenging vergunning | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Vergunning.lean` |
-| 3:12 | Sluitingstijden seksinrichtingen; aanwezigheid; toegang | ✅ `ApvNissewaard/H3/Uitoefening.lean` |
+| 3:12 | Sluitingstijden seksinrichtingen; aanwezigheid; toegang | ✅ `ApvNissewaard/H3/Prostitutie.lean`, `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:13 | Adverteren | ✅ `ApvNissewaard/H3/Uitoefening.lean`, `ApvNissewaard/H3/Vergunning.lean` |
 | 3:14 | Leeftijd en verblijfstitel prostituees | ✅ `ApvNissewaard/H3/Prostitutie.lean`, `ApvNissewaard/H3/Uitoefening.lean` |
 | 3:15 | Bedrijfsplan | ✅ `ApvNissewaard/H3/Intrekking.lean`, `ApvNissewaard/H3/Uitoefening.lean` |

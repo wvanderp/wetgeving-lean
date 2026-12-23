@@ -58,12 +58,13 @@ structure art3_9_Prostitutiefeiten where
   zorgplichten : art3_17_Feiten
 
 /-- 3:15 is nageleefd, alle leden. -/
-def art3_15_nageleefd (f : art3_9_Prostitutiefeiten) (seksinrichting : Bool) : Bool :=
-  art3_15_planVoldoet f.plan && art3_15_lid3_nageleefd true f.planBijAanvraag &&
+def art3_15_nageleefd (f : art3_9_Prostitutiefeiten) (a : Activiteit) (inrichting : Option Nat) :
+    Bool :=
+  art3_15_planVoldoet f.plan && art3_15_lid3_nageleefd a f.planBijAanvraag &&
     f.planwijzigingenGemeld.all (art3_15_lid4_meldingNageleefd true) &&
     f.rechtenUitgereikt.all (fun (opSchrift, uitgereikt) =>
       art3_15_lid5_nageleefd true opSchrift uitgereikt) &&
-    art3_15_lid6_nageleefd seksinrichting f.bekendmaking.1 f.bekendmaking.2.1 f.bekendmaking.2.2
+    art3_15_lid6_nageleefd inrichting f.bekendmaking.1 f.bekendmaking.2.1 f.bekendmaking.2.2
 
 /-- De feiten over een uitstalling voor 3:22. -/
 structure art3_22_Geval where
@@ -100,10 +101,10 @@ structure art3_9_Feiten where
   prostitutie : Option art3_9_Prostitutiefeiten := none
   prostitutieIngevuld :
     art3_2_prostitutiebedrijf feitelijk.activiteit → prostitutie.isSome = true := by decide
-  /-- 3:12: het afwijkende sluitingsrooster uit de vergunning, en per toegelaten bezoeker het moment
-  en de geboortedatum -/
+  /-- 3:12: het afwijkende sluitingsrooster uit de vergunning, en wie is toegelaten. Of
+  die persoon bezoeker is, volgt uit 3:2. -/
   sluitingsrooster : Option (Moment → Bool) := none
-  bezoekers : List (Moment × Datum) := []
+  toegelaten : List Aanwezige := []
   /-- 3:8 lid 2: afschrift zichtbaar binnen, vergunning zichtbaar buiten -/
   vergunningZichtbaar : Bool × Bool := (true, true)
   /-- lid 2 a: de nummers van de voorschriften en beperkingen waarmee in strijd is gehandeld -/
@@ -112,7 +113,7 @@ structure art3_9_Feiten where
   zwaarder (oordeel) -/
   wijzigingMaaktBeschermdeBelangenZwaarder : Bool := false
   /-- 3:8a: het sluitingsbevel, als dat er is, en per moment of iemand het aanbrengen of het aangeplakt
-  blijven van het afschrift verhindert (lid 3). Bezoekers staan in `bezoekers`. -/
+  blijven van het afschrift verhindert (lid 3). Wie is toegelaten staat in `toegelaten`. -/
   sluiting : Option art3_8a_Sluiting := none
   afschriftVerhinderd : List (Moment × Bool × Bool) := []
   /-- 3:18, 3:19 en 3:21: gedragingen bij het bedrijf. Lid 2 onder d zegt niet wie de bepaling moet hebben
@@ -150,6 +151,12 @@ def art3_9_Feiten.register (f : art3_9_Feiten) : Vergunningenregister := [(f.ver
 def art3_9_Feiten.uitoefening (f : art3_9_Feiten) : Uitoefening :=
   ⟨f.feitelijk.exploitant, f.feitelijk.activiteit, f.feitelijk.adres, f.feitelijk.inrichting⟩
 
+/-- De seksinrichting van het bedrijf. Een adres als `inrichting` in de gegevens van 3:8 lid 1 is dat van
+een seksinrichting; zonder zo'n adres is er geen. -/
+def art3_9_Feiten.ruimte (f : art3_9_Feiten) : Ruimte :=
+  let aanwezig := f.feitelijk.inrichting.isSome
+  ⟨f.feitelijk.activiteit, aanwezig, aanwezig, aanwezig⟩
+
 /-- Overtredingen van 3:14 lid 1, 3:15 en 3:17 bij een prostitutiebedrijf. -/
 def art3_9_Feiten.prostitutieAny (f : art3_9_Feiten) (g : art3_9_Prostitutiefeiten → Bool) :
     Bool :=
@@ -164,7 +171,7 @@ def art3_9_lid1_c (f : art3_9_Feiten) (nu : Dag) : Bool :=
     f.advertenties.any (art3_13_a_overtreding · v.telefoon v.nummer) ||
     f.prostitutieAny fun p =>
       p.prostituees.any (art3_14_lid1_overtreding true · (Kalender.datumVan nu)) ||
-        !art3_15_nageleefd p v.inrichting.isSome ||
+        !art3_15_nageleefd p f.feitelijk.activiteit f.feitelijk.inrichting ||
         p.aanwezigheid.any (fun (exploitant, beheerder) =>
           art3_17_lid1_overtreding true exploitant beheerder) ||
         !(p.zorgplichten.administratie.deugdelijk &&
@@ -185,7 +192,7 @@ def art3_9_lid1_d (o : art3_9_Feiten) : Bool :=
 4 en de bezoeker lid 5 (`art3_8a_lid5_dan_lid4`). -/
 def art3_9_Feiten.sluitingOvertreden (f : art3_9_Feiten) : Bool :=
   f.sluiting.any fun s =>
-    f.bezoekers.any (fun (t, _) => decide (art3_8a_lid4_overtreding s t.tijdstip true)) ||
+    f.toegelaten.any (fun a => decide (art3_8a_lid4_overtreding s f.ruimte a true false)) ||
       f.afschriftVerhinderd.any fun (t, aanbrengen, blijven) =>
         decide (art3_8a_lid3_overtreding s t.tijdstip aanbrengen blijven)
 
@@ -197,9 +204,8 @@ def art3_9_lid2_d (regels : List art3_2a_NadereRegel) (f : art3_9_Feiten) (nu : 
     decide (art3_3_lid1_overtreding f.register f.uitoefening nu) || f.sluitingOvertreden ||
     !art3_8_lid2_nageleefd f.vergunning f.vergunningZichtbaar.1 f.vergunningZichtbaar.2 ||
     f.advertenties.any (art3_13_overtreding · f.feitelijk.activiteit (some f.vergunning.gegevens)) ||
-    f.bezoekers.any (fun (t, geboren) =>
-      art3_12_lid1_overtreding (art3_12_gesloten t f.sluitingsrooster) false true false ||
-        art3_12_lid3_overtreding geboren t.datum true false) ||
+    f.toegelaten.any (fun a => art3_12_lid1_overtreding f.ruimte f.sluitingsrooster a true false ||
+      art3_12_lid3_overtreding f.ruimte a.geboren a.op.datum true false) ||
     f.prostitutieAny (fun p => !art3_17_lid2_nageleefd p.zorgplichten (Kalender.datumVan nu) ||
       (!p.prostituees.isEmpty &&
         art3_14_lid2_overtreding f.register (some f.feitelijk.exploitant) nu)) ||
@@ -298,7 +304,7 @@ diefstal veroordeelde en vijf weken ongebruik niet. -/
 example :
     let mag (f : art3_9_Feiten) := art3_9_lid2_magSchorsenOfIntrekken [] f basisSituatie none
     let bezoeker (d : Datum) := mag { basisFeiten with
-      bezoekers := [(.inPeilweek .maandag 20 0, d)] }
+      toegelaten := [{ op := .inPeilweek .maandag 20 0, geboren := d }] }
     let medewerker (artikel : Nat) := mag { basisFeiten with veroordelingenTewerkgestelden :=
       [⟨voorbeeldVonnis (Datum.nr ⟨2010, 1, 4⟩) [], [.boek2 ⟨⟨artikel, some 'f'⟩, false⟩]⟩] }
     mag { basisFeiten with geschondenVoorschriften := [4] } = true ∧
@@ -313,11 +319,14 @@ advertentie zonder vergunningnummer verplicht tot intrekking. Een advertentie me
 telefoonnummer (3:13 onder b) geeft alleen de bevoegdheid van lid 2 onder d. -/
 example :
     let moet (f : art3_9_Feiten) := art3_9_lid1_intrekken f basisSituatie none
-    let anderNummer := { basisFeiten with advertenties := [⟨[10, 11], some 7, true, false, false⟩] }
+    let advertentie (telefoon : List Nat) (nummer : Option Nat) := { basisFeiten with advertenties :=
+      [{ telefoonnummers := telefoon, vergunningnummer := nummer, bedrijfsnaamVermeld := true
+         biedtOnveiligeSeksAan := false, garandeertSoaVrij := false }] }
+    let anderNummer := advertentie [10, 11] (some 7)
     let nieuweBeheerder := { basisFeiten with
       feitelijk := { voorbeeldVergunning.gegevens with beheerder := some 3 } }
     moet nieuweBeheerder = true ∧ moet { nieuweBeheerder with gemeld := true } = false ∧
-    moet { basisFeiten with advertenties := [⟨[10], none, true, false, false⟩] } = true ∧
+    moet (advertentie [10] none) = true ∧
     moet anderNummer = false ∧
     art3_9_lid2_magSchorsenOfIntrekken [] anderNummer basisSituatie none = true := by decide +kernel
 
@@ -358,7 +367,7 @@ example :
     let d (f : art3_9_Feiten) := art3_9_lid2_d [] f peildatum.nr
     let bezoek : Moment := .inPeilweek .maandag 20 0
     let gesloten (tot : Nat) := d { basisFeiten with
-      bezoekers := [(bezoek, ⟨1990, 1, 1⟩)]
+      toegelaten := [{ op := bezoek, geboren := ⟨1990, 1, 1⟩ }]
       sluiting := some ⟨.algeheel, bezoek.tijdstip - 60, some tot⟩ }
     let klant (g : art3_21_Gedraging) := d { basisFeiten with klanten := [g] }
     let regel (van : Datum) := art3_9_lid2_d

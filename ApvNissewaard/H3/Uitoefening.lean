@@ -11,7 +11,8 @@ import wetgeving.Vreemdelingenwet2000.H03.Verblijf
 
 /-! # APV 3:12–3:18 en 3:22 — Uitoefening en overige bepalingen
 
-3:14 lid 2 en 3:19–3:21 hangen van de vergunning af en staan in `Prostitutie.lean`. -/
+3:12 leden 1 en 2 gebruiken het begrip bezoeker, dat van APV 6:2 afhangt, en 3:14 lid 2 en 3:19–3:21
+hangen van de vergunning af. Die staan in `Prostitutie.lean`. -/
 
 namespace Apv.H3
 
@@ -25,45 +26,59 @@ def art3_12_gesloten (tijd : Moment) (vergunningSluitingsrooster : Option (Momen
   | some rooster => rooster tijd
   | none => decide (tussen (hm 1 0) (hm 10 0) tijd.minuut)
 
-def art3_12_lid1_overtreding (gesloten openVoorBezoekers laatBezoekerToe laatBezoekerVerblijven :
-    Bool) : Bool :=
-  gesloten && (openVoorBezoekers || laatBezoekerToe || laatBezoekerVerblijven)
+/-- 3:12 lid 3: iemand die op dag `op` nog geen 18 is in een seksinrichting (3:2) toelaten of laten
+verblijven. -/
+def art3_12_lid3_overtreding (r : Ruimte) (geboren op : Datum) (laatToe laatVerblijven : Bool) :
+    Bool :=
+  r.seksinrichting && !geboren.leeftijdBereikt op 18 && (laatToe || laatVerblijven)
 
-def art3_12_lid2_overtreding (gesloten bezoekerAanwezig : Bool) : Bool :=
-  gesloten && bezoekerAanwezig
+/-- De zaal van een seksbioscoop. -/
+def voorbeeldRuimte : Ruimte := ⟨voorbeeldVertoning, true, true, true⟩
 
-/-- 3:12 lid 3: toelaten of laten verblijven van iemand die op dag `op` nog geen 18 is. -/
-def art3_12_lid3_overtreding (geboren op : Datum) (laatToe laatVerblijven : Bool) : Bool :=
-  !geboren.leeftijdBereikt op 18 && (laatToe || laatVerblijven)
-
-/-- Op de achttiende verjaardag mag iemand binnen, de dag ervoor niet. -/
-example : art3_12_lid3_overtreding ⟨2006, 2, 9⟩ peildatum true false = false ∧
-    art3_12_lid3_overtreding ⟨2006, 2, 10⟩ peildatum true false = true := by decide
+/-- Op de achttiende verjaardag mag iemand binnen, de dag ervoor niet. In een ruimte die niet voor het
+publiek toegankelijk is (geen seksinrichting) geldt het verbod niet. -/
+example :
+    let laatToe (r : Ruimte) (geboren : Datum) :=
+      art3_12_lid3_overtreding r geboren peildatum true false
+    laatToe voorbeeldRuimte ⟨2006, 2, 9⟩ = false ∧ laatToe voorbeeldRuimte ⟨2006, 2, 10⟩ = true ∧
+    laatToe { voorbeeldRuimte with publiekToegankelijk := false } ⟨2006, 2, 10⟩ = false := by decide
 
 example : art3_12_gesloten (.inPeilweek .maandag 1 0) none = true := by decide
 example : art3_12_gesloten (.inPeilweek .maandag 10 0) none = false := by decide
 
 structure art3_13_Advertentie where
+  /-- 3:2 "advertentie": commercieel, in een medium, en brengt een seksbedrijf of prostituee onder de
+  aandacht van het publiek -/
+  commercieel : Bool := true
+  inMedium : Bool := true
+  onderDeAandacht : Bool := true
   telefoonnummers : List Nat
   vergunningnummer : Option Nat
   bedrijfsnaamVermeld : Bool
   biedtOnveiligeSeksAan : Bool
   garandeertSoaVrij : Bool
 
+/-- De uiting is een advertentie volgens 3:2. -/
+def art3_13_Advertentie.isAdvertentie (ad : art3_13_Advertentie) : Bool :=
+  art3_2_advertentie ad.commercieel ad.inMedium ad.onderDeAandacht
+
 def art3_13_a_overtreding (ad : art3_13_Advertentie) (telefoon nummer : Nat) : Bool :=
-  !(ad.telefoonnummers.contains telefoon && ad.vergunningnummer == some nummer &&
-    ad.bedrijfsnaamVermeld)
+  ad.isAdvertentie && !(ad.telefoonnummers.contains telefoon &&
+    ad.vergunningnummer == some nummer && ad.bedrijfsnaamVermeld)
 
 def art3_13_b_overtreding (ad : art3_13_Advertentie) (telefoon : Nat) : Bool :=
-  ad.telefoonnummers.any (· != telefoon)
+  ad.isAdvertentie && ad.telefoonnummers.any (· != telefoon)
 
 example :
-    let advertentie : art3_13_Advertentie := ⟨[10, 11], some 1, true, false, false⟩
-    art3_13_a_overtreding advertentie 10 1 = false ∧
-      art3_13_b_overtreding advertentie 10 = true := by decide
+    let advertentie : art3_13_Advertentie :=
+    { telefoonnummers := [10, 11], vergunningnummer := some 1
+      bedrijfsnaamVermeld := true, biedtOnveiligeSeksAan := false, garandeertSoaVrij := false }
+    art3_13_a_overtreding advertentie 10 1 = false ∧ art3_13_b_overtreding advertentie 10 = true ∧
+      art3_13_b_overtreding { advertentie with commercieel := false } 10 = false := by decide
 
 def art3_13_c_overtreding (ad : art3_13_Advertentie) (a : Activiteit) : Bool :=
-  decide (art3_2_prostitutiebedrijf a) && (ad.biedtOnveiligeSeksAan || ad.garandeertSoaVrij)
+  ad.isAdvertentie && decide (art3_2_prostitutiebedrijf a) &&
+    (ad.biedtOnveiligeSeksAan || ad.garandeertSoaVrij)
 
 /-- Een prostituee of andere medewerker, met de feiten die 3:7 lid 1 onder g en 3:14 lid 1
 gebruiken. -/
@@ -217,8 +232,8 @@ example :
     met { p.waarborgen with beheerders := [⟨.zelfstandige, true, true, false⟩] } = false := by
   decide
 
-def art3_15_lid3_nageleefd (prostitutiebedrijf planBijAanvraagBeschikbaar : Bool) : Bool :=
-  !prostitutiebedrijf || planBijAanvraagBeschikbaar
+def art3_15_lid3_nageleefd (a : Activiteit) (planBijAanvraagBeschikbaar : Bool) : Bool :=
+  !decide (art3_2_prostitutiebedrijf a) || planBijAanvraagBeschikbaar
 
 def art3_15_lid4_meldingNageleefd (wijzigingVoorgenomen onverwijldAanBevoegdOrgaanGemeld : Bool) :
     Bool :=
@@ -232,9 +247,11 @@ def art3_15_lid5_nageleefd (werkzameProstituee rechtenOpSchrift
     uitgereiktInBegrijpelijkeTaal : Bool) : Bool :=
   !werkzameProstituee || (rechtenOpSchrift && uitgereiktInBegrijpelijkeTaal)
 
-def art3_15_lid6_nageleefd (seksinrichting zichtbaarVoorKlant
+/-- 3:15 lid 6. `inrichting`: het adres van de seksinrichting van het bedrijf (3:8 lid 1); een
+escortbedrijf zonder inrichting hoeft niets bekend te maken. -/
+def art3_15_lid6_nageleefd (inrichting : Option Nat) (zichtbaarVoorKlant
     alleWeigeringsrechtenVermeld : Bool) (aantalVerschillendeTalen : Nat) : Bool :=
-  !seksinrichting ||
+  inrichting.isNone ||
     (zichtbaarVoorKlant && alleWeigeringsrechtenVermeld && decide (2 ≤ aantalVerschillendeTalen))
 
 def art3_17_lid1_overtreding (daadwerkelijkUitgeoefend exploitantAanwezig beheerderAanwezig :
@@ -304,16 +321,20 @@ inductive art3_17_Instelling where
 instellingen aanwijst; er is geen besluit gevonden
 (`Wetgeving.UitvoeringHoofdstuk3Nissewaard.grondslagen`). De GGD hoeft niet te zijn aangewezen. -/
 def art3_17_lid2_d_nageleefd (aangewezen : List Nat) (instelling : Option art3_17_Instelling)
-    (seksinrichting voorlichtingPreventieOfVerspreiding toegelaten : Bool) : Bool :=
+    (ruimte : Ruimte) (voorlichtingPreventieOfVerspreiding toegelaten : Bool) : Bool :=
   let bevoegd := instelling.any fun
     | .ggd => true
     | .anders n => aangewezen.contains n
-  !(seksinrichting && bevoegd && voorlichtingPreventieOfVerspreiding) || toegelaten
+  !(ruimte.seksinrichting && bevoegd && voorlichtingPreventieOfVerspreiding) || toegelaten
 
-/-- Weigeren mag alleen bij een instelling die niet is aangewezen. -/
-example : art3_17_lid2_d_nageleefd [] (some .ggd) true true false = false ∧
-    art3_17_lid2_d_nageleefd [] (some (.anders 1)) true true false = true ∧
-    art3_17_lid2_d_nageleefd [1] (some (.anders 1)) true true false = false := by decide
+/-- Weigeren mag bij een instelling die niet is aangewezen, en in een ruimte die geen seksinrichting
+is. -/
+example :
+    let weigert (aangewezen : List Nat) (i : art3_17_Instelling) (r : Ruimte) :=
+      art3_17_lid2_d_nageleefd aangewezen (some i) r true false
+    weigert [] .ggd voorbeeldRuimte = false ∧ weigert [] (.anders 1) voorbeeldRuimte = true ∧
+    weigert [1] (.anders 1) voorbeeldRuimte = false ∧
+    weigert [] .ggd { voorbeeldRuimte with publiekToegankelijk := false } = true := by decide
 
 def art3_17_lid2_e_nageleefd (signaalMensenhandelDwangOfUitbuiting onverwijldBijPolitieGemeld :
     Bool) : Bool :=
@@ -339,10 +360,10 @@ structure art3_17_Feiten where
   administratie : art3_17_Administratie
   stukken : List art3_17_Stuk := []
   steedsBeschikbaarVoorToezicht : Bool
-  /-- d: het aanwijzingsbesluit, en per bezoek de instelling, of het bezoek een seksinrichting en
-  voorlichting betreft, en of de medewerker is toegelaten. -/
+  /-- d: het aanwijzingsbesluit, en per bezoek de instelling, de ruimte, of het om voorlichting
+  gaat en of de medewerker is toegelaten. -/
   aangewezenInstellingen : List Nat
-  bezoeken : List (Option art3_17_Instelling × Bool × Bool × Bool) := []
+  bezoeken : List (Option art3_17_Instelling × Ruimte × Bool × Bool) := []
   /-- e: per signaal van mensenhandel, dwang of uitbuiting: onverwijld bij de politie gemeld. -/
   signalenGemeld : List Bool := []
   /-- f: per voorgenomen periode zonder gebruik: gemeld, reden en duur vermeld. -/
@@ -354,8 +375,8 @@ structure art3_17_Feiten where
 def art3_17_lid2_nageleefd (f : art3_17_Feiten) (op : Datum) : Bool :=
   f.eigenWerktijdenRedelijkerwijsMogelijk && art3_17_lid2_b_nageleefd f.administratie &&
     art3_17_lid2_c_nageleefd f.stukken op f.steedsBeschikbaarVoorToezicht &&
-    f.bezoeken.all (fun (i, inrichting, voorlichting, toegelaten) =>
-      art3_17_lid2_d_nageleefd f.aangewezenInstellingen i inrichting voorlichting toegelaten) &&
+    f.bezoeken.all (fun (i, ruimte, voorlichting, toegelaten) =>
+      art3_17_lid2_d_nageleefd f.aangewezenInstellingen i ruimte voorlichting toegelaten) &&
     f.signalenGemeld.all (art3_17_lid2_e_nageleefd true) &&
     f.nietGebruik.all (fun (periode, gemeld, reden, duur) =>
       art3_17_lid2_f_nageleefd (some periode) gemeld reden duur) &&
