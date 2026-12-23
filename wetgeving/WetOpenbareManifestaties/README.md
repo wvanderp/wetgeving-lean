@@ -17,7 +17,7 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 - [x] APV 2:3 lid 1 gebruikt de Wom voor betogingen en samenkomsten, inclusief de eenmalige kennisgeving van een reeks onder art. 3 lid 2. De bestaande APV-functies bepalen de termijn en de vereiste gegevens.
 - [x] De Lean-modules modelleren de beperkingsgronden, voorschriften, beëindigingsgronden en overtredingen uit art. 2–11. Zie ook de toelichting bij APV 2:3 en 2:77. De belangenafweging en de kwalificatie van de concrete manifestatie worden aangeleverd.
 - [x] APV 2:1 lid 5 neemt een `Manifestatie` (`Apv.H2.art2_1_lid5_uitgezonderd`); welke soort het is, is een feit.
-- [ ] APV 2:24 lid 1 e neemt de kwalificatie als Wom-manifestatie nog rechtstreeks als invoer aan.
+- [x] APV 2:24 leden 1 e en 2 c nemen een `Manifestatie` (`Apv.H2.Art2_24_Activiteit.manifestatie`).
 
 ## Hoofdstuk 3
 

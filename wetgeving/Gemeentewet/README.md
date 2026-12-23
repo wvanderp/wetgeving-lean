@@ -30,7 +30,8 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 - [x] APV 2:10 lid 7 en 2:33 → art. 174; 2:41 lid 1 → art. 174a.
 - [x] APV 2:75 → art. 154a; 2:76 → art. 151b; 2:77 → art. 151c (plaatsen en bewaartermijn); 2:79 → art. 151d.
-- [ ] APV 2:24 lid 1 c → art. 160 lid 1 g (`art160_lid1_g_marktbesluitOrgaan`); koppel zodra APV 2:24 het marktbesluit als invoer heeft. Toelichting 2:1, 2:3, 2:6, 2:9, 2:15, 2:25, 2:29–2:33, 2:41, 2:44, 2:46, 2:48, 2:57, 2:60 en 2:71 → verordenende bevoegdheid, toezicht en handhaving, waaronder art. 149, 156, 172 en 174.
+- [x] APV 2:24 lid 1 c → art. 160 lid 1 g (`art160_lid1_g_marktbesluitOrgaan`): `Apv.H2.art2_24_lid1c_markt` gebruikt de markten van het college uit hoofdstuk 5.
+- [ ] Toelichting 2:1, 2:3, 2:6, 2:9, 2:15, 2:25, 2:29–2:33, 2:41, 2:44, 2:46, 2:48, 2:57, 2:60 en 2:71 → verordenende bevoegdheid, toezicht en handhaving, waaronder art. 149, 156, 172 en 174.
 
 ## Hoofdstuk 3
 
