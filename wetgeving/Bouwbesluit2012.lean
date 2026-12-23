@@ -1,6 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
 import wetgeving.Bouwbesluit2012.H01.Logies
+import wetgeving.Bouwbesluit2012.H07.BrandgevaarlijkeStoffen
 
 /-!
 # Bouwbesluit 2012

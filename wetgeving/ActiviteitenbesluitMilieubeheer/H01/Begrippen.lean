@@ -1,5 +1,7 @@
 import wetgeving.WetMilieubeheer.H01.Inrichting
 import wetgeving.BesluitGeluidhinder.H01.Begrippen
+import wetgeving.BesluitOmgevingsrecht.H02.Vergunningplicht
+import wetgeving.Bouwbesluit2012.H07.BrandgevaarlijkeStoffen
 
 /-!
 # Activiteitenbesluit milieubeheer, art. 1.1–1.3c en 2.1: inrichtingtypen, gevoelige objecten, zorgplicht
@@ -16,6 +18,66 @@ namespace Wetgeving.ActiviteitenbesluitMilieubeheer
 open WetMilieubeheer (Bedrijvigheid art1_1_lid4_inrichting)
 
 /-! ## Type A, B en C (art. 1.2) -/
+
+/-- Een activiteit uit hoofdstuk 3 of 4, met de feiten waarmee de lijst van "inrichting type A" onder i,
+1°–16°, bepaalt of zij type A toelaat. -/
+inductive ActiviteitH3H4 where
+  /-- 1°: voedingsmiddelen; `alleenEigenMensen`: voor personen die in de inrichting wonen of
+  werken. -/
+  | voedingsmiddelen (alleenEigenMensen : Bool)
+  /-- 2°: stookinstallatie, nominaal thermisch ingangsvermogen in kW; voor de verwarming van gebouwen
+  of tapwater. -/
+  | stookinstallatie (kW : Nat) (gebouwOfTapwater : Bool)
+  /-- 3°: parkeergarage, aantal personenauto's. -/
+  | parkeergarage (autos : Nat)
+  /-- 4°: noodstroomaggregaat, uren in werking per jaar. -/
+  | noodstroom (uren : Nat)
+  /-- 5°: huishoudelijk afvalwater lozen; in een vuilwaterriool. -/
+  | huishoudelijkAfvalwater (vuilwaterriool : Bool)
+  /-- 6°: afvloeiend hemelwater lozen; afkomstig van een bodembeschermende voorziening. -/
+  | hemelwater (vanBodembeschermendeVoorziening : Bool)
+  /-- 7°: koelwater lozen; in een vuilwaterriool. -/
+  | koelwater (vuilwaterriool : Bool)
+  /-- 8°: grondwater lozen bij ontwatering, geen bodemsanering (art. 3.1 lid 1); op of in de bodem, of
+  gedurende dit aantal uren. -/
+  | grondwater (sanering opOfInBodem : Bool) (uren : Nat)
+  /-- 9°: gasolie of biodiesel (ADR-klasse 3, geen bijkomend gevaar) in opslagtanks, liter. -/
+  | gasolieTank (liter : Nat)
+  /-- 12°: hetzelfde in verpakking, liter. -/
+  | gasolieVerpakt (liter : Nat)
+  /-- 10° en 13°: stoffen in opslagtanks of verpakking die niet gevaarlijk zijn en geen minerale olie
+  of biodiesel. -/
+  | nietGevaarlijkeStoffen
+  /-- 11°: gevaarlijke stoffen als bedoeld in art. 7.6 lid 2 en 3 onder a–d Bouwbesluit 2012. -/
+  | gevaarlijkeStoffen (voorraad : List Bouwbesluit2012.Stofvoorraad)
+  /-- 14°: lozen bij periodiek reinigen van vaste objecten; alleen vuilafzetting. -/
+  | reinigenObjecten (alleenVuilafzetting : Bool)
+  /-- 15°. -/
+  | acculader
+  /-- 16°: inerte goederen op- en overslaan; stuifgevoelig. -/
+  | inerteGoederen (stuifgevoelig : Bool)
+  /-- Een andere activiteit uit hoofdstuk 3 of 4 die niet op de lijst staat, met het
+  artikel dat haar regelt, zoals 3.147 (sport in de buitenlucht met terreinverlichting). -/
+  | andere (artikel : String)
+  deriving DecidableEq, Repr
+
+/-- Art. 1.2, "inrichting type A", onder i, 1°–16°: de activiteit staat op de lijst. -/
+def ActiviteitH3H4.opLijstTypeA : ActiviteitH3H4 → Bool
+  | .voedingsmiddelen eigen => eigen
+  | .stookinstallatie kW verwarming => decide (kW ≤ 1000) && verwarming
+  | .parkeergarage n => decide (n ≤ 30)
+  | .noodstroom uren => decide (uren ≤ 50)
+  | .huishoudelijkAfvalwater riool => riool
+  | .hemelwater vanVoorziening => !vanVoorziening
+  | .koelwater riool => !riool
+  | .grondwater sanering bodem uren => !sanering && (bodem || decide (uren ≤ 48))
+  | .gasolieTank l => decide (l ≤ 1000)
+  | .gasolieVerpakt l => decide (l ≤ 50)
+  | .nietGevaarlijkeStoffen | .acculader => true
+  | .gevaarlijkeStoffen l => Bouwbesluit2012.art7_6_lid2_lid3_toegestaan l
+  | .reinigenObjecten vuil => vuil
+  | .inerteGoederen stuift => !stuift
+  | .andere _ => false
 
 /-- Feiten voor de voorwaarden van "inrichting type A". -/
 structure TypeAFeiten where
@@ -39,8 +101,8 @@ structure TypeAFeiten where
   afvalVanBuiten : Bool := false
   /-- h: gemotoriseerde modellen in de open lucht. -/
   modellenBuiten : Bool := false
-  /-- i: er is een activiteit uit hoofdstuk 3 of 4 die niet op de lijst 1°–16° staat. -/
-  andereActiviteitH3H4 : Bool := false
+  /-- i: de activiteiten uit hoofdstuk 3 en 4 die in de inrichting worden verricht. -/
+  activiteiten : List ActiviteitH3H4 := []
   deriving DecidableEq, Repr
 
 /-- Art. 1.2, "inrichting type A", onder b–i. -/
@@ -48,18 +110,23 @@ def TypeAFeiten.voldoet (f : TypeAFeiten) : Bool :=
   (!f.gevoeligObjectBinnen50m || decide (f.zwaarTransportAvondNacht ≤ 40)) &&
   decide (f.muziekVertrekAanpandig ≤ 70) && decide (f.muziekOverigVertrek ≤ 80) &&
   !f.muziekBuiten && !f.oefenterreinMotorvoertuigen && decide (f.synthetischKoudemiddelKg ≤ 30) &&
-  !f.afvalVanBuiten && !f.modellenBuiten && !f.andereActiviteitH3H4
+  !f.afvalVanBuiten && !f.modellenBuiten && f.activiteiten.all (·.opLijstTypeA)
 
 /-- Een bedrijvigheid met de feiten voor de indeling. -/
 structure Inrichtingfeiten where
   bedrijvigheid : Bedrijvigheid
-  /-- Omgevingsvergunning vereist voor een activiteit als bedoeld in art. 2.1 lid 1 onder e van de
-  Wabo: een categorie die het Besluit omgevingsrecht (art. 2.1 lid 2) vergunningplichtig noemt. -/
-  vergunningplichtig : Bool := false
+  /-- De feiten waarmee het Besluit omgevingsrecht (art. 2.1 lid 2) bepaalt of een
+  omgevingsvergunning nodig is, voor zover zij niet uit de bedrijvigheid volgen. -/
+  vergunning : BesluitOmgevingsrecht.Vergunningfeiten := {}
   typeA : TypeAFeiten := {}
   /-- Art. 2.16b lid 2: een windturbine in werking. -/
   windturbine : Bool := false
   deriving DecidableEq, Repr
+
+/-- Omgevingsvergunning vereist voor een activiteit als bedoeld in art. 2.1 lid 1 onder e van de
+Wabo. -/
+def Inrichtingfeiten.vergunningplichtig (f : Inrichtingfeiten) : Bool :=
+  BesluitOmgevingsrecht.art2_1_lid2_vergunningplichtig f.bedrijvigheid.kenmerken f.vergunning
 
 inductive Inrichtingtype where
   | A | B | C
@@ -101,8 +168,9 @@ def art1_1_gevoeligTerrein (t : BesluitGeluidhinder.Terrein) (bijInrichting : Bo
 /-- Art. 2.1 lid 1, voor lichthinder (lid 2 onder h). Art. 2.1a: type A en B, en type C voor zover
 hoofdstuk 3 geldt. -/
 structure Lichthinder where
-  /-- Type van de inrichting waarvan het licht komt. -/
-  type : Option Inrichtingtype
+  /-- De inrichting waarvan het licht komt; `none` als het licht nergens bij hoort. Het type volgt uit
+  `art1_2_type`. -/
+  inrichting : Option Inrichtingfeiten
   /-- Alleen voor type C: activiteiten waarop hoofdstuk 3 van toepassing is. -/
   activiteitHoofdstuk3 : Bool := false
   /-- Er ontstaat of kan lichthinder ontstaan door het in werking zijn van de inrichting. -/
@@ -122,7 +190,7 @@ def art2_1a_reikwijdte (type : Option Inrichtingtype) (activiteitHoofdstuk3 : Bo
 "reclame" niet. Het voorziet daarom alleen via de zorgplicht van art. 2.1 lid 2 onder h: lichthinder,
 bijvoorbeeld van een verlichte gevelreclame, die van een inrichting komt. -/
 def reclame_voorziet (l : Lichthinder) : Bool :=
-  art2_1a_reikwijdte l.type l.activiteitHoofdstuk3 && l.lichthinder && l.wistOfKonWeten
+  art2_1a_reikwijdte (l.inrichting.bind art1_2_type) l.activiteitHoofdstuk3 && l.lichthinder && l.wistOfKonWeten
 
 /-! ## Gevolgen -/
 
@@ -136,9 +204,16 @@ example : art1_2_type cafe = some .A := by decide
 
 /-- Het bereiden van voedingsmiddelen voor klanten is een activiteit uit hoofdstuk 3 (art. 3.130) die
 niet op de lijst onder i staat: een café met keuken is type B. Harder dan 70 dB(A) naast een woning
-ook. -/
-example : art1_2_type { cafe with typeA := { andereActiviteitH3H4 := true } } = some .B ∧
-    art1_2_type { cafe with typeA := { muziekVertrekAanpandig := 71 } } = some .B := by decide
+ook. Een keuken alleen voor het eigen personeel laat type A staan. -/
+example : art1_2_type { cafe with typeA := { activiteiten := [.voedingsmiddelen false] } } = some .B ∧
+    art1_2_type { cafe with typeA := { muziekVertrekAanpandig := 71 } } = some .B ∧
+    art1_2_type { cafe with typeA := { activiteiten := [.voedingsmiddelen true] } } = some .A := by
+  decide
+
+/-- Een café is type C zodra het buiten optredens geeft waar meer dan 5.000 mensen tegelijk kunnen
+zijn (Bor bijlage I, 19.4 onder d), en anders niet. -/
+example : art1_2_type { cafe with vergunning := { muziekBuitenBezoekers := 5001 } } = some .C ∧
+    art1_2_type { cafe with vergunning := { muziekBuitenBezoekers := 5000 } } = some .A := by decide
 
 /-- Muziek op het terras sluit type A altijd uit. -/
 theorem muziekBuiten_nietA (f : Inrichtingfeiten) (h : f.typeA.muziekBuiten = true) :
@@ -166,7 +241,7 @@ example : art1_1_gevoeligGebouw { bewoning := { bestemmingsplan := true }, bijIn
 /-- Reclame zonder lichthinder (een doek, een bord) valt nooit onder het besluit, en reclame buiten
 een inrichting evenmin. APV 4:15 blijft dan gelden. -/
 theorem reclame_zonderLicht_ofInrichting (l : Lichthinder)
-    (h : l.lichthinder = false ∨ l.type = none) : reclame_voorziet l = false := by
+    (h : l.lichthinder = false ∨ l.inrichting.bind art1_2_type = none) : reclame_voorziet l = false := by
   rcases h with h | h <;> simp [reclame_voorziet, art2_1a_reikwijdte, h]
 
 end Wetgeving.ActiviteitenbesluitMilieubeheer

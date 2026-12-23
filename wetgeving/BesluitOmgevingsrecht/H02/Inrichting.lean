@@ -10,8 +10,8 @@ aanwijzing. De APV gebruikt dat begrip voor de tekst van 31 december 2023 (4:1, 
 29 categorieën van bijlage I, onderdeel C, zij valt, met de drempels en uitzonderingen.
 
 Gemodelleerd: uit elke categorie het aanwijzende onderdeel en wat daarvoor "buiten beschouwing"
-blijft. Niet gemodelleerd: de aanwijzing van vergunningplichtige inrichtingen (art. 2.1 lid 2) en
-van gedeputeerde staten als bevoegd gezag. Vergunningplicht en onderdeel B zijn hier een feit.
+blijft. De vergunningplicht (art. 2.1 lid 2) staat in `Vergunningplicht.lean`. Niet gemodelleerd:
+gedeputeerde staten als bevoegd gezag.
 -/
 
 namespace Wetgeving.BesluitOmgevingsrecht
@@ -399,6 +399,23 @@ def Activiteit.categorie : Activiteit → Option Nat
 
 /-! ## De aanwijzing (art. 2.1) -/
 
+/-- Bijlage I, onderdeel B: gronden die een inrichting aanwijzen en tegelijk vergunningplichtig maken.
+Of zo'n grond er is, hangt af van de reikwijdte van een ander besluit. -/
+inductive OnderdeelB where
+  /-- Lid 1 onder a. -/
+  | besluitExterneVeiligheidInrichtingen | besluitInformatieRampenEnCrises
+  | besluitRisicosZwareOngevallen2015 | regelingenVcm | regelingStortplaatsenBaggerspecie
+  /-- Lid 1 onder b: activiteit aangewezen krachtens art. 7.2 Wet milieubeheer
+  (milieueffectrapportage), met de uitzonderingen die onder b staan. -/
+  | merPlichtig
+  /-- Lid 1 onder c: plaats met zorg voor een gesloten stortplaats (art. 8.49 Wet milieubeheer). -/
+  | geslotenStortplaats
+  /-- Lid 1 onder d: art. 3.3 lid 3 en 4 (minister als bevoegd gezag). -/
+  | art3_3_lid3_4
+  /-- Lid 2: veehouderij op de jaarlijkse lijst voor zwevende deeltjes. -/
+  | veehouderijPm10
+  deriving DecidableEq, Repr
+
 /-- Feiten over een bedrijvigheid, voor bijlage I. -/
 structure Kenmerken where
   elektromotoren : List Toestel := []
@@ -412,9 +429,8 @@ structure Kenmerken where
   detailhandel : Bool := false
   /-- 4.2: apotheek of praktijk van huisarts of dierenarts. -/
   apotheekOfPraktijk : Bool := false
-  /-- Bijlage I, onderdeel B: onder meer inrichtingen onder het Besluit externe veiligheid
-  inrichtingen. Een feit, omdat het naar de reikwijdte van andere besluiten verwijst. -/
-  onderdeelB : Bool := false
+  /-- Bijlage I, onderdeel B: de gronden die zich voordoen. -/
+  onderdeelB : List OnderdeelB := []
   deriving DecidableEq, Repr
 
 /-- De categorieën van bijlage I, onderdeel C, waarin de bedrijvigheid valt. -/
@@ -431,7 +447,7 @@ def bijlageI_C_categorieen (k : Kenmerken) : List Nat :=
 /-- Art. 2.1 lid 1 (met lid 4): de bedrijvigheid behoort tot een aangewezen categorie als bedoeld
 in art. 1.1 lid 3 van de Wet milieubeheer. -/
 def art2_1_aangewezen (k : Kenmerken) : Bool :=
-  k.onderdeelB || !(bijlageI_C_categorieen k).isEmpty
+  !k.onderdeelB.isEmpty || !(bijlageI_C_categorieen k).isEmpty
 
 /-! ## Gevolgen -/
 

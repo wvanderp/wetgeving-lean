@@ -1,4 +1,5 @@
 import ApvNissewaard.Basis.Besluit
+import ApvNissewaard.H2.Werkdagen
 import wetgeving.ActiviteitenbesluitMilieubeheer.H03.Sportverlichting
 import wetgeving.InvoeringsbesluitOmgevingswet.H07.Geluid
 import wetgeving.CollectieveFestiviteitenNissewaard.H01.Aanwijzing
@@ -54,14 +55,15 @@ theorem art4_1_afd1_is_inrichting (i : Inrichtingfeiten)
   simp only [art4_1_afd1VanToepassing, Bool.or_eq_true, beq_iff_eq] at h
   rcases h with h | h <;> simp [h]
 
-/-- Voorbeeldinrichtingen: een café met keuken (type B), hetzelfde bedrijf met
-omgevingsvergunning voor milieu (type C), en een bed and breakfast voor zes personen (geen
+/-- Voorbeeldinrichtingen: een café met keuken (type B), hetzelfde bedrijf met een buitenpodium voor
+6.000 bezoekers (vergunningplichtig, dus type C), en een bed and breakfast voor zes personen (geen
 aangewezen categorie). -/
 def voorbeeldCafe : Inrichtingfeiten :=
   { bedrijvigheid := { bedrijfsmatig := true, binnenBegrenzingPlegen := true,
                        kenmerken := { activiteiten := [.horeca none 0] } }
-    typeA := { andereActiviteitH3H4 := true } }
-def voorbeeldTypeC : Inrichtingfeiten := { voorbeeldCafe with vergunningplichtig := true }
+    typeA := { activiteiten := [.voedingsmiddelen false] } }
+def voorbeeldTypeC : Inrichtingfeiten :=
+  { voorbeeldCafe with vergunning := { muziekBuitenBezoekers := 6000 } }
 def voorbeeldLogies : Inrichtingfeiten :=
   { bedrijvigheid := { bedrijfsmatig := true, binnenBegrenzingPlegen := true,
                        kenmerken := { activiteiten := [.horeca (some 6) 0] } } }
@@ -77,28 +79,31 @@ specifiek verbonden is. -/
 structure Festiviteit where
   /-- Aantal inrichtingen waaraan de festiviteit specifiek gebonden is. -/
   gebondenInrichtingen : Nat
-
-/-- Open norm uit 4:1: wat "een klein aantal" inrichtingen is, beslist het college.
-Een parameter, geen definitie (README, conventie 3). -/
-structure Art4_1_Oordeel where
-  kleinAantal : Nat → Prop
-  [dec : DecidablePred kleinAantal]
+  /-- Open norm uit 4:1: het college vindt dit "een klein aantal". Alleen van belang bij twee of meer
+  inrichtingen. -/
+  kleinAantal : Bool := false
+  deriving DecidableEq, Repr
 
 /-- APV 4:1, "incidentele festiviteit: festiviteit of activiteit die gebonden is aan één of
 een klein aantal inrichtingen". -/
-def art4_1_incidenteel (o : Art4_1_Oordeel) (f : Festiviteit) : Prop :=
-  f.gebondenInrichtingen = 1 ∨ (1 ≤ f.gebondenInrichtingen ∧ o.kleinAantal f.gebondenInrichtingen)
+def art4_1_incidenteel (f : Festiviteit) : Bool :=
+  f.gebondenInrichtingen == 1 || (decide (1 ≤ f.gebondenInrichtingen) && f.kleinAantal)
 
 /-- APV 4:1, "collectieve festiviteit: festiviteit die niet specifiek aan één of een klein
 aantal inrichtingen is verbonden". -/
-def art4_1_collectief (o : Art4_1_Oordeel) (f : Festiviteit) : Prop :=
-  ¬ (f.gebondenInrichtingen = 1 ∨
-      (1 ≤ f.gebondenInrichtingen ∧ o.kleinAantal f.gebondenInrichtingen))
+def art4_1_collectief (f : Festiviteit) : Bool :=
+  !(f.gebondenInrichtingen == 1 || (decide (1 ≤ f.gebondenInrichtingen) && f.kleinAantal))
 
 /-- De twee definities van 4:1 verdelen de festiviteiten precies: elke festiviteit is óf
 collectief óf incidenteel, nooit beide. -/
-theorem art4_1_collectief_iff_niet_incidenteel (o : Art4_1_Oordeel) (f : Festiviteit) :
-    art4_1_collectief o f ↔ ¬ art4_1_incidenteel o f := Iff.rfl
+theorem art4_1_collectief_iff_niet_incidenteel (f : Festiviteit) :
+    art4_1_collectief f = !art4_1_incidenteel f := rfl
+
+/-- Een jubileum van één café is incidenteel, een kermis is aan geen inrichting gebonden en dus
+collectief, wat het college ook van het aantal vindt. -/
+theorem art4_1_festiviteit_voorbeelden (klein : Bool) :
+    art4_1_incidenteel ⟨1, klein⟩ = true ∧ art4_1_collectief ⟨0, klein⟩ = true := by
+  cases klein <;> decide
 
 /-- Een stuk muziek bestaat uit elementen die wel of niet elektronisch versterkt zijn. -/
 structure Muziek where
@@ -395,8 +400,8 @@ structure Art4_2_Aanwijzing where
   verlichting : Bool
   /-- Lid 3: aangewezen deel of delen van de gemeente. Zonder beperking geldt zij gemeentebreed. -/
   gebied : Plaats → Bool := fun _ => true
-  /-- Lid 1 onder b en lid 2 vragen een collectieve festiviteit. -/
-  collectieveFestiviteit : Bool := true
+  /-- De festiviteit; lid 1 onder b en lid 2 vragen een collectieve (4:1). -/
+  festiviteit : Festiviteit
   /-- Datum van bekendmaking (lid 4). -/
   bekendgemaakt : Nat
   /-- Lid 5: de festiviteit was redelijkerwijs niet te voorzien. -/
@@ -431,7 +436,7 @@ def art4_2_kalenderjaarGeldig (a : Art4_2_Aanwijzing) : Bool :=
 /-- APV 4:2 lid 1 b, leden 2–5. Toets de aanwijzing per soort, locatie en moment. -/
 def art4_2_aangewezen (a : Art4_2_Aanwijzing) (voorGeluid : Bool) (locatie : Plaats)
     (datum minuut : Nat) : Bool :=
-  a.collectieveFestiviteit && art4_2_kalenderjaarGeldig a &&
+  art4_1_collectief a.festiviteit && art4_2_kalenderjaarGeldig a &&
     (if voorGeluid then a.geluid && (art4_2_lid4_tijdig a || art4_2_lid5_terstond a)
      else a.verlichting && art4_2_lid4_tijdig a) &&
     decide (a.bekendgemaakt ≤ datum) && a.gebied locatie &&
@@ -440,7 +445,7 @@ def art4_2_aangewezen (a : Art4_2_Aanwijzing) (voorGeluid : Bool) (locatie : Pla
 /-- Voorbeeld lid 4: een aanwijzing voor 2026, bekendgemaakt op 5 december 2025, is te laat
 (minder dan vier weken voor 1 januari 2026); op 1 november 2025 is zij tijdig. -/
 def aanwijzingGeluid (jaar : Nat) (bekendgemaakt : Datum) : Art4_2_Aanwijzing :=
-  { jaar, eenheden := [], geluid := true, verlichting := false,
+  { jaar, eenheden := [], geluid := true, verlichting := false, festiviteit := ⟨0, false⟩,
     bekendgemaakt := bekendgemaakt.nr }
 
 example : art4_2_lid4_tijdig (aanwijzingGeluid 2026 ⟨2025, 12, 5⟩) = false := by decide
@@ -448,7 +453,8 @@ example : art4_2_lid4_tijdig (aanwijzingGeluid 2026 ⟨2025, 11, 1⟩) = true :=
 
 /-- De aanwijzing van het college op grond van 4:2 lid 1 onder b, uit het vastgestelde besluit. Ieder
 tijdvak heeft een eigen gebied (lid 3) en wordt daarom een eigen aanwijzing. Het besluit noemt
-geluid; over sportverlichting (lid 2) is geen besluit gevonden. -/
+geluid; over sportverlichting (lid 2) is geen besluit gevonden. Het gaat om markten, kermissen en
+festivals in een kern of gebied: zij zijn aan geen enkele inrichting gebonden. -/
 def art4_2_lid1b_uitBesluit (b : Wetgeving.CollectieveFestiviteitenNissewaard.Besluit) :
     List Art4_2_Aanwijzing :=
   b.tijdvakken.map fun v =>
@@ -456,6 +462,7 @@ def art4_2_lid1b_uitBesluit (b : Wetgeving.CollectieveFestiviteitenNissewaard.Be
       eenheden := [⟨v.datum.nr, some (.tijdvak (hm v.vanUur 0) (hm v.totUur 0))⟩]
       geluid := true
       verlichting := false
+      festiviteit := ⟨0, false⟩
       gebied := v.gebied.bevat
       bekendgemaakt := b.bekendgemaakt.nr }
 
@@ -488,30 +495,24 @@ structure Art4_3_Melding where
   gedaanOp : Nat
   /-- Lid 4: formulier volledig en naar waarheid ingevuld, ingeleverd op de juiste plaats. -/
   formulierInOrde : Bool := true
-  /-- De activiteit valt onder 4:1 en de melder drijft de betrokken inrichting. -/
-  incidenteleFestiviteit : Bool := true
-  doorHouder : Bool := true
+  /-- De festiviteit; lid 1 en 2 vragen een incidentele (4:1). -/
+  festiviteit : Festiviteit
+  /-- De melder drijft de inrichting en is dus houder (4:1). -/
+  melderDrijftInrichting : Bool
   /-- Lid 5: het college heeft op verzoek van de houder een redelijkerwijs onvoorziene
   festiviteit terstond toegestaan. -/
   terstondToegestaan : Bool := false
   deriving DecidableEq, Repr
-
-/-- Er liggen nooit meer werkdagen dan dagen tussen twee dagen. -/
-theorem werkdagenTussen_le (a b : Nat) :
-    Wetgeving.AlgemeneTermijnenwet.werkdagenTussen a b ≤ b - a - 1 := by
-  unfold Wetgeving.AlgemeneTermijnenwet.werkdagenTussen
-  have := List.length_filter_le
-    (fun i => Wetgeving.AlgemeneTermijnenwet.teltMee (a + 1 + i)) (List.range (b - a - 1))
-  simpa using this
 
 /-- APV 4:3 lid 1: melding "ten minste twee weken voor de aanvang van de festiviteit". -/
 def art4_3_lid1_tijdig (m : Art4_3_Melding) : Bool :=
   decide (m.gedaanOp + weken 2 ≤ m.aanvangsdag.getD m.eenheid.datum)
 
 /-- APV 4:3 lid 2: melding "ten minste tien werkdagen voor de aanvang van de festiviteit".
-Werkdagen strikt tussen melding en aanvang volgens art. 3 Algemene termijnenwet. -/
+Dezelfde telling als bij 2:25 (`H2.meldingVooraf`): de dag van aanvang telt niet mee, de dag van de
+melding wel. -/
 def art4_3_lid2_tijdig (m : Art4_3_Melding) : Bool :=
-  decide (10 ≤ Wetgeving.AlgemeneTermijnenwet.werkdagenTussen m.gedaanOp (m.aanvangsdag.getD m.eenheid.datum))
+  H2.meldingVooraf 10 (m.aanvangsdag.getD m.eenheid.datum) (some m.gedaanOp)
 
 /-- APV 4:3 lid 3. Het college stelt het formulier voor de melding vast. -/
 def art4_3_lid3_formulierVastgesteld (orgaan : Bestuursorgaan) : Prop :=
@@ -525,9 +526,11 @@ def art4_3_tijdig (m : Art4_3_Melding) : Bool :=
 
 /-- APV 4:3 lid 4 en 5: de melding is gedaan als het formulier volledig, naar waarheid en
 tijdig op de juiste plaats is ingeleverd (lid 4), of geldt als gedaan als het college een
-onvoorziene festiviteit terstond toestaat (lid 5). -/
-def art4_3_lid4_gedaan (m : Art4_3_Melding) : Bool :=
-  m.incidenteleFestiviteit && m.doorHouder &&
+onvoorziene festiviteit terstond toestaat (lid 5). Alleen de houder van een inrichting type A of B
+(4:1) kan melden, en alleen een incidentele festiviteit. -/
+def art4_3_lid4_gedaan (i : Inrichtingfeiten) (m : Art4_3_Melding) : Bool :=
+  art4_1_afd1VanToepassing i && art4_1_houder i m.melderDrijftInrichting &&
+    art4_1_incidenteel m.festiviteit &&
     decide (m.aanvangsdag.getD m.eenheid.datum ≤ m.eenheid.datum) &&
     ((m.formulierInOrde && art4_3_tijdig m) || m.terstondToegestaan)
 
@@ -538,22 +541,22 @@ def art4_3_aantal (s : Meldingsoort) (j : Nat) (l : List Art4_3_Melding) : Nat :
 /-- APV 4:3 lid 1/2: een nieuwe melding is toegestaan als zij gedaan is en het maximum van
 10 dagen of dagdelen per kalenderjaar (voor die soort) daarmee niet wordt overschreden.
 Interpretatie: een hele dag en een dagdeel tellen allebei als één. -/
-def art4_3_toegestaan (eerder : List Art4_3_Melding) (m : Art4_3_Melding) : Bool :=
-  art4_3_lid4_gedaan m && decide (art4_3_aantal m.soort m.eenheid.jaar (m :: eerder) ≤ 10)
+def art4_3_toegestaan (i : Inrichtingfeiten) (eerder : List Art4_3_Melding) (m : Art4_3_Melding) : Bool :=
+  art4_3_lid4_gedaan i m && decide (art4_3_aantal m.soort m.eenheid.jaar (m :: eerder) ≤ 10)
 
 /-- Een reeks meldingen verwerken: elke melding wordt getoetst tegen de eerder toegestane. -/
-def art4_3_verwerk : List Art4_3_Melding → List Art4_3_Melding
+def art4_3_verwerk (i : Inrichtingfeiten) : List Art4_3_Melding → List Art4_3_Melding
   | [] => []
   | m :: ms =>
-    let acc := art4_3_verwerk ms
-    if art4_3_toegestaan acc m &&
+    let acc := art4_3_verwerk i ms
+    if art4_3_toegestaan i acc m &&
         !(acc.any (fun eerder => eerder.soort == m.soort && eerder.eenheid == m.eenheid))
     then m :: acc else acc
 
 /-- **Bovengrens 4:3**: hoe een inrichting ook meldt, per soort en per kalenderjaar worden
 nooit meer dan 10 dagen of dagdelen toegestaan. -/
-theorem art4_3_hoogstens_tien (ms : List Art4_3_Melding) (s : Meldingsoort) (j : Nat) :
-    art4_3_aantal s j (art4_3_verwerk ms) ≤ 10 := by
+theorem art4_3_hoogstens_tien (i : Inrichtingfeiten) (ms : List Art4_3_Melding) (s : Meldingsoort) (j : Nat) :
+    art4_3_aantal s j (art4_3_verwerk i ms) ≤ 10 := by
   induction ms with
   | nil => simp [art4_3_aantal, art4_3_verwerk]
   | cons m ms ih =>
@@ -578,49 +581,72 @@ theorem art4_3_lid1_lid2_apart (m : Art4_3_Melding) (l : List Art4_3_Melding) (j
 
 /-- Een melding van soort `s`, gedaan op `gedaan`, voor een festiviteit op `aanvang`. -/
 def meldingOp (s : Meldingsoort) (gedaan aanvang : Datum) : Art4_3_Melding :=
-  { soort := s, eenheid := { datum := aanvang.nr }, gedaanOp := gedaan.nr }
+  { soort := s, eenheid := { datum := aanvang.nr }, gedaanOp := gedaan.nr
+    festiviteit := ⟨1, true⟩, melderDrijftInrichting := true }
 
 /-- **Termijnen van lid 1 en lid 2 zijn onvergelijkbaar**. "Twee weken" (lid 1) en
 "tien werkdagen" (lid 2) zijn niet hetzelfde, en geen van beide is steeds strenger:
-* melding op zondag 1 maart 2026 voor zaterdag 14 maart 2026: tien werkdagen ertussen
-  (lid 2 gehaald), maar minder dan twee weken (lid 1 niet);
+* melding op zondag 1 maart 2026 voor zaterdag 14 maart 2026: vóór de tiende werkdag
+  vooraf, maandag 2 maart (lid 2 gehaald), maar minder dan twee weken (lid 1 niet);
 * melding op woensdag 17 december 2025 voor woensdag 31 december 2025: precies twee weken
-  (lid 1 gehaald), maar door de Kerstdagen maar zeven werkdagen (lid 2 niet). -/
+  (lid 1 gehaald), maar door Kerstmis is de tiende werkdag vooraf maandag 15 december (lid 2 niet). -/
 theorem art4_3_termijnen_onvergelijkbaar :
     (art4_3_lid1_tijdig (meldingOp .geluid ⟨2026, 3, 1⟩ ⟨2026, 3, 14⟩) = false ∧
      art4_3_lid2_tijdig (meldingOp .verlichting ⟨2026, 3, 1⟩ ⟨2026, 3, 14⟩) = true) ∧
     (art4_3_lid1_tijdig (meldingOp .geluid ⟨2025, 12, 17⟩ ⟨2025, 12, 31⟩) = true ∧
      art4_3_lid2_tijdig (meldingOp .verlichting ⟨2025, 12, 17⟩ ⟨2025, 12, 31⟩) = false) := by
-  decide
+  decide +kernel
 
-/-- Wel algemeen: een melding die lid 2 haalt, ligt minstens 11 dagen vóór de aanvang. -/
-theorem art4_3_lid2_minstens_11_dagen (m : Art4_3_Melding) (h : art4_3_lid2_tijdig m = true) :
-    m.gedaanOp + 11 ≤ m.aanvangsdag.getD m.eenheid.datum := by
-  simp only [art4_3_lid2_tijdig, decide_eq_true_eq] at h
-  have := werkdagenTussen_le m.gedaanOp (m.aanvangsdag.getD m.eenheid.datum)
-  omega
+/-- Melden op vrijdag 26 januari 2024 voor vrijdag 9 februari 2024 is precies tien werkdagen vooraf;
+maandag 29 januari is te laat. -/
+example : art4_3_lid2_tijdig (meldingOp .verlichting ⟨2024, 1, 26⟩ ⟨2024, 2, 9⟩) = true ∧
+    art4_3_lid2_tijdig (meldingOp .verlichting ⟨2024, 1, 29⟩ ⟨2024, 2, 9⟩) = false := by
+  decide +kernel
+
+/-- Wel algemeen: een melding die lid 2 haalt, ligt minstens 10 dagen vóór de aanvang. -/
+theorem art4_3_lid2_minstens_10_dagen (m : Art4_3_Melding) (h : art4_3_lid2_tijdig m = true) :
+    m.gedaanOp + 10 ≤ m.aanvangsdag.getD m.eenheid.datum := by
+  simp only [art4_3_lid2_tijdig, H2.meldingVooraf] at h
+  split at h
+  · rename_i a b ha hb
+    cases ha
+    exact Nat.le_trans (Nat.add_le_add_right (of_decide_eq_true h) 10)
+      (H2.werkdagenVooraf_le _ _ _ hb)
+  · cases h
 
 /-- APV 4:3 lid 6: de houder stelt de direct omwonenden ten minste vijf werkdagen voor de
 aanvang in kennis. (Geen voorwaarde voor de geldigheid van de melding: lid 1 noemt alleen de
 melding aan het college.) -/
 def art4_3_lid6_omwonendenTijdig (kennisgeving aanvang : Nat) : Bool :=
-  decide (5 ≤ Wetgeving.AlgemeneTermijnenwet.werkdagenTussen kennisgeving aanvang)
+  H2.meldingVooraf 5 aanvang (some kennisgeving)
 
-def art4_3_lid6_nageleefd (kennisgevingenPerDirectOmwonende : List (Option Nat)) (aanvang : Nat) :
-    Bool :=
-  kennisgevingenPerDirectOmwonende.all (fun kennisgeving =>
+/-- APV 4:3 lid 6: de plicht rust op de houder van een inrichting type A of B (4:1). Bij een andere
+inrichting valt er niets na te leven. -/
+def art4_3_lid6_nageleefd (i : Inrichtingfeiten)
+    (kennisgevingenPerDirectOmwonende : List (Option Nat)) (aanvang : Nat) : Bool :=
+  !art4_1_afd1VanToepassing i || kennisgevingenPerDirectOmwonende.all (fun kennisgeving =>
     kennisgeving.any (fun datum => art4_3_lid6_omwonendenTijdig datum aanvang))
 
 /-- APV 4:3 lid 10: overtreding van de plicht ramen en deuren gesloten te houden bij muziek,
-"behoudens voor het onmiddellijk doorlaten van personen of goederen". -/
-def art4_3_lid10_overtreding (muziekgeluid openStaan doorlaten : Bool) : Bool :=
-  muziekgeluid && openStaan && !doorlaten
+"behoudens voor het onmiddellijk doorlaten van personen of goederen". Zij geldt alleen in een
+inrichting type A of B (4:1). -/
+def art4_3_lid10_overtreding (i : Inrichtingfeiten) (muziekgeluid openStaan doorlaten : Bool) :
+    Bool :=
+  art4_1_afd1VanToepassing i && muziekgeluid && openStaan && !doorlaten
+
+/-- Een café moet de deur dichthouden en de buren op tijd inlichten; een inrichting type C niet. Op
+vrijdag 2 februari 2024 inlichten voor vrijdag 9 februari is op tijd, op maandag 5 februari niet. -/
+example : art4_3_lid10_overtreding voorbeeldCafe true true false = true ∧
+    art4_3_lid10_overtreding voorbeeldTypeC true true false = false ∧
+    art4_3_lid6_nageleefd voorbeeldCafe [some (⟨2024, 2, 2⟩ : Datum).nr] peildatum.nr = true ∧
+    art4_3_lid6_nageleefd voorbeeldCafe [some (⟨2024, 2, 5⟩ : Datum).nr] peildatum.nr = false ∧
+    art4_3_lid6_nageleefd voorbeeldTypeC [none] peildatum.nr = true := by decide +kernel
 
 /-- APV 4:3 leden 1–2. De lijst betreft één inrichting en heeft de nieuwste meldingen vooraan.
 Alleen verwerkte meldingen kunnen de vrijstelling op het opgegeven moment activeren. -/
-def art4_3_festiviteitGeldt (meldingen : List Art4_3_Melding)
+def art4_3_festiviteitGeldt (i : Inrichtingfeiten) (meldingen : List Art4_3_Melding)
     (soort : Meldingsoort) (datum minuut : Nat) : Bool :=
-  (art4_3_verwerk meldingen).any (fun melding =>
+  (art4_3_verwerk i meldingen).any (fun melding =>
     melding.soort == soort && decide (melding.gedaanOp ≤ datum) &&
       melding.eenheid.omvat datum minuut)
 
@@ -635,7 +661,7 @@ def art4_sportverlichtingFestiviteit (i : Inrichtingfeiten)
   if !art4_1_afd1VanToepassing i then none
   else if aanwijzingen.any (fun a => art4_2_aangewezen a false locatie t.dag t.minuut) then
     some (.aangewezen true)
-  else if art4_3_festiviteitGeldt meldingen .verlichting t.dag t.minuut then some (.eigen 10 10)
+  else if art4_3_festiviteitGeldt i meldingen .verlichting t.dag t.minuut then some (.eigen 10 10)
   else none
 
 /-- De verlichting is op dit moment in strijd met art. 22.239 van het omgevingsplan, rekening
@@ -647,10 +673,18 @@ def art4_sportverlichting_overtreding (i : Inrichtingfeiten)
     { aan, minuut := t.minuut, sportOfOnderhoud
       festiviteit := art4_sportverlichtingFestiviteit i aanwijzingen meldingen locatie t }
 
+/-- Buiten type A en B leidt geen enkele melding tot een vrijstelling, ook niet na toestemming
+volgens lid 5. -/
+theorem art4_3_alleen_typeA_of_B (i : Inrichtingfeiten) (h : art4_1_afd1VanToepassing i = false)
+    (ms : List Art4_3_Melding) : art4_3_verwerk i ms = [] := by
+  induction ms with
+  | nil => rfl
+  | cons m ms ih => simp [art4_3_verwerk, art4_3_toegestaan, art4_3_lid4_gedaan, h, ih]
+
 /-- Een melding van een te laat ingeleverd formulier geldt niet, tenzij het college de
 festiviteit terstond heeft toegestaan (lid 5). -/
-theorem art4_3_te_laat_alleen_via_lid5 (m : Art4_3_Melding) (h : art4_3_tijdig m = false)
-    (hg : art4_3_lid4_gedaan m = true) : m.terstondToegestaan = true := by
+theorem art4_3_te_laat_alleen_via_lid5 (i : Inrichtingfeiten) (m : Art4_3_Melding)
+    (h : art4_3_tijdig m = false) (hg : art4_3_lid4_gedaan i m = true) : m.terstondToegestaan = true := by
   simp_all [art4_3_lid4_gedaan]
 
 /-! ## 4:4 (vervallen) -/
@@ -829,7 +863,7 @@ def art4_geluidsituatie (inrichting : Inrichtingfeiten) (locatie : Plaats) (t : 
     minuut := t.minuut
     koningsdag := art4_2_lid1a_koningsdag t.datum
     collectief := aanwijzingen.any (fun a => art4_2_aangewezen a true locatie t.dag t.minuut)
-    incidenteel := art4_3_festiviteitGeldt meldingen .geluid t.dag t.minuut
+    incidenteel := art4_3_festiviteitGeldt inrichting meldingen .geluid t.dag t.minuut
     uitBebouwdGedeelte
     onversterkt := muziek.any art4_1_onversterkt }
 
@@ -908,7 +942,8 @@ zich niet op de APV beroepen (4:1), terwijl het verbod wel geldt. -/
 theorem art4_3_lid2_sportverlichting :
     let t := Moment.op ⟨2024, 6, 14⟩ 23 30
     let m : Art4_3_Melding :=
-      { soort := .verlichting, eenheid := { datum := t.dag }, gedaanOp := t.dag - 30 }
+      { soort := .verlichting, eenheid := { datum := t.dag }, gedaanOp := t.dag - 30
+        festiviteit := ⟨1, true⟩, melderDrijftInrichting := true }
     let uit (i : Inrichtingfeiten) (ms : List Art4_3_Melding) :=
       art4_sportverlichting_overtreding i [] ms ⟨.spijkenisse, false⟩ t true true
     uit voorbeeldCafe [] = true ∧ uit voorbeeldCafe [m] = false ∧ uit voorbeeldTypeC [m] = true := by

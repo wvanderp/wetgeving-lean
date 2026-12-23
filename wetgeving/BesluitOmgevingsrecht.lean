@@ -1,6 +1,7 @@
 -- Gegenereerd door `tools/wetgeving.py sync`. Pas de README of de hoofdstukbestanden aan.
 import wetgeving.Basis.Regeling
 import wetgeving.BesluitOmgevingsrecht.H02.Inrichting
+import wetgeving.BesluitOmgevingsrecht.H02.Vergunningplicht
 
 /-!
 # Besluit omgevingsrecht

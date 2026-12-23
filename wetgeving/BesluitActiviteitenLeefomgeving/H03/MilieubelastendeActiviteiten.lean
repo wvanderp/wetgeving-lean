@@ -61,10 +61,17 @@ huishoudelijk afval en dierlijke mest zijn uitgezonderd. -/
 def art3_40d_aangewezen (soort : Afvalsoort) (ippcInstallatie : Bool) : Bool :=
   (soort == .bedrijfsafval || soort == .gevaarlijkAfval) && !ippcInstallatie
 
+/-- Autowrakken demonteren. -/
+structure Wrakkendemontage where
+  /-- De wrakken zijn ingezameld of afgegeven. -/
+  ingezameldOfAfgegeven : Bool := true
+  voorOefeningOfOpleiding : Bool := false
+  deriving DecidableEq, Repr
+
 /-- Art. 3.152: ingezamelde of afgegeven autowrakken demonteren. Alleen hebben of opslaan is dat
 niet. -/
-def art3_152_aangewezen (demonteertIngezameldeWrakken voorOefeningOfOpleiding : Bool) : Bool :=
-  demonteertIngezameldeWrakken && !voorOefeningOfOpleiding
+def art3_152_aangewezen (w : Wrakkendemontage) : Bool :=
+  w.ingezameldOfAfgegeven && !w.voorOefeningOfOpleiding
 
 /-- Aantallen landbouwhuisdieren op een locatie. -/
 structure Dieren where
@@ -82,21 +89,89 @@ def art3_200_aangewezen (d : Dieren) (natuurbeheerEducatieOfOnderzoek : Bool := 
     (decide (10 < d.rundvee) || decide (15 < d.varkens) || decide (350 < d.kippen) ||
       decide (25 < d.overige))
 
-/-- Art. 3.208: gewassen telen in de openlucht, tenzij alleen bij een huishouden of beroep aan
-huis, voor educatie of onderzoek, of bij volkstuinen. -/
-def art3_208_aangewezen (teeltInOpenlucht alleenHuishoudenEducatieOnderzoekOfVolkstuin : Bool) :
-    Bool :=
-  teeltInOpenlucht && !alleenHuishoudenEducatieOnderzoekOfVolkstuin
+/-- Art. 3.208 lid 1 en 3.211 lid 1: waar gewassen worden geteeld of behandeld. -/
+inductive Teeltwijze where
+  | openlucht
+  /-- 3.208 lid 1 onder b: gewassen behandelen direct voor of na de teelt. -/
+  | behandelenBijTeelt
+  /-- 3.211: telen in een gebouw, anders dan een kas. -/
+  | gebouwGeenKas
+  deriving DecidableEq, Repr
 
-/-- Art. 3.265 en 3.276: autoberging en pechhulp (opslaan of repareren elders dan bij de pech), en
-voor derden onderhouden, repareren, schoonmaken of ombouwen van gemotoriseerde voertuigen, of
-gelegenheid bieden om ze schoon te maken. `alleenArt3_276Lid3`: alleen landbouwwerktuigen, autobussen
-of spoorvoertuigen, of elektrische tweewielers (art. 3.276 lid 3). -/
-def art3_265_3_276_aangewezen (autoberging voorDerdenOnderhoudOfReparatie
-    gelegenheidSchoonmaken alleenArt3_276Lid3 : Bool) : Bool :=
-  autoberging || ((voorDerdenOnderhoudOfReparatie || gelegenheidSchoonmaken) && !alleenArt3_276Lid3)
+/-- Art. 3.208 lid 3 en 3.211 lid 3: waarbij of waarvoor de teelt plaatsvindt. -/
+inductive Teeltdoel where
+  | bedrijf
+  /-- Bij een huishouden of bij beroep of bedrijf aan huis. -/
+  | huishouden
+  | educatief | onderzoeksinstelling
+  /-- Alleen in art. 3.208 uitgezonderd. -/
+  | volkstuin
+  deriving DecidableEq, Repr
 
-/-- De feiten over een activiteit waarmee hoofdstuk 3 hier wordt getoetst. -/
+/-- Art. 3.208: gewassen telen in de openlucht of behandelen bij de teelt, tenzij alleen bij een
+huishouden of beroep aan huis, voor educatie of onderzoek, of bij volkstuinen. -/
+def art3_208_aangewezen (wijze : Teeltwijze) (doel : Teeltdoel) : Bool :=
+  (wijze == .openlucht || wijze == .behandelenBijTeelt) && doel == .bedrijf
+
+/-- Art. 3.211: gewassen telen in een gebouw anders dan een kas. Volkstuinen zijn hier niet
+uitgezonderd. -/
+def art3_211_aangewezen (wijze : Teeltwijze) (doel : Teeltdoel) : Bool :=
+  wijze == .gebouwGeenKas && (doel == .bedrijf || doel == .volkstuin)
+
+/-- Art. 3.215 lid 1: activiteiten voor agrarisch loonwerk. -/
+structure AgrarischLoonwerk where
+  /-- Onder a: stoffen opslaan. -/
+  opslaan : Bool := true
+  /-- Onder b: voertuigen of werktuigen onderhouden, repareren of schoonmaken. -/
+  onderhouden : Bool := false
+  /-- Het gebeurt op de locatie van het loonwerk zelf (het land van de klant). -/
+  opLocatieLoonwerk : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3.215 lid 1: op een andere locatie dan die van het loonwerk. -/
+def art3_215_aangewezen (l : AgrarischLoonwerk) : Bool :=
+  (l.opslaan || l.onderhouden) && !l.opLocatieLoonwerk
+
+/-- Dierlijke meststoffen behandelen of plantaardig materiaal vergisten. -/
+structure Mestbehandeling where
+  /-- Behandelde dierlijke meststoffen, m³ per jaar. -/
+  dierlijkeMestM3PerJaar : Nat := 0
+  opProductielocatie : Bool := true
+  vergistenPlantaardig : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3.90 (§ 3.3.14): meer dan 25.000 m³ dierlijke meststoffen per jaar behandelen, elders dan
+waar zij zijn geproduceerd. -/
+def art3_90_aangewezen (m : Mestbehandeling) : Bool :=
+  decide (25000 < m.dierlijkeMestM3PerJaar) && !m.opProductielocatie
+
+/-- Art. 3.225 lid 1 en 3: iedere andere mestbehandeling en het vergisten van plantaardig
+materiaal. -/
+def art3_225_aangewezen (m : Mestbehandeling) : Bool :=
+  (decide (0 < m.dierlijkeMestM3PerJaar) || m.vergistenPlantaardig) && !art3_90_aangewezen m
+
+/-- Een bedrijf met voertuigen. -/
+structure Voertuigbedrijf where
+  /-- Art. 3.265: autoberging en pechhulp, met opslaan of repareren elders dan bij de pech. -/
+  autoberging : Bool := false
+  /-- Art. 3.276: voor derden onderhouden, repareren, schoonmaken of ombouwen. -/
+  voorDerdenOnderhoudOfReparatie : Bool := false
+  /-- Art. 3.276: gelegenheid bieden om gemotoriseerde voertuigen schoon te maken. -/
+  gelegenheidSchoonmaken : Bool := false
+  /-- Art. 3.276 lid 3: alleen landbouwwerktuigen, autobussen of spoorvoertuigen, of elektrische
+  tweewielers. -/
+  alleenArt3_276Lid3 : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3.265 en 3.276. -/
+def art3_265_3_276_aangewezen (v : Voertuigbedrijf) : Bool :=
+  v.autoberging ||
+    ((v.voorDerdenOnderhoudOfReparatie || v.gelegenheidSchoonmaken) && !v.alleenArt3_276Lid3)
+
+/-- De feiten over een activiteit waarmee hoofdstuk 3 hier wordt getoetst. De meeste aanwijzingen
+omvatten ook andere milieubelastende activiteiten op dezelfde locatie die de aangewezen activiteit
+functioneel ondersteunen (lid 2 of 3). Vul daarom voor een ondersteunende activiteit, zoals de
+mestopslag van een veehouderij, de feiten in van de activiteit die zij ondersteunt. -/
 structure MbaFeiten where
   motorsport : Option Art3_304_Feiten := none
   /-- Art. 3.308: jachthaven met pleziervaartuigen; aantal ligplaatsen en of er gewoonlijk
@@ -113,12 +188,11 @@ structure MbaFeiten where
   afvalopslag : Option (Afvalsoort × Bool × Bool × Nat) := none
   /-- Art. 3.40d: soort en ippc-installatie. -/
   afvalverbranding : Option (Afvalsoort × Bool) := none
-  demontageWrakken : Bool := false
-  autobergingOfGarage : Bool := false
-  teeltOpenlucht : Bool := false
-  /-- Lid 2 (of 3) van de meeste aanwijzingen: een andere milieubelastende activiteit op dezelfde
-  locatie die een aangewezen activiteit functioneel ondersteunt. -/
-  ondersteunendAanAangewezen : Bool := false
+  wrakken : Option Wrakkendemontage := none
+  voertuigbedrijf : Option Voertuigbedrijf := none
+  teelt : Option (Teeltwijze × Teeltdoel) := none
+  loonwerk : Option AgrarischLoonwerk := none
+  mestbehandeling : Option Mestbehandeling := none
   deriving DecidableEq, Repr
 
 /-- Art. 3.308 lid 1 en 3. -/
@@ -136,6 +210,48 @@ def art2_1_aangewezen (f : MbaFeiten) : Bool :=
   afd3_9_aangewezen f || art3_200_aangewezen f.dieren ||
     f.afvalopslag.any (fun (s, p, v, n) => art3_39_opslagAangewezen s p v n) ||
     f.afvalverbranding.any (fun (s, i) => art3_40d_aangewezen s i) ||
-    f.demontageWrakken || f.autobergingOfGarage || f.teeltOpenlucht || f.ondersteunendAanAangewezen
+    f.wrakken.any art3_152_aangewezen || f.voertuigbedrijf.any art3_265_3_276_aangewezen ||
+    f.teelt.any (fun t => art3_208_aangewezen t.1 t.2 || art3_211_aangewezen t.1 t.2) ||
+    f.loonwerk.any art3_215_aangewezen ||
+    f.mestbehandeling.any (fun m => art3_90_aangewezen m || art3_225_aangewezen m)
+
+/-- De aanwijzingen die art. 22.240 lid 2 onder b van de bruidsschat noemt voor vaste mest:
+art. 3.90, 3.200, 3.208, 3.211, 3.215 en 3.225. -/
+def omvatOpslagVasteMest (f : MbaFeiten) : Bool :=
+  art3_200_aangewezen f.dieren || f.loonwerk.any art3_215_aangewezen ||
+    f.teelt.any (fun t => art3_208_aangewezen t.1 t.2 || art3_211_aangewezen t.1 t.2) ||
+    f.mestbehandeling.any (fun m => art3_90_aangewezen m || art3_225_aangewezen m)
+
+/-- De aanwijzingen die art. 22.246 lid 2 noemt voor kuilvoer en vaste bijvoedermiddelen: alleen
+art. 3.200 en 3.215. -/
+def omvatOpslagKuilvoer (f : MbaFeiten) : Bool :=
+  art3_200_aangewezen f.dieren || f.loonwerk.any art3_215_aangewezen
+
+/-- Wat voor kuilvoer telt, telt ook voor mest, en beide zijn aangewezen in de zin van art. 2.1. -/
+theorem omvatOpslag_aangewezen (f : MbaFeiten) :
+    (omvatOpslagKuilvoer f = true → omvatOpslagVasteMest f = true) ∧
+    (omvatOpslagVasteMest f = true → art2_1_aangewezen f = true) := by
+  simp only [omvatOpslagKuilvoer, omvatOpslagVasteMest, art2_1_aangewezen, Bool.or_eq_true]
+  constructor
+  · rintro (h | h)
+    · exact .inl (.inl (.inl h))
+    · exact .inl (.inl (.inr h))
+  · rintro (((h | h) | h) | h) <;> simp only [h, or_true, true_or]
+
+/-- Tien koeien houden is niet aangewezen, elf wel; een moestuin of volkstuin niet, een akker wel.
+Hooi op het land van de klant valt niet onder de regels voor loonwerkbedrijven. -/
+example :
+    omvatOpslagVasteMest { dieren := { rundvee := 10 } } = false ∧
+    omvatOpslagVasteMest { dieren := { rundvee := 11 } } = true ∧
+    omvatOpslagVasteMest { teelt := some (.openlucht, .volkstuin) } = false ∧
+    omvatOpslagVasteMest { teelt := some (.openlucht, .bedrijf) } = true ∧
+    omvatOpslagKuilvoer { teelt := some (.openlucht, .bedrijf) } = false ∧
+    omvatOpslagKuilvoer { loonwerk := some { opLocatieLoonwerk := true } } = false ∧
+    omvatOpslagKuilvoer { loonwerk := some {} } = true := by decide
+
+/-- Ook na de drempel van art. 3.90 blijft mestbehandeling aangewezen, dan door art. 3.90 zelf. -/
+theorem mestbehandeling_aangewezen (m : Mestbehandeling) (h : 0 < m.dierlijkeMestM3PerJaar) :
+    (art3_90_aangewezen m || art3_225_aangewezen m) = true := by
+  cases h9 : art3_90_aangewezen m <;> simp [art3_225_aangewezen, h9, h]
 
 end Wetgeving.BesluitActiviteitenLeefomgeving

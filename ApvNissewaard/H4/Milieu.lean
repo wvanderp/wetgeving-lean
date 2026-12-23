@@ -106,10 +106,12 @@ structure Art4_6_Situatie where
   activiteit : Activiteitfeiten := { plaats := .openbareBuitenruimte }
   /-- Lid 3, Zondagswet art. 3: de grootste afstand in meters waarop het geluid hoorbaar is. -/
   hoorbaarTotMeter : Nat := 0
-  /-- Zondagswet art. 4: een openbare vermakelijkheid (open norm van die wet), en of een verordening
-  haar ook na 13 uur verbiedt. De APV bevat zo'n verbod niet. -/
-  openbareVermakelijkheid : Bool := false
-  verbodNa13BijVerordening : Bool := false
+  /-- Zondagswet art. 4: een vermakelijkheid (open begrip in die wet), met de kenmerken waarop de
+  AMvB van art. 4 lid 4 let. -/
+  vermakelijkheid : Option Wetgeving.BesluitArt4Lid4Zondagswet.Bijeenkomst := none
+  /-- Zondagswet art. 4 lid 2: de looptijd van elke verordening waarin de raad deze vermakelijkheid
+  ook na 13 uur verbiedt. Voor Nissewaard is er geen gevonden; de APV bevat zo'n verbod niet. -/
+  verordeningenNa13 : List Wetgeving.Looptijd
   /-- Lid 3, Wet openbare manifestaties. -/
   manifestatie : Option Wetgeving.WetOpenbareManifestaties.Manifestatie := none
   publiekToegankelijk : Bool := false
@@ -133,8 +135,11 @@ def Art4_6_Situatie.zondagswet (s : Art4_6_Situatie) : Bool :=
   let t := Wetgeving.Zondagswet.Tijdstip.op s.moment.dag s.moment.minuut
   Wetgeving.Zondagswet.art3_voorziet { tijdstip := t, hoorbaarTotMeter := s.hoorbaarTotMeter } ||
     Wetgeving.Zondagswet.art4_voorziet
-      { tijdstip := t, openbareVermakelijkheid := s.openbareVermakelijkheid
-        verbodNa13BijVerordening := s.verbodNa13BijVerordening }
+      { tijdstip := t
+        openbareVermakelijkheid :=
+          Wetgeving.Zondagswet.art4_lid4_openbareVermakelijkheid s.vermakelijkheid
+        verbodNa13BijVerordening :=
+          s.verordeningenNa13.any (·.geldtOp (Wetgeving.Kalender.datumVan s.moment.dag)) }
 
 /-- De Wet openbare manifestaties voorziet; de openbare plaats volgt uit APV 1:1. -/
 def Art4_6_Situatie.wom (s : Art4_6_Situatie) : Bool :=
@@ -175,7 +180,7 @@ def art4_6_overtreding (s : Art4_6_Situatie) : Bool :=
 
 /-- Luide muziek op straat, op vrijdag 9 februari 2024 om 14.00 uur. -/
 def voorbeeldStraatmuziek : Art4_6_Situatie :=
-  { moment := .inPeilweek .vrijdag 14 0, hinder := .feitelijk }
+  { moment := .inPeilweek .vrijdag 14 0, hinder := .feitelijk, verordeningenNa13 := [] }
 
 /-- Het verbod geldt voor muziek op straat, niet voor muziek van een inrichting. -/
 example : art4_6_overtreding voorbeeldStraatmuziek = true ∧
@@ -188,7 +193,8 @@ als de burgemeester ontheffing van art. 3 heeft verleend. Het gemeentelijk verbo
 precies waar het geluid verder draagt. Op vrijdag maakt de afstand niet uit. -/
 theorem art4_6_zondagswet_afstand :
     let s (w : Weekdag) (m : Nat) : Art4_6_Situatie :=
-      { moment := .inPeilweek w 14 0, hinder := .feitelijk, hoorbaarTotMeter := m }
+      { moment := .inPeilweek w 14 0, hinder := .feitelijk, hoorbaarTotMeter := m
+        verordeningenNa13 := [] }
     art4_6_overtreding (s .zondag 150) = true ∧ art4_6_overtreding (s .zondag 300) = false ∧
       art4_6_overtreding (s .vrijdag 300) = true := by
   decide +kernel
@@ -197,7 +203,7 @@ theorem art4_6_zondagswet_afstand :
 een straatfeest niet. -/
 theorem art4_6_betoging :
     art4_6_overtreding { voorbeeldStraatmuziek with manifestatie := some .betoging } = false ∧
-    art4_6_overtreding { voorbeeldStraatmuziek with openbareVermakelijkheid := true } = true := by
+    art4_6_overtreding { voorbeeldStraatmuziek with vermakelijkheid := some {} } = true := by
   decide +kernel
 
 /-- Knalvuurwerk van een particulier valt onder het Vuurwerkbesluit, op welk moment het ook wordt
@@ -532,7 +538,7 @@ def art4_10_lid1a (g : Gewas) : Bool := g.soort == .boom && decide (70 ≤ g.sta
 /-- De aanwijzingen waarmee een geval wordt beoordeeld (4:10 lid 3): de besluiten van het college en
 de dag. Op de peildatum is geen besluit gevonden. -/
 structure Waardevolbesluiten where
-  besluiten : List Aanwijzingsbesluit := []
+  besluiten : List Aanwijzingsbesluit
   dag : Dag := peildatum.nr
   deriving DecidableEq, Repr
 
@@ -554,12 +560,12 @@ theorem art4_10_houtwal_alleen_door_aanwijzing (w : Waardevolbesluiten) (g : Gew
   cases hs : g.soort <;> simp_all [art4_10_lid1_houtopstand, art4_10_lid1a, art4_10_lid1b]
 
 /-- Grenswaarde: 70 cm telt mee, 69 cm niet. -/
-example : art4_10_lid1_houtopstand {} { soort := .boom, stamdiameterCm := 70 } = true := by decide
-example : art4_10_lid1_houtopstand {} { soort := .boom, stamdiameterCm := 69 } = false := by decide
+example : art4_10_lid1_houtopstand { besluiten := [] } { soort := .boom, stamdiameterCm := 70 } = true := by decide
+example : art4_10_lid1_houtopstand { besluiten := [] } { soort := .boom, stamdiameterCm := 69 } = false := by decide
 
 /-- Zolang er geen besluit is, is alleen een boom van 70 cm of meer een houtopstand. -/
 theorem art4_10_zonder_besluit (d : Dag) (g : Gewas) :
-    art4_10_lid1_houtopstand { dag := d } g = art4_10_lid1a g := by
+    art4_10_lid1_houtopstand { besluiten := [], dag := d } g = art4_10_lid1a g := by
   simp [art4_10_lid1_houtopstand, art4_10_lid1b]
 
 /-- Handelingen aan een houtopstand. -/
@@ -623,7 +629,7 @@ theorem art4_11_vs_art4_18_openbare_veiligheid :
 structure Art4_11_Situatie where
   object : Gewas
   /-- De aanwijzingen van waardevolle houtopstand (4:10 lid 3) en de dag. -/
-  waardevol : Waardevolbesluiten := {}
+  waardevol : Waardevolbesluiten
   /-- De handeling die de betrokkene verricht of laat verrichten. -/
   handeling : Handeling
   vergunning : Bool := false
@@ -668,7 +674,7 @@ beschermde categorie krijgt zo het lichtere regime. -/
 theorem art4_11_onderhoud_paradox :
     let s : Art4_11_Situatie :=
       { object := { soort := .boom, stamdiameterCm := 80, aanduiding := "linde Dorpsplein" }
-        handeling := .knotten, noodzakelijkVoorOnderhoud := true }
+        waardevol := { besluiten := [] }, handeling := .knotten, noodzakelijkVoorOnderhoud := true }
     let besluit : Aanwijzingsbesluit :=
       { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["linde Dorpsplein"] }
     art4_11_overtreding s = true ∧
@@ -758,11 +764,10 @@ structure Art4_13_Situatie where
   bedrijvigheid : Option Bedrijvigheid := none
   inOpenlucht : Bool := true
   plaats : H1.Plaats := {}
-  /-- Lid 3, Omgevingswet: de activiteit, een opslag van mest of voer, en of die opslag hoort bij een
-  activiteit die het Bal aanwijst. -/
+  /-- Lid 3, Omgevingswet: de activiteit waar de opslag bij hoort (`mba`: de feiten waarmee het Bal
+  bepaalt of zij is aangewezen en de opslag omvat), en een opslag van mest of voer. -/
   activiteit : Activiteitfeiten := { aard := .wonen, plaats := .openErfOfTerrein }
   agrarischeOpslag : Option Wetgeving.InvoeringsbesluitOmgevingswet.Agrarischeopslag := none
-  omvatDoorBal : Bool := false
   /-- De overlast die de opslag geeft of kan geven (feit). -/
   overlast : List Wetgeving.InvoeringsbesluitOmgevingswet.Overlast := [.uiterlijkAanzien]
   /-- Lid 3, Zuid-Hollandse Omgevingsverordening: ligging op de kaart en soort opslag. -/
@@ -772,7 +777,7 @@ structure Art4_13_Situatie where
 
 /-- APV 4:13 lid 3: de Omgevingswet of de Zuid-Hollandse Omgevingsverordening voorziet erin. -/
 def art4_13_lid3_uitgezonderd (s : Art4_13_Situatie) : Bool :=
-  Wetgeving.Omgevingswet.apv4_13_voorziet kapstokTelt s.activiteit s.agrarischeOpslag s.omvatDoorBal
+  Wetgeving.Omgevingswet.apv4_13_voorziet kapstokTelt s.activiteit s.agrarischeOpslag
       s.overlast ||
     s.grondwateractiviteit.any
       (Wetgeving.ZuidHollandseOmgevingsverordening.art3_37_art3_50_aangewezen s.grondwatergebied)
@@ -847,30 +852,56 @@ theorem art4_13_erf_alleen_uiterlijk_aanzien (s : Art4_13_Situatie)
 
 /-! ## 4:15 Hinderlijke of gevaarlijke reclame -/
 
+/-- **Interpretatiekeuze** bij 4:15 lid 2. Het Activiteitenbesluit is op 1 januari 2024 vervallen.
+4:1 zegt alleen voor afdeling 1 dat de tekst van 31 december 2023 blijft gelden; 4:15 zwijgt. -/
+inductive Lezing4_15 where
+  /-- Lees de verwijzing zoals in 4:1: het besluit zoals het op 31 december 2023 luidde. -/
+  | oudeTekst
+  /-- Een vervallen besluit "voorziet" nergens meer in: lid 2 is leeg. -/
+  | vervallen
+  deriving DecidableEq, Repr
+
+/-- APV 4:15 lid 2: het Activiteitenbesluit voorziet erin. -/
+def art4_15_lid2_voorzien (lezing : Lezing4_15)
+    (licht : Option Wetgeving.ActiviteitenbesluitMilieubeheer.Lichthinder) : Bool :=
+  lezing == .oudeTekst && licht.any Wetgeving.ActiviteitenbesluitMilieubeheer.reclame_voorziet
+
 /-- APV 4:15 lid 1–2: handelsreclame op of aan een onroerende zaak waardoor het verkeer in
 gevaar wordt gebracht of ernstige hinder voor de omgeving ontstaat, tenzij het
 Activiteitenbesluit erin voorziet. Dat besluit noemt reclame niet en werkt alleen via de zorgplicht
 tegen lichthinder; `licht`: de feiten daarvoor, `none` als de reclame geen licht van een inrichting
-geeft. `zaak`: waar de reclame op of aan zit; "onroerend" volgt art. 3:3 BW. De APV noemt geen datum; op de peildatum was het besluit vervallen. We lezen de tekst zoals die
-op 31 december 2023 gold, net als in 4:1. -/
-def art4_15_overtreding (reclame : H1.Aanprijzing) (zaak : Wetgeving.BurgerlijkWetboek.Object)
+geeft. Of het licht van een inrichting komt en van welk type, volgt uit de feiten (`art1_2_type`). `zaak`: waar de reclame op of aan zit; "onroerend" volgt art. 3:3 BW. `lezing`: of het vervallen besluit nog telt. -/
+def art4_15_overtreding (lezing : Lezing4_15) (reclame : H1.Aanprijzing) (zaak : Wetgeving.BurgerlijkWetboek.Object)
     (doorOpschriftAankondigingOfAfbeelding verkeersgevaar ernstigeHinder : Bool)
     (licht : Option Wetgeving.ActiviteitenbesluitMilieubeheer.Lichthinder) : Prop :=
   H1.art1_1_handelsreclame reclame ∧ Wetgeving.BurgerlijkWetboek.art3_3_onroerend zaak = true ∧
     doorOpschriftAankondigingOfAfbeelding = true ∧ (verkeersgevaar || ernstigeHinder) = true ∧
-    licht.any Wetgeving.ActiviteitenbesluitMilieubeheer.reclame_voorziet = false
+    art4_15_lid2_voorzien lezing licht = false
 
-/-- Een hinderlijke lichtbak aan een café (type A of B) valt onder het Activiteitenbesluit. Dezelfde
-lichtbak aan een pand zonder inrichting, of een hinderlijk doek, valt onder 4:15. Hinderlijke reclame
+/-- Is lid 2 leeg, dan geldt het verbod voor iedere hinderlijke reclame. Het geldt dus minstens zo
+ver als in de andere lezing. -/
+theorem art4_15_vervallen_ruimer (r : H1.Aanprijzing) (z : Wetgeving.BurgerlijkWetboek.Object)
+    (a b c : Bool) (l : Option Wetgeving.ActiviteitenbesluitMilieubeheer.Lichthinder)
+    (x : Lezing4_15) (h : art4_15_overtreding x r z a b c l) :
+    art4_15_overtreding .vervallen r z a b c l :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, rfl⟩
+
+/-- Een hinderlijke lichtbak aan een café (type A of B) valt in de oude tekst onder het
+Activiteitenbesluit, en is dat besluit vervallen, dan onder 4:15. Dezelfde
+lichtbak aan een kleine bed and breakfast (geen aangewezen inrichting), of een hinderlijk doek, valt onder 4:15. Hinderlijke reclame
 op een losse marktkraam niet: die is roerend. -/
 theorem art4_15_lichtbak :
     let r : H1.Aanprijzing := ⟨true, .goederen, True⟩
     let pand := Wetgeving.BurgerlijkWetboek.voorbeeldWoning
-    ¬ art4_15_overtreding r pand true false true (some { type := some .B, lichthinder := true }) ∧
-    art4_15_overtreding r pand true false true (some { type := none, lichthinder := true }) ∧
-    art4_15_overtreding r pand true false true none ∧
-    ¬ art4_15_overtreding r Wetgeving.BurgerlijkWetboek.voorbeeldKraam true false true none := by
-  refine ⟨fun h => absurd h.2.2.2.2 (by decide), ?_, ?_, fun h => absurd h.2.1 (by decide)⟩ <;>
+    let licht (b : Bedrijvigheid) : Option Wetgeving.ActiviteitenbesluitMilieubeheer.Lichthinder :=
+      some { inrichting := some { bedrijvigheid := b }, lichthinder := true }
+    ¬ art4_15_overtreding .oudeTekst r pand true false true (licht voorbeeldCafebedrijf) ∧
+    art4_15_overtreding .vervallen r pand true false true (licht voorbeeldCafebedrijf) ∧
+    art4_15_overtreding .oudeTekst r pand true false true (licht { voorbeeldCafebedrijf with
+      kenmerken := { activiteiten := [.horeca (some 6) 0] } }) ∧
+    art4_15_overtreding .oudeTekst r pand true false true none ∧
+    ¬ art4_15_overtreding .oudeTekst r Wetgeving.BurgerlijkWetboek.voorbeeldKraam true false true none := by
+  refine ⟨fun h => absurd h.2.2.2.2 (by decide), ?_, ?_, ?_, fun h => absurd h.2.1 (by decide)⟩ <;>
     exact ⟨⟨rfl, by decide, trivial⟩, by decide, rfl, rfl, by decide⟩
 
 /-! ## 4:18 en 4:19 Kamperen buiten kampeerterreinen -/
@@ -884,7 +915,7 @@ structure Art4_18_Situatie where
   terrein : Locatie
   /-- De bestemmingsplannen en andere besluiten voor deze plaats, op te zoeken per perceel. Zij
   vormen op de peildatum het lokale deel van het omgevingsplan. -/
-  omgevingsplan : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Locatie := {}
+  omgevingsplan : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Locatie
   /-- Lid 2: wie het kampeermiddel plaatst, wie zeggenschap over het terrein heeft, en of het voor
   eigen gebruik is. -/
   plaatser : Nat := 0
@@ -894,7 +925,7 @@ structure Art4_18_Situatie where
   ontheffing : Bool := false
   /-- 4:19 lid 1: de aanwijzingen van het college. De eerste die is gevonden, geldt vanaf
   19 december 2025 (`Wetgeving.UitvoeringHoofdstuk4Nissewaard.art4_19_nietOpPeildatum`). -/
-  aanwijzingen : List Aanwijzingsbesluit := []
+  aanwijzingen : List Aanwijzingsbesluit
 
 /-- APV 4:18 lid 1: op een kampeerterrein dat als zodanig in het omgevingsplan is (mede) bestemd. -/
 def art4_18_lid1_opKampeerterrein (s : Art4_18_Situatie) : Bool :=
@@ -937,9 +968,11 @@ theorem art4_19_lid2_binnen_art4_18_lid4 (g : Weigeringsgrond) :
     art4_19_lid2_belang g = true → art4_18_lid4_grond g = true := by
   cases g <;> simp [art4_19_lid2_belang, art4_18_lid4_grond]
 
-/-- Een tent op een perceel van eigenaar 1. -/
+/-- Een tent op een perceel van eigenaar 1. De voorbeelden nemen aan dat het omgevingsplan daar geen
+kampeerterrein kent; dat is per perceel op te zoeken. -/
 def voorbeeldTent : Art4_18_Situatie :=
   { middel := { bestemdOfOpgericht := true }, terrein := "Achterweg 1", voorEigenGebruik := true
+    omgevingsplan := {}, aanwijzingen := []
     zeggenschap := [⟨1, "Achterweg 1", Wetgeving.BurgerlijkWetboek.voorbeeldPerceel,
       some .eigendom⟩] }
 
@@ -957,7 +990,8 @@ theorem art4_18_bestemmingsplan :
         regels := [{ bron := "voorbeeld", geldtOp := (· == "Achterweg 1")
                      werking := .functie fun a => a.gebruik == .kamperen }] }] }
     let s (terrein : Locatie) : Art4_18_Situatie :=
-      { middel := { bestemdOfOpgericht := true }, terrein, omgevingsplan := plan }
+      { middel := { bestemdOfOpgericht := true }, terrein, omgevingsplan := plan
+        aanwijzingen := [] }
     art4_18_overtreding (s "Achterweg 1") = false ∧
     art4_18_overtreding (s "Achterweg 3") = true := by decide +kernel
 
@@ -965,7 +999,7 @@ theorem art4_18_bestemmingsplan :
 aangewezen, was op de peildatum nog niet vrijgesteld. -/
 theorem art4_19_looptijd :
     let s (d : Datum) : Art4_18_Situatie :=
-      { middel := voorbeeldCamper, terrein := "camperplaats", dag := d.nr
+      { middel := voorbeeldCamper, terrein := "camperplaats", dag := d.nr, omgevingsplan := {}
         aanwijzingen := [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := ["camperplaats"] }] }
     art4_18_overtreding (s peildatum) = true ∧ art4_18_overtreding (s ⟨2025, 12, 19⟩) = false := by
   decide +kernel
@@ -984,7 +1018,7 @@ theorem art4_18_slapen_in_auto :
     art4_18_overtreding
       { middel := { voertuig := some { rvv := Wetgeving.RVV1990.voorbeeldAuto }
                     kanWordenGebruikt := true, gebruikt := true }
-        terrein := "parkeerplaats" } = true := by decide +kernel
+        terrein := "parkeerplaats", omgevingsplan := {}, aanwijzingen := [] } = true := by decide +kernel
 
 /-
 Kruisverwijzingen in 4:6–4:19 (gecontroleerd):

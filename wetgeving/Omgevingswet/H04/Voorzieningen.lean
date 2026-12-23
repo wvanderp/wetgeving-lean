@@ -63,9 +63,9 @@ def apv4_6b_voorziet (kapstok : Bool) (a : Activiteitfeiten) : Bool :=
 /-- APV 4:13 lid 3: opslag. Voorzien door het Bal (aangewezen afvalopslag), door de regels voor mest
 en kuilvoer, of door de zorgplichten als de opslag overlast geeft. -/
 def apv4_13_voorziet (kapstok : Bool) (a : Activiteitfeiten) (o : Option Agrarischeopslag)
-    (omvatDoorBal : Bool) (overlast : List Overlast) : Bool :=
+    (overlast : List Overlast) : Bool :=
   art2_11_voorziet a.mba .afvalbeheer ||
-    o.any (fun x => art22_240_art22_246_regelt a x omvatDoorBal) ||
+    o.any (fun x => art22_240_art22_246_regelt a x) ||
     overlast.any (overlast_voorziet kapstok a)
 
 /-- APV 2:14 lid 3: winkelwagentjes. Art. 22.53 van het omgevingsplan verplicht de winkel om van haar

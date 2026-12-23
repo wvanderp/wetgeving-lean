@@ -11,6 +11,10 @@ Verwijzingen uit APV Nissewaard CVDR639813 versie 8. De peildatum is 9 februari 
 
 **Bevindingen.** Het besluit is per 1 januari 2024 ingetrokken; APV 2:37a is niet aangepast. Het model gebruikt de laatst geldende tekst (BWBR0030461, toestand 2023-09-07). Het begrip logiesgebouw is hier ruimer dan in het Bbl: het Bbl eist dat het gebouw(deel) alleen logiesfuncties en nevenfuncties daarvan heeft. `art1_1_logiesgebouw_ruimer_dan_bbl` geeft een gemengd pand waarin de uitkomst voor 2:37a verschilt.
 
+## Hoofdstuk 7
+
+- [x] `art7_6_lid2_lid3_toegestaan` (H07/BrandgevaarlijkeStoffen): art. 7.6 lid 2 en lid 3 onder a–d met tabel 7.6. APV 4:1 → art. 1.2 Activiteitenbesluit, type A onder i, 11°.
+
 ## Hoofdstuk 5
 
 Verwijzende bron: [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8). Peildatum 9 februari 2024, met de hieronder

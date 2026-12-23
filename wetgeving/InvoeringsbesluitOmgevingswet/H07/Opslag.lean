@@ -9,6 +9,8 @@ en het koppelpunt `bruidsschat_voorziet` voor APV 4:6, 4:6a, 4:6b en 5:32.
 
 namespace Wetgeving.InvoeringsbesluitOmgevingswet
 
+open Wetgeving.BesluitActiviteitenLeefomgeving (MbaFeiten)
+
 /-- Art. 22.53: materialen die van de activiteit afkomstig zijn, worden binnen 25 m van de
 begrenzing van de locatie verwijderd. -/
 def art22_53_regelt (a : Activiteitfeiten) (afstandM : Nat) : Bool :=
@@ -22,19 +24,37 @@ inductive Agrarischeopslag where
   | kuilvoerOfBijvoer (volume : Nat)
   deriving DecidableEq, Repr
 
-/-- Art. 22.240 en 22.246: § 22.3.23 of 22.3.24 is van toepassing. `omvatDoorBal`: de opslag hoort bij
-een milieubelastende activiteit die het Bal in de daar genoemde artikelen aanwijst. -/
-def art22_240_art22_246_regelt (a : Activiteitfeiten) (o : Agrarischeopslag) (omvatDoorBal : Bool) :
-    Bool :=
-  art22_41_vanToepassing a && !omvatDoorBal && match o with
+/-- Art. 22.240 lid 2 onder b en 22.246 lid 2: een activiteit die het Bal in de daar genoemde
+artikelen aanwijst, omvat de opslag. `a.mba` geeft de feiten van de activiteit waar de opslag bij
+hoort. -/
+def Agrarischeopslag.omvatDoorBal (o : Agrarischeopslag) (mba : MbaFeiten) : Bool :=
+  match o with
+  | .vasteMest .. => BesluitActiviteitenLeefomgeving.omvatOpslagVasteMest mba
+  | .kuilvoerOfBijvoer _ => BesluitActiviteitenLeefomgeving.omvatOpslagKuilvoer mba
+
+/-- Art. 22.240 en 22.246: § 22.3.23 of 22.3.24 is van toepassing. -/
+def art22_240_art22_246_regelt (a : Activiteitfeiten) (o : Agrarischeopslag) : Bool :=
+  art22_41_vanToepassing a && !o.omvatDoorBal a.mba && match o with
     | .vasteMest v lang => decide (3 ≤ v) && decide (v ≤ 600) && lang
     | .kuilvoerOfBijvoer v => decide (3 < v)
 
 /-- De grens ligt verschillend: precies 3 m³ mest is geregeld, precies 3 m³ kuilvoer niet. -/
 theorem art22_240_art22_246_grens :
     let a : Activiteitfeiten := { plaats := .openErfOfTerrein, milieubelastend := true }
-    art22_240_art22_246_regelt a (.vasteMest 3 true) false = true ∧
-    art22_240_art22_246_regelt a (.kuilvoerOfBijvoer 3) false = false := by decide
+    art22_240_art22_246_regelt a (.vasteMest 3 true) = true ∧
+    art22_240_art22_246_regelt a (.kuilvoerOfBijvoer 3) = false := by decide
+
+/-- Mest bij tien koeien regelt het omgevingsplan, mest bij elf koeien het Bal. Bij een akkerbouwer
+regelt het Bal de mest, maar het omgevingsplan het kuilvoer. -/
+theorem art22_240_art22_246_bal :
+    let a (m : MbaFeiten) : Activiteitfeiten :=
+      { plaats := .openErfOfTerrein, milieubelastend := true, mba := m }
+    art22_240_art22_246_regelt (a { dieren := { rundvee := 10 } }) (.vasteMest 20 true) = true ∧
+    art22_240_art22_246_regelt (a { dieren := { rundvee := 11 } }) (.vasteMest 20 true) = false ∧
+    art22_240_art22_246_regelt (a { teelt := some (.openlucht, .bedrijf) }) (.vasteMest 20 true)
+      = false ∧
+    art22_240_art22_246_regelt (a { teelt := some (.openlucht, .bedrijf) }) (.kuilvoerOfBijvoer 20)
+      = true := by decide
 
 /-- Voorziet de bruidsschat in deze overlast? De zorgplichten van art. 22.18 en 22.20 zijn volgens
 de toelichting een "kapstokartikel" voor wat niet elders is geregeld. Of zo'n vangnet een "situatie
