@@ -58,7 +58,7 @@ theorem voorbereiding_nietZwaarder (s : Strafbedreiging) :
     | none => simp [hl]
     | some d => simp [hl]; omega
 
-/-- Doodslag (vijftien jaar) als voorbeeld: poging tien jaar, voorbereiding zeven en een half jaar. -/
+/-- Een misdrijf waarop vijftien jaar staat, zoals gijzeling (art. 282a): poging tien jaar, voorbereiding zeven en een half jaar. -/
 example : (art45_maxima (gevangenisOfBoete (jaar 15) .vijfde)).gevangenisstraf = some (jaar 10) ∧
     (art46_maxima (gevangenisOfBoete (jaar 15) .vijfde)).gevangenisstraf = some (maand 90) := by decide
 

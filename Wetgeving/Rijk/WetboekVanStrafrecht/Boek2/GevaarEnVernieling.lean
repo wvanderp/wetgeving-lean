@@ -4,13 +4,14 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 /-!
 # Wetboek van Strafrecht, Boek 2: gemeengevaarlijke misdrijven en vernieling
 
-Bron: BWBR0001854, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 157, 158, 161bis, 161ter,
+Bron: BWBR0001854, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 157, 158, 161, 161bis, 161ter,
 161sexies, 161septies, 162 en 163 (Titel VII) en art. 350, 351, 351bis en 352 (Titel XXVII).
 
 APV 2:11 lid 3, 2:23 lid 2, 2:73a lid 5, 2:73b lid 3, 5:24 lid 4 en 5:28 lid 2 wijken voor "situaties
 waarin wordt voorzien door het Wetboek van Strafrecht". `Situatie.voorziening` berekent uit de feiten
-welke strafbepalingen vervuld zijn. Alleen het voltooide feit telt; poging en deelneming niet. Niet
-uitgewerkt zijn onder meer art. 350c (storing van telecommunicatie) en de misdrijven tegen personen.
+welke van deze strafbepalingen vervuld zijn. Alleen het voltooide feit telt; poging en deelneming niet.
+De strafmaten en de andere artikelen van titel VII staan in `Gemeengevaar`, die van titel XXVII in
+`Vernieling`.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -32,6 +33,10 @@ structure Gevaar where
   zwaarLetselGevaar : Bool := false
   /-- Gevaar voor de veiligheid van het verkeer (art. 162), of onveilig verkeer (art. 163). -/
   verkeer : Bool := false
+  /-- Gevaar voor de openbare gezondheid (art. 161quater, 161quinquies, 173–173b). -/
+  openbareGezondheid : Bool := false
+  /-- Verhindering of bemoeilijking van de openbare drinkwatervoorziening (art. 172 en 173 lid 2). -/
+  drinkwatervoorziening : Bool := false
   deriving DecidableEq, Repr
 
 /-- Eén gedraging met haar gevolgen. -/
@@ -46,6 +51,8 @@ structure Gevolgen where
   of openbare telecommunicatiedienst gestoord. -/
   telecommunicatieGestoord : Bool := false
   dood : Bool := false
+  /-- Een vaartuig of luchtvaartuig is gezonken, gestrand of verongelukt (art. 166 en 167). -/
+  schipbreuk : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## Art. 157 en 158: brand, ontploffing, overstroming -/
@@ -130,6 +137,14 @@ structure Aantastingsfeiten where
 def Aantasting.storendeAantasting : Aantasting → Bool
   | .vernielen | .beschadigen | .onbruikbaarMaken | .stoornis | .veiligheidsmaatregelVerijdelen => true
   | _ => false
+
+/-- Art. 161: opzettelijke aantasting van een werk voor waterkering, waterlozing, gas, water of riolering, met te duchten
+gevaar voor een overstroming, voor goederen of voor levens. -/
+@[artikel "161"]
+def art161_vervuld (f : Aantastingsfeiten) : Bool :=
+  f.object.waterkeringLozingLeidingOfRiolering && f.schuld == .opzet &&
+    [.vernielen, .beschadigen, .onbruikbaarMaken].contains f.aantasting &&
+    (f.gevolgen.teDuchten.gemeenGevaarGoederen || f.gevolgen.teDuchten.levensgevaar)
 
 /-- Art. 161bis: opzettelijke aantasting van een elektriciteitswerk. -/
 @[artikel "161bis"]
@@ -222,7 +237,7 @@ def art352_vervuld (f : Aantastingsfeiten) : Bool :=
 
 /-- De bepalingen die een aantasting vervult. -/
 def Aantastingsfeiten.vervuld (f : Aantastingsfeiten) : List Bepaling :=
-  [(art161bis_vervuld f, "161bis"), (art161ter_vervuld f, "161ter"),
+  [(art161_vervuld f, "161"), (art161bis_vervuld f, "161bis"), (art161ter_vervuld f, "161ter"),
    (art161sexies_vervuld f, "161sexies"), (art161septies_vervuld f, "161septies"),
    (art162_vervuld f, "162"), (art163_vervuld f, "163"), (art350_vervuld f, "350"),
    (art351_vervuld f, "351"), (art351bis_vervuld f, "351bis"), (art352_vervuld f, "352")].filterMap

@@ -229,7 +229,7 @@ example : (voorbeeldBuitenland 4 true).strafwetToepasselijk = false ∧ (voorbee
 plaatse niet strafbaar is, levert voor hem alleen rechtsmacht op als art. 4 het noemt. Art. 97b noemt het niet. -/
 theorem art7_lid3_laterNederlander :
     let z (v : Verdachte) : Zaak :=
-      { feit := { artikel := sr!"97b", straf := gevangenisOfBoete (jaar 1) .vijfde }, plaats := .buitenland false
+      { feit := { artikel := sr!"97b", straf := gevangenisOfBoete (jaar 10) .vijfde }, plaats := .buitenland false
         verdachte := v }
     (z { nederlander := true }).gronden = [sr!"7"] ∧ (z { nederlanderGeworden := true }).gronden = [] := by decide
 

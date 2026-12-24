@@ -182,7 +182,7 @@ theorem Verjaringsfeit.jeugdVerjaartAltijd (f : Verjaringsfeit) (l : Nat) (h : f
 
 /-- **Voor een jeugdige verjaart een licht misdrijf net zo snel als een overtreding.** Beide na drie jaar. -/
 theorem jeugd_misdrijfAlsOvertreding :
-    ({ artikel := sr!"310", maxima := (gevangenisOfBoete (jaar 3) .vierde).maxima .misdrijf, jeugdigeDader := some 15 } :
+    ({ artikel := sr!"300", maxima := (gevangenisOfBoete (jaar 3) .vierde).maxima .misdrijf, jeugdigeDader := some 15 } :
       Verjaringsfeit).termijn = some 3 ∧
     ({ artikel := sr!"424", soort := .overtreding, maxima := (alleenBoete .eerste).maxima .overtreding
        jeugdigeDader := some 15 } : Verjaringsfeit).termijn = some 3 := by decide

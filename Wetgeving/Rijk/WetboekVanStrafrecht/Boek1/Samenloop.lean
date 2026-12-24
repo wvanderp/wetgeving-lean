@@ -38,11 +38,11 @@ def art56_toegepast (soort : Feitsoort) (bepalingen : List Strafbedreiging) (voo
   if voortgezet || vervalstEnGebruikt then zwaarsteBepaling soort bepalingen else none
 
 /-- Een lichtere bijzondere bepaling verdringt de algemene: kinderdoodslag door de moeder (zes jaar) en niet doodslag
-(vijftien jaar). -/
-example : art55_toegepast .misdrijf [gevangenisOfBoete (jaar 15) .vijfde] (some (gevangenisOfBoete (jaar 6) .vierde)) =
+(vijfentwintig jaar). -/
+example : art55_toegepast .misdrijf [gevangenisOfBoete (jaar 25) .vijfde] (some (gevangenisOfBoete (jaar 6) .vierde)) =
       some (gevangenisOfBoete (jaar 6) .vierde) ∧
-    art55_toegepast .misdrijf [gevangenisOfBoete (jaar 6) .vierde, gevangenisOfBoete (jaar 15) .vijfde] =
-      some (gevangenisOfBoete (jaar 15) .vijfde) := by decide
+    art55_toegepast .misdrijf [gevangenisOfBoete (jaar 6) .vierde, gevangenisOfBoete (jaar 25) .vijfde] =
+      some (gevangenisOfBoete (jaar 25) .vijfde) := by decide
 
 /-! ## Art. 57 en 58: meer feiten -/
 
