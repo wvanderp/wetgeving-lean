@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Vervolging
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.HogeRaad
 
 /-!
 # Wetboek van Strafvordering, Boek 1, titel I, zesde afdeling: behandeling door de raadkamer (art. 21–25)
@@ -46,14 +47,12 @@ def Raadkamerzaak.enkelvoudigMogelijk (z : Raadkamerzaak) : Bool :=
   | .gerechtshof => z.enkelvoudigeAppelzaak || z.verlengingGevangenhouding
   | .hogeRaad => false
 
-/-- Art. 21 lid 2 en 7: het aantal leden. `verwezen`: de enkelvoudige kamer verwees de zaak naar de meervoudige. -/
+/-- Art. 21 lid 2 en 7: het aantal leden; bij de Hoge Raad volgens art. 75 Wet op de rechterlijke organisatie. `verwezen`: de enkelvoudige kamer verwees de zaak naar de meervoudige. -/
 @[artikel "21" 2, artikel "21" 7]
 def Raadkamerzaak.leden (z : Raadkamerzaak) (verwezen : Bool := false) : Nat :=
   match z.gerecht with
-  | .hogeRaad => if z.hogeRaadDrieLeden then 3 else 5
+  | .hogeRaad => (WetOpDeRechterlijkeOrganisatie.HRZaak.gewoon z.hogeRaadDrieLeden false).leden
   | _ => if z.enkelvoudigMogelijk && !verwezen then 1 else 3
-
-vereist WetOpDeRechterlijkeOrganisatie art "75" lid 3 voor Raadkamerzaak.leden omdat "Hoge Raad met drie leden"
 
 /-- **Over gevangenhouding beslissen bij de rechtbank drie rechters, over verlenging in hoger beroep kan één raadsheer
 beslissen.** -/

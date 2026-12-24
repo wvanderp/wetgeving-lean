@@ -1,7 +1,7 @@
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Bijlagen.Bevoegdheidsregeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Bijlagen.VerlaagdGriffierecht
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.Gelijkstelling
-import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Gerechten
+import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Arrondissementen
 
 /-!
 # Awb, afdeling 8.1.1 en art. 8:105: waartegen beroep openstaat en welke bestuursrechter bevoegd is
@@ -179,12 +179,26 @@ structure Forumfeiten where
   deriving DecidableEq, Repr
 
 vereist WetGemeenschappelijkeRegelingen voor Forumfeiten omdat "lid 1: gemeenschappelijke organen en bestuursorganen"
-vereist WetOpDeRechterlijkeIndeling art "3" voor Forumfeiten omdat "in welk arrondissement een plaats ligt"
 
 /-- Art. 8:7 lid 1 en 2: bij decentrale organen telt de zetel. Bij andere organen telt de woonplaats van de indiener, en
 de zetel alleen als hij geen woonplaats in Nederland heeft. -/
 @[artikel "8:7" 1, artikel "8:7" 2]
 def art8_7_rechtbank (f : Forumfeiten) : Rechtbank := if f.decentraal then f.zetel else f.woonplaats.getD f.zetel
+
+/-- Art. 8:7 met art. 3–13 Wet op de rechterlijke indeling: de bevoegde rechtbank, van gemeente tot gemeente. `none`: een van de gemeenten komt daar
+niet voor. -/
+@[artikel "8:7" 1, artikel "8:7" 2]
+def art8_7_vanGemeenten (decentraal : Bool) (zetel : Gemeente) (woonplaats : Option Gemeente) : Option Rechtbank :=
+  match zetel.arrondissement, woonplaats with
+  | some z, none => some (art8_7_rechtbank ⟨decentraal, z, none⟩)
+  | some z, some w => w.arrondissement.map fun a => art8_7_rechtbank ⟨decentraal, z, some a⟩
+  | none, _ => none
+
+/-- Een inwoner van Nissewaard gaat tegen een besluit van de eigen gemeente en van een minister naar de rechtbank Rotterdam; tegen een besluit van de gemeente
+Middelburg naar Zeeland-West-Brabant. -/
+example : art8_7_vanGemeenten true ⟨"Nissewaard", .zuidHolland⟩ (some ⟨"Nissewaard", .zuidHolland⟩) = some .rotterdam ∧
+    art8_7_vanGemeenten false ⟨"'s-Gravenhage", .zuidHolland⟩ (some ⟨"Nissewaard", .zuidHolland⟩) = some .rotterdam ∧
+    art8_7_vanGemeenten true ⟨"Middelburg", .zeeland⟩ (some ⟨"Nissewaard", .zuidHolland⟩) = some .zeelandWestBrabant := by decide +kernel
 
 /-- Bij een gemeente maakt het niet uit waar de indiener woont. -/
 theorem art8_7_decentraal (f : Forumfeiten) (h : f.decentraal = true) (w : Option Arrondissement) :

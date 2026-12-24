@@ -19,6 +19,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04.Inrichting
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04.Taken
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04a.Eom
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H05.OpleidingEnSlot
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ambtsmisdrijf
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Delegatie
 
 /-! # Wet op de rechterlijke organisatie -/

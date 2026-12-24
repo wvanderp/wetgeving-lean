@@ -1,6 +1,8 @@
 import Wetgeving.Rijk.Grondwet.H02.Ministers
 import Wetgeving.Rijk.Grondwet.H04.Colleges
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.HogeRaad
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Klachten
 
 /-!
 # Grondwet, hoofdstuk 6 (art. 112–122): rechtspraak
@@ -135,9 +137,31 @@ def art116_lid3_samenstellingGeldig (leden buitenstaanders : Nat) (bepaaldBij : 
 /-- Een jury zonder rechter kan dus niet, een kamer met twee deskundige leden naast een rechter wel. -/
 example : art116_lid3_samenstellingGeldig 0 12 .wet = false ∧ art116_lid3_samenstellingGeldig 1 2 .wet = true := by decide
 
-vereist WetOpDeRechterlijkeOrganisatie art "2" voor art116_lid1_aanwijzing omdat "rechtbanken, gerechtshoven en Hoge Raad"
-vereist WetOpDeRechterlijkeOrganisatie voor art116_lid2_inrichting omdat "inrichting en bevoegdheid"
-vereist WetOpDeRechterlijkeOrganisatie art "13a" voor art116_lid4_toezicht omdat "klachten over rechters"
+/-- Art. 116 lid 1: de gerechten die de wet aanwijst (art. 2 Wet op de rechterlijke organisatie). -/
+@[artikel "116" 1]
+def art116_lid1_gerechten : List WetOpDeRechterlijkeOrganisatie.Gerecht := [.rechtbank, .gerechtshof, .hogeRaad]
+
+/-- **Geen kamer zonder rechter.** Elke kamer uit de Wet op de rechterlijke organisatie voldoet aan art. 116 lid 3, ook de pachtkamer, waar twee deskundige leden
+naast één rechter zitten: "mede" vraagt geen meerderheid van rechters. -/
+@[artikel "116" 2, artikel "116" 3]
+theorem art116_lid3_alleKamers (k : WetOpDeRechterlijkeOrganisatie.Kamer) :
+    art116_lid3_samenstellingGeldig k.samenstelling.rechters k.samenstelling.anderen .wet = true := by
+  have h := (WetOpDeRechterlijkeOrganisatie.kamer_oneven k).1
+  simp only [art116_lid3_samenstellingGeldig, bijDeWet, Bool.or_true, Bool.and_true, decide_eq_true_eq]
+  omega
+
+/-- **Klachten over rechters voldoen aan art. 116 lid 4**: de Hoge Raad oordeelt, en al zijn leden zijn met rechtspraak belast. De procureur-generaal vordert
+alleen (art. 13a Wet op de rechterlijke organisatie); hij is dat niet en zou zelf dus niet mogen oordelen. -/
+@[artikel "116" 4]
+theorem art116_lid4_klachten (b : WetOpDeRechterlijkeOrganisatie.Beklaagde) (a : WetOpDeRechterlijkeOrganisatie.Ambt)
+    (h : a.gerecht = some .hogeRaad) :
+    art116_lid4_toezichthouderGeldig a.metRechtspraakBelast = true ∧
+    art116_lid4_toezichthouderGeldig b.vorderaar.metRechtspraakBelast = false := by
+  refine ⟨?_, ?_⟩
+  · simpa [art116_lid4_toezichthouderGeldig, h] using (WetOpDeRechterlijkeOrganisatie.gerecht_iff_rechtspraak a).symm
+  · rcases b with g | z
+    · rfl
+    · cases z <;> rfl
 
 /-- Art. 118 lid 2: cassatie "in de gevallen en binnen de grenzen bij de wet bepaald [...] wegens schending van het recht". De
 feiten komen niet meer aan de orde. -/
@@ -145,8 +169,16 @@ feiten komen niet meer aan de orde. -/
 def art118_lid2_cassatie (gevalBepaaldBij : Grondslag) (wegensSchendingVanRecht : Bool) : Bool :=
   bijDeWet gevalBepaaldBij && wegensSchendingVanRecht
 
-vereist WetOpDeRechterlijkeOrganisatie art "78" voor art118_lid2_cassatie omdat "wanneer cassatie openstaat"
-vereist WetOpDeRechterlijkeOrganisatie art "79" voor art118_lid2_cassatie omdat "cassatiegronden"
+/-- Is een cassatieklacht een klacht over "schending van het recht"? Gelezen: ja, ook een vormverzuim; alleen een klacht over de feiten niet. De Wet op de
+rechterlijke organisatie noemt vormverzuim en rechtsschending naast elkaar (art. 79 lid 1). -/
+@[artikel "118" 2]
+def isRechtsklacht (k : WetOpDeRechterlijkeOrganisatie.Cassatieklacht) : Bool := k != .feiten
+
+/-- **De wet blijft binnen de Grondwet**: elke cassatiegrond van art. 79 en 80 Wet op de rechterlijke organisatie is een rechtsklacht, in de gevallen die art. 78 opent. -/
+@[artikel "118" 2]
+theorem art118_cassatiegronden (k : WetOpDeRechterlijkeOrganisatie.Cassatieklacht) (z : WetOpDeRechterlijkeOrganisatie.Cassatiezaak) (b : Bool)
+    (h : k.grond z b = true) : art118_lid2_cassatie .wet (isRechtsklacht k) = true := by
+  cases k <;> first | rfl | (rw [WetOpDeRechterlijkeOrganisatie.feiten_nooit] at h; exact absurd h (by decide))
 
 /-- Art. 118 lid 3: "Bij de wet kunnen aan de Hoge Raad ook andere taken worden opgedragen." -/
 @[artikel "118" 3]
@@ -154,12 +186,9 @@ def art118_lid3_andereTaken : Opdracht := ⟨.wetZelf, false⟩
 
 /-! ## Art. 119: ambtsmisdrijven -/
 
-/-- Wie voor de Hoge Raad terechtstaat. -/
+/-- Wie voor de Hoge Raad terechtstaat (ook art. 76 Wet op de rechterlijke organisatie). -/
 @[artikel "119"]
-inductive Ambtsdrager where
-  | lidStatenGeneraal | minister | staatssecretaris
-  | ander
-  deriving DecidableEq, Repr
+abbrev Ambtsdrager := WetOpDeRechterlijkeOrganisatie.Ambtsdrager
 
 /-- Een verdenking. -/
 @[artikel "119"]
@@ -192,7 +221,12 @@ def art119_opdracht : Opdrachtgever → Bool
   | _ => false
 
 vereist WetMinisterieleVerantwoordelijkheid art "4" voor art119_opdracht omdat "de opdracht tot vervolging"
-vereist WetOpDeRechterlijkeOrganisatie art "76" voor art119_voorHogeRaad omdat "de Hoge Raad als enige rechter"
+/-- **De wet gaat verder dan de Grondwet.** Wat volgens art. 119 voor de Hoge Raad komt, komt er ook volgens art. 76 Wet op de rechterlijke organisatie; die wet
+brengt er ook ambtsovertredingen en gewone feiten onder een verzwarende omstandigheid onder. -/
+@[artikel "119"]
+theorem art119_wetRuimer (v : Verdenking) (h : art119_voorHogeRaad v = true) :
+    WetOpDeRechterlijkeOrganisatie.art76_bevoegd v.betrekking v.ambtsmisdrijf false = true := by
+  simpa [art119_voorHogeRaad, WetOpDeRechterlijkeOrganisatie.art76_bevoegd] using h
 
 /-! ## Art. 121 en 122: openbaarheid, gratie en amnestie -/
 
@@ -217,7 +251,20 @@ theorem art121_uitspraakAltijdOpenbaar (r : Rechtsgang) (h : art121_nageleefd r 
   simp only [art121_nageleefd, Bool.and_eq_true] at h
   exact h.2
 
-vereist WetOpDeRechterlijkeOrganisatie art "4" voor art121_nageleefd omdat "openbaarheid van zittingen"
+/-- Een zitting volgens art. 4 Wet op de rechterlijke organisatie, bezien door de Grondwet. De gewichtige redenen van lid 2 zijn een geval "bij de wet bepaald". -/
+@[artikel "121"]
+def rechtsgangVan (z : WetOpDeRechterlijkeOrganisatie.Zitting) (gemotiveerd uitspraakOpenbaar : Bool) : Rechtsgang :=
+  { terechtzittingOpenbaar := z.deuren == .openbaar, vonnisGemotiveerd := gemotiveerd, uitspraakOpenbaar := uitspraakOpenbaar
+    uitzonderingBepaaldBij := if z.wetBepaaltAnders || z.gewichtigeRedenen then .wet else .geen }
+
+/-- **Wie art. 4 en 5 Wet op de rechterlijke organisatie volgt, volgt ook de Grondwet.** -/
+@[artikel "121"]
+theorem art121_volgtUitWet (z : WetOpDeRechterlijkeOrganisatie.Zitting) (h : z.nietig = false) :
+    art121_nageleefd (rechtsgangVan z true true) = true := by
+  rcases z with ⟨d, w, g, f, r⟩
+  cases d <;> cases w <;> cases g <;>
+    simp_all [WetOpDeRechterlijkeOrganisatie.Zitting.nietig, WetOpDeRechterlijkeOrganisatie.Zitting.deurenToegestaan, rechtsgangVan,
+      art121_nageleefd, bijDeWet]
 
 /-- Een gratieverlening. -/
 @[artikel "122" 1]

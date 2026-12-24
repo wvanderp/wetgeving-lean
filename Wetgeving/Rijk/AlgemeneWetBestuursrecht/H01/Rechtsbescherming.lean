@@ -1,4 +1,4 @@
-import Basis.Verwijzing
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 
 /-!
 # Awb, art. 1:4 en 1:5: bestuursrechter, bezwaar en beroep
@@ -30,8 +30,8 @@ def art1_4_lid3_bestuursrechter : Art1_4_Procesrecht → Bool
 /-- Een orgaan dat misschien bestuursrechter is. -/
 @[artikel "1:4"]
 inductive Art1_4_Orgaan where
-  /-- Een tot de rechterlijke macht behorend gerecht: rechtbank, gerechtshof of Hoge Raad. -/
-  | rechterlijkeMacht (past : Art1_4_Procesrecht)
+  /-- Een tot de rechterlijke macht behorend gerecht (art. 2 Wet op de rechterlijke organisatie). -/
+  | rechterlijkeMacht (gerecht : WetOpDeRechterlijkeOrganisatie.Gerecht) (past : Art1_4_Procesrecht)
   /-- Een ander orgaan, zoals de Afdeling bestuursrechtspraak van de Raad van State. -/
   | ander (onafhankelijk bijWetIngesteld metBestuursrechtspraakBelast : Bool)
   deriving DecidableEq, Repr
@@ -39,7 +39,7 @@ inductive Art1_4_Orgaan where
 /-- Art. 1:4 lid 1 en 3. Lid 3 is gelezen als de volledige maatstaf voor gerechten van de rechterlijke macht. -/
 @[artikel "1:4" 1, artikel "1:4" 3]
 def art1_4_bestuursrechter : Art1_4_Orgaan → Bool
-  | .rechterlijkeMacht p => art1_4_lid3_bestuursrechter p
+  | .rechterlijkeMacht _ p => art1_4_lid3_bestuursrechter p
   | .ander onafhankelijk bijWet belast => onafhankelijk && bijWet && belast
 
 /-- Art. 1:4 lid 2: een bestuursrechter die in hoger beroep oordeelt. -/
@@ -47,14 +47,13 @@ def art1_4_bestuursrechter : Art1_4_Orgaan → Bool
 def art1_4_lid2_hogerberoepsrechter (o : Art1_4_Orgaan) (oordeeltInHogerBeroep : Bool) : Bool :=
   art1_4_bestuursrechter o && oordeeltInHogerBeroep
 
-vereist WetOpDeRechterlijkeOrganisatie art "2" voor Art1_4_Orgaan omdat "lid 3: de gerechten van de rechterlijke macht"
 vereist WetAdministratiefrechtelijkeHandhavingVerkeersvoorschriften voor art1_4_lid3_bestuursrechter
   omdat "lid 3: van toepassing, behalve hoofdstuk VIII"
 
 /-- De kantonrechter is bestuursrechter bij een beroep tegen een verkeersboete (hoofdstuk V Wahv), maar niet als het
 over de inning gaat (hoofdstuk VIII). -/
-example : art1_4_bestuursrechter (.rechterlijkeMacht (.wahv 5)) = true ∧
-    art1_4_bestuursrechter (.rechterlijkeMacht (.wahv 8)) = false := by decide
+example : art1_4_bestuursrechter (.rechterlijkeMacht .rechtbank (.wahv 5)) = true ∧
+    art1_4_bestuursrechter (.rechterlijkeMacht .rechtbank (.wahv 8)) = false := by decide
 
 /-- Waar iemand voorziening tegen een besluit vraagt. `O` zijn de bestuursorganen. -/
 @[artikel "1:5"]

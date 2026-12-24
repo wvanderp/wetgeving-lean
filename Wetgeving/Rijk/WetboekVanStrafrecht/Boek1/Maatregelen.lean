@@ -5,6 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Slachtoffer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Beschikkingen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IIA: maatregelen (art. 36b–38z)
@@ -298,7 +299,15 @@ def GegevensWeigeraar.gebruikToegestaan (g : GegevensWeigeraar) : Bool :=
   g.misdrijfTegenLichaam && g.weigertElkOnderzoek && g.lastOfficier && g.machtigingPenitentiaireKamer &&
     g.verdachteGehoord && g.onherroepelijk
 
-vereist WetOpDeRechterlijkeOrganisatie art "67" voor GegevensWeigeraar.gebruikToegestaan omdat "lid 7: de penitentiaire kamer"
+/-- Art. 37a lid 7: "de penitentiaire kamer van het gerechtshof Arnhem-Leeuwarden". Art. 67 Wet op de rechterlijke organisatie geeft deze taak aan een
+kamer zonder naam. `voorzitterVoegtToe`: de voorzitter voegt twee deskundige leden toe. -/
+@[artikel "37a" 7]
+def art37a_lid7_kamer (voorzitterVoegtToe : Bool) : WetOpDeRechterlijkeOrganisatie.Kamer :=
+  WetOpDeRechterlijkeOrganisatie.Tenuitvoerleggingstaak.lastMedischeGegevens.kamer voorzitterVoegtToe
+
+/-- **Eén hof beslist voor het hele land over medische gegevens van een weigerende verdachte.** Of er deskundigen meebeslissen, bepaalt de voorzitter. -/
+theorem art37a_lid7_eenHof (v : Bool) : (art37a_lid7_kamer v).alleenHof = some .arnhemLeeuwarden ∧
+    ((art37a_lid7_kamer v).samenstelling.anderen = if v then 2 else 0) := by cases v <;> decide
 
 /-- Art. 37a lid 8: het beroep van het openbaar ministerie tegen een afwijzing. Art. 446 Wetboek van Strafvordering geldt; de penitentiaire kamer
 is een kamer van het gerechtshof, dus beslist zij in hoogste feitelijke aanleg. -/

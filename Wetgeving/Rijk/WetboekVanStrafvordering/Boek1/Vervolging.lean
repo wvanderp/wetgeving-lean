@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Gerechten
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 
 /-!
@@ -198,10 +199,8 @@ def art6_lid2_blijftBevoegd (l : List Deelnemer) : Option Rechtbank :=
 
 /-! ## Art. 7–10: wie vervolgt -/
 
-/-- Het gerecht dat van een feit kennisneemt. -/
-inductive Gerecht where
-  | rechtbank | gerechtshof | hogeRaad
-  deriving DecidableEq, Repr
+/-- Het gerecht dat van een feit kennisneemt (art. 2 Wet op de rechterlijke organisatie). -/
+abbrev Gerecht := WetOpDeRechterlijkeOrganisatie.Gerecht
 
 /-- De onderdelen van het openbaar ministerie die vervolgen (art. 7 en 9). -/
 @[artikel "7", artikel "9"]

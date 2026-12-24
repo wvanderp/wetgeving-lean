@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.WetEconomischeDelicten.H02.Straffen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Kantonrechter
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
 
 /-!
 # Wet op de economische delicten, titel VII–IX: de berechting
@@ -47,8 +48,16 @@ def art39_kamerBevoegd (t : Tenlastelegging) : Kamer → Bool
   | .economisch => decide (0 < t.economischeDelicten) && (t.andereFeiten == 0 || t.samenhang)
   | .andere => decide (0 < t.andereFeiten) && (t.economischeDelicten == 0 || t.samenhang)
 
-vereist WetOpDeRechterlijkeOrganisatie art "52" voor art39_kamerBevoegd
-  omdat "de economische kamers van de rechtbank"
+/-- Welke kamers van art. 6–71 Wet op de rechterlijke organisatie economische kamers zijn: die van art. 52 (rechtbank) en 64 (gerechtshof), enkelvoudig en
+meervoudig. -/
+@[artikel "38" 1, artikel "39", artikel "52"]
+def Kamer.van : WetOpDeRechterlijkeOrganisatie.Kamer → Kamer
+  | .economisch _ _ => .economisch
+  | _ => .andere
+
+/-- Een zuiver economische zaak kan dus niet naar de gewone politierechter; die van art. 52 doet haar. -/
+example : art39_kamerBevoegd ⟨1, 0, false⟩ (Kamer.van .politierechter) = false ∧
+    art39_kamerBevoegd ⟨1, 0, false⟩ (Kamer.van (.economisch .rechtbank false)) = true := by decide
 
 /-- Zijn economische en andere feiten zonder samenhang ten laste gelegd, dan kan geen kamer alles behandelen. -/
 theorem art39_zonderSamenhang (e a : Nat) (he : 0 < e) (ha : 0 < a) (k : Kamer) :
@@ -147,8 +156,14 @@ de rechtbank. -/
 @[artikel "52"]
 def art52_economischeKamerHof (vonnisVan : Kamer) : Bool := vonnisVan == .economisch
 
-vereist WetOpDeRechterlijkeOrganisatie art "64" voor art52_economischeKamerHof
-  omdat "de economische kamers van de gerechtshoven"
+/-- **De twee wetten sluiten op elkaar aan**: een zaak van een kamer van de rechtbank komt volgens art. 64 Wet op de rechterlijke organisatie bij een economische
+kamer van het hof precies als art. 52 dat zegt. -/
+theorem art52_overeen (k h : WetOpDeRechterlijkeOrganisatie.Kamer) (m : Bool) (hh : k.beroepskamer m = some h) :
+    Kamer.van h = .economisch ↔ art52_economischeKamerHof (Kamer.van k) = true := by
+  cases k <;> simp only [WetOpDeRechterlijkeOrganisatie.Kamer.beroepskamer, Option.some.injEq, reduceCtorEq] at hh
+  case economisch g b => cases g <;> simp at hh; subst hh; simp [Kamer.van, art52_economischeKamerHof]
+  case douane g b => cases g <;> simp at hh; subst hh; simp [Kamer.van, art52_economischeKamerHof]
+  all_goals subst hh; simp [Kamer.van, art52_economischeKamerHof]
 
 /-- Een economisch delict dat volgens art. 39 lid 2 door een andere kamer is berecht, gaat in hoger beroep dus
 niet naar de economische kamer van het hof. -/
