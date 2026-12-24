@@ -18,9 +18,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Naam
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Naamgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Nietigverklaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Omgang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.OuderlijkGezag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.RechtenEchtgenoten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen

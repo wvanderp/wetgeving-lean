@@ -173,6 +173,7 @@ import Wetgeving.Rijk.WetOpHetPrimairOnderwijs.Regeling
 import Wetgeving.Rijk.WetOpenOverheid.Regeling
 import Wetgeving.Rijk.WetOpenbareLichamenBES.Regeling
 import Wetgeving.Rijk.WetOpenbareManifestaties.Regeling
+import Wetgeving.Rijk.WetOpnemingBuitenlandseKinderenTerAdoptie.Regeling
 import Wetgeving.Rijk.WetOverdrachtTenuitvoerleggingStrafvonnissen.Regeling
 import Wetgeving.Rijk.WetParlementaireEnquete2008.Regeling
 import Wetgeving.Rijk.WetPolitiegegevens.Regeling
