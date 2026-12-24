@@ -1,0 +1,12 @@
+import Basis.Regeling
+
+/-! # Algemene douanewet -/
+
+namespace Wetgeving.AlgemeneDouanewet
+
+def regeling : Regelingsgegevens where
+  naam := "Algemene douanewet"
+  soort := .wet
+  id := some "BWBR0023746"
+
+end Wetgeving.AlgemeneDouanewet
