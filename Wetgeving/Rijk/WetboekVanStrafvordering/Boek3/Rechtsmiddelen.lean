@@ -6,7 +6,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
 Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 408 leden 1–2 (hoger beroep) en 432
 leden 1–2 (cassatie). Beide artikelen hebben dezelfde opbouw. Of tegen een uitspraak een gewoon
-rechtsmiddel openstaat (art. 404, 427), is een feit van de uitspraak.
+rechtsmiddel openstaat, staat in `Boek3.HogerBeroep` (art. 404) en `Boek3.Cassatie` (art. 427); hier is het een feit.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -34,7 +34,7 @@ structure Einduitspraak where
 
 /-- Art. 408 leden 1–2 en 432 leden 1–2: de laatste dag van de termijn van veertien dagen, met de
 correctie van de Algemene termijnenwet. `none`: de termijn loopt nog niet. -/
-@[artikel "408", artikel "432"]
+@[artikel "408" 1, artikel "408" 2, artikel "432" 1, artikel "432" 2]
 def art408_432_laatsteDag (u : Einduitspraak) : Option Dag :=
   (if u.termijnVanafUitspraak then some u.datum else u.bekendGebleken).map
     (fun d => AlgemeneTermijnenwet.verschuif (d + 14))
