@@ -142,6 +142,7 @@ inductive Gezagsgebeurtenis where
   deriving DecidableEq, Repr
 
 /-- De twee redenen waarom een Koning het gezag zelf niet uitoefent: (buiten staat, neergelegd). -/
+@[artikel "35" 3, artikel "36"]
 def gezagsstand (gebeurtenissen : List Gezagsgebeurtenis) : Bool × Bool :=
   gebeurtenissen.foldl (fun s g => match g with
     | .buitenStaatVerklaard => (true, s.2)

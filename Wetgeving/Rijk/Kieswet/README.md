@@ -50,5 +50,5 @@ De regels voor raden met minder dan negentien zetels en de toewijzing aan kandid
 - Wat het Kiesbesluit, de Kiesregeling en andere lagere regels bepalen, zoals het aantal leden van een stembureau, de beslistermijnen bij registratie en de modellen.
 - Werkinstructies: inrichting van het stemlokaal, stembussen, verzegeling, vervoer, processen-verbaal, openbaarmaking, bewaren en vernietigen (een groot deel van hoofdstuk N, Na, O en P § 1).
 - De rechtsgang bij het Gemeenschappelijk Hof (art. Ya 40–Ya 46), de digitale zittingen van hoofdstuk Pa en de aanwijzingen van art. Z 11c.
-- De vereisten voor het lidmaatschap en de onverenigbare betrekkingen: die staan in de Grondwet, Provinciewet, Waterschapswet en Gemeentewet. Hun uitkomst is hier invoer.
+- De vereisten voor het lidmaatschap en de onverenigbare betrekkingen: die staan in de Grondwet, Provinciewet, Waterschapswet en Gemeentewet. Hun uitkomst is hier invoer. Alleen art. Y 4 rekent met de Grondwet zelf (`art56_kanLidZijn`).
 - `lake exe wetgeving dekking Kieswet` geeft de stand per artikel. Een artikel telt daar mee zodra een deel ervan in Lean staat.

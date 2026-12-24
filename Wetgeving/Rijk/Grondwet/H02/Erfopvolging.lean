@@ -353,7 +353,7 @@ theorem art25_eigenNakomelingEerst (f : List Telg) (k : Pad) (t : Telg) (ht : t 
     · exact voor_refl _
     · exact geordend.1 w hw
 
-/-- Art. 26: een dood geboren kind "wordt geacht nooit te hebben bestaan": met en zonder dat kind is de volgorde gelijk. -/
+/-- Art. 26: een dood geboren kind wordt "geacht nooit te hebben bestaan": met en zonder dat kind is de volgorde gelijk. -/
 theorem art26_doodGeboren (f g : List Telg) (t : Telg) (k : Pad) (h : t.status = .doodGeboren)
     (hw : t.takUitgesloten = false) : opvolgingslijst (f ++ t :: g) k = opvolgingslijst (f ++ g) k := by
   have hv : ∀ p, takVrij (f ++ t :: g) p = takVrij (f ++ g) p := by

@@ -7,7 +7,7 @@ Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), g
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 De Grondwet geeft per onderwerp aan of de formele wetgever het zelf moet doen, of het mag overlaten (delegeren).
-Zij gebruikt daarvoor vaste woorden. `Samenhang/Delegatie.lean` geeft het overzicht van alle bepalingen.
+Zij gebruikt daarvoor vaste woorden. `Samenhang/Delegatie.lean` zet een reeks opdrachten naast elkaar.
 -/
 
 namespace Wetgeving.Grondwet
