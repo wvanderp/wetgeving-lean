@@ -3,12 +3,26 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Awb, hoofdstuk 7: horen, beslistermijn en kosten in bezwaar
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 7:2 lid 1, 7:3, 7:10 lid 1 en 3 en 7:15
-lid 2 en 3.
+Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 7:1a lid 2, 7:2 lid 1, 7:3, 7:10 lid 1 en 3
+en 7:15 lid 2 en 3.
 <https://wetten.overheid.nl/BWBR0005537/2024-02-09>
 -/
 
 namespace Wetgeving.Awb
+
+/-- Een bezwaarschrift, voor zover het telt bij een verzoek om rechtstreeks beroep (art. 7:1a). -/
+@[artikel "7:1a" 2]
+structure Art7_1a_Bezwaarschrift where
+  /-- Lid 1: het vraagt om in te stemmen met rechtstreeks beroep bij de bestuursrechter. -/
+  verzoekRechtstreeksBeroep : Bool
+  kennelijkNietOntvankelijk : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:1a lid 2: het verzoek wordt in ieder geval afgewezen als een ander bezwaarschrift tegen het besluit zo'n
+verzoek niet bevat, tenzij dat andere bezwaarschrift kennelijk niet-ontvankelijk is. -/
+@[artikel "7:1a" 2]
+def art7_1a_lid2_afwijzen (andereBezwaarschriften : List Art7_1a_Bezwaarschrift) : Bool :=
+  andereBezwaarschriften.any fun b => !b.verzoekRechtstreeksBeroep && !b.kennelijkNietOntvankelijk
 
 /-- Art. 7:3: gronden om van horen af te zien. -/
 @[artikel "7:3"]

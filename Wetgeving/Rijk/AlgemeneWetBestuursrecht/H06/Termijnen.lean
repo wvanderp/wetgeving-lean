@@ -6,7 +6,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005537/2024-02-09>
 
-Van art. 6:8 staat alleen de hoofdregel van lid 1 erin, van art. 6:10 lid 1 en van art. 6:15 lid 3.
+Van art. 6:8 staan lid 1 en 4 erin, van art. 6:10 lid 1 en van art. 6:15 lid 3.
 -/
 
 namespace Wetgeving.Awb
@@ -20,6 +20,12 @@ bekendmaking. -/
 @[artikel "6:7", artikel "6:8" 1]
 def art6_8_laatsteDag (beginpunt : Dag) : Option Dag :=
   AlgemeneTermijnenwet.einddag beginpunt art6_7_termijn
+
+/-- Art. 6:8 lid 1 en 4: het beginpunt voor `art6_8_laatsteDag` bij beroep. Dat is de bekendmaking, maar de
+terinzagelegging als het besluit tot belanghebbenden is gericht en met afdeling 3.4 is voorbereid. -/
+@[artikel "6:8" 1, artikel "6:8" 4]
+def art6_8_beginpuntBeroep (gerichtTotBelanghebbenden afdeling3_4 : Bool) (bekendgemaakt terInzage : Dag) : Dag :=
+  if gerichtTotBelanghebbenden && afdeling3_4 then terInzage else bekendgemaakt
 
 /-- Hoe en wanneer een bezwaar- of beroepschrift is ingediend. -/
 @[artikel "6:9"]

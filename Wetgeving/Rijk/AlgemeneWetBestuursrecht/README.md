@@ -20,6 +20,15 @@ BWBR0005537, [brontekst](https://wetten.overheid.nl/BWBR0005537/2024-02-09).
   - Kennisgeving op dezelfde dag als de terinzagelegging is nog "voorafgaand" (art. 3:12 lid 1).
   - Bij intrekking gelden de twaalf weken ook zonder aanvraag (art. 3:18 lid 3 onder a), en de vier weken zonder zienswijzen bij elk besluit (lid 4). Een andere lezing beperkt beide tot besluiten op aanvraag, omdat lid 1 alleen daarover gaat.
   - Afdeling 4.1.1 (art. 3:10 lid 3) is nog niet uitgewerkt, op een deel van art. 4:5 na; hier staat alleen wanneer zij geldt.
+- [H03/SamenhangendeBesluiten.lean](H03/SamenhangendeBesluiten.lean): afdeling 3.4a (art. 3:19, informatie) en afdeling 3.5 (art. 3:20–3:29, coördinatie). `afdeling3_5_geldt` zegt of een besluit gecoördineerd wordt voorbereid, `art3_24_uitersteDag` en `art3_25_h_uitersteDag` wanneer er moet zijn beslist, `art3_29_beroep` waar beroep openstaat. Gekozen lezingen:
+  - "Bevordert" in art. 3:19 lid 1 is streng gelezen: de aanvrager moet de kennisgeving hebben gekregen. Volgens een ruimere lezing is een redelijke inspanning genoeg.
+  - Een te late aanvraag die buiten de coördinatie valt (art. 3:23 lid 3), is niet de "laatste aanvraag" van art. 3:24.
+  - Bepaalt het coördinerend bestuursorgaan geen beslistermijn, dan geldt voor alle besluiten de langste (art. 3:25 lid 1 onder h). Volgens een andere lezing houdt elk besluit dan zijn eigen termijn.
+  - Art. 3:25 lid 1 onder i werkt alleen voor besluiten die tot belanghebbenden zijn gericht, omdat art. 6:8 lid 4 daarover gaat. Dit maakt alleen verschil als bekendmaking en terinzagelegging niet op één dag vallen.
+  - "Gelijktijdig" in art. 3:26 lid 2 en 3:27 lid 3 is: op dezelfde dag.
+  - Wie bij één van de besluiten belanghebbende is, kan tegen het geheel in beroep (art. 3:28). Een engere lezing beperkt het beroep tot het eigen onderdeel.
+  - Art. 3:44, 7:12 lid 3, 7:26 lid 4 en 8:4 lid 1 onder e zijn nog niet uitgewerkt; de module noemt ze alleen.
+- [H06/Indiening.lean](H06/Indiening.lean) (art. 6:4) en [H08/Verwijzing.lean](H08/Verwijzing.lean) (art. 8:13 lid 2 en 3), omdat art. 3:27 en 3:29 ervan afwijken of ze van overeenkomstige toepassing verklaren. Om dezelfde reden staan art. 6:8 lid 4 en 7:1a lid 2 in [H06/Termijnen.lean](H06/Termijnen.lean) en [H07/Bezwaar.lean](H07/Bezwaar.lean).
 - [H03/Bekendmaking.lean](H03/Bekendmaking.lean): art. 3:40–3:42, met de [Bekendmakingswet](../Bekendmakingswet/README.md). `art3_40_werktOp lichaam adressering bekendmaking tijdstip dag` is het koppelpunt voor elk aanwijzings- of gebiedsbesluit.
 - [H04/Dwangsom.lean](H04/Dwangsom.lean): art. 4:17, 4:18 en 4:20. Geef `AlgemeneTermijnenwet.verschuif` mee als `corrigeerEinddag` om de termijnen op de echte kalender te rekenen.
 - [H05/Toezicht.lean](H05/Toezicht.lean): art. 5:11–5:20. `art5_11_toezichthouder` (lid 1 is `.bijWettelijkVoorschrift`, lid 2 `.krachtensWettelijkVoorschrift werkt`), `art5_15_magBetreden`, `art5_16a_voldaan` (met de [Wet op de identificatieplicht](../WetOpDeIdentificatieplicht/README.md)). Art. 5:12 lid 3 gebruikt de [Regeling model legitimatiebewijs](../RegelingModelLegitimatiebewijsAwb/README.md).
