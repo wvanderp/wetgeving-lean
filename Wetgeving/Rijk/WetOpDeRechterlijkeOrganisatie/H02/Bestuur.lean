@@ -2,6 +2,7 @@ import Basis.Kalender
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Stemming
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Mandaat
+import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.H02.VerklaringOmtrentGedrag
 
 /-!
 # Wet op de rechterlijke organisatie, art. 14–25 en 27–28: medewerkers, bestuur en vergadering van een gerecht
@@ -108,8 +109,8 @@ structure Bestuursbenoeming where
   begin_ : Dag
   /-- `true`: de tweede benoeming, in hetzelfde gerecht. -/
   herbenoeming : Bool
-  /-- De dag van afgifte van de verklaring omtrent het gedrag. -/
-  verklaringOmtrentGedrag : Option Dag
+  /-- De verklaring omtrent het gedrag (art. 28 Wet justitiële en strafvorderlijke gegevens) met de dag van afgifte. -/
+  verklaringOmtrentGedrag : Option (WetJustitieleEnStrafvorderlijkeGegevens.Verklaring × Dag)
   deriving DecidableEq, Repr
 
 /-- Art. 15 lid 4 en 84 lid 3: zes jaar, en bij herbenoeming drie; hier de dag waarop de periode voorbij is. -/
@@ -120,7 +121,7 @@ def Bestuursbenoeming.einde (b : Bestuursbenoeming) : Dag := Kalender.jarenLater
 @[artikel "15" 4, artikel "15" 5, artikel "84" 3]
 def Bestuursbenoeming.geldig (b : Bestuursbenoeming) : Bool :=
   b.koninklijkBesluit && b.voordrachtMinister &&
-    b.verklaringOmtrentGedrag.any fun d => decide (d ≤ b.begin_) && decide (b.begin_ ≤ Kalender.maandenLater d 3)
+    b.verklaringOmtrentGedrag.any fun (v, d) => WetJustitieleEnStrafvorderlijkeGegevens.art28_vog v && decide (d ≤ b.begin_) && decide (b.begin_ ≤ Kalender.maandenLater d 3)
 
 /-- **Na negen jaar is het voorbij**: benoemd op 1 januari 2015 en herbenoemd, dan eindigt het lidmaatschap op 1 januari 2024. Bij een ander gerecht
 kan een bestuurslid opnieuw beginnen. -/
@@ -133,7 +134,6 @@ minister niet. -/
 def art15_lid5_aanbevelingInOrde (bestuurGehoord zienswijzeOndernemingsraadGemeld : Bool) : Bool :=
   bestuurGehoord && zienswijzeOndernemingsraadGemeld
 
-vereist WetJustitieleEnStrafvorderlijkeGegevens art "28" voor Bestuursbenoeming.geldig omdat "art. 15 lid 5: de verklaring omtrent het gedrag"
 vereist WetOpDeOndernemingsraden voor art15_lid5_aanbevelingInOrde omdat "de zienswijze van de ondernemingsraad"
 
 /-- Art. 15 lid 10, 86 lid 9 en 130 lid 5: kan de Staat met dit bestuurslid een arbeidsovereenkomst sluiten? Art. 3 onder a Ambtenarenwet 2017 verbiedt dat

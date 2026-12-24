@@ -119,8 +119,6 @@ theorem art5_beschikking (b : Beslissing) (v : Samenstelling) (h : b.beschikking
     b.nietig v .nietGemotiveerd = false ∧ b.nietig v .nietOpenbaar = false := by
   rcases h with h | h <;> simp [Beslissing.nietig, Beslissing.onderLid1, h]
 
-vereist AlgemeneWetBestuursrecht art "8:77" voor Beslissing.nietig omdat "de motivering van een uitspraak van de bestuursrechter"
-
 /-- Voor het aantal rechters maakt de soort beslissing niet uit. -/
 theorem art5_aantalAltijd (b : Beslissing) (v : Samenstelling) (h : b.leden.rechters ≠ v.rechters) : b.nietig v .aantalRechters = true := by
   simp [Beslissing.nietig, h]
