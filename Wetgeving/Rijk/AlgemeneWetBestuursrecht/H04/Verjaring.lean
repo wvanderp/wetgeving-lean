@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Geldschulden
 
 /-!
@@ -26,7 +27,15 @@ inductive Stuitingswijze where
   | schriftelijkVoorbehoud
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "3:316" voor Stuitingswijze omdat "art. 4:105 lid 1: daad van rechtsvervolging"
+
+/-- Art. 4:105 lid 1: een daad van rechtsvervolging stuit "overeenkomstig artikel 316, eerste lid, van Boek 3 van het Burgerlijk Wetboek". Van dat artikel telt hier de handeling zelf: een eis of een andere daad in de vereiste vorm. -/
+@[artikel "4:105" 1]
+def art4_105_lid1_stuit (h : BurgerlijkWetboek.Stuitingshandeling) (op : Dag) : Bool := match h with
+  | .eis _ | .rechtsvervolging .. => h.gevolg true op != .geen
+  | _ => false
+
+/-- **Een brief is geen daad van rechtsvervolging.** Een burger stuit met een brief via art. 4:107, een bestuursorgaan alleen met een aanmaning van art. 4:112. -/
+theorem art4_105_brief (s : Bool) (d : Option Dag) (op : Dag) : art4_105_lid1_stuit (.aanmaning s d) op = false := rfl
 
 /-- Wie de schuldeiser is. -/
 inductive Schuldeiser where
@@ -102,12 +111,16 @@ def Verjaringsfeiten.laatsteDag (f : Verjaringsfeiten) : Dag :=
   f.stuitingen.foldl (fun einde (w, d) => if w.beschikbaar f.schuldeiser && decide (d ≤ einde) then f.termijnVanaf d
     else einde) (f.termijnVanaf f.laatsteBetaaldag)
 
-vereist BurgerlijkWetboek art "3:324" voor Verjaringsfeiten
-  omdat "art. 4:110 lid 3: verjaring na toewijzing van een eis"
-
 /-- Art. 4:110 lid 3: na een eis die is toegewezen, geldt niet de termijn van vijf jaar maar die van art. 3:324 BW. -/
 @[artikel "4:110" 3]
 def art4_110_lid3_bwTermijn (stuitingDoorEis toegewezen : Bool) : Bool := stuitingDoorEis && toegewezen
+
+/-- Art. 4:110 lid 3 en art. 3:324 BW: de laatste dag waarop de uitspraak nog ten uitvoer kan worden gelegd. -/
+@[artikel "4:110" 3]
+def art4_110_lid3_laatsteDag (uitspraak : BurgerlijkWetboek.Tenuitvoerlegging) : Dag := uitspraak.laatsteDag
+
+/-- **Een vonnis verlengt vijf jaar tot twintig.** -/
+theorem art4_110_twintigJaar (d : Dag) : art4_110_lid3_laatsteDag { uitspraak := d } = jarenLater d 20 := rfl
 
 @[artikel "4:104" 1]
 def Verjaringsfeiten.verjaard (f : Verjaringsfeiten) (nu : Dag) : Bool := decide (f.laatsteDag < nu)

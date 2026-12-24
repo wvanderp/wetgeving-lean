@@ -46,7 +46,7 @@ inductive Clausule where
   deriving DecidableEq, Repr
 
 /-- Een goed van een van de echtgenoten. -/
-structure Goed where
+structure Huwelijksgoed where
   verkrijging : Verkrijging
   clausule : Clausule := .geen
   /-- Lid 5: zo bijzonder verknocht dat die verknochtheid zich tegen de gemeenschap verzet. -/
@@ -59,7 +59,7 @@ def art1_95_prive (eigenAandeel tegenprestatie : Nat) : Bool := decide (tegenpre
 
 /-- **Art. 1:94 en 1:95: valt dit goed in de gemeenschap?** `voorwaardenOokErfenis`: huwelijkse voorwaarden brengen erfenissen en giften in de gemeenschap (lid 4). -/
 @[artikel "1:94" 1, artikel "1:94" 2, artikel "1:94" 3, artikel "1:94" 4, artikel "1:94" 5, artikel "1:94" 6, artikel "1:95" 1]
-def Goed.inGemeenschap (g : Goed) (voorwaardenOokErfenis : Bool := false) : Bool :=
+def Huwelijksgoed.inGemeenschap (g : Huwelijksgoed) (voorwaardenOokErfenis : Bool := false) : Bool :=
   !g.verknocht && match g.verkrijging with
     | .voorafGezamenlijk | .giftVanEchtgenootUitGemeenschap => true
     | .voorafEigen | .pensioenOfBoek4 | .uitEigenGoed | .naOntbinding => false
@@ -70,7 +70,7 @@ def Goed.inGemeenschap (g : Goed) (voorwaardenOokErfenis : Bool := false) : Bool
       | .geen => voorwaardenOokErfenis
 
 /-- **De uitsluitingsclausule wint van de huwelijkse voorwaarden** (lid 4). -/
-theorem art1_94_lid4_uitsluiting (k v : Bool) : (⟨.erfenisOfGift, .uitsluiting, k⟩ : Goed).inGemeenschap v = false := by
+theorem art1_94_lid4_uitsluiting (k v : Bool) : (⟨.erfenisOfGift, .uitsluiting, k⟩ : Huwelijksgoed).inGemeenschap v = false := by
   cases k <;> rfl
 
 /-- **Precies de helft is niet genoeg**: een huis dat voor de helft met eigen geld is betaald, is van de gemeenschap; één euro meer en het is privé. Andersom levert de bijdrage een vergoeding op. -/
@@ -78,7 +78,7 @@ theorem art1_95_helft (t : Nat) : art1_95_prive t (2 * t) = false ∧ (0 < t →
   simp [art1_95_prive]
 
 /-- Trouwen maakt niemand meer mede-eigenaar van wat de ander al had. -/
-theorem art1_94_voorafEigen (c : Clausule) (k v : Bool) : (⟨.voorafEigen, c, k⟩ : Goed).inGemeenschap v = false := by cases k <;> rfl
+theorem art1_94_voorafEigen (c : Clausule) (k v : Bool) : (⟨.voorafEigen, c, k⟩ : Huwelijksgoed).inGemeenschap v = false := by cases k <;> rfl
 
 /-- Art. 1:95 lid 1 en 2: de vergoeding aan de gemeenschap (goed privé) of aan de echtgenoot (goed gemeenschappelijk), berekend als bij art. 1:87. -/
 @[artikel "1:95" 1, artikel "1:95" 2]
@@ -188,7 +188,7 @@ def art1_97_bestuur (opNaamOfGeerfd dienstbaarAanBedrijf normaleUitoefening : Bo
   else if opNaamOfGeerfd then .tenaamgestelde else .iederVanBeiden
 
 /-- **Mede-eigendom is geen medezeggenschap**: een auto op naam van de een valt in de gemeenschap, maar de ander kan hem niet verkopen. -/
-theorem art1_97_opNaam : (⟨.tijdensTegenBetaling 0 100, .geen, false⟩ : Goed).inGemeenschap = true ∧ art1_97_bestuur true false true = .tenaamgestelde := by
+theorem art1_97_opNaam : (⟨.tijdensTegenBetaling 0 100, .geen, false⟩ : Huwelijksgoed).inGemeenschap = true ∧ art1_97_bestuur true false true = .tenaamgestelde := by
   decide
 
 /-! ## Ontbinding (art. 1:99–1:102) -/

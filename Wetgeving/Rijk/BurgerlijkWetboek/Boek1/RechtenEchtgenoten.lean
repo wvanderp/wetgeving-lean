@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vernietiging
 import Basis.Verwijzing
 import Basis.Kalender
 
@@ -213,9 +214,21 @@ theorem art1_88_alleenPartners (h : Handeling88) (v : Bool) : h.toestemmingNodig
   simp [Handeling88.toestemmingNodig, Relatie.titel6]
 
 /-- Art. 1:89 lid 3, 4 en 5: het recht om te vernietigen overleeft het einde van het huwelijk, de verklaring hoeft niet ook aan de handelende echtgenoot te gaan en wie vernietigt kan ook de vorderingen daaruit
-instellen. De verjaring staat in art. 3:51 en 3:52, die nog niet in Lean staan. -/
+instellen. Hoe hij vernietigt, regelen art. 3:49–3:55 (`art1_89_poging`). -/
 @[artikel "1:89" 3, artikel "1:89" 4, artikel "1:89" 5]
 def art1_89_blijftBestaan (ontstaanVoorEinde : Bool) (_huwelijkVoorbij : Bool) : Bool := ontstaanVoorEinde
+
+/-- De vernietiging van art. 1:89 als poging in de zin van Boek 3: een andere grond (art. 3:52 lid 1 onder d), waarvan de drie jaar beginnen als de echtgenoot kan vernietigen, dus als hij van de handeling weet. -/
+@[artikel "1:89" 1]
+def art1_89_poging (weg : Vernietigingsweg) (bekendMetHandeling : Option Dag) (op : Dag) : Vernietigingspoging := { weg := weg, grond := .andere bekendMetHandeling, op := op }
+
+/-- **Wie drie jaar wacht nadat hij van de borgtocht van zijn echtgenoot hoorde, kan niet meer vernietigen, maar zich nog wel verweren als de bank komt.** -/
+theorem art1_89_naDrieJaar : (art1_89_poging (.verklaring true) (some (Datum.nr ⟨2020, 5, 1⟩)) (Datum.nr ⟨2024, 2, 9⟩)).slaagt = false ∧
+    (art1_89_poging .verweer (some (Datum.nr ⟨2020, 5, 1⟩)) (Datum.nr ⟨2024, 2, 9⟩)).slaagt = true := by decide +kernel
+
+/-- Echtgenoten en geregistreerde partners tellen voor de verlenging van de verjaring (art. 3:321 lid 1 onder a en g) precies zolang titel 6 voor hen geldt: niet na een scheiding van tafel en bed. -/
+@[artikel "3:321" 1]
+def Relatie.verlengtVerjaring (r : Relatie) : Bool := r.titel6
 
 /-! ## Bestuur (art. 1:90–1:92) -/
 

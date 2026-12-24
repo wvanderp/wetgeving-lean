@@ -32,7 +32,7 @@ structure Object where
 
 /-- Art. 3:2 en 3:2a lid 1: "Zaken zijn de voor menselijke beheersing vatbare stoffelijke
 objecten." "Dieren zijn geen zaken." -/
-@[artikel "3:2"]
+@[artikel "3:2", artikel "3:2a" 1]
 def art3_2_zaak (o : Object) : Bool := o.stoffelijk && o.beheersbaar && !o.dier
 
 /-- Art. 3:2a lid 2: de bepalingen over zaken zijn wel op dieren van toepassing (behoudens de

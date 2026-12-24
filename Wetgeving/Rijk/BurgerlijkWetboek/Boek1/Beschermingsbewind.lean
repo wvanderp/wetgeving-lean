@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsmaatregelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 
@@ -180,9 +181,14 @@ theorem art1_441_beleggen : (Bewindshandeling.beschikken true).toestemmingNodig 
 @[artikel "1:441" 5]
 def art1_441_zuiverAanvaarden (toestemmingRechthebbende : Bool) : Bool := toestemmingRechthebbende
 
-/-- Art. 1:442 lid 1: wat de bewindvoerder doet, bindt volgens de regels over volmacht (Boek 3, titel 3, nog niet in Lean); beperkingen van zijn bevoegdheid gelden niet tegen een wederpartij die ze niet kende. Lid 2: de rechthebbende staat in voor de schulden, maar kan goederen onder bewind aanwijzen als die genoeg zijn. -/
+/-- Art. 1:442 lid 1: wat de bewindvoerder doet, bindt volgens de regels over volmacht (Boek 3, titel 3; `art1_442_bindt`); beperkingen van zijn bevoegdheid gelden niet tegen een wederpartij die ze niet kende. Lid 2: de rechthebbende staat in voor de schulden, maar kan goederen onder bewind aanwijzen als die genoeg zijn. -/
 @[artikel "1:442" 1, artikel "1:442" 2]
 def art1_442_overigVermogenVrij (goederenAangewezen voldoendeVerhaal : Bool) : Bool := goederenAangewezen && voldoendeVerhaal
+
+/-- Art. 1:442 lid 1 met art. 3:66 en 3:69–3:71: bindt de handeling van de bewindvoerder de rechthebbende? Overschrijdt hij zijn bevoegdheid, dan helpt dat de rechthebbende niet tegen een wederpartij die de beperking niet kende. -/
+@[artikel "1:442" 1]
+def art1_442_bindt (binnenBevoegdheid wederpartijKendeBeperking : Bool) (bekrachtigd : Option Bekrachtiging := none) : Bool :=
+  Vertegenwoordiging.gebonden { toereikend := binnenBevoegdheid || !wederpartijKendeBeperking, bekrachtigd := bekrachtigd }
 
 /-- Art. 1:443 en 1:456: voor hij procedeert kan de bewindvoerder of mentor zich laten machtigen, door de betrokkene of anders de kantonrechter. Dat hoeft niet; anders dan de voogd (art. 1:349) is hij zonder machtiging ontvankelijk. -/
 @[artikel "1:443", artikel "1:456"]

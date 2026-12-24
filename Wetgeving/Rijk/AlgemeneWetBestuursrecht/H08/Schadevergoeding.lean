@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Basis.Kalender
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Bevoegdheid
 
@@ -152,8 +153,6 @@ structure Schadeverjaring where
   erkend : Option Dag := none
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "3:310" voor Schadeverjaring omdat "de duur en het gewone begin van de termijn"
-
 /-- Art. 8:93: de dag waarna de termijn loopt, of `none` zolang het besluit niet is vernietigd en de onrechtmatigheid
 niet is erkend. Van a en b telt de eerste; "of" laat ook toe dat de laatste telt. -/
 @[artikel "8:93"]
@@ -162,6 +161,11 @@ def Schadeverjaring.beginpunt (s : Schadeverjaring) : Option Dag :=
   | some a, some b => some (max s.bekend (min a b))
   | some a, none | none, some a => some (max s.bekend a)
   | none, none => none
+
+/-- Art. 8:93 met art. 3:310 lid 1 BW: de laatste dag waarop het verzoek niet is verjaard. Art. 8:93 stelt het begin van de vijf jaar uit. Leeskeuze: ook de twintig jaar na het schadeveroorzakende besluit wachten op de vernietiging, want "deze termijn vangt niet aan voor" die dag;
+andere lezing: dat geldt alleen voor de vijf jaar. `gebeurtenis`: de dag van het besluit. -/
+@[artikel "8:93"]
+def Schadeverjaring.laatsteDag (s : Schadeverjaring) (gebeurtenis : Dag) : Option Dag := s.beginpunt.bind fun b => (BurgerlijkWetboek.Vordering.schade (some b) (max gebeurtenis b)).laatsteDag
 
 /-- Zolang het besluit niet is vernietigd en de fout niet is erkend, verjaart de vordering niet. -/
 theorem Schadeverjaring.nietVoorVernietiging (b : Dag) : Schadeverjaring.beginpunt { bekend := b } = none := rfl

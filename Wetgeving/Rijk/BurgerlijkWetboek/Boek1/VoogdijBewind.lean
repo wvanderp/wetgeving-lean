@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vernietiging
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 
@@ -314,9 +315,14 @@ def art1_376_rente (rekeningGesloten inVerzuim : Bool) : Bool := rekeningGeslote
 @[artikel "1:377"]
 def art1_377_verjaard (eindeVoogdij op : Dag) : Bool := decide (Kalender.jarenLater eindeVoogdij 5 < op)
 
-/-- **Een kwijting blijft langer aantastbaar dan de vordering zelf bestaat**: art. 1:375 kent geen termijn, de vordering verjaart na vijf jaar. Wie zonder rekening kwijting gaf en zes jaar wacht, kan de kwijting nog aanvechten maar heeft niets meer te vorderen. (De verjaring van de
-vernietigingsgrond zelf, art. 3:52, staat nog niet in Lean.) -/
+/-- **Een kwijting blijft langer aantastbaar dan de vordering zelf bestaat**: art. 1:375 kent geen termijn, de vordering verjaart na vijf jaar. Wie zonder rekening kwijting gaf en zes jaar wacht, kan de kwijting nog aanvechten maar heeft niets meer te vorderen. De vernietiging
+zelf verjaart drie jaar nadat zij ten dienste kwam (art. 3:52 lid 1 onder d); als verweer blijft zij mogelijk (art. 3:51 lid 3). -/
 theorem art1_377_teLaat : art1_375_vernietigbaar true false true = true ∧ art1_377_verjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = true := by decide +kernel
+
+/-- **Zonder rekening kwijting gegeven op de dag dat je achttien werd? Als verweer helpt art. 1:375 altijd, als aanval drie jaar.** -/
+theorem art1_375_termijn (kwijting op : Dag) (h : Kalender.jarenLater kwijting 3 < op) :
+    Vernietigingspoging.slaagt { weg := .verklaring true, grond := .andere (some kwijting), op := op } = false ∧ Vernietigingspoging.slaagt { weg := .verweer, grond := .andere (some kwijting), op := op } = true :=
+  ⟨(art3_51_schild _ op _ rfl h (by simp)).2.1, (art3_51_schild _ op _ rfl h (by simp)).2.2⟩
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "771" voor art1_373_aan omdat "art. 1:374 lid 3 en 1:370 lid 8: de rekenprocedure"
 vereist WetboekVanBurgerlijkeRechtsvordering art "87" voor Voogdhandeling.kantonrechterNodig omdat "art. 1:345 lid 3: de schikking ter zitting"

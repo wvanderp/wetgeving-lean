@@ -1,5 +1,7 @@
 import Wetgeving.Europa.AVG.Regeling
 import Wetgeving.Europa.Dienstenrichtlijn.Regeling
+import Wetgeving.Europa.RichtlijnCultuurgoederen.Regeling
+import Wetgeving.Europa.RichtlijnRepresentatieveVorderingen.Regeling
 import Wetgeving.Europa.VerordeningCE.Regeling
 import Wetgeving.Europa.VerordeningEIDAS.Regeling
 import Wetgeving.Europa.VerordeningEOM.Regeling
@@ -72,6 +74,7 @@ import Wetgeving.Rijk.CoordinatiewetUitzonderingstoestanden.Regeling
 import Wetgeving.Rijk.Dienstenwet.Regeling
 import Wetgeving.Rijk.Drinkwaterwet.Regeling
 import Wetgeving.Rijk.Elektriciteitswet1998.Regeling
+import Wetgeving.Rijk.Erfgoedwet.Regeling
 import Wetgeving.Rijk.Faillissementswet.Regeling
 import Wetgeving.Rijk.FinancieleVerhoudingswet.Regeling
 import Wetgeving.Rijk.Gaswet.Regeling
@@ -86,6 +89,7 @@ import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.Regeling
 import Wetgeving.Rijk.InvoeringswetOmgevingswet.Regeling
 import Wetgeving.Rijk.Invorderingswet1990.Regeling
 import Wetgeving.Rijk.Jeugdwet.Regeling
+import Wetgeving.Rijk.Kadasterwet.Regeling
 import Wetgeving.Rijk.KaderwetAdviescolleges.Regeling
 import Wetgeving.Rijk.KaderwetDienstplicht.Regeling
 import Wetgeving.Rijk.Kieswet.Regeling
@@ -135,6 +139,7 @@ import Wetgeving.Rijk.WetArbeidVreemdelingen.Regeling
 import Wetgeving.Rijk.WetBasisregistratiePersonen.Regeling
 import Wetgeving.Rijk.WetBeedigingInhuldigingKoning.Regeling
 import Wetgeving.Rijk.WetBeedigingMinistersKamerleden.Regeling
+import Wetgeving.Rijk.WetBeschermingBedrijfsgeheimen.Regeling
 import Wetgeving.Rijk.WetBibob.Regeling
 import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.Regeling
 import Wetgeving.Rijk.WetDonorgegevensKunstmatigeBevruchting.Regeling
@@ -146,6 +151,7 @@ import Wetgeving.Rijk.WetGeluidhinder.Regeling
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Regeling
 import Wetgeving.Rijk.WetGewetensbezwarenMilitaireDienst.Regeling
 import Wetgeving.Rijk.WetGriffierechtenBurgerlijkeZaken.Regeling
+import Wetgeving.Rijk.WetHandhavingConsumentenbescherming.Regeling
 import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.Regeling
@@ -162,6 +168,7 @@ import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
 import Wetgeving.Rijk.WetOpDeLoonbelasting1964.Regeling
+import Wetgeving.Rijk.WetOpDeOmzetbelasting1968.Regeling
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.Regeling
 import Wetgeving.Rijk.WetOpDeRaadVanState.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.Regeling
