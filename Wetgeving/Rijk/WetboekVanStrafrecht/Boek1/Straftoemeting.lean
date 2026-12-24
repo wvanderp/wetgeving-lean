@@ -1,5 +1,7 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafmaat
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: voorwaarden, taakstraf, geldboete en aftrek (art. 9a–27)
@@ -172,12 +174,17 @@ structure TaakstrafFeiten where
   ernstigeInbreukLichaam : Bool := false
   /-- Lid 2 onder 1°: in de vijf jaar voor het feit kreeg hij een taakstraf voor een soortgelijk misdrijf. -/
   eerdereTaakstrafSoortgelijk : Bool := false
-  /-- Lid 2 onder 2°: die taakstraf is verricht, of de vervangende hechtenis is bevolen (art. 6:3:3 Wetboek van
-  Strafvordering). -/
-  verrichtOfOmgezet : Bool := false
+  /-- Lid 2 onder 2°: die taakstraf is verricht. -/
+  verricht : Bool := false
+  /-- Lid 2 onder 2°: hoe die taakstraf misliep; dan kan vervangende hechtenis zijn bevolen (art. 6:3:3 Wetboek van Strafvordering). -/
+  mislukt : Option WetboekVanStrafvordering.MislukteTaakstraf := none
   /-- Lid 3: ernaast komt een onvoorwaardelijke vrijheidsstraf of vrijheidsbenemende maatregel. -/
   naastVrijheidsbeneming : Bool := false
   deriving DecidableEq, Repr
+
+/-- Art. 22b lid 2 onder 2°: de eerdere taakstraf is verricht, of omgezet in vervangende hechtenis. -/
+@[artikel "22b" 2]
+def TaakstrafFeiten.verrichtOfOmgezet (f : TaakstrafFeiten) : Bool := f.verricht || f.mislukt.any (·.omgezet)
 
 /-- Art. 22b: mag een taakstraf worden opgelegd? -/
 @[artikel "22b" 1, artikel "22b" 2, artikel "22b" 3]
@@ -186,8 +193,11 @@ def art22b_taakstrafToegestaan (f : TaakstrafFeiten) : Bool :=
     !((f.straf.jarenOfMeer 6 && f.ernstigeInbreukLichaam) || art22b_lid1_b.bevat f.artikel ||
       (f.eerdereTaakstrafSoortgelijk && f.verrichtOfOmgezet))
 
-vereist WetboekVanStrafvordering art "6:3:3" voor art22b_taakstrafToegestaan
-  omdat "lid 2 onder 2°: het bevel tot vervangende hechtenis"
+/-- **Wie buiten zijn schuld niet aan zijn vorige taakstraf toekwam, houdt er een nieuwe mee open.** Zet het openbaar ministerie de straf niet
+om omdat dat zeer onbillijk zou zijn, dan geldt de uitsluiting van lid 2 niet. -/
+theorem art22b_nietOmgezet (f : TaakstrafFeiten) (m : WetboekVanStrafvordering.MislukteTaakstraf) (hm : f.mislukt = some m)
+    (ho : m.onbillijk = true) (hv : f.verricht = false) : f.verrichtOfOmgezet = false := by
+  simp [TaakstrafFeiten.verrichtOfOmgezet, hm, hv, WetboekVanStrafvordering.MislukteTaakstraf.omgezet, ho]
 
 /-- Art. 22c: een taakstraf is onbetaalde arbeid van hoogstens 240 uren. Het vonnis vermeldt het aantal uren. -/
 @[artikel "22c" 1, artikel "22c" 2]
@@ -276,8 +286,8 @@ theorem art24c_plafond (boete : Nat) (h : 9000 ≤ boete) :
 inductive Voorarrest where
   | verzekering
   | voorlopigeHechtenis
-  /-- Gijzeling op grond van art. 6:6:25 Wetboek van Strafvordering. -/
-  | gijzelingOntneming
+  /-- Gijzeling; alleen die op grond van art. 6:6:25 Wetboek van Strafvordering telt. -/
+  | gijzeling (grond : WetboekVanStrafvordering.Gijzelingsgrond)
   /-- Psychiatrisch ziekenhuis of kliniek, op bevel tot observatie. -/
   | observatie
   /-- In het buitenland, na een Nederlands verzoek om uitlevering of overlevering. -/
@@ -286,7 +296,13 @@ inductive Voorarrest where
   | anders
   deriving DecidableEq, Repr
 
-vereist WetboekVanStrafvordering art "6:6:25" voor Voorarrest omdat "gijzeling bij ontneming"
+/-- Art. 27 lid 1: hoort deze vrijheidsbeneming bij het voorarrest? Gijzeling bij een boete uit een strafbeschikking of bij ontneming wel
+(art. 6:6:25 Wetboek van Strafvordering), gijzeling bij de schadevergoedingsmaatregel (art. 6:4:20) niet. -/
+@[artikel "27" 1]
+def Voorarrest.telt : Voorarrest → Bool
+  | .anders => false
+  | .gijzeling (.schadevergoeding _) => false
+  | _ => true
 
 /-- Hoe de rechter het voorarrest verrekent. -/
 inductive Aftrek where
@@ -300,11 +316,16 @@ inductive Aftrek where
 kwam, telt niet nog eens. Bij levenslang valt er niets af te trekken. -/
 @[artikel "27" 1, artikel "27" 3]
 def art27_aftrek (v : Voorarrest) (straf : OpgelegdeStraf) (alElders : Bool := false) : Aftrek :=
-  if v == .anders || alElders then .geen
+  if !v.telt || alElders then .geen
   else match straf with
     | .gevangenisstraf _ | .hechtenis _ | .taakstraf _ => .verplicht
     | .geldboete _ => .facultatief
     | _ => .geen
+
+/-- **Gijzeling voor een schuld aan het slachtoffer gaat nooit van de straf af**, gijzeling voor een schuld aan de staat wel. -/
+theorem art27_gijzeling (n : Nat) (s : OpgelegdeStraf) :
+    art27_aftrek (.gijzeling (.schadevergoeding n)) s = .geen ∧ art27_aftrek (.gijzeling (.ontneming n)) (.hechtenis 30) = .verplicht := by
+  simp [art27_aftrek, Voorarrest.telt]
 
 /-- Art. 27 lid 2: de dagen die tellen. De eerste dag van de verzekering is een volle dag, de laatste telt niet. `begin`
 en `eind` zijn dagnummers. -/

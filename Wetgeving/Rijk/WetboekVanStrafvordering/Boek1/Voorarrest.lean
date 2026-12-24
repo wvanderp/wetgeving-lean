@@ -146,7 +146,7 @@ theorem art63_lid5_als77c (l : Nat) :
     have h2 : ¬ l < 16 := by omega
     have h3 : ¬ l < 18 := by omega
     have h4 : ¬ l < 23 := by omega
-    simp [art63_lid5_jongvolwassene, WetboekVanStrafrecht.strafstelsel, h1, h2, h3, h4]
+    simp [art63_lid5_jongvolwassene, WetboekVanStrafrecht.strafstelsel, art486_vervolgbaar, h1, h2, h3, h4]
 
 /-- Art. 64 lid 1: de bewaring duurt ten hoogste veertien dagen. -/
 @[artikel "64" 1]

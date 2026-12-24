@@ -388,6 +388,10 @@ theorem Beklag.bevelNaOproeping (b : Beklag) (h : b.uitkomst = .bevelVervolging)
   unfold Beklag.uitkomst at h
   cases h1 : b.beklaagdeOpgeroepen <;> cases h2 : b.ontvankelijk <;> simp_all <;> repeat split at h <;> simp_all
 
+/-- Art. 12 lid 4: het klaagschrift kan op papier, of elektronisch met een aangewezen voorziening. -/
+@[artikel "12" 4]
+def art12_lid4_indienen (opPapier viaAangewezenVoorziening : Bool) : Bool := opPapier || viaAangewezenVoorziening
+
 /-- Art. 12i lid 1, slot, en lid 3: wat er na het bevel mag. Vervolgen met een strafbeschikking alleen als het hof dat bepaalt;
 het hof kan gelasten dat de officier onderzoek door de rechter-commissaris vordert (art. 181) of dagvaardt. -/
 @[artikel "12i" 1, artikel "12i" 3]

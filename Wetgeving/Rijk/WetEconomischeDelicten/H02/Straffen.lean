@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.WetEconomischeDelicten.H01.Delicten
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Begrippen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Maatregelen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Beslagbeheer
 
 /-!
 # Wet op de economische delicten, titel II: straffen en maatregelen
@@ -223,12 +224,12 @@ die ernstig gevaar opleveren voor de leefomgeving of de volksgezondheid. -/
 inductive Art8_VernietigingGrond where
   /-- 1°: onttrekking aan het verkeer is opgelegd (art. 36b lid 1 Wetboek van Strafrecht). -/
   | onttrekkingOpgelegd (bij : OnttrekkingBij)
-  /-- 2°: onttrekking had gekund, maar de veroordeelde deed afstand (art. 116 lid 2 onder c Wetboek van
-  Strafvordering). -/
-  | afstandGedaan
-  /-- 3°: machtiging tot vernietiging (art. 117 lid 1 Wetboek van Strafvordering); `verbodenBezit`: het
-  ongecontroleerde bezit is in strijd met de wet of het algemeen belang. -/
-  | machtigingVerleend (verbodenBezit : Bool)
+  /-- 2°: onttrekking had gekund, maar de veroordeelde deed afstand; `gevolg`: wat er daarna met het voorwerp gebeurt (art. 116 lid 2 Wetboek
+  van Strafvordering). -/
+  | afstandGedaan (gevolg : WetboekVanStrafvordering.Afstandsgevolg)
+  /-- 3°: machtiging (art. 117 lid 1 Wetboek van Strafvordering); `verbodenBezit`: het ongecontroleerde bezit is in strijd met de wet of het
+  algemeen belang. -/
+  | machtigingVerleend (machtiging : WetboekVanStrafvordering.Beschikking117) (verbodenBezit : Bool)
   deriving DecidableEq, Repr
 
 /-- Art. 8: de maatregelen. -/
@@ -244,17 +245,13 @@ inductive Art8_Maatregel where
   | kostenVernietiging (grond : Art8_VernietigingGrond)
   deriving DecidableEq, Repr
 
-vereist WetboekVanStrafvordering art "116" lid 2 voor Art8_VernietigingGrond
-  omdat "onder d, 2°: afstand van voorwerpen"
-vereist WetboekVanStrafvordering art "117" lid 1 voor Art8_VernietigingGrond
-  omdat "onder d, 3°: machtiging tot vernietiging"
-
-/-- Art. 8 onder d: is de grond vervuld? -/
+/-- Art. 8 onder d: is de grond vervuld? Onder 2° telt alleen afstand waarna het voorwerp wordt behandeld als onttrokken aan het verkeer (art. 116
+lid 2 onder c), onder 3° alleen een machtiging tot vernietigen. -/
 @[artikel "8"]
 def Art8_VernietigingGrond.vervuld (ernstigGevaar : Bool) : Art8_VernietigingGrond → Bool
   | .onttrekkingOpgelegd bij => ernstigGevaar && bij.mogelijk
-  | .machtigingVerleend verbodenBezit => ernstigGevaar && verbodenBezit
-  | _ => ernstigGevaar
+  | .afstandGedaan gevolg => ernstigGevaar && gevolg == .alsVerbeurd
+  | .machtigingVerleend machtiging verbodenBezit => ernstigGevaar && machtiging == .vernietigen && verbodenBezit
 
 /-- Art. 8 onder b: een onderbewindstelling duurt ten hoogste drie jaar bij een misdrijf en twee bij een
 overtreding. -/

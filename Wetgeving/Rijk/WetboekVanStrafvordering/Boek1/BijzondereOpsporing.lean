@@ -316,7 +316,7 @@ theorem beeindiging_nietBijBinnendringen (r : Regime) : beeindigingsplicht .binn
 /-- Wat een schriftelijk bevel vermeldt. -/
 @[artikel "126g" 5, artikel "126h" 3, artikel "126i" 3, artikel "126j" 3, artikel "126k" 2, artikel "126l" 3, artikel "126m" 2,
   artikel "126n" 4, artikel "126na" 3, artikel "126nb" 3, artikel "126nba" 2, artikel "126nc" 4, artikel "126nc" 6, artikel "126nd" 3,
-  artikel "126nd" 5, artikel "126nda" 4, artikel "126ni" 3, artikel "126ni" 4,
+  artikel "126nd" 5, artikel "126nda" 4, artikel "126nf" 4, artikel "126ni" 3, artikel "126ni" 4,
   artikel "126o" 4, artikel "126p" 3, artikel "126q" 3, artikel "126qa" 3, artikel "126r" 2, artikel "126s" 3, artikel "126t" 2,
   artikel "126u" 4, artikel "126ua" 3, artikel "126uba" 2, artikel "126uc" 3, artikel "126ud" 3, artikel "126uf" 3, artikel "126ui" 2,
   artikel "126za" 2, artikel "126zb" 2, artikel "126ze" 3, artikel "126zf" 3, artikel "126zg" 2, artikel "126zpa" 2]

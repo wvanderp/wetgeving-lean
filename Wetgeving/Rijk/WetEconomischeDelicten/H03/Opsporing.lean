@@ -64,8 +64,10 @@ def art17_lid3_art142Geldt : Opsporingstitel → Bool
   | .aangewezen _ | .douane => true
   | _ => false
 
-vereist WetboekVanStrafvordering art "142" lid 4 voor art17_lid3_art142Geldt
-  omdat "lid 3: regels voor buitengewone opsporingsambtenaren"
+/-- Art. 17 lid 3: waarover voor hen bij algemene maatregel van bestuur regels gelden: alles wat art. 142 lid 4 Wetboek van Strafvordering
+noemt. -/
+@[artikel "17" 3]
+def art17_lid3_regels (t : Opsporingstitel) (_ : WetboekVanStrafvordering.Boaregel) : Bool := art17_lid3_art142Geldt t
 
 /-- Art. 17 lid 4: een aanwijzing onder 2° wordt in de Staatscourant meegedeeld. -/
 @[artikel "17" 4]

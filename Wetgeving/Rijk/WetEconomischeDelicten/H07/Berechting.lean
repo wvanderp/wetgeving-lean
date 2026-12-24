@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.WetEconomischeDelicten.H02.Straffen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Kantonrechter
 
 /-!
 # Wet op de economische delicten, titel VII–IX: de berechting
@@ -69,23 +70,20 @@ beroep. -/
 @[artikel "46", artikel "53" 2]
 def raadkamerOpenbaar : Bool := true
 
-/-- De aanduiding van het feit in de dagvaarding. -/
-structure Dagvaarding where
-  feit : Bool
-  /-- "omstreeks welke tijd" -/
-  tijd : Bool
-  /-- "waar ter plaatse" -/
-  plaats : Bool
-  /-- Voldoet ook aan art. 261 Wetboek van Strafvordering. -/
-  volledig : Bool
-  deriving DecidableEq, Repr
+/-- De opgave van het feit in de dagvaarding (art. 261 Wetboek van Strafvordering). -/
+abbrev Dagvaarding := WetboekVanStrafvordering.Tenlastelegging
 
-/-- Art. 47: een korte aanduiding van feit, tijd en plaats is genoeg. -/
+/-- Art. 47: een korte aanduiding van feit ("welk feit"), tijd ("omstreeks") en plaats is genoeg. -/
 @[artikel "47"]
-def art47_voldoet (d : Dagvaarding) : Bool := d.volledig || (d.feit && d.tijd && d.plaats)
+def art47_voldoet (d : Dagvaarding) : Bool := d.opgaveFeit && d.tijd && d.plaats
 
-vereist WetboekVanStrafvordering art "261" voor art47_voldoet
-  omdat "de volledige tenlastelegging waarvan art. 47 afwijkt"
+/-- **De economische dagvaarding mag de wet weglaten.** Wat aan art. 261 voldoet, voldoet ook aan art. 47; omgekeerd niet: de wettelijke
+voorschriften en de omstandigheden mogen ontbreken. -/
+theorem art47_korter (d : Dagvaarding) (h : d.volledig = true) :
+    art47_voldoet d = true ∧ ∃ k : Dagvaarding, art47_voldoet k = true ∧ k.volledig = false := by
+  refine ⟨?_, ⟨true, true, true, false, false⟩, by decide, by decide⟩
+  simp only [WetboekVanStrafvordering.Tenlastelegging.volledig, Bool.and_eq_true] at h
+  simp [art47_voldoet, h]
 
 /-- Art. 48 lid 1 onder 1° en lid 2: na een korte aanduiding mag de officier op de zitting het feit nader
 opgeven. Hij moet dat als de verdachte anders in zijn verdediging benadeeld zou worden. Dit geldt bij de
@@ -99,12 +97,28 @@ inductive Art48_NadereOpgave where
 def art48_nadereOpgave (d : Dagvaarding) (verdedigingBenadeeld : Bool) : Art48_NadereOpgave :=
   if d.volledig then .nietAanDeOrde else if verdedigingBenadeeld then .verplicht else .toegestaan
 
-vereist WetboekVanStrafvordering art "376" lid 1 voor art48_nadereOpgave
-  omdat "lid 1 onder 1° wijkt hiervan af"
-vereist WetboekVanStrafvordering art "367" voor art48_nadereOpgave
-  omdat "lid 1: art. 367 tot en met 381 van overeenkomstige toepassing"
-vereist WetboekVanStrafvordering art "398" voor art48_nadereOpgave
-  omdat "lid 1: art. 398 onder 2° van overeenkomstige toepassing"
+/-- Art. 48 lid 1: gaat het onderzoek in orde verder? Een verplichte nadere opgave moet zijn gedaan zoals art. 376 lid 1 Wetboek van
+Strafvordering eist, maar anders dan daar is zij niet altijd verplicht. -/
+@[artikel "48" 1]
+def art48_opgaveInOrde (d nader : Dagvaarding) (verdedigingBenadeeld mondelingEnSchriftelijk : Bool) : Bool :=
+  art48_nadereOpgave d verdedigingBenadeeld != .verplicht || WetboekVanStrafvordering.art376_nadereOpgave nader true mondelingEnSchriftelijk
+
+/-- **Bij de gewone politierechter moet na een korte aanduiding altijd een nadere opgave volgen, in economische zaken niet.** -/
+theorem art48_soepeler (d nader : Dagvaarding) :
+    art48_opgaveInOrde d nader false false = true ∧ WetboekVanStrafvordering.art376_nadereOpgave nader true false = false := by
+  constructor
+  · unfold art48_opgaveInOrde art48_nadereOpgave; cases d.volledig <;> rfl
+  · rfl
+
+/-- Art. 48 lid 1: titel VII van Boek 2 van het Wetboek van Strafvordering (art. 367–381) geldt ook hier, zowel bij de politierechter als bij de
+meervoudige kamer, behalve waar deze wet afwijkt. -/
+@[artikel "48" 1]
+def art48_titelVIIGeldt (wetWijktAf : Bool) : Bool := WetboekVanStrafvordering.art367_geldt wetWijktAf
+
+/-- Art. 48 lid 1: bij een overtreding kan de verdachte zich laten vertegenwoordigen (art. 398 onder 2° Wetboek van Strafvordering). -/
+@[artikel "48" 1]
+def art48_vertegenwoordiging (misdrijf bevelInPersoon advocaatGevolmachtigd schriftelijkGemachtigd : Bool) : Bool :=
+  WetboekVanStrafvordering.art398_vertegenwoordiging misdrijf bevelInPersoon advocaatGevolmachtigd schriftelijkGemachtigd
 
 /-- Art. 48 lid 1 onder 2°: het onderzoek wordt ook geschorst als de officier uitstel vraagt voor de nadere
 opgave. `andereGrond`: een grond uit het Wetboek van Strafvordering. -/

@@ -1,5 +1,8 @@
 import Wetgeving.Rijk.Grondwet.H01.Grondslag
 import Basis.Tijd
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Beslag
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.BijzondereOpsporing
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Aanhouding
 
 /-!
 # Grondwet, art. 10 en 13–15: privacy, communicatiegeheim, eigendom en vrijheid
@@ -65,8 +68,32 @@ def art13_lid2_toegestaan (b : Communicatie_Inbreuk) : Bool :=
   bijDeWet b.gevalBepaaldBij &&
     (b.machtigingRechter || (b.inBelangNationaleVeiligheid && bijDeWet b.aangewezene))
 
-vereist WetboekVanStrafvordering art "101" voor art13_lid2_toegestaan omdat "openen van brieven met machtiging van de rechter-commissaris"
-vereist WetboekVanStrafvordering art "126m" voor art13_lid2_toegestaan omdat "opnemen van telecommunicatie"
+/-- Een gesloten brief openen in een strafzaak (art. 101 Wetboek van Strafvordering), gezien als inbreuk op het briefgeheim. -/
+@[artikel "13" 2]
+def briefOpenen (p : WetboekVanStrafvordering.Poststuk) (machtigingRC : Bool) : Communicatie_Inbreuk :=
+  { gevalBepaaldBij := if p.magOpenen machtigingRC then .wet else .geen, machtigingRechter := machtigingRC }
+
+/-- **Het Wetboek van Strafvordering voldoet aan het briefgeheim.** Mag een gesloten brief volgens art. 101 worden geopend, dan mag dat ook van de
+Grondwet. -/
+theorem art13_strafvordering (p : WetboekVanStrafvordering.Poststuk) (m : Bool) (hg : p.gesloten = true) (h : p.magOpenen m = true) :
+    art13_lid2_toegestaan (briefOpenen p m) = true := by
+  have hm : m = true := by
+    cases m
+    · simp [WetboekVanStrafvordering.Poststuk.magOpenen, hg] at h
+    · rfl
+  subst hm
+  simp [art13_lid2_toegestaan, briefOpenen, h, bijDeWet]
+
+/-- Telecommunicatie opnemen (art. 126m Wetboek van Strafvordering), gezien als inbreuk. De wet bepaalt het geval; de rechter-commissaris machtigt als
+dat artikel het eist. -/
+@[artikel "13" 2]
+def tappen : Communicatie_Inbreuk :=
+  { gevalBepaaldBij := .wet,
+    machtigingRechter := (WetboekVanStrafvordering.Opsporingsbevoegdheid.eisen .tap .verdenking).machtigingRC }
+
+/-- De tap voldoet aan art. 13, juist omdat art. 126m de machtiging eist. -/
+theorem art13_tap : art13_lid2_toegestaan tappen = true := by decide
+
 vereist WetInlichtingenEnVeiligheidsdiensten2017 art "44" voor art13_lid2_toegestaan omdat "openen van brieven door de diensten"
 
 /-- Buiten de nationale veiligheid kan alleen de rechter toestemming geven. -/
@@ -188,7 +215,11 @@ def art15_lid2_moetVrijlaten (v : Vrijheidsontneming) : Bool :=
   art15_lid2_magVerzoeken v && v.verzoek.isSome && v.onrechtmatigGeoordeeld
 
 vereist Vreemdelingenwet2000 art "94" voor art15_lid2_tijdigGehoord omdat "termijn waarbinnen de rechtbank de vreemdeling hoort"
-vereist WetboekVanStrafvordering art "59a" voor art15_lid2_tijdigGehoord omdat "voorgeleiding bij inverzekeringstelling"
+/-- Art. 15 lid 2: voor een verdachte in verzekering is de termijn die van art. 59a Wetboek van Strafvordering: drie dagen en achttien uur na de
+aanhouding, ook zonder verzoek. Tijden in minuten. -/
+@[artikel "15" 2]
+def art15_lid2_verdachteGehoord (aanhouding : Nat) (voorgeleid vrijgelaten : Option Nat) : Bool :=
+  WetboekVanStrafvordering.art59a_opTijd aanhouding voorgeleid vrijgelaten
 
 /-- Art. 15 lid 3: berechting binnen een redelijke termijn. Alleen voor hem die vastzit "met het oog daarop", dus in
 voorlopige hechtenis en niet in vreemdelingenbewaring. -/

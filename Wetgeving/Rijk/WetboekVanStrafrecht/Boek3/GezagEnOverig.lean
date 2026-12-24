@@ -2,6 +2,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Scheepvaart
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Valsheid
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.VeiligheidEnOrde
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Buitengaats
 
 /-!
 # Wetboek van Strafrecht, Boek 3, titel III tot en met IX: overige overtredingen, en de slotbepaling (art. 443–479)
@@ -79,13 +80,11 @@ inductive OptredenBuitengaats where
   /-- 2°: een aangehouden verdachte of voorwerp overgeleverd gekregen. -/ | verdachteOfVoorwerpOvergeleverd
   /-- 3°: op last van het openbaar ministerie iemand aangehouden. -/ | aangehoudenOpLast
   deriving DecidableEq, Repr
-/-- Art. 446a: niet onverwijld kennis geven, of niet proberen aanwijzingen te krijgen. -/
+/-- Art. 446a: niet onverwijld kennis geven, of niet proberen aanwijzingen te krijgen (art. 539b lid 2 en 3 Wetboek van Strafvordering). -/
 @[artikel "446a"]
-def OptredenBuitengaats.toepasselijk (kennisGegeven aanwijzingenGezocht : Bool) (o : OptredenBuitengaats) : Option Strafbepaling :=
+def OptredenBuitengaats.toepasselijk (m : WetboekVanStrafvordering.Meldplicht539b) (o : OptredenBuitengaats) : Option Strafbepaling :=
   (art446a (match o with | .bevoegdheidUitgeoefend => 1 | .verdachteOfVoorwerpOvergeleverd => 2 | .aangehoudenOpLast => 3)).als
-    (!kennisGegeven || !aanwijzingenGezocht)
-
-vereist WetboekVanStrafvordering art "539b" voor OptredenBuitengaats.toepasselijk omdat "de bevoegdheden en de meldplicht buiten het rechtsgebied van een rechtbank"
+    (!m.nagekomen)
 
 /-- Art. 447: een openbare bekendmaking afscheuren of beschadigen. -/
 @[artikel "447"]
@@ -369,12 +368,16 @@ def art471_lid2 : Strafbepaling := strafbaar sr!"471" 2 (hechtenisOfBoete (.maan
 /-- Art. 471a: art. 539u van het Wetboek van Strafvordering overtreden. -/
 @[artikel "471a"]
 def art471a : Strafbepaling := strafbaar sr!"471a" 0 (hechtenisOfBoete (.maanden 3) .tweede)
+/-- Art. 471a: de schipper meldt een misdrijf aan boord niet dat hij volgens art. 539u moet melden. -/
+@[artikel "471a"]
+def art471a_vervuld (r : Boordrol) (m : WetboekVanStrafvordering.MisdrijfAanBoord) (onverwijldGemeld : Bool) : Bool :=
+  r == .schipper && m.melden && !onverwijldGemeld
 
 /-- Een verzuim met boeken aan boord. -/
 @[artikel "471", artikel "471a"]
 inductive Boekverzuim where
   /-- 1°: de schipper houdt de dagboeken niet naar de regels bij of toont ze niet. -/ | dagboeken
-  /-- 2°: hetzelfde voor het register van strafbare feiten (art. 539u Sv). -/ | registerStrafbareFeiten
+  /-- 2°: hetzelfde voor het register van strafbare feiten; de tekst noemt art. 539u Sv, bedoeld is 539v. -/ | registerStrafbareFeiten
   /-- 4°: eigenaar, rompbevrachter, boekhouder of schipper weigert belanghebbenden inzage of afschrift. -/ | inzageGeweigerd
   deriving DecidableEq, Repr
 /-- Art. 471: welke bepaling geldt aan boord van een Nederlands vaartuig? -/
@@ -383,11 +386,10 @@ def Boekverzuim.toepasselijk (nederlands : Bool) (dagenSindsVeroordeling : Optio
   (if recidiveBinnen (jaar 2) dagenSindsVeroordeling then art471_lid2
     else art471_lid1 (match v with | .dagboeken => 1 | .registerStrafbareFeiten => 2 | .inzageGeweigerd => 4)).als nederlands
 
-vereist WetboekVanStrafvordering art "539u" voor Boekverzuim.toepasselijk omdat "het register van strafbare feiten aan boord"
-
-/-- **Hetzelfde register is twee keer beschermd, met verschillende straf.** Art. 471 lid 1 onder 2° stelt een boete op het niet
-bijhouden van het register van art. 539u Sv; art. 471a bedreigt elke overtreding van dat artikel met drie maanden hechtenis. -/
-theorem register_dubbel : (art471_lid1 2).hechtenis = 0 ∧ art471a.hechtenis = maand 3 ∧
+/-- **Art. 471 wijst naar het verkeerde artikel.** Lid 1 onder 2° noemt "het register van strafbare feiten, bedoeld in artikel 539u" Sv, maar
+art. 539u regelt de melding van misdrijven aan boord; het register staat in art. 539v. Wij lezen 539v. Een verzwegen misdrijf (art. 471a) kost
+tot drie maanden hechtenis, een slecht bijgehouden register alleen een boete van dezelfde categorie. -/
+theorem register_lichterDanMelding : (art471_lid1 2).hechtenis = 0 ∧ art471a.hechtenis = maand 3 ∧
     (art471_lid1 2).straf.geldboete = art471a.straf.geldboete := by decide
 
 /-- Art. 472: geboorte of overlijden op zeereis niet inschrijven of melden. -/

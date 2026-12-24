@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Gedragsaanwijzing
 
 /-!
 # Gemeentewet, hoofdstuk XI: zorgplicht, bevelen, noodverordening en overdracht (art. 170–172b, 174a lid 5, 174b, 176, 176a en 178–180)
@@ -110,8 +111,9 @@ structure Ordebevel where
   duur : Bevelsduur
   /-- Lid 1 en 2: ernstige vrees dat hij de orde (verder) verstoort. -/
   ernstigeVrees : Bool
-  /-- Lid 5: de officier van justitie gaf voor hetzelfde gebied al een gedragsaanwijzing. -/
-  gedragsaanwijzingZelfdeGebied : Bool := false
+  /-- Lid 5: wat de officier van justitie hem voor hetzelfde gebied al beval in een gedragsaanwijzing (art. 509hh lid 2 Wetboek van
+  Strafvordering). Alleen een gebiedsverbod (onder a) staat een bevel in de weg. -/
+  gedragsaanwijzing : List WetboekVanStrafvordering.Overlastbevel := []
   /-- Lid 4: hij moet zich melden in een andere gemeente; dan of de burgemeester daar tijdig is ingelicht. -/
   meldenElders : Option Bool := none
   deriving DecidableEq, Repr
@@ -122,17 +124,16 @@ bedoeld in het eerste lid" en geldt daarom niet voor een bevel op grond van lid 
 @[artikel "172a" 1, artikel "172a" 2, artikel "172a" 4, artikel "172a" 5, artikel "172a" 6]
 def Ordebevel.rechtmatig (b : Ordebevel) : Bool :=
   b.ernstigeVrees && b.duur.toegestaan && b.meldenElders.all id && match b.aan with
-    | .verstoorder e h => (e || h) && (!b.gedragsaanwijzingZelfdeGebied || b.inhoud == .meldplicht)
+    | .verstoorder e h => (e || h) && (!b.gedragsaanwijzing.contains .gebiedsverbod || b.inhoud == .meldplicht)
     | .privateSanctie => true
 
-vereist WetboekVanStrafvordering art "509hh" lid 2 voor Ordebevel.rechtmatig omdat "de gedragsaanwijzing van de officier van justitie"
 
 example : ({ aan := .verstoorder false false, inhoud := .gebiedsverbod, duur := .periode 3 [], ernstigeVrees := true } :
       Ordebevel).rechtmatig = false ∧
     ({ aan := .verstoorder true false, inhoud := .gebiedsverbod, duur := .periode 3 [3, 3, 3], ernstigeVrees := true } :
       Ordebevel).rechtmatig = true ∧
     ({  aan := .verstoorder true false, inhoud := .gebiedsverbod, duur := .periode 3 [], ernstigeVrees := true,
-        gedragsaanwijzingZelfdeGebied := true } : Ordebevel).rechtmatig = false := by decide
+        gedragsaanwijzing := [.gebiedsverbod] } : Ordebevel).rechtmatig = false := by decide
 
 /-- Een verzoek van een andere burgemeester (art. 172a lid 3). -/
 @[artikel "172a" 3]

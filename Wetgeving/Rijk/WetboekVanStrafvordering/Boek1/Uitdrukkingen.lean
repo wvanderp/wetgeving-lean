@@ -234,6 +234,10 @@ def AanBoord.schipper : AanBoord → Bool
   | .leidingInstallatie aangewezen => aangewezen
   | _ => false
 
+/-- Art. 136a lid 3: de omschrijving geldt niet als uit een andere bepaling een andere betekenis blijkt; `anders`: wat daar dan geldt. -/
+@[artikel "136a" 3]
+def art136a_lid3_betekenis (hier : Bool) (anders : Option Bool) : Bool := anders.getD hier
+
 /-- Art. 136a lid 1 en 2: opvarende is ieder ander aan boord, ook wie het schip buiten Europa tijdens de reis even verlaat. -/
 @[artikel "136a" 1, artikel "136a" 2]
 def AanBoord.opvarende : AanBoord → Bool

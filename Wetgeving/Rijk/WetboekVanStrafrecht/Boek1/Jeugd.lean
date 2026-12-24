@@ -1,5 +1,10 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Samenloop
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Vonnismededeling
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Leeftijdsgrens
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.JeugdTenuitvoerlegging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel VIII A: jeugdigen en jongvolwassenen (art. 77a–77gg)
@@ -34,14 +39,12 @@ volwassenenrecht kan ook om de ernst van het feit. Achttien tot en met tweeëntw
 persoonlijkheid of de omstandigheden. -/
 @[artikel "77a", artikel "77b" 1, artikel "77c" 1]
 def strafstelsel (leeftijd : Nat) (wijktAf : Bool := false) (g : Afwijkingsgrond := {}) : Strafstelsel :=
-  if leeftijd < 12 then .geen
+  if !WetboekVanStrafvordering.art486_vervolgbaar leeftijd then .geen
   else if leeftijd < 16 then .jeugd
   else if leeftijd < 18 then
     if wijktAf && (g.ernstFeit || g.persoonlijkheid || g.omstandigheden) then .volwassenen else .jeugd
   else if leeftijd < 23 && wijktAf && (g.persoonlijkheid || g.omstandigheden) then .jeugd
   else .volwassenen
-
-vereist WetboekVanStrafvordering art "486" voor strafstelsel omdat "geen vervolging van een kind onder de twaalf"
 
 /-- **De ernst van het feit werkt maar één kant op.** Zij kan een zestienjarige onder het volwassenenrecht brengen, maar een
 negentienjarige niet onder het jeugdrecht. -/
@@ -98,13 +101,11 @@ def Haltvoorstel.inOrde (h : Haltvoorstel) : Bool :=
   strafstelsel h.leeftijd == .jeugd && decide (h.leeftijd < 18) && h.feitAangewezen && h.toestemmingOfficier &&
     h.voorgelicht && decide (h.uren ≤ 20)
 
-/-- Art. 77e lid 5: na behoorlijke deelneming en bericht vervalt het recht tot vervolging, tenzij het gerechtshof een bevel
-geeft. -/
+/-- Art. 77e lid 5: na behoorlijke deelneming en bericht vervalt het recht tot vervolging, tenzij het gerechtshof op beklag een bevel
+geeft (art. 12i Wetboek van Strafvordering). -/
 @[artikel "77e" 5]
-def art77e_lid5_vervallen (behoorlijkDeelgenomen berichtGegeven bevelGerechtshof : Bool) : Bool :=
-  behoorlijkDeelgenomen && berichtGegeven && !bevelGerechtshof
-
-vereist WetboekVanStrafvordering art "12i" voor art77e_lid5_vervallen omdat "lid 5: het bevel tot vervolging"
+def art77e_lid5_vervallen (behoorlijkDeelgenomen berichtGegeven : Bool) (beklag : Option WetboekVanStrafvordering.Beklag) : Bool :=
+  behoorlijkDeelgenomen && berichtGegeven && !bevelTotVervolging beklag
 
 /-- Wie een jeugdige begeleidt. -/
 inductive Begeleider where
@@ -131,7 +132,15 @@ onder a Wetboek van Strafvordering). -/
 @[artikel "77f" 2]
 def art77f_lid2_maximumUren : Nat := 60
 
-vereist WetboekVanStrafvordering art "257a" lid 2 voor art77f_lid2_maximumUren omdat "lid 2: afwijking van onderdeel a"
+/-- Art. 77f lid 2: mag deze sanctie in de strafbeschikking? Voor een taakstraf van een jeugdige geldt het lagere maximum, voor de rest art. 257a
+lid 2 Wetboek van Strafvordering. -/
+@[artikel "77f" 2]
+def art77f_lid2_toegestaan (s : WetboekVanStrafvordering.Art257a_Sanctie) : Bool :=
+  s.toegestaan && match s with | .taakstraf u => decide (u ≤ art77f_lid2_maximumUren) | _ => true
+
+/-- Honderd uur mag bij een volwassene, niet bij een jeugdige. Een rijontzegging van zes maanden kan bij allebei. -/
+example : (WetboekVanStrafvordering.Art257a_Sanctie.taakstraf 100).toegestaan = true ∧ art77f_lid2_toegestaan (.taakstraf 100) = false ∧
+    art77f_lid2_toegestaan (.rijontzegging 6) = true := by decide
 
 /-! ## Art. 77g–77n en 77r: de straffen -/
 
@@ -298,13 +307,14 @@ def art77t_lid1_voldoet (nieuwStrafbaarFeit werktMeeIdentificatie werktMeeToezic
 
 /-- Art. 77t lid 2: wanneer de maatregel onvoorwaardelijk eindigt: een jaar na de voorwaardelijke beëindiging, of aan het
 eind van de langste verlenging. De verlenging "als bedoeld in artikel 77tb" is met dat artikel vervallen; zij staat nu in
-het Wetboek van Strafvordering. -/
+het Wetboek van Strafvordering. Wanneer de voorwaardelijke beëindiging begint, volgt uit art. 6:2:22 en 6:6:31 van dat wetboek. In dagen na
+het onherroepelijk worden. -/
 @[artikel "77t" 2]
-def art77t_lid2_eind (voorwaardelijkVanaf : Nat) (eindVerlenging : Option Nat) : Nat :=
-  eindVerlenging.getD (voorwaardelijkVanaf + jaar 1)
+def art77t_lid2_eind (p : WetboekVanStrafvordering.PijMaatregel) (eindVerlenging : Option Nat) : Nat :=
+  eindVerlenging.getD (p.voorwaardelijkEinde + jaar 1)
 
-vereist WetboekVanStrafvordering art "6:6:31" voor art77t_lid2_eind omdat "lid 2: voorwaardelijke beëindiging en verlenging"
-vereist WetboekVanStrafvordering art "6:2:22" lid 2 voor art77t_lid2_eind omdat "lid 2: voorwaardelijke beëindiging"
+/-- **Zonder verlenging duurt de maatregel precies de drie jaar van art. 77s lid 7**: twee jaar vast en een jaar voorwaardelijk. -/
+theorem art77t_drieJaar : art77t_lid2_eind {} none = art77s_lid7_duur := by decide
 
 /-- Een verdachte voor wie de gedragsmaatregel wordt overwogen (art. 77w). -/
 @[artikel "77w"]
@@ -372,7 +382,11 @@ hechtenis. -/
 @[artikel "77we" 1, artikel "77we" 2]
 def art77we_vervangendTotaal (perKeer overtredingen : Nat) : Option Nat := art38w_totaal perKeer overtredingen
 
-vereist WetboekVanStrafvordering art "6:3:10" voor art77we_vervangendTotaal omdat "lid 2: overeenkomstige toepassing van lid 3"
+/-- Art. 77we lid 2: jeugddetentie wordt hechtenis als hij bij de aanvang achttien is en het vonnis dat bepaalt (art. 6:3:10 lid 3 Wetboek van
+Strafvordering). -/
+@[artikel "77we" 2]
+def art77we_vorm (leeftijdBijAanvang : Nat) (vonnisBepaalt : Bool) : WetboekVanStrafvordering.VervangendVoorJeugd :=
+  WetboekVanStrafvordering.art6_3_10_vorm leeftijdBijAanvang vonnisBepaalt
 
 /-! ## Art. 77x–77bb: voorwaardelijke straffen -/
 
@@ -413,7 +427,19 @@ def Proeftijdstart.ingang (rechtsmiddel : Bool) : Proeftijdstart → Option Dag
   | .kennisgeving d | .betekening d => if rechtsmiddel then none else some (d + 15)
   | .dadelijkUitvoerbaar d => some d
 
-vereist WetboekVanStrafvordering art "366a" voor Proeftijdstart.ingang omdat "lid 2: de kennisgeving; ook art. 77bb"
+/-- Art. 77y lid 2 en 77bb: welke start hoort bij de mededeling van art. 366a Wetboek van Strafvordering? -/
+@[artikel "77y" 2]
+def proeftijdstart (m : WetboekVanStrafvordering.Voorwaardenmededeling) (uitspraak betekening : Dag) : Proeftijdstart :=
+  match m with
+  | .uitgereikt | .toegezonden => .kennisgeving (m.teltVanaf uitspraak betekening)
+  | .betekend => .betekening (m.teltVanaf uitspraak betekening)
+
+/-- **Onvindbaar zijn verschuift de proeftijd.** Wie op de zitting de mededeling krijgt, begint vijftien dagen na de uitspraak; wie haar pas een
+jaar later krijgt betekend, begint een jaar later. -/
+theorem proeftijdstart_verschil (u : Nat) :
+    (proeftijdstart .uitgereikt u (u + 365)).ingang false = some (u + 15) ∧
+    (proeftijdstart .betekend u (u + 365)).ingang false = some (u + 380) := by
+  constructor <;> rfl
 
 /-- Art. 77z lid 2: de bijzondere voorwaarden: die van art. 14c en onderwijs. -/
 @[artikel "77z" 2]

@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.WetEconomischeDelicten.H02.Straffen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikkingsprocedure
 
 /-!
 # Wet op de economische delicten, titel VI: afdoening buiten geding
@@ -45,17 +46,20 @@ def betalingsverplichtingen (ss : List Art257a_Sanctie) : Nat :=
 
 /-- Art. 36 lid 2: een rechtspersoon hoeft alleen met bijstand van een raadsman te worden gehoord als die
 verplichtingen samen boven € 10.000 uitkomen. Voor een natuurlijke persoon geldt art. 257c lid 2 Wetboek van
-Strafvordering; daarover zegt dit artikel niets (`none`). -/
+Strafvordering: € 2.000. -/
 @[artikel "36" 2]
-def art36_lid2_raadsmanVereist (rechtspersoon : Bool) (ss : List Art257a_Sanctie) : Option Bool :=
-  if rechtspersoon then some (decide (10000 < betalingsverplichtingen ss)) else none
+def art36_lid2_raadsmanVereist (rechtspersoon : Bool) (ss : List Art257a_Sanctie) : Bool :=
+  if rechtspersoon then decide (10000 < betalingsverplichtingen ss) else art257c_raadsmanVereist (betalingsverplichtingen ss)
 
-vereist WetboekVanStrafvordering art "257c" lid 2 voor art36_lid2_raadsmanVereist
-  omdat "lid 2 wijkt voor rechtspersonen van die grens af"
+/-- **Een ondernemer zonder bv krijgt eerder een raadsman**: moet die bij een rechtspersoon, dan ook bij een natuurlijke persoon. -/
+theorem art36_lid2_natuurlijkEerder (ss : List Art257a_Sanctie) (h : art36_lid2_raadsmanVereist true ss = true) :
+    art36_lid2_raadsmanVereist false ss = true := by
+  simp only [art36_lid2_raadsmanVereist, art257c_raadsmanVereist, ite_true, Bool.false_eq_true, ite_false, decide_eq_true_eq] at h ⊢
+  omega
 
 /-- Boete en schadevergoeding tellen samen: € 6.000 en € 4.001 is te veel, € 10.000 precies niet. -/
 example :
-    art36_lid2_raadsmanVereist true [.geldboete 6000, .betalingTenBehoeveVanSlachtoffer 4001] = some true ∧
-    art36_lid2_raadsmanVereist true [.geldboete 10000, .taakstraf 100] = some false := by decide
+    art36_lid2_raadsmanVereist true [.geldboete 6000, .betalingTenBehoeveVanSlachtoffer 4001] = true ∧
+    art36_lid2_raadsmanVereist true [.geldboete 10000, .taakstraf 100] = false := by decide
 
 end Wetgeving.WetEconomischeDelicten

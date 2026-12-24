@@ -2,6 +2,10 @@ import Basis.Kalender
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Maatregelen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Vervolging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Verdachte
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Schadevergoeding
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel VII en VIII: klacht, verjaring en transactie (art. 64–77 en 77d)
@@ -268,17 +272,29 @@ als die staat ervan terugkomt, niet vervolgt of de vervolging staakt. -/
 inductive Vervalgrond where
   | doodVerdachte
   | overdracht (teruggekomenOfGestaakt : Bool)
-  /-- Art. 74 lid 1: aan de voorwaarden van de transactie is voldaan; `bevelGerechtshof`: het hof beveelt toch vervolging
-  (art. 74b). -/
-  | transactieVoldaan (bevelGerechtshof : Bool)
+  /-- Art. 74 lid 1: aan de voorwaarden van de transactie is voldaan; `beklag`: een belanghebbende klaagde over het uitblijven van
+  vervolging (art. 74b lid 1 met art. 12k Wetboek van Strafvordering). -/
+  | transactieVoldaan (beklag : Option WetboekVanStrafvordering.Beklag)
   deriving DecidableEq, Repr
+
+/-- Beveelt het gerechtshof vervolging op dit beklag? -/
+def bevelTotVervolging (beklag : Option WetboekVanStrafvordering.Beklag) : Bool := beklag.any (·.uitkomst == .bevelVervolging)
 
 /-- Is het recht tot vervolging vervallen? -/
 @[artikel "69", artikel "74" 1, artikel "74b" 1, artikel "77" 1, artikel "77" 2]
 def Vervalgrond.vervallen : Vervalgrond → Bool
   | .doodVerdachte => true
   | .overdracht terug => !terug
-  | .transactieVoldaan bevel => !bevel
+  | .transactieVoldaan beklag => !bevelTotVervolging beklag
+
+/-- **Een te laat beklag doet het recht tot vervolging niet herleven.** -/
+theorem Vervalgrond.beklagTeLaat (b : WetboekVanStrafvordering.Beklag) (h : b.ontvankelijk = false) :
+    (Vervalgrond.transactieVoldaan (some b)).vervallen = true := by
+  have hu : b.uitkomst ≠ .bevelVervolging := by
+    unfold WetboekVanStrafvordering.Beklag.uitkomst
+    simp only [h, Bool.not_false, ite_true]
+    split <;> simp
+  simp [Vervalgrond.vervallen, bevelTotVervolging, hu]
 
 /-! ## Art. 74–74b: transactie -/
 
@@ -308,7 +324,10 @@ staat. -/
 def Strafbedreiging.transactieMogelijk (s : Strafbedreiging) (soort : Feitsoort) : Bool :=
   soort == .overtreding || s.gevangenisstraf.all fun g => decide (g.maximum ≤ jaar 6)
 
-vereist WetboekVanStrafvordering art "6:1:1" voor Strafbedreiging.transactieMogelijk omdat "lid 4: de tenuitvoerlegging van de voorwaarden"
+/-- Art. 74 lid 4: de minister voert de voorwaarden uit. Uiterlijk op deze dag heeft het openbaar ministerie ze aan hem verstrekt (art. 6:1:1
+Wetboek van Strafvordering). -/
+@[artikel "74" 4]
+def art74_lid4_verstrekkenTot (uitvoerbaarSinds : Dag) : Dag := WetboekVanStrafvordering.art6_1_1_verstrekkenTot uitvoerbaarSinds
 
 /-- `Strafbedreiging.transactieMogelijk` en `art74_lid1_mogelijk` komen overeen, voor hele jaren. -/
 theorem transactie_gelijk (n : Nat) (c : Boetecategorie) :
@@ -320,8 +339,11 @@ theorem transactie_gelijk (n : Nat) (c : Boetecategorie) :
 @[artikel "74" 3]
 def art74_lid3_bericht (soort : Feitsoort) (belanghebbendeBekend : Bool) : Bool := soort == .misdrijf && belanghebbendeBekend
 
-vereist WetboekVanStrafvordering art "6:1:1" voor Transactievoorwaarde.toegestaan omdat "lid 4: tenuitvoerlegging"
-vereist WetboekVanStrafvordering art "27a" lid 1 voor Transactievoorwaarde.toegestaan omdat "lid 5: identiteit vaststellen"
+/-- Art. 74 lid 5: hoe de identiteit bij de arbeid of het leerproject wordt vastgesteld. Alleen de eerste volzin van art. 27a lid 1 Wetboek van
+Strafvordering geldt, dus nooit met nieuwe foto's en vingerafdrukken; verwerkte vingerafdrukken mogen wel worden vergeleken (lid 2). -/
+@[artikel "74" 5]
+def art74_lid5_identiteit (vingerafdrukkenVerwerkt : Bool) : List WetboekVanStrafvordering.Identiteitshandeling :=
+  WetboekVanStrafvordering.art27a_lid1_vaststellen false ++ WetboekVanStrafvordering.art27a_lid2_verifieren vingerafdrukkenVerwerkt
 
 /-- Art. 74 lid 6: regels bij algemene maatregel van bestuur over de betaling zijn verplicht en regelen plaats en wijze,
 termijn en verantwoording; over andere voorwaarden zijn regels facultatief. -/
@@ -357,12 +379,11 @@ def Transactievoorwaarde.rechterHoudtRekening : Transactievoorwaarde → Bool
 theorem Transactievoorwaarde.gecompenseerd (v : Transactievoorwaarde) :
     (v.terugbetaald || v.rechterHoudtRekening) = true := by cases v <;> rfl
 
-/-- Art. 74b lid 4: eindigt de zaak zonder straf of maatregel, dan kan de rechter een vergoeding geven voor het gewerkte. -/
+/-- Art. 74b lid 4: eindigt de zaak zonder straf of maatregel, dan kan de rechter een vergoeding geven voor het gewerkte. Het verzoek moet binnen
+drie maanden na het einde van de zaak komen (art. 533 lid 3 Wetboek van Strafvordering). -/
 @[artikel "74b" 4]
-def art74b_lid4_vergoedingMogelijk (arbeidVerricht strafOfMaatregel verzoek : Bool) : Bool :=
-  arbeidVerricht && !strafOfMaatregel && verzoek
+def art74b_lid4_vergoedingMogelijk (arbeidVerricht strafOfMaatregel : Bool) (einde : Dag) (verzoek : Option Dag) : Bool :=
+  arbeidVerricht && !strafOfMaatregel && verzoek.any fun v => decide (v ≤ WetboekVanStrafvordering.art533_verzoekTot einde)
 
-vereist WetboekVanStrafvordering art "12k" voor Vervalgrond.vervallen omdat "art. 74b: het bevel van het gerechtshof"
-vereist WetboekVanStrafvordering art "533" voor art74b_lid4_vergoedingMogelijk omdat "lid 4: overeenkomstige toepassing"
 
 end Wetgeving.WetboekVanStrafrecht

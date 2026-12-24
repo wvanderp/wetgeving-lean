@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: bijkomende straffen (art. 28–36)
@@ -147,13 +148,20 @@ def art33c_vergoeding (opbrengst vastgesteld tegemoetkoming : Nat) (bevolen onev
   if onevenredig then max verschil tegemoetkoming else verschil
 
 /-- Art. 34: voor niet in beslag genomen voorwerpen wordt een bedrag geschat. De veroordeelde levert ze uit of betaalt dat
-bedrag; anders volgt vervangende hechtenis volgens art. 24c. -/
+bedrag; anders volgt vervangende hechtenis volgens art. 24c. Een gedeelte betalen verkort haar naar evenredigheid (art. 6:4:7 Wetboek van
+Strafvordering). -/
 @[artikel "34" 1, artikel "34" 2, artikel "34" 3]
 def art34_vervangend (uitgeleverd : Bool) (geschat betaald : Nat) : Option Nat :=
-  if uitgeleverd || geschat ≤ betaald then none else art24c_vervangendMaximum .natuurlijkPersoon geschat
+  if uitgeleverd || geschat ≤ betaald then none
+  else (art24c_vervangendMaximum .natuurlijkPersoon geschat).map fun dagen => WetboekVanStrafvordering.art6_4_7_hechtenis dagen geschat betaald 0
 
-vereist WetboekVanStrafvordering art "6:4:2" voor art34_vervangend omdat "lid 3: overeenkomstige toepassing"
-vereist WetboekVanStrafvordering art "6:4:7" voor art34_vervangend omdat "lid 3: overeenkomstige toepassing"
+/-- Art. 34 lid 3: wat na twee vergeefse aanmaningen moet worden betaald, in eurocent, met de verhogingen van art. 6:4:2 Wetboek van
+Strafvordering. -/
+@[artikel "34" 3]
+def art34_lid3_naAanmaningen (geschat : Nat) : Nat := ({ hoofdsom := 100 * geschat } : WetboekVanStrafvordering.Geldsanctie).naTweedeTermijn
+
+/-- Een niet ingeleverd voorwerp van € 1.000 kost na twee aanmaningen € 1.224. Wie de helft betaalt, halveert de hechtenis. -/
+example : art34_lid3_naAanmaningen 1000 = 122400 ∧ art34_vervangend false 1000 0 = some 40 ∧ art34_vervangend false 1000 500 = some 20 := by decide
 
 /-- Art. 36: gelast de rechter openbaarmaking, dan bepaalt hij de wijze en schat hij de kosten. Is de last volledig? -/
 @[artikel "36" 1, artikel "36" 2]

@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Toezegging
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel III en IIIa: uitsluiting, verhoging en vermindering van straf (art. 39–44a)
@@ -167,13 +168,13 @@ inductive Getuigenkorting where
   deriving DecidableEq, Repr
 
 /-- Art. 44a lid 1–3: blijft de korting binnen de grenzen? Onder a en b hoogstens de helft, onder c hoogstens een derde. Lid 3:
-bij b geldt de grens van art. 14a niet, dus kan ook een straf boven vier jaar een voorwaardelijk deel krijgen. -/
+bij b geldt de grens van art. 14a niet, dus kan ook een straf boven vier jaar een voorwaardelijk deel krijgen. De afspraak bestaat pas als de
+rechter-commissaris haar rechtmatig vindt (art. 226h lid 3 Wetboek van Strafvordering). -/
 @[artikel "44a" 1, artikel "44a" 2, artikel "44a" 3]
-def Getuigenkorting.toegestaan (straf : Nat) (vorderingOvJ geldigeAfspraak : Bool) : Getuigenkorting → Bool
-  | .vermindering n | .voorwaardelijk n => vorderingOvJ && geldigeAfspraak && decide (2 * n ≤ straf)
-  | .vervanging n => vorderingOvJ && geldigeAfspraak && decide (3 * n ≤ straf)
-
-vereist WetboekVanStrafvordering art "226h" lid 3 voor Getuigenkorting.toegestaan omdat "de rechtmatig geachte afspraak"
+def Getuigenkorting.toegestaan (straf : Nat) (vorderingOvJ rechtmatigGeoordeeld : Bool) : Getuigenkorting → Bool
+  | .vermindering n | .voorwaardelijk n =>
+    vorderingOvJ && WetboekVanStrafvordering.art226h_lid3_totStand rechtmatigGeoordeeld && decide (2 * n ≤ straf)
+  | .vervanging n => vorderingOvJ && WetboekVanStrafvordering.art226h_lid3_totStand rechtmatigGeoordeeld && decide (3 * n ≤ straf)
 
 /-- Een getuige kan bij twaalf jaar zes jaar voorwaardelijk krijgen, terwijl art. 14a daar niets voorwaardelijk toelaat. -/
 theorem Getuigenkorting.buitenArt14a :

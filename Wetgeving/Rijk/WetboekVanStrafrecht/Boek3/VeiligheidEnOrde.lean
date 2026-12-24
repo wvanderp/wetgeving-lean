@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.ToegangHandelaar
 
 /-!
 # Wetboek van Strafrecht, Boek 3, titel I en II: algemene veiligheid en openbare orde (art. 424–442a)
@@ -284,7 +285,12 @@ def art437_bijkomend : Bijkomend := { beroep := true }
 @[artikel "437ter" 1, artikel "437ter" 2]
 def art437ter (lid : Nat) : Strafbepaling := strafbaar sr!"437ter" lid art437ter_straf
 
-vereist WetboekVanStrafvordering art "552" voor art437_strafbaar omdat "de ambtenaren die inzage en bewaring kunnen vorderen"
+/-- Art. 437 lid 1 onder c, d, f en g: wie kan inzage, bezichtiging, bewaring en opgaven vorderen? De ambtenaren van art. 552 Wetboek van
+Strafvordering. -/
+@[artikel "437" 1]
+def art437_magVorderen (functie : WetboekVanStrafvordering.Art141_Functie)
+    (boa : Option (WetboekVanStrafvordering.Boa WetboekVanStrafvordering.Helingfeit)) : Bool :=
+  WetboekVanStrafvordering.art552_toegang functie boa true
 
 /-- Art. 437quater: voorschriften tegen begunstiging op aangewezen water overtreden. -/
 @[artikel "437quater"]

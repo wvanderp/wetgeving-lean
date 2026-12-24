@@ -1,4 +1,6 @@
 import Wetgeving.Rijk.WetEconomischeDelicten.H02.Uitvoering
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Schadevergoeding
 
 /-!
 # Wet op de economische delicten, titel IV: voorlopige maatregelen
@@ -209,22 +211,41 @@ def art32_kanToekennen (verzocht : Bool) (werkelijkeSchade toegekend : Nat) : Ar
   | .zonderStrafOfMaatregel => verzocht && decide (toegekend ≤ werkelijkeSchade)
   | .metStrafOfMaatregel onevenredig => verzocht && onevenredig && decide (toegekend ≤ werkelijkeSchade)
 
-vereist WetboekVanStrafvordering art "533" lid 3 voor art32_kanToekennen
-  omdat "lid 2: van overeenkomstige toepassing"
-vereist WetboekVanStrafvordering art "534" voor art32_kanToekennen
-  omdat "lid 2: van overeenkomstige toepassing"
-vereist WetboekVanStrafvordering art "535" voor art32_kanToekennen
-  omdat "lid 2: van overeenkomstige toepassing"
-vereist WetboekVanStrafvordering art "536" voor art32_kanToekennen
-  omdat "lid 2: van overeenkomstige toepassing"
+/-- Art. 32 lid 2: de weg naar het geld volgt art. 533 lid 3 en 534–536 Wetboek van Strafvordering. -/
+@[artikel "32" 2]
+structure Art32_Procedure where
+  /-- Het einde van de zaak, en het verzoek. -/
+  einde : Dag
+  verzoek : Dag
+  toegekend : Nat
+  /-- Wat hij nog aan boetes uit onherroepelijke beslissingen moet betalen (art. 534). -/
+  openstaand : Nat
+  /-- Het bevelschrift van de voorzitter (art. 536). -/
+  bevelschrift : Bool
+  deriving DecidableEq, Repr
 
-/-- Art. 32a: horen kan ook per videoconferentie, volgens art. 131a Wetboek van Strafvordering. `toegestaan`:
-dat artikel laat het in dit geval toe. -/
+/-- Art. 32 lid 2: wat de griffier uitbetaalt. Een verzoek na drie maanden levert niets op; openstaande boetes gaan eraf. -/
+@[artikel "32" 2]
+def Art32_Procedure.uitbetaald (p : Art32_Procedure) : Nat :=
+  if decide (p.verzoek ≤ WetboekVanStrafvordering.art533_verzoekTot p.einde) && WetboekVanStrafvordering.art536_uitbetalen p.bevelschrift then
+    WetboekVanStrafvordering.art534_uitTeKeren p.toegekend p.openstaand
+  else 0
+
+/-- Art. 32 lid 2: tot wanneer hoger beroep kan (art. 535): de officier veertien dagen, de verdachte een maand. -/
+@[artikel "32" 2]
+def art32_lid2_beroepTot (beslissing betekening : Dag) (doorOfficier : Bool) : Dag :=
+  WetboekVanStrafvordering.art535_beroepTot beslissing betekening doorOfficier
+
+/-- Uitbetaald wordt nooit meer dan is toegekend. -/
+theorem Art32_Procedure.uitbetaald_le (p : Art32_Procedure) : p.uitbetaald ≤ p.toegekend := by
+  unfold Art32_Procedure.uitbetaald WetboekVanStrafvordering.art534_uitTeKeren
+  split
+  · exact Nat.sub_le _ _
+  · exact Nat.zero_le _
+
+/-- Art. 32a: horen kan ook per videoconferentie, volgens art. 131a Wetboek van Strafvordering. -/
 @[artikel "32a"]
-def art32a_videoconferentie (toegestaan : Bool) : Bool := toegestaan
-
-vereist WetboekVanStrafvordering art "131a" voor art32a_videoconferentie
-  omdat "horen per videoconferentie"
+def art32a_videoconferentie (v : WetboekVanStrafvordering.Videoconferentie) : Bool := v.geldtAlsHoren
 
 /-! ## Voorbeelden -/
 

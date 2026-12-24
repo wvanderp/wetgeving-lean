@@ -1,5 +1,8 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Toezegging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Gedragsaanwijzing
 
 /-!
 # Wetboek van Strafrecht, Boek 2, titel VIII en IX: openbaar gezag en meineed (art. 177–207b)
@@ -109,8 +112,10 @@ def art182_lid2_onder3 : Strafbepaling := strafbaar sr!"182" 2 (gevangenisOfBoet
 inductive Gezagsdrager where
   | ambtenaar
   /-- Art. 183 en 184 lid 3: schipper of gezagvoerder die een bevoegdheid of plicht uit het Wetboek van Strafvordering
-  uitoefent; ook wie het hoogste gezag heeft op een aangewezen installatie. -/
+  uitoefent. -/
   | schipperOfGezagvoerder (krachtensStrafvordering : Bool)
+  /-- Art. 183, tweede zin: iemand aan boord van een installatie; alleen wie daar volgens art. 136a lid 2 van dat wetboek schipper is, telt. -/
+  | opInstallatie (rol : WetboekVanStrafvordering.AanBoord) (krachtensStrafvordering : Bool)
   /-- Art. 185a: iemand in de openbare dienst van een vreemde staat of volkenrechtelijke organisatie. -/
   | buitenlandsFunctionaris (toegelatenInNederland : Bool)
   /-- Art. 184 lid 2: krachtens wettelijk voorschrift belast met enige openbare dienst. -/
@@ -123,6 +128,7 @@ inductive Gezagsdrager where
 def Gezagsdrager.beschermd : Gezagsdrager → Bool
   | .ambtenaar => true
   | .schipperOfGezagvoerder k => k
+  | .opInstallatie rol k => rol.schipper && k
   | .buitenlandsFunctionaris t => t
   | .openbareDienst | .geen => false
 
@@ -221,10 +227,19 @@ def art184a_lid1 : Strafbepaling := strafbaar sr!"184a" 1 (gevangenisOfBoete (ja
 @[artikel "184a" 2]
 def art184a_lid2 : Strafbepaling := strafbaar sr!"184a" 2 (gevangenisOfBoete (jaar 1) .derde)
 
-/-- Art. 184a: welk lid geldt? -/
+/-- Art. 184a: welk lid geldt? `overtreden`: de gedragsaanwijzing van art. 509hh Wetboek van Strafvordering. Interpretatiekeuze: alleen een
+rechtmatig gegeven aanwijzing telt; de andere lezing laat de rechtmatigheid aan de beroepsprocedure over. -/
 @[artikel "184a" 1, artikel "184a" 2]
-def art184a_toepasselijk (opzet gedragsaanwijzingArt509hh bevelArt20Boek2BW : Bool) : Option Strafbepaling :=
-  art184a_lid1.als (opzet && gedragsaanwijzingArt509hh) <|> art184a_lid2.als (opzet && bevelArt20Boek2BW)
+def art184a_toepasselijk (opzet : Bool) (overtreden : Option WetboekVanStrafvordering.Overlastaanwijzing) (bevelArt20Boek2BW : Bool) :
+    Option Strafbepaling :=
+  art184a_lid1.als (opzet && overtreden.any (·.rechtmatig)) <|> art184a_lid2.als (opzet && bevelArt20Boek2BW)
+
+/-- **Zonder vervolging is de vierde maand vrij.** Een gedragsaanwijzing die wordt verlengd terwijl er niet wordt vervolgd, is niet rechtmatig
+gegeven; wie haar schendt, is niet strafbaar. -/
+theorem art184a_verlengdZonderVervolging (a : WetboekVanStrafvordering.Overlastaanwijzing) (h : a.verlengingen ≠ []) (hv : a.vervolgd = false) :
+    art184a_toepasselijk true (some a) false = none := by
+  have hr : a.rechtmatig = false := by simp [WetboekVanStrafvordering.Overlastaanwijzing.rechtmatig, h, hv]
+  simp [art184a_toepasselijk, hr, Strafbepaling.als]
 
 /-- Art. 185: opschudding maken en na bevel niet weggaan. -/
 @[artikel "185"]
@@ -337,11 +352,16 @@ def art192_lid2 : Strafbepaling := strafbaar sr!"192" 2 (gevangenisOfBoete (jaar
 structure Opgeroepene where
   strafzaak : Bool
   opzettelijkNietVoldaan : Bool := true
-  /-- Lid 2: een getuige met een afspraak volgens art. 226h lid 3 of 226k lid 1 Sv, die weigert te verklaren. -/
-  afspraakMetOfficier : Bool := false
+  /-- Lid 2: een getuige die weigert te verklaren na een afspraak met de officier; `some true`: de rechter-commissaris vond haar rechtmatig
+  (art. 226h lid 3 of 226k lid 1 Sv). -/
+  afspraak : Option Bool := none
   /-- Lid 3: partij in een burgerlijke procedure, als getuige gehoord, die weigert te antwoorden. -/
   partijInBurgerlijkeZaak : Bool := false
   deriving DecidableEq, Repr
+
+/-- Art. 192 lid 2: is er een afspraak? Pas na het oordeel van de rechter-commissaris. -/
+@[artikel "192" 2]
+def Opgeroepene.afspraakMetOfficier (g : Opgeroepene) : Bool := g.afspraak.any WetboekVanStrafvordering.art226h_lid3_totStand
 
 /-- Art. 192 naar de letter: lid 3 zondert de procespartij uit van "het vorige lid", dus van lid 2. -/
 @[artikel "192" 1, artikel "192" 2, artikel "192" 3]
@@ -753,11 +773,7 @@ def titelVIII : List Strafbepaling :=
 /-- De strafbepalingen van titel IX. -/
 def titelIX : List Strafbepaling := [art207_lid1, art207_lid2, art207a, art207b]
 
-vereist WetboekVanStrafvordering art "136a" lid 2 voor Gezagsdrager.beschermd omdat "art. 183: de aangewezen installatie"
-vereist WetboekVanStrafvordering art "509hh" lid 1 voor art184a_toepasselijk omdat "lid 1: de gedragsaanwijzing"
 vereist BurgerlijkWetboek art "2:20" lid 5 voor art184a_toepasselijk omdat "lid 2: het bevel van de rechter"
-vereist WetboekVanStrafvordering art "226h" lid 3 voor Opgeroepene.toepasselijk omdat "lid 2: de afspraak met een getuige"
-vereist WetboekVanStrafvordering art "226k" lid 1 voor Opgeroepene.toepasselijk omdat "lid 2: de afspraak met een getuige"
 vereist Vreemdelingenwet2000 art "66a" lid 7 voor art197_vervuld omdat "het inreisverbod"
 
 end Wetgeving.WetboekVanStrafrecht

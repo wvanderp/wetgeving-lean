@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.WetEconomischeDelicten.H02.Straffen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 
 /-!
 # Wet op de economische delicten, titel II: regeling, bewind, overlijden en tenuitvoerlegging
@@ -41,10 +42,15 @@ niet uit eigen beweging. -/
 def art10_lid2_laterRegelen (zelfdeRechter : Bool) (i : Art10_Initiatief) : Bool :=
   zelfdeRechter && i != .ambtshalve
 
-vereist WetboekVanStrafvordering art "6:4:9" voor art10_lid2_laterRegelen
-  omdat "lid 2: onverminderd art. 6:4:9"
-vereist WetboekVanStrafvordering art "6:6:26" voor art10_lid2_laterRegelen
-  omdat "lid 2: onverminderd art. 6:6:26"
+/-- Art. 10 lid 2 laat de regels voor ontneming onverlet: de inningsregels die art. 6:4:9 Wetboek van Strafvordering noemt blijven gelden. -/
+@[artikel "10" 2]
+def art10_lid2_inningGeldt (artikel : String) (lid : Nat) : Bool := WetboekVanStrafvordering.art6_4_9_vanToepassing artikel lid
+
+/-- Art. 10 lid 2 laat ook art. 6:6:26 Wetboek van Strafvordering onverlet: vermindering of kwijtschelding van het ontnemingsbedrag kan tot drie
+jaar na de laatste betaling. -/
+@[artikel "10" 2]
+def art10_lid2_kwijtscheldingMogelijk (laatsteBetaling : Option Dag) (nu : Dag) : Bool :=
+  WetboekVanStrafvordering.art6_6_26_verzoekMogelijk laatsteBetaling nu
 
 /-- Hoe een zaak wordt behandeld en beslist. -/
 structure Rechtsgang where

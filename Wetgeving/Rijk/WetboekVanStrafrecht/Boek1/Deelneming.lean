@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Ontoegankelijkmaking
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IV en V: poging, voorbereiding en deelneming (art. 45–54a)
@@ -198,11 +199,11 @@ def Drukpers.nietVervolgd (d : Drukpers) : Bool :=
 /-- Art. 54a: een tussenpersoon die gegevens van een ander doorgeeft of opslaat, wordt niet vervolgd als hij voldoet aan een
 bevel (art. 125p Wetboek van Strafvordering) of een verwijderingsbevel (art. 3 lid 1 Verordening (EU) 2021/784).
 Interpretatiekeuze: zonder bevel of beslissing is aan de voorwaarde niet voldaan en geldt de uitsluiting niet. De andere
-lezing: een tussenpersoon die nog geen bevel kreeg, kan er ook geen schenden. -/
+lezing: een tussenpersoon die nog geen bevel kreeg, kan er ook geen schenden. Of het bevel zelf klopte, doet er niet toe: hij mag erop
+vertrouwen. -/
 @[artikel "54a"]
-def art54a_nietVervolgd (alleenDoorgifteOfOpslag vanEenAnder voldoetAanBevel : Bool) : Bool :=
-  alleenDoorgifteOfOpslag && vanEenAnder && voldoetAanBevel
-
-vereist WetboekVanStrafvordering art "125p" voor art54a_nietVervolgd omdat "het bevel tot ontoegankelijkmaking"
+def art54a_nietVervolgd (alleenDoorgifteOfOpslag vanEenAnder : Bool) (bevel : Option WetboekVanStrafvordering.Ontoegankelijkheidsbevel)
+    (verwijderingsbevel opgevolgd : Bool) : Bool :=
+  alleenDoorgifteOfOpslag && vanEenAnder && (bevel.isSome || verwijderingsbevel) && opgevolgd
 
 end Wetgeving.WetboekVanStrafrecht

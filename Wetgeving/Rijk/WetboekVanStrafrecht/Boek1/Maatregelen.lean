@@ -1,6 +1,10 @@
 import Basis.Kalender
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.BijkomendeStraffen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Slachtoffer
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Beschikkingen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IIA: maatregelen (art. 36b–38z)
@@ -140,14 +144,13 @@ aansprakelijk. Uitkomst: wat de staat van een dader kan vorderen. -/
 def art36e_lid7_vordering (totaal eigenDeel : Nat) (hoofdelijk : Bool) : Nat :=
   if hoofdelijk then totaal else min eigenDeel totaal
 
-/-- Een dag gijzeling per volle € 25, met een maximum in dagen (art. 36e lid 11 en 36f lid 5). -/
-def gijzelingMaximum (bedrag maximum : Nat) : Nat := min (bedrag / 25) maximum
+/-- Een dag gijzeling per volle € 25, met een maximum in dagen (art. 36e lid 11 en 36f lid 5). Art. 6:6:25 Wetboek van Strafvordering rekent
+net zo. -/
+def gijzelingMaximum (bedrag maximum : Nat) : Nat := WetboekVanStrafvordering.gijzelingPerBedrag bedrag maximum
 
 /-- Art. 36e lid 11: gijzeling bij ontneming, hoogstens drie jaar. -/
 @[artikel "36e" 11]
 def art36e_lid11_gijzeling (bedrag : Nat) : Nat := gijzelingMaximum bedrag (jaar 3)
-
-vereist WetboekVanStrafvordering art "6:6:25" voor art36e_lid11_gijzeling omdat "gijzeling bij ontneming"
 
 /-! ## Art. 36f: schadevergoedingsmaatregel -/
 
@@ -166,19 +169,20 @@ inductive SchadevergoedingBij where
   deriving DecidableEq, Repr
 
 /-- Art. 36f lid 1–4: het bedrag dat kan worden opgelegd: hoogstens de schade waarvoor de verdachte naar burgerlijk recht
-aansprakelijk is. Betaling in gedeelten kan volgens art. 24a. -/
+aansprakelijk is. Betaling in gedeelten kan volgens art. 24a. Het geld is voor het slachtoffer of voor wie zich volgens art. 51f lid 2 Wetboek
+van Strafvordering kan voegen (`voor`). -/
 @[artikel "36f" 1, artikel "36f" 2, artikel "36f" 3, artikel "36f" 4]
-def art36f_maximum (bij : SchadevergoedingBij) (schadeWaarvoorAansprakelijk : Nat) : Nat :=
-  if bij == .anders then 0 else schadeWaarvoorAansprakelijk
+def art36f_maximum (bij : SchadevergoedingBij) (voor : WetboekVanStrafvordering.Voeger) (gevolg : WetboekVanStrafvordering.Gevolg)
+    (schadeWaarvoorAansprakelijk : Nat) : Nat :=
+  if bij == .anders || !voor.kanZichVoegen gevolg then 0 else schadeWaarvoorAansprakelijk
 
-vereist WetboekVanStrafvordering art "51f" lid 2 voor art36f_maximum omdat "lid 1: nabestaanden en andere gerechtigden"
 vereist BurgerlijkWetboek art "6:162" voor art36f_maximum omdat "lid 2: aansprakelijkheid naar burgerlijk recht"
 
-/-- Art. 36f lid 5: gijzeling bij de schadevergoedingsmaatregel, hoogstens een jaar. -/
+/-- Art. 36f lid 5: gijzeling bij de schadevergoedingsmaatregel. De rechter bepaalt de duur, hoogstens een jaar. Zij wordt toegepast volgens
+art. 6:4:20 Wetboek van Strafvordering: niet bij wie aannemelijk maakt dat hij niet kan betalen. -/
 @[artikel "36f" 5]
-def art36f_lid5_gijzeling (bedrag : Nat) : Nat := gijzelingMaximum bedrag (jaar 1)
-
-vereist WetboekVanStrafvordering art "6:4:20" voor art36f_lid5_gijzeling omdat "lid 5: gijzeling"
+def art36f_lid5_gijzeling (bedrag : Nat) (kanNietBetalen : Bool := false) : Nat :=
+  (WetboekVanStrafvordering.Gijzelingsgrond.schadevergoeding (gijzelingMaximum bedrag (jaar 1))).duur bedrag kanNietBetalen
 
 /-- **Niet betalen aan de staat weegt zwaarder dan niet betalen aan het slachtoffer.** Bij hetzelfde bedrag is de gijzeling
 bij ontneming nooit korter; bij € 27.000 is zij drie keer zo lang. -/
@@ -188,7 +192,9 @@ theorem gijzeling_verschil (b : Nat) :
   constructor
   · have h1 : jaar 1 = 360 := by decide
     have h3 : jaar 3 = 1080 := by decide
-    simp only [art36f_lid5_gijzeling, art36e_lid11_gijzeling, gijzelingMaximum, h1, h3]
+    simp only [art36f_lid5_gijzeling, art36e_lid11_gijzeling, gijzelingMaximum, WetboekVanStrafvordering.gijzelingPerBedrag,
+      WetboekVanStrafvordering.Gijzelingsgrond.duur, WetboekVanStrafvordering.Gijzelingsgrond.maximum, h1, h3]
+    simp only [Bool.false_eq_true, ite_false]
     omega
   · decide
 
@@ -293,7 +299,14 @@ def GegevensWeigeraar.gebruikToegestaan (g : GegevensWeigeraar) : Bool :=
     g.verdachteGehoord && g.onherroepelijk
 
 vereist WetOpDeRechterlijkeOrganisatie art "67" voor GegevensWeigeraar.gebruikToegestaan omdat "lid 7: de penitentiaire kamer"
-vereist WetboekVanStrafvordering art "446" voor GegevensWeigeraar.gebruikToegestaan omdat "lid 8: cassatie door het openbaar ministerie"
+
+/-- Art. 37a lid 8: het beroep van het openbaar ministerie tegen een afwijzing. Art. 446 Wetboek van Strafvordering geldt; de penitentiaire kamer
+is een kamer van het gerechtshof, dus beslist zij in hoogste feitelijke aanleg. -/
+@[artikel "37a" 8]
+def art37a_lid8_beroepOM (afgewezen : Bool) : Option WetboekVanStrafvordering.BeroepOM :=
+  WetboekVanStrafvordering.art446_beroep afgewezen false true true
+
+example : art37a_lid8_beroepOM true = some .cassatie := by decide
 
 /-- Art. 37a lid 8: gezondheidsgegevens worden vernietigd binnen negentig dagen na een onherroepelijke afwijzing, of na de
 mededeling dat er geen vordering komt. -/
@@ -382,7 +395,14 @@ tenzij het om een misdrijf tegen het lichaam gaat; tbs met voorwaarden hoogstens
 def Tbs.maximumJaren (t : Tbs) : Option Nat :=
   if t.verpleging then (if t.misdrijfTegenLichaam then none else some 4) else some 9
 
-vereist WetboekVanStrafvordering art "6:6:10" lid 1 voor Tbs.maximumJaren omdat "lid 2: alsnog een bevel tot verpleging"
+/-- Art. 38e lid 2: een latere beslissing kan verpleging brengen (art. 6:6:10 lid 1 Wetboek van Strafvordering). -/
+@[artikel "38e" 2]
+def Tbs.na (t : Tbs) (b : WetboekVanStrafvordering.TbsBeslissing) : Tbs := { t with verpleging := t.verpleging || b.metVerpleging }
+
+/-- **Alsnog verplegen verandert het maximum.** Zonder geweldsmisdrijf zakt het maximum van negen naar vier jaar; na een geweldsmisdrijf
+verdwijnt het. -/
+theorem Tbs.alsnogVerpleging :
+    ((Tbs.mk false false).na .alsnogVerpleging).maximumJaren = some 4 ∧ ((Tbs.mk false true).na .alsnogVerpleging).maximumJaren = none := by decide
 
 /-- **Tbs zonder geweldsmisdrijf duurt met voorwaarden langer dan met verpleging.** Negen jaar tegen vier. -/
 theorem Tbs.voorwaardenLanger :

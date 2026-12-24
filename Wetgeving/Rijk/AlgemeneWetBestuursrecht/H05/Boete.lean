@@ -1,6 +1,8 @@
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.AlgemeneBepalingen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Vervolging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Procesverbaal
 
 /-!
 # Awb, titel 5.4 (art. 5:40–5:54): bestuurlijke boete
@@ -136,11 +138,13 @@ structure OpgelegdeBoete where
   betaald : Nat := 0
   onherroepelijk : Option Dag := none
   overleden : Option Dag := none
-  /-- Art. 5:47: het gerechtshof beveelt vervolging voor hetzelfde feit (art. 12i Sv). -/
-  vervolgingBevolen : Bool := false
+  /-- Art. 5:47: een beklag bij het gerechtshof over het niet vervolgen van hetzelfde feit (art. 12 Sv). -/
+  beklag : Option WetboekVanStrafvordering.Beklag := none
   deriving DecidableEq, Repr
 
-vereist WetboekVanStrafvordering art "12i" voor OpgelegdeBoete omdat "art. 5:47: bevel tot vervolging"
+/-- Art. 5:47: het gerechtshof beveelt op dat beklag vervolging (art. 12i Sv). -/
+@[artikel "5:47"]
+def OpgelegdeBoete.vervolgingBevolen (b : OpgelegdeBoete) : Bool := b.beklag.any (·.uitkomst == .bevelVervolging)
 
 /-- Art. 5:42 lid 2 en 5:47: wat er van de boete overblijft. Was zij bij het overlijden nog niet onherroepelijk, dan
 vervalt zij helemaal, ook het betaalde deel. Was zij dat wel, dan vervalt alleen wat nog niet was betaald. -/
@@ -199,15 +203,14 @@ structure Boeterapport where
   /-- Lid 2 onder b en c: dezelfde inhoud als art. 5:9 voor de beschikking eist. -/
   overtreding : Art5_9_Vermelding
   /-- Lid 4: het is een proces-verbaal als bedoeld in art. 152 Sv, dat in de plaats van het rapport treedt. -/
-  procesVerbaal : Bool := false
+  procesVerbaal : Option WetboekVanStrafvordering.Procesverbaal := none
   deriving DecidableEq, Repr
 
-vereist WetboekVanStrafvordering art "152" voor Boeterapport omdat "art. 5:48 lid 4: het proces-verbaal"
-
-/-- Art. 5:48 lid 1, 2 en 4: het rapport voldoet, of een proces-verbaal neemt zijn plaats in. -/
+/-- Art. 5:48 lid 1, 2 en 4: het rapport voldoet, of een proces-verbaal neemt zijn plaats in. Dat moet dan van een
+opsporingsambtenaar zijn (art. 152 Sv); de vormeisen van art. 5:48 lid 2 gelden er niet voor. -/
 @[artikel "5:48" 1, artikel "5:48" 2, artikel "5:48" 4]
 def Boeterapport.voldoet (r : Boeterapport) : Bool :=
-  r.procesVerbaal || (r.bevoegdOpgemaakt && r.dagtekening.isSome && r.naamOvertreder && r.overtreding.volledig)
+  r.procesVerbaal.any (·.doorOpsporingsambtenaar) || (r.bevoegdOpgemaakt && r.dagtekening.isSome && r.naamOvertreder && r.overtreding.volledig)
 
 /-- De procedure die tot de boete leidde (art. 5:48–5:53). -/
 @[artikel "5:49", artikel "5:50", artikel "5:53"]

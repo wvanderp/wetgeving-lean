@@ -12,6 +12,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Processtukken
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Raadkamer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Raadsman
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Samenhang
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.SchorsingVoorlopigeHechtenis
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Slachtoffer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen

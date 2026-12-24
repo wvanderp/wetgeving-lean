@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.Grondwet.H02.Ministers
 import Wetgeving.Rijk.Grondwet.H04.Colleges
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
 
 /-!
 # Grondwet, hoofdstuk 6 (art. 112–122): rechtspraak
@@ -96,7 +97,14 @@ def art113_114_magOpleggen (s : Strafsoort) (doorRechterlijkeMacht buitenlandOfO
 example : art113_114_magOpleggen .andere false false false = true ∧
     art113_114_magOpleggen .vrijheidsontneming false false true = false := by decide
 
-vereist WetboekVanStrafvordering art "257a" voor art113_114_magOpleggen omdat "strafbeschikking zonder vrijheidsstraf"
+/-- Tot welke strafsoort van art. 113 een sanctie uit de strafbeschikking hoort (art. 257a lid 2 Wetboek van Strafvordering). -/
+@[artikel "113" 3]
+def strafsoortVan : WetboekVanStrafvordering.Art257a_Sanctie → Strafsoort
+  | .taakstraf _ | .geldboete _ | .onttrekkingAanHetVerkeer | .betalingTenBehoeveVanSlachtoffer _ | .rijontzegging _ => .andere
+
+/-- **De strafbeschikking blijft binnen de Grondwet.** Alles wat de officier van justitie zelf kan opleggen, mag zonder rechter. -/
+theorem art113_strafbeschikking (s : WetboekVanStrafvordering.Art257a_Sanctie) :
+    art113_114_magOpleggen (strafsoortVan s) false false false = true := by cases s <;> rfl
 vereist WetboekVanStrafrecht art "9" voor art113_114_magOpleggen omdat "de straffen: de doodstraf staat er niet bij"
 
 /-! ## Art. 116 en 118 lid 2 en 3: inrichting en cassatie -/
