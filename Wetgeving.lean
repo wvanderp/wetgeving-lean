@@ -39,6 +39,7 @@ import Wetgeving.Rijk.Advocatenwet.Regeling
 import Wetgeving.Rijk.Alcoholbesluit.Regeling
 import Wetgeving.Rijk.Alcoholwet.Regeling
 import Wetgeving.Rijk.AlgemeneDouanewet.Regeling
+import Wetgeving.Rijk.AlgemeneOuderdomswet.Regeling
 import Wetgeving.Rijk.AlgemeneTermijnenwet.Regeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Regeling
 import Wetgeving.Rijk.AlgemeneWetGelijkeBehandeling.Regeling
@@ -181,6 +182,7 @@ import Wetgeving.Rijk.WetTijdelijkHuisverbod.Regeling
 import Wetgeving.Rijk.WetToetsingLevensbeeindiging.Regeling
 import Wetgeving.Rijk.WetToezichtAccountantsorganisaties.Regeling
 import Wetgeving.Rijk.WetVaststellingsprocedureStaatloosheid.Regeling
+import Wetgeving.Rijk.WetVereveningPensioenrechtenBijScheiding.Regeling
 import Wetgeving.Rijk.WetVerplichteBeroepspensioenregeling.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.WetWaarderingOnroerendeZaken.Regeling

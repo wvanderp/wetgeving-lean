@@ -2,6 +2,7 @@ import Basis.Regeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BeedigdeVerklaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BurgerlijkeStand
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.CurateleEnGezag
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Echtscheiding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeboorteEnOverlijden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeregistreerdPartnerschap
