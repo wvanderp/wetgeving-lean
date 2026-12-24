@@ -1,7 +1,13 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Aanhouding
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Beslag
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Beslagbeheer
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.BijzondereOpsporing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Deskundige
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Gegevensvastlegging
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Mededelingen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Ontoegankelijkmaking
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.OpsporingGemeenschappelijk
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Processtukken
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Raadkamer
