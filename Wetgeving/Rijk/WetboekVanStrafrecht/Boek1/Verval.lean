@@ -308,6 +308,8 @@ staat. -/
 def Strafbedreiging.transactieMogelijk (s : Strafbedreiging) (soort : Feitsoort) : Bool :=
   soort == .overtreding || s.gevangenisstraf.all fun g => decide (g.maximum ≤ jaar 6)
 
+vereist WetboekVanStrafvordering art "6:1:1" voor Strafbedreiging.transactieMogelijk omdat "lid 4: de tenuitvoerlegging van de voorwaarden"
+
 /-- `Strafbedreiging.transactieMogelijk` en `art74_lid1_mogelijk` komen overeen, voor hele jaren. -/
 theorem transactie_gelijk (n : Nat) (c : Boetecategorie) :
     (gevangenisOfBoete (jaar n) c).transactieMogelijk .misdrijf = art74_lid1_mogelijk .misdrijf n := by
