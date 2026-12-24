@@ -63,6 +63,14 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Onderzoeksbevel
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.OverdrachtVervolging
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Rechtshulp
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Toezichtbeslissing
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Gratie
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Invrijheidstelling
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.JeugdTenuitvoerlegging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Rechter
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Tenuitvoerlegging
 
 /-! # Wetboek van Strafvordering -/
