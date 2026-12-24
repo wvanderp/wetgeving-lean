@@ -139,6 +139,7 @@ import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
+import Wetgeving.Rijk.WetOpDeLoonbelasting1964.Regeling
 import Wetgeving.Rijk.WetOpDeRaadVanState.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Regeling
@@ -151,6 +152,7 @@ import Wetgeving.Rijk.WetParlementaireEnquete2008.Regeling
 import Wetgeving.Rijk.WetPolitiegegevens.Regeling
 import Wetgeving.Rijk.WetRechtspositieRechterlijkeAmbtenaren.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling
+import Wetgeving.Rijk.WetSchadeloosstellingLedenTweedeKamer.Regeling
 import Wetgeving.Rijk.WetTarievenInStrafzaken.Regeling
 import Wetgeving.Rijk.WetTijdelijkHuisverbod.Regeling
 import Wetgeving.Rijk.WetToetsingLevensbeeindiging.Regeling
