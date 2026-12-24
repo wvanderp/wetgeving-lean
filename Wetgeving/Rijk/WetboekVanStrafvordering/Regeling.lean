@@ -20,7 +20,15 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Verdachte
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Vervolging
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Voorarrest
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Aangifte
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.DnaOnderzoek
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Getuigen
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Opsporing
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Procesverbaal
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.RechterCommissaris
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Toezegging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.VerdereVervolging
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Rechtsmiddelen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.ToegangHandelaar
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Tenuitvoerlegging

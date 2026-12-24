@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Politiewet2012.H01.Politie
 /-!
 # Wetboek van Strafvordering: opsporingsambtenaren
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 141 en 142 leden 1–3.
+Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 141 en 142 leden 1–4.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -71,5 +71,16 @@ vraagt ook beëdiging. -/
 theorem art142_toezichtZonderBeediging {F : Type} (g : F → Bool) (f : F) :
     art142_opsporingsbevoegd ⟨some .bijzondereWetOfVerordening, g, false⟩ f = false := by
   simp [art142_opsporingsbevoegd]
+
+/-- Art. 142 lid 4: wat bij of krachtens algemene maatregel van bestuur over boa's wordt geregeld. Voor de eerste zes is dat verplicht, voor
+bekwaamheid en betrouwbaarheid niet. Het is het Besluit buitengewoon opsporingsambtenaar. -/
+@[artikel "142" 4]
+inductive Boaregel where
+  | akteEnAanwijzing | grondgebied | beediging | instructie | toezicht | beeindiging
+  | bekwaamheidEnBetrouwbaarheid
+  deriving DecidableEq, Repr
+
+@[artikel "142" 4]
+def Boaregel.verplicht (r : Boaregel) : Bool := r != .bekwaamheidEnBetrouwbaarheid
 
 end Wetgeving.WetboekVanStrafvordering
