@@ -3,7 +3,8 @@ import Wetgeving.Rijk.BesluitProceskostenBestuursrecht.H01.Tarief
 /-!
 # Awb, hoofdstuk 8: uitspraak, griffierecht, proceskosten en hoger beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:70, 8:74, 8:75 lid 1 en 8:113 lid 1.
+Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:70, 8:74, 8:75 lid 1 en 8:113 lid 1. De
+rest van afdeling 8.2.6 staat in `Uitspraakregels.lean`, de rest van titel 8.5 in `HogerBeroep.lean`.
 <https://wetten.overheid.nl/BWBR0005537/2024-02-09>
 -/
 

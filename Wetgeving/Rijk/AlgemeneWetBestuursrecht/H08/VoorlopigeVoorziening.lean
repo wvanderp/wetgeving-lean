@@ -80,7 +80,7 @@ inductive Griffierechtgroep where
   deriving DecidableEq, Repr
 
 /-- Art. 8:41 lid 2: het griffierecht voor de hoofdzaak, in euro. -/
-@[artikel "8:41" 2]
+@[artikel "8:41" 1, artikel "8:41" 2]
 def art8_41_lid2_griffierecht : Griffierechtgroep → Nat
   | .natuurlijkVerlaagd => 51
   | .natuurlijk => 187

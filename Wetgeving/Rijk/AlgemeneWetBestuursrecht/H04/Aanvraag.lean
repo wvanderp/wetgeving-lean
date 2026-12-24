@@ -33,4 +33,83 @@ def art4_5_buitenbehandelingMogelijk (grondGeldt : Art4_5_Grond → Prop)
   (∃ grond, grondGeldt grond) ∧ herstelGelegenheid ∧
     eindeHerstel ≤ bekendgemaakt ∧ bekendgemaakt ≤ corrigeerEinddag (eindeHerstel + weken 4)
 
+/-! ## Art. 4:1–4:4: indiening en inhoud van de aanvraag -/
+
+/-- Art. 4:1: de aanvraag is schriftelijk ingediend bij het bevoegde bestuursorgaan, tenzij een wettelijk voorschrift
+anders bepaalt (`afwijkend`; dan telt of aan dat voorschrift is voldaan). -/
+@[artikel "4:1"]
+def art4_1_juistIngediend (schriftelijk bijBevoegdOrgaan : Bool) (afwijkend : Option Bool := none) : Bool :=
+  afwijkend.getD (schriftelijk && bijBevoegdOrgaan)
+
+/-- De aanvraag zelf (art. 4:2 lid 1). -/
+@[artikel "4:2" 1]
+structure Art4_2_Aanvraag where
+  ondertekend : Bool
+  /-- a -/
+  naamEnAdres : Bool
+  /-- b -/
+  dagtekening : Bool
+  /-- c: een aanduiding van de gevraagde beschikking. -/
+  aanduidingBeschikking : Bool
+  deriving DecidableEq, Repr
+
+@[artikel "4:2" 1]
+def Art4_2_Aanvraag.volledig (a : Art4_2_Aanvraag) : Bool :=
+  a.ondertekend && a.naamEnAdres && a.dagtekening && a.aanduidingBeschikking
+
+/-- Een gegeven of bescheid bij de aanvraag (art. 4:2 lid 2 en 4:3). -/
+@[artikel "4:2" 2, artikel "4:3"]
+structure Art4_2_Gegeven where
+  /-- Nodig voor de beslissing op de aanvraag. -/
+  nodig : Bool
+  /-- De aanvrager kan er redelijkerwijs de beschikking over krijgen. -/
+  verkrijgbaar : Bool
+  verstrekt : Bool
+  /-- Art. 4:3 lid 1: het belang van het gegeven weegt niet op tegen dat van de persoonlijke levenssfeer of van de
+  bescherming van bedrijfs- en fabricagegegevens (oordeel). -/
+  privacyOfBedrijfsbelangZwaarder : Bool := false
+  /-- Art. 4:3 lid 2: een wettelijk voorschrift wijst het gegeven aan en bepaalt dat het moet worden overgelegd. -/
+  verplichtOverTeLeggen : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 4:3: de aanvrager mag het gegeven weigeren. -/
+@[artikel "4:3" 1, artikel "4:3" 2]
+def Art4_2_Gegeven.magWeigeren (g : Art4_2_Gegeven) : Bool :=
+  g.privacyOfBedrijfsbelangZwaarder && !g.verplichtOverTeLeggen
+
+/-- Art. 4:2 lid 2 met 4:3: dit gegeven ontbreekt niet ten onrechte. -/
+@[artikel "4:2" 2, artikel "4:3"]
+def Art4_2_Gegeven.inOrde (g : Art4_2_Gegeven) : Bool :=
+  g.verstrekt || !g.nodig || !g.verkrijgbaar || g.magWeigeren
+
+/-- Art. 4:2: de aanvraag is volledig, met alle gegevens die de aanvrager moest geven. -/
+@[artikel "4:2"]
+def art4_2_voldaan (a : Art4_2_Aanvraag) (l : List Art4_2_Gegeven) : Bool := a.volledig && l.all (·.inOrde)
+
+/-- Een aangewezen gegeven kan de aanvrager niet weigeren, hoe privé het ook is. -/
+theorem art4_3_lid2_nietWeigeren (g : Art4_2_Gegeven) (h : g.verplichtOverTeLeggen = true) :
+    g.magWeigeren = false := by simp [Art4_2_Gegeven.magWeigeren, h]
+
+/-- Art. 4:3a: van een elektronische aanvraag bevestigt het bestuursorgaan de ontvangst. Voor een aanvraag op papier
+geldt dat niet. -/
+@[artikel "4:3a"]
+def art4_3a_voldaan (elektronisch bevestigd : Bool) : Bool := !elektronisch || bevestigd
+
+/-- Art. 4:4: het bevoegde bestuursorgaan kan een formulier vaststellen als een wettelijk voorschrift dat niet al
+regelt. -/
+@[artikel "4:4"]
+def art4_4_magFormulierVaststellen (bevoegdOpAanvraag wettelijkVoorzien : Bool) : Bool :=
+  bevoegdOpAanvraag && !wettelijkVoorzien
+
+/-! ## Art. 4:6: de herhaalde aanvraag -/
+
+/-- Art. 4:6 lid 2: het bestuursorgaan kan de nieuwe aanvraag afwijzen onder verwijzing naar de eerdere, zonder eerst
+gelegenheid tot aanvulling te geven (art. 4:5). `eerderAfgewezen`: geheel of gedeeltelijk. -/
+@[artikel "4:6" 1, artikel "4:6" 2]
+def art4_6_vereenvoudigdAfwijzen (eerderAfgewezen nieuweFeitenVermeld : Bool) : Bool :=
+  eerderAfgewezen && !nieuweFeitenVermeld
+
+/-- Na een toewijzing geldt art. 4:6 niet: dan moet de nieuwe aanvraag gewoon worden beoordeeld. -/
+theorem art4_6_nietNaToewijzing (n : Bool) : art4_6_vereenvoudigdAfwijzen false n = false := rfl
+
 end Wetgeving.Awb
