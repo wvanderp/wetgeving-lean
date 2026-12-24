@@ -78,7 +78,7 @@ oplegt.
 - **Keten van hulp.** Art. 134a telt zelf als voorbereidend misdrijf, zodat ook hulp bij hulp strafbaar is, zonder einde (`art134a_keten`).
 - **Uitkeringsfraude.** Het misdrijf van art. 227b valt altijd samen met de overtreding van art. 447d; de keuze scheelt vier jaar tegen zes maanden en twaalf jaar verjaring tegen drie (`uitkering_dubbel`).
 - **Noodverordening en noodbevel.** De maxima zijn gelijk, maar het ene is een overtreding en het andere een misdrijf (`noodverordening_noodbevel`).
-- **Register aan boord.** Art. 471 en 471a bestraffen hetzelfde verzuim verschillend (`register_dubbel`).
+- **Register aan boord.** Art. 471 lid 1 onder 2° noemt voor het register van strafbare feiten art. 539u Sv, maar dat gaat over het melden van misdrijven; het register staat in art. 539v. Niet melden (art. 471a) wordt zwaarder bestraft dan het register niet bijhouden (`register_lichterDanMelding`).
 - **Art. 130b** voegt niets toe aan wat al uit art. 130 volgt (`art130b_overbodig`).
 
 ## Boek 2 als geheel

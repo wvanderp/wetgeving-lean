@@ -73,6 +73,7 @@ Boek 2:
 
 - **Drukpers.** Art. 132 lid 3 geldt niet voor lid 2. In art. 418 en 419 is elk van de twee onderdelen genoeg.
 - **Getuigen.** "Het vorige lid" in art. 192 lid 3 is lid 1.
+- **Gedragsaanwijzing.** Alleen het overtreden van een rechtmatig gegeven aanwijzing is strafbaar (art. 184a lid 1).
 - **Verhogingen.** Verhogingen met een derde binnen art. 248 en 285 worden niet gestapeld. Bij vernieling telt art. 354a wel bovenop art. 354.
 - **Tikfout.** "Vijften jaren" in art. 161 is vijftien jaren.
 - **Bijkomende straffen.** "Doodslag" en "moord" in art. 295 zijn art. 287–289.
@@ -95,6 +96,7 @@ Boek 3:
   wijst de handelaar van art. 437 aan.
 - De Rijkswet op het Nederlanderschap rekent bij intrekking (art. 14 lid 2) met titel I–IV en met art. 83, 134a en 205.
 - De Gemeentewet laat een verklaring voor de onderzoekscommissie alleen toe als bewijs van meineed (art. 207 lid 1).
+- Waar het wetboek naar het [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) verwijst, rekent het met dat artikel zelf.
 - De Wet op de economische delicten gebruikt de straffen en maatregelen van Boek 1, de Awb het daderschap van art. 51.
 
 ## Wat zonder regel bleef

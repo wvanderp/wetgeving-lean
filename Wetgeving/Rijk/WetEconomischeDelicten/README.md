@@ -46,5 +46,5 @@ De lijsten zijn met een script uit de officiële XML gemaakt. Clausules als "voo
 ## Niet uitgewerkt
 
 - Of een lagere regeling een voorschrift "als strafbaar feit" aanduidt. Dat staat in die regeling en is een voorwaarde in `vervuld`.
-- De artikelen van het Wetboek van Strafvordering en het Wetboek van Strafrecht die van overeenkomstige toepassing zijn. Zij staan als `vereist` in de code; `lake exe wetgeving nodig WetEconomischeDelicten` toont ze.
+- De bepalingen uit andere wetten die nog niet in Lean staan of nog niet zijn gekoppeld. Zij staan als `vereist` in de code; `lake exe wetgeving nodig WetEconomischeDelicten` toont ze. De artikelen van het Wetboek van Strafvordering zijn wel gekoppeld.
 - Art. 64–86 wijzigden in 1951 andere wetten. De officiële tekst geeft hun inhoud niet meer; in Lean staat alleen dat het wijzigingsartikelen zijn.
