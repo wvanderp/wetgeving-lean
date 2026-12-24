@@ -41,10 +41,12 @@ import Wetgeving.Rijk.Alcoholwet.Regeling
 import Wetgeving.Rijk.AlgemeneDouanewet.Regeling
 import Wetgeving.Rijk.AlgemeneTermijnenwet.Regeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Regeling
+import Wetgeving.Rijk.AlgemeneWetGelijkeBehandeling.Regeling
 import Wetgeving.Rijk.AlgemeneWetInzakeRijksbelastingen.Regeling
 import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.Regeling
 import Wetgeving.Rijk.Ambtenarenwet2017.Regeling
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Regeling
+import Wetgeving.Rijk.Archiefwet1995.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
