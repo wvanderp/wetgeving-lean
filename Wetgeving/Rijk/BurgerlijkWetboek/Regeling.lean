@@ -2,7 +2,10 @@ import Basis.Regeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Adoptie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Afstamming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BeedigdeVerklaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsbewind
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsmaatregelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.BurgerlijkeStand
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Curatele
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.CurateleEnGezag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Echtscheiding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeboorteEnOverlijden
@@ -13,6 +16,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVoltrekking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkseVoorwaarden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.LatereVermeldingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Levensonderhoud
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Mentorschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Naam
@@ -21,6 +26,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Nietigverklaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Omgang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.OuderlijkGezag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.RechtenEchtgenoten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Vermissing
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind

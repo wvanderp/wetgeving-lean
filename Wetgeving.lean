@@ -145,6 +145,7 @@ import Wetgeving.Rijk.WetFinancieringSocialeVerzekeringen.Regeling
 import Wetgeving.Rijk.WetGeluidhinder.Regeling
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Regeling
 import Wetgeving.Rijk.WetGewetensbezwarenMilitaireDienst.Regeling
+import Wetgeving.Rijk.WetGriffierechtenBurgerlijkeZaken.Regeling
 import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.Regeling
@@ -188,9 +189,11 @@ import Wetgeving.Rijk.WetToezichtAccountantsorganisaties.Regeling
 import Wetgeving.Rijk.WetVaststellingsprocedureStaatloosheid.Regeling
 import Wetgeving.Rijk.WetVereveningPensioenrechtenBijScheiding.Regeling
 import Wetgeving.Rijk.WetVerplichteBeroepspensioenregeling.Regeling
+import Wetgeving.Rijk.WetVerplichteGeestelijkeGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.WetWaarderingOnroerendeZaken.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
+import Wetgeving.Rijk.WetZorgEnDwang.Regeling
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Regeling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Regeling
 import Wetgeving.Rijk.WetboekVanStrafvordering.Regeling
