@@ -22,7 +22,7 @@ def art4_13_beslisduur (wettelijk : Option Nat) (redelijk : Nat) : Nat :=
 /-- Awb 4:14 leden 1–2: bij verwachte overschrijding van de wettelijke termijn is een
 mededeling vereist als het bestuursorgaan na afloop bevoegd blijft. De mededeling
 noemt een zo kort mogelijke nadere termijn en wijzigt de wettelijke termijn zelf niet. -/
-@[artikel "4:14" 1]
+@[artikel "4:14" 1, artikel "4:14" 2]
 def art4_14_lid1_mededelingVereist
     (wettelijkeTermijnKanNietWordenGehaald bevoegdheidBlijft : Prop) : Prop :=
   wettelijkeTermijnKanNietWordenGehaald ∧ bevoegdheidBlijft

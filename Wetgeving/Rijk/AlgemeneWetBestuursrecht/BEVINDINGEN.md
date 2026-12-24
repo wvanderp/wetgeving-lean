@@ -6,6 +6,32 @@
 
 - **Art. 3:27 lid 4** laat een verzoek om rechtstreeks beroep afwijzen als tegen een van de andere gecoördineerde besluiten een bezwaarschrift zonder zo'n verzoek is ingediend. Art. 7:1a lid 2 kent dezelfde regel voor bezwaren tegen hetzelfde besluit, maar zondert kennelijk niet-ontvankelijke bezwaarschriften uit. Die uitzondering ontbreekt in art. 3:27 lid 4. Een kansloos bezwaar tegen een ander besluit houdt het rechtstreeks beroep dus tegen, terwijl hetzelfde bezwaar tegen het eigen besluit dat niet doet. Bewezen in `art3_27_lid4_kennelijkNietOntvankelijk`. Of dit zo is bedoeld, is niet nagezocht.
 
+- **Art. 4:100** kent geen uitzondering voor wie zelf onjuiste gegevens gaf. Art. 4:102 lid 3 heeft die wel. Dat lid is hier gelezen als een uitzondering voor de gevallen van dat artikel; bij een te late beschikking is de rente dan ook bij een eigen fout verschuldigd. Lid 3 noemt zelf geen beperking, dus een ruimere lezing past het ook op art. 4:100 toe. De gevolgen van de gekozen lezing staan in `art4_100_eigenFoutTeltNiet`. Of dit zo is bedoeld, is niet nagezocht.
+
+- **Art. 4:78 lid 5** laat vrijstelling toe van het accountantsonderzoek van lid 1–4, maar noemt art. 4:79 niet. Dat artikel breidt dezelfde opdracht uit tot de naleving van de verplichtingen. Wat er bij vrijstelling met dat deel gebeurt, staat er niet.
+
+- **Art. 7:17** noemt niet de uitzondering van art. 7:3 onder e. Wie in bezwaar volledig gelijk krijgt, hoeft niet te worden gehoord; in administratief beroep wel. Bewezen in `art7_17_volledigTegemoet`. Of dit zo is bedoeld, is niet nagezocht.
+
+- **Art. 7:26 lid 3** mist het slot van art. 7:12 lid 2: "tenzij het bestreden besluit in stand wordt gelaten". Een beslissing op administratief beroep over een besluit dat niet tot belanghebbenden was gericht, moet dus altijd ook op de oorspronkelijke wijze worden bekendgemaakt. Bewezen in `art7_26_lid3_strenger`. Of dit zo is bedoeld, is niet nagezocht.
+
+- **Art. 8:76** somt op welke uitspraken over griffierecht een executoriale titel geven en noemt art. 8:82 lid 4. De vergoeding door het bestuursorgaan bij uitspraak staat in lid 5; lid 4 gaat over terugbetaling door de griffier. De verwijzing lijkt één lid te laag. Of dit zo is bedoeld, is niet nagezocht.
+
+- **Art. 8:80a lid 1** schrijft een tussenuitspraak voor als de rechter art. 8:51a toepast. Art. 8:51d, de lus in hoogste aanleg, noemt het niet, en art. 8:51d verklaart art. 8:80a ook niet van toepassing. Hier is aangenomen dat het ook dan geldt.
+
+## Bevoegdheden en termijnen die niet op elkaar aansluiten
+
+- **Art. 4:49 lid 3 en 4:57 lid 4** geven allebei vijf jaar, maar vanaf een andere dag: intrekken telt vanaf de bekendmaking van de subsidievaststelling, terugvorderen vanaf de vaststelling zelf. Ligt daar tijd tussen, dan zijn er aan het eind dagen waarop intrekken nog kan en terugvorderen niet meer. `art4_57_lid4_eerderDanIntrekking` rekent een voorbeeld uit. Of dit zo is bedoeld, is niet nagezocht.
+
+- **Bijlage 2, art. 8 lid 2** wijst voor onder meer mijnbouwbesluiten vijf rechtbanken aan "in het ressort waarvan" de indiener woont. In het ressort Arnhem-Leeuwarden zijn dat er twee: Noord-Nederland en Gelderland. Lid 9 verdeelt dat ressort bij rijksbelastingen wel, lid 2 niet. Iemand uit Overijssel heeft bij lid 2 dus twee bevoegde rechtbanken. Bewezen in `bijlage2_art8_lid2_tweeRechtbanken`, naast `bijlage2_art8_lid9_eenRechtbank`. Of dit zo is bedoeld, is niet nagezocht.
+
+## Termijn of geval dat niet is geregeld
+
+- **Art. 4:69 lid 2** laat de administratie zeven jaar bewaren, maar zegt niet vanaf wanneer.
+- **Art. 8:42 lid 1**, tweede zin, geeft vier weken voor een verweerschrift waar de rechter om vraagt, maar zegt niet vanaf welke dag.
+- **Art. 8:55b lid 3** laat de rechter zo mogelijk binnen dertien weken uitspraak doen, zonder begin te noemen. Lid 1 doet dat wel.
+- **Art. 8:9** wijst aan wie beslist bij geschillen tussen rechtbanken over hun bevoegdheid, maar noemt de gerechtshoven niet. Die zijn in belastingzaken wel hogerberoepsrechter.
+- **Art. 8:118 lid 2** regelt het kostenverzoek bij mondelinge intrekking alleen voor de partij die daarbij aanwezig is. Voor een afwezige partij staat er niets.
+
 ## Termijn die langer wordt in plaats van korter
 
 - **Art. 3:18 lid 4** geeft het bestuursorgaan vier weken na de zienswijzentermijn als er geen zienswijzen zijn, "in afwijking van het eerste of derde lid". Er staat niet bij dat de gewone termijn de bovengrens blijft. Legt het bestuursorgaan het ontwerp laat ter inzage, dan eindigen de vier weken na de zes maanden van lid 1. In het voorbeeld van `art3_18_lid4_kanLater` is het verschil ruim een maand: 10 april in plaats van 1 maart 2024.
@@ -18,6 +44,29 @@
 
 - **Art. 3:26 lid 2** gaat over de terinzagelegging van de genomen besluiten, voor zover "wettelijk voorgeschreven op grond van afdeling 3.4". Afdeling 3.4 regelt alleen de terinzagelegging van het ontwerp (art. 3:11 en 3:14). Die van het besluit staat in art. 3:44, in afdeling 3.6. Art. 3:25 lid 1 onder a noemt art. 3:44 wel. Hier is de zinsnede gelezen als: als afdeling 3.4 is toegepast.
 
+- **Bijlage 2, art. 8 lid 5** noemt "de rechtbank te Haarlem". Een rechtbank met die naam bestond op de peildatum niet; het moet de rechtbank Noord-Holland zijn, zoals in lid 4.
+
+- **Art. 5:12 lid 3, 5:19 lid 5 en 11:2** noemen Onze Minister van Veiligheid en Justitie. Die heette op de peildatum Minister van Justitie en Veiligheid.
+
+## Woord dat niet past
+
+- **Art. 7:28 lid 2** vergoedt kosten als het bestreden besluit "wordt herroepen". In administratief beroep herroept het beroepsorgaan niet, het vernietigt (art. 7:25). Letterlijk gelezen is er dus nooit een vergoeding. Bewezen in `art7_28_letterlijkNooit`. Hier omvat herroepen ook vernietigen.
+- **Art. 7:17 onder d** gaat over een termijn "door het bestuursorgaan gesteld". In administratief beroep hoort het beroepsorgaan (art. 7:16).
+- **Art. 4:130** heeft het in lid 1 over een adviescommissie die is "ingesteld", in lid 2 over dezelfde commissie die is "ingeschakeld".
+
+## Verouderd bedrag
+
+- **Art. 4:113 lid 1** noemt een grens van € 454. Bij de tekst in het BWB-bestand staat de noot "Per 1 januari 2015: € 500". Art. 11:2 lid 2 laat zo'n wijziging bij ministeriële regeling toe, maar wie alleen de wettekst leest, rekent met het oude bedrag.
+
 ## Taalfout
 
 - **Art. 3:25 lid 1 onder a**: "de […] vereiste terinzageleggingen geschiedt". Bij het meervoud hoort "geschieden".
+- **Art. 5:34 lid 1**: "gehele of gedeeltelijk onmogelijkheid"; het moet "gedeeltelijke" zijn.
+- **Art. 8:33 lid 3** eindigt zonder punt.
+- **Art. 9:8 lid 1 onder e**: "onderworpen is geweest of,"; de komma hoort vóór "of".
+- **Art. 9:36 lid 5**: "die niet opgenomen in het rapport"; er ontbreekt "is".
+- **Bijlage 1 en 2**, Bekendmakingswet: "indien overeenkomstige toepassing is gegeven artikel 121"; er ontbreekt "aan".
+- **Bijlage 2, art. 2**, Kieswet: "X 4a, derde lidX 5"; er ontbreekt een komma met spatie.
+- **Bijlage 2, art. 2**, Mijnbouwwet: "krachtens 39, eerste lid"; er ontbreekt "artikel".
+- **Bijlage 2, art. 2**, Waterschapswet: onderdeel d komt twee keer voor.
+- **Bijlage 2, art. 7 en 11**: "Wet privatisering APB"; dat is ABP, zoals in art. 10. Art. 11 heeft ook "de artikelen de artikelen 21".

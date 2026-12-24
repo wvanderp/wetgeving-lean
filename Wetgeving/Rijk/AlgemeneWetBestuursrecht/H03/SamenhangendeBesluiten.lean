@@ -14,7 +14,7 @@ Art. 3:19 is afdeling 3.4a (informatie), art. 3:20–3:29 is afdeling 3.5 (coör
 Alle dagen lopen op de echte kalender; de Algemene termijnenwet is al verwerkt.
 
 Tegen het coördinatiebesluit (art. 3:20 onder b) en de besluiten van art. 3:21 lid 3 en 3:25 lid 1 onder h staat geen
-beroep open (art. 8:4 lid 1 onder e, hier niet uitgewerkt).
+beroep open (art. 8:4 lid 1 onder e, in `H08/Bevoegdheid.lean`).
 -/
 
 namespace Wetgeving.Awb

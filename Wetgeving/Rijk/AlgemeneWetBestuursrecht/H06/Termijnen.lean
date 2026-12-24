@@ -6,7 +6,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005537/2024-02-09>
 
-Van art. 6:8 staan lid 1 en 4 erin, van art. 6:10 lid 1 en van art. 6:15 lid 3.
+Art. 6:15 lid 1 en 2 (doorzending) staat in `Behandeling.lean`.
 -/
 
 namespace Wetgeving.Awb
@@ -27,6 +27,21 @@ terinzagelegging als het besluit tot belanghebbenden is gericht en met afdeling 
 def art6_8_beginpuntBeroep (gerichtTotBelanghebbenden afdeling3_4 : Bool) (bekendgemaakt terInzage : Dag) : Dag :=
   if gerichtTotBelanghebbenden && afdeling3_4 then terInzage else bekendgemaakt
 
+/-- Bijzondere beginpunten van de termijn (art. 6:8 lid 2 en 3). -/
+@[artikel "6:8" 2, artikel "6:8" 3]
+inductive Art6_8_Bijzonder where
+  /-- Lid 2: bezwaar tegen een besluit waartegen alleen bepaalde belanghebbenden administratief beroep konden instellen.
+  `eindeAdministratiefBeroep`: de laatste dag van die beroepstermijn, die ongebruikt is verstreken. -/
+  | naAdministratiefBeroep (eindeAdministratiefBeroep : Dag)
+  /-- Lid 3: beroep tegen een besluit dat goedkeuring nodig heeft; de bekendmaking van het goedkeuringsbesluit. -/
+  | naGoedkeuring (goedkeuringBekendgemaakt : Dag)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:8 lid 2 en 3: het beginpunt voor `art6_8_laatsteDag` in deze gevallen. -/
+@[artikel "6:8" 2, artikel "6:8" 3]
+def Art6_8_Bijzonder.beginpunt : Art6_8_Bijzonder → Dag
+  | .naAdministratiefBeroep d | .naGoedkeuring d => d
+
 /-- Hoe en wanneer een bezwaar- of beroepschrift is ingediend. -/
 @[artikel "6:9"]
 structure Indiening where
@@ -42,11 +57,16 @@ def art6_9_tijdig (laatsteDag : Dag) (i : Indiening) : Bool :=
   decide (i.ontvangen ≤ laatsteDag) ||
     i.terPost.any fun p => decide (p ≤ laatsteDag) && decide (i.ontvangen ≤ laatsteDag + weken 1)
 
-/-- Art. 6:10 lid 1: een stuk van vóór het begin van de termijn is niet om die reden niet-ontvankelijk als het besluit al
-tot stand was gekomen, of de indiener dat redelijkerwijs kon menen. -/
+/-- Art. 6:10 lid 1: een stuk van vóór het begin van de termijn is niet om die reden niet-ontvankelijk als het besluit
+al tot stand was gekomen, of de indiener dat redelijkerwijs kon menen. -/
 @[artikel "6:10" 1]
 def art6_10_nietTeVroeg (eersteDag : Dag) (i : Indiening) (totStandGekomen konDatMenen : Bool) : Bool :=
   decide (eersteDag ≤ i.ontvangen) || totStandGekomen || konDatMenen
+
+/-- Art. 6:10 lid 2: de behandeling van een te vroeg ingediend stuk kan wachten tot de termijn begint. -/
+@[artikel "6:10" 2]
+def art6_10_lid2_magAanhouden (eersteDag nu : Dag) (i : Indiening) : Bool :=
+  decide (i.ontvangen < eersteDag) && decide (nu < eersteDag)
 
 /-- Art. 6:15 lid 3: de dag die telt als een stuk eerst bij een onbevoegd orgaan is ingediend: de dag van die indiening,
 behalve bij kennelijk onredelijk gebruik van procesrecht. -/

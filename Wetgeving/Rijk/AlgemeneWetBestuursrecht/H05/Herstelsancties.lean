@@ -5,7 +5,9 @@ import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.H01.Binnentreden
 # Awb titels 5.1 en 5.3: overtreding, last onder bestuursdwang en last onder dwangsom
 
 Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 5:1, 5:2, 5:21, 5:24, 5:25, 5:27, 5:28,
-5:30–5:32b.
+5:30–5:32b. De overige leden en artikelen staan in `AlgemeneBepalingen.lean`, `Bestuursdwang.lean` en
+`LastOnderDwangsom.lean`.
+<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
 -/
 
 namespace Wetgeving.Awb
@@ -65,7 +67,8 @@ def art5_32_bevoegd (bevoegdTotBestuursdwang : Bool) : LastSoort → Bool
   | .bestuursdwang | .dwangsom => bevoegdTotBestuursdwang
 
 /-- Art. 5:21, 5:24, 5:31d–5:32b: de last voldoet aan de eisen van titel 5.3. -/
-@[artikel "5:21"]
+@[artikel "5:21", artikel "5:24" 1, artikel "5:24" 2, artikel "5:31d", artikel "5:32" 2, artikel "5:32a" 1,
+  artikel "5:32a" 2, artikel "5:32b" 1, artikel "5:32b" 2, artikel "5:32b" 3]
 def last_voldoet (bevoegdTotBestuursdwang : Bool) (l : Last) : Bool :=
   art5_32_bevoegd bevoegdTotBestuursdwang l.soort && l.overtreding &&
     l.herstelmaatregelenOmschreven &&
