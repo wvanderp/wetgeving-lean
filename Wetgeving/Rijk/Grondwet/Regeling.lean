@@ -1,5 +1,15 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Grondwet.H01.Gelijkheid
 import Wetgeving.Rijk.Grondwet.H01.Grondrechten
+import Wetgeving.Rijk.Grondwet.H01.Grondslag
+import Wetgeving.Rijk.Grondwet.H01.Persoon
+import Wetgeving.Rijk.Grondwet.H01.Proces
+import Wetgeving.Rijk.Grondwet.H01.SocialeGrondrechten
+import Wetgeving.Rijk.Grondwet.H02.Erfopvolging
+import Wetgeving.Rijk.Grondwet.H02.KoninklijkGezag
+import Wetgeving.Rijk.Grondwet.H02.Ministers
+import Wetgeving.Rijk.Grondwet.H03.Samenstelling
+import Wetgeving.Rijk.Grondwet.H03.Werkwijze
 import Wetgeving.Rijk.Grondwet.H06.Rechtspraak
 
 /-! # Grondwet -/

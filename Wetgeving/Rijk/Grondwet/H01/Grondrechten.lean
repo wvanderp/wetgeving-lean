@@ -1,8 +1,11 @@
-import Basis.Verwijzing
+import Wetgeving.Rijk.Grondwet.H01.Grondslag
 import Basis.Tijd
 
 /-!
 # Grondwet, hoofdstuk 1: Grondrechten (art. 6–9, 11 en 12)
+
+De andere artikelen van dit hoofdstuk staan in `Gelijkheid.lean` (1–5), `Persoon.lean` (10, 13–15),
+`Proces.lean` (16–18) en `SocialeGrondrechten.lean` (19–23).
 
 Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml` uit de
 BWB-repository), geldend op de peildatum 9 februari 2024.
@@ -25,37 +28,6 @@ aan de grenzen die de artikelen daaraan stellen.
 -/
 
 namespace Wetgeving.Grondwet
-
-/-! ## Grondslag van een beperking
-
-De Grondwet onderscheidt "bij de wet" (alleen de formele wetgever) van "bij of krachtens de wet"
-(ook een lager orgaan, na delegatie). "De wet kan regels stellen" (art. 6 lid 2, art. 9 lid 2)
-laat delegatie toe; zo stelt de gemeenteraad krachtens de Wom regels over manifestaties. -/
-
-/-- Waarop een beperking van een grondrecht berust. -/
-inductive Grondslag where
-  /-- Een formele wet (regering en Staten-Generaal samen). -/
-  | wet
-  /-- Een regeling of besluit van een ander orgaan op grond van een wet (delegatie, attributie). -/
-  | krachtensWet
-  /-- Geen wettelijke grondslag. -/
-  | geen
-  deriving DecidableEq, Repr
-
-/-- "bij de wet": alleen de formele wetgever. -/
-def bijDeWet : Grondslag → Bool
-  | .wet => true
-  | _ => false
-
-/-- "bij of krachtens de wet": de formele wetgever of een orgaan waaraan de wet dat overlaat. -/
-def bijOfKrachtensDeWet : Grondslag → Bool
-  | .geen => false
-  | _ => true
-
-/-- Wat "bij de wet" mag, mag ook "bij of krachtens de wet". -/
-theorem bijDeWet_bijOfKrachtens (g : Grondslag) (h : bijDeWet g = true) :
-    bijOfKrachtensDeWet g = true := by
-  cases g <;> simp_all [bijDeWet, bijOfKrachtensDeWet]
 
 /-- De doelen waarvoor art. 6 lid 2 en art. 9 lid 2 regels toelaten: "ter bescherming van de
 gezondheid, in het belang van het verkeer en ter bestrijding of voorkoming van
@@ -223,6 +195,32 @@ example : art7_voorafgaandeEisVerboden { middel := .drukpers } ⟨false⟩ = tru
 /-- Art. 7 lid 3: een verlof voor een spandoek wegens de tekst erop is verboden. -/
 example : art7_voorafgaandeEisVerboden { middel := .ander } ⟨true⟩ = true := rfl
 
+/-- Art. 7 lid 1 en lid 3: "behoudens ieders verantwoordelijkheid volgens de wet". Achteraf, bijvoorbeeld door
+strafbaarstelling, mag alleen de formele wetgever de uitingsvrijheid beperken; zie `art6_lid1_beperkingMogelijk`
+voor dezelfde woorden. -/
+@[artikel "7" 1, artikel "7" 3]
+def art7_beperkingAchterafMogelijk (g : Grondslag) : Bool := bijDeWet g
+
+/-- Art. 7 lid 2, eerste zin: "De wet stelt regels omtrent radio en televisie." -/
+@[artikel "7" 2]
+def art7_lid2_regels : Opdracht := ⟨.regelen, true⟩
+
+vereist Mediawet2008 voor art7_lid2_regels omdat "de regels over radio en televisie"
+
+/-- Art. 7 lid 3, tweede zin: "De wet kan het geven van vertoningen toegankelijk voor personen jonger dan zestien jaar
+regelen ter bescherming van de goede zeden." Een keuring vooraf mag dus, maar alleen voor een vertoning die voor hen
+toegankelijk is, en alleen met dat doel. Bij radio en televisie staat lid 2 daaraan in de weg. -/
+@[artikel "7" 3]
+def art7_lid3_vertoningsregel (g : Grondslag) (middel : Art7_Middel) (toegankelijkVanafLeeftijd : Nat)
+    (terBeschermingGoedeZeden : Bool) : Bool :=
+  Wetsterm.regelen.toegestaan g && middel == .ander && decide (toegankelijkVanafLeeftijd < 16) &&
+    terBeschermingGoedeZeden
+
+/-- Voor een vertoning vanaf zestien jaar geeft lid 3 geen grond voor regels, welk doel zij ook dienen. -/
+theorem art7_lid3_vanafZestien (g : Grondslag) (m : Art7_Middel) (n : Nat) (z : Bool) (h : 16 ≤ n) :
+    art7_lid3_vertoningsregel g m n z = false := by
+  simp [art7_lid3_vertoningsregel, Nat.not_lt.2 h]
+
 /-! ## Art. 8: vereniging -/
 
 /-- Art. 8: "Het recht tot vereniging wordt erkend. Bij de wet kan dit recht worden beperkt in
@@ -242,6 +240,11 @@ inductive Art9_Recht where
   | vergadering
   | betoging
   deriving DecidableEq, Repr
+
+/-- Art. 9 lid 1: het recht "wordt erkend, behoudens ieders verantwoordelijkheid volgens de wet". Een beperking achteraf
+komt van de formele wetgever, voor vergadering en betoging gelijk. -/
+@[artikel "9" 1]
+def art9_lid1_beperkingAchterafMogelijk (_ : Art9_Recht) (g : Grondslag) : Bool := bijDeWet g
 
 /-- Art. 9 lid 2: "De wet kan regels stellen ter bescherming van de gezondheid, in het belang van
 het verkeer en ter bestrijding of voorkoming van wanordelijkheden." Anders dan art. 6 lid 2
