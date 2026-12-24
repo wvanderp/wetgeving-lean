@@ -276,6 +276,26 @@ example : art151c_lid9_bewarenToegestaan .beeld ⟨2024, 1, 12⟩ ⟨2024, 2, 9�
     art151c_lid9_bewarenToegestaan .beeld ⟨2024, 1, 11⟩ ⟨2024, 2, 9⟩ true true = true ∧
     art151c_lid9_bewarenToegestaan .ander ⟨2024, 1, 11⟩ ⟨2024, 2, 9⟩ true false = true := by decide
 
+/-- Art. 151c lid 4: wie de camera's bedient: "de onder zijn gezag staande politie", dus geen gemeentelijke toezichthouder of
+beveiliger. -/
+@[artikel "151c" 4]
+inductive Art151c_Uitvoerder where
+  | politie (onderGezagBurgemeester : Bool)
+  | ander
+  deriving DecidableEq, Repr
+
+@[inherit_doc Art151c_Uitvoerder, artikel "151c" 4]
+def Art151c_Uitvoerder.toegestaan : Art151c_Uitvoerder → Bool
+  | .politie g => g
+  | .ander => false
+
+/-- Art. 151c lid 10: waarover bij of krachtens AMvB regels kunnen worden gesteld: a de camera's en hulpmiddelen, b de personen en
+c de ruimten. -/
+@[artikel "151c" 10]
+inductive Art151c_Lid10_Onderwerp where
+  | apparatuur | personen | ruimten
+  deriving DecidableEq, Repr
+
 /-- Art. 151c lid 5: zodra de inzet niet langer noodzakelijk is, trekt de burgemeester het
 besluit in. -/
 @[artikel "151c" 5]
@@ -396,8 +416,7 @@ theorem art151d_lid3_nietAanMinderjarige (v : Art151d_Verbod)
 
 /-! ## Art. 154: strafbaarstelling -/
 
-/-- Art. 88 Sr: "Onder maand wordt verstaan een tijd van dertig dagen." -/
-@[artikel "88"]
+/-- Art. 88 van het Wetboek van Strafrecht: "Onder maand wordt verstaan een tijd van dertig dagen." -/
 def duurInDagen : Duur → Nat
   | .dagen n => n
   | .maanden n => 30 * n
@@ -522,6 +541,33 @@ theorem art154a_lid10_geenUitstel (uren : Nat) (b s : Bool) :
     art154a_lid10_regime.uitspraak.opTijd uren b s = (uren == 0) := by
   simp [art154a_lid10_regime, Awb.Uitspraakmoment.opTijd]
 
+/-- De zorg voor de opgehouden personen (art. 154a lid 6, 8 en 9). -/
+@[artikel "154a" 6, artikel "154a" 8, artikel "154a" 9]
+structure Art154a_Uitvoering where
+  /-- Lid 6: er is zo spoedig mogelijk een verslag opgesteld. -/
+  verslag : Bool
+  /-- Lid 8: de plaats is geschikt voor de opvang. -/
+  plaatsGeschikt : Bool
+  /-- Lid 9: ieder kon zijn gegevens laten vastleggen als bewijs van de ophouding. -/
+  gegevensVastgelegd : Bool
+  /-- Lid 9: "voor zover mogelijk". -/
+  vastleggenMogelijk : Bool
+  deriving DecidableEq, Repr
+
+@[inherit_doc Art154a_Uitvoering, artikel "154a" 6, artikel "154a" 8, artikel "154a" 9]
+def Art154a_Uitvoering.zorgvuldig (u : Art154a_Uitvoering) : Bool :=
+  u.verslag && u.plaatsGeschikt && (!u.vastleggenMogelijk || u.gegevensVastgelegd)
+
+/-- Art. 154a lid 11 en 13: de rechter let, in de voorlopige voorziening en in beroep, ook op de uitvoering jegens de verzoeker. Een
+rechtmatige beschikking die slecht is uitgevoerd, houdt dus geen stand. -/
+@[artikel "154a" 11, artikel "154a" 13]
+def art154a_lid11_rechtmatig (o : Art154a_Ophouding) (u : Art154a_Uitvoering) : Bool := o.rechtmatig && u.zorgvuldig
+
+/-- Art. 154a lid 12 en 13: alle opgehouden personen vrijlaten kan alleen de voorzieningenrechter. Lid 13 verklaart voor het beroep
+alleen lid 11 van toepassing. -/
+@[artikel "154a" 12, artikel "154a" 13]
+def art154a_lid13_vrijlatingAllen (inVoorlopigeVoorziening : Bool) : Bool := inVoorlopigeVoorziening
+
 /-! ## Art. 154b: bestuurlijke boete overlast in de openbare ruimte -/
 
 /-- Art. 154b lid 4: het college legt de boete op, de burgemeester als de boete dient tot
@@ -634,6 +680,44 @@ def art156_overdraagbaar (b : Art156_Bevoegdheid) (aardVerzetZich : Bool) : Bool
     | .belastingheffing u => u
     | .gehandhaafdeVerordening n => n
     | .overig => true
+
+/-- Art. 156 lid 2 onder a–h: wat de raad "in ieder geval niet" kan overdragen, met het artikel dat de bevoegdheid geeft. -/
+@[artikel "156" 2]
+def art156_lid2_onderdelen : List (Char × List String × Art156_Bevoegdheid) :=
+  [('a', ["81a"], .financieelOfControle), ('b', ["155a", "155g"], .financieelOfControle), ('c', ["189"], .financieelOfControle),
+    ('d', ["198"], .financieelOfControle), ('e', ["154"], .strafstelling), ('f', ["212", "213", "213a"], .financieelOfControle),
+    ('g', ["213"], .financieelOfControle), ('h', ["216"], .belastingheffing false)]
+
+/-- Geen van de onderdelen is overdraagbaar, ook niet als de aard van de bevoegdheid zich er niet tegen verzet. -/
+theorem art156_lid2_nooit : art156_lid2_onderdelen.all (fun o => !art156_overdraagbaar o.2.2 false) = true := by decide
+
+/-- Art. 156 lid 2 onder h: de heffingen die de raad wel aan een ander orgaan kan overlaten. -/
+@[artikel "156" 2]
+inductive Art156_Heffing where
+  /-- Art. 225. -/
+  | parkeerbelasting
+  | precariobelasting
+  /-- Art. 228a. -/
+  | rioolheffing
+  /-- Art. 229. -/
+  | rechten
+  | krachtensAndereWet
+  /-- Art. 15.33 Wet milieubeheer. -/
+  | afvalstoffenheffing
+  /-- Elke andere belasting, zoals de onroerendezaakbelastingen. -/
+  | overige
+  deriving DecidableEq, Repr
+
+@[inherit_doc Art156_Heffing, artikel "156" 2]
+def Art156_Heffing.overdraagbaar (h : Art156_Heffing) : Bool := art156_overdraagbaar (.belastingheffing (h != .overige)) false
+
+vereist WetMilieubeheer art "15.33" voor Art156_Heffing omdat "de afvalstoffenheffing"
+
+/-- Art. 156 lid 4 en 165 lid 2: een overdrachtsbesluit wordt bekendgemaakt en beschikbaar gehouden als een verordening. -/
+@[artikel "156" 4, artikel "165" 2]
+def overdrachtBekendgemaakt (volgensArt19Bekendmakingswet : Bool) : Bool := volgensArt19Bekendmakingswet
+
+vereist Bekendmakingswet art "19" voor overdrachtBekendgemaakt omdat "het overdrachtsbesluit is raadpleegbaar"
 
 /-- Art. 156 lid 2 onder e met art. 154 lid 1: de raad stelt zelf de straf, ook op
 verordeningen van organen waaraan hij verordenende bevoegdheid heeft overgedragen. -/

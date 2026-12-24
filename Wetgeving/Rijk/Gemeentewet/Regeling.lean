@@ -14,10 +14,22 @@ import Wetgeving.Rijk.Gemeentewet.H05a.Geheimhouding
 import Wetgeving.Rijk.Gemeentewet.H06.Vergoedingen
 import Wetgeving.Rijk.Gemeentewet.H07.SecretarisGriffier
 import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
+import Wetgeving.Rijk.Gemeentewet.H08.Indeplaatsstelling
+import Wetgeving.Rijk.Gemeentewet.H08.Verhouding
 import Wetgeving.Rijk.Gemeentewet.H09.Bekendmaking2020
+import Wetgeving.Rijk.Gemeentewet.H09.Onderzoek
+import Wetgeving.Rijk.Gemeentewet.H09.OverlastBoete
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
+import Wetgeving.Rijk.Gemeentewet.H09.Voorstel
 import Wetgeving.Rijk.Gemeentewet.H10.College
+import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
+import Wetgeving.Rijk.Gemeentewet.H11.OpenbareOrde
+import Wetgeving.Rijk.Gemeentewet.H11a.Rekenkameronderzoek
+import Wetgeving.Rijk.Gemeentewet.H12.Informatie
+import Wetgeving.Rijk.Gemeentewet.H13.Begroting
+import Wetgeving.Rijk.Gemeentewet.H13.Jaarrekening
+import Wetgeving.Rijk.Gemeentewet.H14.Controle
 import Wetgeving.Rijk.Gemeentewet.H15.Belastingen
 
 /-! # Gemeentewet -/

@@ -144,6 +144,7 @@ import Wetgeving.Rijk.WetOpDeRaadVanState.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Regeling
 import Wetgeving.Rijk.WetOpDeRechtsbijstand.Regeling
+import Wetgeving.Rijk.WetOpHetFinancieelToezicht.Regeling
 import Wetgeving.Rijk.WetOpHetPrimairOnderwijs.Regeling
 import Wetgeving.Rijk.WetOpenOverheid.Regeling
 import Wetgeving.Rijk.WetOpenbareLichamenBES.Regeling
@@ -154,8 +155,10 @@ import Wetgeving.Rijk.WetRechtspositieRechterlijkeAmbtenaren.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling
 import Wetgeving.Rijk.WetSchadeloosstellingLedenTweedeKamer.Regeling
 import Wetgeving.Rijk.WetTarievenInStrafzaken.Regeling
+import Wetgeving.Rijk.WetTerugvorderingStaatssteun.Regeling
 import Wetgeving.Rijk.WetTijdelijkHuisverbod.Regeling
 import Wetgeving.Rijk.WetToetsingLevensbeeindiging.Regeling
+import Wetgeving.Rijk.WetToezichtAccountantsorganisaties.Regeling
 import Wetgeving.Rijk.WetVaststellingsprocedureStaatloosheid.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
