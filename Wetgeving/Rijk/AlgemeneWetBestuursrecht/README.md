@@ -5,9 +5,16 @@ BWBR0005537, [brontekst](https://wetten.overheid.nl/BWBR0005537/2024-02-09).
 ## Uitgewerkt
 
 - [Brondocument](https://wetten.overheid.nl/BWBR0005537/2024-02-09). De [officiële consolidatie vanaf 1 januari 2024](https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240101/) gold op 9 februari 2024.
-- [H01](H01/) en [H04](H04/) (namespace `Wetgeving.Awb`) bevatten de begrippen uit art. 1:1 en 1:3, de relevante regels voor buitenbehandelingstelling, beslistermijn, termijnmededeling en opschorting uit art. 4:5 en 4:13–4:15, en de regels voor beschikkingen van rechtswege uit art. 4:20a–4:20f.
+- [H04](H04/) (namespace `Wetgeving.Awb`) bevat de relevante regels voor buitenbehandelingstelling, beslistermijn, termijnmededeling en opschorting uit art. 4:5 en 4:13–4:15, en de regels voor beschikkingen van rechtswege uit art. 4:20a–4:20f.
 - Voor art. 4:20b telt rechtsgeldige bekendmaking van een reëel besluit binnen de beslistermijn. Verlening van rechtswege, inwerkingtreding en de termijn voor bekendmaking hebben eigen datums. Zie ook [ABRvS 201908580/1/R2](https://www.raadvanstate.nl/uitspraken/%40121753/201908580-1-r2/).
-- [H01/Begrippen.lean](H01/Begrippen.lean): ook art. 1:3 lid 4 (`art1_3_beleidsregel`) en 1:6 onder a.
+- Hoofdstuk 1 staat er helemaal in:
+  - [H01/Bestuursorgaan.lean](H01/Bestuursorgaan.lean): art. 1:1, met alle uitzonderingen van lid 2 en de terugkeer van lid 3.
+  - [H01/Begrippen.lean](H01/Begrippen.lean): art. 1:2 (belanghebbende) en 1:3 (besluit, beschikking, aanvraag, beleidsregel).
+  - [H01/Rechtsbescherming.lean](H01/Rechtsbescherming.lean): art. 1:4 (bestuursrechter) en 1:5 (bezwaar en beroep). Art. 1:4 lid 3 is gelezen als de volledige maatstaf voor gerechten van de rechterlijke macht.
+  - [H01/Reikwijdte.lean](H01/Reikwijdte.lean): art. 1:6 (uitgesloten hoofdstukken) en 1:7–1:9 (uitvoering van bindende EU-besluiten).
+- [H02/Verkeer.lean](H02/Verkeer.lean): art. 2:1–2:6. Art. 2:4 lid 2 ("waakt ertegen") is streng gelezen, als een verplichting om het resultaat te bereiken.
+- [H02/ElektronischVerkeer.lean](H02/ElektronischVerkeer.lean): art. 2:13–2:17, gekoppeld aan art. 4:5 (geweigerde aanvraag) en 6:9 (tijdig bezwaar). Dit is de tekst van de peildatum. Afdeling 2.3 is per 1 januari 2026 vervangen; voor latere feiten klopt deze module dus niet.
+- [H03/Zorgvuldigheid.lean](H03/Zorgvuldigheid.lean): art. 3:1 lid 1 en 2, 3:2 en 3:3. `afdeling3_2_voldaan` voegt daar art. 3:4 aan toe. Bij art. 3:3 is één vreemd doel al te veel; volgens een ruimere lezing telt alleen het doel dat de doorslag gaf.
 - [H03/Bekendmaking.lean](H03/Bekendmaking.lean): art. 3:40–3:42, met de [Bekendmakingswet](../Bekendmakingswet/README.md). `art3_40_werktOp lichaam adressering bekendmaking tijdstip dag` is het koppelpunt voor elk aanwijzings- of gebiedsbesluit.
 - [H04/Dwangsom.lean](H04/Dwangsom.lean): art. 4:17, 4:18 en 4:20. Geef `AlgemeneTermijnenwet.verschuif` mee als `corrigeerEinddag` om de termijnen op de echte kalender te rekenen.
 - [H05/Toezicht.lean](H05/Toezicht.lean): art. 5:11–5:20. `art5_11_toezichthouder` (lid 1 is `.bijWettelijkVoorschrift`, lid 2 `.krachtensWettelijkVoorschrift werkt`), `art5_15_magBetreden`, `art5_16a_voldaan` (met de [Wet op de identificatieplicht](../WetOpDeIdentificatieplicht/README.md)). Art. 5:12 lid 3 gebruikt de [Regeling model legitimatiebewijs](../RegelingModelLegitimatiebewijsAwb/README.md).
