@@ -3,7 +3,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Gemeentewet, art. 231 en 236: heffing en invordering van gemeentelijke belastingen
 
-Bron: BWBR0005416, toestand 2024-01-31, geldend op 9 februari 2024. Art. 231 lid 1 en 2 onder b en c en art. 236 lid 2.
+Bron: BWBR0005416, toestand 2024-01-31, geldend op 9 februari 2024. Art. 231 lid 1 en 2 onder b en c en art. 236 lid 2;
+de rest van § 4 staat in `Heffing.lean`, `Invordering.lean` en `Parkeernaheffing.lean`.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 -/
 

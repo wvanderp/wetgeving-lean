@@ -65,8 +65,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Regeling
 import Wetgeving.Rijk.Comptabiliteitswet2016.Regeling
 import Wetgeving.Rijk.CoordinatiewetUitzonderingstoestanden.Regeling
 import Wetgeving.Rijk.Dienstenwet.Regeling
+import Wetgeving.Rijk.Drinkwaterwet.Regeling
+import Wetgeving.Rijk.Elektriciteitswet1998.Regeling
 import Wetgeving.Rijk.Faillissementswet.Regeling
 import Wetgeving.Rijk.FinancieleVerhoudingswet.Regeling
+import Wetgeving.Rijk.Gaswet.Regeling
 import Wetgeving.Rijk.GelijkstellingFeestdagen2022.Regeling
 import Wetgeving.Rijk.Gemeentewet.Regeling
 import Wetgeving.Rijk.Gratiewet.Regeling
@@ -80,6 +83,7 @@ import Wetgeving.Rijk.KaderwetDienstplicht.Regeling
 import Wetgeving.Rijk.Kieswet.Regeling
 import Wetgeving.Rijk.KostenwetInvorderingRijksbelastingen.Regeling
 import Wetgeving.Rijk.Mediawet2008.Regeling
+import Wetgeving.Rijk.Natuurschoonwet1928.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling
 import Wetgeving.Rijk.Omgevingswet.Regeling
 import Wetgeving.Rijk.Opiumwet.Regeling
@@ -110,6 +114,7 @@ import Wetgeving.Rijk.Vreemdelingenbesluit2000.Regeling
 import Wetgeving.Rijk.Vreemdelingenwet2000.Regeling
 import Wetgeving.Rijk.VrijstellingenbesluitWinkeltijdenwet.Regeling
 import Wetgeving.Rijk.Vuurwerkbesluit.Regeling
+import Wetgeving.Rijk.Warmtewet.Regeling
 import Wetgeving.Rijk.Waterschapswet.Regeling
 import Wetgeving.Rijk.Wegenverkeerswet1994.Regeling
 import Wetgeving.Rijk.Wegenwet.Regeling
@@ -144,6 +149,7 @@ import Wetgeving.Rijk.WetOpDeRaadVanState.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Regeling
 import Wetgeving.Rijk.WetOpDeRechtsbijstand.Regeling
+import Wetgeving.Rijk.WetOpHetBTWCompensatiefonds.Regeling
 import Wetgeving.Rijk.WetOpHetFinancieelToezicht.Regeling
 import Wetgeving.Rijk.WetOpHetPrimairOnderwijs.Regeling
 import Wetgeving.Rijk.WetOpenOverheid.Regeling
@@ -161,6 +167,7 @@ import Wetgeving.Rijk.WetToetsingLevensbeeindiging.Regeling
 import Wetgeving.Rijk.WetToezichtAccountantsorganisaties.Regeling
 import Wetgeving.Rijk.WetVaststellingsprocedureStaatloosheid.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
+import Wetgeving.Rijk.WetWaarderingOnroerendeZaken.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Regeling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Regeling

@@ -30,7 +30,16 @@ import Wetgeving.Rijk.Gemeentewet.H12.Informatie
 import Wetgeving.Rijk.Gemeentewet.H13.Begroting
 import Wetgeving.Rijk.Gemeentewet.H13.Jaarrekening
 import Wetgeving.Rijk.Gemeentewet.H14.Controle
+import Wetgeving.Rijk.Gemeentewet.H15.AndereBelastingen
 import Wetgeving.Rijk.Gemeentewet.H15.Belastingen
+import Wetgeving.Rijk.Gemeentewet.H15.Heffing
+import Wetgeving.Rijk.Gemeentewet.H15.Invordering
+import Wetgeving.Rijk.Gemeentewet.H15.OnroerendeZaakbelastingen
+import Wetgeving.Rijk.Gemeentewet.H15.Parkeernaheffing
+import Wetgeving.Rijk.Gemeentewet.H15.Verordening
+import Wetgeving.Rijk.Gemeentewet.H16.Goedkeuring
+import Wetgeving.Rijk.Gemeentewet.H17.Vernietiging
+import Wetgeving.Rijk.Gemeentewet.Overgang.Overgangsrecht
 
 /-! # Gemeentewet -/
 
