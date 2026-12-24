@@ -2,11 +2,24 @@ import Basis.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Stemming
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Algemeen
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Bekostiging
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Bestuur
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Bevoegdheid
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.DeskundigeLeden
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.HogeRaad
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Instemming
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Jurisdictiegeschil
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Klachten
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Onafhankelijkheid
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.RaadVoorDeRechtspraak
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Zittingsplaatsen
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H03.ProcureurGeneraal
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04.Inrichting
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04.Taken
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04a.Eom
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H05.OpleidingEnSlot
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Delegatie
 
 /-! # Wet op de rechterlijke organisatie -/
 
