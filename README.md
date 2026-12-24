@@ -57,6 +57,7 @@ Een rechter past het recht toe. Onder [`Rechtspraak/`](Rechtspraak/README.md) st
 volgt de beslissing uit de wet en uit wat de rechter heeft vastgesteld? Zo niet, dan laat Lean zien welke stap ontbreekt.
 De eerste zaak gaat over [consulaire bijstand aan een ziek kind in Gaza](Rechtspraak/GerechtshofDenHaag/ConsulaireBijstandGazaHof2026/README.md).
 Een kleinere zaak, waarin de motivering de beslissing wel draagt, gaat over [€ 8 aan aanmaningskosten](Rechtspraak/GerechtshofArnhemLeeuwarden/AanmaningskostenRenkumHof2025/README.md).
+Twee uitspraken die elkaar tegenspreken, gaan over [de afschaffing van de dwangsom in asielzaken](Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md).
 
 ## Welke wet is nodig voor welke wet?
 
