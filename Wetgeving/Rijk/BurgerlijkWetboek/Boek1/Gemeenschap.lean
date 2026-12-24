@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.RechtenEchtgenoten
 
 /-!
@@ -6,8 +7,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.RechtenEchtgenoten
 Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
 peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
-Dit is de beperkte gemeenschap. De tekst van art. 1:94 geldt voor gemeenschappen die sinds 1 januari 2018 zijn ontstaan; het overgangsrecht staat niet in Boek 1. Verwijzingen naar Boek 3 (medebestuur,
-verdeling) en Boek 4 (wettelijke rechten van de langstlevende, vereffening) wachten op die boeken.
+Dit is de beperkte gemeenschap. De tekst van art. 1:94 geldt voor gemeenschappen die sinds 1 januari 2018 zijn ontstaan; het overgangsrecht staat niet in Boek 1. Na de ontbinding geldt titel 7 van
+Boek 3 (`art1_99_verdelingVorderen`). Verwijzingen naar Boek 4 (wettelijke rechten van de langstlevende, vereffening) wachten op dat boek.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -220,10 +221,18 @@ def Gemeenschapseinde.tegenDerde (derdeOnkundig ingeschrevenInRegister : Bool) :
   | .verzoek .. | .wederzijdsGoedvinden .. => !derdeOnkundig || ingeschrevenInRegister
   | _ => true
 
-/-- Art. 1:99 lid 3: leidt het verzoek nergens meer toe, dan is de gemeenschap geacht te zijn doorgelopen, tenzij er intussen een andere grond is. Lid 4: verdeling kan al bij het verzoek worden gevorderd (titel 7
-van Boek 3). -/
+/-- Art. 1:99 lid 3: leidt het verzoek nergens meer toe, dan is de gemeenschap geacht te zijn doorgelopen, tenzij er intussen een andere grond is. Lid 4: verdeling kan al bij het verzoek worden gevorderd
+(`art1_99_verdelingVorderen`). -/
 @[artikel "1:99" 3, artikel "1:99" 4]
 def art1_99_lid3_doorgelopen (kanNietMeerLeiden andereGrond : Bool) : Bool := kanNietMeerLeiden && !andereGrond
+
+/-- Art. 1:99 lid 4 met art. 3:178 en 3:189: een echtgenoot kan verdeling vorderen zodra de gemeenschap is ontbonden, en samen met het verzoek dat haar ontbindt al eerder. -/
+@[artikel "1:99" 4]
+def art1_99_verdelingVorderen (ontbonden tegelijkMetVerzoek : Bool) (uitsluitingen : List Verdelingsuitsluiting) (op : Dag) : Bool :=
+  ((Gemeenschapssoort.huwelijkOfPartnerschap ontbonden).titel7 || tegelijkMetVerzoek) && Verdelingseiser.deelgenoot.kanVorderen false uitsluitingen op
+
+/-- **Tijdens het huwelijk kan niemand verdeling van de huwelijksgemeenschap vorderen.** -/
+theorem art1_99_tijdensHuwelijk (us : List Verdelingsuitsluiting) (op : Dag) : art1_99_verdelingVorderen false false us op = false := by simp [art1_99_verdelingVorderen, Gemeenschapssoort.titel7]
 
 /-- Art. 1:100 lid 1 en 2: het saldo per echtgenoot: ieder de helft van de goederen, en van een tekort ieder een gelijk deel (tenzij redelijkheid en billijkheid anders eisen). `aandeelEerste` is het afgesproken
 aandeel van de eerste in procenten. Eerste paar: goederen na schulden; tweede paar: tekort. -/

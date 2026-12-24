@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verdeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVereisten
 
@@ -111,12 +112,20 @@ theorem art1_135_gelijk (a b : Nat) (h : b ≤ a) :
     (art1_135_betaling a b).1 = true ∧ a - (art1_135_betaling a b).2 ≤ b + (art1_135_betaling a b).2 + 1 ∧ b + (art1_135_betaling a b).2 ≤ a - (art1_135_betaling a b).2 := by
   simp [art1_135_betaling, h]; omega
 
-/-- Art. 1:135 lid 3: wie een goed opzettelijk verzwijgt of verstopt, betaalt de hele waarde in plaats van de helft. Op de verrekening zijn verder art. 3:181, 3:183 en 3:195–3:200 van toepassing (lid 2), die nog niet in Lean staan. -/
+/-- Art. 1:135 lid 3: wie een goed opzettelijk verzwijgt of verstopt, betaalt de hele waarde in plaats van de helft. Lid 2 verklaart art. 3:181, 3:183 en 3:195–3:200 van toepassing: zie `art1_135_lid2_aantastbaar`. -/
 @[artikel "1:135" 2, artikel "1:135" 3]
 def art1_135_lid3_vergoeding (waarde : Nat) (opzettelijkVerzwegen : Bool) : Nat := if opzettelijkVerzwegen then waarde else waarde / 2
 
 /-- **Verzwijgen loont nooit**: het kost minstens evenveel als eerlijk opgeven. -/
 theorem art1_135_verzwijgen (w : Nat) : art1_135_lid3_vergoeding w false ≤ art1_135_lid3_vergoeding w true := by simp [art1_135_lid3_vergoeding]; omega
+
+/-- Art. 1:135 lid 2 met art. 3:196 en 3:200: een verrekening die een echtgenoot voor meer dan een kwart benadeelt, is binnen drie jaar te vernietigen. -/
+@[artikel "1:135" 2]
+def art1_135_lid2_aantastbaar (t : Toedeling) (verrekend op : Dag) : Bool := t.vernietigbaar && decide (op ≤ vernietigingVerdelingLaatsteDag verrekend)
+
+/-- **Ook wie bij de verrekening € 60.000 kreeg in plaats van € 100.000, is na drie jaar te laat.** -/
+theorem art1_135_drieJaar (v op : Dag) (h : Kalender.jarenLater v 3 < op) : art1_135_lid2_aantastbaar { toekomend := 100000, gekregen := 60000 } v op = false := by
+  simp [art1_135_lid2_aantastbaar, vernietigingVerdelingLaatsteDag, Nat.not_le.2 h]
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "677" voor art1_135_betaling omdat "art. 1:135 lid 2: verdeling volgens art. 677–680 Rv"
 

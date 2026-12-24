@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Adoptie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 
@@ -461,9 +462,13 @@ def art1_253l_vruchtgenot (heeftGezag gezagBeeindigd andereOuderHeeftGezag uitge
 theorem art1_253l_naBeeindiging : art1_253l_vruchtgenot false true false false = true ∧ art1_253l_vruchtgenot false true true false = false ∧
     art1_253l_vruchtgenot false false true false = false := by decide
 
-/-- Lid 1, tweede zin: het inwonende kind met een vast inkomen uit arbeid draagt naar draagkracht bij aan het huishouden. Lid 3: de lasten van een vruchtgebruiker (Boek 3, titel 8, nog niet in Lean) horen bij het vruchtgenot. -/
-@[artikel "1:253l" 1, artikel "1:253l" 3]
+/-- Lid 1, tweede zin: het inwonende kind met een vast inkomen uit arbeid draagt naar draagkracht bij aan het huishouden. -/
+@[artikel "1:253l" 1]
 def art1_253l_kindDraagtBij (inwonend inkomenUitArbeid incidenteel : Bool) : Bool := inwonend && inkomenUitArbeid && !incidenteel
+
+/-- Lid 3: aan het vruchtgenot zijn de lasten verbonden die op een vruchtgebruiker rusten (art. 3:220): de ouder betaalt het gewone onderhoud, niet de grote reparatie. -/
+@[artikel "1:253l" 3]
+def art1_253l_lid3_voorOuder (l : Last) : Bool := l.voorVruchtgebruiker
 
 /-! ## Onbevoegdheid, onmogelijkheid en verblijf bij anderen (art. 1:253q–1:253s) -/
 

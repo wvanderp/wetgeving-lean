@@ -1,0 +1,96 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
+
+/-!
+# Burgerlijk Wetboek Boek 3, titel 9, afdeling 1: pand en hypotheek samen (art. 3:227–3:235)
+
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
+peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+
+Pand en hypotheek zijn hetzelfde soort recht op een ander soort goed: `zekerheidsrecht` kiest op grond van art. 3:10. Een art. 3:232 bestaat niet. Pand staat verder in `Pand.lean`, hypotheek in `Hypotheek.lean`.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-- Art. 3:227 lid 1: het zekerheidsrecht op een goed: hypotheek op een registergoed, anders pand. -/
+@[artikel "3:227" 1]
+def zekerheidsrecht (g : Goed) : Recht := if g.registergoed then .hypotheek else .pand
+
+/-- **Pand op een huis en hypotheek op een auto bestaan niet, maar hypotheek op een schip wel.** -/
+theorem art3_227_huisAutoSchip : zekerheidsrecht voorbeeldGrond = .hypotheek ∧ zekerheidsrecht voorbeeldFiets = .pand ∧ zekerheidsrecht (.zaak {} true) = .hypotheek := by decide
+
+/-- Beide zijn beperkte en afhankelijke rechten: met de vordering gaan zij over en teniet (art. 3:7 en 3:82). -/
+theorem art3_227_afhankelijk (g : Goed) : art3_8_beperkt (zekerheidsrecht g) = true ∧ art3_82_gaatMee (zekerheidsrecht g) true = true := by
+  unfold zekerheidsrecht; split <;> decide
+
+/-- Art. 3:227 lid 2: het recht op een zaak omvat alles wat de eigendom omvat, dus ook de bestanddelen (art. 3:4 en 5:3). -/
+@[artikel "3:227" 2]
+def art3_227_omvat (v : Zaakverband) : Bool := art3_4_bestanddeel v
+
+/-- Art. 3:228: alleen op goederen die overdraagbaar zijn. -/
+@[artikel "3:228"]
+def art3_228_mogelijk (o : Overdraagbaarheid) : Bool := o.overdraagbaar
+
+/-- **Wie met zijn klant afspreekt dat de vordering niet mag worden overgedragen, kan haar ook niet verpanden.** -/
+theorem art3_228_beding : art3_228_mogelijk (.vordering false true) = false := rfl
+
+/-- Art. 3:229: het zekerheidsrecht geeft vanzelf pand op de vergoeding die in de plaats van het goed komt, boven elk ander pandrecht daarop. `anderPand`: wat andere pandhouders op die vergoeding te vorderen hebben. Uitkomst: wat de houder en de anderen van de uitkering krijgen. -/
+@[artikel "3:229" 1, artikel "3:229" 2]
+def art3_229_uitkering (uitkering vordering anderPand : Nat) : Nat × Nat := (min uitkering vordering, min (uitkering - vordering) anderPand)
+
+/-- **Brandt het huis af, dan gaat de verzekeringsuitkering eerst naar de hypotheekbank**, ook als de eigenaar de polis eerder aan een ander verpandde. -/
+theorem art3_229_brand (u v p : Nat) (h : u ≤ v) : art3_229_uitkering u v p = (u, 0) := by simp [art3_229_uitkering, Nat.min_eq_left h, Nat.sub_eq_zero_of_le h]
+
+/-- Art. 3:230: het recht is ondeelbaar: zolang er iets openstaat, rust het op het hele goed. -/
+@[artikel "3:230"]
+def art3_230_rustOpGeheel (openstaand : List Nat) : Bool := decide (0 < openstaand.sum)
+
+/-- **De erfgenaam die zijn helft van de schuld aflost, krijgt zijn helft van het huis niet vrij.** -/
+theorem art3_230_helft (rest : Nat) (h : 0 < rest) : art3_230_rustOpGeheel [0, rest] = true := by simp [art3_230_rustOpGeheel, h]
+
+/-- Voor welke vordering het recht is gevestigd (art. 3:231). -/
+@[artikel "3:231" 1, artikel "3:231" 2]
+structure GewaarborgdeVordering where
+  toekomstig : Bool := false
+  vorm : Vorderingsvorm := .opNaam
+  opEenAnderDanDePandgever : Bool := false
+  voldoendeBepaalbaar : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Alleen bepaalbaarheid telt. -/
+@[artikel "3:231" 1, artikel "3:231" 2]
+def GewaarborgdeVordering.geldig (v : GewaarborgdeVordering) : Bool := v.voldoendeBepaalbaar
+
+/-- Zekerheid voor andermans schuld of voor een lening die nog moet komen mag. -/
+theorem art3_231_toekomstig (vorm : Vorderingsvorm) (a : Bool) : GewaarborgdeVordering.geldig { toekomstig := true, vorm := vorm, opEenAnderDanDePandgever := a } = true := rfl
+
+/-- Art. 3:233 lid 1: een derde die zijn goed gaf, is aansprakelijk voor waardevermindering die de waarborg in gevaar brengt en hem te verwijten is. -/
+@[artikel "3:233" 1]
+def art3_233_aansprakelijk (waarborgInGevaar verwijtbaar : Bool) (waardevermindering : Nat) : Nat := if waarborgInGevaar && verwijtbaar then waardevermindering else 0
+
+/-- Art. 3:233 lid 2: kosten anders dan onderhoud krijgt die derde terug als de schuldeiser zich op het goed verhaalde en voor zover het daardoor meer opbracht. -/
+@[artikel "3:233" 2]
+def art3_233_terug (verhaald : Bool) (kosten hogereOpbrengst : Nat) : Nat := if verhaald then min kosten hogereOpbrengst else 0
+
+/-- Een goed dat voor dezelfde vordering is verbonden (art. 3:234). -/
+@[artikel "3:234" 1, artikel "3:234" 2]
+structure VerbondenGoed where
+  naam : String
+  /-- Van een derde die niet de schuldenaar is. -/
+  vanDerde : Bool := false
+  /-- Lid 2: er rust een beperkt recht op dat de schuldeiser niet hoeft te eerbiedigen. -/
+  metWijkendBeperktRecht : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 3:234 lid 1 en 2: kan iemand verlangen dat andere goederen eerst worden verkocht? Bij weigering beslist de voorzieningenrechter; het verzoek schorst de executie en er is geen beroep (lid 3). -/
+@[artikel "3:234" 1, artikel "3:234" 2, artikel "3:234" 3]
+def VerbondenGoed.magEerstAnderVerlangen (g : VerbondenGoed) (andere : List VerbondenGoed) : Bool :=
+  (g.vanDerde && andere.any (!·.vanDerde)) || (g.metWijkendBeperktRecht && !andere.isEmpty)
+
+/-- **Ouders die hun huis verbonden voor de schuld van hun kind, kunnen eisen dat eerst het huis van het kind wordt verkocht.** Is er alleen hun huis, dan niet. -/
+theorem art3_234_ouders : VerbondenGoed.magEerstAnderVerlangen { naam := "ouders", vanDerde := true } [{ naam := "kind" }] = true ∧ VerbondenGoed.magEerstAnderVerlangen { naam := "ouders", vanDerde := true } [] = false := by decide
+
+/-- Art. 3:235: het beding dat de schuldeiser het goed zelf mag houden is nietig. Meebieden (art. 3:250 lid 3) en verblijf door de rechter (art. 3:251) kunnen wel. -/
+@[artikel "3:235"]
+def art3_235_toeeigeningsbeding : Geldigheid := .nietig
+
+end Wetgeving.BurgerlijkWetboek
