@@ -115,6 +115,7 @@ import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Regeling
+import Wetgeving.Rijk.WetOpenOverheid.Regeling
 import Wetgeving.Rijk.WetOpenbareManifestaties.Regeling
 import Wetgeving.Rijk.WetPolitiegegevens.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling
