@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.H01.Bekendmaking
+import Wetgeving.Rijk.Bekendmakingswet.H01.Kennisgeving
 
 /-! # Bekendmakingswet -/
 

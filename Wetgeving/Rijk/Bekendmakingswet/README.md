@@ -5,3 +5,4 @@ BWBR0004287, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 ## Uitgewerkt
 
 - [H01/Bekendmaking.lean](H01/Bekendmaking.lean) formaliseert art. 1, 2, 4–6, 8 en 10 (BWB-toestand 2024-01-01_0).
+- [H01/Kennisgeving.lean](H01/Kennisgeving.lean): art. 12, 13 lid 1 en 14, voor de terinzagelegging in [afdeling 3.4 Awb](../AlgemeneWetBestuursrecht/README.md). Voor de Caribische openbare lichamen noemt art. 12 geen blad.

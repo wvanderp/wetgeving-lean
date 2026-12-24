@@ -1,12 +1,12 @@
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
 /-!
-# Awb, art. 6:7–6:11: de termijn voor bezwaar en beroep
+# Awb, art. 6:7–6:11 en 6:15: de termijn voor bezwaar en beroep
 
 Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005537/2024-02-09>
 
-Van art. 6:8 staat alleen de hoofdregel van lid 1 erin.
+Van art. 6:8 staat alleen de hoofdregel van lid 1 erin, van art. 6:10 lid 1 en van art. 6:15 lid 3.
 -/
 
 namespace Wetgeving.Awb
@@ -35,6 +35,18 @@ post is bezorgd en niet later dan een week na afloop is ontvangen (lid 2). -/
 def art6_9_tijdig (laatsteDag : Dag) (i : Indiening) : Bool :=
   decide (i.ontvangen ≤ laatsteDag) ||
     i.terPost.any fun p => decide (p ≤ laatsteDag) && decide (i.ontvangen ≤ laatsteDag + weken 1)
+
+/-- Art. 6:10 lid 1: een stuk van vóór het begin van de termijn is niet om die reden niet-ontvankelijk als het besluit al
+tot stand was gekomen, of de indiener dat redelijkerwijs kon menen. -/
+@[artikel "6:10" 1]
+def art6_10_nietTeVroeg (eersteDag : Dag) (i : Indiening) (totStandGekomen konDatMenen : Bool) : Bool :=
+  decide (eersteDag ≤ i.ontvangen) || totStandGekomen || konDatMenen
+
+/-- Art. 6:15 lid 3: de dag die telt als een stuk eerst bij een onbevoegd orgaan is ingediend: de dag van die indiening,
+behalve bij kennelijk onredelijk gebruik van procesrecht. -/
+@[artikel "6:15" 3]
+def art6_15_lid3_dagVanIndiening (bijOnbevoegd : Option Dag) (kennelijkOnredelijk : Bool) (bijBevoegd : Dag) : Dag :=
+  if kennelijkOnredelijk then bijBevoegd else bijOnbevoegd.getD bijBevoegd
 
 /-- Art. 6:9 en 6:11: de termijn staat niet in de weg, omdat het stuk op tijd is of omdat de indiener
 redelijkerwijs niet in verzuim is geweest. -/
