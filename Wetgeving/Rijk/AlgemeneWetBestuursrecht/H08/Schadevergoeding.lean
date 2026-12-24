@@ -162,7 +162,7 @@ def Schadeverjaring.beginpunt (s : Schadeverjaring) : Option Dag :=
   | some a, none | none, some a => some (max s.bekend a)
   | none, none => none
 
-/-- Art. 8:93 met art. 3:310 lid 1 BW: de laatste dag waarop het verzoek niet is verjaard. Art. 8:93 stelt het begin van de vijf jaar uit. Leeskeuze: ook de twintig jaar na het schadeveroorzakende besluit wachten op de vernietiging, want "deze termijn vangt niet aan voor" die dag;
+/-- Art. 8:93 met art. 3:310 lid 1 BW: de laatste dag waarop het verzoek niet is verjaard. Art. 8:93 stelt het begin van de vijf jaar uit. Leeskeuze: ook de twintig jaar na het schadeveroorzakende besluit wachten op de vernietiging, want het artikel spreekt zonder onderscheid van "De verjaringstermijn";
 andere lezing: dat geldt alleen voor de vijf jaar. `gebeurtenis`: de dag van het besluit. -/
 @[artikel "8:93"]
 def Schadeverjaring.laatsteDag (s : Schadeverjaring) (gebeurtenis : Dag) : Option Dag := s.beginpunt.bind fun b => (BurgerlijkWetboek.Vordering.schade (some b) (max gebeurtenis b)).laatsteDag

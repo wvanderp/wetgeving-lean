@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsmaatregelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
@@ -176,6 +177,13 @@ theorem art1_441_eerstRechthebbende : art1_441_mag (.beschikken false) (some .re
 /-- **Beleggen kan de bewindvoerder zonder toestemming, de voogd en de curator niet.** Art. 1:441 kent geen tegenhanger van art. 1:350 lid 2; het moet wel doelmatig zijn. De tekst geeft beleggen dan ook niet als een van de handelingen a tot en met f; is de belegging meer dan een gewone
 beheersdaad, dan valt zij onder a. -/
 theorem art1_441_beleggen : (Bewindshandeling.beschikken true).toestemmingNodig = false ∧ (Voogdhandeling.beleggen false).kantonrechterNodig = true := by decide
+
+/-- Art. 1:441 lid 2 met art. 3:183 lid 1: hoe de bewindvoerder aan een verdeling meedoet. Met de vereiste toestemming of machtiging telt hij als iemand met vrij beheer. -/
+@[artikel "1:441" 2]
+def art1_441_deelname (toestemmingOfMachtiging : Bool) : Deelname := .bewindvoerder toestemmingOfMachtiging
+
+/-- **Met machtiging verdeelt de bewindvoerder een erfenis zonder notaris; voor een kind is die wel nodig.** -/
+theorem art1_441_verdeling : vereisteVerdelingsvorm [.vrijBeheer, art1_441_deelname true] = .vormvrij ∧ vereisteVerdelingsvorm [.vrijBeheer, art1_441_deelname false] = .notarieelMetGoedkeuring := by decide
 
 /-- Art. 1:441 lid 5: alleen de bewindvoerder kan een erfenis aanvaarden, en zuiver alleen met toestemming van de rechthebbende; de kantonrechter kan die niet geven. -/
 @[artikel "1:441" 5]

@@ -69,3 +69,60 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **1:423 lid 3 bevrijdt na twintig jaar ook wie wist dat de vermiste leefde** (`art1_423_kwadeTrouw`).
 - **1:430 lid 2 noemt de plichten van erfgenamen in 1:418–1:421 niet**, zodat zij na een verklaring van overlijden geen zekerheid hoeven te stellen. 1:427 spreekt nog van "de kunne".
+
+## Boek 3
+
+### Goederen, registers en rechtshandelingen
+
+- **3:15a geeft een geavanceerde elektronische handtekening niet meer dan een gewone** (`art3_15a_geavanceerd`).
+- **Een schuldeiser kan pas bij faillissement openlegging van de administratie vragen** (3:15j, `art3_15j_schuldeiser`).
+- **3:21 lid 2 regelt niet wie voorgaat** bij stukken die tegelijk zijn aangeboden, dezelfde dag zijn opgemaakt en niet allebei notarieel zijn (`art3_21_gat`).
+- **De bewaarder moet inschrijven, ook als hij vermoedt dat het stuk niet klopt** (3:19 lid 4, `art3_19_lid4_geenWeigering`).
+- **3:24 beschermt wie een feit niet kende, ook als hij het had moeten kennen** (`art3_24_behoordeTeKennen`). Verjaring werkt buiten het register om (`art3_24_verjaring`).
+- **3:30 maakt de Staat niet aansprakelijk voor verlies door 3:26**: het artikel noemt alleen 3:24, 3:25 en 3:27.
+- **Doorhalen met een verklaring van waardeloosheid kan alleen bij hypotheek en beslag** (3:28, `art3_28_erfdienstbaarheid`).
+- **3:40 lid 2 beperkt de vernietigbaarheid tot meerzijdige handelingen.** Een eenzijdige handeling in strijd met een beschermende bepaling is nietig, tenzij uit de strekking iets anders volgt (`art3_40_eenzijdig`).
+- **Een volle neef valt buiten het bewijsvermoeden van 3:46, een oom of tante niet** (`art3_46_neef`).
+- **3:52 kent geen uiterste termijn** voor wie het bedrog niet ontdekt (`art3_52_geenUiterste`). De termijn kan wel aflopen terwijl de beschermde nog minderjarig is (`art3_52_ouderWistHet`).
+- **3:74 noemt faillissement niet** bij de volmacht die niet eindigt (`art3_74_faillissement`), en 3:78 noemt 3:61 lid 2 niet: bij andere vertegenwoordigers regelt Boek 3 de schijn van bevoegdheid dus niet (`art3_78_geenSchijn`).
+- De vijf schakelbepalingen verschillen: 3:15 en 3:326 kijken alleen naar de rechtsbetrekking, 3:15c, 3:59 en 3:79 ook naar de rechtshandeling.
+
+### Overdracht, bezit en verjaring
+
+- **Bij vermenging houdt de bank haar hypotheek op de erfpacht, bij opzegging niet** (3:81 lid 3, `art3_81_bank`).
+- **3:86 beschermt wie iets krijgt niet, 3:88 wel** (`art3_86_geleendeFiets`, `art3_88_huis`). "Anders dan om niet" staat alleen in 3:86.
+- **Een brief stuit de termijn van 3:86 lid 3 niet**: lid 4 noemt 3:317 niet (`art3_86_lid4_stuit`).
+- **Een andere EER-staat betaalt een zorgvuldige koper van een gestolen cultuurgoed, een Nederlandse eigenaar niet** (3:86a lid 3, `art3_86a_verschil`).
+- **De vaste zorgvuldigheidseisen voor een handelaar gelden alleen bij 3:86b** (3:87a lid 2, `art3_87a_lid2_alleen86b`).
+- **Een erfgenaam te goeder trouw erft de kwade trouw** en begint geen eigen verjaring (3:102, `art3_102_erfgenaam`).
+- **De eigenaar die zijn fiets heimelijk terughaalt, verliest de bezitsactie van de dief** (3:125 lid 2, `art3_125_eigenrichting`).
+
+### Gemeenschap en vruchtgebruik
+
+- **Zonder regeling kan een meerderheid van de deelgenoten niets wat één deelgenoot niet kan** (3:170, `art3_170_meerderheid`).
+- **De rechter kan om elke gewichtige reden machtigen tot verkoop, maar tot bezwaren alleen voor een schuld** (3:174, `art3_174_bezwaren`).
+- **De privéschuldeiser van een maat kan geen vereffenaar vragen, die van een erfgenaam wel** (3:193 lid 3, `art3_193_maat`).
+- **Wie na drie jaar ontdekt dat hij bij een notariële verdeling is overgeslagen, is te laat** (3:195 en 3:200, `art3_200_teLaat`).
+- **Precies een kwart benadeling is niet genoeg** (3:196, `art3_196_grens`).
+- **Een ingestort dak hoeft niemand te herstellen** (3:220, `art3_220_dak`).
+- **Een huurder die in het huis woont, mag na het vruchtgebruik blijven, zelfs als de vruchtgebruiker niet mocht verhuren** (3:217 lid 5, `art3_217_woonruimte`).
+
+### Zekerheid en verhaal
+
+- **Een gestolen zaak uit de winkel is voor een pandhouder niet veilig, voor een consument wel** (3:238 lid 3, `art3_238_winkel`).
+- **Een stil pandrecht van een onbevoegde is pas geldig na afgifte aan een pandhouder die dan nog te goeder trouw is** (3:238 lid 1, `art3_238_stil`).
+- **3:237 lid 1 noemt het recht aan order niet**, zodat orderpapier niet stil te verpanden is (`art3_237_voorraadEnWissel`).
+- **Na executie van een hypotheek vervallen ook de hogere hypotheken, bij pand blijven de hogere rechten rusten** (3:273 en 3:248 lid 3, `art3_273_zuivering`).
+- **De wet regelt niet hoe een retentierecht en kosten tot behoud zich verhouden** (3:284 en 3:292).
+- **3:289 geeft nog voorrang aan heffingen onder het EGKS-verdrag**, dat in 2002 afliep.
+
+### Rechtsvorderingen
+
+- **3:310b begint "op de dag waarop", de zusterbepaling 3:310c op de dag erna** (`art3_310b_eenDag`). 3:310d doet dat alleen voor de termijn van twintig jaar.
+- **Letselschade kent geen uiterste termijn** (3:310 lid 5, `art3_310_onbekend`).
+- **Een afgewezen eis stuit slechter dan een brief** (3:316 en 3:317, `art3_316_briefOfEis`), en een termijn van twintig jaar vroeg stuiten levert niets op (3:319 lid 2, `art3_319_vroegStuiten`).
+- **Een concurrent mag een massaclaim financieren zolang het geen consumentenzaak is** (3:305a lid 2 onder f, `art3_305a_financier`).
+
+### Redactie
+
+- 3:177 lid 1: "van de onder wegens". 3:268 lid 2 verwijst binnen Boek 3 naar "artikel 89 van Boek 3". 3:305d lid 1 onder c laat de handelaar zelf om rectificatie verzoeken.

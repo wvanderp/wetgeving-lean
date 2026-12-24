@@ -27,8 +27,7 @@ inductive Stuitingswijze where
   | schriftelijkVoorbehoud
   deriving DecidableEq, Repr
 
-
-/-- Art. 4:105 lid 1: een daad van rechtsvervolging stuit "overeenkomstig artikel 316, eerste lid, van Boek 3 van het Burgerlijk Wetboek". Van dat artikel telt hier de handeling zelf: een eis of een andere daad in de vereiste vorm. -/
+/-- Art. 4:105 lid 1: een daad van rechtsvervolging stuit "overeenkomstig artikel 316, eerste lid, van Boek 3 van het Burgerlijk Wetboek". Van dat artikel telt hier de handeling zelf: een eis of een andere daad in de vereiste vorm. De tweede zin (art. 3:316 lid 2 BW, de eis die mislukt) zit in `Stuitingshandeling.gevolg`. -/
 @[artikel "4:105" 1]
 def art4_105_lid1_stuit (h : BurgerlijkWetboek.Stuitingshandeling) (op : Dag) : Bool := match h with
   | .eis _ | .rechtsvervolging .. => h.gevolg true op != .geen

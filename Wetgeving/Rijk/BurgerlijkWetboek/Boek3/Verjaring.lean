@@ -11,7 +11,7 @@ Voor andere boeken en regelingen:
 * `Verjaringstermijn` is één termijn in jaren, `Vordering` geeft per soort vordering haar termijnen, en `Vordering.laatsteDag` de laatste dag waarop zij nog niet is verjaard.
 * `verjaringMet` rekent daarna stuiting (art. 3:316–3:319) en verlenging (art. 3:320 en 3:321) door. Het werkt met elke einddag, dus ook voor een termijn uit een ander boek.
 
-Een termijn die "met de aanvang van de dag volgende op" dag `d` begint en vijf jaar duurt, loopt tot en met dezelfde datum vijf jaar later. De Algemene termijnenwet verlengt termijnen in jaren niet (art. 4 onder a van die wet).
+Een termijn die "met de aanvang van de dag, volgende op" dag `d` begint en vijf jaar duurt, loopt tot en met dezelfde datum vijf jaar later. De Algemene termijnenwet verlengt termijnen in jaren niet (art. 4 onder a van die wet).
 Art. 3:326 staat bij `Schakelbepaling` in `Goederen.lean`.
 -/
 

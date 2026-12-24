@@ -66,7 +66,7 @@ theorem art3_197_heleTekort (t : Toedeling) : { t with gekregen := t.gekregen + 
 
 /-! ## Termijnen en de rechter (art. 3:198–3:200) -/
 
-/-- Art. 3:200: de vordering tot vernietiging vervalt drie jaar na de verdeling. Art. 3:195 lid 1: wie is overgeslagen heeft bovendien maar een jaar nadat hij ervan hoorde. Een vervaltermijn wordt niet gestuit of verlengd. -/
+/-- Art. 3:200: de vordering tot vernietiging vervalt drie jaar na de verdeling. Art. 3:195 lid 1: wie is overgeslagen heeft bovendien maar een jaar nadat hij ervan hoorde. Een vervaltermijn wordt niet gestuit of verlengd. Het jaar van art. 3:195 is een verjaring en kan wel worden gestuit (art. 3:316); hier is het zonder stuiting. -/
 @[artikel "3:195" 1, artikel "3:200"]
 def vernietigingVerdelingLaatsteDag (verdeling : Dag) (overgeslagenEnBekendSinds : Option Dag := none) : Dag :=
   let uiterst := jarenLater verdeling 3

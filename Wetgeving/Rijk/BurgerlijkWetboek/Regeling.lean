@@ -41,7 +41,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Evenredig
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Handelingsbekwaamheid
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Hypotheek
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.OpenbareRegisters
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Pand
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Pauliana
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtsvorderingen

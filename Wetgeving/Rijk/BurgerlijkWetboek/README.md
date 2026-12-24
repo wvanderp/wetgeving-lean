@@ -8,7 +8,7 @@ BWBR0005288, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 - Zaak, onroerend en roerend (3:2, 3:2a, 3:3) in `Boek3/Zaken.lean`: `art3_2_zaak`, `art3_3_onroerend`, `art3_3_lid2_roerend`.
 - `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1.
 - `Boek1/Naamgebruik.lean` (1:9) en `Boek1/BeedigdeVerklaring.lean` (1:45) voor de [Wet BRP](../WetBasisregistratiePersonen/README.md); `Boek1/Minderjarigheid.lean` (1:233) voor de [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md).
-- `Boek3/Rechtsvorderingen.lean` (3:296 lid 1, veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md). Boek 6: BWBR0005289, toestand 1-1-2024.
+- `art3_296_lid1_veroordeling` in `Boek3/Rechtsvorderingen.lean` (veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md). Boek 6: BWBR0005289, toestand 1-1-2024.
 
 ## Boek 1: personen- en familierecht
 
@@ -70,22 +70,84 @@ Elk artikel van Boek 1 dat op de peildatum gold, heeft een regel. Toestand 1 jan
 
 Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige redenen") en feiten zijn invoer.
 
+## Boek 3: vermogensrecht in het algemeen
+
+Elk artikel van Boek 3 dat op de peildatum een norm bevatte, heeft een regel. Toestand 25 juni 2023 van BWBR0005291. De bestanden staan in `Boek3/`, tenzij anders vermeld.
+
+| Titel | Artikelen | Bestand |
+|---|---|---|
+| 1 Algemene bepalingen | 3:1–3:15 | `Zaken.lean` (3:2–3:3), `Goederen.lean`; 3:8 in `Boek5/Rechten.lean` |
+| 1 Elektronisch verkeer, administratie | 3:15a–3:15j | `ElektronischVerkeer.lean`, `Boek2/Administratie.lean` |
+| 1 Openbare registers | 3:16–3:31 | `OpenbareRegisters.lean` |
+| 2 Rechtshandelingen | 3:32–3:59 | `Rechtshandelingen.lean`, `Handelingsbekwaamheid.lean`, `Pauliana.lean`, `Vernietiging.lean` |
+| 3 Volmacht | 3:60–3:79 | `Volmacht.lean` |
+| 4 Verkrijging en verlies | 3:80–3:98 | `Verkrijging.lean`, `Derdenbescherming.lean` (3:86–3:88) |
+| 4 Verjaring van bezit | 3:99–3:106 | `VerkrijgendeVerjaring.lean` |
+| 5 Bezit en houderschap | 3:107–3:125 | `Bezit.lean` |
+| 7 Gemeenschap | 3:166–3:200 | `Gemeenschap.lean`, `Verdeling.lean` (3:195–3:200) |
+| 8 Vruchtgebruik | 3:201–3:226 | `Vruchtgebruik.lean` |
+| 9 Pand en hypotheek | 3:227–3:275 | `Zekerheid.lean` (3:227–3:235), `Pand.lean`, `Hypotheek.lean` (vanaf 3:260) |
+| 10 Verhaal en retentierecht | 3:276–3:295 | `Verhaal.lean` |
+| 11 Rechtsvorderingen | 3:296–3:305e | `Rechtsvorderingen.lean`, `CollectieveActie.lean` (3:305a–3:305e) |
+| 11 Verjaring | 3:306–3:326 | `Verjaring.lean`, `VerjaringStrafbaarFeit.lean` (3:310 lid 4) |
+
+De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbepaling` (`Goederen.lean`). `Evenredig.lean` bevat geen artikel, maar het rekenwerk voor delen naar evenredigheid.
+
+### Om te hergebruiken
+
+- `Goed` met `Goed.registergoed` en `Goed.roerendOfToonder`; `Wetenschap.teGoederTrouw` (3:11).
+- `Overdracht.geldig` (titel, bevoegdheid, levering) en `Overdracht.verkrijgt` (met derdenbescherming); `Goed.levering` geeft per goed de vereiste levering.
+- `Vordering.laatsteDag` en `verjaringMet` voor verjaring met stuiting en verlenging; `Vernietigingspoging.slaagt` voor een beroep op vernietiging.
+- `Vertegenwoordiging.gebonden` (volmacht), `Bezitsrekening` (3:120 en 3:121), `Deelgenootschap` en `Toedeling`.
+- `Inschrijving.gaatVoor` en `Hypotheekrecht.gaatVoor` voor de rang, `verdeelOpbrengst` en `Executie.verdeling` voor de opbrengst.
+- Gekoppeld: de [Awb](../AlgemeneWetBestuursrecht/README.md) (3:310, 3:316 en 3:324 voor 8:93, 4:105 en 4:110) en Boek 1 (1:89, 1:99, 1:135, 1:253l, 1:375, 1:383, 1:441 en 1:442).
+
+### Zonder regel
+
+- 3:126 (titel 6, Bewind): "Gereserveerd". `dekking` telt het als ontbrekend.
+- 3:15b, 3:92a, 3:204 en 3:15e lid 2: vervallen. 3:232 bestaat niet.
+
+### Gekozen lezingen
+
+- **3:37 lid 3**: komt een verklaring door toedoen van de ontvanger niet of te laat aan, dan werkt zij vanaf de dag waarop zij anders was aangekomen.
+- **3:46**: "tot in de derde graad" is tot en met de derde graad.
+- **3:52 lid 1 onder a**: hoorde de wettelijke vertegenwoordiger niets, dan loopt de termijn vanaf het einde van de onbekwaamheid. De stoornis van 3:34 valt onder d.
+- **3:86 lid 3**: de drie jaar lopen tot en met dezelfde datum als de diefstal.
+- **3:99**: voor een beperkt recht of aandeel telt het goed waar het op rust.
+- **3:178 lid 3 en 5**: van een te lange uitsluiting van verdeling blijft het toegestane deel over. Andere lezing: zij is helemaal nietig.
+- **3:180**: een afspraak om niet te verdelen bindt een schuldeiser niet, omdat het artikel alleen 3:178 lid 3 noemt.
+- **3:188 lid 3**: drie jaar vanaf de laatste van de twee momenten.
+- **3:249**: drie volle dagen tussen aankondiging en verkoop.
+- **3:260**: ook de keuze van woonplaats is een voorwaarde voor een geldige hypotheek. Andere lezing: alleen een ordevoorschrift.
+- **3:264 lid 7**: de vergoeding van de huurder komt na alle hypotheken; dat klopt als elke hypotheekhouder het huurbeding kan inroepen.
+- **3:292**: het retentierecht heeft dezelfde rang als kosten tot behoud (3:284). De wet regelt die samenloop niet.
+- **3:305a lid 6**: representativiteit en de eis over de financier blijven ook in het lichte regime gelden.
+- **3:319 lid 2**: de "oorspronkelijke" termijn is de korte. Dat maakt alleen bij 3:310a verschil.
+- **8:93 Awb met 3:310**: ook de twintig jaar beginnen pas als het besluit is vernietigd.
+- "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Bedragen zijn hele centen, naar beneden afgerond.
+
+Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
+
 ### Verwijzingen naar boeken die nog niet zijn uitgewerkt
 
 Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere boek er is.
 
 | Boek | Bepaling | Nodig voor |
 |---|---|---|
-| 2 | 2:10, titel 9, 2:24b, 2:393, 2:396 | 1:383, 1:435, 1:452 |
-| 3 | 3:15i | 1:383, 1:435, 1:452 |
-| 3 | 3:50, 3:51, 3:52, 3:56 | 1:88–1:90, 1:375 |
-| 3 | titel 3 (volmacht) | 1:442 |
-| 3 | titel 7 (3:170, 3:181, 3:183, 3:190, 3:191, 3:195–3:200) | 1:97–1:102, 1:135, 1:441 |
-| 3 | titel 8 (vruchtgebruik) | 1:253l |
+| 2 | titel 9, 2:24b, 2:393, 2:396 | 1:383, 1:435, 1:452 |
+| 2 | 2:1, 2:44a, 2:291a | 3:305a, 3:305b |
+| 2 | 2:88, 2:89, 2:197, 2:198 | 3:219, 3:247 |
+| 2 | 2:309, 2:334a | 3:80 |
 | 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 | 1:94, 1:133 |
-| 4 | titel 5 afdeling 7, titel 6 afdeling 3 | 1:12, 1:108 |
-| 6 | 6:172, 6:227a | 1:442, 1:455; 1:15 |
+| 4 | titel 5 afdeling 7, titel 6 afdeling 3 | 1:12, 1:108, 3:168, 3:193, 3:221 |
+| 4 | 4:19, 4:21, 4:23 | 3:219 |
+| 5 | 5:3, 5:123 | 3:4, 3:219 |
+| 6 | 6:172, 6:227a | 1:442, 1:455; 1:15, 3:258 |
+| 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
+| 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
+| 6 | 6:175, 6:177, 6:193c–6:193g, 6:228–6:230, 6:271 | 3:310, 3:305d, 3:199, 3:311 |
 | 7 | 7:84, 7:182, titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
+| 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287 |
 
 ## Interpretatiekeuzes
 

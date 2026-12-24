@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.CurateleEnGezag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.OuderlijkGezag
@@ -153,6 +154,13 @@ structure Beschermer where
   /-- Voldoet aan de kwaliteitseisen van de AMvB en aan de administratieplichten, met de verklaringen en het verslag. -/
   voldoetKwaliteitseisen : Bool := false
   deriving DecidableEq, Repr
+
+/-- Art. 1:383 lid 7, 1:435 lid 7 en 1:452 lid 7: welke administratieplicht geldt: art. 2:10 voor een rechtspersoon, art. 3:15i voor wie het zelfstandig als beroep doet. -/
+@[artikel "1:383" 7, artikel "1:435" 7, artikel "1:452" 7]
+def Beschermer.administratieplicht (_b : Beschermer) (rechtspersoon : Bool) : Administratieplichtige := if rechtspersoon then .bestuurRechtspersoon else .bedrijfOfBeroep
+
+/-- **Een zelfstandige beschermer en een stichting bewaren hun administratie allebei zeven jaar.** -/
+theorem beschermer_bewaart (b : Beschermer) (r : Bool) : art2_10_bewaarjaren (b.administratieplicht r) = some 7 := by cases r <;> rfl
 
 /-- Eigen financiële problemen. -/
 def Beschermer.financieelOnbekwaam (b : Beschermer) : Bool := b.goederenOnderBewind || b.failliet || b.inSchuldsanering

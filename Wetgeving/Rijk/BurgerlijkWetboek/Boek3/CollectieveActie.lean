@@ -201,6 +201,7 @@ def Aanwijzingsaanvraag.aangewezen (a : Aanwijzingsaanvraag) : Bool :=
 @[artikel "3:305e" 1]
 def art3_305e_geldt (aangewezenOp op : Dag) : Bool := decide (aangewezenOp ≤ op) && decide (op ≤ jarenLater aangewezenOp 5)
 
+vereist RichtlijnRepresentatieveVorderingen art "4" lid 3 voor Aanwijzingsaanvraag omdat "art. 3:305e lid 1: de aanwijzing als bevoegde instantie"
 vereist Faillissementswet art "369" lid 6 voor Aanwijzingsaanvraag omdat "art. 3:305e lid 2 onder c: de openbare akkoordprocedure"
 
 end Wetgeving.BurgerlijkWetboek
