@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Arrondissementen
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Gerechten
 
 /-! # Wet op de rechterlijke indeling -/
