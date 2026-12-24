@@ -8,7 +8,8 @@ de bijlage, voor zover het gaat om het beroep- en verweerschrift, de zitting en 
 <https://wetten.overheid.nl/BWBR0006358/2024-02-09>
 
 De waarde per punt verandert elk jaar. De rechter rekent met de waarde op de dag van zijn uitspraak; die waarde is
-daarom invoer, met naast 2024 ook de waarden van 2022 en 2023.
+daarom invoer, met naast 2024 ook de waarden van 2022, 2023 en 2026 (Stcrt. 2025, 39855). In 2026 maakt de bijlage geen verschil
+meer tussen soorten zaken: B1 en B2 noemen elk één bedrag.
 -/
 
 namespace Wetgeving.BesluitProceskostenBestuursrecht
@@ -57,6 +58,7 @@ structure Puntwaarde where
 @[artikel "2" 1] def waarde2022 : Puntwaarde := ⟨759, 269⟩
 @[artikel "2" 1] def waarde2023 : Puntwaarde := ⟨837, 296⟩
 @[artikel "2" 1] def waarde2024 : Puntwaarde := ⟨875, 310⟩
+@[artikel "2" 1] def waarde2026 : Puntwaarde := ⟨934, 666⟩
 
 /-- Art. 1 onder a en 2 lid 1 onder a: punten × waarde per punt × wegingsfactor, in eurocent. Voor minder dan vier
 samenhangende zaken (factor C2 is dan 1). In bijzondere omstandigheden kan de rechter afwijken (art. 2 lid 3). -/
