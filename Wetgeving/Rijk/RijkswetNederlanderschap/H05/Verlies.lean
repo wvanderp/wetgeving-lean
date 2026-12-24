@@ -1,4 +1,7 @@
 import Wetgeving.Rijk.RijkswetNederlanderschap.H02.VanRechtswege
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.LevenEnLichaam
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
 
 /-!
 # Rijkswet op het Nederlanderschap, hoofdstuk 5: verlies
@@ -45,9 +48,27 @@ def art14_lid2_intrekking : Veroordeling → Bool
   | .terroristischMisdrijf | .soortgelijkAanB | .statuutVanRome => true
   | .ander => false
 
-vereist WetboekVanStrafrecht art "83" voor art14_lid2_intrekking omdat "onder b: terroristische misdrijven"
-vereist WetboekVanStrafrecht art "134a" voor art14_lid2_intrekking omdat "onder b: training voor terrorisme"
-vereist WetboekVanStrafrecht art "205" voor art14_lid2_intrekking omdat "onder b: werven voor gewapende strijd"
+/-- Onder a en b: waaronder valt een veroordeling wegens deze strafbepaling van het Wetboek van Strafrecht? Onder b vraagt geen
+strafmaximum en gaat hier voor. Een deel van een jaar telt niet mee. -/
+@[artikel "14" 2]
+def Veroordeling.volgensStrafrecht (b : WetboekVanStrafrecht.Strafbepaling) (o : WetboekVanStrafrecht.Oogmerk) : Veroordeling :=
+  if WetboekVanStrafrecht.terroristischMisdrijf b.plaats o || srs!"134a, 205".bevat b.plaats.artikel then .terroristischMisdrijf
+  else if [WetboekVanStrafrecht.TitelBoek2.I, .II, .III, .IV].any (·.artikelen.bevat b.plaats.artikel) then
+    .titelIToEnMetIV (b.gevangenis / WetboekVanStrafrecht.jaar 1)
+  else .ander
+
+/-- **Werven kan het Nederlanderschap kosten, moord niet.** Art. 205 Sr (ten hoogste vier jaar) staat onder b,
+zonder drempel. Moord zonder terroristisch oogmerk (levenslang) valt onder geen van de gronden van art. 14 lid 2. -/
+theorem art14_lid2_zonderDrempel :
+    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art205_lid1 {}) = true ∧
+    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art289 {}) = false ∧
+    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art289 { vreesAanjagen := true }) = true := by decide
+
+/-- **Een staatsgeheim lekken haalt de drempel van acht jaar alleen in de zware vorm.** Art. 98 Sr stelt zes jaar; pas bij openbaarmaking of
+doorgifte aan het buitenland (art. 98a lid 1 en 2) kan de Minister intrekken. -/
+theorem art14_lid2_staatsgeheim :
+    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art98_lid1 {}) = false ∧
+    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art98a_lid1 {}) = true := by decide
 
 /-- Art. 14 lid 3: vrijwillig in dienst bij een krijgsmacht die tegen het Koninkrijk of een bondgenootschap vecht. -/
 @[artikel "14" 3]

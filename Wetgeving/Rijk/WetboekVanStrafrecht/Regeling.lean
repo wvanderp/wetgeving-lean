@@ -12,6 +12,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafmaat
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafuitsluiting
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Ambtsmisdrijven
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Begunstiging
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GeweldZedenMensenhandel
@@ -19,12 +21,17 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.LevenEnLichaam
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.PersoonEnVrijheid
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Samenhang
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Scheepvaart
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Valsheid
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vermogen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.GezagEnOverig
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.VeiligheidEnOrde
 
 /-! # Wetboek van Strafrecht -/
 

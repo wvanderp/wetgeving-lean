@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 # Wetboek van Strafrecht, Boek 2: gemeengevaarlijke misdrijven en vernieling
 
 Bron: BWBR0001854, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 157, 158, 161, 161bis, 161ter,
-161sexies, 161septies, 162 en 163 (Titel VII) en art. 350, 351, 351bis en 352 (Titel XXVII).
+161sexies, 161septies, 162 en 163 (Titel VII) en art. 350, 350c, 351, 351bis en 352 (Titel XXVII).
 
 APV 2:11 lid 3, 2:23 lid 2, 2:73a lid 5, 2:73b lid 3, 5:24 lid 4 en 5:28 lid 2 wijken voor "situaties
 waarin wordt voorzien door het Wetboek van Strafrecht". `Situatie.voorziening` berekent uit de feiten
@@ -53,6 +53,8 @@ structure Gevolgen where
   dood : Bool := false
   /-- Een vaartuig of luchtvaartuig is gezonken, gestrand of verongelukt (art. 166 en 167). -/
   schipbreuk : Bool := false
+  /-- Opslag, verwerking of overdracht van gegevens is verhinderd of bemoeilijkt, ook zonder algemeen nut (art. 350c). -/
+  gegevensverwerkingGehinderd : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## Art. 157 en 158: brand, ontploffing, overstroming -/
@@ -235,11 +237,20 @@ def art352_vervuld (f : Aantastingsfeiten) : Bool :=
     | .vernielen | .beschadigen | .onbruikbaarMaken | .onklaarMaken => true
     | _ => false
 
+/-- Art. 350c: opzettelijke aantasting van een geautomatiseerd werk of werk voor telecommunicatie, waardoor wederrechtelijk de
+gegevensverwerking wordt gehinderd of een telecommunicatienetwerk of -dienst wordt gestoord. Van wie het werk is, doet niet
+ter zake. -/
+@[artikel "350c" 1]
+def art350c_vervuld (f : Aantastingsfeiten) : Bool :=
+  f.object.geautomatiseerdOfTelecom && f.aantasting.storendeAantasting && f.schuld == .opzet && f.wederrechtelijk &&
+    (f.gevolgen.gegevensverwerkingGehinderd || f.gevolgen.telecommunicatieGestoord)
+
 /-- De bepalingen die een aantasting vervult. -/
 def Aantastingsfeiten.vervuld (f : Aantastingsfeiten) : List Bepaling :=
   [(art161_vervuld f, "161"), (art161bis_vervuld f, "161bis"), (art161ter_vervuld f, "161ter"),
    (art161sexies_vervuld f, "161sexies"), (art161septies_vervuld f, "161septies"),
    (art162_vervuld f, "162"), (art163_vervuld f, "163"), (art350_vervuld f, "350"),
+   (art350c_vervuld f, "350c"),
    (art351_vervuld f, "351"), (art351bis_vervuld f, "351bis"), (art352_vervuld f, "352")].filterMap
     fun (b, a) => if b then some (.boek2 a) else none
 

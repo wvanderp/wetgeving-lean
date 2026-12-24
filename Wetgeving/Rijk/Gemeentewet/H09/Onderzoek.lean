@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.Gemeentewet.H05.Commissies
 import Wetgeving.Rijk.Gemeentewet.H05a.Geheimhouding
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 
 /-!
 # Gemeentewet, hoofdstuk IX: vragen, interpellatie en raadsonderzoek (art. 155–155h)
@@ -181,11 +182,16 @@ def Verhoor.inOrde (v : Verhoor) : Bool :=
 @[artikel "155c" 4]
 def art155c_lid4_deskundigeVoldoet (onpartijdig naarBesteWeten : Bool) : Bool := onpartijdig && naarBesteWeten
 
-/-- Art. 155c lid 9: een verklaring voor de commissie is geen bewijs in rechte, behalve bij vervolging wegens meineed. -/
+/-- Art. 155c lid 9: een verklaring voor de commissie is geen bewijs in rechte, behalve bij toepassing van art. 207 lid 1 van het
+Wetboek van Strafrecht (meineed). `vervolgdVoor`: de strafbepaling waarop de zaak rust; `none` buiten het strafrecht. -/
 @[artikel "155c" 9]
-def art155c_lid9_bewijs (zaakOverMeineed : Bool) : Bool := zaakOverMeineed
+def art155c_lid9_bewijs (vervolgdVoor : Option WetboekVanStrafrecht.Strafbepaling) : Bool :=
+  vervolgdVoor == some WetboekVanStrafrecht.art207_lid1
 
-vereist WetboekVanStrafrecht art "207" lid 1 voor art155c_lid9_bewijs omdat "meineed"
+/-- **Een bekentenis van omkoping voor de raadscommissie helpt de officier van justitie niet.** De verklaring telt wel om de meineed
+in dat verhoor te bewijzen, niet om de omkoping zelf te bewijzen. -/
+theorem art155c_lid9_omkoping : art155c_lid9_bewijs (some WetboekVanStrafrecht.art177_lid1) = false ∧
+    art155c_lid9_bewijs (some WetboekVanStrafrecht.art207_lid1) = true ∧ art155c_lid9_bewijs none = false := by decide
 
 /-- Een oproep, en het laten halen van wie niet komt (art. 155d). -/
 @[artikel "155d"]
