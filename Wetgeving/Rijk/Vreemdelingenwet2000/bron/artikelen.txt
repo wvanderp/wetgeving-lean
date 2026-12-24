@@ -183,3 +183,6 @@
 114
 115
 124
+# art. 71b en 71c bestaan pas sinds 15 april 2025 en 16 oktober 2026 (H07/NietTijdig2026.lean)
++71b
++71c

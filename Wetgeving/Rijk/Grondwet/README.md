@@ -50,6 +50,7 @@ Open normen en feiten zijn invoer: of een onderscheid gerechtvaardigd is, wat ee
 - [Wom](../WetOpenbareManifestaties/README.md) art. 1 gebruikt `art6_lid2_gebouwOfBeslotenPlaats`; Wom art. 2 is gekoppeld aan de doelen van art. 6 lid 2 en 9 lid 2 (`art2_conform_grondwet`).
 - [Kieswet](../Kieswet/README.md) art. Y 4 gebruikt `art56_kanLidZijn`.
 - Art. 112 lid 1 dient de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md).
+- Art. 120 dient de [zaak over de dwangsom in asielzaken](../../../Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md).
 
 ## Zonder regel
 
