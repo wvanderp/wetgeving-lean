@@ -57,6 +57,12 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.OpenbareOrde
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Schadevergoeding
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.ToegangHandelaar
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Wraking
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Beschermingsbevel
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Bevriezing
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Onderzoeksbevel
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.OverdrachtVervolging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Rechtshulp
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Toezichtbeslissing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Tenuitvoerlegging
 
 /-! # Wetboek van Strafvordering -/
