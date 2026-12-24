@@ -30,7 +30,7 @@ wet omschrijft het begrip niet. Een sluitend totaal door eenmalige baten is dus 
 def Begrotingsjaar.inEvenwicht (b : Begrotingsjaar) : Bool := decide (b.structureleLasten ≤ b.structureleBaten) && b.reeel
 
 /-- De begroting met de meerjarenraming. -/
-@[artikel "189" 1, artikel "190" 1]
+@[artikel "189" 1, artikel "189" 4, artikel "190" 1]
 structure Begroting where
   /-- Art. 189 lid 4: het begrotingsjaar is het kalenderjaar. -/
   jaar : Nat

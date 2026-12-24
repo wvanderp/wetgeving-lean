@@ -28,7 +28,7 @@ inductive Woonfunctie where
   deriving DecidableEq, Repr
 
 /-- Art. 220d lid 1: wat buiten de heffingsmaatstaf blijft. Of een deel hieronder valt, is een feit (invoer). -/
-@[artikel "220d" 1]
+@[artikel "220d" 1, artikel "220d" 2]
 inductive Vrijstelling where
   | cultuurgrond            -- a
   | glasopstanden           -- b
@@ -68,7 +68,7 @@ vereist Natuurschoonwet1928 art "1" voor Vrijstelling omdat "lid 1 onder d: aang
 
 /-- Een onroerende zaak in de zin van art. 220a lid 1: de delen met hun waarde op grond van de Wet WOZ, of zonder zo'n waarde op grond van
 art. 220d lid 4. -/
-@[artikel "220a" 1, artikel "220c", artikel "220d" 4]
+@[artikel "220a" 1, artikel "220c", artikel "220d" 3, artikel "220d" 4]
 structure OnroerendeZaak where
   delen : List Deel
   deriving DecidableEq, Repr

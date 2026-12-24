@@ -17,7 +17,8 @@ Dat levert drie dingen op:
 
 Dit is een begin. De Algemene plaatselijke verordening (APV) van Nissewaard is als eerste regeling
 helemaal uitgewerkt, net als de Wet op de economische delicten, die van ruim honderd andere wetten bepaalt welke
-straf op overtreding staat. Van de Algemene wet bestuursrecht en de Grondwet heeft elk artikel met een norm een regel. Ook van de Wet basisregistratie personen en de Zondagswet staat bijna alles in
+straf op overtreding staat. Van de Algemene wet bestuursrecht,
+de Grondwet en de Gemeentewet heeft elk artikel met een norm een regel. Ook van de Wet basisregistratie personen en de Zondagswet staat bijna alles in
 Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ander artikel ze nodig had.
 Van sommige wetten is dat één artikel. `lake exe wetgeving dekking` geeft per
 regeling het aantal artikelen, `lake exe wetgeving volgende` wat nog ontbreekt.

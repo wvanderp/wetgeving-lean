@@ -76,6 +76,11 @@ vereist BurgerlijkWetboek art "2:393" lid 1 voor Accountantscontrole omdat "wie 
 def Accountantscontrole.inOrde (c : Accountantscontrole) : Bool :=
   c.verordening && c.aangewezenDoorRaad && c.bevoegdAccountant && c.bevindingenInrichting && c.tabelFouten && c.naarRaadEnCollege
 
+/-- Art. 213 lid 6: nadere regels over reikwijdte en verslaglegging van de controle kunnen alleen bij algemene maatregel van bestuur, dus
+niet bij ministeriële regeling ("krachtens" ontbreekt). -/
+@[artikel "213" 6]
+def art213_lid6_nadereRegels (bijAmvb _krachtensAmvb : Bool) : Bool := bijAmvb
+
 /-- Op wie een deel van de Wet toezicht accountantsorganisaties van toepassing is als de gemeente eigen accountants heeft. -/
 @[artikel "213" 7, artikel "213" 8, artikel "213" 9]
 inductive Wta_Adressaat where

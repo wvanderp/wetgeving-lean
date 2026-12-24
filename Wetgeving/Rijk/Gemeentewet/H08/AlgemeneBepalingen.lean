@@ -67,7 +67,7 @@ theorem art121_strijd (v : Bool) : art121_verordeningToegestaan v true = false :
 /-- Art. 125 lid 1: het gemeentebestuur is bevoegd een last onder bestuursdwang op te leggen.
 Lid 2 en 3 wijzen het orgaan aan naar het orgaan dat de te handhaven regels uitvoert: de
 burgemeester bij regels die hij uitvoert (lid 3), anders het college (lid 2). -/
-@[artikel "125" 1]
+@[artikel "125" 1, artikel "125" 2, artikel "125" 3]
 def art125_bestuursdwangOrgaan (uitvoerderVanDeRegels : Orgaan) : Orgaan :=
   match uitvoerderVanDeRegels with
   | .burgemeester => .burgemeester
