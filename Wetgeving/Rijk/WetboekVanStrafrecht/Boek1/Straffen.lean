@@ -301,12 +301,56 @@ theorem art23_lid7_nietLager (c : Boetecategorie) (p : Bool) (omzet : Nat) :
 
 /-! ## Strafbedreigingen -/
 
-/-- De straf die een bepaling bedreigt: eventueel hechtenis (met een maximumduur), en een
-geldboete. Gevangenisstraf komt bij de uitgewerkte overtredingen niet voor. -/
+/-- De gevangenisstraf die op een misdrijf is gesteld (art. 10 lid 1). -/
+@[artikel "10" 1]
+inductive Gevangenisstraf where
+  /-- "Levenslange gevangenisstraf of tijdelijke van ten hoogste dertig jaren". -/
+  | levenslang
+  /-- Tijdelijke gevangenisstraf van ten hoogste zoveel dagen; zie `maand` en `jaar`. -/
+  | tijdelijk (dagen : Nat)
+  deriving DecidableEq, Repr
+
+/-- De straf die een bepaling bedreigt: gevangenisstraf of hechtenis, en een geldboete. Gevangenisstraf komt alleen bij
+misdrijven voor. -/
 structure Strafbedreiging where
   hechtenis : Option Duur := none
   geldboete : Boetebedreiging := .geen
+  gevangenisstraf : Option Gevangenisstraf := none
   deriving DecidableEq, Repr
+
+/-! ### Gevangenisstraf
+
+Een tijdelijke gevangenisstraf staat in dagen. Art. 88 stelt een maand op dertig dagen. Voor een jaar geeft de wet
+geen maat; hier is het twaalf maanden, zodat jaren en maanden vergelijkbaar zijn en een derde of de helft steeds op
+hele dagen uitkomt. De andere lezing, een kalenderjaar van 365 of 366 dagen, maakt een jaar vijf of zes dagen langer dan
+twaalf maanden. Zie BEVINDINGEN.md. -/
+
+/-- Art. 88: "Onder maand wordt verstaan een tijd van dertig dagen", in dagen. -/
+@[artikel "88"]
+def maand (n : Nat) : Nat := 30 * n
+
+/-- Een jaar als twaalf maanden, in dagen. -/
+def jaar (n : Nat) : Nat := maand (12 * n)
+
+/-- Een duur in dagen. -/
+def Duur.inDagen : Duur → Nat
+  | .dagen n => n
+  | .maanden n => maand n
+
+/-- Strafbedreiging: gevangenisstraf van ten hoogste `duur` dagen of geldboete van een categorie. -/
+def gevangenisOfBoete (duur : Nat) (c : Boetecategorie) : Strafbedreiging :=
+  { gevangenisstraf := some (.tijdelijk duur), geldboete := .categorie c }
+
+/-- Strafbedreiging: levenslange gevangenisstraf, tijdelijke van ten hoogste dertig jaren of geldboete van de vijfde
+categorie. De wet kent levenslang alleen in deze combinatie. -/
+def levenslangOfBoete : Strafbedreiging := { gevangenisstraf := some .levenslang, geldboete := .categorie .vijfde }
+
+/-- Strafbedreiging: hechtenis van ten hoogste `duur` of geldboete van een categorie. -/
+def hechtenisOfBoete (duur : Duur) (c : Boetecategorie) : Strafbedreiging :=
+  { hechtenis := some duur, geldboete := .categorie c }
+
+/-- Strafbedreiging: alleen geldboete. -/
+def alleenBoete (c : Boetecategorie) : Strafbedreiging := { geldboete := .categorie c }
 
 /-- Art. 23: de maximale geldboete bij een strafbedreiging. -/
 @[artikel "23"]

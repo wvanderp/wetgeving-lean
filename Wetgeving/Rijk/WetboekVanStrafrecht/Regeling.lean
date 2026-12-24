@@ -1,5 +1,17 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Begrippen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.BijkomendeStraffen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Jeugd
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Maatregelen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Rechtsmacht
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Samenloop
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafmaat
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafuitsluiting
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GeweldZedenMensenhandel
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen

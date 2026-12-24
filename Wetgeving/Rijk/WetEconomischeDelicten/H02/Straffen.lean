@@ -1,4 +1,6 @@
 import Wetgeving.Rijk.WetEconomischeDelicten.H01.Delicten
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Begrippen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Maatregelen
 
 /-!
 # Wet op de economische delicten, titel II: straffen en maatregelen
@@ -90,14 +92,29 @@ def art6_lid4_bepalingen : List Vermelding := [
     .van .wetPrecursorenVoorExplosieven bepalingen!"3 lid 1",
     .van .uitvoeringswetVerdragBiologischeWapens bepalingen!"2 lid 1,3; 3; 4"]
 
-/-- Lid 4: opzettelijk begaan met een terroristisch oogmerk (art. 83a Wetboek van Strafrecht) of om een
-terroristisch misdrijf (art. 83) voor te bereiden of gemakkelijk te maken. -/
+/-- Lid 4: het doel van de dader: een terroristisch oogmerk (art. 83a Wetboek van Strafrecht), of een terroristisch
+misdrijf (art. 83) voorbereiden of gemakkelijk maken. -/
 @[artikel "6" 4]
-def art6_lid4_geldt (v : Voorschrift) (opzettelijk terroristischOogmerk : Bool) : Bool :=
-  opzettelijk && terroristischOogmerk && art6_lid4_bepalingen.any fun m => !(m.treffers v).isEmpty
+inductive Art6_Lid4_Doel where
+  | oogmerk (o : Oogmerk)
+  | voorbereiding (misdrijf : Wetsplaats) (o : Oogmerk)
+  deriving DecidableEq, Repr
 
-vereist WetboekVanStrafrecht art "83" voor art6_lid4_geldt omdat "lid 4: terroristisch misdrijf"
-vereist WetboekVanStrafrecht art "83a" voor art6_lid4_geldt omdat "lid 4: terroristisch oogmerk"
+/-- Lid 4: is het doel terroristisch? -/
+@[artikel "6" 4]
+def Art6_Lid4_Doel.terroristisch : Art6_Lid4_Doel → Bool
+  | .oogmerk o => o.terroristisch
+  | .voorbereiding m o => terroristischMisdrijf m o
+
+/-- Lid 4: opzettelijk begaan met een terroristisch doel. -/
+@[artikel "6" 4]
+def art6_lid4_geldt (v : Voorschrift) (opzettelijk terroristischDoel : Bool) : Bool :=
+  opzettelijk && terroristischDoel && art6_lid4_bepalingen.any fun m => !(m.treffers v).isEmpty
+
+/-- Lid 4 met het doel zelf. -/
+@[artikel "6" 4]
+def art6_lid4_bijDoel (v : Voorschrift) (opzettelijk : Bool) (doel : Option Art6_Lid4_Doel) : Bool :=
+  art6_lid4_geldt v opzettelijk (doel.any (·.terroristisch))
 
 /-- Lid 4: acht jaar gevangenisstraf of een boete van de vijfde categorie. -/
 @[artikel "6" 4]
@@ -146,8 +163,8 @@ example : art6_lid1_boete ⟨.hechtenis, 6, .vierde⟩ 6437 = .vierde ∧
 /-- Art. 7: de bijkomende straffen. Onderdeel b is vervallen. -/
 @[artikel "7"]
 inductive Art7_BijkomendeStraf where
-  /-- a: ontzetting van rechten van art. 28 lid 1 Wetboek van Strafrecht; `recht` is het nummer daar. -/
-  | ontzettingVanRecht (recht : Nat)
+  /-- a: ontzetting van rechten van art. 28 lid 1 Wetboek van Strafrecht. -/
+  | ontzettingVanRecht (recht : Recht)
   /-- c: gehele of gedeeltelijke stillegging van de onderneming. -/
   | stillegging
   /-- d: verbeurdverklaring van de voorwerpen van art. 33a Wetboek van Strafrecht. -/
@@ -165,13 +182,15 @@ inductive Art7_BijkomendeStraf where
 aanmerking, en 3° (het kiesrecht) alleen bij een misdrijf van art. 6 lid 4. -/
 @[artikel "7", artikel "7a"]
 def Art7_BijkomendeStraf.toegestaan (misdrijfVanArt6Lid4 : Bool) : Art7_BijkomendeStraf → Bool
-  | .ontzettingVanRecht n => [1, 2, 4, 5].contains n || (n == 3 && misdrijfVanArt6Lid4)
+  | .ontzettingVanRecht r => r != .kiesrecht || misdrijfVanArt6Lid4
   | _ => true
 
-vereist WetboekVanStrafrecht art "28" lid 1 voor Art7_BijkomendeStraf.toegestaan
-  omdat "onder a en art. 7a: de rechten waarvan ontzetting mogelijk is"
-vereist WetboekVanStrafrecht art "33a" voor Art7_BijkomendeStraf.toegestaan
-  omdat "onder d en e: wat verbeurd kan worden verklaard"
+/-- Art. 7 onder d: verbeurdverklaring volgt art. 33a Wetboek van Strafrecht. Onder e voegt soortgelijke voorwerpen toe die
+bij de onderneming horen en met het delict verband houden, ook zonder band met het feit zelf. -/
+@[artikel "7"]
+def art7_verbeurdverklaring (veroordeeld : Bool) (band : Option Voorwerpband) (e : Eigenaar)
+    (soortgelijkVanOndernemingInVerband : Bool) : Bool :=
+  band.any (fun b => art33a_vatbaar veroordeeld b e) || (veroordeeld && soortgelijkVanOndernemingInVerband)
 
 /-- De opgelegde hoofdstraf, voor zover art. 7 onder a daarnaar kijkt. -/
 inductive OpgelegdeHoofdstraf where
@@ -203,7 +222,7 @@ die ernstig gevaar opleveren voor de leefomgeving of de volksgezondheid. -/
 @[artikel "8"]
 inductive Art8_VernietigingGrond where
   /-- 1°: onttrekking aan het verkeer is opgelegd (art. 36b lid 1 Wetboek van Strafrecht). -/
-  | onttrekkingOpgelegd
+  | onttrekkingOpgelegd (bij : OnttrekkingBij)
   /-- 2°: onttrekking had gekund, maar de veroordeelde deed afstand (art. 116 lid 2 onder c Wetboek van
   Strafvordering). -/
   | afstandGedaan
@@ -225,8 +244,6 @@ inductive Art8_Maatregel where
   | kostenVernietiging (grond : Art8_VernietigingGrond)
   deriving DecidableEq, Repr
 
-vereist WetboekVanStrafrecht art "36b" lid 1 voor Art8_VernietigingGrond
-  omdat "onder d, 1° en 2°: onttrekking aan het verkeer"
 vereist WetboekVanStrafvordering art "116" lid 2 voor Art8_VernietigingGrond
   omdat "onder d, 2°: afstand van voorwerpen"
 vereist WetboekVanStrafvordering art "117" lid 1 voor Art8_VernietigingGrond
@@ -235,6 +252,7 @@ vereist WetboekVanStrafvordering art "117" lid 1 voor Art8_VernietigingGrond
 /-- Art. 8 onder d: is de grond vervuld? -/
 @[artikel "8"]
 def Art8_VernietigingGrond.vervuld (ernstigGevaar : Bool) : Art8_VernietigingGrond → Bool
+  | .onttrekkingOpgelegd bij => ernstigGevaar && bij.mogelijk
   | .machtigingVerleend verbodenBezit => ernstigGevaar && verbodenBezit
   | _ => ernstigGevaar
 
@@ -255,8 +273,11 @@ rechter kan een lager bedrag vaststellen dan de kosten, geen hoger. -/
 def art8a_toegestaan (vorderingOM veroordeeld : Bool) (kosten bedrag : Nat) : Bool :=
   vorderingOM && veroordeeld && decide (bedrag ≤ kosten)
 
-vereist WetboekVanStrafrecht art "36e" lid 5 voor art8a_toegestaan
-  omdat "lid 2: vijfde en zesde volzin van overeenkomstige toepassing"
+/-- Art. 8a lid 2: de vijfde en zesde volzin van art. 36e lid 5 Wetboek van Strafrecht gelden ook hier: tekort aan
+draagkracht kan het bedrag verlagen. -/
+@[artikel "8a" 2]
+def art8a_lid2_draagkracht (verzoekGemotiveerd ambtshalveOfOpVordering nuEnLaterOntoereikend : Bool) : Bool :=
+  art36e_lid5_draagkracht verzoekGemotiveerd ambtshalveOfOpVordering nuEnLaterOntoereikend
 
 /-- Art. 9: de maatregelen onder b, c en d gaan samen met straffen en andere maatregelen. Voor die onder a
 geldt het Wetboek van Strafrecht. -/

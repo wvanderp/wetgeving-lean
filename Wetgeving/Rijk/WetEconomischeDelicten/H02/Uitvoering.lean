@@ -126,7 +126,12 @@ def art14_wijze : Art14_Kosten → Option Art14_Wijze
   | .vernietiging => some .alsOntneming
   | .andereKosten => some .alsGeldboeteZonderVervangendeVrijheidsstraf
 
-vereist WetboekVanStrafrecht art "36e" voor art14_wijze omdat "lid 2: tenuitvoerlegging als ontneming"
+/-- Art. 14: hoeveel dagen vrijheidsbeneming ten hoogste dreigt als de kosten niet worden betaald: niets bij lid 1, en de
+gijzeling van art. 36e lid 11 Wetboek van Strafrecht bij lid 2. -/
+@[artikel "14"]
+def Art14_Wijze.maximumGijzeling (bedrag : Nat) : Art14_Wijze → Nat
+  | .alsGeldboeteZonderVervangendeVrijheidsstraf => 0
+  | .alsOntneming => WetboekVanStrafrecht.art36e_lid11_gijzeling bedrag
 
 /-! ## Art. 16: de verdachte is overleden of onbekend -/
 

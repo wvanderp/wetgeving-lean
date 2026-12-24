@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
 
 /-!
@@ -22,8 +23,13 @@ inductive Art5_1_Persoon where
   | gelijkgesteld
   deriving DecidableEq, Repr
 
-vereist WetboekVanStrafrecht art "51" lid 2 voor Art5_1_Persoon omdat "art. 5:1 lid 3: feitelijk leidinggeven"
-vereist WetboekVanStrafrecht art "51" lid 3 voor Art5_1_Persoon omdat "art. 5:1 lid 3: gelijkgestelde lichamen"
+/-- Art. 5:1 lid 3 verklaart art. 51 lid 2 en 3 Sr van overeenkomstige toepassing: als wie van de vervolgden daar deze
+persoon telt. -/
+@[artikel "5:1" 3]
+def Art5_1_Persoon.volgensArt51 (opdrachtgever : Bool) : Art5_1_Persoon → WetboekVanStrafrecht.Vervolgde
+  | .natuurlijkePersoon => .anderNatuurlijkPersoon
+  | .rechtspersoon | .gelijkgesteld => .rechtspersoon
+  | .opdrachtgeverOfFeitelijkLeidinggevende => if opdrachtgever then .opdrachtgever else .feitelijkLeidinggever
 
 /-- Art. 5:1 lid 3: tegen deze persoon kan een sanctie worden opgelegd. Wie alleen opdracht gaf of leiding gaf, kan
 alleen worden aangesproken als de rechtspersoon zelf een overtreding beging. -/
@@ -31,6 +37,12 @@ alleen worden aangesproken als de rechtspersoon zelf een overtreding beging. -/
 def art5_1_lid3_aansprakelijk (pleegtOfMedepleegt overtredingDoorRechtspersoon : Bool) : Art5_1_Persoon → Bool
   | .opdrachtgeverOfFeitelijkLeidinggevende => overtredingDoorRechtspersoon
   | _ => pleegtOfMedepleegt
+
+/-- Voor wie opdracht of leiding gaf, komt art. 5:1 lid 3 overeen met art. 51 Sr. -/
+theorem art5_1_lid3_alsArt51 (p o r : Bool) :
+    art5_1_lid3_aansprakelijk p r .opdrachtgeverOfFeitelijkLeidinggevende =
+      WetboekVanStrafrecht.art51_vervolgbaar r (Art5_1_Persoon.opdrachtgeverOfFeitelijkLeidinggevende.volgensArt51 o) := by
+  cases r <;> cases o <;> rfl
 
 /-- Wat een maatregel beoogt (art. 5:2 lid 1). -/
 inductive Art5_2_Strekking where
