@@ -2,7 +2,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeregistreerdPartnerschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Gemeenschap
 
 /-!
-# Burgerlijk Wetboek Boek 1, titel 9 en 10: echtscheiding en scheiding van tafel en bed (art. 1:149–1:182)
+# Burgerlijk Wetboek Boek 1, titel 9 en 10: echtscheiding en scheiding van tafel en bed (art. 1:149–1:183)
 
 Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
 peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
@@ -205,7 +205,7 @@ tegen hem, tenzij de rechtbank dat opheft (lid 3). -/
 def art1_165_magBlijven (toegekend bewoondeBijInschrijving : Bool) (ingeschreven op : Dag) : Bool :=
   toegekend && bewoondeBijInschrijving && decide (ingeschreven ≤ op) && decide (op < Kalender.maandenLater ingeschreven 6)
 
-/-! ## Scheiding van tafel en bed (art. 1:169–1:182) -/
+/-! ## Scheiding van tafel en bed (art. 1:169–1:183) -/
 
 /-- Art. 1:169 lid 1 en 2: dezelfde grond en hetzelfde verzoek als een echtscheiding. Art. 1:153 (pensioenverweer) en 1:160 staan niet in de lijst. -/
 @[artikel "1:169" 1, artikel "1:169" 2]
@@ -254,5 +254,10 @@ def art1_182_resterend (termijn alVerplicht : Nat) : Nat := termijn - alVerplich
 
 /-- De omweg over tafel en bed levert dus nooit méér alimentatie op dan de termijn van art. 1:157 zelf. -/
 theorem art1_182_geenVoordeel (t v : Nat) (h : v ≤ t) : v + art1_182_resterend t v = t := by simp [art1_182_resterend]; omega
+
+/-- Art. 1:183: ook de ontbinding komt pas tot stand door inschrijving. Art. 1:163 lid 2 en 3 (verzoek, zes maanden) en 1:166 gelden mee, dus
+dezelfde regel als bij de echtscheiding. -/
+@[artikel "1:183" 1, artikel "1:183" 2]
+def art1_183_ontbonden (s : Scheidingsbeschikking) : Option Dag := s.totStand
 
 end Wetgeving.BurgerlijkWetboek

@@ -85,6 +85,7 @@ import Wetgeving.Rijk.InstellingswetRaadStrafrechtstoepassing.Regeling
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.Regeling
 import Wetgeving.Rijk.InvoeringswetOmgevingswet.Regeling
 import Wetgeving.Rijk.Invorderingswet1990.Regeling
+import Wetgeving.Rijk.Jeugdwet.Regeling
 import Wetgeving.Rijk.KaderwetAdviescolleges.Regeling
 import Wetgeving.Rijk.KaderwetDienstplicht.Regeling
 import Wetgeving.Rijk.Kieswet.Regeling
@@ -135,6 +136,8 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.Regeling
 import Wetgeving.Rijk.WetBeedigingInhuldigingKoning.Regeling
 import Wetgeving.Rijk.WetBeedigingMinistersKamerleden.Regeling
 import Wetgeving.Rijk.WetBibob.Regeling
+import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.Regeling
+import Wetgeving.Rijk.WetDonorgegevensKunstmatigeBevruchting.Regeling
 import Wetgeving.Rijk.WetEconomischeDelicten.Regeling
 import Wetgeving.Rijk.WetErkenningTenuitvoerleggingSancties.Regeling
 import Wetgeving.Rijk.WetFinancieelStatuutKoninklijkHuis.Regeling
