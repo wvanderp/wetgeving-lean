@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Samenloop
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
@@ -482,7 +483,16 @@ def art77aa_toezicht (leeftijd : Nat) (bijzonderGevalNaOverleg : Bool) : Begelei
   | .particulier => bijzonderGevalNaOverleg
   | .reclassering => decide (16 ≤ leeftijd)
 
-vereist BurgerlijkWetboek art "1:255" voor art77aa_toezicht omdat "lid 2: de ondertoezichtstelling"
+/-- Art. 77aa lid 2: hulp en steun door de gecertificeerde instelling, als de veroordeelde naar art. 1:255 van het Burgerlijk Wetboek onder
+toezicht is gesteld. `gesteld`: de feiten waarop de kinderrechter dat deed; `none`: geen ondertoezichtstelling. -/
+@[artikel "77aa" 2]
+def art77aa_lid2_hulpEnSteun (gesteld : Option BurgerlijkWetboek.Toezichtsfeiten) : Bool := gesteld.any (·.grond)
+
+/-- **Ouders die de nodige zorg aanvaarden, houden ook deze opdracht tegen**: dan is er geen grond voor ondertoezichtstelling. Toezicht op de
+voorwaarden door dezelfde instelling (lid 1) kan wel. -/
+theorem art77aa_lid2_zorgAanvaard (bedreigd uitzicht : Bool) (l : Nat) (b : Bool) :
+    art77aa_lid2_hulpEnSteun (some ⟨bedreigd, false, uitzicht⟩) = false ∧ art77aa_toezicht l b .gecertificeerdeInstelling = true := by
+  cases bedreigd <;> exact ⟨rfl, rfl⟩
 
 /-- Art. 77bb: de mededeling van een voorwaardelijke veroordeling volgt art. 366a Wetboek van Strafvordering. -/
 @[artikel "77bb"]

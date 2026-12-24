@@ -1,3 +1,5 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Vermissing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.WetEconomischeDelicten.H02.Straffen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
@@ -77,8 +79,17 @@ de rechter anders bepaalt. -/
 def art11_lid1_beheerdaadToegestaan (doorBewindvoerder machtiging rechterBepaaltAnders : Bool) : Bool :=
   doorBewindvoerder || machtiging || rechterBepaaltAnders
 
-vereist BurgerlijkWetboek art "1:409" voor art11_lid1_beheerdaadToegestaan
-  omdat "lid 1: rechten en verplichtingen van de bewindvoerder"
+/-- Art. 11 lid 1: de bewindvoerder heeft de rechten en plichten van de bewindvoerder van een afwezige (art. 1:409 van het Burgerlijk Wetboek),
+en die weer een deel van die van een voogd (art. 1:410). Geldt dit artikel van de voogdijregels ook voor hem? -/
+@[artikel "11" 1]
+def art11_lid1_voogdijregelGeldt (artikelnummer lid : Nat) (rechterBepaaltAnders : Bool) : Bool :=
+  !rechterBepaaltAnders && BurgerlijkWetboek.art1_410_vanToepassing artikelnummer lid
+
+/-- **De bewindvoerder van een onderneming heeft voor verkoop, lenen en zelfs voor het voortzetten van de zaak de kantonrechter nodig**, als de
+strafrechter niets anders bepaalt: via art. 1:409 en 1:410 gelden art. 1:345 en 1:351 van het Burgerlijk Wetboek. -/
+theorem art11_lid1_machtiging :
+    art11_lid1_voogdijregelGeldt 345 1 false = true ∧ art11_lid1_voogdijregelGeldt 351 1 false = true ∧
+      ([.beschikken false, .lenenOfBorg, .ondernemingVoortzetten] : List BurgerlijkWetboek.Voogdhandeling).all (·.kantonrechterNodig) = true := by decide
 
 /-- Art. 11 lid 2: waar de griffier een onderbewindstelling bekendmaakt. -/
 @[artikel "11" 2]

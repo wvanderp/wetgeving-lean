@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
 import Wetgeving.Rijk.Grondwet.H03.Werkwijze
 
 /-!
@@ -42,6 +43,22 @@ def gemeen : Pad → Pad → Nat
 
 /-- De graad van bloedverwantschap. -/
 def graad (a b : Pad) : Nat := a.length + b.length - 2 * gemeen a b
+
+theorem gemeen_le (a b : Pad) : gemeen a b ≤ a.length ∧ gemeen a b ≤ b.length := by
+  induction a generalizing b with
+  | nil => simp [gemeen]
+  | cons x a ih =>
+    cases b with
+    | nil => simp [gemeen]
+    | cons y b => simp only [gemeen, List.length_cons]; have := ih b; split <;> omega
+
+/-- De verwantschap van art. 1:3 van het Burgerlijk Wetboek: van `a` omhoog naar de laatste gemeenschappelijke voorouder en omlaag naar `b`. -/
+def verwantschap (a b : Pad) : BurgerlijkWetboek.Verwantschap := ⟨a.length - gemeen a b, b.length - gemeen a b⟩
+
+/-- **De graad van art. 25 is die van het Burgerlijk Wetboek.** De Grondwet legt "graad" zelf niet uit. -/
+theorem graad_alsBW (a b : Pad) : graad a b = (verwantschap a b).graad := by
+  have := gemeen_le a b
+  simp only [graad, verwantschap, BurgerlijkWetboek.Verwantschap.graad]; omega
 
 theorem gemeen_append (v a b : Pad) : gemeen (v ++ a) (v ++ b) = v.length + gemeen a b := by
   induction v with

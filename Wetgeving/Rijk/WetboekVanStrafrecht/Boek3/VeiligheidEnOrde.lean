@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
@@ -413,6 +414,14 @@ def art442a : Strafbepaling := strafbaar sr!"442a" 0 (hechtenisOfBoete (.dagen 2
 @[artikel "442a"]
 def art442a_vervuld (leeftijdInMaanden : Nat) (alsPleegkindOpgenomen toestemmingRaad voogdijRechtspersoon : Bool) : Bool :=
   decide (leeftijdInMaanden < 6) && alsPleegkindOpgenomen && !toestemmingRaad && !voogdijRechtspersoon
+
+/-- **Wie art. 442a overtreedt, loopt ook het risico dat de kinderrechter ingrijpt** (art. 1:241 lid 3 van het Burgerlijk Wetboek): de
+bestanddelen zijn dezelfde, met het begrip pleegkind uit dat artikel. Het verschil zit in het moment: de straf kijkt naar de leeftijd bij de
+opname, de kinderrechter naar die van nu. `h`: het kind is op die dag `m` maanden. -/
+theorem art442a_als_art1_241 (p : BurgerlijkWetboek.Pleegsituatie) (op : Datum) (m : Nat) (h : op.nr < (p.geboren.plusMaanden 6).nr ↔ m < 6) :
+    p.voorlopigeVoogdijMogelijk op = art442a_vervuld m p.pleegkind p.toestemmingRaad p.voogdijRechtspersoon := by
+  simp only [BurgerlijkWetboek.Pleegsituatie.voorlopigeVoogdijMogelijk, art442a_vervuld, h]
+  cases p.pleegkind <;> cases p.toestemmingRaad <;> cases p.voogdijRechtspersoon <;> simp
 
 /-- De strafbepalingen van titel II van Boek 3. -/
 def boek3_titelII : List Strafbepaling :=

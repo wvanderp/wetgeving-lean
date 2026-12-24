@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H02.Verkeer
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H07.Horen
 
@@ -42,8 +43,13 @@ def Onbekwame.benoemingVervallen (o : Onbekwame) : Bool := o.vertegenwoordigerAa
 @[artikel "8:21" 1]
 def art8_21_lid1_machtigingKantonrechterNodig : Bool := false
 
-vereist BurgerlijkWetboek art "1:349" voor art8_21_lid1_machtigingKantonrechterNodig
-  omdat "de machtiging die hier niet nodig is"
+/-- Is een voogd die voor zijn pupil procedeert ontvankelijk? Bij de burgerlijke rechter volgens art. 1:349 van het Burgerlijk Wetboek. -/
+@[artikel "8:21" 1]
+def art8_21_lid1_voogdOntvankelijk (bijBestuursrechter gemachtigd : Bool) : Bool :=
+  (bijBestuursrechter && !art8_21_lid1_machtigingKantonrechterNodig) || BurgerlijkWetboek.art1_349_ontvankelijk gemachtigd false
+
+/-- **Een voogd zonder machtiging kan wel tegen een besluit in beroep, maar geen dagvaarding uitbrengen.** -/
+theorem art8_21_lid1_verschil : art8_21_lid1_voogdOntvankelijk true false = true ∧ art8_21_lid1_voogdOntvankelijk false false = false := by decide
 
 /-- De bepalingen van de Faillissementswet die art. 8:22 noemt. -/
 @[artikel "8:22" 1]
