@@ -23,6 +23,9 @@
    lake exe wetgeving controleer
    ```
 
+Een artikel is pas af als zijn regels meedoen: een andere regel gebruikt ze, of een benoemde stelling zegt er iets
+over. [AGENTS.md](AGENTS.md) zegt wat daarvoor nodig is; dat geldt ook voor mensen.
+
 ## Afspraken voor de code
 
 1. **Namen volgen het artikel**: `art2_29_lid1_inrichtingGesloten` hoort bij art. 2:29 lid 1. Zet er
@@ -37,9 +40,10 @@
 6. **Geen `sorry`, geen `axiom` en geen `native_decide`.**
 7. **Een hogere regeling steunt niet op een gemeentelijke.** Wat een wet voor één verordening betekent, staat
    bij die verordening, zoals in `Samenloop/` van de APV Nissewaard.
-
 8. **Een regeling steunt niet op een uitspraak.** Uitspraken staan in `Rechtspraak/` en gebruiken de wet, niet andersom.
    Zie [Rechtspraak/README.md](Rechtspraak/README.md) voor de werkwijze.
+9. **Verbanden tussen regelingen** staan in `Samenhang/` van de regeling die op de andere steunt, meestal de
+   lagere. Een stelling over twee regelingen noemt de definities van allebei.
 
 ## `vereist`
 
