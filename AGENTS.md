@@ -64,4 +64,6 @@ zien hoe) en zet downloads buiten de repo. Is een bron niet te vinden, zeg dat d
 - Draai vóór elke commit `lake exe wetgeving sync`, `lake build`, `lake exe wetgeving kwaliteit --bijwerk` en
   `lake exe wetgeving controleer`.
 - Heeft de machine weinig geheugen, zet dan `LEAN_NUM_THREADS=4` ervoor en draai één build tegelijk.
+- Is het werk af en slagen de controles, commit dan op `main` en push naar GitHub, zonder erom te vragen
+  ([ADR 0017](docs/adr/0017-alles-naar-main.md)). Push nooit met `--force`.
 - Zeg in je verslag wat je niet hebt gecontroleerd of niet hebt kunnen bewijzen.
