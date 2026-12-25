@@ -293,10 +293,12 @@ example :
 /-- APV 2:38a lid 4: gronden naast 1:8. Onder a, b en d zijn het oordelen van de burgemeester. -/
 @[artikel "2:38a" 4]
 structure Art2_38a_Weigeringsoordeel where
-  /-- a. -/
-  voorkomenStrafbareFeiten : Bool := false
-  /-- b. -/
+  /-- a: in het belang van het voorkomen of beperken van overlast of strafbare feiten. -/
+  overlastOfStrafbareFeiten : Bool := false
+  /-- b: de leefbaarheid in het gebied wordt nadelig beïnvloed of dat dreigt. -/
   leefbaarheidNadeligOfDreiging : Bool := false
+  /-- b: dat komt door de wijze van exploitatie. -/
+  doorWijzeVanExploitatie : Bool := false
   /-- d: naar redelijke verwachting wijkt de feitelijke toestand af van de aanvraag. -/
   verwachteAfwijking : Bool := false
   deriving DecidableEq, Repr
@@ -305,10 +307,18 @@ structure Art2_38a_Weigeringsoordeel where
 @[artikel "2:38a" 4]
 def art2_38a_lid4_kanWeigeren (aanvraag : Aanvraag) (o : H1.Art1_8_Oordeel)
     (w : Art2_38a_Weigeringsoordeel) (betrokkenen : List Art2_38a_Betrokkene) : Prop :=
-  H1.Art1_8_Grond aanvraag o ∨ w.voorkomenStrafbareFeiten = true ∨
-    w.leefbaarheidNadeligOfDreiging = true ∨
+  H1.Art1_8_Grond aanvraag o ∨ w.overlastOfStrafbareFeiten = true ∨
+    (w.leefbaarheidNadeligOfDreiging = true ∧ w.doorWijzeVanExploitatie = true) ∨
     betrokkenen.any (fun b => art2_38a_lid1b_leidinggevende b && b.slechtLevensgedrag) = true ∨
     w.verwachteAfwijking = true
+
+/-- Lid 4 onder b vraagt een oorzaak: gaat de leefbaarheid achteruit door iets anders dan de wijze van
+exploitatie, zoals het soort winkel, dan is dat geen grond om te weigeren. -/
+theorem art2_38a_lid4b_andereOorzaak (a : Aanvraag) (o : H1.Art1_8_Oordeel) (w : Art2_38a_Weigeringsoordeel)
+    (bs : List Art2_38a_Betrokkene) (h : w.doorWijzeVanExploitatie = false) :
+    art2_38a_lid4_kanWeigeren a o { w with leefbaarheidNadeligOfDreiging := true } bs ↔
+      art2_38a_lid4_kanWeigeren a o { w with leefbaarheidNadeligOfDreiging := false } bs := by
+  simp [art2_38a_lid4_kanWeigeren, h]
 
 /-- APV 2:38a lid 5: de burgemeester moet weigeren als de vestiging of de exploitatie op die plaats in strijd
 is met het omgevingsplan. Het plan per perceel (`d`) is wat het Omgevingsloket daar toont. -/
@@ -416,8 +426,10 @@ structure Art2_38a_Situatie where
   aanwezigen : List String
   /-- a: het bedrijf tast de openbare orde aan of dreigt dat te doen (oordeel). -/
   ordeAangetastOfDreiging : Bool := false
-  /-- b (oordeel). -/
+  /-- b (oordeel): het bedrijf beïnvloedt de leefbaarheid in het gebied nadelig of dreigt dat te doen. -/
   leefbaarheidNadeligOfDreiging : Bool := false
+  /-- b (oordeel): dat komt door de wijze van exploitatie. -/
+  doorWijzeVanExploitatie : Bool := false
   /-- e: een exploitant of beheerder is betrokken bij, ernstig nalatig bij of gedoogt strafbare feiten of
   activiteiten die de openbare orde nadelig beïnvloeden. -/
   betrokkenNalatigOfGedogend : Bool := false
@@ -441,7 +453,8 @@ def art2_38a_lid8c_strijd (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38a_S
 /-- APV 2:38a lid 8 onder a–g: de gronden om in te trekken of te wijzigen, naast die van 1:6. -/
 @[artikel "2:38a" 8]
 def art2_38a_lid8_grond (besluiten : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag) : Bool :=
-  s.ordeAangetastOfDreiging || s.leefbaarheidNadeligOfDreiging || art2_38a_lid8c_strijd besluiten s d ||
+  s.ordeAangetastOfDreiging || (s.leefbaarheidNadeligOfDreiging && s.doorWijzeVanExploitatie) ||
+    art2_38a_lid8c_strijd besluiten s d ||
     s.betrokkenen.any (fun (b, _) => art2_38a_lid1b_leidinggevende b && b.slechtLevensgedrag) ||
     s.betrokkenNalatigOfGedogend || s.strafbareFeiten || s.afwijkingVanVergunning
 
@@ -471,6 +484,23 @@ theorem art2_38a_lid9_zonderAanwijzing (s : Art2_38a_Situatie) (d : Dag)
   simp [art2_38a_lid9_kanSluiten, art2_38a_lid8_grond, art2_38a_lid8c_strijd, art2_38a_lid12_verboden,
     hb, hv, ho]
 
+/-- Ook voor intrekken en sluiten telt alleen schade aan de leefbaarheid door de wijze van exploitatie. -/
+theorem art2_38a_lid9_andereOorzaak (bs : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag)
+    (h : s.doorWijzeVanExploitatie = false) :
+    art2_38a_lid9_kanSluiten bs { s with leefbaarheidNadeligOfDreiging := true } d =
+      art2_38a_lid9_kanSluiten bs { s with leefbaarheidNadeligOfDreiging := false } d := by
+  simp [art2_38a_lid9_kanSluiten, art2_38a_lid8_grond, art2_38a_lid8c_strijd, Art2_38a_Situatie.vergund, h]
+
+/-- Komt de schade aan de leefbaarheid wel door de wijze van exploitatie, dan kan de burgemeester zowel de vergunning
+intrekken als het bedrijf sluiten. Intrekken kan alleen als er een vergunning is, sluiten ook zonder. -/
+theorem art2_38a_lid8_intrekkenOfSluiten {P B : Type} (v : H1.Vergunning P B) (f : H1.Art1_6_Feiten B)
+    (bs : List Art2_38a_Aanwijzing) (s : Art2_38a_Situatie) (d : Dag)
+    (hb : art2_38a_lid1c_bedrijf s.activiteit = true) (hl : s.leefbaarheidNadeligOfDreiging = true)
+    (hw : s.doorWijzeVanExploitatie = true) :
+    (art2_38a_lid8_kanIntrekken v f bs s d ↔ s.vergunning.isSome = true) ∧
+      art2_38a_lid9_kanSluiten bs s d = true := by
+  simp [art2_38a_lid8_kanIntrekken, art2_38a_lid9_kanSluiten, art2_38a_lid8_grond, hb, hl, hw]
+
 /-- APV 2:38a lid 10: een krachtens lid 9 gesloten bedrijf betreden of er verblijven zonder schriftelijke
 toestemming van de burgemeester. `sluiting`: de situatie waarin en de dag waarop de burgemeester het bedrijf
 sloot, als dat is gebeurd; lid 9 beslist of dat kon. -/
@@ -494,6 +524,9 @@ example :
         betrokkenen := [(e, true)], aanwezigen := ["A"] }
     let d := voorbeelddag.nr
     art2_38a_lid9_kanSluiten [b] s d = false ∧
+    art2_38a_lid9_kanSluiten [b] { s with leefbaarheidNadeligOfDreiging := true } d = false ∧
+    art2_38a_lid9_kanSluiten [b]
+      { s with leefbaarheidNadeligOfDreiging := true, doorWijzeVanExploitatie := true } d = true ∧
     art2_38a_lid9_kanSluiten [b] { s with aanwezigen := ["B"] } d = true ∧
     art2_38a_lid9_kanSluiten [b] { s with betrokkenen := [({ e with slechtLevensgedrag := true }, true)] } d
       = true ∧
@@ -526,7 +559,7 @@ def art2_38a_lid11_vervallen (v : Art2_38a_Vergunning) (g : Art2_38a_Gebruik) (n
 
 /-- Een vergunning die op 9 februari 2024 onherroepelijk werd, vervalt na 9 augustus als zij niet is
 gebruikt. Bij gebruik op 1 maart 2024 vervalt zij na 1 maart 2025, behalve bij overmacht. -/
-example :
+theorem art2_38a_lid11_termijnen :
     let v : Art2_38a_Vergunning :=
       { activiteiten := ["kapper"], beheerders := [], verleend := voorbeelddag.nr - 60, onherroepelijk := some voorbeelddag.nr }
     let g : Art2_38a_Gebruik := { gebruiktOp := [(⟨2024, 3, 1⟩ : Datum).nr] }

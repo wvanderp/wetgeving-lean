@@ -102,6 +102,16 @@ def verkoopAanParticulier_verboden (v : Verkoop) : Bool :=
   art2_3_2_verboden v || art2_3_3_verboden v || art2_3_4_verboden v || art2_3_5_verboden v ||
     art2_3_5a_verboden v
 
+/-- Fop- en schertsvuurwerk mag het hele jaar worden verkocht: de dag maakt niet uit (art. 2.3.7). Ander
+consumentenvuurwerk mag buiten de verkoopdagen nooit aan een particulier worden verkocht. -/
+theorem verkoopAanParticulier_dag (v : Verkoop) (m : Moment)
+    (hc : art1_1_1_consumentenvuurwerk v.artikel = true) (hm : art2_3_2_lid2_verkoopdag m = false) :
+    verkoopAanParticulier_verboden { v with moment := m } =
+      (!art1_1_1_fopEnScherts v.artikel || verkoopAanParticulier_verboden v) := by
+  cases hf : art1_1_1_fopEnScherts v.artikel <;>
+    simp [verkoopAanParticulier_verboden, art2_3_2_verboden, art2_3_3_verboden, art2_3_4_verboden,
+      art2_3_5_verboden, art2_3_5a_verboden, hc, hm, hf]
+
 /-! ## Afsteken -/
 
 /-- Art. 2.3.6: tussen 31 december 18.00 uur en 1 januari 02.00 uur. -/

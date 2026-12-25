@@ -13,6 +13,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Standplaatsen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Venten
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.VuurEnAs
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Water
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Weesvoertuigen
 
 /-!
 # Hoofdstuk 6 — de gedragsnormen van de APV
@@ -79,11 +80,9 @@ end
 inductive Gedragsnorm : Verwijzing → Prop → Prop where
   | art2_1_lid1 (s) :
       Gedragsnorm ⟨⟨2, 1, .geen⟩, some 1, none⟩ (H2.art2_1_lid1_verboden s)
-  | art2_1_lid2 (p a van m opgevolgd) :
+  | art2_1_lid2 (p a van opgevolgd) :
       Gedragsnorm ⟨⟨2, 1, .geen⟩, some 2, none⟩
-        (H2.art2_1_lid2_bevelPlicht p a van m ∧ opgevolgd = false)
-  | art2_1_lid3 (s) :
-      Gedragsnorm ⟨⟨2, 1, .geen⟩, some 3, none⟩ (H2.art2_1_lid3_verboden s)
+        (H2.art2_1_lid2_bevelPlicht p a van ∧ opgevolgd = false)
   | art2_3_lid1 (s) :
       Gedragsnorm ⟨⟨2, 3, .geen⟩, some 1, none⟩ (¬ H2.art2_3_lid1_nageleefd s)
   | art2_6_lid1 (besluiten p l d verspreiden huisAanHuis ontheffing) :
@@ -228,16 +227,12 @@ inductive Gedragsnorm : Verwijzing → Prop → Prop where
       Gedragsnorm ⟨⟨2, 63, .geen⟩, none, none⟩ (H2.art2_63_overtreding recht ms uitvliegen d)
   | art2_64 (s) :
       Gedragsnorm ⟨⟨2, 64, .geen⟩, none, none⟩ (H2.art2_64_overtreding s)
+  | art2_65 (besluiten s) :
+      Gedragsnorm ⟨⟨2, 65, .geen⟩, none, none⟩ (H2.art2_65_overtreding besluiten s)
   | art2_67 (s) :
       Gedragsnorm ⟨⟨2, 67, .geen⟩, none, none⟩ (H2.art2_67_overtreding s)
   | art2_68 (s) :
       Gedragsnorm ⟨⟨2, 68, .geen⟩, none, none⟩ (H2.art2_68_overtreding s)
-  | art2_72 (s) :
-      Gedragsnorm ⟨⟨2, 72, .geen⟩, none, none⟩ (H2.art2_72_overtreding s)
-  | art2_73_lid1 (besluiten s) :
-      Gedragsnorm ⟨⟨2, 73, .geen⟩, some 1, none⟩ (H2.art2_73_lid1_verboden besluiten s)
-  | art2_73_lid2 (s) :
-      Gedragsnorm ⟨⟨2, 73, .geen⟩, some 2, none⟩ (H2.art2_73_lid2_verboden s)
   | art2_73a (s) :
       Gedragsnorm ⟨⟨2, 73, .a⟩, none, none⟩ (H2.art2_73a_overtreding s)
   | art2_73b (s) :
@@ -351,6 +346,8 @@ inductive Gedragsnorm : Verwijzing → Prop → Prop where
       Gedragsnorm ⟨⟨5, 4, .geen⟩, none, none⟩ (H5.art5_4_overtreding l s)
   | art5_5 (s) :
       Gedragsnorm ⟨⟨5, 5, .geen⟩, none, none⟩ (H5.art5_5_overtreding s)
+  | art5_5a_lid1 (l s) :
+      Gedragsnorm ⟨⟨5, 5, .a⟩, some 1, none⟩ (H5.art5_5a_overtreding l s)
   | art5_6_lid1_a (l s) :
       Gedragsnorm ⟨⟨5, 6, .geen⟩, some 1, none⟩ (H5.art5_6_lid1a_verboden l s)
   | art5_6_lid1_b (besluiten s) :

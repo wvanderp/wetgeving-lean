@@ -136,6 +136,19 @@ example : art1_4_lid1_voorschriftToegestaan voorbeeldVergunning ⟨"voorschrift 
   decide
 example : ¬ art1_4_lid1_voorschriftenRechtmatig voorbeeldVergunning := by decide
 
+/-- Eén voorschrift voor een vreemd belang maakt het geheel onrechtmatig, ook als de andere voorschriften kloppen.
+Bij een omgevingsvergunning toetst 1:4 niet. -/
+theorem art1_4_lid1_eenVreemdVoorschrift (v : Vergunning P B) (vs : Voorschrift B) (b : B)
+    (hm : vs ∈ v.voorschriften) (hb : b ∈ vs.strektTot) (hn : b ∉ v.vereistVoor) :
+    art1_4_lid1_voorschriftenRechtmatig v ↔ art1_4_vanToepassing v = false := by
+  constructor
+  · intro h
+    cases ht : art1_4_vanToepassing v with
+    | false => rfl
+    | true => exact absurd (h ht vs hm) (art1_4_lid1_vreemd_belang v vs b hb hn)
+  · intro h ht
+    simp [h] at ht
+
 /-- 1:4 lid 3, 1:5 lid 2 en 1:6 lid 2: een vergunning voor een uitweg (2:12) of om te kappen (4:11) is een
 omgevingsvergunning, die voor een evenement (2:25) niet. Een weg opbreken (2:11) alleen als ook het
 ruimtelijk plan een vergunning eist. -/
@@ -163,15 +176,16 @@ overdraagbaar.
   Dat is de enige afwijking. -/
 @[artikel "1:5"]
 def art1_5_grondslagen : List H6.ArtId :=
-  [⟨2, 1, .geen⟩, ⟨2, 6, .geen⟩, ⟨2, 9, .geen⟩, ⟨2, 10, .geen⟩, ⟨2, 11, .geen⟩, ⟨2, 12, .geen⟩,
+  [⟨2, 6, .geen⟩, ⟨2, 9, .geen⟩, ⟨2, 10, .geen⟩, ⟨2, 11, .geen⟩, ⟨2, 12, .geen⟩,
    ⟨2, 25, .geen⟩, ⟨2, 28, .geen⟩, ⟨2, 29, .geen⟩, ⟨2, 37, .b⟩, ⟨2, 38, .a⟩, ⟨2, 39, .geen⟩,
-   ⟨2, 45, .geen⟩, ⟨2, 60, .geen⟩, ⟨2, 64, .geen⟩, ⟨2, 72, .geen⟩, ⟨2, 73, .a⟩, ⟨2, 78, .geen⟩,
+   ⟨2, 45, .geen⟩, ⟨2, 60, .geen⟩, ⟨2, 64, .geen⟩, ⟨2, 73, .a⟩, ⟨2, 78, .geen⟩,
    ⟨3, 3, .geen⟩, ⟨4, 6, .geen⟩, ⟨4, 6, .c⟩, ⟨4, 11, .geen⟩, ⟨4, 18, .geen⟩, ⟨5, 2, .geen⟩,
    ⟨5, 3, .geen⟩, ⟨5, 6, .geen⟩, ⟨5, 7, .geen⟩, ⟨5, 8, .geen⟩, ⟨5, 11, .geen⟩, ⟨5, 13, .geen⟩,
    ⟨5, 15, .geen⟩, ⟨5, 18, .geen⟩, ⟨5, 23, .geen⟩, ⟨5, 33, .geen⟩, ⟨5, 34, .geen⟩, ⟨5, 36, .geen⟩]
 
-/-- Alle grondslagen staan als geldend artikel in de APV. -/
-example : art1_5_grondslagen.all (fun a =>
+/-- Alle grondslagen staan als geldend artikel in de APV. De ontheffing van 2:1 en de vergunning van 2:72 bestaan
+sinds 19 december 2026 niet meer. -/
+theorem art1_5_grondslagen_geldend : art1_5_grondslagen.all (fun a =>
     H6.artikelen.any fun i => i.id == a && i.status == .geldend) = true := by decide +kernel
 
 /-- APV 1:5 lid 1, "tenzij bij of krachtens deze verordening anders is bepaald": het grondslagartikel, of

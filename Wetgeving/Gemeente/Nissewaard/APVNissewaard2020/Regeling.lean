@@ -12,7 +12,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Burgemeester
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Dieren
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Drugsoverlast
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Evenementen
-import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.HelingEnVuurwerk
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.HelingEnCarbid
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Nachtverblijf
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareInrichtingen
@@ -20,6 +20,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareOrde
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbarePlaats
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Ordeovertredingen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Overlast
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Slaapplaatsen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingsbevelen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingstijden
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Termijnen
@@ -43,6 +44,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Standplaatsen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Venten
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.VuurEnAs
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Water
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Weesvoertuigen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Artikellijst
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Besluiten
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Gedragsnormen
@@ -66,6 +68,6 @@ def regeling : Regelingsgegevens where
   naam := "Algemene plaatselijke verordening Nissewaard 2020"
   soort := .verordening
   id := some "CVDR639813"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/8"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR639813/9"
 
 end Wetgeving.APVNissewaard2020

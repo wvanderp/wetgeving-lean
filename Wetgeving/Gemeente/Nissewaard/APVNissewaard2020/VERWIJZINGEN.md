@@ -38,7 +38,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - Gekoppeld via APV 6:2: 3:2 en 3:20 (`APVNissewaard2020.H3.art3_2_bezoeker`, `APVNissewaard2020.H3.art3_20_magVerwijderingsbevelGeven`).
 - Gekoppeld: APV 2:79 (`APVNissewaard2020.H2.art2_79_kanLastOpleggen`, vormen van de last).
 - Gekoppeld: APV 6:2 met `art5_11_toezichthouder` (`APVNissewaard2020.H6.art6_2_awb5_11`).
-- APV 2:10 lid 8, 2:25 lid 9, 2:28 lid 4, 2:29 lid 10, 2:37b lid 5, 2:38a lid 14, 2:39 lid 4, 2:64 lid 6, 2:67 lid 3, 2:72 lid 2, 2:73a lid 4 en 2:78 lid 6 → § 4.1.3.3, art. 4:20a–4:20f. 2:79 leden 2–3 → titel 5.3 (bestuursdwang en dwangsom).
+- APV 2:10 lid 8, 2:25 lid 9, 2:28 lid 4, 2:29 lid 10, 2:37b lid 5, 2:38a lid 14, 2:39 lid 4, 2:64 lid 6, 2:67 lid 3, 2:73a lid 4 en 2:78 lid 6 → § 4.1.3.3, art. 4:20a–4:20f. 2:79 leden 2–3 → titel 5.3 (bestuursdwang en dwangsom).
 - APV 3:3 lid 4 → § 4.1.3.3, art. 4:20a–4:20f. Volg voor 3:3 lid 3 en 3:11 art. 4:5 en 4:13–4:15 (aanvraag, aanvang en opschorting), en voor 3:2 en 3:20 art. 5:11 (toezichthouder).
 - 5:2 lid 5, 5:3 lid 3 en 5:13 lid 5 sluiten § 4.1.3.3, art. 4:20a–4:20f, uit; 5:6 lid 4, 5:7 lid 3, 5:8 lid 5 en 5:36 lid 4 verklaren die van toepassing. Volg art. 4:5 en 4:13–4:15 voor aanvraag en termijn, en art. 1:3 en 3:40 e.v. voor besluiten. 5:13 lid 4 g → onderzoek kostenverhaal, in het bijzonder art. 5:25 wanneer sprake is van bestuursdwang. 5:18 lid 2 → art. 4:4–4:5; toelichting 5:34 → art. 4:5 en samenloop met de Wm.
 - 6:2–6:3 → art. 1:3, 3:40 e.v. en 5:11–5:20 (aanwijzingsbesluit, toezicht, legitimatie, reikwijdte en grens bij woningen); art. 5:27 bij bestuursdwang. 6:5 lid 1 en toelichting → art. 1:3 en titel 4.1 (kwalificatie, status besluit, overgang aanvraag of bezwaar per dossier). Toelichting handhaving → art. 1:6 en hoofdstuk 5 (onderscheid bestuurlijke sanctie en strafrecht).
@@ -272,8 +272,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Regeling aanwijzing consumentenvuurwerk
 
-- Koppelpunt: `Vuurwerkbesluit.art2_1_1_aangewezen` ([Vuurwerkbesluit](../../../Rijk/Vuurwerkbesluit/README.md)) gebruikt `art2_aangewezen`; APV 2:71 koppelt via dat besluit.
-- APV 2:71 via Vuurwerkbesluit art. 2.1.1 → aanwijzingsartikelen en bijlagen per categorie; bewaar het onderscheid tussen de aangehaalde categorieën en de concreet aangewezen soorten.
+- Koppelpunt: `Vuurwerkbesluit.art2_1_1_aangewezen` ([Vuurwerkbesluit](../../../Rijk/Vuurwerkbesluit/README.md)) gebruikt `art2_aangewezen`. De APV gebruikt het niet meer: 2:71 is sinds 19 december 2026 vervallen.
 
 ## Regeling geluidproduktie sportmotoren
 
@@ -356,10 +355,8 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Vuurwerkbesluit
 
-- Koppelpunt APV 2:71: `art2_1_1_aangewezen (a : PyrotechnischArtikel)` zit in `APVNissewaard2020.H2.art2_71_consumentenvuurwerk`; het begrip is gelijk aan dat van art. 1.1.1 (`art2_71_isVuurwerkbesluit`). De verkoopdagen en het afsteektijdvak zijn vergeleken in `art2_72_heleJaar` en `art2_73_fopEnSchertsHeleJaar`.
 - Koppelpunt APV 4:6 lid 3: `afsteken_voorziet (f : Afsteken)` is gebruikt in `APVNissewaard2020.H4.Art4_6_Situatie.vuurwerkbesluit`. Het besluit voorziet als art. 2.3.6 (particulier) of art. 3B.1 (bedrijfsmatig) het afsteken regelt, ook binnen het toegestane tijdvak.
 - Niet uitgewerkt, omdat de APV het niet raakt: art. 1.2.5–1.2.6 en 1.3–1.4 (vervoer, reclame, meldingen, registratie), hoofdstuk 1A (conformiteit), 3A en 3B.2–3B.8. Verwijzingen naar het Besluit activiteiten leefomgeving (verkoopruimte, opslag) zijn feiten in `Verkoop`.
-- APV 2:71 → art. 1.1.1 en 2.1.1, categorieën en delegatie voor aanwijzing consumentenvuurwerk. Toelichting 2:71–2:73 → ook hoofdstuk 2 (verstrekking, verkoopdagen en landelijke gebruiksregels).
 - APV 4:6 lid 3 → toepasselijke bepaling over het betrokken vuurwerk en de betrokken handeling, waaronder art. 2.3.6 over afsteken. Volg de definities en rechtstreekse uitvoeringsregels.
 
 ## Waterschapsverordening Hollandse Delta
@@ -456,8 +453,8 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 - Koppelpunten: `art1_kansspel` (2:24 lid 1 d); `speelgelegenheid_voorziet` voor `wokVoorziet` in `APVNissewaard2020.H2.art2_39_verboden`; `art30_d_hoogdrempelig`, `art30_e_laagdrempelig` en `art30c_lid2_aantal` (2:40, met bewijs `art30c_aantal_per_inrichting`); `art30_c_kansspelautomaat` (2:38a afdeling 7).
 - De aanwijzing van laagdrempelige inrichtingen bij AMvB (art. 30c lid 3) en de afzonderlijke kansspelvergunningen (titels Ia–IVa, Vb) zijn niet uitgewerkt: APV 2:39 vraagt alleen of de wet voorziet.
-- APV 2:24 lid 1 d → art. 1 en bijzondere kansspelregimes. 2:38a lid 2 (afdeling 7), 2:39 lid 2 en 2:40 → art. 30 (kansspelautomaat, hoog- en laagdrempelige inrichting), 30b–30c (aanwezigheidsvergunning en aantallen).
-- Gekoppeld in `APVNissewaard2020/H2`: 2:38a lid 2 (afdeling 7) → `art2_38a_2_lid2_betekenis`; 2:39 lid 2 → `art2_39_verboden`; 2:40 → `art2_40_toegestaan` (`art2_40_volgt_art30c`).
+- APV 2:24 lid 1 d → art. 1 en bijzondere kansspelregimes. 2:38b lid 2, 2:39 lid 2 en 2:40 → art. 30 (kansspelautomaat, hoog- en laagdrempelige inrichting), 30b–30c (aanwezigheidsvergunning en aantallen).
+- Gekoppeld in `APVNissewaard2020/H2`: 2:38b lid 2 → `art2_38b_lid2_betekenis`; 2:39 lid 2 → `art2_39_verboden`; 2:40 → `art2_40_toegestaan` (`art2_40_volgt_art30c`).
 
 ## Wet op de lijkbezorging
 
@@ -468,7 +465,6 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - APV 1:1, ‘openbare plaats’.
 - APV 2:3 lid 1 gebruikt de Wom voor betogingen en samenkomsten, inclusief de eenmalige kennisgeving van een reeks onder art. 3 lid 2. De bestaande APV-functies bepalen de termijn en de vereiste gegevens.
 - De Lean-modules modelleren de beperkingsgronden, voorschriften, beëindigingsgronden en overtredingen uit art. 2–11. Zie ook de toelichting bij APV 2:3 en 2:77. De belangenafweging en de kwalificatie van de concrete manifestatie worden aangeleverd.
-- APV 2:1 lid 5 neemt een `Manifestatie` (`APVNissewaard2020.H2.art2_1_lid5_uitgezonderd`); welke soort het is, is een feit.
 - APV 2:24 leden 1 e en 2 c nemen een `Manifestatie` (`APVNissewaard2020.H2.Art2_24_Activiteit.manifestatie`).
 - APV 3:18 a, 3:19 en 3:21 lid 2 → via APV 1:1 art. 1 leden 1–2 (openbare plaats). Volg art. 6 lid 2 Grondwet voor de uitzondering.
 - APV 4:6 lid 3 → [Voorziening](../../../Rijk/WetOpenbareManifestaties/H04/Voorziening.lean): `Situatie.voorziet`, gebruikt in `APVNissewaard2020.H4.art4_6_lid3_uitgezonderd`. De wet voorziet zodra art. 3, 4, 8 of 10 op de situatie van toepassing is, ook zonder concrete maatregel (interpretatiekeuze).
@@ -482,7 +478,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 ## Wet vervoer gevaarlijke stoffen
 
 - Koppelpunt APV 2:73b lid 3: `art2_vanToepassing (v : Vervoer)` zit in `APVNissewaard2020.H2.art2_73b_lid3_voorzien`; in een auto geldt 2:73b nooit (`art2_73b_inAuto`). Voor carbid is er `carbid`.
-- APV 2:73b lid 3, en toelichting 2:71 → art. 1–3 (bereik, handelingen en uitvoeringsregels), gevolgd door het Besluit vervoer gevaarlijke stoffen waar relevant.
+- APV 2:73b lid 3 → art. 1–3 (bereik, handelingen en uitvoeringsregels), gevolgd door het Besluit vervoer gevaarlijke stoffen waar relevant.
 
 ## Wet wapens en munitie
 
@@ -495,7 +491,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - Koppelpunt: `Situatie.voorziening` en `Situatie.voorziet` berekenen uit de feiten welke bepalingen van Boek 2 en van art. 427 en 429 vervuld zijn.
 - Gekoppeld: APV 2:11 lid 3 en 2:23 lid 2 met `Situatie.voorziet` (`APVNissewaard2020.H2.art2_11_lid3_uitgezonderd`, `APVNissewaard2020.H2.art2_23_lid2_uitgezonderd`). APV 5:24 lid 4 en 5:28 lid 2 zijn in hoofdstuk 5 gekoppeld. APV 3:7 lid 1 c en 3:9 lid 2 h zijn gekoppeld: `APVNissewaard2020.H3.Veroordeling.geweldZeden`.
 - Koppelpunt APV 2:73a lid 5 en 2:73b lid 3: `Situatie.voorziet`, gebruikt in `art2_73a_lid5_voorzien` en `art2_73b_lid3_voorzien`.
-- APV 2:17 lid 2 → art. 427, aanhef en onder 1° of 3° (`art2_17_lid2_srVoorziet`, `art2_17_wijkt_voor_427`). 2:32 en 2:66 → art. 437 leden 1 en 2 (`Art437_Aanwijzing`, ingevuld door [UitvoeringsbesluitArt437](../../../Rijk/UitvoeringsbesluitArt437/README.md)). 2:47 lid 2 → art. 424, 426bis en 431 (`art2_47_wijkt_voor_431`). 2:67–2:68 → art. 437ter lid 1 (`art2_67_2_68_strafbaar_via_437ter`; lid 2 is strenger dan 2:68 a: `art2_68_a_ruimerDan437ter`). 2:73 lid 3 → art. 429, aanhef en onder 1° (`art2_73_lid3_voorzien`).
+- APV 2:17 lid 2 → art. 427, aanhef en onder 1° of 3° (`art2_17_lid2_srVoorziet`, `art2_17_wijkt_voor_427`). 2:32 en 2:66 → art. 437 leden 1 en 2 (`Art437_Aanwijzing`, ingevuld door [UitvoeringsbesluitArt437](../../../Rijk/UitvoeringsbesluitArt437/README.md)). 2:47 lid 2 → art. 424, 426bis en 431 (`art2_47_wijkt_voor_431`). 2:67–2:68 → art. 437ter lid 1 (`art2_67_2_68_strafbaar_via_437ter`; lid 2 is strenger dan 2:68 a: `art2_68_a_ruimerDan437ter`).
 - APV 2:11 lid 3 en 2:23 lid 2 → het hele wetboek, als `Voorziening` (lijst van vervulde delictsomschrijvingen); voorbeeld: art. 427 onder 6° bij versperring van een ijsvlakte op een openbare waterweg (`art2_23_wijkt_voor_427_onder6`).
 - 2:73a lid 5 en 2:73b lid 3 → samenloop met toepasselijke strafbepaling; `Situatie.voorziet`. De volgende artikelen staan alleen in de toelichting en zijn geen afhankelijkheid van een norm. Toelichting 2:1, 2:3, 2:35–2:37, 2:48, 2:50, 2:53–2:55, 2:62 en 2:78 → onder meer art. 138, 139, 143–146, 184, 285b, 424, 425 en 438; 2:66–2:68 → ook art. 416–417ter en 437quater (Boek 2, misdrijven, niet uitgewerkt).
 - APV 3:7 lid 1 i en lid 2 b → art. 9 lid 1 a (hoofdstraffen; `art9_lid1_a_geldboete`) en art. 74 lid 2 a (transactie; `art74_lid2_a_geldsomToegestaan`). `APVNissewaard2020.H3.Afdoening.hoofdstraffen` en `APVNissewaard2020.H3.art3_7_lid1_h_zwaar` gebruiken `Straf` en `Hoofdstraf`.

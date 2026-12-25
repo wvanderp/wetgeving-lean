@@ -341,8 +341,7 @@ theorem Geheel.voldoetAanRij_categorie (g : Geheel) (h : g.voldoetAanRij = true)
   | batterij c as => simp [Geheel.voldoetAanRij] at h; right; exact h.1.1.1.1
   | combinatie c as => simp [Geheel.voldoetAanRij] at h; right; exact h.1.1.1.1
 
-/-- Alle aangewezen vuurwerk is van categorie F1 of F2. APV 2:71 noemt ook F3: dat onderdeel
-is leeg. -/
+/-- Alle aangewezen vuurwerk is van categorie F1 of F2. -/
 theorem art2_aangewezen_f1OfF2 (v : Vuurwerk) (h : art2_aangewezen v = true) :
     v.samenstel.categorie = .f1 ∨ v.samenstel.categorie = .f2 := by
   simp only [art2_aangewezen, Bool.and_eq_true] at h

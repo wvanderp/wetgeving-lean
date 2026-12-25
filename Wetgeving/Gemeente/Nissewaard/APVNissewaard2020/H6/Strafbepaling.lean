@@ -340,11 +340,12 @@ theorem art6_1_heling_via_437ter :
 /-- De opsomming telt 69 vermeldingen in lid 1 en 34 in lid 2. -/
 theorem art6_1_aantallen : art6_1_lid1.length = 69 ∧ art6_1_lid2.length = 34 := by decide +kernel
 
-/-- **Verwijzingen naar vervallen artikelen** (bevinding 3): 2:41a, 5:26 en 5:27 staan in
-lid 1, maar zijn in de tekst vervallen. Er is niets meer om te overtreden. -/
+/-- **Verwijzingen naar vervallen artikelen** (bevinding 3): 2:41a, 2:72, 2:73, 5:26 en 5:27 staan in
+lid 1, maar zijn in de tekst vervallen. 2:72 en 2:73 (consumentenvuurwerk) vervielen op 19 december 2026 zonder
+dat 6:1 is aangepast. Er is niets meer om te overtreden. -/
 theorem art6_1_verwijst_naar_vervallen :
     ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => nietGeldend v.id)).map (·.id) =
-      [⟨2, 41, .a⟩, ⟨5, 26, .geen⟩, ⟨5, 27, .geen⟩] := by decide +kernel
+      [⟨2, 41, .a⟩, ⟨2, 72, .geen⟩, ⟨2, 73, .geen⟩, ⟨5, 26, .geen⟩, ⟨5, 27, .geen⟩] := by decide +kernel
 
 /-- **Verwijzingen naar niet-bestaande artikelen** (bevinding 4): 4:6d en 4:6f bestaan niet
 in de tekst (ook niet als vervallen artikel). -/
@@ -353,9 +354,9 @@ theorem art6_1_verwijst_naar_onbestaand :
       [⟨4, 6, .d⟩, ⟨4, 6, .f⟩] := by decide +kernel
 
 /-- Alle overige vermeldingen wijzen naar een geldend artikel: 103 vermeldingen, waarvan
-5 kapot (3 vervallen + 2 onbestaand), dus 98 naar een geldend artikel. -/
+7 kapot (5 vervallen + 2 onbestaand), dus 96 naar een geldend artikel. -/
 theorem art6_1_rest_geldend :
-    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => geldend v.id)).length = 98 := by decide +kernel
+    ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => geldend v.id)).length = 96 := by decide +kernel
 
 /-- **Dubbel genoemd** (bevinding 2): alleen 2:48 staat in lid 1 én lid 2, met verschillende
 strafmaxima. -/
@@ -374,11 +375,11 @@ theorem art6_1_verder_eenduidig :
       (fun v => v.id == ⟨2, 48, .geen⟩ || (art6_1_strafmaxima v.id).length == 1) = true := by
   decide +kernel
 
-/-- **Dubbel nummer** (bevinding 5; BEVINDINGEN.md #1): 6:1 lid 1 noemt 2:38a, en dat nummer
-staat twee keer in de tekst. De omschrijving wijst naar afd. 6A; het andere 2:38a
-(definities speelgelegenheden) bevat geen gedragsnorm. -/
-theorem art6_1_2_38a_dubbelzinnig :
-    art6_1_inLid1 ⟨2, 38, .a⟩ = true ∧ aantalKeer ⟨2, 38, .a⟩ = 2 := by decide +kernel
+/-- **Hersteld** (bevinding 5): 6:1 lid 1 noemt 2:38a. Dat nummer stond tot 19 december 2026 twee keer in de
+tekst. De definities van afdeling 7 heten nu 2:38b, zodat de verwijzing nog maar één artikel kan bedoelen. -/
+theorem art6_1_2_38a_eenduidig :
+    art6_1_inLid1 ⟨2, 38, .a⟩ = true ∧ aantalKeer ⟨2, 38, .a⟩ = 1 ∧ aantalKeer ⟨2, 38, .b⟩ = 1 := by
+  decide +kernel
 
 /-- De omschrijvingen in lid 2 zijn één letter verschoven. De nummers 4:6b en 4:6c
 zijn vermeld; 4:6a over dieren ontbreekt in alle drie de leden. -/
@@ -492,26 +493,26 @@ def art6_1_nietGenoemdH2_5 : List ArtId :=
   ((artikelen.filter (fun x => 2 ≤ x.id.hoofdstuk && x.id.hoofdstuk ≤ 5 &&
       x.status == .geldend && !art6_1_genoemd x.id)).map (·.id))
 
-/-- De 64 geldende artikelen in H2–H5 die 6:1 niet noemt. Veel zijn definities of
+/-- De 66 geldende artikelen in H2–H5 die 6:1 niet noemt. Veel zijn definities of
 bevoegdheden; welke gedragsnormen bevatten staat in `art6_1_normenNietGenoemd`. -/
 theorem art6_1_nietGenoemdH2_5_lijst : art6_1_nietGenoemdH2_5 = [
     ⟨2, 3, .geen⟩, ⟨2, 17, .geen⟩, ⟨2, 24, .geen⟩, ⟨2, 27, .geen⟩,
     ⟨2, 28, .a⟩, ⟨2, 28, .b⟩, ⟨2, 28, .c⟩, ⟨2, 28, .d⟩, ⟨2, 28, .e⟩, ⟨2, 28, .f⟩,
     ⟨2, 28, .g⟩, ⟨2, 28, .h⟩, ⟨2, 28, .i⟩, ⟨2, 30, .geen⟩,
     ⟨2, 34, .a⟩, ⟨2, 34, .b⟩, ⟨2, 34, .c⟩, ⟨2, 35, .geen⟩, ⟨2, 37, .a⟩, ⟨2, 37, .c⟩,
-    ⟨2, 37, .d⟩, ⟨2, 40, .geen⟩, ⟨2, 53, .geen⟩, ⟨2, 66, .geen⟩, ⟨2, 67, .geen⟩,
-    ⟨2, 68, .geen⟩, ⟨2, 71, .geen⟩, ⟨2, 74, .b⟩, ⟨2, 74, .c⟩, ⟨2, 75, .geen⟩,
+    ⟨2, 37, .d⟩, ⟨2, 38, .b⟩, ⟨2, 40, .geen⟩, ⟨2, 53, .geen⟩, ⟨2, 65, .geen⟩, ⟨2, 66, .geen⟩, ⟨2, 67, .geen⟩,
+    ⟨2, 68, .geen⟩, ⟨2, 74, .b⟩, ⟨2, 74, .c⟩, ⟨2, 75, .geen⟩,
     ⟨2, 76, .geen⟩, ⟨2, 77, .geen⟩, ⟨2, 79, .geen⟩,
     ⟨3, 1, .geen⟩, ⟨3, 2, .geen⟩, ⟨3, 2, .a⟩, ⟨3, 4, .geen⟩, ⟨3, 5, .geen⟩,
     ⟨3, 6, .geen⟩, ⟨3, 7, .geen⟩, ⟨3, 8, .geen⟩, ⟨3, 8, .a⟩, ⟨3, 9, .geen⟩,
     ⟨3, 10, .geen⟩, ⟨3, 11, .geen⟩, ⟨3, 15, .geen⟩, ⟨3, 17, .geen⟩, ⟨3, 20, .geen⟩,
     ⟨4, 1, .geen⟩, ⟨4, 2, .geen⟩, ⟨4, 5, .geen⟩, ⟨4, 6, .a⟩, ⟨4, 9, .geen⟩,
     ⟨4, 9, .a⟩, ⟨4, 10, .geen⟩, ⟨4, 11, .geen⟩, ⟨4, 17, .geen⟩, ⟨4, 19, .geen⟩,
-    ⟨5, 10, .geen⟩, ⟨5, 14, .geen⟩, ⟨5, 19, .geen⟩, ⟨5, 20, .geen⟩, ⟨5, 22, .geen⟩,
+    ⟨5, 5, .a⟩, ⟨5, 10, .geen⟩, ⟨5, 14, .geen⟩, ⟨5, 19, .geen⟩, ⟨5, 20, .geen⟩, ⟨5, 22, .geen⟩,
     ⟨5, 35, .geen⟩
   ] := by decide +kernel
 
-example : art6_1_nietGenoemdH2_5.length = 64 := by decide +kernel
+example : art6_1_nietGenoemdH2_5.length = 66 := by decide +kernel
 
 /-- De artikelen die 6:1 leden 1 en 2 noemen, die gelden, maar geen gedragsnorm bevatten. -/
 @[artikel "6:1"]
@@ -538,11 +539,11 @@ def art6_1_elderGeregeld : List ArtId := [
   ⟨2, 3, .geen⟩, ⟨2, 34, .b⟩, ⟨2, 40, .geen⟩, ⟨2, 67, .geen⟩, ⟨2, 68, .geen⟩, ⟨2, 79, .geen⟩
 ]
 
-/-- **Bevinding** (bevinding 8). 29 artikelen bevatten een verbod of plicht voor burgers of bedrijven, maar
-staan niet in 6:1. Zonder `art6_1_elderGeregeld` blijven er 23 over. Voor 4:11 geldt de WED rechtstreeks
+/-- **Bevinding** (bevinding 8). 31 artikelen bevatten een verbod of plicht voor burgers of bedrijven, maar
+staan niet in 6:1. Zonder `art6_1_elderGeregeld` blijven er 25 over. Voor 4:11 geldt de WED rechtstreeks
 (`art6_1_kappen_rechtstreeksWed`). -/
 theorem art6_1_normenNietGenoemd_lijst :
-    art6_1_normenNietGenoemd.length = 29 ∧
+    art6_1_normenNietGenoemd.length = 31 ∧
     art6_1_elderGeregeld.all (art6_1_normenNietGenoemd.contains ·) = true ∧
     art6_1_normenNietGenoemd.filter (!art6_1_elderGeregeld.contains ·) = [
       ⟨2, 17, .geen⟩,  -- kelderingangen mogen geen gevaar opleveren
@@ -553,6 +554,7 @@ theorem art6_1_normenNietGenoemd_lijst :
       ⟨2, 30, .geen⟩,  -- open tijdens een tijdelijke sluiting
       ⟨2, 37, .d⟩,     -- aanvraagplicht bestaande kamerverhuurbedrijven
       ⟨2, 53, .geen⟩,  -- verbod bespieden van personen
+      ⟨2, 65, .geen⟩,  -- bedelen in een aangewezen gebied
       ⟨2, 74, .b⟩,     -- verbod deelname aan verzameling i.v.m. drugs
       ⟨2, 74, .c⟩,     -- verblijfsverbod drugsdealers (vgl. 2:78, dat wél genoemd wordt)
       ⟨3, 8, .geen⟩,   -- lid 2: vergunning zichtbaar aanwezig
@@ -566,9 +568,34 @@ theorem art6_1_normenNietGenoemd_lijst :
       ⟨4, 9, .geen⟩,   -- toestand sloten, riolen, putten
       ⟨4, 9, .a⟩,      -- bestrijding woekerende planten
       ⟨4, 11, .geen⟩,  -- kapverbod zonder vergunning
+      ⟨5, 5, .a⟩,      -- voertuig langer dan negentig dagen op de weg
       ⟨5, 10, .geen⟩,  -- parkeerverbod buiten de rijbaan
       ⟨5, 19, .geen⟩   -- rechthebbende die standplaats zonder vergunning toestaat
     ] := by decide +kernel
+
+/-- **Bevinding.** De wijziging van 19 december 2026 voegde drie verboden toe: vechten (2:1), bedelen (2:65) en
+weesvoertuigen (5:5a). Op vechten staat straf, omdat 6:1 artikel 2:1 al noemde. De twee nieuwe artikelen zijn
+niet aan 6:1 toegevoegd: wie ze overtreedt, krijgt uit de APV geen straf. -/
+theorem art6_1_nieuweVerbodenZonderStraf (b : List H2.Art2_65_Aanwijzing) (s : H2.Art2_65_Situatie)
+    (l : H5.DagenLezing) (w : H5.Art5_5a_Situatie) (p : H1.Plaats) (h : H1.art1_1_openbarePlaats p) :
+    art6_1_regime (.art2_65 b s) = .geen ∧ art6_1_regime (.art5_5a_lid1 l w) = .geen ∧
+    art6_1_regime (.art2_1_lid1 { plaats := p, vechten := true }) = .apv art6_1_lid1_maximum := by
+  have h65 : art6_1_regimeVan ⟨⟨2, 65, .geen⟩, none, none⟩ = .geen := by decide +kernel
+  have h55 : art6_1_regimeVan ⟨⟨5, 5, .a⟩, some 1, none⟩ = .geen := by decide +kernel
+  have h21 : art6_1_regimeVan ⟨⟨2, 1, .geen⟩, some 1, none⟩ = .apv art6_1_lid1_maximum := by decide +kernel
+  exact ⟨by simp [art6_1_regime, h65], by simp [art6_1_regime, h55],
+    by simp [art6_1_regime, h21, (H2.art2_1_lid1_vechten p).mpr h]⟩
+
+/-- **Bevinding.** 's Nachts slapen in een vrachtauto op straat is sinds 19 december 2026 twee keer verboden: door
+5:8a, waarvoor de hele gemeente is aangewezen, en door 2:47 lid 1 onder c. De straf verschilt: bij 5:8a hechtenis
+of de tweede categorie, bij 2:47 alleen de eerste. -/
+theorem art6_1_slapenInVrachtauto (w : Wetgeving.ParkeerexcessenGroteVoertuigenNissewaard.Weggedeelte) :
+    let v : H1.Vervoermiddel := { rvv := Wetgeving.RVV1990.voorbeeldVrachtauto }
+    let straat : H1.Plaats :=
+      { openVoorPubliek := true, wegvak := { onderdeel := some .wegOfPad, openVoorOpenbaarVerkeer := true } }
+    art6_1_regime (.art5_8a ⟨⟨⟨v, 600, 0⟩, straat⟩, w, peildatum.nr, true⟩) = .apv art6_1_lid1_maximum ∧
+    art6_1_regime (.art2_47 { plaats := straat, slaapplaats := some (.voertuig v), nacht := true }) =
+      .apv art6_1_lid2_maximum := by cases w <;> decide +kernel
 
 /-- Elke gedragsnorm staat in een geldend artikel. -/
 theorem art6_1_normen_geldend : gedragsnormartikelen.all geldend = true := by decide +kernel

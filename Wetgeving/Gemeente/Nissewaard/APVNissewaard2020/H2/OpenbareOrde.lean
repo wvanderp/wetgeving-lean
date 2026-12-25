@@ -27,8 +27,7 @@ open Wetgeving.Politiewet2012 (Aanstelling)
 
 /-! ## APV 2:1 Samenscholing en ongeregeldheden -/
 
-/-- De feiten die 2:1 leden 1 en 3 gebruiken. De drie gedragingen zijn open normen ("onnodig",
-"uitdagend"). -/
+/-- De feiten die 2:1 lid 1 gebruikt. Opdringen en uitdagen zijn open normen ("onnodig", "uitdagend"). -/
 @[artikel "2:1"]
 structure Art2_1_Situatie where
   plaats : H1.Plaats
@@ -38,36 +37,17 @@ structure Art2_1_Situatie where
   opdringen : Bool := false
   /-- Lid 1: door uitdagend gedrag aanleiding geven tot ongeregeldheden. -/
   uitdagend : Bool := false
-  /-- Lid 3: de plaats is door het bevoegde bestuursorgaan afgezet. -/
-  afgezet : Bool := false
-  /-- Lid 4: ontheffing van de burgemeester van het verbod in lid 3. -/
-  ontheffing : Bool := false
-  /-- Lid 5: de manifestatie in de zin van de Wom waar het om gaat, als die er is. -/
-  manifestatie : Option Manifestatie := none
+  /-- Lid 1: vechten. -/
+  vechten : Bool := false
   deriving DecidableEq, Repr
 
-/-- APV 2:1 lid 5: betogingen, vergaderingen en godsdienstige en levensbeschouwelijke samenkomsten.
-Dat zijn precies de drie soorten manifestatie van de Wom. -/
-@[artikel "2:1" 5]
-def art2_1_lid5_uitgezonderd (m : Option Manifestatie) : Bool := m.isSome
-
-/-- APV 2:1 lid 1 (met lid 5): verboden gedrag op een openbare plaats. -/
+/-- APV 2:1 lid 1: verboden gedrag op een openbare plaats. -/
 @[artikel "2:1" 1]
 def art2_1_lid1_verboden (s : Art2_1_Situatie) : Prop :=
-  overtreding (H1.art1_1_openbarePlaats s.plaats ∧ (s.samenscholing ∨ s.opdringen ∨ s.uitdagend))
-    (art2_1_lid5_uitgezonderd s.manifestatie)
-
-/-- APV 2:1 lid 3 (met lid 4 en 5): zich bevinden op een afgezette openbare plaats, zonder
-ontheffing. -/
-@[artikel "2:1" 3]
-def art2_1_lid3_verboden (s : Art2_1_Situatie) : Prop :=
-  overtreding (H1.art1_1_openbarePlaats s.plaats ∧ s.afgezet)
-    (s.ontheffing ∨ art2_1_lid5_uitgezonderd s.manifestatie)
+  H1.art1_1_openbarePlaats s.plaats ∧ (s.samenscholing ∨ s.opdringen ∨ s.uitdagend ∨ s.vechten)
 
 instance : DecidablePred art2_1_lid1_verboden := fun s => by
   unfold art2_1_lid1_verboden; infer_instance
-instance : DecidablePred art2_1_lid3_verboden := fun s => by
-  unfold art2_1_lid3_verboden; infer_instance
 
 /-- APV 2:1 lid 2 a–c: waarbij iemand aanwezig is. -/
 @[artikel "2:1" 2]
@@ -85,30 +65,22 @@ moet het bevel van een ambtenaar van politie (Politiewet 2012 art. 2) opvolgen. 
 aanstelling van wie het bevel geeft. -/
 @[artikel "2:1" 2]
 def art2_1_lid2_bevelPlicht (p : H1.Plaats) (aanleiding : Option Art2_1_Aanleiding)
-    (bevelVan : Option Aanstelling) (m : Option Manifestatie) : Bool :=
+    (bevelVan : Option Aanstelling) : Bool :=
   decide (H1.art1_1_openbarePlaats p) && aanleiding.isSome &&
-    bevelVan.any Wetgeving.Politiewet2012.art2_ambtenaarVanPolitie && !art2_1_lid5_uitgezonderd m
+    bevelVan.any Wetgeving.Politiewet2012.art2_ambtenaarVanPolitie
 
 /-- Een bevel van een politieambtenaar bij een samenscholing moet worden opgevolgd, dat van een
-gemeentelijke handhaver zonder politieaanstelling niet, en bij een betoging geldt het artikel niet. -/
+gemeentelijke handhaver zonder politieaanstelling niet. -/
 example :
     let p := H1.voorbeeldPlantsoen
-    art2_1_lid2_bevelPlicht p (some .samenscholing) (some (.politie .politietaak)) none = true ∧
-    art2_1_lid2_bevelPlicht p (some .samenscholing) (some .geen) none = false ∧
-    art2_1_lid2_bevelPlicht p (some .samenscholing) (some (.politie .politietaak))
-      (some .betoging) = false := by decide
+    art2_1_lid2_bevelPlicht p (some .samenscholing) (some (.politie .politietaak)) = true ∧
+    art2_1_lid2_bevelPlicht p (some .samenscholing) (some .geen) = false := by decide
 
-/-- APV 2:1 lid 5: het artikel geldt niet voor manifestaties in de zin van de Wom. -/
-theorem art2_1_lid5_wom (s : Art2_1_Situatie) (m : Manifestatie) (h : s.manifestatie = some m) :
-    ¬ art2_1_lid1_verboden s ∧ ¬ art2_1_lid3_verboden s := by
-  simp [art2_1_lid1_verboden, art2_1_lid3_verboden, art2_1_lid5_uitgezonderd, overtreding, h]
-
-/-- APV 2:1 lid 4: de ontheffing werkt alleen voor lid 3, niet voor lid 1. Wie met ontheffing
-een afgezette plaats betreedt en daar aan een samenscholing deelneemt, overtreedt lid 1 nog. -/
-theorem art2_1_lid4_ontheffing_alleen_lid3 :
-    ∃ s, s.ontheffing = true ∧ ¬ art2_1_lid3_verboden s ∧ art2_1_lid1_verboden s :=
-  ⟨{ plaats := H1.voorbeeldPlantsoen, samenscholing := true, afgezet := true, ontheffing := true },
-    rfl, by decide, by decide⟩
+/-- Vechten is op zichzelf genoeg, ook zonder samenscholing of uitdagend gedrag, maar alleen op een
+openbare plaats. -/
+theorem art2_1_lid1_vechten (p : H1.Plaats) :
+    art2_1_lid1_verboden { plaats := p, vechten := true } ↔ H1.art1_1_openbarePlaats p := by
+  simp [art2_1_lid1_verboden]
 
 /-! ## APV 2:3 Kennisgeving betogingen op openbare plaatsen
 
@@ -152,6 +124,18 @@ example :
       true true true = false ∧
     art2_3_lid1_kennisgevingVereist {} .betoging false false false = false := by
   decide
+
+/-- **Bevinding.** Tot 19 december 2026 zonderde 2:1 lid 5 betogingen, vergaderingen en godsdienstige en
+levensbeschouwelijke samenkomsten uit. Dat lid is weg. Letterlijk geldt 2:1 nu ook voor een betoging waarvoor
+2:3 een kennisgeving vraagt: wie aan een samenscholing deelneemt, overtreedt lid 1, en wie erbij is, moet op
+bevel van de politie weg. De eigen gronden en bevoegdheden van de Wet openbare manifestaties staan daarbuiten. -/
+theorem art2_1_ookBijBetoging (p : H1.Plaats) (h : H1.art1_1_openbarePlaats p) :
+    art2_3_lid1_kennisgevingVereist p .betoging false false false = true ∧
+    art2_1_lid1_verboden { plaats := p, samenscholing := true } ∧
+    art2_1_lid2_bevelPlicht p (some .samenscholing) (some (.politie .politietaak)) = true := by
+  refine ⟨?_, ⟨h, .inl rfl⟩, ?_⟩
+  · simp [art2_3_lid1_kennisgevingVereist, Wetgeving.WetOpenbareManifestaties.art4_lid1_bereik, h]
+  · simp [art2_1_lid2_bevelPlicht, h, Wetgeving.Politiewet2012.art2_ambtenaarVanPolitie]
 
 /-- APV 2:3 lid 4: valt moment `k` in het "bijzondere" venster (vrijdag na 12.00 uur,
 zaterdag, zondag of algemeen erkende feestdag)? -/

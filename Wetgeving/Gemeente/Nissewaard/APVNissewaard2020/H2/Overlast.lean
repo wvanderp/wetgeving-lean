@@ -519,6 +519,21 @@ def Klimobject.genoemd : Klimobject → Bool
   | .anders => false
   | _ => true
 
+/-- Lid 1 c: wat als slaapplaats wordt gebruikt. -/
+inductive Slaapplaats where
+  | voertuig (v : H1.Vervoermiddel)
+  | vaartuig | woonwagen | tent
+  | andereBeschutting
+  /-- In de open lucht, zonder beschutting. -/
+  | zonderBeschutting
+  deriving DecidableEq, Repr
+
+/-- De slaapplaats valt onder lid 1 c; een voertuig alleen volgens 1:1. Slapen op een bank valt erbuiten. -/
+def Slaapplaats.genoemd : Slaapplaats → Bool
+  | .voertuig v => decide (H1.art1_1_voertuig v)
+  | .zonderBeschutting => false
+  | _ => true
+
 /-- De feiten bij 2:47. De velden vanaf `baldadigheid` zijn de feiten van de strafbepalingen die lid 2
 noemt. -/
 @[artikel "2:47"]
@@ -528,6 +543,16 @@ structure Art2_47_Situatie where
   klimtOfBevindtZichOp : Option Klimobject := none
   /-- Lid 1 b (open norm): zich zo ophouden dat anderen onnodig overlast of hinder hebben. -/
   onnodigeHinder : Bool := false
+  /-- Lid 1 c: waarin hij slaapt of overnacht, of waarin hij daartoe gelegenheid biedt. -/
+  slaapplaats : Option Slaapplaats := none
+  /-- Lid 1 c, eerste streepje: tussen zonsondergang en zonsopgang (een feit; de tijden staan niet in de APV). -/
+  nacht : Bool := false
+  /-- Lid 1 c onder 1° (open norm): overlast of hinder voor de omgeving. -/
+  overlastOmgeving : Bool := false
+  /-- Lid 1 c onder 2° (open norm): er is of dreigt gevaar voor de omgeving. -/
+  gevaarOmgeving : Bool := false
+  /-- Lid 1 c onder 3° (open norm): het woon- of leefklimaat wordt aangetast. -/
+  leefklimaatAangetast : Bool := false
   /-- Art. 424 Sr: baldadigheid tegen personen of goederen. -/
   baldadigheid : Bool := false
   /-- Art. 424 Sr: daardoor kan gevaar of nadeel ontstaan. -/
@@ -566,11 +591,58 @@ def art2_47_lid2_voorzien (s : Art2_47_Situatie) : Bool :=
     Wegenverkeerswet1994.art5_verboden
       { plaats := s.plaats.wegvak, gevaar := s.wegGevaar, hinderVoorHetVerkeer := s.wegHinder }
 
-/-- APV 2:47. -/
+/-- APV 2:47 lid 1 onder a. -/
+@[artikel "2:47" 1]
+def art2_47_lid1a (s : Art2_47_Situatie) : Bool := s.klimtOfBevindtZichOp.any Klimobject.genoemd
+
+/-- Het tweede streepje van lid 1 c geldt "in andere gevallen dan onder a". Onder a gaat over klimmen. -/
+@[artikel "2:47" 1]
+inductive Art2_47_Lezing where
+  /-- "Onder a" is het klimmen van lid 1 a. -/
+  | letterlijk
+  /-- "Onder a" is het eerste streepje: tussen zonsondergang en zonsopgang. -/
+  | bedoeld
+  deriving DecidableEq, Repr
+
+/-- APV 2:47 lid 1 onder c: slapen in een voertuig, tent of andere beschutting. 's Nachts altijd, overdag
+alleen in een van de gevallen 1° tot en met 3°. **Interpretatie:** tussen die drie staat geen "en" of "of";
+wij lezen dat één ervan genoeg is. Bij "en" zou overlast alleen overdag niet volstaan. -/
+@[artikel "2:47" 1]
+def art2_47_lid1c (l : Art2_47_Lezing) (s : Art2_47_Situatie) : Bool :=
+  s.slaapplaats.any Slaapplaats.genoemd &&
+    (s.nacht ||
+      ((match l with | .letterlijk => !art2_47_lid1a s | .bedoeld => !s.nacht) &&
+        (s.overlastOmgeving || s.gevaarOmgeving || s.leefklimaatAangetast)))
+
+/-- APV 2:47. Lid 1 c staat hier in de bedoelde lezing; de uitkomst hangt daar niet van af
+(`art2_47_lid1c_lezingen`). -/
 @[artikel "2:47"]
 def art2_47_overtreding (s : Art2_47_Situatie) : Bool :=
   decide (H1.art1_1_openbarePlaats s.plaats) &&
-    (s.klimtOfBevindtZichOp.any Klimobject.genoemd || s.onnodigeHinder) && !art2_47_lid2_voorzien s
+    (art2_47_lid1a s || s.onnodigeHinder || art2_47_lid1c .bedoeld s) && !art2_47_lid2_voorzien s
+
+/-- **Bevinding.** De verwijzing "onder a" in lid 1 c klopt niet, maar dat maakt voor het verbod niets uit:
+waar de lezingen verschillen, is lid 1 a al overtreden. -/
+theorem art2_47_lid1c_lezingen (s : Art2_47_Situatie) (l : Art2_47_Lezing) :
+    art2_47_overtreding s = (decide (H1.art1_1_openbarePlaats s.plaats) &&
+      (art2_47_lid1a s || s.onnodigeHinder || art2_47_lid1c l s) && !art2_47_lid2_voorzien s) := by
+  simp only [art2_47_overtreding, art2_47_lid1c]
+  cases l <;> cases art2_47_lid1a s <;> cases s.nacht <;> simp
+
+/-- 's Nachts slapen in een tent of voertuig op een openbare plaats is verboden, ook als niemand er last van
+heeft. Overdag is er overlast, gevaar of aantasting van het leefklimaat nodig. -/
+theorem art2_47_slapen (p : H1.Plaats) (h : H1.art1_1_openbarePlaats p) (sl : Slaapplaats)
+    (hs : sl.genoemd = true) (nacht overlast : Bool) :
+    art2_47_overtreding { plaats := p, slaapplaats := some sl, nacht := nacht, overlastOmgeving := overlast } =
+      (nacht || overlast) := by
+  have hv : art2_47_lid2_voorzien
+      { plaats := p, slaapplaats := some sl, nacht := nacht, overlastOmgeving := overlast } = false := by
+    simp [art2_47_lid2_voorzien, Art2_47_Situatie.sr424, Art2_47_Situatie.sr426bis,
+      WetboekVanStrafrecht.art424_lid1_vervuld, WetboekVanStrafrecht.art426bis_vervuld,
+      WetboekVanStrafrecht.art431_vervuld, Wegenverkeerswet1994.art5_verboden,
+      Wegenverkeerswet1994.Art5_Mate.minstensMogelijk]
+  simp only [art2_47_overtreding, hv, art2_47_lid1a, art2_47_lid1c]
+  cases nacht <;> cases overlast <;> simp [h, hs]
 
 /-- Nachtelijk rumoer dat de nachtrust kan verstoren is burengerucht (art. 431 Sr); 2:47 wijkt dan. -/
 theorem art2_47_wijkt_voor_431 (s : Art2_47_Situatie) (h : s.burengerucht = ⟨true, true⟩) :
@@ -578,7 +650,8 @@ theorem art2_47_wijkt_voor_431 (s : Art2_47_Situatie) (h : s.burengerucht = ⟨t
   simp [art2_47_overtreding, art2_47_lid2_voorzien, h, WetboekVanStrafrecht.art431_vervuld]
 
 /-- Op een standbeeld klimmen is verboden; op een bank zitten niet. Baldadigheid met gevaar valt onder
-art. 424 Sr. Wie op de weg het verkeer hindert, valt onder art. 5 Wvw. -/
+art. 424 Sr. Slapen zonder beschutting valt buiten lid 1 c. Wie op de weg het verkeer hindert, valt onder
+art. 5 Wvw. -/
 example :
     let s : Art2_47_Situatie := { plaats := H1.voorbeeldPlantsoen, klimtOfBevindtZichOp := some .beeld }
     let weg : H1.Plaats :=
@@ -587,6 +660,8 @@ example :
     art2_47_overtreding s = true ∧
     art2_47_overtreding { s with klimtOfBevindtZichOp := some (.straatmeubilair true) } = false ∧
     art2_47_overtreding { s with baldadigheid := true, gevaarOfNadeel := true } = false ∧
+    art2_47_overtreding { s with klimtOfBevindtZichOp := none, slaapplaats := some .zonderBeschutting, nacht := true }
+      = false ∧
     art2_47_overtreding { plaats := weg, onnodigeHinder := true } = true ∧
     art2_47_overtreding { plaats := weg, onnodigeHinder := true, wegHinder := .mogelijk } = false := by
   decide
@@ -984,5 +1059,50 @@ example :
     art2_53_overtreding { verblijf := .elders, bespiedtMetInstrument := true } = false ∧
     art2_53_overtreding { verblijf := .elders, nabijPersoon := true, kennelijkeBedoeling := true }
       = true := by decide
+
+/-! ## 2:65 Bedelarij -/
+
+/-- De feiten bij 2:65. -/
+@[artikel "2:65"]
+structure Art2_65_Situatie where
+  plaats : H1.Plaats
+  locatie : Locatie
+  dag : Dag
+  /-- Hij bedelt om geld of andere zaken. -/
+  bedelt : Bool
+  deriving DecidableEq, Repr
+
+/-- Een aanwijzing van een gebied, met de grond die 2:65 vraagt. -/
+@[artikel "2:65"]
+structure Art2_65_Aanwijzing where
+  besluit : Aanwijzingsbesluit
+  /-- Ter voorkoming of beëindiging van overlast. -/
+  tegenOverlast : Bool
+  deriving DecidableEq, Repr
+
+/-- APV 2:65: bedelen op een openbare plaats in een gebied dat het college tegen overlast heeft aangewezen.
+Er is geen aanwijzingsbesluit gevonden; `besluiten` is invoer. -/
+@[artikel "2:65"]
+def art2_65_overtreding (besluiten : List Art2_65_Aanwijzing) (s : Art2_65_Situatie) : Bool :=
+  s.bedelt && decide (H1.art1_1_openbarePlaats s.plaats) &&
+    aangewezenDoor .college ((besluiten.filter (·.tegenOverlast)).map (·.besluit)) s.locatie s.dag
+
+/-- Zolang het college niets heeft aangewezen, is bedelen in heel Nissewaard toegestaan. -/
+theorem art2_65_zonderBesluit (s : Art2_65_Situatie) : art2_65_overtreding [] s = false := by
+  simp [art2_65_overtreding]
+
+/-- Een aanwijzing met een ander doel dan overlast tegengaan, bijvoorbeeld het aanzien van de binnenstad,
+verbiedt niets. -/
+theorem art2_65_andereGrond (bs : List Art2_65_Aanwijzing) (h : ∀ b ∈ bs, b.tegenOverlast = false)
+    (s : Art2_65_Situatie) : art2_65_overtreding bs s = false := by
+  have : bs.filter (·.tegenOverlast) = [] := by simpa using h
+  simp [art2_65_overtreding, this]
+
+/-- Een (verzonnen) aanwijzing van het college werkt alleen in dat gebied. Van de burgemeester telt zij niet. -/
+example :
+    let b : Art2_65_Aanwijzing := ⟨{ voorbeeldAanwijzing with orgaan := .college }, true⟩
+    let s : Art2_65_Situatie := ⟨H1.voorbeeldPlantsoen, "Raadhuislaan", voorbeelddag.nr, true⟩
+    art2_65_overtreding [b] s = true ∧ art2_65_overtreding [b] { s with locatie := "Elders" } = false ∧
+    art2_65_overtreding [⟨voorbeeldAanwijzing, true⟩] s = false := by decide +kernel
 
 end Wetgeving.APVNissewaard2020.H2

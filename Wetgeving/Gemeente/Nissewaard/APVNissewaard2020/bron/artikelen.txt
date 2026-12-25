@@ -1,4 +1,4 @@
-# CVDR639813_8; `#2` is het tweede artikel met hetzelfde nummer
+# CVDR639813_9; `#2` is het tweede artikel met hetzelfde nummer
 1:1
 1:2
 1:4
@@ -51,7 +51,7 @@
 2:37d
 2:38
 2:38a
-2:38a#2
+2:38b
 2:39
 2:40
 2:41
@@ -81,9 +81,6 @@
 2:66
 2:67
 2:68
-2:71
-2:72
-2:73
 2:73a
 2:73b
 2:74
@@ -143,6 +140,7 @@
 5:3
 5:4
 5:5
+5:5a
 5:6
 5:7
 5:8

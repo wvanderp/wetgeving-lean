@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 146 |
-| gewijzigd, regels nakijken | 50 |
+| actueel | 147 |
+| gewijzigd, regels nakijken | 49 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 16 |
 | niet vergeleken | 3 |
@@ -16,11 +16,6 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Regeling.lean op de nieuwe versie.
 
-- [ ] **APVNissewaard2020**: versie 8 → [versie 9](https://lokaleregelgeving.overheid.nl/CVDR639813/9)
-  - artikelen met een regel, gewijzigd: 2:1, 2:38a, 2:47, 2:71, 2:72, 2:73
-  - met de hand vergelijken, niet als artikel in de bron: 2:38, 2:38a#2
-  - nieuwe artikelen: 2:38b, 5:5a
-  - zonder regel, gewijzigd of vervallen: 1
 - [ ] **Alcoholbesluit**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0045211/2026-01-01)
   - artikelen met een regel, gewijzigd: 3.4
   - zonder regel, gewijzigd of vervallen: 1

@@ -108,7 +108,7 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 ## Regeling aanwijzing consumentenvuurwerk
 
-- Alle aangewezen soorten zijn van categorie F1 of F2 (`art2_aangewezen_f1OfF2`). De F3 in APV 2:71 is op 9 februari 2024 een lege verwijzing. Losse Romeinse kaarsen (`art2_losseRomeinseKaars`), losse enkelschotsbuizen, vuurpijlen en knalvuurwerk staan niet als artikel in de bijlagen.
+- Alle aangewezen soorten zijn van categorie F1 of F2 (`art2_aangewezen_f1OfF2`). Losse Romeinse kaarsen (`art2_losseRomeinseKaars`), losse enkelschotsbuizen, vuurpijlen en knalvuurwerk staan niet als artikel in de bijlagen.
 
 ## Regeling kabelvliegers en kleine ballons
 
@@ -140,8 +140,8 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 ## Vuurwerkbesluit
 
-- APV 2:71 noemt categorie F1, F2 of F3; art. 1.1.1 van het besluit beperkt consumentenvuurwerk tot F1 en F2 en noemt F3 professioneel vuurwerk. Beide begrippen vallen in de praktijk samen, omdat alleen F1 en F2 zijn aangewezen (`art2_1_1_aangewezen_consumentenvuurwerk`).
-- Voor fop- en schertsvuurwerk gelden het afsteektijdvak en de verkoopdagen niet (art. 2.3.7). Het besluit voorziet daar niet in het geluid, zodat APV 4:6 aanvult (`fopEnScherts_nietVoorzien`). APV 2:72 en 2:73 gelden er wel voor: dat vuurwerk is ook aangewezen consumentenvuurwerk.
+- De APV regelt consumentenvuurwerk sinds 19 december 2026 niet meer: 2:71 tot en met 2:73 zijn vervallen. Verkoop en afsteken staan alleen nog in het besluit.
+- Voor fop- en schertsvuurwerk gelden het afsteektijdvak en de verkoopdagen niet (art. 2.3.7). Het besluit voorziet daar niet in het geluid, zodat APV 4:6 aanvult (`fopEnScherts_nietVoorzien`).
 
 ## Waterschapsverordening Hollandse Delta
 

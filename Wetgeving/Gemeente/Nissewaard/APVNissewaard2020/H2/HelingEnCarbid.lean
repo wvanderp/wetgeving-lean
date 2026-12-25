@@ -5,19 +5,18 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Termijnen
 import Wetgeving.Rijk.BesluitVervoerGevaarlijkeStoffen.H01.Vrijstellingen
 import Wetgeving.Rijk.UitvoeringsbesluitArt437.H01.Handelaren
-import Wetgeving.Rijk.Vuurwerkbesluit.H02.Consumentenvuurwerk
 import Wetgeving.Rijk.WetMilieubeheer.H10.Afvalstoffen
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.H01.Reikwijdte
 import Wetgeving.Rijk.WetWapensEnMunitie.H06.Verboden
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 
 /-!
-# Hoofdstuk 2, afdelingen 9 en 10 — heling, consumentenvuurwerk en carbid (2:66–2:73b)
+# Hoofdstuk 2, afdelingen 9 en 10 — heling en carbid (2:66–2:73b)
 
-Brontekst: `bron/tekst/H2.md`. Art. 2:69 en 2:70 zijn vervallen.
+Brontekst: `bron/tekst/H2.md`. Art. 2:69 en 2:70 zijn vervallen. Ook 2:71 tot en
+met 2:73, over consumentenvuurwerk, zijn sinds 19 december 2026 vervallen.
 
-Wie handelaar is, beslist het Uitvoeringsbesluit ex artikel 437 Sr; wat consumentenvuurwerk is, het
-Vuurwerkbesluit met de Regeling aanwijzing consumentenvuurwerk. Bij carbid rekenen de Wet milieubeheer,
+Wie handelaar is, beslist het Uitvoeringsbesluit ex artikel 437 Sr. Bij carbid rekenen de Wet milieubeheer,
 de Wet wapens en munitie, de Wet vervoer gevaarlijke stoffen en het Wetboek van Strafrecht zelf uit of
 zij in de situatie voorzien. Wat daarvan niet speelt, blijft leeg.
 -/
@@ -25,7 +24,7 @@ zij in de situatie voorzien. Wat daarvan niet speelt, blijft leeg.
 namespace Wetgeving.APVNissewaard2020.H2
 
 open Wetgeving
-open H5 (Aanwijzingsbesluit Locatie)
+open H5 (Locatie)
 open Wetgeving.UitvoeringsbesluitArt437 (Handelaar)
 
 /-! ## 2:66 Definitie -/
@@ -258,159 +257,6 @@ theorem art2_68_a_ruimerDan437ter :
     k.voldoet = true ∧
       WetboekVanStrafrecht.art437ter_lid2_strafbaar true (k.gedaan.any fun d => decide (d < start)) =
         true := by
-  decide +kernel
-
-/-! ## 2:71 Definitie -/
-
-/-- APV 2:71: vuurwerk van categorie F1, F2 of F3 dat op grond van art. 2.1.1 van het Vuurwerkbesluit is
-aangewezen. -/
-@[artikel "2:71"]
-def art2_71_consumentenvuurwerk (a : Vuurwerkbesluit.PyrotechnischArtikel) : Bool :=
-  (a.categorie == .f1 || a.categorie == .f2 || a.categorie == .f3) && Vuurwerkbesluit.art2_1_1_aangewezen a
-
-/-- **Bevinding.** De ministeriële regeling wijst alleen F1 en F2 aan. F3 in 2:71 heeft dus geen
-betekenis en het begrip is hetzelfde als in het Vuurwerkbesluit. -/
-theorem art2_71_isVuurwerkbesluit (a : Vuurwerkbesluit.PyrotechnischArtikel) :
-    art2_71_consumentenvuurwerk a = Vuurwerkbesluit.art1_1_1_consumentenvuurwerk a := by
-  cases h : Vuurwerkbesluit.art2_1_1_aangewezen a with
-  | false => simp [art2_71_consumentenvuurwerk, Vuurwerkbesluit.art1_1_1_consumentenvuurwerk, h]
-  | true =>
-    have hc := Vuurwerkbesluit.art2_1_1_aangewezen_consumentenvuurwerk a h
-    rw [hc]
-    simp only [Vuurwerkbesluit.art1_1_1_consumentenvuurwerk, Bool.and_eq_true, Bool.or_eq_true] at hc
-    simp only [art2_71_consumentenvuurwerk, h, Bool.and_true, Bool.or_eq_true]
-    exact .inl hc.1
-
-/-- Een sterretje van 20 gram (F2), voor voorbeelden. -/
-def voorbeeldSterretje : Vuurwerkbesluit.PyrotechnischArtikel :=
-  { categorie := .f2
-    samenstelling := some ⟨.enkel (.los
-      { soort := .sterretje, categorie := .f2,
-        gewicht := RegelingAanwijzingConsumentenvuurwerk.gram 20 }), {}⟩ }
-
-/-- Vuurwerk van F3 of F4 is geen consumentenvuurwerk; een sterretje van F2 wel. -/
-example : art2_71_consumentenvuurwerk voorbeeldSterretje = true ∧
-    art2_71_consumentenvuurwerk { voorbeeldSterretje with categorie := .f3 } = false ∧
-    art2_71_consumentenvuurwerk { categorie := .f4 } = false := by decide
-
-/-! ## 2:72 Ter beschikking stellen van consumentenvuurwerk -/
-
-/-- De feiten bij 2:72. -/
-@[artikel "2:72"]
-structure Art2_72_Situatie where
-  artikel : Vuurwerkbesluit.PyrotechnischArtikel
-  dag : Dag
-  /-- In de uitoefening van een bedrijf of nevenbedrijf. -/
-  bedrijfOfNevenbedrijf : Bool
-  terBeschikkingGesteld : Bool := false
-  /-- Aanwezig gehouden om ter beschikking te stellen. -/
-  daarvoorAanwezig : Bool := false
-  /-- De looptijd van de vergunning van het college. -/
-  vergunning : Option Looptijd := none
-  deriving DecidableEq, Repr
-
-/-- APV 2:72 lid 1. -/
-@[artikel "2:72" 1]
-def art2_72_overtreding (s : Art2_72_Situatie) : Bool :=
-  art2_71_consumentenvuurwerk s.artikel && s.bedrijfOfNevenbedrijf &&
-    (s.terBeschikkingGesteld || s.daarvoorAanwezig) &&
-    !s.vergunning.any (·.geldtOp (Kalender.datumVan s.dag))
-
-/-- APV 2:72 lid 2: geen vergunning van rechtswege. -/
-@[artikel "2:72" 2]
-def art2_72_lid2_lexSilentioPositivo : Dienstenwet.Regeling := .nietVanToepassing
-
-/-- Ook een voorraad vraagt een vergunning. Een particulier valt niet onder 2:72, en professioneel vuurwerk
-(F4) ook niet: dat regelt het Vuurwerkbesluit. -/
-example :
-    let s : Art2_72_Situatie :=
-      { artikel := voorbeeldSterretje, dag := (⟨2023, 12, 29⟩ : Datum).nr, bedrijfOfNevenbedrijf := true
-        daarvoorAanwezig := true }
-    art2_72_overtreding s = true ∧
-    art2_72_overtreding { s with vergunning := some ⟨⟨2023, 12, 1⟩, some ⟨2023, 12, 31⟩⟩ } = false ∧
-    art2_72_overtreding { s with bedrijfOfNevenbedrijf := false } = false ∧
-    art2_72_overtreding { s with artikel := { categorie := .f4 } } = false := by decide +kernel
-
-/-- **Bevinding.** De kop spreekt van "de verkoopdagen", lid 1 niet: het verbod geldt het hele jaar. Dat
-raakt vooral fop- en schertsvuurwerk, dat volgens art. 2.3.7 van het Vuurwerkbesluit ook buiten 29–31
-december verkocht mag worden. Zonder vergunning van het college mag het in Nissewaard niet. -/
-theorem art2_72_heleJaar :
-    let zomer : Vuurwerkbesluit.Verkoop :=
-      { artikel := voorbeeldSterretje, moment := { maand := 7, dag := 1, weekdag := 0 }
-        gewichtGram := 100, leeftijdKoper := 18, bedrijfsmatig := true, inVerkoopruimte := true
-        metBrilLontEnInstructies := false }
-    Vuurwerkbesluit.verkoopAanParticulier_verboden zomer = false ∧
-      art2_72_overtreding
-        { artikel := zomer.artikel, dag := (⟨2024, 7, 1⟩ : Datum).nr
-          bedrijfOfNevenbedrijf := true, terBeschikkingGesteld := true } = true := by
-  decide +kernel
-
-/-! ## 2:73 Gebruik van consumentenvuurwerk -/
-
-/-- De feiten bij het gebruiken (afsteken) van vuurwerk. -/
-@[artikel "2:73"]
-structure Art2_73_Situatie where
-  artikel : Vuurwerkbesluit.PyrotechnischArtikel
-  plaats : H1.Plaats
-  locatie : Locatie
-  dag : Dag
-  /-- Lid 2 (open norm): het gebruik kan gevaar, schade of overlast veroorzaken. -/
-  kanGevaarSchadeOfOverlast : Bool := false
-  /-- Art. 429 onder 1° Sr: zo dicht bij gebouwen of goederen dat brandgevaar kan ontstaan. -/
-  brandgevaarDoorAfstand : Bool := false
-  deriving DecidableEq, Repr
-
-/-- APV 2:73 lid 1: een plaats die het college heeft aangewezen. Er is geen aanwijzingsbesluit gevonden;
-`besluiten` is invoer. -/
-@[artikel "2:73" 1]
-def art2_73_lid1_verboden (besluiten : List Aanwijzingsbesluit) (s : Art2_73_Situatie) : Bool :=
-  art2_71_consumentenvuurwerk s.artikel && aangewezenDoor .college besluiten s.locatie s.dag
-
-/-- APV 2:73 lid 2: een openbare plaats, als het gevaar, schade of overlast kan veroorzaken. -/
-@[artikel "2:73" 2]
-def art2_73_lid2_verboden (s : Art2_73_Situatie) : Bool :=
-  art2_71_consumentenvuurwerk s.artikel && decide (H1.art1_1_openbarePlaats s.plaats) &&
-    s.kanGevaarSchadeOfOverlast
-
-/-- APV 2:73 lid 3: art. 429 onder 1° Sr voorziet in de situatie. -/
-@[artikel "2:73" 3]
-def art2_73_lid3_voorzien (s : Art2_73_Situatie) : Bool :=
-  WetboekVanStrafrecht.art429_onder1_vervuld ⟨some .vuurwerkOntsteken, s.brandgevaarDoorAfstand⟩
-
-/-- APV 2:73. -/
-@[artikel "2:73"]
-def art2_73_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art2_73_Situatie) : Bool :=
-  (art2_73_lid1_verboden besluiten s || art2_73_lid2_verboden s) && !art2_73_lid3_voorzien s
-
-/-- Zonder besluit blijft alleen lid 2 over. -/
-theorem art2_73_zonderBesluit (s : Art2_73_Situatie) :
-    art2_73_overtreding [] s = (art2_73_lid2_verboden s && !s.brandgevaarDoorAfstand) := by
-  simp [art2_73_overtreding, art2_73_lid1_verboden, art2_73_lid3_voorzien,
-    WetboekVanStrafrecht.art429_onder1_vervuld]
-
-/-- Een sterretje in het plantsoen mag, tenzij het gevaar of overlast kan geven of het college de plaats
-heeft aangewezen. Bij brandgevaar voor gebouwen geldt het Wetboek van Strafrecht. -/
-example :
-    let b : Aanwijzingsbesluit := { voorbeeldAanwijzing with orgaan := .college }
-    let s : Art2_73_Situatie :=
-      { artikel := voorbeeldSterretje, plaats := H1.voorbeeldPlantsoen, locatie := "Raadhuislaan"
-        dag := voorbeelddag.nr }
-    art2_73_overtreding [] s = false ∧ art2_73_overtreding [b] s = true ∧
-    art2_73_overtreding [] { s with kanGevaarSchadeOfOverlast := true } = true ∧
-    art2_73_overtreding [b] { s with kanGevaarSchadeOfOverlast := true, brandgevaarDoorAfstand := true } =
-      false ∧
-    art2_73_overtreding [b] { s with artikel := { categorie := .f4 } } = false := by
-  decide +kernel
-
-/-- **Bevinding.** De kop noemt de jaarwisseling, de leden niet. Buiten het tijdvak van art. 2.3.6 van het
-Vuurwerkbesluit is afsteken al landelijk verboden; 2:73 voegt vooral iets toe binnen dat tijdvak en voor
-fop- en schertsvuurwerk, waarvoor art. 2.3.6 niet geldt. -/
-theorem art2_73_fopEnSchertsHeleJaar :
-    Vuurwerkbesluit.art2_3_6_verboden
-        { artikel := voorbeeldSterretje, moment := { maand := 2, dag := 9, weekdag := 4 } } = false ∧
-      art2_73_overtreding []
-        { artikel := voorbeeldSterretje, plaats := H1.voorbeeldPlantsoen, locatie := "park"
-          dag := voorbeelddag.nr, kanGevaarSchadeOfOverlast := true } = true := by
   decide +kernel
 
 /-! ## 2:73a Carbidschieten -/

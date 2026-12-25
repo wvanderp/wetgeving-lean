@@ -1,7 +1,7 @@
 # Algemene plaatselijke verordening Nissewaard 2020
 
-CVDR639813, versie 8, geldend vanaf 9 februari 2024:
-[brontekst](https://lokaleregelgeving.overheid.nl/CVDR639813/8). De officiële XML staat in [bron](bron/), met
+CVDR639813, versie 9, geldend vanaf 19 december 2026:
+[brontekst](https://lokaleregelgeving.overheid.nl/CVDR639813/9). De officiële XML staat in [bron](bron/), met
 per hoofdstuk een leesbare tekst in [bron/tekst](bron/tekst/).
 
 ## Uitgewerkt
@@ -25,14 +25,17 @@ Alle geldende artikelen hebben regels in Lean.
 - `H6/Gedragsnormen.lean` verzamelt alle verboden en plichten, zodat art. 6:1 rekent met de overtreding die elk
   artikel zelf bepaalt.
 
-Twee artikelen dragen het nummer 2:38a. Het tweede heet in Lean `art2_38a_2_…` en in de tags `2:38a#2`.
+Versie 9 volgt uit de zesde wijziging van de APV ([Gemeenteblad 2026, 584217](https://zoek.officielebekendmakingen.nl/gmb-2026-584217.html)).
+Zij verbiedt vechten (2:1), slapen in een voertuig of tent (2:47), bedelen in aangewezen gebieden (2:65) en
+weesvoertuigen (5:5a), en schrapt de regels over consumentenvuurwerk (2:71 tot en met 2:73). Voorbeelden en gezochte
+besluiten kunnen nog over 9 februari 2024 gaan; dan staat die datum erbij.
 
 ## Besluiten die niet zijn gevonden
 
 De APV verwijst naar besluiten die niet in CVDR of het Gemeenteblad zijn gevonden. De regel neemt ze dan als invoer.
 
 - Hoofdstuk 2: 2:6; 2:9; 2:10 lid 4 onder g en lid 5; 2:24 lid 4 (evenementenbeleid); 2:38a lid 2; 2:48a lid 2; 2:52;
-  2:73 lid 1; 2:74b; 2:74c.
+  2:65; 2:74b; 2:74c.
 - Hoofdstuk 3: 3:2a; 3:3 lid 2; 3:4; 3:5 (maxima); 3:17 lid 2 onder d.
 - Hoofdstuk 4: 4:2 lid 2; 4:3 (formulier); 4:7; 4:10 lid 3; 4:11 lid 4; 4:13. Voor 4:19 is er pas een besluit vanaf
   19 december 2025.

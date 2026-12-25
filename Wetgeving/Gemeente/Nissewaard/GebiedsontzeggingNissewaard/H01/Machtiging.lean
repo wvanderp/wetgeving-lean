@@ -84,7 +84,7 @@ theorem machtiging_hoogstens72uur (b : Bevel) (g : Bool) (h : machtiging_toegest
 /-- Vrijdagavond 9 februari 2024 om 23.00 uur: het bevel kan tot maandag 07.00 uur duren (56 uur). Op
 donderdagavond geldt de machtiging niet, op de dag voor Koningsdag 2024 (vrijdag 26 april) wel. -/
 example :
-    let b : Bevel := { dag := peildatum.nr, minuut := klok 23 0, duur := 56 * 60 }
+    let b : Bevel := { dag := voorbeelddag.nr, minuut := klok 23 0, duur := 56 * 60 }
     machtiging_toegestaan b true = true ∧
     machtiging_toegestaan { b with duur := 56 * 60 + 1 } true = false ∧
     machtiging_toegestaan { b with dag := (⟨2024, 2, 8⟩ : Datum).nr, duur := 60 } true = false ∧

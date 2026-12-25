@@ -8,7 +8,7 @@ import Wetgeving.Gemeente.Nissewaard.VerordeningSpeelautomatenhal.H01.Speelautom
 import Wetgeving.Gemeente.Nissewaard.OmgevingsplanNissewaard.H22.Plan
 
 /-!
-# Hoofdstuk 2, afdeling 5 en 7 — Alcoholwet en speelgelegenheden (2:34a–2:34c, 2:38a#2–2:40)
+# Hoofdstuk 2, afdeling 5 en 7 — Alcoholwet en speelgelegenheden (2:34a–2:34c, 2:38b–2:40)
 
 Brontekst: `bron/tekst/H2.md`. De begrippen komen uit de Alcoholwet en de Wet op de kansspelen.
 -/
@@ -249,34 +249,34 @@ example :
     art2_34c_magNogVerstrekken { promille := 350 } = false :=
   ⟨⟨by decide, .inl trivial⟩, fun h => absurd h.1 (by decide), by decide, by decide⟩
 
-/-! ## 2:38a (afdeling 7) Definities -/
+/-! ## 2:38b Definities -/
 
-/-- APV 2:38a (tweede voorkomen, afdeling 7) lid 1: definitie speelgelegenheid. -/
-@[artikel "2:38a#2" 1]
-def art2_38a_2_lid1_speelgelegenheid (publiekToegankelijk bedrijfsmatig spel
+/-- APV 2:38b lid 1: definitie speelgelegenheid. -/
+@[artikel "2:38b" 1]
+def art2_38b_lid1_speelgelegenheid (publiekToegankelijk bedrijfsmatig spel
     geldOfInwisselbaarTeWinnenOfVerliezen : Prop) : Prop :=
   publiekToegankelijk ∧ bedrijfsmatig ∧ spel ∧ geldOfInwisselbaarTeWinnenOfVerliezen
 
 /-- De begrippen van afdeling 7 die de Wet op de kansspelen omschrijft (2:39 en 2:40). -/
-@[artikel "2:38a#2"]
-inductive Art2_38a_2_Begrip where
+@[artikel "2:38b"]
+inductive Art2_38b_Begrip where
   | kansspelautomaat (t : Toestel)
   | hoogdrempeligeInrichting (h : Horeca)
   | laagdrempeligeInrichting (h : Horeca)
   deriving DecidableEq, Repr
 
 open Wetgeving.WetOpDeKansspelen in
-/-- APV 2:38a (afdeling 7) lid 2: deze begrippen hebben de betekenis van de Wet op de kansspelen
+/-- APV 2:38b lid 2: deze begrippen hebben de betekenis van de Wet op de kansspelen
 (art. 30). -/
-@[artikel "2:38a#2" 2]
-def art2_38a_2_lid2_betekenis : Art2_38a_2_Begrip → Bool
+@[artikel "2:38b" 2]
+def art2_38b_lid2_betekenis : Art2_38b_Begrip → Bool
   | .kansspelautomaat t => art30_c_kansspelautomaat t
   | .hoogdrempeligeInrichting h => art30_d_hoogdrempelig h
   | .laagdrempeligeInrichting h => art30_e_laagdrempelig h
 
 /-! ## 2:39 Speelgelegenheden -/
 
-/-- De feiten over een gelegenheid die 2:38a (afdeling 7) lid 1 toetst. -/
+/-- De feiten over een gelegenheid die 2:38b lid 1 toetst. -/
 @[artikel "2:39"]
 structure Art2_39_Gelegenheid where
   publiekToegankelijk : Bool := true
@@ -287,9 +287,9 @@ structure Art2_39_Gelegenheid where
   geldOfInwisselbaar : Bool := true
   deriving DecidableEq, Repr
 
-/-- De gelegenheid is een speelgelegenheid volgens 2:38a (afdeling 7) lid 1. -/
+/-- De gelegenheid is een speelgelegenheid volgens 2:38b lid 1. -/
 def Art2_39_Gelegenheid.isSpeelgelegenheid (g : Art2_39_Gelegenheid) : Prop :=
-  art2_38a_2_lid1_speelgelegenheid (g.publiekToegankelijk = true) (g.bedrijfsmatig = true)
+  art2_38b_lid1_speelgelegenheid (g.publiekToegankelijk = true) (g.bedrijfsmatig = true)
     (g.spel = true) (g.geldOfInwisselbaar = true)
 
 /-- APV 2:39 leden 1 en 2: vergunningplicht en afbakening. De Wet op de kansspelen beslist over het
@@ -303,7 +303,7 @@ def art2_39_verboden (gelegenheid : Art2_39_Gelegenheid) (vergunning : Bool) (aa
 
 instance (e : Art2_39_Gelegenheid) (v : Bool) (a : List Aanbod)
     (h : Option Wetgeving.VerordeningSpeelautomatenhal.Hal) : Decidable (art2_39_verboden e v a h) := by
-  unfold art2_39_verboden Art2_39_Gelegenheid.isSpeelgelegenheid art2_38a_2_lid1_speelgelegenheid
+  unfold art2_39_verboden Art2_39_Gelegenheid.isSpeelgelegenheid art2_38b_lid1_speelgelegenheid
   infer_instance
 
 /-- De wet beslist: voor bingo om geld geldt het APV-verbod niet (de Wet op de kansspelen verbiedt het
@@ -352,21 +352,21 @@ def art2_39_lid4_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietVa
 Wet op de kansspelen die onderscheidt. `none`: geen van beide; 2:40 zegt dan niets. -/
 @[artikel "2:40"]
 def art2_40_maximum (h : Horeca) : Option Nat :=
-  if art2_38a_2_lid2_betekenis (.hoogdrempeligeInrichting h) then some 2
-  else if art2_38a_2_lid2_betekenis (.laagdrempeligeInrichting h) then some 0
+  if art2_38b_lid2_betekenis (.hoogdrempeligeInrichting h) then some 2
+  else if art2_38b_lid2_betekenis (.laagdrempeligeInrichting h) then some 0
   else none
 
 /-- APV 2:40: het aantal kansspelautomaten onder de aanwezige toestellen blijft binnen het maximum. -/
 @[artikel "2:40"]
 def art2_40_toegestaan (h : Horeca) (toestellen : List Toestel) : Bool :=
   (art2_40_maximum h).all fun m =>
-    decide ((toestellen.filter fun t => art2_38a_2_lid2_betekenis (.kansspelautomaat t)).length ≤ m)
+    decide ((toestellen.filter fun t => art2_38b_lid2_betekenis (.kansspelautomaat t)).length ≤ m)
 
 /-- 2:40 zegt voor beide soorten hetzelfde als art. 30c lid 2 van de wet. -/
 theorem art2_40_volgt_art30c (h : Horeca) (n m : Nat) (hm : art2_40_maximum h = some m) :
     m = Wetgeving.WetOpDeKansspelen.art30c_lid2_aantal n (.publiekToegankelijk (some h)) := by
   obtain ⟨h1, h2⟩ := Wetgeving.WetOpDeKansspelen.art30c_aantal_per_inrichting n h
-  simp only [art2_40_maximum, art2_38a_2_lid2_betekenis] at hm
+  simp only [art2_40_maximum, art2_38b_lid2_betekenis] at hm
   by_cases hd : Wetgeving.WetOpDeKansspelen.art30_d_hoogdrempelig h = true
   · rw [h1 hd]; simpa [hd] using hm.symm
   · by_cases he : Wetgeving.WetOpDeKansspelen.art30_e_laagdrempelig h = true

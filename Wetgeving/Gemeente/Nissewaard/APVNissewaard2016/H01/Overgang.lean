@@ -11,7 +11,7 @@ import Wetgeving.Gemeente.Nissewaard.ToezichthoudersNissewaard.H01.Aanwijzing
 # Algemene plaatselijke verordening Nissewaard 2016 (CVDR445575/3): overgang
 
 De oude APV die APV 6:4 intrekt. Dit bestand legt vast op welke oude bepaling elk lokaal besluit
-berustte en welke bepaling van de APV 2020 (CVDR639813/8) daarmee overeenkomt. Daarmee is APV
+berustte en welke bepaling van de APV 2020 (CVDR639813/9) daarmee overeenkomt. Daarmee is APV
 6:5 lid 1 per besluit te toetsen.
 -/
 
@@ -66,7 +66,7 @@ def OudBesluit.oud : OudBesluit → Bepaling
   | .standplaatsen => ⟨5, 17, "", some 4⟩
   | .toezichthoudersStaatsbosbeheer => ⟨6, 2, "", some 2⟩
 
-/-- De overeenkomstige bepaling in de APV 2020, versie 8. -/
+/-- De overeenkomstige bepaling in de APV 2020, versie 9. -/
 def OudBesluit.nieuw : OudBesluit → Bepaling
   | .aanplakbordenAanwijzing => ⟨2, 42, "", some 5⟩
   | .aanplakbordenRegels => ⟨2, 42, "", some 7⟩

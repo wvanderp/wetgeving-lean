@@ -62,15 +62,24 @@ def voorbeeldOphouding : Gemeentewet.Art154a_Ophouding where
   gelegenheidTotNaleving := true
   duurMinuten := 6 * 60
 
-/-- Een groep die samenschoolt (2:1) kan worden opgehouden. Bij een betoging geldt 2:1 niet, dus dan kan
-het niet. Drugshandel (2:74) staat niet in de lijst. Langer dan twaalf uur kan nooit. -/
+/-- **Bevinding.** Wegens het afsteken van vuurwerk kan de burgemeester geen groep meer laten ophouden, al noemt
+2:75 daarvoor nog 2:73. -/
+theorem art2_75_nietVoorVuurwerk (g : List Ordeovertreding) (s : Bool) (o : Gemeentewet.Art154a_Ophouding)
+    (a : Bool) : art2_75_kanOphouden .art2_73 g s o a = false := by
+  have h : art2_75_groepsgewijs .art2_73 g s = false := by
+    cases g with
+    | nil => simp [art2_75_groepsgewijs]
+    | cons x xs => simp [art2_75_groepsgewijs, (art2_73_leeg x).1]
+  simp [art2_75_kanOphouden, h, Gemeentewet.Art154a_Ophouding.rechtmatig]
+
+/-- Een groep die samenschoolt of vecht (2:1) kan worden opgehouden. Drugshandel (2:74) staat niet in de lijst. Langer dan twaalf uur kan nooit. -/
 example :
     let s : Art2_1_Situatie := { plaats := H1.voorbeeldPlantsoen, samenscholing := true }
     let o := voorbeeldOphouding
     let twee (x : Ordeovertreding) := [x, x]
     art2_75_kanOphouden .art2_1_lid1 (twee (.art2_1_lid1 s)) true o true = true ∧
-    art2_75_kanOphouden .art2_1_lid1 (twee (.art2_1_lid1 { s with manifestatie := some .betoging })) true
-      o true = false ∧
+    art2_75_kanOphouden .art2_1_lid1
+      (twee (.art2_1_lid1 { plaats := H1.voorbeeldPlantsoen, vechten := true })) true o true = true ∧
     art2_75_kanOphouden .art2_1_lid1 [.art2_1_lid1 s] true o true = false ∧
     art2_75_kanOphouden .art2_1_lid1 (twee (.art2_1_lid1 s)) true { o with duurMinuten := 721 } true
       = false ∧

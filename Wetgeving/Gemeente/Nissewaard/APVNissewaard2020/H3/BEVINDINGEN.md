@@ -1,8 +1,8 @@
 # Bevindingen hoofdstuk 3
 
 De 24 artikelen zijn per lid en onderdeel vergeleken met [de uitgelezen tekst](../bron/tekst/H3.md)
-en de [vastgelegde CVDR-XML](../bron/CVDR639813_8.xml) van [CVDR639813 versie 8](https://lokaleregelgeving.overheid.nl/CVDR639813/8),
-geldend vanaf 9 februari 2024. De XML bevat de tekst en een afzonderlijke toelichting, deels met
+en de [vastgelegde CVDR-XML](../bron/CVDR639813_9.xml) van [CVDR639813 versie 9](https://lokaleregelgeving.overheid.nl/CVDR639813/9),
+geldend vanaf 19 december 2026. De XML bevat de tekst en een afzonderlijke toelichting, deels met
 oudere modeltekst. De artikeltekst bepaalt de regels. Er zijn 23 geldende artikelen, geen vervallen
 artikelen en één gereserveerd artikel, 3:16. De kop noemt een minimale verhuurperiode, maar de enige
 inhoud is hier `[gereserveerd]`.

@@ -48,7 +48,7 @@ structure Art2_24_InInrichting where
 def Art2_24_InInrichting.uitgezonderd (i : Art2_24_InInrichting) : Bool :=
   art2_27_isOpenbareInrichting i.ruimte && i.vergunningOmvatVermaak && i.alleenInBeslotenRuimte
 
-/-- De feiten van 2:38a (afdeling 7) over een speelgelegenheid, waar 2:39 over gaat. -/
+/-- De feiten van 2:38b over een speelgelegenheid, waar 2:39 over gaat. -/
 @[artikel "2:24"]
 structure Art2_24_Speelgelegenheid where
   publiekToegankelijk : Bool := true
@@ -60,11 +60,11 @@ structure Art2_24_Speelgelegenheid where
 
 /-- De exploitatie van een speelgelegenheid (2:39). -/
 def Art2_24_Speelgelegenheid.is2_39 (s : Art2_24_Speelgelegenheid) : Prop :=
-  art2_38a_2_lid1_speelgelegenheid s.publiekToegankelijk s.bedrijfsmatig s.spel
+  art2_38b_lid1_speelgelegenheid s.publiekToegankelijk s.bedrijfsmatig s.spel
     s.geldTeWinnenOfVerliezen
 
 instance (s : Art2_24_Speelgelegenheid) : Decidable s.is2_39 := by
-  unfold Art2_24_Speelgelegenheid.is2_39 art2_38a_2_lid1_speelgelegenheid; infer_instance
+  unfold Art2_24_Speelgelegenheid.is2_39 art2_38b_lid1_speelgelegenheid; infer_instance
 
 /-- APV 2:24 lid 2 a–f: wat **mede** onder evenement valt. Het gaat om feiten; de APV omschrijft
 "braderie", "straatfeest" en dergelijke niet. -/

@@ -1,9 +1,8 @@
 /-!
 # Hoofdstuk 6 — hulpdata: de artikellijst van de APV
 
-De lijst bevat alle artikelvermeldingen uit de vastgelegde CVDR639813 versie 8, met de
-status uit `bron/artikelen.json` en de aanwezige lidnummers uit de XML. De beide vermeldingen
-van 2:38a behouden hun plaats in de bronvolgorde. Bij 4:2 is het gedrukte nummer ‘3.3.’
+De lijst bevat alle artikelvermeldingen uit de vastgelegde CVDR639813 versie 9, met de
+status uit `bron/artikelen.json` en de aanwezige lidnummers uit de XML. Bij 4:2 is het gedrukte nummer ‘3.3.’
 als lid 3 opgenomen. Artikelen zonder genummerde leden krijgen een lege lijst.
 -/
 
@@ -38,7 +37,7 @@ theorem ArtId.gelijk_iff (a b : ArtId) : a.gelijk b = true ↔ a = b := by
 
 instance : DecidableEq ArtId := fun a b => decidable_of_iff _ (ArtId.gelijk_iff a b)
 
-/-- Status van een artikel in de geldende tekst (versie 8). -/
+/-- Status van een artikel in de geldende tekst (versie 9). -/
 inductive Status where
   | geldend
   | vervallen
@@ -52,7 +51,7 @@ structure ArtikelInfo where
   leden : List Nat
   deriving DecidableEq, Repr
 
-/-- Alle artikelen van de APV Nissewaard 2020 (versie 8), in volgorde van de tekst.
+/-- Alle artikelen van de APV Nissewaard 2020 (versie 9), in volgorde van de tekst.
 De commentaren vermelden het nummer en de titel uit de extractie. -/
 def artikelen : List ArtikelInfo := [
   ⟨⟨1, 1, .geen⟩, .geldend, []⟩, -- 1:1 Definities
@@ -63,7 +62,7 @@ def artikelen : List ArtikelInfo := [
   ⟨⟨1, 6, .geen⟩, .geldend, [1, 2]⟩, -- 1:6 Intrekking of wijziging van vergunning of ontheffing
   ⟨⟨1, 7, .geen⟩, .geldend, [1, 2]⟩, -- 1:7 Termijnen
   ⟨⟨1, 8, .geen⟩, .geldend, [1, 2]⟩, -- 1:8 Weigeringsgronden
-  ⟨⟨2, 1, .geen⟩, .geldend, [1, 2, 3, 4, 5]⟩, -- 2:1 Samenscholing en ongeregeldheden
+  ⟨⟨2, 1, .geen⟩, .geldend, [1, 2]⟩, -- 2:1 Samenscholing en ongeregeldheden
   ⟨⟨2, 2, .geen⟩, .vervallen, []⟩, -- 2:2 (vervallen)
   ⟨⟨2, 3, .geen⟩, .geldend, [1, 2, 3, 4, 5]⟩, -- 2:3 Kennisgeving betogingen op openbare plaatsen
   ⟨⟨2, 4, .geen⟩, .vervallen, []⟩, -- 2:4
@@ -120,7 +119,7 @@ def artikelen : List ArtikelInfo := [
   ⟨⟨2, 37, .d⟩, .geldend, []⟩, -- 2:37d Overgangsbepaling
   ⟨⟨2, 38, .geen⟩, .geldend, [1, 2, 3, 4, 5, 6]⟩, -- 2:38 Sluiting voor publiek toegankelijke gebouwen
   ⟨⟨2, 38, .a⟩, .geldend, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]⟩, -- 2:38a Tegengaan onveilig, niet leefbaar en malafide ondernemersklimaat
-  ⟨⟨2, 38, .a⟩, .geldend, [1, 2]⟩, -- 2:38a#2 Definities
+  ⟨⟨2, 38, .b⟩, .geldend, [1, 2]⟩, -- 2:38b Definities
   ⟨⟨2, 39, .geen⟩, .geldend, [1, 2, 3, 4]⟩, -- 2:39 Speelgelegenheden
   ⟨⟨2, 40, .geen⟩, .geldend, [1, 2]⟩, -- 2:40 Kansspelautomaten
   ⟨⟨2, 41, .geen⟩, .geldend, [1, 2, 3]⟩, -- 2:41 Betreden gesloten woning of lokaal
@@ -151,15 +150,15 @@ def artikelen : List ArtikelInfo := [
   ⟨⟨2, 62, .geen⟩, .geldend, []⟩, -- 2:62 Loslopend vee
   ⟨⟨2, 63, .geen⟩, .geldend, []⟩, -- 2:63 Duiven
   ⟨⟨2, 64, .geen⟩, .geldend, [1, 2, 3, 4, 5, 6]⟩, -- 2:64 Bijen
-  ⟨⟨2, 65, .geen⟩, .gereserveerd, []⟩, -- 2:65 Bedelarij
+  ⟨⟨2, 65, .geen⟩, .geldend, []⟩, -- 2:65 Bedelarij
   ⟨⟨2, 66, .geen⟩, .geldend, []⟩, -- 2:66 Definitie
   ⟨⟨2, 67, .geen⟩, .geldend, [1, 2, 3]⟩, -- 2:67 Verplichtingen met betrekking tot het verkoopregister
   ⟨⟨2, 68, .geen⟩, .geldend, []⟩, -- 2:68 Voorschriften als bedoeld in artikel 437ter van het Wetboek van Strafrecht
   ⟨⟨2, 69, .geen⟩, .vervallen, []⟩, -- 2:69
   ⟨⟨2, 70, .geen⟩, .vervallen, []⟩, -- 2:70
-  ⟨⟨2, 71, .geen⟩, .geldend, []⟩, -- 2:71 Definitie
-  ⟨⟨2, 72, .geen⟩, .geldend, [1, 2]⟩, -- 2:72 Ter beschikking stellen van consumentenvuurwerk tijdens de verkoopdagen
-  ⟨⟨2, 73, .geen⟩, .geldend, [1, 2, 3]⟩, -- 2:73 Gebruik van consumentenvuurwerk tijdens de jaarwisseling
+  ⟨⟨2, 71, .geen⟩, .vervallen, []⟩, -- 2:71
+  ⟨⟨2, 72, .geen⟩, .vervallen, []⟩, -- 2:72
+  ⟨⟨2, 73, .geen⟩, .vervallen, []⟩, -- 2:73
   ⟨⟨2, 73, .a⟩, .geldend, [1, 2, 3, 4, 5]⟩, -- 2:73a Carbidschieten
   ⟨⟨2, 73, .b⟩, .geldend, [1, 2, 3]⟩, -- 2:73b Vervoeren of bij zich hebben van carbid of soortgelijke stoffen
   ⟨⟨2, 74, .geen⟩, .geldend, []⟩, -- 2:74 Drugshandel op straat
@@ -224,6 +223,7 @@ def artikelen : List ArtikelInfo := [
   ⟨⟨5, 3, .geen⟩, .geldend, [1, 2, 3]⟩, -- 5:3 Te koop aanbieden van voertuigen
   ⟨⟨5, 4, .geen⟩, .geldend, []⟩, -- 5:4 Defecte voertuigen
   ⟨⟨5, 5, .geen⟩, .geldend, [1, 2]⟩, -- 5:5 Voertuigwrakken
+  ⟨⟨5, 5, .a⟩, .geldend, [1, 2, 3]⟩, -- 5:5a Weesvoertuigen
   ⟨⟨5, 6, .geen⟩, .geldend, [1, 2, 3, 4]⟩, -- 5:6 Kampeermiddelen en andere vaartuigen
   ⟨⟨5, 7, .geen⟩, .geldend, [1, 2, 3]⟩, -- 5:7 Reclamevoertuigen
   ⟨⟨5, 8, .geen⟩, .geldend, [1, 2, 3, 4, 5]⟩, -- 5:8 Grote voertuigen
@@ -289,12 +289,10 @@ def vanHoofdstuk (h : Nat) : List ArtikelInfo := artikelen.filter (·.id.hoofdst
 
 /-! ## Sanity checks op de data -/
 
-example : artikelen.length = 211 := by decide +kernel
+example : artikelen.length = 212 := by decide +kernel
 example : (vanHoofdstuk 6).length = 7 := by decide +kernel
 example : heeftLid ⟨4, 5, .geen⟩ 4 = false ∧ heeftLid ⟨4, 5, .geen⟩ 5 = true := by decide +kernel
-/-- Het nummer 2:38a komt twee keer voor (zie ook BEVINDINGEN.md #1). -/
-example : aantalKeer ⟨2, 38, .a⟩ = 2 := by decide +kernel
-/-- Elk ander nummer komt precies één keer voor. -/
-example : artikelen.all (fun x => x.id == ⟨2, 38, .a⟩ || aantalKeer x.id == 1) = true := by decide +kernel
+/-- Elk nummer komt precies één keer voor, sinds 19 december 2026 ook 2:38a. -/
+example : artikelen.all (fun x => aantalKeer x.id == 1) = true := by decide +kernel
 
 end Wetgeving.APVNissewaard2020.H6
