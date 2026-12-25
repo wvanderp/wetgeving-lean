@@ -111,6 +111,11 @@ def art30c_lid1_verleenbaar : Plaats → Bool
   | .speelautomatenhal t => t
   | _ => false
 
+/-- Waar een vergunning kan worden verleend, is zij ook verplicht, tenzij de automaten er alleen voor de handel staan. -/
+theorem art30c_verleenbaar_dusVereist (p : Plaats) (h : art30c_lid1_verleenbaar p = true) :
+    art30b_vergunningVereist p false = true ∧ art30b_vergunningVereist p true = false := by
+  cases p <;> simp_all [art30c_lid1_verleenbaar, art30b_vergunningVereist]
+
 /-- Art. 30c lid 2: het aantal waarvoor vergunning kan worden verleend. Voor een hoogdrempelige
 inrichting is dat twee; voor een hal bepaalt de verordening het (`halMaximum`). -/
 @[artikel "30c" 2]

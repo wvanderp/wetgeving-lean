@@ -61,6 +61,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 
 /-! # Burgerlijk Wetboek -/
 

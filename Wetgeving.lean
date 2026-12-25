@@ -54,6 +54,7 @@ import Wetgeving.Rijk.Ambtenarenwet2017.Regeling
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Regeling
 import Wetgeving.Rijk.Archiefwet1995.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.Regeling
+import Wetgeving.Rijk.BeschikkingStaatsloterij.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
 import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
@@ -157,6 +158,7 @@ import Wetgeving.Rijk.WetGewetensbezwarenMilitaireDienst.Regeling
 import Wetgeving.Rijk.WetGriffierechtenBurgerlijkeZaken.Regeling
 import Wetgeving.Rijk.WetHandhavingConsumentenbescherming.Regeling
 import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
+import Wetgeving.Rijk.WetInkomstenbelasting2001.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.Regeling
 import Wetgeving.Rijk.WetLidmaatschapKoninklijkHuis.Regeling
@@ -169,6 +171,7 @@ import Wetgeving.Rijk.WetMinisterieleVerantwoordelijkheid.Regeling
 import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
 import Wetgeving.Rijk.WetOpDeEuropeseOndernemingsraden.Regeling
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
+import Wetgeving.Rijk.WetOpDeKansspelbelasting.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
 import Wetgeving.Rijk.WetOpDeLoonbelasting1964.Regeling

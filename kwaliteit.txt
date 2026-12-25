@@ -18,6 +18,7 @@ AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 3 0 0
 Bekendmakingswet 10 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
+BeschikkingStaatsloterij 5 0 0
 BesluitActiviteitenLeefomgeving 36 7 0
 BesluitArt4Lid4Zondagswet 2 0 0
 BesluitBestuurlijkeBoeteOverlast 8 0 0
@@ -33,7 +34,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
 Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1347 470 3
+BurgerlijkWetboek 1349 470 3
 CameratoezichtNissewaard 5 1 0
 CollectieveFestiviteitenNissewaard 3 1 0
 ConsulaireBijstandGazaRb2026 4 0 0
@@ -110,12 +111,14 @@ WetBasisregistratiePersonen 280 115 0
 WetBibob 8 2 0
 WetEconomischeDelicten 168 71 1
 WetGeluidhinder 2 0 0
+WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 377 0 0
 WetJustitieleEnStrafvorderlijkeGegevens 3 1 0
 WetLuchtvaart 1 0 0
 WetMilieubeheer 18 2 0
 WetOpDeIdentificatieplicht 3 0 0
-WetOpDeKansspelen 15 4 0
+WetOpDeKansspelbelasting 14 0 0
+WetOpDeKansspelen 24 2 0
 WetOpDeLijkbezorging 4 1 0
 WetOpDeRechterlijkeIndeling 13 2 0
 WetOpDeRechterlijkeOrganisatie 356 105 1
