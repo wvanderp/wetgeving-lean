@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Awb, afdeling 4.2.1 en 4.2.2 (art. 4:21–4:28): subsidie, grondslag en subsidieplafond
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Bedragen zijn hele euro's.
 -/

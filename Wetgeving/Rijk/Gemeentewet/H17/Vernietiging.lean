@@ -326,7 +326,8 @@ vereist AlgemeneWetBestuursrecht art "8:4" lid 1 voor Toezichtsbesluit.beroepMog
 theorem Toezichtsbesluit.schorsingGeenBeroep (b : Awb.BeroepenBesluit) (h : Awb.Beroepsuitsluiting.schorsingOfVernietiging ∈ b.uitsluitingen) :
     Toezichtsbesluit.vernietiging268.beroepMogelijk true b = true ∧ Toezichtsbesluit.schorsing.beroepMogelijk true b = false := by
   have hx : b.vatbaar = false := by
-    have : b.uitsluitingen.all (fun u => !u.geenBeroep || (u.wijktVoorBijlage && b.inHoofdstuk2)) = false := by
+    have : b.uitsluitingen.all (fun u => !u.geenBeroep || (u.wijktVoorBijlage && b.inHoofdstuk2) ||
+        (u == .voorschrift && b.voorschriftInHoofdstuk2)) = false := by
       rw [List.all_eq_false]
       exact ⟨_, h, by simp [Awb.Beroepsuitsluiting.geenBeroep, Awb.Beroepsuitsluiting.wijktVoorBijlage]⟩
     simp [Awb.BeroepenBesluit.vatbaar, this]

@@ -3,8 +3,8 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 /-!
 # Awb, art. 1:4 en 1:5: bestuursrechter, bezwaar en beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Geldschulden
 /-!
 # Awb, afdeling 4.4.3 (art. 4:104–4:111): verjaring van geldschulden
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 `Verjaringsfeiten.laatsteDag` rekent met stuiting en verlenging samen uit tot en met welke dag de vordering nog bestaat.
 -/

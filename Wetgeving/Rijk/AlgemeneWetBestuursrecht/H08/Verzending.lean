@@ -4,9 +4,9 @@ import Basis.Tijd
 /-!
 # Awb, afdeling 8.1.7: verzending van stukken door de griffier
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:37–8:40. Art. 8:36g en 8:40a staan in
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:37–8:40. Art. 8:36g staat in
 `DigitaalProcederen.lean`.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

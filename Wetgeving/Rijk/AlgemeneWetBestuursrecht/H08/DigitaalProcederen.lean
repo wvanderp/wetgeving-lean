@@ -1,21 +1,21 @@
-import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H02.ElektronischVerkeer
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.Behandeling
 
 /-!
-# Awb, afdeling 8.1.6a en art. 8:40a: elektronisch verkeer met de bestuursrechter
+# Awb, afdeling 8.1.6a: elektronisch verkeer met de bestuursrechter
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:36a–8:36g en 8:40a.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:36a–8:36g.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De plicht om digitaal te procederen (art. 8:36a, 8:36b en 8:36g) geldt op de peildatum alleen voor de soorten zaken
-waarvoor zij in werking is getreden. Voor de andere zaken geldt een tweede tekst van art. 8:36c, en geldt art. 8:40a.
+waarvoor zij in werking is getreden. Voor de andere zaken geldt een tweede tekst van art. 8:36c. Art. 8:40a, dat daar
+afdeling 2.3 van toepassing verklaarde, is vervallen.
 Welke tekst geldt, is hier invoer: `Zaaksoort`. Het BWB-bestand bevat beide teksten, maar niet de lijst van zaken.
 -/
 
 namespace Wetgeving.Awb
 
 /-- Is de plicht om digitaal te procederen voor dit soort zaken in werking? -/
-@[artikel "8:36a", artikel "8:40a"]
+@[artikel "8:36a"]
 inductive Zaaksoort where
   | digitaalInWerking
   | overig
@@ -124,28 +124,32 @@ dan gebruiken, maar hoeft niet. -/
 @[artikel "8:36ea"]
 def magDigitaal (moet opengesteld : Bool) : Bool := moet || opengesteld
 
-/-- Waarover bij of krachtens algemene maatregel van bestuur regels kunnen komen (art. 8:36f en 8:40a lid 2 en 3). -/
-@[artikel "8:36f", artikel "8:40a" 2, artikel "8:40a" 3]
+/-- In zaken waarin de digitale plicht niet geldt, beslist alleen de rechter of de elektronische weg open is. Bij een
+bestuursorgaan is dat anders: daar geeft art. 2:13 lid 1 een recht. -/
+theorem magDigitaal_overig (p : Procespartij) (v u o : Bool) : magDigitaal (moetDigitaal .overig p v u) o = o := by
+  cases o <;> rfl
+
+/-- Waarover bij of krachtens algemene maatregel van bestuur regels kunnen komen (art. 8:36f). -/
+@[artikel "8:36f"]
 inductive DigitaleRegelgeving where
   | elektronischVerkeer
   | digitaalSysteem
   /-- Wanneer een te late indiening door een storing verschoonbaar is. -/
   | storingen
   | opnamen
+  /-- Stond alleen in het vervallen art. 8:40a lid 3. -/
   | videoconferentie
   deriving DecidableEq, Repr
 
-/-- Art. 8:36f lid 1 en 2 en 8:40a lid 2 en 3: de wettelijke grondslag voor deze regels. Videoconferentie staat alleen
-in art. 8:40a. -/
-@[artikel "8:36f" 1, artikel "8:36f" 2, artikel "8:40a" 2, artikel "8:40a" 3]
-def DigitaleRegelgeving.toegestaan (z : Zaaksoort) : DigitaleRegelgeving → Bool
-  | .videoconferentie => z == .overig
+/-- Art. 8:36f lid 1 en 2: de wettelijke grondslag voor deze regels. Videoconferentie wordt niet meer genoemd. -/
+@[artikel "8:36f" 1, artikel "8:36f" 2]
+def DigitaleRegelgeving.toegestaan : DigitaleRegelgeving → Bool
+  | .videoconferentie => false
   | .elektronischVerkeer | .digitaalSysteem | .storingen | .opnamen => true
 
-/-- Art. 8:40a lid 1: in de overige zaken geldt afdeling 2.3 overeenkomstig voor het verkeer met de rechter. Een
-elektronisch bericht kan dan alleen als de rechter die weg heeft geopend (art. 2:15). -/
-@[artikel "8:40a" 1]
-def art8_40a_kanVerzenden (z : Zaaksoort) (b : Art2_13_Beletsel) (i : InkomendBericht) : Bool :=
-  z == .overig && art2_15_lid1_kanVerzenden b i
+/-- Met art. 8:40a verdween de uitdrukkelijke grondslag voor regels over videoconferentie; de andere onderwerpen dekt
+art. 8:36f. -/
+theorem DigitaleRegelgeving.alleenVideoconferentieNiet (d : DigitaleRegelgeving) :
+    d.toegestaan = false ↔ d = .videoconferentie := by cases d <;> decide
 
 end Wetgeving.Awb

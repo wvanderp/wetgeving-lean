@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 155 |
-| gewijzigd, regels nakijken | 43 |
+| actueel | 157 |
+| gewijzigd, regels nakijken | 42 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -24,12 +24,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - gewijzigd en genoemd in onze toelichting: 24
   - nieuwe artikelen: 30b, 48e
   - zonder regel, gewijzigd of vervallen: 8
-- [ ] **AlgemeneWetBestuursrecht**: 2024-01-01 → [2026-12-17](https://wetten.overheid.nl/BWBR0005537/2026-12-17)
-  - artikelen met een regel, gewijzigd: 2:3, 2:13, 2:14, 2:15, 2:16, 2:17, 4:4, 4:5, 4:17, 4:20d, 4:113, 5:12, 7:14, 8:16, 8:18, 8:41, 8:109, 9:36, 9:36a, 11:2, 1, 2, 4, 6, 7, 9, 10, 11
-  - artikelen met een regel, nu vervallen: 4:3a, 8:40a
-  - gewijzigd en genoemd in onze toelichting: 5:19, 7:27, 8:20
-  - nieuwe artikelen: 2:7, 2:8, 2:9, 2:10, 2:11, 2:12, 2:18, 2:19, 2:20, 2:21, 2:22, 2:23, 2:24, 2:25, 2:26, 2:27
-  - een bijlage is gewijzigd
 - [ ] **Arbeidsomstandighedenwet**: 2023-06-20 → [2026-07-01](https://wetten.overheid.nl/BWBR0010346/2026-07-01)
   - artikelen met een regel, gewijzigd: 1, 15
   - zonder regel, gewijzigd of vervallen: 42

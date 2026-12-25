@@ -7,8 +7,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Verwijzing
 /-!
 # Awb, afdeling 3.4a en 3.5 (art. 3:19–3:29): samenhangende besluiten
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 3:19 is afdeling 3.4a (informatie), art. 3:20–3:29 is afdeling 3.5 (coördinatie). `O` zijn de bestuursorganen.
 Alle dagen lopen op de echte kalender; de Algemene termijnenwet is al verwerkt.

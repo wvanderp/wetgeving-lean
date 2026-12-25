@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.MedeBetrekking
 /-!
 # Awb, art. 6:19: een nieuw besluit tijdens bezwaar of beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Vergelijkbare regels voor bijkomende beschikkingen staan in `MedeBetrekking.lean`.
 -/

@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
 /-!
 # Awb, afdeling 4.2.8 (art. 4:58–4:80): per boekjaar verstrekte subsidies aan rechtspersonen
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Deze afdeling geldt alleen als zij van toepassing is verklaard (art. 4:58). Zij vult afdeling 4.2.1–4.2.7 aan.
 -/

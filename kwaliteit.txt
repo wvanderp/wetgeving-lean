@@ -12,7 +12,7 @@ AfwijkendeSluitingstijdenNissewaard2020 5 0 0
 Alcoholbesluit 19 0 0
 Alcoholwet 24 5 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1170 437 8
+AlgemeneWetBestuursrecht 1200 423 7
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 3 0 0
@@ -47,7 +47,7 @@ DwangsomAsielRvS2022 3 0 0
 EVRM 3 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
-Gemeentewet 847 305 7
+Gemeentewet 848 305 7
 Grondwet 393 107 21
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0

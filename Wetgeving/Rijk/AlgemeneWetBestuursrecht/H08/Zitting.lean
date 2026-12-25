@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Vooronderzoek
 /-!
 # Awb, afdeling 8.2.5: onderzoek ter zitting
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:56–8:65.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:56–8:65.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De termijnen in deze afdeling tellen terug vanaf de zitting. De Algemene termijnenwet verlengt zulke termijnen niet; er
 is dus geen verschuiving voor weekend of feestdag.

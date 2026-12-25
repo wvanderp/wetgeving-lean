@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb, afdeling 4.1.2 (art. 4:7–4:12): horen bij de voorbereiding van een beschikking
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 4:10 is vervallen.
 -/

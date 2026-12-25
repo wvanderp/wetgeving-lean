@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Bijlagen.Vermelding
 /-!
 # Awb, bijlage 3: Regeling verlaagd griffierecht
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 1 noemt vier soorten besluiten en staat in `H08/Griffierecht.lean`. De teksten zijn letterlijk overgenomen uit het
 BWB-bestand, met fouten en al; zie `BEVINDINGEN.md`.
@@ -38,14 +38,8 @@ def bijlage3_art2 : List Bijlagevermelding := [
       "d. de Wet op de accijns",
       "e. de Wet op de verbruiksbelasting van alcoholvrije dranken",
       "f. de Wet belastingen op milieugrondslag"] },
-  { regeling := "Besluit bovenwettelijke werkloosheidsregeling voor onderwijspersoneel primair onderwijs"
-    omschrijving := "voor zover het betreft besluiten van Onze Minister van Onderwijs, Cultuur en Wetenschap" },
   { regeling := "Besluit van 20 juni 1984, houdende vaststelling van een algemene maatregel van bestuur \
                  regelende de vergoeding van motorrijtuigenbelasting voor oorlogsgetroffenen (Stb. 1984, 364)" },
-  { regeling := "Besluit Werkloosheid onderwijs- en onderzoekpersoneel"
-    omschrijving := "voor zover het betreft besluiten van Onze Minister van Onderwijs, Cultuur en Wetenschap" },
-  { regeling := "Besluit ziekte en arbeidsongeschiktheid voor onderwijspersoneel primair onderwijs"
-    omschrijving := "voor zover het betreft besluiten van Onze Minister van Onderwijs, Cultuur en Wetenschap" },
   { regeling := "Garantiewet Burgerlijk Overheidspersoneel Indonesië"
     omschrijving := "met inbegrip van een besluit op grond van de Algemene oorlogsongevallenregeling" },
   { regeling := "Garantiewet Militairen K.N.I.L." },
@@ -122,6 +116,6 @@ def bijlage3_art2 : List Bijlagevermelding := [
                  de Algemene nabestaandenwet (Stb. 2001, 377)" },
   { regeling := "Wet werk en inkomen naar arbeidsvermogen" },
   { regeling := "Ziektewet" },
-  { regeling := "Zorgverzekeringswet", omschrijving := "de artikelen 9b, 9c, 18f, 18g, 69, 70 en 118a" }]
+  { regeling := "Zorgverzekeringswet", omschrijving := "de artikelen 9b, 9c, 18f, 18g, 68b, 69, 70 en 118a" }]
 
 end Wetgeving.Awb

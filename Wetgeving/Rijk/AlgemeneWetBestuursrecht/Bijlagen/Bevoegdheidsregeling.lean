@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Bijlagen.Vermelding
 /-!
 # Awb, bijlage 2: Bevoegdheidsregeling bestuursrechtspraak
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 8 van deze bijlage kent rechtbanken toe op grond van woonplaats of zetel. Dat is geen lijst maar een
 berekening; zij staat in `H08/Bevoegdheid.lean`. De teksten zijn letterlijk overgenomen uit het BWB-bestand, met fouten
@@ -35,11 +35,9 @@ def bijlage2_art1 : List Bijlagevermelding := [
       "a. Boek 1: 1. artikel 7, eerste en tweede lid 2. titel 14, afdeling 4",
       "b. Boek 2: de artikelen 63d, tweede lid, 156 en 266, voor zover de aanvraag is toegewezen",
       "c. Boek 7: artikel 671a."] },
-  { regeling := "Elektriciteitswet 1998"
-    omschrijving := "de artikelen 9b, derde lid, 9c, vierde lid, en 20a, vierde lid" },
+  { regeling := "Energiewet", omschrijving := "de artikelen 6.1, derde lid, en 6.2, tweede lid" },
   { regeling := "Faillissementswet", omschrijving := "artikel 285" },
   { regeling := "Financiële-verhoudingswet", omschrijving := "artikel 9" },
-  { regeling := "Gaswet", omschrijving := "artikel 39b, derde lid" },
   { regeling := "Gemeentewet"
     onderdelen := [
       "a. artikel 49",
@@ -84,23 +82,27 @@ def bijlage2_art1 : List Bijlagevermelding := [
       "c. artikel 2.21, eerste lid, in samenhang met artikel 2.21a, eerste lid, voor zover de geometrische \
        begrenzing van het beperkingengebied niet is beperkt of uitgebreid op grond van artikel 2.21, eerste \
        lid, ten opzichte van de afstand, bedoeld in artikel 2.21a, tweede lid",
-      "d. artikel 2.36, tweede lid, betreffende de toepassing van artikel 121 van de Provinciewet, voor zover \
-       het beroep niet wordt ingesteld door het dagelijks bestuur of het algemeen bestuur van een waterschap",
-      "e. artikel 2.39",
-      "f. artikel 3.1",
-      "g. de artikelen 3.4, 3.6 tot en met 3.10, 3.14 en 3.15, voor zover het niet betreft een daarin \
+      "d. artikel 2.32, voor zover het betreft de verlening of weigering van een ontheffing van een regel \
+       die is gesteld over een programma als bedoeld in afdeling 3.2",
+      "e. de artikelen 2.33, tweede lid, onder e, en 2.34, tweede lid, onder g en h",
+      "f. artikel 2.36, tweede lid, betreffende de toepassing van artikel 121 van de Provinciewet, voor \
+       zover het beroep niet wordt ingesteld door het dagelijks bestuur of het algemeen bestuur van een \
+       waterschap",
+      "g. artikel 2.39",
+      "h. artikel 3.1",
+      "i. de artikelen 3.4, 3.6 tot en met 3.10, 3.14 en 3.15, voor zover het niet betreft een daarin \
        opgenomen beschrijving van een activiteit als gevolg waarvan de activiteit is toegestaan",
-      "h. artikel 4.13a",
-      "i. de artikelen 4.14 tot en met 4.16",
-      "j. artikel 5.16, eerste lid",
-      "k. artikel 5.44, tweede lid, derde zin",
-      "l. artikel 5.44b, eerste lid",
-      "m. een voorkeursbeslissing als bedoeld in artikel 5.47, eerste lid, onder b",
-      "n. artikel 5.48, derde lid",
-      "o. artikel 11.3",
-      "p. artikel 15.8, derde lid",
-      "q. artikel 16.77b, onder c",
-      "r. artikel 22.18, voor zover het niet betreft een onderdeel van een programma dat voor een locatie de \
+      "j. artikel 4.13a",
+      "k. de artikelen 4.14 tot en met 4.16",
+      "l. artikel 5.16, eerste lid",
+      "m. artikel 5.44, tweede lid, derde zin",
+      "n. artikel 5.44b, eerste lid",
+      "o. een voorkeursbeslissing als bedoeld in artikel 5.47, eerste lid, onder b",
+      "p. artikel 5.48, derde lid",
+      "q. artikel 11.3",
+      "r. artikel 15.8, derde lid",
+      "s. artikel 16.77b, onder c",
+      "t. artikel 22.18, voor zover het niet betreft een onderdeel van een programma dat voor een locatie de \
        maatregelkeuze bevat"] },
   { regeling := "Participatiewet", omschrijving := "de artikelen 52 en 81 en paragraaf 6.5" },
   { regeling := "Pensioenwet"
@@ -181,14 +183,10 @@ def bijlage2_art1 : List Bijlagevermelding := [
   { regeling := "Wet gewasbeschermingsmiddelen en biociden", omschrijving := "artikel 108" },
   { regeling := "Wet luchtvaart"
     onderdelen := [
-      "a. de artikelen 8.15, eerste lid, en 8.25fa",
-      "b. artikel 8.43, eerste lid, voor zover het betreft een besluit tot wijziging van een luchthavenbesluit \
-       die alleen strekt tot aanpassing van dat besluit aan het bepaalde bij of krachtens de Omgevingswet",
-      "c. de artikelen 8.70, eerste lid, en 10.15, eerste lid, voor zover het betreft de luchthavens Lelystad, \
-       Rotterdam en Eindhoven of een besluit tot wijziging van een luchthavenbesluit die alleen strekt tot \
-       aanpassing van dat besluit aan het bepaalde bij of krachtens de Omgevingswet",
-      "d. artikel 10.27, eerste lid, voor zover het betreft een vergunning voor burgermedegebruik door \
-       tussenkomst van een burgerexploitant voor de luchthaven Eindhoven"] },
+      "a. artikel 8.25fa",
+      "b. de artikelen 8.43, eerste lid, 8.70, eerste lid, en 10.15, eerste lid, voor zover het betreft een \
+       besluit tot wijziging van een luchthavenbesluit die alleen strekt tot aanpassing van dat besluit aan \
+       het bepaalde bij of krachtens de Omgevingswet"] },
   { regeling := "Wet melding collectief ontslag" },
   { regeling := "Wet milieubeheer"
     onderdelen := [
@@ -210,13 +208,11 @@ def bijlage2_art1 : List Bijlagevermelding := [
   { regeling := "Wet op het financieel toezicht"
     onderdelen := [
       "a. een bindende aanbeveling van een toezichthouder aan de andere toezichthouder",
-      "b. de artikelen 1:75, eerste en tweede lid, en 1:76, eerste en derde lid",
-      "c. de afdelingen 3A.1.3, 3A.1.4, 3A.1.5, 3A.2.3 en 3A.2.4 voor zover het betreft een weigering om een \
+      "b. de afdelingen 3A.1.3, 3A.1.4, 3A.1.5, 3A.2.3 en 3A.2.4 voor zover het betreft een weigering om een \
        besluit te nemen of het niet tijdig nemen van een besluit",
-      "d. artikel 3A:127",
-      "e. de artikelen 6:1 en 6:2, voor zover het betreft een weigering om een besluit te nemen of het niet \
+      "c. artikel 3A:127",
+      "d. de artikelen 6:1 en 6:2, voor zover het betreft een weigering om een besluit te nemen of het niet \
        tijdig nemen van een besluit"] },
-  { regeling := "Wet op het hoger onderwijs en wetenschappelijk onderzoek", omschrijving := "artikel 7.61" },
   { regeling := "Wet op het primair onderwijs"
     omschrijving := "artikel 128, vierde lid, zolang de gemeenteraad de aanvulling nog niet heeft bekrachtigd" },
   { regeling := "Wet publieke gezondheid", omschrijving := "de artikelen 31 en 35" },
@@ -307,18 +303,17 @@ def bijlage2_art2 : List Bijlagevermelding := [
     onderdelen := [
       "a. een besluit dat van toepassing is op het continentaal plat, met uitzondering van een besluit \
        krachtens de afdelingen 5.1.1, 5.1.2, 5.3, 5.4 of 5.5",
-      "b. instemming met een winningsplan krachtens artikel 34, instemming met een winningsplan of een \
-       opslagplan krachtens 39, eerste lid, en de vaststelling van een operationele strategie krachtens \
-       artikel 52d"] },
+      "b. instemming met een winningsplan krachtens artikel 34, en instemming met een opslagplan krachtens \
+       39, eerste lid"] },
   { regeling := "Omgevingswet"
     onderdelen := [
       "a. artikel 2.4",
       "b. artikel 2.12a, eerste lid",
       "c. artikel 2.13a, eerste lid",
       "d. artikel 2.15, tweede lid",
-      "e. artikel 2.32, voor zover het betreft de weigering om een ontheffing te verlenen van een regel die is \
-       gesteld over een besluit waartegen beroep kan worden ingesteld bij de Afdeling bestuursrechtspraak van \
-       de Raad van State",
+      "e. artikel 2.32, voor zover het betreft de weigering om een ontheffing te verlenen van een regel die \
+       is gesteld over een besluit waartegen beroep kan worden ingesteld bij de Afdeling bestuursrechtspraak \
+       van de Raad van State",
       "f. de artikelen 2.33 en 2.34, voor zover artikel 16.85 van de Omgevingswet niet van toepassing is",
       "g. afdeling 5.2",
       "h. een besluit ter uitvoering van een projectbesluit als bedoeld in afdeling 5.2",
@@ -327,7 +322,8 @@ def bijlage2_art2 : List Bijlagevermelding := [
       "j. artikel 12.7",
       "k. artikel 12.18",
       "l. artikel 16.21",
-      "m. artikel 16.72"] },
+      "m. artikel 16.72",
+      "n. een besluit dat is aangewezen op grond van artikel 16.87a"] },
   { regeling := "Participatiewet", omschrijving := "artikel 76, eerste en tweede lid" },
   { regeling := "Provinciewet"
     onderdelen := [
@@ -368,8 +364,10 @@ def bijlage2_art2 : List Bijlagevermelding := [
                  als gevolg van veranderingen in het activiteitsniveau betreft (PbEU 2019, L 282)"
     omschrijving := "voor zover het besluiten betreft van de Nederlandse emissieautoriteit, genoemd in artikel \
                      2.1 van de Wet milieubeheer" },
-  { regeling := "Verordening (EG) nr. 1013/2006 van het Europees Parlement en de Raad van 14 juni 2006 \
-                 betreffende de overbrenging van afvalstoffen (PbEU 2006, L 190)" },
+  { regeling := "Verordening (EU) 2024/1157 van het Europees Parlement en de Raad van 11 april 2024 \
+                 betreffende de overbrenging van afvalstoffen, tot wijziging van de Verordeningen (EU) nr. \
+                 1257/2013 en (EU) 2020/1056 en tot intrekking van Verordening (EG) nr. 1013/2006 en de op \
+                 die verordening gebaseerde gedelegeerde handelingen en uitvoeringshandelingen" },
   { regeling := "Verordening (EU) nr. 601/2012 van de Commissie van 21 juni 2012 inzake de monitoring en \
                  rapportage van de emissies van broeikasgassen overeenkomstig Richtlijn 2003/87/EG van het \
                  Europees Parlement en de Raad (PbEU 2012, L181)"
@@ -380,25 +378,24 @@ def bijlage2_art2 : List Bijlagevermelding := [
   { regeling := "Vreemdelingenwet 2000", omschrijving := "de artikelen 43 en 45, vierde lid" },
   { regeling := "Waterschapswet"
     onderdelen := [
-      "a. een besluit van Onze Minister van Infrastructuur en Milieu inzake de goedkeuring van een besluit als \
-       bedoeld in artikel 5",
-      "b. een besluit van het algemeen bestuur van een waterschap als bedoeld in artikel 31, derde lid",
-      "c. een besluit van het algemeen bestuur van een waterschap als bedoeld in artikel 33, vierde lid",
-      "d. artikel 21, eerste lid",
+      "a. een besluit van Onze Minister van Infrastructuur en Waterstaat inzake de goedkeuring van een \
+       besluit als bedoeld in artikel 5",
+      "b. artikel 21, eerste lid",
+      "c. een besluit van het algemeen bestuur van een waterschap als bedoeld in artikel 31, derde lid",
+      "d. een besluit van het algemeen bestuur van een waterschap als bedoeld in artikel 33, vierde lid",
       "e. artikel 61, voor zover het besluit betrekking heeft op de handhaving van het bepaalde bij of \
        krachtens de in artikel 20.3, eerste lid, van de Wet milieubeheer, bedoelde wetten of wettelijke \
        bepalingen",
-      "d. artikel 156, eerste lid"] },
+      "f. artikel 156, eerste lid"] },
   { regeling := "Wet aanvullende regels veiligheid wegtunnels"
     omschrijving := "artikel 8, eerste lid, voor zover het een vergunning betreft voor een tunnel die deel \
                      uitmaakt van een projectbesluit als bedoeld in afdeling 5.2 van de Omgevingswet" },
   { regeling := "Wet bescherming Antarctica" },
   { regeling := "Wet educatie en beroepsonderwijs"
-    onderdelen := [
-      "a. de artikelen 1.4.1, 1.4a.1, 1.6.1, 2.1.1, eerste lid, 2.1.2, eerste lid, onderdeel b, 2.1.3, tweede \
-       lid, 2.2.3, eerste en derde lid, en 2.5.9",
-      "b. de artikelen 6.1.3 tot en met 6.1.6, 6.2.1 tot en met 6.2.3, 6.2.3b, 6.3.1 tot en met 6.3.3, 6.4.4, \
-       6a.1.2, 6a.1.3, 7.5.9, eerste lid, en 11.1"] },
+    omschrijving := "de artikelen 1.4a.1, 1.6.1, 2.1.2, eerste lid, onderdeel b, 2.1.3, tweede lid, 2.2.3, \
+                     eerste en vierde lid, 2.5.9, 6.1.4, 6.1.5, 6.1.5a, 6.1.5b, 6.3.2, 6.3.3, 6.4.2, 6a.1.2, \
+                     6a.1.3, 7.5.9, eerste lid, 10.1, 11.1.1, 11.1.8, tweede lid, 11.1.18 tot en met \
+                     11.1.22" },
   { regeling := "Wet financiering sociale verzekeringen", omschrijving := "artikel 91" },
   { regeling := "Wet gemeenschappelijke regelingen"
     onderdelen := [
@@ -424,12 +421,12 @@ def bijlage2_art2 : List Bijlagevermelding := [
     omschrijving := "voor zover het betreft een besluit van Onze Minister van Volksgezondheid, Welzijn en \
                      Sport, met uitzondering van hoofdstuk 10, § 4" },
   { regeling := "Wet luchtvaart"
-    omschrijving := "de artikelen 8.25, tweede lid, 8.25b, 8.25c, 8.43, eerste lid, 8.64, eerste lid, 8.70, \
-                     eerste en zesde lid, 8.77, eerste lid, 8a.50a, 8a.54, 10.15, eerste lid, en 10.39, ook \
-                     voor zover het besluit kan worden aangemerkt als algemeen verbindend voorschrift als \
-                     bedoeld in artikel 8:3, eerste lid, van de Algemene wet bestuursrecht, maar met \
-                     uitzondering van een besluit op grond van de artikelen 8.70, eerste lid, en 10.15, eerste \
-                     lid, voor zover het betreft de luchthavens Lelystad, Rotterdam en Eindhoven." },
+    omschrijving := "de artikelen 8.4, 8.15, 8.25, tweede lid, 8.25b, 8.25c, 8.43, eerste lid, 8.64, eerste \
+                     lid, 8.70, eerste en zesde lid, 8.77, eerste lid, 8a.50a, 8a.54, 10.15, eerste lid, \
+                     10.27, eerste lid, voor zover het betreft de luchthaven Eindhoven en 10.39, ook voor \
+                     zover het besluit kan worden aangemerkt als algemeen verbindend voorschrift als bedoeld \
+                     in artikel 8:3, eerste lid, van de Algemene wet bestuursrecht."
+    ookVoorschriften := true },
   { regeling := "Wet maatschappelijke ondersteuning 2015", omschrijving := "artikel 2.6.8" },
   { regeling := "Wet milieubeheer"
     omschrijving := "met inbegrip van een besluit dat betrekking heeft op handhaving, doch met uitzondering van"
@@ -444,22 +441,22 @@ def bijlage2_art2 : List Bijlagevermelding := [
   { regeling := "Wet op de expertisecentra"
     onderdelen := [
       "a. titel IV: de afdelingen 2 en 7, een goedkeuring van rechtswege daaronder begrepen",
-      "b. de artikelen 118 en 168"] },
+      "b. de artikelen 118 en 169"] },
   { regeling := "Wet op het financieel toezicht", omschrijving := "de artikelen 6:1 en 6:2" },
   { regeling := "Wet op het hoger onderwijs en wetenschappelijk onderzoek"
-    omschrijving := "de artikelen 2.9, derde lid, 5.8, eerste lid, 5.9, eerste en tweede lid, 5.16, eerste en \
-                     derde lid, 5.17, 5.18, 5.19, eerste, tweede en derde lid, 5.20, eerste lid, 5.26, eerste \
-                     lid, 5.27, eerste en tweede lid, 5.29, eerste lid, 6.5, 7.64, eerste lid, en 15.1, eerste \
-                     lid" },
+    omschrijving := "de artikelen 2.9, derde lid, 5.8, eerste lid, 5.9, eerste en tweede lid, 5.16, eerste \
+                     en derde lid, 5.17, 5.18, 5.19, eerste, tweede en derde lid, 5.20, eerste lid, 5.26, \
+                     eerste lid, 5.27, eerste en tweede lid, 5.29, eerste lid, 6.5, 6.10, 7.64, eerste lid, \
+                     en 15.1, eerste lid" },
   { regeling := "Wet op het primair onderwijs"
     onderdelen := [
       "a. artikel 22, vijfde lid",
       "b. titel IV: de afdelingen 2 en 8, een goedkeuring van rechtswege daaronder begrepen",
-      "c. de artikelen 120 en 189",
+      "c. de artikelen 120 en 190",
       "d. artikel 193, tweede lid, tweede volzin, voor zover het betreft een besluit op grond van bepalingen \
        die bij de algemene maatregel van bestuur ingevolge artikel 193, tweede lid, tweede volzin, van \
-       overeenkomstige toepassing zijn verklaard, alsmede een besluit op grond van bepalingen van de algemene \
-       maatregel van bestuur die daarmee overeenkomen"] },
+       overeenkomstige toepassing zijn verklaard, alsmede een besluit op grond van bepalingen van de \
+       algemene maatregel van bestuur die daarmee overeenkomen"] },
   { regeling := "Wet structuur uitvoeringsorganisatie werk en inkomen", omschrijving := "artikel 9, vijfde lid" },
   { regeling := "Wet tijdelijke tolheffing Blankenburgverbinding en ViA15", omschrijving := "artikel 2, eerste lid" },
   { regeling := "Wet toelating zorginstellingen" },
@@ -530,20 +527,14 @@ def bijlage2_art4 : List Bijlagevermelding := [
       "f. artikel 266, voor zover het betreft: 1. een besluit tot weigering, wijziging of intrekking van de \
        ontheffing 2. een besluit tot verlening van de ontheffing voor zover daaraan voorschriften zijn \
        verbonden dan wel daarbij beperkingen zijn opgelegd"] },
-  { regeling := "Elektriciteitswet 1998"
-    omschrijving := "met inbegrip van een besluit van de Autoriteit Consument en Markt, genomen op grond van \
-                     de artikelen 36, 37, 41, 41c, 55, 56, tweede lid, en 57, derde en vierde lid, dat kan \
-                     worden aangemerkt als algemeen verbindend voorschrift als bedoeld in artikel 8:3, eerste \
-                     lid, van de Algemene wet bestuursrecht en met uitzondering van een besluit op grond van \
-                     de artikelen 9b, vierde lid, 9c, derde lid, 9d, tweede en derde lid, 9e, vijfde lid, 9f, \
-                     zesde lid, 20a, derde lid, 20b, derde lid, 20c, tweede en derde lid, 77h en 77i" },
-  { regeling := "Gaswet"
-    omschrijving := "met inbegrip van een besluit van de Autoriteit Consument en Markt, genomen op grond van \
-                     de artikelen 12f, 12g, 23, 24, tweede lid, 25, derde en vierde lid, 81, 81c en 82, dat \
-                     kan worden aangemerkt als algemeen verbindend voorschrift als bedoeld in artikel 8:3, \
-                     eerste lid, van de Algemene wet bestuursrecht en met uitzondering van een besluit op \
-                     grond van de artikelen 16, 39b, derde lid, 39c, derde lid, 39d, tweede en derde lid, 60ac \
-                     en 60ad" },
+  { regeling := "Energiewet"
+    omschrijving := "met inbegrip van een besluit van de Autoriteit Consument en Markt genomen op grond van \
+                     artikel 3.37, 3.106, tweede lid, 3.108, 3.109, 3.110, 3.112 en 3.121, voor zover het \
+                     besluit kan worden aangemerkt als een algemeen verbindend voorschrift als bedoeld in \
+                     artikel 8.3, eerste lid, van de Algemene wet bestuursrecht, en met uitzondering van een \
+                     besluit op grond van de artikelen 3.33, tweede lid, onderdeel e, 5.19, 5.21, 6.1, derde \
+                     lid, en 6.2, tweede lid"
+    ookVoorschriften := true },
   { regeling := "Gemeentewet"
     omschrijving := "artikel 125, voor zover het betreft een besluit dat betrekking heeft op de handhaving van \
                      het bepaalde bij of krachtens de Winkeltijdenwet" },
@@ -551,6 +542,9 @@ def bijlage2_art4 : List Bijlagevermelding := [
   { regeling := "Implementatiewet registratie uiteindelijk belanghebbenden van trusts en soortgelijke \
                  juridische constructies"
     omschrijving := "met uitzondering van de artikelen 22 en 23" },
+  { regeling := "Instellingswet Autoriteit Consument en Markt"
+    omschrijving := "artikel 12w, voor zover het betreft de openbaarmaking van een besluit waartegen beroep \
+                     kan worden ingesteld bij het College van Beroep voor het bedrijfsleven" },
   { regeling := "Kaderwet EZK- en LNV-subsidies" },
   { regeling := "Landbouwkwaliteitswet" },
   { regeling := "Landbouwwet", omschrijving := "de artikelen 13, 15, 17 tot en met 22 en 26" },
@@ -564,6 +558,7 @@ def bijlage2_art4 : List Bijlagevermelding := [
   { regeling := "Postwet 2009", omschrijving := "hoofdstuk 3A en artikel 58" },
   { regeling := "Prijzennoodwet" },
   { regeling := "Prijzenwet" },
+  { regeling := "Rijkswet nationaliteit zeeschepen" },
   { regeling := "Scheepvaartverkeerswet"
     omschrijving := "de artikelen 14a, tweede lid, eerste volzin, en 15ba, eerste lid" },
   { regeling := "Spoorwegwet"
@@ -607,6 +602,11 @@ def bijlage2_art4 : List Bijlagevermelding := [
                  nr. 806/2014 en (EU) 2015/2365, en de Richtlijnen 2002/47/EG, 2004/25/EG, 2007/36/EG, \
                  2014/59/EU en (EU) 2017/1132 (PbEU 2021, L 22)"
     omschrijving := "de artikelen 21 tot en met 58" },
+  { regeling := "Verordening (EU) 2022/2065 van het Europees Parlement en de Raad van 19 oktober 2022 \
+                 betreffende een eengemaakte markt voor digitale diensten en tot wijziging van Richtlijn \
+                 2000/31/EG (digitaledienstenverordening) (PbEU 2022, L 277)"
+    omschrijving := "de artikelen 21, derde en zevende lid, 22, tweede, zesde en zevende lid, 40, achtste en \
+                     tiende lid" },
   { regeling := "Waarborgwet 2019", omschrijving := "met uitzondering van artikel 38" },
   { regeling := "Warmtewet"
     omschrijving := "met inbegrip van een op grond van artikel 5, eerste lid, genomen besluit tot vaststelling \
@@ -627,11 +627,10 @@ def bijlage2_art4 : List Bijlagevermelding := [
     omschrijving := "met uitzondering van de artikelen 21 en 22" },
   { regeling := "Wet inkomstenbelasting 2001"
     onderdelen := [
-      "a. de artikelen 3.37, eerste lid, en 3.42, eerste lid, voor zover het betreft een besluit van Onze \
-       Minister van Economische Zaken en Klimaat, en",
-      "b. artikel 3.52a, eerste, tweede en elfde lid, voor zover het betreft een besluit van Onze Minister van \
-       Economische Zaken en Klimaat, met uitzondering van een boetebesluit als bedoeld in het elfde lid en een \
-       daarmee samenhangende correctie-RDA-beschikking als bedoeld in het tweede lid"] },
+      "a. de artikelen 3.31, eerste lid, en 3.42a, eerste lid, voor zover het betreft een besluit van Onze \
+       Minister van Infrastructuur en Waterstaat",
+      "b. de artikelen 3.37, eerste lid, en 3.42, eerste lid, voor zover het betreft een besluit van Onze \
+       Minister van Economische Zaken en Klimaat"] },
   { regeling := "Wet langdurige zorg", omschrijving := "artikel 11.4.1 en artikel 11.4.2" },
   { regeling := "Wet luchtvaart"
     omschrijving := "de artikelen 8.25ea, vierde lid, 8.25f, tweede, vierde en vijfde lid, 8.25g, eerste lid, \
@@ -640,20 +639,20 @@ def bijlage2_art4 : List Bijlagevermelding := [
     omschrijving := "met uitzondering van beschikkingen van de Nederlandse Zorgautoriteit als bedoeld in \
                      paragraaf 4 van hoofdstuk 6" },
   { regeling := "Wet medewerking verdedigingsvoorbereiding" },
-  { regeling := "Wet nationaliteit zeeschepen in rompbevrachting" },
   { regeling := "Wet op de architectentitel"
     omschrijving := "met inbegrip van een besluit inzake een aanwijzing als bedoeld in de artikelen 9, eerste \
                      lid, onderdeel j, 10, eerste lid, onderdeel f, 11, eerste lid, onderdeel f, en 12, eerste \
                      lid, onderdeel f, dat kan worden aangemerkt als algemeen verbindend voorschrift als \
                      bedoeld in artikel 8:3, eerste lid, van de Algemene wet bestuursrecht, tenzij het betreft \
                      een besluit als bedoeld in artikel 8:4, derde lid, onderdeel b, van de Algemene wet \
-                     bestuursrecht" },
+                     bestuursrecht"
+    ookVoorschriften := true },
   { regeling := "Wet op het accountantsberoep" },
   { regeling := "Wet op het financieel toezicht"
     onderdelen := [
       "a. artikel 1:26, eerste en tweede lid, de afdelingen 3A.1.3, 3A.1.4, 3A.1.5, 3A.2.3 en 3A.2.4 en de \
        artikelen 5:77, eerste lid, en 5:81, derde lid",
-      "b. een besluit terzake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
+      "b. een besluit ter zake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
        uitzondering van een besluit tot het opleggen van een bestuurlijke boete als bedoeld in artikel 1:80"] },
   { regeling := "Wet personenvervoer 2000"
     omschrijving := "met uitzondering van de artikelen 56, eerste lid, 59, eerste lid, 94, eerste lid, en 96, \
@@ -661,11 +660,6 @@ def bijlage2_art4 : List Bijlagevermelding := [
   { regeling := "Wet terugvordering staatssteun", omschrijving := "artikel 3" },
   { regeling := "Wet uitvoering Internationaal Energieprogramma" },
   { regeling := "Wet verbod pelsdierhouderij" },
-  { regeling := "Wet van 22 juni 1994 tot wijziging van het Burgerlijk Wetboek, het Wetboek van Burgerlijke \
-                 Rechtsvordering, het Wetboek van Koophandel en de Wet nationaliteit zeeschepen in \
-                 rompbevrachting (wijziging voorwaarden nationaliteitsverlening en registratie zeeschepen) \
-                 (Stb. 1994, 507)"
-    omschrijving := "een verklaring als bedoeld in artikel V, eerste lid" },
   { regeling := "Wet vermindering afdracht loonbelasting en premie voor de volksverzekeringen"
     omschrijving := "een besluit genomen door een van de in artikel 30, eerste lid, genoemde bestuursorganen, \
                      tenzij toepassing of mede toepassing is gegeven aan artikel 26" },
@@ -676,7 +670,6 @@ def bijlage2_art4 : List Bijlagevermelding := [
                      betrekking heeft op het niet in Nederland aanhouden van een wettelijke voorraad" },
   { regeling := "Wet wegvervoer goederen" },
   { regeling := "Wet windenergie op zee", omschrijving := "artikelen 15, vierde lid, 16, 17, 21, tweede lid, en 25" },
-  { regeling := "Wetboek van Koophandel", omschrijving := "artikel 311a" },
   { regeling := "Winkeltijdenwet" },
   { regeling := "Zaaizaad- en plantgoedwet 2005" },
   { regeling := "Zorgverzekeringswet", omschrijving := "artikel 122a" }]
@@ -700,6 +693,7 @@ def bijlage2_art6 : List Bijlagevermelding := [
   { regeling := "de reglementen van de Stichting Maror-gelden Overheid, de Stichting Joods Humanitair Fonds, \
                  de Stichting Rechtsherstel Sinti en Roma en de Stichting Het Gebaar" },
   { regeling := "Samenloopregeling Indonesische pensioenen 1960" },
+  { regeling := "Tijdelijke wet inframarginale elektriciteitsheffing", omschrijving := "paragraaf 4.2" },
   { regeling := "Toeslagregeling pensioenen Suriname en Nederlandse Antillen" },
   { regeling := "Toeslagwet Indonesische pensioenen 1956" },
   { regeling := "Uitkeringswet gewezen militairen" },
@@ -725,11 +719,12 @@ def bijlage2_art6 : List Bijlagevermelding := [
                      rechterlijke organisatie" },
   { regeling := "Wet financiële voorzieningen privatisering ABP" },
   { regeling := "Wet milieubeheer"
-    omschrijving := "de artikelen 18.16a, eerste, tweede of vijfde lid, 18.16b, eerste lid, 18.16c, eerste \
-                     lid, en 18.16s, eerste lid" },
+    omschrijving := "de artikelen 18.16a, eerste, tweede of vijfde lid, 18.16b, eerste lid, 18.16c en \
+                     18.16s, eerste lid" },
   { regeling := "Wet op de inlichtingen- en veiligheidsdiensten 2017", omschrijving := "hoofdstuk 5" },
   { regeling := "Wet pensioenvoorzieningen K.N.I.L." },
   { regeling := "Wet rechtspositionele voorzieningen rampbestrijders" },
+  { regeling := "Wet toezicht geschillenbeslechting collectieve beheersorganisaties auteurs- en naburige rechten" },
   { regeling := "Wet van 16 juli 2001 tot het stellen van nadere regels in verband met de introductie van een \
                  toeslagregeling ter compensatie van het gemis aan overhevelingstoeslag per 1 januari 2001 ten \
                  aanzien van de Toeslagwet Indonesische pensioenen 1956 en enkele andere overzeese \
@@ -748,15 +743,23 @@ def bijlage2_art7 : List Bijlagevermelding := [
     onderdelen := [
       "a. Boek 2: de artikelen 63d, tweede lid, 156 en 266",
       "b. Boek 8: titel 6, afdeling 5"] },
+  { regeling := "Cyberbeveiligingswet"
+    omschrijving := "voor zover het een besluit betreft dat betrekking heeft op een essentiële entiteit of \
+                     belangrijke entiteit in de sector energie, bankwezen, infrastructuur voor de financiële \
+                     markt, digitale infrastructuur, beheer van ICT-diensten (business-to-business), post- \
+                     en koeriersdiensten of productie, verwerking en distributie van levensmiddelen, of de \
+                     subsector spoor of vervaardiging van medische hulpmiddelen en medische hulpmiddelen \
+                     voor in-vitrodiagnostiek" },
   { regeling := "Drinkwaterwet"
     omschrijving := "artikel 50, derde lid, in samenhang met artikel 70a van de Mededingingswet" },
-  { regeling := "Elektriciteitswet 1998", omschrijving := "de artikelen 77h en 77i" },
-  { regeling := "Gaswet", omschrijving := "de artikelen 16, 60ac en 60ad" },
+  { regeling := "Energiewet", omschrijving := "de artikelen 3.33, tweede lid, onderdeel e, 5.19, en 5.21" },
   { regeling := "Handelsregisterwet 2007", omschrijving := "de artikelen 47a en 47b" },
   { regeling := "Implementatiewet registratie uiteindelijk belanghebbenden van trusts en soortgelijke \
                  juridische constructies"
     omschrijving := "de artikelen 22 en 23" },
-  { regeling := "Instellingswet Autoriteit Consument en Markt" },
+  { regeling := "Instellingswet Autoriteit Consument en Markt"
+    omschrijving := "met uitzondering van een besluit als bedoeld in artikel 12w waartegen beroep kan worden \
+                     ingesteld bij het College van Beroep voor het bedrijfsleven" },
   { regeling := "Invoerings- en aanpassingswet Pensioenwet" },
   { regeling := "Loodsenwet"
     omschrijving := "met uitzondering van de artikelen 21, derde lid, 27b, vierde lid, 27d, 27f, 27h en 27l" },
@@ -777,7 +780,14 @@ def bijlage2_art7 : List Bijlagevermelding := [
        regelgevingskader voor de elektronische communicatiesector 2002 2. de hoofdstukken 5a, 5c, 6a, 6b en 12 \
        3. hoofdstuk 15, met uitzondering van de artikelen 15.2, 15.2a en 15.4."] },
   { regeling := "Uitvoeringswet cyberbeveiligingsverordening" },
+  { regeling := "Uitvoeringswet datagovernanceverordening", omschrijving := "artikel 8" },
+  { regeling := "Uitvoeringswet dataverordening", omschrijving := "artikelen 2, 5, eerste lid, en 8, eerste lid" },
+  { regeling := "Uitvoeringswet digitaledienstenverordening", omschrijving := "paragraaf 2.2" },
+  { regeling := "Uitvoeringswet digitalemarktenverordening" },
   { regeling := "Uitvoeringswet EU-zeehavenverordening", omschrijving := "artikel 9, eerste lid" },
+  { regeling := "Verordening (EU) 2022/1925 van het Europees Parlement en de Raad van 14 september 2022 over \
+                 betwistbare en eerlijke markten in de digitale sector, en tot wijziging van Richtlijnen \
+                 (EU) 2019/1937 en (EU) 2020/1828 (digitalemarktenverordening) (PbEU 2022, L 265)" },
   { regeling := "Verordening (EU) nr. 806/2014 van het Europees parlement en de Raad van 15 juli 2014 tot \
                  vaststelling van eenvormige regels en een eenvormige procedure voor de afwikkeling van \
                  kredietinstellingen en bepaalde beleggingsondernemingen in het kader van een \
@@ -791,18 +801,14 @@ def bijlage2_art7 : List Bijlagevermelding := [
                  nr. 806/2014 en (EU) 2015/2365, en de Richtlijnen 2002/47/EG, 2004/25/EG, 2007/36/EG, \
                  2014/59/EU en (EU) 2017/1132 (PbEU 2021, L 22)"
     omschrijving := "met uitzondering van de artikelen 21 tot en met 58" },
+  { regeling := "Verordening (EU) nr. 2022/868 van het Europees Parlement en de Raad van 30 mei 2022 \
+                 betreffende Europese datagovernance en tot wijziging van Verordening (EU) nr. 2018/1724 \
+                 (Datagovernanceverordening) (PbEU 2022, L 152)"
+    omschrijving := "artikel 28" },
   { regeling := "Warenwet" },
   { regeling := "Warmtewet", omschrijving := "artikel 18" },
   { regeling := "Wet bekostiging financieel toezicht" },
   { regeling := "Wet bestrijding maritieme ongevallen" },
-  { regeling := "Wet bestrijding ongevallen Noordzee"
-    omschrijving := "voor zover het betreft een beschikking van Onze Minister, genomen op een verzoek om een \
-                     tegemoetkoming als bedoeld in artikel 13, eerste lid" },
-  { regeling := "Wet beveiliging netwerk- en informatiesystemen"
-    omschrijving := "voor zover het een besluit betreft dat betrekking heeft op een aanbieder van een \
-                     essentiële dienst in de sectoren energie, digitale infrastructuur, bankwezen, \
-                     infrastructuur voor de financiële markt, gezondheidszorg en spoor of op een \
-                     digitaledienstverlener" },
   { regeling := "Wet dieren", omschrijving := "artikel 8.7" },
   { regeling := "Wet financiële betrekkingen buitenland 1994" },
   { regeling := "Wet geneesmiddelenprijzen", omschrijving := "artikel 11" },
@@ -829,7 +835,7 @@ def bijlage2_art7 : List Bijlagevermelding := [
     onderdelen := [
       "a. de afdelingen 3A.1.3, 3A.1.4, 3A.1.5, 3A.2.3 en 3A.2.4",
       "b. de artikelen 5:77, eerste lid, en 5:81, derde lid",
-      "c. een besluit terzake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
+      "c. een besluit ter zake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
        uitzondering van een besluit tot het opleggen van een bestuurlijke boete als bedoeld in artikel 1:80",
       "d. de artikelen 6:1 en 6:2"] },
   { regeling := "Wet personenvervoer 2000"
@@ -837,15 +843,13 @@ def bijlage2_art7 : List Bijlagevermelding := [
   { regeling := "Wet privatisering APB"
     omschrijving := "voor zover het de overeenkomstige toepassing van de Wet verplichte deelneming in een \
                      bedrijfstakpensioenfonds 2000 betreft op grond van artikel 21, vierde lid" },
+  { regeling := "Wet publiek toezicht en handhaving verordening bevordering billijkheid en transparantie \
+                 voor zakelijke gebruikers van onlinetussenhandelsdiensten" },
   { regeling := "Wet schadefonds olietankschepen" },
   { regeling := "Wet ter voorkoming van witwassen en financieren van terrorisme" },
   { regeling := "Wet toezicht accountantsorganisaties" },
   { regeling := "Wet toezicht financiële verslaggeving" },
   { regeling := "Wet toezicht trustkantoren 2018" },
-  { regeling := "Wet van 12 juli 2012 tot wijziging van de Elektriciteitswet 1998 en van de Gaswet \
-                 (implementatie van richtlijnen en verordeningen op het gebied van elektriciteit en gas) (Stb. \
-                 2012, 334)"
-    omschrijving := "artikel XX" },
   { regeling := "Wet van 23 november 2006 tot wijziging van de Elektriciteitswet 1998 en van de Gaswet in \
                  verband met nadere regels omtrent een onafhankelijk netbeheer ( Stb. 2006, 614 )" },
   { regeling := "Wet veiligheidstoets investeringen, fusies en overnames" },
@@ -853,7 +857,12 @@ def bijlage2_art7 : List Bijlagevermelding := [
     omschrijving := "een besluit genomen door een van de in artikel 30, eerste lid, genoemde bestuursorganen, \
                      waarin toepassing of mede toepassing is gegeven aan artikel 26" },
   { regeling := "Wet verplichte beroepspensioenregeling" },
-  { regeling := "Wet verplichte deelneming in een bedrijfstakpensioenfonds 2000" }]
+  { regeling := "Wet verplichte deelneming in een bedrijfstakpensioenfonds 2000" },
+  { regeling := "Wet weerbaarheid kritieke entiteiten"
+    omschrijving := "voor zover het een besluit betreft dat betrekking heeft op een kritieke entiteit in de \
+                     sector energie, bankwezen, infrastructuur voor de financiële markt, digitale \
+                     infrastructuur of productie, verwerking en distributie van levensmiddelen, of de \
+                     subsector spoor" }]
 
 /-- Bijlage 2, art. 9: hoger beroep bij de Centrale Raad van Beroep. -/
 @[artikel "9"]
@@ -869,12 +878,6 @@ def bijlage2_art9 : List Bijlagevermelding := [
   { regeling := "Algemene Kinderbijslagwet" },
   { regeling := "Algemene nabestaandenwet" },
   { regeling := "Algemene Ouderdomswet" },
-  { regeling := "Besluit bovenwettelijke werkloosheidsregeling voor onderwijspersoneel primair onderwijs"
-    omschrijving := "voor zover het betreft een besluit van Onze Minister van Onderwijs, Cultuur en Wetenschap" },
-  { regeling := "Besluit Werkloosheid onderwijs- en onderzoekpersoneel"
-    omschrijving := "voor zover het betreft een besluit van Onze Minister van Onderwijs, Cultuur en Wetenschap" },
-  { regeling := "Besluit ziekte en arbeidsongeschiktheid voor onderwijspersoneel primair onderwijs"
-    omschrijving := "voor zover het betreft een besluit van Onze Minister van Onderwijs, Cultuur en Wetenschap" },
   { regeling := "Burgerlijk Wetboek", omschrijving := "Boek 7, artikel 673e" },
   { regeling := "Kaderwet SZW-subsidies"
     omschrijving := "voor zover het betreft een algemene maatregel van bestuur of een ministeriële regeling op \
@@ -920,8 +923,8 @@ def bijlage2_art9 : List Bijlagevermelding := [
   { regeling := "Wet werk en inkomen naar arbeidsvermogen" },
   { regeling := "Ziektewet" },
   { regeling := "Zorgverzekeringswet"
-    omschrijving := "de artikelen 9b, 9c, 18f, 18g, 69 en 70, behalve voor zover op grond van artikel 18f, \
-                     eerste lid, in samenhang met artikel 18d of 18e, een besluit is genomen over de \
+    omschrijving := "de artikelen 9b, 9c, 18f, 18g, 68b, 69 en 70, behalve voor zover op grond van artikel \
+                     18f, eerste lid, in samenhang met artikel 18d of 18e, een besluit is genomen over de \
                      verschuldigdheid van de bestuursrechtelijke premie of de hoogte daarvan" }]
 
 /-- Bijlage 2, art. 10: eveneens hoger beroep bij de Centrale Raad van Beroep. -/
@@ -954,10 +957,6 @@ def bijlage2_art10 : List Bijlagevermelding := [
   { regeling := "Uitkeringswet tegemoetkoming twee tot vijfjarige diensttijd veteranen" },
   { regeling := "Wet allocatie arbeidskrachten door intermediairs"
     omschrijving := "met uitzondering van artikel 15b en hoofdstuk 5" },
-  { regeling := "Wet educatie en beroepsonderwijs"
-    omschrijving := "voor zover het betreft een algemene maatregel van bestuur als bedoeld in de artikelen \
-                     4.1.2 en 4.3.2, voor zover het besluiten van Onze Minister van Onderwijs, Cultuur en \
-                     Wetenschap betreft" },
   { regeling := "Wet financiële voorzieningen privatisering ABP" },
   { regeling := "Wet hersteloperatie toeslagen"
     omschrijving := "Artikel 3.10 voor zover kwijtschelding ziet op vorderingen die verband houden met de \
@@ -967,20 +966,6 @@ def bijlage2_art10 : List Bijlagevermelding := [
                      ondersteuning 2015" },
   { regeling := "Wet maatschappelijke ondersteuning 2015"
     omschrijving := "met uitzondering van de artikelen 2.6.8 en 3a.1.1" },
-  { regeling := "Wet op de expertisecentra"
-    omschrijving := "voor zover het betreft een algemene maatregel van bestuur als bedoeld in de artikelen 33, \
-                     tweede lid, en 55, voor zover het besluiten van Onze Minister van Onderwijs, Cultuur en \
-                     Wetenschap betreft" },
-  { regeling := "Wet op de Nederlandse organisatie voor Wetenschappelijk Onderzoek"
-    omschrijving := "voor zover het betreft een algemene maatregel van bestuur als bedoeld in artikel 14, voor \
-                     zover het besluiten van Onze Minister van Onderwijs, Cultuur en Wetenschap betreft" },
-  { regeling := "Wet op het hoger onderwijs en wetenschappelijk onderzoek"
-    omschrijving := "voor zover het betreft een algemene maatregel van bestuur als bedoeld in artikel 4.5, \
-                     voor zover het besluiten van Onze Minister van Onderwijs, Cultuur en Wetenschap betreft" },
-  { regeling := "Wet op het primair onderwijs"
-    omschrijving := "voor zover het betreft een algemene maatregel van bestuur als bedoeld in de artikelen 33, \
-                     tweede lid, en 52, voor zover het besluiten van Onze Minister van Onderwijs, Cultuur en \
-                     Wetenschap betreft" },
   { regeling := "Wet pensioenvoorzieningen K.N.I.L." },
   { regeling := "Wet privatisering ABP" },
   { regeling := "Wet rechtspositionele voorzieningen rampbestrijders" },
@@ -995,10 +980,7 @@ def bijlage2_art10 : List Bijlagevermelding := [
                  aanzien van de Toeslagwet Indonesische pensioenen 1956 en enkele andere overzeese \
                  pensioenwetten alsmede het actualiseren van die wetten in verband met de inwerkingtreding van \
                  de Algemene nabestaandenwet (Stb. 2001, 377)" },
-  { regeling := "Wet verevening pensioenrechten bij scheiding" },
-  { regeling := "Wet voortgezet onderwijs 2020"
-    omschrijving := "voor zover het betreft een algemene maatregel van bestuur als bedoeld in artikel 7.34, \
-                     voor zover het besluiten van Onze Minister van Onderwijs, Cultuur en Wetenschap betreft" }]
+  { regeling := "Wet verevening pensioenrechten bij scheiding" }]
 
 /-- Bijlage 2, art. 11: hoger beroep bij het College van Beroep voor het bedrijfsleven. -/
 @[artikel "11"]
@@ -1012,15 +994,22 @@ def bijlage2_art11 : List Bijlagevermelding := [
                      zodanig besluit" },
   { regeling := "Bankwet 1998", omschrijving := "artikel 9c, eerste en tweede lid" },
   { regeling := "Burgerlijk Wetboek", omschrijving := "de artikelen 63d, tweede lid, 156 en 266 van Boek 2" },
+  { regeling := "Cyberbeveiligingswet"
+    omschrijving := "voor zover het een besluit betreft dat betrekking heeft op een essentiële entiteit of \
+                     belangrijke entiteit in de sector energie, bankwezen, infrastructuur voor de financiële \
+                     markt, digitale infrastructuur, beheer van ICT-diensten (business-to-business), post- \
+                     en koeriersdiensten of productie, verwerking en distributie van levensmiddelen, of de \
+                     subsector spoor" },
   { regeling := "Drinkwaterwet"
     omschrijving := "artikel 50, derde lid, in samenhang met artikel 70a van de Mededingingswet" },
-  { regeling := "Elektriciteitswet 1998", omschrijving := "de artikelen 77h en 77i" },
-  { regeling := "Gaswet", omschrijving := "de artikelen 16, 60ac en 60ad" },
+  { regeling := "Energiewet", omschrijving := "de artikelen 3.33, tweede lid, onderdeel e, 5.19, en 5.21" },
   { regeling := "Handelsregisterwet 2007", omschrijving := "de artikelen 47a en 47b" },
   { regeling := "Implementatiewet registratie uiteindelijk belanghebbenden van trusts en soortgelijke \
                  juridische constructies"
     omschrijving := "de artikelen 22 en 23" },
-  { regeling := "Instellingswet Autoriteit Consument en Markt" },
+  { regeling := "Instellingswet Autoriteit Consument en Markt"
+    omschrijving := "met uitzondering van een besluit als bedoeld in artikel 12w waartegen beroep kan worden \
+                     ingesteld bij het College van Beroep voor het bedrijfsleven" },
   { regeling := "Invoerings- en aanpassingswet Pensioenwet" },
   { regeling := "Loodsenwet"
     omschrijving := "met uitzondering van de artikelen 21, derde lid, 27b, vierde lid, 27d, 27f, 27h en 27l" },
@@ -1045,7 +1034,14 @@ def bijlage2_art11 : List Bijlagevermelding := [
        regelgevingskader voor de elektronische communicatiesector 2002 2. de hoofdstukken 5a, 5c, 6a, 6b en 12 \
        3. hoofdstuk 15, met uitzondering van de artikelen 15.2, 15.2a en 15.4."] },
   { regeling := "Uitvoeringswet cyberbeveiligingsverordening" },
+  { regeling := "Uitvoeringswet datagovernanceverordening", omschrijving := "artikel 8" },
+  { regeling := "Uitvoeringswet dataverordening", omschrijving := "artikelen 2, 5, eerste lid, en 8, eerste lid" },
+  { regeling := "Uitvoeringswet digitaledienstenverordening", omschrijving := "paragraaf 2.2" },
+  { regeling := "Uitvoeringswet digitalemarktenverordening" },
   { regeling := "Uitvoeringswet EU-zeehavenverordening", omschrijving := "artikel 9, eerste lid" },
+  { regeling := "Verordening (EU) 2022/1925 van het Europees Parlement en de Raad van 14 september 2022 over \
+                 betwistbare en eerlijke markten in de digitale sector, en tot wijziging van Richtlijnen \
+                 (EU) 2019/1937 en (EU) 2020/1828 (digitalemarktenverordening) (PbEU 2022, L 265)" },
   { regeling := "Verordening (EU) nr. 806/2014 van het Europees parlement en de Raad van 15 juli 2014 tot \
                  vaststelling van eenvormige regels en een eenvormige procedure voor de afwikkeling van \
                  kredietinstellingen en bepaalde beleggingsondernemingen in het kader van een \
@@ -1059,6 +1055,10 @@ def bijlage2_art11 : List Bijlagevermelding := [
                  nr. 806/2014 en (EU) 2015/2365, en de Richtlijnen 2002/47/EG, 2004/25/EG, 2007/36/EG, \
                  2014/59/EU en (EU) 2017/1132 (PbEU 2021, L 22)"
     omschrijving := "met uitzondering van de artikelen de artikelen 21 tot en met 58" },
+  { regeling := "Verordening (EU) nr. 2022/868 van het Europees Parlement en de Raad van 30 mei 2022 \
+                 betreffende Europese datagovernance en tot wijziging van Verordening (EU) nr. 2018/1724 \
+                 (Datagovernanceverordening) (PbEU 2022, L 152)"
+    omschrijving := "artikel 28" },
   { regeling := "Waarborgwet 2019", omschrijving := "artikel 38" },
   { regeling := "Warenwet" },
   { regeling := "Warmtewet", omschrijving := "artikel 18" },
@@ -1069,10 +1069,6 @@ def bijlage2_art11 : List Bijlagevermelding := [
     omschrijving := "voor zover de boete is opgelegd ter zake van het niet voldoen aan een bijzondere \
                      meldingsplicht die is verbonden aan een krachtens de Kaderwet EZK- en LNV-subsidies \
                      verstrekte subsidie" },
-  { regeling := "Wet beveiliging netwerk- en informatiesystemen"
-    omschrijving := "voor zover het een besluit betreft dat betrekking heeft op een aanbieder van een \
-                     essentiële dienst in de sectoren energie, digitale infrastructuur, bankwezen, \
-                     infrastructuur voor de financiële markt en spoor of op een digitaledienstverlener" },
   { regeling := "Wet dieren", omschrijving := "artikel 8.7" },
   { regeling := "Wet financiële betrekkingen buitenland 1994" },
   { regeling := "Wet geneesmiddelenprijzen", omschrijving := "artikel 11" },
@@ -1099,7 +1095,7 @@ def bijlage2_art11 : List Bijlagevermelding := [
     onderdelen := [
       "a. de afdelingen 3A.1.3, 3A.1.4, 3A.1.5, 3A.2.3 en 3A.2.4",
       "b. de artikelen 5:77, eerste lid, en 5:81, derde lid",
-      "c. een besluit terzake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
+      "c. een besluit ter zake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
        uitzondering van een besluit tot het opleggen van een bestuurlijke boete als bedoeld in artikel 1:80",
       "d. de artikelen 6:1 en 6:2"] },
   { regeling := "Wet op het notarisambt"
@@ -1110,15 +1106,13 @@ def bijlage2_art11 : List Bijlagevermelding := [
   { regeling := "Wet privatisering APB"
     omschrijving := "voor zover het de overeenkomstige toepassing van de Wet verplichte deelneming in een \
                      bedrijfstakpensioenfonds 2000 betreft op grond van artikel 21, vierde lid" },
+  { regeling := "Wet publiek toezicht en handhaving verordening bevordering billijkheid en transparantie \
+                 voor zakelijke gebruikers van onlinetussenhandelsdiensten" },
   { regeling := "Wet schadefonds olietankschepen" },
   { regeling := "Wet ter voorkoming van witwassen en financieren van terrorisme" },
   { regeling := "Wet toezicht accountantsorganisaties" },
   { regeling := "Wet toezicht financiële verslaggeving" },
   { regeling := "Wet toezicht trustkantoren 2018" },
-  { regeling := "Wet van 12 juli 2012 tot wijziging van de Elektriciteitswet 1998 en van de Gaswet \
-                 (implementatie van richtlijnen en verordeningen op het gebied van elektriciteit en gas) (Stb. \
-                 2012, 334)"
-    omschrijving := "artikel XX" },
   { regeling := "Wet van 23 november 2006 tot wijziging van de Elektriciteitswet 1998 en van de Gaswet in \
                  verband met nadere regels omtrent een onafhankelijk netbeheer ( Stb. 2006, 614 )" },
   { regeling := "Wet veiligheidstoets investeringen, fusies en overnames" },
@@ -1126,7 +1120,12 @@ def bijlage2_art11 : List Bijlagevermelding := [
     omschrijving := "een besluit genomen door een van de in artikel 30, eerste lid, genoemde bestuursorganen, \
                      waarin toepassing of mede toepassing is gegeven aan artikel 26" },
   { regeling := "Wet verplichte beroepspensioenregeling" },
-  { regeling := "Wet verplichte deelneming in een bedrijfstakpensioenfonds 2000" }]
+  { regeling := "Wet verplichte deelneming in een bedrijfstakpensioenfonds 2000" },
+  { regeling := "Wet weerbaarheid kritieke entiteiten"
+    omschrijving := "voor zover het een besluit betreft dat betrekking heeft op een kritieke entiteit in de \
+                     sector energie, bankwezen, infrastructuur voor de financiële markt, digitale \
+                     infrastructuur of productie, verwerking en distributie van levensmiddelen, of de \
+                     subsector spoor" }]
 
 /-- Bijlage 2, art. 12: hoger beroep bij een gerechtshof. -/
 @[artikel "12"]

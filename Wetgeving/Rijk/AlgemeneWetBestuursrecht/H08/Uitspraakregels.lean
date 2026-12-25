@@ -6,9 +6,9 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Vooronderzoek
 /-!
 # Awb, afdeling 8.2.6: uitspraak
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:66–8:69a, 8:71–8:72a en 8:75–8:80. Art.
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:66–8:69a, 8:71–8:72a en 8:75–8:80. Art.
 8:73 en 8:73a zijn vervallen; art. 8:70, 8:74 en de eerste zin van 8:75 staan in `Uitspraak.lean`.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

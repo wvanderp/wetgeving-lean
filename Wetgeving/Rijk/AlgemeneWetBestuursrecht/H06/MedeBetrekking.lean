@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb: een procedure die ook over een ander besluit gaat
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Vijf artikelen gebruiken dezelfde constructie: art. 4:19 (dwangsom bij niet tijdig beslissen), 4:125 (bijkomende
 beschikkingen over een geldschuld), 5:31c (toepassing en kosten van bestuursdwang), 5:39 (invordering van een dwangsom)

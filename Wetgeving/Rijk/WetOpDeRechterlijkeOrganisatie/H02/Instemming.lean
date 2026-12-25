@@ -182,6 +182,7 @@ theorem art106_verwijzing : art106_uitsluitingInWet ≠ art106_uitsluitingBedoel
 /-- Art. 93 lid 6: "artikel 8:2, onderdelen a en b" Awb, over een aanwijzing van de minister aan de Raad. Zo'n uitsluiting voor algemeen verbindende voorschriften en
 beleidsregels staat nu in art. 8:3 lid 1 onder a en b; art. 8:2 heeft die onderdelen nog wel, maar gaat over ambtenaren en hun nabestaanden. -/
 @[artikel "93" 6]
-def art93_lid6_geenBeroep : Bool := Awb.Beroepsuitsluiting.regel.geenBeroep
+def art93_lid6_geenBeroep : Bool :=
+  Awb.Beroepsuitsluiting.voorschrift.geenBeroep && Awb.Beroepsuitsluiting.beleidsregel.geenBeroep
 
 end Wetgeving.WetOpDeRechterlijkeOrganisatie

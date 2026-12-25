@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H09.Ombudsman
 import Wetgeving.Rijk.Gemeentewet.H04a.Rekenkamer
 
 /-!
@@ -22,6 +23,17 @@ inductive Klachtinstantie where
 
 vereist AlgemeneWetBestuursrecht art "9:18" lid 1 voor Klachtinstantie omdat "verzoekschriften over een gedraging"
 vereist WetNationaleOmbudsman art "1a" voor Klachtinstantie omdat "de Nationale ombudsman is bevoegd als er geen eigen ombudsman is"
+
+/-- Welke ombudsman van art. 9:17 Awb dit is. Een commissie telt daar ook als ombudsman. -/
+@[artikel "81p" 1]
+def Klachtinstantie.volgensAwb : Klachtinstantie → Awb.Ombudsman
+  | .nationaleOmbudsman => .nationaal
+  | _ => .decentraal
+
+/-- Alleen zonder eigen voorziening valt de gemeente onder de Nationale ombudsman. Een gemeentelijke of gezamenlijke commissie is
+voor titel 9.2 Awb gewoon een ombudsman. -/
+theorem Klachtinstantie.alleenZonderEigenNationaal (k : Klachtinstantie) :
+    k.volgensAwb = .nationaal ↔ k = .nationaleOmbudsman := by cases k <;> decide
 
 /-- Een besluit om een ombudsman in te stellen of de instelling te beëindigen (art. 81p lid 2 en 3). -/
 @[artikel "81p" 2, artikel "81p" 3]

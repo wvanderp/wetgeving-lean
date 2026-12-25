@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.MedeBetrekking
 /-!
 # Awb, afdeling 4.4.4 en 4.4.5 (art. 4:112–4:125): aanmaning, dwangbevel, bezwaar en beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -36,14 +36,14 @@ def Aanmaning.inOrde (laatsteBetaaldag : Dag) (uitstel : List Uitstel) (a : Aanm
   decide (laatsteBetaaldag < a.toegezonden) && art4_94_lid2_magInvorderen uitstel a.toegezonden && a.schriftelijk &&
     a.gevolgenVermeld
 
-/-- Art. 4:113 lid 1: de vergoeding voor de aanmaning, in euro: € 8 onder de grens en € 19 vanaf de grens. De wettekst
+/-- Art. 4:113 lid 1: de vergoeding voor de aanmaning, in euro: € 9 onder de grens en € 20 vanaf de grens. De wettekst
 noemt € 454. Bij de tekst staat een redactionele noot dat het bedrag per 1 januari 2015 € 500 is; wie daarvan uitgaat,
 geeft `grens := 500` mee. -/
 @[artikel "4:113" 1]
-def art4_113_lid1_vergoeding (schuld : Nat) (grens : Nat := 454) : Nat := if schuld < grens then 8 else 19
+def art4_113_lid1_vergoeding (schuld : Nat) (grens : Nat := 454) : Nat := if schuld < grens then 9 else 20
 
-example : art4_113_lid1_vergoeding 453 = 8 ∧ art4_113_lid1_vergoeding 454 = 19 ∧
-    art4_113_lid1_vergoeding 454 500 = 8 := by
+example : art4_113_lid1_vergoeding 453 = 9 ∧ art4_113_lid1_vergoeding 454 = 20 ∧
+    art4_113_lid1_vergoeding 454 500 = 9 := by
   decide
 
 /-- Art. 4:113: wat het bestuursorgaan voor de aanmaning in rekening kan brengen: alleen wat zij vermeldt, en nooit meer
@@ -51,6 +51,18 @@ dan lid 1 toelaat. -/
 @[artikel "4:113" 1, artikel "4:113" 2]
 def Aanmaning.verschuldigdeVergoeding (schuld : Nat) (a : Aanmaning) : Nat :=
   min (a.vergoedingVermeld.getD 0) (art4_113_lid1_vergoeding schuld)
+
+/-- Een aanmaning die geen vergoeding noemt, kost niets, en meer dan € 20 kost zij nooit. -/
+theorem Aanmaning.vergoedingBegrensd (schuld : Nat) (a : Aanmaning) :
+    a.verschuldigdeVergoeding schuld ≤ 20 ∧ (a.vergoedingVermeld = none → a.verschuldigdeVergoeding schuld = 0) := by
+  constructor
+  · refine Nat.le_trans (Nat.min_le_right _ _) ?_
+    unfold art4_113_lid1_vergoeding; split <;> omega
+  · intro h; simp [verschuldigdeVergoeding, h]
+
+/-- Uitstel van betaling houdt ook de aanmaning tegen (art. 4:94 lid 2 en 4:112). -/
+theorem Aanmaning.nietTijdensUitstel (l : Dag) (u : List Uitstel) (a : Aanmaning)
+    (h : art4_94_lid2_magInvorderen u a.toegezonden = false) : a.inOrde l u = false := by simp [inOrde, h]
 
 /-! ## Paragraaf 4.4.4.2: invordering bij dwangbevel -/
 

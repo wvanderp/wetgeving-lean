@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb, bijlagen: een besluit opzoeken in een lijst van regelingen
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De drie bijlagen zijn lijsten van besluiten, geordend naar de regeling waarop zij berusten. Bij veel regelingen staan
 voorwaarden in gewone taal ("voor zover het betreft …"). Die zijn hier letterlijk opgenomen maar niet uitgerekend: of
@@ -20,6 +20,8 @@ structure Bijlagevermelding where
   /-- De artikelen of voorwaarden. Leeg als de hele regeling is genoemd. -/
   omschrijving : String := ""
   onderdelen : List String := []
+  /-- De vermelding zegt uitdrukkelijk dat zij ook geldt voor een besluit dat een algemeen verbindend voorschrift is. -/
+  ookVoorschriften : Bool := false
   deriving DecidableEq, Repr
 
 /-- De regeling is zonder beperking genoemd. -/

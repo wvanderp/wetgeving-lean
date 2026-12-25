@@ -145,6 +145,7 @@ import Wetgeving.Rijk.WetBeedigingMinistersKamerleden.Regeling
 import Wetgeving.Rijk.WetBeschermingBedrijfsgeheimen.Regeling
 import Wetgeving.Rijk.WetBibob.Regeling
 import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.Regeling
+import Wetgeving.Rijk.WetDigitaleOverheid.Regeling
 import Wetgeving.Rijk.WetDonorgegevensKunstmatigeBevruchting.Regeling
 import Wetgeving.Rijk.WetEconomischeDelicten.Regeling
 import Wetgeving.Rijk.WetErkenningTenuitvoerleggingSancties.Regeling

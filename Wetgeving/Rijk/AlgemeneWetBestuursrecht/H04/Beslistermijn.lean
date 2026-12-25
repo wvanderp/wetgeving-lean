@@ -4,8 +4,8 @@ import Basis.Tijd
 /-!
 # Algemene wet bestuursrecht
 
-Bron: BWBR0005537, versie 1 januari 2024, geldend op 9 februari 2024.
-https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240101/
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De termijnberekeningen gebruiken dagnummers. Waar de Algemene termijnenwet een einddag
 kan verschuiven, kan de aanroeper een kalendercorrectie meegeven.

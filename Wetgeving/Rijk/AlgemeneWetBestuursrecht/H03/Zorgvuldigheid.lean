@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Belangenafweging
 /-!
 # Awb, art. 3:1–3:4: waarop hoofdstuk 3 van toepassing is, zorgvuldigheid en belangenafweging
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 3:4 staat in `Belangenafweging.lean`.
 -/

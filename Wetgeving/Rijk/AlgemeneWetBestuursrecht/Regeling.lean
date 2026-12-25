@@ -85,7 +85,7 @@ def regeling : Regelingsgegevens where
   naam := "Algemene wet bestuursrecht"
   soort := .wet
   id := some "BWBR0005537"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0005537/2024-02-09"
+  toestand := some "2026-12-17"
+  bron := some "https://wetten.overheid.nl/BWBR0005537/2026-12-17"
 
 end Wetgeving.AlgemeneWetBestuursrecht

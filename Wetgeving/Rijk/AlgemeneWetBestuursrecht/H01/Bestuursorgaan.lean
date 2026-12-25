@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb, art. 1:1: bestuursorgaan
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Lid 1 zegt wie bestuursorgaan is, lid 2 zondert organen uit en lid 3 haalt die weer terug voor besluiten en
 handelingen over de rechtspositie van bepaalde ambtsdragers.

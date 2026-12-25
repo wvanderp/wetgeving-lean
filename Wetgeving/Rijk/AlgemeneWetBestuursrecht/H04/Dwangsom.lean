@@ -7,15 +7,15 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.MedeBetrekking
 /-!
 # Awb § 4.1.3.2: dwangsom bij niet tijdig beslissen
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 4:17–4:20. De paragraaf geldt niet
+Bron: BWBR0005537, toestand 2026-12-17. Art. 4:17–4:20. De paragraaf geldt niet
 als § 4.1.3.3 (beschikking van rechtswege) van toepassing is (art. 4:20a lid 2). Onderaan staan de
 Awb-termijnen op de echte kalender, met de correctie van de Algemene termijnenwet.
 -/
 
 namespace Wetgeving.Awb
 
-/-- Art. 4:17 lid 6: de uitzonderingen. -/
-@[artikel "4:17" 6]
+/-- Art. 4:17 lid 5: de uitzonderingen. -/
+@[artikel "4:17" 5]
 structure Art4_17_Uitzondering where
   onredelijkLaat : Bool := false
   aanvragerIsBelanghebbende : Bool := true
@@ -25,7 +25,7 @@ structure Art4_17_Uitzondering where
 def Art4_17_Uitzondering.geldt (u : Art4_17_Uitzondering) : Bool :=
   u.onredelijkLaat || !u.aanvragerIsBelanghebbende || u.kennelijkNietOntvankelijkOfOngegrond
 
-/-- Art. 4:17 lid 3 en 6: de eerste dwangsomdag, twee weken na een ingebrekestelling die is
+/-- Art. 4:17 lid 3 en 5: de eerste dwangsomdag, twee weken na een ingebrekestelling die is
 ontvangen nadat de beslistermijn is verstreken. Zelfde telling als `art4_20d_eersteDwangsomdag`. -/
 @[artikel "4:17"]
 def art4_17_eersteDwangsomdag (fictieVanToepassing : Bool) (uitersteBeslisdatum : Dag)
@@ -61,23 +61,17 @@ theorem art4_17_maximum (n : Nat) : art4_20d_dwangsom n ≤ 1442 := by
 theorem art4_17_nietBijFictie (d i : Dag) (u : Art4_17_Uitzondering) (c : Dag → Dag) :
     art4_17_eersteDwangsomdag true d i u c = none := rfl
 
-/-- Art. 4:17 lid 4 met 4:3a: kon de aanvraag elektronisch, dan bevestigt het bestuursorgaan de ontvangst van een
-elektronische ingebrekestelling. -/
-@[artikel "4:17" 4]
-def art4_17_lid4_bevestiging (aanvraagKonElektronisch ingebrekestellingElektronisch bevestigd : Bool) : Bool :=
-  !aanvraagKonElektronisch || art4_3a_voldaan ingebrekestellingElektronisch bevestigd
-
-/-- Art. 4:17 lid 5: beroep tegen het niet tijdig beslissen schort de dwangsom niet op. De dwangsom is dus dezelfde,
+/-- Art. 4:17 lid 4: beroep tegen het niet tijdig beslissen schort de dwangsom niet op. De dwangsom is dus dezelfde,
 met of zonder beroep. -/
-@[artikel "4:17" 5]
-def art4_17_lid5_dwangsom (_beroepNietTijdig : Bool) (eerste beslist : Dag) : Nat := art4_17_dwangsom eerste beslist
+@[artikel "4:17" 4]
+def art4_17_lid4_dwangsom (_beroepNietTijdig : Bool) (eerste beslist : Dag) : Nat := art4_17_dwangsom eerste beslist
 
-/-- Art. 4:17 lid 7: bij meer aanvragers krijgt ieder een gelijk deel, hier in eurocent en naar beneden afgerond. -/
-@[artikel "4:17" 7]
-def art4_17_lid7_perAanvrager (dwangsom aanvragers : Nat) : Nat := dwangsom * 100 / aanvragers
+/-- Art. 4:17 lid 6: bij meer aanvragers krijgt ieder een gelijk deel, hier in eurocent en naar beneden afgerond. -/
+@[artikel "4:17" 6]
+def art4_17_lid6_perAanvrager (dwangsom aanvragers : Nat) : Nat := dwangsom * 100 / aanvragers
 
 /-- Meer aanvragers leveren samen niet meer op dan één. -/
-theorem art4_17_lid7_samenNietMeer (d n : Nat) : n * art4_17_lid7_perAanvrager d n ≤ d * 100 := by
+theorem art4_17_lid6_samenNietMeer (d n : Nat) : n * art4_17_lid6_perAanvrager d n ≤ d * 100 := by
   rw [Nat.mul_comm]; exact Nat.div_mul_le_self _ _
 
 /-- Art. 4:19: het bezwaar of beroep tegen de beschikking op de aanvraag omvat ook de dwangsombeschikking, als de

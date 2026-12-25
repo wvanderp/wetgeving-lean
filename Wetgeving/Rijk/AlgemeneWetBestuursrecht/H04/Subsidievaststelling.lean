@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Subsidieverlening
 /-!
 # Awb, afdeling 4.2.5–4.2.7 (art. 4:42–4:57): vaststelling, intrekking, betaling en terugvordering
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 4:54 en 4:55 zijn vervallen.
 -/

@@ -1,10 +1,25 @@
 # Algemene wet bestuursrecht
 
-BWBR0005537, [brontekst](https://wetten.overheid.nl/BWBR0005537/2024-02-09).
+BWBR0005537, toestand van 2026-12-17, [brontekst](https://wetten.overheid.nl/BWBR0005537/2026-12-17).
+
+## Gewijzigd sinds de toestand van 1 januari 2024
+
+De tekst van alle artikelen en bijlagen is met een script vergeleken. Gewijzigd zijn:
+
+- **2:7–2:27** (afdeling 2.3, nieuw): iedereen mag berichten in een procedure elektronisch sturen, ook als het bestuursorgaan die weg niet heeft geopend. Regels over kennisgeving, onbezorgbare berichten, storingen en bewijslast. **2:3 lid 3**: doorzenden hoeft niet als uit een elektronisch bericht niet blijkt aan wie.
+- **4:3a en 8:40a**: vervallen. De ontvangstbevestiging staat nu in 2:17. Voor de bestuursrechter geldt afdeling 2.3 niet meer.
+- **4:4 lid 2**: een formulier vraagt niet meer dan nodig, of zegt dat antwoorden niet hoeft. **4:5 lid 5**: soms geen kans op herstel. **4:17**: lid 4 vervallen, lid 5–7 zijn nu 4–6.
+- **4:113, 8:41, 8:109**: nieuwe bedragen. **8:41 lid 6**: bij betalingsonmacht geen niet-ontvankelijkheid. **11:2**: griffierecht en aanmaningsvergoeding stijgen niet meer verplicht mee met de prijzen.
+- **7:14, 7:27**: art. 2:24 geldt niet bij bezwaar en administratief beroep.
+- **8:16, 8:18**: een gewraakte rechter onthoudt zich van behandeling; een kennelijk ongegrond verzoek kan zonder zitting. Lid 3–5 van 8:18 zijn nu 4–6.
+- **9:36, 9:36a**: de geheimhouding van lid 5 staat nu in 9:36a, dat ook geldt voor onderzoek uit eigen beweging.
+- **Bijlage 1–3**: onder meer de Energiewet voor de Elektriciteitswet 1998 en de Gaswet, de Cyberbeveiligingswet, en beroep tegen het luchthavenverkeerbesluit.
+
+De oude bedragen en de oude afdeling 2.3 zijn niet bewaard: geen uitspraak in dit project rekent ermee.
 
 ## Uitgewerkt
 
-Alle 549 artikelen die `lake exe wetgeving dekking AlgemeneWetBestuursrecht` telt, hebben een regel in Lean, ook die van de drie bijlagen. Vervallen artikelen (zoals 8:13a, 8:55a, 8:73, 8:73a en 11:1) staan er niet in. De nummers 8:96–8:103 en 10:24 bestaan niet.
+Alle 563 artikelen die `lake exe wetgeving dekking AlgemeneWetBestuursrecht` telt, hebben een regel in Lean, ook die van de drie bijlagen. Vervallen artikelen (zoals 4:3a, 8:13a, 8:40a, 8:55a, 8:73, 8:73a en 11:1) staan er niet in. De nummers 8:96–8:103 en 10:24 bestaan niet.
 
 Wat dat niet betekent:
 
@@ -18,14 +33,17 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 
 ### Bron en hoofdstuk 1–3
 
-- [Brondocument](https://wetten.overheid.nl/BWBR0005537/2024-02-09). De [officiële consolidatie vanaf 1 januari 2024](https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240101/) gold op 9 februari 2024.
 - Hoofdstuk 1 staat er helemaal in:
   - [H01/Bestuursorgaan.lean](H01/Bestuursorgaan.lean): art. 1:1, met alle uitzonderingen van lid 2 en de terugkeer van lid 3.
   - [H01/Begrippen.lean](H01/Begrippen.lean): art. 1:2 (belanghebbende) en 1:3 (besluit, beschikking, aanvraag, beleidsregel).
   - [H01/Rechtsbescherming.lean](H01/Rechtsbescherming.lean): art. 1:4 (bestuursrechter) en 1:5 (bezwaar en beroep). Art. 1:4 lid 3 is gelezen als de volledige maatstaf voor gerechten van de rechterlijke macht.
   - [H01/Reikwijdte.lean](H01/Reikwijdte.lean): art. 1:6 (uitgesloten hoofdstukken) en 1:7–1:9 (uitvoering van bindende EU-besluiten).
 - [H02/Verkeer.lean](H02/Verkeer.lean): art. 2:1–2:6. Art. 2:4 lid 2 ("waakt ertegen") is streng gelezen, als een verplichting om het resultaat te bereiken.
-- [H02/ElektronischVerkeer.lean](H02/ElektronischVerkeer.lean): art. 2:13–2:17, gekoppeld aan art. 4:5 (geweigerde aanvraag) en 6:9 (tijdig bezwaar). Dit is de tekst van de peildatum. Afdeling 2.3 is per 1 januari 2026 vervangen; voor latere feiten klopt deze module dus niet.
+- [H02/ElektronischVerkeer.lean](H02/ElektronischVerkeer.lean): art. 2:7–2:27, gekoppeld aan art. 4:5 (geweigerde of verkeerd verzonden aanvraag), 6:8, 6:9 en 6:11 (bezwaartermijn). Dit is de tekst vanaf 1 januari 2026; voor oudere feiten klopt deze module niet. Art. 2:10 lid 2 is nog niet in werking. Gekozen lezingen:
+  - Het verbod om de elektronische weg voor te schrijven (art. 2:7 lid 2) geldt in beide richtingen.
+  - Een bericht dat een tijdelijke regeling uitzondert (art. 2:13 lid 4), kan nog wel als het bestuursorgaan de weg heeft geopend.
+  - Art. 2:16 lid 2 (niet reageren) geldt letterlijk voor elk bericht, ook voor een bezwaarschrift.
+  - Na een storing van een aantal dagen is een overschrijding van evenveel dagen altijd verschoonbaar (art. 2:21 lid 3).
 - [H03/Zorgvuldigheid.lean](H03/Zorgvuldigheid.lean): art. 3:1 lid 1 en 2, 3:2 en 3:3. `afdeling3_2_voldaan` voegt daar art. 3:4 aan toe. Bij art. 3:3 is één vreemd doel al te veel; volgens een ruimere lezing telt alleen het doel dat de doorslag gaf.
 - [H03/Advisering.lean](H03/Advisering.lean): afdeling 3.3 (art. 3:5–3:9a). `afdeling3_3_geldt` zegt of de afdeling geldt, `afdeling3_3_voldaan` of aan art. 3:7–3:9 is voldaan. Is er geen adviestermijn, dan blijft een ontbrekend advies hier een beletsel (art. 3:6 lid 2); een andere lezing neemt een redelijke termijn aan. De doorwerking in de motivering (art. 3:49 en 3:50) staat in [H03/Motivering.lean](H03/Motivering.lean).
 - [H03/OpenbareVoorbereiding.lean](H03/OpenbareVoorbereiding.lean): afdeling 3.4 (art. 3:10–3:18), op de echte kalender en met art. 12–14 [Bekendmakingswet](../Bekendmakingswet/README.md). `Terinzagelegging.laatsteDag` geeft het einde van de zienswijzentermijn, `art3_18_uitersteDag` de laatste dag om te beslissen. Gekozen lezingen:
@@ -86,10 +104,10 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 - [H08/Bevoegdheid.lean](H08/Bevoegdheid.lean): art. 8:2–8:9 en 8:105, met bijlage 2, art. 8.
 - [H08/Kamers.lean](H08/Kamers.lean): art. 8:10–8:12b.
 - [H08/Verwijzing.lean](H08/Verwijzing.lean): art. 8:13 en 8:14.
-- [H08/Wraking.lean](H08/Wraking.lean): art. 8:15–8:20.
+- [H08/Wraking.lean](H08/Wraking.lean): art. 8:15–8:20. Een gewraakte rechter handelt alleen nog als dat geen uitstel duldt, ook als het verzoek buiten de zitting is gedaan.
 - [H08/Partijen.lean](H08/Partijen.lean): art. 8:21–8:32a.
 - [H08/Getuigen.lean](H08/Getuigen.lean): art. 8:33–8:36.
-- [H08/DigitaalProcederen.lean](H08/DigitaalProcederen.lean): art. 8:36a–8:36g en 8:40a.
+- [H08/DigitaalProcederen.lean](H08/DigitaalProcederen.lean): art. 8:36a–8:36g.
 - [H08/Verzending.lean](H08/Verzending.lean): art. 8:37–8:40.
 - [H08/Griffierecht.lean](H08/Griffierecht.lean): art. 8:41, 8:109 en 8:114, met bijlage 3, art. 1.
 - [H08/Vooronderzoek.lean](H08/Vooronderzoek.lean): art. 8:41a–8:51.
@@ -104,6 +122,7 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 
 Gekozen lezingen:
 
+- Tegen een algemeen verbindend voorschrift staat beroep open als bijlage 2 dat uitdrukkelijk zegt, hoewel art. 8:3 die uitzondering zelf niet noemt.
 - "De rechtbank te Haarlem" (bijlage 2, art. 8 lid 5) is de rechtbank Noord-Holland. "Ressort" in dat artikel is het gebied van een gerechtshof.
 - Art. 8:21 lid 3: spoed is in beide gevallen vereist. Het kan ook alleen horen bij een vertegenwoordiger die niet beschikbaar is.
 - Art. 8:42 lid 1, tweede zin: de vier weken lopen vanaf het verzoek om een verweerschrift.

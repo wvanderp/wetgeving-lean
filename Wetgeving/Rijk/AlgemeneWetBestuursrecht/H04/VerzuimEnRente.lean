@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Geldschulden
 /-!
 # Awb, afdeling 4.4.2 (art. 4:97–4:103): verzuim en wettelijke rente
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De hoogte van de wettelijke rente staat in het Burgerlijk Wetboek (art. 6:119 en 6:120) en is hier niet uitgerekend. De
 module bepaalt of en over welke dagen rente verschuldigd is.

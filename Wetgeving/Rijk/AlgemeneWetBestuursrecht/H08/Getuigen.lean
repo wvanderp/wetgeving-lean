@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb, afdeling 8.1.6: getuigen, deskundigen en tolken
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:33–8:36.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:33–8:36.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

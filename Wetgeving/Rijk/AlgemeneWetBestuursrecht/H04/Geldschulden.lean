@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Awb, afdeling 4.4.1 (art. 4:85–4:96): geldschulden, vaststelling en betaling
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De schuldenaar kan de burger zijn of het bestuursorgaan zelf. Bedragen zijn in hele euro's; de wet rekent in euro's en
 centen, dus wie met centen wil rekenen, geeft overal centen mee. De bedragen van art. 4:98 en 4:113 staan in euro's.

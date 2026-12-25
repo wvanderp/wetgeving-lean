@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Bestuursdwang
 /-!
 # Awb, afdeling 5.3.2 (art. 5:31d–5:39): betaling, invordering en verjaring van dwangsommen
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De last zelf, het bedrag en het maximum (art. 5:31d–5:32b) staan in `Herstelsancties.lean`. Art. 5:36 is vervallen.
 -/
