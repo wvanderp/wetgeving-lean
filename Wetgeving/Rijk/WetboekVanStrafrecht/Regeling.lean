@@ -34,6 +34,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.GezagEnOverig
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.VeiligheidEnOrde
 import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.Grondwet
+import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.Postzegels
 
 /-! # Wetboek van Strafrecht -/
 

@@ -59,6 +59,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 

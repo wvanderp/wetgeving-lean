@@ -1,0 +1,3 @@
+# Bevindingen: Postregeling 2009
+
+- **Art. 3 lid 2 dekt niet de hele periode van de decemberzegel.** Volgens de staatssecretaris geeft dit artikel ruimte voor kerstpost tegen een lager tarief en is de bezorgtijd daarvan "niet gereguleerd" ([Aanhangsel Handelingen II 2017/18, 1088](https://zoek.officielebekendmakingen.nl/ah-tk-20172018-1088.html)). De tekst noemt kerstpost niet, en staat hoogstens 21 dagen in december toe. De decemberzegel loopt in 2026 van 9 november tot en met 2 januari, 55 dagen (`langzamer`, in het [scenario over decemberzegels](../Postwet2009/Scenarios/DecemberzegelsVanVorigJaar.lean)). Op welke regel een langere bezorgtijd in de andere weken steunt, is niet gevonden. De voorwaarden van art. 7 lid 2 van het Postbesluit zijn een mogelijkheid.

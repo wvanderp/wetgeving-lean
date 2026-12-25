@@ -71,6 +71,14 @@ structure Handlichtingsverzoek where
 def Handlichtingsverzoek.magVerlenen (h : Handlichtingsverzoek) : Bool :=
   h.geboren.leeftijdBereikt h.verzoek 16 && art1_233_minderjarig h.geboren h.verzoek && (!h.oudersMetGezagTegen || h.geschilBeslistVoorKind)
 
+/-- **Handlichting kan van de zestiende tot de achttiende verjaardag.** Een dag te vroeg kan niet, op de achttiende verjaardag is zij niet meer
+nodig, en het verzet van ouders met gezag houdt haar tegen. -/
+theorem art1_235_leeftijd :
+    let verzoek (d : Datum) : Handlichtingsverzoek := { geboren := ⟨2010, 12, 25⟩, verzoek := d }
+    (verzoek ⟨2026, 12, 24⟩).magVerlenen = false ∧ (verzoek ⟨2026, 12, 25⟩).magVerlenen = true ∧
+    (verzoek ⟨2028, 12, 24⟩).magVerlenen = true ∧ (verzoek ⟨2028, 12, 25⟩).magVerlenen = false ∧
+    { verzoek ⟨2026, 12, 25⟩ with oudersMetGezagTegen := true }.magVerlenen = false := by decide
+
 /-- Art. 1:235 lid 4: over de handlichting zelf en over handelingen die eronder vallen kan hij zelf procederen; art. 1:12 lid 1 geldt daarvoor niet, dus telt zijn eigen woonplaats. -/
 @[artikel "1:235" 4]
 def art1_235_lid4_zelfProcederen (overHandlichtingZelf : Bool) (soort : Handelingssoort) (handlichting : List Handelingssoort) : Bool :=

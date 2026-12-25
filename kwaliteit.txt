@@ -5,6 +5,7 @@ APVNissewaard2020 942 96 0
 AVG 7 1 0
 AanmaningskostenRenkumHof2025 14 0 0
 AanplakbordenNissewaard 11 1 0
+AanwijzingVerlenerUniverselePostdienst2009 1 0 0
 AanwijzingsbesluitStandplaatsenNissewaard 4 1 0
 ActiviteitenbesluitMilieubeheer 21 2 0
 AfwijkenVanAfdelingRvS2026 2 0 0
@@ -33,7 +34,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
 Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1347 470 3
+BurgerlijkWetboek 1351 468 3
 CameratoezichtNissewaard 5 1 0
 CollectieveFestiviteitenNissewaard 3 1 0
 ConsulaireBijstandGazaRb2026 4 0 0
@@ -70,6 +71,9 @@ Omgevingswet 44 6 0
 Opiumwet 26 1 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
 Politiewet2012 14 3 0
+Postbesluit2009 11 0 0
+Postregeling2009 9 0 0
+Postwet2009 25 0 0
 Procedurerichtlijn 7 2 0
 Procedureverordening 2 0 0
 ProceskostenNietTijdigHR2012 1 0 0
@@ -127,7 +131,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 9 1 0
-WetboekVanStrafrecht 1622 370 0
+WetboekVanStrafrecht 1623 368 0
 WetboekVanStrafvordering 1586 804 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

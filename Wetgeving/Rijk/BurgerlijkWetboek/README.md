@@ -9,6 +9,7 @@ BWBR0005288, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 - `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1.
 - `Boek1/Naamgebruik.lean` (1:9) en `Boek1/BeedigdeVerklaring.lean` (1:45) voor de [Wet BRP](../WetBasisregistratiePersonen/README.md); `Boek1/Minderjarigheid.lean` (1:233) voor de [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md).
 - `art3_296_lid1_veroordeling` in `Boek3/Rechtsvorderingen.lean` (veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md). Boek 6: BWBR0005289, toestand 1-1-2024.
+- `Boek6/AlgemeneVoorwaarden.lean` (6:231 onder a, 6:236 aanhef en 6:238 lid 2): bij twijfel geldt de uitleg die voor de consument het gunstigst is. Gebruikt in het [scenario over decemberzegels](../Postwet2009/Scenarios/DecemberzegelsVanVorigJaar.lean). Toestand 9-12-2026.
 
 ## Boek 1: personen- en familierecht
 

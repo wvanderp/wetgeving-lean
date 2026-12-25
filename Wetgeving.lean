@@ -39,6 +39,7 @@ import Wetgeving.Internationaal.StatuutVanRome.Regeling
 import Wetgeving.Internationaal.VerdragMeervoudigeNationaliteit.Regeling
 import Wetgeving.Provincie.ZuidHolland.VerordeningNautischBeheerZuidHolland2022.Regeling
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.Regeling
+import Wetgeving.Rijk.AanwijzingVerlenerUniverselePostdienst2009.Regeling
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.Regeling
 import Wetgeving.Rijk.Advocatenwet.Regeling
 import Wetgeving.Rijk.Alcoholbesluit.Regeling
@@ -106,6 +107,9 @@ import Wetgeving.Rijk.Participatiewet.Regeling
 import Wetgeving.Rijk.Paspoortwet.Regeling
 import Wetgeving.Rijk.Pensioenwet.Regeling
 import Wetgeving.Rijk.Politiewet2012.Regeling
+import Wetgeving.Rijk.Postbesluit2009.Regeling
+import Wetgeving.Rijk.Postregeling2009.Regeling
+import Wetgeving.Rijk.Postwet2009.Regeling
 import Wetgeving.Rijk.Provinciewet.Regeling
 import Wetgeving.Rijk.RVV1990.Regeling
 import Wetgeving.Rijk.RegelingAanwijzingConsumentenvuurwerk.Regeling

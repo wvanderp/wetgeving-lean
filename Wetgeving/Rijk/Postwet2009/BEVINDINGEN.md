@@ -1,0 +1,4 @@
+# Bevindingen: Postwet 2009
+
+- **Art. 2 lid 1 onder g: letterlijk is er geen verlener.** De wet noemt een verlener van de universele postdienst een bedrijf dat "ingevolge artikel 15, eerste lid, is aangewezen". Het enige aangewezen bedrijf is dat volgens art. 84, "in afwijking van artikel 15, eerste lid" (`art84_letterlijkGeenVerlener`). Letterlijk gelezen geldt de hele universele postdienst dan voor niemand, en mag ook PostNL geen postzegels met "Nederland" uitgeven (`art36_letterlijkOnhoudbaar`). Dat is niet bedoeld.
+- **Een pakket van precies twintig kilo.** Art. 16 lid 2 onder c neemt pakketten naar het buitenland mee van "ten hoogste twintig kilogram". Volgens art. 2 onder a van het Postbesluit is een pakket alleen "tot 20 kilogram" een poststuk. Precies twintig kilo valt ertussen (`pakket_precies20kg`).

@@ -312,6 +312,10 @@ structure Commissieadvies where
 def Commissieadvies.nageleefd (a : Commissieadvies) : Bool :=
   (!a.geredeTwijfelBuitenlandsGegeven || a.adviesGevraagd) && (!a.adviesGevraagd || a.gevolgd || a.afwijkingGemeld)
 
+/-- **Afwijken van een gevraagd advies mag, maar niet stilletjes.** Dan moet de afwijking worden gemeld. -/
+theorem commissieadvies_afwijken (a : Commissieadvies) (hv : a.adviesGevraagd = true) (hg : a.gevolgd = false) :
+    a.nageleefd = a.afwijkingGemeld := by simp [Commissieadvies.nageleefd, hv, hg]
+
 /-- Art. 1:29e en 1:29f: elke vier jaar een rapport over haar eigen werk. -/
 @[artikel "1:29e", artikel "1:29f"]
 def art1_29f_volgendRapport (vorige : Dag) : Dag := Kalender.jarenLater vorige 4
