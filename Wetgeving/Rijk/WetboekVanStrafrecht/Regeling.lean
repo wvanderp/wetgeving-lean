@@ -15,6 +15,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafuitsluiting
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Ambtsmisdrijven
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Begunstiging
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Drank
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GeweldZedenMensenhandel

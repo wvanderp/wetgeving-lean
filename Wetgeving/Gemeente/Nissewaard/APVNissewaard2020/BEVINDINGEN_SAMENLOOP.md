@@ -12,6 +12,8 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 - APV 2:48 noemt de Drank- en Horecawet; de wet heet in de geldende tekst Alcoholwet. Gelezen als dezelfde wet.
 - Een openbare inrichting zonder alcohol is geen horecabedrijf in de zin van art. 1 (`art1_horecabedrijf_vereistAlcohol`). De uitzondering van APV 2:48 lid 2 a helpt dus alleen terrassen waar ook alcohol wordt geschonken.
+- **Een overdekt winkelcentrum valt buiten APV 2:48.** "Openbare plaats" sluit gebouwen uit (art. 1 lid 2 Wet openbare manifestaties). Ligt een overdekte passage of stationshal in een aangewezen gebied, dan geldt het drankverbod er niet voor volwassenen (`gebouw_alleenMinderjarig`). Alleen huisregels of de Wet personenvervoer 2000 helpen daar.
+- APV 2:48 begint bij achttien jaar en art. 45 Alcoholwet stopt daar. Samen dekken zij elke leeftijd (`gebied_geldtVoorIedereen`), maar met een verschil: een dichte fles is voor een volwassene toegestaan en voor een minderjarige niet (`dichteFles`).
 - APV 2:28d vraagt een leeftijd van 18 jaar, art. 8 lid 1 a vraagt 21 jaar voor leidinggevenden van een horecabedrijf. Beide gelden naast elkaar.
 
 ## Algemene termijnenwet

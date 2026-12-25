@@ -10,8 +10,8 @@ AanwijzingsbesluitStandplaatsenNissewaard 4 1 0
 ActiviteitenbesluitMilieubeheer 21 2 0
 AfwijkenVanAfdelingRvS2026 2 0 0
 AfwijkendeSluitingstijdenNissewaard2020 5 0 0
-Alcoholbesluit 19 0 0
-Alcoholwet 24 5 0
+Alcoholbesluit 21 0 0
+Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1170 437 8
 AlgemeneWetInzakeRijksbelastingen 13 3 0
@@ -27,6 +27,7 @@ BesluitBuitengewoonOpsporingsambtenaar 3 0 0
 BesluitGeluidhinder 5 1 0
 BesluitGeluidproduktieSportmotoren 5 0 0
 BesluitOmgevingsrecht 3 0 0
+BesluitPersonenvervoer2000 4 0 0
 BesluitProceskostenBestuursrecht 10 1 0
 BesluitUitvoeringWav2022 5 0 0
 BesluitVaststellingZomertijd 3 1 0
@@ -88,7 +89,7 @@ RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
 RegelingVoertuigen 1 0 0
 RegelingWapensEnMunitie 9 0 0
 RijkswetNederlanderschap 118 36 0
-Scheepvaartverkeerswet 8 3 0
+Scheepvaartverkeerswet 14 3 0
 TelecommunicatieverordeningNissewaard 5 0 0
 Telecommunicatiewet 14 0 0
 TorubarovHvJ2019 1 0 0
@@ -106,7 +107,7 @@ Vreemdelingenwet2000 28 6 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 15 2 0
-Wegenverkeerswet1994 32 1 0
+Wegenverkeerswet1994 40 1 0
 Wegenwet 15 1 0
 WetAlgemeneBepalingenOmgevingsrecht 1 0 0
 WetArbeidVreemdelingen 8 2 0
@@ -124,6 +125,7 @@ WetOpDeLijkbezorging 4 1 0
 WetOpDeRechterlijkeIndeling 13 2 0
 WetOpDeRechterlijkeOrganisatie 356 105 1
 WetOpenbareManifestaties 28 17 0
+WetPersonenvervoer2000 5 0 0
 WetPolitiegegevens 6 1 0
 WetRuimtelijkeOrdening 4 0 0
 WetTijdelijkHuisverbod 26 7 0
@@ -131,7 +133,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 9 1 0
-WetboekVanStrafrecht 1623 368 0
+WetboekVanStrafrecht 1627 366 0
 WetboekVanStrafvordering 1586 804 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

@@ -30,6 +30,30 @@ Zij verbiedt vechten (2:1), slapen in een voertuig of tent (2:47), bedelen in aa
 weesvoertuigen (5:5a), en schrapt de regels over consumentenvuurwerk (2:71 tot en met 2:73). Voorbeelden en gezochte
 besluiten kunnen nog over 9 februari 2024 gaan; dan staat die datum erbij.
 
+## Waar mag je drinken?
+
+`Samenloop/Drankgebruik.lean` legt APV 2:48 naast art. 45 Alcoholwet en art. 430b Wetboek van Strafrecht. Bewezen is:
+
+- in een aangewezen gebied mag niemand op straat drinken, van welke leeftijd ook (`gebied_geldtVoorIedereen`);
+- daarbuiten mag een volwassene dat wel (`buitenGebied_volwassen`);
+- op een plek die niet voor publiek openstaat, geldt geen van de drie regels (`prive_mag`);
+- een dichte fles mag een volwassene overal bij zich hebben, een minderjarige nergens in het openbaar (`dichteFles`).
+
+| Scenario | Vraag |
+|---|---|
+| [BierInHetCentrum](Scenarios/BierInHetCentrum.lean) | een blikje bier op straat in Spijkenisse Centrum |
+| [FeestjeInDeTuin](Scenarios/FeestjeInDeTuin.lean) | drinken in huis en tuin, midden in een drankverbod |
+| [ZeventienInHetPark](Scenarios/ZeventienInHetPark.lean) | zeventien jaar, met bier van een vriend |
+| [VanTerrasNaarStraat](Scenarios/VanTerrasNaarStraat.lean) | met een glas het terras af |
+| [WijnBijDeSpeeltuin](Scenarios/WijnBijDeSpeeltuin.lean) | een glas wijn bij een speeltuin |
+| [BuurtfeestInDeAkkers](Scenarios/BuurtfeestInDeAkkers.lean) | een buurtfeest met ontheffing |
+| [BlikjeInDeMetro](Scenarios/BlikjeInDeMetro.lean) | bier bij en in de metro |
+| [DronkenNaarHuis](Scenarios/DronkenNaarHuis.lean) | lopen, fietsen of rijden na het drinken |
+| [BorrelOpDeBernisse](Scenarios/BorrelOpDeBernisse.lean) | een borrel langs en op het water |
+| [WijnBijDeKapper](Scenarios/WijnBijDeKapper.lean) | gratis prosecco in een zaak |
+
+Niet meegenomen: tijdelijke noodbevelen en noodverordeningen, huisregels van gebouwen en verhuurders, en de voorwaarden bij een evenement.
+
 ## Besluiten die niet zijn gevonden
 
 De APV verwijst naar besluiten die niet in CVDR of het Gemeenteblad zijn gevonden. De regel neemt ze dan als invoer.

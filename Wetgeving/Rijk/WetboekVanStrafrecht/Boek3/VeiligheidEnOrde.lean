@@ -61,14 +61,14 @@ def art425_toepasselijk (onderHoede valtMensOfDierAan nietTeruggehouden gevaarli
 /-- Art. 426 lid 1: dronken de orde verstoren, veiligheid bedreigen of gevaarlijk werk doen. -/
 @[artikel "426" 1]
 def art426_lid1 : Strafbepaling := strafbaar sr!"426" 1 (hechtenisOfBoete (.dagen 6) .eerste)
-/-- Art. 426 lid 2: herhaling binnen een jaar, ook na een veroordeling wegens art. 453. -/
+/-- Art. 426 lid 2: herhaling binnen een jaar, ook na een veroordeling wegens art. 430b. -/
 @[artikel "426" 2]
 def art426_lid2 : Strafbepaling := strafbaar sr!"426" 2 (hechtenisOfBoete (.dagen 14) .tweede)
 /-- Art. 426: welk lid geldt? -/
 @[artikel "426" 1, artikel "426" 2]
 def art426_toepasselijk (dronken verkeerBelemmerdOfOrdeVerstoord veiligheidBedreigd handelingMetBijzondereOmzichtigheid : Bool)
-    (dagenSindsVeroordeling426Of453 : Option Nat) : Option Strafbepaling :=
-  (if recidiveBinnen (jaar 1) dagenSindsVeroordeling426Of453 then art426_lid2 else art426_lid1).als
+    (dagenSindsVeroordeling426Of430b : Option Nat) : Option Strafbepaling :=
+  (if recidiveBinnen (jaar 1) dagenSindsVeroordeling426Of430b then art426_lid2 else art426_lid1).als
     (dronken && (verkeerBelemmerdOfOrdeVerstoord || veiligheidBedreigd || handelingMetBijzondereOmzichtigheid))
 
 /-- Art. 426bis: iemand op de openbare weg belemmeren. -/
@@ -109,10 +109,10 @@ def art428_vervuld (eigenOnroerendeZaakInBrand bovenplaatselijkeSituatie verlofB
 @[artikel "429"]
 def art429 (onderdeel : Nat) : Strafbepaling := strafbaar sr!"429" 0 art429_straf onderdeel
 
-/-- **Zijn eigen huis in brand steken is lichter bestraft dan een vuurtje te dicht erbij.** Art. 428 stelt ten hoogste € 515,
-art. 429 onder 1° hechtenis of € 5.150. Ontstaat er gevaar voor anderen, dan geldt art. 157 met minstens twaalf jaar. -/
-theorem brand_eigenHuis : art428.hechtenis = 0 ∧ art428.overtredingsmaxima.geldboete = 515 ∧
-    (art429 1).overtredingsmaxima.geldboete = 5150 ∧ art157_onder1.gevangenis = jaar 12 := by decide
+/-- **Zijn eigen huis in brand steken is lichter bestraft dan een vuurtje te dicht erbij.** Art. 428 stelt ten hoogste € 550,
+art. 429 onder 1° hechtenis of € 5.500. Ontstaat er gevaar voor anderen, dan geldt art. 157 met minstens twaalf jaar. -/
+theorem brand_eigenHuis : art428.hechtenis = 0 ∧ art428.overtredingsmaxima.geldboete = 550 ∧
+    (art429 1).overtredingsmaxima.geldboete = 5500 ∧ art157_onder1.gevangenis = jaar 12 := by decide
 
 /-- Art. 429a: verboden voorwerpen in een penitentiaire inrichting, tbs-kliniek of justitiële jeugdinrichting brengen. -/
 @[artikel "429a" 1, artikel "429a" 2]

@@ -276,9 +276,9 @@ theorem art6_1_lid2_lichter_dan_lid1 (b : Boetecategorieen) :
 
 /-! ## Aansluiting op het Wetboek van Strafrecht -/
 
-/-- De bedragen van art. 23 lid 4 Sr op 9 februari 2024 (per 1 januari 2024) als
+/-- De bedragen van art. 23 lid 4 Sr op de peildatum (per 1 januari 2026) als
 `Boetecategorieen`. -/
-def boetecategorieen2024 : Boetecategorieen where
+def boetecategorieen2026 : Boetecategorieen where
   bedrag := Wetgeving.WetboekVanStrafrecht.art23_lid4_bedragBijNummer
   monotoon := Wetgeving.WetboekVanStrafrecht.art23_lid4_bedragBijNummer_monotoon
 
@@ -309,13 +309,13 @@ theorem art6_1_binnen_art154 :
     art6_1_lid1_maximum.alsSr = Wetgeving.Gemeentewet.art154_lid1_maximum ∧
     Wetgeving.Gemeentewet.art154_lid3_feitsoort = .overtreding := by decide
 
-/-- Op 9 februari 2024 bedraagt de maximale geldboete onder APV 6:1 lid 1
-€ 5.150 en onder lid 2 € 515 (art. 23 lid 4 Sr). -/
+/-- Op de peildatum bedraagt de maximale geldboete onder APV 6:1 lid 1
+€ 5.500 en onder lid 2 € 550 (art. 23 lid 4 Sr). -/
 theorem art6_1_bedragen_peildatum :
-    art6_1_lid1_maximum.alsSr.maximumGeldboete .overtreding = 5150 ∧
-    art6_1_lid2_maximum.alsSr.maximumGeldboete .overtreding = 515 ∧
-    boetecategorieen2024.bedrag art6_1_lid1_maximum.boeteCategorie = 5150 ∧
-    boetecategorieen2024.bedrag art6_1_lid2_maximum.boeteCategorie = 515 := by decide
+    art6_1_lid1_maximum.alsSr.maximumGeldboete .overtreding = 5500 ∧
+    art6_1_lid2_maximum.alsSr.maximumGeldboete .overtreding = 550 ∧
+    boetecategorieen2026.bedrag art6_1_lid1_maximum.boeteCategorie = 5500 ∧
+    boetecategorieen2026.bedrag art6_1_lid2_maximum.boeteCategorie = 550 := by decide
 
 /-- Art. 9 lid 2 Sr: voor de overtredingen van lid 1 (bedreigd met hechtenis) kan de rechter
 een taakstraf opleggen; voor die van lid 2 (alleen geldboete) niet. -/

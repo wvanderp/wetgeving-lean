@@ -272,7 +272,7 @@ def art24c_vervangendMaximum (b : Boetling) (boete : Nat) : Option Nat :=
   | _ => none
 
 /-- **Boven € 9.000 weegt de boete niet meer door in de vervangende hechtenis.** Een boete van de derde categorie
-(€ 10.300) en een van de zesde (€ 1.030.000) geven allebei hoogstens een jaar. -/
+(€ 11.000) en een van de zesde (€ 1.100.000) geven allebei hoogstens een jaar. -/
 theorem art24c_plafond (boete : Nat) (h : 9000 ≤ boete) :
     art24c_vervangendMaximum .natuurlijkPersoon boete = some (jaar 1) := by
   have : jaar 1 = 360 := by decide

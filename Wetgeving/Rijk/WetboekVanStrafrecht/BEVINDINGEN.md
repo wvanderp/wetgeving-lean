@@ -46,7 +46,7 @@ oplegt.
 
 - **Zwaar letsel bij verkrachting.** Art. 248 lid 7 noemt art. 242 niet. Verkrachting met zwaar letsel blijft op twaalf jaar, aanranding met zwaar letsel komt op vijftien (`art248_lid7_zonder242`). Art. 250 ontbreekt in lid 7 en 8 (`art248_lid8_zonder250`).
 - **Kaping van een trein.** Art. 385a lid 4 verwijst alleen naar de straf van lid 1. Met een dode staat op een vliegtuig levenslang, op een trein twaalf jaar (`kaping_trein`, `kaping_terroristisch`).
-- **Dronkenschap.** Kennelijk dronken op straat lopen kost twaalf dagen hechtenis (art. 453), dronken de orde verstoren zes (art. 426) (`dronkenschap_omgekeerd`).
+- **Dronkenschap.** Kennelijk dronken op straat lopen kost twaalf dagen hechtenis (art. 430b, tot 1 juli 2024 art. 453), dronken de orde verstoren zes (art. 426) (`dronkenschap_omgekeerd`).
 - **De bewaker.** Wie een gevangene bevrijdt krijgt vier jaar, zijn bewaker drie (`art367_lichterDan191`).
 - **Heling en witwassen.** Wie bewust gestolen goed onder zich heeft, pleegt opzetheling (vier jaar) en altijd ook witwassen (zes jaar) (`heling_ingehaald`). Wie de herkomst pas later ontdekt, is geen heler maar wel witwasser (`heling_latereOntdekking`).
 - **Drinkwater en andere waren.** Een dodelijke vergiftiging van drinkwater levert vijftien jaar op, van verkochte waren levenslang (`art172_lichterDan174`).

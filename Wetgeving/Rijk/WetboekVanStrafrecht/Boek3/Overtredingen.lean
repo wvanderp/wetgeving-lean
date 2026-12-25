@@ -417,14 +417,14 @@ theorem art437ter_lichter_dan_437 :
     art437ter_straf.hechtenis = some (.maanden 3) ∧ art437_straf.hechtenis = some (.maanden 6) :=
   ⟨rfl, rfl, rfl⟩
 
-/-- Op de peildatum: art. 437ter (en 437) maximaal € 10.300, art. 429 en 426bis € 5.150,
-art. 424, 427 en 431 € 515. -/
+/-- Op de peildatum: art. 437ter (en 437) maximaal € 11.000, art. 429 en 426bis € 5.500,
+art. 424, 427 en 431 € 550. -/
 example :
-    art437ter_straf.maximumGeldboete .overtreding = 10300 ∧
-    art429_straf.maximumGeldboete .overtreding = 5150 ∧
-    art426bis_straf.maximumGeldboete .overtreding = 5150 ∧
-    (art424_straf false).maximumGeldboete .overtreding = 515 ∧
-    art427_straf.maximumGeldboete .overtreding = 515 ∧
-    art431_straf.maximumGeldboete .overtreding = 515 := by decide
+    art437ter_straf.maximumGeldboete .overtreding = 11000 ∧
+    art429_straf.maximumGeldboete .overtreding = 5500 ∧
+    art426bis_straf.maximumGeldboete .overtreding = 5500 ∧
+    (art424_straf false).maximumGeldboete .overtreding = 550 ∧
+    art427_straf.maximumGeldboete .overtreding = 550 ∧
+    art431_straf.maximumGeldboete .overtreding = 550 := by decide
 
 end Wetgeving.WetboekVanStrafrecht

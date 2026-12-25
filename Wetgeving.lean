@@ -64,6 +64,7 @@ import Wetgeving.Rijk.BesluitGeluidhinder.Regeling
 import Wetgeving.Rijk.BesluitGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.BesluitNaturalisatietoets.Regeling
 import Wetgeving.Rijk.BesluitOmgevingsrecht.Regeling
+import Wetgeving.Rijk.BesluitPersonenvervoer2000.Regeling
 import Wetgeving.Rijk.BesluitProceskostenBestuursrecht.Regeling
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.BesluitVaststellingZomertijd.Regeling
@@ -191,6 +192,7 @@ import Wetgeving.Rijk.WetOpenbareManifestaties.Regeling
 import Wetgeving.Rijk.WetOpnemingBuitenlandseKinderenTerAdoptie.Regeling
 import Wetgeving.Rijk.WetOverdrachtTenuitvoerleggingStrafvonnissen.Regeling
 import Wetgeving.Rijk.WetParlementaireEnquete2008.Regeling
+import Wetgeving.Rijk.WetPersonenvervoer2000.Regeling
 import Wetgeving.Rijk.WetPolitiegegevens.Regeling
 import Wetgeving.Rijk.WetRechtspositieRechterlijkeAmbtenaren.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling

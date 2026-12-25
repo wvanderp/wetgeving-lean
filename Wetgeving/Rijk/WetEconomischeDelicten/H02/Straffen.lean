@@ -154,10 +154,10 @@ example : art1a_lokaleVergunning true true [.veiligheid, .ander] = some .onder1 
     art2_feitsoort Art1a_Categorie.onder1 true = .misdrijf ∧
     art6_lid1 Art1a_Categorie.onder1 true false = ⟨.gevangenisstraf, 72, .vijfde⟩ := by decide
 
-/-- De boete van de vierde categorie is € 25.750. Bij goederen van meer dan € 6.437,50 schuift zij op naar
-de vijfde: € 103.000. -/
-example : art6_lid1_boete ⟨.hechtenis, 6, .vierde⟩ 6437 = .vierde ∧
-    art6_lid1_boete ⟨.hechtenis, 6, .vierde⟩ 6438 = .vijfde := by decide
+/-- De boete van de vierde categorie is € 27.500. Bij goederen van meer dan € 6.875 schuift zij op naar
+de vijfde: € 110.000. -/
+example : art6_lid1_boete ⟨.hechtenis, 6, .vierde⟩ 6875 = .vierde ∧
+    art6_lid1_boete ⟨.hechtenis, 6, .vierde⟩ 6876 = .vijfde := by decide
 
 /-! ## Art. 7 en 7a: bijkomende straffen -/
 

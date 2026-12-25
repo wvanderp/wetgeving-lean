@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 import Wetgeving.Rijk.Alcoholbesluit.H03.ZedelijkGedrag
 
 /-!
-# Alcoholwet, art. 3, 4, 8 lid 1 en 2 en 35: vergunning, paracommercie en ontheffing
+# Alcoholwet, art. 3, 4, 8 en 35: vergunning, paracommercie en ontheffing
 
 Bron en peildatum: zie `Begrippen`. "In enig opzicht van slecht levensgedrag" is een open norm en
 dus invoer.
@@ -121,6 +121,17 @@ curatele. Bepaal de curatele met `BurgerlijkWetboek.staatOnderCuratele`. Lid 2 s
 def art8_lid1_voldoet (l : Leider) (onderCuratele : Bool) : Bool :=
   decide (21 ≤ l.leeftijd) && !l.slechtLevensgedrag && !onderCuratele
 
+/-- Art. 8 lid 6 (sinds 12 februari 2025): wie onmiddellijk leiding geeft in de zaak, is geen "leidinggevende" meer in art. 1. Voor
+zo iemand gelden alleen de leeftijd van lid 1 onder a en de sociale hygiëne van lid 3, met inschrijving in het register. -/
+@[artikel "8" 6]
+def art8_lid6_voldoet (l : Leider) (socialeHygiene : Bool) : Bool := decide (21 ≤ l.leeftijd) && socialeHygiene
+
+/-- **Een bedrijfsleider op de vloer wordt niet meer op levensgedrag getoetst.** Dezelfde persoon kan volgens lid 6 de avond leiden en
+volgens lid 1 geen leidinggevende op de vergunning zijn. -/
+theorem art8_lid6_levensgedrag (leeftijd : Nat) (c : Bool) (h : 21 ≤ leeftijd) :
+    art8_lid6_voldoet ⟨leeftijd, true⟩ true = true ∧ art8_lid1_voldoet ⟨leeftijd, true⟩ c = false := by
+  simp [art8_lid6_voldoet, art8_lid1_voldoet, h]
+
 /-- APV 2:28d vraagt 18 jaar; voor een horecabedrijf met alcohol geldt daarnaast 21 jaar. -/
 example : art8_lid1_voldoet ⟨19, false⟩ false = false := by decide
 
@@ -139,5 +150,21 @@ def art8_lid1_2_voldoet (l : Leider) (onderCuratele : Bool) (v : Alcoholbesluit.
 levensgedrag verder niet slecht vindt. -/
 example : art8_lid1_2_voldoet ⟨30, false⟩ false { terBeschikkingGesteld := true }
     (.weigering ⟨2024, 2, 9⟩) = false := by decide
+
+/-- **Tbs sluit iemand uit als leidinggevende**, hoe oud die ook is en wat de burgemeester verder van het levensgedrag vindt. Alleen wie aan
+gelijkwaardige eisen van een andere staat voldoet, ontkomt eraan (art. 3.1 lid 2 Alcoholbesluit). -/
+theorem art8_tbs (l : Leider) (c : Bool) (v : Alcoholbesluit.Verleden) (b : Alcoholbesluit.Art3_3_Besluit)
+    (h : v.terBeschikkingGesteld = true) (e : v.gelijkwaardigeEisenElders = false) :
+    art8_lid1_2_voldoet l c v b = false := by
+  simp [art8_lid1_2_voldoet, art8_lid2_voldoet, Alcoholbesluit.art3_1_voldoet, Alcoholbesluit.art3_2_voldoet, h, e]
+
+/-- **Een ontheffing dekt alleen haar eigen dagen.** Valt een dag buiten de periode, dan is schenken tegen betaling verboden als er
+geen vergunning is. -/
+theorem art35_buitenPeriode (o : Art35_Ontheffing) (t : Dag) (v : Verstrekking) (h : art35_geldt (some o) t = false)
+    (hb : art1_horecabedrijf [v] = true) : art3_lid1_overtreding .elders [v] false (some o) t = true := by
+  have : art35_dekt o t v = false := by
+    simp only [art35_geldt, Option.any_some] at h
+    simp [art35_dekt, h]
+  simp [art3_lid1_overtreding, this, art3_vergunningplichtig, art1_lid3_wetGeldt, hb]
 
 end Wetgeving.Alcoholwet

@@ -1,12 +1,13 @@
 import Basis.Verwijzing
 import Basis.Kalender
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 
 /-!
 # Alcoholbesluit, hoofdstuk 3: eisen aan het zedelijk gedrag van leidinggevenden
 
-Bron: BWBR0045211, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0045211/2024-02-09>
+Bron: BWBR0045211, toestand 1 januari 2026.
+<https://wetten.overheid.nl/BWBR0045211/2026-01-01>
 
 Art. 3.1–3.6, uitvoering van art. 8 lid 2 Alcoholwet.
 
@@ -61,8 +62,8 @@ inductive Rechter where
 inductive Art3_4_Voorschrift where
   | alcoholwetOfOpiumwet             -- a
   | accijnsOfDouaneAlcohol           -- b
-  /-- c: art. 137c t/m 137g, 140, 240b, 252, 416, 417, 417bis, 426, 429quater en 453 Sr. -/
-  | genoemdStrafrecht
+  /-- c: een artikel van het Wetboek van Strafrecht; `art3_4_lid1_c` zegt welke meetellen. -/
+  | strafrecht (artikel : WetboekVanStrafrecht.Artikelnr)
   /-- d: art. 8 en 162 lid 3, en art. 6 jo. 8 of 163 WVW 1994. -/
   | genoemdWegenverkeerswet
   /-- e: art. 1 lid 1 onder a, b en d, 13, 14, 27 en 30b Wet op de kansspelen. -/
@@ -70,6 +71,25 @@ inductive Art3_4_Voorschrift where
   | weerkorpsen                      -- f: art. 2 en 3
   | wapensEnMunitie                  -- g: art. 54 en 55
   deriving DecidableEq, Repr
+
+open WetboekVanStrafrecht in
+/-- Art. 3.4 lid 1 onder c: "de artikelen 137c tot en met 137g, 140, 151f, 252, 416, 417, 417bis, 426, 429quater en 453". -/
+@[artikel "3.4" 1]
+def art3_4_lid1_c : Opsomming := srs!"137c t/m 137g, 140, 151f, 252, 416, 417, 417bis, 426, 429quater, 453"
+
+/-- Art. 3.4 lid 1: telt een overtreding van dit voorschrift mee? -/
+@[artikel "3.4" 1]
+def Art3_4_Voorschrift.genoemd : Art3_4_Voorschrift → Bool
+  | .strafrecht a => art3_4_lid1_c.bevat a
+  | _ => true
+
+open WetboekVanStrafrecht in
+/-- **Dronken op straat telt niet meer mee.** Het besluit noemt nog art. 453, maar dat artikel is sinds 1 juli 2024 art. 430b. Dronken
+de orde verstoren (art. 426) en iemand dronken maken (art. 151f) tellen wel. -/
+theorem art3_4_openbareDronkenschap_vergeten :
+    (Art3_4_Voorschrift.strafrecht sr!"430b").genoemd = false ∧ (Art3_4_Voorschrift.strafrecht sr!"453").genoemd = true ∧
+    (Art3_4_Voorschrift.strafrecht sr!"426").genoemd = true ∧ (Art3_4_Voorschrift.strafrecht sr!"151f").genoemd = true := by
+  decide
 
 /-- De opgelegde hoofdstraf, of wat daarmee is gelijkgesteld. -/
 @[artikel "3.3", artikel "3.4"]
@@ -115,7 +135,7 @@ def art3_3_teltMee (u : Uitspraak) : Bool :=
 /-- Art. 3.4 lid 1–3: deze uitspraak telt mee voor "meer dan één". -/
 @[artikel "3.4"]
 def art3_4_teltMee (u : Uitspraak) : Bool :=
-  u.voorschrift.isSome &&
+  u.voorschrift.any (·.genoemd) &&
     match u.straf with
     | .geldboete euro vw tul => decide (500 ≤ euro) && (!vw || tul)
     | .transactie euro => decide (375 < euro)

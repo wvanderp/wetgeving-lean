@@ -69,10 +69,10 @@ def Oproeping.toepasselijk (opgeroepen verschenen geldigeReden : Bool) : Oproepi
   | .getuigeDeskundigeOfTolk => art444.als (opgeroepen && !verschenen && !geldigeReden)
   | .naaste g => art445.als (opgeroepen && !verschenen && !g && !geldigeReden)
 
-/-- **Wegblijven is goedkoop, komen en zwijgen niet.** Een getuige die wegblijft riskeert ten hoogste € 515; wie opzettelijk niet
+/-- **Wegblijven is goedkoop, komen en zwijgen niet.** Een getuige die wegblijft riskeert ten hoogste € 550; wie opzettelijk niet
 voldoet aan zijn plicht als getuige in een strafzaak, zes maanden gevangenisstraf (art. 192). Ook opzettelijk wegblijven kan
 onder dat artikel vallen. -/
-theorem getuige_wegblijven : art444.hechtenis = 0 ∧ art444.overtredingsmaxima.geldboete = 515 ∧
+theorem getuige_wegblijven : art444.hechtenis = 0 ∧ art444.overtredingsmaxima.geldboete = 550 ∧
     art192_lid1_onder1.gevangenis = maand 6 := by decide
 
 /-- Art. 446: gevorderd hulpbetoon weigeren. -/
@@ -236,21 +236,21 @@ def art450_vervuld (getuigeVanLevensgevaar konHelpenZonderGevaar hulpVerleendOfV
 van de afloop af. -/
 theorem art450_afloop (g k h : Bool) : art450_vervuld g k h false = false := by simp [art450_vervuld]
 
-/-- Art. 453: kennelijk dronken op de openbare weg. -/
-@[artikel "453"]
-def art453 : Strafbepaling := strafbaar sr!"453" 0 (hechtenisOfBoete (.dagen 12) .eerste)
-/-- Art. 453: de bestanddelen. -/
-@[artikel "453"]
-def art453_vervuld (kennelijkDronken opOpenbareWeg : Bool) : Bool := kennelijkDronken && opOpenbareWeg
+/-- Art. 430b: kennelijk dronken op de openbare weg. Tot 1 juli 2024 was dit art. 453; de tekst en de straf zijn gelijk. -/
+@[artikel "430b"]
+def art430b : Strafbepaling := strafbaar sr!"430b" 0 (hechtenisOfBoete (.dagen 12) .eerste)
+/-- Art. 430b: de bestanddelen. -/
+@[artikel "430b"]
+def art430b_vervuld (kennelijkDronken opOpenbareWeg : Bool) : Bool := kennelijkDronken && opOpenbareWeg
 
-/-- **Dronken over straat lopen is zwaarder bestraft dan dronken de orde verstoren.** Art. 453 stelt twaalf dagen hechtenis op de
+/-- **Dronken over straat lopen is zwaarder bestraft dan dronken de orde verstoren.** Art. 430b stelt twaalf dagen hechtenis op de
 dronkenschap alleen, art. 426 lid 1 zes dagen als daar ordeverstoring of gevaar bij komt. Pas bij herhaling keert het om, met
 veertien dagen. Of men art. 426 als bijzondere bepaling ziet, bepaalt dus of verstoring de dader voordeel geeft. -/
-theorem dronkenschap_omgekeerd : art453.hechtenis = 2 * art426_lid1.hechtenis ∧ art453.straf.geldboete = art426_lid1.straf.geldboete ∧
-    art453.hechtenis < art426_lid2.hechtenis := by decide
+theorem dronkenschap_omgekeerd : art430b.hechtenis = 2 * art426_lid1.hechtenis ∧ art430b.straf.geldboete = art426_lid1.straf.geldboete ∧
+    art430b.hechtenis < art426_lid2.hechtenis := by decide
 
-/-- De strafbepalingen van titel IV, V en VI van Boek 3. -/
-def boek3_titelIVtotVI : List Strafbepaling := [art448, art449_lid1, art449_lid2, art450, art453]
+/-- De strafbepalingen van titel IV en V van Boek 3. Titel VI is leeg sinds art. 453 naar art. 430b (titel II) is verplaatst. -/
+def boek3_titelIVtotVI : List Strafbepaling := [art448, art449_lid1, art449_lid2, art450]
 
 /-! ## Titel VII: veldpolitie -/
 

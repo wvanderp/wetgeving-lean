@@ -631,7 +631,7 @@ na bekendmaking. -/
 def art154b_lid3_wachttijdMaanden : Nat := 12
 
 /-- Op de peildatum ligt het maximum voor een rechtspersoon boven de eerste categorie
-(€ 2250 tegen € 515). -/
+(€ 2250 tegen € 550). -/
 theorem art154b_lid6_rechtspersoonHoger : art154b_lid6_maximum false < art154b_lid6_maximum true := by
   decide
 

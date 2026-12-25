@@ -17,8 +17,8 @@ De APV gebruikt dit deel via hoofdstuk 6 en 3:
 * art. 74 lid 2 onder a (transactie) via APV 3:7 lid 2 onder b;
 * art. 91: Boek 1 geldt ook voor feiten die bij verordening strafbaar zijn.
 
-De bedragen van art. 23 lid 4 zijn die per 1 januari 2024 (de toestand vermeldt ze als
-"Per 1 januari 2024: € 515" enz.); de tekstbedragen van vóór de indexering staan in
+De bedragen van art. 23 lid 4 zijn die per 1 januari 2026 (Stb. 2025, 401; de toestand vermeldt ze als
+"Per 1 januari 2026: € 550" enz.); de tekstbedragen van vóór de indexering staan in
 `art23_lid4_bedragVoorIndexering`. Open normen ("passende bestraffing", "gunstigste
 bepalingen") zijn invoergegevens.
 -/
@@ -189,17 +189,17 @@ def Boetecategorie.volgende : Boetecategorie → Option Boetecategorie
 @[artikel "23" 2]
 def art23_lid2_minimum : Nat := 3
 
-/-- Art. 23 lid 4: de bedragen in euro per 1 januari 2024 (geldend op de peildatum). -/
+/-- Art. 23 lid 4: de bedragen in euro per 1 januari 2026 (Stb. 2025, 401). -/
 @[artikel "23" 4]
 def art23_lid4_bedrag : Boetecategorie → Nat
-  | .eerste => 515
-  | .tweede => 5150
-  | .derde => 10300
-  | .vierde => 25750
-  | .vijfde => 103000
-  | .zesde => 1030000
+  | .eerste => 550
+  | .tweede => 5500
+  | .derde => 11000
+  | .vierde => 27500
+  | .vijfde => 110000
+  | .zesde => 1100000
 
-/-- Art. 23 lid 4: de bedragen in de wettekst vóór de indexering per 1 januari 2024. -/
+/-- Art. 23 lid 4: de bedragen in de wettekst zelf, van vóór de indexeringen. -/
 @[artikel "23" 4]
 def art23_lid4_bedragVoorIndexering : Boetecategorie → Nat
   | .eerste => 335
@@ -220,7 +220,7 @@ def art23_lid9_verhouding : Boetecategorie → Nat
   | .vijfde => 200
   | .zesde => 2000
 
-/-- Art. 23 lid 9: de indexering per 1 januari 2024 houdt de verhouding in stand, en het
+/-- Art. 23 lid 9: de indexering per 1 januari 2026 houdt de verhouding in stand, en het
 bedrag van de eerste categorie is een veelvoud van € 5. Hetzelfde geldt voor de bedragen
 vóór de indexering. -/
 theorem art23_lid9_verhoudingBehouden (c : Boetecategorie) :

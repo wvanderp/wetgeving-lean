@@ -1,12 +1,23 @@
 # Alcoholwet
 
-BWBR0002458, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0002458/2024-02-09).
+BWBR0002458, toestand van 2025-02-12, [brontekst](https://wetten.overheid.nl/BWBR0002458/2025-02-12).
+
+De wet verbiedt een volwassene nergens te drinken. Zij stelt eisen aan wie verkoopt en verbiedt drank voor wie jonger is dan achttien in het openbaar.
 
 ## Uitgewerkt
 
-- Bron: toestand 1 januari 2024 (`BWBR0002458_2024-01-01_0.xml`), geldend op 9 februari 2024. `H01/Begrippen.lean`: art. 1 (begrippen). `H01/Vergunning.lean`: art. 3, 4 lid 1–4, 8 lid 1 en 2 en 35. Lid 2 gebruikt het [Alcoholbesluit](../Alcoholbesluit/README.md).
+- `H01/Begrippen.lean`: art. 1 (dranken, horecabedrijf, inrichting, paracommerciële rechtspersoon).
+- `H01/Vergunning.lean`: art. 3, 4 lid 1–4, 8 lid 1, 2 en 6, en 35. Art. 8 lid 2 gebruikt het [Alcoholbesluit](../Alcoholbesluit/README.md).
+- `H01/Drinken.lean`: niets meegeven uit de horeca (art. 13 lid 1), leeftijdscontrole en dronken bezoekers (art. 20 lid 1, 2 en 4), geen alcohol in winkels en andere zaken (art. 25 lid 2), drank bij minderjarigen (art. 45) en drank geven aan minderjarigen (art. 45a).
+
+Hoe dit samenvalt met een drankverbod van de gemeente, staat bij de [APV Nissewaard](../../Gemeente/Nissewaard/APVNissewaard2020/README.md).
+
+## Interpretatiekeuzes
+
+- "Voor publiek toegankelijke plaatsen" (art. 45 en 45a) is invoer. Ook gebouwen vallen eronder.
+- "Ten hoogste twaalf dagen" (art. 35 lid 1): zie [BEVINDINGEN.md](BEVINDINGEN.md).
 
 ## Niet uitgewerkt
 
-- Art. 3 als voorbeeld van een persoonsgebonden vergunning staat alleen in de toelichting (1:5) en is overgeslagen.
-- De eisen krachtens art. 8 lid 3 (sociale hygiëne) zijn niet uitgewerkt.
+- De inhoud van de eis van sociale hygiëne (art. 8 lid 3); of iemand eraan voldoet, is invoer.
+- Verkoop in winkels en op afstand (art. 17–19a), openbare orde (art. 21), personeel (art. 24) en bestuurlijke boetes (art. 44a).

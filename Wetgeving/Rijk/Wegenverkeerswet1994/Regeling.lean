@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
+import Wetgeving.Rijk.Wegenverkeerswet1994.H02.Alcohol
 import Wetgeving.Rijk.Wegenverkeerswet1994.H02.Verkeersgedrag
 import Wetgeving.Rijk.Wegenverkeerswet1994.H11.Aansprakelijkheid
 
