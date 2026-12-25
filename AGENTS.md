@@ -23,6 +23,25 @@ Een artikel dat alleen is overgeschreven, is niet af. De waarde zit in de verban
 Een goede stelling kan mislukken: zij zou niet meer kloppen als iemand een termijn, bedrag of voorwaarde
 verkeerd overneemt. Herhaal dus niet de definitie, en verzwak een stelling niet om het bewijs rond te krijgen.
 
+## Soorten beurten
+
+Een beurt is één opdracht voor één agent. Wissel ze in deze volgorde af, zodat er niet alleen artikelen bij komen.
+
+1. **Koppelen.** Neem tien punten onder "koppel" uit `lake exe wetgeving verbeter`, liefst tussen dezelfde twee regelingen.
+   Lees van beide bepalingen de officiële tekst. Reken met de andere bepaling, of bewijs in `Samenhang/` hoe de twee zich
+   verhouden. Klaar: elk punt is gekoppeld of staat als bevinding in `BEVINDINGEN.md`. Blijkt een `vereist` onterecht, haal
+   hem dan weg en zeg waarom in de commit.
+2. **Nakijken.** Kies een regeling die jij niet hebt geschreven en trek twintig artikelen die al een regel hebben, met `shuf`
+   en niet op gevoel. Leg elk lid naast de officiële tekst: voorwaarden, uitzonderingen, getallen, en/of, tot of tot en met.
+   Klaar: fouten zijn hersteld, met een stelling die de fout had gevangen. Zet in de README van de regeling onder
+   "Nagekeken" de datum, de getrokken artikelen en het aantal fouten, ook als dat nul is.
+3. **Breken.** Trek met `shuf` twintig regels uit een regeling. Verander in elk één ding: een getal, een teken, een
+   voorwaarde. Bouw dan de modules die ervan afhangen en zet de regel terug. Klaar: elke verandering die de betekenis raakt,
+   laat een bewijs mislukken, zo nodig door een nieuwe stelling. Bouw daarna alles opnieuw en commit nooit een kapotte regel; `git diff` toont aan het
+   eind alleen nieuwe stellingen.
+4. **Uitwerken.** Een nieuwe regeling, of een deel van een grote, volgens [CONTRIBUTING.md](CONTRIBUTING.md) en de eisen
+   hierboven.
+
 ## Bronnen
 
 Schrijf nooit wettekst uit je geheugen. Haal de officiële tekst van de peildatum op (`tools/bron_bwb.py` laat
