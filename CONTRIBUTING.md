@@ -1,5 +1,8 @@
 # Meewerken
 
+Hier staat hoe je meewerkt. Waarom het zo gaat, en wanneer je een nieuwe keuze vastlegt, staat in
+[docs/adr/](docs/adr/README.md).
+
 ## Een artikel uitwerken
 
 1. Kies iets uit `lake exe wetgeving volgende`, of een artikel dat je zelf nodig hebt.

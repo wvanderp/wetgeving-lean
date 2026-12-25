@@ -3,6 +3,9 @@
 Nederlands recht in Lean 4, zonder Mathlib. Lees eerst [CONTRIBUTING.md](CONTRIBUTING.md): de afspraken voor
 de code staan daar en gelden ook hier. Tekst, namen en commits zijn in het Nederlands.
 
+Waarom iets zo is, staat in [docs/adr/](docs/adr/README.md). Lees daar de betreffende ADR voordat je een afspraak verandert, en
+schrijf een nieuwe bij een keuze die voor meer dan één regeling geldt.
+
 ## Wanneer is het af?
 
 Een artikel dat alleen is overgeschreven, is niet af. De waarde zit in de verbanden en de bewijzen.
