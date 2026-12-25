@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 151 |
-| gewijzigd, regels nakijken | 47 |
+| actueel | 155 |
+| gewijzigd, regels nakijken | 43 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -53,8 +53,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - gewijzigd en genoemd in onze toelichting: 2.7, 7.3
   - nieuwe artikelen: 7.10
   - zonder regel, gewijzigd of vervallen: 6
-- [ ] **BesluitVervoerGevaarlijkeStoffen**: 2024-01-01 → [2026-08-01](https://wetten.overheid.nl/BWBR0008080/2026-08-01)
-  - artikelen met een regel, gewijzigd: 4
 - [ ] **BesluitVoertuigen**: 2023-01-01 → [2026-07-04](https://wetten.overheid.nl/BWBR0025554/2026-07-04)
   - gewijzigd en genoemd in onze toelichting: 12
   - zonder regel, gewijzigd of vervallen: 2
@@ -94,9 +92,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - zonder regel, gewijzigd of vervallen: 2
 - [ ] **Procedureverordening**: oorspronkelijke tekst → [02024R1348-20260227](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02024R1348-20260227)
   - vergelijk de teksten met de hand
-- [ ] **RegelingAanwijzingConsumentenvuurwerk**: 2024-01-01 → [2025-12-01](https://wetten.overheid.nl/BWBR0027932/2025-12-01)
-  - artikelen met een regel, gewijzigd: 1
-  - een bijlage is gewijzigd
 - [ ] **RegelingDomeinlijstenBoa**: 2024-01-01 → [2026-09-08](https://wetten.overheid.nl/BWBR0041447/2026-09-08)
   - een bijlage is gewijzigd
 - [ ] **RegelingOptischeEnGeluidssignalen2009**: 2021-01-05 → [2026-07-01](https://wetten.overheid.nl/BWBR0025357/2026-07-01)
@@ -140,12 +135,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - met de hand vergelijken, niet als artikel in de bron: 71b, 71c
   - nieuwe artikelen: 2dd, 2ee, 2ff, 2gg, 2hh, 2ii, 27a, 29a, 29b, 29c, 29d, 32a, 55.0a, 71b, 71c, 80, 83ba, 83bb, 83bc, 96a, 106aa, 107b
   - zonder regel, gewijzigd of vervallen: 71
-- [ ] **Vuurwerkbesluit**: 2024-01-01 → [2026-08-01](https://wetten.overheid.nl/BWBR0013360/2026-08-01)
-  - artikelen met een regel, gewijzigd: 1.1.1, 1.1.3, 1.2.4, 2.3.2, 2.3.3, 2.3.4, 2.3.6, 3B.1
-  - artikelen met een regel, nu vervallen: 2.3.5a
-  - gewijzigd en genoemd in onze toelichting: 2.3.7
-  - nieuwe artikelen: 2.3.2a, 2.3.2b, 4.1, 4.2, 4.3, 4.4, 4.5
-  - zonder regel, gewijzigd of vervallen: 4
 - [ ] **WaterschapsverordeningHollandseDelta**: versie 2 → [versie 11](https://lokaleregelgeving.overheid.nl/CVDR706094/11)
   - vergelijk de teksten met de hand
 - [ ] **Wegenverkeerswet1994**: 2024-01-01 → [2026-09-01](https://wetten.overheid.nl/BWBR0006622/2026-09-01)
@@ -166,11 +155,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 1.1
   - nieuwe artikelen: 8a.53a, 8a.60a, 10.36a
   - zonder regel, gewijzigd of vervallen: 24
-- [ ] **WetMilieubeheer**: 2024-01-01 → [2026-11-10](https://wetten.overheid.nl/BWBR0003245/2026-11-10)
-  - artikelen met een regel, gewijzigd: 1.1, 10.1
-  - nieuwe artikelen: 9.2.2.1a, 9.7.2.6, 9.7.3.9, 9.8.3.1, 9.8.3.2, 9.8.3.3, 9.8.3.5, 9.8.3.7, 9.8.5.1, 9.8.5.2, 16.1a, 16.39i, 16.39sa, 16.39sb, 16.39sc, 16.39sd, 16.39x, 16.39z, 16.39aa, 16.39ab, 16.39ac, 16.39ad, 16.39ae, 16.39af, 16.39ag, 16.39ah, 16.39ai, 16.39aj, 16.39ak, 16c.3, 16c.4, 16c.5, 16c.6, 18.5d, 18.6c, 18.6d, 18.16f, 20.2
-  - zonder regel, gewijzigd of vervallen: 134
-  - een bijlage is gewijzigd
 - [ ] **WetOpDeIdentificatieplicht**: 2017-03-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0006297/2026-10-01)
   - artikelen met een regel, gewijzigd: 1
 - [ ] **WetOpDeRechterlijkeOrganisatie**: 2023-07-01 → [2025-07-01](https://wetten.overheid.nl/BWBR0001830/2025-07-01)

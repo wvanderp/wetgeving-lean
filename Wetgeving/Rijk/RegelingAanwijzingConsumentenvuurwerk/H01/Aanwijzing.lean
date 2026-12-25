@@ -4,17 +4,18 @@ import Wetgeving.Rijk.Vuurwerkbesluit.H01A.Categorie
 /-!
 # Regeling aanwijzing consumentenvuurwerk: art. 1–3 en bijlagen I en II
 
-Bron: BWBR0027932, toestand 1 januari 2024 (`BWBR0027932_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0027932/2024-02-09>
+Bron: BWBR0027932, toestand 1 december 2025. <https://wetten.overheid.nl/BWBR0027932/2025-12-01>
 
 De regeling berust op art. 2.1.1 Vuurwerkbesluit. Art. 4 en bijlage III (theatervuurwerk) zijn
 vervallen. Art. 5 trekt een oudere regeling in; art. 6 en 7 zijn slotbepalingen.
 
 Keuzes:
 * Gewichten zijn natuurlijke getallen in **microgram**; de kleinste grens is 1,6 milligram.
-* "of maximaal 10 gram zwart buskruit of maximaal 4 gram nitraat/metaal of maximaal 2 gram
+* "of maximaal 10 gram zwart buskruit of maximaal 4 gram nitraat/metaal of maximaal 0,75 gram
   perchloraat/metaal" is een grens per stof. Volgens art. 2 lid 1 onder c geldt voor een andere
   stof de grens van perchloraat/metaal.
+* "een maximum van 5% burstlading per compartiment" (sinds 1 december 2025) lezen we als: ten hoogste
+  5 % van het gewicht aan pyrotechnische stoffen in dat compartiment of die unit.
 * De bijlagen noemen eisen aan de samenstelling ("waarvan de basis bestaat uit …"). Die zijn
   een lijst toegestane bases, elk met een eigen maximum.
 * Batterijen, combinaties en samengesteld vuurwerk bestaan uit onderdelen die aan de eigen eisen
@@ -108,29 +109,35 @@ structure Artikel where
   nitrocelluloseVoortdrijvend : Option Gewicht := none
   deriving DecidableEq, Repr
 
-/-- De maxima van een burstlading per stof (gram zwart buskruit, nitraat/metaal,
-perchloraat/metaal). -/
+/-- De maxima van een burstlading per stof (zwart buskruit, nitraat/metaal, perchloraat/metaal). -/
 structure Burstgrens where
-  zwart : Nat
-  nitraat : Nat
-  perchloraat : Nat
+  zwart : Gewicht
+  nitraat : Gewicht
+  perchloraat : Gewicht
 
 /-- Bijlage I met art. 2 lid 1 onder c: het maximum hangt af van de stof; een andere stof volgt
 perchloraat/metaal. -/
 def Burstgrens.staatToe (g : Burstgrens) : Lading × Gewicht → Bool
-  | (.zwartBuskruit, w) => decide (w ≤ gram g.zwart)
-  | (.nitraatMetaal, w) => decide (w ≤ gram g.nitraat)
-  | (_, w) => decide (w ≤ gram g.perchloraat)
+  | (.zwartBuskruit, w) => decide (w ≤ g.zwart)
+  | (.nitraatMetaal, w) => decide (w ≤ g.nitraat)
+  | (_, w) => decide (w ≤ g.perchloraat)
 
-/-- 10 gram zwart buskruit, 4 gram nitraat/metaal of 2 gram perchloraat/metaal. -/
-def burst10_4_2 : Burstgrens := ⟨10, 4, 2⟩
+/-- Bijlage I: de grenzen per soort. Alleen die voor perchloraat/metaal verschilt tussen de batterij, de Romeinse kaars en de
+enkelschotsbuis; voor een mijn zijn ook de andere twee lager. -/
+def Soort.burstgrens : Soort → Option Burstgrens
+  | .batterijEnkelschotsbuizen => some ⟨gram 10, gram 4, mg 750⟩
+  | .romeinseKaars => some ⟨gram 10, gram 4, mg 500⟩
+  | .enkelschotsbuis => some ⟨gram 10, gram 4, mg 1250⟩
+  | .mijn => some ⟨gram 5, gram 2, mg 500⟩
+  | _ => none
 
-/-- 5, 2 of 1 gram (mijnen). -/
-def burst5_2_1 : Burstgrens := ⟨5, 2, 1⟩
+/-- Bijlage I: "een maximum van 5% burstlading" per compartiment of pyrotechnische unit. -/
+def Eenheid.burstTot5Procent (e : Eenheid) : Bool :=
+  e.burst.all fun b => decide (b.2 * 20 ≤ e.gewicht)
 
-/-- Alle burstladingen van een artikel blijven onder de grens. -/
-def burstBinnen (g : Burstgrens) (a : Artikel) : Bool :=
-  a.eenheden.all fun e => e.burst.all g.staatToe
+/-- Alle burstladingen van een artikel blijven onder de grens van zijn soort en onder 5 %. -/
+def burstBinnen (a : Artikel) : Bool :=
+  a.eenheden.all fun e => e.burst.all (fun b => a.soort.burstgrens.all (·.staatToe b)) && e.burstTot5Procent
 
 def aantalMetBurst (a : Artikel) : Nat := (a.eenheden.filter (·.burst.isSome)).length
 
@@ -192,15 +199,16 @@ def Soort.knalladingVerboden (s : Soort) : Bool :=
 /-- De overige eisen in de laatste kolom (art. 2 lid 1 onder d). -/
 def overigeEisen (a : Artikel) : Bool :=
   match a.soort with
-  | .batterijEnkelschotsbuizen => elkeEenheidTot (gram 15) a && burstBinnen burst10_4_2 a
+  | .batterijEnkelschotsbuizen => elkeEenheidTot (gram 15) a && burstBinnen a
   | .grondmobiel => elkeEenheidTot (gram 3) a
   | .grondtolF2 => elkeEenheidTot (gram 8) a
-  | .mijn => decide (aantalMetBurst a ≤ 5) && burstBinnen burst5_2_1 a &&
+  | .mijn => decide (aantalMetBurst a ≤ 5) && burstBinnen a &&
       a.nitrocelluloseVoortdrijvend.all fun w => decide (w ≤ gram 8)
-  | .draaizon => a.eenheden.all fun e => decide (e.fluiteffect ≤ gram 5)
+  | .draaizon => (a.eenheden.all fun e => decide (e.fluiteffect ≤ gram 5)) &&
+      decide ((a.eenheden.map (·.fluiteffect)).sum ≤ gram 10)
   | .romeinseKaars => decide (2 ≤ a.eenheden.length) && elkeEenheidTot (gram 10) a &&
-      decide (aantalMetBurst a ≤ 5) && burstBinnen burst10_4_2 a
-  | .enkelschotsbuis => burstBinnen burst10_4_2 a
+      decide (aantalMetBurst a ≤ 5) && burstBinnen a
+  | .enkelschotsbuis => burstBinnen a
   | .schertslucifer => a.knallading.all fun k =>
       k.1 == .zilverfulminaat && decide (k.2 ≤ 2500)
   | _ => true
@@ -230,6 +238,10 @@ def totaal (as : List Artikel) : Gewicht := (as.map (·.gewicht)).sum
 def Geheel.gewicht : Geheel → Gewicht
   | .los a => a.gewicht
   | .batterij _ as | .combinatie _ as => totaal as
+
+def Geheel.onderdelen : Geheel → List Artikel
+  | .los a => [a]
+  | .batterij _ as | .combinatie _ as => as
 
 def Geheel.categorie : Geheel → Categorie
   | .los a => a.categorie
@@ -287,14 +299,16 @@ def Samenstel.categorie : Samenstel → Categorie
   | .samengesteld c _ _ => c
 
 /-- Art. 2 lid 1 onder b–d met bijlage I en II. Samengesteld vuurwerk: ten hoogste 2000 gram in
-totaal, met lid 6 en zonder externe ondersteuning. -/
+totaal, 5 % burstlading per unit, met lid 6 en zonder externe ondersteuning. -/
 @[artikel "2" 1]
 def art2_lid1_voldoetAanBijlage (v : Vuurwerk) : Bool :=
   match v.samenstel with
   | .enkel g => g.voldoetAanRij
   | .samengesteld c gs a =>
       c == .f2 && !gs.isEmpty && decide ((gs.map Geheel.gewicht).sum ≤ gram 2000) &&
-        gs.all Geheel.voldoetAanRij && a.eenAansteekEnEenReservelont &&
+        gs.all Geheel.voldoetAanRij &&
+        (gs.all fun g => g.onderdelen.all fun x => x.eenheden.all Eenheid.burstTot5Procent) &&
+        a.eenAansteekEnEenReservelont &&
         a.gemeenschappelijkePlaat && a.toegestaneKoppeling &&
         v.uitvoering.externeOndersteuner.isNone
 
@@ -350,13 +364,37 @@ theorem art2_aangewezen_f1OfF2 (v : Vuurwerk) (h : art2_aangewezen v = true) :
   cases hs : v.samenstel with
   | enkel g => rw [hs] at h1; exact Geheel.voldoetAanRij_categorie g h1
   | samengesteld c gs a =>
-    rw [hs] at h1; simp at h1; right; exact h1.1.1.1.1.1.1.1
+    rw [hs] at h1; simp at h1; right; exact h1.1.1.1.1.1.1.1.1
 
 /-- Een losse vuurpijl of Romeinse kaars staat niet als artikel in de bijlagen: een losse
 Romeinse kaars is nooit aangewezen. -/
 theorem art2_losseRomeinseKaars (a : Artikel) (u : Uitvoering) (h : a.soort = .romeinseKaars) :
     art2_aangewezen ⟨.enkel (.los a), u⟩ = false := by
   simp [art2_aangewezen, art2_lid1_voldoetAanBijlage, Geheel.voldoetAanRij, h, Soort.bijlage]
+
+/-- De grenzen voor perchloraat/metaal sinds 1 december 2025: een batterij met een compartiment van 15 gram en 0,75 gram
+burstlading mag nog net. Een milligram meer mag niet, en 0,75 gram in een compartiment van 14 gram ook niet: dat is
+meer dan 5 %. -/
+theorem art2_burstladingBatterij :
+    let v (compartiment burst : Gewicht) : Vuurwerk := ⟨.enkel (.los {
+      soort := .batterijEnkelschotsbuizen, categorie := .f2, gewicht := gram 100
+      eenheden := [{ gewicht := compartiment, burst := some (.perchloraatMetaal, burst) }] }), {}⟩
+    art2_aangewezen (v (gram 15) (mg 750)) = true ∧ art2_aangewezen (v (gram 15) (mg 751)) = false ∧
+      art2_aangewezen (v (gram 14) (mg 750)) = false := by decide
+
+/-- **Bevinding.** Een compartiment van een batterij weegt ten hoogste 15 gram. Met 5 % is de burstlading dan nooit zwaarder dan
+0,75 gram, zodat de hogere grenzen voor zwart buskruit (10 gram) en nitraat/metaal (4 gram) niets meer toevoegen. -/
+theorem art2_batterij_5procentBepaalt (e : Eenheid) (l : Lading) (w : Gewicht) (hb : e.burst = some (l, w))
+    (hg : e.gewicht ≤ gram 15) (h5 : e.burstTot5Procent = true) : w ≤ mg 750 := by
+  simp [Eenheid.burstTot5Procent, hb] at h5
+  exact Nat.le_of_mul_le_mul_right (c := 20) (Nat.le_trans h5 hg) (by decide)
+
+/-- Een draaizon mag 10 gram fluitlading hebben, verdeeld over compartimenten van ten hoogste 5 gram. -/
+theorem art2_fluitladingDraaizon :
+    let v (aantal : Nat) : Vuurwerk := ⟨.enkel (.los {
+      soort := .draaizon, categorie := .f2, gewicht := gram 40
+      eenheden := List.replicate aantal { gewicht := gram 5, fluiteffect := gram 5 } }), {}⟩
+    art2_aangewezen (v 2) = true ∧ art2_aangewezen (v 3) = false := by decide
 
 /-- Een sterretje van 20 gram mag in categorie F2, niet in F1. -/
 example :

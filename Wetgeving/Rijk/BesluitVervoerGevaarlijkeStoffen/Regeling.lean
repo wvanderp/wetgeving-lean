@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Besluit vervoer gevaarlijke stoffen"
   soort := .amvb
   id := some "BWBR0008080"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0008080/2024-02-09"
+  toestand := some "2026-08-01"
+  bron := some "https://wetten.overheid.nl/BWBR0008080/2026-08-01"
 
 end Wetgeving.BesluitVervoerGevaarlijkeStoffen

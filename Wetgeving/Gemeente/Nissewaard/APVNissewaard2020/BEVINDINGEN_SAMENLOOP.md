@@ -140,8 +140,8 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 ## Vuurwerkbesluit
 
-- De APV regelt consumentenvuurwerk sinds 19 december 2026 niet meer: 2:71 tot en met 2:73 zijn vervallen. Verkoop en afsteken staan alleen nog in het besluit.
-- Voor fop- en schertsvuurwerk gelden het afsteektijdvak en de verkoopdagen niet (art. 2.3.7). Het besluit voorziet daar niet in het geluid, zodat APV 4:6 aanvult (`fopEnScherts_nietVoorzien`).
+- De APV regelt consumentenvuurwerk sinds 19 december 2026 niet meer: 2:71 tot en met 2:73 zijn vervallen. Verkoop en afsteken staan alleen nog in de Wet milieubeheer (art. 9.2.2.1a) en het besluit.
+- Vuurwerk van F1 mag het hele jaar worden verkocht en afgestoken. Het besluit voorziet daar niet in het geluid, zodat APV 4:6 aanvult (`f1_nietVoorzien`).
 
 ## Waterschapsverordening Hollandse Delta
 

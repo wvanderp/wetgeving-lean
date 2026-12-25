@@ -4,12 +4,11 @@ import Wetgeving.Rijk.RegelingAanwijzingConsumentenvuurwerk.H01.Aanwijzing
 /-!
 # Vuurwerkbesluit, hoofdstuk 1: begrippen, reikwijdte en algemene verboden
 
-Bron: BWBR0013360, toestand 1 januari 2024 (`BWBR0013360_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0013360/2024-02-09>
+Bron: BWBR0013360, toestand 1 augustus 2026. <https://wetten.overheid.nl/BWBR0013360/2026-08-01>
 
 Uitgewerkt: art. 1.1.1 (vuurwerk, consumentenvuurwerk, professioneel vuurwerk, fop- en
-schertsvuurwerk, bedrijfsmatig), 1.1.2a, 1.1.3, 1.1.5, 1.2.2 lid 3, 1.2.4 en 1.2.7. De overige
-artikelen regelen handel, vervoer, melding en administratie; de APV raakt ze niet.
+schertsvuurwerk, bedrijfsmatig), 1.1.2a, 1.1.3 lid 1 en 2, 1.2.2 lid 3 en 8 en 1.2.7. Art. 1.1.5, 1.2.4 en 1.2.5 lid 2
+staan in hoofdstuk 2. De overige artikelen regelen handel, melding en administratie.
 -/
 
 namespace Wetgeving.Vuurwerkbesluit
@@ -47,6 +46,11 @@ consumentenvuurwerk. De categorie van de samenstelling moet die van het artikel 
 def art2_1_1_aangewezen (a : PyrotechnischArtikel) : Bool :=
   a.samenstelling.any fun v => v.samenstel.categorie == a.categorie && art2_aangewezen v
 
+/-- Art. 2.1.1 met art. 3 van de regeling: aangewezen als fop- en schertsvuurwerk. -/
+@[artikel "2.1.1"]
+def art2_1_1_aangewezenAlsFopEnScherts (a : PyrotechnischArtikel) : Bool :=
+  a.samenstelling.any fun v => v.samenstel.categorie == a.categorie && art3_fopEnScherts v
+
 /-- Art. 1.1.1 lid 1: "consumentenvuurwerk": categorie F1 of F2 en aangewezen. -/
 @[artikel "1.1.1" 1]
 def art1_1_1_consumentenvuurwerk (a : PyrotechnischArtikel) : Bool :=
@@ -62,8 +66,12 @@ def art1_1_1_professioneelVuurwerk (a : PyrotechnischArtikel) : Bool :=
 is aangewezen (art. 3 van de regeling: ook Bengaalse fakkels en sterretjes van F2). -/
 @[artikel "1.1.1" 1]
 def art1_1_1_fopEnScherts (a : PyrotechnischArtikel) : Bool :=
-  a.categorie == .f1 ||
-    a.samenstelling.any fun v => v.samenstel.categorie == a.categorie && art3_fopEnScherts v
+  a.categorie == .f1 || art2_1_1_aangewezenAlsFopEnScherts a
+
+/-- Wat als fop- en schertsvuurwerk is aangewezen, is het ook. Omgekeerd niet: alle F1 is fop- en schertsvuurwerk, ook
+zonder aanwijzing. -/
+theorem art2_1_1_fopEnScherts (a : PyrotechnischArtikel) (h : art2_1_1_aangewezenAlsFopEnScherts a = true) :
+    art1_1_1_fopEnScherts a = true := by simp [art1_1_1_fopEnScherts, h]
 
 /-- Art. 1.2.2 lid 8: voor de leden 1–3 is ook professioneel vuurwerk: P1/P2 dat als vuurwerk
 wordt gebruikt, en niet ingedeelde artikelen. -/
@@ -140,6 +148,9 @@ structure Gebruiker where
   onderzoeksinstelling : Bool := false
   /-- Art. 3B.1 lid 1: houder van een toepassingsvergunning. -/
   toepassingsvergunning : Bool := false
+  /-- Art. 1.1.1 lid 1: ontheffinghouder (art. 9.2.2.1a lid 4 Wet milieubeheer), of een ontbrander die hij heeft
+  aangewezen (lid 5 onder e). -/
+  ontheffing : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## Algemene verboden die een particulier in de openbare ruimte raken -/
@@ -159,5 +170,12 @@ def art1_2_7_verboden (a : PyrotechnischArtikel) (g : Gebruiker) (ontbranding ge
     Bool :=
   (art1_1_1_vuurwerk a || art1A_1_3_lid3_b_theatergebruik a.categorie) &&
     !g.bedrijfsmatig && ontbranding && gevaar
+
+/-- Vuurwerk van F1 is altijd fop- en schertsvuurwerk en nooit professioneel, ook als het niet aan de regeling van de Minister
+voldoet: voor F1 vraagt art. 1.1.1 geen aanwijzing. -/
+theorem art1_1_1_f1 (a : PyrotechnischArtikel) (h : a.categorie = .f1) :
+    art1_1_1_vuurwerk a = true ∧ art1_1_1_fopEnScherts a = true ∧ art1_2_2_lid8_professioneel a = false := by
+  simp [art1_1_1_vuurwerk, art1A_1_3_lid3_a_vuurwerk, art1_1_1_fopEnScherts, art1_2_2_lid8_professioneel,
+    art1_1_1_professioneelVuurwerk, h]
 
 end Wetgeving.Vuurwerkbesluit

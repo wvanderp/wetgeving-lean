@@ -356,9 +356,9 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Vuurwerkbesluit
 
-- Koppelpunt APV 4:6 lid 3: `afsteken_voorziet (f : Afsteken)` is gebruikt in `APVNissewaard2020.H4.Art4_6_Situatie.vuurwerkbesluit`. Het besluit voorziet als art. 2.3.6 (particulier) of art. 3B.1 (bedrijfsmatig) het afsteken regelt, ook binnen het toegestane tijdvak.
-- Niet uitgewerkt, omdat de APV het niet raakt: art. 1.2.5–1.2.6 en 1.3–1.4 (vervoer, reclame, meldingen, registratie), hoofdstuk 1A (conformiteit), 3A en 3B.2–3B.8. Verwijzingen naar het Besluit activiteiten leefomgeving (verkoopruimte, opslag) zijn feiten in `Verkoop`.
-- APV 4:6 lid 3 → toepasselijke bepaling over het betrokken vuurwerk en de betrokken handeling, waaronder art. 2.3.6 over afsteken. Volg de definities en rechtstreekse uitvoeringsregels.
+- Koppelpunt APV 4:6 lid 3: `afsteken_voorziet (f : Afsteken)` is gebruikt in `APVNissewaard2020.H4.Art4_6_Situatie.vuurwerkbesluit`. Het besluit voorziet als art. 1.2.2 lid 3 (professioneel vuurwerk), art. 2.3.2a (met ontheffing) of art. 3B.1 (bedrijfsmatig) het afsteken regelt. Het vuurwerkverbod voor F2 staat in art. 9.2.2.1a Wet milieubeheer, en die wet noemt 4:6 lid 3 niet.
+- Niet uitgewerkt, omdat de APV het niet raakt: art. 1.2.6 en 1.3–1.4 (reclame, meldingen, registratie), het grootste deel van hoofdstuk 1A (conformiteit), 3A, 3B.2–3B.8 en hoofdstuk 4 (pyro-pass). Verwijzingen naar het Besluit activiteiten leefomgeving (verkoopruimte, opslag) zijn feiten in `Verkoop`.
+- APV 4:6 lid 3 → toepasselijke bepaling over het betrokken vuurwerk en de betrokken handeling, waaronder art. 1.2.2 en 3B.1 over afsteken. Volg de definities en rechtstreekse uitvoeringsregels.
 
 ## Waterschapsverordening Hollandse Delta
 

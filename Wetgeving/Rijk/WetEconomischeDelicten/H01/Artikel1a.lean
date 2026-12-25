@@ -4,7 +4,8 @@ import Wetgeving.Rijk.WetEconomischeDelicten.H01.Artikel1
 # Wet op de economische delicten, art. 1a: de lijst van milieudelicten
 
 Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 1a volledig, in de volgorde van
-de wet en met dezelfde notatie als art. 1.
+de wet en met dezelfde notatie als art. 1. Art. 9.2.2.1a Wet milieubeheer (het vuurwerkverbod) staat er al bij; dat is
+sinds 1 augustus 2026 in de lijst opgenomen.
 -/
 
 namespace Wetgeving.WetEconomischeDelicten
@@ -51,7 +52,7 @@ def art1a_onder1 : List Vermelding := [
       bepalingen!"6.51 lid 1; 6.54 lid 4; 6.55 lid 1; 6.58 lid 2; * (krachtens titel 6.5, voor zover \
       aangeduid als strafbare feiten)",
     .van .wetMilieubeheer
-      bepalingen!"2.5; 8.40 lid 1; 9.2.1.2; 9.2.1.5; 9.2.2.1; 9.2.2.6; 9.2.2.6a; 9.3.1; 9.3.3 lid 1; \
+      bepalingen!"2.5; 8.40 lid 1; 9.2.1.2; 9.2.1.5; 9.2.2.1; 9.2.2.1a; 9.2.2.6; 9.2.2.6a; 9.3.1; 9.3.3 lid 1; \
       9.3a.3 lid 1; 9.5.8 lid 6; 9.7.2.3; 9.7.2.5; 9.7.4.2 t/m 9.7.4.5; 9.7.4.10; 9.7.4.12; \
       9.7.4.13; 9.8.2.3; 9.8.2.5; 10.1; 10.2 lid 1; 10.37 lid 1; 10.39 lid 1; 10.45 lid 1 \
       onder b; 10.47 lid 1; 10.54 lid 1; 10.56 lid 1,2; 10.57; 10.60 lid 1,2,3,4; 16.5; 16.13; \

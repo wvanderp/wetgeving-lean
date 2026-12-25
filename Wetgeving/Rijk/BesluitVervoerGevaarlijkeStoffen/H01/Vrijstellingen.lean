@@ -1,16 +1,15 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.H01.Reikwijdte
-import Wetgeving.Rijk.Vuurwerkbesluit.H01.Begrippen
+import Wetgeving.Rijk.Vuurwerkbesluit.H02.Consumentenvuurwerk
 import Wetgeving.Rijk.RegelingVervoerOverLandGevaarlijkeStoffen.H01.Vervoer
 
 /-!
 # Besluit vervoer gevaarlijke stoffen, art. 4: toegestane handelingen
 
-Bron: BWBR0008080, toestand 1 januari 2024 (`BWBR0008080_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0008080/2024-02-09>
+Bron: BWBR0008080, toestand 1 augustus 2026. <https://wetten.overheid.nl/BWBR0008080/2026-08-01>
 
 Art. 4 staat handelingen toe die anders onder de regels van het ADR vallen. Voor de APV zijn van
-belang: onderdeel g (particulier, huishoudelijk gebruik) en onderdeel h (consumentenvuurwerk). De
+belang: onderdeel g (particulier, huishoudelijk gebruik) en onderdeel h (sinds 1 augustus 2026 alleen fop- en schertsvuurwerk). De
 wet blijft op die handelingen van toepassing: lid 4 stelt er eigen eisen aan.
 -/
 
@@ -26,8 +25,8 @@ inductive Art4_Grond where
   /-- g: niet voor beroep of onderneming, geschikt en bestemd voor eigen huishoudelijk gebruik, in
   een redelijke hoeveelheid. -/
   | g_huishoudelijk (beroepOfOnderneming geschiktEnBestemd redelijkeHoeveelheid : Bool)
-  /-- h: aangewezen vuurwerk (art. 2.1.1 Vuurwerkbesluit) voor eigen gebruik, ten hoogste 25 kg
-  per vervoermiddel. -/
+  /-- h: "vuurwerk dat op grond van artikel 2.1.1 van het Vuurwerkbesluit is aangewezen als fop- en schertsvuurwerk", voor
+  eigen gebruik, ten hoogste 25 kg per vervoermiddel. -/
   | h_vuurwerk (artikel : Vuurwerkbesluit.PyrotechnischArtikel) (eigenGebruik : Bool)
       (gewichtGram : Nat)
   deriving DecidableEq, Repr
@@ -37,13 +36,21 @@ inductive Art4_Grond where
 def art4_lid1_toegestaan : Art4_Grond → Bool
   | .bijzondereGroep => true
   | .g_huishoudelijk beroep geschikt hoeveelheid => !beroep && geschikt && hoeveelheid
-  | .h_vuurwerk a eigen w => Vuurwerkbesluit.art2_1_1_aangewezen a && eigen && decide (w ≤ 25000)
+  | .h_vuurwerk a eigen w => Vuurwerkbesluit.art2_1_1_aangewezenAlsFopEnScherts a && eigen && decide (w ≤ 25000)
 
 /-- Art. 4 lid 4: alleen als de stof deugdelijk is verpakt of bewaard en de handelingen met de
 vereiste behoedzaamheid geschieden. -/
 @[artikel "4" 4]
 def art4_lid4_toegestaan (g : Art4_Grond) (deugdelijkVerpakt behoedzaam : Bool) : Bool :=
   art4_lid1_toegestaan g && deugdelijkVerpakt && behoedzaam
+
+/-- Wat onderdeel h toestaat, verbiedt art. 1.2.5 lid 2 van het Vuurwerkbesluit niet: aangewezen fop- en schertsvuurwerk is
+daar uitgezonderd (art. 2.3.7). -/
+theorem art4_h_vuurwerkbesluit (a : Vuurwerkbesluit.PyrotechnischArtikel) (eigen : Bool) (w : Nat)
+    (b : Option Vuurwerkbesluit.Art1_2_5_Bestemming) (h : art4_lid1_toegestaan (.h_vuurwerk a eigen w) = true) :
+    Vuurwerkbesluit.art1_2_5_lid2_verboden a b = false := by
+  simp only [art4_lid1_toegestaan, Bool.and_eq_true] at h
+  simp [Vuurwerkbesluit.art1_2_5_lid2_verboden, Vuurwerkbesluit.art2_1_1_fopEnScherts a h.1.1]
 
 /-- Een particulier die carbid in de auto meeneemt voor carbidschieten, kan zich niet op
 onderdeel g beroepen als het niet voor huishoudelijk gebruik is bestemd. -/

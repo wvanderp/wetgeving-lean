@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Regeling aanwijzing consumentenvuurwerk"
   soort := .ministerieleRegeling
   id := some "BWBR0027932"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0027932/2024-02-09"
+  toestand := some "2025-12-01"
+  bron := some "https://wetten.overheid.nl/BWBR0027932/2025-12-01"
 
 end Wetgeving.RegelingAanwijzingConsumentenvuurwerk

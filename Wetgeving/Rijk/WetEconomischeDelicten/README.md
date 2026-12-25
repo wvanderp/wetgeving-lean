@@ -18,7 +18,7 @@ Een voorschrift uit een besluit of verordening krijgt het nummer van het wetsart
 
 ## Uitgewerkt
 
-- [H01/Wetten.lean](H01/Wetten.lean), [H01/Artikel1.lean](H01/Artikel1.lean) en [H01/Artikel1a.lean](H01/Artikel1a.lean): de volledige lijsten van art. 1 en 1a, met 1324 bepalingen uit 134 regelingen. [H01/Notatie.lean](H01/Notatie.lean) legt de notatie uit.
+- [H01/Wetten.lean](H01/Wetten.lean), [H01/Artikel1.lean](H01/Artikel1.lean) en [H01/Artikel1a.lean](H01/Artikel1a.lean): de volledige lijsten van art. 1 en 1a, met 1325 bepalingen uit 134 regelingen. Uit de nieuwere tekst is alleen art. 9.2.2.1a Wet milieubeheer (het vuurwerkverbod, sinds 1 augustus 2026) al toegevoegd. [H01/Notatie.lean](H01/Notatie.lean) legt de notatie uit.
 - [H01/Delicten.lean](H01/Delicten.lean): opzoeken in de lijsten, misdrijf of overtreding, deelneming en poging (art. 1–4), en de weg via de [Omgevingswet](../Omgevingswet/README.md) voor vergunningen uit een APV (`art1a_lokaleVergunning`).
 - [H01/Samenloop.lean](H01/Samenloop.lean): bewezen is dat geen bepaling zonder voorwaarde in twee categorieën staat.
 - [H02/Straffen.lean](H02/Straffen.lean) en [H02/Uitvoering.lean](H02/Uitvoering.lean): straffen, maatregelen, bewind en overlijden (art. 5–16). De boetes komen uit het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md).

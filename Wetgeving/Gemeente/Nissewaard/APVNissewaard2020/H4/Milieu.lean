@@ -7,6 +7,7 @@ import Wetgeving.Gemeente.Nissewaard.OmgevingsplanNissewaard.H22.Plan
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.H01.Ballons
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Onderzoek.Hoofdstuk4
 import Wetgeving.Rijk.Vuurwerkbesluit.H02.Consumentenvuurwerk
+import Wetgeving.Rijk.WetMilieubeheer.H09.Vuurwerkverbod
 import Wetgeving.Rijk.WetLuchtvaart.H01.Luchtvaartuig
 import Wetgeving.Rijk.WetMilieubeheer.H01.Inrichting
 import Wetgeving.Rijk.WetOpenbareManifestaties.H04.Voorziening
@@ -156,11 +157,11 @@ def Art4_6_Situatie.wom (s : Art4_6_Situatie) : Bool :=
       klokgeluiBijPlechtigheid := s.klokgeluiBijPlechtigheid
       oproepTotBelijden := s.oproepTotBelijden }
 
-/-- Een APV-moment in de termen van het Vuurwerkbesluit (weekdag 0 = maandag). -/
+/-- Een APV-moment in de termen van het Vuurwerkbesluit. -/
 def vuurwerkMoment (t : Moment) : Wetgeving.Vuurwerkbesluit.Moment :=
-  { maand := t.datum.maand, dag := t.datum.dag, weekdag := t.dag % 7, minuut := t.minuut }
+  { maand := t.datum.maand, dag := t.datum.dag, minuut := t.minuut }
 
-/-- Het Vuurwerkbesluit voorziet: art. 2.3.6 of 3B.1 regelt dit afsteken. -/
+/-- Het Vuurwerkbesluit voorziet: art. 1.2.2, 2.3.2a of 3B.1 regelt dit afsteken. -/
 def Art4_6_Situatie.vuurwerkbesluit (s : Art4_6_Situatie) : Bool :=
   s.vuurwerk.any fun v => Wetgeving.Vuurwerkbesluit.afsteken_voorziet
     { artikel := v.artikel, gebruiker := v.gebruiker, moment := vuurwerkMoment s.moment
@@ -214,13 +215,24 @@ theorem art4_6_betoging :
     art4_6_overtreding { voorbeeldStraatmuziek with vermakelijkheid := some {} } = true := by
   decide +kernel
 
-/-- Knalvuurwerk van een particulier valt onder het Vuurwerkbesluit, op welk moment het ook wordt
-afgestoken. Sterretjes en ander fop- en schertsvuurwerk regelt dat besluit op dit punt niet: hinder
-daarvan valt wel onder 4:6. -/
+/-- Vuurwerk van F2 dat niet voor consumenten is aangewezen, valt onder het Vuurwerkbesluit (art. 1.2.2). Vuurwerk van F1 regelt
+dat besluit op dit punt niet: hinder daarvan valt onder 4:6. -/
 theorem art4_6_vuurwerk :
     let v (c : Wetgeving.Vuurwerkbesluit.Categorie) : Art4_6_Situatie :=
       { voorbeeldStraatmuziek with vuurwerk := some { artikel := { categorie := c } } }
     art4_6_overtreding (v .f2) = false ∧ art4_6_overtreding (v .f1) = true := by decide +kernel
+
+/-- **Bevinding.** Het verbod op aangewezen vuurwerk van F2 staat sinds 1 augustus 2026 in de Wet milieubeheer, en die noemt lid 3
+niet. Wie zulk vuurwerk zonder ontheffing afsteekt, overtreedt dus de wet én, bij hinder, 4:6. Met een ontheffing regelt het
+Vuurwerkbesluit het afsteken en geldt 4:6 niet. -/
+theorem art4_6_vuurwerkverbod :
+    let a : Wetgeving.Vuurwerkbesluit.PyrotechnischArtikel :=
+      { categorie := .f2
+        samenstelling := some ⟨.enkel (.los { soort := .fontein, categorie := .f2, gewicht := 1000000 }), {}⟩ }
+    let s (ontheffing : Bool) : Art4_6_Situatie :=
+      { voorbeeldStraatmuziek with vuurwerk := some { artikel := a, gebruiker := { ontheffing := ontheffing } } }
+    WetMilieubeheer.art9_2_2_1a_lid1_verboden a.categorie (Vuurwerkbesluit.art2_1_1_aangewezen a) false false = true ∧
+      art4_6_overtreding (s false) = true ∧ art4_6_overtreding (s true) = false := by decide +kernel
 
 /-- In een stiltegebied voorziet de Omgevingsverordening in versterkt geluid; daarbuiten niet. -/
 theorem art4_6_stiltegebied :

@@ -1,0 +1,7 @@
+# Bevindingen: Vuurwerkbesluit
+
+- **Art. 3B.1 lid 1 verwijst naar het verkeerde artikel.** Voor afsteken is een vergunning nodig "met uitzondering van de situatie, bedoeld in artikel 2.3.6". Dat artikel ging over afsteken door burgers, maar gaat sinds 1 augustus 2026 over brillen en lonten bij de verkoop. Letterlijk gelezen mag een burger dus zelfs geen sterretje van F1 afsteken (`art3B_1_burger`). Dat is niet bedoeld: volgens de toelichting blijft F1 "gedurende het hele jaar toegestaan" ([Stb. 2026, 168](https://zoek.officielebekendmakingen.nl/stb-2026-168.html)). Art. 1.1.5 heeft dezelfde oude verwijzing.
+- **Sterretjes van F2.** Art. 2.3.7 zondert fop- en schertsvuurwerk uit, ook sterretjes en Bengaalse fakkels van F2. De Wet milieubeheer verbiedt al het vuurwerk van F2, dus daar helpt de uitzondering een burger niet (`sterretjeF2_tochVerboden`).
+- **Precies 1 inch.** Art. 2.3.2a lid 1 onder b noemt 40 meter voor een kaliber "tot en met 1 inch" en 60 meter "vanaf 1 inch". Bij precies 1 inch gelden beide (`art2_3_2a_precies1Inch`).
+- **Verkoopdagen.** De Wet milieubeheer laat verkoop aan een ontheffinghouder toe op 29, 30 en 31 december, het besluit alleen op 31 december van 12.00 tot 18.00 uur (`verkoop_besluitStrenger`). Dat botst niet, maar de ruimte van de wet blijft voor een deel ongebruikt.
+- **Leeftijd.** Art. 2.3.5 noemt nog 16 jaar voor F2. Aan een particulier mag F2 niet meer worden verkocht en een ontbrander moet 18 zijn, dus de grens doet weinig meer (`art2_3_2a_leeftijd`).
