@@ -23,6 +23,7 @@ De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De
 - [HV/Opvolging.lean](HV/Opvolging.lean): aannemen en toelaten, opvolging, einde van het lidmaatschap en tijdelijke vervanging (hoofdstuk V, W en X).
 - [HY/EuropeesParlement.lean](HY/EuropeesParlement.lean): wie lid kan zijn van het Europees Parlement.
 - [HZ/Strafbepalingen.lean](HZ/Strafbepalingen.lean): de straffen, met de boetebedragen uit het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md), en de uitzonderingen op de AVG.
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): bewijzen dat art. B 1, B 2, B 5 en Pa 2 dezelfde mensen aanwijzen als art. 54, 55 en 129 van de [Grondwet](../Grondwet/README.md), en dat art. B 3 binnen art. 130 blijft. `Persoon.alsKiezer` leest één persoon voor beide wetten. Voorwaarde: de strafrechter mocht de ontzetting uitspreken.
 
 ### Getoetst aan echte uitslagen
 

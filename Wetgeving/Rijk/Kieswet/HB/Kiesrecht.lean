@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.Kieswet.HA.Begrippen
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H01.Algemeen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Ontzettingsvonnis
 
 /-!
 # Kieswet, hoofdstuk B: het kiesrecht
@@ -16,7 +17,8 @@ Drie peilmomenten lopen door elkaar:
 * de vrijheidsbeneming van art. B 6: de dag van de stemming.
 
 Het verblijfsrecht komt uit art. 8 Vreemdelingenwet 2000. Waar iemand "werkelijke woonplaats" heeft, is
-een feit; art. B 4 geeft een weerlegbaar vermoeden uit de basisregistratie personen.
+een feit; art. B 4 geeft een weerlegbaar vermoeden uit de basisregistratie personen. Of iemand is uitgesloten, volgt uit de
+strafvonnissen en art. 31 Wetboek van Strafrecht.
 -/
 
 namespace Wetgeving.Kieswet
@@ -93,9 +95,9 @@ structure Persoon (G : Type) where
   /-- Art. B 3 lid 3: door een andere staat uitgezonden lid van een diplomatieke of consulaire
   vertegenwoordiging, of niet-Nederlands gezinslid daarvan. -/
   diplomaat : Bool := false
-  /-- Art. B 5: bij onherroepelijke uitspraak ontzet van het kiesrecht, naar de toestand op de dag van
-  de kandidaatstelling. -/
-  ontzet : Bool := false
+  /-- De strafvonnissen waarin een ontzetting is uitgesproken. Of iemand van het kiesrecht is uitgesloten, volgt daaruit
+  (`Persoon.ontzet`). -/
+  ontzettingen : List WetboekVanStrafrecht.Ontzettingsvonnis := []
   /-- Art. Y 3 onder b, 3°: uitgesloten in de lidstaat waarvan de persoon onderdaan is. -/
   uitgeslotenInEigenLidstaat : Bool := false
   deriving DecidableEq, Repr
@@ -109,6 +111,14 @@ structure Peildagen where
 /-- De leeftijdseis: op de dag van de stemming achttien jaar. -/
 def Persoon.achttien {G : Type} (p : Persoon G) (d : Peildagen) : Bool :=
   Datum.leeftijdBereikt p.geboren d.stemming 18
+
+/-- Art. B 5 lid 1: "zij die bij onherroepelijke rechterlijke uitspraak van het kiesrecht zijn ontzet", op deze dag. -/
+@[artikel "B 5" 1]
+def ontzetVanKiesrecht (vonnissen : List WetboekVanStrafrecht.Ontzettingsvonnis) (dag : Datum) : Bool :=
+  vonnissen.any fun v => v.ontzetting.recht == .kiesrecht && v.geldtOp dag.nr
+
+@[inherit_doc ontzetVanKiesrecht, artikel "B 5" 1]
+def Persoon.ontzet {G : Type} (p : Persoon G) (dag : Datum) : Bool := ontzetVanKiesrecht p.ontzettingen dag
 
 /-! ## Art. B 1 en Pa 2: Nederlanders buiten Nederland -/
 
@@ -124,12 +134,12 @@ def art_B1_lid2_uitgezonderd {G : Type} (p : Persoon G) : Bool :=
 /-- Art. B 1: kiesrecht voor de Tweede Kamer. -/
 @[artikel "B 1"]
 def art_B1_kiesgerechtigd {G : Type} (p : Persoon G) (d : Peildagen) : Bool :=
-  p.nederlander && p.achttien d && !art_B1_lid2_uitgezonderd p && !p.ontzet
+  p.nederlander && p.achttien d && !art_B1_lid2_uitgezonderd p && !p.ontzet d.kandidaatstelling
 
 /-- Art. Pa 2: kiesrecht voor het kiescollege voor Nederlanders die geen ingezetenen zijn. -/
 @[artikel "Pa 2"]
 def art_Pa2_kiesgerechtigd {G : Type} (p : Persoon G) (d : Peildagen) : Bool :=
-  p.nederlander && p.achttien d && !p.woonplaats.inNederland && !art_B1_lid2_uitgezonderd p && !p.ontzet
+  p.nederlander && p.achttien d && !p.woonplaats.inNederland && !art_B1_lid2_uitgezonderd p && !p.ontzet d.kandidaatstelling
 
 /-! ## Art. B 2–B 3: provincie, waterschap en gemeente -/
 
@@ -142,7 +152,7 @@ def Persoon.woontIn {G : Type} (p : Persoon G) (gebied : G → Bool) : Bool :=
 /-- Art. B 2: ingezetene van de provincie, Nederlander en achttien. -/
 @[artikel "B 2"]
 def art_B2_kiesgerechtigd {G : Type} (provincie : G → Bool) (p : Persoon G) (d : Peildagen) : Bool :=
-  p.woontIn provincie && p.nederlander && p.achttien d && !p.ontzet
+  p.woontIn provincie && p.nederlander && p.achttien d && !p.ontzet d.kandidaatstelling
 
 /-- Art. B 3 lid 2 onder a: de gronden van art. 8 Vreemdelingenwet 2000 die meetellen. -/
 @[artikel "B 3" 2]
@@ -171,14 +181,14 @@ def art_B3_lid3_uitgezonderd {G : Type} (p : Persoon G) : Bool := !p.nederlander
 @[artikel "B 3"]
 def art_B3_kiesgerechtigd {G : Type} (gemeente : G → Bool) (p : Persoon G) (d : Peildagen) : Bool :=
   p.woontIn gemeente && p.achttien d && (p.nederlander || art_B3_lid2_voldaan p d) &&
-    !art_B3_lid3_uitgezonderd p && !p.ontzet
+    !art_B3_lid3_uitgezonderd p && !p.ontzet d.kandidaatstelling
 
 /-- Art. B 2a lid 2: van art. B 3 geldt lid 2 alleen "aanhef en onderdeel a", en lid 3. -/
 @[artikel "B 2a"]
 def art_B2a_kiesgerechtigd {G : Type} (waterschap : G → Bool) (p : Persoon G) (d : Peildagen) : Bool :=
   p.woontIn waterschap && p.achttien d &&
     (p.nederlander || p.unieburger || art_B3_lid2_a_verblijf p d) &&
-    !art_B3_lid3_uitgezonderd p && !p.ontzet
+    !art_B3_lid3_uitgezonderd p && !p.ontzet d.kandidaatstelling
 
 /-- Wie voor de raad mag stemmen, mag dat ook voor het waterschap in hetzelfde gebied. -/
 theorem art_B2a_ruimerDanB3 {G : Type} (gebied : G → Bool) (p : Persoon G) (d : Peildagen)
@@ -200,7 +210,7 @@ en vijf jaren voor ieder die geen Nederlander is, ook voor onderdanen van andere
 def art_Ya14_kiesgerechtigd {G : Type} (lichaam : G → Bool) (p : Persoon G) (d : Peildagen) : Bool :=
   (match p.woonplaats with | .openbaarLichaam g => lichaam g | _ => false) && p.achttien d &&
     (p.nederlander || ((p.verblijfBES || p.zetelverdrag) && decide (5 ≤ p.onafgebrokenJaren))) &&
-    !art_B3_lid3_uitgezonderd p && !p.ontzet
+    !art_B3_lid3_uitgezonderd p && !p.ontzet d.kandidaatstelling
 
 /-- Art. Q 1 lid 1, Ua 1 lid 1 en Ya 30 lid 1: de kiezers van de Eerste Kamer. -/
 @[artikel "Q 1" 1, artikel "Ua 1" 1, artikel "Ya 30" 1]
@@ -216,8 +226,8 @@ inductive KiezerEersteKamer where
 deel van Nederland wonen. -/
 @[artikel "Y 3"]
 def art_Y3_kiesgerechtigd {G : Type} (p : Persoon G) (d : Peildagen) : Bool :=
-  if p.nederlander then p.achttien d && !p.ontzet
-  else p.unieburger && p.woontIn (fun _ => true) && p.achttien d && !p.ontzet &&
+  if p.nederlander then p.achttien d && !p.ontzet d.kandidaatstelling
+  else p.unieburger && p.woontIn (fun _ => true) && p.achttien d && !p.ontzet d.kandidaatstelling &&
     !p.uitgeslotenInEigenLidstaat
 
 /-- Nederlanders in Aruba, Curaçao en Sint Maarten kiezen altijd mee voor het Europees Parlement, ook als
@@ -242,9 +252,9 @@ def art_B5_lid2_melding {G : Type} : Option G → OntvangerOntzetting G
   | some g => .burgemeesterVan g
   | none => .burgemeesterDenHaag
 
-/-- Wie ontzet is, heeft voor geen enkel orgaan kiesrecht. -/
+/-- Wie op de dag van de kandidaatstelling ontzet is, heeft voor geen enkel orgaan kiesrecht. -/
 theorem art_B5_uitgesloten {G : Type} (gebied : G → Bool) (p : Persoon G) (d : Peildagen)
-    (h : p.ontzet = true) :
+    (h : p.ontzet d.kandidaatstelling = true) :
     art_B1_kiesgerechtigd p d = false ∧ art_B2_kiesgerechtigd gebied p d = false ∧
     art_B2a_kiesgerechtigd gebied p d = false ∧ art_B3_kiesgerechtigd gebied p d = false ∧
     art_Pa2_kiesgerechtigd p d = false ∧ art_Y3_kiesgerechtigd p d = false ∧

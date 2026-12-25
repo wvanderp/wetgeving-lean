@@ -48,7 +48,7 @@ EVRM 3 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 Gemeentewet 833 307 7
-Grondwet 392 110 30
+Grondwet 392 110 26
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
@@ -58,7 +58,7 @@ InvoeringsbesluitOmgevingswet 27 1 0
 InvoeringswetOmgevingswet 7 0 0
 Invorderingswet1990 3 2 0
 KamerverhuurNissewaard 8 2 0
-Kieswet 280 105 0
+Kieswet 282 105 0
 KostenwetInvorderingRijksbelastingen 5 2 0
 MarktverordeningNissewaard 11 5 0
 MoratoriumSyrieRvS2026 3 0 0
@@ -126,7 +126,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 9 1 0
-WetboekVanStrafrecht 1608 383 10
+WetboekVanStrafrecht 1612 382 10
 WetboekVanStrafvordering 1583 804 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

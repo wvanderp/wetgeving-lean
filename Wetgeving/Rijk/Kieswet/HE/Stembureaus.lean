@@ -160,8 +160,8 @@ theorem Bureau.onverenigbaarMet_wederkerig (a b : Bureau) (hb : b ≠ .centraal)
 structure Bureaukandidaat where
   geboren : Datum
   trainingGevolgdEnKundig : Bool := true
-  /-- Onder a: ontzet van het kiesrecht op de dag van de kandidaatstelling. -/
-  ontzet : Bool := false
+  /-- Onder a: strafvonnissen met een ontzetting (zie `ontzetVanKiesrecht`). -/
+  ontzettingen : List WetboekVanStrafrecht.Ontzettingsvonnis := []
   /-- Onder b: andere bureaus voor deze verkiezing waarvan hij lid is. -/
   andereBureaus : List Bureau := []
   /-- Onder c: handelde als lid bij een vorige verkiezing in strijd met de wet. -/
@@ -178,14 +178,14 @@ structure Bureaukandidaat where
 trainingseis geldt niet voor het hoofdstembureau en het centraal stembureau. Bij het hoofdstembureau telt elke
 kandidatuur, elders alleen die in de betreffende kieskring. -/
 @[artikel "E 4" 2, artikel "E 6" 2, artikel "E 8" 2, artikel "E 12" 2, artikel "E 13" 4, artikel "E 20" 1]
-def art_E4_benoembaar (b : Bureau) (p : Bureaukandidaat) (peildag : Datum) : Bool :=
-  Datum.leeftijdBereikt p.geboren peildag 18 &&
+def art_E4_benoembaar (b : Bureau) (p : Bureaukandidaat) (d : Peildagen) : Bool :=
+  Datum.leeftijdBereikt p.geboren d.stemming 18 &&
     (p.trainingGevolgdEnKundig || b == .hoofd || b == .centraal) &&
-    !p.ontzet && !p.andereBureaus.any (b.onverenigbaarMet.contains ·) && !p.eerderInStrijdMetWet &&
+    !ontzetVanKiesrecht p.ontzettingen d.kandidaatstelling && !p.andereBureaus.any (b.onverenigbaarMet.contains ·) && !p.eerderInStrijdMetWet &&
     !(if b == .hoofd then p.kandidaat || p.kandidaatInDezeKring else p.kandidaatInDezeKring) && !p.lidVanOrgaan
 
 /-- Een zittend raadslid kan in geen enkel bureau voor de raadsverkiezing zitten. -/
-theorem art_E4_lidUitgesloten (b : Bureau) (p : Bureaukandidaat) (d : Datum) (h : p.lidVanOrgaan = true) :
+theorem art_E4_lidUitgesloten (b : Bureau) (p : Bureaukandidaat) (d : Peildagen) (h : p.lidVanOrgaan = true) :
     art_E4_benoembaar b p d = false := by simp [art_E4_benoembaar, h]
 
 /-- Art. E 20 lid 2: benoeming voor vier kalenderjaren; een opvolger treedt af met zijn voorganger. -/

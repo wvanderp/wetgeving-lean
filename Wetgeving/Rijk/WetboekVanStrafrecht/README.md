@@ -16,6 +16,7 @@ De toestand gold van 1 januari tot 1 juli 2024, dus op de peildatum. De Wet seks
 | `Boek1/Rechtsmacht.lean` | 2–8d | waar het wetboek geldt |
 | `Boek1/Straftoemeting.lean` | 9a–27 | schuldigverklaring zonder straf, voorwaardelijke straf, taakstraf, vervangende hechtenis |
 | `Boek1/BijkomendeStraffen.lean` | 28–36 | ontzetting, verbeurdverklaring, openbaarmaking |
+| `Boek1/Ontzettingsvonnis.lean` | 28, 29, 31 | van wanneer tot wanneer een ontzetting geldt; het kiesrecht is altijd ten minste drie jaar weg |
 | `Boek1/Maatregelen.lean` | 36b–38z | onttrekking, ontneming, schadevergoeding, tbs, ISD, vrijheidsbeperking |
 | `Boek1/Strafuitsluiting.lean` | 39–44a | strafuitsluitingsgronden, recidive, ambtsplicht, kroongetuige |
 | `Boek1/Deelneming.lean` | 45–54a | poging, voorbereiding, deelneming, rechtspersonen, drukpers |

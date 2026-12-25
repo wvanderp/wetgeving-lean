@@ -99,7 +99,7 @@ def art36a_vereisten {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (gemeent
     (vog : Option WetJustitieleEnStrafvorderlijkeGegevens.Verklaring) (ontheffing : Option Woonontheffing)
     (wethouderInAndereGemeente : Bool) : Bool :=
   (p.woontIn (· == gemeente) || ontheffing.any (·.geldt benoeming.nr)) &&
-    Datum.leeftijdBereikt p.geboren benoeming 18 && !p.ontzet && art10_lid2_voldaan p benoeming && !art10_lid3_uitgezonderd p &&
+    Datum.leeftijdBereikt p.geboren benoeming 18 && !p.ontzet benoeming && art10_lid2_voldaan p benoeming && !art10_lid3_uitgezonderd p &&
     vog.any (WetJustitieleEnStrafvorderlijkeGegevens.vogOpgesteldBinnen 3 · benoeming.nr) && !wethouderInAndereGemeente
 
 /-- Wie zonder ontheffing wethouder kan worden, kan ook raadslid worden. Omgekeerd niet: een raadslid heeft geen verklaring omtrent

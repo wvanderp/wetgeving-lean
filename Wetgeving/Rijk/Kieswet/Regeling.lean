@@ -17,6 +17,7 @@ import Wetgeving.Rijk.Kieswet.HU.EersteKamer
 import Wetgeving.Rijk.Kieswet.HV.Opvolging
 import Wetgeving.Rijk.Kieswet.HY.EuropeesParlement
 import Wetgeving.Rijk.Kieswet.HZ.Strafbepalingen
+import Wetgeving.Rijk.Kieswet.Samenhang.Grondwet
 
 /-! # Kieswet -/
 

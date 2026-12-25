@@ -80,7 +80,7 @@ def art10_lid3_uitgezonderd {G : Type} (p : Kieswet.Persoon G) : Bool := !p.nede
 niet-Nederlanders lid 2 en 3. -/
 @[artikel "10" 1, artikel "10" 2, artikel "10" 3]
 def art10_vereisten {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (gemeente : G) (toelating : Datum) : Bool :=
-  p.woontIn (· == gemeente) && Datum.leeftijdBereikt p.geboren toelating 18 && !p.ontzet &&
+  p.woontIn (· == gemeente) && Datum.leeftijdBereikt p.geboren toelating 18 && !p.ontzet toelating &&
     art10_lid2_voldaan p toelating && !art10_lid3_uitgezonderd p
 
 /-- Wie op dezelfde dag en met dezelfde feiten kiesrecht voor de raad heeft (art. B 3 Kieswet), voldoet ook aan art. 10. -/
@@ -96,7 +96,7 @@ theorem art10_volgtUitKiesrecht {G : Type} [DecidableEq G] (p : Kieswet.Persoon 
 Grondwet blijft, staat in `Samenhang/Grondwet.lean` (`art10_grondwet130`). -/
 theorem art10_ondergrens {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (g : G) (d : Datum)
     (h : art10_vereisten p g d = true) :
-    p.woontIn (· == g) = true ∧ Datum.leeftijdBereikt p.geboren d 18 = true ∧ p.ontzet = false := by
+    p.woontIn (· == g) = true ∧ Datum.leeftijdBereikt p.geboren d 18 = true ∧ p.ontzet d = false := by
   simp only [art10_vereisten, Bool.and_eq_true, Bool.not_eq_true'] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2⟩
 

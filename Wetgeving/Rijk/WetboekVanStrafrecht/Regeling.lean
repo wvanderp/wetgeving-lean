@@ -5,6 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.BijkomendeStraffen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Jeugd
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Maatregelen
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Ontzettingsvonnis
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Rechtsmacht
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Samenloop
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen

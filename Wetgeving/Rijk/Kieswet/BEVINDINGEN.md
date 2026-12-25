@@ -12,6 +12,7 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023. Latere wijzigingen 
 - **Drempel van 50% onvolledig.** Art. Ya 29a past alleen art. P 15 lid 1 aan. Art. P 19 lid 2 en W 1 lid 3 noemen nog 25%.
 - **Geen zetel om te laten vervallen.** Art. P 16 lid 2 zegt niet welke zetel vervalt als de groep geen restzetels heeft verdeeld.
 - **Twee gelijke partijnamen op één dag.** Komen twee gelijkluidende verzoeken zonder ander gebrek op dezelfde dag binnen, dan worden ze allebei afgewezen (`art_G1_lid4f_beideAfgewezen`).
+- **Uitsluiting zonder eigen toets.** Art. B 5 lid 1 sluit iedereen uit die onherroepelijk is ontzet. Art. 54 lid 2 Grondwet vraagt daarbij een aangewezen delict en ten minste een jaar vrijheidsstraf. Die grens staat alleen in art. 28 Wetboek van Strafrecht. Houdt de rechter zich daaraan, dan wijzen beide wetten dezelfde mensen aan (`art_B5_grondwet54`); doet hij dat niet, dan lopen zij uiteen (`art_B5_volgtDeRechter`).
 
 ## Verwijzingen die niet kloppen
 

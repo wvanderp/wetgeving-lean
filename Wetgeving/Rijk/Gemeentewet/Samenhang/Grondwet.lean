@@ -3,6 +3,7 @@ import Wetgeving.Rijk.Gemeentewet.H04.Burgemeester
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H16.Goedkeuring
 import Wetgeving.Rijk.Gemeentewet.H17.Vernietiging
+import Wetgeving.Rijk.Kieswet.Samenhang.Grondwet
 
 /-!
 # De Gemeentewet binnen hoofdstuk 7 van de Grondwet
@@ -95,24 +96,18 @@ theorem art15_grondwet129 :
       Ambt.raadslid.gedragscodeDoorRaad = true ∧
       Grondwet.art129_lid5_verwantschapEnHandelingen.nageleefd (some .krachtensWet) = false := by decide
 
-/-- Een persoon uit de Kieswet als kiezer in de zin van art. 54 Grondwet. `vs` zijn de veroordelingen achter `ontzet`. -/
-def alsKiezer {G : Type} (p : Kieswet.Persoon G) (vs : List Grondwet.Veroordeling) : Grondwet.Kiezer :=
-  { nederlander := p.nederlander, geboren := p.geboren, ingezetene := p.woonplaats.inNederland, veroordelingen := vs }
-
-/-- Wie raadslid kan zijn volgens art. 10, voldoet ook aan art. 130 Grondwet: een niet-Nederlander onder dezelfde eisen als een
-Nederlander. Dat geldt als `ontzet` klopt met art. 54 lid 2 Grondwet (`hv`); de Kieswet neemt dat als feit aan. -/
-theorem art10_grondwet130 {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (g : G) (d : Datum)
-    (vs : List Grondwet.Veroordeling) (hv : vs.any Grondwet.art54_lid2_uitgesloten = true → p.ontzet = true)
+/-- Wie raadslid kan zijn volgens art. 10, voldoet ook aan art. 130 Grondwet: een niet-Nederlander haalt de eisen voor Nederlanders. De
+persoon is dezelfde als in de Kieswet; of hij is uitgesloten, volgt uit de strafvonnissen (`Kieswet.art_B5_grondwet54`). -/
+theorem art10_grondwet130 {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (g : G) (d : Datum) (hv : p.ontzettingenMogelijk)
     (h : art10_vereisten p g d = true) :
-    Grondwet.art130_toekenningToegestaan .gemeenteraad .wet (alsKiezer p vs) (p.woontIn (· == g)) d = true := by
+    Grondwet.art130_toekenningToegestaan .gemeenteraad .wet (p.alsKiezer d) (p.woontIn (· == g)) d = true := by
   obtain ⟨h1, h2, h3⟩ := art10_ondergrens p g d h
-  have hu : vs.any Grondwet.art54_lid2_uitgesloten = false := by
-    cases hc : vs.any Grondwet.art54_lid2_uitgesloten with
-    | false => rfl
-    | true => exact absurd (hv hc) (by simp [h3])
-  simp only [Grondwet.art130_toekenningToegestaan, Grondwet.art130_nietNederlanderMogelijk, Grondwet.bijDeWet,
-    Grondwet.art129_lid1_kiesgerechtigd, Grondwet.art54_kiesgerechtigd, alsKiezer, Grondwet.Kiezer.uitgesloten, hu, h1, h2]
-  simp
+  have hu := Kieswet.art_B5_grondwet54 p d hv
+  have hw := Kieswet.woontIn_ingezetene p _ h1
+  simp only [Grondwet.Kiezer.uitgesloten] at hu
+  simp [Grondwet.art130_toekenningToegestaan, Grondwet.art130_nietNederlanderMogelijk, Grondwet.bijDeWet,
+    Grondwet.art129_lid1_kiesgerechtigd, Grondwet.art54_kiesgerechtigd, Grondwet.Kiezer.uitgesloten, hu, h1, h3]
+  simp [Kieswet.Persoon.alsKiezer, h2, hw.1]
 
 /-! ## Art. 131 Grondwet: de burgemeester -/
 
