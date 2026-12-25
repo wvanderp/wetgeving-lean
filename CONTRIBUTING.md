@@ -20,8 +20,12 @@
 
    ```sh
    lake build
+   lake exe wetgeving kwaliteit --bijwerk
    lake exe wetgeving controleer
    ```
+
+   `kwaliteit.txt` bewaart hoeveel regels los staan. Dat getal mag niet slechter worden;
+   `lake exe wetgeving verbeter <regeling>` laat zien wat er beter kan.
 
 Een artikel is pas af als zijn regels meedoen: een andere regel gebruikt ze, of een benoemde stelling zegt er iets
 over. [AGENTS.md](AGENTS.md) zegt wat daarvoor nodig is; dat geldt ook voor mensen.
@@ -55,7 +59,9 @@ vereist Alcoholbesluit voor mijnRegel omdat "verdere eisen aan leidinggevenden"
 `art` en `lid` mogen weg als het om de hele regeling gaat. De andere regeling hoeft niet te worden
 geïmporteerd, maar haar map moet wel bestaan; `lake exe wetgeving controleer` kijkt daar naar, en ook of het
 artikel bestaat. Wat Lean al ziet, omdat je definitie een definitie uit een andere regeling gebruikt, hoef je
-niet op te schrijven. Is een `vereist` gekoppeld, dan mag de regel weg.
+niet op te schrijven. Een `vereist` is gekoppeld als de regel met de andere bepaling rekent, of als een benoemde
+stelling in haar uitspraak zowel de regel als de andere bepaling noemt. In het eerste geval mag de `vereist`-regel weg;
+bij een stelling blijft hij staan.
 
 ## Bevindingen
 

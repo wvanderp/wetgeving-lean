@@ -68,10 +68,12 @@ lake exe wetgeving nodig APVNissewaard2020 2:34b   # hetzelfde voor één artike
 lake exe wetgeving gebruikt-door Gemeentewet       # wat van de Gemeentewet afhangt
 lake exe wetgeving volgende                        # wat nog ontbreekt, het meest gevraagde eerst
 lake exe wetgeving dekking Opiumwet                # welke artikelen al in Lean staan
+lake exe wetgeving kwaliteit                       # welke regels nog los staan, zonder stelling of gebruiker
+lake exe wetgeving verbeter Gemeentewet            # wat daar te koppelen of te bewijzen valt
 ```
 
-Een nodige bepaling is **open** (staat niet in Lean), **beschikbaar** (staat er wel, maar de vragende regel
-gebruikt haar nog niet) of **gekoppeld**.
+Een nodige bepaling is **open** (staat niet in Lean), **beschikbaar** (staat er wel, maar niets verbindt haar nog met de
+vragende regel) of **gekoppeld** (de regel rekent ermee, of een stelling gaat over allebei).
 
 Je hebt alleen [elan](https://github.com/leanprover/elan) nodig; dat installeert de juiste Lean-versie.
 Het project gebruikt geen Mathlib. De twee scripts die officiële bronnen ophalen, vragen Python 3.

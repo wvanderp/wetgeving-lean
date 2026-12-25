@@ -4,8 +4,8 @@ import Basis.Verwijzing
 /-!
 De afhankelijkheden, gelezen uit de gecompileerde modules.
 
-Een regel *gebruikt* een andere als Lean de constante in zijn definitie ziet. Stellingen tellen niet
-mee: zij zeggen iets over regels, maar zijn zelf geen recht. Een declaratie zonder `@[artikel]` hoort
+Een regel *gebruikt* een andere als Lean de constante in zijn definitie ziet. Stellingen geven geen kant in
+de kaart: zij zeggen iets over regels, maar zijn zelf geen recht. Zij tellen wel voor de kwaliteit. Een declaratie zonder `@[artikel]` hoort
 bij de getagde declaratie waarvan zij een onderdeel is (`Art7_Feiten.som` bij `Art7_Feiten`); anders
 kijkt de kaart erdoorheen naar wat zij op haar beurt gebruikt.
 -/
@@ -23,6 +23,8 @@ structure Plek where
 def Plek.toont (p : Plek) : String :=
   match p.artikel with | some a => s!"{p.sleutel} {a}" | none => p.sleutel
 
+/-- Gekoppeld is een eis als de vragende regel met de andere bepaling rekent, of als een stelling over
+allebei gaat. -/
 inductive Status where | open_ | beschikbaar | gekoppeld
   deriving BEq, Inhabited
 
@@ -44,7 +46,29 @@ def Eis.doelTekst (e : Eis) : String :=
 
 abbrev Kanten := Std.HashMap Plek (Std.HashSet Plek)
 
+/-- Een getagde definitie. -/
+structure Regel where
+  naam : Name
+  sleutel : String
+  artikelen : Array String
+  /-- Een andere regel rekent ermee. -/
+  gebruikt : Bool
+  /-- Een benoemde stelling gaat erover, rechtstreeks of via een andere regel. -/
+  gesteld : Bool
+  deriving Inhabited
+
+/-- Een losse regel staat op zichzelf: Lean controleert haar nergens tegen. -/
+def Regel.los (r : Regel) : Bool := !r.gebruikt && !r.gesteld
+
+/-- Een benoemde stelling, met de regelingen waarover zij gaat (ook via definities). -/
+structure Stelling where
+  naam : Name
+  sleutel : String
+  over : Std.HashSet String
+  deriving Inhabited
+
 structure Kaart where
+  env : Environment
   mappen : Array Map
   gegevens : Std.HashMap String Regelingsgegevens
   lijsten : Std.HashMap String Artikellijst
@@ -59,7 +83,8 @@ structure Kaart where
   eisen : Array Eis
   /-- Imports die niet mogen: van een hogere laag naar de gemeente, of van een regeling naar een uitspraak. -/
   omgekeerd : Array (String × String)
-  deriving Inhabited
+  regels : Array Regel
+  stellingen : Array Stelling
 
 def voegToe (k : Kanten) (a b : Plek) : Kanten :=
   if a == b then k else k.insert a ((k.getD a {}).insert b)
@@ -109,51 +134,119 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
       if let some t := tags[n]? then return t
       n := n.getPrefix
     return #[]
-  -- wat een constante gebruikt, alleen binnen het project; met constructors en velden
-  let gebruikt (c : Name) : Array Name :=
-    match env.find? c with
-    | none => #[]
-    | some ci =>
-      let basis := ci.type.getUsedConstants ++ ((ci.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[]
-      let meer := match ci with
-        | .inductInfo i => i.ctors.toArray.flatMap fun k => ((env.find? k).map (·.type.getUsedConstants)).getD #[]
-        | .ctorInfo i => #[i.induct]
-        | _ => #[]
-      (basis ++ meer).filter fun d => d != c && (regelingVan d).isSome
-  let isStelling (c : Name) : Bool := match env.find? c with | some (.thmInfo _) => true | _ => false
-  -- directe kanten en, per constante, de eerste getagde of vreemde declaraties
-  let mut regelingen : Kanten := {}
-  let mut artikelkanten : Kanten := {}
+  -- Elke constante van het project krijgt een nummer. De gecompileerde modules worden één keer gelezen, op volgorde;
+  -- daarna rekent de kaart alleen nog met nummers. Dat scheelt veel als het geheugen krap is.
+  let mut namen : Array Name := #[]
+  let mut nummer : Std.HashMap Name Nat := {}
+  let mut van : Array String := #[]
   for h : i in [0:env.header.moduleData.size] do
     let some s := eigenaar[i]! | continue
     for c in env.header.moduleData[i].constNames do
-      if isStelling c || c.isInternalDetail then continue
-      let mijn := tagsVan c
-      -- loop door ongetagde declaraties van dezelfde regeling heen
-      let mut gezien : NameSet := {}
-      let mut stapel := gebruikt c
+      nummer := nummer.insert c namen.size
+      namen := namen.push c
+      van := van.push s
+  -- wat een constante gebruikt, alleen binnen het project; met constructors en velden. Van een stelling telt
+  -- alleen de uitspraak, en alleen als iemand haar heeft geschreven (hulpstellingen van Lean hebben geen plek in een bestand).
+  let mut gebruikt : Array (Array Nat) := #[]
+  let mut stelling : Array Bool := #[]
+  let mut geschreven : Array Bool := #[]
+  let mut labels : Array (Array Vindplaats) := #[]
+  for c in namen do
+    let mut cs := #[]
+    let mut thm := false
+    if let some ci := env.find? c then
+      cs := ci.type.getUsedConstants
+      match ci with
+      | .thmInfo _ => thm := true
+      | .inductInfo i => cs := cs ++ i.ctors.toArray.flatMap fun k => ((env.find? k).map (·.type.getUsedConstants)).getD #[]
+      | .ctorInfo i => cs := cs.push i.induct
+      | _ => cs := cs ++ ((ci.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[]
+    let ns := cs.filterMap fun d => if d == c then none else nummer[d]?
+    gebruikt := gebruikt.push (ns.toList.mergeSort (· ≤ ·)).eraseReps.toArray
+    stelling := stelling.push thm
+    geschreven := geschreven.push (thm && (declRangeExt.find? env c).isSome)
+    labels := labels.push (tagsVan c)
+  -- directe kanten en, per constante, de eerste getagde of vreemde declaraties
+  let mut regelingen : Kanten := {}
+  let mut artikelkanten : Kanten := {}
+  -- `gezien[d] = c + 1`: `d` is al bezocht vanaf `c`
+  let mut gezien : Array Nat := Array.replicate namen.size 0
+  for c in [0:namen.size] do
+    if stelling[c]! || namen[c]!.isInternalDetail then continue
+    let s := van[c]!
+    let mijn := labels[c]!
+    -- loop door ongetagde declaraties van dezelfde regeling heen
+    let mut stapel := gebruikt[c]!
+    while !stapel.isEmpty do
+      let d := stapel.back!
+      stapel := stapel.pop
+      if gezien[d]! == c + 1 then continue
+      gezien := gezien.set! d (c + 1)
+      let sd := van[d]!
+      let td := labels[d]!
+      if sd != s then regelingen := voegToe regelingen ⟨s, none⟩ ⟨sd, none⟩
+      if sd == s && td.isEmpty then
+        unless mijn.isEmpty do stapel := stapel ++ gebruikt[d]!
+      for a in mijn do
+        let bron : Plek := ⟨s, some a.artikel⟩
+        if td.isEmpty then
+          if sd != s then artikelkanten := voegToe artikelkanten bron ⟨sd, none⟩
+        else for b in td do artikelkanten := voegToe artikelkanten bron ⟨sd, some b.artikel⟩
+  -- waar de stellingen over gaan, en welke regels een andere regel gebruiken.
+  -- Een instantie of een onderdeel van `d` zelf is geen andere regel die `d` gebruikt.
+  let isInstantie (c : Name) : Bool := Id.run do
+    let mut n := c
+    while !n.isAnonymous do
+      if Meta.isInstanceCore env n then return true
+      n := n.getPrefix
+    return false
+  let mut doorRegel : Array Bool := Array.replicate namen.size false
+  let mut doorStelling : Array Bool := Array.replicate namen.size false
+  let mut stellingen : Array Stelling := #[]
+  let mut uitspraken : Array (Array Nat) := #[]
+  gezien := Array.replicate namen.size 0
+  for c in [0:namen.size] do
+    if stelling[c]! then
+      unless geschreven[c]! do continue
+      uitspraken := uitspraken.push gebruikt[c]!
+      let mut over : Std.HashSet String := {}
+      let mut stapel := gebruikt[c]!
       while !stapel.isEmpty do
         let d := stapel.back!
         stapel := stapel.pop
-        if gezien.contains d then continue
-        gezien := gezien.insert d
-        let some sd := regelingVan d | continue
-        let td := tagsVan d
-        if sd != s then regelingen := voegToe regelingen ⟨s, none⟩ ⟨sd, none⟩
-        if sd == s && td.isEmpty then
-          unless mijn.isEmpty do stapel := stapel ++ gebruikt d
-        for a in mijn do
-          let van : Plek := ⟨s, some a.artikel⟩
-          if td.isEmpty then
-            if sd != s then artikelkanten := voegToe artikelkanten van ⟨sd, none⟩
-          else for b in td do artikelkanten := voegToe artikelkanten van ⟨sd, some b.artikel⟩
+        if gezien[d]! == c + 1 then continue
+        gezien := gezien.set! d (c + 1)
+        doorStelling := doorStelling.set! d true
+        over := over.insert van[d]!
+        unless stelling[d]! do stapel := stapel ++ gebruikt[d]!
+      stellingen := stellingen.push ⟨namen[c]!, van[c]!, over⟩
+    else unless isInstantie namen[c]! do
+      for d in gebruikt[c]! do
+        if !namen[d]!.isPrefixOf namen[c]! || tags.contains namen[c]! then doorRegel := doorRegel.set! d true
+  -- een regel telt ook mee als alleen een onderdeel van haar wordt gebruikt (`Art7_Feiten.som`)
+  let mut gebruiktOuders : NameSet := {}
+  let mut gesteldOuders : NameSet := {}
+  for c in [0:namen.size] do
+    unless doorRegel[c]! || doorStelling[c]! do continue
+    let mut n := namen[c]!
+    while !n.isAnonymous do
+      if tags.contains n then
+        if doorRegel[c]! then gebruiktOuders := gebruiktOuders.insert n
+        if doorStelling[c]! then gesteldOuders := gesteldOuders.insert n
+      n := n.getPrefix
+  let mut regelstand : Array Regel := #[]
+  for (c, t) in tags do
+    let some n := nummer[c]? | continue
+    if stelling[n]! then continue
+    regelstand := regelstand.push ⟨c, van[n]!, t.map (·.artikel), gebruiktOuders.contains c, gesteldOuders.contains c⟩
   -- vereisten
   let mut eisen := #[]
   for r in regels do
     if let .vereist v := r then
-      let past (d : Name) : Bool := regelingVan d == some v.regeling && match v.plaats with
+      let some door := nummer[v.door]? | continue
+      let past (d : Nat) : Bool := van[d]! == v.regeling && match v.plaats with
         | none => true
-        | some p => (tagsVan d).any fun t => t.artikel == p.artikel &&
+        | some p => labels[d]!.any fun t => t.artikel == p.artikel &&
             (p.lid.isNone || t.lid.isNone || t.lid == p.lid)
       let bestaat : Bool := match v.plaats with
         | none => (artikelen.getD v.regeling {}).size > 0
@@ -162,18 +255,20 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
               (p.lid.isNone || t.plaats.lid.isNone || t.plaats.lid == p.lid)
           | _ => false
       let mut raak := false
-      let mut gezien : NameSet := {}
-      let mut stapel := #[v.door]
+      let mut bezocht : Std.HashSet Nat := {}
+      let mut stapel := #[door]
       while !stapel.isEmpty && !raak do
         let d := stapel.back!
         stapel := stapel.pop
-        if gezien.contains d then continue
-        gezien := gezien.insert d
+        if bezocht.contains d then continue
+        bezocht := bezocht.insert d
         if past d then raak := true
-        stapel := stapel ++ gebruikt d
-      let van := (regelingVan v.door).getD "?"
+        stapel := stapel ++ gebruikt[d]!
+      -- een stelling koppelt als haar uitspraak zelf zowel de vragende regel als de andere bepaling noemt
+      unless raak do
+        raak := uitspraken.any fun ns => ns.any (fun d => v.door.isPrefixOf namen[d]!) && ns.any past
       eisen := eisen.push {
-        v, van, vanArtikelen := (tagsVan v.door).map (·.artikel)
+        v, van := van[door]!, vanArtikelen := labels[door]!.map (·.artikel)
         status := if raak then .gekoppeld else if bestaat then .beschikbaar else .open_ }
   -- een hogere laag mag niet op een lagere steunen, en geen regeling op een uitspraak
   let mut omgekeerd := #[]
@@ -184,7 +279,7 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
       if (!["Gemeente", "Rechtspraak"].contains laag && (`Wetgeving.Gemeente).isPrefixOf imp.module) ||
           (laag != "Rechtspraak" && (`Rechtspraak).isPrefixOf imp.module) then
         omgekeerd := omgekeerd.push (env.header.moduleNames[i]!.toString, imp.module.toString)
-  return { mappen, gegevens, lijsten, artikelen, onbekend, regelingen, artikelkanten, eisen, omgekeerd }
+  return { env, mappen, gegevens, lijsten, artikelen, onbekend, regelingen, artikelkanten, eisen, omgekeerd, regels := regelstand, stellingen }
 
 /-- De kanten andersom. -/
 def omkeren (k : Kanten) : Kanten :=

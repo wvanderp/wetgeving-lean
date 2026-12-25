@@ -14,7 +14,11 @@ Een artikel dat alleen is overgeschreven, is niet af. De waarde zit in de verban
 3. **Een stelling bewijst wat haar naam en docstring zeggen.** Noemt zij een andere wet, dan staat het model van
    die wet in de uitspraak zelf, niet een overgetypte versie ervan.
 4. **Laat een regeling beter achter.** Herstel in elke regeling die je wijzigt ook een paar oude losse regels of
-   open koppelingen.
+   open koppelingen; `lake exe wetgeving verbeter <regeling>` zegt welke.
+
+`lake exe wetgeving kwaliteit` telt per regeling de losse regels en de koppelingen die al kunnen. De stand staat in
+`kwaliteit.txt` en `controleer` weigert een slechtere. Is zij beter, of zijn er regels bij gekomen, leg haar dan vast met
+`lake exe wetgeving kwaliteit --bijwerk`.
 
 Een goede stelling kan mislukken: zij zou niet meer kloppen als iemand een termijn, bedrag of voorwaarde
 verkeerd overneemt. Herhaal dus niet de definitie, en verzwak een stelling niet om het bewijs rond te krijgen.
@@ -27,6 +31,7 @@ zien hoe) en zet downloads buiten de repo. Is een bron niet te vinden, zeg dat d
 ## Bouwen en controleren
 
 - Controleer tijdens het schrijven één bestand: `lake env lean <bestand>`.
-- Draai vóór elke commit `lake build`, `lake exe wetgeving sync` en `lake exe wetgeving controleer`.
+- Draai vóór elke commit `lake exe wetgeving sync`, `lake build`, `lake exe wetgeving kwaliteit --bijwerk` en
+  `lake exe wetgeving controleer`.
 - Heeft de machine weinig geheugen, zet dan `LEAN_NUM_THREADS=4` ervoor en draai één build tegelijk.
 - Zeg in je verslag wat je niet hebt gecontroleerd of niet hebt kunnen bewijzen.

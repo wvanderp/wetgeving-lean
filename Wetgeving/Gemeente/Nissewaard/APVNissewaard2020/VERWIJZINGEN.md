@@ -51,7 +51,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Algemene wet op het binnentreden
 
-- Koppelpunt: `rechtmatigZonderToestemming : Binnentreding → Bool` combineert legitimatie (art. 1), machtiging (art. 2–6) en de nachtelijke uren en afwezigheid (art. 7). `Binnentreding.bevoegdheid` is de plek voor de uitkomst van APV 6:3 en `Gemeentewet.art149a`.
+- Koppelpunt: `rechtmatigZonderToestemming : Binnentreding → Bool` combineert legitimatie (art. 1), machtiging (art. 2–6) en de nachtelijke uren en afwezigheid (art. 7). `Binnentreding.bevoegdheid` is de plek voor de uitkomst van APV 6:3 en `Gemeentewet.art149a_verleenbaar`.
 - `art2_zonderMachtigingOnrechtmatig`: een bevoegdheid uit APV 6:3 alleen is niet genoeg.
 - Gekoppeld: `APVNissewaard2020.H6.art6_3_rechtmatig` vult `Binnentreding.bevoegdheid` met APV 6:3.
 - 6:3 → art. 1–4 en 6–11 voor toepasselijke voorwaarden en verslaglegging, samen met Grondwet art. 12 en Gemeentewet art. 149a. Bepaal de beoordeling per bevoegdheid en zaak.
@@ -244,7 +244,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - Gekoppeld: APV 2:41 lid 2 (`APVNissewaard2020.H2.art2_41_lid2_gesloten` gebruikt `Sluitingsbesluit.geslotenOp`). APV 2:28b lid 2 onder e: `Sluitingsbesluit.geslotenGeweest` (begin = drie jaar voor de aanvraag, eind = de aanvraag).
 - Koppelpunt APV 2:74–2:74c (`APVNissewaard2020.H2.Drugswaar`): `art2_3_middel (w : Waar)` voor "middelen als bedoeld in de artikelen 2 en 3"; "daarop gelijkende waar" blijft een feit van de APV.
 - Koppelpunt APV 3:7 lid 1 onder h en i: een veroordeling "wegens overtreding van bepalingen bij of krachtens de Opiumwet" noemt een `Strafbepaling`; `art13_misdrijf` levert het veld `misdrijf` van `APVNissewaard2020.H3.Veroordeling`. Gekoppeld in `APVNissewaard2020.H3.Feit.misdrijf` en `Feit.genoemdInOnderI`.
-- Niet onderzocht: of op 9 februari 2024 een ministeriële aanwijzing op grond van art. 3a lid 5 gold (feiten `spoedaanwijzingArt2`/`Art3`). De generieke groepen onder lijst I zijn een feit (`groepLijstI`). Grote hoeveelheid (art. 11 lid 5) staat in een AMvB en is een feit van `Schuld`. De ontheffingen (art. 6–8i) en handhavingsbevoegdheden (art. 8j–9a) raakt de APV niet.
+- Niet onderzocht: of op 9 februari 2024 een ministeriële aanwijzing op grond van art. 3a lid 5 gold (feiten `spoedaanwijzingArt2` en `spoedaanwijzingArt3`). De generieke groepen onder lijst I zijn een feit (`groepLijstI`). Grote hoeveelheid (art. 11 lid 5) staat in een AMvB en is een feit van `Schuld`. De ontheffingen (art. 6–8i) en handhavingsbevoegdheden (art. 8j–9a) raakt de APV niet.
 - APV 2:28b lid 2 e, 2:30 lid 2 en 2:41 lid 2 → art. 13b, bevoegdheid en objecten van sluiting. 2:74–2:74c → art. 2–3 en lijsten I en II; vergelijk de toelichting bij afdelingen 4, 6A, 8 en 11.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:30 lid 2 → `art2_30_lid2_opiumwetVoorziet`; 2:28b lid 2 e → `Art2_28b_Sluiting.opiumwet`, `art2_28b_lid2e_eerdereSluiting`.
 - APV 3:7 lid 1 i → de overtreden bepalingen bij of krachtens de Opiumwet per uitspraak of strafbeschikking, waaronder art. 2–3 en de strafbepalingen die daaraan zijn gekoppeld.

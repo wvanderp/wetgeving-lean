@@ -1,4 +1,4 @@
-import Kaart.Graaf
+import Kaart.Kwaliteit
 
 /-!
 # `lake exe wetgeving`
@@ -17,10 +17,13 @@ Vragen aan de kaart (bouw eerst: lake build)
   gebruikt-door <regeling> [artikel]  wat van deze regeling of dit artikel afhangt
   volgende                            wat nog ontbreekt, het meest gevraagde eerst
   dekking [regeling]                  hoeveel artikelen een regel in Lean hebben
+  kwaliteit                           hoeveel regels los staan en welke koppelingen ontbreken, per regeling
+  verbeter [regeling]                 wat je nu kunt koppelen of met een stelling kunt vastleggen
 
 Onderhoud
   sync [--check]                      werk de importlijsten bij (Regeling.lean, Bron.lean, Wetgeving.lean)
-  controleer                          controleer de opzet van het project
+  kwaliteit --bijwerk                 leg de nieuwe stand vast in kwaliteit.txt
+  controleer                          controleer de opzet, de bewijzen en de stand van het project
   nieuw <laag>/<Sleutel> \"<naam>\" [id]  maak de map van een regeling, bijvoorbeeld
                                       nieuw Rijk/Paspoortwet \"Paspoortwet\" BWBR0005212"
 
@@ -198,6 +201,8 @@ def controleer (k : Kaart) : IO (Array String) := do
         f := f.push s!"{e.v.door}: vereist {e.doel.toont}, maar dat artikel bestaat niet"
     if e.van == e.v.regeling then f := f.push s!"{e.v.door}: `vereist` is voor een andere regeling"
   for (a, b) in k.omgekeerd do f := f.push s!"{a}: importeert {b}, maar een {if b.startsWith "Rechtspraak" then "regeling mag niet op een uitspraak" else "hogere regeling mag niet op een gemeentelijke"} steunen"
+  for (c, a) in k.axiomas do f := f.push s!"{c}: steunt op {a}; geen `sorry`, `axiom` of `native_decide`"
+  f := f ++ (← k.dodeNamen) ++ (← controleerStand k)
   return f
 
 def nieuw (pad naam : String) (id : Option String) : IO Unit := do
@@ -247,6 +252,14 @@ unsafe def voerUit : List String → IO UInt32
   | ["volgende"] => do volgende (← laad (← alleMappen)); return 0
   | ["dekking"] => do dekking (← laad (← alleMappen)) none; return 0
   | ["dekking", s] => do dekking (← laad (← alleMappen)) (some s); return 0
+  | ["kwaliteit"] => do kwaliteit (← laad (← alleMappen)); return 0
+  | ["kwaliteit", "--bijwerk"] => do werkStandBij (← laad (← alleMappen))
+  | ["verbeter"] => do verbeter (← laad (← alleMappen)) none; return 0
+  | ["verbeter", s] => do
+    let k ← laad (← alleMappen)
+    let _ ← k.zoek s
+    verbeter k (some s)
+    return 0
   | ["controleer"] => do
     let f ← controleer (← laad (← alleMappen))
     for r in f do IO.eprintln r

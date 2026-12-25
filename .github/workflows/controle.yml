@@ -17,7 +17,8 @@ jobs:
         with:
           test: false
           lint: false
-      - name: Opzet van het project
+      - name: Opzet, bewijzen en stand van het project
         run: lake exe wetgeving controleer
-      - name: Geen onbewezen stellingen
-        run: "! grep -rnE '^[^-]*\\b(sorry|native_decide)\\b|^axiom ' Basis Bronnen Wetgeving Rechtspraak --include='*.lean'"
+      # `controleer` ziet elke benoemde declaratie; een `example` bewaart Lean niet, dus die zoeken we in de tekst.
+      - name: Geen onbewezen voorbeelden
+        run: "! grep -rnE '\\b(sorry|admit|native_decide)\\b|\\+native\\b' Basis Bronnen Wetgeving Rechtspraak --include='*.lean'"
