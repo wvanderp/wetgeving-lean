@@ -54,7 +54,7 @@ def toestanden(bwb):
         else:
             pogingen += 1
             if pogingen > 5:
-                raise LookupError(f"{bwb}: het register antwoordt onvolledig")
+                raise ConnectionError(f"{bwb}: het register antwoordt onvolledig")
             time.sleep(pogingen)
 
 

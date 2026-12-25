@@ -42,6 +42,8 @@ De wet verandert; [ACTUEEL.md](ACTUEEL.md) zegt wat er te doen is. Bewerk dat be
 python3 -I tools/actualiteit.py --bijwerk
 ```
 
+Dat gebeurt ook elke maandag vanzelf op GitHub, met een commit op `main`.
+
 Zijn de artikelen waarover wij regels hebben niet veranderd, dan neemt het script de nieuwe versie zelf over. Zo niet:
 
 1. Vergelijk de oude en de nieuwe tekst van elk genoemd artikel en pas de regels aan. Bewijzen die dan mislukken, wijzen de rest aan.

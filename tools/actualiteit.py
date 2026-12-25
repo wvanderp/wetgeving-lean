@@ -63,7 +63,7 @@ def sru(register, vraag, start=1, aantal=100):
         if n and len(rs) == max(0, min(aantal, int(n[1]) - start + 1)):
             return int(n[1]), rs
         time.sleep(poging + 1)
-    raise LookupError(f"het register {register} antwoordt onvolledig op: {vraag}")
+    raise ConnectionError(f"het register {register} antwoordt onvolledig op: {vraag}")
 
 
 def alles(ex, register, vraag):
@@ -304,6 +304,9 @@ def bekijk(r):
             bekijk_cvdr(r)
         elif not r.id.startswith("CELEX"):
             r.fout = "geen register met versies; kijk met de hand"
+    except OSError:
+        # Een storing zegt niets over de regeling: stop, en laat de oude lijst staan.
+        raise
     except Exception as e:
         r.fout = f"{type(e).__name__}: {e}"
     return r

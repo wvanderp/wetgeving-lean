@@ -1,0 +1,40 @@
+name: Actualiteit
+
+# Vergelijkt de regelingen elke week met de officiële registers en commit het resultaat op main.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualiteit
+
+jobs:
+  bijwerken:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Vergelijk met de registers
+        run: python3 -I tools/actualiteit.py --bijwerk
+      # Een push met het token van de workflow start `Controle` niet, dus de controle gebeurt hier, vóór de commit.
+      - uses: leanprover/lean-action@v1
+        with:
+          test: false
+          lint: false
+      - name: Opzet, bewijzen en stand van het project
+        run: lake exe wetgeving controleer
+      - name: Commit op main
+        run: |
+          git add ACTUEEL.md Wetgeving
+          if git diff --cached --quiet; then echo "Niets veranderd."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Werk de actualiteit bij: vergeleken met de registers op $(date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main

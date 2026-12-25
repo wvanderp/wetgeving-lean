@@ -20,6 +20,8 @@ nieuwe wetten en wetswijzigingen op een todolijst.
 - `tools/actualiteit.py` vergelijkt per regeling de gelezen versie met het Basiswettenbestand, CVDR of EUR-Lex en schrijft
   [ACTUEEL.md](../../ACTUEEL.md). Met `--bijwerk` neemt het een nieuwe versie zelf over als geen artikel waarover een regel gaat, anders
   luidt.
+- Elke maandag draait GitHub het script (`.github/workflows/actualiteit.yml`) en zet het resultaat als commit op `main`, maar alleen
+  als de build en `controleer` slagen. De beheerder koos voor een commit zonder tussenstap.
 - `toestand` in `Regeling.lean` is de versie die is nagekeken, `vervallen` de eerste dag waarop de regeling niet meer gold.
 - Een vervallen regeling blijft staan met die markering, want oude gevallen en verwijzingen steunen erop.
 - Verandert een regel waar een uitspraak nog op steunt, dan blijft de oude versie in een eigen bestand met het jaar in de naam.
