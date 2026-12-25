@@ -47,8 +47,8 @@ DwangsomAsielRvS2022 3 0 0
 EVRM 3 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
-Gemeentewet 832 310 8
-Grondwet 392 116 40
+Gemeentewet 833 307 7
+Grondwet 392 110 30
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0

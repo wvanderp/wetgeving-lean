@@ -40,6 +40,7 @@ import Wetgeving.Rijk.Gemeentewet.H15.Verordening
 import Wetgeving.Rijk.Gemeentewet.H16.Goedkeuring
 import Wetgeving.Rijk.Gemeentewet.H17.Vernietiging
 import Wetgeving.Rijk.Gemeentewet.Overgang.Overgangsrecht
+import Wetgeving.Rijk.Gemeentewet.Samenhang.Grondwet
 
 /-! # Gemeentewet -/
 

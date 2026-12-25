@@ -92,8 +92,9 @@ theorem art10_volgtUitKiesrecht {G : Type} [DecidableEq G] (p : Kieswet.Persoon 
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨⟨⟨⟨h1, h2⟩, h5⟩, by simpa [Bool.or_assoc] using h3⟩, h4⟩
 
-/-- Art. 10 blijft binnen art. 130 Grondwet: ook een niet-Nederlander moet ingezetene, achttien en niet uitgesloten zijn. -/
-theorem art10_grondwet {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (g : G) (d : Datum)
+/-- Wat art. 10 van iedereen vraagt, ook van een niet-Nederlander: ingezetene, achttien en niet uitgesloten. Dat dit binnen art. 130
+Grondwet blijft, staat in `Samenhang/Grondwet.lean` (`art10_grondwet130`). -/
+theorem art10_ondergrens {G : Type} [DecidableEq G] (p : Kieswet.Persoon G) (g : G) (d : Datum)
     (h : art10_vereisten p g d = true) :
     p.woontIn (· == g) = true ∧ Datum.leeftijdBereikt p.geboren d 18 = true ∧ p.ontzet = false := by
   simp only [art10_vereisten, Bool.and_eq_true, Bool.not_eq_true'] at h

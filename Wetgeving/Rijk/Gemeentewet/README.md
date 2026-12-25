@@ -45,6 +45,7 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `H16/Goedkeuring.lean` | 259, 266 | goedkeuring |
 | `H17/Vernietiging.lean` | 268–281a | schorsing, vernietiging, beroep |
 | `Overgang/Overgangsrecht.lean` | 290–292 | overgangsrecht |
+| `Samenhang/Grondwet.lean` | 6, 10, 13, 15, 23, 61, 108, 124, 147, 259, 268 | bewijzen dat deze artikelen binnen hoofdstuk 7 van de Grondwet blijven |
 
 ## Gekozen lezingen
 
