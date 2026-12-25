@@ -47,6 +47,7 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `Overgang/Overgangsrecht.lean` | 290–292 | overgangsrecht |
 | `Samenhang/Grondwet.lean` | 6, 10, 13, 15, 23, 61, 108, 124, 147, 259, 268 | bewijzen dat deze artikelen binnen hoofdstuk 7 van de Grondwet blijven |
 | `Samenhang/Raadszetel.lean` | 10, 36a | van strafvonnis tot raadszetel: één persoon door het Wetboek van Strafrecht, de Kieswet, de Gemeentewet en de Grondwet |
+| `Scenarios/VeroordeeldeWilInDeRaad.lean` | 10 | scenario: een inwoner met een ontzetting bij de raadsverkiezingen van 2022 en 2026 |
 
 ## Gekozen lezingen
 

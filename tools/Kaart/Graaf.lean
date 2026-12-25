@@ -81,7 +81,8 @@ structure Kaart where
   /-- Kanten tussen artikelen; het doel heeft geen artikel als de gebruikte declaratie er geen heeft. -/
   artikelkanten : Kanten
   eisen : Array Eis
-  /-- Imports die niet mogen: van een hogere laag naar de gemeente, of van een regeling naar een uitspraak. -/
+  /-- Imports die niet mogen: van een hogere laag naar de gemeente, van een regeling naar een uitspraak, of
+  van een regel naar een scenario. -/
   omgekeerd : Array (String × String)
   regels : Array Regel
   stellingen : Array Stelling
@@ -278,6 +279,9 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
     for imp in env.header.moduleData[i].imports do
       if (!["Gemeente", "Rechtspraak"].contains laag && (`Wetgeving.Gemeente).isPrefixOf imp.module) ||
           (laag != "Rechtspraak" && (`Rechtspraak).isPrefixOf imp.module) then
+        omgekeerd := omgekeerd.push (env.header.moduleNames[i]!.toString, imp.module.toString)
+      -- alleen de importlijst van de regeling zelf noemt haar scenario's
+      if imp.module.components.contains `Scenarios && !hoofden.contains env.header.moduleNames[i]!.getString! then
         omgekeerd := omgekeerd.push (env.header.moduleNames[i]!.toString, imp.module.toString)
   return { env, mappen, gegevens, lijsten, artikelen, onbekend, regelingen, artikelkanten, eisen, omgekeerd, regels := regelstand, stellingen }
 

@@ -102,6 +102,8 @@ Elke regeling heeft een eigen map met daarin:
 | `README.md` | wat is uitgewerkt, welke keuzes zijn gemaakt en wat ontbreekt |
 | `BEVINDINGEN.md` | fouten en onduidelijkheden in de tekst, als die er zijn |
 | `H01/`, `H02/`, … | de artikelen per hoofdstuk |
+| `Samenhang/` | bewijzen over het verband tussen artikelen of met andere regelingen |
+| `Scenarios/` | verzonnen gevallen, één per bestand |
 | `bron/artikelen.txt` | de officiële artikelnummers, waar beschikbaar |
 
 Een regeling staat pas in dit project als er regels van in Lean staan of als een andere regeling haar nodig

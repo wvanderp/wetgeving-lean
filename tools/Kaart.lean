@@ -200,7 +200,11 @@ def controleer (k : Kaart) : IO (Array String) := do
       unless (k.lijsten.getD e.v.regeling {}).kent p.artikel do
         f := f.push s!"{e.v.door}: vereist {e.doel.toont}, maar dat artikel bestaat niet"
     if e.van == e.v.regeling then f := f.push s!"{e.v.door}: `vereist` is voor een andere regeling"
-  for (a, b) in k.omgekeerd do f := f.push s!"{a}: importeert {b}, maar een {if b.startsWith "Rechtspraak" then "regeling mag niet op een uitspraak" else "hogere regeling mag niet op een gemeentelijke"} steunen"
+  for (a, b) in k.omgekeerd do
+    let regel := if (b.splitOn ".").contains "Scenarios" then "niets mag op een scenario steunen"
+      else if b.startsWith "Rechtspraak" then "een regeling mag niet op een uitspraak steunen"
+      else "een hogere regeling mag niet op een gemeentelijke steunen"
+    f := f.push s!"{a}: importeert {b}, maar {regel}"
   for (c, a) in k.axiomas do f := f.push s!"{c}: steunt op {a}; geen `sorry`, `axiom` of `native_decide`"
   f := f ++ (← k.dodeNamen) ++ (← controleerStand k)
   return f

@@ -63,6 +63,21 @@ niet op te schrijven. Een `vereist` is gekoppeld als de regel met de andere bepa
 stelling in haar uitspraak zowel de regel als de andere bepaling noemt. In het eerste geval mag de `vereist`-regel weg;
 bij een stelling blijft hij staan.
 
+## Scenario's
+
+Een scenario volgt een verzonnen geval door de wet: wie, wat, wanneer, en wat komt eruit? Bedenk je een nieuw scenario, zet
+het dan in `Scenarios/` van de regeling waar de vraag over gaat, ook als het door meer wetten loopt.
+
+- **Eén bestand, één scenario.** De bestandsnaam zegt wat er gebeurt: `Scenarios/VeroordeeldeWilInDeRaad.lean`.
+- Bovenaan staat het verhaal in gewone taal, met de vraag en de artikelen. Daarna de feiten als definities en de
+  uitkomst als stelling met de naam `uitkomst`.
+- Gebruik de namespace `Wetgeving.<Regeling>.Scenarios.<Bestandsnaam>`, zodat namen niet botsen.
+- Een scenario stelt geen recht vast: geen `@[artikel]`, en geen regel importeert een scenario.
+- Geldt een uitkomst voor iedereen, bewijs haar dan algemeen bij de regel of in `Samenhang/`.
+
+Een kort voorbeeld dat één regel verduidelijkt, blijft gewoon als `example` bij die regel staan.
+Voorbeeld: [VeroordeeldeWilInDeRaad.lean](Wetgeving/Rijk/Gemeentewet/Scenarios/VeroordeeldeWilInDeRaad.lean).
+
 ## Bevindingen
 
 Zie je een fout of onduidelijkheid in de wettekst, zet die dan in `BEVINDINGEN.md` van die regeling, met het

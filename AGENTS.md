@@ -20,6 +20,9 @@ Een artikel dat alleen is overgeschreven, is niet af. De waarde zit in de verban
 `kwaliteit.txt` en `controleer` weigert een slechtere. Is zij beter, of zijn er regels bij gekomen, leg haar dan vast met
 `lake exe wetgeving kwaliteit --bijwerk`.
 
+Een nieuw scenario krijgt een eigen bestand in `Scenarios/` van de regeling, zie [CONTRIBUTING.md](CONTRIBUTING.md). Korte
+voorbeelden bij een regel blijven daar staan; verplaats of verwijder ze niet.
+
 Een goede stelling kan mislukken: zij zou niet meer kloppen als iemand een termijn, bedrag of voorwaarde
 verkeerd overneemt. Herhaal dus niet de definitie, en verzwak een stelling niet om het bewijs rond te krijgen.
 
