@@ -63,6 +63,7 @@ example : mandaat_looptijd.geldtOp peildatum = true ∧
 
 /-- APV 3:5 leden 1 en 2: het vastgestelde maximum, als dat er is. Zonder bekend besluit zegt
 dit model niet of een extra vergunning mogelijk is (`none`). -/
+@[artikel "3:5" 1, artikel "3:5" 2]
 def art3_5_binnenMaximum (maximum : Option Nat) (reedsVerleend : Nat) : Option Bool :=
   maximum.map fun m => decide (reedsVerleend < m)
 

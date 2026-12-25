@@ -109,6 +109,7 @@ vereist Handelsregisterwet2007 voor Art11_Openbaarmaking.volledig
 /-! ## Art. 13 en 14: overlijden en tenuitvoerlegging -/
 
 /-- Een sanctie waarvan art. 13 zegt wat er na de dood van de veroordeelde mee gebeurt. -/
+@[artikel "13"]
 inductive Art13_Sanctie where
   | verbeurdverklaring | onderbewindstelling
   deriving DecidableEq, Repr
@@ -153,6 +154,7 @@ def Art14_Wijze.maximumGijzeling (bedrag : Nat) : Art14_Wijze → Nat
 /-! ## Art. 16: de verdachte is overleden of onbekend -/
 
 /-- Waarom er geen veroordeling kan volgen. -/
+@[artikel "16"]
 inductive Art16_Verdachte where
   /-- Overleden voordat er een onherroepelijke uitspraak was. -/
   | overleden

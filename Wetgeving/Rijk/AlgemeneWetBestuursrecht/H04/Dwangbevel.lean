@@ -122,6 +122,7 @@ def art4_119_invorderbaar (hoofdsommen : List Nat) (aanmaningsvergoeding rente k
   hoofdsommen.sum + aanmaningsvergoeding + rente + kosten
 
 /-- De kosten van een dwangbevel (art. 4:120). -/
+@[artikel "4:120" 2]
 inductive Art4_120_Kosten where
   /-- Lid 2, eerste zin: tarieven op grond van art. 434a van het Wetboek van Burgerlijke Rechtsvordering. -/
   | gerechtelijk
@@ -201,6 +202,7 @@ inductive Art4_125_Bijkomend where
   deriving DecidableEq, Repr
 
 /-- Waar de lopende procedure over gaat. -/
+@[artikel "4:125" 1, artikel "4:125" 2]
 inductive Art4_125_Hoofdzaak where
   /-- Lid 1: de beschikking die de betalingsverplichting vaststelt. -/
   | vaststelling

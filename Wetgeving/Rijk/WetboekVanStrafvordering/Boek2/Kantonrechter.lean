@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.Opiumwet.H01.Middelen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Politierechter
 
 /-!
@@ -21,8 +22,8 @@ inductive Kantonfeit where
   | overtredingSr (a : Artikelnr) (onder1 : Bool)
   /-- Een belastingovertreding; `parkeren`: art. 225 Gemeentewet. -/
   | belasting (parkeren : Bool)
-  /-- Art. 10 lid 1 of 11 lid 1 Opiumwet. -/
-  | opiumwet
+  /-- Een feit uit de Opiumwet; of het een overtreding is, zegt art. 13 van die wet. -/
+  | opiumwet (bepaling : Opiumwet.Strafbepaling)
   /-- Art. 19 Wet afbreking zwangerschap. -/
   | zwangerschap
   | andereOvertreding
@@ -33,7 +34,8 @@ inductive Kantonfeit where
 def Kantonfeit.uitgezonderd (andereRechter : Bool) : Kantonfeit → Bool
   | .overtredingSr a onder1 => andereRechter || (srs!"447c, 447d, 465 t/m 467").bevat a || (a == sr!"468" && onder1)
   | .belasting parkeren => andereRechter || !parkeren
-  | .opiumwet | .zwangerschap => true
+  | .opiumwet b => andereRechter || b == .art10 1 || b == .art11 1
+  | .zwangerschap => true
   | .andereOvertreding => andereRechter
   | .misdrijf _ => false
 
@@ -43,6 +45,7 @@ meerderjarige. Een minderjarige met een samenhangend misdrijf of uitgezonderde o
 def Kantonfeit.kantonrechter (leeftijd : Nat) (andereRechter samenhangMinderjarige : Bool) (f : Kantonfeit) : Bool :=
   match f with
   | .misdrijf a => a == sr!"314" && decide (18 ≤ leeftijd)
+  | .opiumwet b => !Opiumwet.art13_misdrijf b && !Kantonfeit.uitgezonderd andereRechter (.opiumwet b)
   | f => !f.uitgezonderd andereRechter && !(decide (leeftijd < 18) && samenhangMinderjarige)
 
 /-- Stroperij is het enige misdrijf voor de kantonrechter. -/
@@ -55,6 +58,13 @@ theorem art382_voorbeelden (l : Nat) (h : 18 ≤ l) : Kantonfeit.andereOvertredi
     (Kantonfeit.belasting true).kantonrechter l false false = true ∧ (Kantonfeit.belasting false).kantonrechter l false false = false := by
   have : ¬ l < 18 := by omega
   simp [Kantonfeit.kantonrechter, Kantonfeit.uitgezonderd]
+
+/-- **Geen enkele drugszaak gaat naar de kantonrechter.** Art. 382 onder b, 3° zondert art. 10 lid 1 en 11 lid 1 Opiumwet uit, en dat zijn
+volgens art. 13 van die wet precies de overtredingen. De rest is misdrijf en was al geen zaak voor de kantonrechter. -/
+theorem art382_opiumwet (b : Opiumwet.Strafbepaling) (l : Nat) (r s : Bool) : (Kantonfeit.opiumwet b).kantonrechter l r s = false := by
+  simp only [Kantonfeit.kantonrechter, Kantonfeit.uitgezonderd]
+  unfold Opiumwet.art13_misdrijf
+  split <;> simp
 
 /-- Hoe de zaak bij de kantonrechter komt (art. 383). -/
 @[artikel "383"]

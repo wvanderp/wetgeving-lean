@@ -30,6 +30,7 @@ inductive Art60_Aanhangig where
   deriving DecidableEq, Repr
 
 /-- Wie de zaak verder afdoet, en naar welk recht. -/
+@[artikel "60"]
 inductive Art60_Vervolg where
   | zelfdeRechterOudRecht
   | tuchtrechterOudRecht
@@ -70,6 +71,7 @@ inductive Art62_OudOrgaan where
   deriving DecidableEq, Repr
 
 /-- Wie wordt geacht de maatregel te hebben bevolen. -/
+@[artikel "62" 2]
 inductive Art62_NieuwOrgaan where
   | officierVanJustitie | rechtbank | gerechtshof
   deriving DecidableEq, Repr

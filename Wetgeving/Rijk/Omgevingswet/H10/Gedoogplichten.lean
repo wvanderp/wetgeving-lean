@@ -84,6 +84,7 @@ def art10_11_magOpleggen (b : Gedoogplichtbeschikking) : Bool :=
 /-- APV 2:21 lid 2: hoofdstuk 10 voorziet in de situatie als er van rechtswege of bij een
 genomen beschikking een gedoogplicht voor dit voorwerp bestaat. De mogelijkheid om er een op te
 leggen is niet genoeg; anders zou APV 2:21 door art. 10.21 nooit gelden. -/
+@[artikel "10.2", artikel "10.11"]
 def art10_voorziet (f : Art10_2_Feiten) (beschikking : Option Gedoogplichtbeschikking := none) :
     Bool :=
   art10_2_gedoogplicht f ||

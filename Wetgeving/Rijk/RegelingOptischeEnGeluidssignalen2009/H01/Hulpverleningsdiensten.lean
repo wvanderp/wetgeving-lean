@@ -110,6 +110,7 @@ def art1_aangewezen (d : Dienst) (takenpakket : Bool) (t : Taak) : Bool :=
 /-- Koppelpunt voor RVV 1990 art. 29 lid 1 en APV 5:33 lid 3 onder a: de aanwijzing vult de
 "andere hulpverleningsdienst" van het RVV. De APV vraagt alleen of de dienst is aangewezen; of
 zij op dat moment een dringende taak vervult, doet er voor de APV niet toe. -/
+@[artikel "1" 2]
 def art29_dienst (d : Dienst) : RVV1990.Art29_Dienst :=
   .andereHulpverleningsdienst (art1_lid2_aangewezen d)
 

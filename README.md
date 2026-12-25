@@ -70,6 +70,8 @@ lake exe wetgeving volgende                        # wat nog ontbreekt, het mees
 lake exe wetgeving dekking Opiumwet                # welke artikelen al in Lean staan
 lake exe wetgeving kwaliteit                       # welke regels nog los staan, zonder stelling of gebruiker
 lake exe wetgeving verbeter Gemeentewet            # wat daar te koppelen of te bewijzen valt
+lake exe wetgeving vermeldingen Gemeentewet        # toelichtingen die een andere wet noemen zonder koppeling
+lake exe wetgeving zonder-label Gemeentewet        # definities die op een artikel lijken, zonder label
 ```
 
 Een nodige bepaling is **open** (staat niet in Lean), **beschikbaar** (staat er wel, maar niets verbindt haar nog met de

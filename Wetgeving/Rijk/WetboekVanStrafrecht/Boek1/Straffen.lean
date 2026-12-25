@@ -332,7 +332,8 @@ def maand (n : Nat) : Nat := 30 * n
 /-- Een jaar als twaalf maanden, in dagen. -/
 def jaar (n : Nat) : Nat := maand (12 * n)
 
-/-- Een duur in dagen. -/
+/-- Een duur in dagen, met de maand van art. 88. -/
+@[artikel "88"]
 def Duur.inDagen : Duur → Nat
   | .dagen n => n
   | .maanden n => maand n

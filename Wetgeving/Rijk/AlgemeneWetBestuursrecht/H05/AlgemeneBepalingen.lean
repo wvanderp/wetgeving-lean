@@ -45,6 +45,7 @@ theorem art5_1_lid3_alsArt51 (p o r : Bool) :
   cases r <;> cases o <;> rfl
 
 /-- Wat een maatregel beoogt (art. 5:2 lid 1). -/
+@[artikel "5:2" 1]
 inductive Art5_2_Strekking where
   /-- b: ongedaan maken, beëindigen, herhaling voorkomen, of gevolgen wegnemen of beperken. -/
   | herstel

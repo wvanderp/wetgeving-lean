@@ -123,6 +123,7 @@ structure Art5_29_Meevoeren where
 def Art5_29_Meevoeren.inOrde (m : Art5_29_Meevoeren) : Bool := m.vereist_ && m.procesVerbaal && m.afschrift
 
 /-- Wie de zaak terugvraagt (art. 5:29 lid 3–5). -/
+@[artikel "5:29" 3, artikel "5:29" 4, artikel "5:29" 5]
 inductive Art5_29_Rechthebbende where
   | ookOvertreder | nietOvertreder
   deriving DecidableEq, Repr

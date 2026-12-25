@@ -308,11 +308,22 @@ def art96a_uitlevering (d : Doorzoeking) (doorRC vermoedelijkHouder verdachte : 
     vermoedelijkHouder && !verdachte && brief.all (·.relevant)
 
 /-- De houder moet voldoen als het bevel mag en hij zich niet kan verschonen. -/
+@[artikel "96a"]
 def art96a_verplicht (bevelMag : Bool) (v : Verschoner) : Bool := bevelMag && !v.vrijgesteld
 
 /-- **De verdachte hoeft nooit zelf bewijsstukken uit te leveren**, ook niet aan de rechter-commissaris. -/
 theorem art96a_nietVerdachte (d : Doorzoeking) (rc h : Bool) (b : Option Poststuk) : art96a_uitlevering d rc h true b = false := by
   simp [art96a_uitlevering]
+
+/-- **Uitleveren moet alleen een ander dan de verdachte, en alleen wie zich niet kan verschonen.** Een verwant van de verdachte krijgt
+het bevel wel, maar hoeft er niet aan te voldoen. -/
+theorem art96a_alleenDerden (d : Doorzoeking) (rc h verdachte : Bool) (b : Option Poststuk) (v : Verschoner)
+    (hv : art96a_verplicht (art96a_uitlevering d rc h verdachte b) v = true) : verdachte = false ∧ v ≠ .verwant := by
+  cases verdachte
+  · refine ⟨rfl, ?_⟩
+    rintro rfl
+    simp [art96a_verplicht, Verschoner.vrijgesteld] at hv
+  · simp [art96a_verplicht, art96a_nietVerdachte] at hv
 
 /-- Art. 98 lid 1 en 5, en 104 lid 2: brieven bij een geheimhouder. Alleen met zijn toestemming of als zijn geheimhouding zich er niet
 toe uitstrekt; bij een doorzoeking ook brieven die het voorwerp of het middel van het feit zijn. -/

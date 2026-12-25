@@ -329,6 +329,7 @@ vereist Kieswet art "C 2" voor art64_lid4_eindeToegestaan omdat "wanneer een na 
 vereist Kieswet art "Q 2" lid 3 voor art64_lid4_eindeToegestaan omdat "de nieuwe Eerste Kamer maakt de oude termijn af"
 
 /-- Een reeks ontbindingen, elk met de einddag van de nieuwe kamer. `none` als een einddag niet mag. -/
+@[artikel "64" 4]
 def art64_reeks (oudEinde : Dag) : List (Ontbinding × Dag) → Option Dag
   | [] => some oudEinde
   | (o, einde) :: rest => if art64_lid4_eindeToegestaan o oudEinde einde then art64_reeks einde rest else none

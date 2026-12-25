@@ -196,6 +196,7 @@ inductive Art23_Adressaat where
 /-! ## Art. 24: regels en versperringen -/
 
 /-- Een minister die van art. 24 gebruikmaakt. -/
+@[artikel "24"]
 inductive Art24_Minister where
   | justitie
   /-- Een andere minister "wie het aangaat". -/

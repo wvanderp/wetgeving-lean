@@ -69,6 +69,10 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 - [H05/LastOnderDwangsom.lean](H05/LastOnderDwangsom.lean): betaling, invordering en verjaring (art. 5:32–5:39). Opheffen na een jaar (art. 5:34 lid 2) kan hier alleen als er nog geen dwangsom is verbeurd.
 - [H05/Boete.lean](H05/Boete.lean): titel 5.4 (art. 5:40–5:54).
 
+### Naast de Grondwet
+
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): de Awb laat het horen van de Raad van State met rust (art. 1:7 en 3:5), en geeft in bezwaar het recht op bijstand dat art. 18 Grondwet daar niet geeft (art. 2:1).
+
 ### Hoofdstuk 6 en 7: bezwaar en administratief beroep
 
 - [H06/Behandeling.lean](H06/Behandeling.lean): eisen aan het bezwaar- of beroepschrift, ontvangst, doorzending en afdoening (art. 6:1, 6:3, 6:5, 6:6, 6:13–6:17 en 6:21–6:24).

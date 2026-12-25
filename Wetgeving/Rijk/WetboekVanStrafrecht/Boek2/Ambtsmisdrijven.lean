@@ -1,3 +1,6 @@
+import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.H01.Binnentreden
+import Wetgeving.Rijk.Grondwet.H01.Persoon
+import Wetgeving.Rijk.Grondwet.H02.Ministers
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.LevenEnLichaam
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.PersoonEnVrijheid
@@ -30,8 +33,10 @@ structure Bewindsfeiten where
   weetVanSchending : Bool := false
   /-- 1°: een koninklijk besluit medeondertekend. -/
   medeondertekend : Bool := false
-  /-- 2°: een koninklijk besluit uitgevoerd dat naar hij weet niet is medeondertekend. -/
-  uitgevoerdZonderMedeondertekening : Bool := false
+  /-- 2°: een koninklijk besluit uitgevoerd, met wie het heeft ondertekend. -/
+  uitgevoerdBesluit : Option (List Grondwet.Persoon) := none
+  /-- 2°: hij weet wie het besluit heeft ondertekend. -/
+  weetWieTekende : Bool := false
   /-- 3°: een beschikking of bevel gegeven of gehandhaafd. -/
   beschikkingOfBevel : Bool := false
   /-- 4°: een bepaling niet uitgevoerd die tot zijn taak hoort of hem is opgedragen. -/
@@ -39,6 +44,12 @@ structure Bewindsfeiten where
   opzet : Bool := false
   groveSchuld : Bool := false
   deriving DecidableEq, Repr
+
+/-- Art. 355 onder 2°: hij voert een koninklijk besluit uit en weet dat "de vereiste medeondertekening van een minister of
+staatssecretaris" ontbreekt. Die eis komt uit art. 47 Grondwet. -/
+@[artikel "355"]
+def Bewindsfeiten.uitgevoerdZonderMedeondertekening (f : Bewindsfeiten) : Bool :=
+  f.weetWieTekende && f.uitgevoerdBesluit.any fun namen => !namen.any (·.isBewindspersoon)
 
 /-- Art. 355 en 356: welke bepaling geldt? -/
 @[artikel "355", artikel "356"]
@@ -53,7 +64,19 @@ theorem art356_alleenNalaten (f : Bewindsfeiten) (h : f.uitvoeringNagelaten = fa
     (h'' : f.uitgevoerdZonderMedeondertekening = false) : f.toepasselijk = none := by
   simp [Bewindsfeiten.toepasselijk, Strafbepaling.als, h, h', h'']
 
-vereist Grondwet art "47" voor Bewindsfeiten.toepasselijk omdat "de medeondertekening van koninklijke besluiten"
+/-- **Wie een besluit uitvoert dat volgens art. 47 Grondwet is ondertekend, pleegt nooit het feit van onderdeel 2°.** Andersom gaat
+het niet op: ontbreekt juist de handtekening van de Koning, dan is het besluit ongeldig, maar is de uitvoering niet strafbaar. -/
+theorem art355_onder2_art47 (f : Bewindsfeiten) (namen : List Grondwet.Persoon) (h : f.uitgevoerdBesluit = some namen)
+    (h47 : Grondwet.art47_ondertekend namen = true) : f.uitgevoerdZonderMedeondertekening = false := by
+  simp only [Grondwet.art47_ondertekend, Bool.and_eq_true] at h47
+  simp [Bewindsfeiten.uitgevoerdZonderMedeondertekening, h, h47.2]
+
+/-- Een besluit met alleen de handtekening van de Koning uitvoeren is strafbaar; een besluit zonder die handtekening uitvoeren niet,
+al voldoen beide niet aan art. 47 Grondwet. -/
+theorem art355_onder2_handtekeningen :
+    Grondwet.art47_ondertekend [.koning] = false ∧ Grondwet.art47_ondertekend [.ministerPresident] = false ∧
+    ({ uitgevoerdBesluit := some [.koning], weetWieTekende := true } : Bewindsfeiten).toepasselijk = some (art355 2) ∧
+    ({ uitgevoerdBesluit := some [.ministerPresident], weetWieTekende := true } : Bewindsfeiten).toepasselijk = none := by decide
 
 /-- Art. 357: de bevelhebber die weigert de gewapende macht op wettige vordering in te zetten. -/
 @[artikel "357"]
@@ -232,7 +255,23 @@ def art370_toepasselijk (ambtenaar bevoegdheidOverschredenOfVormverzuim binnentr
   art370_lid1.als (ambtenaar && ((bevoegdheidOverschredenOfVormverzuim && binnentredenOndanksBewoner) || nietVertrokkenOpVordering)) <|>
     art370_lid2.als (ambtenaar && bevoegdheidOverschredenOfVormverzuim && papierenOnderzochtBijDoorzoeking)
 
-vereist AlgemeneWetOpHetBinnentreden art "2" voor art370_toepasselijk omdat "de machtiging om een woning binnen te treden"
+/-- Art. 370 lid 1 voor een woning: de Algemene wet op het binnentreden bepaalt de bevoegdheid en de vormen. Een kleine vormfout telt
+naar de letter ook, zoals het niet noemen van het doel. -/
+@[artikel "370" 1]
+def art370_woning (b : AlgemeneWetOpHetBinnentreden.Binnentreding) : Option Strafbepaling :=
+  art370_toepasselijk true (!AlgemeneWetOpHetBinnentreden.rechtmatigZonderToestemming b) true false false
+
+/-- Een ambtenaar is precies dan strafbaar als hij niet voldoet aan de Algemene wet op het binnentreden. -/
+theorem art370_woning_rechtmatig (b : AlgemeneWetOpHetBinnentreden.Binnentreding) :
+    art370_woning b = none ↔ AlgemeneWetOpHetBinnentreden.rechtmatigZonderToestemming b = true := by
+  cases h : AlgemeneWetOpHetBinnentreden.rechtmatigZonderToestemming b <;>
+    simp [art370_woning, art370_toepasselijk, Strafbepaling.als, h]
+
+/-- **Zonder machtiging een woning in is een ambtsmisdrijf.** Is er geen dekkende machtiging, geen vrijgesteld ambt en geen acuut
+gevaar (art. 2 Algemene wet op het binnentreden), dan geldt art. 370 lid 1. -/
+theorem art370_zonderMachtiging (b : AlgemeneWetOpHetBinnentreden.Binnentreding)
+    (h : AlgemeneWetOpHetBinnentreden.art2_machtigingInOrde b = false) : art370_woning b = some art370_lid1 := by
+  simp [art370_woning, art370_toepasselijk, Strafbepaling.als, AlgemeneWetOpHetBinnentreden.rechtmatigZonderToestemming, h]
 
 /-- **Een ambtenaar die onbevoegd een woning binnentreedt, riskeert niet meer dan een burger.** Art. 370 stelt dezelfde straf
 als huisvredebreuk. -/
@@ -248,7 +287,13 @@ def art371_toepasselijk (ambtenaar bevoegdheidOverschreden postOfTelegram inlich
   (art371 1).als (ambtenaar && bevoegdheidOverschreden && postOfTelegram) <|>
     (art371 2).als (ambtenaar && bevoegdheidOverschreden && inlichtingenTelecomverkeer)
 
-vereist Grondwet art "13" voor art371_toepasselijk omdat "het brief-, telefoon- en telegraafgeheim"
+/-- **Post opvragen zonder rechter is strafbaar, tenzij het om de nationale veiligheid gaat.** Een inbreuk die art. 13 lid 2 Grondwet
+niet toelaat, overschrijdt altijd de bevoegdheid. Buiten de nationale veiligheid is dat elke inbreuk zonder rechterlijke machtiging. -/
+theorem art371_grondwet (b : Grondwet.Communicatie_Inbreuk) (hr : b.machtigingRechter = false)
+    (hn : b.inBelangNationaleVeiligheid = false) :
+    art371_toepasselijk true (!Grondwet.art13_lid2_toegestaan b) true false = some (art371 1) ∧
+    art371_toepasselijk true (!Grondwet.art13_lid2_toegestaan b) false true = some (art371 2) := by
+  simp [art371_toepasselijk, Strafbepaling.als, Grondwet.art13_lid2_toegestaan, hr, hn]
 
 /-! ## Art. 372 en 373: schending van de geweldsinstructie -/
 

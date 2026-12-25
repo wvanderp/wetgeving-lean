@@ -31,6 +31,7 @@ def art67_genoemd : List (Artikelnr × List Nat) :=
   art67_genoemd
 
 /-- De strafbepalingen van Boek 2 Sr waarnaar een onderdeel van de lijst wijst. -/
+@[artikel "67" 1]
 def art67_bepalingen (g : Artikelnr × List Nat) : List Strafbepaling :=
   boek2_bepalingen.filter fun b => b.plaats.artikel == g.1 && (g.2.isEmpty || g.2.contains b.plaats.lid)
 

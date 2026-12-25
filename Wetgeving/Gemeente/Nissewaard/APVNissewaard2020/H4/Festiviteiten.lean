@@ -694,6 +694,7 @@ termen van art. 22.239 van het omgevingsplan (de opvolger van art. 3.148 Activit
 vrijstelling voor geluid werkt hier niet door. Het volgnummer is hier het maximum 10: eerdere dagen
 geven dezelfde uitkomst (`art22_73_tien_dagen`), en meer dan 10 kan niet
 (`art4_3_hoogstens_tien`). -/
+@[artikel "4:2" 2, artikel "4:3" 2]
 def art4_sportverlichtingFestiviteit (i : Inrichtingfeiten)
     (aanwijzingen : List Art4_2_Aanwijzing) (meldingen : List Art4_3_Melding)
     (locatie : Plaats) (t : Moment) : Option Wetgeving.InvoeringsbesluitOmgevingswet.Festiviteit :=
@@ -705,6 +706,7 @@ def art4_sportverlichtingFestiviteit (i : Inrichtingfeiten)
 
 /-- De verlichting is op dit moment in strijd met art. 22.239 van het omgevingsplan, rekening
 houdend met 4:2 lid 2 en 4:3 lid 2. -/
+@[artikel "4:2" 2, artikel "4:3" 2]
 def art4_sportverlichting_overtreding (i : Inrichtingfeiten)
     (aanwijzingen : List Art4_2_Aanwijzing) (meldingen : List Art4_3_Melding)
     (locatie : Plaats) (t : Moment) (aan sportOfOnderhoud : Bool) : Bool :=
@@ -771,6 +773,7 @@ inductive Regime where
 /-- De samenhang van 4:1, 4:2 lid 1/6/7, 4:3 lid 1/7/9 en 4:5 lid 1/5.
 Interpretatie: de tabel van 4:2 lid 6 ("tijdens de op grond van het eerste lid
 aangewezen dagen") geldt ook op Koningsdag. -/
+@[artikel "4:1", artikel "4:2" 1, artikel "4:2" 6, artikel "4:2" 7, artikel "4:3" 1, artikel "4:3" 7, artikel "4:3" 9, artikel "4:5" 1, artikel "4:5" 5]
 def art4_geldendRegime (s : Geluidsituatie) : Regime :=
   if !art4_1_afd1VanToepassing s.inrichting then .buitenAfdeling
   else if s.koningsdag || s.collectief || s.incidenteel then
@@ -884,6 +887,7 @@ theorem art4_5_lid2_is_landelijke_norm (g : Grootheid) (mp : Meetpunt) (p : Peri
 
 /-- De norm in dB(A) die op dit moment geldt, als die er is. De landelijke norm geldt alleen als de
 activiteit onder § 22.3.4 van het omgevingsplan valt. -/
+@[artikel "4:2" 6, artikel "4:5" 2]
 def art4_grenswaarde (s : Geluidsituatie) (g : Grootheid) (mp : Meetpunt) : Option Nat :=
   match art4_geldendRegime s with
   | .festiviteitstabel p => some (art4_2_lid6_norm g mp p)
@@ -895,6 +899,7 @@ def art4_grenswaarde (s : Geluidsituatie) (g : Grootheid) (mp : Meetpunt) : Opti
 
 /-- De toepasselijke geluidsregeling op basis van de kalender, concrete aanwijzingen en het
 meldingendossier van de inrichting. `muziek` betreft de feitelijk ten gehore gebrachte muziek. -/
+@[artikel "4:2" 1, artikel "4:3" 1]
 def art4_geluidsituatie (inrichting : Inrichtingfeiten) (locatie : Plaats) (t : Moment)
     (aanwijzingen : List Art4_2_Aanwijzing) (meldingen : List Art4_3_Melding)
     (uitBebouwdGedeelte : Bool) (muziek : Option Muziek) : Geluidsituatie :=
@@ -909,6 +914,7 @@ def art4_geluidsituatie (inrichting : Inrichtingfeiten) (locatie : Plaats) (t : 
 /-- De festiviteit in de termen van art. 22.73 van het omgevingsplan (en art. 2.21
 Activiteitenbesluit). Volgnummer 10 is de bovengrens van 4:3 lid 1; zie
 `art4_sportverlichtingFestiviteit`. -/
+@[artikel "4:2" 1, artikel "4:3" 1]
 def art4_festiviteit (s : Geluidsituatie) :
     Option Wetgeving.InvoeringsbesluitOmgevingswet.Festiviteit :=
   if !art4_1_afd1VanToepassing s.inrichting then none
@@ -939,6 +945,7 @@ theorem art4_2_verder_dan_art22_73 (s : Geluidsituatie)
 Een lege uitkomst geeft aan dat er geen bruikbare vergelijking met deze tabellen is. Voor de
 landelijke norm gelden dezelfde meetpunten als in 4:5 lid 1 (art. 2.17 lid 1 onder c, d en f
 Activiteitenbesluit). -/
+@[artikel "4:2" 6, artikel "4:3" 7, artikel "4:3" 8, artikel "4:3" 9, artikel "4:5" 1, artikel "4:5" 2]
 def art4_geluidsnormOverschreden (s : Geluidsituatie) (g : Grootheid) (locatie : Meetlocatie)
     (gevelOpHoogteVan150Cm : Bool) (meting : Geluidsmeting) : Option Bool :=
   let punt := match art4_geldendRegime s with

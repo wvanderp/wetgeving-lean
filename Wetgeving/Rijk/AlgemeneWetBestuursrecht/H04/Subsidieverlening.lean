@@ -62,6 +62,7 @@ def Subsidieverlening.volledig (maximumNietNodig : Bool) (v : Subsidieverlening)
   v.activiteitenOmschreven && v.bedrag.inOrde maximumNietNodig && (!v.periodiek || v.tijdvak.isSome)
 
 /-- Wat het bestuursorgaan na de verlening nog kan uitwerken. -/
+@[artikel "4:30" 2, artikel "4:40"]
 inductive Art4_30_40_Uitwerking where
   | omschrijving | verplichtingen
   deriving DecidableEq, Repr
@@ -117,6 +118,7 @@ def Begrotingsvoorbehoud.laatsteDag (b : Begrotingsvoorbehoud) : Option Dag :=
   b.begrotingVast.bind fun d => AlgemeneTermijnenwet.einddag d (.weken 4)
 
 /-- Op welke bepaling het beroep op het voorbehoud steunt. -/
+@[artikel "4:34" 4, artikel "4:34" 5]
 inductive Art4_34_Intrekking where
   /-- Lid 4: intrekking wegens veranderde omstandigheden, met een redelijke termijn en vergoeding van schade
   (art. 4:50). -/
@@ -155,6 +157,7 @@ structure Art4_35_Gronden where
   deriving DecidableEq, Repr
 
 /-- Wat het bestuursorgaan met de aanvraag kan of moet doen. -/
+@[artikel "4:35"]
 inductive Art4_35_Gevolg where
   | moetWeigeren
   | magWeigeren

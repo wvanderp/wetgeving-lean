@@ -15,6 +15,7 @@ namespace Wetgeving.Vuurwerkbesluit
 
 /-- Art. 1A.1.3 lid 3 met art. 1.1.1 lid 1 (P1 en P2) en art. 1.2.2 lid 8 onder b (niet
 ingedeeld): de categorie van een pyrotechnisch artikel. -/
+@[artikel "1A.1.3" 3]
 inductive Categorie where
   /-- Vuurwerk, zeer weinig gevaar. -/
   | f1

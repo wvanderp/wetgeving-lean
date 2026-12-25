@@ -291,6 +291,7 @@ def art4_57_lid4_laatsteDag (vastgesteld : Dag) (schending : Option Dag) : Dag :
   jarenLater (schending.getD vastgesteld) 5
 
 /-- Hoe het terug te vorderen bedrag wordt geïnd. -/
+@[artikel "4:57" 2, artikel "4:57" 3]
 inductive Art4_57_Inning where
   /-- Lid 2. -/
   | dwangbevel

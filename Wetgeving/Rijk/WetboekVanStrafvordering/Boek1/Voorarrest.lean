@@ -455,6 +455,7 @@ structure Appelverlenging where
   deriving DecidableEq, Repr
 
 /-- Art. 75 lid 3: het totaal vanaf de einduitspraak in eerste aanleg. -/
+@[artikel "75" 3]
 def Appelverlenging.totaal (a : Appelverlenging) : Nat := 60 + a.eerste + a.volgende.sum
 
 /-- Art. 75 lid 3: is de reeks toegestaan? Een verlenging duurt hoogstens honderdtwintig dagen en de geldigheidsduur kan daarna nog

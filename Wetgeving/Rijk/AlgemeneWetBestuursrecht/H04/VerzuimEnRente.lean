@@ -68,6 +68,7 @@ def Rentegrond.schuldenaar (s : Schuldenaar) : Rentegrond → Schuldenaar
 
 /-- Art. 4:102 lid 4: het artikel geldt ook als het bestuursorgaan de beschikking zelf met terugwerkende kracht wijzigt
 of intrekt, buiten bezwaar en beroep om. -/
+@[artikel "4:102" 4]
 inductive Art4_102_Aanleiding where
   | bezwaarOfBeroep | wijzigingMetTerugwerkendeKracht
   /-- Een wijziging die alleen voor de toekomst werkt. -/

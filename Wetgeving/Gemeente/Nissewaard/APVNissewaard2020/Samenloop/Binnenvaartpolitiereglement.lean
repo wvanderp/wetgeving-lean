@@ -43,6 +43,7 @@ inductive Voorwerpfeit where
   deriving DecidableEq, Repr
 
 /-- Koppelpunt voor APV 5:24 lid 4: het BPR verbiedt het voorwerp. -/
+@[artikel "5:24" 4]
 def art7_01_voorzietVoorwerp (w : Vaarwater) : Voorwerpfeit → Bool
   | .uitstekend k => art2_geldt w ⟨1, 12⟩ && art1_12_lid1_overtreding true k
   | .teWaterVanafSchip k => art2_geldt w ⟨1, 15⟩ && art1_15_lid1_overtreding true true k
@@ -83,6 +84,7 @@ def art7_02_ligplaatsOvertreding (f : Ligplaatsfeiten) : Bool :=
 /-- Koppelpunt voor APV 5:25 lid 3. Het BPR voorziet als het de ligplaats verbiedt, of als het die
 juist met een teken E.5–E.7 toestaat (art. 7.02 lid 2). Een gewone ligplaats waarover het BPR niets
 bijzonders bepaalt, valt onder APV 5:25. -/
+@[artikel "5:25" 3]
 def art7_02_voorzietLigplaats (f : Ligplaatsfeiten) : Bool :=
   art7_02_ligplaatsOvertreding f || (art2_geldt f.water ⟨7, 2⟩ &&
     (f.bijzonder.map (BijzondereLigplaats.toegestaan f.duwvaart f.blauweTekens)).getD false)
@@ -112,6 +114,7 @@ inductive Beschadigd where
 drijvende inrichting een verkeersteken te beschadigen. Art. 1.14 verbiedt het beschadigen van een
 kunstwerk niet, maar legt alleen een meldplicht op; de toelichting bij APV 5:28 zegt dat die er
 "bovendien nog" bij komt. Daarom voorziet het BPR daar niet in de situatie. -/
+@[artikel "5:28" 2]
 def art1_13_voorzietBeschadiging (w : Vaarwater) (doorSchip : Bool) (b : Beschadigd) : Bool :=
   doorSchip && b == .verkeersteken && art2_geldt w ⟨1, 13⟩ && art1_13_lid1_overtreding false false true false
 
@@ -134,6 +137,7 @@ theorem art1_13_vanafOever (w : Vaarwater) (b : Beschadigd) :
 
 /-- Koppelpunt voor APV 5:30 lid 2: art. 8.08, op water waar dat geldt (ook de Rijntakken, art. 2
 lid 3 Vaststellingsbesluit). -/
+@[artikel "5:30" 2]
 def art8_08_voorziet (w : Vaarwater) (f : Art8_08_Feiten) : Bool :=
   art2_geldt w ⟨8, 8⟩ && art8_08_overtreding f
 

@@ -416,11 +416,6 @@ theorem art151d_lid3_nietAanMinderjarige (v : Art151d_Verbod)
 
 /-! ## Art. 154: strafbaarstelling -/
 
-/-- Art. 88 van het Wetboek van Strafrecht: "Onder maand wordt verstaan een tijd van dertig dagen." -/
-def duurInDagen : Duur → Nat
-  | .dagen n => n
-  | .maanden n => 30 * n
-
 /-- Art. 154 lid 1: het hoogste wat de raad mag stellen: hechtenis van ten hoogste drie
 maanden of geldboete van de tweede categorie. -/
 @[artikel "154" 1]
@@ -430,12 +425,12 @@ def art154_lid1_maximum : Strafbedreiging where
 
 /-- Art. 154 lid 1: blijft de strafbedreiging binnen het maximum? Bijkomend is alleen
 openbaarmaking van de rechterlijke uitspraak toegestaan ("geen andere … straf"). Een vast
-bedrag (art. 23 lid 6 Sr) mag niet boven de tweede categorie uitkomen. -/
+bedrag (art. 23 lid 6 Sr) mag niet boven de tweede categorie uitkomen. Een maand is dertig dagen (art. 88 Sr). -/
 @[artikel "154" 1]
 def art154_lid1_toegestaan (s : Strafbedreiging) (bijkomend : List BijkomendeStraf := []) : Bool :=
   (match s.hechtenis with
     | none => true
-    | some d => decide (duurInDagen d ≤ 90)) &&
+    | some d => decide (d.inDagen ≤ WetboekVanStrafrecht.maand 3)) &&
   (match s.geldboete with
     | .categorie c => decide (c.nummer ≤ 2)
     | .bedrag e => decide (e ≤ WetboekVanStrafrecht.art23_lid4_bedrag .tweede)

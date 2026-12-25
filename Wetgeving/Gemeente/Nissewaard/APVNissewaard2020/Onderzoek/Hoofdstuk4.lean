@@ -1,3 +1,4 @@
+import Basis.Verwijzing
 import Basis.Looptijd
 
 /-!
@@ -27,6 +28,7 @@ theorem grondslagen_kloppen : grondslagen.all (·.status.klopt) = true := by dec
 
 /-- APV 4:19 lid 1 (uitzondering op het kampeerverbod van 4:18): is de plaats aangewezen door een
 besluit dat op die dag geldt? De eerste bekende aanwijzing geldt vanaf 19 december 2025. -/
+@[artikel "4:19" 1]
 def art4_19_aangewezen (inBesluitCVDR750300 : Bool) (op : Datum) : Bool :=
   inBesluitCVDR750300 && (Looptijd.mk ⟨2025, 12, 19⟩ none).geldtOp op
 

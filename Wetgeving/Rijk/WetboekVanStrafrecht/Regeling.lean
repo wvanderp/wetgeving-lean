@@ -33,6 +33,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.GezagEnOverig
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.VeiligheidEnOrde
+import Wetgeving.Rijk.WetboekVanStrafrecht.Samenhang.Grondwet
 
 /-! # Wetboek van Strafrecht -/
 

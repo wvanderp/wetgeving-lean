@@ -95,16 +95,18 @@ def art2_02_voldoet (v : Vaartuig) (k : Kentekens) (bijboot registratieteken : B
      else k.naamAanBeideZijden && k.contrastLeesbaarOnuitwisbaar && k.eigenaarVermeld)
 
 /-- Art. 2.01 en 2.02: de kentekenplicht van een schip. -/
+@[artikel "2.01", artikel "2.02"]
 def art2_kentekensInOrde (v : Vaartuig) (k : Kentekens) (bijboot registratieteken : Bool) :
     Bool :=
   if art1_01_A3_grootSchip v then art2_01_voldoet v k
   else art2_02_voldoet v k bijboot registratieteken
 
-/-- Een kano heeft geen kentekens nodig. -/
-example : art2_kentekensInOrde { lengte := 450, voortbeweging := .spierkracht }
-    { naamAanBeideZijden := false, naamVanAchterenZichtbaar := false, thuishavenEnLand := none,
-      contrastLeesbaarOnuitwisbaar := false, hoogteNaamCm := 0, hoogteOverigCm := 0 }
-    false false = true := rfl
+/-- **Een klein schip zonder naam mag alleen varen met spierkracht, of als zeilschip korter dan 7 m**, zolang het geen bijboot is en geen
+registratieteken heeft. Een kano heeft dus geen kentekens nodig. -/
+theorem art2_02_zonderNaam (v : Vaartuig) (k : Kentekens) (hv : art1_01_A3_grootSchip v = false)
+    (hk : k.naamAanBeideZijden = false) : art2_kentekensInOrde v k false false =
+      (spierkrachtschip v || (art1_01_A15_zeilschip v && decide (v.lengte < 700))) := by
+  simp [art2_kentekensInOrde, hv, art2_02_voldoet, art2_02_lid3_vrijgesteld, hk]
 
 /-- Bevinding: een kleine motorboot die niet snel is (geen snelle motorboot) valt nooit onder
 de vrijstelling van lid 3, hoe klein hij ook is: een opblaasbootje van 2,5 m met een

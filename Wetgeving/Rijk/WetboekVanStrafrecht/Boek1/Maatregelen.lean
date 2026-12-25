@@ -1,4 +1,6 @@
 import Basis.Kalender
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
+import Wetgeving.Rijk.Opiumwet.H01.Middelen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.BijkomendeStraffen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Slachtoffer
@@ -170,14 +172,32 @@ inductive SchadevergoedingBij where
   deriving DecidableEq, Repr
 
 /-- Art. 36f lid 1–4: het bedrag dat kan worden opgelegd: hoogstens de schade waarvoor de verdachte naar burgerlijk recht
-aansprakelijk is. Betaling in gedeelten kan volgens art. 24a. Het geld is voor het slachtoffer of voor wie zich volgens art. 51f lid 2 Wetboek
+aansprakelijk is (art. 6:162 BW, met de toerekening van lid 3). Betaling in gedeelten kan volgens art. 24a. Het geld is voor het slachtoffer of voor wie zich volgens art. 51f lid 2 Wetboek
 van Strafvordering kan voegen (`voor`). -/
 @[artikel "36f" 1, artikel "36f" 2, artikel "36f" 3, artikel "36f" 4]
 def art36f_maximum (bij : SchadevergoedingBij) (voor : WetboekVanStrafvordering.Voeger) (gevolg : WetboekVanStrafvordering.Gevolg)
-    (schadeWaarvoorAansprakelijk : Nat) : Nat :=
-  if bij == .anders || !voor.kanZichVoegen gevolg then 0 else schadeWaarvoorAansprakelijk
+    (feit : BurgerlijkWetboek.Gedraging) (schuld voorZijnRekening : Bool) (schade : Nat) : Nat :=
+  if bij == .anders || !voor.kanZichVoegen gevolg ||
+      !BurgerlijkWetboek.art6_162_lid1_schadevergoeding feit
+        (BurgerlijkWetboek.art6_162_lid3_toerekenbaar schuld voorZijnRekening) (decide (0 < schade)) then 0
+  else schade
 
-vereist BurgerlijkWetboek art "6:162" voor art36f_maximum omdat "lid 2: aansprakelijkheid naar burgerlijk recht"
+/-- **Wie uit noodweer handelde, betaalt ook geen schadevergoedingsmaatregel.** Een rechtvaardigingsgrond neemt de onrechtmatigheid
+van art. 6:162 lid 2 BW weg, en daarmee de aansprakelijkheid waar art. 36f lid 2 op steunt. -/
+theorem art36f_gerechtvaardigd (bij : SchadevergoedingBij) (voor : WetboekVanStrafvordering.Voeger)
+    (gevolg : WetboekVanStrafvordering.Gevolg) (feit : BurgerlijkWetboek.Gedraging) (s r : Bool) (schade : Nat)
+    (h : feit.rechtvaardigingsgrond = true) : art36f_maximum bij voor gevolg feit s r schade = 0 := by
+  simp [art36f_maximum, BurgerlijkWetboek.art6_162_lid1_schadevergoeding, BurgerlijkWetboek.art6_162_lid2_onrechtmatig, h]
+
+/-- **Zonder schuld kan de maatregel toch.** Komt de daad volgens de wet voor rekening van de dader (art. 6:162 lid 3 BW), dan is de
+hele schade het maximum, ook als hem geen verwijt treft. Bij tbs is dat van belang: ook een maatregel opent art. 36f. -/
+theorem art36f_zonderSchuld (bij : SchadevergoedingBij) (voor : WetboekVanStrafvordering.Voeger)
+    (gevolg : WetboekVanStrafvordering.Gevolg) (schade : Nat) (hb : bij ≠ .anders) (hv : voor.kanZichVoegen gevolg = true) :
+    art36f_maximum bij voor gevolg { inbreukOpRecht := true } false true schade = schade ∧
+    art36f_maximum bij voor gevolg { inbreukOpRecht := true } false false schade = 0 := by
+  cases schade <;>
+    simp [art36f_maximum, hb, hv, BurgerlijkWetboek.art6_162_lid1_schadevergoeding, BurgerlijkWetboek.art6_162_lid2_onrechtmatig,
+      BurgerlijkWetboek.art6_162_lid3_toerekenbaar]
 
 /-- Art. 36f lid 5: gijzeling bij de schadevergoedingsmaatregel. De rechter bepaalt de duur, hoogstens een jaar. Zij wordt toegepast volgens
 art. 6:4:20 Wetboek van Strafvordering: niet bij wie aannemelijk maakt dat hij niet kan betalen. -/
@@ -201,14 +221,48 @@ theorem gijzeling_verschil (b : Nat) :
 
 /-! ## Art. 37a–38j: terbeschikkingstelling -/
 
+/-- Een feit uit een andere wet, voor de aanwijzing in art. 37a lid 1 onder 2° en 77s lid 1 onder a. -/
+@[artikel "37a" 1, artikel "77s" 1]
+inductive FeitElders where
+  /-- Art. 175 Wegenverkeerswet 1994: een ongeval met lichamelijk letsel of de dood. `roekeloos`: lid 2. `verhoogd`: lid 3, onder
+  invloed of na het niet nakomen van een bevel. -/
+  | verkeersongeval (letsel dood roekeloos verhoogd : Bool)
+  | opiumwet (bepaling : Opiumwet.Strafbepaling)
+  deriving DecidableEq, Repr
+
+/-- Art. 37a lid 1 onder 2° en 77s lid 1 onder a: aangewezen zijn "175, tweede lid, onderdeel b, of derde lid in verbinding met het
+eerste lid, onderdeel b, van de Wegenverkeerswet 1994, en 11, tweede lid, van de Opiumwet". -/
+@[artikel "37a" 1, artikel "77s" 1]
+def FeitElders.aangewezen : FeitElders → Bool
+  | .verkeersongeval letsel _ roekeloos verhoogd => letsel && (roekeloos || verhoogd)
+  | .opiumwet b => b == .art11 2
+
+vereist Wegenverkeerswet1994 art "175" voor FeitElders.aangewezen omdat "lid 1 onder 2°: ernstige verkeersmisdrijven"
+
+/-- **Een plantage maakt tbs mogelijk, dertig gram hennep niet.** Art. 11 lid 6 Opiumwet haalt de kleine hoeveelheid uit lid 2, en
+daarmee ook uit de lijst van art. 37a. Uitvoer (lid 4) en beroepsmatige teelt (lid 3) staan niet op de lijst; daar is de straf van
+vier jaar of meer zelf genoeg. -/
+theorem FeitElders.hennep (kwekerij : Opiumwet.Schuld) (h : kwekerij = { opzet := true }) :
+    (FeitElders.opiumwet (Opiumwet.art11_bepaling .telen true kwekerij)).aangewezen = true ∧
+    (FeitElders.opiumwet (Opiumwet.art11_bepaling .aanwezigHebben true { kwekerij with hennepTot30Gram := true })).aangewezen = false ∧
+    (FeitElders.opiumwet (Opiumwet.art11_bepaling .inOfUitvoer true kwekerij)).aangewezen = false ∧
+    (FeitElders.opiumwet (Opiumwet.art11_bepaling .telen true { kwekerij with beroepOfBedrijf := true })).aangewezen = false := by
+  subst h; decide
+
+/-- Zonder opzet valt geen enkele handeling met softdrugs onder de aanwijzing: dan geldt art. 11 lid 1 Opiumwet, een overtreding. -/
+theorem FeitElders.softdrugsZonderOpzet (d : Opiumwet.Handeling) (hennep : Bool) (s : Opiumwet.Schuld) (h : s.opzet = false) :
+    (FeitElders.opiumwet (Opiumwet.art11_bepaling d hennep s)).aangewezen = false ∧
+      Opiumwet.art13_misdrijf (Opiumwet.art11_bepaling d hennep s) = false := by
+  simp [Opiumwet.art11_bepaling, h, FeitElders.aangewezen, Opiumwet.art13_misdrijf]
+
 /-- Een verdachte voor wie terbeschikkingstelling wordt overwogen. -/
+@[artikel "37a" 1]
 structure TbsZaak where
   artikel : Artikelnr
   lid : Nat := 1
   straf : Strafbedreiging
-  /-- Het feit valt onder art. 175 lid 2 onder b, of lid 3 met lid 1 onder b, Wegenverkeerswet 1994, of art. 11 lid 2
-  Opiumwet. -/
-  aangewezenBuitenWetboek : Bool := false
+  /-- Het feit staat in een andere wet; dan zegt `artikel` niets. -/
+  elders : Option FeitElders := none
   /-- Lid 1 onder 1°: gebrekkige ontwikkeling of ziekelijke stoornis tijdens het feit. -/
   stoornisTijdensFeit : Bool
   /-- De veiligheid van anderen, of de algemene veiligheid van personen of goederen, eist het. -/
@@ -225,10 +279,8 @@ def aangewezenLichterFeit (artikel : Artikelnr) (lid : Nat) : Bool :=
 @[artikel "37a" 1]
 def TbsZaak.mogelijk (z : TbsZaak) : Bool :=
   z.veiligheidEist && z.stoornisTijdensFeit &&
-    (z.straf.jarenOfMeer 4 || aangewezenLichterFeit z.artikel z.lid || z.aangewezenBuitenWetboek)
-
-vereist Wegenverkeerswet1994 art "175" voor TbsZaak.mogelijk omdat "lid 1 onder 2°: ernstige verkeersmisdrijven"
-vereist Opiumwet art "11" lid 2 voor TbsZaak.mogelijk omdat "lid 1 onder 2°: opzettelijke overtreding van art. 3"
+    (z.straf.jarenOfMeer 4 || (z.elders.isNone && aangewezenLichterFeit z.artikel z.lid) ||
+      z.elders.any (·.aangewezen))
 
 /-- Een advies over de verdachte (art. 37a lid 3, 38m lid 4 en 77s lid 2). -/
 structure Gedragsadvies where

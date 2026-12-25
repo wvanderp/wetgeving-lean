@@ -244,6 +244,7 @@ def Voorschot.laatsteDag (v : Voorschot) (bekendgemaakt : Dag) : Option Dag :=
   v.eigenLaatsteDag <|> art4_87_laatsteDag none ⟨bekendgemaakt, true, true, none⟩
 
 /-- De afrekening na een voorschot. -/
+@[artikel "4:95" 4]
 structure Art4_95_Afrekening where
   nogTeBetalen : Nat
   terugTeVorderen : Nat

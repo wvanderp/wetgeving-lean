@@ -197,6 +197,7 @@ theorem art6_02_6_04_tegenstrijdig :
     art6_02 snel klein = .eersteVerleent ∧ art6_04 snel klein = .tweedeVerleent := ⟨rfl, rfl⟩
 
 /-- Tegengestelde koersen met art. 6.02 als bijzondere regel. -/
+@[artikel "6.02", artikel "6.04"]
 def art6_tegengesteld (a b : Deelnemer) : Uitkomst :=
   match art6_02 a b with
   | .geenRegel => art6_04 a b

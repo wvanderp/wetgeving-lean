@@ -99,6 +99,11 @@ Boek 3:
 - De Gemeentewet laat een verklaring voor de onderzoekscommissie alleen toe als bewijs van meineed (art. 207 lid 1).
 - Waar het wetboek naar het [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) verwijst, rekent het met dat artikel zelf.
 - De Wet op de economische delicten gebruikt de straffen en maatregelen van Boek 1, de Awb het daderschap van art. 51.
+- De [Grondwet](../Grondwet/README.md) begrenst het wetboek: geen straf zonder wet, geen doodstraf, en verlies van het kiesrecht alleen na
+  een jaar gevangenisstraf ([Samenhang/Grondwet.lean](Samenhang/Grondwet.lean)). Ook de ambtsmisdrijven van bewindspersonen (art. 355),
+  het binnentreden (art. 370) en het briefgeheim (art. 371) rekenen met haar.
+- De schadevergoedingsmaatregel (art. 36f) rekent met de onrechtmatige daad van art. 6:162 BW, het noodbevel (art. 443) met de Gemeentewet, en
+  de identiteitsbewijzen (art. 231, 438 en 447e) met de Wet op de identificatieplicht.
 
 ## Wat zonder regel bleef
 

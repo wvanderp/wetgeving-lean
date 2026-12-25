@@ -1,3 +1,5 @@
+import Wetgeving.Rijk.Gemeentewet.H11.OpenbareOrde
+import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Scheepvaart
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Valsheid
@@ -22,12 +24,24 @@ namespace Wetgeving.WetboekVanStrafrecht
 @[artikel "443"]
 def art443 : Strafbepaling := strafbaar sr!"443" 0 (hechtenisOfBoete (.maanden 3) .tweede)
 /-- Art. 443: een algemeen voorschrift van politie, krachtens de Gemeentewet in buitengewone omstandigheden uitgevaardigd door de
-burgemeester, de voorzitter van de veiligheidsregio of de commissaris van de Koning, en afgekondigd. -/
+burgemeester, de voorzitter van de veiligheidsregio of de commissaris van de Koning, en afgekondigd. Of het voorschrift op het uur van de overtreding
+geldt, zegt art. 176 Gemeentewet. -/
 @[artikel "443"]
-def art443_vervuld (krachtensGemeentewetInBuitengewoneOmstandigheden doorBevoegdOrgaan afgekondigd overtreden : Bool) : Bool :=
-  krachtensGemeentewetInBuitengewoneOmstandigheden && doorBevoegdOrgaan && afgekondigd && overtreden
+def art443_vervuld (voorschrift : Gemeentewet.Noodverordening) (uur : Nat) (doorBevoegdOrgaan overtreden : Bool) : Bool :=
+  voorschrift.geldt uur && doorBevoegdOrgaan && overtreden
 
-vereist Gemeentewet art "176" voor art443_vervuld omdat "de noodverordening van de burgemeester"
+/-- **Wijst de raad de noodverordening af, dan is overtreding na vierentwintig uur niet meer strafbaar**, tenzij de burgemeester beroep
+instelt (art. 176 lid 4 Gemeentewet). -/
+theorem art443_raadWijstAf (n : Gemeentewet.Noodverordening) (v : Gemeentewet.Bekrachtigingsvergadering) (uur : Nat) (o b : Bool)
+    (hv : n.beslissendeVergadering = some v) (ha : v.bekrachtigd = false) (hb : n.beroep = none) (hu : v.uur + 24 < uur) :
+    art443_vervuld n uur o b = false := by
+  have : n.einde = some (v.uur + 24) := by simp [Gemeentewet.Noodverordening.einde, hv, ha, hb]
+  simp [art443_vervuld, Gemeentewet.Noodverordening.geldt, this, Nat.not_le.2 hu]
+
+/-- Vóór de bekendmaking is overtreding niet strafbaar, hoe ernstig de omstandigheden ook zijn. -/
+theorem art443_voorBekendmaking (n : Gemeentewet.Noodverordening) (uur : Nat) (o b : Bool) (h : uur < n.bekendgemaakt) :
+    art443_vervuld n uur o b = false := by
+  simp [art443_vervuld, Gemeentewet.Noodverordening.geldt, Nat.not_le.2 h]
 
 /-- **Een noodverordening overtreden is een overtreding, een noodbevel negeren een misdrijf.** De maxima zijn even hoog (drie
 maanden, tweede categorie), maar bij art. 184 is het gevangenisstraf, en telt opzet. Dezelfde maatregel weegt dus anders naar
@@ -146,7 +160,29 @@ wetboek. -/
 @[artikel "447e"]
 def art447e_vervuld (plicht getoondOfMeegewerkt : Bool) : Bool := plicht && !getoondOfMeegewerkt
 
-vereist WetOpDeIdentificatieplicht art "2" voor art447e_vervuld omdat "de plicht een identiteitsbewijs ter inzage aan te bieden"
+/-- Art. 447e bij de plicht uit art. 2 van de Wet op de identificatieplicht: `getoond` is het document dat iemand liet zien. Alleen een
+identiteitsbewijs van art. 1 van die wet telt. -/
+@[artikel "447e"]
+def art447e_identificatieplicht (geboren op : Datum) (vorderingDoorBevoegde : Bool)
+    (getoond : Option WetOpDeIdentificatieplicht.Document) : Bool :=
+  art447e_vervuld (WetOpDeIdentificatieplicht.art2_toonplicht geboren op vorderingDoorBevoegde)
+    (getoond.any WetOpDeIdentificatieplicht.art1_identiteitsbewijs)
+
+/-- **Wie nog geen veertien is of niet bevoegd wordt gevraagd, hoeft niets te tonen.** -/
+theorem art447e_zonderPlicht (geboren op : Datum) (v : Bool) (d : Option WetOpDeIdentificatieplicht.Document)
+    (h : v = false ∨ geboren.leeftijdBereikt op 14 = false) : art447e_identificatieplicht geboren op v d = false := by
+  cases h with
+  | inl h => simp [art447e_identificatieplicht, art447e_vervuld, WetOpDeIdentificatieplicht.art2_toonplicht, h]
+  | inr h => simp [art447e_identificatieplicht, art447e_vervuld, WetOpDeIdentificatieplicht.art2_toonplicht, h]
+
+/-- **Een nooddocument tonen helpt niet.** Op de veertiende verjaardag begint de plicht; wie dan alleen een laissez-passer of een
+verlopen paspoort laat zien, is net zo strafbaar als wie niets toont. -/
+theorem art447e_verkeerdDocument :
+    art447e_identificatieplicht ⟨2010, 2, 9⟩ ⟨2024, 2, 9⟩ true none = true ∧
+    art447e_identificatieplicht ⟨2010, 2, 9⟩ ⟨2024, 2, 9⟩ true (some (.reisdocument .nooddocument true)) = true ∧
+    art447e_identificatieplicht ⟨2010, 2, 9⟩ ⟨2024, 2, 9⟩ true (some (.reisdocument .nationaalPaspoort false)) = true ∧
+    art447e_identificatieplicht ⟨2010, 2, 9⟩ ⟨2024, 2, 9⟩ true (some (.identiteitskaart true)) = false ∧
+    art447e_identificatieplicht ⟨2010, 2, 10⟩ ⟨2024, 2, 9⟩ true none = false := by decide
 
 /-- **Zwijgen en liegen over je identiteit kosten evenveel.** Wie geen identiteitsbewijs toont (art. 447e) en wie een valse naam
 opgeeft (art. 435 onder 4°) krijgen dezelfde boete. Een vals document gebruiken is wel een misdrijf (art. 231). -/

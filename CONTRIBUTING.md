@@ -29,6 +29,7 @@ Hier staat hoe je meewerkt. Waarom het zo gaat, en wanneer je een nieuwe keuze v
 
    `kwaliteit.txt` bewaart hoeveel regels los staan. Dat getal mag niet slechter worden;
    `lake exe wetgeving verbeter <regeling>` laat zien wat er beter kan.
+   `vermeldingen` en `zonder-label` zoeken verbanden en artikellabels die nog ontbreken.
 
 Een artikel is pas af als zijn regels meedoen: een andere regel gebruikt ze, of een benoemde stelling zegt er iets
 over. [AGENTS.md](AGENTS.md) zegt wat daarvoor nodig is; dat geldt ook voor mensen.

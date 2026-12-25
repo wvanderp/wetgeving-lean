@@ -1,7 +1,7 @@
 # Bijgewerkt door `lake exe wetgeving kwaliteit --bijwerk`. Per regeling: regels, losse regels en
 # koppelingen die al kunnen maar nog ontbreken. De laatste twee gaan alleen omlaag; van nieuwe regels mag
 # hooguit een vijfde los staan. Moet een getal toch omhoog, wijzig het dan met de hand en zeg in de commit waarom.
-APVNissewaard2020 927 102 0
+APVNissewaard2020 940 102 0
 AVG 7 1 0
 AanmaningskostenRenkumHof2025 14 0 0
 AanplakbordenNissewaard 11 1 0
@@ -12,7 +12,7 @@ AfwijkendeSluitingstijdenNissewaard2020 5 0 0
 Alcoholbesluit 19 0 0
 Alcoholwet 24 5 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1159 450 10
+AlgemeneWetBestuursrecht 1170 450 8
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 3 0 0
@@ -31,9 +31,9 @@ BesluitUitvoeringWav2022 5 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
-Binnenvaartpolitiereglement 355 172 0
+Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1345 472 3
+BurgerlijkWetboek 1347 470 3
 CameratoezichtNissewaard 5 1 0
 CollectieveFestiviteitenNissewaard 3 1 0
 ConsulaireBijstandGazaRb2026 4 0 0
@@ -47,8 +47,8 @@ DwangsomAsielRvS2022 3 0 0
 EVRM 3 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
-Gemeentewet 833 307 7
-Grondwet 392 110 26
+Gemeentewet 833 306 7
+Grondwet 393 108 21
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
@@ -58,7 +58,7 @@ InvoeringsbesluitOmgevingswet 27 1 0
 InvoeringswetOmgevingswet 7 0 0
 Invorderingswet1990 3 2 0
 KamerverhuurNissewaard 8 2 0
-Kieswet 282 105 0
+Kieswet 282 103 0
 KostenwetInvorderingRijksbelastingen 5 2 0
 MarktverordeningNissewaard 11 5 0
 MoratoriumSyrieRvS2026 3 0 0
@@ -66,7 +66,7 @@ NadereRegelsOpenbarePlaats 2 0 0
 NadereRegelsStandplaatsenNissewaard 24 3 0
 Omgevingsbesluit 7 0 0
 OmgevingsplanNissewaard 1 0 0
-Omgevingswet 43 6 0
+Omgevingswet 44 6 0
 Opiumwet 18 2 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
 Politiewet2012 11 3 0
@@ -79,7 +79,7 @@ RegelingDomeinlijstenBoa 13 2 0
 RegelingGeluidproduktieSportmotoren 3 0 0
 RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0
-RegelingOptischeEnGeluidssignalen2009 5 1 0
+RegelingOptischeEnGeluidssignalen2009 6 1 0
 RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
 RegelingVoertuigen 1 0 0
 RegelingWapensEnMunitie 9 0 0
@@ -100,7 +100,7 @@ VerordeningSpeelautomatenhal 16 10 0
 Vreemdelingenbesluit2000 9 3 0
 Vreemdelingenwet2000 28 6 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
-Vuurwerkbesluit 28 4 0
+Vuurwerkbesluit 29 4 0
 WaterschapsverordeningHollandseDelta 15 2 0
 Wegenverkeerswet1994 32 1 0
 Wegenwet 15 1 0
@@ -108,7 +108,7 @@ WetAlgemeneBepalingenOmgevingsrecht 1 0 0
 WetArbeidVreemdelingen 8 2 0
 WetBasisregistratiePersonen 280 115 0
 WetBibob 8 2 0
-WetEconomischeDelicten 163 71 1
+WetEconomischeDelicten 168 71 1
 WetGeluidhinder 2 0 0
 WetJustitieleEnStrafvorderlijkeGegevens 3 1 0
 WetLuchtvaart 1 0 0
@@ -126,8 +126,8 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 9 1 0
-WetboekVanStrafrecht 1612 382 10
-WetboekVanStrafvordering 1583 804 1
+WetboekVanStrafrecht 1622 374 0
+WetboekVanStrafvordering 1586 804 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0
 WojewodaSlaskiHvJ2026 4 2 0

@@ -84,6 +84,7 @@ def art7_26_lid4_mededelingAan (o : Art7_26_Ontvanger) : Bool := o != .ander
 
 /-- Hoe het woord "herroepen" in art. 7:28 lid 2 wordt gelezen. In administratief beroep wordt een besluit niet
 herroepen maar vernietigd (art. 7:25). -/
+@[artikel "7:28" 2]
 inductive Art7_28_Lezing where
   /-- "Herroepen" omvat vernietigen; dit is de lezing die het artikel zin geeft. -/
   | ookVernietigd

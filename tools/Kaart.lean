@@ -1,4 +1,4 @@
-import Kaart.Kwaliteit
+import Kaart.Vermeldingen
 
 /-!
 # `lake exe wetgeving`
@@ -19,6 +19,8 @@ Vragen aan de kaart (bouw eerst: lake build)
   dekking [regeling]                  hoeveel artikelen een regel in Lean hebben
   kwaliteit                           hoeveel regels los staan en welke koppelingen ontbreken, per regeling
   verbeter [regeling]                 wat je nu kunt koppelen of met een stelling kunt vastleggen
+  vermeldingen [regeling]             regels die een andere regeling noemen zonder koppeling of `vereist`
+  zonder-label [regeling]             definities die een artikel noemen, maar geen `@[artikel]` hebben
 
 Onderhoud
   sync [--check]                      werk de importlijsten bij (Regeling.lean, Bron.lean, Wetgeving.lean)
@@ -263,6 +265,18 @@ unsafe def voerUit : List String → IO UInt32
     let k ← laad (← alleMappen)
     let _ ← k.zoek s
     verbeter k (some s)
+    return 0
+  | ["vermeldingen"] => do vermeldingen (← laad (← alleMappen)) none; return 0
+  | ["vermeldingen", s] => do
+    let k ← laad (← alleMappen)
+    let _ ← k.zoek s
+    vermeldingen k (some s)
+    return 0
+  | ["zonder-label"] => do zonderLabel (← laad (← alleMappen)) none; return 0
+  | ["zonder-label", s] => do
+    let k ← laad (← alleMappen)
+    let _ ← k.zoek s
+    zonderLabel k (some s)
     return 0
   | ["controleer"] => do
     let f ← controleer (← laad (← alleMappen))

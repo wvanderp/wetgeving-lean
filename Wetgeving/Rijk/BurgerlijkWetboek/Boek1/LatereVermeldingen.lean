@@ -146,6 +146,7 @@ theorem art1_25c_zelfdeGroep (b : Aktebetrokkene) (dag : Dag) : art1_25c_vastste
   simp [art1_25c_vaststellen]
 
 /-- Art. 1:25 lid 4, 1:44 lid 1 onder i en 1:58 lid 1: heeft deze partner Nederlanderschap of een sterk verblijfsrecht (art. 8 onder b, d of e Vw 2000)? -/
+@[artikel "1:25" 4, artikel "1:44" 1, artikel "1:58" 1]
 def sterkVerblijfsrecht (nederlander : Bool) (v : Verblijf) (dag : Dag) : Bool :=
   nederlander || (art8_gronden v dag).any fun r => r == .b || r == .d || r == .e
 

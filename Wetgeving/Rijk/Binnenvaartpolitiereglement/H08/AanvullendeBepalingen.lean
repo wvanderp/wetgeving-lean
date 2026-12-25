@@ -65,6 +65,7 @@ def art8_03_voldoet (i : Art8_03_Inrichting) : Bool :=
 
 /-- Art. 8.04 en 8.07: wie mede verantwoordelijk is. De eigenaar of houder voor 8.01–8.03, de
 schipper voor 8.05 en 8.06; de bestuurder (8.05) zelf. -/
+@[artikel "8.04", artikel "8.07"]
 def art8_verantwoordelijken (artikel : String) : List Verantwoordelijke :=
   match artikel with
   | "8.01" | "8.02" | "8.03" => [.schipper, .eigenaarOfHouder]

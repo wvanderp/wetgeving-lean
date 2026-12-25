@@ -1,4 +1,6 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
+import Wetgeving.Rijk.Grondwet.H01.Grondrechten
+import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
@@ -199,12 +201,18 @@ def Titelgebruik.toepasselijk : Titelgebruik → Option Strafbepaling
 @[artikel "435a"]
 def art435a : Strafbepaling := strafbaar sr!"435a" 0 (hechtenisOfBoete (.dagen 12) .tweede)
 /-- Art. 435a: letterlijk is elk opzichtig politiek teken strafbaar, ook het T-shirt van een politieke partij. Of dat zo mag,
-hangt af van de vrijheid van meningsuiting (art. 7 Grondwet, art. 10 EVRM), die hier niet meetelt. -/
+hangt af van de vrijheid van meningsuiting (art. 7 Grondwet, zie `art435a_grondwet`, en art. 10 EVRM), die hier niet meetelt. -/
 @[artikel "435a"]
 def art435a_vervuld (inHetOpenbaar kledingstukOfOpzichtigTeken uitdrukkingStaatkundigStreven : Bool) : Bool :=
   inHetOpenbaar && kledingstukOfOpzichtigTeken && uitdrukkingStaatkundigStreven
 
 vereist Grondwet art "7" voor art435a_vervuld omdat "de vrijheid van meningsuiting begrenst het verbod"
+
+/-- **Alleen de wet zelf mag politieke kleding verbieden.** Een politiek teken is een uiting die art. 7 lid 3 Grondwet beschermt.
+Achteraf straffen mag volgens dat lid alleen "volgens de wet"; art. 435a staat in een formele wet en voldoet daaraan. Dezelfde regel in
+een algemene plaatselijke verordening zou dat niet doen. Of art. 10 EVRM het verbod toelaat, is daarmee niet gezegd. -/
+theorem art435a_grondwet : art435a_vervuld true true true = true ∧ Grondwet.art7_beschermd { middel := .ander } = true ∧
+    Grondwet.art7_beperkingAchterafMogelijk .wet = true ∧ Grondwet.art7_beperkingAchterafMogelijk .krachtensWet = false := by decide
 
 /-- Art. 435b lid 1: ten onrechte de steun of erkenning van een overheid suggereren. -/
 @[artikel "435b" 1]
@@ -318,13 +326,24 @@ structure Nachtverblijf where
   gastMeerderjarig : Bool := true
   /-- Meereizende echtgenoot, minderjarig kind of reisgezelschap (lid 3). -/
   meereizend : Bool := false
-  /-- 1e: bij aankomst een geldig reis- of identiteitsbewijs laten overleggen. -/
-  documentOverlegd : Bool := true
+  /-- 1e: het document dat de gast bij aankomst moest overleggen; `none`: er is niet naar gevraagd. -/
+  document : Option WetOpDeIdentificatieplicht.Document := some (.reisdocument .nationaalPaspoort true)
   /-- 2e: het register bijgehouden met naam, woonplaats, aankomst, soort document en vertrek. -/
   registerBijgehouden : Bool := true
   /-- 3e: het register op aanvraag aan de burgemeester of zijn ambtenaar getoond. -/
   registerGetoond : Bool := true
   deriving DecidableEq, Repr
+
+/-- Art. 438 lid 1 onder 1e: "een geldig reisdocument of een identiteitsbewijs als bedoeld in artikel 1 van de Wet op de
+identificatieplicht". -/
+@[artikel "438" 1]
+def art438_document : WetOpDeIdentificatieplicht.Document → Bool
+  | .reisdocument _ geldig => geldig
+  | d => WetOpDeIdentificatieplicht.art1_identiteitsbewijs d
+
+/-- Art. 438 lid 1 onder 1e: er is een goed document overgelegd. -/
+@[artikel "438" 1]
+def Nachtverblijf.documentOverlegd (n : Nachtverblijf) : Bool := n.document.any art438_document
 
 /-- Art. 438: welke bepaling geldt? -/
 @[artikel "438" 1, artikel "438" 2, artikel "438" 3]
@@ -335,7 +354,17 @@ def Nachtverblijf.toepasselijk (n : Nachtverblijf) : Option Strafbepaling :=
     ((art438 (if n.terreinOfHaven then 2 else 1) 3).als !n.registerGetoond) |>.bind
     (·.als (!n.meereizend && if n.terreinOfHaven then (n.beroep || n.gewoonte) && n.gastMeerderjarig else n.beroep))
 
-vereist WetOpDeIdentificatieplicht art "1" voor Nachtverblijf.toepasselijk omdat "wat een identiteitsbewijs is"
+/-- **Het hotel mag iets aannemen wat de politie niet hoeft te accepteren.** Een geldig nooddocument is geen identiteitsbewijs van art. 1
+van de Wet op de identificatieplicht, maar wel een reisdocument, en dat is voor de hotelhouder genoeg. Verlopen papieren zijn dat niet. -/
+theorem nachtverblijf_nooddocument :
+    WetOpDeIdentificatieplicht.art1_identiteitsbewijs (.reisdocument .nooddocument true) = false ∧
+    ({ document := some (.reisdocument .nooddocument true) } : Nachtverblijf).toepasselijk = none ∧
+    ({ document := some (.identiteitskaart false) } : Nachtverblijf).toepasselijk = some (art438 1 1) := by decide
+
+/-- Elk identiteitsbewijs van de Wet op de identificatieplicht is genoeg. -/
+theorem art438_identiteitsbewijs (d : WetOpDeIdentificatieplicht.Document)
+    (h : WetOpDeIdentificatieplicht.art1_identiteitsbewijs d = true) : art438_document d = true := by
+  cases d <;> simp_all [art438_document, WetOpDeIdentificatieplicht.art1_identiteitsbewijs]
 
 /-- **Wie af en toe een kamer verhuurt zonder er een beroep van te maken, hoeft geen register bij te houden.** Een gewoonte is
 alleen bij een terrein of haven genoeg. -/

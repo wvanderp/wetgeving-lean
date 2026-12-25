@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 
 /-!
@@ -352,15 +353,29 @@ inductive Documentfeit where
   | vermistOfAndermansGebruiken (opzettelijkEnWederrechtelijk : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 231: welk lid geldt? -/
+/-- Art. 231 lid 1: welke documenten beschermd zijn: elk reisdocument, een identiteitsbewijs van art. 1 van de Wet op de
+identificatieplicht en een bewijs van een dienst van vitaal of nationaal belang (`vitaalBelang`). Een vals document is nooit echt
+geldig; `d` beschrijft daarom wat het stuk lijkt te zijn. -/
+@[artikel "231" 1]
+def art231_document (d : WetOpDeIdentificatieplicht.Document) (vitaalBelang : Bool := false) : Bool :=
+  (d matches .reisdocument ..) || WetOpDeIdentificatieplicht.art1_identiteitsbewijs d || vitaalBelang
+
+/-- **Een nooddocument is geen identiteitsbewijs, maar vervalsing ervan valt wel onder art. 231.** Het artikel noemt reisdocumenten
+apart. Een bibliotheekpas valt onder geen van beide. -/
+theorem art231_nooddocument (g : Bool) :
+    WetOpDeIdentificatieplicht.art1_identiteitsbewijs (.reisdocument .nooddocument g) = false ∧
+    art231_document (.reisdocument .nooddocument g) = true ∧ art231_document .ander = false := by cases g <;> decide
+
+/-- Art. 231: welk lid geldt bij dit document? -/
 @[artikel "231" 1, artikel "231" 2, artikel "231" 3]
-def Documentfeit.toepasselijk (f : Documentfeit) (oogmerkTerroristischVoorbereiden : Bool := false) : Option Strafbepaling :=
-  (match f with
+def Documentfeit.toepasselijk (f : Documentfeit) (document : WetOpDeIdentificatieplicht.Document) (vitaalBelang : Bool := false)
+    (oogmerkTerroristischVoorbereiden : Bool := false) : Option Strafbepaling :=
+  ((match f with
     | .vervalsen | .latenVerstrekken => some art231_lid1
     | .terBeschikkingStellen o => art231_lid1.als o
     | .voorhanden w => art231_lid2.als w
     | .valsGebruiken o | .vermistOfAndermansGebruiken o => art231_lid2.als o).map fun b =>
-      if oogmerkTerroristischVoorbereiden then art231_lid3 else b
+      if oogmerkTerroristischVoorbereiden then art231_lid3 else b).filter fun _ => art231_document document vitaalBelang
 
 /-- **Een vals paspoort voor een aanslag heet geen voorbereidend misdrijf.** Art. 231 lid 3 verhoogt de straf net als art. 225
 lid 3, maar art. 83b noemt alleen dat laatste. Hulp bij zo'n vervalsing valt daardoor niet als hulp bij een voorbereidend
@@ -533,6 +548,10 @@ def titelXIII_bijkomend (a : Artikelnr) : Bijkomend := if srs!"236, 237".bevat a
 /-- De strafbepalingen van titel XIII. -/
 def titelXIII : List Strafbepaling := [art236, art237_lid1, art237_lid2, art238]
 
-vereist WetOpDeIdentificatieplicht art "1" voor Documentfeit.toepasselijk omdat "welk identiteitsbewijs"
+/-- Alles wat als identiteitsbewijs telt, is ook tegen vervalsing beschermd. -/
+theorem art231_beschermtIdentiteitsbewijs (d : WetOpDeIdentificatieplicht.Document)
+    (h : WetOpDeIdentificatieplicht.art1_identiteitsbewijs d = true) :
+    Documentfeit.vervalsen.toepasselijk d = some art231_lid1 := by
+  simp [Documentfeit.toepasselijk, art231_document, h]
 
 end Wetgeving.WetboekVanStrafrecht

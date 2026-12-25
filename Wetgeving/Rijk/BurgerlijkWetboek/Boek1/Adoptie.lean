@@ -30,6 +30,7 @@ structure Ouderstandpunt where
 @[artikel "1:228" 2]
 def art1_228_lid2_titels : List WetboekVanStrafrecht.TitelBoek2 := [.XIII, .XIV, .XV, .XVIII, .XIX, .XIXA, .XX]
 
+@[artikel "1:228" 2]
 def art1_228_lid2_misdrijf (a : WetboekVanStrafrecht.Artikelnr) : Bool := art1_228_lid2_titels.any (·.artikelen.bevat a)
 
 open WetboekVanStrafrecht.Notatie in

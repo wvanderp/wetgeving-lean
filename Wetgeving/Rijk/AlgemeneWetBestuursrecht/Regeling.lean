@@ -75,6 +75,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Goedkeuring
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Mandaat
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Vernietiging
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H11.Slotbepalingen
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Grondwet
 
 /-! # Algemene wet bestuursrecht -/
 

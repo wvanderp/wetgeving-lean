@@ -67,8 +67,18 @@ structure Stelling where
   over : Std.HashSet String
   deriving Inhabited
 
+/-- Wat elke constante van het project gebruikt, in nummers. -/
+structure Gebruik where
+  nummer : Std.HashMap Name Nat
+  /-- De regeling waarin de constante staat. -/
+  van : Array String
+  gebruikt : Array (Array Nat)
+  /-- Wat de uitspraak van elke geschreven stelling noemt. -/
+  uitspraken : Array (Array Nat)
+
 structure Kaart where
   env : Environment
+  gebruik : Gebruik
   mappen : Array Map
   gegevens : Std.HashMap String Regelingsgegevens
   lijsten : Std.HashMap String Artikellijst
@@ -283,7 +293,7 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
       -- alleen de importlijst van de regeling zelf noemt haar scenario's
       if imp.module.components.contains `Scenarios && !hoofden.contains env.header.moduleNames[i]!.getString! then
         omgekeerd := omgekeerd.push (env.header.moduleNames[i]!.toString, imp.module.toString)
-  return { env, mappen, gegevens, lijsten, artikelen, onbekend, regelingen, artikelkanten, eisen, omgekeerd, regels := regelstand, stellingen }
+  return { env, gebruik := ⟨nummer, van, gebruikt, uitspraken⟩, mappen, gegevens, lijsten, artikelen, onbekend, regelingen, artikelkanten, eisen, omgekeerd, regels := regelstand, stellingen }
 
 /-- De kanten andersom. -/
 def omkeren (k : Kanten) : Kanten :=
