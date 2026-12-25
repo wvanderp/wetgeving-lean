@@ -45,7 +45,8 @@ meerderjarige. Een minderjarige met een samenhangend misdrijf of uitgezonderde o
 def Kantonfeit.kantonrechter (leeftijd : Nat) (andereRechter samenhangMinderjarige : Bool) (f : Kantonfeit) : Bool :=
   match f with
   | .misdrijf a => a == sr!"314" && decide (18 ≤ leeftijd)
-  | .opiumwet b => !Opiumwet.art13_misdrijf b && !Kantonfeit.uitgezonderd andereRechter (.opiumwet b)
+  | .opiumwet b => !Opiumwet.art13_misdrijf b && !Kantonfeit.uitgezonderd andereRechter (.opiumwet b) &&
+      !(decide (leeftijd < 18) && samenhangMinderjarige)
   | f => !f.uitgezonderd andereRechter && !(decide (leeftijd < 18) && samenhangMinderjarige)
 
 /-- Stroperij is het enige misdrijf voor de kantonrechter. -/
@@ -59,12 +60,18 @@ theorem art382_voorbeelden (l : Nat) (h : 18 ≤ l) : Kantonfeit.andereOvertredi
   have : ¬ l < 18 := by omega
   simp [Kantonfeit.kantonrechter, Kantonfeit.uitgezonderd]
 
-/-- **Geen enkele drugszaak gaat naar de kantonrechter.** Art. 382 onder b, 3° zondert art. 10 lid 1 en 11 lid 1 Opiumwet uit, en dat zijn
-volgens art. 13 van die wet precies de overtredingen. De rest is misdrijf en was al geen zaak voor de kantonrechter. -/
-theorem art382_opiumwet (b : Opiumwet.Strafbepaling) (l : Nat) (r s : Bool) : (Kantonfeit.opiumwet b).kantonrechter l r s = false := by
+/-- **Eén soort drugszaak gaat naar de kantonrechter: art. 10b lid 1 Opiumwet**, een stof van lijst IA zonder opzet. Art. 382 onder b, 3°
+zondert alleen art. 10 lid 1 en 11 lid 1 uit. De nieuwe overtreding van art. 10b lid 1 (art. 13 Opiumwet) ontbreekt daar. De rest is
+misdrijf en was al geen zaak voor de kantonrechter. Een minderjarige met een samenhangend misdrijf gaat ook hier naar de kinderrechter. -/
+theorem art382_opiumwet (b : Opiumwet.Strafbepaling) (l : Nat) (r s : Bool) :
+    (Kantonfeit.opiumwet b).kantonrechter l r s = (b == .art10b 1 && !r && !(decide (l < 18) && s)) := by
   simp only [Kantonfeit.kantonrechter, Kantonfeit.uitgezonderd]
   unfold Opiumwet.art13_misdrijf
-  split <;> simp
+  split
+  · simp
+  · cases r <;> simp <;> rfl
+  · simp
+  · simp_all
 
 /-- Hoe de zaak bij de kantonrechter komt (art. 383). -/
 @[artikel "383"]

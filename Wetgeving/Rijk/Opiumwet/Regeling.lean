@@ -11,7 +11,7 @@ def regeling : Regelingsgegevens where
   naam := "Opiumwet"
   soort := .wet
   id := some "BWBR0001941"
-  toestand := some "2023-09-12"
-  bron := some "https://wetten.overheid.nl/BWBR0001941/2024-02-09"
+  toestand := some "2026-11-26"
+  bron := some "https://wetten.overheid.nl/BWBR0001941/2026-11-26"
 
 end Wetgeving.Opiumwet

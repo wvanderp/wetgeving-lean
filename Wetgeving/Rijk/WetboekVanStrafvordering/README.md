@@ -117,7 +117,7 @@ Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe W
 - Het Wetboek van Strafrecht rekent met de tenuitvoerlegging (Boek 6), het beklag over niet vervolgen, de kroongetuige, de gedragsaanwijzing en de
   leeftijdsgrens van twaalf jaar.
 - De Grondwet toetst het openen van brieven, tappen, de voorgeleiding en de strafbeschikking aan dit wetboek (`art13_strafvordering`, `art113_strafbeschikking`).
-- Art. 382 rekent met de [Opiumwet](../Opiumwet/README.md): geen enkele drugszaak gaat naar de kantonrechter (`art382_opiumwet`).
+- Art. 382 rekent met de [Opiumwet](../Opiumwet/README.md): van de drugszaken gaat alleen die van art. 10b lid 1 naar de kantonrechter (`art382_opiumwet`).
 - De Wet op de economische delicten gebruikt de dagvaarding, de politierechter, het beslag en de schadevergoeding; de Awb het beklag en het proces-verbaal;
   de Gemeentewet de gedragsaanwijzing.
 - Art. 552 geeft toegang tot een handelaar als bedoeld in de [APV Nissewaard](../../Gemeente/Nissewaard/APVNissewaard2020/README.md); art. 67 bepaalt mee over het

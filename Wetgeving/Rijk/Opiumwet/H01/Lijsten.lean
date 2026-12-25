@@ -1,8 +1,10 @@
 /-!
 # Opiumwet, lijst I en II: de tabellen
 
-Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
+Lijst IA kent geen namen, alleen stofgroepen; zij staat in `Middelen.lean`.
+
+Bron: BWBR0001941, toestand 26 november 2026 (`BWBR0001941_2026-11-26_0.xml`).
+<https://wetten.overheid.nl/BWBR0001941/2026-11-26>
 
 De eerste twee kolommen zijn letterlijk overgenomen: de generieke naam (INN) en de andere
 benamingen; een streepje is `none`. De kolom "nadere omschrijving" (chemische namen) is
@@ -28,8 +30,13 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "25B-NBOMe"⟩,
   ⟨none, some "25C-NBOMe"⟩,
   ⟨none, some "25I- NBOMe"⟩,
+  ⟨none, some "2-fluordeschloorketamine"⟩,
+  ⟨none, some "2-methyl-AP-237"⟩,
+  ⟨none, some "2-MMC (2-methylmethcathinon)"⟩,
   ⟨none, some "3-CMC (3-chloormethcathinon, clofedron)"⟩,
+  ⟨none, some "3-MMC (3-methylmethcathinon)"⟩,
   ⟨none, some "4,4’-DMAR"⟩,
+  ⟨none, some "4-BMC (4-broommethcathinon)"⟩,
   ⟨none, some "4-CMC (clefedron, 4-chloormethcathinon)"⟩,
   ⟨none, some "4-FA"⟩,
   ⟨none, some "4F-MDMB-BICA, 4F-MDMB-BUTICA"⟩,
@@ -50,6 +57,7 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "acetylfentanyl"⟩,
   ⟨some "acetylmethadol", none⟩,
   ⟨none, some "acryloylfentanil"⟩,
+  ⟨none, some "ADB-BUTINACA"⟩,
   ⟨none, some "ADB-CHMINACA, MAB-CHMINACA"⟩,
   ⟨none, some "ADB-FUBINACA"⟩,
   ⟨none, some "AH-7921"⟩,
@@ -59,6 +67,7 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "alfa-methylfentanyl"⟩,
   ⟨none, some "alfa-methylthiofentanyl"⟩,
   ⟨none, some "alfa-PHP"⟩,
+  ⟨none, some "Alfa-PiHP"⟩,
   ⟨none, some "α-PVP"⟩,
   ⟨some "alfaprodine", none⟩,
   ⟨some "alfentanil", none⟩,
@@ -79,6 +88,7 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "bolkaf"⟩,
   ⟨some "brolamfetamine", some "DOB"⟩,
   ⟨none, some "brorfine"⟩,
+  ⟨some "butonitazeen", none⟩,
   ⟨none, some "butyrfentanyl"⟩,
   ⟨some "cathinon", none⟩,
   ⟨some "carfentanil", none⟩,
@@ -117,11 +127,13 @@ def lijstI_tabel : List Regel := [
   ⟨some "dimethylthiambuteen", none⟩,
   ⟨none, some "N,N-dimethyltryptamine, DMT"⟩,
   ⟨some "dioxafetylbutiraat", none⟩,
+  ⟨none, some "dipentylon (N,N-dimethylpentylon)"⟩,
   ⟨some "dipipanon", none⟩,
   ⟨none, some "DMHP"⟩,
   ⟨none, some "DOC (4-chloor-2,5-dimethoxyamfetamine)"⟩,
   ⟨some "drotebanol", none⟩,
   ⟨none, some "ecgonine"⟩,
+  ⟨none, some "etazeen (etodesnitazeen)"⟩,
   ⟨none, some "N-ethyl-3,4-methyleendioxy-amfetamine, N-ethyl-MDA"⟩,
   ⟨none, some "N-ethylbutylon (eutylon)"⟩,
   ⟨none, some "N-ethylhexedron"⟩,
@@ -132,6 +144,8 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "ethylfenidaat"⟩,
   ⟨some "eticyclidine", none⟩,
   ⟨some "etonitazeen", none⟩,
+  ⟨none, some "etonitazepipne (N-piperidino- etonitazeen)"⟩,
+  ⟨none, some "etonitazepyn (N-pyrrolidino etonitazeen)"⟩,
   ⟨some "etorfine", none⟩,
   ⟨some "etoxeridine", none⟩,
   ⟨some "etryptamine", none⟩,
@@ -152,6 +166,7 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "GHB"⟩,
   ⟨none, some "hennepolie"⟩,
   ⟨none, some "heroïne, diamorfine"⟩,
+  ⟨none, some "HHC (hexahydrocannabinol)"⟩,
   ⟨some "hydrocodon", none⟩,
   ⟨some "hydromorfinol", none⟩,
   ⟨some "hydromorfon", none⟩,
@@ -159,6 +174,7 @@ def lijstI_tabel : List Regel := [
   ⟨some "hydroxypethidine", none⟩,
   ⟨some "isomethadon", none⟩,
   ⟨none, some "isotonitazeen"⟩,
+  ⟨some "isotonitazepyne", some "N-pyrrolidino isotonitazeen"⟩,
   ⟨none, some "JWH-018"⟩,
   ⟨some "ketobemidon", none⟩,
   ⟨some "levamfetamine", none⟩,
@@ -170,6 +186,7 @@ def lijstI_tabel : List Regel := [
   ⟨some "lysergide", some "LSD"⟩,
   ⟨none, some "MDMB-4en-PINACA"⟩,
   ⟨none, some "MDMB-CHMICA"⟩,
+  ⟨none, some "MDMB-FUBINACA, MDMB-Bz-F"⟩,
   ⟨none, some "MDPV"⟩,
   ⟨some "mecloqualon", none⟩,
   ⟨none, some "mefedron (4-MMC, 4-methylmethcathinon)"⟩,
@@ -197,6 +214,7 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "3-methylthiofentanyl"⟩,
   ⟨none, some "methylon"⟩,
   ⟨none, some "metonitazeen"⟩,
+  ⟨none, some "metonitazepyne (N-pyrrolidino-metonitazeen)"⟩,
   ⟨some "metopon", none⟩,
   ⟨none, some "moramide-tussenproduct"⟩,
   ⟨some "morferidine", none⟩,
@@ -206,11 +224,14 @@ def lijstI_tabel : List Regel := [
   ⟨none, some "methiopropamine"⟩,
   ⟨none, some "MT-45"⟩,
   ⟨some "myrofine", none⟩,
+  ⟨none, some "NEP (N-ethylnorpentedron)"⟩,
   ⟨some "nicocodine", none⟩,
   ⟨some "nicodicodine", none⟩,
   ⟨some "nicomorfine", none⟩,
   ⟨some "noracymethadol", none⟩,
   ⟨some "norcodeïne", none⟩,
+  ⟨none, some "noretonitazeen (N-desethyl etonitazeen)"⟩,
+  ⟨none, some "norisotonitazeen (N-desethyl isotonitazeen)"⟩,
   ⟨some "norlevorfanol", none⟩,
   ⟨some "normethadon", none⟩,
   ⟨some "normorfine", none⟩,
@@ -237,6 +258,8 @@ def lijstI_tabel : List Regel := [
   ⟨some "proheptazine", none⟩,
   ⟨some "properidine", none⟩,
   ⟨some "propiram", none⟩,
+  ⟨none, some "protonitazeen"⟩,
+  ⟨none, some "protonitazepyne (N-pyrrolidino-protonitazeen)"⟩,
   ⟨none, some "psilocine"⟩,
   ⟨some "psilocybine", none⟩,
   ⟨some "racemethorfan", none⟩,
@@ -266,7 +289,6 @@ def lijstI_tabel : List Regel := [
 
 /-- Lijst II, eerste tabel. -/
 def lijstII_tabel : List Regel := [
-  ⟨none, some "3-MMC (3-methylmethcathinon)"⟩,
   ⟨some "allobarbital", none⟩,
   ⟨some "alprazolam", none⟩,
   ⟨some "amobarbital", none⟩,
@@ -275,12 +297,14 @@ def lijstII_tabel : List Regel := [
   ⟨some "barbital", none⟩,
   ⟨some "benzfetamine", none⟩,
   ⟨some "bromazepam", none⟩,
+  ⟨none, some "bromazolam"⟩,
   ⟨some "brotizolam", none⟩,
   ⟨some "buprenorfine", none⟩,
   ⟨some "butalbital", none⟩,
   ⟨some "butobarbital", none⟩,
   ⟨some "bzp", some "1-benzylpiperazine"⟩,
   ⟨some "camazepam", none⟩,
+  ⟨some "carisoprodol", none⟩,
   ⟨some "cathine", none⟩,
   ⟨some "chlordiazepoxide", none⟩,
   ⟨some "clobazam", none⟩,
@@ -545,7 +569,7 @@ def lijstII_paddosB : List Regel := [
 
 set_option maxRecDepth 4000 in
 /-- Het aantal rijen van de tabellen, ter controle tegen de bron. -/
-theorem lijsten_aantallen : lijstI_tabel.length = 238 ∧ lijstII_tabel.length = 82 ∧
+theorem lijsten_aantallen : lijstI_tabel.length = 259 ∧ lijstII_tabel.length = 83 ∧
     lijstII_paddosA.length = 186 ∧ lijstII_paddosB.length = 2 := by decide
 
 end Wetgeving.Opiumwet

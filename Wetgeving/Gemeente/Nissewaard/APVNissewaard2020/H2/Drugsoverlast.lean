@@ -61,6 +61,19 @@ example :
     art2_74_overtreding ⟨{ p with grondwet := { gebouw := true } }, voorbeeldHennep, true⟩ = false := by
   decide +kernel
 
+/-- **De APV loopt achter op de Opiumwet.** Een stof uit een stofgroep van lijst IA (art. 2a Opiumwet) valt niet onder "middelen
+als bedoeld in de artikelen 2 of 3". Op straat verhandelen valt dan alleen onder 2:74 als de waar op zo'n middel lijkt, terwijl de
+Opiumwet de verkoop zelf wel verbiedt. -/
+theorem art2_74_stofgroep (s : Art2_74_Situatie) (h : Opiumwet.art2a_middel s.waar.waar = true) :
+    (art2_74_overtreding s = true → s.waar.gelijktOpMiddel = true) ∧
+      Opiumwet.art2a_verboden { waar := s.waar.waar, handeling := .verkopen } = true := by
+  have h' : Opiumwet.art2_3_middel s.waar.waar = false := by
+    simp [Opiumwet.art2a_middel] at h
+    exact h.2
+  constructor
+  · simp [art2_74_overtreding, Drugswaar.valtOnder, h']
+  · simp [Opiumwet.art2a_verboden, h]
+
 /-! ## APV 2:74a Openlijk drugsgebruik -/
 
 /-- De handelingen van 2:74a. -/
@@ -135,6 +148,13 @@ def art2_74b_lid3_bevelPlicht (besluiten : List Aanwijzingsbesluit) (s : Art2_74
 def art2_74b_overtreding (besluiten : List Aanwijzingsbesluit) (s : Art2_74b_Situatie)
     (bevelVan : Option Politiewet2012.Aanstelling := none) (opgevolgd : Bool := true) : Bool :=
   art2_74b_verboden besluiten s || (art2_74b_lid3_bevelPlicht besluiten s bevelVan && !opgevolgd)
+
+/-- Een groep rond een dealer in stoffen van lijst IA valt nooit onder 2:74b: dat noemt alleen art. 2 en 3 Opiumwet en geen
+"daarop gelijkende waar". -/
+theorem art2_74b_stofgroep (besluiten : List Aanwijzingsbesluit) (s : Art2_74b_Situatie) (w : Opiumwet.Waar)
+    (hv : s.verband = some w) (h : Opiumwet.art2a_middel w = true) : art2_74b_verboden besluiten s = false := by
+  simp [Opiumwet.art2a_middel] at h
+  simp [art2_74b_verboden, hv, h]
 
 /-- Zonder aanwijzing van de burgemeester geldt 2:74b nergens. -/
 theorem art2_74b_zonderBesluit (s : Art2_74b_Situatie) (b : Option Politiewet2012.Aanstelling)

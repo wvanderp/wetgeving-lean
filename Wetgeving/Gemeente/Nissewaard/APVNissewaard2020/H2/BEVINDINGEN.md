@@ -71,6 +71,7 @@ orgaan of de rechter. Termijnen rekenen met de kalender en de Algemene termijnen
 |---|---|---|---|
 | 2:38a | Het nummer 2:38a stond twee keer in de tekst: in afd. 6A ("Tegengaan onveilig … ondernemersklimaat") en in afd. 7 ("Definities"). Het tweede heet nu 2:38b. | Nummering | hersteld in versie 9 |
 | 2:47 lid 1 c | Het tweede streepje geldt "in andere gevallen dan onder a", maar onder a gaat over klimmen. Bedoeld is het eerste streepje. | Verwijzing | open |
+| 2:74, 2:74a, 2:74b | De artikelen noemen alleen middelen van art. 2 en 3 Opiumwet. Sinds die wet ook stofgroepen verbiedt (art. 2a, lijst IA), vallen die stoffen onder 2:74 en 2:74a alleen als zij op een ander middel lijken, en nooit onder 2:74b (`art2_74_stofgroep`, `art2_74b_stofgroep`). | Verwijzing | open |
 | 2:75 | De lijst noemt nog 2:73, dat is vervallen. | Verwijzing | open |
 | 2:37d, 2:38 | Genummerd met een punt (`2.37d`, `2.38`) in plaats van een dubbele punt. | Nummering | open |
 | 2:29 lid 9 | "Het eerste en zesde lid zijn niet van toepassing": dit koppelt de tijden van de inrichting (lid 1) aan het verbod voor het terras (lid 6). Waarschijnlijk bedoeld: lid 1, 2, 5 en 6, of lid 1 en 5. | Verwijzing | open |

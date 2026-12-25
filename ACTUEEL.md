@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 147 |
-| gewijzigd, regels nakijken | 49 |
+| actueel | 148 |
+| gewijzigd, regels nakijken | 48 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 16 |
 | niet vergeleken | 3 |
@@ -33,16 +33,17 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **Arbeidsomstandighedenwet**: 2023-06-20 → [2026-07-01](https://wetten.overheid.nl/BWBR0010346/2026-07-01)
   - artikelen met een regel, gewijzigd: 1, 15
   - zonder regel, gewijzigd of vervallen: 42
-- [ ] **BesluitActiviteitenLeefomgeving**: 2024-01-01 → [2026-11-20](https://wetten.overheid.nl/BWBR0041330/2026-11-20)
-  - artikelen met een regel, gewijzigd: 3.39, 3.152
+- [ ] **BesluitActiviteitenLeefomgeving**: 2024-01-01 → [2026-12-18](https://wetten.overheid.nl/BWBR0041330/2026-12-18)
+  - artikelen met een regel, gewijzigd: 3.39, 3.152, 6.1, 11.126
+  - gewijzigd en genoemd in onze toelichting: 6.58, 6.59, 11.131
   - nieuwe artikelen: 4.132a, 4.563a, 4.595a, 4.595b, 4.791da, 4.791ka, 4.924a, 4.934a, 4.941c, 4.941d, 4.976a, 4.976b, 4.976c, 4.976d, 4.980a, 4.982a, 4.1003b, 4.1003c, 4.1063a, 4.1159a, 4.1176a, 4.1248a, 4.1258a, 5.6a, 5.16a, 5.16b, 5.16c, 5.24a, 6.17a, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11 en nog 4
-  - zonder regel, gewijzigd of vervallen: 194
+  - zonder regel, gewijzigd of vervallen: 401
   - een bijlage is gewijzigd
 - [ ] **BesluitBestuurlijkeBoeteOverlast**: 2024-01-01 → [2026-04-01](https://wetten.overheid.nl/BWBR0024941/2026-04-01)
   - een bijlage is gewijzigd
-- [ ] **BesluitBouwwerkenLeefomgeving**: 2024-01-01 → [2026-12-02](https://wetten.overheid.nl/BWBR0041297/2026-12-02)
-  - nieuwe artikelen: 2.7a, 2.16a, 2.21a, 4.10a, 4.160ba, 4.160f, 4.160g, 4.181a, 5.21e, 5.21f, 5.21g, 5.21h, 6.15a, 6.23a, 7.12a, 7.39a
-  - zonder regel, gewijzigd of vervallen: 189
+- [ ] **BesluitBouwwerkenLeefomgeving**: 2024-01-01 → [2026-12-18](https://wetten.overheid.nl/BWBR0041297/2026-12-18)
+  - nieuwe artikelen: 2.7a, 2.16a, 2.21a, 4.10a, 4.160ba, 4.160f, 4.160g, 4.160f*, 4.160g*, 4.181a, 5.21e, 5.21f, 5.21g, 5.21h, 5.25, 5.26, 5.27, 5.28, 6.15a, 6.23a, 7.7a, 7.7b, 7.8a, 7.12a, 7.39a
+  - zonder regel, gewijzigd of vervallen: 190
   - een bijlage is gewijzigd
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
@@ -96,12 +97,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **KostenwetInvorderingRijksbelastingen**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0002645/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - zonder regel, gewijzigd of vervallen: 2
-- [ ] **Opiumwet**: 2023-09-12 → [2026-11-26](https://wetten.overheid.nl/BWBR0001941/2026-11-26)
-  - artikelen met een regel, gewijzigd: 1, 2, 11, 13, 13b
-  - gewijzigd en genoemd in onze toelichting: 3c, 6
-  - nieuwe artikelen: 2a, 3aa, 9b, 10b, 10c
-  - zonder regel, gewijzigd of vervallen: 9
-  - een bijlage is gewijzigd
 - [ ] **Procedureverordening**: oorspronkelijke tekst → [02024R1348-20260227](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02024R1348-20260227)
   - vergelijk de teksten met de hand
 - [ ] **RegelingAanwijzingConsumentenvuurwerk**: 2024-01-01 → [2025-12-01](https://wetten.overheid.nl/BWBR0027932/2025-12-01)

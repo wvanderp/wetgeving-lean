@@ -6,8 +6,8 @@ import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 /-!
 # Opiumwet, art. 13b: last onder bestuursdwang bij drugs in een pand
 
-Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
+Bron: BWBR0001941, toestand 26 november 2026 (`BWBR0001941_2026-11-26_0.xml`).
+<https://wetten.overheid.nl/BWBR0001941/2026-11-26>
 
 De APV gebruikt art. 13b op twee manieren:
 * 2:30 lid 2: "situaties waarin artikel 13b van de Opiumwet voorziet": de bevoegdheid bestaat
@@ -53,6 +53,8 @@ te vermoeden dat het bestemd is tot een feit. -/
 inductive Voorbereiding where
   /-- Art. 10a lid 1 onder 3°: bestemd tot een feit van art. 10 lid 4 of 5. -/
   | art10a_onder3
+  /-- Art. 10c lid 1 onder 3°: bestemd tot een feit met een stof van lijst IA. -/
+  | art10c_onder3
   /-- Art. 11a: bestemd tot een feit van art. 11 lid 3 of 5. -/
   | art11a
   deriving DecidableEq, Repr
@@ -68,10 +70,11 @@ structure Art13b_Feiten where
   medischGebruik : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 13b lid 1 onder a. -/
+/-- Art. 13b lid 1 onder a: een middel van lijst I of II, een aangewezen middel, of een stof uit een stofgroep
+van lijst IA die niet onder art. 2a lid 2 valt. -/
 @[artikel "13b" 1]
 def art13b_lid1_a (f : Art13b_Feiten) : Bool :=
-  f.middelen.any fun m => art2_3_middel m.1 && m.2.handel
+  f.middelen.any fun m => (art2_3_middel m.1 || art2a_middel m.1) && m.2.handel
 
 /-- Art. 13b lid 1 onder b. -/
 @[artikel "13b" 1]
@@ -120,6 +123,13 @@ theorem art13b_eigenGebruik (p : Pand) (w : Waar) :
 theorem art13b_hennepverkoop (p : Pand) :
     art13b_voorziet { pand := p, middelen := [({ middel := hennep }, .verkocht)] } = true := by
   simp [art13b_voorziet, art13b_lid1_a, art2_3_middel, art3_middel, hennep_lijstII, Gebruik.handel]
+
+/-- **Ook handel in een stof van lijst IA kan een pand sluiten.** Een geneesmiddel met vergunning of een
+geregistreerde precursor niet, als die niet zelf op lijst I of II staat. -/
+theorem art13b_stofgroep (p : Pand) (w : Waar) (hs : w.stofgroep.isSome = true)
+    (hl : art2_3_middel w = false) :
+    art13b_voorziet { pand := p, middelen := [(w, .verkocht)] } = w.vrijMiddel.isNone := by
+  simp [art13b_voorziet, art13b_lid1_a, art13b_lid1_b, art2a_middel, hs, hl, Gebruik.handel]
 
 /-- Gesloten op een dag betekent ook: gesloten geweest in elke periode die die dag bevat. -/
 theorem geslotenOp_geslotenGeweest (b : Sluitingsbesluit) (begin eind dag : Dag)
