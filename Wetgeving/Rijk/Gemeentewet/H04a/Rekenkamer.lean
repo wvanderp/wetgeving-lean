@@ -3,8 +3,8 @@ import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 /-!
 # Gemeentewet, hoofdstuk IVa: de rekenkamer (art. 81a–81o)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De onverenigbare betrekkingen (art. 81f), de eed (art. 81g) en de verboden handelingen (art. 81h) staan in `H02/Samenstelling.lean`.
 De redenen voor ontslag en non-activiteit zijn gedeeld met de ombudsman (art. 81q, `H04c/Ombudsman.lean`).
@@ -172,12 +172,22 @@ def AnderWerk.toegestaan : AnderWerk → Bool
   | .anderOrgaan => false
   | _ => true
 
+/-- Art. 81j lid 2: wie besluit de ambtenaar van de rekenkamer in dienst te nemen: het college, maar de raad als de voordracht iemand van
+de griffie betreft. -/
+@[artikel "81j" 2]
+def art81j_lid2_besluit (werktOpGriffie : Bool) : Orgaan := if werktOpGriffie then .raad else .college
+
+/-- Wie ernaast op de griffie werkt, wordt nooit door het college aangenomen: de raad gaat over zijn eigen griffie. -/
+theorem AnderWerk.griffieDoorRaad (w : AnderWerk) (h : w.toegestaan = true) :
+    art81j_lid2_besluit (w == .griffie) = .college ↔ w = .geen := by
+  cases w <;> simp_all [art81j_lid2_besluit, toegestaan]
+
 /-- Aan wie een ambtenaar verantwoording schuldig is. -/
 inductive Verantwoordingsplaats where
   | college | rekenkamer | ombudsman
   deriving DecidableEq, Repr
 
-/-- Art. 81j lid 2 en 4 en 81t lid 1 en 4: het college sluit de arbeidsovereenkomst, op voordracht. Over het werk voor de rekenkamer of
+/-- Art. 81j lid 2 en 4 en 81t lid 1 en 4: de arbeidsovereenkomst komt er op voordracht. Over het werk voor de rekenkamer of
 ombudsman legt de ambtenaar alleen aan hen verantwoording af. -/
 @[artikel "81j" 2, artikel "81j" 4, artikel "81t" 1, artikel "81t" 4]
 def verantwoordingOverWerk (voorOmbudsman : Bool) : Verantwoordingsplaats := if voorOmbudsman then .ombudsman else .rekenkamer
@@ -194,11 +204,12 @@ structure Rekenkamerdeelnemers where
   /-- Andere gemeenten. -/
   gemeenten : Nat
   provincies : Nat
+  waterschappen : Nat := 0
   deriving DecidableEq, Repr
 
 /-- Art. 81l: er is minstens één andere deelnemer. Dan hoeft de raad geen eigen rekenkamer in te stellen. -/
 @[artikel "81l"]
-def Rekenkamerdeelnemers.mogelijk (d : Rekenkamerdeelnemers) : Bool := decide (1 ≤ d.gemeenten + d.provincies)
+def Rekenkamerdeelnemers.mogelijk (d : Rekenkamerdeelnemers) : Bool := decide (1 ≤ d.gemeenten + d.provincies + d.waterschappen)
 
 vereist WetGemeenschappelijkeRegelingen art "8" lid 2 voor Rekenkamerdeelnemers.mogelijk omdat "een gemeenschappelijk orgaan"
 vereist WetGemeenschappelijkeRegelingen art "51" voor Rekenkamerdeelnemers.mogelijk omdat "regelingen van gemeenten met provincies"
@@ -223,14 +234,22 @@ def art81o_inRegeling : List String := ["81j lid 2", "81k"]
 
 theorem art81o_vultAan : ("81k", none) ∉ art81m_vanToepassing ∧ ("81j", some [1, 3, 4]) ∈ art81m_vanToepassing := by decide
 
-/-- Art. 81n: is de betrekking onverenigbaar met een rekenkamer van gemeenten en provincies samen? Dit komt boven op art. 81f. -/
+/-- Art. 81n: is de betrekking onverenigbaar met een rekenkamer van gemeenten samen met provincies of waterschappen? Dit komt boven op
+art. 81f. Onder a en b noemen de deelnemende provincie en het deelnemende waterschap. Onder c en d noemen dat niet; letterlijk gelden zij
+dus voor provincie en waterschap, ook als maar een van beide meedoet. -/
 @[artikel "81n", artikel "81m" 1]
-def art81n_onverenigbaar (metProvincies : Bool) (b : Betrekking) : Bool :=
-  onverenigbaar .rekenkamerlid b || (metProvincies &&
-    b ∈ [.lidProvincialeStaten, .ambtenaarProvincie, .ambtenaarToezichtProvincie, .wettelijkAdviseurProvincie])
+def art81n_onverenigbaar (metProvincies metWaterschappen : Bool) (b : Betrekking) : Bool :=
+  onverenigbaar .rekenkamerlid b || (metProvincies && b ∈ [.lidProvincialeStaten, .ambtenaarProvincie]) ||
+    (metWaterschappen && b ∈ [.lidWaterschapsbestuur, .ambtenaarWaterschap]) ||
+    ((metProvincies || metWaterschappen) && b ∈ [.ambtenaarToezichtProvincie, .wettelijkAdviseurProvincie,
+      .ambtenaarToezichtWaterschap, .wettelijkAdviseurWaterschap])
 
 /-- Een lid van provinciale staten mag in de rekenkamer van een gemeente, maar niet in die van gemeente en provincie samen. -/
-example : art81n_onverenigbaar false .lidProvincialeStaten = false ∧ art81n_onverenigbaar true .lidProvincialeStaten = true := by
-  decide
+example : art81n_onverenigbaar false false .lidProvincialeStaten = false ∧
+    art81n_onverenigbaar true false .lidProvincialeStaten = true := by decide
+
+/-- Zonder provincie of waterschap voegt art. 81n niets toe aan art. 81f. -/
+theorem art81n_alleenGemeenten (b : Betrekking) : art81n_onverenigbaar false false b = onverenigbaar .rekenkamerlid b := by
+  simp [art81n_onverenigbaar]
 
 end Wetgeving.Gemeentewet

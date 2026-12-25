@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Goedkeuring
 /-!
 # Gemeentewet, hoofdstuk XIII: de begroting en haar goedkeuring (art. 189–195, 203 en 205–211)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Bedragen zijn in hele euro's.
 -/
@@ -197,19 +197,33 @@ financiële belang; het gewone algemeen belang is geen grond. -/
 def financieleOnthouding (strijdMetRecht strijdMetAlgemeenFinancieelBelang : Bool) : Bool :=
   Awb.Onthouding.toegestaan { strijdMetRecht, wettelijkeGrond := strijdMetAlgemeenFinancieelBelang }
 
-/-- Art. 207 lid 1: vanaf welke dag de termijn van art. 10:31 Awb loopt voor een begrotingswijziging: de aanbieding, of de goedkeuring
+/-- Art. 207 lid 1: vanaf welke dag de termijn van art. 10:31 Awb loopt voor de begroting zelf: het besluit van art. 203 lid 1 of 2 dat zij
+goedkeuring nodig heeft, als zij toen al was ingezonden. Komt zij later, dan geldt de gewone regel en telt de inzending. -/
+@[artikel "207" 1]
+def art207_lid1_begin (ingezonden besluit203 : Dag) : Dag := max ingezonden besluit203
+
+/-- Art. 207 lid 1 met art. 10:31 lid 1 Awb: de laatste dag om over de begroting te beslissen. -/
+@[artikel "207" 1]
+def art207_lid1_uiterlijk (ingezonden besluit203 : Dag) : Option Dag := Awb.art10_31_uiterlijk (art207_lid1_begin ingezonden besluit203)
+
+/-- Vroeg inzenden verkort de onzekerheid niet: voor een al ingezonden begroting telt alleen de dag van het besluit. -/
+theorem art207_lid1_vroegHelptNiet (i i' b : Dag) (h : i ≤ b) (h' : i' ≤ b) :
+    art207_lid1_uiterlijk i b = art207_lid1_uiterlijk i' b := by
+  simp [art207_lid1_uiterlijk, art207_lid1_begin, Nat.max_eq_right h, Nat.max_eq_right h']
+
+/-- Art. 207 lid 2: vanaf welke dag de termijn van art. 10:31 Awb loopt voor een begrotingswijziging: de aanbieding, of de goedkeuring
 van de begroting als die later komt; `none` zolang de begroting niet is goedgekeurd. -/
-@[artikel "207" 1]
-def art207_lid1_begin (aangeboden : Dag) (begrotingGoedgekeurd : Option Dag) : Option Dag := begrotingGoedgekeurd.map (max aangeboden)
-
-/-- Art. 207 lid 1 met art. 10:31 lid 1 Awb: de laatste dag om over de wijziging te beslissen. -/
-@[artikel "207" 1]
-def art207_lid1_uiterlijk (aangeboden : Dag) (begrotingGoedgekeurd : Option Dag) : Option Dag :=
-  (art207_lid1_begin aangeboden begrotingGoedgekeurd).bind (Awb.art10_31_uiterlijk ·)
-
-/-- Art. 207 lid 2: gedeputeerde staten kunnen soorten wijzigingen vrijstellen. -/
 @[artikel "207" 2]
-def art207_lid2_goedkeuringNodig {S : Type} [BEq S] (vrijgesteld : List S) (soort : S) : Bool := !vrijgesteld.contains soort
+def art207_lid2_begin (aangeboden : Dag) (begrotingGoedgekeurd : Option Dag) : Option Dag := begrotingGoedgekeurd.map (max aangeboden)
+
+/-- Art. 207 lid 2 met art. 10:31 lid 1 Awb: de laatste dag om over de wijziging te beslissen. -/
+@[artikel "207" 2]
+def art207_lid2_uiterlijk (aangeboden : Dag) (begrotingGoedgekeurd : Option Dag) : Option Dag :=
+  (art207_lid2_begin aangeboden begrotingGoedgekeurd).bind (Awb.art10_31_uiterlijk ·)
+
+/-- Art. 207 lid 3: gedeputeerde staten kunnen soorten wijzigingen vrijstellen. -/
+@[artikel "207" 3]
+def art207_lid3_goedkeuringNodig {S : Type} [BEq S] (vrijgesteld : List S) (soort : S) : Bool := !vrijgesteld.contains soort
 
 /-- Een aanvraag om verplichtingen aan te gaan zolang de begroting niet is goedgekeurd (art. 208). -/
 @[artikel "208" 1, artikel "208" 3, artikel "208" 5]

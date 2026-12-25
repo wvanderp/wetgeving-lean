@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Vernietiging
 /-!
 # Gemeentewet, hoofdstuk V: de commissies (art. 82–85)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet

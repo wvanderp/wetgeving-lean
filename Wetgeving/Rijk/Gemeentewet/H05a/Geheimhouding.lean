@@ -3,8 +3,8 @@ import Wetgeving.Rijk.Gemeentewet.H05.Commissies
 /-!
 # Gemeentewet, hoofdstuk Va: geheimhouding (art. 87–89)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Over een besloten raadsvergadering geldt geheimhouding van rechtswege (art. 23 lid 4, `H02/Vergadering.lean`).
 -/

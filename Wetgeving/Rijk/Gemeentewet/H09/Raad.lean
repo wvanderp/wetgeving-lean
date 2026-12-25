@@ -16,8 +16,7 @@ import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.H01.Boete
 
 Art. 147, 149, 149a, 151b, 151c, 151d, 154, 154a, 154b en 156.
 
-Bron: BWBR0005416, toestand 31 januari 2024 (`BWBR0005416_2024-01-31_1.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026 (`BWBR0005416_2026-10-01_0.xml`). <https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De APV gebruikt dit hoofdstuk zo:
 

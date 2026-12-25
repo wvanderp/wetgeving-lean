@@ -6,8 +6,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Gedragsaanwijzing
 /-!
 # Gemeentewet, hoofdstuk XI: zorgplicht, bevelen, noodverordening en overdracht (art. 170–172b, 174a lid 5, 174b, 176, 176a en 178–180)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Art. 172 lid 1–3, 174, 174a, 175 en 177 staan in `H11/Burgemeester.lean`.
 -/
@@ -19,7 +19,7 @@ namespace Wetgeving.Gemeentewet
 /-- Waarop de burgemeester toeziet (art. 170 lid 1), en wat hij bevordert (lid 2 en 3). -/
 @[artikel "170" 1, artikel "170" 2, artikel "170" 3]
 inductive Zorgplicht where
-  /-- a -/ | tijdigBeleid
+  /-- a: tijdige voorbereiding, vaststelling, uitvoering en evaluatie van beleid -/ | tijdigBeleid
   /-- b -/ | samenwerking
   /-- c -/ | burgerparticipatie
   /-- d -/ | bezwaarschriften
@@ -268,6 +268,10 @@ structure Noodverordening where
   nodig : Bool
   /-- Lid 1: bekendgemaakt op een wijze die de burgemeester bepaalt. -/
   bekendgemaakt : Nat
+  /-- Lid 1: bekendgemaakt door plaatsing in het gemeenteblad. -/
+  inGemeenteblad : Bool := false
+  /-- Lid 1, laatste zin: het uur van de mededeling in het gemeenteblad. -/
+  mededeling : Option Nat := none
   vergaderingen : List Bekrachtigingsvergadering := []
   /-- Lid 4: het uur van het beroep bij de commissaris. -/
   beroep : Option Nat := none
@@ -306,6 +310,16 @@ def Noodverordening.geldt (n : Noodverordening) (uur : Nat) : Bool :=
   n.omstandigheid.isSome && n.nodig && decide (n.bekendgemaakt ≤ uur) && n.einde.all (fun e => decide (uur ≤ e)) &&
     !n.ingetrokken.any (· ≤ uur) &&
     !n.opgeschort.any (fun o => decide (o ≤ uur) && !n.beslissendeVergadering.any fun v => v.bekrachtigd && decide (v.uur ≤ uur))
+
+/-- Art. 176 lid 1, laatste zin: na bekendmaking op een andere manier volgt "zo spoedig mogelijk" een mededeling in het gemeenteblad. Of
+zij snel genoeg kwam, is een open norm. -/
+@[artikel "176" 1]
+def Noodverordening.gemeentebladInOrde (n : Noodverordening) (spoedigGenoeg : Bool) : Bool :=
+  n.inGemeenteblad || (n.mededeling.any (n.bekendgemaakt ≤ ·) && spoedigGenoeg)
+
+/-- De mededeling is geen voorwaarde om te gelden: de noodverordening werkt al vanaf de bekendmaking. -/
+theorem Noodverordening.geldtZonderMededeling (n : Noodverordening) (uur : Nat) (m : Option Nat) :
+    { n with mededeling := m }.geldt uur = n.geldt uur := rfl
 
 /-- Art. 176 lid 4: het laatste uur voor de beslissing van de commissaris: twee dagen na het beroep. -/
 @[artikel "176" 4]

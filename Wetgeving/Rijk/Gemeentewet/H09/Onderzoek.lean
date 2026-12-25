@@ -5,8 +5,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 /-!
 # Gemeentewet, hoofdstuk IX: vragen, interpellatie en raadsonderzoek (art. 155–155h)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet

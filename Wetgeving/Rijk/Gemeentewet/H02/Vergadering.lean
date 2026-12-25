@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H02.Verkeer
 /-!
 # Gemeentewet, hoofdstuk II: de vergadering van de raad (art. 9 en 17–33)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Drie tellingen lopen door elkaar:
 
@@ -185,6 +185,59 @@ drie maanden kan hij pas bij herhaling worden geweerd. -/
 @[artikel "26" 3]
 def art26_lid3_lidGeweerd (belemmert voorstelVoorzitter raadNeemtAan zonderBeraadslaging herhaald : Bool) (maanden : Nat) : Bool :=
   belemmert && voorstelVoorzitter && raadNeemtAan && zonderBeraadslaging && (maanden == 0 || (herhaald && decide (maanden ≤ 3)))
+
+/-! ## Art. 19a: vergaderen langs elektronische weg -/
+
+/-- Wat een elektronische vergadering niet kan behandelen (art. 19a lid 4), en al het andere. -/
+@[artikel "19a" 4]
+inductive Art19a_Onderwerp where
+  /-- a: benoeming, herbenoeming of ontslag van de burgemeester (art. 61–61b). -/
+  | burgemeestersbenoeming
+  /-- b: het afleggen van een eed of belofte. -/
+  | eedOfBelofte
+  /-- c: de eerste vergadering in nieuwe samenstelling (art. 18, en art. 56 lid 3 van de Wet algemene regels herindeling). -/
+  | eersteVergadering
+  | ander
+  deriving DecidableEq, Repr
+
+vereist WetAlgemeneRegelsHerindeling art "56" lid 3 voor Art19a_Onderwerp omdat "onder c: de eerste vergadering na een herindeling"
+
+/-- Een vergadering van de raad langs elektronische weg (art. 19a). Tijden in uren vanaf een vast begin. -/
+@[artikel "19a"]
+structure ElektronischeVergadering where
+  /-- Lid 1: bijzondere omstandigheden verhinderen in ernstige mate een fysieke vergadering. -/
+  fysiekVerhinderd : Bool
+  /-- Lid 1: een zwaarwegend openbaar belang verzet zich tegen uitstel. -/
+  nietUitTeStellen : Bool
+  /-- Lid 2: wanneer openbaar is gemaakt dat de vergadering elektronisch is. -/
+  aangekondigd : Nat
+  aanvang : Nat
+  /-- Lid 3: het publiek kan gelijktijdig in beeld en geluid meekijken. -/
+  teVolgen : Bool
+  onderwerpen : List Art19a_Onderwerp
+  deriving DecidableEq, Repr
+
+/-- Art. 19a lid 1–4: mag de raad zo vergaderen? De aankondiging komt uiterlijk zes uur vooraf. -/
+@[artikel "19a" 1, artikel "19a" 2, artikel "19a" 3, artikel "19a" 4]
+def ElektronischeVergadering.toegestaan (v : ElektronischeVergadering) : Bool :=
+  v.fysiekVerhinderd && v.nietUitTeStellen && decide (v.aangekondigd + 6 ≤ v.aanvang) && v.teVolgen &&
+    v.onderwerpen.all (· == .ander)
+
+/-- Art. 19a lid 3: art. 23 lid 2 en 3 gelden niet, dus een elektronische vergadering kan niet besloten worden. -/
+@[artikel "19a" 3]
+def vergaderingBesloten (elektronisch deurenDicht raadBeslistBesloten : Bool) : Bool :=
+  !elektronisch && art23_besloten deurenDicht raadBeslistBesloten
+
+/-- **Langs elektronische weg kan de raad niets geheims bespreken.** Zonder besloten vergadering ontstaat ook geen geheimhouding van
+rechtswege (art. 23 lid 4). -/
+theorem art19a_nietsGeheim (deurenDicht raadBeslist opgeheven : Bool) :
+    art23_lid4_geheimhouding (vergaderingBesloten true deurenDicht raadBeslist) opgeheven = false := by
+  simp [vergaderingBesloten, art23_lid4_geheimhouding]
+
+/-- Een nieuwe raad kan niet elektronisch beginnen, hoe ernstig de omstandigheden ook zijn. -/
+theorem art19a_nieuweRaad (v : ElektronischeVergadering) (h : .eersteVergadering ∈ v.onderwerpen) : v.toegestaan = false := by
+  have : v.onderwerpen.all (· == .ander) = false := List.all_eq_false.2 ⟨_, h, by decide⟩
+  simp [ElektronischeVergadering.toegestaan, this]
 
 /-! ## Art. 28: niet meestemmen -/
 

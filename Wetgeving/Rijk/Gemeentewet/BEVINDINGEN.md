@@ -1,6 +1,6 @@
 # Bevindingen: Gemeentewet
 
-Gevonden bij het uitwerken van de toestand van 31 januari 2024. Latere wijzigingen zijn niet nagegaan. Tussen haakjes staat waar het in Lean
+Gevonden bij het uitwerken van de toestand van 31 januari 2024 en bijgewerkt naar die van 1 oktober 2026. Tussen haakjes staat waar het in Lean
 is vastgelegd.
 
 ## Verwijzingen die niet kloppen
@@ -9,7 +9,9 @@ is vastgelegd.
 - **Ophouden bij ordeverstoring.** Art. 176a lid 3 verklaart art. 154a "derde tot en met veertiende lid" van toepassing. Art. 154a heeft dertien leden.
 - **Invordering.** Art. 249 noemt "5, 7c, 20, 2159, 62 en 69". Bedoeld is "21, 59": in de officiële XML staan twee verwijzingen zonder komma ertussen. Art. 246a bevestigt dat (`art249_leesfout`).
 - **Vervallen of ontbrekende onderdelen.** Art. 98 verwijst naar "95 tot en met 97", maar 97 is vervallen. Art. 203 lid 2 onder b verwijst naar "artikel 200, eerste lid", maar 200 heeft geen leden.
-- **Bijlage bij art. 124b.** Onder C springt de nummering van 3 naar 5. De Jeugdwet staat er twee keer, bij twee ministers (`bijlage124b_jeugdwet`); wie bevoegd is, volgt dan niet uit de bijlage.
+- **Bijlage bij art. 124b.** Onder C springt de nummering van 3 naar 5. De Jeugdwet staat er twee keer, bij twee ministers, en sinds kort de Wet marktordening gezondheidszorg ook (`bijlage124b_tweeMinisters`); wie bevoegd is, volgt dan niet uit de bijlage.
+- **Rekenkamer met een waterschap.** Art. 81l laat nu ook waterschappen meedoen, maar "met toepassing van" art. 51 en 52 Wet gemeenschappelijke regelingen. Die gaan over gemeenten en provincies. Regelingen met waterschappen staan in art. 61 en 62, en met alle drie in art. 73 en 74.
+- **Elektronisch vergaderen.** Art. 19a lid 2 wijkt af van "artikel 19 tweede": het woord "lid" ontbreekt. Lid 4 onder c noemt de "Wet algemene regels herindelingen"; de wet heet "herindeling".
 - **Restanten van een oudere tekst.** Art. 235 lid 11 schrijft "naar hun oordeel" waar één ambtenaar beslist. Art. 154n lid 3 heeft "de het bestuursorgaan".
 
 ## Raad, college en andere organen
@@ -17,6 +19,7 @@ is vastgelegd.
 - **Lijsten van onverenigbare functies lopen uiteen.** Alleen voor wethouder en burgemeester is de provinciale rekenkamer uitgesloten. De uitzondering voor vrijwillige hulpverleners ontbreekt voor de burgemeester. Art. 36b noemt de ambtenaar van politie niet, art. 13 en 68 wel (`onverenigbaar_verschillen`).
 - **Waarnemend burgemeester.** Art. 77 laat een wethouder of raadslid waarnemen. Art. 80 eist van een waarnemer dat hij geen onverenigbare betrekking heeft, en dat zijn deze twee wel (`art80_botstMetArt77`).
 - **Onschendbaarheid.** Voor wie in de raad spreekt noemt art. 22 ook het getuigenis, voor het college noemt art. 57 dat niet. In "andere" commissies (art. 84) geldt helemaal geen onschendbaarheid (`onschendbaar_verschil`).
+- **Geen geheimen op afstand.** In een elektronische vergadering kunnen de deuren niet dicht. Een geheim onderwerp kan dan niet worden behandeld, ook niet als uitstel onmogelijk is (`art19a_nietsGeheim`).
 - **Blanco stemmen.** Een blanco briefje telt mee voor de geldigheid van een schriftelijke stemming, maar niet voor de meerderheid. Eén stem kan zo beslissen.
 - **Een vijfde waarvan?** Een vijfde van de zittende raad kan een vergadering afdwingen (art. 17), een vijfde van de aanwezigen besloten deuren (art. 23 lid 2).
 - **Stap in de raadsgrootte.** Bij 200.001 inwoners stijgt het aantal zetels in één keer van 39 naar 45.
@@ -39,6 +42,7 @@ is vastgelegd.
 
 - **Twee maatstaven voor wonen.** Of een zaak een woning is, hangt af van delen die "volledig" dienstbaar zijn aan wonen (art. 220a lid 2). Voor de gebruikersbelasting tellen ook delen die dat "in hoofdzaak" zijn (art. 220e). Een gebouw kan zo geen woning zijn, terwijl de gebruiker over een vijfde van de waarde betaalt (`woondeel_verschil`).
 - **De drempel is een klif.** Onder de € 12.000 van art. 220h is niets verschuldigd, vanaf dat bedrag het volle tarief over de hele waarde.
+- **Leegstand vlak na nieuwjaar.** Een woning die vanaf 1 januari leegstaat, wordt pas na twee jaar belast; een dag eerder leeg scheelt een heel jaar (`art221a_bijnaTweeJaar`). Dat volgt uit de lezing dat de twaalf maanden bij het begin van het jaar voorbij moeten zijn.
 - **Dubbel belast verblijf.** Forensenbelasting kijkt naar het werkelijke hoofdverblijf, toeristenbelasting naar de inschrijving. Hetzelfde verblijf kan onder beide vallen (`forensEnToerist`).
 - **Parkeren waar het verboden is.** Dat is volgens art. 225 lid 2 geen parkeren. Er kan dan niet worden nageheven (`Stilstand.verbodenOnbelast`).
 - **Kosten rond middernacht.** Naheffingskosten gelden eenmaal per kalenderdag, niet per etmaal. Twee aanslagen vlak voor en na middernacht geven twee keer kosten (`naheffing_perKalenderdag`).

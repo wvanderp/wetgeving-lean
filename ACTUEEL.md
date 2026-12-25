@@ -6,10 +6,10 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 148 |
-| gewijzigd, regels nakijken | 48 |
+| actueel | 151 |
+| gewijzigd, regels nakijken | 47 |
 | gewijzigd, onze regels niet geraakt | 0 |
-| vervallen | 16 |
+| vervallen | 14 |
 | niet vergeleken | 3 |
 
 ## Gewijzigd: regels nakijken
@@ -71,11 +71,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - zonder regel, gewijzigd of vervallen: 76
 - [ ] **CameratoezichtNissewaard**: versie 2 → [versie 3](https://lokaleregelgeving.overheid.nl/CVDR634951/3)
   - artikelen met een regel, gewijzigd: 1
-  - een bijlage is gewijzigd
-- [ ] **Gemeentewet**: 2024-01-31 → [2026-10-01](https://wetten.overheid.nl/BWBR0005416/2026-10-01)
-  - artikelen met een regel, gewijzigd: 81j, 81l, 81m, 81n, 124, 124a, 124b, 150, 169, 170, 176, 184, 185, 207, 228, 236
-  - met de hand vergelijken, niet als artikel in de bron: 139, 142
-  - nieuwe artikelen: 19a, 221a
   - een bijlage is gewijzigd
 - [ ] **InvoeringsbesluitOmgevingswet**: 2024-01-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0044923/2026-10-01)
   - met de hand vergelijken, niet als artikel in de bron: 22:18, 22:20, 22:239, 22:240, 22:41, 22:42, 22:44, 22:53, 22:54, 22:63, 22:67, 22:70, 22:73
@@ -207,8 +202,6 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
 - **Bouwbesluit2012**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
 - [ ] **CollectieveFestiviteitenNissewaard**, sinds 2025-01-01; nog gebruikt door APVNissewaard2020
-- [ ] **Elektriciteitswet1998**, sinds 2026-01-01; nog gebruikt door Gemeentewet
-- [ ] **Gaswet**, sinds 2026-01-01; nog gebruikt door Gemeentewet
 - [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026
 - [ ] **VeiligheidsrisicogebiedenNissewaard**, sinds 2024-03-16; nog gebruikt door APVNissewaard2020
 - **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door Omgevingsbesluit
@@ -249,7 +242,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 - [ ] 2025-06-04: [Wet coördinatie terrorismebestrijding en nationale veiligheid](https://wetten.overheid.nl/BWBR0049262)
 - [ ] 2025-03-08: [Uitvoeringswet digitalemarktenverordening](https://wetten.overheid.nl/BWBR0050710)
 - [ ] 2025-03-01: [Wet gegevensverwerking door samenwerkingsverbanden](https://wetten.overheid.nl/BWBR0049962)
-- [ ] 2025-02-22: [Energiewet](https://wetten.overheid.nl/BWBR0050714)
 - [ ] 2025-02-04: [Uitvoeringswet digitaledienstenverordening](https://wetten.overheid.nl/BWBR0050739)
 - [ ] 2025-01-01: [Wet bevorderen samenwerking en rechtmatige zorg](https://wetten.overheid.nl/BWBR0048601)
 - [ ] 2025-01-01: [Wet NLQF](https://wetten.overheid.nl/BWBR0050058)

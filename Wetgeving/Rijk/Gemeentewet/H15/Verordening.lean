@@ -5,8 +5,8 @@ import Wetgeving.Rijk.Grondwet.H07.Decentraal
 /-!
 # Gemeentewet, hoofdstuk XV: de belastingverordening en het gesloten stelsel (art. 216–219, 229c, 243, 244 en 257)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet
@@ -39,6 +39,7 @@ theorem art217_compleet (nodig vermeld : List Verordeningselement) :
 inductive GemeentelijkeBelasting where
   | onroerendezaak      -- art. 220
   | ruimte              -- art. 221: roerende woon- en bedrijfsruimten
+  | leegstand           -- art. 221a
   | baat                -- art. 222
   | forensen            -- art. 223
   | toeristen           -- art. 224

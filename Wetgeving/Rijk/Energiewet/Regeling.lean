@@ -1,0 +1,13 @@
+import Basis.Regeling
+
+/-! # Energiewet -/
+
+namespace Wetgeving.Energiewet
+
+def regeling : Regelingsgegevens where
+  naam := "Energiewet"
+  soort := .wet
+  id := some "BWBR0050714"
+  toestand := some "2026-07-01"
+
+end Wetgeving.Energiewet

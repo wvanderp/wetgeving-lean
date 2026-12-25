@@ -1,6 +1,6 @@
 # Gemeentewet
 
-BWBR0005416, toestand van 2024-01-31, [brontekst](https://wetten.overheid.nl/BWBR0005416/2024-02-09).
+BWBR0005416, toestand van 2026-10-01, [brontekst](https://wetten.overheid.nl/BWBR0005416/2026-10-01).
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
@@ -11,7 +11,7 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `H01/Gemeentebestuur.lean` | 6 | raad, college, burgemeester (`Orgaan`) |
 | `H01/Begripsbepalingen.lean` | 1–5, 310 | inwonertal, ingezetene, woonplaats |
 | `H02/Samenstelling.lean` | 7–15 | raadsgrootte, vereisten, onverenigbare en verboden handelingen |
-| `H02/Vergadering.lean` | 16–33 | oproep, quorum, stemmen, beslotenheid, fracties |
+| `H02/Vergadering.lean` | 16–33 | oproep, elektronisch vergaderen, quorum, stemmen, beslotenheid, fracties |
 | `H03/College.lean` | 34 | samenstelling van het college |
 | `H03/Wethouders.lean` | 35–50 | aantal, benoeming, ontslag, inkomsten, verlof |
 | `H03/Vergadering.lean` | 52–60 | vergaderen en ondertekenen door het college |
@@ -26,7 +26,7 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `H08/Verhouding.lean` | 108–122 | verhouding tot het Rijk en de provincie |
 | `H08/Indeplaatsstelling.lean` | 123–124h | taakverwaarlozing |
 | `H09/Raad.lean` | 147–156 | verordeningen, cameratoezicht, ophouding, delegatie |
-| `H09/Voorstel.lean` | 147–155 | voorstellen, amendementen, vragen en interpellatie |
+| `H09/Voorstel.lean` | 147–155 | voorstellen, participatie, amendementen, vragen en interpellatie |
 | `H09/OverlastBoete.lean` | 154b–154n | bestuurlijke boete voor overlast |
 | `H09/Onderzoek.lean` | 155a–155h | onderzoek door de raad |
 | `H09/Bekendmaking2020.lean` | 139, 142 | bekendmaking zoals die op 28 april 2020 gold |
@@ -37,7 +37,7 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `H13/Begroting.lean`, `H13/Jaarrekening.lean` | 189–211 | evenwicht, termijnen, goedkeuring, verplichte uitgaven |
 | `H14/Controle.lean` | 212–215 | financiële verordeningen en accountant |
 | `H15/Verordening.lean` | 216–219, 229c, 243, 244, 257 | gesloten stelsel, maatstaf, vrijstelling |
-| `H15/OnroerendeZaakbelastingen.lean` | 220–221 | maatstaf, tarieven, wie betaalt |
+| `H15/OnroerendeZaakbelastingen.lean` | 220–221a | maatstaf, tarieven, wie betaalt, leegstand |
 | `H15/AndereBelastingen.lean` | 222–229b | baat, forensen, toeristen, parkeren, honden, precario, riool, rechten |
 | `H15/Belastingen.lean`, `H15/Heffing.lean` | 230–233a, 236–239, 242, 246a | wie heft, welke rijksregels gelden, aangifte, termijnen |
 | `H15/Parkeernaheffing.lean` | 234, 235 | naheffing en wielklem |
@@ -48,6 +48,19 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `Samenhang/Grondwet.lean` | 6, 10, 13, 15, 23, 61, 108, 124, 147, 259, 268 | bewijzen dat deze artikelen binnen hoofdstuk 7 van de Grondwet blijven |
 | `Samenhang/Raadszetel.lean` | 10, 36a | van strafvonnis tot raadszetel: één persoon door het Wetboek van Strafrecht, de Kieswet, de Gemeentewet en de Grondwet |
 | `Scenarios/VeroordeeldeWilInDeRaad.lean` | 10 | scenario: een inwoner met een ontzetting bij de raadsverkiezingen van 2022 en 2026 |
+
+## Gewijzigd sinds de toestand van 31 januari 2024
+
+De tekst van alle artikelen is met een script vergeleken. Gewijzigd zijn:
+
+- **19a** (nieuw): de raad kan bij uitzondering elektronisch vergaderen, maar niet besloten.
+- **81j, 81l–81n, 184, 185**: de raad neemt griffiepersoneel voor de rekenkamer aan; waterschappen kunnen meedoen.
+- **124–124b en de bijlage**: een ingreep staat in het provinciaal blad of de Staatscourant, niet meer in het gemeenteblad. Er zijn twee wetten bij, waarvan een bij twee ministers.
+- **150, 170**: participatie bij voorbereiding, uitvoering en evaluatie. Inspraak volgens de Awb geldt alleen nog als de raad daarvoor kiest. Het overgangsrecht voor bestaande verordeningen is niet nagegaan.
+- **169 lid 5**: bij spoed achteraf inlichten geldt voor rechtsgedingen (e), niet meer voor civiele verdediging (f).
+- **176 lid 1**: mededeling in het gemeenteblad na een andere bekendmaking.
+- **207**: een beslistermijn voor de al ingezonden begroting; de oude leden 1 en 2 zijn nu 2 en 3.
+- **221a** (nieuw): leegstandbelasting. **228**: de Energiewet vervangt de Elektriciteitswet 1998 en de Gaswet. **236**: art. 66a en 66b van de Algemene wet inzake rijksbelastingen gelden niet.
 
 ## Gekozen lezingen
 
@@ -67,6 +80,7 @@ De docstring bij de regel noemt steeds de andere lezing.
 - **Begroting.** Structureel evenwicht betekent dat structurele baten de structurele lasten dekken. Herstel is aannemelijk als het laatste jaar van de meerjarenraming in evenwicht is.
 - **In hoofdzaak.** Bij de onroerende-zaakbelastingen is dat ten minste 70% van de waarde.
 - **Verbod op draagkracht.** Art. 219 lid 2 verbiedt een inkomensafhankelijk tarief ook waar een andere regel de maatstaf voorschrijft.
+- **Leegstand.** De twaalf maanden van art. 221a moeten bij het begin van het kalenderjaar voorbij zijn.
 - **Forensen.** Nachten voor de openbare dienst tellen niet mee; de persoon is verder niet vrijgesteld (art. 223 lid 2).
 - **Parkeren.** De tariefgronden van art. 225 lid 8 zijn een volledige lijst. Een huurder gaat voor een andere houder. Bij langer onbetaald parkeren wordt nageheven over de werkelijke duur, op hele uren naar boven.
 - **Rechten en riool.** De baten van rechten worden per verordening met de lasten vergeleken, niet per dienst. Ook de rioolheffing mag niet meer opbrengen dan de kosten.
@@ -85,4 +99,4 @@ Open normen en feiten zijn invoer: of iets nodig is voor de openbare orde, of ee
 
 ## Zonder regel
 
-Geen enkel geldend artikel. Art. 139 en 142 zijn op 9 februari 2024 vervallen, maar staan er in de tekst van 2020 omdat de bekendmaking van de APV daaraan is getoetst.
+Geen enkel geldend artikel. Art. 139 en 142 zijn vervallen, maar staan er in de tekst van 2020 omdat de bekendmaking van de APV daaraan is getoetst.

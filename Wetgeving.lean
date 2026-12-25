@@ -76,11 +76,10 @@ import Wetgeving.Rijk.Comptabiliteitswet2016.Regeling
 import Wetgeving.Rijk.CoordinatiewetUitzonderingstoestanden.Regeling
 import Wetgeving.Rijk.Dienstenwet.Regeling
 import Wetgeving.Rijk.Drinkwaterwet.Regeling
-import Wetgeving.Rijk.Elektriciteitswet1998.Regeling
+import Wetgeving.Rijk.Energiewet.Regeling
 import Wetgeving.Rijk.Erfgoedwet.Regeling
 import Wetgeving.Rijk.Faillissementswet.Regeling
 import Wetgeving.Rijk.FinancieleVerhoudingswet.Regeling
-import Wetgeving.Rijk.Gaswet.Regeling
 import Wetgeving.Rijk.GelijkstellingFeestdagen2022.Regeling
 import Wetgeving.Rijk.Gemeentewet.Regeling
 import Wetgeving.Rijk.Gerechtsdeurwaarderswet.Regeling
@@ -97,6 +96,7 @@ import Wetgeving.Rijk.KaderwetAdviescolleges.Regeling
 import Wetgeving.Rijk.KaderwetDienstplicht.Regeling
 import Wetgeving.Rijk.Kieswet.Regeling
 import Wetgeving.Rijk.KostenwetInvorderingRijksbelastingen.Regeling
+import Wetgeving.Rijk.Leegstandwet.Regeling
 import Wetgeving.Rijk.Mediawet2008.Regeling
 import Wetgeving.Rijk.Natuurschoonwet1928.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling

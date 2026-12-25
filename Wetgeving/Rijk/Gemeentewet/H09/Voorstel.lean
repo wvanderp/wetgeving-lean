@@ -1,13 +1,14 @@
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
+import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.OpenbareVoorbereiding
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 
 /-!
-# Gemeentewet, hoofdstuk IX: voorstellen, inspraak, prostitutie, overdracht en naam (art. 147a, 147b, 150, 151a, 157 en 158)
+# Gemeentewet, hoofdstuk IX: voorstellen, participatie, prostitutie, overdracht en naam (art. 147a, 147b, 150, 151a, 157 en 158)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet
@@ -46,30 +47,59 @@ def Raadsvoorstel.magBesluiten (v : Raadsvoorstel) (collegeGehoord : Bool) : Boo
   | .amendement _ => true
   | _ => collegeGehoord
 
-/-! ## Art. 150: inspraak -/
+/-! ## Art. 150: participatie -/
 
-/-- De inspraakverordening (art. 150). -/
-@[artikel "150" 1, artikel "150" 2]
-structure Inspraakregeling where
+/-- De verordening over de betrokkenheid van ingezetenen en belanghebbenden bij de voorbereiding, uitvoering en evaluatie van
+gemeentelijk beleid (art. 150). -/
+@[artikel "150" 1, artikel "150" 2, artikel "150" 3]
+structure Participatieregeling where
   /-- Lid 1: de raad moet een verordening hebben. -/
   vastgesteld : Bool
-  /-- Lid 2: de verordening regelt voor dit beleid een andere procedure. -/
+  /-- Lid 2: de raad regelt de betrokkenheid voor dit beleid in de vorm van inspraak. Dat hoeft niet. -/
+  inspraak : Bool
+  /-- Lid 2: de verordening regelt voor die inspraak een andere procedure. -/
   andereProcedure : Bool
+  /-- Lid 3: er staan voorwaarden in waaronder ingezetenen en maatschappelijke partijen taken kunnen uitvoeren. -/
+  voorwaardenTaken : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 150 lid 2: geldt afdeling 3.4 Awb voor de inspraak? Ja, tenzij de verordening anders bepaalt. -/
+/-- Art. 150 lid 1 en 3: heeft de raad gedaan wat moet? Inspraak is een keuze; de voorwaarden van lid 3 zijn verplicht. -/
+@[artikel "150" 1, artikel "150" 3]
+def Participatieregeling.volledig (p : Participatieregeling) : Bool := p.vastgesteld && p.voorwaardenTaken
+
+/-- Art. 150 lid 2: geldt afdeling 3.4 Awb? Alleen als de raad voor inspraak koos en de verordening niets anders bepaalt. -/
 @[artikel "150" 2]
-def Inspraakregeling.afdeling3_4 (i : Inspraakregeling) : Bool := !(i.vastgesteld && i.andereProcedure)
+def Participatieregeling.afdeling3_4 (p : Participatieregeling) : Bool := p.vastgesteld && p.inspraak && !p.andereProcedure
 
 /-- Art. 150: wie mag inspreken. In afdeling 3.4 zijn dat alleen belanghebbenden (art. 3:15 lid 1 Awb), tenzij anderen worden
 toegelaten; art. 150 lid 1 noemt ook ingezetenen. -/
 @[artikel "150" 1]
 def art150_magInspreken (ingezetene belanghebbende : Bool) : Bool := Awb.art3_15_magZienswijze belanghebbende ingezetene
 
-/-- Zonder verordening geldt de standaard van de Awb: stukken ten minste zes weken ter inzage. -/
-theorem art150_zesWeken (i : Inspraakregeling) (h : i.vastgesteld = false) :
-    i.afdeling3_4 = true ∧ Awb.art3_16_lid1_weken none = 6 := by
-  simp [Inspraakregeling.afdeling3_4, h, Awb.art3_16_lid1_weken]
+/-- Kiest de raad voor inspraak zonder iets te regelen, dan geldt de Awb: stukken ten minste zes weken ter inzage. -/
+theorem art150_zesWeken (p : Participatieregeling) (h1 : p.vastgesteld = true) (h2 : p.inspraak = true)
+    (h3 : p.andereProcedure = false) : p.afdeling3_4 = true ∧ Awb.art3_16_lid1_weken none = 6 := by
+  simp [Participatieregeling.afdeling3_4, h1, h2, h3, Awb.art3_16_lid1_weken]
+
+/-- **Inspraak is geen vangnet meer.** Een verordening die aan de wet voldoet, kan zonder inspraak. In de tekst van voor 2025 gold afdeling 3.4
+juist als de verordening zweeg. -/
+theorem art150_volledigZonderInspraak :
+    ∃ p : Participatieregeling, p.volledig = true ∧ p.andereProcedure = false ∧ p.afdeling3_4 = false :=
+  ⟨⟨true, false, false, true⟩, by decide⟩
+
+/-- Art. 150 lid 3: welke gemeentelijke taken kunnen anderen overnemen? Eigen taken waarvan de raad de uitvoering aan het gemeentebestuur
+opdroeg (a), en gevorderde taken als de andere wet zich er niet tegen verzet (b). -/
+@[artikel "150" 3]
+def art150_lid3_overneembaar (b : Art108_Bevoegdheid) (raadDroegOp strijdMetAndereWet : Bool) : Bool :=
+  match b with
+  | .autonomie => raadDroegOp
+  | .medebewind => !strijdMetAndereWet
+
+/-- De raad kan een taak uit een andere wet niet buiten schot houden door niets op te dragen; bij eigen taken kan dat wel. -/
+theorem art150_lid3_raadBepaaltAlleenEigenTaken (strijd : Bool) :
+    art150_lid3_overneembaar .autonomie false strijd = false ∧
+      art150_lid3_overneembaar .medebewind false strijd = art150_lid3_overneembaar .medebewind true strijd := by
+  simp [art150_lid3_overneembaar]
 
 /-! ## Art. 151a: prostitutie -/
 

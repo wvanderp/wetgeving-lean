@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
 /-!
 # Gemeentewet, hoofdstuk VIII: voorzien bij taakverwaarlozing (art. 123–124h)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Bestuursdwang (art. 125) staat in `H08/AlgemeneBepalingen.lean`.
 -/
@@ -32,7 +32,8 @@ inductive Toezichthouder where
 def bijlage124b : List (String × List String) :=
   [("BZK", ["Ambtenarenwet 2017", "Paspoortwet", "Wet algemene bepalingen burgerservicenummer",
       "hoofdstukken 1 en 4 van de Wet basisregistratie personen", "Kieswet", "Wet terugvordering staatssteun",
-      "afdeling 20.5 van de Omgevingswet", "Bekendmakingswet"]),
+      "afdeling 20.5 van de Omgevingswet", "Bekendmakingswet",
+      "Wet op de Nederlandse identiteitskaart"]),
     ("SZW", ["Participatiewet", "Wet inburgering 2021",
       "Wet inkomensvoorziening oudere en gedeeltelijk arbeidsongeschikte werkloze werknemers",
       "Wet inkomensvoorziening oudere en gedeeltelijk arbeidsongeschikte gewezen zelfstandigen",
@@ -40,12 +41,12 @@ def bijlage124b : List (String × List String) :=
     ("IenM", ["Wet vervoer gevaarlijke stoffen", "Havenbeveiligingswet", "Wet basisregistratie adressen en gebouwen",
       "Wet basisregistratie grootschalige topografie"]),
     ("VWS", ["Alcoholwet", "Wet publieke gezondheid", "Wet maatschappelijke ondersteuning 2015", "Jeugdwet",
-      "Wet op de jeugdverblijven", "Wet ambulancezorgvoorzieningen"]),
+      "Wet op de jeugdverblijven", "Wet ambulancezorgvoorzieningen", "Wet marktordening gezondheidszorg"]),
     ("OCW", ["Wet op het primair onderwijs", "Wet voortgezet onderwijs 2020", "Wet op de expertisecentra",
       "Wet educatie en beroepsonderwijs"]),
     ("Financiën", ["Wet waardering onroerende zaken"]),
     ("VenJ", ["Wet veiligheidsregio's", "Jeugdwet", "Wet Centraal Orgaan opvang asielzoekers",
-      "Wet gemeentelijke taak mogelijk maken asielopvangvoorzieningen"])]
+      "Wet gemeentelijke taak mogelijk maken asielopvangvoorzieningen", "Wet marktordening gezondheidszorg"])]
 
 vereist WetTerugvorderingStaatssteun art "7" voor bijlage124b omdat "een van de wetten met toezicht door de minister"
 
@@ -53,9 +54,13 @@ vereist WetTerugvorderingStaatssteun art "7" voor bijlage124b omdat "een van de 
 @[artikel "124b" 1]
 def bevoegdeMinisteries (wet : String) : List String := (bijlage124b.filter (·.2.contains wet)).map (·.1)
 
-/-- Elke wet in de bijlage heeft één minister, behalve de Jeugdwet: die staat onder VWS en onder Veiligheid en Justitie. -/
-theorem bijlage124b_jeugdwet : (bijlage124b.flatMap (·.2)).all (fun w => (bevoegdeMinisteries w).length == 1 || w == "Jeugdwet") = true ∧
-    bevoegdeMinisteries "Jeugdwet" = ["VWS", "VenJ"] := by decide +kernel
+/-- Elke wet in de bijlage heeft één minister, behalve de Jeugdwet en de Wet marktordening gezondheidszorg: die staan onder VWS en onder
+Veiligheid en Justitie. -/
+theorem bijlage124b_tweeMinisters :
+    (bijlage124b.flatMap (·.2)).all (fun w => (bevoegdeMinisteries w).length == 1 ||
+      ["Jeugdwet", "Wet marktordening gezondheidszorg"].contains w) = true ∧
+    bevoegdeMinisteries "Jeugdwet" = ["VWS", "VenJ"] ∧
+    bevoegdeMinisteries "Wet marktordening gezondheidszorg" = ["VWS", "VenJ"] := by decide +kernel
 
 /-- Art. 124 lid 1 en 124b lid 1: wie voorziet: voor wetten in de bijlage de minister, anders gedeputeerde staten, of de commissaris van
 de Koning als het de burgemeester betreft. -/
@@ -105,7 +110,7 @@ structure Indeplaatsstelling where
   alsnogVoorzien : Option Dag := none
   /-- Art. 124d: de dag van intrekking. -/
   ingetrokken : Option Dag := none
-  /-- Lid 4: voornemen en besluit zijn in het gemeenteblad vermeld en aan de raad gezonden. -/
+  /-- Lid 4: voornemen en besluit zijn in het juiste blad vermeld (`Toezichthouder.blad`) en aan de raad gezonden. -/
   medegedeeld : Bool := true
   deriving DecidableEq, Repr
 
@@ -135,11 +140,29 @@ def art124_lid3_overgenomen (onderdelen : List (Dag × Option Dag)) (dag : Dag) 
 
 example : art124_lid3_overgenomen [(10, some 9), (20, none), (40, none)] 30 = [1] := by decide
 
+/-- Een officieel publicatieblad. -/
+inductive Publicatieblad where
+  | gemeenteblad | provinciaalBlad | staatscourant
+  deriving DecidableEq, Repr
+
+/-- Art. 124 lid 4, 124a lid 2 en 124b lid 1: waar een indeplaatsstelling en het voornemen daartoe worden meegedeeld: in het blad van wie
+ingrijpt. -/
+@[artikel "124" 4, artikel "124a" 2, artikel "124b" 1]
+def Toezichthouder.blad : Toezichthouder → Publicatieblad
+  | .minister => .staatscourant
+  | .gedeputeerdeStaten | .commissarisVanDeKoning => .provinciaalBlad
+
 /-- Art. 124 lid 4 en 124b lid 2: wie bericht krijgt. De minister licht vooraf gedeputeerde staten in als het een wet uit de bijlage
 is. -/
 @[artikel "124" 4, artikel "124b" 2]
-def mededelingInOrde (door : Toezichthouder) (inBijlage gemeenteblad raad gedeputeerdeStatenVooraf : Bool) : Bool :=
-  gemeenteblad && raad && (!(inBijlage && door == .minister) || gedeputeerdeStatenVooraf)
+def mededelingInOrde (door : Toezichthouder) (inBijlage : Bool) (bladen : List Publicatieblad)
+    (raad gedeputeerdeStatenVooraf : Bool) : Bool :=
+  bladen.contains door.blad && raad && (!(inBijlage && door == .minister) || gedeputeerdeStatenVooraf)
+
+/-- Wie alleen het gemeenteblad volgt, mist het: een mededeling daarin is niet genoeg. -/
+theorem mededeling_gemeentebladNietGenoeg (door : Toezichthouder) (b r g : Bool) :
+    mededelingInOrde door b [.gemeenteblad] r g = false := by
+  cases door <;> simp [mededelingInOrde, Toezichthouder.blad]
 
 /-- Art. 124c lid 1: bij de uitvoering heeft de toezichthouder de bevoegdheden van het verwaarlozende orgaan, niet meer. In rechte
 vertegenwoordigt dan niet de burgemeester (art. 171) maar de commissaris de gemeente. -/

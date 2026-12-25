@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Gemeentewet, hoofdstuk XV: de andere belastingen (art. 222–229b)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet
@@ -240,13 +240,17 @@ def art227_belastbaar (openbareAankondiging zichtbaarVanafOpenbareWeg : Bool) : 
 /-- Art. 228 lid 2: netten waarvoor geen precariobelasting mag worden geheven. -/
 @[artikel "228" 2]
 inductive VrijgesteldNet where
-  | drinkwater | elektriciteit | gas | warmte
+  /-- a -/
+  | drinkwater
+  /-- b: een systeem voor elektriciteit of gas van een transmissie- of distributiesysteembeheerder. -/
+  | energie
+  /-- c -/
+  | warmte
   deriving DecidableEq, Repr
 
 vereist Drinkwaterwet art "7" lid 1 voor VrijgesteldNet omdat "onder a: infrastructuur voor drinkwater"
-vereist Elektriciteitswet1998 art "20" lid 1 voor VrijgesteldNet omdat "onder b: elektriciteitsnet"
-vereist Gaswet art "39a" voor VrijgesteldNet omdat "onder c: gastransportnet"
-vereist Warmtewet art "38" voor VrijgesteldNet omdat "onder d: werken voor warmte"
+vereist Energiewet art "1.1" voor VrijgesteldNet omdat "onder b: transmissie- en distributiesysteembeheerder"
+vereist Warmtewet art "38" voor VrijgesteldNet omdat "onder c: werken voor warmte"
 
 /-- Art. 228: precariobelasting voor voorwerpen onder, op of boven gemeentegrond voor de openbare dienst. Een telecomkabel valt niet onder
 lid 2. -/

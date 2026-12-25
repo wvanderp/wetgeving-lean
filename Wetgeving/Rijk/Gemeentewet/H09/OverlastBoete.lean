@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Gemeentewet, hoofdstuk IX: de procedure bij de bestuurlijke boete overlast (art. 154b lid 2 en 5 en 154c–154n)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Voor welke voorschriften en tot welk bedrag een boete mogelijk is, staat in `H09/Raad.lean` (art. 154b).
 -/

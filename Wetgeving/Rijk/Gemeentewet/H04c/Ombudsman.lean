@@ -3,8 +3,8 @@ import Wetgeving.Rijk.Gemeentewet.H04a.Rekenkamer
 /-!
 # Gemeentewet, hoofdstuk IVc: de ombudsman (art. 81p–81z)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Ontslag en non-activiteit (art. 81q lid 3 en 4) staan naast die van de rekenkamer in `H04a/Rekenkamer.lean`, de eed (art. 81s) in
 `H02/Samenstelling.lean`.

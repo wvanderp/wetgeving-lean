@@ -1,10 +1,10 @@
 import Wetgeving.Rijk.Gemeentewet.H01.Begripsbepalingen
 
 /-!
-# Gemeentewet, hoofdstuk XV: de onroerende-zaakbelastingen en de ruimtebelastingen (art. 220–221)
+# Gemeentewet, hoofdstuk XV: de onroerende-zaakbelastingen en de belastingen op ruimten en leegstand (art. 220–221a)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De waarde komt uit de Wet waardering onroerende zaken en is hier invoer. Waarden zijn in hele euro's, percentages in duizendsten van een
 procent en belastingbedragen in centen; de wet zegt niets over afronding.
@@ -282,5 +282,43 @@ vereist WetWaarderingOnroerendeZaken art "18" voor Ruimte.belasting omdat "lid 2
 /-- Een ruimte wordt nooit dubbel belast: is zij onroerend, dan geldt alleen art. 220. -/
 theorem Ruimte.nietDubbel (r : Ruimte) (z : OnroerendeZaak) (t : OzbTarieven) (d : OzbDrempels) (s : OzbSoort)
     (h : r.onroerend = true) : r.belasting z t d s = 0 := by simp [belasting, belastbaar, h]
+
+/-! ## Art. 221a: leegstandbelasting -/
+
+/-- Een leegstaande woning (art. 221a lid 1). -/
+@[artikel "221a" 1]
+structure Leegstand where
+  /-- Een zelfstandige woongelegenheid (art. 1 onder a Leegstandwet). -/
+  woning : Bool
+  /-- De eerste dag van de leegstand (art. 1 onder d Leegstandwet). Gebruik voor de schijn telt daar als leegstand. -/
+  sinds : Datum
+  deriving DecidableEq, Repr
+
+vereist Leegstandwet art "1" voor Leegstand omdat "onderdeel a en d: woning en leegstaan"
+
+/-- Art. 221a lid 1: kan voor dit jaar leegstandbelasting worden geheven? Alleen als de woning langer dan twaalf maanden leegstaat.
+Interpretatiekeuze: dat wordt net als het genot bekeken bij het begin van het kalenderjaar. De andere lezing belast ook een woning die pas
+in de loop van het jaar langer dan twaalf maanden leegstaat. -/
+@[artikel "221a" 1]
+def Leegstand.belastbaar (l : Leegstand) (jaar : Nat) : Bool :=
+  l.woning && decide (Kalender.maandenLater l.sinds.nr 12 < (art220_peildatum jaar).nr)
+
+/-- Art. 221a lid 1: de belasting is voor wie bij het begin van het jaar het genot heeft krachtens eigendom, bezit of beperkt recht; de
+gebruiker betaalt haar nooit. -/
+@[artikel "221a" 1]
+def Leegstand.belastingplichtige {P : Type} (l : Leegstand) (genot : Datum → Option P) (jaar : Nat) : Option P :=
+  if l.belastbaar jaar then art220_belastingplichtige genot jaar else none
+
+/-- **Een woning kan bijna twee jaar onbelast leegstaan.** Leeg vanaf 1 januari 2025 is op 1 januari 2026 precies twaalf maanden, en dat is
+niet langer. De eerste belasting komt dan in 2027; een dag eerder leeg geeft al belasting over 2026. -/
+theorem art221a_bijnaTweeJaar : (Leegstand.mk true ⟨2025, 1, 1⟩).belastbaar 2026 = false ∧
+    (Leegstand.mk true ⟨2025, 1, 1⟩).belastbaar 2027 = true ∧ (Leegstand.mk true ⟨2024, 12, 31⟩).belastbaar 2026 = true := by
+  decide +kernel
+
+/-- Verkoop in de loop van het jaar verschuift de belasting niet. -/
+theorem Leegstand.verkoopTeltNiet {P : Type} (l : Leegstand) (g g' : Datum → Option P) (jaar : Nat)
+    (h : g (art220_peildatum jaar) = g' (art220_peildatum jaar)) :
+    l.belastingplichtige g jaar = l.belastingplichtige g' jaar := by
+  simp [belastingplichtige, art220_belastingplichtige, h]
 
 end Wetgeving.Gemeentewet

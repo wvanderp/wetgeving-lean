@@ -3,8 +3,8 @@ import Wetgeving.Rijk.Gemeentewet.H04a.Rekenkamer
 /-!
 # Gemeentewet, hoofdstuk XIa: de bevoegdheid van de rekenkamer (art. 182–185a)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet
@@ -105,7 +105,7 @@ inductive Instellingsstap where
   deriving DecidableEq, Repr
 
 /-- Art. 184 lid 2–5: mag de stap? Beleid onderzoeken kan alleen bij gemeenschappelijke regelingen. Bij die regelingen zijn "anderen" de
-rekenkamers van de deelnemers, bij een vennootschap van meer overheden (onder c) de besturen daarvan. -/
+rekenkamers van de deelnemende gemeenten, provincies en waterschappen, bij een vennootschap van meer overheden (onder c) de besturen daarvan. -/
 @[artikel "184" 2, artikel "184" 3, artikel "184" 4, artikel "184" 5]
 def Instellingsstap.toegestaan (i : Instelling) : Instellingsstap → Bool
   | .inlichtingen => true
@@ -132,7 +132,8 @@ structure Rekenkamerrapport where
   bevatVertrouwelijk : Bool
   /-- Lid 2: het onderzochte orgaan kon binnen redelijke termijn reageren. -/
   wederhoor : Bool
-  /-- Lid 5: afschrift aan raad en college, en zo nodig aan de instelling en de andere aandeelhouders. -/
+  /-- Lid 5: afschrift aan raad en college, en zo nodig aan de instelling en de andere aandeelhouders: gemeenten, provincies, waterschappen
+  of het Rijk. -/
   verzonden : Bool
   /-- Lid 6. -/
   openbaar : Bool

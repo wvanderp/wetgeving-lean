@@ -7,8 +7,8 @@ import Wetgeving.Rijk.Kieswet.HV.Opvolging
 /-!
 # Gemeentewet, hoofdstuk III: de wethouders (art. 35–50)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De onverenigbare betrekkingen (art. 36b) en de eed (art. 41a) staan in `H02/Samenstelling.lean`.
 -/

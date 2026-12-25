@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Gemeentewet, hoofdstuk XV: heffing (art. 230–233a, 236–239, 242 en 246a)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet
@@ -135,7 +135,7 @@ vereist Invorderingswet1990 art "8" lid 1 voor Ambtenaarherkomst.wijstVerzenderA
 /-- Art. 236 lid 1, eerste volzin: hele artikelen van de Algemene wet inzake rijksbelastingen die bij heffing nooit gelden. -/
 @[artikel "236" 1]
 def art236_buitenToepassing : List String :=
-  ["3", "3a", "37", "38", "39", "47a", "48", "52", "53", "54", "55", "62", "71", "76", "82", "84", "86", "87",
+  ["3", "3a", "37", "38", "39", "47a", "48", "52", "53", "54", "55", "62", "66a", "66b", "71", "76", "82", "84", "86", "87",
     "90", "91", "92", "93", "94", "95"]
 
 /-- Art. 236 lid 1, eerste volzin: van deze artikelen vallen alleen enkele leden weg. -/

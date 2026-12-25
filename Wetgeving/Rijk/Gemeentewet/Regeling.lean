@@ -52,7 +52,7 @@ def regeling : Regelingsgegevens where
   naam := "Gemeentewet"
   soort := .wet
   id := some "BWBR0005416"
-  toestand := some "2024-01-31"
-  bron := some "https://wetten.overheid.nl/BWBR0005416/2024-02-09"
+  toestand := some "2026-10-01"
+  bron := some "https://wetten.overheid.nl/BWBR0005416/2026-10-01"
 
 end Wetgeving.Gemeentewet

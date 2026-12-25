@@ -3,8 +3,8 @@ import Wetgeving.Rijk.Gemeentewet.H13.Begroting
 /-!
 # Gemeentewet, hoofdstuk XIII: de jaarrekening (art. 197–201)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet

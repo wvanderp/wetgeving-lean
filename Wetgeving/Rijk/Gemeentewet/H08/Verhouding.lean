@@ -4,8 +4,8 @@ import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
 /-!
 # Gemeentewet, hoofdstuk VIII: plannen, provincie en Rijk (art. 108 lid 3, 109–120 en 122)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 -/
 
 namespace Wetgeving.Gemeentewet

@@ -6,9 +6,9 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
 /-!
 # Gemeentewet, hoofdstuk XI: de bevoegdheid van de burgemeester (art. 172, 174, 174a, 175, 177)
 
-Bron: BWBR0005416, toestand 31 januari 2024 (`BWBR0005416_2024-01-31_1.xml` uit de
-BWB-repository), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026 (`BWBR0005416_2026-10-01_0.xml` uit de
+BWB-repository).
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De APV gebruikt dit hoofdstuk op drie plaatsen:
 

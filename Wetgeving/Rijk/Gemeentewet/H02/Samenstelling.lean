@@ -5,8 +5,8 @@ import Wetgeving.Rijk.Grondwet.H07.Decentraal
 /-!
 # Gemeentewet, hoofdstuk II: de leden van de raad (art. 7, 8, 10–16, 27)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De onverenigbare betrekkingen van raadslid (art. 13), wethouder (art. 36b), burgemeester (art. 68) en rekenkamerlid (art. 81f en
 81n) staan hier bij elkaar, zodat Lean ze kan vergelijken.
@@ -148,6 +148,12 @@ inductive Betrekking where
   | ambtenaarProvincie
   | ambtenaarToezichtProvincie
   | wettelijkAdviseurProvincie
+  /-- Lid van het algemeen bestuur van een deelnemend waterschap (art. 81n onder a). -/
+  | lidWaterschapsbestuur
+  /-- Ambtenaar van een deelnemend waterschap (art. 81n onder b). -/
+  | ambtenaarWaterschap
+  | ambtenaarToezichtWaterschap
+  | wettelijkAdviseurWaterschap
   /-- Ambtenaar van de burgerlijke stand. -/
   | ambtenaarBurgerlijkeStand
   /-- Vrijwilliger of ander persoon die niet bij wijze van beroep, maar uit een wettelijke verplichting hulpdiensten verricht. -/

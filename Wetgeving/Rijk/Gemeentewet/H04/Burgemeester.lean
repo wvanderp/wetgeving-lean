@@ -3,8 +3,8 @@ import Wetgeving.Rijk.Gemeentewet.H03.Vergadering
 /-!
 # Gemeentewet, hoofdstuk IV: de burgemeester (art. 61–81bis)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 De eed (art. 65), de onverenigbare betrekkingen (art. 68) en de verboden handelingen (art. 69) staan in `H02/Samenstelling.lean`,
 bezoldiging en nevenfuncties (art. 66 en 67) grotendeels in `H03/Wethouders.lean`, kennisgeving aan de raad (art. 81) in

@@ -5,8 +5,8 @@ import Wetgeving.Rijk.Gemeentewet.H09.Raad
 /-!
 # Gemeentewet, hoofdstuk X: deelneming, overdracht en verantwoording van het college (art. 160 lid 2 en 3, 165, 166, 168 lid 3 en 169)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005416/2024-02-09>
+Bron: BWBR0005416, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0005416/2026-10-01>
 
 Art. 160 lid 1 en 168 lid 1 en 2 staan in `H10/College.lean`, art. 167 naast art. 157 in `H09/Voorstel.lean`.
 -/
@@ -105,20 +105,27 @@ structure Voorgenomen where
   deriving DecidableEq, Repr
 
 /-- Art. 169 lid 4 en 5: moet de raad vooraf worden ingelicht? Bij onderdeel d, e, f en g, als de raad het vraagt of de gevolgen
-ingrijpend zijn. Bij civiele verdediging (f) mag dat bij spoed achteraf. -/
+ingrijpend zijn. Bij rechtsgedingen en bezwaar- en beroepsprocedures (e) mag dat bij spoed achteraf. Tot 12 februari 2025 noemde lid 5 onderdeel f, de
+civiele verdediging. -/
 @[artikel "169" 4, artikel "169" 5]
 def Voorgenomen.vooraf (v : Voorgenomen) : Bool :=
-  v.bevoegdheid ∈ [.d, .e, .f, .g] && (v.raadVraagt || v.ingrijpend) && !(v.bevoegdheid == .f && v.geenUitstel)
+  v.bevoegdheid ∈ [.d, .e, .f, .g] && (v.raadVraagt || v.ingrijpend) && !(v.bevoegdheid == .e && v.geenUitstel)
 
 /-- Art. 169 lid 4, tweede zin: bij ingrijpende gevolgen wacht het college ook op de wensen en bedenkingen van de raad. -/
 @[artikel "169" 4]
 def Voorgenomen.magBesluiten (v : Voorgenomen) (ingelicht wensenGevraagd : Bool) : Bool :=
   !v.vooraf || (ingelicht && (!v.ingrijpend || wensenGevraagd))
 
+/-- **Spoed telt alleen bij procederen.** Zo kan een beroepstermijn worden gehaald. Bij elke andere bevoegdheid verandert spoed niets. -/
+theorem Voorgenomen.spoedAlleenProcederen (v : Voorgenomen) (h : v.bevoegdheid ≠ .e) :
+    { v with geenUitstel := true }.vooraf = v.vooraf ∧ ({ v with bevoegdheid := .e, geenUitstel := true } : Voorgenomen).vooraf = false := by
+  have h' : (v.bevoegdheid == .e) = false := by simpa using h
+  simp [vooraf, h']
+
 /-- Bij een ingrijpende aankoop helpt spoed niet: de raad gaat voor. -/
 example : ({ bevoegdheid := .d, raadVraagt := false, ingrijpend := true, geenUitstel := true } : Voorgenomen).magBesluiten true false =
       false ∧
-    ({ bevoegdheid := .f, raadVraagt := false, ingrijpend := true, geenUitstel := true } : Voorgenomen).magBesluiten false false =
+    ({ bevoegdheid := .e, raadVraagt := false, ingrijpend := true, geenUitstel := true } : Voorgenomen).magBesluiten false false =
       true := by decide
 
 end Wetgeving.Gemeentewet
