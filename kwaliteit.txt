@@ -61,6 +61,7 @@ Invorderingswet1990 3 2 0
 KamerverhuurNissewaard 8 2 0
 Kieswet 282 103 0
 KostenwetInvorderingRijksbelastingen 5 2 0
+LoterijprijsBellaDorRb2002 5 0 0
 MarktverordeningNissewaard 11 5 0
 MoratoriumSyrieRvS2026 3 0 0
 NadereRegelsOpenbarePlaats 2 0 0
@@ -118,7 +119,7 @@ WetLuchtvaart 1 0 0
 WetMilieubeheer 18 2 0
 WetOpDeIdentificatieplicht 3 0 0
 WetOpDeKansspelbelasting 14 0 0
-WetOpDeKansspelen 24 2 0
+WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
 WetOpDeRechterlijkeIndeling 13 2 0
 WetOpDeRechterlijkeOrganisatie 356 105 1

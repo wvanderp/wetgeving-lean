@@ -10,8 +10,8 @@ BWBR0002469, toestand van 2025-02-12, [brontekst](https://wetten.overheid.nl/BWB
 | De vier verboden, meespelen zonder vergunning | 1 | `Titel1/Deelnemen.lean` |
 | De staatsloterij | 8, 9, 14 | `Titel2/Staatsloterij.lean` |
 | Speelautomaten | 30, 30b, 30c, 30h | `Titel5a/Speelautomaten.lean` |
-| Boete en straf, alleen voor art. 1 en 14 | 35a, 36 | `Titel6/Sancties.lean` |
-| Een prijs opeisen | 39 | `Titel7/Speelschuld.lean` |
+| Boete en straf, alleen voor art. 1 en 14 | 35a, 35b, 36, 36a | `Titel6/Sancties.lean` |
+| Een prijs opeisen | 38, 39 | `Titel7/Speelschuld.lean` |
 
 `Titel1/Kansspel.lean` en `Titel5a/Speelautomaten.lean` zijn geschreven naar de toestand van 1 oktober 2022. De artikelen 1, 2, 27g, 30, 30b, 30c
 en 30h luiden in de toestand van 12 februari 2025 hetzelfde.
@@ -21,7 +21,7 @@ en 30h luiden in de toestand van 12 februari 2025 hetzelfde.
 ## Scenario's
 
 - [Iemand wint de staatsloterij](Scenarios/WintDeStaatsloterij.lean): waarom het mag, de kansspelbelasting en box 3.
-- [Iemand wint een loterij zonder vergunning](Scenarios/WintIllegaleLoterij.lean): verboden, niet op te eisen, wel belast.
+- [Iemand wint een loterij zonder vergunning](Scenarios/WintIllegaleLoterij.lean): verboden, omstreden of de prijs is op te eisen, wel belast.
 - [Een zestienjarige wint de staatsloterij](Scenarios/MinderjarigeWintDeStaatsloterij.lean): meedoen en uitkeren mogen niet.
 
 ## Niet uitgewerkt

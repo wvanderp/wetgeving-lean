@@ -28,4 +28,11 @@ theorem art36_lid3_alsWed (o : Overtreding) (opzet : Bool) :
   | art1_lid1 v => cases v <;> cases opzet <;> decide +kernel
   | _ => cases opzet <;> decide +kernel
 
+/-- **Meespelen is strafbaar, maar geen economisch delict.** De Wet op de economische delicten noemt art. 1 lid 1 onder c niet; de straf
+staat in art. 36a. -/
+theorem meespelen_geenEconomischDelict (opzet : Bool) :
+    (Overtreding.art1_lid1 .meespelen).alsVoorschrift.feitsoort opzet = none ∧
+      strafbaarAls (.art1_lid1 .meespelen) opzet = some .overtreding := by
+  cases opzet <;> decide +kernel
+
 end Wetgeving.WetOpDeKansspelen

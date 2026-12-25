@@ -13,6 +13,7 @@ geld komt een week later binnen. De inwoner heeft geen partner en had al € 40.
 
 **Mag dit?** Gokken aanbieden is verboden, tenzij er een vergunning is (Wet op de kansspelen, art. 1). Voor de staatsloterij is die er
 (art. 8 en 9). Dan mag de inwoner meespelen, en is de prijs bij de rechter op te eisen (art. 39).
+Dat kan tot en met 10 juni 2027: na een jaar vervalt de prijs (art. 38).
 
 **Welke belasting?** De loterij houdt 37,8% kansspelbelasting in: € 378.000. De inwoner krijgt € 622.000 en hoeft voor die belasting zelf geen
 aangifte te doen (Wet op de kansspelbelasting, art. 1, 5 en 6). Belooft de loterij het miljoen "belastingvrij", dan betaalt zij € 607.717,04
@@ -60,13 +61,14 @@ def spaargeld : Datum → Vermogen := fun _ => { banktegoeden := 4000000 }
 def spaargeldMetPrijs : Datum → Vermogen := metBijschrijving spaargeld (netto .g winst) uitbetaling
 
 /-- Waarom het mag: het is een kansspel, zonder vergunning zou het verboden zijn, en met vergunning mag aanbieden en meespelen. De loterij
-voldoet aan de eis van 60% en aan de grenzen voor trekkingen en lotprijs. De inwoner is oud genoeg en kan de prijs opeisen. -/
+voldoet aan de eis van 60% en aan de grenzen voor trekkingen en lotprijs. De inwoner is oud genoeg en kan de prijs een jaar lang opeisen. -/
 theorem waaromHetMag :
     art1_lid1_a_verboden staatsloterij false = true ∧ art1_lid1_a_verboden staatsloterij true = false ∧
     art1_lid1_c_meespelenVerboden staatsloterij true true = false ∧
     art8_lid2_staatsloterij trekking = true ∧ art3_10_11_aanbod 16 1500 = true ∧
     art3_15_magMeedoen geboren trekkingsdag = true ∧ art3_19_magUitkeren geboren uitbetaling = true ∧
-    art39_prijsOpeisbaar true { uitSpelOfWeddenschap := true } = true := by
+    art39_prijsOpeisbaar true { uitSpelOfWeddenschap := true } = true ∧
+    art38_vervallen true trekkingsdag ⟨2027, 6, 10⟩ = false ∧ art38_vervallen true trekkingsdag ⟨2027, 6, 11⟩ = true := by
   decide
 
 /-- De belasting: de loterij houdt € 378.000 in en de inwoner krijgt € 622.000. Een "belastingvrij" miljoen kost de loterij € 607.717,04
