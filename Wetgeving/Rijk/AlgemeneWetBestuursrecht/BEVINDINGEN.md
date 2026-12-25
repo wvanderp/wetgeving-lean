@@ -20,6 +20,10 @@
 
 ## Bevoegdheden en termijnen die niet op elkaar aansluiten
 
+- **Art. 8:33 lid 3 en 8:37 lid 1**: een getuige die niet komt, kan door de openbare macht worden gehaald (art. 172 Rv), maar alleen na een oproeping bij exploot. De griffier roept op bij aangetekende brief, tenzij de rechter anders bepaalt. De civiele tussenstap, na de brief opnieuw oproepen bij exploot (art. 171 Rv), staat niet in de lijst van art. 8:33 lid 3. De rechter moet er dus zelf aan denken een exploot te bepalen. Bewezen in `art8_33_ophalen`.
+
+- **Art. 8:72 lid 6** neemt van art. 611a Rv alleen lid 4 over. Het verbod van lid 1 op een dwangsom bij een veroordeling tot betaling van geld geldt naar de letter dus niet tegen een bestuursorgaan. Bewezen in `art8_72_ruimerDanCiviel`. Hoe de rechtspraak hiermee omgaat, is niet nagezocht.
+
 - **Art. 4:49 lid 3 en 4:57 lid 4** geven allebei vijf jaar, maar vanaf een andere dag: intrekken telt vanaf de bekendmaking van de subsidievaststelling, terugvorderen vanaf de vaststelling zelf. Ligt daar tijd tussen, dan zijn er aan het eind dagen waarop intrekken nog kan en terugvorderen niet meer. `art4_57_lid4_eerderDanIntrekking` rekent een voorbeeld uit. Of dit zo is bedoeld, is niet nagezocht.
 
 - **Bijlage 2, art. 8 lid 2** wijst voor onder meer mijnbouwbesluiten vijf rechtbanken aan "in het ressort waarvan" de indiener woont. In het ressort Arnhem-Leeuwarden zijn dat er twee: Noord-Nederland en Gelderland. Lid 9 verdeelt dat ressort bij rijksbelastingen wel, lid 2 niet. Iemand uit Overijssel heeft bij lid 2 dus twee bevoegde rechtbanken. Bewezen in `bijlage2_art8_lid2_tweeRechtbanken`, naast `bijlage2_art8_lid9_eenRechtbank`. Of dit zo is bedoeld, is niet nagezocht.

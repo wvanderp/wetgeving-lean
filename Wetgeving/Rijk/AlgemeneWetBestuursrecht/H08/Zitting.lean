@@ -107,7 +107,15 @@ onderzoek ter zitting. -/
 def art8_63_lid3_schorsen (doorPartijOpgeroepen verschenen rechterRoeptOp : Bool) : Bool :=
   doorPartijOpgeroepen && !verschenen && rechterRoeptOp
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "179" voor EigenGetuige.moetHoren omdat "art. 8:63 lid 1: het verhoor"
+/-- Art. 8:63 lid 1: mag deze persoon bij het verhoor van een ander zijn? Een getuige volgens art. 179 lid 1 Rv; voor een deskundige geldt dat lid
+niet. -/
+@[artikel "8:63" 1]
+def art8_63_lid1_magErbijZijn (rol : Procesdeelnemer) (m : WetboekVanBurgerlijkeRechtsvordering.Medegetuige) : Bool :=
+  rol != .getuige || m.magErbijZijn
+
+/-- **De deskundige mag de getuigen horen voordat hij zelf aan de beurt is; een andere getuige niet.** -/
+theorem art8_63_deskundigeLuistertMee : art8_63_lid1_magErbijZijn .deskundige { gehoord := false } = true ∧
+    art8_63_lid1_magErbijZijn .getuige { gehoord := false } = false := ⟨rfl, rfl⟩
 
 /-! ## Leiding, openbaarheid en verslag (art. 8:61 en 8:62) -/
 

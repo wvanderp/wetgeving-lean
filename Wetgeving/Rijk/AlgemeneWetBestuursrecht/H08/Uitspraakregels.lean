@@ -2,6 +2,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Mededeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H07.Bezwaar
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Uitspraak
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Vooronderzoek
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek2.Dwangsom
 
 /-!
 # Awb, afdeling 8.2.6: uitspraak
@@ -146,15 +147,13 @@ structure Dictum where
   daarna : NaVernietiging := .niets
   /-- Lid 4: toepassing van lid 3 is niet mogelijk (oordeel). -/
   lid3NietMogelijk : Bool := false
-  /-- Lid 6: een dwangsom voor als het bestuursorgaan de uitspraak niet naleeft. -/
-  dwangsom : Bool := false
+  /-- Lid 6: een dwangsom voor als het bestuursorgaan de uitspraak niet naleeft, in een van de vormen van art. 611b Rv. -/
+  dwangsom : Option WetboekVanBurgerlijkeRechtsvordering.Dwangsomvorm := none
   /-- Art. 8:72a: het vernietigde besluit legt een bestuurlijke boete op. -/
   boetebeschikking : Bool := false
   deriving DecidableEq, Repr
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "611a" voor Dictum omdat "art. 8:72 lid 6: de dwangsom"
-vereist WetboekVanBurgerlijkeRechtsvordering art "611b" voor Dictum omdat "art. 8:72 lid 6: vorm van de dwangsom"
-vereist WetboekVanBurgerlijkeRechtsvordering art "611d" voor Dictum omdat "art. 8:72 lid 6: opheffing of vermindering"
 
 /-- Art. 8:72 lid 1, 3 en 4 en 8:72a: deze uitspraak is mogelijk. Gegrond en vernietigen horen bij elkaar. Een opdracht
 kan alleen als lid 3 niet mogelijk is. Bij een boete moet de rechter zelf in de zaak voorzien. -/
@@ -188,10 +187,27 @@ vervalt. -/
 def art8_72_lid5_inOrde (voorzieningNodig tijdstipVervalBepaald : Bool) : Bool :=
   voorzieningNodig && tijdstipVervalBepaald
 
-/-- Art. 8:72 lid 6: verbeurde dwangsommen, in euro: zo lang het bestuursorgaan niet voldoet. Zij gaan naar de partij
-die de rechter aanwijst. -/
+/-- Art. 8:72 lid 6: verbeurde dwangsommen, in euro, na zoveel dagen of keren dat het bestuursorgaan niet voldoet (art. 611b Rv). Zij gaan naar
+de partij die de rechter aanwijst. -/
 @[artikel "8:72" 6]
-def art8_72_lid6_verbeurd (perDag dagenNietVoldaan : Nat) : Nat := perDag * dagenNietVoldaan
+def Dictum.verbeurd (d : Dictum) (keren : Nat) : Nat := d.dwangsom.elim 0 (·.verbeurd keren)
+
+/-- Art. 8:72 lid 6 en art. 611d Rv: kan de rechter de dwangsom die op deze dag is verbeurd nog opheffen of verminderen? Alleen als het
+bestuursorgaan de uitspraak toen al niet kon naleven. -/
+@[artikel "8:72" 6]
+def Dictum.dwangsomHerzienbaar (d : Dictum) (onmogelijkVanaf : Option Dag) (verbeurdOp : Dag) : Bool :=
+  d.dwangsom.isSome && WetboekVanBurgerlijkeRechtsvordering.art611d_herzienbaar onmogelijkVanaf verbeurdOp
+
+/-- **Een bestuursorgaan dat de uitspraak wel kan naleven, komt niet van de dwangsom af.** -/
+theorem Dictum.herzienAlleenBijOnmacht (d : Dictum) (v : Dag) : d.dwangsomHerzienbaar none v = false := by
+  simp [Dictum.dwangsomHerzienbaar, WetboekVanBurgerlijkeRechtsvordering.art611d_herzienbaar]
+
+/-- Een dictum zonder dwangsom kost nooit iets, hoe lang het bestuursorgaan ook wacht; met een maximum blijft het daaronder. -/
+theorem Dictum.verbeurd_grens (d : Dictum) (b m k : Nat) (h : d.dwangsom = none ∨ d.dwangsom = some (.perTijdseenheid b (some m))) :
+    d.verbeurd k ≤ m := by
+  rcases h with h | h
+  · simp [Dictum.verbeurd, h]
+  · simpa [Dictum.verbeurd, h] using (WetboekVanBurgerlijkeRechtsvordering.art611b_maximum b m k).1
 
 /-! ## Proceskosten (art. 8:75 en 8:75a) -/
 

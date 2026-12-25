@@ -42,6 +42,7 @@ import Wetgeving.Rijk.Gemeentewet.H17.Vernietiging
 import Wetgeving.Rijk.Gemeentewet.Overgang.Overgangsrecht
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Raadszetel
+import Wetgeving.Rijk.Gemeentewet.Samenhang.Rechtsvordering
 import Wetgeving.Rijk.Gemeentewet.Scenarios.VeroordeeldeWilInDeRaad
 
 /-! # Gemeentewet -/

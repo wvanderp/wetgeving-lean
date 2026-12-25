@@ -91,6 +91,10 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 
 - [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): de Awb laat het horen van de Raad van State met rust (art. 1:7 en 3:5), en geeft in bezwaar het recht op bijstand dat art. 18 Grondwet daar niet geeft (art. 2:1).
 
+### Naast het Wetboek van Burgerlijke Rechtsvordering
+
+- [Samenhang/Rechtsvordering.lean](Samenhang/Rechtsvordering.lean): de geleende regels over getuigen (art. 8:33, 8:34, 8:46, 8:60 en 8:63) en de dwangsom (art. 8:55c en 8:72 lid 6). De eed is bij de bestuursrechter een keuze, een deskundige kan zich niet op zijn huwelijk beroepen, en een verbeurde dwangsom verjaart na zes maanden.
+
 ### Hoofdstuk 6 en 7: bezwaar en administratief beroep
 
 - [H06/Behandeling.lean](H06/Behandeling.lean): eisen aan het bezwaar- of beroepschrift, ontvangst, doorzending en afdoening (art. 6:1, 6:3, 6:5, 6:6, 6:13–6:17 en 6:21–6:24).

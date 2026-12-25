@@ -12,7 +12,7 @@ AfwijkendeSluitingstijdenNissewaard2020 5 0 0
 Alcoholbesluit 19 0 0
 Alcoholwet 24 5 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1201 421 7
+AlgemeneWetBestuursrecht 1206 414 7
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 3 0 0
@@ -34,7 +34,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
 Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1349 470 3
+BurgerlijkWetboek 1351 470 3
 CameratoezichtNissewaard 5 1 0
 CollectieveFestiviteitenNissewaard 3 1 0
 ConsulaireBijstandGazaRb2026 4 0 0
@@ -48,7 +48,7 @@ DwangsomAsielRvS2022 3 0 0
 EVRM 3 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
-Gemeentewet 848 304 7
+Gemeentewet 849 304 7
 Grondwet 393 105 21
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
@@ -131,7 +131,7 @@ WetTijdelijkHuisverbod 26 7 0
 WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
-WetboekVanBurgerlijkeRechtsvordering 9 1 0
+WetboekVanBurgerlijkeRechtsvordering 98 0 0
 WetboekVanStrafrecht 1622 370 0
 WetboekVanStrafvordering 1586 804 1
 WinkeltijdenNissewaard 31 10 0

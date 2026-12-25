@@ -1,5 +1,6 @@
 import Basis.Verwijzing
 import Basis.Kalender
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
 
 /-!
 # Burgerlijk Wetboek Boek 1, titel 4: ambtenaar, registers, bewijs en verbetering (art. 1:16–1:18d en 1:22–1:24b)
@@ -225,7 +226,16 @@ def Aktefeit.bewijstTegenIedereen : Aktefeit → Bool
 /-- **De geboorteakte bewijst tegenover iedereen wie de moeder is, niet wie de vader is.** -/
 theorem art1_22_moederNietVader : Aktefeit.geboorteUitMoeder.bewijstTegenIedereen = true ∧ Aktefeit.overig.bewijstTegenIedereen = false := ⟨rfl, rfl⟩
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "157" voor Aktefeit.bewijstTegenIedereen omdat "art. 1:22 lid 3: de bewijskracht van andere authentieke akten"
+/-- Art. 1:22: hoeveel bewijst de akte? Voor "het overige" zoveel als elke authentieke akte (lid 3, met art. 157 Rv): dwingend voor wat de ambtenaar
+zelf waarnam, tegenover derden niet voor wat een ander hem vertelde. -/
+@[artikel "1:22" 1, artikel "1:22" 2, artikel "1:22" 3]
+def Aktefeit.kracht (f : Aktefeit) (deel : WetboekVanBurgerlijkeRechtsvordering.Aktedeel) (t : WetboekVanBurgerlijkeRechtsvordering.Tegenover) :
+    WetboekVanBurgerlijkeRechtsvordering.Bewijskracht :=
+  if f.bewijstTegenIedereen then .dwingend else WetboekVanBurgerlijkeRechtsvordering.Aktesoort.authentiek.kracht deel t
+
+/-- **Wie de moeder is, staat vast ook al heeft de ambtenaar de geboorte niet gezien.** Andere verklaringen in de akte binden een derde niet. -/
+theorem art1_22_verklaringTegenDerde (vrij : Bool) : Aktefeit.geboorteUitMoeder.kracht (.partijverklaring vrij) .derde = .dwingend ∧
+    Aktefeit.overig.kracht (.partijverklaring vrij) .derde = .vrij := ⟨rfl, by cases vrij <;> rfl⟩
 
 /-- Art. 1:22a: een bevoegd afgegeven afschrift bewijst evenveel als het origineel, tot blijkt dat het afwijkt. -/
 @[artikel "1:22a"]

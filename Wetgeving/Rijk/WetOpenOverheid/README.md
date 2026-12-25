@@ -38,6 +38,8 @@ Scenario: [een omwonende vraagt de uitstoot van een fabriek op](Scenarios/Vraagt
 - [Grondwet](Samenhang/Grondwet.lean): art. 80 en 110.
 - [Wet op de inlichtingen- en veiligheidsdiensten 2017](../WetInlichtingenEnVeiligheidsdiensten2017/Samenhang/WetOpenOverheid.lean): de Woo geldt daar niet; de eigen
   regeling is gelijk voor gewone informatie en strenger voor milieu-informatie.
+- [Wetboek van Burgerlijke Rechtsvordering](../WetboekVanBurgerlijkeRechtsvordering/Samenhang/WetOpenOverheid.lean): inzage in een civiele zaak, bij een overheid die
+  geen partij is.
 - [Wet op de rechterlijke organisatie](../WetOpDeRechterlijkeOrganisatie/H02/Klachten.lean): het jaarverslag over klachten.
 
 ## Interpretatiekeuzes

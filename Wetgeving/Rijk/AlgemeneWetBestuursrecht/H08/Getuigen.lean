@@ -51,7 +51,6 @@ vereist WetboekVanBurgerlijkeRechtsvordering art "173" voor Opgeroepene.moetMeew
 vereist WetboekVanBurgerlijkeRechtsvordering art "174" voor Opgeroepene.moetVerschijnen omdat "art. 8:33 lid 3"
 vereist WetboekVanBurgerlijkeRechtsvordering art "175" voor Opgeroepene.moetVerschijnen omdat "art. 8:33 lid 3"
 vereist WetboekVanBurgerlijkeRechtsvordering art "176" voor Opgeroepene.moetVerschijnen omdat "art. 8:33 lid 3"
-vereist WetboekVanBurgerlijkeRechtsvordering art "177" voor Opgeroepene.moetMeewerken omdat "art. 8:33 lid 3"
 vereist WetboekVanBurgerlijkeRechtsvordering art "178" voor Opgeroepene.moetMeewerken
   omdat "art. 8:33 lid 3, 8:35 lid 1 en 8:60 lid 2"
 
@@ -72,6 +71,9 @@ def Oproeping.volledig (o : Oproeping) (rol : Procesdeelnemer) : Bool :=
 /-- Art. 8:33 lid 4: de rechter kan bepalen dat getuigen pas na eed of belofte worden gehoord. -/
 @[artikel "8:33" 4]
 def art8_33_lid4_magHoren (eedOfBelofteBepaald afgelegd : Bool) : Bool := !eedOfBelofteBepaald || afgelegd
+
+vereist WetboekVanBurgerlijkeRechtsvordering art "177" voor art8_33_lid4_magHoren
+  omdat "art. 8:33 lid 3 verklaart alleen lid 1 van toepassing, over de persoon van de getuige, en niet de eed"
 
 /-- Wie een getuige, deskundige of tolk betaalt (art. 8:36). -/
 @[artikel "8:36"]
