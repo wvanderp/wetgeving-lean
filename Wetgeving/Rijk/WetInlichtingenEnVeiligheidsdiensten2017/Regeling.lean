@@ -23,6 +23,7 @@ import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Awb
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Grondwet
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Nederlanderschap
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Strafrecht
+import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.WetOpenOverheid
 
 /-! # Wet op de inlichtingen- en veiligheidsdiensten 2017 -/
 

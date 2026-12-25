@@ -147,6 +147,18 @@ def einddag (beginpunt : Dag) (duur : Termijnduur) (onderwerp : Onderwerp := .ov
     if art4_uitgesloten duur onderwerp then n
     else art1_2_einddag teltMee (n - beginpunt) (beginpunt + 1) n
 
+/-- Verschuiven maakt een termijn in weken nooit korter. -/
+theorem einddag_nietVroeger (beginpunt n einde : Nat) (h : einddag beginpunt (.weken n) = some einde) : beginpunt + 7 * n ≤ einde := by
+  simp only [einddag, nominaleEinddag, Option.map_some, Option.some.injEq] at h
+  subst h
+  split
+  · exact Nat.le_refl _
+  · unfold art1_2_einddag
+    simp only
+    split
+    · exact Nat.le_trans (Nat.le_max_left ..) (eersteVanaf_grens teltMee zoekruimte _).1
+    · exact (eersteVanaf_grens teltMee zoekruimte _).1
+
 /-- Art. 1 lid 1 als correctie op een losse einddag. Bruikbaar als `corrigeerEinddag` bij
 termijnen van twee tot en met twaalf weken: art. 4 sluit die niet uit. -/
 @[artikel "1" 1]

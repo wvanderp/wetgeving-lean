@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.WetOpenOverheid.H05.Uitzonderingen
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H09.Klachtbehandeling
 
@@ -221,8 +222,14 @@ def art13e_getuigenHoren (ambtshalve : Bool) (verzoekVan : Option Klachtdeelneme
 
 /-- Art. 13g: het jaarverslag is openbaar, behalve wat art. 5.1 lid 1 en 2 Wet open overheid beschermt. -/
 @[artikel "13g" 1, artikel "13g" 2]
-def art13g_openbaar (wooUitzondering : Bool) : Bool := !wooUitzondering
+def art13g_openbaar (soort : WetOpenOverheid.Informatiesoort) (belangen : List WetOpenOverheid.Belang) : Bool :=
+  !WetOpenOverheid.art5_1_achterwege soort (belangen.filter fun b => WetOpenOverheid.art5_1_lid1_2_genoemd b.grond)
 
-vereist WetOpenOverheid art "5.1" lid 1 voor art13g_openbaar omdat "wat niet openbaar wordt gemaakt"
+/-- **Het jaarverslag over klachten is opener dan andere stukken:** onevenredige benadeling van een rechter (art. 5.1 lid 5 Woo) houdt niets tegen,
+zijn persoonlijke levenssfeer wel. -/
+theorem art13g_geenRestgrond :
+    art13g_openbaar .gewoon [⟨.onevenredigeBenadeling true, false⟩] = true ∧
+      WetOpenOverheid.art5_1_achterwege .gewoon [⟨.onevenredigeBenadeling true, false⟩] = true ∧
+      art13g_openbaar .gewoon [⟨.levenssfeer, false⟩] = false := by decide
 
 end Wetgeving.WetOpDeRechterlijkeOrganisatie
