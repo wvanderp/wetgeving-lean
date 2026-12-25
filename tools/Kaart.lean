@@ -77,6 +77,12 @@ def dekkingTekst : Nat × Option Nat → String
   | (n, some m) => s!"{n} van {m}"
   | (n, none) => toString n
 
+/-- ` — vervallen sinds …`, als `Regeling.lean` dat zegt. -/
+def Kaart.vervallenTekst (k : Kaart) (s : String) : String :=
+  match (k.gegevens.getD s default).vervallen with
+  | some d => s!" — vervallen sinds {d}"
+  | none => ""
+
 def Kaart.toonEisen (k : Kaart) (keuze : Eis → Bool) : IO Unit := do
   let es := k.eisen.filter fun e => keuze e && e.status != .gekoppeld
   unless es.isEmpty do
@@ -98,7 +104,7 @@ def nodig (k : Kaart) (s : String) : Option String → IO Unit
   | none => do
     let m ← k.zoek s
     let naam := (k.gegevens.getD m.sleutel default).naam
-    IO.println s!"{naam} ({dekkingTekst (k.dekkingVan s)} artikelen in Lean)\n\nRekent rechtstreeks met:"
+    IO.println s!"{naam} ({dekkingTekst (k.dekkingVan s)} artikelen in Lean){k.vervallenTekst s}\n\nRekent rechtstreeks met:"
     toonGroepen (k.direct s k.regelingen ++ k.direct s k.artikelkanten)
     k.toonEisen (·.van == s)
     let ks := k.metEisen
@@ -161,7 +167,7 @@ def volgende (k : Kaart) : IO Unit := do
   let os := k.ontbrekend
   if os.isEmpty then IO.println "Er staan geen open `vereist`-regels."
   for o in os do
-    IO.println s!"{o.doel} ({o.eisen[0]!.status.toont}); afhankelijke regelingen: {o.gewicht}"
+    IO.println s!"{o.doel} ({o.eisen[0]!.status.toont}); afhankelijke regelingen: {o.gewicht}{k.vervallenTekst o.eisen[0]!.v.regeling}"
     for e in o.eisen do IO.println s!"    voor {e.vanTekst}: {e.v.reden}"
 
 def dekking (k : Kaart) : Option String → IO Unit
@@ -178,7 +184,7 @@ def dekking (k : Kaart) : Option String → IO Unit
     for m in k.mappen do
       let d := k.dekkingVan m.sleutel
       if let some x := d.2 then n := n + d.1; t := t + x
-      IO.println s!"{m.sleutel}: {dekkingTekst d}"
+      IO.println s!"{m.sleutel}: {dekkingTekst d}{k.vervallenTekst m.sleutel}"
     IO.println s!"\nSamen {n} van {t} artikelen, bij de regelingen met een officiële artikellijst."
 
 def controleer (k : Kaart) : IO (Array String) := do

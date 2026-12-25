@@ -4,8 +4,8 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 3, titel 11: de collectieve actie (art. 3:305a–3:305e)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 `Eiserorganisatie.ontvankelijk` geeft de eisen van art. 3:305a met het lichtere regime van lid 6. Deze tekst geldt sinds 25 juni 2023, toen Richtlijn (EU) 2020/1828 is omgezet.
 -/

@@ -186,13 +186,13 @@ instance (p : Art2_37a_Pand) (g : List Gebied) (op : Datum) (v b : Bool)
     (e : Option (Art2_37b_EigenWoning Adres)) : Decidable (art2_37b_verboden p g op v b e) := by
   unfold art2_37b_verboden; infer_instance
 
-/-- De aanwijzingsbesluiten beslissen: een studentenhuis zonder vergunning is op de peildatum in het
+/-- De aanwijzingsbesluiten beslissen: een studentenhuis zonder vergunning is op 9 februari 2024 in het
 Sterrenkwartier verboden, buiten de aangewezen gebieden niet, en in De Akkers pas vanaf 13 november
 2021. -/
 example :
     let verboden (g : List Gebied) (op : Datum) :=
       art2_37b_verboden (Adres := Nat) art2_37a_voorbeeld g op false false none
-    verboden [.sterrenkwartier] peildatum ∧ ¬ verboden [] peildatum ∧
+    verboden [.sterrenkwartier] voorbeelddag ∧ ¬ verboden [] voorbeelddag ∧
     ¬ verboden [.deAkkers] ⟨2021, 11, 12⟩ ∧ verboden [.deAkkers] ⟨2021, 11, 13⟩ := by decide
 
 /-- APV 2:37b lid 2: de vergunningaanvraag voldoet aan de nadere regels van het college (2022). -/
@@ -215,7 +215,7 @@ def art2_37b_lid3_moetWeigeren {L : Type} (overigOordeelOntoelaatbaar : Prop) (v
 example :
     let weiger (n : Nat) := art2_37b_lid3_moetWeigeren False
       { Wetgeving.KamerverhuurNissewaard.voorbeeldVerkamering with bewoners := n } false
-      ({} : LokaalDeel Unit) peildatum ()
+      ({} : LokaalDeel Unit) voorbeelddag ()
       { gebruik := .kamerverhuurbedrijf, feiten := { plaats := .bouwwerk } }
     ¬ weiger 4 ∧ weiger 5 := by
   unfold art2_37b_lid3_moetWeigeren

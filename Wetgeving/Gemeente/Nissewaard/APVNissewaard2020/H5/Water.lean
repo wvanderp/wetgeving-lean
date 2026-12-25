@@ -190,7 +190,7 @@ theorem art5_24_melding_heft_verbod_niet_op :
 niet meer. -/
 example :
     let m : Art5_24_Melding :=
-      ⟨some "A", some "B", some "C", some "steiger", peildatum.nr, .college⟩
+      ⟨some "A", some "B", some "C", some "steiger", voorbeelddag.nr, .college⟩
     let d := (⟨2024, 2, 23⟩ : Datum).nr
     art5_24_lid2_tijdig m d = true ∧ art5_24_lid2_tijdig { m with dag := m.dag + 1 } d = false := by
   decide +kernel
@@ -302,7 +302,7 @@ theorem art5_25_wm_alleen_afval (s : Wetgeving.WetMilieubeheer.Situatie)
 /-- Een plezierjacht in een gemeentelijke haven. -/
 @[artikel "5:25"]
 def art5_25_voorbeeldJacht : Art5_25_Situatie :=
-  { water := voorbeeldOpenbaarWater, locatie := "haven", dag := peildatum.nr, plan := {}
+  { water := voorbeeldOpenbaarWater, locatie := "haven", dag := voorbeelddag.nr, plan := {}
     binnenvaart := some { water := ⟨true, true, none⟩ } }
 
 /-- Een woonboot die niet meer vaart: een bouwwerk (zie `art5_25_varend_en_liggend_woonschip`). -/
@@ -457,7 +457,7 @@ example :
       { zwemmenOfWatersport := true, plaatsen := [.haven] }
     let s (open_ : Bool) : Art5_30_Situatie :=
       { water := voorbeeldOpenbaarWater, kanHinderOfGevaar := true
-        locatie := "plas", dag := peildatum.nr, plan := {}
+        locatie := "plas", dag := voorbeelddag.nr, plan := {}
         binnenvaart := some (⟨true, open_, none⟩, f) }
     art5_30_overtreding (s true) = false ∧ art5_30_overtreding (s false) = true ∧
     art5_30_overtreding { s false with beperkingengebied := voorbeeldRijkswater } = false ∧

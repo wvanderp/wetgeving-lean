@@ -6,7 +6,7 @@ import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 # Winkeltijdenwet, art. 1–3 en 9: winkel, verboden en gemeentelijke afwijkingen
 
 Bron: BWBR0007952, toestand 1 januari 2022 (`BWBR0007952_2022-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0007952/2024-02-09>
 
 De wet heeft geen hoofdstukken; de artikelen zijn doorlopend genummerd. Alles staat in `H01`.

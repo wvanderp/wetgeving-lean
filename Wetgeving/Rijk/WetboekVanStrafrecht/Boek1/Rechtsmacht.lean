@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafmaat
 /-!
 # Wetboek van Strafrecht, Boek 1, titel I: rechtsmacht (art. 2–8d en 86b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 `Zaak.gronden` geeft alle artikelen waarop de Nederlandse strafwet van toepassing is. Art. 1 staat in

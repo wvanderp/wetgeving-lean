@@ -29,9 +29,9 @@ theorem art5_22_consistentMet2_24 (op : Datum) (a : Art2_24_Activiteit) (m : Mar
 evenement en geen snuffelmarkt. Een overkapping zonder wanden is geen gebouw. -/
 example :
     let hal : Art2_24_Activiteit := { markt := some art5_22_voorbeeldSporthal }
-    art5_22_snuffelmarkt peildatum hal = true ∧
-    art5_22_snuffelmarkt peildatum { hal with mede := some .braderie } = false ∧
-    art5_22_snuffelmarkt peildatum { markt := some { art5_22_voorbeeldSporthal with
+    art5_22_snuffelmarkt voorbeelddag hal = true ∧
+    art5_22_snuffelmarkt voorbeelddag { hal with mede := some .braderie } = false ∧
+    art5_22_snuffelmarkt voorbeelddag { markt := some { art5_22_voorbeeldSporthal with
       bouwsel := { H1.voorbeeldSchuur with ruimte := ⟨true, true, false⟩ } } } = false := by
   decide +kernel
 

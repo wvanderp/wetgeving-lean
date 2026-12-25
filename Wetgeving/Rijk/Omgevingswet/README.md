@@ -1,6 +1,6 @@
 # Omgevingswet
 
-BWBR0037885, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0037885/2024-02-09).
+BWBR0037885, toestand van 2026-07-01, [brontekst](https://wetten.overheid.nl/BWBR0037885/2026-07-01).
 
 ## Uitgewerkt
 

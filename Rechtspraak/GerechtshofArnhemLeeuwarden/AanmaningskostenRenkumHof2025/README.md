@@ -46,7 +46,7 @@ Opvallende punten staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 ## Recht op de datum van de uitspraak
 
 De gebruikte artikelen zijn in het Basiswettenbestand vergeleken op de data van de zaak (28 mei 2022 tot 18 maart 2025)
-en op de peildatum 9 februari 2024. Zij luidden steeds hetzelfde, behalve de bedragen: de aanmaningskosten (€ 8 in 2022,
+en op 9 februari 2024. Zij luidden steeds hetzelfde, behalve de bedragen: de aanmaningskosten (€ 8 in 2022,
 € 9 in 2024) en de puntwaarden voor proceskosten. Daarvoor zijn de bedragen van het juiste jaar gebruikt.
 
 ## Niet uitgewerkt

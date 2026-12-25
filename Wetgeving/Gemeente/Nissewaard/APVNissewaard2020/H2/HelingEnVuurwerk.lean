@@ -100,7 +100,7 @@ de koper en in het digitale register. Voor nieuwe, gangbare goederen of met een 
 niet, en een winkel in alleen nieuwe kleding is geen handelaar. -/
 example :
     let s : Art2_67_Situatie :=
-      { handelaar := ⟨true, [.gebruikt]⟩, goed := { gebruikt := true }, dag := peildatum.nr
+      { handelaar := ⟨true, [.gebruikt]⟩, goed := { gebruikt := true }, dag := voorbeelddag.nr
         aantekening := none }
     art2_67_overtreding s = true ∧
     art2_67_overtreding { s with aantekening := some {} } = false ∧
@@ -222,7 +222,7 @@ example :
     let h : Handelaar := ⟨true, [.gebruikt]⟩
     let vr := (⟨2024, 2, 2⟩ : Datum).nr
     let k : Art2_68_Kennisgeving := ⟨.uitoefening true true, vr, some (vr + 5), true⟩
-    let s : Art2_68_Situatie := { handelaar := h, peildag := peildatum.nr }
+    let s : Art2_68_Situatie := { handelaar := h, peildag := voorbeelddag.nr }
     art2_68_overtreding { s with kennisgevingen := [k] } = false ∧
     art2_68_overtreding { s with kennisgevingen := [{ k with gedaan := some (vr + 6) }] } = true ∧
     art2_68_overtreding { s with kennisgevingen := [{ k with gedaan := none }] } = true ∧
@@ -394,7 +394,7 @@ example :
     let b : Aanwijzingsbesluit := { voorbeeldAanwijzing with orgaan := .college }
     let s : Art2_73_Situatie :=
       { artikel := voorbeeldSterretje, plaats := H1.voorbeeldPlantsoen, locatie := "Raadhuislaan"
-        dag := peildatum.nr }
+        dag := voorbeelddag.nr }
     art2_73_overtreding [] s = false ∧ art2_73_overtreding [b] s = true ∧
     art2_73_overtreding [] { s with kanGevaarSchadeOfOverlast := true } = true ∧
     art2_73_overtreding [b] { s with kanGevaarSchadeOfOverlast := true, brandgevaarDoorAfstand := true } =
@@ -410,7 +410,7 @@ theorem art2_73_fopEnSchertsHeleJaar :
         { artikel := voorbeeldSterretje, moment := { maand := 2, dag := 9, weekdag := 4 } } = false ∧
       art2_73_overtreding []
         { artikel := voorbeeldSterretje, plaats := H1.voorbeeldPlantsoen, locatie := "park"
-          dag := peildatum.nr, kanGevaarSchadeOfOverlast := true } = true := by
+          dag := voorbeelddag.nr, kanGevaarSchadeOfOverlast := true } = true := by
   decide +kernel
 
 /-! ## 2:73a Carbidschieten -/

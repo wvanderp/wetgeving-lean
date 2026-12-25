@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XIX–XXI: leven, zwangerschap, mishandeling en schuld (art. 287–309)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 "Van het leven beroven" omvat het doden van een levensvatbare vrucht (art. 82a, `art82a_levenBerooft`). Wat zwaar

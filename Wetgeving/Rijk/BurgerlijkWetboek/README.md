@@ -12,7 +12,7 @@ BWBR0005288, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 
 ## Boek 1: personen- en familierecht
 
-Elk artikel van Boek 1 dat op de peildatum gold, heeft een regel. Toestand 1 januari 2024 van BWBR0002656. Alle bestanden staan in `Boek1/`.
+Elk artikel van Boek 1 dat op 9 februari 2024 gold, heeft een regel. Toestand 1 januari 2024 van BWBR0002656. Alle bestanden staan in `Boek1/`.
 
 | Titel | Artikelen | Bestand |
 |---|---|---|
@@ -72,7 +72,7 @@ Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige rede
 
 ## Boek 3: vermogensrecht in het algemeen
 
-Elk artikel van Boek 3 dat op de peildatum een norm bevatte, heeft een regel. Toestand 25 juni 2023 van BWBR0005291. De bestanden staan in `Boek3/`, tenzij anders vermeld.
+Elk artikel van Boek 3 dat op 9 februari 2024 een norm bevatte, heeft een regel. Toestand 25 juni 2023 van BWBR0005291. De bestanden staan in `Boek3/`, tenzij anders vermeld.
 
 | Titel | Artikelen | Bestand |
 |---|---|---|

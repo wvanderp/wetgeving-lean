@@ -4,7 +4,7 @@ BWBR0001854, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
-De toestand gold van 1 januari tot 1 juli 2024, dus op de peildatum. De Wet seksuele misdrijven, die titel XIV herschreef, trad pas op
+De toestand gold van 1 januari tot 1 juli 2024, dus op 9 februari 2024. De Wet seksuele misdrijven, die titel XIV herschreef, trad pas op
 1 juli 2024 in werking en zit er niet in.
 
 ## Indeling

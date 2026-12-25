@@ -4,8 +4,8 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 3, titel 11: verjaring van rechtsvorderingen (art. 3:306–3:325)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 Voor andere boeken en regelingen:
 * `Verjaringstermijn` is één termijn in jaren, `Vordering` geeft per soort vordering haar termijnen, en `Vordering.laatsteDag` de laatste dag waarop zij nog niet is verjaard.

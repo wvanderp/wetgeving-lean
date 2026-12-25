@@ -4,7 +4,7 @@ CVDR706094, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR706094/2).
 
 ## Uitgewerkt
 
-- [CVDR706094 versie 2, geldend op de peildatum](https://lokaleregelgeving.overheid.nl/CVDR706094/2)
+- [CVDR706094 versie 2, geldend op 9 februari 2024](https://lokaleregelgeving.overheid.nl/CVDR706094/2)
 - Versie 2 gold van 2 januari tot en met 6 juni 2024.
 
 ## Interpretatiekeuzes

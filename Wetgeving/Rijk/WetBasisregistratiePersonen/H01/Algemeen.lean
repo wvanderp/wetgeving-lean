@@ -6,8 +6,8 @@ import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 # Wet basisregistratie personen, hoofdstuk 1: algemene bepalingen (art. 1.1–1.15)
 
 Bron: BWBR0033715, toestand 1 oktober 2023 (`BWBR0033715_2023-10-01_0.xml` uit de
-BWB-repository). De volgende toestand begint op 12 februari 2025, dus deze tekst geldt op de
-peildatum 9 februari 2024.
+BWB-repository). De volgende toestand begint op 12 februari 2025, dus deze tekst geldt op
+9 februari 2024.
 <https://wetten.overheid.nl/BWBR0033715/2024-02-09>
 
 Keuzes:

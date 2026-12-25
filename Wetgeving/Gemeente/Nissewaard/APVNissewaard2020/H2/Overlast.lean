@@ -263,9 +263,9 @@ wel. -/
 example :
     let l := AanplakbordenNissewaard.Locatie.mk .zuidlandSimonshaven .zuidland "Ring"
       "aan de waterkant tegenover het restaurant"
-    art2_42_lid6_verboden ⟨⟨l, true⟩, peildatum, .goederen, true⟩ = true ∧
-    art2_42_lid6_verboden ⟨⟨l, true⟩, peildatum, .anders, true⟩ = false ∧
-    art2_42_lid6_verboden ⟨⟨l, false⟩, peildatum, .goederen, true⟩ = false := by decide
+    art2_42_lid6_verboden ⟨⟨l, true⟩, voorbeelddag, .goederen, true⟩ = true ∧
+    art2_42_lid6_verboden ⟨⟨l, true⟩, voorbeelddag, .anders, true⟩ = false ∧
+    art2_42_lid6_verboden ⟨⟨l, false⟩, voorbeelddag, .goederen, true⟩ = false := by decide
 
 /-- Een nadere regel van het college. -/
 @[artikel "2:42"]
@@ -416,7 +416,7 @@ def art2_44a_overtreding (s : Art2_44a_Situatie) : Bool :=
 uur wel, om 22.30 uur niet: dan moet een gewone winkel dicht zijn. -/
 example :
     let s (m : Nat) : Art2_44a_Situatie :=
-      { plaats := H1.voorbeeldPlantsoen, dag := peildatum.nr, minuut := m
+      { plaats := H1.voorbeeldPlantsoen, dag := voorbeelddag.nr, minuut := m
         winkels := [⟨WinkeltijdenNissewaard.gewoneWinkel, (9 * 60, 23 * 60)⟩] }
     art2_44a_overtreding (s (21 * 60)) = true ∧ art2_44a_overtreding (s (22 * 60 + 30)) = false := by
   decide +kernel
@@ -456,7 +456,7 @@ def art2_45_overtreding (s : Art2_45_Situatie) : Bool :=
     !(s.werkVoor == some .bestuursorgaan || s.werkVoor == some .openbaarLichaam)
 
 example :
-    let s : Art2_45_Situatie := ⟨.plantsoen, true, false, peildatum, none, none⟩
+    let s : Art2_45_Situatie := ⟨.plantsoen, true, false, voorbeelddag, none, none⟩
     art2_45_overtreding s = true ∧
     art2_45_overtreding { s with opWegOfPad := true } = false ∧
     art2_45_overtreding { s with werkVoor := some .openbaarLichaam } = false ∧
@@ -639,7 +639,7 @@ example :
     let bier : Alcoholwet.Drank := { promille := 50 }
     let s : Art2_48_Situatie :=
       { leeftijd := 30, plaats := H1.voorbeeldPlantsoen, gebied := some .spijkenisseCentrum
-        dag := peildatum.nr, drank := bier, gebruikt := true }
+        dag := voorbeelddag.nr, drank := bier, gebruikt := true }
     let cafe : Alcoholwet.Ruimte :=
       { besloten := true, verstrekkingen := [⟨bier, true, false, true, true⟩] }
     art2_48_overtreding s = true ∧
@@ -650,7 +650,7 @@ example :
     art2_48_overtreding { s with terras := some ({ besloten := false, terras := true }, cafe) }
       = false ∧
     art2_48_overtreding { s with
-      ontheffing35 := some ⟨peildatum.nr, peildatum.nr, true, ⟨30, false⟩⟩ } = false := by
+      ontheffing35 := some ⟨voorbeelddag.nr, voorbeelddag.nr, true, ⟨30, false⟩⟩ } = false := by
   decide +kernel
 
 /-- Wie jonger is dan achttien, valt niet onder 2:48. -/
@@ -727,7 +727,7 @@ example :
     let b : Lachgasbesluit :=
       ⟨{ voorbeeldAanwijzing with orgaan := .college }, some [(18 * 60, 24 * 60)]⟩
     let s : Art2_48a_Situatie :=
-      { plaats := H1.voorbeeldPlantsoen, locatie := "Raadhuislaan", dag := peildatum.nr
+      { plaats := H1.voorbeeldPlantsoen, locatie := "Raadhuislaan", dag := voorbeelddag.nr
         minuut := 20 * 60, gedraging := .gebruiken }
     art2_48a_overtreding [b] s = true ∧
     art2_48a_overtreding [b] { s with minuut := 12 * 60 } = false ∧
@@ -939,7 +939,7 @@ example :
     let b : Fietsverbodbesluit := ⟨voorbeeldAanwijzing, [(8 * 60, 17 * 60)]⟩
     let s : Art2_52_Situatie :=
       { vervoermiddel := { rvv := RVV1990.voorbeeldScooter }, locatie := "Raadhuislaan"
-        dag := peildatum.nr, minuut := 10 * 60, gebeurtenis := some .markt, kenbaar := true }
+        dag := voorbeelddag.nr, minuut := 10 * 60, gebeurtenis := some .markt, kenbaar := true }
     art2_52_overtreding [b] s = true ∧
     art2_52_overtreding [b] { s with minuut := 18 * 60 } = false ∧
     art2_52_overtreding [b] { s with kenbaar := false } = false := by decide +kernel

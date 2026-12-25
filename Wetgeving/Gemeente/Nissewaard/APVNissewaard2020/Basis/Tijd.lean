@@ -19,7 +19,7 @@ minuten.
 
 namespace Wetgeving.APVNissewaard2020
 
-export Wetgeving (Dag weken Datum Weekdag peildatum)
+export Wetgeving (Dag weken Datum Weekdag peildatum voorbeelddag)
 
 /-- Kloktijd `h:m` als minuten sinds middernacht. -/
 def hm (h m : Nat) : Nat := h * 60 + m
@@ -42,7 +42,7 @@ def datum (t : Moment) : Datum := Wetgeving.Kalender.datumVan t.dag
 def op (d : Datum) (uur minuut : Nat) (h : hm uur minuut < 1440 := by decide) : Moment :=
   ⟨d.nr, hm uur minuut, h⟩
 
-/-- Voor voorbeelden: de dag `w` in de week van de peildatum, maandag 5 tot en met zondag
+/-- Voor voorbeelden: de dag `w` in de week van de voorbeelddag, maandag 5 tot en met zondag
 11 februari 2024. Een week zonder feestdagen. -/
 def inPeilweek (w : Weekdag) (uur minuut : Nat) (h : hm uur minuut < 1440 := by decide) : Moment :=
   op ⟨2024, 2, match w with

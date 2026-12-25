@@ -5,8 +5,8 @@ import Basis.Kalender
 /-!
 # Burgerlijk Wetboek Boek 3, titel 8: vruchtgebruik (art. 3:201–3:226)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 De vruchtgebruiker gebruikt andermans goed en houdt de vruchten; de hoofdgerechtigde blijft eigenaar. `Vruchtgebruikhandeling.bevoegd` geeft wie wat mag. Art. 3:204 is vervallen. Het bewind van art. 3:221 lid 3 verwijst naar Boek 4, dat nog niet in Lean staat.
 -/

@@ -1,6 +1,6 @@
 # Wet op de kansspelen
 
-BWBR0002469, toestand van 2022-10-01, [brontekst](https://wetten.overheid.nl/BWBR0002469/2024-02-09).
+BWBR0002469, toestand van 2025-02-12, [brontekst](https://wetten.overheid.nl/BWBR0002469/2025-02-12).
 
 ## Uitgewerkt
 

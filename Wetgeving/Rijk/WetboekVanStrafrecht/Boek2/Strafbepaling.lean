@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 /-!
 # Wetboek van Strafrecht: hoe een strafbepaling is vastgelegd
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Een strafbepaling in Boek 2 en 3 heeft hier twee delen:

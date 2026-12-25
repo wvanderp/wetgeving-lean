@@ -151,7 +151,7 @@ theorem art5_32_crossmotor_zonder_kenteken (b : List Aanwijzingsbesluit) (s : Ar
 12.00 uur, hoorbaar tot 300 meter. -/
 @[artikel "5:32"]
 def art5_32_voorbeeldWeiland : Art5_32_Situatie :=
-  { locatie := "weiland", dag := peildatum.nr, minuut := hm 12 0
+  { locatie := "weiland", dag := voorbeelddag.nr, minuut := hm 12 0
     handeling := some .ritHouden, hoorbaarTotMeter := 300, verordeningenNa13 := []
     voertuig :=
       { Wetgeving.BesluitGeluidproduktieSportmotoren.voorbeeldCrossmotor with kenteken := true } }
@@ -187,7 +187,7 @@ meter niet hoorbaar: de Zondagswet voorziet alleen als een geldende verordening 
 -/
 example :
     let s := { art5_32_voorbeeldWeiland with
-      dag := peildatum.nr + 2, minuut := hm 14 0, hoorbaarTotMeter := 100
+      dag := voorbeelddag.nr + 2, minuut := hm 14 0, hoorbaarTotMeter := 100
       vermakelijkheid := some {} }
     art5_32_lid3_zondagswet s = false ∧
     art5_32_lid3_zondagswet { s with verordeningenNa13 := [⟨⟨2020, 1, 1⟩, none⟩] } = true ∧
@@ -198,7 +198,7 @@ example :
 haar alleen uit als zij in een besloten ruimte is en verheffing van het publiek ten doel heeft. -/
 example :
     let s := { art5_32_voorbeeldWeiland with
-      dag := peildatum.nr + 2, minuut := hm 11 0, hoorbaarTotMeter := 100
+      dag := voorbeelddag.nr + 2, minuut := hm 11 0, hoorbaarTotMeter := 100
       vermakelijkheid := some {} }
     art5_32_lid3_zondagswet s = true ∧
     art5_32_lid3_zondagswet
@@ -368,7 +368,7 @@ theorem art5_33_stiltegebied_onbelangrijk (b : List Aanwijzingsbesluit) (s : Art
 andere ruiter niet, tenzij het college het terrein heeft aangewezen. -/
 example :
     let ruiter : Art5_33_Situatie :=
-      { terrein := some .toegankelijkPark, locatie := "park", dag := peildatum.nr
+      { terrein := some .toegankelijkPark, locatie := "park", dag := voorbeelddag.nr
         vervoer := .paard }
     let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["park"] }
     art5_33_overtreding [] ruiter = true ∧

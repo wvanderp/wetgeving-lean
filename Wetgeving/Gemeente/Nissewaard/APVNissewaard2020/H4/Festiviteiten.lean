@@ -491,7 +491,7 @@ def art4_2_lid1b_uitBesluit (b : Wetgeving.CollectieveFestiviteitenNissewaard.Be
       gebied := v.gebied.bevat
       bekendgemaakt := b.bekendgemaakt.nr }
 
-/-- De aanwijzingen die op de peildatum golden: het besluit voor 2024. -/
+/-- De aanwijzingen in het besluit voor 2024. -/
 @[artikel "4:2"]
 def art4_2_aanwijzingen2024 : List Art4_2_Aanwijzing :=
   art4_2_lid1b_uitBesluit Wetgeving.CollectieveFestiviteitenNissewaard.art1_besluit2024
@@ -676,9 +676,9 @@ def art4_3_lid10_overtreding (i : Inrichtingfeiten) (muziekgeluid openStaan door
 vrijdag 2 februari 2024 inlichten voor vrijdag 9 februari is op tijd, op maandag 5 februari niet. -/
 example : art4_3_lid10_overtreding voorbeeldCafe true true false = true ∧
     art4_3_lid10_overtreding voorbeeldTypeC true true false = false ∧
-    art4_3_lid6_nageleefd voorbeeldCafe [some (⟨2024, 2, 2⟩ : Datum).nr] peildatum.nr = true ∧
-    art4_3_lid6_nageleefd voorbeeldCafe [some (⟨2024, 2, 5⟩ : Datum).nr] peildatum.nr = false ∧
-    art4_3_lid6_nageleefd voorbeeldTypeC [none] peildatum.nr = true := by decide +kernel
+    art4_3_lid6_nageleefd voorbeeldCafe [some (⟨2024, 2, 2⟩ : Datum).nr] (⟨2024, 2, 9⟩ : Datum).nr = true ∧
+    art4_3_lid6_nageleefd voorbeeldCafe [some (⟨2024, 2, 5⟩ : Datum).nr] (⟨2024, 2, 9⟩ : Datum).nr = false ∧
+    art4_3_lid6_nageleefd voorbeeldTypeC [none] (⟨2024, 2, 9⟩ : Datum).nr = true := by decide +kernel
 
 /-- APV 4:3 leden 1–2. De lijst betreft één inrichting en heeft de nieuwste meldingen vooraan.
 Alleen verwerkte meldingen kunnen de vrijstelling op het opgegeven moment activeren. -/
@@ -833,7 +833,7 @@ def Meetpunt.inOmgevingsplan : Meetpunt → Wetgeving.InvoeringsbesluitOmgevings
   | .gevel => .gevel
   | .inpandig => .binnenInOfAanpandig
 
-/-- De landelijke norm op de peildatum: art. 22.63 van het omgevingsplan (bruidsschat). -/
+/-- De landelijke norm op 9 februari 2024: art. 22.63 van het omgevingsplan (bruidsschat). -/
 def art4_landelijkeNorm (g : Grootheid) (mp : Meetpunt) (p : Periode) : Nat :=
   Wetgeving.InvoeringsbesluitOmgevingswet.art22_63_waarde mp.inOmgevingsplan g.inOmgevingsplan
     p.inOmgevingsplan

@@ -5,7 +5,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
 /-!
 # Gemeentewet, hoofdstuk VIII: voorzien bij taakverwaarlozing (art. 123–124h)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 Bestuursdwang (art. 125) staat in `H08/AlgemeneBepalingen.lean`.

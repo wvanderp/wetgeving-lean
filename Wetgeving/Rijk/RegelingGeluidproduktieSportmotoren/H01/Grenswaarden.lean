@@ -3,7 +3,7 @@ import Basis.Verwijzing
 # Regeling geluidproduktie sportmotoren (art. 1)
 
 Bron: BWBR0007977, toestand 1 mei 1996 (`BWBR0007977_1996-05-01_0.xml` uit de BWB-repository),
-geldend op de peildatum 9 februari 2024.
+geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0007977/2024-02-09>
 
 De minister stelt hier het geluiddrukniveau vast waarnaar art. 4 lid 1 van het Besluit

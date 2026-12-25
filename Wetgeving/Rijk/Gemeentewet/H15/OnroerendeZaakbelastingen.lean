@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Gemeentewet.H01.Begripsbepalingen
 /-!
 # Gemeentewet, hoofdstuk XV: de onroerende-zaakbelastingen en de ruimtebelastingen (art. 220–221)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 De waarde komt uit de Wet waardering onroerende zaken en is hier invoer. Waarden zijn in hele euro's, percentages in duizendsten van een

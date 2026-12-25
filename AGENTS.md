@@ -31,7 +31,12 @@ verkeerd overneemt. Herhaal dus niet de definitie, en verzwak een stelling niet 
 
 ## Soorten beurten
 
-Een beurt is één opdracht voor één agent. Wissel ze in deze volgorde af, zodat er niet alleen artikelen bij komen.
+Een beurt is één opdracht voor één agent. Begin met `python3 -I tools/actualiteit.py --bijwerk` en commit het resultaat. Wissel de
+beurten in deze volgorde af, zodat er niet alleen artikelen bij komen.
+
+0. **Bijwerken.** Neem uit [ACTUEEL.md](ACTUEEL.md) één gewijzigde of vervallen regeling, bij voorkeur een waar veel andere op
+   steunen, en volg "Een regeling bijwerken" in [CONTRIBUTING.md](CONTRIBUTING.md). Klaar: zij staat niet meer in de lijst. Zolang er
+   gewijzigde regelingen in de lijst staan, is elke tweede beurt deze.
 
 1. **Koppelen.** Neem tien punten onder "koppel" uit `lake exe wetgeving verbeter`, liefst tussen dezelfde twee regelingen.
    Lees van beide bepalingen de officiële tekst. Reken met de andere bepaling, of bewijs in `Samenhang/` hoe de twee zich
@@ -45,12 +50,12 @@ Een beurt is één opdracht voor één agent. Wissel ze in deze volgorde af, zod
    voorwaarde. Bouw dan de modules die ervan afhangen en zet de regel terug. Klaar: elke verandering die de betekenis raakt,
    laat een bewijs mislukken, zo nodig door een nieuwe stelling. Bouw daarna alles opnieuw en commit nooit een kapotte regel; `git diff` toont aan het
    eind alleen nieuwe stellingen.
-4. **Uitwerken.** Een nieuwe regeling, of een deel van een grote, volgens [CONTRIBUTING.md](CONTRIBUTING.md) en de eisen
+4. **Uitwerken.** Een nieuwe regeling, ook een uit "Nieuwe wetten" in ACTUEEL.md, of een deel van een grote, volgens [CONTRIBUTING.md](CONTRIBUTING.md) en de eisen
    hierboven.
 
 ## Bronnen
 
-Schrijf nooit wettekst uit je geheugen. Haal de officiële tekst van de peildatum op (`tools/bron_bwb.py` laat
+Schrijf nooit wettekst uit je geheugen. Haal de officiële tekst op die nu geldt (`tools/bron_bwb.py` laat
 zien hoe) en zet downloads buiten de repo. Is een bron niet te vinden, zeg dat dan in de README van de regeling.
 
 ## Bouwen en controleren

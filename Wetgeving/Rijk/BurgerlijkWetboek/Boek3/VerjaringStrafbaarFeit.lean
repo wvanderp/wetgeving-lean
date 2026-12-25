@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 /-!
 # Burgerlijk Wetboek Boek 3, art. 3:310 lid 4: schade door een strafbaar feit
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 De vordering tegen de dader verjaart niet zolang hij nog kan worden vervolgd. Wanneer dat is, volgt uit art. 70–77d van het [Wetboek van Strafrecht](../../WetboekVanStrafrecht/README.md).
 -/

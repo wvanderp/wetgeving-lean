@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 # Verordening Winkeltijden Nissewaard 2021, art. 1: begripsbepalingen
 
 Bron: CVDR656966 versie 1, vastgesteld door de raad op 31 maart 2021, in werking vanaf
-24 april 2021 en geldend op de peildatum 9 februari 2024.
+24 april 2021 en geldend op 9 februari 2024.
 <https://lokaleregelgeving.overheid.nl/CVDR656966/1>
 
 Aanhef: "gelet op artikel 3 van de Winkeltijdenwet en artikel 149 van de Gemeentewet".

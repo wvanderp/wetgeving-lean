@@ -5,7 +5,7 @@ import Wetgeving.Rijk.RVV1990.H02.Signalen
 # Regeling optische en geluidssignalen 2009: aangewezen hulpverleningsdiensten (art. 1 en 2)
 
 Bron: BWBR0025357, toestand 5 januari 2021 (`BWBR0025357_2021-01-05_0.xml` uit de
-BWB-repository), geldend tot 1 juli 2026 en dus op de peildatum 9 februari 2024.
+BWB-repository), geldend tot 1 juli 2026 en dus op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0025357/2024-02-09>
 
 APV 5:33 lid 3 onder a zondert het gebruik uit door "andere krachtens artikel 29, eerste lid,

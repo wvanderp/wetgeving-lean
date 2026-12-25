@@ -6,7 +6,7 @@ import Basis.Tijd
 # Telecommunicatiewet, hoofdstuk 5: kabels in openbare gronden (art. 1.1, 5.1, 5.2, 5.4, 5.6, 5.15, 5.16)
 
 Bron: BWBR0009950, toestand 1 januari 2024 (`BWBR0009950_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0009950/2024-02-09>
 
 APV 2:11 lid 3 en 5:24 lid 4 wijken voor situaties waarin wordt voorzien door "het bepaalde bij

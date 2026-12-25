@@ -58,9 +58,14 @@ theorem besluit151b_rechtmatig (n : Bool) : (besluit151b n).rechtmatig = n := by
 theorem besluit151b_duur :
     art3_looptijd.totEnMet.map (·.nr + 1) = some (besluit151b true).tot := by decide
 
-/-- Op de peildatum zijn alle vier de gebieden aangewezen. -/
-theorem art1_peildatum (g : Option Gebied) : art1_aangewezen g peildatum = g.isSome := by
-  have : art3_looptijd.geldtOp peildatum = true := by decide
+/-- Op 9 februari 2024 waren alle vier de gebieden aangewezen. -/
+theorem art1_februari2024 (g : Option Gebied) : art1_aangewezen g ⟨2024, 2, 9⟩ = g.isSome := by
+  have : art3_looptijd.geldtOp ⟨2024, 2, 9⟩ = true := by decide
+  simp [art1_aangewezen, this]
+
+/-- Op de peildatum wijst dit besluit niets meer aan. -/
+theorem art1_peildatum (g : Option Gebied) : art1_aangewezen g peildatum = false := by
+  have : art3_looptijd.geldtOp peildatum = false := by decide
   simp [art1_aangewezen, this]
 
 /-- De laatste dag telt mee. -/

@@ -21,7 +21,7 @@ verantwoordelijkheid is (rov. 5.12), of altijd, via art. 3:1 lid 2 en 3:4 Awb? H
 
 ## Recht op de datum van de uitspraak
 
-De gebruikte artikelen luidden op 23 december 2026 hetzelfde als op de peildatum 9 februari 2024. Dat is vergeleken in
+De gebruikte artikelen luidden op 23 december 2026 hetzelfde als op 9 februari 2024. Dat is vergeleken in
 het Basiswettenbestand voor alle artikelen die de vier uitspraken gebruiken, ook in de Awb, de Vw 2000 en het IVRK.
 
 ## Niet uitgewerkt

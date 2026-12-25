@@ -1,6 +1,6 @@
 # Vaststellingsbesluit Binnenvaartpolitiereglement
 
-BWBR0003627, toestand van 2016-12-01, [brontekst](https://wetten.overheid.nl/BWBR0003627/2024-02-09).
+BWBR0003627, toestand van 2025-01-01, [brontekst](https://wetten.overheid.nl/BWBR0003627/2025-01-01).
 
 ## Uitgewerkt
 

@@ -39,7 +39,7 @@ inductive Art2_10_Categorie where
   deriving DecidableEq, Repr
 
 /-- Een besluit van het college over 2:10 lid 4 en 5: nadere regels voor een categorie, of (onderdeel g)
-de aanwijzing van een voorwerp. Nissewaard had op de peildatum geen van beide
+de aanwijzing van een voorwerp. Nissewaard had op 9 februari 2024 geen van beide
 (`Wetgeving/Gemeente/Nissewaard/NadereRegelsOpenbarePlaats`); zulke besluiten zijn daarom invoer. -/
 @[artikel "2:10"]
 structure Art2_10_NadereRegel where
@@ -226,7 +226,7 @@ theorem art2_10_lid8_voorwerpen (p : Bool) :
 /-- Een container op vrijdag 9 februari 2024, voor de voorbeelden. -/
 @[artikel "2:10"]
 def art2_10_voorbeeldContainer : Art2_10_Situatie :=
-  { gebruik := .container, plaats := voorbeeldStraat, dag := peildatum.nr
+  { gebruik := .container, plaats := voorbeeldStraat, dag := voorbeelddag.nr
     melding := some (⟨2024, 2, 2⟩ : Datum).nr }
 
 /-- Gemeld op vrijdag 2 februari is precies vijf werkdagen van tevoren. Een melding op zaterdag
@@ -249,7 +249,7 @@ niet. Een straatfeest is een evenement; een betoging niet, zodat daar 2:10 geldt
 voorwerpen waarop een mening staat zijn bij een betoging uitgezonderd. -/
 example :
     let bij (g : Art2_10_Gebruik) : Art2_10_Situatie :=
-      { gebruik := g, plaats := voorbeeldStraat, dag := peildatum.nr }
+      { gebruik := g, plaats := voorbeeldStraat, dag := voorbeelddag.nr }
     ¬ art2_10_verboden (bij (.verkoop H5.art5_17_voorbeeldViskraam)) ∧
     art2_10_verboden (bij (.verkoop { H5.art5_17_voorbeeldViskraam with vastePlaats := false })) ∧
     ¬ art2_10_verboden (bij (.activiteit { mede := some .straatfeestOfBuurtbarbecue })) ∧
@@ -262,7 +262,7 @@ nadere regels wordt voldaan. Voor een terras (lid 4) is dat anders. -/
 theorem art2_10_lid3_onvoorwaardelijk_lid4_niet :
     let regel : Art2_10_NadereRegel := ⟨⟨⟨2024, 1, 1⟩, none⟩, .terras, false⟩
     let bij (g : Art2_10_Gebruik) (n : List Art2_10_NadereRegel) : Art2_10_Situatie :=
-      { gebruik := g, plaats := voorbeeldStraat, dag := peildatum.nr, nadereRegels := n }
+      { gebruik := g, plaats := voorbeeldStraat, dag := voorbeelddag.nr, nadereRegels := n }
     ¬ art2_10_verboden (bij (.activiteit {}) [regel]) ∧
     art2_10_verboden (bij (.terras true true true) [regel]) ∧
     ¬ art2_10_verboden (bij (.terras true true true) []) := by
@@ -277,12 +277,12 @@ example :
   decide +kernel
 
 /-- Lid 4 g: een ander voorwerp is alleen vrij zolang een aanwijzing geldt. Het laadsnoerbesluit van
-2016 gold op de peildatum niet meer. -/
+2016 gold op 9 februari 2024 niet meer. -/
 theorem art2_10_lid4_g_laadsnoer :
     let snoer (d : Datum) : Art2_10_Situatie :=
       { gebruik := .overig "laadsnoer", plaats := voorbeeldStraat, dag := d.nr
         aanwijzingen := [⟨Wetgeving.NadereRegelsOpenbarePlaats.art3_looptijd, ["laadsnoer"]⟩] }
-    ¬ art2_10_verboden (snoer ⟨2017, 6, 1⟩) ∧ art2_10_verboden (snoer peildatum) := by
+    ¬ art2_10_verboden (snoer ⟨2017, 6, 1⟩) ∧ art2_10_verboden (snoer voorbeelddag) := by
   decide +kernel
 
 /-- Gebruik overeenkomstig de publieke functie is nooit een overtreding van 2:10. -/
@@ -640,7 +640,7 @@ structure Art2_23_Situatie where
   gedraging : Art2_23_Gedraging
   /-- De ijsvlakte is voor het publiek toegankelijk. -/
   publiekToegankelijkIjs : Bool := true
-  datum : Datum := peildatum
+  datum : Datum := voorbeelddag
   sr : Wetgeving.WetboekVanStrafrecht.Situatie := {}
   /-- De plaats volgens de Zuid-Hollandse Omgevingsverordening, als het ijs op een vaarweg ligt. -/
   vaarweg : Option Wetgeving.ZuidHollandseOmgevingsverordening.Art3_157_Feiten := none

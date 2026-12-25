@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 /-!
 # Burgerlijk Wetboek Boek 3, titel 9, afdeling 2 en 3: pandrecht (art. 3:236–3:259)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 Er zijn vier vormen: vuistpand en openbaar pand (art. 3:236), stil pand op zaken en papier (art. 3:237) en stil pand op vorderingen (art. 3:239). `Pandvestiging.geldig` toetst de vorm bij het goed. Daarna volgen de bescherming, de inning, de verkoop en de verdeling van de opbrengst.
 -/

@@ -10,7 +10,7 @@ def regeling : Regelingsgegevens where
   naam := "Dienstenwet"
   soort := .wet
   id := some "BWBR0026759"
-  toestand := some "2021-07-01"
-  bron := some "https://wetten.overheid.nl/BWBR0026759/2024-02-09"
+  toestand := some "2026-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0026759/2026-01-01"
 
 end Wetgeving.Dienstenwet

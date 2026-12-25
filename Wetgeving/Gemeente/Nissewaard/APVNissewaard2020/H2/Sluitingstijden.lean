@@ -363,7 +363,7 @@ theorem art2_29_lid7_vrijgesteldeWinkel (i : Art2_29_Inrichting) (w : Winkel) (t
 
 /-! ## 2:29 lid 9: Wet milieubeheer -/
 
-/-- APV 2:29 lid 9: de Wet milieubeheer (tekst van de peildatum) voorziet in de situatie. -/
+/-- APV 2:29 lid 9: de Wet milieubeheer (tekst van 9 februari 2024) voorziet in de situatie. -/
 @[artikel "2:29" 9]
 def art2_29_lid9_wmVoorziet (s : Wetgeving.WetMilieubeheer.Situatie) : Bool :=
   Wetgeving.WetMilieubeheer.voorziet .februari2024 s
@@ -402,7 +402,7 @@ theorem art2_29_lid9_letterlijk_zonder_effect (s : Wetgeving.WetMilieubeheer.Sit
   simp [art2_29_lid9_overtredingInrichting_letterlijk, art2_29_overtredingInrichting,
     art2_29_lid7_iff_lid5, hr, art2_30_bepaalt]
 
-/-- **Bevinding.** Zonder afvalstoffen voorziet de Wet milieubeheer op de peildatum niet. Het
+/-- **Bevinding.** Zonder afvalstoffen voorziet de Wet milieubeheer op 9 februari 2024 niet. Het
 openhouden van een inrichting of terras is geen handeling met afval, dus in beide lezingen van
 lid 9 verandert er niets. -/
 theorem art2_29_lid9_geenAfvalstof (s : Wetgeving.WetMilieubeheer.Situatie)

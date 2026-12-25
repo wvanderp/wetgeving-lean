@@ -5,10 +5,11 @@ Gebruik:  python3 -I tools/bron_bwb.py [--datum JJJJ-MM-DD] [Sleutel ...]
 Voor elke regeling met een BWBR- of BWBV-nummer (verdrag) in Regeling.lean (standaard: alle) schrijft het script
 `bron/artikelen.txt`: één nummer per regel, zonder de vervallen artikelen. Regels die met `+`
 beginnen blijven staan (zie Kaart/Bestanden.lean). Zonder --datum geldt de `toestand` uit
-Regeling.lean, en anders de peildatum 9 februari 2024.
+Regeling.lean, en anders vandaag. Of er een nieuwere versie is, zegt tools/actualiteit.py.
 """
 import argparse
 import concurrent.futures
+import datetime
 import pathlib
 import re
 import sys
@@ -24,8 +25,14 @@ BOEKEN = {"BWBR0002656": "1", "BWBR0003045": "2", "BWBR0005291": "3", "BWBR00027
 
 
 def haal(url):
-    with urllib.request.urlopen(url, timeout=60) as r:
-        return r.read()
+    for poging in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return r.read()
+        except OSError:
+            if poging == 4:
+                raise
+            time.sleep(2 ** poging)
 
 
 def toestanden(bwb):
@@ -90,7 +97,7 @@ def verwerk(map_, ids, datum):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--datum", )
+    p.add_argument("--datum")
     p.add_argument("sleutels", nargs="*")
     a = p.parse_args()
     werk = {}
@@ -98,7 +105,7 @@ def main():
         ids = re.findall(r'"(BWB[RV]\d+)"', r.read_text())
         if ids and (not a.sleutels or r.parent.name in a.sleutels):
             t = re.search(r'toestand := some "([\d-]+)"', r.read_text())
-            werk[r.parent] = ids, a.datum or (t[1] if t and len(ids) == 1 else "2024-02-09")
+            werk[r.parent] = ids, a.datum or (t[1] if t else datetime.date.today().isoformat())
     for s in set(a.sleutels) - {m.name for m in werk}:
         print(f"{s}: geen map met een BWBR- of BWBV-nummer", file=sys.stderr)
     mis = 0

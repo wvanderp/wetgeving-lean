@@ -4,8 +4,8 @@ import Wetgeving.Rijk.Opiumwet.H01.Lijsten
 /-!
 # Opiumwet, art. 1–3 en 10–13: middelen, verboden en strafbepalingen
 
-Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
+Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
 
 De wet heeft geen hoofdstukken; de artikelen zijn doorlopend genummerd. Alles staat in `H01`.
 

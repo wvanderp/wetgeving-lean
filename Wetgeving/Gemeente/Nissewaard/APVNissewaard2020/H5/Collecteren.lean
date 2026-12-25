@@ -184,11 +184,11 @@ theorem art5_13_lid3_b_c_disjunct (i : Art5_13_Inzameling) (h : art5_13_lid3c_lo
   simp [art5_13_lid3b_cbf,
     Bronnen.CollecteroosterCBF.collectevrij_nietToegewezen _ i.instelling h.1.2]
 
-/-- Een landelijke instelling op de peildatum, vrijdag 9 februari 2024. -/
+/-- Een landelijke instelling op vrijdag 9 februari 2024. -/
 @[artikel "5:13"]
 def art5_13_voorbeeldLandelijk (instelling : String) : Art5_13_Inzameling :=
   { inzamelingOfWerving := true, liefdadigDoel := true, vergunning := false, beslotenKring := false
-    instelling := instelling, inzameldag := peildatum.nr }
+    instelling := instelling, inzameldag := voorbeelddag.nr }
 
 /-- Hartekind heeft deze week op het rooster; de Hartstichting (april) heeft nu een vergunning
 nodig. Ook Hartekind heeft die nodig voor het werven van donateurs. -/
@@ -211,7 +211,7 @@ tijdige melding niet. -/
 example : art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 2⟩) = false ∧
     art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 3⟩) = true ∧
     art5_13_overtreding { art5_13_voorbeeldLokaal ⟨2024, 1, 2⟩ with
-      inzameldag := peildatum.nr } = true := by decide +kernel
+      inzameldag := voorbeelddag.nr } = true := by decide +kernel
 
 /-- Een collectant van 13 jaar maakt de uitvoering in strijd met lid 4. -/
 example : art5_13_lid4_naleving

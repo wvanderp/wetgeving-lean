@@ -5,7 +5,7 @@ import Basis.Tijd
 # Wegenverkeerswet 1994, hoofdstuk I: algemene bepalingen (art. 1 en 2)
 
 Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024. De volgende toestand begint op
+BWB-repository), geldend op 9 februari 2024. De volgende toestand begint op
 19 juni 2024. <https://wetten.overheid.nl/BWBR0006622/2024-02-09>
 
 De APV gebruikt uit art. 1 lid 1:

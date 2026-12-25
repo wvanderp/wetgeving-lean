@@ -7,8 +7,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Raadsman
 /-!
 # Wet tijdelijk huisverbod, art. 2, 5, 6, 8, 9 en 13
 
-Bron: BWBR0024649, toestand 1 juli 2020 (`BWBR0024649_2020-07-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0024649/2024-02-09>
+Bron: BWBR0024649, toestand 1 juli 2020 (`BWBR0024649_2020-07-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0024649/2024-02-09>
 
 Art. 151d lid 3 Gemeentewet verklaart deze artikelen grotendeels van overeenkomstige toepassing op het
 aanwezigheidsverbod bij woonoverlast.

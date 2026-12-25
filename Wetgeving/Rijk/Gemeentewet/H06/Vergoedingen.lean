@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Gemeentewet.H05.Commissies
 /-!
 # Gemeentewet, hoofdstuk VI: geldelijke voorzieningen voor raads- en commissieleden (art. 95, 96, 98 en 99)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 -/
 

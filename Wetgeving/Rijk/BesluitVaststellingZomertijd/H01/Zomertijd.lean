@@ -4,8 +4,8 @@ import Basis.Looptijd
 /-!
 # Besluit vaststelling zomertijd, art. 1 en 2
 
-Bron: BWBR0013087, toestand 19 december 2001 (`BWBR0013087_2001-12-19_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0013087/2024-02-09>
+Bron: BWBR0013087, toestand 19 december 2001 (`BWBR0013087_2001-12-19_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0013087/2024-02-09>
 
 Nodig voor APV 2:29 lid 8: "Bij de overgang van zomer- naar wintertijd en van winter- naar
 zomertijd geldt de officiële tijd."

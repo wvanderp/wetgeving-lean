@@ -104,7 +104,7 @@ def art4_103_strijd (v : WetRuimtelijkeOrdening.Voorbereidingsbesluit L A) (nu :
       Omgevingswet.art4_14_lid4_geldt (art4_103_lid2_omgezet v) nu &&
         (art4_103_lid2_omgezet v).regels.any (·.strijdig l a)
 
-/-- Een omgezet voorbereidingsbesluit geldt op de peildatum 9 februari 2024 en vervalt op
+/-- Een omgezet voorbereidingsbesluit geldt op 9 februari 2024 en vervalt op
 1 juli 2025. -/
 theorem art4_103_lid2_termijn (v : WetRuimtelijkeOrdening.Voorbereidingsbesluit L A)
     (h : v.planInWerking = none) :

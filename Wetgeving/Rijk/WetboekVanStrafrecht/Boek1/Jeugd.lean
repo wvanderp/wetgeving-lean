@@ -10,7 +10,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
 /-!
 # Wetboek van Strafrecht, Boek 1, titel VIII A: jeugdigen en jongvolwassenen (art. 77a–77gg)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De verjaring voor jeugdigen (art. 77d) staat in `Boek1/Verval.lean`. Duur in dagen, tenzij anders vermeld.

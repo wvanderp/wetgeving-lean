@@ -4,7 +4,7 @@ import Basis.Kalender
 /-!
 # Grondwet, hoofdstuk 4 (art. 73–80): Raad van State, Rekenkamer, ombudsman en adviescolleges
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 De regels over benoeming, schorsing en ontslag van art. 74, 77 en 78a lijken sterk op die van art. 117 en 118 over de

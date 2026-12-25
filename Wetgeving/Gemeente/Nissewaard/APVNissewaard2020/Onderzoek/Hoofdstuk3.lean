@@ -27,7 +27,7 @@ def grondslagen : List Grondslagonderzoek := [
 theorem alleenMandaatEnToezichtBekend :
     metBesluit grondslagen = [("3:2", []), ("6:2", [2])] := by decide
 
-/-- De vindplaatsen kloppen met de peildatum. -/
+/-- De vindplaatsen kloppen met de onderzoeksdatum. -/
 theorem grondslagen_kloppen : grondslagen.all (·.status.klopt) = true := by decide
 
 /-! ## Mandaatbesluit gemeente Nissewaard 2021 (CVDR655428/6)
@@ -54,8 +54,11 @@ def mandaatApv (g : Gemandateerde) (brandveiligheid voorleggen : Bool) : Bool :=
 
 def mandaat_looptijd : Looptijd := ⟨⟨2024, 1, 1⟩, some ⟨2024, 12, 31⟩⟩
 
-/-- Op de peildatum mag de teamleider VTH beslissen op een aanvraag van een seksbedrijf. -/
-example : mandaat_looptijd.geldtOp peildatum = true ∧
+/-- Versie 6 van het mandaatbesluit geldt op de peildatum niet meer; versie 8 geldt sinds 11 april 2026. -/
+theorem mandaat_verouderd : mandaat_looptijd.geldtOp peildatum = false := by decide
+
+/-- Op 9 februari 2024 mocht de teamleider VTH beslissen op een aanvraag van een seksbedrijf. -/
+example : mandaat_looptijd.geldtOp onderzoeksdatum = true ∧
     mandaatApv .teamleiderVTH false false = true ∧ mandaatApv .directeurVRR false false = false := by
   decide
 

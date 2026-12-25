@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 /-!
 # Gemeentewet, hoofdstuk IVa: de rekenkamer (art. 81a–81o)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 De onverenigbare betrekkingen (art. 81f), de eed (art. 81g) en de verboden handelingen (art. 81h) staan in `H02/Samenstelling.lean`.

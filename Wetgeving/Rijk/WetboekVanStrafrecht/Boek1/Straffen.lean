@@ -5,7 +5,7 @@ import Basis.Tijd
 # Wetboek van Strafrecht, Boek 1: algemene bepalingen over straffen
 
 Bron: BWBR0001854, toestand 1 januari 2024 (`BWBR0001854_2024-01-01_0.xml` uit de
-BWB-repository), geldend van 1 januari 2024 tot 1 juli 2024 en dus op de peildatum
+BWB-repository), geldend van 1 januari 2024 tot 1 juli 2024 en dus op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De APV gebruikt dit deel via hoofdstuk 6 en 3:

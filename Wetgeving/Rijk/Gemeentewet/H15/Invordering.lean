@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Invorderingswet1990.H02.Aanmaning
 /-!
 # Gemeentewet, hoofdstuk XV: invordering (art. 249–256)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 -/
 

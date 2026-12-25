@@ -10,7 +10,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 /-!
 # Wetboek van Strafrecht, Boek 1, titel VII en VIII: klacht, verjaring en transactie (art. 64–77 en 77d)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De verjaringstermijn volgt uit het strafmaximum dat Boek 2 bij een misdrijf bedreigt. Art. 77d (jeugd) staat hier, omdat

@@ -2,8 +2,8 @@ import Basis.Verwijzing
 /-!
 # Wet op de kansspelen, art. 1, 2 en 27g: kansspel en speelcasino
 
-Bron: BWBR0002469, toestand 1 oktober 2022 (`BWBR0002469_2022-10-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002469/2024-02-09>
+Bron: BWBR0002469, toestand 1 oktober 2022 (`BWBR0002469_2022-10-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002469/2024-02-09>
 
 De wet definieert "kansspel" niet als los begrip. APV 2:24 lid 1 onder d ("kansspelen als bedoeld
 in de Wet op de kansspelen") lezen we als de gelegenheid van art. 1 lid 1 onder a: meedingen naar

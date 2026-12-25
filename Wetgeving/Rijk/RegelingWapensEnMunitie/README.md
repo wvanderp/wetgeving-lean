@@ -1,6 +1,6 @@
 # Regeling wapens en munitie
 
-BWBR0008800, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0008800/2024-02-09).
+BWBR0008800, toestand van 2025-08-01, [brontekst](https://wetten.overheid.nl/BWBR0008800/2025-08-01).
 
 ## Uitgewerkt
 

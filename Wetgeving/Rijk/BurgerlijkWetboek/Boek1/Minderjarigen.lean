@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
 /-!
 # Burgerlijk Wetboek Boek 1, titel 13: minderjarigen en de raad voor de kinderbescherming (art. 1:234–1:244)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 Art. 1:233 staat in `Minderjarigheid.lean`.
 -/

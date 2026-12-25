@@ -123,9 +123,10 @@ geen eigen normen. Het bereik is het bebouwde gedeelte van een inrichting type A
 @[artikel "2"]
 def art2_bereik (typeAofB bebouwdeGedeelte : Bool) : Bool := typeAofB && bebouwdeGedeelte
 
-/-- Het besluit voor 2024 geldt op de peildatum en is op tijd bekendgemaakt. -/
+/-- Het besluit voor 2024 is op tijd bekendgemaakt en gold in dat jaar, maar niet meer op de peildatum. -/
 theorem art1_2024_geldig :
-    art1_besluit2024.looptijd.geldtOp peildatum = true ∧
+    art1_besluit2024.looptijd.geldtOp ⟨2024, 2, 9⟩ = true ∧
+    art1_besluit2024.looptijd.geldtOp peildatum = false ∧
     art1_besluit2024.tijdigBekendgemaakt = true := by decide
 
 /-- **Bevinding.** Het besluit voor 2020 is vijf dagen voor het nieuwe jaar bekendgemaakt, niet

@@ -7,7 +7,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Gedragsaanwijzing
 /-!
 # Wetboek van Strafrecht, Boek 2, titel VIII en IX: openbaar gezag en meineed (art. 177–207b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 177a is vervallen. Wie ambtenaar of rechter is, staat in art. 84 (`Functionaris`).

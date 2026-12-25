@@ -4,7 +4,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Gemeentewet, hoofdstuk XV: naheffing van parkeerbelasting en de wielklem (art. 234 en 235)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 Tijdstippen bij de wielklem zijn in hele uren (`Uur`), termijnen van dagen en langer in dagen. Bedragen zijn in centen.

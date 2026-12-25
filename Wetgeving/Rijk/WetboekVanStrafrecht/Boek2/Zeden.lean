@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GeweldZedenMensenhandel
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XIV: misdrijven tegen de zeden (art. 239–254a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Dit is de tekst van vóór de Wet seksuele misdrijven, die op 1 juli 2024 in werking trad. Art. 241 en 250a gelden niet meer.

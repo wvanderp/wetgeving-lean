@@ -1,6 +1,6 @@
 # Wet op de lijkbezorging
 
-BWBR0005009, toestand van 2022-01-01, [brontekst](https://wetten.overheid.nl/BWBR0005009/2024-02-09).
+BWBR0005009, toestand van 2026-07-01, [brontekst](https://wetten.overheid.nl/BWBR0005009/2026-07-01).
 
 ## Niet uitgewerkt
 

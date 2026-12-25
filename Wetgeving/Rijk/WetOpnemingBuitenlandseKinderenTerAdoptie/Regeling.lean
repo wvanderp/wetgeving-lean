@@ -8,5 +8,6 @@ def regeling : Regelingsgegevens where
   naam := "Wet opneming buitenlandse kinderen ter adoptie"
   soort := .wet
   id := some "BWBR0004447"
+  toestand := some "2018-08-01"
 
 end Wetgeving.WetOpnemingBuitenlandseKinderenTerAdoptie

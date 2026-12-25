@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 /-!
 # Burgerlijk Wetboek Boek 1, titel 14: het bewind van de voogd (art. 1:337–1:377)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 `Voogdhandeling` zet naast elkaar voor welke handelingen de voogd de kantonrechter nodig heeft en wat er gebeurt als hij die overslaat. Een groot deel hiervan geldt ook voor ouders (art. 1:253k), de curator (art. 1:386) en de bewindvoerder bij afwezigheid
 (art. 1:410). Bedragen in euro.

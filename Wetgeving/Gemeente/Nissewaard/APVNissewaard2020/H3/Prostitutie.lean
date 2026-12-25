@@ -117,7 +117,7 @@ def voorbeeldRegister : Vergunningenregister :=
 januari 2027, na intrekking, of met alleen een vergunning voor een seksbioscoop ook niet meer voor
 exploitant 1. Een vergunning van het onbevoegde college is wel verleend. -/
 example :
-    let nu := peildatum.nr
+    let nu := voorbeelddag.nr
     art3_14_lid2_overtreding voorbeeldRegister (some 1) nu = false ∧
     art3_14_lid2_overtreding voorbeeldRegister (some 2) nu = true ∧
     art3_14_lid2_overtreding voorbeeldRegister (some 1) (Datum.nr ⟨2027, 1, 5⟩) = true ∧
@@ -131,7 +131,7 @@ example :
 /-- 3:19 en 3:21 lid 3: in de vergunde seksinrichting op adres 0 geldt het verbod niet, in een
 onvergunde op adres 5 wel. -/
 example :
-    let nu := peildatum.nr
+    let nu := voorbeelddag.nr
     let zichtbaar (i : Nat) :=
       art3_19_overtreding voorbeeldRegister nu { plaats := H1.voorbeeldPlantsoen, inInrichting := some i
                                                  zichtbaarVanafPlaats := true
@@ -146,11 +146,11 @@ ROBT-medewerker niet vóór de aanwijzing van 2 maart 2023. De rijksrecherche is
 (6:2) maar wel ambtenaar van politie. -/
 example :
     let mag (p : H6.Persoon) (op : Datum) := art3_20_magVerwijderingsbevelGeven p op true true
-    mag { functie := .politie (.politie .politietaak) } peildatum = true ∧
-    mag { functie := .politie (.rijksrecherche .politietaak) } peildatum = true ∧
-    mag { aanwijzing := some (.bekend .medewerkerROBT) } peildatum = true ∧
+    mag { functie := .politie (.politie .politietaak) } voorbeelddag = true ∧
+    mag { functie := .politie (.rijksrecherche .politietaak) } voorbeelddag = true ∧
+    mag { aanwijzing := some (.bekend .medewerkerROBT) } voorbeelddag = true ∧
     mag { aanwijzing := some (.bekend .medewerkerROBT) } ⟨2023, 3, 1⟩ = false ∧
-    mag {} peildatum = false := by decide
+    mag {} voorbeelddag = false := by decide
 
 /-- APV 3:2 "bezoeker … niet zijnde … de toezichthouders". De APV koppelt die status aan "artikel
 Toezichthouders" (6:2) en niet aan een bepaald voorschrift; `voorschrift` is het artikel van
@@ -165,7 +165,7 @@ def art3_2_bezoeker (r : Ruimte) (b : Betrokkene) (persoon : H6.Persoon) (voorsc
 exploitant, een prostituee en een toezichthouder zijn dat niet. -/
 example :
     let bezoeker (b : Betrokkene) (p : H6.Persoon) :=
-      art3_2_bezoeker voorbeeldRuimte b p ⟨3, 12, .geen⟩ peildatum
+      art3_2_bezoeker voorbeeldRuimte b p ⟨3, 12, .geen⟩ voorbeelddag
     bezoeker {} {} = true ∧ bezoeker { voorEigenRekeningEnRisico := true } {} = false ∧
     bezoeker {} { functie := .politie (.politie .politietaak) } = false := by decide
 
@@ -207,7 +207,7 @@ def art3_12_lid2_overtreding (r : Ruimte) (rooster : Option (Moment → Bool)) (
 en een vergunning met een ander rooster beslist. -/
 example :
     let klant (uur : Nat) (h : hm uur 0 < 1440 := by decide) : Aanwezige :=
-      { op := ⟨peildatum.nr, hm uur 0, h⟩, geboren := ⟨1990, 1, 1⟩ }
+      { op := ⟨voorbeelddag.nr, hm uur 0, h⟩, geboren := ⟨1990, 1, 1⟩ }
     let mag (a : Aanwezige) (rooster : Option (Moment → Bool)) :=
       !art3_12_lid2_overtreding voorbeeldRuimte rooster a
     mag (klant 2) none = false ∧ mag (klant 23) none = true ∧

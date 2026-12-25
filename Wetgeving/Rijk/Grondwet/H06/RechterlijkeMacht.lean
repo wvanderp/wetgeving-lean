@@ -7,7 +7,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Klachten
 /-!
 # Grondwet, hoofdstuk 6 (art. 112–122): rechtspraak
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 Art. 112 lid 1 staat in `Rechtspraak.lean`, de benoeming en het ontslag van rechters (art. 117 en 118 lid 1) in

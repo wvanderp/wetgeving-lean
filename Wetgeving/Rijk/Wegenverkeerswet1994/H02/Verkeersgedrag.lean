@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
 # Wegenverkeerswet 1994, hoofdstuk II: verkeersgedrag (art. 5, 10 en 18)
 
 Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0006622/2024-02-09>
 
 * Art. 5 is het algemene gevaar- en hinderverbod. APV 2:11 lid 3, 2:19 lid 3, 2:47 lid 2 en

@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Grondwet.H03.Werkwijze
 /-!
 # Grondwet, art. 24–31: de troonopvolging
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 Een persoon heeft een **pad** vanaf de stamvader: `[1, 2]` is het tweede kind van het eerste kind. De stamvader is Koning

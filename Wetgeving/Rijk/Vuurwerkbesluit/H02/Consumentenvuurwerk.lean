@@ -4,8 +4,8 @@ import Wetgeving.Rijk.Vuurwerkbesluit.H01.Begrippen
 /-!
 # Vuurwerkbesluit, hoofdstuk 2: verkoop en afsteken; en art. 3B.1
 
-Bron: BWBR0013360, toestand 1 januari 2024 (`BWBR0013360_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0013360/2024-02-09>
+Bron: BWBR0013360, toestand 1 januari 2024 (`BWBR0013360_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0013360/2024-02-09>
 
 Uitgewerkt: art. 2.3.2–2.3.7 (particulieren), 1.2.4 lid 2 a en b (voorhanden hebben) en
 3B.1 lid 1 met 3B.4 (toepassingsvergunning). Art. 2.1.1 staat in `H01/Begrippen.lean`.

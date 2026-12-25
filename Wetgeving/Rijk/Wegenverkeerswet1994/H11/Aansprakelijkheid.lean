@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Wegenverkeerswet 1994, art. 181 en 182: straf voor de eigenaar of houder
 
-Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0006622/2024-02-09>
+Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0006622/2024-02-09>
 
 Is de bestuurder bij de ontdekking van een overtreding onbekend gebleven, dan kan de eigenaar of houder
 van het motorrijtuig (art. 181) of van de aanhangwagen (art. 182) worden gestraft, tenzij hij tijdig zegt

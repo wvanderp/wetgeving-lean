@@ -3,7 +3,7 @@ import Basis.Verwijzing
 # Regeling voertuigen, art. 1.1: kampeerwagen
 
 Bron: BWBR0025798, toestand 1 januari 2024 (`BWBR0025798_2024-01-01_0.xml` uit de BWB-repository),
-geldend op de peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0025798/2024-02-09>
+geldend op 9 februari 2024. <https://wetten.overheid.nl/BWBR0025798/2024-02-09>
 
 Art. 1 RVV 1990 verwijst voor "kampeerwagen" naar deze omschrijving. Alleen dit begrip is hier
 uitgewerkt.

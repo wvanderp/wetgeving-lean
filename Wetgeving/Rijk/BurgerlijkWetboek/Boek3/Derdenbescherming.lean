@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 /-!
 # Burgerlijk Wetboek Boek 3, titel 4, afdeling 2: kopen van iemand die niet mocht verkopen (art. 3:86–3:88)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 Art. 3:86 beschermt de koper van roerende zaken en toonderpapier, art. 3:88 die van al het andere, maar veel beperkter. `Overdracht.verkrijgt` telt de gewone overdracht (`Overdracht.geldig`) en beide beschermingen bij elkaar op. Voor registergoederen beschermen ook de openbare
 registers (art. 3:24–3:26, `OpenbareRegisters.lean`).

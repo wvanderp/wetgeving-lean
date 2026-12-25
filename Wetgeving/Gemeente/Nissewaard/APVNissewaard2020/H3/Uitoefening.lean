@@ -42,7 +42,7 @@ def voorbeeldRuimte : Ruimte := ⟨voorbeeldVertoning, true, true, true⟩
 publiek toegankelijk is (geen seksinrichting) geldt het verbod niet. -/
 example :
     let laatToe (r : Ruimte) (geboren : Datum) :=
-      art3_12_lid3_overtreding r geboren peildatum true false
+      art3_12_lid3_overtreding r geboren ⟨2024, 2, 9⟩ true false
     laatToe voorbeeldRuimte ⟨2006, 2, 9⟩ = false ∧ laatToe voorbeeldRuimte ⟨2006, 2, 10⟩ = true ∧
     laatToe { voorbeeldRuimte with publiekToegankelijk := false } ⟨2006, 2, 10⟩ = false := by decide
 
@@ -108,16 +108,16 @@ verblijft of werkt in strijd met de Vreemdelingenwet 2000 (b). -/
 def art3_14_lid1_overtreding (laatWerken : Bool) (prostituee : Werkzame) (op : Datum) : Bool :=
   laatWerken && (!prostituee.geboren.leeftijdBereikt op 21 || prostituee.strijdVreemdelingenwet op)
 
-/-- Een Nederlandse prostituee van 21 mag werken, een van 20 niet. Een vreemdeling zonder
+/-- Op 9 februari 2024: een Nederlandse prostituee van 21 mag werken, een van 20 niet. Een vreemdeling zonder
 verblijfsrecht mag niet werken, een Unieburger wel. -/
 example :
     let w : Werkzame := { geboren := ⟨2003, 2, 9⟩ }
-    art3_14_lid1_overtreding true w peildatum = false ∧
-    art3_14_lid1_overtreding true { w with geboren := ⟨2003, 2, 10⟩ } peildatum = true ∧
-    art3_14_lid1_overtreding true { w with verblijf := { status := .andere } } peildatum = true ∧
+    art3_14_lid1_overtreding true w ⟨2024, 2, 9⟩ = false ∧
+    art3_14_lid1_overtreding true { w with geboren := ⟨2003, 2, 10⟩ } ⟨2024, 2, 9⟩ = true ∧
+    art3_14_lid1_overtreding true { w with verblijf := { status := .andere } } ⟨2024, 2, 9⟩ = true ∧
     art3_14_lid1_overtreding true { w with
       verblijf := { status := .gemeenschapsonderdaan .unieburger, verblijfsrechtUnie := true } }
-      peildatum = false := by decide
+      ⟨2024, 2, 9⟩ = false := by decide
 
 /-- 3:15 lid 1 a–d. De waarden betreffen de beschrijving van maatregelen in het bedrijfsplan. -/
 @[artikel "3:15"]
@@ -330,7 +330,7 @@ def art3_17_lid2_c_nageleefd (stukken : List art3_17_Stuk) (op : Datum)
 /-- Een stuk van 2018 mag in 2024 nog niet weg, een stuk van 2016 wel. Documentatie met een gegeven
 over gezondheid zonder uitzondering van art. 9 AVG mag er niet zijn. -/
 example :
-    let nageleefd (s : art3_17_Stuk) := art3_17_lid2_c_nageleefd [s] peildatum true
+    let nageleefd (s : art3_17_Stuk) := art3_17_lid2_c_nageleefd [s] voorbeelddag true
     nageleefd { vanaf := ⟨2018, 1, 1⟩, vernietigd := some ⟨2024, 1, 1⟩ } = false ∧
     nageleefd { vanaf := ⟨2016, 1, 1⟩, vernietigd := some ⟨2024, 1, 1⟩ } = true ∧
     nageleefd { vanaf := ⟨2018, 1, 1⟩ } = true ∧

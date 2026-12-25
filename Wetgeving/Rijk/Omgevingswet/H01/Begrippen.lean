@@ -1,5 +1,5 @@
 import Basis.Verwijzing
-/-! Omgevingswet art. 1.1 en bijlage, onderdeel A, op de APV-peildatum 9 februari 2024. -/
+/-! Omgevingswet art. 1.1 en bijlage, onderdeel A, op 9 februari 2024. -/
 
 namespace Wetgeving.Omgevingswet
 

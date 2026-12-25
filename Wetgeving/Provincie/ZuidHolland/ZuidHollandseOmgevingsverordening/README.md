@@ -4,8 +4,8 @@ CVDR703362, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR703362/1).
 
 ## Uitgewerkt
 
-- [CVDR703362 versie 1, geldend op de peildatum](https://lokaleregelgeving.overheid.nl/CVDR703362/1)
-- Versie 1 geldt van 1 januari 2024 (art. 15.4) en was op de peildatum van kracht.
+- [CVDR703362 versie 1, geldend op 9 februari 2024](https://lokaleregelgeving.overheid.nl/CVDR703362/1)
+- Versie 1 geldt van 1 januari 2024 (art. 15.4) en was op 9 februari 2024 van kracht.
 
 ## Interpretatiekeuzes
 

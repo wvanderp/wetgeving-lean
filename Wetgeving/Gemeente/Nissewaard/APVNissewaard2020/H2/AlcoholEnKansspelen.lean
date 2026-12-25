@@ -220,7 +220,7 @@ def art2_34b_lid7_tijdig (b : Art2_34b_Bijeenkomst) (melding : Option Dag) : Boo
 
 /-- Voor een feest op vrijdag 9 februari 2024 moet de melding uiterlijk op 26 januari zijn gedaan. -/
 example :
-    let b : Art2_34b_Bijeenkomst := { dag := peildatum.nr, persoonlijk := true }
+    let b : Art2_34b_Bijeenkomst := { dag := voorbeelddag.nr, persoonlijk := true }
     art2_34b_lid7_tijdig b (some (⟨2024, 1, 26⟩ : Datum).nr) = true ∧
     art2_34b_lid7_tijdig b (some (⟨2024, 1, 29⟩ : Datum).nr) = false := by decide +kernel
 
@@ -315,7 +315,7 @@ example :
     let hal (op : Datum) : Wetgeving.VerordeningSpeelautomatenhal.Hal :=
       { op, speelautomatenhal := true }
     ¬ art2_39_verboden {} false [bingo] none ∧ art2_39_verboden {} false [biljart] none ∧
-    ¬ art2_39_verboden {} false [biljart] (some (hal peildatum)) ∧
+    ¬ art2_39_verboden {} false [biljart] (some (hal voorbeelddag)) ∧
     art2_39_verboden {} false [biljart] (some (hal ⟨2015, 2, 12⟩)) ∧
     ¬ art2_39_verboden { geldOfInwisselbaar := false } false [biljart] none := by decide
 
@@ -338,8 +338,8 @@ example :
                      werking := .functie fun a => a.gebruik == .openbareInrichting }] }] }
     let a : Wetgeving.OmgevingsplanNissewaard.Activiteit :=
       { gebruik := .speelgelegenheid, feiten := { plaats := .bouwwerk } }
-    art2_39_lid3_moetWeigeren False d peildatum 1 a ∧
-    ¬ art2_39_lid3_moetWeigeren False d peildatum 2 a :=
+    art2_39_lid3_moetWeigeren False d voorbeelddag 1 a ∧
+    ¬ art2_39_lid3_moetWeigeren False d voorbeelddag 2 a :=
   ⟨.inr (by decide +kernel), fun h => h.elim id fun h => absurd h (by decide +kernel)⟩
 
 /-- APV 2:39 lid 4: geen positieve fictieve beschikking. -/

@@ -4,7 +4,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H02.Verkeer
 /-!
 # Gemeentewet, hoofdstuk II: de vergadering van de raad (art. 9 en 17–33)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 Drie tellingen lopen door elkaar:

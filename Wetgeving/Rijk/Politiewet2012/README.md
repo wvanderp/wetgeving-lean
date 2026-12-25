@@ -1,6 +1,6 @@
 # Politiewet 2012
 
-BWBR0031788, toestand van 2023-02-18, [brontekst](https://wetten.overheid.nl/BWBR0031788/2024-02-09).
+BWBR0031788, toestand van 2026-06-12, [brontekst](https://wetten.overheid.nl/BWBR0031788/2026-06-12).
 
 ## Uitgewerkt
 

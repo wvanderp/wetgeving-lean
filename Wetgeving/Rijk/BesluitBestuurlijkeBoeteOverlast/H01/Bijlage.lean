@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Besluit bestuurlijke boete overlast in de openbare ruimte, bijlage: de boetebedragen
 
-Bron: BWBR0024941, toestand 1 januari 2024 (`BWBR0024941_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0024941/2024-02-09>
+Bron: BWBR0024941, toestand 1 januari 2024 (`BWBR0024941_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0024941/2024-02-09>
 
 De omschrijvingen zijn de tekst van de bijlage. Bij een onderverdeeld voorschrift staat de aanhef voor
 elk onderdeel.

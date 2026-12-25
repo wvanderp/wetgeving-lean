@@ -1,6 +1,6 @@
 # Wet justitiële en strafvorderlijke gegevens
 
-BWBR0014194, toestand van 2023-11-01, [brontekst](https://wetten.overheid.nl/BWBR0014194/2024-02-09).
+BWBR0014194, toestand van 2026-09-01, [brontekst](https://wetten.overheid.nl/BWBR0014194/2026-09-01).
 
 ## Uitgewerkt
 

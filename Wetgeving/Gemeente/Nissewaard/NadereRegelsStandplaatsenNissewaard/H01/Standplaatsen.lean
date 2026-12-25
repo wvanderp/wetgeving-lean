@@ -160,9 +160,9 @@ def art1_duurToegestaan (g : Gebruik) : Bool :=
   | .seizoen _ => decide (g.duurMaanden ≤ 180 ∧ 2 ≤ g.dagenPerWeek)
   | .tijdelijk => decide (g.duurMaanden ≤ 12 ∧ 1 ≤ g.dagenTotaal ∧ g.dagenTotaal ≤ 24)
 
-/-- Op de peildatum loopt geen seizoen met vaste data. -/
-example : art1_lid3_inSeizoen none false peildatum .oliebollen = false ∧
-    art1_lid3_inSeizoen none false peildatum .kerstbomen = false := by decide
+/-- Op 9 februari 2024 loopt geen seizoen met vaste data. -/
+example : art1_lid3_inSeizoen none false ⟨2024, 2, 9⟩ .oliebollen = false ∧
+    art1_lid3_inSeizoen none false ⟨2024, 2, 9⟩ .kerstbomen = false := by decide
 
 /-! ## Art. 4: aanvraag -/
 

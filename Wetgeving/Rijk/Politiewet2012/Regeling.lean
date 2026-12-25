@@ -11,7 +11,7 @@ def regeling : Regelingsgegevens where
   naam := "Politiewet 2012"
   soort := .wet
   id := some "BWBR0031788"
-  toestand := some "2023-02-18"
-  bron := some "https://wetten.overheid.nl/BWBR0031788/2024-02-09"
+  toestand := some "2026-06-12"
+  bron := some "https://wetten.overheid.nl/BWBR0031788/2026-06-12"
 
 end Wetgeving.Politiewet2012

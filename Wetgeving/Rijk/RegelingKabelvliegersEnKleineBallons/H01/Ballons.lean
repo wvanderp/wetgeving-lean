@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetLuchtvaart.H01.Luchtvaartuig
 /-!
 # Regeling kabelvliegers en kleine ballons, art. 1, 1b, 3 en 4
 
-Bron: BWBR0007094, toestand 12 december 2014 (`BWBR0007094_2014-12-12_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0007094/2024-02-09>
+Bron: BWBR0007094, toestand 12 december 2014 (`BWBR0007094_2014-12-12_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0007094/2024-02-09>
 
 De regeling (op grond van het Besluit luchtverkeer 2014) stelt regels voor het oplaten van kleine
 vrije ballons, waaronder "sfeerballons". Zij is van belang voor de uitleg van APV 4:9b lid 3:

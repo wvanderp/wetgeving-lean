@@ -4,7 +4,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Burgerlijk Wetboek Boek 3, titel 11: rechtsvorderingen (art. 3:296–3:305)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de peildatum
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 De collectieve actie (art. 3:305a–3:305e) staat in `CollectieveActie.lean`, de verjaring in `Verjaring.lean`.

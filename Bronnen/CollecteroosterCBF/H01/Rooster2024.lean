@@ -82,8 +82,11 @@ theorem collectevrij_nietToegewezen (d : Datum) (i : String) (h : collectevrij d
     exact fun w hw _ => h w hw
   · exact absurd h (by simp)
 
-/-- Op de peildatum loopt de week van Hartekind; twee dagen later begint een vrije periode. -/
-example : toegewezen "Hartekind" peildatum = true ∧ collectevrij peildatum = some false ∧
+/-- Over de peildatum zegt dit rooster niets meer; daarvoor is het rooster van dat jaar nodig. -/
+theorem collectevrij_peildatum : collectevrij peildatum = none := by decide
+
+/-- Op 9 februari 2024 loopt de week van Hartekind; twee dagen later begint een vrije periode. -/
+example : toegewezen "Hartekind" ⟨2024, 2, 9⟩ = true ∧ collectevrij ⟨2024, 2, 9⟩ = some false ∧
     collectevrij ⟨2024, 2, 11⟩ = some true := by decide
 
 end Bronnen.CollecteroosterCBF

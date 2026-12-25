@@ -108,10 +108,11 @@ def geldtAlsNieuw (b : OudBesluit) : Bool := b.looptijd.geldtOp inwerkingtreding
 /-- Alle elf besluiten zijn overgegaan. -/
 theorem allesOvergegaan (b : OudBesluit) : geldtAlsNieuw b = true := by cases b <;> decide
 
-/-- Op de peildatum gelden er drie niet meer: de twee besluiten voor 2020 en het standplaatsenbesluit. -/
+/-- Op de peildatum gelden er vier niet meer: de twee besluiten voor 2020, het cameratoezicht tot en met 2025 en
+het standplaatsenbesluit. -/
 theorem nietMeerOpPeildatum :
     OudBesluit.alle.filter (fun b => !b.looptijd.geldtOp peildatum) =
-      [.sluitingstijden2020, .festiviteiten2020, .standplaatsen] := by decide
+      [.sluitingstijden2020, .cameratoezicht, .festiviteiten2020, .standplaatsen] := by decide
 
 /-- **Bevinding**: alleen bij het standplaatsenbesluit noemt APV 6:5 een ander lid dan het lid dat
 met de oude grondslag overeenkomt: 5:18 lid 2 (het aanvraagformulier) in plaats van lid 5. -/

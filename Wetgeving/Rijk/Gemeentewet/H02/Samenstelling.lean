@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Grondwet.H07.Decentraal
 /-!
 # Gemeentewet, hoofdstuk II: de leden van de raad (art. 7, 8, 10–16, 27)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 De onverenigbare betrekkingen van raadslid (art. 13), wethouder (art. 36b), burgemeester (art. 68) en rekenkamerlid (art. 81f en

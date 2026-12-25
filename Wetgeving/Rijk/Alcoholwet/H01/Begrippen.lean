@@ -3,7 +3,7 @@ import Basis.Verwijzing
 # Alcoholwet, art. 1: begrippen
 
 Bron: BWBR0002458, toestand 1 januari 2024 (`BWBR0002458_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0002458/2024-02-09>
 
 APV 2:34a neemt acht begrippen over: alcoholhoudende drank, horecabedrijf, horecalokaliteit,

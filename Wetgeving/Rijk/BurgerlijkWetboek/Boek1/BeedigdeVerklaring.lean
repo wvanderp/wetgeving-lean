@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 1, art. 1:45: beëdigde verklaring over de geboorte
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

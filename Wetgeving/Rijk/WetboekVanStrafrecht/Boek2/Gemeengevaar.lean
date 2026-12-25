@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel VII: gemeengevaarlijke misdrijven (art. 157–176c)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De bestanddelen van art. 157, 158, 161–161ter, 161sexies, 161septies, 162 en 163 staan in `GevaarEnVernieling`. Hier staan

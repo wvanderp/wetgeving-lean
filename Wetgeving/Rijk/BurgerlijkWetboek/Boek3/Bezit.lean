@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verkrijging
 /-!
 # Burgerlijk Wetboek Boek 3, titel 5: bezit en houderschap (art. 3:107–3:125)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 Bezit is een feit met rechtsgevolgen: het zegt niets over wie eigenaar is. De feiten (macht, bedoeling naar verkeersopvatting, goede trouw) zijn invoer; hier staat wat er uit volgt.
 Titel 6 (Bewind) bestaat alleen uit art. 3:126, "Gereserveerd".

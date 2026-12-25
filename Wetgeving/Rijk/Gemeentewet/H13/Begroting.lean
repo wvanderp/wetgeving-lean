@@ -5,7 +5,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Goedkeuring
 /-!
 # Gemeentewet, hoofdstuk XIII: de begroting en haar goedkeuring (art. 189–195, 203 en 205–211)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 Bedragen zijn in hele euro's.

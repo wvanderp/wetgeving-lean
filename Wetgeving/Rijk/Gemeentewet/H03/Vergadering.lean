@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Gemeentewet.H03.Wethouders
 /-!
 # Gemeentewet, hoofdstuk III: de vergadering van het college (art. 52–60)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 De onschendbaarheid (art. 57) en de besluitenlijst (art. 60 lid 3) staan in `H02/Vergadering.lean`.

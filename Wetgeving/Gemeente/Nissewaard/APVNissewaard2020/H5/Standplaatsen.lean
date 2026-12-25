@@ -37,7 +37,7 @@ def art5_17_standplaats (a : Verkoopactiviteit) : Bool :=
 @[artikel "5:17"]
 def art5_17_voorbeeldViskraam : Verkoopactiviteit :=
   { ambulanteHandel := true, ligging := .openbaarOpenLucht, vastePlaats := true
-    fysiekeMiddelen := true, dag := peildatum }
+    fysiekeMiddelen := true, dag := voorbeelddag }
 
 /-- Dezelfde kraam op het weekmarktterrein, op moment `t`. -/
 @[artikel "5:17"]
@@ -191,15 +191,15 @@ example :
     let plan : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Locatie :=
       { besluiten := [⟨.bestemmingsplan,
           [⟨"verzonnen", (· == "plein"), .functie fun a => a.gebruik == .ander⟩], 0⟩] }
-    art5_18_moetWeigeren { locatie := "plein", dag := peildatum.nr, plan := plan } = true ∧
-    art5_18_moetWeigeren { locatie := "elders", dag := peildatum.nr, plan := plan } = false := by
+    art5_18_moetWeigeren { locatie := "plein", dag := voorbeelddag.nr, plan := plan } = true ∧
+    art5_18_moetWeigeren { locatie := "elders", dag := voorbeelddag.nr, plan := plan } = false := by
   decide +kernel
 
 /-- Een maximum om bestaande winkels te beschermen (geen dwingende reden) is geen grond, een maximum
 voor de openbare orde wel, mits er geen lichter middel is. -/
 example :
     let f (r : Wetgeving.Dienstenrichtlijn.Reden) (lichter : Bool) : Art5_18_Feiten :=
-      { locatie := "plein", dag := peildatum.nr
+      { locatie := "plein", dag := voorbeelddag.nr
         beperking := some ⟨⟨true, false, true, none⟩, true, true, ⟨false, r, true, lichter⟩⟩ }
     art5_18_lid4b_grond (f .nietErkend false) = false ∧
     art5_18_lid4b_grond (f .openbareOrde false) = true ∧
@@ -241,9 +241,9 @@ def art5_18_voorbeeldAanvraag
 niet, terwijl 5:18 en 1:8 daar geen weigeringsgrond voor noemen. De nadere regels weigeren dus op
 een grond die de APV zelf niet kent. -/
 theorem art5_18_lid5_strenger_dan_apv :
-    art5_18_lid5_voldoet (art5_18_voorbeeldAanvraag (some .nicoDeRegtplein)) peildatum = true ∧
-    art5_18_lid5_voldoet (art5_18_voorbeeldAanvraag none) peildatum = false ∧
-    art5_18_moetWeigeren { locatie := "elders", dag := peildatum.nr } = false := by
+    art5_18_lid5_voldoet (art5_18_voorbeeldAanvraag (some .nicoDeRegtplein)) voorbeelddag = true ∧
+    art5_18_lid5_voldoet (art5_18_voorbeeldAanvraag none) voorbeelddag = false ∧
+    art5_18_moetWeigeren { locatie := "elders", dag := voorbeelddag.nr } = false := by
   decide +kernel
 
 /-! ## APV 5:19 Toestemming rechthebbende -/

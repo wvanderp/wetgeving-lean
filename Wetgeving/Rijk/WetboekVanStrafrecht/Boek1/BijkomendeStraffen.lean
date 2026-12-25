@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: bijkomende straffen (art. 28–36)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 -/
 

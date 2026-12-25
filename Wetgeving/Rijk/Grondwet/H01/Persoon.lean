@@ -7,7 +7,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Aanhouding
 /-!
 # Grondwet, art. 10 en 13–15: privacy, communicatiegeheim, eigendom en vrijheid
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 Lichaam (art. 11) en woning (art. 12) staan in `Grondrechten.lean`.

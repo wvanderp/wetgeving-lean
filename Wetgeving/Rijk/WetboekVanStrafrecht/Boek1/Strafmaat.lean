@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: strafmaxima en strafverhoging (art. 9, 10, 18 en 61)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Boek 2 en 3 leggen per artikel vast welke straf is bedreigd (`Strafbedreiging`). Hier staat wat daaruit volgt: het

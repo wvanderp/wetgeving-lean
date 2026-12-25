@@ -2,7 +2,7 @@
 
 CELEX:32024R1348, [brontekst](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX%3A32024R1348).
 
-Deze verordening is van 14 mei 2024 en geldt vanaf 12 juni 2026, dus ná de peildatum 9 februari 2024. Zij staat er alleen
+Deze verordening is van 14 mei 2024 en geldt vanaf 12 juni 2026, dus ná 9 februari 2024. Zij staat er alleen
 in omdat een uitspraak uit 2026 haar overgangsrecht nodig heeft.
 
 ## Uitgewerkt

@@ -5,7 +5,7 @@ import Basis.Tijd
 # Scheepvaartverkeerswet, hoofdstuk 1: begrippen en bevoegd gezag (art. 1 en 2)
 
 Bron: BWBR0004364, toestand 1 juli 2021 (`BWBR0004364_2021-07-01_0.xml` uit de BWB-repository),
-geldend tot 1 juli 2025 en dus op de peildatum 9 februari 2024.
+geldend tot 1 juli 2025 en dus op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0004364/2024-02-09>
 
 APV 5:24 lid 4 wijkt voor situaties waarin de Scheepvaartverkeerswet voorziet. Het

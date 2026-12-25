@@ -25,8 +25,10 @@ Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ande
 Van sommige wetten is dat één artikel. `lake exe wetgeving dekking` geeft per
 regeling het aantal artikelen, `lake exe wetgeving volgende` wat nog ontbreekt.
 
-De peildatum is 9 februari 2024; een uitspraak wordt getoetst aan het recht van haar eigen datum. Een regeling die toen al was vervallen, staat er in de versie waarnaar
-een andere regeling nog verwijst.
+Het gaat om het recht dat nu geldt. De regelingen zijn begonnen in de versie van 9 februari 2024 en worden stuk voor stuk
+bijgewerkt. [ACTUEEL.md](ACTUEEL.md) is de todolijst: welke regelingen zijn gewijzigd of vervallen en welke wetten nieuw zijn.
+`python3 -I tools/actualiteit.py --bijwerk` vergelijkt alles opnieuw met de officiële registers. Een vervallen regeling blijft staan,
+met `vervallen` in haar `Regeling.lean`. Een uitspraak wordt getoetst aan het recht van haar eigen datum.
 
 > **Geen juridisch advies.** De code is grotendeels met AI geschreven en niet door juristen
 > gecontroleerd. Lean controleert of de bewijzen kloppen, niet of een definitie de wet goed weergeeft.
@@ -78,7 +80,7 @@ Een nodige bepaling is **open** (staat niet in Lean), **beschikbaar** (staat er 
 vragende regel) of **gekoppeld** (de regel rekent ermee, of een stelling gaat over allebei).
 
 Je hebt alleen [elan](https://github.com/leanprover/elan) nodig; dat installeert de juiste Lean-versie.
-Het project gebruikt geen Mathlib. De twee scripts die officiële bronnen ophalen, vragen Python 3.
+Het project gebruikt geen Mathlib. De scripts die officiële bronnen ophalen, vragen Python 3.
 
 ## Indeling
 

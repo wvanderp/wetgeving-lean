@@ -235,7 +235,7 @@ theorem art5_3_zonder_besluit (s : Art5_3_Situatie) : art5_3_overtreding [] s = 
 example :
     let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["Hoofdweg"] }
     let s : Art5_3_Situatie := { stand := voorbeeldAutoOpStraat, locatie := "Hoofdweg"
-                                 dag := peildatum.nr, kennelijkVerkoopdoel := true }
+                                 dag := voorbeelddag.nr, kennelijkVerkoopdoel := true }
     art5_3_overtreding [b] s = true ∧
       art5_3_overtreding [b] { s with locatie := "Dorpsstraat" } = false := by decide +kernel
 
@@ -282,7 +282,7 @@ voertuigen niet meer op de weg mogen staan, terwijl 5:4 voor geen enkele periode
 theorem art5_4_verlopenKeuring :
     let auto : Wetgeving.BesluitVoertuigen.Voertuig := { eersteToelating := (⟨2015, 5, 1⟩ : Datum).nr }
     Wetgeving.BesluitVoertuigen.art11_magOpDeWegStaan auto (some (⟨2023, 11, 30⟩ : Datum).nr)
-      peildatum.nr = false ∧
+      voorbeelddag.nr = false ∧
     ∀ (l : DagenLezing) (p : Periode),
       art5_4_overtreding l { nietEenvoudigTeVerhelpenGebrek := false, periode := p } = false :=
   ⟨by decide +kernel, fun _ _ => by simp [art5_4_overtreding]⟩
@@ -670,7 +670,7 @@ def art5_8a_overtreding (s : Art5_8a_Situatie) : Bool :=
 chauffeur mag er niet in slapen. Een personenauto valt buiten 5:8a. -/
 example :
     let v : Stand := standOpStraat { rvv := Wetgeving.RVV1990.voorbeeldVrachtauto }
-    let s : Art5_8a_Situatie := ⟨v, .parkeerterreinMosterweg, peildatum.nr, true⟩
+    let s : Art5_8a_Situatie := ⟨v, .parkeerterreinMosterweg, voorbeelddag.nr, true⟩
     art5_8a_overtreding s = true ∧
     art5_8a_overtreding { s with stand := voorbeeldAutoOpStraat } = false ∧
     art5_8a_overtreding { s with dag := (⟨2016, 5, 2⟩ : Datum).nr } = false := by decide +kernel
@@ -805,7 +805,7 @@ def art5_12_lid2_overtreding (l : DagenLezing) (besluiten : List Aanwijzingsbesl
   s.fietsOfBromfiets && aangewezenOp besluiten s.locatie s.dag && langerDanDagen l 30 s.periode
 
 /-- APV 5:12: overtreding van lid 1 of lid 2. Er is geen ontheffing. De aanwijzingen voor lid 1 en
-lid 2 zijn aparte besluiten. Op de peildatum is geen van beide bekend; het eerste gevonden besluit
+lid 2 zijn aparte besluiten. Op 9 februari 2024 is geen van beide bekend; het eerste gevonden besluit
 (Gemeenteblad 2025, 474389) geldt pas vanaf 6 november 2025. -/
 @[artikel "5:12"]
 def art5_12_overtreding (l : DagenLezing) (besluitenLid1 besluitenLid2 : List Aanwijzingsbesluit)
@@ -818,7 +818,7 @@ example :
     let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["station"] }
     let s : Art5_12_Situatie :=
       { voertuig := { rvv := { wvw := { fiets := true } } }, locatie := "station"
-        dag := peildatum.nr
+        dag := voorbeelddag.nr
         onbeheerdBuitenStalling := false, periode := ⟨0, 30 * 1440, by decide⟩ }
     art5_12_lid2_overtreding .etmalen [b] s = false ∧
     art5_12_lid2_overtreding .kalenderdagen [b] s = true ∧

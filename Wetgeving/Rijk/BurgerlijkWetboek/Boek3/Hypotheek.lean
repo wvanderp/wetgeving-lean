@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vernietiging
 /-!
 # Burgerlijk Wetboek Boek 3, titel 9, afdeling 4: hypotheek (art. 3:260–3:275)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 `Hypotheekrecht.gaatVoor` bepaalt de rang uit de inschrijving (art. 3:21), de voorrang van de verkoper (art. 3:261) en rangwisseling (art. 3:262). `executie` verdeelt de opbrengst: kosten, hypotheken op volgorde tot hun maximum, de huurder wiens recht vervalt (art. 3:264 lid 7), en het overschot voor de eigenaar. Bedragen in centen.
 -/

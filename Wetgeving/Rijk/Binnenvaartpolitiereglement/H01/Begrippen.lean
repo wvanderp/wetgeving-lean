@@ -5,7 +5,7 @@ import Basis.Tijd
 # Binnenvaartpolitiereglement, art. 1.01: begrippen
 
 Bron: BWBR0003628, toestand 1 januari 2017 (`BWBR0003628_2017-01-01_0.xml` uit de
-BWB-repository), geldend van 1 januari 2017 tot en met 31 december 2024 en dus op de peildatum
+BWB-repository), geldend van 1 januari 2017 tot en met 31 december 2024 en dus op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0003628/2024-02-09>
 
 Art. 1.01 heeft vier groepen, in de bron met tussenkoppen A–D: *Typen schepen*, *Samenstellen*,

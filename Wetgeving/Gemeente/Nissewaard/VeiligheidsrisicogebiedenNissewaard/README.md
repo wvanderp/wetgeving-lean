@@ -10,4 +10,4 @@ CVDR693516, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR693516/1).
 ## Niet uitgewerkt
 
 - De officier van justitie past daarna de bevoegdheden van art. 50–52 van de [Wet wapens en munitie](../../../Rijk/WetWapensEnMunitie/README.md) toe; dat vraagt een eigen bevel per actie. Dat bevel is geen APV-norm.
-- Voor 16 maart 2024 tot en met 15 maart 2025 wijst een nieuw besluit dezelfde gebieden aan (Gemeenteblad 2024, 119329). Dat gold nog niet op de peildatum.
+- Voor 16 maart 2024 tot en met 15 maart 2025 wijst een nieuw besluit dezelfde gebieden aan (Gemeenteblad 2024, 119329). Dat gold nog niet op 9 februari 2024.

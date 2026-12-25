@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 /-!
 # Burgerlijk Wetboek Boek 3, titel 1, afdeling 1: begripsbepalingen (art. 3:1 en 3:4–3:15)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 `Goed` is het gedeelde begrip van Boek 3: een zaak of een vermogensrecht, waarbij een beperkt recht en een aandeel zelf weer op een
 goed rusten. Of iets een registergoed is, volgt daaruit (`Goed.registergoed`). Zaken en onroerend staan in `Zaken.lean`, de

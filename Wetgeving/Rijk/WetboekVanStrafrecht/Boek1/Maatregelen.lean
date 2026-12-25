@@ -12,7 +12,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IIA: maatregelen (art. 36b–38z)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Duur in dagen (`maand`, `jaar`), tenzij anders vermeld. Of de veiligheid een maatregel eist, is een oordeel en dus invoer.

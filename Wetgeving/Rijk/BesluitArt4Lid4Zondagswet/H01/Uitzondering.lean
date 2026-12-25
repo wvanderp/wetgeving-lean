@@ -3,7 +3,7 @@ import Basis.Verwijzing
 # Besluit van 27 november 1953 bij de Zondagswet, art. 1
 
 Bron: BWBR0002122, toestand 1 augustus 1989 (`BWBR0002122_1989-08-01_0.xml` uit de BWB-repository;
-de laatste toestand, ook geldend op de peildatum 9 februari 2024).
+de laatste toestand, ook geldend op 9 februari 2024).
 <https://wetten.overheid.nl/BWBR0002122/2024-02-09>
 
 Dit is de algemene maatregel van bestuur van art. 4 lid 4 Zondagswet. Art. 1 bepaalt wat "niet als

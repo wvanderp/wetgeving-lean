@@ -1,6 +1,6 @@
 # Reglement verkeersregels en verkeerstekens 1990
 
-BWBR0004825, toestand van 2023-07-01, [brontekst](https://wetten.overheid.nl/BWBR0004825/2024-02-09).
+BWBR0004825, toestand van 2026-07-01, [brontekst](https://wetten.overheid.nl/BWBR0004825/2026-07-01).
 
 ## Uitgewerkt
 

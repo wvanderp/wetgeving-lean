@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Grondwet.H04.Colleges
 /-!
 # Grondwet, hoofdstuk 5 § 1 (art. 81–89): wetten en andere voorschriften
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 De wetsprocedure is een automaat: `stap` zegt wat een handeling met een voorstel doet, en geeft `none` als de handeling in die

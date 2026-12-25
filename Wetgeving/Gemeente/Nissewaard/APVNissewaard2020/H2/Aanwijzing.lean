@@ -32,14 +32,14 @@ theorem aangewezenDoor_college (bs : List Aanwijzingsbesluit) (l : Locatie) (d :
 def voorbeeldAanwijzing : Aanwijzingsbesluit :=
   { orgaan := .burgemeester, looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["Raadhuislaan"] }
 
-/-- Het geldt op de peildatum voor de genoemde plaats, niet voor een andere plaats, niet eerder en
+/-- Het geldt op 9 februari 2024 voor de genoemde plaats, niet voor een andere plaats, niet eerder en
 niet als het college bevoegd is. -/
 example :
-    aangewezenDoor .burgemeester [voorbeeldAanwijzing] "Raadhuislaan" peildatum.nr = true ∧
-    aangewezenDoor .burgemeester [voorbeeldAanwijzing] "Elders" peildatum.nr = false ∧
+    aangewezenDoor .burgemeester [voorbeeldAanwijzing] "Raadhuislaan" voorbeelddag.nr = true ∧
+    aangewezenDoor .burgemeester [voorbeeldAanwijzing] "Elders" voorbeelddag.nr = false ∧
     aangewezenDoor .burgemeester [voorbeeldAanwijzing] "Raadhuislaan" (⟨2023, 12, 31⟩ : Datum).nr
       = false ∧
-    aangewezenDoor .college [voorbeeldAanwijzing] "Raadhuislaan" peildatum.nr = false := by
+    aangewezenDoor .college [voorbeeldAanwijzing] "Raadhuislaan" voorbeelddag.nr = false := by
   decide +kernel
 
 end Wetgeving.APVNissewaard2020.H2

@@ -75,8 +75,13 @@ kenbaar zijn. -/
 theorem besluit151c_rechtmatig (n k : Bool) : (besluit151c n k).rechtmatig = (n && k) := by
   cases n <;> cases k <;> decide
 
-/-- Op de peildatum zijn alle drie de gebieden aangewezen. -/
-theorem art1_peildatum (g : Gebied) : art1_aangewezen g peildatum = true := by
+/-- Op 9 februari 2024 waren alle drie de gebieden aangewezen. -/
+theorem art1_februari2024 (g : Gebied) : art1_aangewezen g ⟨2024, 2, 9⟩ = true := by
+  cases g <;> decide
+
+/-- Op de peildatum wijst dit besluit niets meer aan: ook de laatste dag van art. 2 is voorbij. -/
+theorem art1_peildatum (g : Gebied) :
+    art1_aangewezen g peildatum = false ∧ art2_laatsteDag.nr < peildatum.nr := by
   cases g <;> decide
 
 /-- Het metrostation Heemraadlaan is pas sinds 8 juni 2023 aangewezen. -/

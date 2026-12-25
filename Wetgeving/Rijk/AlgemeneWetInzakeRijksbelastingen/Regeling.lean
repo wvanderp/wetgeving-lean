@@ -11,7 +11,7 @@ def regeling : Regelingsgegevens where
   naam := "Algemene wet inzake rijksbelastingen"
   soort := .wet
   id := some "BWBR0002320"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0002320/2024-02-09"
+  toestand := some "2026-10-01"
+  bron := some "https://wetten.overheid.nl/BWBR0002320/2026-10-01"
 
 end Wetgeving.AlgemeneWetInzakeRijksbelastingen

@@ -1,6 +1,6 @@
 # Handelsregisterwet 2007
 
-BWBR0021777, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0021777/2024-02-09).
+BWBR0021777, toestand van 2025-07-16, [brontekst](https://wetten.overheid.nl/BWBR0021777/2025-07-16).
 
 ## Uitgewerkt
 

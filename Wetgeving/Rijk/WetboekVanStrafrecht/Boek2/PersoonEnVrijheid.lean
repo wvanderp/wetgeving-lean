@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XV–XVIII: verlating, belediging, geheimen en vrijheid (art. 255–286a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 263 en 264 staan niet (meer) in de tekst.

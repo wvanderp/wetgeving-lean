@@ -9,7 +9,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.ToegangHandelaar
 /-!
 # Wetboek van Strafrecht, Boek 3, titel I en II: algemene veiligheid en openbare orde (art. 424–442a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De bestanddelen van art. 424, 426bis, 427, 429, 431, 437, 437bis en 437ter staan in `Overtredingen`, omdat de APV ermee

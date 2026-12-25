@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
 /-!
 # Burgerlijk Wetboek Boek 1, titel 11: afstamming (art. 1:197–1:212)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 `Geboortesituatie.tweedeOuder` rekent uit wie door de geboorte zelf naast de geboortemoeder ouder wordt. Daarna volgen de wegen om dat
 ouderschap weg te nemen (ontkenning), te vestigen (erkenning, vaststelling) en een erkenning te vernietigen, elk met zijn termijn.

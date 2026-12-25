@@ -5,8 +5,8 @@ import Basis.Looptijd
 /-!
 # Wet politiegegevens, art. 8 en 14: de dagelijkse politietaak en de bewaartermijnen
 
-Bron: BWBR0022463, toestand 1 november 2023 (`BWBR0022463_2023-11-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0022463/2024-02-09>
+Bron: BWBR0022463, toestand 1 november 2023 (`BWBR0022463_2023-11-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0022463/2024-02-09>
 
 Art. 8 lid 1–4 en 6 en art. 14 lid 1. Art. 151c lid 9 Gemeentewet wijkt van art. 8 af voor
 camerabeelden.

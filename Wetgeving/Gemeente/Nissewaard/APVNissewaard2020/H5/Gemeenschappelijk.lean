@@ -151,7 +151,7 @@ theorem tussenCyclisch_gewoon {van tot : Nat} (h : van ≤ tot) (t : Nat) :
 
 Veel verboden van hoofdstuk 5 gelden alleen op, of juist niet op, "door het college aangewezen"
 plaatsen. Waar het besluit van Nissewaard bekend is, gebruikt het artikel dat besluit zelf
-(5:8 lid 2 en 5:8a). Voor de andere is op de peildatum geen besluit gevonden. Het artikel vraagt
+(5:8 lid 2 en 5:8a). Voor de andere is op de voorbeelddag geen besluit gevonden. Het artikel vraagt
 dan de besluiten als invoer: `[]` betekent dat er geen besluit is.
 -/
 

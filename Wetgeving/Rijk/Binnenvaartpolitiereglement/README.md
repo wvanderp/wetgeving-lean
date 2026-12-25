@@ -4,7 +4,7 @@ BWBR0003628, toestand van 2017-01-01, [brontekst](https://wetten.overheid.nl/BWB
 
 ## Uitgewerkt
 
-- Bron: BWB-toestand 2017-01-01_0 (geldend van 1 januari 2017 tot en met 31 december 2024), dus geldend op de peildatum 9 februari 2024. Alle hoofdstukken en bijlagen zijn uitgewerkt. De tekeningen van de bijlagen (lichten, seinen, verkeerstekens) zijn als datastructuren gemodelleerd; de patronen van bijlage 6 volgen de CEVNI-lezing van de afbeeldingen.
+- Bron: BWB-toestand 2017-01-01_0 (geldend van 1 januari 2017 tot en met 31 december 2024), dus geldend op 9 februari 2024. Alle hoofdstukken en bijlagen zijn uitgewerkt. De tekeningen van de bijlagen (lichten, seinen, verkeerstekens) zijn als datastructuren gemodelleerd; de patronen van bijlage 6 volgen de CEVNI-lezing van de afbeeldingen.
 - Hoofdstuk 1 `H01/Begrippen.lean`: art. 1.01 onderdelen A–D (schepen, samenstellen, lichten en seinen, overige begrippen). `H01/AlgemeneBepalingen.lean`: art. 1.02–1.24 (verantwoordelijkheid, goed zeemanschap, minimumleeftijd, bescheiden, meldplichten, bijzondere transporten, evenementen).
 - Hoofdstuk 2 `H02/Kentekens.lean`: art. 2.01–2.02 en bijlage 1 (kenletters landen).
 - Hoofdstuk 3 `H03/Tekens.lean` (art. 3.01–3.19, bijlagen 2–3) en `H03/StilliggendEnBijzonder.lean` (art. 3.20–3.38).

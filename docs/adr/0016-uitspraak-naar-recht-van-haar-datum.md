@@ -1,7 +1,7 @@
 # 0016. Een uitspraak wordt getoetst aan het recht van haar eigen datum
 
-- **Status:** geldt; de regel over later recht hangt aan [0014](0014-vaste-peildatum-2024.md) en moet opnieuw worden bekeken door
-  [0023](0023-het-recht-dat-nu-geldt.md)
+- **Status:** geldt; de regel over later recht is door [0023](0023-het-recht-dat-nu-geldt.md) omgedraaid: nu krijgt juist het oude
+  recht een eigen bestand
 - **Datum:** 23 en 24 december 2026
 - **Wie:** agent
 
@@ -22,4 +22,4 @@ was de regeling voor te laat beslissen na februari 2024 veranderd.
 - Oude en nieuwe regels staan naast elkaar en zijn te vergelijken.
 - De README van elke uitspraak zegt of de artikelen toen hetzelfde luidden.
 - Volgt de repo straks het recht van nu, dan draait het probleem om: juist het oude recht moet dan bewaard blijven voor
-  oudere uitspraken. Daar is nog geen regel voor.
+  oudere uitspraken. Dat is geregeld in [0023](0023-het-recht-dat-nu-geldt.md).

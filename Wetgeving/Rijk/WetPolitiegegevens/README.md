@@ -1,6 +1,6 @@
 # Wet politiegegevens
 
-BWBR0022463, toestand van 2023-11-01, [brontekst](https://wetten.overheid.nl/BWBR0022463/2024-02-09).
+BWBR0022463, toestand van 2026-09-01, [brontekst](https://wetten.overheid.nl/BWBR0022463/2026-09-01).
 
 ## Uitgewerkt
 

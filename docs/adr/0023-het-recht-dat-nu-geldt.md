@@ -1,8 +1,8 @@
 # 0023. Het project volgt het recht dat nu geldt
 
-- **Status:** geldt; de uitwerking is nog bezig
+- **Status:** geldt
 - **Datum:** 25 december 2026
-- **Wie:** beheerder
+- **Wie:** beheerder; de uitwerking is van een agent
 - **Vervangt:** [0014](0014-vaste-peildatum-2024.md)
 
 ## Context
@@ -15,6 +15,17 @@ beheerder wil dat de repo gaat over de wetten die nu gelden.
 De peildatum is voortaan vandaag. Een script vergelijkt de repo met de officiële registers. Het markeert vervallen wetten, en zet
 nieuwe wetten en wetswijzigingen op een todolijst.
 
+## Uitwerking
+
+- `tools/actualiteit.py` vergelijkt per regeling de gelezen versie met het Basiswettenbestand, CVDR of EUR-Lex en schrijft
+  [ACTUEEL.md](../../ACTUEEL.md). Met `--bijwerk` neemt het een nieuwe versie zelf over als geen artikel waarover een regel gaat, anders
+  luidt.
+- `toestand` in `Regeling.lean` is de versie die is nagekeken, `vervallen` de eerste dag waarop de regeling niet meer gold.
+- Een vervallen regeling blijft staan met die markering, want oude gevallen en verwijzingen steunen erop.
+- Verandert een regel waar een uitspraak nog op steunt, dan blijft de oude versie in een eigen bestand met het jaar in de naam.
+- `peildatum` in Lean is een vaste datum die iemand verzet. Zou zij vanzelf meelopen, dan kon een bewijs zonder wijziging breken.
+  Voorbeelden rekenen met `voorbeelddag` en schuiven dus niet mee.
+
 ## Gevolgen
 
 - De overgang gaat per regeling. Tot een regeling is bijgewerkt, staat daar nog de tekst van de oude peildatum.
@@ -23,11 +34,4 @@ nieuwe wetten en wetswijzigingen op een todolijst.
 - Het recht blijft veranderen, dus bijwerken is vast werk geworden.
 - Een script vindt wat er is gewijzigd. De nieuwe tekst lezen en de regel aanpassen blijft gewoon werk
   ([0013](0013-officiele-bron.md)).
-
-## Nog open
-
-- Wat gebeurt er met oud recht waar een uitspraak nog op steunt ([0016](0016-uitspraak-naar-recht-van-haar-datum.md))?
-- Blijft een vervallen wet staan met een markering, ook als niets haar meer nodig heeft
-  ([0008](0008-geen-lege-regelingen.md))?
-
-Op het moment van schrijven stond het script nog niet op `main`. Vul deze ADR aan als de werkwijze vastligt.
+- Het Basiswettenbestand toont een nieuwe versie pas rond de ingangsdatum. Wat eraan komt, vindt het script daar niet.

@@ -104,22 +104,22 @@ theorem art6_2_externe_boa (b) (a : Option Aanwijzing) (v : ArtId) (op : Datum) 
 /-- Politie is toezichthouder; de rijksrecherche hoort niet tot de Nationale Politie en is het
 niet. -/
 example :
-    art6_2_toezichthouder { functie := .politie (.politie .politietaak) } ⟨2, 1, .geen⟩ peildatum =
+    art6_2_toezichthouder { functie := .politie (.politie .politietaak) } ⟨2, 1, .geen⟩ voorbeelddag =
       true ∧
     art6_2_toezichthouder { functie := .politie (.rijksrecherche .politietaak) } ⟨2, 1, .geen⟩
-      peildatum = false := by decide
+      voorbeelddag = false := by decide
 
 /-- Een ROBT-medewerker is toezichthouder sinds 2 maart 2023; een boa van Staatsbosbeheer alleen in de
 gebieden van Staatsbosbeheer. -/
 example :
-    art6_2_toezichthouder { aanwijzing := some (.bekend .medewerkerROBT) } ⟨2, 1, .geen⟩ peildatum =
+    art6_2_toezichthouder { aanwijzing := some (.bekend .medewerkerROBT) } ⟨2, 1, .geen⟩ voorbeelddag =
       true ∧
     art6_2_toezichthouder { aanwijzing := some (.bekend .medewerkerROBT) } ⟨2, 1, .geen⟩
       ⟨2023, 3, 1⟩ = false ∧
     art6_2_toezichthouder { aanwijzing := some (.bekend .boaStaatsbosbeheer true) } ⟨5, 33, .geen⟩
-      peildatum = true ∧
+      voorbeelddag = true ∧
     art6_2_toezichthouder { aanwijzing := some (.bekend .boaStaatsbosbeheer false) } ⟨5, 33, .geen⟩
-      peildatum = false := by decide
+      voorbeelddag = false := by decide
 
 /-! ## APV 6:3 Binnentreden woningen -/
 
@@ -187,7 +187,7 @@ theorem art6_3_ander_belang (s : Art6_3_Situatie) (h : ∀ b, s.voorschriftStrek
 @[artikel "6:3"]
 def art6_3_voorbeeld : Art6_3_Situatie where
   persoon := { functie := .politie (.politie .politietaak) }
-  dag := peildatum.nr
+  dag := voorbeelddag.nr
   voorschrift := ⟨2, 16, .geen⟩
   voorschriftStrektTot := (· == .veiligheid)
 
@@ -240,7 +240,7 @@ theorem art6_3_machtigingNietGenoeg (s : Art6_3_Situatie) (b)
 of 's nachts zonder uitdrukkelijke bepaling, niet. -/
 example :
     let m : Wetgeving.AlgemeneWetOpHetBinnentreden.Machtiging :=
-      { gever := .burgemeester, gegevenOp := peildatum.nr - 1, woningen := [7] }
+      { gever := .burgemeester, gegevenOp := voorbeelddag.nr - 1, woningen := [7] }
     let b : Wetgeving.AlgemeneWetOpHetBinnentreden.Binnentreding :=
       { woning := 7, dag := 0, minuut := hm 14 0, doel := .overig, bevoegdheid := false,
         machtiging := some m }
@@ -461,10 +461,10 @@ theorem art6_5_lid9_verkeerdLid :
     OudBesluit.nieuw .standplaatsen = ⟨5, 18, "", some 5⟩ ∧
     bepalingGeldt (OudBesluit.nieuw .standplaatsen) = true := by decide +kernel
 
-/-- Van de besluiten in leden 2–9 gelden er drie niet meer op de peildatum. -/
+/-- Van de besluiten in leden 2–9 gelden er vier niet meer op de peildatum. -/
 theorem art6_5_opPeildatum :
     (art6_5_toedelingen.filter (fun t => !t.besluit.looptijd.geldtOp peildatum)).map (·.lid) =
-      [3, 7, 9] := by decide +kernel
+      [3, 6, 7, 9] := by decide +kernel
 
 /-! ## APV 6:7 Citeertitel -/
 

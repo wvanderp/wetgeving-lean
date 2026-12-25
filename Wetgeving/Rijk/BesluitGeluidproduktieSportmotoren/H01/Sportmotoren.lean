@@ -6,7 +6,7 @@ import Wetgeving.Rijk.RegelingGeluidproduktieSportmotoren.H01.Grenswaarden
 # Besluit geluidproduktie sportmotoren (art. 1–5)
 
 Bron: BWBR0007578, toestand 1 januari 2024 (`BWBR0007578_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0007578/2024-02-09>
 
 APV 5:32 lid 3 laat het verbod op crosswedstrijden en -ritten wijken voor situaties waarin dit

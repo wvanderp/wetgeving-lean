@@ -110,13 +110,13 @@ def art2_76_officierBevoegd (g : Option VeiligheidsrisicogebiedenNissewaard.Gebi
   let b := VeiligheidsrisicogebiedenNissewaard.besluit151b striktNoodzakelijk
   g.isSome && art2_76_kanAanwijzen b && b.officierBevoegdOp d
 
-/-- Op de peildatum mag er in de vier gebieden preventief worden gefouilleerd, daarbuiten niet. Na 15 maart
+/-- Op 9 februari 2024 mag er in de vier gebieden preventief worden gefouilleerd, daarbuiten niet. Na 15 maart
 2024 geldt dit besluit niet meer. -/
 example :
-    art2_76_veiligheidsrisicogebied (some .a) peildatum.nr = true ∧
-    art2_76_veiligheidsrisicogebied none peildatum.nr = false ∧
-    art2_76_officierBevoegd (some .a) peildatum.nr true = true ∧
-    art2_76_officierBevoegd (some .a) peildatum.nr false = false ∧
+    art2_76_veiligheidsrisicogebied (some .a) voorbeelddag.nr = true ∧
+    art2_76_veiligheidsrisicogebied none voorbeelddag.nr = false ∧
+    art2_76_officierBevoegd (some .a) voorbeelddag.nr true = true ∧
+    art2_76_officierBevoegd (some .a) voorbeelddag.nr false = false ∧
     art2_76_officierBevoegd (some .a) (⟨2024, 3, 16⟩ : Datum).nr true = false := by
   decide +kernel
 
@@ -170,11 +170,11 @@ example :
     art2_77_kanPlaatsen .geenAanwijzing { b with noodzakelijk := false } [plein] = false := by
   decide +kernel
 
-/-- Op de peildatum is het metrostation Heemraadlaan een cameragebied; op 7 juni 2023 nog niet. -/
+/-- Op 9 februari 2024 is het metrostation Heemraadlaan een cameragebied; op 7 juni 2023 nog niet. -/
 example :
-    art2_77_cameragebied (some .metrostationHeemraadlaan) peildatum.nr = true ∧
+    art2_77_cameragebied (some .metrostationHeemraadlaan) voorbeelddag.nr = true ∧
     art2_77_cameragebied (some .metrostationHeemraadlaan) (⟨2023, 6, 7⟩ : Datum).nr = false ∧
-    art2_77_cameragebied none peildatum.nr = false := by
+    art2_77_cameragebied none voorbeelddag.nr = false := by
   decide +kernel
 
 /-! ## 2:78 Gebiedsontzeggingen -/
@@ -246,7 +246,7 @@ theorem art2_78_lid2_eerderBevel (bs : List Art2_78_Belang) (a : Art2_78_Aanleid
 aanleiding. Bij herhaling binnen zes maanden kan zes weken, daarna niet meer. -/
 example :
     let plas (toilet : Bool) := Art2_78_Aanleiding.apv (.art4_8 H1.voorbeeldPlantsoen true toilet)
-    let t : Moment := .op peildatum 23 0
+    let t : Moment := .op voorbeelddag 23 0
     let kort : Art2_78_Bevel := ⟨t, false, 72 * 60⟩
     let lang (m : Moment) : Art2_78_Bevel := ⟨m, true, 42 * 1440⟩
     let t1 : Moment := .op ⟨2024, 8, 9⟩ 23 0
@@ -280,7 +280,7 @@ example :
     let plas := Ordeovertreding.art4_8 H1.voorbeeldPlantsoen true false
     let ijs := Ordeovertreding.art2_23 .letterlijk { gedraging := .baken, oudeVerordeningVoorziet := false }
     let b : GebiedsontzeggingNissewaard.Bevel :=
-      { dag := peildatum.nr, minuut := klok 23 0, duur := 24 * 60 }
+      { dag := voorbeelddag.nr, minuut := klok 23 0, duur := 24 * 60 }
     art2_78_namensBurgemeester plas false b = true ∧
     art2_78_namensBurgemeester ijs false b = false ∧
     art2_78_namensBurgemeester plas false { b with dag := b.dag - 1 } = false := by
@@ -311,7 +311,7 @@ def art2_78_overtreding (b : Art2_78_Bevel) (plaats : H1.Plaats) (inAangewezenDe
 /-- Met een bevel van 72 uur mag hij zaterdag niet in het gebied komen, dinsdag weer wel, en met ontheffing
 voor zaterdagmiddag ook dan. -/
 example :
-    let b : Art2_78_Bevel := ⟨.op peildatum 23 0, false, 72 * 60⟩
+    let b : Art2_78_Bevel := ⟨.op voorbeelddag 23 0, false, 72 * 60⟩
     let p := H1.voorbeeldPlantsoen
     let za : Moment := .op ⟨2024, 2, 10⟩ 14 0
     art2_78_overtreding b p true za = true ∧
@@ -389,8 +389,8 @@ theorem art2_79_lid3_hoogstens28 (s : Art2_79_Situatie) (d : AanpakWoonoverlastN
 def art2_79_lid5_nageleefd (op : Datum) : Bool :=
   AanpakWoonoverlastNissewaard.par10_looptijd.geldtOp op
 
-/-- Op de peildatum is aan lid 5 voldaan; voor 10 april 2018 waren er geen beleidsregels. -/
-example : art2_79_lid5_nageleefd peildatum = true ∧ art2_79_lid5_nageleefd ⟨2018, 4, 9⟩ = false := by
+/-- Op 9 februari 2024 is aan lid 5 voldaan; voor 10 april 2018 waren er geen beleidsregels. -/
+example : art2_79_lid5_nageleefd voorbeelddag = true ∧ art2_79_lid5_nageleefd ⟨2018, 4, 9⟩ = false := by
   decide
 
 /-- Aanhoudende geluidsoverlast na een waarschuwing: de burgemeester kan een last onder dwangsom opleggen,
@@ -406,7 +406,7 @@ example :
         begunstigingstermijn := some 7, dwangsom := some .perOvertreding, bedrag := 500,
         maximum := some 5000 }
     let bd : Awb.Last := { dw with soort := .bestuursdwang }
-    let verbod : Gemeentewet.Art151d_Verbod := { opgelegd := peildatum, geboren := ⟨1980, 5, 1⟩ }
+    let verbod : Gemeentewet.Art151d_Verbod := { opgelegd := voorbeelddag, geboren := ⟨1980, 5, 1⟩ }
     art2_79_kanLastOpleggen s d dw = true ∧
     art2_79_kanLastOpleggen s d bd (some verbod) = true ∧
     art2_79_kanLastOpleggen s d bd (some { verbod with dagen := 30, verlengdWegensErnstigeVrees := true }) = false ∧

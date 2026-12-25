@@ -47,7 +47,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 - Koppelpunt `FiscaleStrafbeschikking.onherroepelijkOp`, via [Sv](../../../Rijk/WetboekVanStrafvordering/README.md).
 - Gekoppeld: APV 3:7 lid 2 b (`APVNissewaard2020.H3.Transactiegrond.bestaat` gebruikt `art76_onderdelenOp`) en 3:17 lid 2 c (`APVNissewaard2020.H3.art3_17_Stuk.bewaringNageleefd` gebruikt `art52_lid4_nageleefd`).
-- APV 3:7 lid 2 b → de tekst noemt art. 76 lid 3 a. Vergelijk de historische transactiegrondslag met art. 76 leden 1–3 op de peildatum (fiscale strafbeschikking); volg de wijziging via Wet OM-afdoening. 3:17 lid 2 c → art. 52 als mogelijke bewaarplicht voor fiscale administratie, per gegevenssoort vast te stellen.
+- APV 3:7 lid 2 b → de tekst noemt art. 76 lid 3 a. Vergelijk de historische transactiegrondslag met art. 76 leden 1–3 op 9 februari 2024 (fiscale strafbeschikking); volg de wijziging via Wet OM-afdoening. 3:17 lid 2 c → art. 52 als mogelijke bewaarplicht voor fiscale administratie, per gegevenssoort vast te stellen.
 
 ## Algemene wet op het binnentreden
 
@@ -256,7 +256,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 - APV 2:74b lid 3 → art. 2, ambtenaar van politie (`APVNissewaard2020.H2.art2_74b_lid3_bevelPlicht`).
 - APV 3:20 → art. 2–3 (politieambtenaar en taak). Het verwijderingsbevel zelf volgt uit APV 3:20; de toezichthouders volgen uit APV 6:2 en eventuele aanwijzingsbesluiten. Gekoppeld in `APVNissewaard2020.H3.art3_20_magVerwijderingsbevelGeven`.
 - 5:13 lid 4 h en 5:33 lid 3 a → art. 2–3 (politieambtenaar, taak). Volg de bevoegdheid voor de concrete aanwijzing en de aanwijzingen op basis van APV 6:2.
-- 6:2 lid 1 → art. 2–3 en de bepalingen over organisatie, aanstelling en taak voor de kwalificatie ‘functionarissen van de Nationale Politie’. 6:3 → relevante bevoegdheden per politiële taak. Vergelijk de oude verwijzing naar art. 2 Politiewet in de toelichting met de wet op de peildatum.
+- 6:2 lid 1 → art. 2–3 en de bepalingen over organisatie, aanstelling en taak voor de kwalificatie ‘functionarissen van de Nationale Politie’. 6:3 → relevante bevoegdheden per politiële taak. Vergelijk de oude verwijzing naar art. 2 Politiewet in de toelichting met de wet op 9 februari 2024.
 
 ## Reglement verkeersregels en verkeerstekens 1990
 
@@ -537,7 +537,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 | 4:13 lid 3, 5:34 lid 5 | `art3_37_art3_50_aangewezen` | `H03/Grondwaterbescherming.lean` |
 | 2:23 lid 2 | `art15_1_voorzietIjs` | `H15/Overgang.lean` |
 - APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4 → afdeling 3.8 (wegen: `art3_178_vergunningplicht`, `art3_179_meldingsplicht`) en 3.7 (vaarwegen: `art3_166_vergunningplicht`).
-- 2:23 lid 2 noemt de "Omgevingsverordening Zuid-Holland". Die is ingetrokken (art. 15.1 lid 1). Bevinding: letterlijk gelezen is de verwijzing op de peildatum leeg (`art15_1_letterlijk_leeg`). De opvolger bevat geen ijsregels en geldt alleen op provinciale vaarwegen.
+- 2:23 lid 2 noemt de "Omgevingsverordening Zuid-Holland". Die is ingetrokken (art. 15.1 lid 1). Bevinding: letterlijk gelezen is de verwijzing op 9 februari 2024 leeg (`art15_1_letterlijk_leeg`). De opvolger bevat geen ijsregels en geldt alleen op provinciale vaarwegen.
 - APV 4:6 lid 3 → afdeling 3.2: stiltegebiedactiviteiten (`art3_16_vergunningplicht`), vrijstellingen (`art3_17_vrijgesteld`) en zorgplicht. Buiten stiltegebieden voorziet de verordening niet in geluid (`art3_14_buiten_stiltegebied`).
 - Interpretatiekeuze bij 4:6: een activiteit die art. 3.17 vrijstelt, is ook "voorzien". Anders zou de APV verbieden wat de provincie uitdrukkelijk toelaat.
 - APV 4:13 lid 3 → in grondwaterbeschermingsgebieden: opslag van schadelijke stoffen, mest en afval (art. 3.37, 3.44 en 3.50). Voor opslag in het beperkingengebied van een provinciale weg of vaarweg gelden de koppelpunten hierboven.

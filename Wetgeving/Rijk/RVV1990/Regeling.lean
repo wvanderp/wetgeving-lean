@@ -10,7 +10,7 @@ def regeling : Regelingsgegevens where
   naam := "Reglement verkeersregels en verkeerstekens 1990"
   soort := .amvb
   id := some "BWBR0004825"
-  toestand := some "2023-07-01"
-  bron := some "https://wetten.overheid.nl/BWBR0004825/2024-02-09"
+  toestand := some "2026-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0004825/2026-07-01"
 
 end Wetgeving.RVV1990

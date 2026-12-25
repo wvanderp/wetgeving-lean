@@ -405,7 +405,7 @@ theorem art2_9_zonder_aanwijzing (lz : Art2_9_Lezing) (p : H1.Plaats) (l : H5.Lo
 lezing, tenzij met ontheffing. In de letterlijke lezing moet de aanwijzing alle vier belangen dienen. -/
 example :
     let a (lz : Art2_9_Lezing) (b : Art2_9_Belangen) := art2_9_verboden lz [⟨voorbeeldAanwijzing, b⟩]
-      H1.voorbeeldPlantsoen "Raadhuislaan" peildatum.nr .straatartiest
+      H1.voorbeeldPlantsoen "Raadhuislaan" voorbeelddag.nr .straatartiest
     a .ruim ⟨true, false, false, false⟩ false ∧ ¬ a .ruim ⟨true, false, false, false⟩ true ∧
     ¬ a .letterlijk ⟨true, false, false, false⟩ false ∧ a .letterlijk ⟨true, true, true, true⟩ false := by
   simp only [art2_9_verboden, overtreding]; decide +kernel

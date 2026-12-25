@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
 /-!
 # Burgerlijk Wetboek Boek 1, titel 5, afdeling 1: wie met wie mag trouwen (art. 1:30–1:42)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 `Huwelijksvoornemen.beletselen` geeft alle beletselen die op een dag bestaan. Stuiting, voltrekking en nietigverklaring rekenen daarmee verder.
 -/

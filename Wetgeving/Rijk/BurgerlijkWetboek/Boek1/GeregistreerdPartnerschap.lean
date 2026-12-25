@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Nietigverklaring
 /-!
 # Burgerlijk Wetboek Boek 1, titel 5A: het geregistreerd partnerschap (art. 1:80a–1:80g)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 Veel regels gelden "van overeenkomstige toepassing". `art1_80_vanToepassing` zegt welke; zo is te zien waar het partnerschap van het huwelijk afwijkt.
 -/

@@ -4,7 +4,7 @@ import Basis.Kalender
 /-!
 # Grondwet, hoofdstuk 3 § 2 (art. 65–72): hoe de Staten-Generaal werken
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 Art. 67 bepaalt wanneer een kamer iets heeft besloten. Andere artikelen eisen meer: "ten minste twee derden van het aantal

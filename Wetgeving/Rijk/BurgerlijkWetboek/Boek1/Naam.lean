@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
 /-!
 # Burgerlijk Wetboek Boek 1, titel 2: het recht op de naam (art. 1:4–1:8)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 De naam van de partner gebruiken (art. 1:9) staat in `Boek1/Naamgebruik.lean`. De naamskeuze is die van na 1 januari 2024: ouders
 kunnen ook beide namen geven.

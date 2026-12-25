@@ -9,7 +9,7 @@ Op 9 februari 2024 is voor Nissewaard geen geldende regeling gevonden. Wel gevon
 * Aanwijzingsbesluit en nadere regels opladen elektrische auto's, Gemeenteblad 2016, 15569:
   vervallen op 1 januari 2018 (art. 3 lid 1). Hieronder uitgewerkt.
 * Nadere regels van 13 mei 2025, Gemeenteblad 2025, 215105, en van 28 oktober 2025,
-  CVDR746286/1: gelden pas na de peildatum.
+  CVDR746286/1: gelden pas na de onderzoeksdatum.
 -/
 
 namespace Wetgeving.NadereRegelsOpenbarePlaats
@@ -21,7 +21,7 @@ def lid5_nadereRegels : Vindstatus := .pasLater "Gemeenteblad 2025, 215105" ⟨2
 /-- APV 2:10 lid 4 onder g: aangewezen voorwerpen. Alleen het laadsnoerbesluit is gevonden. -/
 def lid4g_aanwijzing : Vindstatus := .vervallen "Gemeenteblad 2016, 15569" ⟨2017, 12, 31⟩
 
-/-- Voor geen van beide is een besluit bekend dat op de peildatum geldt. `nadereRegels` en
+/-- Voor geen van beide is een besluit bekend dat op de onderzoeksdatum geldt. `nadereRegels` en
 `aanwijzingen` in `Wetgeving.APVNissewaard2020.H2.Art2_10_Situatie` zijn daarom invoer. -/
 theorem geenRegelsBekend : lid5_nadereRegels.bekend = false ∧ lid4g_aanwijzing.bekend = false ∧
     lid5_nadereRegels.klopt = true ∧ lid4g_aanwijzing.klopt = true := by decide

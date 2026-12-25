@@ -103,12 +103,12 @@ theorem art2_57_hulphond_identificatie (b : List Aanwijzingsbesluit) (s : Hondsi
     art2_57_overtreding b s = art2_57_lid1c_verboden s := by
   cases h : s.hulphond <;> simp_all [art2_57_overtreding]
 
-/-- Een hond met halsband, los op straat in Heenvliet, op de peildatum. -/
+/-- Een hond met halsband, los op straat in Heenvliet, op 9 februari 2024. -/
 def voorbeeldHond : Hondsituatie :=
   { plaats :=
       { openVoorPubliek := true, ligging := ⟨some (.kern .heenvliet)⟩
         wegvak := { onderdeel := some .wegOfPad, openVoorOpenbaarVerkeer := true } }
-    locatie := "straat", kaart := none, dag := peildatum.nr, identificatie := true }
+    locatie := "straat", kaart := none, dag := voorbeelddag.nr, identificatie := true }
 
 /-- Los op straat is verboden, aan de lijn niet, en los in het gele gebied van Heenvliet ook niet.
 Voor het besluit gold (3 maart 2016) hielp het gele gebied niet. -/
@@ -272,7 +272,7 @@ def art2_59_overtreding (s : Art2_59_Situatie) : Bool :=
 /-- Een hond met een aanlijngebod, kort aangelijnd en gechipt, maar zonder muilkorf. -/
 def voorbeeldAanlijngebod : Art2_59_Situatie :=
   { gebod := { aanlijngebod := true, looptijd := ⟨⟨2024, 1, 1⟩, none⟩ }
-    plaats := voorbeeldHond.plaats, dag := peildatum.nr, lijnlengte := some 150, chip := true }
+    plaats := voorbeeldHond.plaats, dag := voorbeelddag.nr, lijnlengte := some 150, chip := true }
 
 /-- **Bevinding.** Bij alleen een aanlijngebod eist lid 3 toch een muilkorf. -/
 theorem art2_59_aanlijngebod_eist_muilkorf :
@@ -379,14 +379,14 @@ def voorbeeldDierenbesluit : Dierenbesluit :=
 en buiten de aangewezen plaats niemand. -/
 example :
     let kan := art2_60_lid2_kanOntheffen [voorbeeldDierenbesluit] .college (some .huur)
-    kan BurgerlijkWetboek.voorbeeldWoning "centrum" peildatum.nr = true ∧
-    kan BurgerlijkWetboek.voorbeeldKraam "centrum" peildatum.nr = false ∧
-    kan BurgerlijkWetboek.voorbeeldWoning "elders" peildatum.nr = false := by decide +kernel
+    kan BurgerlijkWetboek.voorbeeldWoning "centrum" voorbeelddag.nr = true ∧
+    kan BurgerlijkWetboek.voorbeeldKraam "centrum" voorbeelddag.nr = false ∧
+    kan BurgerlijkWetboek.voorbeeldWoning "elders" voorbeelddag.nr = false := by decide +kernel
 
 /-- Tien duiven mag, elf niet. Een ontheffing voor het aantal dekt het voeren niet. -/
 example :
     let b := voorbeeldDierenbesluit
-    let s : Art2_60_Situatie := { locatie := "centrum", dag := peildatum.nr, dier := "duif" }
+    let s : Art2_60_Situatie := { locatie := "centrum", dag := voorbeelddag.nr, dier := "duif" }
     art2_60_overtreding [b] { s with aantal := 10 } = false ∧
     art2_60_overtreding [b] { s with aantal := 11 } = true ∧
     art2_60_overtreding [b] { s with aantal := 11, ontheffing := [.c] } = false ∧

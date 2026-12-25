@@ -57,7 +57,7 @@ Open normen en feiten zijn invoer: of een onderscheid gerechtvaardigd is, wat ee
 - **Algemene bepaling** ("De Grondwet waarborgt de grondrechten en de democratische rechtsstaat"): heeft geen artikelnummer en geeft geen zelfstandig toetsbare norm.
 - **Art. 50** ("De Staten-Generaal vertegenwoordigen het gehele Nederlandse volk"): een beginsel zonder voorwaarde of gevolg. De uitwerking staat in art. 51 en verder.
 - **Add. art. IV**: wijzigt het Statuut en hoort daar thuis.
-- **Vervallen** op de peildatum: art. 101, 102 en 108, en de add. art. I–III, VI–VIII, X–XVIII en XX–XXX.
+- **Vervallen** op 9 februari 2024: art. 101, 102 en 108, en de add. art. I–III, VI–VIII, X–XVIII en XX–XXX.
 
 ## Niet uitgewerkt
 

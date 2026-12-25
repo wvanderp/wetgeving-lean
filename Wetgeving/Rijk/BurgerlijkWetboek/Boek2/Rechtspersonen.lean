@@ -2,8 +2,8 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 2: vereniging, stichting en statuten
 
-Bron: BWBR0003045, toestand 1 januari 2024 (`BWBR0003045_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0003045/2024-02-09>
+Bron: BWBR0003045, toestand 1 januari 2024 (`BWBR0003045_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0003045/2024-02-09>
 
 Nodig voor APV 5:13 lid 3 onder c: "in de gemeente Nissewaard gevestigde verenigingen en
 stichtingen, die krachtens statuten en activiteiten een doel nastreven dat van algemeen belang

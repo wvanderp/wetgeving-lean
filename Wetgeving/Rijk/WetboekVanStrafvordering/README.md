@@ -4,7 +4,7 @@ BWBR0001903, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
-Dit is het wetboek van 1921 zoals het op de peildatum 9 februari 2024 gold, niet het nieuwe Wetboek van Strafvordering.
+Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe Wetboek van Strafvordering.
 
 ## Indeling
 
@@ -127,7 +127,7 @@ Dit is het wetboek van 1921 zoals het op de peildatum 9 februari 2024 gold, niet
 ## Wat zonder regel bleef
 
 - **Art. 11** is vervallen. Het nummer staat nog in `bron/artikelen.txt`.
-- **Art. 258a en 6:2:15** waren op de peildatum nog niet in werking; de officiële tekst geeft er geen inhoud voor.
+- **Art. 258a en 6:2:15** waren op 9 februari 2024 nog niet in werking; de officiële tekst geeft er geen inhoud voor.
 - **"(Gereserveerd)"** in `bron/artikelen.txt` is titel 6 van Boek 5, die leeg is.
 - Andere vervallen artikelen staan niet in `bron/artikelen.txt`. Ook titel I van Boek 3 en titel IIC en XI van Boek 4 zijn leeg.
 - De inhoud van algemene maatregelen van bestuur waarnaar het wetboek verwijst. Of daaraan is voldaan, is invoer. `lake exe wetgeving nodig WetboekVanStrafvordering`

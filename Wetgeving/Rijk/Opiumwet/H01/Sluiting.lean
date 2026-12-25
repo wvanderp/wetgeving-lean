@@ -6,8 +6,8 @@ import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 /-!
 # Opiumwet, art. 13b: last onder bestuursdwang bij drugs in een pand
 
-Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
+Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
 
 De APV gebruikt art. 13b op twee manieren:
 * 2:30 lid 2: "situaties waarin artikel 13b van de Opiumwet voorziet": de bevoegdheid bestaat

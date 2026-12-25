@@ -4,8 +4,8 @@ import Wetgeving.Rijk.RegelingWapensEnMunitie.H01.Aanwijzing
 /-!
 # Wet wapens en munitie, § 1: art. 1–3, wapens en hun categorieën
 
-Bron: BWBR0008804, toestand 1 januari 2024 (`BWBR0008804_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0008804/2024-02-09>
+Bron: BWBR0008804, toestand 1 januari 2024 (`BWBR0008804_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0008804/2024-02-09>
 
 De wet heeft paragrafen; `H01` is § 1, `H06` § 6 (met de verboden van § 3, 5 en 7).
 

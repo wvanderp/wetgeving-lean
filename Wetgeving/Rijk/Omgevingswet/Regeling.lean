@@ -15,7 +15,7 @@ def regeling : Regelingsgegevens where
   naam := "Omgevingswet"
   soort := .wet
   id := some "BWBR0037885"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0037885/2024-02-09"
+  toestand := some "2026-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0037885/2026-07-01"
 
 end Wetgeving.Omgevingswet

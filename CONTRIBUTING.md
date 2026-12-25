@@ -14,7 +14,7 @@ Hier staat hoe je meewerkt. Waarom het zo gaat, en wanneer je een nieuwe keuze v
    ```
 
    De mapnaam is de sleutel van de regeling. Zij is uniek en begint met een hoofdletter.
-3. Lees het artikel in de officiële tekst, in de versie van de peildatum (9 februari 2024).
+3. Lees het artikel in de officiële tekst, in de versie die nu geldt.
 4. Verwijst het artikel naar een andere regeling? Schrijf die verwijzing eerst op met `vereist` en koppel
    haar zodra de andere bepaling er is.
 5. Zet de regels in `H<hoofdstuk>/<Onderwerp>.lean` en werk de importlijsten bij: `lake exe wetgeving sync`.
@@ -33,6 +33,28 @@ Hier staat hoe je meewerkt. Waarom het zo gaat, en wanneer je een nieuwe keuze v
 
 Een artikel is pas af als zijn regels meedoen: een andere regel gebruikt ze, of een benoemde stelling zegt er iets
 over. [AGENTS.md](AGENTS.md) zegt wat daarvoor nodig is; dat geldt ook voor mensen.
+
+## Een regeling bijwerken
+
+De wet verandert; [ACTUEEL.md](ACTUEEL.md) zegt wat er te doen is. Bewerk dat bestand niet zelf, het script schrijft het:
+
+```sh
+python3 -I tools/actualiteit.py --bijwerk
+```
+
+Zijn de artikelen waarover wij regels hebben niet veranderd, dan neemt het script de nieuwe versie zelf over. Zo niet:
+
+1. Vergelijk de oude en de nieuwe tekst van elk genoemd artikel en pas de regels aan. Bewijzen die dan mislukken, wijzen de rest aan.
+2. Rekent een uitspraak of het overgangsrecht nog met de oude regel, bewaar haar dan in een eigen bestand met het jaar in de naam.
+3. Haal de nieuwe artikelnummers op: `python3 -I tools/bron_bwb.py --datum <vandaag> <Sleutel>`.
+4. Zet pas daarna `toestand` (rijk) of `bron` (gemeente, EU) in `Regeling.lean` op de nieuwe versie. Dat betekent: alles is nagekeken.
+
+Een vervallen regeling krijgt van het script `vervallen := some "…"` en blijft staan. Kijk of een geldende regeling er nog op steunt en
+of er een opvolger is; die staat vaak onder "Nieuwe wetten".
+
+In Lean staan drie datums in `Basis/Looptijd.lean`. `peildatum` is nu: zet haar af en toe op vandaag, en een bewijs over een verlopen
+besluit mislukt vanzelf. `voorbeelddag` is de vaste dag voor voorbeelden. `onderzoeksdatum` is de dag waarvoor naar uitvoeringsbesluiten
+bij de APV is gezocht. Staat in een oudere tekst "de peildatum" zonder meer, dan is dat 9 februari 2024.
 
 ## Afspraken voor de code
 

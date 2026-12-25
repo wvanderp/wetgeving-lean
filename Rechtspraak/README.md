@@ -27,9 +27,9 @@ wet komt en wat van de rechter.
 6. Neem geen namen van partijen over, ook niet als de media die noemen.
 
 Een uitspraak past het recht toe van haar eigen datum. Controleer of de gebruikte artikelen toen hetzelfde
-luidden als op de peildatum van dit project, en schrijf dat in de README.
+luidden als in de versie die wij hebben (`toestand` in `Regeling.lean`), en schrijf dat in de README.
 
-Is de wet na de peildatum gewijzigd, pas de regels van de peildatum dan niet aan. Zet het latere recht in een eigen bestand
+De regeling zelf volgt het recht dat nu geldt. Gold voor de zaak een andere versie, zet die dan in een eigen bestand
 bij de regeling, met het jaar in de naam en de versie als invoer (voorbeeld: `Vreemdelingenwet2000/H07/NietTijdig2026.lean`).
-Bestond een artikel op de peildatum nog niet, zet het dan met een `+` in `bron/artikelen.txt`. Kijk ook naar het
+Staat een artikel niet in de versie die wij hebben, zet het dan met een `+` in `bron/artikelen.txt`. Kijk ook naar het
 overgangsrecht: dat bepaalt welke versie voor de zaak geldt.

@@ -119,10 +119,10 @@ def art2_38_overtreding (s : Art2_38_Sluiting) (g : Art2_38_Gedraging) (t : Mome
 bezoekers toelaten, daarna niet, na afloop weer wel. -/
 example :
     let s : Art2_38_Sluiting :=
-      { aangebracht := some (.op peildatum 12 0), einde := some (.op ⟨2024, 3, 9⟩ 12 0) }
-    art2_38_overtreding s (.bezoekersToelaten true) (.op peildatum 11 45) = false ∧
-    art2_38_overtreding s (.bezoekersToelaten true) (.op peildatum 12 0) = true ∧
-    art2_38_overtreding s (.bezoekersToelaten false) (.op peildatum 12 0) = false ∧
+      { aangebracht := some (.op voorbeelddag 12 0), einde := some (.op ⟨2024, 3, 9⟩ 12 0) }
+    art2_38_overtreding s (.bezoekersToelaten true) (.op voorbeelddag 11 45) = false ∧
+    art2_38_overtreding s (.bezoekersToelaten true) (.op voorbeelddag 12 0) = true ∧
+    art2_38_overtreding s (.bezoekersToelaten false) (.op voorbeelddag 12 0) = false ∧
     art2_38_overtreding s (.bezoekersToelaten true) (.op ⟨2024, 3, 9⟩ 12 0) = false := by
   decide +kernel
 
@@ -134,7 +134,7 @@ def art2_38_lid6_kanOpheffen (s : Art2_38_Sluiting) (aanvraagBelanghebbende vold
   aanvraagBelanghebbende && voldoendeGaranties && (s.einde.isNone || nieuweFeitenGevenAanleiding)
 
 example :
-    let s : Art2_38_Sluiting := { aangebracht := some (.op peildatum 12 0) }
+    let s : Art2_38_Sluiting := { aangebracht := some (.op voorbeelddag 12 0) }
     art2_38_lid6_kanOpheffen s true true false = true ∧
     art2_38_lid6_kanOpheffen { s with einde := some (.op ⟨2024, 3, 9⟩ 12 0) } true true false = false := by
   decide
@@ -280,7 +280,7 @@ example :
     let b : Art2_38a_Aanwijzing :=
       { besluit := voorbeeldAanwijzing, bereik := .gebouwOfGebied (some ["kapper"]), onderDruk := false,
         ernstigeVrees := true }
-    let d := peildatum.nr
+    let d := voorbeelddag.nr
     art2_38a_lid3_verboden [b] k false d = true ∧
     art2_38a_lid3_verboden [b] k true d = false ∧
     art2_38a_lid3_verboden [b] { k with activiteit := "bakker" } false d = false ∧
@@ -325,8 +325,8 @@ example :
         regels := [{ bron := "voorbeeld", geldtOp := (· == 1)
                      werking := .functie fun a => a.gebruik == .ander }] }] }
     let a : OmgevingsplanNissewaard.Activiteit := { gebruik := .bedrijf, feiten := { plaats := .bouwwerk } }
-    art2_38a_lid5_moetWeigeren d peildatum 1 a = true ∧
-    art2_38a_lid5_moetWeigeren d peildatum 2 a = false := by
+    art2_38a_lid5_moetWeigeren d voorbeelddag 1 a = true ∧
+    art2_38a_lid5_moetWeigeren d voorbeelddag 2 a = false := by
   decide +kernel
 
 /-- De aanvraag van APV 2:38a leden 6 en 7. -/
@@ -367,7 +367,7 @@ example :
     let b : Art2_38a_Betrokkene := { naam := "B", geeftLeiding := true }
     let a : Art2_38a_Aanvraag :=
       { aanvrager := e, activiteiten := ["kapper"], personen := [("A", true)], adres := some "Markt 1",
-        handelsregisternummer := some 11, datum := peildatum }
+        handelsregisternummer := some 11, datum := voorbeelddag }
     art2_38a_lid6_volledig r [e] a = true ∧
     art2_38a_lid6_volledig r [e] { a with adres := some "Markt 2" } = false ∧
     art2_38a_lid6_volledig r [e] { a with handelsregisternummer := some 99 } = false ∧
@@ -492,7 +492,7 @@ example :
     let s : Art2_38a_Situatie :=
       { activiteit := k, vergunning := some { activiteiten := ["kapper"], beheerders := ["A"], verleend := 0 },
         betrokkenen := [(e, true)], aanwezigen := ["A"] }
-    let d := peildatum.nr
+    let d := voorbeelddag.nr
     art2_38a_lid9_kanSluiten [b] s d = false ∧
     art2_38a_lid9_kanSluiten [b] { s with aanwezigen := ["B"] } d = true ∧
     art2_38a_lid9_kanSluiten [b] { s with betrokkenen := [({ e with slechtLevensgedrag := true }, true)] } d
@@ -528,7 +528,7 @@ def art2_38a_lid11_vervallen (v : Art2_38a_Vergunning) (g : Art2_38a_Gebruik) (n
 gebruikt. Bij gebruik op 1 maart 2024 vervalt zij na 1 maart 2025, behalve bij overmacht. -/
 example :
     let v : Art2_38a_Vergunning :=
-      { activiteiten := ["kapper"], beheerders := [], verleend := peildatum.nr - 60, onherroepelijk := some peildatum.nr }
+      { activiteiten := ["kapper"], beheerders := [], verleend := voorbeelddag.nr - 60, onherroepelijk := some voorbeelddag.nr }
     let g : Art2_38a_Gebruik := { gebruiktOp := [(⟨2024, 3, 1⟩ : Datum).nr] }
     art2_38a_lid11_vervallen v {} (⟨2024, 8, 9⟩ : Datum).nr = false ∧
     art2_38a_lid11_vervallen v {} (⟨2024, 8, 10⟩ : Datum).nr = true ∧

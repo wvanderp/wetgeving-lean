@@ -85,4 +85,4 @@ Open normen en feiten zijn invoer: of iets nodig is voor de openbare orde, of ee
 
 ## Zonder regel
 
-Geen enkel geldend artikel. Art. 139 en 142 zijn op de peildatum vervallen, maar staan er in de tekst van 2020 omdat de bekendmaking van de APV daaraan is getoetst.
+Geen enkel geldend artikel. Art. 139 en 142 zijn op 9 februari 2024 vervallen, maar staan er in de tekst van 2020 omdat de bekendmaking van de APV daaraan is getoetst.

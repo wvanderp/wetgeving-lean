@@ -59,7 +59,7 @@ uitspraakdatum. 23 december is daarin een publicatiedatum. Wij houden 24 decembe
 
 ## Recht op de datum van de uitspraak
 
-De wet is na de peildatum van dit project (9 februari 2024) veranderd. Daarom staat het latere recht apart en is de versie
+De wet is na 9 februari 2024 veranderd. Daarom staat het latere recht apart en is de versie
 invoer; de regels van 2024 zijn niet aangepast.
 
 - Art. 71b en 71c Vw 2000 bestonden in 2024 niet. Zij staan in `Vreemdelingenwet2000/H07/NietTijdig2026.lean`, met de versies

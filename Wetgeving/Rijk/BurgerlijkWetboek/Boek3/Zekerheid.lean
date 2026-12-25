@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
 /-!
 # Burgerlijk Wetboek Boek 3, titel 9, afdeling 1: pand en hypotheek samen (art. 3:227–3:235)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 Pand en hypotheek zijn hetzelfde soort recht op een ander soort goed: `zekerheidsrecht` kiest op grond van art. 3:10. Een art. 3:232 bestaat niet. Pand staat verder in `Pand.lean`, hypotheek in `Hypotheek.lean`.
 -/

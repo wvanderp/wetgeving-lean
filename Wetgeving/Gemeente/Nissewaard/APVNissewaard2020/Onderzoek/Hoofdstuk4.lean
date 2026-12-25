@@ -21,7 +21,7 @@ def grondslagen : List Grondslagonderzoek := [
   ⟨"4:13", [1, 2], "plaatsen en nadere regels voor opslag", .nietGevonden⟩,
   ⟨"4:19", [1, 2], "kampeerplaatsen", .pasLater "CVDR750300/1" ⟨2025, 12, 19⟩⟩]
 
-/-- Voor geen enkele van deze grondslagen is op de peildatum een geldend besluit bekend. -/
+/-- Voor geen enkele van deze grondslagen is op de onderzoeksdatum een geldend besluit bekend. -/
 theorem nietsBekend : metBesluit grondslagen = [] := by decide
 
 theorem grondslagen_kloppen : grondslagen.all (·.status.klopt) = true := by decide
@@ -32,7 +32,9 @@ besluit dat op die dag geldt? De eerste bekende aanwijzing geldt vanaf 19 decemb
 def art4_19_aangewezen (inBesluitCVDR750300 : Bool) (op : Datum) : Bool :=
   inBesluitCVDR750300 && (Looptijd.mk ⟨2025, 12, 19⟩ none).geldtOp op
 
-theorem art4_19_nietOpPeildatum (b : Bool) : art4_19_aangewezen b peildatum = false := by
+/-- Bij het onderzoek gold de aanwijzing nog niet, op de peildatum wel: dan beslist de plaats. -/
+theorem art4_19_sindsOnderzoek (b : Bool) :
+    art4_19_aangewezen b onderzoeksdatum = false ∧ art4_19_aangewezen b peildatum = b := by
   cases b <;> decide
 
 end Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4

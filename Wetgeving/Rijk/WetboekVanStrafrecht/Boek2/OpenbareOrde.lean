@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
 /-!
 # Wetboek van Strafrecht, Boek 2, titel V: openbare orde (art. 131–152)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 147 en 147a zijn vervallen, evenals titel VI (tweegevecht).

@@ -10,7 +10,7 @@ import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 # Zondagswet, art. 1–6 en 7 lid 4: gelijkgestelde dagen en de verboden
 
 Bron: BWBR0002120, toestand 1 april 1994 (`BWBR0002120_1994-04-01_0.xml` uit de
-BWB-repository; de laatste toestand, ook geldend op de peildatum 9 februari 2024).
+BWB-repository; de laatste toestand, ook geldend op 9 februari 2024).
 <https://wetten.overheid.nl/BWBR0002120/2024-02-09>
 
 De wet heeft geen hoofdstukken; de artikelen zijn doorlopend genummerd. Alles staat in `H01`:

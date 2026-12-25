@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVereisten
 /-!
 # Burgerlijk Wetboek Boek 1, titel 8: huwelijkse voorwaarden en verrekenbedingen (art. 1:114–1:143)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 Art. 1:131 (wie eigenaar is als niemand het kan bewijzen) staat bij art. 1:94 lid 8 in `Boek1/Gemeenschap.lean`. Afdeling 3 (giften bij huwelijkse voorwaarden) bestaat alleen uit vervallen artikelen.
 -/

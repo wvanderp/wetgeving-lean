@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel I–IV: staat, Koning, bevriende staten en staatsrechten (art. 92–130b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 111–113, 118 en 119 zijn vervallen. "Aanslag" is het begrip van art. 79 (`art79_aanslag`), "samenspanning" dat van

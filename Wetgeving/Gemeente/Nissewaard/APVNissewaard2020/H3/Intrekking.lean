@@ -266,7 +266,7 @@ def art3_8a_lid1_magSluiten (vs : Vergunningenregister) (u : Uitoefening) (nu : 
 /-- De vergunninghouder mag niet worden gesloten. Iemand anders op hetzelfde adres, of een bedrijf zonder
 enige vergunning, wel. Een escortbedrijf heeft geen inrichting om te sluiten. -/
 example :
-    let nu := peildatum.nr
+    let nu := voorbeelddag.nr
     let vs : Vergunningenregister := [(voorbeeldVergunning, none, none)]
     let u : Uitoefening := ⟨1, voorbeeldVertoning, 0, some 0⟩
     let mag (vs : Vergunningenregister) (u : Uitoefening) :=
@@ -384,14 +384,14 @@ example :
 buiten een inrichting op straat wordt bediend en raamprostitutie tellen; een bezoeker na de sluiting en een
 klant in de vergunde inrichting niet. Een nadere regel telt alleen binnen haar looptijd. -/
 example :
-    let d (f : art3_9_Feiten) := art3_9_lid2_d [] f peildatum.nr
+    let d (f : art3_9_Feiten) := art3_9_lid2_d [] f voorbeelddag.nr
     let bezoek : Moment := .inPeilweek .maandag 20 0
     let gesloten (tot : Nat) := d { basisFeiten with
       toegelaten := [{ op := bezoek, geboren := ⟨1990, 1, 1⟩ }]
       sluiting := some ⟨.algeheel, bezoek.tijdstip - 60, some tot⟩ }
     let klant (g : art3_21_Gedraging) := d { basisFeiten with klanten := [g] }
     let regel (van : Datum) := art3_9_lid2_d
-      [{ looptijd := ⟨van, none⟩, nageleefd := fun _ => false }] basisFeiten peildatum.nr
+      [{ looptijd := ⟨van, none⟩, nageleefd := fun _ => false }] basisFeiten voorbeelddag.nr
     d basisFeiten = false ∧
     gesloten (bezoek.tijdstip + 60) = true ∧ gesloten bezoek.tijdstip = false ∧
     klant { gebruiktDiensten := true, plaats := H1.voorbeeldPlantsoen, opOfAanPlaats := true } =

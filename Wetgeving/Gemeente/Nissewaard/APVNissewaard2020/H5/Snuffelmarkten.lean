@@ -76,7 +76,7 @@ example :
     let kapper : Marktruimte := ⟨⟨true, true, false⟩, true, true⟩
     let markt := marktZonderVermaak art5_22_voorbeeldSporthal
     let zonder (a : H2.Art2_24_Activiteit) (r : Marktruimte) :=
-      art5_23_overtreding peildatum a r true false
+      art5_23_overtreding voorbeelddag a r true false
     zonder markt art5_23_voorbeeldRuimte = true ∧
     zonder { markt with mede := some .braderie } art5_23_voorbeeldRuimte = false ∧
     zonder markt winkel = false ∧ zonder markt kapper = true := by decide +kernel
@@ -88,8 +88,8 @@ def voorbeeldPlan (perceel : Locatie) : Wetgeving.OmgevingsplanNissewaard.Lokaal
         [⟨"verzonnen", (· == perceel), .functie fun a => a.gebruik == .ander⟩], 0⟩] }
 
 /-- Op dat perceel moet de burgemeester weigeren, op een ander niet. -/
-example : art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") peildatum.nr "sporthal" = true ∧
-    art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") peildatum.nr "elders" = false := by
+example : art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") voorbeelddag.nr "sporthal" = true ∧
+    art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") voorbeelddag.nr "elders" = false := by
   decide +kernel
 
 end Wetgeving.APVNissewaard2020.H5

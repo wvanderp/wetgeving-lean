@@ -173,7 +173,7 @@ def art2_24_isEvenement_lid1Voor (op : Datum)
 een schaaktoernooi om een prijs niet; vermaak in een café met passende vergunning is geen evenement,
 op het terras wel; een betoging is geen evenement. -/
 example :
-    let ev := art2_24_isEvenement peildatum
+    let ev := art2_24_isEvenement voorbeelddag
     let cafe : Art2_24_InInrichting := ⟨{ soort := .cafe }, true, true⟩
     ev {} = true ∧
     ev { kansspel := some ⟨true, true, false, true, true, false⟩ } = false ∧
@@ -197,12 +197,12 @@ aangewezen: kooivechten sinds 25 februari 2023, boksen niet. -/
 example :
     let gala (v : VechtsportNissewaard.Vechtsport) : Art2_24_Activiteit :=
       { sportwedstrijd := true, mede := some (.vechtsport v) }
-    art2_24_isEvenement peildatum { mede := some (.optocht voorbeeldStraat) } = true ∧
-    art2_24_isEvenement peildatum
+    art2_24_isEvenement voorbeelddag { mede := some (.optocht voorbeeldStraat) } = true ∧
+    art2_24_isEvenement voorbeelddag
       { mede := some (.optocht voorbeeldStraat), manifestatie := some .betoging } = false ∧
-    art2_24_isEvenement peildatum (gala .cageFight) = true ∧
+    art2_24_isEvenement voorbeelddag (gala .cageFight) = true ∧
     art2_24_isEvenement ⟨2023, 2, 24⟩ (gala .cageFight) = false ∧
-    art2_24_isEvenement peildatum (gala (.andere "boksen")) = false := by
+    art2_24_isEvenement voorbeelddag (gala (.andere "boksen")) = false := by
   decide +kernel
 
 /-- APV 2:24 leden 3 en 4: de risicoklasse berust op activiteit, publiek en ruimte,
@@ -221,8 +221,8 @@ lezingen geven een verschillend antwoord. Wij kiezen "lid 2 gaat voor" (`art2_24
 theorem art2_24_lid1g_botst_met_lid2d :
     let a : Art2_24_Activiteit :=
       { sportwedstrijd := true, mede := some (.feestMuziekOfWedstrijd voorbeeldStraat false) }
-    art2_24_isEvenement peildatum a = true ∧
-      art2_24_isEvenement_lid1Voor peildatum a = false := by
+    art2_24_isEvenement voorbeelddag a = true ∧
+      art2_24_isEvenement_lid1Voor voorbeelddag a = false := by
   decide +kernel
 
 /-- Zonder botsing tussen lid 1 en lid 2 zijn de twee lezingen gelijk. -/
@@ -288,10 +288,10 @@ theorem art2_24_lid1c_consistent (op : Datum)
 zonder wanden, dan is het geen snuffelmarkt en wel een evenement. Een braderie blijft een evenement. -/
 example :
     let hal := H5.art5_22_voorbeeldSporthal
-    art2_24_isEvenement peildatum { markt := some hal } = false ∧
-    art2_24_isEvenement peildatum { markt := some { hal with
+    art2_24_isEvenement voorbeelddag { markt := some hal } = false ∧
+    art2_24_isEvenement voorbeelddag { markt := some { hal with
       bouwsel := { H1.voorbeeldSchuur with ruimte := ⟨true, true, false⟩ } } } = true ∧
-    art2_24_isEvenement peildatum { markt := some hal, mede := some .braderie } = true := by
+    art2_24_isEvenement voorbeelddag { markt := some hal, mede := some .braderie } = true := by
   decide +kernel
 
 /-! ## APV 2:25 Evenementen -/

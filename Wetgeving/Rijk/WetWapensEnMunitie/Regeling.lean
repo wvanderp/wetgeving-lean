@@ -11,7 +11,7 @@ def regeling : Regelingsgegevens where
   naam := "Wet wapens en munitie"
   soort := .wet
   id := some "BWBR0008804"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0008804/2024-02-09"
+  toestand := some "2026-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0008804/2026-07-01"
 
 end Wetgeving.WetWapensEnMunitie

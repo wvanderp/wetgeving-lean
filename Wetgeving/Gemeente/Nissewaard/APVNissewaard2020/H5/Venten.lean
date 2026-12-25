@@ -74,7 +74,7 @@ publiek toegankelijk is (een webwinkel) wel, als het ambulante handel is. -/
 example :
     let a (r : Wetgeving.Winkeltijdenwet.Ruimte) : Verkoopactiviteit :=
       { ambulanteHandel := true, ligging := .aanHuis, vastePlaats := false
-        fysiekeMiddelen := false, dag := peildatum, bezorging := some { herkomst := r } }
+        fysiekeMiddelen := false, dag := voorbeelddag, bezorging := some { herkomst := r } }
     art5_14_venten (a ⟨true, true, true⟩) = false ∧
       art5_14_venten (a ⟨false, true, true⟩) = true := by decide
 

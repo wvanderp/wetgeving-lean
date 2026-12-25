@@ -33,8 +33,11 @@ structure Regelingsgegevens where
   id : Option String := none
   /-- Verdere identificaties, als één map meer documenten beslaat (de boeken van het BW). -/
   overigeIds : List String := []
-  /-- Eerste dag van de gebruikte toestand in het Basiswettenbestand. -/
+  /-- Eerste dag van de gebruikte toestand in het Basiswettenbestand. Beslaat de map meer documenten, dan
+  een dag waarop van elk de gebruikte versie gold. -/
   toestand : Option String := none
+  /-- Eerste dag waarop de regeling niet meer gold. `tools/actualiteit.py` vult dit in. -/
+  vervallen : Option String := none
   /-- Brondocument in de gebruikte versie. -/
   bron : Option String := none
   deriving Repr, Inhabited

@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Regeling domeinlijsten buitengewoon opsporingsambtenaar, art. 1 en 2 en Domein I (Openbare ruimte)
 
-Bron: BWBR0041447, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0041447, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0041447/2024-02-09>
 
 De bijlage somt per domein de voorschriften op waarvan de boa overtredingen opspoort. Alleen Domein I is

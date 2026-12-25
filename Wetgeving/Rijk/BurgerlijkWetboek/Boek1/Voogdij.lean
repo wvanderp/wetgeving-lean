@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
 /-!
 # Burgerlijk Wetboek Boek 1, titel 14: voogdij (art. 1:280–1:336a)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 Het begin en einde van voogdij krachtens een beschikking rekent `gezagsingang` in `OuderlijkGezag.lean` uit; de gronden voor beëindiging (art. 1:327) staan in
 `CurateleEnGezag.lean`. Het bewind van de voogd staat in `VoogdijBewind.lean`.

@@ -25,7 +25,7 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 ## Algemene wet inzake rijksbelastingen
 
-- APV 3:7 lid 2 b verwijst naar art. 76 lid 3 onder a. Dat onderdeel bestaat op de peildatum niet (`art76_lid3_geenOnderdeelA`): lid 3 gaat over het horen bij een geldboete boven € 2.000. Een fiscale strafbeschikking telt wel mee via 3:7 lid 1 i. De oude tekst, met de transactie in lid 3 onder a, gold tot 1 juli 2011 en blijft gelden voor voorwaarden van vóór die dag (`art76_onderdelenOp`).
+- APV 3:7 lid 2 b verwijst naar art. 76 lid 3 onder a. Dat onderdeel bestaat op 9 februari 2024 niet (`art76_lid3_geenOnderdeelA`): lid 3 gaat over het horen bij een geldboete boven € 2.000. Een fiscale strafbeschikking telt wel mee via 3:7 lid 1 i. De oude tekst, met de transactie in lid 3 onder a, gold tot 1 juli 2011 en blijft gelden voor voorwaarden van vóór die dag (`art76_onderdelenOp`).
 
 ## Arbeidsomstandighedenwet
 
@@ -70,7 +70,7 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 ## Gemeentewet
 
-- art. 160 lid 1 heeft op de peildatum geen onderdeel h (`art160_lid1_geenOnderdeelH`). APV 5:14 lid 2 b, 5:17 lid 2 a en 5:22 lid 2 a verwijzen er toch naar; bedoeld is onderdeel g (jaarmarkten en marktdagen), zoals APV 2:24 lid 1 c.
+- art. 160 lid 1 heeft op 9 februari 2024 geen onderdeel h (`art160_lid1_geenOnderdeelH`). APV 5:14 lid 2 b, 5:17 lid 2 a en 5:22 lid 2 a verwijzen er toch naar; bedoeld is onderdeel g (jaarmarkten en marktdagen), zoals APV 2:24 lid 1 c.
 - APV 2:77 lid 2 geeft de burgemeester de camerabevoegdheid voor "andere voor een ieder toegankelijke plaatsen" in het algemeen. Art. 151c lid 1 en 7 vragen "bij verordening aan te wijzen plaatsen". Een plaats die niet bij verordening is aangewezen, valt in het model onder `Art151c_Plaats.andere` (`art151c_gebouwNietAangewezen`). Of 2:77 lid 2 als aanwijzing van de hele categorie geldt, is niet uitgemaakt; beide lezingen staan in `APVNissewaard2020.H2.Art2_77_Lezing`.
 - APV 2:10 lid 7 en 3:2 beperken de burgemeester tot publieke gebouwen en erven. Bij een openbare samenkomst of vermakelijkheid buiten zo'n gebouw wijzen zij het college aan, terwijl art. 174 lid 3 de uitvoering bij de burgemeester legt (voorbeeld in `APVNissewaard2020.H3`).
 
@@ -108,7 +108,7 @@ Wat opviel toen de APV aan andere regelingen werd gekoppeld, per regeling.
 
 ## Regeling aanwijzing consumentenvuurwerk
 
-- Alle aangewezen soorten zijn van categorie F1 of F2 (`art2_aangewezen_f1OfF2`). De F3 in APV 2:71 is op de peildatum een lege verwijzing. Losse Romeinse kaarsen (`art2_losseRomeinseKaars`), losse enkelschotsbuizen, vuurpijlen en knalvuurwerk staan niet als artikel in de bijlagen.
+- Alle aangewezen soorten zijn van categorie F1 of F2 (`art2_aangewezen_f1OfF2`). De F3 in APV 2:71 is op 9 februari 2024 een lege verwijzing. Losse Romeinse kaarsen (`art2_losseRomeinseKaars`), losse enkelschotsbuizen, vuurpijlen en knalvuurwerk staan niet als artikel in de bijlagen.
 
 ## Regeling kabelvliegers en kleine ballons
 

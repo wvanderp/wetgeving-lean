@@ -9,7 +9,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Buitengaats
 /-!
 # Wetboek van Strafrecht, Boek 3, titel III tot en met IX: overige overtredingen, en de slotbepaling (art. 443–479)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 469, 470a en 476 zijn vervallen, net als art. 471 lid 1 onder 3°; art. 451, 452, 454–457, 473, 477 en 478 staan niet (meer)

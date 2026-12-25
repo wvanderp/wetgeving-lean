@@ -51,7 +51,7 @@ Het artikel bestaat, maar het genoemde lid niet. Waar een artikel geen leden hee
 | 1 onder 4° | Wet personenvervoer 2000 9 lid 5 | twee leden |
 | 1a onder 2° | Omgevingswet 23.1 lid 1; Wet milieubeheer 8.42a lid 1 | geen leden |
 
-Art. 15 Distributiewet en art. 6 Prijzennoodwet waren op de peildatum nog niet in werking getreden. Dat is geen fout: het zijn noodwetten.
+Art. 15 Distributiewet en art. 6 Prijzennoodwet waren op 9 februari 2024 nog niet in werking getreden. Dat is geen fout: het zijn noodwetten.
 
 ## Schrijffouten in de officiële tekst
 

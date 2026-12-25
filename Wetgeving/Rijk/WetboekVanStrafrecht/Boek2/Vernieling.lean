@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXVII: vernieling of beschadiging (art. 350–354b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De bestanddelen van art. 350, 350c, 351, 351bis en 352 staan in `GevaarEnVernieling`, omdat de APV ermee rekent. Art. 353

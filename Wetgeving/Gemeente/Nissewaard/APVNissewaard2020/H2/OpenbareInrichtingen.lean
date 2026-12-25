@@ -111,10 +111,10 @@ opgeheven curatele telt niet meer. -/
 example :
     let c (e : Option Dag) : Wetgeving.BurgerlijkWetboek.Curatele :=
       { uitgesproken := 100, vervangenOfOpgeheven := e }
-    art2_28d_voldoet { geboren := ⟨2006, 2, 9⟩ } peildatum = true ∧
-    art2_28d_voldoet { geboren := ⟨2006, 2, 10⟩ } peildatum = false ∧
-    art2_28d_voldoet { geboren := ⟨1980, 1, 1⟩, curatelen := [c none] } peildatum = false ∧
-    art2_28d_voldoet { geboren := ⟨1980, 1, 1⟩, curatelen := [c (some 200)] } peildatum = true := by
+    art2_28d_voldoet { geboren := ⟨2006, 2, 9⟩ } ⟨2024, 2, 9⟩ = true ∧
+    art2_28d_voldoet { geboren := ⟨2006, 2, 10⟩ } ⟨2024, 2, 9⟩ = false ∧
+    art2_28d_voldoet { geboren := ⟨1980, 1, 1⟩, curatelen := [c none] } ⟨2024, 2, 9⟩ = false ∧
+    art2_28d_voldoet { geboren := ⟨1980, 1, 1⟩, curatelen := [c (some 200)] } ⟨2024, 2, 9⟩ = true := by
   decide +kernel
 
 /-! ## APV 2:28a Indieningsvereisten -/
@@ -218,7 +218,7 @@ def art2_28a_voorbeeld : Art2_28a_Aanvraag where
   handelsregisternummer := some 11
   recht := some .huur
   ruimte := Wetgeving.BurgerlijkWetboek.voorbeeldWoning
-  datum := peildatum
+  datum := ⟨2024, 2, 9⟩
 
 /-- Elke wet telt mee: de aanvraag is volledig, maar niet meer met een verlopen identiteitskaart, een
 VOG van een dag te vroeg, een nummer zonder vestiging op het adres, een hypotheek in plaats van huur,
@@ -265,8 +265,8 @@ example :
     let a : Wetgeving.OmgevingsplanNissewaard.Activiteit :=
       { gebruik := .openbareInrichting, feiten := { plaats := .bouwwerk } }
     let p : Art2_28d_Persoon := { geboren := ⟨1980, 1, 1⟩ }
-    art2_28b_lid1_moetWeigeren d peildatum 1 a [p] = true ∧
-    art2_28b_lid1_moetWeigeren d peildatum 2 a [p] = false := by decide +kernel
+    art2_28b_lid1_moetWeigeren d voorbeelddag 1 a [p] = true ∧
+    art2_28b_lid1_moetWeigeren d voorbeelddag 2 a [p] = false := by decide +kernel
 
 /-- APV 2:28b lid 2 onder c: iemand die in de inrichting werkt, met de feiten zoals die uit de
 aanwijzingen blijken. Of er zulke "aanwijzingen" zijn, blijft een waardering van bewijs. -/
@@ -291,10 +291,10 @@ tewerkstellingsvergunning in strijd met de Wav, met vergunning niet; een Nederla
 example :
     let v : Wetgeving.Vreemdelingenwet2000.Verblijf :=
       { status := .andere, vergunningen := [⟨.regulierBepaald .studie, 0, none⟩] }
-    art2_28b_lid2c_illegaleArbeid [{ verblijf := v }] peildatum.nr = true ∧
+    art2_28b_lid2c_illegaleArbeid [{ verblijf := v }] voorbeelddag.nr = true ∧
     art2_28b_lid2c_illegaleArbeid [{ verblijf := v, arbeid := { vergunning := true } }]
-      peildatum.nr = false ∧
-    art2_28b_lid2c_illegaleArbeid [{ verblijf := { status := .nederlander } }] peildatum.nr = false :=
+      voorbeelddag.nr = false ∧
+    art2_28b_lid2c_illegaleArbeid [{ verblijf := { status := .nederlander } }] voorbeelddag.nr = false :=
   by decide +kernel
 
 /-- APV 2:28b lid 2 onder e: een eerdere sluiting van een inrichting. -/
@@ -349,9 +349,9 @@ example :
       [{ van := 0, sluitingen := [.opiumwet
           { feiten := { pand := .lokaal true }, vanaf := (⟨2020, 11, 10⟩ : Datum).nr, tot := some tot.nr,
             vervallen }] }]
-    art2_28b_lid2e_eerdereSluiting (e ⟨2021, 2, 10⟩ false) peildatum = true ∧
-    art2_28b_lid2e_eerdereSluiting (e ⟨2021, 2, 9⟩ false) peildatum = false ∧
-    art2_28b_lid2e_eerdereSluiting (e ⟨2021, 2, 10⟩ true) peildatum = false := by decide +kernel
+    art2_28b_lid2e_eerdereSluiting (e ⟨2021, 2, 10⟩ false) ⟨2024, 2, 9⟩ = true ∧
+    art2_28b_lid2e_eerdereSluiting (e ⟨2021, 2, 9⟩ false) ⟨2024, 2, 9⟩ = false ∧
+    art2_28b_lid2e_eerdereSluiting (e ⟨2021, 2, 10⟩ true) ⟨2024, 2, 9⟩ = false := by decide +kernel
 
 /-- APV 2:28b lid 2: de facultatieve weigeringsgronden, naast 1:8. Onderdeel a (met d als
 afwegingskader) en b zijn oordelen van de burgemeester; c en e volgen uit de feiten. -/
@@ -513,7 +513,7 @@ example :
       { gebruik := .openbareInrichting, feiten := { plaats := .bouwwerk } }
     let verstrekken (geboren : Datum) := art2_28g_lid2_moetVerstrekken vergund
       { vergund with terrassen := [("voorzijde", 30)] }
-      ({} : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Unit) peildatum () a [{ geboren }]
+      ({} : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Unit) ⟨2024, 2, 9⟩ () a [{ geboren }]
     verstrekken ⟨1980, 1, 1⟩ ∧ ¬ verstrekken ⟨2006, 6, 1⟩ :=
   ⟨⟨by decide, by decide +kernel⟩, fun h => absurd h.2 (by decide +kernel)⟩
 

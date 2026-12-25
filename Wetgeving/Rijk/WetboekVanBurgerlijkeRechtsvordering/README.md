@@ -1,6 +1,6 @@
 # Wetboek van Burgerlijke Rechtsvordering
 
-BWBR0001827, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0001827/2024-02-09).
+BWBR0001827, toestand van 2026-07-14, [brontekst](https://wetten.overheid.nl/BWBR0001827/2026-07-14).
 
 ## Uitgewerkt
 

@@ -154,8 +154,8 @@ theorem art4_zonderVergunningTochVoorzien :
     ∃ h : Hal, art4_voorziet h = true ∧ art4_lid1_verboden h = true :=
   ⟨{ op := peildatum, speelautomatenhal := true }, by decide, by decide⟩
 
-/-- Een bezoeker van twintig jaar mag er niet in, iemand die vandaag 21 wordt wel. -/
-example : let h : Hal := { op := peildatum, speelautomatenhal := true, vergunning := true }
+/-- Op 9 februari 2024: een bezoeker van twintig jaar mag er niet in, iemand die die dag 21 wordt wel. -/
+example : let h : Hal := { op := ⟨2024, 2, 9⟩, speelautomatenhal := true, vergunning := true }
     art4_lid3_verboden { h with toegelaten := [⟨2003, 2, 10⟩] } = true ∧
     art4_lid3_verboden { h with toegelaten := [⟨2003, 2, 9⟩] } = false := by decide
 

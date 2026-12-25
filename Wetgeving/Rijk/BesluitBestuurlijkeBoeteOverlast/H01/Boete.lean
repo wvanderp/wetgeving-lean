@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.H01.Bijlage
 /-!
 # Besluit bestuurlijke boete overlast in de openbare ruimte, art. 2–4
 
-Bron: BWBR0024941, toestand 1 januari 2024 (`BWBR0024941_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0024941/2024-02-09>
+Bron: BWBR0024941, toestand 1 januari 2024 (`BWBR0024941_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0024941/2024-02-09>
 
 Het besluit vult art. 154b lid 1 en 6 Gemeentewet in.
 -/

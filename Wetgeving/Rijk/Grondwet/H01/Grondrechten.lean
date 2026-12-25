@@ -8,7 +8,7 @@ De andere artikelen van dit hoofdstuk staan in `Gelijkheid.lean` (1–5), `Perso
 `Proces.lean` (16–18) en `SocialeGrondrechten.lean` (19–23).
 
 Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 De APV en de Wet openbare manifestaties gebruiken dit hoofdstuk op deze plaatsen:

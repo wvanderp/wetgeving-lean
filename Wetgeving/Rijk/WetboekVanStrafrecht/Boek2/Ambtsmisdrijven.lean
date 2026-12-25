@@ -8,7 +8,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.PersoonEnVrijheid
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXVIII: ambtsmisdrijven (art. 355–380)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 362, 369, 374, 374bis en 375 zijn vervallen. Wie ambtenaar of rechter is, zegt art. 84 (`Functionaris`). Begaat een

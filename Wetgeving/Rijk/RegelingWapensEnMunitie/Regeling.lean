@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Regeling wapens en munitie"
   soort := .ministerieleRegeling
   id := some "BWBR0008800"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0008800/2024-02-09"
+  toestand := some "2025-08-01"
+  bron := some "https://wetten.overheid.nl/BWBR0008800/2025-08-01"
 
 end Wetgeving.RegelingWapensEnMunitie

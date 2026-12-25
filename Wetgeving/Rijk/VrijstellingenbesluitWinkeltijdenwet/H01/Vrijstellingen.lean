@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 # Vrijstellingenbesluit Winkeltijdenwet, art. 1–9
 
 Bron: BWBR0007953, toestand 4 juli 2015 (`BWBR0007953_2015-07-04_0.xml` uit de BWB-repository),
-geldend op de peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0007953/2024-02-09>
+geldend op 9 februari 2024. <https://wetten.overheid.nl/BWBR0007953/2024-02-09>
 
 Het besluit berust op art. 8 Winkeltijdenwet. Art. 10–22 zijn vervallen. Voor de APV telt alleen de
 vrijstelling van winkels (Wtw art. 2 lid 1); de vrijstellingen van Wtw art. 2 lid 2 (verkoop

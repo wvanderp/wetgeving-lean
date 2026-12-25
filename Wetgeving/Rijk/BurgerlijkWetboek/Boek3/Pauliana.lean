@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vernietiging
 /-!
 # Burgerlijk Wetboek Boek 3, titel 2: benadeling van schuldeisers, de pauliana (art. 3:45–3:48)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 De benadeelde schuldeiser moet bewijzen dat de schuldenaar het wist of behoorde te weten, en bij een handeling die niet om niet is ook de wederpartij. Bij verdachte handelingen in het laatste jaar draait art. 3:46 of 3:47 die bewijslast om. De
 curator in een faillissement heeft een eigen pauliana in de Faillissementswet.

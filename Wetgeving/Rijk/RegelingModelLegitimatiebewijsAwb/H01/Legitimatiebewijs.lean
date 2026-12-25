@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Regeling model legitimatiebewijs toezichthouders Awb, art. 1–4
 
-Bron: BWBR0011459, toestand 6 juli 2002 (`BWBR0011459_2002-07-06_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0011459/2024-02-09>
+Bron: BWBR0011459, toestand 6 juli 2002 (`BWBR0011459_2002-07-06_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0011459/2024-02-09>
 -/
 
 namespace Wetgeving.RegelingModelLegitimatiebewijsAwb

@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Gedragsaanwijzing
 /-!
 # Gemeentewet, hoofdstuk XI: zorgplicht, bevelen, noodverordening en overdracht (art. 170–172b, 174a lid 5, 174b, 176, 176a en 178–180)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 Art. 172 lid 1–3, 174, 174a, 175 en 177 staan in `H11/Burgemeester.lean`.

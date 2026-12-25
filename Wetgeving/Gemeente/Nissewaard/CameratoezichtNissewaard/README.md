@@ -9,4 +9,4 @@ CVDR634951, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR634951/2).
 
 ## Niet uitgewerkt
 
-- Daarnaast was er een tijdelijk besluit voor de Hekelingseweg van 17 augustus tot 1 september 2023 (Gemeenteblad 2023, 361934); dat gold niet meer op de peildatum.
+- Daarnaast was er een tijdelijk besluit voor de Hekelingseweg van 17 augustus tot 1 september 2023 (Gemeenteblad 2023, 361934); dat gold niet meer op 9 februari 2024.

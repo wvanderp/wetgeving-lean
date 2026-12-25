@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 # Wetboek van Strafrecht, Boek 3: de overtredingen die de APV aanhaalt
 
 Bron: BWBR0001854, toestand 1 januari 2024 (`BWBR0001854_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 De APV gebruikt deze artikelen op twee manieren:

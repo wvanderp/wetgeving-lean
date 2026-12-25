@@ -7,7 +7,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Onderzoek.Hoofdstuk5
 # Uitvoeringsbesluiten bij de hoofdstukken 3 tot en met 5
 
 De APV laat veel over aan besluiten van het college of de burgemeester. De map `Onderzoek/` legt per grondslag
-vast of er op de peildatum een geldend besluit bekend is. Hier staat dat die grondslagen echt in de APV
+vast of er op de voorbeelddag een geldend besluit bekend is. Hier staat dat die grondslagen echt in de APV
 staan. Een besluit dat niet is gevonden, blijft in het artikel een parameter.
 -/
 

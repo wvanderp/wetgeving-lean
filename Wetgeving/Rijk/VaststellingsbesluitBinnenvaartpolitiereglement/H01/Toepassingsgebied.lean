@@ -5,7 +5,7 @@ import Basis.Tijd
 # Vaststellingsbesluit Binnenvaartpolitiereglement: toepassingsgebied en bevoegde autoriteit
 
 Bron: BWBR0003627, toestand 1 december 2016 (`BWBR0003627_2016-12-01_0.xml` uit de
-BWB-repository), geldend tot 1 januari 2025 en dus op de peildatum 9 februari 2024.
+BWB-repository), geldend tot 1 januari 2025 en dus op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0003627/2024-02-09>
 
 APV 5:24, 5:25, 5:28 en 5:30 wijken voor het Binnenvaartpolitiereglement (BPR). Dat kan alleen als

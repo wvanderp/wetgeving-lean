@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Grondwet.H02.KoninklijkGezag
 /-!
 # Grondwet, art. 42–49: Koning en ministers
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 De eed van art. 49 staat bij de andere eden in `KoninklijkGezag.lean` (`eed`, `eedplaats`).

@@ -8,7 +8,7 @@ def regeling : Regelingsgegevens where
   naam := "Besluit verkrijging en verlies Nederlanderschap"
   soort := .amvb
   id := some "BWBR0013605"
-  toestand := some "2017-03-01"
-  bron := some "https://wetten.overheid.nl/BWBR0013605/2024-02-09"
+  toestand := some "2026-10-01"
+  bron := some "https://wetten.overheid.nl/BWBR0013605/2026-10-01"
 
 end Wetgeving.BesluitVerkrijgingEnVerliesNederlanderschap

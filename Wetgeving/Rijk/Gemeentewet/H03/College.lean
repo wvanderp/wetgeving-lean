@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 /-!
 # Gemeentewet, Titel II hoofdstuk III: het college van burgemeester en wethouders (art. 34)
 
-Bron: BWBR0005416, toestand 31 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0005416, toestand 31 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0005416/2024-02-09>
 
 APV 1:1 omschrijft ‘college’ als het college van burgemeester en wethouders; dat college is

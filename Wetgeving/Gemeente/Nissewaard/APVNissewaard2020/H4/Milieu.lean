@@ -27,7 +27,7 @@ bestuursorgaan of de rechter stelt ze vast; de formalisering legt alleen de stru
 
 Of een andere regeling in de situatie voorziet, rekent die regeling zelf uit. Hier
 staan alleen de feiten die zij daarvoor nodig heeft. Aanwijzingen van het college (4:7, 4:10 lid 3,
-4:13 en 4:19) zijn besluiten als invoer: op de peildatum is er geen gevonden
+4:13 en 4:19) zijn besluiten als invoer: op de voorbeelddag is er geen gevonden
 (`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4`).
 
 Interpretatiekeuzes en bronverwijzingen staan in `BEVINDINGEN_H4.md`.
@@ -314,8 +314,8 @@ theorem art4_6_lid2_ontheffing (s : Art4_6_Situatie) (h : s.ontheffing = true) :
 
 /-! ## 4:7 Straatvegen -/
 
-/-- Een aanwijzing van weggedeelten door het college, met de aangeduide tijdsperiode. Op de
-peildatum is geen aanwijzing gevonden; het besluit is daarom invoer. -/
+/-- Een aanwijzing van weggedeelten door het college, met de aangeduide tijdsperiode. Op
+9 februari 2024 is geen aanwijzing gevonden; het besluit is daarom invoer. -/
 @[artikel "4:7"]
 structure Art4_7_Aanwijzing where
   besluit : Aanwijzingsbesluit
@@ -572,10 +572,10 @@ op 130 centimeter boven het maaiveld". -/
 def art4_10_lid1a (g : Gewas) : Bool := g.soort == .boom && decide (70 ≤ g.stamdiameterCm)
 
 /-- De aanwijzingen waarmee een geval wordt beoordeeld (4:10 lid 3): de besluiten van het college en
-de dag. Op de peildatum is geen besluit gevonden. -/
+de dag. Op 9 februari 2024 is geen besluit gevonden. -/
 structure Waardevolbesluiten where
   besluiten : List Aanwijzingsbesluit
-  dag : Dag := peildatum.nr
+  dag : Dag := voorbeelddag.nr
   deriving DecidableEq, Repr
 
 /-- APV 4:10 lid 1 onder b (met lid 3): een als waardevol aangewezen boom, houtwal of struik. -/
@@ -806,9 +806,9 @@ def art4_13_lid1_categorie (v : Art4_13_Voorwerp) : Bool :=
 structure Art4_13_Situatie where
   voorwerp : Art4_13_Voorwerp
   opgeslagenGeplaatstOfAanwezig : Bool := true
-  dag : Dag := peildatum.nr
+  dag : Dag := voorbeelddag.nr
   plek : Locatie
-  /-- De aanwijzingen van het college. Op de peildatum is geen besluit gevonden. -/
+  /-- De aanwijzingen van het college. Op 9 februari 2024 is geen besluit gevonden. -/
   aanwijzingen : List Aanwijzingsbesluit
   /-- De bedrijvigheid waarbinnen de opslag plaatsvindt, voor "buiten een inrichting". -/
   bedrijvigheid : Option Bedrijvigheid := none
@@ -967,10 +967,10 @@ structure Art4_18_Situatie where
   middel : Onderkomen
   /-- Geplaatst (of geplaatst gehouden) ten behoeve van recreatief nachtverblijf. -/
   voorRecreatiefNachtverblijf : Bool := true
-  dag : Dag := peildatum.nr
+  dag : Dag := voorbeelddag.nr
   terrein : Locatie
   /-- De bestemmingsplannen en andere besluiten voor deze plaats, op te zoeken per perceel. Zij
-  vormen op de peildatum het lokale deel van het omgevingsplan. -/
+  vormen op 9 februari 2024 het lokale deel van het omgevingsplan. -/
   omgevingsplan : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Locatie
   /-- Lid 2: wie het kampeermiddel plaatst, wie zeggenschap over het terrein heeft, en of het voor
   eigen gebruik is. -/
@@ -1059,16 +1059,16 @@ theorem art4_18_bestemmingsplan :
     art4_18_overtreding (s "Achterweg 3") = true := by decide +kernel
 
 /-- 4:19 lid 1 volgt de looptijd van het besluit: een camperplaats die vanaf 19 december 2025 is
-aangewezen, was op de peildatum nog niet vrijgesteld. -/
+aangewezen, was op 9 februari 2024 nog niet vrijgesteld. -/
 theorem art4_19_looptijd :
     let s (d : Datum) : Art4_18_Situatie :=
       { middel := voorbeeldCamper, terrein := "camperplaats", dag := d.nr, omgevingsplan := {}
         aanwijzingen := [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := ["camperplaats"] }] }
-    art4_18_overtreding (s peildatum) = true ∧ art4_18_overtreding (s ⟨2025, 12, 19⟩) = false := by
+    art4_18_overtreding (s voorbeelddag) = true ∧ art4_18_overtreding (s ⟨2025, 12, 19⟩) = false := by
   decide +kernel
 
 /-- De enige gevonden aanwijzing (CVDR750300) geeft in 4:19 op elke dag dezelfde uitkomst als het
-onderzoek van de uitvoeringsbesluiten: op de peildatum nog geen vrijstelling. -/
+onderzoek van de uitvoeringsbesluiten: op 9 februari 2024 nog geen vrijstelling. -/
 theorem art4_19_volgtOnderzoek (s : Art4_18_Situatie) (plaatsen : List Locatie)
     (h : s.aanwijzingen = [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := plaatsen }]) :
     art4_19_lid1_uitgezonderd s = Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4.art4_19_aangewezen

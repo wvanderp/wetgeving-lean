@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetWapensEnMunitie.H01.Wapens
 /-!
 # Wet wapens en munitie, § 3, 5 en 6: art. 13, 22, 26 en 27
 
-Bron: BWBR0008804, toestand 1 januari 2024 (`BWBR0008804_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0008804/2024-02-09>
+Bron: BWBR0008804, toestand 1 januari 2024 (`BWBR0008804_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0008804/2024-02-09>
 
 Deze module gaat over wapens die iemand voorhanden heeft of bij zich heeft. Dat is wat APV 2:50a,
 2:73a en 2:73b raken. Handel, in- en uitvoer en overdracht (art. 9, 14 en 31) vallen erbuiten.

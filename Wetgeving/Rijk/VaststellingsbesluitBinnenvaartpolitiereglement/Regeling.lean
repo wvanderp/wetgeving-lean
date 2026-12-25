@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Vaststellingsbesluit Binnenvaartpolitiereglement"
   soort := .amvb
   id := some "BWBR0003627"
-  toestand := some "2016-12-01"
-  bron := some "https://wetten.overheid.nl/BWBR0003627/2024-02-09"
+  toestand := some "2025-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0003627/2025-01-01"
 
 end Wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement

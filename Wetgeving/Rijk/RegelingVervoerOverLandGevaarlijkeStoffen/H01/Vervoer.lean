@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.H01.Reikwijdte
 /-!
 # Regeling vervoer over land van gevaarlijke stoffen, art. 2–4 en het weervoorschrift van bijlage 2
 
-Bron: BWBR0010054, toestand 7 juni 2023, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0010054, toestand 7 juni 2023, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0010054/2024-02-09>
 
 De regeling wijst per stof aan of vervoer over land is toegestaan. Dat staat in bijlage 1, de vertaling van

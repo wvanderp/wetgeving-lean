@@ -4,8 +4,8 @@ import Wetgeving.Rijk.Vuurwerkbesluit.H01A.Categorie
 /-!
 # Regeling aanwijzing consumentenvuurwerk: art. 1–3 en bijlagen I en II
 
-Bron: BWBR0027932, toestand 1 januari 2024 (`BWBR0027932_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0027932/2024-02-09>
+Bron: BWBR0027932, toestand 1 januari 2024 (`BWBR0027932_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0027932/2024-02-09>
 
 De regeling berust op art. 2.1.1 Vuurwerkbesluit. Art. 4 en bijlage III (theatervuurwerk) zijn
 vervallen. Art. 5 trekt een oudere regeling in; art. 6 en 7 zijn slotbepalingen.

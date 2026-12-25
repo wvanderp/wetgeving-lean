@@ -44,9 +44,9 @@
 
 - **Art. 3:26 lid 2** gaat over de terinzagelegging van de genomen besluiten, voor zover "wettelijk voorgeschreven op grond van afdeling 3.4". Afdeling 3.4 regelt alleen de terinzagelegging van het ontwerp (art. 3:11 en 3:14). Die van het besluit staat in art. 3:44, in afdeling 3.6. Art. 3:25 lid 1 onder a noemt art. 3:44 wel. Hier is de zinsnede gelezen als: als afdeling 3.4 is toegepast.
 
-- **Bijlage 2, art. 8 lid 5** noemt "de rechtbank te Haarlem". Een rechtbank met die naam bestond op de peildatum niet; het moet de rechtbank Noord-Holland zijn, zoals in lid 4.
+- **Bijlage 2, art. 8 lid 5** noemt "de rechtbank te Haarlem". Een rechtbank met die naam bestond op 9 februari 2024 niet; het moet de rechtbank Noord-Holland zijn, zoals in lid 4.
 
-- **Art. 5:12 lid 3, 5:19 lid 5 en 11:2** noemen Onze Minister van Veiligheid en Justitie. Die heette op de peildatum Minister van Justitie en Veiligheid.
+- **Art. 5:12 lid 3, 5:19 lid 5 en 11:2** noemen Onze Minister van Veiligheid en Justitie. Die heette op 9 februari 2024 Minister van Justitie en Veiligheid.
 
 ## Woord dat niet past
 

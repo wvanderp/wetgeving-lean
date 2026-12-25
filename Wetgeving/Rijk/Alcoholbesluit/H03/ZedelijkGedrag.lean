@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
 /-!
 # Alcoholbesluit, hoofdstuk 3: eisen aan het zedelijk gedrag van leidinggevenden
 
-Bron: BWBR0045211, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0045211, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0045211/2024-02-09>
 
 Art. 3.1–3.6, uitvoering van art. 8 lid 2 Alcoholwet.

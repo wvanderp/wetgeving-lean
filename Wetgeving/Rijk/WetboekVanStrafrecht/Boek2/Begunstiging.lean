@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXX, XXXA en XXXI: begunstiging, witwassen en financieren van terrorisme (art. 416–421)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op de peildatum 9 februari 2024.
+Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-02-09>
 
 Art. 422 en 423 zijn vervallen.

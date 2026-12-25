@@ -105,7 +105,7 @@ example :
 structure Art2_74b_Situatie where
   plaats : H1.Plaats
   locatie : Locatie
-  dag : Dag := peildatum.nr
+  dag : Dag := voorbeelddag.nr
   /-- Het aantal personen in de verzameling. -/
   aantal : Nat
   /-- Lid 2: de verzameling houdt verband met openlijk gebruik van of handel in deze middelen; `none`:
@@ -165,7 +165,7 @@ structure Art2_74c_Situatie where
   plaats : H1.Plaats
   gebied : Locatie
   /-- De dag waarop het bevel wordt gegeven. -/
-  dag : Dag := peildatum.nr
+  dag : Dag := voorbeelddag.nr
   /-- In het gebied is ernstige overlast door verslaafden of handelaren in harddrugs (open norm). -/
   ernstigeOverlast : Bool := true
   waar : Drugswaar
@@ -226,7 +226,7 @@ example :
     let s : Art2_74c_Situatie :=
       { plaats := H1.voorbeeldPlantsoen, gebied := "Raadhuislaan", waar := voorbeeldHennep,
         aannemelijkVerkoopdoel := true, antecedenten := true }
-    let e : Art2_74c_Bevel := ⟨peildatum.nr, (⟨2024, 5, 9⟩ : Datum).nr⟩
+    let e : Art2_74c_Bevel := ⟨voorbeelddag.nr, (⟨2024, 5, 9⟩ : Datum).nr⟩
     let s2 := { s with dag := (⟨2025, 2, 9⟩ : Datum).nr }
     art2_74c_lid1_bevelMag [b] s e.tot = true ∧
     art2_74c_lid1_bevelMag [b] s (e.tot - 1) = false ∧

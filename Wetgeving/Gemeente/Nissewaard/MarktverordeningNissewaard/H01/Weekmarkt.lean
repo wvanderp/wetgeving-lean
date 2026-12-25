@@ -91,10 +91,10 @@ Koppelpunt voor `Verkoopactiviteit.opGemeentewetMarkt` (APV 5:14, 5:17 en 5:22).
 def opWeekmarkt (t : Marktterrein) (d : Datum) (minuut : Nat) (b : Dagbesluit := {}) : Bool :=
   (plan_art1_marktOp d b).any fun m => m.terrein == t && inTijdvak m.van m.tot minuut
 
-/-- De peildatum is een vrijdag: tot 15.00 uur markt op het Nico de Regtplein, elders niet. -/
-example : opWeekmarkt .nicoDeRegtplein peildatum (klok 12 0) = true ∧
-    opWeekmarkt .nicoDeRegtplein peildatum (klok 15 0) = false ∧
-    opWeekmarkt .breedstraat peildatum (klok 12 0) = false := by decide
+/-- 9 februari 2024 is een vrijdag: tot 15.00 uur markt op het Nico de Regtplein, elders niet. -/
+example : opWeekmarkt .nicoDeRegtplein ⟨2024, 2, 9⟩ (klok 12 0) = true ∧
+    opWeekmarkt .nicoDeRegtplein ⟨2024, 2, 9⟩ (klok 15 0) = false ∧
+    opWeekmarkt .breedstraat ⟨2024, 2, 9⟩ (klok 12 0) = false := by decide
 
 /-- Koningsdag 2024 viel op een zaterdag: geen markt, tenzij de enquête genoeg animo toont. -/
 example : plan_art1_marktOp ⟨2024, 4, 27⟩ = none ∧

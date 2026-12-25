@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 /-!
 # Burgerlijk Wetboek Boek 3, titel 3: volmacht (art. 3:60–3:78)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 `Vertegenwoordiging.gebonden` beantwoordt de hoofdvraag: is de volmachtgever gebonden aan wat een ander in zijn naam deed? Dat kan door de volmacht zelf, door schijn (art. 3:61 lid 2), door bekrachtiging (art. 3:69) of doordat het einde van de volmacht
 de wederpartij niet kan worden tegengeworpen (art. 3:76). Art. 3:79 staat bij `Schakelbepaling`.

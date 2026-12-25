@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 6, art. 6:162: onrechtmatige daad
 
-Bron: BWBR0005289, toestand 1 januari 2024 (`BWBR0005289_2024-01-01_0.xml`), geldend op de peildatum
+Bron: BWBR0005289, toestand 1 januari 2024 (`BWBR0005289_2024-01-01_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0005289/2024-02-09>
 -/
 

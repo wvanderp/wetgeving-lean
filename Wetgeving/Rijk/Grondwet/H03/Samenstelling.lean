@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Grondwet.H03.Werkwijze
 /-!
 # Grondwet, hoofdstuk 3 § 1 (art. 51–64): inrichting en samenstelling van de Staten-Generaal
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 -/
 

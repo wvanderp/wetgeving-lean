@@ -5,7 +5,7 @@ import Wetgeving.Rijk.RVV1990.H01.Begrippen
 # RVV 1990, hoofdstuk II, § 12: signalen (art. 29)
 
 Bron: BWBR0004825, toestand 1 juli 2023 (`BWBR0004825_2023-07-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0004825/2024-02-09>
 
 APV 5:33 lid 3 onder a zondert het gebruik uit "ten dienste van politie, brandweer en

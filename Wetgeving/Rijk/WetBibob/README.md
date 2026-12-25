@@ -1,6 +1,6 @@
 # Wet bevordering integriteitsbeoordelingen door het openbaar bestuur
 
-BWBR0013798, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0013798/2024-02-09).
+BWBR0013798, toestand van 2025-07-16, [brontekst](https://wetten.overheid.nl/BWBR0013798/2025-07-16).
 
 ## Uitgewerkt
 

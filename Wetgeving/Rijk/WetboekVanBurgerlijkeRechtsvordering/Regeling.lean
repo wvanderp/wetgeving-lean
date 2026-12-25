@@ -11,7 +11,7 @@ def regeling : Regelingsgegevens where
   naam := "Wetboek van Burgerlijke Rechtsvordering"
   soort := .wet
   id := some "BWBR0001827"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0001827/2024-02-09"
+  toestand := some "2026-07-14"
+  bron := some "https://wetten.overheid.nl/BWBR0001827/2026-07-14"
 
 end Wetgeving.WetboekVanBurgerlijkeRechtsvordering

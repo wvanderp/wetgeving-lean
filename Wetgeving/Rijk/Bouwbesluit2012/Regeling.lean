@@ -10,6 +10,7 @@ def regeling : Regelingsgegevens where
   naam := "Bouwbesluit 2012"
   soort := .amvb
   id := some "BWBR0030461"
+  vervallen := some "2024-01-01"
   toestand := some "2023-09-07"
   bron := some "https://wetten.overheid.nl/BWBR0030461/2023-12-31"
 

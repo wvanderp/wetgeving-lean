@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 /-!
 # Burgerlijk Wetboek Boek 3, titel 4, afdeling 1 en 2: verkrijging, overdracht en levering (art. 3:80–3:85 en 3:89–3:98)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
 
 `Goed.levering` geeft voor elk goed de vereiste levering, ook voor een beperkt recht of aandeel daarop (art. 3:96 en 3:98). `Overdracht.geldig` telt de drie eisen van art. 3:84 op: titel, beschikkingsbevoegdheid en levering. Wat er gebeurt als de vervreemder
 onbevoegd was, staat in `Derdenbescherming.lean`. Art. 3:92a is vervallen.

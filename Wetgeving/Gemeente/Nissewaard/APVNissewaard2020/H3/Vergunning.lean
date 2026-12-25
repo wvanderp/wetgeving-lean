@@ -199,7 +199,7 @@ def voorbeeldVergunning : art3_3_Vergunning where
 vergunning van het onbevoegde college geven een overtreding. Minder doen dan vergund niet. -/
 example :
     let u : Uitoefening := ⟨1, voorbeeldVertoning, 0, some 0⟩
-    let nu := peildatum.nr
+    let nu := voorbeelddag.nr
     let zonder (v : art3_3_Vergunning) (u : Uitoefening) := art3_3_lid1_overtreding [(v, none, none)] u nu
     let v := voorbeeldVergunning
     ¬ zonder v u ∧ zonder v { u with exploitant := 2 } ∧
@@ -380,7 +380,7 @@ theorem art3_8_lid1_h_altijd_van_toepassing (v : art3_3_Vergunning) :
 /-! ## APV 3:4 Concentratie seksinrichtingen -/
 
 /-- APV 3:4: "Het college kan delen van de gemeente aanwijzen waarbinnen voor het vestigen van
-seksinrichtingen een vergunning wordt verleend." Op de peildatum is geen aanwijzing gevonden; het
+seksinrichtingen een vergunning wordt verleend." Op 9 februari 2024 is geen aanwijzing gevonden; het
 besluit is een parameter. -/
 @[artikel "3:4"]
 structure art3_4_Aanwijzing where
@@ -400,7 +400,7 @@ def art3_4_vestigingToegestaan (aanwijzing : Option art3_4_Aanwijzing)
 
 /-! ## APV 3:5 Maximum aantal vergunningen -/
 
-/-- APV 3:5 lid 1 en 2: de maxima, een besluit van het bevoegde orgaan. Op de peildatum is geen
+/-- APV 3:5 lid 1 en 2: de maxima, een besluit van het bevoegde orgaan. Op 9 februari 2024 is geen
 besluit gevonden (`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk3.grondslagen`), dus het besluit is een
 parameter. `none`: niet vastgesteld. Lid 1 en 2 zeggen "stelt … een
 maximum" (verplicht), maar 3:7 lid 1 onder j zegt "er een maximum … is vastgesteld" (alsof het
@@ -625,7 +625,7 @@ def voorbeeldStukken : art3_6_Stukken where
 inrichtingsadres, situatieschets of plattegrond over te leggen, maar wel een bedrijfsplan. -/
 def voorbeeldEscortAanvraag : art3_6_Aanvraag where
   opFormulier := true
-  datum := peildatum
+  datum := voorbeelddag
   activiteit := some voorbeeldEscort
   heeftInrichting := false
   stukken := [voorbeeldStukken]
@@ -938,7 +938,7 @@ def art3_7_lid1_g_bezwaar (nu : Dag) (m : Medewerker) : Bool :=
 asielvergunning niet. Een barman van 18 mag, een prostituee van 18 niet. -/
 example :
     let m : Medewerker := { geboren := ⟨2005, 6, 1⟩, prostituee := false }
-    let bezwaar := art3_7_lid1_g_bezwaar peildatum.nr
+    let bezwaar := art3_7_lid1_g_bezwaar voorbeelddag.nr
     bezwaar m = false ∧ bezwaar { m with prostituee := true } = true ∧
     bezwaar { m with verblijf := { status := .andere } } = true ∧
     bezwaar { m with verblijf := { status := .andere
@@ -1100,7 +1100,7 @@ def art3_7_lid5_magWeigeren (s : art3_7_Situatie) : Bool :=
 /-- Een schone situatie: exploitant van 30 met een seksbioscoop, niets aan de hand. -/
 def basisSituatie : art3_7_Situatie where
   exploitant := { geboren := ⟨1994, 1, 1⟩ }
-  peildatum := peildatum.nr
+  peildatum := voorbeelddag.nr
   activiteit := voorbeeldVertoning
   inrichting := some 0
   maxima := ⟨none, none⟩
@@ -1226,7 +1226,7 @@ example :
     let s : WetboekVanStrafvordering.Strafbeschikking :=
       { sancties := [.geldboete 500], soort := .overtreding, gepleegdOp := Datum.nr ⟨2022, 1, 3⟩
         inPersoonUitgereikt := some (Datum.nr ⟨2022, 3, 1⟩) }
-    let i (v : WetboekVanStrafvordering.Verzet) (g : Feit) := art3_7_lid1_i peildatum.nr
+    let i (v : WetboekVanStrafvordering.Verzet) (g : Feit) := art3_7_lid1_i voorbeelddag.nr
       { geboren := ⟨1980, 1, 1⟩
         veroordelingen := List.replicate 2 ⟨.strafbeschikking s v, [g]⟩ }
     i .geen (.opiumwet (.art11 1)) = true ∧ i .geen (.vreemdelingenwet .art54) = true ∧
@@ -1238,7 +1238,7 @@ Alcoholwet) en een stilleggingsbevel negeren (art. 17b lid 6 Wav) tellen; werk z
 tewerkstellingsvergunning niet. Illegale tewerkstelling (art. 197b Sr) telt niet onder i, maar is wel een
 misdrijf voor onder h. -/
 example :
-    let i (g : Feit) := art3_7_lid1_i peildatum.nr
+    let i (g : Feit) := art3_7_lid1_i voorbeelddag.nr
       { geboren := ⟨1980, 1, 1⟩
         veroordelingen := List.replicate 2
           ⟨voorbeeldVonnis (Datum.nr ⟨2022, 1, 3⟩) [⟨.hoofd .geldboete, 500, false⟩], [g]⟩ }
@@ -1257,7 +1257,7 @@ def voorbeeldVeroordeling : Veroordeling :=
     [.boek2 ⟨⟨310, none⟩, false⟩]⟩
 
 example :
-    let h (einde : Datum) := art3_7_lid1_h peildatum.nr
+    let h (einde : Datum) := art3_7_lid1_h voorbeelddag.nr
       { geboren := ⟨1980, 1, 1⟩, veroordelingen := [voorbeeldVeroordeling]
         detentie := [⟨Datum.nr ⟨2018, 1, 2⟩, einde.nr⟩] }
     h ⟨2018, 1, 2⟩ = false ∧ h ⟨2019, 1, 2⟩ = false ∧ h ⟨2020, 1, 2⟩ = true := by decide +kernel
@@ -1275,8 +1275,8 @@ example :
     let fiscaal (betaald peil : Datum) := art3_7_lid1_h peil.nr
       { geboren := ⟨1970, 1, 1⟩
         veroordelingen := [⟨.transactie betaald.nr 1000 .awr76, [.ander .misdrijf]⟩] }
-    fiscaal ⟨2011, 6, 30⟩ ⟨2015, 1, 1⟩ = true ∧ fiscaal ⟨2011, 6, 30⟩ peildatum = false ∧
-    fiscaal ⟨2022, 1, 3⟩ peildatum = false := by decide +kernel
+    fiscaal ⟨2011, 6, 30⟩ ⟨2015, 1, 1⟩ = true ∧ fiscaal ⟨2011, 6, 30⟩ voorbeelddag = false ∧
+    fiscaal ⟨2022, 1, 3⟩ voorbeelddag = false := by decide +kernel
 
 /-- APV 3:7 lid 1 onder j hangt alleen af van het maximum van 3:5: is het voor de soort bereikt,
 dan moet geweigerd worden. -/

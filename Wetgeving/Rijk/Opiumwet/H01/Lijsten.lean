@@ -1,8 +1,8 @@
 /-!
 # Opiumwet, lijst I en II: de tabellen
 
-Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
+Bron: BWBR0001941, toestand 12 september 2023 (`BWBR0001941_2023-09-12_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0001941/2024-02-09>
 
 De eerste twee kolommen zijn letterlijk overgenomen: de generieke naam (INN) en de andere
 benamingen; een streepje is `none`. De kolom "nadere omschrijving" (chemische namen) is

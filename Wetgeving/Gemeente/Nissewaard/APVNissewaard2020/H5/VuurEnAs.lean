@@ -213,11 +213,11 @@ example :
     let strand : Art5_36_Plaats := ⟨{}, false, false, false, false⟩
     let b (tot : Option Datum) : Aanwijzingsbesluit :=
       { looptijd := ⟨⟨2024, 2, 1⟩, tot⟩, locaties := ["strand"] }
-    art5_36_overtreding [] {} begraafplaats "begraafplaats" peildatum.nr true = true ∧
-    art5_36_overtreding [] {} strand "strand" peildatum.nr false = false ∧
-    art5_36_overtreding [b (some ⟨2024, 2, 29⟩)] {} strand "strand" peildatum.nr false = true ∧
-    art5_36_overtreding [b (some ⟨2024, 2, 8⟩)] {} strand "strand" peildatum.nr false = false ∧
-    art5_36_overtreding [b none] {} strand "strand" peildatum.nr false = false := by
+    art5_36_overtreding [] {} begraafplaats "begraafplaats" voorbeelddag.nr true = true ∧
+    art5_36_overtreding [] {} strand "strand" voorbeelddag.nr false = false ∧
+    art5_36_overtreding [b (some ⟨2024, 2, 29⟩)] {} strand "strand" voorbeelddag.nr false = true ∧
+    art5_36_overtreding [b (some ⟨2024, 2, 8⟩)] {} strand "strand" voorbeelddag.nr false = false ∧
+    art5_36_overtreding [b none] {} strand "strand" voorbeelddag.nr false = false := by
   decide +kernel
 
 end Wetgeving.APVNissewaard2020.H5

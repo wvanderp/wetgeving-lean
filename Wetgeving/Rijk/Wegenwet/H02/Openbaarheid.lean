@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
 # Wegenwet, hoofdstukken I, II en V § 5: de openbare weg (art. 1, 3–9 en 49)
 
 Bron: BWBR0001948, toestand 1 januari 2024 (`BWBR0001948_2024-01-01_0.xml` uit de
-BWB-repository), geldend op de peildatum 9 februari 2024.
+BWB-repository), geldend op 9 februari 2024.
 <https://wetten.overheid.nl/BWBR0001948/2024-02-09>
 
 De Wegenwet geldt alleen voor **openbare** wegen (art. 1 lid 1). Openbaarheid is een

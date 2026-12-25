@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.RechtenEchtgenoten
 /-!
 # Burgerlijk Wetboek Boek 1, titel 7: de wettelijke gemeenschap van goederen (art. 1:93–1:113)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
 
 Dit is de beperkte gemeenschap. De tekst van art. 1:94 geldt voor gemeenschappen die sinds 1 januari 2018 zijn ontstaan; het overgangsrecht staat niet in Boek 1. Na de ontbinding geldt titel 7 van
 Boek 3 (`art1_99_verdelingVorderen`). Verwijzingen naar Boek 4 (wettelijke rechten van de langstlevende, vereffening) wachten op dat boek.

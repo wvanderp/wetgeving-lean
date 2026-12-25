@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Wet wapens en munitie, § 11a: onderzoek van verpakkingen, vervoermiddelen en kleding
 
-Bron: BWBR0008804, toestand 1 januari 2024 (`BWBR0008804_2024-01-01_0.xml`), geldend op de
-peildatum 9 februari 2024. <https://wetten.overheid.nl/BWBR0008804/2024-02-09>
+Bron: BWBR0008804, toestand 1 januari 2024 (`BWBR0008804_2024-01-01_0.xml`), geldend op
+9 februari 2024. <https://wetten.overheid.nl/BWBR0008804/2024-02-09>
 
 Art. 50 lid 1–3 en 5, 51 lid 1–3 en 5 en 52 lid 2–4. Of een plek op een dag in een
 veiligheidsrisicogebied ligt, volgt uit art. 151b of 174b Gemeentewet. Die wet gebruikt deze

@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Grondwet.H03.Samenstelling
 /-!
 # Grondwet, hoofdstuk 8 (art. 137–142): herziening van de Grondwet
 
-Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op de peildatum
+Bron: BWBR0001840, toestand 22 februari 2023 (`BWBR0001840_2023-02-22_0.xml`), geldend op
 9 februari 2024. <https://wetten.overheid.nl/BWBR0001840/2024-02-09>
 
 Een grondwetswijziging loopt in twee rondes ("lezingen"). In de eerste verklaart een gewone wet dat de verandering in overweging
