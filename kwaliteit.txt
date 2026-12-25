@@ -12,7 +12,7 @@ AfwijkendeSluitingstijdenNissewaard2020 5 0 0
 Alcoholbesluit 19 0 0
 Alcoholwet 24 5 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1170 450 8
+AlgemeneWetBestuursrecht 1170 437 8
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 3 0 0
@@ -48,7 +48,7 @@ EVRM 3 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 Gemeentewet 833 306 7
-Grondwet 393 108 21
+Grondwet 393 107 21
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
@@ -69,7 +69,7 @@ OmgevingsplanNissewaard 1 0 0
 Omgevingswet 44 6 0
 Opiumwet 18 2 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
-Politiewet2012 11 3 0
+Politiewet2012 14 3 0
 Procedurerichtlijn 7 2 0
 Procedureverordening 2 0 0
 ProceskostenNietTijdigHR2012 1 0 0
@@ -83,10 +83,10 @@ RegelingOptischeEnGeluidssignalen2009 6 1 0
 RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
 RegelingVoertuigen 1 0 0
 RegelingWapensEnMunitie 9 0 0
-RijkswetNederlanderschap 118 37 0
+RijkswetNederlanderschap 118 36 0
 Scheepvaartverkeerswet 8 3 0
 TelecommunicatieverordeningNissewaard 5 0 0
-Telecommunicatiewet 12 0 0
+Telecommunicatiewet 14 0 0
 TorubarovHvJ2019 1 0 0
 UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0
@@ -110,6 +110,7 @@ WetBasisregistratiePersonen 280 115 0
 WetBibob 8 2 0
 WetEconomischeDelicten 168 71 1
 WetGeluidhinder 2 0 0
+WetInlichtingenEnVeiligheidsdiensten2017 377 0 0
 WetJustitieleEnStrafvorderlijkeGegevens 3 1 0
 WetLuchtvaart 1 0 0
 WetMilieubeheer 12 2 0
@@ -126,7 +127,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 9 1 0
-WetboekVanStrafrecht 1622 374 0
+WetboekVanStrafrecht 1622 370 0
 WetboekVanStrafvordering 1586 804 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

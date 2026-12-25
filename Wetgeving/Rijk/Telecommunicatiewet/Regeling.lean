@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Telecommunicatiewet.H01.Nummer
 import Wetgeving.Rijk.Telecommunicatiewet.H05.Kabels
 
 /-! # Telecommunicatiewet -/

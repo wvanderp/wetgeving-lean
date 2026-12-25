@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Politiewet2012.H01.Politie
 import Wetgeving.Rijk.Politiewet2012.H02.Gezag
+import Wetgeving.Rijk.Politiewet2012.H07.Klachten
 
 /-! # Politiewet 2012 -/
 

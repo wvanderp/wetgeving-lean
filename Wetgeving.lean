@@ -197,6 +197,7 @@ import Wetgeving.Rijk.WetTijdelijkHuisverbod.Regeling
 import Wetgeving.Rijk.WetToetsingLevensbeeindiging.Regeling
 import Wetgeving.Rijk.WetToezichtAccountantsorganisaties.Regeling
 import Wetgeving.Rijk.WetVaststellingsprocedureStaatloosheid.Regeling
+import Wetgeving.Rijk.WetVeiligheidsonderzoeken.Regeling
 import Wetgeving.Rijk.WetVereveningPensioenrechtenBijScheiding.Regeling
 import Wetgeving.Rijk.WetVerplichteBeroepspensioenregeling.Regeling
 import Wetgeving.Rijk.WetVerplichteGeestelijkeGezondheidszorg.Regeling
