@@ -6,7 +6,7 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 163 |
+| actueel | 164 |
 | gewijzigd, regels nakijken | 41 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
@@ -196,7 +196,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 - [ ] 2026-10-16: [Wijzigingswet Wet terugkeer en vreemdelingenbewaring, enz. (handhaven mogelijkheden maatregelen ten aanzien van overlastgevende vreemdelingen, verruimen mogelijkheden ongewenstverklaring en verhogen strafmaximum van artikel 197, Wetboek van Strafrecht)](https://wetten.overheid.nl/BWBR0053236)
 - [ ] 2026-10-16: [Wet terugkeer en vreemdelingenbewaring](https://wetten.overheid.nl/BWBR0053231)
 - [ ] 2026-10-01: [Wet op de Nederlandse identiteitskaart](https://wetten.overheid.nl/BWBR0052951)
-- [ ] 2026-09-11: [Wet herindeling gemeenten Hilversum en Wijdemeren](https://wetten.overheid.nl/BWBR0052931)
 - [ ] 2026-08-15: [Wet weerbaarheid kritieke entiteiten](https://wetten.overheid.nl/BWBR0052871)
 - [ ] 2026-08-15: [Cyberbeveiligingswet](https://wetten.overheid.nl/BWBR0052872)
 - [ ] 2026-04-30: [Uitvoeringswet verordening buitenlandse subsidies](https://wetten.overheid.nl/BWBR0052450)

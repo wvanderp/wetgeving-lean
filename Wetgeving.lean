@@ -159,6 +159,7 @@ import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Regeling
 import Wetgeving.Rijk.WetGewetensbezwarenMilitaireDienst.Regeling
 import Wetgeving.Rijk.WetGriffierechtenBurgerlijkeZaken.Regeling
 import Wetgeving.Rijk.WetHandhavingConsumentenbescherming.Regeling
+import Wetgeving.Rijk.WetHerindelingHilversumWijdemeren.Regeling
 import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
 import Wetgeving.Rijk.WetInkomstenbelasting2001.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
