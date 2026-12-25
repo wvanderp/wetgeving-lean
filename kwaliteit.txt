@@ -34,7 +34,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
 Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1351 470 3
+BurgerlijkWetboek 1365 467 2
 CameratoezichtNissewaard 5 1 0
 CollectieveFestiviteitenNissewaard 3 1 0
 ConsulaireBijstandGazaRb2026 4 0 0
@@ -70,6 +70,7 @@ Omgevingsbesluit 7 0 0
 OmgevingsplanNissewaard 1 0 0
 Omgevingswet 44 6 0
 Opiumwet 26 1 0
+OvergangswetNieuwBurgerlijkWetboek 1 0 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
 Politiewet2012 14 3 0
 Procedurerichtlijn 7 2 0
@@ -98,6 +99,7 @@ VeiligheidsrisicogebiedenNissewaard 2 0 0
 VerordeningCE 1 0 0
 VerordeningMedischeHulpmiddelen 2 0 0
 VerordeningNautischBeheerZuidHolland2022 3 1 0
+VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0
 Vreemdelingenbesluit2000 9 3 0
 Vreemdelingenwet2000 28 6 0
@@ -132,7 +134,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 98 0 0
-WetboekVanStrafrecht 1622 370 0
+WetboekVanStrafrecht 1622 369 0
 WetboekVanStrafvordering 1586 804 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

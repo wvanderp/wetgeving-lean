@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 /-!
 # Burgerlijk Wetboek: zakelijke en persoonlijke rechten op een zaak
 
-Bronnen, geldend op 9 februari 2024: Boek 5 (BWBR0005288, toestand 1 januari 2024), art. 5:1,
-5:20, 5:70, 5:85, 5:101 en 5:106; Boek 3 (BWBR0005291, toestand 25 juni 2023), art. 3:8, 3:201,
+Bronnen, geldend op 25 december 2026: Boek 5 (BWBR0005288, toestand 1 januari 2024), art. 5:1,
+5:20, 5:70, 5:85, 5:101 en 5:106; Boek 3 (BWBR0005291, toestand 1 juli 2025), art. 3:8, 3:201,
 3:226 en 3:227; Boek 7 en 7A via `Boek7/HuurEnPacht`.
 
 APV 1:1 noemt "rechthebbende": wie zeggenschap over een zaak heeft krachtens een zakelijk of

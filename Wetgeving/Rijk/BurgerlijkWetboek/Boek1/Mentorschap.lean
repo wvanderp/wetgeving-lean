@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Curatele
 /-!
 # Burgerlijk Wetboek Boek 1, titel 20: mentorschap (art. 1:450–1:462)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 Verzoekers, benoeming, begin en einde staan in `Beschermingsmaatregelen.lean`; art. 1:456 en 1:454 lid 2 staan bij de gelijke regels in `Beschermingsbewind.lean`.
 -/

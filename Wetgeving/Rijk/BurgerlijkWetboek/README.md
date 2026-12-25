@@ -1,19 +1,34 @@
 # Burgerlijk Wetboek
 
-BWBR0005288, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0005288/2024-02-09).
+BWBR0005288, toestand van 2026-12-09, [brontekst](https://wetten.overheid.nl/BWBR0005288/2026-12-09). Elk boek heeft een eigen nummer en versie; 9 december 2026 is de nieuwste daarvan.
 
 ## Uitgewerkt
 
-- Bronnen (BWB-repository, geldend op 9 februari 2024): Boek 1 BWBR0002656 (toestand 1-1-2024; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-1-2024), Boek 3 BWBR0005291 (25-6-2023), Boek 5 BWBR0005288 (1-1-2024), Boek 7 BWBR0005290 (1-1-2024), Boek 7A BWBR0006000 (1-1-2019).
+- Bronnen (BWB-repository, geldend op 25 december 2026): Boek 1 BWBR0002656 (toestand 5-7-2025; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-7-2026), Boek 3 BWBR0005291 (1-7-2025), Boek 5 BWBR0005288 (1-1-2024), Boek 6 BWBR0005289 (9-12-2026), Boek 7 BWBR0005290 (9-12-2026), Boek 7A BWBR0006000 (1-7-2025).
 - Zaak, onroerend en roerend (3:2, 3:2a, 3:3) in `Boek3/Zaken.lean`: `art3_2_zaak`, `art3_3_onroerend`, `art3_3_lid2_roerend`.
 - `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1.
 - `Boek1/Naamgebruik.lean` (1:9) en `Boek1/BeedigdeVerklaring.lean` (1:45) voor de [Wet BRP](../WetBasisregistratiePersonen/README.md); `Boek1/Minderjarigheid.lean` (1:233) voor de [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md).
-- `art3_296_lid1_veroordeling` in `Boek3/Rechtsvorderingen.lean` (veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md). Boek 6: BWBR0005289, toestand 1-1-2024.
+- `art3_296_lid1_veroordeling` in `Boek3/Rechtsvorderingen.lean` (veroordeling tot nakoming) en `Boek6/OnrechtmatigeDaad.lean` (6:162) voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md).
 - Spel en weddenschap (7A:1825, 7A:1826 lid 1, 7A:1828) in `Boek7A/SpelEnWeddenschap.lean`, voor de [Wet op de kansspelen](../WetOpDeKansspelen/README.md). Gelezen in de toestand van 1-7-2025; die van 1-1-2019 luidt hetzelfde.
+
+## Gewijzigd sinds de toestand van 1 januari 2024
+
+De tekst van alle artikelen is met een script vergeleken. Van de artikelen met een regel zijn gewijzigd:
+
+- **1:5 lid 1 en 3** (1 juli 2025): wie alleen adopteert, geeft het kind zijn naam, tenzij hij voor de oude naam of een combinatie kiest.
+- **1:16 lid 3**: de ambtenaar van de burgerlijke stand mag ook in dienst zijn van een openbaar lichaam of bedrijfsvoeringsorganisatie.
+- **1:282a lid 2** (nieuw): de gezamenlijke voogdij eindigt daags na verzending als de beschikking uitvoerbaar bij voorraad is.
+- **3:83 lid 3 en 4, 3:94 lid 5, 3:239 lid 5** (1 juli 2025): een verbod op overdracht of verpanding van een handelsvordering is nietig, en de mededeling gebeurt schriftelijk. Voor oude afspraken geldt dat vanaf 1 oktober 2025 ([Overgangswet](../OvergangswetNieuwBurgerlijkWetboek/README.md) 85a).
+- **3:288 onder f** (1 juli 2025): een voorrecht voor kinderalimentatie.
+- **3:305a lid 2 onder a**: de uitzondering voor een bestuur met niet-uitvoerende bestuurders is geschrapt, omdat 2:44a en 2:291a niet in werking zijn.
+- **3:305ca** (nieuw, 8 november 2024): vorderingen voor zakelijke gebruikers van platforms ([Verordening (EU) 2019/1150](../../Europa/VerordeningOnlineTussenhandel/README.md) 14).
+- **3:310 lid 2** (1 mei 2024): bij gaswinning uit het Groningenveld begint de termijn van dertig jaar na de laatste bodembeweging.
+
+Alleen de woorden zijn anders in 1:198, 1:227 (het College in plaats van de stichting), 1:230, 1:253g, 1:253o, 1:298, 1:322, 1:342 en 3:305. In Boek 2, 6, 7, 7A en 10 raakt geen wijziging een regel; 6:193c, 7:271 en 7:277 staan alleen in een toelichting, en die klopt nog.
 
 ## Boek 1: personen- en familierecht
 
-Elk artikel van Boek 1 dat op 9 februari 2024 gold, heeft een regel. Toestand 1 januari 2024 van BWBR0002656. Alle bestanden staan in `Boek1/`.
+Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR0002656. Alle bestanden staan in `Boek1/`.
 
 | Titel | Artikelen | Bestand |
 |---|---|---|
@@ -53,6 +68,7 @@ Elk artikel van Boek 1 dat op 9 februari 2024 gold, heeft een regel. Toestand 1 
 
 ### Gekozen lezingen
 
+- **1:5 lid 7**: een kind van zestien kiest niet zelf bij adoptie door één persoon, omdat de tekst een betrekking "met beide ouders" eist. Andere lezing: wel, omdat het lid naar heel lid 3 verwijst.
 - **1:5 lid 11**: alleen de hele naam telt. De tekst zegt niet wat er bij een combinatie van namen gebeurt (`art1_5_lid11_lezingen`).
 - **1:19e**: de melding van een te late geboorteaangifte volgt de verlenging van de Algemene termijnenwet.
 - **1:25 lid 1 onder b**: "c en d" is gelezen als "of".
@@ -73,7 +89,7 @@ Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige rede
 
 ## Boek 3: vermogensrecht in het algemeen
 
-Elk artikel van Boek 3 dat op 9 februari 2024 een norm bevatte, heeft een regel. Toestand 25 juni 2023 van BWBR0005291. De bestanden staan in `Boek3/`, tenzij anders vermeld.
+Elk geldend artikel van Boek 3 met een norm heeft een regel. Toestand 1 juli 2025 van BWBR0005291. De bestanden staan in `Boek3/`, tenzij anders vermeld.
 
 | Titel | Artikelen | Bestand |
 |---|---|---|
@@ -88,9 +104,11 @@ Elk artikel van Boek 3 dat op 9 februari 2024 een norm bevatte, heeft een regel.
 | 7 Gemeenschap | 3:166–3:200 | `Gemeenschap.lean`, `Verdeling.lean` (3:195–3:200) |
 | 8 Vruchtgebruik | 3:201–3:226 | `Vruchtgebruik.lean` |
 | 9 Pand en hypotheek | 3:227–3:275 | `Zekerheid.lean` (3:227–3:235), `Pand.lean`, `Hypotheek.lean` (vanaf 3:260) |
-| 10 Verhaal en retentierecht | 3:276–3:295 | `Verhaal.lean` |
+| 10 Verhaal en retentierecht | 3:276–3:295 | `Verhaal.lean`, `Kinderalimentatie.lean` (3:288 onder f) |
 | 11 Rechtsvorderingen | 3:296–3:305e | `Rechtsvorderingen.lean`, `CollectieveActie.lean` (3:305a–3:305e) |
 | 11 Verjaring | 3:306–3:326 | `Verjaring.lean`, `VerjaringStrafbaarFeit.lean` (3:310 lid 4) |
+
+`Samenhang/HandelaarCultuurgoed.lean` vergelijkt de handelaar van 3:87a lid 2 met die van art. 437 van het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md).
 
 De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbepaling` (`Goederen.lean`). `Evenredig.lean` bevat geen artikel, maar het rekenwerk voor delen naar evenredigheid.
 
@@ -113,7 +131,9 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:37 lid 3**: komt een verklaring door toedoen van de ontvanger niet of te laat aan, dan werkt zij vanaf de dag waarop zij anders was aangekomen.
 - **3:46**: "tot in de derde graad" is tot en met de derde graad.
 - **3:52 lid 1 onder a**: hoorde de wettelijke vertegenwoordiger niets, dan loopt de termijn vanaf het einde van de onbekwaamheid. De stoornis van 3:34 valt onder d.
+- **3:83 lid 3**: alleen een afspraak wijkt; de wet of de aard van het recht kan een handelsvordering nog onoverdraagbaar maken.
 - **3:86 lid 3**: de drie jaar lopen tot en met dezelfde datum als de diefstal.
+- **3:94 lid 5 en 3:239 lid 5**: een mondelinge mededeling heeft bij een handelsvordering geen gevolg (3:39). Andere lezing: het is een ordevoorschrift.
 - **3:99**: voor een beperkt recht of aandeel telt het goed waar het op rust.
 - **3:178 lid 3 en 5**: van een te lange uitsluiting van verdeling blijft het toegestane deel over. Andere lezing: zij is helemaal nietig.
 - **3:180**: een afspraak om niet te verdelen bindt een schuldeiser niet, omdat het artikel alleen 3:178 lid 3 noemt.
@@ -122,12 +142,14 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:260**: ook de keuze van woonplaats is een voorwaarde voor een geldige hypotheek. Andere lezing: alleen een ordevoorschrift.
 - **3:264 lid 7**: de vergoeding van de huurder komt na alle hypotheken; dat klopt als elke hypotheekhouder het huurbeding kan inroepen.
 - **3:292**: het retentierecht heeft dezelfde rang als kosten tot behoud (3:284). De wet regelt die samenloop niet.
+- **3:305a lid 2 onder a**: of niet-uitvoerende bestuurders als toezichthoudend orgaan tellen, is invoer. De toelichting (Kamerstukken II 36 638, nr. 3) zegt dat de bestaande praktijk kan doorgaan.
 - **3:305a lid 6**: representativiteit en de eis over de financier blijven ook in het lichte regime gelden.
+- **3:310 lid 2**: "de laatste daardoor veroorzaakte bodembeweging" is de laatste van de hele gaswinning, ook als die dit huis niet raakte.
 - **3:319 lid 2**: de "oorspronkelijke" termijn is de korte. Dat maakt alleen bij 3:310a verschil.
 - **8:93 Awb met 3:310**: ook de twintig jaar beginnen pas als het besluit is vernietigd.
 - "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Bedragen zijn hele centen, naar beneden afgerond.
 
-Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
+Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt, behalve art. 85a bij 3:83 lid 3. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
 
 ### Verwijzingen naar boeken die nog niet zijn uitgewerkt
 

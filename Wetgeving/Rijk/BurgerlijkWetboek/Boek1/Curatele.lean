@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 /-!
 # Burgerlijk Wetboek Boek 1, titel 16: curatele (art. 1:380–1:391)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 De grond en de werking (art. 1:378 lid 1 en 2, 1:381 lid 1) staan in `CurateleEnGezag.lean`, wat curatele met bewind en mentorschap deelt in `Beschermingsmaatregelen.lean`.
 -/

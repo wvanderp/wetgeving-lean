@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Burgerlijk Wetboek Boek 3, titel 11: rechtsvorderingen (art. 3:296–3:305)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 De collectieve actie (art. 3:305a–3:305e) staat in `CollectieveActie.lean`, de verjaring in `Verjaring.lean`.
 -/
@@ -148,6 +148,6 @@ def art3_304_overdrachtMogelijk (rechtGaatMee : Bool) : Bool := rechtGaatMee
 
 /-- Art. 3:305: arbiters hebben de bevoegdheden van art. 3:296–3:304 ook, tenzij partijen anders afspraken. -/
 @[artikel "3:305"]
-def art3_305_scheidsmanBevoegd (andersOvereengekomen : Bool) : Bool := !andersOvereengekomen
+def art3_305_arbiterBevoegd (andersOvereengekomen : Bool) : Bool := !andersOvereengekomen
 
 end Wetgeving.BurgerlijkWetboek

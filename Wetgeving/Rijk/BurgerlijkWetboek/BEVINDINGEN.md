@@ -9,7 +9,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Naam en burgerlijke stand
 
-- **1:5 lid 2 en lid 5 geven bij zwijgen een andere uitkomst** (`art1_5_zwijgen`). Lid 3 noemt "de geslachtsnaam van die ouder" twee keer en lid 6 schrijft "geregistreerde parnter".
+- **1:5 lid 2 en lid 5 geven bij zwijgen een andere uitkomst** (`art1_5_zwijgen`). Lid 6 schrijft "geregistreerde parnter".
+- **Een kind van zestien kiest zijn naam zelf als twee mensen het adopteren, maar volgens de letter niet als één persoon dat doet** (1:5 lid 7, `art1_5_lid7_eenAdoptant`). Lid 3 regelt adoptie door één persoon sinds 1 juli 2025, maar lid 7 spreekt nog van "beide ouders".
 - **1:18b lid 1 onder c verwijst naar 1:18 lid 4, dat niet in werking is.** Is de ambtenaar zelf partij, dan hoeft hij dat volgens 1:18a lid 5 en 1:18c niet te melden.
 - **"De derde dag" van 1:19e lid 7 schuift door de Algemene termijnenwet op** (`art1_19e_donderdag`). In lid 9 zijn d en e verkeerd gesplitst. 1:19g lid 2 schrijft "voertuig" waar 1:19a "vaartuig" heeft.
 - **De nietigverklaring van een huwelijk wordt na drie maanden ingeschreven, ook als de uitspraak nog niet vaststaat** (1:20 lid 1, `art1_20_nietigverklaringZonderGewijsde`). Redactie: "of, of" in 1:20 lid 1 onder a en "de naamskeuze, de erkenning" in 1:20f.
@@ -90,6 +91,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Overdracht, bezit en verjaring
 
 - **Bij vermenging houdt de bank haar hypotheek op de erfpacht, bij opzegging niet** (3:81 lid 3, `art3_81_bank`).
+- **Een verbod op verpanding is bij een handelsvordering waardeloos, maar bij een particuliere vordering niet** (3:83 lid 3, `art3_83_lid3_zonderGevolg`, `art3_83_beding`). 3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is (`art3_94_lid5_mondeling`).
 - **3:86 beschermt wie iets krijgt niet, 3:88 wel** (`art3_86_geleendeFiets`, `art3_88_huis`). "Anders dan om niet" staat alleen in 3:86.
 - **Een brief stuit de termijn van 3:86 lid 3 niet**: lid 4 noemt 3:317 niet (`art3_86_lid4_stuit`).
 - **Een andere EER-staat betaalt een zorgvuldige koper van een gestolen cultuurgoed, een Nederlandse eigenaar niet** (3:86a lid 3, `art3_86a_verschil`).
@@ -114,11 +116,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **3:237 lid 1 noemt het recht aan order niet**, zodat orderpapier niet stil te verpanden is (`art3_237_voorraadEnWissel`).
 - **Na executie van een hypotheek vervallen ook de hogere hypotheken, bij pand blijven de hogere rechten rusten** (3:273 en 3:248 lid 3, `art3_273_zuivering`).
 - **De wet regelt niet hoe een retentierecht en kosten tot behoud zich verhouden** (3:284 en 3:292).
+- **Het voorrecht voor kinderalimentatie kent geen tijdvak, dat voor loon en pensioen wel** (3:288 onder f, c en e). Het komt als laatste (`art3_288_f_laatste`).
 - **3:289 geeft nog voorrang aan heffingen onder het EGKS-verdrag**, dat in 2002 afliep.
 
 ### Rechtsvorderingen
 
 - **3:310b begint "op de dag waarop", de zusterbepaling 3:310c op de dag erna** (`art3_310b_eenDag`). 3:310d doet dat alleen voor de termijn van twintig jaar.
+- **In Groningen begint de termijn van dertig jaar pas na de laatste beving, maar wie zijn schade kent heeft daar niets aan** (3:310 lid 2, `art3_310_lid2_groningen`, `art3_310_lid2_bekend`): de vijf jaar vanaf bekendheid lopen gewoon.
 - **Letselschade kent geen uiterste termijn** (3:310 lid 5, `art3_310_onbekend`).
 - **Een afgewezen eis stuit slechter dan een brief** (3:316 en 3:317, `art3_316_briefOfEis`), en een termijn van twintig jaar vroeg stuiten levert niets op (3:319 lid 2, `art3_319_vroegStuiten`).
 - **Een concurrent mag een massaclaim financieren zolang het geen consumentenzaak is** (3:305a lid 2 onder f, `art3_305a_financier`).

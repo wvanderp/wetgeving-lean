@@ -4,8 +4,8 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 3, titel 11: verjaring van rechtsvorderingen (art. 3:306–3:325)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Voor andere boeken en regelingen:
 * `Verjaringstermijn` is één termijn in jaren, `Vordering` geeft per soort vordering haar termijnen, en `Vordering.laatsteDag` de laatste dag waarop zij nog niet is verjaard.
@@ -137,12 +137,35 @@ inductive Schadegebeurtenis where
   | voortdurend (opgehouden : Option Dag)
   /-- Opeenvolgende feiten met dezelfde oorzaak. -/
   | reeks (laatste : Dag)
+  /-- Lid 2, slot (sinds 1 mei 2024): bodembeweging door de gaswinning uit het Groningenveld; `laatste`: de laatste beweging die de winning veroorzaakte. Leeskeuze: ook als juist die beweging dit huis niet raakte. -/
+  | groningenveld (laatste : Dag)
   deriving DecidableEq, Repr
 
 @[artikel "3:310" 3]
 def Schadegebeurtenis.vanaf : Schadegebeurtenis → Option Dag
-  | .plotseling d | .reeks d => some d
+  | .plotseling d | .reeks d | .groningenveld d => some d
   | .voortdurend d => d
+
+/-- Art. 3:310 lid 1–3: de laatste dag van de vordering wegens milieuschade. De vijf jaar lopen vanaf bekendheid, ook als het feit nog voortduurt; de dertig jaar vanaf de gebeurtenis van lid 3. -/
+@[artikel "3:310" 2, artikel "3:310" 3]
+def Schadegebeurtenis.laatsteDag (g : Schadegebeurtenis) (bekend : Option Dag) : Option Dag :=
+  eersteTermijn (bekend.map ({ feit := ·, jaren := 5 })) (g.vanaf.map ({ feit := ·, jaren := 30 }))
+
+/-- Zodra de gebeurtenis voorbij is, is dit de termijn van `Vordering.milieuschade`. -/
+theorem Schadegebeurtenis.laatsteDag_milieuschade (g : Schadegebeurtenis) (b : Option Dag) (d : Dag) (h : g.vanaf = some d) : g.laatsteDag b = (Vordering.milieuschade b d).laatsteDag := by
+  simp [Schadegebeurtenis.laatsteDag, h, Vordering.laatsteDag, Vordering.korteTermijn, Vordering.langeTermijn]
+
+/-- **Schade door een beving in Groningen verjaart dertig jaar na de laatste beving, niet na de beving die haar veroorzaakte.** Een beving van 16 augustus 2012, en als voorbeeld een laatste op 1 juni 2030: tot en met 2060 in plaats van 2042. -/
+theorem art3_310_lid2_groningen :
+    (Schadegebeurtenis.plotseling (Datum.nr ⟨2012, 8, 16⟩)).laatsteDag none = some (Datum.nr ⟨2042, 8, 16⟩) ∧
+      (Schadegebeurtenis.groningenveld (Datum.nr ⟨2030, 6, 1⟩)).laatsteDag none = some (Datum.nr ⟨2060, 6, 1⟩) := by decide +kernel
+
+/-- **Voor wie zijn schade en de veroorzaker kent, helpt dat niet**: na hoogstens vijf jaar is hij te laat, ook in Groningen en ook als de bodem nog beweegt. -/
+theorem art3_310_lid2_bekend (g : Schadegebeurtenis) (b : Dag) : ∃ e, g.laatsteDag (some b) = some e ∧ e ≤ jarenLater b 5 := by
+  unfold Schadegebeurtenis.laatsteDag eersteTermijn
+  cases g.vanaf with
+  | none => exact ⟨_, rfl, by simp [Verjaringstermijn.laatsteDag]⟩
+  | some d => exact ⟨_, rfl, by simp only [Verjaringstermijn.laatsteDag]; exact Nat.min_le_left _ _⟩
 
 /-- Art. 3:310 lid 4: is de schade veroorzaakt door een strafbaar feit, dan verjaart de vordering tegen de dader niet zolang de strafvervolging nog kan. `strafTot`: de laatste dag van het recht tot strafvordering, `none` als dat niet
 verjaart; na de dood van de dader geldt de gewone termijn. `VerjaringStrafbaarFeit.lean` haalt die dag uit het Wetboek van Strafrecht. -/

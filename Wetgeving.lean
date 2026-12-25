@@ -9,6 +9,7 @@ import Wetgeving.Europa.VerordeningCE.Regeling
 import Wetgeving.Europa.VerordeningEIDAS.Regeling
 import Wetgeving.Europa.VerordeningEOM.Regeling
 import Wetgeving.Europa.VerordeningMedischeHulpmiddelen.Regeling
+import Wetgeving.Europa.VerordeningOnlineTussenhandel.Regeling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2016.Regeling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Regeling
 import Wetgeving.Gemeente.Nissewaard.AanpakWoonoverlastNissewaard.Regeling
@@ -103,6 +104,7 @@ import Wetgeving.Rijk.Natuurschoonwet1928.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling
 import Wetgeving.Rijk.Omgevingswet.Regeling
 import Wetgeving.Rijk.Opiumwet.Regeling
+import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Regeling
 import Wetgeving.Rijk.Participatiewet.Regeling
 import Wetgeving.Rijk.Paspoortwet.Regeling
 import Wetgeving.Rijk.Pensioenwet.Regeling

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Evenredig
 /-!
 # Burgerlijk Wetboek Boek 3, titel 10: verhaal, voorrang en retentierecht (art. 3:276–3:295)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 `verdeelOpbrengst` verdeelt een executieopbrengst over groepen schuldeisers: een groep komt pas aan de beurt als de vorige vol is betaald, en binnen een groep krijgt ieder naar evenredigheid (art. 3:277). `Voorranggrond.trap` zet een vordering in een groep (art. 3:278–3:281 en 3:284–3:289). Andere wetten kennen meer
 voorrechten en uitzonderingen, zoals het voorrecht van de fiscus; die staan hier niet. Bedragen in centen.
@@ -74,6 +74,8 @@ inductive AlgemeenVoorrecht where
   | toekomstigPensioen
   /-- e: loon over dit en het vorige kalenderjaar en vergoedingen bij het einde van het dienstverband. -/
   | loon
+  /-- f (sinds 1 juli 2025): uitkeringen voor verzorging en opvoeding van minderjarige kinderen en voor levensonderhoud en studie van kinderen tot 21 jaar. Anders dan bij c en e noemt de wet geen tijdvak. -/
+  | kinderalimentatie
   /-- Art. 3:289: heffingen op grond van het (verlopen) EGKS-verdrag, met de rang van de omzetbelasting. Die rang staat in de belastingwetten, niet in Boek 3. -/
   | kolenEnStaal
   deriving DecidableEq, Repr
@@ -86,10 +88,15 @@ def AlgemeenVoorrecht.plaats : AlgemeenVoorrecht → Option Nat
   | .vervallenPensioen => some 2
   | .toekomstigPensioen => some 3
   | .loon => some 4
+  | .kinderalimentatie => some 5
   | .kolenEnStaal => none
 
 /-- **De begrafenis gaat voor het loon.** -/
 theorem art3_288_volgorde : AlgemeenVoorrecht.lijkbezorging.plaats = some 1 ∧ AlgemeenVoorrecht.loon.plaats = some 4 := ⟨rfl, rfl⟩
+
+/-- **Kinderalimentatie gaat voor gewone schulden, maar sluit achteraan bij de voorrechten op alle goederen.** Elk ander voorrecht van art. 3:288 gaat voor, ook het loon. -/
+theorem art3_288_f_laatste (v : AlgemeenVoorrecht) (p : Nat) (h : v.plaats = some p) (hv : v ≠ .kinderalimentatie) : p < 5 ∧ AlgemeenVoorrecht.kinderalimentatie.plaats = some 5 := by
+  cases v <;> simp_all [AlgemeenVoorrecht.plaats] <;> omega
 
 /-- Art. 3:288 onder c en e: valt de vordering binnen het tijdvak? Pensioen: niet ouder dan een jaar. Loon: het lopende en het vorige kalenderjaar (`jaarVordering` en `jaarNu`). -/
 @[artikel "3:288"]

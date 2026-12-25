@@ -1,11 +1,12 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
+import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Titel4.Verpandingsverboden
 
 /-!
 # Burgerlijk Wetboek Boek 3, titel 4, afdeling 1 en 2: verkrijging, overdracht en levering (art. 3:80–3:85 en 3:89–3:98)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 `Goed.levering` geeft voor elk goed de vereiste levering, ook voor een beperkt recht of aandeel daarop (art. 3:96 en 3:98). `Overdracht.geldig` telt de drie eisen van art. 3:84 op: titel, beschikkingsbevoegdheid en levering. Wat er gebeurt als de vervreemder
 onbevoegd was, staat in `Derdenbescherming.lean`. Art. 3:92a is vervallen.
@@ -90,25 +91,88 @@ def art3_82_gaatMee (r : Recht) (hoofdrechtGaatOver : Bool) : Bool := art3_7_afh
 
 /-! ## Overdraagbaarheid en titel (art. 3:83–3:85) -/
 
+/-- Geldvorderingen uit beroep of bedrijf waarvoor een verbod op overdracht wel mag (art. 3:83 lid 4). -/
+@[artikel "3:83" 4]
+inductive VerbodToegestaan where
+  /-- a -/
+  | betaalOfSpaarrekening
+  /-- b: een krediet of lening met meer partijen aan de kant van de kredietgever, nu of later. -/
+  | kredietMeerdereKredietgevers
+  /-- c: van of op een clearinginstelling, centrale tegenpartij, afwikkelende instantie, verrekeningsinstituut of centrale bank. -/
+  | clearingOfCentraleBank
+  /-- d: volgens afspraak te betalen op een rekening voor loonbelasting, omzetbelasting en premies (Invorderingswet 1990). -/
+  | geblokkeerdeRekening
+  deriving DecidableEq, Repr
+
+/-- Wat voor vordering het is, voor het verbod op verpandingsverboden (art. 3:83 lid 3 en 4). -/
+@[artikel "3:83" 3, artikel "3:83" 4]
+inductive Vorderingssoort where
+  /-- Geen geldvordering op naam uit beroep of bedrijf, zoals een vordering van een particulier of een recht op levering. -/
+  | gewoon
+  /-- Een geldvordering op naam uit de uitoefening van een beroep of bedrijf, eventueel met een uitzondering van lid 4. -/
+  | handel (uitzondering : Option VerbodToegestaan)
+  deriving DecidableEq, Repr
+
+/-- Lid 3 geldt, en lid 4 niet. -/
+@[artikel "3:83" 3, artikel "3:83" 4]
+def Vorderingssoort.lid3Geldt : Vorderingssoort → Bool
+  | .handel none => true
+  | _ => false
+
+/-- Art. 3:94 lid 5 en 3:239 lid 5: bij een handelsvordering gebeurt de mededeling aan de schuldenaar schriftelijk. Leeskeuze: een mondelinge mededeling telt dan niet (art. 3:39). Andere lezing: een ordevoorschrift, zodat zij wel werkt. -/
+@[artikel "3:94" 5, artikel "3:239" 5]
+def Vorderingssoort.mededelingTelt (s : Vorderingssoort) (schriftelijk : Bool) : Bool := !s.lid3Geldt || schriftelijk
+
+vereist WetOpHetFinancieelToezicht art "1:1" voor VerbodToegestaan omdat "art. 3:83 lid 4 onder c: clearinginstelling"
+vereist Faillissementswet art "212a" voor VerbodToegestaan omdat "art. 3:83 lid 4 onder c: centrale tegenpartij, afwikkelende instantie, verrekeningsinstituut en centrale bank"
+vereist Invorderingswet1990 art "34" lid 3 voor VerbodToegestaan omdat "art. 3:83 lid 4 onder d: de geblokkeerde rekening"
+vereist Invorderingswet1990 art "35" lid 5 voor VerbodToegestaan omdat "art. 3:83 lid 4 onder d: de geblokkeerde rekening"
+vereist Invorderingswet1990 art "35a" lid 4 voor VerbodToegestaan omdat "art. 3:83 lid 4 onder d: de geblokkeerde rekening"
+
+/-- Een afspraak tussen schuldeiser en schuldenaar die overdracht of verpanding uitsluit (art. 3:83 lid 2). -/
+@[artikel "3:83" 2, artikel "3:83" 3]
+structure Overdrachtsverbod where
+  gemaaktOp : Dag
+  soort : Vorderingssoort := .gewoon
+  deriving DecidableEq, Repr
+
+/-- Art. 3:83 lid 3 met art. 85a van de Overgangswet: is het verbod op dag `op` nietig? Ook een beding dat overdracht alleen tegengaat, zoals met een boete, is dat. -/
+@[artikel "3:83" 3, artikel "3:83" 4]
+def Overdrachtsverbod.nietig (b : Overdrachtsverbod) (op : Dag) : Bool :=
+  b.soort.lid3Geldt && decide (OvergangswetNieuwBurgerlijkWetboek.art85a_nietigVanaf b.gemaaktOp ≤ op)
+
 /-- Een recht en wat zich tegen overdracht kan verzetten (art. 3:83). -/
-@[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 3]
+@[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 5]
 inductive Overdraagbaarheid where
   /-- Lid 1: eigendom of een beperkt recht; `verzet`: de wet of de aard van het recht staat overdracht in de weg. -/
   | eigendomOfBeperktRecht (verzet : Bool)
-  /-- Lid 1 en 2: een vordering; `beding`: schuldeiser en schuldenaar hebben overdracht uitgesloten. -/
-  | vordering (verzet beding : Bool)
-  /-- Lid 3: elk ander recht; `wetBepaalt`: de wet zegt dat het overdraagbaar is. -/
+  /-- Lid 1–4: een vordering; `verbod`: schuldeiser en schuldenaar hebben overdracht uitgesloten. -/
+  | vordering (verzet : Bool) (verbod : Option Overdrachtsverbod)
+  /-- Lid 5: elk ander recht; `wetBepaalt`: de wet zegt dat het overdraagbaar is. -/
   | ander (wetBepaalt : Bool)
   deriving DecidableEq, Repr
 
-@[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 3]
-def Overdraagbaarheid.overdraagbaar : Overdraagbaarheid → Bool
+/-- Is het recht op dag `op` over te dragen? Lid 3 zet alleen een afspraak opzij; de wet of de aard van het recht (lid 1) kan ook een handelsvordering nog onoverdraagbaar maken. -/
+@[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 3, artikel "3:83" 5]
+def Overdraagbaarheid.overdraagbaar (o : Overdraagbaarheid) (op : Dag) : Bool := match o with
   | .eigendomOfBeperktRecht verzet => !verzet
-  | .vordering verzet beding => !verzet && !beding
+  | .vordering verzet verbod => !verzet && verbod.all (·.nietig op)
   | .ander wet => wet
 
-/-- **Een vordering kun je bij afspraak onoverdraagbaar maken, een huis niet**: art. 3:83 lid 2 geldt alleen voor vorderingen. Een verbod om het huis door te verkopen bindt alleen de koper zelf. -/
-theorem art3_83_beding : (Overdraagbaarheid.vordering false true).overdraagbaar = false ∧ (Overdraagbaarheid.eigendomOfBeperktRecht false).overdraagbaar = true := by decide
+/-- **Een particulier kan zijn vordering bij afspraak onoverdraagbaar maken, een huis niet**: art. 3:83 lid 2 geldt alleen voor vorderingen. Een verbod om het huis door te verkopen bindt alleen de koper zelf. -/
+theorem art3_83_beding (d op : Dag) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d })).overdraagbaar op = false ∧ (Overdraagbaarheid.eigendomOfBeperktRecht false).overdraagbaar op = true := ⟨rfl, rfl⟩
+
+/-- **Sinds 1 oktober 2025 maakt een verpandingsverbod voor een handelsvordering niets meer uit, hoe oud de afspraak ook is.** -/
+theorem art3_83_lid3_zonderGevolg (v : Bool) (b : Overdrachtsverbod) (op : Dag) (h : b.soort.lid3Geldt = true) (hg : b.gemaaktOp ≤ op) (ho : Datum.nr ⟨2025, 10, 1⟩ ≤ op) :
+    (Overdraagbaarheid.vordering v (some b)).overdraagbaar op = (Overdraagbaarheid.vordering v none).overdraagbaar op := by
+  simp [Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.nietig, h, OvergangswetNieuwBurgerlijkWetboek.art85a_uitgewerkt _ _ hg ho]
+
+/-- **Een oud verbod hield de overdracht nog tot en met 30 september 2025 tegen.** Een cessie van die dag mislukt dus, een van de dag erna niet. -/
+theorem art3_83_lid3_overgang : let v : Overdraagbaarheid := .vordering false (some { gemaaktOp := Datum.nr ⟨2024, 2, 9⟩, soort := .handel none })
+    v.overdraagbaar (Datum.nr ⟨2025, 9, 30⟩) = false ∧ v.overdraagbaar (Datum.nr ⟨2025, 10, 1⟩) = true := by decide +kernel
+
+/-- **Een bank kan nog wel afspreken dat een tegoed op een zakelijke rekening niet mag worden verpand**, en hetzelfde geldt voor de andere uitzonderingen van lid 4. -/
+theorem art3_83_lid4_uitzondering (u : VerbodToegestaan) (d op : Dag) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d, soort := .handel (some u) })).overdraagbaar op = false := rfl
 
 /-- De titel: de rechtsverhouding die tot overdracht verplicht, zoals koop of schenking (art. 3:84 lid 1–3). -/
 @[artikel "3:84" 1, artikel "3:84" 2, artikel "3:84" 3]
@@ -306,19 +370,31 @@ structure Cessie where
   meegedeeldOp : Option Dag := none
   /-- Lid 2: de schuldenaar was op de dag van de akte onbekend, en is met bekwame spoed ingelicht nadat hij bekend werd. -/
   schuldenaarOnbekendEnSpoedigMeegedeeld : Bool := false
+  soort : Vorderingssoort := .gewoon
+  /-- De mededeling is op schrift gedaan (lid 5). -/
+  schriftelijk : Bool := true
   deriving DecidableEq, Repr
+
+/-- De dag van een mededeling die telt (lid 5). -/
+@[artikel "3:94" 5]
+def Cessie.mededeling (c : Cessie) : Option Dag := if c.soort.mededelingTelt c.schriftelijk then c.meegedeeldOp else none
 
 /-- Vanaf welke dag de verkrijger rechthebbende is. -/
 @[artikel "3:94" 1, artikel "3:94" 2, artikel "3:94" 3]
 def Cessie.overgegaanOp (c : Cessie) : Option Dag :=
-  if c.stil then some c.akteOp else if c.schuldenaarOnbekendEnSpoedigMeegedeeld then c.meegedeeldOp.map fun _ => c.akteOp else c.meegedeeldOp.map (max c.akteOp)
+  if c.stil then some c.akteOp else if c.schuldenaarOnbekendEnSpoedigMeegedeeld then c.mededeling.map fun _ => c.akteOp else c.mededeling.map (max c.akteOp)
 
 /-- Art. 3:94 lid 3: tegen de schuldenaar werkt ook een stille cessie pas na mededeling. -/
 @[artikel "3:94" 3]
-def Cessie.schuldenaarMoetAanVerkrijgerBetalen (c : Cessie) (op : Dag) : Bool := c.meegedeeldOp.any (· ≤ op) && c.overgegaanOp.any (· ≤ op)
+def Cessie.schuldenaarMoetAanVerkrijgerBetalen (c : Cessie) (op : Dag) : Bool := c.mededeling.any (· ≤ op) && c.overgegaanOp.any (· ≤ op)
 
 /-- **Bij een stille cessie is de nieuwe schuldeiser meteen rechthebbende, maar wie niets hoorde betaalt bevrijdend aan de oude.** -/
 theorem art3_94_stil (d op : Dag) : Cessie.overgegaanOp { akteOp := d, stil := true } = some d ∧ Cessie.schuldenaarMoetAanVerkrijgerBetalen { akteOp := d, stil := true } op = false := ⟨rfl, rfl⟩
+
+/-- **Een telefoontje aan de klant is niet genoeg om een factuur over te dragen.** Bij een openbare cessie van een handelsvordering gaat er dan niets over; bij een stille cessie wel, maar de klant betaalt nog bevrijdend aan de oude schuldeiser. -/
+theorem art3_94_lid5_mondeling (c : Cessie) (h : c.soort.lid3Geldt = true) (hs : c.schriftelijk = false) (op : Dag) :
+    c.schuldenaarMoetAanVerkrijgerBetalen op = false ∧ c.overgegaanOp = if c.stil then some c.akteOp else none := by
+  simp [Cessie.schuldenaarMoetAanVerkrijgerBetalen, Cessie.overgegaanOp, Cessie.mededeling, Vorderingssoort.mededelingTelt, h, hs]
 
 /-- Art. 3:94 lid 4: de schuldenaar kan een gewaarmerkt uittreksel van de akte en de titel vragen; wat hem niet aangaat, mag eruit. Is er geen akte van de titel, dan krijgt hij de inhoud op schrift. -/
 @[artikel "3:94" 4]

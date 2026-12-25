@@ -5,8 +5,8 @@ import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Verzet
 /-!
 # Burgerlijk Wetboek Boek 3, titel 1, afdeling 2: de openbare registers (art. 3:16–3:31)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 De rangorde (art. 3:21) en de bescherming van wie op de registers afgaat (art. 3:24–3:26). `Inschrijving.gaatVoor` is ook te gebruiken bij hypotheek en beslag. Hoe de registers worden gehouden, regelt de Kadasterwet
 (art. 3:16 lid 2). Termijnen van dagen, weken en drie maanden schuiven door de Algemene termijnenwet zo nodig op.

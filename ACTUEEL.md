@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-25. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 160 |
-| gewijzigd, regels nakijken | 42 |
+| actueel | 163 |
+| gewijzigd, regels nakijken | 41 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -55,12 +55,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - gewijzigd en genoemd in onze toelichting: 3.32
   - nieuwe artikelen: 1.10a, 1.25, 1.26, 2.06, 7.06a, 8.09
   - een bijlage is gewijzigd
-- [ ] **BurgerlijkWetboek**: 2024-01-01 → [2026-12-09](https://wetten.overheid.nl/BWBR0005288/2026-12-09)
-  - artikelen met een regel, gewijzigd: 1:5, 1:16, 1:198, 1:227, 1:230, 1:282a, 1:322, 1:342, 3:83, 3:94, 3:239, 3:288, 3:305, 3:305a, 3:310
-  - gewijzigd en genoemd in onze toelichting: 1:253g, 1:298, 6:193c, 7:271, 7:277
-  - met de hand vergelijken, niet als artikel in de bron: 5:20
-  - nieuwe artikelen: 2:336a, 3:305ca, 6:184a, 6:191a, 6:230fa, 6:230fb, 6:230fc, 6:230fd, 6:230oa, 7:61a, 7:70a, 7:125a, 7:128aa, 7:128ba, 7:247b
-  - zonder regel, gewijzigd of vervallen: 76
 - [ ] **CameratoezichtNissewaard**: versie 2 → [versie 3](https://lokaleregelgeving.overheid.nl/CVDR634951/3)
   - artikelen met een regel, gewijzigd: 1
   - een bijlage is gewijzigd

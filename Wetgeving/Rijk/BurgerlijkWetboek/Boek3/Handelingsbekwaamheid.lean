@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 /-!
 # Burgerlijk Wetboek Boek 3, art. 3:32: wie bekwaam is
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 "Voor zover de wet niet anders bepaalt" verwijst naar Boek 1: minderjarigen (art. 1:234) en mensen onder curatele (art. 1:381). Een geestelijke stoornis maakt niet onbekwaam; daarvoor is art. 3:34.
 -/

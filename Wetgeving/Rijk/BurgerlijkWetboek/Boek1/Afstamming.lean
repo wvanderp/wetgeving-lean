@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
 /-!
 # Burgerlijk Wetboek Boek 1, titel 11: afstamming (art. 1:197–1:212)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 `Geboortesituatie.tweedeOuder` rekent uit wie door de geboorte zelf naast de geboortemoeder ouder wordt. Daarna volgen de wegen om dat
 ouderschap weg te nemen (ontkenning), te vestigen (erkenning, vaststelling) en een erkenning te vernietigen, elk met zijn termijn.
@@ -49,7 +49,7 @@ structure Geboortesituatie where
   /-- De echtgenoot of geregistreerde partner op het tijdstip van de geboorte. -/
   partner : Option Moederspartner := none
   overledenPartner : Option OverledenPartner := none
-  /-- Kunstmatige donorbevruchting met een onbekende donor, met de verklaring van de stichting overgelegd bij de geboorteaangifte; de dag van de bevruchting. -/
+  /-- Kunstmatige donorbevruchting met een onbekende donor, met de verklaring van het College donorgegevens (art. 1:198 lid 1 b) overgelegd bij de geboorteaangifte; de dag van de bevruchting. -/
   donorbevruchting : Option Dag := none
   deriving DecidableEq, Repr
 

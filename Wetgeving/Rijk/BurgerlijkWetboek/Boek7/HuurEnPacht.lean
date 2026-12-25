@@ -4,9 +4,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 /-!
 # Burgerlijk Wetboek Boek 7 en 7A: huur, pacht en bruikleen
 
-Bronnen, geldend op 9 februari 2024: Boek 7 (BWBR0005290, toestand 1 januari 2024,
-`BWBR0005290_2024-01-01_1.xml`), art. 7:201, 7:311 en 7:312; Boek 7A (BWBR0006000, toestand
-1 januari 2019), art. 7A:1777.
+Bronnen, geldend op 25 december 2026: Boek 7 (BWBR0005290, toestand 9 december 2026,
+`BWBR0005290_2026-12-09_0.xml`), art. 7:201, 7:311 en 7:312; Boek 7A (BWBR0006000, toestand
+1 juli 2025), art. 7A:1777.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 /-!
 # Burgerlijk Wetboek Boek 1, titel 12: adoptie (art. 1:227–1:232)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 `Adoptieverzoek.belemmeringen` geeft alles wat aan toewijzing in de weg staat. Het belang van het kind en de vraag of het nog iets van zijn ouders te
 verwachten heeft, zijn oordelen van de rechter en komen als invoer binnen.

@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
 /-!
 # Burgerlijk Wetboek Boek 1, titel 14: voogdij (art. 1:280–1:336a)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 Het begin en einde van voogdij krachtens een beschikking rekent `gezagsingang` in `OuderlijkGezag.lean` uit; de gronden voor beëindiging (art. 1:327) staan in
 `CurateleEnGezag.lean`. Het bewind van de voogd staat in `VoogdijBewind.lean`.
@@ -78,6 +78,25 @@ inductive NaGezamenlijkeVoogdij where
 @[artikel "1:282a", artikel "1:282b", artikel "1:323"]
 def naGezamenlijkeVoogdij (doorOverlijden : Bool) : NaGezamenlijkeVoogdij := if doorOverlijden then .anderVanRechtswege else .rechterWijstAan
 
+/-- Waardoor de gezamenlijke voogdij eindigt (art. 1:282a lid 1). -/
+@[artikel "1:282a" 1]
+inductive EindeSamenVoogd where
+  | overlijden (op : Dag)
+  /-- De beschikking die de gezamenlijke uitoefening of de voogdij beëindigt; `voorraadVerzonden`: de dag van verstrekking of verzending als zij uitvoerbaar bij voorraad is. -/
+  | beschikking (gewijsde : Dag) (voorraadVerzonden : Option Dag)
+  deriving DecidableEq, Repr
+
+/-- Art. 1:282a: de dag waarop de gezamenlijke voogdij eindigt. Lid 2 volgt sinds 1 juli 2025 dezelfde regel als elke andere beslissing over gezag (`gezagsingang`). -/
+@[artikel "1:282a" 1, artikel "1:282a" 2]
+def EindeSamenVoogd.dag : EindeSamenVoogd → Dag
+  | .overlijden op => op
+  | .beschikking gewijsde voorraad => gezagsingang gewijsde voorraad
+
+/-- **Hoger beroep houdt een samen gevoerde voogdij niet in stand als de beschikking uitvoerbaar bij voorraad is.** Zij eindigt dan de dag na verzending, hoe lang het beroep ook duurt; anders pas als de beschikking vaststaat. -/
+theorem art1_282a_lid2_beroep (gewijsde verzonden : Dag) :
+    (EindeSamenVoogd.beschikking gewijsde (some verzonden)).dag = verzonden + 1 ∧ (EindeSamenVoogd.beschikking gewijsde none).dag = gewijsde := by
+  simp [EindeSamenVoogd.dag, gezagsingang]
+
 /-- Art. 1:283: een instelling of aanvaarde rechtspersoon met voogdij procedeert daarover zonder advocaat en kosteloos; een gewone voogd niet. -/
 @[artikel "1:283"]
 def art1_283_kosteloos (rechtspersoonMetVoogdij : Bool) : Bool := rechtspersoonMetVoogdij
@@ -139,6 +158,10 @@ def Benoemingsgrond.tijdelijk : Benoemingsgrond → Bool
 /-- Art. 1:297 lid 2: is de voogd in gebreke, dan kan de vervanger een beloning krijgen en is de voogd aansprakelijk voor de kosten en voor diens verrichtingen. -/
 @[artikel "1:297" 2]
 def Benoemingsgrond.voogdAansprakelijk (g : Benoemingsgrond) (gezamenlijkeVoogdij : Bool) : Bool := g == .inGebreke && !gezamenlijkeVoogdij
+
+/-- **Een voogd die ziek of zoek is, betaalt niet voor zijn vervanger; een voogd die het laat afweten wel**, tenzij er een tweede voogd is die het overneemt (lid 4). -/
+theorem art1_297_lid2_alleenInGebreke (g : Benoemingsgrond) (samen : Bool) : g.voogdAansprakelijk samen = true ↔ g = .inGebreke ∧ samen = false := by
+  cases g <;> cases samen <;> decide
 
 /-- Art. 1:296 lid 2 en 1:297 lid 3: is de reden weg, dan ontslaat de rechtbank de tijdelijke voogd op verzoek; bij art. 1:297 niet als zijn ontslag in strijd is met wat het kind nodig heeft. De tekst "tenzij de rechtbank dit niet in het belang van het kind noodzakelijk
 oordeelt" is hier letterlijk gelezen: geen ontslag als de rechtbank het niet noodzakelijk vindt. De ruimere lezing weigert het ontslag alleen als het belang van het kind dat vordert. -/

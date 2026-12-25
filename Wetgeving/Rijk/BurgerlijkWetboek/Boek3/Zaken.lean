@@ -2,8 +2,8 @@ import Basis.Verwijzing
 /-!
 # Burgerlijk Wetboek Boek 3: zaken, onroerend en roerend, vruchtgebruik en zekerheidsrechten
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml` uit de BWB-repository),
-geldend op 9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml` uit de BWB-repository).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 De APV gebruikt "zaak" (1:1 rechthebbende) en "onroerende zaak" (2:60, 3:22, 4:15) zonder
 definitie; Boek 3 geeft die. Of een gebouw "duurzaam met de grond is verenigd" is een feit van

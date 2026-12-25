@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 /-!
 # Burgerlijk Wetboek Boek 3, titel 2: rechtshandelingen, vorm, nietigheid en wilsgebreken (art. 3:32–3:44 en 3:57–3:58)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Een `Rechtshandeling` heeft nul of meer gebreken (`Gebrek`), elk met een gevolg: nietig, vernietigbaar of geen. Het zwaarste gevolg telt (`Rechtshandeling.geldigheid`). Boek 6 en 7 voegen gebreken toe met `Gebrek.anders`; dwaling bij een
 overeenkomst (art. 6:228) heeft al een eigen naam. De pauliana (art. 3:45) staat in `Pauliana.lean`, het vernietigen zelf in `Vernietiging.lean`, wie onbekwaam is in `Handelingsbekwaamheid.lean`. Art. 3:59 staat bij `Schakelbepaling`.

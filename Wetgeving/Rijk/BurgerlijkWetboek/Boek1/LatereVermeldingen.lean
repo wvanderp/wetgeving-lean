@@ -6,8 +6,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeboorteEnOverlijden
 /-!
 # Burgerlijk Wetboek Boek 1, titel 4: latere vermeldingen, buitenlandse akten, geslacht en de Commissie van advies (art. 1:20–1:21 en 1:25–1:29f)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
