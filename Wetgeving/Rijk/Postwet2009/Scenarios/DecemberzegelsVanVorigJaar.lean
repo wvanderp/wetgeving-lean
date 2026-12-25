@@ -11,9 +11,9 @@ Op eerste kerstdag 2026 vindt iemand een vel decemberzegels van PostNL, met plaa
 november 2025 t/m 3 januari 2026." Kunnen deze zegels nog op een kerst- of nieuwjaarskaart? Moet er iets bij? En wanneer komt de
 kaart aan?
 
-De verpakking bestaat echt; de kaart is verzonnen. De Postwet zegt niet hoelang een postzegel geldig is. PostNL stelt de
-voorwaarden en tarieven vast (art. 24 Postwet) en moet postzegels als betaling aannemen (art. 6 Postbesluit). Het antwoord staat dus in de
-voorwaarden van PostNL, en het Burgerlijk Wetboek zegt hoe je die leest als zij elkaar tegenspreken (art. 6:238).
+Het vel bestaat echt: er zitten nog 15 van de 20 zegels op, en op elke zegel staat "December" en "Nederland 2025". De kaart is
+verzonnen. De Postwet zegt niet hoelang een postzegel geldig is. PostNL stelt de voorwaarden en tarieven vast (art. 24 Postwet) en
+moet postzegels als betaling aannemen (art. 6 Postbesluit). Het antwoord staat dus in de voorwaarden van PostNL, en het Burgerlijk Wetboek zegt hoe je die leest als zij elkaar tegenspreken (art. 6:238).
 
 Bronnen van PostNL, alle gelezen op 25 december 2026:
 * [Geldigheid](https://www.postnl.nl/klantenservice/decemberzegels/geldigheid/): "Zit er een vervaldatum op decemberzegels? Nee". En over
@@ -28,7 +28,6 @@ Bronnen van PostNL, alle gelezen op 25 december 2026:
   art. 14.2: genoeg gefrankeerd is een stuk met het verschuldigde bedrag aan "ongebruikte, geldige Postzegels".
 
 Aangenomen:
-* op de zegels staat "december" en zij zijn niet gebruikt; op de foto is alleen de achterkant van de verpakking te zien;
 * PostNL is dezelfde rechtspersoon als het aangewezen Koninklijke TNT Post BV, onder een nieuwe naam. Dat is niet in het
   Handelsregister nagekeken;
 * wat PostNL op haar website over de zegels belooft, hoort bij de overeenkomst;
