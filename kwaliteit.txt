@@ -115,7 +115,7 @@ Wegenverkeerswet1994 40 1 0
 Wegenwet 15 1 0
 WetAlgemeneBepalingenOmgevingsrecht 1 0 0
 WetAlgemeneRegelsHerindeling 89 0 0
-WetArbeidVreemdelingen 8 2 0
+WetArbeidVreemdelingen 18 2 0
 WetBasisadministratiesPersoonsgegevensBES 4 0 0
 WetBasisregistratiePersonen 306 113 0
 WetBibob 8 2 0

@@ -6,8 +6,7 @@ import Wetgeving.Rijk.BesluitUitvoeringWav2022.H08.Weigering
 /-!
 # Wet arbeid vreemdelingen, art. 1–4 en 18: werken met of zonder tewerkstellingsvergunning
 
-Bron: BWBR0007149, toestand 1 januari 2024 uit de BWB-repository, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0007149/2024-02-09>
+Bron: BWBR0007149, toestand 12 juni 2026. <https://wetten.overheid.nl/BWBR0007149/2026-06-12>
 
 De wet heeft geen hoofdstukken; alles staat in `H01`. Het verbod van art. 2 richt zich tot de
 **werkgever**, niet tot de vreemdeling.
@@ -78,6 +77,20 @@ def art4_lid2_afgifte (v : Verblijf) (d : Dag) (vijfJaarArbeidsvergunning catego
     Bool :=
   (Vreemdelingenwet2000.art8_gronden v d).any (fun grond => grond == .b || grond == .d) ||
     vijfJaarArbeidsvergunning || categorieBesluit
+
+/-- **Wie de oude asielvergunning voor onbepaalde tijd heeft, mag vrij werken, maar dat moet op zijn document staan.** De vrijstelling van art. 6.1 van het
+Besluit uitvoering Wav 2022 geldt alleen voor de vergunning van art. 28. Voor een vergunning van art. 33 van de Vreemdelingenwet 2000 (oud) loopt de
+vrijheid via de aantekening van art. 4, die de minister moet afgeven. -/
+theorem asielOnbepaald_aantekening (vanaf d : Dag) (h : vanaf ≤ d) (hv : vanaf < Vreemdelingenwet2000.pactdatum.nr) (b c : Bool) :
+    let oud : Verblijf := { status := .andere, vergunningen := [⟨.asielOnbepaald, vanaf, none⟩] }
+    art3_uitgezonderd oud d {} = false ∧ art4_lid2_afgifte oud d b c = true ∧ art4_lid1_vrij oud d { aantekeningVrijeArbeid := true } = true := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [art3_uitgezonderd, vrijgesteldeCategorie, BesluitUitvoeringWav2022.art2_1_kennismigrant,
+      BesluitUitvoeringWav2022.art6_1_asiel, BesluitUitvoeringWav2022.art6_5_tijdelijkeBescherming, heeft]
+  · unfold art4_lid2_afgifte
+    rw [Vreemdelingenwet2000.asielOnbepaald_overgang vanaf d h]
+    simp [hv]
+  · simp [art4_lid1_vrij, heeft, Vreemdelingenwet2000.Vergunning.geldtOp, h]
 
 /-- **Koppelpunt APV 2:28b lid 2 c** (`illegaleArbeid`, onderdeel Wav): de opdrachtgever laat een
 vreemdeling arbeid verrichten in strijd met art. 2 lid 1. -/
