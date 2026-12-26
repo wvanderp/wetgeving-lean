@@ -266,7 +266,8 @@ def bekijk_bwb(r):
 
 def bekijk_cvdr(r):
     for i in r.ids:
-        m = re.search(rf"{i}/(\d+)", r.bron) if i == r.id else None
+        # Bij `overigeIds` staat de gelezen versie in de toelichting van Regeling.lean; zonder vermelding is dat versie 1.
+        m = re.search(rf"{i}/(\d+)", r.bron if i == r.id else r.tekst)
         n = gelezen = int(m[1]) if m else 1
         versies, mis = {}, 0
         while mis < 3:

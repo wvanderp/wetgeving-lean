@@ -168,9 +168,10 @@ def art2_77_cameragebied (g : Option CameratoezichtNissewaard.Gebied) (d : Dag) 
   g.any (CameratoezichtNissewaard.art1_aangewezen · (Kalender.datumVan d))
 
 /-- **Bevinding.** Voor een openbare plaats maakt de lezing niet uit. In een voor ieder toegankelijk gebouw
-(een station of winkelcentrum) mogen de camera's alleen als lid 2 een aanwijzing is. -/
-example :
-    let b := CameratoezichtNissewaard.besluit151c true true
+mogen de camera's alleen als lid 2 een aanwijzing is. Dat raakt het besluit voor 2026–2028, dat het metro- en
+busstation Spijkenisse Centrum noemt. -/
+theorem art2_77_station :
+    let b := CameratoezichtNissewaard.besluit151c CameratoezichtNissewaard.art1_besluit2026 true true
     let plein : Art2_77_Plaats := { plaats := H1.voorbeeldPlantsoen }
     let station : Art2_77_Plaats := { plaats := { openVoorPubliek := true, grondwet := { gebouw := true } } }
     art2_77_kanPlaatsen .geenAanwijzing b [plein] = true ∧
@@ -178,6 +179,15 @@ example :
     art2_77_kanPlaatsen .algemeneAanwijzing b [plein, station] = true ∧
     art2_77_kanPlaatsen .geenAanwijzing { b with noodzakelijk := false } [plein] = false := by
   decide +kernel
+
+/-- **Cameratoezicht nu.** Op de peildatum hangen er op grond van 2:77 camera's in alle vier de gebieden, elders niet. Zonder nieuw
+besluit stopt dat op 1 januari 2029. -/
+theorem art2_77_peildatum (g : Option CameratoezichtNissewaard.Gebied) :
+    art2_77_cameragebied g peildatum.nr = g.isSome ∧
+      art2_77_cameragebied g (⟨2029, 1, 1⟩ : Datum).nr = false := by
+  cases g with
+  | none => decide +kernel
+  | some g => cases g <;> decide +kernel
 
 /-- Op 9 februari 2024 is het metrostation Heemraadlaan een cameragebied; op 7 juni 2023 nog niet. -/
 example :
