@@ -57,6 +57,7 @@ def art1_vreemdeling : Status → Bool
 staat in art. 3.4 lid 1 Vreemdelingenbesluit 2000, a–s). -/
 inductive Beperking where
   | gezinslid
+  /-- b: alleen nog voor langdurig ingezetenen. De grond voor vermogende vreemdelingen verviel op 17 april 2024; bestaande vergunningen blijven te verlengen (Stb. 2024, 83, art. IV). -/
   | economischNietActief
   | zelfstandige
   | kennismigrant

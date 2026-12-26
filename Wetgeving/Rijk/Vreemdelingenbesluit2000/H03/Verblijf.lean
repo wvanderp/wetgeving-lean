@@ -4,38 +4,24 @@ import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 /-!
 # Vreemdelingenbesluit 2000, art. 3.1 en 3.3
 
-Bron: BWBR0011825, toestand 1 januari 2024 uit de BWB-repository, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0011825/2024-02-09>
+Bron: BWBR0011825, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011825/2026-12-17>
 
-Art. 3.1 vult art. 8 onder f en g Vw in (blijft uitzetting achterwege?), art. 3.3 de vrije termijn
-van art. 12 Vw. De beperkingen van art. 3.4 lid 1 staan als `Vreemdelingenwet2000.Beperking`.
+Art. 3.1 vult art. 8 onder f en g Vw in (blijft uitzetting achterwege?), art. 3.3 de vrije termijn van art. 12 Vw. Art. 3.1 gaat sinds 12 juni 2026 alleen nog over reguliere
+aanvragen (Stb. 2026, 128); voor asiel geldt art. 10 van de Procedureverordening. Het oude lid 2–5 staat in `UitzettingAsielTot2026.lean`. De beperkingen van art. 3.4 lid 1 staan als `Vreemdelingenwet2000.Beperking`.
 -/
 
 namespace Wetgeving.Vreemdelingenbesluit2000
 
-/-- Art. 3.1 lid 1: een reguliere aanvraag, of een verlenging of wijziging, schort de uitzetting op,
-behalve naar het voorlopig oordeel van de minister in de gevallen a en b. -/
-@[artikel "3.1" 1]
-def art3_1_lid1_achterwege (herhaaldeAanvraag gevaar : Bool) : Bool := !(herhaaldeAanvraag || gevaar)
+/-- Art. 3.1: een aanvraag voor een reguliere vergunning, of om die te verlengen of te wijzigen, houdt de uitzetting tegen. Dat geldt niet als het naar het voorlopig oordeel van de
+minister een herhaalde aanvraag is (a), of de vreemdeling een gevaar is voor de openbare orde of nationale veiligheid (b). -/
+@[artikel "3.1"]
+def art3_1_achterwege (herhaaldeAanvraag gevaar : Bool) : Bool := !(herhaaldeAanvraag || gevaar)
 
-/-- Art. 3.1 lid 2: de uitzonderingen a–e bij een eerste of volgende asielaanvraag. -/
-@[artikel "3.1" 2]
-structure Asieluitzonderingen where
-  a_opvolgendNaAfwijzingOpvolgende : Bool := false
-  b_eerderNietInBehandeling : Bool := false
-  c_overleveringAanLidstaatOfTribunaal : Bool := false
-  d_uitleveringAanDerdeLand : Bool := false
-  e_louterVertraging : Bool := false
-  deriving DecidableEq, Repr
-
-/-- Art. 3.1 lid 2 en 3: een asielaanvraag schort de uitzetting op, tenzij een uitzondering geldt;
-de uitzonderingen gelden niet bij strijd met het Vluchtelingenverdrag, Unierecht, het EVRM of het
-Antifolterverdrag. -/
-@[artikel "3.1" 2]
-def art3_1_lid2_3_achterwege (u : Asieluitzonderingen) (verdragsschendingBijUitzetting : Bool) : Bool :=
-  verdragsschendingBijUitzetting ||
-    !(u.a_opvolgendNaAfwijzingOpvolgende || u.b_eerderNietInBehandeling ||
-      u.c_overleveringAanLidstaatOfTribunaal || u.d_uitleveringAanDerdeLand || u.e_louterVertraging)
+/-- **Wie voor het eerst een reguliere vergunning vraagt, verblijft hier intussen rechtmatig** (art. 8 onder f 1° van de wet). Bij een herhaalde aanvraag niet. -/
+theorem art3_1_rechtmatig (herhaald gevaar : Bool) (d : Dag) :
+    Vreemdelingenwet2000.verblijftInStrijd
+      { status := .andere, procedure := some (.eersteAanvraag (art3_1_achterwege herhaald gevaar)) } d = (herhaald || gevaar) := by
+  cases herhaald <;> cases gevaar <;> rfl
 
 /-- Art. 3.3 lid 1: de groepen. Waar het besluit de duur aan het visum of de reis overlaat, is die
 invoer. -/
@@ -59,23 +45,48 @@ inductive Groep where
   | onderzoekerMobiliteit
   /-- Lid 5: student van een andere lidstaat. -/
   | studentMobiliteit
-  /-- g. -/
+  /-- g: houder van een Europese blauwe kaart van een andere lidstaat, na twaalf maanden daar (of zes in een tweede lidstaat), en gezin. Sinds 12 juni 2024. -/
+  | blauweKaartElders
+  /-- h. -/
   | andere
   deriving DecidableEq, Repr
 
-/-- Art. 3.3 lid 1, 4 en 5: de vrije termijn in dagen. -/
+/-- Art. 3.3 lid 1, 4 en 5: de vrije termijn in dagen; voor lid 4 en 5 is dat het maximum ("ten hoogste"). -/
 @[artikel "3.3"]
 def art3_3_dagen : Groep → Nat
   | .doorreis n | .reisvisum n | .mvv n => n
   | .kortVerblijf verlengd | .schengentitel verlengd => if verlengd then 180 else 90
   | .langdurigIngezeteneElders => 90
+  | .blauweKaartElders => 30
   | .onderzoekerMobiliteit => 180
   | .studentMobiliteit => 360
   | .andere => 8
 
-/-- Art. 12 lid 2 Vw begrenst elke termijn op 180 dagen; art. 3.3 lid 5 van het besluit geeft
-mobiele studenten 360 dagen. Naar de letter gaat het besluit daarmee boven de wet uit. -/
-theorem art3_3_lid5_bovenWettelijkMaximum : 180 < art3_3_dagen .studentMobiliteit := by decide
+/-- De duur die het besluit aan een visum of reis overlaat. -/
+def Groep.invoer : Groep → Nat
+  | .doorreis n | .reisvisum n | .mvv n => n
+  | _ => 0
+
+/-- **Het besluit blijft nu binnen de wet.** Art. 12 lid 2 van de wet staat sinds 1 juli 2025 360 dagen toe. Tot die dag was dat 180, en gaf art. 3.3 lid 5 mobiele studenten twee keer
+zo veel als de wet toeliet. -/
+theorem art3_3_binnenWet (g : Groep) (h : g.invoer ≤ Vreemdelingenwet2000.art12_lid2_maximum) :
+    art3_3_dagen g ≤ Vreemdelingenwet2000.art12_lid2_maximum ∧ 180 < art3_3_dagen .studentMobiliteit := by
+  refine ⟨?_, by decide⟩
+  cases g with
+  | doorreis | reisvisum | mvv => exact h
+  | kortVerblijf v | schengentitel v => cases v <;> decide
+  | _ => decide
+
+/-- Art. 3.3 lid 6: bij onderzoekers en studenten eindigt de termijn meteen als de minister ernstige redenen heeft om te denken dat het verblijf een ander doel dient. `vastgesteld`: de dagen
+sinds inreis tot die vaststelling. -/
+@[artikel "3.3" 6]
+def art3_3_lid6_dagen (g : Groep) (vastgesteld : Option Nat) : Nat :=
+  match g, vastgesteld with
+  | .onderzoekerMobiliteit, some n | .studentMobiliteit, some n => min (art3_3_dagen g) n
+  | _, _ => art3_3_dagen g
+
+/-- Een student die hier na honderd dagen alleen blijkt te werken, verliest de rest van zijn termijn. Een toerist houdt de zijne: voor hem geldt lid 6 niet. -/
+theorem art3_3_lid6_student : art3_3_lid6_dagen .studentMobiliteit (some 100) = 100 ∧ art3_3_lid6_dagen (.kortVerblijf false) (some 50) = 90 := by decide
 
 /-- Art. 3.3 lid 2 en 3: bij een reisvisum en bij kort verblijf eindigt de termijn uiterlijk op de
 achtste dag nadat blijkt dat de vreemdeling langer wil blijven. `voornemen` telt de dagen sinds
