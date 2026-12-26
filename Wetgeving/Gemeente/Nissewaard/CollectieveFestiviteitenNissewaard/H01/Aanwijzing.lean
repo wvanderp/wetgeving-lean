@@ -4,6 +4,8 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Bijlage1.BebouwdeKommen
 /-!
 # Aanwijzingsbesluiten collectieve festiviteiten Nissewaard 2020 en 2024
 
+De besluiten voor 2025, 2026 en 2027 staan in `Vanaf2025.lean`.
+
 Besluiten van het college op grond van APV 4:2 lid 1:
 
 * 2024: CVDR703909/1, Gemeenteblad 2023, 496036, van 14 november 2023, bekendgemaakt op
@@ -46,7 +48,7 @@ structure Tijdvak where
   vanUur : Nat
   totUur : Nat
   gebied : Gebied
-  /-- De weekdag zoals die in de tabel staat (alleen in 2024). -/
+  /-- De weekdag zoals die in de tabel staat (niet in 2020). -/
   vermeldeWeekdag : Option Weekdag := none
   deriving DecidableEq, Repr
 
@@ -119,7 +121,8 @@ def art1_besluit2020 : Besluit where
      ⟨"Oudejaarsavond", ⟨2020, 12, 31⟩, 20, 24, .heleGemeente, none⟩]
 
 /-- Art. 2 verwijst voor de geluidsniveaus naar de waarden van APV 4:2 zelf; het besluit stelt
-geen eigen normen. Het bereik is het bebouwde gedeelte van een inrichting type A of B. -/
+geen eigen normen. Het bereik is het bebouwde gedeelte van een inrichting type A of B. Zie
+`APVNissewaard2020.H4.art4_2_besluitBereik`. -/
 @[artikel "2"]
 def art2_bereik (typeAofB bebouwdeGedeelte : Bool) : Bool := typeAofB && bebouwdeGedeelte
 

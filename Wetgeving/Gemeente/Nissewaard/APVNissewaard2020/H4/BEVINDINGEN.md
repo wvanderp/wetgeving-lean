@@ -44,9 +44,9 @@ dagdeel van 23.00–07.00 uur telt bij zijn begindatum. Voor afzonderlijke, geda
 een besluit andere grenzen geven. Eenheden rond middernacht en de jaargrens worden volgens die
 toerekening getoetst. Werkelijke klokwissels en individuele kalenderafwijkingen zijn vervolgwerk.
 
-Het [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2024](https://zoek.officielebekendmakingen.nl/gmb-2023-496036.html)
-levert de aanwijzingen van 4:2 lid 1 onder b (`art4_2_aanwijzingen2024`). Ieder tijdvak heeft een eigen
-gebied. Het besluit is tijdig bekendgemaakt, dat voor 2020 niet (`art4_2_lid4_besluiten`). Tijdens het
-Spijkenisse Festival zijn uren na 02.00 uur aangewezen waarvoor de tabel van 4:2 lid 6 geen waarde
-heeft (`art4_2_festival_zonder_norm`). Het besluit noemt alleen geluid; een aanwijzing voor
+De [aanwijzingsbesluiten collectieve festiviteiten](../../CollectieveFestiviteitenNissewaard/README.md) leveren de aanwijzingen van 4:2 lid 1
+onder b (`art4_2_aanwijzingen`): die voor 2020 en 2024 tot en met 2027. Ieder tijdvak heeft een eigen gebied. Alleen het besluit voor
+2020 is te laat bekendgemaakt (`art4_2_lid4_besluiten`). Tijdens het Spijkenisse Festival en in de Nieuwjaarsnacht van 2027 zijn uren na
+02.00 uur aangewezen waarvoor de tabel van 4:2 lid 6 geen waarde heeft (`art4_2_festival_zonder_norm`,
+`art4_2_jaarwisseling2027`). De besluiten noemen alleen geluid; een aanwijzing voor
 sportverlichting (4:2 lid 2) is niet gevonden.

@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 215 |
-| gewijzigd, regels nakijken | 10 |
+| actueel | 216 |
+| gewijzigd, regels nakijken | 9 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 3 |
@@ -21,9 +21,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - zonder regel, gewijzigd of vervallen: 42
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
-  - een bijlage is gewijzigd
-- [ ] **CameratoezichtNissewaard**: versie 2 → [versie 3](https://lokaleregelgeving.overheid.nl/CVDR634951/3)
-  - artikelen met een regel, gewijzigd: 1
   - een bijlage is gewijzigd
 - [ ] **Invorderingswet1990**: 2024-01-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0004770/2026-10-01)
   - artikelen met een regel, gewijzigd: 9
@@ -49,7 +46,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 
 Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwijzingen. Een geldende regeling die er nog op steunt, moet worden nagekeken: is er een opvolger, of verwijst de tekst zelf nog zo? Zonder vakje: al vervallen vóór 2024-02-09, of nergens meer gebruikt.
 
-- [ ] **CameratoezichtNissewaard**: het register noemt geen einde, maar de tekst gold tot en met 2025-12-31
 - **APVNissewaard2016**, sinds 2020-04-29; nog gebruikt door APVNissewaard2020
 - **AanwijzingsbesluitStandplaatsenNissewaard**, sinds 2023-10-04; nog gebruikt door NadereRegelsStandplaatsenNissewaard
 - **ActiviteitenbesluitMilieubeheer**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
@@ -68,7 +64,7 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 
 Al bekendgemaakt, nog niet in werking.
 
-Niets gevonden.
+- CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01
 
 Het Basiswettenbestand toont een nieuwe versie van een wet meestal pas rond de dag van ingang.
 
@@ -119,7 +115,6 @@ Of er bij een APV-artikel een uitvoeringsbesluit is, is voor het laatst onderzoc
 - [ ] 2026-07-29: [Aanwijzingsbesluit veiligheidsrisicogebieden Nissewaard 17 juli maart 2026 tot en met 16 juli 2027](https://lokaleregelgeving.overheid.nl/CVDR765041)
 - [ ] 2026-04-14: [Aanwijzingsbesluit toezichthouders ROBT Nissewaard 2026-2029](https://lokaleregelgeving.overheid.nl/CVDR760300)
 - [ ] 2026-01-01: [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR747819)
-- [ ] 2026-01-01: [Aanwijzingsbesluit cameratoezicht openbare plaatsen Nissewaard 2026 - 2028](https://lokaleregelgeving.overheid.nl/CVDR750287)
 - [ ] 2025-12-19: [Aanwijzingsbesluit camperplaatsen Nissewaard](https://lokaleregelgeving.overheid.nl/CVDR750300)
 - [ ] 2025-11-06: [Aanwijzingsbesluit voerverbod bus- en metrostation Spijkenisse Centrum](https://lokaleregelgeving.overheid.nl/CVDR746205)
 - [ ] 2025-11-06: [Aanwijzingsbesluit fietsenstalling en stallingverbod bus- en metrostation Spijkenisse Centrum](https://lokaleregelgeving.overheid.nl/CVDR746224)

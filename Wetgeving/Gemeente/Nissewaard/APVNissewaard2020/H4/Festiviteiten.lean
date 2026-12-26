@@ -3,7 +3,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Werkdagen
 import Wetgeving.Rijk.ActiviteitenbesluitMilieubeheer.H03.Sportverlichting
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.H07.Geluid
-import Wetgeving.Gemeente.Nissewaard.CollectieveFestiviteitenNissewaard.H01.Aanwijzing
+import Wetgeving.Gemeente.Nissewaard.CollectieveFestiviteitenNissewaard.H01.Vanaf2025
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
 /-!
@@ -491,17 +491,15 @@ def art4_2_lid1b_uitBesluit (b : Wetgeving.CollectieveFestiviteitenNissewaard.Be
       gebied := v.gebied.bevat
       bekendgemaakt := b.bekendgemaakt.nr }
 
-/-- De aanwijzingen in het besluit voor 2024. -/
+/-- De aanwijzingen uit alle besluiten van het college. Elke aanwijzing draagt haar eigen dag, zodat vanzelf het besluit van het jaar
+zelf geldt. -/
 @[artikel "4:2"]
-def art4_2_aanwijzingen2024 : List Art4_2_Aanwijzing :=
-  art4_2_lid1b_uitBesluit Wetgeving.CollectieveFestiviteitenNissewaard.art1_besluit2024
+def art4_2_aanwijzingen : List Art4_2_Aanwijzing :=
+  Wetgeving.CollectieveFestiviteitenNissewaard.besluiten.flatMap art4_2_lid1b_uitBesluit
 
-/-- Het besluit voor 2024 is op tijd bekendgemaakt (lid 4), dat voor 2020 niet. -/
+/-- De besluiten sinds 2024 zijn op tijd bekendgemaakt (lid 4), dat voor 2020 niet. -/
 theorem art4_2_lid4_besluiten :
-    art4_2_aanwijzingen2024.all art4_2_lid4_tijdig = true ∧
-    (art4_2_lid1b_uitBesluit
-      Wetgeving.CollectieveFestiviteitenNissewaard.art1_besluit2020).any art4_2_lid4_tijdig =
-        false := by decide
+    art4_2_aanwijzingen.all (fun a => art4_2_lid4_tijdig a == decide (a.jaar ≠ 2020)) = true := by decide +kernel
 
 /-! ## 4:3 Melding incidentele festiviteiten -/
 
@@ -963,17 +961,39 @@ geldt de landelijke 45 dB(A). -/
 theorem art4_2_paardenmarkt :
     let t := Moment.op ⟨2024, 5, 17⟩ 22 0
     let s (k : Wetgeving.APVNissewaard2020.Bijlage1.Kern) :=
-      art4_geluidsituatie voorbeeldCafe ⟨k, false⟩ t art4_2_aanwijzingen2024 [] true (some ⟨[true]⟩)
+      art4_geluidsituatie voorbeeldCafe ⟨k, false⟩ t art4_2_aanwijzingen [] true (some ⟨[true]⟩)
     art4_grenswaarde (s .geervliet) .LArLT .gevel = some 63 ∧
-    art4_grenswaarde (s .zuidland) .LArLT .gevel = some 45 := by decide
+    art4_grenswaarde (s .zuidland) .LArLT .gevel = some 45 := by decide +kernel
 
 set_option maxRecDepth 4000 in
+/-- **De jaarwisseling van 2026 op 2027.** In heel de gemeente geldt op oudejaarsavond de ruimere tabel van 4:2: 63 dB(A) tot 23.00 uur, dan
+58. Na middernacht neemt het besluit voor 2027 het over. Tussen 02.00 en 04.00 uur is er geen grens, daarna geldt weer de landelijke
+40 dB(A). -/
+theorem art4_2_jaarwisseling2027 (k : Wetgeving.APVNissewaard2020.Bijlage1.Kern) :
+    let s (t : Moment) := art4_geluidsituatie voorbeeldCafe ⟨k, false⟩ t art4_2_aanwijzingen [] true (some ⟨[true]⟩)
+    art4_grenswaarde (s (.op ⟨2026, 12, 31⟩ 22 0)) .LArLT .gevel = some 63 ∧
+    art4_grenswaarde (s (.op ⟨2026, 12, 31⟩ 23 30)) .LArLT .gevel = some 58 ∧
+    art4_grenswaarde (s (.op ⟨2027, 1, 1⟩ 1 30)) .LArLT .gevel = some 58 ∧
+    art4_geldendRegime (s (.op ⟨2027, 1, 1⟩ 3 0)) = .geenNorm ∧
+    art4_grenswaarde (s (.op ⟨2027, 1, 1⟩ 4 0)) .LArLT .gevel = some 40 := by
+  cases k <;> decide +kernel
+
+/-- Art. 2 van de aanwijzingsbesluiten volgt de APV: tijdens een aangewezen festiviteit geldt de tabel van 4:2 lid 6 precies voor het
+bebouwde gedeelte van een inrichting type A of B, op de uren waarvoor de tabel een waarde heeft. -/
+theorem art4_2_besluitBereik (s : Geluidsituatie) (h : s.collectief = true) :
+    (∃ p, art4_geldendRegime s = .festiviteitstabel p) ↔
+      Wetgeving.CollectieveFestiviteitenNissewaard.art2_bereik (art4_1_afd1VanToepassing s.inrichting)
+        s.uitBebouwdGedeelte = true ∧ (art4_2_lid6_periode s.minuut).isSome = true := by
+  unfold art4_geldendRegime Wetgeving.CollectieveFestiviteitenNissewaard.art2_bereik
+  cases art4_1_afd1VanToepassing s.inrichting <;> cases s.uitBebouwdGedeelte <;>
+    cases art4_2_lid6_periode s.minuut <;> simp [h]
+
 /-- **Bevinding.** Tijdens het Spijkenisse Festival is de nacht tot 03.00 uur aangewezen, maar de tabel
 van 4:2 lid 6 houdt op om 02.00 uur. Om 02.30 uur geldt er in de APV dus geen enkele grens. -/
 theorem art4_2_festival_zonder_norm :
     let s := art4_geluidsituatie voorbeeldCafe ⟨.spijkenisse, true⟩ (Moment.op ⟨2024, 8, 31⟩ 2 30)
-      art4_2_aanwijzingen2024 [] true (some ⟨[true]⟩)
-    art4_geldendRegime s = .geenNorm := by decide
+      art4_2_aanwijzingen [] true (some ⟨[true]⟩)
+    art4_geldendRegime s = .geenNorm := by decide +kernel
 
 /-- 35,1 dB(A) onversterkte muziek overdag: in de slaapkamer te veel, in de badkamer geen norm. -/
 example :
