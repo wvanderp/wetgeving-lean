@@ -82,14 +82,14 @@ Postwet2009 25 0 0
 Procedurerichtlijn 7 0 0
 Procedureverordening 46 0 0
 ProceskostenNietTijdigHR2012 1 0 0
-RVV1990 12 1 0
+RVV1990 12 0 0
 RegelingAanwijzingConsumentenvuurwerk 9 0 0
 RegelingDomeinlijstenBoa 13 2 0
 RegelingErkenningenWegverkeer 4 0 0
 RegelingGeluidproduktieSportmotoren 3 0 0
 RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0
-RegelingOptischeEnGeluidssignalen2009 6 1 0
+RegelingOptischeEnGeluidssignalen2009 7 0 0
 RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
 RegelingVoertuigen 1 0 0
 RegelingWapensEnMunitie 9 0 0

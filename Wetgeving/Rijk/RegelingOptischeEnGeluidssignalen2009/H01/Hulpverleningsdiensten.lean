@@ -2,11 +2,9 @@ import Basis.Verwijzing
 import Wetgeving.Rijk.RVV1990.H02.Signalen
 
 /-!
-# Regeling optische en geluidssignalen 2009: aangewezen hulpverleningsdiensten (art. 1 en 2)
+# Regeling optische en geluidssignalen 2009: aangewezen hulpverleningsdiensten (art. 1, 2 en 5 lid 1)
 
-Bron: BWBR0025357, toestand 5 januari 2021 (`BWBR0025357_2021-01-05_0.xml` uit de
-BWB-repository), geldend tot 1 juli 2026 en dus op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0025357/2024-02-09>
+Bron: BWBR0025357, toestand 1 juli 2026. <https://wetten.overheid.nl/BWBR0025357/2026-07-01>
 
 APV 5:33 lid 3 onder a zondert het gebruik uit door "andere krachtens artikel 29, eerste lid,
 [RVV 1990] door de bevoegde minister aangewezen hulpverleningsdiensten". Dit is die aanwijzing.
@@ -72,6 +70,8 @@ inductive Dienst where
   | luchthavenbrandweer
   /-- s: weginspecteurs en officieren van dienst van Rijkswaterstaat. -/
   | rijkswaterstaat
+  /-- t, sinds 1 juli 2026: het Team Bijzondere Bijstand van de Douane (Stcrt. 2026, 21795). -/
+  | teamBijzondereBijstandDouane
   /-- Een dienst die niet in art. 1 lid 2 staat, bijv. een particuliere beveiliger. -/
   | overig
   deriving DecidableEq, Repr
@@ -123,5 +123,28 @@ provinciale weginspecteur of een boa van de gemeente staat niet op de lijst. -/
 example : art1_lid2_aangewezen .rijkswaterstaat = true ∧
     art1_lid2_aangewezen .dcmrMilieudienstRijnmond = true ∧
     art1_lid2_aangewezen .overig = false := by decide
+
+/-- Wie volgens art. 1 is aangewezen en een dringende taak vervult, mag in elk motorvoertuig met zwaailicht en sirene rijden. De
+aanwijzing en art. 2 vullen zo allebei een voorwaarde van art. 29 lid 1 RVV 1990 in. -/
+theorem art1_magSignalenVoeren (d : Dienst) (taakpakket : Bool) (t : Taak) (v : RVV1990.Voertuig)
+    (h : art1_aangewezen d taakpakket t = true) :
+    RVV1990.art29_lid1_magSignalenVoeren v (art29_dienst d) (art2_dringendeTaak t) = RVV1990.art1_motorvoertuig v := by
+  simp only [art1_aangewezen, Bool.and_eq_true] at h
+  simp [RVV1990.art29_lid1_magSignalenVoeren, art29_dienst, RVV1990.art29_lid1_dienst, h.1.1, h.2]
+
+/-! ## Art. 5 lid 1: herkenbaar voor andere weggebruikers -/
+
+/-- Art. 5 lid 1: een voertuig van een aangewezen dienst mag blauw licht hebben als het "aan weerszijden door middel van een embleem of
+naam van de dienst herkenbaar is", met een oppervlak van ten minste 314 cm². Het Team Bijzondere Bijstand van de Douane hoeft niet
+herkenbaar te zijn. -/
+@[artikel "5" 1]
+def art5_lid1_herkenbaarGenoeg (d : Dienst) (aanWeerszijden : Bool) (oppervlak : Nat) : Bool :=
+  d == .teamBijzondereBijstandDouane || (aanWeerszijden && decide (314 ≤ oppervlak))
+
+/-- **Alleen de Douane mag onherkenbaar met zwaailicht rijden.** Is een aangewezen dienst zonder embleem herkenbaar genoeg, dan is het
+dit team. -/
+theorem art5_lid1_alleenDouane (d : Dienst) :
+    art5_lid1_herkenbaarGenoeg d false 0 = true ↔ d = .teamBijzondereBijstandDouane := by
+  simp [art5_lid1_herkenbaarGenoeg]
 
 end Wetgeving.RegelingOptischeEnGeluidssignalen2009

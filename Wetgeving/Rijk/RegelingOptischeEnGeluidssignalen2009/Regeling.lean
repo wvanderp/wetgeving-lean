@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Regeling optische en geluidssignalen 2009"
   soort := .ministerieleRegeling
   id := some "BWBR0025357"
-  toestand := some "2021-01-05"
-  bron := some "https://wetten.overheid.nl/BWBR0025357/2024-02-09"
+  toestand := some "2026-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0025357/2026-07-01"
 
 end Wetgeving.RegelingOptischeEnGeluidssignalen2009
