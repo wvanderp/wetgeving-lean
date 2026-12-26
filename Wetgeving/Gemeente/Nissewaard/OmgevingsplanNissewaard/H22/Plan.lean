@@ -3,17 +3,19 @@ import Wetgeving.Rijk.InvoeringswetOmgevingswet.H04.Omgevingsplan
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.H07.Opslag
 
 /-!
-# Omgevingsplan gemeente Nissewaard op 9 februari 2024
+# Omgevingsplan gemeente Nissewaard
 
-Het plan bestond op de peildatum uit het tijdelijke deel:
+Bron: Gemeenteblad 2026, 505849 (19 november 2026), de tekst die sinds 17 december 2026 geldt. De gebruikte artikelen van hoofdstuk 22
+luiden als in de tekst van 2024 (Gemeenteblad 2024, 104589).
+
+Het plan bestaat uit:
 
 * oude besluiten (bestemmingsplannen, beheersverordeningen; Invoeringswet Omgevingswet art. 4.6). Die
   verschillen per perceel en staan niet in de plantekst. Zij zijn hier **invoer** (`LokaalDeel`);
-* de rijksregels van hoofdstuk 22 (bruidsschat), hieronder ingevuld.
-
-Het nieuwe deel was leeg. In de uitgave van de plantekst in Gemeenteblad 2026, 333682 zijn de
-hoofdstukken 2–21 nog "[Gereserveerd]" en wordt de "eerste wijziging van het omgevingsplan" nog
-voorbereid.
+* de rijksregels van hoofdstuk 22 (bruidsschat), hieronder ingevuld;
+* het nieuwe deel. Tot juni 2026 was dat leeg. Sindsdien gelden twee wijzigingen, elk voor één gebied: hoofdstuk 22a
+  (bedrijventerrein Halfweg) en 22b (Galileilaan). Hun regels per perceel zijn ook invoer. De wijziging van november 2026 voegt
+  alleen titels van lege hoofdstukken toe.
 -/
 
 namespace Wetgeving.OmgevingsplanNissewaard
@@ -72,19 +74,35 @@ def rijksregels {L : Type} (planGaatVoor : L → Bool) : List (Planregel L Activ
         (fun a => art22_41_vanToepassing a.feiten && a.sportverlichting.isSome)
         (fun a => !a.sportverlichting.any art22_239_overtreding) } ]
 
+/-- Een wijziging van het omgevingsplan met eigen regels voor een gebied. -/
+structure Wijziging (L : Type) where
+  hoofdstuk : String
+  inwerkingtreding : Datum
+  regels : List (Planregel L Activiteit)
+
+/-- Hoofdstuk 22a, uitbreiding bedrijventerrein Halfweg: vastgesteld op 6 mei 2026, bekendgemaakt op 20 mei (Gemeenteblad 2026, 231121) en
+vier weken later in werking. Of iemand om schorsing heeft gevraagd, waardoor dat later werd, is niet nagegaan. -/
+def hoofdstuk22a {L : Type} (regels : List (Planregel L Activiteit)) : Wijziging L := ⟨"22a", ⟨2026, 6, 17⟩, regels⟩
+
+/-- Hoofdstuk 22b, woningen en een gezondheidscentrum aan de Galileilaan (Gemeenteblad 2026, 231107); datums als bij 22a. -/
+def hoofdstuk22b {L : Type} (regels : List (Planregel L Activiteit)) : Wijziging L := ⟨"22b", ⟨2026, 6, 17⟩, regels⟩
+
 /-- Wat per perceel moet worden opgezocht in het Omgevingsloket ("Regels op de kaart"). -/
 structure LokaalDeel (L : Type) where
   besluiten : List (RuimtelijkBesluit L Activiteit) := []
   voorbereidingsbesluiten : List (Voorbereidingsbesluit L Activiteit) := []
   /-- Art. 22.1 lid 1: een ouder plan wijkt op deze locatie af van de rijksregels. -/
   planGaatVoor : L → Bool := fun _ => false
+  /-- Het nieuwe deel van het plan (`hoofdstuk22a`, `hoofdstuk22b`). -/
+  wijzigingen : List (Wijziging L) := []
 
 variable {L : Type}
 
-/-- Het omgevingsplan op dag `nu`, zolang het nieuwe deel leeg is. -/
+/-- Het omgevingsplan op dag `nu`. Van het nieuwe deel tellen alleen wijzigingen die dan in werking zijn. -/
 def plan (d : LokaalDeel L) (nu : Dag) : Omgevingsplan L Activiteit :=
   { oudeBesluiten := InvoeringswetOmgevingswet.art4_6_oudeBesluiten d.besluiten nu
-    rijksregels := rijksregels d.planGaatVoor }
+    rijksregels := rijksregels d.planGaatVoor
+    nieuwDeel := (d.wijzigingen.filter fun w => decide (w.inwerkingtreding.nr ≤ nu)).flatMap (·.regels) }
 
 /-- Koppelpunt: strijd met het omgevingsplan (APV 2:28b, 2:37b, 2:38, 2:38a, 2:39, 3:7, 3:9, 5:18 lid
 6 en 5:23 lid 3). Een voorbereidingsbesluit telt mee: het wijzigt het plan (Omgevingswet
@@ -119,10 +137,10 @@ def kampeerterreinBestemd (d : LokaalDeel L) (nu : Dag) (l : L) : Bool :=
         toegelaten { gebruik := .kamperen, feiten := { plaats := .openErfOfTerrein } }
     | _ => false
 
-/-- De rijksregels bestemmen niets: zonder oud plan is er nergens een kampeerterrein. -/
-theorem kampeerterrein_alleen_door_oud_plan (d : LokaalDeel L) (h : d.besluiten = []) (nu : Dag)
+/-- De rijksregels bestemmen niets: zonder oud plan of wijziging is er nergens een kampeerterrein. -/
+theorem kampeerterrein_alleen_door_plan (d : LokaalDeel L) (h : d.besluiten = []) (hw : d.wijzigingen = []) (nu : Dag)
     (l : L) : kampeerterreinBestemd d nu l = false := by
-  simp [kampeerterreinBestemd, plan, h, InvoeringswetOmgevingswet.art4_6_oudeBesluiten,
+  simp [kampeerterreinBestemd, plan, h, hw, InvoeringswetOmgevingswet.art4_6_oudeBesluiten,
     Omgevingsplan.regels, rijksregels]
 
 /-- Voorbeeld met een verzonnen bestemmingsplan "Centrum" dat op perceel 1 alleen horeca toelaat:
@@ -136,6 +154,30 @@ theorem voorbeeld_bestemmingsplan :
     strijdMetOmgevingsplan d 10 1 (a .openbareInrichting) = false ∧
     strijdMetOmgevingsplan d 10 1 (a .standplaats) = true ∧
     strijdMetOmgevingsplan d 10 2 (a .standplaats) = false := by decide
+
+/-- **Een oud bestemmingsplan is niet meer het laatste woord.** Verzonnen voorbeeld: aan de Galileilaan laat hoofdstuk 22b op perceel 1
+alleen wonen toe. Een café mocht er volgens het oude plan; sinds 17 juni 2026 is het in strijd met het omgevingsplan. -/
+theorem voorbeeld_galileilaan :
+    let d : LokaalDeel Nat := {
+      besluiten := [{ figuur := .bestemmingsplan, inwerkingtreding := 0
+                      regels := [{ bron := "voorbeeld", geldtOp := (· == 1)
+                                   werking := .functie fun a => a.gebruik == .openbareInrichting }] }]
+      wijzigingen := [hoofdstuk22b [{ bron := "voorbeeld", geldtOp := (· == 1), werking := .functie fun _ => false }]] }
+    let cafe : Activiteit := { gebruik := .openbareInrichting, feiten := { plaats := .bouwwerk } }
+    strijdMetOmgevingsplan d (Datum.nr ⟨2026, 6, 16⟩) 1 cafe = false ∧
+    strijdMetOmgevingsplan d (Datum.nr ⟨2026, 6, 17⟩) 1 cafe = true := by decide
+
+/-- Een wijziging voor een ander gebied verandert niets: hoofdstuk 22a (Halfweg) raakt een perceel waar geen van haar regels geldt niet. -/
+theorem wijziging_anderGebied (d : LokaalDeel L) (rs : List (Planregel L Activiteit)) (nu : Dag) (l : L) (a : Activiteit)
+    (h : ∀ r ∈ rs, r.geldtOp l = false) (hd : d.wijzigingen = []) :
+    strijdMetOmgevingsplan { d with wijzigingen := [hoofdstuk22a rs] } nu l a = strijdMetOmgevingsplan d nu l a := by
+  have hr : (rs.any fun r => r.strijdig l a) = false := by
+    simp only [List.any_eq_false]
+    intro r hm
+    simp [Omgevingswet.Planregel.strijdig, h r hm]
+  simp only [strijdMetOmgevingsplan, art2_4_strijdMetOmgevingsplan, Omgevingsplan.regels, plan, hd]
+  by_cases hn : (⟨2026, 6, 17⟩ : Datum).nr ≤ nu <;>
+    simp [hoofdstuk22a, hn, List.any_append, hr]
 
 /-- Ook geluid kan strijd met het plan opleveren: een openbare inrichting die 60 dB(A) in de avond op
 de gevel van een woning geeft, is ermee in strijd, zonder dat een bestemmingsplan nodig is. -/

@@ -9,4 +9,4 @@ Gmb-2023-83132, [brontekst](https://zoek.officielebekendmakingen.nl/gmb-2023-831
 
 ## Niet uitgewerkt
 
-- Het besluit staat niet in CVDR, alleen in het Gemeenteblad. Een intrekking of wijziging tot de peildatum is niet gevonden.
+- Het besluit staat niet in CVDR, alleen in het Gemeenteblad. Op 26 december 2026 is in het Gemeenteblad gezocht; een intrekking, wijziging of opvolger is niet gevonden.

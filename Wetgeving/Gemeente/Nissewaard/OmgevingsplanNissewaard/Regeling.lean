@@ -9,6 +9,6 @@ def regeling : Regelingsgegevens where
   naam := "Omgevingsplan gemeente Nissewaard"
   soort := .verordening
   id := some "CVDR696526"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR696526/1"
+  bron := some "https://zoek.officielebekendmakingen.nl/gmb-2026-505849.html"
 
 end Wetgeving.OmgevingsplanNissewaard

@@ -1,10 +1,11 @@
 # Omgevingsplan gemeente Nissewaard
 
-CVDR696526, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR696526/1).
+CVDR696526, tekst zoals die geldt sinds 17 december 2026, [brontekst](https://zoek.officielebekendmakingen.nl/gmb-2026-505849.html).
 
 ## Uitgewerkt
 
-- [CVDR696526 versie 1, geldend op 9 februari 2024](https://lokaleregelgeving.overheid.nl/CVDR696526/1)
+- De plantekst uit [Gemeenteblad 2026, 505849](https://zoek.officielebekendmakingen.nl/gmb-2026-505849.html), met de hand vergeleken met die van [2024, 104589](https://zoek.officielebekendmakingen.nl/gmb-2024-104589.html). Art. 22.1, 22.41, 22.63, 22.67, 22.70, 22.73 en 22.239 luiden hetzelfde.
+- `Wijziging`, `hoofdstuk22a` en `hoofdstuk22b`: het nieuwe deel van het plan. Sinds 17 juni 2026 gelden aparte hoofdstukken voor bedrijventerrein Halfweg ([2026, 231121](https://zoek.officielebekendmakingen.nl/gmb-2026-231121.html)) en de Galileilaan ([2026, 231107](https://zoek.officielebekendmakingen.nl/gmb-2026-231107.html)).
 - `strijdMetOmgevingsplan` in [Plan](H22/Plan.lean). APV 2:28b lid 1 a, 2:37b lid 3 b, 2:38 lid 5, 2:38a lid 5 en 2:39 lid 3 b → locatiegebonden activiteit- en gebruiksregels van het tijdelijke omgevingsplan. Selecteer de regeling en ruimtelijke besluiten die golden op 9 februari 2024.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:28b lid 1 a → `art2_28b_lid1a_strijdOmgevingsplan`.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:37b lid 3 b → `art2_37b_lid3_moetWeigeren`; 2:39 lid 3 b → `art2_39_lid3_moetWeigeren`.
@@ -12,5 +13,7 @@ CVDR696526, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR696526/1).
 - `kampeerterreinBestemd`; bruidsschatregels in het [Invoeringsbesluit](../../../Rijk/InvoeringsbesluitOmgevingswet/README.md). APV 4:18 lid 1 → [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1), locatiegebonden kampeerbestemming en bijbehorende planregels. 4:2–4:5 → volg in het tijdelijke plan de regels van de bruidsschat, in het bijzonder art. 22.63–22.73 (geluid en festiviteiten) en 22.239 (sportverlichting). 4:6, 4:6a–b en 4:13 → toepasselijke hinder- en opslagregels per locatie.
 - `strijdMetOudPlan` (lid 3) en `strijdMetOmgevingsplan` (lid 6 en 5:23 lid 3). 5:18 leden 3 en 6 en 5:23 lid 3 → op 9 februari 2024 geldende planregels per standplaats- of marktlocatie, inclusief tijdelijk deel en doorwerkende besluiten. Noteer de kaart, lokale planidentificatie en toepasselijke gebruiksregel. Gekoppeld in `APVNissewaard2020.H5` (`art5_18_lid3_grond`, `art5_18_lid6_grond`, `art5_23_lid3_moetWeigeren`).
 - [CVDR696526 versie 1](https://lokaleregelgeving.overheid.nl/CVDR696526/1) was niet op te halen: de server geeft een foutpagina (HTTP 500) en het open-dataregister geen treffer. De plantekst is gelezen in [Gemeenteblad 2026, 333682](https://zoek.officielebekendmakingen.nl/gmb-2026-333682.pdf). Die uitgave is van na de peildatum, maar bevat volgens de gemeente alleen technische aanpassingen.
-- De hoofdstukken 2 tot en met 21 zijn daarin nog "[Gereserveerd]", en de eerste wijziging van het plan wordt nog voorbereid. Het nieuwe deel van het plan was op 9 februari 2024 dus leeg.
+- De wijziging van 10 november 2026 geeft hoofdstuk 2 tot en met 15 een titel, maar nog geen regels.
 - **Niet ingevuld:** de bestemmingsplannen, beheersverordeningen en voorbereidingsbesluiten per perceel. Zij staan niet in de plantekst. `LokaalDeel` is daarvoor de invoer; per locatie op te zoeken in het Omgevingsloket. Het bestemmingsplan in `voorbeeld_bestemmingsplan` is verzonnen.
+- **Niet nagegaan:** de regels van hoofdstuk 22a en 22b zelf; zij zijn invoer. Ook niet of iemand schorsing vroeg, waardoor een wijziging later in werking trad.
+- **Komt eraan:** ontwerpen voor de Haven-Noord (hoofdstuk 22c tot en met 22f, november 2025) en voor een wijziging "2027-0" (november 2026). Die gelden nog niet; voor APV 3:7 telt een bekendgemaakt ontwerp al wel mee.
