@@ -1,7 +1,7 @@
 # Bijgewerkt door `lake exe wetgeving kwaliteit --bijwerk`. Per regeling: regels, losse regels en
 # koppelingen die al kunnen maar nog ontbreken. De laatste twee gaan alleen omlaag; van nieuwe regels mag
 # hooguit een vijfde los staan. Moet een getal toch omhoog, wijzig het dan met de hand en zeg in de commit waarom.
-APVNissewaard2020 942 94 0
+APVNissewaard2020 942 93 0
 AVG 7 1 0
 AanmaningskostenRenkumHof2025 14 0 0
 AanplakbordenNissewaard 11 1 0
@@ -104,7 +104,7 @@ UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0
 VaststellingsbesluitBinnenvaartpolitiereglement 8 3 0
 VechtsportNissewaard 4 0 0
-VeiligheidsrisicogebiedenNissewaard 2 0 0
+VeiligheidsrisicogebiedenNissewaard 5 0 0
 VerordeningCE 1 0 0
 VerordeningMedischeHulpmiddelen 2 0 0
 VerordeningNautischBeheerZuidHolland2022 3 0 0

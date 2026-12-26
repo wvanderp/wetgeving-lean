@@ -104,29 +104,57 @@ theorem art2_76_volgt_151b (a : Gemeentewet.Art151b_Aanwijzing) (h : a.verleendB
   cases hv : a.verstoringDoorWapens <;> cases he : a.ernstigeVrees <;>
     simp [Gemeentewet.Art151b_Aanwijzing.rechtmatig, Gemeentewet.Art151b_Aanwijzing.grond, hv, he]
 
-/-- APV 2:76: de plek ligt op dag `d` in een aangewezen veiligheidsrisicogebied. Ook de voor het publiek
-openstaande gebouwen in het gebied met hun erven tellen mee. -/
+/-- APV 2:76: de plek, die in de gebieden `plek` ligt, is op dag `d` een aangewezen veiligheidsrisicogebied. Ook de voor
+het publiek openstaande gebouwen in het gebied met hun erven tellen mee. -/
 @[artikel "2:76"]
-def art2_76_veiligheidsrisicogebied (g : Option VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag) :
+def art2_76_veiligheidsrisicogebied (plek : List VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag) :
     Bool :=
-  VeiligheidsrisicogebiedenNissewaard.art1_aangewezen g (Kalender.datumVan d)
+  VeiligheidsrisicogebiedenNissewaard.art1_aangewezen plek d
 
 /-- De officier van justitie mag er de bevoegdheden van art. 50–52 van de Wet wapens en munitie toepassen
 (art. 151b lid 1 Gemeentewet), als duur en gebied niet ruimer zijn dan strikt noodzakelijk. -/
 @[artikel "2:76"]
-def art2_76_officierBevoegd (g : Option VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag)
+def art2_76_officierBevoegd (plek : List VeiligheidsrisicogebiedenNissewaard.Gebied) (d : Dag)
     (striktNoodzakelijk : Bool) : Bool :=
-  let b := VeiligheidsrisicogebiedenNissewaard.besluit151b striktNoodzakelijk
-  g.isSome && art2_76_kanAanwijzen b && b.officierBevoegdOp d
+  VeiligheidsrisicogebiedenNissewaard.besluiten.any fun a =>
+    let b := VeiligheidsrisicogebiedenNissewaard.besluit151b a striktNoodzakelijk
+    plek.any a.gebieden.contains && art2_76_kanAanwijzen b && b.officierBevoegdOp d
 
-/-- Op 9 februari 2024 mag er in de vier gebieden preventief worden gefouilleerd, daarbuiten niet. Na 15 maart
-2024 geldt dit besluit niet meer. -/
+/-- **Preventief fouilleren nu.** Op de peildatum kan het in het centrum en in de nieuwe gebieden B en C, als dat strikt noodzakelijk is.
+Buiten die gebieden, ook bij winkelcentrum Waterland (het oude gebied D), kan het niet. -/
+theorem art2_76_peildatum (n : Bool) :
+    art2_76_officierBevoegd [.a] peildatum.nr n = n ∧ art2_76_officierBevoegd [.b2026] peildatum.nr n = n ∧
+    art2_76_officierBevoegd [.c2026] peildatum.nr n = n ∧ art2_76_officierBevoegd [.d] peildatum.nr n = false ∧
+    art2_76_officierBevoegd [] peildatum.nr n = false := by
+  cases n <;> decide +kernel
+
+/-- **Bevinding.** Van 16 maart tot en met 27 juli 2026 was geen enkel bevel tot preventief fouilleren in Nissewaard geldig op grond van
+2:76: het oude besluit was afgelopen en het nieuwe nog niet bekendgemaakt. -/
+theorem art2_76_gat2026 (d : Dag) (h1 : (⟨2026, 3, 16⟩ : Datum).nr ≤ d) (h2 : d ≤ (⟨2026, 7, 27⟩ : Datum).nr)
+    (n g : Bool) (bevel : WetWapensEnMunitie.Bevel) :
+    ∀ a ∈ VeiligheidsrisicogebiedenNissewaard.besluiten,
+      (VeiligheidsrisicogebiedenNissewaard.besluit151b a n).bevelGeldigOp bevel d g = false := by
+  have hv : VeiligheidsrisicogebiedenNissewaard.besluiten.all (fun a =>
+      let b := VeiligheidsrisicogebiedenNissewaard.besluit151b a n
+      decide (b.tot ≤ (⟨2026, 3, 16⟩ : Datum).nr) || decide ((⟨2026, 7, 27⟩ : Datum).nr < b.van)) = true := by
+    cases n <;> decide +kernel
+  intro a ha
+  have h := List.all_eq_true.1 hv a ha
+  simp only [Bool.or_eq_true, decide_eq_true_eq] at h
+  refine Gemeentewet.art151b_lid1_geenBevelBuitenGebied _ _ _ _ ?_
+  have : (VeiligheidsrisicogebiedenNissewaard.besluit151b a n).officierBevoegdOp d = false := by
+    unfold Gemeentewet.Art151b_Aanwijzing.officierBevoegdOp
+    rcases h with h | h
+    · simp [Nat.not_lt.2 (Nat.le_trans h h1)]
+    · simp [Nat.not_le.2 (Nat.lt_of_le_of_lt h2 h)]
+  rw [this, Bool.false_and]
+
+/-- Op 9 februari 2024 kon er in de vier oude gebieden preventief worden gefouilleerd, daarbuiten niet. -/
 example :
-    art2_76_veiligheidsrisicogebied (some .a) voorbeelddag.nr = true ∧
-    art2_76_veiligheidsrisicogebied none voorbeelddag.nr = false ∧
-    art2_76_officierBevoegd (some .a) voorbeelddag.nr true = true ∧
-    art2_76_officierBevoegd (some .a) voorbeelddag.nr false = false ∧
-    art2_76_officierBevoegd (some .a) (⟨2024, 3, 16⟩ : Datum).nr true = false := by
+    art2_76_veiligheidsrisicogebied [.d] voorbeelddag.nr = true ∧
+    art2_76_veiligheidsrisicogebied [] voorbeelddag.nr = false ∧
+    art2_76_officierBevoegd [.d] voorbeelddag.nr true = true ∧
+    art2_76_officierBevoegd [.d] voorbeelddag.nr false = false := by
   decide +kernel
 
 /-! ## 2:77 Cameratoezicht op openbare plaatsen -/
