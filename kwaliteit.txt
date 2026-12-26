@@ -123,7 +123,7 @@ Vreemdelingenwet2000 89 0 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 20 2 0
-Waterschapswet 319 0 0
+Waterschapswet 510 0 0
 Wegenverkeerswet1994 79 0 0
 Wegenwet 15 1 0
 WetAlgemeneBepalingenOmgevingsrecht 3 0 0
@@ -134,7 +134,7 @@ WetBasisregistratiePersonen 306 113 0
 WetBibob 8 2 0
 WetEconomischeDelicten 171 65 1
 WetGeluidhinder 2 0 0
-WetGemeenschappelijkeRegelingen 307 0 0
+WetGemeenschappelijkeRegelingen 310 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 381 0 0

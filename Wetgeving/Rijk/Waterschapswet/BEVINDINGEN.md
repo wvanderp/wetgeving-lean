@@ -17,6 +17,9 @@ Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel 
   geheimhouding dan in lid 5 en het verslag in lid 6 staat (`art35_vernummering`).
 - **Toezending van een rekenkamerrapport.** Art. 97d lid 5 laat "de betrokken instelling" het rapport krijgen bij onderzoek op grond van art. 97a, maar dat gaat over het waterschap zelf. Bedoeld is art. 97c (`art97d_verkeerdArtikel`).
 - **De jaren van een gemeente.** Art. 97c lid 1 onder c en e telt de jaren dat "de gemeente" aandelen houdt of dat de betaling ten laste van "de gemeentebegroting" komt (`art97c_gemeente`).
+- **Glastuinbouw.** De retributie van art. 115 lid 1 onder d geldt voor "afvalwater als bedoeld in artikel 3.4 van de Waterwet", dat op 1 januari 2024 is vervallen (`art115_vervallenWaterwet`). In art. 1 en 122c is de verwijzing wel vervangen.
+- **Twee ambtenaren voor één huishouden.** Voor de watersysteemheffing wijst de ambtenaar "onder b" de betaler aan (art. 116), voor de zuiveringsheffing die "onder d" (art. 122d lid 3 onder a). Man en vrouw kunnen zo elk een aanslag krijgen
+  (`huishouden_tweeAmbtenaren`).
 - **Overgenomen woorden.** Art. 51k lid 1 spreekt van "andere gemeenten", alsof het waterschap er zelf een is; art. 51ac lid 3 van "hoofdstuk VIOA".
 
 ## Bepalingen die niet doen wat zij lijken te doen
@@ -24,8 +27,14 @@ Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel 
 - **Een bewijs zonder eis.** Wie geen EU-burger is en een geborgde zetel krijgt, moet laten zien dat hij rechtmatig verblijft (art. 18 lid 4). Geen artikel maakt dat een vereiste: art. 31 vraagt alleen ingezetenschap en leeftijd
   (`art31_ruimerDanKiesrecht`). Van een gekozene vraagt de Kieswet die gegevens niet apart (`art18_stukken_verschil`).
 - **De Friese eed.** De Nederlandse tekst van art. 34 gaat over gekozen óf benoemd worden, de Friese alleen over benoemd worden. De meeste leden zijn gekozen (`art34_friesGekozen`).
+- **De landbouw betaalt letterlijk bijna niets.** Het kostendeel van ongebouwde grond wordt "vastgesteld in procenten volgens de formule" 0,0029317 × A^0,7414854 (art. 120 lid 4). Bij 200 hectare per 1000 inwoners is de uitkomst 0,149. Als procenten
+  gelezen is dat 0,149%; het moet 14,9% zijn. Voor natuur geldt hetzelfde (`formule_letterlijk`, `formuleOngebouwd_uitkomst`).
+- **Een derde beslist voor allen.** Een opslag tot 100% voor een wateraanvoerproject kan als de helft van de eigenaren reageert en twee derde daarvan vóór is (art. 122 lid 5). Een derde van alle eigenaren is dan genoeg (`wateraanvoer_derde`).
+- **Opslagen naast elkaar.** Art. 122 lid 4 laat verlaging en verhoging samengaan, maar zegt niet of percentages worden opgeteld of vermenigvuldigd (`tariefMag`).
+- **Een gat tussen 30 en 31%.** Zonder verhoging kan het aandeel van de ingezetenen nooit tussen 30 en 31% of tussen 40 en 41% liggen (`ingezetenendeel_grenzen`).
 - **Twee dagen wachten.** De voorzitter meldt een besluit dat voor vernietiging in aanmerking komt "twee dagen nadat" hij het weet (art. 158 lid 1). Art. 266 Provinciewet zegt "binnen twee dagen" (`art158_binnenOntbreekt`).
 - **Altijd een nieuw besluit.** Na vernietiging moet het waterschap opnieuw besluiten, ook als er niets te regelen valt (`art163_altijd`).
+- **Bos van een hectare.** In art. 116 is niet duidelijk of "een oppervlakte van ten minste één hectare" ook voor bossen geldt (`Terrein.natuurterrein`).
 - **Rekenkamerlid en bestuurslid.** Art. 51af verbiedt een rekenkamerlid om bestuurder te zijn, maar art. 31 en 47 verbieden het omgekeerde niet (`rekenkamer_eenrichting`).
 - **Weigering van een geborgde zetel.** Bij niet-toelating, overlijden en ontslag moet de organisatie een ander benoemen. Slaat de benoemde de zetel af, dan staat dat er niet (`weigering_zonderVervolg`).
 - **Aftreden "a en b".** Het dagelijks bestuur treedt na de verkiezing af als de helft van het nieuwe is benoemd "en" binnen drie maanden (art. 41 lid 4). Letterlijk moet beide gelden; gelezen is wat het eerst komt (`art41_lid4_aftreden`).
@@ -48,3 +57,10 @@ Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel 
 - **Dubbele hechtenis bij herhaling.** Alleen de Waterschapswet kent bij een keur een zwaarder maximum binnen een jaar (`art81_recidive`).
 - **Leges blijven bij het algemeen bestuur.** Een raad en provinciale staten kunnen het heffen van rechten overdragen, het algemeen bestuur niet (`art83_naastProvinciewet`). De instelling van de rekenkamer staat hier, net als in de Provinciewet, niet in de
   lijst van wat niet kan worden overgedragen (`overdraagbaar_lijst`).
+- **Geen goedkeuring van de begroting.** Hoe slecht de cijfers ook zijn, gedeputeerde staten kunnen een waterschapsbegroting niet onder toezicht stellen (`begroting_zonderGoedkeuring`). Zij hoeft alleen "in evenwicht" te zijn; eenmalig geld telt mee, en bij
+  gemeenten en provincies niet (`evenwicht_naastGemeentewet`).
+- **Geen uitgaven bij spoed.** Buiten de begroting om uitgeven kan niet, ook niet bij dringende spoed (`lasten_naastProvinciewet`).
+- **Kassen betalen het waterschap wel.** Voor de onroerendezaakbelasting zijn glasopstanden vrijgesteld, voor de watersysteemheffing niet, en zij kunnen zelfs een hoger tarief krijgen (`heffingswaarde_naastOzb`).
+- **Kwijtschelding en post.** Wat de Provinciewet anders regelt dan de Gemeentewet (toeslagenaffaire, digitaal of papier), regelt de Waterschapswet als de Gemeentewet (`art126_alsGemeentewet`, `art138_naastProvinciewet`). Dat wijst erop dat de
+  Provinciewet niet is meegewijzigd.
+- **Btw op leges.** Bij gemeente en provincie telt de btw als last mee, in art. 115 lid 3 staat dat niet (`rechten_naastProvinciewet`).

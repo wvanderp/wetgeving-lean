@@ -5,6 +5,7 @@ import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
 import Wetgeving.Rijk.Gemeentewet.H15.AndereBelastingen
 import Wetgeving.Rijk.Gemeentewet.H15.Verordening
 import Wetgeving.Rijk.Provinciewet.H15.Heffing
+import Wetgeving.Rijk.Waterschapswet.H18.Heffing
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Toezicht
 
 /-!
@@ -101,6 +102,17 @@ def Heffing.vanProvincie : Provinciewet.ProvincialeBelasting → Heffing
 /-- **Precariobelasting en rechten van de provincie kunnen naar elk openbaar lichaam waaraan een provincie meedoet; de opcenten niet.** Die heft de Belastingdienst (art. 232g Provinciewet). -/
 theorem heffing_provincie (h : Hoofdstuk) (b : Provinciewet.ProvincialeBelasting) : (Heffing.vanProvincie b).magNaar h = (h.metProvincie && !b.doorRijksbelastingdienst) := by cases h <;> cases b <;> decide
 
+/-- De belastingen van art. 113 Waterschapswet, als heffing van deze wet. -/
+@[artikel "50b" 1, artikel "63" 1, artikel "76" 1, artikel "86" 1]
+def Heffing.vanWaterschap : Waterschapswet.Waterschapsbelasting → Heffing
+  | .rechten => .rechtenWaterschap
+  | .precario | .watersysteemheffing | .wegenheffing | .zuiveringsheffing => .andere
+
+/-- **De watersysteemheffing en de zuiveringsheffing blijven bij het waterschap zelf; een samenwerkingsverband kan alleen zijn rechten krijgen.** Een gezamenlijk belastingkantoor kan de aanslagen wel opleggen en innen, maar dat is uitvoering: het tarief stelt het algemeen
+bestuur van elk waterschap vast (art. 110 Waterschapswet). Die rechten zijn ook voor hoofdstuk XVIII een waterschapsbelasting. -/
+theorem heffing_waterschap (h : Hoofdstuk) (b : Waterschapswet.Waterschapsbelasting) : ((Heffing.vanWaterschap b).magNaar h = true ↔ b = .rechten ∧ h.overheden.contains .waterschap = true) ∧ Waterschapswet.art115_lid2_rechtIsBelasting "XVIII" = true ∧
+    (Waterschapswet.Ambtenaarherkomst.samenwerkingsverband .openbaarLichaam true).toegestaan = true ∧ Waterschapswet.art110_geldig .algemeenBestuur true = true := by cases h <;> cases b <;> decide
+
 /-- Art. 32, 45, 50d, 56, 65, 78, 88 en 132: een belastingverordening regelt voor welke colleges of ambtenaren de bevoegdheden uit deze hoofdstukken gelden, per wet. -/
 @[artikel "32", artikel "45", artikel "50d", artikel "56", artikel "65", artikel "78", artikel "88", artikel "132"]
 def Hoofdstuk.heffingshoofdstukken (h : Hoofdstuk) : List (String × String) :=
@@ -118,6 +130,16 @@ def Hoofdstuk.provincialeFunctionaris (h : Hoofdstuk) (r : Gemeentewet.Rijksorga
 /-- **De inspecteur is ook bij een samenwerkingsverband met een provincie de heffingsambtenaar van art. 227a Provinciewet.** Bij alleen gemeenten komt die er niet aan te pas. -/
 theorem provincialeFunctionaris_waar (h : Hoofdstuk) : h.provincialeFunctionaris (.functionaris .inspecteur) = (if h.metProvincie then some (.belastingambtenaar .heffing) else none) ∧
     Hoofdstuk.gemeenten.provincialeFunctionaris .tweedeKamer = none ∧ Hoofdstuk.provincies.provincialeFunctionaris .tweedeKamer = some (.orgaan .staten) := by cases h <;> decide
+
+/-- Art. 50d, 65, 78 en 88: wie in het openbaar lichaam de functionarissen uit hoofdstuk XVIII Waterschapswet vervangt, wijst de belastingverordening aan. Zonder waterschap gelden die functies niet. -/
+@[artikel "50d", artikel "65", artikel "78", artikel "88"]
+def Hoofdstuk.waterschapsfunctionaris (h : Hoofdstuk) (r : Gemeentewet.Rijksorgaan) : Option Waterschapswet.Waterschapsfunctionaris :=
+  if h.heffingshoofdstukken.any (·.1 == "Waterschapswet") then some (Waterschapswet.waterschapsfunctionaris r) else none
+
+/-- **De inspecteur is ook bij een samenwerkingsverband met een waterschap de heffingsambtenaar van art. 123 Waterschapswet.** -/
+theorem waterschapsfunctionaris_waar (h : Hoofdstuk) : h.waterschapsfunctionaris (.functionaris .inspecteur) = (if h.overheden.contains .waterschap then some (.belastingambtenaar .heffing) else none) ∧
+    Hoofdstuk.waterschappen.waterschapsfunctionaris .tweedeKamer = some (.orgaan .algemeenBestuur) ∧ Hoofdstuk.gemeentenProvincies.waterschapsfunctionaris .tweedeKamer = none ∧
+    (h.heffingshoofdstukken.contains ("Waterschapswet", "XVIII") = true → h.waterschapsfunctionaris .belastingdeurwaarder = some (Waterschapswet.waterschapsfunctionaris .belastingdeurwaarder)) := by cases h <;> decide
 
 vereist Waterschapswet art "123" voor Hoofdstuk.heffingshoofdstukken omdat "hoofdstuk XVIII: wie heft en invordert"
 

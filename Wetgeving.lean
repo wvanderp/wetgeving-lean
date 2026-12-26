@@ -158,6 +158,7 @@ import Wetgeving.Rijk.VrijstellingenbesluitWinkeltijdenwet.Regeling
 import Wetgeving.Rijk.Vuurwerkbesluit.Regeling
 import Wetgeving.Rijk.Warmtewet.Regeling
 import Wetgeving.Rijk.Waterschapswet.Regeling
+import Wetgeving.Rijk.Waterwet.Regeling
 import Wetgeving.Rijk.Wegenverkeerswet1994.Regeling
 import Wetgeving.Rijk.Wegenwet.Regeling
 import Wetgeving.Rijk.WetAdministratiefrechtelijkeHandhavingVerkeersvoorschriften.Regeling

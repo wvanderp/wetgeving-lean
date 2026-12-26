@@ -224,7 +224,7 @@ vereist WetOpenbareLichamenBES art "123" voor Hoofdstuk.bron omdat "vergoedingen
 theorem bron_tabel : (Hoofdstuk.europees ++ [Hoofdstuk.caribisch]).map (·.bron) = [.gemeentewet, .provinciewet, .reglementen, .provinciewet, .gemeentewet, .provinciewet, .provinciewet, .wolbes] := by decide
 
 /-- Art. 21 lid 4, in de andere hoofdstukken gelezen zoals `Hoofdstuk.bron` zegt: mag een bestuurslid dit krijgen? Met een provincie erbij geldt art. 96 Provinciewet, anders art. 99 Gemeentewet: niets buiten wat de
-wet toekent. `none`: de reglementen van waterschappen en de wet voor Caribisch Nederland staan nog niet in Lean. -/
+wet toekent. `none`: de reglementen van waterschappen en de wet voor Caribisch Nederland staan niet in Lean. -/
 @[artikel "21" 4, artikel "41" 1, artikel "52" 1, artikel "74" 1, artikel "84" 1]
 def anderVoordeelMag (h : Hoofdstuk) (v : Gemeentewet.Art99_Voordeel) : Option Bool :=
   match h.bron with

@@ -2,6 +2,8 @@ import Wetgeving.Rijk.Gemeentewet.H12.Informatie
 import Wetgeving.Rijk.Gemeentewet.H13.Begroting
 import Wetgeving.Rijk.Provinciewet.H12.Informatie
 import Wetgeving.Rijk.Provinciewet.H14.Controle
+import Wetgeving.Rijk.Waterschapswet.H13.Kosten
+import Wetgeving.Rijk.Waterschapswet.H15.Controle
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bevoegdheden
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Toezicht
 
@@ -211,19 +213,35 @@ theorem begrotingsregels_tabel : let alles : Overdragers := ⟨true, true, true�
     Hoofdstuk.gemeenten.begrotingsregels alleenW = some ⟨"Gemeentewet", "186", "213"⟩ ∧ Hoofdstuk.waterschappen.begrotingsregels alles = some ⟨"Waterschapswet", "98", "109c"⟩ ∧ Hoofdstuk.caribisch.begrotingsregels alles = none ∧
     Hoofdstuk.gemeentenWaterschappen.begrotingsregels ⟨true, false, false⟩ = some ⟨"Gemeentewet", "186", "213"⟩ := by decide
 
-/-- Art. 35 lid 7 met art. 189 lid 2 Gemeentewet, en art. 48 lid 7 en gelijke leden met art. 193 lid 2 Provinciewet: ook een samenwerkingsverband stelt alleen een begroting vast die structureel in evenwicht is, of dat
-aannemelijk wordt. `none`: de Waterschapswet staat nog niet in Lean, en Caribisch Nederland heeft geen zo'n lid. -/
-@[artikel "35" 7, artikel "48" 7, artikel "59" 7, artikel "68" 7, artikel "81" 7, artikel "91" 7]
-def evenwichtVoldoet (h : Hoofdstuk) (o : Overdragers) (b : Gemeentewet.Begroting) : Option Bool :=
+/-- Een begroting van een samenwerkingsverband, zoals elke wet haar bekijkt: gemeente en provincie naar structurele baten en lasten, het waterschap naar alle baten en lasten (art. 99 lid 3 Waterschapswet). -/
+@[artikel "35" 7, artikel "48" 7, artikel "50g" 7]
+structure Begrotingscijfers where
+  structureel : Gemeentewet.Begroting
+  geheel : Waterschapswet.Begroting
+  deriving DecidableEq, Repr
+
+/-- Art. 35 lid 7 met art. 189 lid 2 Gemeentewet, art. 48 lid 7 en gelijke leden met art. 193 lid 2 Provinciewet, en art. 50g lid 7 en gelijke leden met art. 99 lid 3 Waterschapswet: ook een samenwerkingsverband stelt alleen een begroting vast die in evenwicht is, of dat
+aannemelijk wordt. `none`: Caribisch Nederland heeft geen zo'n lid. -/
+@[artikel "35" 7, artikel "48" 7, artikel "50g" 7, artikel "59" 7, artikel "68" 7, artikel "68" 8, artikel "81" 7, artikel "81" 8, artikel "91" 7, artikel "91" 8]
+def evenwichtVoldoet (h : Hoofdstuk) (o : Overdragers) (b : Begrotingscijfers) : Option Bool :=
   match (h.begrotingsregels o).map (·.wet) with
-  | some "Gemeentewet" => some b.evenwichtVoldoet
-  | some "Provinciewet" => some (Provinciewet.evenwichtVoldoet b)
+  | some "Gemeentewet" => some b.structureel.evenwichtVoldoet
+  | some "Provinciewet" => some (Provinciewet.evenwichtVoldoet b.structureel)
+  | some "Waterschapswet" => some b.geheel.evenwichtVoldoet
   | _ => none
 
 /-- Een tekort dat nooit goedkomt, kan een openbaar lichaam van gemeenten niet begroten, en een van provincies ook niet. -/
-theorem evenwicht (o : Overdragers) (b : Gemeentewet.Begroting) : evenwichtVoldoet .gemeenten o b = some b.evenwichtVoldoet ∧ evenwichtVoldoet .provincies o b = some (Provinciewet.evenwichtVoldoet b) ∧
-    evenwichtVoldoet .waterschappen o b = none ∧ evenwichtVoldoet .provincies o ⟨2027, ⟨90, 100, true⟩, [⟨90, 100, true⟩]⟩ = some false ∧ evenwichtVoldoet .gemeentenProvincies ⟨true, false, false⟩ b = some (Provinciewet.evenwichtVoldoet b) :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
+theorem evenwicht (o : Overdragers) (b : Begrotingscijfers) : evenwichtVoldoet .gemeenten o b = some b.structureel.evenwichtVoldoet ∧ evenwichtVoldoet .provincies o b = some (Provinciewet.evenwichtVoldoet b.structureel) ∧ evenwichtVoldoet .caribisch o b = none ∧
+    evenwichtVoldoet .provincies o { b with structureel := ⟨2027, ⟨90, 100, true⟩, [⟨90, 100, true⟩]⟩ } = some false ∧ evenwichtVoldoet .gemeentenProvincies ⟨true, false, false⟩ b = some (Provinciewet.evenwichtVoldoet b.structureel) := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Een samenwerkingsverband van waterschappen mag een structureel tekort met eenmalig geld dekken; doet er een gemeente mee die iets overdraagt, dan niet.** Met alleen overdrachten van waterschappen gelden in een gemengde regeling ook hun soepeler regels. -/
+theorem evenwicht_waterschap (o : Overdragers) : let b : Begrotingscijfers := ⟨⟨2027, ⟨90, 100, true⟩, []⟩, ⟨2027, ⟨100, 100⟩, [], none⟩⟩
+    evenwichtVoldoet .waterschappen o b = some true ∧ evenwichtVoldoet .gemeentenWaterschappen ⟨false, false, true⟩ b = some true ∧ evenwichtVoldoet .gemeentenWaterschappen ⟨true, false, true⟩ b = some false := ⟨rfl, by decide, by decide⟩
+
+/-- De eerste en laatste artikelen die art. 50g lid 7 noemt, "98 tot en met 109c", zijn die over kosten en onderzoek in de Waterschapswet; de andere hoofdstukken beginnen pas bij art. 98a, en slaan zo de verdeling van de kosten over. -/
+theorem begrotingsregels_waterschap (o : Overdragers) (r : Waterschapswet.Art98a_Regel) (a : Bool) : (Hoofdstuk.waterschappen.begrotingsregels o).map (fun x => (x.van, x.totEnMet)) = some ("98", "109c") ∧
+    (Hoofdstuk.gemeentenWaterschappen.begrotingsregels ⟨false, false, true⟩).map (·.van) = some "98a" ∧ r.grondslag.nageleefd (some .krachtensWet) = true ∧ Waterschapswet.art109c_magOnderzoeken a = true ∧ (Waterschapswet.Taakkosten.mk true false false false).betalers = [.waterschap] := by
+  cases r <;> exact ⟨rfl, by decide, by decide, rfl, by decide⟩
 
 /-- De eerste en laatste artikelen die art. 48 lid 7 noemt, "190 tot en met 219", zijn die over inrichting en controle in de Provinciewet; art. 190 lid 8 en 219 zelf vallen er dus onder. -/
 theorem begrotingsregels_provincie (o : Overdragers) (r : Gemeentewet.Art186_Regel) (a : Bool) : (Hoofdstuk.provincies.begrotingsregels o).map (fun x => (x.van, x.totEnMet)) = some ("190", "219") ∧ (Provinciewet.art190_grondslag r).nageleefd (some .krachtensWet) = true ∧

@@ -40,11 +40,12 @@ In de mengvormen beslist wie de bevoegdheden overdroeg, welk toezicht geldt. Dat
   Gemeentewet met de vormen en hoofdstukken van deze wet, voor de rekenkamer, het onderzoek door raden samen en de belastingambtenaar.
 - [Provinciewet](../Provinciewet/README.md): doet er een provincie mee (hoofdstuk II, IV, VI en VII), dan wordt voor vergaderen, geheimhouding, vergoedingen, begroting en belastingen met die wet gerekend. Wat dat voor een provincie betekent, staat in
   [`Samenhang/Provinciewet.lean`](Samenhang/Provinciewet.lean).
+- [Waterschapswet](../Waterschapswet/README.md): doet er een waterschap mee (hoofdstuk III, V, VI en VII), dan wordt voor de begroting, de belastingen en de onschendbaarheid met die wet gerekend; zie ook
+  [`Samenhang/Waterschapswet.lean`](Samenhang/Waterschapswet.lean).
 - [Awb](../AlgemeneWetBestuursrecht/README.md): mandaat, inspraak, vernietiging en de bevoegde rechter. [Bekendmakingswet](../Bekendmakingswet/README.md): in welk blad. [Wet open overheid](../WetOpenOverheid/README.md): de belangen
   voor geheimhouding. [Kieswet](../Kieswet/README.md): vervallenverklaring. [Grondwet](../Grondwet/README.md): art. 112 en 134–136.
 - [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md) art. 1:16: een ambtenaar van de burgerlijke stand kan bij een samenwerkingsverband met rechtspersoonlijkheid in dienst zijn.
-- Nog niet uitgewerkte bepalingen staan als `vereist` bij de regel; `lake exe wetgeving nodig WetGemeenschappelijkeRegelingen` toont ze. Het zijn vooral de Waterschapswet en de twee wetten voor Bonaire, Sint Eustatius en
-  Saba.
+- Nog niet uitgewerkte bepalingen staan als `vereist` bij de regel; `lake exe wetgeving nodig WetGemeenschappelijkeRegelingen` toont ze. Het zijn vooral de twee wetten voor Bonaire, Sint Eustatius en Saba.
 
 ## Gekozen lezingen
 
@@ -53,7 +54,7 @@ In de mengvormen beslist wie de bevoegdheden overdroeg, welk toezicht geldt. Dat
 - **Leden van buiten in het dagelijks bestuur (art. 14 lid 3).** Voor de vraag of het dagelijks bestuur de meerderheid van het algemeen bestuur vormt, tellen alleen bestuurders die in beide zitten.
 - **Acht weken voor een zienswijze.** Zij lopen ook in de andere hoofdstukken vanaf de ontvangst.
 - **Afvalstoffenheffing.** Zij telt niet als "recht krachtens een bijzondere wet", omdat art. 30 haar daarnaast noemt.
-- **Waterschapswet.** Waar haar regels in de plaats komen van de Gemeentewet, zegt `Hoofdstuk.bron` of `Hoofdstuk.begrotingsregels` alleen dat zij geldt; de uitkomst is dan `none`.
+- **Reglementen van waterschappen.** Doen er alleen waterschappen mee, dan komen de regels over vergaderen en vergoeden uit hun reglementen (art. 50a). Die staan niet in Lean; `anderVoordeelMag` geeft dan `none`.
 
 ## Overgangsrecht
 
