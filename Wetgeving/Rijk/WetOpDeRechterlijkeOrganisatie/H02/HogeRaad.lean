@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Algemeen
 /-!
 # Wet op de rechterlijke organisatie, afdeling 5 (art. 72–83): de Hoge Raad
 
-Bron: BWBR0001830, toestand 2023-07-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001830/2024-02-09>
+Bron: BWBR0001830, toestand van 1 juli 2025.
+<https://wetten.overheid.nl/BWBR0001830/2025-07-01>
 
 Jurisdictiegeschillen (art. 77) staan in `H02/Jurisdictiegeschil.lean`, de klachtregeling (art. 75 lid 6) in `H02/Klachten.lean`.
 -/

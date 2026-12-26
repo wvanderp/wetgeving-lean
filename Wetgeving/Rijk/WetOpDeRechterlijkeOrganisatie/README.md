@@ -1,8 +1,11 @@
 # Wet op de rechterlijke organisatie
 
-BWBR0001830, toestand van 2023-07-01, [brontekst](https://wetten.overheid.nl/BWBR0001830/2024-02-09).
+BWBR0001830, toestand van 2025-07-01, [brontekst](https://wetten.overheid.nl/BWBR0001830/2025-07-01).
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
+
+Op 26 december 2026 is de tekst vergeleken met die van 1 juli 2023. Alleen art. 66 en 67 waren anders: deskundige leden gaan sinds 1 juli 2025 weg met
+zeventig jaar of op eigen verzoek (Stb. 2025, 124). Het overgangsrecht staat bij `benoemingEindigt`.
 
 ## Indeling
 

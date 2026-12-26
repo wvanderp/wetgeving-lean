@@ -7,8 +7,8 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04.Taken
 
 Art. 139b (het verdelingsreglement) staat in `H02/Zittingsplaatsen.lean`; art. 143 en 144 staan in `H03/ProcureurGeneraal.lean` en `H02/Algemeen.lean`.
 
-Bron: BWBR0001830, toestand 2023-07-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001830/2024-02-09>
+Bron: BWBR0001830, toestand van 1 juli 2025.
+<https://wetten.overheid.nl/BWBR0001830/2025-07-01>
 -/
 
 namespace Wetgeving.WetOpDeRechterlijkeOrganisatie

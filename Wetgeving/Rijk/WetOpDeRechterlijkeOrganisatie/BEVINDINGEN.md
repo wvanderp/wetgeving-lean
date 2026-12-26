@@ -1,6 +1,6 @@
 # Bevindingen: Wet op de rechterlijke organisatie
 
-Gevonden bij het uitwerken van de toestand van 1 juli 2023. Latere wijzigingen zijn niet nagegaan. Tussen haakjes staat waar het in Lean is
+Gevonden in de toestand van 1 juli 2023 en bijgewerkt naar die van 1 juli 2025. Tussen haakjes staat waar het in Lean is
 vastgelegd. "Naar de letter" zegt wat er staat, niet wat een rechter ervan maakt.
 
 ## Verwijzingen die niet kloppen
@@ -13,7 +13,8 @@ vastgelegd. "Naar de letter" zegt wat er staat, niet wat een rechter ervan maakt
 - **Cassatie in strafrechttoepassing.** Art. 78 lid 5 noemt art. 32 van de Instellingswet RSJ, de klachtregeling. Cassatie in het belang der wet staat in art. 33.
 - **Ondernemingskamer.** Art. 66 lid 1 noemt art. 1000 Wetboek van Burgerlijke Rechtsvordering, dat is vervallen.
 - **"Volzin".** Art. 21c verwijst naar de "voorlaatste en laatste volzin" van art. 2 lid 1 Wetboek van Strafvordering. Dat lid is één zin; art. 139b zegt terecht "zinsnede".
-- **Penitentiaire kamer.** Art. 37a Wetboek van Strafrecht noemt "de penitentiaire kamer". Art. 67 geeft die kamer geen naam.
+- **Penitentiaire kamer.** Art. 37a Wetboek van Strafrecht noemt "de penitentiaire kamer". Art. 67 geeft die kamer
+  geen naam, maar lid 6 gebruikt haar sinds 1 juli 2025 zelf ook.
 
 ## Fouten in de tekst
 
@@ -32,6 +33,8 @@ vastgelegd. "Naar de letter" zegt wat er staat, niet wat een rechter ervan maakt
 
 ## Wat ontbreekt
 
+- **Leeftijdsgrens.** Sinds 1 juli 2025 gaan deskundige leden van de ondernemingskamer met zeventig jaar weg (art. 66 lid 6). Voor de kamer in Den Haag die over het
+  gerechtshof Amsterdam als onderneming oordeelt (lid 3), staat dat er niet (`leeftijdsgrens_vergetenDenHaag`).
 - **Europees Openbaar Ministerie.** De vier rechtbanken voor landelijke strafzaken mogen op elkaars zittingsplaatsen zitten, behalve in zaken van het Europees Openbaar
   Ministerie (`art21c_zonderEOM`).
 - **Contact met partijen.** Het verbod van art. 12 geldt niet voor gerechtsambtenaren en buitengriffiers, die ook als griffier werken (`contactverbod_gat`).
@@ -44,6 +47,8 @@ vastgelegd. "Naar de letter" zegt wat er staat, niet wat een rechter ervan maakt
 
 ## Wat opvalt
 
+- **Een dag ouder, drie jaar langer.** Wie op 30 juni 2025 zeventig was, mag blijven tot zijn drieënzeventigste; wie een dag later zeventig werd, niet
+  (`benoemingEindigt_eenDagVerschil`).
 - **Kleine civiele zaken.** Is hoger beroep uitgesloten, dan kan een partij de Hoge Raad niet vragen of de kantonrechter de wet juist toepaste. In een kleine strafzaak kan dat
   wel (`art80_rechtsschending`).
 - **Pacht.** Alleen in de pachtkamer van de rechtbank zijn rechters in de minderheid: één tegen twee (`pacht_enigeMinderheid`). Hoger beroep gaat altijd naar

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 /-!
 # Wet op de rechterlijke organisatie, art. 6, 47–56 en 63–71: de kamers en hun samenstelling
 
-Bron: BWBR0001830, toestand 2023-07-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001830/2024-02-09>
+Bron: BWBR0001830, toestand van 1 juli 2025.
+<https://wetten.overheid.nl/BWBR0001830/2025-07-01>
 
 De kamers van de Hoge Raad staan in `H02/HogeRaad.lean`.
 -/

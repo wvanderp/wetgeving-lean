@@ -6,8 +6,8 @@ import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Rechtsmiddelen
 /-!
 # Wet op de rechterlijke organisatie, art. 42–46b en 60–62b: waarover rechtbank en gerechtshof oordelen
 
-Bron: BWBR0001830, toestand 2023-07-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001830/2024-02-09>
+Bron: BWBR0001830, toestand van 1 juli 2025.
+<https://wetten.overheid.nl/BWBR0001830/2025-07-01>
 -/
 
 namespace Wetgeving.WetOpDeRechterlijkeOrganisatie

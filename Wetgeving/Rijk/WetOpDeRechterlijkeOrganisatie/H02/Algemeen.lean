@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
 /-!
 # Wet op de rechterlijke organisatie, hoofdstuk 2, afdeling 1 (art. 3–13): algemene bepalingen over rechtspraak
 
-Bron: BWBR0001830, toestand 2023-07-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001830/2024-02-09>
+Bron: BWBR0001830, toestand van 1 juli 2025.
+<https://wetten.overheid.nl/BWBR0001830/2025-07-01>
 -/
 
 namespace Wetgeving.WetOpDeRechterlijkeOrganisatie

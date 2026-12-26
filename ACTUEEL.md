@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 173 |
-| gewijzigd, regels nakijken | 38 |
+| actueel | 174 |
+| gewijzigd, regels nakijken | 37 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -137,8 +137,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - zonder regel, gewijzigd of vervallen: 24
 - [ ] **WetOpDeIdentificatieplicht**: 2017-03-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0006297/2026-10-01)
   - artikelen met een regel, gewijzigd: 1
-- [ ] **WetOpDeRechterlijkeOrganisatie**: 2023-07-01 → [2025-07-01](https://wetten.overheid.nl/BWBR0001830/2025-07-01)
-  - artikelen met een regel, gewijzigd: 66, 67
 - [ ] **WetVervoerGevaarlijkeStoffen**: 2024-01-01 → [2025-01-01](https://wetten.overheid.nl/BWBR0007606/2025-01-01)
   - artikelen met een regel, gewijzigd: 1
 - [ ] **WetboekVanStrafvordering**: 2024-01-01 → [2026-07-01](https://wetten.overheid.nl/BWBR0001903/2026-07-01)

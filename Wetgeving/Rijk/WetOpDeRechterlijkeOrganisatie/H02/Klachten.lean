@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H09.Klachtbehandeling
 /-!
 # Wet op de rechterlijke organisatie: klachten over rechters en gerechten (art. 13a–13g, 26, 75 lid 6, 96a en 120 lid 3–4)
 
-Bron: BWBR0001830, toestand 2023-07-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001830/2024-02-09>
+Bron: BWBR0001830, toestand van 1 juli 2025.
+<https://wetten.overheid.nl/BWBR0001830/2025-07-01>
 -/
 
 namespace Wetgeving.WetOpDeRechterlijkeOrganisatie

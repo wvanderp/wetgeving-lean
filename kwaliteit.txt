@@ -131,7 +131,7 @@ WetOpDeKansspelbelasting 14 0 0
 WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
 WetOpDeRechterlijkeIndeling 13 1 0
-WetOpDeRechterlijkeOrganisatie 356 104 1
+WetOpDeRechterlijkeOrganisatie 357 103 1
 WetOpenOverheid 109 0 0
 WetOpenbareManifestaties 28 17 0
 WetPersonenvervoer2000 5 0 0
