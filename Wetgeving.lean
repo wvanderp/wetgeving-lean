@@ -1,10 +1,13 @@
 import Wetgeving.Europa.AVG.Regeling
+import Wetgeving.Europa.AsielEnMigratiebeheerverordening.Regeling
 import Wetgeving.Europa.Dienstenrichtlijn.Regeling
 import Wetgeving.Europa.HandvestGrondrechten.Regeling
+import Wetgeving.Europa.Kwalificatieverordening.Regeling
 import Wetgeving.Europa.Procedurerichtlijn.Regeling
 import Wetgeving.Europa.Procedureverordening.Regeling
 import Wetgeving.Europa.RichtlijnCultuurgoederen.Regeling
 import Wetgeving.Europa.RichtlijnRepresentatieveVorderingen.Regeling
+import Wetgeving.Europa.Screeningsverordening.Regeling
 import Wetgeving.Europa.VerordeningCE.Regeling
 import Wetgeving.Europa.VerordeningEIDAS.Regeling
 import Wetgeving.Europa.VerordeningEOM.Regeling

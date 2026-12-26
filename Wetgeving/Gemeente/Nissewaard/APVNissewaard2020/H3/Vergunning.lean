@@ -942,7 +942,7 @@ example :
     bezwaar m = false ∧ bezwaar { m with prostituee := true } = true ∧
     bezwaar { m with verblijf := { status := .andere } } = true ∧
     bezwaar { m with verblijf := { status := .andere
-                                   vergunningen := [⟨.asielBepaald, 0, none⟩] } } = false := by
+                                   vergunningen := [⟨.asiel, 0, none⟩] } } = false := by
   decide +kernel
 
 /-- De open normen van 3:7 (oordeel van het bevoegd bestuursorgaan). -/

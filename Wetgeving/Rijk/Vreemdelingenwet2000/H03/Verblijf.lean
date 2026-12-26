@@ -1,11 +1,14 @@
-import Basis.Verwijzing
-import Basis.Kalender
+import Wetgeving.Europa.Procedureverordening.H02.RechtOmTeBlijven
+import Wetgeving.Europa.Procedureverordening.H05.Beroep
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Overgangsrecht2026
 
 /-!
 # Vreemdelingenwet 2000, art. 1, 8, 9 en 12: vreemdeling, rechtmatig verblijf en document
 
-Bron: BWBR0011823, toestand 1 januari 2024 uit de BWB-repository, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0011823/2024-02-09>
+Bron: BWBR0011823, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011823/2026-12-17>
+
+Art. 1, 8 en 9 zijn op 12 juni 2026 gewijzigd (Stb. 2026, 127), art. 12 op 1 juli 2025 (Stb. 2025, 124). Of een asielzoeker de beslissing hier mag
+afwachten, volgt nu uit art. 10 en 68 van de Procedureverordening.
 
 De APV vraagt in 2:28a lid 2 b, 3:6 lid 2 h en lid 3 om de verblijfstitel "indien van toepassing",
 en in 2:28b lid 2 c, 3:7 lid 1 g en 3:14 lid 1 b of iemand in strijd met de wet verblijft of werkt.
@@ -76,15 +79,15 @@ inductive Beperking where
   | andere
   deriving DecidableEq, Repr
 
-/-- De vergunningen van art. 8 onder a–d. -/
+/-- De vergunningen van art. 8 onder a–d. De EU-vergunning en die van art. 33 staan er allebei bij onder d. -/
 inductive Vergunningsoort where
   /-- Art. 14. -/
   | regulierBepaald (beperking : Beperking)
   /-- Art. 20. -/
   | regulierOnbepaald
-  /-- Art. 28. -/
-  | asielBepaald
-  /-- Art. 33. -/
+  /-- Art. 28: de verblijfsvergunning asiel. Sinds 12 juni 2026 heeft zij geen einddatum meer; zie `Asielvergunning.lean`. -/
+  | asiel
+  /-- Art. 33 (oud): asiel voor onbepaalde tijd. Wordt niet meer verleend; een bestaande vergunning houdt haar oude recht. -/
   | asielOnbepaald
   /-- Art. 45a; `internationaleBescherming`: de aantekening van art. 45c lid 1 staat op het
   document. -/
@@ -102,15 +105,39 @@ structure Vergunning where
 def Vergunning.geldtOp (v : Vergunning) (d : Dag) : Bool :=
   decide (v.vanaf ≤ d) && v.tot.all (fun t => decide (d < t))
 
-/-- De lopende procedures van art. 8 onder f–h. -/
+/-- Stb. 2026, 127, art. IX lid 2: op een "reeds verleende" vergunning van art. 33 blijft het oude recht gelden. Een vergunning van dat soort die pas
+vanaf 12 juni 2026 zou gelden, kan niet bestaan. -/
+def Vergunning.bestaanbaar (v : Vergunning) : Bool := v.soort != .asielOnbepaald || decide (v.vanaf < pactdatum.nr)
+
+/-- De lopende procedures van art. 8 onder f–h. `achterwege`: uitzetting dient achterwege te blijven, bij of krachtens deze wet (art. 3.1
+Vreemdelingenbesluit 2000) of door een rechterlijke beslissing. -/
+@[artikel "8"]
 inductive Procedure where
-  /-- f: aanvraag tot verlening van een vergunning van art. 14 of 28. -/
-  | eersteAanvraag
-  /-- g: aanvraag om een vergunning van art. 20, 33 of 45a, of om verlenging of wijziging. -/
-  | verlengingOfOnbepaald
-  /-- h: bezwaar of beroep. -/
-  | rechtsmiddel
+  /-- f 1°: aanvraag van een vergunning van art. 14. Ook een asielaanvraag van vóór 12 juni 2026: daarop blijft het oude onderdeel f van
+  toepassing (`stb2026_127_artIX_lid6_oudRecht`). -/
+  | eersteAanvraag (achterwege : Bool)
+  /-- f 2°: aanvraag van een vergunning van art. 28. -/
+  | asielaanvraag (situatie : Procedureverordening.Verzoekersituatie)
+  /-- g: aanvraag om een vergunning van art. 20 of 45a, of om verlenging of wijziging van een vergunning van art. 14. -/
+  | verlengingOfOnbepaald (achterwege : Bool)
+  /-- h 1°: bezwaar of beroep dat niet over een asielaanvraag gaat. -/
+  | rechtsmiddel (achterwege : Bool)
+  /-- h 2°: beroep over asiel. `beroepOpen`: de beroepstermijn loopt nog of er is op tijd beroep ingesteld. `toegestaan`: de rechter laat hem
+  blijven. -/
+  | asielrechtsmiddel (besluit : Procedureverordening.Beslissing) (nietBegeleideMinderjarige beroepOpen toegestaan : Bool)
   deriving DecidableEq, Repr
+
+/-- Art. 8 onder f–h: de vreemdeling mag de uitkomst hier afwachten. Bij asiel beslist de verordening: art. 10 tijdens de aanvraag en art. 68 lid 2 en
+4 tijdens het beroep. De wet noemt lid 3 en lid 4 van art. 10 allebei; Nederland gebruikt dus elke uitzondering. -/
+@[artikel "8"]
+def Procedure.magAfwachten : Procedure → Bool
+  | .eersteAanvraag a | .verlengingOfOnbepaald a | .rechtsmiddel a => a
+  | .asielaanvraag s => Procedureverordening.art10_magBlijven true s
+  | .asielrechtsmiddel b m o t => Procedureverordening.art68_magBlijven b m o t
+
+/-- Art. 12 lid 2: de termijn is ten hoogste 360 dagen. Tot 1 juli 2025 was dat 180. -/
+@[artikel "12" 2]
+def art12_lid2_maximum : Nat := 360
 
 /-- Art. 12: de vrije termijn. De lengte staat in art. 3.3 Vreemdelingenbesluit 2000. -/
 @[artikel "12"]
@@ -142,10 +169,10 @@ structure Verblijf where
   vergunningen : List Vergunning := []
   /-- e: houdt verblijf op grond van een regeling krachtens het VWEU of de EER-Overeenkomst. -/
   verblijfsrechtUnie : Bool := false
-  /-- Art. 9 lid 2: duurzaam verblijfsrecht (art. 16 Richtlijn 2004/38/EG). -/
+  /-- Art. 9 lid 5: duurzaam verblijfsrecht (art. 16 Richtlijn 2004/38/EG). -/
   duurzaamVerblijfsrecht : Bool := false
-  /-- f–h: lopende procedure, met of uitzetting achterwege dient te blijven. -/
-  procedure : Option (Procedure × Bool) := none
+  /-- f–h: lopende procedure. -/
+  procedure : Option Procedure := none
   /-- i. -/
   vrijeTermijn : Option VrijeTermijn := none
   /-- j: beletselen tegen uitzetting (art. 64). -/
@@ -154,7 +181,7 @@ structure Verblijf where
   bedenktijdMensenhandel : Bool := false
   /-- l: Associatiebesluit 1/80 EEG/Turkije. -/
   associatiebesluit : Bool := false
-  /-- m: wacht op overdracht volgens de Dublinverordening. -/
+  /-- m: wacht op overdracht volgens de Asiel- en migratiebeheerverordening (vroeger: Dublin). -/
   wachtOpDublinoverdracht : Bool := false
   deriving DecidableEq, Repr
 
@@ -167,14 +194,14 @@ inductive Grond where
 def Vergunningsoort.grond : Vergunningsoort → Grond
   | .regulierBepaald _ => .a
   | .regulierOnbepaald => .b
-  | .asielBepaald => .c
+  | .asiel => .c
   | .asielOnbepaald => .d
   | .euLangdurigIngezetene bescherming => if bescherming then .d else .b
 
 def Procedure.grond : Procedure → Grond
-  | .eersteAanvraag => .f
-  | .verlengingOfOnbepaald => .g
-  | .rechtsmiddel => .h
+  | .eersteAanvraag _ | .asielaanvraag _ => .f
+  | .verlengingOfOnbepaald _ => .g
+  | .rechtsmiddel _ | .asielrechtsmiddel .. => .h
 
 /-- Art. 8 e: gemeenschapsonderdaan met verblijf op grond van het Unierecht. -/
 @[artikel "8"]
@@ -187,11 +214,9 @@ def Verblijf.alsGemeenschapsonderdaan (v : Verblijf) : Bool :=
 @[artikel "8"]
 def art8_gronden (v : Verblijf) (dag : Dag) : List Grond :=
   if !art1_vreemdeling v.status then [] else
-  (v.vergunningen.filter (·.geldtOp dag)).map (·.soort.grond) ++
+  (v.vergunningen.filter fun x => x.bestaanbaar && x.geldtOp dag).map (·.soort.grond) ++
   (if v.alsGemeenschapsonderdaan then [.e] else []) ++
-  (match v.procedure with
-    | some (p, true) => [p.grond]
-    | _ => []) ++
+  ((v.procedure.filter (·.magAfwachten)).map (·.grond)).toList ++
   (if v.vrijeTermijn.any (art12_toegestaan · dag) then [.i] else []) ++
   (if v.uitzettingsbeletsel then [.j] else []) ++
   (if v.bedenktijdMensenhandel then [.k] else []) ++
@@ -218,9 +243,9 @@ theorem nederlander_nooitInStrijd (v : Verblijf) (h : v.status = .nederlander) (
 
 /-! ## Art. 9: het document -/
 
-/-- Art. 9 lid 1–3: de minister verschaft op deze grond een document of schriftelijke verklaring;
-`verzoek` telt alleen in de vrije termijn (lid 3). -/
-@[artikel "9"]
+/-- Art. 9 lid 1, 2, 5 en 6: de minister verschaft op deze grond een document, verblijfstitel of schriftelijke verklaring;
+`verzoek` telt alleen in de vrije termijn (lid 6). -/
+@[artikel "9" 1, artikel "9" 2, artikel "9" 5, artikel "9" 6]
 def art9_documentVoor (v : Verblijf) (verzoek : Bool) : Grond → Bool
   | .e =>
     match v.status with
@@ -233,10 +258,30 @@ def art9_documentVoor (v : Verblijf) (verzoek : Bool) : Grond → Bool
 def art9_document (v : Verblijf) (dag : Dag) (verzoek : Bool) : Bool :=
   (art8_gronden v dag).any (art9_documentVoor v verzoek)
 
+/-- Welk lid van art. 9 het document geeft. -/
+@[artikel "9"]
+def art9_lid (s : Status) : Grond → Nat
+  | .c => 2
+  | .e => match s with
+    | .gemeenschapsonderdaan g => if g.zelfOnderdaan then 5 else 1
+    | _ => 1
+  | .i => 6
+  | _ => 1
+
+/-- Art. 9 lid 8 onder a: voor "de bescheiden, bedoeld in het eerste, zesde en zevende lid" kan de minister regels en modellen vaststellen. Onder b
+en c doet hij dat voor de verblijfstitel van lid 2. -/
+@[artikel "9" 8]
+def art9_lid8_regelsMogelijk (lid : Nat) : Bool := [1, 6, 7].contains lid || lid == 2
+
+/-- **Voor het document van een Unieburger met duurzaam verblijf ontbreekt nu de grondslag voor een model.** Tot 12 juni 2026 noemde de wet lid 1 tot
+en met 3, en daar hoorde dit document (toen lid 2, nu lid 5) bij. -/
+theorem art9_lid8_duurzaamVerblijfOntbreekt :
+    art9_lid (.gemeenschapsonderdaan .unieburger) .e = 5 ∧ art9_lid8_regelsMogelijk 5 = false := ⟨rfl, rfl⟩
+
 /-- **Koppelpunt APV 2:28a lid 2 b en 3:6 lid 2 h en lid 3** (`verblijfstitelNodig`): "indien van
 toepassing". De verblijfstitel is van toepassing op iedere vreemdeling, behalve de burger van een
 EU-lidstaat, EER-staat of Zwitserland die op grond van het Unierecht verblijft: diens verblijfsrecht
-hangt niet van een titel af, en vóór het duurzame verblijfsrecht geeft art. 9 lid 2 hem geen
+hangt niet van een titel af, en vóór het duurzame verblijfsrecht geeft art. 9 lid 5 hem geen
 document. -/
 def verblijfstitelNodig (v : Verblijf) : Bool :=
   match v.status with
@@ -269,7 +314,29 @@ example :
       vergunningen := [⟨.regulierBepaald .studie, Datum.nr ⟨2023, 2, 1⟩, some (Datum.nr ⟨2024, 2, 1⟩)⟩] }
     verblijftInStrijd v (Datum.nr ⟨2024, 1, 31⟩) = false ∧
     verblijftInStrijd v (Datum.nr ⟨2024, 2, 9⟩) = true ∧
-    verblijftInStrijd { v with procedure := some (.verlengingOfOnbepaald, true) }
+    verblijftInStrijd { v with procedure := some (.verlengingOfOnbepaald true) }
       (Datum.nr ⟨2024, 2, 9⟩) = false := by decide +kernel
+
+/-- **Wie voor het eerst asiel vraagt, verblijft hier rechtmatig tot er is beslist.** Hij hoeft daarvoor niets te bewijzen. -/
+theorem asielzoeker_rechtmatig (d : Dag) :
+    art8_gronden { status := .andere, procedure := some (.asielaanvraag {}) } d = [.f] := rfl
+
+/-- Wie een gevaar is voor de openbare orde, verliest dat recht, behalve als terugkeer tot refoulement zou leiden. -/
+theorem asielzoeker_gevaar (d : Dag) (refoulement : Bool) :
+    verblijftInStrijd { status := .andere, procedure := some (.asielaanvraag { gevaar := true, refoulement }) } d = !refoulement := by
+  cases refoulement <;> rfl
+
+/-- Na afwijzing in een gewone procedure loopt het rechtmatig verblijf door zolang beroep openstaat. Is de zaak versneld behandeld, dan alleen als de
+rechter het toestaat. -/
+theorem asielberoep_verschil (d : Dag) (toegestaan : Bool) :
+    verblijftInStrijd { status := .andere, procedure := some (.asielrechtsmiddel (.ongegrond false false) false true toegestaan) } d = false ∧
+    verblijftInStrijd { status := .andere, procedure := some (.asielrechtsmiddel (.ongegrond true false) false true toegestaan) } d = !toegestaan := by
+  cases toegestaan <;> exact ⟨rfl, rfl⟩
+
+/-- Een vergunning van art. 33 van vóór 12 juni 2026 geeft nog steeds rechtmatig verblijf onder d; een latere bestaat niet. -/
+theorem asielOnbepaald_overgang (v d : Dag) (h : v ≤ d) :
+    art8_gronden { status := .andere, vergunningen := [⟨.asielOnbepaald, v, none⟩] } d = if v < pactdatum.nr then [.d] else [] := by
+  by_cases hv : v < pactdatum.nr <;>
+    simp [art8_gronden, art1_vreemdeling, Vergunning.bestaanbaar, Vergunning.geldtOp, Vergunningsoort.grond, Verblijf.alsGemeenschapsonderdaan, h, hv]
 
 end Wetgeving.Vreemdelingenwet2000

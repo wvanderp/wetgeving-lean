@@ -36,7 +36,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
 Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1369 465 2
+BurgerlijkWetboek 1370 464 2
 CameratoezichtNissewaard 5 1 0
 CollectieveFestiviteitenNissewaard 3 1 0
 ConsulaireBijstandGazaRb2026 4 0 0
@@ -79,7 +79,7 @@ Postbesluit2009 11 0 0
 Postregeling2009 9 0 0
 Postwet2009 25 0 0
 Procedurerichtlijn 7 0 0
-Procedureverordening 44 6 0
+Procedureverordening 46 4 0
 ProceskostenNietTijdigHR2012 1 0 0
 RVV1990 12 1 0
 RegelingAanwijzingConsumentenvuurwerk 9 0 0
@@ -107,7 +107,7 @@ VerordeningNautischBeheerZuidHolland2022 3 1 0
 VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0
 Vreemdelingenbesluit2000 9 3 0
-Vreemdelingenwet2000 28 6 0
+Vreemdelingenwet2000 84 2 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 15 2 0

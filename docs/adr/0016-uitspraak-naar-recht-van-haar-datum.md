@@ -15,7 +15,7 @@ was de regeling voor te laat beslissen na februari 2024 veranderd.
 - Toets een uitspraak aan de versie die voor haar gold. Kijk daarbij ook naar het overgangsrecht.
 - Verander de regels van de peildatum niet voor een uitspraak. Later recht krijgt een eigen bestand bij de regeling, met het jaar in de
   naam en de versie als invoer. Het voorbeeld is
-  [NietTijdig2026.lean](../../Wetgeving/Rijk/Vreemdelingenwet2000/H07/NietTijdig2026.lean).
+  [NietTijdig.lean](../../Wetgeving/Rijk/Vreemdelingenwet2000/H07/NietTijdig.lean), dat tot december 2026 `NietTijdig2026.lean` heette.
 
 ## Gevolgen
 

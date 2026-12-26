@@ -136,7 +136,7 @@ asielvergunning heeft geen vergunning nodig. -/
 example :
     art2_lid1_overtreding student 1 { vergunning := true } = false ∧
     art2_lid1_overtreding student 1 {} = true ∧
-    art2_lid1_overtreding { status := .andere, vergunningen := [⟨.asielBepaald, 0, none⟩] } 1 {} =
+    art2_lid1_overtreding { status := .andere, vergunningen := [⟨.asiel, 0, none⟩] } 1 {} =
       false := by decide
 
 /-! ## Art. 18: handhaving

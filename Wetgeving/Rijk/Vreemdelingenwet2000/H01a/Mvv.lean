@@ -4,8 +4,7 @@ import Basis.Kalender
 /-!
 # Vreemdelingenwet 2000, hoofdstuk 1a: de machtiging tot voorlopig verblijf (mvv)
 
-Bron: BWBR0011823, toestand 1 januari 2024 (`BWBR0011823_2024-01-01_0.xml`), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0011823/2024-02-09>
+Bron: BWBR0011823, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011823/2026-12-17>
 
 Er zijn twee stappen: de minister *verleent* de mvv (art. 2k, 2p) en de vertegenwoordiging *geeft haar af*
 aan de vreemdeling in persoon (art. 2s lid 3). Pas na de afgifte heeft de vreemdeling een visum.
@@ -86,6 +85,20 @@ niet. -/
 theorem art2s_lid3_nietZonderVerschijnen (a : Afgifte) (h : a.inPersoonBijVertegenwoordiging = false) :
     art2s_lid3_kanAfgeven a = false := by
   simp [art2s_lid3_kanAfgeven, art2s_lid4_ontheffingMogelijk, h]
+
+/-- Voor een verblijf van precies 90 dagen is geen mvv nodig; vanaf de eenennegentigste wel. -/
+theorem art1a_b_grens : art1a_b_mvvNodigeDuur 90 = false ∧ art1a_b_mvvNodigeDuur 91 = true := by decide
+
+/-- Wie niet aan de vereisten voldoet, kan toch een mvv krijgen, maar alleen op een van de drie gronden van lid 2. -/
+theorem art2p_afwijking (g : Verleningsgrond) (h : g.voldoetAanVereisten = false) :
+    art2p_kanVerlenen g = true ↔
+      g.wezenlijkNederlandsBelang = true ∨ g.klemmendeHumanitaireRedenen = true ∨ g.internationaleBetrekkingen = true := by
+  simp [art2p_kanVerlenen, h, or_assoc]
+
+/-- Is er een vertegenwoordiging, dan is er geen verlenging. Is zij er niet, dan houdt het na zes maanden op, hoeveel de minister ook zou willen geven. -/
+theorem art2r_lid1_grens (d : Datum) (n : Nat) (h : 3 ≤ n) :
+    art2r_lid1_uitersteAfgifte d false n = d.plusMaanden 3 ∧ art2r_lid1_uitersteAfgifte d true n = d.plusMaanden 6 := by
+  simp [art2r_lid1_uitersteAfgifte, Nat.min_eq_left h]
 
 example : art2r_lid1_uitersteAfgifte ⟨2026, 3, 31⟩ true 3 = ⟨2026, 9, 30⟩ := by decide
 

@@ -223,10 +223,10 @@ def art1_56_nietig (stuitingOpgehevenVooraf voortgezetDoorOpposant gegrond : Boo
 @[artikel "1:58" 1, artikel "1:58" 2]
 def art1_58_weigeren (beidenSterkVerblijfsrecht oordeelSchijnhuwelijk : Bool) : Bool := !beidenSterkVerblijfsrecht && oordeelSchijnhuwelijk
 
-/-- **Een asielzoeker met een vergunning voor bepaalde tijd heeft hier geen sterk verblijfsrecht**: art. 1:44, 1:25 lid 4 en 1:58 noemen art. 8 onder b, d of e, niet onder c. Wel mag
+/-- **Wie een asielvergunning heeft, heeft hier geen sterk verblijfsrecht**: art. 1:44, 1:25 lid 4 en 1:58 noemen art. 8 onder b, d of e, niet onder c. Wel mag
 zijn buitenlandse akte worden ingeschreven (art. 1:25 lid 1: onder c en d). -/
-theorem art1_58_asielBepaaldeTijd :
-    let v : Vreemdelingenwet2000.Verblijf := { status := .andere, vergunningen := [{ soort := .asielBepaald, vanaf := 0, tot := some 10 }] }
+theorem art1_58_asielvergunning :
+    let v : Vreemdelingenwet2000.Verblijf := { status := .andere, vergunningen := [{ soort := .asiel, vanaf := 0, tot := some 10 }] }
     sterkVerblijfsrecht false v 5 = false ∧ ({ isOfWasNederlander := false, verblijf := v } : Aktebetrokkene).asielstatus 5 = true := by decide
 
 /-- De voltrekking zelf. -/

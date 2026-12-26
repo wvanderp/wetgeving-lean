@@ -3,7 +3,7 @@ import Wetgeving.Europa.Procedureverordening.H06.Toepassing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.NietTijdigBeslissen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Uitspraakregels
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Beslistermijn
-import Wetgeving.Rijk.Vreemdelingenwet2000.H07.NietTijdig2026
+import Wetgeving.Rijk.Vreemdelingenwet2000.H07.NietTijdig
 
 /-!
 # Rb. Den Haag, zittingsplaats Haarlem, 24 december 2026: de twee zaken nagerekend

@@ -2,20 +2,17 @@ import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
-# Vreemdelingenwet 2000, art. 71b en 71c: niet tijdig beslissen, zoals de wet luidt sinds 2025 en 2026
+# Vreemdelingenwet 2000, art. 71b en 71c: niet tijdig beslissen
 
-**Dit is recht van ná de peildatum.** Op 9 februari 2024 bestonden deze artikelen niet. Zij staan apart, met de versie
-als invoer, zodat uitspraken uit 2026 aan het recht van hun eigen datum kunnen worden getoetst.
+Bron: BWBR0011823, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011823/2026-12-17>
 
-Bron: BWBR0011823, toestanden 28 februari 2026 en 16 oktober 2026 (gelijk in die van 17 december 2026).
-<https://wetten.overheid.nl/BWBR0011823/2026-10-16>. Art. 71b: Stb. 2025, 96 (15 april 2025) en Stb. 2026, 315, art. IA
-(16 oktober 2026). Art. 71c: Stb. 2026, 315, art. IA. Het overgangsrecht staat in art. IB van Stb. 2026, 315 en art. IX van
-Stb. 2026, 127.
+Art. 71b bestaat sinds 15 april 2025 (Stb. 2025, 96) en is op 16 oktober 2026 uitgebreid, toen ook art. 71c erbij kwam (Stb. 2026, 315,
+art. IA). Voor een beroep van vóór die dag kan de eerste versie nog gelden (art. IB). Daarom is de versie invoer.
 -/
 
 namespace Wetgeving.Vreemdelingenwet2000
 
-/-- De versies van art. 71b. -/
+/-- De versies van art. 71b. `oktober2026` is de tekst van nu. -/
 @[artikel "71b"]
 inductive Versie71b where
   | april2025
@@ -79,13 +76,5 @@ theorem stb2026_315_artIB_laterBeroep (u b : Dag) (h : inwerkingOktober2026.nr �
     stb2026_315_artIB_versie u b = .oktober2026 := by
   unfold stb2026_315_artIB_versie
   exact ite_eq_right fun ⟨_, hb⟩ => absurd hb (Nat.not_lt.2 h)
-
-/-- Stb. 2026, 127, art. IX lid 6 onder c: op een asielaanvraag "ingediend voor 12 juni 2026" blijven de oude voorschriften
-over "beslistermijnen" van toepassing, dus art. 42 en 43 (oud). -/
-def stb2026_127_artIX_lid6_oudeBeslistermijn (ingediend : Dag) : Bool := decide (ingediend < Datum.nr ⟨2026, 6, 12⟩)
-
-/-- Stb. 2026, 127, art. IX lid 1: de oude voornemenprocedure blijft alleen gelden voor lopende aanvragen "waarin reeds een
-voornemen is uitgebracht". -/
-def stb2026_127_artIX_lid1_oudeVoornemenprocedure (voornemenVoor12juni2026 : Bool) : Bool := voornemenVoor12juni2026
 
 end Wetgeving.Vreemdelingenwet2000

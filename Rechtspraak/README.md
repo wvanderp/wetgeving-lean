@@ -30,6 +30,6 @@ Een uitspraak past het recht toe van haar eigen datum. Controleer of de gebruikt
 luidden als in de versie die wij hebben (`toestand` in `Regeling.lean`), en schrijf dat in de README.
 
 De regeling zelf volgt het recht dat nu geldt. Gold voor de zaak een andere versie, zet die dan in een eigen bestand
-bij de regeling, met het jaar in de naam en de versie als invoer (voorbeeld: `Vreemdelingenwet2000/H07/NietTijdig2026.lean`).
+bij de regeling, met het jaar in de naam en de versie als invoer (voorbeeld: `Vreemdelingenwet2000/H03/BeslistermijnTot2026.lean`).
 Staat een artikel niet in de versie die wij hebben, zet het dan met een `+` in `bron/artikelen.txt`. Kijk ook naar het
 overgangsrecht: dat bepaalt welke versie voor de zaak geldt.

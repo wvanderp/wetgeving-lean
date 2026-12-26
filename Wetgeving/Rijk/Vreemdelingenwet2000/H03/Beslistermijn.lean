@@ -1,53 +1,59 @@
-import Basis.Verwijzing
-import Basis.Kalender
+import Wetgeving.Europa.Procedureverordening.H03.Duur
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.BeslistermijnTot2026
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Overgangsrecht2026
 
 /-!
-# Vreemdelingenwet 2000, art. 42 en 43: de beslistermijn voor een asielaanvraag
+# Vreemdelingenwet 2000, art. 43: de beslistermijn voor een asielaanvraag
 
-Bron: BWBR0011823, toestand 1 januari 2024 (`BWBR0011823_2024-01-01_0.xml`), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0011823/2024-02-09>
+Bron: BWBR0011823, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011823/2026-12-17>
 
-Lid 1, 4 en 6 van art. 42 en heel art. 43 luidden zo tot 12 juni 2026. Lid 5 is op 28 maart 2025 anders gaan luiden
-(Stb. 2025, 79). Op 12 juni 2026 is art. 42 vervallen en art. 43 vervangen (Stb. 2026, 127). Voor aanvragen van vóór die
-dag blijft de beslistermijn gelden: zie `H07/NietTijdig2026.lean`.
+De wet noemt sinds 12 juni 2026 zelf geen beslistermijn voor asiel meer. Art. 42 is vervallen en de termijn staat in art. 35 van de
+Procedureverordening, die rechtstreeks werkt. Alleen het uitstel wegens een onzeker land van herkomst heeft nog een artikel, en dat verwijst.
 -/
 
 namespace Wetgeving.Vreemdelingenwet2000
 
-/-- Met hoeveel maanden de minister de beslistermijn heeft verlengd. -/
-@[artikel "42" 4, artikel "42" 5]
-structure Beslisverlenging where
-  /-- Lid 4: complexe kwesties, een groot aantal aanvragen tegelijk, of vertraging door de vreemdeling. -/
-  lid4 : Nat := 0
-  /-- Lid 5: noodzakelijk voor een behoorlijke en volledige behandeling. -/
-  lid5 : Nat := 0
+open Procedureverordening (Behandeling)
+
+/-- Art. 43: de minister kan het afronden "overeenkomstig artikel 35, zevende lid, van de Procedureverordening" uitstellen. -/
+@[artikel "43"]
+def art43_uitstelMogelijk (b : Behandeling) (onzekereSituatie tijdelijk geenBesluitTeVerwachten : Bool) : Bool :=
+  Procedureverordening.art35_lid7_uitstelMogelijk b onzekereSituatie tijdelijk geenBesluitTeVerwachten
+
+/-- Wat voor de termijn van één asielaanvraag van belang is. -/
+structure Asielaanvraag where
+  ontvangen : Datum
+  /-- Oud recht: Nederland bleek pas op deze dag verantwoordelijk (art. 42 lid 6). -/
+  dublinVastgesteld : Option Datum := none
+  /-- Oud recht: verlenging volgens art. 42 lid 4 en 5. -/
+  verlengingOud : Beslisverlenging := {}
+  /-- Nieuw recht: welke behandeling. -/
+  behandeling : Behandeling := .gewoon
+  /-- Nieuw recht: verlenging in maanden (art. 35 lid 2 en 5 Procedureverordening). -/
+  verlengingNieuw : Nat := 0
   deriving DecidableEq, Repr
 
-/-- Art. 42 lid 4 en 5: ten hoogste negen en drie maanden. Lid 5 kan alleen "na de verlenging, bedoeld in het vierde lid".
-Sinds 28 maart 2025 kan lid 5 ook zonder die eerste verlenging (`sindsMaart2025`). -/
-@[artikel "42" 4, artikel "42" 5]
-def Beslisverlenging.toegestaan (v : Beslisverlenging) (sindsMaart2025 : Bool := false) : Bool :=
-  decide (v.lid4 ≤ 9) && decide (v.lid5 ≤ 3) && (sindsMaart2025 || v.lid5 == 0 || v.lid4 != 0)
+/-- De uiterste beslisdag zonder uitstel. De dag van de aanvraag kiest het recht: de wet van toen, of de verordening. -/
+def Asielaanvraag.uitersteBeslisdag (a : Asielaanvraag) : Dag :=
+  if stb2026_127_artIX_lid6_oudeBeslistermijn a.ontvangen.nr then
+    (art42_lid1_uitersteBeslisdatum (art42_lid6_begin a.ontvangen a.dublinVastgesteld) a.verlengingOud).nr
+  else Procedureverordening.art35_uiterlijk a.behandeling a.ontvangen.nr a.verlengingNieuw
 
-/-- Art. 42 lid 1: "binnen zes maanden na ontvangst van de aanvraag" wordt een beschikking gegeven. De Algemene
-termijnenwet geldt hier niet, want de termijn is langer dan drie maanden (art. 4 onder a van die wet). -/
-@[artikel "42" 1]
-def art42_lid1_uitersteBeslisdatum (ontvangen : Datum) (v : Beslisverlenging := {}) : Datum :=
-  ontvangen.plusMaanden (6 + v.lid4 + v.lid5)
+/-- Een aanvraag van vóór 12 juni 2026 houdt de termijn van art. 42 (oud), hoe zij onder het nieuwe recht ook zou worden behandeld. -/
+theorem uitersteBeslisdag_oud (a : Asielaanvraag) (b : Behandeling) (n : Nat) (h : a.ontvangen.nr < pactdatum.nr) :
+    { a with behandeling := b, verlengingNieuw := n }.uitersteBeslisdag = a.uitersteBeslisdag := by
+  simp [Asielaanvraag.uitersteBeslisdag, stb2026_127_artIX_lid6_oudeBeslistermijn, stb2026_127_artIX_lid6_oudRecht, h]
 
-/-- Art. 42 lid 6: bij een onderzoek volgens de Dublinverordening begint de termijn pas als vaststaat dat Nederland
-verantwoordelijk is. -/
-@[artikel "42" 6]
-def art42_lid6_begin (ontvangen : Datum) (nederlandVerantwoordelijkVastgesteld : Option Datum) : Datum :=
-  nederlandVerantwoordelijkVastgesteld.getD ontvangen
+/-- Voor een latere aanvraag doet het oude art. 42 er niet meer toe. -/
+theorem uitersteBeslisdag_nieuw (a : Asielaanvraag) (h : pactdatum.nr ≤ a.ontvangen.nr) :
+    a.uitersteBeslisdag = Procedureverordening.art35_uiterlijk a.behandeling a.ontvangen.nr a.verlengingNieuw := by
+  simp [Asielaanvraag.uitersteBeslisdag, stb2026_127_artIX_lid6_oudeBeslistermijn, stb2026_127_artIX_lid6_oudRecht, Nat.not_lt.2 h]
 
-/-- Art. 43 lid 1: bij onzekerheid over het land van herkomst kan de minister voor een categorie vreemdelingen de termijn
-verlengen "tot ten hoogste eenentwintig maanden" (een besluitmoratorium). Dit is de uiterste dag naar de letter. -/
-@[artikel "43" 1]
-def art43_lid1_uiterste (ontvangen : Datum) : Datum := ontvangen.plusMaanden 21
-
--- Een aanvraag van de peildatum: zes maanden, of met een moratorium naar de letter hooguit 21.
-example : art42_lid1_uitersteBeslisdatum ⟨2024, 2, 9⟩ = ⟨2024, 8, 9⟩ ∧ art43_lid1_uiterste ⟨2024, 2, 9⟩ = ⟨2025, 11, 9⟩ := by
-  decide
+set_option maxRecDepth 8000 in
+/-- **Een kansarme aanvraag moet nu in de helft van de tijd worden afgedaan.** Van 11 juni 2026: zes maanden. Van een dag later en versneld:
+drie maanden, en dan zonder mogelijkheid tot verlenging. -/
+theorem uitersteBeslisdag_versneld :
+    Kalender.datumVan ({ ontvangen := ⟨2026, 6, 11⟩, behandeling := .versneld } : Asielaanvraag).uitersteBeslisdag = ⟨2026, 12, 11⟩ ∧
+    Kalender.datumVan ({ ontvangen := ⟨2026, 6, 12⟩, behandeling := .versneld } : Asielaanvraag).uitersteBeslisdag = ⟨2026, 9, 14⟩ := by decide
 
 end Wetgeving.Vreemdelingenwet2000

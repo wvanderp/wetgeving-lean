@@ -1,0 +1,43 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Asielvergunning
+
+/-!
+# Burgerlijk Wetboek en Vreemdelingenwet 2000: wie zorgt voor een asielzoekend kind?
+
+Art. 1:241 lid 6, 1:256 lid 1 en 1:302 lid 2 BW wijzen een aparte rechtspersoon aan voor een kind voor wie "een aanvraag tot het verlenen van een
+verblijfsvergunning voor bepaalde tijd als bedoeld in artikel 28 van de Vreemdelingenwet 2000" is ingediend. Zo'n vergunning voor bepaalde tijd bestaat sinds 12 juni
+2026 niet meer. Interpretatiekeuze: bedoeld is de vergunning die nu in art. 28 staat.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+open Vreemdelingenwet2000 (Verblijf art28_aanvraagLoopt)
+
+/-- **Zolang de asielaanvraag loopt, is alleen de aanvaarde rechtspersoon bevoegd**, voor voorlopige voogdij en voor gewone. Een gecertificeerde instelling van
+de gemeente kan dan niet. -/
+theorem asielkind_tijdensAanvraag (v : Verblijf) (h : art28_aanvraagLoopt v = true) :
+    art1_241_voorlopigeVoogd true (art28_aanvraagLoopt v) = some .aanvaardeRechtspersoon ∧
+    Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true ∧
+    Voogdsoort.gecertificeerdeInstelling.benoembaar (art28_aanvraagLoopt v) = false := by
+  rw [h]; exact ⟨rfl, rfl, rfl⟩
+
+/-- **Met de vergunning houdt de uitzondering op.** Wie de asielvergunning al heeft, vraagt haar niet meer aan. Een nieuwe voogd is dan weer een
+gecertificeerde instelling. -/
+theorem asielkind_naVergunning (d : Dag) :
+    let v : Verblijf := { status := .andere, vergunningen := [Vreemdelingenwet2000.asielvergunning d] }
+    art1_241_voorlopigeVoogd true (art28_aanvraagLoopt v) = some .gecertificeerdeInstelling ∧
+    Voogdsoort.gecertificeerdeInstelling.benoembaar (art28_aanvraagLoopt v) = true := ⟨rfl, rfl⟩
+
+/-- Art. 1:256 lid 1: mag deze rechtspersoon dit kind onder toezicht hebben? Alleen als de aanvraag loopt en het kind in een opvangcentrum verblijft. -/
+@[artikel "1:256" 1]
+def AanvaardeRechtspersoon.toezichtOp (r : AanvaardeRechtspersoon) (v : Verblijf) (inOpvangcentrum : Bool) (op : Dag) : Bool :=
+  r.bevoegd op && art28_aanvraagLoopt v && inOpvangcentrum
+
+/-- Een kind dat in een pleeggezin woont, valt niet onder art. 1:256, ook niet als zijn aanvraag nog loopt. Voor de voogdij maakt dat niet uit. -/
+theorem asielkind_pleeggezin (r : AanvaardeRechtspersoon) (v : Verblijf) (op : Dag) (h : art28_aanvraagLoopt v = true) :
+    r.toezichtOp v false op = false ∧ Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true := by
+  simp [AanvaardeRechtspersoon.toezichtOp, h, Voogdsoort.benoembaar]
+
+end Wetgeving.BurgerlijkWetboek

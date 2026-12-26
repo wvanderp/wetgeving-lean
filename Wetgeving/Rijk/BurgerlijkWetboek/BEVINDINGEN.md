@@ -3,6 +3,13 @@
 - Het BW definieert "zakelijk recht" en "persoonlijk recht" niet. De indeling in `Recht.soort` is een interpretatie; alleen erfpacht (5:85) en opstal (5:101) noemt de wet zelf zakelijk recht.
 - Pand- en hypotheekhouder en de gerechtigde tot een erfdienstbaarheid zijn wel zakelijk gerechtigd, maar hebben geen zeggenschap over de zaak en zijn dus geen rechthebbende (`hypotheekhouder_geenZeggenschap`).
 
+## Verwijzingen naar het oude asielrecht
+
+- **1:241 lid 6, 1:256 lid 1 en 1:302 lid 2 noemen een vergunning die niet meer bestaat.** Zij spreken van een "verblijfsvergunning voor bepaalde tijd als bedoeld in artikel 28 van de
+  Vreemdelingenwet 2000". Sinds 12 juni 2026 heet die "verblijfsvergunning asiel" en heeft zij geen einddatum. Wij lezen de verwijzing als een naar art. 28 zoals het nu luidt (`Samenhang/Asielkind.lean`).
+- **10:17 lid 1 verwijst nog naar art. 33 Vreemdelingenwet 2000**, dat op 12 juni 2026 is vervallen. Voor vergunningen van vóór die dag houdt de verwijzing betekenis (Stb. 2026, 127, art. IX lid 2). Dit
+  artikel is nog niet in Lean uitgewerkt.
+
 ## Boek 1
 
 Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
@@ -22,7 +29,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **1:31 spreekt nog van "een man en een vrouw"** (`art1_31_letterlijk`), hoewel 1:30 het huwelijk voor iedereen openstelt.
 - **1:53 en 1:57 noemen het ontbreken van toestemming bij curatele (1:37, 1:38) niet** (`art1_57_curateleOntbreekt`).
 - **1:80a lid 4 noemt 1:41a niet** (`art1_80a_lid4_verschil`), en 1:80d verwijst niet naar 1:156 en 1:165.
-- **Een asielvergunning voor bepaalde tijd telt niet als sterk verblijfsrecht** (1:58, `art1_58_asielBepaaldeTijd`).
+- **Een asielvergunning telt niet als sterk verblijfsrecht** (1:58, `art1_58_asielvergunning`).
 - **Familie kan een huwelijk onder dwang niet stuiten** (1:51).
 - 1:49a lid 3 verwijst naar 1:27b, dat over iets anders gaat. 1:62 lid 2 schrijft "de het voornemen".
 

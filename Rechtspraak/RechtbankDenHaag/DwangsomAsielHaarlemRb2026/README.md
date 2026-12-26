@@ -59,13 +59,12 @@ uitspraakdatum. 23 december is daarin een publicatiedatum. Wij houden 24 decembe
 
 ## Recht op de datum van de uitspraak
 
-De wet is na 9 februari 2024 veranderd. Daarom staat het latere recht apart en is de versie
-invoer; de regels van 2024 zijn niet aangepast.
+Beide aanvragen zijn van vóór 12 juni 2026. Daarop blijven de Procedurerichtlijn en de oude beslistermijn van toepassing (`oudeBeslistermijn`).
 
-- Art. 71b en 71c Vw 2000 bestonden in 2024 niet. Zij staan in `Vreemdelingenwet2000/H07/NietTijdig2026.lean`, met de versies
-  van 15 april 2025 en 16 oktober 2026 en het overgangsrecht.
-- Art. 42 lid 1 Vw 2000 luidde tot 12 juni 2026 zoals in 2024 en blijft gelden voor aanvragen van vóór die dag. Lid 5 is op
-  28 maart 2025 gewijzigd; ook dat is invoer.
+- Art. 71b en 71c Vw 2000 staan in `Vreemdelingenwet2000/H07/NietTijdig.lean`, met de versies van 15 april 2025 en 16 oktober 2026 en het
+  overgangsrecht. De versie is invoer.
+- Art. 42 Vw 2000 is op 12 juni 2026 vervallen. De oude tekst staat in `H03/BeslistermijnTot2026.lean`, het overgangsrecht in
+  `H03/Overgangsrecht2026.lean`. Lid 1 luidde tot die dag zoals in 2024. Lid 5 is op 28 maart 2025 gewijzigd; ook dat is invoer.
 - De gebruikte artikelen van de Awb (6:2, 6:12, 8:55d, 8:72 en 8:75) zijn in het Basiswettenbestand vergeleken met de toestand
   van 17 december 2026 en luiden hetzelfde. Art. 4:17 en 8:41 zijn wel gewijzigd; die gebruiken we hier niet.
 - De Grondwet is sinds 22 februari 2023 niet gewijzigd. Voor de proceskosten is de puntwaarde van 2026 toegevoegd.

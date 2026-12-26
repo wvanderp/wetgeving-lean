@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 176 |
-| gewijzigd, regels nakijken | 35 |
+| actueel | 180 |
+| gewijzigd, regels nakijken | 34 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -106,13 +106,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - gewijzigd en genoemd in onze toelichting: 3.4
   - nieuwe artikelen: 1.33, 1.34, 3.23c, 3.29, 3.89ba, 3.99b, 3.103ab, 4.3, 4.51a, 4.51b, 5.4a, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.15, 6.6.0, 6.6a
   - zonder regel, gewijzigd of vervallen: 122
-- [ ] **Vreemdelingenwet2000**: 2024-01-01 → [2026-12-17](https://wetten.overheid.nl/BWBR0011823/2026-12-17)
-  - artikelen met een regel, gewijzigd: 1, 8, 9, 12, 43, 108
-  - artikelen met een regel, nu vervallen: 42
-  - gewijzigd en genoemd in onze toelichting: 4, 16, 28, 45c, 62a, 62b, 33
-  - met de hand vergelijken, niet als artikel in de bron: 71b, 71c
-  - nieuwe artikelen: 2dd, 2ee, 2ff, 2gg, 2hh, 2ii, 27a, 29a, 29b, 29c, 29d, 32a, 55.0a, 71b, 71c, 80, 83ba, 83bb, 83bc, 96a, 106aa, 107b
-  - zonder regel, gewijzigd of vervallen: 71
 - [ ] **WaterschapsverordeningHollandseDelta**: versie 2 → [versie 11](https://lokaleregelgeving.overheid.nl/CVDR706094/11)
   - vergelijk de teksten met de hand
 - [ ] **Wegenverkeerswet1994**: 2024-01-01 → [2026-09-01](https://wetten.overheid.nl/BWBR0006622/2026-09-01)
@@ -151,7 +144,7 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
 - **Bouwbesluit2012**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
 - [ ] **CollectieveFestiviteitenNissewaard**, sinds 2025-01-01; nog gebruikt door APVNissewaard2020
-- [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026, Procedureverordening
+- [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026, Procedureverordening, Vreemdelingenwet2000
 - [ ] **VeiligheidsrisicogebiedenNissewaard**, sinds 2024-03-16; nog gebruikt door APVNissewaard2020
 - **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door Omgevingsbesluit
 - **WetGeluidhinder**, sinds 2024-01-01

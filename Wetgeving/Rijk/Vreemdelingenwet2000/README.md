@@ -1,16 +1,54 @@
 # Vreemdelingenwet 2000
 
-BWBR0011823, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0011823/2024-02-09).
+BWBR0011823, toestand van 2026-12-17, [brontekst](https://wetten.overheid.nl/BWBR0011823/2026-12-17).
+
+Op 12 juni 2026 is het asielrecht vervangen door het Europese Asiel- en migratiepact (Stb. 2026, 127). Veel regels staan nu in de
+[Procedureverordening](../../Europa/Procedureverordening/README.md), en de wet verwijst daarnaar.
+
+## Welk asielrecht geldt?
+
+| Aanvraag | Beslistermijn | Verblijf tijdens procedure, beroep, uitspraaktermijn | Voornemenprocedure |
+|---|---|---|---|
+| vóór 12 juni 2026 | art. 42 en 43 (oud): 6 maanden, plus 9, plus 3 | oud recht (art. IX lid 6) | alleen als er toen al een voornemen was |
+| vanaf 12 juni 2026 | art. 35 Procedureverordening: 6 maanden, plus 6; versneld 3 | nieuw recht | vervallen |
+
+De datum van de aanvraag beslist, niet die van het besluit. De wet en de verordening trekken dezelfde grens (`overgang_zelfdeGrens`).
+Een vergunning van art. 33 (onbepaalde tijd) wordt niet meer verleend, maar een bestaande houdt haar recht. Een vergunning voor bepaalde tijd die op 12 juni 2026
+geldig was, heeft geen einddatum meer (`stb2026_127_artIX_lid8_blijft`).
 
 ## Uitgewerkt
 
-- Art. 1 (vreemdeling, gemeenschapsonderdaan), 8 (rechtmatig verblijf, a–m), 9 (document) en 12 (vrije termijn) in `H03/Verblijf.lean`, art. 108 (strafbare feiten) in `H08/Strafbepaling.lean`. Bron: toestand 1 januari 2024, geldend op 9 februari 2024. Of een vergunning terecht is verleend of geweigerd, wordt niet beoordeeld.
-- De mvv (art. 1a, 2k, 2p, 2r lid 1 en 2s lid 3 en 4) in `H01a/Mvv.lean` en art. 72 lid 3 in `H07/Rechtsmiddelen.lean`, voor de [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md). De minister kan geen ontheffing geven van de afgifte in persoon (`art2s_lid3_nietZonderVerschijnen`).
-- De beslistermijn voor asiel (art. 42 lid 1, 4, 5 en 6 en art. 43 lid 1) in `H03/Beslistermijn.lean`.
-- Art. 71b en 71c in `H07/NietTijdig2026.lean`, voor de [zaken over de dwangsom in asielzaken](../../../Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md). **Dit is recht van ná de peildatum:** in 2024 bestonden deze artikelen niet. De versie is invoer (`Versie71b`), met het overgangsrecht van Stb. 2026, 315 en Stb. 2026, 127. In `bron/artikelen.txt` staan zij met een `+`, zodat zij niet meetellen voor de dekking.
+- Art. 1 (vreemdeling, gemeenschapsonderdaan), 8 (rechtmatig verblijf, a–m), 9 (document) en 12 (vrije termijn) in `H03/Verblijf.lean`, art. 108 (strafbare feiten) in
+  `H08/Strafbepaling.lean`. Of een vergunning terecht is verleend of geweigerd, wordt niet beoordeeld.
+- De asielvergunning (art. 28, 29–29d, 32 lid 3, 44 lid 2 en 9 lid 3, 4 en 9) met de nareis in `H03/Asielvergunning.lean`.
+- De beslistermijn in `H03/Beslistermijn.lean` (art. 43), `H03/BeslistermijnTot2026.lean` (art. 42 en 43 oud) en `H03/Overgangsrecht2026.lean` (art. IX). De vergelijking met het
+  Europese recht staat in `Samenhang/Procedurerecht.lean`.
+- Wie de verordening uitvoert (art. 27a) en veilige landen (art. 32a) in `H03/Uitvoering.lean`.
+- De mvv (art. 1a, 2k, 2p, 2r lid 1 en 2s lid 3 en 4) in `H01a/Mvv.lean` en art. 72 lid 3 in `H07/Rechtsmiddelen.lean`, voor de
+  [zaak over consulaire bijstand in Gaza](../../../Rechtspraak/RechtbankDenHaag/ConsulaireBijstandGazaRb2026/README.md). De minister kan geen ontheffing geven van de afgifte in persoon
+  (`art2s_lid3_nietZonderVerschijnen`).
+- De screening (art. 2ff–2ii) in `H01c/Screening.lean` en de toewijzing aan een gebied (art. 55.0a) in `H04/GeografischGebied.lean`.
+- Beroep in asielzaken (art. 69 lid 1 en 2, 80, 82, 83ba, 83bb en 83bc) in `H07/Asielberoep.lean`, vrijheidsontneming (art. 94, 96 en 96a) in `H07/Bewaring.lean`, met art. 15 Grondwet in
+  `Samenhang/Grondwet.lean`.
+- Art. 71b en 71c in `H07/NietTijdig.lean`, met de versies en het overgangsrecht van Stb. 2026, 315, voor de
+  [zaken over de dwangsom in asielzaken](../../../Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md).
+- Biometrie (art. 106aa en 107b) in `H08/Biometrie.lean`.
+- **Nog niet in werking:** art. 2dd en 2ee (Etias) in `H01b/Etias.lean`. Er is nog geen ingangsdatum.
+
+## Interpretatiekeuzes
+
+- Art. IX lid 4 van Stb. 2026, 127 is gelezen als blijvend: voor art. 6 lid 1, 2 en 6 en art. 59 gelden de oude termijnen van art. 94 ook bij maatregelen van na 12 juni 2026. Lid 3 noemt wel een
+  datum, lid 4 niet, en lid 4 wijkt van lid 3 af. De andere lezing is dat ook lid 4 alleen over oude maatregelen gaat.
+- `asielvergunning` heeft als einde alleen een intrekking (art. 9 lid 9).
+- Een gebiedstoewijzing zonder schriftelijk bericht bindt niet (`Gebiedstoewijzing.bindt`).
 
 ## Niet uitgewerkt
 
-- Art. 42 lid 2, 3 en 7 en art. 43 lid 2. De uitleg dat een besluitmoratorium de termijn alleen opschort, komt van de rechter en staat bij [ABRvS 9 september 2026](../../../Rechtspraak/RaadVanState/MoratoriumSyrieRvS2026/README.md).
-- De versies van art. 43 en 71b tussen 2024 en 2026 die geen uitspraak nodig had.
-- Invoer: verblijfsrecht op grond van het Unierecht (art. 8 e), uitzettingsbeletsel (art. 64), Associatiebesluit 1/80 en Dublinoverdracht.
+- De regels van vóór 12 juni 2026 over beroep, schorsing en uitspraaktermijn, die voor oude aanvragen blijven gelden. Alleen de beslistermijn en het verblijf tijdens de procedure staan erin.
+- Art. 42 (oud) lid 2, 3 en 7 en art. 43 (oud) lid 2. De uitleg dat een besluitmoratorium de termijn alleen opschort, komt van de rechter en staat bij
+  [ABRvS 9 september 2026](../../../Rechtspraak/RaadVanState/MoratoriumSyrieRvS2026/README.md).
+- Een inreisverbod of ongewenstverklaring neemt rechtmatig verblijf weg (art. 66a lid 6 en 7 en 67 lid 3). `art8_gronden` houdt daar geen rekening mee.
+- Invoer: wie vluchteling is of subsidiair beschermd ([Kwalificatieverordening](../../Europa/Kwalificatieverordening/README.md)), verblijfsrecht op grond van het Unierecht (art. 8 e),
+  uitzettingsbeletsel (art. 64), Associatiebesluit 1/80 en overdracht aan een andere lidstaat.
+- De Wet terugkeer en vreemdelingenbewaring (Stb. 2026, 314). Deze wet verwijst er niet naar. Van die nieuwe wet gelden op 26 december 2026 alleen art. 99, 108 en 109; de regels over de uitvoering van
+  de bewaring hebben in de bron nog de status "nog niet".

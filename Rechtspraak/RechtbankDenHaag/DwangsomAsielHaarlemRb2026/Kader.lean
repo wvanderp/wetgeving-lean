@@ -2,7 +2,7 @@ import Basis.Motivering
 import Rechtspraak.RaadVanState.DwangsomAsielRvS2022.Maatstaf
 import Wetgeving.Europa.HandvestGrondrechten.T06.Rechtspleging
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.NietTijdig
-import Wetgeving.Rijk.Vreemdelingenwet2000.H07.NietTijdig2026
+import Wetgeving.Rijk.Vreemdelingenwet2000.H07.NietTijdig
 
 /-!
 # Het juridische kader: van oordelen naar dwangsom

@@ -15,7 +15,7 @@ open Wetgeving.Vreemdelingenwet2000
 
 /-- Art. 6.1: verblijfsvergunning asiel voor bepaalde tijd (art. 28 Vw). -/
 @[artikel "6.1"]
-def art6_1_asiel (v : Verblijf) (d : Dag) : Bool := heeft v d (· == .asielBepaald)
+def art6_1_asiel (v : Verblijf) (d : Dag) : Bool := heeft v d (· == .asiel)
 
 /-- Art. 6.5: tijdelijke bescherming. -/
 @[artikel "6.5"]

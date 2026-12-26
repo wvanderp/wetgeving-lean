@@ -8,6 +8,7 @@ De verordening geldt sinds 12 juni 2026 voor elk asielverzoek van die dag of lat
 
 ## Uitgewerkt
 
+- Art. 4 lid 2 (wie een verzoek moet kunnen ontvangen) in `H01/Autoriteiten.lean`.
 - Art. 10 en 56 (blijven tot er is beslist) in `H02/RechtOmTeBlijven.lean`.
 - Art. 38 (niet-ontvankelijk) en 42 (versneld) in `H03/Afdoening.lean`, art. 35 (hoe lang de behandeling mag duren) in `H03/Duur.lean` en
   art. 62 lid 1 bis en 64 (veilige landen) in `H03/VeiligLand.lean`.

@@ -3,8 +3,7 @@ import Basis.Verwijzing
 /-!
 # Vreemdelingenwet 2000, art. 72: wat met een beschikking gelijkstaat
 
-Bron: BWBR0011823, toestand 1 januari 2024 (`BWBR0011823_2024-01-01_0.xml`), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0011823/2024-02-09>
+Bron: BWBR0011823, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011823/2026-12-17>
 
 Lid 1 (de afdeling geldt niet voor asiel) en lid 4 (kennisgevingen van art. 62a en 62b) staan er niet in.
 -/

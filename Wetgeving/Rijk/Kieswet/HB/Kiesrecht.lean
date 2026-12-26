@@ -289,7 +289,7 @@ example : let p := { voorbeeldJarig with nederlander := false }
 -- Een vluchteling met een asielvergunning en drie jaren verblijf: wel het waterschap, niet de raad.
 example : let p := { voorbeeldJarig with
       nederlander := false, unieburger := false, onafgebrokenJaren := 3,
-      verblijf := some { status := .andere, vergunningen := [⟨.asielBepaald, 0, none⟩] } }
+      verblijf := some { status := .andere, vergunningen := [⟨.asiel, 0, none⟩] } }
     art_B2a_kiesgerechtigd (· == 1) p peildagen2022 = true ∧
     art_B3_kiesgerechtigd (· == 1) p peildagen2022 = false := by decide
 
