@@ -1,5 +1,5 @@
 import Rechtspraak.RaadVanState.MoratoriumSyrieRvS2026.Maatstaf
-import Wetgeving.Europa.Procedureverordening.H07.Toepassing
+import Wetgeving.Europa.Procedureverordening.H06.Toepassing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.NietTijdigBeslissen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Uitspraakregels
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Beslistermijn

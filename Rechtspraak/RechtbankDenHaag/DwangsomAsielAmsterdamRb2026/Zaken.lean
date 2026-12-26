@@ -1,4 +1,5 @@
 import Wetgeving.Europa.Procedurerichtlijn.H03.Behandeling
+import Wetgeving.Europa.Procedureverordening.H06.Toepassing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.NietTijdig
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Uitspraakregels
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Beslistermijn
@@ -43,6 +44,14 @@ theorem nieuwRecht (uiterste : Dag) :
   apply stb2026_315_artIB_laterBeroep
   revert z
   decide
+
+/-- De bijlage drukt art. 31 van de richtlijn en art. 35 van de verordening allebei af, zonder te zeggen welke geldt. De drie asielaanvragen zijn
+van vóór 12 juni 2026, dus het zijn de richtlijn en art. 42 (oud) van de wet. Eiser II vraagt geen asiel; voor hem doet dit er niet toe. -/
+@[overweging "11", overweging "12", overweging "13"]
+theorem oudeBeslistermijn :
+    ∀ z ∈ [eiseresI, eiseresII, eiserI],
+      Procedureverordening.art79_lid3_procedurerecht z.aanvraag.nr = .richtlijn2013_32 ∧
+      stb2026_127_artIX_lid6_oudeBeslistermijn z.aanvraag.nr = true := by decide
 
 set_option maxRecDepth 8000 in
 /-- R.o. 11.3, 12.3 en 13.3: in de drie asielzaken is de termijn van zes maanden voorbij, en bij eiseres I en eiser I ook de

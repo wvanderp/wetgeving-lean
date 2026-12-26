@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 175 |
-| gewijzigd, regels nakijken | 36 |
+| actueel | 176 |
+| gewijzigd, regels nakijken | 35 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -70,8 +70,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **KostenwetInvorderingRijksbelastingen**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0002645/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - zonder regel, gewijzigd of vervallen: 2
-- [ ] **Procedureverordening**: oorspronkelijke tekst → [02024R1348-20260227](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02024R1348-20260227)
-  - vergelijk de teksten met de hand
 - [ ] **RegelingDomeinlijstenBoa**: 2024-01-01 → [2026-09-08](https://wetten.overheid.nl/BWBR0041447/2026-09-08)
   - een bijlage is gewijzigd
 - [ ] **RegelingOptischeEnGeluidssignalen2009**: 2021-01-05 → [2026-07-01](https://wetten.overheid.nl/BWBR0025357/2026-07-01)
@@ -153,7 +151,7 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
 - **Bouwbesluit2012**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
 - [ ] **CollectieveFestiviteitenNissewaard**, sinds 2025-01-01; nog gebruikt door APVNissewaard2020
-- [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026
+- [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026, Procedureverordening
 - [ ] **VeiligheidsrisicogebiedenNissewaard**, sinds 2024-03-16; nog gebruikt door APVNissewaard2020
 - **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door Omgevingsbesluit
 - **WetGeluidhinder**, sinds 2024-01-01
