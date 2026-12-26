@@ -25,11 +25,22 @@ def art67_lid1_b_strafrecht : List (String × List Nat) := [
   ("344b", []), ("347", [1]), ("350", []), ("350a", []), ("350c", []), ("350d", []), ("351", []),
   ("372", []), ("395", []), ("417bis", []), ("420bis.1", []), ("420quater", []), ("420quater.1", [])]
 
+/-- Art. 67 lid 1 onder c: de andere wetten met hun artikelen en leden (`[]`: het hele artikel). Sinds 1 januari 2026 staat de Energiewet er in plaats van de
+Elektriciteitswet 1998 en de Gaswet, en is voorbereiding met een stof van lijst IA (art. 10c Opiumwet) erbij gekomen. Art. 176 lid 2 Wegenverkeerswet 1994
+telt alleen bij verlaten van de plaats van een ongeval (art. 7 lid 1 onder a en c). -/
+@[artikel "67" 1]
+def art67_lid1_c_andereWetten : List (String × List (String × List Nat)) := [
+  ("Energiewet", [("2.66", [])]), ("Wet dieren", [("8.12", [1, 2])]), ("Wegenverkeerswet 1994", [("175", [1]), ("176", [1, 2])]),
+  ("Wet buitengewone bevoegdheden burgerlijk gezag", [("30", [2])]),
+  ("Wet gewetensbezwaren militaire dienst", [("52", []), ("53", [1]), ("54", [])]), ("Wet op de kansspelen", [("36", [])]),
+  ("Opiumwet", [("10c", []), ("11", [2]), ("11a", [])]), ("Wet wapens en munitie", [("55", [2])]),
+  ("Wet tijdelijk huisverbod", [("11", [])]), ("Tijdelijke wet bestuurlijke maatregelen terrorismebestrijding", [("8", [])])]
+
 /-- Waar een misdrijf is omschreven. -/
 @[artikel "67" 1]
 inductive Art67_Misdrijf where
   | strafrecht (artikel : String) (lid : Option Nat := none)
-  /-- Een andere wet; `genoemd`: het staat in de opsomming van lid 1 onder c. -/
+  /-- Een andere wet; `genoemd`: het staat in de opsomming van lid 1 onder c (`art67_lid1_c_andereWetten`), in het genoemde lid. -/
   | andereWet (genoemd : Bool)
   deriving DecidableEq, Repr
 

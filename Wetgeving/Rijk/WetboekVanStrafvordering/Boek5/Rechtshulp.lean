@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Beklag
 /-!
 # Wetboek van Strafvordering, Boek 5, titel 1 en 2: internationale rechtshulp en onderzoeksteams (art. 5.1.1–5.2.5)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Wat een verdrag bepaalt, is invoer.
+Bron: BWBR0001903, toestand van 1 juli 2026. Wat een verdrag bepaalt, is invoer.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

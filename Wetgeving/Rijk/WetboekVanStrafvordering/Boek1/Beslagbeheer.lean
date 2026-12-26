@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IV, derde afdeling, § 4: teruggave en bewaring van beslag (art. 116–119a)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Deze module gebruikt alleen lichte onderdelen van het wetboek, zodat andere wetten haar kunnen importeren.
 -/

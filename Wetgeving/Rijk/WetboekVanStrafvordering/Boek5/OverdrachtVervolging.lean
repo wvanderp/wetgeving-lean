@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Rechtshulp
 /-!
 # Wetboek van Strafvordering, Boek 5, titel 3: overdracht en overname van strafvervolging (art. 5.3.1–5.3.22)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -97,9 +97,11 @@ def Overnameverzoek.afwijzen (v : Overnameverzoek) : Bool :=
 @[artikel "5.3.10" 1, artikel "5.3.10" 2, artikel "5.3.10" 3, artikel "5.3.10" 4]
 def Overnameverzoek.inwilligbaar (v : Overnameverzoek) : Bool := !v.afwijzen && (v.opVerdrag || v.eigenVervolgingMogelijk)
 
-/-- Art. 5.3.7 lid 2 en 3: bij een vreemdeling die niet hier woont kan de minister afwijzen, behalve als het alleen om ontneming gaat. -/
-@[artikel "5.3.7" 2, artikel "5.3.7" 3]
-def art5_3_7_magAfwijzenWoonplaats (vreemdelingBuitenNederland alleenOntneming : Bool) : Bool := vreemdelingBuitenNederland && !alleenOntneming
+/-- Art. 5.3.7 lid 2 en 3: bij een vreemdeling die niet hier woont kan de minister afwijzen, behalve als het alleen om ontneming gaat of als het verzoek voortkomt
+uit een geweigerde uitlevering wegens terrorisme (art. 5.3.16 lid 3; de verwijzing is op 1 juli 2025 hersteld). -/
+@[artikel "5.3.7" 2, artikel "5.3.7" 3, artikel "5.3.16" 3]
+def art5_3_7_magAfwijzenWoonplaats (vreemdelingBuitenNederland alleenOntneming : Bool) (naGeweigerdeUitlevering : Bool := false) : Bool :=
+  vreemdelingBuitenNederland && !alleenOntneming && !naGeweigerdeUitlevering
 
 /-- Aan welke officier de minister het verzoek zendt (art. 5.3.6 en 5.3.8). -/
 @[artikel "5.3.6", artikel "5.3.8" 1, artikel "5.3.8" 2, artikel "5.3.20"]
@@ -138,6 +140,10 @@ def art5_3_15_financieelOnderzoek (overnameOntneming : Bool) : Bool := overnameO
 @[artikel "5.3.16" 1, artikel "5.3.16" 2, artikel "5.3.16" 3]
 def art5_3_16_geldtAlsOvername (terrorismeverdrag staatGebonden uitleveringGeweigerd : Bool) : Bool :=
   terrorismeverdrag && staatGebonden && uitleveringGeweigerd
+
+/-- **Een terreurverdachte die niet wordt uitgeleverd, wordt hier vervolgd, ook als hij hier niet woont.** -/
+theorem art5_3_16_woonplaatsTeltNiet (t s u : Bool) (h : art5_3_16_geldtAlsOvername t s u = true) (v o : Bool) :
+    art5_3_7_magAfwijzenWoonplaats v o (art5_3_16_geldtAlsOvername t s u) = false := by simp [art5_3_7_magAfwijzenWoonplaats, h]
 
 /-- **Uitleveren of vervolgen**: voor een terroristisch feit uit een verdrag beschermt een geweigerde uitlevering niet tegen vervolging hier, en het
 politieke karakter van de daad helpt niet. -/

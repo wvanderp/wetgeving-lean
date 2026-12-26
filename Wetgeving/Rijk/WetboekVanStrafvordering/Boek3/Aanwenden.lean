@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 3, titel V en VI: rechtsmiddelen instellen, intrekken en afstand (art. 449–455)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

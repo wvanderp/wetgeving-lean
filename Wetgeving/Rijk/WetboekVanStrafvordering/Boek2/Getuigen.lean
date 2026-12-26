@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Toezegging
 /-!
 # Wetboek van Strafvordering, Boek 2, titel III: het verhoor van getuigen (art. 210–226f en 226m–226s)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

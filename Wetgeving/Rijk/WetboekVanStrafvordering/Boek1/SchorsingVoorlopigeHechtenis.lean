@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Voorarrest
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IV, tweede afdeling, § 4: schorsing van de voorlopige hechtenis (art. 80–88)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

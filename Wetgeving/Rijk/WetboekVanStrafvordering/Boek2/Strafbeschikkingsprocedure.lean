@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
 
 De sancties, de verzettermijn en de onherroepelijkheid staan in `Boek2.Strafbeschikking`.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -179,7 +179,7 @@ def Uitreiking257d.alsInPersoon : Uitreiking257d → Bool
 @[artikel "257d" 4]
 def art257d_aangetekend (betaling : Nat) : Bool := decide (2000 < betaling)
 
-/-- Art. 257d lid 5: het slachtoffer krijgt een afschrift als het daarom vroeg; de bekende belanghebbende altijd. -/
+/-- Art. 257d lid 5: het slachtoffer krijgt van de minister een afschrift als het daarom bij de officier vroeg; een belanghebbende die de officier kent altijd. -/
 @[artikel "257d" 5]
 def art257d_afschriftSlachtoffer (verzoek bekendeBelanghebbende : Bool) : Bool := verzoek || bekendeBelanghebbende
 

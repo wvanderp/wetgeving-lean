@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 
 De plaatsing in een inrichting voor jeugdigen (PIJ) zelf staat in art. 77s Sr, de gedragsmaatregel in art. 77w Sr.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Een jaar is 360 dagen (`jaar` van het Wetboek van Strafrecht).
+Bron: BWBR0001903, toestand van 1 juli 2026. Een jaar is 360 dagen (`jaar` van het Wetboek van Strafrecht).
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -94,7 +94,7 @@ theorem pij_langstVast (p : PijMaatregel) (v : VoorwaardelijkePij) (hs : p.stils
   rw [e7]
   omega
 
-/-- Art. 6:6:32 lid 5–8: voorwaarden kunnen voor kortere tijd gelden; een voorwaardelijke PIJ kan alsnog worden uitgevoerd; een zorgmachtiging beëindigt de
+/-- Art. 6:6:32 lid 5–8: voorwaarden kunnen voor kortere tijd gelden (het slachtoffer kan erover verklaren, `verklaringOverVoorwaarden`); een voorwaardelijke PIJ kan alsnog worden uitgevoerd; een zorgmachtiging beëindigt de
 maatregel onvoorwaardelijk. -/
 @[artikel "6:6:32" 5, artikel "6:6:32" 6, artikel "6:6:32" 7, artikel "6:6:32" 8]
 def art6_6_32_eindigtDoorZorg (zorgmachtiging : Bool) : Bool := zorgmachtiging
@@ -170,7 +170,7 @@ theorem art6_6_35_achtWeken (a b : Nat) (h : art6_6_35_opnemingen [a, b] = true)
 def art6_6_36_verlengen (oorspronkelijk verlenging : Nat) (eerderVerlengd : Bool) : Bool := !eerderVerlengd && decide (verlenging ≤ oorspronkelijk)
 
 /-- Beslissingen van art. 6:6:37. -/
-@[artikel "6:6:37" 1, artikel "6:6:37" 2]
+@[artikel "6:6:37" 1]
 inductive Jeugdbeslissing where
   | pijVerlengd
   | voorwaardelijkeBeeindigingVerlengd
@@ -180,8 +180,20 @@ inductive Jeugdbeslissing where
   | omzettingInTbs
   deriving DecidableEq, Repr
 
-/-- Art. 6:6:37 lid 2 en 3: beroep bij het gerechtshof Arnhem-Leeuwarden. **Tegen de tijdelijke opneming van een jeugdige staat geen beroep open.** -/
-@[artikel "6:6:37" 1, artikel "6:6:37" 2, artikel "6:6:37" 3]
+/-- Art. 6:6:37, het tweede lid 3 en lid 4: beroep bij het gerechtshof Arnhem-Leeuwarden. **Tegen de tijdelijke opneming van een jeugdige staat geen beroep open.** -/
+@[artikel "6:6:37" 1, artikel "6:6:37" 3, artikel "6:6:37" 4]
 def Jeugdbeslissing.beroepOpen (b : Jeugdbeslissing) : Bool := b != .tijdelijkeOpneming
+
+/-- Art. 6:6:37, het eerste lid 3, sinds 1 januari 2025: het slachtoffer kan iets zeggen als de rechter een beslissing van lid 1 onder b overweegt en de
+voorwaarden inhoudelijk worden besproken. -/
+@[artikel "6:6:37" 3]
+def Jeugdbeslissing.slachtofferKanVerklaren (b : Jeugdbeslissing) (voorwaardenBesproken : Bool) : Bool :=
+  b == .voorwaardelijkeBeeindigingVerlengd && voorwaardenBesproken
+
+/-- **Verlengt de rechter de PIJ-maatregel zelf, dan hoeft hij het slachtoffer niets te vragen.** Lid 3 spreekt van "een verlenging of beëindiging van de
+maatregel", maar geldt alleen voor onderdeel b, de verlenging van de voorwaardelijke beëindiging. -/
+theorem art6_6_37_alleenOnderdeelB (b : Jeugdbeslissing) (v : Bool) (h : b.slachtofferKanVerklaren v = true) :
+    b = .voorwaardelijkeBeeindigingVerlengd := by
+  cases b <;> simp_all [Jeugdbeslissing.slachtofferKanVerklaren]
 
 end Wetgeving.WetboekVanStrafvordering

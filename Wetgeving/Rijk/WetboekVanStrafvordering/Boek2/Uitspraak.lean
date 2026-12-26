@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Aanhouding
 /-!
 # Wetboek van Strafvordering, Boek 2, titel VI, vierde afdeling: beraadslaging en uitspraak (art. 345–365c)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -236,9 +236,11 @@ theorem art359a_alleenVoorbereidend (v : Vormverzuim) (g : Vormgevolg) (h : v.in
 /-- De vordering van de benadeelde partij. -/
 @[artikel "361" 2, artikel "361" 3]
 structure Schadevordering where
-  /-- Lid 2 a: straf of maatregel, zorgmachtiging, of toepassing van art. 9a Sr. -/
+  /-- Lid 2 a: straf of maatregel, of toepassing van art. 9a Sr. -/
   strafMaatregelOf9a : Bool
-  zorgmachtiging : Bool := false
+  /-- Lid 2 a: een zorgmachtiging of, sinds 1 juli 2025, een rechterlijke machtiging, afgegeven op een grond van art. 2.3 lid 1 onder 1°, 2° of 4° van de Wet
+  forensische zorg. -/
+  zorgOfRechterlijkeMachtiging : Bool := false
   /-- Lid 2 b: rechtstreeks schade door het bewezen feit, of door een erkend feit ("ad informandum") waarmee rekening is gehouden. -/
   rechtstreekseSchade : Bool
   /-- Lid 3: onevenredige belasting van het strafgeding. -/
@@ -249,11 +251,11 @@ structure Schadevordering where
 ten laste van ouders of voogd. -/
 @[artikel "361" 1, artikel "361" 2, artikel "361" 3, artikel "361" 4, artikel "361" 5, artikel "361" 6]
 def Schadevordering.ontvankelijk (v : Schadevordering) : Bool :=
-  (v.strafMaatregelOf9a || v.zorgmachtiging) && v.rechtstreekseSchade && !v.onevenredigeBelasting
+  (v.strafMaatregelOf9a || v.zorgOfRechterlijkeMachtiging) && v.rechtstreekseSchade && !v.onevenredigeBelasting
 
 /-- **Bij vrijspraak of ontslag zonder maatregel krijgt het slachtoffer in het strafproces nooit iets**, ook als de schade vaststaat; het moet naar de
 burgerlijke rechter. -/
-theorem art361_geenStraf (v : Schadevordering) (h : v.strafMaatregelOf9a = false) (z : v.zorgmachtiging = false) : v.ontvankelijk = false := by
+theorem art361_geenStraf (v : Schadevordering) (h : v.strafMaatregelOf9a = false) (z : v.zorgOfRechterlijkeMachtiging = false) : v.ontvankelijk = false := by
   simp [Schadevordering.ontvankelijk, h, z]
 
 /-- Art. 361a: de rechtbank beslist ook over de gevraagde uitvoering van een eerdere voorwaardelijke straf, tenzij onbevoegd of niet-ontvankelijk. -/

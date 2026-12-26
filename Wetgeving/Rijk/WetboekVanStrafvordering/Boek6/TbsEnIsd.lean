@@ -1,11 +1,12 @@
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Slachtoffer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 
 /-!
 # Wetboek van Strafvordering, Boek 6: terbeschikkingstelling en stelselmatige daders (art. 6:2:16–6:2:21 en 6:6:10–6:6:18)
 
-Art. 6:2:15 is volgens de tekst "nog niet inwerking getreden". De duur van de maatregelen zelf staat in art. 38d–38n Sr.
+Art. 6:2:15 geldt nog niet: het staat wel in de tekst van 1 juli 2026, maar zonder datum van inwerkingtreding. De duur van de maatregelen zelf staat in art. 38d–38n Sr.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Tijden in dagen, een maand is dertig dagen (art. 136).
+Bron: BWBR0001903, toestand van 1 juli 2026. Tijden in dagen, een maand is dertig dagen (art. 136).
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -73,6 +74,27 @@ def TbsBeslissing.metVerpleging : TbsBeslissing → Bool
   | .verlengingVerpleging _ | .hervatting | .alsnogVerpleging => true
   | _ => false
 
+/-- Een verklaring van het slachtoffer als de rechter over voorwaarden beslist (art. 6:6:10 lid 4, 6:6:13 lid 4, 6:6:19 lid 3, 6:6:32 lid 5 en 6:6:37 lid 3),
+sinds 2025. Het gaat om het slachtoffer en de personen van art. 51e lid 2, 3, 4, 7 en 8. Dat art. 51e lid 1 alleen bepaalde misdrijven noemt, telt hier niet: deze
+leden verwijzen er niet naar. De verklaring gaat alleen over voorwaarden die de belangen van het slachtoffer direct raken. -/
+@[artikel "6:6:10" 4, artikel "6:6:13" 4, artikel "6:6:19" 3, artikel "6:6:32" 5, artikel "6:6:37" 3]
+def verklaringOverVoorwaarden (s : Spreker) (ontzegd raaktSlachtofferDirect : Bool) : Bool := s.gerechtigd ontzegd && raaktSlachtofferDirect
+
+/-- **Over de duur van een tbs heeft het slachtoffer niets te zeggen**, wel over een contactverbod of een gebiedsverbod. -/
+theorem verklaring_nietOverDuur (s : Spreker) (o : Bool) : verklaringOverVoorwaarden s o false = false := by simp [verklaringOverVoorwaarden]
+
+/-- Art. 6:6:10 lid 4 en 6:6:13 lid 4: bij welke beslissing kan het slachtoffer iets zeggen? Bij wijziging van voorwaarden (lid 1 onder f) en bij voorwaardelijke
+beëindiging van de verpleging (lid 2). -/
+@[artikel "6:6:10" 4, artikel "6:6:13" 4]
+def TbsBeslissing.slachtofferKanVerklaren : TbsBeslissing → Bool
+  | .voorwaardenWijzigen | .verlengingMetVoorwaardelijkeBeeindiging _ => true
+  | _ => false
+
+/-- **Verandert de rechter een voorwaarde tegelijk met een verlenging, dan noemt art. 6:6:10 lid 4 het slachtoffer niet**; verandert hij haar tussentijds, dan
+wel. Art. 6:6:19 lid 3 kan dat gat dichten. -/
+theorem art6_6_10_verlengingZonderSlachtoffer (j : Nat) : (TbsBeslissing.verlengingVoorwaarden j).slachtofferKanVerklaren = false ∧
+    TbsBeslissing.voorwaardenWijzigen.slachtofferKanVerklaren = true := ⟨rfl, rfl⟩
+
 /-- Art. 6:6:10 lid 2 en 3: bij voorwaardelijke beëindiging stelt de rechter voorwaarden; zij kan ook na twaalf maanden onafgebroken proefverlof. -/
 @[artikel "6:6:10" 2, artikel "6:6:10" 3]
 def art6_6_10_naProefverlof (maandenOnafgebroken : Nat) (tussentijdsVerlengd : Bool) : Bool := decide (12 ≤ maandenOnafgebroken) && !tussentijdsVerlengd
@@ -105,8 +127,9 @@ def Verlengingsvordering.ontvankelijk (v : Verlengingsvordering) : Bool :=
   if v.einde < v.ingediend + 30 then v.bijzondereOmstandigheden
   else decide (v.einde ≤ v.ingediend + 60) || (v.metVerplegingsvordering && decide (v.einde ≤ v.ingediend + 120))
 
-/-- Art. 6:6:13 lid 1 en 4: het onderzoek binnen twee maanden na de vordering; een maand bij hervatting, alsnog verpleging, voorwaarden of proefverlof. -/
-@[artikel "6:6:13" 1, artikel "6:6:13" 4]
+/-- Art. 6:6:13 lid 1 en 5: het onderzoek binnen twee maanden na de vordering; een maand bij hervatting, alsnog verpleging, voorwaarden of proefverlof. Kon de
+betrokkene niet worden gehoord, dan binnen twee maanden nadat dat weer kan. -/
+@[artikel "6:6:13" 1, artikel "6:6:13" 5]
 def art6_6_13_onderzoekTot (ingediend : Dag) (kort : Bool) : Dag := ingediend + art136_maand (if kort then 1 else 2)
 
 /-- **De rechter kan volgens de wet pas een maand na het einde van de tbs aan de zaak toekomen.** De vordering mag nog een maand voor het einde komen, en dan
@@ -148,9 +171,9 @@ example : overVierjaargrens 2 2 = false ∧ overVierjaargrens 4 2 = true ∧ ove
 @[artikel "6:6:12" 4, artikel "6:6:12" 5]
 def art6_6_12_observatie (weken : Nat) (gehoord : Bool) : Bool := decide (weken ≤ 7) && gehoord
 
-/-- Art. 6:6:13 lid 2, 3, 5 en 6: de betrokkene wordt gehoord, zo nodig thuis; rapporten kunnen hem worden onthouden maar niet zijn arts of advocaat; de
+/-- Art. 6:6:13 lid 2, 3, 6 en 7: de betrokkene wordt gehoord, zo nodig thuis; rapporten kunnen hem worden onthouden maar niet zijn arts of advocaat; de
 beslissing over voorwaardelijke beëindiging kan hoogstens drie maanden worden aangehouden. -/
-@[artikel "6:6:13" 2, artikel "6:6:13" 3, artikel "6:6:13" 5, artikel "6:6:13" 6]
+@[artikel "6:6:13" 2, artikel "6:6:13" 3, artikel "6:6:13" 6, artikel "6:6:13" 7]
 def art6_6_13_zelfInzien (gevaarGeestelijkeGezondheid : Bool) : Bool := !gevaarGeestelijkeGezondheid
 
 /-! ## Stelselmatige daders: tussentijdse beoordeling (art. 6:6:14) -/

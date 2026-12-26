@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Beslag
 /-!
 # Wetboek van Strafvordering, Boek 2, titel I, vierde en vijfde afdeling: aangifte, klacht en vervolging (art. 160–167a)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024; art. 160 lid 1 en 167a in de toestand van 1 juli 2026.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

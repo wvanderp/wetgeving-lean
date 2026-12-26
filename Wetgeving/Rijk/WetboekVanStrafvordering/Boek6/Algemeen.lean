@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 
 Art. 6:1:16 en 6:1:17 staan in `Boek6/Tenuitvoerlegging.lean`, art. 6:1:18–6:1:20 in `Boek6/Invrijheidstelling.lean`.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. "Onze Minister" is de minister van art. 127a.
+Bron: BWBR0001903, toestand van 1 juli 2026. "Onze Minister" is de minister van art. 127a.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

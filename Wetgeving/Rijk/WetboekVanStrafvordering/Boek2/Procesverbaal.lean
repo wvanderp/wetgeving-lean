@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Wetboek van Strafvordering, art. 152 en 153: het proces-verbaal
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Deze module heeft geen andere wetten nodig, omdat onder meer de Algemene wet bestuursrecht (art. 5:48) op het proces-verbaal rust.
 -/

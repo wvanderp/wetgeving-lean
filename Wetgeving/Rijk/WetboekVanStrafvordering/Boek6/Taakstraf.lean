@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 /-!
 # Wetboek van Strafvordering, Boek 6, hoofdstuk 3: taakstraffen, aanwijzingen en toezicht (art. 6:3:1–6:3:15)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Een maand is dertig dagen (art. 136).
+Bron: BWBR0001903, toestand van 1 juli 2026. Een maand is dertig dagen (art. 136).
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

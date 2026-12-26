@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 4, titel IIB: terbeschikkingstelling en psychiatrisch ziekenhuis (art. 509f–509i bis)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

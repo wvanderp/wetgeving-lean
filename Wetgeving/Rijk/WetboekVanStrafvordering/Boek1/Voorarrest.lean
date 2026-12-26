@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.UitdrukkingenStrafrecht
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IV, tweede afdeling, § 1–3: voorlopige hechtenis (art. 63–79)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 De gevallen (art. 67 lid 1) staan in `Boek1/VoorlopigeHechtenis.lean`, de politiefase in `Boek1/Aanhouding.lean`. Termijnen van
 bevelen staan in dagen van vierentwintig uur en gaan in op het ogenblik van de tenuitvoerlegging; de Algemene termijnenwet
@@ -342,11 +342,15 @@ def Opheffingsinitiatief.mogelijk (bewaring : Bool) : Opheffingsinitiatief → B
   | .ambtshalve | .verdachte => true
   | .rechterCommissaris | .officier => !bewaring
 
-/-- Art. 70: wat een kennisgeving van niet verdere vervolging met het bevel doet: het vervalt. Vindt de officier alleen dat een ander
-college bevoegd is, dan kan hij het nog drie dagen laten gelden. -/
+/-- Art. 70: wat een kennisgeving van niet verdere vervolging met het bevel doet: het vervalt. De officier kan het nog drie dagen laten gelden als hij
+alleen vindt dat een ander college bevoegd is, en sinds 1 januari 2026 ook als hij de zaak wil verenigen met een strafzaak bij een andere rechtbank. -/
 @[artikel "70" 1, artikel "70" 2]
-def art70_blijftGelden (alleenOnbevoegd anderCollegeBevoegd bepaald : Bool) : Nat :=
-  if alleenOnbevoegd && anderCollegeBevoegd && bepaald then 3 else 0
+def art70_blijftGelden (alleenOnbevoegd anderCollegeBevoegd wilVerenigen bepaald : Bool) : Nat :=
+  if ((alleenOnbevoegd && anderCollegeBevoegd) || wilVerenigen) && bepaald then 3 else 0
+
+/-- **Vereniging met een zaak elders kost de verdachte hoogstens drie dagen extra cel**, en zonder bepaling van de officier geen. -/
+theorem art70_vereniging (o a : Bool) : art70_blijftGelden o a true true = 3 ∧ art70_blijftGelden o a true false = 0 := by
+  cases o <;> cases a <;> decide
 
 /-- Een rechtsmiddel van de verdachte tegen een bevel van de rechtbank (art. 71). -/
 @[artikel "71"]

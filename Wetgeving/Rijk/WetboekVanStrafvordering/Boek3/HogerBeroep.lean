@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Rechtsmiddelen
 
 De termijn zelf (art. 408 lid 1 en 2) staat in `Boek3.Rechtsmiddelen`. Titel I (verzet tegen einduitspraken) is leeg.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -164,6 +164,13 @@ aanleg. -/
 @[artikel "412" 1, artikel "412" 2, artikel "412" 3, artikel "412" 4]
 def art412_feiten (eersteAanleg hoger : List Nat) : Bool := !hoger.isEmpty && hoger.all (eersteAanleg.contains ·)
 
+/-- Het gerecht waarheen een zaak kan worden verwezen om haar te verenigen: van rechtbank naar rechtbank (art. 282b) en van hof naar hof (art. 419a). -/
+@[artikel "419a", artikel "282b" 1]
+def verenigenBij : Gerecht → Option Gerecht
+  | .rechtbank => some .rechtbank
+  | .gerechtshof => some .gerechtshof
+  | .hogeRaad => none
+
 /-- Art. 413: ten minste tien dagen tussen betekening en zitting; benadeelde partij en slachtoffer krijgen bericht. -/
 @[artikel "413" 1, artikel "413" 2]
 def art413_opTijd (betekend zitting : Dag) (verkortingGetekend : Bool) : Bool := art265_opTijd betekend zitting false verkortingGetekend
@@ -180,6 +187,12 @@ def art415_bereik (n : Nat) : Bool := (decide (268 ≤ n) && decide (n ≤ 353))
 lid" van art. 258; dat heeft er maar drie.** -/
 @[artikel "415" 1, artikel "415" 3]
 theorem art415_nietVanToepassing : art415_bereik 354 = false ∧ art415_bereik 355 = false ∧ art415_bereik 359 = true := by decide
+
+/-- **Een zaak in hoger beroep kan niet terug naar een rechtbank om daar met een andere te worden verenigd.** Art. 282b geldt bij het hof via art. 415, en
+art. 419a maakt van de andere rechtbank een ander hof. -/
+theorem art419a_zelfdeAanleg (g h : Gerecht) (v : verenigenBij g = some h) : h = g ∧ art415_bereik 282 = true := by
+  refine ⟨?_, by decide⟩
+  cases g <;> simp_all [verenigenBij]
 
 /-- Art. 415 lid 2: het hof richt zich op de ingebrachte bezwaren en op wat verder nodig is. -/
 @[artikel "415" 2]

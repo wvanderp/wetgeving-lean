@@ -1,13 +1,30 @@
 # Wetboek van Strafvordering
 
-BWBR0001903, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0001903/2024-02-09).
+BWBR0001903, toestand van 2026-07-01, [brontekst](https://wetten.overheid.nl/BWBR0001903/2026-07-01).
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
-Art. 51e lid 1, 67 lid 1, 151da en 195g lid 2 en 3, 160 lid 1, 167a en 551 lid 1 volgen al de tekst van 1 juli 2026, omdat zij naar gewijzigde artikelen
-van het Wetboek van Strafrecht verwijzen. De rest van de regeling moet nog worden bijgewerkt.
+Dit is het wetboek van 1921, niet het nieuwe Wetboek van Strafvordering.
 
-Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe Wetboek van Strafvordering.
+Op 26 december 2026 zijn alle artikelen die sinds 1 januari 2024 veranderden naast de officiële tekst gelegd.
+
+## Wat er sinds 1 januari 2024 veranderde
+
+| Vanaf | Wat | Staatsblad |
+|---|---|---|
+| 1 juli 2024 | nieuwe nummers van seksuele misdrijven (51e, 151da, 160, 167a, 195g, 481, 551, 6:4:8); voorschot ook bij een overtreding (6:4:2); medebrenging van een gedetineerde verdachte (260, 278–280) | 2024, 59; 2021, 220 |
+| 1 januari 2025 | het slachtoffer verklaart over voorwaarden bij tbs en jeugd (6:6:10, 6:6:19, 6:6:32, 6:6:37) | 2021, 220 |
+| 4 februari 2025 | geheimhouding bij gebruikers- en verkeersgegevens en bij ontoegankelijk maken (125p, 126na, 126ua, 126bb, 126ii) | 2025, 21 |
+| 15 mei 2025 | spionage bij het vorderen van voorwerpen (551); verschijningsplicht bij het hof (412) | 2025, 76; 2025, 124 |
+| 1 juli 2025 | verplicht verschijnen (258a), slachtoffergegevens uit het dossier (149a), de minister licht het slachtoffer in (51ac, 257d), betekening (36e, 36g), benadeelde partij (361), stukken bij de Hoge Raad (434), geweld door ambtenaren (511aa), de rechter over de tenuitvoerlegging (6:6:1), slachtoffer bij tbs-verlenging (6:6:13, 6:6:15), herstelde verwijzingen (495, 5.3.16, 5.4.10) | 2025, 124; 2021, 220 |
+| 1 januari 2026 | zaken verenigen bij een andere rechtbank (6, 70, 282b, 419a), functioneel parket (2, 9), voorlopige hechtenis (67), wraking (513, 515, 518) | 2025, 333 |
+| 1 juli 2026 | opnamen van de zitting vervallen (559, 562, 564, 566, 568, 569), hulpofficier (570), mediation (573, 574a) | 2026, 49 |
+
+**Overgangsrecht.** Geen van deze wetten regelt het voor dit wetboek, ook niet voor zaken die al liepen. Oude regels zijn daarom niet bewaard. Of een veroordeling voor een
+overtreding van vóór 1 juli 2024 ook recht geeft op het voorschot van art. 6:4:2 lid 7, zegt de wet niet.
+
+**Vervallen.** Art. 559, 562, 564, 566 en 568 lieten een opname van de zitting toe met een verkort proces-verbaal in plaats van een volledig. Die inhoud staat nergens anders:
+de wetgever wilde deze proef niet verlengen (Kamerstukken 36 784, nr. 3). Opnamen van de opsporing en als bewijs bleven (art. 560, 561, 563, 565, 567).
 
 ## Indeling
 
@@ -45,14 +62,14 @@ Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe W
 | [`Boek2/VerdereVervolging.lean`](Boek2/VerdereVervolging.lean) | 242–256 | beslissingen omtrent verdere vervolging |
 | [`Boek2/Strafbeschikking.lean`](Boek2/Strafbeschikking.lean) | 257a, 257e | strafbeschikking en verzet |
 | [`Boek2/Strafbeschikkingsprocedure.lean`](Boek2/Strafbeschikkingsprocedure.lean) | 257a–257h | aanwijzingen, waarborgen, uitreiking en verzet |
-| [`Boek2/Dagvaarding.lean`](Boek2/Dagvaarding.lean) | 258–267, 303 | de zaak aanhangig maken |
+| [`Boek2/Dagvaarding.lean`](Boek2/Dagvaarding.lean) | 258–267, 303 | de zaak aanhangig maken, verplicht verschijnen |
 | [`Boek2/Terechtzitting.lean`](Boek2/Terechtzitting.lean) | 268–335 | het onderzoek op de terechtzitting |
 | [`Boek2/Bewijs.lean`](Boek2/Bewijs.lean) | 338–344a, 360 | bewijs |
 | [`Boek2/Uitspraak.lean`](Boek2/Uitspraak.lean) | 345–365c | beraadslaging en uitspraak |
 | [`Boek2/Vonnismededeling.lean`](Boek2/Vonnismededeling.lean) | 366–366b | de mededeling van het vonnis |
 | [`Boek2/Politierechter.lean`](Boek2/Politierechter.lean) | 367–381, 391–398, 425 | de politierechter |
 | [`Boek2/Kantonrechter.lean`](Boek2/Kantonrechter.lean) | 382–393, 398 | de kantonrechter |
-| [`Boek3/HogerBeroep.lean`](Boek3/HogerBeroep.lean) | 404–427, 432 | hoger beroep van uitspraken |
+| [`Boek3/HogerBeroep.lean`](Boek3/HogerBeroep.lean) | 404–427, 432 | hoger beroep van uitspraken, verenigen bij een ander hof |
 | [`Boek3/Rechtsmiddelen.lean`](Boek3/Rechtsmiddelen.lean) | 408, 432 | rechtsmiddelen en onherroepelijkheid |
 | [`Boek3/Cassatie.lean`](Boek3/Cassatie.lean) | 427–444, 456 | cassatie |
 | [`Boek3/Beschikkingen.lean`](Boek3/Beschikkingen.lean) | 445–448 | beroep van beschikkingen en bezwaarschriften |
@@ -87,6 +104,9 @@ Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe W
 | [`Boek6/Rechter.lean`](Boek6/Rechter.lean) | 6:6:1–6:6:7, 6:6:19–6:6:23f | de rechter over de tenuitvoerlegging |
 | [`Boek6/JeugdTenuitvoerlegging.lean`](Boek6/JeugdTenuitvoerlegging.lean) | 6:2:22, 6:6:28–6:6:37 | jeugd |
 | [`Boek6/Gratie.lean`](Boek6/Gratie.lean) | 6:7:1–6:7:8 | gratie |
+| [`Samenhang/Wraking.lean`](Samenhang/Wraking.lean) | 513, 515 | wraking naast de Awb |
+| [`Samenhang/Opiumwet.lean`](Samenhang/Opiumwet.lean) | 67 | voorlopige hechtenis bij drugsmisdrijven |
+| [`Samenhang/Verschijningsplicht.lean`](Samenhang/Verschijningsplicht.lean) | 258a | de verschijningsplicht naast Boek 2 Sr |
 
 ## Hoe de regels zijn vastgelegd
 
@@ -113,6 +133,9 @@ Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe W
 - **Boete innen (art. 6:4:3).** De verwijzingen in lid 4 en 5 zijn gelezen als lid 3 en 4.
 - **Proeftijd verlengen (art. 6:6:19).** Het maximum van art. 14b Sr begrenst de verlenging, niet het totaal. De andere lezing houdt de som binnen het maximum.
 - **Jeugddetentie voor een maatregel (art. 6:6:35).** De afronding volgt die van art. 6:3:10.
+- **Schorsing na uitstel (art. 278 lid 5).** De verwijzing is gelezen als lid 3 en 4; naar de letter staan er lid 2 en 3.
+- **Gewraakte rechter (art. 513 lid 5).** Hij onthoudt zich na elk verzoek; een andere lezing beperkt dat tot een verzoek op de zitting.
+- **"181, eerste en tweede lid" (art. 258a lid 1).** Dat zijn onderdeel 1° en 2°.
 - **"350d351" (art. 67 lid 1 onder b).** Dat zijn art. 350d en 351.
 
 ## Koppelingen
@@ -130,7 +153,8 @@ Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe W
 ## Wat zonder regel bleef
 
 - **Art. 11** is vervallen. Het nummer staat nog in `bron/artikelen.txt`.
-- **Art. 258a en 6:2:15** waren op 9 februari 2024 nog niet in werking; de officiële tekst geeft er geen inhoud voor.
+- **Art. 6:2:15** (waar tbs-gestelden worden verpleegd) staat wel in de tekst, maar geldt niet: het heeft geen datum van inwerkingtreding. Alle andere nieuwe en gewijzigde
+  artikelen gelden.
 - **"(Gereserveerd)"** in `bron/artikelen.txt` is titel 6 van Boek 5, die leeg is.
 - Andere vervallen artikelen staan niet in `bron/artikelen.txt`. Ook titel I van Boek 3 en titel IIC en XI van Boek 4 zijn leeg.
 - De inhoud van algemene maatregelen van bestuur waarnaar het wetboek verwijst. Of daaraan is voldaan, is invoer. `lake exe wetgeving nodig WetboekVanStrafvordering`

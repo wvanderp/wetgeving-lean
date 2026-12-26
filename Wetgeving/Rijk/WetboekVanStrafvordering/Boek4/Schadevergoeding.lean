@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 4, titel VIa: schadevergoeding en andere kosten (art. 529–539)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Bedragen in euro, tijd in dagen.
+Bron: BWBR0001903, toestand van 1 juli 2026. Bedragen in euro, tijd in dagen.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

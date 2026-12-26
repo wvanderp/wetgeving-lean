@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 174 |
-| gewijzigd, regels nakijken | 37 |
+| actueel | 175 |
+| gewijzigd, regels nakijken | 36 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -139,12 +139,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 1
 - [ ] **WetVervoerGevaarlijkeStoffen**: 2024-01-01 → [2025-01-01](https://wetten.overheid.nl/BWBR0007606/2025-01-01)
   - artikelen met een regel, gewijzigd: 1
-- [ ] **WetboekVanStrafvordering**: 2024-01-01 → [2026-07-01](https://wetten.overheid.nl/BWBR0001903/2026-07-01)
-  - artikelen met een regel, gewijzigd: 2, 6, 36e, 36g, 51ac, 51e, 67, 70, 125p, 126na, 126bb, 126ii, 149a, 151da, 160, 167a, 257d, 260, 278, 279, 280, 361, 412, 434, 481, 495, 511aa, 513, 551, 570, 573, 5.3.16, 5.4.10, 6:4:2, 6:4:8, 6:6:1, 6:6:10, 6:6:13, 6:6:15, 6:6:19 en nog 2
-  - artikelen met een regel, nu vervallen: 559, 562
-  - gewijzigd en genoemd in onze toelichting: 9, 195g, 515, 518, 569, 6:2:15, 564, 566, 568
-  - nieuwe artikelen: 282b, 419a, 574a
-  - zonder regel, gewijzigd of vervallen: 2
 
 ## Vervallen
 

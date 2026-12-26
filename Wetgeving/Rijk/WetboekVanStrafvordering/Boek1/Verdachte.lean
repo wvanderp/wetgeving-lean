@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 1, titel II: de verdachte (art. 27–29f)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Art. 28 lid 1 staat in `Boek1/Raadsman.lean`.
 -/

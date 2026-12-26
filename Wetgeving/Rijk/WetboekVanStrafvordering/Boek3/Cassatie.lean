@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.Beschikkingen
 /-!
 # Wetboek van Strafvordering, Boek 3, titel III en VII: cassatie (art. 427–444 en 456)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -57,7 +57,8 @@ def art433_alsnogTot (aangezegdOfBekend : Dag) : Dag := uitersteDag aangezegdOfB
 @[artikel "433" 3, artikel "433" 4]
 def art433_bericht (gevoegd verzoekSlachtoffer intrekking : Bool) : Bool := verzoekSlachtoffer || (gevoegd && !intrekking)
 
-/-- Art. 434: de stukken gaan pas naar de Hoge Raad als de beroepstermijn van de verdachte voorbij is en hij van de cassatie weet. -/
+/-- Art. 434: de stukken gaan pas naar de Hoge Raad als de beroepstermijn van de verdachte voorbij is en hij van de cassatie weet. Hoe zij worden verstrekt,
+bepaalt sinds 1 juli 2025 de Hoge Raad zelf (lid 1). -/
 @[artikel "434" 1, artikel "434" 2, artikel "434" 3]
 def art434_inzenden (alleenOM appeltermijnVerdachteOpen verdachteWeet : Bool) : Bool := !alleenOM || (!appeltermijnVerdachteOpen && verdachteWeet)
 

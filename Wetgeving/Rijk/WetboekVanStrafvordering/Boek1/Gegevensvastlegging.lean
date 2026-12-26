@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Ontoegankelijkmaking
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IV, vierde tot en met negende afdeling
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Orde bij ambtsverrichtingen (art. 124), schouw en doorzoeking (art. 125), doorzoeking ter vastlegging van gegevens (art. 125i–125n) en
 het strafrechtelijk financieel onderzoek (art. 126–126fa). De zesde afdeling is leeg; een achtste is er niet.

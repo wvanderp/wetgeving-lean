@@ -73,6 +73,9 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Rechter
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Tenuitvoerlegging
+import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Opiumwet
+import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Verschijningsplicht
+import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Wraking
 
 /-! # Wetboek van Strafvordering -/
 
@@ -82,7 +85,7 @@ def regeling : Regelingsgegevens where
   naam := "Wetboek van Strafvordering"
   soort := .wet
   id := some "BWBR0001903"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0001903/2024-02-09"
+  toestand := some "2026-07-01"
+  bron := some "https://wetten.overheid.nl/BWBR0001903/2026-07-01"
 
 end Wetgeving.WetboekVanStrafvordering

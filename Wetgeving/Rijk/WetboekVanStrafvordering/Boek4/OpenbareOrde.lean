@@ -1,12 +1,15 @@
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Aanhouding
 
 /-!
 # Wetboek van Strafvordering, Boek 4, titel VII en VIII: rechterlijke bevelen voor de openbare orde en ontruiming (art. 540–551a)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Tijden in dagen.
+Bron: BWBR0001903, toestand van 1 juli 2026. Tijden in dagen.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
+
+open Wetgeving.WetboekVanStrafrecht (Artikelnr Opsomming)
 
 /-- De voorwaarden van art. 540. -/
 @[artikel "540" 1, artikel "540" 2]
@@ -97,11 +100,20 @@ def art549_beroepOpen (doorVerdachte : Bool) : Bool := doorVerdachte
 @[artikel "550"]
 def art550_raadsman (inVerzekering : Bool) : Bool := inVerzekering
 
-/-- Art. 551 (tekst van 1 juli 2026): bij verdenking van misdrijven tegen de staat, aanstotelijke of schadelijke beelden, seksuele misdrijven tegen
-minderjarigen en mensenhandel (art. 92–96, 97a–98d, 151d, 151e, 245–250, 252 en 273f Sr) mogen opsporingsambtenaren voorwerpen vorderen om ze verbeurd te
-verklaren of te onttrekken, en alle verdachte plaatsen betreden. -/
+/-- Art. 551 lid 1: misdrijven tegen de staat, aanstotelijke of schadelijke beelden, seksuele misdrijven tegen minderjarigen en mensenhandel. -/
+@[artikel "551" 1]
+def art551_feiten : Opsomming := srs!"92 t/m 96, 97a t/m 98d, 151d, 151e, 245 t/m 250, 252, 273f"
+
+/-- Art. 551: bij verdenking van deze feiten mogen opsporingsambtenaren voorwerpen vorderen om ze verbeurd te verklaren of te onttrekken, en alle verdachte
+plaatsen betreden. -/
 @[artikel "551" 1, artikel "551" 2]
-def art551_vorderen (genoemdFeit : Bool) (voorVerbeurdverklaringOfOnttrekking : Bool) : Bool := genoemdFeit && voorVerbeurdverklaringOfOnttrekking
+def art551_vorderen (feit : Artikelnr) (voorVerbeurdverklaringOfOnttrekking : Bool) : Bool :=
+  art551_feiten.bevat feit && voorVerbeurdverklaringOfOnttrekking
+
+/-- **Spionage valt eronder, wraakporno niet.** Voor art. 98d Sr (spionage) en 252 (beelden van seksueel misbruik van kinderen) geldt de bevoegdheid, voor
+grooming (art. 251), het bijwonen van een seksuele voorstelling met een kind (art. 253) en wraakporno (art. 254ba) niet. -/
+theorem art551_welke : ([sr!"98d", sr!"252"].all (art551_vorderen · true)) = true ∧
+    ([sr!"251", sr!"253", sr!"254ba"].any (art551_vorderen · true)) = false := by decide
 
 /-! ## Ontruiming van kraakpanden (art. 551a) -/
 

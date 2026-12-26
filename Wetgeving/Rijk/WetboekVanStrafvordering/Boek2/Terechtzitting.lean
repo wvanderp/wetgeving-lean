@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Getuigen
 /-!
 # Wetboek van Strafvordering, Boek 2, titel VI: het onderzoek op de terechtzitting (art. 268–335)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -80,13 +80,17 @@ inductive Behandelwijze where
   deriving DecidableEq, Repr
 
 /-- De stand van zaken als de zaak wordt uitgeroepen. -/
-@[artikel "278" 1, artikel "278" 2, artikel "278" 3, artikel "279" 1]
+@[artikel "278" 1, artikel "278" 2, artikel "278" 3, artikel "278" 4, artikel "279" 1]
 structure Verschijning where
   verschenen : Bool
   uitreikingGeldig : Bool := true
-  /-- Art. 278 lid 2: de rechtbank wil hem erbij hebben. -/
+  /-- Art. 278 lid 2: moet hij komen omdat hij vastzit (art. 258a)? -/
+  plicht : Verschijningsplicht := {}
+  /-- Art. 278 lid 2: zonder onderzoek van de zaak zelf blijkt al dat de tenlastelegging nietig, de rechtbank onbevoegd of de officier niet-ontvankelijk is. -/
+  formeelEinde : Bool := false
+  /-- Art. 278 lid 3: de rechtbank wil hem erbij hebben. -/
   aanwezigheidGewenst : Bool := false
-  /-- Art. 278 lid 3: hij wil zich zelf verdedigen, vroeg uitstel en kreeg dat. -/
+  /-- Art. 278 lid 4: hij wil zich zelf verdedigen, vroeg uitstel en kreeg dat. -/
   uitstelVerleend : Bool := false
   /-- Art. 279 lid 1: een advocaat verklaart uitdrukkelijk gemachtigd te zijn. -/
   gemachtigdeAdvocaat : Bool := false
@@ -95,16 +99,20 @@ structure Verschijning where
 /-- Wat de rechtbank doet als de verdachte wel of niet komt. -/
 inductive Verschijningsgevolg where
   | dagvaardingNietig
-  /-- Schorsing en nieuwe oproeping (art. 278 lid 4). -/
+  /-- Schorsing en een bevel tot medebrenging (art. 278 lid 2). -/
+  | schorsingEnMedebrenging
+  /-- Schorsing en nieuwe oproeping (art. 278 lid 5); de rechtbank kan ook medebrenging gelasten (lid 3). -/
   | schorsing
   | behandelen (b : Behandelwijze)
   deriving DecidableEq, Repr
 
-/-- Art. 278–280: eerst de geldigheid van de uitreiking, dan de wens hem te zien of het uitstel, dan de gemachtigde advocaat, en anders verstek. -/
-@[artikel "278" 1, artikel "278" 2, artikel "278" 3, artikel "278" 4, artikel "279" 1, artikel "279" 2, artikel "280" 1]
+/-- Art. 278–280: eerst de geldigheid van de uitreiking, dan de plicht te verschijnen, dan de wens hem te zien of het uitstel, dan de gemachtigde advocaat, en
+anders verstek. -/
+@[artikel "278" 1, artikel "278" 2, artikel "278" 3, artikel "278" 4, artikel "278" 5, artikel "279" 1, artikel "279" 2, artikel "280" 1]
 def Verschijning.gevolg (v : Verschijning) : Verschijningsgevolg :=
   if v.verschenen then .behandelen .tegenspraak
   else if !v.uitreikingGeldig then .dagvaardingNietig
+  else if v.plicht.geldt && !v.formeelEinde then .schorsingEnMedebrenging
   else if v.aanwezigheidGewenst || v.uitstelVerleend then .schorsing
   else if v.gemachtigdeAdvocaat then .behandelen .tegenspraak
   else .behandelen .verstek
@@ -117,6 +125,25 @@ theorem art278_verschijningHeelt (v : Verschijning) (h : v.verschenen = true) : 
 theorem art278_advocaatHeeltNiet (v : Verschijning) (h : v.verschenen = false) (u : v.uitreikingGeldig = false) :
     v.gevolg = .dagvaardingNietig := by
   simp [Verschijning.gevolg, h, u]
+
+/-- **Een verdachte die vastzit en moet komen, kan zich niet door zijn advocaat laten vervangen** (art. 279 lid 1: "onverminderd" art. 278 lid 2 en 3), en
+verstek is er ook niet: hij wordt gehaald. -/
+theorem art278_advocaatVervangtNiet (v : Verschijning) (h : v.verschenen = false) (u : v.uitreikingGeldig = true) (p : v.plicht.geldt = true)
+    (e : v.formeelEinde = false) : v.gevolg = .schorsingEnMedebrenging := by
+  simp [Verschijning.gevolg, h, u, p, e]
+
+/-- De leden van art. 278 waarbij de zaak wordt geschorst tot een nieuwe oproeping: de wens hem te zien (lid 3) en het verleende uitstel (lid 4). -/
+@[artikel "278" 3, artikel "278" 4]
+def art278_nieuweOproeping : List Nat := [3, 4]
+
+/-- De leden die art. 278 lid 5 daarvoor noemt: "bij toepassing van het tweede lid of inwilliging van het verzoek, bedoeld in het derde lid". -/
+@[artikel "278" 5]
+def art278_lid5_genoemd : List Nat := [2, 3]
+
+/-- **Art. 278 lid 5 wijst sinds 1 juli 2024 een lid te laag.** Er kwam een nieuw lid 2 tussen, maar lid 5 is niet aangepast: voor het verleende uitstel van
+lid 4 staat er naar de letter geen schorsing meer. `Verschijning.gevolg` volgt de bedoeling. -/
+theorem art278_lid5_verschoven : art278_nieuweOproeping = art278_lid5_genoemd.map (· + 1) ∧ art278_lid5_genoemd.contains 4 = false ∧
+    ({ verschenen := false, uitstelVerleend := true } : Verschijning).gevolg = .schorsing := by decide
 
 /-- Art. 280 lid 2 en 3: verschijnt hij of zijn gemachtigde alsnog, dan vervalt het verstek en begint het onderzoek opnieuw. -/
 @[artikel "280" 2, artikel "280" 3]
@@ -158,7 +185,7 @@ structure HechtenisSchorsing where
   deriving DecidableEq, Repr
 
 /-- Art. 282 lid 1–3: in de regel een maand, om klemmende redenen hoogstens drie; bij onbepaalde tijd geldt dat als uiterste termijn. -/
-@[artikel "282" 1, artikel "282" 2, artikel "282" 3]
+@[artikel "282" 1, artikel "282" 2, artikel "282" 3, artikel "282b" 1]
 def HechtenisSchorsing.toegestaan (s : HechtenisSchorsing) : Bool :=
   decide (s.dagen ≤ art136_maand 1) || (s.klemmendeRedenen && decide (s.dagen ≤ art136_maand 3))
 
@@ -210,12 +237,45 @@ inductive Zittingsbeslissing where
   | andere
   deriving DecidableEq, Repr
 
-@[artikel "322" 4]
+@[artikel "322" 4, artikel "282b" 5]
 def Zittingsbeslissing.blijftInStand (b : Zittingsbeslissing) : Bool := b != .andere
 
 /-- Art. 282a: verwijzen naar de politierechter; zat die al in de kamer, dan gaat het onderzoek gewoon verder. -/
 @[artikel "282a" 1, artikel "282a" 2, artikel "282a" 3]
 def art282a_hervatting (politierechterZatInKamer beidenStemmenIn : Bool) : Hervatting := art322_hervatting false (!politierechterZatInKamer) beidenStemmenIn
+
+/-- Verwijzen om zaken te verenigen (art. 282b, sinds 1 januari 2026). -/
+@[artikel "282b" 1, artikel "282b" 2]
+structure Vereniging where
+  /-- Op vordering van de officier of op verzoek van de verdachte; niet ambtshalve. -/
+  gevraagd : Bool
+  /-- Bij een andere, bevoegde rechtbank is een zaak in onderzoek. -/
+  zaakBijAndereBevoegde : Bool
+  goedeRechtsbedeling : Bool
+  /-- Lid 2: de officier en de aanwezige verdachte zijn gehoord. -/
+  gehoord : Bool := true
+  gemotiveerd : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 282b lid 1 en 2: mag de rechtbank verwijzen? Zit de verdachte vast, dan geldt art. 282 voor de schorsing. -/
+@[artikel "282b" 1, artikel "282b" 2]
+def Vereniging.verwijzen (v : Vereniging) : Bool :=
+  v.gevraagd && v.zaakBijAndereBevoegde && v.goedeRechtsbedeling && v.gehoord && v.gemotiveerd
+
+/-- Art. 282b lid 3 en 4: de zaak gaat pas over als de andere rechtbank instemt; dan volgt een oproeping op de bestaande tenlastelegging. -/
+@[artikel "282b" 3, artikel "282b" 4]
+def Vereniging.overgedragen (v : Vereniging) (andereStemtIn : Bool) : Bool := v.verwijzen && andereStemtIn
+
+/-- **De andere rechtbank kan een verwijzing tegenhouden.** Wat er dan met de verwezen zaak gebeurt, staat niet in art. 282b. -/
+theorem art282b_instemmingNodig (v : Vereniging) : v.overgedragen false = false := by simp [Vereniging.overgedragen]
+
+/-- Art. 282b lid 6: na de verwijzing begint het onderzoek opnieuw, tenzij officier en verdachte instemmen met doorgaan waar het was. -/
+@[artikel "282b" 6]
+def art282b_hervatting (beidenStemmenIn : Bool) : Hervatting := if beidenStemmenIn then .inDeStand else .opnieuw
+
+/-- De nieuwe rechtbank wordt behandeld als een gewijzigde samenstelling (art. 322 lid 3) en als een politierechter die niet in de kamer zat (art. 282a). -/
+theorem art282b_alsGewijzigdeSamenstelling (b : Bool) :
+    art282b_hervatting b = art322_hervatting false true b ∧ art282b_hervatting b = art282a_hervatting false b := by cases b <;> decide
 
 /-- Wat de verdachte meteen kan aanvoeren (art. 283 lid 1). -/
 @[artikel "283" 1]

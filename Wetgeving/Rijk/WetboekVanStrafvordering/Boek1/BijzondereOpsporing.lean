@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IVA, V en VB: bijzondere bevoegdheden tot opsporing (art. 126g–126ui en 126za–126zsa)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Het wetboek regelt dezelfde bevoegdheden drie keer: bij verdenking van een misdrijf (IVA), bij een vermoeden van misdrijven in
 georganiseerd verband (V) en bij aanwijzingen van een terroristisch misdrijf (VB). Hier staan zij in één tabel: `artikel` geeft

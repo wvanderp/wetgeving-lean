@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Gegevensvastlegging
 /-!
 # Wetboek van Strafvordering, Boek 1, titel VA en VC tot en met VF (art. 126v–126z, 126zt–126zu en 126aa–126jj)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Hulp door burgers, de gemeenschappelijke regels voor de bijzondere bevoegdheden, het verkennend onderzoek en de kentekengegevens.
 -/
@@ -130,11 +130,33 @@ staan. Wie zelf is afgeluisterd, krijgt het bericht wel (onderdeel a). -/
 theorem art126bb_vergeten :
     heimelijkBetreden.filter (fun a => !art126bb_rechthebbendePlaats.contains a) = [("126zd", 1), ("126zf", 2)] := by decide
 
+/-- Art. 126bb lid 5: de vorderingen waarover de ontvanger moet zwijgen: "126n, 126na, 126nc tot en met 126ni, 126u, 126ua, 126uc tot en met 126ui, 126zh,
+126zi en 126zja tot en met 126zp". Sinds 4 februari 2025 horen de gebruikers- en verkeersgegevens erbij. -/
+@[artikel "126bb" 5]
+def art126bb_zwijgartikelen : List String :=
+  ["126n", "126na", "126nc", "126nd", "126nda", "126ne", "126nf", "126ng", "126nh", "126ni", "126u", "126ua", "126uc", "126ud", "126ue", "126uf",
+   "126ug", "126uh", "126ui", "126zh", "126zi", "126zja", "126zk", "126zl", "126zm", "126zn", "126zo", "126zp"]
+
 /-- Art. 126bb lid 5: wie gegevens moet verstrekken, zwijgt daarover. -/
 @[artikel "126bb" 5]
-def art126bb_zwijgen (b : Opsporingsbevoegdheid) : Bool :=
-  [Opsporingsbevoegdheid.identificerendeGegevens, .gegevens, .camerabeelden, .toekomstigeGegevens, .directeVerstrekking,
-   .gevoeligeGegevens, .opgeslagenBerichten, .ontsleuteling, .bevriezing].contains b
+def art126bb_zwijgen (b : Opsporingsbevoegdheid) (r : Regime) : Bool := (b.artikel r).any art126bb_zwijgartikelen.contains
+
+/-- Elke vordering om gegevens is geheim, in elk regime. Medewerking aan een tap staat er niet bij. -/
+theorem art126bb_zwijgen_welke (r : Regime) :
+    Opsporingsbevoegdheid.alle.filter (art126bb_zwijgen · r) =
+      [.verkeersgegevens, .gebruikersgegevens, .identificerendeGegevens, .gegevens] ++ (if r = .verdenking then [.camerabeelden] else []) ++
+        [.toekomstigeGegevens, .directeVerstrekking, .gevoeligeGegevens, .opgeslagenBerichten, .ontsleuteling, .bevriezing] := by
+  cases r <;> decide
+
+/-- **Wie zijn naam en adres door zijn provider aan de politie laat geven, hoort dat van niemand**: de officier hoeft het niet te melden (lid 4) en de
+provider mag het niet zeggen (lid 5). -/
+theorem art126bb_niemandZegtHet (r : Regime) (o u v a : Bool) :
+    art126bb_bericht .gebruikersgegevens r o u v a = false ∧ art126bb_zwijgen .gebruikersgegevens r = true := by
+  cases r <;> cases o <;> cases u <;> cases v <;> cases a <;> decide
+
+/-- **Bij een verkennend onderzoek mag de provider wel praten.** Art. 126ii lid 2 zegt sinds 4 februari 2025 dat alleen lid 1 tot en met 4 van art. 126bb
+buiten toepassing blijven, zodat lid 5 zou gelden, maar dat lid noemt art. 126ii niet. -/
+theorem art126ii_nietGenoemd : art126bb_zwijgartikelen.contains "126ii" = false := by decide
 
 /-- Bewaren en vernietigen (art. 126cc en 126dd). -/
 @[artikel "126cc" 1, artikel "126cc" 2, artikel "126cc" 3]
@@ -231,7 +253,7 @@ terrorisme; al het andere wordt vernietigd, tenzij het nodig is om de bewerking 
 def art126hh_bewaren (resultaat vanBetekenis nodigVoorControle : Bool) : Bool := (resultaat && vanBetekenis) || nodigVoorControle
 
 /-- Art. 126ii: identificerende en gebruikersgegevens vorderen in een verkennend onderzoek: alleen bij terrorisme, en door de officier in plaats
-van de opsporingsambtenaar. De betrokkene krijgt geen bericht van gebruikersgegevens. -/
+van de opsporingsambtenaar. De betrokkene krijgt geen bericht van gebruikersgegevens (art. 126bb lid 1–4 blijft buiten toepassing). -/
 @[artikel "126ii" 1, artikel "126ii" 2, artikel "126ii" 3]
 def art126ii_vorderen (v : VerkennendOnderzoek) (b : Opsporingsbevoegdheid) (doorOfficier : Bool) : Bool :=
   v.toegestaan && v.terrorisme && doorOfficier && (b == .identificerendeGegevens || b == .gebruikersgegevens)

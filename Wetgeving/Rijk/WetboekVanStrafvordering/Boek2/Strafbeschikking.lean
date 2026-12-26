@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 /-!
 # Wetboek van Strafvordering, Boek 2, Titel IVA: strafbeschikking en verzet
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 257a leden 1–2, 257c leden 1–2,
+Bron: BWBR0001903, toestand van 1 juli 2026. Art. 257a leden 1–2, 257c leden 1–2,
 257e lid 1 en 257f lid 4. Bedragen in euro.
 -/
 

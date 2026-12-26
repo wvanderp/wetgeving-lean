@@ -5,7 +5,7 @@ import Basis.Verwijzing
 
 Los van de andere modules, zodat ook het Wetboek van Strafrecht (jeugdstrafrecht) hem kan gebruiken.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

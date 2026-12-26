@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IIIA: het slachtoffer (art. 51a–51h)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -75,7 +75,7 @@ def Zorgplicht.ookOpsporingsambtenaar : Zorgplicht → Bool
   | .correcteBejegening => false
   | _ => true
 
-/-- De informatie van art. 51ac lid 1 onder a–j. -/
+/-- De informatie van art. 51ac lid 1 onder a–k. -/
 @[artikel "51ac" 1]
 inductive Zaaksinformatie where
   /-- a -/ | geenOpsporingsonderzoek
@@ -88,15 +88,35 @@ inductive Zaaksinformatie where
   /-- h -/ | hogerBeroep
   /-- i -/ | zorgmachtiging
   /-- j -/ | invrijheidstellingEnSchadevergoedingsmaatregel
+  /-- k -/ | tenuitvoerleggingStrafbeschikking
   deriving DecidableEq, Repr
 
 def alleZaaksinformatie : List Zaaksinformatie :=
   [.geenOpsporingsonderzoek, .nietVervolgen, .inzendenProcesverbaal, .aanvangVervolging, .aardTenlastelegging, .terechtzitting,
-    .einduitspraak, .hogerBeroep, .zorgmachtiging, .invrijheidstellingEnSchadevergoedingsmaatregel]
+    .einduitspraak, .hogerBeroep, .zorgmachtiging, .invrijheidstellingEnSchadevergoedingsmaatregel, .tenuitvoerleggingStrafbeschikking]
 
-/-- Art. 51ac lid 2: wie de mededeling doet: de politie alleen over het afzien van opsporing, de officier over de rest. -/
+/-- Wie het slachtoffer inlicht (art. 51ac lid 2, 4 en 5). -/
 @[artikel "51ac" 2]
-def Zaaksinformatie.doorOfficier (i : Zaaksinformatie) : Bool := i != .geenOpsporingsonderzoek
+inductive Inlichter where
+  | politie | officier | minister
+  deriving DecidableEq, Repr
+
+/-- Art. 51ac lid 2: de politie meldt dat van opsporing wordt afgezien (a), de officier de stappen in de vervolging (b–f en h), en de minister sinds 1 juli
+2025 de uitkomst en de uitvoering (g, i, j en k). -/
+@[artikel "51ac" 2]
+def Zaaksinformatie.inlichter : Zaaksinformatie → Inlichter
+  | .geenOpsporingsonderzoek => .politie
+  | .einduitspraak | .zorgmachtiging | .invrijheidstellingEnSchadevergoedingsmaatregel | .tenuitvoerleggingStrafbeschikking => .minister
+  | _ => .officier
+
+/-- **Van de uitspraak hoort het slachtoffer van de minister, van het hoger beroep daartegen van de officier.** Bij een strafbeschikking is het net zo:
+de officier meldt dat zij er is (onder d), de minister dat zij wordt uitgevoerd (onder k). -/
+theorem art51ac_tweeLoketten : Zaaksinformatie.einduitspraak.inlichter = .minister ∧ Zaaksinformatie.hogerBeroep.inlichter = .officier ∧
+    Zaaksinformatie.aanvangVervolging.inlichter = .officier ∧ Zaaksinformatie.tenuitvoerleggingStrafbeschikking.inlichter = .minister := by decide
+
+/-- De politie meldt één ding, de officier zes en de minister vier. -/
+theorem art51ac_verdeling : ([Inlichter.politie, .officier, .minister].map fun w =>
+    (alleZaaksinformatie.filter (·.inlichter == w)).length) = [1, 6, 4] := by decide
 
 /-- Art. 51ac lid 3: moet de (samengevatte) motivering erbij? Alleen bij niet opsporen en niet vervolgen, zodat het slachtoffer
 over beklag (art. 12) kan beslissen. -/
@@ -108,7 +128,7 @@ def Zaaksinformatie.metMotivering (i : Zaaksinformatie) : Bool := i == .geenOpsp
 @[artikel "51ac" 1, artikel "51ac" 2, artikel "51ac" 7, artikel "51ac" 8]
 def art51ac_mededeling (verzocht : Bool) (_i : Zaaksinformatie) : Bool := verzocht
 
-/-- Art. 51ac lid 4–6: bericht over invrijheidstelling, ontsnapping en beschermende maatregelen. Het blijft geheel achterwege als
+/-- Art. 51ac lid 4–6: bericht van de minister over invrijheidstelling, ontsnapping en beschermende maatregelen. Het blijft geheel achterwege als
 de verdachte daardoor een aanwijsbaar risico op schade loopt. -/
 @[artikel "51ac" 4, artikel "51ac" 5, artikel "51ac" 6]
 def art51ac_berichtVrijlating (verzocht risicoVoorVerdachte : Bool) : Bool := verzocht && !risicoVoorVerdachte
@@ -206,7 +226,7 @@ def art51d_geldt (persoon51f_lid2 individueleBeoordeling : Bool) : Bool := perso
 
 /-! ## Art. 51e: het spreekrecht -/
 
-/-- Art. 51e lid 1 (tekst van 1 juli 2026): bij welke misdrijven met minder dan acht jaar toch spreekrecht bestaat. -/
+/-- Art. 51e lid 1: bij welke misdrijven met minder dan acht jaar toch spreekrecht bestaat. -/
 @[artikel "51e" 1]
 def art51e_genoemd (artikel : Artikelnr) (lid : Nat) : Bool :=
   srs!"240, 242, 252, 285, 285b, 306 t/m 308, 318, 372".bevat artikel || (srs!"241, 245".bevat artikel && lid == 1) ||

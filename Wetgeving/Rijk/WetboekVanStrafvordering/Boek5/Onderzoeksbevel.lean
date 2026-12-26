@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek5.Rechtshulp
 /-!
 # Wetboek van Strafvordering, Boek 5, titel 4: het Europees onderzoeksbevel (art. 5.4.1–5.4.31)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Tijden in dagen, tenzij uren zijn genoemd.
+Bron: BWBR0001903, toestand van 1 juli 2026. Tijden in dagen, tenzij uren zijn genoemd.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -138,7 +138,8 @@ def art5_4_8_naarRC (nodigOfGewenst : Bool) : Bool := nodigOfGewenst
 def art5_4_9_overdragen (beklagLooptNog spoedGemotiveerd onomkeerbareSchade : Bool) : Bool :=
   !beklagLooptNog || (spoedGemotiveerd && !onomkeerbareSchade)
 
-/-- Art. 5.4.10 lid 1–3 en 5: klagen binnen veertien dagen; de rechter onderzoekt de gronden van het bevel zelf niet. -/
+/-- Art. 5.4.10 lid 1–3 en 5: klagen binnen veertien dagen; de rechter onderzoekt de gronden van het bevel zelf niet. De behandeling is openbaar: lid 3
+noemt sinds 1 juli 2025 ook art. 552a lid 7. -/
 @[artikel "5.4.10" 1, artikel "5.4.10" 2, artikel "5.4.10" 3, artikel "5.4.10" 5]
 def art5_4_10_klaagschriftTot (kennisgeving : Dag) : Dag := uitersteDag kennisgeving 14
 

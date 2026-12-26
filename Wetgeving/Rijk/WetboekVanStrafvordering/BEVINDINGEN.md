@@ -1,6 +1,6 @@
 # Bevindingen: Wetboek van Strafvordering
 
-Gevonden bij het uitwerken van de toestand van 1 januari 2024. Latere wijzigingen en het nieuwe Wetboek van Strafvordering zijn niet
+Gevonden in de toestand van 1 januari 2024 en bijgewerkt naar die van 1 juli 2026. Het nieuwe Wetboek van Strafvordering is niet
 nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" zegt wat er staat, niet wat een rechter ervan maakt.
 
 ## Verwijzingen die niet kloppen
@@ -10,7 +10,13 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 - **Verwijzing naar de meervoudige kamer.** Art. 411 lid 4 noemt een vierde lid van art. 377, dat er drie heeft.
 - **Spreekrecht in hoger beroep.** Art. 415 lid 3 noemt het zesde lid van art. 258, dat er drie heeft.
 - **Aanmanen bij herziening.** Art. 469 lid 3 noemt art. 216 lid 2; de aanmaning staat in art. 216a lid 2.
-- **Voegen bij de kinderrechter.** Art. 495 lid 6 verwijst naar art. 263 en 287. Voeging staat in art. 259 en 285.
+- **Schorsing na uitstel.** Op 1 juli 2024 kwam er een lid tussen in art. 278, maar lid 5 noemt nog steeds het tweede en derde lid. Voor het verleende uitstel, nu lid 4, staat er
+  naar de letter geen schorsing meer (`art278_lid5_verschoven`).
+- **Tenuitvoerlegging en verschijnen.** Art. 6:6:4 lid 4 noemt nog art. 278 lid 2. Dat was de wens van de rechter de verdachte te zien, nu lid 3; lid 2 gaat over gedetineerden
+  die moeten verschijnen.
+- **Verplicht verschijnen.** Art. 258a lid 1 noemt "181, eerste en tweede lid" Sr. Dat artikel heeft geen leden (`art258a_verkeerdLid`).
+- **Zwijgplicht bij verkennend onderzoek.** Art. 126ii lid 2 laat sinds 4 februari 2025 alleen lid 1–4 van art. 126bb buiten toepassing, zodat de zwijgplicht van lid 5 zou gelden.
+  Dat lid noemt art. 126ii niet (`art126ii_nietGenoemd`).
 - **Raadsman weren.** Art. 135a lid 1 noemt art. 46 lid 1, tweede volzin. Die volzin is er niet; de zes dagen staan in lid 2.
 - **Gebruikersgegevens bij terrorisme.** Art. 126zi lid 2 is een plaats verschoven: het noemt afluisteren en de tap in plaats van de tap en de verkeersgegevens (`art126zi_verschoven`).
 - **Laboratoria voor DNA-onderzoek.** Art. 151f lid 1 verwijst voor de aanwijzing naar lid 5, dat alleen nadere regels noemt.
@@ -24,13 +30,20 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 
 ## Fouten in de tekst
 
-- Art. 2 heeft twee leden 3. In art. 67 lid 1 onder b staat "350d351". Art. 195g lid 2 heeft in de tekst van 1 juli 2026 "250256", waar art. 151da "250, 256" zegt.
+- Art. 2 heeft twee leden 3. Art. 6:6:37 ook, en geen lid 2. In art. 67 lid 1 onder b staat "350d351". Art. 195g lid 2 heeft in de tekst van 1 juli 2026 "250256", waar art. 151da "250, 256" zegt.
 - Art. 99 lid 1: "Tenzij het belang van het onderzoek dit vordert" keert de regel om. Bedoeld is: tenzij het belang zich tegen horen verzet.
 - Art. 51h lid 2 spreekt van "een straf en maatregel". Art. 5.8.5 lid 1 onder a heeft twee keer "door de".
 
 ## Wat in een lijst ontbreekt
 
 - **Journalisten.** Bij de Europese kennisgeving over een tap ontbreekt hun verschoningsrecht, bij gewone rechtshulp niet (`art5_4_18_journalist`).
+- **Slachtoffer bij verlenging.** Verandert de rechter een voorwaarde tegelijk met de verlenging van een tbs, dan noemt art. 6:6:10 lid 4 het slachtoffer niet; bij een tussentijdse
+  wijziging wel (`art6_6_10_verlengingZonderSlachtoffer`). Bij jeugd geldt het alleen voor de voorwaardelijke beëindiging (`art6_6_37_alleenOnderdeelB`).
+- **Slachtoffer na herziening.** Bij schuldaanranding, schuldverkrachting en schending van de geweldsinstructie is er spreekrecht, maar art. 481 geeft geen recht op bericht van
+  vrijlating (`art481_smallerDanSpreekrecht`).
+- **Weigering door de andere rechtbank.** Art. 282b zegt niet wat er met een verwezen zaak gebeurt als de andere rechtbank niet instemt (`art282b_instemmingNodig`).
+- **Termijn na mediation.** Wie de afspraken niet nakomt, kan alsnog worden vervolgd (art. 573 lid 4). Sinds 1 juli 2026 stelt de rechter geen termijn meer, en de wet noemt er geen.
+- **Openbare beslissing op een wraking.** De bestuursrechter spreekt haar in het openbaar uit, voor de strafrechter staat dat er niet (`wraking_alsAwb`).
 - **Bewoners.** Bij terrorisme hoort de bewoner niet dat in zijn huis is afgeluisterd, bij andere misdrijven wel (`art126bb_vergeten`).
 - **Stoppen.** Voor observatie en infiltratie bij terrorisme, en voor het binnendringen in een computer, staat er niet dat het bevel eindigt als de grond vervalt (`beeindiging_nietBijTerrorisme`, `beeindiging_nietBijBinnendringen`).
 - **Vertaling voor het slachtoffer.** De aard van de tenlastelegging hoeft niet te worden vertaald (`art51ca_zonderTenlastelegging`).
@@ -73,6 +86,11 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 
 - **Beroep.** Het openbaar ministerie heeft een algemeen beroepsrecht tegen afwijzingen, de verdachte niet (`art446_eenzijdig`, `art262a_eenzijdig`).
 - **Kleine boetes.** Een APV-boete van € 50 gaat niet naar het hof, wel rechtstreeks naar de Hoge Raad (`art404_apv`). Wie buiten zijn weten door de kantonrechter tot hoogstens € 500 is veroordeeld, heeft geen recht op een tweede behandeling (`art410a_kanton`).
+- **Niemand zegt het.** Wie zijn naam en adres door zijn provider aan de politie laat geven, hoort dat niet van de officier, en de provider mag het niet zeggen
+  (`art126bb_niemandZegtHet`).
+- **Verschijnen.** Alleen wie vastzit, moet op de zitting komen; wie voor hetzelfde misdrijf vrij rondloopt niet (`art258a_vrijeVoeten`). Een gemachtigde advocaat helpt de gedetineerde
+  niet (`art278_advocaatVervangtNiet`).
+- **Twee loketten.** De uitspraak hoort het slachtoffer van de minister, het hoger beroep daartegen van de officier (`art51ac_tweeLoketten`).
 - **Lichte zaken.** Wie voor een licht feit is aangehouden en niet kwetsbaar is, krijgt geen raadsman aangewezen (`art28b_lichtFeit`).
 - **Strafbeschikking.** Bij € 2.000 hoeft de verdachte niet te worden gehoord, bij € 2.001 moet er een raadsman bij zijn (`art257c_grens`). Voor een jeugdige ligt die grens op € 115 (`art491_lagereGrens`).
 - **Rechter en infiltratie.** Voor een burgerinfiltrant is geen rechter nodig, wel het College van procureurs-generaal (`burgerinfiltratie_zonderRechter`, `art140a_burgerinfiltrant`).

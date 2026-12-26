@@ -7,7 +7,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Leeftijdsgrens
 
 De ondergrens van twaalf jaar (art. 486) staat in `Boek4.Leeftijdsgrens`.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -192,8 +192,8 @@ theorem art495_lagerDanPolitierechter : ({ vrijheidsstraf := maand 7 } : Jeugdza
   decide
 
 /-- Art. 495 lid 4 en 5: feiten van na de achttiende verjaardag kunnen mee als zij gelijktijdig met een jeugdfeit worden vervolgd; de rechter kan dan ook
-daarvoor jeugdrecht toepassen. **Lid 6 verwijst voor de voeging naar art. 263 en 287, maar die gaan over getuigen; voeging staat in art. 259 en
-285.** -/
+daarvoor jeugdrecht toepassen. Dat geldt ook voor feiten die op grond van art. 259 of 285 zijn gevoegd (lid 6; de verwijzing is op 1 juli 2025
+hersteld). -/
 @[artikel "495" 4, artikel "495" 5, artikel "495" 6]
 def art495_ookLaterFeit (gelijktijdigMetJeugdfeit : Bool) : Bool := gelijktijdigMetJeugdfeit
 

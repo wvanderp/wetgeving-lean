@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 4, titel VIb: strafvordering buiten het rechtsgebied van een rechtbank (art. 539a–539w)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Tijden in uren en dagen.
+Bron: BWBR0001903, toestand van 1 juli 2026. Tijden in uren en dagen.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

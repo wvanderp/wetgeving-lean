@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Procesverbaal
 /-!
 # Wetboek van Strafvordering, Boek 2, titel I, eerste tot en met derde afdeling: het opsporingsonderzoek (art. 140–159)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Art. 141 en 142 staan in `Boek1/Opsporingsambtenaren.lean`, het DNA-onderzoek (art. 151a–151i) in `Boek2/DnaOnderzoek.lean`, het
 proces-verbaal (art. 152 en 153) in `Boek2/Procesverbaal.lean`.
@@ -126,9 +126,23 @@ def Dossierstuk.spoorInDossier (s : Dossierstuk) : Bool := s.vanBelang
 theorem art149b_spoor (s : Dossierstuk) (h : s.vanBelang = true) : (s.processtuk || s.spoorInDossier) = true := by
   simp [Dossierstuk.spoorInDossier, h]
 
-/-- Art. 149a lid 3 en 4: van een elektronisch stuk moet elke wijziging zijn vast te stellen; de inrichting regelt een algemene maatregel van
+/-- Art. 149a lid 3: moet een gegeven over het slachtoffer uit het stuk worden gelaten? Sinds 1 juli 2025, in gevallen die een algemene maatregel van
+bestuur aanwijst, tenzij de rechter het redelijkerwijs voor zijn beslissing nodig kan hebben. -/
+@[artikel "149a" 3]
+def art149a_onvermeld (aangewezenGeval : Bool) (gegeven : Dossierstuk) : Bool := aangewezenGeval && !gegeven.vanBelang
+
+/-- **Privacy van het slachtoffer gaat nooit ten koste van het dossier**: wat voor de beslissing van belang is, blijft erin. Voor weglaten is dan een
+machtiging van de rechter-commissaris nodig (art. 149b). -/
+theorem art149a_belangGaatVoor (a : Bool) (s : Dossierstuk) (h : s.vanBelang = true) (m : s.machtigingRC = false) :
+    art149a_onvermeld a s = false ∧ s.processtuk = true := by simp [art149a_onvermeld, Dossierstuk.processtuk, h, m]
+
+/-- Art. 149a lid 6: de maatregel van lid 3 wordt niet eerder voorgedragen dan vier weken nadat het ontwerp aan beide Kamers is overgelegd. -/
+@[artikel "149a" 6]
+def art149a_voordrachtVanaf (overgelegd : Dag) : Dag := overgelegd + 28
+
+/-- Art. 149a lid 4 en 5: van een elektronisch stuk moet elke wijziging zijn vast te stellen; de inrichting regelt een algemene maatregel van
 bestuur. -/
-@[artikel "149a" 3, artikel "149a" 4]
+@[artikel "149a" 4, artikel "149a" 5]
 def art149a_integer (wijzigingenVaststelbaar : Bool) : Bool := wijzigingenVaststelbaar
 
 /-! ## Deskundigen in het opsporingsonderzoek (art. 150–150c) -/

@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
 /-!
 # Wetboek van Strafvordering, Boek 4: toegang tot plaatsen van een handelaar
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 552.
+Bron: BWBR0001903, toestand van 1 juli 2026. Art. 552.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

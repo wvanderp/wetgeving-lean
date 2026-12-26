@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Politierechter
 
 Vonnis, afstand en voorlezing lopen gelijk met de politierechter en staan in `Boek2.Politierechter`.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

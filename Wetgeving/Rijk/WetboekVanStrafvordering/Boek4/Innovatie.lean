@@ -1,13 +1,19 @@
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.BijzondereOpsporing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Terechtzitting
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Uitspraak
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek3.HogerBeroep
 
 /-!
 # Wetboek van Strafvordering, Boek 4, titel X: innovatie van verschillende onderwerpen (art. 553–575)
 
-Proefbepalingen vooruitlopend op het nieuwe wetboek. Titel XI (wederzijdse erkenning) heeft geen geldende artikelen meer.
+Bepalingen vooruitlopend op het nieuwe wetboek; zij gelden tot dat in werking treedt (art. I van Stb. 2026, 49). Titel XI (wederzijdse erkenning) heeft geen
+geldende artikelen meer.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Tijden in dagen.
+Op 1 juli 2026 vervielen art. 559, 562, 564, 566 en 568: een opname van de zitting met een verkort proces-verbaal in plaats van een volledig. Hun inhoud staat
+nergens anders in de wet. Van elke zitting is dus weer een gewoon proces-verbaal nodig (art. 326–327a). Voor zittingen van voor die dag geeft de
+wijzigingswet geen overgangsrecht.
+
+Bron: BWBR0001903, toestand van 1 juli 2026. Tijden in dagen.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -85,48 +91,47 @@ def Apparaatbeveiliging.ontgrendelenTegenWil (bevelOfficier : Bool) (b : Apparaa
 
 theorem art558_code (b : Bool) : Apparaatbeveiliging.toegangscode.ontgrendelenTegenWil b = false := by cases b <;> rfl
 
-/-! ## Opnamen (art. 559–569) -/
+/-! ## Opnamen (art. 560–569) -/
 
-/-- Art. 559 en 560: een verkort proces-verbaal als de opsporing op beeld of geluid staat; art. 138c geldt niet. -/
-@[artikel "559", artikel "560" 1, artikel "560" 2, artikel "560" 3]
+/-- Art. 560: een verkort proces-verbaal als de opsporing op beeld of geluid staat. -/
+@[artikel "560" 1, artikel "560" 2, artikel "560" 3]
 def art560_uitstellen (vastgelegdOpOpname : Bool) : Bool := vastgelegdOpOpname
 
-/-- Wie alsnog een volledig proces-verbaal kan bevelen (art. 561, 563 en 568). -/
-@[artikel "561", artikel "563", artikel "568", artikel "569" 1, artikel "569" 2]
+/-- Wie alsnog een volledig proces-verbaal kan bevelen van wat op de opname staat (art. 561 en 563), ook bij het hof (art. 569 lid 1). -/
+@[artikel "561", artikel "563", artikel "569" 1]
 inductive BeveltVolledig where
   /-- Vóór de zitting (art. 561). -/ | voorzitter
-  /-- Na aanvang (art. 563). -/ | rechtbank
-  /-- In hoger beroep, over de zitting in eerste aanleg (art. 568). -/ | voorzitterHof
+  /-- Na aanvang (art. 563). -/ | zittingsgerecht
   | verdachte
   deriving DecidableEq, Repr
 
-@[artikel "561", artikel "563", artikel "568"]
-def BeveltVolledig.bevoegd (b : BeveltVolledig) : Bool := b != .verdachte
+/-- Art. 561 en 563: de voorzitter kan het voor de aanvang van het onderzoek op de zitting, het gerecht daarna. -/
+@[artikel "561", artikel "563", artikel "569" 1]
+def BeveltVolledig.bevoegd (zittingBegonnen : Bool) : BeveltVolledig → Bool
+  | .voorzitter => !zittingBegonnen
+  | .zittingsgerecht => zittingBegonnen
+  | .verdachte => false
 
-/-- Art. 562, 564 en 566: de zitting kan worden opgenomen; dan volstaat een verkort proces-verbaal, bij schorsing alleen met instemming van beide
-partijen. In hoger beroep niet als cassatie is ingesteld (art. 569). -/
-@[artikel "562", artikel "564", artikel "566" 1, artikel "566" 2, artikel "566" 3, artikel "566" 4, artikel "569" 1]
-def art566_verkort (opgenomen schorsing beidenStemmenIn cassatieTegenHof : Bool) : Bool :=
-  opgenomen && (!schorsing || beidenStemmenIn) && !cassatieTegenHof
+/-- **Op elk moment kan precies één alsnog een volledig proces-verbaal bevelen**; de verdachte kan er alleen om vragen. -/
+theorem art563_altijdEen (z : Bool) : ([BeveltVolledig.voorzitter, .zittingsgerecht, .verdachte].filter (·.bevoegd z)).length = 1 := by
+  cases z <;> decide
 
 /-- Art. 565 en 567: een opname is een wettig bewijsmiddel, en telt tegen de verdachte alleen als zij is vertoond (art. 301). -/
-@[artikel "565" 1, artikel "565" 2, artikel "567"]
+@[artikel "565" 1, artikel "565" 2, artikel "567", artikel "569" 1, artikel "569" 2]
 def art567_tegenVerdachte (behandeling : Stukbehandeling) : Bool := behandeling.tegenVerdachte
 
 /-! ## Hulpofficier (art. 570) -/
 
-/-- De bevoegdheden die een aangewezen hulpofficier ook heeft (art. 570 lid 1), met de uitgezonderde leden. -/
+/-- Art. 570: mag de aangewezen hulpofficier deze bevoegdheid van de officier uitoefenen? Sinds 1 juli 2026 alleen die van art. 116 lid 3 en 4, over de teruggave
+van beslag. -/
 @[artikel "570" 1, artikel "570" 2]
-def art570_lijst : List (String × List Nat) :=
-  [("126nb", []), ("126nd", [6]), ("126ne", [3]), ("126ub", []), ("126ud", []), ("126ue", [3]), ("126zj", []), ("126zl", []), ("126zm", [3])]
+def art570_hulpofficier (artikel : String) (lid : Nat) : Bool := artikel == "116" && (lid == 3 || lid == 4)
 
-/-- Art. 570: mag de aangewezen hulpofficier deze bevoegdheid uitoefenen? Van art. 116 alleen lid 3 en 4. -/
-@[artikel "570" 1, artikel "570" 2]
-def art570_hulpofficier (artikel : String) (lid : Nat) : Bool :=
-  if artikel == "116" then lid == 3 || lid == 4 else art570_lijst.any fun (a, uit) => a == artikel && !uit.contains lid
-
-/-- **Gevoelige gegevens (art. 126nf) blijven voorbehouden aan de officier**; art. 126nd (andere gegevens) kan de hulpofficier zelf vorderen. -/
-theorem art570_gevoelig : art570_hulpofficier "126nf" 1 = false ∧ art570_hulpofficier "126nd" 1 = true := by decide
+/-- **De proef waarin de hulpofficier gegevens kon vorderen is voorbij.** Geen enkele bijzondere bevoegdheid tot opsporing komt hem nog via art. 570 toe; tot
+1 juli 2026 waren dat onder meer art. 126nb, 126nd en 126ne. -/
+theorem art570_geenBijzondereOpsporing (b : Opsporingsbevoegdheid) (r : Regime) (lid : Nat) :
+    (b.artikel r).any (art570_hulpofficier · lid) = false := by
+  cases b <;> cases r <;> simp [Opsporingsbevoegdheid.artikel, art570_hulpofficier]
 
 /-! ## Mediation (art. 571–575) -/
 
@@ -140,16 +145,31 @@ structure Mediation where
   verdachteWilDoor : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 572 en 573 lid 1–3 en 5: kan de rechtbank verklaren dat de zaak is geëindigd? De gemaakte afspraken zijn dan altijd voorwaarde. -/
+/-- Art. 572 en 573 lid 1–3 en 5: kan de rechtbank verklaren dat de zaak is geëindigd? Sinds 1 juli 2026 kan zij daar geen voorwaarden of termijn meer aan
+verbinden. -/
 @[artikel "572" 1, artikel "572" 2, artikel "572" 3, artikel "573" 1, artikel "573" 2, artikel "573" 3, artikel "573" 5]
 def Mediation.eindigt (m : Mediation) : Bool := m.positief && m.kanEindigen && !m.officierWilDoor && !m.verdachteWilDoor
 
 /-- **Het slachtoffer kan het einde van de zaak niet tegenhouden, de officier wel**: art. 573 lid 2 noemt alleen officier, verdachte en raadsman. -/
 theorem art573_vetoOfficier (m : Mediation) (h : m.officierWilDoor = true) : m.eindigt = false := by simp [Mediation.eindigt, h]
 
-/-- Art. 573 lid 4: daarna geen nieuwe vervolging, tenzij de voorwaarden niet op tijd zijn nageleefd. -/
+/-- Art. 573 lid 4: kan de verdachte voor hetzelfde feit opnieuw worden vervolgd? Na de verklaring niet, tenzij hij de afspraken voor herstel uit de mediation
+niet nakomt. -/
 @[artikel "573" 4]
-def art573_opnieuw (geeindigdVerklaard voorwaardenNageleefd : Bool) : Bool := !geeindigdVerklaard || !voorwaardenNageleefd
+def art573_opnieuw (geeindigdVerklaard afsprakenNagekomen : Bool) : Bool := !geeindigdVerklaard || !afsprakenNagekomen
+
+/-- **Wie zijn afspraken met het slachtoffer nakomt, is van de zaak af**; wie dat niet doet, kan alsnog terechtstaan. Tot wanneer hij de tijd heeft, zegt de wet
+niet meer: de termijn van de rechter is vervallen. -/
+theorem art573_nakomen : art573_opnieuw true true = false ∧ art573_opnieuw true false = true := by decide
+
+/-- Bij welk gerecht mediation kan: de rechtbank (art. 572) en sinds 1 juli 2026 het gerechtshof (art. 574a). -/
+@[artikel "572" 1, artikel "574a"]
+def mediationMogelijk : Gerecht → Bool
+  | .rechtbank | .gerechtshof => true
+  | .hogeRaad => false
+
+/-- **Zonder art. 574a kon het hof geen mediation beproeven**: art. 415 past alleen art. 268–353 en 356–366 op het hof toe. -/
+theorem art574a_nodig : mediationMogelijk .gerechtshof = true ∧ ([571, 572, 573, 574].any art415_bereik) = false := by decide
 
 /-- Art. 574 en 575: het vonnis legt uit hoe met de afspraken rekening is gehouden; bij AMvB kan de titel tot bepaalde arrondissementen worden
 beperkt. -/

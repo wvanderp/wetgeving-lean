@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, art. 129, 136b en 138d: begrippen uit het Wetboek van Strafrecht
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Hier staat ook de verdenking: een feit met zijn plaats in het Wetboek van Strafrecht en het oogmerk van de dader, zodat volgt
 of het een terroristisch misdrijf is.

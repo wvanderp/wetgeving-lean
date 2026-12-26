@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Verdachte
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IV, eerste afdeling: aanhouding en inverzekeringstelling (art. 52–62a)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Tijdstippen en duren staan hier in minuten, gerekend vanaf een middernacht. Art. 136 stelt een dag op vierentwintig uur.
 -/

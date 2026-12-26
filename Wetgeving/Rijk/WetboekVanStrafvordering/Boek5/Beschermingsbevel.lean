@@ -4,7 +4,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Wetboek van Strafvordering, Boek 5, titel 8: het Europees beschermingsbevel (art. 5.8.1–5.8.17)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Een jaar is 365 dagen.
+Bron: BWBR0001903, toestand van 1 juli 2026. Een jaar is 365 dagen.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

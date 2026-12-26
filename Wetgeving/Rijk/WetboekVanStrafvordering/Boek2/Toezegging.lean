@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, art. 226g–226l: afspraken met getuigen en getuigenbescherming
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Deze module gebruikt alleen lichte onderdelen, omdat art. 44a en 192 van het Wetboek van Strafrecht op art. 226h en 226k rusten.
 -/

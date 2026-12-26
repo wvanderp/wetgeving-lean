@@ -1,9 +1,10 @@
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Slachtoffer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.UitdrukkingenStrafrecht
 
 /-!
 # Wetboek van Strafvordering, Boek 3, titel VIII: herziening (art. 457–482i)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -192,9 +193,31 @@ def art478_magOpleggen (oorspronkelijk : Nat) (naGratie : Option Nat) (nieuw : N
 theorem art479_gratie (o n : Nat) (h : 0 < n) : art478_magOpleggen o (some 0) n = false := by
   simp only [art478_magOpleggen, Option.getD_some, decide_eq_false_iff_not]; omega
 
-/-- Art. 481: het slachtoffer hoort op verzoek de uitkomst; invrijheidstelling bij een misdrijf van acht jaar of meer of een genoemd misdrijf. -/
+/-- Art. 481 lid 2: de misdrijven met minder dan acht jaar waarbij het slachtoffer ook de invrijheidstelling hoort. -/
+@[artikel "481" 2]
+def art481_genoemd (artikel : Artikelnr) (lid : Nat) : Bool :=
+  srs!"252, 285, 285b, 306 t/m 308, 318".bevat artikel || (srs!"241, 245, 273f".bevat artikel && lid == 1) ||
+    (srs!"300, 301".bevat artikel && (lid == 2 || lid == 3))
+
+/-- Art. 481: het slachtoffer hoort op verzoek de uitkomst; invrijheidstelling bij een misdrijf van acht jaar of meer, een genoemd misdrijf of overtreding van
+art. 6 Wegenverkeerswet 1994. -/
 @[artikel "481" 1, artikel "481" 2]
-def art481_invrijheidstelling (feit : Feit) (genoemdMisdrijf verzocht : Bool) : Bool := verzocht && (feit.jarenOfMeer 8 || genoemdMisdrijf)
+def art481_invrijheidstelling (feit : Feit) (plaats : Option (Artikelnr × Nat)) (art6WVW verzocht : Bool) : Bool :=
+  verzocht && (feit.jarenOfMeer 8 || art6WVW || plaats.any fun p => art481_genoemd p.1 p.2)
+
+/-- **Niet elk slachtoffer dat op de zitting mocht spreken, hoort na herziening dat de dader vrijkomt.** Bij schuldaanranding (art. 240), schuldverkrachting
+(art. 242) en schending van de geweldsinstructie (art. 372 Sr) is er spreekrecht, maar art. 481 noemt ze niet; bij opzetaanranding (art. 241 lid 1)
+is er allebei. -/
+theorem art481_smallerDanSpreekrecht : ([sr!"240", sr!"242", sr!"372"].all fun a => art51e_genoemd a 1 && !art481_genoemd a 1) = true ∧
+    (art51e_genoemd sr!"241" 1 && art481_genoemd sr!"241" 1) = true := by decide
+
+/-- Bij schuldaanranding (twee jaar, art. 240 Sr) blijft het bericht van vrijlating ook uit als het slachtoffer erom vraagt; bij opzetaanranding (zes jaar) komt
+het alleen op verzoek. -/
+theorem art481_schuldaanranding (verzocht : Bool) :
+    art481_invrijheidstelling ⟨.misdrijf, .strafrecht "240", WetboekVanStrafrecht.gevangenisOfBoete (WetboekVanStrafrecht.jaar 2) .vierde⟩
+      (some (sr!"240", 0)) false verzocht = false ∧
+    art481_invrijheidstelling ⟨.misdrijf, .strafrecht "241" (some 1), WetboekVanStrafrecht.gevangenisOfBoete (WetboekVanStrafrecht.jaar 6) .vierde⟩
+      (some (sr!"241", 1)) false verzocht = verzocht := by cases verzocht <;> decide
 
 /-! ## Ten nadele (art. 482a–482i) -/
 

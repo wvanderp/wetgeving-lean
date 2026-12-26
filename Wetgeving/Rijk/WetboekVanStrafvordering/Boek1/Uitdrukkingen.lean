@@ -8,7 +8,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.VoorlopigeHechtenis
 /-!
 # Wetboek van Strafvordering, Boek 1, titel VI: betekenis van uitdrukkingen (art. 127–138h)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Hier staan ook de bouwstenen waarmee de andere modules rekenen: termijnen (art. 130, 135a en 136) en het feit waarvan iemand
 wordt verdacht (`Feit`). Art. 129, 136b lid 1 en 138d verwijzen naar het Wetboek van Strafrecht en staan in

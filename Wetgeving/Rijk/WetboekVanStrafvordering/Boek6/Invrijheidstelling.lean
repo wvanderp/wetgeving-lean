@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 # Wetboek van Strafvordering, Boek 6: vrijheidsstraffen, voorwaardelijke invrijheidstelling en proeftijd
 (art. 6:1:18–6:1:20, 6:2:1–6:2:14, 6:6:8 en 6:6:9)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Straffen in dagen met `jaar` en `maand` van het Wetboek van Strafrecht (een maand
+Bron: BWBR0001903, toestand van 1 juli 2026. Straffen in dagen met `jaar` en `maand` van het Wetboek van Strafrecht (een maand
 is dertig dagen, een jaar twaalf maanden).
 -/
 

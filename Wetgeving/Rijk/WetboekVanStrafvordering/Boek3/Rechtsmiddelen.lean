@@ -4,7 +4,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Wetboek van Strafvordering, Boek 3: rechtsmiddelen en onherroepelijkheid
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 408 leden 1–2 (hoger beroep) en 432
+Bron: BWBR0001903, toestand van 1 juli 2026. Art. 408 leden 1–2 (hoger beroep) en 432
 leden 1–2 (cassatie). Beide artikelen hebben dezelfde opbouw. Of tegen een uitspraak een gewoon
 rechtsmiddel openstaat, staat in `Boek3.HogerBeroep` (art. 404) en `Boek3.Cassatie` (art. 427); hier is het een feit.
 -/

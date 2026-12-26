@@ -1,10 +1,11 @@
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Opsporing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Aanhouding
 
 /-!
 # Wetboek van Strafvordering: DNA-onderzoek en onderzoek naar besmetting (art. 151a–151i, 177b en 195a–195g)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 De officier van justitie (Boek 2, titel I) en de rechter-commissaris (titel III) hebben hier bijna dezelfde bevoegdheden. Zij staan daarom in
 één module; `Opdrachtgever` geeft aan wie handelt.
@@ -30,7 +31,7 @@ inductive DnaOnderzoek where
   | verwantschap (metDatabank : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 151da lid 3 en 195g lid 3 (tekst van 1 juli 2026): de misdrijven die onder de acht jaar vallen maar toch genoemd zijn. De onderdelen
+/-- Art. 151da lid 3 en 195g lid 3: de misdrijven die onder de acht jaar vallen maar toch genoemd zijn. De onderdelen
 (art. 141 lid 2 onder 1°, 181 onder 2°, 241 lid 1, 245 lid 1, 281 lid 1 onder 1°, 300 lid 2 en 3, 301 lid 2) zijn hier hele artikelen; `onderdeel` zegt of het genoemde deel het is. -/
 @[artikel "151da" 3, artikel "195g" 3]
 def verwantschap_misdrijven : Opsomming := srs!"109, 110, 141, 181, 182, 241, 245, 281, 290, 300, 301"
@@ -78,7 +79,7 @@ inductive Donor where
   | minderjarigSlachtoffer
   deriving DecidableEq, Repr
 
-/-- Art. 151da lid 2 en 195g lid 2 (tekst van 1 juli 2026): de misdrijven waarbij van een minderjarige zonder toestemming celmateriaal kan worden
+/-- Art. 151da lid 2 en 195g lid 2: de misdrijven waarbij van een minderjarige zonder toestemming celmateriaal kan worden
 afgenomen. Art. 195g heeft "250256", zonder scheiding; wij lezen art. 250 en 256, zoals art. 151da. -/
 @[artikel "151da" 2, artikel "195g" 2]
 def minderjarigSlachtoffer_misdrijven : Opsomming :=
@@ -190,6 +191,9 @@ voorgedragen. -/
 @[artikel "151a" 2, artikel "151a" 9, artikel "151a" 11, artikel "151b" 5, artikel "151d" 3, artikel "151d" 5, artikel "151da" 4, artikel "195a" 2,
   artikel "195a" 6, artikel "195c", artikel "195d" 5, artikel "195f" 3, artikel "195f" 5, artikel "195g" 4]
 def dna_voordrachtVanaf (overgelegd : Dag) (voorhang : Bool) : Dag := if voorhang then overgelegd + 28 else overgelegd
+
+/-- De Kamers krijgen voor de regels over slachtoffergegevens in het dossier (art. 149a lid 6) evenveel tijd als voor die over DNA-onderzoek. -/
+theorem voorhang_alsDna (overgelegd : Dag) : art149a_voordrachtVanaf overgelegd = dna_voordrachtVanaf overgelegd true := rfl
 
 /-! ## Onderzoek naar besmetting (art. 151e–151i en 177b) -/
 

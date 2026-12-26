@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Politiewet2012.H01.Politie
 /-!
 # Wetboek van Strafvordering: opsporingsambtenaren
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 141 en 142 leden 1–4.
+Bron: BWBR0001903, toestand van 1 juli 2026. Art. 141 en 142 leden 1–4.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering

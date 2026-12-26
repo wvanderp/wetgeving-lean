@@ -1,3 +1,5 @@
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Politierechter
+import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Jeugdigen
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
 
@@ -7,7 +9,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
 
 Art. 6:6:21 staat in `Boek6/Tenuitvoerlegging.lean`.
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -24,21 +26,41 @@ inductive Uitvoeringsrechter where
   | verlofrechter
   deriving DecidableEq, Repr
 
+/-- Art. 6:6:1 lid 1–3: wie mag beslissen? De rechter van een nieuw feit alleen als hij dat tegelijk behandelt; de kantonrechter sinds 1 juli 2025 bovendien
+alleen als hij ook over de oude feiten had mogen oordelen. -/
 @[artikel "6:6:1" 1, artikel "6:6:1" 2, artikel "6:6:1" 3]
-def art6_6_1_bevoegd (tegelijkMetNieuwFeit buitenlandseBeslissing : Bool) : List Uitvoeringsrechter :=
-  [.eersteAanleg] ++ (if tegelijkMetNieuwFeit then [.rechterNieuwFeit] else []) ++ if buitenlandseBeslissing then [.verlofrechter] else []
+def art6_6_1_bevoegd (tegelijkMetNieuwFeit buitenlandseBeslissing : Bool) (kantonrechter : Bool := false) (bevoegdVoorOudeFeiten : Bool := true) :
+    List Uitvoeringsrechter :=
+  [.eersteAanleg] ++ (if tegelijkMetNieuwFeit && (!kantonrechter || bevoegdVoorOudeFeiten) then [.rechterNieuwFeit] else []) ++
+    if buitenlandseBeslissing then [.verlofrechter] else []
 
-/-- Art. 6:6:1 lid 5–7: een enkelvoudige kamer, tenzij een jaar vrijheidsbeneming of meer wordt gevorderd (bij een jeugdige een half jaar), de zaak zich er niet
-voor leent, of het nieuwe feit meervoudig dient. In dagen. -/
+/-- **De kantonrechter kan een voorwaardelijke straf voor een misdrijf dat niet bij hem hoort, niet laten uitvoeren**, ook niet als hij een nieuwe overtreding
+van dezelfde persoon behandelt. -/
+theorem art6_6_1_kantonrechter (t b : Bool) : (art6_6_1_bevoegd t b true false).contains .rechterNieuwFeit = false := by
+  cases t <;> cases b <;> decide
+
+/-- Art. 6:6:1 lid 5–7: een enkelvoudige kamer, tenzij meer dan een jaar vrijheidsbeneming wordt gevorderd (bij een jeugdige meer dan een half jaar), de zaak zich
+er niet voor leent, of het nieuwe feit meervoudig dient. In dagen. -/
 @[artikel "6:6:1" 5, artikel "6:6:1" 6, artikel "6:6:1" 7]
 def art6_6_1_meervoudig (gevorderdeDagen : Nat) (jeugdige rechterVindtNodig nieuwFeitMeervoudig : Bool) : Bool :=
-  decide ((if jeugdige then 180 else 360) ≤ gevorderdeDagen) || rechterVindtNodig || nieuwFeitMeervoudig
+  decide ((if jeugdige then 180 else 360) < gevorderdeDagen) || rechterVindtNodig || nieuwFeitMeervoudig
 
-/-- **Eén rechter kan elf maanden cel laten uitvoeren.** De politierechter mag zelf niet meer dan een jaar opleggen (art. 369); hier is een jaar al te veel. -/
-theorem art6_6_1_elfMaanden : art6_6_1_meervoudig 330 false false false = false ∧ art6_6_1_meervoudig 360 false false false = true := by decide
+/-- **Eén rechter kan precies zoveel cel laten uitvoeren als hij zelf mag opleggen.** Sinds 1 juli 2025 ligt de grens gelijk met die van de politierechter
+(art. 369: een jaar) en de kinderrechter (art. 495: een half jaar). Daarvoor was een vordering van precies een jaar al te veel. -/
+theorem art6_6_1_alsPolitierechter (d : Nat) : art6_6_1_meervoudig d false false false = !art369_magOpleggen d ∧
+    art6_6_1_meervoudig d true false false = ({ vrijheidsstraf := d } : Jeugdzaak).meervoudig := by
+  have hj : WetboekVanStrafrecht.jaar 1 = 360 := rfl
+  have hm : WetboekVanStrafrecht.maand 6 = 180 := rfl
+  constructor
+  · simp only [art6_6_1_meervoudig, art369_magOpleggen, hj, Bool.false_eq_true, ite_false, Bool.or_false]
+    by_cases h : d ≤ 360
+    · simp [h, Nat.not_lt.2 h]
+    · simp [h, Nat.lt_of_not_le h]
+  · simp [art6_6_1_meervoudig, Jeugdzaak.meervoudig, hm]
 
 /-- Art. 6:6:2–6:6:4: de raadsman heeft dezelfde bevoegdheden; oproeping, stukken, getuigen en openbare zitting als in een gewone strafzaak, met een
-toegevoegde raadsman. Anonieme getuigen zijn uitgesloten. -/
+toegevoegde raadsman. Anonieme getuigen zijn uitgesloten. Lid 4 van art. 6:6:4 noemt art. 278 lid 2; dat was de wens de verdachte te zien, maar is sinds
+1 juli 2024 de verschijningsplicht van een gedetineerde verdachte. -/
 @[artikel "6:6:2", artikel "6:6:3" 1, artikel "6:6:3" 2, artikel "6:6:3" 3, artikel "6:6:3" 4, artikel "6:6:3" 5, artikel "6:6:3" 6, artikel "6:6:4" 1,
   artikel "6:6:4" 2, artikel "6:6:4" 3, artikel "6:6:4" 4, artikel "6:6:4" 6]
 def art6_6_3_raadsmanAanwijzen (heeftRaadsman : Bool) : Bool := !heeftRaadsman
@@ -53,7 +75,7 @@ def art6_6_7_rechtsmiddel (hoofdstukNoemtHet : Bool) : Bool := hoofdstukNoemtHet
 
 /-! ## Proeftijd en voorlopige beslissingen (art. 6:6:19 en 6:6:20) -/
 
-/-- Art. 6:6:19 lid 1 en 2: verlenging van de proeftijd met hoogstens de termijn die maximaal kon worden bepaald; bij jeugdigen eenmaal een jaar. In jaren. -/
+/-- Art. 6:6:19: verlenging van de proeftijd met hoogstens de termijn die maximaal kon worden bepaald; bij jeugdigen eenmaal een jaar. In jaren. -/
 @[artikel "6:6:19" 1, artikel "6:6:19" 2, artikel "6:6:19" 3, artikel "6:6:19" 4]
 def art6_6_19_verlengen (maximumProeftijd verlenging : Nat) (jeugd alEerderVerlengd : Bool) : Bool :=
   if jeugd then decide (verlenging ≤ 1) && !alEerderVerlengd else decide (verlenging ≤ maximumProeftijd)

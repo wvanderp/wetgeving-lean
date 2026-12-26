@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 1, titel IIB: kennisgeving van gerechtelijke mededelingen (art. 36a–36n)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -142,7 +142,8 @@ def Aanbieding.resultaat : Aanbieding → Betekeningsresultaat
 
 /-- Art. 36e lid 2 onder b: moet na uitreiking aan de autoriteit een afschrift naar het adres? Als de geadresseerde op de dag van
 aanbieding en ten minste vijf dagen daarna op het vermelde adres stond ingeschreven (`ingeschrevenTot`: de laatste dag van die
-inschrijving, `none`: nog steeds). -/
+inschrijving, `none`: nog steeds). Sinds 1 juli 2025 gaat het afschrift alleen daarheen, niet ook naar een adres dat de verdachte zelf opgaf; daarvoor
+geldt art. 36g, maar alleen bij een dagvaarding of oproeping. -/
 @[artikel "36e" 2]
 def art36e_afschriftToezenden (aangeboden ingeschrevenVanaf : Dag) (ingeschrevenTot : Option Dag) : Bool :=
   decide (ingeschrevenVanaf ≤ aangeboden) && ingeschrevenTot.all fun t => decide (aangeboden + 5 ≤ t)
@@ -178,7 +179,7 @@ inductive GeenAfschrift where
   /-- a -/ | zelfdeAdresAlsUitreiking
   /-- b -/ | opgaveIngetrokken
   /-- c: na de opgave zijn inschrijving in de basisregistratie gewijzigd. -/ | nieuweInschrijving
-  /-- d -/ | inPersoonUitgereikt
+  /-- d: "in persoon is betekend". -/ | inPersoonBetekend
   deriving DecidableEq, Repr
 
 /-- Art. 36g: moet een afschrift van de dagvaarding of oproeping naar het laatst opgegeven adres in Nederland? De termijn voor de
@@ -186,6 +187,17 @@ dagvaarding geldt ook voor dit afschrift (lid 4). -/
 @[artikel "36g" 1, artikel "36g" 3, artikel "36g" 4, artikel "36g" 5]
 def art36g_afschrift (opgegeven : List Adresopgave) (uitzondering : Option GeenAfschrift) : Bool :=
   !opgegeven.isEmpty && uitzondering.isNone
+
+/-- Is de dagvaarding al in persoon betekend, dan hoeft er geen afschrift meer (art. 36g lid 3 onder d). Dat kan sinds 1 juli 2025 ook zonder dat iemand haar
+uitreikte: wie haar elektronisch opent, geldt als in persoon betekend (art. 36f lid 2). -/
+@[artikel "36g" 3]
+def art36g_uitzonderingBetekend (r : Betekeningsresultaat) (opAfstand : Bool) : Option GeenAfschrift :=
+  if r == .inPersoon || opAfstand then some .inPersoonBetekend else none
+
+/-- **Wie zijn dagvaarding elektronisch opent, krijgt geen afschrift meer thuis**, ook als hij daarvoor een adres opgaf. -/
+theorem art36g_elektronisch (l : List Adresopgave) (r : Betekeningsresultaat) :
+    art36g_afschrift l (art36g_uitzonderingBetekend r (opAfstandInPersoon false true)) = false := by
+  simp [art36g_afschrift, art36g_uitzonderingBetekend, opAfstandInPersoon]
 
 /-! ## Art. 36h en 36i: vastlegging -/
 

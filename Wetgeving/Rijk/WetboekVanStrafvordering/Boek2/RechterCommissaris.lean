@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Voorarrest
 /-!
 # Wetboek van Strafvordering, Boek 2, titel II en III: de rechter-commissaris (art. 170–209 en 227–241c)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Het verhoor van getuigen (art. 210–226s) staat in `Boek2/Getuigen.lean`, het DNA-onderzoek in `Boek2/DnaOnderzoek.lean`.
 -/

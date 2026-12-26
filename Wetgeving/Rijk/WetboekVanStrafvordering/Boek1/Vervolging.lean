@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 1, titel I: strafvordering in het algemeen (art. 1–20)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 
 Art. 11 bestaat in de officiële tekst nog als nummer, met als enige inhoud "Vervallen". Art. 21–25 staan in
 `Boek1/Raadkamer.lean`.
@@ -51,8 +51,9 @@ structure Zaakligging where
   /-- Het feit is op zee buiten een rechtsgebied begaan, of op een vaartuig dat buitengaats wordt gebracht. -/
   opZee : Bool := false
   landelijkParket : Bool := false
-  /-- Het functioneel parket vervolgt een feit dat bij algemene maatregel van bestuur is aangewezen. -/
-  functioneelParketAangewezen : Bool := false
+  /-- De officier bij het functioneel parket is met de vervolging belast (art. 9 lid 3). Een aparte lijst van feiten voor de vier rechtbanken is er
+  sinds 1 januari 2026 niet meer. -/
+  functioneelParket : Bool := false
   deriving DecidableEq, Repr
 
 /-- De vier rechtbanken voor zaken van het landelijk en functioneel parket en het Europees Openbaar Ministerie. -/
@@ -70,7 +71,7 @@ def Zaakligging.bevoegdOp (z : Zaakligging) (aanZee : Rechtbank → Bool) (r : R
   | .andereVervolging => z.andereVervolging.contains r
   | .territorialeZee => z.opZee && (aanZee r || r == .amsterdam)
   | .landelijkParket => z.landelijkParket && concentratierechtbanken.contains r
-  | .functioneelParket => z.functioneelParketAangewezen && concentratierechtbanken.contains r
+  | .functioneelParket => z.functioneelParket && concentratierechtbanken.contains r
 
 def alleRechtbanken : List Rechtbank :=
   [.amsterdam, .denHaag, .gelderland, .limburg, .middenNederland, .noordHolland, .noordNederland, .oostBrabant, .overijssel,
@@ -174,30 +175,12 @@ begon, wijkt voor een vervolging die in maart bij de rechtbank van de pleegplaat
 example : (art2_lid2_blijftBevoegd [⟨.limburg, .woonOfVerblijfplaats, 10⟩, ⟨.rotterdam, .plaatsFeit, 70⟩]).map (·.rechtbank) =
     some .rotterdam := by decide
 
-/-- Een verdachte bij deelneming (art. 6). -/
-structure Deelnemer where
-  /-- Vervolgd als dader; anders als medeplichtige. -/
-  dader : Bool
-  rechtbank : Rechtbank
-  aangevangen : Dag
-  deriving DecidableEq, Repr
-
-/-- Art. 6 lid 1 en 3: is een rechtbank bevoegd voor één deelnemer, dan ook voor de anderen. Verschillende feiten met zoveel
-verband dat één behandeling gewenst is, gelden als deelneming. -/
-@[artikel "6" 1, artikel "6" 3]
+/-- Art. 6: is een rechtbank bevoegd voor één deelnemer, dan ook voor de anderen. Verschillende feiten met zoveel verband dat één behandeling gewenst
+is, gelden als deelneming (lid 2). Tot 1 januari 2026 bleef bij gelijktijdige vervolging alleen de rechtbank van de daders bevoegd; nu kunnen de zaken
+naast elkaar lopen en kan de rechter ze verenigen (art. 282b, `Boek2/Terechtzitting.lean`). -/
+@[artikel "6" 1, artikel "6" 2]
 def art6_bevoegd (bevoegdVoorEen zelfdeFeit samenhangVergtEenBehandeling : Bool) : Bool :=
   bevoegdVoorEen && (zelfdeFeit || samenhangVergtEenBehandeling)
-
-/-- Art. 6 lid 2: lopen er zaken bij verschillende rechtbanken, dan blijft die van de daders bevoegd; worden zij niet bij
-hetzelfde gerecht vervolgd, dan die waar de vervolging tegen een van hen het eerst begon. -/
-@[artikel "6" 2]
-def art6_lid2_blijftBevoegd (l : List Deelnemer) : Option Rechtbank :=
-  let daders := l.filter (·.dader)
-  (daders.foldl (fun b d => match b with
-    | none => some d
-    | some (e : Deelnemer) => if d.aangevangen < e.aangevangen then some d else some e) none).map (·.rechtbank)
-
-/-! ## Art. 7–10: wie vervolgt -/
 
 /-- Het gerecht dat van een feit kennisneemt (art. 2 Wet op de rechterlijke organisatie). -/
 abbrev Gerecht := WetOpDeRechterlijkeOrganisatie.Gerecht
@@ -215,11 +198,10 @@ inductive Vervolger where
 
 /-- Waardoor een zaak bij een bijzonder parket hoort (art. 9 lid 2–4). -/
 structure Parkettoedeling where
-  /-- Lid 2 en 4: aangewezen bij algemene maatregel van bestuur. -/
+  /-- Lid 2, 3 en 4: aangewezen bij algemene maatregel van bestuur. Tot 1 januari 2026 volgde lid 3 de taken van de bijzondere opsporingsdiensten. -/
   aangewezenLandelijk : Bool := false
+  aangewezenFunctioneel : Bool := false
   aangewezenCVOM : Bool := false
-  /-- Lid 3: de opsporing is taak van een bijzondere opsporingsdienst (art. 3 Wet op de bijzondere opsporingsdiensten). -/
-  bijzondereOpsporingsdienst : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 7 en 9: wie is met de vervolging belast? Het arrondissementsparket is het voor elk feit waarvan de rechtbank in het
@@ -230,8 +212,12 @@ def art9_belast (g : Gerecht) (t : Parkettoedeling) : Vervolger → Bool
   | .advocaatGeneraal => g == .gerechtshof
   | .arrondissementsparket => g == .rechtbank
   | .landelijkParket => g == .rechtbank && t.aangewezenLandelijk
-  | .functioneelParket => g == .rechtbank && t.bijzondereOpsporingsdienst
+  | .functioneelParket => g == .rechtbank && t.aangewezenFunctioneel
   | .parketCVOM => g == .rechtbank && t.aangewezenCVOM
+
+/-- **Zonder algemene maatregel van bestuur vervolgt bij de rechtbank alleen het arrondissementsparket.** Sinds 1 januari 2026 geldt dat ook voor het
+functioneel parket, dat zijn taak tot dan rechtstreeks aan de wet ontleende. -/
+theorem art9_zonderAanwijzing (v : Vervolger) : art9_belast .rechtbank {} v = (v == .arrondissementsparket) := by cases v <;> decide
 
 /-- Art. 8: het College van procureurs-generaal waakt over de vervolging bij rechtbanken en gerechtshoven en geeft de hoofden
 van de parketten bevelen; over de vervolging bij de Hoge Raad gaat het niet. -/

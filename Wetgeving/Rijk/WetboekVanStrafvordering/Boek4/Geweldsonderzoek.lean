@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 /-!
 # Wetboek van Strafvordering, Boek 4, titel IIIa: onderzoek naar gebruik van geweld door ambtenaren (art. 511a–511ac)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -23,10 +23,29 @@ het bevel. -/
 @[artikel "511a" 1, artikel "511a" 2, artikel "511a" 3, artikel "511a" 4, artikel "511ac"]
 def Geweldgebruiker.feitenonderzoek (inFunctie : Bool) (g : Geweldgebruiker) : Bool := inFunctie && g != .ander
 
-/-- **In het feitenonderzoek is de agent geen verdachte**: de bevoegdheden van art. 511aa richten zich niet tegen hem met een uitleverings- of
-verstrekkingsbevel, en hij krijgt geen verdachtenrechten uit deze titel. -/
+/-- Art. 511aa lid 1: de bevoegdheden van de officier, of van de (hulp)officier of opsporingsambtenaar als het artikel die aanwijst. Sinds 1 juli 2025 horen
+camerabeelden (126nda) en gevoelige gegevens (126nf) erbij. -/
+@[artikel "511aa" 1]
+def art511aa_officier : List String :=
+  ["61a", "96", "96a", "96b", "96c", "97", "99", "124", "125", "125i", "126nc", "126nd", "126nda", "126nf", "150", "151"]
+
+/-- Art. 511aa lid 1: de rechter-commissaris kan doorzoeken en brieven en stukken laten uitleveren (art. 104–110) en sinds 1 juli 2025 een deskundige benoemen
+(art. 227), dat laatste ook ambtshalve of op verzoek van de verdachte. -/
+@[artikel "511aa" 1]
+def art511aa_rechterCommissaris (artikel : Nat) (opVordering : Bool) : Bool :=
+  if artikel = 227 then true else opVordering && decide (104 ≤ artikel) && decide (artikel ≤ 110)
+
+/-- **Alleen voor een deskundige heeft de rechter-commissaris de officier niet nodig.** -/
+theorem art511aa_zonderOfficier (a : Nat) : art511aa_rechterCommissaris a false = true ↔ a = 227 := by simp [art511aa_rechterCommissaris]
+
+/-- Art. 511aa lid 2: de bevelen en vorderingen die niet aan de betrokken ambtenaar zelf worden gericht. -/
 @[artikel "511aa" 2]
-def art511aa_bevelAan (betrokkenAmbtenaar : Bool) : Bool := !betrokkenAmbtenaar
+def art511aa_nietAanAmbtenaar : List String := ["96a", "105", "126nc", "126nd", "126nda", "126nf"]
+
+/-- **In het feitenonderzoek hoeft de ambtenaar niet aan zijn eigen onderzoek mee te werken**: elke vordering van gegevens uit lid 1 staat ook in lid 2. Hij
+is dan geen verdachte en krijgt geen verdachtenrechten uit deze titel. -/
+theorem art511aa_geenVorderingAanHem :
+    (art511aa_officier.filter (·.startsWith "126n")).all art511aa_nietAanAmbtenaar.contains = true := by decide +kernel
 
 /-- De inzet van een bevoegdheid in het feitenonderzoek (art. 511aa lid 3). -/
 @[artikel "511aa" 3]

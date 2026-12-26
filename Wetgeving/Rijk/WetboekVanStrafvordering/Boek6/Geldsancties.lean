@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 # Wetboek van Strafvordering, Boek 6: geldelijke en bijkomende straffen
 (art. 6:4:1–6:4:29, 6:5:1–6:5:3 en 6:6:24–6:6:27)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024. Bedragen in hele euro's, waar verhogingen worden berekend in eurocent.
+Bron: BWBR0001903, toestand van 1 juli 2026. Bedragen in hele euro's, waar verhogingen worden berekend in eurocent.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -75,9 +75,11 @@ theorem toerekenen_verschil : (toerekenen false 5000 900 6000 5000).hoofdsom = 0
 /-- Art. 6:4:2 lid 7: het voorschot van de staat aan het slachtoffer. -/
 @[artikel "6:4:2" 7, artikel "6:4:8" 3]
 structure Voorschot where
-  misdrijf : Bool
+  /-- Lid 7: "een strafbaar feit", sinds 1 juli 2024; daarvoor alleen een misdrijf. -/
+  soort : WetboekVanStrafrecht.Feitsoort := .misdrijf
   rechtspersoon : Bool
-  geweldOfZeden : Bool
+  /-- Een geweldsmisdrijf of seksueel misdrijf. -/
+  geweldOfSeksueel : Bool
   /-- Dagen sinds de uitspraak onherroepelijk werd. -/
   dagenOnherroepelijk : Nat
   openstaand : Nat
@@ -85,15 +87,25 @@ structure Voorschot where
   bovengrens : Option Nat := none
   deriving DecidableEq, Repr
 
-/-- Art. 6:4:2 lid 7 en 6:4:8 lid 3: na acht maanden betaalt de staat het restant, zonder bovengrens bij geweld- en zedenmisdrijven. -/
+/-- Art. 6:4:2 lid 7 en 6:4:8 lid 3: na acht maanden betaalt de staat het restant, zonder bovengrens bij geweldsmisdrijven en seksuele misdrijven. -/
 @[artikel "6:4:2" 7, artikel "6:4:8" 3]
 def Voorschot.uitkering (v : Voorschot) : Nat :=
-  if v.misdrijf && !v.rechtspersoon && decide (maand 8 ≤ v.dagenOnherroepelijk) then
-    if v.geweldOfZeden then v.openstaand else min v.openstaand (v.bovengrens.getD v.openstaand)
+  if !v.rechtspersoon && decide (maand 8 ≤ v.dagenOnherroepelijk) then
+    if v.geweldOfSeksueel then v.openstaand else min v.openstaand (v.bovengrens.getD v.openstaand)
   else 0
 
-/-- **Het slachtoffer van een overtreding krijgt nooit een voorschot**, ook niet na een dodelijk verkeersongeval dat als overtreding is bestraft. -/
-theorem Voorschot.overtreding (v : Voorschot) (h : v.misdrijf = false) : v.uitkering = 0 := by simp [Voorschot.uitkering, h]
+/-- **Ook het slachtoffer van een overtreding krijgt sinds 1 juli 2024 het hele bedrag voorgeschoten**, bijvoorbeeld na een verkeersongeval dat als
+overtreding is bestraft, zolang er geen bovengrens is gesteld. -/
+theorem Voorschot.ookBijOvertreding (v : Voorschot) (p : v.rechtspersoon = false) (d : maand 8 ≤ v.dagenOnherroepelijk)
+    (b : v.bovengrens = none) :
+    v.uitkering = v.openstaand := by
+  simp [Voorschot.uitkering, p, d, b]
+
+/-- Met een bovengrens van € 5.000 krijgt het slachtoffer van een overtreding daarvan niet meer, dat van een geweldsmisdrijf wel. -/
+example :
+    let v : Voorschot := { soort := .overtreding, rechtspersoon := false, geweldOfSeksueel := false, dagenOnherroepelijk := 240,
+                           openstaand := 900000, bovengrens := some 500000 }
+    v.uitkering = 500000 ∧ { v with soort := .misdrijf, geweldOfSeksueel := true }.uitkering = 900000 := by decide
 
 /-! ## Verhaal (art. 6:4:3–6:4:6) -/
 
