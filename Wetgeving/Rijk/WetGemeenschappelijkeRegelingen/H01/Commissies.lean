@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.Gemeentewet.H05.Commissies
 import Wetgeving.Rijk.Gemeentewet.H06.Vergoedingen
+import Wetgeving.Rijk.Waterschapswet.H04.Vergadering
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bevoegdheden
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vergadering
 
@@ -76,16 +77,22 @@ theorem instelling_voorAnder : let x (d : Bestuur) (v : Bool) : Instelling := { 
     (Commissie.adviesAnder .algemeen true).goedIngesteld (x .algemeen true) = false ∧ (Commissie.adviesAnder .dagelijks false).goedIngesteld (x .dagelijks false) = true ∧
     (Commissie.adviesAnder .dagelijks false).goedIngesteld (x .voorzitter false) = false := by decide
 
-/-- Art. 24 lid 1, 24a lid 5 en 25 lid 1 met art. 22 Gemeentewet: wie in de commissie aan de beraadslaging deelneemt, is beschermd als in de raad. Voor de commissies van art. 24 lid 2 en 3 staat dat er niet. -/
-@[artikel "24" 1, artikel "24a" 5, artikel "25" 1]
-def Commissie.onschendbaar (c : Commissie) (neemtDeel : Bool) (a : Gemeentewet.Aanspraak) : Bool :=
+/-- Art. 24 lid 1, 24a lid 5 en 25 lid 1: wie in de commissie aan de beraadslaging deelneemt, is beschermd als in de raad (art. 22 Gemeentewet of Provinciewet). Bij een regeling van alleen waterschappen geldt art. 39 Waterschapswet (art. 50a lid 1 onder e en
+f), dat niet tegen getuigen beschermt. Doen er ook gemeenten of provincies mee, dan blijft art. 22 daarnaast gelden. Voor de commissies van art. 24 lid 2 en 3 staat er niets. -/
+@[artikel "24" 1, artikel "24a" 5, artikel "25" 1, artikel "50a" 1, artikel "62", artikel "74" 1, artikel "84" 1]
+def Commissie.onschendbaar (c : Commissie) (h : Hoofdstuk) (neemtDeel : Bool) (a : Gemeentewet.Aanspraak) : Bool :=
   match c with
   | .adviesAnder _ _ => false
-  | _ => Gemeentewet.onschendbaar neemtDeel .raad a
+  | _ => if h == .waterschappen then Waterschapswet.onschendbaar neemtDeel .raad a else Gemeentewet.onschendbaar neemtDeel .raad a
 
 /-- **In een commissie voor het dagelijks bestuur of de voorzitter spreekt men zonder bescherming.** In de andere commissies kan niemand worden vervolgd om wat hij daar zegt. -/
-theorem commissie_onschendbaar (b : Bestuur) (v : Bool) (a : Gemeentewet.Aanspraak) : (Commissie.adviesAnder b v).onschendbaar true a = false ∧ Commissie.adviesAlgemeenBestuur.onschendbaar true a = true ∧
-    Commissie.gemeenschappelijkeAdviescommissie.onschendbaar true a = true ∧ Commissie.bestuurscommissie.onschendbaar true a = true ∧ Commissie.bestuurscommissie.onschendbaar false a = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
+theorem commissie_onschendbaar (b : Bestuur) (v : Bool) (h : Hoofdstuk) (hh : h ≠ .waterschappen) (a : Gemeentewet.Aanspraak) : (Commissie.adviesAnder b v).onschendbaar h true a = false ∧ Commissie.adviesAlgemeenBestuur.onschendbaar h true a = true ∧
+    Commissie.gemeenschappelijkeAdviescommissie.onschendbaar h true a = true ∧ Commissie.bestuurscommissie.onschendbaar h true a = true ∧ Commissie.bestuurscommissie.onschendbaar h false a = false := by
+  cases h <;> first | exact absurd rfl hh | (cases a <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩)
+
+/-- **Doen er alleen waterschappen mee, dan kan de rechter een commissielid dwingen te getuigen over het beraad.** Tegen vervolging en schadeclaims is hij wel beschermd. -/
+theorem commissie_onschendbaar_waterschappen (a : Gemeentewet.Aanspraak) : Commissie.adviesAlgemeenBestuur.onschendbaar .waterschappen true a = (a != .getuigenis) ∧ Commissie.gemeenschappelijkeAdviescommissie.onschendbaar .waterschappen true a = (a != .getuigenis) ∧
+    Commissie.gemeenschappelijkeAdviescommissie.onschendbaar .gemeentenWaterschappen true .getuigenis = true := by cases a <;> decide
 
 /-- Art. 24 lid 4: krijgt een lid van een adviescommissie een vergoeding per vergadering? Niet als hij burgemeester, wethouder of raadslid is. Doet er een provincie mee, dan gelden art. 93–96 Provinciewet in plaats van
 art. 96–99 Gemeentewet (art. 41, 52, 74 en 84 lid 1 onder h). Welke gemeenteklasse geldt, staat vast: 50.001 tot en met

@@ -20,6 +20,7 @@ import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Gemeentewet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Grondwet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Provinciewet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Rechtsbescherming
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Waterschapswet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Scenarios.RecreatieschapVoornePutten
 
 /-! # Wet gemeenschappelijke regelingen -/

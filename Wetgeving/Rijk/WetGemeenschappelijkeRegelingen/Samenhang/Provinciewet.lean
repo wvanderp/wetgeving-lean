@@ -32,6 +32,7 @@ theorem elektronisch_provincie (v : Provinciewet.DigitaleVergadering) : magElekt
 theorem adviescommissie_statenlid : vergoedingAdviescommissieRaden true = [.vergaderingEnReis] ∧ Provinciewet.recht false (.commissielid true) = [] ∧ Provinciewet.vergoedingsverordeningNaar "94" = some .onzeMinister := by decide
 
 /-- Wie in een commissie voor het algemeen bestuur spreekt, is ook volgens art. 22 Provinciewet beschermd: de twee wetten geven dezelfde bescherming. -/
-theorem commissie_onschendbaar_provincie (n : Bool) (a : Gemeentewet.Aanspraak) : Commissie.adviesAlgemeenBestuur.onschendbaar n a = Provinciewet.onschendbaar n .raad a := by cases n <;> cases a <;> rfl
+theorem commissie_onschendbaar_provincie (h : Hoofdstuk) (hp : h.metProvincie = true) (n : Bool) (a : Gemeentewet.Aanspraak) : Commissie.adviesAlgemeenBestuur.onschendbaar h n a = Provinciewet.onschendbaar n .raad a := by
+  cases h <;> first | exact absurd hp (by decide) | (cases n <;> cases a <;> rfl)
 
 end Wetgeving.WetGemeenschappelijkeRegelingen

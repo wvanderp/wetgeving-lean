@@ -1,0 +1,40 @@
+# Bevindingen: Waterschapswet
+
+Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel naast zijn tegenhanger in de Gemeentewet en de Provinciewet te leggen. Tussen haakjes staat waar het in Lean is vastgelegd.
+
+## Verwijzingen die niet kloppen
+
+- **Het verkeerde stembureau.** Bij een nieuw waterschap ligt de bevoegdheid van "artikel E 13, eerste en derde lid, van de Kieswet" bij het aangewezen waterschap (art. 28 lid 2). Sinds 1 januari 2026 (Stb. 2025, 271) gaat art. E 13 over het
+  nationaal briefstembureau voor de Tweede Kamer, dat Den Haag benoemt. Bedoeld is art. E 18 (`art28_lid2_verkeerdBureau`).
+- **Vrijwillige hulpverleners.** Een rekenkamerlid mag vrijwilliger zijn, in afwijking van art. 51af lid 1 onder p. Dat is de ambtenaar met toezicht; de ambtenaar van het waterschap staat onder o (`afwijking_verkeerdeLetter`). De Provinciewet heeft
+  dezelfde soort fout.
+- **Reglement van de rekenkamer.** Het moet worden bekendgemaakt zoals art. 73 lid 2 zegt (art. 51ai lid 2). Dat artikel was al vervallen toen de plicht op 1 januari 2024 inging (`art51ai_vervallenArtikel`).
+- **Rekenkamer met een gemeente of provincie.** Art. 51al past daarop art. 51 en 52 Wet gemeenschappelijke regelingen toe. Die gaan over regelingen zonder waterschap; bedoeld zijn art. 61, 73 en 83 (`art51al_verkeerdHoofdstuk`). Ook zondert het
+  artikel art. 30 van die wet uit, over gemeenten, en niet art. 50b, over waterschappen (`art51al_naastGemeentewet`).
+- **Opgave van neveninkomsten.** Art. 44 lid 7 vraagt gegevens over de inkomsten "bedoeld in het zesde lid": die van wie in deeltijd werkt, bij wie juist niets wordt verrekend. Bedoeld is lid 5 (`art44_lid7_verwijzing`).
+- **Overgangsrecht voor zittende bestuurders.** Art. 173 noemt art. 44a lid 4 en 5. Die staan sinds 2020 in art. 44k; art. 44a heeft nu twee leden (`art173_ledenBestaanNiet`).
+- **Vanaf 1 januari 2027: geheimen uit een besloten vergadering.** De Wet digitaal vergaderen decentrale overheden vernummert art. 35 lid 2 tot en met 5. Art. 55c lid 1 en de bijlage bij de Wet open overheid blijven lid 4 (en 5) noemen, waar de
+  geheimhouding dan in lid 5 en het verslag in lid 6 staat (`art35_vernummering`).
+- **Overgenomen woorden.** Art. 51k lid 1 spreekt van "andere gemeenten", alsof het waterschap er zelf een is; art. 51ac lid 3 van "hoofdstuk VIOA".
+
+## Bepalingen die niet doen wat zij lijken te doen
+
+- **Een bewijs zonder eis.** Wie geen EU-burger is en een geborgde zetel krijgt, moet laten zien dat hij rechtmatig verblijft (art. 18 lid 4). Geen artikel maakt dat een vereiste: art. 31 vraagt alleen ingezetenschap en leeftijd
+  (`art31_ruimerDanKiesrecht`). Van een gekozene vraagt de Kieswet die gegevens niet apart (`art18_stukken_verschil`).
+- **De Friese eed.** De Nederlandse tekst van art. 34 gaat over gekozen óf benoemd worden, de Friese alleen over benoemd worden. De meeste leden zijn gekozen (`art34_friesGekozen`).
+- **Rekenkamerlid en bestuurslid.** Art. 51af verbiedt een rekenkamerlid om bestuurder te zijn, maar art. 31 en 47 verbieden het omgekeerde niet (`rekenkamer_eenrichting`).
+- **Weigering van een geborgde zetel.** Bij niet-toelating, overlijden en ontslag moet de organisatie een ander benoemen. Slaat de benoemde de zetel af, dan staat dat er niet (`weigering_zonderVervolg`).
+- **Aftreden "a en b".** Het dagelijks bestuur treedt na de verkiezing af als de helft van het nieuwe is benoemd "en" binnen drie maanden (art. 41 lid 4). Letterlijk moet beide gelden; gelezen is wat het eerst komt (`art41_lid4_aftreden`).
+- **Afronden bij een fusie.** Zetels worden "naar rato" over de oude waterschappen verdeeld (art. 29 lid 2), zonder regel voor de restzetels (`art29_perWaterschap`).
+- **Vanaf 2027: digitaal achter gesloten deuren.** Anders dan bij raad en provinciale staten zijn de regels over gesloten deuren bij een digitale vergadering niet uitgezet (`digitaalBesloten_kan`). Een rekenkamerlid kan er zijn eed afleggen, en de eed
+  van de voorzitter is uitgezonderd terwijl die nooit in een vergadering wordt afgelegd (`art37_onderwerpen`).
+
+## Verschillen met Gemeentewet en Provinciewet die opvallen
+
+- **Een waterschapsbestuurder moet getuigen over het debat.** Art. 22 van beide andere wetten beschermt ook tegen het getuigenis van art. 165 Rv; art. 39 niet (`art39_welGetuigen`).
+- **De rekenkamer krijgt geen geheimen.** In art. 55c ontbreekt zij als ontvanger, terwijl art. 97b haar recht op alle inlichtingen geeft (`rekenkamer_geenGeheimen`).
+- **Staken de stemmen, dan is er geen besluit.** Er is geen uitstel, herstemming, loting of doorslaggevende stem (`beslissing_grenzen`, `dagelijksBestuur_geenDoorslag`). Het reglement kan dat regelen. Het aantal leden kan even zijn.
+- **Statenlid en waterschapsbestuurder.** De Waterschapswet verbiedt het, de Provinciewet niet (`statenlid_eenWet`).
+- **Lekken in een commissie.** Alleen een lid van het algemeen bestuur kan van geheime informatie worden uitgesloten, een commissielid van buiten niet (`art55d_lid5_grenzen`).
+- **Een andere voorzitter dan aanbevolen.** De minister hoeft het algemeen bestuur dan alleen te horen; bij een burgemeester zijn zwaarwegende gronden nodig (`voordracht_andereKandidaat`).
+- **Een even aantal of 22 leden maakt uit.** Tot en met 22 leden gaan de restzetels naar de grootste overschotten, daarboven naar de grootste gemiddelden (`verkiezing_stelsel`).
