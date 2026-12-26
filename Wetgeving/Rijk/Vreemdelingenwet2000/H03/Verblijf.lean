@@ -3,12 +3,15 @@ import Wetgeving.Europa.Procedureverordening.H05.Beroep
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Overgangsrecht2026
 
 /-!
-# Vreemdelingenwet 2000, art. 1, 8, 9 en 12: vreemdeling, rechtmatig verblijf en document
+# Vreemdelingenwet 2000, art. 1, 8, 9, 12, 66a lid 6 en 7 en 67 lid 3: vreemdeling, rechtmatig verblijf en document
 
 Bron: BWBR0011823, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0011823/2026-12-17>
 
 Art. 1, 8 en 9 zijn op 12 juni 2026 gewijzigd (Stb. 2026, 127), art. 12 op 1 juli 2025 (Stb. 2025, 124). Of een asielzoeker de beslissing hier mag
 afwachten, volgt nu uit art. 10 en 68 van de Procedureverordening.
+
+Art. 8 zegt niet alles. Een inreisverbod of een ongewenstverklaring neemt het rechtmatig verblijf weg (art. 66a lid 6 en 7, art. 67 lid 3), op een paar
+uitzonderingen na. `gronden` geeft de gronden van art. 8 zelf; `art8_gronden` geeft wat er na zo'n verbod van overblijft.
 
 De APV vraagt in 2:28a lid 2 b, 3:6 lid 2 h en lid 3 om de verblijfstitel "indien van toepassing",
 en in 2:28b lid 2 c, 3:7 lid 1 g en 3:14 lid 1 b of iemand in strijd met de wet verblijft of werkt.
@@ -114,15 +117,18 @@ def Vergunning.bestaanbaar (v : Vergunning) : Bool := v.soort != .asielOnbepaald
 Vreemdelingenbesluit 2000) of door een rechterlijke beslissing. -/
 @[artikel "8"]
 inductive Procedure where
-  /-- f 1°: aanvraag van een vergunning van art. 14. Ook een asielaanvraag van vóór 12 juni 2026: daarop blijft het oude onderdeel f van
-  toepassing (`stb2026_127_artIX_lid6_oudRecht`). -/
+  /-- f 1°: aanvraag van een vergunning van art. 14. -/
   | eersteAanvraag (achterwege : Bool)
+  /-- f (oud): een asielaanvraag van vóór 12 juni 2026; daarop blijft het oude onderdeel f van toepassing (`stb2026_127_artIX_lid6_oudRecht`).
+  `eerste`: het is zijn eerste asielaanvraag. -/
+  | oudeAsielaanvraag (achterwege eerste : Bool)
   /-- f 2°: aanvraag van een vergunning van art. 28. -/
   | asielaanvraag (situatie : Procedureverordening.Verzoekersituatie)
   /-- g: aanvraag om een vergunning van art. 20 of 45a, of om verlenging of wijziging van een vergunning van art. 14. -/
   | verlengingOfOnbepaald (achterwege : Bool)
-  /-- h 1°: bezwaar of beroep dat niet over een asielaanvraag gaat. -/
-  | rechtsmiddel (achterwege : Bool)
+  /-- h 1°: bezwaar of beroep dat niet over een asielaanvraag gaat, of (oud) wel over een van vóór 12 juni 2026. `doorRechter`: de uitzetting blijft achterwege door een rechterlijke
+  beslissing, en niet alleen door de wet. -/
+  | rechtsmiddel (achterwege : Bool) (doorRechter : Bool := false)
   /-- h 2°: beroep over asiel. `beroepOpen`: de beroepstermijn loopt nog of er is op tijd beroep ingesteld. `toegestaan`: de rechter laat hem
   blijven. -/
   | asielrechtsmiddel (besluit : Procedureverordening.Beslissing) (nietBegeleideMinderjarige beroepOpen toegestaan : Bool)
@@ -132,9 +138,36 @@ inductive Procedure where
 4 tijdens het beroep. De wet noemt lid 3 en lid 4 van art. 10 allebei; Nederland gebruikt dus elke uitzondering. -/
 @[artikel "8"]
 def Procedure.magAfwachten : Procedure → Bool
-  | .eersteAanvraag a | .verlengingOfOnbepaald a | .rechtsmiddel a => a
+  | .eersteAanvraag a | .oudeAsielaanvraag a _ | .verlengingOfOnbepaald a => a
+  | .rechtsmiddel a r => a || r
   | .asielaanvraag s => Procedureverordening.art10_magBlijven true s
   | .asielrechtsmiddel b m o t => Procedureverordening.art68_magBlijven b m o t
+
+/-- Een lopende asielaanvraag, van vóór of na 12 juni 2026. -/
+def Procedure.isAsielaanvraag : Procedure → Bool
+  | .oudeAsielaanvraag .. | .asielaanvraag _ => true
+  | _ => false
+
+/-- Een lopende *eerste* asielaanvraag. -/
+def Procedure.isEersteAsielaanvraag : Procedure → Bool
+  | .oudeAsielaanvraag _ eerste => eerste
+  | .asielaanvraag s => s.volgendVerzoek == .geen
+  | _ => false
+
+/-- Een rechter heeft bepaald dat de vreemdeling de beslissing op zijn bezwaar of beroep hier mag afwachten. -/
+def Procedure.doorRechterToegestaan : Procedure → Bool
+  | .rechtsmiddel _ doorRechter => doorRechter
+  | .asielrechtsmiddel _ _ _ toegestaan => toegestaan
+  | _ => false
+
+/-- Art. 66a: het inreisverbod dat tegen iemand geldt. -/
+@[artikel "66a" 6, artikel "66a" 7]
+inductive Inreisverbod where
+  /-- Lid 6; ook wie alleen is gesignaleerd ter fine van weigering van de toegang. -/
+  | gewoon
+  /-- Lid 7: na een veroordeling voor een misdrijf waarop drie jaar of meer staat, bij gevaar of ernstige bedreiging, of wegens internationale betrekkingen. -/
+  | zwaar
+  deriving DecidableEq, Repr
 
 /-- Art. 12 lid 2: de termijn is ten hoogste 360 dagen. Tot 1 juli 2025 was dat 180. -/
 @[artikel "12" 2]
@@ -184,6 +217,10 @@ structure Verblijf where
   associatiebesluit : Bool := false
   /-- m: wacht op overdracht volgens de Asiel- en migratiebeheerverordening (vroeger: Dublin). -/
   wachtOpDublinoverdracht : Bool := false
+  /-- Art. 66a: het inreisverbod dat nu geldt. -/
+  inreisverbod : Option Inreisverbod := none
+  /-- Art. 67: hij is ongewenst verklaard. -/
+  ongewenstVerklaard : Bool := false
   deriving DecidableEq, Repr
 
 /-- De gronden van art. 8, a–m. -/
@@ -200,9 +237,9 @@ def Vergunningsoort.grond : Vergunningsoort → Grond
   | .euLangdurigIngezetene bescherming => if bescherming then .d else .b
 
 def Procedure.grond : Procedure → Grond
-  | .eersteAanvraag _ | .asielaanvraag _ => .f
+  | .eersteAanvraag _ | .oudeAsielaanvraag .. | .asielaanvraag _ => .f
   | .verlengingOfOnbepaald _ => .g
-  | .rechtsmiddel _ | .asielrechtsmiddel .. => .h
+  | .rechtsmiddel .. | .asielrechtsmiddel .. => .h
 
 /-- Art. 8 e: gemeenschapsonderdaan met verblijf op grond van het Unierecht. -/
 @[artikel "8"]
@@ -211,9 +248,9 @@ def Verblijf.alsGemeenschapsonderdaan (v : Verblijf) : Bool :=
   | .gemeenschapsonderdaan _ => v.verblijfsrechtUnie
   | _ => false
 
-/-- Alle gronden van art. 8 waarop de vreemdeling op dag `dag` rechtmatig verblijft. -/
+/-- De gronden van art. 8 die op dag `dag` voor de vreemdeling opgaan, zonder te letten op een inreisverbod of ongewenstverklaring. -/
 @[artikel "8"]
-def art8_gronden (v : Verblijf) (dag : Dag) : List Grond :=
+def Verblijf.gronden (v : Verblijf) (dag : Dag) : List Grond :=
   if !art1_vreemdeling v.status then [] else
   (v.vergunningen.filter fun x => x.bestaanbaar && x.geldtOp dag).map (·.soort.grond) ++
   (if v.alsGemeenschapsonderdaan then [.e] else []) ++
@@ -223,6 +260,39 @@ def art8_gronden (v : Verblijf) (dag : Dag) : List Grond :=
   (if v.bedenktijdMensenhandel then [.k] else []) ++
   (if v.associatiebesluit then [.l] else []) ++
   (if v.wachtOpDublinoverdracht then [.m] else [])
+
+/-- Art. 66a lid 7: bij een zwaar inreisverbod blijft alleen het verblijf tijdens een eerste asielaanvraag over. -/
+@[artikel "66a" 7]
+def art66a_lid7_blijft (v : Verblijf) (r : Grond) : Bool := r == .f && v.procedure.any (·.isEersteAsielaanvraag)
+
+/-- Art. 66a lid 6: bij een gewoon inreisverbod blijven over: a. het verblijf tijdens een eerste asielaanvraag, b. grond j, c. het verblijf dat een
+rechter tijdens bezwaar of beroep heeft toegestaan. -/
+@[artikel "66a" 6]
+def art66a_lid6_blijft (v : Verblijf) (r : Grond) : Bool :=
+  art66a_lid7_blijft v r || r == .j || (r == .h && v.procedure.any (·.doorRechterToegestaan))
+
+/-- Art. 67 lid 3: na een ongewenstverklaring blijft alleen het verblijf tijdens een asielaanvraag over, ook een volgende, zolang hij de behandeling
+in Nederland mag afwachten. Dat laatste zit al in grond f. -/
+@[artikel "67" 3]
+def art67_lid3_blijft (v : Verblijf) (r : Grond) : Bool := r == .f && v.procedure.any (·.isAsielaanvraag)
+
+/-- Een grond van art. 8 blijft over naast het inreisverbod en de ongewenstverklaring. Gelden zij allebei, dan moet hij beide overleven. -/
+def Verblijf.blijftOver (v : Verblijf) (r : Grond) : Bool :=
+  (match v.inreisverbod with
+    | none => true
+    | some .gewoon => art66a_lid6_blijft v r
+    | some .zwaar => art66a_lid7_blijft v r) &&
+  (!v.ongewenstVerklaard || art67_lid3_blijft v r)
+
+/-- Alle gronden waarop de vreemdeling op dag `dag` rechtmatig verblijft: art. 8, "in afwijking" waarvan art. 66a lid 6 en 7 en art. 67 lid 3 gelden. -/
+@[artikel "8", artikel "66a" 6, artikel "66a" 7, artikel "67" 3]
+def art8_gronden (v : Verblijf) (dag : Dag) : List Grond := (v.gronden dag).filter v.blijftOver
+
+/-- Zonder inreisverbod of ongewenstverklaring beslist art. 8 alleen. -/
+theorem art8_gronden_zonderVerbod (v : Verblijf) (dag : Dag) (hi : v.inreisverbod = none) (ho : v.ongewenstVerklaard = false) :
+    art8_gronden v dag = v.gronden dag := by
+  have : v.blijftOver = fun _ => true := by funext r; simp [Verblijf.blijftOver, hi, ho]
+  simp [art8_gronden, this]
 
 /-- Art. 8: de vreemdeling heeft rechtmatig verblijf ("uitsluitend" op deze gronden). -/
 @[artikel "8"]
@@ -304,7 +374,7 @@ verblijf baseert, verblijft dan zelf ook onrechtmatig. -/
 theorem vrijeTermijn_eindigtDoorIllegaleArbeid (t : VrijeTermijn) (d : Dag)
     (h : t.arbeidInStrijdMetWav = true) :
     verblijftInStrijd { status := .andere, vrijeTermijn := some t } d = true := by
-  simp [verblijftInStrijd, art1_vreemdeling, art8_rechtmatigVerblijf, art8_gronden,
+  simp [verblijftInStrijd, art1_vreemdeling, art8_rechtmatigVerblijf, art8_gronden, Verblijf.gronden,
     art12_toegestaan, h, Verblijf.alsGemeenschapsonderdaan]
 
 /-- Een studievergunning die op 1 februari 2024 afliep, geeft op 9 februari geen verblijf meer, tenzij
@@ -338,6 +408,47 @@ theorem asielberoep_verschil (d : Dag) (toegestaan : Bool) :
 theorem asielOnbepaald_overgang (v d : Dag) (h : v ≤ d) :
     art8_gronden { status := .andere, vergunningen := [⟨.asielOnbepaald, v, none⟩] } d = if v < pactdatum.nr then [.d] else [] := by
   by_cases hv : v < pactdatum.nr <;>
-    simp [art8_gronden, art1_vreemdeling, Vergunning.bestaanbaar, Vergunning.geldtOp, Vergunningsoort.grond, Verblijf.alsGemeenschapsonderdaan, h, hv]
+    simp [art8_gronden, Verblijf.gronden, Verblijf.blijftOver, art1_vreemdeling, Vergunning.bestaanbaar, Vergunning.geldtOp, Vergunningsoort.grond, Verblijf.alsGemeenschapsonderdaan, h, hv]
+
+/-! ## Art. 66a en 67: inreisverbod en ongewenstverklaring -/
+
+/-- **Een ongewenst verklaarde vreemdeling verblijft hier alleen rechtmatig als hij op een asielaanvraag wacht.** Geen vergunning, geen verblijfsrecht
+van een Unieburger en geen ziekte helpt hem. -/
+theorem art67_lid3_alleenAsielaanvraag (v : Verblijf) (dag : Dag) (h : v.ongewenstVerklaard = true)
+    (hp : v.procedure.any (·.isAsielaanvraag) = false) : art8_rechtmatigVerblijf v dag = false := by
+  have : v.blijftOver = fun _ => false := by funext r; simp [Verblijf.blijftOver, art67_lid3_blijft, h, hp]
+  simp [art8_rechtmatigVerblijf, art8_gronden, this]
+
+/-- **Een zwaar inreisverbod laat alleen een eerste asielaanvraag over.** -/
+theorem art66a_lid7_alleenEersteAanvraag (v : Verblijf) (dag : Dag) (h : v.inreisverbod = some .zwaar)
+    (hp : v.procedure.any (·.isEersteAsielaanvraag) = false) : art8_rechtmatigVerblijf v dag = false := by
+  have : v.blijftOver = fun _ => false := by funext r; simp [Verblijf.blijftOver, art66a_lid7_blijft, h, hp]
+  simp [art8_rechtmatigVerblijf, art8_gronden, this]
+
+/-- Een zwaar inreisverbod laat nooit meer over dan een gewoon. -/
+theorem art66a_lid7_strenger (v : Verblijf) (r : Grond) (h : art66a_lid7_blijft v r = true) : art66a_lid6_blijft v r = true := by
+  simp [art66a_lid6_blijft, h]
+
+/-- Een zieke die niet kan reizen (grond j) verblijft met een gewoon inreisverbod rechtmatig, met een zwaar of als ongewenst verklaarde niet. -/
+theorem art66a_67_ziek (dag : Dag) :
+    let ziek : Verblijf := { status := .andere, uitzettingsbeletsel := true }
+    art8_gronden { ziek with inreisverbod := some .gewoon } dag = [.j] ∧ art8_gronden { ziek with inreisverbod := some .zwaar } dag = [] ∧
+      art8_gronden { ziek with ongewenstVerklaard := true } dag = [] := ⟨rfl, rfl, rfl⟩
+
+/-- **Een volgende asielaanvraag helpt een ongewenst verklaarde wel, maar niet iemand met een inreisverbod.** Art. 67 lid 3 noemt "een aanvraag", art. 66a lid 6
+en 7 "een eerste aanvraag". Dit volgende verzoek mag hij volgens de Procedureverordening hier afwachten. -/
+theorem art66a_67_volgendeAanvraag (dag : Dag) (i : Inreisverbod) :
+    let v : Verblijf := { status := .andere, procedure := some (.asielaanvraag { volgendVerzoek := .ander }) }
+    art8_gronden { v with ongewenstVerklaard := true } dag = [.f] ∧ art8_gronden { v with inreisverbod := some i } dag = [] := by
+  cases i <;> exact ⟨rfl, rfl⟩
+
+/-- **Bevinding: wie met een inreisverbod in beroep gaat tegen een gewone afwijzing van zijn asielaanvraag, mag blijven van de verordening, maar heeft
+volgens de wet geen rechtmatig verblijf.** Art. 68 lid 2 van de Procedureverordening geeft het recht om te blijven vanzelf. Art. 66a lid 6 onder c maakt
+alleen een uitzondering als een rechter het heeft bepaald. -/
+theorem art66a_lid6_beroepZonderRechter (dag : Dag) (toegestaan : Bool) :
+    let besluit : Procedureverordening.Beslissing := .ongegrond false false
+    Procedureverordening.art68_magBlijven besluit false true toegestaan = true ∧
+      art8_rechtmatigVerblijf { status := .andere, procedure := some (.asielrechtsmiddel besluit false true toegestaan), inreisverbod := some .gewoon } dag
+        = toegestaan := by cases toegestaan <;> exact ⟨rfl, rfl⟩
 
 end Wetgeving.Vreemdelingenwet2000

@@ -359,7 +359,8 @@ theorem art2_9_lid2_c_asiel (vanaf dag : Dag) (h : vanaf ≤ dag) (hv : vanaf < 
     art2_9_lid2_c_verblijf { status := .andere, vergunningen := [⟨.asiel, vanaf, none⟩] } dag = false ∧
     art2_9_lid2_c_verblijf { status := .andere, vergunningen := [⟨.asielOnbepaald, vanaf, none⟩] } dag = true := by
   constructor
-  · simp [art2_9_lid2_c_verblijf, Vreemdelingenwet2000.art8_gronden, Vreemdelingenwet2000.art1_vreemdeling,
+  · simp [art2_9_lid2_c_verblijf, Vreemdelingenwet2000.art8_gronden, Vreemdelingenwet2000.Verblijf.gronden,
+      Vreemdelingenwet2000.Verblijf.blijftOver, Vreemdelingenwet2000.art1_vreemdeling,
       Vreemdelingenwet2000.Vergunning.bestaanbaar, Vreemdelingenwet2000.Vergunning.geldtOp, Vreemdelingenwet2000.Vergunningsoort.grond,
       Vreemdelingenwet2000.Verblijf.alsGemeenschapsonderdaan, h]
   · unfold art2_9_lid2_c_verblijf

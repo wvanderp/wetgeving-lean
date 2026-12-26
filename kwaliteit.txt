@@ -91,7 +91,7 @@ RegelingOptischeEnGeluidssignalen2009 6 1 0
 RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
 RegelingVoertuigen 1 0 0
 RegelingWapensEnMunitie 9 0 0
-RijkswetNederlanderschap 121 33 0
+RijkswetNederlanderschap 121 32 0
 Scheepvaartverkeerswet 14 3 0
 TelecommunicatieverordeningNissewaard 5 0 0
 Telecommunicatiewet 14 0 0
@@ -107,7 +107,7 @@ VerordeningNautischBeheerZuidHolland2022 3 1 0
 VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0
 Vreemdelingenbesluit2000 32 0 0
-Vreemdelingenwet2000 84 0 0
+Vreemdelingenwet2000 89 0 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 15 2 0
@@ -143,7 +143,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 98 0 0
-WetboekVanStrafrecht 1687 337 0
+WetboekVanStrafrecht 1687 336 0
 WetboekVanStrafvordering 1616 786 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

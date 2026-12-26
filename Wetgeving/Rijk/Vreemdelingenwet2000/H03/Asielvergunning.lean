@@ -41,13 +41,9 @@ def Asielgrond.eigenBescherming : Asielgrond → Bool
   | .vluchteling | .subsidiair | .overgenomen => true
   | .gezinslid | .nareisVluchteling | .nareisSubsidiair => false
 
-/-- Een lopende asielaanvraag in de zin van art. 28, ook een van vóór 12 juni 2026 die onder `eersteAanvraag` valt; dat laatste zegt `oudeAsielaanvraag`. -/
+/-- Een lopende asielaanvraag in de zin van art. 28, ook een van vóór 12 juni 2026. -/
 @[artikel "28" 1]
-def art28_aanvraagLoopt (v : Verblijf) (oudeAsielaanvraag : Bool := false) : Bool :=
-  match v.procedure with
-  | some (.asielaanvraag _) => true
-  | some (.eersteAanvraag _) => oudeAsielaanvraag
-  | _ => false
+def art28_aanvraagLoopt (v : Verblijf) : Bool := v.procedure.any (·.isAsielaanvraag)
 
 /-! ## Nareis -/
 
@@ -161,7 +157,7 @@ theorem art9_lid9_titelVerlopen (bekendmaking op : Dag) (n : Nat) (_ : art9_lid3
     let v : Verblijf := { status := .andere, vergunningen := [asielvergunning bekendmaking] }
     art8_gronden v op = [.c] ∧ art9_document v op false = true := by
   have : art8_gronden { status := .andere, vergunningen := [asielvergunning bekendmaking] } op = [.c] := by
-    simp [art8_gronden, art1_vreemdeling, asielvergunning, Vergunning.bestaanbaar, Vergunning.geldtOp, Vergunningsoort.grond,
+    simp [art8_gronden, Verblijf.gronden, Verblijf.blijftOver, art1_vreemdeling, asielvergunning, Vergunning.bestaanbaar, Vergunning.geldtOp, Vergunningsoort.grond,
       Verblijf.alsGemeenschapsonderdaan, h]
   exact ⟨this, by simp [art9_document, this, art9_documentVoor]⟩
 

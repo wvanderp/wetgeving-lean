@@ -10,6 +10,10 @@ Bij de toestand van 17 december 2026.
 - **De beroepstermijn is te lang als een versnelde zaak gewoon ongegrond is** (`art69_versneldOngegrond_teLang`). Art. 69 lid 2 onder b geeft twee weken bij afwijzing op grond van art. 31. Doet zich een geval van
   art. 42 van de verordening voor, dan staat die hooguit tien dagen toe. Alleen als de minister kiest voor *kennelijk* ongegrond (art. 30b), geldt een week.
 
+- **Wie met een inreisverbod in beroep gaat tegen een gewone afwijzing van zijn asielaanvraag, mag blijven maar verblijft niet rechtmatig** (`art66a_lid6_beroepZonderRechter`). Art. 68 lid 2 van de verordening geeft het recht
+  om te blijven vanzelf. Art. 66a lid 6 onder c maakt alleen een uitzondering als een rechter het heeft bepaald. Daardoor kan iemand hier mogen blijven zonder de rechten die bij rechtmatig verblijf horen.
+- **Een volgende asielaanvraag helpt wie ongewenst is verklaard, maar niet wie een inreisverbod heeft** (`art66a_67_volgendeAanvraag`). Art. 67 lid 3 spreekt van "een aanvraag", art. 66a lid 6 en 7 van "een eerste aanvraag".
+
 ## Verwijzingen en opdrachten
 
 - **Art. 9 lid 8 onder a slaat het document voor duurzaam verblijf over** (`art9_lid8_duurzaamVerblijfOntbreekt`). Tot 12 juni 2026 kon de minister modellen vaststellen voor lid 1 tot en met 3. Lid 2 werd lid 5, maar de
@@ -23,6 +27,7 @@ Bij de toestand van 17 december 2026.
 
 ## Gevolgen
 
+- **Wie tijdens een eerste asielaanvraag rechtmatig verblijft, kan toch strafbaar zijn** op grond van art. 197 Sr als hij ongewenst is verklaard (`misdrijfArt197_ondanksVerblijf`). Dat artikel kent geen uitzondering.
 - **Het gezin van een subsidiair beschermde kan twee jaar worden geweigerd, dat van een vluchteling niet** (`nareis_verschil`). Ook een kind zonder begeleiding moet die twee jaar wachten (art. 29d lid 3 noemt onder a niet).
 - **De rechtbank die te laat is, laat een asielzoeker vrij, maar iemand die op uitzetting wacht niet** (art. 94 lid 5, `art94_teLaat`).
 - **Een oude aanvraag houdt de oude beslistermijn, maar verliest de voornemenprocedure** (`stb2026_127_voornemenApart`).

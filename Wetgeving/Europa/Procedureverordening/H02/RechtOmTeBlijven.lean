@@ -22,8 +22,10 @@ inductive Bestemming where
 /-- Art. 56: wanneer bij een volgend verzoek een uitzondering kan. -/
 @[artikel "56"]
 inductive VolgendVerzoek where
-  /-- Geen volgend verzoek, of een waarvoor art. 56 niets regelt. -/
+  /-- Dit is het eerste verzoek. -/
   | geen
+  /-- Een volgend verzoek waarvoor art. 56 niets regelt. -/
+  | ander
   /-- a: een eerste volgend verzoek. `louterVertraging`: alleen om vertrek te vertragen of verhinderen. `nietVerderBehandeld`: niet-ontvankelijk
   volgens art. 55 lid 7. -/
   | eerste (louterVertraging nietVerderBehandeld : Bool)
@@ -50,7 +52,7 @@ structure Verzoekersituatie where
 @[artikel "56"]
 def art56_uitzondering (v : VolgendVerzoek) (refoulement : Bool) : Bool :=
   !refoulement && match v with
-    | .geen => false
+    | .geen | .ander => false
     | .eerste louterVertraging nietVerderBehandeld => louterVertraging && nietVerderBehandeld
     | .naDefinitieveAfwijzing => true
 

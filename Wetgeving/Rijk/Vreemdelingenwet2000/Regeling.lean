@@ -17,6 +17,7 @@ import Wetgeving.Rijk.Vreemdelingenwet2000.H08.Biometrie
 import Wetgeving.Rijk.Vreemdelingenwet2000.H08.Strafbepaling
 import Wetgeving.Rijk.Vreemdelingenwet2000.Samenhang.Grondwet
 import Wetgeving.Rijk.Vreemdelingenwet2000.Samenhang.Procedurerecht
+import Wetgeving.Rijk.Vreemdelingenwet2000.Samenhang.Strafrecht
 
 /-! # Vreemdelingenwet 2000 -/
 

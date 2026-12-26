@@ -20,6 +20,8 @@ geldig was, heeft geen einddatum meer (`stb2026_127_artIX_lid8_blijft`).
 
 - Art. 1 (vreemdeling, gemeenschapsonderdaan), 8 (rechtmatig verblijf, a–m), 9 (document) en 12 (vrije termijn) in `H03/Verblijf.lean`, art. 108 (strafbare feiten) in
   `H08/Strafbepaling.lean`. Of een vergunning terecht is verleend of geweigerd, wordt niet beoordeeld.
+- Wat een inreisverbod (art. 66a lid 6 en 7) of ongewenstverklaring (art. 67 lid 3) van het rechtmatig verblijf overlaat, in `H03/Verblijf.lean`. Wanneer blijven dan een misdrijf of een overtreding is, staat in
+  `Samenhang/Strafrecht.lean`. Of de minister het verbod mocht geven (art. 66a lid 1, 2 en 8, art. 67 lid 1), is niet uitgewerkt.
 - De asielvergunning (art. 28, 29–29d, 32 lid 3, 44 lid 2 en 9 lid 3, 4 en 9) met de nareis in `H03/Asielvergunning.lean`.
 - De beslistermijn in `H03/Beslistermijn.lean` (art. 43), `H03/BeslistermijnTot2026.lean` (art. 42 en 43 oud) en `H03/Overgangsrecht2026.lean` (art. IX). De vergelijking met het
   Europese recht staat in `Samenhang/Procedurerecht.lean`.
@@ -40,6 +42,9 @@ geldig was, heeft geen einddatum meer (`stb2026_127_artIX_lid8_blijft`).
 - Art. IX lid 4 van Stb. 2026, 127 is gelezen als blijvend: voor art. 6 lid 1, 2 en 6 en art. 59 gelden de oude termijnen van art. 94 ook bij maatregelen van na 12 juni 2026. Lid 3 noemt wel een
   datum, lid 4 niet, en lid 4 wijkt van lid 3 af. De andere lezing is dat ook lid 4 alleen over oude maatregelen gaat.
 - `asielvergunning` heeft als einde alleen een intrekking (art. 9 lid 9).
+- **Inreisverbod en ongewenstverklaring.** Onder een uitzondering van art. 66a lid 6 of 7 of art. 67 lid 3 blijft alleen de grond over waar die uitzondering bij hoort: f bij een asielaanvraag, h bij een
+  beslissing van de rechter. De tekst zegt "het rechtmatig verblijf van de vreemdeling die …", en kan ook zo worden gelezen dat dan elke grond van art. 8 weer geldt. Gelden een inreisverbod en een
+  ongewenstverklaring allebei, dan moet een grond beide overleven.
 - Een gebiedstoewijzing zonder schriftelijk bericht bindt niet (`Gebiedstoewijzing.bindt`).
 
 ## Niet uitgewerkt
@@ -47,7 +52,6 @@ geldig was, heeft geen einddatum meer (`stb2026_127_artIX_lid8_blijft`).
 - De regels van vóór 12 juni 2026 over beroep, schorsing en uitspraaktermijn, die voor oude aanvragen blijven gelden. Alleen de beslistermijn en het verblijf tijdens de procedure staan erin.
 - Art. 42 (oud) lid 2, 3 en 7 en art. 43 (oud) lid 2. De uitleg dat een besluitmoratorium de termijn alleen opschort, komt van de rechter en staat bij
   [ABRvS 9 september 2026](../../../Rechtspraak/RaadVanState/MoratoriumSyrieRvS2026/README.md).
-- Een inreisverbod of ongewenstverklaring neemt rechtmatig verblijf weg (art. 66a lid 6 en 7 en 67 lid 3). `art8_gronden` houdt daar geen rekening mee.
 - Invoer: wie vluchteling is of subsidiair beschermd ([Kwalificatieverordening](../../Europa/Kwalificatieverordening/README.md)), verblijfsrecht op grond van het Unierecht (art. 8 e),
   uitzettingsbeletsel (art. 64), Associatiebesluit 1/80 en overdracht aan een andere lidstaat.
 - De Wet terugkeer en vreemdelingenbewaring (Stb. 2026, 314). Deze wet verwijst er niet naar. Van die nieuwe wet gelden op 26 december 2026 alleen art. 99, 108 en 109; de regels over de uitvoering van

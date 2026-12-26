@@ -35,7 +35,8 @@ def art3_1_lid2_3_achterwege (u : Asieluitzonderingen) (verdragsschendingBijUitz
 /-- De procedure van een asielzoeker in de zin van art. 8 onder f van de wet, naar de dag van zijn aanvraag. -/
 def asielprocedure (ingediend : Dag) (oud : Asieluitzonderingen) (verdragsschending : Bool)
     (nieuw : Procedureverordening.Verzoekersituatie) : Vreemdelingenwet2000.Procedure :=
-  if stb2026_127_artIX_lid6_oudRecht .verblijfTijdensProcedure ingediend then .eersteAanvraag (art3_1_lid2_3_achterwege oud verdragsschending)
+  if stb2026_127_artIX_lid6_oudRecht .verblijfTijdensProcedure ingediend then
+    .oudeAsielaanvraag (art3_1_lid2_3_achterwege oud verdragsschending) (nieuw.volgendVerzoek == .geen)
   else .asielaanvraag nieuw
 
 /-- Bij dreigende schending van een verdrag blijft uitzetting onder het oude recht altijd achterwege. -/
@@ -49,7 +50,7 @@ theorem asiel_gevaarNieuw (op : Dag) :
       { status := .andere, procedure := some (asielprocedure (Datum.nr ⟨2026, 6, 11⟩) {} false gevaar) } op = false ∧
     Vreemdelingenwet2000.verblijftInStrijd
       { status := .andere, procedure := some (asielprocedure (Datum.nr ⟨2026, 6, 12⟩) {} false gevaar) } op = true := by
-  have h1 : asielprocedure (Datum.nr ⟨2026, 6, 11⟩) {} false { gevaar := true } = .eersteAanvraag true := by decide
+  have h1 : asielprocedure (Datum.nr ⟨2026, 6, 11⟩) {} false { gevaar := true } = .oudeAsielaanvraag true true := by decide
   have h2 : asielprocedure (Datum.nr ⟨2026, 6, 12⟩) {} false { gevaar := true } = .asielaanvraag { gevaar := true } := by decide
   simp only [h1, h2]
   exact ⟨rfl, rfl⟩
