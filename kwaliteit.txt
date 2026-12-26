@@ -35,7 +35,7 @@ BesluitUitvoeringWav2022 23 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 6 0 0
-Binnenvaartpolitiereglement 394 167 0
+Binnenvaartpolitiereglement 394 166 0
 Bouwbesluit2012 4 0 0
 BurgerlijkWetboek 1370 463 2
 CameratoezichtNissewaard 5 1 0
@@ -106,7 +106,7 @@ VechtsportNissewaard 4 0 0
 VeiligheidsrisicogebiedenNissewaard 2 0 0
 VerordeningCE 1 0 0
 VerordeningMedischeHulpmiddelen 2 0 0
-VerordeningNautischBeheerZuidHolland2022 3 1 0
+VerordeningNautischBeheerZuidHolland2022 3 0 0
 VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0
 Vreemdelingenbesluit2000 32 0 0
@@ -152,4 +152,4 @@ WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0
 WojewodaSlaskiHvJ2026 4 2 0
 Zondagswet 46 16 0
-ZuidHollandseOmgevingsverordening 31 1 0
+ZuidHollandseOmgevingsverordening 38 1 0

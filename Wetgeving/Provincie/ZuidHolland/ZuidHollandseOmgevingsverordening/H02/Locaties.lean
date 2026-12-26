@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 /-!
 # Zuid-Hollandse Omgevingsverordening, hoofdstuk 2: locaties
 
-Bron: CVDR703362 versie 1. De grenzen van stiltegebieden, grondwaterbeschermingsgebieden, wegen en
+Bron: CVDR730926 versie 5 (geldend vanaf 1 september 2026). De grenzen van stiltegebieden, grondwaterbeschermingsgebieden, wegen en
 vaarwegen staan in geografische informatieobjecten (bijlage II). Of een plaats daarbinnen ligt, is
 daarom een feit. Welke vaarwegen provinciaal zijn staat wel in tekst: bijlage VII, onder A.
 -/

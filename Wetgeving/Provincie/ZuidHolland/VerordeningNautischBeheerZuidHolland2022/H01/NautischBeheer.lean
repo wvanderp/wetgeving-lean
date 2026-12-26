@@ -61,9 +61,15 @@ vaarweg voorziet zij in gedrag op het ijs. -/
 theorem art6_art7_geen_ijs (v : Option Vaarwegnummer) :
     art6_art7_voorziet v .ijsvlakte = false ∧ art6_art7_voorziet v .baken = false := ⟨rfl, rfl⟩
 
-/-- Op het Voedingskanaal (B-7) en het Brielse Meer (B-8) is het dagelijks bestuur van het
-waterschap nautisch beheerder, behoudens een aanwijzing uit 1992. -/
-example : art4_nautischBeheerder (.b 7) = some .dagelijksBestuurWaterschap ∧
-    art4_nautischBeheerder (.b 8) = some .dagelijksBestuurWaterschap := by decide
+/-- **De nautisch beheerder is het bevoegd gezag van de Scheepvaartverkeerswet.** Op de provinciale vaarwegen zijn dat gedeputeerde staten, op het
+Voedingskanaal (B-7) en het Brielse Meer (B-8) het dagelijks bestuur van het waterschap, behoudens een aanwijzing uit 1992. Op de Amstel (A-11) wijst de
+verordening niemand aan. -/
+theorem art4_beheerderIsBevoegdGezag (n : Nat) (h : 1 ≤ n ∧ n ≤ 10) :
+    art4_nautischBeheerder (.a n) = Scheepvaartverkeerswet.art2_bevoegdGezag .provincie {} ∧
+      art4_nautischBeheerder (.b 7) = some .dagelijksBestuurWaterschap ∧ art4_nautischBeheerder (.b 8) = some .dagelijksBestuurWaterschap ∧
+      art4_nautischBeheerder (.a 11) = none := by
+  refine ⟨?_, by decide, by decide, by decide⟩
+  have h1 : (Vaarwegnummer.a n != .a 11) = true := by simp; omega
+  simp [art4_nautischBeheerder, art3_vanToepassing, h1, art2_4_provincialeVaarweg, h.1, show n ≤ 11 by omega]
 
 end Wetgeving.VerordeningNautischBeheerZuidHolland2022

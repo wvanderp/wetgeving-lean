@@ -898,6 +898,16 @@ theorem art4_13_lid3_voorzien :
     art4_13_overtreding { s with grondwateractiviteit := some (.afvalOpslaan false) } = true := by
   decide +kernel
 
+/-- **De mesthoop van een boer op een aangewezen plaats.** In een grondwaterbeschermingszone regelt de provincie de mest van eigen vee niet, zodat APV 4:13
+daar geldt. In een waterwingebied verbiedt de provincie de opslag zelf en wijkt de APV. -/
+theorem art4_13_mesthoop :
+    let s (g : Wetgeving.ZuidHollandseOmgevingsverordening.Grondwatergebied) : Art4_13_Situatie :=
+      { voorwerp := { mestOfAfval := true }, plek := "Havenweg", aanwijzingen := [voorbeeldOpslagbesluit]
+        grondwatergebied := some g, grondwateractiviteit := some (.mestOpslaan (.dierlijk true)) }
+    art4_13_overtreding (s .grondwaterbeschermingszone) = true ∧ art4_13_overtreding (s .waterwingebied) = false ∧
+      Wetgeving.ZuidHollandseOmgevingsverordening.art3_45_art3_51_verboden (some .waterwingebied) (.mestOpslaan (.dierlijk true)) = true := by
+  decide +kernel
+
 /-- **Bevinding.** Het college mag plaatsen aanwijzen voor het uiterlijk aanzien, tegen overlast en
 voor de openbare gezondheid. Op een erf of terrein of bij een bouwwerk blijft daarvan alleen het
 uiterlijk aanzien over: iedere andere overlast regelt het omgevingsplan (`kapstokTelt`). -/

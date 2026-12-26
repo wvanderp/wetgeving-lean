@@ -4,7 +4,7 @@ import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H02.Loc
 /-!
 # Zuid-Hollandse Omgevingsverordening, afdeling 3.7: activiteiten rond provinciale vaarwegen
 
-Bron: CVDR703362 versie 1, art. 3.157–3.169, met de begrippen ligplaats en kort verblijf uit
+Bron: CVDR730926 versie 5 (geldend vanaf 1 september 2026), art. 3.157–3.169, met de begrippen ligplaats en kort verblijf uit
 bijlage I. Voor APV 5:24 lid 4, 5:25 lid 3, 5:28 lid 2 en 5:30 lid 2.
 -/
 
@@ -16,11 +16,11 @@ structure Art3_169_Ligplaats where
   /-- De locatie is toegestaan krachtens een verkeersbesluit. -/
   verkeersbesluit : Bool := false
   minuten : Nat
-  /-- Bijlage I, kort verblijf: passagiers, pleziervaartgerelateerde goederen of het te water
-  laten van een pleziervaartuig. -/
+  /-- Bijlage I, kort verblijf: passagiers in- of uitlaten, pleziervaartgerelateerde goederen laden of lossen, of
+  een pleziervaartuig te water laten of uit het water halen. -/
   doelKortVerblijf : Bool := false
-  /-- Lid 2: aan een particuliere oever in een vaarstrook of veiligheidsstrook. -/
-  particuliereOeverInStrook : Bool := false
+  /-- Lid 2: aan een particuliere oever. Tot 1 september 2026 moest die ook in een vaarstrook of veiligheidsstrook liggen. -/
+  particuliereOever : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 3.165 lid 1: de activiteiten van paragraaf 3.7.2. -/
@@ -64,7 +64,7 @@ def art3_157_regelsGesteld (f : Art3_157_Feiten) : Bool :=
 @[artikel "3.169"]
 def art3_169_vergunningplicht (l : Art3_169_Ligplaats) : Bool :=
   !l.verkeersbesluit &&
-    !(decide (l.minuten ≤ 15) && l.doelKortVerblijf && l.particuliereOeverInStrook)
+    !(decide (l.minuten ≤ 15) && l.doelKortVerblijf && l.particuliereOever)
 
 /-- Art. 3.166–3.169: vergunningplicht. -/
 @[artikel "3.166"]
@@ -82,9 +82,9 @@ theorem art3_157_niet_op_b (n : Nat) (f : Art3_157_Feiten)
     (h : f.vaarweg = none ∨ f.vaarweg = some (.b n)) : art3_157_regelsGesteld f = false := by
   rcases h with h | h <;> simp [art3_157_regelsGesteld, h, art2_4_provincialeVaarweg]
 
-/-- Een kwartier passagiers uitlaten mag zonder vergunning, maar alleen aan een particuliere oever
-in de genoemde stroken. -/
-example : art3_169_vergunningplicht ⟨false, 15, true, true⟩ = false ∧
+/-- **Een kwartier passagiers uitlaten mag zonder vergunning, maar alleen aan een particuliere oever.** Aan een openbare kade is een vergunning of een
+verkeersbesluit nodig, en na zestien minuten overal. -/
+theorem art3_169_kwartier : art3_169_vergunningplicht ⟨false, 15, true, true⟩ = false ∧
     art3_169_vergunningplicht ⟨false, 15, true, false⟩ = true ∧
     art3_169_vergunningplicht ⟨false, 16, true, true⟩ = true := by decide
 

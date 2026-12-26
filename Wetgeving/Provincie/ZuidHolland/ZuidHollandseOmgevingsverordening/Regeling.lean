@@ -13,8 +13,7 @@ namespace Wetgeving.ZuidHollandseOmgevingsverordening
 def regeling : Regelingsgegevens where
   naam := "Zuid-Hollandse Omgevingsverordening"
   soort := .verordening
-  id := some "CVDR703362"
-  vervallen := some "2025-01-01"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR703362/1"
+  id := some "CVDR730926"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR730926/5"
 
 end Wetgeving.ZuidHollandseOmgevingsverordening

@@ -4,7 +4,7 @@ import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H02.Loc
 /-!
 # Zuid-Hollandse Omgevingsverordening, afdeling 3.8: activiteiten rond provinciale wegen
 
-Bron: CVDR703362 versie 1, art. 3.170–3.180. Voor APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3,
+Bron: CVDR730926 versie 5 (geldend vanaf 1 september 2026), art. 3.170–3.180. Voor APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3,
 2:46 lid 2, 2:64 lid 4, 4:13 lid 3, 5:6 lid 3 en 5:20 lid 1. De APV wijkt voor
 "beperkingengebiedactiviteiten met betrekking tot een weg … waarvoor regels zijn gesteld".
 -/

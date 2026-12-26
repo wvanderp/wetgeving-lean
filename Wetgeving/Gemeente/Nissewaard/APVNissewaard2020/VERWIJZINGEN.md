@@ -524,6 +524,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Zuid-Hollandse Omgevingsverordening
 
+- De APV noemt de verordening bij naam. Dat het register haar in 2025 een nieuw nummer gaf (CVDR730926), verandert de verwijzingen niet.
 - **Koppelpunten** (de bijbehorende APV-invoer kan erdoor worden vervangen):
 | APV | declaratie | module |
 | --- | --- | --- |
@@ -534,7 +535,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 | 4:13 lid 3, 5:34 lid 5 | `art3_37_art3_50_aangewezen` | `H03/Grondwaterbescherming.lean` |
 | 2:23 lid 2 | `art15_1_voorzietIjs` | `H15/Overgang.lean` |
 - APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4 → afdeling 3.8 (wegen: `art3_178_vergunningplicht`, `art3_179_meldingsplicht`) en 3.7 (vaarwegen: `art3_166_vergunningplicht`).
-- 2:23 lid 2 noemt de "Omgevingsverordening Zuid-Holland". Die is ingetrokken (art. 15.1 lid 1). Bevinding: letterlijk gelezen is de verwijzing op 9 februari 2024 leeg (`art15_1_letterlijk_leeg`). De opvolger bevat geen ijsregels en geldt alleen op provinciale vaarwegen.
+- 2:23 lid 2 noemt de "Omgevingsverordening Zuid-Holland". Die is ingetrokken (art. 15.1 lid 1). Bevinding: letterlijk gelezen is de verwijzing sinds 1 januari 2024 leeg (`art15_1_letterlijk_leeg`). De opvolger bevat geen ijsregels en geldt alleen op provinciale vaarwegen.
 - APV 4:6 lid 3 → afdeling 3.2: stiltegebiedactiviteiten (`art3_16_vergunningplicht`), vrijstellingen (`art3_17_vrijgesteld`) en zorgplicht. Buiten stiltegebieden voorziet de verordening niet in geluid (`art3_14_buiten_stiltegebied`).
 - Interpretatiekeuze bij 4:6: een activiteit die art. 3.17 vrijstelt, is ook "voorzien". Anders zou de APV verbieden wat de provincie uitdrukkelijk toelaat.
 - APV 4:13 lid 3 → in grondwaterbeschermingsgebieden: opslag van schadelijke stoffen, mest en afval (art. 3.37, 3.44 en 3.50). Voor opslag in het beperkingengebied van een provinciale weg of vaarweg gelden de koppelpunten hierboven.
