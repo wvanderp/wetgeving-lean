@@ -165,11 +165,13 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.Regeling
 import Wetgeving.Rijk.WetBeedigingInhuldigingKoning.Regeling
 import Wetgeving.Rijk.WetBeedigingMinistersKamerleden.Regeling
 import Wetgeving.Rijk.WetBeschermingBedrijfsgeheimen.Regeling
+import Wetgeving.Rijk.WetBeschermingKlokkenluiders.Regeling
 import Wetgeving.Rijk.WetBibob.Regeling
 import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.Regeling
 import Wetgeving.Rijk.WetDigitaleOverheid.Regeling
 import Wetgeving.Rijk.WetDonorgegevensKunstmatigeBevruchting.Regeling
 import Wetgeving.Rijk.WetEconomischeDelicten.Regeling
+import Wetgeving.Rijk.WetEducatieEnBeroepsonderwijs.Regeling
 import Wetgeving.Rijk.WetErkenningTenuitvoerleggingSancties.Regeling
 import Wetgeving.Rijk.WetFinancieelStatuutKoninklijkHuis.Regeling
 import Wetgeving.Rijk.WetFinancieringSocialeVerzekeringen.Regeling
@@ -179,6 +181,7 @@ import Wetgeving.Rijk.WetGewetensbezwarenMilitaireDienst.Regeling
 import Wetgeving.Rijk.WetGriffierechtenBurgerlijkeZaken.Regeling
 import Wetgeving.Rijk.WetHandhavingConsumentenbescherming.Regeling
 import Wetgeving.Rijk.WetHerindelingHilversumWijdemeren.Regeling
+import Wetgeving.Rijk.WetHogerOnderwijsEnWetenschappelijkOnderzoek.Regeling
 import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
 import Wetgeving.Rijk.WetInkomstenbelasting2001.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
@@ -205,6 +208,7 @@ import Wetgeving.Rijk.WetOpDeRaadVanState.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.Regeling
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Regeling
 import Wetgeving.Rijk.WetOpDeRechtsbijstand.Regeling
+import Wetgeving.Rijk.WetOpDeSociaalEconomischeRaad.Regeling
 import Wetgeving.Rijk.WetOpHetBTWCompensatiefonds.Regeling
 import Wetgeving.Rijk.WetOpHetFinancieelToezicht.Regeling
 import Wetgeving.Rijk.WetOpHetNotarisambt.Regeling

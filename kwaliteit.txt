@@ -37,7 +37,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 6 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1370 463 2
+BurgerlijkWetboek 1370 462 2
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -142,8 +142,9 @@ WetOpDeIdentificatieplicht 5 0 0
 WetOpDeKansspelbelasting 14 0 0
 WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
+WetOpDeOndernemingsraden 301 0 0
 WetOpDeRechterlijkeIndeling 13 1 0
-WetOpDeRechterlijkeOrganisatie 357 101 1
+WetOpDeRechterlijkeOrganisatie 357 98 1
 WetOpenOverheid 109 0 0
 WetOpenbareManifestaties 28 17 0
 WetPersonenvervoer2000 5 0 0

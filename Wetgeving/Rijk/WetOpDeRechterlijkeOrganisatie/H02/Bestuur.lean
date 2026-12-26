@@ -100,6 +100,12 @@ bedrijfsleven zitten? `andere`: van hoeveel andere besturen. -/
 def Bestuursrol.tweedeBestuur (r : Bestuursrol) (tijdelijkeWaarneming bijzonderGeval : Bool) (andere : Nat) : Bool :=
   tijdelijkeWaarneming || (r == .nietRechterlijkLid && bijzonderGeval && andere == 1)
 
+/-- **Een rechter zit nooit blijvend in twee besturen**, en een ander bestuurslid in hoogstens twee. Voor allebei kan het alleen tijdelijk, of voor de tweede in een bijzonder
+geval. -/
+theorem tweedeBestuur_grens (r : Bestuursrol) (b : Bool) (n : Nat) (h : r.tweedeBestuur false b n = true) : r = .nietRechterlijkLid ∧ b = true ∧ n = 1 := by
+  simp only [Bestuursrol.tweedeBestuur, Bool.false_or, Bool.and_eq_true, beq_iff_eq] at h
+  exact ⟨h.1.1, h.1.2, h.2⟩
+
 /-- Een benoeming als lid van een gerechtsbestuur of van de Raad (art. 15 lid 4 en 84 lid 3). -/
 @[artikel "15" 4, artikel "84" 3]
 structure Bestuursbenoeming where
@@ -125,7 +131,7 @@ def Bestuursbenoeming.geldig (b : Bestuursbenoeming) : Bool :=
 
 /-- **Na negen jaar is het voorbij**: benoemd op 1 januari 2015 en herbenoemd, dan eindigt het lidmaatschap op 1 januari 2024. Bij een ander gerecht
 kan een bestuurslid opnieuw beginnen. -/
-example : (Bestuursbenoeming.einde ⟨true, true, (Bestuursbenoeming.einde ⟨true, true, Datum.nr ⟨2015, 1, 1⟩, false, none⟩), true, none⟩) =
+theorem bestuursbenoeming_negenJaar : (Bestuursbenoeming.einde ⟨true, true, (Bestuursbenoeming.einde ⟨true, true, Datum.nr ⟨2015, 1, 1⟩, false, none⟩), true, none⟩) =
     Datum.nr ⟨2024, 1, 1⟩ := by decide +kernel
 
 /-- Art. 15 lid 5: de aanbeveling van de Raad: het bestuur is gehoord en meldde de zienswijze van de ondernemingsraad. De aanbeveling bindt de

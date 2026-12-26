@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H03.Bedrijfshulpverlening
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H03.Raadpleging2026
+import Wetgeving.Rijk.Arbeidsomstandighedenwet.Samenhang.Raadpleging
 
 /-! # Arbeidsomstandighedenwet -/
 

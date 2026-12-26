@@ -34,6 +34,7 @@ zeventig jaar of op eigen verzoek (Stb. 2025, 124). Het overgangsrecht staat bij
 | [`Samenhang/Delegatie.lean`](Samenhang/Delegatie.lean) | 11 en andere | wat de wet aan een algemene maatregel van bestuur overlaat |
 | [`Samenhang/Ambtsmisdrijf.lean`](Samenhang/Ambtsmisdrijf.lean) | 76 | ambtsmisdrijven naast art. 44 Wetboek van Strafrecht |
 | [`Samenhang/Bestuursrechter.lean`](Samenhang/Bestuursrechter.lean) | 5 | motivering naast art. 8:77 Awb |
+| [`Samenhang/Ondernemingsraden.lean`](Samenhang/Ondernemingsraden.lean) | 15 lid 5, 66 | kamers en zienswijze naast de Wet op de ondernemingsraden |
 
 ## Hoe de regels zijn vastgelegd
 
