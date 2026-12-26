@@ -128,7 +128,7 @@ WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 381 0 0
 WetJustitieleEnStrafvorderlijkeGegevens 3 1 0
-WetLuchtvaart 1 0 0
+WetLuchtvaart 9 0 0
 WetMilieubeheer 18 2 0
 WetOpDeIdentificatieplicht 5 0 0
 WetOpDeKansspelbelasting 14 0 0
