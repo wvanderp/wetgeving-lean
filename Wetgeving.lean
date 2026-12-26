@@ -178,6 +178,7 @@ import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
 import Wetgeving.Rijk.WetInkomstenbelasting2001.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.Regeling
+import Wetgeving.Rijk.WetKiescollegeNietIngezetenen.Regeling
 import Wetgeving.Rijk.WetLidmaatschapKoninklijkHuis.Regeling
 import Wetgeving.Rijk.WetLuchtvaart.Regeling
 import Wetgeving.Rijk.WetMedezeggenschapOpScholen.Regeling

@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 /-!
 # Kieswet, hoofdstuk V, W en X: begin en einde van het lidmaatschap, opvolging en tijdelijke vervanging
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). Met hoofdstuk Xa en art. Y 27–Y 30.
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). Met hoofdstuk Xa en art. Y 27–Y 30 en Ya 29c.
 
 De vereisten voor het lidmaatschap en de onverenigbare betrekkingen staan in de Grondwet, de Provinciewet, de Waterschapswet
 en de Gemeentewet. Hier is de uitkomst daarvan invoer.
@@ -152,7 +152,8 @@ telt die datum. -/
 def art_W1_lid1_uiterlijk (kennis : Dag) (ingangOntslag : Option Dag) : Dag :=
   art_Z12_verschuif (ingangOntslag.getD kennis + 14)
 
-/-- Wat over een kandidaat bij de opvolging moet vaststaan (art. W 2 lid 1). -/
+/-- Wat over een kandidaat bij de opvolging moet vaststaan (art. W 2 lid 1). Of onder h geldt, volgt voor de raad uit art. 11 Gemeentewet; zie
+`Samenhang/Gemeentewet.lean`. -/
 @[artikel "W 2" 1]
 structure Opvolgingsfeiten where
   a_overleden : Bool := false
@@ -221,9 +222,35 @@ def art_W3_opvolger (u : Uitslag) (i : Nat) (volgorde : List Nat) (feiten : Nat 
     (volgorde.filter (· != i)).findSome? fun j => (u.rang j).find? fun p => art_W2_inAanmerking (feiten p)
 
 /-- Art. W 4 lid 1: alleen bij minder dan negentien leden gaat de zetel, als de hele groep is uitgeput, naar een andere lijst.
-In een groter orgaan blijft de plaats leeg. -/
-@[artikel "W 4" 1]
-def art_W4_lid1_andereLijst (n : Nat) (groepUitgeput : Bool) : Bool := groepUitgeput && decide (n < 19)
+In een groter orgaan blijft de plaats leeg, en in een kiescollege sinds 12 februari 2025 altijd (art. Xa 4a en Ya 29c). -/
+@[artikel "W 4" 1, artikel "Xa 4a", artikel "Ya 29c"]
+def art_W4_lid1_andereLijst (orgaan : Vertegenwoordiging) (n : Nat) (groepUitgeput : Bool) : Bool :=
+  groepUitgeput && decide (n < 19) && orgaan != .kiescollegeNietIngezetenen && orgaan != .kiescollegeCaribisch
+
+/-- Waar een zetel bij opvolging naar een andere lijst kan gaan, zijn alle lijsten gerangschikt (art. P 19 lid 5), ook die zonder zetel. De
+opvolger is dus altijd bekend. De Eerste Kamer heeft vijfenzeventig leden en valt hierbuiten. -/
+theorem art_W4_rangschikkingBekend (orgaan : Vertegenwoordiging) (n : Nat) (g h : Bool) (he : orgaan ≠ .eersteKamer)
+    (hw : art_W4_lid1_andereLijst orgaan n true = true) : art_P19_lid5_nodig orgaan n g h = true := by
+  cases orgaan <;> simp_all [art_W4_lid1_andereLijst, art_P19_lid5_nodig]
+
+/-- **Een zetel in een kiescollege verlaat zijn lijst nooit**: niet bij de uitslag als de lijst te weinig kandidaten heeft (art. Pa 25 en
+Ya 29), en niet bij de opvolging als zij is uitgeput. -/
+theorem art_Xa4a_zetelBlijftLeeg (n : Nat) :
+    art_W4_lid1_andereLijst .kiescollegeNietIngezetenen n true = false ∧ art_W4_lid1_andereLijst .kiescollegeCaribisch n true = false ∧
+      art_Pa25_zetelsKiescollege 5 [⟨300, 5⟩, ⟨200, 1⟩] = [3, 1] ∧ art_W4_lid1_andereLijst .gemeenteraad n true = decide (n < 19) := by
+  refine ⟨by simp [art_W4_lid1_andereLijst], by simp [art_W4_lid1_andereLijst], by decide, ?_⟩
+  unfold art_W4_lid1_andereLijst; cases decide (n < 19) <;> rfl
+
+/-- **Bij dertien, vijftien of zeventien leden wordt voor niets gerangschikt.** Art. Pa 25a stopt bij dertien zetels. Voor een kiescollege
+van dertien tot negentien leden geldt daarom de hoofdregel, die ook lijsten zonder zetel laat rangschikken; van die lijsten kan nooit een
+opvolger komen (art. Xa 4a). -/
+theorem art_Pa25a_gat (n : Nat) (h : 13 ≤ n) (h2 : n < 19) :
+    art_P19_lid5_nodig .kiescollegeNietIngezetenen n false false = true ∧ art_P19_lid5_nodig .kiescollegeNietIngezetenen 11 false false = false ∧
+      art_W4_lid1_andereLijst .kiescollegeNietIngezetenen n true = false := by
+  have : ¬ n < 13 := by omega
+  simp [art_P19_lid5_nodig, art_W4_lid1_andereLijst, this, h2]
+
+vereist WetKiescollegeNietIngezetenen art "5" lid 1 voor art_W4_lid1_andereLijst omdat "het kiescollege heeft negen tot vijfenveertig leden, naar het aantal geregistreerde kiezers"
 
 /-- De opvolger komt altijd in aanmerking volgens art. W 2. -/
 theorem art_W1_opvolgerInAanmerking (u : Uitslag) (i p : Nat) (f : Nat → Opvolgingsfeiten)

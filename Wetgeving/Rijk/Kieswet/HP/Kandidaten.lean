@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HP.Zetelverdeling
 /-!
 # Kieswet, hoofdstuk P § 3: de toewijzing van de zetels aan de kandidaten (art. P 15–P 19a)
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`).
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`).
 
 Een `Groep` is een lijstengroep met haar lijsten per kieskring; een lijst buiten een groep is een groep van
 één lijst. Personen hebben een nummer. De stappen:
@@ -197,10 +197,18 @@ def art_P19_rangschikking (orgaan : Vertegenwoordiging) (V n groepszetels : Nat)
   eerst ++ tweede ++ lijst.filter fun p => !eerst.contains p && !tweede.contains p
 
 /-- Art. P 19 lid 5 en U 15 lid 2: wanneer de rangschikking achterwege blijft. Bij minder dan negentien
-zetels rangschikt het bureau altijd, want art. W 4 kan een zetel aan een andere lijst geven. -/
-@[artikel "P 19" 5, artikel "U 15" 2]
+zetels rangschikt het bureau altijd, want art. W 4 kan een zetel aan een andere lijst geven.
+
+Bij de kiescolleges kan dat niet (art. Xa 4a en Ya 29c). Daar rangschikt het bureau alleen lijsten waarop iemand is gekozen: in Caribisch
+Nederland altijd (art. Ya 29b), bij niet-ingezetenen als er minder dan dertien zetels zijn (art. Pa 25a). Sinds 12 februari 2025. -/
+@[artikel "P 19" 5, artikel "U 15" 2, artikel "Pa 25a", artikel "Ya 29b"]
 def art_P19_lid5_nodig (orgaan : Vertegenwoordiging) (n : Nat) (gekozenOpLijst groepHeeftZetel : Bool) : Bool :=
-  (orgaan != .eersteKamer && decide (n < 19)) || gekozenOpLijst || groepHeeftZetel
+  if orgaan == .kiescollegeCaribisch || (orgaan == .kiescollegeNietIngezetenen && decide (n < 13)) then gekozenOpLijst
+  else (orgaan != .eersteKamer && decide (n < 19)) || gekozenOpLijst || groepHeeftZetel
+
+/-- Een lijst waarop iemand is gekozen, wordt altijd gerangschikt: van die lijst komt de opvolger. -/
+theorem art_P19_lid5_metZetel (orgaan : Vertegenwoordiging) (n : Nat) (g : Bool) : art_P19_lid5_nodig orgaan n true g = true := by
+  unfold art_P19_lid5_nodig; split <;> simp
 
 /-! ## Eigenschappen -/
 

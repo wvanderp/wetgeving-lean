@@ -41,14 +41,19 @@ inductive Blad where
   | afkondigingsblad
   deriving DecidableEq, Repr
 
-/-- Art. H 1 lid 2, W 7 lid 1, Xa 5, Ya 3 lid 1 onder f en Ya 25 lid 5: het blad per orgaan. -/
-@[artikel "W 7" 1, artikel "Xa 5", artikel "H 1" 2]
+/-- Art. H 1 lid 2, Pa 8a, W 7 lid 1, Xa 5, Ya 3 lid 1 onder f en Ya 25 lid 5: het blad per orgaan. -/
+@[artikel "W 7" 1, artikel "Xa 5", artikel "Pa 8a", artikel "H 1" 2]
 def Vertegenwoordiging.blad : Vertegenwoordiging → Blad
   | .tweedeKamer | .eersteKamer | .europeesParlement | .kiescollegeNietIngezetenen => .staatscourant
   | .provincialeStaten => .provinciaalBlad
   | .algemeenBestuur => .waterschapsblad
   | .gemeenteraad => .gemeenteblad
   | .eilandsraad | .kiescollegeCaribisch => .afkondigingsblad
+
+/-- Het kiescollege voor niet-ingezetenen volgt de regels van een provincie (art. Pa 1), maar niet haar blad: zijn kiezers wonen overal
+behalve in een provincie. Art. Pa 8a zegt dat sinds 12 februari 2025 ook voor de mededeling over het inleveren van lijsten. -/
+theorem art_Pa8a_staatscourant : Vertegenwoordiging.kiescollegeNietIngezetenen.blad = .staatscourant ∧
+    Vertegenwoordiging.provincialeStaten.blad = .provinciaalBlad := ⟨rfl, rfl⟩
 
 /-! ## § 2. De Kiesraad -/
 

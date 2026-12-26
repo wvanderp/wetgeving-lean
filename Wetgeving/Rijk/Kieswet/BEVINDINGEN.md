@@ -9,7 +9,7 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 - **Burgers van de Unie in Caribisch Nederland.** Voor de eilandsraad stelt art. Ya 14 de eis van vijf jaar verblijf aan iedere niet-Nederlander. Art. B 3 stelt burgers van andere lidstaten daarvan vrij.
 - **Blanco of ongeldig.** Wie niets invult maar wel iets op het biljet schrijft, stemt in het stemlokaal ongeldig (art. N 7) en per brief blanco (art. N 26 lid 5), zolang de tekst hem niet herkenbaar maakt (`art_N7_N26_verschil`).
 - **Te vroeg getekende ondersteuning.** Art. H 4 lid 3 geeft veertien dagen om te tekenen, maar art. I 2 lid 1 onder a noemt die termijn niet bij de verklaringen die niet meetellen.
-- **Drempel van 50% onvolledig.** Art. Ya 29a past alleen art. P 15 lid 1 aan. Art. P 19 lid 2 en W 1 lid 3 noemen nog 25%.
+- **Drempel van 50% onvolledig.** Art. Ya 29a past alleen art. P 15 lid 1 aan. Art. P 19 lid 2 en W 1 lid 3 noemen nog 25%. De wet van 2024 die art. Ya 29b en Ya 29c toevoegde, liet dit zo.
 - **Geen zetel om te laten vervallen.** Art. P 16 lid 2 zegt niet welke zetel vervalt als de groep geen restzetels heeft verdeeld.
 - **Twee gelijke partijnamen op één dag.** Komen twee gelijkluidende verzoeken zonder ander gebrek op dezelfde dag binnen, dan worden ze allebei afgewezen (`art_G1_lid4f_beideAfgewezen`).
 - **Uitsluiting zonder eigen toets.** Art. B 5 lid 1 sluit iedereen uit die onherroepelijk is ontzet. Art. 54 lid 2 Grondwet vraagt daarbij een aangewezen delict en ten minste een jaar vrijheidsstraf. Die grens staat alleen in art. 28 Wetboek van Strafrecht. Houdt de rechter zich daaraan, dan wijzen beide wetten dezelfde mensen aan (`art_B5_grondwet54`); doet hij dat niet, dan lopen zij uiteen (`art_B5_volgtDeRechter`).
@@ -18,6 +18,7 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 - **Volmacht zonder opdracht.** De volmachtgever moet sinds 2026 zeggen op wie de gemachtigde stemt (art. L 2 lid 1). Doet hij dat niet, dan staat daar niets op: de aanvraag wordt niet afgewezen en het stembureau vraagt er niet naar (`art_L2_zonderInstructie`).
 - **"Uiterlijk" weggevallen.** Art. J 8, K 3 en L 7 zeggen sinds 12 februari 2025 dat een schriftelijk verzoek "op de vijfde dag voor de dag van de stemming" moet zijn ontvangen. Art. D 3, door dezelfde wet gewijzigd, zegt wel "uiterlijk op".
 - **Welke stemming?** Art. Ua 4 lid 2 telt de geregistreerde kiezers "vierendertig dagen voor de dag van de stemming". Tot 2025 stond erbij dat het om de stemming voor het kiescollege gaat. Hoofdstuk Ua zelf gaat over de stemming voor de Eerste Kamer; in die lezing valt de teldag op haar kandidaatstelling (`art_Ua4_lid2_naAanvraag`).
+- **Rangschikken zonder doel.** Bij een kiescollege kan een zetel niet naar een andere lijst (art. Xa 4a). Art. Pa 25a schaft daarom het rangschikken van lijsten zonder zetel af, maar alleen bij minder dan dertien zetels. Met dertien, vijftien of zeventien leden moet het nog wel (`art_Pa25a_gat`). Voor Caribisch Nederland geldt die grens niet (art. Ya 29b).
 
 ## Verwijzingen die niet kloppen
 
@@ -34,7 +35,6 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 | Pa 5 lid 1 | gemeentelijk stembureau van art. E 6 lid 1 | art. E 7 lid 1 |
 | Pa 5 lid 3 | art. E 5a (bestaat niet) | art. E 6 lid 1 |
 | Pa 17 | verklaring van art. Pa 11 | art. Pa 12 |
-| Xa 2 lid 1 | gemachtigde van art. Pa 12 | art. Pa 13 |
 | Y 22b lid 1 | gemeentelijk stembureau en art. O 14 | art. O 14 gaat over het nationaal briefstembureau |
 | Z 11 | art. Z 7 (vervallen sinds 2010) | geen |
 | Y 22b lid 2 | art. O 38 (bestaat niet) | onbekend |

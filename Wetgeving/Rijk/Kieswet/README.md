@@ -2,14 +2,14 @@
 
 BWBR0004627, toestand van 2023-06-20, [brontekst](https://wetten.overheid.nl/BWBR0004627/2024-02-09).
 
-**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen en de stembureaus. Nog open: de Kiesraad (hoofdstuk A), de uitslagprogrammatuur (hoofdstuk Ea en wat er in Na, O, P, Q, U en Ya bij hoort), de kiescolleges (Pa, Xa en Ya) en verkiezingen tijdens een epidemie (hoofdstuk Yb).
+**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen, de stembureaus en de kiescolleges. Nog open: de Kiesraad (hoofdstuk A), de uitslagprogrammatuur (hoofdstuk Ea en wat er in Na, O, P, Q, U en Ya bij hoort) en verkiezingen tijdens een epidemie (hoofdstuk Yb).
 
 De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De regels voor het Europees Parlement, het kiescollege voor niet-ingezetenen en de openbare lichamen (hoofdstuk Y, Pa en Ya) staan bij het onderwerp waarvan zij afwijken.
 
 ## Uitgewerkt
 
 - [HA/Begrippen.lean](HA/Begrippen.lean): de vertegenwoordigende organen (`Vertegenwoordiging`), het publicatieblad, de centraal stembureaus en de Kiesraad.
-- [HB/Kiesrecht.lean](HB/Kiesrecht.lean): wie mag stemmen, voor elk orgaan: art. B 1–B 6, Pa 2, Y 3 en Ya 14. Het verblijfsrecht komt uit art. 8 [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md), het vermoeden van woonplaats uit de [Wet basisregistratie personen](../WetBasisregistratiePersonen/README.md).
+- [HB/Kiesrecht.lean](HB/Kiesrecht.lean): wie mag stemmen, voor elk orgaan: art. B 1–B 6, Pa 2, Y 3, Ya 14 en Ya 22. Het verblijfsrecht komt uit art. 8 [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md), het vermoeden van woonplaats uit de [Wet basisregistratie personen](../WetBasisregistratiePersonen/README.md).
 - [HC/Zittingsduur.lean](HC/Zittingsduur.lean): zittingsduur, dag van kandidaatstelling, stemming en aftreden, met de verschuiving van art. Z 12. Bewezen: tussen stemming en aftreden liggen in een gewoon jaar altijd veertien dagen.
 - [HC/Termijnen.lean](HC/Termijnen.lean): de andere termijnen rond een verkiezing, met als voorbeeld de raadsverkiezing van 18 maart 2026.
 - [HD/Registratie.lean](HD/Registratie.lean): de registratie als kiezer en de rechtsbescherming van art. D 8.
@@ -25,7 +25,8 @@ De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De
 - [HV/Opvolging.lean](HV/Opvolging.lean): aannemen en toelaten, opvolging, einde van het lidmaatschap en tijdelijke vervanging (hoofdstuk V, W en X).
 - [HY/EuropeesParlement.lean](HY/EuropeesParlement.lean): wie lid kan zijn van het Europees Parlement.
 - [HZ/Strafbepalingen.lean](HZ/Strafbepalingen.lean): de straffen, met de boetebedragen uit het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md), en de uitzonderingen op de AVG. [HZ/RonselenTot2026.lean](HZ/RonselenTot2026.lean): de oude straf op ronselen, die nog geldt voor feiten van vóór 1 januari 2026 (art. 1 Wetboek van Strafrecht).
-- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): bewijzen dat art. B 1, B 2, B 5 en Pa 2 dezelfde mensen aanwijzen als art. 54, 55 en 129 van de [Grondwet](../Grondwet/README.md), en dat art. B 3 binnen art. 130 blijft. `Persoon.alsKiezer` leest één persoon voor beide wetten. Voorwaarde: de strafrechter mocht de ontzetting uitspreken.
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): bewijzen dat art. B 1, B 2, B 5 en Pa 2 dezelfde mensen aanwijzen als art. 54, 55 en 129 van de [Grondwet](../Grondwet/README.md), en dat art. B 3 en Ya 14 binnen art. 130 blijven. Voor het kiescollege op Bonaire, Sint Eustatius en Saba geldt hetzelfde met art. 132a. `Persoon.alsKiezer` leest één persoon voor beide wetten. Voorwaarde: de strafrechter mocht de ontzetting uitspreken.
+- [Samenhang/Gemeentewet.lean](Samenhang/Gemeentewet.lean): de regels voor raden met minder dan negentien zetels gelden precies in gemeenten tot en met 20.000 inwoners (art. 8 [Gemeentewet](../Gemeentewet/README.md)), en art. W 2 naast art. 11 Gemeentewet.
 - [Samenhang/Zittingsduur.lean](Samenhang/Zittingsduur.lean): na een ontbinding blijft de dag van aftreden van art. C 2, C 3 en Q 2 binnen art. 64 lid 4 Grondwet. Voor de Tweede Kamer is dat nagerekend voor elke zittingsdag van 2023 tot en met 2026, niet algemeen bewezen.
 
 ### Getoetst aan echte uitslagen

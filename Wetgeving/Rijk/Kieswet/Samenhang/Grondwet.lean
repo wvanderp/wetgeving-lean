@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Grondwet.H07.Decentraal
 /-!
 # Het kiesrecht van de Kieswet binnen de Grondwet
 
-De Grondwet zegt wie mag kiezen (art. 54, 55, 129 en 130), de Kieswet werkt dat uit (art. B 1, B 2, B 3, Pa 2). Hier staat één
+De Grondwet zegt wie mag kiezen (art. 54, 55, 129, 130 en 132a), de Kieswet werkt dat uit (art. B 1, B 2, B 3, Pa 2, Ya 14 en Ya 22). Hier staat één
 persoon centraal: `Persoon.alsKiezer` leest dezelfde feiten met de ogen van de Grondwet. De stellingen bewijzen dat beide wetten dan tot
 dezelfde uitkomst komen.
 
@@ -131,6 +131,36 @@ theorem art_B3_grondwet130 {G : Type} (gemeente : G → Bool) (p : Persoon G) (d
   have hu := art_B5_grondwet54 p d.kandidaatstelling h
   simp only [Grondwet.Kiezer.uitgesloten] at hu
   have hw := woontIn_ingezetene p gemeente hk.1.1.1.1
+  simp [Grondwet.art130_toekenningToegestaan, Grondwet.art130_nietNederlanderMogelijk, Grondwet.bijDeWet,
+    Grondwet.art129_lid1_kiesgerechtigd, Grondwet.art54_kiesgerechtigd, Grondwet.Kiezer.uitgesloten, hu, hk.2, hk.1.1.1.1]
+  simp [Persoon.alsKiezer, hk.1.1.1.2, hw.1]
+
+/-! ## Caribisch Nederland -/
+
+/-- Wie op Bonaire, Sint Eustatius of Saba woont, is ingezetene van Nederland en valt niet onder de uitzondering van art. B 1. -/
+theorem woontInLichaam_ingezetene {G : Type} (p : Persoon G) (lichaam : G → Bool) (h : p.woontInLichaam lichaam = true) :
+    p.woonplaats.inNederland = true ∧ art_B1_lid2_uitgezonderd p = false := by
+  unfold Persoon.woontInLichaam at h
+  cases hw : p.woonplaats <;> simp_all [Woonplaats.inNederland, art_B1_lid2_uitgezonderd]
+
+/-- **Kiescollege in Caribisch Nederland.** Art. Ya 22 wijst dezelfde mensen aan als art. 132a lid 3 Grondwet. -/
+theorem art_Ya22_grondwet132a {G : Type} (lichaam : G → Bool) (p : Persoon G) (d : Peildagen) (h : p.ontzettingenMogelijk) :
+    art_Ya22_kiesgerechtigd lichaam p d =
+      Grondwet.art132a_lid3_kiescollege (p.alsKiezer d.kandidaatstelling) (p.woontInLichaam lichaam) d.stemming := by
+  rw [Grondwet.art132a_lid3_kiescollege, Grondwet.art129_lid1_kiesgerechtigd, ← art_B1_grondwet54 p d h]
+  cases hw : p.woontInLichaam lichaam with
+  | false => simp [art_Ya22_kiesgerechtigd, hw]
+  | true => simp [art_Ya22_kiesgerechtigd, art_B1_kiesgerechtigd, hw, (woontInLichaam_ingezetene p lichaam hw).2]
+
+/-- **Eilandsraad.** Wie volgens art. Ya 14 mag kiezen, blijft binnen art. 130 en 132a lid 2 Grondwet, ook zonder Nederlandse
+nationaliteit. -/
+theorem art_Ya14_grondwet130 {G : Type} (lichaam : G → Bool) (p : Persoon G) (d : Peildagen) (h : p.ontzettingenMogelijk)
+    (hk : art_Ya14_kiesgerechtigd lichaam p d = true) :
+    Grondwet.art130_toekenningToegestaan .eilandsraad .wet (p.alsKiezer d.kandidaatstelling) (p.woontInLichaam lichaam) d.stemming = true := by
+  simp only [art_Ya14_kiesgerechtigd, Bool.and_eq_true, Bool.not_eq_true', Persoon.achttien] at hk
+  have hu := art_B5_grondwet54 p d.kandidaatstelling h
+  simp only [Grondwet.Kiezer.uitgesloten] at hu
+  have hw := woontInLichaam_ingezetene p lichaam hk.1.1.1.1
   simp [Grondwet.art130_toekenningToegestaan, Grondwet.art130_nietNederlanderMogelijk, Grondwet.bijDeWet,
     Grondwet.art129_lid1_kiesgerechtigd, Grondwet.art54_kiesgerechtigd, Grondwet.Kiezer.uitgesloten, hu, hk.2, hk.1.1.1.1]
   simp [Persoon.alsKiezer, hk.1.1.1.2, hw.1]

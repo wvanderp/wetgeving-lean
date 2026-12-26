@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HA.Begrippen
 /-!
 # Kieswet, hoofdstuk P § 2 en hoofdstuk U § 2: de zetelverdeling
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`).
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`).
 
 De verdeling is uitrekenbaar. De kiesdeler is een breuk (art. P 5 rondt niet af). Daarom rekent dit
 bestand nergens met de kiesdeler zelf: met `V` stemmen en `n` zetels is de kiesdeler `V / n`, en

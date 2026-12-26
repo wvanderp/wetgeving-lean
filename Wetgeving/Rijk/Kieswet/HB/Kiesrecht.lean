@@ -6,9 +6,9 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Ontzettingsvonnis
 /-!
 # Kieswet, hoofdstuk B: het kiesrecht
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). De verwante regels voor andere
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). De verwante regels voor andere
 organen staan er meteen bij: art. Pa 2 (kiescollege niet-ingezetenen), Q 1 (Eerste Kamer), Y 3 (Europees
-Parlement) en Ya 14 (eilandsraad).
+Parlement), Ya 14 (eilandsraad) en Ya 22 (kiescollege in Caribisch Nederland).
 
 Drie peilmomenten lopen door elkaar:
 
@@ -204,13 +204,31 @@ theorem art_B2a_ruimerDanB3 {G : Type} (gebied : G → Bool) (p : Persoon G) (d 
 
 /-! ## Art. Ya 14: de eilandsraad, en Q 1, Ua 1 en Ya 30: de Eerste Kamer -/
 
+/-- Woont de persoon in dit openbaar lichaam? -/
+def Persoon.woontInLichaam {G : Type} (p : Persoon G) (lichaam : G → Bool) : Bool :=
+  match p.woonplaats with
+  | .openbaarLichaam g => lichaam g
+  | _ => false
+
 /-- Art. Ya 14: kiesrecht voor de eilandsraad. Anders dan bij de gemeenteraad geldt de eis van verblijf
 en vijf jaren voor ieder die geen Nederlander is, ook voor onderdanen van andere lidstaten. -/
 @[artikel "Ya 14"]
 def art_Ya14_kiesgerechtigd {G : Type} (lichaam : G → Bool) (p : Persoon G) (d : Peildagen) : Bool :=
-  (match p.woonplaats with | .openbaarLichaam g => lichaam g | _ => false) && p.achttien d &&
+  p.woontInLichaam lichaam && p.achttien d &&
     (p.nederlander || ((p.verblijfBES || p.zetelverdrag) && decide (5 ≤ p.onafgebrokenJaren))) &&
     !art_B3_lid3_uitgezonderd p && !p.ontzet d.kandidaatstelling
+
+/-- Art. Ya 22 met B 2: kiesrecht voor het kiescollege in een openbaar lichaam. De regels voor provinciale staten gelden, met "het openbaar
+lichaam" in plaats van "de provincie". Alleen Nederlanders kiezen dus mee. -/
+@[artikel "Ya 22", artikel "B 2"]
+def art_Ya22_kiesgerechtigd {G : Type} (lichaam : G → Bool) (p : Persoon G) (d : Peildagen) : Bool :=
+  p.woontInLichaam lichaam && p.nederlander && p.achttien d && !p.ontzet d.kandidaatstelling
+
+/-- **Wie voor het kiescollege kiest, kiest ook voor de eilandsraad; omgekeerd niet.** Een inwoner zonder de Nederlandse nationaliteit mag
+de eilandsraad kiezen, maar niet het college dat de Eerste Kamer kiest. -/
+theorem art_Ya22_engerDanYa14 {G : Type} (lichaam : G → Bool) (p : Persoon G) (d : Peildagen) :
+    art_Ya22_kiesgerechtigd lichaam p d = (p.nederlander && art_Ya14_kiesgerechtigd lichaam p d) := by
+  cases hn : p.nederlander <;> simp [art_Ya22_kiesgerechtigd, art_Ya14_kiesgerechtigd, art_B3_lid3_uitgezonderd, hn]
 
 /-- Art. Q 1 lid 1, Ua 1 lid 1 en Ya 30 lid 1: de kiezers van de Eerste Kamer. -/
 @[artikel "Q 1" 1, artikel "Ua 1" 1, artikel "Ya 30" 1]
@@ -258,9 +276,9 @@ theorem art_B5_uitgesloten {G : Type} (gebied : G → Bool) (p : Persoon G) (d :
     art_B1_kiesgerechtigd p d = false ∧ art_B2_kiesgerechtigd gebied p d = false ∧
     art_B2a_kiesgerechtigd gebied p d = false ∧ art_B3_kiesgerechtigd gebied p d = false ∧
     art_Pa2_kiesgerechtigd p d = false ∧ art_Y3_kiesgerechtigd p d = false ∧
-    art_Ya14_kiesgerechtigd gebied p d = false := by
+    art_Ya14_kiesgerechtigd gebied p d = false ∧ art_Ya22_kiesgerechtigd gebied p d = false := by
   simp [art_B1_kiesgerechtigd, art_B2_kiesgerechtigd, art_B2a_kiesgerechtigd, art_B3_kiesgerechtigd,
-    art_Pa2_kiesgerechtigd, art_Y3_kiesgerechtigd, art_Ya14_kiesgerechtigd, h]
+    art_Pa2_kiesgerechtigd, art_Y3_kiesgerechtigd, art_Ya14_kiesgerechtigd, art_Ya22_kiesgerechtigd, h]
 
 /-- Art. B 6 lid 1 en 2: wie op de dag van de stemming rechtmatig van zijn vrijheid is beroofd, stemt
 alleen bij volmacht, tenzij hij feitelijk kan komen of aanspraak heeft op periodiek verlof. -/
