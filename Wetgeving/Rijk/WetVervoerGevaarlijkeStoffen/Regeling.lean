@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Wet vervoer gevaarlijke stoffen"
   soort := .wet
   id := some "BWBR0007606"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0007606/2024-02-09"
+  toestand := some "2025-01-01"
+  bron := some "https://wetten.overheid.nl/BWBR0007606/2025-01-01"
 
 end Wetgeving.WetVervoerGevaarlijkeStoffen
