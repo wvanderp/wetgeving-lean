@@ -18,7 +18,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Regeling
 import Wetgeving.Gemeente.Nissewaard.AanpakWoonoverlastNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.AanplakbordenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.AanwijzingsbesluitStandplaatsenNissewaard.Regeling
-import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard2020.Regeling
+import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.BeleidSluitingstijdenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.CameratoezichtNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.CollectieveFestiviteitenNissewaard.Regeling

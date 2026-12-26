@@ -66,6 +66,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.BorrelOpDeBerni
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.BuurtfeestInDeAkkers
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.DronkenNaarHuis
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.FeestjeInDeTuin
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.OudEnNieuwInHetCafe
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.VanTerrasNaarStraat
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.WijnBijDeKapper
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Scenarios.WijnBijDeSpeeltuin

@@ -54,6 +54,12 @@ besluiten kunnen nog over 9 februari 2024 gaan; dan staat die datum erbij.
 
 Niet meegenomen: tijdelijke noodbevelen en noodverordeningen, huisregels van gebouwen en verhuurders, en de voorwaarden bij een evenement.
 
+## De jaarwisseling
+
+| Scenario | Vraag |
+|---|---|
+| [OudEnNieuwInHetCafe](Scenarios/OudEnNieuwInHetCafe.lean) | hoe laat een café dicht moet en hoe hard de muziek mag |
+
 ## Besluiten die niet zijn gevonden
 
 De APV verwijst naar besluiten die niet in CVDR of het Gemeenteblad zijn gevonden. De regel neemt ze dan als invoer.

@@ -1,5 +1,5 @@
 import Wetgeving.Gemeente.Nissewaard.AanplakbordenNissewaard.H01.Aanwijzing
-import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard2020.H01.Aanwijzing
+import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard.H01.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.HondenlosloopgebiedenNissewaard.H01.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.CameratoezichtNissewaard.H01.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.CollectieveFestiviteitenNissewaard.H01.Aanwijzing
@@ -90,7 +90,7 @@ def OudBesluit.volgensArt6_5 : OudBesluit → Option Bepaling
 /-- Wanneer het besluit gold, uit de module van dat besluit. -/
 def OudBesluit.looptijd : OudBesluit → Looptijd
   | .aanplakbordenAanwijzing | .aanplakbordenRegels => AanplakbordenNissewaard.art5_looptijd
-  | .sluitingstijden2020 => AfwijkendeSluitingstijdenNissewaard2020.art2_looptijd2020
+  | .sluitingstijden2020 => AfwijkendeSluitingstijdenNissewaard.art2_looptijd2020
   | .hondenlosloop | .hondenuitlaat => HondenlosloopgebiedenNissewaard.art3_looptijd
   | .cameratoezicht =>
       ⟨CameratoezichtNissewaard.art1_versie1.looptijd.van, some CameratoezichtNissewaard.art2_laatsteDag⟩

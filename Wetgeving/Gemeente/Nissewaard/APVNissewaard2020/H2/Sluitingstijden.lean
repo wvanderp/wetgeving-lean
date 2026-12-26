@@ -2,7 +2,7 @@ import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.H01.Sluitingstijd
 import Wetgeving.Gemeente.Nissewaard.BeleidSluitingstijdenNissewaard.H01.Sluitingstijden
-import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard2020.H01.Aanwijzing
+import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard.H01.Aanwijzing
 import Wetgeving.Rijk.BesluitVaststellingZomertijd.H01.Zomertijd
 import Wetgeving.Rijk.WetMilieubeheer.H10.Afvalstoffen
 import Wetgeving.Rijk.Opiumwet.H01.Sluiting
@@ -465,8 +465,8 @@ def art2_29_lid10_lexSilentioPositivo : Wetgeving.Dienstenwet.Regeling := .nietV
 
 /-! ## APV 2:30 Afwijking sluitingstijd; tijdelijke sluiting -/
 
-open Wetgeving.AfwijkendeSluitingstijdenNissewaard2020 in
-/-- De aanwijzingsbesluiten voor Nieuwjaarsnacht (2020 en 2024) en Koningsnacht (2020). -/
+open Wetgeving.AfwijkendeSluitingstijdenNissewaard in
+/-- De aanwijzingsbesluiten voor de Nieuwjaarsnacht (2020 en 2024 tot en met 2027) en de Koningsnacht (2020). -/
 @[artikel "2:30"]
 def art2_30_nieuwjaarEnKoningsnacht (l : Lezing) (g : Gebied) : Art2_30_Besluit :=
   .andereTijden fun t => art1_afwijking l g t.datum t.minuut
@@ -516,6 +516,30 @@ theorem art2_30_kan_verruimen :
     ¬ art2_29_overtredingInrichting nacht (.op ⟨2024, 1, 1⟩ 1 30) ∧
     art2_29_overtredingInrichting cafe (.op ⟨2024, 1, 1⟩ 1 30) ∧
     art2_30_gesloten nacht (.op ⟨2024, 1, 1⟩ 2 0) := by decide +kernel
+
+/-- **De Nieuwjaarsnacht van 2027.** 1 januari is een vrijdag. Een café mag tot 04.00 uur open zijn in plaats van 01.00 uur, in heel de
+gemeente. Van 04.00 tot 06.00 uur is het dicht. Op 2 januari gelden de gewone tijden van zaterdag weer. -/
+theorem art2_30_nieuwjaar2027 (g : Wetgeving.AfwijkendeSluitingstijdenNissewaard.Gebied) :
+    let cafe : Art2_29_Inrichting := { ruimte := art2_27_voorbeeldCafe }
+    let nacht := { cafe with besluit := some (art2_30_nieuwjaarEnKoningsnacht .letterlijk g) }
+    ¬ art2_30_gesloten nacht (.op ⟨2027, 1, 1⟩ 3 59) ∧ art2_30_gesloten cafe (.op ⟨2027, 1, 1⟩ 1 0) ∧
+    art2_30_gesloten nacht (.op ⟨2027, 1, 1⟩ 4 0) ∧ ¬ art2_30_gesloten nacht (.op ⟨2027, 1, 1⟩ 6 0) ∧
+    ¬ art2_30_gesloten nacht (.op ⟨2027, 1, 2⟩ 5 0) ∧ art2_30_gesloten nacht (.op ⟨2027, 1, 2⟩ 5 30) := by
+  cases g <;> decide +kernel
+
+/-- Het besluit noemt een duur en een tijdstip. Zij passen bij elkaar als de gewone sluiting van 2:29 lid 1 precies zoveel uur voor het
+genoemde tijdstip begint. -/
+@[artikel "2:30"]
+def art2_30_verruimingKlopt (b : Wetgeving.AfwijkendeSluitingstijdenNissewaard.Nieuwjaarsbesluit) : Bool :=
+  (List.range 4).all fun u => decide
+    (art2_29_lid1_inrichtingGesloten (.vanTijdstip (Datum.nr ⟨b.jaar, 1, 1⟩ * 1440 + hm u 0)) ↔
+      b.geslotenVanafUur ≤ u + b.verruimingUren)
+
+/-- **Bevinding.** Voor 2025 en 2027 noemt het besluit één uur verruiming en 04.00 uur, terwijl de gewone sluitingstijd op die dag 01.00 uur
+is. In 2024 (één uur, 02.00 uur) en 2026 (drie uur, 04.00 uur) klopt het. -/
+theorem art2_30_verruimingKloptNiet :
+    (Wetgeving.AfwijkendeSluitingstijdenNissewaard.nieuwjaarsbesluiten.filter (!art2_30_verruimingKlopt ·)).map (·.jaar) =
+      [2025, 2027] := by decide +kernel
 
 /-- Een tijdelijke sluiting overdag: wie dan open is, overtreedt niet 2:29 maar het besluit. -/
 example :

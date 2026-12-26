@@ -1,7 +1,7 @@
 # Bijgewerkt door `lake exe wetgeving kwaliteit --bijwerk`. Per regeling: regels, losse regels en
 # koppelingen die al kunnen maar nog ontbreken. De laatste twee gaan alleen omlaag; van nieuwe regels mag
 # hooguit een vijfde los staan. Moet een getal toch omhoog, wijzig het dan met de hand en zeg in de commit waarom.
-APVNissewaard2020 942 93 0
+APVNissewaard2020 943 93 0
 AVG 7 1 0
 AanmaningskostenRenkumHof2025 14 0 0
 AanplakbordenNissewaard 11 1 0
@@ -9,7 +9,7 @@ AanwijzingVerlenerUniverselePostdienst2009 1 0 0
 AanwijzingsbesluitStandplaatsenNissewaard 4 1 0
 ActiviteitenbesluitMilieubeheer 21 2 0
 AfwijkenVanAfdelingRvS2026 2 0 0
-AfwijkendeSluitingstijdenNissewaard2020 5 0 0
+AfwijkendeSluitingstijdenNissewaard 8 0 0
 Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
