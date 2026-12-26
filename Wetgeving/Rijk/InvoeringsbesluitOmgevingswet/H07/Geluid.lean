@@ -1,3 +1,4 @@
+import Basis.Kalender
 import Basis.Verwijzing
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.H07.Activiteit
 
@@ -134,7 +135,9 @@ structure Geluid where
   toegelaten op grond van een omgevingsplan of een omgevingsvergunning voor een
   omgevingsplanactiviteit. -/
   gebouwToegelaten : Bool := true
-  /-- Art. 22.54 lid 2: gezoneerd industrieterrein, tijdelijk gebouw of niet-geluidgevoelige gevel. -/
+  /-- Art. 22.54 lid 2: gezoneerd industrieterrein, tijdelijk gebouw of niet-geluidgevoelige gevel. Tel hier ook mee wat de Vangnetregeling
+  Omgevingswet uitzondert: een "dove gevel" of een gevel waarvoor van de geluidnormen is afgeweken (art. 2.3a), een woning die alleen voor mantelzorg
+  is toegelaten (art. 2.3b) en het geluid van een hoogspanningsleiding (art. 2.4). -/
   uitgezonderdGebouw : Bool := false
   bron : Geluidbron := .andere
   meetplaats : Meetplaats
@@ -292,5 +295,16 @@ koninklijk besluit te bepalen tijdstip. Daarop rust de voortgezette werking van 
 def art8_2_2_blijftGelden (g : Activiteitenbesluitgrond) (vanKracht tijdstipVerstreken : Bool) :
     Bool :=
   g != .andere && vanKracht && !tijdstipVerstreken
+
+/-- Art. 8.2.2: het tijdstip is 1 januari 2032 (Stb. 2023, 267). -/
+@[artikel "8.2.2"]
+def art8_2_2_tijdstip : Datum := ⟨2032, 1, 1⟩
+
+/-- **De festiviteiten van APV 4:2 en 4:3 steunen hier nog op tot en met 31 december 2031.** Daarna moeten zij in het omgevingsplan staan. -/
+theorem art8_2_2_laatsteDag (g : Activiteitenbesluitgrond) (h : g ≠ .andere) (nu : Datum) :
+    art8_2_2_blijftGelden g true (decide (art8_2_2_tijdstip.nr ≤ nu.nr)) = decide (nu.nr < art8_2_2_tijdstip.nr) := by
+  by_cases hn : nu.nr < art8_2_2_tijdstip.nr
+  · simp [art8_2_2_blijftGelden, h, hn, Nat.not_le.2 hn]
+  · simp [art8_2_2_blijftGelden, hn, Nat.not_lt.1 hn]
 
 end Wetgeving.InvoeringsbesluitOmgevingswet

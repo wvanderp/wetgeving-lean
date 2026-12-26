@@ -4,7 +4,7 @@ import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H02.Zorgplicht
 /-!
 # Bruidsschat, art. 22.41: op welke activiteiten afdeling 22.3 van toepassing is
 
-Art. 7.1 Invoeringsbesluit Omgevingswet (BWBR0044923, toestand 2024-01-01) zet deze regels in het
+Art. 7.1 Invoeringsbesluit Omgevingswet (BWBR0044923, toestand van 1 oktober 2026; art. 7.1 is sinds 1 januari 2024 niet gewijzigd) zet deze regels in het
 tijdelijke deel van ieder omgevingsplan (Omgevingswet art. 22.1 onder c). De wettenbank geeft de
 tekst niet; die staat in Stb. 2020, 400, gewijzigd bij Stb. 2020, 557, Stb. 2021, 98, Stb. 2022, 172
 en Stb. 2022, 181. De artikelnummers 22.x zijn die van het omgevingsplan zelf.

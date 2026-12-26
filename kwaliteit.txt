@@ -59,7 +59,7 @@ HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
 HorenNevenverzoekenHR2019 3 0 0
 IVRK 4 0 0
-InvoeringsbesluitOmgevingswet 27 1 0
+InvoeringsbesluitOmgevingswet 31 0 0
 InvoeringswetOmgevingswet 20 0 0
 Invorderingswet1990 3 2 0
 KamerverhuurNissewaard 8 2 0
