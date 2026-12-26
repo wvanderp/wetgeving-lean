@@ -156,4 +156,20 @@ def art44_inOrde (doorWerknemersBetaald : Nat) : Bool := doorWerknemersBetaald =
 /-- **Veiligheidsschoenen zijn voor rekening van de baas**, maar op het doorberekenen staat geen boete: art. 44 ontbreekt in art. 33. -/
 theorem art44_zonderBoete (n : Nat) : art44_inOrde (n + 1) = false ∧ beboetbaar nr!"44" = false := by refine ⟨by simp [art44_inOrde], by decide⟩
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- De bedrijfsarts, de andere deskundigen en de werknemers van een arbodienst begaan zelf een overtreding, elk bij hun eigen eis. -/
+theorem overtreding_deskundigen (e : Bijstandseis) : overtredingDeskundigen.any (·.omvat nr!"14" (some 2) (some e.letter)) = (e.verantwoordelijke != .werkgever) ∧
+    art33_lid1.any (·.omvat nr!"14" (some 2) (some e.letter)) = (e.verantwoordelijke == .werkgever) ∧ overtredingDeskundigen.any (·.omvat nr!"14a" (some 4) none) = true := by cases e <;> decide +kernel
+
+/-- Regels uit een besluit zijn alleen beboetbaar als het besluit het zegt. -/
+theorem besluitregel_aangewezen (a : Bool) : beboetbaar nr!"16" (some 10) none a = a ∧ beboetbaar nr!"16" (some 1) none a = false := by cases a <;> decide +kernel
+
+/-- Een eerdere fout telt alleen als zij soortgelijk en onherroepelijk is, en van vóór deze. -/
+theorem recidive_telt (s o x : Bool) (d : Dag) : (EerdereOvertreding.mk (Datum.nr ⟨2025, 1, 1⟩) s o x).telt (Datum.nr ⟨2026, 1, 1⟩) = (s && o) ∧ (EerdereOvertreding.mk d s o x).telt d = false := by
+  refine ⟨by cases s <;> cases o <;> cases x <;> decide +kernel, ?_⟩
+  simp [EerdereOvertreding.telt]
+
 end Wetgeving.Arbeidsomstandighedenwet

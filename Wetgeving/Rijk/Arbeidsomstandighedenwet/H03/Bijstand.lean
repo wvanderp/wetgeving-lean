@@ -1,5 +1,6 @@
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H02.Beleid
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H03.Raadpleging2026
+import Wetgeving.Rijk.WetEconomischeDelicten.H01.Notatie
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H03.Faciliteiten
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H04a.Instemming
 
@@ -388,14 +389,51 @@ inductive Inzagestuk where
 
 /-- Waar elk stuk in deze wet staat, met het lid dat art. 15a noemt. -/
 @[artikel "15a"]
-def Inzagestuk.plaats : Inzagestuk → String × Option Nat
-  | .ongevallen => ("9", none) | .eis => ("27", some 1) | .stillegging => ("28", some 1) | .recidivebevel => ("28a", some 2) | .last => ("28b", none)
-  | .ontheffingsverzoek => ("30", some 2) | .boeterapport => ("36", some 1) | .boetebeschikking => ("37", some 1)
+def Inzagestuk.plaats : Inzagestuk → WetEconomischeDelicten.Nummer × Option Nat
+  | .ongevallen => (nr!"9", none) | .eis => (nr!"27", some 1) | .stillegging => (nr!"28", some 1) | .recidivebevel => (nr!"28a", some 2) | .last => (nr!"28b", none)
+  | .ontheffingsverzoek => (nr!"30", some 2) | .boeterapport => (nr!"36", some 1) | .boetebeschikking => (nr!"37", some 1)
 
 /-- De artikelen van hoofdstuk 5 tot en met 7 die geen genummerde leden hebben. -/
-def zonderLeden : List String := ["25", "26", "28b", "32", "37", "38", "43"]
+def zonderLeden : List WetEconomischeDelicten.Nummer := [nr!"25", nr!"26", nr!"28b", nr!"32", nr!"37", nr!"38", nr!"43"]
 
 /-- **Art. 15a onder h noemt een lid dat niet bestaat**: "artikel 37, eerste lid". Art. 37 heeft geen leden. Bij de andere stukken klopt de verwijzing. -/
 theorem art15a_lidBestaatNiet (s : Inzagestuk) : (zonderLeden.contains s.plaats.1 && s.plaats.2.isSome) = true ↔ s = .boetebeschikking := by cases s <;> decide
+
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- De bijstand is op peil, onafhankelijk en zonder straf voor wie haar geeft. -/
+theorem bijstandspositie_elkeEis (p o b : Bool) : (Bijstandspositie.mk p o b).inOrde = true ↔ p = true ∧ o = true ∧ b = false := by cases p <;> cases o <;> cases b <;> decide
+
+/-- Wie de bijstand geeft, volgt uit de mogelijkheden: zelf, samen of van buiten. -/
+theorem bijstand_perMogelijkheid (m : Mogelijkheden) (n : Nat) : [Bijstandverlener.eigenWerknemers, .gemengd, .extern].map (·.toegestaan m n false) = [m == .voldoende, m == .onvoldoende, m == .geen] ∧
+    Bijstandverlener.werkgeverZelf.toegestaan m n false = false := by simp [Bijstandverlener.toegestaan]
+
+/-- Een certificaat of een inschrijving als bedrijfsarts: een van beide is genoeg. -/
+theorem deskundige_eenIsGenoeg (c b : Bool) : (Arbodeskundige.mk c b).bevoegd = true ↔ c = true ∨ b = true := by cases c <;> cases b <;> decide
+
+/-- Een keuring is alleen aan regels gebonden als de werkgever er een wil, en een besluit kan alleen de toetsing van de RI&E niet vrijstellen. -/
+theorem taak_vrijstelling (l b : Bool) (w : Werkgeversomvang) : (Arbotaak.aanstellingskeuring l).verplicht w b = (l && !b) ∧ Arbotaak.consultatie.verplicht w b = !b ∧ Arbotaak.gezondheidsonderzoek.verplicht w b = !b ∧
+    Arbotaak.verzuimbegeleiding.verplicht w b = !b ∧ Arbotaak.toetsing.verplicht w b = Arbotaak.toetsing.verplicht w false := by cases l <;> cases b <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Eén-en-veertig uur is te veel voor de vrijstelling. -/
+theorem toetsing_uren : (Werkgeversomvang.mk 3 40 false).toetsingVrij = true ∧ (Werkgeversomvang.mk 3 41 false).toetsingVrij = false ∧ (Werkgeversomvang.mk 25 900 true).toetsingVrij = true ∧
+    (Werkgeversomvang.mk 26 900 true).toetsingVrij = false := by decide
+
+/-- Een second opinion komt er alleen op verzoek, en niet bij zwaarwegend bezwaar. -/
+theorem secondOpinion_elkeEis (g z : Bool) : secondOpinionVerplicht g z .consultatie = (g && !z) := by cases g <;> cases z <;> decide
+
+/-- Maatwerk met de raad staat op papier en begint niet vóór zijn ingangsdag; een wijziging sluit het oude tijdvak af. -/
+theorem maatwerk_elkeEis (s : Bool) : let d := Datum.nr ⟨2025, 6, 1⟩; let o : Onderneming := ⟨true, 60⟩
+    (Maatwerk.mk (.metOrgaan s) (Datum.nr ⟨2025, 1, 1⟩) none).geldt o d = s ∧ (Maatwerk.mk .cao (Datum.nr ⟨2025, 6, 2⟩) none).geldt o d = false ∧
+    (Maatwerk.mk .cao (Datum.nr ⟨2025, 1, 1⟩) (some (Datum.nr ⟨2025, 6, 1⟩))).geldt o d = false ∧ (Maatwerk.mk .cao (Datum.nr ⟨2025, 1, 1⟩) (some (Datum.nr ⟨2025, 6, 2⟩))).geldt o d = true := by
+  cases s <;> decide +kernel
+
+/-- Een arbodienst van buiten mag als het binnen niet of niet helemaal lukt. -/
+theorem arbodienst_buiten : [Mogelijkheden.voldoende, .onvoldoende, .geen].map (Arbodienst.mk true false).toegestaan = [false, true, true] ∧ (Arbodienst.mk true true).toegestaan .voldoende = true := by decide
+
+/-- De plaats van de vier stukken van art. 15a die geen bevel of last zijn. -/
+theorem inzage_plaatsen : [Inzagestuk.ongevallen, .eis, .ontheffingsverzoek, .boeterapport].map (·.plaats) = [(nr!"9", none), (nr!"27", some 1), (nr!"30", some 2), (nr!"36", some 1)] := by decide
 
 end Wetgeving.Arbeidsomstandighedenwet

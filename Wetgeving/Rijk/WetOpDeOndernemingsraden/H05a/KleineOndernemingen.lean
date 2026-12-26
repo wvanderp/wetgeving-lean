@@ -219,4 +219,28 @@ def pensioenoverlegVerplicht (o : Orgaan) (gemotiveerdVerzoek : Bool) : Bool := 
 theorem pensioenoverleg_klein (v : Bool) : pensioenoverlegVerplicht .kleinePersoneelsvertegenwoordiging v = false ∧ pensioenoverlegVerplicht .personeelsvertegenwoordiging v = v := by
   cases v <;> decide
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Alleen over pensioen, en alleen als het er al op papier is, moet de informatie schriftelijk. -/
+theorem pensioeninformatie_elkeEis (p s : Bool) : pensioeninformatieSchriftelijk p s = true ↔ p = true ∧ s = true := by cases p <;> cases s <;> decide
+
+/-- Een jaar met één vergadering, of zonder de algemene gang van zaken, voldoet niet. -/
+theorem vergaderjaar_elkeEis (b : Bool) : let bedrijf : Bedrijf := ⟨20, false, none⟩
+    (Vergaderjaar.mk [b, false] []).voldoet bedrijf = b ∧ (Vergaderjaar.mk [true] []).voldoet bedrijf = false := by cases b <;> decide
+
+/-- Een vertegenwoordiging heeft minstens drie goed gekozen leden, en bestaat niet naast een ondernemingsraad. -/
+theorem vertegenwoordiging_elkeEis (g : Bool) (n : Nat) (v : Option Vertegenwoordiging) : (Vertegenwoordiging.mk 3 g).geldig = g ∧ (Vertegenwoordiging.mk 2 g).geldig = false ∧ (Bedrijf.mk n true v).soortVertegenwoordiging = none ∧
+    (Bedrijf.mk 49 false v).soortVertegenwoordiging = some .personeelsvertegenwoordiging ∧ (Bedrijf.mk 50 false v).soortVertegenwoordiging = none := by cases g <;> simp [Vertegenwoordiging.geldig, Bedrijf.soortVertegenwoordiging, grensOndernemingsraad, grensVergadering]
+
+/-- Bij zes maanden dienst gelden de plichten van art. 35b, en bij verhindering kan een bevoegde werknemer het overleg voeren. -/
+theorem zesMaanden (o n : Nat) (z : Bool) : (art35b_lid8_geldtVoor ⟨⟨.inDienst false, ⟨false, false⟩, [o], o⟩, n⟩ = true ↔ 6 ≤ n) ∧ Gespreksleider.bevoegdWerknemer.mag z true = true := by
+  simp [art35b_lid8_geldtVoor, Personeelslid.maandenWerkzaam, Werkende.werkzaam, Zeggenschap.bestuurder, Gespreksleider.mag]
+  exact decide_eq_true_iff
+
+/-- Is het onderwerp al in de cao geregeld, of is er een ondernemingsraad, dan vraagt de ondernemer de personeelsvergadering geen advies. -/
+theorem personeelsadvies_uitzonderingen (n : Nat) : (IngrijpendBesluit.mk n true).adviesNodig ⟨20, false, none⟩ = false ∧ (IngrijpendBesluit.mk n false).adviesNodig ⟨20, true, none⟩ = false := by
+  simp [IngrijpendBesluit.adviesNodig, Bedrijf.vergaderplicht]
+
 end Wetgeving.WetOpDeOndernemingsraden

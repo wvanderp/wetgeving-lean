@@ -193,4 +193,25 @@ def Samenwerking.inOrde (s : Samenwerking) : Bool :=
 theorem samenwerking_papier (d : Bool) (b : Dag) (n : Nat) (h : 1 < n) : (Samenwerking.mk n d true b (some b)).inOrde = false ∧ (Samenwerking.mk 1 d true b none).inOrde = true := by
   simp [Samenwerking.inOrde, Nat.not_le.2 h]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Aan voorwaarden voldoen helpt alleen bij een voorwaardelijk verbod. -/
+theorem verbod_voorwaarden (v : Verbod) (a : Bool) : [Verbod.arbeid, .arbeidOnderVoorwaarden, .stof, .stofOnderVoorwaarden].map (·.toegestaan ⟨a, true, true, false⟩) = [false, a, false, a] ∧
+    (v.toegestaan ⟨false, false, true, false⟩ = false) := by cases a <;> cases v <;> decide
+
+/-- Wie door het besluit wordt genoemd, is gebonden als de wet dat toelaat: een eigenaar altijd, een zelfstandige bij gevaar of verdrag, een ander alleen door een verdrag. -/
+theorem besluit_noemt (g t : Bool) : let v : Voorschrift := ⟨g, t, [.zelfstandige, .eigenaarOfBeheerder, .ander]⟩
+    [Normadressaat.zelfstandige, .eigenaarOfBeheerder, .ander, .vrijwilliger].map v.bindt = [g || t, true, t, false] := by cases g <;> cases t <;> decide
+
+/-- Maatwerk kan pas als het besluit het toelaat, en met de raad alleen schriftelijk. -/
+theorem art17_elkeEis (b g s : Bool) (n : Nat) : art17_maatwerk b g .cao ⟨false, n⟩ = (b && g) ∧ art17_maatwerk b g (.metOrgaan s) ⟨true, n⟩ = (b && g && s) := by cases b <;> cases g <;> cases s <;> exact ⟨rfl, rfl⟩
+
+/-- Werkgevers op één plek werken doelmatig samen; bij aangewezen werk staat het de dag ervoor op papier. -/
+theorem samenwerking_elkeEis (d a : Bool) (b : Nat) : (Samenwerking.mk 2 d a (b + 1) (some b)).inOrde = d ∧ (Samenwerking.mk 2 d false b none).inOrde = d := by cases d <;> cases a <;> simp [Samenwerking.inOrde]
+
+/-- Zonder periodiek aanbod voldoet de werkgever niet, ook niet als iemand uit zichzelf ging. -/
+theorem keuring_aanbod (o : Bool) (d : Arbodeskundige) : art18_voldaan false o d = false := rfl
+
 end Wetgeving.Arbeidsomstandighedenwet

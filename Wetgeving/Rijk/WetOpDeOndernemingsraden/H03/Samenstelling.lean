@@ -318,4 +318,61 @@ def art13_uitsluitbaar (v : Uitsluitingsverzoeker) (b : Belemmering) (betrokkene
 theorem art13_eigenGrond (b : Belemmering) (g t : Bool) :
     (art13_uitsluitbaar .ondernemer b g t && art13_uitsluitbaar .ondernemingsraad b g t) = false := by cases b <;> cases g <;> cases t <;> rfl
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een vakbond die aan alle eisen voldoet. -/
+def voorbeeldbond (g : Fin 6 → Bool) : Werknemersvereniging where
+  organisatie :=
+    { heeftLeden := true, meerzijdigOpgericht := g 0, notarieleAkte := g 1,
+      statuten := some ⟨some "Bond", some "Utrecht", some "belangen van werknemers", true, true, true, true⟩ }
+  statutairBelangenWerknemers := g 2
+  werkzaamInBedrijfstak := g 3
+  rechtsbevoegdSinds := Datum.nr ⟨2025, 1, 1⟩
+  leden := [⟨⟨.inDienst false, ⟨false, false⟩, [1], 1⟩, if g 4 then 3 else 2⟩]
+
+/-- Zes eisen voor een lijst van een vakbond: opgericht als vereniging, bij notariële akte, met het juiste doel, werkzaam in de bedrijfstak, met een lid dat al drie maanden werkt, en na overleg. -/
+theorem vakbondslijst_elkeEis (g : Fin 6 → Bool) : (Lijstindiener.vereniging (voorbeeldbond g) (g 5)).toegestaan (Datum.nr ⟨2027, 1, 1⟩) = true ↔ ∀ i, g i = true := by
+  have h : ∀ a b c d e f : Bool, (Lijstindiener.vereniging (voorbeeldbond fun i => match i with | 0 => a | 1 => b | 2 => c | 3 => d | 4 => e | 5 => f) f).toegestaan (Datum.nr ⟨2027, 1, 1⟩) =
+      (a && b && c && d && e && f) := by decide +kernel
+  have hg : g = fun i => match i with | 0 => g 0 | 1 => g 1 | 2 => g 2 | 3 => g 3 | 4 => g 4 | 5 => g 5 := by
+    funext i; match i with | 0 | 1 | 2 | 3 | 4 | 5 => rfl
+  have h2 := h (g 0) (g 1) (g 2) (g 3) (g 4) (g 5)
+  rw [← hg] at h2
+  rw [h2]
+  simp only [Bool.and_eq_true]
+  constructor
+  · rintro ⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ i
+    match i with | 0 => exact h0 | 1 => exact h1 | 2 => exact h2 | 3 => exact h3 | 4 => exact h4 | 5 => exact h5
+  · exact fun h => ⟨⟨⟨⟨⟨h 0, h 1⟩, h 2⟩, h 3⟩, h 4⟩, h 5⟩
+
+/-- Twee jaar rechtsbevoegdheid, op de dag af; de jaren van een voorganger tellen mee. -/
+theorem vakbond_tweeJaar : (voorbeeldbond fun _ => true).erkend (Datum.nr ⟨2026, 12, 31⟩) = false ∧ (voorbeeldbond fun _ => true).erkend (Datum.nr ⟨2027, 1, 1⟩) = true ∧
+    { voorbeeldbond (fun _ => true) with voorgangerSinds := some (Datum.nr ⟨2020, 1, 1⟩) }.erkend (Datum.nr ⟨2025, 2, 1⟩) = true := by decide +kernel
+
+/-- De stemming is geheim én schriftelijk. -/
+theorem verkiezing_elkeEis (g s : Bool) : (Verkiezing.mk g s [.vereniging (voorbeeldbond fun _ => true) true]).geldig (Datum.nr ⟨2027, 1, 1⟩) = (g && s) := by
+  cases g <;> cases s <;> decide +kernel
+
+/-- Een lijst van personeel heeft alleen kiesgerechtigden, en is niet leeg. -/
+theorem personeelslijst (m n : Nat) (h : m < 3) (hn : 3 ≤ n) (op : Dag) : let p (k : Nat) : Personeelslid := ⟨⟨.inDienst false, ⟨false, false⟩, [1], 1⟩, k⟩
+    (Lijstindiener.personen [(p n, false)]).toegestaan op = true ∧ (Lijstindiener.personen [(p n, false), (p m, false)]).toegestaan op = false ∧ (Lijstindiener.personen []).toegestaan op = false := by
+  have h1 : ¬ 3 ≤ m := by omega
+  simp [Lijstindiener.toegestaan, Personeelslid.kiesgerechtigd, Personeelslid.maandenWerkzaam, Werkende.werkzaam, Zeggenschap.bestuurder, Diensttijdeis.maanden, h1, hn]
+
+/-- De raad kan de diensttijd verlagen, maar alleen als dat de toepassing van de wet bevordert. -/
+theorem diensttijd_reglement (n : Nat) : (Diensttijdeis.mk (some n) true).maanden = n ∧ (Diensttijdeis.mk (some n) false).maanden = 3 ∧ (Diensttijdeis.mk none true).maanden = 3 := ⟨rfl, rfl, rfl⟩
+
+/-- Ontslag nemen vraagt een brief aan voorzitter en ondernemer; dan is het lid weg op de gekozen dag. -/
+theorem ontslag_tweeBrieven (v o : Bool) : (Lidmaatschap.mk (Datum.nr ⟨2024, 3, 1⟩) .drieJaar none (some ⟨Datum.nr ⟨2025, 3, 1⟩, v, o⟩)).einde =
+    if v && o then Datum.nr ⟨2025, 3, 1⟩ else Datum.nr ⟨2027, 3, 1⟩ := by cases v <;> cases o <;> decide +kernel
+
+/-- Zonder het lid te horen, of zonder bepaalde termijn, kan de kantonrechter niemand uitsluiten. -/
+theorem uitsluiting_elkeEis (g t : Bool) : art13_uitsluitbaar .ondernemer .overleg g t = (g && t) ∧ art13_uitsluitbaar .ondernemingsraad .raadswerk g t = (g && t) := by
+  cases g <;> cases t <;> decide
+
+/-- Bij de helft-om-helftregeling zit de eerste groep twee jaar en de tweede vier. -/
+theorem halfOmHalf_jaren : (Aftreedschema.halfOmHalf true).jaren = 2 ∧ (Aftreedschema.halfOmHalf false).jaren = 4 ∧ Aftreedschema.vierJaar.jaren = 4 ∧ Aftreedschema.tweeJaar.jaren = 2 := by decide
+
 end Wetgeving.WetOpDeOndernemingsraden

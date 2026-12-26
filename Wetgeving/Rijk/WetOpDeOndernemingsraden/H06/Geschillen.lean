@@ -135,4 +135,15 @@ theorem lijstrecht_vorderingsrecht (v : Werknemersvereniging) (o : Bool) (op : D
   simp only [Personeelslid.kiesgerechtigd, Bool.and_eq_true] at hk
   exact ⟨h1, p, hp, hk.1⟩
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een buitenstaander komt er niet in, en over de overige plichten alleen raad en ondernemer. -/
+theorem verzoeker_wie (v : Verzoeker) : (v.mag .overig = true ↔ v = .ondernemer ∨ v = .ondernemingsraad) ∧ (v.mag .verkiezing = false ↔ v = .buitenstaander) := by cases v <;> decide
+
+/-- De ondernemer mag pas zelf een raad laten kiezen als de ontbonden raad dat ook nalaat. -/
+theorem machtiging_elkeEis (g n : Bool) : (Nakoming.mk .ondernemingsraad g n).mogelijk .machtigingOndernemer = (g && n) ∧ (Nakoming.mk .ondernemer g n).mogelijk .machtigingOndernemer = false := by
+  cases g <;> cases n <;> decide
+
 end Wetgeving.WetOpDeOndernemingsraden

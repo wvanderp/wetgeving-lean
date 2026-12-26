@@ -270,4 +270,31 @@ theorem art24_gastOntbreekt (n : Nat) (t : Bool) : art24_voldaan { rechtsvorm :=
     simp [Ondernemer.aanwezig]
   simp only [art24_voldaan, this]; rfl
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een voorstel van de raad moet over de onderneming gaan, op papier staan en zijn toegelicht. -/
+theorem initiatief_elkeEis (s t : Bool) (n : Nat) : (Initiatiefvoorstel.mk .onderneming s t (n + 1)).magBeslissen = (s && t) := by cases s <;> cases t <;> simp [Initiatiefvoorstel.magBeslissen, Overlegonderwerp.bespreekbaar]
+
+/-- Een bespreking telt als de ondernemer zijn voornemens meldde en er is afgesproken hoe de raad meedoet; twee per jaar zijn genoeg, één niet. -/
+theorem jaarbespreking_elkeEis (v b : Bool) : let o : Ondernemer := { rechtsvorm := .natuurlijkePersoon }
+    art24_voldaan o false [⟨v, b, []⟩, ⟨true, true, []⟩] = (v && b) ∧ art24_voldaan o false [⟨true, true, []⟩] = false := by cases v <;> cases b <;> decide
+
+/-- Bij één bestuurder valt alleen een bevoegd personeelslid in, en alleen bij verhindering; bij meer bestuurders een collega-bestuurder. -/
+theorem vervanging_perBestuur (b : Bool) : (Overlegvoerder.werkzaamPersoon b).magVoeren false (some .verhindering) = b ∧ (Overlegvoerder.werkzaamPersoon b).magVoeren true (some .verhindering) = false ∧
+    Overlegvoerder.persoonArt24.magVoeren false (some .verhindering) = true ∧ Overlegvoerder.medebestuurder.magVoeren true (some .bepaaldOnderwerp) = true := by cases b <;> decide
+
+/-- Bij een coöperatie komt de commissaris, bij een stichting het bestuur, en bij een eenmanszaak niemand. De raad kan ervan afzien. -/
+theorem aanwezigen_perRechtsvorm : (Ondernemer.mk .cooperatie true 0 1).aanwezig false = some .commissarissen ∧ (Ondernemer.mk .cooperatie false 0 1).aanwezig false = none ∧
+    (Ondernemer.mk (.stichting false) false 0 4).aanwezig false = some .bestuursleden ∧ (Ondernemer.mk .natuurlijkePersoon false 0 1).aanwezig false = none ∧
+    (Ondernemer.mk (.stichting false) false 0 4).aanwezig true = none := by decide
+
+/-- De voorzitters wisselen elkaar af; de eerste keer maakt het niet uit wie begint. -/
+theorem leiding_wissel (a q : Nat) (b : Bool) : (Overlegvergadering.mk a q b (some (!b)) false false).leidingInOrde = true ∧ (Overlegvergadering.mk a q b none false false).leidingInOrde = true := by
+  cases b <;> exact ⟨rfl, rfl⟩
+
+/-- Een adviseur van buiten kan de bestuurder bijstaan als hij als deskundige nodig is; anders niet. -/
+theorem buitenstaander_alsDeskundige (n : Bool) : Overlegvoerder.buitenstaander.magBijstaan n = n ∧ (Overlegvoerder.werkzaamPersoon false).magBijstaan n = true := ⟨rfl, rfl⟩
+
 end Wetgeving.WetOpDeOndernemingsraden

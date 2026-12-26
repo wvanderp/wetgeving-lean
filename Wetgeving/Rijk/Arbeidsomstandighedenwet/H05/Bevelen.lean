@@ -195,4 +195,38 @@ theorem onderbreking_bewijslast (g : Bool) : Werkonderbreking.houdtStand true fa
 theorem onderbreking_eindigt (e t g : Bool) : (Werkonderbreking.mk e t g true).bevoegd = false ∧ (Stillegging.mk true .ernstigGevaar false false false).terecht = true := by
   simp [Werkonderbreking.bevoegd]; decide
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een eis komt van een bevoegde toezichthouder, noemt de regels en een termijn; op de laatste dag van de termijn is de werkgever nog op tijd. -/
+theorem eis_elkeEis (b r w : Bool) (t : Nat) (v : Voorschrift) : (Eis.mk b r (some t) w).geldig = (b && r) ∧ (Eis.mk b r (some t) w).bindt v .werkgever t = false := by
+  cases b <;> cases r <;> simp [Eis.geldig, Eis.bindt]
+
+/-- Alleen een mondeling bevel heeft een bevestiging nodig. -/
+theorem stillegging_vorm (b g : Bool) (r : Stillegreden) (e : Bool) : (Stillegging.mk g r e false b).vormInOrde = true ∧ (Stillegging.mk g r e true b).vormInOrde = b := by cases b <;> exact ⟨rfl, rfl⟩
+
+/-- Bij een epidemie moet de werkgever ernstig tekortschieten; en zonder bevoegdheid is er geen bevel. -/
+theorem stillegging_elkeEis (g n e m b : Bool) : (Stillegging.mk g (.epidemieA1 n) e m b).terecht = (g && n) ∧ (Stillegging.mk g .ernstigGevaar e m b).terecht = g := by cases g <;> cases n <;> exact ⟨rfl, rfl⟩
+
+/-- Een bevel bij herhaling kan pas als de eerste overtreding is afgedaan en de nieuwe is vastgelegd. -/
+theorem recidive_elkeEis (e v : Bool) (l : Bool) : let w := some (Datum.nr ⟨2025, 1, 1⟩)
+    (Recidivezaak.mk w (if l then some (Datum.nr ⟨2026, 1, 1⟩) else none) e v).bevelMogelijk (Datum.nr ⟨2026, 3, 1⟩) (Datum.nr ⟨2026, 4, 1⟩) = (e && v && l) := by
+  cases e <;> cases v <;> cases l <;> decide +kernel
+
+/-- Het werk neerleggen mag alleen bij ernstig gevaar waarvoor de inspectie te laat zou komen. -/
+theorem onderbreking_elkeEis (e t g b : Bool) : (Werkonderbreking.mk e t g b).bevoegd = true ↔ e = true ∧ t = true ∧ b = false := by cases e <;> cases t <;> cases g <;> cases b <;> decide
+
+/-- Bewijst de werkgever dat er geen gevaar was, dan houdt de onderbreking geen stand. -/
+theorem onderbreking_tegenbewijs (g b : Bool) : Werkonderbreking.houdtStand g b = false ↔ g = true ∧ b = true := by cases g <;> cases b <;> decide
+
+/-- **De stukken over een bevel in art. 15a zijn precies die waarvoor art. 28b bestuursdwang toelaat.** Beide artikelen wijzen dezelfde leden aan. -/
+theorem inzage_bestuursdwang (s : Inzagestuk) : bestuursdwangMogelijk s.plaats.1 s.plaats.2 false = true ↔ s = .stillegging ∨ s = .recidivebevel := by cases s <;> decide
+
+/-- Een besluit kan bestuursdwang uitbreiden tot andere bepalingen. -/
+theorem bestuursdwang_besluit (n : WetEconomischeDelicten.Nummer) (l : Option Nat) : bestuursdwangMogelijk n l true = true ∧ bestuursdwangMogelijk nr!"24" (some 9) false = true := ⟨rfl, by decide⟩
+
+/-- Over elke eis aan de aanvullende bijstand (art. 14 lid 2) kan een eis tot naleving worden gesteld. -/
+theorem bijstandseis_eisMogelijk (e : Bijstandseis) : eisMogelijk nr!"14" (some 2) (some e.letter) = true := by cases e <;> decide +kernel
+
 end Wetgeving.Arbeidsomstandighedenwet

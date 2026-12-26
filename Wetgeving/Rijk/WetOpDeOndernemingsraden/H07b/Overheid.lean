@@ -202,4 +202,15 @@ def beroepshof (van : Option Gerechtshof) : Gerechtshof := if van = some .amster
 /-- Ook geen gerechtshof oordeelt over zijn eigen ondernemingsraad. -/
 theorem beroepshof_nooitZelf (g : Gerechtshof) : beroepshof (some g) ≠ g := by cases g <;> decide
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Hoofdstuk VII B geldt bij publiekrechtelijke aanstellingen én bij elke overheidswerkgever, ook als daar iedereen een arbeidsovereenkomst heeft. -/
+theorem hoofdstuk7b_wanneer (a w : Bool) : (Overheidsonderneming.mk a w).hoofdstuk7bGeldt = true ↔ a = true ∨ w = true := by cases a <;> cases w <;> decide
+
+/-- Twee derde van tien stemmen is zeven, een meerderheid zes. -/
+theorem overleg_drempels : (Sectoroverleg.mk 5 5 2).stemtIn .tweeDerde = true ∧ (Sectoroverleg.mk 5 5 1).stemtIn .tweeDerde = false ∧ (Sectoroverleg.mk 5 5 1).stemtIn .meerderheid = true ∧
+    (Sectoroverleg.mk 5 5 0).stemtIn .meerderheid = false := by decide
+
 end Wetgeving.WetOpDeOndernemingsraden

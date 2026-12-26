@@ -165,4 +165,18 @@ def Instellingswet.geldtAls : Instellingswet → Instellingswet := fun _ => .dez
 /-- Er zijn dus geen twee soorten bedrijfscommissies. -/
 theorem art51_eenSoort (a b : Instellingswet) : a.geldtAls = b.geldtAls := rfl
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Alleen een personeelslid, en een ondernemer zonder plicht, hoeft de ambtenaar niets te vertellen. -/
+theorem inlichtingen_wie (i : Inlichtingenplichtige) : i.plicht = false ↔ i = .personeelslid ∨ i = .ondernemer false := by
+  cases i with
+  | ondernemer v => cases v <;> decide
+  | _ => decide
+
+/-- Een onderzoeksinstelling die de regering terugbrengt onder de wet, houdt de regels voor de overheid, tenzij het besluit die uitzondert; een universiteit kiest zelf. -/
+theorem onderzoeksinstelling_terug (t z : Bool) : (Uitgezonderde.onderzoeksinstelling t z).wetGeldt = t ∧ (Uitgezonderde.onderzoeksinstelling true z).hoofdstuk7bGeldt ⟨true, false⟩ = !z ∧
+    (Uitgezonderde.hogerOnderwijs t).wetGeldt = t ∧ Uitgezonderde.hogeRaad.wetGeldt = false ∧ Uitgezonderde.hoogCollege.wetGeldt = false := by cases t <;> cases z <;> decide
+
 end Wetgeving.WetOpDeOndernemingsraden

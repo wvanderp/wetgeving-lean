@@ -134,4 +134,18 @@ def Verslagontvanger.krijgt (ingesteldDoorBZK : Bool) : Verslagontvanger → Boo
 /-- "Onverminderd artikel 40": bij de overheid komt er een ontvanger bij, en valt er geen af. -/
 theorem verslag_overheid (o : Verslagontvanger) (h : o.krijgt false = true) : o.krijgt true = true := by cases o <;> simp_all [Verslagontvanger.krijgt]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Zes leden, evenveel plaatsvervangers en gelijke helften; vier leden, een plaatsvervanger te weinig of vier tegen twee kan niet. -/
+theorem bedrijfscommissie_elkeEis : (Bedrijfscommissie.mk [2, 1] [3] 6).geldig = true ∧ (Bedrijfscommissie.mk [2] [2] 4).geldig = false ∧ (Bedrijfscommissie.mk [3] [3] 5).geldig = false ∧
+    (Bedrijfscommissie.mk [4] [2] 6).geldig = false := by decide
+
+/-- Een organisatie die twee van de zes leden benoemt, draagt een derde van wat niet op een andere manier is gedekt. -/
+theorem bijdrage_evenredig : (Benoemer.mk 2 false none).bijdrage 90000 30000 6 = 20000 := by decide
+
+/-- Zonder wanbetaling verliest een organisatie haar leden niet. -/
+theorem benoemer_betaalt (n : Nat) (i : Option Dag) (d : Dag) : (Benoemer.mk n false i).zittendeLeden d = n := rfl
+
 end Wetgeving.WetOpDeOndernemingsraden

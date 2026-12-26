@@ -298,4 +298,38 @@ def Genodigde.magGevraagd (schriftelijkAdvies : Bool) (g : Genodigde) : Bool := 
 /-- Een bestuurder of commissaris kan de raad wel in de vergadering bevragen, maar niet om een schriftelijk advies vragen. -/
 theorem schriftelijk_alleenDeskundige (g : Genodigde) : g.magGevraagd true = true ↔ g = .deskundige := by cases g <;> decide
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een compleet reglement is geldig als het niet met de wet botst, de ondernemer is gehoord en de agenda minstens een week vooraf komt. -/
+theorem reglement_elkeEis (s h g : Bool) (n : Nat) : (Reglement.mk Reglementsonderwerp.alle true s h n).voldoet g = true ↔ s = true ∧ h = true ∧ 7 ≤ n := by
+  have ha : (Reglementsonderwerp.alle.filter (·.verplicht g)).all Reglementsonderwerp.alle.contains = true := by cases g <;> decide
+  have hn : decide (art14_lid2_agendaDagen ≤ n) = true ↔ 7 ≤ n := decide_eq_true_iff
+  simp only [Reglement.voldoet, ha, Bool.and_true, Bool.true_or, Bool.and_eq_true, hn, and_assoc]
+
+/-- De negen onderwerpen die er altijd in staan. -/
+theorem reglement_verplicht : Reglementsonderwerp.alle.filter (·.verplicht false) =
+    [.verkiezingen, .gevallenVanBijeenkomst, .bijeenroeping, .quorum, .stemrecht, .secretariaat, .agenda, .agendatermijn, .verslagen] := by decide
+
+/-- Bij spoed mag de agenda later. -/
+theorem agenda_spoed (r : Reglement) (b v : Dag) : r.agendaTijdig b v true = true := rfl
+
+/-- Een verordening voor een deel van de ondernemingen vraagt eerst de bedrijfscommissie; raden hebben daarna een jaar. -/
+theorem verordening_jaar (b : Bool) : (Reglementsverordening.mk true true b (some (Datum.nr ⟨2026, 3, 1⟩))).aangepastVoor = (if b then some (Datum.nr ⟨2027, 3, 1⟩) else none) ∧
+    (Reglementsverordening.mk true false false (some (Datum.nr ⟨2026, 3, 1⟩))).aangepastVoor = some (Datum.nr ⟨2027, 3, 1⟩) := by cases b <;> decide +kernel
+
+/-- Een voorlopig reglement telt alleen als het niet met de wet botst en de vakbonden zijn gehoord. -/
+theorem voorlopig_elkeEis (s g : Bool) (d : Dag) : let r : Reglement := ⟨[], false, s, false, 7⟩
+    (Reglementen.mk (some r) g none).geldend d = if s && g then some r else none := by cases s <;> cases g <;> rfl
+
+/-- Voor een commissie: nodig, vooraf voorgelegd, met minstens één raadslid; een onderdeelcommissie zonder mensen van buiten, een voorbereidingscommissie voor bepaalde tijd. -/
+theorem commissie_elkeEis (n v u t : Bool) : (Commissie.mk .vast 1 [u] n v false none t).geldig = (n && v) ∧ (Commissie.mk .onderdeel 1 [u] n v false none t).geldig = (n && v && u) ∧
+    (Commissie.mk .voorbereiding 1 [u] n v false none t).geldig = (n && v && t) ∧ (Commissie.mk .vast 0 [u] n v false none t).geldig = false := by
+  cases n <;> cases v <;> cases u <;> cases t <;> decide
+
+/-- Een vaste commissie heeft pas bevoegdheden als de raadsleden er de meerderheid hebben: twee tegen één wel, één tegen één niet. -/
+theorem vasteCommissie_meerderheid : (Commissie.mk .vast 2 [true] true true false none false).overdraagbaar .rechten = true ∧
+    (Commissie.mk .vast 1 [true] true true false none false).overdraagbaar .rechten = false := by decide
+
 end Wetgeving.WetOpDeOndernemingsraden

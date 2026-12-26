@@ -300,4 +300,44 @@ theorem directeur_geenBeroep (b : Bestuurderbesluit) : (Adviesrecht.art30 b).met
 theorem kandidaat_gegevens (o b : Bool) (n : Nat) : (Bestuurderaanvraag.mk o b false n).gelegenheid .benoeming = false ∧
     (Bestuurderaanvraag.mk true true false (n + 1)).gelegenheid .ontslag = true := by simp [Bestuurderaanvraag.gelegenheid]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een adviesaanvraag is schriftelijk, op tijd, en noemt redenen, gevolgen en maatregelen. -/
+theorem aanvraag_elkeEis (s t b g m : Bool) (n : Nat) : (Adviesaanvraag.mk s t b g m n).gelegenheid = true ↔ s = true ∧ t = true ∧ b = true ∧ g = true ∧ m = true ∧ 1 ≤ n := by
+  simp [Adviesaanvraag.gelegenheid, Adviesaanvraag.volledig, and_assoc]
+
+/-- Het woord "belangrijk" doet er bij negen onderwerpen toe; zonder dat is er geen advies nodig. -/
+theorem belangrijk_beslist (x : Bool) (b : Buitenland) : [Adviesonderwerp.wijzigingWerkzaamheden x, .organisatie x, .investering x, .kredietAantrekken x, .technologie x, .milieumaatregel x,
+    .beeindiging true x, .kredietVerstrekken x false].map (·.adviesplichtig b) = List.replicate 8 x ∧ (Adviesonderwerp.samenwerking true x).adviesplichtig = x := by cases x <;> exact ⟨rfl, rfl⟩
+
+/-- Deze onderwerpen zijn altijd adviesplichtig, wat er in het buitenland ook speelt. -/
+theorem altijd_adviesplichtig (b : Buitenland) : [Adviesonderwerp.overdrachtZeggenschap, .verplaatsing, .groepsgewijsWerven, .eigenRisico, .adviesopdracht false].all (·.adviesplichtig b) = true := rfl
+
+/-- Ook voorlopig kan de ondernemingskamer niet aan rechten van een derde komen, en alleen als de raad het vraagt. -/
+theorem voorlopigeVoorziening_elkeEis (o g d : Bool) (v : Voorziening) : (Beroepszaak.mk o g d).voorlopigMogelijk v = true ↔ v ≠ .verklaring ∧ g = true ∧ d = false := by
+  cases v <;> cases g <;> cases d <;> cases o <;> decide
+
+/-- Voor een voorziening in de einduitspraak zijn een onredelijk besluit en een verzoek nodig. -/
+theorem voorziening_elkeEis (o g d : Bool) : (Beroepszaak.mk o g d).mogelijk .intrekken = true ↔ o = true ∧ g = true ∧ d = false := by cases o <;> cases g <;> cases d <;> decide
+
+/-- Wie van het advies afwijkt, legt dat uit; wie het volgt, hoeft dat niet. -/
+theorem afwijking_uitleg (v m z : Bool) (d : Dag) : (BesluitNaAdvies.mk v d m z).mededelingInOrde = true ↔ v = true ∨ m = true := by cases v <;> cases m <;> cases z <;> simp [BesluitNaAdvies.mededelingInOrde]
+
+/-- De raad kan zelf een einde maken aan de wachttijd. -/
+theorem wachttijd_raadZietAf (d e : Dag) (m : Bool) : (BesluitNaAdvies.mk false d m true).magUitvoeren e = true := rfl
+
+/-- Een beroep vóór de kennisgeving bestaat niet, en een gevolgd advies geeft zonder nieuwe feiten geen beroep. -/
+theorem beroep_elkeEis (d : Nat) (k : Nat) (h : d < k) (v m z n : Bool) : art26_beroepOpen ⟨v, k, m, z⟩ n d = false ∧ art26_beroepOpen ⟨true, k, m, z⟩ false d = false := by
+  have : ¬ k ≤ d := by omega
+  simp [art26_beroepOpen, this]
+
+/-- Over een bestuurder adviseren kan alleen op tijd, met redenen, met gegevens over een nieuwe kandidaat en na overleg. -/
+theorem bestuurderadvies_elkeEis (t b g : Bool) (n : Nat) : (Bestuurderaanvraag.mk t b g n).gelegenheid .benoeming = true ↔ t = true ∧ b = true ∧ g = true ∧ 1 ≤ n := by
+  simp [Bestuurderaanvraag.gelegenheid, and_assoc]
+
+/-- Beiden samen, of een toezegging van de ondernemer: dan kan de uitspraak wachten. -/
+theorem aanhouden_elkeEis (o r t : Bool) : art26_lid7_aanhouden o r t = true ↔ (o = true ∧ r = true) ∨ t = true := by cases o <;> cases r <;> cases t <;> decide
+
 end Wetgeving.WetOpDeOndernemingsraden

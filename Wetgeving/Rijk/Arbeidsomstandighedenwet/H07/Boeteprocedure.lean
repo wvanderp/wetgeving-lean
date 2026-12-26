@@ -142,4 +142,22 @@ theorem art45_uitgewerkt (g a d : Datum) (h : Datum.nr ⟨2018, 7, 1⟩ ≤ d.nr
   have h2 : ¬ d.nr < (ingangWet2017.plusJaren 1).nr := by rw [this]; exact Nat.not_lt.2 h
   simp [art45_oudRecht, h2]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Bij een rapport met een slachtoffer horen vermelding, afschrift en doorzending; zonder slachtoffer alleen het laatste. -/
+theorem rapport_elkeEis (r : Awb.Boeterapport) (h : r.voldoet = true) (v b a : Bool) : (Arborapport.mk r true v b a).voldoet = (b && v && a) ∧ (Arborapport.mk r false v b a).voldoet = b := by
+  simp [Arborapport.voldoet, h, Bool.and_assoc]
+
+/-- Inlichtingen geeft alleen wie is beboet, als erom wordt gevraagd en het voor de inning telt. -/
+theorem art38_elkeEis (b g v m : Bool) : art38_inlichten b g v ⟨true, false, m⟩ = (b && g && v) := by cases b <;> cases g <;> cases v <;> rfl
+
+/-- Een boeteoplegger die niet is aangewezen, kan geen boete opleggen. -/
+theorem boeteoplegger_aangewezen (a m : Bool) : (Boeteoplegger.mk a false m).bevoegd = a := by cases a <;> rfl
+
+/-- Tot 1 juli 2018 gold voor een lopende oude afspraak nog het oude recht, maar niet voor een afspraak van na de wijziging of een die al was afgelopen. -/
+theorem art45_toen : art45_oudRecht ⟨2016, 1, 1⟩ ⟨2020, 1, 1⟩ ⟨2018, 6, 30⟩ = true ∧ art45_oudRecht ⟨2017, 7, 1⟩ ⟨2020, 1, 1⟩ ⟨2018, 6, 30⟩ = false ∧ art45_oudRecht ⟨2016, 1, 1⟩ ⟨2018, 1, 1⟩ ⟨2018, 6, 30⟩ = false := by
+  decide +kernel
+
 end Wetgeving.Arbeidsomstandighedenwet

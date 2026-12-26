@@ -93,4 +93,17 @@ def Instellingstoezicht.toegestaan : Instellingstoezicht → Bool
 theorem minister_nietInZaak : (Instellingstoezicht.aanwijzing true).toegestaan = false ∧ (Instellingstoezicht.aanwijzing false).toegestaan = true ∧
     ∀ d, magCertificeren true none d = true := ⟨rfl, rfl, fun _ => rfl⟩
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een certificaat geldt van de eerste tot en met de laatste dag, als het zijn beperkingen noemt en niet is geschorst. -/
+theorem certificaat_elkeEis (v g : Bool) : ([4, 5, 9, 10].map fun d => (Certificaat.mk 5 9 v g).geldt d) = [false, v && !g, v && !g, false] := by cases v <;> cases g <;> decide
+
+/-- Een instelling met een geldende aanwijzing mag certificeren, ook al is zij de minister niet. -/
+theorem instelling_certificeert : magCertificeren false (some ⟨5, 9, true, false⟩) 7 = true ∧ magCertificeren false (some ⟨5, 9, true, false⟩) 10 = false ∧ magCertificeren false none 7 = false := by decide
+
+/-- Het toezicht op instellingen kent grenzen: alleen wat nodig, geëist of verzuimd is. -/
+theorem instellingstoezicht_grenzen (x : Bool) : [Instellingstoezicht.inlichtingen x, .verslag x, .voorziening x, .toezien].map (·.toegestaan) = [x, x, !x, true] := by cases x <;> decide
+
 end Wetgeving.Arbeidsomstandighedenwet

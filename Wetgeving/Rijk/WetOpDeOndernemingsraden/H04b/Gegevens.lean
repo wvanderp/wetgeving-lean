@@ -317,4 +317,32 @@ theorem pensioen_altijdMelden (p : Pensioenuitvoering) (f : Bool) : (Meldplicht.
 /-- Een adviesopdracht over een instemmingsonderwerp hoeft alleen te worden gemeld; over een onderwerp van art. 25 is zij zelf adviesplichtig (onder n). -/
 theorem adviesopdracht_alleenMelden (o : Instemmingsonderwerp) (f : Bool) : (Meldplicht.adviesopdracht o).ookInstemming f = false := rfl
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Wie onder art. 31e valt: de bv met een bestuurder-aandeelhouder, en elke kleine of middelgrote rechtspersoon. Een grote bv zonder zo'n bestuurder niet, en een persoon nooit. -/
+theorem vrijgesteld_wie (r : Rechtsvorm) (a k : Bool) (n : Nat) : (Beloningsplichtige.mk n r a k).vrijgesteld = true ↔ (r = .beslotenVennootschap ∧ a = true) ∨ (r.rechtspersoon = true ∧ k = true) := by
+  cases a <;> cases k <;> simp [Beloningsplichtige.vrijgesteld]
+
+/-- Een antwoord moet op tijd zijn en, als daarom is gevraagd, op papier; wat niet nodig is, hoeft niet. -/
+theorem antwoord_elkeEis (g t s : Bool) : (Informatieverzoek.mk true g).voldaan (some ⟨t, s⟩) = (t && (!g || s)) ∧ (Informatieverzoek.mk false g).voldaan none = true := by
+  cases g <;> cases t <;> cases s <;> decide
+
+/-- Een stichting die alles gaf en wijzigingen meldt, voldoet; meldt zij die niet, dan niet. -/
+theorem begin_wijzigingen (w : Bool) : art31_opDeHoogte (.stichting true) false false [.rechtsvorm, .statuten, .bestuurRechtspersoon, .organisatie] w = w ∧
+    art31_opDeHoogte (.stichting true) false true [.rechtsvorm, .statuten, .bestuurRechtspersoon, .organisatie] w = false := by cases w <;> decide
+
+/-- Welke rechtsvormen een jaarrekening geven. -/
+theorem jaarrekening_wie (t : Bool) : [Rechtsvorm.naamlozeVennootschap, .beslotenVennootschap, .cooperatie, .onderlingeWaarborgmaatschappij, .stichting t, .vereniging t, .natuurlijkePersoon,
+    .personenvennootschap, .publiekrechtelijkeRechtspersoon].map (·.metJaarrekening) = [true, true, true, true, t, t, false, false, false] := by cases t <;> decide
+
+/-- Een groep zonder geconsolideerde cijfers geeft iets anders over het gezamenlijke resultaat, en wie begroot, laat dat zien. -/
+theorem jaarstukken_groep (r : Rechtsvorm) (m b : Bool) : Jaarstuk.groepsresultaat.verschuldigd ⟨r, some false, m, b⟩ = true ∧ Jaarstuk.groepsresultaat.verschuldigd ⟨r, some true, m, b⟩ = false ∧
+    Jaarstuk.geconsolideerd.verschuldigd ⟨r, none, m, b⟩ = false ∧ Jaarstuk.bijdrageOnderneming.verschuldigd ⟨r, none, m, b⟩ = m ∧ Jaarstuk.begroting.verschuldigd ⟨r, none, m, b⟩ = b := by
+  cases m <;> cases b <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Alleen verwachtingen en de halfjaarcijfers mogen mondeling. -/
+theorem mondeling_welke (p : Periodiek) : p.schriftelijk = false ↔ p = .terugblik ∨ p = .vooruitblik ∨ p = .socialeVerwachting := by cases p <;> decide
+
 end Wetgeving.WetOpDeOndernemingsraden

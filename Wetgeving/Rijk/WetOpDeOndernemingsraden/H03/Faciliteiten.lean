@@ -295,4 +295,29 @@ theorem art21_voorEnNa (r : Medezeggenschapsrol) (h : r = .initiatiefnemer ∨ r
 /-- De bescherming geldt niet tegen elk nadeel: het moet om de rol gaan. -/
 theorem art21_verband (r : Medezeggenschapsrol) (b : Bool) : art21_verboden r b false = false := by simp [art21_verboden]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Geheimhouding opleggen vraagt vier dingen vooraf, en een weigering van overleg een motivering. -/
+theorem oplegging_elkeEis (v g d u : Bool) (w : Option Bool) : (Oplegging.mk v g d u w).inOrde = true ↔ v = true ∧ g = true ∧ d = true ∧ u = true ∧ w ≠ some false := by
+  cases v <;> cases g <;> cases d <;> cases u <;> rcases w with _ | _ | _ <;> decide
+
+/-- Zonder vast budget moeten de kosten nodig zijn, en bij een deskundige of rechtsgeding ook vooraf gemeld. -/
+theorem kosten_elkeEis (k : Kostenpost) (n m a : Bool) : k.voorOndernemer ⟨n, m, none, a⟩ = true ↔ n = true ∧ (m = true ∨ (k ≠ .deskundige ∧ k ≠ .rechtsgeding)) := by
+  cases k <;> cases n <;> cases m <;> cases a <;> decide
+
+/-- Wat de ondernemer niet heeft, of wat niet nodig is, hoeft hij niet te geven. -/
+theorem voorzieningen_elkeEis (b n : Bool) : art17_lid1_toestaan b n = true ↔ b = true ∧ n = true := by cases b <;> cases n <;> decide
+
+/-- Een afspraak van zestig uur en vijf dagen is genoeg voor een gewoon raadslid, als zij ook redelijk is; voor wie in een vaste commissie zit, is acht dagen het minimum. -/
+theorem afspraak_minimum (r : Bool) : (Tijdsafspraak.mk 60 5 r).voldoet ⟨true, []⟩ = r ∧ (Tijdsafspraak.mk 60 7 r).voldoet ⟨true, [.vast]⟩ = false ∧ (Tijdsafspraak.mk 60 8 r).voldoet ⟨true, [.onderdeel]⟩ = r ∧
+    (Tijdsafspraak.mk 60 3 r).voldoet ⟨false, [.vast]⟩ = r := by cases r <;> decide
+
+/-- Geheim is een bedrijfsgeheim, wat is opgelegd en wat iemand in dat verband moet begrijpen; de rest niet. -/
+theorem geheim_soorten (z o b : Bool) : (Vernomen.mk z o b false).geheim = (z || o || b) := by cases z <;> cases o <;> cases b <;> rfl
+
+/-- Benadeling is verboden als zij de positie raakt én met de rol te maken heeft; wie geen rol heeft, vindt hier geen bescherming. -/
+theorem benadeling_elkeEis (p r : Bool) : art21_verboden .secretaris p r = (p && r) ∧ art21_verboden .geen p r = false := by cases p <;> cases r <;> decide
+
 end Wetgeving.WetOpDeOndernemingsraden

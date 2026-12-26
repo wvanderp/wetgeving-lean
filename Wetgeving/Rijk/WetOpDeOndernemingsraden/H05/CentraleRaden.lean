@@ -129,4 +129,26 @@ theorem groepsraad_wijkt (a : Aangelegenheid) (h : a.niveau = .groepsraad) : (a.
   · rfl
   · simp [hc] at h
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- In een concern van meer ondernemers komt er pas een centrale raad als een van hen namens allen optreedt, en alleen als hij de toepassing van de wet bevordert. -/
+theorem concern_elkeEis (b v : Bool) : (Concern.mk 2 true v).instellen b .centraleRaad = (b && v) ∧ (Concern.mk 3 false v).instellen b .groepsraad = b ∧ (Concern.mk 1 false v).instellen b .centraleRaad = false := by
+  cases b <;> cases v <;> decide
+
+/-- Een gewoon lid doet mee, en een vertegenwoordiger van een kleine onderneming ook als er bij hem thuis geen raad is waaruit hij kan worden geweerd. -/
+theorem centraalLid_doetMee (h : Herkomst) : (CentraalLid.mk h true false).doetMee = true ∧ (CentraalLid.mk .kleineOnderneming true true).doetMee = true ∧ (CentraalLid.mk .groepsraad true true).doetMee = false := by
+  cases h <;> decide
+
+/-- Het reglement van een centrale raad regelt het aantal per raad en de spreiding. -/
+theorem centraalReglement_elkeEis (a s h : Bool) : (CentraalReglement.mk a s h).inOrde = true ↔ a = true ∧ s = true ∧ h = true := by cases a <;> cases s <;> cases h <;> decide
+
+/-- Zonder centrale raad behandelt de groepsraad wat de meerderheid van zijn groep raakt. -/
+theorem groepsraad_zonderCentraal : (Aangelegenheid.mk (9, 9) (some (3, 2)) false).niveau = .groepsraad ∧ (Aangelegenheid.mk (9, 2) (some (3, 2)) true).niveau = .groepsraad ∧
+    (Aangelegenheid.mk (9, 1) (some (3, 1)) true).niveau = .ondernemingsraad := by decide
+
+/-- Vertegenwoordigers van kleine ondernemingen komen alleen in de centrale raad als het reglement dat zegt. -/
+theorem kleineOnderneming_reglement (c r : Bool) : Herkomst.kleineOnderneming.toegelaten c r = r ∧ Herkomst.ondernemingsraad.toegelaten c r = true := ⟨rfl, rfl⟩
+
 end Wetgeving.WetOpDeOndernemingsraden

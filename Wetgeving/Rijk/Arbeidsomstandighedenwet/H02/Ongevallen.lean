@@ -83,4 +83,14 @@ vereist UitvoeringswetAVG art "30" lid 4 voor art9_lid5_gezondheidVerwerken omda
 /-- **Voor de eigen lijst krijgt de werkgever geen vrijbrief om medische gegevens te bewaren.** De uitzondering geldt voor "het eerste lid"; op de lijst staan alleen aard en datum. -/
 theorem lijst_geenMedischeGegevens (n g : Bool) : art9_lid5_gezondheidVerwerken false n g = false := rfl
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Dood, blijvend letsel en opname zijn elk apart genoeg voor een melding. -/
+theorem melden_elkeGrond (d b z : Bool) (v : Nat) : (Ongeval.mk ⟨true, true, true, d⟩ b z v).melden = (d || b || z) := by cases d <;> cases b <;> cases z <;> rfl
+
+/-- Medische gegevens bij een melding: alleen als het nodig is en onder geheimhouding. -/
+theorem gezondheid_elkeEis (n g : Bool) : art9_lid5_gezondheidVerwerken true n g = (n && g) := by cases n <;> cases g <;> rfl
+
 end Wetgeving.Arbeidsomstandighedenwet

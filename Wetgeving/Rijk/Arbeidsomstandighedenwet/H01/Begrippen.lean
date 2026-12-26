@@ -151,4 +151,24 @@ theorem wet_vaartMee (u : Bool) : (Arbeidsgebied.zeeschip true).wetGeldt false =
 /-- Een les achter een schoolbank valt buiten de wet, een praktijkles aan de draaibank niet. -/
 theorem onderwijs_praktijk (v : Bool) : (Arbeidsgebied.onderwijs v).wetGeldt false = v := by cases v <;> rfl
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Vrijwilliger is alleen wie niet beroepsmatig werkt, voor een lichaam zonder vennootschapsbelasting of een sportclub, geen werknemer voor de loonbelasting is, en er zelf voor koos. -/
+theorem vrijwilliger_elkeEis (b l s w : Bool) (r : Arbeidsreden) : (Onbetaalde.mk b l s w r).vrijwilliger = true ↔ b = true ∧ (l = true ∨ s = true) ∧ w = false ∧ r.uitgezonderd = false := by
+  cases b <;> cases l <;> cases s <;> cases w <;> simp [Onbetaalde.vrijwilliger]
+
+/-- Alleen eigen keuze en een voorwaarde zonder werk laten iemand vrijwilliger zijn. -/
+theorem reden_welke : [Arbeidsreden.eigenKeuze, .voorbereidingBeroep, .taakstraf, .transactie (.arbeidOfLeerproject 40 3), .transactie .schadevergoeding, .haltproject, .inrichting].map (·.uitgezonderd) =
+    [false, true, true, true, false, true, true] := by decide
+
+/-- Een arbeidsongeval overkomt een werknemer door zijn werk, plotseling, met verzuim of de dood als gevolg. -/
+theorem arbeidsongeval_elkeEis (w p s d : Bool) : (Gebeurtenis.mk w p s d).arbeidsongeval = true ↔ w = true ∧ p = true ∧ (s = true ∨ d = true) := by
+  cases w <;> cases p <;> cases s <;> cases d <;> decide
+
+/-- Waar de wet geldt, en waar het van de vlag of de werkgever afhangt. Een besluit kan haar overal opzijzetten. -/
+theorem gebied_overzicht (x : Bool) (g : Arbeidsgebied) : [Arbeidsgebied.nederland, .exclusieveEconomischeZone, .zeeschip x, .luchtvaartuig x, .buitenland].map (·.wetGeldt false) = [true, true, x, x, false] ∧
+    g.wetGeldt true = false := ⟨by cases x <;> decide, by simp [Arbeidsgebied.wetGeldt]⟩
+
 end Wetgeving.Arbeidsomstandighedenwet

@@ -109,4 +109,11 @@ theorem administratiefBeroep_wanneer (b : Arbobeschikking) : b.administratiefBer
 theorem beroepstermijn_kort (e : Dag) : (Awb.beslistermijnBeroep e (.zelfdeRechtspersoon false)).weken_ = 6 ∧ (Awb.beslistermijnBeroep e .andereRechtspersoon).weken_ = 16 ∧
     (Arbobeschikking.vanToezichthouder (.ander true)).administratiefBeroep = true := ⟨rfl, rfl, rfl⟩
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Elk van de drie gronden is genoeg om een ontheffing in te trekken. -/
+theorem intrekken_elkeGrond (r v f : Bool) : (Afwijkingsverloop.mk r v f).magIntrekken = (r || v || f) := by cases r <;> cases v <;> cases f <;> decide
+
 end Wetgeving.Arbeidsomstandighedenwet

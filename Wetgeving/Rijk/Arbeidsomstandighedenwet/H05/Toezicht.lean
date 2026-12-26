@@ -180,4 +180,35 @@ def Gegevensdeling.delen (g : Gegevensdeling) : Bool := g.noodzakelijk && g.same
 /-- Privacy gaat voor, ook als de gegevens nodig zijn; en buiten een samenwerkingsverband geeft dit artikel geen grond. -/
 theorem deling_privacy (n s : Bool) : (Gegevensdeling.mk n s true).delen = false ∧ (Gegevensdeling.mk n false s).delen = false := by simp [Gegevensdeling.delen]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een aanwijzing komt van Onze Minister en staat in de Staatscourant; alleen bij een ambtenaar van een andere minister tekent die mee. -/
+theorem aanwijzingsbesluit_elkeEis (d s m : Bool) : (Aanwijzingsbesluit.mk .eigen d m s).geldig = (d && s) ∧ (Aanwijzingsbesluit.mk (.ander false) d m s).geldig = (d && s) ∧
+    (Aanwijzingsbesluit.mk (.ander true) d m s).geldig = (d && s && m) := by cases d <;> cases s <;> cases m <;> decide
+
+/-- Staande houden mag alleen bij onderzoek naar een overtreding en als het nodig is; een burgerservicenummer gebruiken ook alleen als het nodig is. -/
+theorem extraBevoegdheid_elkeEis (o n z : Bool) : (ExtraBevoegdheid.staandeHouden o).toegestaan n = (o && n) ∧ ExtraBevoegdheid.burgerservicenummer.toegestaan n = n ∧ (ExtraBevoegdheid.vervoer z).toegestaan n = z := by
+  cases o <;> cases n <;> cases z <;> decide
+
+/-- Met een ernstig ongeval mag het medische dossier open, als dat nodig is en onder geheimhouding. -/
+theorem dossier_elkeEis (n g : Bool) (o : Ongeval) (h : o.melden = true) : gezondheidsgegevensToezicht o n g = (n && g) := by cases n <;> cases g <;> simp [gezondheidsgegevensToezicht, h]
+
+/-- De raad krijgt het rapport als hij er is, het slachtoffer bij een ongeval. -/
+theorem rapport_wie (m a : Bool) (n : Nat) : [Rapportontvanger.werkgever, .medezeggenschapsorgaan, .betrokkene, .belanghebbendeWerknemers].map (·.krijgt ⟨m, n⟩ a) = [true, m, a, false] := by cases m <;> cases a <;> rfl
+
+/-- Een club zonder notariële statuten, zonder het juiste doel of buiten de bedrijfstak kan geen onderzoek afdwingen; een losse werknemer ook niet. -/
+theorem onderzoek_elkeEis (v : WetOpDeOndernemingsraden.Werknemersvereniging) (h : v.volledigRechtsbevoegd = false ∨ v.statutairBelangenWerknemers = false ∨ v.werkzaamInBedrijfstak = false) :
+    (Onderzoeksverzoeker.vereniging v).gehoorVerplicht = false ∧ Onderzoeksverzoeker.werknemer.gehoorVerplicht = false := by
+  rcases h with h | h | h <;> simp [Onderzoeksverzoeker.gehoorVerplicht, h]
+
+/-- Gegevens die nodig zijn voor een samenwerkingsverband, worden gedeeld. -/
+theorem deling_elkeEis (n s o : Bool) : (Gegevensdeling.mk n s o).delen = true ↔ n = true ∧ s = true ∧ o = false := by cases n <;> cases s <;> cases o <;> decide
+
+/-- Met toestemming van de bewoner mag hij binnen, en met een geldige machtiging van de officier van justitie ook zonder; 's nachts is die gewone machtiging niet genoeg. -/
+theorem woning_wanneerWel (t : Bool) : let b (minuut : Nat) : AlgemeneWetOpHetBinnentreden.Binnentreding :=
+      { woning := 1, dag := 100, minuut, doel := .overig, bevoegdheid := false, machtiging := some ⟨.officierVanJustitie, 99, [1], true, false, false⟩ }
+    magBetreden true t (some (b 600)) = true ∧ magBetreden true t (some (b 60)) = t ∧ magBetreden false t (some (b 600)) = false := by cases t <;> decide
+
 end Wetgeving.Arbeidsomstandighedenwet

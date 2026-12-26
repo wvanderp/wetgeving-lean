@@ -269,4 +269,26 @@ def art29_doorRaad (n bepaald : Nat) (andersBijWet : Bool) : Nat := if andersBij
 theorem art29_helft (n b : Nat) : n ≤ 2 * art29_doorRaad n b false ∧ art29_doorRaad n b false ≤ n := by
   simp only [art29_doorRaad]; constructor <;> simp <;> omega
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Instemmen telt alleen na een schriftelijke toelichting en minstens één overleg. -/
+theorem instemming_elkeEis (s : Bool) (n : Nat) : (Instemmingstraject.mk s n true false false false).gedekt = true ↔ s = true ∧ 1 ≤ n := by
+  simp [Instemmingstraject.gedekt, Instemmingstraject.raadKonBeslissen, Instemmingstraject.toestemmingKantonrechter]
+
+/-- De kantonrechter geeft alleen toestemming op verzoek, en op een van twee gronden. -/
+theorem kantonrechter_elkeEis (s v o z : Bool) (n : Nat) : (Instemmingstraject.mk s n false v o z).gedekt = true ↔ v = true ∧ (o = true ∨ z = true) := by
+  cases s <;> cases v <;> cases o <;> cases z <;> simp [Instemmingstraject.gedekt, Instemmingstraject.toestemmingKantonrechter]
+
+/-- Weet de raad alleen van de uitvoering, dan loopt de maand vanaf die dag. -/
+theorem nietigheid_naUitvoering : (Nietigheidsberoep.mk (Datum.nr ⟨2026, 4, 2⟩) true none (some (Datum.nr ⟨2026, 3, 2⟩))).tijdig = true ∧
+    (Nietigheidsberoep.mk (Datum.nr ⟨2026, 4, 3⟩) true none (some (Datum.nr ⟨2026, 3, 2⟩))).tijdig = false := by decide +kernel
+
+/-- De raad vraagt een verbod, de ondernemer een verklaring; andersom kan niet. -/
+theorem nietigheidsverzoek_eigenPartij (g : Geldigheid) : Nietigheidsverzoek.verbodUitvoering.toewijsbaar g .ondernemer = false ∧ Nietigheidsverzoek.beroepTenOnrechte.toewijsbaar g .ondernemingsraad = false := ⟨rfl, rfl⟩
+
+/-- Bepaalt de ondernemer dat de raad er meer dan de helft benoemt, dan geldt dat; regelt de wet het bestuur, dan benoemt de raad niemand. -/
+theorem art29_voorbeelden : art29_doorRaad 5 4 false = 4 ∧ art29_doorRaad 5 1 false = 3 ∧ art29_doorRaad 5 9 false = 5 ∧ art29_doorRaad 5 4 true = 0 := by decide
+
 end Wetgeving.WetOpDeOndernemingsraden

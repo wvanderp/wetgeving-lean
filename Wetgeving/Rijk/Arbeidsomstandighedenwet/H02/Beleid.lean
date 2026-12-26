@@ -217,4 +217,38 @@ theorem werknemer_naUitleg (v : Voorlichting) (h : v.beschermingUitgelegd = some
     (Werknemersplicht.beschermingsmiddelen x).geldt v.voldoet = false ∧ Werknemersplicht.gevaarMelden.geldt v.voldoet = true := by
   simp [Voorlichting.voldoet, h, Werknemersplicht.geldt]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een beleid zonder bijzondere gevaren of belasting voldoet als de zes algemene punten in orde zijn. -/
+theorem beleid_elkeEis (o a h z v g : Bool) : (Arbobeleid.mk o [] a h z [] v g).voldoet [] = true ↔ o = true ∧ a = true ∧ h = true ∧ z = true ∧ v = true ∧ g = true := by
+  cases o <;> cases a <;> cases h <;> cases z <;> cases v <;> cases g <;> decide
+
+/-- Een factor die geen stress geeft, hoeft niet in het beleid. -/
+theorem beleid_zonderStress : (Arbobeleid.mk true [] true true true [] true true).voldoet [.andere false] = true ∧ (Arbobeleid.mk true [] true true true [] true true).voldoet [.andere true] = false := by decide
+
+/-- De RI&E is er pas als alles erin staat. -/
+theorem rie_elkeEis (a b c d e f g h i : Bool) : (Risicoinventarisatie.mk a b c d e f g h i).voldoet = true ↔
+    a = true ∧ b = true ∧ c = true ∧ d = true ∧ e = true ∧ f = true ∧ g = true ∧ h = true ∧ i = true := by simp [Risicoinventarisatie.voldoet, and_assoc]
+
+/-- Goede voorlichting noemt risico's én bijstand, past bij de taak, en houdt rekening met beschermingsmiddelen en jongeren als die er zijn. -/
+theorem voorlichting_elkeEis (r b o t : Bool) (u j : Option Bool) : (Voorlichting.mk r b o u t j).voldoet = true ↔
+    r = true ∧ b = true ∧ o = true ∧ t = true ∧ u ≠ some false ∧ j ≠ some false := by
+  cases r <;> cases b <;> cases o <;> cases t <;> rcases u with _ | _ | _ <;> rcases j with _ | _ | _ <;> decide
+
+/-- Voor een gewone zieke werknemer moet de werkgever aanpassen, en een eigenrisicodrager zolang hij ziekengeld betaalt. -/
+theorem aanpassen_wie (z p : Bool) : (Aanpassingsrelatie.werkgever (.arbeidsovereenkomst false)).aanpassen z = z ∧ (Aanpassingsrelatie.eigenrisicodrager p).aanpassen z = (z && p) := by
+  cases z <;> cases p <;> decide
+
+/-- Een uitzendkracht krijgt de beschrijving op tijd als de uitlener haar minstens een dag vooraf heeft. -/
+theorem inlener_opTijd (d : Nat) : art5_lid5_voldaan .ingeleend (d + 1) (some d) = true ∧ art5_lid5_voldaan .ingeleend d none = false := by simp [art5_lid5_voldaan]
+
+/-- Goed uitgelegde plichten gelden gewoon, tenzij de wet de werknemer vrijstelt van beschermingsmiddelen. -/
+theorem werknemersplichten (o v : Bool) : [Werknemersplicht.juistGebruikMiddelen, .beschermingsmiddelen v, .beveiligingenIntact, .meewerkenOnderricht, .gevaarMelden, .deskundigenBijstaan].map (·.geldt o) =
+    [o, o && !v, o, true, true, true] := by cases o <;> cases v <;> decide
+
+/-- Zonder gevaar voor anderen vraagt art. 10 niets, met goede maatregelen is er ook aan voldaan. -/
+theorem derden_elkeEis (g w m : Bool) : art10_voldaan g w m = false ↔ g = true ∧ w = true ∧ m = false := by cases g <;> cases w <;> cases m <;> decide
+
 end Wetgeving.Arbeidsomstandighedenwet

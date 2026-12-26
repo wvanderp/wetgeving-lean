@@ -99,4 +99,21 @@ theorem art7_sabotage (v : Bool) (ver : Bool) : (Terughouding.mk .beveiliging fa
 /-- **De Wet open overheid laat art. 7 voorgaan.** Haar bijlage noemt van deze wet art. 7 en 26. -/
 theorem art7_inBijlage : WetOpenOverheid.bijlageVan "Arbeidsomstandighedenwet" = ["de artikelen 7 en 26"] := by decide +kernel
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Een bedrijf uit een aangewezen categorie heeft de plicht altijd, een apart aangewezen bedrijf zodra de aanwijzing werkt, en elk ander bedrijf niet. -/
+theorem maatregelenplicht_wie (d : Dag) (s : Stoffenbedrijf) : { s with inCategorie := true }.maatregelenplicht d = true ∧ { s with inCategorie := false }.maatregelenplicht d = s.aanwijzingWerkt d ∧
+    (Stoffenbedrijf.mk false none none).maatregelenplicht d = false := by simp [Stoffenbedrijf.maatregelenplicht, Stoffenbedrijf.aanwijzingWerkt]
+
+/-- Is op het bezwaar beslist, dan werkt de aanwijzing vanaf die dag. -/
+theorem aanwijzing_naBeslissing (a b d : Nat) : (Stoffenbedrijf.mk false (some a) (some (some b))).aanwijzingWerkt d = decide (b ≤ d) := rfl
+
+/-- Welke gronden bij gewone informatie overblijven als de openbaarheid niet opweegt, uit eigen beweging en op verzoek. -/
+theorem art7_gronden (sab ver : Bool) : let t (g : Uitzonderingsgrond) : Terughouding := ⟨g, sab, ver⟩
+    [t .veiligheidStaat, t .levenssfeer, t .beveiliging, t (.economischeBelangen false), t .toezicht].map (·.magWeigeren false .gewoon false) = [true, true, sab, false, false] ∧
+    [t .veiligheidStaat, t .levenssfeer, t .beveiliging, t (.economischeBelangen false), t .toezicht].map (·.magWeigeren true .gewoon false) = [true, true, sab, ver, true] := by
+  cases sab <;> cases ver <;> decide
+
 end Wetgeving.Arbeidsomstandighedenwet

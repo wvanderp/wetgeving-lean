@@ -113,4 +113,7 @@ theorem leidinggevende_telt (z : Zeggenschap) (h : z ≠ ⟨true, true⟩) (o : 
 /-- Een verband waarin alleen vrijwilligers of zelfstandigen werken, is geen onderneming, hoe groot het ook is. -/
 theorem zonderDienstverband_geenOnderneming (z : Bool) : (Verband.mk z false).isOnderneming = false := by cases z <;> rfl
 
+/-- Een afdeling die niet zelfstandig naar buiten optreedt, is geen onderneming; een zelfstandige eenheid met personeel wel. -/
+theorem onderneming_elkeEis (z a : Bool) : (Verband.mk z a).isOnderneming = true ↔ z = true ∧ a = true := by cases z <;> cases a <;> decide
+
 end Wetgeving.WetOpDeOndernemingsraden

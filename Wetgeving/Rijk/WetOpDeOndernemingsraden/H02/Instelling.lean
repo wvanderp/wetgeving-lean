@@ -259,4 +259,36 @@ theorem onderdeel_magKlein (d : Dag) : (Raadsbereik.onderdeel 60 20).instellen t
   refine ⟨by decide, ?_⟩
   simp [Raadsbereik.alsOnderneming, Onderneming.grond, Onderneming.wettelijkVerplicht, grensOndernemingsraad]
 
+/-! ## Elke eis telt
+
+Laat één eis weg, en de uitkomst verandert. Zo valt het op als een voorwaarde bij het overnemen van de tekst is vergeten. -/
+
+/-- Over de werkgelegenheid moet de ondernemer praten, maar niet tot een akkoord proberen te komen; dat hoeft alleen bij ingrijpende beslissingen. -/
+theorem raadpleging_zonderAkkoord (o : Raadplegingsonderwerp) : (Raadplegingsvoorziening.mk true true true true false).voldoet o = true ↔ o ≠ .ingrijpendeBeslissingen := by
+  cases o <;> decide
+
+/-- Bij een echte raadpleging zijn alle vier de eerste eisen nodig. -/
+theorem raadpleging_elkeEis (i p b s a : Bool) : (Raadplegingsvoorziening.mk i p b s a).voldoet .ingrijpendeBeslissingen = true ↔ i = true ∧ p = true ∧ b = true ∧ s = true ∧ a = true := by
+  cases i <;> cases p <;> cases b <;> cases s <;> cases a <;> decide
+
+/-- Een ontheffing vraagt een schriftelijk besluit op verzoek, bijzondere omstandigheden en het horen van de vakbonden, en duurt hoogstens vijf jaar. -/
+theorem ontheffing_elkeEis (v s b g : Bool) (j : Nat) (d : Dag) :
+    (Ontheffing.mk v s b (fun _ => ⟨true, true, true, true, true⟩) g d j).verleenbaar = true ↔ v = true ∧ s = true ∧ b = true ∧ g = true ∧ j ≤ 5 := by
+  have h : ([Raadplegingsonderwerp.activiteiten, .werkgelegenheid, .ingrijpendeBeslissingen].all fun x => (Raadplegingsvoorziening.mk true true true true true).voldoet x) = true := by decide
+  have hj : decide (j ≤ art5_lid1_maximumJaren) = true ↔ j ≤ 5 := decide_eq_true_iff
+  simp only [Ontheffing.verleenbaar, h, Bool.and_true, Bool.and_eq_true, hj, and_assoc]
+
+/-- Een verleende ontheffing werkt van haar eerste dag tot de dag waarop de termijn voorbij is: hier 1 mei 2024 tot 1 mei 2026. -/
+theorem ontheffing_looptijd : let o := Ontheffingsstand.verleend ⟨true, true, true, fun _ => ⟨true, true, true, true, true⟩, true, Datum.nr ⟨2024, 5, 1⟩, 2⟩
+    [Datum.nr ⟨2024, 4, 30⟩, Datum.nr ⟨2024, 5, 1⟩, Datum.nr ⟨2026, 4, 30⟩, Datum.nr ⟨2026, 5, 1⟩].map o.vrijOp = [false, true, true, false] := by decide +kernel
+
+/-- Samen instellen vraagt twee ondernemingen, samen vijftig personen, een goede reden, en in een groep iemand die namens allen optreedt. -/
+theorem gemeenschappelijk_elkeEis (b n : Bool) : (Raadsbereik.gemeenschappelijk [25, 25] true).instellen b n = (b && n) ∧ (Raadsbereik.gemeenschappelijk [25, 24] false).instellen b n = false ∧
+    (Raadsbereik.gemeenschappelijk [60] false).instellen b n = false ∧ (Raadsbereik.onderdeel 49 20).instellen b n = false := by cases b <;> cases n <;> decide
+
+/-- Een vrijwillige raad verdwijnt pas na een opheffingsbesluit wegens een belangrijke wijziging; een verplichte raad vanzelf, tenzij de ondernemer hem houdt. -/
+theorem einde_perGrond (e : Dag) (v o w : Bool) : (Beeindiging.mk .vrijwillig e v o w).einde = (if o && w then some e else none) ∧
+    (Beeindiging.mk .wet e v o w).einde = (if v then none else some e) ∧ (Beeindiging.mk .cao e v o w).einde = (if v then none else some e) := by
+  cases v <;> cases o <;> cases w <;> exact ⟨rfl, rfl, rfl⟩
+
 end Wetgeving.WetOpDeOndernemingsraden
