@@ -1,5 +1,6 @@
 import Basis.Verwijzing
 import Basis.Kalender
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
 
 /-!
@@ -21,17 +22,19 @@ namespace Wetgeving.BurgerlijkWetboek
 inductive Standwerkgever where
   /-- Deze of een andere gemeente. -/
   | gemeente
-  /-- Een openbaar lichaam, art. 8 lid 1 van de Wet gemeenschappelijke regelingen. -/
-  | openbaarLichaam
-  /-- Een bedrijfsvoeringsorganisatie, art. 8 lid 3 van die wet. -/
-  | bedrijfsvoeringsorganisatie
+  /-- Een samenwerkingsverband van art. 8 van de Wet gemeenschappelijke regelingen. -/
+  | samenwerkingsverband (v : WetGemeenschappelijkeRegelingen.Vorm)
   /-- Een andere werkgever, zoals een bedrijf of het Rijk. -/
   | anders
   deriving DecidableEq, Repr
 
-/-- Lid 3: bij deze werkgever kan een gewone ambtenaar van de burgerlijke stand in dienst zijn. -/
+/-- Lid 3: bij deze werkgever kan een gewone ambtenaar van de burgerlijke stand in dienst zijn: een gemeente, een openbaar lichaam of een bedrijfsvoeringsorganisatie. Die laatste twee zijn de vormen
+die rechtspersoon zijn. -/
 @[artikel "1:16" 3]
-def Standwerkgever.toegestaan (w : Standwerkgever) : Bool := w != .anders
+def Standwerkgever.toegestaan : Standwerkgever → Bool
+  | .gemeente => true
+  | .samenwerkingsverband v => v.rechtspersoon
+  | .anders => false
 
 /-- Een kandidaat of benoemde ambtenaar van de burgerlijke stand. -/
 @[artikel "1:16" 1, artikel "1:16" 2, artikel "1:16" 3, artikel "1:16" 4]
@@ -64,11 +67,9 @@ theorem art1_16_weigerambtenaar (a : StandAmbtenaar) (h : a.maaktOnderscheid = t
 
 /-- **Gemeenten kunnen hun burgerlijke stand samen onderbrengen, maar niet uitbesteden.** Sinds 1 juli 2025 mag de ambtenaar in dienst zijn van een openbaar lichaam of bedrijfsvoeringsorganisatie; wie bij een bedrijf werkt, kan alleen buitengewoon ambtenaar zijn. -/
 theorem art1_16_lid3_samenwerking (a : StandAmbtenaar) (h : a.maaktOnderscheid = false) :
-    { a with werkgever := .openbaarLichaam }.aanwijsbaar = true ∧ { a with werkgever := .bedrijfsvoeringsorganisatie }.aanwijsbaar = true ∧
-      { a with werkgever := .anders }.aanwijsbaar = a.buitengewoon := by
-  simp [StandAmbtenaar.aanwijsbaar, Standwerkgever.toegestaan, h]
-
-vereist WetGemeenschappelijkeRegelingen art "8" voor Standwerkgever omdat "art. 1:16 lid 3: openbaar lichaam of bedrijfsvoeringsorganisatie"
+    { a with werkgever := .samenwerkingsverband .openbaarLichaam }.aanwijsbaar = true ∧ { a with werkgever := .samenwerkingsverband .bedrijfsvoeringsorganisatie }.aanwijsbaar = true ∧
+      { a with werkgever := .samenwerkingsverband .gemeenschappelijkOrgaan }.aanwijsbaar = a.buitengewoon ∧ { a with werkgever := .anders }.aanwijsbaar = a.buitengewoon := by
+  simp [StandAmbtenaar.aanwijsbaar, Standwerkgever.toegestaan, WetGemeenschappelijkeRegelingen.Vorm.rechtspersoon, h]
 
 /-- Art. 1:16a lid 1: de taak van de gewone ambtenaar. Lid 2: een buitengewoon ambtenaar doet alleen wat in deze artikelen staat, vooral
 trouwen, registreren en omzetten. -/

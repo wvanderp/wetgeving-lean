@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 
 /-!
 # Gemeentewet, hoofdstuk IVa: de rekenkamer (art. 81a–81o)
@@ -207,12 +208,35 @@ structure Rekenkamerdeelnemers where
   waterschappen : Nat := 0
   deriving DecidableEq, Repr
 
+/-- De deelnemers als partijen bij een gemeenschappelijke regeling: de eigen gemeente telt mee. -/
+@[artikel "81l"]
+def Rekenkamerdeelnemers.alsRegeling (d : Rekenkamerdeelnemers) : WetGemeenschappelijkeRegelingen.Deelnemers :=
+  { gemeenten := d.gemeenten + 1, provincies := d.provincies, waterschappen := d.waterschappen }
+
 /-- Art. 81l: er is minstens één andere deelnemer. Dan hoeft de raad geen eigen rekenkamer in te stellen. -/
 @[artikel "81l"]
-def Rekenkamerdeelnemers.mogelijk (d : Rekenkamerdeelnemers) : Bool := decide (1 ≤ d.gemeenten + d.provincies + d.waterschappen)
+def Rekenkamerdeelnemers.mogelijk (d : Rekenkamerdeelnemers) : Bool := d.alsRegeling.hoofdstuk.isSome
 
-vereist WetGemeenschappelijkeRegelingen art "8" lid 2 voor Rekenkamerdeelnemers.mogelijk omdat "een gemeenschappelijk orgaan"
-vereist WetGemeenschappelijkeRegelingen art "51" voor Rekenkamerdeelnemers.mogelijk omdat "regelingen van gemeenten met provincies"
+/-- **Eén andere gemeente, provincie of waterschap is genoeg**; alleen kan het niet. Zo volgt het uit art. 1, 51, 61 en 73 Wet gemeenschappelijke
+regelingen. -/
+theorem Rekenkamerdeelnemers.mogelijk_iff (d : Rekenkamerdeelnemers) : d.mogelijk = true ↔ 1 ≤ d.gemeenten + d.provincies + d.waterschappen := by
+  unfold mogelijk alsRegeling WetGemeenschappelijkeRegelingen.Deelnemers.hoofdstuk
+  by_cases hp : 0 < d.provincies <;> by_cases hw : 0 < d.waterschappen <;> by_cases hg : 0 < d.gemeenten <;> simp_all <;> omega
+
+/-- Het hoofdstuk van de Wet gemeenschappelijke regelingen dat art. 81l noemt: I (via art. 1), of IV (art. 51 en 52), ook als er een waterschap meedoet. -/
+@[artikel "81l"]
+def Rekenkamerdeelnemers.genoemdHoofdstuk (d : Rekenkamerdeelnemers) : WetGemeenschappelijkeRegelingen.Hoofdstuk :=
+  if d.provincies == 0 && d.waterschappen == 0 then .gemeenten else .gemeentenProvincies
+
+/-- **Voor een rekenkamer samen met een waterschap noemt de wet het verkeerde hoofdstuk.** Art. 81l verwijst naar art. 51 en 52, over gemeenten en
+provincies; regelingen met waterschappen staan in art. 61 en 73. -/
+theorem art81l_waterschap (g p : Nat) (w : Nat) (hw : 0 < w) :
+    (Rekenkamerdeelnemers.mk g p w).alsRegeling.hoofdstuk ≠ some (Rekenkamerdeelnemers.mk g p w).genoemdHoofdstuk ∧
+      (Rekenkamerdeelnemers.mk 1 0 0).alsRegeling.hoofdstuk = some (Rekenkamerdeelnemers.mk 1 0 0).genoemdHoofdstuk ∧
+      (Rekenkamerdeelnemers.mk 0 1 0).alsRegeling.hoofdstuk = some (Rekenkamerdeelnemers.mk 0 1 0).genoemdHoofdstuk := by
+  refine ⟨?_, by decide, by decide⟩
+  have hw' : w ≠ 0 := by omega
+  by_cases hp : 0 < p <;> simp [Rekenkamerdeelnemers.alsRegeling, Rekenkamerdeelnemers.genoemdHoofdstuk, WetGemeenschappelijkeRegelingen.Deelnemers.hoofdstuk, hp, hw, hw']
 
 /-- Art. 81l: de artikelen van de Wet gemeenschappelijke regelingen die niet gelden, met de leden. Een lege lijst is het hele artikel. -/
 @[artikel "81l"]

@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.Gemeentewet.H04a.Rekenkamer
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 
 /-!
 # Gemeentewet, hoofdstuk XIa: de bevoegdheid van de rekenkamer (art. 182–185a)
@@ -50,8 +51,8 @@ structure Aandelen where
 /-- Een instelling waar de rekenkamer onderzoek kan doen (art. 184 lid 1). -/
 @[artikel "184" 1]
 inductive Instelling where
-  /-- a: gemeenschappelijke regeling waaraan de gemeente deelneemt. -/
-  | gemeenschappelijkeRegeling (neemtDeel : Bool)
+  /-- a: het samenwerkingsverband van een gemeenschappelijke regeling waaraan de gemeente deelneemt. -/
+  | gemeenschappelijkeRegeling (vorm : WetGemeenschappelijkeRegelingen.Vorm) (neemtDeel : Bool)
   /-- b en c: nv of bv. -/
   | vennootschap (a : Aandelen)
   /-- b en c, slot: een nv of bv waarvan zo'n vennootschap, al dan niet via andere, meer dan de helft houdt. -/
@@ -61,8 +62,6 @@ inductive Instelling where
   /-- e: levert voor een publieke taak ten laste van de begroting; `controlerecht`: de gemeente bedong controle. -/
   | leverancier (controlerecht : Bool)
   deriving DecidableEq, Repr
-
-vereist WetGemeenschappelijkeRegelingen art "8" voor Instelling omdat "openbare lichamen en gemeenschappelijke organen"
 
 /-- Onder welk onderdeel van art. 184 lid 1 de vennootschap valt: b als de gemeente alleen meer dan de helft heeft, c als dat samen met
 andere overheden zo is. -/
@@ -83,13 +82,20 @@ aandelenbezit, de subsidie of de betaling. Financiële ondernemingen vallen erbu
 @[artikel "184" 1, artikel "184" 6]
 def Instelling.onderzoekbaar (i : Instelling) (jaarRelevant financieleOnderneming : Bool) : Bool :=
   jaarRelevant && !financieleOnderneming && match i with
-    | .gemeenschappelijkeRegeling d => d
+    | .gemeenschappelijkeRegeling v d => v.eigenBestuur && d
     | .vennootschap a => a.onderdeel.isSome
     | .dochter m meer => m.onderdeel.isSome && meer
     | .gesubsidieerd => true
     | .leverancier c => c
 
 vereist WetOpHetFinancieelToezicht art "1:1" voor Instelling.onderzoekbaar omdat "financiële onderneming en elektronischgeldinstelling"
+
+/-- **Voert een centrumgemeente de taken uit, dan kan de rekenkamer van een andere gemeente daar niet onderzoeken.** Lid 1 onder a noemt alleen het
+openbaar lichaam, de bedrijfsvoeringsorganisatie en het gemeenschappelijk orgaan. -/
+theorem Instelling.centrumgemeente (d : Bool) : (Instelling.gemeenschappelijkeRegeling .centrum d).onderzoekbaar true false = false ∧
+    (Instelling.gemeenschappelijkeRegeling .openbaarLichaam d).onderzoekbaar true false = d ∧
+    (Instelling.gemeenschappelijkeRegeling .bedrijfsvoeringsorganisatie d).onderzoekbaar true false = d ∧
+    (Instelling.gemeenschappelijkeRegeling .gemeenschappelijkOrgaan d).onderzoekbaar true false = d := by cases d <;> decide
 
 /-- De stappen van een onderzoek bij een instelling (art. 184 lid 3–5). -/
 @[artikel "184" 3, artikel "184" 4, artikel "184" 5]
@@ -116,7 +122,7 @@ def Instellingsstap.toegestaan (i : Instelling) : Instellingsstap → Bool
         | _ => true
   | .beleidsonderzoek aanleiding ingelicht anderen =>
       aanleiding && ingelicht && match i with
-        | .gemeenschappelijkeRegeling _ => anderen
+        | .gemeenschappelijkeRegeling _ _ => anderen
         | _ => false
 
 /-- Art. 184a: de rekenkamer houdt toezicht op art. 213 lid 8 (de scheiding van controle en advies bij accountants). -/

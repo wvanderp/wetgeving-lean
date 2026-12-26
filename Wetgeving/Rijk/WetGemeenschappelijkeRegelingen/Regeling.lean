@@ -1,4 +1,25 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bekendmaking
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bestuur
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bevoegdheden
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Commissies
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Financien
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Indeplaatsstelling
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Inhoud
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Toezicht
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Treffen
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Verantwoording
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vergadering
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vernietiging
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H08.AndereDeelnemers
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H10.Verplicht
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H11a.Caribisch
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H12.Slot
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Gemeentewet
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Grondwet
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Rechtsbescherming
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Scenarios.RecreatieschapVoornePutten
 
 /-! # Wet gemeenschappelijke regelingen -/
 
@@ -9,5 +30,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0003740"
   toestand := some "2025-02-12"
+  bron := some "https://wetten.overheid.nl/BWBR0003740/2025-02-12"
 
 end Wetgeving.WetGemeenschappelijkeRegelingen

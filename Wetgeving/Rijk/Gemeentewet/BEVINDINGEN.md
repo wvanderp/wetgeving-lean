@@ -11,6 +11,7 @@ is vastgelegd.
 - **Vervallen of ontbrekende onderdelen.** Art. 98 verwijst naar "95 tot en met 97", maar 97 is vervallen. Art. 203 lid 2 onder b verwijst naar "artikel 200, eerste lid", maar 200 heeft geen leden.
 - **Bijlage bij art. 124b.** Onder C springt de nummering van 3 naar 5. De Jeugdwet staat er twee keer, bij twee ministers, en sinds kort de Wet marktordening gezondheidszorg ook (`bijlage124b_tweeMinisters`); wie bevoegd is, volgt dan niet uit de bijlage.
 - **Rekenkamer met een waterschap.** Art. 81l laat nu ook waterschappen meedoen, maar "met toepassing van" art. 51 en 52 Wet gemeenschappelijke regelingen. Die gaan over gemeenten en provincies. Regelingen met waterschappen staan in art. 61 en 62, en met alle drie in art. 73 en 74.
+- **Rekenkamer met een waterschap.** Art. 81l verwijst voor samenwerking met een waterschap naar art. 51 en 52 Wet gemeenschappelijke regelingen. Die gaan over gemeenten met provincies; regelingen met waterschappen staan in art. 61 en 73. Ook de uitgesloten artikelen (30 en 54) zijn die van de verkeerde hoofdstukken: voor waterschappen zijn het art. 63 en 76. Zie `art81l_waterschap`.
 - **Elektronisch vergaderen.** Art. 19a lid 2 wijkt af van "artikel 19 tweede": het woord "lid" ontbreekt. Lid 4 onder c noemt de "Wet algemene regels herindelingen"; de wet heet "herindeling".
 - **Restanten van een oudere tekst.** Art. 235 lid 11 schrijft "naar hun oordeel" waar één ambtenaar beslist. Art. 154n lid 3 heeft "de het bestuursorgaan".
 
@@ -19,7 +20,7 @@ is vastgelegd.
 - **Lijsten van onverenigbare functies lopen uiteen.** Alleen voor wethouder en burgemeester is de provinciale rekenkamer uitgesloten. De uitzondering voor vrijwillige hulpverleners ontbreekt voor de burgemeester. Art. 36b noemt de ambtenaar van politie niet, art. 13 en 68 wel (`onverenigbaar_verschillen`).
 - **Waarnemend burgemeester.** Art. 77 laat een wethouder of raadslid waarnemen. Art. 80 eist van een waarnemer dat hij geen onverenigbare betrekking heeft, en dat zijn deze twee wel (`art80_botstMetArt77`).
 - **Onschendbaarheid.** Voor wie in de raad spreekt noemt art. 22 ook het getuigenis, voor het college noemt art. 57 dat niet. In "andere" commissies (art. 84) geldt helemaal geen onschendbaarheid (`onschendbaar_verschil`).
-- **Geen geheimen op afstand.** Art. 19a geldt nog niet. In een elektronische vergadering kunnen de deuren niet dicht. Een geheim onderwerp kan dan niet worden behandeld, ook niet als uitstel onmogelijk is (`art19a_nietsGeheim`).
+- **Geen geheimen op afstand.** Art. 19a geldt vanaf 1 januari 2027. In een elektronische vergadering kunnen de deuren niet dicht. Een geheim onderwerp kan dan niet worden behandeld, ook niet als uitstel onmogelijk is (`art19a_nietsGeheim`).
 - **Blanco stemmen.** Een blanco briefje telt mee voor de geldigheid van een schriftelijke stemming, maar niet voor de meerderheid. Eén stem kan zo beslissen.
 - **Een vijfde waarvan?** Een vijfde van de zittende raad kan een vergadering afdwingen (art. 17), een vijfde van de aanwezigen besloten deuren (art. 23 lid 2).
 - **Stap in de raadsgrootte.** Bij 200.001 inwoners stijgt het aantal zetels in één keer van 39 naar 45.

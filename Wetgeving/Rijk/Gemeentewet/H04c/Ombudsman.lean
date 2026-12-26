@@ -98,12 +98,23 @@ inductive Ombudsmandeelnemer where
   | gemeente | provincie | waterschap | openbaarLichaam | gemeenschappelijkOrgaan
   deriving DecidableEq, Repr
 
-/-- Art. 81y lid 1 tegen art. 81l: bij de ombudsman kunnen ook waterschappen en gemeenschappelijke regelingen meedoen, bij de rekenkamer
-alleen gemeenten en provincies. -/
+/-- Art. 81y lid 1 tegen art. 81l: bij de ombudsman kunnen ook openbare lichamen en gemeenschappelijke organen meedoen, bij de rekenkamer alleen
+gemeenten, provincies en (sinds 12 februari 2025) waterschappen. -/
 @[artikel "81y" 1]
 def Ombudsmandeelnemer.ookBijRekenkamer : Ombudsmandeelnemer → Bool
-  | .gemeente | .provincie => true
-  | _ => false
+  | .gemeente | .provincie | .waterschap => true
+  | .openbaarLichaam | .gemeenschappelijkOrgaan => false
+
+/-- Eén deelnemer van deze soort, als partner van de gemeente in een gemeenschappelijke rekenkamer; `none`: art. 81l noemt hem niet. -/
+@[artikel "81y" 1]
+def Ombudsmandeelnemer.alsRekenkamer : Ombudsmandeelnemer → Option Rekenkamerdeelnemers
+  | .gemeente => some ⟨1, 0, 0⟩
+  | .provincie => some ⟨0, 1, 0⟩
+  | .waterschap => some ⟨0, 0, 1⟩
+  | _ => none
+
+/-- Met wie men een ombudsman kan delen, kan men ook een rekenkamer delen, behalve met een samenwerkingsverband. -/
+theorem Ombudsmandeelnemer.rekenkamer (d : Ombudsmandeelnemer) : d.ookBijRekenkamer = d.alsRekenkamer.any (·.mogelijk) := by cases d <;> decide
 
 /-- Art. 81z: de bepalingen over gemeenschappelijke organen gelden alleen voor zover de aard van de taak zich niet verzet. -/
 @[artikel "81z"]

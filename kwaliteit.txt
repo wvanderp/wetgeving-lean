@@ -13,7 +13,7 @@ AfwijkendeSluitingstijdenNissewaard 8 0 0
 Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1206 411 7
+AlgemeneWetBestuursrecht 1206 408 7
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 189 0 0
@@ -55,8 +55,8 @@ FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 851 294 7
-Grondwet 393 105 20
+Gemeentewet 855 262 7
+Grondwet 393 104 20
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
@@ -66,7 +66,7 @@ InvoeringsbesluitOmgevingswet 31 0 0
 InvoeringswetOmgevingswet 20 0 0
 Invorderingswet1990 15 0 0
 KamerverhuurNissewaard 8 2 0
-Kieswet 416 86 0
+Kieswet 416 85 0
 KostenwetInvorderingRijksbelastingen 13 0 0
 LoterijprijsBellaDorRb2002 5 0 0
 MarktverordeningNissewaard 11 5 0
@@ -132,6 +132,7 @@ WetBasisregistratiePersonen 306 113 0
 WetBibob 8 2 0
 WetEconomischeDelicten 171 65 1
 WetGeluidhinder 2 0 0
+WetGemeenschappelijkeRegelingen 297 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 381 0 0

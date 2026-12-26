@@ -187,13 +187,13 @@ drie maanden kan hij pas bij herhaling worden geweerd. -/
 def art26_lid3_lidGeweerd (belemmert voorstelVoorzitter raadNeemtAan zonderBeraadslaging herhaald : Bool) (maanden : Nat) : Bool :=
   belemmert && voorstelVoorzitter && raadNeemtAan && zonderBeraadslaging && (maanden == 0 || (herhaald && decide (maanden ≤ 3)))
 
-/-! ## Art. 19a: vergaderen langs elektronische weg (nog niet in werking)
+/-! ## Art. 19a: vergaderen langs elektronische weg (vanaf 1 januari 2027)
 
-De bron geeft dit artikel de status "nog niet", zonder datum (Stb. 2026, 409). Lees het opnieuw als er een ingangsdatum is. -/
+De wet staat in Stb. 2026, 409; volgens Stb. 2026, 475 gaat zij in op 1 januari 2027. Lees dan ook art. 20 en verder opnieuw: dezelfde wet voegt daar eisen voor de opening en de stemming toe. -/
 
 /-- De dag waarop art. 19a in werking treedt; `none`: nog niet bepaald. -/
 @[artikel "19a"]
-def art19a_inwerking : Option Datum := none
+def art19a_inwerking : Option Datum := some ⟨2027, 1, 1⟩
 
 /-- Wat een elektronische vergadering niet kan behandelen (art. 19a lid 4), en al het andere. -/
 @[artikel "19a" 4]
@@ -237,7 +237,15 @@ def ElektronischeVergadering.toegestaan (v : ElektronischeVergadering) (op : Dat
 
 /-- **De raad kan nu nog niet elektronisch vergaderen**, ook niet als aan alle eisen van art. 19a is voldaan: het artikel staat in de wet,
 maar geldt nog niet. -/
-theorem art19a_nogNiet (v : ElektronischeVergadering) : v.toegestaan peildatum = false := rfl
+theorem art19a_nogNiet (v : ElektronischeVergadering) : v.toegestaan peildatum = false := by
+  have : art19a_inwerking.any (·.nr ≤ peildatum.nr) = false := by decide +kernel
+  simp [ElektronischeVergadering.toegestaan, this]
+
+/-- Vanaf 1 januari 2027 beslissen alleen nog de eisen van het artikel zelf; op oudejaarsdag 2026 kan het nog niet. -/
+theorem art19a_vanaf2027 (v : ElektronischeVergadering) : v.toegestaan ⟨2027, 1, 1⟩ = v.voldoet ∧ v.toegestaan ⟨2026, 12, 31⟩ = false := by
+  have h1 : art19a_inwerking.any (·.nr ≤ (⟨2027, 1, 1⟩ : Datum).nr) = true := by decide +kernel
+  have h2 : art19a_inwerking.any (·.nr ≤ (⟨2026, 12, 31⟩ : Datum).nr) = false := by decide +kernel
+  simp [ElektronischeVergadering.toegestaan, h1, h2]
 
 /-- Art. 19a lid 3: art. 23 lid 2 en 3 gelden niet, dus een elektronische vergadering kan niet besloten worden. -/
 @[artikel "19a" 3]

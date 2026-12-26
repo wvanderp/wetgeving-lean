@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.Gemeentewet.H01.Begripsbepalingen
 import Wetgeving.Rijk.Gemeentewet.H15.Belastingen
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 
 /-!
 # Gemeentewet, hoofdstuk XV: heffing (art. 230–233a, 236–239, 242 en 246a)
@@ -103,21 +104,17 @@ inductive Ambtenaarherkomst where
   | eigenGemeente
   /-- Lid 2: een andere gemeente; `beideColleges`: alle betrokken colleges besloten het. -/
   | andereGemeente (beideColleges : Bool)
-  /-- Lid 4: een openbaar lichaam of een bedrijfsvoeringsorganisatie; `bijRegeling`: bepaald bij of krachtens de regeling. -/
-  | samenwerkingslichaam (bijRegeling : Bool)
-  /-- Een gemeenschappelijk orgaan zonder rechtspersoonlijkheid. -/
-  | gemeenschappelijkOrgaan
+  /-- Lid 4: een samenwerkingsverband van gemeenten; `bijRegeling`: bepaald bij of krachtens de regeling. -/
+  | samenwerkingsverband (v : WetGemeenschappelijkeRegelingen.Vorm) (bijRegeling : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 232 lid 2 en 4: mag deze ambtenaar als belastingambtenaar worden aangewezen? Een gemeenschappelijk orgaan staat niet in lid 4. -/
+/-- Art. 232 lid 2 en 4: mag deze ambtenaar als belastingambtenaar worden aangewezen? Lid 4 noemt het openbaar lichaam en de bedrijfsvoeringsorganisatie: de twee
+vormen die rechtspersoon zijn (art. 8 Wet gemeenschappelijke regelingen). -/
 @[artikel "232" 2, artikel "232" 4]
 def Ambtenaarherkomst.toegestaan : Ambtenaarherkomst → Bool
   | .eigenGemeente => true
   | .andereGemeente b => b
-  | .samenwerkingslichaam b => b
-  | .gemeenschappelijkOrgaan => false
-
-vereist WetGemeenschappelijkeRegelingen art "8" voor Ambtenaarherkomst omdat "openbaar lichaam, bedrijfsvoeringsorganisatie en gemeenschappelijk orgaan"
+  | .samenwerkingsverband v b => v.rechtspersoon && b
 
 /-- Art. 232 lid 1, 3 en 5: wie een ander kan aanwijzen om aanslagbiljetten te versturen: het bestuur van de organisatie waar de
 invorderingsambtenaar werkt. -/
@@ -125,15 +122,24 @@ invorderingsambtenaar werkt. -/
 def Ambtenaarherkomst.wijstVerzenderAan : Ambtenaarherkomst → Option String
   | .eigenGemeente => some "het college"
   | .andereGemeente _ => some "het college van de andere gemeente"
-  | .samenwerkingslichaam _ => some "het dagelijks bestuur van het openbaar lichaam of het bestuur van de bedrijfsvoeringsorganisatie"
-  | .gemeenschappelijkOrgaan => none
+  | .samenwerkingsverband .openbaarLichaam _ => some "het dagelijks bestuur van het openbaar lichaam"
+  | .samenwerkingsverband .bedrijfsvoeringsorganisatie _ => some "het bestuur van de bedrijfsvoeringsorganisatie"
+  | .samenwerkingsverband _ _ => none
 
 vereist Invorderingswet1990 art "8" lid 1 voor Ambtenaarherkomst.wijstVerzenderAan omdat "toezending of uitreiking van aanslagbiljetten"
 
 /-- **Bij elke ambtenaar die mag worden aangewezen, kan iemand ook de verzender van de aanslagen aanwijzen.** Lid 1, 3 en 5 laten geen gat bij de
 aanwijzingen van lid 2 en 4. -/
 theorem Ambtenaarherkomst.verzender (h : Ambtenaarherkomst) (t : h.toegestaan = true) : h.wijstVerzenderAan.isSome = true := by
-  cases h <;> first | rfl | exact absurd t (by decide)
+  cases h with
+  | samenwerkingsverband v b => cases v <;> first | rfl | exact absurd t (by simp [toegestaan, WetGemeenschappelijkeRegelingen.Vorm.rechtspersoon])
+  | _ => rfl
+
+/-- **Een gemeenschappelijk orgaan kan geen belastingkantoor zijn**: het heeft geen eigen ambtenaren. Een openbaar lichaam kan het wel, als de regeling
+dat bepaalt. -/
+theorem Ambtenaarherkomst.gemeenschappelijkOrgaan (b : Bool) : (Ambtenaarherkomst.samenwerkingsverband .gemeenschappelijkOrgaan b).toegestaan = false ∧
+    (Ambtenaarherkomst.samenwerkingsverband .openbaarLichaam b).toegestaan = b ∧ (Ambtenaarherkomst.samenwerkingsverband .bedrijfsvoeringsorganisatie b).toegestaan = b := by
+  cases b <;> decide
 
 /-! ## Welke artikelen niet gelden (art. 236 en 246a) -/
 

@@ -180,6 +180,7 @@ import Wetgeving.Rijk.WetEconomischeDelicten.Regeling
 import Wetgeving.Rijk.WetEducatieEnBeroepsonderwijs.Regeling
 import Wetgeving.Rijk.WetErkenningTenuitvoerleggingSancties.Regeling
 import Wetgeving.Rijk.WetFinancieelStatuutKoninklijkHuis.Regeling
+import Wetgeving.Rijk.WetFinancienOpenbareLichamenBES.Regeling
 import Wetgeving.Rijk.WetFinancieringSocialeVerzekeringen.Regeling
 import Wetgeving.Rijk.WetGeluidhinder.Regeling
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Regeling

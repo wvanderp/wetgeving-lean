@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.Gemeentewet.H05.Commissies
 import Wetgeving.Rijk.Gemeentewet.H05a.Geheimhouding
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 
 /-!
 # Gemeentewet, hoofdstuk IX: vragen, interpellatie en raadsonderzoek (art. 155–155h)
@@ -221,6 +222,10 @@ def art155f_inOntwerpbegroting (raming ontwerp : Nat) : Bool := raming == ontwer
 /-- Een onderzoek naar het bestuur van een gemeenschappelijke regeling (art. 155g). -/
 @[artikel "155g"]
 structure GemeenschappelijkOnderzoek where
+  /-- Lid 1: wat de regeling heeft ingesteld. -/
+  vorm : WetGemeenschappelijkeRegelingen.Vorm
+  /-- Lid 1: wie aan de regeling deelnemen. -/
+  deelnemers : WetGemeenschappelijkeRegelingen.Deelnemers
   /-- Lid 1: de vertegenwoordigende organen van alle deelnemers doen mee. -/
   alleRadenDoenMee : Bool
   /-- Lid 1: een van hen stelde het voor. -/
@@ -237,15 +242,34 @@ structure GemeenschappelijkOnderzoek where
   regelingVolledig : Bool
   deriving DecidableEq, Repr
 
+/-- Art. 155g lid 1: het soort regeling dat kan worden onderzocht: van gemeenten (art. 1), of van gemeenten en provincies (art. 51 Wet gemeenschappelijke
+regelingen), met een eigen bestuur. -/
+@[artikel "155g" 1]
+def GemeenschappelijkOnderzoek.onderzoekbaar (o : GemeenschappelijkOnderzoek) : Bool :=
+  o.vorm.eigenBestuur && (o.deelnemers.hoofdstuk == some .gemeenten || o.deelnemers.hoofdstuk == some .gemeentenProvincies)
+
 /-- Art. 155g lid 1–6: is het onderzoek mogelijk en goed ingesteld? Bij een regeling die de raden zelf troffen, is dit onderzoek
 uitgesloten. -/
 @[artikel "155g" 1, artikel "155g" 2, artikel "155g" 3, artikel "155g" 4, artikel "155g" 5, artikel "155g" 6]
 def GemeenschappelijkOnderzoek.goedIngesteld (o : GemeenschappelijkOnderzoek) : Bool :=
-  o.alleRadenDoenMee && o.voorgesteld && !o.regelingDoorRaadOfStaten && o.onderwerpEnToelichting && decide (3 ≤ o.leden.length) &&
+  o.onderzoekbaar && o.alleRadenDoenMee && o.voorgesteld && !o.regelingDoorRaadOfStaten && o.onderwerpEnToelichting && decide (3 ≤ o.leden.length) &&
     o.leden.all id && o.evenwichtigNaarDeelnemer && o.regelingVolledig
 
-vereist WetGemeenschappelijkeRegelingen art "8" voor GemeenschappelijkOnderzoek omdat "openbaar lichaam, bedrijfsvoeringsorganisatie en orgaan"
-vereist WetGemeenschappelijkeRegelingen art "51" voor GemeenschappelijkOnderzoek omdat "regelingen met provincies"
+/-- **Doet er een waterschap mee, dan hebben de raden geen gezamenlijk onderzoeksrecht**, en ook niet naar een centrumgemeente. -/
+theorem GemeenschappelijkOnderzoek.waterschap (o : GemeenschappelijkOnderzoek) (h : 0 < o.deelnemers.waterschappen ∨ o.vorm = .centrum) : o.goedIngesteld = false := by
+  have : o.onderzoekbaar = false := by
+    rcases h with h | h
+    · unfold onderzoekbaar WetGemeenschappelijkeRegelingen.Deelnemers.hoofdstuk
+      by_cases hg : 0 < o.deelnemers.gemeenten <;> by_cases hp : 0 < o.deelnemers.provincies <;> by_cases hb : 0 < o.deelnemers.caribisch <;> by_cases h2 : 2 ≤ o.deelnemers.waterschappen <;> simp_all <;> decide
+    · simp [onderzoekbaar, h, WetGemeenschappelijkeRegelingen.Vorm.eigenBestuur]
+  simp [goedIngesteld, this]
+
+/-- Een onderzoek naar een openbaar lichaam van drie gemeenten, met elke eis een keer weggelaten. -/
+theorem GemeenschappelijkOnderzoek.elkeEis : let o : GemeenschappelijkOnderzoek := ⟨.openbaarLichaam, { gemeenten := 3 }, true, true, false, true, [true, true, true], true, true⟩
+    o.goedIngesteld = true ∧ { o with alleRadenDoenMee := false }.goedIngesteld = false ∧ { o with voorgesteld := false }.goedIngesteld = false ∧
+    { o with regelingDoorRaadOfStaten := true }.goedIngesteld = false ∧ { o with onderwerpEnToelichting := false }.goedIngesteld = false ∧ { o with leden := [true, true] }.goedIngesteld = false ∧
+    { o with leden := [true, true, false] }.goedIngesteld = false ∧ { o with evenwichtigNaarDeelnemer := false }.goedIngesteld = false ∧ { o with regelingVolledig := false }.goedIngesteld = false := by decide
+
 vereist Bekendmakingswet art "19" voor GemeenschappelijkOnderzoek omdat "bekendmaking (lid 10)"
 
 /-- Art. 155g lid 11: dezelfde artikelen van de Wgr als in art. 81l gelden niet; de rest alleen voor zover de aard van de taak het
@@ -262,11 +286,12 @@ inductive ExtraOnderzochte where
   | vanProvincie
   deriving DecidableEq, Repr
 
-/-- Art. 155h onder b en c: provinciale personen zijn alleen verplicht als een provincie deelneemt. -/
+/-- Art. 155h onder b en c: provinciale personen zijn alleen verplicht als een provincie deelneemt: een regeling van hoofdstuk IV Wet gemeenschappelijke
+regelingen. -/
 @[artikel "155h"]
-def ExtraOnderzochte.verplicht (provincieDoetMee : Bool) : ExtraOnderzochte → Bool
+def ExtraOnderzochte.verplicht (h : WetGemeenschappelijkeRegelingen.Hoofdstuk) : ExtraOnderzochte → Bool
   | .vanSamenwerkingsverband => true
-  | .vanProvincie => provincieDoetMee
+  | .vanProvincie => h == .gemeentenProvincies
 
 vereist WetGemeenschappelijkeRegelingen art "24" voor ExtraOnderzochte.verplicht omdat "commissies van het algemeen bestuur"
 vereist WetGemeenschappelijkeRegelingen art "25" voor ExtraOnderzochte.verplicht omdat "bestuurscommissies"
