@@ -54,6 +54,7 @@ Energiewet 2 0 0
 FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
+GelijkstellingFeestdagen2025 1 0 0
 Gemeentewet 851 294 7
 Grondwet 393 105 21
 Handelsregisterwet2007 3 0 0

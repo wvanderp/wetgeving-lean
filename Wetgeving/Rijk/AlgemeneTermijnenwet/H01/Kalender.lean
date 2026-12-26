@@ -1,6 +1,7 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Termijnen
 import Wetgeving.Rijk.GelijkstellingFeestdagen2022.H01.Gelijkstelling
+import Wetgeving.Rijk.GelijkstellingFeestdagen2025.H01.Gelijkstelling
 
 /-!
 # Algemene termijnenwet: feestdagen, werkdagen en einddag op de echte kalender
@@ -16,8 +17,8 @@ Art. 1–4 toegepast op `Wetgeving.Datum` en dagnummers. De regels zelf staan in
 * `werkdagenTussen`: telling voor voorschriften die in werkdagen rekenen. Het begrip "werkdag"
   staat niet in deze wet; de telling neemt de dagen die volgens art. 3 meetellen.
 
-De gelijkgestelde dagen zijn die van het besluit van 8 maart 2022 (2023–2025). Voor andere
-jaren kent dit model alleen Goede Vrijdag.
+De gelijkgestelde dagen zijn die van de besluiten van 8 maart 2022 (2023–2025) en 1 juli 2025 (2026–2028).
+Voor andere jaren kent dit model alleen Goede Vrijdag.
 -/
 
 namespace Wetgeving.AlgemeneTermijnenwet
@@ -49,11 +50,12 @@ niet in de opsomming; zij vallen altijd op zondag. -/
 def isFeestdag (d : Dag) : Bool :=
   (art3_lid1_feestdagen (feestdagenVan (jaarVan d))).contains d
 
-/-- Art. 3 leden 2 en 3: Goede Vrijdag en de dagen uit het gelijkstellingsbesluit. -/
+/-- Art. 3 leden 2 en 3: Goede Vrijdag en de dagen uit de gelijkstellingsbesluiten van 2022 en 2025. -/
 @[artikel "3"]
 def isGelijkgesteld (d : Dag) : Bool :=
   (art3_gelijkgesteldeDagen ((pasen (jaarVan d)).nr - 2)
-    (GelijkstellingFeestdagen2022.art1_gelijkgesteldeDagen.map Datum.nr)).contains d
+    ((GelijkstellingFeestdagen2022.art1_gelijkgesteldeDagen ++
+      GelijkstellingFeestdagen2025.art1_gelijkgesteldeDagen).map Datum.nr)).contains d
 
 /-- Art. 1–3 op de echte kalender: geen zaterdag, zondag, feestdag of gelijkgestelde dag. -/
 @[artikel "1"]

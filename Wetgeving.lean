@@ -92,6 +92,7 @@ import Wetgeving.Rijk.Erfgoedwet.Regeling
 import Wetgeving.Rijk.Faillissementswet.Regeling
 import Wetgeving.Rijk.FinancieleVerhoudingswet.Regeling
 import Wetgeving.Rijk.GelijkstellingFeestdagen2022.Regeling
+import Wetgeving.Rijk.GelijkstellingFeestdagen2025.Regeling
 import Wetgeving.Rijk.Gemeentewet.Regeling
 import Wetgeving.Rijk.Gerechtsdeurwaarderswet.Regeling
 import Wetgeving.Rijk.Gratiewet.Regeling

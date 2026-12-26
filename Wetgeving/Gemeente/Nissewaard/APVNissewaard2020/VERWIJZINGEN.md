@@ -160,7 +160,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Besluit gelijkstelling feestdagen van 8 maart 2022
 
-- APV 4:3 leden 2 en 6 → de in het besluit opgenomen dagen uit 2023–2025 via art. 3 lid 3 Algemene termijnenwet, waaronder 10 mei en 27 december 2024. Volg latere besluiten voor een andere peildatum.
+- APV 4:3 leden 2 en 6 → de in de besluiten van 2022 en 2025 opgenomen dagen uit 2023–2028 via art. 3 lid 3 Algemene termijnenwet, waaronder 10 mei en 27 december 2024 en 2 januari en 15 mei 2026.
 - 5:8 lid 3 b → de gelijkstelling geldt "voor de toepassing van deze wet" (art. 3 lid 3 Algemene termijnenwet). Het parkeervenster is geen termijn; gebruik daar `isFeestdag`, zonder deze dagen.
 
 ## Gemeentewet
