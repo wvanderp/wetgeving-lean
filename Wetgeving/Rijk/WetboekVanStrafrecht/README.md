@@ -9,6 +9,8 @@ Op 26 december 2026 zijn alle artikelen die sinds 1 januari 2024 veranderden naa
 **Oud recht.** Voor feiten van vóór een wijziging geldt de gunstigste bepaling (art. 1 lid 2). Twee oude regelingen zijn daarom bewaard, elk in een
 eigen bestand: titel XIV tot 1 juli 2024 (`Boek2/Zeden2024.lean`) en de samenloop tot 1 juli 2026 (`Boek1/SamenloopTot2026.lean`). Andere oude
 strafmaxima, zoals die van art. 98, 197 en 272, staan alleen in de versiegeschiedenis.
+De Wet seksuele misdrijven heeft geen overgangsrecht. De samenloopwet (Stb. 2026, 20) wel: art. III laat het oude maximum gelden voor feiten van vóór
+1 juli 2026 en zegt welke eerdere straffen dan tellen (`samenloopMaximum`, `meetellendOvergang`). Over één berechting van feiten van vóór en na die dag zwijgt hij.
 
 **Toekomstig recht.** De bron bevat vijf artikelen die nog niet gelden: art. 285ba vanaf 1 januari 2027, en art. 273fa, 273fb, 273h en 273i vanaf
 1 april 2027. Zij staan in `Boek2/Vanaf2027.lean`, met hun datum, en tellen niet mee als geldend recht.

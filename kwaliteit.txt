@@ -142,7 +142,7 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 98 0 0
-WetboekVanStrafrecht 1687 338 0
+WetboekVanStrafrecht 1687 337 0
 WetboekVanStrafvordering 1586 803 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0

@@ -21,6 +21,9 @@ oplegt.
 - **Soortgelijke misdrijven.** De recidivelijst van art. 43b mist schuldheling en schuldwitwassen, en alle zeden- en vrijheidsdelicten (`art43b_schuldheling`, `art43b_zedenOntbreken`).
 - **Discriminatie en de grenzen van Boek 1.** Art. 44bis verhoogt de straf met een derde, maar art. 10 lid 3 en 18 lid 2 noemen het niet. Een jaar hechtenis kan daardoor niet omhoog; bij misbruik van ambt (art. 44) kan dat wel (`art44bis_grens`).
 - **Samenloop en hechtenis.** Art. 57 laat sinds 1 juli 2026 de helft erbij toe, art. 18 blijft bij een derde (`art57_hechtenisAfgetopt`).
+- **Samenloop over de grens van 1 juli 2026.** Art. III van de wijzigingswet (Stb. 2026, 20) beschermt feiten van vóór die dag, maar zegt niet of een derde of de helft geldt als
+  één rechter oude en nieuwe feiten samen bestraft. Een eerdere straf voor een nieuw feit telt bij een oud feit niet mee als er ook een straf voor een oud feit is, en anders wel
+  (`meetellendOvergang_verschil`).
 - **Proeftijd bij misbruikbeelden.** Voor art. 252 kan de proeftijd tien jaar duren (art. 14b), maar dadelijk uitvoerbaar zijn de voorwaarden dan niet (art. 14e, `art14e_zonder252`).
 - **Kindersekspop.** Art. 253a ontbreekt bij de beroepsontzetting (art. 254a), het langdurig toezicht (art. 38z) en de rechtsmacht over Nederlanders in het buitenland (art. 7) (`art254a_zonder253a`, `LangdurigToezicht.seksueleMisdrijven`, `art7_lid2_c_grens`).
 - **Schuld en gevolg.** Loopt schuldaanranding of schuldverkrachting dodelijk af, dan stijgt de straf niet; bij opzet wordt zij levenslang (`art254_schuldMetDood`).

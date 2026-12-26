@@ -7,7 +7,8 @@ Bron: BWBR0001854, toestand 1 januari 2024.
 <https://wetten.overheid.nl/BWBR0001854/2024-01-01>
 
 Dit is **vervallen recht**. Het geldt nog voor feiten van vóór 1 juli 2024: zonder oude strafbepaling is er geen straf (art. 1 lid 1), en bij
-verandering van wetgeving geldt de gunstigste bepaling (art. 1 lid 2). De nieuwe tekst staat in `Zeden.lean`. De definities hebben geen
+verandering van wetgeving geldt de gunstigste bepaling (art. 1 lid 2). De Wet seksuele misdrijven (Stb. 2024, 59) heeft geen eigen overgangsrecht,
+dus alleen art. 1 beslist. De nieuwe tekst staat in `Zeden.lean`. De definities hebben geen
 artikellabel, want onder veel van deze nummers staat nu iets anders. De verhogingen van het oude art. 248 (een derde, of vijftien en achttien
 jaar bij letsel en dood) zijn niet bewaard; geen stelling hieronder zegt daar iets over.
 -/
