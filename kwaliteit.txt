@@ -91,7 +91,7 @@ RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0
 RegelingOptischeEnGeluidssignalen2009 7 0 0
 RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
-RegelingVoertuigen 1 0 0
+RegelingVoertuigen 7 0 0
 RegelingWapensEnMunitie 9 0 0
 RijkswetNederlanderschap 121 32 0
 Scheepvaartverkeerswet 14 3 0
