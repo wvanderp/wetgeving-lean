@@ -2,7 +2,7 @@ import Basis.Verwijzing
 /-!
 # Besluit uitvoering Wav 2022, art. 8.1: seksuele handelingen
 
-Bron: BWBR0046078, toestand 1 januari 2024, geldend op 9 februari 2024.
+Bron: BWBR0046078, toestand 1 augustus 2026. <https://wetten.overheid.nl/BWBR0046078/2026-08-01>
 -/
 
 namespace Wetgeving.BesluitUitvoeringWav2022

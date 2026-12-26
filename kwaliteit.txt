@@ -30,7 +30,7 @@ BesluitGeluidproduktieSportmotoren 5 0 0
 BesluitOmgevingsrecht 3 0 0
 BesluitPersonenvervoer2000 4 0 0
 BesluitProceskostenBestuursrecht 10 1 0
-BesluitUitvoeringWav2022 5 0 0
+BesluitUitvoeringWav2022 23 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 5 0 0
@@ -115,7 +115,7 @@ Wegenverkeerswet1994 40 1 0
 Wegenwet 15 1 0
 WetAlgemeneBepalingenOmgevingsrecht 1 0 0
 WetAlgemeneRegelsHerindeling 89 0 0
-WetArbeidVreemdelingen 18 2 0
+WetArbeidVreemdelingen 18 1 0
 WetBasisadministratiesPersoonsgegevensBES 4 0 0
 WetBasisregistratiePersonen 306 113 0
 WetBibob 8 2 0

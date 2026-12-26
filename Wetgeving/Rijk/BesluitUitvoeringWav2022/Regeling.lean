@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H02.Kennismigrant
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H06.Asiel
+import Wetgeving.Rijk.BesluitUitvoeringWav2022.H06.AsielzoekerMetVergunning
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H07.Aantekening
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H08.Weigering
 
@@ -12,7 +13,7 @@ def regeling : Regelingsgegevens where
   naam := "Besluit uitvoering Wet arbeid vreemdelingen 2022"
   soort := .amvb
   id := some "BWBR0046078"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0046078/2024-02-09"
+  toestand := some "2026-08-01"
+  bron := some "https://wetten.overheid.nl/BWBR0046078/2026-08-01"
 
 end Wetgeving.BesluitUitvoeringWav2022

@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 183 |
-| gewijzigd, regels nakijken | 32 |
+| actueel | 190 |
+| gewijzigd, regels nakijken | 28 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -34,11 +34,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - een bijlage is gewijzigd
-- [ ] **BesluitUitvoeringWav2022**: 2024-01-01 → [2026-08-01](https://wetten.overheid.nl/BWBR0046078/2026-08-01)
-  - artikelen met een regel, gewijzigd: 2.1, 7.1
-  - gewijzigd en genoemd in onze toelichting: 2.7, 7.3
-  - nieuwe artikelen: 7.10
-  - zonder regel, gewijzigd of vervallen: 6
 - [ ] **BesluitVoertuigen**: 2023-01-01 → [2026-07-04](https://wetten.overheid.nl/BWBR0025554/2026-07-04)
   - gewijzigd en genoemd in onze toelichting: 12
   - zonder regel, gewijzigd of vervallen: 2
@@ -86,8 +81,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - een bijlage is gewijzigd
 - [ ] **RichtlijnRepresentatieveVorderingen**: oorspronkelijke tekst → [02020L1828-20260802](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02020L1828-20260802)
   - vergelijk de teksten met de hand
-- [ ] **RijkswetNederlanderschap**: 2023-10-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0003738/2026-10-01)
-  - artikelen met een regel, gewijzigd: 15
 - [ ] **Scheepvaartverkeerswet**: 2021-07-01 → [2026-06-04](https://wetten.overheid.nl/BWBR0004364/2026-06-04)
   - artikelen met een regel, gewijzigd: 1
   - zonder regel, gewijzigd of vervallen: 1
@@ -108,12 +101,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - gewijzigd en genoemd in onze toelichting: 182
   - nieuwe artikelen: 4aua, 4aub, 4auc, 4aud, 4aue, 4auf, 4aug, 4auh, 4aui
   - zonder regel, gewijzigd of vervallen: 79
-- [ ] **WetArbeidVreemdelingen**: 2024-01-01 → [2026-06-12](https://wetten.overheid.nl/BWBR0007149/2026-06-12)
-  - artikelen met een regel, gewijzigd: 1
-  - zonder regel, gewijzigd of vervallen: 3
-- [ ] **WetBasisregistratiePersonen**: 2023-10-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0033715/2026-10-01)
-  - artikelen met een regel, gewijzigd: 1.1, 1.2, 1.4, 1.10, 2.7, 2.36, 2.43, 2.54, 2.63, 2.64, 2.65, 2.67, 4.9, 4.16a, 4.17, 4.18
-  - nieuwe artikelen: 2.82, 2.83, 2.84, 2.85, 2.86, 4.3a
 - [ ] **WetEconomischeDelicten**: 2024-01-01 → [2026-11-10](https://wetten.overheid.nl/BWBR0002063/2026-11-10)
   - artikelen met een regel, gewijzigd: 1, 1a, 8, 23
   - nieuwe artikelen: 18a

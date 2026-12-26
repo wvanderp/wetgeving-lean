@@ -85,8 +85,8 @@ theorem asielOnbepaald_aantekening (vanaf d : Dag) (h : vanaf ≤ d) (hv : vanaf
     let oud : Verblijf := { status := .andere, vergunningen := [⟨.asielOnbepaald, vanaf, none⟩] }
     art3_uitgezonderd oud d {} = false ∧ art4_lid2_afgifte oud d b c = true ∧ art4_lid1_vrij oud d { aantekeningVrijeArbeid := true } = true := by
   refine ⟨?_, ?_, ?_⟩
-  · simp [art3_uitgezonderd, vrijgesteldeCategorie, BesluitUitvoeringWav2022.art2_1_kennismigrant,
-      BesluitUitvoeringWav2022.art6_1_asiel, BesluitUitvoeringWav2022.art6_5_tijdelijkeBescherming, heeft]
+  · simp [art3_uitgezonderd, vrijgesteldeCategorie, BesluitUitvoeringWav2022.art2_1_kennismigrant, BesluitUitvoeringWav2022.art2_2_blauweKaart,
+      BesluitUitvoeringWav2022.art6_1_asiel, BesluitUitvoeringWav2022.art6_5_tijdelijkeBescherming, BesluitUitvoeringWav2022.art7_10_vrijgesteld, heeft]
   · unfold art4_lid2_afgifte
     rw [Vreemdelingenwet2000.asielOnbepaald_overgang vanaf d h]
     simp [hv]

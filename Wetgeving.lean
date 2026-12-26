@@ -125,6 +125,7 @@ import Wetgeving.Rijk.RegelingGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.Regeling
 import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.Regeling
 import Wetgeving.Rijk.RegelingOptischeEnGeluidssignalen2009.Regeling
+import Wetgeving.Rijk.RegelingUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.RegelingVervoerOverLandGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.RegelingVoertuigen.Regeling
 import Wetgeving.Rijk.RegelingWapensEnMunitie.Regeling
