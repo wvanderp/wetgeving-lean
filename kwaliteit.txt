@@ -111,7 +111,7 @@ VeiligheidsrisicogebiedenNissewaard 5 0 0
 VerordeningCE 1 0 0
 VerordeningEIDAS 21 0 0
 VerordeningEOM 15 0 0
-VerordeningMedischeHulpmiddelen 2 0 0
+VerordeningMedischeHulpmiddelen 11 0 0
 VerordeningNautischBeheerZuidHolland2022 3 0 0
 VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0

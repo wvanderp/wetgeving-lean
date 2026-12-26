@@ -4,8 +4,8 @@ import Wetgeving.Europa.VerordeningCE.H04.Markering
 /-!
 # Verordening (EU) 2017/745, art. 20 en bijlage VIII regel 15: condooms met CE-markering
 
-Bron: geconsolideerde Nederlandse tekst van 20 maart 2023 (CELEX 02017R0745-20230320), geldend op
-9 februari 2024. <https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R0745-20230320>
+Bron: geconsolideerde Nederlandse tekst van 9 november 2026 (CELEX 02017R0745-20261109). Art. 20 en regel 15 luiden als in de tekst van
+20 maart 2023. <https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R0745-20261109>
 -/
 
 namespace Wetgeving.VerordeningMedischeHulpmiddelen
@@ -43,7 +43,7 @@ def art20_lid1_voorziet (h : Hulpmiddel) : Bool := !h.naarMaatOfVoorOnderzoek
 structure Aangebracht where
   markering : VerordeningCE.Markering
   /-- Lid 1: het product wordt geacht aan de verordening te voldoen, of mag op grond van het
-  overgangsrecht van art. 120 onder een richtlijncertificaat in de handel zijn. -/
+  overgangsrecht van art. 120 onder een richtlijncertificaat in de handel zijn (`inDeHandelOp` in `H10/Overgang.lean`). -/
   conformOfOvergangsrecht : Bool
   /-- Lid 3: zichtbaar, leesbaar en onuitwisbaar op het hulpmiddel of de steriele verpakking, of als dat
   niet kan op de verpakking. -/
