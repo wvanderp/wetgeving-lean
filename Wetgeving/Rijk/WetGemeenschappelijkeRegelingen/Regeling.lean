@@ -18,6 +18,7 @@ import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H11a.Caribisch
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H12.Slot
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Gemeentewet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Grondwet
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Provinciewet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Rechtsbescherming
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Scenarios.RecreatieschapVoornePutten
 

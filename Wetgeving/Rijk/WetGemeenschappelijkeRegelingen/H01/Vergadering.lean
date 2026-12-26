@@ -9,8 +9,8 @@ import Wetgeving.Rijk.WetOpenOverheid.H05.Uitzonderingen
 Bron: BWBR0003740, toestand van 12 februari 2025.
 <https://wetten.overheid.nl/BWBR0003740/2025-02-12>
 
-Art. 22 lid 1 haalt de vergaderregels uit de Gemeentewet; hier wordt met die regels zelf gerekend. In hoofdstuk II, IV, VI en VII zijn het die van de Provinciewet (`Hoofdstuk.bron`), die nog niet in
-Lean staat.
+Art. 22 lid 1 haalt de vergaderregels uit de Gemeentewet; in hoofdstuk II, IV, VI en VII komen zij uit de Provinciewet (`Hoofdstuk.bron`). Hier wordt met de regels van die wetten zelf gerekend
+(`Bronregeling.vergaderregels`).
 -/
 
 namespace Wetgeving.WetGemeenschappelijkeRegelingen
@@ -21,12 +21,10 @@ namespace Wetgeving.WetGemeenschappelijkeRegelingen
 @[artikel "22" 1]
 def art22_lid1_met19a : Datum := ⟨2027, 1, 1⟩
 
-/-- Art. 22 lid 1: geldt dit artikel van de Gemeentewet voor de vergadering van het algemeen bestuur? "de artikelen 16, 17, 19, 20, 22, 26 en 28 tot en met 33". -/
+/-- Art. 22 lid 1: geldt dit artikel van de Gemeentewet, of het artikel met hetzelfde nummer van de Provinciewet (art. 41, 52, 74 en 84 lid 1 onder f), voor de vergadering van het algemeen bestuur? "de artikelen 16, 17, 19, 20, 22, 26 en 28 tot en met 33". -/
 @[artikel "22" 1]
 def art22_lid1_noemt (artikel : String) (op : Datum) : Bool :=
   ["16", "17", "19", "20", "22", "26", "28", "29", "30", "31", "32", "32a", "33"].contains artikel || (artikel == "19a" && decide (art22_lid1_met19a.nr ≤ op.nr))
-
-vereist Provinciewet art "17" voor art22_lid1_noemt omdat "de vergaderregels bij regelingen met een provincie (art. 41, 52, 74 en 84 lid 1 onder f)"
 
 /-- **Een begroting mag achter gesloten deuren worden vastgesteld.** Art. 24 Gemeentewet verbiedt dat de raad, maar art. 22 noemt het niet. Ook art. 27 ontbreekt: stemmen zonder last is hier niet
 voorgeschreven. -/
@@ -34,18 +32,46 @@ theorem art22_ontbreekt : ["21", "23", "24", "25", "27", "19a"].map (art22_lid1_
     Gemeentewet.art24_magBesloten .begrotingOfJaarrekening = false ∧ ["16", "17", "19", "20", "22", "26", "28", "29", "30", "31", "32", "32a", "33"].all (art22_lid1_noemt · peildatum) = true ∧
     art22_lid1_noemt "19a" ⟨2027, 1, 1⟩ = true := by decide +kernel
 
-/-- Art. 22 lid 1 met art. 17 Gemeentewet: moet het algemeen bestuur vergaderen? Op verzoek van een vijfde van de leden. -/
+/-- De vergaderregels die art. 22 lid 1 van een andere wet leent. -/
 @[artikel "22" 1]
-def moetVergaderen (leden : Nat) (a : Gemeentewet.Art17_Aanleiding) : Bool := Gemeentewet.art17_vergadert leden a
+structure Vergaderregels where
+  /-- Art. 17: moet er worden vergaderd? -/
+  vergadert : Nat → Gemeentewet.Art17_Aanleiding → Bool
+  /-- Art. 20: mag dit onderwerp worden behandeld? -/
+  behandelen : (tweedeVergadering onderwerpVanEerste : Bool) → (zitting aanwezig : Nat) → Bool
+  /-- Art. 29: is de stemming geldig? -/
+  geldig : Gemeentewet.Stemming → Bool
+  /-- Art. 30: is er een volstrekte meerderheid? -/
+  meerderheid : Gemeentewet.Stemming → Bool
 
-/-- Art. 22 lid 1 met art. 20 Gemeentewet: mag het algemeen bestuur dit onderwerp behandelen? -/
+/-- Art. 22 lid 1 en art. 41, 52, 74 en 84 lid 1 onder f: de regels zelf, per wet. `none`: de reglementen van waterschappen en de wet voor Caribisch Nederland staan nog niet in Lean. -/
+@[artikel "22" 1, artikel "41" 1, artikel "52" 1, artikel "74" 1, artikel "84" 1]
+def Bronregeling.vergaderregels : Bronregeling → Option Vergaderregels
+  | .gemeentewet => some ⟨Gemeentewet.art17_vergadert, Gemeentewet.art20_magBehandelen, (Gemeentewet.art29_geldig ·), Gemeentewet.art30_meerderheid⟩
+  | .provinciewet => some ⟨Provinciewet.art17_vergadert, Provinciewet.art20_magBehandelen, (Provinciewet.art29_geldig ·), Provinciewet.art30_meerderheid⟩
+  | .reglementen | .wolbes => none
+
+/-- **Voor het vergaderen maakt het niet uit of er een provincie meedoet**: de geleende artikelen van de twee wetten zeggen hetzelfde. -/
+theorem vergaderregels_gelijk : Bronregeling.provinciewet.vergaderregels = Bronregeling.gemeentewet.vergaderregels ∧ Bronregeling.reglementen.vergaderregels.isNone = true := by
+  have h : Provinciewet.art17_vergadert = Gemeentewet.art17_vergadert := by funext n a; cases a <;> rfl
+  refine ⟨?_, rfl⟩
+  simp only [Bronregeling.vergaderregels, h]
+  rfl
+
+/-- Art. 22 lid 1 met art. 17: moet het algemeen bestuur vergaderen? Op verzoek van een vijfde van de leden. -/
 @[artikel "22" 1]
-def magBehandelen (tweedeVergadering onderwerpVanEerste : Bool) (zitting aanwezig : Nat) : Bool := Gemeentewet.art20_magBehandelen tweedeVergadering onderwerpVanEerste zitting aanwezig
+def moetVergaderen (h : Hoofdstuk) (leden : Nat) (a : Gemeentewet.Art17_Aanleiding) : Option Bool := h.bron.vergaderregels.map (·.vergadert leden a)
+
+/-- Art. 22 lid 1 met art. 20: mag het algemeen bestuur dit onderwerp behandelen? -/
+@[artikel "22" 1]
+def magBehandelen (h : Hoofdstuk) (tweedeVergadering onderwerpVanEerste : Bool) (zitting aanwezig : Nat) : Option Bool :=
+  h.bron.vergaderregels.map (·.behandelen tweedeVergadering onderwerpVanEerste zitting aanwezig)
 
 /-- **In een klein algemeen bestuur kan elk tweede lid een vergadering afdwingen.** Bij zes leden is één verzoek te weinig en twee genoeg; om te vergaderen moeten er vier zijn. Komen die niet, dan kan het
 in de tweede vergadering met één lid. -/
-theorem kleinBestuur : moetVergaderen 6 (.verzoek 1 true) = false ∧ moetVergaderen 6 (.verzoek 2 true) = true ∧ moetVergaderen 6 (.verzoek 2 false) = false ∧ magBehandelen false false 6 3 = false ∧
-    magBehandelen false false 6 4 = true ∧ magBehandelen true true 6 1 = true ∧ magBehandelen true false 6 1 = false := by decide
+theorem kleinBestuur (h : Hoofdstuk) (hb : h.bron = .gemeentewet ∨ h.bron = .provinciewet) : moetVergaderen h 6 (.verzoek 1 true) = some false ∧ moetVergaderen h 6 (.verzoek 2 true) = some true ∧
+    moetVergaderen h 6 (.verzoek 2 false) = some false ∧ magBehandelen h false false 6 3 = some false ∧ magBehandelen h false false 6 4 = some true ∧ magBehandelen h true true 6 1 = some true ∧
+    magBehandelen h true false 6 1 = some false := by rcases hb with hb | hb <;> simp only [moetVergaderen, magBehandelen, hb] <;> decide
 
 /-! ## Stemmen met meervoudig stemrecht (art. 13 lid 4 en 22 lid 1) -/
 
@@ -61,21 +87,25 @@ structure Stemming where
   gekwalificeerd : Option (Nat × Nat) := none
   deriving DecidableEq, Repr
 
-/-- Art. 22 lid 1 met art. 29 en 30 Gemeentewet: het voorstel is aangenomen. De opkomst telt in leden, de meerderheid in stemmen. Interpretatiekeuze: art. 30 spreekt van "de volstrekte meerderheid van hen
+/-- Art. 22 lid 1 met art. 29 en 30 van de Gemeentewet of de Provinciewet: het voorstel is aangenomen. De opkomst telt in leden, de meerderheid in stemmen. Interpretatiekeuze: art. 30 spreekt van "de volstrekte meerderheid van hen
 die een stem hebben uitgebracht"; met meervoudig stemrecht zijn dat de uitgebrachte stemmen. -/
 @[artikel "13" 4, artikel "22" 1]
-def Stemming.aangenomen (s : Stemming) : Bool :=
-  Gemeentewet.art29_geldig s.leden && Gemeentewet.art30_meerderheid { s.leden with voor := s.stemmenVoor, tegen := s.stemmenTegen } &&
+def Stemming.aangenomen (s : Stemming) (h : Hoofdstuk := .gemeenten) : Option Bool :=
+  h.bron.vergaderregels.map fun r => r.geldig s.leden && r.meerderheid { s.leden with voor := s.stemmenVoor, tegen := s.stemmenTegen } &&
     s.gekwalificeerd.all fun (teller, noemer) => decide (teller * (s.stemmenVoor + s.stemmenTegen) ≤ noemer * s.stemmenVoor)
 
 /-- **Met één stem per lid is het gewoon de raadsregel; met meer stemmen kan een minderheid van de leden winnen.** -/
-theorem stemming_alsRaad (l : Gemeentewet.Stemming) : (Stemming.mk l l.voor l.tegen none).aangenomen = (Gemeentewet.art29_geldig l && Gemeentewet.art30_meerderheid l) ∧
-    (Stemming.mk ⟨5, 5, 0, 2, 3, 0⟩ 4 3 none).aangenomen = true ∧ (Stemming.mk ⟨5, 5, 0, 2, 3, 0⟩ 2 3 none).aangenomen = false := by
-  refine ⟨by simp [Stemming.aangenomen], by decide, by decide⟩
+theorem stemming_alsRaad (l : Gemeentewet.Stemming) : (Stemming.mk l l.voor l.tegen none).aangenomen = some (Gemeentewet.art29_geldig l && Gemeentewet.art30_meerderheid l) ∧
+    (Stemming.mk l l.voor l.tegen none).aangenomen .provincies = some (Provinciewet.art29_geldig l && Provinciewet.art30_meerderheid l) ∧
+    (Stemming.mk ⟨5, 5, 0, 2, 3, 0⟩ 4 3 none).aangenomen = some true ∧ (Stemming.mk ⟨5, 5, 0, 2, 3, 0⟩ 2 3 none).aangenomen = some false := by
+  have h1 : Hoofdstuk.gemeenten.bron = .gemeentewet := by decide
+  have h2 : Hoofdstuk.provincies.bron = .provinciewet := by decide
+  refine ⟨by simp [Stemming.aangenomen, h1, Bronregeling.vergaderregels], by simp [Stemming.aangenomen, h2, Bronregeling.vergaderregels], by decide, by decide⟩
 
 /-- Twee derde eisen helpt: vier tegen drie is dan te weinig, vier tegen twee genoeg. Te weinig opkomst maakt elke stemming ongeldig. -/
 theorem stemming_gekwalificeerd : let l : Gemeentewet.Stemming := ⟨7, 7, 0, 4, 3, 0⟩
-    (Stemming.mk l 4 3 (some (2, 3))).aangenomen = false ∧ (Stemming.mk l 4 2 (some (2, 3))).aangenomen = true ∧ (Stemming.mk { l with voor := 2, tegen := 1 } 4 2 none).aangenomen = false := by decide
+    (Stemming.mk l 4 3 (some (2, 3))).aangenomen = some false ∧ (Stemming.mk l 4 2 (some (2, 3))).aangenomen = some true ∧ (Stemming.mk { l with voor := 2, tegen := 1 } 4 2 none).aangenomen = some false ∧
+    (Stemming.mk l 4 2 none).aangenomen .waterschappen = none := by decide
 
 /-! ## Openbaar of besloten (art. 22 lid 2–5) -/
 

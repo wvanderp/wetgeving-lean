@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H07.Bezwaar
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Bevoegdheid
 import Wetgeving.Rijk.Gemeentewet.H04c.Ombudsman
+import Wetgeving.Rijk.Provinciewet.H04c.Ombudsman
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Treffen
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vernietiging
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H10.Verplicht
@@ -49,7 +50,8 @@ theorem weigering_geenBeroep : let weigering := volgensBijlage "c. de artikelen 
     ({ grondslag := weigering } : Awb.BeroepenBesluit).vatbaar = false ∧ beroepTegen .vernietiging268 true { grondslag := vernietigingsbesluit, uitsluitingen := [.schorsingOfVernietiging] } = true := by decide +kernel
 
 /-- Art. 9:17 onder b Awb: de ombudsman van een deelnemer die de regeling aanwijst, is voor titel 9.2 een ombudsman als elke andere: een verzoek bij de verkeerde gaat door naar de juiste. -/
-theorem ombudsman_volgensAwb : ombudsmanVan true = Gemeentewet.Klachtinstantie.gemeentelijkeOmbudsman.volgensAwb ∧ ombudsmanVan false = Gemeentewet.Klachtinstantie.nationaleOmbudsman.volgensAwb ∧
+theorem ombudsman_volgensAwb : ombudsmanVan true = Gemeentewet.Klachtinstantie.gemeentelijkeOmbudsman.volgensAwb ∧ ombudsmanVan true = Provinciewet.Klachtinstantie.provincialeOmbudsman.volgensAwb ∧
+    ombudsmanVan false = Provinciewet.Klachtinstantie.nationaleOmbudsman.volgensAwb ∧ ombudsmanVan false = Gemeentewet.Klachtinstantie.nationaleOmbudsman.volgensAwb ∧
     Awb.art9_18_lid2_voldaan true true true true = true := by decide
 
 end Wetgeving.WetGemeenschappelijkeRegelingen

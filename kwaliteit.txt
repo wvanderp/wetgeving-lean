@@ -14,7 +14,7 @@ Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1206 408 7
-AlgemeneWetInzakeRijksbelastingen 13 3 0
+AlgemeneWetInzakeRijksbelastingen 13 2 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 189 0 0
 Bekendmakingswet 14 1 0
@@ -55,8 +55,8 @@ FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 857 262 7
-Grondwet 393 104 20
+Gemeentewet 857 176 4
+Grondwet 393 103 20
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
@@ -86,6 +86,7 @@ Postwet2009 25 0 0
 Procedurerichtlijn 7 0 0
 Procedureverordening 46 0 0
 ProceskostenNietTijdigHR2012 1 0 0
+Provinciewet 248 0 0
 RVV1990 12 0 0
 RegelingAanwijzingConsumentenvuurwerk 9 0 0
 RegelingDomeinlijstenBoa 15 1 0
@@ -132,7 +133,7 @@ WetBasisregistratiePersonen 306 113 0
 WetBibob 8 2 0
 WetEconomischeDelicten 171 65 1
 WetGeluidhinder 2 0 0
-WetGemeenschappelijkeRegelingen 298 0 0
+WetGemeenschappelijkeRegelingen 304 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 381 0 0

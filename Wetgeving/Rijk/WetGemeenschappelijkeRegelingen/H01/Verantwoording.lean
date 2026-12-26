@@ -1,5 +1,7 @@
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Voorbereiding
 import Wetgeving.Rijk.Gemeentewet.H05a.Geheimhouding
+import Wetgeving.Rijk.Provinciewet.H05a.Geheimhouding
+import Wetgeving.Rijk.Provinciewet.H06.Vergoedingen
 import Wetgeving.Rijk.Gemeentewet.H06.Vergoedingen
 import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
 import Wetgeving.Rijk.Kieswet.HV.Opvolging
@@ -52,23 +54,44 @@ theorem raad_middelen (g : Getroffen) : Aanspraakmiddel.verantwoording.heeft g .
 theorem ontslag_doorAanwijzer (g : Getroffen) (o : Orgaan) : Aanspraakmiddel.ontslag.heeft g o = (g.aanwijzer .wethouder == some o) ∧ ∀ m : Aanspraakmiddel, m.heeft g .voorzitter = false := by
   refine ⟨by cases g <;> cases o <;> decide, fun m => by cases g <;> rfl⟩
 
-/-- Art. 16 lid 5, eerste zin: mag een bestuurslid de raad vertellen wat geheim is? Alleen als er ook geheimhouding op grond van art. 87 Gemeentewet is en de informatie volgens art. 88 aan de raad is
+/-- Een geheim bij een deelnemer: volgens art. 87–89 Gemeentewet, of volgens art. 84–86 Provinciewet (art. 41 lid 1 onder b). -/
+@[artikel "16" 5, artikel "41" 1]
+inductive DeelnemersGeheim where
+  | gemeente (g : Gemeentewet.Geheim)
+  | provincie (g : Provinciewet.Geheim)
+  deriving DecidableEq, Repr
+
+/-- De informatie is aan de raad (art. 88 Gemeentewet) of aan provinciale staten (art. 85 Provinciewet) verstrekt. -/
+@[artikel "16" 5, artikel "41" 1]
+def DeelnemersGeheim.verstrekt : DeelnemersGeheim → Bool
+  | .gemeente g => g.bijRaad
+  | .provincie g => g.bijStaten
+
+/-- De raad of provinciale staten kunnen volgens hun eigen wet de geheimhouding opheffen. -/
+@[artikel "16" 5, artikel "41" 1]
+def DeelnemersGeheim.opTeHeffen : DeelnemersGeheim → Bool
+  | .gemeente g => g.kanOpheffen (.orgaan .raad)
+  | .provincie g => g.kanOpheffen (.orgaan .staten)
+
+/-- Art. 16 lid 5, eerste zin: mag een bestuurslid de raad of provinciale staten vertellen wat geheim is? Alleen als er ook geheimhouding volgens de wet van de deelnemer is en de informatie volgens die wet is
 gegeven. `geheim`: er is geheimhouding opgelegd op grond van art. 23. -/
 @[artikel "16" 5, artikel "18", artikel "19" 1, artikel "19" 2, artikel "19" 3, artikel "41" 1]
-def magRaadInlichten (geheim : Bool) (bijGemeente : Option Gemeentewet.Geheim) : Bool := !geheim || bijGemeente.any (·.bijRaad)
+def magRaadInlichten (geheim : Bool) (bijDeelnemer : Option DeelnemersGeheim) : Bool := !geheim || bijDeelnemer.any (·.verstrekt)
 
-vereist Provinciewet art "84" voor magRaadInlichten omdat "geheimhouding in de provincie (art. 41 lid 1 onder b)"
-vereist Provinciewet art "85" voor magRaadInlichten omdat "geheime informatie naar provinciale staten (art. 41 lid 1 onder b)"
-
-/-- Art. 16 lid 5, tweede zin: de raad kan die geheimhouding pas opheffen als het samenwerkingsverband dat ook heeft gedaan. -/
+/-- Art. 16 lid 5, tweede zin: de raad of provinciale staten kunnen die geheimhouding pas opheffen als het samenwerkingsverband dat ook heeft gedaan. -/
 @[artikel "16" 5]
-def raadMagOpheffen (g : Gemeentewet.Geheim) (samenwerkingsverbandHiefOp : Bool) : Bool := g.kanOpheffen (.orgaan .raad) && samenwerkingsverbandHiefOp
+def raadMagOpheffen (g : DeelnemersGeheim) (samenwerkingsverbandHiefOp : Bool) : Bool := g.opTeHeffen && samenwerkingsverbandHiefOp
 
-/-- **Over het geheim van een samenwerkingsverband is de raad niet de baas.** Bij een geheim van het college kan de raad de geheimhouding zelf opheffen (art. 89 Gemeentewet), hier pas na het algemeen
+/-- **Over het geheim van een samenwerkingsverband zijn raad en provinciale staten niet de baas.** Bij een geheim van het eigen college kunnen zij de geheimhouding zelf opheffen, hier pas na het algemeen
 bestuur. -/
-theorem geheim_eerstAlgemeenBestuur (g : Gemeentewet.Geheim) (h : g.bijRaad = true) : g.kanOpheffen (.orgaan .raad) = true ∧ raadMagOpheffen g false = false ∧ raadMagOpheffen g true = true ∧
-    magRaadInlichten true (some g) = true ∧ magRaadInlichten true none = false ∧ magRaadInlichten true (some { g with bijRaad := false }) = false ∧ magRaadInlichten false none = true := by
-  simp [raadMagOpheffen, magRaadInlichten, Gemeentewet.Geheim.kanOpheffen, h]
+theorem geheim_eerstAlgemeenBestuur (g : DeelnemersGeheim) (h : g.verstrekt = true) : g.opTeHeffen = true ∧ raadMagOpheffen g false = false ∧ raadMagOpheffen g true = true ∧
+    magRaadInlichten true (some g) = true ∧ magRaadInlichten true none = false ∧ magRaadInlichten false none = true := by
+  have ho : g.opTeHeffen = true := by cases g <;> simp_all [DeelnemersGeheim.verstrekt, DeelnemersGeheim.opTeHeffen, Gemeentewet.Geheim.kanOpheffen, Provinciewet.Geheim.kanOpheffen]
+  simp [raadMagOpheffen, magRaadInlichten, ho, h]
+
+/-- Heeft het college het geheim niet aan de raad of provinciale staten gegeven, dan mag het bestuurslid het hun ook niet vertellen. -/
+theorem geheim_nietVerstrekt (o : Gemeentewet.Informatiehouder) (p : Provinciewet.Informatiehouder) : magRaadInlichten true (some (.gemeente ⟨o, false⟩)) = false ∧
+    magRaadInlichten true (some (.provincie ⟨p, false⟩)) = false ∧ magRaadInlichten true (some (.provincie ⟨p, true⟩)) = true := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 17 lid 2: het bestuur geeft de raden alle inlichtingen die zij voor hun taken nodig hebben. -/
 @[artikel "17" 2]
@@ -178,13 +201,6 @@ theorem vergoeding_wie (k : Hoedanigheid) : (Bestuursvergoeding.werk.kan k true 
     Bestuursvergoeding.bijzondereKosten.kan k true = true ∧ ∀ b : Bestuursvergoeding, b.kan k false = false := by
   refine ⟨by cases k <;> decide, by cases k <;> decide, by cases k <;> decide, fun b => rfl⟩
 
-/-- Art. 21 lid 4: art. 99 Gemeentewet geldt overeenkomstig: niets buiten wat de wet toekent. -/
-@[artikel "21" 4]
-def anderVoordeelMag (v : Gemeentewet.Art99_Voordeel) : Bool := v.toegestaan
-
-/-- Een extra vergoeding buiten de wet om mag niet, ook niet met een besluit van het algemeen bestuur; een ander voordeel, zoals een tablet, na goedkeuring wel. -/
-theorem anderVoordeel : anderVoordeelMag (.vergoeding false) = false ∧ anderVoordeelMag (.anderVoordeel false true true) = true ∧ anderVoordeelMag (.anderVoordeel false true false) = false := by decide
-
 /-- De regels van gemeente, provincie of waterschap die voor een hoofdstuk in de plaats komen. -/
 @[artikel "41" 1, artikel "50a" 1, artikel "52" 1, artikel "62", artikel "74" 1, artikel "84" 1]
 inductive Bronregeling where
@@ -201,13 +217,26 @@ geldt de Gemeentewet. -/
 def Hoofdstuk.bron (h : Hoofdstuk) : Bronregeling :=
   if h == .caribisch then .wolbes else if h.metProvincie then .provinciewet else if h == .waterschappen then .reglementen else .gemeentewet
 
-vereist Provinciewet art "96" voor Hoofdstuk.bron omdat "vergoedingen (art. 41, 52, 74 en 84 lid 1 onder e)"
-vereist Provinciewet art "17" voor Hoofdstuk.bron omdat "vergaderingen (art. 41, 52, 74 en 84 lid 1 onder f)"
 vereist Waterschapswet voor Hoofdstuk.bron omdat "de reglementen van de waterschappen (art. 50a lid 1 onder c en d)"
 vereist WetOpenbareLichamenBES art "123" voor Hoofdstuk.bron omdat "vergoedingen (art. 126 onder g)"
 
 /-- Per hoofdstuk, van I tot en met VII en XIa. **Doen gemeenten en provincies samen, dan gelden de provinciale regels.** -/
 theorem bron_tabel : (Hoofdstuk.europees ++ [Hoofdstuk.caribisch]).map (·.bron) = [.gemeentewet, .provinciewet, .reglementen, .provinciewet, .gemeentewet, .provinciewet, .provinciewet, .wolbes] := by decide
+
+/-- Art. 21 lid 4, in de andere hoofdstukken gelezen zoals `Hoofdstuk.bron` zegt: mag een bestuurslid dit krijgen? Met een provincie erbij geldt art. 96 Provinciewet, anders art. 99 Gemeentewet: niets buiten wat de
+wet toekent. `none`: de reglementen van waterschappen en de wet voor Caribisch Nederland staan nog niet in Lean. -/
+@[artikel "21" 4, artikel "41" 1, artikel "52" 1, artikel "74" 1, artikel "84" 1]
+def anderVoordeelMag (h : Hoofdstuk) (v : Gemeentewet.Art99_Voordeel) : Option Bool :=
+  match h.bron with
+  | .gemeentewet => some v.toegestaan
+  | .provinciewet => some (Provinciewet.art96_toegestaan v)
+  | .reglementen | .wolbes => none
+
+/-- Een extra vergoeding buiten de wet om mag niet, ook niet met een besluit van het algemeen bestuur; een ander voordeel, zoals een tablet, na goedkeuring wel. **Dat er een provincie meedoet, maakt voor de uitkomst
+niet uit.** -/
+theorem anderVoordeel (h : Hoofdstuk) (hb : h.bron = .gemeentewet ∨ h.bron = .provinciewet) : anderVoordeelMag h (.vergoeding false) = some false ∧
+    anderVoordeelMag h (.anderVoordeel false true true) = some true ∧ anderVoordeelMag h (.anderVoordeel false true false) = some false ∧ anderVoordeelMag h (.vergoeding true) = some true := by
+  rcases hb with hb | hb <;> simp only [anderVoordeelMag, hb] <;> decide
 
 /-- Art. 21 lid 3: aan wie het besluit over vergoedingen gaat: gedeputeerde staten. Art. 41, 52, 74 en 84 vervangen hen hier niet, anders dan bij de ontheffing van art. 20 lid 2. -/
 @[artikel "21" 3]

@@ -87,20 +87,21 @@ def Commissie.onschendbaar (c : Commissie) (neemtDeel : Bool) (a : Gemeentewet.A
 theorem commissie_onschendbaar (b : Bestuur) (v : Bool) (a : Gemeentewet.Aanspraak) : (Commissie.adviesAnder b v).onschendbaar true a = false ∧ Commissie.adviesAlgemeenBestuur.onschendbaar true a = true ∧
     Commissie.gemeenschappelijkeAdviescommissie.onschendbaar true a = true ∧ Commissie.bestuurscommissie.onschendbaar true a = true ∧ Commissie.bestuurscommissie.onschendbaar false a = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 24 lid 4: krijgt een lid van een adviescommissie een vergoeding per vergadering? Niet als hij burgemeester, wethouder of raadslid is. Welke gemeenteklasse geldt, staat vast: 50.001 tot en met
+/-- Art. 24 lid 4: krijgt een lid van een adviescommissie een vergoeding per vergadering? Niet als hij burgemeester, wethouder of raadslid is. Doet er een provincie mee, dan gelden art. 93–96 Provinciewet in plaats van
+art. 96–99 Gemeentewet (art. 41, 52, 74 en 84 lid 1 onder h). Welke gemeenteklasse geldt, staat vast: 50.001 tot en met
 100.000 inwoners. -/
 @[artikel "24" 4]
-def vergoedingAdviescommissie (lidRaadOfCollege : Bool) : List Gemeentewet.Vergoeding := Gemeentewet.Vergoedingsgerechtigde.recht false (.commissielid lidRaadOfCollege)
+def vergoedingAdviescommissie (h : Hoofdstuk) (lidRaadOfCollege : Bool) : List Provinciewet.Vergoeding :=
+  if h.metProvincie then Provinciewet.recht false (.commissielid lidRaadOfCollege)
+  else (Gemeentewet.Vergoedingsgerechtigde.recht false (.commissielid lidRaadOfCollege)).flatMap Provinciewet.vanGemeentewet
 
 /-- Art. 24 lid 4: het inwonertal waarop de vergoeding wordt gebaseerd, hoeveel mensen er ook in het gebied wonen. -/
 @[artikel "24" 4]
 def vergoedingInwonertal (_werkelijk : Nat) : Nat × Nat := (50001, 100000)
 
-vereist Provinciewet art "93" voor vergoedingAdviescommissie omdat "vergoedingen bij regelingen met een provincie (art. 41, 52, 74 en 84 lid 1 onder h)"
-
 /-- Een burger krijgt presentiegeld, een wethouder niet; een klein en een groot samenwerkingsverband betalen hetzelfde. -/
-theorem vergoeding_adviescommissie (a b : Nat) : vergoedingAdviescommissie true = [] ∧ vergoedingAdviescommissie false = [.vergaderingEnReis] ∧ vergoedingInwonertal a = vergoedingInwonertal b ∧
-    vergoedingInwonertal a = (50001, 100000) := by refine ⟨by decide, by decide, rfl, rfl⟩
+theorem vergoeding_adviescommissie (h : Hoofdstuk) (a b : Nat) : vergoedingAdviescommissie h true = [] ∧ vergoedingAdviescommissie h false = [.vergadering, .reisEnVerblijf] ∧
+    vergoedingInwonertal a = vergoedingInwonertal b ∧ vergoedingInwonertal a = (50001, 100000) := by refine ⟨by cases h <;> decide, by cases h <;> decide, rfl, rfl⟩
 
 /-! ## De gemeenschappelijke adviescommissie (art. 24a) -/
 
@@ -128,8 +129,9 @@ vereist Provinciewet art "94" voor vergoedingAdviescommissieRaden omdat "statenl
 vereist Waterschapswet art "32a" voor vergoedingAdviescommissieRaden omdat "leden uit het waterschap (art. 50a lid 1 onder f, 62 onder c, 74 en 84 lid 1 onder i)"
 
 /-- **Raadsleden krijgen hier wel presentiegeld en in een gewone adviescommissie niet.** Een lid dat de raad verlaat, verlaat ook de commissie. -/
-theorem adviescommissie_raden (a : Bool) : vergoedingAdviescommissieRaden true ≠ vergoedingAdviescommissie true ∧ vergoedingAdviescommissieRaden a = [.vergaderingEnReis] ∧ (Adviescommissielid.mk a true).zit = a ∧ (Adviescommissielid.mk true false).zit = false ∧
-    ledenPerGemeente [some 2, none, some 1] = [2, 0, 1] := by cases a <;> decide
+theorem adviescommissie_raden (h : Hoofdstuk) (a : Bool) : (vergoedingAdviescommissieRaden true).flatMap Provinciewet.vanGemeentewet ≠ vergoedingAdviescommissie h true ∧
+    (vergoedingAdviescommissieRaden true).flatMap Provinciewet.vanGemeentewet = vergoedingAdviescommissie h false ∧ vergoedingAdviescommissieRaden a = [.vergaderingEnReis] ∧ (Adviescommissielid.mk a true).zit = a ∧ (Adviescommissielid.mk true false).zit = false ∧
+    ledenPerGemeente [some 2, none, some 1] = [2, 0, 1] := by cases h <;> cases a <;> decide
 
 /-! ## Bestuurscommissies (art. 25) -/
 
