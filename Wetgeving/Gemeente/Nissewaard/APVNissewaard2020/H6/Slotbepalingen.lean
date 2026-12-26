@@ -109,6 +109,14 @@ example :
     art6_2_toezichthouder { functie := .politie (.rijksrecherche .politietaak) } ⟨2, 1, .geen⟩
       voorbeelddag = false := by decide
 
+/-- Op de peildatum is iemand van het ROBT toezichthouder voor elk APV-voorschrift, op grond van het besluit van 2026. De aanwijzing van
+2023 helpt niet meer: zij is op 14 april 2026 ingetrokken. -/
+theorem art6_2_robt (v : ArtId) :
+    art6_2_toezichthouder { aanwijzing := some (.bekend .robt2026) } v peildatum = true ∧
+    art6_2_toezichthouder { aanwijzing := some (.bekend .medewerkerROBT) } v peildatum = false ∧
+    art6_2_toezichthouder { aanwijzing := some (.bekend .medewerkerROBT) } v ⟨2026, 4, 13⟩ = true :=
+  ⟨rfl, rfl, rfl⟩
+
 /-- Een ROBT-medewerker is toezichthouder sinds 2 maart 2023; een boa van Staatsbosbeheer alleen in de
 gebieden van Staatsbosbeheer. -/
 example :
