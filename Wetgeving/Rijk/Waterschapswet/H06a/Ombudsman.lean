@@ -89,7 +89,9 @@ def alsRekenkamer : Gemeentewet.Ombudsmandeelnemer → Option Rekenkamerdeelneme
   | .openbaarLichaam | .gemeenschappelijkOrgaan => none
 
 /-- **Een ombudsman delen kan met meer partijen dan een rekenkamer delen**: ook met een samenwerkingsverband. -/
-theorem ombudsman_ruimerDanRekenkamer (d : Gemeentewet.Ombudsmandeelnemer) : art51k_deelnemer d = true ∧ ((alsRekenkamer d).any (·.mogelijk) = true ↔ d ≠ .openbaarLichaam ∧ d ≠ .gemeenschappelijkOrgaan) := by cases d <;> decide
+theorem ombudsman_ruimerDanRekenkamer (d : Gemeentewet.Ombudsmandeelnemer) : art51k_deelnemer d = true ∧ ((alsRekenkamer d).any (·.mogelijk) = true ↔ d ≠ .openbaarLichaam ∧ d ≠ .gemeenschappelijkOrgaan) ∧
+    ([.waterschap, .provincie, .gemeente] : List Gemeentewet.Ombudsmandeelnemer).map (fun x => (alsRekenkamer x).bind (·.alsRegeling.hoofdstuk)) = [some .waterschappen, some .provinciesWaterschappen, some .gemeentenWaterschappen] ∧
+    (alsRekenkamer d).all (fun r => r.waterschappen + r.provincies + r.gemeenten == 1) = true := by cases d <;> decide
 
 /-- Art. 51l: de regels over gemeenschappelijke organen gelden alleen voor zover de aard van de taak zich niet verzet. -/
 @[artikel "51l"]

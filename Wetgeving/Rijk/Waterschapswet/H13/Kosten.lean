@@ -60,9 +60,9 @@ def Verkiezingsrol.wie : Verkiezingsrol → String
 def art98_dwangbevel (eindeAanmaning : Option Dag) (betaald : Option Dag) (dag : Dag) : Bool := eindeAanmaning.any fun e => decide (e < dag) && !betaald.any (· ≤ e)
 
 /-- **Een waterschap betaalt zijn verkiezing aan een minister, niet aan de gemeenten die haar organiseren.** De ene minister bepaalt het bedrag, de andere int het; een dwangbevel kan pas na een aanmaning. -/
-theorem verkiezingskosten (d : Dag) : Verkiezingsrol.vaststellen.wie ≠ Verkiezingsrol.ontvangen.wie ∧ Verkiezingsrol.betalen.wie = "waterschappen" ∧ art98_dwangbevel none none d = false ∧ art98_dwangbevel (some d) none d = false ∧ art98_dwangbevel (some d) none (d + 1) = true ∧
+theorem verkiezingskosten (d : Dag) : [Verkiezingsrol.vaststellen, .betalen, .ontvangen].map (·.wie) = ["minister van IenW", "waterschappen", "minister van BZK"] ∧ art98_dwangbevel none none d = false ∧ art98_dwangbevel (some d) none d = false ∧ art98_dwangbevel (some d) none (d + 1) = true ∧
     art98_dwangbevel (some d) (some d) (d + 1) = false := by
-  refine ⟨by decide, by decide, rfl, ?_, ?_, ?_⟩ <;> simp [art98_dwangbevel]
+  refine ⟨by decide, rfl, ?_, ?_, ?_⟩ <;> simp [art98_dwangbevel]
 
 /-- Waarover regels worden gegeven (art. 98a lid 1 en 2). -/
 @[artikel "98a" 1, artikel "98a" 2]

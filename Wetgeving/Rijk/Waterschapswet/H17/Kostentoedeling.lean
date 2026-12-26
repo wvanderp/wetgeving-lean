@@ -51,6 +51,12 @@ def formuleOngebouwd : Kostenformule := ⟨29317, 7414854⟩
 @[artikel "120" 5]
 def formuleNatuur : Kostenformule := ⟨224, 11938609⟩
 
+/-- Een getal zoals de wet het schrijft, zoals "0,0029317", in tienmiljoensten. -/
+def decimaal (cijfers : List Nat) : Nat := (cijfers ++ List.replicate (7 - cijfers.length) 0).foldl (fun n c => 10 * n + c) 0
+
+/-- **De formules staan er cijfer voor cijfer zoals in het Staatsblad**: 0,0029317 × A^0,7414854 en 0,0000224 × B^1,1938609. Eén verkeerd cijfer verschuift bij grote waterschappen miljoenen euro's. -/
+theorem formules_cijfers : formuleOngebouwd = ⟨decimaal [0, 0, 2, 9, 3, 1, 7], decimaal [7, 4, 1, 4, 8, 5, 4]⟩ ∧ formuleNatuur = ⟨decimaal [0, 0, 0, 0, 2, 2, 4], 10000000 + decimaal [1, 9, 3, 8, 6, 0, 9]⟩ := by decide
+
 /-- De noemer waarin coëfficiënt en exponent zijn geschreven: tien miljoen. -/
 @[irreducible] def schaal : Nat := 10000000
 

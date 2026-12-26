@@ -92,7 +92,7 @@ def art51ai_verwijstNaar : String := "73"
 def vervallenBekendmaking : List String := ["73", "73a", "73b", "74", "75", "76"]
 
 /-- **De rekenkamer moet haar reglement bekendmaken volgens een artikel dat niet meer bestond toen de plicht werd ingevoerd.** Art. 73 verviel op 1 juli 2021, art. 51ai geldt sinds 1 januari 2024. Het reglement hoeft het algemeen bestuur niet goed te keuren. -/
-theorem art51ai_vervallenArtikel : vervallenBekendmaking.contains art51ai_verwijstNaar = true := by decide
+theorem art51ai_vervallenArtikel : vervallenBekendmaking.contains art51ai_verwijstNaar = true ∧ vervallenBekendmaking.length = 6 := by decide
 
 /-- Art. 51ai lid 2: het reglement gaat "ter kennisneming" naar het algemeen bestuur; instemming is niet nodig. -/
 @[artikel "51ai" 2]

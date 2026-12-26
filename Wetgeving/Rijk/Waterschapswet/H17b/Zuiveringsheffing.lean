@@ -305,6 +305,10 @@ def klassen : List Klasse :=
 @[artikel "122k" 1, artikel "122k" 3]
 def coefficientBij (perM3 : Nat) : Nat := ((klassen.find? fun k => k.boven.all (perM3 ≤ ·)).map (·.coefficient)).getD 0
 
+/-- De tabel van art. 122k lid 3 cijfer voor cijfer: bovengrenzen en coëfficiënten als decimalen achter "0,". Elke klasse is ruwweg anderhalf keer zo zwaar als de vorige. -/
+theorem klassen_cijfers : klassen.map (·.boven) = [[0, 0, 1, 3], [0, 0, 2, 0], [0, 0, 3, 1], [0, 0, 4, 8], [0, 0, 7, 5], [0, 1, 2], [0, 1, 8], [0, 2, 9], [0, 4, 5], [0, 7, 0], [1, 1], [1, 7], [2, 7], [4, 2]].map (fun c => some (decimaal c / 1000)) ++ [none] ∧
+    klassen.map (·.coefficient) = [[0, 0, 1, 0], [0, 0, 1, 6], [0, 0, 2, 5], [0, 0, 3, 9], [0, 0, 6, 0], [0, 0, 9, 4], [0, 1, 5], [0, 2, 3], [0, 3, 6], [0, 5, 6], [0, 8, 8], [1, 4], [2, 1], [3, 3], [5]].map (decimaal · / 1000) := by decide
+
 /-- **De tabel is geen gemiddelde maar een trap**: elke coëfficiënt ligt binnen zijn eigen klasse, en precies op een bovengrens geldt nog de lagere klasse. Klasse acht hoort bij 0,023. -/
 theorem klassen_tabel : klassen.length = 15 ∧ klassen.all (fun k => coefficientBij k.coefficient == k.coefficient) = true ∧ klassen[7]? = some ⟨some 290, 230⟩ ∧ [13, 14, 180, 181, 290, 291, 4200, 4201, 9999].map coefficientBij = [10, 16, 150, 230, 230, 360, 3300, 5000, 5000] := by decide
 

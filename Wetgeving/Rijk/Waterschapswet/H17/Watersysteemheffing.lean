@@ -163,6 +163,15 @@ def Zakelijkrecht.gaatVoor (a b : Zakelijkrecht) : Bool :=
 theorem zakelijkrecht_volgorde (l : Bool) : Zakelijkrecht.erfpacht.gaatVoor .eigendom = true ∧ Zakelijkrecht.beklemming.gaatVoor .eigendom = true ∧ (Zakelijkrecht.opstal l).gaatVoor .erfpacht = !l ∧ Zakelijkrecht.eigendom.gaatVoor (.opstal l) = l ∧
     [Zakelijkrecht.vruchtgebruik, .gebruik, .bewoning].all (fun r => r.gaatVoor (.opstal l) && r.gaatVoor .erfpacht && r.gaatVoor .beklemming && r.gaatVoor .eigendom) = true ∧ Zakelijkrecht.eigendom.gaatVoor .erfpacht = false := by cases l <;> decide
 
+/-- Erfpacht en beklemming staan op gelijke hoogte, en ook vruchtgebruik, gebruik en bewoning. -/
+theorem zakelijkrecht_gelijk (a b : Zakelijkrecht) (h : a.rang = b.rang) (hn : a.rang.isSome = true) : a.gaatVoor b = false ∧ Zakelijkrecht.erfpacht.rang = Zakelijkrecht.beklemming.rang ∧ Zakelijkrecht.vruchtgebruik.rang = Zakelijkrecht.gebruik.rang ∧ Zakelijkrecht.gebruik.rang = Zakelijkrecht.bewoning.rang := by
+  refine ⟨?_, rfl, rfl, rfl⟩
+  unfold Zakelijkrecht.gaatVoor
+  rw [← h]
+  cases hr : a.rang with
+  | none => simp [hr] at hn
+  | some x => simp
+
 /-- Art. 119 lid 1 en 122 lid 6: geldt deze persoon als rechthebbende? Wie bij het begin van het kalenderjaar in de basisregistratie kadaster staat, tenzij blijkt dat hij dat niet is. Voor de peiling over een wateraanvoerproject telt het moment van die peiling. -/
 @[artikel "119" 1, artikel "122" 6]
 def art119_rechthebbende (inKadaster blijktGeenRechthebbende : Bool) : Bool := inKadaster && !blijktGeenRechthebbende
@@ -236,7 +245,7 @@ theorem tariefverhouding_vast (t : Tariefverhouding) (h : t.klopt = true) : (t.t
   simp only [Tariefverhouding.klopt, beq_iff_eq, ← Nat.mul_assoc] at h; exact h
 
 /-- Ieder in een categorie betaalt naar dezelfde maatstaf. Ingezetenen en eigenaren van grond merken van de WOZ-waarde niets. -/
-theorem maatstaf_wie (z : Zaaksoort) : maatstaf none = .perWoonruimte ∧ (maatstaf (some z) = .percentageWaarde ↔ z = .gebouwd) ∧ maatstaf (some .ongebouwd) = maatstaf (some .natuur) := by cases z <;> decide
+theorem maatstaf_wie (z : Zaaksoort) : maatstaf none = .perWoonruimte ∧ (maatstaf (some z) = .percentageWaarde ↔ z = .gebouwd) ∧ maatstaf (some .ongebouwd) = .perHectare ∧ maatstaf (some .natuur) = .perHectare := by cases z <;> decide
 
 /-! ## Art. 122: hoger en lager tarief -/
 

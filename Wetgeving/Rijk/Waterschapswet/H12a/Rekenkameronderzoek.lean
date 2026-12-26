@@ -48,7 +48,7 @@ def art97c_jarenVan : Char → String
   | _ => ""
 
 /-- **Twee onderdelen tellen de jaren van een gemeente.** Onder c staat "over de jaren dat de gemeente het geplaatste aandelenkapitaal houdt", onder e "ten laste komt van de gemeentebegroting". Overgenomen uit de Gemeentewet; bedoeld is het waterschap. -/
-theorem art97c_gemeente : ['a', 'b', 'c', 'd', 'e'].filter (art97c_jarenVan · != "waterschap") = ['c', 'e'] := by decide
+theorem art97c_gemeente : ['a', 'b', 'c', 'd', 'e'].filter (art97c_jarenVan · != "waterschap") = ['c', 'e'] ∧ ['c', 'e'].all (art97c_jarenVan · == "gemeente") = true := by decide
 
 /-- Art. 97c lid 1 en 6: kan de rekenkamer deze instelling over dit jaar onderzoeken? Een samenwerkingsverband waaraan het waterschap deelneemt, een vennootschap of dochter, wie subsidie, lening of garantie krijgt, en een leverancier van een publieke taak bij wie controle is
 bedongen. Financiële ondernemingen niet. `jaarRelevant`: gelezen als de jaren van het waterschap (`art97c_gemeente`). -/

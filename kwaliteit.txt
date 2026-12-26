@@ -122,7 +122,7 @@ Vreemdelingenbesluit2000 32 0 0
 Vreemdelingenwet2000 89 0 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
-WaterschapsverordeningHollandseDelta 20 2 0
+WaterschapsverordeningHollandseDelta 20 0 0
 Waterschapswet 510 0 0
 Wegenverkeerswet1994 79 0 0
 Wegenwet 15 1 0

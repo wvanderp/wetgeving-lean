@@ -116,6 +116,11 @@ theorem ambtenaarherkomst_verzender (h : Ambtenaarherkomst) (b : Bool) : (Ambten
   · intro _; rfl
   · cases v <;> cases r <;> decide
 
+/-- Wie de invordering doet, regelt ook de post: bij een belastingkantoor is dat het bestuur daarvan. -/
+theorem wijstVerzenderAan_wie (b : Bool) : Ambtenaarherkomst.eigenWaterschap.wijstVerzenderAan = some "het dagelijks bestuur" ∧ (Ambtenaarherkomst.anderWaterschap b).wijstVerzenderAan = some "het dagelijks bestuur van het andere waterschap" ∧
+    (Ambtenaarherkomst.samenwerkingsverband .openbaarLichaam b).wijstVerzenderAan = some "het dagelijks bestuur van het openbaar lichaam" ∧ (Ambtenaarherkomst.samenwerkingsverband .bedrijfsvoeringsorganisatie b).wijstVerzenderAan = some "het bestuur van de bedrijfsvoeringsorganisatie" ∧
+    (Ambtenaarherkomst.samenwerkingsverband .centrum b).wijstVerzenderAan = none := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-! ## Art. 125 en 125a: de wijze van heffen -/
 
 /-- Art. 123 lid 1 onder c en 125: mag de belasting zo worden geheven? Bij aanslag, voldoening op aangifte of op andere wijze, niet bij afdracht op aangifte. -/

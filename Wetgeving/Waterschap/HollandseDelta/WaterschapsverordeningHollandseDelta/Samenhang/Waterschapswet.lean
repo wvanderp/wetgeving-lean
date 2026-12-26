@@ -37,4 +37,9 @@ theorem wegen_alleenMetTaak (o : Bool) : (taakVanHoofdstuk 5).map (·.kerntaak) 
 theorem handhaving (f : Art1_3_Feiten) (hb : f.binnenBeperkingengebied = true) (hw : f.beheerWaterschap = false) (ha : f.activiteit = .werk) : art2_128_vergunningplicht f = true ∧ Waterschapswet.bestuursdwangDoor false false = .orgaan .dagelijksBestuur ∧
     Waterschapswet.bestuursdwangDoor false (Waterschapswet.Noodsituatie.mk true true true true true).magIngrijpen = .orgaan .voorzitter := ⟨by simp [art2_128_vergunningplicht, hb, hw, ha], by decide, by decide⟩
 
+/-- **De twee beperkingengebieden vallen niet samen**: graven in het gebied van een dijk is een activiteit bij een waterstaatswerk en niet bij een weg, tenzij daar ook een weg ligt. Beide gebieden wijst het waterschap zelf aan. -/
+theorem gebieden_gescheiden {L : Type} (dijk weg : L → Bool) (p : L) : Omgevingswet.art1_1_beperkingengebiedactiviteitBij [art1_3_gebied dijk, art1_5_gebied weg] .waterstaatswerk p = dijk p ∧
+    Omgevingswet.art1_1_beperkingengebiedactiviteitBij [art1_3_gebied dijk, art1_5_gebied weg] .weg p = weg p ∧ (art1_3_gebied dijk).aangewezenDoor = .waterschap ∧ (art1_5_gebied weg).aangewezenDoor = .waterschap := by
+  simp [Omgevingswet.art1_1_beperkingengebiedactiviteitBij, Omgevingswet.Gebied.beperkingengebied, art1_3_gebied, art1_5_gebied]
+
 end Wetgeving.WaterschapsverordeningHollandseDelta
