@@ -1,10 +1,10 @@
 import Basis.Verwijzing
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 
 /-!
 # Regeling domeinlijsten buitengewoon opsporingsambtenaar, art. 1 en 2 en Domein I (Openbare ruimte)
 
-Bron: BWBR0041447, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0041447/2024-02-09>
+Bron: BWBR0041447, toestand 8 september 2026. <https://wetten.overheid.nl/BWBR0041447/2026-09-08>
 
 De bijlage somt per domein de voorschriften op waarvan de boa overtredingen opspoort. Alleen Domein I is
 uitgewerkt: daarnaar verwijst het Nissewaardse besluit voor het ROBT.
@@ -19,39 +19,42 @@ Keuzes:
 
 namespace Wetgeving.RegelingDomeinlijstenBoa
 
-/-- Een artikelnummer van het Wetboek van Strafrecht: 437ter is `⟨437, "ter"⟩`. -/
-structure SrArtikel where
-  nr : Nat
-  toevoeging : String := ""
-  deriving DecidableEq, Repr
+open WetboekVanStrafrecht (Artikelnr Opsomming)
+
+/-- Domein I, punt 2: de artikelen van het Binnenvaartpolitiereglement buiten hoofdstuk 7. Bij sommige gaat het alleen
+om een lid of onderdeel. -/
+@[artikel "1"]
+def domeinI_2_artikelen : List String :=
+  ["1.09", "1.10", "1.10a", "1.11", "2.01", "2.02", "3.13", "5.01", "6.08", "6.16", "6.20", "6.22", "6.25", "6.26", "6.27",
+   "6.28a", "8.01", "8.02", "8.03"]
+
+/-- Domein I, punt 2: heel hoofdstuk 7 (ligplaatsen) en de genoemde artikelen. `genoemdOnderdeel`: het gaat om het lid of
+onderdeel dat de lijst bij dat artikel noemt. -/
+@[artikel "1"]
+def domeinI_2_binnenvaart (artikel : String) (genoemdOnderdeel : Bool) : Bool :=
+  artikel.startsWith "7." || (domeinI_2_artikelen.contains artikel && genoemdOnderdeel)
 
 /-- Domein I, punt 16: de artikelen van het Wetboek van Strafrecht. -/
 @[artikel "1"]
-def domeinI_16_strafrecht (a : SrArtikel) : Bool :=
-  ([⟨175, ""⟩, ⟨184, ""⟩, ⟨184, "a"⟩, ⟨185, ""⟩, ⟨188, ""⟩, ⟨199, ""⟩, ⟨225, ""⟩, ⟨231, ""⟩, ⟨239, ""⟩,
-    ⟨266, ""⟩, ⟨350, ""⟩, ⟨351, ""⟩, ⟨351, "bis"⟩, ⟨352, ""⟩, ⟨416, ""⟩, ⟨417, "bis"⟩, ⟨429, ""⟩,
-    ⟨430, "a"⟩, ⟨435, ""⟩, ⟨437, ""⟩, ⟨437, "bis"⟩, ⟨437, "ter"⟩, ⟨438, ""⟩, ⟨443, ""⟩, ⟨447, "b"⟩,
-    ⟨447, "c"⟩, ⟨447, "d"⟩, ⟨447, "e"⟩, ⟨453, ""⟩, ⟨461, ""⟩] : List SrArtikel).contains a ||
-  (decide (424 ≤ a.nr) && decide (a.nr ≤ 428)) || (decide (458 ≤ a.nr) && decide (a.nr ≤ 460))
+def domeinI_16_strafrecht : Opsomming :=
+  srs!"175, 184, 184a, 185, 188, 199, 225, 231, 254b, 266, 350, 351, 351bis, 352, 416, 417bis, 424 t/m 429, 430a, 430b, 435, 437, 437bis, 437ter, 438, 443, 447b t/m 447e, 458 t/m 461"
 
 /-- Domein I, punt 16a: alleen voor de eigen veiligheid van de boa. -/
 @[artikel "1"]
-def domeinI_16a_strafrecht (a : SrArtikel) : Bool :=
-  ([⟨177, ""⟩, ⟨179, ""⟩, ⟨180, ""⟩, ⟨181, ""⟩, ⟨182, ""⟩, ⟨284, ""⟩, ⟨285, ""⟩, ⟨300, ""⟩] :
-    List SrArtikel).contains a
+def domeinI_16a_strafrecht : Opsomming := srs!"177, 179, 180, 181, 182, 284, 285, 300"
 
 /-- Domein I, punt 10: het verkeer. -/
 @[artikel "1"]
 inductive Verkeersvoorschrift where
   /-- Art. 5 WVW 1994 en het RVV 1990, voor stilstaand verkeer. -/
   | stilstaand
-  /-- Rijdend verkeer: een artikel van het RVV. -/
+  /-- Rijdend verkeer: een artikel van het RVV. Bij art. 28 gaat het om art. 28 met 31. -/
   | rijdendRvv (artikel : Nat)
   /-- Art. 62 RVV met een bord uit hoofdstuk C of D van bijlage I; `leefbaarheid`: in relatie tot de
   leefbaarheid. -/
   | geslotenOfRijrichting (leefbaarheid : Bool)
-  /-- Fietsers en voetgangers: art. 35, 35a en 61a RVV, en art. 62 met 68 lid 1 onder c of 69 lid 1
-  onder b. `nietGemotoriseerd`: het gaat om niet-gemotoriseerd verkeer of voetgangers. -/
+  /-- Fietsers en voetgangers: art. 35, 35a en 61a RVV, en art. 62 met 68 lid 1 onder c, 69 lid 1
+  onder b of 74 lid 1 onder c. `nietGemotoriseerd`: het gaat om niet-gemotoriseerd verkeer of voetgangers. -/
   | fietserOfVoetganger (nietGemotoriseerd : Bool)
   deriving DecidableEq, Repr
 
@@ -62,7 +65,7 @@ def domeinI_10_verkeer : Verkeersvoorschrift → Bool
   | .geslotenOfRijrichting leefbaarheid => leefbaarheid
   | .fietserOfVoetganger nietGemotoriseerd => nietGemotoriseerd
 
-/-- De uitzonderingen bij de Woningwet (punt 18) en bij omgevingsplanactiviteiten (punt 23). -/
+/-- De uitzonderingen bij de Woningwet (punt 18) en bij omgevingsplanactiviteiten (punt 22). -/
 @[artikel "1"]
 structure Bouwfeit where
   /-- Begaan in samenhang met andere economische delicten. -/
@@ -74,7 +77,7 @@ structure Bouwfeit where
 @[artikel "1"]
 def Bouwfeit.toegestaan (b : Bouwfeit) : Bool := !b.metAndereDelicten && !b.milieubelastend
 
-/-- Domein I, punt 23: de artikelen van de Omgevingswet, per opsommingsteken. -/
+/-- Domein I, punt 22: de artikelen van de Omgevingswet, per opsommingsteken. -/
 @[artikel "1"]
 inductive Omgevingswetfeit where
   /-- Art. 2.38 en 4.3 lid 1 onder g. -/
@@ -100,7 +103,8 @@ def Omgevingswetfeit.toegestaan : Omgevingswetfeit → Bool
 @[artikel "1"]
 inductive DomeinI_Voorschrift where
   | besluitPersonenvervoer2000                         -- 1
-  | binnenvaartpolitiereglementH7                      -- 2
+  /-- 2: `genoemdOnderdeel`: zie `domeinI_2_binnenvaart`. -/
+  | binnenvaartpolitiereglement (artikel : String) (genoemdOnderdeel : Bool := true)
   | binnenvaartwet                                     -- 3
   | alcoholwet                                         -- 4
   | huisvestingswet2014                                -- 5
@@ -108,7 +112,7 @@ inductive DomeinI_Voorschrift where
   | verordeningOfKeur (aangewezen : Bool)
   | tabaksEnRookwarenwet                               -- 7
   | visserijwet1963                                    -- 8
-  | vuurwerkbesluitArt2_3_6                            -- 9
+  | wetMilieubeheerArt9_2_2_1a                         -- 9: het vuurwerkverbod
   /-- 10: `arrangement`: de randvoorwaarden staan in een gezamenlijk handhavingsarrangement;
   `digitaalZonderInstemming`: digitale handhaving zonder instemming van het Parket Centrale Verwerking
   Openbaar Ministerie. -/
@@ -116,13 +120,14 @@ inductive DomeinI_Voorschrift where
   | wamArt30_34                                        -- 11
   | kansspelenTitelVA                                  -- 12
   | wetOpenbareManifestaties                           -- 13
-  | wetPersonenvervoer2000Art72_73_74_82a_82b          -- 14
+  /-- 14: art. 72, 73, 74, 80 (met art. 2 lid 1 van de regeling over taxitarieven), 82a en 82b. -/
+  | wetPersonenvervoer2000
   | wetVeiligheidsregios                               -- 15
   /-- 16: `genoemdOnderdeel`: van art. 231 lid 2, van art. 266 met 267 onder 2° en van art. 435 onder 4°;
   bij de andere artikelen doet het er niet toe. -/
-  | strafrecht (artikel : SrArtikel) (genoemdOnderdeel : Bool := true)
+  | strafrecht (artikel : Artikelnr) (genoemdOnderdeel : Bool := true)
   /-- 16a: `genoemdOnderdeel`: van art. 300 alleen met 304 onder 3°. -/
-  | strafrechtEigenVeiligheid (artikel : SrArtikel) (eigenVeiligheid : Bool)
+  | strafrechtEigenVeiligheid (artikel : Artikelnr) (eigenVeiligheid : Bool)
       (genoemdOnderdeel : Bool := true)
   | winkeltijdenwet                                    -- 17
   | woningwet (feit : Bouwfeit)                        -- 18
@@ -131,21 +136,21 @@ inductive DomeinI_Voorschrift where
   /-- 21: een ander feit, in een onderzoek of project waarmee een officier van justitie hem belastte, zolang
   dat duurt. -/
   | anderFeit (opgedragenEnLopend : Bool)
-  | wetPubliekeGezondheidArt6d_lid8                    -- 22
-  | omgevingswet (feit : Omgevingswetfeit)             -- 23
+  | omgevingswet (feit : Omgevingswetfeit)             -- 22
+  | wetMilieubeheerArt10_37_10_38                      -- 23: afgifte van bedrijfsafval
   deriving DecidableEq, Repr
 
 /-- **Koppelpunt aanwijzing ROBT Nissewaard.** Art. 1 met de bijlage: het voorschrift hoort bij Domein I. -/
 @[artikel "1"]
 def domeinI_omvat : DomeinI_Voorschrift → Bool
+  | .binnenvaartpolitiereglement a onderdeel => domeinI_2_binnenvaart a onderdeel
   | .verordeningOfKeur aangewezen => aangewezen
   | .verkeer v arrangement digitaalZonderInstemming =>
       domeinI_10_verkeer v && arrangement && !digitaalZonderInstemming
   | .strafrecht a onderdeel =>
-      domeinI_16_strafrecht a &&
-        (onderdeel || !([⟨231, ""⟩, ⟨266, ""⟩, ⟨435, ""⟩] : List SrArtikel).contains a)
+      domeinI_16_strafrecht.bevat a && (onderdeel || !srs!"231, 266, 435".bevat a)
   | .strafrechtEigenVeiligheid a eigen onderdeel =>
-      domeinI_16a_strafrecht a && eigen && (onderdeel || a != ⟨300, ""⟩)
+      domeinI_16a_strafrecht.bevat a && eigen && (onderdeel || a != sr!"300")
   | .woningwet feit => feit.toegestaan
   | .anderFeit opgedragen => opgedragen
   | .omgevingswet feit => feit.toegestaan
@@ -172,11 +177,24 @@ def art2_geldtAls (_ : Domeinlijst) : Domeinlijst := .dezeRegeling
 
 /-- Mishandeling (art. 300 Sr) mag de boa alleen opsporen voor zijn eigen veiligheid; vernieling (art. 350)
 altijd. Diefstal (art. 310) hoort niet bij Domein I. -/
-example : domeinI_omvat (.strafrecht ⟨300, ""⟩) = false ∧
-    domeinI_omvat (.strafrechtEigenVeiligheid ⟨300, ""⟩ true) = true ∧
-    domeinI_omvat (.strafrecht ⟨350, ""⟩) = true ∧
-    domeinI_omvat (.strafrecht ⟨310, ""⟩) = false ∧
-    domeinI_omvat (.strafrecht ⟨426, "bis"⟩) = true := by decide
+example : domeinI_omvat (.strafrecht sr!"300") = false ∧
+    domeinI_omvat (.strafrechtEigenVeiligheid sr!"300" true) = true ∧
+    domeinI_omvat (.strafrecht sr!"350") = true ∧
+    domeinI_omvat (.strafrecht sr!"310") = false ∧
+    domeinI_omvat (.strafrecht sr!"426bis") = true := by decide
+
+/-- Buiten Domein I spoort de boa niets op, hoe noodzakelijk ook; binnen Domein I alleen wat zijn taak vraagt. -/
+theorem domeinI_grenzen (v : DomeinI_Voorschrift) (wet : Bool) :
+    domeinI_magOpsporen v false wet = false ∧ domeinI_magOpsporen v true true = false ∧
+      domeinI_magOpsporen v true false = domeinI_omvat v := by
+  simp [domeinI_magOpsporen]
+
+/-- Van het Binnenvaartpolitiereglement horen de ligplaatsregels erbij, en daarbuiten alleen wat de lijst noemt: wel hinderlijke
+waterbeweging (art. 6.20), niet de voorrangsregel van art. 6.04. -/
+theorem domeinI_2_voorbeelden : domeinI_omvat (.binnenvaartpolitiereglement "7.02") = true ∧
+    domeinI_omvat (.binnenvaartpolitiereglement "6.20") = true ∧
+    domeinI_omvat (.binnenvaartpolitiereglement "6.20" false) = false ∧
+    domeinI_omvat (.binnenvaartpolitiereglement "6.04") = false := by decide +kernel
 
 /-- Rijden door rood (art. 68 RVV) staat niet in de lijst voor rijdend verkeer; rijden op de stoep (art. 10
 RVV) wel, met een handhavingsarrangement. -/

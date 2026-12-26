@@ -610,10 +610,10 @@ theorem art154b_lid6_besluitBinnenMaximum :
     BesluitBestuurlijkeBoeteOverlast.bijlage.all
       (fun r => decide (r.boete ≤ art154b_lid6_maximum false)) = true := by decide +kernel
 
-/-- Wildplassen kost € 150, wat de raad ook bepaalt. Voor een rechtspersoon telt wel het bedrag van de raad.
+/-- Wildplassen kost € 170, wat de raad ook bepaalt. Voor een rechtspersoon telt wel het bedrag van de raad.
 Samenscholing kan niet met een bestuurlijke boete worden bestraft. -/
-example : art154b_lid6_bedrag (some (.a 29 0)) (some 200) false = some 150 ∧
-    art154b_lid6_bedrag (some (.a 46 0)) (some 1000) true = some 1000 ∧
+example : art154b_lid6_bedrag (some (.a 18 0)) (some 200) false = some 170 ∧
+    art154b_lid6_bedrag (some (.a 30 0)) (some 1000) true = some 1000 ∧
     art154b_lid6_bedrag none (some 600) false = none ∧
     art154b_lid1_beboetbaar (.overlast (some .samenscholingen)) true = false := by decide +kernel
 

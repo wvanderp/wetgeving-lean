@@ -2,12 +2,12 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Looptijd.lean` is 2026-12-25.
+Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Looptijd.lean` is 2026-12-26.
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 213 |
-| gewijzigd, regels nakijken | 12 |
+| actueel | 215 |
+| gewijzigd, regels nakijken | 10 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 3 |
@@ -19,8 +19,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **Arbeidsomstandighedenwet**: 2023-06-20 → [2026-07-01](https://wetten.overheid.nl/BWBR0010346/2026-07-01)
   - artikelen met een regel, gewijzigd: 1, 15
   - zonder regel, gewijzigd of vervallen: 42
-- [ ] **BesluitBestuurlijkeBoeteOverlast**: 2024-01-01 → [2026-04-01](https://wetten.overheid.nl/BWBR0024941/2026-04-01)
-  - een bijlage is gewijzigd
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - een bijlage is gewijzigd
@@ -34,8 +32,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **KostenwetInvorderingRijksbelastingen**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0002645/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - zonder regel, gewijzigd of vervallen: 2
-- [ ] **RegelingDomeinlijstenBoa**: 2024-01-01 → [2026-09-08](https://wetten.overheid.nl/BWBR0041447/2026-09-08)
-  - een bijlage is gewijzigd
 - [ ] **RichtlijnRepresentatieveVorderingen**: oorspronkelijke tekst → [02020L1828-20260802](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02020L1828-20260802)
   - vergelijk de teksten met de hand
 - [ ] **Telecommunicatiewet**: 2024-01-01 → [2026-08-15](https://wetten.overheid.nl/BWBR0009950/2026-08-15)

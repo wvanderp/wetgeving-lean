@@ -3,8 +3,7 @@ import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.H01.Bijlage
 /-!
 # Besluit bestuurlijke boete overlast in de openbare ruimte, art. 2–4
 
-Bron: BWBR0024941, toestand 1 januari 2024 (`BWBR0024941_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0024941/2024-02-09>
+Bron: BWBR0024941, toestand 1 april 2026. <https://wetten.overheid.nl/BWBR0024941/2026-04-01>
 
 Het besluit vult art. 154b lid 1 en 6 Gemeentewet in.
 -/
@@ -62,8 +61,7 @@ def Art3_Afvalvoorschrift.nummer : Art3_Afvalvoorschrift → Option Nummer
   | .straatafval => some (.c 5)
   | .doorzoekenOfVerspreiden => some (.c 6)
   | .zwerfafvalBijVervoer => some (.c 7)
-  | .zichtbaarAanwezig => some (.c 8)
-  | .afvalbakkenBijHoreca | .reclameOpruimen | .autowrak => none
+  | .afvalbakkenBijHoreca | .reclameOpruimen | .zichtbaarAanwezig | .autowrak => none
 
 /-- Art. 4: het vaste bedrag, voor natuurlijke personen (lid 2). `none`: het besluit bepaalt de hoogte
 niet. -/
@@ -75,19 +73,20 @@ def art4_bedrag (n : Nummer) (rechtspersoon : Bool) : Option Nat :=
 theorem art4_lid2_nietVoorRechtspersoon (n : Nummer) : art4_bedrag n true = none := rfl
 
 /-- Elk nummer van bijlage C dat bij art. 3 hoort, heeft een bedrag. Voor afvalbakken bij de horeca,
-reclamemateriaal en autowrakken staat er geen bedrag, zodat de raad het vaststelt (art. 154b lid 6
-Gemeentewet). -/
+reclamemateriaal, zichtbaar afval en autowrakken staat er geen bedrag, zodat de raad het vaststelt
+(art. 154b lid 6 Gemeentewet). -/
 theorem art3_bedragBekend (v : Art3_Afvalvoorschrift) :
     (v.nummer.bind (art4_bedrag · false)).isSome =
-      !([.afvalbakkenBijHoreca, .reclameOpruimen, .autowrak] : List Art3_Afvalvoorschrift).contains v := by
+      !([.afvalbakkenBijHoreca, .reclameOpruimen, .zichtbaarAanwezig, .autowrak] : List Art3_Afvalvoorschrift).contains v := by
   cases v <;> decide +kernel
 
-/-- Het hoogste bedrag van de bijlage is € 420. -/
-theorem bijlage_hoogstens420 : bijlage.all (fun r => decide (r.boete ≤ 420)) = true := by
+/-- Het hoogste bedrag van de bijlage is € 470: voor een voertuigwrak op de weg en voor afval dumpen. -/
+theorem bijlage_hoogste : bijlage.all (fun r => decide (r.boete ≤ 470)) = true ∧
+    (bijlage.filter (·.boete == 470)).map (·.nummer) = [.a 30 0, .c 4] := by
   decide +kernel
 
-/-- Wildplassen: € 150. Fietsen in een park: € 60. -/
-example : art4_bedrag (.a 29 0) false = some 150 ∧ art4_bedrag (.a 35 4) false = some 60 := by
+/-- Wildplassen: € 170. Fietsen in een park: € 65. -/
+example : art4_bedrag (.a 18 0) false = some 170 ∧ art4_bedrag (.a 23 4) false = some 65 := by
   decide +kernel
 
 end Wetgeving.BesluitBestuurlijkeBoeteOverlast

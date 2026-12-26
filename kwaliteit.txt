@@ -85,7 +85,7 @@ Procedureverordening 46 0 0
 ProceskostenNietTijdigHR2012 1 0 0
 RVV1990 12 0 0
 RegelingAanwijzingConsumentenvuurwerk 9 0 0
-RegelingDomeinlijstenBoa 13 2 0
+RegelingDomeinlijstenBoa 15 1 0
 RegelingErkenningenWegverkeer 4 0 0
 RegelingGeluidproduktieSportmotoren 3 0 0
 RegelingGemengdAfmeren 10 0 0

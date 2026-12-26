@@ -10,7 +10,7 @@ def regeling : Regelingsgegevens where
   naam := "Besluit bestuurlijke boete overlast in de openbare ruimte"
   soort := .amvb
   id := some "BWBR0024941"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0024941/2024-02-09"
+  toestand := some "2026-04-01"
+  bron := some "https://wetten.overheid.nl/BWBR0024941/2026-04-01"
 
 end Wetgeving.BesluitBestuurlijkeBoeteOverlast

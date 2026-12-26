@@ -36,7 +36,7 @@ end Looptijd
 
 /-- De peildatum van dit project: het gaat om het recht dat op deze dag geldt. Welke versie van een regeling is
 gelezen, staat in haar `Regeling.lean`; `ACTUEEL.md` zegt bij welke regelingen die versie is ingehaald. -/
-def peildatum : Datum := ⟨2026, 12, 25⟩
+def peildatum : Datum := ⟨2026, 12, 26⟩
 
 /-- De dag waarop de voorbeelden spelen: vrijdag 9 februari 2024, de dag waarop APV Nissewaard 2020, versie 8, in
 werking trad. Een voorbeeld met leeftijden of weekdagen schuift zo niet mee met de peildatum. -/
