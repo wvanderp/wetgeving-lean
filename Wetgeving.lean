@@ -59,8 +59,12 @@ import Wetgeving.Rijk.AlgemeneWetGelijkeBehandeling.Regeling
 import Wetgeving.Rijk.AlgemeneWetInzakeRijksbelastingen.Regeling
 import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.Regeling
 import Wetgeving.Rijk.Ambtenarenwet2017.Regeling
+import Wetgeving.Rijk.Arbeidsomstandighedenbesluit.Regeling
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Regeling
+import Wetgeving.Rijk.Arbeidstijdenwet.Regeling
 import Wetgeving.Rijk.Archiefwet1995.Regeling
+import Wetgeving.Rijk.BeginselenwetJustitieleJeugdinrichtingen.Regeling
+import Wetgeving.Rijk.BeginselenwetVerplegingTerBeschikkingGestelden.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.Regeling
 import Wetgeving.Rijk.BeschikkingStaatsloterij.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
@@ -111,6 +115,7 @@ import Wetgeving.Rijk.Kieswet.Regeling
 import Wetgeving.Rijk.KostenwetInvorderingRijksbelastingen.Regeling
 import Wetgeving.Rijk.Leegstandwet.Regeling
 import Wetgeving.Rijk.Mediawet2008.Regeling
+import Wetgeving.Rijk.Mijnbouwwet.Regeling
 import Wetgeving.Rijk.Natuurschoonwet1928.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling
 import Wetgeving.Rijk.Omgevingswet.Regeling
@@ -118,6 +123,7 @@ import Wetgeving.Rijk.Opiumwet.Regeling
 import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Regeling
 import Wetgeving.Rijk.Participatiewet.Regeling
 import Wetgeving.Rijk.Paspoortwet.Regeling
+import Wetgeving.Rijk.PenitentiaireBeginselenwet.Regeling
 import Wetgeving.Rijk.Pensioenwet.Regeling
 import Wetgeving.Rijk.Politiewet2012.Regeling
 import Wetgeving.Rijk.Postbesluit2009.Regeling
@@ -195,6 +201,8 @@ import Wetgeving.Rijk.WetMilitairTuchtrecht.Regeling
 import Wetgeving.Rijk.WetMilitaireStrafrechtspraak.Regeling
 import Wetgeving.Rijk.WetMinisterieleVerantwoordelijkheid.Regeling
 import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
+import Wetgeving.Rijk.WetOpDeArbeidsongeschiktheidsverzekering.Regeling
+import Wetgeving.Rijk.WetOpDeBeroepenInDeIndividueleGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetOpDeEuropeseOndernemingsraden.Regeling
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelbelasting.Regeling
@@ -238,12 +246,14 @@ import Wetgeving.Rijk.WetVerplichteGeestelijkeGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.WetWaarderingOnroerendeZaken.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
+import Wetgeving.Rijk.WetWerkEnInkomenNaarArbeidsvermogen.Regeling
 import Wetgeving.Rijk.WetZorgEnDwang.Regeling
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Regeling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Regeling
 import Wetgeving.Rijk.WetboekVanStrafvordering.Regeling
 import Wetgeving.Rijk.Winkeltijdenwet.Regeling
 import Wetgeving.Rijk.ZaaizaadEnPlantgoedwet2005.Regeling
+import Wetgeving.Rijk.Ziektewet.Regeling
 import Wetgeving.Rijk.Zondagswet.Regeling
 import Wetgeving.Rijk.Zorgverzekeringswet.Regeling
 import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.Regeling
