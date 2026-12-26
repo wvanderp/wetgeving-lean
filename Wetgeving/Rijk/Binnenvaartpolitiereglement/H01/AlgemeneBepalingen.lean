@@ -649,6 +649,10 @@ theorem art1_26_schipperAanDeWal (taken : List String) (m : Nat) :
       art1_26_magOntheffen taken true ⟨"1.04", 0⟩ m = false ∧ art1_26_magOntheffen taken true ⟨"1.05", 0⟩ m = false := by
   simp [art1_26_magOntheffen, art1_26_bepalingen]
 
+/-- Een ontheffing voor precies twee jaar kan, voor een maand langer niet. -/
+theorem art1_26_tweeJaar :
+    art1_26_magOntheffen ["sturen"] false ⟨"6.32", 1⟩ 24 = true ∧ art1_26_magOntheffen ["sturen"] false ⟨"6.32", 1⟩ 25 = false := by decide
+
 /-- Een gewoon schip krijgt deze ontheffing nooit. -/
 theorem art1_26_gewoonSchip (b : Bepaling) (m : Nat) : art1_26_magOntheffen [] false b m = false := rfl
 

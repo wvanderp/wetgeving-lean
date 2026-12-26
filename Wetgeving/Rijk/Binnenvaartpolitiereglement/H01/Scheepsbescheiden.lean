@@ -134,4 +134,10 @@ theorem art1_10a_plaatGrens :
 @[artikel "1.10" 1, artikel "1.10a" 2]
 def art1_10_overhandigd (gevraagd overhandigd : Bool) : Bool := !gevraagd || overhandigd
 
+/-- **Niet aan boord hoeven hebben is niet hetzelfde als niet hoeven laten zien.** Een duwbak met plaat vaart zonder certificaat aan boord, maar op vordering
+moet het er alsnog komen (art. 1.10a lid 2). Zonder vordering is er niets aan de hand. -/
+theorem art1_10a_lid2_tochLatenZien :
+    art1_10_nageleefd ["1.1"] [] { duwbakMetPlaat := true } = true ∧ art1_10_overhandigd true false = false ∧
+      art1_10_overhandigd false false = true := by decide
+
 end Wetgeving.Binnenvaartpolitiereglement

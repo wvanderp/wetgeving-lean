@@ -1,6 +1,7 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H05.Verkeerstekens
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
 
 /-!
 # Binnenvaartpolitiereglement, hoofdstuk 7: ligplaats nemen
@@ -289,6 +290,17 @@ theorem art7_07_drieTekens (l : Bool) (eigen ander : Liggend) (h : ander.blauw =
     100 ≤ art7_07_afstand l eigen ander := by
   simp only [art7_07_afstand, art7_07_lid2_3_vrij, h, hp]
   exact Nat.le_trans (by simp [art7_07_lid1_afstand]) (Nat.le_max_left ..)
+
+/-- **Bij een sluis en op een ligplaats geldt dezelfde afstand.** Op de wachtplaats van een sluis (art. 6.28 lid 11) houdt een schip evenveel afstand tot
+gevaarlijke stoffen als op een gewone ligplaats: 10, 50 of 100 meter. Tot juli 2025 noemde art. 6.28 bij de wachtplaats alleen de 10 meter. In de sluis zelf
+is dat nog steeds zo. -/
+theorem art7_07_art6_28_zelfdeAfstand :
+    (∀ n, art6_28_lid11_afstand .wachtplaats n = art7_07_lid1_afstand n) ∧ [1, 2, 3].map art7_07_lid1_afstand = [10, 50, 100] ∧
+      art6_28_lid11_afstand .inSluis 1 = 10 := by
+  refine ⟨fun n => ?_, by decide, by decide⟩
+  match n with
+  | 0 | 1 | 2 => rfl
+  | n + 3 => rfl
 
 /-! Bevindingen bij art. 7.07. Lid 2 onder b noemt het certificaat nog "ADN, nr. 8.1.8.1"; art. 3.14 lid 7 is in 2025 aangepast aan de verplaatsing in het
 ADN ("nr. 1.16.1.1.1"), art. 7.07 niet. En lid 7 laat kleinere afstanden toe op "andere ligplaatsen dan bedoeld in het vierde en zesde lid", maar lid 6 gaat

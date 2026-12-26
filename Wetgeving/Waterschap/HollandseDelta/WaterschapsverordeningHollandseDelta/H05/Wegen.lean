@@ -119,6 +119,9 @@ theorem art5_51_geenVergunning (b w : Bool) :
     art5_51_lid1_verboden ⟨b, .stallen, w⟩ = b ∧ art5_50_vergunningplicht ⟨b, .stallen, w⟩ = false := by
   cases b <;> cases w <;> decide
 
+/-- Gewone klinkers of asfalt herstellen kan zonder vergunning, easypath niet (art. 5.42). -/
+theorem art5_42_easypath (e : Bool) : art5_50_vergunningplicht ⟨true, .verhardingHerstellen e, false⟩ = e := by cases e <;> rfl
+
 /-- Wie over de berm van een waterschapsweg rijdt, valt sinds augustus 2026 onder de zorgplicht, maar niet onder een eigen regel van hoofdstuk 5. -/
 theorem art1_8_bermRijden :
     art1_8_art5_49_regelsGesteld ⟨true, .andere, false⟩ = true ∧ art5_49_inhoudelijkeRegels ⟨true, .andere, false⟩ = false := by decide

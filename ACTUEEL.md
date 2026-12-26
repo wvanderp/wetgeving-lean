@@ -6,10 +6,10 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 198 |
-| gewijzigd, regels nakijken | 22 |
+| actueel | 204 |
+| gewijzigd, regels nakijken | 18 |
 | gewijzigd, onze regels niet geraakt | 0 |
-| vervallen | 14 |
+| vervallen | 13 |
 | niet vergeleken | 3 |
 
 ## Gewijzigd: regels nakijken
@@ -35,11 +35,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - een bijlage is gewijzigd
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
-  - een bijlage is gewijzigd
-- [ ] **Binnenvaartpolitiereglement**: 2017-01-01 → [2026-06-17](https://wetten.overheid.nl/BWBR0003628/2026-06-17)
-  - artikelen met een regel, gewijzigd: 1.01, 1.07, 1.08, 1.10, 1.23, 3.08, 3.14, 3.27, 3.28, 3.31, 4.05, 4.06, 4.07, 6.28, 6.32, 7.07, 7.08, 9.03, 10.10
-  - gewijzigd en genoemd in onze toelichting: 3.32
-  - nieuwe artikelen: 1.10a, 1.25, 1.26, 2.06, 7.06a, 8.09
   - een bijlage is gewijzigd
 - [ ] **CameratoezichtNissewaard**: versie 2 → [versie 3](https://lokaleregelgeving.overheid.nl/CVDR634951/3)
   - artikelen met een regel, gewijzigd: 1
@@ -67,9 +62,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - een bijlage is gewijzigd
 - [ ] **RichtlijnRepresentatieveVorderingen**: oorspronkelijke tekst → [02020L1828-20260802](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02020L1828-20260802)
   - vergelijk de teksten met de hand
-- [ ] **Scheepvaartverkeerswet**: 2021-07-01 → [2026-06-04](https://wetten.overheid.nl/BWBR0004364/2026-06-04)
-  - artikelen met een regel, gewijzigd: 1
-  - zonder regel, gewijzigd of vervallen: 1
 - [ ] **Telecommunicatiewet**: 2024-01-01 → [2026-08-15](https://wetten.overheid.nl/BWBR0009950/2026-08-15)
   - artikelen met een regel, gewijzigd: 1.1
   - nieuwe artikelen: 7a.1, 7a.2, 7a.3, 7a.4, 7a.5
@@ -80,15 +72,9 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - vergelijk de teksten met de hand
 - [ ] **VerordeningMedischeHulpmiddelen**: geconsolideerd 20230320 → [02017R0745-20261109](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R0745-20261109)
   - vergelijk de teksten met de hand
-- [ ] **WaterschapsverordeningHollandseDelta**: versie 2 → [versie 11](https://lokaleregelgeving.overheid.nl/CVDR706094/11)
-  - vergelijk de teksten met de hand
 - [ ] **WetEconomischeDelicten**: 2024-01-01 → [2026-11-10](https://wetten.overheid.nl/BWBR0002063/2026-11-10)
   - artikelen met een regel, gewijzigd: 1, 1a, 8, 23
   - nieuwe artikelen: 18a
-- [ ] **WetLuchtvaart**: 2024-01-01 → [2026-11-01](https://wetten.overheid.nl/BWBR0005555/2026-11-01)
-  - artikelen met een regel, gewijzigd: 1.1
-  - nieuwe artikelen: 8a.53a, 8a.60a, 10.36a
-  - zonder regel, gewijzigd of vervallen: 24
 
 ## Vervallen
 
@@ -108,7 +94,6 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door Omgevingsbesluit
 - **WetGeluidhinder**, sinds 2024-01-01
 - **WetRuimtelijkeOrdening**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet
-- [ ] **ZuidHollandseOmgevingsverordening**, sinds 2025-01-01; nog gebruikt door APVNissewaard2020, VerordeningNautischBeheerZuidHolland2022
 
 ## Komt eraan
 

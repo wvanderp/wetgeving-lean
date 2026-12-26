@@ -97,6 +97,13 @@ theorem art3_45_lid3 :
   refine ⟨fun g d m => ?_, by decide, by decide, by decide, by decide⟩
   cases h : art3_46_vergunningplicht g d m <;> simp [art3_45_mestVerboden, h]
 
+/-- **Van de gevaarlijkste kunstmest is een zak al te veel.** Van groep 3 en 4 vraagt meer dan 50 kg een vergunning, van groep 1.2 en 1.3 pas meer dan
+100.000 kg. In een waterwingebied is elke hoeveelheid verboden. -/
+theorem art3_46_kunstmest (kg : Nat) :
+    art3_46_vergunningplicht .grondwaterbeschermingszone false (.mineraal .groep3of4 kg) = decide (50 < kg) ∧
+      art3_46_vergunningplicht .grondwaterbeschermingszone false (.mineraal .groep1_2of1_3 kg) = decide (100000 < kg) ∧
+      art3_45_mestVerboden .waterwingebied false (.mineraal .groep3of4 kg) = true := ⟨rfl, rfl, rfl⟩
+
 /-- **Koppelpunt APV 4:13 lid 3 en 5:34 lid 5.** De activiteit is aangewezen in art. 3.37, 3.44
 of 3.50; daarmee gelden de zorgplicht en de verboden van afdeling 3.3. `none`: buiten elk
 grondwaterbeschermingsgebied. -/

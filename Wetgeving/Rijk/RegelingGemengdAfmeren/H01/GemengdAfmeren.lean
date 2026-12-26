@@ -97,6 +97,10 @@ theorem art2_lid4_nieuwHuis (z : Ligplaatszone) (afstand : Nat) (h : afstand < 2
     art2_lid4_moetIntrekken { z with afstandKwetsbaar := afstand } = true := by
   simp [art2_lid4_moetIntrekken, art2_lid3_magAanwijzen]; omega
 
+/-- Acht tankers met giftige stoffen naast elkaar mag, een negende kost de aanwijzing; en 25 meter afstand is net genoeg. -/
+theorem art2_lid3_grens :
+    art2_lid4_moetIntrekken ⟨25, 8⟩ = false ∧ art2_lid4_moetIntrekken ⟨25, 9⟩ = true ∧ art2_lid4_moetIntrekken ⟨24, 8⟩ = true := by decide
+
 /-- Art. 2 lid 5: de borden bij de ligplaats: E.5.2 of E.7, met daaronder F.4 met de tekst "Gemengd afmeren". -/
 @[artikel "2" 5]
 def art2_lid5_borden : List String := ["E.5.2", "E.7", "F.4"]
