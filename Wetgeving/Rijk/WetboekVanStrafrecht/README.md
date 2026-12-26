@@ -1,12 +1,49 @@
 # Wetboek van Strafrecht
 
-BWBR0001854, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWBR0001854/2024-02-09).
+BWBR0001854, toestand van 2026-12-17, [brontekst](https://wetten.overheid.nl/BWBR0001854/2026-12-17).
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
-De toestand gold van 1 januari tot 1 juli 2024, dus op 9 februari 2024. De Wet seksuele misdrijven, die titel XIV herschreef, trad pas op
-1 juli 2024 in werking en zit er niet in. Drie dingen zijn al wel van nu: de boetebedragen (art. 23, per 1 januari 2026), art. 151f (tot 1 juli 2024 art. 252,
-in `Boek2/Drank.lean`) en art. 430b (tot 1 juli 2024 art. 453, in `Boek3/GezagEnOverig.lean`).
+Op 26 december 2026 zijn alle artikelen die sinds 1 januari 2024 veranderden naast de officiële tekst gelegd.
+
+**Oud recht.** Voor feiten van vóór een wijziging geldt de gunstigste bepaling (art. 1 lid 2). Twee oude regelingen zijn daarom bewaard, elk in een
+eigen bestand: titel XIV tot 1 juli 2024 (`Boek2/Zeden2024.lean`) en de samenloop tot 1 juli 2026 (`Boek1/SamenloopTot2026.lean`). Andere oude
+strafmaxima, zoals die van art. 98, 197 en 272, staan alleen in de versiegeschiedenis.
+
+**Toekomstig recht.** De bron bevat vijf artikelen die nog niet gelden: art. 285ba vanaf 1 januari 2027, en art. 273fa, 273fb, 273h en 273i vanaf
+1 april 2027. Zij staan in `Boek2/Vanaf2027.lean`, met hun datum, en tellen niet mee als geldend recht.
+
+## Wat er sinds 1 januari 2024 veranderde
+
+| Vanaf | Wat |
+|---|---|
+| 1 juli 2024 | Wet seksuele misdrijven: titel XIV is nieuw, met gevolgen in heel Boek 1; seksuele straatintimidatie (429ter); bevel van de Autoriteit online Terroristisch en Kinderpornografisch Materiaal (54a) |
+| 1 oktober 2024 | fraude met EU-geld (227c) |
+| 1 januari 2025 | kindersekspop (253a); abortuspil door de huisarts (296) |
+| 15 mei 2025 | spionage (98d), hogere straf voor staatsgeheimen (98, 98c), een derde erbij voor een buitenlandse mogendheid (tien artikelen) |
+| 1 juli 2025 | discriminatie als strafverhoging (44bis, 90quater), ontkennen van genocide (137c), terroristische organisatie (140a), Nederlandse schepen (86, 409, 471) |
+| 1 januari 2026 | vijfde boetecategorie bij negen misdrijven, ruimere ontzetting van rechten, verborgen ruimte in een auto (189a), ontneming bij een economische eenheid (36e) |
+| 1 juli 2026 | samenloop: de helft erbij in plaats van een derde (57, 58), een later ontdekt feit (63) |
+| 17 december 2026 | een jaar op verblijf van een ongewenste vreemdeling (197) |
+
+Waar vervallen artikelen bleven:
+
+| Oud | Nu |
+|---|---|
+| 60a | 60 onder c |
+| 139h | 254ba |
+| 239 (schennis), 240, 240a | 254b, 151d, 151e |
+| 240b | 252; de gewoonte is een verzwaring (254) |
+| 240c | 250a |
+| 248a, 248b | 245 en 246, onder c en d; 251 voor het benaderen |
+| 248c | 253 |
+| 248d, 248e | 251 |
+| 248f, 250 (koppelen) | 245 tot en met 250, want wie een derde laat handelen, handelt zelf (239) |
+| 249 | 245 tot en met 250, en 254 voor ambt en zorg |
+| 252, 453 | 151f, 430b |
+| 253 (kind afstaan voor bedelarij) | geen eigen artikel; hooguit mensenhandel (273f) |
+| 254, 254a (dieren) | 254d, 254c |
+| 475 | vervallen met de Wet zeevarenden |
 
 ## Indeling
 
@@ -19,20 +56,22 @@ in `Boek2/Drank.lean`) en art. 430b (tot 1 juli 2024 art. 453, in `Boek3/GezagEn
 | `Boek1/BijkomendeStraffen.lean` | 28–36 | ontzetting, verbeurdverklaring, openbaarmaking |
 | `Boek1/Ontzettingsvonnis.lean` | 28, 29, 31 | van wanneer tot wanneer een ontzetting geldt; het kiesrecht is altijd ten minste drie jaar weg |
 | `Boek1/Maatregelen.lean` | 36b–38z | onttrekking, ontneming, schadevergoeding, tbs, ISD, vrijheidsbeperking |
-| `Boek1/Strafuitsluiting.lean` | 39–44a | strafuitsluitingsgronden, recidive, ambtsplicht, kroongetuige |
+| `Boek1/Strafuitsluiting.lean` | 39–44a | strafuitsluitingsgronden, recidive, ambtsplicht, discriminatie, kroongetuige |
 | `Boek1/Deelneming.lean` | 45–54a | poging, voorbereiding, deelneming, rechtspersonen, drukpers |
-| `Boek1/Samenloop.lean` | 55–63 | samenloop |
+| `Boek1/Samenloop.lean`, `Boek1/SamenloopTot2026.lean` | 55–63 | samenloop, en de regel van vóór 1 juli 2026 |
 | `Boek1/Verval.lean` | 64–77 | klacht, verjaring, ne bis in idem, transactie |
 | `Boek1/Jeugd.lean` | 77a–77za | jeugdstrafrecht |
 | `Boek1/Begrippen.lean` | 78–90novies | begrippen, terroristisch misdrijf |
 | `Boek1/Artikelnummer.lean` | – | artikelnummers en reeksen ("de artikelen 92 tot en met 96") |
 | `Boek2/Strafbepaling.lean` | – | hoe een strafbepaling is vastgelegd |
 | `Boek2/Staat.lean` | 92–130b | titel I–IV: staat, Koning, bevriende staten, kiesrecht |
-| `Boek2/OpenbareOrde.lean` | 131–151c | titel V |
+| `Boek2/OpenbareOrde.lean`, `Boek2/Drank.lean` | 131–152 | titel V |
 | `Boek2/GevaarEnVernieling.lean`, `Boek2/Gemeengevaar.lean` | 157–176c | titel VII |
 | `Boek2/OpenbaarGezag.lean` | 177–207b | titel VIII en IX: openbaar gezag, meineed |
 | `Boek2/Valsheid.lean` | 208–238 | titel X–XIII: geld, zegels, geschrift, burgerlijke staat |
-| `Boek2/Zeden.lean`, `Boek2/GeweldZedenMensenhandel.lean` | 239–254a | titel XIV |
+| `Boek2/Zeden.lean`, `Boek2/GeweldZedenMensenhandel.lean` | 239–254d | titel XIV |
+| `Boek2/Zeden2024.lean` | – | titel XIV zoals hij gold tot 1 juli 2024, naast de nieuwe |
+| `Boek2/Vanaf2027.lean` | 273fa–273i, 285ba | wat pas in 2027 gaat gelden |
 | `Boek2/PersoonEnVrijheid.lean` | 255–286a | titel XV–XVIII: verlating, belediging, geheimen, vrijheid |
 | `Boek2/LevenEnLichaam.lean` | 287–309 | titel XIX–XXI |
 | `Boek2/Vermogen.lean` | 310–349 | titel XXII–XXVI |
@@ -69,21 +108,27 @@ Boek 1:
 - **Tbs met voorwaarden.** De voorwaarde zelf vergt geen bereidverklaring.
 - **Tussenpersoon.** Zonder bevel tot ontoegankelijkmaking biedt art. 54a geen bescherming tegen vervolging.
 - **Verjaring van een poging.** Die volgt het verlaagde maximum.
-- **Samenloop.** De gijzeling van art. 36f telt in art. 60a als vervangende vrijheidsstraf.
+- **Samenloop.** De gijzeling van art. 36f telt in art. 60 als vervangende vrijheidsstraf. Bij meer hoofdstraffen telt voor de ontzetting hun som.
+- **Verjaring van seksuele misdrijven.** "Ten aanzien van een persoon onder de achttien" in art. 70 en 77d hoort bij de hele reeks, niet alleen bij art. 241.
+- **Discriminatie.** Art. 10 en 18 noemen art. 44bis niet, dus de gewone grenzen van vijfentwintig jaar en een jaar hechtenis blijven.
 
 Boek 2:
 
+- **Wil.** Bij schuldaanranding en schuldverkrachting moet de wil echt ontbreken; een onjuist vermoeden is niet genoeg.
+- **Leeftijdsgenoten.** Met dwang, geweld of bedreiging is een situatie nooit gelijkwaardig (art. 247 en 248 lid 3).
+- **Vlag.** "Op grond van" in art. 409 is "in strijd met".
 - **Drukpers.** Art. 132 lid 3 geldt niet voor lid 2. In art. 418 en 419 is elk van de twee onderdelen genoeg.
 - **Getuigen.** "Het vorige lid" in art. 192 lid 3 is lid 1.
 - **Gedragsaanwijzing.** Alleen het overtreden van een rechtmatig gegeven aanwijzing is strafbaar (art. 184a lid 1).
-- **Verhogingen.** Verhogingen met een derde binnen art. 248 en 285 worden niet gestapeld. Bij vernieling telt art. 354a wel bovenop art. 354.
+- **Verhogingen.** Meer gronden binnen art. 254 of 285 worden niet gestapeld. Bij vernieling telt art. 354a wel bovenop art. 354.
 - **Tikfout.** "Vijften jaren" in art. 161 is vijftien jaren.
 - **Bijkomende straffen.** "Doodslag" en "moord" in art. 295 zijn art. 287–289.
 - **Abortus.** De uitzondering van art. 296 lid 5 dekt met toestemming van de vrouw ook lid 2.
 - **Smaad.** Art. 266 is geen restbepaling voor smaad die gerechtvaardigd was.
 - **Luchthaven.** De dood telt in art. 385d niet als zwaar lichamelijk letsel.
 - **Witwassen.** Eenvoudig witwassen blijft dat ook bij een gewoonte.
-- **Geweld en zeden.** Het wetboek definieert "geweldsdelict" en "zedendelict" niet. Een zedendelict is een misdrijf uit titel XIV. Een
+- **Geweld en zeden.** Het wetboek definieert "geweldsdelict" en "zedendelict" niet. Een zedendelict is een misdrijf uit titel XIV; voor feiten van
+  vóór 1 juli 2024 geldt de oude titel. Een
   geweldsdelict is een misdrijf waarvan de omschrijving geweld noemt; is geweld één van meer middelen, dan moet het bewezen zijn.
 
 Boek 3:
@@ -96,9 +141,11 @@ Boek 3:
 
 - De APV Nissewaard gebruikt art. 157–163, 350–352 en 424–437ter, het [Uitvoeringsbesluit ex artikel 437](../UitvoeringsbesluitArt437/README.md)
   wijst de handelaar van art. 437 aan.
-- De Rijkswet op het Nederlanderschap rekent bij intrekking (art. 14 lid 2) met titel I–IV en met art. 83, 134a en 205.
+- De Rijkswet op het Nederlanderschap rekent bij intrekking (art. 14 lid 2) met titel I–IV en met art. 83, 134a en 205. Doordat art. 98 naar acht jaar
+  ging, kan een lek van staatsgeheimen nu het Nederlanderschap kosten.
 - De Gemeentewet laat een verklaring voor de onderzoekscommissie alleen toe als bewijs van meineed (art. 207 lid 1).
-- Waar het wetboek naar het [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) verwijst, rekent het met dat artikel zelf.
+- Waar het wetboek naar het [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) verwijst, rekent het met dat artikel zelf. Omgekeerd
+  volgen art. 51e, 67 lid 1, 151da, 160 en 167a daarvan al de nieuwe nummers.
 - De Wet op de economische delicten gebruikt de straffen en maatregelen van Boek 1, de Awb het daderschap van art. 51.
 - De [Grondwet](../Grondwet/README.md) begrenst het wetboek: geen straf zonder wet, geen doodstraf, en verlies van het kiesrecht alleen na
   een jaar gevangenisstraf ([Samenhang/Grondwet.lean](Samenhang/Grondwet.lean)). Ook de ambtsmisdrijven van bewindspersonen (art. 355),
@@ -113,4 +160,4 @@ Boek 3:
 - Vervallen artikelen. Zij staan niet in `bron/artikelen.txt`; de kop van elk bestand noemt ze.
 - Art. 38 lid 8: een algemene maatregel van bestuur kan de procedure van tbs met voorwaarden regelen.
 - De strafbepalingen van de Kernenergiewet waarnaar art. 83 en 421 verwijzen, en de inhoud van de Wet afbreking zwangerschap, het Wetboek
-  van Koophandel en de Wet zeevarenden. Of aan die wetten is voldaan, is invoer.
+  van Koophandel, de Rijkswet nationaliteit zeeschepen en de Wet internationale misdrijven. Of aan die wetten is voldaan, is invoer.

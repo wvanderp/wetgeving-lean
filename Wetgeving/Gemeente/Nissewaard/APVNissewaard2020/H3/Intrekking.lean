@@ -326,7 +326,7 @@ example :
     let bezoeker (d : Datum) := mag { basisFeiten with
       toegelaten := [{ op := .inPeilweek .maandag 20 0, geboren := d }] }
     let medewerker (artikel : Nat) := mag { basisFeiten with veroordelingenTewerkgestelden :=
-      [⟨voorbeeldVonnis (Datum.nr ⟨2010, 1, 4⟩) [], [.boek2 ⟨⟨artikel, some 'f'⟩, false⟩]⟩] }
+      [⟨voorbeeldVonnis (Datum.nr ⟨2010, 1, 4⟩) [], [.boek2 { artikel := { nummer := artikel, letter := some 'f' } }]⟩] }
     mag { basisFeiten with geschondenVoorschriften := [4] } = true ∧
     mag { basisFeiten with geschondenVoorschriften := [5] } = false ∧
     bezoeker ⟨2006, 6, 1⟩ = true ∧ bezoeker ⟨2006, 1, 1⟩ = false ∧

@@ -1,13 +1,15 @@
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden
 
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XV–XVIII: verlating, belediging, geheimen en vrijheid (art. 255–286a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
-Art. 263 en 264 staan niet (meer) in de tekst.
+Art. 263 en 264 staan niet (meer) in de tekst. Art. 273fa, 273fb, 273h, 273i en 285ba staan er al wel in maar gelden nog niet; zie
+`Vanaf2027.lean`.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -255,7 +257,7 @@ def titelXVI : List Strafbepaling :=
 
 /-- Art. 272: een geheim schenden dat men wegens ambt, beroep of wet moet bewaren. -/
 @[artikel "272" 1]
-def art272 : Strafbepaling := strafbaar sr!"272" 1 (gevangenisOfBoete (jaar 1) .vierde)
+def art272 : Strafbepaling := strafbaar sr!"272" 1 (gevangenisOfBoete (jaar 1) .vijfde)
 /-- Art. 272 lid 1: ook na afloop van ambt of beroep. -/
 @[artikel "272" 1]
 def art272_vervuld (geheim plichtWegensHuidigOfVroegerAmbtBeroepOfWet weetOfMoetVermoeden opzettelijkGeschonden : Bool) : Bool :=
@@ -285,6 +287,11 @@ def Bedrijfsgeheim.vervolgbaar (b : Bedrijfsgeheim) (opzet algemeenBelangTeGoede
   opzet && !algemeenBelangTeGoederTrouw && klachtBestuur && match b with
     | .doorWerknemer g => g
     | .uitComputer m b n => m && !b && n
+
+/-- **Een geheim verklappen aan een vreemde staat: zestien maanden in plaats van twaalf** (art. 272 lid 3). Bij een bedrijfsgeheim acht in plaats
+van zes (art. 273 lid 4). Verraad van vertrouwelijke gegevens blijft zo ver onder spionage (art. 98d). -/
+theorem geheim_mogendheid : (art272.voorMogendheid true).gevangenis = maand 16 ∧ (art273.voorMogendheid true).gevangenis = maand 8 ∧
+    (art272.voorMogendheid true).gevangenis < art98d_lid1.gevangenis := by decide
 
 /-- Art. 273a: post openen, inzien of de inhoud bekendmaken door personeel van een openbare vervoersinstelling. -/
 @[artikel "273a"]
@@ -462,9 +469,9 @@ theorem mensenhandel_minderjarig (m : Mensenhandel) (h : m.leeftijd < 18) (hv : 
   repeat' split
   all_goals first | decide | simp_all
 
-/-- Art. 273f lid 7: art. 251 geldt ook hier. -/
+/-- Art. 273f lid 7: art. 254a geldt ook hier. -/
 @[artikel "273f" 7]
-def art273f_bijkomend (inBeroepBegaan : Bool) : Bijkomend := { rechten := rechten1_2_4, beroep := inBeroepBegaan }
+def art273f_bijkomend (inBeroepBegaan : Bool) : Bijkomend := art254a_straffen inBeroepBegaan
 
 /-- Art. 273g lid 1: betaalde seks met iemand van wie men weet of moet vermoeden dat die daartoe is gebracht met een middel van
 art. 273f. -/
@@ -712,21 +719,21 @@ theorem art284a_lichter : art284a.gevangenis < art284.gevangenis := by decide
 
 /-- Art. 285 lid 1: bedreiging met een zwaar misdrijf. -/
 @[artikel "285" 1]
-def art285_lid1 : Strafbepaling := strafbaar sr!"285" 1 (gevangenisOfBoete (jaar 3) .vierde)
+def art285_lid1 : Strafbepaling := strafbaar sr!"285" 1 (gevangenisOfBoete (jaar 3) .vijfde)
 /-- Art. 285 lid 2: schriftelijk en onder een bepaalde voorwaarde. -/
 @[artikel "285" 2]
-def art285_lid2 : Strafbepaling := strafbaar sr!"285" 2 (gevangenisOfBoete (jaar 4) .vierde)
+def art285_lid2 : Strafbepaling := strafbaar sr!"285" 2 (gevangenisOfBoete (jaar 4) .vijfde)
 /-- Art. 285 lid 3: bedreiging met een terroristisch misdrijf. -/
 @[artikel "285" 3]
 def art285_lid3 : Strafbepaling := strafbaar sr!"285" 3 (gevangenisOfBoete (jaar 6) .vijfde)
 
 /-- Art. 285 lid 1: de misdrijven waarmee dreigen strafbaar is, op hun plaats in het wetboek: openlijk geweld (141), geweld
 tegen een internationaal beschermd persoon (117, 117a, 117b), gevaar voor de algemene veiligheid (titel VII; daaronder
-brandstichting), verkrachting (242), aanranding (246), misdrijven tegen het leven (titel XIX), gijzeling (282a) en zware
+brandstichting), opzetaanranding (241), opzetverkrachting (243), misdrijven tegen het leven (titel XIX), gijzeling (282a) en zware
 mishandeling (302, 303). -/
 @[artikel "285" 1]
 def art285_lid1_misdrijf (a : Artikelnr) : Bool :=
-  srs!"117 t/m 117b, 141, 157 t/m 175b, 242, 246, 282a, 287 t/m 294, 302, 303".bevat a
+  srs!"117 t/m 117b, 141, 157 t/m 175b, 241, 243, 282a, 287 t/m 294, 302, 303".bevat a
 
 /-- Beroepen die art. 285 lid 5 en 285d lid 2 extra beschermen. -/
 @[artikel "285" 5, artikel "285d" 2]
@@ -752,7 +759,7 @@ structure Bedreiging where
   deriving DecidableEq, Repr
 
 /-- Art. 285: de straf. Lid 4 en lid 5 verhogen elk "de op het feit gestelde gevangenisstraf"; samen geeft dat hier één
-derde (interpretatiekeuze, zoals bij art. 248; de andere lezing stapelt). -/
+derde (interpretatiekeuze, zoals bij art. 254; de andere lezing stapelt). -/
 @[artikel "285" 1, artikel "285" 2, artikel "285" 3, artikel "285" 4, artikel "285" 5]
 def Bedreiging.toepasselijk (b : Bedreiging) : Option Strafbepaling :=
   let basis := if terroristischMisdrijf b.met b.oogmerkBedreigdFeit then some art285_lid3
@@ -767,6 +774,13 @@ volgt art. 284. -/
 theorem bedreiging_gaten : ({ met := art282_lid1.plaats } : Bedreiging).toepasselijk = none ∧
     ({ met := { artikel := sr!"300" } } : Bedreiging).toepasselijk = none ∧
     ({ met := art282a_lid1.plaats } : Bedreiging).toepasselijk = some art285_lid1 := by decide
+
+/-- **Dreigen een kind te verkrachten staat niet in art. 285, dreigen een volwassene te verkrachten wel.** Lid 1 noemt art. 241 en 243, niet
+art. 245 tot en met 250. De dreiging is alleen strafbaar als het bedreigde feit ook art. 243 oplevert: seks waarvan de dader weet dat het kind
+die niet wil. -/
+theorem bedreiging_kind : ([art245_lid1, art246_lid1, art247_lid1, art248_lid1, art249_lid1, art250_lid2].all fun b =>
+      ({ met := b.plaats } : Bedreiging).toepasselijk == none) = true ∧
+    ({ met := art243_lid1.plaats } : Bedreiging).toepasselijk = some art285_lid1 := by decide
 
 /-- Art. 285a: een getuige beïnvloeden. -/
 @[artikel "285a" 1]
@@ -794,7 +808,7 @@ def art285c_vervuld (opzettelijkGelokt oogmerkArt284 : Bool) : Bool := opzetteli
 
 /-- Art. 285d lid 1: persoonsgegevens gebruiken om te intimideren. -/
 @[artikel "285d" 1]
-def art285d_lid1 : Strafbepaling := strafbaar sr!"285d" 1 (gevangenisOfBoete (jaar 2) .vierde)
+def art285d_lid1 : Strafbepaling := strafbaar sr!"285d" 1 (gevangenisOfBoete (jaar 2) .vijfde)
 /-- Art. 285d lid 2: tegen iemand met een beschermde functie: een derde hoger. -/
 @[artikel "285d" 2]
 def art285d_lid2 : Strafbepaling := strafbaar sr!"285d" 2 art285d_lid1.straf.derdeHoger
@@ -806,7 +820,7 @@ def art285d_toepasselijk (gegevensVerschaftOfVerspreid oogmerk : Bool) (tegen : 
 /-- Art. 286 en 286a: de bijkomende straffen van titel XVIII. -/
 @[artikel "286", artikel "286a"]
 def art286_bijkomend (p : Wetsplaats) : Bijkomend :=
-  if srs!"274 t/m 282".bevat p.artikel || (p.artikel == sr!"285" && p.lid == 2) then { rechten := rechten1_2_4 }
+  if srs!"274 t/m 282".bevat p.artikel || (p.artikel == sr!"285" && (p.lid == 1 || p.lid == 2)) then { rechten := rechten1_2_4 }
   else if srs!"282b, 282c".bevat p.artikel || (p.artikel == sr!"285" && p.lid == 3) then { rechten := [.kiesrecht] }
   else {}
 
@@ -814,6 +828,11 @@ def art286_bijkomend (p : Wetsplaats) : Bijkomend :=
 282b. Op gijzeling staat meer straf dan op vrijheidsberoving, maar alleen bij de laatste kan de rechter ontzetten. -/
 theorem art286_zonderGijzeling : art286_bijkomend art282a_lid1.plaats = {} ∧ art286_bijkomend art282a_lid2.plaats = {} ∧
     art286_bijkomend art282_lid1.plaats ≠ {} ∧ art282_lid1.gevangenis < art282a_lid1.gevangenis := by decide
+
+/-- **Wie met een aanslag dreigt, houdt zijn recht op een ambt; wie met brandstichting dreigt niet.** Sinds 1 januari 2026 geldt art. 286 ook voor de gewone bedreiging (lid 1),
+maar bij lid 3 kan de rechter alleen het kiesrecht ontnemen. -/
+theorem art286_bedreiging : (art286_bijkomend art285_lid1.plaats).rechten = rechten1_2_4 ∧
+    (art286_bijkomend art285_lid3.plaats).rechten = [.kiesrecht] := by decide
 
 /-- De strafbepalingen van titel XVIII. -/
 def titelXVIII : List Strafbepaling :=

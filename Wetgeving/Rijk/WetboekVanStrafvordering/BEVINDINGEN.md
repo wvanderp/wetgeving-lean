@@ -24,7 +24,7 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 
 ## Fouten in de tekst
 
-- Art. 2 heeft twee leden 3. In art. 67 lid 1 onder b staat "350d351". Art. 139h staat er voor art. 139g.
+- Art. 2 heeft twee leden 3. In art. 67 lid 1 onder b staat "350d351". Art. 195g lid 2 heeft in de tekst van 1 juli 2026 "250256", waar art. 151da "250, 256" zegt.
 - Art. 99 lid 1: "Tenzij het belang van het onderzoek dit vordert" keert de regel om. Bedoeld is: tenzij het belang zich tegen horen verzet.
 - Art. 51h lid 2 spreekt van "een straf en maatregel". Art. 5.8.5 lid 1 onder a heeft twee keer "door de".
 
@@ -58,7 +58,8 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 
 ## Voorlopige hechtenis en de zwaarte van het feit
 
-- **Grillig.** Bij dierenpornografie (zes maanden) kan voorlopige hechtenis, bij hulp bij zelfdoding (drie jaar) niet (`art67_grillig`). Van de 643 strafbepalingen van Boek 2 Sr geven er 215 geen grond (`art67_aandeel`).
+- **Grillig.** Bij beelden van seks met dieren (zes maanden) kan voorlopige hechtenis, bij hulp bij zelfdoding (drie jaar) niet (`art67_grillig`). Van de 658 strafbepalingen van Boek 2 Sr geven er 215 geen grond (`art67_aandeel`).
+- **Spreekrecht.** Slachtoffers van grooming en wraakporno hebben geen spreekrecht, die van schuldaanranding wel (`art51e_seksueleMisdrijven`).
 - **Overbodig.** Art. 344a Sr hoeft niet in de lijst: er staat overal vier jaar of meer op (`art67_overbodig`). Alle verwijzingen bestaan nog (`art67_verwijzingenKloppen`).
 
 ## Bewijs

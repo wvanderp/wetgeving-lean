@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafmaat
 /-!
 # Wetboek van Strafrecht, Boek 1, titel I: rechtsmacht (art. 2–8d en 86b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 `Zaak.gronden` geeft alle artikelen waarop de Nederlandse strafwet van toepassing is. Art. 1 staat in
 `Boek1/Straffen.lean`. Of een feit in een ander land strafbaar is, is invoer.
@@ -111,9 +111,9 @@ def art2_toepasselijk (z : Zaak) : Bool := z.plaats == .nederland
 @[artikel "3"]
 def art3_toepasselijk (z : Zaak) : Bool := z.plaats == .nederlandsVaartuigOfLuchtvaartuig
 
-/-- Art. 4 onder a: misdrijven tegen de staat en de Koning. -/
+/-- Art. 4 onder a: misdrijven tegen de staat en de Koning, sinds 15 mei 2025 ook spionage (art. 98d). -/
 @[artikel "4"]
-def art4_a : Opsomming := srs!"92 t/m 96, 97a, 98 t/m 98c, 105, 108 t/m 110"
+def art4_a : Opsomming := srs!"92 t/m 96, 97a, 98 t/m 98d, 105, 108 t/m 110"
 
 /-- Art. 4 onder c: munten, zegels en merken. -/
 @[artikel "4"]
@@ -152,7 +152,7 @@ def art7_lid2_onderdeel (z : Zaak) : Option Char :=
   if TitelBoek2.I.artikelen.bevat a || TitelBoek2.II.artikelen.bevat a ||
       srs!"192a t/m 192c, 197a t/m 197c, 206, 237, 272, 273".bevat a then some 'a'
   else if srs!"177, 178, 179, 180, 189, 200, 207a, 285a, 361".bevat a && z.tegenStrafhof then some 'b'
-  else if srs!"240b, 242 t/m 250".bevat a then some 'c'
+  else if srs!"240 t/m 243, 245 t/m 253".bevat a then some 'c'
   else if srs!"300 t/m 303".bevat a && z.genitaleVerminkingMinderjarige then some 'd'
   else if a == sr!"284" then some 'e'
   else none
@@ -232,5 +232,21 @@ theorem art7_lid3_laterNederlander :
       { feit := { artikel := sr!"97b", straf := gevangenisOfBoete (jaar 10) .vijfde }, plaats := .buitenland false
         verdachte := v }
     (z { nederlander := true }).gronden = [sr!"7"] ∧ (z { nederlanderGeworden := true }).gronden = [] := by decide
+
+/-- **Een Nederlander is overal ter wereld strafbaar voor verkrachting en kindermisbruik, maar niet voor de overige seksuele misdrijven.**
+Een kindersekspop (art. 253a), misbruik van naaktbeelden (art. 254ba) en seks met dieren (art. 254c en 254d) staan niet in art. 7 lid 2
+onder c. Daarvoor moet het feit ook ter plaatse strafbaar zijn. -/
+theorem art7_lid2_c_grens :
+    let z (a : Artikelnr) : Zaak :=
+      { feit := { artikel := a, straf := gevangenisOfBoete (jaar 4) .vijfde }, plaats := .buitenland false
+        verdachte := { nederlander := true } }
+    ([sr!"240", sr!"243", sr!"245", sr!"250", sr!"250a", sr!"252", sr!"253"].all fun a => (z a).gronden == [sr!"7"]) = true ∧
+    ([sr!"253a", sr!"254ba", sr!"254c", sr!"254d"].all fun a => (z a).gronden.isEmpty) = true := by decide
+
+/-- **Wie vanuit het buitenland voor een vreemde mogendheid tegen Nederland spioneert, is hier strafbaar**, ook als vreemdeling en ook als het
+daar mag. -/
+theorem art4_spionage :
+    ({ feit := { artikel := sr!"98d", straf := gevangenisOfBoete (jaar 8) .vijfde }, plaats := .buitenland false } : Zaak).gronden =
+      [sr!"4"] := by decide
 
 end Wetgeving.WetboekVanStrafrecht

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Ontoegankelijkmaking
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IV en V: poging, voorbereiding en deelneming (art. 45–54a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -197,13 +197,19 @@ def Drukpers.nietVervolgd (d : Drukpers) : Bool :=
   d.naamEnWoonplaats && d.opdrachtgeverBekend && !d.nietVervolgbaar && !d.buitenEuropeesNederland
 
 /-- Art. 54a: een tussenpersoon die gegevens van een ander doorgeeft of opslaat, wordt niet vervolgd als hij voldoet aan een
-bevel (art. 125p Wetboek van Strafvordering) of een verwijderingsbevel (art. 3 lid 1 Verordening (EU) 2021/784).
+bevel (art. 125p Wetboek van Strafvordering), een verwijderingsbevel tegen terroristische inhoud (art. 3 lid 1 Verordening (EU) 2021/784) of een
+bevel van de Autoriteit online Terroristisch en Kinderpornografisch Materiaal (art. 6 lid 1 Wet bestuursrechtelijke aanpak online
+kinderpornografisch materiaal).
 Interpretatiekeuze: zonder bevel of beslissing is aan de voorwaarde niet voldaan en geldt de uitsluiting niet. De andere
 lezing: een tussenpersoon die nog geen bevel kreeg, kan er ook geen schenden. Of het bevel zelf klopte, doet er niet toe: hij mag erop
 vertrouwen. -/
 @[artikel "54a"]
 def art54a_nietVervolgd (alleenDoorgifteOfOpslag vanEenAnder : Bool) (bevel : Option WetboekVanStrafvordering.Ontoegankelijkheidsbevel)
-    (verwijderingsbevel opgevolgd : Bool) : Bool :=
-  alleenDoorgifteOfOpslag && vanEenAnder && (bevel.isSome || verwijderingsbevel) && opgevolgd
+    (verwijderingsbevel bevelKinderpornografisch opgevolgd : Bool) : Bool :=
+  alleenDoorgifteOfOpslag && vanEenAnder && (bevel.isSome || verwijderingsbevel || bevelKinderpornografisch) && opgevolgd
+
+/-- **Een bevel negeren kost de tussenpersoon zijn bescherming, van wie het ook komt.** -/
+theorem art54a_nietOpgevolgd (d a : Bool) (b : Option WetboekVanStrafvordering.Ontoegankelijkheidsbevel) (v k : Bool) :
+    art54a_nietVervolgd d a b v k false = false := by simp [art54a_nietVervolgd]
 
 end Wetgeving.WetboekVanStrafrecht

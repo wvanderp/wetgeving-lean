@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: bijkomende straffen (art. 28–36)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -68,18 +68,26 @@ inductive Ontzettingsduur where
   | tussen (kortst langst : Nat)
   deriving DecidableEq, Repr
 
-/-- De hoofdstraf naast een ontzetting; `none` is afzonderlijke oplegging (art. 31 lid 1 onder 4°). Voor een taakstraf
-noemt de wet geen duur; de uitkomst is dan `none`. -/
+/-- De hoofdstraf naast een ontzetting; `none` is afzonderlijke oplegging (art. 31 lid 1 onder 5°). Naast een vervangende hechtenis of een
+andere bijkomende straf alleen noemt de wet geen duur; de uitkomst is dan `none`. -/
 @[artikel "31" 1]
 def art31_lid1_duur : Option OpgelegdeStraf → Option Ontzettingsduur
   | some .levenslang => some .levenslang
   | some (.gevangenisstraf d) | some (.hechtenis d) => some (.tussen (d + jaar 2) (d + jaar 5))
-  | some (.geldboete _) | none => some (.tussen (jaar 2) (jaar 5))
-  | some (.taakstraf _) | some (.vervangendeHechtenis _) | some .bijkomend => none
+  | some (.taakstraf _) | some (.geldboete _) | none => some (.tussen (jaar 2) (jaar 5))
+  | some (.vervangendeHechtenis _) | some .bijkomend => none
 
-/-- **Voor een taakstraf ontbreekt de duur van de ontzetting.** Art. 31 is niet aangevuld toen de taakstraf een hoofdstraf
-werd. -/
-theorem art31_taakstrafOntbreekt (u : Nat) : art31_lid1_duur (some (.taakstraf u)) = none := rfl
+/-- **Naast een taakstraf duurt een ontzetting even lang als naast een boete, en korter dan naast elke celstraf.** Tot 1 januari 2026 noemde
+art. 31 de taakstraf niet en ontbrak de duur. -/
+theorem art31_taakstraf (u e d : Nat) (hd : 0 < d) :
+    art31_lid1_duur (some (.taakstraf u)) = art31_lid1_duur (some (.geldboete e)) ∧
+    ∃ kort lang kort' lang', art31_lid1_duur (some (.taakstraf u)) = some (.tussen kort lang) ∧
+      art31_lid1_duur (some (.gevangenisstraf d)) = some (.tussen kort' lang') ∧ kort < kort' ∧ lang < lang' :=
+  ⟨rfl, _, _, _, _, rfl, rfl, by omega, by omega⟩
+
+/-- Wie alleen een taakstraf krijgt, houdt zijn kiesrecht, ook als de wet ontzetting bij het misdrijf noemt (art. 28 lid 3). -/
+theorem art31_taakstrafKiesrecht (o : Ontzetting) (h : o.recht = .kiesrecht) (hg : o.gevangenisstraf = some 0) : o.mogelijk = false := by
+  simp [Ontzetting.mogelijk, h, hg, jaar, maand]
 
 /-- Art. 31 lid 2: op welke dag de ontzetting ingaat: voor het kiesrecht als de veroordeling onherroepelijk is, anders als
 de uitspraak ten uitvoer kan worden gelegd. -/

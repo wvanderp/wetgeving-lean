@@ -10,8 +10,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Algemeen
 /-!
 # Wetboek van Strafrecht, Boek 1, titel VII en VIII: klacht, verjaring en transactie (art. 64–77 en 77d)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De verjaringstermijn volgt uit het strafmaximum dat Boek 2 bij een misdrijf bedreigt. Art. 77d (jeugd) staat hier, omdat
 het op art. 70 voortbouwt.
@@ -143,12 +143,14 @@ def art70_misdrijf (gevangenisstraf : Nat) : Option Nat :=
   else if jaar 3 < gevangenisstraf then some 12
   else some 6
 
-/-- Art. 70 lid 2 onder 2° en 77d lid 3: zedenmisdrijven tegen een minderjarige die niet verjaren, hoewel er minder dan
-twaalf jaar op staat: art. 240b lid 2, 243, 245 en 246. -/
+/-- Art. 70 lid 2 onder 2° en 77d lid 3 onder b: seksuele misdrijven tegen een minderjarige die niet verjaren, hoewel er minder dan twaalf jaar op
+staat. Interpretatiekeuze: "indien het feit is gepleegd ten aanzien van een persoon die de leeftijd van achttien jaren nog niet heeft bereikt"
+hoort bij de hele reeks. Leest men het alleen bij art. 241, dan verjaren schuldverkrachting (242) en opzetverkrachting (243 lid 1) ook bij een
+volwassen slachtoffer nooit. -/
 @[artikel "70" 2, artikel "77d" 3]
 def Verjaringsfeit.zedenZonderVerjaring (f : Verjaringsfeit) : Bool :=
   f.minderjarigSlachtoffer &&
-    (srs!"243, 245, 246".bevat f.artikel || (f.artikel == sr!"240b" && f.lid == 2))
+    (srs!"241, 242, 245, 247, 252, 253".bevat f.artikel || (srs!"243, 246, 249".bevat f.artikel && f.lid == 1))
 
 /-- De termijn voor een volwassen dader. -/
 @[artikel "70" 1, artikel "70" 2]
@@ -157,12 +159,10 @@ def Verjaringsfeit.termijnVolwassene (f : Verjaringsfeit) : Option Nat :=
   | .overtreding => some 3
   | .misdrijf => if f.zedenZonderVerjaring then none else art70_misdrijf (f.maxima.gevangenisstraf.getD 0)
 
-/-- Art. 77d lid 2: zedenmisdrijven en mensenhandel door een zestien- of zeventienjarige tegen een minderjarige: de termijn
-wordt niet gehalveerd. -/
+/-- Art. 77d lid 2: seksueel benaderen van een kind (art. 251) door iemand van zestien of ouder: de termijn wordt niet gehalveerd. -/
 @[artikel "77d" 2]
 def Verjaringsfeit.jeugdNietGehalveerd (f : Verjaringsfeit) (leeftijd : Nat) : Bool :=
-  decide (16 ≤ leeftijd) && f.minderjarigSlachtoffer &&
-    (srs!"247 t/m 250, 273f".bevat f.artikel || (f.artikel == sr!"240b" && f.lid == 1))
+  decide (16 ≤ leeftijd) && f.minderjarigSlachtoffer && f.artikel == sr!"251"
 
 /-- Art. 70 en 77d: de verjaringstermijn in jaren; `none`: het feit verjaart niet. Voor een jeugdige is de termijn bij
 misdrijven de helft (lid 1), en twintig jaar waar een volwassene altijd vervolgbaar blijft (lid 3). -/
@@ -218,11 +218,20 @@ def Verjaringsbegin.peildag (b : Verjaringsbegin) (f : Verjaringsfeit) : Dag :=
   if (a == sr!"173" && f.lid == 1) || a == sr!"173b" then bij b.bekendBijOpsporing
   else if b.gebruikVervalsing.isSome then bij b.gebruikVervalsing
   else if f.minderjarigSlachtoffer &&
-      (srs!"247 t/m 250, 273f, 284, 285c".bevat a || (a == sr!"240b" && f.lid == 1) ||
-        (srs!"300 t/m 303".bevat a && b.lichamelijkGenoemd)) then bij b.slachtofferAchttien
+      (srs!"251, 284, 285c".bevat a || (srs!"300 t/m 302".bevat a && b.lichamelijkGenoemd)) then bij b.slachtofferAchttien
   else if a == sr!"279" || (a == sr!"282" && f.lid ≤ 2) then bij b.bevrijdingOfDood
   else if srs!"465, 466, 467".bevat a then bij b.registersOvergebracht
   else b.gepleegdOp
+
+/-- **Schuldaanranding van een zestienjarige is na zes jaar verjaard, te rekenen vanaf de daad.** Art. 240 staat in geen van beide lijsten: het
+verjaart gewoon (art. 70), en de termijn wacht niet op de achttiende verjaardag (art. 71). Bij opzet (art. 241) verjaart het nooit, en bij
+online benaderen (art. 251) begint de termijn pas bij achttien jaar. -/
+theorem schuldaanranding_minderjarige (b : Verjaringsbegin) (hv : b.gebruikVervalsing = none) :
+    let f (a : Artikelnr) (jaren : Nat) : Verjaringsfeit :=
+      { artikel := a, maxima := (gevangenisOfBoete (jaar jaren) .vierde).maxima .misdrijf, minderjarigSlachtoffer := true }
+    (f sr!"240" 2).termijn = some 6 ∧ b.peildag (f sr!"240" 2) = b.gepleegdOp ∧ (f sr!"241" 6).termijn = none ∧
+    b.peildag (f sr!"251" 2) = b.slachtofferAchttien.getD b.gepleegdOp := by
+  refine ⟨by decide, ?_, by decide, ?_⟩ <;> simp [Verjaringsbegin.peildag, hv, Opsomming.bevat, Artikelnr.le]
 
 /-- Een verjaringstermijn van zoveel jaar die begint op de dag na `na`: de laatste dag waarop vervolging nog kan. -/
 def laatsteDag (na : Dag) (jaren : Nat) : Dag := jarenLater na jaren

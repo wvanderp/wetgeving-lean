@@ -1,11 +1,12 @@
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Begrippen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Toezegging
 
 /-!
 # Wetboek van Strafrecht, Boek 1, titel III en IIIa: uitsluiting, verhoging en vermindering van straf (art. 39–44a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -79,7 +80,7 @@ mogelijk. -/
 example : (Strafuitsluiting.ambtelijkGeweld true false).slaagt = false ∧
     (Strafuitsluiting.verdediging ⟨true, true, true, true, true, false⟩).slaagt = true := by decide
 
-/-! ## Art. 43a–44: strafverhoging -/
+/-! ## Art. 43a–44bis: strafverhoging -/
 
 /-- Verhoog alle vrijheidsstraffen met een derde, met de grenzen van art. 10 lid 4 en 18 lid 3. -/
 @[artikel "10" 3, artikel "18" 2]
@@ -119,10 +120,10 @@ theorem art43b_schuldheling :
     soortgelijk (.sr sr!"416") (.sr sr!"420bis") = true ∧ soortgelijk (.sr sr!"416") (.sr sr!"417bis") = false ∧
     soortgelijk (.sr sr!"420bis") (.sr sr!"420quater") = false := by decide
 
-/-- **Tussen art. 43b en de zeden- en vrijheidsdelicten is geen verband.** Verkrachting (242) en gijzeling (282a) staan in geen
+/-- **Tussen art. 43b en de zeden- en vrijheidsdelicten is geen verband.** Verkrachting (243) en gijzeling (282a) staan in geen
 enkele groep; ook twee keer hetzelfde misdrijf is daar alleen soortgelijk als de rechter dat vindt. -/
 theorem art43b_zedenOntbreken :
-    ([sr!"242", sr!"249", sr!"273f", sr!"282", sr!"282a", sr!"285"].all fun a => !soortgelijk (.sr a) (.sr a)) = true := by
+    ([sr!"243", sr!"250", sr!"273f", sr!"282", sr!"282a", sr!"285"].all fun a => !soortgelijk (.sr a) (.sr a)) = true := by
   decide
 
 /-- Art. 43a: recidive. De vroegere veroordeling was tot gevangenisstraf wegens een soortgelijk misdrijf, en is tijdens het
@@ -153,6 +154,27 @@ vier maanden. -/
 example : (art43a_straf (gevangenisOfBoete (jaar 15) .vijfde) true).gevangenisstraf = some (.tijdelijk (jaar 20)) ∧
     (art43a_straf (gevangenisOfBoete (jaar 24) .vijfde) true).gevangenisstraf = some (.tijdelijk (jaar 30)) ∧
     (art43a_straf (hechtenisOfBoete (.maanden 12) .derde) true).hechtenis = some (.dagen (maand 16)) := by decide
+
+/-- Art. 44bis: een strafbaar feit met een discriminatoir oogmerk (art. 90quater lid 2), of met gedragingen erbij die haat of discriminatie
+uitdrukken: tijdelijke gevangenisstraf of hechtenis een derde hoger. Art. 10 lid 3 en 18 lid 2 noemen dit artikel niet; vijfentwintig jaar
+gevangenisstraf en een jaar hechtenis blijven daarom de grens. -/
+@[artikel "44bis"]
+def art44bis_straf (s : Strafbedreiging) (g : Option Discriminatiegrond) (oogmerk gedragingDruktHaatUit : Bool) : Strafbedreiging :=
+  if art90quater_lid2_oogmerk g oogmerk || (g.isSome && gedragingDruktHaatUit) then
+    { s.derdeHoger with hechtenis := s.hechtenis.map fun h => .dagen (min (metDerde h.inDagen) (max h.inDagen (maand (art18_maximumMaanden false)))) }
+  else s
+
+/-- **Discriminatie verhoogt een jaar hechtenis niet, misbruik van ambt wel.** Art. 18 lid 2 is niet aangevuld toen art. 44bis er op 1 juli 2025
+bij kwam. Hetzelfde geldt voor gevangenisstraf boven vijfentwintig jaar (art. 10 lid 3). -/
+theorem art44bis_grens (g : Discriminatiegrond) :
+    (art44bis_straf (hechtenisOfBoete (.maanden 12) .derde) (some g) true false).hechtenis = some (.dagen (maand 12)) ∧
+    (art44_straf (hechtenisOfBoete (.maanden 12) .derde) true true).hechtenis = some (.dagen (maand 16)) := by cases g <;> decide
+
+/-- **Een mishandeling uit homohaat: vier jaar in plaats van drie.** Dan staat er ook lang genoeg op voor voorlopige hechtenis zonder dat art. 67
+Wetboek van Strafvordering het artikel hoeft te noemen. Een motief buiten de vijf gronden, zoals haat tegen daklozen, telt niet. -/
+theorem art44bis_mishandeling :
+    (art44bis_straf (gevangenisOfBoete (jaar 3) .vierde) (some .seksueleGerichtheid) true false).jarenOfMeer 4 = true ∧
+    art44bis_straf (gevangenisOfBoete (jaar 3) .vierde) none true true = gevangenisOfBoete (jaar 3) .vierde := by decide
 
 /-! ## Art. 44a: strafvermindering voor een getuige -/
 

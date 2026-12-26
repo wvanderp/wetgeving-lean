@@ -9,11 +9,11 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Buitengaats
 /-!
 # Wetboek van Strafrecht, Boek 3, titel III tot en met IX: overige overtredingen, en de slotbepaling (art. 443–479)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
-Art. 469, 470a en 476 zijn vervallen, net als art. 471 lid 1 onder 3°; art. 451, 452, 454–457, 473, 477 en 478 staan niet (meer)
-in de tekst.
+Art. 453, 469, 470a en 476 zijn vervallen; art. 451, 452, 454–457, 473, 477 en 478 staan niet (meer) in de tekst. Art. 475 over het
+monsterboekje verviel op 1 juli 2025, tegelijk met de Wet zeevarenden waarnaar het verwees.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -236,19 +236,6 @@ def art450_vervuld (getuigeVanLevensgevaar konHelpenZonderGevaar hulpVerleendOfV
 van de afloop af. -/
 theorem art450_afloop (g k h : Bool) : art450_vervuld g k h false = false := by simp [art450_vervuld]
 
-/-- Art. 430b: kennelijk dronken op de openbare weg. Tot 1 juli 2024 was dit art. 453; de tekst en de straf zijn gelijk. -/
-@[artikel "430b"]
-def art430b : Strafbepaling := strafbaar sr!"430b" 0 (hechtenisOfBoete (.dagen 12) .eerste)
-/-- Art. 430b: de bestanddelen. -/
-@[artikel "430b"]
-def art430b_vervuld (kennelijkDronken opOpenbareWeg : Bool) : Bool := kennelijkDronken && opOpenbareWeg
-
-/-- **Dronken over straat lopen is zwaarder bestraft dan dronken de orde verstoren.** Art. 430b stelt twaalf dagen hechtenis op de
-dronkenschap alleen, art. 426 lid 1 zes dagen als daar ordeverstoring of gevaar bij komt. Pas bij herhaling keert het om, met
-veertien dagen. Of men art. 426 als bijzondere bepaling ziet, bepaalt dus of verstoring de dader voordeel geeft. -/
-theorem dronkenschap_omgekeerd : art430b.hechtenis = 2 * art426_lid1.hechtenis ∧ art430b.straf.geldboete = art426_lid1.straf.geldboete ∧
-    art430b.hechtenis < art426_lid2.hechtenis := by decide
-
 /-- De strafbepalingen van titel IV en V van Boek 3. Titel VI is leeg sinds art. 453 naar art. 430b (titel II) is verplaatst. -/
 def boek3_titelIVtotVI : List Strafbepaling := [art448, art449_lid1, art449_lid2, art450]
 
@@ -395,7 +382,7 @@ def art470 : Strafbepaling := strafbaar sr!"470" 0 (alleenBoete .eerste)
 @[artikel "470"]
 def art470_vervuld (r : Boordrol) (allePapierenAanBoord : Bool) : Bool := r == .schipper && !allePapierenAanBoord
 
-/-- Art. 471 lid 1: dagboeken en register, met het onderdeel. -/
+/-- Art. 471 lid 1: dagboeken, register en nationaliteit van het schip, met het onderdeel. -/
 @[artikel "471" 1]
 def art471_lid1 (onderdeel : Nat) : Strafbepaling := strafbaar sr!"471" 1 (alleenBoete .tweede) onderdeel
 /-- Art. 471 lid 2: herhaling binnen twee jaar. -/
@@ -414,13 +401,25 @@ def art471a_vervuld (r : Boordrol) (m : WetboekVanStrafvordering.MisdrijfAanBoor
 inductive Boekverzuim where
   /-- 1°: de schipper houdt de dagboeken niet naar de regels bij of toont ze niet. -/ | dagboeken
   /-- 2°: hetzelfde voor het register van strafbare feiten; de tekst noemt art. 539u Sv, bedoeld is 539v. -/ | registerStrafbareFeiten
-  /-- 4°: eigenaar, rompbevrachter, boekhouder of schipper weigert belanghebbenden inzage of afschrift. -/ | inzageGeweigerd
+  /-- 3°: reder, rompbevrachter of eigenaar handelt in strijd met art. 19 van de Rijkswet nationaliteit zeeschepen. -/ | strijdArt19Nationaliteit
+  /-- 4°: de kapitein handelt in strijd met art. 20 van die rijkswet. -/ | strijdArt20Nationaliteit
+  /-- 5°: eigenaar, rompbevrachter, boekhouder of schipper weigert belanghebbenden inzage of afschrift. -/ | inzageGeweigerd
   deriving DecidableEq, Repr
 /-- Art. 471: welke bepaling geldt aan boord van een Nederlands vaartuig? -/
 @[artikel "471" 1, artikel "471" 2]
 def Boekverzuim.toepasselijk (nederlands : Bool) (dagenSindsVeroordeling : Option Nat) (v : Boekverzuim) : Option Strafbepaling :=
   (if recidiveBinnen (jaar 2) dagenSindsVeroordeling then art471_lid2
-    else art471_lid1 (match v with | .dagboeken => 1 | .registerStrafbareFeiten => 2 | .inzageGeweigerd => 4)).als nederlands
+    else art471_lid1 (match v with
+      | .dagboeken => 1 | .registerStrafbareFeiten => 2 | .strijdArt19Nationaliteit => 3 | .strijdArt20Nationaliteit => 4
+      | .inzageGeweigerd => 5)).als nederlands
+
+/-- **Pas bij herhaling binnen twee jaar dreigt voor een verzuim aan boord hechtenis**, welk verzuim het ook is. -/
+theorem Boekverzuim.herhaling (v : Boekverzuim) (d : Nat) (h : d < jaar 2) :
+    (Boekverzuim.toepasselijk true none v).map (·.hechtenis) = some 0 ∧
+    (Boekverzuim.toepasselijk true (some d) v).map (·.hechtenis) = some (maand 2) := by
+  constructor
+  · cases v <;> decide
+  · simp [Boekverzuim.toepasselijk, recidiveBinnen, h, Strafbepaling.als]; decide
 
 /-- **Art. 471 wijst naar het verkeerde artikel.** Lid 1 onder 2° noemt "het register van strafbare feiten, bedoeld in artikel 539u" Sv, maar
 art. 539u regelt de melding van misdrijven aan boord; het register staat in art. 539v. Wij lezen 539v. Een verzwegen misdrijf (art. 471a) kost
@@ -447,16 +446,9 @@ artikel 358a of van artikel 785", art. 474 "het tweede lid". Opzettelijk niet he
 schenden drie maanden hechtenis. -/
 theorem hulpplicht_verhouding : art414.gevangenis = 12 * art474.hechtenis := by decide
 
-/-- Art. 475: plichten uit art. 38a van de Wet zeevarenden schenden. -/
-@[artikel "475"]
-def art475 : Strafbepaling := strafbaar sr!"475" 0 (alleenBoete .tweede)
-/-- Art. 475: de bestanddelen. -/
-@[artikel "475"]
-def art475_vervuld (plichtArt38a nagekomen : Bool) : Bool := plichtArt38a && !nagekomen
-
 /-- De strafbepalingen van titel IX van Boek 3. -/
 def boek3_titelIX : List Strafbepaling :=
-  [art470, art471_lid1 1, art471_lid1 2, art471_lid1 4, art471_lid2, art471a, art472, art474, art475]
+  [art470] ++ [1, 2, 3, 4, 5].map art471_lid1 ++ [art471_lid2, art471a, art472, art474]
 
 /-! ## Algemene slotbepaling -/
 

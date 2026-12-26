@@ -1,12 +1,14 @@
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Drank
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
 
 /-!
 # Wetboek van Strafrecht, Boek 2, titel V: openbare orde (art. 131–152)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
-Art. 147 en 147a zijn vervallen, evenals titel VI (tweegevecht).
+Art. 147 en 147a zijn vervallen, evenals titel VI (tweegevecht). Art. 139h verhuisde op 1 juli 2024 naar art. 254ba (`Zeden.lean`); art. 240 en
+240a kwamen toen hierheen als art. 151d en 151e, en art. 252 als art. 151f (`Drank.lean`).
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -52,7 +54,7 @@ def art131_toepasselijk (openbaar mondelingOfGeschriftOfAfbeelding : Bool) (doel
 
 /-- Art. 132 lid 1: opruiende geschriften of afbeeldingen verspreiden. -/
 @[artikel "132" 1]
-def art132_lid1 : Strafbepaling := strafbaar sr!"132" 1 (gevangenisOfBoete (jaar 3) .vierde)
+def art132_lid1 : Strafbepaling := strafbaar sr!"132" 1 (gevangenisOfBoete (jaar 3) .vijfde)
 
 /-- Art. 132 lid 2: opruiende geschriften ten gehore brengen: dezelfde straf. -/
 @[artikel "132" 2]
@@ -139,12 +141,12 @@ inductive Aangiftemisdrijf where
   | militairVerraad
   deriving DecidableEq, Repr
 
-/-- Art. 136 lid 1: art. 92–110, moord (289), mensenroof (278), verkrachting (242), heel titel VII, terroristische misdrijven,
+/-- Art. 136 lid 1: art. 92–110, moord (289), mensenroof (278), opzetverkrachting (243), heel titel VII, terroristische misdrijven,
 desertie in oorlogstijd en militair verraad. -/
 @[artikel "136" 1]
 def Aangiftemisdrijf.genoemd : Aangiftemisdrijf → Bool
   | .bepaling p o =>
-    srs!"92 t/m 110, 242, 278, 289".bevat p.artikel || TitelBoek2.VII.artikelen.bevat p.artikel ||
+    srs!"92 t/m 110, 243, 278, 289".bevat p.artikel || TitelBoek2.VII.artikelen.bevat p.artikel ||
       terroristischMisdrijf p o
   | _ => true
 
@@ -172,10 +174,11 @@ def art136_toepasselijk (m : Aangiftemisdrijf) (alGepleegd : Bool) (v : Verzwijg
     art136_lid2.als (m.genoemd && v.levensgevaarOntstaan && v.nogTeVoorkomen && v.opzettelijkNietTijdigGemeld)
   else art136_lid1.als (m.genoemd && v.nogTeVoorkomen && v.opzettelijkNietTijdigGemeld && v.gevolgd)
 
-/-- **Doodslag hoef je niet te melden, een aanranding van de Koning wel.** Art. 136 noemt moord maar niet doodslag, en geen
-enkel zedenmisdrijf behalve verkrachting: ook niet dat tegen een kind onder twaalf (art. 244). -/
+/-- **Doodslag hoef je niet te melden, een aanranding van de Koning wel.** Art. 136 noemt moord maar niet doodslag, en van de seksuele misdrijven
+alleen opzetverkrachting (243), niet de verkrachting van een kind (246, 248 en 250). Pas als ook vaststaat dat de dader weet dat de wil
+ontbreekt, is er een plicht. De aangifteplicht na het feit (art. 160 Wetboek van Strafvordering) noemt die artikelen wel. -/
 theorem art136_gaten :
-    [sr!"287", sr!"244", sr!"282a", sr!"302"].all (fun a => !(Aangiftemisdrijf.bepaling { artikel := a }).genoemd) = true ∧
+    [sr!"287", sr!"246", sr!"248", sr!"250", sr!"282a", sr!"302"].all (fun a => !(Aangiftemisdrijf.bepaling { artikel := a }).genoemd) = true ∧
     (Aangiftemisdrijf.bepaling art109.plaats).genoemd = true := by decide
 
 /-- Voor wie iemand vervolging zou riskeren door te melden (art. 137). -/
@@ -202,20 +205,12 @@ def Verwant.vrijgesteld : Verwant → Bool
 
 /-! ## Art. 137c–137h: groepsbelediging en discriminatie -/
 
-/-- De gronden van discriminatie. -/
-@[artikel "137c", artikel "137d", artikel "137e", artikel "137f", artikel "137g"]
-inductive Discriminatiegrond where
-  | ras | godsdienstOfLevensovertuiging | geslacht | seksueleGerichtheid
-  /-- Lichamelijke, psychische of verstandelijke handicap. -/
-  | handicap
-  deriving DecidableEq, Repr
-
 /-- De gronden bij belediging (art. 137c en het eerste deel van 137e lid 1 onder 1°): geslacht ontbreekt. -/
 @[artikel "137c" 1, artikel "137e" 1]
 def Discriminatiegrond.bijBelediging (g : Discriminatiegrond) : Bool := g != .geslacht
 
 /-- Pleegt iemand het feit beroepsmatig, uit gewoonte of met anderen? -/
-@[artikel "137c" 2, artikel "137d" 2, artikel "137e" 2]
+@[artikel "137c" 3, artikel "137d" 2, artikel "137e" 2]
 structure Verzwarend where
   beroep : Bool := false
   gewoonte : Bool := false
@@ -223,8 +218,8 @@ structure Verzwarend where
   personen : Nat := 1
   deriving DecidableEq, Repr
 
-/-- Lid 2 van art. 137c, 137d en 137e. -/
-@[artikel "137c" 2, artikel "137d" 2, artikel "137e" 2]
+/-- Lid 3 van art. 137c en lid 2 van art. 137d en 137e. -/
+@[artikel "137c" 3, artikel "137d" 2, artikel "137e" 2]
 def Verzwarend.geldt (v : Verzwarend) : Bool := v.beroep || v.gewoonte || decide (2 ≤ v.personen)
 
 /-- Lid 2 van art. 137g: beroep staat er niet bij, want lid 1 eist al een ambt, beroep of bedrijf. -/
@@ -234,15 +229,48 @@ def Verzwarend.geldt137g (v : Verzwarend) : Bool := v.gewoonte || decide (2 ≤ 
 /-- Art. 137c lid 1: groepsbelediging. -/
 @[artikel "137c" 1]
 def art137c_lid1 : Strafbepaling := strafbaar sr!"137c" 1 (gevangenisOfBoete (jaar 1) .derde)
-/-- Art. 137c lid 2: beroep, gewoonte of vereniging. -/
+/-- Art. 137c lid 2: dezelfde straf bij het vergoelijken of ontkennen van internationale misdrijven. -/
 @[artikel "137c" 2]
-def art137c_lid2 : Strafbepaling := strafbaar sr!"137c" 2 (gevangenisOfBoete (jaar 2) .vierde)
+def art137c_lid2 : Strafbepaling := strafbaar sr!"137c" 2 art137c_lid1.straf
+/-- Art. 137c lid 3: beroep, gewoonte of vereniging. -/
+@[artikel "137c" 3]
+def art137c_lid3 : Strafbepaling := strafbaar sr!"137c" 3 (gevangenisOfBoete (jaar 2) .vierde)
 
-/-- Art. 137c: welk lid geldt? -/
+/-- Waarmee iemand een groep beledigt (art. 137c lid 1 en 2). -/
 @[artikel "137c" 1, artikel "137c" 2]
-def art137c_toepasselijk (openbaar opzettelijkBeledigendOverGroep : Bool) (g : Discriminatiegrond) (v : Verzwarend) :
-    Option Strafbepaling :=
-  (if v.geldt then art137c_lid2 else art137c_lid1).als (openbaar && opzettelijkBeledigendOverGroep && g.bijBelediging)
+inductive Beledigingswijze where
+  | gewoon
+  /-- Lid 2 onder a: genocide, misdrijven tegen de menselijkheid, oorlogsmisdrijven en andere genoemde feiten vergoelijken. -/
+  | vergoelijken
+  /-- Onder b: zulke feiten ontkennen of verregaand bagatelliseren; `vastgesteld`: onherroepelijk, door een internationaal gerecht of de Nederlandse
+  rechter. -/
+  | ontkennen (vastgesteld : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 137c lid 2: valt de wijze onder dit lid? -/
+@[artikel "137c" 2]
+def Beledigingswijze.onderLid2 : Beledigingswijze → Bool
+  | .gewoon => false
+  | .vergoelijken => true
+  | .ontkennen v => v
+
+/-- Art. 137c: welk lid geldt? Ook lid 2 vraagt een opzettelijk beledigende uitlating over een groep. -/
+@[artikel "137c" 1, artikel "137c" 2, artikel "137c" 3]
+def art137c_toepasselijk (openbaar opzettelijkBeledigendOverGroep : Bool) (g : Discriminatiegrond) (v : Verzwarend)
+    (wijze : Beledigingswijze := .gewoon) : Option Strafbepaling :=
+  (if v.geldt then art137c_lid3 else if wijze.onderLid2 then art137c_lid2 else art137c_lid1).als
+    (openbaar && opzettelijkBeledigendOverGroep && g.bijBelediging)
+
+/-- **Het verbod om de Holocaust te ontkennen voegt aan de straf niets toe.** Lid 2 geldt sinds 1 juli 2025, maar eist zelf een opzettelijk
+beledigende uitlating over een groep op dezelfde gronden. Dan is lid 1 ook vervuld, met dezelfde straf. Ontkenning zonder zo'n uitlating blijft
+straffeloos, en een ontkende misdaad waarover nog geen rechter besliste valt terug op lid 1. -/
+theorem art137c_lid2_zonderEigenStraf (o b : Bool) (g : Discriminatiegrond) (v : Verzwarend) (w : Beledigingswijze) :
+    (art137c_toepasselijk o b g v w).map (·.straf) = (art137c_toepasselijk o b g v).map (·.straf) := by
+  unfold art137c_toepasselijk Strafbepaling.als
+  cases w with
+  | gewoon => rfl
+  | vergoelijken => cases o <;> cases b <;> cases g <;> cases v.geldt <;> rfl
+  | ontkennen s => cases s <;> cases o <;> cases b <;> cases g <;> cases v.geldt <;> rfl
 
 /-- Art. 137d lid 1: aanzetten tot haat, discriminatie of geweld. -/
 @[artikel "137d" 1]
@@ -465,7 +493,7 @@ structure Computervredebreuk where
 def Computervredebreuk.binnengedrongen (c : Computervredebreuk) : Bool :=
   c.beveiligingDoorbroken || c.technischeIngreep || c.valseSignalenOfSleutel || c.valseHoedanigheid || c.andersBinnengedrongen
 
-/-- Art. 138ab: welk lid geldt? -/
+/-- Art. 138ab lid 1 tot en met 3: welk lid geldt? Lid 4 (buitenlandse mogendheid) staat in `Strafbepaling.voorMogendheid`. -/
 @[artikel "138ab" 1, artikel "138ab" 2, artikel "138ab" 3]
 def Computervredebreuk.toepasselijk (c : Computervredebreuk) : Option Strafbepaling :=
   (if c.gegevensOvergenomen then art138ab_lid2
@@ -491,9 +519,11 @@ structure Bestokingsfeiten where
   oogmerkBevoordeling : Bool := false
   ernstigeSchade : Bool := false
   vitaleInfrastructuur : Bool := false
-  /-- Lid 4: oogmerk een terroristisch misdrijf voor te bereiden of gemakkelijk te maken. -/
+  /-- Lid 4: gepleegd ten behoeve van een buitenlandse mogendheid. -/
+  voorMogendheid : Bool := false
+  /-- Lid 5: oogmerk een terroristisch misdrijf voor te bereiden of gemakkelijk te maken. -/
   oogmerkVoorbereiden : Bool := false
-  /-- Lid 5: zelf begaan met een terroristisch oogmerk. -/
+  /-- Lid 6: zelf begaan met een terroristisch oogmerk. -/
   oogmerk : Oogmerk := {}
   deriving DecidableEq, Repr
 
@@ -504,21 +534,21 @@ def Bestokingsfeiten.basis (f : Bestokingsfeiten) : Strafbepaling :=
   else if f.aanzienlijkAantalGetroffenWerken || f.oogmerkBevoordeling then art138b_lid2
   else art138b_lid1
 
-/-- Art. 138b: welke straf geldt? Lid 5 gaat voor lid 4 als beide passen. -/
-@[artikel "138b" 4, artikel "138b" 5]
+/-- Art. 138b: welke straf geldt? Lid 6 gaat voor lid 5, en dat voor lid 4, als er meer passen. -/
+@[artikel "138b" 4, artikel "138b" 5, artikel "138b" 6]
 def Bestokingsfeiten.toepasselijk (f : Bestokingsfeiten) : Option Strafbepaling :=
-  (if f.oogmerk.terroristisch then strafbaar sr!"138b" 5 f.basis.straf.helftHoger
-    else if f.oogmerkVoorbereiden then strafbaar sr!"138b" 4 f.basis.straf.terroristischVoorbereidend
-    else f.basis).als f.opzettelijkEnWederrechtelijkBelemmerd
+  (if f.oogmerk.terroristisch then strafbaar sr!"138b" 6 f.basis.straf.helftHoger
+    else if f.oogmerkVoorbereiden then strafbaar sr!"138b" 5 f.basis.straf.terroristischVoorbereidend
+    else f.basis.voorMogendheid f.voorMogendheid).als f.opzettelijkEnWederrechtelijkBelemmerd
 
-/-- **Een terroristische aanval op vitale computers is lichter bedreigd dan hulp daarbij.** Art. 138b lid 5 komt tot zeven
+/-- **Een terroristische aanval op vitale computers is lichter bedreigd dan hulp daarbij.** Art. 138b lid 6 komt tot zeven
 en een half jaar; voorbereidingshulp in de zin van art. 134a tot acht. Voorbereiding van art. 138b zelf is naar de
 algemene regel van art. 46 niet strafbaar. -/
 theorem art138b_lichterDanHulp (f : Bestokingsfeiten) :
     (f.toepasselijk.map (·.gevangenis)).getD 0 ≤ jaar 7 + maand 6 ∧ jaar 7 + maand 6 < art134a.gevangenis := by
   constructor
   · unfold Bestokingsfeiten.toepasselijk Strafbepaling.als Bestokingsfeiten.basis
-    repeat' split
+    cases f.voorMogendheid <;> repeat' split
     all_goals decide
   · decide
 
@@ -532,14 +562,25 @@ def art138c_lid2 : Strafbepaling := strafbaar sr!"138c" 2 (gevangenisOfBoete (ja
 @[artikel "138c" 3]
 def art138c_lid3 : Strafbepaling := strafbaar sr!"138c" 3 (gevangenisOfBoete (jaar 3) .vierde)
 
-/-- Art. 138c: welk lid geldt? -/
+/-- **Een terroristische aanval op vitale computers is zelf geen terroristisch misdrijf meer**, zo volgt uit de plaats die art. 138b er nu aan
+geeft (lid 6) en de tekst van art. 83, die lid 5 noemt. Een aanval voor een vreemde staat telt juist wel, als voorbereidend misdrijf. -/
+theorem art138b_nietInArt83 (o : Oogmerk) (h : o.terroristisch = true) :
+    let f : Bestokingsfeiten := { opzettelijkEnWederrechtelijkBelemmerd := true, vitaleInfrastructuur := true }
+    (({ f with oogmerk := o } : Bestokingsfeiten).toepasselijk.map fun b => b.plaats.terroristischOfVoorbereidend o) = some false ∧
+    (({ f with voorMogendheid := true } : Bestokingsfeiten).toepasselijk.map fun b => b.plaats.terroristischOfVoorbereidend {}) = some true := by
+  constructor
+  · simp only [Bestokingsfeiten.toepasselijk, h, ite_true, Strafbepaling.als, Option.map_some, strafbaar, Wetsplaats.terroristischOfVoorbereidend,
+      (art83_138bVerschoven o).1, (art83_138bVerschoven o).2.1, Bool.or_false]
+  · decide
+
+/-- Art. 138c lid 1 tot en met 3: welk lid geldt? Lid 4 staat in `Strafbepaling.voorMogendheid`. -/
 @[artikel "138c" 1, artikel "138c" 2, artikel "138c" 3]
 def art138c_toepasselijk (opzettelijkEnWederrechtelijk nietOpenbaarOpgeslagen overnemenOfDoorgeven betaalinstrument
     oogmerkBevoordeling : Bool) : Option Strafbepaling :=
   (if oogmerkBevoordeling then art138c_lid3 else if betaalinstrument then art138c_lid2 else art138c_lid1).als
     (opzettelijkEnWederrechtelijk && nietOpenbaarOpgeslagen && overnemenOfDoorgeven)
 
-/-! ## Art. 139a–139h: afluisteren, opnemen en beelden -/
+/-! ## Art. 139a–139g: afluisteren, opnemen en beelden -/
 
 /-- De rol van wie een gesprek afluistert of opneemt. -/
 @[artikel "139a", artikel "139b"]
@@ -682,33 +723,6 @@ def art139g_vervuld (doorMisdrijfVerkregen verworvenOfVoorhanden wistBijVerkrijg
 theorem art139g_laterOntdekt : art139g_vervuld true true false false true false = false ∧
     art139g_vervuld true true false true true false = true := by decide
 
-/-- Art. 139h lid 1: een afbeelding van seksuele aard maken, of zo'n afbeelding bezitten. -/
-@[artikel "139h" 1]
-def art139h_lid1 : Strafbepaling := strafbaar sr!"139h" 1 (gevangenisOfBoete (jaar 1) .vierde)
-/-- Art. 139h lid 2: zo'n afbeelding openbaar maken. -/
-@[artikel "139h" 2]
-def art139h_lid2 : Strafbepaling := strafbaar sr!"139h" 2 (gevangenisOfBoete (jaar 2) .vierde)
-
-/-- De feiten van art. 139h. -/
-@[artikel "139h"]
-structure Beeldmisbruik where
-  /-- Lid 1 onder a. -/
-  opzettelijkEnWederrechtelijkGemaakt : Bool := false
-  /-- De afbeelding komt voort uit een feit van lid 1 onder a, en dat weet hij of moet hij redelijkerwijs vermoeden. -/
-  kentStrafbareHerkomst : Bool := false
-  /-- Lid 1 onder b. -/
-  inBezit : Bool := false
-  openbaarGemaakt : Bool := false
-  /-- Lid 2 onder b: hij weet dat openbaarmaking nadelig voor de persoon kan zijn. -/
-  weetNadeel : Bool := false
-  deriving DecidableEq, Repr
-
-/-- Art. 139h: welk lid geldt? -/
-@[artikel "139h" 1, artikel "139h" 2]
-def Beeldmisbruik.toepasselijk (f : Beeldmisbruik) : Option Strafbepaling :=
-  if f.openbaarGemaakt && (f.kentStrafbareHerkomst || f.weetNadeel) then some art139h_lid2
-  else art139h_lid1.als (f.opzettelijkEnWederrechtelijkGemaakt || (f.inBezit && f.kentStrafbareHerkomst))
-
 /-! ## Art. 140–141a: organisaties en openlijk geweld -/
 
 /-- Art. 140 lid 1: deelnemen aan een organisatie die misdrijven beoogt. -/
@@ -723,9 +737,12 @@ def art140_lid3 : Strafbepaling := strafbaar sr!"140" 3 (gevangenisOfBoete (jaar
 /-- Art. 140a lid 1: deelnemen aan een terroristische organisatie. -/
 @[artikel "140a" 1]
 def art140a_lid1 : Strafbepaling := strafbaar sr!"140a" 1 (gevangenisOfBoete (jaar 15) .vijfde)
-/-- Art. 140a lid 2: oprichters, leiders en bestuurders daarvan. -/
+/-- Art. 140a lid 2: het oogmerk is gericht op terroristische misdrijven waarop levenslang staat. -/
 @[artikel "140a" 2]
-def art140a_lid2 : Strafbepaling := strafbaar sr!"140a" 2 levenslangOfBoete
+def art140a_lid2 : Strafbepaling := strafbaar sr!"140a" 2 (gevangenisOfBoete (jaar 20) .vijfde)
+/-- Art. 140a lid 3: oprichters, leiders en bestuurders. -/
+@[artikel "140a" 3]
+def art140a_lid3 : Strafbepaling := strafbaar sr!"140a" 3 levenslangOfBoete
 
 /-- Wat iemand voor een organisatie doet. -/
 @[artikel "140" 4, artikel "140" 5]
@@ -738,7 +755,7 @@ inductive Organisatierol where
   deriving DecidableEq, Repr
 
 /-- Art. 140 lid 5: steun en werving zijn deelneming. -/
-@[artikel "140" 5, artikel "140a" 3]
+@[artikel "140" 5, artikel "140a" 4]
 def Organisatierol.deelneming : Organisatierol → Bool
   | .geen => false
   | _ => true
@@ -757,9 +774,18 @@ def art140_lid2_toepasselijk (voortgezet onherroepelijkVerboden vanRechtswegeVer
     (voortgezet && (onherroepelijkVerboden || vanRechtswegeVerboden || verklaringArt122Boek10))
 
 /-- Art. 140a: het oogmerk is gericht op terroristische misdrijven. -/
-@[artikel "140a" 1, artikel "140a" 2, artikel "140a" 3]
-def art140a_toepasselijk (r : Organisatierol) (beoogt : Wetsplaats) (o : Oogmerk) : Option Strafbepaling :=
-  (if r == .oprichterLeiderOfBestuurder then art140a_lid2 else art140a_lid1).als (r.deelneming && terroristischMisdrijf beoogt o)
+@[artikel "140a" 1, artikel "140a" 2, artikel "140a" 3, artikel "140a" 4]
+def art140a_toepasselijk (r : Organisatierol) (beoogt : Strafbepaling) (o : Oogmerk) : Option Strafbepaling :=
+  (if r == .oprichterLeiderOfBestuurder then art140a_lid3 else if beoogt.straf.levenslang then art140a_lid2 else art140a_lid1).als
+    (r.deelneming && terroristischMisdrijf beoogt.plaats o)
+
+/-- **Wie geld geeft aan een groep die een staatsgreep wil plegen, kan twintig jaar krijgen**, vijf meer dan bij een groep die alleen zulke
+plannen voorbereidt. Geldelijke steun is deelneming (lid 4). -/
+theorem art140a_financier (o : Oogmerk) (h : o.terroristisch = true) :
+    art140a_toepasselijk .steunOfWerving art92 o = some art140a_lid2 ∧ art140a_toepasselijk .steunOfWerving art96_lid1 o = some art140a_lid1 ∧
+    art140a_lid2.gevangenis = art140a_lid1.gevangenis + jaar 5 := by
+  simp only [art140a_toepasselijk, terroristischMisdrijf, h, Bool.and_true]
+  refine ⟨by decide, by decide, by decide⟩
 
 /-- **De financier van een moordorganisatie krijgt nooit meer dan de deelnemer.** Alleen de leider stijgt, tot dertien jaar
 en vier maanden. -/
@@ -968,24 +994,64 @@ zo'n rechtspersoon verwijst. Bemiddeling voor een draagmoeder blijft onder art. 
 def art151c_vervuld (beroepOfBedrijf opzettelijkBemiddeld raadOfAangewezen verwijzing : Bool) : Bool :=
   beroepOfBedrijf && opzettelijkBemiddeld && !raadOfAangewezen && !verwijzing
 
-/-! ## Art. 152: bijkomende straf -/
+/-! ## Art. 151d en 151e: beelden en voorwerpen opdringen -/
 
-/-- Art. 152: ontzetting van het kiesrecht bij art. 138b lid 5 en 140a. -/
-@[artikel "152"]
-def art152_bijkomend (p : Wetsplaats) : Bijkomend :=
-  if (p.artikel == sr!"138b" && p.lid == 5) || p.artikel == sr!"140a" then { rechten := [.kiesrecht] } else {}
+/-- Art. 151d: een voor de eerbaarheid aanstotelijk beeld of voorwerp openlijk tonen of ongevraagd toezenden. -/
+@[artikel "151d"]
+def art151d : Strafbepaling := strafbaar sr!"151d" 0 (gevangenisOfBoete (maand 2) .derde)
+/-- Art. 151d: de bestanddelen; `voorwerp`: het gaat niet om een beeld. -/
+@[artikel "151d"]
+def art151d_vervuld (w : Weergave) (voorwerp aanstotelijk weetOfErnstigVermoeden openlijkAanOpenbareWeg ongevraagdToegezonden : Bool) : Bool :=
+  (w.visueel || voorwerp) && aanstotelijk && weetOfErnstigVermoeden && (openlijkAanOpenbareWeg || ongevraagdToegezonden)
+
+/-- **Een ongevraagde piemelfoto is strafbaar, een ongevraagde schunnige tekst niet.** Alleen beelden en voorwerpen tellen. -/
+theorem art151d_dickpic : art151d_vervuld .beeld false true true false true = true ∧
+    art151d_vervuld .geenBeeld false true true false true = false := by decide
+
+/-- Art. 151e: een schadelijk beeld of voorwerp aan iemand onder de zestien verstrekken, aanbieden of vertonen. -/
+@[artikel "151e"]
+def art151e : Strafbepaling := strafbaar sr!"151e" 0 (gevangenisOfBoete (jaar 1) .vierde)
+/-- Art. 151e: de bestanddelen. De dader hoeft de leeftijd niet te kennen; het oude art. 240a eiste dat hij haar kende of moest vermoeden. -/
+@[artikel "151e"]
+def art151e_vervuld (w : Weergave) (voorwerp schadelijkOnder16 verstrektOfVertoond : Bool) (leeftijd : Nat) : Bool :=
+  (w.visueel || voorwerp) && schadelijkOnder16 && verstrektOfVertoond && decide (leeftijd < 16)
+
+/-- **Porno tonen aan een vijftienjarige is strafbaar, hoe oud hij er ook uitziet; aan een zestienjarige niet**, zolang die er zelf om vroeg
+(art. 151d). -/
+theorem art151e_leeftijd (l : Nat) : art151e_vervuld .beeld false true true l = decide (l < 16) := by
+  simp [art151e_vervuld, Weergave.visueel]
+
+/-! ## Art. 152: bijkomende straffen -/
+
+/-- Art. 152: ontzetting van het kiesrecht bij art. 138b lid 5 en 140a (lid 1), en van ambten, gewapende macht, raadsman en beroep bij art. 140
+(lid 2). -/
+@[artikel "152" 1, artikel "152" 2]
+def art152_bijkomend (p : Wetsplaats) (inBeroepBegaan : Bool) : Bijkomend :=
+  if (p.artikel == sr!"138b" && p.lid == 5) || p.artikel == sr!"140a" then { rechten := [.kiesrecht] }
+  else if p.artikel == sr!"140" then { rechten := rechten1_2_4, beroep := inBeroepBegaan }
+  else {}
+
+/-- **Een lid van een drugsbende kan ambtenaar af zijn, een lid van een terreurgroep niet.** Voor art. 140a noemt art. 152 alleen het kiesrecht,
+voor art. 140 sinds 1 januari 2026 alles behalve dat. En wie met een terroristisch doel computers platlegt (art. 138b lid 6) verliest niets, want
+de verwijzing naar lid 5 is niet meegeschoven. -/
+theorem art152_ongelijk (b : Bool) :
+    (art152_bijkomend art140_lid1.plaats b).rechten.contains .ambten = true ∧
+    (art152_bijkomend art140a_lid1.plaats b).rechten.contains .ambten = false ∧
+    (art152_bijkomend art140_lid1.plaats b).rechten.contains .kiesrecht = false ∧
+    art152_bijkomend { artikel := sr!"138b", lid := 6 } b = {} := by cases b <;> decide
 
 vereist BurgerlijkWetboek art "10:122" lid 1 voor art140_lid2_toepasselijk omdat "lid 2: de verklaring over een buitenlandse organisatie"
 
 /-- De strafbepalingen van titel V. -/
 def titelV : List Strafbepaling :=
   [art131_lid1, art131_lid2, art132_lid1, art132_lid2, art132_lid3, art133, art134_lid1, art134_lid2, art134a, art135,
-   art136_lid1, art136_lid2, art137c_lid1, art137c_lid2, art137d_lid1, art137d_lid2, art137e_lid1, art137e_lid2, art137f,
+   art136_lid1, art136_lid2, art137c_lid1, art137c_lid2, art137c_lid3, art137d_lid1, art137d_lid2, art137e_lid1, art137e_lid2, art137f,
    art137g_lid1, art137g_lid2, art138_lid1, art138_lid3, art138a_lid1, art138a_lid2, art138aa_lid1, art138aa_lid2,
    art138ab_lid1, art138ab_lid2, art138ab_lid3, art138b_lid1, art138b_lid2, art138b_lid3, art138c_lid1, art138c_lid2,
    art138c_lid3, art139_lid1, art139_lid3, art139a, art139b, art139c, art139d_lid1, art139d_lid2, art139d_lid3, art139e,
-   art139f, art139g, art139h_lid1, art139h_lid2, art140_lid1, art140_lid2, art140_lid3, art140a_lid1, art140a_lid2,
+   art139f, art139g, art140_lid1, art140_lid2, art140_lid3, art140a_lid1, art140a_lid2, art140a_lid3,
    art141_lid1, art141_lid2_onder1, art141_lid2_onder2, art141_lid2_onder3, art141a, art142_lid1, art142_lid2, art142a_lid1,
-   art142a_lid2, art143, art144, art145, art146, art148, art149, art150, art151, art151a, art151b_lid1, art151b_lid2, art151c]
+   art142a_lid2, art143, art144, art145, art146, art148, art149, art150, art151, art151a, art151b_lid1, art151b_lid2, art151c,
+   art151d, art151e, art151f_lid1, art151f_lid2, art151f_lid3]
 
 end Wetgeving.WetboekVanStrafrecht

@@ -7,8 +7,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.Gedragsaanwijzing
 /-!
 # Wetboek van Strafrecht, Boek 2, titel VIII en IX: openbaar gezag en meineed (art. 177–207b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 177a is vervallen. Wie ambtenaar of rechter is, staat in art. 84 (`Functionaris`).
 -/
@@ -57,7 +57,8 @@ inductive Omkoopdoel where
   | veroordeling
   deriving DecidableEq, Repr
 
-/-- Art. 177–178a: welke bepaling geldt voor wie een gift of belofte doet, of een dienst verleent of aanbiedt? -/
+/-- Art. 177–178a: welke bepaling geldt voor wie een gift of belofte doet, of een dienst verleent of aanbiedt? Lid 5 van
+beide artikelen (ten behoeve van een buitenlandse mogendheid) staat in `Strafbepaling.voorMogendheid`. -/
 @[artikel "177" 1, artikel "177" 2, artikel "178" 1, artikel "178" 2, artikel "178a" 1, artikel "178a" 2, artikel "178a" 3]
 def omkoping_toepasselijk (giftBelofteOfDienst : Bool) (aan : Omgekochte) (doel : Omkoopdoel) : Option Strafbepaling :=
   if giftBelofteOfDienst then match aan, doel with
@@ -77,11 +78,20 @@ theorem omkoping_tijdstip : omkoping_toepasselijk true (.aankomend true) .beloni
 @[artikel "177" 3, artikel "177" 4, artikel "178" 3, artikel "178" 4]
 def omkoping_bijkomend (inBeroepBegaan : Bool) : Bijkomend := { rechten := rechten1_2_4, beroep := inBeroepBegaan }
 
+/-- **Een ambtenaar omkopen voor een vreemde staat verjaart pas na twintig jaar.** Met een derde erbij komt het maximum van zes op acht jaar, en
+dan is ook voorbereiding strafbaar. -/
+theorem omkoping_mogendheid :
+    let b := art177_lid1.voorMogendheid true
+    b.gevangenis = jaar 8 ∧ b.verjaring = some 20 ∧ art177_lid1.verjaring = some 12 ∧ b.voorbereidingStrafbaar = true := by decide
+
 /-! ## Art. 179–183: dwang en wederspannigheid -/
 
-/-- Art. 179: een ambtenaar dwingen. -/
-@[artikel "179"]
-def art179 : Strafbepaling := strafbaar sr!"179" 0 (gevangenisOfBoete (jaar 4) .vierde)
+/-- Art. 179 lid 1: een ambtenaar dwingen. -/
+@[artikel "179" 1]
+def art179 : Strafbepaling := strafbaar sr!"179" 1 (gevangenisOfBoete (jaar 4) .vierde)
+/-- Art. 179 lid 2: ontzetting van rechten en van het beroep waarin het misdrijf is begaan. -/
+@[artikel "179" 2]
+def art179_bijkomend (inBeroepBegaan : Bool) : Bijkomend := { rechten := rechten1_2_4, beroep := inBeroepBegaan }
 /-- Art. 180: wederspannigheid. -/
 @[artikel "180"]
 def art180 : Strafbepaling := strafbaar sr!"180" 0 (gevangenisOfBoete (jaar 1) .derde)
@@ -178,6 +188,9 @@ theorem wederspannigheid_sprong :
     d.toepasselijk.map (·.gevangenis) = some (4 * jaar 1) ∧ w.toepasselijk.map (·.gevangenis) = some (jaar 1) ∧
     ({ w with personen := 2 } : Verzet).toepasselijk = ({ d with personen := 2 } : Verzet).toepasselijk ∧
     ({ w with personen := 2 } : Verzet).toepasselijk.map (·.gevangenis) = some (6 * jaar 1) := by decide
+
+/-- **Wie een ambtenaar dwingt, kan dezelfde rechten verliezen als wie hem omkoopt.** Dat geldt sinds 1 januari 2026. -/
+theorem art179_alsOmkoping (b : Bool) : art179_bijkomend b = omkoping_bijkomend b := rfl
 
 /-! ## Art. 184–187: bevelen, samenscholing en bekendmakingen -/
 
@@ -319,6 +332,26 @@ def art189_toepasselijk (b : Begunstiging) (misdrijf : Wetsplaats) (o : Oogmerk)
 theorem art189_graad (b : Begunstiging) (m : Wetsplaats) (o : Oogmerk) (h : b.vervuld = true) :
     art189_toepasselijk b m o (.zijlijn 2) = none ∧ (art189_toepasselijk b m o (.zijlijn 4)).isSome = true := by
   simp [art189_toepasselijk, Strafbepaling.als, h, Verwant.magBegunstigen, Verwant.vrijgesteld]
+
+/-- Art. 189a lid 1: een vervoermiddel van een verborgen ruimte voorzien. -/
+@[artikel "189a" 1]
+def art189a_lid1 : Strafbepaling := strafbaar sr!"189a" 1 (gevangenisOfBoete (jaar 2) .derde)
+/-- Art. 189a lid 2: zo'n vervoermiddel voorhanden hebben. -/
+@[artikel "189a" 2]
+def art189a_lid2 : Strafbepaling := strafbaar sr!"189a" 2 art189a_lid1.straf
+/-- Art. 189a lid 3: van het inbouwen een beroep of gewoonte maken. -/
+@[artikel "189a" 3]
+def art189a_lid3 : Strafbepaling := strafbaar sr!"189a" 3 (gevangenisOfBoete (jaar 4) .vierde)
+/-- Art. 189a: welk lid geldt? `kennelijkBestemd`: de ruimte is kennelijk bestemd om de opsporing van strafbare feiten te beletten of te
+bemoeilijken. Er hoeft niets in te liggen. -/
+@[artikel "189a" 1, artikel "189a" 2, artikel "189a" 3]
+def art189a_toepasselijk (kennelijkBestemd opzettelijkIngebouwd voorhandenMetWetenschap beroepOfGewoonte : Bool) : Option Strafbepaling :=
+  (if beroepOfGewoonte then art189a_lid3 else art189a_lid1).als (kennelijkBestemd && opzettelijkIngebouwd) <|>
+    art189a_lid2.als (kennelijkBestemd && voorhandenMetWetenschap)
+
+/-- **De koerier met een lege geheime bergplaats is strafbaar; alleen de bouwer krijgt meer als hij er zijn beroep van maakt.** -/
+theorem art189a_koerier : art189a_toepasselijk true false true true = some art189a_lid2 ∧
+    art189a_toepasselijk true true false true = some art189a_lid3 ∧ art189a_toepasselijk true false false true = none := by decide
 
 /-- Art. 190: een gerechtelijke lijkschouwing verhinderen. -/
 @[artikel "190"]
@@ -481,11 +514,15 @@ def art196_vervuld (opzet tekensOfAmbtsdaad bekleedtAmbt geschorst : Bool) : Boo
 
 /-- Art. 197: verblijf van een ongewenst verklaarde vreemdeling. -/
 @[artikel "197"]
-def art197 : Strafbepaling := strafbaar sr!"197" 0 (gevangenisOfBoete (maand 6) .derde)
+def art197 : Strafbepaling := strafbaar sr!"197" 0 (gevangenisOfBoete (jaar 1) .derde)
 /-- Art. 197: ook bij een inreisverbod volgens art. 66a lid 7 Vreemdelingenwet 2000. -/
 @[artikel "197"]
 def art197_vervuld (vreemdeling verblijftInNederland weetOfErnstigVermoeden ongewenstVerklaard inreisverbodLid7 : Bool) : Bool :=
   vreemdeling && verblijftInNederland && weetOfErnstigVermoeden && (ongewenstVerklaard || inreisverbodLid7)
+
+/-- **De straf op ongewenst verblijf verdubbelde op 17 december 2026, maar voorlopige hechtenis en verjaring bleven gelijk.** Een jaar haalt de
+grens van vier jaar van art. 67 lid 1 onder a Wetboek van Strafvordering niet, en verjaart nog steeds na zes jaar. -/
+theorem art197_verdubbeld : art197.gevangenis = 2 * maand 6 ∧ art197.straf.jarenOfMeer 4 = false ∧ art197.verjaring = some 6 := by decide
 
 /-- Art. 197a lid 1: hulp bij wederrechtelijke toegang of doorreis. -/
 @[artikel "197a" 1]
@@ -583,11 +620,21 @@ def art197bc_toepasselijk (arbeidKrachtensOvereenkomst wederrechtelijkeToegangOf
 def art197d_bijkomend (a : Artikelnr) (inAmbtOfBeroep : Bool) : Bijkomend :=
   if inAmbtOfBeroep && srs!"197a t/m 197c".bevat a then { rechten := [.ambten], beroep := true, openbaarmaking := true } else {}
 
+/-- Art. 197a lid 9: ontzetting van ambten, gewapende macht en het raadsmanschap bij de feiten van lid 1 en 2, ook als lid 3 tot en met 7 de straf
+verhoogt. -/
+@[artikel "197a" 9]
+def art197a_lid9_bijkomend (m : Mensensmokkel) : Bijkomend := if m.basis.isSome then { rechten := rechten1_2_4 } else {}
+
+/-- **Een smokkelaar kan sinds 1 januari 2026 ook buiten zijn beroep rechten verliezen.** Art. 197d raakt alleen wie in ambt of beroep handelde. -/
+theorem art197a_lid9_buitenBeroep : art197d_bijkomend sr!"197a" false = {} ∧
+    (art197a_lid9_bijkomend { hulpBijToegangOfDoorreis := true }).rechten = rechten1_2_4 ∧ art197a_lid9_bijkomend { hulpBijVerblijf := true } = {} := by
+  decide
+
 /-! ## Art. 198–202: beslag, zegels en bewijsstukken -/
 
 /-- Art. 198 lid 1: goed aan beslag of gerechtelijke bewaring onttrekken. -/
 @[artikel "198" 1]
-def art198_lid1 : Strafbepaling := strafbaar sr!"198" 1 (gevangenisOfBoete (jaar 4) .vierde)
+def art198_lid1 : Strafbepaling := strafbaar sr!"198" 1 (gevangenisOfBoete (jaar 4) .vijfde)
 /-- Art. 198 lid 2: in beslag genomen goed vernielen. -/
 @[artikel "198" 2]
 def art198_lid2 : Strafbepaling := strafbaar sr!"198" 2 art198_lid1.straf
@@ -702,7 +749,7 @@ def art206_toepasselijk (opzet zichzelfOngeschikt anderOpVerzoekOngeschikt dood 
 
 /-- Art. 207 lid 1: een valse verklaring onder ede. -/
 @[artikel "207" 1]
-def art207_lid1 : Strafbepaling := strafbaar sr!"207" 1 (gevangenisOfBoete (jaar 6) .vierde)
+def art207_lid1 : Strafbepaling := strafbaar sr!"207" 1 (gevangenisOfBoete (jaar 6) .vijfde)
 /-- Art. 207 lid 2: in een strafzaak, ten nadele van de verdachte. -/
 @[artikel "207" 2]
 def art207_lid2 : Strafbepaling := strafbaar sr!"207" 2 (gevangenisOfBoete (jaar 9) .vijfde)
@@ -760,11 +807,18 @@ theorem meineed_richting (p : Verklaringsplaats) :
     ({ plaats := p, opzettelijkVals := true, eedBelofteOfBevestiging := true, inStrafzaakTenNadeleVanVerdachte := true } :
       ValseVerklaring).toepasselijk.map (·.gevangenis) = some (jaar 9) := by cases p <;> decide
 
+/-- **Liegen voor een internationaal gerecht kost een lagere boete dan liegen voor de kantonrechter.** Art. 207 lid 1 ging op 1 januari 2026 naar
+de vijfde categorie, art. 207a en 207b bleven op de vierde. De celstraf is gelijk. Daardoor kan bij de internationale meineed ook het criminele
+vermogen niet ruim worden ontnomen (art. 36e lid 3). -/
+theorem meineed_boete : art207_lid1.gevangenis = art207a.gevangenis ∧ art207a.maxima.geldboete < art207_lid1.maxima.geldboete ∧
+    art207a.straf = art207b.straf ∧ art36e_mogelijk true true .misdrijf art207_lid1.straf (.aannemelijk true) = true ∧
+    art36e_mogelijk true true .misdrijf art207a.straf (.aannemelijk true) = false := by decide
+
 /-- De strafbepalingen van titel VIII. -/
 def titelVIII : List Strafbepaling :=
   [art177_lid1, art177_lid2, art178_lid1, art178_lid2, art179, art180, art181_onder1, art181_onder2, art181_onder3,
    art182_lid1, art182_lid2_onder1, art182_lid2_onder2, art182_lid2_onder3, art184, art184a_lid1, art184a_lid2, art185,
-   art186, art187, art188, art189_lid1, art189_lid2, art190, art191, art192_lid1_onder1, art192_lid1_onder2, art192_lid2,
+   art186, art187, art188, art189_lid1, art189_lid2, art189a_lid1, art189a_lid2, art189a_lid3, art190, art191, art192_lid1_onder1, art192_lid1_onder2, art192_lid2,
    art192a, art192b, art192c, art193_onder1, art193_onder2, art194_lid1, art194_lid2, art194_lid3, art195, art196, art197,
    art197a_lid1, art197a_lid2, art197a_lid3, art197a_lid4, art197a_lid5, art197a_lid6, art197b, art197c, art198_lid1,
    art198_lid2, art198_lid3, art199_lid1, art199_lid2, art199_lid3, art200, art201, art203, art204, art205_lid1,

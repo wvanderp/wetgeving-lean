@@ -128,8 +128,10 @@ theorem art8_1_vergelijking (p : Passage) (v : Bool) :
 @[artikel "8.1" 1]
 def art8_1_straf : Strafbedreiging := gevangenisOfBoete (jaar 1) .vierde
 
-/-- **Wie een voorwaarde schendt, riskeert evenveel als wie zijn beroepsgeheim schendt** (art. 272 Sr). -/
-theorem art8_1_alsBeroepsgeheim : art8_1_straf = WetboekVanStrafrecht.art272.straf := by decide
+/-- **Wie een voorwaarde schendt, riskeert evenveel cel als wie zijn beroepsgeheim schendt, maar een lagere boete.** Art. 272 Sr ging op 1 januari 2026
+naar de vijfde categorie; art. 8.1 bleef op de vierde. -/
+theorem art8_1_alsBeroepsgeheim : art8_1_straf.gevangenisstraf = WetboekVanStrafrecht.art272.straf.gevangenisstraf ∧
+    art8_1_straf.maximumGeldboete .misdrijf < WetboekVanStrafrecht.art272.straf.maximumGeldboete .misdrijf := by decide
 
 /-- Art. 8.1 lid 2: het feit is een misdrijf. Het verjaart daarom na zes jaar (art. 70 Sr); als overtreding zou dat drie jaar zijn. -/
 @[artikel "8.1" 2]

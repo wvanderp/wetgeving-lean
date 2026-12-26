@@ -5,8 +5,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXIX: scheepvaart- en luchtvaartmisdrijven (art. 381–415c)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 388, 389, 391–394, 398, 399 en 404 staan niet (meer) in de tekst. Wie schipper, opvarende of schepeling is, zegt art. 85
 (`Boordrol`); art. 86 en 86a zeggen wat een Nederlands schip of luchtvaartuig is.
@@ -389,13 +389,35 @@ ander is. Omgekeerd is de lading van een schip in art. 352 met vier jaar bescher
 bijzondere bepaling zou art. 408 dan juist verlichten. -/
 theorem art408_naast350 : art408.straf = art350_lid1.straf ∧ art352.gevangenis = 2 * art408.gevangenis := by decide
 
-/-- Art. 409: de Nederlandse vlag voeren zonder recht. -/
+/-- Art. 409: de vlag van het Koninkrijk voeren zonder recht. -/
 @[artikel "409"]
 def art409 : Strafbepaling := strafbaar sr!"409" 0 (gevangenisOfBoete (jaar 1) .derde)
-/-- Art. 409: de bestanddelen. -/
+/-- Een schip onder de vlag van het Koninkrijk (art. 409). -/
 @[artikel "409"]
-def art409_vervuld (schipper voertNederlandseVlag gerechtigd weetNietGerechtigd : Bool) : Bool :=
-  schipper && voertNederlandseVlag && !gerechtigd && weetNietGerechtigd
+structure Vlagvoering where
+  schipper : Bool := true
+  voertVlagKoninkrijk : Bool := true
+  /-- Voor Nederland geldende rechtsregels geven het schip recht op de vlag. -/
+  gerechtigd : Bool
+  weetNietGerechtigd : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 409 zoals bedoeld: de schipper voert de vlag terwijl het schip er volgens de regels geen recht op heeft, en weet dat. -/
+@[artikel "409"]
+def Vlagvoering.vervuld (v : Vlagvoering) : Bool := v.schipper && v.voertVlagKoninkrijk && !v.gerechtigd && v.weetNietGerechtigd
+
+/-- Art. 409 naar de letter: de schipper "die op grond van voor Nederland geldende rechtsregels de vlag van het Koninkrijk voert, wetende dat hij
+daartoe niet gerechtigd is". Weten kan men alleen wat zo is. -/
+@[artikel "409"]
+def Vlagvoering.letterlijk (v : Vlagvoering) : Bool :=
+  v.schipper && v.voertVlagKoninkrijk && v.gerechtigd && (v.weetNietGerechtigd && !v.gerechtigd)
+
+/-- **Naar de letter kan niemand art. 409 nog overtreden.** Sinds 1 juli 2025 moet de schipper de vlag voeren op grond van de regels, en
+tegelijk weten dat hij dat niet mag. Wij lezen "in strijd met" waar "op grond van" staat. -/
+theorem art409_letterlijkLeeg (v : Vlagvoering) : v.letterlijk = false ∧
+    ({ gerechtigd := false, weetNietGerechtigd := true } : Vlagvoering).vervuld = true := by
+  refine ⟨?_, by decide⟩
+  cases h : v.gerechtigd <;> simp [Vlagvoering.letterlijk, h]
 /-- Art. 410: zich voordoen als Nederlands oorlogsvaartuig of dienstdoend loodsvaartuig. -/
 @[artikel "410"]
 def art410 : Strafbepaling := strafbaar sr!"410" 0 (gevangenisOfBoete (maand 3) .tweede)

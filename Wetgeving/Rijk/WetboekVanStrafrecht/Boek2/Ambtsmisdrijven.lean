@@ -8,8 +8,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.PersoonEnVrijheid
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXVIII: ambtsmisdrijven (art. 355–380)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 362, 369, 374, 374bis en 375 zijn vervallen. Wie ambtenaar of rechter is, zegt art. 84 (`Functionaris`). Begaat een
 ambtenaar een ander misdrijf met schending van zijn ambtsplicht, dan verhoogt art. 44 de straf met een derde (`art44_straf`).
@@ -152,7 +152,7 @@ def art364 (lid : Nat) : Strafbepaling :=
 /-- Art. 363–364a: welke bepaling geldt voor wie een gift, belofte of dienst aanneemt of vraagt? `politiek`: het feit houdt
 verband met de hoedanigheid van minister, staatssecretaris, commissaris van de Koning, gedeputeerde, burgemeester, wethouder of
 volksvertegenwoordiger. Bij aannemen moet hij het doel weten of redelijkerwijs vermoeden. Vreemde ambtenaren en rechters tellen
-mee, en voormalige ambtenaren bij een beloning (art. 364a). -/
+mee, en voormalige ambtenaren bij een beloning (art. 364a). Art. 363 lid 4 en 364 lid 5 staan in `Strafbepaling.voorMogendheid`. -/
 @[artikel "363" 1, artikel "363" 2, artikel "363" 3, artikel "364" 1, artikel "364" 2, artikel "364" 3, artikel "364" 4,
   artikel "364a" 1, artikel "364a" 2, artikel "364a" 3]
 def omgekocht_toepasselijk (wie : Omgekochte) (doel : Omkoopdoel) (vraagt : Bool) (weetOfVermoedt : Bool := true)
@@ -174,6 +174,13 @@ theorem omkoping_spiegel (w : Omgekochte) (d : Omkoopdoel) (v : Bool) :
   cases w with
   | aankomend g => cases g <;> cases d <;> cases v <;> decide
   | _ => cases d <;> cases v <;> decide
+
+/-- Ook als een buitenlandse mogendheid erachter zit, blijven gever en ontvanger gelijk bestraft: beide een derde hoger. -/
+theorem omkoping_spiegel_mogendheid (w : Omgekochte) (d : Omkoopdoel) (v m : Bool) :
+    (omgekocht_toepasselijk w d v).map (·.voorMogendheid m |>.straf) = (omkoping_toepasselijk true w d).map (·.voorMogendheid m |>.straf) := by
+  cases w with
+  | aankomend g => cases g <;> cases d <;> cases v <;> cases m <;> decide
+  | _ => cases d <;> cases v <;> cases m <;> decide
 
 /-- **De minister die zich laat omkopen krijgt acht jaar, de omkoper zes.** Lid 3 van art. 363 heeft geen tegenhanger in
 art. 177. Voorbereiding is daardoor bij de minister strafbaar en bij zijn omkoper niet. -/

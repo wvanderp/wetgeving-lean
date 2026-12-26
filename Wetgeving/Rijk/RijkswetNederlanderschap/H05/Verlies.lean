@@ -64,10 +64,13 @@ theorem art14_lid2_zonderDrempel :
     art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art289 {}) = false ∧
     art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art289 { vreesAanjagen := true }) = true := by decide
 
-/-- **Een staatsgeheim lekken haalt de drempel van acht jaar alleen in de zware vorm.** Art. 98 Sr stelt zes jaar; pas bij openbaarmaking of
-doorgifte aan het buitenland (art. 98a lid 1 en 2) kan de Minister intrekken. -/
+/-- **Een staatsgeheim lekken kan sinds 15 mei 2025 het Nederlanderschap kosten.** Art. 98 Sr ging toen van zes naar acht jaar en haalt zo de drempel
+van onderdeel a, zonder dat deze rijkswet veranderde. Hetzelfde geldt voor een geheim onbevoegd in huis hebben (art. 98c) en voor spionage (art. 98d).
+Voorbereiden het aan het buitenland te geven (art. 98a lid 3) blijft op zes jaar en telt niet. -/
 theorem art14_lid2_staatsgeheim :
-    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art98_lid1 {}) = false ∧
+    ([WetboekVanStrafrecht.art98_lid1, WetboekVanStrafrecht.art98c, WetboekVanStrafrecht.art98d_lid1].all fun b =>
+      art14_lid2_intrekking (.volgensStrafrecht b {})) = true ∧
+    art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art98a_lid3 {}) = false ∧
     art14_lid2_intrekking (.volgensStrafrecht WetboekVanStrafrecht.art98a_lid1 {}) = true := by decide
 
 /-- Art. 14 lid 3: vrijwillig in dienst bij een krijgsmacht die tegen het Koninkrijk of een bondgenootschap vecht. -/

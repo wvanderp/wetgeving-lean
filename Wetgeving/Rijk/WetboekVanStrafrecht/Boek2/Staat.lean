@@ -3,8 +3,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel I–IV: staat, Koning, bevriende staten en staatsrechten (art. 92–130b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 111–113, 118 en 119 zijn vervallen. "Aanslag" is het begrip van art. 79 (`art79_aanslag`), "samenspanning" dat van
 art. 80 (`art80_samenspanning`) en "omwenteling" dat van art. 80bis. Ze komen hier als feit binnen.
@@ -143,7 +143,7 @@ inductive Staatsgeheim where
 
 /-- Art. 98: opzettelijk verstrekken aan een onbevoegde. -/
 @[artikel "98" 1]
-def art98_lid1 : Strafbepaling := strafbaar sr!"98" 1 (gevangenisOfBoete (jaar 6) .vijfde)
+def art98_lid1 : Strafbepaling := strafbaar sr!"98" 1 (gevangenisOfBoete (jaar 8) .vijfde)
 
 /-- Art. 98 lid 2: dezelfde straf. -/
 @[artikel "98" 2]
@@ -197,7 +197,7 @@ def art98b_vervuld (aanSchuldTeWijten openbaarOfBijOnbevoegde : Bool) : Bool := 
 
 /-- Art. 98c: onbevoegd een geheim houden of zoeken, of heimelijk op een verboden plaats komen. -/
 @[artikel "98c" 1]
-def art98c : Strafbepaling := strafbaar sr!"98c" 1 (gevangenisOfBoete (jaar 6) .vijfde)
+def art98c : Strafbepaling := strafbaar sr!"98c" 1 (gevangenisOfBoete (jaar 8) .vijfde)
 
 /-- Art. 98c: het derde onderdeel vervalt als blijkt dat het oogmerk op een geheim ontbrak (lid 2). -/
 @[artikel "98c" 1, artikel "98c" 2]
@@ -207,6 +207,55 @@ def art98c_vervuld (gerechtigd opzettelijkHouden handelingMetOogmerk heimelijkOp
 /-- **Bij een verboden plaats draait het bewijs om.** Is over het oogmerk niets gebleken, dan is heimelijk binnenkomen toch
 strafbaar. -/
 theorem art98c_bewijslast (g : Bool) : art98c_vervuld g false false true false = true := by cases g <;> rfl
+
+/-- **Een staatsgeheim onbevoegd in huis hebben is zwaarder bedreigd dan voorbereiden het aan het buitenland te geven.** Art. 98 en 98c gingen op
+15 mei 2025 van zes naar acht jaar, art. 98a lid 3 niet. -/
+theorem art98a_lid3_lichterDan98c : art98a_lid3.gevangenis = jaar 6 ∧ art98a_lid3.gevangenis < art98c.gevangenis := by decide
+
+/-- Art. 98d lid 1: spionage: handelen voor een buitenlandse mogendheid. -/
+@[artikel "98d" 1]
+def art98d_lid1 : Strafbepaling := strafbaar sr!"98d" 1 (gevangenisOfBoete (jaar 8) .vijfde)
+/-- Art. 98d lid 2: een ander daartoe bewegen. -/
+@[artikel "98d" 2]
+def art98d_lid2 : Strafbepaling := strafbaar sr!"98d" 2 art98d_lid1.straf
+/-- Art. 98d lid 3: in tijd van oorlog, of met zwaar letsel of de dood als gevolg. -/
+@[artikel "98d" 3]
+def art98d_lid3 : Strafbepaling := strafbaar sr!"98d" 3 (gevangenisOfBoete (jaar 12) .vijfde)
+
+/-- De feiten van art. 98d. -/
+@[artikel "98d"]
+structure Spionage where
+  /-- Hij weet dat er gevaar is te duchten voor de veiligheid van staat, bondgenoten of een volkenrechtelijke organisatie, de vitale
+  infrastructuur, hoogwaardige technologie of personen. -/
+  weetVanGevaar : Bool := true
+  opzettelijk : Bool := true
+  /-- In heimelijke betrokkenheid met een buitenlandse mogendheid. -/
+  heimelijkMetMogendheid : Bool
+  /-- Lid 1 onder 1°. -/
+  schadetoebrengendeHandelingen : Bool := false
+  /-- Lid 1 onder 2°: inlichtingen, een voorwerp of gegevens verstrekt, onmiddellijk of middellijk. Geheim hoeven die niet te zijn. -/
+  inlichtingenVerstrekt : Bool := false
+  /-- Lid 2. -/
+  anderBewogen : Bool := false
+  /-- Lid 3 onder a. -/
+  oorlogstijd : Bool := false
+  gevolg : Letselgevolg := .geen
+  deriving DecidableEq, Repr
+
+/-- Art. 98d: welk lid geldt? -/
+@[artikel "98d" 1, artikel "98d" 2, artikel "98d" 3]
+def Spionage.toepasselijk (s : Spionage) : Option Strafbepaling :=
+  let lid1 := s.weetVanGevaar && s.opzettelijk && s.heimelijkMetMogendheid && (s.schadetoebrengendeHandelingen || s.inlichtingenVerstrekt)
+  (if s.oorlogstijd || s.gevolg == .zwaarLetsel || s.gevolg == .dood then art98d_lid3 else if lid1 then art98d_lid1 else art98d_lid2).als
+    (lid1 || s.anderBewogen)
+
+/-- **Wie voor een vreemde staat openbare gegevens over landgenoten verzamelt, is sinds 15 mei 2025 een spion.** Art. 98 vraagt een geheim;
+art. 98d vraagt alleen heimelijke betrokkenheid en weten van het gevaar. Openlijk werken voor een ambassade valt er
+buiten. -/
+theorem art98d_zonderGeheim :
+    ({ heimelijkMetMogendheid := true, inlichtingenVerstrekt := true } : Spionage).toepasselijk = some art98d_lid1 ∧
+    ({ heimelijkMetMogendheid := false, inlichtingenVerstrekt := true } : Spionage).toepasselijk = none ∧
+    art98d_lid1.straf = art98_lid1.straf ∧ art98d_lid1.voorbereidingStrafbaar = true := by decide
 
 /-- Art. 99: een onderhandeling met het buitenland opzettelijk ten nadele van de staat voeren. -/
 @[artikel "99"]
@@ -315,9 +364,9 @@ def art107a_overeenkomstig (p : Wetsplaats) : Bool :=
 def art107a_geldt (p : Wetsplaats) (oorlog gewapendConflictZelfverdedigingOfHerstel : Bool) : Bool :=
   oorlog || (gewapendConflictZelfverdedigingOfHerstel && art107a_overeenkomstig p)
 
-/-- **Geheimen lekken tijdens een vredesmissie is geen lekken in oorlogstijd.** Art. 107a noemt art. 98a niet; de
-strafverzwaring van lid 2 "in tijd van oorlog" werkt bij een gewapend conflict dus niet. -/
-theorem art107a_zonder98a : art107a_geldt art98a_lid2.plaats false true = false ∧
+/-- **Geheimen lekken of spioneren tijdens een vredesmissie is dat niet "in tijd van oorlog".** Art. 107a noemt art. 98a en 98d niet; de
+strafverzwaring daar werkt bij een gewapend conflict dus niet. -/
+theorem art107a_zonder98a : art107a_geldt art98a_lid2.plaats false true = false ∧ art107a_geldt art98d_lid3.plaats false true = false ∧
     art107a_geldt art102.plaats false true = true := by decide
 
 /-! ## Titel II: de koninklijke waardigheid -/
@@ -605,7 +654,7 @@ theorem art121a_nietTerroristisch (o : Oogmerk) :
 /-- De strafbepalingen van titel I. -/
 def titelI : List Strafbepaling :=
   [art92, art93, art94, art95, art95a, art96_lid1, art96_lid2, art97_lid1, art97_lid2, art97a, art97b, art98_lid1, art98_lid2,
-   art98a_lid1, art98a_lid2, art98a_lid3, art98b, art98c, art99, art100_onder1, art100_onder2, art101, art102, art103, art104,
+   art98a_lid1, art98a_lid2, art98a_lid3, art98b, art98c, art98d_lid1, art98d_lid2, art98d_lid3, art99, art100_onder1, art100_onder2, art101, art102, art103, art104,
    art105_lid1, art105_lid2]
 
 /-- De strafbepalingen van titel II. -/

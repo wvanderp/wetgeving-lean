@@ -7,11 +7,11 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden
 /-!
 # Wetboek van Strafrecht, Boek 2: de titels naast elkaar
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De lijst `boek2_bepalingen` maakt het mogelijk iets over het hele boek te zeggen: over de verhouding tussen vrijheidsstraf en
-geldboete, over de verjaring en over de verwijzingen in art. 83.
+geldboete, over de verjaring en over de verwijzingen in art. 83. Zij bevat wat nu geldt; wat pas in 2027 ingaat, staat in `Vanaf2027.lean`.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -34,12 +34,12 @@ theorem boek2_ingedeeld : boek2_titels.all (fun (t, l) => l.all fun b => t.artik
 
 /-- **Boven zes jaar gevangenisstraf hoort altijd een boete van de vijfde categorie.** De enige afwijking is art. 131 lid 2, dat zelf
 geen boete noemt maar de vrijheidsstraf van lid 1 verhoogt. Tot en met zes jaar loopt het uiteen: op het gewone zes jaar staat
-32 keer een lagere categorie, en bij straffen tot een jaar soms juist de vijfde. -/
+24 keer een lagere categorie, en bij straffen tot een jaar soms juist de vijfde. -/
 theorem boete_bijLangeStraf :
     ((boek2_bepalingen.filter fun b => decide (jaar 6 < b.gevangenis) && b.straf.geldboete != .categorie .vijfde).map (·.plaats)) =
       [{ artikel := sr!"131", lid := 2 }] ∧
-    (boek2_bepalingen.filter fun b => b.gevangenis == jaar 6 && b.straf.geldboete != .categorie .vijfde).length = 32 ∧
-    (boek2_bepalingen.filter fun b => decide (b.gevangenis ≤ jaar 1) && b.straf.geldboete == .categorie .vijfde).length = 13 := by
+    (boek2_bepalingen.filter fun b => b.gevangenis == jaar 6 && b.straf.geldboete != .categorie .vijfde).length = 24 ∧
+    (boek2_bepalingen.filter fun b => decide (b.gevangenis ≤ jaar 1) && b.straf.geldboete == .categorie .vijfde).length = 16 := by
   decide +kernel
 
 /-- **Eén misdrijf kent geen vrijheidsstraf en één geen geldboete.** Art. 378 (een edelmetalen voorwerp natrekken) stelt alleen een
@@ -68,10 +68,28 @@ theorem art83_1_levenslang :
     (boek2_bepalingen.filter fun b => art83_1 b.plaats && !b.straf.levenslang).map (·.plaats.artikel) =
       [sr!"96", sr!"96", sr!"122", sr!"122"] := by decide +kernel
 
-/-- **Acht andere bepalingen kennen ook levenslang, maar staan niet in art. 83.** Naast hulp aan de vijand zijn dat dodelijke
-mensenhandel, gijzeling en kaping, en doodslag bij een ander misdrijf. Bij kaping komt de terroristische variant langs art. 415a. -/
+/-- **Negen andere bepalingen kennen ook levenslang, maar staan niet in art. 83.** Naast hulp aan de vijand zijn dat seksuele misdrijven met de
+dood als gevolg, dodelijke mensenhandel, gijzeling en kaping, en doodslag bij een ander misdrijf. Bij kaping komt de terroristische variant langs art. 415a. -/
 theorem levenslang_buiten83 : (boek2_bepalingen.filter fun b =>
       b.straf.levenslang && !(art83_1 b.plaats || art83_2 b.plaats || art83_3 b.plaats)).map (·.plaats.artikel) =
-    [sr!"97", sr!"97a", sr!"98a", sr!"102", sr!"273f", sr!"282a", sr!"288", sr!"385a"] := by decide +kernel
+    [sr!"97", sr!"97a", sr!"98a", sr!"102", sr!"254", sr!"273f", sr!"282a", sr!"288", sr!"385a"] := by decide +kernel
+
+/-- **Voor een buitenlandse mogendheid komt er overal precies een derde bij, nergens afgeknot.** Dat geldt voor negenentwintig strafbepalingen in
+tien artikelen. -/
+theorem mogendheid_derde :
+    let l := boek2_bepalingen.filter fun b => (mogendheidslid b.plaats.artikel).isSome
+    l.length = 29 ∧ l.all (fun b => 3 * (b.voorMogendheid true).gevangenis == 4 * b.gevangenis) = true := by decide +kernel
+
+/-- **Aftappen voor een vreemde staat kost niets extra.** De verhoging staat bij inbreken in een computer (138ab), niet bij aftappen (139c),
+afluisteren (139a en 139b), het openen van post (273a en 201) of het platleggen van een computer met gevaar voor anderen (161sexies). Daar moet art. 98d
+het werk doen. -/
+theorem mogendheid_zonderAftappen : ([art139a, art139b, art139c, art139d_lid1, art201, art273a, art161sexies_onder1].all fun b =>
+    b.voorMogendheid true == b) = true ∧ (art138ab_lid1.voorMogendheid true).gevangenis > art138ab_lid1.gevangenis := by decide
+
+/-- **Negen misdrijven kregen op 1 januari 2026 een hogere boete, en daarmee ook de ruime ontneming.** Art. 36e lid 3 geldt alleen bij een boete van
+de vijfde categorie. -/
+theorem vijfdeCategorie_ontneming :
+    ([art132_lid1, art198_lid1, art207_lid1, art272, art285_lid1, art285d_lid1, art311_lid1 1, art420bis1, art420quater1].all fun b =>
+      art36e_mogelijk true true .misdrijf b.straf (.aannemelijk true)) = true := by decide
 
 end Wetgeving.WetboekVanStrafrecht

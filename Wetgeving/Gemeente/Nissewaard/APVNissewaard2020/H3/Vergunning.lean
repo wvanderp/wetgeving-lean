@@ -1128,7 +1128,7 @@ example :
 evenmin. -/
 example :
     let met (a : Afdoening) (n : Nat) := art3_7_lid1_geldt { basisSituatie with exploitant :=
-      { geboren := ⟨1970, 1, 1⟩, veroordelingen := [⟨a, [.boek2 ⟨⟨n, none⟩, false⟩]⟩] } } .c
+      { geboren := ⟨1970, 1, 1⟩, veroordelingen := [⟨a, [.boek2 { artikel := { nummer := n } }]⟩] } } .c
     let d := Datum.nr ⟨1995, 1, 2⟩
     met (voorbeeldVonnis d []) 300 = true ∧ met (voorbeeldVonnis d []) 310 = false ∧
     met (.vonnis ⟨d, true, none⟩ .aanhangig []) 300 = false := by decide +kernel
@@ -1242,7 +1242,7 @@ example :
       { geboren := ⟨1980, 1, 1⟩
         veroordelingen := List.replicate 2
           ⟨voorbeeldVonnis (Datum.nr ⟨2022, 1, 3⟩) [⟨.hoofd .geldboete, 500, false⟩], [g]⟩ }
-    let illegaleArbeid : Feit := .boek2 ⟨⟨197, some 'b'⟩, false⟩
+    let illegaleArbeid : Feit := .boek2 { artikel := { nummer := 197, letter := some 'b' } }
     i (.economisch { wet := .alcoholwet, artikel := nr!"20", lid := some 1 } false) = true ∧
     i (.economisch { wet := .wetArbeidVreemdelingen, artikel := nr!"17b", lid := some 6 } true) = true ∧
     i (.economisch { wet := .wetArbeidVreemdelingen, artikel := nr!"2", lid := some 1 } true) = false ∧
@@ -1254,7 +1254,7 @@ diefstal. Bij een aanvraag op 9 februari 2024 is dat te lang geleden, maar niet 
 jaar, min twee jaar detentie niet meer. -/
 def voorbeeldVeroordeling : Veroordeling :=
   ⟨voorbeeldVonnis (Datum.nr ⟨2018, 1, 2⟩) [⟨.hoofd .gevangenisstraf, 12, false⟩],
-    [.boek2 ⟨⟨310, none⟩, false⟩]⟩
+    [.boek2 { artikel := { nummer := 310 } }]⟩
 
 example :
     let h (einde : Datum) := art3_7_lid1_h voorbeelddag.nr

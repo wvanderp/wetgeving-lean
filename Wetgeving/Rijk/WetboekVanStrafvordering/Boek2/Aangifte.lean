@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Beslag
 /-!
 # Wetboek van Strafvordering, Boek 2, titel I, vierde en vijfde afdeling: aangifte, klacht en vervolging (art. 160–167a)
 
-Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024.
+Bron: BWBR0001903, toestand 2024-01-01_0, geldend op 9 februari 2024; art. 160 lid 1 en 167a in de toestand van 1 juli 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafvordering
@@ -13,10 +13,10 @@ open Wetgeving.WetboekVanStrafrecht (Artikelnr Opsomming)
 
 /-! ## Aangifte -/
 
-/-- Art. 160 lid 1: de misdrijven waarvoor ieder aangifte moet doen. Mensenroof is art. 278 Sr, verkrachting art. 242 Sr; het wetboek noemt die
-twee bij naam. -/
+/-- Art. 160 lid 1: de misdrijven waarvoor ieder aangifte moet doen. Mensenroof is art. 278 Sr; bij verkrachting noemt het artikel zelf
+art. 243, 246, 248 en 250 Sr. -/
 @[artikel "160" 1]
-def art160_altijd : Opsomming := srs!"92 t/m 110, 242, 278, 287 t/m 294, 296"
+def art160_altijd : Opsomming := srs!"92 t/m 110, 243, 246, 248, 250, 278, 287 t/m 294, 296"
 
 /-- Titel VII van Boek 2 Sr (gemeengevaarlijke misdrijven): alleen als er levensgevaar is veroorzaakt. -/
 @[artikel "160" 1]
@@ -34,10 +34,10 @@ structure Kennisdrager where
 def Kennisdrager.aangifteplicht (k : Kennisdrager) (a : Artikelnr) (levensgevaar terroristisch : Bool) : Bool :=
   !k.gevaarVervolging && (art160_altijd.bevat a || (art160_bijLevensgevaar.bevat a && levensgevaar) || terroristisch)
 
-/-- **Zware mishandeling met de dood tot gevolg, foltering of ontucht met een kind geven geen aangifteplicht.** De lijst volgt het delict, niet de
+/-- **Zware mishandeling met de dood tot gevolg, foltering of aanranding van een kind geven geen aangifteplicht.** De lijst volgt het delict, niet de
 ernst. -/
 theorem art160_ontbreekt (k : Kennisdrager) (l : Bool) :
-    [sr!"300", sr!"302", sr!"303", sr!"244", sr!"245", sr!"249", sr!"273f"].all (fun a => !k.aangifteplicht a l false) = true := by
+    [sr!"300", sr!"302", sr!"303", sr!"245", sr!"247", sr!"249", sr!"273f"].all (fun a => !k.aangifteplicht a l false) = true := by
   cases k with | mk g => cases g <;> cases l <;> decide
 
 /-- Art. 160 lid 3: ook van een gevangenhouding op een plaats die daar niet wettig voor is. De uitzondering van lid 2 staat vóór lid 3 en noemt
@@ -174,11 +174,18 @@ def Vervolgingskeuze.toegestaan (algemeenBelang voorwaardenEnTermijn : Bool) : V
 
 /-- Art. 167a: de misdrijven waarbij een minderjarig slachtoffer vanaf twaalf jaar zijn mening mag geven. -/
 @[artikel "167a"]
-def art167a_misdrijven : Opsomming := srs!"245, 247, 248a, 248d, 248e"
+def art167a_misdrijven : Opsomming := srs!"245 t/m 248, 251"
 
 /-- Art. 167a: hoort de officier de minderjarige? -/
 @[artikel "167a"]
 def art167a_mening (a : Artikelnr) (leeftijd : Nat) (mogelijk : Bool) : Bool :=
   art167a_misdrijven.bevat a && decide (12 ≤ leeftijd) && decide (leeftijd < 18) && mogelijk
+
+/-- **Alleen kinderen onder de twaalf krijgen hun stem niet**: bij hen gaat het om art. 249 en 250 Sr, en die noemt art. 167a niet. Bij aanranding en
+verkrachting van oudere minderjarigen vraagt de officier hun mening. -/
+theorem art167a_vanaf12 (l : Nat) : art167a_mening sr!"247" l true = (decide (12 ≤ l) && decide (l < 18)) ∧
+    art167a_misdrijven.bevat sr!"249" = false ∧ art167a_misdrijven.bevat sr!"250" = false := by
+  refine ⟨?_, by decide, by decide⟩
+  simp [art167a_mening, show art167a_misdrijven.bevat sr!"247" = true by decide]
 
 end Wetgeving.WetboekVanStrafvordering

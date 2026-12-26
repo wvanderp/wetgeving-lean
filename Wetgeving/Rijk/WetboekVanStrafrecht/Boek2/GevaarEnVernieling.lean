@@ -4,7 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 /-!
 # Wetboek van Strafrecht, Boek 2: gemeengevaarlijke misdrijven en vernieling
 
-Bron: BWBR0001854, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 157, 158, 161, 161bis, 161ter,
+Bron: BWBR0001854, toestand 17 december 2026. <https://wetten.overheid.nl/BWBR0001854/2026-12-17>
+Art. 157, 158, 161, 161bis, 161ter,
 161sexies, 161septies, 162 en 163 (Titel VII) en art. 350, 350c, 351, 351bis en 352 (Titel XXVII).
 
 APV 2:11 lid 3, 2:23 lid 2, 2:73a lid 5, 2:73b lid 3, 5:24 lid 4 en 5:28 lid 2 wijken voor "situaties

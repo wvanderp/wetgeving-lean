@@ -91,11 +91,11 @@ def verklaptStaatsgeheim (g : Geheimhouder) (betrokken : Minister) (t : Toehoord
   art98_toepasselijk s true (g.plicht false && !g.magSpreken betrokken t)
     (g.kentVertrouwelijkKarakter || g.redelijkerwijsMoetenVermoeden)
 
-/-- **Bij een staatsgeheim is de straf zes keer zo hoog.** Op het schenden van de geheimhouding staat een jaar, op het
-verstrekken van een staatsgeheim zes jaar. Tegenover de commissie van toezicht valt ook dit weg. -/
+/-- **Bij een staatsgeheim is de straf acht keer zo hoog.** Op het schenden van de geheimhouding staat een jaar, op het
+verstrekken van een staatsgeheim acht jaar. Tegenover de commissie van toezicht valt ook dit weg. -/
 theorem verklapt_staatsgeheim (g : Geheimhouder) (d : Dienst) (h : g.plicht false = true) (s : Staatsgeheim) :
-    ((verklaptStaatsgeheim g d.minister (.ander false) s).map (·.straf)) = some (gevangenisOfBoete (jaar 6) .vijfde) ∧
-      art272.straf = gevangenisOfBoete (jaar 1) .vierde ∧
+    ((verklaptStaatsgeheim g d.minister (.ander false) s).map (·.straf)) = some (gevangenisOfBoete (jaar 8) .vijfde) ∧
+      art272.straf = gevangenisOfBoete (jaar 1) .vijfde ∧
       verklaptStaatsgeheim g d.minister .commissieVanToezicht s = none := by
   obtain ⟨a, b, c, e⟩ := g
   cases d <;> cases s <;> cases a <;> cases b <;> cases c <;> cases e <;> revert h <;> decide

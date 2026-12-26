@@ -9,11 +9,11 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek4.ToegangHandelaar
 /-!
 # Wetboek van Strafrecht, Boek 3, titel I en II: algemene veiligheid en openbare orde (art. 424–442a)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De bestanddelen van art. 424, 426bis, 427, 429, 431, 437, 437bis en 437ter staan in `Overtredingen`, omdat de APV ermee
-rekent; hier staan hun plaats en straf naast die van de overige artikelen. Art. 429bis, 429sexies en 435f zijn vervallen,
+rekent; hier staan hun plaats en straf naast die van de overige artikelen. Art. 430b was tot 1 juli 2024 art. 453. Art. 429bis, 429sexies en 435f zijn vervallen,
 net als art. 435b lid 2; art. 432–434 staan niet (meer) in de tekst.
 
 Bij een overtreding staat er nooit gevangenisstraf. Poging en medeplichtigheid zijn niet strafbaar (art. 45 en 52), en de
@@ -129,6 +129,26 @@ def boek3_titelI : List Strafbepaling :=
     [art428] ++ [1, 2, 3, 4, 5, 6].map art429 ++ [art429a 1, art429a 2]
 
 /-! ## Titel II: openbare orde -/
+
+/-- Art. 429ter: iemand in het openbaar indringend seksueel benaderen (seksuele straatintimidatie). -/
+@[artikel "429ter"]
+def art429ter : Strafbepaling := strafbaar sr!"429ter" 0 (hechtenisOfBoete (.maanden 3) .derde)
+
+/-- Waarmee iemand een ander lastigvalt (art. 429ter). -/
+@[artikel "429ter"]
+inductive Intimidatiemiddel where
+  | opmerkingen | gebaren | geluiden | aanrakingen
+  deriving DecidableEq, Repr
+
+/-- Art. 429ter: de bestanddelen. `effect`: vreesaanjagend, vernederend, kwetsend of onterend te achten. -/
+@[artikel "429ter"]
+def art429ter_vervuld (inHetOpenbaar indringendSeksueel : Bool) (_middel : Intimidatiemiddel) (effect : Bool) : Bool :=
+  inHetOpenbaar && indringendSeksueel && effect
+
+/-- **Naroepen op straat is zwaarder bedreigd dan hinderlijk volgen**: drie maanden tegen een (art. 426bis). Het geldt overal in het openbaar, ook
+in een winkel of trein, en al bij één dader; volgen is pas strafbaar met een ander erbij. -/
+theorem art429ter_naast426bis (m : Intimidatiemiddel) : art429ter.hechtenis = 3 * art426bis.hechtenis ∧
+    art429ter_vervuld true true m true = true ∧ art429ter_vervuld false true m true = false := by cases m <;> decide
 
 /-- Art. 429quater: discriminatie in ambt, beroep of bedrijf; lid 2 bij een handicap. -/
 @[artikel "429quater" 1, artikel "429quater" 2]
@@ -452,9 +472,22 @@ theorem art442a_als_art1_241 (p : BurgerlijkWetboek.Pleegsituatie) (op : Datum) 
   simp only [BurgerlijkWetboek.Pleegsituatie.voorlopigeVoogdijMogelijk, art442a_vervuld, h]
   cases p.pleegkind <;> cases p.toestemmingRaad <;> cases p.voogdijRechtspersoon <;> simp
 
+/-- Art. 430b: kennelijk dronken op de openbare weg. Tot 1 juli 2024 was dit art. 453; de tekst en de straf zijn gelijk. -/
+@[artikel "430b"]
+def art430b : Strafbepaling := strafbaar sr!"430b" 0 (hechtenisOfBoete (.dagen 12) .eerste)
+/-- Art. 430b: de bestanddelen. -/
+@[artikel "430b"]
+def art430b_vervuld (kennelijkDronken opOpenbareWeg : Bool) : Bool := kennelijkDronken && opOpenbareWeg
+
+/-- **Dronken over straat lopen is zwaarder bestraft dan dronken de orde verstoren.** Art. 430b stelt twaalf dagen hechtenis op de
+dronkenschap alleen, art. 426 lid 1 zes dagen als daar ordeverstoring of gevaar bij komt. Pas bij herhaling keert het om, met
+veertien dagen. Of men art. 426 als bijzondere bepaling ziet, bepaalt dus of verstoring de dader voordeel geeft. -/
+theorem dronkenschap_omgekeerd : art430b.hechtenis = 2 * art426_lid1.hechtenis ∧ art430b.straf.geldboete = art426_lid1.straf.geldboete ∧
+    art430b.hechtenis < art426_lid2.hechtenis := by decide
+
 /-- De strafbepalingen van titel II van Boek 3. -/
 def boek3_titelII : List Strafbepaling :=
-  [art429quater 1, art429quater 2, art429quinquies, art430, art430a, art431, art435 1, art435 2, art435 3, art435 4, art435a, art435b,
+  [art429ter, art429quater 1, art429quater 2, art429quinquies, art430, art430a, art430b, art431, art435 1, art435 2, art435 3, art435 4, art435a, art435b,
    art435c, art435d 1, art435d 2, art435d 3, art435e, art436_lid1, art436_lid2, art436_lid3 false, art436_lid3 true, art437 1, art437 2,
    art437bis 1, art437bis 2, art437ter 1, art437ter 2, art437quater, art438 1, art438 2, art439_lid1 1, art439_lid1 2, art439_lid2, art440,
    art441, art441a, art441b, art442 1, art442 2, art442a]

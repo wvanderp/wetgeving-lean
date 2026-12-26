@@ -5,8 +5,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXX, XXXA en XXXI: begunstiging, witwassen en financieren van terrorisme (art. 416–421)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 422 en 423 zijn vervallen.
 -/
@@ -105,7 +105,7 @@ def titelXXX : List Strafbepaling :=
 def art420bis (onderdeel : Nat) : Strafbepaling := strafbaar sr!"420bis" 1 (gevangenisOfBoete (jaar 6) .vijfde) onderdeel
 /-- Art. 420bis.1: eenvoudig witwassen. -/
 @[artikel "420bis.1"]
-def art420bis1 : Strafbepaling := strafbaar sr!"420bis.1" 0 (gevangenisOfBoete (maand 6) .vierde)
+def art420bis1 : Strafbepaling := strafbaar sr!"420bis.1" 0 (gevangenisOfBoete (maand 6) .vijfde)
 /-- Art. 420ter: gewoontewitwassen (lid 1) of witwassen in beroep of bedrijf (lid 2). -/
 @[artikel "420ter" 1, artikel "420ter" 2]
 def art420ter (lid : Nat) : Strafbepaling := strafbaar sr!"420ter" lid (gevangenisOfBoete (jaar 8) .vijfde)
@@ -114,7 +114,7 @@ def art420ter (lid : Nat) : Strafbepaling := strafbaar sr!"420ter" lid (gevangen
 def art420quater (onderdeel : Nat) : Strafbepaling := strafbaar sr!"420quater" 1 (gevangenisOfBoete (jaar 2) .vijfde) onderdeel
 /-- Art. 420quater.1: eenvoudig schuldwitwassen. -/
 @[artikel "420quater.1"]
-def art420quater1 : Strafbepaling := strafbaar sr!"420quater.1" 0 (gevangenisOfBoete (maand 3) .vierde)
+def art420quater1 : Strafbepaling := strafbaar sr!"420quater.1" 0 (gevangenisOfBoete (maand 3) .vijfde)
 
 /-- Omgang met een voorwerp, een zaak of vermogensrecht, dat onmiddellijk of middellijk uit een misdrijf komt. -/
 @[artikel "420bis" 1, artikel "420bis" 2, artikel "420quater" 1, artikel "420quater" 2]
@@ -178,6 +178,12 @@ theorem witwassen_eigenBuit :
     ({ wetenschap := .weet, verworvenOfVoorhanden := true, uitEigenMisdrijf := true } : Witwasfeiten).toepasselijk = some art420bis1 ∧
     ({ wetenschap := .weet, verworvenOfVoorhanden := true, overgedragenOmgezetOfGebruikt := true, uitEigenMisdrijf := true } :
       Witwasfeiten).toepasselijk = some (art420bis 2) ∧ art310.gevangenis < (art420bis 2).gevangenis := by decide
+
+/-- **Eenvoudig witwassen verschilt in celstraf twaalf keer van gewoon witwassen, in boete niet meer.** Sinds 1 januari 2026 staat overal in de
+titel de vijfde categorie. Zo opent ook het bewaren van eigen buit de ruime ontneming van art. 36e lid 3. -/
+theorem witwassen_boete : (art420bis 2).gevangenis = 12 * art420bis1.gevangenis ∧ (art420bis 2).straf.geldboete = art420bis1.straf.geldboete ∧
+    art36e_mogelijk true true .misdrijf art420bis1.straf (.aannemelijk true) = true ∧
+    art36e_mogelijk true true .misdrijf art420quater1.straf (.aannemelijk true) = true := by decide
 
 /-- Art. 420quinquies: ontzetting bij witwassen. -/
 @[artikel "420quinquies"]

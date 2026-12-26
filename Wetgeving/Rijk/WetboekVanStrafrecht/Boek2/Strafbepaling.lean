@@ -6,8 +6,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Verval
 /-!
 # Wetboek van Strafrecht: hoe een strafbepaling is vastgelegd
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Een strafbepaling in Boek 2 en 3 heeft hier twee delen:
 
@@ -43,6 +43,37 @@ def Strafbepaling.wijzig (b : Strafbepaling) (f : Strafbedreiging → Strafbedre
 /-- "Kan met een derde worden verhoogd", als de grond daarvoor er is. -/
 def Strafbepaling.derdeHogerAls (b : Strafbepaling) (grond : Bool) : Strafbepaling :=
   if grond then b.wijzig (·.derdeHoger) else b
+
+/-- Het lid dat de gevangenisstraf met een derde verhoogt "indien het feit is gepleegd ten behoeve van een buitenlandse mogendheid". -/
+@[artikel "138ab" 4, artikel "138b" 4, artikel "138c" 4, artikel "177" 5, artikel "178" 5, artikel "272" 3, artikel "273" 4,
+  artikel "328ter" 6, artikel "363" 4, artikel "364" 5]
+def mogendheidslid (a : Artikelnr) : Option Nat :=
+  ([(sr!"138ab", 4), (sr!"138b", 4), (sr!"138c", 4), (sr!"177", 5), (sr!"178", 5), (sr!"272", 3), (sr!"273", 4), (sr!"328ter", 6),
+    (sr!"363", 4), (sr!"364", 5)].find? (·.1 == a)).map (·.2)
+
+/-- De strafbepaling voor wie het feit ten behoeve van een buitenlandse mogendheid pleegt. Kent het artikel zo'n lid niet, dan verandert er
+niets. -/
+def Strafbepaling.voorMogendheid (b : Strafbepaling) (tenBehoeve : Bool) : Strafbepaling :=
+  match mogendheidslid b.plaats.artikel with
+  | some lid => if tenBehoeve then strafbaar b.plaats.artikel lid b.straf.derdeHoger else b
+  | none => b
+
+/-- Een beeld, of gegevens waaruit een beeld is te maken. -/
+@[artikel "239" 3]
+inductive Weergave where
+  | beeld
+  /-- Gegevens, los of op een gegevensdrager; `geschikt`: er is een visuele weergave mee te vormen. -/
+  | gegevens (opDrager geschikt : Bool)
+  /-- Iets anders, zoals tekst of geluid. -/
+  | geenBeeld
+  deriving DecidableEq, Repr
+
+/-- Art. 239 lid 3: is het een visuele weergave? -/
+@[artikel "239" 3]
+def Weergave.visueel : Weergave → Bool
+  | .beeld => true
+  | .gegevens _ geschikt => geschikt
+  | .geenBeeld => false
 
 /-- De maxima naar Boek 1, voor een misdrijf. -/
 def Strafbepaling.maxima (b : Strafbepaling) : Strafmaxima := b.straf.maxima .misdrijf

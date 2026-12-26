@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel X–XIII: valsheid en burgerlijke staat (art. 208–238)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 211, 212 en 233 staan niet (meer) in de tekst.
 -/
@@ -291,6 +291,39 @@ def Uitkeringsfeit.toepasselijk (f : Uitkeringsfeit) : Option Strafbepaling :=
   let gemeen := f.opzet && f.kanBevoordelen && f.weetOfMoetVermoedenBelang
   art227a.als (gemeen && f.onwareGegevensVerstrekt && !f.doorValsheidInGeschrift) <|> art227b.als (gemeen && f.gegevensVerzwegen)
 
+/-- Art. 227c lid 1: door onware of verzwegen gegevens geld uit de begroting van de Europese Unie wederrechtelijk laten ontvangen of
+achterhouden. -/
+@[artikel "227c" 1]
+def art227c_lid1 : Strafbepaling := strafbaar sr!"227c" 1 (gevangenisOfBoete (jaar 4) .vijfde)
+/-- Art. 227c lid 2: de middelen van die begroting daardoor verminderen. -/
+@[artikel "227c" 2]
+def art227c_lid2 : Strafbepaling := strafbaar sr!"227c" 2 art227c_lid1.straf
+
+/-- Wat de onjuiste of verzwegen gegevens met de begroting van de Unie deden (art. 227c). -/
+@[artikel "227c" 1, artikel "227c" 2]
+inductive Begrotingsgevolg where
+  | geen
+  /-- Lid 1: middelen of activa zijn wederrechtelijk ontvangen of achtergehouden. -/
+  | ontvangenOfAchtergehouden
+  /-- Lid 2: de middelen zijn verminderd, bijvoorbeeld door minder douanerechten. -/
+  | verminderd
+  deriving DecidableEq, Repr
+
+/-- Art. 227c: welk lid geldt? Valsheid in geschrift valt onder art. 225. -/
+@[artikel "227c" 1, artikel "227c" 2]
+def art227c_toepasselijk (f : Uitkeringsfeit) : Begrotingsgevolg → Option Strafbepaling
+  | .geen => none
+  | .ontvangenOfAchtergehouden => art227c_lid1.als (f.opzet && !f.doorValsheidInGeschrift && (f.onwareGegevensVerstrekt || f.gegevensVerzwegen))
+  | .verminderd => art227c_lid2.als (f.opzet && !f.doorValsheidInGeschrift && (f.onwareGegevensVerstrekt || f.gegevensVerzwegen))
+
+/-- **Een leugen over EU-subsidie die op tijd wordt ontdekt, valt niet onder art. 227c.** Dat artikel vraagt een gevolg; voor art. 227a is genoeg
+dat de leugen kan bevoordelen. De straf is gelijk. -/
+theorem art227c_gevolg (f : Uitkeringsfeit) (ho : f.opzet = true) (hk : f.kanBevoordelen = true) (hw : f.weetOfMoetVermoedenBelang = true)
+    (hl : f.onwareGegevensVerstrekt = true) (hv : f.doorValsheidInGeschrift = false) :
+    f.toepasselijk = some art227a ∧ art227c_toepasselijk f .geen = none ∧
+    (art227c_toepasselijk f .ontvangenOfAchtergehouden).map (·.straf) = some art227a.straf := by
+  simp [Uitkeringsfeit.toepasselijk, art227c_toepasselijk, Strafbepaling.als, ho, hk, hw, hl, hv]; decide
+
 /-- Art. 228 lid 1: een valse verklaring van een arts of verloskundige. -/
 @[artikel "228" 1]
 def art228_lid1 : Strafbepaling := strafbaar sr!"228" 1 (gevangenisOfBoete (jaar 3) .vierde)
@@ -483,7 +516,8 @@ def art235_bijkomend (a : Artikelnr) (inBeroepBegaan : Bool) : Bijkomend where
 
 /-- De strafbepalingen van titel XII. -/
 def titelXII : List Strafbepaling :=
-  [art225_lid1, art225_lid2, art225_lid3, art226_lid1, art226_lid2, art227_lid1, art227_lid2, art227a, art227b, art228_lid1,
+  [art225_lid1, art225_lid2, art225_lid3, art226_lid1, art226_lid2, art227_lid1, art227_lid2, art227a, art227b, art227c_lid1,
+   art227c_lid2, art228_lid1,
    art228_lid2, art229_lid1, art229_lid2, art230_lid1, art230_lid2, art231_lid1, art231_lid2, art231_lid3, art231a_lid1,
    art231a_lid2, art231a_lid3, art231b, art232_lid1, art232_lid2, art234_lid1, art234_lid2]
 

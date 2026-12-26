@@ -3,10 +3,10 @@ import Lean
 /-!
 # Wetboek van Strafrecht: artikelnummers
 
-Veel bepalingen sommen misdrijven op met "de artikelen 92 tot en met 96, 97a, 98 tot en met 98c". Dit bestand
+Veel bepalingen sommen misdrijven op met "de artikelen 92 tot en met 96, 97a, 98 tot en met 98d". Dit bestand
 maakt zulke opsommingen leesbaar voor Lean:
 
-    srs!"92 t/m 96, 97a, 98 t/m 98c"
+    srs!"92 t/m 96, 97a, 98 t/m 98d"
 
 Een reeks volgt de nummering van het wetboek: 92 t/m 96 bevat 95a, maar niet 96a.
 -/
@@ -93,7 +93,7 @@ inductive TitelBoek2 where
   | XXI | XXII | XXIII | XXIV | XXV | XXVI | XXVII | XXVIII | XXIX | XXX | XXXA | XXXI
   deriving DecidableEq, Repr
 
-/-- De titels van Boek 3. -/
+/-- De titels van Boek 3. Titel VI (zeden) is leeg sinds art. 453 op 1 juli 2024 naar art. 430b verhuisde. -/
 inductive TitelBoek3 where
   | I | II | III | IV | V | VI | VII | VIII | IX
   deriving DecidableEq, Repr
@@ -103,7 +103,7 @@ def TitelBoek2.artikelen : TitelBoek2 → Opsomming
   | .I => srs!"92 t/m 107a" | .II => srs!"108 t/m 114b" | .III => srs!"115 t/m 120c" | .IV => srs!"121 t/m 130b"
   | .V => srs!"131 t/m 152" | .VII => srs!"157 t/m 176c" | .VIII => srs!"177 t/m 206" | .IX => srs!"207 t/m 207b"
   | .X => srs!"208 t/m 215" | .XI => srs!"216 t/m 224" | .XII => srs!"225 t/m 235" | .XIII => srs!"236 t/m 238"
-  | .XIV => srs!"239 t/m 254a" | .XV => srs!"255 t/m 260" | .XVI => srs!"261 t/m 271" | .XVII => srs!"272 t/m 273e"
+  | .XIV => srs!"239 t/m 254d" | .XV => srs!"255 t/m 260" | .XVI => srs!"261 t/m 271" | .XVII => srs!"272 t/m 273e"
   | .XVIII => srs!"273f t/m 286a" | .XIX => srs!"287 t/m 295a" | .XIXA => srs!"296" | .XX => srs!"300 t/m 306a"
   | .XXI => srs!"307 t/m 309" | .XXII => srs!"310 t/m 316" | .XXIII => srs!"317 t/m 320" | .XXIV => srs!"321 t/m 325"
   | .XXV => srs!"326 t/m 339" | .XXVI => srs!"340 t/m 349" | .XXVII => srs!"350 t/m 354b"
@@ -112,9 +112,9 @@ def TitelBoek2.artikelen : TitelBoek2 → Opsomming
 
 /-- De artikelen van een titel van Boek 3. -/
 def TitelBoek3.artikelen : TitelBoek3 → Opsomming
-  | .I => srs!"424 t/m 429a" | .II => srs!"429quater t/m 442a" | .III => srs!"443 t/m 447e" | .IV => srs!"448 t/m 449"
-  | .V => srs!"450" | .VI => srs!"453" | .VII => srs!"458 t/m 461" | .VIII => srs!"462 t/m 468a"
-  | .IX => srs!"470 t/m 475"
+  | .I => srs!"424 t/m 429a" | .II => srs!"429ter t/m 442a" | .III => srs!"443 t/m 447e" | .IV => srs!"448 t/m 449"
+  | .V => srs!"450" | .VI => ⟨[]⟩ | .VII => srs!"458 t/m 461" | .VIII => srs!"462 t/m 468a"
+  | .IX => srs!"470 t/m 474"
 
 /-- Boek 2 loopt van art. 92 tot en met 421. -/
 def boek2 : Opsomming := srs!"92 t/m 421"

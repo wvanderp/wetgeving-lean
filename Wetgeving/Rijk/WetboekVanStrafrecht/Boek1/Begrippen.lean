@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IX: betekenis van uitdrukkingen (art. 78–90novies)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 86b staat in `Boek1/Rechtsmacht.lean`, art. 88 in `Boek1/Straffen.lean`.
 -/
@@ -209,7 +209,8 @@ def art83_1 (p : Wetsplaats) : Bool :=
     (srs!"157, 166, 170".bevat p.artikel && p.onderdeel == 3) ||
     (srs!"161quater, 168".bevat p.artikel && p.onderdeel == 2)
 
-/-- Art. 83 onder 2°: bepalingen die de straf wegens een terroristisch oogmerk verhogen, of samenspanning strafbaar stellen. -/
+/-- Art. 83 onder 2°: bepalingen die de straf wegens een terroristisch oogmerk verhogen, of samenspanning strafbaar stellen. Zoals het er staat: van
+art. 138b nog lid 5, hoewel het terroristisch oogmerk sinds 15 mei 2025 in lid 6 staat (`art83_138bVerschoven`). -/
 @[artikel "83"]
 def art83_2 (p : Wetsplaats) : Bool :=
   srs!"114a, 114b, 120a, 120b, 130a, 176a, 176b, 282c, 289a, 304a, 304b, 415a, 415b".bevat p.artikel ||
@@ -242,6 +243,19 @@ def art83b_voorbereidend (p : Wetsplaats) : Bool :=
     (p.artikel == sr!"197a" && p.lid == 7) ||
     (p.artikel == sr!"311" && p.lid == 1 && p.onderdeel == 6) ||
     (p.artikel == sr!"312" && p.lid == 2 && p.onderdeel == 5)
+
+/-- **Een terroristische aanval op een computernetwerk telt niet meer als terroristisch misdrijf.** Op 15 mei 2025 kwam er in art. 138b een nieuw
+lid 4 bij over buitenlandse mogendheden; de oude leden 4 en 5 schoven op. Art. 83 en 83b schoven niet mee. Naar de letter is nu het
+voorbereiden (lid 5) het terroristische misdrijf, een aanval voor een vreemde staat (lid 4) de voorbereiding daarvan, en valt de aanval met
+terroristisch oogmerk zelf (lid 6) overal buiten. Bedoeld is dat vermoedelijk niet. -/
+theorem art83_138bVerschoven (o : Oogmerk) :
+    terroristischMisdrijf { artikel := sr!"138b", lid := 6 } o = false ∧ art83b_voorbereidend { artikel := sr!"138b", lid := 6 } = false ∧
+    terroristischMisdrijf { artikel := sr!"138b", lid := 5 } o = true ∧ art83b_voorbereidend { artikel := sr!"138b", lid := 4 } = true := by
+  have h1 : art83_1 { artikel := sr!"138b", lid := 6 } = false := by decide
+  have h2 : art83_2 { artikel := sr!"138b", lid := 6 } = false := by decide
+  have h3 : art83_3 { artikel := sr!"138b", lid := 6 } = false := by decide
+  have h4 : art83_2 { artikel := sr!"138b", lid := 5 } = true := by decide
+  refine ⟨?_, by decide, ?_, by decide⟩ <;> simp [terroristischMisdrijf, h1, h2, h3, h4]
 
 /-- **Eén bepaling is beide.** Art. 354a lid 2 is een terroristisch misdrijf (art. 83 onder 2°), en art. 83b noemt heel
 art. 354a als voorbereidend misdrijf. -/
@@ -320,9 +334,10 @@ theorem Boordrol.schepelingIsOpvarende (r : Boordrol) (h : r.schepeling = true) 
 @[artikel "85" 4]
 def art85_lid4_vaartuig (vaartuig inAanbouw : Bool) : Bool := vaartuig && !inAanbouw
 
-/-- Art. 86: een Nederlands schip: een vaartuig dat de wet over zeebrieven als zeeschip aanmerkt. -/
+/-- Art. 86: een Nederlands schip: een vaartuig dat volgens voor Nederland geldende rechtsregels de vlag van het Koninkrijk mag voeren. Sinds
+1 juli 2025 hoeft het geen zeeschip meer te zijn. -/
 @[artikel "86"]
-def art86_nederlandsSchip (vaartuig alsZeeschipAangemerkt : Bool) : Bool := vaartuig && alsZeeschipAangemerkt
+def art86_nederlandsSchip (vaartuig magVlagKoninkrijkVoeren : Bool) : Bool := vaartuig && magVlagKoninkrijkVoeren
 
 /-- Art. 86a lid 1: een Nederlands luchtvaartuig: hier geregistreerd, of zonder bemanning verhuurd aan een huurder met zijn
 hoofdzetel, of anders zijn vaste verblijfplaats, in Nederland. -/
@@ -408,9 +423,20 @@ def art90ter_elektriciteitswerk (stroomwerkOfToebehoren telegraafOfTelefoon : Bo
 
 /-- Art. 90quater: discriminatie: onderscheid, uitsluiting, beperking of voorkeur die gelijke mensenrechten tenietdoet of
 aantast, als doel of als mogelijk gevolg. -/
-@[artikel "90quater"]
+@[artikel "90quater" 1]
 def art90quater_discriminatie (onderscheid tenDoel kanTenGevolgeHebben : Bool) : Bool :=
   onderscheid && (tenDoel || kanTenGevolgeHebben)
+
+/-- De gronden van discriminatie. Sinds 1 juli 2025 staat er "seksuele gerichtheid" en "handicap", zonder verdere omschrijving. -/
+@[artikel "90quater" 2, artikel "44bis", artikel "137c", artikel "137d", artikel "137e", artikel "137f", artikel "137g"]
+inductive Discriminatiegrond where
+  | ras | godsdienstOfLevensovertuiging | geslacht | seksueleGerichtheid | handicap
+  deriving DecidableEq, Repr
+
+/-- Art. 90quater lid 2: discriminatoir oogmerk: het oogmerk haat tegen of discriminatie van een groep op een van de vijf gronden uit te drukken.
+`none`: een andere grond. -/
+@[artikel "90quater" 2]
+def art90quater_lid2_oogmerk (g : Option Discriminatiegrond) (oogmerkHaatOfDiscriminatie : Bool) : Bool := g.isSome && oogmerkHaatOfDiscriminatie
 
 /-- Art. 90quinquies: een instelling voor verpleging van ter beschikking gestelden is een instelling als bedoeld in art. 1.1
 onder g Wet forensische zorg. -/

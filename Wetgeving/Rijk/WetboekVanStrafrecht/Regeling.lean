@@ -8,6 +8,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Maatregelen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Ontzettingsvonnis
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Rechtsmacht
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Samenloop
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.SamenloopTot2026
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Strafmaat
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straftoemeting
@@ -28,9 +29,11 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Scheepvaart
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Valsheid
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vanaf2027
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vermogen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Vernieling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden
+import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden2024
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.GezagEnOverig
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.Overtredingen
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek3.VeiligheidEnOrde
@@ -45,7 +48,7 @@ def regeling : Regelingsgegevens where
   naam := "Wetboek van Strafrecht"
   soort := .wet
   id := some "BWBR0001854"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0001854/2024-02-09"
+  toestand := some "2026-12-17"
+  bron := some "https://wetten.overheid.nl/BWBR0001854/2026-12-17"
 
 end Wetgeving.WetboekVanStrafrecht

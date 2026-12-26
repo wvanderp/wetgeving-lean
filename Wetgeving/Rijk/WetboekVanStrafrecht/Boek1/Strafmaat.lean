@@ -3,8 +3,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: strafmaxima en strafverhoging (art. 9, 10, 18 en 61)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Boek 2 en 3 leggen per artikel vast welke straf is bedreigd (`Strafbedreiging`). Hier staat wat daaruit volgt: het
 maximum in dagen en euro's, en hoe een verhoging met een derde of de helft uitpakt binnen de grenzen van art. 10 en 18.
@@ -75,6 +75,12 @@ de grens. -/
 @[artikel "10" 2]
 def Strafbedreiging.derdeHoger (s : Strafbedreiging) : Strafbedreiging :=
   s.pasGevangenisstrafAan fun d => min (metDerde d) (max d art10_lid2_maximum)
+
+/-- "De op het misdrijf gestelde gevangenisstraf kan met … jaren worden verhoogd" (art. 254). Ook hier blijft vijfentwintig jaren de
+grens. -/
+@[artikel "10" 2]
+def Strafbedreiging.jarenHoger (s : Strafbedreiging) (n : Nat) : Strafbedreiging :=
+  s.pasGevangenisstrafAan fun d => min (d + jaar n) (max d art10_lid2_maximum)
 
 /-- "Wordt de op het feit gestelde gevangenisstraf met een derde verhoogd", bij een misdrijf dat een terroristisch
 misdrijf voorbereidt of gemakkelijk maakt. Dat is zelf geen terroristisch misdrijf (art. 83b), dus art. 10 lid 3 tilt

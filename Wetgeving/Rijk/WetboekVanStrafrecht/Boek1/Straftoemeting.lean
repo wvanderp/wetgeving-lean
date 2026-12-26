@@ -6,8 +6,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 /-!
 # Wetboek van Strafrecht, Boek 1, titel II: voorwaarden, taakstraf, geldboete en aftrek (art. 9a–27)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Duur in dagen, tenzij anders vermeld; `maand` en `jaar` staan in `Boek1/Straffen.lean`.
 -/
@@ -57,11 +57,21 @@ theorem art14a_grens :
     art14a_voorwaardelijk (.gevangenisstraf (jaar 4)) = .hoogstens (jaar 2) ∧
     art14a_voorwaardelijk (.gevangenisstraf (jaar 4 + 1)) = .nietMogelijk := by decide
 
-/-- Art. 14b lid 2: de proeftijd in dagen is hoogstens drie jaar, en tien jaar bij ernstig gevaar voor een nieuw
-misdrijf tegen het lichaam van personen. -/
+/-- Een misdrijf waarvoor de rechter vreest dat de veroordeelde het opnieuw begaat (art. 14b lid 2 en 14e). -/
+@[artikel "14b" 2, artikel "14e"]
+structure VerwachtMisdrijf where
+  artikel : Artikelnr
+  /-- Gericht tegen, of gevaarlijk voor, de onaantastbaarheid van het lichaam van personen. -/
+  tegenLichaam : Bool
+  /-- Er moet ernstig rekening mee worden gehouden. -/
+  ernstigGevaar : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 14b lid 2: de proeftijd in dagen is hoogstens drie jaar, en tien jaar bij ernstig gevaar voor een nieuw misdrijf tegen het lichaam
+van personen. "Voor de toepassing van dit artikel" telt beeldmateriaal van seksueel misbruik van kinderen (art. 252) als zo'n misdrijf. -/
 @[artikel "14b" 1, artikel "14b" 2]
-def art14b_proeftijdMaximum (ernstigGevaarGeweldsmisdrijf : Bool) : Nat :=
-  if ernstigGevaarGeweldsmisdrijf then jaar 10 else jaar 3
+def art14b_proeftijdMaximum (m : VerwachtMisdrijf) : Nat :=
+  if m.ernstigGevaar && (m.tegenLichaam || m.artikel == sr!"252") then jaar 10 else jaar 3
 
 /-- Art. 14c lid 2: de bijzondere voorwaarden 1° tot en met 14°. Art. 77z kent dezelfde voor jeugdigen, met onderwijs
 erbij. -/
@@ -139,9 +149,20 @@ def Voorwaardemaatregel.mogelijk (bijzondereVoorwaardeGesteld binnenProeftijdOfS
   | .wijzigen => binnenProeftijdOfSchorsing
 
 /-- Art. 14e: voorwaarden en toezicht zijn dadelijk uitvoerbaar als ernstig rekening moet worden gehouden met een nieuw
-misdrijf tegen het lichaam van personen. Dezelfde maatstaf verlengt de proeftijd tot tien jaar (art. 14b lid 2). -/
+misdrijf tegen het lichaam van personen. -/
 @[artikel "14e"]
-def art14e_dadelijkUitvoerbaar (ernstigGevaarGeweldsmisdrijf : Bool) : Bool := ernstigGevaarGeweldsmisdrijf
+def art14e_dadelijkUitvoerbaar (m : VerwachtMisdrijf) : Bool := m.ernstigGevaar && m.tegenLichaam
+
+/-- Wat dadelijk uitvoerbaar kan zijn, kan ook een proeftijd van tien jaar krijgen. -/
+theorem art14e_geeftLangeProeftijd (m : VerwachtMisdrijf) (h : art14e_dadelijkUitvoerbaar m = true) :
+    art14b_proeftijdMaximum m = jaar 10 := by
+  simp only [art14e_dadelijkUitvoerbaar, Bool.and_eq_true] at h
+  simp [art14b_proeftijdMaximum, h.1, h.2]
+
+/-- **Een verzamelaar van kindermisbruikbeelden kan tien jaar proeftijd krijgen, maar zijn voorwaarden wachten op het hoger beroep.** De
+gelijkstelling in art. 14b lid 2 geldt alleen "voor de toepassing van dit artikel"; art. 14e heeft haar niet. -/
+theorem art14e_zonder252 : let m : VerwachtMisdrijf := { artikel := sr!"252", tegenLichaam := false }
+    art14b_proeftijdMaximum m = jaar 10 ∧ art14e_dadelijkUitvoerbaar m = false := by decide
 
 /-! ## Art. 21 en 22b–22d: duur en taakstraf -/
 
@@ -162,9 +183,10 @@ def Straftijd.inDagen : Straftijd → Nat
   | .maanden n => maand n
   | .jaren n => jaar n
 
-/-- Art. 22b lid 1 onder b: misdrijven waarvoor nooit alleen een taakstraf volgt. -/
+/-- Art. 22b lid 1 onder b: misdrijven waarvoor nooit alleen een taakstraf volgt: wederspannigheid met letsel, beeldmateriaal van seksueel
+misbruik van kinderen en het bijwonen van een voorstelling daarmee. -/
 @[artikel "22b" 1]
-def art22b_lid1_b : Opsomming := srs!"181, 240b, 248a, 248b, 248c, 250"
+def art22b_lid1_b : Opsomming := srs!"181, 252, 253"
 
 /-- Een veroordeling waarvoor de rechter een taakstraf overweegt. -/
 structure TaakstrafFeiten where

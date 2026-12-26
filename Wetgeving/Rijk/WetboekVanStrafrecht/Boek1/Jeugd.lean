@@ -10,8 +10,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
 /-!
 # Wetboek van Strafrecht, Boek 1, titel VIII A: jeugdigen en jongvolwassenen (art. 77a–77gg)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De verjaring voor jeugdigen (art. 77d) staat in `Boek1/Verval.lean`. Duur in dagen, tenzij anders vermeld.
 -/
@@ -244,32 +244,25 @@ detentie, geen grens. Art. 24c, met een dag per € 25 en een jaar, is voor jeug
 theorem art77l_zonderMaximum (e : Nat) : (Jeugdhoofdstraf.geldboete e).vervangend true = some none ∧
     art77a_uitgesloten.bevat sr!"24c" = true := ⟨rfl, by decide⟩
 
-/-- Art. 77ma lid 1 onder b: zonder art. 181, dat art. 22b wel noemt. -/
-@[artikel "77ma" 1]
-def art77ma_lid1_b : Opsomming := srs!"240b, 248a, 248b, 248c, 250"
-
 /-- Art. 77ma: mag een jeugdige alleen een taakstraf krijgen? Er is geen regel bij herhaling zoals in art. 22b lid 2, en ook
-naast een gedragsmaatregel of plaatsing in een inrichting mag het. -/
+naast een gedragsmaatregel of plaatsing in een inrichting mag het. Sinds 1 juli 2024 noemt het artikel geen misdrijven meer bij nummer. -/
 @[artikel "77ma" 1, artikel "77ma" 2]
 def art77ma_taakstrafToegestaan (f : TaakstrafFeiten) (naastJeugddetentieOfMaatregel : Bool) : Bool :=
   naastJeugddetentieOfMaatregel ||
-    !((f.straf.jarenOfMeer 6 && f.ernstigeInbreukLichaam) || art77ma_lid1_b.bevat f.artikel)
+    !(f.straf.jarenOfMeer 6 && f.ernstigeInbreukLichaam)
 
 /-- Voor een jeugdige gelden minder beperkingen aan de taakstraf dan voor een volwassene. -/
 theorem art77ma_soepeler (f : TaakstrafFeiten) (h : art22b_taakstrafToegestaan f = true) :
     art77ma_taakstrafToegestaan f f.naastVrijheidsbeneming = true := by
-  have hb : ∀ a, art77ma_lid1_b.bevat a = true → art22b_lid1_b.bevat a = true := by
-    intro a ha
-    simp only [art77ma_lid1_b, art22b_lid1_b, Opsomming.bevat, List.any_cons, List.any_nil, Bool.or_eq_true] at ha ⊢
-    exact Or.inr ha
   simp only [art22b_taakstrafToegestaan, art77ma_taakstrafToegestaan, Bool.or_eq_true, Bool.not_eq_true',
     Bool.or_eq_false_iff] at h ⊢
-  rcases h with h | ⟨⟨h1, h2⟩, -⟩
-  · exact .inl h
-  · refine .inr ⟨h1, ?_⟩
-    cases hc : art77ma_lid1_b.bevat f.artikel with
-    | false => rfl
-    | true => rw [hb _ hc] at h2; exact absurd h2 (by decide)
+  exact h.imp id (·.1.1)
+
+/-- **Voor kindermisbruikbeelden kan een zestienjarige een taakstraf krijgen en een volwassene niet.** Art. 22b noemt art. 252, art. 77ma sinds
+1 juli 2024 niet meer. Dat past bij jongeren die beelden van elkaar delen. -/
+theorem art77ma_beeldmateriaal :
+    let f : TaakstrafFeiten := { artikel := sr!"252", straf := gevangenisOfBoete (jaar 6) .vijfde }
+    art77ma_taakstrafToegestaan f false = true ∧ art22b_taakstrafToegestaan f = false := by decide
 
 /-- Art. 77r: de rij-ontzegging kan alleen in de gevallen van art. 179, 179a en 180 Wegenverkeerswet 1994 en art. 30 lid 6
 van de Wet aansprakelijkheidsverzekering motorrijtuigen. -/
@@ -307,8 +300,8 @@ def art77t_lid1_voldoet (nieuwStrafbaarFeit werktMeeIdentificatie werktMeeToezic
   !nieuwStrafbaarFeit && werktMeeIdentificatie && werktMeeToezicht
 
 /-- Art. 77t lid 2: wanneer de maatregel onvoorwaardelijk eindigt: een jaar na de voorwaardelijke beëindiging, of aan het
-eind van de langste verlenging. De verlenging "als bedoeld in artikel 77tb" is met dat artikel vervallen; zij staat nu in
-het Wetboek van Strafvordering. Wanneer de voorwaardelijke beëindiging begint, volgt uit art. 6:2:22 en 6:6:31 van dat wetboek. In dagen na
+eind van de langste verlenging (art. 6:6:32 Wetboek van Strafvordering). Wanneer de voorwaardelijke beëindiging begint, volgt uit art. 6:2:22
+lid 1 van dat wetboek. In dagen na
 het onherroepelijk worden. -/
 @[artikel "77t" 2]
 def art77t_lid2_eind (p : WetboekVanStrafvordering.PijMaatregel) (eindVerlenging : Option Nat) : Nat :=
@@ -509,7 +502,7 @@ def art77gg_lid1_maximum (leeftijd : Nat) (_voltooid : Bool) : Nat := art77i_max
 @[artikel "77gg" 2]
 def art77gg_lid2_maximum (leeftijd _aantalFeiten : Nat) : Nat := art77i_maximum leeftijd
 
-/-- Twee feiten van negen jaar brengen een volwassene op twaalf jaar; voor een zeventienjarige blijft het twee jaar. -/
-theorem art77gg_verschil : art57_gevangenisstraf [jaar 9, jaar 9] = jaar 12 ∧ art77gg_lid2_maximum 17 2 = jaar 2 := by decide
+/-- Twee feiten van negen jaar brengen een volwassene op dertien en een half jaar; voor een zeventienjarige blijft het twee jaar. -/
+theorem art77gg_verschil : art57_gevangenisstraf [jaar 9, jaar 9] = jaar 13 + maand 6 ∧ art77gg_lid2_maximum 17 2 = jaar 2 := by decide
 
 end Wetgeving.WetboekVanStrafrecht

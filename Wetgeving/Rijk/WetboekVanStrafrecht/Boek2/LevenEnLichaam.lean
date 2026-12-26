@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Gemeengevaar
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XIX–XXI: leven, zwangerschap, mishandeling en schuld (art. 287–309)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 "Van het leven beroven" omvat het doden van een levensvatbare vrucht (art. 82a, `art82a_levenBerooft`). Wat zwaar
 lichamelijk letsel is, staat in art. 82 (`Letsel.zwaar`).
@@ -164,19 +164,38 @@ def art296_lid3 : Strafbepaling := strafbaar sr!"296" 3 (gevangenisOfBoete (jaar
 @[artikel "296" 4]
 def art296_lid4 : Strafbepaling := strafbaar sr!"296" 4 (gevangenisOfBoete (jaar 15) .vijfde)
 
-/-- Art. 296: welk lid geldt? Lid 5 maakt alleen "het in het eerste lid bedoelde feit" straffeloos als een arts het verricht in
-een ziekenhuis of kliniek met vergunning volgens de Wet afbreking zwangerschap. Zonder toestemming (lid 3 en 4) werkt dat
+/-- Wie de zwangerschap afbreekt (art. 296 lid 5). -/
+@[artikel "296" 5]
+inductive Behandelaar where
+  /-- a: een arts in een ziekenhuis of kliniek waar dat volgens de Wet afbreking zwangerschap mag. -/
+  | artsInInstelling
+  /-- b: een huisarts, volgens die wet; alleen met medicijnen. -/
+  | huisarts (medicamenteus : Bool)
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 296 lid 5: mag deze behandelaar het? -/
+@[artikel "296" 5]
+def Behandelaar.bevoegd : Behandelaar → Bool
+  | .artsInInstelling => true
+  | .huisarts m => m
+  | .ander => false
+
+/-- Art. 296: welk lid geldt? Lid 5 maakt alleen "het in het eerste lid bedoelde feit" straffeloos voor een bevoegde behandelaar. Zonder toestemming (lid 3 en 4) werkt dat
 niet. Interpretatiekeuze: sterft de vrouw bij een toegestane behandeling met toestemming, dan is er geen feit van lid 1
 meer waarop lid 2 kan voortbouwen; de letterlijke andere lezing laat lid 2 staan. -/
 @[artikel "296" 1, artikel "296" 2, artikel "296" 3, artikel "296" 4, artikel "296" 5]
-def art296_toepasselijk (behandeling weetOfMoetVermoeden toestemming vrouwGestorven artsInBevoegdeInstelling : Bool) :
+def art296_toepasselijk (behandeling weetOfMoetVermoeden toestemming vrouwGestorven : Bool) (door : Behandelaar) :
     Option Strafbepaling :=
   if !(behandeling && weetOfMoetVermoeden) then none
-  else if toestemming then (if vrouwGestorven then art296_lid2 else art296_lid1).als (!artsInBevoegdeInstelling)
+  else if toestemming then (if vrouwGestorven then art296_lid2 else art296_lid1).als (!door.bevoegd)
   else some (if vrouwGestorven then art296_lid4 else art296_lid3)
 
 /-- **De bevoegdheid van de arts vervangt nooit de toestemming.** -/
-theorem art296_toestemming (d a : Bool) : (art296_toepasselijk true true false d a).isSome = true := by cases d <;> rfl
+theorem art296_toestemming (d : Bool) (door : Behandelaar) : (art296_toepasselijk true true false d door).isSome = true := by cases d <;> rfl
+
+/-- **Sinds 1 januari 2025 mag de huisarts de abortuspil geven, maar niet zelf ingrijpen.** -/
+theorem art296_huisarts (m : Bool) : (art296_toepasselijk true true true false (.huisarts m)).isSome = !m := by cases m <;> decide
 
 /-- De strafbepalingen van titel XIX. -/
 def titelXIX : List Strafbepaling :=

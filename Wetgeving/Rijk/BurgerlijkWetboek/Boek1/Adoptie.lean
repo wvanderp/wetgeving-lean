@@ -34,10 +34,10 @@ def art1_228_lid2_titels : List WetboekVanStrafrecht.TitelBoek2 := [.XIII, .XIV,
 def art1_228_lid2_misdrijf (a : WetboekVanStrafrecht.Artikelnr) : Bool := art1_228_lid2_titels.any (·.artikelen.bevat a)
 
 open WetboekVanStrafrecht.Notatie in
-/-- **Een ouder die het kind door schuld doodt of verwondt, houdt zijn stem; een ouder die het mishandelt niet.** Verkrachting (242), mishandeling (300) en verlating (255) staan in de lijst, dood
+/-- **Een ouder die het kind door schuld doodt of verwondt, houdt zijn stem; een ouder die het mishandelt niet.** Opzetverkrachting (243), mishandeling (300) en verlating (255) staan in de lijst, dood
 door schuld (307, titel XXI) en diefstal (310) niet. -/
 theorem art1_228_lid2_grens :
-    ([sr!"242", sr!"255", sr!"285", sr!"287", sr!"300"].all art1_228_lid2_misdrijf) = true ∧ ([sr!"307", sr!"310"].any art1_228_lid2_misdrijf) = false := by decide
+    ([sr!"243", sr!"255", sr!"285", sr!"287", sr!"300"].all art1_228_lid2_misdrijf) = true ∧ ([sr!"307", sr!"310"].any art1_228_lid2_misdrijf) = false := by decide
 
 /-- Lid 2: de rechter kan aan de tegenspraak voorbijgaan. -/
 @[artikel "1:228" 2]

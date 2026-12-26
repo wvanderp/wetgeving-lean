@@ -142,8 +142,8 @@ WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 98 0 0
-WetboekVanStrafrecht 1627 365 0
-WetboekVanStrafvordering 1586 804 1
+WetboekVanStrafrecht 1687 338 0
+WetboekVanStrafvordering 1586 803 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0
 WojewodaSlaskiHvJ2026 4 2 0

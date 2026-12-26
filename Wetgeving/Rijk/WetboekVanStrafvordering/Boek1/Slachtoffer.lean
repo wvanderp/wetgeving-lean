@@ -206,10 +206,10 @@ def art51d_geldt (persoon51f_lid2 individueleBeoordeling : Bool) : Bool := perso
 
 /-! ## Art. 51e: het spreekrecht -/
 
-/-- Art. 51e lid 1: bij welke misdrijven met minder dan acht jaar toch spreekrecht bestaat. -/
+/-- Art. 51e lid 1 (tekst van 1 juli 2026): bij welke misdrijven met minder dan acht jaar toch spreekrecht bestaat. -/
 @[artikel "51e" 1]
 def art51e_genoemd (artikel : Artikelnr) (lid : Nat) : Bool :=
-  srs!"240b, 247, 248a, 248b, 249, 250, 285, 285b, 306 t/m 308, 318, 372".bevat artikel ||
+  srs!"240, 242, 252, 285, 285b, 306 t/m 308, 318, 372".bevat artikel || (srs!"241, 245".bevat artikel && lid == 1) ||
     (srs!"300, 301".bevat artikel && (lid == 2 || lid == 3))
 
 /-- Art. 51e lid 1: bestaat bij dit misdrijf spreekrecht? `art6WVW`: overtreding van art. 6 Wegenverkeerswet 1994. -/
@@ -223,6 +223,11 @@ vereist Wegenverkeerswet1994 art "6" voor art51e_misdrijf omdat "spreekrecht bij
 (art. 311, zes jaar) niet. -/
 example : art51e_genoemd sr!"300" 1 = false ∧ art51e_genoemd sr!"300" 2 = true ∧ art51e_genoemd sr!"285b" 1 = true ∧
     art51e_genoemd sr!"311" 1 = false := by decide
+
+/-- **Het slachtoffer van grooming of wraakporno mag niet spreken, dat van aanranding wel.** Art. 51e noemt art. 251 en 254ba Sr niet, en daar staat
+minder dan acht jaar op. -/
+theorem art51e_seksueleMisdrijven : ([sr!"240", sr!"241", sr!"242", sr!"245", sr!"252"].all (art51e_genoemd · 1)) = true ∧
+    ([sr!"251", sr!"253", sr!"254b", sr!"254ba"].any (art51e_genoemd · 1)) = false := by decide
 
 /-- Wie namens of naast het slachtoffer wil spreken (art. 51e lid 2–8). -/
 @[artikel "51e"]

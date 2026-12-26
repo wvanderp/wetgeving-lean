@@ -3,8 +3,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.BijkomendeStraffen
 /-!
 # Wetboek van Strafrecht, Boek 1: een uitgesproken ontzetting in de tijd (art. 28 en 31)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 `Ontzetting` zegt of de rechter een ontzetting kan uitspreken. Hier staat wat daarna geldt: van wanneer tot wanneer is
 iemand zijn recht kwijt? De Kieswet, de Gemeentewet en de Grondwet bouwen daarop voort.

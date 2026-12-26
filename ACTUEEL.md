@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 172 |
-| gewijzigd, regels nakijken | 39 |
+| actueel | 173 |
+| gewijzigd, regels nakijken | 38 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -141,12 +141,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 66, 67
 - [ ] **WetVervoerGevaarlijkeStoffen**: 2024-01-01 → [2025-01-01](https://wetten.overheid.nl/BWBR0007606/2025-01-01)
   - artikelen met een regel, gewijzigd: 1
-- [ ] **WetboekVanStrafrecht**: 2024-01-01 → [2026-12-17](https://wetten.overheid.nl/BWBR0001854/2026-12-17)
-  - artikelen met een regel, gewijzigd: 4, 7, 14b, 22b, 31, 36e, 36f, 38z, 54a, 57, 58, 60, 63, 70, 71, 77d, 77ma, 77t, 86, 90quater, 98, 98c, 132, 136, 137c, 137d, 137e, 137f, 138aa, 138ab, 138b, 138c, 140a, 152, 177, 178, 179, 197, 197a, 198 en nog 36
-  - artikelen met een regel, nu vervallen: 139h, 240a, 240b, 240c, 248a, 248b, 248c, 248d, 248e, 248f, 475
-  - gewijzigd en genoemd in onze toelichting: 176c, 60a, 453
-  - met de hand vergelijken, niet als artikel in de bron: 151f, 430b
-  - nieuwe artikelen: 44bis, 98d, 151d, 151e, 151f, 189a, 227c, 241, 250a, 253a, 254b, 254ba, 254c, 254d, 273fa, 273fb, 273h, 273i, 285ba, 429ter, 430b
 - [ ] **WetboekVanStrafvordering**: 2024-01-01 → [2026-07-01](https://wetten.overheid.nl/BWBR0001903/2026-07-01)
   - artikelen met een regel, gewijzigd: 2, 6, 36e, 36g, 51ac, 51e, 67, 70, 125p, 126na, 126bb, 126ii, 149a, 151da, 160, 167a, 257d, 260, 278, 279, 280, 361, 412, 434, 481, 495, 511aa, 513, 551, 570, 573, 5.3.16, 5.4.10, 6:4:2, 6:4:8, 6:6:1, 6:6:10, 6:6:13, 6:6:15, 6:6:19 en nog 2
   - artikelen met een regel, nu vervallen: 559, 562

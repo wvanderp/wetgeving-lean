@@ -3,8 +3,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Strafbepaling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXII–XXVI: diefstal, afpersing, verduistering, bedrog en faillissement (art. 310–349)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Art. 335 en 346 staan niet (meer) in de tekst.
 -/
@@ -18,7 +18,7 @@ namespace Wetgeving.WetboekVanStrafrecht
 def art310 : Strafbepaling := strafbaar sr!"310" 0 (gevangenisOfBoete (jaar 4) .vierde)
 /-- Art. 311 lid 1: gekwalificeerde diefstal, met het onderdeel. -/
 @[artikel "311" 1]
-def art311_lid1 (onderdeel : Nat) : Strafbepaling := strafbaar sr!"311" 1 (gevangenisOfBoete (jaar 6) .vierde) onderdeel
+def art311_lid1 (onderdeel : Nat) : Strafbepaling := strafbaar sr!"311" 1 (gevangenisOfBoete (jaar 6) .vijfde) onderdeel
 /-- Art. 311 lid 2: in een woning, en samen of met braak of list. -/
 @[artikel "311" 2]
 def art311_lid2 : Strafbepaling := strafbaar sr!"311" 2 (gevangenisOfBoete (jaar 9) .vijfde)
@@ -97,6 +97,11 @@ theorem diefstal_terrorisme :
     let i : Diefstalomstandigheden := { inWoningOngewenst := true, braakOfValseSleutel := true }
     ({ i with oogmerkTerroristischVoorbereiden := true } : Diefstalomstandigheden).zonderGeweld = i.zonderGeweld ∧
     ({ oogmerkTerroristischVoorbereiden := true } : Diefstalomstandigheden).zonderGeweld.gevangenis = jaar 6 := by decide
+
+/-- **Bij een inbreker kan de staat nu ook onverklaard bezit van de laatste zes jaar afpakken, bij een gewone dief niet.** De ruime ontneming van
+art. 36e lid 3 vraagt een misdrijf met een boete van de vijfde categorie; art. 311 lid 1 heeft die sinds 1 januari 2026. -/
+theorem diefstal_ontneming (n : Nat) : art36e_mogelijk true true .misdrijf (art311_lid1 n).straf (.aannemelijk true) = true ∧
+    art36e_mogelijk true true .misdrijf art310.straf (.aannemelijk true) = false := ⟨rfl, by decide⟩
 
 /-- Art. 313: ontzetting bij diefstal. -/
 @[artikel "313"]
@@ -419,7 +424,8 @@ inductive Diensttijd where
   deriving DecidableEq, Repr
 
 /-- Art. 328ter: welk lid geldt? De werknemer moet in strijd met zijn plicht handelen, waaronder het verzwijgen van de gift
-tegenover zijn werkgever (lid 3); de gever moet dat redelijkerwijs aannemen. Ambtenaren vallen onder art. 177 en 363. -/
+tegenover zijn werkgever (lid 3); de gever moet dat redelijkerwijs aannemen. Ambtenaren vallen onder art. 177 en 363. Lid 6 (ten behoeve
+van een buitenlandse mogendheid) staat in `Strafbepaling.voorMogendheid`. -/
 @[artikel "328ter" 1, artikel "328ter" 2, artikel "328ter" 3, artikel "328ter" 4, artikel "328ter" 5]
 def art328ter_toepasselijk (ambtenaar dienstbetrekkingOfLast giftBelofteOfDienst neemtAanOfVraagt strijdMetPlicht
     verzwijgtTegenoverWerkgever : Bool) (t : Diensttijd) : Option Strafbepaling :=

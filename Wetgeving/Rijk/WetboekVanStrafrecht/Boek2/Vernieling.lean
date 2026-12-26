@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel XXVII: vernieling of beschadiging (art. 350–354b)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De bestanddelen van art. 350, 350c, 351, 351bis en 352 staan in `GevaarEnVernieling`, omdat de APV ermee rekent. Art. 353
 (vervolging bij familie) staat bij `art316_geldtVoor` in `Vermogen`.
@@ -50,12 +50,19 @@ def art352 : Strafbepaling := strafbaar sr!"352" 0 (gevangenisOfBoete (jaar 4) .
 def art350_toepasselijk (f : Aantastingsfeiten) : Option Strafbepaling :=
   (if f.object.dier then art350_lid2 else art350_lid1).als (art350_vervuld f)
 
-/-- Art. 350a lid 2 en 350c lid 2: art. 138b lid 2 en 3 gelden ook hier, dus drie jaar bij een netwerk van getroffen computers
-of oogmerk van bevoordeling, en vijf bij ernstige schade of vitale infrastructuur. De straf in het eerste lid is gelijk aan die
+/-- Art. 350a lid 2 en 350c lid 2: art. 138b lid 2, 3 en 4 gelden ook hier, dus drie jaar bij een netwerk van getroffen computers
+of oogmerk van bevoordeling, vijf bij ernstige schade of vitale infrastructuur, en een derde erbij ten behoeve van een buitenlandse mogendheid.
+De straf in het eerste lid is gelijk aan die
 van art. 138b lid 1. -/
 @[artikel "350a" 2, artikel "350c" 2]
 def metVerzwaring138b (b : Strafbepaling) (f : Bestokingsfeiten) : Strafbepaling :=
-  if f.basis == art138b_lid1 then b else { b with plaats := { b.plaats with lid := 2 }, straf := f.basis.straf }
+  if f.basis == art138b_lid1 && !f.voorMogendheid then b
+  else { b with plaats := { b.plaats with lid := 2 }, straf := (f.basis.voorMogendheid f.voorMogendheid).straf }
+
+/-- **Een vreemde staat die een ziekenhuissysteem laat wissen: zes jaar en acht maanden, een gewone dader vijf.** -/
+theorem metVerzwaring138b_mogendheid (m : Bool) :
+    (metVerzwaring138b art350a_lid1 { opzettelijkEnWederrechtelijkBelemmerd := false, vitaleInfrastructuur := true, voorMogendheid := m }).gevangenis =
+      if m then jaar 6 + maand 8 else jaar 5 := by cases m <;> decide
 
 /-- Art. 350a en 350b: de feiten bij aantasting van gegevens. -/
 @[artikel "350a", artikel "350b"]

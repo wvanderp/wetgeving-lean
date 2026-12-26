@@ -30,10 +30,10 @@ inductive DnaOnderzoek where
   | verwantschap (metDatabank : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 151da lid 3 en 195g lid 3: de misdrijven die onder de acht jaar vallen maar toch genoemd zijn. De onderdelen (art. 141 lid 2 onder 1°,
-181 onder 2°, 281 lid 1 onder 1°, 300 lid 2 en 3, 301 lid 2) zijn hier hele artikelen; `onderdeel` zegt of het genoemde deel het is. -/
+/-- Art. 151da lid 3 en 195g lid 3 (tekst van 1 juli 2026): de misdrijven die onder de acht jaar vallen maar toch genoemd zijn. De onderdelen
+(art. 141 lid 2 onder 1°, 181 onder 2°, 241 lid 1, 245 lid 1, 281 lid 1 onder 1°, 300 lid 2 en 3, 301 lid 2) zijn hier hele artikelen; `onderdeel` zegt of het genoemde deel het is. -/
 @[artikel "151da" 3, artikel "195g" 3]
-def verwantschap_misdrijven : Opsomming := srs!"109, 110, 141, 181, 182, 247, 248a, 248b, 249, 281, 290, 300, 301"
+def verwantschap_misdrijven : Opsomming := srs!"109, 110, 141, 181, 182, 241, 245, 281, 290, 300, 301"
 
 /-- Art. 151d lid 4, 151da lid 3 en de tegenhangers: mag dit onderzoek bij dit misdrijf?
 
@@ -78,10 +78,11 @@ inductive Donor where
   | minderjarigSlachtoffer
   deriving DecidableEq, Repr
 
-/-- Art. 151da lid 2 en 195g lid 2: de misdrijven waarbij van een minderjarige zonder toestemming celmateriaal kan worden afgenomen. -/
+/-- Art. 151da lid 2 en 195g lid 2 (tekst van 1 juli 2026): de misdrijven waarbij van een minderjarige zonder toestemming celmateriaal kan worden
+afgenomen. Art. 195g heeft "250256", zonder scheiding; wij lezen art. 250 en 256, zoals art. 151da. -/
 @[artikel "151da" 2, artikel "195g" 2]
 def minderjarigSlachtoffer_misdrijven : Opsomming :=
-  srs!"197a, 242 t/m 248b, 249, 256, 273f, 278, 287, 289 t/m 291"
+  srs!"197a, 241, 243, 245 t/m 250, 256, 273f, 278, 287, 289 t/m 291"
 
 /-- De afname van celmateriaal. -/
 @[artikel "151b" 1, artikel "195d" 1]

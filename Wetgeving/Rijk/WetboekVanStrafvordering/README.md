@@ -4,6 +4,9 @@ BWBR0001903, toestand van 2024-01-01, [brontekst](https://wetten.overheid.nl/BWB
 
 Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
+Art. 51e lid 1, 67 lid 1, 151da en 195g lid 2 en 3, 160 lid 1, 167a en 551 lid 1 volgen al de tekst van 1 juli 2026, omdat zij naar gewijzigde artikelen
+van het Wetboek van Strafrecht verwijzen. De rest van de regeling moet nog worden bijgewerkt.
+
 Dit is het wetboek van 1921 zoals het op 9 februari 2024 gold, niet het nieuwe Wetboek van Strafvordering.
 
 ## Indeling

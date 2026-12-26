@@ -12,8 +12,8 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
 /-!
 # Wetboek van Strafrecht, Boek 1, titel IIA: maatregelen (art. 36b–38z)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 Duur in dagen (`maand`, `jaar`), tenzij anders vermeld. Of de veiligheid een maatregel eist, is een oordeel en dus invoer.
 -/
@@ -141,11 +141,25 @@ theorem Ontnemingsbedrag.nietMeerDanVoordeel (o : Ontnemingsbedrag) : o.teBetale
   simp only [Ontnemingsbedrag.teBetalen]
   omega
 
-/-- Art. 36e lid 7: bij meer daders (alleen bij lid 1 en 2) betaalt ieder zijn deel, of zijn zij hoofdelijk
-aansprakelijk. Uitkomst: wat de staat van een dader kan vorderen. -/
+/-- Art. 36e lid 7: kan de rechter meer daders samen aansprakelijk stellen, hoofdelijk of voor een deel? Bij lid 3 moet ook aannemelijk zijn dat
+zij een economische eenheid vormden die van het voordeel genoot. -/
 @[artikel "36e" 7]
-def art36e_lid7_vordering (totaal eigenDeel : Nat) (hoofdelijk : Bool) : Nat :=
-  if hoofdelijk then totaal else min eigenDeel totaal
+def art36e_lid7_samenAansprakelijk (grond : Ontnemingsgrond) (daders : Nat) (economischeEenheid : Bool) : Bool :=
+  decide (2 ≤ daders) && match grond with
+    | .uitFeiten .. => true
+    | .aannemelijk _ => economischeEenheid
+
+/-- Art. 36e lid 7: wat de staat van een dader kan vorderen: het geheel bij hoofdelijkheid, of een bepaald deel. Kan samen aansprakelijk
+stellen niet, dan alleen het eigen voordeel. -/
+@[artikel "36e" 7]
+def art36e_lid7_vordering (samen : Bool) (totaal bepaaldDeel eigenVoordeel : Nat) (hoofdelijk : Bool) : Nat :=
+  if !samen then min eigenVoordeel totaal else if hoofdelijk then totaal else min bepaaldDeel totaal
+
+/-- **De partner die zelf niets verdiende, kan toch voor het hele criminele vermogen opdraaien.** Bij het vermoeden van lid 3 kan dat sinds
+1 januari 2026, maar alleen als het paar een economische eenheid vormde. -/
+theorem art36e_lid7_economischeEenheid (totaal : Nat) (eenheid : Bool) :
+    art36e_lid7_vordering (art36e_lid7_samenAansprakelijk (.aannemelijk true) 2 eenheid) totaal 0 0 true = if eenheid then totaal else 0 := by
+  cases eenheid <;> simp [art36e_lid7_vordering, art36e_lid7_samenAansprakelijk]
 
 /-- Een dag gijzeling per volle € 25, met een maximum in dagen (art. 36e lid 11 en 36f lid 5). Art. 6:6:25 Wetboek van Strafvordering rekent
 net zo. -/
@@ -162,8 +176,9 @@ def art36e_lid11_gijzeling (bedrag : Nat) : Nat := gijzelingMaximum bedrag (jaar
 inductive SchadevergoedingBij where
   | veroordelingTotStraf
   | andereMaatregel
-  /-- Een zorgmachtiging op grond van art. 2.3 Wet forensische zorg. -/
-  | zorgmachtiging
+  /-- Een zorgmachtiging of rechterlijke machtiging volgens art. 2.3 Wet forensische zorg, met het onderdeel van lid 1 van dat artikel waarop zij
+  is gegrond. -/
+  | machtigingForensischeZorg (onderdeel : Nat)
   /-- Het feit is erkend, stond in de dagvaarding en telde mee bij de straf ("ad informandum"). -/
   | erkendFeitMeegewogen
   | strafbeschikking
@@ -171,13 +186,20 @@ inductive SchadevergoedingBij where
   | anders
   deriving DecidableEq, Repr
 
+/-- Art. 36f lid 1: opent deze beslissing de weg naar de maatregel? Van de machtigingen alleen die op grond van onderdeel 1°, 2° of 4°. -/
+@[artikel "36f" 1]
+def SchadevergoedingBij.opent : SchadevergoedingBij → Bool
+  | .anders => false
+  | .machtigingForensischeZorg n => n == 1 || n == 2 || n == 4
+  | _ => true
+
 /-- Art. 36f lid 1–4: het bedrag dat kan worden opgelegd: hoogstens de schade waarvoor de verdachte naar burgerlijk recht
 aansprakelijk is (art. 6:162 BW, met de toerekening van lid 3). Betaling in gedeelten kan volgens art. 24a. Het geld is voor het slachtoffer of voor wie zich volgens art. 51f lid 2 Wetboek
 van Strafvordering kan voegen (`voor`). -/
 @[artikel "36f" 1, artikel "36f" 2, artikel "36f" 3, artikel "36f" 4]
 def art36f_maximum (bij : SchadevergoedingBij) (voor : WetboekVanStrafvordering.Voeger) (gevolg : WetboekVanStrafvordering.Gevolg)
     (feit : BurgerlijkWetboek.Gedraging) (schuld voorZijnRekening : Bool) (schade : Nat) : Nat :=
-  if bij == .anders || !voor.kanZichVoegen gevolg ||
+  if !bij.opent || !voor.kanZichVoegen gevolg ||
       !BurgerlijkWetboek.art6_162_lid1_schadevergoeding feit
         (BurgerlijkWetboek.art6_162_lid3_toerekenbaar schuld voorZijnRekening) (decide (0 < schade)) then 0
   else schade
@@ -192,7 +214,7 @@ theorem art36f_gerechtvaardigd (bij : SchadevergoedingBij) (voor : WetboekVanStr
 /-- **Zonder schuld kan de maatregel toch.** Komt de daad volgens de wet voor rekening van de dader (art. 6:162 lid 3 BW), dan is de
 hele schade het maximum, ook als hem geen verwijt treft. Bij tbs is dat van belang: ook een maatregel opent art. 36f. -/
 theorem art36f_zonderSchuld (bij : SchadevergoedingBij) (voor : WetboekVanStrafvordering.Voeger)
-    (gevolg : WetboekVanStrafvordering.Gevolg) (schade : Nat) (hb : bij ≠ .anders) (hv : voor.kanZichVoegen gevolg = true) :
+    (gevolg : WetboekVanStrafvordering.Gevolg) (schade : Nat) (hb : bij.opent = true) (hv : voor.kanZichVoegen gevolg = true) :
     art36f_maximum bij voor gevolg { inbreukOpRecht := true } false true schade = schade ∧
     art36f_maximum bij voor gevolg { inbreukOpRecht := true } false false schade = 0 := by
   cases schade <;>
@@ -613,12 +635,20 @@ veiligheid. Van art. 317 telt alleen lid 1. -/
 def LangdurigToezicht.mogelijk (z : LangdurigToezicht) (veiligheidEist : Bool) : Bool :=
   veiligheidEist && (z.tbs || (z.gevangenisstraf &&
     ((z.misdrijfTegenLichaam && z.straf.jarenOfMeer 4) || z.terroristisch ||
-      srs!"240b, 248c, 248d, 248e, 250, 273f".bevat z.artikel || (z.artikel == sr!"317" && z.lid == 1))))
+      srs!"251 t/m 253, 273f".bevat z.artikel || (z.artikel == sr!"317" && z.lid == 1))))
 
 /-- Art. 38z lid 2: bij een vordering hoort een recent, gemotiveerd en ondertekend reclasseringsadvies. Legt de rechter de
 maatregel ambtshalve op, dan eist de wet geen advies. -/
 @[artikel "38z" 2]
 def art38z_lid2_adviesNodig (opVordering : Bool) : Bool := opVordering
+
+/-- **Langdurig toezicht kan al bij grooming, waarop maar twee jaar staat.** Bij een gewoon misdrijf tegen het lichaam is vier jaar nodig. Een
+kindersekspop (art. 253a, vier jaar) telt niet mee, want de reeks "251 tot en met 253" stopt ervoor. -/
+theorem LangdurigToezicht.seksueleMisdrijven :
+    let z (a : Artikelnr) (jaren : Nat) : LangdurigToezicht :=
+      { artikel := a, straf := gevangenisOfBoete (jaar jaren) .vierde, gevangenisstraf := true }
+    (z sr!"251" 2).mogelijk true = true ∧ ({ z sr!"300" 3 with misdrijfTegenLichaam := true } : LangdurigToezicht).mogelijk true = false ∧
+    (z sr!"253a" 4).mogelijk true = false := by decide
 
 /-- Art. 38z noemt de tbs, maar niet de plaatsing in een ISD-inrichting: bij een veelpleger zonder gevangenisstraf kan de
 maatregel niet. -/

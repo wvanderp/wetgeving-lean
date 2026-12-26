@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.GevaarEnVernieling
 /-!
 # Wetboek van Strafrecht, Boek 2, titel VII: gemeengevaarlijke misdrijven (art. 157–176c)
 
-Bron: BWBR0001854, toestand 1 januari 2024, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001854/2024-02-09>
+Bron: BWBR0001854, toestand 17 december 2026.
+<https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De bestanddelen van art. 157, 158, 161–161ter, 161sexies, 161septies, 162 en 163 staan in `GevaarEnVernieling`. Hier staan
 de straffen daarvan en de overige artikelen. Bijna elk artikel is een ladder: de straf stijgt met het gevaar en de gevolgen.
@@ -554,18 +554,26 @@ def art176b_misdrijven (p : Wetsplaats) : Bool :=
     (srs!"161, 161sexies".bevat p.artikel && (p.onderdeel == 2 || p.onderdeel == 3)) ||
     (p.artikel == sr!"161bis" && (p.onderdeel == 3 || p.onderdeel == 4))
 
-/-- Art. 176 lid 1 en 2 en 176c: de bijkomende straffen van titel VII. -/
-@[artikel "176" 1, artikel "176" 2, artikel "176c"]
+/-- Art. 176 lid 1 en 2 en 176c: de bijkomende straffen van titel VII. Art. 176c lid 2 geeft bij milieuvergiftiging (art. 173a) ontzetting van
+ambten, gewapende macht en het raadsmanschap. -/
+@[artikel "176" 1, artikel "176" 2, artikel "176c" 1, artikel "176c" 2]
 def art176_bijkomend (a : Artikelnr) (inBeroepBegaan terroristisch : Bool) : Bijkomend where
   beroep := inBeroepBegaan && TitelBoek2.VII.artikelen.bevat a
   openbaarmaking := srs!"174, 175".bevat a
-  rechten := if a == sr!"176b" || (terroristisch && srs!"157, 159, 160, 161bis, 161quater, 161sexies, 162, 162a, 164, 166, 168, 170, 172, 173a, 174".bevat a) then [.kiesrecht] else []
+  rechten := (if a == sr!"176b" || (terroristisch && srs!"157, 159, 160, 161bis, 161quater, 161sexies, 162, 162a, 164, 166, 168, 170, 172, 173a, 174".bevat a) then [.kiesrecht] else []) ++
+    (if a == sr!"173a" then rechten1_2_4 else [])
 
 /-- **Een terroristische aanval op een dijk kost het kiesrecht niet.** Art. 176a verzwaart de straf van art. 161, maar
 art. 176c slaat juist dat artikel over. Alle andere artikelen van art. 176a staan er wel in. -/
 theorem art176c_mist161 :
     (art176a_artikelen.reeksen.filter fun (a, _) => (art176_bijkomend a false true).rechten.isEmpty) =
       [(sr!"161", sr!"161")] := by decide
+
+/-- **De beroepsontzetting in art. 176c lid 2 is dubbelop.** Sinds 1 januari 2026 noemt dat lid haar voor art. 173a, maar art. 176 lid 1 geeft haar
+al bij elk misdrijf van de titel. Nieuw zijn alleen de andere rechten. -/
+theorem art176c_lid2_beroepDubbel (t : Bool) : (art176_bijkomend sr!"173a" true t).beroep = (art176_bijkomend sr!"173b" true t).beroep ∧
+    (art176_bijkomend sr!"173a" true false).rechten = rechten1_2_4 ∧ (art176_bijkomend sr!"173b" true false).rechten = [] := by
+  cases t <;> decide
 
 /-- De strafbepalingen van titel VII. -/
 def titelVII : List Strafbepaling :=

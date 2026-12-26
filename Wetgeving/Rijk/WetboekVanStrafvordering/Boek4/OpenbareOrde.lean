@@ -97,7 +97,8 @@ def art549_beroepOpen (doorVerdachte : Bool) : Bool := doorVerdachte
 @[artikel "550"]
 def art550_raadsman (inVerzekering : Bool) : Bool := inVerzekering
 
-/-- Art. 551: bij verdenking van misdrijven tegen de staat en genoemde zedenmisdrijven mogen opsporingsambtenaren voorwerpen vorderen om ze verbeurd te
+/-- Art. 551 (tekst van 1 juli 2026): bij verdenking van misdrijven tegen de staat, aanstotelijke of schadelijke beelden, seksuele misdrijven tegen
+minderjarigen en mensenhandel (art. 92–96, 97a–98d, 151d, 151e, 245–250, 252 en 273f Sr) mogen opsporingsambtenaren voorwerpen vorderen om ze verbeurd te
 verklaren of te onttrekken, en alle verdachte plaatsen betreden. -/
 @[artikel "551" 1, artikel "551" 2]
 def art551_vorderen (genoemdFeit : Bool) (voorVerbeurdverklaringOfOnttrekking : Bool) : Bool := genoemdFeit && voorVerbeurdverklaringOfOnttrekking
