@@ -5,10 +5,10 @@ import Wetgeving.Rijk.Gemeentewet.H01.Gemeentebestuur
 /-!
 # Wet basisregistratie personen, hoofdstuk 1: algemene bepalingen (art. 1.1–1.15)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (`BWBR0033715_2023-10-01_0.xml` uit de
-BWB-repository). De volgende toestand begint op 12 februari 2025, dus deze tekst geldt op
-9 februari 2024.
-<https://wetten.overheid.nl/BWBR0033715/2024-02-09>
+Bron: BWBR0033715, toestand 1 oktober 2026. <https://wetten.overheid.nl/BWBR0033715/2026-10-01>
+
+Sinds 11 november 2025 (Stb. 2025, 304) staan ook de inwoners van Bonaire, Sint Eustatius en Saba in de basisregistratie. Er zijn dus drie
+groepen ingeschrevenen: `Inschrijvingsvorm`.
 
 Keuzes:
 * Verwachtingen over verblijf ("naar redelijke verwachting gedurende een half jaar ten minste
@@ -83,6 +83,10 @@ structure Persoonslijststatus where
   overlijdenActueel : Bool := false
   /-- Het gegeven van vertrek uit Nederland is als actueel gegeven opgenomen. -/
   vertrekActueel : Bool := false
+  /-- De ingeschrevene heeft zijn adres in Bonaire, Sint Eustatius of Saba. -/
+  adresInOpenbaarLichaam : Bool := false
+  /-- Het gegeven van vertrek uit een van de openbare lichamen is als actueel gegeven opgenomen. -/
+  vertrekOpenbaarLichaamActueel : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 1.1 onder f: de ingezetene is de ingeschrevene met een adres in een Nederlandse
@@ -96,6 +100,37 @@ Nederlandse gemeente. -/
 theorem art1_1_f_overledenGeenIngezetene (p : Persoonslijststatus) (h : p.overlijdenActueel = true) :
     art1_1_f_ingezetene p = false := by
   simp [art1_1_f_ingezetene, h]
+
+/-- Art. 1.1 onder ab: de ingezetene van een openbaar lichaam. -/
+@[artikel "1.1"]
+def art1_1_ab_ingezeteneOpenbaarLichaam (p : Persoonslijststatus) : Bool :=
+  p.adresInOpenbaarLichaam && !p.overlijdenActueel && !p.vertrekOpenbaarLichaamActueel
+
+/-- De drie groepen ingeschrevenen. Hoofdstuk 2 heeft voor elk een eigen afdeling. -/
+@[artikel "1.1"]
+inductive Inschrijvingsvorm where
+  /-- Onder f; afdeling 1. -/
+  | ingezetene
+  /-- Onder ab; afdeling 3. -/
+  | openbaarLichaam
+  /-- Alle anderen; afdeling 2. De wet gebruikt "niet-ingezetene", maar omschrijft het niet. -/
+  | nietIngezetene
+  deriving DecidableEq, Repr
+
+/-- De groep waartoe een ingeschrevene behoort. Iemand heeft hooguit één adres. -/
+@[artikel "1.1"]
+def Persoonslijststatus.vorm (p : Persoonslijststatus) : Inschrijvingsvorm :=
+  if art1_1_f_ingezetene p then .ingezetene
+  else if art1_1_ab_ingezeteneOpenbaarLichaam p then .openbaarLichaam
+  else .nietIngezetene
+
+/-- **Wie op Bonaire woont, is geen ingezetene in de zin van deze wet**, hoewel hij wel in de basisregistratie staat. Regels die van de "ingezetene"
+spreken, zoals de aangifteplichten, gelden dus niet voor hem. -/
+theorem art1_1_ab_geenIngezetene (p : Persoonslijststatus) (h : p.adresInNederlandseGemeente = false) :
+    art1_1_f_ingezetene p = false ∧ p.vorm ≠ .ingezetene := by
+  have : art1_1_f_ingezetene p = false := by simp [art1_1_f_ingezetene, h]
+  refine ⟨this, ?_⟩
+  cases hb : art1_1_ab_ingezeteneOpenbaarLichaam p <;> simp [Persoonslijststatus.vorm, this, hb]
 
 /-- Art. 1.1 onder i: een vreemdeling bezit de Nederlandse nationaliteit niet en wordt niet op
 grond van een wettelijke bepaling als Nederlander behandeld. -/
@@ -249,6 +284,15 @@ inductive CaribischGebied where
   | bonaire | sintEustatius | saba
   deriving DecidableEq, Repr
 
+/-- Art. 1.1 onder ac: Nederland is het Europese deel van Nederland. `none` is dat Europese deel. -/
+@[artikel "1.1"]
+def art1_1_ac_nederland (gebied : Option CaribischGebied) : Bool := gebied.isNone
+
+/-- **Een logeeradres op Saba is geen tijdelijk verblijfsadres**, hoe vaak iemand er ook slaapt: onder z vraagt een adres in Nederland. -/
+theorem art1_1_z_nietCaribisch {A : Type} (p : Perioden) (v : Verblijfplaats A) (g : CaribischGebied) (b : Bool) :
+    art1_1_z_tijdelijkVerblijfsadres p v (art1_1_ac_nederland (some g)) b = false := by
+  simp [art1_1_z_tijdelijkVerblijfsadres, art1_1_ac_nederland]
+
 /-- Onder v: Bonaire, Sint Eustatius en Saba zijn de openbare lichamen. -/
 def CaribischGebied.openbaarLichaam : CaribischGebied → Bool
   | .bonaire | .sintEustatius | .saba => true
@@ -256,11 +300,13 @@ def CaribischGebied.openbaarLichaam : CaribischGebied → Bool
 
 /-! ## Art. 1.2–1.5: de basisregistratie, doel en verantwoordelijkheid -/
 
-/-- Art. 1.2: over wie de basisregistratie gegevens bevat. Ingezetenen altijd, niet-ingezetenen
-voor zover de wet daarin voorziet. -/
+/-- Art. 1.2: over wie de basisregistratie gegevens bevat. Ingezetenen altijd, niet-ingezetenen en ingezetenen van een openbaar
+lichaam voor zover de wet daarin voorziet. -/
 @[artikel "1.2"]
-def art1_2_bevatGegevensOver (ingezetene wetVoorzietBijNietIngezetene : Bool) : Bool :=
-  ingezetene || wetVoorzietBijNietIngezetene
+def art1_2_bevatGegevensOver (v : Inschrijvingsvorm) (wetVoorzietErin : Bool) : Bool := v == .ingezetene || wetVoorzietErin
+
+/-- Alleen van ingezetenen staan vanzelf gegevens in de registratie. -/
+theorem art1_2_vanzelf (v : Inschrijvingsvorm) : art1_2_bevatGegevensOver v false = true ↔ v = .ingezetene := by cases v <;> decide
 
 /-- Art. 1.3 lid 1: overheidsorganen krijgen gegevens voor zover noodzakelijk voor hun taak;
 lid 2: derden alleen in bij of krachtens de wet aangewezen gevallen. -/
@@ -274,6 +320,8 @@ inductive Onderwerp where
   | bijhoudingIngezetenen
   /-- Bijhouding volgens hoofdstuk 2, afdeling 2 (niet-ingezetenen). -/
   | bijhoudingNietIngezetenen
+  /-- Bijhouding volgens hoofdstuk 2, afdeling 3 (ingezetenen van een openbaar lichaam). -/
+  | bijhoudingOpenbaarLichaam
   | gemeentelijkeVoorziening
   | centraleVoorzieningen
   | berichtuitwisseling
@@ -283,10 +331,20 @@ inductive Onderwerp where
 @[artikel "1.4"]
 def art1_4_verantwoordelijke : Onderwerp → Orgaan
   | .bijhoudingIngezetenen => college          -- art. 1.4 lid 1
-  | .bijhoudingNietIngezetenen => .onzeMinister -- art. 1.4 lid 2
+  | .bijhoudingNietIngezetenen | .bijhoudingOpenbaarLichaam => .onzeMinister -- art. 1.4 lid 2
   | .gemeentelijkeVoorziening => college       -- art. 1.9 lid 2
   | .centraleVoorzieningen => .onzeMinister    -- art. 1.9 lid 3
   | .berichtuitwisseling => .onzeMinister      -- art. 1.9 lid 4
+
+/-- De bijhouding bij elke groep. -/
+def Inschrijvingsvorm.bijhouding : Inschrijvingsvorm → Onderwerp
+  | .ingezetene => .bijhoudingIngezetenen
+  | .openbaarLichaam => .bijhoudingOpenbaarLichaam
+  | .nietIngezetene => .bijhoudingNietIngezetenen
+
+/-- **Het college houdt alleen ingezetenen bij.** Voor een inwoner van Bonaire doet Onze Minister dat, en niet het bestuurscollege daar. -/
+theorem art1_4_college (v : Inschrijvingsvorm) : art1_4_verantwoordelijke v.bijhouding = college ↔ v = .ingezetene := by
+  cases v <;> decide
 
 /-- Art. 1.5: voor een verstrekking op grond van hoofdstuk 3 is verantwoordelijk wie haar doet
 (Onze Minister in lid 1, het college in lid 2). -/
@@ -432,7 +490,11 @@ inductive Art1_10_Onderwerp where
   /-- b: berichtuitwisseling tussen centrale en gemeentelijke voorzieningen en met ontvangers
   van systematische verstrekkingen. -/
   | berichtuitwisseling
+  /-- c: berichtuitwisseling met de verstrekkingenvoorziening van art. 3a Wet basisadministraties persoonsgegevens BES. -/
+  | berichtuitwisselingBES
   deriving DecidableEq, Repr
+
+vereist WetBasisadministratiesPersoonsgegevensBES art "3a" lid 1 voor Art1_10_Onderwerp omdat "onder c: de verstrekkingenvoorziening"
 
 @[artikel "1.10"]
 def art1_10_regelgever : Orgaan := .kroon
@@ -440,7 +502,8 @@ def art1_10_regelgever : Orgaan := .kroon
 /-- Art. 1.9 en 1.4 stemmen overeen: wie de bijhouding doet, beheert ook de voorziening daarvoor. -/
 theorem art1_9_art1_4 :
     art1_9_verantwoordelijke .gemeentelijk = art1_4_verantwoordelijke .bijhoudingIngezetenen ∧
-    art1_9_verantwoordelijke .centraal = art1_4_verantwoordelijke .bijhoudingNietIngezetenen :=
-  ⟨rfl, rfl⟩
+    art1_9_verantwoordelijke .centraal = art1_4_verantwoordelijke .bijhoudingNietIngezetenen ∧
+    art1_9_verantwoordelijke .centraal = art1_4_verantwoordelijke .bijhoudingOpenbaarLichaam :=
+  ⟨rfl, rfl, rfl⟩
 
 end Wetgeving.WetBasisregistratiePersonen

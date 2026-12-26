@@ -8,7 +8,7 @@ import Wetgeving.Europa.AVG.H03.Inzage
 # Wet BRP, hoofdstuk 2, afdeling 1, § 5 en § 6: verplichtingen en rechten van de burger
 (art. 2.38–2.61)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`).
 
 Keuzes:
 * Termijnen zijn dagnummers. "Uiterlijk op de vijfde dag na X" is de dag `X + 5`; "niet eerder

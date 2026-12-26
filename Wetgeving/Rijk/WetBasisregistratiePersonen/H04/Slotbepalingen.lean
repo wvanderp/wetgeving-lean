@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Burger
 /-!
 # Wet BRP, hoofdstuk 4, afdeling 3: straf- en slotbepalingen (art. 4.17–4.21)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`).
 -/
 
 namespace Wetgeving.WetBasisregistratiePersonen
@@ -66,44 +66,39 @@ theorem art4_17_b_wetenschap : art4_17_beboetbaar (.bewustToelatenOnjuisteInschr
 structure Art4_18_Feiten where
   geboorte : Dag
   overlijden : Option Dag
-  /-- Ingezetene op de dag van overlijden. -/
-  ingezeteneBijOverlijden : Bool
-  /-- Ingezetene op de dag honderd jaar na de geboorte (als hij toen leefde). -/
-  ingezeteneOp100 : Bool
+  /-- De groep waartoe hij hoorde op de dag van overlijden. -/
+  bijOverlijden : Inschrijvingsvorm
+  /-- De groep op de dag honderd jaar na de geboorte (als hij toen leefde). -/
+  op100 : Inschrijvingsvorm
   deriving DecidableEq, Repr
 
 /-- De dag honderd jaar na de geboorte, met 365,25 dagen per jaar (vereenvoudigd). -/
 def honderdJaarNa (geboorte : Dag) : Dag := geboorte + 36525
 
-/-- Art. 4.18: de dag waarop de termijn van art. 12 lid 1 Archiefwet 1995 (overbrenging naar een
-archiefbewaarplaats) aanvangt: bij overlijden als ingezetene die dag; voor wie honderd jaar na de
-geboorte geen ingezetene is, die dag. De vroegste van beide. -/
+/-- Art. 4.18: de dag waarop de termijn van art. 12 lid 1 Archiefwet 1995 (overbrenging naar een archiefbewaarplaats) aanvangt. a: bij overlijden als
+ingezetene, of als ingezetene van een openbaar lichaam, die dag. b: voor wie honderd jaar na de geboorte niet-ingezetene is, die dag. De vroegste van beide. -/
 @[artikel "4.18"]
 def art4_18_aanvang (f : Art4_18_Feiten) : Option Dag :=
   let h := honderdJaarNa f.geboorte
-  let doodAlsIngezetene : Option Dag := if f.ingezeteneBijOverlijden then f.overlijden else none
-  let honderd : Option Dag :=
-    match f.overlijden with
-    | some d => if d < h then (if f.ingezeteneBijOverlijden then none else some h)
-                else (if f.ingezeteneOp100 then none else some h)
-    | none => if f.ingezeteneOp100 then none else some h
-  match doodAlsIngezetene, honderd with
+  let onderA : Option Dag := if f.bijOverlijden = .nietIngezetene then none else f.overlijden
+  -- Wie eerder is overleden, houdt op de honderdste verjaardag de groep die hij bij overlijden had.
+  let vormOp100 := if f.overlijden.any (· < h) then f.bijOverlijden else f.op100
+  let onderB : Option Dag := if vormOp100 = .nietIngezetene then some h else none
+  match onderA, onderB with
   | some a, some b => some (min a b)
   | some a, none => some a
   | none, b => b
 
-/-- Bevinding: wie op zijn honderdste ingezetene is, daarna emigreert en in het buitenland
-overlijdt, valt onder geen van beide gevallen van art. 4.18: bij overlijden geen ingezetene, op de
-honderdjaardag wel. Voor zijn persoonslijst begint de archieftermijn nooit. -/
-theorem art4_18_emigrantNa100 :
-    art4_18_aanvang { geboorte := 0, overlijden := some 40000, ingezeteneBijOverlijden := false,
-                      ingezeteneOp100 := true } = none := by decide
+/-- Bevinding: wie op zijn honderdste ingezetene is, daarna emigreert en in het buitenland overlijdt, valt onder geen van beide gevallen van art. 4.18: bij
+overlijden niet-ingezetene, op de honderdjaardag wel ingezetene. Voor zijn persoonslijst begint de archieftermijn nooit. Voor een eilander geldt hetzelfde. -/
+theorem art4_18_emigrantNa100 (v : Inschrijvingsvorm) (h : v ≠ .nietIngezetene) :
+    art4_18_aanvang { geboorte := 0, overlijden := some 40000, bijOverlijden := .nietIngezetene, op100 := v } = none := by
+  cases v <;> first | decide | exact absurd rfl h
 
-/-- Wie als ingezetene overlijdt, krijgt als aanvang de overlijdensdag. -/
-theorem art4_18_overledenIngezetene (g d : Dag) (h : d < honderdJaarNa g) :
-    art4_18_aanvang { geboorte := g, overlijden := some d, ingezeteneBijOverlijden := true,
-                      ingezeteneOp100 := false } = some d := by
-  simp [art4_18_aanvang, h]
+/-- Wie als ingezetene of op een van de eilanden overlijdt, krijgt als aanvang de overlijdensdag. -/
+theorem art4_18_overledenIngezetene (g d : Dag) (v : Inschrijvingsvorm) (hv : v ≠ .nietIngezetene) (h : d < honderdJaarNa g) :
+    art4_18_aanvang { geboorte := g, overlijden := some d, bijOverlijden := v, op100 := .nietIngezetene } = some d := by
+  simp [art4_18_aanvang, h, hv]
 
 /-! ## Art. 4.19–4.21 -/
 

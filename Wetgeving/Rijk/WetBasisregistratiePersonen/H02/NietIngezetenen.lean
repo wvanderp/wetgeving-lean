@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Mededelingen
 /-!
 # Wet BRP, hoofdstuk 2, afdeling 2: niet-ingezetenen (art. 2.62–2.81)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`).
 
 Onze Minister houdt de gegevens over niet-ingezetenen bij (art. 1.4 lid 2), via
 inschrijfvoorzieningen (RNI-loketten, art. 2.64). Gegevens komen van de betrokkene zelf, van
@@ -16,16 +16,11 @@ namespace Wetgeving.WetBasisregistratiePersonen
 
 /-! ## § 1. Art. 2.62–2.65: algemeen -/
 
-/-- Art. 2.63 lid 1: afdeling 2 geldt voor wie niet als ingezetene is ingeschreven, behalve wie
-bij overlijden ingezetene was (die blijft onder afdeling 1, art. 2.1 lid 1). -/
+/-- Art. 2.63 lid 1: afdeling 2 geldt voor wie niet als ingezetene of als ingezetene van een openbaar lichaam is ingeschreven, behalve
+wie dat bij zijn overlijden was. De laatste twee feiten gaan over een openbaar lichaam. -/
 @[artikel "2.63" 1]
-def art2_63_vanToepassing (alsIngezeteneIngeschreven ingezeteneBijOverlijden : Bool) : Bool :=
-  !alsIngezeteneIngeschreven && !ingezeteneBijOverlijden
-
-/-- Afdeling 1 en 2 sluiten elkaar uit en dekken samen iedere ingeschrevene. -/
-theorem art2_1_art2_63_partitie (a b : Bool) :
-    art2_1_lid1_vanToepassing a b = !art2_63_vanToepassing a b := by
-  cases a <;> cases b <;> rfl
+def art2_63_vanToepassing (alsIngezeteneIngeschreven ingezeteneBijOverlijden olIngeschreven olBijOverlijden : Bool) : Bool :=
+  !(alsIngezeteneIngeschreven || olIngeschreven) && !(ingezeteneBijOverlijden || olBijOverlijden)
 
 /-- Art. 2.63 lid 3 en 4: wordt de ingeschrevene ingezetene, dan worden de gegevens opnieuw
 vastgesteld volgens afdeling 1, behalve het tijdelijk verblijfsadres en de contactgegevens. -/
@@ -33,7 +28,15 @@ vastgesteld volgens afdeling 1, behalve het tijdelijk verblijfsadres en de conta
 def art2_63_opnieuwVastTeStellen (tijdelijkVerblijfsadresOfContact : Bool) : Bool :=
   !tijdelijkVerblijfsadresOfContact
 
-/-- Art. 2.64: de voorzieningen die Onze Minister in Nederland in stand houdt. -/
+/-- Art. 2.64: er zijn voorzieningen in Nederland en in ten minste een van de openbare lichamen. -/
+@[artikel "2.64"]
+def art2_64_plaatsen (inNederland : Bool) (caribisch : List CaribischGebied) : Bool :=
+  inNederland && caribisch.any CaribischGebied.openbaarLichaam
+
+/-- Een loket op Curaçao is niet genoeg: dat is een land, geen openbaar lichaam. -/
+theorem art2_64_curacao : art2_64_plaatsen true [.curacao] = false ∧ art2_64_plaatsen true [.curacao, .bonaire] = true := by decide
+
+/-- Art. 2.64: waarvoor die voorzieningen er zijn. -/
 @[artikel "2.64"]
 inductive Art2_64_Inschrijfvoorziening where
   | inschrijven
@@ -49,6 +52,12 @@ structure Art2_65_Aanwijzing where
   /-- Geen beperking tot gevallen als `none`. -/
   gevallen : Option (List String) := none
   deriving DecidableEq, Repr
+
+/-- Art. 2.65 lid 1 en 2: wie kan worden aangewezen. Sinds 11 november 2025 ook een bestuursorgaan op Bonaire, Sint Eustatius of Saba. -/
+@[artikel "2.65" 1, artikel "2.65" 2]
+def art2_65_aanwijsbaar (bestuursorgaan bestuursorgaanBES : Bool) : Bool := bestuursorgaan || bestuursorgaanBES
+
+vereist WetAdministratieveRechtspraakBES art "2" lid 1 voor art2_65_aanwijsbaar omdat "lid 2: wat daar een bestuursorgaan is"
 
 def Art2_65_Aanwijzing.omvat (a : Art2_65_Aanwijzing) (taak geval : String) : Bool :=
   a.taken.contains taak && (a.gevallen.map (·.contains geval)).getD true
@@ -78,6 +87,8 @@ structure Art2_66_Feiten where
   /-- Art. 2.67 lid 5 en 2.68 lid 4: betrokkene komt in aanmerking voor inschrijving als
   ingezetene. -/
   ingezeteneWaardig : Bool := false
+  /-- Art. 2.67 lid 5: betrokkene komt in aanmerking voor inschrijving als ingezetene van een openbaar lichaam (afdeling 3). -/
+  openbaarLichaamWaardig : Bool := false
   /-- Art. 2.68 lid 2: het bestuursorgaan verwerkt zelf gegevens over betrokkene voor zijn taak. -/
   eigenTaak : Bool := true
   deriving DecidableEq, Repr
@@ -87,13 +98,19 @@ structure Art2_66_Feiten where
 def art2_66_inschrijven (f : Art2_66_Feiten) : Bool :=
   !f.alIngeschreven && f.identiteitVastgesteld && !f.ingezeteneWaardig &&
     match f.verzoeker with
-    | .betrokkene => f.bescheidenOvergelegd && f.inPersoonOfVrijgesteld
+    | .betrokkene => f.bescheidenOvergelegd && f.inPersoonOfVrijgesteld && !f.openbaarLichaamWaardig
     | .bestuursorgaan => f.eigenTaak
 
 /-- Wie ingezetene moet worden, kan niet kiezen voor de RNI: afdeling 1 gaat voor. -/
 theorem art2_67_lid5_ingezetenenNiet (f : Art2_66_Feiten) (h : f.ingezeteneWaardig = true) :
     art2_66_inschrijven f = false := by
   simp [art2_66_inschrijven, h]
+
+/-- **Bevinding: een inwoner van Bonaire kan niet zelf als niet-ingezetene worden ingeschreven, maar een bestuursorgaan kan dat wel vragen.** Art. 2.67 lid 5
+sluit sinds 11 november 2025 ook afdeling 3 uit. Art. 2.68 lid 4 is niet aangepast en noemt nog alleen afdeling 1. -/
+theorem art2_68_lid4_afdeling3Ontbreekt :
+    let f (v : Art2_66_Verzoeker) : Art2_66_Feiten := { verzoeker := v, identiteitVastgesteld := true, openbaarLichaamWaardig := true }
+    art2_66_inschrijven (f .betrokkene) = false ∧ art2_66_inschrijven (f .bestuursorgaan) = true := by decide
 
 /-- Bevinding: art. 2.68 eist niet dat de betrokkene in persoon verschijnt; het bestuursorgaan
 moet alleen de identiteit "deugdelijk" vaststellen. Een inschrijving door een bestuursorgaan kan

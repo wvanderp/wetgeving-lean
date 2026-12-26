@@ -1,11 +1,12 @@
 import Basis.Verwijzing
+import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.OpenbareLichamen
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H03.Verstrekking
 
 /-!
 # Wet BRP, hoofdstuk 4, afdeling 1, 2 en 2a: toezicht, overgangsbepalingen en experimenten
 (art. 4.1–4.16a)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`). Art. 4.14 is vervallen.
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`). Art. 4.14 is vervallen.
 
 De overgangsbepalingen (art. 4.4–4.16) gelden tot een bij koninklijk besluit te bepalen datum.
 Of die datum op de peildatum al is verstreken, is invoer.
@@ -49,6 +50,42 @@ def art4_3_uittrekselNaar : Orgaan → List Orgaan
   | .gemeente .college => [.autoriteitPersoonsgegevens, .onzeMinister]
   | .onzeMinister => [.autoriteitPersoonsgegevens]
   | _ => []
+
+/-- De plaatsen waar persoonsgegevens over een ingeschrevene staan. -/
+@[artikel "4.3a"]
+inductive Register where
+  /-- De centrale voorzieningen van de basisregistratie. -/
+  | centraal
+  /-- De verstrekkingenvoorziening voor de eilanden (art. 3a Wet basisadministraties persoonsgegevens BES). -/
+  | verstrekkingenvoorziening
+  deriving DecidableEq, Repr
+
+/-- Art. 4.3a lid 1: Onze Minister onderzoekt periodiek of deze twee met elkaar overeenstemmen. -/
+@[artikel "4.3a" 1]
+def art4_3a_lid1_onderzocht : List Register := [.centraal, .verstrekkingenvoorziening]
+
+vereist WetBasisadministratiesPersoonsgegevensBES art "3a" voor art4_3a_lid1_onderzocht omdat "de verstrekkingenvoorziening"
+
+/-- Wie na het onderzoek inlichtingen kan krijgen. -/
+@[artikel "4.3a" 2]
+inductive OntvangerInlichtingen where
+  | college
+  | bestuurscollege
+  deriving DecidableEq, Repr
+
+/-- Art. 4.3a lid 2: het college of bestuurscollege dat er belang bij heeft, krijgt zo spoedig mogelijk de inlichtingen. -/
+@[artikel "4.3a" 2]
+def art4_3a_lid2_inlichten (vorm : Inschrijvingsvorm) : Option OntvangerInlichtingen :=
+  match vorm with
+  | .ingezetene => some .college
+  | .openbaarLichaam => some .bestuurscollege
+  | .nietIngezetene => none
+
+/-- **Een fout over een eilander wordt op het eiland hersteld.** Onze Minister is verantwoordelijk voor de bijhouding (art. 1.4 lid 2), maar neemt de gegevens over
+van het bestuurscollege (art. 2.85 lid 1). -/
+theorem art4_3a_lid2_eiland :
+    art1_4_verantwoordelijke Inschrijvingsvorm.openbaarLichaam.bijhouding = .onzeMinister ∧
+      art4_3a_lid2_inlichten .openbaarLichaam = some .bestuurscollege := ⟨rfl, rfl⟩
 
 /-! ## Afdeling 2: overgangsbepalingen -/
 
@@ -114,25 +151,42 @@ verstrekking aan derden (niet via art. 3.3) of aan de betrokkene zelf. -/
 def art4_8_heffingMogelijk (r : OudRegister) (aanDerde viaArt3_3 aanBetrokkene : Bool) : Bool :=
   r != .persoonsregister && ((aanDerde && !viaArt3_3) || aanBetrokkene)
 
-/-- Art. 4.9: tot een bij KB te bepalen datum wordt naast het BSN het administratienummer
-(A-nummer) opgenomen, en mogen overheidsorganen (lid 4) en derden (lid 5) het gebruiken. Daarna
-niet meer (lid 6). -/
-@[artikel "4.9"]
-def art4_9_aNummerGebruik (voorEinddatum overheidsorgaan nodigVoorJuisteVerstrekking : Bool) :
-    Bool :=
-  voorEinddatum && (overheidsorgaan || nodigVoorJuisteVerstrekking)
+/-- Art. 4.9 lid 1, 2 en 3: de data die bij koninklijk besluit worden bepaald, voor elke groep een eigen. `none`: nog niet bepaald. -/
+@[artikel "4.9" 1, artikel "4.9" 2, artikel "4.9" 3]
+structure Art4_9_Data where
+  ingezetenen : Option Dag := none
+  nietIngezetenen : Option Dag := none
+  openbaarLichaam : Option Dag := none
+  deriving DecidableEq, Repr
 
-/-- Na de einddatum mag niemand het A-nummer nog gebruiken (lid 6). -/
-theorem art4_9_lid6_naEinddatum (a b : Bool) : art4_9_aNummerGebruik false a b = false := rfl
+/-- De datum voor een groep. -/
+def Art4_9_Data.voor (d : Art4_9_Data) : Inschrijvingsvorm → Option Dag
+  | .ingezetene => d.ingezetenen
+  | .nietIngezetene => d.nietIngezetenen
+  | .openbaarLichaam => d.openbaarLichaam
 
-/-- Bevinding: art. 4.9 lid 1 en 2 spreken over personen ingeschreven "op grond van hoofdstuk 1,
-afdeling 1, paragraaf 2" en "hoofdstuk 1, afdeling 2, paragraaf 2". Hoofdstuk 1 heeft geen
-afdelingen; de inschrijving staat in hoofdstuk 2, afdeling 1, § 2 (ingezetenen) en afdeling 2, § 2
-(niet-ingezetenen). Bedoeld is vermoedelijk hoofdstuk 2. Het model leest het zo. -/
-@[artikel "4.9"]
-def art4_9_verwijzing (lid : Nat) : String :=
-  if lid = 1 then "hoofdstuk 2, afdeling 1, § 2 (art. 2.2–2.6)"
-  else "hoofdstuk 2, afdeling 2, § 2 (art. 2.66–2.68)"
+/-- Art. 4.9 lid 1–3: naast het burgerservicenummer wordt tot die datum ook het administratienummer (A-nummer) opgenomen. -/
+@[artikel "4.9" 1, artikel "4.9" 2, artikel "4.9" 3]
+def art4_9_opnemen (d : Art4_9_Data) (v : Inschrijvingsvorm) (op : Dag) : Bool := (d.voor v).all fun e => decide (op < e)
+
+/-- Art. 4.9 lid 4: "tot de laatste van de in de aanhef van het eerste en tweede lid bedoelde data". Lid 3 telt niet mee. -/
+@[artikel "4.9" 4]
+def art4_9_lid4_voorEinddatum (d : Art4_9_Data) (op : Dag) : Bool :=
+  art4_9_opnemen d .ingezetene op || art4_9_opnemen d .nietIngezetene op
+
+/-- Art. 4.9 lid 5, 6 en 7: overheidsorganen mogen het A-nummer gebruiken, derden alleen voor een juiste verstrekking, en na de einddatum niemand. -/
+@[artikel "4.9" 5, artikel "4.9" 6, artikel "4.9" 7]
+def art4_9_aNummerGebruik (d : Art4_9_Data) (op : Dag) (overheidsorgaan nodigVoorJuisteVerstrekking : Bool) : Bool :=
+  art4_9_lid4_voorEinddatum d op && (overheidsorgaan || nodigVoorJuisteVerstrekking)
+
+/-- Zolang er geen data zijn bepaald, mag het A-nummer worden gebruikt. -/
+theorem art4_9_zonderBesluit (op : Dag) : art4_9_aNummerGebruik {} op true false = true := rfl
+
+/-- **Bevinding: lid 4 vergeet de eilanden.** Lid 3 kwam er op 11 november 2025 bij, maar lid 4 rekent alleen met de data van lid 1 en 2. Komt de datum voor de
+openbare lichamen later, dan wordt het A-nummer van een eilander nog opgenomen terwijl niemand het mag gebruiken. -/
+theorem art4_9_lid4_lid3Ontbreekt :
+    let d : Art4_9_Data := { ingezetenen := some 10, nietIngezetenen := some 10, openbaarLichaam := some 20 }
+    art4_9_opnemen d .openbaarLichaam 15 = true ∧ ∀ o n, art4_9_aNummerGebruik d 15 o n = false := by decide
 
 /-- Art. 4.10: oude autorisatiebesluiten onder de Wet GBA (art. 91 lid 1 en 99 lid 7) gelden als
 besluiten op grond van art. 3.2 en 3.3. -/
@@ -185,6 +239,8 @@ inductive Art4_16a_Onderdeel where
   | h1Paragraaf4
   | h2Afd1Paragraaf2tot6
   | h2Afd2
+  /-- Sinds 11 november 2025: de ingezetenen van een openbaar lichaam. -/
+  | h2Afd3
   | h3
   /-- Alle andere bepalingen. -/
   | ander
@@ -208,6 +264,10 @@ structure Art4_16a_Experiment where
 def Art4_16a_Experiment.toegestaan (e : Art4_16a_Experiment) : Bool :=
   decide (e.duurJaren ≤ 4) && !e.afwijkingen.contains .ander && e.gelijkwaardigAlternatief &&
     decide (WetBasisregistratiePersonen.voorhangDagen ≤ e.voorhangDagen)
+
+/-- Een experiment mag de regels voor elke groep ingeschrevenen raken, maar niet die over toezicht. -/
+theorem art4_16a_afdelingen (o : Art4_16a_Oogmerk) (a : Art4_16a_Onderdeel) :
+    (Art4_16a_Experiment.toegestaan ⟨o, [a], 4, true, voorhangDagen⟩) = true ↔ a ≠ .ander := by cases a <;> simp [Art4_16a_Experiment.toegestaan]
 
 /-- Art. 4.16a lid 4: het verslag aan de Staten-Generaal komt ten minste drie maanden voor het
 einde van het experiment; lid 5: niet nodig als er al een wetsvoorstel is ingediend. Dan kan de

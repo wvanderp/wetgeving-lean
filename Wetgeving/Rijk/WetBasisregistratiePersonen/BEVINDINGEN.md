@@ -1,5 +1,18 @@
 # Bevindingen: Wet basisregistratie personen
 
+Bij de toestand van 1 oktober 2026.
+
+## De eilanden (sinds 11 november 2025)
+
+- **Het vertrek van een eiland kan naar de letter niet worden opgenomen** (`art2_84_vertrekOntbreekt`). Volgens art. 1.1 onder ab houdt iemand op ingezetene van een openbaar lichaam te zijn als zijn vertrek op de persoonslijst staat. Art. 2.84 lid 1 noemt "uitsluitend" vier algemene gegevens. Onder 4° staat alleen het adres; art. 2.7 noemt ook verblijf en vertrek. Een andere lezing is dat het vertrek een administratief "gegeven in verband met de inschrijving" is (onder b, 1°). De AMvB die de gegevens nader bepaalt, is niet nagezocht.
+- **Een bestuursorgaan mag nog vragen een eilander als niet-ingezetene in te schrijven** (`art2_68_lid4_afdeling3Ontbreekt`). Art. 2.67 lid 5 sluit wie onder afdeling 3 valt uit, art. 2.68 lid 4 niet. Waarschijnlijk vergeten.
+- **Het gebruik van het A-nummer kan eerder eindigen dan de opneming ervan** (`art4_9_lid4_lid3Ontbreekt`). Art. 4.9 lid 4 rekent met de data van lid 1 en 2, niet met die van het nieuwe lid 3. Ook de toekenning en opneming regelt lid 4 alleen voor niet-ingezetenen.
+- Art. 2.64 onder b houdt loketten in stand voor "verzoeken van niet-ingezetenen", maar art. 2.86 laat ook eilanders hun verzoek daar doen.
+- Art. 2.86 verklaart, net als art. 2.81 lid 3, art. 2.56a lid 4 (gegevens over een overleden kind verwijderen) van overeenkomstige toepassing. Art. 2.84 kent die gegevens niet.
+- De wet gebruikt "niet-ingezetene" vaak, maar omschrijft het niet. Sinds er drie groepen zijn, is dat minder duidelijk. Het model leest: iedere ingeschrevene die niet onder art. 1.1 onder f of ab valt.
+
+## Overig
+
 - Art. 1.1 onder o, 1°: bij een gelijk aantal overnachtingen op twee woonadressen bepaalt de wet niet welk adres het woonadres is (`art1_1_o_gelijkeStand`).
 - Art. 1.1 onder t en u: een publiekrechtelijke rechtspersoon zelf is geen overheidsorgaan (geen orgaan) en geen derde (`art1_1_publiekrechtelijkeRechtspersoonNergens`).
 - Art. 2.7 lid 3 noemt alleen art. 2.57 als grond om een algemeen gegeven te verwijderen, maar art. 2.56a lid 4 verwijdert ook gegevens over een levenloos geboren kind (`art2_7_lid3_overledenKind`).
@@ -15,7 +28,10 @@
 - Art. 3.21 lid 1 onder b: bij geheimhouding verstrekt de bijhoudingsgemeente op grond van art. 3.9 ook niet met toestemming van de ingeschrevene (`art3_21_toestemmingBijGeheimhouding`).
 - Art. 3.12 lid 4 eist een kostenregeling, art. 3.17 lid 3 maakt verstrekking op grond van art. 3.12 kosteloos (`art3_12_art3_17_spanning`).
 - Art. 4.5 lid 4 verklaart art. 4.4 lid 3 (beperking van wat mag worden verstrekt) niet van toepassing op het schakelregister (`art4_5_schakelregisterZonderLid3`).
-- Art. 4.9 lid 1 en 2 verwijzen naar "hoofdstuk 1, afdeling 1 (2), paragraaf 2"; hoofdstuk 1 heeft geen afdelingen, bedoeld is hoofdstuk 2 (`art4_9_verwijzing`).
 - Art. 4.16a lid 5: een experiment kan bij een aanhangig wetsvoorstel onbeperkt worden verlengd (`art4_16a_vierJaar`).
 - Art. 4.17: overtreding van art. 2.80 (identiteitsdocument voor Onze Minister) is niet beboetbaar (`art4_17_art2_80_nietBeboetbaar`).
-- Art. 4.18: voor wie op zijn honderdste ingezetene is en daarna in het buitenland overlijdt, begint de archieftermijn nooit (`art4_18_emigrantNa100`).
+- Art. 4.18: voor wie op zijn honderdste ingezetene is en daarna in het buitenland overlijdt, begint de archieftermijn nooit (`art4_18_emigrantNa100`). De nieuwe tekst van 11 november 2025 lost dat niet op.
+
+## Opgelost
+
+- Art. 4.9 lid 1 en 2 verwezen naar hoofdstuk 1, dat geen afdelingen heeft. Sinds 11 november 2025 staat er hoofdstuk 2.

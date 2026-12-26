@@ -146,10 +146,12 @@ import Wetgeving.Rijk.Waterschapswet.Regeling
 import Wetgeving.Rijk.Wegenverkeerswet1994.Regeling
 import Wetgeving.Rijk.Wegenwet.Regeling
 import Wetgeving.Rijk.WetAdministratiefrechtelijkeHandhavingVerkeersvoorschriften.Regeling
+import Wetgeving.Rijk.WetAdministratieveRechtspraakBES.Regeling
 import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.Regeling
 import Wetgeving.Rijk.WetAlgemeneRegelsHerindeling.Regeling
 import Wetgeving.Rijk.WetAmbtenarenDefensie.Regeling
 import Wetgeving.Rijk.WetArbeidVreemdelingen.Regeling
+import Wetgeving.Rijk.WetBasisadministratiesPersoonsgegevensBES.Regeling
 import Wetgeving.Rijk.WetBasisregistratiePersonen.Regeling
 import Wetgeving.Rijk.WetBeedigingInhuldigingKoning.Regeling
 import Wetgeving.Rijk.WetBeedigingMinistersKamerleden.Regeling

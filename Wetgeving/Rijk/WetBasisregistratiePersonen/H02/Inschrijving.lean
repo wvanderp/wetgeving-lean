@@ -8,7 +8,7 @@ import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 # Wet BRP, hoofdstuk 2, afdeling 1, § 1–3: inschrijving en opneming van gegevens over
 ingezetenen (art. 2.1–2.26)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`).
 
 Keuzes:
 * De rangorde van bronnen in art. 2.8 en 2.8a is een lijst van rangen: het gegeven wordt
@@ -147,6 +147,8 @@ inductive Art2_7_AlgemeenGegeven where
   | geslachtsnaamgebruik
   | kieswet
   | paspoortwet
+  /-- 13°: gegevens voor de Wet op de Nederlandse identiteitskaart, sinds 1 oktober 2026 (Stb. 2026, 180). -/
+  | identiteitskaart
   deriving DecidableEq, Repr
 
 /-- Art. 2.7 lid 1 onder b: de administratieve gegevens. -/
@@ -167,20 +169,25 @@ inductive Art2_7_Gegeven where
   deriving DecidableEq, Repr
 
 /-- Art. 2.7 lid 3: een opgenomen algemeen gegeven blijft opgenomen, behalve bij verwijdering op
-grond van art. 2.57 en behalve de Kieswet- en Paspoortwetgegevens (11° en 12°). -/
+grond van art. 2.57 en behalve de Kieswet- en Paspoortwetgegevens en die over de identiteitskaart (11°, 12° en 13°). -/
 @[artikel "2.7" 3]
 def art2_7_lid3_blijftOpgenomen (g : Art2_7_AlgemeenGegeven) (verwijderdArt2_57 : Bool) : Bool :=
   match g with
-  | .kieswet | .paspoortwet => false
+  | .kieswet | .paspoortwet | .identiteitskaart => false
   | _ => !verwijderdArt2_57
 
-/-- Art. 2.7 lid 4: de AMvB regelt verwijdering en vernietiging van 11°, 12° en alle
+/-- Art. 2.7 lid 4: de AMvB regelt verwijdering en vernietiging van 11°, 12°, 13° en alle
 administratieve gegevens. -/
 @[artikel "2.7" 4]
 def art2_7_lid4_verwijderingBijAmvb : Art2_7_Gegeven → Bool
-  | .algemeen .kieswet | .algemeen .paspoortwet => true
+  | .algemeen .kieswet | .algemeen .paspoortwet | .algemeen .identiteitskaart => true
   | .administratief _ => true
   | _ => false
+
+/-- **Lid 3 en 4 sluiten op elkaar aan.** Een algemeen gegeven blijft staan, tenzij de AMvB de verwijdering regelt. Vergeet de wetgever bij een nieuw
+onderdeel een van beide leden, dan klopt dit niet meer. -/
+theorem art2_7_lid3_lid4 (g : Art2_7_AlgemeenGegeven) :
+    art2_7_lid3_blijftOpgenomen g false = !art2_7_lid4_verwijderingBijAmvb (.algemeen g) := by cases g <;> rfl
 
 /-- Bevinding: art. 2.7 lid 3 noemt art. 2.57 als enige uitzondering, maar art. 2.56a lid 4
 verwijdert ook algemene gegevens (over een overleden kind, 2°). Die verwijdering is in lid 3 niet
@@ -345,6 +352,19 @@ def art2_9_lid2_c_verblijf (v : Vreemdelingenwet2000.Verblijf) (dag : Dag) : Boo
 def Art2_9_Feiten.verklaringNietVereist (f : Art2_9_Feiten) : Bool :=
   decide (10 ≤ f.jarenSindsVoltrekking) || f.geeindigd || f.ambtshalve ||
     f.verblijf.any fun (v, dag) => art2_9_lid2_c_verblijf v dag
+
+/-- **Een asielvergunning ontslaat niet meer van de verklaring over een schijnhuwelijk.** Art. 8 onder d van de Vreemdelingenwet 2000 was tot 12 juni 2026
+ook de asielvergunning voor onbepaalde tijd. Die wordt niet meer verleend, en de asielvergunning van nu staat onder c. Wie de oude nog heeft, houdt de vrijstelling. -/
+theorem art2_9_lid2_c_asiel (vanaf dag : Dag) (h : vanaf ≤ dag) (hv : vanaf < Vreemdelingenwet2000.pactdatum.nr) :
+    art2_9_lid2_c_verblijf { status := .andere, vergunningen := [⟨.asiel, vanaf, none⟩] } dag = false ∧
+    art2_9_lid2_c_verblijf { status := .andere, vergunningen := [⟨.asielOnbepaald, vanaf, none⟩] } dag = true := by
+  constructor
+  · simp [art2_9_lid2_c_verblijf, Vreemdelingenwet2000.art8_gronden, Vreemdelingenwet2000.art1_vreemdeling,
+      Vreemdelingenwet2000.Vergunning.bestaanbaar, Vreemdelingenwet2000.Vergunning.geldtOp, Vreemdelingenwet2000.Vergunningsoort.grond,
+      Vreemdelingenwet2000.Verblijf.alsGemeenschapsonderdaan, h]
+  · unfold art2_9_lid2_c_verblijf
+    rw [Vreemdelingenwet2000.asielOnbepaald_overgang vanaf dag h]
+    simp [hv]
 
 /-- Art. 2.9 lid 1: het huwelijksgegeven mag worden opgenomen. -/
 @[artikel "2.9" 1]

@@ -4,7 +4,7 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.NietIngezetenen
 /-!
 # Wet BRP, hoofdstuk 3: de verstrekking van gegevens uit de basisregistratie (art. 3.1–3.24)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`).
 
 De wet kent drie routes (afdeling 1):
 * § 1, art. 3.1–3.3: systematische verstrekking door Onze Minister, op grond van een

@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Inschrijving
 # Wet BRP, hoofdstuk 2, afdeling 1, § 4 en § 4a: verplichtingen van overheidsorganen en
 ondersteuning bij adresonderzoek (art. 2.27–2.37g)
 
-Bron: BWBR0033715, toestand 1 oktober 2023 (zie `H01/Algemeen.lean`).
+Bron: BWBR0033715, toestand 1 oktober 2026 (zie `H01/Algemeen.lean`).
 
 De paragraaf bestaat vooral uit mededelingsplichten: wie meldt wat aan welk college. Die staan
 in één tabel (`art2_27_37_mededelingen`). Paragraaf 4a (de Landelijke Aanpak Adreskwaliteit)
@@ -252,7 +252,7 @@ inductive Art2_31_37_Amvb where
   | art2_31_afschriftKorpschef
   /-- Art. 2.33: overheidsorganen melden dat art. 2.6 van toepassing is. -/
   | art2_33_meldingCategorieArt2_6
-  /-- Art. 2.36: overheidsorganen leveren de Kieswet- en Paspoortwetgegevens aan. -/
+  /-- Art. 2.36: overheidsorganen leveren de gegevens voor de Kieswet, de Paspoortwet en de identiteitskaart aan. -/
   | art2_36_kieswetPaspoortwet
   /-- Art. 2.37: de wijze waarop aan de plichten van § 4 wordt voldaan. -/
   | art2_37_wijze
@@ -264,6 +264,14 @@ def art2_31_regelgever : Orgaan := .kroon
 def art2_33_regelgever : Orgaan := .kroon
 @[artikel "2.36"]
 def art2_36_regelgever : Orgaan := .kroon
+
+/-- Art. 2.36: de gegevens die de AMvB overheidsorganen kan laten aanleveren (art. 2.7 lid 1 onder a, 11°, 12° en 13°). -/
+@[artikel "2.36"]
+def art2_36_gegevens : List Art2_7_AlgemeenGegeven := [.kieswet, .paspoortwet, .identiteitskaart]
+
+/-- Het zijn precies de algemene gegevens die ook weer mogen verdwijnen. -/
+theorem art2_36_art2_7 (g : Art2_7_AlgemeenGegeven) :
+    art2_36_gegevens.contains g = art2_7_lid4_verwijderingBijAmvb (.algemeen g) := by cases g <;> decide
 
 /-- Art. 2.37f lid 1: de AMvB bepaalt welke gegevens Onze Minister en het college elkaar bij de
 ondersteuning verstrekken, en hoe; lid 2: met voorhang. -/
