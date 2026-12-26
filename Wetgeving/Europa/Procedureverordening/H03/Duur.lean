@@ -121,4 +121,16 @@ theorem art35_eersteDag :
     Kalender.datumVan (art35_uiterlijk .versneld (Datum.nr ⟨2026, 6, 12⟩)) = ⟨2026, 9, 14⟩ ∧
     Kalender.datumVan (art35_uiterlijk .laatNaTerugkeerbesluit (Datum.nr ⟨2026, 6, 12⟩)) = ⟨2026, 6, 26⟩ := by decide
 
+/-- Een ontvankelijk volgend verzoek gaat altijd versneld, ook bij een kind zonder begeleiding. Een volgend verzoek zonder nieuws moet juist worden afgewezen als niet-ontvankelijk (art. 38 lid 2); dan
+gelden de twee maanden voor het onderzoek naar de ontvankelijkheid. -/
+theorem volgendVerzoek_behandeling (m : Bool) :
+    behandelingTenGronde m [.volgendVerzoek] = .versneld ∧ NietOntvankelijk.volgendVerzoekZonderNieuws.verplicht = true ∧
+    NietOntvankelijk.volgendVerzoekZonderNieuws.behandeling = .ontvankelijkheid := by cases m <;> decide
+
+/-- Alleen bij een volgend verzoek zonder nieuws heeft de beslissingsautoriteit geen keuze. -/
+theorem art38_enigePlicht (g : NietOntvankelijk) : g.verplicht = true ↔ g = .volgendVerzoekZonderNieuws := by cases g <;> decide
+
+/-- Uitstel duurt van het einde van de zes maanden tot hooguit maand 21. In die tijd moet de situatie in het land van herkomst minstens drie keer opnieuw zijn bekeken. -/
+theorem art35_lid7_drieKeer : (21 - 6) / art35_lid7_heronderzoekMaanden = 3 := by decide
+
 end Wetgeving.Procedureverordening

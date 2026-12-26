@@ -20,6 +20,10 @@ open Procedureverordening (Behandeling)
 def art43_uitstelMogelijk (b : Behandeling) (onzekereSituatie tijdelijk geenBesluitTeVerwachten : Bool) : Bool :=
   Procedureverordening.art35_lid7_uitstelMogelijk b onzekereSituatie tijdelijk geenBesluitTeVerwachten
 
+/-- Uitstel wegens een onzeker land van herkomst kan alleen bij een gewone aanvraag. Is de zaak versneld of gaat het om de ontvankelijkheid, dan moet de minister op tijd beslissen, hoe onzeker het
+daar ook is. -/
+theorem art43_alleenGewoon (b : Behandeling) : art43_uitstelMogelijk b true true true = true ↔ b = .gewoon := by cases b <;> decide
+
 /-- Wat voor de termijn van één asielaanvraag van belang is. -/
 structure Asielaanvraag where
   ontvangen : Datum

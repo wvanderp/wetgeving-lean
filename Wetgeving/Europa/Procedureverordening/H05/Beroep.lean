@@ -83,4 +83,9 @@ theorem art67_lid7_weken (n : Nat) :
     omega
   · rintro rfl; rfl
 
+/-- **In hoger beroep vervalt het recht om te blijven, ook in een gewone zaak.** Wat bij de rechtbank vanzelf ging, moet de vreemdeling dan aan de rechter vragen. -/
+theorem art68_lid7_hogerBeroep (m : Bool) :
+    art68_magBlijven (.ongegrond false false) m true false = true ∧ art68_lid7_magBlijven false = false ∧ art68_lid7_magBlijven true = true := by
+  cases m <;> exact ⟨rfl, rfl, rfl⟩
+
 end Wetgeving.Procedureverordening
