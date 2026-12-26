@@ -30,7 +30,7 @@ BesluitGeluidhinder 5 1 0
 BesluitGeluidproduktieSportmotoren 5 0 0
 BesluitOmgevingsrecht 3 0 0
 BesluitPersonenvervoer2000 4 0 0
-BesluitProceskostenBestuursrecht 10 1 0
+BesluitProceskostenBestuursrecht 15 0 0
 BesluitUitvoeringWav2022 23 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
