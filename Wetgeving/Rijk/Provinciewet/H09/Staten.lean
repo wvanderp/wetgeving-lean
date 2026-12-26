@@ -151,6 +151,10 @@ theorem art152_grenzen (n : Bool) (b : Statenbevoegdheid) : (art152_lid2_onderde
     (Statenbevoegdheid.gehandhaafdeVerordening n).overdraagbaar false = n ∧ Statenbevoegdheid.rechten.overdraagbaar false = true ∧ Statenbevoegdheid.overig.overdraagbaar false = true ∧ b.overdraagbaar true = false := by
   refine ⟨by decide, by cases n <;> rfl, rfl, rfl, by cases b <;> rfl⟩
 
+/-- **Begroting (193), jaarrekening (202), straf (150), onderzoek (151a en 151g), financiële verordeningen (216, 217 en 217a) en belastingen (220) houden provinciale staten zelf.** Het maken van een gewone verordening (145) kan wel weg. -/
+theorem art152_blijftBijStaten : ["193", "202", "150", "151a", "151g", "216", "217", "217a", "220"].map (fun a => (Statenbevoegdheid.genoemd a).overdraagbaar false) = List.replicate 9 false ∧ (Statenbevoegdheid.genoemd "145").overdraagbaar false = true ∧
+    art152_lid2_onderdelen.map (·.1) = ['a', 'b', 'c', 'd', 'e', 'f', 'g'] := by decide
+
 /-- **De rekenkamer ontbreekt op de lijst.** Een raad kan het instellen van de rekenkamer in geen geval overdragen (art. 156 lid 2 onder a Gemeentewet); art. 152 lid 2 noemt art. 79a niet, zodat alleen de aard van de bevoegdheid
 overdracht aan gedeputeerde staten, die door haar worden gecontroleerd, tegenhoudt. -/
 theorem art152_rekenkamerOntbreekt (a : Bool) : (Statenbevoegdheid.genoemd "79a").overdraagbaar a = !a ∧ Gemeentewet.art156_lid2_onderdelen.any (·.2.1.contains "81a") = true ∧

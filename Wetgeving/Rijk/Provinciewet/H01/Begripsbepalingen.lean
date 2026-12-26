@@ -56,6 +56,11 @@ theorem art3_verhuizing {G P : Type} [DecidableEq P] (provincieVan : G → P) (s
       art2_ingezetene (art3_woonplaats provincieVan (some (s, g)) (some (some p))) (provincieVan g) = false := by
   simp [art3_woonplaats, art2_ingezetene, hp, hp ▸ hn]
 
+/-- **Tegenbewijs gaat altijd voor de inschrijving**, ook als alleen vaststaat dat iemand in geen enkele provincie woont, bijvoorbeeld omdat hij is geëmigreerd: dan is hij nergens ingezetene. -/
+theorem art3_tegenbewijs {G P : Type} [DecidableEq P] (provincieVan : G → P) (i : Option (WetBasisregistratiePersonen.Persoonslijststatus × G)) (w : Option P) (p : P) :
+    art3_woonplaats provincieVan i (some w) = w ∧ art2_ingezetene (art3_woonplaats provincieVan i (some none)) p = false := by
+  refine ⟨rfl, by simp [art3_woonplaats, art2_ingezetene]⟩
+
 /-- Art. 5 onder a: het provinciebestuur is "ieder bevoegd orgaan van de provincie": niet alleen de drie van art. 6. -/
 @[artikel "5"]
 inductive Provinciebestuur where

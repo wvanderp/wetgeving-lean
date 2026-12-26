@@ -79,6 +79,9 @@ theorem art35a_lid4_leeg (normen : List Nat) (h : ∀ n ∈ normen, n ≤ 100) :
       simp only [List.sum_cons, List.length_cons]; omega
   simp only [art35a_lid4_letterlijk, decide_eq_true_eq]; omega
 
+/-- De rekensom zelf klopt met de tekst: tien procent boven volledig is de grens. Alleen kan niemand meer dan een volledige functie vervullen, dus er komt nooit iemand aan. -/
+theorem art35a_lid4_grens : art35a_lid4_letterlijk [110, 110, 110] = true ∧ art35a_lid4_letterlijk [110, 110, 111] = false := by decide
+
 /-- Zeven voltijds mag, acht niet; negen op 85 procent mag, negen op 86 niet; en niemand werkt meer dan een volledige functie. -/
 theorem art35a_norm : art35a_normToegestaan (List.replicate 7 100) = true ∧ art35a_normToegestaan (List.replicate 8 100) = false ∧
     art35a_normToegestaan (List.replicate 9 85) = true ∧ art35a_normToegestaan (List.replicate 9 86) = false ∧ art35a_normToegestaan [100, 100, 110] = false ∧

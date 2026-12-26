@@ -79,5 +79,5 @@ De regels voor raden met minder dan negentien zetels en de toewijzing aan kandid
 - De voorschriften en protocollen van de Kiesraad over de programmatuur, en het plan voor samenwerking van art. A 11 lid 2.
 - Of er nu een koninklijk besluit volgens art. Yb 1 is.
 - De rechtsgang bij het Gemeenschappelijk Hof (art. Ya 40–Ya 46) en de digitale zittingen van hoofdstuk Pa.
-- De vereisten voor het lidmaatschap en de onverenigbare betrekkingen: die staan in de Grondwet, Provinciewet, Waterschapswet en Gemeentewet. Hun uitkomst is hier invoer. Alleen art. Y 4 rekent met de Grondwet zelf (`art56_kanLidZijn`).
+- De vereisten voor het lidmaatschap en de onverenigbare betrekkingen: die staan in de Grondwet, Provinciewet, Waterschapswet en Gemeentewet. Hun uitkomst is hier invoer; de [Provinciewet](../Provinciewet/Samenhang/Kieswet.lean) en de Gemeentewet bewijzen in hun `Samenhang/` hoe zij op deze wet aansluiten. Alleen art. Y 4 rekent met de Grondwet zelf (`art56_kanLidZijn`).
 - `lake exe wetgeving dekking Kieswet` geeft de stand per artikel. Een artikel telt daar mee zodra een deel ervan in Lean staat.

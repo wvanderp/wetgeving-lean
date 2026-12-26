@@ -72,9 +72,10 @@ def Klachtinstantie.verslagAan : Klachtinstantie → Gemeentewet.Verslagontvange
 @[artikel "79y" 2, artikel "79z" 3]
 def overeenkomstig (gezamenlijk : Bool) : List String := if gezamenlijk then ["79r", "79s", "79t", "79u", "79w", "79x"] else ["79r lid 3", "79r lid 4", "79s", "79t", "79u", "79w"]
 
-/-- Een eigen regel over het jaarverslag (79v) is voor beide niet nodig: art. 79y lid 1 en 79z lid 2 geven die zelf. -/
-theorem overeenkomstig_zonderVerslag (g : Bool) : "79v" ∉ overeenkomstig g ∧ "79u" ∈ overeenkomstig g ∧ "79w" ∈ overeenkomstig g ∧ ("79x" ∈ overeenkomstig g ↔ g = true) ∧
-    Klachtinstantie.gezamenlijkeCommissie.verslagAan ≠ Klachtinstantie.provincialeCommissie.verslagAan := by cases g <;> decide
+/-- **Voor een lid van een ombudscommissie geldt bijna alles wat voor de ombudsman geldt**: alleen de benoeming (79r lid 1), de plaatsvervanger (lid 2) en het jaarverslag (79v) zijn voor de commissie apart geregeld. Een gezamenlijke instantie
+mist alleen art. 79v, en krijgt de regels over een commissie (79x) erbij. -/
+theorem overeenkomstig_zonderVerslag : ["79r lid 1", "79r lid 2", "79r lid 3", "79r lid 4", "79s", "79t", "79u", "79v", "79w", "79x"].filter (!(overeenkomstig false).contains ·) = ["79r lid 1", "79r lid 2", "79v", "79x"] ∧
+    ["79r", "79s", "79t", "79u", "79v", "79w", "79x"].filter (!(overeenkomstig true).contains ·) = ["79v"] ∧ Klachtinstantie.gezamenlijkeCommissie.verslagAan ≠ Klachtinstantie.provincialeCommissie.verslagAan := by decide
 
 /-- Met wie provinciale staten een gezamenlijke ombudsman kunnen instellen (art. 79z lid 1): met iedere soort die de Gemeentewet ook noemt. -/
 @[artikel "79z" 1]
