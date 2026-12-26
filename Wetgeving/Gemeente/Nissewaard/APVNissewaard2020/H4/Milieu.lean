@@ -6,6 +6,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Omgevingswet
 import Wetgeving.Gemeente.Nissewaard.OmgevingsplanNissewaard.H22.Plan
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.H01.Ballons
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Onderzoek.Hoofdstuk4
+import Wetgeving.Gemeente.Nissewaard.CamperplaatsenNissewaard.H01.Camperplaatsen
 import Wetgeving.Rijk.Vuurwerkbesluit.H02.Consumentenvuurwerk
 import Wetgeving.Rijk.WetMilieubeheer.H09.Vuurwerkverbod
 import Wetgeving.Rijk.WetLuchtvaart.H01.Luchtvaartuig
@@ -29,7 +30,8 @@ bestuursorgaan of de rechter stelt ze vast; de formalisering legt alleen de stru
 Of een andere regeling in de situatie voorziet, rekent die regeling zelf uit. Hier
 staan alleen de feiten die zij daarvoor nodig heeft. Aanwijzingen van het college (4:7, 4:10 lid 3,
 4:13 en 4:19) zijn besluiten als invoer: op de voorbeelddag is er geen gevonden
-(`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4`).
+(`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4`). Voor 4:19 is er sinds 19 december 2025 een besluit
+(`art4_19_besluit`).
 
 Interpretatiekeuzes en bronverwijzingen staan in `BEVINDINGEN_H4.md`.
 -/
@@ -1001,8 +1003,7 @@ structure Art4_18_Situatie where
   voorEigenGebruik : Bool := false
   /-- Lid 3: ontheffing van het college. -/
   ontheffing : Bool := false
-  /-- 4:19 lid 1: de aanwijzingen van het college. De eerste die is gevonden, geldt vanaf
-  19 december 2025 (`Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4.art4_19_nietOpPeildatum`). -/
+  /-- 4:19 lid 1: de aanwijzingen van het college. Het besluit dat nu geldt, is `art4_19_besluit`. -/
   aanwijzingen : List Aanwijzingsbesluit
 
 /-- APV 4:18 lid 1: op een kampeerterrein dat als zodanig in het omgevingsplan is (mede) bestemd. -/
@@ -1020,6 +1021,12 @@ aangewezen plaatsen." (Verwijzing bestaat en klopt.) -/
 @[artikel "4:19" 1]
 def art4_19_lid1_uitgezonderd (s : Art4_18_Situatie) : Bool :=
   aangewezenOp s.aanwijzingen s.terrein s.dag
+
+/-- APV 4:19 lid 1: de camperplaatsen die het college heeft aangewezen, uit het Aanwijzingsbesluit camperplaatsen. -/
+@[artikel "4:19" 1]
+def art4_19_besluit : Aanwijzingsbesluit where
+  looptijd := Wetgeving.CamperplaatsenNissewaard.art5_looptijd
+  locaties := Wetgeving.CamperplaatsenNissewaard.Locatie.alle.map (·.adres)
 
 /-- APV 4:18 lid 1–3 met 4:19 lid 1: overtreding van het kampeerverbod. -/
 @[artikel "4:18"]
@@ -1080,23 +1087,14 @@ theorem art4_18_bestemmingsplan :
     art4_18_overtreding (s "Achterweg 1") = false ∧
     art4_18_overtreding (s "Achterweg 3") = true := by decide +kernel
 
-/-- 4:19 lid 1 volgt de looptijd van het besluit: een camperplaats die vanaf 19 december 2025 is
-aangewezen, was op 9 februari 2024 nog niet vrijgesteld. -/
-theorem art4_19_looptijd :
-    let s (d : Datum) : Art4_18_Situatie :=
-      { middel := voorbeeldCamper, terrein := "camperplaats", dag := d.nr, omgevingsplan := {}
-        aanwijzingen := [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := ["camperplaats"] }] }
-    art4_18_overtreding (s voorbeelddag) = true ∧ art4_18_overtreding (s ⟨2025, 12, 19⟩) = false := by
-  decide +kernel
-
-/-- De enige gevonden aanwijzing (CVDR750300) geeft in 4:19 op elke dag dezelfde uitkomst als het
-onderzoek van de uitvoeringsbesluiten: op 9 februari 2024 nog geen vrijstelling. -/
-theorem art4_19_volgtOnderzoek (s : Art4_18_Situatie) (plaatsen : List Locatie)
-    (h : s.aanwijzingen = [{ looptijd := ⟨⟨2025, 12, 19⟩, none⟩, locaties := plaatsen }]) :
-    art4_19_lid1_uitgezonderd s = Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4.art4_19_aangewezen
-      (plaatsen.contains s.terrein) (Wetgeving.Kalender.datumVan s.dag) := by
-  simp [art4_19_lid1_uitgezonderd, h, aangewezenOp, Aanwijzingsbesluit.geldtVoor,
-    Wetgeving.APVNissewaard2020.Onderzoek.Hoofdstuk4.art4_19_aangewezen, Bool.and_comm]
+/-- **Kamperen met een camper nu.** Sinds 19 december 2025 mag het buiten een kampeerterrein op twee plaatsen: aan de Hongerlandsedijk in
+Spijkenisse en de Stompaardsedijk in Simonshaven. Een dag eerder en op andere plekken is het verboden. -/
+theorem art4_19_camperplaatsen (plek : Wetgeving.CamperplaatsenNissewaard.Locatie) :
+    let s (terrein : Locatie) (d : Datum) : Art4_18_Situatie :=
+      { middel := voorbeeldCamper, terrein, dag := d.nr, omgevingsplan := {}, aanwijzingen := [art4_19_besluit] }
+    art4_18_overtreding (s plek.adres peildatum) = false ∧ art4_18_overtreding (s plek.adres ⟨2025, 12, 19⟩) = false ∧
+    art4_18_overtreding (s plek.adres ⟨2025, 12, 18⟩) = true ∧ art4_18_overtreding (s "elders" peildatum) = true := by
+  cases plek <;> decide +kernel
 
 /-- Elk van de uitzonderingen (kampeerterrein, eigen gebruik, ontheffing, aanwijzing) sluit
 een overtreding uit. -/

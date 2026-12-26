@@ -6,10 +6,10 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 216 |
+| actueel | 219 |
 | gewijzigd, regels nakijken | 9 |
 | gewijzigd, onze regels niet geraakt | 0 |
-| vervallen | 13 |
+| vervallen | 10 |
 | niet vergeleken | 3 |
 
 ## Gewijzigd: regels nakijken
@@ -49,14 +49,11 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - **APVNissewaard2016**, sinds 2020-04-29; nog gebruikt door APVNissewaard2020
 - **AanwijzingsbesluitStandplaatsenNissewaard**, sinds 2023-10-04; nog gebruikt door NadereRegelsStandplaatsenNissewaard
 - **ActiviteitenbesluitMilieubeheer**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
-- **AfwijkendeSluitingstijdenNissewaard2020**, sinds 2021-01-01; nog gebruikt door APVNissewaard2020
 - **BesluitGeluidhinder**, sinds 2024-01-01
 - **BesluitOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door WetMilieubeheer
 - **Bouwbesluit2012**, sinds 2024-01-01; nog gebruikt door APVNissewaard2020
-- [ ] **CollectieveFestiviteitenNissewaard**, sinds 2025-01-01; nog gebruikt door APVNissewaard2020
 - [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026, Procedureverordening, Vreemdelingenwet2000
-- [ ] **VeiligheidsrisicogebiedenNissewaard**, sinds 2024-03-16; nog gebruikt door APVNissewaard2020
-- **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet, Omgevingsbesluit
+- **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet, Omgevingsbesluit, ToezichthoudersNissewaard
 - **WetGeluidhinder**, sinds 2024-01-01
 - **WetRuimtelijkeOrdening**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet
 
@@ -64,6 +61,9 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 
 Al bekendgemaakt, nog niet in werking.
 
+- AfwijkendeSluitingstijdenNissewaard: 2027-01-01; vervalt op 2027-01-02
+- CollectieveFestiviteitenNissewaard: 2027-01-01; vervalt op 2028-01-01
+- VeiligheidsrisicogebiedenNissewaard: 2027-07-17; vervalt op 2027-07-17
 - CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01
 
 Het Basiswettenbestand toont een nieuwe versie van een wet meestal pas rond de dag van ingang.
@@ -110,11 +110,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 
 Of er bij een APV-artikel een uitvoeringsbesluit is, is voor het laatst onderzocht voor 2024-02-09 (`onderzoeksdatum` in `Basis/Looptijd.lean`).
 
-- [ ] 2027-01-01: [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2027](https://lokaleregelgeving.overheid.nl/CVDR769033)
-- [ ] 2027-01-01: [Aanwijzingsbesluit afwijkende sluitingstijden Nieuwjaarsnacht Nissewaard 2027](https://lokaleregelgeving.overheid.nl/CVDR769092)
-- [ ] 2026-07-29: [Aanwijzingsbesluit veiligheidsrisicogebieden Nissewaard 17 juli maart 2026 tot en met 16 juli 2027](https://lokaleregelgeving.overheid.nl/CVDR765041)
-- [ ] 2026-04-14: [Aanwijzingsbesluit toezichthouders ROBT Nissewaard 2026-2029](https://lokaleregelgeving.overheid.nl/CVDR760300)
-- [ ] 2026-01-01: [Aanwijzingsbesluit collectieve festiviteiten Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR747819)
 - [ ] 2025-12-19: [Aanwijzingsbesluit camperplaatsen Nissewaard](https://lokaleregelgeving.overheid.nl/CVDR750300)
 - [ ] 2025-11-06: [Aanwijzingsbesluit voerverbod bus- en metrostation Spijkenisse Centrum](https://lokaleregelgeving.overheid.nl/CVDR746205)
 - [ ] 2025-11-06: [Aanwijzingsbesluit fietsenstalling en stallingverbod bus- en metrostation Spijkenisse Centrum](https://lokaleregelgeving.overheid.nl/CVDR746224)

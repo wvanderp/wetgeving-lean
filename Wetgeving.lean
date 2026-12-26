@@ -21,6 +21,7 @@ import Wetgeving.Gemeente.Nissewaard.AanwijzingsbesluitStandplaatsenNissewaard.R
 import Wetgeving.Gemeente.Nissewaard.AfwijkendeSluitingstijdenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.BeleidSluitingstijdenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.CameratoezichtNissewaard.Regeling
+import Wetgeving.Gemeente.Nissewaard.CamperplaatsenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.CollectieveFestiviteitenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.DrankgebruikNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.GebiedsontzeggingNissewaard.Regeling

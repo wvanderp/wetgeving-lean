@@ -39,6 +39,7 @@ Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
 BurgerlijkWetboek 1370 463 2
 CameratoezichtNissewaard 8 0 0
+CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
 ConsulaireBijstandGazaRb2026 4 0 0
 ConsulaireBijstandGazaRvS2026 2 0 0
