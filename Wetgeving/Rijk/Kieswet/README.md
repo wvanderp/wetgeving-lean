@@ -2,7 +2,7 @@
 
 BWBR0004627, toestand van 2023-06-20, [brontekst](https://wetten.overheid.nl/BWBR0004627/2024-02-09).
 
-**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen, de stembureaus, de kiescolleges en de Kiesraad. Nog open: de uitslagprogrammatuur (hoofdstuk Ea en wat er in Na, O, P, Q, U en Ya bij hoort) en verkiezingen tijdens een epidemie (hoofdstuk Yb).
+**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen, de stembureaus, de kiescolleges, de Kiesraad en de uitslagprogrammatuur. Nog open: verkiezingen tijdens een epidemie (hoofdstuk Yb).
 
 De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De regels voor het Europees Parlement, het kiescollege voor niet-ingezetenen en de openbare lichamen (hoofdstuk Y, Pa en Ya) staan bij het onderwerp waarvan zij afwijken.
 
@@ -15,11 +15,13 @@ De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De
 - [HC/Termijnen.lean](HC/Termijnen.lean): de andere termijnen rond een verkiezing, met als voorbeeld de raadsverkiezing van 18 maart 2026.
 - [HD/Registratie.lean](HD/Registratie.lean): de registratie als kiezer en de rechtsbescherming van art. D 8.
 - [HE/Stembureaus.lean](HE/Stembureaus.lean): de tabel met twintig kieskringen (`art_E1_kieskring`) en wie lid van een stembureau kan zijn.
+- [HE/Uitslagprogrammatuur.lean](HE/Uitslagprogrammatuur.lean): de programmatuur waarmee de uitslag wordt berekend (hoofdstuk Ea): wie haar maakt, toetst, gebruikt en stilzet, en wanneer het zonder gaat.
 - [HG/Aanduiding.lean](HG/Aanduiding.lean): registratie van de aanduiding en het logo van een partij, en de doorwerking naar andere verkiezingen.
 - [HH/Kandidatenlijst.lean](HH/Kandidatenlijst.lean): ondersteuningsverklaringen, het hoogste aantal kandidaten en de waarborgsom (hoofdstuk H en R).
 - [HI/Onderzoek.lean](HI/Onderzoek.lean): schrappen van kandidaten, ongeldige lijsten, herstel van verzuimen en de nummering (hoofdstuk I en S). Bewezen is welke gebreken niet te herstellen zijn.
 - [HJ/Stemming.lean](HJ/Stemming.lean) en [HJ/Briefstemmen.lean](HJ/Briefstemmen.lean): openingstijden, toelating in het stemlokaal, kiezerspas, volmacht en stemmen per brief (hoofdstuk J–M). [HJ/Volmachtgever.lean](HJ/Volmachtgever.lean): de volmachtgever wijst zelf iemand aan en zegt wat die moet stemmen (art. L 2).
 - [HN/Stemopneming.lean](HN/Stemopneming.lean): geldige, blanco en ongeldige stemmen, het telverschil en wanneer opnieuw wordt geteld (hoofdstuk N–P § 1).
+- [HN/Programmatuur.lean](HN/Programmatuur.lean): invoeren met twee mensen, controleren, papier boven bestand, onderzoek door het centraal stembureau en openbaarmaking (delen van hoofdstuk Na, O, P en U). [HN/Modellen.lean](HN/Modellen.lean): voor welke stukken de Kiesraad sinds 2026 het model vaststelt.
 - [HP/Zetelverdeling.lean](HP/Zetelverdeling.lean): `zetelverdeling orgaan zetels lijsten` rekent art. P 5–P 10 en U 7–U 10 uit. Bewezen: er worden nooit meer zetels verdeeld dan er zijn (`zetels_som`).
 - [HP/Kandidaten.lean](HP/Kandidaten.lean): voorkeurstemmen, de toewijzing aan kandidaten en de rangschikking (art. P 12–P 19a en U 15).
 - [HU/EersteKamer.lean](HU/EersteKamer.lean): stemmen in de Staten, de stemwaarde en het gewogen stemcijfer (hoofdstuk T, U en Ua).
@@ -42,6 +44,7 @@ De regels voor raden met minder dan negentien zetels en de toewijzing aan kandid
 ## Interpretatiekeuzes
 
 - **Oordeel van de Kiesraad, art. A 14.** De wet zegt niet wat het orgaan met het oordeel over een nieuwe stemming moet doen. Hier beslist het orgaan zelf, naar art. V 4 en V 6.
+- **Hoofdstembureau en programmatuur, art. Ea 1 en Ea 6.** Voor het hoofdstembureau zorgt hier het college dat het instelde voor de apparatuur. Art. Ea 1 noemt dat college niet.
 - **Loting.** De wet laat gelijke standen aan het lot. Een functie geeft elke lijst of persoon een lotnummer; het laagste wint. Zonder opgave wint wie het eerst staat.
 - **Laatste zetel, art. P 16 lid 2.** Vervallen moet de zetel die "het laatst was toegewezen". Hier is dat de laatste restzetel op een lijst die nog een vrije zetel heeft. Kreeg geen lijst een restzetel, dan wijst de wet geen zetel aan en is de uitkomst `none`.
 - **Voorkeurdrempel in het kiescollege van een openbaar lichaam.** Art. Ya 29a leest alleen in art. P 15 lid 1 50% in plaats van 25%. Art. P 19 lid 2 en W 1 lid 3 noemt het niet. Hier geldt 50% overal. Letterlijk zou bij rangschikking en opvolging 25% gelden.

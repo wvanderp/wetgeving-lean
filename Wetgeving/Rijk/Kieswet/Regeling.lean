@@ -6,12 +6,15 @@ import Wetgeving.Rijk.Kieswet.HC.Termijnen
 import Wetgeving.Rijk.Kieswet.HC.Zittingsduur
 import Wetgeving.Rijk.Kieswet.HD.Registratie
 import Wetgeving.Rijk.Kieswet.HE.Stembureaus
+import Wetgeving.Rijk.Kieswet.HE.Uitslagprogrammatuur
 import Wetgeving.Rijk.Kieswet.HG.Aanduiding
 import Wetgeving.Rijk.Kieswet.HH.Kandidatenlijst
 import Wetgeving.Rijk.Kieswet.HI.Onderzoek
 import Wetgeving.Rijk.Kieswet.HJ.Briefstemmen
 import Wetgeving.Rijk.Kieswet.HJ.Stemming
 import Wetgeving.Rijk.Kieswet.HJ.Volmachtgever
+import Wetgeving.Rijk.Kieswet.HN.Modellen
+import Wetgeving.Rijk.Kieswet.HN.Programmatuur
 import Wetgeving.Rijk.Kieswet.HN.Stemopneming
 import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 import Wetgeving.Rijk.Kieswet.HP.Zetelverdeling

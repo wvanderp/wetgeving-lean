@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 /-!
 # Kieswet, hoofdstuk N, Na, O en P § 1: het tellen van de stemmen
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). Of een kiezer zijn keuze "op ondubbelzinnige wijze"
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). Of een kiezer zijn keuze "op ondubbelzinnige wijze"
 kenbaar maakte, en of een bijvoeging hem herkenbaar maakt, is een oordeel van het bureau (art. N 8) en dus invoer.
 Transport, verzegeling en processen-verbaal zijn niet uitgewerkt.
 -/

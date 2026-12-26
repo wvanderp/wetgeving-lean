@@ -48,6 +48,21 @@ def Kieslijst.bevat (l : Kieslijst) (p : Nat) : Bool := l.kandidaten.any (·.per
 def art_P19a_zonder (overleden : Nat → Bool) (l : Kieslijst) : Kieslijst :=
   { l with kandidaten := l.kandidaten.filter (fun k => !overleden k.persoon) }
 
+/-- Wie is overleden, staat niet meer op de lijst die telt, en kan dus niet worden gekozen; de anderen blijven staan. -/
+theorem art_P19a_overledeneWeg (o : Nat → Bool) (l : Kieslijst) (p : Nat) :
+    (art_P19a_zonder o l).bevat p = (l.bevat p && !o p) := by
+  unfold art_P19a_zonder Kieslijst.bevat
+  induction l.kandidaten with
+  | nil => rfl
+  | cons k r ih =>
+    simp only [List.filter_cons, List.any_cons]
+    by_cases hp : k.persoon = p
+    · subst hp
+      cases ho : o k.persoon <;> simp_all
+    · have hb : (k.persoon == p) = false := by simp [hp]
+      simp only [List.any_filter] at ih
+      cases ho : o k.persoon <;> simp [ih, hb]
+
 abbrev Groep := List Kieslijst
 
 /-- De stemmen op `p` op de gezamenlijke lijsten waarop hij voorkomt. -/

@@ -22,29 +22,37 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 - **Procesaanwijzing over de briefstemmen.** De Kiesraad mag een bureau niet voorschrijven welke uitkomst het vaststelt. Art. A 12 lid 2 onder b somt de artikelen op, maar noemt art. O 16 niet: de vaststelling door het nationaal briefstembureau (`art_A12_O16_ontbreekt`).
 - **Stembureaus zonder inlichtingenplicht.** In paragraaf 3 van hoofdstuk A is elk bureau een "stembureau" en kan elk bureau een aanwijzing krijgen. Art. A 15 somt wie inlichtingen geeft met naam op; het gewone stembureau en het briefstembureau staan er niet bij (`art_A15_zonderStembureau`).
 - **Ondervoorzitter nodig, maar niet verplicht.** Bij Kamerverkiezingen oefent "een ondervoorzitter" het toezicht uit (art. A 3 lid 3). Art. A 5 lid 1 zegt dat de Kiesraad ondervoorzitters "kan" aanwijzen (`art_A5_ondervoorzitterNietVerplicht`).
+- **Wie zorgt voor het hoofdstembureau?** Het hoofdstembureau moet de uitslagprogrammatuur gebruiken, en "burgemeester en wethouders" stellen het daartoe in staat (art. Ea 6). De omschrijving van "burgemeester en wethouders" in art. Ea 1 noemt de gemeente bij elk ander bureau, maar niet die van het hoofdstembureau (`art_Ea1_hoofdstembureauOntbreekt`).
+- **Stilgezet door de gemeente, toch verplicht.** Art. Ea 13 laat een bureau zonder programmatuur rekenen als de Kiesraad haar niet levert of het gebruik onderbreekt. Zet de gemeente het gebruik zelf stil (art. Ea 6 lid 3), dan staat dat er niet, en blijft de plicht van art. Ea 7 bestaan tot de Kiesraad ingrijpt (`art_Ea13_onderbrekingGemeente`).
+- **Zonder programmatuur in Caribisch Nederland.** Art. Ya 3b lid 2 zet dan hoofdstuk Ea en de regels in O en P opzij, maar niet die in hoofdstuk Na, waar het stembureau van het openbaar lichaam onder valt. Art. Ea 13 noemt Na wel (`art_Ya3b_zonderNa`).
+- **Twee invoeren die verschillen.** Twee mensen voeren de aantallen los van elkaar in. De wet zegt niet dat de uitkomsten gelijk moeten zijn, of wat er anders gebeurt (`art_Na26a_verschilNietGeregeld`).
+- **Bestand en papier vergelijken.** Tot augustus 2025 moest ook het centraal stembureau het digitale bestand met het papier vergelijken (art. P 1d lid 3, oud). Nu doet het dat volgens de wet alleen na een melding (lid 4). Het hoofdstembureau vergelijkt altijd (art. O 3), maar bij raad en waterschap is dat er niet.
+- **Eén model bij de minister.** De modellen voor processen-verbaal stelt sinds 2026 de Kiesraad vast. Dat voor de hertelling van briefstemmen (art. O 15 lid 6, toegevoegd in 2025) bleef bij de minister (`art_O15_bleefBijMinister`).
 
 ## Verwijzingen die niet kloppen
 
 | Vindplaats | Er staat | Bedoeld lijkt |
 |---|---|---|
+| Ea 8 lid 3 onder a | art. Ea 6 lid 1, onder a (lid 1 heeft geen onderdelen) | art. Ea 6 lid 1 |
+| Ea 9 lid 3 | art. Ea 12 lid 2, aanhef en onder b (bestaat niet) | onbekend |
 | J 25 lid 5 | art. J 7a, tweede volzin | art. J 7a lid 1, tweede volzin |
 | N 19 lid 3 en N 22 lid 1 onder b | art. N 18 lid 2 | art. N 18 lid 3 |
+| O 5a lid 1 en O 16a lid 1 | "het nummer van het stembureau" | het hoofdstembureau en het nationaal briefstembureau voeren uitkomsten van gemeenten en briefstembureaus in |
+| P 20a lid 1 | aantallen in art. P 20 lid 1 tot en met 3 | alleen lid 1 noemt aantallen; lid 2 en 3 gaan over de zitting |
+| Ya 3b lid 1 | de vaststelling in art. Na 26a en P 20a | die artikelen gaan over de invoer; de vaststelling staat in Na 26 en P 20 |
 | N 36 | paragraaf 3 (de eigen paragraaf) | paragraaf 2 |
-| Na 32 lid 1 | art. Na 7 | art. Na 9 |
-| P 1g lid 1 en 2 | art. P 1ea (bestaat niet) | onbekend |
 | P 1i lid 3 onder c en d | art. O 4 en O 5 in art. P 1g | art. O 8 en O 9 |
-| P 1j lid 1 | bestand van art. O 22 lid 3 | art. O 22 lid 2 |
 | P 1j lid 2 en P 21 lid 5 | art. P 1i lid 4 (bestaat niet) | onbekend |
 | Pa 5 lid 1 | gemeentelijk stembureau van art. E 6 lid 1 | art. E 7 lid 1 |
 | Pa 5 lid 3 | art. E 5a (bestaat niet) | art. E 6 lid 1 |
 | Pa 17 | verklaring van art. Pa 11 | art. Pa 12 |
-| Y 22b lid 1 | gemeentelijk stembureau en art. O 14 | art. O 14 gaat over het nationaal briefstembureau |
 | Z 11 | art. Z 7 (vervallen sinds 2010) | geen |
 | Y 22b lid 2 | art. O 38 (bestaat niet) | onbekend |
 | Ya 46 lid 3 | art. G 5 lid 1, onderdelen b en c | onderdelen a en b (c bestaat niet) |
 
 ## Taalfouten
 
-- O 11 lid 1: "nadat over de toelating van de gekozenen is het bestand": "beslist" ontbreekt.
+- Ea 12 lid 2: "de gebruiker verstrekkende Kiesraad": bedoeld is "verstrekken de Kiesraad".
+- P 1d lid 4: "in de processen-verbaal het digitale bestand": "en" ontbreekt.
 - R 4 lid 2: "ten hoogste tachtig zetels": bedoeld zijn tachtig kandidaten.
 - Ua 2: "voor zover deze paragraaf niet anders bepaalt", maar het hoofdstuk heeft geen paragrafen.

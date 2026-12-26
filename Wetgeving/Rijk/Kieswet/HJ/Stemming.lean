@@ -104,6 +104,13 @@ def art_J12_lid1_aanwezig (voorzitter : Bool) (leden : Nat) : Bool := voorzitter
 def art_J13_beslissing (voor tegen : Nat) (voorzitter : Bool) : Bool :=
   if voor = tegen then voorzitter else decide (tegen < voor)
 
+/-- **Met de kleinste bezetting kunnen de stemmen niet staken.** Is alleen het verplichte drietal er (art. J 12) en stemt ieder, dan beslist de
+meerderheid en komt het niet op de voorzitter aan. -/
+theorem art_J12_J13_drietal (voor tegen : Nat) (ht : voor + tegen = 1 + 2) :
+    art_J12_lid1_aanwezig true 2 = true ∧ art_J13_beslissing voor tegen true = art_J13_beslissing voor tegen false := by
+  have : voor ≠ tegen := by omega
+  exact ⟨by decide, by simp [art_J13_beslissing, this]⟩
+
 /-! ## Art. J 5, J 11, K 1 en L 14: waar -/
 
 /-- Waarmee iemand stemt. -/
