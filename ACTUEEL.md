@@ -6,41 +6,16 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 222 |
-| gewijzigd, regels nakijken | 9 |
+| actueel | 231 |
+| gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
-| niet vergeleken | 3 |
+| niet vergeleken | 4 |
 
 ## Gewijzigd: regels nakijken
 
 Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Regeling.lean op de nieuwe versie.
 
-- [ ] **Arbeidsomstandighedenwet**: 2023-06-20 → [2026-07-01](https://wetten.overheid.nl/BWBR0010346/2026-07-01)
-  - artikelen met een regel, gewijzigd: 1, 15
-  - zonder regel, gewijzigd of vervallen: 42
-- [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
-  - artikelen met een regel, gewijzigd: 2
-  - een bijlage is gewijzigd
-- [ ] **Invorderingswet1990**: 2024-01-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0004770/2026-10-01)
-  - artikelen met een regel, gewijzigd: 9
-  - nieuwe artikelen: 70h
-  - zonder regel, gewijzigd of vervallen: 10
-- [ ] **KostenwetInvorderingRijksbelastingen**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0002645/2026-01-01)
-  - artikelen met een regel, gewijzigd: 2
-  - zonder regel, gewijzigd of vervallen: 2
-- [ ] **RichtlijnRepresentatieveVorderingen**: oorspronkelijke tekst → [02020L1828-20260802](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02020L1828-20260802)
-  - vergelijk de teksten met de hand
-- [ ] **Telecommunicatiewet**: 2024-01-01 → [2026-08-15](https://wetten.overheid.nl/BWBR0009950/2026-08-15)
-  - artikelen met een regel, gewijzigd: 1.1
-  - nieuwe artikelen: 7a.1, 7a.2, 7a.3, 7a.4, 7a.5
-  - zonder regel, gewijzigd of vervallen: 16
-- [ ] **VerordeningEIDAS**: oorspronkelijke tekst → [02014R0910-20241018](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02014R0910-20241018)
-  - vergelijk de teksten met de hand
-- [ ] **VerordeningEOM**: oorspronkelijke tekst → [02017R1939-20210110](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R1939-20210110)
-  - vergelijk de teksten met de hand
-- [ ] **VerordeningMedischeHulpmiddelen**: geconsolideerd 20230320 → [02017R0745-20261109](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R0745-20261109)
-  - vergelijk de teksten met de hand
 
 ## Vervallen
 
@@ -201,3 +176,4 @@ Of er bij een APV-artikel een uitvoeringsbesluit is, is voor het laatst onderzoc
 - OmgevingsplanNissewaard: LookupError: CVDR696526/1 staat niet in het register
 - VechtsportNissewaard: geen register met versies; kijk met de hand
 - GelijkstellingFeestdagen2022: geen register met versies; kijk met de hand
+- GelijkstellingFeestdagen2025: geen register met versies; kijk met de hand
