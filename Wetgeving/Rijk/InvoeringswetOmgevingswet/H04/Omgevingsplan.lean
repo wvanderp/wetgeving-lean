@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetRuimtelijkeOrdening.H03.Planfiguren
 /-!
 # Invoeringswet Omgevingswet, art. 4.6 en 4.103: oude plannen in het omgevingsplan
 
-Toestand `BWBR0043660_2024-01-01_0`. APV 5:18 noemt in lid 3 nog de planfiguren van de Wro en in
+Bron: BWBR0043660, toestand van 1 juli 2026. APV 5:18 noemt in lid 3 nog de planfiguren van de Wro en in
 lid 6 het omgevingsplan. Art. 4.6 maakt van de eerste een deel van het tweede.
 -/
 

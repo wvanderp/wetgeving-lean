@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.H02.LokaleVergunningen
+import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.H02.Weigering
 
 /-! # Wet algemene bepalingen omgevingsrecht -/
 

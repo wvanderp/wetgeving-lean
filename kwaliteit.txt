@@ -60,7 +60,7 @@ HondenlosloopgebiedenNissewaard 3 0 0
 HorenNevenverzoekenHR2019 3 0 0
 IVRK 4 0 0
 InvoeringsbesluitOmgevingswet 27 1 0
-InvoeringswetOmgevingswet 7 0 0
+InvoeringswetOmgevingswet 20 0 0
 Invorderingswet1990 3 2 0
 KamerverhuurNissewaard 8 2 0
 Kieswet 282 103 0
@@ -72,7 +72,7 @@ NadereRegelsOpenbarePlaats 2 0 0
 NadereRegelsStandplaatsenNissewaard 24 3 0
 Omgevingsbesluit 7 0 0
 OmgevingsplanNissewaard 1 0 0
-Omgevingswet 47 6 0
+Omgevingswet 49 3 0
 Opiumwet 26 1 0
 OvergangswetNieuwBurgerlijkWetboek 1 0 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
@@ -117,7 +117,7 @@ Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 20 2 0
 Wegenverkeerswet1994 79 0 0
 Wegenwet 15 1 0
-WetAlgemeneBepalingenOmgevingsrecht 1 0 0
+WetAlgemeneBepalingenOmgevingsrecht 3 0 0
 WetAlgemeneRegelsHerindeling 89 0 0
 WetArbeidVreemdelingen 18 1 0
 WetBasisadministratiesPersoonsgegevensBES 4 0 0
@@ -141,7 +141,7 @@ WetOpenOverheid 109 0 0
 WetOpenbareManifestaties 28 17 0
 WetPersonenvervoer2000 5 0 0
 WetPolitiegegevens 6 1 0
-WetRuimtelijkeOrdening 4 0 0
+WetRuimtelijkeOrdening 5 0 0
 WetTijdelijkHuisverbod 26 7 0
 WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0

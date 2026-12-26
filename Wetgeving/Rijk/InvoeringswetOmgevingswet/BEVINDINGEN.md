@@ -1,5 +1,7 @@
 # Bevindingen: Invoeringswet Omgevingswet
 
-- Art. 4.103 lid 2 noemt een voorbereidingsbesluit "op grond van artikel 3.1" Wro, terwijl lid 1 en de Wro zelf art. 3.7 aanwijzen. Het model leest art. 3.7.
-- Een omgezet voorbereidingsbesluit vervalt uiterlijk op 1 juli 2025 (`art4_103_lid2_termijn`).
-- Niet uitgewerkt: art. 4.103 leden 3 en 4 en art. 4.104 (voorbereidingsbesluiten van provincie en Rijk).
+- **Art. 4.111a lid 1 onder b** verwijst naar "artikel 4.13, tweede lid, aanhef en onder c, van de Omgevingswet". Dat onderdeel bestaat niet: art. 4.13 Omgevingswet gaat over het bevoegd gezag, en lid 2 stopt bij onder b. Bedoeld is art. 4.13 van deze wet zelf. De Vangnetregeling Omgevingswet, waar de regel uit komt, had de verwijzing wel goed (art. 1.6 lid 2). Het model leest art. 4.13 van deze wet.
+- **Art. 4.111a lid 2** kijkt alleen of het omgevingsplan regels over de eindafrekening bevat. Voor een exploitatieplan bij een omgevingsvergunning keek de Vangnetregeling naar de vergunning. Bevat die vergunning al regels over de eindafrekening en het omgevingsplan niet, dan schrijft lid 2 toch een afrekening volgens de oude wet voor. Voor het bedrag dat iemand terugkrijgt, maakt dat bij dezelfde herberekening niet uit (`terugbetaling_gelijk`).
+- Art. 4.103 lid 2 noemt een voorbereidingsbesluit "op grond van artikel 3.1" Wro, terwijl lid 1 en de Wro zelf art. 3.7 aanwijzen. Het model leest art. 3.7. De wijziging van 2026 heeft dit niet hersteld.
+- Een omgezet voorbereidingsbesluit vervalt uiterlijk op 1 juli 2025 (`art4_103_lid2_termijn`). In 2026 geldt er dus geen meer, tenzij het plan binnen de termijn bekend was gemaakt.
+- **Een strenger omgevingsplan raakt ook oude aanvragen.** Wie voor 1 januari 2024 een bouwplan indiende dat in het bestemmingsplan paste, had recht op de vergunning voor zover het om het plan ging. Is het omgevingsplan strenger, dan kan zij toch worden geweigerd (`art4_80a0_onderA_strenger`). Verlenen in strijd met het oude plan kan pas als het omgevingsplan is gewijzigd (`art4_80a0_onderB_pasNaWijziging`).

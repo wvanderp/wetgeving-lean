@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.H03.Planfiguren
+import Wetgeving.Rijk.WetRuimtelijkeOrdening.H06.Afrekening
 
 /-! # Wet ruimtelijke ordening -/
 

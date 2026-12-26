@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 /-!
 # Omgevingswet, art. 2.4, 2.7, 4.1, 4.2, 4.4 lid 2 en 4.14: het omgevingsplan
 
-Toestand `BWBR0037885_2024-01-01_0`. Een plan is hier een lijst regels die elk voor bepaalde
+Bron: BWBR0037885, toestand van 1 juli 2026. Een plan is hier een lijst regels die elk voor bepaalde
 locaties en activiteiten gelden. Daardoor is "strijd met het omgevingsplan" (APV 2:28b, 2:37b,
 2:38, 2:38a, 2:39, 3:7, 3:9, 5:18 en 5:23) een berekening over de planregels, en geen invoer.
 De inhoud van het plan van Nissewaard staat in `Wetgeving/Gemeente/Nissewaard/OmgevingsplanNissewaard`.
@@ -160,6 +160,12 @@ def art4_14_lid2_metVoorbescherming (p : Omgevingsplan L A) (vs : List (Voorbere
     (nu : Dag) : Omgevingsplan L A :=
   { p with nieuwDeel := p.nieuwDeel ++ (vs.filter (art4_14_lid4_geldt · nu)).flatMap (·.regels) }
 
+/-- Na afloop van de termijn is het plan weer zoals het was: een verlopen voorbereidingsbesluit laat geen regel achter. -/
+theorem art4_14_lid2_naAfloop (p : Omgevingsplan L A) (v : Voorbereidingsbesluit L A) (nu : Dag)
+    (h : v.planInWerkingOfVernietigd.getD v.eindeTermijn ≤ nu) : art4_14_lid2_metVoorbescherming p [v] nu = p := by
+  have : art4_14_lid4_geldt v nu = false := by simp [art4_14_lid4_geldt, Nat.not_lt.2 h]
+  simp [art4_14_lid2_metVoorbescherming, this]
+
 /-! ## Uitsluitend in het omgevingsplan (art. 2.7) -/
 
 /-- Art. 2.7 lid 1 met art. 22.4: regels over de fysieke leefomgeving moeten in het omgevingsplan
@@ -168,5 +174,10 @@ nog niet voor gemeentelijke verordeningen: zij blijven zolang naast het plan bes
 @[artikel "2.7" 1]
 def art2_7_lid1_magInVerordening (aangewezenBijAMvB tijdstipArt22_4Bereikt : Bool) : Bool :=
   !(aangewezenBijAMvB && tijdstipArt22_4Bereikt)
+
+/-- Voor het tijdstip van art. 22.4 mag elke regel nog in een verordening staan; daarna alleen wat de algemene maatregel van bestuur niet aanwijst. -/
+theorem art2_7_lid1_overgang (aangewezen : Bool) :
+    art2_7_lid1_magInVerordening aangewezen false = true ∧ art2_7_lid1_magInVerordening aangewezen true = !aangewezen := by
+  cases aangewezen <;> decide
 
 end Wetgeving.Omgevingswet

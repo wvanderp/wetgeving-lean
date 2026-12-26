@@ -19,6 +19,12 @@ def art22_8_verboden (lokaleVergunningOfOntheffingVereist alleenInOmgevingsplan
   art5_1_lid1a_verboden (art22_8_geldtAlsVerbod lokaleVergunningOfOntheffingVereist
     alleenInOmgevingsplan) vergunningvrijBijAMvB vergunningVerleend
 
+/-- Een vergunningplicht uit een verordening werkt alleen als verbod door als alles klopt: de regel hoort in het omgevingsplan, het geval is niet
+vergunningvrij en er is geen vergunning. -/
+theorem art22_8_verboden_iff (v a vrij verleend : Prop) :
+    art22_8_verboden v a vrij verleend ↔ v ∧ a ∧ ¬ vrij ∧ ¬ verleend := by
+  simp [art22_8_verboden, art5_1_lid1a_verboden, art5_1_lid1a_vergunningplicht, art22_8_geldtAlsVerbod, and_assoc]
+
 /-- Inwerkingtreding van de wet (jaar, maand, dag; Stb. 2023, 89 en 113). De APV verwijst in 4:1,
 4:5, 4:6a, 4:13, 5:5 en 5:34 naar wetten "zoals die luidden direct voorafgaand aan de
 inwerkingtreding van de Omgevingswet": dat is de tekst van 31 december 2023. -/
