@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 204 |
-| gewijzigd, regels nakijken | 18 |
+| actueel | 209 |
+| gewijzigd, regels nakijken | 13 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 3 |
@@ -19,19 +19,7 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **Arbeidsomstandighedenwet**: 2023-06-20 → [2026-07-01](https://wetten.overheid.nl/BWBR0010346/2026-07-01)
   - artikelen met een regel, gewijzigd: 1, 15
   - zonder regel, gewijzigd of vervallen: 42
-- [ ] **BesluitActiviteitenLeefomgeving**: 2024-01-01 → [2026-12-18](https://wetten.overheid.nl/BWBR0041330/2026-12-18)
-  - artikelen met een regel, gewijzigd: 3.39, 3.152, 6.1, 11.126
-  - gewijzigd en genoemd in onze toelichting: 6.58, 6.59, 11.131
-  - nieuwe artikelen: 4.132a, 4.563a, 4.791da, 4.791ka, 4.924a, 4.934a, 4.941c, 4.941d, 4.976a, 4.976b, 4.976c, 4.976d, 4.980a, 4.982a, 4.1003b, 4.1003c, 4.1063a, 4.1159a, 4.1176a, 4.1248a, 4.1258a, 5.6a, 5.16a, 5.16b, 5.16c, 5.24a, 6.17a, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11, 18.12, 18.13, 18.14, 18.15
-  - nieuw in de tekst, nog niet in werking: 4.595a (vanaf 2027-01-01), 4.595b (vanaf 2027-01-01)
-  - zonder regel, gewijzigd of vervallen: 405
-  - een bijlage is gewijzigd
 - [ ] **BesluitBestuurlijkeBoeteOverlast**: 2024-01-01 → [2026-04-01](https://wetten.overheid.nl/BWBR0024941/2026-04-01)
-  - een bijlage is gewijzigd
-- [ ] **BesluitBouwwerkenLeefomgeving**: 2024-01-01 → [2026-12-18](https://wetten.overheid.nl/BWBR0041297/2026-12-18)
-  - nieuwe artikelen: 2.7a, 4.10a, 4.160ba, 4.160f, 4.160g, 4.181a, 5.21e, 5.21f, 5.21g, 5.21h, 6.15a, 6.23a, 7.12a, 7.39a
-  - nieuw in de tekst, nog niet in werking: 2.16a, 2.21a, 4.160f*, 4.160g*, 5.25, 5.26, 5.27, 5.28, 7.7a, 7.7b, 7.8a
-  - zonder regel, gewijzigd of vervallen: 190
   - een bijlage is gewijzigd
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
@@ -39,14 +27,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **CameratoezichtNissewaard**: versie 2 → [versie 3](https://lokaleregelgeving.overheid.nl/CVDR634951/3)
   - artikelen met een regel, gewijzigd: 1
   - een bijlage is gewijzigd
-- [ ] **InvoeringsbesluitOmgevingswet**: 2024-01-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0044923/2026-10-01)
-  - met de hand vergelijken, niet als artikel in de bron: 22:18, 22:20, 22:239, 22:240, 22:246, 22:41, 22:42, 22:44, 22:53, 22:54, 22:63, 22:67, 22:70, 22:73
-  - nieuwe artikelen: 8.1.11, 8.1.12, 8.1.13
-  - zonder regel, gewijzigd of vervallen: 1
-- [ ] **InvoeringswetOmgevingswet**: 2024-01-01 → [2026-07-01](https://wetten.overheid.nl/BWBR0043660/2026-07-01)
-  - artikelen met een regel, gewijzigd: 4.103
-  - nieuwe artikelen: 4.80a0, 4.111a
-  - zonder regel, gewijzigd of vervallen: 5
 - [ ] **Invorderingswet1990**: 2024-01-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0004770/2026-10-01)
   - artikelen met een regel, gewijzigd: 9
   - nieuwe artikelen: 70h
@@ -72,9 +52,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - vergelijk de teksten met de hand
 - [ ] **VerordeningMedischeHulpmiddelen**: geconsolideerd 20230320 → [02017R0745-20261109](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02017R0745-20261109)
   - vergelijk de teksten met de hand
-- [ ] **WetEconomischeDelicten**: 2024-01-01 → [2026-11-10](https://wetten.overheid.nl/BWBR0002063/2026-11-10)
-  - artikelen met een regel, gewijzigd: 1, 1a, 8, 23
-  - nieuwe artikelen: 18a
 
 ## Vervallen
 
@@ -91,7 +68,7 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 - [ ] **CollectieveFestiviteitenNissewaard**, sinds 2025-01-01; nog gebruikt door APVNissewaard2020
 - [ ] **Procedurerichtlijn**, sinds 2026-06-11; nog gebruikt door DwangsomAsielAmsterdamRb2026, DwangsomAsielHaarlemRb2026, MoratoriumSyrieRvS2026, Procedureverordening, Vreemdelingenwet2000
 - [ ] **VeiligheidsrisicogebiedenNissewaard**, sinds 2024-03-16; nog gebruikt door APVNissewaard2020
-- **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door Omgevingsbesluit
+- **WetAlgemeneBepalingenOmgevingsrecht**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet, Omgevingsbesluit
 - **WetGeluidhinder**, sinds 2024-01-01
 - **WetRuimtelijkeOrdening**, sinds 2024-01-01; nog gebruikt door InvoeringswetOmgevingswet
 
