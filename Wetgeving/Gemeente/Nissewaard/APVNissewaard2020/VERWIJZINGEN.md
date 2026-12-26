@@ -362,11 +362,11 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 ## Waterschapsverordening Hollandse Delta
 
-- APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4, bij een weg → **koppelpunt** `art5_45_regelsGesteld` (`H05/Wegen.lean`), met `art5_12_vergunningplicht` voor uitwegen en `art5_46_vergunningplicht` in het algemeen.
-- APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3 en 2:46 lid 2, bij een waterstaatswerk → **koppelpunt** `art1_8_art2_124_regelsGesteld` (`H02/Waterstaatswerken.lean`).
-- Of rijden zonder rubberbanden over een berm (APV 2:46) "gebruik in strijd met het doel" van de weg is (art. 5.46 lid 1), is een oordeel over de feiten.
+- APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2 en 2:64 lid 4, bij een weg → **koppelpunt** `art1_8_art5_49_regelsGesteld` (`H05/Wegen.lean`), met `art5_12_vergunningplicht` voor uitwegen en `art5_50_vergunningplicht` in het algemeen.
+- APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3 en 2:46 lid 2, bij een waterstaatswerk → **koppelpunt** `art1_8_art2_127_regelsGesteld` (`H02/Waterstaatswerken.lean`).
+- Of rijden zonder rubberbanden over een berm (APV 2:46) "gebruik in strijd met het doel" van de weg is (art. 5.50 lid 1), is een oordeel over de feiten. Voor het wijken van de APV maakt het niet meer uit: sinds 10 augustus 2026 geldt de zorgplicht van art. 1.8 ook voor wegen.
 - De begrenzing (bijlage III) is alleen als geografisch informatieobject beschikbaar; de ligging is een feit. Niet uitgewerkt zijn hoofdstuk 3, 4 en 6 en de afdelingen van hoofdstuk 2 en 5 die geen APV-norm raken.
-- 5:24 lid 4 en 5:25 lid 3 → **koppelpunt** `art1_8_art2_124_regelsGesteld` is gekoppeld in `APVNissewaard2020.Beperkingengebiedactiviteit.regelsWaterstaatswerk`. Steigers: `art2_2_vergunningplicht`; ook een steiger die alleen gemeld hoeft te worden is geregeld (`art2_4_gemelde_steiger`).
+- 5:24 lid 4 en 5:25 lid 3 → **koppelpunt** `art1_8_art2_127_regelsGesteld` is gekoppeld in `APVNissewaard2020.Beperkingengebiedactiviteit.regelsWaterstaatswerk`. Steigers: `art2_2_vergunningplicht`; ook een steiger die alleen gemeld hoeft te worden is geregeld (`art2_4_gemelde_steiger`).
 
 ## Wegenverkeerswet 1994
 

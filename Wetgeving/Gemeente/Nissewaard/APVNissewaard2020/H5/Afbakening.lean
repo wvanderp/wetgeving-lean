@@ -27,7 +27,7 @@ namespace Beperkingengebiedactiviteit
 waterstaatswerk. De drie velden over een weg tellen niet mee. **Interpretatie:** een zorgplicht of
 vangnetbepaling telt als "regels gesteld", zodat het soort activiteit niet uitmaakt. Engere lezing:
 alleen als er voor de activiteit een inhoudelijke regel is
-(`WaterschapsverordeningHollandseDelta.art2_125_inhoudelijkeRegels`). -/
+(`WaterschapsverordeningHollandseDelta.art2_128_inhoudelijkeRegels`). -/
 def regelsWaterstaatswerk (a : Beperkingengebiedactiviteit) : Bool :=
   regelsGesteld { a with rijksweg := none, provincialeWeg := none, waterschapsweg := none }
 
@@ -53,7 +53,7 @@ theorem regelsWaterstaatswerk_zorgplicht :
     let f : Wetgeving.WaterschapsverordeningHollandseDelta.Art1_3_Feiten :=
       { binnenBeperkingengebied := true, activiteit := .andere }
     regelsWaterstaatswerk { waterschapswater := some f } = true ∧
-      Wetgeving.WaterschapsverordeningHollandseDelta.art2_125_inhoudelijkeRegels f = false := by
+      Wetgeving.WaterschapsverordeningHollandseDelta.art2_128_inhoudelijkeRegels f = false := by
   decide
 
 end Beperkingengebiedactiviteit

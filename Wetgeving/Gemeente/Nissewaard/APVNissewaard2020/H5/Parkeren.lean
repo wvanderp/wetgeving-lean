@@ -7,6 +7,7 @@ import Wetgeving.Gemeente.Nissewaard.ParkeerexcessenGroteVoertuigenNissewaard.Re
 import Wetgeving.Rijk.RegelingVoertuigen.H01.Kampeerwagen
 import Wetgeving.Rijk.WetMilieubeheer.H10.Afvalstoffen
 import Wetgeving.Provincie.ZuidHolland.ZuidHollandseOmgevingsverordening.H03.Wegen
+import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.H05.Wegen
 
 /-!
 # Hoofdstuk 5, afdeling 1 — Parkeerexcessen en stopverbod (art. 5:2 – 5:12)
@@ -411,6 +412,13 @@ def art5_6_voorbeeldCaravan (provinciaal : Bool) : Art5_6_Situatie :=
 example (l : DagenLezing) :
     art5_6_overtreding l [] (art5_6_voorbeeldCaravan false) = true ∧
     art5_6_overtreding l [] (art5_6_voorbeeldCaravan true) = false := by cases l <;> decide
+
+/-- **Een caravan stallen langs een waterschapsweg is dubbel verboden.** APV 5:6 lid 3 noemt de waterschapsverordening niet, dus het verbod van de gemeente
+blijft gelden na drie dagen. Het waterschap verbiedt het stallen zelf vanaf het begin (art. 5.51), ook als de gemeente ontheffing geeft. -/
+theorem art5_6_waterschapsweg (l : DagenLezing) :
+    let caravan := art5_6_voorbeeldCaravan false
+    art5_6_overtreding l [] caravan = true ∧ art5_6_overtreding l [] { caravan with ontheffingLid1a := true } = false ∧
+      WaterschapsverordeningHollandseDelta.art5_51_lid1_verboden ⟨true, .stallen, false⟩ = true := by cases l <;> decide
 
 /-! ## APV 5:7 Reclamevoertuigen -/
 

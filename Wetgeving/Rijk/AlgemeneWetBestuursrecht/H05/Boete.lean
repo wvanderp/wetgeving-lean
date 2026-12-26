@@ -84,7 +84,7 @@ def art5_45_jaren (zwaar : Bool) : Nat := if zwaar then 5 else 3
 
 /-- De vervaltermijn van art. 5:45. -/
 @[artikel "5:45"]
-structure Art5_45_Feiten where
+structure Art5_49_Feiten where
   overtreding : Dag
   /-- De uitkomst van `art5_53_geldt`. -/
   zwaar : Bool
@@ -95,7 +95,7 @@ structure Art5_45_Feiten where
 /-- Art. 5:45: de bevoegdheid om te beboeten bestaat nog op dag `nu`. Tijdens bezwaar en beroep staat de klok stil,
 zodat het bestuursorgaan na een vernietiging nog een nieuwe boete kan opleggen. -/
 @[artikel "5:45" 1, artikel "5:45" 2, artikel "5:45" 3]
-def Art5_45_Feiten.bevoegd (f : Art5_45_Feiten) (nu : Dag) : Bool :=
+def Art5_49_Feiten.bevoegd (f : Art5_49_Feiten) (nu : Dag) : Bool :=
   let einde := jarenLater f.overtreding (art5_45_jaren f.zwaar)
   match f.procedure with
   | none => decide (nu ≤ einde)
@@ -117,7 +117,7 @@ structure Boetefeiten where
   /-- Art. 5:43 met 5:50 lid 2 onder a: er is meegedeeld dat er geen boete komt. -/
   meegedeeldGeenBoete : Bool := false
   strafrecht : Art5_44_Strafrecht
-  termijn : Art5_45_Feiten
+  termijn : Art5_49_Feiten
   deriving DecidableEq, Repr
 
 /-- Art. 5:41–5:45: op dag `nu` mag een bestuurlijke boete worden opgelegd. -/

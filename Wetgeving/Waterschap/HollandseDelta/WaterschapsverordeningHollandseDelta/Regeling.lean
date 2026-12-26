@@ -10,6 +10,6 @@ def regeling : Regelingsgegevens where
   naam := "Waterschapsverordening Hollandse Delta"
   soort := .verordening
   id := some "CVDR706094"
-  bron := some "https://lokaleregelgeving.overheid.nl/CVDR706094/2"
+  bron := some "https://lokaleregelgeving.overheid.nl/CVDR706094/11"
 
 end Wetgeving.WaterschapsverordeningHollandseDelta

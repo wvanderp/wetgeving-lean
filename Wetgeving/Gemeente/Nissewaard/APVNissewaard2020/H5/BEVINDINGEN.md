@@ -65,7 +65,7 @@ regel, melding of vergunningplicht voor die activiteit telt. Dan blijft de APV g
 zwemmen in een rijkswater (`art6_1_zwemmen`), het afmeren van een beroepsvaartuig
 (`regelsWaterstaatswerk_zorgplicht`) en rijden over een provinciale berm (`art3_173_berm_rijden`). De
 smallere predicaten zijn `ZuidHollandseOmgevingsverordening.art3_177_inhoudelijkeRegels` (wegen) en
-`WaterschapsverordeningHollandseDelta.art2_125_inhoudelijkeRegels` (water).
+`WaterschapsverordeningHollandseDelta.art2_128_inhoudelijkeRegels` (water).
 
 De klokvensters zijn halfopen. De daglezing kiest tussen meer dan het aantal etmalen en meer dan
 het aantal geraakte kalenderdagen, waarbij de eindminuut meetelt. De periode moet de overtreding

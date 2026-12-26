@@ -26,7 +26,7 @@ structure Beperkingengebiedactiviteit where
   rijkswater : Option BesluitActiviteitenLeefomgeving.Art6_1_Feiten := none
   provincialeWeg : Option ZuidHollandseOmgevingsverordening.Art3_170_Feiten := none
   provincialeVaarweg : Option ZuidHollandseOmgevingsverordening.Art3_157_Feiten := none
-  waterschapsweg : Option WaterschapsverordeningHollandseDelta.Art5_45_Feiten := none
+  waterschapsweg : Option WaterschapsverordeningHollandseDelta.Art5_49_Feiten := none
   waterschapswater : Option WaterschapsverordeningHollandseDelta.Art1_3_Feiten := none
   deriving DecidableEq, Repr
 
@@ -43,8 +43,8 @@ def provincialeRegels (a : Beperkingengebiedactiviteit) : Bool :=
 
 /-- Regels in de Waterschapsverordening Hollandse Delta (hoofdstukken 2 en 5). -/
 def waterschapsregels (a : Beperkingengebiedactiviteit) : Bool :=
-  a.waterschapsweg.any WaterschapsverordeningHollandseDelta.art5_45_regelsGesteld ||
-    a.waterschapswater.any WaterschapsverordeningHollandseDelta.art1_8_art2_124_regelsGesteld
+  a.waterschapsweg.any WaterschapsverordeningHollandseDelta.art1_8_art5_49_regelsGesteld ||
+    a.waterschapswater.any WaterschapsverordeningHollandseDelta.art1_8_art2_127_regelsGesteld
 
 /-- Een van de drie regelingen stelt regels voor de activiteit. -/
 def regelsGesteld (a : Beperkingengebiedactiviteit) : Bool :=

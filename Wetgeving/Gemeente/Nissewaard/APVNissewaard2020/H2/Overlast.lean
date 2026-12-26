@@ -499,6 +499,14 @@ example :
       plaats := { wegvak := { onderdeel := some .wegOfPad, openVoorOpenbaarVerkeer := true } } }
       = false := by decide
 
+/-- **Langs een waterschapsweg geldt het bermverbod van de APV sinds 10 augustus 2026 niet meer.** Het waterschap beschermt zijn wegen nu met een eigen
+zorgplicht (art. 1.8 Waterschapsverordening), en dan wijkt 2:46. Voor rijden over de berm heeft het waterschap verder geen regel. -/
+theorem art2_46_waterschapsweg (s : Art2_46_Situatie) (w : Bool) :
+    art2_46_overtreding { s with activiteit := { waterschapsweg := some ⟨true, .andere, w⟩ } } = false ∧
+      WaterschapsverordeningHollandseDelta.art5_49_inhoudelijkeRegels ⟨true, .andere, w⟩ = false := by
+  have : ({ waterschapsweg := some ⟨true, .andere, w⟩ } : Beperkingengebiedactiviteit).regelsGesteld = true := by cases w <;> decide
+  exact ⟨by simp [art2_46_overtreding, this], by cases w <;> decide⟩
+
 /-! ## 2:47 Hinderlijk gedrag op openbare plaatsen -/
 
 /-- Lid 1 a: waarop iemand klimt of zich bevindt. -/
