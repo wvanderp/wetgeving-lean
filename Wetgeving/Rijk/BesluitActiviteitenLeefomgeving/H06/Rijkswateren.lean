@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 /-!
 # Bal, hoofdstuk 6: activiteiten in of bij waterstaatswerken in beheer bij het Rijk
 
-Toestand `BWBR0041330_2024-01-01_1`. Voor APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2, 5:20
+Bron: BWBR0041330, toestand van 18 december 2026. Voor APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2, 5:20
 lid 1, 5:24 lid 4, 5:25 lid 3 en 5:30 lid 2. Rijkswateren zijn aangewezen in art. 3.1 en bijlage II
 Omgevingsbesluit; de beperkingengebieden in de Omgevingsregeling. Of een plaats binnen zo'n gebied
 ligt is een (geografisch) feit.
@@ -28,6 +28,9 @@ inductive Wateractiviteit where
   /-- Art. 6.17 lid 1 onder e: permanent afmeren van een woonschip of ander drijvend werk, in een
   oppervlaktewaterlichaam dat bij ministeriële regeling is aangewezen. -/
   | permanentAfmeren (aangewezenWater : Bool)
+  /-- Art. 6.17a: hetzelfde, in het voormalig bergend deel van het rivierbed van de grote rivieren dat bij ministeriële regeling is aangewezen.
+  `bestondVoorJuli2026`: het schip lag er voor 1 juli 2026 al en er is naar aard en omvang niets veranderd. -/
+  | permanentAfmerenVoormaligRivierbed (bestondVoorJuli2026 : Bool)
   /-- Art. 6.57 lid 1 onder a: werkzaamheden. -/
   | werkzaamheden
   /-- Art. 6.57 lid 1 onder b: materieel of materialen plaatsen of laten liggen; `winter`: tussen
@@ -50,7 +53,7 @@ structure Art6_1_Feiten where
   onderhoudDoorBeheerder : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 6.1 lid 1 onder a: hoofdstuk 6 gaat over deze activiteit. -/
+/-- Art. 6.1 lid 1: hoofdstuk 6 gaat over deze activiteit. -/
 @[artikel "6.1" 1]
 def art6_1_vanToepassing (f : Art6_1_Feiten) : Bool := f.beheerRijk && f.binnenBeperkingengebied
 
@@ -60,9 +63,9 @@ art. 6.57 onder c vangt "andere activiteiten" op; het soort activiteit doet er d
 @[artikel "6.1"]
 def art6_1_regelsGesteld (f : Art6_1_Feiten) : Bool := art6_1_vanToepassing f
 
-/-- Art. 6.17, 6.18, 6.58 en 6.59: vergunningplicht (art. 5.1 lid 2 onder f 2° Ow). Uitgewerkt voor
+/-- Art. 6.17, 6.17a, 6.18, 6.58 en 6.59: vergunningplicht (art. 5.1 lid 2 onder f 2° Ow). Uitgewerkt voor
 de activiteiten hierboven. -/
-@[artikel "6.17"]
+@[artikel "6.17", artikel "6.17a", artikel "6.18", artikel "6.58", artikel "6.59"]
 def art6_17_vergunningplicht (f : Art6_1_Feiten) : Bool :=
   art6_1_vanToepassing f && !f.onderhoudDoorBeheerder &&
     match f.werk, f.activiteit with
@@ -70,9 +73,11 @@ def art6_17_vergunningplicht (f : Art6_1_Feiten) : Bool :=
     | .oppervlaktewaterGeenKanaal, .werkOfObject m vast => decide (30 < m) || vast
     | .oppervlaktewaterGeenKanaal, .steiger binnen huishouden => binnen || !huishouden
     | .oppervlaktewaterGeenKanaal, .permanentAfmeren aangewezen => aangewezen
+    | .oppervlaktewaterGeenKanaal, .permanentAfmerenVoormaligRivierbed bestond => !bestond
     /- Kanaal (6.17 lid 2) en waterkering (6.18): alle bouwwerken, werken en objecten, dus ook een
     permanent afgemeerd schip, dat lid 1 onder e tot de activiteiten van art. 6.16 rekent. -/
-    | _, .bouwwerk _ | _, .werkOfObject _ _ | _, .steiger _ _ | _, .permanentAfmeren _ => true
+    | _, .bouwwerk _ | _, .werkOfObject _ _ | _, .steiger _ _ | _, .permanentAfmeren _
+    | _, .permanentAfmerenVoormaligRivierbed _ => true
     | .waterkering, .werkzaamheden | .waterkering, .materieel _ => true
     | _, .materieel winter => winter
     | _, _ => false
@@ -83,6 +88,15 @@ rond het waterstaatswerk aangewezen en er gelden regels. -/
 def art6_1_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .waterstaatswerk, aangewezenDoor := .rijk, regelsVanwegeWerk := true, ligtIn := ligtIn }
 
+/-- Wie binnen zo'n gebied iets doet, verricht volgens bijlage A Omgevingswet een beperkingengebiedactiviteit bij dit soort werk, en niet bij een
+ander soort. -/
+theorem art6_1_gebied_werkt {L : Type} (ligtIn : L → Bool) (p : L) :
+    Omgevingswet.art1_1_beperkingengebiedactiviteitBij [art6_1_gebied ligtIn] .waterstaatswerk p = ligtIn p ∧
+      Omgevingswet.art1_1_beperkingengebiedactiviteitBij [art6_1_gebied ligtIn] .weg p = false := by
+  constructor
+  · simp [Omgevingswet.art1_1_beperkingengebiedactiviteitBij, art6_1_gebied, Omgevingswet.Gebied.beperkingengebied]
+  · simp [Omgevingswet.art1_1_beperkingengebiedactiviteitBij, art6_1_gebied]
+
 /-- Zwemmen in een rijkswater valt onder de regels van het Bal, al is er geen vergunning voor
 nodig. APV 5:30 en 5:25 wijken dus voor heel het beperkingengebied van rijkswateren, en gelden
 alleen elders. -/
@@ -90,6 +104,14 @@ theorem art6_1_zwemmen :
     let f : Art6_1_Feiten := { beheerRijk := true, binnenBeperkingengebied := true,
                                werk := .oppervlaktewaterGeenKanaal, activiteit := .andere }
     art6_1_regelsGesteld f = true ∧ art6_17_vergunningplicht f = false := by decide
+
+/-- **Een woonschip dat er al lag, heeft geen vergunning van het Rijk nodig, een nieuw wel** (art. 6.17a). De regels van hoofdstuk 6 gelden voor allebei.
+Of de gemeente het schip er laat liggen, is een andere vraag. -/
+theorem art6_17a_bestaandWoonschip (bestond : Bool) :
+    let f : Art6_1_Feiten := { beheerRijk := true, binnenBeperkingengebied := true, werk := .oppervlaktewaterGeenKanaal,
+                               activiteit := .permanentAfmerenVoormaligRivierbed bestond }
+    art6_17_vergunningplicht f = !bestond ∧ art6_1_regelsGesteld f = true ∧
+      art6_17_vergunningplicht { f with werk := .kanaal } = true := by cases bestond <;> decide
 
 /-- Wat vergunningplichtig is, valt altijd onder de regels. -/
 theorem art6_17_binnen_regels (f : Art6_1_Feiten) (h : art6_17_vergunningplicht f = true) :

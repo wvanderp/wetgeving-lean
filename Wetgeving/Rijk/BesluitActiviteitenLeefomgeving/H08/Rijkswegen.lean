@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 /-!
 # Bal, hoofdstuk 8: activiteiten rond rijkswegen
 
-Toestand `BWBR0041330_2024-01-01_1`. Voor APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2, 2:64
+Bron: BWBR0041330, toestand van 18 december 2026. Voor APV 2:10 lid 6, 2:11 lid 3, 2:12 lid 3, 2:46 lid 2, 2:64
 lid 4 en 5:20 lid 1. Gemeentelijke wegen hebben op grond van dit besluit geen beperkingengebied.
 -/
 
@@ -63,6 +63,15 @@ def art8_16_vergunningplicht (f : Art8_1_Feiten) : Bool :=
 @[artikel "8.1"]
 def art8_1_gebied {L : Type} (ligtIn : L → Bool) : Omgevingswet.Gebied L :=
   { werk := .weg, aangewezenDoor := .rijk, regelsVanwegeWerk := true, ligtIn := ligtIn }
+
+/-- Wie binnen zo'n gebied iets doet, verricht volgens bijlage A Omgevingswet een beperkingengebiedactiviteit bij dit soort werk, en niet bij een
+ander soort. -/
+theorem art8_1_gebied_werkt {L : Type} (ligtIn : L → Bool) (p : L) :
+    Omgevingswet.art1_1_beperkingengebiedactiviteitBij [art8_1_gebied ligtIn] .weg p = ligtIn p ∧
+      Omgevingswet.art1_1_beperkingengebiedactiviteitBij [art8_1_gebied ligtIn] .waterstaatswerk p = false := by
+  constructor
+  · simp [Omgevingswet.art1_1_beperkingengebiedactiviteitBij, art8_1_gebied, Omgevingswet.Gebied.beperkingengebied]
+  · simp [Omgevingswet.art1_1_beperkingengebiedactiviteitBij, art8_1_gebied]
 
 /-- Langs een gemeentelijke weg stelt het Bal nooit regels; de uitzonderingen in de APV voor
 beperkingengebiedactiviteiten bij een weg kunnen daar alleen op een provinciale of

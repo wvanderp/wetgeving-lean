@@ -20,7 +20,7 @@ Arbeidsomstandighedenwet 3 0 0
 Bekendmakingswet 12 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
 BeschikkingStaatsloterij 5 0 0
-BesluitActiviteitenLeefomgeving 36 7 0
+BesluitActiviteitenLeefomgeving 46 1 0
 BesluitArt4Lid4Zondagswet 2 0 0
 BesluitBestuurlijkeBoeteOverlast 8 0 0
 BesluitBouwwerkenLeefomgeving 3 0 0

@@ -5,7 +5,7 @@ import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H03.MilieubelastendeActivi
 /-!
 # Bal, hoofdstuk 2: oogmerken en specifieke zorgplicht
 
-Toestand `BWBR0041330_2024-01-01_1`. Art. 2.11 legt bij elke in hoofdstuk 3 aangewezen
+Bron: BWBR0041330, toestand van 18 december 2026. Art. 2.11 legt bij elke in hoofdstuk 3 aangewezen
 milieubelastende activiteit een specifieke zorgplicht op met het oog op de belangen van art. 2.2.
 Is een activiteit aangewezen, dan voorziet het Bal dus in de hinder die zij veroorzaakt, ook als
 hoofdstuk 4 er geen regel over geeft. Koppelpunt voor APV 4:6 lid 3, 4:6a–4:6b lid 2, 4:13 lid 3 en

@@ -4,6 +4,7 @@ import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H03.MilieubelastendeActivi
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H06.Rijkswateren
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H08.Rijkswegen
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H11.Houtopstanden
+import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.H18.Personenmobiliteit
 
 /-! # Besluit activiteiten leefomgeving -/
 
@@ -13,7 +14,7 @@ def regeling : Regelingsgegevens where
   naam := "Besluit activiteiten leefomgeving"
   soort := .amvb
   id := some "BWBR0041330"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0041330/2024-02-09"
+  toestand := some "2026-12-18"
+  bron := some "https://wetten.overheid.nl/BWBR0041330/2026-12-18"
 
 end Wetgeving.BesluitActiviteitenLeefomgeving

@@ -107,7 +107,7 @@ def art22_41_lid2_uitgezonderd (a : Activiteitfeiten) : Bool :=
   | .andere => false
 
 /-- Art. 22.41 leden 1 en 2: afdeling 22.3 (milieubelastende activiteiten) is van toepassing. De
-uitzondering van lid 3 voor lozingen speelt voor de APV geen rol. -/
+uitzonderingen van lid 3 (lozingen) en lid 4 (§ 22.3.7) spelen voor de APV geen rol. -/
 @[artikel "22.41"]
 def art22_41_vanToepassing (a : Activiteitfeiten) : Bool :=
   a.milieubelastend && !art22_41_lid2_uitgezonderd a

@@ -2,7 +2,7 @@ import Basis.Verwijzing
 /-!
 # Bal, hoofdstuk 3: aangewezen milieubelastende activiteiten
 
-Toestand `BWBR0041330_2024-01-01_1`. Alleen de aanwijzingen die een situatie van APV 4:6, 4:6a,
+Bron: BWBR0041330, toestand van 18 december 2026. Alleen de aanwijzingen die een situatie van APV 4:6, 4:6a,
 4:6b, 4:13, 5:32 of 5:34 kunnen raken. Iedere aanwijzing is een functie van de feiten; de overige
 paragrafen van hoofdstuk 3 (industrie, energie, mijnbouw, defensie) zijn niet uitgewerkt.
 -/
@@ -68,18 +68,43 @@ huishoudelijk afval en dierlijke mest zijn uitgezonderd. -/
 def art3_40d_aangewezen (soort : Afvalsoort) (ippcInstallatie : Bool) : Bool :=
   (soort == .bedrijfsafval || soort == .gevaarlijkAfval) && !ippcInstallatie
 
-/-- Autowrakken demonteren. -/
+/-- Een voertuig dat een afvalstof is (bijlage I: "autowrak" en "wrak van een tweewielig gemotoriseerd voertuig"). -/
+inductive Wrak where
+  /-- Autowrak onder 1°: bedrijfsauto, met het gewicht in kilogram. -/
+  | bedrijfsauto (gewichtKg : Nat)
+  /-- Onder 2°. -/
+  | personenauto
+  /-- Onder 3°: een bromfiets op drie of vier wielen, zoals een brommobiel. -/
+  | bromfietsDrieOfVierWielen
+  /-- Een bromfiets of motorfiets op twee wielen. -/
+  | tweewieler
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Bijlage I: valt het wrak onder een van de twee begrippen? Een bedrijfsauto alleen tot en met 3.500 kg. -/
+def Wrak.telt : Wrak → Bool
+  | .bedrijfsauto kg => decide (kg ≤ 3500)
+  | .personenauto | .bromfietsDrieOfVierWielen | .tweewieler => true
+  | .ander => false
+
+/-- Autowrakken en wrakken van tweewielers demonteren. -/
 structure Wrakkendemontage where
+  wrak : Wrak := .personenauto
   /-- De wrakken zijn ingezameld of afgegeven. -/
   ingezameldOfAfgegeven : Bool := true
   voorOefeningOfOpleiding : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 3.152: ingezamelde of afgegeven autowrakken demonteren. Alleen hebben of opslaan is dat
+/-- Art. 3.152: ingezamelde of afgegeven autowrakken of wrakken van tweewielige gemotoriseerde voertuigen demonteren. Alleen hebben of opslaan is dat
 niet. -/
 @[artikel "3.152"]
 def art3_152_aangewezen (w : Wrakkendemontage) : Bool :=
-  w.ingezameldOfAfgegeven && !w.voorOefeningOfOpleiding
+  w.wrak.telt && w.ingezameldOfAfgegeven && !w.voorOefeningOfOpleiding
+
+/-- De grens ligt bij het gewicht: een bestelbus van 3.500 kg slopen valt eronder, een vrachtwagen niet. Een brommer slopen valt er ook onder. -/
+theorem art3_152_grens :
+    art3_152_aangewezen { wrak := .bedrijfsauto 3500 } = true ∧ art3_152_aangewezen { wrak := .bedrijfsauto 3501 } = false ∧
+      art3_152_aangewezen { wrak := .tweewieler } = true := by decide
 
 /-- Aantallen landbouwhuisdieren op een locatie. -/
 structure Dieren where
@@ -268,6 +293,23 @@ example :
     omvatOpslagKuilvoer { teelt := some (.openlucht, .bedrijf) } = false ∧
     omvatOpslagKuilvoer { loonwerk := some { opLocatieLoonwerk := true } } = false ∧
     omvatOpslagKuilvoer { loonwerk := some {} } = true := by decide
+
+/-- Een crossterrein in de buitenlucht met verbrandingsmotoren heeft een vergunning nodig en valt dus ook onder de regels van dit besluit. Met alleen
+elektrische motoren is er geen vergunning nodig, maar gelden die regels ook. -/
+theorem art3_305_binnenAanwijzing (m : Art3_304_Feiten) :
+    (art3_305_vergunningplicht m = true → art2_1_aangewezen { motorsport := some m } = true) ∧
+      art3_305_vergunningplicht { m with verbrandingsmotor := false } = false := by
+  constructor
+  · intro h
+    simp only [art3_305_vergunningplicht, Bool.and_eq_true] at h
+    simp [art2_1_aangewezen, afd3_9_aangewezen, h.1.1]
+  · simp [art3_305_vergunningplicht]
+
+/-- Bedrijfsafval begraven of verbranden is steeds aangewezen; mest en eigen huisvuil zijn dat niet, wat men er ook mee doet. -/
+theorem art3_40_soorten (s : Afvalsoort) (hs : s = .dierlijkeMest ∨ s = .huishoudelijkNietIngezameld) (b : Bool) :
+    art3_40b_aangewezen s b = false ∧ art3_40d_aangewezen s b = false ∧
+      art3_40b_aangewezen .bedrijfsafval false = true ∧ art3_40d_aangewezen .bedrijfsafval false = true := by
+  rcases hs with rfl | rfl <;> cases b <;> decide
 
 /-- Ook na de drempel van art. 3.90 blijft mestbehandeling aangewezen, dan door art. 3.90 zelf. -/
 theorem mestbehandeling_aangewezen (m : Mestbehandeling) (h : 0 < m.dierlijkeMestM3PerJaar) :
