@@ -9,7 +9,7 @@ def regeling : Regelingsgegevens where
   naam := "Besluit voertuigen"
   soort := .amvb
   id := some "BWBR0025554"
-  toestand := some "2023-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0025554/2024-02-09"
+  toestand := some "2026-07-04"
+  bron := some "https://wetten.overheid.nl/BWBR0025554/2026-07-04"
 
 end Wetgeving.BesluitVoertuigen

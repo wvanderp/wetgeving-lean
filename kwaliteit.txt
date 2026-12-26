@@ -25,6 +25,7 @@ BesluitArt4Lid4Zondagswet 2 0 0
 BesluitBestuurlijkeBoeteOverlast 8 0 0
 BesluitBouwwerkenLeefomgeving 3 0 0
 BesluitBuitengewoonOpsporingsambtenaar 3 0 0
+BesluitErkenningenWegverkeer 9 0 0
 BesluitGeluidhinder 5 1 0
 BesluitGeluidproduktieSportmotoren 5 0 0
 BesluitOmgevingsrecht 3 0 0
@@ -33,7 +34,7 @@ BesluitProceskostenBestuursrecht 10 1 0
 BesluitUitvoeringWav2022 23 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
-BesluitVoertuigen 5 0 0
+BesluitVoertuigen 6 0 0
 Binnenvaartpolitiereglement 358 172 0
 Bouwbesluit2012 4 0 0
 BurgerlijkWetboek 1370 463 2
@@ -84,6 +85,7 @@ ProceskostenNietTijdigHR2012 1 0 0
 RVV1990 12 1 0
 RegelingAanwijzingConsumentenvuurwerk 9 0 0
 RegelingDomeinlijstenBoa 13 2 0
+RegelingErkenningenWegverkeer 4 0 0
 RegelingGeluidproduktieSportmotoren 3 0 0
 RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0

@@ -1,11 +1,12 @@
 import Basis.Verwijzing
 import Basis.Kalender
+import Wetgeving.Rijk.BesluitErkenningenWegverkeer.H01.Erkenningen
 
 /-!
 # Besluit voertuigen, hoofdstuk 3: de periodieke keuringsplicht (APK)
 
-Bron: BWBR0025554, toestand `2023-01-01_0`, art. 4–12, met art. 72 en 73 Wegenverkeerswet 1994
-(BWBR0006622, toestand `2024-01-01_0`). De toelichting bij APV 5:4 (defecte voertuigen) noemt de
+Bron: BWBR0025554, toestand 4 juli 2026, art. 4–12, met art. 72 en 73 Wegenverkeerswet 1994
+(BWBR0006622, toestand 1 september 2026). <https://wetten.overheid.nl/BWBR0025554/2026-07-04> De toelichting bij APV 5:4 (defecte voertuigen) noemt de
 keuringseisen; of de keuring zelf ontbreekt, volgt uit deze bepalingen.
 -/
 
@@ -29,8 +30,10 @@ structure Voertuig where
   eersteToelating : Dag
   /-- Art. 73 lid 1 onder b Wvw 1994: de geldigheid van het kentekenbewijs is geschorst. -/
   geschorst : Bool := false
-  /-- Art. 9, 10 en 12, en art. 73 lid 1 onder a Wvw 1994: keuringsdag, bijzonder kenteken,
-  bedrijfsvoorraad of een andere voorgeschreven keuring. -/
+  /-- Art. 12: het voertuig staat in de bedrijfsvoorraad van iemand met deze erkenningen. -/
+  bedrijfsvoorraadVan : Option (Wegenverkeerswet1994.Erkenningen BesluitErkenningenWegverkeer.Erkenning) := none
+  /-- Art. 9 en 10, en art. 73 lid 1 onder a Wvw 1994: keuringsdag, bijzonder kenteken of een andere
+  voorgeschreven keuring. -/
   overigeUitzondering : Bool := false
   deriving Repr
 
@@ -49,10 +52,16 @@ def art5_art8_begin (v : Voertuig) : Dag :=
 def art4_lid2_vijftigJaar (v : Voertuig) (op : Dag) : Bool :=
   !(v.taxiOfOvAuto || v.bus) && decide (Kalender.jarenLater v.eersteToelating 50 ≤ op)
 
+/-- Art. 12: geen keuringsbewijs nodig voor een voertuig in "de bedrijfsvoorraad van een natuurlijke persoon of rechtspersoon aan wie
+een erkenning als bedoeld in artikel 2 van het Besluit erkenningen wegverkeer is verleend". -/
+@[artikel "12"]
+def art12_bedrijfsvoorraad (v : Voertuig) : Bool :=
+  v.bedrijfsvoorraadVan.any fun e => Wegenverkeerswet1994.art1_lid1_erkenninghouder e && e.specifiek.contains .bedrijfsvoorraad
+
 /-- Art. 72 lid 1 en 73 Wvw 1994 met art. 4–12 van dit besluit: een keuringsbewijs is nodig. -/
 @[artikel "4"]
 def art4_keuringsplicht (v : Voertuig) (op : Dag) : Bool :=
-  v.kenteken && !v.art4_lid1_uitgezonderd && !v.geschorst && !v.overigeUitzondering &&
+  v.kenteken && !v.art4_lid1_uitgezonderd && !v.geschorst && !v.overigeUitzondering && !art12_bedrijfsvoorraad v &&
     decide (art5_art8_begin v ≤ op) && !art4_lid2_vijftigJaar v op
 
 /-- Art. 11 met art. 72 Wvw 1994: het voertuig mag op de weg *staan*. `geldigTotEnMet` is de
@@ -82,5 +91,25 @@ example :
     art11_magOpDeWegStaan auto bewijs (Datum.nr ⟨2024, 1, 31⟩) = true ∧
     art11_magOpDeWegStaan auto bewijs (Datum.nr ⟨2024, 2, 9⟩) = false := by
     decide +kernel
+
+/-- Een auto die bij een erkende handelaar te koop staat, heeft geen apk nodig en mag dus op de weg staan. -/
+theorem art12_handelaar (v : Voertuig) (b : Option Dag) (op : Dag)
+    (h : v.bedrijfsvoorraadVan = some ⟨true, [.bedrijfsvoorraad]⟩) :
+    art4_keuringsplicht v op = false ∧ art11_magOpDeWegStaan v b op = true := by
+  have : art12_bedrijfsvoorraad v = true := by simp only [art12_bedrijfsvoorraad, h]; decide
+  simp [art11_magOpDeWegStaan, art4_keuringsplicht, this]
+
+/-- Raakt de handelaar zijn basiserkenning kwijt, of heeft de garage alleen een erkenning voor de apk, dan geldt de vrijstelling
+niet. -/
+theorem art12_zonderErkenning (v : Voertuig) (e : Wegenverkeerswet1994.Erkenningen BesluitErkenningenWegverkeer.Erkenning)
+    (h : v.bedrijfsvoorraadVan = some e.basisIngetrokken ∨ v.bedrijfsvoorraadVan = some ⟨true, [.apk]⟩) :
+    art12_bedrijfsvoorraad v = false := by
+  rcases h with h | h <;> simp only [art12_bedrijfsvoorraad, h, Wegenverkeerswet1994.Erkenningen.basisIngetrokken] <;> decide
+
+/-- Wie voor 2026 een erkenning voor bedrijfsvoorraad had (art. 62 oud), houdt de vrijstelling. -/
+theorem art12_oudeErkenning (v : Voertuig)
+    (h : v.bedrijfsvoorraadVan = some ⟨true, BesluitErkenningenWegverkeer.art29_lid1_geldtAls .art62⟩) :
+    art12_bedrijfsvoorraad v = true := by
+  simp only [art12_bedrijfsvoorraad, h]; decide
 
 end Wetgeving.BesluitVoertuigen

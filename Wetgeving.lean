@@ -65,6 +65,7 @@ import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
 import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
+import Wetgeving.Rijk.BesluitErkenningenWegverkeer.Regeling
 import Wetgeving.Rijk.BesluitGeluidhinder.Regeling
 import Wetgeving.Rijk.BesluitGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.BesluitNaturalisatietoets.Regeling
@@ -121,6 +122,7 @@ import Wetgeving.Rijk.Provinciewet.Regeling
 import Wetgeving.Rijk.RVV1990.Regeling
 import Wetgeving.Rijk.RegelingAanwijzingConsumentenvuurwerk.Regeling
 import Wetgeving.Rijk.RegelingDomeinlijstenBoa.Regeling
+import Wetgeving.Rijk.RegelingErkenningenWegverkeer.Regeling
 import Wetgeving.Rijk.RegelingGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.Regeling
 import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.Regeling
