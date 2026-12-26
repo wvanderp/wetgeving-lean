@@ -63,10 +63,10 @@ HorenNevenverzoekenHR2019 3 0 0
 IVRK 4 0 0
 InvoeringsbesluitOmgevingswet 31 0 0
 InvoeringswetOmgevingswet 20 0 0
-Invorderingswet1990 15 1 0
+Invorderingswet1990 15 0 0
 KamerverhuurNissewaard 8 2 0
 Kieswet 416 86 0
-KostenwetInvorderingRijksbelastingen 5 2 0
+KostenwetInvorderingRijksbelastingen 13 0 0
 LoterijprijsBellaDorRb2002 5 0 0
 MarktverordeningNissewaard 11 5 0
 MoratoriumSyrieRvS2026 4 0 0
