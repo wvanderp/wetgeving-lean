@@ -1,4 +1,5 @@
 import Basis.Verwijzing
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H02.Kentekens
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.Vaarregels
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H04.Geluidsseinen
 
@@ -184,63 +185,124 @@ def art6_28_lid5_eerder (a b : Wachtend) : Bool :=
 /-- Een klein schip dat eerder kwam, wacht op een later groot schip waarmee het wordt geschut. -/
 example : art6_28_lid5_eerder ⟨1, false, false⟩ ⟨2, true, false⟩ = false := rfl
 
-/-- Een schip in de sluis, naar de blauwe tekens die het voert (art. 3.14). -/
+/-- Een schip, duwstel of gekoppeld samenstel bij een sluis, naar de blauwe tekens die het voert (art. 3.14). -/
+@[artikel "6.28"]
 structure Sluisschip where
   /-- Het aantal blauwe kegels of lichten (0–3). -/
   blauw : Nat
-  passagiersschip : Bool := false
-  /-- Art. 3.14 lid 7: met ADN-certificaat en voldoend aan de eisen van lid 1. -/
+  /-- Lid 13: een passagiersschip met passagiers aan boord. -/
+  passagiersAanBoord : Bool := false
+  /-- Art. 3.14 lid 7: met certificaat van goedkeuring en voldoend aan de eisen van lid 1. -/
   certificaatLid7 : Bool := false
-  /-- Lid 13: droge-ladingschip dat uitsluitend containers, IBC's, grote verpakkingen, MEGC's,
-  transporttanks of tankcontainers vervoert (ADN 7.1.1.18). -/
-  containersLid13 : Bool := false
+  /-- Lid 12 onder c en lid 15: van een categorie die bij ministeriële regeling is aangewezen. Dat is de Regeling gemengd afmeren. -/
+  aangewezenCategorie : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 6.28 lid 12–14: mogen twee schepen samen worden geschut. Lid 12: een schip met twee of
-drie blauwe tekens wordt afzonderlijk geschut; lid 13: behalve containerschepen met twee blauwe
-kegels onderling of met schepen van art. 3.14 lid 1 of 7. Lid 14: een schip met één blauwe kegel
-niet samen met een passagiersschip. -/
-@[artikel "6.28"]
-def art6_28_samenSchutten (a b : Sluisschip) : Bool :=
-  let lid13 (x y : Sluisschip) : Bool :=
-    x.blauw == 2 && x.containersLid13 &&
-      ((y.blauw == 2 && y.containersLid13) || y.blauw == 1 || y.certificaatLid7)
-  let lid12ok := (a.blauw < 2 && b.blauw < 2) || lid13 a b || lid13 b a
-  let lid14ok := !(a.blauw == 1 && b.passagiersschip) && !(b.blauw == 1 && a.passagiersschip)
-  lid12ok && lid14ok
-
-/-- De regel is symmetrisch voor schepen met ten hoogste drie blauwe tekens. -/
-theorem art6_28_samenSchutten_symm (a b : Sluisschip) :
-    art6_28_samenSchutten a b = art6_28_samenSchutten b a := by
-  simp only [art6_28_samenSchutten]
-  cases (decide (a.blauw < 2)) <;> cases (decide (b.blauw < 2)) <;>
-    simp [Bool.or_comm, Bool.and_comm]
-
-/-- Art. 6.28 lid 11 en 13: de minimale zijwaartse afstand (en bij lid 13 ook boeg-hek) in de
-sluis en op de wachtplaats. -/
+/-- Waar de schepen liggen. -/
 @[artikel "6.28" 11]
-def art6_28_lid11_minAfstand (a b : Sluisschip) : Meter :=
-  let een (x y : Sluisschip) : Bool := x.blauw == 1 && y.blauw != 1 && !y.certificaatLid7
-  if een a b || een b a then 10
-  else if (a.containersLid13 && a.blauw == 2) || (b.containersLid13 && b.blauw == 2) then 10
-  else 0
+inductive Sluisplaats where
+  | inSluis | wachtplaats
+  deriving DecidableEq, Repr
 
-/-- Een passagiersschip vaart niet met een tankschip met één blauwe kegel de sluis in, maar wel
-met een gewoon vrachtschip. -/
-theorem art6_28_lid14 :
-    art6_28_samenSchutten ⟨1, false, false, false⟩ ⟨0, true, false, false⟩ = false ∧
-      art6_28_samenSchutten ⟨0, false, false, false⟩ ⟨0, true, false, false⟩ = true := by decide
+/-- Art. 6.28 lid 11: de zijwaartse afstand tot een schip met zoveel blauwe tekens. In de sluis noemt lid 11 alleen het schip met één teken; schepen met
+meer tekens worden daar in beginsel alleen geschut (lid 14 en 16). -/
+@[artikel "6.28" 11]
+def art6_28_lid11_afstand : Sluisplaats → Nat → Meter
+  | _, 0 => 0
+  | _, 1 => 10
+  | .inSluis, _ => 0
+  | .wachtplaats, 2 => 50
+  | .wachtplaats, _ => 100
 
-/-- Bevinding: lid 12 verbiedt een schip met drie blauwe kegels (ontplofbare stoffen) samen met
-een ander schip te worden geschut, maar lid 14 noemt alleen het schip met één blauwe kegel
-tegenover passagiersschepen. Het verbod voor twee en drie kegels volgt al uit lid 12. -/
-theorem art6_28_drieBlauw (b : Sluisschip) :
-    art6_28_samenSchutten ⟨3, false, false, false⟩ b = false := by
-  simp [art6_28_samenSchutten]
+/-- Art. 6.28 lid 12: `schip` hoeft de afstand tot `ander` niet aan te houden. Onder a en b: bij één teken, voor een schip dat ook één teken voert of het
+certificaat van art. 3.14 lid 7 heeft. Onder c: voor een aangewezen categorie, op een daarvoor aangewezen plaats. Nooit op de wachtplaats bij een schip
+met drie tekens. -/
+@[artikel "6.28" 12]
+def art6_28_lid12_vrij (p : Sluisplaats) (aangewezenPlaats : Bool) (schip ander : Sluisschip) : Bool :=
+  !(p == .wachtplaats && decide (3 ≤ ander.blauw)) &&
+    ((ander.blauw == 1 && (schip.blauw == 1 || schip.certificaatLid7)) || (aangewezenPlaats && schip.aangewezenCategorie))
+
+/-- Art. 6.28 lid 11 en 12: de zijwaartse afstand die `schip` tot `ander` aanhoudt. -/
+@[artikel "6.28" 11, artikel "6.28" 12]
+def art6_28_minAfstand (p : Sluisplaats) (aangewezenPlaats : Bool) (schip ander : Sluisschip) : Meter :=
+  if art6_28_lid12_vrij p aangewezenPlaats schip ander then 0 else art6_28_lid11_afstand p ander.blauw
+
+/-- **Bij ontplofbare stoffen blijft de 100 m op de wachtplaats altijd staan**, ook waar gemengd afmeren mag. -/
+theorem art6_28_drieBlauwWachtplaats (aangewezen : Bool) (s a : Sluisschip) (h : a.blauw = 3) :
+    art6_28_minAfstand .wachtplaats aangewezen s a = 100 := by
+  simp [art6_28_minAfstand, art6_28_lid12_vrij, art6_28_lid11_afstand, h]
+
+/-- Art. 6.28 lid 13–16: `x` mag samen met `y` worden geschut, bekeken vanuit de tekens van `x`. Lid 13: met één teken niet samen met passagiers. Lid 14
+en 15: met twee tekens alleen als beide schepen van een aangewezen categorie zijn, in een aangewezen sluis, en ook dan niet met passagiers. Lid 16: met
+drie tekens nooit. -/
+@[artikel "6.28" 13, artikel "6.28" 14, artikel "6.28" 15, artikel "6.28" 16]
+def art6_28_magMet (aangewezenSluis : Bool) (x y : Sluisschip) : Bool :=
+  match x.blauw with
+  | 0 => true
+  | 1 => !y.passagiersAanBoord
+  | 2 => aangewezenSluis && x.aangewezenCategorie && y.aangewezenCategorie && !y.passagiersAanBoord
+  | _ => false
+
+/-- Art. 6.28 lid 13–16: twee schepen mogen samen worden geschut. Elk lid richt zich tot beide schepen. -/
+@[artikel "6.28" 13, artikel "6.28" 14, artikel "6.28" 15, artikel "6.28" 16]
+def art6_28_samenSchutten (aangewezenSluis : Bool) (a b : Sluisschip) : Bool :=
+  art6_28_magMet aangewezenSluis a b && art6_28_magMet aangewezenSluis b a
+
+vereist RegelingGemengdAfmeren art "2" lid 1 voor art6_28_samenSchutten omdat "lid 15: de aangewezen categorieën schepen"
+
+/-- Het maakt niet uit welk schip het eerst wordt genoemd. -/
+theorem art6_28_samenSchutten_symm (s : Bool) (a b : Sluisschip) : art6_28_samenSchutten s a b = art6_28_samenSchutten s b a :=
+  Bool.and_comm ..
+
+/-- **Een schip met ontplofbare stoffen gaat altijd alleen de sluis in.** -/
+theorem art6_28_drieBlauw (s : Bool) (a b : Sluisschip) (h : a.blauw = 3) : art6_28_samenSchutten s a b = false := by
+  simp [art6_28_samenSchutten, art6_28_magMet, h]
+
+/-- **Passagiers gaan nooit samen met gevaarlijke stoffen door de sluis**, ook niet waar gemengd schutten mag. -/
+theorem art6_28_passagiers (s : Bool) (a b : Sluisschip) (ha : 1 ≤ a.blauw) (hb : b.passagiersAanBoord = true) :
+    art6_28_samenSchutten s a b = false := by
+  have : art6_28_magMet s a b = false := by
+    unfold art6_28_magMet
+    split
+    · omega
+    · simp [hb]
+    · simp [hb]
+    · rfl
+  simp [art6_28_samenSchutten, this]
+
+/-- **Een leeg passagiersschip mag sinds juli 2025 wel mee met een schip met één blauwe kegel.** Twee blauwe kegels gaan alleen samen met een ander als
+de sluis is aangewezen en beide schepen onder de ministeriële regeling vallen. -/
+theorem art6_28_leegEnGemengd :
+    art6_28_samenSchutten false { blauw := 1 } { blauw := 0 } = true ∧
+      art6_28_samenSchutten true { blauw := 2, aangewezenCategorie := true } { blauw := 0, aangewezenCategorie := true } = true ∧
+      art6_28_samenSchutten false { blauw := 2, aangewezenCategorie := true } { blauw := 0, aangewezenCategorie := true } = false ∧
+      art6_28_samenSchutten true { blauw := 2, aangewezenCategorie := true } { blauw := 0 } = false := by decide
+
+/-- **Bevinding: op een aangewezen wachtplaats hoeft alleen het schip zonder tekens tot de aangewezen categorie te horen.** Lid 12 onder c stelt het schip
+vrij dat afstand moet houden; over het schip met de tekens zegt het niets. Een gewoon vrachtschip mag dan letterlijk tegen een enkelwandige tanker met
+twee kegels aan liggen, hoewel de Regeling gemengd afmeren zulke tankers uitsluit. Art. 7.07 kent dit gat niet, omdat lid 6 daar ook het schip met de
+tekens afstand laat houden (zie `art7_07_beideAangewezen`). -/
+theorem art6_28_lid12_eenzijdig :
+    let vracht : Sluisschip := { blauw := 0, aangewezenCategorie := true }
+    let tanker : Sluisschip := { blauw := 2 }
+    art6_28_minAfstand .wachtplaats true vracht tanker = 0 ∧ art6_28_minAfstand .wachtplaats true tanker vracht = 0 ∧
+      art6_28_minAfstand .wachtplaats false vracht tanker = 50 := by decide
+
+/-- Art. 6.28 lid 18: een schip met het kenteken van art. 2.06 vaart de sluis niet in als er LNG buiten de installatie vrijkomt of dat tijdens het schutten
+te verwachten is. -/
+@[artikel "6.28" 18]
+def art6_28_lid18_magInvaren (voertLngKenteken lngKomtVrij vrijkomenTeVerwachten : Bool) : Bool :=
+  !voertLngKenteken || (!lngKomtVrij && !vrijkomenTeVerwachten)
+
+/-- **Bevinding: lid 18 kijkt naar het bord, niet naar de brandstof.** Een lekkend schip op LNG dat in strijd met art. 2.06 geen bord voert, valt letterlijk
+niet onder het verbod. Art. 1.04 (goed zeemanschap) vangt dat op. -/
+theorem art6_28_lid18_zonderBord (v : Vaartuig) (h : v.vaartOpLng = true) :
+    art2_06_nageleefd v none = false ∧ art6_28_lid18_magInvaren (none : Option LngKenteken).isSome true true = true := by
+  simp [art2_06_nageleefd, art6_28_lid18_magInvaren, h]
 
 /-- Art. 6.28 lid 7–9: in de sluis ankers voorgehaald, beperkte waterbeweging, binnen de
 stopstrepen, goed gemeerd, alleen drijvend wrijfhout, geen water storten, geen voortstuwing na het
-meren tot het uitvaren, een klein schip op afstand van een groot. Lid 15: verkeersaanwijzingen van
+meren tot het uitvaren, een klein schip op afstand van een groot. Lid 19: verkeersaanwijzingen van
 de bevoegde autoriteit gaan voor (en mogen van dit artikel afwijken). -/
 @[artikel "6.28"]
 structure Art6_28_InSluis where
@@ -295,16 +357,20 @@ def art6_31_plicht (gevaarlijkePlaats inHavenOfAangewezen naderendGemerkt voertT
 def art6_31_toegestaneSeinen (zeegaand : Bool) : List Geluidssein :=
   [.stilliggendGevaarlijk] ++ (if zeegaand then [.stilliggendZeegaand] else [])
 
-/-- Art. 6.32 lid 1: bemanning voor varen op radar: in de stuurhut een persoon met radarpatent en
-vaarbevoegdheidsbewijs en een tweede persoon die voldoende op de hoogte is; bij een
-eenmansstuurstelling hoeft de tweede alleen beschikbaar te zijn aan boord. Ontheffing mogelijk
-voor een niet-vrijvarende veerpont. -/
+/-- Art. 6.32 lid 1: bemanning voor varen op radar: in de stuurhut een persoon met een radarpatent of specifieke radarvergunning én het
+vaarbevoegdheidsbewijs, en een tweede persoon die voldoende op de hoogte is; bij een eenmansstuurstelling hoeft de tweede alleen beschikbaar te zijn
+aan boord. Ontheffing mogelijk voor een niet-vrijvarende veerpont. -/
 @[artikel "6.32" 1]
-def art6_32_lid1_bemanning (radarpatentEnVaarbewijsInStuurhut tweedeInStuurhut
+def art6_32_lid1_bemanning (radarInStuurhut : Option Radarkwalificatie) (vaarbevoegdheidsbewijs tweedeInStuurhut
     tweedeAanBoord eenmansstuurstelling ontheffingVeerpont : Bool) : Bool :=
   ontheffingVeerpont ||
-    (radarpatentEnVaarbewijsInStuurhut &&
+    (radarInStuurhut.isSome && vaarbevoegdheidsbewijs &&
       (tweedeInStuurhut || (eenmansstuurstelling && tweedeAanBoord)))
+
+/-- **Alleen in de stuurhut kan niet**, ook niet met een eenmansstuurstelling: er is altijd een tweede persoon aan boord, behalve met de ontheffing voor een
+veerpont. -/
+theorem art6_32_lid1_nooitAlleen (r : Option Radarkwalificatie) (bewijs eenmans : Bool) :
+    art6_32_lid1_bemanning r bewijs false false eenmans false = false := by simp [art6_32_lid1_bemanning]
 
 /-- Art. 6.32 lid 3 en 4 en 6.33 lid 1 onder c: wat een schip bij slecht zicht per marifoon
 opgeeft. -/

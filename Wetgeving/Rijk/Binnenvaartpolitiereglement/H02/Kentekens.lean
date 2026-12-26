@@ -115,4 +115,42 @@ example : art2_02_lid3_vrijgesteld
     { lengte := 250, voortbeweging := .motor, maximumSnelheid := kmPerUur 8 } false = false :=
   rfl
 
+/-! ## Art. 2.06: kenteken van schepen op LNG -/
+
+/-- Art. 2.06 lid 2–4 en bijlage 3, schets 64a: het bord "LNG", met de maten in cm. -/
+@[artikel "2.06" 2]
+structure LngKenteken where
+  /-- Rechthoekig, met "LNG" in witte letters op rood en een witte rand, in goede verhouding. -/
+  opschriftEnKleuren : Bool
+  randBreedte : Cm
+  langsteZijde : Cm
+  letterhoogte : Cm
+  /-- Lid 3: op een geschikte en goed zichtbare plaats. -/
+  goedZichtbaar : Bool
+  /-- Lid 4: zo nodig verlicht om 's nachts duidelijk zichtbaar te zijn. -/
+  snachtsZichtbaar : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 2.06 lid 2–4: het bord voldoet. -/
+@[artikel "2.06" 2, artikel "2.06" 3, artikel "2.06" 4]
+def art2_06_bordVoldoet (k : LngKenteken) : Bool :=
+  k.opschriftEnKleuren && decide (5 ≤ k.randBreedte) && decide (60 ≤ k.langsteZijde) && decide (20 ≤ k.letterhoogte) && k.goedZichtbaar &&
+    k.snachtsZichtbaar
+
+/-- Art. 2.06 lid 1: een schip dat LNG als brandstof gebruikt, voert het kenteken. -/
+@[artikel "2.06" 1]
+def art2_06_nageleefd (v : Vaartuig) (k : Option LngKenteken) : Bool := !v.vaartOpLng || k.any art2_06_bordVoldoet
+
+/-- **Ook een klein schip op LNG voert het bord.** Voor de gewone kentekens (art. 2.02 lid 3) is een snelle motorboot met registratieteken vrijgesteld,
+voor het LNG-bord niet. -/
+theorem art2_06_ookKlein :
+    let boot : Vaartuig := { lengte := 1000, voortbeweging := .motor, maximumSnelheid := kmPerUur 30, vaartOpLng := true }
+    art2_02_lid3_vrijgesteld boot true = true ∧ art2_06_nageleefd boot none = false := by decide
+
+/-- De kleinste maten die mogen: een rand van 5 cm, een zijde van 60 cm en letters van 20 cm. Een centimeter minder en het bord voldoet niet. -/
+theorem art2_06_maten :
+    let k : LngKenteken := ⟨true, 5, 60, 20, true, true⟩
+    art2_06_bordVoldoet k = true ∧ art2_06_bordVoldoet { k with randBreedte := 4 } = false ∧
+      art2_06_bordVoldoet { k with langsteZijde := 59 } = false ∧ art2_06_bordVoldoet { k with letterhoogte := 19 } = false := by decide
+
 end Wetgeving.Binnenvaartpolitiereglement

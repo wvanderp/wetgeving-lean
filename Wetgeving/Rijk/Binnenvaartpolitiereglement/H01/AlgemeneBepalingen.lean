@@ -2,9 +2,9 @@ import Basis.Verwijzing
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.Begrippen
 
 /-!
-# Binnenvaartpolitiereglement, art. 1.02–1.24: algemene bepalingen
+# Binnenvaartpolitiereglement, art. 1.02–1.26: algemene bepalingen
 
-Bron en keuzes: zie `Begrippen`. Art. 1.01a is vervallen; art. 1.16 en 1.22 zijn "niet
+Bron en keuzes: zie `Begrippen`. Art. 1.10 en 1.10a staan in `Scheepsbescheiden`. Art. 1.01a is vervallen; art. 1.16, 1.22 en 1.25 zijn "niet
 overgenomen" (zij hebben een tegenhanger in het Rijnvaartpolitiereglement, maar niet in het BPR).
 
 De verplichtingen zijn predicaten die `true` geven als de regel is nageleefd, of (bij verboden)
@@ -228,53 +228,125 @@ theorem art1_21_uitweg (v : Vaartuig) :
     art1_21_toegestaan (art1_21_lid1_bijzonderTransport (.schip v) false false) true true true
       = true := rfl
 
-/-! ## Art. 1.07: belading -/
+/-! ## Art. 1.07: belading, uitzicht en passagiers -/
 
-/-- Art. 1.07 lid 1 en 2: belading en vrij uitzicht. -/
+/-- Art. 1.07 lid 1–4: belading en vrij uitzicht. -/
 @[artikel "1.07"]
 structure Art1_07_Feiten where
-  /-- Lid 1: het schip zinkt in tot over de onderkant van de inzinkingsmerken of de lijn voor de
-  uitwatering voor deze vaarweg. -/
+  /-- Lid 1: het schip zinkt in tot over het vlak door de onderkant van de inzinkingsmerken. -/
   teDiepIngezonken : Bool
-  /-- Lid 2: de stabiliteit is door de wijze van belading in gevaar. -/
+  /-- Lid 4: de wijze van belading brengt de stabiliteit in gevaar. -/
   stabiliteitInGevaar : Bool
-  /-- Lid 2: de afstand voor het schip waarop het vrije uitzicht door de lading is beperkt. -/
+  /-- Lid 4: de wijze van belading brengt de hechtheid van de romp in gevaar. -/
+  rompInGevaar : Bool := false
+  /-- Lid 2: de afstand vóór de boeg waarop lading of trim het vrije uitzicht beperkt. -/
   uitzichtBeperktTot : Meter
-  /-- Lid 2 onder a–d: radar en camera's waarborgen het uitzicht van 350 tot 500 m, art. 6.32
-  lid 1 is nageleefd, radarantennes en camera's zitten aan de boeg en zijn erkend volgens art.
-  7.02 ROSR 1995. -/
+  /-- Lid 3 onder a–d: radar en camera's waarborgen het uitzicht van 350 tot 500 m, art. 6.32 lid 1 is nageleefd, radarantennes en camera's
+  zitten aan de boeg en zijn erkend volgens art. 7.02 ES-TRIN. -/
   radarEnCameraVoorwaarden : Bool := false
+  /-- Lid 2, derde volzin: het schip vaart door een brug of een sluis. -/
+  doorBrugOfSluis : Bool := false
+  /-- Lid 2, derde volzin: een periscoop met vlakke spiegels, een radarapparaat of een uitkijk in voortdurend contact met de stuurhut. -/
+  hulpBijDoorvaart : Bool := false
+  /-- Lid 2, tweede volzin: het directe uitzicht naar achteren is tijdens de vaart beperkt. -/
+  achteruitzichtBeperkt : Bool := false
+  /-- Lid 2, tweede volzin: een optisch hulpmiddel met een helder en onvertekend beeld. -/
+  optischHulpmiddel : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 1.07 lid 2: de toegestane beperking van het vrije uitzicht voor het schip. -/
-@[artikel "1.07" 2]
+/-- Art. 1.07 lid 2 en 3: tot welke afstand vóór de boeg het vrije uitzicht mag zijn beperkt. -/
+@[artikel "1.07" 2, artikel "1.07" 3]
 def art1_07_lid2_maxBeperking (f : Art1_07_Feiten) : Meter :=
   if f.radarEnCameraVoorwaarden then 500 else 350
 
-/-- Art. 1.07 lid 1 en 2: het schip mag (wat de belading betreft) deelnemen. -/
+/-- Art. 1.07 lid 2 en 3: het uitzicht naar voren en naar achteren voldoet. **Interpretatie:** dat gebrek aan uitzicht naar achteren "mag" worden
+gecompenseerd, betekent dat het anders niet voldoet. -/
+@[artikel "1.07" 2, artikel "1.07" 3]
+def art1_07_uitzichtVoldoet (f : Art1_07_Feiten) : Bool :=
+  (decide (f.uitzichtBeperktTot ≤ art1_07_lid2_maxBeperking f) || (f.doorBrugOfSluis && f.hulpBijDoorvaart)) &&
+    (!f.achteruitzichtBeperkt || f.optischHulpmiddel)
+
+/-- Art. 1.07 lid 1–4: belading en uitzicht zijn in orde. -/
 @[artikel "1.07"]
 def art1_07_toegestaan (f : Art1_07_Feiten) : Bool :=
-  !f.teDiepIngezonken && !f.stabiliteitInGevaar &&
-    decide (f.uitzichtBeperktTot ≤ art1_07_lid2_maxBeperking f)
+  !f.teDiepIngezonken && !f.stabiliteitInGevaar && !f.rompInGevaar && art1_07_uitzichtVoldoet f
 
-/-- Art. 1.07 lid 3: containerschepen waarvan de stabiliteit voor de reis moet worden
-gecontroleerd. -/
-@[artikel "1.07" 3]
-def art1_07_lid3_stabiliteitscontrole (breedte : Cm) (lagen rijenNaastElkaar : Nat) : Bool :=
-  if breedte < 950 then decide (1 < lagen)
-  else if breedte < 1100 then decide (2 < lagen)
-  else (decide (3 < rijenNaastElkaar) && decide (2 < lagen)) || decide (3 < lagen)
+/-- **Hoog beladen onder een brug door mag met een uitkijk, verder varen niet.** Beperken de containers het uitzicht tot meer dan 500 m, dan is alleen
+de doorvaart van een brug of sluis toegestaan, met een periscoop, radar of uitkijk. Camera's aan de boeg helpen dan niet meer. -/
+theorem art1_07_alleenDoorvaart (f : Art1_07_Feiten) (h : 500 < f.uitzichtBeperktTot) (ht : art1_07_toegestaan f = true) :
+    f.doorBrugOfSluis = true ∧ f.hulpBijDoorvaart = true := by
+  have hm : art1_07_lid2_maxBeperking f ≤ 500 := by unfold art1_07_lid2_maxBeperking; split <;> decide
+  have hn : ¬ f.uitzichtBeperktTot ≤ art1_07_lid2_maxBeperking f := Nat.not_le.mpr (Nat.lt_of_le_of_lt hm h)
+  simp only [art1_07_toegestaan, art1_07_uitzichtVoldoet, Bool.and_eq_true, hn, decide_false, Bool.false_or] at ht
+  exact ht.2.1
 
-/-- Bevinding: lid 3 onder b zegt "9,50 m tot 11 m", onder c "11 m of meer". Een schip van
-precies 9,50 m valt onder b; met deze lezing ("tot" exclusief) sluiten de drie onderdelen op
-elkaar aan. -/
-example : art1_07_lid3_stabiliteitscontrole 950 2 1 = false := rfl
-example : art1_07_lid3_stabiliteitscontrole 949 2 1 = true := rfl
+/-- Art. 1.07 lid 5: containers aan boord. -/
+@[artikel "1.07" 5]
+structure Containerlading where
+  /-- Het aantal rijen containers dat het schip in de breedte kan laden. -/
+  rijenInBreedte : Nat
+  /-- Het aantal lagen containers, geteld vanaf de laadruimbodem. -/
+  lagen : Nat
+  /-- Onder b: uitsluitend met containers geladen. -/
+  alleenContainers : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 1.07 lid 5, laatste volzin, onder a en b: geen stabiliteitscontrole nodig. -/
+@[artikel "1.07" 5]
+def art1_07_lid5_vrijgesteld (c : Containerlading) : Bool :=
+  (decide (c.rijenInBreedte ≤ 3) && decide (c.lagen ≤ 1)) ||
+    (decide (4 ≤ c.rijenInBreedte) && c.alleenContainers && decide (c.lagen ≤ 2))
+
+/-- Art. 1.07 lid 5: de stabiliteitscontrole vóór het laden en lossen en vóór vertrek, en de papieren aan boord. -/
+@[artikel "1.07" 5]
+structure Stabiliteitscontrole where
+  voorLadenEnLossen : Bool
+  voorVertrek : Bool
+  /-- Het resultaat van de controle en het actuele stuwplan zijn aan boord te raadplegen. -/
+  resultaatEnStuwplan : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 1.07 lid 5: de schipper van een schip met containers voldoet. De stabiliteitsbescheiden van art. 27.01 ES-TRIN horen altijd aan boord, ook als
+de controle niet hoeft. -/
+@[artikel "1.07" 5]
+def art1_07_lid5_nageleefd (c : Containerlading) (controle : Option Stabiliteitscontrole) (stabiliteitsbescheiden : Bool) : Bool :=
+  stabiliteitsbescheiden &&
+    (art1_07_lid5_vrijgesteld c || controle.any fun s => s.voorLadenEnLossen && s.voorVertrek && s.resultaatEnStuwplan)
+
+/-- **Drie lagen containers: altijd controleren.** Hoe breed het schip ook is, vanaf de derde laag kan de schipper niet zonder controle vertrekken. Voor
+een smal schip (hooguit drie rijen) geldt dat al vanaf de tweede. Tot 17 juni 2026 hing dit af van de breedte in meters en mocht een breed schip met
+drie lagen en drie rijen zonder. -/
+theorem art1_07_lid5_derdeLaag (c : Containerlading) (b : Bool) (h : 3 ≤ c.lagen ∨ (c.rijenInBreedte ≤ 3 ∧ 2 ≤ c.lagen)) :
+    art1_07_lid5_nageleefd c none b = false := by
+  have : art1_07_lid5_vrijgesteld c = false := by
+    simp only [art1_07_lid5_vrijgesteld, Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not]
+    constructor
+    · omega
+    · rcases h with h | h
+      · right; omega
+      · left; left; omega
+  simp [art1_07_lid5_nageleefd, this]
+
+/-- Twee lagen containers op een schip dat vier rijen kan laden: geen controle nodig. Ligt er ook andere lading, dan wel. -/
+theorem art1_07_lid5_andereLading :
+    art1_07_lid5_nageleefd ⟨4, 2, true⟩ none true = true ∧ art1_07_lid5_nageleefd ⟨4, 2, false⟩ none true = false := by decide
+
+/-- Art. 1.07 lid 6: het aantal mensen aan boord. Het toegestane aantal passagiers bepaalt de bevoegde autoriteit; op een snel schip is er voor iedereen
+een zitplaats. -/
+@[artikel "1.07" 6]
+def art1_07_lid6_toegestaan (v : Vaartuig) (passagiers personen zitplaatsen : Nat) : Bool :=
+  decide (passagiers ≤ v.toegestanePassagiers) && (!art1_01_A5_snelSchip v || decide (personen ≤ zitplaatsen))
+
+/-- Op de snelle passagiersboot van art. 1.01 telt ook de bemanning mee voor de zitplaatsen: 13 passagiers en een schipper passen niet op 13
+stoelen. -/
+theorem art1_07_lid6_bemanningTeltMee :
+    art1_07_lid6_toegestaan voorbeeldPassagiersspeedboot 13 13 13 = true ∧
+      art1_07_lid6_toegestaan voorbeeldPassagiersspeedboot 13 14 13 = false := by decide
 
 /-! ## Art. 1.08: reddingsvesten -/
 
 /-- Art. 1.08 lid 1 onder a–d: wanneer de opvarenden van een schip voor bedrijfsmatig vervoer
-(art. 1 lid 1 Binnenvaartwet) een reddingsvest moeten dragen. -/
+(art. 1 lid 1 Binnenvaartwet) een reddingsvest moeten dragen. Het vest voldoet aan art. 13.08 lid 2 en 3 ES-TRIN. -/
 @[artikel "1.08" 1]
 structure Art1_08_Situatie where
   bedrijfsmatigVervoer : Bool
@@ -352,20 +424,22 @@ kent. -/
 example : art1_09_lid1_minimumleeftijd
     { lengte := 600, voortbeweging := .spierkracht, toegestanePassagiers := 13 } = some 16 := rfl
 
-/-- Art. 1.09 lid 3: bemanning van een snel schip in de stuurhut. -/
+/-- Iemand in de stuurhut van een snel schip. -/
 @[artikel "1.09" 3]
-structure Art1_09_Lid3 where
-  roerHeeftVaarbewijsEnRadarpatent : Bool
-  /-- Tijdens het snel varen: een tweede persoon met vaarbevoegdheidsbewijs en radarpatent in
-  de stuurhut. -/
-  tweedePersoonInStuurhut : Bool
-  snelVarend : Bool
+structure Snelschipper where
+  vaarbevoegdheidsbewijs : Bool
+  radar : Option Radarkwalificatie
   deriving DecidableEq, Repr
 
+/-- Art. 1.09 lid 3: houder van het vaarbevoegdheidsbewijs "alsmede van het radarpatent". Letterlijk gelezen telt de specifieke vergunning van art.
+4.06 en 6.32 niet mee. -/
 @[artikel "1.09" 3]
-def art1_09_lid3_nageleefd (v : Vaartuig) (s : Art1_09_Lid3) : Bool :=
-  !art1_01_A5_snelSchip v ||
-    (s.roerHeeftVaarbewijsEnRadarpatent && (!s.snelVarend || s.tweedePersoonInStuurhut))
+def art1_09_lid3_bevoegd (p : Snelschipper) : Bool := p.vaarbevoegdheidsbewijs && p.radar == some .radarpatent
+
+/-- Art. 1.09 lid 3: bemanning van een snel schip: wie aan het roer staat en, tijdens het snel varen, een tweede bevoegde in de stuurhut. -/
+@[artikel "1.09" 3]
+def art1_09_lid3_nageleefd (v : Vaartuig) (roer : Snelschipper) (tweede : Option Snelschipper) (snelVarend : Bool) : Bool :=
+  !art1_01_A5_snelSchip v || (art1_09_lid3_bevoegd roer && (!snelVarend || tweede.any art1_09_lid3_bevoegd))
 
 /-- Art. 1.09 lid 4: degene die stuurt kan inlichtingen en aanwijzingen vernemen en geven, heeft
 voldoende vrij uitzicht (of een optisch hulpmiddel of uitkijk ter compensatie) en kan
@@ -377,56 +451,7 @@ def art1_09_lid4_nageleefd (communicatie vrijUitzicht compensatie geluidHoorbaar
   communicatie && (opRadar || vrijUitzicht || compensatie) && geluidHoorbaar &&
     (!bijzondereOmstandigheden || uitkijkAanwezig)
 
-/-! ## Art. 1.10 en 1.11: bescheiden en reglement aan boord -/
-
-/-- Art. 1.10 lid 1 onder a–j: de scheepsbescheiden. -/
-@[artikel "1.10" 1]
-inductive Bescheid where
-  | meetbrief
-  | adnBescheiden
-  | vaarbevoegdheidsbewijs
-  | radarpatent
-  | handboekMarifonie
-  | registratiebewijsFrequentieruimte
-  | marifoonBedieningscertificaat
-  | certificaatVanOnderzoek
-  | certificaatNavigatielantaarns
-  | registratiebewijsSnelleMotorboot
-  deriving DecidableEq, Repr
-
-/-- Art. 1.10 lid 1 en 2: welke van de wettelijk vereiste bescheiden aan boord moeten zijn. Lid
-2: een duwbak met een gestempelde metalen plaat (lid 2 en 3) hoeft de meetbrief en het
-certificaat van onderzoek niet aan boord te hebben; die liggen bij de eigenaar. Lid 1 onder d:
-het radarpatent hoeft niet aan boord als het Rijnpatent de vermelding "Radar" heeft. -/
-@[artikel "1.10"]
-def art1_10_aanBoordVereist (b : Bescheid) (wettelijkVereist duwbakMetPlaat rijnpatentRadar :
-    Bool) : Bool :=
-  wettelijkVereist &&
-    match b with
-    | .meetbrief | .certificaatVanOnderzoek => !duwbakMetPlaat
-    | .radarpatent => !rijnpatentRadar
-    | _ => true
-
-/-- Art. 1.10 lid 3: de metalen plaat op een duwbak. -/
-@[artikel "1.10" 3]
-structure Art1_10_Plaat where
-  letterhoogte : Nat  -- mm
-  hoogte : Nat        -- mm
-  lengte : Nat        -- mm
-  ingehaktOfIngeslagen : Bool
-  achterschipStuurboordZichtbaar : Bool
-  gestempeldDoorCommissie : Bool
-  deriving DecidableEq, Repr
-
-@[artikel "1.10" 3]
-def art1_10_lid3_plaatVoldoet (p : Art1_10_Plaat) : Bool :=
-  decide (6 ≤ p.letterhoogte) && decide (60 ≤ p.hoogte) && decide (120 ≤ p.lengte) &&
-    p.ingehaktOfIngeslagen && p.achterschipStuurboordZichtbaar && p.gestempeldDoorCommissie
-
-/-- Art. 1.10 lid 4: de bescheiden worden op eerste vordering aan de bevoegde autoriteit
-overgelegd. Lid 5: het handboek mag elektronisch. -/
-@[artikel "1.10" 4]
-def art1_10_lid4_nageleefd (gevorderd overgelegd : Bool) : Bool := !gevorderd || overgelegd
+/-! ## Art. 1.11: reglement aan boord -/
 
 /-- Art. 1.11: een bijgewerkt (eventueel elektronisch) exemplaar van het BPR aan boord. Lid 2:
 niet voor een groot schip zonder bemanningsverblijf of een klein open schip. -/
@@ -529,6 +554,8 @@ inductive Gebeurtenis where
   | tewaterlating
   | proefvaart
   | werkzaamhedenOpVaarweg
+  /-- Sinds 2025: een praktijktest met vergaand geautomatiseerd varen (art. 1.01 onder D.16). -/
+  | praktijktestGeautomatiseerd
   /-- Lid 3: evenement met personen (anders dan op een schip) te water. -/
   | evenementMetPersonenTeWater
   deriving DecidableEq, Repr
@@ -568,6 +595,15 @@ theorem art1_23_zwemwedstrijdZonderMelding :
       art1_23_overtreding { art1_23_zwemwedstrijd with gebeurtenis := .evenementMetSchepen } =
         true := ⟨rfl, rfl⟩
 
+/-- **Een test met een zelfvarend schip moet altijd worden gemeld**, ook als er geen gevaar is; is dat er wel, dan is ook toestemming nodig. -/
+theorem art1_23_praktijktest (f : Art1_23_Feiten) (h : f.gebeurtenis = .praktijktestGeautomatiseerd) (ho : art1_23_overtreding f = false) :
+    f.tijdigGemeld = true ∧ (f.kanScheepvaartInGevaarBrengen = true → f.toestemming = true) := by
+  simp only [art1_23_overtreding, h, Bool.or_eq_false_iff, Bool.not_eq_false', Bool.and_eq_false_iff] at ho
+  refine ⟨ho.1, fun hg => ?_⟩
+  rcases ho.2 with h2 | h2
+  · simp [hg] at h2
+  · simp only [Bool.and_eq_true] at h2; exact h2.1
+
 /-! ## Art. 1.24: handhavingsdiensten en hulpdiensten -/
 
 /-- Art. 1.24: de schepen die mogen afwijken. -/
@@ -589,5 +625,39 @@ def art1_24_afwijkingToegestaan (_ : Hulpdienst) (bepaling : Bepaling) (nodigVoo
 bedoeld (het Vaststellingsbesluit is het besluit). -/
 theorem art1_24_zeemanschapBlijft (h : Hulpdienst) :
     art1_24_afwijkingToegestaan h ⟨"1.04", 0⟩ true = false := rfl
+
+/-! ## Art. 1.26: ontheffing voor vergaand geautomatiseerd varen -/
+
+/-- Art. 1.26 lid 1: de bepalingen waarvan ontheffing mogelijk is. Lid 0 is het hele artikel. -/
+@[artikel "1.26" 1]
+def art1_26_bepalingen : List Bepaling :=
+  [⟨"1.02", 4⟩, ⟨"1.07", 2⟩, ⟨"1.07", 3⟩, ⟨"1.09", 1⟩, ⟨"1.09", 3⟩, ⟨"1.09", 4⟩, ⟨"1.10", 0⟩, ⟨"1.11", 0⟩, ⟨"1.20", 0⟩, ⟨"3.13", 0⟩,
+   ⟨"3.25", 0⟩, ⟨"4.05", 1⟩, ⟨"4.05", 3⟩, ⟨"4.05", 4⟩, ⟨"4.05", 8⟩, ⟨"4.06", 1⟩, ⟨"4.06", 2⟩, ⟨"4.07", 4⟩, ⟨"4.07", 5⟩, ⟨"4.07", 7⟩,
+   ⟨"6.19", 2⟩, ⟨"6.19", 3⟩, ⟨"6.19", 6⟩, ⟨"6.32", 0⟩, ⟨"6.33", 0⟩, ⟨"9.04", 2⟩]
+
+/-- Art. 1.26 lid 1: de bevoegde autoriteit kan voor een vergaand geautomatiseerd of op afstand bestuurd schip ontheffing verlenen, voor ten hoogste twee
+jaar (hier in maanden). Lid 2 laat voorschriften en beperkingen toe. -/
+@[artikel "1.26" 1]
+def art1_26_magOntheffen (overgenomenTaken : List String) (opAfstandBestuurd : Bool) (b : Bepaling) (maanden : Nat) : Bool :=
+  (art1_01_D16_vergaandGeautomatiseerd overgenomenTaken || opAfstandBestuurd) &&
+    (art1_26_bepalingen.contains b || art1_26_bepalingen.contains { b with lid := 0 }) && decide (maanden ≤ 24)
+
+/-- **Een zelfvarend schip houdt een schipper, maar die hoeft niet aan boord te zijn.** Van art. 1.02 lid 4 (aan boord tijdens de vaart) kan ontheffing
+worden verleend, van lid 1 (een schipper) en van goed zeemanschap (art. 1.04 en 1.05) niet. -/
+theorem art1_26_schipperAanDeWal (taken : List String) (m : Nat) :
+    art1_26_magOntheffen taken true ⟨"1.02", 4⟩ 24 = true ∧ art1_26_magOntheffen taken true ⟨"1.02", 1⟩ m = false ∧
+      art1_26_magOntheffen taken true ⟨"1.04", 0⟩ m = false ∧ art1_26_magOntheffen taken true ⟨"1.05", 0⟩ m = false := by
+  simp [art1_26_magOntheffen, art1_26_bepalingen]
+
+/-- Een gewoon schip krijgt deze ontheffing nooit. -/
+theorem art1_26_gewoonSchip (b : Bepaling) (m : Nat) : art1_26_magOntheffen [] false b m = false := rfl
+
+/-- **Bevinding: voor de nieuwe plichten bij een stilliggend schip zonder schipper wijst art. 1.02 lid 5 niemand aan.** Het LNG-kenteken (art. 2.06) en
+de walstroom (art. 7.06a) staan niet in de lijst van de exploitant en niet in die van de wachtsman. De andere kentekens (art. 2.01 en 2.02) staan er
+wel in. -/
+theorem art1_02_lid5_nieuwePlichten :
+    let s : Art1_02_Situatie := { heeftSchipper := false, stilliggend := true }
+    art1_02_verantwoordelijk s ⟨"2.06", 0⟩ = [] ∧ art1_02_verantwoordelijk s ⟨"7.06a", 0⟩ = [] ∧
+      art1_02_verantwoordelijk s ⟨"2.02", 0⟩ = [.exploitant] := by decide
 
 end Wetgeving.Binnenvaartpolitiereglement

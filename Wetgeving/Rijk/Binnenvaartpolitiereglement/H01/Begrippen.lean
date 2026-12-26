@@ -4,9 +4,7 @@ import Basis.Tijd
 /-!
 # Binnenvaartpolitiereglement, art. 1.01: begrippen
 
-Bron: BWBR0003628, toestand 1 januari 2017 (`BWBR0003628_2017-01-01_0.xml` uit de
-BWB-repository), geldend van 1 januari 2017 tot en met 31 december 2024 en dus op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0003628/2024-02-09>
+Bron: BWBR0003628, toestand 17 juni 2026. <https://wetten.overheid.nl/BWBR0003628/2026-06-17>
 
 Art. 1.01 heeft vier groepen, in de bron met tussenkoppen A–D: *Typen schepen*, *Samenstellen*,
 *Lichten en geluidsseinen* en *Overige begrippen*. De nummering begint in elke groep opnieuw bij
@@ -100,6 +98,8 @@ structure Vaartuig where
   vrijeZeiltuigage : Bool := false
   /-- Art. 1.09, 3.13 en 9.04: het schip is open (heeft geen dek of kajuit). -/
   open_ : Bool := false
+  /-- Art. 2.06: het schip gebruikt vloeibaar aardgas (LNG, D.14) als brandstof. -/
+  vaartOpLng : Bool := false
   deriving DecidableEq, Repr
 
 /-- A.1: schip. -/
@@ -311,7 +311,7 @@ inductive Kleur where
   | wit | rood | groen | geel | blauw | zwart | lichtblauw
   deriving DecidableEq, Repr
 
-/-- C.4: lichtsterkte. Volgorde krachtig > helder > gewoon (art. 3.06). -/
+/-- C.4: lichtsterkte. Volgorde krachtig > helder > gewoon (art. 3.06). De eisen aan kleur (C.3) en sterkte staan sinds 2025 in ES-TRIN. -/
 inductive Sterkte where
   | gewoon | helder | krachtig
   deriving DecidableEq, Repr
@@ -324,24 +324,29 @@ def Sterkte.rang : Sterkte → Nat
 @[artikel "1.01"]
 def art1_01_C5_flikkerlicht (perMinuut : Nat) : Bool := decide (50 ≤ perMinuut ∧ perMinuut ≤ 60)
 
+/-- C.6: een licht dat snel flikkert. Tot 2025 heette dit "snel flikkerlicht". -/
 @[artikel "1.01"]
-def art1_01_C6_snelFlikkerlicht (perMinuut : Nat) : Bool :=
+def art1_01_C6_lichtDatSnelFlikkert (perMinuut : Nat) : Bool :=
   decide (100 ≤ perMinuut ∧ perMinuut ≤ 150)
 
-/-- Flikkerlicht en snel flikkerlicht overlappen niet. -/
+/-- Flikkerlicht en licht dat snel flikkert overlappen niet. -/
 theorem art1_01_C5_C6_disjunct (n : Nat) :
-    (art1_01_C5_flikkerlicht n && art1_01_C6_snelFlikkerlicht n) = false := by
-  unfold art1_01_C5_flikkerlicht art1_01_C6_snelFlikkerlicht
+    (art1_01_C5_flikkerlicht n && art1_01_C6_lichtDatSnelFlikkert n) = false := by
+  unfold art1_01_C5_flikkerlicht art1_01_C6_lichtDatSnelFlikkert
   by_cases h : 50 ≤ n ∧ n ≤ 60 <;> simp [h] <;> omega
 
-/-- Bevinding: bijlage 8, onder 1, beschrijft snelflikkerlicht als "100 á 120 per minuut", art.
-1.01 onder C.6 als 100 tot 150. Een licht met 130 flikkeringen is volgens het artikel een snel
-flikkerlicht, volgens bijlage 8 niet. -/
+/-- Bijlage 8 onder 1: het snelflikkerlicht (VQ) van de betonning, "100 á 120 per minuut". -/
 def bijlage8_snelflikkerlicht (perMinuut : Nat) : Bool :=
   decide (100 ≤ perMinuut ∧ perMinuut ≤ 120)
 
+/-- **Elk snelflikkerlicht van een boei is een licht dat snel flikkert, maar niet andersom.** Beide heetten tot 2025 bijna hetzelfde, terwijl een
+licht met 130 flikkeringen alleen onder C.6 valt. De wetgever heeft daarom C.6 hernoemd (Stb. 2024, 443); de getallen zijn gebleven. -/
 theorem art1_01_C6_bijlage8_verschil :
-    art1_01_C6_snelFlikkerlicht 130 = true ∧ bijlage8_snelflikkerlicht 130 = false := by decide
+    (∀ n, bijlage8_snelflikkerlicht n = true → art1_01_C6_lichtDatSnelFlikkert n = true) ∧
+      art1_01_C6_lichtDatSnelFlikkert 130 = true ∧ bijlage8_snelflikkerlicht 130 = false := by
+  refine ⟨fun n h => ?_, by decide, by decide⟩
+  simp only [bijlage8_snelflikkerlicht, art1_01_C6_lichtDatSnelFlikkert, decide_eq_true_eq] at h ⊢
+  omega
 
 /-- C.7 en C.8: de bouwstenen van een geluidssein, met de duur in kwartseconden. -/
 inductive Stoot where
@@ -431,11 +436,27 @@ inductive Vaarbevoegdheidsbewijs where
   | vaarbewijs
   /-- Art. 32 lid 1 en 2 Binnenvaartwet. -/
   | bewijsVanBekwaamheid
-  /-- Art. 6.02 lid 1 Reglement betreffende het scheepvaartpersoneel op de Rijn. -/
-  | rijnpatent
-  /-- Art. 6.02 lid 3 onder b van dat reglement. -/
-  | bewijsVanVaarbekwaamheid
+  /-- Kwalificatiecertificaat schipper, art. 11.01 lid 1 Reglement betreffende het scheepvaartpersoneel op de Rijn. -/
+  | kwalificatiecertificaatSchipper
+  /-- Patent, art. 11.02 van dat reglement. -/
+  | patent
+  /-- Als gelijkwaardig erkend patent, art. 11.01 lid 2 van dat reglement. -/
+  | gelijkwaardigPatent
   deriving DecidableEq, Repr
+
+/-- Waaruit blijkt dat iemand op radar mag varen (art. 4.06 lid 1 onder b en 6.32 lid 1). -/
+@[artikel "4.06" 1, artikel "6.32" 1]
+inductive Radarkwalificatie where
+  /-- Radarpatent volgens het Reglement betreffende het scheepvaartpersoneel op de Rijn. -/
+  | radarpatent
+  /-- Sinds 2025: specifieke vergunning voor het varen met behulp van een radar, volgens dat reglement of de Binnenvaartregeling. -/
+  | specifiekeVergunning
+  deriving DecidableEq, Repr
+
+/-- D.16: vergaand geautomatiseerd varen. Een of meer geautomatiseerde toepassingen nemen "bepaalde menselijke taken" over; hoeveel dat er zijn,
+maakt niet uit. -/
+@[artikel "1.01"]
+def art1_01_D16_vergaandGeautomatiseerd (overgenomenTaken : List String) : Bool := !overgenomenTaken.isEmpty
 
 /-- D.13: CEMT-klasse van een vaarweg, in oplopende volgorde. -/
 inductive CemtKlasse where

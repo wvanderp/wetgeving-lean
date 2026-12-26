@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H07.Ligplaats
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H08.AanvullendeBepalingen
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H09.Rijksvaarwegen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Samenloop.Rijkswateren
 import Wetgeving.Rijk.VaststellingsbesluitBinnenvaartpolitiereglement.H01.Toepassingsgebied
 
 /-!
@@ -89,10 +90,18 @@ def art7_02_voorzietLigplaats (f : Ligplaatsfeiten) : Bool :=
   art7_02_ligplaatsOvertreding f || (art2_geldt f.water ⟨7, 2⟩ &&
     (f.bijzonder.map (BijzondereLigplaats.toegestaan f.duwvaart f.blauweTekens)).getD false)
 
-/-- Op het Spui en de Oude Maas (bijlage 14 onder a) verbiedt art. 9.03 lid 1 elke ligplaats; een
-aanwijzing van het college op grond van APV 5:25 voegt daar niets toe. -/
-theorem art7_02_spui :
-    art7_02_voorzietLigplaats { water := ⟨true, true, none⟩, ligging := some ⟨true, ["14a"]⟩ } = true := rfl
+/-- Op de Oude Maas verbiedt art. 9.03 lid 1 elke ligplaats; een aanwijzing van het college op grond van APV 5:25 voegt daar niets toe. -/
+theorem art7_02_oudeMaas (klein veilig : Bool) :
+    art7_02_voorzietLigplaats { water := ⟨true, true, none⟩, ligging := some ⟨true, NissewaardWater.oudeMaas.bijlagen⟩
+                                kleinSchip := klein, veiligBuitenVaarwater := veilig } = true := by
+  cases klein <;> cases veilig <;> rfl
+
+/-- **Op het Spui voorziet het BPR sinds 2025 niet meer in elke ligplaats.** Een klein schip dat veilig buiten het doorgaande vaarwater ligt, valt niet
+onder het verbod van art. 9.03 lid 1. Voor grote schepen verandert er niets. Wat dit voor de APV betekent, staat in `H5.art5_25_kleinSchipOpSpui`. -/
+theorem art7_02_spui (klein veilig : Bool) :
+    art7_02_voorzietLigplaats { water := ⟨true, true, none⟩, ligging := some ⟨true, NissewaardWater.spui.bijlagen⟩
+                                kleinSchip := klein, veiligBuitenVaarwater := veilig } = !(klein && veilig) := by
+  cases klein <;> cases veilig <;> rfl
 
 /-- In een gewone haven zonder tekens voorziet het BPR niet zolang niemand gehinderd wordt. -/
 theorem art7_02_gewoneHaven :

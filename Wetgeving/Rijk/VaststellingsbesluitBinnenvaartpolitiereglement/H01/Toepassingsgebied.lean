@@ -4,9 +4,7 @@ import Basis.Tijd
 /-!
 # Vaststellingsbesluit Binnenvaartpolitiereglement: toepassingsgebied en bevoegde autoriteit
 
-Bron: BWBR0003627, toestand 1 december 2016 (`BWBR0003627_2016-12-01_0.xml` uit de
-BWB-repository), geldend tot 1 januari 2025 en dus op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0003627/2024-02-09>
+Bron: BWBR0003627, toestand 1 januari 2025. <https://wetten.overheid.nl/BWBR0003627/2025-01-01>
 
 APV 5:24, 5:25, 5:28 en 5:30 wijken voor het Binnenvaartpolitiereglement (BPR). Dat kan alleen als
 het BPR op het water geldt; dat bepaalt art. 2 van dit besluit. De koppelpunten staan in
@@ -104,7 +102,8 @@ def art5_lid1_aanwijzer : Beheer → Aanwijzer
   | .geen => .burgemeesterEnWethouders
 
 /-- Art. 5 lid 2: bepalingen waarvoor ook de politie bevoegde autoriteit is. De lijst
-noemt de leden; leeg betekent het hele artikel (1.14 en 1.20). -/
+noemt de leden; leeg betekent het hele artikel (1.14 en 1.20).
+Art. 1.10 lid 4 bestaat sinds 17 juni 2026 niet meer; zie BEVINDINGEN.md. -/
 @[artikel "5" 2]
 def art5_lid2_politie : List (BprArtikel × List Nat) :=
   [(⟨1, 10⟩, [4]), (⟨1, 12⟩, [3, 4]), (⟨1, 13⟩, [2, 3]), (⟨1, 14⟩, []), (⟨1, 15⟩, [2]),

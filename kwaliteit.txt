@@ -35,7 +35,7 @@ BesluitUitvoeringWav2022 23 0 0
 BesluitVaststellingZomertijd 3 1 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVoertuigen 6 0 0
-Binnenvaartpolitiereglement 358 172 0
+Binnenvaartpolitiereglement 394 167 0
 Bouwbesluit2012 4 0 0
 BurgerlijkWetboek 1370 463 2
 CameratoezichtNissewaard 5 1 0
@@ -87,6 +87,7 @@ RegelingAanwijzingConsumentenvuurwerk 9 0 0
 RegelingDomeinlijstenBoa 13 2 0
 RegelingErkenningenWegverkeer 4 0 0
 RegelingGeluidproduktieSportmotoren 3 0 0
+RegelingGemengdAfmeren 10 0 0
 RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0
 RegelingOptischeEnGeluidssignalen2009 7 0 0

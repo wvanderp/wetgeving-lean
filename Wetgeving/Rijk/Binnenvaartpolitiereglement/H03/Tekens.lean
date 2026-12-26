@@ -9,7 +9,7 @@ karakter" hebben (bijlage 3 onder I.1); zij zijn niet apart gemodelleerd.
 
 Keuzes:
 * Een licht is een kleur, een sterkte, een boog van de horizon (art. 3.01a) en een karakter
-  (vast, flikker of snel flikker). Een dagteken is een vorm met een kleur.
+  (vast, flikkerend of snel flikkerend). Een dagteken is een vorm met een kleur.
 * De voorgeschreven tekens van een artikel(lid) zijn een lijst lichten voor 's nachts en een
   lijst dagtekens voor overdag (`Tekens`). Hoogte, plaats en onderlinge afstand staan in de
   docstrings; alleen waar het reglement er een rekenregel voor geeft, zijn ze gemodelleerd.
@@ -188,7 +188,7 @@ def art3_03_04_maten (v : Vorm) (m : Maten) (kleinEnZichtbaar : Bool) : Bool :=
       decide (60 ≤ m.hoogte) && decide (60 ≤ m.breedte) && decide (m.breedte ≤ m.hoogte)
   | .ruit => decide (80 ≤ m.hoogte) && decide (50 ≤ m.breedte) && decide (m.breedte ≤ m.hoogte)
   | .bordVerbodToegang | .bordVerbodRoken =>
-      -- Art. 3.31 lid 1 en 3.32 lid 1: doorsnede "ongeveer 60 cm", in afwijking van 3.03 lid 3.
+      -- Art. 3.31 lid 1 en 3.32 lid 1: doorsnede "ongeveer 0,60 m". Sinds 2025 heten het symbolen en geen borden meer; 3.03 lid 3 geldt dus niet.
       decide (55 ≤ m.breedte ∧ m.breedte ≤ 65)
   | _ => true
 
@@ -462,7 +462,7 @@ def art3_14_lid4_voerder (s : Option Samenstel) (isDuwbootOfVoortbewegend
   | some .gekoppeld => isDuwbootOfVoortbewegend
   | _ => true
 
-/-- Art. 3.14 lid 7: een schip met een ADN-certificaat van goedkeuring dat aan de eisen voor een
+/-- Art. 3.14 lid 7: een schip met een certificaat van goedkeuring volgens ADN 1.16.1.1.1 dat aan de eisen voor een
 schip van lid 1 voldoet, mag bij het naderen van een sluis het teken van lid 1 voeren om samen te
 worden geschut met een schip dat dat teken moet voeren (zie art. 6.28 lid 11). -/
 @[artikel "3.14" 7]

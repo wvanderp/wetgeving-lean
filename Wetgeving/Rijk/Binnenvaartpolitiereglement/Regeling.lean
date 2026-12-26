@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.Begrippen
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.Scheepsbescheiden
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H02.Kentekens
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.Tekens
@@ -25,7 +26,7 @@ def regeling : Regelingsgegevens where
   naam := "Binnenvaartpolitiereglement"
   soort := .amvb
   id := some "BWBR0003628"
-  toestand := some "2017-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0003628/2024-02-09"
+  toestand := some "2026-06-17"
+  bron := some "https://wetten.overheid.nl/BWBR0003628/2026-06-17"
 
 end Wetgeving.Binnenvaartpolitiereglement

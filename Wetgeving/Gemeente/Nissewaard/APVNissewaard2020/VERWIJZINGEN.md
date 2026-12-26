@@ -127,7 +127,7 @@ Per regeling: welke APV-artikelen haar gebruiken, met welke declaratie, en welke
 
 - **Koppelpunten** met toepassingsgebied ([Vaststellingsbesluit](../../../Rijk/VaststellingsbesluitBinnenvaartpolitiereglement/README.md)) in [Samenloop](Samenloop/Binnenvaartpolitiereglement.lean): 5:24 → `art7_01_voorzietVoorwerp`; 5:25 → `art7_02_voorzietLigplaats`; 5:28 → `art1_13_voorzietBeschadiging`; 5:30 → `art8_08_voorziet`. Gekoppeld in `APVNissewaard2020.H5`: `art5_24_lid4_voorzien`, `art5_25_lid3_voorzien`, `art5_28_lid2_voorzien` en `art5_30_lid2_voorzien` (`art5_30_wijkt_voor_bpr8_08`).
 - Interpretatiekeuze 5:28: art. 1.13 verbiedt een schip een verkeersteken te beschadigen en voorziet dus; art. 1.14 legt bij een kunstwerk alleen een meldplicht op, die volgens de toelichting "bovendien nog" naast APV 5:28 geldt (`art1_14_brug`).
-- Interpretatiekeuze 5:25: het BPR voorziet als het de ligplaats verbiedt of met een teken E.5–E.7 toestaat. Bevinding: op de Oude Maas en het Spui verbiedt art. 9.03 elke ligplaats al (`art7_02_spui`), zodat een aanwijzing op grond van APV 5:25 daar niets toevoegt.
+- Interpretatiekeuze 5:25: het BPR voorziet als het de ligplaats verbiedt of met een teken E.5–E.7 toestaat. Bevinding: op de Oude Maas verbiedt art. 9.03 elke ligplaats al (`art7_02_oudeMaas`), zodat een aanwijzing op grond van APV 5:25 daar niets toevoegt. Op het Spui geldt dat sinds 2025 niet meer voor een klein schip buiten het vaarwater (`art7_02_spui`); daar wijkt de APV nog wel voor het Bal (`art5_25_kleinSchipOpSpui`).
 
 ## Bouwbesluit 2012
 

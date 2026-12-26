@@ -19,15 +19,16 @@ inductive NissewaardWater where
 /-- De bijlagen van hoofdstuk 9 waarin het water staat. -/
 def NissewaardWater.bijlagen : NissewaardWater → List String
   | .oudeMaas => ["9", "14a", "15a", "15b", "16", "17a", "11"]
-  | .spui => ["14a"]
+  | .spui => ["14a", "14b"]
   | .hartelkanaal => ["9", "10", "15b", "17a", "11"]
 
 /-- De vermeldingen kloppen met de lijsten. Op de Oude Maas en het Spui is ligplaats nemen
-verboden (art. 9.03 lid 1), op het Hartelkanaal niet op grond van bijlage 14; op de Oude Maas
+verboden (art. 9.03 lid 1; op het Spui sinds 2025 met een uitzondering voor kleine schepen), op het Hartelkanaal niet op grond van bijlage 14; op de Oude Maas
 varen kleine schepen alleen met motor (art. 9.04 lid 1) en zeilplanken niet op de doorgaande
 vaart (art. 9.05 lid 1). -/
 theorem nissewaard_bijlagen :
-    bijlage14a.contains "de Oude Maas" = true ∧ bijlage14a.contains "het Spui" = true ∧
+    bijlage14a.contains "de Oude Maas" = true ∧ bijlage14a.contains "het Spui en de Beningen" = true ∧
+      bijlage14b.contains "Het Spui en de Beningen" = true ∧
       bijlage15a.contains "de Oude Maas" = true ∧ bijlage16.contains "de Oude Maas" = true ∧
       bijlage17a.contains "de Oude Maas" = true ∧ bijlage17a.contains "het Hartelkanaal" = true ∧
       bijlage9.contains "de Oude Maas, alsmede de havens aan deze vaarweg" = true ∧
@@ -35,9 +36,8 @@ theorem nissewaard_bijlagen :
       bijlage10.contains "het Hartelkanaal, alsmede de havens aan deze vaarweg" = true := by
   decide
 
-/-- Bevinding: het Spui staat in bijlage 14 (ligplaatsverbod) maar niet in bijlage 15 (kleine
-schepen alleen met motor) of 16 (zeilplanken). Een zeilboot zonder motor mag het Spui op, maar
-er niet ankeren of meren; op de Oude Maas mag hij er niet eens varen. -/
+/-- Het Spui staat in bijlage 14 (ligplaatsverbod) maar niet in bijlage 15 (kleine schepen alleen met motor) of 16 (zeilplanken). Een kleine zeilboot
+zonder motor mag het Spui op en er buiten het vaarwater ook liggen; op de Oude Maas mag hij niet eens varen. -/
 theorem nissewaard_spui :
     bijlage15a.contains "het Spui" = false ∧ bijlage16.contains "het Spui" = false := by decide
 

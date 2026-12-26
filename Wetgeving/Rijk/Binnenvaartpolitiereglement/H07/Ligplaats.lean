@@ -173,6 +173,44 @@ langszij van elkaar en zo dicht mogelijk bij de oever aan de zijde van het teken
 def art7_06_lid2_nageleefd (andereVoorschriften langszijEnBijOever : Bool) : Bool :=
   andereVoorschriften || langszijEnBijOever
 
+/-! ## Art. 7.06a: walstroom -/
+
+/-- Art. 7.06a: feiten over een stilliggend schip op een ligplaats met het teken B.12. -/
+@[artikel "7.06a"]
+structure Art7_06a_Feiten where
+  /-- Lid 1: het teken op de ligplaats. -/
+  teken : Option Verkeersteken
+  /-- Lid 1: er is een walstroomaansluiting, beschikbaar en bedrijfsklaar. -/
+  aansluitingBedrijfsklaar : Bool
+  /-- Lid 2: een wit bord onder B.12 maakt voor dit schip een uitzondering. -/
+  uitzonderingOnderbord : Bool := false
+  /-- Lid 3: de eigen energievoorziening geeft geen geluid, schadelijke gassen of luchtverontreinigende deeltjes. -/
+  eigenEnergieStilEnSchoon : Bool := false
+  /-- Lid 1: aangesloten, en de volledige behoefte komt uit de walstroom. -/
+  volledigOpWalstroom : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 7.06a lid 1–3: het schip gebruikt ten onrechte geen walstroom. -/
+@[artikel "7.06a"]
+def art7_06a_overtreding (f : Art7_06a_Feiten) : Bool :=
+  f.teken == teken? "B.12" && f.aansluitingBedrijfsklaar && !f.uitzonderingOnderbord && !f.eigenEnergieStilEnSchoon && !f.volledigOpWalstroom
+
+/-- **Alleen het nieuwe teken B.12 verplicht tot walstroom.** Eerst stond er vaak een bord E.25, maar dat is een aanwijzingsteken: art. 5.01 geeft daar geen
+plicht aan. B.12 is een gebod. -/
+theorem art7_06a_B12_E25 (f : Art7_06a_Feiten) :
+    (teken? "B.12").map (art5_01_moetGevolgGeven ·.groep.strekking) = some true ∧
+      (teken? "E.25").map (art5_01_moetGevolgGeven ·.groep.strekking) = some false ∧
+      art7_06a_overtreding { f with teken := teken? "E.25" } = false := by
+  refine ⟨by decide, by decide, ?_⟩
+  have : (teken? "E.25" == teken? "B.12") = false := by decide
+  simp [art7_06a_overtreding, this]
+
+/-- Een stille batterij aan boord volstaat; een generator niet. Is de walkast kapot, dan mag de generator aan. -/
+theorem art7_06a_generator :
+    let f : Art7_06a_Feiten := { teken := teken? "B.12", aansluitingBedrijfsklaar := true, volledigOpWalstroom := false }
+    art7_06a_overtreding f = true ∧ art7_06a_overtreding { f with eigenEnergieStilEnSchoon := true } = false ∧
+      art7_06a_overtreding { f with aansluitingBedrijfsklaar := false } = false := by decide
+
 /-! ## Art. 7.07: afstand tot schepen met gevaarlijke stoffen -/
 
 /-- Art. 7.07 lid 1: de minimumafstand in meters tot een schip met 1, 2 of 3 blauwe tekens. -/
@@ -187,52 +225,127 @@ def art7_07_lid1_afstand : Nat → Meter
 theorem art7_07_monotoon : art7_07_lid1_afstand 1 < art7_07_lid1_afstand 2 ∧
     art7_07_lid1_afstand 2 < art7_07_lid1_afstand 3 := by decide
 
-/-- Art. 7.07: ligplaats nemen op een afstand `a` van een ander schip. Lid 2: het verbod van 10 m
-geldt niet voor een schip dat ook één blauw teken voert of het ADN-certificaat heeft en aan de
-eisen voldoet. Lid 3: de bevoegde autoriteit kan kleinere afstanden toestaan. Lid 4: het geldt ook
-andersom, voor het schip met blauwe tekens tegenover andere schepen. -/
+/-- Een schip, duwstel of gekoppeld samenstel dat ligplaats neemt of al ligt. -/
 @[artikel "7.07"]
-def art7_07_overtreding (blauwAnder blauwEigen : Nat) (certificaatEigen : Bool) (a : Meter)
-    (toegestaneAfstand : Option Meter) : Bool :=
-  let nodig (b : Nat) (blauwX : Nat) (certX : Bool) : Meter :=
-    if b == 1 && (blauwX == 1 || certX) then 0 else art7_07_lid1_afstand b
-  let eis := max (nodig blauwAnder blauwEigen certificaatEigen) (nodig blauwEigen blauwAnder false)
-  decide (a < (toegestaneAfstand.getD eis))
+structure Liggend where
+  /-- Het aantal blauwe tekens (art. 3.14). -/
+  blauw : Nat := 0
+  /-- Lid 2 onder b: het certificaat van goedkeuring, en het voldoet aan de eisen voor een schip met één teken. -/
+  certificaat : Bool := false
+  /-- Lid 3: patrouillevaartuig (art. 8 lid 3 van bijlage 3.9 Binnenvaartregeling). -/
+  patrouille : Bool := false
+  /-- Lid 4: van een categorie die bij ministeriële regeling is aangewezen. Dat is de Regeling gemengd afmeren. -/
+  aangewezenCategorie : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Lid 2 en 3: tussen het schip met de tekens (`drager`) en `ander` geldt geen afstand. -/
+@[artikel "7.07" 2, artikel "7.07" 3]
+def art7_07_lid2_3_vrij (drager ander : Liggend) : Bool :=
+  (drager.blauw == 1 && (ander.blauw == 1 || ander.certificaat)) || ander.patrouille
+
+/-- Art. 7.07 lid 1–4 en 6: de afstand die `eigen` tot `ander` in acht neemt. Lid 1 kijkt naar de tekens van het andere schip, lid 6 "van overeenkomstige
+toepassing" naar de eigen tekens. Lid 4 heft de afstand bij één en twee tekens op voor een schip van een aangewezen categorie, op een ligplaats die
+daarvoor is aangewezen. -/
+@[artikel "7.07"]
+def art7_07_afstand (aangewezenLigplaats : Bool) (eigen ander : Liggend) : Meter :=
+  let nodig (drager bezoeker : Liggend) : Meter :=
+    if art7_07_lid2_3_vrij drager bezoeker || (aangewezenLigplaats && eigen.aangewezenCategorie && decide (drager.blauw ≤ 2)) then 0
+    else art7_07_lid1_afstand drager.blauw
+  max (nodig ander eigen) (nodig eigen ander)
+
+/-- Art. 7.07: `eigen` ligt te dicht bij `ander`. Lid 7: buiten de aangewezen ligplaatsen kan de bevoegde autoriteit een kleinere afstand toestaan. -/
+@[artikel "7.07"]
+def art7_07_overtreding (aangewezenLigplaats : Bool) (eigen ander : Liggend) (a : Meter) (toegestaneAfstand : Option Meter) : Bool :=
+  let eis := art7_07_afstand aangewezenLigplaats eigen ander
+  decide (a < if aangewezenLigplaats then eis else toegestaneAfstand.getD eis)
+
+vereist RegelingGemengdAfmeren art "2" lid 1 voor art7_07_overtreding omdat "lid 4: de aangewezen categorieën schepen"
 
 /-- Twee tankschepen met één blauwe kegel mogen naast elkaar liggen. -/
-example : art7_07_overtreding 1 1 false 0 none = false := rfl
+example : art7_07_overtreding false { blauw := 1 } { blauw := 1 } 0 none = false := rfl
 
-/-- Een jacht mag niet op 30 m van een schip met twee blauwe kegels ligplaats nemen. -/
-example : art7_07_overtreding 2 0 false 30 none = true := rfl
+/-- Een jacht mag niet op 30 m van een schip met twee blauwe kegels ligplaats nemen, en dat schip niet op 30 m van het jacht. -/
+theorem art7_07_lid6_omgekeerd :
+    art7_07_overtreding false {} { blauw := 2 } 30 none = true ∧ art7_07_overtreding false { blauw := 2 } {} 30 none = true := by decide
 
-/-- Bevinding: lid 2 onder b noemt het certificaat "ADN, nr. 8.1.8.1", art. 3.14 lid 7 "ADN, nr.
-8.1.8"; bedoeld is hetzelfde certificaat van goedkeuring. Lid 4 past de vrijstelling van lid 2
-"overeenkomstig" toe; het model vraagt bij de omgekeerde richting geen certificaat van het
-andere schip. -/
-theorem art7_07_lid4_omgekeerd : art7_07_overtreding 0 2 false 30 none = true := rfl
+/-- **Gemengd afmeren mag alleen als beide schepen eraan mogen meedoen.** Liggen een schip met twee kegels en een vrachtschip op een aangewezen ligplaats
+tegen elkaar aan en overtreedt geen van beide de regel, dan horen ze beide tot een aangewezen categorie. -/
+theorem art7_07_beideAangewezen (x y : Liggend) (hx : x.blauw = 2) (hq : y.patrouille = false)
+    (h : art7_07_overtreding true x y 0 none = false ∧ art7_07_overtreding true y x 0 none = false) :
+    x.aangewezenCategorie = true ∧ y.aangewezenCategorie = true := by
+  obtain ⟨h1, h2⟩ := h
+  constructor
+  · cases hc : x.aangewezenCategorie with
+    | true => rfl
+    | false =>
+      simp [art7_07_overtreding, art7_07_afstand, art7_07_lid2_3_vrij, art7_07_lid1_afstand, hx, hq, hc] at h1
+  · cases hc : y.aangewezenCategorie with
+    | true => rfl
+    | false =>
+      simp [art7_07_overtreding, art7_07_afstand, art7_07_lid2_3_vrij, art7_07_lid1_afstand, hx, hq, hc] at h2
+
+/-- **Bij drie blauwe tekens blijft het 100 m**, ook op een ligplaats voor gemengd afmeren; alleen een patrouillevaartuig mag dichterbij. -/
+theorem art7_07_drieTekens (l : Bool) (eigen ander : Liggend) (h : ander.blauw = 3) (hp : eigen.patrouille = false) :
+    100 ≤ art7_07_afstand l eigen ander := by
+  simp only [art7_07_afstand, art7_07_lid2_3_vrij, h, hp]
+  exact Nat.le_trans (by simp [art7_07_lid1_afstand]) (Nat.le_max_left ..)
+
+/-! Bevindingen bij art. 7.07. Lid 2 onder b noemt het certificaat nog "ADN, nr. 8.1.8.1"; art. 3.14 lid 7 is in 2025 aangepast aan de verplaatsing in het
+ADN ("nr. 1.16.1.1.1"), art. 7.07 niet. En lid 7 laat kleinere afstanden toe op "andere ligplaatsen dan bedoeld in het vierde en zesde lid", maar lid 6 gaat
+niet over ligplaatsen. Het model leest lid 7 als: overal buiten de ligplaatsen van lid 4. -/
 
 /-! ## Art. 7.08: bewaking en toezicht -/
 
-/-- Art. 7.08 lid 1: een stilliggend schip met stoffen van ADN 7.1.5.0.1 of 7.2.5.0.2 (of nog niet
-ontgast) staat onder een voortdurend aan boord aanwezige deskundige wachtsman, behalve in een haven
-met vrijstelling of ontheffing. Lid 2: een ander stilliggend schip zonder schipper staat onder
-toezicht van iemand die snel kan ingrijpen, tenzij vrijstelling of gedogen; ook voor drijvende
-voorwerpen en inrichtingen. -/
+/-- Wie er bij een stilliggend schip moet zijn. -/
 @[artikel "7.08" 1]
 inductive Art7_08_Plicht where
   | wachtsman | toezicht | geen
   deriving DecidableEq, Repr
 
+/-- Art. 7.08 lid 3: een stilliggend schip dat het LNG-kenteken van art. 2.06 voert. -/
+@[artikel "7.08" 3]
+structure Art7_08_Lng where
+  /-- Onder a, omgekeerd: aan boord wordt LNG als brandstof verbruikt. -/
+  verbruiktLng : Bool
+  /-- Onder b: de operationele gegevens van de installatie worden op afstand uitgelezen. -/
+  opAfstandUitgelezen : Bool
+  /-- Onder c: iemand die zo nodig snel kan ingrijpen, houdt toezicht. -/
+  toezicht : Bool
+  /-- Lid 5: ontheffing of vrijstelling. -/
+  ontheffing : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7.08 lid 3 en 5: er moet voortdurend een ter zake kundige wachtsman aan boord zijn. Lid 4: dat is een bemanningslid met een
+kwalificatiecertificaat volgens art. 15.02 van het Reglement betreffende het Scheepvaartpersoneel op de Rijn. -/
+@[artikel "7.08" 3, artikel "7.08" 5]
+def art7_08_lid3_wachtsman (l : Art7_08_Lng) : Bool := !l.ontheffing && !(!l.verbruiktLng && l.opAfstandUitgelezen && l.toezicht)
+
+/-- Art. 7.08 lid 1: een stilliggend schip met stoffen van ADN 7.1.5.0.1 of 7.2.5.0.2 (of nog niet
+ontgast) staat onder een voortdurend aan boord aanwezige deskundige wachtsman, behalve in een haven
+met vrijstelling of ontheffing. Lid 2: een ander stilliggend schip zonder schipper staat onder
+toezicht van iemand die snel kan ingrijpen, tenzij vrijstelling of gedogen; ook voor drijvende
+voorwerpen en inrichtingen. Lid 3: zie `art7_08_lid3_wachtsman`. -/
 @[artikel "7.08"]
 def art7_08_plicht (gevaarlijkeLading inHavenMetVrijstelling heeftSchipper
-    vrijstellingOfGedogen : Bool) : Art7_08_Plicht :=
-  if gevaarlijkeLading && !inHavenMetVrijstelling then .wachtsman
+    vrijstellingOfGedogen : Bool) (lng : Option Art7_08_Lng := none) : Art7_08_Plicht :=
+  if (gevaarlijkeLading && !inHavenMetVrijstelling) || lng.any art7_08_lid3_wachtsman then .wachtsman
   else if !heeftSchipper && !vrijstellingOfGedogen then .toezicht
   else .geen
 
 /-- Bevinding: een schip met gevaarlijke lading dat in een haven vrijstelling van de wachtsman
 heeft, valt onder lid 2 ("een ander stilliggend schip"): zonder schipper is dan toezicht nodig. -/
 theorem art7_08_vrijstellingHaven : art7_08_plicht true true false false = .toezicht := rfl
+
+/-- **Zolang de motor of generator op LNG draait, blijft er een wachtsman aan boord**, wat de haven ook over gevaarlijke lading of toezicht heeft
+vrijgesteld. Alleen een ontheffing op grond van lid 5 helpt. -/
+theorem art7_08_lngWachtsman (g h s v : Bool) (l : Art7_08_Lng) (hv : l.verbruiktLng = true) (ho : l.ontheffing = false) :
+    art7_08_plicht g h s v (some l) = .wachtsman := by
+  simp [art7_08_plicht, art7_08_lid3_wachtsman, hv, ho]
+
+/-- Staat de installatie uit, dan moeten uitlezen op afstand én toezicht beide geregeld zijn; één van de twee is niet genoeg. -/
+theorem art7_08_lngUit :
+    art7_08_lid3_wachtsman ⟨false, true, true, false⟩ = false ∧ art7_08_lid3_wachtsman ⟨false, false, true, false⟩ = true ∧
+      art7_08_lid3_wachtsman ⟨false, true, false, false⟩ = true := by decide
 
 /-! ## Art. 7.09–7.11: verdraagzaamheid tussen liggende schepen -/
 

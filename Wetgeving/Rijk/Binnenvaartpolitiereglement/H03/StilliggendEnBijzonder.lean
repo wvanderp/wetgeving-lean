@@ -175,7 +175,7 @@ theorem art3_26_ankerboeiOnverlicht : (art3_26_lid1_3 1).nacht.length = 1 := rfl
 /-! ## Art. 3.27–3.30: blauw, geel, bescherming en nood -/
 
 /-- Art. 3.27: een schip van ambtenaren belast met toezicht of opsporing mag een blauw gewoon
-rondom (snel) flikkerlicht tonen; een brandweerboot op weg naar of bij hulp ook, en een
+rondom flikkerlicht of licht dat snel flikkert tonen; een brandweerboot op weg naar of bij hulp ook, en een
 reddingsvaartuig bij een reddingsoperatie met toestemming van de bevoegde autoriteit. -/
 @[artikel "3.27"]
 def art3_27_mag (wie : Option Hulpdienst) (opWegOfBiedtHulp toestemming : Bool) : Bool :=
@@ -190,7 +190,7 @@ def art3_27_teken (snel : Bool) : Licht :=
   rondom .blauw .gewoon (if snel then .snelFlikker else .flikker)
 
 /-- Art. 3.28: werkzaamheden in of nabij het vaarwater: met toestemming een geel helder of gewoon
-rondom (snel) flikkerlicht. -/
+rondom flikkerlicht of licht dat snel flikkert. -/
 @[artikel "3.28"]
 def art3_28_mag (werkzaamheden toestemming : Bool) : Bool := werkzaamheden && toestemming
 
@@ -243,6 +243,28 @@ def Verbodsbord.vorm : Verbodsbord → Vorm
   | .toegang => .bordVerbodToegang
   | .roken => .bordVerbodRoken
   | .ligplaats _ => .bordVerbodLigplaats
+
+/-- Wat er op het symbool of bord staat. -/
+@[artikel "3.31" 1, artikel "3.32" 1]
+inductive Afbeelding where
+  /-- Art. 3.31, sinds 2025: een afwerende hand (eerst een voetganger). -/
+  | afwerendeHand
+  /-- Art. 3.32, sinds 2025: een brandende lucifer (eerst een rokende sigaret). -/
+  | brandendeLucifer
+  /-- Art. 3.33: een driehoek met de afstand in meters. -/
+  | driehoekMetAfstand
+  deriving DecidableEq, Repr
+
+@[artikel "3.31" 1, artikel "3.32" 1]
+def Verbodsbord.afbeelding : Verbodsbord → Afbeelding
+  | .toegang => .afwerendeHand
+  | .roken => .brandendeLucifer
+  | .ligplaats _ => .driehoekMetAfstand
+
+/-- De twee ronde symbolen hebben dezelfde maat. Alleen de afbeelding vertelt een bezoeker of hij niet aan boord mag of niet mag roken. -/
+theorem art3_31_32_verschil (m : Maten) (klein : Bool) :
+    art3_03_04_maten Verbodsbord.toegang.vorm m klein = art3_03_04_maten Verbodsbord.roken.vorm m klein ∧
+      Verbodsbord.toegang.afbeelding ≠ Verbodsbord.roken.afbeelding := ⟨rfl, by decide⟩
 
 /-- Art. 3.33 lid 3: het bord van art. 3.33 wordt niet gevoerd door een schip of samenstel van
 art. 3.21 (dat gevaarlijke stoffen vervoert en blauwe tekens voert); voor hen gelden de afstanden

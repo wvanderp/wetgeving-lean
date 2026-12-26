@@ -224,4 +224,70 @@ niet in strijd met art. 8.08, ook als het meer een vaarweg is. -/
 theorem art8_08_openWater :
     art8_08_overtreding { zwemmenOfWatersport := true, plaatsen := [] } = false := rfl
 
+/-! ## Art. 8.09: bunkeren van LNG -/
+
+/-- Art. 8.09 lid 2: een toegang of opening aan boord tijdens het bunkeren van LNG. -/
+@[artikel "8.09" 2]
+inductive Opening where
+  /-- a: aanzuigopening van een motor. -/
+  | aanzuigMotor (inBedrijf : Bool)
+  /-- b: ventilatieopening van een machinekamer. -/
+  | machinekamer (motorenInBedrijf : Bool)
+  /-- c: ventilatieopening van een ruimte met een overdrukinstallatie. -/
+  | overdrukruimte
+  /-- d: ventilatieopening van een airconditioning. -/
+  | airconditioning (gasdetectie : Bool)
+  /-- Elke andere toegang of opening vanaf het dek of naar de buitenlucht. -/
+  | andere
+  deriving DecidableEq, Repr
+
+/-- Art. 8.09 lid 2: de opening mag tijdens het bunkeren open. Elke opening mag kort open als dat noodzakelijk is en de schipper het goed vindt. -/
+@[artikel "8.09" 2]
+def art8_09_lid2_magOpen (o : Opening) (kortNoodzakelijkMetToestemming : Bool) : Bool :=
+  kortNoodzakelijkMetToestemming || match o with
+    | .aanzuigMotor b | .machinekamer b => b
+    | .overdrukruimte => true
+    | .airconditioning g => g
+    | .andere => false
+
+/-- Art. 8.09 lid 3: roken tijdens het bunkeren van LNG, ook met een elektronische sigaret. Het verbod geldt aan boord en in de bunkerzone, maar niet in de
+accommodatie en het stuurhuis als ramen, deuren, schijnlichten en luiken dicht zijn. -/
+@[artikel "8.09" 3]
+def art8_09_lid3_rokenVerboden (aanBoordOfInBunkerzone inAccommodatieOfStuurhuis allesDicht : Bool) : Bool :=
+  aanBoordOfInBunkerzone && !(inAccommodatieOfStuurhuis && allesDicht)
+
+/-- Art. 8.09: het bunkeren van LNG, van voorbereiding tot ontluchten. -/
+@[artikel "8.09"]
+structure LngBunkeren where
+  /-- Lid 1 onder a. -/
+  blusmiddelenOperationeel : Bool
+  /-- Lid 1 onder b: middelen tussen schip en kade om mensen te evacueren. -/
+  evacuatiemiddelen : Bool
+  /-- Lid 2: de openingen die open staan, met de vraag of dat kort, noodzakelijk en met toestemming is. -/
+  open_ : List (Opening × Bool) := []
+  /-- Lid 3: er wordt in strijd met het verbod gerookt. -/
+  verbodenGerookt : Bool := false
+  /-- Lid 4: alle ruimten die vanaf het dek toegankelijk zijn, zijn na het bunkeren ontlucht. -/
+  naderhandOntlucht : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 8.09 lid 1–4: het bunkeren is volgens de regels gegaan. -/
+@[artikel "8.09"]
+def art8_09_nageleefd (b : LngBunkeren) : Bool :=
+  b.blusmiddelenOperationeel && b.evacuatiemiddelen && b.open_.all (fun (o, k) => art8_09_lid2_magOpen o k) && !b.verbodenGerookt &&
+    b.naderhandOntlucht
+
+/-- **Een open kombuisraam bederft het bunkeren**, ook als verder alles klopt; een draaiende motor mag lucht blijven aanzuigen, maar de opening van een
+stilstaande motor moet dicht. -/
+theorem art8_09_openRaam :
+    let b : LngBunkeren := { blusmiddelenOperationeel := true, evacuatiemiddelen := true, naderhandOntlucht := true }
+    art8_09_nageleefd { b with open_ := [(.aanzuigMotor true, false)] } = true ∧
+      art8_09_nageleefd { b with open_ := [(.aanzuigMotor false, false)] } = false ∧
+      art8_09_nageleefd { b with open_ := [(.aanzuigMotor true, false), (.andere, false)] } = false := by decide
+
+/-- **Wie binnen rookt met het raam open, rookt verboden**, en op het dek is roken bij het bunkeren altijd verboden. -/
+theorem art8_09_roken (dicht : Bool) :
+    art8_09_lid3_rokenVerboden true true false = true ∧ art8_09_lid3_rokenVerboden true false dicht = true := by
+  cases dicht <;> decide
+
 end Wetgeving.Binnenvaartpolitiereglement

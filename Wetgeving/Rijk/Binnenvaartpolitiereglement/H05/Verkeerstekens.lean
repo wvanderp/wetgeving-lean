@@ -54,7 +54,7 @@ def bijlage7 : List (Verkeersteken × List String) :=
    (⟨"A.20", .A⟩, []),
    (⟨"B.1", .B⟩, ["6.12"]), (⟨"B.2", .B⟩, ["6.12"]), (⟨"B.3", .B⟩, ["6.12"]), (⟨"B.4", .B⟩, ["6.12"]),
    (⟨"B.5", .B⟩, ["6.26 lid 3 b", "6.28 lid 1"]), (⟨"B.6", .B⟩, []), (⟨"B.7", .B⟩, []),
-   (⟨"B.8", .B⟩, []), (⟨"B.9", .B⟩, ["6.16 lid 8"]), (⟨"B.10", .B⟩, []), (⟨"B.11", .B⟩, []),
+   (⟨"B.8", .B⟩, []), (⟨"B.9", .B⟩, ["6.16 lid 8"]), (⟨"B.10", .B⟩, []), (⟨"B.11", .B⟩, []), (⟨"B.12", .B⟩, ["7.06a lid 1"]),
    (⟨"C.1", .C⟩, []), (⟨"C.2", .C⟩, []), (⟨"C.3", .C⟩, []), (⟨"C.4", .C⟩, []), (⟨"C.5", .C⟩, []),
    (⟨"D.1a", .D⟩, ["6.25 lid 2", "6.26 lid 4", "6.27 lid 3"]),
    (⟨"D.1b", .D⟩, ["6.25 lid 2", "6.26 lid 4", "6.27 lid 3"]), (⟨"D.2", .D⟩, ["6.24 lid 2 b"]),
@@ -90,7 +90,7 @@ theorem bijlage7_uniek : (bijlage7.map (·.1.code)).eraseDups.length = bijlage7.
 /-- De tekens waarnaar het reglement in de artikelen verwijst, staan alle in bijlage 7. -/
 def artikeltekens : List String :=
   ["A.1", "A.1a", "A.2", "A.3", "A.4", "A.4.1", "A.5", "A.5.1", "A.6", "A.7", "A.8", "A.9", "A.10",
-   "A.11", "A.11.1", "B.1", "B.2", "B.3", "B.4", "B.5", "B.9", "D.1a", "D.1b", "D.2", "E.1", "E.5",
+   "A.11", "A.11.1", "B.1", "B.2", "B.3", "B.4", "B.5", "B.9", "B.12", "D.1a", "D.1b", "D.2", "E.1", "E.5",
    "E.5.1", "E.5.2", "E.5.3", "E.5.4", "E.5.15", "E.6", "E.6.1", "E.7", "E.8", "F.2"]
 
 theorem artikeltekens_bestaan : artikeltekens.all (fun c => (teken? c).isSome) = true := by decide

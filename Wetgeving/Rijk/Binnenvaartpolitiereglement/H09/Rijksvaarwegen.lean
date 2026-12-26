@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Binnenvaartpolitiereglement.H01.AlgemeneBepalingen
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H07.Ligplaats
 
 /-!
-# Binnenvaartpolitiereglement, hoofdstuk 9 en bijlagen 9, 10 en 13–18: rijksvaarwegen
+# Binnenvaartpolitiereglement, hoofdstuk 9 en bijlagen 9, 10 en 14–18: rijksvaarwegen
 
 Bron en keuzes: zie `H01/Begrippen`. Hoofdstuk 9 geldt op de rijksvaarwegen onder art. 2 lid 1
 en 3 van het Vaststellingsbesluit Binnenvaartpolitiereglement en op de vaarwegen van bijlage 10
@@ -78,20 +78,16 @@ def bijlage10 : List String :=
    "haven Oudeschild",
    "het Oosterhornkanaal"]
 
-/-- Bijlage 13 (afmetingen bij art. 9.02 lid 1) is vervallen; de afmetingen staan in een
-ministeriële regeling. -/
-def bijlage13 : List String := []
-
 /-- Bijlage 14 onder a: ligplaats nemen verboden (art. 9.03 lid 1). -/
 def bijlage14a : List String :=
   ["de Oude Maas",
-   "het Spui",
+   "het Spui en de Beningen",
    "de Noord, met inbegrip van de Rietbaan",
    "de Boven-Merwede",
    "de Beneden-Merwede",
    "de Nieuwe Merwede",
    "de Dordtsche Kil",
-   "het tot de hoofdbetonning behorende betonde vaarwater van het Hollandsch Diep",
+   "het tot de hoofdbetonning behorende betonde vaarwater van het Hollandsch Diep en het Haringvliet",
    "de Nieuwe Maas",
    "het Scheur",
    "de Nieuwe Waterweg",
@@ -140,12 +136,17 @@ def bijlage14a : List String :=
    "het Zwarte Water",
    "het Prinses Margrietkanaal",
    "het Van Starkenborghkanaal",
-   "het Eemskanaal"]
+   "het Eemskanaal",
+   "de Hollandsche IJssel",
+   "het Wantij van Riedijkshaven (kmr 0.00) tot Ottersluis (kmr 7.065)",
+   "de Amer"]
 
 /-- Bijlage 14 onder b: uitzondering voor kleine schepen (art. 9.03 lid 5). -/
 def bijlage14b : List String :=
   ["het Oostvaardersdiep",
-   "het Veerse Meer"]
+   "het Veerse Meer",
+   "Het Spui en de Beningen",
+   "Het Wantij van Prins Hendrikbrug (kmr 0.850) tot Ottersluis (kmr 7.065)"]
 
 /-- Bijlage 15 onder a: kleine schepen alleen met motor (art. 9.04 lid 1). -/
 def bijlage15a : List String :=
@@ -247,7 +248,9 @@ def bijlage16 : List String :=
    "het Van Starkenborghkanaal",
    "het Eemskanaal",
    "het Noordzeekanaal",
-   "het Afgesloten IJ"]
+   "het Afgesloten IJ",
+   "de buiten-, voor- en binnenhavens en spuikanalen behorende bij de Houtribsluizen",
+   "de vaarweg Amsterdam – Lemmer"]
 
 /-- Bijlage 17 onder a–f: manoeuvreerbaarheid (art. 9.06 lid 1 en 3–7). -/
 def bijlage17a : List String :=
@@ -371,19 +374,41 @@ def art9_03_lid1_overtreding (l : Vaarwegligging) (klein veiligBuitenVaarwater o
   art9_01_vanToepassing l && l.in_ "14a" && !ontheffing &&
     !(klein && veiligBuitenVaarwater && l.in_ "14b")
 
-/-- Bevinding: lid 5 werkt alleen op de vaarwegen die zowel onder a als onder b staan. Het
-Oostvaardersdiep en het Veerse Meer (bijlage 14 onder b) staan ook onder a; op de Oude Maas en het
-Spui (alleen onder a) mag ook een klein schip nergens ligplaats nemen, ook niet in een luwe
-kreek buiten het vaarwater. -/
+/-- Bevinding: op de Oude Maas (alleen onder a) mag ook een klein schip nergens ligplaats nemen, ook niet in een luwe kreek buiten het vaarwater. -/
 theorem art9_03_oudeMaasKleinSchip :
     art9_03_lid1_overtreding ⟨true, ["14a"]⟩ true true false = true := rfl
 
-/-- Art. 9.03 lid 2: waar ligplaats nemen mag, geen herstelwerkzaamheden en geen laden, lossen of
-ontgassen zonder toestemming. Lid 4: een groot duwstel (art. 9.06 lid 1) alleen samenstellen of
+/-- **Op het Spui, de Beningen en het grootste deel van het Wantij mag een klein schip sinds 2025 wel liggen**, als dat veilig is en buiten het
+doorgaande vaarwater. Voor een groot schip, of midden in het vaarwater, blijft het verboden. -/
+theorem art9_03_spuiKleinSchip (klein veilig : Bool) :
+    art9_03_lid1_overtreding ⟨true, ["14a", "14b"]⟩ klein veilig false = !(klein && veilig) := by
+  cases klein <;> cases veilig <;> rfl
+
+/-- **Bevinding: het Wantij begint in de twee lijsten op een andere plek.** Het verbod geldt vanaf de Riedijkshaven (kmr 0.00), de uitzondering voor kleine
+schepen pas vanaf de Prins Hendrikbrug (kmr 0.850). Op de eerste 850 meter mag een klein schip dus niet liggen. De nota van toelichting noemt "het
+zuidelijke deel", dus dit lijkt bedoeld. Onder b beginnen de nieuwe onderdelen bovendien met een hoofdletter, zodat zoeken op naam mislukt. -/
+theorem bijlage14_wantij :
+    bijlage14a.contains "het Wantij van Riedijkshaven (kmr 0.00) tot Ottersluis (kmr 7.065)" = true ∧
+      bijlage14b.contains "Het Wantij van Prins Hendrikbrug (kmr 0.850) tot Ottersluis (kmr 7.065)" = true ∧
+      bijlage14a.contains "het Spui en de Beningen" = true ∧ bijlage14b.contains "het Spui en de Beningen" = false := by decide
+
+/-- Art. 9.03 lid 6, tweede volzin: het verbod op spudpalen van art. 7.03 lid 1 onder a, op een vaarweg waar art. 9.03 lid 1 ankeren verbiedt. Dezelfde
+ontheffing geldt voor beide. -/
+@[artikel "9.03" 6]
+def art9_03_lid6_spudpalenVerboden (l : Vaarwegligging) (klein veiligBuitenVaarwater ontheffing tekenA6 tekenE6_1 : Bool) : Bool :=
+  art7_03_overtreding true (art9_03_lid1_overtreding l klein veiligBuitenVaarwater ontheffing) tekenA6 false tekenE6_1
+
+/-- **Met een ontheffing voor de ligplaats mogen ook de spudpalen omlaag**, tenzij er een ankerverbodsbord A.6 staat. -/
+theorem art9_03_lid6_ontheffing (l : Vaarwegligging) (k v a6 e : Bool) : art9_03_lid6_spudpalenVerboden l k v true a6 e = a6 := by
+  simp [art9_03_lid6_spudpalenVerboden, art9_03_lid1_overtreding, art7_03_overtreding]
+
+/-- Art. 9.03 lid 2: waar ligplaats nemen mag, geen herstelwerkzaamheden en geen laden, lossen of ventileren naar de atmosfeer zonder toestemming. Tot 2025
+stond er "ontgassen". Toestemming voor ventileren neemt het verbod van art. 4 Scheepsafvalstoffenbesluit Rijn- en binnenvaart niet weg; dat besluit staat
+nog niet in Lean. Lid 4: een groot duwstel (art. 9.06 lid 1) alleen samenstellen of
 ontkoppelen op aangewezen plaatsen. -/
 @[artikel "9.03" 2]
 inductive Art9_03_Handeling where
-  | herstel | laden | lossen | ontgassen
+  | herstel | laden | lossen | ventileren
   deriving DecidableEq, Repr
 
 @[artikel "9.03" 2]

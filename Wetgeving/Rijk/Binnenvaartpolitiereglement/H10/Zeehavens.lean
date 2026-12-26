@@ -116,19 +116,22 @@ met de tekens van 10.03; lid 3: art. 6.04a niet als een van beide die tekens voe
 theorem art10_08_lid2 : art6_09_lid2_moetVergemakkelijken true true true = false := rfl
 
 /-- Art. 10.09: buiten voorbijlopen en voorbijvaren niet binnen 50 m van een schip met de tekens
-van art. 10.04. Art. 10.10: geen ligplaats binnen 50 m (lid 1), behalve met toestemming (lid 2);
-het schip met die tekens neemt zelf geen ligplaats binnen 50 m van andere schepen (lid 3). -/
+van art. 10.04. -/
 @[artikel "10.09"]
 def art10_09_overtreding (afstand : Meter) (voorbijlopenOfVaren : Bool) : Bool :=
   decide (afstand < 50) && !voorbijlopenOfVaren
 
+/-- Art. 10.10 lid 1–3: ligplaats nemen binnen 50 m, als het andere schip (lid 1) of het eigen schip (lid 2) de tekens van art. 10.04 voert. Lid 3: de
+bevoegde autoriteit kan afwijkingen toestaan. -/
 @[artikel "10.10"]
-def art10_10_overtreding (afstand : Meter) (afwijkingToegestaan : Bool) : Bool :=
-  decide (afstand < 50) && !afwijkingToegestaan
+def art10_10_overtreding (tekenAnder tekenEigen : Bool) (afstand : Meter) (afwijkingToegestaan : Bool) : Bool :=
+  (tekenAnder || tekenEigen) && decide (afstand < 50) && !afwijkingToegestaan
 
-/-- Bevinding: art. 10.10 lid 2 laat de bevoegde autoriteit afwijken van "het ligplaats nemen",
-zonder te zeggen of dat ook voor lid 3 geldt. Het model past de afwijking op beide toe. -/
-theorem art10_10_afwijking : art10_10_overtreding 20 true = false := rfl
+/-- **De 50 m geldt voor beide schepen, en een afwijking ook.** Tot 2025 stond de afwijking in lid 2 en het verbod voor het schip met de tekens in lid 3,
+zodat onduidelijk was of de afwijking ook daarvoor gold. De leden zijn omgewisseld om dat duidelijk te maken (Stb. 2024, 443). -/
+theorem art10_10_beideKanten (a b afw : Bool) (m : Meter) :
+    art10_10_overtreding a b m afw = art10_10_overtreding b a m afw ∧ art10_10_overtreding a b m true = false := by
+  cases a <;> cases b <;> simp [art10_10_overtreding]
 
 /-- Art. 10.11: een zeegaand groot schip mag, in afwijking van art. 4.05 lid 1, een marifoon
 hebben die is toegelaten voor de band 156–174 MHz. -/

@@ -86,8 +86,8 @@ structure Art4_06_Feiten where
   /-- Lid 1 onder a: goedgekeurde radarinstallatie (of Inland ECDIS in navigatiemodus) en
   bochtaanwijzer, goed functionerend. Lid 3 en 4: een alternatief op aangewezen vaarwegen. -/
   goedgekeurdeRadarEnBochtaanwijzer : Bool
-  /-- Lid 1 onder b: een persoon met radarpatent aan boord. -/
-  radarpatentAanBoord : Bool
+  /-- Lid 1 onder b: een persoon met een radarpatent of een specifieke radarvergunning aan boord. -/
+  radarkwalificatie : Option Radarkwalificatie
   /-- Lid 1 onder b, tweede volzin: bij goed zicht om te oefenen. -/
   oefenenBijGoedZicht : Bool := false
   /-- Lid 2: (een klein schip) een goed functionerende marifoon voor de aangewezen kanalen. -/
@@ -100,8 +100,20 @@ structure Art4_06_Feiten where
 @[artikel "4.06"]
 def art4_06_radarToegestaan (v : Vaartuig) (f : Art4_06_Feiten) : Bool :=
   f.goedgekeurdeRadarEnBochtaanwijzer &&
-    (f.radarpatentAanBoord || f.oefenenBijGoedZicht || f.ontheffingVeerpont) &&
+    (f.radarkwalificatie.isSome || f.oefenenBijGoedZicht || f.ontheffingVeerpont) &&
     (!art1_01_A4_kleinSchip v || f.marifoon)
+
+/-- **Bevinding: met een specifieke radarvergunning mag een snel schip zijn radar gebruiken, maar er niet mee varen.** Art. 4.06 en 6.32 noemen die
+vergunning sinds 2025 naast het radarpatent, art. 1.09 lid 3 niet. Letterlijk moet de schipper van een snel schip dus het oude patent hebben, terwijl
+art. 4.06 lid 8 hem verplicht radar te gebruiken. Waarschijnlijk is art. 1.09 bij de wijziging vergeten. -/
+theorem art1_09_lid3_vergunningVergeten (f : Art4_06_Feiten) (tweede : Option Snelschipper) (snel : Bool)
+    (ha : f.goedgekeurdeRadarEnBochtaanwijzer = true) :
+    art4_06_radarToegestaan voorbeeldPassagiersspeedboot { f with radarkwalificatie := some .specifiekeVergunning } = true ∧
+      art1_09_lid3_nageleefd voorbeeldPassagiersspeedboot ⟨true, some .specifiekeVergunning⟩ tweede snel = false := by
+  have hk : art1_01_A4_kleinSchip voorbeeldPassagiersspeedboot = false := by decide
+  have hs : art1_01_A5_snelSchip voorbeeldPassagiersspeedboot = true := by decide
+  have hp : (Radarkwalificatie.specifiekeVergunning == .radarpatent) = false := by decide
+  simp [art4_06_radarToegestaan, art1_09_lid3_nageleefd, art1_09_lid3_bevoegd, ha, hk, hs, hp]
 
 /-- Art. 4.06 lid 7: een schip langer dan 110 m vaart alleen met radar en bochtaanwijzer volgens
 lid 1. Lid 8: een snel schip gebruikt tijdens de vaart radar. -/
@@ -121,9 +133,9 @@ structure Art4_07_Feiten where
   de voortbeweging zorgt. -/
   nietVoortbewegendInSamenstel : Bool := false
   politieMetRadar : Bool := false
-  /-- Lid 1 onder b, 2°: een certificaat volgens het ROSR 1995 of een gelijkwaardig erkend
-  certificaat. -/
-  rosrCertificaat : Bool := false
+  /-- Lid 1 onder b, 2°: een Certificaat van Onderzoek of een certificaat dat volgens het Reglement onderzoek schepen op de Rijn als gelijkwaardig is
+  erkend. -/
+  certificaatVanOnderzoek : Bool := false
   /-- Lid 1 onder c: een duwbak of drijvend werktuig zonder eigen mechanische voortbeweging. -/
   zonderEigenVoortbeweging : Bool := false
   deriving DecidableEq, Repr
@@ -132,7 +144,7 @@ structure Art4_07_Feiten where
 @[artikel "4.07" 1]
 def art4_07_lid1_aisPlicht (v : Vaartuig) (f : Art4_07_Feiten) : Bool :=
   f.klasse.tenMinste .I && !f.nietVoortbewegendInSamenstel && !f.zonderEigenVoortbeweging &&
-    (!art1_01_A4_kleinSchip v || f.politieMetRadar || f.rosrCertificaat)
+    (!art1_01_A4_kleinSchip v || f.politieMetRadar || f.certificaatVanOnderzoek)
 
 /-- Een plezierjacht van 12 m op een CEMT-klasse IV-vaarweg heeft geen AIS-plicht; een
 binnenvaartschip van 110 m wel. -/
@@ -190,7 +202,7 @@ inductive AisType where
   deriving DecidableEq, Repr
 
 /-- Art. 4.07 lid 5 en 8: welk apparaat is toegestaan. Een klein schip dat AIS gebruikt: Inland,
-klasse A of klasse B (met de genoemde normen). Een groot schip met AIS-plicht: Inland; op de
+klasse A of klasse B (met de genoemde normen, sinds 2025 met Richtlijn 2014/53/EU in plaats van 1999/5/EG). Een groot schip met AIS-plicht: Inland; op de
 vaarwegen van bijlage 4 onder 3 ook klasse A. -/
 @[artikel "4.07"]
 def art4_07_typeToegestaan (klein bijlage4Vaarweg : Bool) : AisType → Bool

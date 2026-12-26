@@ -314,23 +314,41 @@ def voorbeeldWoonboot : Wetgeving.BesluitBouwwerkenLeefomgeving.DrijvendObject :
     woonfunctie := true, uitSchipOntstaan := true }
 
 /-- Zonder aanwijzingsbesluit is niets verboden. Met een besluit is de ligplaats van het jacht
-verboden, maar niet die van een woonboot (Bbl), niet op het Spui of de Oude Maas (BPR 9.03), niet in
+verboden, maar niet die van een woonboot (Bbl), niet op de Oude Maas (BPR 9.03), niet in
 een rijkswater (Bal) en niet waar een bestemmingsplan ligplaatsen regelt. -/
 example :
     let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["haven"] }
     let s := art5_25_voorbeeldJacht
-    let spui : Samenloop.Ligplaatsfeiten :=
-      { water := ⟨true, true, none⟩, ligging := some ⟨true, ["14a"]⟩ }
+    let oudeMaas : Samenloop.Ligplaatsfeiten :=
+      { water := ⟨true, true, none⟩, ligging := some ⟨true, Samenloop.NissewaardWater.oudeMaas.bijlagen⟩ }
     let plan : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Locatie :=
       { besluiten :=
           [⟨.bestemmingsplan, [⟨"verzonnen", (· == "haven"), .verbod fun _ => true⟩], 0⟩] }
     art5_25_lid1_overtreding [] s = false ∧
     art5_25_lid1_overtreding [b] s = true ∧
     art5_25_lid1_overtreding [b] { s with object := some voorbeeldWoonboot } = false ∧
-    art5_25_lid1_overtreding [b] { s with binnenvaart := some spui } = false ∧
+    art5_25_lid1_overtreding [b] { s with binnenvaart := some oudeMaas } = false ∧
     art5_25_lid1_overtreding [b] { s with beperkingengebied := voorbeeldRijkswater } = false ∧
     art5_25_lid1_overtreding [b] { s with plan := plan } = false := by
   decide +kernel
+
+/-- **Een aangewezen gedeelte van het Spui: het BPR laat een klein schip vrij, maar het Bal houdt de APV toch tegen.** Wijst het college een stuk van het
+Spui aan, dan kan APV 5:25 daar alleen een klein schip buiten het vaarwater raken; voor een groot schip geldt art. 9.03 BPR. Binnen het beperkingengebied
+van het rijkswater wijkt de APV ook voor dat kleine schip, omdat het Besluit activiteiten leefomgeving daar regels stelt. -/
+theorem art5_25_kleinSchipOpSpui (b : List Aanwijzingsbesluit) (klein inBeperkingengebied : Bool)
+    (h : aangewezenOp b "Spui" voorbeelddag.nr = true) :
+    art5_25_lid1_overtreding b
+      { water := voorbeeldOpenbaarWater, locatie := "Spui", dag := voorbeelddag.nr, plan := {}
+        beperkingengebied := if inBeperkingengebied then voorbeeldRijkswater else {}
+        binnenvaart := some { water := ⟨true, true, none⟩, ligging := some ⟨true, Samenloop.NissewaardWater.spui.bijlagen⟩
+                              kleinSchip := klein, veiligBuitenVaarwater := true } } = (klein && !inBeperkingengebied) := by
+  have hu : ∀ k r : Bool, art5_25_lid3_uitgezonderd
+      { water := voorbeeldOpenbaarWater, locatie := "Spui", dag := voorbeelddag.nr, plan := {}
+        beperkingengebied := if r then voorbeeldRijkswater else {}
+        binnenvaart := some { water := ⟨true, true, none⟩, ligging := some ⟨true, Samenloop.NissewaardWater.spui.bijlagen⟩
+                              kleinSchip := k, veiligBuitenVaarwater := true } } = !(k && !r) := by decide +kernel
+  have hw : decide (H1.art1_1_openbaarWater voorbeeldOpenbaarWater) = true := by decide
+  simp only [art5_25_lid1_overtreding, hu, h, hw, Bool.not_not, Bool.true_and]
 
 /-! ## APV 5:28 Beschadigen van waterstaatswerken -/
 

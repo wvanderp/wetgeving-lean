@@ -51,8 +51,8 @@ def art12_05_overtreding (dwingtGestrektVarendeTotWijziging gastanker toestemmin
 /-- Art. 12.06: een zeegaand schip mag op radar varen zonder radarpatenthouder in de stuurhut
 (art. 6.32 lid 1). -/
 @[artikel "12.06"]
-def art12_06_bemanningOpRadar (zeegaand radarpatentInStuurhut tweedeInStuurhut : Bool) : Bool :=
-  zeegaand || art6_32_lid1_bemanning radarpatentInStuurhut tweedeInStuurhut false false false
+def art12_06_bemanningOpRadar (zeegaand : Bool) (radarInStuurhut : Option Radarkwalificatie) (vaarbevoegdheidsbewijs tweedeInStuurhut : Bool) : Bool :=
+  zeegaand || art6_32_lid1_bemanning radarInStuurhut vaarbevoegdheidsbewijs tweedeInStuurhut false false false
 
 /-- Art. 12.07: bij slecht zicht mag een gestopt schip zonder vaart door het water in plaats van
 één lange stoot twee lange stoten met ongeveer twee seconden ertussen geven; bij art. 6.33 herhaald

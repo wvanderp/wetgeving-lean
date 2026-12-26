@@ -124,6 +124,7 @@ import Wetgeving.Rijk.RegelingAanwijzingConsumentenvuurwerk.Regeling
 import Wetgeving.Rijk.RegelingDomeinlijstenBoa.Regeling
 import Wetgeving.Rijk.RegelingErkenningenWegverkeer.Regeling
 import Wetgeving.Rijk.RegelingGeluidproduktieSportmotoren.Regeling
+import Wetgeving.Rijk.RegelingGemengdAfmeren.Regeling
 import Wetgeving.Rijk.RegelingKabelvliegersEnKleineBallons.Regeling
 import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.Regeling
 import Wetgeving.Rijk.RegelingOptischeEnGeluidssignalen2009.Regeling
