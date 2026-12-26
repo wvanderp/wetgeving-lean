@@ -393,8 +393,8 @@ theorem Burgemeestersbevoegdheid.verschil (b : Burgemeestersbevoegdheid) :
 
 /-- Art. 178 lid 1–4: mag de burgemeester overdragen? Alleen aan een eigen bestuurscommissie, na voorhang bij de raad. -/
 @[artikel "178" 1, artikel "178" 2, artikel "178" 3, artikel "178" 4]
-def Overdracht.doorBurgemeester (o : Overdracht) (b : Burgemeestersbevoegdheid) (bekendgemaaktVolgensArt19 : Bool) : Bool :=
-  o.eigenCommissie && !o.aardVerzetZich && o.voorgehangen && b.overdraagbaar && overdrachtBekendgemaakt bekendgemaaktVolgensArt19
+def Overdracht.doorBurgemeester (o : Overdracht) (b : Burgemeestersbevoegdheid) (beschikbaar : Bekendmakingswet.Beschikbaarstelling) : Bool :=
+  o.eigenCommissie && !o.aardVerzetZich && o.voorgehangen && b.overdraagbaar && overdrachtBekendgemaakt beschikbaar
 
 /-- Art. 179: na overdracht gelden dezelfde regels over bevoegdheid, uitoefening en toezicht. Art. 157 lid 2 en 167 lid 2 zonderen regels
 over vergaderingen uit; art. 179 niet, want de burgemeester vergadert niet. -/

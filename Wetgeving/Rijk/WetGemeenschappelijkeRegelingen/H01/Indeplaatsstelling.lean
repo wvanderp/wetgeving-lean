@@ -34,7 +34,7 @@ def voorzietBijWaterschappen (verzuimer : Bestuur) : Option Bestuur := if verzui
 
 /-- **Bij waterschappen neemt het dagelijks bestuur de beslissing van het algemeen bestuur over**, dat het zelf heeft gekozen. Bij gemeenten en provincies gaat het meteen naar de toezichthouder. -/
 theorem waterschappen_eerstZelf : voorzietBijWaterschappen .algemeen = some .dagelijks ∧ voorzietBijWaterschappen .dagelijks = none ∧ voorzietBijWaterschappen .vanOrganisatie = none ∧
-    voorzietBijWaterschappen .gemeenschappelijkOrgaan = none := by decide
+    voorzietBijWaterschappen .gemeenschappelijkOrgaan = none ∧ voorzietBijWaterschappen .voorzitter = none := by decide
 
 /-! ## Wie van buiten ingrijpt (art. 32b lid 1, 32c, 32d, 45a en 50da lid 2) -/
 

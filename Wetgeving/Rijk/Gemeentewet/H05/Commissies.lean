@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.Bekendmakingswet.H01.Beschikbaarheid
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Goedkeuring
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Vernietiging
@@ -116,7 +117,15 @@ def Commissie.bekendmakingInstelling : Commissie → Bool
   | .raadscommissie => false
   | _ => true
 
-vereist Bekendmakingswet art "19" voor Commissie.bekendmakingInstelling omdat "hoe het instellingsbesluit beschikbaar blijft"
+/-- Art. 83 lid 3 en 84 lid 4 met art. 19 Bekendmakingswet: is het instellingsbesluit raadpleegbaar zoals het moet? -/
+@[artikel "83" 3, artikel "84" 4]
+def Commissie.instellingRaadpleegbaar (c : Commissie) (b : Bekendmakingswet.Beschikbaarstelling) : Bool := !c.bekendmakingInstelling || b.voldoet
+
+/-- **Welke raadscommissies er zijn, hoeft de gemeente niet in de landelijke regelingenbank te zetten; welke bestuurscommissies wel.** Die laatste kunnen
+besluiten nemen. -/
+theorem Commissie.raadpleegbaar (o : Orgaan) (b : Bekendmakingswet.Beschikbaarstelling) : Commissie.raadscommissie.instellingRaadpleegbaar b = true ∧
+    (Commissie.bestuurscommissie o).instellingRaadpleegbaar b = b.voldoet ∧ (Commissie.andere o).instellingRaadpleegbaar b = b.voldoet := by
+  simp [instellingRaadpleegbaar, bekendmakingInstelling]
 
 /-! ## Art. 85: toezicht op bestuurscommissies -/
 

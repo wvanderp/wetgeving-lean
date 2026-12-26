@@ -75,6 +75,10 @@ Gemeentewet). Een besluit dat op 1 december 2026 bekend wordt, kan tot en met 11
 theorem melding : Kennisgever.wet .geadresseerde ∉ meldingAan false ∧ Kennisgever.wet .geadresseerde ∈ meldingAan true ∧ Kennisgever.deelnemendeGemeenten ∈ meldingAan false ∧
     Gemeentewet.Kennisnemer.geadresseerde ∈ Gemeentewet.Voordrager.meldtAan .gedeputeerdeStaten ∧ meldenUiterlijk (Datum.nr ⟨2026, 12, 1⟩) = some (Datum.nr ⟨2026, 12, 11⟩) := by decide +kernel
 
+/-- Precies wie de mededeling krijgt, zonder en met "zo nodig". -/
+theorem melding_ontvangers : meldingAan false = [.wet .minister, .wet .orgaanVanBesluit, .deelnemendeGemeenten] ∧
+    meldingAan true = [.wet .minister, .wet .orgaanVanBesluit, .deelnemendeGemeenten, .wet .uitvoerendOrgaan, .wet .geadresseerde] := by decide
+
 /-- Art. 37 lid 2: hoe het na de mededeling met de uitvoering staat: vier weken stil, tenzij de minister eerder groen licht geeft of er wordt geschorst of vernietigd. -/
 @[artikel "37" 2]
 def uitvoeringNaMelding (m : Gemeentewet.Vernietigingsmededeling) (d : Dag) : Gemeentewet.Uitvoering := m.uitvoering d

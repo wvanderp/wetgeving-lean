@@ -17,7 +17,7 @@ AlgemeneWetBestuursrecht 1206 408 7
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 189 0 0
-Bekendmakingswet 12 1 0
+Bekendmakingswet 14 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
 BeschikkingStaatsloterij 5 0 0
 BesluitActiviteitenLeefomgeving 46 1 0
@@ -55,7 +55,7 @@ FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 855 262 7
+Gemeentewet 857 262 7
 Grondwet 393 104 20
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
@@ -132,7 +132,7 @@ WetBasisregistratiePersonen 306 113 0
 WetBibob 8 2 0
 WetEconomischeDelicten 171 65 1
 WetGeluidhinder 2 0 0
-WetGemeenschappelijkeRegelingen 297 0 0
+WetGemeenschappelijkeRegelingen 298 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 381 0 0

@@ -90,7 +90,14 @@ def Onderzoeksregel.geldt (gemeenschappelijk : Bool) : Onderzoeksregel → Bool
   | .geheimhoudingBeslotenVergadering | .geheimhoudingOpleggen => !gemeenschappelijk
   | .onschendbaarheid | .evenwichtigeSamenstelling => true
 
-vereist Bekendmakingswet art "19" voor Raadsonderzoek omdat "bekendmaking van het besluit tot onderzoek (lid 7)"
+/-- Art. 155a lid 7 en 155g lid 10 met art. 19 Bekendmakingswet: zijn het besluit tot onderzoek, de instelling van de commissie en elke wijziging van
+het onderwerp raadpleegbaar? -/
+@[artikel "155a" 7, artikel "155g" 10]
+def onderzoeksbesluitenRaadpleegbaar (besluiten : List Bekendmakingswet.Beschikbaarstelling) : Bool := besluiten.all (·.voldoet)
+
+/-- Verandert de raad onderweg het onderwerp, dan moet ook die wijziging te vinden zijn. -/
+theorem onderzoeksbesluiten_ookWijziging (b w : Bekendmakingswet.Beschikbaarstelling) (h : w.voldoet = false) : onderzoeksbesluitenRaadpleegbaar [b, w] = false := by
+  simp [onderzoeksbesluitenRaadpleegbaar, h]
 
 /-! ## Art. 155b–155e: verplichtingen en verschoning -/
 
@@ -270,7 +277,6 @@ theorem GemeenschappelijkOnderzoek.elkeEis : let o : GemeenschappelijkOnderzoek 
     { o with regelingDoorRaadOfStaten := true }.goedIngesteld = false ∧ { o with onderwerpEnToelichting := false }.goedIngesteld = false ∧ { o with leden := [true, true] }.goedIngesteld = false ∧
     { o with leden := [true, true, false] }.goedIngesteld = false ∧ { o with evenwichtigNaarDeelnemer := false }.goedIngesteld = false ∧ { o with regelingVolledig := false }.goedIngesteld = false := by decide
 
-vereist Bekendmakingswet art "19" voor GemeenschappelijkOnderzoek omdat "bekendmaking (lid 10)"
 
 /-- Art. 155g lid 11: dezelfde artikelen van de Wgr als in art. 81l gelden niet; de rest alleen voor zover de aard van de taak het
 toelaat. -/

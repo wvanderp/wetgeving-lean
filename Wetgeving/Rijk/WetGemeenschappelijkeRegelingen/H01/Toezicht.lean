@@ -130,4 +130,7 @@ def betrokkenProvincies {P : Type} [DecidableEq P] (vestiging : P) (deelnemers :
 theorem provincies_verdeling {P : Type} [DecidableEq P] (v : P) (l : List P) (p : P) : p ∈ betrokkenProvincies v l ↔ p ∈ l ∧ p ≠ bevoegdeProvincie v l := by
   simp [betrokkenProvincies, bevoegdeProvincie, List.mem_eraseDups]
 
+/-- Liggen er meer deelnemers in dezelfde provincie, dan telt die provincie één keer. -/
+theorem provincies_eenKeer : betrokkenProvincies 1 [1, 2, 2, 3, 1, 3] = [2, 3] := by decide
+
 end Wetgeving.WetGemeenschappelijkeRegelingen

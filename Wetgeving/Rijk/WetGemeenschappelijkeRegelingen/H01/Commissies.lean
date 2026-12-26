@@ -70,6 +70,12 @@ theorem instelling_elkeEis (g r i h : Bool) : let x (d : Bestuur) : Instelling :
     Commissie.adviesAlgemeenBestuur.goedIngesteld (x .algemeen) = true ∧ Commissie.adviesAlgemeenBestuur.goedIngesteld (x .voorzitter) = false ∧
     (Commissie.adviesAnder .algemeen false).goedIngesteld (x .algemeen) = false := by cases g <;> cases r <;> cases i <;> cases h <;> decide
 
+/-- Een vaste commissie voor de voorzitter stelt het algemeen bestuur in, op zijn voorstel; een tijdelijke stelt het dagelijks bestuur of de voorzitter voor zichzelf in, niet voor een ander. -/
+theorem instelling_voorAnder : let x (d : Bestuur) (v : Bool) : Instelling := { door := d, voorstelVanGeadviseerde := v }
+    (Commissie.adviesAnder .voorzitter true).goedIngesteld (x .algemeen true) = true ∧ (Commissie.adviesAnder .voorzitter true).goedIngesteld (x .algemeen false) = false ∧
+    (Commissie.adviesAnder .algemeen true).goedIngesteld (x .algemeen true) = false ∧ (Commissie.adviesAnder .dagelijks false).goedIngesteld (x .dagelijks false) = true ∧
+    (Commissie.adviesAnder .dagelijks false).goedIngesteld (x .voorzitter false) = false := by decide
+
 /-- Art. 24 lid 1, 24a lid 5 en 25 lid 1 met art. 22 Gemeentewet: wie in de commissie aan de beraadslaging deelneemt, is beschermd als in de raad. Voor de commissies van art. 24 lid 2 en 3 staat dat er niet. -/
 @[artikel "24" 1, artikel "24a" 5, artikel "25" 1]
 def Commissie.onschendbaar (c : Commissie) (neemtDeel : Bool) (a : Gemeentewet.Aanspraak) : Bool :=
@@ -122,7 +128,7 @@ vereist Provinciewet art "94" voor vergoedingAdviescommissieRaden omdat "statenl
 vereist Waterschapswet art "32a" voor vergoedingAdviescommissieRaden omdat "leden uit het waterschap (art. 50a lid 1 onder f, 62 onder c, 74 en 84 lid 1 onder i)"
 
 /-- **Raadsleden krijgen hier wel presentiegeld en in een gewone adviescommissie niet.** Een lid dat de raad verlaat, verlaat ook de commissie. -/
-theorem adviescommissie_raden (a : Bool) : vergoedingAdviescommissieRaden true ≠ vergoedingAdviescommissie true ∧ (Adviescommissielid.mk a true).zit = a ∧ (Adviescommissielid.mk true false).zit = false ∧
+theorem adviescommissie_raden (a : Bool) : vergoedingAdviescommissieRaden true ≠ vergoedingAdviescommissie true ∧ vergoedingAdviescommissieRaden a = [.vergaderingEnReis] ∧ (Adviescommissielid.mk a true).zit = a ∧ (Adviescommissielid.mk true false).zit = false ∧
     ledenPerGemeente [some 2, none, some 1] = [2, 0, 1] := by cases a <;> decide
 
 /-! ## Bestuurscommissies (art. 25) -/

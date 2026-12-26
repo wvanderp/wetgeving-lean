@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Mandaat
+import Wetgeving.Rijk.Bekendmakingswet.H01.Beschikbaarheid
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
 import Wetgeving.Rijk.Gemeentewet.H15.AndereBelastingen
@@ -285,7 +286,14 @@ def Hoofdstuk.overdrachtBekend : Hoofdstuk → Option Bekendmakingsverwijzing
   | .provinciesWaterschappen => some (.vervallen ("88b", "88c"))
   | .caribisch => none
 
-vereist Bekendmakingswet art "19" voor Hoofdstuk.overdrachtBekend omdat "het overdrachtsbesluit blijft raadpleegbaar (art. 33a lid 3)"
+/-- Art. 33a lid 3 met art. 19 Bekendmakingswet: is het overdrachtsbesluit raadpleegbaar? `none`: de wet verwijst naar een vervallen artikel, of regelt niets. Ook bij een bestuurscommissie geldt art. 19 (art. 25
+lid 1). -/
+@[artikel "33a" 3, artikel "25" 1]
+def overdrachtRaadpleegbaar (h : Hoofdstuk) (b : Bekendmakingswet.Beschikbaarstelling) : Option Bool := if h.overdrachtBekend == some .bekendmakingswet19 then some b.voldoet else none
+
+/-- **Alleen bij gemeenten is te toetsen of een overdracht aan het dagelijks bestuur goed is gepubliceerd**, met dezelfde eis als voor een overdracht door de raad. -/
+theorem overdrachtRaadpleegbaar_waar (b : Bekendmakingswet.Beschikbaarstelling) : overdrachtRaadpleegbaar .gemeenten b = some (Gemeentewet.overdrachtBekendgemaakt b) ∧
+    Hoofdstuk.europees.filter (fun h => (overdrachtRaadpleegbaar h b).isSome) = [.gemeenten] := ⟨rfl, rfl⟩
 
 /-- **In zes van de zeven hoofdstukken verwijst de wet voor de bekendmaking van een overdracht naar artikelen die niet meer bestaan.** Alleen art. 33a is in 2021 aangepast. -/
 theorem overdrachtBekend_kapot : Hoofdstuk.europees.filter (fun h => h.overdrachtBekend == some .bekendmakingswet19) = [.gemeenten] ∧

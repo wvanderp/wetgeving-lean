@@ -189,6 +189,7 @@ inductive Opleggingsgrond where
 def Opleggingsgrond.teltMee (g : Opleggingsgrond) (bezwaarTegenOplegging : Bool) : Bool := if bezwaarTegenOplegging then g == .tegenOplegging else g == .tegenAanwijzing
 
 /-- **Wie het niet eens is met de verplichting om samen te werken, moet dat meteen bij de aanwijzing zeggen.** Bij de oplegging is het te laat. -/
-theorem bezwaar_opTijd : Opleggingsgrond.tegenAanwijzing.teltMee true = false ∧ Opleggingsgrond.tegenAanwijzing.teltMee false = true ∧ Opleggingsgrond.tegenOplegging.teltMee true = true := by decide
+theorem bezwaar_opTijd : Opleggingsgrond.tegenAanwijzing.teltMee true = false ∧ Opleggingsgrond.tegenAanwijzing.teltMee false = true ∧ Opleggingsgrond.tegenOplegging.teltMee true = true ∧
+    Opleggingsgrond.tegenOplegging.teltMee false = false := by decide
 
 end Wetgeving.WetGemeenschappelijkeRegelingen

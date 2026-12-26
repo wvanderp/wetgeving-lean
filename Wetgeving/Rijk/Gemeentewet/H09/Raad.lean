@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.Bekendmakingswet.H01.Beschikbaarheid
 import Basis.Verwijzing
 import Wetgeving.Rijk.Gemeentewet.H08.AlgemeneBepalingen
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
@@ -709,9 +710,12 @@ vereist WetMilieubeheer art "15.33" voor Art156_Heffing omdat "de afvalstoffenhe
 
 /-- Art. 156 lid 4 en 165 lid 2: een overdrachtsbesluit wordt bekendgemaakt en beschikbaar gehouden als een verordening. -/
 @[artikel "156" 4, artikel "165" 2]
-def overdrachtBekendgemaakt (volgensArt19Bekendmakingswet : Bool) : Bool := volgensArt19Bekendmakingswet
+def overdrachtBekendgemaakt (b : Bekendmakingswet.Beschikbaarstelling) : Bool := b.voldoet
 
-vereist Bekendmakingswet art "19" voor overdrachtBekendgemaakt omdat "het overdrachtsbesluit is raadpleegbaar"
+/-- Een overdracht die alleen als losse pdf te vinden is, voldoet niet. -/
+theorem overdracht_geconsolideerd (b : Bekendmakingswet.Beschikbaarstelling) (h : overdrachtBekendgemaakt b = true) : b.uitgezonderd = true ∨ b.geconsolideerd = true := by
+  simp only [overdrachtBekendgemaakt, Bekendmakingswet.Beschikbaarstelling.voldoet, Bool.or_eq_true, Bool.and_eq_true] at h
+  exact h.imp id (·.1.1.1)
 
 /-- Art. 156 lid 2 onder e met art. 154 lid 1: de raad stelt zelf de straf, ook op
 verordeningen van organen waaraan hij verordenende bevoegdheid heeft overgedragen. -/

@@ -59,7 +59,8 @@ def Invoer.mag (i : Invoer) (v : Vorm) : Bool :=
 
 /-- **De minister kan gaten in het register vullen, maar niet met wat hij alleen intern weet.** -/
 theorem register_invoer (v : Vorm) : (Invoer.doorRegistrant v.registrant).mag v = true ∧ (Invoer.doorMinister true).mag v = true ∧ (Invoer.doorMinister false).mag v = false ∧
-    (Invoer.doorRegistrant .bekendmaker).mag .openbaarLichaam = false := by cases v <;> decide
+    ∀ r : Registrant, (Invoer.doorRegistrant r).mag v = true ↔ r = v.registrant := by
+  refine ⟨by cases v <;> decide, by cases v <;> decide, by cases v <;> decide, fun r => by cases r <;> cases v <;> decide⟩
 
 /-- Art. 136 lid 3: regels over de inrichting van het register staan in een algemene maatregel van bestuur, niet in een ministeriële regeling. -/
 @[artikel "136" 3]
