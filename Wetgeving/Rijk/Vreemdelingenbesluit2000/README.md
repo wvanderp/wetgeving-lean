@@ -7,6 +7,7 @@ BWBR0011825, toestand van 2026-12-17, [brontekst](https://wetten.overheid.nl/BWB
 - Art. 3.1 (uitzetting blijft achterwege bij een reguliere aanvraag) en 3.3 (vrije termijn) in `H03/Verblijf.lean`; de beperkingen van art. 3.4 lid 1 staan als `Vreemdelingenwet2000.Beperking`.
 - Art. 3.1 lid 2 en 3 (oud), voor asielaanvragen van vóór 12 juni 2026, in `H03/UitzettingAsielTot2026.lean`.
 - Art. 3.105 en 3.106 (gezinsleden van wie asiel kreeg) in `H03/Nareis.lean`.
+- Art. 4.21 lid 1 en 2 (met welk document een vreemdeling zich legitimeert) in `H04/Identiteitsdocument.lean`.
 - Art. 4.51a en 4.51b (toewijzing aan een gebied) in `H04/GeografischGebied.lean`.
 - Art. 5.8, 5.9 lid 3 en 5, 5.11 lid 4 en 5.15 lid 1–3 (bewaring) in `H05/Bewaring.lean`.
 - Art. 6.6.0 en 6.6a (ongewenstverklaring) in `H06/Ongewenstverklaring.lean`.

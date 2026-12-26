@@ -106,7 +106,7 @@ VerordeningMedischeHulpmiddelen 2 0 0
 VerordeningNautischBeheerZuidHolland2022 3 1 0
 VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0
-Vreemdelingenbesluit2000 28 0 0
+Vreemdelingenbesluit2000 32 0 0
 Vreemdelingenwet2000 84 1 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
@@ -126,7 +126,7 @@ WetInlichtingenEnVeiligheidsdiensten2017 381 0 0
 WetJustitieleEnStrafvorderlijkeGegevens 3 1 0
 WetLuchtvaart 1 0 0
 WetMilieubeheer 18 2 0
-WetOpDeIdentificatieplicht 3 0 0
+WetOpDeIdentificatieplicht 5 0 0
 WetOpDeKansspelbelasting 14 0 0
 WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0

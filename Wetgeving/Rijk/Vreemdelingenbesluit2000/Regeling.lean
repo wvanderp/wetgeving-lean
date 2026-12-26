@@ -4,6 +4,7 @@ import Wetgeving.Rijk.Vreemdelingenbesluit2000.H03.Nareis
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.H03.UitzettingAsielTot2026
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.H03.Verblijf
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.H04.GeografischGebied
+import Wetgeving.Rijk.Vreemdelingenbesluit2000.H04.Identiteitsdocument
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.H05.Bewaring
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.H06.Ongewenstverklaring
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.H08.Aanspraken

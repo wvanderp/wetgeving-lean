@@ -4,8 +4,10 @@ import Basis.Kalender
 /-!
 # Wet op de identificatieplicht: documenten en toonplicht
 
-Bron: BWBR0006297, toestand 2017-03-01_0, geldend op 9 februari 2024. De opsomming van
-reisdocumenten komt uit art. 2 van de Paspoortwet (BWBR0005212, toestand 2024-01-01_0).
+Bron: BWBR0006297, toestand 1 oktober 2026. <https://wetten.overheid.nl/BWBR0006297/2026-10-01>
+
+De opsomming van reisdocumenten komt uit art. 2 van de Paspoortwet (toestand 1 oktober 2026). De Nederlandse identiteitskaart staat sinds die dag niet meer in de Paspoortwet, maar in de Wet op de
+Nederlandse identiteitskaart (Stb. 2026, 180 en 181).
 -/
 
 namespace Wetgeving.WetOpDeIdentificatieplicht
@@ -37,7 +39,8 @@ structure Rijbewijs where
 /-- De documenten die art. 1 onderscheidt. -/
 inductive Document where
   | reisdocument (r : Reisdocument) (geldig : Bool)
-  /-- Nederlandse of vervangende Nederlandse identiteitskaart (Paspoortwet art. 2 lid 2). -/
+  /-- Nederlandse of vervangende Nederlandse identiteitskaart (art. 2 lid 1 Wet op de Nederlandse identiteitskaart). Interpretatiekeuze: ook een kaart van vóór 1 oktober 2026, die nog op grond van de
+  Paspoortwet is verstrekt. -/
   | identiteitskaart (geldig : Bool)
   /-- Document voor vreemdelingen; `voorgeschreven`: de vreemdeling moet erover beschikken
   ingevolge de Vreemdelingenwet 2000. -/
@@ -69,6 +72,19 @@ def art1_identiteitsbewijs : Document → Bool
   | .rijbewijs r => art1_lid1_4_rijbewijs r
   | .ministerieel aangewezen => aangewezen
   | .ander => false
+
+vereist Paspoortwet art "2" lid 1 voor art1_identiteitsbewijs omdat "onder 1°: de reisdocumenten a–e en g"
+vereist WetOpDeNederlandseIdentiteitskaart art "2" lid 1 voor art1_identiteitsbewijs omdat "onder 1°: de Nederlandse en de vervangende Nederlandse identiteitskaart"
+
+/-- Art. 1 lid 1 onder 1°, naar de letter: "een geldig reisdocument (…) of een document als bedoeld in artikel 2, eerste lid, van de Wet op de Nederlandse identiteitskaart". Het woord "geldig" staat alleen bij het
+reisdocument. -/
+@[artikel "1" 1]
+def art1_identiteitskaart_letterlijk (_geldig : Bool) : Bool := true
+
+/-- **Naar de letter hoeft een identiteitskaart niet geldig te zijn.** Wij lezen "geldig" bij allebei, zoals bij het paspoort en het rijbewijs. -/
+theorem art1_identiteitskaart_letter :
+    art1_identiteitskaart_letterlijk false = true ∧ art1_identiteitsbewijs (.identiteitskaart false) = false ∧
+    art1_identiteitskaart_letterlijk true = art1_identiteitsbewijs (.identiteitskaart true) := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 2: vanaf veertien jaar geldt de toonplicht, na een vordering van een bevoegde
 politieambtenaar, een ambtenaar van een bijzondere opsporingsdienst of een toezichthouder. -/
