@@ -3,12 +3,12 @@ import Basis.Verwijzing
 /-!
 # Wegenverkeerswet 1994, art. 181 en 182: straf voor de eigenaar of houder
 
-Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0006622/2024-02-09>
+Bron: BWBR0006622, toestand 1 september 2026. <https://wetten.overheid.nl/BWBR0006622/2026-09-01>
 
 Is de bestuurder bij de ontdekking van een overtreding onbekend gebleven, dan kan de eigenaar of houder
 van het motorrijtuig (art. 181) of van de aanhangwagen (art. 182) worden gestraft, tenzij hij tijdig zegt
-wie reed. Art. 154 lid 2 Gemeentewet past dit toe op gemeentelijke parkeerovertredingen.
+wie reed. Art. 154 lid 2 Gemeentewet past dit toe op gemeentelijke parkeerovertredingen. Sinds 1 september 2026 zegt lid 5 van beide
+artikelen dat de eigenaar daarvoor gegevens over de bestuurder mag verwerken (Stb. 2026, 154).
 -/
 
 namespace Wetgeving.Wegenverkeerswet1994
@@ -127,5 +127,25 @@ example :
       voertuig := .aanhangwagen true
       bekendmaking := some (.eigenaarTrekkendMotorrijtuig, .opZitting) } .berechting = false := by
   decide
+
+/-- Art. 181 lid 5 en 182 lid 5: van wie de eigenaar of houder strafrechtelijke persoonsgegevens mag verwerken: de bestuurder, of de
+eigenaar of houder van het (trekkende) motorrijtuig. `none`: iemand anders. Het moet noodzakelijk zijn voor de uitvoering van het
+artikel of voor het verhaal van de straf op de bestuurder. -/
+@[artikel "181" 5, artikel "182" 5]
+def art181_182_lid5_magVerwerken (over : Option Bekendgemaakt) (nodigVoorArtikel nodigVoorVerhaal : Bool) : Bool :=
+  over.isSome && (nodigVoorArtikel || nodigVoorVerhaal)
+
+vereist UitvoeringswetAVG voor art181_182_lid5_magVerwerken omdat "paragraaf 3.2: persoonsgegevens van strafrechtelijke aard"
+
+/-- **Een naam noemen mag altijd als hij daarmee vrijuit gaat.** Gaat de eigenaar vrijuit door een bekendmaking, dan ging die over
+iemand van wie hij de gegevens daarvoor mag verwerken. Gegevens over een ander, zoals een bijrijder, vallen er niet onder. -/
+theorem art181_182_lid5_dekt (z : Eigenaarzaak) (a : Afdoening) (h : z.vrijuit a = true)
+    (hv : z.nietVastTeStellenZonderVerwijt = false) :
+    (∃ b, z.bekendmaking = some b ∧ z.voertuig.naamVolstaat b.1 = true ∧
+      art181_182_lid5_magVerwerken (some b.1) true false = true) ∧ art181_182_lid5_magVerwerken none true true = false := by
+  refine ⟨?_, rfl⟩
+  cases hb : z.bekendmaking with
+  | none => simp [Eigenaarzaak.vrijuit, hv, hb] at h
+  | some b => exact ⟨b, rfl, by simp_all [Eigenaarzaak.vrijuit], rfl⟩
 
 end Wetgeving.Wegenverkeerswet1994

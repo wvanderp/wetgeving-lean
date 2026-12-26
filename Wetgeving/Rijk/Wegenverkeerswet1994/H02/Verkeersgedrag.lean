@@ -4,9 +4,7 @@ import Wetgeving.Rijk.Wegenverkeerswet1994.H01.Begrippen
 /-!
 # Wegenverkeerswet 1994, hoofdstuk II: verkeersgedrag (art. 5, 10 en 18)
 
-Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml` uit de
-BWB-repository), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0006622/2024-02-09>
+Bron: BWBR0006622, toestand 1 september 2026. <https://wetten.overheid.nl/BWBR0006622/2026-09-01>
 
 * Art. 5 is het algemene gevaar- en hinderverbod. APV 2:11 lid 3, 2:19 lid 3, 2:47 lid 2 en
   5:15 lid 3 onder a wijken voor situaties "waarin wordt voorzien door artikel 5".
@@ -159,5 +157,12 @@ oorspronkelijke beheerder van kracht totdat zij zijn vervangen. -/
 @[artikel "18" 2]
 def art18_lid2_vanKracht (besluitOorspronkelijkeBeheerder vervangen : Bool) : Bool :=
   besluitOorspronkelijkeBeheerder && !vervangen
+
+/-- Gaat een rijksweg over naar de gemeente, dan blijft een verkeersbesluit van de minister gelden tot burgemeester en wethouders,
+die dan bevoegd zijn, het vervangen. Een besluit dat er niet was, ontstaat niet door de overdracht. -/
+theorem art18_lid2_rijkswegNaarGemeente (was vervangen : Bool) :
+    art18_lid1_bevoegd .rijk false = .minister ∧ art18_lid1_bevoegd .ander false = .burgemeesterEnWethouders ∧
+      (art18_lid2_vanKracht was vervangen = true ↔ was = true ∧ vervangen = false) := by
+  cases was <;> cases vervangen <;> decide
 
 end Wetgeving.Wegenverkeerswet1994

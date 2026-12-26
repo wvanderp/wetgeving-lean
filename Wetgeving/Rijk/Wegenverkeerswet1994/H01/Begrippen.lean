@@ -4,9 +4,10 @@ import Basis.Tijd
 /-!
 # Wegenverkeerswet 1994, hoofdstuk I: algemene bepalingen (art. 1 en 2)
 
-Bron: BWBR0006622, toestand 1 januari 2024 (`BWBR0006622_2024-01-01_0.xml` uit de
-BWB-repository), geldend op 9 februari 2024. De volgende toestand begint op
-19 juni 2024. <https://wetten.overheid.nl/BWBR0006622/2024-02-09>
+Bron: BWBR0006622, toestand 1 september 2026. <https://wetten.overheid.nl/BWBR0006622/2026-09-01>
+Sinds 2024 kreeg art. 1 er drie begrippen bij, over erkenningen (`H01ba/Erkenningen.lean`). De begrippen hieronder zijn
+niet veranderd. Art. 1a, over lichte elektrische voertuigen, staat wel in de tekst maar geldt nog niet; een ingangsdatum is er niet
+(Stb. 2023, 377).
 
 De APV gebruikt uit art. 1 lid 1:
 
