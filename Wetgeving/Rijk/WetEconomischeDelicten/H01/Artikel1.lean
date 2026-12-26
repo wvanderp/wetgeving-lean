@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetEconomischeDelicten.H01.Wetten
 /-!
 # Wet op de economische delicten, art. 1: de lijst van economische delicten
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 1 onder 1°–4° volledig, in de
+Bron: BWBR0002063, toestand van 10 november 2026; art. 1 luidt zo sinds 22 september 2026. Onder 1°–4° volledig, in de
 volgorde van de wet; onder 5° staat in `Delicten.lean`. De notatie staat in `Notatie.lean`. De lijst is met
 een script uit de officiële XML gemaakt; clausules zijn met de hand ingekort.
 
@@ -50,7 +50,7 @@ def art1_onder1 : List Vermelding := [
       bepalingen!"6; 13; 22 lid 5; 23; 24b; 24w; 24y; 24z; 24al; 25; 29 lid 1,3,4; 31d lid 1; 31i; 33; \
       33a; 34 lid 1,3; 36 lid 2,3; 39; 41; 42; 44; 44a lid 1,4; 44b lid 1,3; 44c lid 1,2,4; \
       45; 45b; 45c; 45d; 45e; 45f; 45g; 45h; 45i; 45j; 45k; 45l; 45m; 45n; 45o; 45p; 45q; 46; \
-      47; 48; 49; 50; 51; 52; 52e lid 1; 52f lid 1; 52g lid 4; 52h; 91 lid 2; 97e lid 1; 102; \
+      47; 48; 49; 50; 51; 52; 52g lid 1 onder b; 52g lid 3; 91 lid 2; 97e lid 1; 102; \
       120; 123; 130; 151",
     .van .noodwetFinancieelVerkeer bepalingen!"3; 4; 5; 6; 11; 12; 17; 18; 26; 28 lid 2",
     .van .noodwetVoedselvoorziening
@@ -68,20 +68,20 @@ def art1_onder1 : List Vermelding := [
       5,6; 14a.9 lid 2; 18.9",
     .van .uitvoeringswetVerdragBiologischeWapens bepalingen!"2 lid 1,3; 3; 4",
     .van .uitvoeringswetVerdragChemischeWapens bepalingen!"2; 3 lid 1",
+    .van .verordening2023_1114 bepalingen!"89; 91",
     .van .verordening596_2014 bepalingen!"14; 15",
     .van .wetAllocatieArbeidskrachtenDoorIntermediairs bepalingen!"22 lid 6",
     .van .wetArbeidVreemdelingen bepalingen!"17b lid 6",
     .van .wetDieren
-      bepalingen!"2.2 lid 5; 2.2 lid 9,10 (onderwerpen van lid 10 onder a en e, en onder r voor regels als \
-      bedoeld onder e); 2.7 lid 1,2 (onderwerpen van lid 2 onder a, 1°); 2.8 lid 1 onder b,c; \
-      2.10 lid 2,3,4; 2.12; 2.17; 2.18 lid 1,2; 2.20 lid 1,2 (onderwerpen van lid 2 onder a, \
-      1°, b, c en d); 2.22 lid 1,3; 2.25 lid 1,3; 3.1 lid 1,2 (onderwerpen van lid 2 onder a, \
-      b, d, f, i, j, k, l, m en n); 3.2; 5.1 lid 3 (tweede volzin); 5.4 lid 1; 5.5 lid 1; 5.6 \
-      lid 1,5; 5.11 lid 1; 5.12 lid 1; 5.15 lid 1,4; 8.4; 2.8 lid 1,3,4 (onderwerpen van lid 4 \
-      onder a, b en c, in de uitoefening van een bedrijf); 5.10 lid 1 (in de uitoefening van \
-      een bedrijf); 6.2 lid 1 (in samenhang met een van de onder 1° genoemde bepalingen); 6.4 \
-      lid 1 (in samenhang met een van de onder 1° genoemde bepalingen); 7.5 lid 3 (in \
-      samenhang met een van de onder 1° genoemde bepalingen)",
+      bepalingen!"2.2 lid 5; 2.2 lid 9,10 (onderwerpen van lid 10 onder a, e en n, en onder r voor \
+      regels als bedoeld onder e); 2.7 lid 1,2 (onderwerpen van lid 2 onder a, 1°); 2.10 lid \
+      2,3,4; 2.12; 2.17; 2.18 lid 1,2; 2.20; 2.22 lid 1,3; 2.25 lid 1,3; 3.1 lid 1,2 (onderwerpen \
+      van lid 2 onder a, b, d, f, i, j, k, l, m en n); 3.2; 5.1 lid 3 (tweede volzin); 5.4 lid 1; \
+      5.5 lid 1; 5.6 lid 1; 5.11 lid 1; 5.12 lid 1; 5.15 lid 1,4; 8.4; 2.8 lid 1,3,4 (onderwerpen \
+      van lid 4 onder a, b en c, in de uitoefening van een bedrijf); 5.10 lid 1 (in de uitoefening \
+      van een bedrijf); 6.2 lid 1 (in samenhang met een van de onder 1° genoemde bepalingen); 6.4 \
+      lid 1 (in samenhang met een van de onder 1° genoemde bepalingen); 7.5 lid 3 (in samenhang \
+      met een van de onder 1° genoemde bepalingen)",
     .van .wetGoedkeuringEnUitvoeringMarkhamOvereenkomst bepalingen!"6",
     .van .wetFinancieleBetrekkingenBuitenland1994 bepalingen!"5 lid 1",
     .van .wetLokaalSpoor bepalingen!"49 lid 2",
@@ -89,8 +89,8 @@ def art1_onder1 : List Vermelding := [
     .van .wetPrecursorenVoorExplosieven bepalingen!"3 lid 1",
     .van .wetRuimtevaartactiviteiten bepalingen!"3 lid 1,3; 7 lid 3; 10",
     .van .wetStrategischeDiensten
-      bepalingen!"2 lid 1,2,4; 3 lid 1; 4 lid 1,3,4,5; 5 lid 1,2; 6 lid 1,2; 7 lid 1,2,3; 8; 9 lid 1; 10 \
-      lid 1; 11; 15; 22",
+      bepalingen!"2 lid 1,2,4,5; 3 lid 1; 4 lid 1,3,4,5; 5 lid 1,2; 6 lid 1,2; 7 lid 1,2,3; 8; 9 lid 1; 10 \
+      lid 1; 11; 14 lid 1,6; 15; 22",
     .van .wetVeiligheidstoetsInvesteringen
       bepalingen!"10 lid 1; 13 lid 4; 14 lid 4 (eerste volzin); 16 lid 2 (tweede volzin); 17 lid 2 (tweede \
       volzin); 26 lid 1; 28 lid 5,6; 30; 31; 32 lid 3 (eerste volzin); 34 lid 6,7,8; 35 lid 1; \
@@ -107,7 +107,7 @@ def art1_onder2 : List Vermelding := [
     .van .bankwet1998 bepalingen!"9a lid 1,2,3",
     .van .bodemproductiewet1939 bepalingen!"3",
     .van .drinkwaterwet bepalingen!"15; 17 lid 2",
-    .van .erfgoedwet bepalingen!"4.2; 4.3; 4.4; 4.5; 4.6; 4.7; 4.8; 4.22; 4.23; 4.23a",
+    .van .erfgoedwet bepalingen!"4.2; 4.3; 4.4; 4.5; 4.6; 4.7; 4.8; 4.22; 4.23; 4.23a lid 1",
     .van .landbouwwet bepalingen!"17; 18; 20; 22; 24; 25; 26; 27; 28; 29; 47; 51",
     .van .telecommunicatiewet
       bepalingen!"3.20 lid 1,2,3; 10.8; 10.16 lid 1 (laatste volzin); 13.1; 13.2; 13.2a; 13.2b; 13.4 lid \
@@ -115,6 +115,9 @@ def art1_onder2 : List Vermelding := [
     .van .verordening2100_94 bepalingen!"13 lid 2; 17 lid 1,2; 18 lid 3",
     .van .verordening2271_96 bepalingen!"2 lid 1,2; 5 lid 1",
     .van .verordening1338_2001 bepalingen!"6 lid 1",
+    .van .verordening2023_1114
+      bepalingen!"4 lid 1 onder d; 5 lid 1 onder d; 16 lid 1; 25 lid 1; 30 lid 2; 34 lid 12; 35 lid 1,3; \
+      36 lid 1,9,10; 37; 48 lid 1; 58 lid 1,2; 59 lid 1; 65 lid 1; 67 lid 1,4; 88 lid 1,2,3; 90",
     .van .verordening1210_2010 bepalingen!"3; 4",
     .van .verordening2016_1011 bepalingen!"29 lid 1; 34 lid 1",
     .van .verordening596_2014 bepalingen!"17; 18; 19; 20",
@@ -122,39 +125,38 @@ def art1_onder2 : List Vermelding := [
     .van .verordening2017_1129 bepalingen!"3 lid 1,3",
     .van .verordening2019_452 bepalingen!"9 lid 4 (tweede volzin)",
     .van .wetDieren
-      bepalingen!"2.2 lid 9,10 (onderwerpen van lid 10 onder f tot en met p, en onder r voor regels als \
-      bedoeld onder f tot en met p); 2.3 lid 1; 2.5 lid 1,2; 2.6 lid 1,2 (onderwerpen van lid \
-      2 onder a, 2° en 3°); 2.7 lid 1,2 (onderwerpen van lid 2, behalve onder a, 1°); 2.8 lid \
-      3,4 (onderwerpen van lid 4 onder f); 2.16 lid 1,3,4; 2.20 lid 1,2 (onderwerp van lid 2 \
-      onder a, 2°); 2.23; 2.2 lid 9,10 (onderwerpen van lid 10 onder b, c en d, en onder r \
-      voor regels als bedoeld onder b, c en d, in de uitoefening van een bedrijf); 2.3 lid 3,4 \
-      (in de uitoefening van een bedrijf); 2.4 lid 1,2,3 (in de uitoefening van een bedrijf); \
-      6.2 lid 1 (in samenhang met een van de onder 2° genoemde bepalingen); 6.4 lid 1 (in \
-      samenhang met een van de onder 2° genoemde bepalingen); 7.5 lid 3 (in samenhang met een \
-      van de onder 2° genoemde bepalingen)",
+      bepalingen!"2.2 lid 9,10 (onderwerpen van lid 10 onder f tot en met m en onder p, en onder r \
+      voor regels als bedoeld onder f tot en met p); 2.2 lid 12; 2.3 lid 1; 2.5 lid 1,2; 2.6 lid \
+      1,2 (onderwerpen van lid 2 onder a, 2° en 3°); 2.7 lid 1,2 (onderwerpen van lid 2, behalve \
+      onder a, 1°); 2.8 lid 3,4 (onderwerpen van lid 4 onder f); 2.16 lid 1,3,4; 2.23; 2.2 lid \
+      9,10 (onderwerpen van lid 10 onder b, c en d, en onder r voor regels als bedoeld onder b, c \
+      en d, in de uitoefening van een bedrijf); 2.3 lid 3,4 (in de uitoefening van een bedrijf); \
+      2.4 lid 1,2,3 (in de uitoefening van een bedrijf); 6.2 lid 1 (in samenhang met een van de \
+      onder 2° genoemde bepalingen); 6.4 lid 1 (in samenhang met een van de onder 2° genoemde \
+      bepalingen); 7.5 lid 3 (in samenhang met een van de onder 2° genoemde bepalingen)",
     .van .wetExplosievenVoorCivielGebruik bepalingen!"3; 10; 17 lid 1",
     .van .wetOpHetFinancieelToezicht
-      bepalingen!"1:74 lid 1; 2:3a lid 1; 2:3e lid 1; 2:3f lid 1; 2:3g lid 1; 2:3.0a lid 1; 2:3.0c lid 1; \
-      2:3.0e lid 1; 2:3.0f lid 1; 2:4 lid 1; 2:6 lid 1; 2:8 lid 1; 2:10a lid 1; 2:10e lid 1; \
-      2:10f lid 1; 2:11 lid 1; 2:15 lid 2; 2:16 lid 1,3; 2:18 lid 2; 2:20; 2:25 lid 2; 2:26; \
-      2:27 lid 1; 2:36 lid 1,2; 2:40 lid 1; 2:48 lid 1; 2:50 lid 1; 2:54i lid 1; 2:54l lid 1; \
-      2:54n lid 1; 2:54o; 2:55 lid 1; 2:60 lid 1; 2:65; 2:69b lid 1,2; 2:75 lid 1; 2:80 lid 1; \
-      2:86 lid 1; 2:92 lid 1; 2:96; 2:99a; 2:106a lid 1; 2:106.0a lid 1; 2:121a lid 1; 3:5 lid \
-      1; 3:6 lid 1; 3:7 lid 1,4; 3:19a; 3:20a; 3:29a lid 1,2; 3:29b; 3:29c lid 1; 3:30 lid 1; \
-      3:35 lid 1; 3:35a lid 1; 3:44 lid 1; 3:51; 3:53 lid 1; 3:54 lid 3; 3:55 lid 2; 3:57 lid \
-      1,4; 3:57a; 3:59; 3:62 lid 2; 3:63 lid 1,2,3; 3:67 lid 1,2,3,4,5; 3:67a; 3:68 lid 1,3; \
-      3:68a lid 1,2; 3:69 lid 1; 3:73a lid 1,2; 3:74b lid 1,2; 3:77; 3:88 lid 1,2; 3:89 lid 1; \
-      3:95 lid 1; 3:96 lid 1; 3:97 lid 1; 3:104 lid 3; 3:132 lid 1; 3:135 lid 1,3; 3:136 lid \
-      1; 3:137; 3:143; 3:144 lid 1; 3:155 lid 2; 3:158 lid 3,4; 3:175 lid 3; 3:196; 3:267a; \
-      3:267b lid 1,2,3; 3:267h lid 1; 3:279 lid 1,4; 3:281; 3:288a lid 1,2,3,5; 3:288e lid 1; \
-      3:288f lid 1; 3:288h lid 2,3; 3:288i lid 1; 3:296 lid 1,2,3,4,8; 3:297 lid 1,2,5; 3:298 \
-      lid 1,2; 4:3 lid 1; 4:4 lid 1; 4:4a; 4:24 lid 3; 4:26 lid 1; 4:27 lid 1,2,4; 4:31 lid \
-      1,2,3; 4:37l lid 1,2; 4:37o lid 1,2; 4:37s lid 1; 4:49 lid 1,2,3,4; 4:50 lid 2; 4:52 lid \
-      1; 4:53; 4:59c lid 4; 4:60 lid 3; 4:62 lid 1; 4:71; 4:71b lid 2,3; 4:71c lid 1,2; 4:71d; \
-      4:76a lid 1,2,3; 4:76b lid 1,2; 4:90b lid 4,5,6; 4:91a lid 9; 4:91b lid 3,4; 4:91da lid \
-      5; 4:100c; 5:26 lid 1; 5:28 lid 2; 5:30; 5:32 lid 1,4; 5:32d lid 1; 5:34 lid 1,2; 5:35 \
-      lid 1,2,3,4; 5:36; 5:38 lid 1,2,3; 5:39 lid 1,2; 5:40; 5:41 lid 1,2; 5:42; 5:43 lid 1,2; \
-      5:48 lid 3,4,5,6,7,8; 5:68 lid 1; 5:79",
+      bepalingen!"1:74 lid 1; 2:3a lid 1; 2:3e lid 1; 2:3f lid 1; 2:3g lid 1; 2:3.0a lid 1; 2:3.0c \
+      lid 1; 2:3.0e lid 1; 2:3.0f lid 1; 2:4 lid 1; 2:6 lid 1; 2:8 lid 1; 2:10a lid 1; 2:10e lid \
+      1; 2:10f lid 1; 2:11 lid 1; 2:15 lid 2; 2:16 lid 1,3; 2:18 lid 2; 2:20 lid 1; 2:25 lid 2; \
+      2:26; 2:27 lid 1; 2:36 lid 1,2; 2:40 lid 1; 2:48 lid 1; 2:50 lid 1; 2:54i lid 1; 2:54l lid \
+      1; 2:54n lid 1; 2:54o; 2:55 lid 1; 2:60 lid 1; 2:64a; 2:65; 2:69b lid 1,2; 2:75 lid 1; 2:80 \
+      lid 1; 2:86 lid 1; 2:92 lid 1; 2:96; 2:99a; 2:106a lid 1; 2:106.0a lid 1; 2:121a lid 1; 3:5 \
+      lid 1; 3:6 lid 1; 3:7 lid 1,4; 3:19a; 3:20a; 3:29a lid 1,2; 3:29b; 3:29c lid 1; 3:30 lid 1; \
+      3:35 lid 1; 3:35a lid 1; 3:44 lid 1; 3:51; 3:53 lid 1; 3:54 lid 3; 3:55 lid 2; 3:57 lid 1,4; \
+      3:57a; 3:59; 3:62 lid 2; 3:63 lid 1,2,3; 3:67 lid 1,2,3,4,5; 3:67a; 3:68 lid 1,3; 3:68a lid \
+      1,2; 3:69 lid 1; 3:73a lid 1,2; 3:74b lid 1,2; 3:77; 3:88 lid 1,2; 3:89 lid 1; 3:95 lid 1; \
+      3:96a lid 1; 3:96c lid 1; 3:97; 3:104 lid 3; 3:132 lid 1; 3:135 lid 1,3; 3:136 lid 1; 3:137; \
+      3:143; 3:144 lid 1; 3:155 lid 2; 3:158 lid 3,4; 3:175 lid 3; 3:196; 3:267a; 3:267b lid \
+      1,2,3; 3:267 lid 1,3; 3:267e lid 1; 3:279 lid 1,4; 3:281; 3:288a lid 1,2,3,5; 3:288e lid 1; \
+      3:288f lid 1; 3:288h lid 2,3; 3:288i lid 1; 3:296 lid 1,2,3,4,8; 3:297 lid 1,2,5; 3:298 lid \
+      1,2; 4:3 lid 1; 4:4 lid 1; 4:4a; 4:24 lid 3; 4:26 lid 1; 4:27 lid 1,2,4; 4:31 lid 1,2,3; \
+      4:37l lid 1,2; 4:37o lid 1,2; 4:37s lid 1; 4:49 lid 1,2,3,4; 4:50 lid 2; 4:52 lid 1; 4:53; \
+      4:59c lid 4; 4:60 lid 3; 4:62 lid 1; 4:71; 4:71b lid 2,3; 4:71c lid 1,2; 4:71d; 4:76a lid \
+      1,2,3; 4:76b lid 1,2; 4:90b lid 4,5,6; 4:91a lid 9; 4:91b lid 3,4; 4:91da lid 5; 4:100c; \
+      5:26 lid 1; 5:28 lid 2; 5:30; 5:32 lid 1,4; 5:32d lid 1; 5:34 lid 1,2; 5:35 lid 1,2,3,4; \
+      5:36; 5:38 lid 1,2,3; 5:39 lid 1,2; 5:40; 5:41 lid 1,2; 5:42; 5:43 lid 1,2; 5:48 lid \
+      3,4,5,6,7,8; 5:68 lid 1; 5:79",
     .van .wetFinancieleBetrekkingenBuitenland1994 bepalingen!"3; 4; 6 lid 3; 8",
     .van .wetGiraalEffectenverkeer
       bepalingen!"49b lid 4,5; 49da lid 1,2,3,5; 49db lid 1,2,3; 49dc",
@@ -168,7 +170,7 @@ def art1_onder2 : List Vermelding := [
     .van .wetOpHetNotarisambt bepalingen!"127 lid 2",
     .van .wetPrecursorenVoorExplosieven bepalingen!"4 lid 5; 9 lid 1",
     .van .wwft
-      bepalingen!"2; 2a; 3 lid 1; 4 lid 1; 5 lid 1,2,3; 8; 9 lid 1; 10b lid 1,2,3,4; 10c; 16; 17 lid 2; 23 \
+      bepalingen!"1f; 2; 2a; 3 lid 1; 4 lid 1; 5 lid 1,2,3; 8; 9 lid 1; 16; 17 lid 2; 17a lid 4; 23 \
       lid 1,2,4; 23a; 23b; 23e; 23g; 23h; 23i; 23j; 28; 33; 34; 38",
     .van .wetToezichtAccountantsorganisaties bepalingen!"5 lid 1; 6 lid 3; 21a; 29a",
     .van .wetToezichtTrustkantoren2018
@@ -183,11 +185,10 @@ def art1_onder2 : List Vermelding := [
 /-- Art. 1 onder 3°. -/
 @[artikel "1"]
 def art1_onder3 : List Vermelding := [
-    .van .elektriciteitswet1998 bepalingen!"86i lid 1",
-    .van .gaswet bepalingen!"66h lid 1",
+    .van .energiewet bepalingen!"2.66",
     .van .prijzenwet bepalingen!"2; 3; 11 (voor zover aangeduid als strafbare feiten)",
     .van .verordening596_2014 bepalingen!"11",
-    .van .warenwet bepalingen!"21 lid 2; 27 lid 2; 30 lid 3; 32g lid 2",
+    .van .warenwet bepalingen!"21 lid 2; 27 lid 2; 30 lid 3; 32g lid 2; 32h lid 2",
     .van .wetOpHetFinancieelToezicht bepalingen!"5:70 lid 1; 5:72; 5:74 lid 1,4; 5:76; 5:77",
     .van .wetLuchtvaart bepalingen!"6.52",
     .van .wetOpDeKansspelen
@@ -247,6 +248,8 @@ def art1_onder4 : List Vermelding := [
     .van .wetAansprakelijkheidOlietankschepen
       bepalingen!"11; 12; 18 lid 1; 20; 22; 23; 24; 26 lid 2",
     .van .wetAgrarischGrondverkeer bepalingen!"61; 64 lid 3",
+    .van .wetBemanningZeeschepen
+      bepalingen!"4 lid 4; 67 t/m 75; 84 (voor zover aangeduid als strafbaar feit)",
     .van .wetCapaciteitsbeheersingBinnenvaartvloot
       bepalingen!"6; * (krachtens deze wet, voor zover aangeduid als strafbare feiten)",
     .van .wetOpDeSociaaleconomischeRaad
@@ -268,6 +271,7 @@ def art1_onder4 : List Vermelding := [
       bepalingen!"10; 11 lid 2,3; 12; 13; 16 lid 2,3,4,5; 18 lid 1,2; 33 lid 2,3",
     .van .wetInformatieUitwisselingNetten bepalingen!"2 lid 2,3; 15",
     .van .wetKabelbaaninstallaties bepalingen!"31; 32; 33",
+    .van .wetKwaliteitIncassodienstverlening bepalingen!"4",
     .van .wetLadenEnLossenZeeschepen
       bepalingen!"7; 8 lid 1 onder b,c; 8 lid 2; 9 lid 3; 10; 11 lid 1; 12; 13; 14 lid 1,2; 19 lid 1; 24 \
       lid 7; 24 lid 1,2,3 (voor zover aangeduid als strafbare feiten)",
@@ -306,7 +310,8 @@ def art1_onder4 : List Vermelding := [
     .van .wetVervoerBederfelijkeLevensmiddelen
       bepalingen!"3 (juncto 8 lid 1); 4; 5; 7; 9 lid 2,4; 11; 12",
     .van .wetVeiligheidEnKwaliteitLichaamsmateriaal
-      bepalingen!"3; 3a; 4 lid 1,3; 5; 7 lid 1,3; 8; 8a; 8b; 9 lid 1; 10 lid 4; 12 lid 1; 20; 21; 22 lid 2",
+      bepalingen!"3; 3a; 8; 8a; 8b; 8e lid 2; 8f; 8g; 9 lid 1,8; 9a lid 1,4; 10 lid 4,5; 12 lid 1; 14; 20; \
+      21; 21a lid 4; 22 lid 2",
     .van .wetVerbodPelsdierhouderij bepalingen!"2; 3 lid 1,2,3; 4",
     .van .wetVervoerOverZee
       bepalingen!"2 lid 1,2; 3 lid 1,3; 4 lid 1,2,4; 7; 9; 10 lid 3; 12 lid 1; 15; 17; 18 lid 1; 20 lid 1; \
@@ -331,9 +336,6 @@ def art1_onder4 : List Vermelding := [
       2:194; 2:230 lid 4; 2:263; 2:264 lid 3; 2:290; 2:359b lid 5; 2:362 lid 6 (laatste zin); \
       2:391a lid 2; 2:393 lid 1; 2:394 lid 3; 2:395; 2:451 lid 2; 2:452 lid 4; 2:455 lid 2",
     .van .burgerlijkWetboek bepalingen!"3:15d lid 1,2; 3:15e lid 1,2; 3:15i",
-    .van .winkeltijdenwet bepalingen!"2; 3 lid 3; 6 lid 2; 8 lid 2",
-    .van .wetZeevarenden
-      bepalingen!"56; 57; 57a; 58; 59; 59a; 60; 60a; 64 (voor zover aangeduid als strafbaar feit); 69e lid \
-      1"]
+    .van .winkeltijdenwet bepalingen!"2; 3 lid 3; 6 lid 2; 8 lid 2"]
 
 end Wetgeving.WetEconomischeDelicten

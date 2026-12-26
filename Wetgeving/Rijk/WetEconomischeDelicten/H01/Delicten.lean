@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 /-!
 # Wet op de economische delicten, titel I: wat een economisch delict is
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 1–4.
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 1–4.
 
 Koppelpunten voor andere regelingen:
 

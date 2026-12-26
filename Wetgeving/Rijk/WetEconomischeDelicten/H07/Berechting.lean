@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H02.Kamers
 /-!
 # Wet op de economische delicten, titel VII–IX: de berechting
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 38, 39 en 45 (eerste aanleg), 46–49
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 38, 39 en 45 (eerste aanleg), 46–49
 (rechtsgeding) en 52–55 (hoger beroep).
 -/
 

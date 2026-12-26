@@ -3,9 +3,8 @@ import Wetgeving.Rijk.WetEconomischeDelicten.H01.Artikel1
 /-!
 # Wet op de economische delicten, art. 1a: de lijst van milieudelicten
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 1a volledig, in de volgorde van
-de wet en met dezelfde notatie als art. 1. Art. 9.2.2.1a Wet milieubeheer (het vuurwerkverbod) staat er al bij; dat is
-sinds 1 augustus 2026 in de lijst opgenomen.
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 1a volledig, in de volgorde van de wet en met dezelfde notatie als art. 1.
+Voor oude overbrengingen van afvalstoffen geldt de tekst van daarvoor, zie `Artikel1aTot2026.lean`.
 -/
 
 namespace Wetgeving.WetEconomischeDelicten
@@ -38,10 +37,10 @@ def art1a_onder1 : List Vermelding := [
       verbinding met 19.3 lid 2); 19.9c lid 1,2 (in verbinding met 19.4 lid 1 en 2); 19.12 lid \
       1,2; 19.18 lid 2,3; 23.3 lid 5,6",
     .van .visserijwet1963
-      bepalingen!"3a (voor zover de EU-verordening de overtreding als ernstige inbreuk aanmerkt); 5; 7 \
-      (vissen anders dan met de hengel of de peur); 21 (vissen anders dan met de hengel of de \
-      peur); * (voorschriften verbonden aan een toestemming of huurovereenkomst op grond van 7 \
-      en 21)",
+      bepalingen!"3a (voor zover de EU-verordening de overtreding als ernstige inbreuk aanmerkt); \
+      5 lid 1; 7 lid 1 (vissen anders dan met de hengel of de peur); 21 lid 1 (vissen anders dan \
+      met de hengel of de peur); * (voorschriften verbonden aan een toestemming of \
+      huurovereenkomst op grond van 7 lid 2 en 21 lid 2)",
     .van .wetBestrijdingMaritiemeOngevallen
       bepalingen!"5 lid 1,2,3; 6; 9 lid 1 onder a,b; 15; 17 lid 1,2; 26; 32 lid 1,2; 35 lid 2",
     .van .wetGewasbeschermingsmiddelenEnBiociden
@@ -52,14 +51,14 @@ def art1a_onder1 : List Vermelding := [
       bepalingen!"6.51 lid 1; 6.54 lid 4; 6.55 lid 1; 6.58 lid 2; * (krachtens titel 6.5, voor zover \
       aangeduid als strafbare feiten)",
     .van .wetMilieubeheer
-      bepalingen!"2.5; 8.40 lid 1; 9.2.1.2; 9.2.1.5; 9.2.2.1; 9.2.2.1a; 9.2.2.6; 9.2.2.6a; 9.3.1; 9.3.3 lid 1; \
-      9.3a.3 lid 1; 9.5.8 lid 6; 9.7.2.3; 9.7.2.5; 9.7.4.2 t/m 9.7.4.5; 9.7.4.10; 9.7.4.12; \
-      9.7.4.13; 9.8.2.3; 9.8.2.5; 10.1; 10.2 lid 1; 10.37 lid 1; 10.39 lid 1; 10.45 lid 1 \
-      onder b; 10.47 lid 1; 10.54 lid 1; 10.56 lid 1,2; 10.57; 10.60 lid 1,2,3,4; 16.5; 16.13; \
-      16.13 (in verbinding met 16.39h); 16.13a; 16.14; 16.19; 16.20c lid 2; 16.21; 16.21 (in \
-      verbinding met 16.39h); 16.34; 17.4 lid 1; 17.12 lid 1; 17.13 lid 1; 17.5b; 17.5c lid 2; \
-      17.5d (in verbinding met 17.5b en 17.5c lid 2); 18.5 lid 1; 18.5a lid 1; 18.6 lid 1; \
-      17.19 lid 5; 18.18",
+      bepalingen!"2.5; 8.40 lid 1; 9.2.1.2; 9.2.1.5; 9.2.2.1; 9.2.2.1a; 9.2.2.6; 9.2.2.6a; 9.3.1; \
+      9.3.3 lid 1; 9.3a.3 lid 1; 9.5.8 lid 6; 9.7.2.3; 9.7.2.5; 9.7.4.2 t/m 9.7.4.5; 9.7.4.10; \
+      9.7.4.12; 9.7.4.13; 9.8.2.3; 9.8.2.5; 10.1; 10.2 lid 1; 10.37 lid 1; 10.39 lid 1; 10.45 lid \
+      1 onder b; 10.47 lid 1; 10.54 lid 1; 10.56 lid 1,2; 10.57; 10.60 lid 1,2,3,4,5; 16.5; 16.13; \
+      16.13 (in verbinding met 16.39h); 16.13a; 16.14; 16.14 (in verbinding met 16.39ae); 16.19; \
+      16.20c lid 2; 16.21; 16.21 (in verbinding met 16.39h); 16.39z; 16.39ab lid 3; 16.39ad; \
+      16.39k; 17.4 lid 1; 17.12 lid 1; 17.13 lid 1; 17.5b; 17.5c lid 2; 17.5d (in verbinding met \
+      17.5b en 17.5c lid 2); 18.5 lid 1; 18.5a lid 1; 18.6 lid 1; 17.19 lid 5; 18.18",
     .van .wetPubliekeGezondheid bepalingen!"47a lid 1 onder b",
     .van .wetVeiligheidsregios
       bepalingen!"48 lid 1,6 (voor zover aangeduid als strafbare feiten); 50 lid 2,3 (voor zover aangeduid \
@@ -84,18 +83,18 @@ def art1a_onder2 : List Vermelding := [
       lid 2 onder a (in verbinding met 5.1 lid 1 onder a of c, 5.1 lid 2 onder a, d of e, of \
       5.5 lid 2); 10.10b lid 1; 23.1 lid 1",
     .van .wegenverkeerswet1994
-      bepalingen!"20g; * (de krachtens 29 en 31 genoemde artikelen van een EU-verordening of -richtlijn \
-      over de goedkeuring van motorvoertuigen); 20ga; 29a; 30; 30a; 33",
+      bepalingen!"* (de krachtens 29 en 31 genoemde artikelen van een EU-verordening of -richtlijn \
+      over de goedkeuring van motorvoertuigen); 29a; 30; 30a; 33",
     .van .wetBeschermingAntarctica
       bepalingen!"3 lid 1; 3a lid 1,4; 5; 6 lid 1,2; 7a lid 1,2; 8; 24a; 25 lid 1,2; 25b lid 1; 25c lid 2; \
       25f lid 1; 29; 30",
     .van .wetMilieubeheer
-      bepalingen!"8.42a lid 1; 8.43; 9.2.1.3; 9.2.1.4; 9.2.2.2; 9.2.3.2; 9.2.3.4; 9.2.3.5 lid 2; 9.3.3 lid \
-      2,3; 9.3a.3 lid 2,3; 9.4.4 t/m 9.4.7; 9.4.9; 9.5.1; 9.5.2; 9.5.4; 9.5.6; 10.29 lid 1; \
-      10.38; 10.40 lid 1,2; 10.40a lid 2; 10.41 lid 1,2; 10.42 lid 1; 10.43 lid 1; 10.44 lid \
-      1,3; 10.45 lid 1 onder a; 10.46 lid 1; 10.48 lid 3; 10.55; 10.60 lid 5 onder a,c; 10.60 \
-      lid 5 onder b (in verbinding met onder a); 11a.2 lid 1,3,4; 11a.3 onder b; 15.32 lid \
-      1,2; 17.12 lid 2; 17.13 lid 2,6; 17.5a lid 1; 17.5d (in verbinding met 17.5a lid 1)",
+      bepalingen!"8.42a lid 1; 8.43; 9.2.1.3; 9.2.1.4; 9.2.2.2; 9.2.3.2; 9.2.3.4; 9.2.3.5 lid 2; \
+      9.3.3 lid 2,3; 9.3a.3 lid 2,3; 9.4.4 t/m 9.4.7; 9.4.9; 9.5.1; 9.5.2; 9.5.4; 9.5.6; 10.29 lid \
+      1; 10.38; 10.40 lid 1,2; 10.40a lid 2; 10.41 lid 1,2; 10.42 lid 1; 10.43 lid 1; 10.44 lid \
+      1,3; 10.45 lid 1 onder a; 10.46 lid 1; 10.48 lid 3; 10.55; 10.60 lid 6,7,8; 11a.2 lid 1,3,4; \
+      11a.3 onder b; 15.32 lid 1,2; 17.12 lid 2; 17.13 lid 2,6; 17.5a lid 1; 17.5d (in verbinding \
+      met 17.5a lid 1)",
     .van .wetVoorkomingVerontreinigingDoorSchepen
       bepalingen!"6 lid 4 onder b; 6a lid 1; 10 lid 1; 11 lid 1,2; 12a lid 1; 12d lid 1; 12e lid 2",
     .van .woningwet bepalingen!"14a; 119 lid 2; 119a lid 2; 120 lid 2"]
@@ -112,13 +111,13 @@ def art1a_onder3 : List Vermelding := [
       lid 1 onder k (behalve in samenhang met 4.31 lid 2 onder a); 4.3 lid 4; 5.1 lid 1 onder \
       f,g; 5.3 (in andere gevallen dan onder 1°); 5.4 (in andere gevallen dan onder 1°); 5.5 \
       lid 3; 5.5 lid 4 onder b; 5.5 lid 5 onder b; 5.37 lid 2; 8.5; 10.2; 10.3; 10.6 t/m \
-      10.10; 10.10c t/m 10.10h; 10.13 t/m 10.15; 10.16 lid 1,2; 10.17; 10.18; 10.19 lid 1,2; \
-      10.19a; 10.20; 10.21 lid 1; 10.24; 10.25; 10.27 lid 1,2; 20.3; 20.6",
+      10.10; 10.10c t/m 10.10h; 10.10j; 10.13 t/m 10.15; 10.16 lid 1,2; 10.17; 10.18; 10.19 lid 1,2; \
+      10.19a; 10.21 lid 1; 10.24; 10.25; 10.27 lid 1,2; 20.3; 20.6",
     .van .visserijwet1963
-      bepalingen!"2a; 3; 3a (voor zover de EU-verordening de overtreding niet als ernstige inbreuk \
-      aanmerkt); 4; 7 (vissen met meer dan twee hengels of de peur); 9; 16; 21 (vissen met de \
-      hengel of de peur); * (voorschriften verbonden aan een toestemming of huurovereenkomst \
-      op grond van 7 en 21)",
+      bepalingen!"2a lid 1,2; 3; 3a (voor zover de EU-verordening de overtreding niet als ernstige \
+      inbreuk aanmerkt); 4 lid 1,2,3,5; 7 lid 1 (vissen met meer dan twee hengels of de peur); 9 \
+      lid 1,3,4,7; 16; 21 lid 1 (vissen met de hengel of de peur); * (voorschriften verbonden aan \
+      een toestemming of huurovereenkomst op grond van 7 lid 2 en 21 lid 2)",
     .van .wetBeschermingAntarctica bepalingen!"19 lid 2; 33",
     .van .wetDieren
       bepalingen!"2.18a; 3.3 t/m 3.7 (al dan niet in samenhang met 6.2 lid 1, 6.4 lid 1 of 7.5 lid 3)",
@@ -126,9 +125,7 @@ def art1a_onder3 : List Vermelding := [
       bepalingen!"20 lid 2,3; 28 lid 1 onder e; 29; 45; 71; 72; 73; 75; 76; 77; 78 lid 2; 115",
     .van .wetLuchtvaart bepalingen!"6.60 lid 1; 6.61 lid 2; 6.61a; 6.62 lid 2",
     .van .wetMilieubeheer
-      bepalingen!"10.23 (voor zover aangeduid als strafbare feiten); 10.60 lid 6 onder a; 10.60 lid 6 \
-      onder b (in verbinding met onder a); 10.60 lid 7 onder a,c; 10.60 lid 7 onder b (in \
-      verbinding met onder a); 15.53",
+      bepalingen!"10.23 (voor zover aangeduid als strafbare feiten); 15.53",
     .van .wijzigingswetAfvalstoffen1993
       bepalingen!"7 (voor zover het gemeentelijke verordeningen betreft, vastgesteld krachtens artikel 2 \
       van de Afvalstoffenwet)",

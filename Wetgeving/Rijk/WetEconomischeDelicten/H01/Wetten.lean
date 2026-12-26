@@ -1,7 +1,7 @@
 /-!
 # Wet op de economische delicten: de regelingen uit art. 1 en 1a
 
-De 134 wetten en Europese verordeningen waarvan art. 1 en 1a voorschriften noemen, met hun nummer in het
+De 135 wetten en Europese verordeningen waarvan art. 1 en 1a voorschriften noemen, met hun nummer in het
 Basiswettenbestand. Een Europese verordening heeft daar geen nummer; het Burgerlijk Wetboek heeft er een
 per boek.
 -/
@@ -24,9 +24,8 @@ inductive Wet where
   | burgerlijkWetboek
   | distributiewet
   | drinkwaterwet
-  | elektriciteitswet1998
+  | energiewet
   | erfgoedwet
-  | gaswet
   | geneesmiddelenwet
   | hamsterwet
   | handelsregisterwet2007
@@ -62,6 +61,7 @@ inductive Wet where
   | verordening2016_1011
   | verordening2017_1129
   | verordening2019_452
+  | verordening2023_1114
   | verordening2100_94
   | verordening2137_85
   | verordening2157_2001
@@ -78,6 +78,7 @@ inductive Wet where
   | wetAllocatieArbeidskrachtenDoorIntermediairs
   | wetAmbtelijkToezichtBijOpenbareVerkopingen
   | wetArbeidVreemdelingen
+  | wetBemanningZeeschepen
   | wetBeschermingAntarctica
   | wetBestrijdingMaritiemeOngevallen
   | wetCapaciteitsbeheersingBinnenvaartvloot
@@ -93,6 +94,7 @@ inductive Wet where
   | wetInzakeSpaarbewijzen
   | wetKabelbaaninstallaties
   | wetKinderopvang
+  | wetKwaliteitIncassodienstverlening
   | wetKwaliteitKlachtenEnGeschillenZorg
   | wetLadenEnLossenZeeschepen
   | wetLokaalSpoor
@@ -137,7 +139,6 @@ inductive Wet where
   | wetVoorraadvormingAardolieproducten2012
   | wetWegvervoerGoederen
   | wetWindenergieOpZee
-  | wetZeevarenden
   | wijzigingswetAfvalstoffen1993
   | wijzigingswetTaxivervoer
   | winkeltijdenwet
@@ -164,9 +165,8 @@ def Wet.naam : Wet → String
   | .burgerlijkWetboek => "Burgerlijk Wetboek"
   | .distributiewet => "Distributiewet"
   | .drinkwaterwet => "Drinkwaterwet"
-  | .elektriciteitswet1998 => "Elektriciteitswet 1998"
+  | .energiewet => "Energiewet"
   | .erfgoedwet => "Erfgoedwet"
-  | .gaswet => "Gaswet"
   | .geneesmiddelenwet => "Geneesmiddelenwet"
   | .hamsterwet => "Hamsterwet"
   | .handelsregisterwet2007 => "Handelsregisterwet 2007"
@@ -207,6 +207,7 @@ def Wet.naam : Wet → String
   | .verordening2017_1129 => "Verordening (EU) 2017/1129 (prospectus)"
   | .verordening2019_452 =>
       "Verordening (EU) 2019/452 (screening van buitenlandse directe investeringen)"
+  | .verordening2023_1114 => "Verordening (EU) 2023/1114 (cryptoactiva)"
   | .verordening2100_94 => "Verordening (EG) nr. 2100/94 (communautair kwekersrecht)"
   | .verordening2137_85 =>
       "Verordening (EEG) nr. 2137/85 (Europese economische samenwerkingsverbanden)"
@@ -228,6 +229,7 @@ def Wet.naam : Wet → String
   | .wetAmbtelijkToezichtBijOpenbareVerkopingen =>
       "Wet ambtelijk toezicht bij openbare verkopingen"
   | .wetArbeidVreemdelingen => "Wet arbeid vreemdelingen"
+  | .wetBemanningZeeschepen => "Wet bemanning zeeschepen"
   | .wetBeschermingAntarctica => "Wet bescherming Antarctica"
   | .wetBestrijdingMaritiemeOngevallen => "Wet bestrijding maritieme ongevallen"
   | .wetCapaciteitsbeheersingBinnenvaartvloot => "Wet capaciteitsbeheersing binnenvaartvloot"
@@ -245,6 +247,7 @@ def Wet.naam : Wet → String
   | .wetInzakeSpaarbewijzen => "Wet inzake spaarbewijzen"
   | .wetKabelbaaninstallaties => "Wet kabelbaaninstallaties"
   | .wetKinderopvang => "Wet kinderopvang"
+  | .wetKwaliteitIncassodienstverlening => "Wet kwaliteit incassodienstverlening"
   | .wetKwaliteitKlachtenEnGeschillenZorg => "Wet kwaliteit, klachten en geschillen zorg"
   | .wetLadenEnLossenZeeschepen => "Wet laden en lossen zeeschepen"
   | .wetLokaalSpoor => "Wet lokaal spoor"
@@ -297,7 +300,6 @@ def Wet.naam : Wet → String
   | .wetVoorraadvormingAardolieproducten2012 => "Wet voorraadvorming aardolieproducten 2012"
   | .wetWegvervoerGoederen => "Wet wegvervoer goederen"
   | .wetWindenergieOpZee => "Wet windenergie op zee"
-  | .wetZeevarenden => "Wet zeevarenden"
   | .wijzigingswetAfvalstoffen1993 =>
       "Wet van 13 mei 1993, Stb. 283 (Wet milieubeheer, afvalstoffen)"
   | .wijzigingswetTaxivervoer =>
@@ -322,9 +324,8 @@ def Wet.bwb : Wet → Option String
   | .buitengewoonBesluitArbeidsverhoudingen1945 => some "BWBR0002014"
   | .distributiewet => some "BWBR0001997"
   | .drinkwaterwet => some "BWBR0026338"
-  | .elektriciteitswet1998 => some "BWBR0009755"
+  | .energiewet => some "BWBR0050714"
   | .erfgoedwet => some "BWBR0037521"
-  | .gaswet => some "BWBR0011440"
   | .geneesmiddelenwet => some "BWBR0021505"
   | .hamsterwet => some "BWBR0002389"
   | .handelsregisterwet2007 => some "BWBR0021777"
@@ -364,6 +365,7 @@ def Wet.bwb : Wet → Option String
   | .wetAllocatieArbeidskrachtenDoorIntermediairs => some "BWBR0009616"
   | .wetAmbtelijkToezichtBijOpenbareVerkopingen => some "BWBR0002798"
   | .wetArbeidVreemdelingen => some "BWBR0007149"
+  | .wetBemanningZeeschepen => some "BWBR0050681"
   | .wetBeschermingAntarctica => some "BWBR0009449"
   | .wetBestrijdingMaritiemeOngevallen => some "BWBR0037162"
   | .wetCapaciteitsbeheersingBinnenvaartvloot => some "BWBR0012950"
@@ -379,6 +381,7 @@ def Wet.bwb : Wet → Option String
   | .wetInzakeSpaarbewijzen => some "BWBR0003797"
   | .wetKabelbaaninstallaties => some "BWBR0016366"
   | .wetKinderopvang => some "BWBR0017017"
+  | .wetKwaliteitIncassodienstverlening => some "BWBR0046685"
   | .wetKwaliteitKlachtenEnGeschillenZorg => some "BWBR0037173"
   | .wetLadenEnLossenZeeschepen => some "BWBR0017718"
   | .wetLokaalSpoor => some "BWBR0034363"
@@ -423,7 +426,6 @@ def Wet.bwb : Wet → Option String
   | .wetVoorraadvormingAardolieproducten2012 => some "BWBR0032775"
   | .wetWegvervoerGoederen => some "BWBR0024800"
   | .wetWindenergieOpZee => some "BWBR0036752"
-  | .wetZeevarenden => some "BWBR0009124"
   | .wijzigingswetAfvalstoffen1993 => some "BWBR0005986"
   | .wijzigingswetTaxivervoer => some "BWBR0010955"
   | .winkeltijdenwet => some "BWBR0007952"

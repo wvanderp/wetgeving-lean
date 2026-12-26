@@ -7,7 +7,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Geldsancties
 /-!
 # Wet op de economische delicten, titel II: regeling, bewind, overlijden en tenuitvoerlegging
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 10, 11, 13, 14 en 16.
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 10, 11, 13, 14 en 16.
 -/
 
 namespace Wetgeving.WetEconomischeDelicten
@@ -151,6 +151,12 @@ def Art14_Wijze.maximumGijzeling (bedrag : Nat) : Art14_Wijze → Nat
   | .alsGeldboeteZonderVervangendeVrijheidsstraf => 0
   | .alsOntneming => WetboekVanStrafrecht.art36e_lid11_gijzeling bedrag
 
+/-- Wie de kosten van vernietiging niet betaalt, kan worden gegijzeld (art. 36e lid 11 Wetboek van Strafrecht). Bij andere kosten dreigt nooit
+vrijheidsbeneming. -/
+theorem art14_gijzelingAlleenBijVernietiging (bedrag : Nat) :
+    (art14_wijze .vernietiging).map (·.maximumGijzeling bedrag) = some (WetboekVanStrafrecht.art36e_lid11_gijzeling bedrag) ∧
+      (art14_wijze .andereKosten).map (·.maximumGijzeling bedrag) = some 0 := ⟨rfl, rfl⟩
+
 /-! ## Art. 16: de verdachte is overleden of onbekend -/
 
 /-- Waarom er geen veroordeling kan volgen. -/
@@ -177,6 +183,12 @@ def art16_mogelijk (vorderingOM aannemelijk alInBeslagGenomen : Bool) (p : Art16
     Art16_Beslissing → Bool
   | .verbeurdverklaring => vorderingOM && aannemelijk && alInBeslagGenomen
   | .herstelTenLasteVanBoedel => vorderingOM && aannemelijk && p == .overleden
+
+/-- Bij een onbekende dader kan de rechter verbeurd verklaren, maar geen herstel opleggen: er is geen boedel. -/
+theorem art16_onbekend (om aannemelijk beslag : Bool) :
+    art16_mogelijk om aannemelijk beslag .onbekend .herstelTenLasteVanBoedel = false ∧
+      art16_mogelijk true true true .onbekend .verbeurdverklaring = true := by
+  constructor <;> simp [art16_mogelijk]
 
 /-- Art. 16 leden 2 en 6: hoe de beschikking bekend wordt gemaakt. Betekening aan het sterfhuis hoort alleen
 bij een overledene. -/

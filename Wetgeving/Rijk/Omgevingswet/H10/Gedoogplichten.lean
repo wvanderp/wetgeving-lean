@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 /-!
 # Omgevingswet, hoofdstuk 10: gedoogplichten (voor APV 2:21 lid 2)
 
-Toestand `BWBR0037885_2024-01-01_0`. APV 2:21 verplicht de rechthebbende op een bouwwerk om
+Bron: BWBR0037885, toestand van 1 juli 2026. APV 2:21 verplicht de rechthebbende op een bouwwerk om
 borden en voorzieningen voor het verkeer of de openbare verlichting toe te laten, behalve in
 "situaties waarin wordt voorzien door hoofdstuk 10 van de Omgevingswet". `art10_voorziet`
 berekent dat uit de feiten: er geldt een gedoogplicht van rechtswege (afdeling 10.2) of er is er
@@ -61,9 +61,40 @@ def art10_2_gedoogplicht (f : Art10_2_Feiten) : Bool :=
       | .elektrischeGeleiding => f.doorOfNamensBeheerder && !f.inAfgeslotenTuinOfErf
       | .verlichtingsarmatuur | .anders => false) || f.scheepvaartteken)
 
+/-- Onderzoek voor het ontwerp van een werk van algemeen belang (art. 10.10j). -/
+@[artikel "10.10j"]
+structure Ontwerponderzoek where
+  /-- Meet- of graafwerk, tekens aanbrengen of ander onderzoek, op de onroerende zaak van een rechthebbende. -/
+  rechthebbende : Bool := true
+  /-- Nodig voor het ontwerp van de aanleg, instandhouding, wijziging, verplaatsing of opruiming. -/
+  nodigVoorOntwerp : Bool
+  /-- Het artikel dat het werk noemt: 13, 14 of 15 voor art. 10.13, 10.14 of 10.15; `none` als geen ervan het noemt. -/
+  werk : Option Nat
+  /-- Lid 2: hoeveel dagen tevoren de initiatiefnemer de rechthebbende schriftelijk inlichtte. -/
+  dagenTevorenGemeld : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- Art. 10.10j lid 1, sinds 1 januari 2026: gedoogplicht van rechtswege voor onderzoek voor een ontwerp. Tot die dag kon de minister haar opleggen
+(art. 10.20). -/
+@[artikel "10.10j" 1]
+def art10_10j_gedoogplicht (o : Ontwerponderzoek) : Bool :=
+  o.rechthebbende && o.nodigVoorOntwerp && o.werk.any [13, 14, 15].contains
+
+/-- Art. 10.10j lid 2: de initiatiefnemer licht de rechthebbende "ten minste vier dagen van tevoren schriftelijk" in. De wet zegt niet dat de
+gedoogplicht anders niet geldt. -/
+@[artikel "10.10j" 2]
+def art10_10j_lid2_tijdigGemeld (o : Ontwerponderzoek) : Bool := o.dagenTevorenGemeld.any fun d => decide (4 ≤ d)
+
+/-- **Zonder tijdige melding blijft de gedoogplicht bestaan**, zoals de tekst luidt: lid 1 noemt de melding niet als voorwaarde. Drie dagen is te kort,
+vier is genoeg. -/
+theorem art10_10j_meldingGeenVoorwaarde (o : Ontwerponderzoek) (n : Option Nat) :
+    art10_10j_gedoogplicht { o with dagenTevorenGemeld := n } = art10_10j_gedoogplicht o ∧
+    art10_10j_lid2_tijdigGemeld { o with dagenTevorenGemeld := some 3 } = false ∧
+    art10_10j_lid2_tijdigGemeld { o with dagenTevorenGemeld := some 4 } = true := ⟨rfl, rfl, rfl⟩
+
 /-- Feiten voor een bij beschikking opgelegde gedoogplicht (afdeling 10.3). -/
 structure Gedoogplichtbeschikking where
-  /-- De beschikking berust op een van de artikelen 10.13–10.21a, bijvoorbeeld art. 10.21 (ander
+  /-- De beschikking berust op een van de artikelen 10.13–10.21a (art. 10.20 is vervallen), bijvoorbeeld art. 10.21 (ander
   werk van algemeen belang), en betreft dit voorwerp op deze onroerende zaak (art. 10.22). -/
   dektVoorwerp : Bool
   /-- Art. 10.11 onder a: gebruik van de onroerende zaak is nodig. -/

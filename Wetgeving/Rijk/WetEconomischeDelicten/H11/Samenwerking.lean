@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Wet op de economische delicten, titel XI en XIA: contactambtenaren en samenwerking
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 58 en 58a. Van titel X (art. 56 en
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 58 en 58a. Van titel X (art. 56 en
 57) is niets over.
 -/
 

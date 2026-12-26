@@ -3,7 +3,7 @@ import Wetgeving.Rijk.WetEconomischeDelicten.H04.VoorlopigeMaatregelen
 /-!
 # Wet op de economische delicten, titel V: handelen in strijd met straffen en maatregelen
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 33–35. De delicten van art. 33 en 34
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 33–35. De delicten van art. 33 en 34
 vallen onder art. 1 onder 5° en zijn dus altijd misdrijven.
 -/
 

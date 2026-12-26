@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Opsporingsambtenaren
 /-!
 # Wet op de economische delicten, titel III: de opsporing
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 17–26 (art. 22 is vervallen).
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 17–26 (art. 22 is vervallen).
 -/
 
 namespace Wetgeving.WetEconomischeDelicten
@@ -56,6 +56,15 @@ op. `feiten` geeft de andere delicten waarvoor de aanwijzing geldt. -/
 @[artikel "17" 2]
 def art17_lid2_magOpsporen (t : Opsporingstitel) (feiten : Categorie → Bool) (c : Categorie) : Bool :=
   art17_lid1_belast t && (c == .art1 .onder5 || feiten c)
+
+/-- Wie met de opsporing is belast, spoort ook de weigering om mee te werken op (art. 26), al is hij maar voor enkele delicten aangewezen. Wie zijn
+bevoegdheden alleen aan art. 23a ontleent, spoort volgens dit lid niets op. -/
+theorem art17_lid2_weigering (t : Opsporingstitel) (feiten : Categorie → Bool) (w : Art23a_Wet) :
+    art17_lid2_magOpsporen t feiten (.art1 .onder5) = art17_lid1_belast t ∧
+      ∀ c, art17_lid2_magOpsporen (.bijzondereWet w) feiten c = false := by
+  constructor
+  · simp [art17_lid2_magOpsporen]
+  · intro c; rfl
 
 /-- Art. 17 lid 3: art. 142 leden 2 en 4 Wetboek van Strafvordering geldt voor de aangewezen ambtenaren en
 de douane. -/

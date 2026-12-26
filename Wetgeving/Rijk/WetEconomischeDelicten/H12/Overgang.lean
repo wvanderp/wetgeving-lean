@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetEconomischeDelicten.H01.Wetten
 /-!
 # Wet op de economische delicten, titel XII en XIII: overgangs- en slotbepalingen
 
-Bron: BWBR0002063, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 59, 60, 62, 63 en 64–87. Het
+Bron: BWBR0002063, toestand van 10 november 2026. Art. 59, 60, 62, 63 en 64–87. Het
 overgangsrecht van art. 60–63 is uitgewerkt: het gaat over zaken die in 1951 liepen.
 -/
 

@@ -5,7 +5,6 @@ import Wetgeving.Rijk.WetOpDeKansspelen.Titel6.Sancties
 
 Art. 36 lid 3 noemt de strafbare gedragingen economische delicten "in de zin van artikel 1, aanhef en onder 3°" van de Wet op de
 economische delicten. Beide wetten sommen de verboden zelf op, dus de lijsten kunnen uit elkaar lopen. Voor art. 1 en 14 doen zij dat niet.
-De lijst van de WED is ook gelezen in de toestand van 10 november 2026; het deel over kansspelen luidt daar hetzelfde.
 -/
 
 namespace Wetgeving.WetOpDeKansspelen

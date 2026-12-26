@@ -46,7 +46,7 @@ example :
 /-- **Dezelfde vergunningvoorschriften in twee categorieën.** Art. 1a noemt overtreding van voorschriften bij
 een toestemming op grond van art. 7 of 21 Visserijwet 1963 onder 1° én onder 3°, in dezelfde woorden. -/
 theorem visserijwet_dubbel :
-    let s := "voorschriften verbonden aan een toestemming of huurovereenkomst op grond van 7 en 21"
+    let s := "voorschriften verbonden aan een toestemming of huurovereenkomst op grond van 7 lid 2 en 21 lid 2"
     ({ wet := .visserijwet1963, artikel := nr!"7", vervuld := [s] } : Voorschrift).categorieen =
       [.art1a .onder1, .art1a .onder3] := by decide +kernel
 
