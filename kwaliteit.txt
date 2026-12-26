@@ -100,7 +100,7 @@ RegelingWapensEnMunitie 9 0 0
 RijkswetNederlanderschap 121 32 0
 Scheepvaartverkeerswet 14 1 0
 TelecommunicatieverordeningNissewaard 5 0 0
-Telecommunicatiewet 29 0 0
+Telecommunicatiewet 30 0 0
 TorubarovHvJ2019 1 0 0
 UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0
@@ -108,6 +108,7 @@ VaststellingsbesluitBinnenvaartpolitiereglement 8 3 0
 VechtsportNissewaard 4 0 0
 VeiligheidsrisicogebiedenNissewaard 5 0 0
 VerordeningCE 1 0 0
+VerordeningEIDAS 21 0 0
 VerordeningMedischeHulpmiddelen 2 0 0
 VerordeningNautischBeheerZuidHolland2022 3 0 0
 VerordeningOnlineTussenhandel 4 0 0

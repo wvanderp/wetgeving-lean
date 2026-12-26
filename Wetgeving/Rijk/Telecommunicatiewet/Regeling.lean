@@ -3,6 +3,7 @@ import Wetgeving.Rijk.Telecommunicatiewet.H01.Nummer
 import Wetgeving.Rijk.Telecommunicatiewet.H05.Kabels
 import Wetgeving.Rijk.Telecommunicatiewet.H07a.Toegankelijkheid
 import Wetgeving.Rijk.Telecommunicatiewet.H13.Medewerking
+import Wetgeving.Rijk.Telecommunicatiewet.Samenhang.EIDAS
 import Wetgeving.Rijk.Telecommunicatiewet.Samenhang.Strafvordering
 
 /-! # Telecommunicatiewet -/
