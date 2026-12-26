@@ -2,23 +2,26 @@ import Basis.Verwijzing
 /-!
 # Arbeidsomstandighedenwet, art. 1 en 15: werkgever en bedrijfshulpverlening
 
-Bron: BWBR0010346, toestand 20 juni 2023, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0010346/2024-02-09>
+Bron: BWBR0010346, toestand 1 juli 2026. Art. 1 en 15 zijn van 1 januari 2025 (Stb. 2024, 409). Dat gaf art. 1 een andere indeling: de
+begrippen staan nu op alfabet, zonder nummers. Aan wie werkgever en werknemer zijn, veranderde niets.
+<https://wetten.overheid.nl/BWBR0010346/2026-07-01>
 -/
 
 namespace Wetgeving.Arbeidsomstandighedenwet
 
 /-- De verhouding tussen de exploitant en iemand die voor of bij hem werkt. -/
 inductive Werkverhouding where
-  /-- Art. 1 lid 1 a 1°: arbeidsovereenkomst of publiekrechtelijke aanstelling. `uitgeleend`: ter
+  /-- Art. 1 lid 1, werkgever onder a: arbeidsovereenkomst of publiekrechtelijke aanstelling. `uitgeleend`: ter
   beschikking gesteld aan een derde die deze arbeid gewoonlijk doet verrichten. -/
   | arbeidsovereenkomst (uitgeleend : Bool)
-  /-- Art. 1 lid 1 a 2°: aan de exploitant ter beschikking gesteld. -/
+  /-- Art. 1 lid 1, werkgever onder b: aan de exploitant ter beschikking gesteld. -/
   | ingeleend
-  /-- Art. 1 lid 2 a 1°: onder gezag, zonder arbeidsovereenkomst; een vrijwilliger is geen werknemer
-  (lid 2 b). -/
+  /-- Art. 1 lid 2, werkgever onder a: onder gezag, zonder arbeidsovereenkomst; een vrijwilliger is geen werknemer
+  (lid 2, werknemer). -/
   | onderGezag (vrijwilliger : Bool)
-  /-- Art. 1 lid 3 k: zelfstandige. -/
+  /-- Art. 1 lid 2, werkgever onder b: niet onder gezag, in een woning, in een geval dat een algemene maatregel van bestuur aanwijst. -/
+  | inWoning (aangewezenGeval vrijwilliger : Bool)
+  /-- Art. 1 lid 1: zelfstandige, "zonder werkgever of werknemer te zijn". -/
   | zelfstandige
   deriving DecidableEq, Repr
 
@@ -28,7 +31,13 @@ def art1_werknemer : Werkverhouding → Bool
   | .arbeidsovereenkomst uitgeleend => !uitgeleend
   | .ingeleend => true
   | .onderGezag vrijwilliger => !vrijwilliger
+  | .inWoning aangewezenGeval vrijwilliger => aangewezenGeval && !vrijwilliger
   | .zelfstandige => false
+
+/-- Een vrijwilliger is alleen werknemer als hij toch een arbeidsovereenkomst heeft of is ingeleend. Voor de bedrijfshulpverlening telt hij
+anders niet mee. -/
+theorem vrijwilliger_geenWerknemer (geval : Bool) :
+    art1_werknemer (.onderGezag true) = false ∧ art1_werknemer (.inWoning geval true) = false := by cases geval <;> decide
 
 /-- Een aangewezen bedrijfshulpverlener (art. 15 lid 1). -/
 structure Bedrijfshulpverlener where

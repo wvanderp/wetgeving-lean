@@ -16,7 +16,7 @@ AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1206 413 7
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
-Arbeidsomstandighedenwet 3 0 0
+Arbeidsomstandighedenwet 11 0 0
 Bekendmakingswet 12 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
 BeschikkingStaatsloterij 5 0 0
