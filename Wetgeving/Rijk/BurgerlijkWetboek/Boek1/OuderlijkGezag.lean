@@ -53,6 +53,11 @@ wijken de ouders alleen af voor en zolang er praktische belemmeringen zijn. -/
 def art1_247_gelijkwaardig (gezamenlijkGezag : Bool) (e : Ouderseinde) (belemmeringNu afgesproken : Bool := false) : Bool :=
   gezamenlijkGezag && e != .dood && !(belemmeringNu && afgesproken)
 
+/-- **Praktische bezwaren alleen zijn niet genoeg om het kind bij één ouder te laten opgroeien.** Het recht op gelijkwaardige verzorging wijkt pas
+als de ouders de afwijking hebben afgesproken, en alleen zolang de belemmering er is. -/
+theorem art1_247_afspraakNodig (e : Ouderseinde) (h : e ≠ .dood) (b a : Bool) : art1_247_gelijkwaardig true e b a = false ↔ b = true ∧ a = true := by
+  cases e <;> cases b <;> cases a <;> simp_all [art1_247_gelijkwaardig]
+
 /-- Art. 1:247a: ongehuwde ouders met gezamenlijk gezag die uit elkaar gaan, maken een ouderschapsplan. Bij scheiding volgt die plicht uit art. 815 van het Wetboek van Burgerlijke Rechtsvordering zelf. -/
 @[artikel "1:247a"]
 def art1_247a_plan (gezamenlijkGezag : Bool) (e : Ouderseinde) : Bool := gezamenlijkGezag && e == .samenleving
@@ -343,7 +348,7 @@ def naOverlijden (overlevendeOuderHadGezag anderHadGezag : Bool) : NaOverlijden 
 theorem art1_253x_partnerVoor : naOverlijden false true = .anderWordtVoogd ∧ naOverlijden false false = .rechterBeslist := ⟨rfl, rfl⟩
 
 /-- De grond om een beslissing over gezag te wijzigen: gewijzigde omstandigheden of onjuiste of onvolledige gegevens. Art. 1:253h lid 2, 1:253n lid 1, 1:253o en 1:253v lid 3 en 4 (alleen het eerste). -/
-@[artikel "1:253h" 1, artikel "1:253h" 2, artikel "1:253n" 1, artikel "1:253n" 2, artikel "1:253o" 1, artikel "1:277" 2]
+@[artikel "1:253h" 1, artikel "1:253h" 2, artikel "1:253n" 1, artikel "1:253n" 2, artikel "1:253o", artikel "1:277" 2]
 def wijzigingsgrond (omstandighedenGewijzigd onjuisteGegevens : Bool) : Bool := omstandighedenGewijzigd || onjuisteGegevens
 
 /-- Art. 1:253h lid 1 en 3: de overlevende ouder krijgt alsnog gezag naast een voogd. Was de voogd door de overledene aangewezen en is er nog geen jaar om, dan volstaat dat het belang van het kind zich niet verzet; anders is een

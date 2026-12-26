@@ -130,6 +130,11 @@ def Ambtenaarherkomst.wijstVerzenderAan : Ambtenaarherkomst → Option String
 
 vereist Invorderingswet1990 art "8" lid 1 voor Ambtenaarherkomst.wijstVerzenderAan omdat "toezending of uitreiking van aanslagbiljetten"
 
+/-- **Bij elke ambtenaar die mag worden aangewezen, kan iemand ook de verzender van de aanslagen aanwijzen.** Lid 1, 3 en 5 laten geen gat bij de
+aanwijzingen van lid 2 en 4. -/
+theorem Ambtenaarherkomst.verzender (h : Ambtenaarherkomst) (t : h.toegestaan = true) : h.wijstVerzenderAan.isSome = true := by
+  cases h <;> first | rfl | exact absurd t (by decide)
+
 /-! ## Welke artikelen niet gelden (art. 236 en 246a) -/
 
 /-- Art. 236 lid 1, eerste volzin: hele artikelen van de Algemene wet inzake rijksbelastingen die bij heffing nooit gelden. -/

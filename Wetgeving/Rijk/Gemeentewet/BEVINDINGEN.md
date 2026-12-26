@@ -19,7 +19,7 @@ is vastgelegd.
 - **Lijsten van onverenigbare functies lopen uiteen.** Alleen voor wethouder en burgemeester is de provinciale rekenkamer uitgesloten. De uitzondering voor vrijwillige hulpverleners ontbreekt voor de burgemeester. Art. 36b noemt de ambtenaar van politie niet, art. 13 en 68 wel (`onverenigbaar_verschillen`).
 - **Waarnemend burgemeester.** Art. 77 laat een wethouder of raadslid waarnemen. Art. 80 eist van een waarnemer dat hij geen onverenigbare betrekking heeft, en dat zijn deze twee wel (`art80_botstMetArt77`).
 - **Onschendbaarheid.** Voor wie in de raad spreekt noemt art. 22 ook het getuigenis, voor het college noemt art. 57 dat niet. In "andere" commissies (art. 84) geldt helemaal geen onschendbaarheid (`onschendbaar_verschil`).
-- **Geen geheimen op afstand.** In een elektronische vergadering kunnen de deuren niet dicht. Een geheim onderwerp kan dan niet worden behandeld, ook niet als uitstel onmogelijk is (`art19a_nietsGeheim`).
+- **Geen geheimen op afstand.** Art. 19a geldt nog niet. In een elektronische vergadering kunnen de deuren niet dicht. Een geheim onderwerp kan dan niet worden behandeld, ook niet als uitstel onmogelijk is (`art19a_nietsGeheim`).
 - **Blanco stemmen.** Een blanco briefje telt mee voor de geldigheid van een schriftelijke stemming, maar niet voor de meerderheid. Eén stem kan zo beslissen.
 - **Een vijfde waarvan?** Een vijfde van de zittende raad kan een vergadering afdwingen (art. 17), een vijfde van de aanwezigen besloten deuren (art. 23 lid 2).
 - **Stap in de raadsgrootte.** Bij 200.001 inwoners stijgt het aantal zetels in één keer van 39 naar 45.

@@ -16,9 +16,9 @@ def vergaderonderwerp (h : Dag) (later : Option Dag) (dag : Dag) : Gemeentewet.A
   if dag = art56_lid3_eersteVergadering h later then .eersteVergadering else .ander
 
 /-- **De raad van een nieuwe gemeente moet voor zijn eerste vergadering bij elkaar komen.** Vergaderen langs elektronische weg kan dan niet, hoe ernstig de
-omstandigheden ook zijn. -/
+omstandigheden ook zijn; ook niet als art. 19a Gemeentewet straks in werking is. -/
 theorem eersteVergadering_nietElektronisch (h : Dag) (later : Option Dag) (v : Gemeentewet.ElektronischeVergadering)
-    (hv : vergaderonderwerp h later (art56_lid3_eersteVergadering h later) ∈ v.onderwerpen) : v.toegestaan = false := by
+    (hv : vergaderonderwerp h later (art56_lid3_eersteVergadering h later) ∈ v.onderwerpen) : v.voldoet = false := by
   simp only [vergaderonderwerp, ite_true] at hv
   exact Gemeentewet.art19a_nieuweRaad v hv
 

@@ -66,6 +66,12 @@ def art61_lid5_uiterlijk (gelegenheidSollicitatie : Dag) : Option Dag :=
 def Aanbeveling.telt (a : Aanbeveling) : Bool :=
   a.personen == 2 || (a.personen == 1 && a.bijzonderGevalGemotiveerd && a.ministerVindtBijzonder)
 
+/-- **De raad kan de minister niet met één naam binden.** Hoe goed hij het bijzondere geval ook motiveert, een enkelvoudige aanbeveling telt
+alleen als de minister het geval ook bijzonder vindt. Bij twee namen heeft hij dat oordeel niet. -/
+theorem Aanbeveling.eenNaam (motivering minister : Bool) :
+    (Aanbeveling.mk 1 motivering minister).telt = (motivering && minister) ∧ (Aanbeveling.mk 2 motivering minister).telt = true := by
+  cases motivering <;> cases minister <;> decide
+
 /-- Art. 61 lid 7, 61a lid 6 en 61b lid 7: mag de minister van de aanbeveling afwijken? Bij benoeming alleen op zwaarwegende gronden en
 gemotiveerd; bij herbenoeming en ontslag ook op gronden uit het advies van de commissaris. -/
 @[artikel "61" 7, artikel "61a" 5, artikel "61a" 6, artikel "61b" 6, artikel "61b" 7]

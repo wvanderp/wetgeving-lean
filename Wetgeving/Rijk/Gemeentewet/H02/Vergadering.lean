@@ -1,3 +1,4 @@
+import Basis.Looptijd
 import Wetgeving.Rijk.Gemeentewet.H02.Samenstelling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H02.Verkeer
 
@@ -186,7 +187,13 @@ drie maanden kan hij pas bij herhaling worden geweerd. -/
 def art26_lid3_lidGeweerd (belemmert voorstelVoorzitter raadNeemtAan zonderBeraadslaging herhaald : Bool) (maanden : Nat) : Bool :=
   belemmert && voorstelVoorzitter && raadNeemtAan && zonderBeraadslaging && (maanden == 0 || (herhaald && decide (maanden ≤ 3)))
 
-/-! ## Art. 19a: vergaderen langs elektronische weg -/
+/-! ## Art. 19a: vergaderen langs elektronische weg (nog niet in werking)
+
+De bron geeft dit artikel de status "nog niet", zonder datum (Stb. 2026, 409). Lees het opnieuw als er een ingangsdatum is. -/
+
+/-- De dag waarop art. 19a in werking treedt; `none`: nog niet bepaald. -/
+@[artikel "19a"]
+def art19a_inwerking : Option Datum := none
 
 /-- Wat een elektronische vergadering niet kan behandelen (art. 19a lid 4), en al het andere. -/
 @[artikel "19a" 4]
@@ -217,11 +224,20 @@ structure ElektronischeVergadering where
   onderwerpen : List Art19a_Onderwerp
   deriving DecidableEq, Repr
 
-/-- Art. 19a lid 1–4: mag de raad zo vergaderen? De aankondiging komt uiterlijk zes uur vooraf. -/
+/-- Art. 19a lid 1–4: voldoet de vergadering aan de eisen? De aankondiging komt uiterlijk zes uur vooraf. -/
 @[artikel "19a" 1, artikel "19a" 2, artikel "19a" 3, artikel "19a" 4]
-def ElektronischeVergadering.toegestaan (v : ElektronischeVergadering) : Bool :=
+def ElektronischeVergadering.voldoet (v : ElektronischeVergadering) : Bool :=
   v.fysiekVerhinderd && v.nietUitTeStellen && decide (v.aangekondigd + 6 ≤ v.aanvang) && v.teVolgen &&
     v.onderwerpen.all (· == .ander)
+
+/-- Art. 19a: mag de raad op deze dag zo vergaderen? Alleen als het artikel dan geldt. -/
+@[artikel "19a" 1]
+def ElektronischeVergadering.toegestaan (v : ElektronischeVergadering) (op : Datum) : Bool :=
+  art19a_inwerking.any (·.nr ≤ op.nr) && v.voldoet
+
+/-- **De raad kan nu nog niet elektronisch vergaderen**, ook niet als aan alle eisen van art. 19a is voldaan: het artikel staat in de wet,
+maar geldt nog niet. -/
+theorem art19a_nogNiet (v : ElektronischeVergadering) : v.toegestaan peildatum = false := rfl
 
 /-- Art. 19a lid 3: art. 23 lid 2 en 3 gelden niet, dus een elektronische vergadering kan niet besloten worden. -/
 @[artikel "19a" 3]
@@ -234,10 +250,10 @@ theorem art19a_nietsGeheim (deurenDicht raadBeslist opgeheven : Bool) :
     art23_lid4_geheimhouding (vergaderingBesloten true deurenDicht raadBeslist) opgeheven = false := by
   simp [vergaderingBesloten, art23_lid4_geheimhouding]
 
-/-- Een nieuwe raad kan niet elektronisch beginnen, hoe ernstig de omstandigheden ook zijn. -/
-theorem art19a_nieuweRaad (v : ElektronischeVergadering) (h : .eersteVergadering ∈ v.onderwerpen) : v.toegestaan = false := by
+/-- Een nieuwe raad kan ook onder art. 19a niet elektronisch beginnen, hoe ernstig de omstandigheden ook zijn. -/
+theorem art19a_nieuweRaad (v : ElektronischeVergadering) (h : .eersteVergadering ∈ v.onderwerpen) : v.voldoet = false := by
   have : v.onderwerpen.all (· == .ander) = false := List.all_eq_false.2 ⟨_, h, by decide⟩
-  simp [ElektronischeVergadering.toegestaan, this]
+  simp [ElektronischeVergadering.voldoet, this]
 
 /-! ## Art. 28: niet meestemmen -/
 

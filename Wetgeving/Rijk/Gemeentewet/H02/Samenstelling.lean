@@ -269,6 +269,9 @@ art. 65; hij is dus al in functie voordat hij de eed aflegt. -/
 @[artikel "14" 1, artikel "41a" 1, artikel "65" 1, artikel "81g" 1]
 def Ambt.magUitoefenen (a : Ambt) (eed : Option Eed) : Bool := a == .burgemeester || eed.any (·.geldig)
 
+/-- **Zonder eed kan alleen de burgemeester aan het werk.** Hij is ook de enige die haar niet bij de voorzitter van de raad aflegt: dat is hij zelf. -/
+theorem Ambt.zonderEed (a : Ambt) : a.magUitoefenen none = true ↔ a.eedAfnemer = .commissarisVanDeKoning := by cases a <;> decide
+
 /-! ## Art. 15: verboden handelingen -/
 
 /-- Art. 15 lid 1 onder d: de overeenkomsten waaraan een raadslid niet rechtstreeks of middellijk mag meedoen. -/
