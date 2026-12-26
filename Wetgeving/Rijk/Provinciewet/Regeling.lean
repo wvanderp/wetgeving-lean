@@ -13,10 +13,20 @@ import Wetgeving.Rijk.Provinciewet.H05.Commissies
 import Wetgeving.Rijk.Provinciewet.H05a.Geheimhouding
 import Wetgeving.Rijk.Provinciewet.H06.Vergoedingen
 import Wetgeving.Rijk.Provinciewet.H07.SecretarisGriffier
+import Wetgeving.Rijk.Provinciewet.H08.AlgemeneBepalingen
+import Wetgeving.Rijk.Provinciewet.H08.Indeplaatsstelling
+import Wetgeving.Rijk.Provinciewet.H09.Onderzoek
+import Wetgeving.Rijk.Provinciewet.H09.Staten
+import Wetgeving.Rijk.Provinciewet.H10.GedeputeerdeStaten
+import Wetgeving.Rijk.Provinciewet.H10.Geschillen
+import Wetgeving.Rijk.Provinciewet.H11.Commissaris
+import Wetgeving.Rijk.Provinciewet.H11a.Rekenkameronderzoek
+import Wetgeving.Rijk.Provinciewet.Samenhang.GemeentewetBevoegdheden
 import Wetgeving.Rijk.Provinciewet.Samenhang.GemeentewetOrganen
 import Wetgeving.Rijk.Provinciewet.Samenhang.GemeentewetStaten
 import Wetgeving.Rijk.Provinciewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Provinciewet.Samenhang.Kieswet
+import Wetgeving.Rijk.Provinciewet.Samenhang.Rechtsbescherming
 import Wetgeving.Rijk.Provinciewet.Samenhang.WetOpenOverheid
 
 /-! # Provinciewet -/

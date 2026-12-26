@@ -424,11 +424,11 @@ def art154_lid1_maximum : Strafbedreiging where
   geldboete := .categorie .tweede
 
 /-- Art. 154 lid 1: blijft de strafbedreiging binnen het maximum? Bijkomend is alleen
-openbaarmaking van de rechterlijke uitspraak toegestaan ("geen andere … straf"). Een vast
+openbaarmaking van de rechterlijke uitspraak toegestaan ("geen andere … straf"). Gevangenisstraf is een andere en zwaardere straf dan hechtenis. Een vast
 bedrag (art. 23 lid 6 Sr) mag niet boven de tweede categorie uitkomen. Een maand is dertig dagen (art. 88 Sr). -/
 @[artikel "154" 1]
 def art154_lid1_toegestaan (s : Strafbedreiging) (bijkomend : List BijkomendeStraf := []) : Bool :=
-  (match s.hechtenis with
+  s.gevangenisstraf.isNone && (match s.hechtenis with
     | none => true
     | some d => decide (d.inDagen ≤ WetboekVanStrafrecht.maand 3)) &&
   (match s.geldboete with
@@ -440,6 +440,10 @@ def art154_lid1_toegestaan (s : Strafbedreiging) (bijkomend : List BijkomendeStr
 /-- Het maximum zelf is toegestaan. -/
 theorem art154_lid1_maximumToegestaan : art154_lid1_toegestaan art154_lid1_maximum = true := by
   decide
+
+/-- **Een gemeente kan niet met de gevangenis dreigen**, hoe kort ook: art. 154 noemt alleen hechtenis en geldboete. -/
+theorem art154_lid1_geenGevangenisstraf (s : Strafbedreiging) (g : WetboekVanStrafrecht.Gevangenisstraf) (l : List BijkomendeStraf) :
+    art154_lid1_toegestaan { s with gevangenisstraf := some g } l = false := by simp [art154_lid1_toegestaan]
 
 /-- Hechtenis van vier maanden of een boete van de derde categorie gaat te ver. -/
 example : art154_lid1_toegestaan { hechtenis := some (.maanden 4) } = false ∧

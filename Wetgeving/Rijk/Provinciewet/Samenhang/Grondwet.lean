@@ -1,5 +1,8 @@
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Provinciewet.H04.Commissaris
+import Wetgeving.Rijk.Provinciewet.H08.Indeplaatsstelling
+import Wetgeving.Rijk.Provinciewet.H09.Staten
+import Wetgeving.Rijk.Provinciewet.H11.Commissaris
 import Wetgeving.Rijk.Provinciewet.Samenhang.Kieswet
 
 /-!
@@ -33,6 +36,30 @@ theorem art23_grondwet125 (getekend verzoekers : Nat) (voorzitter staten : Bool)
   refine ⟨?_, by decide, by decide⟩
   simp only [art23_besloten, art23_lid2_deurenDicht, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
   exact ⟨h.2, h.1.imp And.symm id⟩
+
+/-! ## Art. 124, 126 en 127 Grondwet: autonomie, ambtsinstructie en verordeningen -/
+
+/-- **Alleen voor de eigen huishouding is de provincie bevoegd zonder dat een wet iets vordert**, en juist daar kan het Rijk geen aanwijzing geven. Art. 105 en art. 124 Grondwet verdelen hetzelfde. -/
+theorem art105_grondwet124 (b : Gemeentewet.Art108_Bevoegdheid) : (Grondwet.art124_bevoegd (b.grondwettelijk .geen) = true ↔ b = .autonomie) ∧
+    (Grondwet.art124_bevoegd (b.grondwettelijk .geen) = !art105_lid2_aanwijzingMogelijk b true) := by cases b <;> decide
+
+/-- **De ambtsinstructie van de commissaris rust op art. 126 Grondwet**, dat vraagt dat de wet zelf hem ermee belast. Art. 182 doet dat; de inhoud mag dan in een algemene maatregel van bestuur. Andere taken kan alleen de wet toevoegen. -/
+theorem art182_grondwet126 (t : Rijkstaak) (b : Bool) : Grondwet.art126_ambtsinstructie.nageleefd (zelfGeregeld t.mag) = true ∧ Grondwet.art126_ambtsinstructie.nageleefd (some .krachtensWet) = false ∧
+    (Rijkstaak.andere b).mag = b := by
+  refine ⟨?_, by decide, rfl⟩
+  cases h : t.mag <;> rfl
+
+/-- Zonder toekenning wijst art. 143 lid 1 het enige orgaan aan dat volgens art. 127 Grondwet dan verordeningen mag vaststellen: provinciale staten. -/
+theorem art143_grondwet127 (o : Orgaan) : Grondwet.art127_magVaststellen o.grondwettelijk false false = true ↔ o = art143_lid1_vaststeller none := by cases o <;> decide
+
+/-- Kent de wet, of kennen provinciale staten krachtens de wet, de bevoegdheid aan een ander orgaan toe, dan laat art. 127 Grondwet ook dat toe. -/
+theorem art143_grondwet127_toekenning (toegekendAan : Option Orgaan) (bijWet doorStaten : Bool) (h : toegekendAan.isSome = true → (bijWet || doorStaten) = true) :
+    Grondwet.art127_magVaststellen (art143_lid1_vaststeller toegekendAan).grondwettelijk bijWet doorStaten = true := by
+  cases toegekendAan with
+  | none => rfl
+  | some o =>
+    have h := h rfl
+    cases bijWet <;> cases doorStaten <;> simp_all [Grondwet.art127_magVaststellen]
 
 /-! ## Art. 129 Grondwet: het lidmaatschap van provinciale staten -/
 
@@ -72,5 +99,12 @@ theorem art61_grondwet131 (a : Gemeentewet.Ambtshandeling) (dag : Dag) : Grondwe
   · rfl
   · simp [wijzeBepaald, art62_buitenFunctie, Option.filter, zelfGeregeld, Grondwet.Opdracht.nageleefd, Grondwet.art131_wijze, Grondwet.Wetsterm.toegestaan, Grondwet.Wetsterm.delegatie, Grondwet.bijDeWet]
   · rfl
+
+/-! ## Art. 132 Grondwet: toezicht -/
+
+/-- **De minister mag voorzien als de provincie een taak van het Rijk laat liggen, maar haar bestuur niet opzijzetten.** Zo blijft art. 121 binnen de eerste zin van art. 132 lid 5 Grondwet. -/
+theorem art121_grondwet132 (i : Gemeentewet.Indeplaatsstelling) (dag : Dag) (h : art121_magUitvoeren i dag = true) : Grondwet.art132_lid5_voorziening i.verwaarlozing.grondwettelijk = (true, false) := by
+  simp only [art121_magUitvoeren, Bool.and_eq_true] at h
+  simp [Gemeentewet.Taakverwaarlozing.grondwettelijk, h.1.1.1, h.1.1.2, Grondwet.art132_lid5_voorziening]
 
 end Wetgeving.Provinciewet

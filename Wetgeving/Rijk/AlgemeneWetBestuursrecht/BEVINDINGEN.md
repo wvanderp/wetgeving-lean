@@ -28,6 +28,8 @@
 
 - **Bijlage 2, art. 8 lid 2** wijst voor onder meer mijnbouwbesluiten vijf rechtbanken aan "in het ressort waarvan" de indiener woont. In het ressort Arnhem-Leeuwarden zijn dat er twee: Noord-Nederland en Gelderland. Lid 9 verdeelt dat ressort bij rijksbelastingen wel, lid 2 niet. Iemand uit Overijssel heeft bij lid 2 dus twee bevoegde rechtbanken. Bewezen in `bijlage2_art8_lid2_tweeRechtbanken`, naast `bijlage2_art8_lid9_eenRechtbank`. Of dit zo is bedoeld, is niet nagezocht.
 
+- **Bijlage 2, art. 1 en 2 bij de Provinciewet**: tegen een indeplaatsstelling (art. 121 Provinciewet) kunnen alleen "gedeputeerde staten, onderscheidenlijk de commissaris van de Koning" in beroep. Dat besluit kan ook provinciale staten vervangen, maar die worden niet genoemd en hebben dus geen beroep. Bij gemeenten noemt de bijlage de raad wel, en bij art. 271a en 274 Provinciewet provinciale staten ook. Bewezen in `indeplaatsstelling_statenGeenBeroep` van de Provinciewet.
+
 ## Elektronisch verkeer (afdeling 2.3)
 
 - **Art. 2:10 en 2:22** passen niet op elkaar bij een te late kennisgeving. Die moet binnen 48 uur volgen, maar art. 2:22 beschermt de geadresseerde alleen als zij helemaal niet is verzonden of niet is ontvangen. Bewezen in `art2_22_teLateKennisgeving`.
