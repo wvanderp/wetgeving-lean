@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 190 |
-| gewijzigd, regels nakijken | 28 |
+| actueel | 198 |
+| gewijzigd, regels nakijken | 22 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 14 |
 | niet vergeleken | 3 |
@@ -36,9 +36,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - een bijlage is gewijzigd
-- [ ] **BesluitVoertuigen**: 2023-01-01 → [2026-07-04](https://wetten.overheid.nl/BWBR0025554/2026-07-04)
-  - gewijzigd en genoemd in onze toelichting: 12
-  - zonder regel, gewijzigd of vervallen: 2
 - [ ] **Binnenvaartpolitiereglement**: 2017-01-01 → [2026-06-17](https://wetten.overheid.nl/BWBR0003628/2026-06-17)
   - artikelen met een regel, gewijzigd: 1.01, 1.07, 1.08, 1.10, 1.23, 3.08, 3.14, 3.27, 3.28, 3.31, 4.05, 4.06, 4.07, 6.28, 6.32, 7.07, 7.08, 9.03, 10.10
   - gewijzigd en genoemd in onze toelichting: 3.32
@@ -68,18 +65,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - zonder regel, gewijzigd of vervallen: 2
 - [ ] **RegelingDomeinlijstenBoa**: 2024-01-01 → [2026-09-08](https://wetten.overheid.nl/BWBR0041447/2026-09-08)
   - een bijlage is gewijzigd
-- [ ] **RegelingOptischeEnGeluidssignalen2009**: 2021-01-05 → [2026-07-01](https://wetten.overheid.nl/BWBR0025357/2026-07-01)
-  - artikelen met een regel, gewijzigd: 1
-  - zonder regel, gewijzigd of vervallen: 1
-- [ ] **RegelingVervoerOverLandGevaarlijkeStoffen**: 2023-06-07 → [2026-03-15](https://wetten.overheid.nl/BWBR0010054/2026-03-15)
-  - nieuwe artikelen: 5
-  - zonder regel, gewijzigd of vervallen: 1
-  - een bijlage is gewijzigd
-- [ ] **RegelingVoertuigen**: 2024-01-01 → [2026-07-01](https://wetten.overheid.nl/BWBR0025798/2026-07-01)
-  - artikelen met een regel, gewijzigd: 1.1
-  - nieuwe artikelen: 3.6.0, 3.6.3a, 3.9.4, 3.11.3a, 5.3.8, 5.3a.8, 5.9.8, 5.12.46, 5.12.47, 5.13.46, 5.13.47, 5.14.39, 5.14.67a, 5.18.63, 6.11, 1
-  - zonder regel, gewijzigd of vervallen: 116
-  - een bijlage is gewijzigd
 - [ ] **RichtlijnRepresentatieveVorderingen**: oorspronkelijke tekst → [02020L1828-20260802](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02020L1828-20260802)
   - vergelijk de teksten met de hand
 - [ ] **Scheepvaartverkeerswet**: 2021-07-01 → [2026-06-04](https://wetten.overheid.nl/BWBR0004364/2026-06-04)
@@ -97,10 +82,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - vergelijk de teksten met de hand
 - [ ] **WaterschapsverordeningHollandseDelta**: versie 2 → [versie 11](https://lokaleregelgeving.overheid.nl/CVDR706094/11)
   - vergelijk de teksten met de hand
-- [ ] **Wegenverkeerswet1994**: 2024-01-01 → [2026-09-01](https://wetten.overheid.nl/BWBR0006622/2026-09-01)
-  - artikelen met een regel, gewijzigd: 1, 181, 182
-  - nieuwe artikelen: 4aua, 4aub, 4auc, 4aud, 4aue, 4auf, 4aug, 4auh, 4aui
-  - zonder regel, gewijzigd of vervallen: 79
 - [ ] **WetEconomischeDelicten**: 2024-01-01 → [2026-11-10](https://wetten.overheid.nl/BWBR0002063/2026-11-10)
   - artikelen met een regel, gewijzigd: 1, 1a, 8, 23
   - nieuwe artikelen: 18a
@@ -108,8 +89,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 1.1
   - nieuwe artikelen: 8a.53a, 8a.60a, 10.36a
   - zonder regel, gewijzigd of vervallen: 24
-- [ ] **WetVervoerGevaarlijkeStoffen**: 2024-01-01 → [2025-01-01](https://wetten.overheid.nl/BWBR0007606/2025-01-01)
-  - artikelen met een regel, gewijzigd: 1
 
 ## Vervallen
 
