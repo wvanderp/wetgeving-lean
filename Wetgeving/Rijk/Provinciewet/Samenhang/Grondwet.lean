@@ -3,6 +3,9 @@ import Wetgeving.Rijk.Provinciewet.H04.Commissaris
 import Wetgeving.Rijk.Provinciewet.H08.Indeplaatsstelling
 import Wetgeving.Rijk.Provinciewet.H09.Staten
 import Wetgeving.Rijk.Provinciewet.H11.Commissaris
+import Wetgeving.Rijk.Provinciewet.H15.Verordening
+import Wetgeving.Rijk.Provinciewet.H17.Goedkeuring
+import Wetgeving.Rijk.Provinciewet.H18.Vernietiging
 import Wetgeving.Rijk.Provinciewet.Samenhang.Kieswet
 
 /-!
@@ -100,7 +103,22 @@ theorem art61_grondwet131 (a : Gemeentewet.Ambtshandeling) (dag : Dag) : Grondwe
   · simp [wijzeBepaald, art62_buitenFunctie, Option.filter, zelfGeregeld, Grondwet.Opdracht.nageleefd, Grondwet.art131_wijze, Grondwet.Wetsterm.toegestaan, Grondwet.Wetsterm.delegatie, Grondwet.bijDeWet]
   · rfl
 
-/-! ## Art. 132 Grondwet: toezicht -/
+/-! ## Art. 132 Grondwet: toezicht en belastingen -/
+
+/-- Elke goedkeuringseis die art. 253 toelaat, mag ook volgens art. 132 lid 3 Grondwet. Omgekeerd niet: de Grondwet laat ook een eis krachtens de wet toe. -/
+theorem art253_grondwet132 (g : Grondwet.Grondslag) : (art253_grondslagGeldig g = true → Grondwet.art132_lid3_goedkeuringVereist g = true) ∧ (Grondwet.art132_lid3_goedkeuringVereist g = true ∧ art253_grondslagGeldig g = false ↔ g = .krachtensWet) := by
+  cases g <;> decide
+
+/-- **Elke vernietiging die art. 261 toelaat, mag van art. 132 lid 4 Grondwet**: bij koninklijk besluit, en alleen wegens strijd met het recht of het algemeen belang. De minister kan een provinciaal besluit niet zelf vernietigen. -/
+theorem art261_grondwet132 (s : Gemeentewet.Beslissingssoort) (bijKoninklijkBesluit : Bool) (b : Awb.TeVernietigen) (g : Awb.Vernietigingsgrond) (dag : Dag) (h : art261_kanVernietigen s bijKoninklijkBesluit b g dag = true) :
+    Grondwet.vernietigingToegestaan .provincie bijKoninklijkBesluit (Gemeentewet.vernietigingsgrondGrondwet g) = true ∧ art261_kanVernietigen s false b g dag = false := by
+  simp only [art261_kanVernietigen, Bool.and_eq_true] at h
+  refine ⟨?_, by simp [art261_kanVernietigen]⟩
+  cases g <;> simp_all [Grondwet.vernietigingToegestaan, Gemeentewet.vernietigingsgrondGrondwet]
+
+/-- **Welke belastingen een provincie heft, bepaalt de wet zelf** (art. 132 lid 6 Grondwet): alleen die van art. 221. Een belasting die alleen op een lagere regeling rust, kan niet. -/
+theorem art221_grondwet132 (b : ProvincialeBelasting) : Grondwet.art132_lid6_belastingen.nageleefd (zelfGeregeld (art221_lid1_magHeffen (some b) false)) = true ∧ art221_lid1_magHeffen none false = false ∧
+    Grondwet.art132_lid6_belastingen.nageleefd (some .krachtensWet) = false := by cases b <;> decide
 
 /-- **De minister mag voorzien als de provincie een taak van het Rijk laat liggen, maar haar bestuur niet opzijzetten.** Zo blijft art. 121 binnen de eerste zin van art. 132 lid 5 Grondwet. -/
 theorem art121_grondwet132 (i : Gemeentewet.Indeplaatsstelling) (dag : Dag) (h : art121_magUitvoeren i dag = true) : Grondwet.art132_lid5_voorziening i.verwaarlozing.grondwettelijk = (true, false) := by

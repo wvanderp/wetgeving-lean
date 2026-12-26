@@ -31,17 +31,19 @@ In de mengvormen beslist wie de bevoegdheden overdroeg, welk toezicht geldt. Dat
 | [`H10/Verplicht.lean`](H10/Verplicht.lean) | 99–103f | verplichte samenwerking |
 | [`H11a/Caribisch.lean`](H11a/Caribisch.lean) | 124–135 | wat alleen in Caribisch Nederland geldt |
 | [`H12/Slot.lean`](H12/Slot.lean) | 136, 137, 139 | register en slotbepalingen |
-| [`Samenhang/`](Samenhang) | | [Grondwet](Samenhang/Grondwet.lean), [raad en Gemeentewet](Samenhang/Gemeentewet.lean), [rechtsbescherming volgens de Awb](Samenhang/Rechtsbescherming.lean) |
+| [`Samenhang/`](Samenhang) | | [Grondwet](Samenhang/Grondwet.lean), [raad en Gemeentewet](Samenhang/Gemeentewet.lean), [Provinciewet](Samenhang/Provinciewet.lean), [rechtsbescherming volgens de Awb](Samenhang/Rechtsbescherming.lean) |
 | [`Scenarios/RecreatieschapVoornePutten.lean`](Scenarios/RecreatieschapVoornePutten.lean) | | de regeling van Nissewaard en Voorne aan Zee uit 2024, naast de wet gelegd |
 
 ## Koppelingen
 
 - [Gemeentewet](../Gemeentewet/README.md): vergaderen (art. 17–32), geheimhouding (87–89), vergoedingen (96–99), verboden handelingen (15), taakverwaarlozing (124–124h), begroting (186–191) en vernietiging (268–281a). Andersom rekent de
   Gemeentewet met de vormen en hoofdstukken van deze wet, voor de rekenkamer, het onderzoek door raden samen en de belastingambtenaar.
+- [Provinciewet](../Provinciewet/README.md): doet er een provincie mee (hoofdstuk II, IV, VI en VII), dan wordt voor vergaderen, geheimhouding, vergoedingen, begroting en belastingen met die wet gerekend. Wat dat voor een provincie betekent, staat in
+  [`Samenhang/Provinciewet.lean`](Samenhang/Provinciewet.lean).
 - [Awb](../AlgemeneWetBestuursrecht/README.md): mandaat, inspraak, vernietiging en de bevoegde rechter. [Bekendmakingswet](../Bekendmakingswet/README.md): in welk blad. [Wet open overheid](../WetOpenOverheid/README.md): de belangen
   voor geheimhouding. [Kieswet](../Kieswet/README.md): vervallenverklaring. [Grondwet](../Grondwet/README.md): art. 112 en 134–136.
 - [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md) art. 1:16: een ambtenaar van de burgerlijke stand kan bij een samenwerkingsverband met rechtspersoonlijkheid in dienst zijn.
-- Nog niet uitgewerkte bepalingen staan als `vereist` bij de regel; `lake exe wetgeving nodig WetGemeenschappelijkeRegelingen` toont ze. Het zijn vooral de Provinciewet, de Waterschapswet en de twee wetten voor Bonaire, Sint Eustatius en
+- Nog niet uitgewerkte bepalingen staan als `vereist` bij de regel; `lake exe wetgeving nodig WetGemeenschappelijkeRegelingen` toont ze. Het zijn vooral de Waterschapswet en de twee wetten voor Bonaire, Sint Eustatius en
   Saba.
 
 ## Gekozen lezingen
@@ -51,7 +53,7 @@ In de mengvormen beslist wie de bevoegdheden overdroeg, welk toezicht geldt. Dat
 - **Leden van buiten in het dagelijks bestuur (art. 14 lid 3).** Voor de vraag of het dagelijks bestuur de meerderheid van het algemeen bestuur vormt, tellen alleen bestuurders die in beide zitten.
 - **Acht weken voor een zienswijze.** Zij lopen ook in de andere hoofdstukken vanaf de ontvangst.
 - **Afvalstoffenheffing.** Zij telt niet als "recht krachtens een bijzondere wet", omdat art. 30 haar daarnaast noemt.
-- **Provinciewet en Waterschapswet.** Waar hun regels in de plaats komen van de Gemeentewet, zegt `Hoofdstuk.bron` of `Hoofdstuk.begrotingsregels` alleen welke wet geldt; er wordt nog niet mee gerekend.
+- **Waterschapswet.** Waar haar regels in de plaats komen van de Gemeentewet, zegt `Hoofdstuk.bron` of `Hoofdstuk.begrotingsregels` alleen dat zij geldt; de uitkomst is dan `none`.
 
 ## Overgangsrecht
 

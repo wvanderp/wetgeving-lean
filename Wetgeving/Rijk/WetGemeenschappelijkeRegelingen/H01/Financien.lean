@@ -1,5 +1,7 @@
 import Wetgeving.Rijk.Gemeentewet.H12.Informatie
 import Wetgeving.Rijk.Gemeentewet.H13.Begroting
+import Wetgeving.Rijk.Provinciewet.H12.Informatie
+import Wetgeving.Rijk.Provinciewet.H14.Controle
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bevoegdheden
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Toezicht
 
@@ -199,7 +201,6 @@ def Hoofdstuk.begrotingsregels (h : Hoofdstuk) (o : Overdragers) : Option Begrot
   else if h.metProvincie then some ⟨"Provinciewet", "190", "219"⟩
   else some ⟨"Gemeentewet", "186", "213"⟩
 
-vereist Provinciewet art "190" voor Hoofdstuk.begrotingsregels omdat "de begrotingsregels van de provincie"
 vereist Waterschapswet art "98a" voor Hoofdstuk.begrotingsregels omdat "de begrotingsregels van het waterschap"
 
 /-- **Dragen in een regeling met een provincie alleen gemeenten iets over, dan gelden toch de begrotingsregels van de provincie**, hoewel voor het toezicht hoofdstuk I geldt. -/
@@ -210,13 +211,23 @@ theorem begrotingsregels_tabel : let alles : Overdragers := ⟨true, true, true�
     Hoofdstuk.gemeenten.begrotingsregels alleenW = some ⟨"Gemeentewet", "186", "213"⟩ ∧ Hoofdstuk.waterschappen.begrotingsregels alles = some ⟨"Waterschapswet", "98", "109c"⟩ ∧ Hoofdstuk.caribisch.begrotingsregels alles = none ∧
     Hoofdstuk.gemeentenWaterschappen.begrotingsregels ⟨true, false, false⟩ = some ⟨"Gemeentewet", "186", "213"⟩ := by decide
 
-/-- Art. 35 lid 7 met art. 189 lid 2 Gemeentewet: ook een samenwerkingsverband van gemeenten stelt alleen een begroting vast die structureel in evenwicht is, of dat aannemelijk wordt. -/
-@[artikel "35" 7, artikel "68" 7]
-def evenwichtVoldoet (h : Hoofdstuk) (o : Overdragers) (b : Gemeentewet.Begroting) : Bool := (h.begrotingsregels o).any (·.wet != "Gemeentewet") || b.evenwichtVoldoet
+/-- Art. 35 lid 7 met art. 189 lid 2 Gemeentewet, en art. 48 lid 7 en gelijke leden met art. 193 lid 2 Provinciewet: ook een samenwerkingsverband stelt alleen een begroting vast die structureel in evenwicht is, of dat
+aannemelijk wordt. `none`: de Waterschapswet staat nog niet in Lean, en Caribisch Nederland heeft geen zo'n lid. -/
+@[artikel "35" 7, artikel "48" 7, artikel "59" 7, artikel "68" 7, artikel "81" 7, artikel "91" 7]
+def evenwichtVoldoet (h : Hoofdstuk) (o : Overdragers) (b : Gemeentewet.Begroting) : Option Bool :=
+  match (h.begrotingsregels o).map (·.wet) with
+  | some "Gemeentewet" => some b.evenwichtVoldoet
+  | some "Provinciewet" => some (Provinciewet.evenwichtVoldoet b)
+  | _ => none
 
-/-- Een tekort dat nooit goedkomt, kan ook een openbaar lichaam van gemeenten niet begroten. -/
-theorem evenwicht (o : Overdragers) (b : Gemeentewet.Begroting) : evenwichtVoldoet .gemeenten o b = b.evenwichtVoldoet ∧ evenwichtVoldoet .provincies o b = true := by
-  simp [evenwichtVoldoet, Hoofdstuk.begrotingsregels, Hoofdstuk.overheden, Hoofdstuk.metProvincie]
+/-- Een tekort dat nooit goedkomt, kan een openbaar lichaam van gemeenten niet begroten, en een van provincies ook niet. -/
+theorem evenwicht (o : Overdragers) (b : Gemeentewet.Begroting) : evenwichtVoldoet .gemeenten o b = some b.evenwichtVoldoet ∧ evenwichtVoldoet .provincies o b = some (Provinciewet.evenwichtVoldoet b) ∧
+    evenwichtVoldoet .waterschappen o b = none ∧ evenwichtVoldoet .provincies o ⟨2027, ⟨90, 100, true⟩, [⟨90, 100, true⟩]⟩ = some false ∧ evenwichtVoldoet .gemeentenProvincies ⟨true, false, false⟩ b = some (Provinciewet.evenwichtVoldoet b) :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- De eerste en laatste artikelen die art. 48 lid 7 noemt, "190 tot en met 219", zijn die over inrichting en controle in de Provinciewet; art. 190 lid 8 en 219 zelf vallen er dus onder. -/
+theorem begrotingsregels_provincie (o : Overdragers) (r : Gemeentewet.Art186_Regel) (a : Bool) : (Hoofdstuk.provincies.begrotingsregels o).map (fun x => (x.van, x.totEnMet)) = some ("190", "219") ∧ (Provinciewet.art190_grondslag r).nageleefd (some .krachtensWet) = true ∧
+    Provinciewet.art219_magOnderzoeken a = true := by cases r <;> exact ⟨rfl, rfl, rfl⟩
 
 /-! ## Verantwoording van geld van het Rijk (art. 34a, 47a en 58a) -/
 
@@ -242,14 +253,13 @@ theorem rijksgeld_waar (a b : Bool) : Hoofdstuk.europees.filter ((Rijksgeld.mk t
     (Rijksgeld.mk true true).verantwoorden .caribisch = false := by cases a <;> cases b <;> decide
 
 /-- Art. 34a lid 2 onder b en gelijke onderdelen, met art. 186 lid 8 Gemeentewet: volgt het samenwerkingsverband een aanwijzing over informatie niet op, dan kunnen de ministers de betalingen opschorten aan
-"de gemeenten die aan de regeling deelnemen". `van`: is deze gemeente deelnemer? -/
+"de gemeenten die aan de regeling deelnemen". Voor een deelnemende provincie geldt art. 190 lid 8 Provinciewet (art. 47a lid 2). `deelnemer`: doet deze gemeente of provincie mee? -/
 @[artikel "34a" 1, artikel "34a" 2, artikel "47a" 1, artikel "47a" 2, artikel "58a" 1, artikel "58a" 2]
-def betalingOpgeschort (deelnemer aanwijzingOpgevolgd beideMinisters : Bool) (aantalWeken : Nat) : Bool := deelnemer && Gemeentewet.art186_lid8_opschorting aanwijzingOpgevolgd beideMinisters aantalWeken
-
-vereist Provinciewet art "190" lid 8 voor betalingOpgeschort omdat "opschorting bij provincies (art. 47a lid 2)"
+def betalingOpgeschort (deelnemer aanwijzingOpgevolgd beideMinisters : Bool) (aantalWeken : Nat) (isProvincie : Bool := false) : Bool :=
+  deelnemer && if isProvincie then Provinciewet.art190_lid8_opschorting aanwijzingOpgevolgd beideMinisters aantalWeken else Gemeentewet.art186_lid8_opschorting aanwijzingOpgevolgd beideMinisters aantalWeken
 
 /-- **Voor slordige cijfers van een samenwerkingsverband betalen de deelnemers**: hun uitkering uit het gemeentefonds blijft liggen, tot zesentwintig weken. -/
-theorem opschorting_deelnemers : betalingOpgeschort true false true 26 = true ∧ betalingOpgeschort true false true 27 = false ∧ betalingOpgeschort false false true 26 = false ∧ betalingOpgeschort true true true 26 = false ∧
+theorem opschorting_deelnemers : betalingOpgeschort true false true 26 true = true ∧ betalingOpgeschort true false true 27 true = false ∧ betalingOpgeschort false false true 26 true = false ∧ betalingOpgeschort true true true 26 true = false ∧ betalingOpgeschort true false true 26 = true ∧ betalingOpgeschort true false true 27 = false ∧ betalingOpgeschort false false true 26 = false ∧ betalingOpgeschort true true true 26 = false ∧
     betalingOpgeschort true false false 26 = false := by decide
 
 end Wetgeving.WetGemeenschappelijkeRegelingen

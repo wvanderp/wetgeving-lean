@@ -210,6 +210,7 @@ import Wetgeving.Rijk.WetOpDeKansspelbelasting.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
 import Wetgeving.Rijk.WetOpDeLoonbelasting1964.Regeling
+import Wetgeving.Rijk.WetOpDeMotorrijtuigenbelasting1994.Regeling
 import Wetgeving.Rijk.WetOpDeNederlandseIdentiteitskaart.Regeling
 import Wetgeving.Rijk.WetOpDeOmzetbelasting1968.Regeling
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.Regeling

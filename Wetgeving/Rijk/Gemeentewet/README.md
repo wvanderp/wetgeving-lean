@@ -95,6 +95,7 @@ Open normen en feiten zijn invoer: of iets nodig is voor de openbare orde, of ee
 - **Awb**: goedkeuring (10.2.1), vernietiging en schorsing (10.2.2 en 10.2.3), toezicht, bestuursdwang en voorlopige voorziening.
 - **Belastingen**: [Algemene wet inzake rijksbelastingen](../AlgemeneWetInzakeRijksbelastingen/README.md) en [Invorderingswet 1990](../Invorderingswet1990/README.md), met de artikelen die art. 236 en 249 uitzetten.
 - **Politie en orde**: [Wet wapens en munitie](../WetWapensEnMunitie/README.md) (151b), [Politiewet 2012](../Politiewet2012/README.md) en [Wet politiegegevens](../WetPolitiegegevens/README.md) (151c), [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md) (151d), [Wegenverkeerswet 1994](../Wegenverkeerswet1994/README.md) (154, 225, 235), [Besluit bestuurlijke boete overlast](../BesluitBestuurlijkeBoeteOverlast/README.md) (154b).
+- **Provinciewet**: de [Provinciewet](../Provinciewet/README.md) bewijst in haar `Samenhang/` per artikel waar zij gelijk is aan deze wet en waar zij verschilt.
 - **Gemeente**: de [APV](../../Gemeente/Nissewaard/APVNissewaard2020/README.md) en andere regels van Nissewaard steunen op art. 149 en verder; de [machtiging gebiedsontzegging](../../Gemeente/Nissewaard/GebiedsontzeggingNissewaard/README.md) op art. 177.
 - **Rechtspraak**: `H15/Belastingen.lean` dient de [zaak over aanmaningskosten in Renkum](../../../Rechtspraak/GerechtshofArnhemLeeuwarden/AanmaningskostenRenkumHof2025/README.md).
 

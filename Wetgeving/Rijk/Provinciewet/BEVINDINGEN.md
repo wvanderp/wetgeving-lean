@@ -15,6 +15,8 @@ Gevonden bij het uitwerken van de toestand van 1 juli 2026, door elk artikel naa
   dezelfde fout, met art. 86. Lid 5 noemt de commissie "bedoeld in het derde lid", maar zij staat in lid 4.
 - **Evaluatie van een tijdelijke commissie.** Art. 151g lid 11 zondert art. 11a Wet gemeenschappelijke regelingen niet uit; art. 79l en art. 155g Gemeentewet doen dat wel. De regeling voor een onderzoekscommissie zou dan een bepaling over
   evaluatie nodig hebben (`art151g_11aOntbreekt`).
+- **Een lid dat er niet is.** Art. 207 lid 2 onder b verwijst naar "artikel 204, eerste lid", maar art. 204 heeft geen leden (`art207_lidBestaatNiet`). Art. 203 Gemeentewet heeft dezelfde fout.
+- **Overgangsrecht voor de commissaris.** Art. 282 zondert van art. 65 het zesde tot en met achtste lid uit, waar het vijfde tot en met zevende is bedoeld: ook hier zijn de leden een te ver geteld (`art282_nummers`).
 
 ## Bepalingen die niet doen wat zij lijken te doen
 
@@ -43,3 +45,12 @@ Gevonden bij het uitwerken van de toestand van 1 juli 2026, door elk artikel naa
 - **Precariobelasting blijft bij provinciale staten**; een raad kan haar aan het college overlaten (`art152_precario`).
 - **Iemand kan gelijk krijgen of verliezen zonder te zijn gehoord.** In een administratief geschil kan een lid van gedeputeerde staten kort uitspraak doen als het besluit kennelijk niet in stand blijft (art. 172). De Awb vraagt dan een hoorzitting
   (`art172_zonderHoren`).
+- **Kiezen tussen digitaal en papier.** Art. 228 en 232 zetten art. 3a van de Algemene wet inzake rijksbelastingen en art. 7c Invorderingswet 1990 niet uit; art. 236 en 249 Gemeentewet wel. Bij een provinciale belasting heeft de burger die keuze dus,
+  bij een gemeentelijke niet (`art228_naastGemeentewet`, `art232_naastGemeentewet`). De Provinciewet lijkt hier niet te zijn meegewijzigd.
+- **Kwijtschelding voor gedupeerden van de toeslagenaffaire.** Art. 26a Invorderingswet 1990 geldt voor gemeentelijke belastingen, maar art. 232 zet haar voor provinciale uit (`art232_naastGemeentewet`). Of een andere wet dat gat vult, is niet nagegaan.
+- **Bezwaar tegen een aanslag.** De provincie heeft de gewone zes weken, de gemeente tot het einde van het jaar (`uitspraakUiterlijk_verschil`).
+- **Regels die moeten of mogen.** Over de informatie voor derden "worden" voor provincies regels gesteld (art. 190 lid 2) en "kunnen" zij voor gemeenten worden gesteld, terwijl één besluit beide regelt (`art190_naastGemeentewet`).
+- **De Raad van State.** Art. 266 lid 3 Gemeentewet zegt dat zij moet worden gehoord voordat goedkeuring wordt onthouden. Art. 259 lid 3 heeft die zin niet, maar verklaart wel art. 27d van de Wet op de Raad van State van toepassing
+  (`art259_raadVanState`).
+- **De hoogste opcenten bij naheffing.** Wie zonder te betalen wordt betrapt, betaalt de opcenten van de duurste provincie, waar hij ook woont (`houder_aantal`).
+- **De burger hoort het niet.** Draagt de commissaris een besluit voor vernietiging voor, dan ligt de uitvoering stil zonder dat de geadresseerde bericht krijgt (`art266_burger`).

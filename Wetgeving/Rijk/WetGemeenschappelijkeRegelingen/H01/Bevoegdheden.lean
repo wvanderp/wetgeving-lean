@@ -4,6 +4,7 @@ import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
 import Wetgeving.Rijk.Gemeentewet.H15.AndereBelastingen
 import Wetgeving.Rijk.Gemeentewet.H15.Verordening
+import Wetgeving.Rijk.Provinciewet.H15.Heffing
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Toezicht
 
 /-!
@@ -45,8 +46,6 @@ inductive Heffing where
   | andere
   deriving DecidableEq, Repr
 
-vereist Provinciewet art "222c" voor Heffing omdat "precariobelasting van de provincie"
-vereist Provinciewet art "223" voor Heffing omdat "rechten van de provincie"
 vereist Waterschapswet art "115" voor Heffing omdat "rechten van het waterschap"
 vereist WetMilieubeheer art "15.33" voor Heffing omdat "de afvalstoffenheffing"
 vereist WetFinancienOpenbareLichamenBES art "60" voor Heffing omdat "de belasting die een samenwerkingslichaam kan heffen (art. 130)"
@@ -92,6 +91,16 @@ theorem heffing_parkeren : Gemeentewet.Art156_Heffing.parkeerbelasting.overdraag
     ([.onroerendezaak, .ruimte, .leegstand, .baat, .forensen, .toeristen, .parkeren, .honden, .reclame, .precario, .riool, .rechten] : List Gemeentewet.GemeentelijkeBelasting).filter
       (fun b => (Heffing.vanGemeente b).all (·.magNaar .gemeenten)) = [.precario, .riool, .rechten] := by decide
 
+/-- De provinciale belastingen van hoofdstuk XV Provinciewet (art. 222, 222c en 223), als heffing van deze wet. -/
+@[artikel "43" 1, artikel "54" 1, artikel "76" 1, artikel "86" 1]
+def Heffing.vanProvincie : Provinciewet.ProvincialeBelasting → Heffing
+  | .opcenten => .andere
+  | .precario => .precarioProvincie
+  | .rechten => .rechtenProvincie
+
+/-- **Precariobelasting en rechten van de provincie kunnen naar elk openbaar lichaam waaraan een provincie meedoet; de opcenten niet.** Die heft de Belastingdienst (art. 232g Provinciewet). -/
+theorem heffing_provincie (h : Hoofdstuk) (b : Provinciewet.ProvincialeBelasting) : (Heffing.vanProvincie b).magNaar h = (h.metProvincie && !b.doorRijksbelastingdienst) := by cases h <;> cases b <;> decide
+
 /-- Art. 32, 45, 50d, 56, 65, 78, 88 en 132: een belastingverordening regelt voor welke colleges of ambtenaren de bevoegdheden uit deze hoofdstukken gelden, per wet. -/
 @[artikel "32", artikel "45", artikel "50d", artikel "56", artikel "65", artikel "78", artikel "88", artikel "132"]
 def Hoofdstuk.heffingshoofdstukken (h : Hoofdstuk) : List (String × String) :=
@@ -101,7 +110,15 @@ def Hoofdstuk.heffingshoofdstukken (h : Hoofdstuk) : List (String × String) :=
     | .waterschap => ("Waterschapswet", "XVIII")
     | .caribisch => ("Wet financiën openbare lichamen Bonaire, Sint Eustatius en Saba", "IV")
 
-vereist Provinciewet art "227a" voor Hoofdstuk.heffingshoofdstukken omdat "hoofdstuk XV: wie heft en invordert"
+/-- Art. 45, 56, 78 en 88: wie in het openbaar lichaam de functionarissen uit hoofdstuk XV Provinciewet vervangt, wijst de belastingverordening aan. Zonder provincie gelden die functies niet. -/
+@[artikel "45", artikel "56", artikel "78", artikel "88"]
+def Hoofdstuk.provincialeFunctionaris (h : Hoofdstuk) (r : Gemeentewet.Rijksorgaan) : Option Provinciewet.ProvincialeFunctionaris :=
+  if h.heffingshoofdstukken.any (·.1 == "Provinciewet") then some (Provinciewet.provincialeFunctionaris r) else none
+
+/-- **De inspecteur is ook bij een samenwerkingsverband met een provincie de heffingsambtenaar van art. 227a Provinciewet.** Bij alleen gemeenten komt die er niet aan te pas. -/
+theorem provincialeFunctionaris_waar (h : Hoofdstuk) : h.provincialeFunctionaris (.functionaris .inspecteur) = (if h.metProvincie then some (.belastingambtenaar .heffing) else none) ∧
+    Hoofdstuk.gemeenten.provincialeFunctionaris .tweedeKamer = none ∧ Hoofdstuk.provincies.provincialeFunctionaris .tweedeKamer = some (.orgaan .staten) := by cases h <;> decide
+
 vereist Waterschapswet art "123" voor Hoofdstuk.heffingshoofdstukken omdat "hoofdstuk XVIII: wie heft en invordert"
 
 /-- Elke wet met een heffing die naar het lichaam kan, levert ook haar heffingsambtenaren. -/
