@@ -4,8 +4,8 @@ import Basis.Tijd
 /-!
 # Burgerlijk Wetboek Boek 1: curatele en beëindiging van gezag
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 Voor "ontzetting" de laatste toestand van vóór 2015 (`BWBR0002656_2014-11-01_0.xml`).
 
 APV 3:7 lid 1 onder a en b: de exploitant of beheerder "staat onder curatele" of "is ontzet uit

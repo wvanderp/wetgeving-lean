@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Begrippen
 /-!
 # Awb, art. 3:1 lid 2 en 3:4: belangenafweging, ook bij feitelijk handelen
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

@@ -6,8 +6,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Uitspraak
 /-!
 # Awb, afdelingen 8.2.3 en 8.2.4: versnelde en vereenvoudigde behandeling, en verzet
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:52–8:55; art. 8:55a is vervallen.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:52–8:55; art. 8:55a is vervallen.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

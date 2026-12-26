@@ -3,8 +3,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
 /-!
 # Burgerlijk Wetboek Boek 3, titel 9, afdeling 1: pand en hypotheek samen (art. 3:227–3:235)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Pand en hypotheek zijn hetzelfde soort recht op een ander soort goed: `zekerheidsrecht` kiest op grond van art. 3:10. Een art. 3:232 bestaat niet. Pand staat verder in `Pand.lean`, hypotheek in `Hypotheek.lean`.
 -/
@@ -28,10 +28,14 @@ def art3_227_omvat (v : Zaakverband) : Bool := art3_4_bestanddeel v
 
 /-- Art. 3:228: alleen op goederen die overdraagbaar zijn. -/
 @[artikel "3:228"]
-def art3_228_mogelijk (o : Overdraagbaarheid) : Bool := o.overdraagbaar
+def art3_228_mogelijk (o : Overdraagbaarheid) (op : Dag) : Bool := o.overdraagbaar op
 
-/-- **Wie met zijn klant afspreekt dat de vordering niet mag worden overgedragen, kan haar ook niet verpanden.** -/
-theorem art3_228_beding : art3_228_mogelijk (.vordering false true) = false := rfl
+/-- **Wie afspreekt dat zijn vordering niet mag worden overgedragen, kan haar ook niet verpanden**, als het geen handelsvordering is. -/
+theorem art3_228_beding (d op : Dag) : art3_228_mogelijk (.vordering false (some { gemaaktOp := d })) op = false := rfl
+
+/-- **Een ondernemer kan zijn openstaande facturen aan de bank verpanden, wat zijn klanten ook in hun inkoopvoorwaarden zetten** (sinds 1 oktober 2025 ook bij oude voorwaarden, art. 3:83 lid 3). -/
+theorem art3_228_facturen (d op : Dag) (hd : d ≤ op) (ho : Datum.nr ⟨2025, 10, 1⟩ ≤ op) : art3_228_mogelijk (.vordering false (some { gemaaktOp := d, soort := .handel none })) op = true := by
+  rw [art3_228_mogelijk, art3_83_lid3_zonderGevolg false _ op rfl hd ho]; rfl
 
 /-- Art. 3:229: het zekerheidsrecht geeft vanzelf pand op de vergoeding die in de plaats van het goed komt, boven elk ander pandrecht daarop. `anderPand`: wat andere pandhouders op die vergoeding te vorderen hebben. Uitkomst: wat de houder en de anderen van de uitkering krijgen. -/
 @[artikel "3:229" 1, artikel "3:229" 2]

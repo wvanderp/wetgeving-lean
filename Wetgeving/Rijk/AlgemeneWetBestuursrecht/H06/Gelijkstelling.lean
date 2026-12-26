@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Begrippen
 /-!
 # Awb, art. 6:2 en 8:1: waartegen beroep bij de bestuursrechter openstaat
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De uitzonderingen van art. 8:3 tot en met 8:6 staan in `H08/Bevoegdheid.lean`.
 -/

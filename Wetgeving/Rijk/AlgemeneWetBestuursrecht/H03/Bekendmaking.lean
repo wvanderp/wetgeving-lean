@@ -5,7 +5,7 @@ import Wetgeving.Rijk.Bekendmakingswet.H01.Bekendmaking
 /-!
 # Awb afdeling 3.6: bekendmaking en inwerkingtreding van besluiten
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 3:40–3:42.
+Bron: BWBR0005537, toestand 2026-12-17. Art. 3:40–3:42.
 -/
 
 namespace Wetgeving.Awb

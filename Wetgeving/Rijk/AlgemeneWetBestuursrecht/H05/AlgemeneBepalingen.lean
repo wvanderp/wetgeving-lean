@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Herstelsancties
 /-!
 # Awb, titel 5.1 (art. 5:1–5:10a): algemene bepalingen over bestuurlijke sancties
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Art. 5:1 lid 1 en 2 en de sanctiesoorten van art. 5:2 lid 1 staan in `Herstelsancties.lean`.
 -/

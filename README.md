@@ -20,8 +20,8 @@ helemaal uitgewerkt, net als de Wet op de economische delicten, die van ruim hon
 straf op overtreding staat. Van de Algemene wet bestuursrecht,
 de Grondwet, de Gemeentewet, het Wetboek van Strafrecht, het Wetboek van Strafvordering, de Wet op de rechterlijke
 organisatie, de Wet op de rechterlijke indeling en Boek 1 en 3 van het Burgerlijk Wetboek (personen- en familierecht en
-het algemene vermogensrecht) en de Wet op de inlichtingen- en veiligheidsdiensten 2017 heeft elk artikel met een norm een regel. Ook van de Wet basisregistratie personen en de Zondagswet staat bijna alles in
-Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ander artikel ze nodig had.
+het algemene vermogensrecht) en de Wet op de inlichtingen- en veiligheidsdiensten 2017 heeft elk artikel met een norm een regel. Ook van de Wet basisregistratie personen, de Wet open overheid en de Zondagswet
+staat bijna alles in Lean. De andere regelingen, ruim honderd, staan er alleen in voor zover een ander artikel ze nodig had.
 Van sommige wetten is dat één artikel. `lake exe wetgeving dekking` geeft per
 regeling het aantal artikelen, `lake exe wetgeving volgende` wat nog ontbreekt.
 
@@ -60,6 +60,7 @@ volgt de beslissing uit de wet en uit wat de rechter heeft vastgesteld? Zo niet,
 De eerste zaak gaat over [consulaire bijstand aan een ziek kind in Gaza](Rechtspraak/GerechtshofDenHaag/ConsulaireBijstandGazaHof2026/README.md).
 Een kleinere zaak, waarin de motivering de beslissing wel draagt, gaat over [€ 8 aan aanmaningskosten](Rechtspraak/GerechtshofArnhemLeeuwarden/AanmaningskostenRenkumHof2025/README.md).
 Twee uitspraken die elkaar tegenspreken, gaan over [de afschaffing van de dwangsom in asielzaken](Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md).
+Een winnares die haar prijs opeist uit een loterij zonder vergunning, staat in [de zaak Bella d'Or](Rechtspraak/RechtbankRoermond/LoterijprijsBellaDorRb2002/README.md).
 
 ## Welke wet is nodig voor welke wet?
 

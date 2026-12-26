@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Awb, afdeling 10.2.1: goedkeuring
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 10:25–10:32. Een art. 10:24 bestaat niet.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 10:25–10:32. Een art. 10:24 bestaat niet.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

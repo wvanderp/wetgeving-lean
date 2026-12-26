@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H07.Horen
 /-!
 # Awb, hoofdstuk 7: heroverweging, motivering, bekendmaking en adviescommissie
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 7:11–7:14a.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 7:11–7:14a.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -154,9 +154,11 @@ def Art7_13_Procedure.voldoet (p : Art7_13_Procedure) : Bool :=
 
 /-! ## Uitgesloten bepalingen (art. 7:14, 7:14a, 7:27 en 7:27a) -/
 
-/-- Bepalingen van hoofdstuk 3 en 4 die art. 7:14 en 7:27 noemen. -/
+/-- Bepalingen van hoofdstuk 2, 3 en 4 die art. 7:14 en 7:27 noemen. -/
 @[artikel "7:14", artikel "7:27"]
 inductive Art7_14_Bepaling where
+  /-- Art. 2:24: een later begin van de behandeltermijn na interne doorgeleiding. -/
+  | art2_24
   /-- Art. 3:6 lid 2: beslissen als een advies uitblijft. -/
   | art3_6_lid2
   | afdeling3_4
@@ -182,7 +184,7 @@ inductive Art7_14_Bepaling where
 /-- Art. 7:14 en 7:27: geldt deze bepaling voor de beslissing op bezwaar of administratief beroep? -/
 @[artikel "7:14", artikel "7:27"]
 def art7_14_geldt : Art7_14_Bepaling → Bool
-  | .art3_6_lid2 | .afdeling3_4 | .art3_41_tot_3_45 | .overigAfdeling3_7 | .overigTitel4_1 => false
+  | .art2_24 | .art3_6_lid2 | .afdeling3_4 | .art3_41_tot_3_45 | .overigAfdeling3_7 | .overigTitel4_1 => false
   | .art3_49 | .art4_14_lid1 | .art4_15_lid1b_2bc_3_4 | .paragraaf4_1_3_2 | .andere => true
 
 /-- Art. 7:14a en 7:27a: maakt een ander dan de aanvrager bezwaar of beroep, dan kan ook de aanvrager een dwangsom

@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H07.Bezwaar
 /-!
 # Awb, hoofdstuk 7: de hoorzitting in bezwaar en administratief beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 7:4–7:9 en 7:16–7:23.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 7:4–7:9 en 7:16–7:23.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De regels voor bezwaar (afdeling 7.2) en administratief beroep (afdeling 7.3) zijn hier vrijwel gelijk. Gedeelde regels
 staan er één keer, met beide artikelnummers. Waar zij verschillen, staat dat erbij.

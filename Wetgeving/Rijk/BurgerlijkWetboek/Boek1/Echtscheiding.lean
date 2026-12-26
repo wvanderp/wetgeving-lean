@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Gemeenschap
 /-!
 # Burgerlijk Wetboek Boek 1, titel 9 en 10: echtscheiding en scheiding van tafel en bed (art. 1:149–1:183)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 De duur van partneralimentatie (art. 1:157) is die van na 1 januari 2020. De AOW-leeftijd komt als datum binnen: art. 7a van de Algemene Ouderdomswet staat nog niet in Lean.
 -/

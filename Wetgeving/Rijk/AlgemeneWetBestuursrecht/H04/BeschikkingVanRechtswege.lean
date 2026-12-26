@@ -4,8 +4,8 @@ import Basis.Tijd
 /-!
 # Algemene wet bestuursrecht
 
-Bron: BWBR0005537, versie 1 januari 2024, geldend op 9 februari 2024.
-https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240101/
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De termijnberekeningen gebruiken dagnummers. Waar de Algemene termijnenwet een einddag
 kan verschuiven, kan de aanroeper een kalendercorrectie meegeven.
@@ -62,7 +62,7 @@ def art4_20c_tijdigBekendgemaakt (b : BeschikkingVanRechtswege) (dag : Dag)
 ingebrekestelling door de aanvrager. `bekendgemaakt` geeft de dag van een
 bekendmaking overeenkomstig 4:20c lid 2, indien die heeft plaatsgevonden.
 De uitzonderingen wegens onredelijk late ingebrekestelling en ontbreken van
-belanghebbendheid volgen uit art. 4:17 lid 6 onder a en b. -/
+belanghebbendheid volgen uit art. 4:17 lid 5 onder a en b. -/
 @[artikel "4:20d"]
 def art4_20d_eersteDwangsomdag (b : BeschikkingVanRechtswege) (ingebrekestelling : Dag)
     (bekendgemaakt : Option Dag) (onredelijkLaat belanghebbende : Bool)

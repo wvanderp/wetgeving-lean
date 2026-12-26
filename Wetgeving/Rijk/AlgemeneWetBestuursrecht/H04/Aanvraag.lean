@@ -4,8 +4,8 @@ import Basis.Tijd
 /-!
 # Algemene wet bestuursrecht
 
-Bron: BWBR0005537, versie 1 januari 2024, geldend op 9 februari 2024.
-https://puc.overheid.nl/mp-bundels/doc/PUC_33354_10/20240101/
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De termijnberekeningen gebruiken dagnummers. Waar de Algemene termijnenwet een einddag
 kan verschuiven, kan de aanroeper een kalendercorrectie meegeven.
@@ -25,7 +25,8 @@ inductive Art4_5_Grond where
 
 /-- Awb 4:5 leden 1–4: het dossier bevat een toepasselijke grond, de gelegenheid tot
 aanvulling en de dag van aanvulling of van ongebruikt verstrijken van de hersteltermijn.
-Dit predicaat geeft de bevoegdheid tot buitenbehandelingstelling binnen de termijn weer. -/
+Dit predicaat geeft de bevoegdheid tot buitenbehandelingstelling binnen de termijn weer. Lid 5, zonder gelegenheid tot
+herstel, staat in `H02/ElektronischVerkeer.lean`. -/
 @[artikel "4:5"]
 def art4_5_buitenbehandelingMogelijk (grondGeldt : Art4_5_Grond → Prop)
     (herstelGelegenheid : Prop) (eindeHerstel bekendgemaakt : Dag)
@@ -90,16 +91,31 @@ def art4_2_voldaan (a : Art4_2_Aanvraag) (l : List Art4_2_Gegeven) : Bool := a.v
 theorem art4_3_lid2_nietWeigeren (g : Art4_2_Gegeven) (h : g.verplichtOverTeLeggen = true) :
     g.magWeigeren = false := by simp [Art4_2_Gegeven.magWeigeren, h]
 
-/-- Art. 4:3a: van een elektronische aanvraag bevestigt het bestuursorgaan de ontvangst. Voor een aanvraag op papier
-geldt dat niet. -/
-@[artikel "4:3a"]
-def art4_3a_voldaan (elektronisch bevestigd : Bool) : Bool := !elektronisch || bevestigd
-
-/-- Art. 4:4: het bevoegde bestuursorgaan kan een formulier vaststellen als een wettelijk voorschrift dat niet al
+/-- Art. 4:4 lid 1: het bevoegde bestuursorgaan kan een formulier vaststellen als een wettelijk voorschrift dat niet al
 regelt. -/
-@[artikel "4:4"]
+@[artikel "4:4" 1]
 def art4_4_magFormulierVaststellen (bevoegdOpAanvraag wettelijkVoorzien : Bool) : Bool :=
   bevoegdOpAanvraag && !wettelijkVoorzien
+
+/-- Een vraag op een aanvraagformulier (art. 4:4 lid 2). -/
+@[artikel "4:4" 2]
+structure Formuliervraag where
+  /-- Het gevraagde gegeven is noodzakelijk voor de beschikking. -/
+  noodzakelijk : Bool
+  /-- Het formulier vermeldt dat antwoorden niet verplicht is. -/
+  alsVrijwilligVermeld : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 4:4 lid 2: het formulier vraagt niet meer dan nodig, of zegt erbij dat antwoorden niet hoeft. -/
+@[artikel "4:4" 2]
+def art4_4_lid2_inOrde (vragen : List Formuliervraag) : Bool := vragen.all fun v => v.noodzakelijk || v.alsVrijwilligVermeld
+
+/-- Eén overbodige vraag zonder die vermelding maakt het hele formulier onjuist. -/
+theorem art4_4_lid2_overbodigeVraag (l : List Formuliervraag) (h : (⟨false, false⟩ : Formuliervraag) ∈ l) :
+    art4_4_lid2_inOrde l = false := by
+  unfold art4_4_lid2_inOrde
+  rw [List.all_eq_false]
+  exact ⟨_, h, by simp⟩
 
 /-! ## Art. 4:6: de herhaalde aanvraag -/
 

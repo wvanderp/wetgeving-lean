@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H07.BeslissingOpBezwaar
 /-!
 # Awb, afdeling 7.3 (art. 7:16–7:28): administratief beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Horen (art. 7:16–7:23) staat in `Horen.lean`, de uitgesloten bepalingen (art. 7:27 en 7:27a) in
 `BeslissingOpBezwaar.lean`.

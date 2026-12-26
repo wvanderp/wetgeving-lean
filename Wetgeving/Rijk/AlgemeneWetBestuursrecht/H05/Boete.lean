@@ -7,8 +7,8 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Procesverbaal
 /-!
 # Awb, titel 5.4 (art. 5:40–5:54): bestuurlijke boete
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Bedragen zijn hele euro's.
 -/

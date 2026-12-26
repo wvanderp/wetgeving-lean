@@ -5,8 +5,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 /-!
 # Burgerlijk Wetboek Boek 3, titel 9, afdeling 2 en 3: pandrecht (art. 3:236–3:259)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Er zijn vier vormen: vuistpand en openbaar pand (art. 3:236), stil pand op zaken en papier (art. 3:237) en stil pand op vorderingen (art. 3:239). `Pandvestiging.geldig` toetst de vorm bij het goed. Daarna volgen de bescherming, de inning, de verkoop en de verdeling van de opbrengst.
 -/
@@ -104,6 +104,10 @@ vereist Erfgoedwet art "6.15" voor art3_238_lid4_nietTegenwerpbaar omdat "art. 3
 @[artikel "3:239" 4]
 def art3_239_lid4_beschermd (bijMededeling : Option Wetenschap) (oorzaak : OorzaakOnbevoegdheid) : Bool := bijMededeling.any (·.teGoederTrouw) && oorzaak == .gebrekInVroegereTitelOfLevering
 
+/-- Art. 3:239 lid 3 en 5: is het stille pand meegedeeld aan de schuldenaar? Bij een handelsvordering alleen als dat op schrift is gebeurd. -/
+@[artikel "3:239" 3, artikel "3:239" 5]
+def art3_239_meegedeeld (s : Vorderingssoort) (gedaan schriftelijk : Bool) : Bool := gedaan && s.mededelingTelt schriftelijk
+
 /-! ## Rechten en plichten (art. 3:241–3:247) -/
 
 /-- Art. 3:241: op verzoek verklaart de pandhouder schriftelijk waarvoor en, als dat kan, voor hoeveel het pand dient. -/
@@ -160,6 +164,11 @@ def Inner.magInnen (i : Inner) (meegedeeld : Bool) : Bool := match i with
 
 /-- **Er is altijd precies één partij aan wie de schuldenaar moet betalen**: vóór de mededeling de pandgever, erna de hoogste pandhouder. -/
 theorem art3_246_een (m : Bool) : (Inner.pandhouder 0).magInnen m = !(Inner.pandgever false).magInnen m := by cases m <;> rfl
+
+/-- **Belt de bank de klant alleen op, dan mag zij de verpande factuur nog niet innen en de ondernemer nog wel.** -/
+theorem art3_239_lid5_mondeling (s : Vorderingssoort) (h : s.lid3Geldt = true) (rang : Nat) :
+    (Inner.pandhouder rang).magInnen (art3_239_meegedeeld s true false) = false ∧ (Inner.pandgever false).magInnen (art3_239_meegedeeld s true false) = true := by
+  simp [Inner.magInnen, art3_239_meegedeeld, Vorderingssoort.mededelingTelt, h]
 
 /-- Art. 3:246 lid 5: op het geïnde geld komen de pandrechten te rusten als de pandhouder int, of de pandgever met machtiging van de kantonrechter. Niet als de pandgever int met toestemming van de pandhouder, of voordat het pand was meegedeeld. -/
 @[artikel "3:246" 5]

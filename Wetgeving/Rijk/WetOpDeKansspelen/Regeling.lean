@@ -1,6 +1,14 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetOpDeKansspelen.Samenhang.EconomischeDelicten
+import Wetgeving.Rijk.WetOpDeKansspelen.Scenarios.MinderjarigeWintDeStaatsloterij
+import Wetgeving.Rijk.WetOpDeKansspelen.Scenarios.WintDeStaatsloterij
+import Wetgeving.Rijk.WetOpDeKansspelen.Scenarios.WintIllegaleLoterij
+import Wetgeving.Rijk.WetOpDeKansspelen.Titel1.Deelnemen
 import Wetgeving.Rijk.WetOpDeKansspelen.Titel1.Kansspel
+import Wetgeving.Rijk.WetOpDeKansspelen.Titel2.Staatsloterij
 import Wetgeving.Rijk.WetOpDeKansspelen.Titel5a.Speelautomaten
+import Wetgeving.Rijk.WetOpDeKansspelen.Titel6.Sancties
+import Wetgeving.Rijk.WetOpDeKansspelen.Titel7.Speelschuld
 
 /-! # Wet op de kansspelen -/
 

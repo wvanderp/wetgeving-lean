@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Bijlagen.Vermelding
 /-!
 # Awb, bijlage 1: Regeling rechtstreeks beroep
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Tegen deze besluiten kan geen bezwaar worden gemaakt (art. 7:1 lid 1 onder g). De teksten zijn letterlijk overgenomen
 uit het BWB-bestand, met fouten en al; zie `BEVINDINGEN.md`.
@@ -19,8 +19,7 @@ def bijlage1 : List Bijlagevermelding := [
                      hoofdstuk XVII van de Gemeentewet" },
   { regeling := "Bekendmakingswet"
     omschrijving := "artikel 21, indien overeenkomstige toepassing is gegeven aan artikel 121 van de Provinciewet" },
-  { regeling := "Elektriciteitswet 1998", omschrijving := "artikel 51" },
-  { regeling := "Gaswet", omschrijving := "artikel 19" },
+  { regeling := "Energiewet", omschrijving := "de artikelen 5.4 en 5.5" },
   { regeling := "Gemeentewet"
     onderdelen := [
       "a. de artikelen 85, tweede lid, 124, 124a, 151d, derde lid, 155d en 268, eerste lid",
@@ -95,8 +94,15 @@ def bijlage1 : List Bijlagevermelding := [
       "c. een kennisgeving als bedoeld in artikel 62a, eerste lid, of 62b",
       "d. een inreisverbod als bedoeld in artikel 66a, eerste of tweede lid, dat door middel van een \
        zelfstandige beschikking is uitgevaardigd",
-      "e. de opheffing of tijdelijke opheffing van een inreisverbod",
-      "f. de afdelingen 3 en 5 van hoofdstuk 7"] },
+      "e. een ongewenstverklaring als bedoeld in artikel 67, eerste lid, waartoe is besloten door middel van \
+       een zelfstandige beschikking jegens een vreemdeling voor wie ook een terugkeerbesluit geldt of wiens \
+       aanvraag als bedoeld in artikel 28 niet is ingewilligd dan wel wiens vergunning als bedoeld in \
+       artikel 28 is ingetrokken of niet is verlengd",
+      "f. de opheffing of tijdelijke opheffing van een inreisverbod of van een ongewenstverklaring van een \
+       vreemdeling jegens wie ook een terugkeerbesluit geldt of wiens aanvraag als bedoeld in artikel 28 \
+       niet is ingewilligd dan wel wiens vergunning als bedoeld in artikel 28 is ingetrokken of niet is \
+       verlengd",
+      "g. de afdelingen 3 en 5 van hoofdstuk 7"] },
   { regeling := "Waterschapswet", omschrijving := "de artikelen 31, derde lid, 33, vierde lid, en 41, vijfde lid" },
   { regeling := "Wet administratiefrechtelijke handhaving verkeersvoorschriften", omschrijving := "artikel 32" },
   { regeling := "Wet gemeenschappelijke regelingen"
@@ -109,6 +115,7 @@ def bijlage1 : List Bijlagevermelding := [
   { regeling := "Wet luchtvaart"
     omschrijving := "de artikelen 8.25ea, vierde lid, 8.25f, tweede, vierde en vijfde lid, 8.40f, vierde lid, \
                      en 8.40g, tweede, vierde en vijfde lid" },
+  { regeling := "Wet marktordening gezondheidszorg", omschrijving := "artikel 49e, zevende lid" },
   { regeling := "Wet milieubeheer"
     onderdelen := [
       "a. artikel 16.31, tweede lid",
@@ -120,7 +127,7 @@ def bijlage1 : List Bijlagevermelding := [
     onderdelen := [
       "a. de afdelingen 3A.1.3, 3A.1.4, 3A.1.5, 3A.2.3 en 3A.2.4",
       "b. de artikelen 5:77, eerste lid, en 5:81, derde lid",
-      "c. een besluit terzake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
+      "c. een besluit ter zake van het ingevolge artikel 5:76, tweede lid, of 5:80b, vijfde lid, bepaalde, met \
        uitzondering van een besluit tot het opleggen van een bestuurlijke boete als bedoeld in artikel 1:80",
       "d. de artikelen 6:1 en 6:2"] },
   { regeling := "Wet politiegegevens", omschrijving := "artikelen 25 en 28" },

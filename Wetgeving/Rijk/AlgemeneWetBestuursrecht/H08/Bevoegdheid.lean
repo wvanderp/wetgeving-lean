@@ -6,9 +6,9 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Arrondissementen
 /-!
 # Awb, afdeling 8.1.1 en art. 8:105: waartegen beroep openstaat en welke bestuursrechter bevoegd is
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:2–8:9 en 8:105, art. 5:20 lid 4,
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:2–8:9 en 8:105, art. 5:20 lid 4,
 art. 5:32 lid 3 en bijlage 2, art. 8. Art. 8:1 staat in `H06/Gelijkstelling.lean`.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -45,8 +45,10 @@ def art8_2_beroepMogelijk (belanghebbende : Prop) (a : Aangevochten) (g : Option
 /-- De inhoud van een besluit dat door zijn aard niet voor beroep vatbaar kan zijn (art. 8:3 en 8:4). -/
 @[artikel "8:3", artikel "8:4"]
 inductive Beroepsuitsluiting where
-  /-- Art. 8:3 lid 1 onder a: een algemeen verbindend voorschrift of een beleidsregel. -/
-  | regel
+  /-- Art. 8:3 lid 1 onder a: een algemeen verbindend voorschrift. -/
+  | voorschrift
+  /-- Art. 8:3 lid 1 onder a: een beleidsregel. -/
+  | beleidsregel
   /-- Art. 8:3 lid 1 onder b: intrekking of inwerkingtreding daarvan. -/
   | intrekkingOfInwerkingtredingRegel
   /-- Art. 8:3 lid 1 onder c: de goedkeuring van een besluit van a of b. -/
@@ -111,18 +113,40 @@ structure BeroepenBesluit where
 def BeroepenBesluit.inHoofdstuk2 (b : BeroepenBesluit) : Bool :=
   [bijlage2_art2, bijlage2_art3, bijlage2_art4, bijlage2_art5].any (b.grondslag.staatIn ·)
 
-/-- Art. 8:3–8:5: tegen dit besluit staat beroep open. -/
+/-- Noemt hoofdstuk 2 van bijlage 2 dit besluit ook voor het geval dat het een algemeen verbindend voorschrift is? -/
+def BeroepenBesluit.voorschriftInHoofdstuk2 (b : BeroepenBesluit) : Bool :=
+  [bijlage2_art2, bijlage2_art3, bijlage2_art4, bijlage2_art5].any
+    (·.any fun v => v.ookVoorschriften && v.omvat b.grondslag)
+
+/-- Art. 8:3–8:5: tegen dit besluit staat beroep open. Art. 8:3 maakt zelf geen uitzondering voor bijlage 2. Zegt een
+vermelding daar uitdrukkelijk dat zij ook voor algemeen verbindende voorschriften geldt, dan gaat die hier voor; anders
+zouden die woorden niets betekenen. -/
 @[artikel "8:3", artikel "8:4", artikel "8:5" 1, artikel "8:5" 2]
 def BeroepenBesluit.vatbaar (b : BeroepenBesluit) : Bool :=
-  b.uitsluitingen.all (fun u => !u.geenBeroep || (u.wijktVoorBijlage && b.inHoofdstuk2)) &&
+  b.uitsluitingen.all (fun u => !u.geenBeroep || (u.wijktVoorBijlage && b.inHoofdstuk2) ||
+      (u == .voorschrift && b.voorschriftInHoofdstuk2)) &&
     !b.grondslag.staatIn bijlage2_art1 && !b.administratiefBeroepOpenOfVerzuimd
 
-/-- Tegen een verordening of beleidsregel staat nooit beroep open, wat de bijlage ook zegt. -/
-theorem art8_3_regel (b : BeroepenBesluit) (h : Beroepsuitsluiting.regel ∈ b.uitsluitingen) : b.vatbaar = false := by
-  have : b.uitsluitingen.all (fun u => !u.geenBeroep || (u.wijktVoorBijlage && b.inHoofdstuk2)) = false := by
+/-- Tegen een beleidsregel staat nooit beroep open, wat de bijlage ook zegt. Tegen een verordening alleen als een vermelding
+in hoofdstuk 2 haar uitdrukkelijk insluit. -/
+theorem art8_3_regel (b : BeroepenBesluit)
+    (h : .beleidsregel ∈ b.uitsluitingen ∨ (.voorschrift ∈ b.uitsluitingen ∧ b.voorschriftInHoofdstuk2 = false)) :
+    b.vatbaar = false := by
+  have : b.uitsluitingen.all (fun u => !u.geenBeroep || (u.wijktVoorBijlage && b.inHoofdstuk2) ||
+      (u == .voorschrift && b.voorschriftInHoofdstuk2)) = false := by
     rw [List.all_eq_false]
-    exact ⟨_, h, by simp [Beroepsuitsluiting.geenBeroep, Beroepsuitsluiting.wijktVoorBijlage]⟩
+    rcases h with h | ⟨h, hv⟩
+    · exact ⟨_, h, by simp [Beroepsuitsluiting.geenBeroep, Beroepsuitsluiting.wijktVoorBijlage]⟩
+    · exact ⟨_, h, by simp [Beroepsuitsluiting.geenBeroep, Beroepsuitsluiting.wijktVoorBijlage, hv]⟩
   simp [BeroepenBesluit.vatbaar, this]
+
+/-- **Tegen een luchthavenverkeer- of luchthavenindelingbesluit staat beroep open bij de Afdeling bestuursrechtspraak.** Art. 8.4 en
+8.15 van de Wet luchtvaart staan nu in bijlage 2, art. 2, "ook voor zover het besluit kan worden aangemerkt als algemeen
+verbindend voorschrift". In de toestand van 1 januari 2024 stond art. 8.15 lid 1 nog bij de besluiten zonder beroep. -/
+theorem luchthavenbesluit_beroep :
+    let g : Besluitgrondslag := ⟨"Wet luchtvaart", (·.ookVoorschriften)⟩
+    ({ uitsluitingen := [.voorschrift], grondslag := g } : BeroepenBesluit).vatbaar = true ∧
+      g.staatIn bijlage2_art2 = true := by decide +kernel
 
 /-! ## De bevoegde bestuursrechter in eerste aanleg (art. 8:6) -/
 

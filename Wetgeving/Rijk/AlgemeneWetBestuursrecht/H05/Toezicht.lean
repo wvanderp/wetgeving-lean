@@ -5,7 +5,7 @@ import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.H01.Legitimatiebewijs
 /-!
 # Awb titel 5.2: toezicht op de naleving
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 5:11–5:20.
+Bron: BWBR0005537, toestand 2026-12-17. Art. 5:11–5:20.
 -/
 
 namespace Wetgeving.Awb

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Zorgvuldigheid
 /-!
 # Awb, afdeling 3.3 (art. 3:5–3:9a): advisering
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Hoe een advies in de motivering doorwerkt, staat in art. 3:49 en 3:50 (afdeling 3.7) en hoort hier niet bij.
 -/

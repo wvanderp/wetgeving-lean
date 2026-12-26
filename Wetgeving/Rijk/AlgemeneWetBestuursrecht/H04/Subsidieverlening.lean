@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Awb, afdeling 4.2.3 en 4.2.4 (art. 4:29–4:41): subsidieverlening en verplichtingen van de ontvanger
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De verlening gaat aan de vaststelling vooraf en bindt het bestuursorgaan al; zie `Subsidievaststelling.lean` voor het
 vervolg.

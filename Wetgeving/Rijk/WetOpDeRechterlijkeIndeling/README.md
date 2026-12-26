@@ -25,3 +25,6 @@ De uitkomst is vergeleken met de indeling van het CBS voor 2024 (Gebieden in Ned
 De [Awb](../AlgemeneWetBestuursrecht/README.md) bepaalt hiermee de bevoegde rechtbank (`art8_7_vanGemeenten`) en gebruikt de volgorde van art. 1 (art. 8:8) en de ressorten
 (bijlage 2, art. 8). Ook de [Wet op de rechterlijke organisatie](../WetOpDeRechterlijkeOrganisatie/README.md) en het
 [Wetboek van Strafvordering](../WetboekVanStrafvordering/README.md) rekenen ermee.
+
+Een zaak die op de dag van een herindeling zelf begint, valt wel onder art. 18, maar niet onder art. 75 van de
+[Wet algemene regels herindeling](../WetAlgemeneRegelsHerindeling/README.md); zie [`Samenhang/Herindeling.lean`](Samenhang/Herindeling.lean).

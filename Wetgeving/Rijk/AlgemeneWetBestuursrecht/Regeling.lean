@@ -76,6 +76,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Mandaat
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Vernietiging
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H11.Slotbepalingen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Grondwet
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Rechtsvordering
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.WetOpenOverheid
 
 /-! # Algemene wet bestuursrecht -/
 
@@ -85,7 +87,7 @@ def regeling : Regelingsgegevens where
   naam := "Algemene wet bestuursrecht"
   soort := .wet
   id := some "BWBR0005537"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0005537/2024-02-09"
+  toestand := some "2026-12-17"
+  bron := some "https://wetten.overheid.nl/BWBR0005537/2026-12-17"
 
 end Wetgeving.AlgemeneWetBestuursrecht

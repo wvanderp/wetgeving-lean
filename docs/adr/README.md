@@ -26,7 +26,7 @@ vinden, dan staat dat erbij. "De beheerder" is de eigenaar van deze repo; "agent
 | 0014 | [Alle wetten in de versie van 9 februari 2024](0014-vaste-peildatum-2024.md) | vervangen door [0023](0023-het-recht-dat-nu-geldt.md) |
 | 0015 | [Een uitspraak toetst het recht en maakt het niet](0015-rechtspraak-toetst-het-recht.md) | geldt |
 | 0016 | [Een uitspraak wordt getoetst aan het recht van haar eigen datum](0016-uitspraak-naar-recht-van-haar-datum.md) | geldt |
-| 0017 | [Al het werk komt op `main`](0017-alles-naar-main.md) | geldt |
+| 0017 | [Al het werk komt op `main` en gaat naar GitHub](0017-alles-naar-main.md) | geldt |
 | 0018 | [Een artikel is pas af als het met andere regels meedoet](0018-samenhang-bewijzen.md) | geldt |
 | 0019 | [De gemeten kwaliteit mag niet achteruitgaan](0019-kwaliteit-gaat-niet-achteruit.md) | geldt |
 | 0020 | [Vier soorten beurten, om de beurt](0020-vier-soorten-beurten.md) | geldt |

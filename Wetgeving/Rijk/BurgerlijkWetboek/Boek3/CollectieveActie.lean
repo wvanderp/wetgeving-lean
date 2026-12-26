@@ -1,13 +1,15 @@
 import Basis.Kalender
 import Basis.Verwijzing
+import Wetgeving.Europa.VerordeningOnlineTussenhandel.H01.Rechtsvordering
 
 /-!
 # Burgerlijk Wetboek Boek 3, titel 11: de collectieve actie (art. 3:305a–3:305e)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
-`Eiserorganisatie.ontvankelijk` geeft de eisen van art. 3:305a met het lichtere regime van lid 6. Deze tekst geldt sinds 25 juni 2023, toen Richtlijn (EU) 2020/1828 is omgezet.
+`Eiserorganisatie.ontvankelijk` geeft de eisen van art. 3:305a met het lichtere regime van lid 6. De eisen gelden in deze vorm sinds 25 juni 2023, toen Richtlijn (EU) 2020/1828 is omgezet;
+art. 119a van de Overgangswet laat oudere vorderingen onder het oude recht.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -42,7 +44,7 @@ inductive Paginaonderdeel where
 structure Waarborgen where
   /-- Voldoende representatief, gelet op achterban en omvang van de vorderingen. -/
   representatief : Bool := true
-  /-- a: een toezichthoudend orgaan, of een bestuur met niet-uitvoerende bestuurders (art. 2:44a of 2:291a). -/
+  /-- a: een toezichthoudend orgaan. De uitzondering voor een bestuur met niet-uitvoerende bestuurders is op 1 juli 2025 geschrapt, omdat art. 2:44a en 2:291a niet in werking zijn. Of zulke bestuurders toch als toezicht tellen, is invoer. -/
   toezicht : Bool := true
   /-- b -/
   inspraak : Bool := true
@@ -133,20 +135,46 @@ def art3_305a_overlegGenoeg (verzoekOntvangen dagvaarding : Dag) (rechterVindtGe
 def art3_305a_openbaarmaking (gevorderd : Bool) : Bool := gevorderd
 
 /-- Wie een collectieve vordering kan instellen (art. 3:305a–3:305c). -/
-@[artikel "3:305a" 1, artikel "3:305b" 1, artikel "3:305b" 2, artikel "3:305c" 1, artikel "3:305c" 2]
+@[artikel "3:305a" 1, artikel "3:305b" 1, artikel "3:305b" 2, artikel "3:305c" 1, artikel "3:305c" 2, artikel "3:305ca"]
 inductive CollectieveEiser where
   | organisatie (e : Eiserorganisatie)
   /-- Art. 3:305b: een publiekrechtelijke rechtspersoon (art. 2:1) waaraan de belangen zijn toevertrouwd. Alleen de overlegeis geldt. -/
   | overheid (belangToevertrouwd overlegGeprobeerd : Bool)
   /-- Art. 3:305c: een buitenlandse organisatie op de Europese lijst. Van art. 3:305a gelden lid 2 c, d (7° en 8°), e en f, en lid 3 b en c. -/
   | buitenlands (opLijst belangBehartigd : Bool) (w : Waarborgen) (rechtssfeer : Rechtssfeer) (overlegGeprobeerd : Bool)
+  /-- Art. 3:305ca: wie voor zakelijke gebruikers van platforms optreedt (art. 14 van Verordening (EU) 2019/1150). Van art. 3:305a gelden lid 2 c, d (7° en 8°) en e, en lid 3 b en c. -/
+  | platformhandel (eiser : VerordeningOnlineTussenhandel.Eiser) (eis : VerordeningOnlineTussenhandel.Eis) (w : Waarborgen) (rechtssfeer : Rechtssfeer) (overlegGeprobeerd : Bool)
   deriving DecidableEq, Repr
 
-@[artikel "3:305a" 1, artikel "3:305b" 1, artikel "3:305b" 2, artikel "3:305c" 1, artikel "3:305c" 2]
+@[artikel "3:305a" 1, artikel "3:305b" 1, artikel "3:305b" 2, artikel "3:305c" 1, artikel "3:305c" 2, artikel "3:305ca"]
 def CollectieveEiser.ontvankelijk : CollectieveEiser → Bool
   | .organisatie e => e.ontvankelijk
   | .overheid toevertrouwd overleg => toevertrouwd && overleg
   | .buitenlands lijst belang w sfeer overleg => lijst && belang && w.middelen && heeft w [.standVanZaken, .berekeningBijdrage] && w.ervaring && !w.financierVerdacht && sfeer.nauw && overleg
+  | .platformhandel eiser eis w sfeer overleg => VerordeningOnlineTussenhandel.vorderingArt14 eiser eis && w.middelen && heeft w [.standVanZaken, .berekeningBijdrage] && w.ervaring && sfeer.nauw && overleg
+
+/-- **Een winkeliersclub kan een platform laten stoppen, maar geen schade voor haar leden eisen**: art. 3:305ca geldt alleen voor de vordering van art. 14 van de verordening. Voor geld moet zij aan heel art. 3:305a voldoen. -/
+theorem art3_305ca_geenSchade (e : VerordeningOnlineTussenhandel.Eiser) (w : Waarborgen) (r : Rechtssfeer) (o : Bool) : (CollectieveEiser.platformhandel e .schadevergoeding w r o).ontvankelijk = false := by
+  simp [CollectieveEiser.ontvankelijk, VerordeningOnlineTussenhandel.art14_geenSchade]
+
+/-- **Art. 3:305ca neemt de financierseis van lid 2 onder f niet over, maar een platform kan de club toch niet via het geld sturen**: dat verbiedt art. 14 lid 3 onder d van de verordening al. -/
+theorem art3_305ca_financier (a b c d : Bool) (eis : VerordeningOnlineTussenhandel.Eis) (w : Waarborgen) (r : Rechtssfeer) (o : Bool) :
+    (CollectieveEiser.platformhandel (.organisatie a b c true d) eis w r o).ontvankelijk = false := by
+  simp [CollectieveEiser.ontvankelijk, VerordeningOnlineTussenhandel.art14_lid3_financier]
+
+/-- **Ook een platformzaak vraagt geld, ervaring, overleg, een band met Nederland en een pagina met de stand van zaken.** Dat zijn de eisen die art. 3:305ca uit art. 3:305a overneemt. -/
+theorem art3_305ca_eisen (e : VerordeningOnlineTussenhandel.Eiser) (eis : VerordeningOnlineTussenhandel.Eis) (w : Waarborgen) (r : Rechtssfeer) (o : Bool)
+    (h : (CollectieveEiser.platformhandel e eis w r o).ontvankelijk = true) :
+    w.middelen = true ∧ w.ervaring = true ∧ o = true ∧ r.nauw = true ∧ w.pagina.contains .standVanZaken = true ∧ (w.bijdrageGevraagd = true → w.pagina.contains .berekeningBijdrage = true) := by
+  simp [CollectieveEiser.ontvankelijk, heeft] at h
+  simp_all
+  intro hb
+  simp_all
+
+/-- **Zonder ledenraad of raad van toezicht kan een club wel een platform aanpakken, maar geen gewone massaclaim beginnen.** -/
+theorem art3_305ca_licht : let w : Waarborgen := { representatief := false, toezicht := false, inspraak := false }
+    (CollectieveEiser.platformhandel (.organisatie true true false false true) .beeindigenOfVerbieden w { gebeurtenisHier := true } true).ontvankelijk = true ∧
+      (CollectieveEiser.organisatie { waarborgen := w }).ontvankelijk = false := by decide
 
 /-- **Een gemeente hoeft niet representatief te zijn en mag ook geld eisen**: art. 3:305b neemt lid 2 en 6 van art. 3:305a niet over. -/
 theorem art3_305b_licht : (CollectieveEiser.overheid true true).ontvankelijk = true := rfl
@@ -196,6 +224,10 @@ def Aanwijzingsaanvraag.aangewezen (a : Aanwijzingsaanvraag) : Bool :=
   let o := a.organisatie
   o.volledigRechtsbevoegd && o.waarborgen.toezicht && o.waarborgen.inspraak && !o.winstoogmerk && o.verslagEnJaarrekening && a.consumentenbelang && decide (12 ≤ a.maandenActief) && a.financieringBekend && !a.inFinancieleProblemen &&
     heeft o.waarborgen [.statuten, .bestuursstructuur, .verantwoordingToezicht, .bestuursverslag, .bezoldiging, .doelstellingEnWerkwijze, .standVanZaken, .berekeningBijdrage, .aansluitenEnBeeindigen]
+
+/-- **De minister kan een organisatie aanwijzen om in het buitenland te procederen die hier zelf niet ontvankelijk is**: naar ervaring, middelen en representativiteit kijkt hij niet. Elf maanden bestaan is wel te kort. -/
+theorem art3_305e_lichter : let o : Eiserorganisatie := { waarborgen := { ervaring := false, middelen := false, representatief := false } }
+    Aanwijzingsaanvraag.aangewezen ⟨o, true, 12, true, false⟩ = true ∧ o.ontvankelijk = false ∧ Aanwijzingsaanvraag.aangewezen ⟨o, true, 11, true, false⟩ = false := by decide
 
 /-- Art. 3:305e lid 1: de aanwijzing eindigt vanzelf na vijf jaar. -/
 @[artikel "3:305e" 1]

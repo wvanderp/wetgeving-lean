@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb, afdeling 2.1 (art. 2:1–2:6): verkeer tussen burgers en bestuursorganen
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -57,7 +57,7 @@ theorem art2_1_advocaat (h : Hulppersoon) (ha : h.advocaat = true) (g v o : Bool
     art2_1_kanOptreden h g v o = art2_1_lid3_machtigingInOrde h v o := by
   simp [art2_1_kanOptreden, art2_2_magWeigeren, ha]
 
-/-- Wat het bestuursorgaan met een ingekomen geschrift moet doen (art. 2:3). `O` zijn de bestuursorganen. -/
+/-- Wat het bestuursorgaan met een ingekomen bericht moet doen (art. 2:3). `O` zijn de bestuursorganen. -/
 @[artikel "2:3"]
 inductive Art2_3_Afhandeling (O : Type) where
   | behandelen
@@ -65,19 +65,28 @@ inductive Art2_3_Afhandeling (O : Type) where
   | doorzenden (naar : O)
   /-- Lid 2: zo spoedig mogelijk, aan de afzender. -/
   | terugzenden
+  /-- Lid 3: een elektronisch bericht waaruit niet blijkt aan wie het moet worden gezonden. -/
+  | geenPlicht
   deriving DecidableEq, Repr
 
 /-- Art. 2:3: `kennelijkBevoegd` is het andere bestuursorgaan dat kennelijk bevoegd is, als dat er is. Lid 1 gaat voor:
-terugzenden komt pas in beeld als niet wordt doorgezonden. -/
-@[artikel "2:3" 1, artikel "2:3" 2]
-def art2_3_afhandeling {O : Type} (kennelijkBevoegd : Option O) (voorHemBestemd : Bool) : Art2_3_Afhandeling O :=
+terugzenden komt pas in beeld als niet wordt doorgezonden. `elektronischZonderAdres` is lid 3: het bericht is elektronisch
+ontvangen en zonder nadere bewerking blijkt niet aan wie het moet worden door- of teruggezonden. -/
+@[artikel "2:3" 1, artikel "2:3" 2, artikel "2:3" 3]
+def art2_3_afhandeling {O : Type} (kennelijkBevoegd : Option O) (voorHemBestemd : Bool)
+    (elektronischZonderAdres : Bool := false) : Art2_3_Afhandeling O :=
   match kennelijkBevoegd with
-  | some o => .doorzenden o
-  | none => if voorHemBestemd then .behandelen else .terugzenden
+  | some o => if elektronischZonderAdres then .geenPlicht else .doorzenden o
+  | none => if voorHemBestemd then .behandelen else if elektronischZonderAdres then .geenPlicht else .terugzenden
 
-/-- Is kennelijk een ander orgaan bevoegd, dan mag het geschrift nooit alleen worden teruggestuurd. -/
+/-- Is kennelijk een ander orgaan bevoegd, dan mag een bericht op papier nooit alleen worden teruggestuurd. -/
 theorem art2_3_nietTerugBijBevoegdOrgaan {O : Type} (o : O) (b : Bool) :
     art2_3_afhandeling (some o) b = .doorzenden o := rfl
+
+/-- Lid 3 neemt alleen de plicht tot doorzenden of terugzenden weg. Wat voor het orgaan zelf is bestemd, moet het ook bij
+elektronische ontvangst behandelen. -/
+theorem art2_3_lid3_alleenDoorzendplicht {O : Type} (b : Bool) :
+    art2_3_afhandeling (none : Option O) true b = .behandelen := rfl
 
 /-- Iemand die tot het bestuursorgaan behoort of daarvoor werkt (art. 2:4 lid 2). -/
 @[artikel "2:4" 2]

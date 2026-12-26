@@ -4,10 +4,10 @@ import Wetgeving.Rijk.AlgemeneWetOpHetBinnentreden.H01.Binnentreden
 /-!
 # Awb titels 5.1 en 5.3: overtreding, last onder bestuursdwang en last onder dwangsom
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 5:1, 5:2, 5:21, 5:24, 5:25, 5:27, 5:28,
+Bron: BWBR0005537, toestand 2026-12-17. Art. 5:1, 5:2, 5:21, 5:24, 5:25, 5:27, 5:28,
 5:30–5:32b. De overige leden en artikelen staan in `AlgemeneBepalingen.lean`, `Bestuursdwang.lean` en
 `LastOnderDwangsom.lean`.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

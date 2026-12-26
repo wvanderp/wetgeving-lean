@@ -90,8 +90,9 @@ theorem proceskosten : [eiseresI, eiseresII, eiserI, eiserII].map Zaak.kosten = 
 /-- Het dictum verklaart de beroepen gegrond, maar vernietigt niets. Volgens art. 8:72 lid 1 Awb hoort bij gegrond een
 vernietiging; Haarlem spreekt die wel uit. Voor de opdracht en de dwangsom maakt het niet uit: die steunen op art. 8:55d. -/
 @[overweging "15"]
-theorem dictum_zonderVernietiging :
-    ({ uitspraak := .gegrond, vernietigd := false, dwangsom := true } : Dictum).mogelijk = false ∧
-    ({ uitspraak := .gegrond, vernietigd := true, dwangsom := true } : Dictum).mogelijk = true := by decide
+theorem dictum_zonderVernietiging (z : Zaak) :
+    ({ uitspraak := .gegrond, vernietigd := false, dwangsom := some (.perTijdseenheid z.perDag (some z.maximum)) } : Dictum).mogelijk = false ∧
+    ({ uitspraak := .gegrond, vernietigd := true, dwangsom := some (.perTijdseenheid z.perDag (some z.maximum)) } : Dictum).mogelijk = true :=
+  ⟨rfl, rfl⟩
 
 end Rechtspraak.DwangsomAsielAmsterdamRb2026

@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.Termijnen
 /-!
 # Awb, titel 9.2: klachtbehandeling door een ombudsman
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 9:17–9:36a.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 9:17–9:36a.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -326,15 +326,30 @@ vereist WetOpenOverheid art "5.1" voor Ombudsrapport omdat "lid 1: wat niet open
 def Ombudsrapport.inOrde (r : Ombudsrapport) : Bool :=
   r.bevindingenEnOordeel && r.uitzonderingenWooInAcht && (r.behoorlijk || r.vereisteVermeld) && r.gezonden
 
-/-- Art. 9:36 lid 5: wat de ombudsman heeft maar niet in het rapport opnam, is niet openbaar. -/
-@[artikel "9:36" 5]
-def art9_36_lid5_openbaar (inRapport : Bool) : Bool := inRapport
+/-- Hoe een onderzoek van de ombudsman begon (art. 9:36a). -/
+@[artikel "9:36a" 1, artikel "9:36a" 2]
+inductive Ombudsonderzoek where
+  /-- Art. 9:18: op verzoek. -/
+  | opVerzoek
+  /-- Art. 9:26: uit eigen beweging. -/
+  | eigenBeweging
+  deriving DecidableEq, Repr
 
-/-- Art. 9:36a: een Woo-verzoek aan de ombudsman om informatie die een bestuursorgaan voor het onderzoek gaf, gaat door
+/-- Art. 9:36a lid 1: wat de ombudsman over een onderzoek heeft maar niet in het rapport opnam, is niet openbaar. Dat geldt voor
+beide soorten onderzoek. -/
+@[artikel "9:36a" 1]
+def art9_36a_lid1_openbaar (_o : Ombudsonderzoek) (inRapport : Bool) : Bool := inRapport
+
+/-- Art. 9:36a lid 2: een Woo-verzoek aan de ombudsman om informatie die een bestuursorgaan voor het onderzoek gaf, gaat door
 naar dat bestuursorgaan. -/
-@[artikel "9:36a"]
-def art9_36a_doorzenden (doorBestuursorgaanVerstrektVoorOnderzoek : Bool) : Bool :=
+@[artikel "9:36a" 2]
+def art9_36a_doorzenden (_o : Ombudsonderzoek) (doorBestuursorgaanVerstrektVoorOnderzoek : Bool) : Bool :=
   doorBestuursorgaanVerstrektVoorOnderzoek
+
+/-- **Wie stukken uit een onderzoek zoekt, moet bij het bestuursorgaan zijn.** De ombudsman geeft ze niet zelf vrij, maar zendt het
+verzoek door, ook als hij het onderzoek uit eigen beweging begon. -/
+theorem art9_36a_viaBestuursorgaan (o : Ombudsonderzoek) :
+    art9_36a_lid1_openbaar o false = false ∧ art9_36a_doorzenden o true = true := ⟨rfl, rfl⟩
 
 vereist WetOpenOverheid art "4.1" voor art9_36a_doorzenden omdat "het verzoek om openbaarmaking"
 

@@ -3,8 +3,8 @@ import Basis.Verwijzing
 /-!
 # Awb, titel 4.3 (art. 4:81–4:84): beleidsregels
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Wat een beleidsregel is, staat in art. 1:3 lid 4 (`H01/Begrippen.lean`). Art. 4:82 staat bij de motivering
 (`H03/Motivering.lean`).

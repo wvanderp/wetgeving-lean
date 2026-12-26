@@ -5,10 +5,10 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Griffierecht
 /-!
 # Awb, titels 8.5 en 8.6: hoger beroep en herziening
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:104, 8:106–8:108, 8:110–8:112, 8:113 lid 2,
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:104, 8:106–8:108, 8:110–8:112, 8:113 lid 2,
 8:115–8:119. Art. 8:105 staat in `Bevoegdheid.lean`, art. 8:109 en 8:114 in `Griffierecht.lean`, art. 8:113 lid 1 in
 `Uitspraak.lean`. De nummers 8:96–8:103 bestaan niet.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 /-!
 # Burgerlijk Wetboek Boek 3, titel 4, afdeling 3: verkrijging en verlies door verjaring (art. 3:99–3:106)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Er zijn twee wegen: na drie of tien jaar bezit te goeder trouw (art. 3:99), of als de vordering van de rechthebbende na twintig jaar is verjaard, ook te kwader trouw (art. 3:105). De tweede leunt op `Vordering.beeindigingBezit` in `Verjaring.lean`. Steeds geeft de definitie de laatste dag van de termijn; de
 verkrijging volgt als die dag voorbij is.

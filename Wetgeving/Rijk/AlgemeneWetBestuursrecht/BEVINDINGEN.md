@@ -20,9 +20,25 @@
 
 ## Bevoegdheden en termijnen die niet op elkaar aansluiten
 
+- **Art. 8:33 lid 3 en 8:37 lid 1**: een getuige die niet komt, kan door de openbare macht worden gehaald (art. 172 Rv), maar alleen na een oproeping bij exploot. De griffier roept op bij aangetekende brief, tenzij de rechter anders bepaalt. De civiele tussenstap, na de brief opnieuw oproepen bij exploot (art. 171 Rv), staat niet in de lijst van art. 8:33 lid 3. De rechter moet er dus zelf aan denken een exploot te bepalen. Bewezen in `art8_33_ophalen`.
+
+- **Art. 8:72 lid 6** neemt van art. 611a Rv alleen lid 4 over. Het verbod van lid 1 op een dwangsom bij een veroordeling tot betaling van geld geldt naar de letter dus niet tegen een bestuursorgaan. Bewezen in `art8_72_ruimerDanCiviel`. Hoe de rechtspraak hiermee omgaat, is niet nagezocht.
+
 - **Art. 4:49 lid 3 en 4:57 lid 4** geven allebei vijf jaar, maar vanaf een andere dag: intrekken telt vanaf de bekendmaking van de subsidievaststelling, terugvorderen vanaf de vaststelling zelf. Ligt daar tijd tussen, dan zijn er aan het eind dagen waarop intrekken nog kan en terugvorderen niet meer. `art4_57_lid4_eerderDanIntrekking` rekent een voorbeeld uit. Of dit zo is bedoeld, is niet nagezocht.
 
 - **Bijlage 2, art. 8 lid 2** wijst voor onder meer mijnbouwbesluiten vijf rechtbanken aan "in het ressort waarvan" de indiener woont. In het ressort Arnhem-Leeuwarden zijn dat er twee: Noord-Nederland en Gelderland. Lid 9 verdeelt dat ressort bij rijksbelastingen wel, lid 2 niet. Iemand uit Overijssel heeft bij lid 2 dus twee bevoegde rechtbanken. Bewezen in `bijlage2_art8_lid2_tweeRechtbanken`, naast `bijlage2_art8_lid9_eenRechtbank`. Of dit zo is bedoeld, is niet nagezocht.
+
+## Elektronisch verkeer (afdeling 2.3)
+
+- **Art. 2:10 en 2:22** passen niet op elkaar bij een te late kennisgeving. Die moet binnen 48 uur volgen, maar art. 2:22 beschermt de geadresseerde alleen als zij helemaal niet is verzonden of niet is ontvangen. Bewezen in `art2_22_teLateKennisgeving`.
+
+- **Art. 2:16 lid 2** laat een bestuursorgaan zwijgen op een bericht langs een weg die nergens voor is aangewezen, zonder uitzondering voor een bezwaarschrift. Lid 1 onder b maakt die uitzondering wel. Zonder reactie werkt ook art. 2:23 niet: de extra tijd daar loopt tot "de reactie" van art. 2:16 lid 1. Bewezen in `art2_16_bezwaarschrift`. Of dit zo is bedoeld, is niet nagezocht.
+
+- **Art. 8:16 lid 5** laat een gewraakte rechter zich van verdere behandeling onthouden. Art. 8:19 zegt dat niet van een rechter die zich wil verschonen. Bewezen in `wisselverzoek_verschil`.
+
+- **Art. 8:36f** noemt videoconferentie niet. De uitdrukkelijke grondslag voor regels daarover stond in art. 8:40a lid 3 en is met dat artikel vervallen. Zie `DigitaleRegelgeving.alleenVideoconferentieNiet`.
+
+- **Art. 8:3** kent geen uitzondering voor voorschriften die bijlage 2 uitdrukkelijk noemt, zoals bij de Wet luchtvaart en de Energiewet. Art. 8:4 lid 2 heeft voor zijn eigen gevallen wel zo'n voorbehoud. Hier gaat de bijlage voor.
 
 ## Termijn of geval dat niet is geregeld
 
@@ -44,9 +60,7 @@
 
 - **Art. 3:26 lid 2** gaat over de terinzagelegging van de genomen besluiten, voor zover "wettelijk voorgeschreven op grond van afdeling 3.4". Afdeling 3.4 regelt alleen de terinzagelegging van het ontwerp (art. 3:11 en 3:14). Die van het besluit staat in art. 3:44, in afdeling 3.6. Art. 3:25 lid 1 onder a noemt art. 3:44 wel. Hier is de zinsnede gelezen als: als afdeling 3.4 is toegepast.
 
-- **Bijlage 2, art. 8 lid 5** noemt "de rechtbank te Haarlem". Een rechtbank met die naam bestond op 9 februari 2024 niet; het moet de rechtbank Noord-Holland zijn, zoals in lid 4.
-
-- **Art. 5:12 lid 3, 5:19 lid 5 en 11:2** noemen Onze Minister van Veiligheid en Justitie. Die heette op 9 februari 2024 Minister van Justitie en Veiligheid.
+- **Bijlage 2, art. 8 lid 5** noemt "de rechtbank te Haarlem". Een rechtbank met die naam bestaat niet meer; het moet de rechtbank Noord-Holland zijn, zoals in lid 4.
 
 ## Woord dat niet past
 
@@ -64,9 +78,8 @@
 - **Art. 5:34 lid 1**: "gehele of gedeeltelijk onmogelijkheid"; het moet "gedeeltelijke" zijn.
 - **Art. 8:33 lid 3** eindigt zonder punt.
 - **Art. 9:8 lid 1 onder e**: "onderworpen is geweest of,"; de komma hoort vóór "of".
-- **Art. 9:36 lid 5**: "die niet opgenomen in het rapport"; er ontbreekt "is".
 - **Bijlage 1 en 2**, Bekendmakingswet: "indien overeenkomstige toepassing is gegeven artikel 121"; er ontbreekt "aan".
 - **Bijlage 2, art. 2**, Kieswet: "X 4a, derde lidX 5"; er ontbreekt een komma met spatie.
 - **Bijlage 2, art. 2**, Mijnbouwwet: "krachtens 39, eerste lid"; er ontbreekt "artikel".
-- **Bijlage 2, art. 2**, Waterschapswet: onderdeel d komt twee keer voor.
+- **Bijlage 2, art. 4**, Energiewet: "artikel 8.3, eerste lid, van de Algemene wet bestuursrecht"; het moet 8:3 zijn.
 - **Bijlage 2, art. 7 en 11**: "Wet privatisering APB"; dat is ABP, zoals in art. 10. Art. 11 heeft ook "de artikelen de artikelen 21".

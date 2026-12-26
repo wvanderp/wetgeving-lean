@@ -9,6 +9,7 @@ import Wetgeving.Europa.VerordeningCE.Regeling
 import Wetgeving.Europa.VerordeningEIDAS.Regeling
 import Wetgeving.Europa.VerordeningEOM.Regeling
 import Wetgeving.Europa.VerordeningMedischeHulpmiddelen.Regeling
+import Wetgeving.Europa.VerordeningOnlineTussenhandel.Regeling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2016.Regeling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Regeling
 import Wetgeving.Gemeente.Nissewaard.AanpakWoonoverlastNissewaard.Regeling
@@ -55,6 +56,7 @@ import Wetgeving.Rijk.Ambtenarenwet2017.Regeling
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.Regeling
 import Wetgeving.Rijk.Archiefwet1995.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.Regeling
+import Wetgeving.Rijk.BeschikkingStaatsloterij.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
 import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
@@ -104,6 +106,7 @@ import Wetgeving.Rijk.Natuurschoonwet1928.Regeling
 import Wetgeving.Rijk.Omgevingsbesluit.Regeling
 import Wetgeving.Rijk.Omgevingswet.Regeling
 import Wetgeving.Rijk.Opiumwet.Regeling
+import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Regeling
 import Wetgeving.Rijk.Participatiewet.Regeling
 import Wetgeving.Rijk.Paspoortwet.Regeling
 import Wetgeving.Rijk.Pensioenwet.Regeling
@@ -150,6 +153,7 @@ import Wetgeving.Rijk.WetBeedigingMinistersKamerleden.Regeling
 import Wetgeving.Rijk.WetBeschermingBedrijfsgeheimen.Regeling
 import Wetgeving.Rijk.WetBibob.Regeling
 import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.Regeling
+import Wetgeving.Rijk.WetDigitaleOverheid.Regeling
 import Wetgeving.Rijk.WetDonorgegevensKunstmatigeBevruchting.Regeling
 import Wetgeving.Rijk.WetEconomischeDelicten.Regeling
 import Wetgeving.Rijk.WetErkenningTenuitvoerleggingSancties.Regeling
@@ -160,7 +164,9 @@ import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Regeling
 import Wetgeving.Rijk.WetGewetensbezwarenMilitaireDienst.Regeling
 import Wetgeving.Rijk.WetGriffierechtenBurgerlijkeZaken.Regeling
 import Wetgeving.Rijk.WetHandhavingConsumentenbescherming.Regeling
+import Wetgeving.Rijk.WetHerindelingHilversumWijdemeren.Regeling
 import Wetgeving.Rijk.WetIncompatibiliteiten.Regeling
+import Wetgeving.Rijk.WetInkomstenbelasting2001.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.Regeling
 import Wetgeving.Rijk.WetLidmaatschapKoninklijkHuis.Regeling
@@ -173,6 +179,7 @@ import Wetgeving.Rijk.WetMinisterieleVerantwoordelijkheid.Regeling
 import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
 import Wetgeving.Rijk.WetOpDeEuropeseOndernemingsraden.Regeling
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
+import Wetgeving.Rijk.WetOpDeKansspelbelasting.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
 import Wetgeving.Rijk.WetOpDeLijkbezorging.Regeling
 import Wetgeving.Rijk.WetOpDeLoonbelasting1964.Regeling

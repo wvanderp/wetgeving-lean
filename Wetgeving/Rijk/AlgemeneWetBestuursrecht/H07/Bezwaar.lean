@@ -4,8 +4,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Bijlagen.RechtstreeksBeroep
 /-!
 # Awb, hoofdstuk 7: bezwaar vóór beroep, horen, beslistermijn en kosten
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 7:1–7:3, 7:10 en 7:15.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 7:1–7:3, 7:10 en 7:15.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De hoorzitting staat in `Horen.lean`, de beslissing op bezwaar en de adviescommissie in `BeslissingOpBezwaar.lean`.
 -/

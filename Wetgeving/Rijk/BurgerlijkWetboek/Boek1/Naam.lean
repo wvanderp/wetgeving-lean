@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigheid
 /-!
 # Burgerlijk Wetboek Boek 1, titel 2: het recht op de naam (art. 1:4–1:8)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 De naam van de partner gebruiken (art. 1:9) staat in `Boek1/Naamgebruik.lean`. De naamskeuze is die van na 1 januari 2024: ouders
 kunnen ook beide namen geven.
@@ -53,7 +53,7 @@ def combinatie (a b k : Geslachtsnaam) : Bool :=
 /-- Hoe de familierechtelijke betrekking met de ouders ontstaat. -/
 @[artikel "1:5" 1, artikel "1:5" 2, artikel "1:5" 3, artikel "1:5" 4, artikel "1:5" 6]
 inductive Naamgeval where
-  /-- Lid 1: alleen een moeder, of door adoptie alleen een vader. -/
+  /-- Lid 1: alleen een moeder. -/
   | eenOuder
   /-- Lid 2: erkenning of gerechtelijke vaststelling van het vaderschap. -/
   | erkenningOfVaststelling
@@ -61,7 +61,9 @@ inductive Naamgeval where
   | adoptieGehuwdManVrouw
   /-- Lid 3, tweede zin: adoptie door ongehuwden of door gehuwden van hetzelfde geslacht. -/
   | adoptieOverig
-  /-- Lid 3, derde zin: adoptie door de partner van een ouder. -/
+  /-- Lid 3, derde zin: adoptie door één persoon. -/
+  | adoptieAlleen
+  /-- Lid 3, vierde zin: adoptie door de partner van een ouder. -/
   | partneradoptie
   /-- Lid 4 en 5 onder a: geboorte met twee ouders. -/
   | geboorteTweeOuders
@@ -73,7 +75,7 @@ inductive Naamgeval where
 
 /-- Is het adoptie? Dan mag ook de eigen naam van het kind in de keuze. -/
 def Naamgeval.adoptie : Naamgeval → Bool
-  | .adoptieGehuwdManVrouw | .adoptieOverig | .partneradoptie => true
+  | .adoptieGehuwdManVrouw | .adoptieOverig | .adoptieAlleen | .partneradoptie => true
   | _ => false
 
 /-- De namen waaruit gekozen wordt. -/
@@ -87,19 +89,20 @@ structure Naambronnen where
   deriving DecidableEq, Repr
 
 /-- De naam als niemand iets kiest. Lid 2, 3 en 5: bij geboorte met twee ouders en bij adoptie door man en vrouw die getrouwd zijn die van de
-vader; bij erkenning die van de moeder. -/
+vader; bij erkenning die van de moeder; bij adoptie door één persoon die van de adoptant. -/
 @[artikel "1:5" 1, artikel "1:5" 2, artikel "1:5" 3, artikel "1:5" 5, artikel "1:5" 6, artikel "1:5" 13]
 def Naamgeval.zonderKeuze (n : Naambronnen) : Naamgeval → Geslachtsnaam
-  | .eenOuder | .erkenningOfVaststelling | .gezagArt253sa => n.moeder
+  | .eenOuder | .erkenningOfVaststelling | .gezagArt253sa | .adoptieAlleen => n.moeder
   | .adoptieGehuwdManVrouw | .geboorteTweeOuders | .ontkenningHertrouwd => n.vader
   | .adoptieOverig | .partneradoptie => n.oorspronkelijk
 
-/-- Lid 2–4, 6 en 14: de namen die gezamenlijk gekozen mogen worden. -/
+/-- Lid 2–4, 6 en 14: de namen die gekozen mogen worden. Wie alleen adopteert, kiest uit zijn eigen naam (`moeder`) en die van het kind; een tweede ouder is er niet. -/
 @[artikel "1:5" 2, artikel "1:5" 3, artikel "1:5" 4, artikel "1:5" 6, artikel "1:5" 14]
 def Naamgeval.keuzeToegestaan (n : Naambronnen) (g : Naamgeval) (k : Geslachtsnaam) : Bool :=
   g != .eenOuder &&
-    (k == n.moeder || k == n.vader || combinatie n.moeder n.vader k ||
-      (g.adoptie && (k == n.oorspronkelijk || combinatie n.moeder n.oorspronkelijk k || combinatie n.vader n.oorspronkelijk k)))
+    (k == n.moeder || (g != .adoptieAlleen && (k == n.vader || combinatie n.moeder n.vader k)) ||
+      (g.adoptie && (k == n.oorspronkelijk || combinatie n.moeder n.oorspronkelijk k ||
+        (g != .adoptieAlleen && combinatie n.vader n.oorspronkelijk k))))
 
 /-- Alles wat de naam bepaalt. -/
 @[artikel "1:5" 7, artikel "1:5" 8, artikel "1:5" 9]
@@ -123,13 +126,14 @@ def Naamsituatie.afwijkendBijAdoptie (s : Naamsituatie) (eerste k : Geslachtsnaa
   s.geval.adoptie && (k == s.bronnen.oorspronkelijk || combinatie eerste s.bronnen.oorspronkelijk k)
 
 /-- **Art. 1:5: de geslachtsnaam van het kind.** Een kind van zestien kiest zelf (lid 7), een volgend kind volgt het eerste (lid 8), en anders
-geldt een toegestane keuze van de ouders of de naam zonder keuze. -/
+geldt een toegestane keuze van de ouders of de naam zonder keuze. Leeskeuze: lid 7 spreekt van een betrekking "met beide ouders" en geldt dus niet bij
+adoptie door één persoon. Andere lezing: ook dan kiest een kind van zestien zelf, omdat lid 7 naar heel lid 3 verwijst. -/
 @[artikel "1:5"]
 def Naamsituatie.naam (s : Naamsituatie) : Geslachtsnaam :=
   let standaard := s.geval.zonderKeuze s.bronnen
   let mag (k : Geslachtsnaam) := s.geval.keuzeToegestaan s.bronnen k
   if s.geval == .eenOuder then standaard
-  else if 16 ≤ s.leeftijd then (s.keuzeKind.filter mag).getD standaard
+  else if 16 ≤ s.leeftijd ∧ s.geval ≠ .adoptieAlleen then (s.keuzeKind.filter mag).getD standaard
   else match s.eersteKind with
     | some e => (s.keuzeOuders.filter fun k => mag k && s.afwijkendBijAdoptie e k).getD e
     | none => (s.keuzeOuders.filter mag).getD standaard
@@ -146,7 +150,7 @@ theorem art1_5_lid14_hoogstensTwee (n : Naambronnen) (g : Naamgeval) (k : Geslac
   have c (a b : Geslachtsnaam) (h : combinatie a b k = true) : k.length ≤ 2 := by
     unfold combinatie at h; split at h <;> simp_all
   simp only [Naamgeval.keuzeToegestaan, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at h
-  rcases h.2 with ((h | h) | h) | ⟨_, (h | h) | h⟩
+  rcases h.2 with (h | ⟨_, h | h⟩) | ⟨_, (h | h) | ⟨_, h⟩⟩
   · exact h ▸ m
   · exact h ▸ v
   · exact c _ _ h
@@ -159,6 +163,25 @@ andere naam. -/
 theorem art1_5_zwijgen (n : Naambronnen) :
     ({ geval := .geboorteTweeOuders, bronnen := n } : Naamsituatie).naam = n.vader ∧
       ({ geval := .erkenningOfVaststelling, bronnen := n } : Naamsituatie).naam = n.moeder := ⟨rfl, rfl⟩
+
+/-- **Wie alleen adopteert, geeft het kind zijn naam tenzij hij iets anders verklaart; adopteren twee ongehuwden, dan houdt het kind zijn eigen naam.** Sinds 1 juli 2025 kan ook de
+enige adoptant de oude naam van het kind laten staan. -/
+theorem art1_5_lid3_alleen (n : Naambronnen) :
+    ({ geval := .adoptieAlleen, bronnen := n } : Naamsituatie).naam = n.moeder ∧
+      ({ geval := .adoptieOverig, bronnen := n } : Naamsituatie).naam = n.oorspronkelijk ∧
+      ({ geval := .adoptieAlleen, bronnen := n, keuzeOuders := some n.oorspronkelijk } : Naamsituatie).naam = n.oorspronkelijk := by
+  simp [Naamsituatie.naam, Naamgeval.zonderKeuze, Naamgeval.keuzeToegestaan, Naamgeval.adoptie, Option.filter]
+
+/-- **Wie alleen adopteert, kan geen naam van een ander doorgeven, ook niet van een partner die niet mee adopteert.** Alleen zijn eigen naam en die van het kind doen mee, los of samen. -/
+theorem art1_5_lid3_geenDerde :
+    let n : Naambronnen := ⟨["De Vries"], ["Smit"], ["Jansen"]⟩
+    ([["Smit"], ["De Vries", "Smit"], ["Smit", "Jansen"]].any (Naamgeval.adoptieAlleen.keuzeToegestaan n)) = false ∧
+      ([["De Vries"], ["Jansen"], ["De Vries", "Jansen"], ["Jansen", "De Vries"]].all (Naamgeval.adoptieAlleen.keuzeToegestaan n)) = true := by decide
+
+/-- **Een kind van zeventien kiest zelf zijn naam als twee mensen het adopteren, maar niet als één persoon dat doet**: lid 7 noemt alleen de betrekking "met beide ouders". -/
+theorem art1_5_lid7_eenAdoptant :
+    let s : Naamsituatie := { geval := .adoptieGehuwdManVrouw, bronnen := ⟨["De Vries"], ["Smit"], ["Jansen"]⟩, leeftijd := 17, keuzeKind := some ["Jansen"] }
+    s.naam = ["Jansen"] ∧ { s with geval := .adoptieAlleen }.naam = ["De Vries"] := by decide
 
 example : ({ geval := .geboorteTweeOuders, bronnen := ⟨["De Vries"], ["Smit", "Bakker"], []⟩,
              keuzeOuders := some ["De Vries", "Bakker"] } : Naamsituatie).naam = ["De Vries", "Bakker"] ∧

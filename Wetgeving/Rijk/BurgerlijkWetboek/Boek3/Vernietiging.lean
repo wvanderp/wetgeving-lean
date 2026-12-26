@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 /-!
 # Burgerlijk Wetboek Boek 3, titel 2: vernietiging van een rechtshandeling (art. 3:49–3:56)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 `Vernietigingspoging.slaagt` zet de wegen naast elkaar: een verklaring (art. 3:50), een vordering of een verweer (art. 3:51), elk met de termijn van art. 3:52 en het verval door bevestiging (art. 3:55). Boek 1, 6 en 7 gebruiken dezelfde regels voor
 hun eigen vernietigingsgronden.

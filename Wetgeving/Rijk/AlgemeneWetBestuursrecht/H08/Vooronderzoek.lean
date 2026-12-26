@@ -1,11 +1,12 @@
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Kamers
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Partijen
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Getuigen
 
 /-!
 # Awb, afdelingen 8.2.1a en 8.2.2: algemene bepaling en vooronderzoek
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:41a–8:51.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:41a–8:51.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -138,9 +139,12 @@ structure Getuigenbericht where
 def Getuigenbericht.inOrde (b : Getuigenbericht) (verhoor : Dag) : Bool :=
   b.namenEnWoonplaatsen && b.plaatsEnTijdstip && b.feiten && decide (b.meegedeeld + weken 1 ≤ verhoor)
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "179" voor Getuigenbericht
-  omdat "art. 8:46 lid 3: hoe het verhoor gaat"
-vereist WetboekVanBurgerlijkeRechtsvordering art "180" voor Getuigenbericht omdat "art. 8:46 lid 3: proces-verbaal"
+/-- Art. 8:46 lid 2 en 3: het verhoor in het vooronderzoek is goed verlopen. Partijen wisten het op tijd, wie nog moest worden gehoord wachtte
+buiten (art. 179 lid 1 Rv), en het proces-verbaal voldoet aan art. 180 lid 1–3 en 5 Rv. -/
+@[artikel "8:46" 2, artikel "8:46" 3]
+def Getuigenbericht.verhoorInOrde (b : Getuigenbericht) (verhoor : Dag)
+    (aanwezig : List WetboekVanBurgerlijkeRechtsvordering.Medegetuige) (p : WetboekVanBurgerlijkeRechtsvordering.Verhoorverslag) : Bool :=
+  b.inOrde verhoor && aanwezig.all (·.magErbijZijn) && p.inOrde
 
 /-- De benoeming van een deskundige (art. 8:47 lid 1–4). -/
 @[artikel "8:47" 1, artikel "8:47" 2, artikel "8:47" 3, artikel "8:47" 4]

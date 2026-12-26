@@ -3,8 +3,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.Kamers
 /-!
 # Awb, afdelingen 8.2.2a en 8.2.7: bestuurlijke lus en tussenuitspraak
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:51a–8:51d, 8:80a en 8:80b.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:51a–8:51d, 8:80a en 8:80b.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb

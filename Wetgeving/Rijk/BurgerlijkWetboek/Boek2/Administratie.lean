@@ -4,8 +4,8 @@ import Basis.Tijd
 /-!
 # Burgerlijk Wetboek 2:10 en 3:15i: administratie en bewaartermijn
 
-Bronnen, geldend op 9 februari 2024: Boek 2 (BWBR0003045, toestand 1 januari 2024) art. 2:10
-lid 1 en 3; Boek 3 (BWBR0005291, toestand 25 juni 2023) art. 3:15i.
+Bronnen, geldend op 25 december 2026: Boek 2 (BWBR0003045, toestand 1 juli 2026) art. 2:10
+lid 1 en 3; Boek 3 (BWBR0005291, toestand 1 juli 2025) art. 3:15i.
 
 APV 3:17 lid 2 onder c: de bedrijfsadministratie wordt "met inachtneming van de wettelijke
 termijnen" bewaard. De plicht van 2:10 rust op het bestuur van een rechtspersoon, die van 3:15i op

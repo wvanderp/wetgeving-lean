@@ -4,8 +4,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verkrijging
 /-!
 # Burgerlijk Wetboek Boek 3, titel 7, afdeling 1 en 2: gemeenschap (art. 3:166–3:194)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Aandelen zijn gehele getallen in een `Deelgenootschap`: wie 1 van de 3 heeft, krijgt een derde. `Deelgenootschap.deel` verdeelt opbrengsten, kosten en schade naar evenredigheid (art. 3:172 en 3:188). Bedragen in centen, naar beneden afgerond. De nietige en vernietigbare verdeling staat in
 `Verdeling.lean`. Bewind over de gemeenschap (art. 3:168 lid 5) verwijst naar Boek 4, dat nog niet in Lean staat.

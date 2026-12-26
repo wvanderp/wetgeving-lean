@@ -4,8 +4,8 @@ import Basis.Tijd
 /-!
 # Wetboek van Burgerlijke Rechtsvordering, art. 29a: mondelinge uitspraak
 
-Bron: BWBR0001827, toestand 1 januari 2024 (`BWBR0001827_2024-01-01_0.xml`), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0001827/2024-02-09>
+Bron: BWBR0001827, toestand 2026-07-14.
+<https://wetten.overheid.nl/BWBR0001827/2026-07-14>
 -/
 
 namespace Wetgeving.WetboekVanBurgerlijkeRechtsvordering

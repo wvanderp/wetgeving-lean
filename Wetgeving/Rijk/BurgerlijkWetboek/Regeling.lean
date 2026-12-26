@@ -42,6 +42,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Handelingsbekwaamheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Hypotheek
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Kinderalimentatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.OpenbareRegisters
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Pand
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Pauliana
@@ -62,6 +63,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 
 /-! # Burgerlijk Wetboek -/
 
@@ -72,7 +75,7 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0005288"
   overigeIds := ["BWBR0002656", "BWBR0003045", "BWBR0005291", "BWBR0005289", "BWBR0005290", "BWBR0006000", "BWBR0030068"]
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0005288/2024-02-09"
+  toestand := some "2026-12-09"
+  bron := some "https://wetten.overheid.nl/BWBR0005288/2026-12-09"
 
 end Wetgeving.BurgerlijkWetboek

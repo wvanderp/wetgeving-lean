@@ -1,7 +1,15 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Getuigen
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Inzage
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.KortGeding
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Rechtsmiddelen
 import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Uitspraak
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Verzet
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek2.Dwangsom
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Samenhang.AVG
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Samenhang.WetOpenOverheid
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Samenhang.WetboekVanStrafvordering
 
 /-! # Wetboek van Burgerlijke Rechtsvordering -/
 

@@ -5,8 +5,8 @@ import Wetgeving.Rijk.Bekendmakingswet.H01.Kennisgeving
 /-!
 # Awb, afdeling 3.4 (art. 3:10–3:18): uniforme openbare voorbereidingsprocedure
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 Alle dagen lopen op de echte kalender; de Algemene termijnenwet is al verwerkt.
 -/

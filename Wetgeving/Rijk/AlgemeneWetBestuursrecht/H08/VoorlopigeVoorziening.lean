@@ -4,7 +4,7 @@ import Basis.Tijd
 /-!
 # Awb titel 8.3: voorlopige voorziening
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:81–8:84, en van art. 8:41
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:81–8:84, en van art. 8:41
 wat art. 8:82 van toepassing verklaart (lid 2 en 5).
 
 Andere wetten wijken op drie punten af: het griffierecht, het horen en de uitspraak. Die drie staan samen
@@ -82,9 +82,9 @@ inductive Griffierechtgroep where
 /-- Art. 8:41 lid 2: het griffierecht voor de hoofdzaak, in euro. -/
 @[artikel "8:41" 1, artikel "8:41" 2]
 def art8_41_lid2_griffierecht : Griffierechtgroep → Nat
-  | .natuurlijkVerlaagd => 51
-  | .natuurlijk => 187
-  | .rechtspersoon => 371
+  | .natuurlijkVerlaagd => 54
+  | .natuurlijk => 200
+  | .rechtspersoon => 397
 
 /-- Art. 8:41 lid 5: de betaaltermijn in de hoofdzaak. -/
 @[artikel "8:41" 5]
@@ -193,8 +193,8 @@ def art8_84_lid3_zekerheidMogelijk : Voorzieninguitspraak → Bool
   | .toewijzing _ => true
   | _ => false
 
-/-- In het gewone regime betaalt een natuurlijke persoon € 187, in twee weken in plaats van vier. -/
-example : gewoonRegime.verschuldigd .natuurlijk = 187 ∧
+/-- In het gewone regime betaalt een natuurlijke persoon € 200, in twee weken in plaats van vier. -/
+example : gewoonRegime.verschuldigd .natuurlijk = 200 ∧
     art8_82_lid3_betaaltermijn none = 14 ∧ art8_41_lid5_betaaltermijn = 28 := by decide
 
 end Wetgeving.Awb

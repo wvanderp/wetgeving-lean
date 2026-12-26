@@ -5,8 +5,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.MedeBetrekking
 /-!
 # Awb, afdeling 5.3.1 (art. 5:21–5:31c): uitvoering en kosten van bestuursdwang
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+Bron: BWBR0005537, toestand 2026-12-17.
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
 De eisen aan de last zelf staan in `Herstelsancties.lean`. Hier staan de bekendmaking, het betreden en meevoeren, de
 kosten en de beschikkingen over de toepassing. Art. 5:22 en 5:26 zijn vervallen.

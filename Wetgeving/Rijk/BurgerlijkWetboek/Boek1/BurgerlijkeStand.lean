@@ -1,11 +1,12 @@
 import Basis.Verwijzing
 import Basis.Kalender
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Bewijs
 
 /-!
 # Burgerlijk Wetboek Boek 1, titel 4: ambtenaar, registers, bewijs en verbetering (art. 1:16–1:18d en 1:22–1:24b)
 
-Bron: BWBR0002656, toestand 1 januari 2024 (`BWBR0002656_2024-01-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0002656/2024-02-09>
+Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
+<https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 Art. 1:18 lid 4 (akten in elektronische vorm) is volgens de tekst zelf nog niet in werking getreden. Wel verwijst art. 1:18b lid 1 onder c
 ernaar.
@@ -15,12 +16,29 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## De ambtenaar (art. 1:16–1:16d) -/
 
+/-- Bij wie een ambtenaar in dienst is (art. 1:16 lid 3). -/
+@[artikel "1:16" 3]
+inductive Standwerkgever where
+  /-- Deze of een andere gemeente. -/
+  | gemeente
+  /-- Een openbaar lichaam, art. 8 lid 1 van de Wet gemeenschappelijke regelingen. -/
+  | openbaarLichaam
+  /-- Een bedrijfsvoeringsorganisatie, art. 8 lid 3 van die wet. -/
+  | bedrijfsvoeringsorganisatie
+  /-- Een andere werkgever, zoals een bedrijf of het Rijk. -/
+  | anders
+  deriving DecidableEq, Repr
+
+/-- Lid 3: bij deze werkgever kan een gewone ambtenaar van de burgerlijke stand in dienst zijn. -/
+@[artikel "1:16" 3]
+def Standwerkgever.toegestaan (w : Standwerkgever) : Bool := w != .anders
+
 /-- Een kandidaat of benoemde ambtenaar van de burgerlijke stand. -/
 @[artikel "1:16" 1, artikel "1:16" 2, artikel "1:16" 3, artikel "1:16" 4]
 structure StandAmbtenaar where
   buitengewoon : Bool := false
-  /-- Lid 3: in dienst van deze of een andere gemeente. -/
-  inGemeentedienst : Bool := true
+  /-- Lid 3. -/
+  werkgever : Standwerkgever := .gemeente
   /-- Lid 2: maakt in zijn ambt een onderscheid als bedoeld in art. 1 van de Algemene wet gelijke behandeling, zonder wettelijk voorschrift.
   Daaronder valt wie geen paren van gelijk geslacht wil trouwen. -/
   maaktOnderscheid : Bool := false
@@ -30,7 +48,7 @@ structure StandAmbtenaar where
 
 /-- Lid 2 en 3: aanwijsbaar. -/
 @[artikel "1:16" 2, artikel "1:16" 3]
-def StandAmbtenaar.aanwijsbaar (a : StandAmbtenaar) : Bool := !a.maaktOnderscheid && (a.buitengewoon || a.inGemeentedienst)
+def StandAmbtenaar.aanwijsbaar (a : StandAmbtenaar) : Bool := !a.maaktOnderscheid && (a.buitengewoon || a.werkgever.toegestaan)
 
 /-- Lid 2 en 4: hij mag het ambt uitoefenen na aanwijzing en eed. De Friese tekst van lid 5 geldt evengoed. -/
 @[artikel "1:16" 2, artikel "1:16" 4, artikel "1:16" 5]
@@ -43,6 +61,14 @@ def art1_16_genoeg (as : List StandAmbtenaar) : Bool := decide (2 ≤ (as.filter
 /-- **Een weigerambtenaar kan niet worden aangewezen**, ook niet als buitengewoon ambtenaar. -/
 theorem art1_16_weigerambtenaar (a : StandAmbtenaar) (h : a.maaktOnderscheid = true) : a.magWerken = false := by
   simp [StandAmbtenaar.magWerken, StandAmbtenaar.aanwijsbaar, h]
+
+/-- **Gemeenten kunnen hun burgerlijke stand samen onderbrengen, maar niet uitbesteden.** Sinds 1 juli 2025 mag de ambtenaar in dienst zijn van een openbaar lichaam of bedrijfsvoeringsorganisatie; wie bij een bedrijf werkt, kan alleen buitengewoon ambtenaar zijn. -/
+theorem art1_16_lid3_samenwerking (a : StandAmbtenaar) (h : a.maaktOnderscheid = false) :
+    { a with werkgever := .openbaarLichaam }.aanwijsbaar = true ∧ { a with werkgever := .bedrijfsvoeringsorganisatie }.aanwijsbaar = true ∧
+      { a with werkgever := .anders }.aanwijsbaar = a.buitengewoon := by
+  simp [StandAmbtenaar.aanwijsbaar, Standwerkgever.toegestaan, h]
+
+vereist WetGemeenschappelijkeRegelingen art "8" voor Standwerkgever omdat "art. 1:16 lid 3: openbaar lichaam of bedrijfsvoeringsorganisatie"
 
 /-- Art. 1:16a lid 1: de taak van de gewone ambtenaar. Lid 2: een buitengewoon ambtenaar doet alleen wat in deze artikelen staat, vooral
 trouwen, registreren en omzetten. -/
@@ -225,7 +251,16 @@ def Aktefeit.bewijstTegenIedereen : Aktefeit → Bool
 /-- **De geboorteakte bewijst tegenover iedereen wie de moeder is, niet wie de vader is.** -/
 theorem art1_22_moederNietVader : Aktefeit.geboorteUitMoeder.bewijstTegenIedereen = true ∧ Aktefeit.overig.bewijstTegenIedereen = false := ⟨rfl, rfl⟩
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "157" voor Aktefeit.bewijstTegenIedereen omdat "art. 1:22 lid 3: de bewijskracht van andere authentieke akten"
+/-- Art. 1:22: hoeveel bewijst de akte? Voor "het overige" zoveel als elke authentieke akte (lid 3, met art. 157 Rv): dwingend voor wat de ambtenaar
+zelf waarnam, tegenover derden niet voor wat een ander hem vertelde. -/
+@[artikel "1:22" 1, artikel "1:22" 2, artikel "1:22" 3]
+def Aktefeit.kracht (f : Aktefeit) (deel : WetboekVanBurgerlijkeRechtsvordering.Aktedeel) (t : WetboekVanBurgerlijkeRechtsvordering.Tegenover) :
+    WetboekVanBurgerlijkeRechtsvordering.Bewijskracht :=
+  if f.bewijstTegenIedereen then .dwingend else WetboekVanBurgerlijkeRechtsvordering.Aktesoort.authentiek.kracht deel t
+
+/-- **Wie de moeder is, staat vast ook al heeft de ambtenaar de geboorte niet gezien.** Andere verklaringen in de akte binden een derde niet. -/
+theorem art1_22_verklaringTegenDerde (vrij : Bool) : Aktefeit.geboorteUitMoeder.kracht (.partijverklaring vrij) .derde = .dwingend ∧
+    Aktefeit.overig.kracht (.partijverklaring vrij) .derde = .vrij := ⟨rfl, by cases vrij <;> rfl⟩
 
 /-- Art. 1:22a: een bevoegd afgegeven afschrift bewijst evenveel als het origineel, tot blijkt dat het afwijkt. -/
 @[artikel "1:22a"]

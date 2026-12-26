@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.Gemeentewet.H05.Commissies
+import Wetgeving.Rijk.WetOpenOverheid.H05.Openbaarheid
 
 /-!
 # Gemeentewet, hoofdstuk Va: geheimhouding (art. 87–89)
@@ -30,11 +31,23 @@ def Informatiehouder.kanOpleggen : Informatiehouder → Bool
 /-- Art. 87: geheimhouding opleggen kan alleen voor informatie die bij het orgaan zelf berust, en wegens een belang van art. 5.1 lid 1
 of 2 Wet open overheid. -/
 @[artikel "87"]
-def art87_mag (door : Informatiehouder) (berustBijOrgaan belangArt5_1Woo : Bool) : Bool :=
-  door.kanOpleggen && berustBijOrgaan && belangArt5_1Woo
+def art87_mag (door : Informatiehouder) (berustBijOrgaan : Bool) (belang : WetOpenOverheid.Uitzonderingsgrond) : Bool :=
+  door.kanOpleggen && berustBijOrgaan && WetOpenOverheid.art5_1_lid1_2_genoemd belang
 
-vereist WetOpenOverheid art "5.1" lid 1 voor art87_mag omdat "de absolute uitzonderingsgronden"
-vereist WetOpenOverheid art "5.1" lid 2 voor art87_mag omdat "de relatieve uitzonderingsgronden"
+/-- **"Onevenredige benadeling" is geen reden voor geheimhouding.** De restgrond van art. 5.1 lid 5 Woo kan een Woo-verzoek tegenhouden, maar art. 87
+noemt alleen lid 1 en 2. -/
+theorem art87_geenRestgrond (door : Informatiehouder) (b u : Bool) :
+    art87_mag door b (.onevenredigeBenadeling u) = false ∧
+      (WetOpenOverheid.Uitzonderingsgrond.onevenredigeBenadeling true).magWeigeren .gewoon false = true := by
+  simp [art87_mag, WetOpenOverheid.art5_1_lid1_2_genoemd, WetOpenOverheid.Uitzonderingsgrond.lid, WetOpenOverheid.Uitzonderingsgrond.magWeigeren]
+
+/-- **Met geheimhouding kan een gemeente gegevens achterhouden die zij volgens de Woo zou moeten geven.** Art. 87 vraagt alleen om een belang van
+art. 5.1 en zondert uitstootgegevens niet uit. De bijlage bij de Woo noemt art. 87, zodat een verzoek dan op de geheimhouding stuit (art. 8.8 Woo). -/
+theorem art87_uitstootgegevens (l : List WetOpenOverheid.Belang) :
+    art87_mag (.orgaan .college) true (.vertrouwelijkeBedrijfsgegevens false) = true ∧
+      ({ soort := .emissies, belangen := l } : WetOpenOverheid.Passage).moetOpenbaar = true ∧
+      ({ soort := .emissies, belangen := l, bijlagebepaling := true } : WetOpenOverheid.Passage).moetOpenbaar = false :=
+  ⟨by decide, WetOpenOverheid.emissies_openbaar l, rfl⟩
 
 /-- Geheime informatie. -/
 @[artikel "87", artikel "88", artikel "89"]

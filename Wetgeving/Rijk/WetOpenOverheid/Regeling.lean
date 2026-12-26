@@ -1,4 +1,15 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetOpenOverheid.H02.Reikwijdte
+import Wetgeving.Rijk.WetOpenOverheid.H03.Actief
+import Wetgeving.Rijk.WetOpenOverheid.H04.Termijn
+import Wetgeving.Rijk.WetOpenOverheid.H04.Verzoek
+import Wetgeving.Rijk.WetOpenOverheid.H05.EigenVerstrekking
+import Wetgeving.Rijk.WetOpenOverheid.H05.Openbaarheid
+import Wetgeving.Rijk.WetOpenOverheid.H05.Uitzonderingen
+import Wetgeving.Rijk.WetOpenOverheid.H07.Adviescollege
+import Wetgeving.Rijk.WetOpenOverheid.H08.Bijlage
+import Wetgeving.Rijk.WetOpenOverheid.Samenhang.Grondwet
+import Wetgeving.Rijk.WetOpenOverheid.Scenarios.VraagtUitstootVanFabriek
 
 /-! # Wet open overheid -/
 

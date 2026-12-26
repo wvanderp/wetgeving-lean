@@ -1,11 +1,12 @@
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
+import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Boek1.Verzet
 
 /-!
 # Burgerlijk Wetboek Boek 3, titel 1, afdeling 2: de openbare registers (art. 3:16–3:31)
 
-Bron: BWBR0005291, toestand 25 juni 2023 (`BWBR0005291_2023-06-25_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0005291/2024-02-09>
+Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
+<https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 De rangorde (art. 3:21) en de bescherming van wie op de registers afgaat (art. 3:24–3:26). `Inschrijving.gaatVoor` is ook te gebruiken bij hypotheek en beslag. Hoe de registers worden gehouden, regelt de Kadasterwet
 (art. 3:16 lid 2). Termijnen van dagen, weken en drie maanden schuiven door de Algemene termijnenwet zo nodig op.
@@ -263,7 +264,21 @@ def rechtsmiddelIngeschrevenTot (ingesteld : Dag) : Option Dag := AlgemeneTermij
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "433" voor rechtsmiddelIngeschrevenTot omdat "art. 3:27, 3:29 en 3:301: het register van rechtsmiddelen"
 vereist WetboekVanBurgerlijkeRechtsvordering art "54" voor art3_27_inschrijfbaar omdat "art. 3:27 lid 4: de openbare oproeping"
-vereist WetboekVanBurgerlijkeRechtsvordering art "143" voor rechtsmiddelIngeschrevenTot omdat "art. 3:29 lid 3 en 3:301 lid 2: een eigen begin van de verzettermijn"
+
+/-- Art. 3:29 lid 3 en 3:301 lid 2: de laatste dag voor verzet na een betekening. "In afwijking van artikel 143" Rv begint de termijn ook als niet in persoon
+is betekend. De duur blijft die van art. 143 Rv. -/
+@[artikel "3:29" 3, artikel "3:301" 2]
+def verzetNaBetekening (_inPersoon : Bool) (betekend : Dag) (alleenBuitenlandBekend : Bool := false) : Option Dag :=
+  WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.betekendInPersoon.uiterlijk betekend alleenBuitenlandBekend
+
+/-- **Bij een huis is een vonnis in de brievenbus wel genoeg.** Gewoon loopt de verzettermijn dan niet (art. 143 lid 2 Rv), hier wel: zo kan het register
+snel worden bijgewerkt. -/
+theorem art3_29_brievenbus (d : Dag) (b : Bool) : (verzetNaBetekening false d b).isSome = true ∧
+    WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.betekendAnders.uiterlijk d b = none := by
+  constructor
+  · cases b <;> simp [verzetNaBetekening, WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.uiterlijk,
+      WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.begint, AlgemeneTermijnenwet.einddag, AlgemeneTermijnenwet.nominaleEinddag]
+  · rfl
 
 /-- Een waardeloze inschrijving opruimen (art. 3:28 en 3:29). -/
 @[artikel "3:28" 1, artikel "3:29" 1]

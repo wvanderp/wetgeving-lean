@@ -5,9 +5,9 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.VoorlopigeVoorziening
 /-!
 # Awb, titel 8.3, vervolg: verzoekschrift, verval, kortsluiting en wijziging
 
-Bron: BWBR0005537, toestand 2024-01-01_0, geldend op 9 februari 2024. Art. 8:81 lid 4, 8:82 lid 3, 5 en 6, 8:83 lid 2,
+Bron: BWBR0005537, toestand 2026-12-17. Art. 8:81 lid 4, 8:82 lid 3, 5 en 6, 8:83 lid 2,
 8:84 lid 4 en 5 en 8:85–8:87. De rest staat in `VoorlopigeVoorziening.lean`.
-<https://wetten.overheid.nl/BWBR0005537/2024-02-09>
+<https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 -/
 
 namespace Wetgeving.Awb
@@ -23,10 +23,11 @@ def art8_81_lid4_inOrde (g : Art6_5_Geschrift) (zelfRechtsmiddelIngesteld afschr
 def art8_81_lid4_bepalingen : List String := ["6:4 lid 3", "6:5", "6:6", "6:14", "6:15", "6:17", "6:19", "6:21"]
 
 /-- Art. 8:82 lid 3 met 8:41 lid 6: niet-ontvankelijk als het griffierecht niet op tijd binnen is. `uiterlijk`: het
-einde van de termijn van `art8_82_lid3_betaaltermijn`. -/
+einde van de termijn van `art8_82_lid3_betaaltermijn`. `betalingsonmacht`: aannemelijk op die laatste dag. -/
 @[artikel "8:82" 3]
-def art8_82_lid3_nietOntvankelijk (uiterlijk : Dag) (bijgeschreven : Option Dag) (nietInVerzuim : Bool) : Bool :=
-  !(bijgeschreven.any fun d => decide (d ≤ uiterlijk)) && !nietInVerzuim
+def art8_82_lid3_nietOntvankelijk (uiterlijk : Dag) (bijgeschreven : Option Dag) (nietInVerzuim : Bool)
+    (betalingsonmacht : Bool := false) : Bool :=
+  !(bijgeschreven.any fun d => decide (d ≤ uiterlijk)) && !nietInVerzuim && !betalingsonmacht
 
 /-- Wie het griffierecht van een voorlopige voorziening kan of moet teruggeven (art. 8:82 lid 4–6). -/
 @[artikel "8:82" 5, artikel "8:82" 6]
