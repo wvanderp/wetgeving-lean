@@ -229,6 +229,14 @@ def Aanwijzingsaanvraag.aangewezen (a : Aanwijzingsaanvraag) : Bool :=
 theorem art3_305e_lichter : let o : Eiserorganisatie := { waarborgen := { ervaring := false, middelen := false, representatief := false } }
     Aanwijzingsaanvraag.aangewezen ⟨o, true, 12, true, false⟩ = true ∧ o.ontvankelijk = false ∧ Aanwijzingsaanvraag.aangewezen ⟨o, true, 11, true, false⟩ = false := by decide
 
+/-- Wie wordt aangewezen, heeft zijn bestuur, doel en werkwijze op de internetpagina staan. -/
+theorem Aanwijzingsaanvraag.aangewezen_pagina (a : Aanwijzingsaanvraag) (h : a.aangewezen = true) :
+    a.organisatie.waarborgen.pagina.contains .bestuursstructuur = true ∧
+    a.organisatie.waarborgen.pagina.contains .doelstellingEnWerkwijze = true := by
+  simp only [aangewezen, heeft, List.all_cons, Bool.and_eq_true] at h
+  have hp := h.2
+  simp_all
+
 /-- Art. 3:305e lid 1: de aanwijzing eindigt vanzelf na vijf jaar. -/
 @[artikel "3:305e" 1]
 def art3_305e_geldt (aangewezenOp op : Dag) : Bool := decide (aangewezenOp ≤ op) && decide (op ≤ jarenLater aangewezenOp 5)

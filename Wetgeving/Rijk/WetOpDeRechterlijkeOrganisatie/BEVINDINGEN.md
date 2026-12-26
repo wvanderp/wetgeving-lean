@@ -63,3 +63,4 @@ vastgelegd. "Naar de letter" zegt wat er staat, niet wat een rechter ervan maakt
 - **Quorum.** Een College van drie procureurs-generaal beslist niets als er één ontbreekt (`college_drieLeden`); een Raad van drie leden wel.
 - **Raad van vier.** Dan hebben de rechters geen meerderheid, alleen de beslissende stem van de voorzitter (`raad_rechtersMeerderheid`).
 - **Elf arrondissementen, tien parketten.** Gelderland en Overijssel delen Oost-Nederland (`tienParketten`).
+- **Een officier in opleiding als gedelegeerd Europees aanklager.** Art. 144c vraagt alleen een rechterlijk ambtenaar bij het functioneel parket. Art. 17 lid 2 van de Verordening EOM eist ook kwalificaties en praktische ervaring; het college van het EOM kan zo iemand dus afwijzen (`art144c_opleiding`).

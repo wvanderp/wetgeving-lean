@@ -22,6 +22,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H05.OpleidingEnSlot
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ambtsmisdrijf
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Bestuursrechter
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Delegatie
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Eom
 
 /-! # Wet op de rechterlijke organisatie -/
 

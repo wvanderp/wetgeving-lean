@@ -1,0 +1,62 @@
+import Wetgeving.Europa.RichtlijnRepresentatieveVorderingen.H01.Toepassing
+import Wetgeving.Europa.RichtlijnRepresentatieveVorderingen.H02.BevoegdeInstantie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.CollectieveActie
+
+/-!
+# Samenhang: de collectieve actie (art. 3:305a–3:305e van het Burgerlijk Wetboek) en Richtlijn (EU) 2020/1828
+
+Art. 3:305a lid 2 onder f en lid 6 gelden voor een belang "als bedoeld in artikel 2, eerste lid" van de richtlijn. Leeskeuze: dat verwijst
+naar bijlage I zoals zij nu luidt, dus met de regels die er later bij kwamen.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+open RichtlijnRepresentatieveVorderingen (Bijlageregel Inbreukvordering Instantie Financier art10_toegestaan art6_lid3_procesbevoegd)
+
+/-- De organisatie met haar vordering, waarbij de richtlijn bepaalt of het om een consumentenbelang gaat. -/
+def Eiserorganisatie.metVordering (e : Eiserorganisatie) (v : Inbreukvordering) : Eiserorganisatie :=
+  { e with consumentenrichtlijn := v.onderRichtlijn }
+
+/-- **Een concurrent mag sinds 2 augustus 2026 geen massaclaim over AI meer betalen.** Toen kwam de AI-verordening in bijlage I, en daarmee
+geldt art. 3:305a lid 2 onder f. Een dag eerder was dezelfde organisatie nog ontvankelijk. -/
+theorem art3_305a_financier_ai :
+    let e : Eiserorganisatie := { waarborgen := { financierVerdacht := true } }
+    (e.metVordering ⟨.artificieleIntelligentie, true, true, ⟨2026, 8, 1⟩⟩).ontvankelijk = true ∧
+    (e.metVordering ⟨.artificieleIntelligentie, true, true, ⟨2026, 8, 2⟩⟩).ontvankelijk = false := by decide
+
+/-- **Nederland is strenger dan de richtlijn.** Art. 10 van de richtlijn verbiedt een concurrent als financier alleen bij een vordering tot
+herstel; art. 3:305a lid 2 onder f ook als de organisatie enkel een verbod vraagt. -/
+theorem art3_305a_strengerDanArt10 (v : Inbreukvordering) (h : v.onderRichtlijn = true) (e : Eiserorganisatie)
+    (hf : e.waarborgen.financierVerdacht = true) :
+    art10_toegestaan false .concurrent false = true ∧ (e.metVordering v).ontvankelijk = false := by
+  refine ⟨rfl, ?_⟩
+  simp [Eiserorganisatie.metVordering, Eiserorganisatie.ontvankelijk, Eiserorganisatie.waarborgenVoldaan, Eiserorganisatie.lichtRegime, h, hf]
+
+/-- De aanvraag bij de minister, bekeken met de criteria van art. 4 lid 3 van de richtlijn. Over de onafhankelijkheid en de procedures
+daarvoor (e) zegt art. 3:305e niets; die zijn hier invoer. -/
+def Aanwijzingsaanvraag.alsInstantie (a : Aanwijzingsaanvraag) (onafhankelijk procedures : Bool) : Instantie where
+  rechtspersoon := a.organisatie.volledigRechtsbevoegd
+  maandenActief := a.maandenActief
+  statutairBelang := a.consumentenbelang
+  winstoogmerk := a.organisatie.winstoogmerk
+  insolvent := a.inFinancieleProblemen
+  onafhankelijk := onafhankelijk
+  proceduresTegenInvloed := procedures
+  openbareInformatie := a.financieringBekend && a.organisatie.waarborgen.pagina.contains .bestuursstructuur &&
+    a.organisatie.waarborgen.pagina.contains .doelstellingEnWerkwijze
+
+/-- **Art. 3:305e zet criterium e van de richtlijn niet om.** Wie de minister moet aanwijzen, voldoet aan alle andere criteria van art. 4 lid
+3, maar of hij onafhankelijk is van handelaren en financiers, vraagt het artikel niet. -/
+theorem art3_305e_criteriumE (a : Aanwijzingsaanvraag) (h : a.aangewezen = true) (onafhankelijk procedures : Bool) :
+    (a.alsInstantie onafhankelijk procedures).voldoet = (onafhankelijk && procedures) := by
+  obtain ⟨h1, h2⟩ := a.aangewezen_pagina h
+  simp only [Aanwijzingsaanvraag.aangewezen, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
+  simp only [Aanwijzingsaanvraag.alsInstantie, Instantie.voldoet, h1, h2, h, decide_true, Bool.not_false, Bool.true_and, Bool.and_true]
+
+/-- **De Europese lijst opent de deur, maar niet helemaal.** Wie erop staat, is volgens art. 6 lid 3 van de richtlijn procesbevoegd. Art.
+3:305c stelt daarnaast eigen eisen, zoals een nauwe band met Nederland; zonder die band is de organisatie hier toch niet ontvankelijk. -/
+theorem art3_305c_lijst (w : Waarborgen) (o : Bool) :
+    art6_lid3_procesbevoegd true true = true ∧ (CollectieveEiser.buitenlands true true w {} o).ontvankelijk = false := by
+  simp [art6_lid3_procesbevoegd, CollectieveEiser.ontvankelijk, Rechtssfeer.nauw]
+
+end Wetgeving.BurgerlijkWetboek

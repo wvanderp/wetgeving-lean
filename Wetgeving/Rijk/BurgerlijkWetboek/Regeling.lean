@@ -67,6 +67,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
 
 /-! # Burgerlijk Wetboek -/
 

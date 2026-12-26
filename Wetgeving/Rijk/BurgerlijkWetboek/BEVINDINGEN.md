@@ -132,7 +132,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **In Groningen begint de termijn van dertig jaar pas na de laatste beving, maar wie zijn schade kent heeft daar niets aan** (3:310 lid 2, `art3_310_lid2_groningen`, `art3_310_lid2_bekend`): de vijf jaar vanaf bekendheid lopen gewoon.
 - **Letselschade kent geen uiterste termijn** (3:310 lid 5, `art3_310_onbekend`).
 - **Een afgewezen eis stuit slechter dan een brief** (3:316 en 3:317, `art3_316_briefOfEis`), en een termijn van twintig jaar vroeg stuiten levert niets op (3:319 lid 2, `art3_319_vroegStuiten`).
-- **Een concurrent mag een massaclaim financieren zolang het geen consumentenzaak is** (3:305a lid 2 onder f, `art3_305a_financier`).
+- **Een concurrent mag een massaclaim financieren zolang het geen consumentenzaak is** (3:305a lid 2 onder f, `art3_305a_financier`). Sinds 2 augustus 2026 is een zaak over AI wel een consumentenzaak (`art3_305a_financier_ai`).
+- **3:305e zet een Europese eis niet om.** Art. 4 lid 3 onder e van Richtlijn (EU) 2020/1828 eist dat een bevoegde instantie onafhankelijk is van handelaren en financiers en procedures tegen beïnvloeding heeft. Art. 3:305e lid 2 noemt die eis niet (`art3_305e_criteriumE`). Of de algemene maatregel van bestuur van lid 4 dat doet, is niet nagegaan.
 
 ### Redactie
 
