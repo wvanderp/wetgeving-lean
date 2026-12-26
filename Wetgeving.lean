@@ -24,6 +24,7 @@ import Wetgeving.Gemeente.Nissewaard.CameratoezichtNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.CamperplaatsenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.CollectieveFestiviteitenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.DrankgebruikNissewaard.Regeling
+import Wetgeving.Gemeente.Nissewaard.FietsenstallingStationNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.GebiedsontzeggingNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.HondenlosloopgebiedenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.KamerverhuurNissewaard.Regeling
@@ -37,6 +38,7 @@ import Wetgeving.Gemeente.Nissewaard.ToezichthoudersNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.VechtsportNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.VeiligheidsrisicogebiedenNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.VerordeningSpeelautomatenhal.Regeling
+import Wetgeving.Gemeente.Nissewaard.VoerverbodStationNissewaard.Regeling
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.Regeling
 import Wetgeving.Internationaal.EVRM.Regeling
 import Wetgeving.Internationaal.IVRK.Regeling

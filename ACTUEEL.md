@@ -6,7 +6,7 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 219 |
+| actueel | 222 |
 | gewijzigd, regels nakijken | 9 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
@@ -110,9 +110,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 
 Of er bij een APV-artikel een uitvoeringsbesluit is, is voor het laatst onderzocht voor 2024-02-09 (`onderzoeksdatum` in `Basis/Looptijd.lean`).
 
-- [ ] 2025-12-19: [Aanwijzingsbesluit camperplaatsen Nissewaard](https://lokaleregelgeving.overheid.nl/CVDR750300)
-- [ ] 2025-11-06: [Aanwijzingsbesluit voerverbod bus- en metrostation Spijkenisse Centrum](https://lokaleregelgeving.overheid.nl/CVDR746205)
-- [ ] 2025-11-06: [Aanwijzingsbesluit fietsenstalling en stallingverbod bus- en metrostation Spijkenisse Centrum](https://lokaleregelgeving.overheid.nl/CVDR746224)
 
 ## Nieuwe regelingen van Nissewaard: overige
 

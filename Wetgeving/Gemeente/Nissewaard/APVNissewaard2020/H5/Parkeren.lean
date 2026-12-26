@@ -3,6 +3,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H5.Gemeenschappelijk
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Definities
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BesluitVoertuigen.H03.Keuringsplicht
+import Wetgeving.Gemeente.Nissewaard.FietsenstallingStationNissewaard.H01.Stalling
 import Wetgeving.Gemeente.Nissewaard.ParkeerexcessenGroteVoertuigenNissewaard.Regeling
 import Wetgeving.Rijk.RegelingVoertuigen.H01.Kampeerwagen
 import Wetgeving.Rijk.WetMilieubeheer.H10.Afvalstoffen
@@ -813,12 +814,43 @@ def art5_12_lid2_overtreding (l : DagenLezing) (besluiten : List Aanwijzingsbesl
   s.fietsOfBromfiets && aangewezenOp besluiten s.locatie s.dag && langerDanDagen l 30 s.periode
 
 /-- APV 5:12: overtreding van lid 1 of lid 2. Er is geen ontheffing. De aanwijzingen voor lid 1 en
-lid 2 zijn aparte besluiten. Op 9 februari 2024 is geen van beide bekend; het eerste gevonden besluit
-(Gemeenteblad 2025, 474389) geldt pas vanaf 6 november 2025. -/
+lid 2 staan apart, zoals `art5_12_lid1_besluit` en `art5_12_lid2_besluit`. -/
 @[artikel "5:12"]
 def art5_12_overtreding (l : DagenLezing) (besluitenLid1 besluitenLid2 : List Aanwijzingsbesluit)
     (s : Art5_12_Situatie) : Bool :=
   art5_12_lid1_overtreding besluitenLid1 s || art5_12_lid2_overtreding l besluitenLid2 s
+
+/-- APV 5:12 lid 1: het verbodsgebied rond het bus- en metrostation Spijkenisse Centrum (art. 3 van het besluit). -/
+@[artikel "5:12" 1]
+def art5_12_lid1_besluit : Aanwijzingsbesluit where
+  looptijd := FietsenstallingStationNissewaard.art4_looptijd
+  locaties := [FietsenstallingStationNissewaard.art3_gebied]
+
+/-- APV 5:12 lid 2: de twee tijdelijke fietsenstallingen bij het station (art. 2 van het besluit). -/
+@[artikel "5:12" 2]
+def art5_12_lid2_besluit : Aanwijzingsbesluit where
+  looptijd := FietsenstallingStationNissewaard.art4_looptijd
+  locaties := FietsenstallingStationNissewaard.art2_stallingen
+
+/-- **Je fiets bij het station Spijkenisse Centrum.** Rond het station mag hij nergens onbeheerd staan buiten een rek, ook niet even. In de twee
+tijdelijke stallingen mag het, maar niet langer dan dertig dagen achter elkaar. Voor 6 november 2025 gold geen van beide. -/
+theorem art5_12_station (l : DagenLezing) (stalling : Locatie) (hs : stalling ∈ FietsenstallingStationNissewaard.art2_stallingen)
+    (p : Periode) :
+    let s (locatie : Locatie) (d : Datum) (buiten : Bool) : Art5_12_Situatie :=
+      { voertuig := { rvv := { wvw := { fiets := true } } }, locatie, dag := d.nr, onbeheerdBuitenStalling := buiten, periode := p }
+    let overtreding := art5_12_overtreding l [art5_12_lid1_besluit] [art5_12_lid2_besluit]
+    overtreding (s FietsenstallingStationNissewaard.art3_gebied peildatum true) = true ∧
+    overtreding (s stalling peildatum false) = langerDanDagen l FietsenstallingStationNissewaard.art2_maxDagen p ∧
+    overtreding (s FietsenstallingStationNissewaard.art3_gebied ⟨2025, 11, 5⟩ true) = false := by
+  have h1 : aangewezenOp [art5_12_lid1_besluit] FietsenstallingStationNissewaard.art3_gebied peildatum.nr = true := by decide +kernel
+  have h2 : ∀ x ∈ FietsenstallingStationNissewaard.art2_stallingen,
+      aangewezenOp [art5_12_lid2_besluit] x peildatum.nr = true ∧ aangewezenOp [art5_12_lid1_besluit] x peildatum.nr = false := by
+    decide +kernel
+  have h3 : aangewezenOp [art5_12_lid1_besluit] FietsenstallingStationNissewaard.art3_gebied (⟨2025, 11, 5⟩ : Datum).nr = false ∧
+      aangewezenOp [art5_12_lid2_besluit] FietsenstallingStationNissewaard.art3_gebied (⟨2025, 11, 5⟩ : Datum).nr = false := by
+    decide +kernel
+  have m : FietsenstallingStationNissewaard.art2_maxDagen = 30 := rfl
+  simp [art5_12_overtreding, art5_12_lid1_overtreding, art5_12_lid2_overtreding, Art5_12_Situatie.fietsOfBromfiets, h1, h2 _ hs, h3, m]
 
 /-- Een fiets die 30 × 24 uur staat (van dag 0, 00.00 uur tot dag 30, 00.00 uur) is volgens de
 etmalen-lezing niet "langer dan dertig dagen", maar raakt wel 31 kalenderdagen. -/

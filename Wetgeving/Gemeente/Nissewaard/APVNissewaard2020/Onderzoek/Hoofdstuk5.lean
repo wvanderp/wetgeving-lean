@@ -1,3 +1,4 @@
+import Wetgeving.Gemeente.Nissewaard.FietsenstallingStationNissewaard.H01.Stalling
 import Wetgeving.Gemeente.Nissewaard.ParkeerexcessenGroteVoertuigenNissewaard.H01.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.NadereRegelsStandplaatsenNissewaard.H01.Standplaatsen
 
@@ -20,7 +21,7 @@ def grondslagen : List Grondslagonderzoek := [
   ⟨"5:8a", [], "slapen in een vrachtauto", .geldend "CVDR404478/1"⟩,
   ⟨"5:10", [1], "weggedeelten buiten de rijbaan", .nietGevonden⟩,
   ⟨"5:12", [1, 2], "stallen van fietsen en bromfietsen",
-    .pasLater "Gemeenteblad 2025, 474389" ⟨2025, 11, 6⟩⟩,
+    .pasLater "CVDR746224/1" FietsenstallingStationNissewaard.art4_looptijd.van⟩,
   ⟨"5:18", [2], "aanvraagformulier standplaats", NadereRegelsStandplaatsenNissewaard.formulier⟩,
   ⟨"5:18", [5], "nadere regels standplaatsen", .geldend "CVDR701460/2"⟩,
   ⟨"5:25", [1], "openbaar water met ligplaatsverbod", .nietGevonden⟩,

@@ -4,6 +4,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Aanwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Beperkingengebied
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Lokaal
 import Wetgeving.Gemeente.Nissewaard.HondenlosloopgebiedenNissewaard.H01.Aanwijzing
+import Wetgeving.Gemeente.Nissewaard.VoerverbodStationNissewaard.H01.Voerverbod
 import Wetgeving.Rijk.WetMilieubeheer.H01.Inrichting
 
 /-!
@@ -314,8 +315,8 @@ def Dierenverbod.onderdeel : Dierenverbod → Dierenonderdeel
   | .meerDan _ => .c
   | .voeren => .d
 
-/-- APV 2:60 lid 1: een aanwijzingsbesluit met de aangeduide dieren en de verboden. Voor Nissewaard
-is geen besluit gevonden; de besluiten zijn daarom invoer. -/
+/-- APV 2:60 lid 1: een aanwijzingsbesluit met de aangeduide dieren en de verboden. Het gevonden
+besluit staat in `art2_60_besluiten`. -/
 structure Dierenbesluit where
   plaatsen : Aanwijzingsbesluit
   dieren : List String
@@ -355,6 +356,25 @@ def art2_60_overtreding (besluiten : List Dierenbesluit) (s : Art2_60_Situatie) 
     besluiten.any fun b =>
       b.plaatsen.geldtVoor s.locatie s.dag && b.dieren.contains s.dier &&
         b.verboden.any fun v => v.geschonden s && !s.ontheffing.contains v.onderdeel
+
+/-- APV 2:60 lid 1: de besluiten van het college. Gevonden is het voerverbod op het bus- en metrostation Spijkenisse Centrum. -/
+@[artikel "2:60" 1]
+def art2_60_besluiten : List Dierenbesluit :=
+  [{ plaatsen := { looptijd := VoerverbodStationNissewaard.art3_looptijd, locaties := [VoerverbodStationNissewaard.art2_plaats] }
+     dieren := VoerverbodStationNissewaard.art2_dieren
+     verboden := [.voeren] }]
+
+/-- **Duiven voeren op het station Spijkenisse Centrum is verboden** sinds 6 november 2025; muizen voeren ook. Een hond voeren mag, en vogels
+bij je hebben zonder ze te voeren ook. Buiten het station verbiedt 2:60 niets. -/
+theorem art2_60_station :
+    let s : Art2_60_Situatie :=
+      { locatie := VoerverbodStationNissewaard.art2_plaats, dag := peildatum.nr, dier := "vogel", voert := true }
+    art2_60_overtreding art2_60_besluiten s = true ∧
+    art2_60_overtreding art2_60_besluiten { s with dier := "knaagdier" } = true ∧
+    art2_60_overtreding art2_60_besluiten { s with dier := "hond" } = false ∧
+    art2_60_overtreding art2_60_besluiten { s with voert := false, aantal := 20 } = false ∧
+    art2_60_overtreding art2_60_besluiten { s with locatie := "elders" } = false ∧
+    art2_60_overtreding art2_60_besluiten { s with dag := (⟨2025, 11, 5⟩ : Datum).nr } = false := by decide +kernel
 
 /-- Zonder aanwijzingsbesluit verbiedt 2:60 niets. -/
 theorem art2_60_zonder_besluit (s : Art2_60_Situatie) : art2_60_overtreding [] s = false := by

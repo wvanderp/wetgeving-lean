@@ -69,8 +69,8 @@ De APV verwijst naar besluiten die niet in CVDR of het Gemeenteblad zijn gevonde
 - Hoofdstuk 3: 3:2a; 3:3 lid 2; 3:4; 3:5 (maxima); 3:17 lid 2 onder d.
 - Hoofdstuk 4: 4:2 lid 2; 4:3 (formulier); 4:7; 4:10 lid 3; 4:11 lid 4; 4:13. Voor 4:19 is er sinds
   19 december 2025 het [besluit camperplaatsen](../CamperplaatsenNissewaard/README.md).
-- Hoofdstuk 5: 5:3; 5:6 lid 1 onder b; 5:8 lid 1; 5:10; 5:18 (formulier); 5:25; 5:32; 5:33; 5:36 lid 2. Voor 5:12 is er pas
-  een besluit vanaf november 2025.
+- Hoofdstuk 5: 5:3; 5:6 lid 1 onder b; 5:8 lid 1; 5:10; 5:18 (formulier); 5:25; 5:32; 5:33; 5:36 lid 2. Voor 5:12 is er sinds
+  6 november 2025 het [besluit voor het station](../FietsenstallingStationNissewaard/README.md).
 
 ## Een nieuwe versie
 

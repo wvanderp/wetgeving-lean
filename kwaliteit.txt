@@ -1,7 +1,7 @@
 # Bijgewerkt door `lake exe wetgeving kwaliteit --bijwerk`. Per regeling: regels, losse regels en
 # koppelingen die al kunnen maar nog ontbreken. De laatste twee gaan alleen omlaag; van nieuwe regels mag
 # hooguit een vijfde los staan. Moet een getal toch omhoog, wijzig het dan met de hand en zeg in de commit waarom.
-APVNissewaard2020 943 93 0
+APVNissewaard2020 946 92 0
 AVG 7 1 0
 AanmaningskostenRenkumHof2025 14 0 0
 AanplakbordenNissewaard 11 1 0
@@ -51,6 +51,7 @@ DwangsomAsielHaarlemRb2026 13 0 0
 DwangsomAsielRvS2022 3 0 0
 EVRM 3 0 0
 Energiewet 2 0 0
+FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 Gemeentewet 851 294 7
@@ -111,6 +112,7 @@ VerordeningMedischeHulpmiddelen 2 0 0
 VerordeningNautischBeheerZuidHolland2022 3 0 0
 VerordeningOnlineTussenhandel 4 0 0
 VerordeningSpeelautomatenhal 16 10 0
+VoerverbodStationNissewaard 4 0 0
 Vreemdelingenbesluit2000 32 0 0
 Vreemdelingenwet2000 89 0 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
