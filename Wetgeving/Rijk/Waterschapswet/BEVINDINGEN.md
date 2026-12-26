@@ -15,6 +15,8 @@ Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel 
 - **Overgangsrecht voor zittende bestuurders.** Art. 173 noemt art. 44a lid 4 en 5. Die staan sinds 2020 in art. 44k; art. 44a heeft nu twee leden (`art173_ledenBestaanNiet`).
 - **Vanaf 1 januari 2027: geheimen uit een besloten vergadering.** De Wet digitaal vergaderen decentrale overheden vernummert art. 35 lid 2 tot en met 5. Art. 55c lid 1 en de bijlage bij de Wet open overheid blijven lid 4 (en 5) noemen, waar de
   geheimhouding dan in lid 5 en het verslag in lid 6 staat (`art35_vernummering`).
+- **Toezending van een rekenkamerrapport.** Art. 97d lid 5 laat "de betrokken instelling" het rapport krijgen bij onderzoek op grond van art. 97a, maar dat gaat over het waterschap zelf. Bedoeld is art. 97c (`art97d_verkeerdArtikel`).
+- **De jaren van een gemeente.** Art. 97c lid 1 onder c en e telt de jaren dat "de gemeente" aandelen houdt of dat de betaling ten laste van "de gemeentebegroting" komt (`art97c_gemeente`).
 - **Overgenomen woorden.** Art. 51k lid 1 spreekt van "andere gemeenten", alsof het waterschap er zelf een is; art. 51ac lid 3 van "hoofdstuk VIOA".
 
 ## Bepalingen die niet doen wat zij lijken te doen
@@ -22,6 +24,8 @@ Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel 
 - **Een bewijs zonder eis.** Wie geen EU-burger is en een geborgde zetel krijgt, moet laten zien dat hij rechtmatig verblijft (art. 18 lid 4). Geen artikel maakt dat een vereiste: art. 31 vraagt alleen ingezetenschap en leeftijd
   (`art31_ruimerDanKiesrecht`). Van een gekozene vraagt de Kieswet die gegevens niet apart (`art18_stukken_verschil`).
 - **De Friese eed.** De Nederlandse tekst van art. 34 gaat over gekozen óf benoemd worden, de Friese alleen over benoemd worden. De meeste leden zijn gekozen (`art34_friesGekozen`).
+- **Twee dagen wachten.** De voorzitter meldt een besluit dat voor vernietiging in aanmerking komt "twee dagen nadat" hij het weet (art. 158 lid 1). Art. 266 Provinciewet zegt "binnen twee dagen" (`art158_binnenOntbreekt`).
+- **Altijd een nieuw besluit.** Na vernietiging moet het waterschap opnieuw besluiten, ook als er niets te regelen valt (`art163_altijd`).
 - **Rekenkamerlid en bestuurslid.** Art. 51af verbiedt een rekenkamerlid om bestuurder te zijn, maar art. 31 en 47 verbieden het omgekeerde niet (`rekenkamer_eenrichting`).
 - **Weigering van een geborgde zetel.** Bij niet-toelating, overlijden en ontslag moet de organisatie een ander benoemen. Slaat de benoemde de zetel af, dan staat dat er niet (`weigering_zonderVervolg`).
 - **Aftreden "a en b".** Het dagelijks bestuur treedt na de verkiezing af als de helft van het nieuwe is benoemd "en" binnen drie maanden (art. 41 lid 4). Letterlijk moet beide gelden; gelezen is wat het eerst komt (`art41_lid4_aftreden`).
@@ -38,3 +42,9 @@ Gevonden bij het uitwerken van de toestand van 1 januari 2026, door elk artikel 
 - **Lekken in een commissie.** Alleen een lid van het algemeen bestuur kan van geheime informatie worden uitgesloten, een commissielid van buiten niet (`art55d_lid5_grenzen`).
 - **Een andere voorzitter dan aanbevolen.** De minister hoeft het algemeen bestuur dan alleen te horen; bij een burgemeester zijn zwaarwegende gronden nodig (`voordracht_andereKandidaat`).
 - **Een even aantal of 22 leden maakt uit.** Tot en met 22 leden gaan de restzetels naar de grootste overschotten, daarboven naar de grootste gemiddelden (`verkiezing_stelsel`).
+- **Uit zichzelf vertellen hoeft niet.** Dagelijks bestuur en voorzitter geven alleen gevraagde inlichtingen (art. 89 en 97). Een college en gedeputeerde staten moeten ook ongevraagd geven wat de raad of provinciale staten nodig hebben
+  (`inlichten_naastProvinciewet`).
+- **Een ontslagen dagelijks bestuurder kan naar de rechter.** Voor een wethouder of gedeputeerde sluit bijlage 2 bij de Awb het beroep uit, voor art. 41 lid 5 niet (`ontslag_welBeroep`).
+- **Dubbele hechtenis bij herhaling.** Alleen de Waterschapswet kent bij een keur een zwaarder maximum binnen een jaar (`art81_recidive`).
+- **Leges blijven bij het algemeen bestuur.** Een raad en provinciale staten kunnen het heffen van rechten overdragen, het algemeen bestuur niet (`art83_naastProvinciewet`). De instelling van de rekenkamer staat hier, net als in de Provinciewet, niet in de
+  lijst van wat niet kan worden overgedragen (`overdraagbaar_lijst`).

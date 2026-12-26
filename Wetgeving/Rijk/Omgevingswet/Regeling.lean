@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 import Wetgeving.Rijk.Omgevingswet.H02.Omgevingsplan
+import Wetgeving.Rijk.Omgevingswet.H02.Waterschap
 import Wetgeving.Rijk.Omgevingswet.H05.BevoegdGezag
 import Wetgeving.Rijk.Omgevingswet.H05.Vergunning
 import Wetgeving.Rijk.Omgevingswet.H10.Gedoogplichten

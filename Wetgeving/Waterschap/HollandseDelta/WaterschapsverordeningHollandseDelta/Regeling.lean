@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.H02.Waterstaatswerken
 import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.H05.Wegen
+import Wetgeving.Waterschap.HollandseDelta.WaterschapsverordeningHollandseDelta.Samenhang.Waterschapswet
 
 /-! # Waterschapsverordening Hollandse Delta -/
 

@@ -1,4 +1,4 @@
-import Basis.Verwijzing
+import Wetgeving.Rijk.Omgevingswet.H02.Waterschap
 
 /-!
 # Waterschapswet, art. 1, 2 en 10: het waterschap, zijn taken en zijn organen
@@ -45,8 +45,14 @@ inductive Taak where
   | andere
   deriving DecidableEq, Repr
 
-vereist Omgevingswet art "2.17" voor Taak omdat "de zuivering van stedelijk afvalwater door het waterschap"
-vereist Omgevingswet art "2.16" lid 3 voor Taak omdat "andere passende systemen dan een vuilwaterriool"
+/-- Art. 1 lid 2: de taak van art. 2.17 Omgevingswet waarop zij rust; `none`: die wet draagt haar niet op. -/
+@[artikel "1" 2, artikel "1" 3]
+def Taak.volgensOmgevingswet : Taak → Option Omgevingswet.Waterschapstaak
+  | .watersysteembeheer | .muskusEnBeverratten => some (.watersystemen true)
+  | .zuivering => some .zuivering
+  | .wegenbeheer => some (.wegen true)
+  /- Een ander passend systeem noemt art. 2.17 niet; art. 2.16 lid 3 laat het toe. -/
+  | .zuiveringAnderSysteem | .andere => none
 
 /-- Art. 1 lid 2, eerste volzin, en lid 3: hoort de taak bij elk waterschap? De bestrijding van ratten is deel van het watersysteembeheer. -/
 @[artikel "1" 2, artikel "1" 3]
@@ -62,6 +68,11 @@ def Taak.regelingMag (t : Taak) (opgedragen onverenigbaarMetGoedeOrganisatie : B
 theorem taak_keuze (o : Bool) : Taak.wegenbeheer.regelingMag false o = true ∧ Taak.watersysteembeheer.regelingMag false o = o ∧ Taak.muskusEnBeverratten.regelingMag false o = o ∧
     Taak.zuivering.regelingMag false o = o ∧ Taak.zuiveringAnderSysteem.regelingMag false o = o ∧ (∀ t : Taak, t.regelingMag true o = true) := by
   cases o <;> exact ⟨rfl, rfl, rfl, rfl, rfl, fun t => by cases t <;> rfl⟩
+
+/-- **Neemt een gemeente de zuivering over, dan staat zij nog wel in art. 1 als taak van het waterschap.** Art. 2.17 lid 3 Omgevingswet laat dat toe bij gezamenlijk besluit. Het waterbeheer en de wegen kunnen zo niet naar de gemeente. Een ander systeem dan
+het riool rust op art. 2.16 lid 3 van die wet. -/
+theorem taak_omgevingswet (g d : Bool) : (Taak.zuivering.volgensOmgevingswet.map (·.bijWaterschap g d)) = some (!(g && d)) ∧ (Taak.watersysteembeheer.volgensOmgevingswet.map (·.bijWaterschap g d)) = some true ∧
+    (Taak.wegenbeheer.volgensOmgevingswet.map (·.bijWaterschap g d)) = some true ∧ Taak.zuivering.kerntaak = true ∧ Taak.zuiveringAnderSysteem.volgensOmgevingswet = none ∧ (Omgevingswet.Afvoer.anderSysteem true).toegestaan = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 1 lid 1: is het lichaam een waterschap? Een openbaar lichaam met de waterstaatkundige verzorging van een bepaald gebied als doel. -/
 @[artikel "1" 1]

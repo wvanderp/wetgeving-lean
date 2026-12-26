@@ -1,5 +1,7 @@
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Waterschapswet.H04.Vergadering
+import Wetgeving.Rijk.Waterschapswet.H10.AlgemeenBestuur
+import Wetgeving.Rijk.Waterschapswet.H21.Vernietiging
 
 /-!
 # De Waterschapswet binnen art. 133 van de Grondwet
@@ -21,5 +23,14 @@ theorem art35_grondwet133 (g v : Nat) (z b : Bool) (h : art35_besloten (art35_li
   refine ⟨by rw [h]; decide, by decide, ?_⟩
   simp only [art35_besloten, art35_lid2_deurenDicht, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
   exact ⟨h.2, h.1.imp And.symm id⟩
+
+/-- **Een gemeente heeft haar verordenende bevoegdheid uit de Grondwet, een waterschap uit de wet.** Art. 133 lid 2 Grondwet draagt de wetgever op die te regelen, en art. 78 doet dat zelf: alleen voor de taken uit het reglement. -/
+theorem art78_grondwet133 (t : Taak) (r : Bool) : Grondwet.verordenendeBevoegdheid .waterschap = .wettelijk .regelen ∧ Grondwet.verordenendeBevoegdheid .gemeente = .grondwet ∧ Grondwet.art133_134_regeling.nageleefd (zelfGeregeld (art78_magVerordenen true (.taak t true) false)) = true ∧
+    art78_magVerordenen true (.taak t r) false = r ∧ art78_magVerordenen true .anderBelang false = false := by cases t <;> cases r <;> decide
+
+/-- **Elke vernietiging die art. 156 toelaat, mag van art. 133 lid 3 Grondwet**: wegens strijd met het recht of het algemeen belang. Een koninklijk besluit is er niet voor nodig, bij een gemeente wel. -/
+theorem art156_grondwet133 (s : Gemeentewet.Beslissingssoort) (b : Awb.TeVernietigen) (g : Awb.Vernietigingsgrond) (dag : Dag) (_ : art156_kanVernietigen s .gedeputeerdeStaten b g dag = true) :
+    Grondwet.vernietigingToegestaan .waterschap false (Gemeentewet.vernietigingsgrondGrondwet g) = true ∧ Grondwet.vernietigingToegestaan .gemeente false (Gemeentewet.vernietigingsgrondGrondwet g) = false := by
+  cases g <;> simp [Grondwet.vernietigingToegestaan, Gemeentewet.vernietigingsgrondGrondwet]
 
 end Wetgeving.Waterschapswet

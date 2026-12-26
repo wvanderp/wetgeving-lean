@@ -5,6 +5,8 @@ CVDR706094, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR706094/11).
 ## Uitgewerkt
 
 - `H02/Waterstaatswerken.lean`: art. 1.3, 1.8, 1.14, 2.2, 2.126–2.128, 2.132 en 2.159 (steigers, werken, recreatief varen), en het overgangsrecht van art. 7.1 lid 4.
+- `Samenhang/Waterschapswet.lean`: waarop de verordening steunt. Zij is medebewind op grond van art. 2.5 [Omgevingswet](../../../Rijk/Omgevingswet/README.md), geen eigen keur van art. 78
+  [Waterschapswet](../../../Rijk/Waterschapswet/README.md); de regels over wegen bestaan alleen omdat de provincie dit waterschap wegen laat beheren.
 - `H05/Wegen.lean`: art. 1.5, 5.12, 5.49–5.51 en 5.53 (uitwegen, gebruik van de weg, stallen).
 
 ## Gewijzigd sinds versie 2

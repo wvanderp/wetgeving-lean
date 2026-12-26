@@ -13,7 +13,7 @@ AfwijkendeSluitingstijdenNissewaard 8 0 0
 Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1206 407 7
+AlgemeneWetBestuursrecht 1206 405 7
 AlgemeneWetInzakeRijksbelastingen 13 2 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 189 0 0
@@ -56,7 +56,7 @@ GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
 Gemeentewet 857 93 4
-Grondwet 393 102 20
+Grondwet 393 101 20
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
@@ -75,7 +75,7 @@ NadereRegelsOpenbarePlaats 2 0 0
 NadereRegelsStandplaatsenNissewaard 24 3 0
 Omgevingsbesluit 7 0 0
 OmgevingsplanNissewaard 1 0 0
-Omgevingswet 49 3 0
+Omgevingswet 55 3 0
 Opiumwet 26 1 0
 OvergangswetNieuwBurgerlijkWetboek 1 0 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
@@ -123,7 +123,7 @@ Vreemdelingenwet2000 89 0 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 20 2 0
-Waterschapswet 233 0 0
+Waterschapswet 319 0 0
 Wegenverkeerswet1994 79 0 0
 Wegenwet 15 1 0
 WetAlgemeneBepalingenOmgevingsrecht 3 0 0
