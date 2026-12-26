@@ -38,6 +38,13 @@ def art5_voorziet (v : Voorwerp) : Bool := art1_lid1_g_verkeersteken v
 def art5_lid1_bevoegdGeplaatst (v : Voorwerp) (a : Aanwijzingen) (door : BevoegdGezag) : Bool :=
   art5_voorziet v && art2_bevoegdGezag v.water.beheerder a == some door
 
+/-- **Een bord van een ander telt niet.** Op gemeentelijk water zonder aanwijzing van provinciale staten is een verkeersteken alleen bevoegd
+geplaatst op beslissing van het college. -/
+theorem art5_lid1_gemeentewater (v : Voorwerp) (door : BevoegdGezag) (hb : v.water.beheerder = .gemeente)
+    (h : art5_lid1_bevoegdGeplaatst v {} door = true) : door = .burgemeesterEnWethouders := by
+  simp only [art5_lid1_bevoegdGeplaatst, hb, art2_bevoegdGezag, Bool.and_eq_true, beq_iff_eq, Option.some.injEq] at h
+  exact h.2.symm
+
 /-- Een steiger is geen verkeersteken, dus daar blijft APV 5:24 gelden (voor zover ook het BPR en
 de andere regelingen niet voorzien). -/
 theorem art5_steiger (w : Water) : art5_voorziet ⟨w, false⟩ = false := by
@@ -65,6 +72,13 @@ def Art3_Belang.lid1 : Art3_Belang → Bool
 /-- Art. 3: regels krachtens art. 4 dienen ten minste één belang van lid 1. -/
 @[artikel "3"]
 def art3_regelToegestaan (belangen : List Art3_Belang) : Bool := belangen.any Art3_Belang.lid1
+
+/-- **Zwemmers en natuur zijn nooit genoeg.** Een regel die alleen personen te water of het landschap beschermt, mag er niet komen; met één
+belang van lid 1 erbij wel. -/
+theorem art3_lid2_nooitAlleen :
+    art3_regelToegestaan [.personenTeWater, .landschapEnNatuur] = false ∧
+      ∀ (b : Art3_Belang) (l : List Art3_Belang), b.lid1 = true → art3_regelToegestaan (b :: l) = true :=
+  ⟨rfl, fun b l h => by simp [art3_regelToegestaan, h]⟩
 
 /-- Art. 42: de gemeenteraad mag over hetzelfde onderwerp regels stellen, voor zover die niet in
 strijd zijn met regels bij of krachtens deze wet. Dit is de grondslag voor de aanvullende APV-regels

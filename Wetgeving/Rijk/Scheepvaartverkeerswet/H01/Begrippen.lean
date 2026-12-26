@@ -4,9 +4,7 @@ import Basis.Tijd
 /-!
 # Scheepvaartverkeerswet, hoofdstuk 1: begrippen en bevoegd gezag (art. 1 en 2)
 
-Bron: BWBR0004364, toestand 1 juli 2021 (`BWBR0004364_2021-07-01_0.xml` uit de BWB-repository),
-geldend tot 1 juli 2025 en dus op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0004364/2024-02-09>
+Bron: BWBR0004364, toestand 4 juni 2026. <https://wetten.overheid.nl/BWBR0004364/2026-06-04>
 
 APV 5:24 lid 4 wijkt voor situaties waarin de Scheepvaartverkeerswet voorziet. Het
 Binnenvaartpolitiereglement berust op art. 4 van deze wet; de Verordening nautisch beheer
@@ -74,6 +72,12 @@ def art2_bevoegdGezag (b : Beheerder) (a : Aanwijzingen) : Option BevoegdGezag :
   | .gemeente | .geen =>
       some (if a.gedeputeerdeStatenLid4 then .gedeputeerdeStaten else .burgemeesterEnWethouders)
   | .waterschap => if a.gedeputeerdeStatenLid4 then some .gedeputeerdeStaten else a.waterschapsweg
+
+/-- **Provinciale staten kunnen alleen water van de gemeente, van een waterschap of zonder beheerder aan gedeputeerde staten geven** (lid 4). Voor
+rijkswater en water van een gemeenschappelijke regeling maakt hun aanwijzing niets uit. -/
+theorem art2_lid4_bereik (b : Beheerder) (a : Aanwijzingen) (h : b = .rijk ∨ b = .gemeenschappelijkeRegeling) :
+    art2_bevoegdGezag b { a with gedeputeerdeStatenLid4 := true } = art2_bevoegdGezag b { a with gedeputeerdeStatenLid4 := false } := by
+  rcases h with h | h <;> subst h <;> rfl
 
 /-- Op gemeentelijk water en op water zonder beheerder is het college bevoegd gezag. -/
 theorem art2_gemeente : art2_bevoegdGezag .gemeente {} = some .burgemeesterEnWethouders ∧

@@ -11,7 +11,7 @@ def regeling : Regelingsgegevens where
   naam := "Scheepvaartverkeerswet"
   soort := .wet
   id := some "BWBR0004364"
-  toestand := some "2021-07-01"
-  bron := some "https://wetten.overheid.nl/BWBR0004364/2024-02-09"
+  toestand := some "2026-06-04"
+  bron := some "https://wetten.overheid.nl/BWBR0004364/2026-06-04"
 
 end Wetgeving.Scheepvaartverkeerswet
