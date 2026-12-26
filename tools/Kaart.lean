@@ -25,6 +25,7 @@ Vragen aan de kaart (bouw eerst: lake build)
 Onderhoud
   sync [--check]                      werk de importlijsten bij (Regeling.lean, Bron.lean, Wetgeving.lean)
   kwaliteit --bijwerk                 leg de nieuwe stand vast in kwaliteit.txt
+  labels                              elk artikel met een `@[artikel]`, per regel `<regeling> <artikel>`
   controleer                          controleer de opzet, de bewijzen en de stand van het project
   nieuw <laag>/<Sleutel> \"<naam>\" [id]  maak de map van een regeling, bijvoorbeeld
                                       nieuw Rijk/Paspoortwet \"Paspoortwet\" BWBR0005212"
@@ -187,6 +188,12 @@ def dekking (k : Kaart) : Option String → IO Unit
       IO.println s!"{m.sleutel}: {dekkingTekst d}{k.vervallenTekst m.sleutel}"
     IO.println s!"\nSamen {n} van {t} artikelen, bij de regelingen met een officiële artikellijst."
 
+/-- Wat Lean zelf aan labels kent; `tools/test_actualiteit.py` legt dit naast wat het script in de tekst leest. -/
+def labels (k : Kaart) : IO Unit := do
+  for m in k.mappen do
+    if m.hoofd == "Regeling" then
+      for a in sorteer (k.artikelen.getD m.sleutel {}).toArray do IO.println s!"{m.sleutel} {a}"
+
 def controleer (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   for (p, _) in ← teSynchroniseren k.mappen do f := f.push s!"{p}: importlijst klopt niet; draai `lake exe wetgeving sync`"
@@ -284,6 +291,7 @@ unsafe def voerUit : List String → IO UInt32
     let _ ← k.zoek s
     zonderLabel k (some s)
     return 0
+  | ["labels"] => do labels (← laad (← alleMappen)); return 0
   | ["controleer"] => do
     let f ← controleer (← laad (← alleMappen))
     for r in f do IO.eprintln r

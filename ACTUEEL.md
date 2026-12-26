@@ -22,13 +22,15 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **BesluitActiviteitenLeefomgeving**: 2024-01-01 → [2026-12-18](https://wetten.overheid.nl/BWBR0041330/2026-12-18)
   - artikelen met een regel, gewijzigd: 3.39, 3.152, 6.1, 11.126
   - gewijzigd en genoemd in onze toelichting: 6.58, 6.59, 11.131
-  - nieuwe artikelen: 4.132a, 4.563a, 4.595a, 4.595b, 4.791da, 4.791ka, 4.924a, 4.934a, 4.941c, 4.941d, 4.976a, 4.976b, 4.976c, 4.976d, 4.980a, 4.982a, 4.1003b, 4.1003c, 4.1063a, 4.1159a, 4.1176a, 4.1248a, 4.1258a, 5.6a, 5.16a, 5.16b, 5.16c, 5.24a, 6.17a, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11 en nog 4
-  - zonder regel, gewijzigd of vervallen: 401
+  - nieuwe artikelen: 4.132a, 4.563a, 4.791da, 4.791ka, 4.924a, 4.934a, 4.941c, 4.941d, 4.976a, 4.976b, 4.976c, 4.976d, 4.980a, 4.982a, 4.1003b, 4.1003c, 4.1063a, 4.1159a, 4.1176a, 4.1248a, 4.1258a, 5.6a, 5.16a, 5.16b, 5.16c, 5.24a, 6.17a, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11, 18.12, 18.13, 18.14, 18.15
+  - nieuw in de tekst, nog niet in werking: 4.595a (vanaf 2027-01-01), 4.595b (vanaf 2027-01-01)
+  - zonder regel, gewijzigd of vervallen: 405
   - een bijlage is gewijzigd
 - [ ] **BesluitBestuurlijkeBoeteOverlast**: 2024-01-01 → [2026-04-01](https://wetten.overheid.nl/BWBR0024941/2026-04-01)
   - een bijlage is gewijzigd
 - [ ] **BesluitBouwwerkenLeefomgeving**: 2024-01-01 → [2026-12-18](https://wetten.overheid.nl/BWBR0041297/2026-12-18)
-  - nieuwe artikelen: 2.7a, 2.16a, 2.21a, 4.10a, 4.160ba, 4.160f, 4.160g, 4.160f*, 4.160g*, 4.181a, 5.21e, 5.21f, 5.21g, 5.21h, 5.25, 5.26, 5.27, 5.28, 6.15a, 6.23a, 7.7a, 7.7b, 7.8a, 7.12a, 7.39a
+  - nieuwe artikelen: 2.7a, 4.10a, 4.160ba, 4.160f, 4.160g, 4.181a, 5.21e, 5.21f, 5.21g, 5.21h, 6.15a, 6.23a, 7.12a, 7.39a
+  - nieuw in de tekst, nog niet in werking: 2.16a, 2.21a, 4.160f*, 4.160g*, 5.25, 5.26, 5.27, 5.28, 7.7a, 7.7b, 7.8a
   - zonder regel, gewijzigd of vervallen: 190
   - een bijlage is gewijzigd
 - [ ] **BesluitProceskostenBestuursrecht**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0006358/2026-01-01)
@@ -46,7 +48,7 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 1
   - een bijlage is gewijzigd
 - [ ] **InvoeringsbesluitOmgevingswet**: 2024-01-01 → [2026-10-01](https://wetten.overheid.nl/BWBR0044923/2026-10-01)
-  - met de hand vergelijken, niet als artikel in de bron: 22:18, 22:20, 22:239, 22:240, 22:41, 22:42, 22:44, 22:53, 22:54, 22:63, 22:67, 22:70, 22:73
+  - met de hand vergelijken, niet als artikel in de bron: 22:18, 22:20, 22:239, 22:240, 22:246, 22:41, 22:42, 22:44, 22:53, 22:54, 22:63, 22:67, 22:70, 22:73
   - nieuwe artikelen: 8.1.11, 8.1.12, 8.1.13
   - zonder regel, gewijzigd of vervallen: 1
 - [ ] **InvoeringswetOmgevingswet**: 2024-01-01 → [2026-07-01](https://wetten.overheid.nl/BWBR0043660/2026-07-01)
@@ -58,10 +60,9 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - nieuwe artikelen: 70h
   - zonder regel, gewijzigd of vervallen: 10
 - [ ] **Kieswet**: 2023-06-20 → [2026-10-01](https://wetten.overheid.nl/BWBR0004627/2026-10-01)
-  - artikelen met een regel, gewijzigd: A 3, A 5, A 6, D 3, E 1, I 8, J 1, J 8, J 24, M 6a, Na 14, P 1b, Ua 4, W 1, W 2, W 4, Y 22b, Z 11, Z 12
-  - gewijzigd en genoemd in onze toelichting: E 11, E 17, E 18, E 19, J 4a, K 3, L 2, O 15, S 6, Z 8
-  - nieuwe artikelen: A 7, A 8, A 9, A 10, A 11, A 12, A 13, A 14, A 15, A 16, Ea 1, Ea 2, Ea 3, Ea 4, Ea 5, Ea 6, Ea 7, Ea 8, Ea 9, Ea 10, Ea 11, Ea 12, Ea 13, J 1a, J 13a, Na 26a, O 5a, O 16a, P 20b, Pa 8a, Pa 25a, Q 7, U 3a, Xa 4a, Ya 3b, Ya 12, Ya 29b, Ya 29c, Yb 1, Yb 2 en nog 11
-  - zonder regel, gewijzigd of vervallen: 46
+  - artikelen met een regel, gewijzigd: A 3, A 5, A 6, D 3, E 1, E 11, E 12, E 13, E 17, E 18, E 19, I 8, J 1, J 4a, J 8, J 24, K 3, L 2, L 7, M 6a, Na 14, O 15, P 1b, S 6, Ua 4, W 1, W 2, W 4, Y 22b, Z 8, Z 11, Z 12
+  - nieuwe artikelen: A 7, A 8, A 9, A 10, A 11, A 12, A 13, A 14, A 15, A 16, Ea 1, Ea 2, Ea 3, Ea 4, Ea 5, Ea 6, Ea 7, Ea 8, Ea 9, Ea 10, Ea 11, Ea 12, Ea 13, J 1a, J 13a, Na 26a, O 5a, O 16a, P 20b, Pa 8a, Pa 25a, Q 7, U 3a, Xa 4a, Ya 3b, Ya 12, Ya 29b, Ya 29c, Yb 1, Yb 2, Yb 4, Yb 5, Yb 6, Yb 7, Yb 8, Yb 9, Yb 9a, Yb 10, Yb 11, Yb 12, Z 2a
+  - zonder regel, gewijzigd of vervallen: 43
 - [ ] **KostenwetInvorderingRijksbelastingen**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0002645/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - zonder regel, gewijzigd of vervallen: 2
@@ -97,8 +98,7 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
 - [ ] **WaterschapsverordeningHollandseDelta**: versie 2 → [versie 11](https://lokaleregelgeving.overheid.nl/CVDR706094/11)
   - vergelijk de teksten met de hand
 - [ ] **Wegenverkeerswet1994**: 2024-01-01 → [2026-09-01](https://wetten.overheid.nl/BWBR0006622/2026-09-01)
-  - artikelen met een regel, gewijzigd: 1, 181
-  - gewijzigd en genoemd in onze toelichting: 182
+  - artikelen met een regel, gewijzigd: 1, 181, 182
   - nieuwe artikelen: 4aua, 4aub, 4auc, 4aud, 4aue, 4auf, 4aug, 4auh, 4aui
   - zonder regel, gewijzigd of vervallen: 79
 - [ ] **WetEconomischeDelicten**: 2024-01-01 → [2026-11-10](https://wetten.overheid.nl/BWBR0002063/2026-11-10)

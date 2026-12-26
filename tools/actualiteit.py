@@ -4,8 +4,8 @@ Gebruik:  python3 -I tools/actualiteit.py              schrijf alleen ACTUEEL.md
           python3 -I tools/actualiteit.py --bijwerk    werk ook de regelingen bij waar dat zonder nakijken kan
 
 Per regeling (BWB, CVDR en EUR-Lex) staat in ACTUEEL.md of zij is vervallen, welke artikelen anders zijn dan in de
-versie die wij hebben gelezen, en welke wijziging al vaststaat maar nog niet geldt. Daaronder staan de wetten en
-Nissewaardse regelingen die sinds het begin van dit project nieuw zijn.
+versie die wij hebben gelezen, welke nieuwe artikelen nog niet gelden, en welke wijziging al vaststaat maar nog niet
+geldt. Daaronder staan de wetten en Nissewaardse regelingen die sinds het begin van dit project nieuw zijn.
 
 Met --bijwerk schrijft het script in Regeling.lean:
   vervallen   de eerste dag waarop de regeling niet meer gold; daarmee is zij gemarkeerd
@@ -95,9 +95,24 @@ def plat(el, zonder=()):
     return re.sub(r"\s+", "", "".join(uit))
 
 
+class Artikelen(dict):
+    """Tekst per artikelnummer; `straks` zijn de nummers die in de tekst staan maar nog niet gelden, met hun datum."""
+
+    def __init__(self):
+        super().__init__()
+        self.straks = {}
+
+    def update(self, ander):
+        super().update(ander)
+        self.straks.update(ander.straks)
+
+
 def artikelen(xml, voor=""):
-    """Tekst per artikelnummer, en de tekst van alle bijlagen samen. Vervallen artikelen tellen niet mee."""
-    uit, bijlagen = {}, ""
+    """De artikelen, en de tekst van alle bijlagen samen. Vervallen artikelen tellen niet mee.
+
+    Het Basiswettenbestand geeft een artikel dat nog niet geldt `status="nogniet"`, met in `inwerking` de datum als die
+    vaststaat. CVDR kent dat niet."""
+    uit, bijlagen = Artikelen(), ""
     for a in ET.fromstring(xml).iter():
         tag = a.tag.split("}")[-1]
         if tag == "bijlage":
@@ -110,17 +125,32 @@ def artikelen(xml, voor=""):
         n = n or (a.get("label") or "").replace("Artikel", "").strip()
         if n:
             uit[voor + n] = uit.get(voor + n, "") + plat(a)
+            if a.get("status") == "nogniet":
+                uit.straks[voor + n] = a.get("inwerking") or ""
     return uit, bijlagen
 
 
 def verschil(oud, nieuw):
     (a, ba), (b, bb) = oud, nieuw
-    return {"gewijzigd": [n for n in b if n in a and a[n] != b[n]], "nieuw": [n for n in b if n not in a],
+    # Een artikel dat er al stond en intussen in werking trad, is ook gewijzigd.
+    return {"gewijzigd": [n for n in b if n in a and (a[n] != b[n] or n in a.straks and n not in b.straks)],
+            "nieuw": [n for n in b if n not in a and n not in b.straks],
+            "straks": [n + (f" (vanaf {b.straks[n]})" if b.straks[n] else "") for n in b if n not in a and n in b.straks],
             "vervallen": [n for n in a if n not in b], "bijlage": ba != bb, "onbekend": not a or not b,
             "gezien": {Regeling.norm(n) for n in a}}
 
 
 # --- de regelingen in dit project ---
+
+# Elk attribuut, ook over meer regels; een haakje in een tekst sluit het niet af.
+ATTRIBUUT = re.compile(r'(?:@|\battribute\s*)\[((?:[^\]"]|"[^"]*")*)\]')
+LABEL = re.compile(r'\bartikel\s+"([^"]+)"')
+
+
+def labels(lean):
+    """De nummers van alle `@[artikel "…"]` in Leantekst, ook als er meer in één attribuut staan."""
+    return [n for a in ATTRIBUUT.findall(lean) for n in LABEL.findall(a)]
+
 
 NR = r"(?:[A-Z][a-z]? )?\d+[a-z]*(?:[.:]\d+[a-z]*)*"
 
@@ -138,7 +168,7 @@ class Regeling:
         self.gelezen = self.uit("toestand") if len(self.ids) == 1 else (self.uit("toestand") or BEGIN)
         self.gelezen = self.gelezen or (kop[0] if len(kop) == 1 else VANDAAG)
         lean = "\n".join(p.read_text() for p in self.map.rglob("*.lean") if p != bestand)
-        self.regels = {self.norm(n) for n in re.findall(r'@\[artikel "([^"]+)"', lean)}
+        self.regels = {self.norm(n) for n in labels(lean)}
         # Ook een definitie zonder tag kan een artikel vastleggen: art2_29_lid1_…
         self.namen = set(re.findall(r"(?:def|theorem|structure|inductive|abbrev)\s+(?:\w+\.)*[aA]rt(\w+)", lean))
         # Of een toelichting noemt het: "art. 3, 4 en 8".
@@ -199,7 +229,7 @@ def volgende_dag(d):
 
 
 def bekijk_bwb(r):
-    oud, nieuw, versies, eindes = ({}, ""), ({}, ""), [], []
+    oud, nieuw, versies, eindes = (Artikelen(), ""), (Artikelen(), ""), [], []
     anders = False
     for i in r.ids:
         ts = sorted(bwb.toestanden(i))
@@ -215,9 +245,11 @@ def bekijk_bwb(r):
             continue
         versies.append(nu[-1][0])
         voor = f"{bwb.BOEKEN[i]}:" if len(r.ids) > 1 else ""
-        if nu[-1][2] == toen[-1][2]:
+        if nu[-1][2] != toen[-1][2]:
+            anders = True
+        elif len(r.ids) == 1:
             continue
-        anders = True
+        # Van een ongewijzigd boek moeten de nummers wel bekend zijn, anders lijken zij onvindbaar.
         for doel, t in ((oud, toen[-1]), (nieuw, nu[-1])):
             a, b = artikelen(haal_vast(t[2]), voor)
             doel[0].update(a)
@@ -292,7 +324,7 @@ def bekijk_eu(rs):
         nu = [k for k in ks if gelezen < k[-8:] <= VANDAAG.replace("-", "")]
         if nu:
             r.nieuw = nu[-1]
-            r.verschil = {"gewijzigd": [], "nieuw": [], "vervallen": [], "bijlage": False, "onbekend": True,
+            r.verschil = {"gewijzigd": [], "nieuw": [], "straks": [], "vervallen": [], "bijlage": False, "onbekend": True,
                           "gezien": r.regels}
 
 
@@ -393,10 +425,6 @@ def werk_bij(r):
     return f"{r.sleutel}: {oud} → {r.nieuw}"
 
 
-def komma(xs, hoogstens=40):
-    return ", ".join(xs[:hoogstens]) + (f" en nog {len(xs) - hoogstens}" if len(xs) > hoogstens else "")
-
-
 def verslag(rs, wetten, lokaal, gebruikers, peildatum, onderzoek):
     actueel = [r for r in rs if not r.fout and not r.verschil and not (r.einde and r.einde <= VANDAAG)]
     vervallen = sorted((r for r in rs if r.einde and r.einde <= VANDAAG), key=lambda r: r.sleutel)
@@ -422,9 +450,10 @@ def verslag(rs, wetten, lokaal, gebruikers, peildatum, onderzoek):
                         ("artikelen met een regel, nu vervallen", [n for n in v["vervallen"] if n in raak]),
                         ("gewijzigd en genoemd in onze toelichting", r.noemt()),
                         ("met de hand vergelijken, niet als artikel in de bron", [] if v["onbekend"] else r.onvindbaar()),
-                        ("nieuwe artikelen", v["nieuw"])):
+                        ("nieuwe artikelen", v["nieuw"]),
+                        ("nieuw in de tekst, nog niet in werking", v["straks"])):
             if xs:
-                u.append(f"  - {kop}: {komma(xs)}")
+                u.append(f"  - {kop}: " + ", ".join(xs))
         rest = len(v["gewijzigd"]) + len(v["vervallen"]) - len(raak) - len(r.noemt())
         if rest:
             u.append(f"  - zonder regel, gewijzigd of vervallen: {rest}")
@@ -443,7 +472,7 @@ def verslag(rs, wetten, lokaal, gebruikers, peildatum, onderzoek):
     for r in vervallen:
         g = sorted(gebruikers.get(r.sleutel, set()) - sleutels_weg)
         vak = "[ ] " if g and r.einde > BEGIN else ""
-        u.append(f"- {vak}**{r.sleutel}**, sinds {r.einde}" + (f"; nog gebruikt door {komma(g, 12)}" if g else ""))
+        u.append(f"- {vak}**{r.sleutel}**, sinds {r.einde}" + ("; nog gebruikt door " + ", ".join(g) if g else ""))
     u += ["", "## Komt eraan", "", "Al bekendgemaakt, nog niet in werking.", ""]
     for d, s, r in straks:
         weg = f"; vervalt op {r.einde}" if r.einde and r.einde > VANDAAG else ""

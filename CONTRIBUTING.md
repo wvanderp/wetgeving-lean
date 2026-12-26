@@ -51,6 +51,12 @@ Zijn de artikelen waarover wij regels hebben niet veranderd, dan neemt het scrip
 3. Haal de nieuwe artikelnummers op: `python3 -I tools/bron_bwb.py --datum <vandaag> <Sleutel>`.
 4. Zet pas daarna `toestand` (rijk) of `bron` (gemeente, EU) in `Regeling.lean` op de nieuwe versie. Dat betekent: alles is nagekeken.
 
+Een artikel onder "nieuw in de tekst, nog niet in werking" geldt nog niet. Werk je het toch uit, laat de regel dat dan zeggen, met de
+ingangsdatum als die vaststaat; voorbeeld: [Etias.lean](Wetgeving/Rijk/Vreemdelingenwet2000/H01b/Etias.lean).
+
+Verander je het script, draai dan na `lake build` ook `python3 -I tools/test_actualiteit.py`. Die toets legt de labels die het script leest
+naast de labels die Lean kent (`lake exe wetgeving labels`).
+
 Een vervallen regeling krijgt van het script `vervallen := some "…"` en blijft staan. Kijk of een geldende regeling er nog op steunt en
 of er een opvolger is; die staat vaak onder "Nieuwe wetten".
 
