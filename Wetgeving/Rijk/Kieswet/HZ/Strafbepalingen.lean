@@ -4,8 +4,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Straffen
 /-!
 # Kieswet, hoofdstuk Z § 1: strafbepalingen, en de uitzonderingen op de AVG
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). De geldboetes volgen uit art. 23 Wetboek van Strafrecht.
-Het Wetboek van Strafrecht BES is niet uitgewerkt.
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). De geldboetes volgen uit art. 23 Wetboek van Strafrecht.
+Het Wetboek van Strafrecht BES is niet uitgewerkt. Hoe ronselen vóór 1 januari 2026 strafbaar was, staat in `HZ/RonselenTot2026.lean`.
 -/
 
 namespace Wetgeving.Kieswet
@@ -18,6 +18,9 @@ inductive Kiesdelict where
   | vervalsen
   /-- Art. Z 2: valse stukken gebruiken of in voorraad hebben. -/
   | valseStukkenGebruiken
+  /-- Art. Z 2a: opzettelijk en wederrechtelijk de uitslagprogrammatuur binnendringen, beschadigen of haar betrouwbare werking
+  beïnvloeden. Sinds 1 augustus 2025. -/
+  | programmatuurAantasten
   /-- Art. Z 3: stukken voorhanden hebben om ze wederrechtelijk te gebruiken. -/
   | voorhandenHebben
   /-- Art. Z 4 lid 1: een kiezer omkopen om volmacht te geven. -/
@@ -28,7 +31,7 @@ inductive Kiesdelict where
   | zichLatenOmkopen
   /-- Art. Z 6: als gemachtigde stemmen voor iemand die overleden is. -/
   | stemmenVoorOverledene
-  /-- Art. Z 8: stelselmatig volmachten ronselen. -/
+  /-- Art. Z 8: volmachten ronselen (`art_Z8_vervuld`). -/
   | ronselen
   /-- Art. Z 8a: in twee lidstaten stemmen voor het Europees Parlement. -/
   | dubbelStemmenEuropa
@@ -46,23 +49,26 @@ inductive Vrijheidsstraf where
   deriving DecidableEq, Repr
 
 /-- Art. Z 1–Z 10: de maximale vrijheidsstraf of geldboete. -/
-@[artikel "Z 1", artikel "Z 2", artikel "Z 3", artikel "Z 4", artikel "Z 6", artikel "Z 8", artikel "Z 8a", artikel "Z 9",
+@[artikel "Z 1", artikel "Z 2", artikel "Z 2a", artikel "Z 3", artikel "Z 4", artikel "Z 6", artikel "Z 8", artikel "Z 8a", artikel "Z 9",
   artikel "Z 10"]
 def art_Z1_Z10_straf : Kiesdelict → Vrijheidsstraf × Boetecategorie
-  | .vervalsen | .valseStukkenGebruiken => (.gevangenisstraf (.maanden 72), .vierde)
+  | .vervalsen | .valseStukkenGebruiken | .programmatuurAantasten => (.gevangenisstraf (.maanden 72), .vierde)
   | .voorhandenHebben => (.gevangenisstraf (.maanden 24), .vierde)
-  | .omkopenVolmacht | .omkopenOndersteuning | .zichLatenOmkopen => (.gevangenisstraf (.maanden 6), .derde)
+  | .omkopenVolmacht | .omkopenOndersteuning | .zichLatenOmkopen | .ronselen => (.gevangenisstraf (.maanden 6), .derde)
   | .stemmenVoorOverledene | .dubbelStemmenEuropa => (.hechtenis (.maanden 1), .tweede)
-  | .ronselen => (.hechtenis (.maanden 1), .derde)
   | .werkgever => (.hechtenis (.dagen 14), .tweede)
   | .afwezigStembureaulid => (.geen, .eerste)
 
-/-- Art. Z 11: Z 1 tot en met Z 4 zijn misdrijven, Z 6 tot en met Z 10 overtredingen. -/
+/-- Hoort het delict bij "de artikelen Z 1 tot en met Z 4"? Art. Z 2a ligt daartussen. -/
+@[artikel "Z 5" 1, artikel "Z 11"]
+def Kiesdelict.inZ1totZ4 : Kiesdelict → Bool
+  | .vervalsen | .valseStukkenGebruiken | .programmatuurAantasten | .voorhandenHebben | .omkopenVolmacht | .omkopenOndersteuning
+  | .zichLatenOmkopen => true
+  | _ => false
+
+/-- Art. Z 11: Z 1 tot en met Z 4 en Z 8 zijn misdrijven; Z 6, Z 8a, Z 9 en Z 10 overtredingen. -/
 @[artikel "Z 11"]
-def art_Z11_soort : Kiesdelict → Feitsoort
-  | .vervalsen | .valseStukkenGebruiken | .voorhandenHebben | .omkopenVolmacht | .omkopenOndersteuning
-  | .zichLatenOmkopen => .misdrijf
-  | _ => .overtreding
+def art_Z11_soort (d : Kiesdelict) : Feitsoort := if d.inZ1totZ4 || d == .ronselen then .misdrijf else .overtreding
 
 /-- De maximale geldboete in euro op de peildatum. -/
 @[artikel "Z 1", artikel "Z 10"]
@@ -71,12 +77,36 @@ def Kiesdelict.maximumboete (d : Kiesdelict) : Nat := art23_lid4_bedrag (art_Z1_
 /-- Gevangenisstraf staat precies op de misdrijven. -/
 theorem art_Z11_pastBijStraf (d : Kiesdelict) :
     art_Z11_soort d = .misdrijf ↔ ∃ x, (art_Z1_Z10_straf d).1 = .gevangenisstraf x := by
-  cases d <;> simp [art_Z11_soort, art_Z1_Z10_straf]
+  cases d <;> simp [art_Z11_soort, art_Z1_Z10_straf, Kiesdelict.inZ1totZ4]
 
-/-- Op ronselen staat een boete van dezelfde categorie als op het omkopen voor een volmacht; op stemmen voor een overledene een
-lagere. -/
-theorem art_Z8_boete : Kiesdelict.maximumboete .ronselen = Kiesdelict.maximumboete .omkopenVolmacht ∧
+/-- Ronselen is even zwaar strafbaar als een kiezer omkopen om volmacht te geven, en allebei zijn het misdrijven. Stemmen voor een
+overledene is lichter. -/
+theorem art_Z8_alsOmkopen : art_Z1_Z10_straf .ronselen = art_Z1_Z10_straf .omkopenVolmacht ∧
+    art_Z11_soort .ronselen = art_Z11_soort .omkopenVolmacht ∧
     Kiesdelict.maximumboete .stemmenVoorOverledene < Kiesdelict.maximumboete .ronselen := by decide
+
+/-- Waartoe iemand een kiezer wil bewegen. -/
+@[artikel "Z 8"]
+inductive Ronseldoel where
+  /-- Onder a: het volmachtformulier op de stempas tekenen en de pas afgeven (art. L 14). -/
+  | stempasAfgeven
+  /-- Hetzelfde met een kiezerspas; ook dat is een volmacht volgens art. L 14 lid 2. -/
+  | kiezerspasAfgeven
+  /-- Onder b: een verzoekschrift om bij volmacht te stemmen indienen (art. L 8). -/
+  | verzoekschriftIndienen
+  | anders
+  deriving DecidableEq, Repr
+
+/-- Art. Z 8: opzettelijk een persoon benaderen om een volmacht te krijgen. Eén persoon is genoeg. -/
+@[artikel "Z 8"]
+def art_Z8_vervuld (opzettelijk : Bool) (benaderdePersonen : Nat) (doel : Ronseldoel) : Bool :=
+  opzettelijk && decide (1 ≤ benaderdePersonen) && (doel == .stempasAfgeven || doel == .verzoekschriftIndienen)
+
+/-- **Wie een kiezerspas ronselt, valt buiten art. Z 8.** Art. L 14 kent twee passen die in een volmacht kunnen worden omgezet; de
+strafbepaling noemt alleen de stempas. -/
+theorem art_Z8_kiezerspasNiet (o : Bool) (n : Nat) :
+    art_Z8_vervuld o n .kiezerspasAfgeven = false ∧ art_Z8_vervuld true (n + 1) .stempasAfgeven = true := by
+  simp [art_Z8_vervuld]
 
 /-- De rechten van art. 28 lid 1 Wetboek van Strafrecht die art. Z 5 noemt. -/
 @[artikel "Z 5"]
@@ -88,12 +118,27 @@ inductive OntzettingRecht where
   deriving DecidableEq, Repr
 
 /-- Art. Z 5: ontzetting kan na een misdrijf van Z 1–Z 4. Van het recht onder 3° alleen na Z 1–Z 3 en een vrijheidsstraf van ten
-minste een jaar. -/
+minste een jaar. Art. Z 2a valt in beide reeksen. -/
 @[artikel "Z 5"]
 def art_Z5_ontzettingMogelijk (d : Kiesdelict) (opgelegdeMaanden : Nat) : OntzettingRecht → Bool
-  | .nummer3 => (d == .vervalsen || d == .valseStukkenGebruiken || d == .voorhandenHebben) &&
+  | .nummer3 => (d == .vervalsen || d == .valseStukkenGebruiken || d == .programmatuurAantasten || d == .voorhandenHebben) &&
       decide (12 ≤ opgelegdeMaanden)
-  | _ => art_Z11_soort d == .misdrijf
+  | _ => d.inZ1totZ4
+
+/-- **Ronselen werd een misdrijf, maar art. Z 5 veranderde niet mee.** Wie een volmacht koopt, kan uit een ambt worden ontzet; wie haar
+ronselt niet, hoewel dezelfde straf dreigt. -/
+theorem art_Z5_ronselaarNiet (m : Nat) (r : OntzettingRecht) :
+    art_Z5_ontzettingMogelijk .ronselen m r = false ∧ art_Z11_soort .ronselen = .misdrijf ∧
+      art_Z5_ontzettingMogelijk .omkopenVolmacht m .nummer1 = true := by
+  cases r <;> simp [art_Z5_ontzettingMogelijk, Kiesdelict.inZ1totZ4, art_Z11_soort]
+
+/-- Wie de uitslagprogrammatuur aantast, kan net als een vervalser van stembiljetten zijn kiesrecht verliezen, vanaf een jaar
+vrijheidsstraf. -/
+theorem art_Z2a_alsVervalsen (m : Nat) (r : OntzettingRecht) :
+    art_Z1_Z10_straf .programmatuurAantasten = art_Z1_Z10_straf .vervalsen ∧
+      art_Z5_ontzettingMogelijk .programmatuurAantasten m r = art_Z5_ontzettingMogelijk .vervalsen m r ∧
+      (art_Z5_ontzettingMogelijk .programmatuurAantasten m .nummer3 = true ↔ 12 ≤ m) := by
+  refine ⟨rfl, by cases r <;> rfl, by simp [art_Z5_ontzettingMogelijk]⟩
 
 /-! ## De Algemene verordening gegevensbescherming -/
 

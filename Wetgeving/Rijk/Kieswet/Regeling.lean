@@ -10,12 +10,14 @@ import Wetgeving.Rijk.Kieswet.HH.Kandidatenlijst
 import Wetgeving.Rijk.Kieswet.HI.Onderzoek
 import Wetgeving.Rijk.Kieswet.HJ.Briefstemmen
 import Wetgeving.Rijk.Kieswet.HJ.Stemming
+import Wetgeving.Rijk.Kieswet.HJ.Volmachtgever
 import Wetgeving.Rijk.Kieswet.HN.Stemopneming
 import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 import Wetgeving.Rijk.Kieswet.HP.Zetelverdeling
 import Wetgeving.Rijk.Kieswet.HU.EersteKamer
 import Wetgeving.Rijk.Kieswet.HV.Opvolging
 import Wetgeving.Rijk.Kieswet.HY.EuropeesParlement
+import Wetgeving.Rijk.Kieswet.HZ.RonselenTot2026
 import Wetgeving.Rijk.Kieswet.HZ.Strafbepalingen
 import Wetgeving.Rijk.Kieswet.Samenhang.Grondwet
 import Wetgeving.Rijk.Kieswet.Samenhang.Zittingsduur

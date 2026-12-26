@@ -1,6 +1,6 @@
 # Bevindingen: Kieswet
 
-Gevonden bij het uitwerken van de toestand van 20 juni 2023. Latere wijzigingen zijn niet nagegaan.
+Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt nu bijgewerkt naar die van 1 oktober 2026.
 
 ## Inhoud
 
@@ -13,6 +13,11 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023. Latere wijzigingen 
 - **Geen zetel om te laten vervallen.** Art. P 16 lid 2 zegt niet welke zetel vervalt als de groep geen restzetels heeft verdeeld.
 - **Twee gelijke partijnamen op één dag.** Komen twee gelijkluidende verzoeken zonder ander gebrek op dezelfde dag binnen, dan worden ze allebei afgewezen (`art_G1_lid4f_beideAfgewezen`).
 - **Uitsluiting zonder eigen toets.** Art. B 5 lid 1 sluit iedereen uit die onherroepelijk is ontzet. Art. 54 lid 2 Grondwet vraagt daarbij een aangewezen delict en ten minste een jaar vrijheidsstraf. Die grens staat alleen in art. 28 Wetboek van Strafrecht. Houdt de rechter zich daaraan, dan wijzen beide wetten dezelfde mensen aan (`art_B5_grondwet54`); doet hij dat niet, dan lopen zij uiteen (`art_B5_volgtDeRechter`).
+- **Ronselen van een kiezerspas is niet strafbaar.** Art. L 14 laat een kiezer zijn stempas of zijn kiezerspas in een volmacht omzetten. Art. Z 8 noemt alleen de stempas en het schriftelijke verzoek (`art_Z8_kiezerspasNiet`).
+- **Ronselen is een misdrijf, maar kost niemand zijn ambt.** Sinds 1 januari 2026 staat op ronselen dezelfde straf als op het omkopen van een volmachtgever. Art. Z 5 laat ontzetting toe na de misdrijven van Z 1 tot en met Z 4 en is niet aangevuld met Z 8 (`art_Z5_ronselaarNiet`).
+- **Volmacht zonder opdracht.** De volmachtgever moet sinds 2026 zeggen op wie de gemachtigde stemt (art. L 2 lid 1). Doet hij dat niet, dan staat daar niets op: de aanvraag wordt niet afgewezen en het stembureau vraagt er niet naar (`art_L2_zonderInstructie`).
+- **"Uiterlijk" weggevallen.** Art. J 8, K 3 en L 7 zeggen sinds 12 februari 2025 dat een schriftelijk verzoek "op de vijfde dag voor de dag van de stemming" moet zijn ontvangen. Art. D 3, door dezelfde wet gewijzigd, zegt wel "uiterlijk op".
+- **Welke stemming?** Art. Ua 4 lid 2 telt de geregistreerde kiezers "vierendertig dagen voor de dag van de stemming". Tot 2025 stond erbij dat het om de stemming voor het kiescollege gaat. Hoofdstuk Ua zelf gaat over de stemming voor de Eerste Kamer; in die lezing valt de teldag op haar kandidaatstelling (`art_Ua4_lid2_naAanvraag`).
 
 ## Verwijzingen die niet kloppen
 
@@ -31,6 +36,7 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023. Latere wijzigingen 
 | Pa 17 | verklaring van art. Pa 11 | art. Pa 12 |
 | Xa 2 lid 1 | gemachtigde van art. Pa 12 | art. Pa 13 |
 | Y 22b lid 1 | gemeentelijk stembureau en art. O 14 | art. O 14 gaat over het nationaal briefstembureau |
+| Z 11 | art. Z 7 (vervallen sinds 2010) | geen |
 | Y 22b lid 2 | art. O 38 (bestaat niet) | onbekend |
 | Ya 46 lid 3 | art. G 5 lid 1, onderdelen b en c | onderdelen a en b (c bestaat niet) |
 

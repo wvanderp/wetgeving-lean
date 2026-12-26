@@ -4,36 +4,91 @@ import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 /-!
 # Kieswet, hoofdstuk J, K en L: stemmen in het stemlokaal, met een kiezerspas en bij volmacht
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). De termijnen voor verzoeken staan in
-`HC/Termijnen.lean`; briefstemmen in `HJ/Briefstemmen.lean`.
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). De termijnen voor verzoeken staan in
+`HC/Termijnen.lean`; briefstemmen in `HJ/Briefstemmen.lean`; wat de volmachtgever moet doen in `HJ/Volmachtgever.lean`.
 -/
 
 namespace Wetgeving.Kieswet
 
 open Wetgeving.WetOpDeIdentificatieplicht (Document art1_identiteitsbewijs)
 
-/-! ## Art. J 1: openingstijden, in minuten na middernacht -/
+/-! ## Art. J 1, J 1a en J 4a: openingstijden, in minuten na middernacht -/
 
 /-- Art. J 1 lid 2: van half acht tot negen uur 's avonds. -/
 @[artikel "J 1" 2]
 def art_J1_lid2_tijden : Nat × Nat := (uur 7 30, uur 21)
 
-/-- Art. J 1 lid 3 en 5: burgemeester en wethouders mogen eerder of later beginnen en eerder sluiten, niet later. Zo'n bureau
-is ten minste acht uur aaneen open; voor een mobiel stembureau (art. J 4a) geldt dat minimum niet. -/
-@[artikel "J 1" 3, artikel "J 1" 5, artikel "J 4a"]
-def art_J1_lid3_toegestaan (open_ dicht : Nat) (mobiel : Bool) : Bool :=
+/-- Art. J 1a lid 1 en 2 en J 4a lid 2: burgemeester en wethouders mogen eerder of later beginnen en eerder sluiten, niet later. Zo'n
+bureau is ten minste acht uur aaneen open; voor een mobiel stembureau (art. J 4a) geldt dat minimum niet.
+
+Interpretatiekeuze: ook een mobiel stembureau sluit uiterlijk om negen uur. Art. J 4a lid 2 laat de zittingstijden vrij, maar art. J 1
+lid 2 laat de stemming om negen uur eindigen. -/
+@[artikel "J 1a" 1, artikel "J 1a" 2, artikel "J 4a" 2]
+def art_J1a_toegestaan (open_ dicht : Nat) (mobiel : Bool) : Bool :=
   decide (open_ < dicht) && decide (dicht ≤ art_J1_lid2_tijden.2) && (mobiel || decide (open_ + uur 8 ≤ dicht))
 
 /-- De gewone openingstijden voldoen ook aan de eisen voor afwijkende tijden. -/
-theorem art_J1_gewoneTijden : art_J1_lid3_toegestaan (uur 7 30) (uur 21) false = true := by decide
+theorem art_J1_gewoneTijden : art_J1a_toegestaan (uur 7 30) (uur 21) false = true := by decide
 
 /-- Een niet-mobiel stembureau opent op zijn laatst om één uur 's middags. -/
-theorem art_J1_lid5_uiterlijkEenUur (o d : Nat) (h : art_J1_lid3_toegestaan o d false = true) : o ≤ uur 13 := by
-  simp only [art_J1_lid3_toegestaan, Bool.and_eq_true, decide_eq_true_eq, Bool.false_or] at h
+theorem art_J1a_lid2_uiterlijkEenUur (o d : Nat) (h : art_J1a_toegestaan o d false = true) : o ≤ uur 13 := by
+  simp only [art_J1a_toegestaan, Bool.and_eq_true, decide_eq_true_eq, Bool.false_or] at h
   have h2 : d ≤ 1260 := h.1.2
   have h3 : o + 480 ≤ d := h.2
   show o ≤ 780
   omega
+
+/-- Art. J 1a lid 3 en J 4a lid 4: de stemmen van zo'n bureau worden geteld op een tijdstip dat burgemeester en wethouders vaststellen,
+"doch niet voor eenentwintig uur". Tot 2026 was dat precies negen uur. -/
+@[artikel "J 1a" 3, artikel "J 4a" 4]
+def art_J1a_lid3_tellingToegestaan (telling : Nat) : Bool := decide (art_J1_lid2_tijden.2 ≤ telling)
+
+/-- Art. J 1a lid 4 en J 4a lid 5: begint het tellen niet meteen na de stemming, dan staan de aantallen ingenomen passen en volmachten al
+in het proces-verbaal. -/
+@[artikel "J 1a" 4, artikel "J 4a" 5]
+def art_J1a_lid4_aantallenVooraf (dicht telling : Nat) : Bool := decide (dicht < telling)
+
+/-- **Wie eerder sluit, telt nooit meteen.** De stembus blijft dan dicht tot ten minste negen uur, en daarom moet het bureau vóór die tijd
+vastleggen hoeveel kiezers er zijn geweest. Alleen wie om negen uur sluit, kan direct beginnen. -/
+theorem art_J1a_eerderDicht (o d t : Nat) (m : Bool) (h : art_J1a_toegestaan o d m = true) (ht : art_J1a_lid3_tellingToegestaan t = true) :
+    (d < uur 21 → art_J1a_lid4_aantallenVooraf d t = true) ∧ (art_J1a_lid4_aantallenVooraf d t = false → d = uur 21 ∧ t = uur 21) := by
+  simp only [art_J1a_toegestaan, Bool.and_eq_true] at h
+  have h1 : d ≤ 1260 := of_decide_eq_true h.1.2
+  have h2 : 1260 ≤ t := of_decide_eq_true ht
+  show (d < 1260 → decide (d < t) = true) ∧ (decide (d < t) = false → d = 1260 ∧ t = 1260)
+  simp only [decide_eq_true_eq, decide_eq_false_iff_not]
+  omega
+
+/-- Wat een lid van het stembureau tijdens de stemming doet. -/
+@[artikel "J 13a", artikel "J 25", artikel "J 26", artikel "J 37", artikel "J 38"]
+inductive Stembureautaak where
+  /-- Art. J 25: document en pas controleren (de voorzitter). -/
+  | identiteitVaststellen
+  /-- Art. J 25 lid 5 en 7: het volgnummer nagaan en de pas innemen (het tweede lid). -/
+  | pasInnemen
+  /-- Art. J 26 lid 3: bij de stembus (het derde lid). -/
+  | stembusBewaken
+  /-- Art. J 37: de orde handhaven (de voorzitter). -/
+  | ordeHandhaven
+  /-- Art. J 38: verklaren dat de zitting niet door kan gaan (de voorzitter). -/
+  | zittingSchorsen
+  deriving DecidableEq, Repr
+
+/-- Art. J 13a: de leden mogen hun taken tijdens de stemming onderling anders verdelen, behalve die van art. J 37 en J 38. -/
+@[artikel "J 13a"]
+def art_J13a_andersTeVerdelen : Stembureautaak → Bool
+  | .ordeHandhaven | .zittingSchorsen => false
+  | _ => true
+
+/-- Wie een taak mag doen, naar de wettelijke rol en de eigen verdeling van het bureau. -/
+@[artikel "J 13a"]
+def Stembureautaak.doorVoorzitterVereist (t : Stembureautaak) (andersVerdeeld : Bool) : Bool :=
+  (t == .identiteitVaststellen && !andersVerdeeld) || !art_J13a_andersTeVerdelen t
+
+/-- Een ander lid mag de passen controleren, maar alleen de voorzitter kan iemand tot de orde roepen of de zitting stilleggen. -/
+theorem art_J13a_voorzitterBlijft (t : Stembureautaak) :
+    t.doorVoorzitterVereist true = true ↔ t = .ordeHandhaven ∨ t = .zittingSchorsen := by
+  cases t <;> decide
 
 /-- Art. J 10: een werkgever geeft gelegenheid om te stemmen als dat niet buiten werktijd kan, voor ten hoogste twee uur. -/
 @[artikel "J 10"]
@@ -97,20 +152,41 @@ def art_J8_lid5_nieuweStempas : Option OngeldigeStempas → Bool
 
 /-! ## Art. J 24, J 25, K 11 en L 17: toelating -/
 
+/-- Waarvan de vermissing is gemeld. Sinds 1 oktober 2026 staat de identiteitskaart in een eigen wet. -/
+@[artikel "J 24" 2]
+inductive Vermissing where
+  /-- Art. 5a Paspoortwet: een reisdocument. -/
+  | reisdocument
+  /-- Art. 7 Wet op de Nederlandse identiteitskaart. -/
+  | identiteitskaart
+  /-- Bijvoorbeeld een rijbewijs. -/
+  | anders
+  deriving DecidableEq, Repr
+
 /-- Het identiteitsdocument: art. J 24 lid 1 onder a, of de bevestiging van een gemelde vermissing met een ander document
 met naam en foto (lid 2). -/
 @[artikel "J 24"]
 inductive Identificatie where
   | document (d : Document)
-  | vermissingGemeld (bevestigingAutoriteit documentMetNaamEnFoto : Bool)
+  | vermissingGemeld (v : Vermissing) (bevestigingAutoriteit documentMetNaamEnFoto : Bool)
   | geen
   deriving DecidableEq, Repr
 
 @[artikel "J 24" 1, artikel "J 24" 2]
 def Identificatie.geldig : Identificatie → Bool
   | .document d => art1_identiteitsbewijs d
-  | .vermissingGemeld b f => b && f
+  | .vermissingGemeld v b f => v != .anders && b && f
   | .geen => false
+
+vereist Paspoortwet art "5a" voor Identificatie.geldig omdat "lid 2: het melden van een vermist reisdocument"
+vereist WetOpDeNederlandseIdentiteitskaart art "7" voor Identificatie.geldig omdat "lid 2: het melden van een vermiste identiteitskaart"
+
+/-- **Wie zijn identiteitskaart kwijt is, kan met een bevestiging van de melding stemmen; wie zijn rijbewijs kwijt is niet**, hoewel hij met
+dat rijbewijs zelf wel had kunnen stemmen. -/
+theorem art_J24_lid2_vermissing (r : WetOpDeIdentificatieplicht.Rijbewijs) (h : WetOpDeIdentificatieplicht.art1_lid1_4_rijbewijs r = true) :
+    (Identificatie.vermissingGemeld .identiteitskaart true true).geldig = true ∧
+    (Identificatie.vermissingGemeld .anders true true).geldig = false ∧ (Identificatie.document (.rijbewijs r)).geldig = true :=
+  ⟨rfl, rfl, by simpa [Identificatie.geldig, art1_identiteitsbewijs] using h⟩
 
 /-- Wat het stembureau vaststelt over degene die komt stemmen. -/
 structure Aanmelding where

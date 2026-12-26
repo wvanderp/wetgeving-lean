@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HC.Zittingsduur
 /-!
 # Kieswet: de kalender rond een verkiezing
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`).
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`).
 
 De wet rekent bijna elke termijn vanaf de kandidaatstelling of de stemming. Een `Termijn` legt die afstand
 vast; `Termijn.dag` rekent haar uit en past art. Z 12 toe: valt de dag op een zaterdag, zondag of
@@ -125,17 +125,50 @@ def art_H10a_lid4_volgorde : Termijn := .naKandidaatstelling (weken 2)
 @[artikel "M 6" 3]
 def art_M6_lid3_verzending : Termijn := .voorStemming (weken 12)
 
-/-- Art. D 3 lid 2: een aanvraag om registratie als kiezer buiten Nederland. -/
+/-- Art. D 3 lid 2: een aanvraag om registratie als kiezer buiten Nederland, uiterlijk op de tweeënveertigste dag voor de stemming. -/
 @[artikel "D 3" 2]
-def art_D3_lid2_aanvraag : Termijn := .voorStemming (weken 6)
+def art_D3_lid2_aanvraag : Termijn := .voorStemming 42
 
-/-- Art. D 3 lid 3: een aanvraag om zo'n registratie te wijzigen. -/
+/-- Art. D 3 lid 3: een aanvraag om zo'n registratie te wijzigen, uiterlijk op de drieënzestigste dag. -/
 @[artikel "D 3" 3]
-def art_D3_lid3_wijziging : Termijn := .voorStemming (weken 9)
+def art_D3_lid3_wijziging : Termijn := .voorStemming 63
+
+/-- Art. D 3 lid 2, tweede zin: wie te laat is, wordt niet afgewezen; zijn aanvraag telt voor de volgende verkiezing. `none` in de lijst
+verkiezingen: er is er geen meer bekend. -/
+@[artikel "D 3" 2]
+def art_D3_lid2_teltVoor (ontvangen : Dag) (verkiezingen : List Verkiezingsdagen) : Option Verkiezingsdagen :=
+  verkiezingen.find? fun v => art_D3_lid2_aanvraag.opTijd v ontvangen
+
+/-- Een aanvraag telt nooit voor een verkiezing waarvoor zij te laat was. -/
+theorem art_D3_lid2_nooitTeLaat (d : Dag) (l : List Verkiezingsdagen) (v : Verkiezingsdagen) (h : art_D3_lid2_teltVoor d l = some v) :
+    d ≤ art_D3_lid2_aanvraag.dag v := by
+  simpa [Termijn.opTijd] using List.find?_some h
+
+/-- **De aanvraag kan nog twee dagen na de kandidaatstelling binnenkomen**, want tussen kandidaatstelling en stemming liggen 44 dagen. Een
+wijziging moet er negentien dagen vóór de kandidaatstelling zijn. Zonder verschuiving door art. Z 12. -/
+theorem art_D3_rondKandidaatstelling (k : Nat) (h : 63 ≤ k + 44) :
+    (k + 44) - 42 = k + 2 ∧ (k + 44) - 63 + 19 = k := by omega
+
+/-- Art. Ua 4 lid 2: op deze dag wordt geteld hoeveel kiezers voor het kiescollege van niet-ingezetenen zijn geregistreerd, 34 dagen voor de
+stemming. Interpretatiekeuze: bedoeld is de stemming voor het kiescollege; tot 12 februari 2025 stond dat er ("vijf weken voor de dag van
+de stemming voor de verkiezing van de leden van het kiescollege"). -/
+@[artikel "Ua 4" 2]
+def art_Ua4_lid2_peildag (stemming : Dag) : Dag := stemming - 34
+
+/-- **Wie zich op tijd aanmeldt, kan op de teldag geregistreerd zijn**: er zitten acht dagen tussen. De andere lezing, de stemming voor de
+Eerste Kamer, brengt de teldag precies op de dag van de kandidaatstelling voor de Eerste Kamer (art. T 1). -/
+theorem art_Ua4_lid2_naAanvraag (stemming kandidaatstellingEK : Nat) (h : 42 ≤ stemming) :
+    stemming - 42 + 8 = art_Ua4_lid2_peildag stemming ∧ art_Ua4_lid2_peildag (kandidaatstellingEK + 34) = kandidaatstellingEK := by
+  unfold art_Ua4_lid2_peildag
+  show @Eq Nat _ _ ∧ @Eq Nat (kandidaatstellingEK + 34 - 34) _
+  omega
 
 /-- Art. K 3 lid 3, J 8 lid 3 en L 7 lid 1: een schriftelijk verzoek om een kiezerspas, een nieuwe stempas of een
 volmacht. Wie buiten Nederland is geregistreerd, heeft voor de kiezerspas en de volmacht zes weken (art.
-K 7 lid 2 en L 9 lid 2). -/
+K 7 lid 2 en L 9 lid 2).
+
+Sinds 12 februari 2025 staat er "dient op de vijfde dag voor de dag van de stemming te zijn ontvangen", zonder "uiterlijk". Wij lezen dat
+als een uiterste dag: wat eerder binnenkwam, is op die dag ook ontvangen. -/
 @[artikel "J 8" 3, artikel "K 3" 3, artikel "K 7" 2, artikel "L 7" 1, artikel "L 9" 2]
 def art_K3_schriftelijk (geregistreerdBuitenNederland : Bool) : Termijn :=
   .voorStemming (if geregistreerdBuitenNederland then weken 6 else 5)
@@ -156,9 +189,9 @@ def art_M6b_verzoek (mondeling : Bool) : Termijn := .voorStemming (if mondeling 
 @[artikel "M 5" 3]
 def art_M5_lid3_uittreksel : Termijn := .voorStemming 8
 
-/-- Art. J 1 lid 3, J 4a lid 1, J 7 lid 2 en Na 2 lid 2: de mededeling van afwijkende stemtijden en mobiele
+/-- Art. J 1a lid 1, J 4a lid 1, J 7 lid 2 en Na 2 lid 2: de mededeling van afwijkende stemtijden en mobiele
 stembureaus, de ontvangst van de stempas en de bekendmaking van de zitting van het gemeentelijk stembureau. -/
-@[artikel "J 1" 3, artikel "J 4a" 1, artikel "J 7" 2, artikel "Na 2" 2]
+@[artikel "J 1a" 1, artikel "J 4a" 1, artikel "J 7" 2, artikel "Na 2" 2]
 def art_J7_lid2_stempas : Termijn := .voorStemming 14
 
 /-- Art. J 7a lid 1: het uittreksel van ongeldige stempassen. -/

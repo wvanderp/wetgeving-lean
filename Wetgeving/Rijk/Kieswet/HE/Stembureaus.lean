@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
 /-!
 # Kieswet, hoofdstuk E: kieskringen en stembureaus
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`), met de tabel bij art. E 1 (art. Z 13). Het aantal
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`), met de tabel bij art. E 1 (art. Z 13). Het aantal
 leden van een stembureau, briefstembureau en gemeentelijk stembureau staat in een algemene maatregel van bestuur
 en ontbreekt. Welk orgaan welk centraal stembureau heeft, staat in `HA/Begrippen.lean`.
 -/
@@ -121,6 +121,32 @@ def art_E10_E11_hoofdstembureau (orgaan : Vertegenwoordiging) (kieskringen : Nat
   | .provincialeStaten => decide (1 < kieskringen)
   | _ => false
 
+/-- Wie een hoofdstembureau instelt. -/
+@[artikel "E 10" 1, artikel "E 11" 1]
+inductive InstellerHoofdstembureau where
+  /-- Burgemeester en wethouders van de gemeente uit de tabel bij art. E 1. -/
+  | collegeUitTabel
+  /-- Burgemeester en wethouders van de gemeente die provinciale staten aanwezen (art. E 1 lid 2). -/
+  | collegeAangewezenDoorStaten
+  deriving DecidableEq, Repr
+
+/-- Art. E 10 lid 1 en E 11 lid 1: wie het hoofdstembureau instelt; `none`: er is er geen. Tot 12 februari 2025 deden gedeputeerde
+staten het bij provinciale staten. -/
+@[artikel "E 10" 1, artikel "E 11" 1, artikel "E 1" 2]
+def art_E10_E11_insteller (orgaan : Vertegenwoordiging) (kieskringen : Nat) : Option InstellerHoofdstembureau :=
+  if !art_E10_E11_hoofdstembureau orgaan kieskringen then none
+  else if orgaan == .provincialeStaten then some .collegeAangewezenDoorStaten else some .collegeUitTabel
+
+/-- Overal waar een hoofdstembureau hoort te zijn, stelt een college van burgemeester en wethouders het in; bij provinciale staten kiezen
+de staten welk. -/
+theorem art_E11_welkCollege (orgaan : Vertegenwoordiging) (k : Nat) :
+    (art_E10_E11_insteller orgaan k).isSome = art_E10_E11_hoofdstembureau orgaan k ∧
+      (1 < k → art_E10_E11_insteller .provincialeStaten k = some .collegeAangewezenDoorStaten) := by
+  constructor
+  · unfold art_E10_E11_insteller
+    cases art_E10_E11_hoofdstembureau orgaan k <;> cases orgaan <;> rfl
+  · intro h; simp [art_E10_E11_insteller, art_E10_E11_hoofdstembureau, h]
+
 /-! ## Wie lid van een stembureau kan zijn -/
 
 /-- De soorten bureaus. -/
@@ -138,6 +164,20 @@ def Bureau.aantallen (orgaan : Vertegenwoordiging) : Bureau → Option (List Nat
     | .provincialeStaten | .algemeenBestuur | .kiescollegeNietIngezetenen => some [5]
     | _ => none
   | _ => none
+
+/-- Art. E 12 lid 1, E 13 lid 3, E 17 lid 3, E 18 lid 3 en E 19 lid 2: ten minste drie plaatsvervangende leden. Tot 2026 waren het er
+precies drie. De stembureaus, briefstembureaus en gemeentelijk stembureaus hebben er "een voldoend aantal" (art. E 4, E 6 en E 8 lid 1);
+dat is een oordeel, en de uitkomst is dan `none`. -/
+@[artikel "E 12" 1, artikel "E 13" 3, artikel "E 17" 3, artikel "E 18" 3, artikel "E 19" 2]
+def Bureau.plaatsvervangersGenoeg (b : Bureau) (aantal : Nat) : Option Bool :=
+  match b with
+  | .hoofd | .nationaalBrief | .centraal => some (decide (3 ≤ aantal))
+  | _ => none
+
+/-- **Meer dan drie plaatsvervangers mag nu.** Bij een bureau van vijf leden zijn er zo ten minste acht mensen benoemd. -/
+theorem Bureau.plaatsvervangers_ondergrens (b : Bureau) (n : Nat) (h : b.plaatsvervangersGenoeg n = some true) :
+    b.plaatsvervangersGenoeg (n + 1) = some true ∧ (b.aantallen .provincialeStaten = some [5] → 8 ≤ 5 + n) := by
+  cases b <;> simp_all [Bureau.plaatsvervangersGenoeg] <;> omega
 
 /-- Met welke andere bureaus voor dezelfde verkiezing het lidmaatschap niet samengaat: art. E 4 lid 2 onder b, E 6 lid 2, E 8
 lid 2, E 12 lid 2 onder b en E 13 lid 4. Art. E 20 lid 1 neemt onderdeel b niet over voor het centraal stembureau. -/

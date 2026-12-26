@@ -2,6 +2,8 @@
 
 BWBR0004627, toestand van 2023-06-20, [brontekst](https://wetten.overheid.nl/BWBR0004627/2024-02-09).
 
+**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen en de stembureaus. Nog open: de Kiesraad (hoofdstuk A), de uitslagprogrammatuur (hoofdstuk Ea en wat er in Na, O, P, Q, U en Ya bij hoort), de kiescolleges (Pa, Xa en Ya) en verkiezingen tijdens een epidemie (hoofdstuk Yb).
+
 De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De regels voor het Europees Parlement, het kiescollege voor niet-ingezetenen en de openbare lichamen (hoofdstuk Y, Pa en Ya) staan bij het onderwerp waarvan zij afwijken.
 
 ## Uitgewerkt
@@ -15,14 +17,14 @@ De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De
 - [HG/Aanduiding.lean](HG/Aanduiding.lean): registratie van de aanduiding en het logo van een partij, en de doorwerking naar andere verkiezingen.
 - [HH/Kandidatenlijst.lean](HH/Kandidatenlijst.lean): ondersteuningsverklaringen, het hoogste aantal kandidaten en de waarborgsom (hoofdstuk H en R).
 - [HI/Onderzoek.lean](HI/Onderzoek.lean): schrappen van kandidaten, ongeldige lijsten, herstel van verzuimen en de nummering (hoofdstuk I en S). Bewezen is welke gebreken niet te herstellen zijn.
-- [HJ/Stemming.lean](HJ/Stemming.lean) en [HJ/Briefstemmen.lean](HJ/Briefstemmen.lean): openingstijden, toelating in het stemlokaal, kiezerspas, volmacht en stemmen per brief (hoofdstuk J–M).
+- [HJ/Stemming.lean](HJ/Stemming.lean) en [HJ/Briefstemmen.lean](HJ/Briefstemmen.lean): openingstijden, toelating in het stemlokaal, kiezerspas, volmacht en stemmen per brief (hoofdstuk J–M). [HJ/Volmachtgever.lean](HJ/Volmachtgever.lean): de volmachtgever wijst zelf iemand aan en zegt wat die moet stemmen (art. L 2).
 - [HN/Stemopneming.lean](HN/Stemopneming.lean): geldige, blanco en ongeldige stemmen, het telverschil en wanneer opnieuw wordt geteld (hoofdstuk N–P § 1).
 - [HP/Zetelverdeling.lean](HP/Zetelverdeling.lean): `zetelverdeling orgaan zetels lijsten` rekent art. P 5–P 10 en U 7–U 10 uit. Bewezen: er worden nooit meer zetels verdeeld dan er zijn (`zetels_som`).
 - [HP/Kandidaten.lean](HP/Kandidaten.lean): voorkeurstemmen, de toewijzing aan kandidaten en de rangschikking (art. P 12–P 19a en U 15).
 - [HU/EersteKamer.lean](HU/EersteKamer.lean): stemmen in de Staten, de stemwaarde en het gewogen stemcijfer (hoofdstuk T, U en Ua).
 - [HV/Opvolging.lean](HV/Opvolging.lean): aannemen en toelaten, opvolging, einde van het lidmaatschap en tijdelijke vervanging (hoofdstuk V, W en X).
 - [HY/EuropeesParlement.lean](HY/EuropeesParlement.lean): wie lid kan zijn van het Europees Parlement.
-- [HZ/Strafbepalingen.lean](HZ/Strafbepalingen.lean): de straffen, met de boetebedragen uit het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md), en de uitzonderingen op de AVG.
+- [HZ/Strafbepalingen.lean](HZ/Strafbepalingen.lean): de straffen, met de boetebedragen uit het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md), en de uitzonderingen op de AVG. [HZ/RonselenTot2026.lean](HZ/RonselenTot2026.lean): de oude straf op ronselen, die nog geldt voor feiten van vóór 1 januari 2026 (art. 1 Wetboek van Strafrecht).
 - [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): bewijzen dat art. B 1, B 2, B 5 en Pa 2 dezelfde mensen aanwijzen als art. 54, 55 en 129 van de [Grondwet](../Grondwet/README.md), en dat art. B 3 binnen art. 130 blijft. `Persoon.alsKiezer` leest één persoon voor beide wetten. Voorwaarde: de strafrechter mocht de ontzetting uitspreken.
 - [Samenhang/Zittingsduur.lean](Samenhang/Zittingsduur.lean): na een ontbinding blijft de dag van aftreden van art. C 2, C 3 en Q 2 binnen art. 64 lid 4 Grondwet. Voor de Tweede Kamer is dat nagerekend voor elke zittingsdag van 2023 tot en met 2026, niet algemeen bewezen.
 
@@ -45,6 +47,9 @@ De regels voor raden met minder dan negentien zetels en de toewijzing aan kandid
 - **Briefstem op alleen een lijst, art. N 26 lid 4.** Onderdeel a en b staan zonder voegwoord onder elkaar. Hier gelden ze allebei: alleen de lijst is ingekleurd, en bijschrijvingen wijzen niet op een ander.
 - **Volgorde bij art. Y 35a en Y 35c.** Die artikelen zeggen niet wanneer deze kandidaten worden geschrapt. Hier gebeurt dat vóór het maximum van art. I 6 lid 1 onder i.
 - **Geen gemachtigde, art. Pa 13.** Wie bij het kiescollege voor niet-ingezetenen kiest voor elektronische berichten, wordt niet geschrapt omdat een gemachtigde ontbreekt, al past de wet art. I 6 niet aan.
+- **Vijfde dag, art. J 8, K 3 en L 7.** Sinds 2025 moet een schriftelijk verzoek "op de vijfde dag" voor de stemming zijn ontvangen, zonder "uiterlijk". Hier blijft dat een uiterste dag.
+- **Mobiel stembureau, art. J 4a lid 2.** Dat lid noemt geen grens voor de zittingstijden. Hier sluit ook een mobiel stembureau uiterlijk om negen uur, naar art. J 1 lid 2.
+- **Teldag van het kiescollege, art. Ua 4 lid 2.** "De dag van de stemming" is hier die voor het kiescollege, niet die voor de Eerste Kamer.
 - **Vervroegde kandidaatstelling, art. F 1 lid 3.** Zie [HC/Zittingsduur.lean](HC/Zittingsduur.lean).
 
 ## Niet uitgewerkt
