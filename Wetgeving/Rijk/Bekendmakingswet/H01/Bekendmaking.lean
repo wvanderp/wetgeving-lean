@@ -5,7 +5,7 @@ import Basis.Kalender
 # Bekendmakingswet
 
 Bron: BWBR0004287, toestand 2024-01-01_0, geldend op 9 februari 2024. De wet kent geen
-hoofdstukken; H01 bevat art. 1, 2, 4–6, 8 en 10.
+hoofdstukken; H01 bevat art. 1, 2, 4–6, 7 lid 2, 8 en 10.
 -/
 
 namespace Wetgeving.Bekendmakingswet
@@ -60,6 +60,23 @@ structure Plaatsing where
 @[artikel "6"]
 def art6_bekendgemaakt (l : Lichaam) (b : Besluitsoort) (p : Plaatsing) : Bool :=
   p.blad == art4_5_6_voorgeschrevenBlad l b
+
+/-- Hoe een bijlage bij een besluit bekend wordt gemaakt (art. 7 lid 2). -/
+@[artikel "7" 2]
+inductive Bijlagewijze where
+  | inBlad (blad : Blad)
+  /-- Een ander medium, zoals een website van een ministerie. -/
+  | anderMedium (inBesluitAangewezen algemeenToegankelijk elektronisch : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 7 lid 2: de bijlage is op de juiste wijze bekendgemaakt: in het voorgeschreven blad, of "wegens aard of omvang" via een in het
+besluit aangewezen ander algemeen toegankelijk elektronisch medium. Dat laatste kan alleen "na voorafgaande instemming" van de minister
+van Binnenlandse Zaken en Koninkrijksrelaties. -/
+@[artikel "7" 2]
+def art7_lid2_bekendgemaakt (l : Lichaam) (b : Besluitsoort) (wegensAardOfOmvang instemmingBZK : Bool) : Bijlagewijze → Bool
+  | .inBlad blad => blad == art4_5_6_voorgeschrevenBlad l b
+  | .anderMedium aangewezen toegankelijk elektronisch =>
+    wegensAardOfOmvang && instemmingBZK && aangewezen && toegankelijk && elektronisch
 
 /-- Art. 8 en 10 lid 2: de eerste dag waarop een algemeen verbindend voorschrift van een ander
 dan het Rijk geldt. `aangewezen` is het tijdstip dat in of krachtens het voorschrift of de wet

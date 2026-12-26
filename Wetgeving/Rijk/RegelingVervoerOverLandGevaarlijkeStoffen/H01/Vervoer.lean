@@ -1,15 +1,15 @@
 import Basis.Verwijzing
 import Basis.Kalender
+import Wetgeving.Rijk.Bekendmakingswet.H01.Bekendmaking
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.H01.Reikwijdte
 
 /-!
-# Regeling vervoer over land van gevaarlijke stoffen, art. 2–4 en het weervoorschrift van bijlage 2
+# Regeling vervoer over land van gevaarlijke stoffen, art. 2–5 en het weervoorschrift van bijlage 2
 
-Bron: BWBR0010054, toestand 7 juni 2023, geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0010054/2024-02-09>
+Bron: BWBR0010054, toestand 15 maart 2026. <https://wetten.overheid.nl/BWBR0010054/2026-03-15>
 
 De regeling wijst per stof aan of vervoer over land is toegestaan. Dat staat in bijlage 1, de vertaling van
-het ADR. Bijlage 1 ligt alleen ter inzage en staat niet in de brontekst, dus de uitkomst per stof is
+het ADR. Bijlage 1 staat op de website van de Rijksoverheid (art. 5) en niet in de brontekst, dus de uitkomst per stof is
 invoer (`WetVervoerGevaarlijkeStoffen.Aanwijzing`). Bijlage 2 wijkt van het ADR af of vult het aan; daarvan is
 alleen het weervoorschrift uitgewerkt.
 -/
@@ -31,6 +31,22 @@ inductive Bijlage where
   | keuringsvoorschriften
   deriving DecidableEq, Repr
 
+/-! ## Art. 5: waar bijlage 1 staat -/
+
+/-- Art. 5, sinds 6 juni 2025: "Bijlage 1 wordt bekendgemaakt op https://www.rijksoverheid.nl/[…]". De andere bijlagen staan met de regeling
+in de Staatscourant. -/
+@[artikel "5"]
+def art5_bekendmaking : Bijlage → Bekendmakingswet.Bijlagewijze
+  | .adr => .anderMedium true true true
+  | _ => .inBlad .staatscourant
+
+/-- **De website is alleen genoeg als de minister van Binnenlandse Zaken vooraf instemde.** De regeling wijst het medium aan, zoals art. 7
+lid 2 van de Bekendmakingswet vraagt, maar zegt niets over die instemming. Voor de andere bijlagen speelt dat niet. -/
+theorem art5_instemmingNodig (b : Bijlage) (instemming : Bool) :
+    Bekendmakingswet.art7_lid2_bekendgemaakt .rijk .algemeenVerbindendVoorschrift true instemming (art5_bekendmaking b) =
+      (b != .adr || instemming) := by
+  cases b <;> cases instemming <;> decide
+
 /-! ## Bijlage 2: vervoer bij slecht weer -/
 
 /-- Een transport, voor zover het weervoorschrift daarvan afhangt. "Vrijgestelde hoeveelheid" is die van
@@ -49,7 +65,7 @@ structure Transport where
   ontheffingGladheid : Bool := false
   deriving DecidableEq, Repr
 
-/-- Bijlage 2, vervoer bij slecht weer, lid 1–4: het transport is toegestaan. -/
+/-- Bijlage 2, hoofdstuk II, art. 6 (weersomstandigheden), lid 1–4: het transport is toegestaan. -/
 @[artikel "2"]
 def bijlage2_weerToegestaan (t : Transport) : Bool :=
   !(decide (t.zicht < 200) &&
@@ -79,6 +95,12 @@ def Art4_Afwijking.geldig (a : Art4_Afwijking) : Bool :=
 @[artikel "4"]
 def Art4_Afwijking.geldtOp (a : Art4_Afwijking) (op : Datum) : Bool :=
   a.geldig && decide (a.van.nr ≤ op.nr) && decide (op.nr < a.tot.nr)
+
+/-- Een afwijking helpt nooit langer dan vijf jaar, en een vernieuwde afwijking helpt helemaal niet. -/
+theorem art4_nooitLangerDanVijfJaar (a : Art4_Afwijking) (op : Datum) (h : a.geldtOp op = true) :
+    op.nr < (a.van.plusJaren 5).nr ∧ a.hernieuwd = false := by
+  simp only [Art4_Afwijking.geldtOp, Art4_Afwijking.geldig, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
+  exact ⟨Nat.lt_of_lt_of_le h.2 h.1.1.1.1.2, h.1.1.2⟩
 
 /-! ## Art. 3: voorwaardelijk toegelaten stoffen -/
 

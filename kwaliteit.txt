@@ -17,7 +17,7 @@ AlgemeneWetBestuursrecht 1206 413 7
 AlgemeneWetInzakeRijksbelastingen 13 3 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 3 0 0
-Bekendmakingswet 10 1 0
+Bekendmakingswet 12 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
 BeschikkingStaatsloterij 5 0 0
 BesluitActiviteitenLeefomgeving 36 7 0
@@ -90,7 +90,7 @@ RegelingGeluidproduktieSportmotoren 3 0 0
 RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0
 RegelingOptischeEnGeluidssignalen2009 7 0 0
-RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
+RegelingVervoerOverLandGevaarlijkeStoffen 9 0 0
 RegelingVoertuigen 7 0 0
 RegelingWapensEnMunitie 9 0 0
 RijkswetNederlanderschap 121 32 0
