@@ -1,9 +1,10 @@
 # Bevindingen: Rijkswet op het Nederlanderschap
 
-Gevonden bij het uitwerken van de toestand van 1 oktober 2023. De versie van 1 oktober 2026 is niet nagegaan.
+Bij de toestand van 1 oktober 2026.
 
 ## Inhoud
 
+- **Oude identiteitskaarten, art. 15 lid 4.** Sinds 1 oktober 2026 stuit alleen een identiteitskaart "in de zin van de Wet op de Nederlandse identiteitskaart" de dertien jaar. Een kaart van eerder is verstrekt op grond van de Paspoortwet, en Stb. 2026, 180 en 181 hebben daarvoor geen overgangsrecht. Naar de letter zou iemand met alleen zo'n kaart het Nederlanderschap jaren eerder kwijt zijn (`art15_lid4_oudeIdentiteitskaart`). Bedoeld zal zijn dat zij blijft tellen; de parlementaire stukken zijn niet nagezocht.
 - **Geboren aan boord, art. 6 lid 7.** Geboorte op een Nederlands schip of vliegtuig telt als geboorte in Nederland, maar alleen voor de optiegronden a en b. De grond onder q, voor staatloze kinderen zonder verblijfsrecht, noemt lid 7 niet. Zo'n kind dat aan boord is geboren, valt er dus buiten (`art6_lid7_geldtNietVoorQ`).
 - **Overleden ouder bij adoptie, art. 4 en 5.** Overlijdt de enige Nederlandse ouder in de drie maanden na de uitspraak, dan wordt het kind Nederlander bij gerechtelijke vaststelling van het ouderschap, maar niet bij adoptie. Art. 5 mist de zin over de overleden ouder (`art4_art5_overledenOuder`).
 - **Kind van wie geen afstand doet, art. 16 lid 1 onder d.** Raakt een ouder na naturalisatie het Nederlanderschap kwijt omdat hij zijn oude nationaliteit niet opgeeft (art. 15 lid 1 onder d), dan kan het kind het ook verliezen. Na optie (onder e) niet: die letter wordt niet genoemd (`art16_lid1_d_nietNaOptie`).

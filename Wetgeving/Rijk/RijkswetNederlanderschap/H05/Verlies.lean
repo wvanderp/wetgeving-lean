@@ -2,6 +2,7 @@ import Wetgeving.Rijk.RijkswetNederlanderschap.H02.VanRechtswege
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.LevenEnLichaam
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbaarGezag
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
+import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 
 /-!
 # Rijkswet op het Nederlanderschap, hoofdstuk 5: verlies
@@ -11,6 +12,9 @@ Bron: zie `H01/Begrippen.lean`; daar staat ook `Verliesgrond`, de volledige lijs
 Interpretatiekeuze bij de dertien jaar van art. 15 lid 1 onder c: een dienstverband met het Koninkrijk begint de periode
 opnieuw, hoe kort het ook duurt. Art. 15 lid 3 noemt alleen een kort hoofdverblijf in het Koninkrijk of de Unie. Vóór
 1 april 2022 was de periode tien jaar; dat overgangsrecht staat hier niet in.
+
+Op 1 oktober 2026 verhuisde de identiteitskaart naar een eigen wet (Stb. 2026, 181). Art. 15 lid 4 noemt haar nu apart. De wijzigingswet zegt
+niets over kaarten van vóór die dag; dit bestand laat ze meetellen, omdat zij de periode al hadden gestuit toen zij werden verstrekt.
 -/
 
 namespace Wetgeving.RijkswetNederlanderschap
@@ -48,6 +52,14 @@ def art14_lid2_intrekking : Veroordeling → Bool
   | .terroristischMisdrijf | .soortgelijkAanB | .statuutVanRome => true
   | .ander => false
 
+/-- **Bedrog blijft twaalf jaar gevaarlijk, en na een internationaal misdrijf altijd.** Wie op 1 mei 2010 door bedrog Nederlander werd, kan dat
+op 30 april 2022 nog kwijtraken en een dag later niet meer, tenzij hij voor zo'n misdrijf is veroordeeld. -/
+theorem art14_lid1_twaalfJaar :
+    let verkregen := Datum.nr ⟨2010, 5, 1⟩
+    art14_lid1_intrekking true verkregen (Datum.nr ⟨2022, 4, 30⟩) false = true ∧
+      art14_lid1_intrekking true verkregen (Datum.nr ⟨2022, 5, 1⟩) false = false ∧
+      art14_lid1_intrekking true verkregen (Datum.nr ⟨2022, 5, 1⟩) true = true := by decide +kernel
+
 /-- Onder a en b: waaronder valt een veroordeling wegens deze strafbepaling van het Wetboek van Strafrecht? Onder b vraagt geen
 strafmaximum en gaat hier voor. Een deel van een jaar telt niet mee. -/
 @[artikel "14" 2]
@@ -83,6 +95,13 @@ def art14_lid3_intrekking (geboren : Datum) (op : Dag) (vrijwilligInVijandelijke
 def art14_lid4_intrekking (geboren : Datum) (op : Dag) (buitenKoninkrijk aangesloten organisatieOpLijst
     belangNationaleVeiligheid : Bool) : Bool :=
   oud geboren 18 op && buitenKoninkrijk && aangesloten && organisatieOpLijst && belangNationaleVeiligheid
+
+/-- **Een zeventienjarige kan het Nederlanderschap verliezen door dienst te nemen, niet door zich aan te sluiten.** Voor vreemde krijgsdienst
+geldt zestien jaar, voor een organisatie op de lijst achttien. -/
+theorem art14_lid3_lid4_leeftijd :
+    let geboren : Datum := ⟨2009, 6, 1⟩
+    let op := Datum.nr ⟨2026, 12, 1⟩
+    art14_lid3_intrekking geboren op true = true ∧ art14_lid4_intrekking geboren op true true true true = false := by decide +kernel
 
 vereist BesluitVerkrijgingEnVerliesNederlanderschap art "68c" voor art14_lid4_intrekking
   omdat "art. 14 lid 10: de belangenafweging bij intrekking"
@@ -142,10 +161,44 @@ def art15_lid2_uitgezonderd (b : BandMetLand) (voorArt15Aa : Bool := false) : Bo
 def art15_lid1_a_verlies (vrijwilligVerkregen : Bool) (b : BandMetLand) : Bool :=
   vrijwilligVerkregen && !art15_lid2_uitgezonderd b
 
+/-- De eerste dag waarop de identiteitskaart in de Wet op de Nederlandse identiteitskaart staat, en niet meer in de Paspoortwet. -/
+def identiteitskaartApart : Datum := ⟨2026, 10, 1⟩
+
+/-- Een document dat aan een Nederlander kan zijn verstrekt. -/
+@[artikel "15" 4]
+inductive VerstrektDocument where
+  /-- Een verklaring omtrent het bezit van het Nederlanderschap. -/
+  | verklaringNederlanderschap
+  /-- Een reisdocument in de zin van de Paspoortwet. -/
+  | reisdocument (soort : WetOpDeIdentificatieplicht.Reisdocument)
+  /-- Een Nederlandse of vervangende Nederlandse identiteitskaart. -/
+  | identiteitskaart
+  /-- Iets anders, zoals een rijbewijs. -/
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 15 lid 4: de verstrekking op dag `op` stuit de periode van dertien jaar. `naarDeLetter`: een identiteitskaart telt alleen als zij is
+verstrekt op grond van de Wet op de Nederlandse identiteitskaart, dus vanaf 1 oktober 2026. -/
+@[artikel "15" 4]
+def art15_lid4_stuit (d : VerstrektDocument) (op : Dag) (naarDeLetter : Bool := false) : Bool :=
+  match d with
+  | .verklaringNederlanderschap | .reisdocument _ => true
+  | .identiteitskaart => !naarDeLetter || decide (identiteitskaartApart.nr ≤ op)
+  | .ander => false
+
+vereist Paspoortwet art "2" lid 1 voor art15_lid4_stuit omdat "de reisdocumenten"
+vereist WetOpDeNederlandseIdentiteitskaart art "2" lid 1 voor art15_lid4_stuit omdat "de Nederlandse en de vervangende identiteitskaart"
+
+/-- **Een noodpaspoort redt het Nederlanderschap, al kun je je er niet mee identificeren.** Elk reisdocument stuit de periode; art. 1 van de Wet op de
+identificatieplicht sluit juist het nooddocument uit. -/
+theorem art15_lid4_nooddocument (op : Dag) :
+    art15_lid4_stuit (.reisdocument .nooddocument) op = true ∧
+      WetOpDeIdentificatieplicht.art1_identiteitsbewijs (.reisdocument .nooddocument true) = false := ⟨rfl, rfl⟩
+
 /-- Wat de periode van dertien jaar raakt. -/
 @[artikel "15" 3, artikel "15" 4]
 inductive Gebeurtenis where
-  /-- Lid 4: verstrekking van een verklaring over het Nederlanderschap, een reisdocument of een identiteitskaart. -/
+  /-- Lid 4: verstrekking van een document dat de periode stuit (`art15_lid4_stuit`). -/
   | document (op : Dag)
   /-- Lid 3: hoofdverblijf in het Koninkrijk of de Unie, van `van` tot `tot`. -/
   | terugkeer (van tot : Dag)
@@ -170,7 +223,22 @@ def art15_lid1_c_verliesdag (start : Dag) : List Gebeurtenis → Dag
       art15_lid1_c_verliesdag (g.nieuweStart.2.getD start) gs
     else Kalender.jarenLater start 13
 
-vereist Paspoortwet art "2" voor art15_lid1_c_verliesdag omdat "lid 4: reisdocumenten en identiteitskaart"
+/-- De gebeurtenis die een verstrekt document oplevert, als het de periode stuit. -/
+@[artikel "15" 4]
+def VerstrektDocument.gebeurtenis (d : VerstrektDocument) (op : Dag) (naarDeLetter : Bool := false) : List Gebeurtenis :=
+  if art15_lid4_stuit d op naarDeLetter then [.document op] else []
+
+/-- **Zonder overgangsrecht maakt de letter van lid 4 alle oude identiteitskaarten waardeloos.** Iemand emigreerde op 1 juli 2010 en kreeg op 1 maart 2020
+alleen een identiteitskaart. Telt die mee, dan raakt hij het Nederlanderschap pas in 2033 kwijt. Naar de letter was hij het al in 2023 kwijt. -/
+theorem art15_lid4_oudeIdentiteitskaart :
+    let start := Datum.nr ⟨2010, 7, 1⟩
+    let kaart (letter : Bool) := VerstrektDocument.identiteitskaart.gebeurtenis (Datum.nr ⟨2020, 3, 1⟩) letter
+    art15_lid1_c_verliesdag start (kaart false) = Datum.nr ⟨2033, 3, 1⟩ ∧
+      art15_lid1_c_verliesdag start (kaart true) = Datum.nr ⟨2023, 7, 1⟩ := by decide +kernel
+
+/-- Voor een kaart van na de splitsing maken beide lezingen niets uit. -/
+theorem art15_lid4_nieuweIdentiteitskaart (op : Dag) (h : identiteitskaartApart.nr ≤ op) (letter : Bool) :
+    art15_lid4_stuit .identiteitskaart op letter = true := by simp [art15_lid4_stuit, h]
 
 /-- Een paspoort op tijd begint een nieuwe periode. -/
 theorem art15_lid4_opTijd (s d : Dag) (gs : List Gebeurtenis) (h : d < Kalender.jarenLater s 13) :
@@ -255,6 +323,11 @@ def art16_lid1_d_meegenomen : Verliesgrond → Bool
 /-- Verliest de ouder na naturalisatie omdat hij geen afstand deed (d), dan gaat het kind mee; na optie (e) niet. -/
 theorem art16_lid1_d_nietNaOptie :
     art16_lid1_d_meegenomen .art15_lid1_d = true ∧ art16_lid1_d_meegenomen .art15_lid1_e = false := ⟨rfl, rfl⟩
+
+/-- Hetzelfde verzuim van de ouder heeft dus een ander gevolg voor het kind, naar de manier waarop de ouder Nederlander werd. -/
+theorem art15_lid1_d_e_kind (doorNaturalisatie doorOptieOnderE : Bool) :
+    (art15_lid1_d_e_grond doorNaturalisatie doorOptieOnderE true).any art16_lid1_d_meegenomen = doorNaturalisatie := by
+  cases doorNaturalisatie <;> cases doorOptieOnderE <;> rfl
 
 /-- De uitzonderingen van art. 16 lid 2. Een adoptiefouder of mede-gezagsdrager telt bij a, b, c en g als ouder. -/
 @[artikel "16" 2]

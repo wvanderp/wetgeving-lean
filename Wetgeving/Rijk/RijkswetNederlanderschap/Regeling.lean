@@ -16,7 +16,7 @@ def regeling : Regelingsgegevens where
   naam := "Rijkswet op het Nederlanderschap"
   soort := .wet
   id := some "BWBR0003738"
-  toestand := some "2023-10-01"
-  bron := some "https://wetten.overheid.nl/BWBR0003738/2024-02-09"
+  toestand := some "2026-10-01"
+  bron := some "https://wetten.overheid.nl/BWBR0003738/2026-10-01"
 
 end Wetgeving.RijkswetNederlanderschap

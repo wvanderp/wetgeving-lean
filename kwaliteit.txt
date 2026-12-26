@@ -91,7 +91,7 @@ RegelingOptischeEnGeluidssignalen2009 6 1 0
 RegelingVervoerOverLandGevaarlijkeStoffen 8 1 0
 RegelingVoertuigen 1 0 0
 RegelingWapensEnMunitie 9 0 0
-RijkswetNederlanderschap 118 36 0
+RijkswetNederlanderschap 121 33 0
 Scheepvaartverkeerswet 14 3 0
 TelecommunicatieverordeningNissewaard 5 0 0
 Telecommunicatiewet 14 0 0

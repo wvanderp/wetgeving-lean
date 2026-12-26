@@ -7,8 +7,8 @@ import Wetgeving.Rijk.WetVaststellingsprocedureStaatloosheid.H01.Vaststelling
 /-!
 # Rijkswet op het Nederlanderschap, hoofdstuk 1: begrippen
 
-Bron: BWBR0003738, toestand 1 oktober 2023 (`BWBR0003738_2023-10-01_0.xml`), geldend op
-9 februari 2024. <https://wetten.overheid.nl/BWBR0003738/2024-02-09>
+Bron: BWBR0003738, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0003738/2026-10-01>
 
 Gebeurtenissen zijn een `Dag`, geboortes een `Datum`. Of iemand op een dag Nederlander is, volgt uit een `Bezit`:
 de perioden waarin hij het Nederlanderschap had. Zo is na te rekenen wat terugwerkende kracht doet.
