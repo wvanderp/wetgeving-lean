@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
 /-!
 # Kieswet, hoofdstuk Y: wie in het Europees Parlement kan, en waar iemand stemt
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`).
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`).
 
 Art. Y 2 verklaart de regels voor de Tweede Kamer van overeenkomstige toepassing. De afwijkingen staan bij het onderwerp:
 kiesrecht en registratie in `HB` en `HD`, aanduidingen in `HG`, lijsten in `HH` en `HI`, zetels en voorkeurdrempel in `HP`.

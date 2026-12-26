@@ -6,8 +6,8 @@ Vergeleken met de officiële registers op 2026-12-26. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 209 |
-| gewijzigd, regels nakijken | 13 |
+| actueel | 213 |
+| gewijzigd, regels nakijken | 12 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 13 |
 | niet vergeleken | 3 |
@@ -31,10 +31,6 @@ Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Re
   - artikelen met een regel, gewijzigd: 9
   - nieuwe artikelen: 70h
   - zonder regel, gewijzigd of vervallen: 10
-- [ ] **Kieswet**: 2023-06-20 → [2026-10-01](https://wetten.overheid.nl/BWBR0004627/2026-10-01)
-  - artikelen met een regel, gewijzigd: A 3, A 5, A 6, D 3, E 1, E 11, E 12, E 13, E 17, E 18, E 19, I 8, J 1, J 4a, J 8, J 24, K 3, L 2, L 7, M 6a, Na 14, O 15, P 1b, S 6, Ua 4, W 1, W 2, W 4, Y 22b, Z 8, Z 11, Z 12
-  - nieuwe artikelen: A 7, A 8, A 9, A 10, A 11, A 12, A 13, A 14, A 15, A 16, Ea 1, Ea 2, Ea 3, Ea 4, Ea 5, Ea 6, Ea 7, Ea 8, Ea 9, Ea 10, Ea 11, Ea 12, Ea 13, J 1a, J 13a, Na 26a, O 5a, O 16a, P 20b, Pa 8a, Pa 25a, Q 7, U 3a, Xa 4a, Ya 3b, Ya 12, Ya 29b, Ya 29c, Yb 1, Yb 2, Yb 4, Yb 5, Yb 6, Yb 7, Yb 8, Yb 9, Yb 9a, Yb 10, Yb 11, Yb 12, Z 2a
-  - zonder regel, gewijzigd of vervallen: 43
 - [ ] **KostenwetInvorderingRijksbelastingen**: 2024-01-01 → [2026-01-01](https://wetten.overheid.nl/BWBR0002645/2026-01-01)
   - artikelen met een regel, gewijzigd: 2
   - zonder regel, gewijzigd of vervallen: 2

@@ -153,6 +153,37 @@ theorem art_Na32_Na35_samen (orgaan : Vertegenwoordiging) (k : Nat) :
   unfold art_Na35_lid1_procesVerbaal art_Na32_lid3_bestand
   cases art_E10_E11_hoofdstembureau orgaan k <;> decide
 
+/-- Hoe een proces-verbaal reist. -/
+inductive Verzending where
+  /-- "Overgebracht": het papier zelf. -/
+  | papier
+  | elektronisch
+  deriving DecidableEq, Repr
+
+/-- Art. Na 35 lid 1 en Ya 11: van het gemeentelijk stembureau naar het hoofdstembureau, bij de Tweede Kamer. Sint Eustatius en Saba sturen
+elektronisch; `none` is een gemeente in Europees Nederland. -/
+@[artikel "Na 35" 1, artikel "Ya 11"]
+def art_Ya11_naarHoofdstembureau : Option Eiland → Verzending
+  | some .sintEustatius | some .saba => .elektronisch
+  | _ => .papier
+
+/-- Art. O 10 lid 1 en Ya 12: van het hoofdstembureau naar het centraal stembureau. Uit kieskring 20 gaat het elektronisch. -/
+@[artikel "O 10" 1, artikel "Ya 12"]
+def art_Ya12_naarCentraalStembureau (kieskring : Nat) : Verzending := if kieskring == 20 then .elektronisch else .papier
+
+/-- **Er vaart of vliegt geen proces-verbaal over zee.** Van Sint Eustatius en Saba naar het hoofdstembureau en van daar naar Den Haag gaat alles
+elektronisch; op Bonaire, waar dat hoofdstembureau zit, gaat de eerste stap op papier. -/
+theorem art_Ya11_Ya12_overzee :
+    art_Ya11_naarHoofdstembureau (some .saba) = .elektronisch ∧ art_Ya11_naarHoofdstembureau (some .sintEustatius) = .elektronisch ∧
+      art_Ya11_naarHoofdstembureau (some .bonaire) = .papier ∧
+      art_Ya12_naarCentraalStembureau (art_E1_kieskring .openbaarLichaam) = .elektronisch ∧
+      ∀ p g, art_Ya12_naarCentraalStembureau (art_E1_kieskring (.gemeente p g)) = .papier := by
+  refine ⟨rfl, rfl, rfl, by decide, fun p g => ?_⟩
+  have h := art_E1_lid2_kringInProvincie p g
+  have h2 : art_E1_kieskring (.gemeente p g) ≠ 20 := by
+    intro hx; rw [hx] at h; cases p <;> exact absurd h (by decide)
+  simp [art_Ya12_naarCentraalStembureau, h2]
+
 /-- Art. O 2 en P 1c: voldoet het bestand niet aan de eisen, dan vraagt het bureau het gemeentelijk stembureau om een nieuw. -/
 @[artikel "O 2", artikel "P 1c"]
 def art_O2_opnieuwVragen (ontvangen voldoetAanEisen : Bool) : Bool := !(ontvangen && voldoetAanEisen)

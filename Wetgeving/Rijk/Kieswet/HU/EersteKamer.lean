@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 /-!
 # Kieswet, afdeling III (hoofdstukken Q–Ua) en Ya § 4: de verkiezing van de Eerste Kamer
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`).
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`).
 
 De leden van provinciale staten en de kiescolleges kiezen de Eerste Kamer. Hun stem weegt naar het aantal
 inwoners: de stemwaarde (art. U 2). De zetelverdeling zelf staat in `HP/Zetelverdeling.lean`, de kalender

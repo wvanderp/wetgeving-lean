@@ -4,7 +4,7 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 /-!
 # Kieswet, hoofdstukken C en F, art. J 1, Q 2–Q 5, T 1, Y 8 en Z 12: de verkiezingskalender
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`).
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`).
 
 De wet wijst dagen aan als "de maandag in de periode van 30 januari tot en met 5 februari". Zo'n periode
 telt altijd zeven dagen, zodat er precies één zo'n dag is (`weekdagIn_juist`, `weekdagIn_uniek`). De

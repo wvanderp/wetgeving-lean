@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HC.Termijnen
 /-!
 # Kieswet, hoofdstuk G: registratie van de aanduiding en het logo van een politieke groepering
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). Met de verwante regels van art. Q 6, Y 10, Y 11, Ya 15,
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). Met de verwante regels van art. Q 6, Y 10, Y 11, Ya 15,
 Ya 25 en Ya 26.
 
 Of een aanduiding in strijd is met de openbare orde, "geheel of in hoofdzaak overeenstemt" met een andere of anderszins

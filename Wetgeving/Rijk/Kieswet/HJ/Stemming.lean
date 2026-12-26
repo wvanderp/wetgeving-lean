@@ -99,8 +99,8 @@ def art_J10_verplicht (kanBuitenWerktijd : Bool) (minutenAfwezig : Nat) : Bool :
 @[artikel "J 12" 1]
 def art_J12_lid1_aanwezig (voorzitter : Bool) (leden : Nat) : Bool := voorzitter && decide (2 ≤ leden)
 
-/-- Art. J 13: bij staking beslist de voorzitter. -/
-@[artikel "J 13"]
+/-- Art. J 13 en Na 5 lid 2: bij staking beslist de voorzitter, in het stembureau en in het gemeentelijk stembureau. -/
+@[artikel "J 13", artikel "Na 5" 2]
 def art_J13_beslissing (voor tegen : Nat) (voorzitter : Bool) : Bool :=
   if voor = tegen then voorzitter else decide (tegen < voor)
 

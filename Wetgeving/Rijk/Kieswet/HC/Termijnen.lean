@@ -144,11 +144,6 @@ theorem art_D3_lid2_nooitTeLaat (d : Dag) (l : List Verkiezingsdagen) (v : Verki
     d ≤ art_D3_lid2_aanvraag.dag v := by
   simpa [Termijn.opTijd] using List.find?_some h
 
-/-- **De aanvraag kan nog twee dagen na de kandidaatstelling binnenkomen**, want tussen kandidaatstelling en stemming liggen 44 dagen. Een
-wijziging moet er negentien dagen vóór de kandidaatstelling zijn. Zonder verschuiving door art. Z 12. -/
-theorem art_D3_rondKandidaatstelling (k : Nat) (h : 63 ≤ k + 44) :
-    (k + 44) - 42 = k + 2 ∧ (k + 44) - 63 + 19 = k := by omega
-
 /-- Art. Ua 4 lid 2: op deze dag wordt geteld hoeveel kiezers voor het kiescollege van niet-ingezetenen zijn geregistreerd, 34 dagen voor de
 stemming. Interpretatiekeuze: bedoeld is de stemming voor het kiescollege; tot 12 februari 2025 stond dat er ("vijf weken voor de dag van
 de stemming voor de verkiezing van de leden van het kiescollege"). -/
@@ -252,6 +247,13 @@ def raad2026 : Verkiezingsdagen :=
     stemming := art_J1_lid1_stemming (art_F1_lid1_kandidaatstelling 2026) }
 
 example : raad2026 = ⟨Datum.nr ⟨2026, 2, 2⟩, Datum.nr ⟨2026, 3, 18⟩⟩ := by decide
+
+/-- **De aanvraag kan nog twee dagen na de kandidaatstelling binnenkomen**, want tussen kandidaatstelling en stemming liggen 44 dagen; een
+wijziging moet er negentien dagen vóór de kandidaatstelling zijn. Nagerekend op de dagen van maart 2026. -/
+theorem art_D3_rondKandidaatstelling :
+    art_D3_lid2_aanvraag.dag raad2026 = raad2026.kandidaatstelling + 2 ∧
+      art_D3_lid3_wijziging.dag raad2026 + 19 = raad2026.kandidaatstelling ∧
+      art_D3_lid2_teltVoor (raad2026.kandidaatstelling + 3) [raad2026] = none := by decide
 
 /-- De hele reeks ligt in de goede volgorde: registratieverzoek, mededeling, kandidaatstelling, beslissing, laatste
 uitspraak in beroep, stempas, schriftelijk en mondeling verzoek, stemming, uitslag. -/

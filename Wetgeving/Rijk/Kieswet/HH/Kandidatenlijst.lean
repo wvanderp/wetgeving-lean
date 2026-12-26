@@ -5,7 +5,7 @@ import Wetgeving.Rijk.WetOpDeIdentificatieplicht.H01.Documenten
 /-!
 # Kieswet, hoofdstuk H en R: de inlevering van de kandidatenlijsten
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). Met art. Pa 9, Pa 10, Pa 14, Y 12, Ya 17, Ya 27 en Ya 28.
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). Met art. Pa 9, Pa 10, Pa 14, Y 12, Ya 17, Ya 27 en Ya 28.
 Het onderzoek van de lijsten staat in `HI/Onderzoek.lean`.
 -/
 

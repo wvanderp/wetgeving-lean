@@ -20,6 +20,7 @@ import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 import Wetgeving.Rijk.Kieswet.HP.Zetelverdeling
 import Wetgeving.Rijk.Kieswet.HU.EersteKamer
 import Wetgeving.Rijk.Kieswet.HV.Opvolging
+import Wetgeving.Rijk.Kieswet.HY.Epidemie
 import Wetgeving.Rijk.Kieswet.HY.EuropeesParlement
 import Wetgeving.Rijk.Kieswet.HZ.RonselenTot2026
 import Wetgeving.Rijk.Kieswet.HZ.Strafbepalingen
@@ -35,7 +36,7 @@ def regeling : Regelingsgegevens where
   naam := "Kieswet"
   soort := .wet
   id := some "BWBR0004627"
-  toestand := some "2023-06-20"
-  bron := some "https://wetten.overheid.nl/BWBR0004627/2024-02-09"
+  toestand := some "2026-10-01"
+  bron := some "https://wetten.overheid.nl/BWBR0004627/2026-10-01"
 
 end Wetgeving.Kieswet

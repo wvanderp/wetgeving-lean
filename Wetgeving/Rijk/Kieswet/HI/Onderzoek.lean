@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 /-!
 # Kieswet, hoofdstuk I en S: onderzoek, geldigheid en nummering van de kandidatenlijsten
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). Met art. Pa 13, Pa 17, Y 13–Y 17 en Y 35–Y 35c, en Ya 10a en
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). Met art. Pa 13, Pa 17, Y 13–Y 17 en Y 35–Y 35c, en Ya 10a en
 Ya 16. De termijnen staan in `HC/Termijnen.lean`.
 
 De wet schrapt "in de volgorde in dit lid aangewezen". Die volgorde telt: wie eerder is geschrapt, telt niet mee voor het
@@ -228,7 +228,8 @@ def art_I6_lid2_aanduidingGeschrapt (verklaringOntbreekt bovenMeerLijsten : Bool
 @[artikel "I 7" 1, artikel "S 5" 1]
 def art_I7_beroepsgerechtigd (belanghebbende kiezer : Bool) : Bool := belanghebbende || kiezer
 
-/-- Art. I 8 en S 6: een verzuim dat het bureau niet vooraf meldde, kan nog bij de Raad van State worden hersteld. -/
+/-- Art. I 8 en S 6: een verzuim dat het bureau niet vooraf meldde, kan nog bij de Afdeling bestuursrechtspraak van de Raad van State worden
+hersteld. -/
 @[artikel "I 8", artikel "S 6"]
 def art_I8_herstelInBeroep (g : Gevolg) (kennisgevingGedaan : Bool) : Bool := g.herstelbaar && !kennisgevingGedaan
 

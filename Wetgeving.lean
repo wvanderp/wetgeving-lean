@@ -213,6 +213,7 @@ import Wetgeving.Rijk.WetOverdrachtTenuitvoerleggingStrafvonnissen.Regeling
 import Wetgeving.Rijk.WetParlementaireEnquete2008.Regeling
 import Wetgeving.Rijk.WetPersonenvervoer2000.Regeling
 import Wetgeving.Rijk.WetPolitiegegevens.Regeling
+import Wetgeving.Rijk.WetPubliekeGezondheid.Regeling
 import Wetgeving.Rijk.WetRechtspositieRechterlijkeAmbtenaren.Regeling
 import Wetgeving.Rijk.WetRuimtelijkeOrdening.Regeling
 import Wetgeving.Rijk.WetSchadeloosstellingLedenTweedeKamer.Regeling

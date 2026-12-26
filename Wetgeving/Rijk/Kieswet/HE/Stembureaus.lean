@@ -46,6 +46,12 @@ def kieskring17 : List String :=
   Zand", "Moerdijk", "Oisterwijk", "Oosterhout", "Roosendaal", "Rucphen", "Steenbergen", "Tilburg",
   "Waalwijk", "Woensdrecht", "Zundert"]
 
+/-- De drie openbare lichamen (art. Ya 2 onder a). Samen zijn zij kieskring 20. -/
+@[artikel "Ya 2"]
+inductive Eiland where
+  | bonaire | sintEustatius | saba
+  deriving DecidableEq, Repr
+
 /-- Waar een kiezer woont, voor de tabel. -/
 inductive Kiesgebied where
   | gemeente (p : Provincie) (naam : String)

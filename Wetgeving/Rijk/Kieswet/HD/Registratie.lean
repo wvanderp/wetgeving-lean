@@ -5,7 +5,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H08.VoorlopigeVoorziening
 /-!
 # Kieswet, hoofdstuk D: de registratie van de kiesgerechtigdheid
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). Met de verwante regels van art. Pa 3, Y 5a,
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). Met de verwante regels van art. Pa 3, Y 5a,
 Y 6 en Y 31–Y 33a. De termijnen staan in `HC/Termijnen.lean`. Het tijdstip van de beslissing (art. D 7
 lid 1) staat in een algemene maatregel van bestuur en ontbreekt.
 -/

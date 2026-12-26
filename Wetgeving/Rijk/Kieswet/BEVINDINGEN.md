@@ -1,6 +1,6 @@
 # Bevindingen: Kieswet
 
-Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt nu bijgewerkt naar die van 1 oktober 2026.
+Gevonden bij het uitwerken van de toestand van 20 juni 2023 en nagelopen voor die van 1 oktober 2026. Wat de wetgever intussen herstelde, is weggehaald.
 
 ## Inhoud
 
@@ -28,6 +28,7 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 - **Twee invoeren die verschillen.** Twee mensen voeren de aantallen los van elkaar in. De wet zegt niet dat de uitkomsten gelijk moeten zijn, of wat er anders gebeurt (`art_Na26a_verschilNietGeregeld`).
 - **Bestand en papier vergelijken.** Tot augustus 2025 moest ook het centraal stembureau het digitale bestand met het papier vergelijken (art. P 1d lid 3, oud). Nu doet het dat volgens de wet alleen na een melding (lid 4). Het hoofdstembureau vergelijkt altijd (art. O 3), maar bij raad en waterschap is dat er niet.
 - **Eén model bij de minister.** De modellen voor processen-verbaal stelt sinds 2026 de Kiesraad vast. Dat voor de hertelling van briefstemmen (art. O 15 lid 6, toegevoegd in 2025) bleef bij de minister (`art_O15_bleefBijMinister`).
+- **Een laat besluit verkort de tijd voor ondersteuning.** Tijdens een epidemie krijgen kiezers vier weken om een lijst te ondersteunen in plaats van twee, "of zoveel korter" als de regel later ingaat (art. Yb 2). Gaat zij pas in de laatste twee weken in, dan is de termijn naar de letter korter dan die van art. H 4 (`art_Yb2_laatBesluit`).
 
 ## Verwijzingen die niet kloppen
 
@@ -48,6 +49,7 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 | Pa 17 | verklaring van art. Pa 11 | art. Pa 12 |
 | Z 11 | art. Z 7 (vervallen sinds 2010) | geen |
 | Y 22b lid 2 | art. O 38 (bestaat niet) | onbekend |
+| Yb 4 lid 1 | "Wet op de publieke gezondheid" | Wet publieke gezondheid, zoals in art. Yb 1 |
 | Ya 46 lid 3 | art. G 5 lid 1, onderdelen b en c | onderdelen a en b (c bestaat niet) |
 
 ## Taalfouten

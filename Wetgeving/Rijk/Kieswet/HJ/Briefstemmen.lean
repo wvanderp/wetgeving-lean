@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Kieswet.HJ.Stemming
 /-!
 # Kieswet, hoofdstuk M en art. N 18–N 21: stemmen per brief
 
-Bron: BWBR0004627, toestand 20 juni 2023 (zie `HA/Begrippen.lean`). De termijnen staan in `HC/Termijnen.lean`. Welk
+Bron: BWBR0004627, toestand 1 oktober 2026 (zie `HA/Begrippen.lean`). De termijnen staan in `HC/Termijnen.lean`. Welk
 identiteitsdocument de kiezer meestuurt, bepaalt een algemene maatregel van bestuur; of het daaraan voldoet, is invoer.
 -/
 

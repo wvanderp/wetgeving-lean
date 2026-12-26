@@ -194,10 +194,15 @@ def zetelsGevoelig (orgaan : Vertegenwoordiging) (n : Nat) (ls : List Lijst) (i 
 @[artikel "N 1"]
 def art_N1_centraalTellen (besluitBekend kandidaatstelling : Dag) : Bool := decide (besluitBekend ≤ kandidaatstelling)
 
-/-- Art. Y 22b: bij het Europees Parlement wacht de vaststelling tot overal in de Unie de stembussen dicht zijn. -/
-@[artikel "Y 22b"]
-def art_Y22b_magVaststellen (orgaan : Vertegenwoordiging) (laatsteStembusGesloten : Bool) : Bool :=
+/-- Art. Y 22b met Na 29 en O 19: bij het Europees Parlement deelt het bureau zijn uitkomst pas mee als overal in de Unie de stembussen dicht
+zijn. Tellen mag eerder. -/
+@[artikel "Y 22b", artikel "Na 29"]
+def art_Y22b_magMeedelen (orgaan : Vertegenwoordiging) (laatsteStembusGesloten : Bool) : Bool :=
   orgaan != .europeesParlement || laatsteStembusGesloten
+
+/-- Alleen de uitslag van het Europees Parlement moet op een ander land wachten. -/
+theorem art_Y22b_alleenEuropa (o : Vertegenwoordiging) : art_Y22b_magMeedelen o false = false ↔ o = .europeesParlement := by
+  cases o <;> decide
 
 -- Twee stemmen meer dan kiezers: opnieuw tellen, tenzij verklaard.
 example : art_Na12_opnieuwTellen { perKandidaat := [[60, 20], [18, 1]], blanco := 2, ongeldig := 1, stempassen := 100 }
