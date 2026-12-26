@@ -100,7 +100,7 @@ RegelingWapensEnMunitie 9 0 0
 RijkswetNederlanderschap 121 32 0
 Scheepvaartverkeerswet 14 1 0
 TelecommunicatieverordeningNissewaard 5 0 0
-Telecommunicatiewet 14 0 0
+Telecommunicatiewet 29 0 0
 TorubarovHvJ2019 1 0 0
 UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0

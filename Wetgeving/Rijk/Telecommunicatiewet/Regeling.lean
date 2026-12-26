@@ -1,6 +1,9 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Telecommunicatiewet.H01.Nummer
 import Wetgeving.Rijk.Telecommunicatiewet.H05.Kabels
+import Wetgeving.Rijk.Telecommunicatiewet.H07a.Toegankelijkheid
+import Wetgeving.Rijk.Telecommunicatiewet.H13.Medewerking
+import Wetgeving.Rijk.Telecommunicatiewet.Samenhang.Strafvordering
 
 /-! # Telecommunicatiewet -/
 
@@ -10,7 +13,7 @@ def regeling : Regelingsgegevens where
   naam := "Telecommunicatiewet"
   soort := .wet
   id := some "BWBR0009950"
-  toestand := some "2024-01-01"
-  bron := some "https://wetten.overheid.nl/BWBR0009950/2024-02-09"
+  toestand := some "2026-08-15"
+  bron := some "https://wetten.overheid.nl/BWBR0009950/2026-08-15"
 
 end Wetgeving.Telecommunicatiewet

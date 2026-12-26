@@ -1,0 +1,6 @@
+# Bevindingen: Telecommunicatiewet
+
+- **Drie artikelen verwijzen naar een geschrapte bepaling.** Art. 11.5c, 15.1 lid 2 en 18.15a noemen "artikel 19, tweede lid" van de eIDAS-verordening. Dat hele artikel verviel op 18 oktober 2024. De meldplicht staat nu in art. 19 bis lid 1 onder b (gewone diensten) en art. 24 lid 2 onder f ter (gekwalificeerde diensten) van de verordening. Het begrip "toezichthoudend orgaan" in art. 1.1 is op 1 september 2025 wel aangepast.
+- **Art. 18.15b en 18.15c verwijzen naar onderdelen die niet meer bestaan.** Zij noemen art. 24 lid 1 onder a, b en c van de eIDAS-verordening. Lid 1 heeft sinds 20 mei 2024 geen onderdelen meer. De manieren om iemands identiteit vast te stellen staan nu in lid 1 bis, met andere letters: fysieke aanwezigheid was a en is nu d.
+- **Bij terrorisme noemt art. 13.4 lid 1 geen vordering van verkeersgegevens.** Lid 1 noemt art. 126n en 126u van het Wetboek van Strafvordering, maar niet art. 126zh, dat hetzelfde regelt bij aanwijzingen van een terroristisch misdrijf. Lid 2 en 3 noemen het parallelle art. 126zi wel (`verkeersgegevens_terrorisme`). De plicht om aan zo'n vordering te voldoen volgt dan alleen uit het Wetboek van Strafvordering zelf.
+- Art. 15.1 lid 1 heeft twee keer een onderdeel l, en art. 3.10 twee keer een lid 5.
