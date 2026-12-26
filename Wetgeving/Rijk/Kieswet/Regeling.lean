@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.Kieswet.HA.Begrippen
+import Wetgeving.Rijk.Kieswet.HA.Kiesraad
 import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
 import Wetgeving.Rijk.Kieswet.HC.Termijnen
 import Wetgeving.Rijk.Kieswet.HC.Zittingsduur

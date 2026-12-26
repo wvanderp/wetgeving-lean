@@ -2,10 +2,10 @@ import Basis.Verwijzing
 import Basis.Kalender
 
 /-!
-# Kieswet, hoofdstuk A: begripsbepalingen en de Kiesraad
+# Kieswet, hoofdstuk A: begripsbepalingen en de centraal stembureaus
 
-Bron: BWBR0004627, toestand 20 juni 2023 (`BWBR0004627_2023-06-20_0.xml`), geldend op 9 februari 2024.
-<https://wetten.overheid.nl/BWBR0004627/2024-02-09>
+Bron: BWBR0004627, toestand 1 oktober 2026.
+<https://wetten.overheid.nl/BWBR0004627/2026-10-01>
 
 De hoofdstukken van de Kieswet hebben letters. Een map `HB` bevat hoofdstuk B; de artikelnummers volgen
 de officiële tekst ("B 1").
@@ -55,11 +55,7 @@ behalve in een provincie. Art. Pa 8a zegt dat sinds 12 februari 2025 ook voor de
 theorem art_Pa8a_staatscourant : Vertegenwoordiging.kiescollegeNietIngezetenen.blad = .staatscourant ∧
     Vertegenwoordiging.provincialeStaten.blad = .provinciaalBlad := ⟨rfl, rfl⟩
 
-/-! ## § 2. De Kiesraad -/
-
-/-- Art. A 2: er is een Kiesraad, gevestigd te 's-Gravenhage. -/
-@[artikel "A 2"]
-def art_A2_vestigingsplaats : String := "'s-Gravenhage"
+/-! ## De centraal stembureaus. De Kiesraad zelf staat in `HA/Kiesraad.lean`. -/
 
 /-- Art. A 3 lid 1, E 15–E 19, S 1 lid 1, Pa 6 en Ya 24: wie centraal stembureau is. -/
 inductive CentraalStembureau where
@@ -85,35 +81,5 @@ def art_E15_centraalStembureau : Vertegenwoordiging → CentraalStembureau
   | .algemeenBestuur => .waterschap
   | .gemeenteraad => .gemeentelijk
   | .eilandsraad | .kiescollegeCaribisch => .eilandelijk
-
-/-- Art. A 5 lid 1: een voorzitter en zes andere leden. -/
-@[artikel "A 5" 1]
-def art_A5_lid1_aantalLeden : Nat := 1 + 6
-
-/-- Art. A 5 lid 4: hoe een lid van de Kiesraad vertrekt. -/
-@[artikel "A 5" 4]
-inductive OntslagKiesraad where
-  /-- Eerste zin: op eigen aanvraag. -/
-  | eigenAanvraag
-  /-- Tweede zin: ongeschiktheid, onbekwaamheid of andere zwaarwegende redenen in de persoon. -/
-  | wegensDePersoon
-  deriving DecidableEq, Repr
-
-/-- Art. A 5 lid 4: de minister ontslaat op aanvraag. Voor ontslag wegens de persoon is een koninklijk
-besluit nodig, en de voordracht volgt pas nadat de Kiesraad is gehoord. -/
-@[artikel "A 5" 4]
-def art_A5_lid4_ontslagMogelijk (o : OntslagKiesraad) (aanvraag bijKoninklijkBesluit
-    kiesraadGehoord : Bool) : Bool :=
-  match o with
-  | .eigenAanvraag => aanvraag
-  | .wegensDePersoon => bijKoninklijkBesluit && kiesraadGehoord
-
-/-- Art. A 4: de artikelen van de Kaderwet zelfstandige bestuursorganen die niet gelden. -/
-@[artikel "A 4"]
-def art_A4_uitgezonderd : List Nat := [12, 21, 22]
-
-/-- Art. A 6 lid 2: de artikelen van de Kaderwet adviescolleges die niet gelden. -/
-@[artikel "A 6" 2]
-def art_A6_lid2_uitgezonderd : List Nat := [21, 29]
 
 end Wetgeving.Kieswet

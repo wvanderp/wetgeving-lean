@@ -19,6 +19,9 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023; de regeling wordt n
 - **"Uiterlijk" weggevallen.** Art. J 8, K 3 en L 7 zeggen sinds 12 februari 2025 dat een schriftelijk verzoek "op de vijfde dag voor de dag van de stemming" moet zijn ontvangen. Art. D 3, door dezelfde wet gewijzigd, zegt wel "uiterlijk op".
 - **Welke stemming?** Art. Ua 4 lid 2 telt de geregistreerde kiezers "vierendertig dagen voor de dag van de stemming". Tot 2025 stond erbij dat het om de stemming voor het kiescollege gaat. Hoofdstuk Ua zelf gaat over de stemming voor de Eerste Kamer; in die lezing valt de teldag op haar kandidaatstelling (`art_Ua4_lid2_naAanvraag`).
 - **Rangschikken zonder doel.** Bij een kiescollege kan een zetel niet naar een andere lijst (art. Xa 4a). Art. Pa 25a schaft daarom het rangschikken van lijsten zonder zetel af, maar alleen bij minder dan dertien zetels. Met dertien, vijftien of zeventien leden moet het nog wel (`art_Pa25a_gat`). Voor Caribisch Nederland geldt die grens niet (art. Ya 29b).
+- **Procesaanwijzing over de briefstemmen.** De Kiesraad mag een bureau niet voorschrijven welke uitkomst het vaststelt. Art. A 12 lid 2 onder b somt de artikelen op, maar noemt art. O 16 niet: de vaststelling door het nationaal briefstembureau (`art_A12_O16_ontbreekt`).
+- **Stembureaus zonder inlichtingenplicht.** In paragraaf 3 van hoofdstuk A is elk bureau een "stembureau" en kan elk bureau een aanwijzing krijgen. Art. A 15 somt wie inlichtingen geeft met naam op; het gewone stembureau en het briefstembureau staan er niet bij (`art_A15_zonderStembureau`).
+- **Ondervoorzitter nodig, maar niet verplicht.** Bij Kamerverkiezingen oefent "een ondervoorzitter" het toezicht uit (art. A 3 lid 3). Art. A 5 lid 1 zegt dat de Kiesraad ondervoorzitters "kan" aanwijzen (`art_A5_ondervoorzitterNietVerplicht`).
 
 ## Verwijzingen die niet kloppen
 

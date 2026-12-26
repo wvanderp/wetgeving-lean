@@ -63,7 +63,7 @@ InvoeringsbesluitOmgevingswet 31 0 0
 InvoeringswetOmgevingswet 20 0 0
 Invorderingswet1990 3 2 0
 KamerverhuurNissewaard 8 2 0
-Kieswet 304 99 0
+Kieswet 330 95 0
 KostenwetInvorderingRijksbelastingen 5 2 0
 LoterijprijsBellaDorRb2002 5 0 0
 MarktverordeningNissewaard 11 5 0

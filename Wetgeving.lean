@@ -102,6 +102,7 @@ import Wetgeving.Rijk.Jeugdwet.Regeling
 import Wetgeving.Rijk.Kadasterwet.Regeling
 import Wetgeving.Rijk.KaderwetAdviescolleges.Regeling
 import Wetgeving.Rijk.KaderwetDienstplicht.Regeling
+import Wetgeving.Rijk.KaderwetZelfstandigeBestuursorganen.Regeling
 import Wetgeving.Rijk.Kieswet.Regeling
 import Wetgeving.Rijk.KostenwetInvorderingRijksbelastingen.Regeling
 import Wetgeving.Rijk.Leegstandwet.Regeling

@@ -2,13 +2,14 @@
 
 BWBR0004627, toestand van 2023-06-20, [brontekst](https://wetten.overheid.nl/BWBR0004627/2024-02-09).
 
-**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen, de stembureaus en de kiescolleges. Nog open: de Kiesraad (hoofdstuk A), de uitslagprogrammatuur (hoofdstuk Ea en wat er in Na, O, P, Q, U en Ya bij hoort) en verkiezingen tijdens een epidemie (hoofdstuk Yb).
+**Wordt bijgewerkt naar de toestand van 1 oktober 2026.** Al bij: de strafbepalingen (hoofdstuk Z), de volmacht, de openingstijden, de termijnen, de stembureaus, de kiescolleges en de Kiesraad. Nog open: de uitslagprogrammatuur (hoofdstuk Ea en wat er in Na, O, P, Q, U en Ya bij hoort) en verkiezingen tijdens een epidemie (hoofdstuk Yb).
 
 De hoofdstukken van de Kieswet hebben letters: de map `HP` bevat hoofdstuk P. De regels voor het Europees Parlement, het kiescollege voor niet-ingezetenen en de openbare lichamen (hoofdstuk Y, Pa en Ya) staan bij het onderwerp waarvan zij afwijken.
 
 ## Uitgewerkt
 
-- [HA/Begrippen.lean](HA/Begrippen.lean): de vertegenwoordigende organen (`Vertegenwoordiging`), het publicatieblad, de centraal stembureaus en de Kiesraad.
+- [HA/Begrippen.lean](HA/Begrippen.lean): de vertegenwoordigende organen (`Vertegenwoordiging`), het publicatieblad en de centraal stembureaus.
+- [HA/Kiesraad.lean](HA/Kiesraad.lean): de Kiesraad (art. A 2–A 16): wie de uitslag vaststelt en wie toezicht houdt, de procesaanwijzing aan een stembureau, en het oordeel dat een nieuwe stemming nodig is.
 - [HB/Kiesrecht.lean](HB/Kiesrecht.lean): wie mag stemmen, voor elk orgaan: art. B 1–B 6, Pa 2, Y 3, Ya 14 en Ya 22. Het verblijfsrecht komt uit art. 8 [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md), het vermoeden van woonplaats uit de [Wet basisregistratie personen](../WetBasisregistratiePersonen/README.md).
 - [HC/Zittingsduur.lean](HC/Zittingsduur.lean): zittingsduur, dag van kandidaatstelling, stemming en aftreden, met de verschuiving van art. Z 12. Bewezen: tussen stemming en aftreden liggen in een gewoon jaar altijd veertien dagen.
 - [HC/Termijnen.lean](HC/Termijnen.lean): de andere termijnen rond een verkiezing, met als voorbeeld de raadsverkiezing van 18 maart 2026.
@@ -40,6 +41,7 @@ De regels voor raden met minder dan negentien zetels en de toewijzing aan kandid
 
 ## Interpretatiekeuzes
 
+- **Oordeel van de Kiesraad, art. A 14.** De wet zegt niet wat het orgaan met het oordeel over een nieuwe stemming moet doen. Hier beslist het orgaan zelf, naar art. V 4 en V 6.
 - **Loting.** De wet laat gelijke standen aan het lot. Een functie geeft elke lijst of persoon een lotnummer; het laagste wint. Zonder opgave wint wie het eerst staat.
 - **Laatste zetel, art. P 16 lid 2.** Vervallen moet de zetel die "het laatst was toegewezen". Hier is dat de laatste restzetel op een lijst die nog een vrije zetel heeft. Kreeg geen lijst een restzetel, dan wijst de wet geen zetel aan en is de uitkomst `none`.
 - **Voorkeurdrempel in het kiescollege van een openbaar lichaam.** Art. Ya 29a leest alleen in art. P 15 lid 1 50% in plaats van 25%. Art. P 19 lid 2 en W 1 lid 3 noemt het niet. Hier geldt 50% overal. Letterlijk zou bij rangschikking en opvolging 25% gelden.
