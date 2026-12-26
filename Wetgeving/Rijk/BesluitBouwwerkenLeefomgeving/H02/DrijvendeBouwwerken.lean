@@ -4,7 +4,7 @@ import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.H01.Begrippen
 /-!
 # Bbl, art. 2.1, 2.6, 2.31, 3.1, 3.5, 4.1, 6.1 en 7.1: toepassing op (drijvende) bouwwerken
 
-Toestand `BWBR0041297_2024-01-01_0`. Voor APV 5:25 lid 3 (ligplaats van een vaartuig): "situaties
+Bron: BWBR0041297, toestand van 18 december 2026. Voor APV 5:25 lid 3 (ligplaats van een vaartuig): "situaties
 waarin wordt voorzien door het Besluit bouwwerken leefomgeving".
 -/
 

@@ -307,4 +307,9 @@ theorem art8_2_2_laatsteDag (g : Activiteitenbesluitgrond) (h : g ≠ .andere) (
   · simp [art8_2_2_blijftGelden, h, hn, Nat.not_le.2 hn]
   · simp [art8_2_2_blijftGelden, hn, Nat.not_lt.1 hn]
 
+/-- Op 31 december 2031 geldt zo'n verordening nog, op nieuwjaarsdag 2032 niet meer. -/
+theorem art8_2_2_nieuwjaar2032 :
+    [(⟨2031, 12, 31⟩ : Datum), ⟨2032, 1, 1⟩].map (fun d => art8_2_2_blijftGelden .festiviteiten true (decide (art8_2_2_tijdstip.nr ≤ d.nr))) =
+      [true, false] := by decide +kernel
+
 end Wetgeving.InvoeringsbesluitOmgevingswet

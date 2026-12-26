@@ -3,7 +3,7 @@ import Wetgeving.Rijk.Omgevingswet.H01.Begrippen
 /-!
 # Bbl, art. 1.1 en bijlage I: gebouw en logiesbegrippen
 
-Toestand `BWBR0041297_2024-01-01_0`.
+Bron: BWBR0041297, toestand van 18 december 2026.
 
 **Bijlage I bevat geen definitie van "gebouw".** APV 1:1 verwijst daar wel naar ("hetgeen daaronder
 wordt verstaan in bijlage I bij het Besluit bouwwerken leefomgeving"). Het begrip staat in bijlage A
