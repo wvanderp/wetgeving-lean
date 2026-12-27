@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Verwijzing
 
 /-!
@@ -31,6 +32,10 @@ theorem begrippen_ontbreken : vroegerOmschreven.all (fun b => !art1_1_begrippen.
 def oudeVerwijzingen : List (String × String) := [("7.23", "2.2"), ("7.23", "2.3"), ("7.23", "2.12"), ("7.24", "2.2"), ("7.24", "2.3"), ("7.24", "2.12"), ("10.3", "6.3"), ("bijlage I", "1.3"), ("bijlage IA", "1.3"), ("bijlage II", "2.2"), ("bijlage III", "2.2")]
 
 /-- **Elf verwijzingen gaan naar artikelen die niet meer bestaan.** Bij art. 7.23 en 7.24 is dat bedoeld ("zoals die luidden op 31 december 2016"), bij art. 10.3 en de bijlagen niet. -/
+@[verkeerdeVerwijzing in "bijlage I", staat "1.3", bedoeld onbekend,
+  verkeerdeVerwijzing in "bijlage IA", staat "1.3", bedoeld onbekend,
+  verkeerdeVerwijzing in "bijlage II", staat "2.2", bedoeld onbekend,
+  verkeerdeVerwijzing in "bijlage III", staat "2.2", bedoeld "7.23" en "7.24"]
 theorem oudeVerwijzingen_vervallen : oudeVerwijzingen.all (fun v => !geldendeArtikelen.contains v.2) = true ∧ oudeVerwijzingen.length = 11 := by decide
 
 end Wetgeving.Waterwet

@@ -112,11 +112,39 @@ het dan in `Scenarios/` van de regeling waar de vraag over gaat, ook als het doo
 Een kort voorbeeld dat één regel verduidelijkt, blijft gewoon als `example` bij die regel staan.
 Voorbeeld: [VeroordeeldeWilInDeRaad.lean](Wetgeving/Rijk/Gemeentewet/Scenarios/VeroordeeldeWilInDeRaad.lean).
 
+## Verkeerde verwijzingen
+
+Wijst de wettekst naar een verkeerd lid of een vervallen artikel, leg dan vast wat er staat en wat is bedoeld. Het liefst bij een
+stelling die de fout laat zien:
+
+```lean
+@[verkeerdeVerwijzing in "6.3" lid 9, staat "6.3" lid 2, bedoeld "6.3" lid 3 en "6.3" lid 4]
+theorem art6_3_lid9_verkeerdLid ...
+```
+
+Is er geen zinnige stelling over te bewijzen, zet het dan in `Verwijzingen.lean` van de regeling:
+
+```lean
+verkeerdeVerwijzing in "30a" lid 3, staat "57", bedoeld onbekend, omdat "art. 57 is vervallen"
+```
+
+- Een bepaling van een andere regeling krijgt haar sleutel ervoor: `staat Kieswet "E 13" lid 1`. Een onderdeel is `onder "b"`.
+- `bedoeld onbekend`: niet te zeggen. `bedoeld geen`: de verwijzing had moeten verdwijnen.
+- Klopt de verwijzing pas vanaf een latere dag niet meer, zet dan `vanaf "2027-01-01"` achter het bedoelde.
+- De regel zelf rekent met de bedoelde bepaling; kies je anders, zeg dat dan in de README.
+
+`lake exe wetgeving verwijzingen [regeling]` geeft de lijst en `controleer` weigert een bedoeld artikel dat niet bestaat.
+`python3 -I tools/verwijzingen.py [Sleutel]` legt elk geval naast de officiële tekst, ook de leden en onderdelen. Wijzigt een van de
+artikelen, dan staat er in ACTUEEL.md "verkeerde verwijzing, misschien hersteld". Is zij hersteld, haal haar dan weg, ook uit
+`BEVINDINGEN.md`.
+
+Tikfouten, oude namen en verwijzingen die ontbreken, horen alleen in `BEVINDINGEN.md`.
+
 ## Bevindingen
 
 Zie je een fout of onduidelijkheid in de wettekst, zet die dan in `BEVINDINGEN.md` van die regeling, met het
 artikel, wat er staat en waarom dat niet klopt. Een stelling die het laat zien, maakt een bevinding sterker.
-Gaat het om twee regelingen, dan hoort zij bij de regeling die verwijst.
+Gaat het om twee regelingen, dan hoort zij bij de regeling die verwijst. Een verwijzing die niet klopt, leg je ook vast met `verkeerdeVerwijzing`.
 
 ## Licentie
 

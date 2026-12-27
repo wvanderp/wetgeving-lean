@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.VaststellingsbesluitBinnenvaartpolitiereglement.H01.Toepassingsgebied
+import Wetgeving.Rijk.VaststellingsbesluitBinnenvaartpolitiereglement.Verwijzingen
 
 /-! # Vaststellingsbesluit Binnenvaartpolitiereglement -/
 

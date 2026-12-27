@@ -4,6 +4,7 @@ import Wetgeving.Rijk.BesluitUitvoeringWav2022.H06.Asiel
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H06.AsielzoekerMetVergunning
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H07.Aantekening
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.H08.Weigering
+import Wetgeving.Rijk.BesluitUitvoeringWav2022.Verwijzingen
 
 /-! # Besluit uitvoering Wet arbeid vreemdelingen 2022 -/
 

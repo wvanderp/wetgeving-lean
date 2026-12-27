@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Gedragsnormen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H1.Vergunning
@@ -343,12 +344,14 @@ theorem art6_1_aantallen : art6_1_lid1.length = 69 ∧ art6_1_lid2.length = 34 :
 /-- **Verwijzingen naar vervallen artikelen** (bevinding 3): 2:41a, 2:72, 2:73, 5:26 en 5:27 staan in
 lid 1, maar zijn in de tekst vervallen. 2:72 en 2:73 (consumentenvuurwerk) vervielen op 19 december 2026 zonder
 dat 6:1 is aangepast. Er is niets meer om te overtreden. -/
+@[verkeerdeVerwijzing in "6:1" lid 1, staat "2:41a" en "2:72" en "2:73" en "5:26" en "5:27", bedoeld geen]
 theorem art6_1_verwijst_naar_vervallen :
     ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => nietGeldend v.id)).map (·.id) =
       [⟨2, 41, .a⟩, ⟨2, 72, .geen⟩, ⟨2, 73, .geen⟩, ⟨5, 26, .geen⟩, ⟨5, 27, .geen⟩] := by decide +kernel
 
 /-- **Verwijzingen naar niet-bestaande artikelen** (bevinding 4): 4:6d en 4:6f bestaan niet
 in de tekst (ook niet als vervallen artikel). -/
+@[verkeerdeVerwijzing in "6:1" lid 2, staat "4:6d" en "4:6f", bedoeld onbekend]
 theorem art6_1_verwijst_naar_onbestaand :
     ((art6_1_lid1 ++ art6_1_lid2).filter (fun v => !bestaat v.id)).map (·.id) =
       [⟨4, 6, .d⟩, ⟨4, 6, .f⟩] := by decide +kernel

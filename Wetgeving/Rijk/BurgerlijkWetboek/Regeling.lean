@@ -68,6 +68,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Verwijzingen
 
 /-! # Burgerlijk Wetboek -/
 

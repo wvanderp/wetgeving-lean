@@ -8,6 +8,7 @@ import Wetgeving.Rijk.RijkswetNederlanderschap.H06.Vaststelling
 import Wetgeving.Rijk.RijkswetNederlanderschap.H07.Rechtsbescherming
 import Wetgeving.Rijk.RijkswetNederlanderschap.H08.Slotbepalingen
 import Wetgeving.Rijk.RijkswetNederlanderschap.Samenhang.Vreemdelingenwet
+import Wetgeving.Rijk.RijkswetNederlanderschap.Verwijzingen
 
 /-! # Rijkswet op het Nederlanderschap -/
 

@@ -18,6 +18,7 @@ import Wetgeving.Rijk.WetEconomischeDelicten.H11.Samenwerking
 import Wetgeving.Rijk.WetEconomischeDelicten.H12.Overgang
 import Wetgeving.Rijk.WetEconomischeDelicten.Samenhang.Energiewet
 import Wetgeving.Rijk.WetEconomischeDelicten.Samenhang.Gedoogplichten
+import Wetgeving.Rijk.WetEconomischeDelicten.Verwijzingen
 
 /-! # Wet op de economische delicten -/
 

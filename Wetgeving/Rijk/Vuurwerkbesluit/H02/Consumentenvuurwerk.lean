@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Verwijzing
 import Wetgeving.Rijk.Vuurwerkbesluit.H01.Begrippen
 
@@ -173,6 +174,7 @@ def art3B_1_lid1_verboden (f : Afsteken) (l : Lezing3B_1 := .strekking) : Bool :
 
 /-- **Bevinding.** Letterlijk gelezen mag een burger niets meer afsteken, ook geen sterretje van F1: overal is een vergunning
 voor nodig. Naar de strekking geldt de vergunningplicht niet voor vuurwerk dat een burger afsteekt. -/
+@[verkeerdeVerwijzing in "3B.1" lid 1, staat "2.3.6", bedoeld onbekend]
 theorem art3B_1_burger (a : PyrotechnischArtikel) (m : Moment) (h : art1_1_1_vuurwerk a = true) :
     art3B_1_lid1_verboden { artikel := a, moment := m } .letterlijk = true ∧
     art3B_1_lid1_verboden { artikel := a, moment := m } .strekking = false := by

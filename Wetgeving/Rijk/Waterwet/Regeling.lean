@@ -12,6 +12,7 @@ import Wetgeving.Rijk.Waterwet.H10.Slotbepalingen
 import Wetgeving.Rijk.Waterwet.Samenhang.Waterschapswet
 import Wetgeving.Rijk.Waterwet.Scenarios.DijkOpVoornePutten
 import Wetgeving.Rijk.Waterwet.Scenarios.FabriekLoostOpDeOudeMaas
+import Wetgeving.Rijk.Waterwet.Verwijzingen
 
 /-! # Waterwet -/
 

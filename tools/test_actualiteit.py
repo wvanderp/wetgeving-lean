@@ -49,6 +49,34 @@ class Labels(unittest.TestCase):
                 self.assertEqual(r.regels, lean.get(r.sleutel, set()))
 
 
+class Verwijzingen(unittest.TestCase):
+    TEKST = """@[simp, verkeerdeVerwijzing in "6.3" lid 9, staat "6.3" lid 2,
+      bedoeld "6.3" lid 3 en Kieswet "E 13" lid 1 onder "b" vanaf "2027-01-01"]
+    theorem x : True := trivial
+    /-- verkeerdeVerwijzing in "9", staat "8", bedoeld geen -/
+    verkeerdeVerwijzing in "30a" lid 3, staat "57", bedoeld onbekend, omdat "vervallen" """
+
+    def test_attribuut_en_commando_maar_geen_toelichting(self):
+        self.assertEqual([act.fouttekst("X", f) for f in act.fouten(self.TEKST)], [
+            "X 6.3 lid 9: staat 6.3 lid 2; bedoeld 6.3 lid 3 en Kieswet E 13 lid 1 onder b; vanaf 2027-01-01",
+            "X 30a lid 3: staat 57; bedoeld onbekend"])
+
+    def test_gelijk_aan_wat_lean_kent(self):
+        uit = subprocess.run(["lake", "exe", "wetgeving", "verwijzingen", "--kort"], capture_output=True, text=True, check=True).stdout
+        rs = [act.Regeling(f) for f in pathlib.Path("Wetgeving").rglob("Regeling.lean")]
+        self.assertTrue(uit)
+        self.assertEqual(sorted(uit.splitlines()), sorted(act.fouttekst(r.sleutel, f) for r in rs for f in r.fouten))
+
+    def test_wijziging_in_een_andere_wet_wordt_gemeld(self):
+        class R(act.Regeling):
+            def __init__(self, sleutel, tekst, verschil):
+                self.sleutel, self.fouten, self.raakvlak, self.verschil = sleutel, act.fouten(tekst), {}, verschil
+        leeg = {"gewijzigd": [], "vervallen": [], "nieuw": []}
+        a, b = R("X", self.TEKST, leeg), R("Kieswet", "", {**leeg, "gewijzigd": ["E 13"]})
+        act.koppel_fouten([a, b])
+        self.assertEqual((len(a.verwijzingen()), len(b.verwijzingen())), (0, 1))
+
+
 class Verschil(unittest.TestCase):
     GOED, NOGNIET = 'status="goed"', 'status="nogniet"'
 

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H02.Samenstelling
 import Wetgeving.Rijk.Provinciewet.H01.Begripsbepalingen
 
@@ -177,6 +178,8 @@ def Ambt.afwijkingVan : Ambt → Option Char
 
 /-- **Twee van de drie uitzonderingen voor vrijwilligers wijzen naar de verkeerde letter.** Een vrijwillige brandweerman is hooguit ambtenaar. Bij het
 statenlid klopt de letter. Bij de gedeputeerde staat er n, het lid van een gemeentelijke rekenkamer, en bij het rekenkamerlid l, de burgemeester. -/
+@[verkeerdeVerwijzing in "35c" lid 3, staat "35c" lid 1 onder "n", bedoeld "35c" lid 1 onder "o",
+  verkeerdeVerwijzing in "79f" lid 2, staat "79f" lid 1 onder "l", bedoeld "79f" lid 1 onder "n"]
 theorem afwijking_verkeerdeLetter : Ambt.statenlid.afwijkingVan = onderdeel .statenlid .ambtenaar ∧
     Ambt.gedeputeerde.afwijkingVan = onderdeel .gedeputeerde (.lidGemeentelijkeRekenkamer true) ∧ onderdeel .gedeputeerde .ambtenaar = some 'o' ∧
     Ambt.rekenkamerlid.afwijkingVan = onderdeel .rekenkamerlid (.burgemeester true) ∧ onderdeel .rekenkamerlid .ambtenaar = some 'n' := by decide

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
 
 /-!
@@ -518,6 +519,7 @@ where
 /-- **Art. 126zi lid 2 is een plaats verschoven.** Het noemt art. 126zf (afluisteren) en 126zg (tap), waar de parallelle bepalingen de tap en
 de verkeersgegevens noemen. Bij terrorisme kan zo voor verkeersgegevens (art. 126zh) niets worden achterhaald, en wel voor afluisteren,
 waar geen gebruikersnummer bij hoort. -/
+@[verkeerdeVerwijzing in "126zi" lid 2, staat "126zf" en "126zg", bedoeld "126zg" en "126zh"]
 theorem art126zi_verschoven : achterhaalplicht true .verkeersgegevens .terrorisme = false ∧
     achterhaalplicht true .vertrouwelijkeCommunicatie .terrorisme = true ∧
     achterhaalplicht true .verkeersgegevens .verdenking = true ∧

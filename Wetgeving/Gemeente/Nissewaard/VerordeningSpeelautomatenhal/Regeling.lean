@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Gemeente.Nissewaard.VerordeningSpeelautomatenhal.H01.Speelautomatenhal
+import Wetgeving.Gemeente.Nissewaard.VerordeningSpeelautomatenhal.Verwijzingen
 
 /-! # Verordening speelautomatenhal -/
 

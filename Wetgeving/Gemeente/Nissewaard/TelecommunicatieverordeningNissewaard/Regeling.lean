@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Gemeente.Nissewaard.TelecommunicatieverordeningNissewaard.H01.Werkzaamheden
+import Wetgeving.Gemeente.Nissewaard.TelecommunicatieverordeningNissewaard.Verwijzingen
 
 /-! # Telecommunicatieverordening Nissewaard -/
 

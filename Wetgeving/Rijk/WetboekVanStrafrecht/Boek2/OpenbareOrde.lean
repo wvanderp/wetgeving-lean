@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Drank
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Staat
 
@@ -1034,6 +1035,7 @@ def art152_bijkomend (p : Wetsplaats) (inBeroepBegaan : Bool) : Bijkomend :=
 /-- **Een lid van een drugsbende kan ambtenaar af zijn, een lid van een terreurgroep niet.** Voor art. 140a noemt art. 152 alleen het kiesrecht,
 voor art. 140 sinds 1 januari 2026 alles behalve dat. En wie met een terroristisch doel computers platlegt (art. 138b lid 6) verliest niets, want
 de verwijzing naar lid 5 is niet meegeschoven. -/
+@[verkeerdeVerwijzing in "152" lid 1, staat "138b" lid 5, bedoeld "138b" lid 6]
 theorem art152_ongelijk (b : Bool) :
     (art152_bijkomend art140_lid1.plaats b).rechten.contains .ambten = true ∧
     (art152_bijkomend art140a_lid1.plaats b).rechten.contains .ambten = false ∧

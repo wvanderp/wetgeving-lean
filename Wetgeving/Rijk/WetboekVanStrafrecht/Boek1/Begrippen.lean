@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Artikelnummer
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
 
@@ -248,6 +249,8 @@ def art83b_voorbereidend (p : Wetsplaats) : Bool :=
 lid 4 bij over buitenlandse mogendheden; de oude leden 4 en 5 schoven op. Art. 83 en 83b schoven niet mee. Naar de letter is nu het
 voorbereiden (lid 5) het terroristische misdrijf, een aanval voor een vreemde staat (lid 4) de voorbereiding daarvan, en valt de aanval met
 terroristisch oogmerk zelf (lid 6) overal buiten. Bedoeld is dat vermoedelijk niet. -/
+@[verkeerdeVerwijzing in "83", staat "138b" lid 5, bedoeld "138b" lid 6,
+  verkeerdeVerwijzing in "83b", staat "138b" lid 4, bedoeld "138b" lid 5]
 theorem art83_138bVerschoven (o : Oogmerk) :
     terroristischMisdrijf { artikel := sr!"138b", lid := 6 } o = false ∧ art83b_voorbereidend { artikel := sr!"138b", lid := 6 } = false ∧
     terroristischMisdrijf { artikel := sr!"138b", lid := 5 } o = true ∧ art83b_voorbereidend { artikel := sr!"138b", lid := 4 } = true := by

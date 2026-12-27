@@ -40,6 +40,7 @@ import Wetgeving.Rijk.Provinciewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Provinciewet.Samenhang.Kieswet
 import Wetgeving.Rijk.Provinciewet.Samenhang.Rechtsbescherming
 import Wetgeving.Rijk.Provinciewet.Samenhang.WetOpenOverheid
+import Wetgeving.Rijk.Provinciewet.Verwijzingen
 
 /-! # Provinciewet -/
 

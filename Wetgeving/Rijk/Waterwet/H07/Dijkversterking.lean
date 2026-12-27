@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Dwangbevel
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.VerzuimEnRente
 import Wetgeving.Rijk.Omgevingswet.H02.Waterkeringen
@@ -35,6 +36,8 @@ vereist Omgevingswet art "20.3" lid 1 voor Aanleiding omdat "1°: regels over de
 def regelsOverstromingskansVolgens : String × Nat := ("2.15", 3)
 
 /-- **De wet wijst het verkeerde lid aan.** De regels over het bepalen van de overstromingskans staan in art. 2.15 lid 4 Omgevingswet. Lid 3 gaat over de basisveiligheid in 2050 en draagt niemand op regels te stellen. Letterlijk geeft een nieuwe rekenregel dus geen recht op subsidie. -/
+@[verkeerdeVerwijzing in "7.23" lid 1 onder "a", staat Omgevingswet "2.15" lid 3, bedoeld Omgevingswet "2.15" lid 4,
+  verkeerdeVerwijzing in "7.24" lid 1 onder "a", staat Omgevingswet "2.15" lid 3, bedoeld Omgevingswet "2.15" lid 4]
 theorem verkeerdLid : Omgevingswet.Waterkering.primair.nadereRegels = ("2.15", 4) ∧ regelsOverstromingskansVolgens ≠ Omgevingswet.Waterkering.primair.nadereRegels := by decide
 
 /-- Een aanvraag om subsidie voor een dijkversterking (art. 7.23 lid 1). -/
@@ -222,6 +225,7 @@ def lidVan7_22c : Option Nat := some 1
 def aantalLeden7_22c : Nat := 0
 
 /-- **De formule verwijst naar een lid dat er niet is.** Bedoeld is art. 7.22c onder a of b. De waterschappen moeten bij het programma zijn gehoord. -/
+@[verkeerdeVerwijzing in "7.24" lid 2, staat "7.22c" lid 1, bedoeld "7.22c"]
 theorem lid_bestaatNiet (g : Bool) : lidVan7_22c.any (· ≤ aantalLeden7_22c) = false ∧ art7_23_lid4_voorbereid g = g := ⟨by decide, rfl⟩
 
 /-! ## Art. 7.26: vaststellen, wijzigen en innen -/

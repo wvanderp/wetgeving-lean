@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H13.Jaarrekening
 import Wetgeving.Rijk.Provinciewet.H13.Begroting
 
@@ -45,6 +46,7 @@ def art207_verwijstNaarLid : Nat := 1
 def art204_aantalLeden : Nat := 0
 
 /-- **Art. 207 lid 2 onder b verwijst naar een lid dat niet bestaat**: "artikel 204, eerste lid", terwijl art. 204 geen leden heeft. In art. 203 Gemeentewet staat dezelfde fout. -/
+@[verkeerdeVerwijzing in "207" lid 2 onder "b", staat "204" lid 1, bedoeld "204"]
 theorem art207_lidBestaatNiet : art204_aantalLeden < art207_verwijstNaarLid := by decide
 
 /-- 14 juli is op tijd, 15 juli niet, en twee weken na de vaststelling is de uiterste grens. Vaststellen mag tot en met 31 december, maar na 14 juli is inzenden altijd te laat. -/

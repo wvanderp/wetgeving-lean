@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H04.Burgemeester
 import Wetgeving.Rijk.Provinciewet.H03.Vergadering
 
@@ -137,6 +138,9 @@ def art65_verwijzingen : List (Nat × Nat) := [(5, 5), (6, 5), (7, 7)]
 
 /-- **Drie verwijzingen in art. 65 staan een lid te ver.** Lid 5 en 7 verwijzen naar zichzelf. In het gelijke art. 66 Gemeentewet verwijzen lid 5 en 6 naar lid 4 en lid 7 naar lid 6; zo leest
 `bestemming` ze ook hier. -/
+@[verkeerdeVerwijzing in "65" lid 5, staat "65" lid 5, bedoeld "65" lid 4,
+  verkeerdeVerwijzing in "65" lid 6, staat "65" lid 5, bedoeld "65" lid 4,
+  verkeerdeVerwijzing in "65" lid 7, staat "65" lid 7, bedoeld "65" lid 6]
 theorem art65_verwijstNaarZichzelf : art65_verwijzingen.filter (fun v => v.1 == v.2) = [(5, 5), (7, 7)] ∧
     art65_verwijzingen.map (fun v => (v.1, v.2 - 1)) = [(5, 4), (6, 4), (7, 6)] := by decide
 

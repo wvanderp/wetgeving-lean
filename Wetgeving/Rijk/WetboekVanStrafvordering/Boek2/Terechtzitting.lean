@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Dagvaarding
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Getuigen
 
@@ -142,6 +143,7 @@ def art278_lid5_genoemd : List Nat := [2, 3]
 
 /-- **Art. 278 lid 5 wijst sinds 1 juli 2024 een lid te laag.** Er kwam een nieuw lid 2 tussen, maar lid 5 is niet aangepast: voor het verleende uitstel van
 lid 4 staat er naar de letter geen schorsing meer. `Verschijning.gevolg` volgt de bedoeling. -/
+@[verkeerdeVerwijzing in "278" lid 5, staat "278" lid 2 en "278" lid 3, bedoeld "278" lid 3 en "278" lid 4]
 theorem art278_lid5_verschoven : art278_nieuweOproeping = art278_lid5_genoemd.map (· + 1) ∧ art278_lid5_genoemd.contains 4 = false ∧
     ({ verschenen := false, uitstelVerleend := true } : Verschijning).gevolg = .schorsing := by decide
 

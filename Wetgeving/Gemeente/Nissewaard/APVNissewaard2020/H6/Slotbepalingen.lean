@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Verwijzing
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Basis.Besluit
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Artikellijst
@@ -464,6 +465,7 @@ theorem art6_5_grondslagen_bestaan :
 /-- **Inhoudelijk twijfelachtig** (bevinding 10): alleen bij het standplaatsenbesluit wijkt de
 grondslag van leden 2–9 af van de bepaling die met de oude grondslag overeenkomt. Lid 9 noemt 5:18
 lid 2 (het aanvraagformulier); de bevoegdheid tot nadere regels staat in lid 5. -/
+@[verkeerdeVerwijzing in "6:5" lid 9, staat "5:18" lid 2, bedoeld "5:18" lid 5]
 theorem art6_5_lid9_verkeerdLid :
     art6_5_grondslag .standplaatsen = some (9, ⟨5, 18, "", some 2⟩) ∧
     OudBesluit.nieuw .standplaatsen = ⟨5, 18, "", some 5⟩ ∧

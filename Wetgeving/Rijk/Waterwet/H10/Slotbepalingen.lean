@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.InvoeringswetOmgevingswet.H04.LopendeAanvragen
 import Wetgeving.Rijk.Waterwet.H01.Begrippen
 
@@ -24,6 +25,7 @@ vereist InvoeringswetOmgevingswet art "4.13" lid 1 voor art10_3_nieuweGrondslag 
 theorem art10_3_dagen : art10_3_nieuweGrondslag (Datum.nr ⟨2018, 6, 30⟩) true = true ∧ art10_3_nieuweGrondslag (Datum.nr ⟨2018, 7, 1⟩) true = false := by decide +kernel
 
 /-- **Het overgangsrecht van 2018 geeft een vergunning een grondslag die sinds 2024 niet meer bestaat**: art. 6.3 is vervallen toen de Omgevingswet inging. -/
+@[verkeerdeVerwijzing in "10.3", staat "6.3" lid 1 onder "d", bedoeld onbekend]
 theorem art10_3_grondslagVervallen (v : Bool) : art10_3_nieuweGrondslag (geoEngineering.nr - 1) v = v ∧ art10_3_nieuweGrondslag geoEngineering.nr v = false ∧ geldendeArtikelen.contains "6.3" = false ∧ geoEngineering.nr < InvoeringswetOmgevingswet.inwerkingtreding := by
   refine ⟨?_, ?_, by decide, by decide +kernel⟩ <;> cases v <;> decide +kernel
 

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H02.Samenstelling
 import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
 import Wetgeving.Rijk.Waterschapswet.H04.Samenstelling
@@ -151,6 +152,7 @@ theorem onderdeel_lijsten : String.ofList (Betrekking.alle.filterMap (onderdeel 
     String.ofList (Betrekking.alle.filterMap (onderdeel .rekenkamerlid)) = "abcdefghijnkmloppqo" := by decide
 
 /-- **Ook hier wijst de uitzondering voor vrijwilligers naar de verkeerde letter.** Een dijkwacht is hooguit ambtenaar van het waterschap, en die staat onder o. Letter p is de ambtenaar met toezicht. In de Provinciewet staat dezelfde soort fout. -/
+@[verkeerdeVerwijzing in "51af" lid 2, staat "51af" lid 1 onder "p", bedoeld "51af" lid 1 onder "o"]
 theorem afwijking_verkeerdeLetter : Ambt.rekenkamerlid.afwijkingVan = onderdeel .rekenkamerlid .toezichtProvincie ∧ onderdeel .rekenkamerlid .ambtenaar = some 'o' ∧ onverenigbaar .rekenkamerlid .vrijwilligeHulpverlener = false ∧
     onverenigbaar .rekenkamerlid .ambtenaar = true ∧ onverenigbaar .bestuurslid .vrijwilligeHulpverlener = true ∧ onverenigbaar .voorzitter .vrijwilligeHulpverlener = true := by decide
 

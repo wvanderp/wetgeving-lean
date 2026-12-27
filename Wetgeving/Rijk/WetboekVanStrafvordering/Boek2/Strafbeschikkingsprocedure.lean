@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Strafbeschikking
 
 /-!
@@ -262,6 +263,7 @@ def art257f_ontvankelijk (tijdig bevoegd vereistenVoldaan : Bool) : Bool := tijd
 
 /-- **Art. 257f lid 4 verwijst een lid te laag.** Het spreekt van "de vereisten van artikel 257e, vierde lid", maar dat lid gaat over de elektronische
 indiening. De vereisten (naam en aanduiding) staan sinds de invoeging daarvan in lid 5. Naar de letter is verzet zonder naam dus ontvankelijk. -/
+@[verkeerdeVerwijzing in "257f" lid 4, staat "257e" lid 4, bedoeld "257e" lid 5]
 theorem art257f_verschovenVerwijzing (viaVoorziening : Bool) (h : viaVoorziening = true) :
     art257f_ontvankelijk true true viaVoorziening = true ∧ art257e_lid5_vereisten false false = false := by
   subst h; decide

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H04.Overleg
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H04a.Instemming
 
@@ -276,6 +277,7 @@ def art31a_lid8_naarRaad (v : Accountantsverklaring) (l : Lezing31a := .verwijzi
 
 /-- **De twee lezingen kunnen tegengesteld uitpakken.** Bij een goedgekeurde jaarrekening van een bedrijf dat dreigt om te vallen, waarschuwt de accountant
 de raad alleen als de verwijzing telt; bij afgekeurde cijfers van een gezond bedrijf alleen als het woord telt. -/
+@[verkeerdeVerwijzing in "31a" lid 8, staat BurgerlijkWetboek "2:393" lid 5 onder "h", bedoeld BurgerlijkWetboek "2:393" lid 6]
 theorem art31a_lid8_lezingen (v : Accountantsverklaring) :
     art31a_lid8_naarRaad v .verwijzing ≠ art31a_lid8_naarRaad v .woord ↔ v.afkeurend ≠ v.onzekerVoortbestaan := by
   obtain ⟨a, o⟩ := v; cases a <;> cases o <;> decide

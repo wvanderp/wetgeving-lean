@@ -17,6 +17,7 @@ import Wetgeving.Rijk.Binnenvaartpolitiereglement.H10.Zeehavens
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H11.Maas
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H12.Westerschelde
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H13.DenHelder
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.Verwijzingen
 
 /-! # Binnenvaartpolitiereglement -/
 

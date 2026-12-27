@@ -152,6 +152,34 @@ def labels(lean):
     return [n for a in ATTRIBUUT.findall(lean) for n in LABEL.findall(a)]
 
 
+# Een verwijzing in de wettekst die niet klopt (Basis/VerkeerdeVerwijzing.lean), als attribuut of als commando.
+DOEL = r'(?:([A-Z]\w*)\s+)?"([^"]+)"(?:\s+lid\s+(\d+))?(?:\s+onder\s+"([^"]+)")?'
+_D = re.sub(r"\((?!\?)", "(?:", DOEL)
+DOELEN = rf"{_D}(?:\s+en\s+{_D})*"
+FOUT = re.compile(rf'\bverkeerdeVerwijzing\s+in\s+({_D}),\s*staat\s+({DOELEN}),\s*bedoeld\s+(onbekend|geen|{DOELEN})'
+                  r'(?:\s+vanaf\s+"([\d-]+)")?')
+
+
+def fouten(lean):
+    """Elke `verkeerdeVerwijzing` in Leantekst: (plaats, staat, bedoeld, vanaf). Een doel is (regeling, artikel, lid, onder);
+    `bedoeld` is een lijst, of "onbekend" of "geen"."""
+    lean = re.sub(r"/-.*?-/", "", lean, flags=re.S)
+    return [(re.findall(DOEL, p)[0], re.findall(DOEL, s), b if b in ("onbekend", "geen") else re.findall(DOEL, b), v)
+            for p, s, b, v in FOUT.findall(lean)]
+
+
+def doeltekst(d):
+    r, a, lid, onder = d
+    return (f"{r} " if r else "") + a + (f" lid {lid}" if lid else "") + (f" onder {onder}" if onder else "")
+
+
+def fouttekst(sleutel, f):
+    """Zoals `lake exe wetgeving verwijzingen --kort` haar schrijft."""
+    p, s, b, v = f
+    en = lambda ds: " en ".join(map(doeltekst, ds))  # noqa: E731
+    return f"{sleutel} {doeltekst(p)}: staat {en(s)}; bedoeld {b if isinstance(b, str) else en(b)}" + (f"; vanaf {v}" if v else "")
+
+
 NR = r"(?:[A-Z][a-z]? )?\d+[a-z]*(?:[.:]\d+[a-z]*)*"
 
 class Regeling:
@@ -169,6 +197,9 @@ class Regeling:
         self.gelezen = self.gelezen or (kop[0] if len(kop) == 1 else VANDAAG)
         lean = "\n".join(p.read_text() for p in self.map.rglob("*.lean") if p != bestand)
         self.regels = {self.norm(n) for n in labels(lean)}
+        self.fouten = fouten(lean)
+        # Per eigen artikel de verkeerde verwijzingen die erin staan of ernaar wijzen; `koppel_fouten` voegt die uit andere toe.
+        self.raakvlak = {}
         # Ook een definitie zonder tag kan een artikel vastleggen: art2_29_lid1_…
         self.namen = set(re.findall(r"(?:def|theorem|structure|inductive|abbrev)\s+(?:\w+\.)*[aA]rt(\w+)", lean))
         # Of een toelichting noemt het: "art. 3, 4 en 8".
@@ -203,6 +234,11 @@ class Regeling:
         v = self.verschil
         return [n for n in v["gewijzigd"] + v["vervallen"] if self.norm(n) in self.genoemd and not self.heeft_regel(n)]
 
+    def verwijzingen(self):
+        """Verkeerde verwijzingen waarvan een betrokken artikel is gewijzigd: misschien is de fout hersteld, of schoof zij op."""
+        v = self.verschil
+        return sorted({f for n in v["gewijzigd"] + v["vervallen"] + v["nieuw"] for f in self.raakvlak.get(self.norm(n), ())}) if v else []
+
     def onvindbaar(self):
         """Artikelen met een regel die niet als artikel in de bron staan; daarover weet het script niets."""
         return sorted(self.regels - self.verschil["gezien"]) if self.verschil else []
@@ -210,6 +246,7 @@ class Regeling:
     def nakijken(self):
         v = self.verschil
         return bool(v) and (v["onbekend"] or bool(self.raakt()) or bool(self.noemt()) or bool(self.onvindbaar())
+                            or bool(self.verwijzingen())
                             or (v["bijlage"] and self.noemt_bijlage))
 
     def link(self, versie=None):
@@ -222,6 +259,18 @@ class Regeling:
 
 MAANDEN = "januari februari maart april mei juni juli augustus september oktober november december".split()
 EINDDATUM = re.compile(rf"(?:geldt|geldig|van kracht)[^.;]{{0,60}} tot en met (\d+) ({'|'.join(MAANDEN)}) (\d{{4}})")
+
+
+def koppel_fouten(rs):
+    """Meld elke verkeerde verwijzing bij alle regelingen waarvan zij een artikel noemt."""
+    op = {r.sleutel: r for r in rs}
+    for r in rs:
+        for f in r.fouten:
+            p, s, b, _ = f
+            for regeling, artikel, _, _ in [p, *s, *(b if isinstance(b, list) else [])]:
+                doel = op.get(regeling or r.sleutel)
+                if doel:
+                    doel.raakvlak.setdefault(doel.norm(artikel), set()).add(fouttekst(r.sleutel, f))
 
 
 def volgende_dag(d):
@@ -455,6 +504,8 @@ def verslag(rs, wetten, lokaal, gebruikers, peildatum, onderzoek):
                         ("nieuw in de tekst, nog niet in werking", v["straks"])):
             if xs:
                 u.append(f"  - {kop}: " + ", ".join(xs))
+        for f in r.verwijzingen():
+            u.append(f"  - verkeerde verwijzing, misschien hersteld: {f}")
         rest = len(v["gewijzigd"]) + len(v["vervallen"]) - len(raak) - len(r.noemt())
         if rest:
             u.append(f"  - zonder regel, gewijzigd of vervallen: {rest}")
@@ -516,6 +567,7 @@ def main():
     p.add_argument("--bijwerk", action="store_true")
     a = p.parse_args()
     rs = [Regeling(f) for f in sorted(pathlib.Path("Wetgeving").rglob("Regeling.lean"))]
+    koppel_fouten(rs)
     looptijd = pathlib.Path("Basis/Looptijd.lean").read_text()
     peildatum, onderzoek = ("{:04}-{:02}-{:02}".format(*map(int, re.search(
         rf"def {n} : Datum := ⟨(\d+), (\d+), (\d+)⟩", looptijd).groups())) for n in ("peildatum", "onderzoeksdatum"))

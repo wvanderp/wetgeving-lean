@@ -26,6 +26,7 @@ import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Nederla
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Strafrecht
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.Telecommunicatiewet
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Samenhang.WetOpenOverheid
+import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Verwijzingen
 
 /-! # Wet op de inlichtingen- en veiligheidsdiensten 2017 -/
 

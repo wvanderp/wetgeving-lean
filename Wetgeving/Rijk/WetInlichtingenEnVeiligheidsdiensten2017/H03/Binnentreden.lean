@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.H03.Communicatie
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.H05.Kennisneming
 
@@ -37,6 +38,7 @@ def art58_f_bedoeld (t : Tapdoelwit) : Bool := t.voorwaarden.contains .eerstKenm
 /-- **De verwijzing in art. 58 lid 1 onder f lijkt fout.** Gegevens van apparatuur zijn nodig om een nummer te vinden. Is
 alleen het nummer onbekend, dan geeft de letter geen toegang, terwijl de tap daarop wacht. Is alleen de identiteit onbekend,
 dan geeft de letter wel toegang, terwijl er al mag worden getapt. -/
+@[verkeerdeVerwijzing in "58" lid 1 onder "f", staat "47" lid 6, bedoeld "47" lid 4]
 theorem art58_f_verwijzing :
     let nummerOnbekend : Tapdoelwit := ⟨none, true⟩
     let identiteitOnbekend : Tapdoelwit := ⟨some .nummer, false⟩

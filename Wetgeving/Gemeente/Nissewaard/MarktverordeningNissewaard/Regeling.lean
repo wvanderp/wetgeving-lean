@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Gemeente.Nissewaard.MarktverordeningNissewaard.H01.Weekmarkt
+import Wetgeving.Gemeente.Nissewaard.MarktverordeningNissewaard.Verwijzingen
 
 /-! # Marktverordening Nissewaard 2015 -/
 

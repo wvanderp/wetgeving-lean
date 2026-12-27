@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H15.Heffing
 import Wetgeving.Rijk.Invorderingswet1990.H02.Aanmaning
 
@@ -19,6 +20,7 @@ vereist Invorderingswet1990 art "21" voor art249_buitenToepassing omdat "het eer
 vereist Invorderingswet1990 art "59" voor art249_buitenToepassing omdat "het tweede deel van \"2159\""
 
 /-- Art. 246a bevestigt die lezing: het laat art. 59 en 62 weer van toepassing verklaren, wat alleen zin heeft als art. 249 ze uitzet. -/
+@[verkeerdeVerwijzing in "249", staat Invorderingswet1990 "2159", bedoeld Invorderingswet1990 "21" en Invorderingswet1990 "59"]
 theorem art249_leesfout : (art246a_terugTeHalen .invorderingswet1990).all art249_buitenToepassing.contains = true := by decide
 
 /-- Art. 249: geldt dit lid van de Invorderingswet 1990? Bij heffing op andere wijze valt ook art. 8 lid 1 weg. -/

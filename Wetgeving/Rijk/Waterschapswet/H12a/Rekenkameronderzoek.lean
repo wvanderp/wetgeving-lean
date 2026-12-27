@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H11a.Rekenkameronderzoek
 import Wetgeving.Rijk.Waterschapswet.H06a.Rekenkamer
 
@@ -93,6 +94,7 @@ def art97d_lid5_verwijstNaar : String := "97a"
 def instellingsartikel : String := "97c"
 
 /-- **Letterlijk hoeft een onderzochte vennootschap haar rapport niet te krijgen.** Art. 97d lid 5 koppelt de toezending aan art. 97a, over onderzoek bij het waterschap zelf. De Provinciewet noemt op die plaats wel het artikel over instellingen (185). -/
+@[verkeerdeVerwijzing in "97d" lid 5, staat "97a", bedoeld "97c"]
 theorem art97d_verkeerdArtikel : art97d_lid5_verwijstNaar ≠ instellingsartikel := by decide
 
 /-- Art. 97d lid 3: wat elke ontvanger kan krijgen: vertrouwelijke gegevens alleen het algemeen bestuur (`raad`), voorstellen alleen de twee besturen. -/

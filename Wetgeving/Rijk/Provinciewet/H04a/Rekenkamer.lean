@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H04a.Rekenkamer
 import Wetgeving.Rijk.Provinciewet.H03.Vergadering
 
@@ -144,6 +145,7 @@ def Rekenkamerdeelnemers.genoemdHoofdstuk (d : Rekenkamerdeelnemers) : WetGemeen
   if d.gemeenten == 0 && d.waterschappen == 0 then .provincies else .gemeentenProvincies
 
 /-- **Voor een rekenkamer samen met een waterschap noemt art. 79l het verkeerde hoofdstuk**, net als art. 81l Gemeentewet: art. 51 en 52 gaan over gemeenten en provincies, regelingen met een waterschap staan in art. 73 en 83. -/
+@[verkeerdeVerwijzing in "79l", staat WetGemeenschappelijkeRegelingen "51" en WetGemeenschappelijkeRegelingen "52", bedoeld WetGemeenschappelijkeRegelingen "73" en WetGemeenschappelijkeRegelingen "83"]
 theorem art79l_waterschap (p g w : Nat) (hw : 0 < w) : (Rekenkamerdeelnemers.mk p g w).alsRegeling.hoofdstuk ≠ some (Rekenkamerdeelnemers.mk p g w).genoemdHoofdstuk ∧
     (Rekenkamerdeelnemers.mk 1 0 0).alsRegeling.hoofdstuk = some (Rekenkamerdeelnemers.mk 1 0 0).genoemdHoofdstuk ∧
     (Rekenkamerdeelnemers.mk 0 1 0).alsRegeling.hoofdstuk = some (Rekenkamerdeelnemers.mk 0 1 0).genoemdHoofdstuk := by

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Comptabiliteitswet2016.H02.Agentschappen
 
 /-!
@@ -157,6 +158,7 @@ def art2_35_lid4_verwijzing : String × Nat := ("2.31", 1)
 def aantalLeden : List (String × Nat) := [("2.31", 0), ("2.32", 3)]
 
 /-- **De rijkssaldibalans verwijst naar een eerste lid dat niet bestaat.** Art. 2.31 heeft geen leden, art. 2.32 wel; bedoeld is art. 2.31 onder e. -/
+@[verkeerdeVerwijzing in "2.35" lid 4, staat "2.31" lid 1 onder "e", bedoeld "2.31" onder "e"]
 theorem art2_35_lidBestaatNiet : aantalLeden.lookup art2_35_lid4_verwijzing.1 = some 0 ∧ art2_35_lid4_verwijzing.2 = 1 ∧ aantalLeden.lookup "2.32" = some 3 := by decide
 
 /-! ## Slotwet en decharge (art. 2.30, 2.36, 2.40 en 4.17 lid 5) -/

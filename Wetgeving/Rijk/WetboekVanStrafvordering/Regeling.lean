@@ -77,6 +77,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Eom
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Opiumwet
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Verschijningsplicht
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Wraking
+import Wetgeving.Rijk.WetboekVanStrafvordering.Verwijzingen
 
 /-! # Wetboek van Strafvordering -/
 
