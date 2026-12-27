@@ -142,21 +142,24 @@ vereist KaderwetZelfstandigeBestuursorganen art "11" lid 1 voor art_A7_bekendmak
 
 /-- Wie de Staat vertegenwoordigt bij een overeenkomst. -/
 inductive VertegenwoordigerStaat where
-  | voorzitterKiesraad | minister
+  | voorzitterKiesraad
+  /-- De Kiesraad zelf, als college van de Comptabiliteitswet 2016. -/
+  | kiesraad
+  | minister
   deriving DecidableEq, Repr
 
-/-- Art. A 8 lid 3: voor de arbeidsovereenkomst met de secretaris en de medewerkers tekent de voorzitter; voor al het andere blijft het de
-minister (art. 4.6 lid 1 Comptabiliteitswet 2016). -/
+/-- Art. A 8 lid 3: voor de arbeidsovereenkomst met de secretaris en de medewerkers tekent de voorzitter. Voor het overige blijft art. 4.6 Comptabiliteitswet 2016 gelden: de Kiesraad is
+een college in de zin van die wet en handelt voor zijn eigen taak zelf (lid 2), daarbuiten de minister (lid 1). -/
 @[artikel "A 8" 3]
-def art_A8_lid3_vertegenwoordiger (individueleArbeidsovereenkomstBureau : Bool) : VertegenwoordigerStaat :=
-  if individueleArbeidsovereenkomstBureau then .voorzitterKiesraad else .minister
+def art_A8_lid3_vertegenwoordiger (individueleArbeidsovereenkomstBureau voorTaakKiesraad : Bool) : VertegenwoordigerStaat :=
+  if individueleArbeidsovereenkomstBureau then .voorzitterKiesraad else if voorTaakKiesraad then .kiesraad else .minister
 
 vereist Comptabiliteitswet2016 art "4.6" lid 1 voor art_A8_lid3_vertegenwoordiger omdat "wie de Staat vertegenwoordigt bij privaatrechtelijke rechtshandelingen"
 
 /-- Art. A 7 en A 8: van de minister heeft de Kiesraad nog de goedkeuring van zijn reglement nodig, niet meer zijn handtekening om personeel
 aan te nemen. -/
-theorem art_A7_A8_zelfstandigheid (v : Bool) :
-    art_A7_bekendmaken v false = false ∧ art_A8_lid3_vertegenwoordiger true = .voorzitterKiesraad := by simp [art_A7_bekendmaken, art_A8_lid3_vertegenwoordiger]
+theorem art_A7_A8_zelfstandigheid (v t : Bool) :
+    art_A7_bekendmaken v false = false ∧ art_A8_lid3_vertegenwoordiger true t = .voorzitterKiesraad := by simp [art_A7_bekendmaken, art_A8_lid3_vertegenwoordiger]
 
 /-- Art. A 8 lid 2 en A 9 lid 2: wie voor de Kiesraad werkt zonder er lid van te zijn. -/
 @[artikel "A 8" 1, artikel "A 8" 2, artikel "A 9" 1]

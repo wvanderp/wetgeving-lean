@@ -21,6 +21,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H04a.Eom
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H05.OpleidingEnSlot
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ambtsmisdrijf
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Bestuursrechter
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Comptabiliteitswet
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Delegatie
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Eom
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ondernemingsraden

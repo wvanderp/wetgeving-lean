@@ -45,6 +45,7 @@ Een paar uitkomsten:
 - [Samenhang/Awb](Samenhang/Awb.lean): de commissies zijn geen bestuursorgaan; waar wel en geen beroep openstaat.
 - [Samenhang/Strafrecht](Samenhang/Strafrecht.lean): straf en verjaring bij niet meewerken, tappen zonder toestemming, geheimen verklappen.
 - [Samenhang/Nederlanderschap](Samenhang/Nederlanderschap.lean): toezicht op intrekking wegens terrorisme.
+- [Samenhang/Comptabiliteitswet](Samenhang/Comptabiliteitswet.lean): een dekmantelbedrijf hoeft niet langs de Kamers en de Rekenkamer, en waarom alleen de toetsingscommissie een eigen regel over contracten heeft.
 - Een klacht over een politieman die voor een dienst werkt, gaat niet naar de politie (`politieklacht_perOpdracht`, met de [Politiewet 2012](../Politiewet2012/README.md)).
 - De klachtprocedure en de regels voor geheime stukken rekenen met de [Awb](../AlgemeneWetBestuursrecht/README.md), de eisen aan leden van de toetsingscommissie met de [Wet op de rechterlijke organisatie](../WetOpDeRechterlijkeOrganisatie/README.md).
 

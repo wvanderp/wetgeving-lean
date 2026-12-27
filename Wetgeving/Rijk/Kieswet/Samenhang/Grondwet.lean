@@ -1,4 +1,6 @@
 import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
+import Wetgeving.Rijk.Kieswet.HV.Opvolging
+import Wetgeving.Rijk.Grondwet.H03.Werkwijze
 import Wetgeving.Rijk.Grondwet.H07.Decentraal
 
 /-!
@@ -164,5 +166,11 @@ theorem art_Ya14_grondwet130 {G : Type} (lichaam : G → Bool) (p : Persoon G) (
   simp [Grondwet.art130_toekenningToegestaan, Grondwet.art130_nietNederlanderMogelijk, Grondwet.bijDeWet,
     Grondwet.art129_lid1_kiesgerechtigd, Grondwet.art54_kiesgerechtigd, Grondwet.Kiezer.uitgesloten, hu, hk.2, hk.1.1.1.1]
   simp [Persoon.alsKiezer, hk.1.1.1.2, hw.1]
+
+/-- **De nieuwe Kamer treedt aan zodra zij zou kunnen vergaderen.** Art. V 15 vraagt van de goedgekeurde geloofsbrieven precies wat art. 67 Grondwet van de aanwezigen vraagt: meer dan de helft. Bij 150 leden zijn dat er 76. -/
+theorem art_V15_alsQuorum (goedgekeurd aantal v t : Nat) : art_V15_nieuweRaadTreedtAan goedgekeurd aantal = Grondwet.art67_lid1_quorum ⟨aantal, goedgekeurd, v, t⟩ ∧ art_V15_nieuweRaadTreedtAan 75 150 = false ∧ art_V15_nieuweRaadTreedtAan 76 150 = true := ⟨rfl, by decide, by decide⟩
+
+/-- Wie op vrijdag 19 maart 2027 benoemd wordt verklaard, krijgt uiterlijk maandag 22 maart bericht: het weekend telt niet. -/
+theorem art_V1_overWeekend : art_V1_lid1_kennisgeving (Datum.nr ⟨2027, 3, 19⟩) = Datum.nr ⟨2027, 3, 22⟩ ∧ art_V1_lid1_kennisgeving (Datum.nr ⟨2027, 3, 16⟩) = Datum.nr ⟨2027, 3, 17⟩ := by decide +kernel
 
 end Wetgeving.Kieswet

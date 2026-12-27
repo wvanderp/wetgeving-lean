@@ -35,6 +35,7 @@ zeventig jaar of op eigen verzoek (Stb. 2025, 124). Het overgangsrecht staat bij
 | [`Samenhang/Ambtsmisdrijf.lean`](Samenhang/Ambtsmisdrijf.lean) | 76 | ambtsmisdrijven naast art. 44 Wetboek van Strafrecht |
 | [`Samenhang/Bestuursrechter.lean`](Samenhang/Bestuursrechter.lean) | 5 | motivering naast art. 8:77 Awb |
 | [`Samenhang/Ondernemingsraden.lean`](Samenhang/Ondernemingsraden.lean) | 15 lid 5, 66 | kamers en zienswijze naast de Wet op de ondernemingsraden |
+| [`Samenhang/Comptabiliteitswet.lean`](Samenhang/Comptabiliteitswet.lean) | 32, 35, 35a, 99, 104, 104a | begroting, contracten en spoeduitgaven naast de Comptabiliteitswet 2016 |
 
 ## Hoe de regels zijn vastgelegd
 
