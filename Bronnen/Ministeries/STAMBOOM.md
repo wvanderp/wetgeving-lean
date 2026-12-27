@@ -59,6 +59,7 @@ flowchart LR
   binnenlandseZaken_1959["Binnenlandse Zaken<br/>sinds 1959"]
   oorlog_1941["Oorlog<br/>sinds 1941"]
   defensie_1959["Defensie<br/>sinds 1959"]:::nu
+  marine_na_1928["Marine<br/>terug na 1928, niet gevonden hoe"]
   landbouwVisserijVoedselvoorziening["Landbouw, Visserij en Voedselvoorziening<br/>begin niet gevonden"]
   landbouwVisserij_1959["Landbouw en Visserij<br/>sinds 1959"]:::los
   cultuurRecreatieMaatschappelijkWerk_1965["Cultuur, Recreatie en Maatschappelijk Werk<br/>sinds 1965"]
@@ -75,6 +76,7 @@ flowchart LR
   landbouwNatuurVoedselkwaliteit_2003["Landbouw, Natuur en Voedselkwaliteit<br/>sinds 2003"]
   onderwijsCultuurWetenschap_2003["Onderwijs, Cultuur en Wetenschap<br/>sinds 2003"]:::nu
   veiligheidJustitie_2010["Veiligheid en Justitie<br/>sinds 2010"]
+  economischeZaken_na_1940["Economische Zaken<br/>terug na 1940, niet gevonden hoe"]
   economischeZakenLandbouwInnovatie_2010["Economische Zaken, Landbouw en Innovatie<br/>sinds 2010"]
   infrastructuurMilieu_2010["Infrastructuur en Milieu<br/>sinds 2010"]
   economischeZaken_2012["Economische Zaken<br/>sinds 2012"]
@@ -132,7 +134,7 @@ flowchart LR
   overzeeseRijksdelen_1953 -->|1957| zakenOverzee_1957
   binnenlandseZakenBezitsvormingPbo_1956 -->|1959| binnenlandseZaken_1959
   oorlog_1941 ==>|1959| defensie_1959
-  marine_1842 ==>|1959| defensie_1959
+  marine_na_1928 ==>|1959| defensie_1959
   landbouwVisserijVoedselvoorziening -->|1959| landbouwVisserij_1959
   maatschappelijkWerk_1952 ==>|1965| cultuurRecreatieMaatschappelijkWerk_1965
   onderwijsKunstenWetenschappen_1918 -.->|1965| cultuurRecreatieMaatschappelijkWerk_1965
@@ -149,7 +151,7 @@ flowchart LR
   landbouwNatuurbeheerVisserij -->|2003| landbouwNatuurVoedselkwaliteit_2003
   onderwijsCultuurWetenschappen_1994 -->|2003| onderwijsCultuurWetenschap_2003
   justitie -->|2010| veiligheidJustitie_2010
-  economischeZaken_1937 ==>|2010| economischeZakenLandbouwInnovatie_2010
+  economischeZaken_na_1940 ==>|2010| economischeZakenLandbouwInnovatie_2010
   landbouwNatuurVoedselkwaliteit_2003 ==>|2010| economischeZakenLandbouwInnovatie_2010
   verkeerWaterstaat_1947 ==>|2010| infrastructuurMilieu_2010
   volkshuisvestingRuimtelijkeOrdeningMilieubeheer_1982 ==>|2010| infrastructuurMilieu_2010

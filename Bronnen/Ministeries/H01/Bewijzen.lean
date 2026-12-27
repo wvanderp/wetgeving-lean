@@ -89,6 +89,14 @@ theorem economischeZaken_spoorBreekt1940 :
     ((herkomst .economischeZakenKlimaat).stappen.map (·.van)).contains .handelNijverheidScheepvaart = false := by
   decide +kernel
 
+/-- De tekening springt ook niet over een gat: geen pijl vertrekt bij een naam die een eerder besluit al had beëindigd. -/
+theorem tekening_zonderSprong :
+    (kanten.filter fun k => k.van.ministerie == .economischeZaken && k.besluit.sleutel == InstellingEconomieLandbouw2010.besluit.sleutel).map
+      (fun k => (k.van.begin_.map (·.sleutel), k.van.eerderWeg.map (·.sleutel))) = [(none, some VermeldingLandbouw1940.besluit.sleutel)] ∧
+    (kanten.filter fun k => k.van.ministerie == .marine && k.besluit.sleutel == SamenvoegingDefensie1959.besluit.sleutel).map
+      (fun k => (k.van.begin_.map (·.sleutel), k.van.eerderWeg.map (·.sleutel))) = [(none, some InstellingDefensie1920.besluit.sleutel)] := by
+  decide +kernel
+
 /-- **De naam Economische Zaken tussen 1933 en 1940**: het ministerie heette achtereenvolgens Economische Zaken, Handel, Nijverheid en Scheepvaart, weer
 Economische Zaken, en vanaf 8 mei 1940 weer Handel, Nijverheid en Scheepvaart. -/
 theorem economischeZaken_1933_1940 :

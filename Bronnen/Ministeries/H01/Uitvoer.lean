@@ -24,13 +24,17 @@ def gewerkt : List Organisatiebesluit := besluiten.filter (·.werkt)
 structure Knoop where
   ministerie : Ministerie
   begin_ : Option Organisatiebesluit
+  /-- Het besluit waarbij de naam eerder verdween, als niet is gevonden hoe zij terugkwam. -/
+  eerderWeg : Option Organisatiebesluit := none
   deriving DecidableEq
 
 def Knoop.id (k : Knoop) : String :=
   let naam := (toString (repr k.ministerie)).splitOn "." |>.getLastD ""
   match k.begin_ with
   | some b => s!"{naam}_{b.vanaf.jaar}"
-  | none => naam
+  | none => match k.eerderWeg with
+    | some b => s!"{naam}_na_{b.vanaf.jaar}"
+    | none => naam
 
 /-- Laat het besluit de naam `m` ontstaan? -/
 def begintIn (b : Organisatiebesluit) (m : Ministerie) : Bool :=
@@ -39,9 +43,12 @@ def begintIn (b : Organisatiebesluit) (m : Ministerie) : Bool :=
     | .instelling n => n == m
     | _ => false
 
-/-- De knoop die `m` had vlak vóór besluit nummer `i`, of erna. -/
+/-- De knoop die `m` had vlak vóór besluit nummer `i`, of erna. Verdween de naam en is niet gevonden hoe zij terugkwam, dan is het een nieuwe knoop:
+de tekening springt niet over een gat. -/
 def knoop (m : Ministerie) (i : Nat) (na : Bool) : Knoop :=
-  ⟨m, ((gewerkt.take (if na then i + 1 else i)).reverse.find? (begintIn · m))⟩
+  match (gewerkt.take (if na then i + 1 else i)).reverse.find? fun b => begintIn b m || Herkomst.eindigt b m with
+  | some b => if begintIn b m then ⟨m, some b, none⟩ else ⟨m, none, some b⟩
+  | none => ⟨m, none, none⟩
 
 structure Kant where
   van : Knoop
@@ -72,7 +79,10 @@ def aanhaling (s : String) : String := "\"" ++ s ++ "\""
 /-- De stamboom als Mermaid. GitHub tekent dit zelf. -/
 def mermaid : String :=
   let knoopregel (k : Knoop) :=
-    let sinds := match k.begin_ with | some b => s!"sinds {b.vanaf.jaar}" | none => "begin niet gevonden"
+    let sinds := match k.begin_, k.eerderWeg with
+      | some b, _ => s!"sinds {b.vanaf.jaar}"
+      | none, some b => s!"terug na {b.vanaf.jaar}, niet gevonden hoe"
+      | none, none => "begin niet gevonden"
     let nu := standNu.bestaat k.ministerie && k == knoop k.ministerie gewerkt.length false
     let soort := if nu && ministeriesNu.contains k.ministerie then ":::nu" else if nu then ":::los" else ""
     s!"  {k.id}[{aanhaling (k.ministerie.naam ++ "<br/>" ++ sinds)}]{soort}"
