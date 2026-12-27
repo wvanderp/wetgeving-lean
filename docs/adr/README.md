@@ -33,6 +33,7 @@ vinden, dan staat dat erbij. "De beheerder" is de eigenaar van deze repo; "agent
 | 0021 | [Wetten over dezelfde persoon rekenen met dezelfde persoon](0021-een-persoon-door-meer-wetten.md) | geldt |
 | 0022 | [Elk nieuw scenario krijgt een eigen bestand](0022-scenarios-in-eigen-bestand.md) | geldt |
 | 0023 | [Het project volgt het recht dat nu geldt](0023-het-recht-dat-nu-geldt.md) | geldt |
+| 0024 | [De geschiedenis van de ministeries volgt uit de besluiten](0024-geschiedenis-van-ministeries.md) | geldt |
 
 ## Wanneer schrijf je een nieuwe?
 
