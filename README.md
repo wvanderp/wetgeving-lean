@@ -95,7 +95,8 @@ Wetgeving/
   Gemeente/Nissewaard/        de APV en de besluiten die erop berusten
 Rechtspraak/                  uitspraken, per rechterlijke instantie
 Bronnen/                      wat geen regelgeving is, zoals een richtlijn van het RIVM of een collecterooster
-  Ministeries/                de stamboom van de ministeries, berekend uit de besluiten in Wetgeving/Rijk/Ministeries
+  Ministeries/                de stamboom van de ministeries, berekend uit de besluiten in Bekendmakingen
+Bekendmakingen/               besluiten uit het Staatsblad en de Staatscourant die geen regels stellen, zoals over ministeries
 Basis/                        gedeelde begrippen: datum en tijd, looptijd, artikeltags
 tools/                        `lake exe wetgeving` en de scripts die officiële bronnen ophalen
 ```

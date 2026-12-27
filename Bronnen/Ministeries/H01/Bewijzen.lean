@@ -11,7 +11,7 @@ iemand het ontbrekende besluit, dan mislukt het bewijs en moet de lijst met gate
 
 namespace Bronnen.Ministeries
 
-open Wetgeving Wetgeving.Ministeries
+open Wetgeving Wetgeving.Ministeries Bekendmakingen
 
 /-- De besluiten staan op volgorde van werking, en geen besluit is bekendgemaakt voordat het was ondertekend. -/
 theorem besluiten_opVolgorde :
@@ -24,10 +24,10 @@ theorem besluiten_opVolgorde :
 /-- Ministeries die volgens de gelezen besluiten nog zouden bestaan, maar er niet meer zijn. Bij elk ontbreekt het besluit dat het ophief of
 hernoemde. -/
 def zonderEinde : List Ministerie :=
-  [.landbouwNijverheidHandel, .waterstaat, .arbeid, .landbouwVisserij, .onderwijsWetenschappen, .socialeZaken, .welzijnVolksgezondheidCultuur]
+  [.landbouwNijverheidHandel, .waterstaat, .arbeid, .landbouwVisserij, .socialeZaken, .welzijnVolksgezondheidCultuur]
 
 /-- **De besluiten komen uit bij de ministeries van nu.** Speel je alle besluiten af, dan blijven precies de twaalf ministeries van nu over, plus
-de zeven waarvan het einde niet is gevonden. -/
+de zes waarvan het einde niet is gevonden. -/
 theorem standNu_isNu (m : Ministerie) : standNu.bestaat m = (ministeriesNu.contains m || zonderEinde.contains m) := by
   cases m <;> decide +kernel
 
@@ -59,9 +59,18 @@ theorem herkomst_openEinden : ministeriesNu.map (fun m => (m, (herkomst m).open_
      (.infrastructuurWaterstaat, [.verkeerWaterstaat, .wederopbouwVolkshuisvesting]),
      (.justitieVeiligheid, [.justitie, .hervormdeEerediensten]),
      (.landbouwVisserijVoedselzekerheidNatuur, [.economischeZaken, .landbouwNatuurbeheerVisserij]),
-     (.onderwijsCultuurWetenschap, [.onderwijsCultuurWetenschappen]),
+     (.onderwijsCultuurWetenschap, [.binnenlandseZaken]),
      (.socialeZakenWerkgelegenheid, [.socialeZakenWerkgelegenheid]),
      (.volksgezondheidWelzijnSport, [.volksgezondheidWelzijnSport])] := by
+  decide +kernel
+
+/-- **Onderwijs is te volgen tot 1918**: vier stappen terug, tot het besluit dat het van Binnenlandse Zaken afsplitste. De stap van 1994 steunt op een
+vermelding in het Staatsblad; het besluit zelf ontbreekt. -/
+theorem onderwijs_tot1918 : (herkomst .onderwijsCultuurWetenschap).stappen.map (fun s => (s.van, s.band, s.datum.jaar)) =
+      [(.onderwijsCultuurWetenschappen, .naam, 2003), (.onderwijsWetenschappen, .naam, 1994),
+       (.onderwijsKunstenWetenschappen, .naam, 1965), (.binnenlandseZaken, .afsplitsing, 1918)] ∧
+    (herkomst .onderwijsCultuurWetenschap).ingesteld = [(.onderwijsKunstenWetenschappen, "InstellingOnderwijsEnArbeid1918")] ∧
+    VermeldingOnderwijsCultuur1994.besluit.grondslag = .vermelding := by
   decide +kernel
 
 /-- Defensie is in 1959 ontstaan uit Oorlog en Marine, en uit niets anders. -/
@@ -80,8 +89,9 @@ theorem defensie1912_nooitIngegaan :
 
 /-! ## Een taak door de tijd -/
 
-/-- Kinderopvang ging in 2007 van Sociale Zaken en Werkgelegenheid naar Onderwijs, en in 2010 terug. -/
+/-- Kinderopvang ging in 2002 van Volksgezondheid naar Sociale Zaken en Werkgelegenheid, in 2007 naar Onderwijs, en in 2010 terug. -/
 theorem kinderopvang_heenEnTerug :
+    (standOp ⟨2007, 2, 21⟩).drager .kinderopvang = some (.bij .socialeZakenWerkgelegenheid) ∧
     (standOp ⟨2010, 10, 13⟩).drager .kinderopvang = some (.bij .onderwijsCultuurWetenschap) ∧
     (standOp ⟨2010, 10, 14⟩).drager .kinderopvang = some (.bij .socialeZakenWerkgelegenheid) := by
   decide +kernel
@@ -105,10 +115,13 @@ theorem circulaireEconomie_zonderMinisterie :
 
 /-! ## Grondslag en bekendmaking -/
 
-/-- Sinds 1983 rust elk gelezen besluit op artikel 44 van de Grondwet, en daarvoor geen enkel. -/
+/-- Stukken van na 1983 die zelf niet zeggen dat zij op de Grondwet rusten. -/
+def zonderGrondslag : List String := [HerindelingConsumentenkrediet1984.besluit.sleutel, VermeldingOnderwijsCultuur1994.besluit.sleutel]
+
+/-- Sinds 1983 rust elk gelezen besluit op artikel 44 van de Grondwet, op twee na, en daarvoor geen enkel. -/
 theorem grondslag_grondwet_art44 (b : Organisatiebesluit) (h : b ∈ besluiten) :
-    Grondwet.art44_lid1_grondslag b = decide (1983 ≤ b.vanaf.jaar) := by
-  have alle : besluiten.all (fun b => Grondwet.art44_lid1_grondslag b == decide (1983 ≤ b.vanaf.jaar)) = true := by decide +kernel
+    Grondwet.art44_lid1_grondslag b = (decide (1983 ≤ b.vanaf.jaar) && !zonderGrondslag.contains b.sleutel) := by
+  have alle : besluiten.all (fun b => Grondwet.art44_lid1_grondslag b == (decide (1983 ≤ b.vanaf.jaar) && !zonderGrondslag.contains b.sleutel)) = true := by decide +kernel
   exact eq_of_beq (List.all_eq_true.mp alle b h)
 
 /-- **De nieuwe naam werd eerder gebruikt dan het Basiswettenbestand hem laat ingaan.** Het besluit van 2010 noemt geen datum. Volgens de regel van

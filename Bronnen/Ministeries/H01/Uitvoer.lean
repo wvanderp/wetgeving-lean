@@ -118,6 +118,7 @@ def grondslagTekst : Grondslag → String
   | .grondwet a => s!"Grondwet, artikel {a}"
   | .hoofdstuk h => s!"Grondwet, hoofdstuk {h}"
   | .eerderBesluit s => s!"het besluit {s}"
+  | .vermelding => "vermelding van een niet gevonden besluit"
   | .nietGenoemd => "niet genoemd"
   | .wet => "wet over de gevolgen"
 

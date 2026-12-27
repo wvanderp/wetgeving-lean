@@ -201,14 +201,14 @@ def labels (k : Kaart) : IO Unit := do
 def controleer (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   for (p, _) in ← teSynchroniseren k.mappen do f := f.push s!"{p}: importlijst klopt niet; draai `lake exe wetgeving sync`"
-  for dir in ["Wetgeving", "Bronnen", "Rechtspraak"] do
-    for l in ← losseBestanden dir do f := f.push s!"{l}: staat niet in de map van een regeling, bron of uitspraak"
+  for dir in ["Wetgeving", "Bronnen", "Rechtspraak", "Bekendmakingen"] do
+    for l in ← losseBestanden dir do f := f.push s!"{l}: staat niet in de map van een regeling, bron, uitspraak of bekendmaking"
   let mut namen : Std.HashSet String := {}
   for m in k.mappen do
     if namen.contains m.sleutel then f := f.push s!"{m.sleutel}: deze mapnaam komt twee keer voor"
     namen := namen.insert m.sleutel
     unless ← (m.pad / "README.md").pathExists do f := f.push s!"{m.pad}: README.md ontbreekt"
-    unless k.gegevens.contains m.sleutel do f := f.push s!"{m.module}: `def {if m.hoofd == "Uitspraak" then "uitspraak" else "regeling"}` ontbreekt"
+    unless k.gegevens.contains m.sleutel do f := f.push s!"{m.module}: `def {if m.hoofd == "Uitspraak" then "uitspraak" else if m.hoofd == "Bekendmaking" then "bekendmaking" else "regeling"}` ontbreekt"
     if m.modules.isEmpty && !k.eisen.any (·.v.regeling == m.sleutel) then
       f := f.push s!"{m.sleutel}: geen regels in Lean en geen enkele `vereist` vraagt erom"
   for (d, p) in k.onbekend do f := f.push s!"{d}: artikel {p.artikel.getD ""} staat niet in {p.sleutel}/bron/artikelen.txt"

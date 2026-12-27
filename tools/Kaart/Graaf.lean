@@ -120,7 +120,7 @@ unsafe def laad (mappen : Array Map) : IO Kaart := do
   let mut gegevens := {}
   for m in mappen do
     let c := (env.header.moduleNames.findIdx? (·.toString == m.module)).bind fun i =>
-      env.header.moduleData[i]!.constNames.find? fun c => c.getString! == "regeling" || c.getString! == "uitspraak"
+      env.header.moduleData[i]!.constNames.find? fun c => c.getString! == "regeling" || c.getString! == "uitspraak" || c.getString! == "bekendmaking"
     if let some c := c then
       match env.evalConstCheck Regelingsgegevens {} ``Regelingsgegevens c with
       | .ok g => gegevens := gegevens.insert m.sleutel g

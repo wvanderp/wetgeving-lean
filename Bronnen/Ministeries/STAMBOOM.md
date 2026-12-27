@@ -36,16 +36,16 @@ flowchart LR
   landbouwVisserijVoedselvoorziening["Landbouw, Visserij en Voedselvoorziening<br/>begin niet gevonden"]
   landbouwVisserij_1959["Landbouw en Visserij<br/>sinds 1959"]:::los
   cultuurRecreatieMaatschappelijkWerk_1965["Cultuur, Recreatie en Maatschappelijk Werk<br/>sinds 1965"]
-  onderwijsWetenschappen_1965["Onderwijs en Wetenschappen<br/>sinds 1965"]:::los
+  onderwijsWetenschappen_1965["Onderwijs en Wetenschappen<br/>sinds 1965"]
   volkshuisvestingRuimtelijkeOrdening_1965["Volkshuisvesting en Ruimtelijke Ordening<br/>sinds 1965"]
   volksgezondheidMilieuhygiene_1971["Volksgezondheid en Milieuhygiëne<br/>sinds 1971"]
   socialeZaken_1971["Sociale Zaken<br/>sinds 1971"]:::los
   welzijnVolksgezondheidCultuur_1982["Welzijn, Volksgezondheid en Cultuur<br/>sinds 1982"]:::los
   volkshuisvestingRuimtelijkeOrdeningMilieubeheer_1982["Volkshuisvesting, Ruimtelijke Ordening en Milieubeheer<br/>sinds 1982"]
+  onderwijsCultuurWetenschappen_1994["Onderwijs, Cultuur en Wetenschappen<br/>sinds 1994"]
   binnenlandseZakenKoninkrijksrelaties_1998["Binnenlandse Zaken en Koninkrijksrelaties<br/>sinds 1998"]:::nu
   landbouwNatuurbeheerVisserij["Landbouw, Natuurbeheer en Visserij<br/>begin niet gevonden"]
   landbouwNatuurVoedselkwaliteit_2003["Landbouw, Natuur en Voedselkwaliteit<br/>sinds 2003"]
-  onderwijsCultuurWetenschappen["Onderwijs, Cultuur en Wetenschappen<br/>begin niet gevonden"]
   onderwijsCultuurWetenschap_2003["Onderwijs, Cultuur en Wetenschap<br/>sinds 2003"]:::nu
   veiligheidJustitie_2010["Veiligheid en Justitie<br/>sinds 2010"]
   economischeZaken["Economische Zaken<br/>begin niet gevonden"]
@@ -95,9 +95,10 @@ flowchart LR
   cultuurRecreatieMaatschappelijkWerk_1965 -->|1982| welzijnVolksgezondheidCultuur_1982
   volkshuisvestingRuimtelijkeOrdening_1965 -->|1982| volkshuisvestingRuimtelijkeOrdeningMilieubeheer_1982
   volksgezondheidMilieuhygiene_1971 ==>|1982| welzijnVolksgezondheidCultuur_1982
+  onderwijsWetenschappen_1965 -->|1994| onderwijsCultuurWetenschappen_1994
   binnenlandseZaken_1959 -->|1998| binnenlandseZakenKoninkrijksrelaties_1998
   landbouwNatuurbeheerVisserij -->|2003| landbouwNatuurVoedselkwaliteit_2003
-  onderwijsCultuurWetenschappen -->|2003| onderwijsCultuurWetenschap_2003
+  onderwijsCultuurWetenschappen_1994 -->|2003| onderwijsCultuurWetenschap_2003
   justitie -->|2010| veiligheidJustitie_2010
   economischeZaken ==>|2010| economischeZakenLandbouwInnovatie_2010
   landbouwNatuurVoedselkwaliteit_2003 ==>|2010| economischeZakenLandbouwInnovatie_2010

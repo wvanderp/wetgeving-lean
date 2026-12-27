@@ -1,105 +1,125 @@
-import Wetgeving.Rijk.Ministeries.GevolgenNaamVolkshuisvesting1958.H01.Besluit
-import Wetgeving.Rijk.Ministeries.GevolgenNaamZakenOverzee1958.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingAdministratieveLasten2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingArchitectentitel2018.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingBedrijfsorganisatie2013.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingBeroepskwalificaties2021.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingBuitenlandseHandel2012.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingDepartementen1982.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingDiensttijd2022.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingDierproeven2013.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingDigitaleOverheid2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingDigitaleZaken2026.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingElektrischVervoer2018.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingEnergie2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingGroenOnderwijs2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingGroningen2019.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingGroningen2022.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingGrotestedenbeleid2007.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingInburgering2024.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingInburgering2025.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingInnovatie2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingIntegratie2007.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingIntegratie2012.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingJeugd2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingKinderopvang2007.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingKinderopvang2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingKindregelingen2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingKlimaat2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingMaatschappelijkeStage2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingNucleaireVeiligheid2015.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingPallas2018.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingRijksvastgoed2012.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingRuimtelijkeOrdening2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingSchuldbemiddeling2019.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingTechnologiebeleid1984.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingVeiligheid2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingVisa2013.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingVreemdelingenzaken2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingVreemdelingenzaken2012.H01.Besluit
-import Wetgeving.Rijk.Ministeries.HerindelingWindparken2022.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingAlgemeneZaken1947.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingAsielMigratie2024.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingCultuurRecreatie1965.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingDefensie1912.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingEconomieLandbouw2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingInfrastructuurMilieu2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingKlimaat2024.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingLandbouw1905.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingLandbouw2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingMaatschappelijkWerk1952.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingOnderwijsEnArbeid1918.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingVolksgezondheid1971.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingVolkshuisvesting2024.H01.Besluit
-import Wetgeving.Rijk.Ministeries.InstellingWaterstaat1877.H01.Besluit
-import Wetgeving.Rijk.Ministeries.IntrekkingDefensie1914.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingBinnenlandseZaken1956.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingBinnenlandseZaken1998.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingEconomie2012.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingEconomie2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingEconomie2024.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingEconomie2026.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingInfrastructuur2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingJustitie2010.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingJustitie2017.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingLandbouw2003.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingLandbouw2024.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingOnderwijs2003.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingOverzeeseRijksdelen1952.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingSocialeZaken1951.H01.Besluit
-import Wetgeving.Rijk.Ministeries.NaamswijzigingWaterstaat1906.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OpheffingDrieMinisteries2026.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OpheffingHervormdeEerediensten1862.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OpheffingKatholiekeEeredienst1862.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OpheffingZakenOverzee1959.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangAntilliaanseZaken1997.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangBedrijfsorganisatie1963.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangBegrotingKoning1971.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangBuskruit1955.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangCivieleVerdediging1971.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangEmigratie1996.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangExplosieven1999.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangGeneeskundigeDienst1952.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangHulpprogramma1952.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangIndonesischePensioenen1966.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangInlichtingendienst1970.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangInlichtingendienst1972.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangKadaster1973.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangKernfysischeDienst2000.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangKoninklijkeBibliotheek1967.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangLoodswezen1979.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangMonstering1977.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangOpenluchtrecreatie1982.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangOrganisatieRijksdienst1965.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangReiswezen1959.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangSpoorwegpensioenen1952.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangVaartuigen1964.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangWoonruimteverdeling1965.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangWoonschepen1970.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangWoonwagens1980.H01.Besluit
-import Wetgeving.Rijk.Ministeries.OvergangWoonwagenwet1985.H01.Besluit
-import Wetgeving.Rijk.Ministeries.SamenvoegingDefensie1959.H01.Besluit
-import Wetgeving.Rijk.Ministeries.WijzigingHerindelingKlimaat2018.H01.Besluit
+import Bekendmakingen.Staatsblad.GevolgenNaamVolkshuisvesting1958.H01.Besluit
+import Bekendmakingen.Staatsblad.GevolgenNaamZakenOverzee1958.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingApparatuur1989.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingAsielzoekers1994.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingConsumentenkrediet1984.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingControledienst1999.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingDepartementen1982.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingEmancipatie1981.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingGehandicapten2002.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingInburgering2002.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingInternaten1987.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingKinderbescherming1986.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingKinderopvang2002.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingMinderheden2002.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingRecuperatie1988.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingTechnologiebeleid1984.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingTelecommunicatie2002.H01.Besluit
+import Bekendmakingen.Staatsblad.HerindelingTolkencentra1996.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingAlgemeneZaken1947.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingCultuurRecreatie1965.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingDefensie1912.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingLandbouw1905.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingMaatschappelijkWerk1952.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingOnderwijsEnArbeid1918.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingVolksgezondheid1971.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingWaterstaat1877.H01.Besluit
+import Bekendmakingen.Staatsblad.IntrekkingDefensie1914.H01.Besluit
+import Bekendmakingen.Staatsblad.NaamswijzigingBinnenlandseZaken1956.H01.Besluit
+import Bekendmakingen.Staatsblad.NaamswijzigingOverzeeseRijksdelen1952.H01.Besluit
+import Bekendmakingen.Staatsblad.NaamswijzigingSocialeZaken1951.H01.Besluit
+import Bekendmakingen.Staatsblad.NaamswijzigingWaterstaat1906.H01.Besluit
+import Bekendmakingen.Staatsblad.OpheffingHervormdeEerediensten1862.H01.Besluit
+import Bekendmakingen.Staatsblad.OpheffingKatholiekeEeredienst1862.H01.Besluit
+import Bekendmakingen.Staatsblad.OpheffingZakenOverzee1959.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangAccountants2003.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangAntilliaanseZaken1997.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangBedrijfsorganisatie1963.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangBegrotingKoning1971.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangBijzondereUitkeringen1983.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangBuskruit1955.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangCivieleVerdediging1971.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangEmigratie1996.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangExplosieven1999.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangGeneeskundigeDienst1952.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangHulpprogramma1952.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangIndonesischePensioenen1966.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangInlichtingendienst1970.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangInlichtingendienst1972.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangKadaster1973.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangKernfysischeDienst2000.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangKoninklijkeBibliotheek1967.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangLoodswezen1979.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangMonstering1977.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangOpenluchtrecreatie1982.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangOrganisatieRijksdienst1965.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangReiswezen1959.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangSpoorwegpensioenen1952.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangSpoorwegpensioenwet1993.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangVaartuigen1964.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangVerbindingsbeveiliging2000.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangVisserijStaatswateren1987.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangWoonruimteverdeling1965.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangWoonschepen1970.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangWoonwagens1980.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangWoonwagenwet1985.H01.Besluit
+import Bekendmakingen.Staatsblad.SamenvoegingDefensie1959.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingOnderwijsCultuur1994.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingAdministratieveLasten2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingArchitectentitel2018.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingBedrijfsorganisatie2013.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingBeroepskwalificaties2021.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingBuitenlandseHandel2012.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingDiensttijd2022.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingDierproeven2013.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingDigitaleOverheid2017.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingDigitaleZaken2026.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingElektrischVervoer2018.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingEnergie2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingGroenOnderwijs2017.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingGroningen2019.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingGroningen2022.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingGrotestedenbeleid2007.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingInburgering2024.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingInburgering2025.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingInnovatie2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingIntegratie2007.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingIntegratie2012.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingJeugd2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingKinderopvang2007.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingKinderopvang2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingKindregelingen2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingKlimaat2017.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingMaatschappelijkeStage2017.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingNucleaireVeiligheid2015.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingPallas2018.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingRijksvastgoed2012.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingRuimtelijkeOrdening2017.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingSchuldbemiddeling2019.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingVeiligheid2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingVisa2013.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingVreemdelingenzaken2010.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingVreemdelingenzaken2012.H01.Besluit
+import Bekendmakingen.Staatscourant.HerindelingWindparken2022.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingAsielMigratie2024.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingEconomieLandbouw2010.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingInfrastructuurMilieu2010.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingKlimaat2024.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingLandbouw2017.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingVolkshuisvesting2024.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingBinnenlandseZaken1998.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingEconomie2012.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingEconomie2017.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingEconomie2024.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingEconomie2026.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingInfrastructuur2017.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingJustitie2010.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingJustitie2017.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingLandbouw2003.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingLandbouw2024.H01.Besluit
+import Bekendmakingen.Staatscourant.NaamswijzigingOnderwijs2003.H01.Besluit
+import Bekendmakingen.Staatscourant.OpheffingDrieMinisteries2026.H01.Besluit
+import Bekendmakingen.Staatscourant.WijzigingHerindelingKlimaat2018.H01.Besluit
 
 /-!
 # De ministeries van nu, terug tot het oudste gelezen besluit
@@ -110,7 +130,7 @@ en `Stand.na` en `Herkomst.van` rekenen ermee vooruit en terug.
 
 namespace Bronnen.Ministeries
 
-open Wetgeving Wetgeving.Ministeries
+open Wetgeving Wetgeving.Ministeries Bekendmakingen
 
 /-- Alle gelezen besluiten, het oudste eerst. Bij dezelfde dag gaan naamswijzigingen voor, omdat de andere besluiten van die dag de nieuwe naam
 al gebruiken. -/
@@ -154,15 +174,35 @@ def besluiten : List Organisatiebesluit :=
    OvergangMonstering1977.besluit,
    OvergangLoodswezen1979.besluit,
    OvergangWoonwagens1980.besluit,
+   HerindelingEmancipatie1981.besluit,
    HerindelingDepartementen1982.besluit,
    OvergangOpenluchtrecreatie1982.besluit,
+   OvergangBijzondereUitkeringen1983.besluit,
    HerindelingTechnologiebeleid1984.besluit,
+   HerindelingConsumentenkrediet1984.besluit,
    OvergangWoonwagenwet1985.besluit,
+   HerindelingKinderbescherming1986.besluit,
+   HerindelingInternaten1987.besluit,
+   OvergangVisserijStaatswateren1987.besluit,
+   HerindelingRecuperatie1988.besluit,
+   HerindelingApparatuur1989.besluit,
+   OvergangSpoorwegpensioenwet1993.besluit,
+   VermeldingOnderwijsCultuur1994.besluit,
+   HerindelingAsielzoekers1994.besluit,
+   HerindelingTolkencentra1996.besluit,
    OvergangEmigratie1996.besluit,
    OvergangAntilliaanseZaken1997.besluit,
    NaamswijzigingBinnenlandseZaken1998.besluit,
+   HerindelingControledienst1999.besluit,
    OvergangExplosieven1999.besluit,
    OvergangKernfysischeDienst2000.besluit,
+   OvergangVerbindingsbeveiliging2000.besluit,
+   HerindelingGehandicapten2002.besluit,
+   HerindelingKinderopvang2002.besluit,
+   HerindelingMinderheden2002.besluit,
+   HerindelingTelecommunicatie2002.besluit,
+   HerindelingInburgering2002.besluit,
+   OvergangAccountants2003.besluit,
    NaamswijzigingLandbouw2003.besluit,
    NaamswijzigingOnderwijs2003.besluit,
    HerindelingGrotestedenbeleid2007.besluit,

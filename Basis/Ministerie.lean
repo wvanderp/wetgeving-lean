@@ -4,7 +4,7 @@ import Basis.Looptijd
 # Basis: ministeries, hun taken en de besluiten daarover
 
 Een ministerie ontstaat, verandert van naam, gaat op in een ander of verdwijnt bij een besluit. Elk gelezen besluit heeft een eigen map onder
-`Wetgeving/Rijk/Ministeries/` en levert een `Organisatiebesluit`. Dit bestand kent alleen de begrippen en het rekenwerk; de geschiedenis
+`Bekendmakingen/` en levert een `Organisatiebesluit`. Dit bestand kent alleen de begrippen en het rekenwerk; de geschiedenis
 zelf staat in `Bronnen/Ministeries`.
 
 Een ministerie is hier een naam. Zo volgt uit de besluiten, en niet uit een aanname, welke naam de voortzetting is van welke andere. Dezelfde
@@ -141,7 +141,13 @@ inductive Taak where
   | versterkingGroningen | schuldbemiddeling | beroepskwalificaties
   | windparkenNoordzee | maatschappelijkeDiensttijd | asielEnMigratie
   | volkshuisvestingEnRuimte2024 | klimaatEnGroeneGroei | herstelGroningen
-  | digitaleZaken | circulaireEconomie
+  | digitaleZaken | circulaireEconomie | bijzondereUitkeringen
+  | consumentenkrediet | kinderbeschermingsinrichtingen | internatenSchippers
+  | visserijStaatswateren | recuperatieKunst | veiligheidApparatuur
+  | cultuur | opvangAsielzoekers | tolkencentra
+  | economischeControledienst | verbindingsbeveiliging | gehandicaptenvoorzieningen
+  | coordinatieMinderheden | telecommunicatieEnPost | kabelEnEther
+  | accountants
   deriving DecidableEq, Repr
 
 /-- Het terrein in gewone woorden. -/
@@ -244,6 +250,23 @@ def Taak.naam : Taak → String
   | .herstelGroningen => "hersteloperatie Groningen"
   | .digitaleZaken => "digitale zaken"
   | .circulaireEconomie => "circulaire economie"
+  | .bijzondereUitkeringen => "bijzondere uitkeringen voor lager en buitengewoon onderwijs"
+  | .consumentenkrediet => "consumentenkrediet"
+  | .kinderbeschermingsinrichtingen => "particuliere inrichtingen voor kinderbescherming"
+  | .internatenSchippers => "internaten voor kinderen van schippers en kermisexploitanten"
+  | .visserijStaatswateren => "visserij in de staatswateren"
+  | .recuperatieKunst => "terughalen van in de oorlog weggevoerde kunst"
+  | .veiligheidApparatuur => "veiligheid van elektrische apparatuur en gastoestellen"
+  | .cultuur => "cultuur"
+  | .opvangAsielzoekers => "opvang van asielzoekers"
+  | .tolkencentra => "tolkencentra"
+  | .economischeControledienst => "Economische Controledienst"
+  | .verbindingsbeveiliging => "bevorderen van verbindingsbeveiliging"
+  | .gehandicaptenvoorzieningen => "voorzieningen voor gehandicapten"
+  | .coordinatieMinderheden => "coördinatie van de integratie van minderheden"
+  | .telecommunicatieEnPost => "telecommunicatie en post"
+  | .kabelEnEther => "marktordening van kabel en digitale ether"
+  | .accountants => "wetten voor accountants"
 
 /-- Wat een besluit met ministeries en taken doet. -/
 inductive Verandering where
@@ -267,6 +290,8 @@ inductive Grondslag where
   | hoofdstuk (nummer : Nat)
   /-- Een eerder besluit, dat de rest aan een volgend besluit overliet. -/
   | eerderBesluit (sleutel : String)
+  /-- Een officieel stuk in hetzelfde blad zegt met datum en nummer wat een niet gevonden besluit deed. -/
+  | vermelding
   /-- Het besluit noemt geen grondslag. -/
   | nietGenoemd
   /-- Een wet die de gevolgen van een eerder, niet gelezen besluit regelt en dat besluit noemt. -/
