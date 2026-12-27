@@ -1,5 +1,7 @@
 # Onderzoek: Buitenlandse Zaken
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. De volledige build moet nog: elk `H01/Besluit.lean` is alleen los gecontroleerd, met tijdelijk een bestaande naam op de plaats van de nieuwe. De drie
 `Bekendmaking.lean` zijn niet gecontroleerd.
 

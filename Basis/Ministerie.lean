@@ -32,6 +32,11 @@ inductive Ministerie where
   | volkshuisvestingBouwnijverheid | volkshuisvestingRuimtelijkeOrdening | volkshuisvestingRuimtelijkeOrdeningMilieubeheer
   | waterstaat | waterstaatHandelNijverheid | wederopbouwVolkshuisvesting
   | welzijnVolksgezondheidCultuur | zakenOverzee
+  | handelNijverheidScheepvaart | binnenlandseZakenWaterstaat | binnenlandseZakenOnderwijsWaterstaat
+  | onderwijsNijverheidKolonien | nationaleNijverheidKolonien | binnenlandseZakenLandbouw
+  | arbeidHandelNijverheid | economischeZakenArbeid | marineKolonien
+  | kolonien | waterstaatWederopbouw | openbareWerken
+  | openbareWerkenWederopbouw | verkeer | overzeeseGebiedsdelen
   deriving DecidableEq, Repr
 
 /-- De naam zoals het besluit haar schrijft, zonder "ministerie van". -/
@@ -86,15 +91,32 @@ def Ministerie.naam : Ministerie → String
   | .wederopbouwVolkshuisvesting => "Wederopbouw en Volkshuisvesting"
   | .welzijnVolksgezondheidCultuur => "Welzijn, Volksgezondheid en Cultuur"
   | .zakenOverzee => "Zaken Overzee"
+  | .handelNijverheidScheepvaart => "Handel, Nijverheid en Scheepvaart"
+  | .binnenlandseZakenWaterstaat => "Binnenlandse Zaken en Waterstaat"
+  | .binnenlandseZakenOnderwijsWaterstaat => "Binnenlandse Zaken, Onderwijs en Waterstaat"
+  | .onderwijsNijverheidKolonien => "Onderwijs, Nationale Nijverheid en Koloniën"
+  | .nationaleNijverheidKolonien => "Nationale Nijverheid en Koloniën"
+  | .binnenlandseZakenLandbouw => "Binnenlandse Zaken en Landbouw"
+  | .arbeidHandelNijverheid => "Arbeid, Handel en Nijverheid"
+  | .economischeZakenArbeid => "Economische Zaken en Arbeid"
+  | .marineKolonien => "Marine en Koloniën"
+  | .kolonien => "Koloniën"
+  | .waterstaatWederopbouw => "Waterstaat en Wederopbouw"
+  | .openbareWerken => "Openbare Werken"
+  | .openbareWerkenWederopbouw => "Openbare Werken en Wederopbouw"
+  | .verkeer => "Verkeer"
+  | .overzeeseGebiedsdelen => "Overzeese Gebiedsdelen"
 
 /-- Een minister die een taak kreeg zonder dat een ministerie haar kreeg (art. 44 lid 2 Grondwet kent zulke ministers). -/
 inductive LosseMinister where
   | klimaatGroeneGroei | viceMinisterPresident
+  | publiekrechtelijkeBedrijfsorganisatie
   deriving DecidableEq, Repr
 
 def LosseMinister.naam : LosseMinister → String
   | .klimaatGroeneGroei => "Minister van Klimaat en Groene Groei, zonder ministerie"
   | .viceMinisterPresident => "Vice-Minister-President"
+  | .publiekrechtelijkeBedrijfsorganisatie => "Minister voor Publiekrechtelijke Bedrijfsorganisatie, zonder ministerie"
 
 /-- Bij wie een taak ligt. -/
 inductive Drager where
@@ -148,6 +170,10 @@ inductive Taak where
   | economischeControledienst | verbindingsbeveiliging | gehandicaptenvoorzieningen
   | coordinatieMinderheden | telecommunicatieEnPost | kabelEnEther
   | accountants
+  | productiviteit | visserij | statistiek
+  | werkloosheidsverzekering | arbeidsbemiddeling | eredienstRoomsKatholiek
+  | eredienstHervormd | toezichtKerkgenootschappen | geldzakenEerediensten
+  | eerediensteninKolonien
   deriving DecidableEq, Repr
 
 /-- Het terrein in gewone woorden. -/
@@ -267,6 +293,16 @@ def Taak.naam : Taak → String
   | .telecommunicatieEnPost => "telecommunicatie en post"
   | .kabelEnEther => "marktordening van kabel en digitale ether"
   | .accountants => "wetten voor accountants"
+  | .productiviteit => "productiviteit van het bedrijfsleven"
+  | .visserij => "visserij"
+  | .statistiek => "statistiek"
+  | .werkloosheidsverzekering => "werkloosheidsverzekering"
+  | .arbeidsbemiddeling => "arbeidsbemiddeling"
+  | .eredienstRoomsKatholiek => "zaken van de Rooms-Katholieke Eeredienst"
+  | .eredienstHervormd => "zaken van de Hervormde en andere Eerediensten"
+  | .toezichtKerkgenootschappen => "kerkgenootschappen volgens hoofdstuk 6 van de Grondwet"
+  | .geldzakenEerediensten => "geldmiddelen voor de kerkgenootschappen"
+  | .eerediensteninKolonien => "erediensten in de koloniën"
 
 /-- Wat een besluit met ministeries en taken doet. -/
 inductive Verandering where
@@ -292,6 +328,8 @@ inductive Grondslag where
   | eerderBesluit (sleutel : String)
   /-- Een officieel stuk in hetzelfde blad zegt met datum en nummer wat een niet gevonden besluit deed. -/
   | vermelding
+  /-- Een bericht in de Staatscourant over een besluit, zonder het nummer daarvan. -/
+  | bericht
   /-- Het besluit noemt geen grondslag. -/
   | nietGenoemd
   /-- Een wet die de gevolgen van een eerder, niet gelezen besluit regelt en dat besluit noemt. -/
@@ -359,8 +397,8 @@ structure Breuk where
 /-- De toestand na een aantal besluiten. -/
 structure Stand where
   bestaand : List Bestaan := []
-  /-- Waarin een verdwenen naam is overgegaan, het nieuwste eerst. -/
-  opvolging : List (Ministerie × Ministerie) := []
+  /-- Waarin een verdwenen naam is overgegaan en wanneer, het nieuwste eerst. -/
+  opvolging : List (Datum × Ministerie × Ministerie) := []
   taken : List (Taak × Drager) := []
   breuken : List Breuk := []
   deriving DecidableEq, Repr
@@ -370,43 +408,46 @@ namespace Stand
 def bestaat (s : Stand) (m : Ministerie) : Bool := s.bestaand.any (·.ministerie == m)
 
 /-- De naam van nu voor een naam die een besluit nog gebruikt. "Voor zover opgedragen aan Onze Minister van Justitie" slaat na de
-naamswijziging van diezelfde dag op Veiligheid en Justitie. Is een naam vaker verdwenen, dan telt de laatste keer. -/
-def volg (s : Stand) (m : Ministerie) : Ministerie :=
+naamswijziging van diezelfde dag op Veiligheid en Justitie. Alleen veranderingen van dezelfde dag `d` tellen: noemt een besluit jaren later een
+verdwenen naam, dan is dat ministerie intussen terug en ontbreekt er een besluit. -/
+def volg (s : Stand) (d : Datum) (m : Ministerie) : Ministerie :=
   if s.bestaat m then m else
-    s.opvolging.reverse.foldl (init := m) fun nu (van, naar) => if van == m || van == nu then naar else nu
+    s.opvolging.reverse.foldl (init := m) fun nu (dag, van, naar) => if dag == d && (van == m || van == nu) then naar else nu
 
 /-- Een ministerie dat een besluit noemt, bestond. -/
-def genoemd (s : Stand) (m : Ministerie) : Stand :=
-  if s.bestaat (s.volg m) then s else { s with bestaand := s.bestaand ++ [⟨s.volg m, none⟩] }
+def genoemd (s : Stand) (d : Datum) (m : Ministerie) : Stand :=
+  if s.bestaat (s.volg d m) then s else { s with bestaand := s.bestaand ++ [⟨s.volg d m, none⟩] }
 
 def zonder (s : Stand) (m : Ministerie) : Stand := { s with bestaand := s.bestaand.filter (·.ministerie != m) }
 
-def verhuisAlles (s : Stand) (van naar : Ministerie) : Stand :=
+def verhuisAlles (s : Stand) (dag : Datum) (van naar : Ministerie) : Stand :=
   { s with
     taken := s.taken.map fun (t, d) => (t, if d == .bij van then .bij naar else d)
-    opvolging := (van, naar) :: s.opvolging }
+    opvolging := (dag, van, naar) :: s.opvolging }
 
 def drager (s : Stand) (t : Taak) : Option Drager := (s.taken.find? (·.1 == t)).map (·.2)
 
 /-- Eén taak naar een nieuwe drager, met een breuk als zij ergens anders lag dan het besluit zegt. -/
-def verhuisTaak (s : Stand) (besluit : String) (van : List Ministerie) (naar : Drager) (t : Taak) : Stand :=
+def verhuisTaak (s : Stand) (dag : Datum) (besluit : String) (van : List Ministerie) (naar : Drager) (t : Taak) : Stand :=
   let breuk := match s.drager t with
-    | some d => if van.isEmpty || van.any (fun m => d == .bij (s.volg m)) then [] else [⟨t, besluit, d, van⟩]
+    | some d => if van.isEmpty || van.any (fun m => d == .bij (s.volg dag m)) then [] else [⟨t, besluit, d, van⟩]
     | none => []
   { s with taken := (t, naar) :: s.taken.filter (·.1 != t), breuken := s.breuken ++ breuk }
 
 def verander (b : Organisatiebesluit) (s : Stand) : Verandering → Stand
   | .naamswijziging van naar =>
-    let s := (s.genoemd van).zonder van
-    { s.verhuisAlles van naar with bestaand := s.bestaand ++ [⟨naar, some b.vanaf⟩] }
+    let s := (s.genoemd b.vanaf van).zonder van
+    { s.verhuisAlles b.vanaf van naar with bestaand := s.bestaand ++ [⟨naar, some b.vanaf⟩] }
   | .instelling m => { s with bestaand := s.bestaand ++ [⟨m, some b.vanaf⟩] }
-  | .opheffing m => (s.genoemd m).zonder m
+  | .opheffing m => (s.genoemd b.vanaf m).zonder m
   | .intrekking _ => s
-  | .alles van naar => (van.foldl genoemd (s.genoemd naar)) |> fun s => van.foldl (fun s m => s.verhuisAlles (s.volg m) naar) s
+  | .alles van naar => 
+    let s := van.foldl (·.genoemd b.vanaf ·) (s.genoemd b.vanaf naar)
+    van.foldl (fun s m => s.verhuisAlles b.vanaf (s.volg b.vanaf m) naar) s
   | .taken ts van naar =>
-    let s := van.foldl genoemd s
-    let s := match naar with | .bij m => s.genoemd m | .los _ => s
-    ts.foldl (fun s t => s.verhuisTaak b.sleutel van naar t) s
+    let s := van.foldl (·.genoemd b.vanaf ·) s
+    let s := match naar with | .bij m => s.genoemd b.vanaf m | .los _ => s
+    ts.foldl (fun s t => s.verhuisTaak b.vanaf b.sleutel van naar t) s
 
 /-- Speel de besluiten af, het oudste eerst. -/
 def na (bs : List Organisatiebesluit) : Stand :=
@@ -442,6 +483,9 @@ structure Herkomst where
   /-- De namen waarvan de oorsprong nog gezocht wordt. Wat hier na het oudste besluit overblijft, is een open einde. -/
   open_ : List Ministerie
   stappen : List Stap := []
+  /-- Namen die eerder al eens verdwenen, met het besluit dat haar beëindigde. Later was de naam er weer, en hoe dat kwam is niet gevonden. Verder
+  terug gaan zou een gok zijn: het hoeft niet hetzelfde ministerie te zijn. -/
+  verbroken : List (Ministerie × String) := []
   /-- Ministeries die bij een gelezen besluit zijn ingesteld. -/
   ingesteld : List (Ministerie × String) := []
   deriving DecidableEq, Repr
@@ -458,14 +502,23 @@ def stappenIn (b : Organisatiebesluit) (namen : List Ministerie) : List Stap :=
         van.map fun v => ⟨naar, v, .afsplitsing, b.sleutel, b.vanaf⟩ else []
     | _ => []
 
+/-- Maakt het besluit een einde aan de naam `m`, zonder haar opnieuw in te stellen? -/
+def eindigt (b : Organisatiebesluit) (m : Ministerie) : Bool :=
+  b.veranderingen.any (fun | .naamswijziging van _ => van == m | .opheffing v => v == m | _ => false) &&
+    !b.veranderingen.any (fun | .naamswijziging _ naar => naar == m | .instelling i => i == m | _ => false)
+
 /-- Eén besluit terug: wie het instelde of hernoemde, vervalt, en waar hij uit voortkomt, komt erbij. -/
 def terug (h : Herkomst) (b : Organisatiebesluit) : Herkomst :=
-  let nieuw := (stappenIn b h.open_).eraseDups
-  let ingesteld := h.open_.filter fun m => b.veranderingen.contains (.instelling m)
-  let hernoemd := h.open_.filter fun m => nieuw.any fun s => s.naar == m && s.band == .naam
-  let over := h.open_.filter fun m => !ingesteld.contains m && !hernoemd.contains m
+  -- een besluit van dezelfde dag noemt soms nog de oude naam; dat is geen gat
+  let verbroken := h.open_.filter fun m => eindigt b m && !h.stappen.any fun s => s.van == m && s.datum == b.vanaf
+  let namen := h.open_.filter fun m => !verbroken.contains m
+  let nieuw := (stappenIn b namen).eraseDups
+  let ingesteld := namen.filter fun m => b.veranderingen.contains (.instelling m)
+  let hernoemd := namen.filter fun m => nieuw.any fun s => s.naar == m && s.band == .naam
+  let over := namen.filter fun m => !ingesteld.contains m && !hernoemd.contains m
   { open_ := (over ++ nieuw.map (·.van)).eraseDups
     stappen := h.stappen ++ nieuw
+    verbroken := h.verbroken ++ verbroken.map (·, b.sleutel)
     ingesteld := h.ingesteld ++ ingesteld.map (·, b.sleutel) }
 
 /-- De herkomst van `m`, volgens de besluiten `bs` (het oudste eerst). Dat `m` nu bestaat, is de aanname; de rest volgt uit de besluiten. -/

@@ -14,3 +14,7 @@ Niet uitgewerkt: welke taken van Landbouw, Nijverheid en Handel naar welk minist
 
 [`H01/Besluit.lean`](H01/Besluit.lean) bevat de veranderingen. De stamboom die daaruit volgt, staat in
 [Bronnen/Ministeries](../../../Bronnen/Ministeries/README.md).
+
+De titel noemt de nieuwe namen niet. In de [titel van het besluit van 1931](https://resolver.kb.nl/resolve?urn=MMKB08:000163348:mpeg21:a0002) heten zij Binnenlandsche Zaken en Landbouw, en
+Arbeid, Handel en Nijverheid. Dat dit de namen zijn die in 1922 ontstonden, is onze gevolgtrekking. Waar de taken van Landbouw, Nijverheid en Handel heen gingen,
+zegt de titel niet; in Lean blijven zij daarom liggen.

@@ -1,5 +1,7 @@
 # Onderzoek: Onderwijs, Cultuur en Wetenschap
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. Gezocht: het besluit van 22 augustus 1994, nr. 94.006521, en onderwijs van 1813 tot 1831.
 
 ## 1. 22 augustus 1994

@@ -1,5 +1,7 @@
 # Onderzoek: Defensie, Oorlog en Marine
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. De volledige build moet nog. De vier `Besluit.lean`-bestanden zijn los gecontroleerd met `lean`, met bestaande namen op de plaats van
 de twee nieuwe. De `Bekendmaking.lean`-bestanden zijn niet gecontroleerd.
 

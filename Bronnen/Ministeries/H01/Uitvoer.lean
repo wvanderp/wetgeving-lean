@@ -55,7 +55,7 @@ dezelfde dag eerst hernoemde, heet hier al naar de nieuwe naam. -/
 def kanten : List Kant :=
   gewerkt.zipIdx.flatMap fun (b, i) =>
     let voor := Stand.na (gewerkt.take i)
-    let oud (v : Ministerie) := knoop (voor.volg v) i false
+    let oud (v : Ministerie) := knoop (voor.volg b.vanaf v) i false
     (b.veranderingen.flatMap fun
       | .naamswijziging v n => [⟨oud v, knoop n i true, .naam, b⟩]
       | .alles vs n => vs.map fun v => ⟨oud v, knoop n i true, .opname, b⟩
@@ -119,6 +119,7 @@ def grondslagTekst : Grondslag → String
   | .hoofdstuk h => s!"Grondwet, hoofdstuk {h}"
   | .eerderBesluit s => s!"het besluit {s}"
   | .vermelding => "vermelding van een niet gevonden besluit"
+  | .bericht => "bericht zonder besluitnummer"
   | .nietGenoemd => "niet genoemd"
   | .wet => "wet over de gevolgen"
 
@@ -136,7 +137,8 @@ def json : String :=
     let h := herkomst m
     object [("naam", tekst m.naam), ("stappen", lijst (h.stappen.map fun s => object [("naar", tekst s.naar.naam), ("van", tekst s.van.naam),
         ("band", tekst s.band.naamTekst), ("besluit", tekst s.besluit), ("datum", tekst (datumTekst s.datum))])),
-      ("ingesteldBij", lijst (h.ingesteld.map (tekst ·.2))), ("herkomstOnbekend", namen h.open_)]
+      ("ingesteldBij", lijst (h.ingesteld.map (tekst ·.2))), ("herkomstOnbekend", namen h.open_),
+      ("spoorVerbroken", lijst (h.verbroken.map fun (v, b) => object [("naam", tekst v.naam), ("besluit", tekst b)]))]
   "{\n  " ++ ",\n  ".intercalate [
     tekst "ministeries" ++ ": " ++ regels (ministeriesNu.map ministerie),
     tekst "taken" ++ ": " ++ regels (standNu.taken.map fun (t, d) => object [("taak", tekst t.naam), ("bij", tekst d.naam)]),

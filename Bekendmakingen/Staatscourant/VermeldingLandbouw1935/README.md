@@ -11,3 +11,6 @@ Dit is niet het besluit zelf. Alleen het opschrift is gelezen, in automatisch he
 De vermelding noemt geen ingangsdatum; daarom telt de dag van het besluit.
 
 Niet uitgewerkt: de nieuwe naam van Economische Zaken, die het opschrift niet noemt, en de taken die zijn overgegaan.
+
+De titel zegt dat de naam van Economische Zaken verandert, maar niet waarin. In de [titel van het besluit van 1937](https://resolver.kb.nl/resolve?urn=MMKB08:000182195:mpeg21:a0002) heet
+het Handel, Nijverheid en Scheepvaart. Dat dit de naam is die in 1935 ontstond, is onze gevolgtrekking.

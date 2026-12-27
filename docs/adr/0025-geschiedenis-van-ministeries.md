@@ -23,8 +23,11 @@ vandaan komt.
 
 - De besluiten staan in `Bekendmakingen/Staatsblad/` en `Bekendmakingen/Staatscourant/`, de begrippen in `Basis/Ministerie.lean` en de geschiedenis in `Bronnen/Ministeries/`.
 - Een ministerie is een naam, en een taak is wat een besluit overdraagt.
-- Een ander stuk in het Staatsblad dat met datum en nummer zegt wat een niet gevonden besluit deed, telt mee als vermelding. Dat gebeurt één keer, voor
-  Onderwijs in 1994, en staat er als zodanig bij.
+- Een ander stuk in Staatsblad of Staatscourant dat zegt wat een niet gevonden besluit deed, telt mee als vermelding. Dat geldt ook voor de titel van een besluit in de
+  Staatscourant. Noemt die titel de nieuwe naam niet, dan mag de naam uit een later stuk in de Staatscourant komen; de README van het besluit zegt dat erbij.
+- Een bericht in de Staatscourant zonder besluitnummer telt mee als bericht. Vóór 1840 is er bijna niets anders.
+- Stukken van de Staten-Generaal tellen niet mee. Zij zijn een aanwijzing. De agent legde de beheerder voor of dat ruimer mag; daar is nog geen antwoord op.
+- Verdwijnt een naam en komt zij zonder gelezen besluit terug, dan stopt de stamboom daar.
 - Een wet die alleen de gevolgen van een ontbrekend besluit regelt, telt mee als zij de verandering en de datum zelf noemt.
 
 ## Gevolgen

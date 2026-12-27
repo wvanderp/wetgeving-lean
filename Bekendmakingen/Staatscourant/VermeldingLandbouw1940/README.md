@@ -11,3 +11,6 @@ Dit is niet het besluit zelf. Alleen het opschrift is gelezen, in automatisch he
 De vermelding noemt geen ingangsdatum; daarom telt de dag van het besluit.
 
 Niet uitgewerkt: de nieuwe naam van Economische Zaken, die het opschrift niet noemt, en de taken die zijn overgegaan.
+
+De titel noemt de nieuwe naam van Economische Zaken niet. De [Staatscourant van 6 maart 1946](https://resolver.kb.nl/resolve?urn=MMKB08:000180715:mpeg21:a0003) spreekt over het
+Departement van Handel, Nijverheid en Scheepvaart in 1942 en 1943. Dat dit de naam is die in 1940 ontstond, is onze gevolgtrekking.

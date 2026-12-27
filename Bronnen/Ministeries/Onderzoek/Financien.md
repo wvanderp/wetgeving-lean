@@ -1,5 +1,7 @@
 # Onderzoek: Financiën en het eerste ministerie van Algemene Zaken
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Gezocht op 27 december 2026. Alles van Delpher en de Kamerstukken is automatisch herkende tekst.
 
 ## Gevonden: twee besluiten

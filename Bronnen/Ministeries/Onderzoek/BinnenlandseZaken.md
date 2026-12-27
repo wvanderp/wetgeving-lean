@@ -1,5 +1,7 @@
 # Onderzoek: Binnenlandse Zaken en Koninkrijksrelaties
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. **Niet gebouwd.** De vier nieuwe `H01/Besluit.lean` zijn los gecontroleerd, met de nieuwe namen vervangen door bestaande.
 Met de echte namen geeft Lean nu fouten. `Bekendmaking.lean`, `lake build` en de controles moeten nog.
 
@@ -10,7 +12,7 @@ Met de echte namen geeft Lean nu fouten. `Bekendmaking.lean`, `lake build` en de
 | 25 september 1952, Stb. 480 | het besluit zelf, gelezen | [OmschrijvingBedrijfsorganisatie1952](../../../Bekendmakingen/Staatsblad/OmschrijvingBedrijfsorganisatie1952/README.md) |
 | 24 november 1922, Stb. 606 | titel in de Staatscourant | [VermeldingLandbouwNijverheid1922](../../../Bekendmakingen/Staatscourant/VermeldingLandbouwNijverheid1922/README.md) |
 | 8 december 1931, Stb. 501 | titel en ingangsdatum (1 mei 1932) in de Staatscourant | [VermeldingEconomieArbeid1931](../../../Bekendmakingen/Staatscourant/VermeldingEconomieArbeid1931/README.md) |
-| 30 maart 1824, geen nummer | bericht in de Staatscourant | [VermeldingBinnenlandseZaken1824](../../../Bekendmakingen/Staatscourant/VermeldingBinnenlandseZaken1824/README.md) |
+| 30 maart 1824, geen nummer | bericht in de Staatscourant | [OvergangOnderwijsBinnenlandseZaken1824](../../../Bekendmakingen/Staatscourant/OvergangOnderwijsBinnenlandseZaken1824/README.md) |
 
 Stb. 1952, 480 ging niet over een ministerie maar over de taak van de Minister voor Publiekrechtelijke Bedrijfsorganisatie.
 

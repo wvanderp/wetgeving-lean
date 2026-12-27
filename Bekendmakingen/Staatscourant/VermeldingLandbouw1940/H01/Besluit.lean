@@ -14,7 +14,8 @@ open Wetgeving Wetgeving.Ministeries
 /-- Het opschrift van Stb. 1940, 140: "tot instelling van een Departement van Algemeen Bestuur, dat den naam zal dragen van Ministerie van Landbouw en Yissclierij". -/
 @[artikel "enig"]
 def enig_instelling : List Verandering :=
-  [.instelling .landbouwVisserij]
+  [.instelling .landbouwVisserij,
+   .naamswijziging .economischeZaken .handelNijverheidScheepvaart]
 
 /-- Het besluit als geheel, met zijn grondslag en datums. -/
 def besluit : Organisatiebesluit where

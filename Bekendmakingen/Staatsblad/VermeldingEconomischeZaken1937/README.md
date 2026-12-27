@@ -13,3 +13,6 @@ De titel noemt de nieuwe naam niet. "Economische Zaken" komt uit de [Staatscoura
 de Minister van Economische Zaken ondertekende daar een besluit van 16 juli 1937.
 
 Niet uitgewerkt: waar de taken heen gingen. De titel zegt dat niet; zie [het verslag](../../../Bronnen/Ministeries/Onderzoek/EconomischeZaken.md).
+
+De titel noemt de nieuwe naam niet. In de [titel van het besluit van 8 mei 1940](https://resolver.kb.nl/resolve?urn=MMKB08:000168009:mpeg21:a0002) heet het ministerie Economische Zaken.
+Dat dit de naam is die in 1937 ontstond, is onze gevolgtrekking.

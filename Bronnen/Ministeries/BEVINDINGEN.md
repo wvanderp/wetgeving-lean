@@ -19,11 +19,22 @@
    dag de nieuwe naam al gebruiken. Het Basiswettenbestand rekent verschillend: bij Justitie (2010) de eerste dag van de tweede maand na de
    bekendmaking, bij Economische Zaken en Klimaat (2024) de dag van de bekendmaking. Zie `justitie2010_naamVoorIngang_bekendmakingswet`.
 
+6. **Handel en nijverheid en landbouw, 1922.** De titel van het [besluit van 1922](../../Bekendmakingen/Staatscourant/VermeldingLandbouwNijverheid1922/README.md) heft het
+   ministerie op zonder te zeggen waar de taken heen gaan. In Lean blijven zij liggen (`zonderDrager`). Een
+   [wetsontwerp](https://zoek.officielebekendmakingen.nl/0000307065) verdeelt ze over vijf ministers.
+7. **Erediensten in de koloniën.** Bij de [opheffing van Zaken Overzee](../../Bekendmakingen/Staatsblad/OpheffingZakenOverzee1959/README.md) in 1959 zegt niets waar deze taak uit
+   1870 heen ging. Waarschijnlijk bestond zij toen allang niet meer.
+8. **Volksgezondheid, 1971.** Volgens Lean lag deze taak bij Binnenlandse Zaken; het besluit van 1971 haalt haar weg bij Sociale Zaken en Volksgezondheid. De overgang van
+   1933 staat in het besluit dat alleen als titel is gelezen.
+9. **Bedrijfsorganisatie, 2013.** De breuk komt doordat het besluit van 1981 over de naam van Sociale Zaken ontbreekt.
+
 ## Besluiten die ontbreken
 
 Die staan met hun aanwijzingen in [NOG_UIT_TE_ZOEKEN.md](NOG_UIT_TE_ZOEKEN.md).
 
-## Defensie van 1912
+## Drie besluiten voor Defensie
 
-Het besluit van [3 december 1912](../../Bekendmakingen/Staatsblad/InstellingDefensie1912/README.md) stelde al een Departement van Defensie in, maar ging nooit
-in. Het is op [26 maart 1914](../../Bekendmakingen/Staatsblad/IntrekkingDefensie1914/README.md) ingetrokken (`defensie1912_nooitIngegaan`).
+Het besluit van [3 december 1912](../../Bekendmakingen/Staatsblad/InstellingDefensie1912/README.md) ging nooit in en is in
+[1914](../../Bekendmakingen/Staatsblad/IntrekkingDefensie1914/README.md) ingetrokken. Dat van [27 september 1920](../../Bekendmakingen/Staatsblad/InstellingDefensie1920/README.md) wachtte
+bijna acht jaar en werkte vanaf 1 september 1928. In 1941 kwam Oorlog weer apart; van Marine en van het einde van Defensie is geen besluit gevonden. In Lean bestaat het
+eerste Defensie daarom door tot nu. In 1959 volgde het ministerie van nu (`defensie_drieBesluiten`).

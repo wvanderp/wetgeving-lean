@@ -1,5 +1,7 @@
 # Onderzoek: Justitie en Veiligheid
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. De volledige build (`lake build`, `controleer`) moet nog.
 
 ## Gevonden en uitgewerkt

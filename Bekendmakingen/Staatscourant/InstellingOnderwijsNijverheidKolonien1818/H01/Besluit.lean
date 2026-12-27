@@ -21,7 +21,7 @@ def besluit : Organisatiebesluit where
   sleutel := "InstellingOnderwijsNijverheidKolonien1818"
   vindplaats := "Stcrt. 1818, 71"
   url := "https://resolver.kb.nl/resolve?urn=ddd:010051427:mpeg21:a0001"
-  grondslag := .vermelding
+  grondslag := .bericht
   ondertekend := ⟨1818, 3, 19⟩
   bekendgemaakt := ⟨1818, 3, 25⟩
   ingang := .op ⟨1818, 4, 1⟩

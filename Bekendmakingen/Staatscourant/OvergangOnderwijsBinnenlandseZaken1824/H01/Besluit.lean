@@ -23,7 +23,7 @@ def besluit : Organisatiebesluit where
   sleutel := "OvergangOnderwijsBinnenlandseZaken1824"
   vindplaats := "Stcrt. 1824, 81"
   url := "https://resolver.kb.nl/resolve?urn=ddd:010049010:mpeg21:a0001"
-  grondslag := .vermelding
+  grondslag := .bericht
   ondertekend := ⟨1824, 3, 30⟩
   bekendgemaakt := ⟨1824, 4, 3⟩
   ingang := .nietBepaald

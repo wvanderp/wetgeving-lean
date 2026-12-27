@@ -19,49 +19,90 @@ theorem besluiten_opVolgorde :
     besluiten.all (fun b => decide (b.ondertekend.nr ≤ b.bekendgemaakt.nr) && b.ondertekend.geldig && b.vanaf.geldig) = true := by
   decide +kernel
 
-/-! ## Vooruit: van 1862 naar nu -/
+/-! ## Vooruit: van 1818 naar nu -/
 
 /-- Ministeries die volgens de gelezen besluiten nog zouden bestaan, maar er niet meer zijn. Bij elk ontbreekt het besluit dat het ophief of
 hernoemde. -/
 def zonderEinde : List Ministerie :=
-  [.landbouwNijverheidHandel, .waterstaat, .arbeid, .landbouwVisserij, .socialeZaken, .welzijnVolksgezondheidCultuur]
+  [.binnenlandseZakenOnderwijsWaterstaat, .nationaleNijverheidKolonien, .hervormdeEerediensten, .roomsKatholiekeEeredienst,
+   .landbouwVisserij, .handelNijverheidScheepvaart, .waterstaatWederopbouw, .socialeZaken]
+
+/-- De namen na het laatste besluit. Landbouw en Visserij en Defensie staan er twee keer in: zij zijn opnieuw ingesteld zonder dat een gelezen besluit
+hun eerste periode beëindigde. -/
+theorem standNu_namen : standNu.bestaand.map (·.ministerie) =
+    [.binnenlandseZakenOnderwijsWaterstaat, .nationaleNijverheidKolonien, .buitenlandseZaken, .financien, .hervormdeEerediensten,
+     .roomsKatholiekeEeredienst, .defensie, .landbouwVisserij, .handelNijverheidScheepvaart, .waterstaatWederopbouw, .algemeneZaken,
+     .defensie, .landbouwVisserij, .socialeZaken, .socialeZakenWerkgelegenheid, .volksgezondheidWelzijnSport,
+     .binnenlandseZakenKoninkrijksrelaties, .onderwijsCultuurWetenschap, .justitieVeiligheid, .infrastructuurWaterstaat,
+     .landbouwVisserijVoedselzekerheidNatuur, .economischeZakenKlimaat] := by
+  decide +kernel
 
 /-- **De besluiten komen uit bij de ministeries van nu.** Speel je alle besluiten af, dan blijven precies de twaalf ministeries van nu over, plus
-de zes waarvan het einde niet is gevonden. -/
+de acht waarvan het einde niet is gevonden. -/
 theorem standNu_isNu (m : Ministerie) : standNu.bestaat m = (ministeriesNu.contains m || zonderEinde.contains m) := by
-  cases m <;> decide +kernel
+  have h : standNu.bestaat m = (standNu.bestaand.map (·.ministerie)).any (· == m) := by
+    rw [List.any_map]; rfl
+  rw [h, standNu_namen]
+  cases m <;> rfl
 
-/-- Geen taak ligt bij een ministerie dat is opgeheven of hernoemd, en geen taak heeft twee dragers. -/
+/-- Taken die zijn blijven liggen bij een ministerie dat is opgeheven, omdat het besluit niet zegt waar zij heen gingen. -/
+def zonderDrager : List Taak := [.handelEnNijverheid, .eerediensteninKolonien]
+
+/-- Op die twee na ligt elke taak bij een ministerie dat nog bestaat, en geen taak heeft twee dragers. -/
 theorem taken_bijBestaandMinisterie :
-    standNu.taken.all (fun (_, d) => match d with | .bij m => standNu.bestaat m | .los _ => true) = true ∧
+    standNu.taken.all (fun (t, d) => (match d with | .bij m => standNu.bestaat m | .los _ => true) != zonderDrager.contains t) = true ∧
     (standNu.taken.map (·.1)).Nodup := by
   decide +kernel
 
 /-- De plekken waar een besluit een taak weghaalt bij een ander dan bij wie zij volgens de eerdere besluiten lag. Elke plek staat in
 `BEVINDINGEN.md`. -/
 theorem taken_breuken : standNu.breuken.map (fun b => (b.taak, b.besluit)) =
-    [(.volksgezondheid, "InstellingVolksgezondheid1971"), (.energie, "HerindelingEnergie2010"),
+    [(.landbouw, "VermeldingEconomieArbeid1931"), (.volksgezondheid, "InstellingVolksgezondheid1971"), (.energie, "HerindelingEnergie2010"),
      (.emissieautoriteit, "HerindelingEnergie2010"), (.inburgering, "HerindelingIntegratie2012"),
      (.bedrijfsorganisatie, "HerindelingBedrijfsorganisatie2013"), (.inburgering, "HerindelingInburgering2025")] := by
   decide +kernel
 
 /-! ## Terug: van nu naar de oorsprong -/
 
-/-- **Hoe ver elk ministerie terug te volgen is.** Achter elk ministerie van nu staan de namen waarvan de oorsprong nog ontbreekt. Alleen bij
-Algemene Zaken is de lijst leeg: van dat ministerie is het besluit tot instelling gelezen, en het heeft geen voorganger. -/
-theorem herkomst_openEinden : ministeriesNu.map (fun m => (m, (herkomst m).open_)) =
-    [(.algemeneZaken, []),
-     (.binnenlandseZakenKoninkrijksrelaties, [.binnenlandseZaken]),
-     (.buitenlandseZaken, [.buitenlandseZaken, .roomsKatholiekeEeredienst]),
-     (.defensie, [.oorlog, .marine]),
-     (.economischeZakenKlimaat, [.economischeZaken, .landbouwNatuurbeheerVisserij]),
-     (.financien, [.financien]),
-     (.infrastructuurWaterstaat, [.verkeerWaterstaat, .wederopbouwVolkshuisvesting]),
-     (.justitieVeiligheid, [.justitie, .hervormdeEerediensten]),
-     (.landbouwVisserijVoedselzekerheidNatuur, [.economischeZaken, .landbouwNatuurbeheerVisserij]),
-     (.onderwijsCultuurWetenschap, [.binnenlandseZaken]),
-     (.socialeZakenWerkgelegenheid, [.socialeZakenWerkgelegenheid]),
-     (.volksgezondheidWelzijnSport, [.volksgezondheidWelzijnSport])] := by
+/-- **Hoe ver elk ministerie terug te volgen is.** Achter elk ministerie van nu staan de namen waarvan de oorsprong nog ontbreekt, en de namen waar
+het spoor breekt: die waren al eens verdwenen, en hoe zij terugkwamen is niet gevonden. -/
+theorem herkomst_openEinden : ministeriesNu.map (fun m => (m, (herkomst m).open_, (herkomst m).verbroken.map (·.1))) =
+    [(.algemeneZaken, [], []),
+     (.binnenlandseZakenKoninkrijksrelaties, [.binnenlandseZaken], []),
+     (.buitenlandseZaken, [.buitenlandseZaken, .roomsKatholiekeEeredienst], []),
+     (.defensie, [], [.marine]),
+     (.economischeZakenKlimaat, [.landbouwNatuurbeheerVisserij], [.economischeZaken]),
+     (.financien, [.financien], []),
+     (.infrastructuurWaterstaat, [.verkeer, .openbareWerken], []),
+     (.justitieVeiligheid, [.justitie, .hervormdeEerediensten], []),
+     (.landbouwVisserijVoedselzekerheidNatuur, [.landbouwNatuurbeheerVisserij], [.economischeZaken]),
+     (.onderwijsCultuurWetenschap, [.binnenlandseZaken], []),
+     (.socialeZakenWerkgelegenheid, [.socialeZakenWerkgelegenheid], []),
+     (.volksgezondheidWelzijnSport, [.binnenlandseZaken, .marine, .kolonien], [])] := by
+  decide +kernel
+
+/-- **Een naam die terugkomt, is niet vanzelf hetzelfde ministerie.** Economische Zaken verdween in 1940 en was er in 2010 weer. Het spoor stopt dus
+bij 1940 en springt niet over het gat naar de naamswijziging van 1937. -/
+theorem economischeZaken_spoorBreekt1940 :
+    (herkomst .economischeZakenKlimaat).verbroken = [(.economischeZaken, VermeldingLandbouw1940.besluit.sleutel)] ∧
+    VermeldingEconomischeZaken1937.besluit.veranderingen.contains (.naamswijziging .handelNijverheidScheepvaart .economischeZaken) = true ∧
+    ((herkomst .economischeZakenKlimaat).stappen.map (·.van)).contains .handelNijverheidScheepvaart = false := by
+  decide +kernel
+
+/-- **De naam Economische Zaken tussen 1933 en 1940**: het ministerie heette achtereenvolgens Economische Zaken, Handel, Nijverheid en Scheepvaart, weer
+Economische Zaken, en vanaf 8 mei 1940 weer Handel, Nijverheid en Scheepvaart. -/
+theorem economischeZaken_1933_1940 :
+    [(⟨1934, 1, 1⟩ : Datum), ⟨1936, 1, 1⟩, ⟨1938, 1, 1⟩, ⟨1940, 5, 8⟩].map
+      (fun d => ((standOp d).bestaat .economischeZaken, (standOp d).bestaat .handelNijverheidScheepvaart)) =
+    [(true, false), (false, true), (true, false), (false, true)] := by
+  decide +kernel
+
+/-- **Volksgezondheid is te volgen tot vóór 1918**, langs Sociale Zaken (ingesteld in 1933) en Onderwijs. De stap van 1994 steunt op een vermelding. -/
+theorem volksgezondheid_totSocialeZaken1933 :
+    (herkomst .volksgezondheidWelzijnSport).stappen.head? =
+      some ⟨.volksgezondheidWelzijnSport, .welzijnVolksgezondheidCultuur, .naam, "VermeldingVolksgezondheid1994", ⟨1994, 8, 22⟩⟩ ∧
+    (herkomst .volksgezondheidWelzijnSport).ingesteld.contains (.socialeZaken, "VermeldingSocialeZaken1933") = true ∧
+    (herkomst .volksgezondheidWelzijnSport).ingesteld.contains (.onderwijsKunstenWetenschappen, "InstellingOnderwijsEnArbeid1918") = true := by
   decide +kernel
 
 /-- **Onderwijs is te volgen tot 1918**: vier stappen terug, tot het besluit dat het van Binnenlandse Zaken afsplitste. De stap van 1994 steunt op een
@@ -73,18 +114,27 @@ theorem onderwijs_tot1918 : (herkomst .onderwijsCultuurWetenschap).stappen.map (
     VermeldingOnderwijsCultuur1994.besluit.grondslag = .vermelding := by
   decide +kernel
 
-/-- Defensie is in 1959 ontstaan uit Oorlog en Marine, en uit niets anders. -/
+/-- Het Defensie van nu is in 1959 ontstaan uit Oorlog en Marine, en uit niets anders. -/
 theorem defensie_uitOorlogEnMarine : (herkomst .defensie).stappen.map (fun s => (s.van, s.band, s.besluit)) =
     [(.oorlog, .opname, "SamenvoegingDefensie1959"), (.marine, .opname, "SamenvoegingDefensie1959")] := by
   decide +kernel
 
-/-- **Het eerste ministerie van Defensie heeft nooit gewerkt.** Het besluit van 1912 hief Oorlog en Marine op, maar zou ingaan op een later te
-bepalen dag. In 1914 trok de Koningin het in. Wie die ingangsdatum over het hoofd ziet, laat Defensie bijna vijftig jaar te vroeg beginnen. -/
-theorem defensie1912_nooitIngegaan :
+/-- **Drie besluiten voor één ministerie.** Het Defensie van 1912 ging nooit in en is in 1914 ingetrokken. Dat van 1920 wachtte bijna acht jaar en
+werkte vanaf 1 september 1928. In 1941 kwam Oorlog weer apart, en in 1959 volgde de samenvoeging tot het ministerie van nu. -/
+theorem defensie_drieBesluiten :
     InstellingDefensie1912.besluit.werkt = false ∧
     IntrekkingDefensie1914.besluit.veranderingen = [.intrekking InstellingDefensie1912.besluit.sleutel] ∧
-    (standOp ⟨1914, 1, 1⟩).bestaat .defensie = false ∧ (standOp ⟨1959, 5, 18⟩).bestaat .defensie = false ∧
-    (standOp ⟨1959, 5, 19⟩).bestaat .defensie = true := by
+    InstellingDefensie1920.besluit.ondertekend = ⟨1920, 9, 27⟩ ∧
+    (standOp ⟨1928, 8, 31⟩).bestaat .defensie = false ∧
+    (standOp ⟨1928, 9, 1⟩).bestaat .defensie = true ∧ (standOp ⟨1928, 9, 1⟩).bestaat .oorlog = false ∧
+    (standOp ⟨1941, 7, 27⟩).bestaat .oorlog = true ∧
+    (standNu.bestaand.filter (·.ministerie == .defensie)).map (·.sinds) = [some ⟨1928, 9, 1⟩, some ⟨1959, 5, 19⟩] := by
+  decide +kernel
+
+/-- **Algemene Zaken is twee keer ingesteld**: in 1937, opgeheven in februari 1945, en opnieuw in 1947. -/
+theorem algemeneZaken_tweeKeer :
+    [(⟨1937, 7, 7⟩ : Datum), ⟨1937, 7, 8⟩, ⟨1945, 2, 22⟩, ⟨1945, 2, 23⟩, ⟨1947, 10, 12⟩, ⟨1947, 10, 13⟩].map
+      (fun d => (standOp d).bestaat .algemeneZaken) = [false, true, true, false, false, true] := by
   decide +kernel
 
 /-! ## Een taak door de tijd -/
@@ -116,9 +166,10 @@ theorem circulaireEconomie_zonderMinisterie :
 /-! ## Grondslag en bekendmaking -/
 
 /-- Stukken van na 1983 die zelf niet zeggen dat zij op de Grondwet rusten. -/
-def zonderGrondslag : List String := [HerindelingConsumentenkrediet1984.besluit.sleutel, VermeldingOnderwijsCultuur1994.besluit.sleutel]
+def zonderGrondslag : List String := [HerindelingConsumentenkrediet1984.besluit.sleutel, VermeldingVolksgezondheid1994.besluit.sleutel,
+  VermeldingOnderwijsCultuur1994.besluit.sleutel]
 
-/-- Sinds 1983 rust elk gelezen besluit op artikel 44 van de Grondwet, op twee na, en daarvoor geen enkel. -/
+/-- Sinds 1983 rust elk gelezen besluit op artikel 44 van de Grondwet, op drie na, en daarvoor geen enkel. -/
 theorem grondslag_grondwet_art44 (b : Organisatiebesluit) (h : b ∈ besluiten) :
     Grondwet.art44_lid1_grondslag b = (decide (1983 ≤ b.vanaf.jaar) && !zonderGrondslag.contains b.sleutel) := by
   have alle : besluiten.all (fun b => Grondwet.art44_lid1_grondslag b == (decide (1983 ≤ b.vanaf.jaar) && !zonderGrondslag.contains b.sleutel)) = true := by decide +kernel

@@ -11,27 +11,11 @@ Welke ministeries zijn uit welke ontstaan, en wie kreeg welke taak? Het antwoord
    [Basis/Ministerie.lean](../../Basis/Ministerie.lean).
 4. [Bewijzen.lean](H01/Bewijzen.lean) bewijst wat daaruit volgt, en noemt elk gat.
 
-Er staan 122 besluiten in, van 1862 tot 2026. Een taak is wat een besluit met zoveel woorden overdraagt; taken uit de wetten zelf staan er nog niet in.
+Er staan 149 besluiten in, van 1818 tot 2026. Een taak is wat een besluit met zoveel woorden overdraagt; taken uit de wetten zelf staan er nog niet in.
 
 ## Hoe ver elk ministerie terug te volgen is
 
-| Ministerie nu | Oudste gelezen stap | Oorsprong nog niet gevonden van |
-|---|---|---|
-| Algemene Zaken | ingesteld in 1947 | geen |
-| Binnenlandse Zaken en Koninkrijksrelaties | 1956 | Binnenlandse Zaken |
-| Buitenlandse Zaken | 1862, opname van de Rooms-Katholieke Eeredienst | Buitenlandse Zaken en die eredienst |
-| Defensie | samengevoegd in 1959 | Oorlog en Marine |
-| Economische Zaken en Klimaat | 2003, via Landbouw | Economische Zaken; Landbouw, Natuurbeheer en Visserij |
-| Financiën | geen | Financiën |
-| Infrastructuur en Waterstaat | 1956, via Volkshuisvesting | Verkeer en Waterstaat; Wederopbouw en Volkshuisvesting |
-| Justitie en Veiligheid | 1862, opname van de Hervormde en andere Eerediensten | Justitie en die erediensten |
-| Landbouw, Visserij, Voedselzekerheid en Natuur | 2003 | Economische Zaken; Landbouw, Natuurbeheer en Visserij |
-| Onderwijs, Cultuur en Wetenschap | ingesteld in 1918, afgesplitst van Binnenlandse Zaken | Binnenlandse Zaken |
-| Sociale Zaken en Werkgelegenheid | geen | Sociale Zaken en Werkgelegenheid |
-| Volksgezondheid, Welzijn en Sport | geen | Volksgezondheid, Welzijn en Sport |
-
-`herkomst_openEinden` bewijst de laatste kolom. De besluiten van 1877 tot 1982 over Arbeid, Landbouw, Waterstaat en Sociale Zaken staan er ook in,
-maar sluiten nog niet aan op nu. Wat er per ministerie nog moet gebeuren, staat in [NOG_UIT_TE_ZOEKEN.md](NOG_UIT_TE_ZOEKEN.md).
+De tabel met wat bewezen is en waar het spoor doodloopt, staat in [NOG_UIT_TE_ZOEKEN.md](NOG_UIT_TE_ZOEKEN.md). `herkomst_openEinden` bewijst waar elk spoor stopt.
 
 ## Bronnen
 
@@ -46,6 +30,10 @@ maar sluiten nog niet aan op nu. Wat er per ministerie nog moet gebeuren, staat 
 ## Gekozen lezingen
 
 - Een ministerie is een naam. Of twee namen hetzelfde ministerie zijn, volgt uit de besluiten.
+- Verdwijnt een naam en komt zij later terug, dan stopt het spoor daar. Zo is het Economische Zaken van 2010 niet zonder meer dat van 1937.
+- Tussen 1922 en 1945 is van veel besluiten alleen de titel gelezen. Noemt de titel de nieuwe naam niet, dan komt die uit een later stuk in de Staatscourant. Dat is
+  onze gevolgtrekking; de README van dat besluit zegt waar de naam vandaan komt.
+- Berichten in de Staatscourant zonder besluitnummer, zoals die van 1818 en 1824, tellen mee met een eigen label (`Grondslag.bericht`).
 - Noemt een besluit geen ingangsdatum, dan telt de dag van ondertekening. Zie de [bevindingen](BEVINDINGEN.md).
 - Terugwerkende kracht telt mee: de stand op een dag is die van nu gezien, niet wat men toen wist.
 - Een taak die een andere minister dan het hoofd van een ministerie kreeg, staat bij het ministerie dat het besluit noemt. Noemt het er geen, dan staat zij

@@ -1,5 +1,7 @@
 # Onderzoek: Volksgezondheid, Welzijn en Sport
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. Gezocht: het besluit van 22 augustus 1994, en de besluiten die volksgezondheid tussen 1918 en 1951 verplaatsten.
 
 ## 1. 22 augustus 1994

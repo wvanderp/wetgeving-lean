@@ -14,7 +14,8 @@ open Wetgeving Wetgeving.Ministeries
 /-- Het opschrift van Stb. 1935, 517: "tot instelling van een Departement van Algemeen Bestuur, dat den naam zal dragen van Ministerie van Landbouw en Visscherij en tot wijziging van den naam van het Ministerie van Economische Zaken". -/
 @[artikel "enig"]
 def enig_instelling : List Verandering :=
-  [.instelling .landbouwVisserij]
+  [.instelling .landbouwVisserij,
+   .naamswijziging .economischeZaken .handelNijverheidScheepvaart]
 
 /-- Het besluit als geheel, met zijn grondslag en datums. -/
 def besluit : Organisatiebesluit where

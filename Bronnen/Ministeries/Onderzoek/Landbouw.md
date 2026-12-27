@@ -1,5 +1,7 @@
 # Onderzoek: Landbouw, Visserij, Voedselzekerheid en Natuur
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. Het besluit van 1989 is niet gevonden; de keten van nu loopt daar nog dood.
 
 ## Gevonden en in Lean gezet

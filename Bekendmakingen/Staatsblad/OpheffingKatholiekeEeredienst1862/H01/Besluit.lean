@@ -14,7 +14,8 @@ open Wetgeving Wetgeving.Ministeries
 /-- Het besluit: "opgeheven en het beheer over die zaken aan Onzen Minister van Buitenlandsche Zaken opgedragen". -/
 @[artikel "enig"]
 def enig_opheffing : List Verandering :=
-  [.alles [.roomsKatholiekeEeredienst] .buitenlandseZaken,
+  [.taken [.eredienstRoomsKatholiek] [.roomsKatholiekeEeredienst] (.bij .buitenlandseZaken),
+   .alles [.roomsKatholiekeEeredienst] .buitenlandseZaken,
    .opheffing .roomsKatholiekeEeredienst]
 
 /-- Het besluit als geheel, met zijn grondslag en datums. -/

@@ -14,3 +14,6 @@ Niet uitgewerkt: de wet van 21 april 1932 (Stb. 175), waarvan alleen het ontwerp
 
 [`H01/Besluit.lean`](H01/Besluit.lean) bevat de veranderingen. De stamboom die daaruit volgt, staat in
 [Bronnen/Ministeries](../../../Bronnen/Ministeries/README.md).
+
+De titel noemt de nieuwe namen niet. In de [titel van het besluit van 1933](https://resolver.kb.nl/resolve?urn=MMKB08:000181329:mpeg21:a0002) heet het ene ministerie Economische Zaken en
+Arbeid. Dat dit de naam is die in 1931 ontstond, is onze gevolgtrekking, net als dat het andere weer Binnenlandse Zaken ging heten.

@@ -19,6 +19,9 @@ import Bekendmakingen.Staatsblad.HerindelingTolkencentra1996.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingAlgemeneZaken1947.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingCultuurRecreatie1965.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingDefensie1912.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingDefensie1920.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingHervormdeEerediensten1868.H01.Besluit
+import Bekendmakingen.Staatsblad.InstellingKatholiekeEeredienst1868.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingLandbouw1905.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingMaatschappelijkWerk1952.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingOnderwijsEnArbeid1918.H01.Besluit
@@ -26,9 +29,12 @@ import Bekendmakingen.Staatsblad.InstellingVolksgezondheid1971.H01.Besluit
 import Bekendmakingen.Staatsblad.InstellingWaterstaat1877.H01.Besluit
 import Bekendmakingen.Staatsblad.IntrekkingDefensie1914.H01.Besluit
 import Bekendmakingen.Staatsblad.NaamswijzigingBinnenlandseZaken1956.H01.Besluit
+import Bekendmakingen.Staatsblad.NaamswijzigingKolonien1945.H01.Besluit
 import Bekendmakingen.Staatsblad.NaamswijzigingOverzeeseRijksdelen1952.H01.Besluit
 import Bekendmakingen.Staatsblad.NaamswijzigingSocialeZaken1951.H01.Besluit
 import Bekendmakingen.Staatsblad.NaamswijzigingWaterstaat1906.H01.Besluit
+import Bekendmakingen.Staatsblad.OmschrijvingBedrijfsorganisatie1952.H01.Besluit
+import Bekendmakingen.Staatsblad.OpheffingAlgemeneZaken1945.H01.Besluit
 import Bekendmakingen.Staatsblad.OpheffingHervormdeEerediensten1862.H01.Besluit
 import Bekendmakingen.Staatsblad.OpheffingKatholiekeEeredienst1862.H01.Besluit
 import Bekendmakingen.Staatsblad.OpheffingZakenOverzee1959.H01.Besluit
@@ -39,14 +45,17 @@ import Bekendmakingen.Staatsblad.OvergangBegrotingKoning1971.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangBijzondereUitkeringen1983.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangBuskruit1955.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangCivieleVerdediging1971.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangEerediensten1870.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangEmigratie1996.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangExplosieven1999.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangGeneeskundigeDienst1952.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangHervormdeEerediensten1866.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangHulpprogramma1952.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangIndonesischePensioenen1966.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangInlichtingendienst1970.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangInlichtingendienst1972.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangKadaster1973.H01.Besluit
+import Bekendmakingen.Staatsblad.OvergangKatholiekeEeredienst1866.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangKernfysischeDienst2000.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangKoninklijkeBibliotheek1967.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangLoodswezen1979.H01.Besluit
@@ -64,7 +73,14 @@ import Bekendmakingen.Staatsblad.OvergangWoonschepen1970.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangWoonwagens1980.H01.Besluit
 import Bekendmakingen.Staatsblad.OvergangWoonwagenwet1985.H01.Besluit
 import Bekendmakingen.Staatsblad.SamenvoegingDefensie1959.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingAlgemeneZaken1937.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingEconomischeZaken1937.H01.Besluit
 import Bekendmakingen.Staatsblad.VermeldingOnderwijsCultuur1994.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingOpenbareWerken1945.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingPosterijen1948.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingSocialeZaken1933.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingVerkeerWaterstaat1947.H01.Besluit
+import Bekendmakingen.Staatsblad.VermeldingWaterstaat1945.H01.Besluit
 import Bekendmakingen.Staatscourant.HerindelingAdministratieveLasten2010.H01.Besluit
 import Bekendmakingen.Staatscourant.HerindelingArchitectentitel2018.H01.Besluit
 import Bekendmakingen.Staatscourant.HerindelingBedrijfsorganisatie2013.H01.Besluit
@@ -106,6 +122,8 @@ import Bekendmakingen.Staatscourant.InstellingEconomieLandbouw2010.H01.Besluit
 import Bekendmakingen.Staatscourant.InstellingInfrastructuurMilieu2010.H01.Besluit
 import Bekendmakingen.Staatscourant.InstellingKlimaat2024.H01.Besluit
 import Bekendmakingen.Staatscourant.InstellingLandbouw2017.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingMarine1841.H01.Besluit
+import Bekendmakingen.Staatscourant.InstellingOnderwijsNijverheidKolonien1818.H01.Besluit
 import Bekendmakingen.Staatscourant.InstellingVolkshuisvesting2024.H01.Besluit
 import Bekendmakingen.Staatscourant.NaamswijzigingBinnenlandseZaken1998.H01.Besluit
 import Bekendmakingen.Staatscourant.NaamswijzigingEconomie2012.H01.Besluit
@@ -119,6 +137,15 @@ import Bekendmakingen.Staatscourant.NaamswijzigingLandbouw2003.H01.Besluit
 import Bekendmakingen.Staatscourant.NaamswijzigingLandbouw2024.H01.Besluit
 import Bekendmakingen.Staatscourant.NaamswijzigingOnderwijs2003.H01.Besluit
 import Bekendmakingen.Staatscourant.OpheffingDrieMinisteries2026.H01.Besluit
+import Bekendmakingen.Staatscourant.OvergangOnderwijsBinnenlandseZaken1824.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingEconomieArbeid1931.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingLandbouw1935.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingLandbouw1940.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingLandbouwNijverheid1922.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingMarineKolonien1840.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingOorlog1941.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingUniezaken1950.H01.Besluit
+import Bekendmakingen.Staatscourant.VermeldingVolksgezondheid1994.H01.Besluit
 import Bekendmakingen.Staatscourant.WijzigingHerindelingKlimaat2018.H01.Besluit
 
 /-!
@@ -135,18 +162,44 @@ open Wetgeving Wetgeving.Ministeries Bekendmakingen
 /-- Alle gelezen besluiten, het oudste eerst. Bij dezelfde dag gaan naamswijzigingen voor, omdat de andere besluiten van die dag de nieuwe naam
 al gebruiken. -/
 def besluiten : List Organisatiebesluit :=
-  [OpheffingHervormdeEerediensten1862.besluit,
+  [InstellingOnderwijsNijverheidKolonien1818.besluit,
+   OvergangOnderwijsBinnenlandseZaken1824.besluit,
+   VermeldingMarineKolonien1840.besluit,
+   InstellingMarine1841.besluit,
+   OpheffingHervormdeEerediensten1862.besluit,
    OpheffingKatholiekeEeredienst1862.besluit,
+   OvergangHervormdeEerediensten1866.besluit,
+   OvergangKatholiekeEeredienst1866.besluit,
+   InstellingHervormdeEerediensten1868.besluit,
+   InstellingKatholiekeEeredienst1868.besluit,
+   OvergangEerediensten1870.besluit,
    InstellingWaterstaat1877.besluit,
    InstellingLandbouw1905.besluit,
    NaamswijzigingWaterstaat1906.besluit,
    InstellingDefensie1912.besluit,
    IntrekkingDefensie1914.besluit,
    InstellingOnderwijsEnArbeid1918.besluit,
+   VermeldingLandbouwNijverheid1922.besluit,
+   InstellingDefensie1920.besluit,
+   VermeldingEconomieArbeid1931.besluit,
+   VermeldingSocialeZaken1933.besluit,
+   VermeldingLandbouw1935.besluit,
+   VermeldingAlgemeneZaken1937.besluit,
+   VermeldingEconomischeZaken1937.besluit,
+   VermeldingLandbouw1940.besluit,
+   VermeldingOorlog1941.besluit,
+   NaamswijzigingKolonien1945.besluit,
+   OpheffingAlgemeneZaken1945.besluit,
+   VermeldingWaterstaat1945.besluit,
+   VermeldingOpenbareWerken1945.besluit,
+   VermeldingVerkeerWaterstaat1947.besluit,
    InstellingAlgemeneZaken1947.besluit,
+   VermeldingPosterijen1948.besluit,
+   VermeldingUniezaken1950.besluit,
    NaamswijzigingSocialeZaken1951.besluit,
    OvergangSpoorwegpensioenen1952.besluit,
    InstellingMaatschappelijkWerk1952.besluit,
+   OmschrijvingBedrijfsorganisatie1952.besluit,
    OvergangHulpprogramma1952.besluit,
    OvergangGeneeskundigeDienst1952.besluit,
    NaamswijzigingOverzeeseRijksdelen1952.besluit,
@@ -187,6 +240,7 @@ def besluiten : List Organisatiebesluit :=
    HerindelingRecuperatie1988.besluit,
    HerindelingApparatuur1989.besluit,
    OvergangSpoorwegpensioenwet1993.besluit,
+   VermeldingVolksgezondheid1994.besluit,
    VermeldingOnderwijsCultuur1994.besluit,
    HerindelingAsielzoekers1994.besluit,
    HerindelingTolkencentra1996.besluit,

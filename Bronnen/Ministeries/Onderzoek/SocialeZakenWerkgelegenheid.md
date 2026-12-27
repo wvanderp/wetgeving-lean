@@ -1,5 +1,7 @@
 # Sociale Zaken en Werkgelegenheid: zoektocht naar 1981 en 1933
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. **Geen van de twee besluiten is in officiële tekst gevonden.** Er is daarom niets aan `Bekendmakingen/` of aan Lean veranderd.
 Wel is van 1981 nu het nummer bekend, en van 1933 de wet over de gevolgen.
 

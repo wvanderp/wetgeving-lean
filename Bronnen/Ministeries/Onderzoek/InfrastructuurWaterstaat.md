@@ -1,5 +1,7 @@
 # Onderzoek: Infrastructuur en Waterstaat, 1944–1956
 
+> Verslag van één zoektocht op 27 december 2026. Wat er daarna mee is gedaan, staat in [NOG_UIT_TE_ZOEKEN.md](../NOG_UIT_TE_ZOEKEN.md).
+
 Stand van 27 december 2026. Gezocht in Delpher (Staatscourant en kranten), de Kamerstukken 1814–1995, officielebekendmakingen.nl en het Basiswettenbestand.
 De tekst van Staatscourant, kranten en Kamerstukken is automatisch herkend.
 

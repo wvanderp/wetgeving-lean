@@ -14,7 +14,8 @@ open Wetgeving Wetgeving.Ministeries
 /-- Het besluit: "opgeheven, en het beheer over die zaken aan Onzen Minister van Justitie opgedragen". -/
 @[artikel "enig"]
 def enig_opheffing : List Verandering :=
-  [.alles [.hervormdeEerediensten] .justitie,
+  [.taken [.eredienstHervormd] [.hervormdeEerediensten] (.bij .justitie),
+   .alles [.hervormdeEerediensten] .justitie,
    .opheffing .hervormdeEerediensten]
 
 /-- Het besluit als geheel, met zijn grondslag en datums. -/
