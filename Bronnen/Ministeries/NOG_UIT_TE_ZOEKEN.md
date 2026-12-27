@@ -83,5 +83,4 @@ besluit moet zijn, maar waar geen gelezen stuk uit Staatsblad of Staatscourant z
 
 - Taken die de wetten zelf aan een minister geven, staan er nog niet in.
 - Zeven breuken en twee taken zonder drager, zie de [bevindingen](BEVINDINGEN.md).
-- Mogen stukken van de Staten-Generaal als zwakkere bron meetellen? Dan zijn 1922, 1937, 1945 en 1946 voor een deel in te vullen. Nu tellen alleen Staatsblad en Staatscourant.
 - Bijna alles van vóór 1951 en veel van 1951 tot 1994 is gelezen in automatisch herkende tekst.
