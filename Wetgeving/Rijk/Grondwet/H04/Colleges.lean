@@ -198,7 +198,9 @@ bevoegdheid en werkwijze). -/
 def inrichtingCollege (_ : College) : Opdracht := ⟨.regelen, true⟩
 
 vereist WetOpDeRaadVanState voor inrichtingCollege omdat "inrichting, samenstelling en bevoegdheid"
-vereist Comptabiliteitswet2016 voor inrichtingCollege omdat "inrichting, samenstelling en bevoegdheid"
+vereist Comptabiliteitswet2016 art "7.1" lid 1 voor inrichtingCollege omdat "samenstelling van de Algemene Rekenkamer"
+vereist Comptabiliteitswet2016 art "7.9" voor inrichtingCollege omdat "hoe de Algemene Rekenkamer besluit"
+vereist Comptabiliteitswet2016 art "7.18" voor inrichtingCollege omdat "bevoegdheden van de Algemene Rekenkamer bij onderzoek"
 vereist WetNationaleOmbudsman voor inrichtingCollege omdat "inrichting, samenstelling en bevoegdheid"
 vereist KaderwetAdviescolleges voor inrichtingCollege omdat "inrichting, samenstelling en bevoegdheid"
 

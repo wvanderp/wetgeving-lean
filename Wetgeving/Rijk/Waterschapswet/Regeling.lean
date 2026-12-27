@@ -34,6 +34,7 @@ import Wetgeving.Rijk.Waterschapswet.Samenhang.Bevoegdheden
 import Wetgeving.Rijk.Waterschapswet.Samenhang.Financien
 import Wetgeving.Rijk.Waterschapswet.Samenhang.Grondwet
 import Wetgeving.Rijk.Waterschapswet.Samenhang.Rechtsbescherming
+import Wetgeving.Rijk.Waterschapswet.Samenhang.Waterwet
 import Wetgeving.Rijk.Waterschapswet.Samenhang.WetOpenOverheid
 
 /-! # Waterschapswet -/

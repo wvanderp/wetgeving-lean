@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Comptabiliteitswet2016.H02.Begrotingsfonds
 
 /-! # Comptabiliteitswet 2016 -/
 

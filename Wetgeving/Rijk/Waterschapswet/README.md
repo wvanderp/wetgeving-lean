@@ -40,7 +40,7 @@ algemeen of het dagelijks bestuur. De regels staan hier zoals de Waterschapswet 
 | [`H17b/Zuiveringsheffing.lean`](H17b/Zuiveringsheffing.lean) | 122c–122l, 166 | zuiveringsheffing en het overgangsrecht van 2026 |
 | [`H18/Heffing.lean`](H18/Heffing.lean), [`H18/Invordering.lean`](H18/Invordering.lean) | 123–147 | heffen en innen |
 | [`H21/Vernietiging.lean`](H21/Vernietiging.lean), [`Overgang/Evaluatie.lean`](Overgang/Evaluatie.lean) | 156–163, 165 | toezicht, verslagen |
-| [`Samenhang/`](Samenhang) | | gemeente en provincie ([bestuur](Samenhang/Bestuur.lean), [bevoegdheden](Samenhang/Bevoegdheden.lean), [financiën](Samenhang/Financien.lean)), [Grondwet](Samenhang/Grondwet.lean), [Awb](Samenhang/Rechtsbescherming.lean), [Wet open overheid](Samenhang/WetOpenOverheid.lean) |
+| [`Samenhang/`](Samenhang) | | gemeente en provincie ([bestuur](Samenhang/Bestuur.lean), [bevoegdheden](Samenhang/Bevoegdheden.lean), [financiën](Samenhang/Financien.lean)), [Grondwet](Samenhang/Grondwet.lean), [Awb](Samenhang/Rechtsbescherming.lean), [Wet open overheid](Samenhang/WetOpenOverheid.lean), [Waterwet](Samenhang/Waterwet.lean) |
 
 Zonder regel: art. 180, dat alleen de citeertitel geeft.
 
@@ -51,14 +51,14 @@ Zonder regel: art. 180, dat alleen de citeertitel geeft.
   rangorde van schuldeisers.
 - [Wet gemeenschappelijke regelingen](../WetGemeenschappelijkeRegelingen/README.md): doet er een waterschap mee, dan rekent die wet met de begroting, de belastingen en de onschendbaarheid van hier.
 - De [Waterschapsverordening Hollandse Delta](../../Waterschap/HollandseDelta/WaterschapsverordeningHollandseDelta/README.md) steunt op art. 2.5 Omgevingswet; voor art. 56 van deze wet is dat medebewind.
-- Wat nog niet kan, staat als `vereist` bij de regel; `lake exe wetgeving nodig Waterschapswet` toont het. Het zijn vooral de [Waterwet](../Waterwet/README.md), de Wet waardering onroerende zaken, de Algemene wet inzake rijksbelastingen en de Invorderingswet 1990.
+- Wat nog niet kan, staat als `vereist` bij de regel; `lake exe wetgeving nodig Waterschapswet` toont het. Het zijn vooral de Wet waardering onroerende zaken, de Algemene wet inzake rijksbelastingen en de Invorderingswet 1990.
 
 ## De belastingen van 2026
 
 De Wet van 10 februari 2025 (Stb. 2025, 63) geldt sinds 1 januari 2026. Zij verdeelt de kosten van het waterbeheer met een formule, laat woningen en andere gebouwen een eigen tarief hebben en zet elk bedrijf eerst in klasse acht. Overgangsrecht is er alleen voor de
 zuiveringsheffing: wie in een andere klasse zat, houdt die hooguit tot 2036 (art. 166). Voor de watersysteemheffing is er geen.
 
-De **verontreinigingsheffing** staat niet in deze wet maar in hoofdstuk 7 van de Waterwet. Art. 113 en 128a verwijzen ernaar.
+De **verontreinigingsheffing** staat niet in deze wet maar in hoofdstuk 7 van de Waterwet. Art. 113 en 128a verwijzen ernaar. De [Waterwet](../Waterwet/README.md) rekent met art. 122g–122k en 166 van deze wet; [`Samenhang/Waterwet.lean`](Samenhang/Waterwet.lean) legt de verbanden de andere kant op.
 
 ## Komt eraan
 

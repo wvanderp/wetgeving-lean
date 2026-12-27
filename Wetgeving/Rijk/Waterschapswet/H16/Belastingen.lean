@@ -105,12 +105,6 @@ def art115_lid2_rechtIsBelasting (hoofdstuk : String) : Bool := ["XVI", "XVIII"]
 @[artikel "115" 1]
 def art115_afvalwaterVolgens : String × String := ("Waterwet", "3.4")
 
-/-- Wat in hoofdstuk 3 van de Waterwet nog geldt: alleen de bepalingen over de deltacommissaris. -/
-def waterwetHoofdstuk3 : List String := ["3.6a", "3.6b", "3.6c", "3.6d", "3.6e"]
-
-/-- **De retributie voor glastuinders verwijst naar een vervallen artikel.** Art. 3.4 Waterwet is op 1 januari 2024 opgegaan in art. 2.17 Omgevingswet. Elders in deze wet is die verwijzing wel vervangen (art. 1 en 122c). -/
-theorem art115_vervallenWaterwet : waterwetHoofdstuk3.contains art115_afvalwaterVolgens.2 = false ∧ Taak.zuivering.volgensOmgevingswet = some .zuivering := by decide
-
 /-- Eén post in een verordening met rechten (art. 115 lid 3). -/
 @[artikel "115" 3]
 structure Rechtenraming where
