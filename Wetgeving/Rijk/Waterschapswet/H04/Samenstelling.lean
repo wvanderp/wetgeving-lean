@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Kieswet.HE.Stembureaus
 import Wetgeving.Rijk.Kieswet.HP.Kandidaten
 import Wetgeving.Rijk.Kieswet.HV.Opvolging
@@ -158,6 +159,7 @@ def kieswetbureau (artikel : String) : Option (Kieswet.Bureau × Kieswet.Vertege
 
 /-- **Art. 28 lid 2 verwijst naar het verkeerde bureau.** Art. E 13 Kieswet gaat sinds 1 januari 2026 (Stb. 2025, 271) over het nationaal briefstembureau voor de Tweede Kamer, dat Den Haag benoemt. Bedoeld is art. E 18: het centraal stembureau van het
 waterschap. Beide hebben vijf leden, maar alleen dat van art. E 18 is van het waterschap. -/
+@[verkeerdeVerwijzing in "28" lid 2, staat Kieswet "E 13" lid 1 en Kieswet "E 13" lid 3, bedoeld Kieswet "E 18"]
 theorem art28_lid2_verkeerdBureau : kieswetbureau art28_lid2_kieswetartikel = some (.nationaalBrief, .tweedeKamer) ∧ kieswetbureau "E 18" = some (.centraal, .algemeenBestuur) ∧
     Kieswet.Bureau.centraal.aantallen .algemeenBestuur = some [5] ∧ Kieswet.art_E15_centraalStembureau .algemeenBestuur = .waterschap ∧ Voorbereidingstaak.bureau.orgaan = .dagelijksBestuur ∧
     [Voorbereidingstaak.geloofsbrieven, .nieuweStemopneming, .toelatingGeborgd].map (·.orgaan) = [.algemeenBestuur, .algemeenBestuur, .algemeenBestuur] ∧ (Gebiedswijziging.overgangGedeelte false).paragraaf4Geldt = false ∧

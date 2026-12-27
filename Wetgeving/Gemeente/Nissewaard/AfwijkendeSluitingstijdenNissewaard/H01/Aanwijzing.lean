@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Verwijzing
 import Basis.Looptijd
 
@@ -114,6 +115,7 @@ theorem nieuwjaarsbesluiten_doordeweeks :
 
 /-- **Bevinding.** Letterlijk voegt art. 1 lid 4 (2020) niets toe: in de Nieuwjaarsnacht gold al
 nergens een sluitingstijd, en in de Koningsnacht sluit ook het centrum om 03.00 uur. -/
+@[verkeerdeVerwijzing in "1" lid 4, staat "1" lid 2, bedoeld "1" lid 3]
 theorem art1_lid4_letterlijkZonderEffect (d : Datum) (m : Nat) :
     art1_gesloten2020 .letterlijk .centrumSpijkenisse d m = art1_gesloten2020 .letterlijk .elders d m :=
   rfl

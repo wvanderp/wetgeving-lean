@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetEconomischeDelicten.H01.Notatie
 
@@ -99,6 +100,7 @@ theorem kleineVertegenwoordiging_verschil :
 /-- **Art. 35c lid 5 wijst naar het verkeerde lid.** Het laat een deskundige zonder toestemming toe als hij wordt betaald "uit een bedrag als bedoeld in artikel
 22, derde lid", en geldt via art. 35d lid 3 ook onder de tien personen. Maar art. 22 lid 3 gaat over scholing; het bedrag staat in lid 4, en dat lid geldt onder de
 tien personen niet. -/
+@[verkeerdeVerwijzing in "35c" lid 5, staat "22" lid 3, bedoeld "22" lid 4]
 theorem budget_verkeerdLid : Orgaan.kleinePersoneelsvertegenwoordiging.geldt nr!"22" (some 3) = true ∧
     Orgaan.kleinePersoneelsvertegenwoordiging.geldt nr!"22" (some 4) = false ∧ Orgaan.personeelsvertegenwoordiging.geldt nr!"22" (some 4) = true := by decide
 

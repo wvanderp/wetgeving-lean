@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
 import Wetgeving.Rijk.Comptabiliteitswet2016.H01.Begrippen
 
@@ -155,6 +156,7 @@ def Toezichtstap.lidEnOnderzoek : Toezichtstap → Nat × Bool
 theorem lidEnOnderzoek_tabel (a n b : Bool) : [Toezichtstap.stukkenOpvragen, .nadereInlichtingen a, .administratieonderzoek, .volledigOnderzoek n b, .accountantsdossier, .bijUitbesteding].map (·.lidEnOnderzoek) = [(1, false), (2, false), (3, true), (4, true), (5, false), (0, true)] := rfl
 
 /-- **De bescherming van gemeenten noemt het verkeerde lid.** Lid 9 verbiedt "in afwijking van het tweede lid" een onderzoek, maar lid 2 gaat over inlichtingen; onderzoeken staan in lid 3 en 4. -/
+@[verkeerdeVerwijzing in "6.3" lid 9, staat "6.3" lid 2, bedoeld "6.3" lid 3 en "6.3" lid 4]
 theorem art6_3_lid9_verkeerdLid (s : Toezichtstap) (h : s.lidEnOnderzoek.2 = true) : s.lidEnOnderzoek.1 ≠ art6_3_lid9_afwijkingVan := by cases s <;> simp_all [Toezichtstap.lidEnOnderzoek, art6_3_lid9_afwijkingVan]
 
 /-! ## De accountant (art. 6.3 lid 5 en 6.5) en de EU-verklaring (art. 6.9) -/

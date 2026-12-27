@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Bekendmaking
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Commissies
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Financien
@@ -41,6 +42,10 @@ vereist WetAdministratieveRechtspraakBES art "7" lid 1 voor art126_leeswijzers o
 vereist WetOpenbareLichamenBES art "56" lid 5 voor art126_leeswijzers omdat "onder f: vergoedingen van eilandgedeputeerden"
 
 /-- **Vier van de vijf leeswijzers in art. 126 wijzen het verkeerde lid aan.** Art. 16 en 21 zijn vernummerd zonder dat dit artikel is aangepast. -/
+@[verkeerdeVerwijzing in "126" onder "d", staat "16" lid 5, bedoeld "16" lid 4,
+  verkeerdeVerwijzing in "126" onder "e", staat "16" lid 6, bedoeld "16" lid 5,
+  verkeerdeVerwijzing in "126" onder "g", staat "21" lid 5, bedoeld "21" lid 4,
+  verkeerdeVerwijzing in "126" onder "f", staat "21" lid 2, bedoeld onbekend]
 theorem art126_verkeerd : (art126_leeswijzers.filter fun l => l.werkelijkLid != some l.genoemdLid).map (·.onderdeel) = ['d', 'e', 'f', 'g'] := by decide
 
 /-! ## Verboden handelingen en vergaderen (art. 127 en 128) -/

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 import Wetgeving.Rijk.Gemeentewet.H05a.Geheimhouding
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Verantwoording
@@ -172,6 +173,8 @@ def buitenToepassingDigitaal : List Nat := [4, 5]
 
 /-- **De nieuwe tekst schakelt zichzelf uit.** Zij is geschreven met de oude nummers. Letterlijk vervalt bij een digitale vergadering juist de plicht om haar uit te zenden (het nieuwe lid 4), en blijft lid 6
 staan. Ook art. 25 lid 6 noemt vanaf 2027 de verkeerde leden: "derde, vierde en vijfde". -/
+@[verkeerdeVerwijzing in "22" lid 4, staat "22" lid 4 en "22" lid 5, bedoeld "22" lid 5 en "22" lid 6 vanaf "2027-01-01",
+  verkeerdeVerwijzing in "25" lid 6, staat "22" lid 3 en "22" lid 4 en "22" lid 5, bedoeld "22" lid 3 en "22" lid 5 en "22" lid 6 vanaf "2027-01-01"]
 theorem lid4_verkeerdeNummers : buitenToepassingDigitaal.contains Lid2027.digitaalTeVolgen.nummer = true ∧ buitenToepassingDigitaal.contains Lid2027.deurenDicht.nummer = true ∧
     buitenToepassingDigitaal.contains Lid2027.besluitBesloten.nummer = false ∧ [3, 4, 5].contains Lid2027.besluitBesloten.nummer = false ∧ [3, 4, 5].contains Lid2027.openbaar.nummer = true := by decide
 

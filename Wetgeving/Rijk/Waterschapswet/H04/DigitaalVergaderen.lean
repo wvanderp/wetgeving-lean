@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Looptijd
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 import Wetgeving.Rijk.Waterschapswet.H04.Vergadering
@@ -105,6 +106,7 @@ def art35_lid (op : Datum) (lid : Nat) : Option Art35_Inhoud :=
 
 /-- **Op 1 januari 2027 wijzen twee verwijzingen naar art. 35 naar het verkeerde lid.** Art. 55c lid 1 en de bijlage bij de Wet open overheid noemen lid 4 (en 5) voor geheimen uit een besloten vergadering. Dat klopt nu; na de vernummering staat de
 geheimhouding in lid 5 en het aparte verslag in lid 6, en die verwijzingen past Stb. 2026, 409 niet aan. -/
+@[verkeerdeVerwijzing in "55c" lid 1, staat "35" lid 4, bedoeld "35" lid 5 vanaf "2027-01-01"]
 theorem art35_vernummering : art35_lid peildatum 4 = some .geheimhouding ∧ art35_lid peildatum 5 = some .apartVerslag ∧ art35_lid ⟨2027, 1, 1⟩ 4 = some .besluitOverBeslotenheid ∧ art35_lid ⟨2027, 1, 1⟩ 5 = some .geheimhouding ∧
     art35_lid ⟨2027, 1, 1⟩ 6 = some .apartVerslag ∧ art35_lid peildatum 6 = none ∧ art35_lid ⟨2027, 1, 1⟩ 2 = some .digitaalTeVolgen := by decide +kernel
 

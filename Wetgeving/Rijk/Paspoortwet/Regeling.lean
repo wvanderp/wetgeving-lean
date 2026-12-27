@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Paspoortwet.Verwijzingen
 
 /-! # Paspoortwet -/
 

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H02.Beleid
 import Wetgeving.Rijk.Arbeidsomstandighedenwet.H03.Raadpleging2026
 import Wetgeving.Rijk.WetEconomischeDelicten.H01.Notatie
@@ -397,6 +398,7 @@ def Inzagestuk.plaats : Inzagestuk → WetEconomischeDelicten.Nummer × Option N
 def zonderLeden : List WetEconomischeDelicten.Nummer := [nr!"25", nr!"26", nr!"28b", nr!"32", nr!"37", nr!"38", nr!"43"]
 
 /-- **Art. 15a onder h noemt een lid dat niet bestaat**: "artikel 37, eerste lid". Art. 37 heeft geen leden. Bij de andere stukken klopt de verwijzing. -/
+@[verkeerdeVerwijzing in "15a" onder "h", staat "37" lid 1, bedoeld "37"]
 theorem art15a_lidBestaatNiet (s : Inzagestuk) : (zonderLeden.contains s.plaats.1 && s.plaats.2.isSome) = true ↔ s = .boetebeschikking := by cases s <;> decide
 
 /-! ## Elke eis telt

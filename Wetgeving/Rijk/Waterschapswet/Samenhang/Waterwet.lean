@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Waterschapswet.H18.Heffing
 import Wetgeving.Rijk.Waterwet.H01.Begrippen
 import Wetgeving.Rijk.Waterwet.H07.Dijkversterking
@@ -26,6 +27,7 @@ theorem art122k_verontreinigingsheffing (w : Waterinname) (b : Overgangsbedrijf)
 theorem art117_dijkbijdrage : BestedingWatersysteem.bijdrageHoogwaterbescherming.mag = true ∧ BestedingZuivering.ander.mag = false ∧ (Waterwet.Rijksstorting.mk 0 100000000).bijdrage ⟨1800000, 300000000000⟩ 18000000 3000000000000 = 8000000 := by decide +kernel
 
 /-- **De retributie voor glastuinders verwijst naar een vervallen artikel.** Art. 3.4 Waterwet is op 1 januari 2024 opgegaan in art. 2.17 Omgevingswet. Elders in deze wet is die verwijzing wel vervangen (art. 1 en 122c). -/
+@[verkeerdeVerwijzing in "115" lid 1 onder "d", staat Waterwet "3.4", bedoeld onbekend]
 theorem art115_vervallenWaterwet : art115_afvalwaterVolgens.1 = "Waterwet" ∧ Waterwet.geldendeArtikelen.contains art115_afvalwaterVolgens.2 = false ∧ Taak.zuivering.volgensOmgevingswet = some .zuivering := by decide
 
 end Wetgeving.Waterschapswet

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Mandaat
 import Wetgeving.Rijk.Bekendmakingswet.H01.Beschikbaarheid
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
@@ -335,6 +336,12 @@ theorem overdrachtRaadpleegbaar_waar (b : Bekendmakingswet.Beschikbaarstelling) 
     Hoofdstuk.europees.filter (fun h => (overdrachtRaadpleegbaar h b).isSome) = [.gemeenten] := ⟨rfl, rfl⟩
 
 /-- **In zes van de zeven hoofdstukken verwijst de wet voor de bekendmaking van een overdracht naar artikelen die niet meer bestaan.** Alleen art. 33a is in 2021 aangepast. -/
+@[verkeerdeVerwijzing in "46a" lid 3, staat "45c" en "45d", bedoeld Bekendmakingswet "19",
+  verkeerdeVerwijzing in "50ea" lid 3, staat "50db" en "50dc", bedoeld Bekendmakingswet "19",
+  verkeerdeVerwijzing in "57a" lid 3, staat "56b" en "56c", bedoeld Bekendmakingswet "19",
+  verkeerdeVerwijzing in "66a" lid 3, staat "65b" en "65c", bedoeld Bekendmakingswet "19",
+  verkeerdeVerwijzing in "79a" lid 3, staat "78b" en "78c", bedoeld Bekendmakingswet "19",
+  verkeerdeVerwijzing in "89a" lid 3, staat "88b" en "88c", bedoeld Bekendmakingswet "19"]
 theorem overdrachtBekend_kapot : Hoofdstuk.europees.filter (fun h => h.overdrachtBekend == some .bekendmakingswet19) = [.gemeenten] ∧
     (Hoofdstuk.europees.filterMap (·.overdrachtBekend)).length = 7 := by decide
 

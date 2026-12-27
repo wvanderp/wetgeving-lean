@@ -5,6 +5,7 @@ import Wetgeving.Rijk.Telecommunicatiewet.H07a.Toegankelijkheid
 import Wetgeving.Rijk.Telecommunicatiewet.H13.Medewerking
 import Wetgeving.Rijk.Telecommunicatiewet.Samenhang.EIDAS
 import Wetgeving.Rijk.Telecommunicatiewet.Samenhang.Strafvordering
+import Wetgeving.Rijk.Telecommunicatiewet.Verwijzingen
 
 /-! # Telecommunicatiewet -/
 

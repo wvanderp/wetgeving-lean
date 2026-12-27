@@ -25,6 +25,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Comptabiliteitswe
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Delegatie
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Eom
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ondernemingsraden
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Verwijzingen
 
 /-! # Wet op de rechterlijke organisatie -/
 

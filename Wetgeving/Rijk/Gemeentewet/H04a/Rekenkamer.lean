@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H02.Vergadering
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H01.Vormen
 
@@ -230,6 +231,7 @@ def Rekenkamerdeelnemers.genoemdHoofdstuk (d : Rekenkamerdeelnemers) : WetGemeen
 
 /-- **Voor een rekenkamer samen met een waterschap noemt de wet het verkeerde hoofdstuk.** Art. 81l verwijst naar art. 51 en 52, over gemeenten en
 provincies; regelingen met waterschappen staan in art. 61 en 73. -/
+@[verkeerdeVerwijzing in "81l", staat WetGemeenschappelijkeRegelingen "51" en WetGemeenschappelijkeRegelingen "52", bedoeld WetGemeenschappelijkeRegelingen "61" en WetGemeenschappelijkeRegelingen "73"]
 theorem art81l_waterschap (g p : Nat) (w : Nat) (hw : 0 < w) :
     (Rekenkamerdeelnemers.mk g p w).alsRegeling.hoofdstuk ≠ some (Rekenkamerdeelnemers.mk g p w).genoemdHoofdstuk ∧
       (Rekenkamerdeelnemers.mk 1 0 0).alsRegeling.hoofdstuk = some (Rekenkamerdeelnemers.mk 1 0 0).genoemdHoofdstuk ∧

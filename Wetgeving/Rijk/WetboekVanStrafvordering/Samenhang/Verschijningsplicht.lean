@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Samenhang
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek2.Dagvaarding
 
@@ -23,6 +24,7 @@ theorem art258a_nietDubbel :
     (art258a_bepalingen.map (·.plaats.artikel)).eraseDups.length = 8 := by decide +kernel
 
 /-- **Art. 258a noemt "181, eerste en tweede lid", maar art. 181 Sr heeft geen leden.** Het heeft onderdelen 1°, 2° en 3°. -/
+@[verkeerdeVerwijzing in "258a" lid 1, staat WetboekVanStrafrecht "181" lid 1 en WetboekVanStrafrecht "181" lid 2, bedoeld WetboekVanStrafrecht "181"]
 theorem art258a_verkeerdLid : (boek2_bepalingen.filter fun b => b.plaats.artikel == sr!"181").map (fun b => (b.plaats.lid, b.plaats.onderdeel)) =
     [(0, 1), (0, 2), (0, 3)] := by decide +kernel
 

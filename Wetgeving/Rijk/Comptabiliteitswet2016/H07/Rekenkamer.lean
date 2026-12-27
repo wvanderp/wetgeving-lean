@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Kalender
 import Wetgeving.Rijk.Comptabiliteitswet2016.H01.Begrippen
 
@@ -145,6 +146,7 @@ def art7_5_voordracht : List (String × Nat) := [("46i", 4), ("46l", 2)]
 def wrraVoordracht : List (String × Nat) := [("46i", 5), ("46l", 2)]
 
 /-- **De verwijzing voor ontslag wegens ziekte is verouderd.** Art. 46i lid 4 verlengt nu de termijn van twee jaar; de voordracht staat in lid 5. Bij art. 46l klopt het nog. -/
+@[verkeerdeVerwijzing in "7.5" lid 2 onder "e", staat WetRechtspositieRechterlijkeAmbtenaren "46i" lid 4, bedoeld WetRechtspositieRechterlijkeAmbtenaren "46i" lid 5]
 theorem art7_5_verouderdeVerwijzing : art7_5_voordracht.filter (!wrraVoordracht.contains ·) = [("46i", 4)] ∧ wrraVoordracht.contains ("46i", 5) = true := by decide +kernel
 
 vereist WetRechtspositieRechterlijkeAmbtenaren art "46i" voor art7_5_voordracht omdat "ontslag wegens ziekte op eigen verzoek"

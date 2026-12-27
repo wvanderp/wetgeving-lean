@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek1.Deelneming
 import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.OpenbareOrde
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek1.Uitdrukkingen
@@ -414,6 +415,7 @@ def Opgeroepene.toepasselijk (g : Opgeroepene) : Option Strafbepaling :=
 
 /-- **"Het vorige lid" wijst naar het verkeerde lid.** Letterlijk is een zwijgende procespartij strafbaar, en geldt de
 uitzondering alleen voor de kroongetuige, die geen partij in een burgerlijke zaak is. -/
+@[verkeerdeVerwijzing in "192" lid 3, staat "192" lid 2, bedoeld "192" lid 1]
 theorem art192_lid3_verkeerdeVerwijzing :
     ({ strafzaak := false, partijInBurgerlijkeZaak := true } : Opgeroepene).letterlijk = some art192_lid1_onder2 ∧
     ({ strafzaak := false, partijInBurgerlijkeZaak := true } : Opgeroepene).toepasselijk = none := by decide

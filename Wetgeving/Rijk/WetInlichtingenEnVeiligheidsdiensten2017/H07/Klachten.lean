@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.H07.Commissies
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H09.Klachtbehandeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H09.Ombudsman
@@ -70,6 +71,7 @@ def art121_h_kloppend (verwijstNaarLid : Nat) (klagerVoldeedAanLid3 plicht : Boo
 /-- **Art. 121 onder h draait in een kring.** Met de verwijzing die er staat, kloppen beide antwoorden; de tekst beslist dus
 niets. Met een verwijzing naar lid 3 is er steeds precies één antwoord. Art. 9:23 onder h Awb verwijst op dezelfde plaats wel
 naar die eis (art. 9:20 lid 1). -/
+@[verkeerdeVerwijzing in "121" onder "h", staat "114" lid 2, bedoeld "114" lid 3]
 theorem art121_h_kring (v p : Bool) : art121_h_kloppend 2 v p = true ∧ (art121_h_kloppend 3 v p = true ↔ p = v) := by
   cases v <;> cases p <;> decide
 

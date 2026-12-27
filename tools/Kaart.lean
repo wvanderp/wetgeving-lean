@@ -1,4 +1,4 @@
-import Kaart.Vermeldingen
+import Kaart.Verwijzingen
 
 /-!
 # `lake exe wetgeving`
@@ -20,6 +20,7 @@ Vragen aan de kaart (bouw eerst: lake build)
   kwaliteit                           hoeveel regels los staan en welke koppelingen ontbreken, per regeling
   verbeter [regeling]                 wat je nu kunt koppelen of met een stelling kunt vastleggen
   vermeldingen [regeling]             regels die een andere regeling noemen zonder koppeling of `vereist`
+  verwijzingen [regeling]             verwijzingen in de wettekst die niet kloppen, en wat is bedoeld
   zonder-label [regeling]             definities die een artikel noemen, maar geen `@[artikel]` hebben
   ministeries --tekening              de stamboom van de ministeries, als Mermaid in Markdown
   ministeries --json                  ministeries, taken en besluiten als JSON
@@ -224,7 +225,7 @@ def controleer (k : Kaart) : IO (Array String) := do
       else "een hogere regeling mag niet op een gemeentelijke steunen"
     f := f.push s!"{a}: importeert {b}, maar {regel}"
   for (c, a) in k.axiomas do f := f.push s!"{c}: steunt op {a}; geen `sorry`, `axiom` of `native_decide`"
-  f := f ++ (← k.dodeNamen) ++ (← controleerStand k)
+  f := f ++ k.controleerVerwijzingen ++ (← k.dodeNamen) ++ (← controleerStand k)
   return f
 
 def nieuw (pad naam : String) (id : Option String) : IO Unit := do
@@ -309,6 +310,13 @@ unsafe def voerUit : List String → IO UInt32
     let k ← laad (← alleMappen)
     let _ ← k.zoek s
     vermeldingen k (some s)
+    return 0
+  | ["verwijzingen"] => do verwijzingen (← laad (← alleMappen)) none false; return 0
+  | ["verwijzingen", "--kort"] => do verwijzingen (← laad (← alleMappen)) none true; return 0
+  | ["verwijzingen", s] => do
+    let k ← laad (← alleMappen)
+    let _ ← k.zoek s
+    verwijzingen k (some s) false
     return 0
   | ["zonder-label"] => do zonderLabel (← laad (← alleMappen)) none; return 0
   | ["zonder-label", s] => do

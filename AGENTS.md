@@ -14,6 +14,7 @@ Een artikel dat alleen is overgeschreven, is niet af. De waarde zit in de verban
    iets over. Een `example` telt niet mee: Lean bewaart het niet.
 2. **Staat de andere bepaling al in Lean, koppel haar dan.** Reken ermee, of bewijs in `Samenhang/` hoe de twee
    zich verhouden. Lukt het bewijs niet omdat de teksten botsen, dan is dat een bevinding.
+   Een verwijzing in de wettekst die niet klopt, krijgt `verkeerdeVerwijzing`; zie [CONTRIBUTING.md](CONTRIBUTING.md).
 3. **Een stelling bewijst wat haar naam en docstring zeggen.** Noemt zij een andere wet, dan staat het model van
    die wet in de uitspraak zelf, niet een overgetypte versie ervan.
 4. **Laat een regeling beter achter.** Herstel in elke regeling die je wijzigt ook een paar oude losse regels of

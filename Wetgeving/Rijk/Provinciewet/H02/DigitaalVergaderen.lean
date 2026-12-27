@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Basis.Looptijd
 import Wetgeving.Rijk.Provinciewet.H02.Vergadering
 
@@ -104,6 +105,7 @@ def art80_lid5_vanaf2027 : List String := ["19", "19b", "21", "22", "23"]
 
 /-- **Een statencommissie kan ook na 2027 niet digitaal vergaderen, als men het leest zoals het er staat.** Art. 80 lid 5 noemt art. 19b, dat niet bestaat, in plaats
 van art. 19a. Het Staatsblad heeft de fout alleen in de Provinciewet: art. 82 lid 5 Gemeentewet noemt wel art. 19a. -/
+@[verkeerdeVerwijzing in "80" lid 5, staat "19b", bedoeld "19a" vanaf "2027-01-01"]
 theorem art80_lid5_19b : "19a" ∉ art80_lid5_vanaf2027 ∧ "19b" ∈ art80_lid5_vanaf2027 := by decide
 
 end Wetgeving.Provinciewet

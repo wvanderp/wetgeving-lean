@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 /-!
 # Hoofdstuk 3 — Opbouw van de artikelen en controle van kruisverwijzingen
 
@@ -183,6 +184,7 @@ def art3_verwijzingenKapot : List Verwijzing :=
 /-- **Controle**: van alle genummerde verwijzingen in hoofdstuk 3 is er precies één kapot:
 3:8a lid 1 verwijst naar artikel 3:9, tweede lid, onder **j** (het tiende onderdeel), maar
 3:9 lid 2 heeft maar negen onderdelen (a t/m i). -/
+@[verkeerdeVerwijzing in "3:8a" lid 1, staat "3:9" lid 2 onder "j", bedoeld onbekend]
 theorem art3_verwijzingen_kapot :
     art3_verwijzingenKapot =
       [⟨p3 8 1 (lid := some 1), p3 9 (lid := some 2) (ond := some 10)⟩] := by

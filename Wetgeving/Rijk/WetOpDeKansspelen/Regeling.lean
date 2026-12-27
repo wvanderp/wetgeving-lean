@@ -9,6 +9,7 @@ import Wetgeving.Rijk.WetOpDeKansspelen.Titel2.Staatsloterij
 import Wetgeving.Rijk.WetOpDeKansspelen.Titel5a.Speelautomaten
 import Wetgeving.Rijk.WetOpDeKansspelen.Titel6.Sancties
 import Wetgeving.Rijk.WetOpDeKansspelen.Titel7.Speelschuld
+import Wetgeving.Rijk.WetOpDeKansspelen.Verwijzingen
 
 /-! # Wet op de kansspelen -/
 

@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H03.Wethouders
 import Wetgeving.Rijk.Waterschapswet.H04.Vergadering
 
@@ -142,6 +143,7 @@ def opgaveVerwijstNaar : Nat := 6
 def verrekeningInLid (voorzitter : Bool) : Nat := if voorzitter then 6 else 5
 
 /-- **De plicht om inkomsten op te geven raakt in art. 44 letterlijk de verkeerde groep.** Lid 7 wijst naar lid 6, over wie in deeltijd werkt en niets hoeft te verrekenen; bedoeld is lid 5. In art. 48, voor de voorzitter, klopt hetzelfde nummer. -/
+@[verkeerdeVerwijzing in "44" lid 7, staat "44" lid 6, bedoeld "44" lid 5]
 theorem art44_lid7_verwijzing : opgaveVerwijstNaar ≠ verrekeningInLid false ∧ opgaveVerwijstNaar = verrekeningInLid true ∧ bestemming true .andereNevenfunctie = .behouden ∧ bestemming false .andereNevenfunctie = .verrekend := by decide
 
 /-- Art. 44 lid 1 en 7, 48 lid 7 en 49 lid 1: wat bij AMvB wordt geregeld. Alleen over bijzondere kosten hoeft het niet. -/
@@ -237,6 +239,7 @@ def aantalLeden : String → Nat
 def art173_geldt (zatInHetAmbt zonderOnderbreking zelfdeWaterschap : Bool) : Bool := zatInHetAmbt && zonderOnderbreking && zelfdeWaterschap
 
 /-- **Art. 173 noemt leden van art. 44a die niet meer bestaan.** De regels over nevenfuncties stonden vroeger in art. 44a; sinds 2020 staan zij in art. 44k, en art. 44a gaat nu over beslag en heeft twee leden. -/
+@[verkeerdeVerwijzing in "173", staat "44a" lid 4 en "44a" lid 5, bedoeld "44k"]
 theorem art173_ledenBestaanNiet (a b c : Bool) : (art173_uitgezonderd.filter fun (x, l) => l.any (aantalLeden x < ·)) = [("44a", [4, 5])] ∧ [4, 5].all (· ≤ aantalLeden "44k") = true ∧ art173_geldt a b c = (a && b && c) := ⟨by decide, by decide, rfl⟩
 
 end Wetgeving.Waterschapswet

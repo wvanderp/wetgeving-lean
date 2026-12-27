@@ -33,6 +33,7 @@ vinden, dan staat dat erbij. "De beheerder" is de eigenaar van deze repo; "agent
 | 0021 | [Wetten over dezelfde persoon rekenen met dezelfde persoon](0021-een-persoon-door-meer-wetten.md) | geldt |
 | 0022 | [Elk nieuw scenario krijgt een eigen bestand](0022-scenarios-in-eigen-bestand.md) | geldt |
 | 0023 | [Het project volgt het recht dat nu geldt](0023-het-recht-dat-nu-geldt.md) | geldt |
+| 0024 | [Een verkeerde verwijzing staat in Lean](0024-verkeerde-verwijzingen-in-lean.md) | geldt |
 | 0024 | [De geschiedenis van de ministeries volgt uit de besluiten](0024-geschiedenis-van-ministeries.md) | geldt |
 
 ## Wanneer schrijf je een nieuwe?
@@ -45,7 +46,7 @@ die regeling.
 
 ## Hoe?
 
-- Neem het volgende nummer: `docs/adr/0024-korte-naam.md`. Eén keuze per bestand, liefst minder dan een pagina.
+- Neem het volgende nummer: `docs/adr/0025-korte-naam.md`. Eén keuze per bestand, liefst minder dan een pagina.
 - Gebruik dezelfde kopjes als de andere: status, datum, wie, context, besluit, gevolgen en afgewezen alternatieven. Zijn er geen
   alternatieven genoemd, laat dat kopje dan weg.
 - Zeg of de beheerder of een agent koos. Verzin geen reden; schrijf op dat zij ontbreekt.

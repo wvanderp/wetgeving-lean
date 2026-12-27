@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Goedkeuring
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Vernietiging
@@ -177,6 +178,7 @@ def art106_uitsluitingInWet : Awb.Beroepsuitsluiting := .weigeringElektronisch
 def art106_uitsluitingBedoeld : Awb.Beroepsuitsluiting := .schorsingOfVernietiging
 
 /-- **De verwijzing is verouderd, maar de uitkomst blijft gelijk**: ook zonder art. 106 sluit de Awb zelf beroep tegen een vernietigingsbesluit uit. -/
+@[verkeerdeVerwijzing in "106" lid 2, staat AlgemeneWetBestuursrecht "8:4" onder "a", bedoeld AlgemeneWetBestuursrecht "8:4" lid 1 onder "d"]
 theorem art106_verwijzing : art106_uitsluitingInWet ≠ art106_uitsluitingBedoeld ∧ art106_uitsluitingBedoeld.geenBeroep = true := by decide
 
 /-- Art. 93 lid 6: "artikel 8:2, onderdelen a en b" Awb, over een aanwijzing van de minister aan de Raad. Zo'n uitsluiting voor algemeen verbindende voorschriften en

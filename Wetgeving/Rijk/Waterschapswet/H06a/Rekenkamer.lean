@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.H04a.Rekenkamer
 import Wetgeving.Rijk.Waterschapswet.H04.Vereisten
 
@@ -92,6 +93,7 @@ def art51ai_verwijstNaar : String := "73"
 def vervallenBekendmaking : List String := ["73", "73a", "73b", "74", "75", "76"]
 
 /-- **De rekenkamer moet haar reglement bekendmaken volgens een artikel dat niet meer bestond toen de plicht werd ingevoerd.** Art. 73 verviel op 1 juli 2021, art. 51ai geldt sinds 1 januari 2024. Het reglement hoeft het algemeen bestuur niet goed te keuren. -/
+@[verkeerdeVerwijzing in "51ai" lid 2, staat "73" lid 2, bedoeld onbekend]
 theorem art51ai_vervallenArtikel : vervallenBekendmaking.contains art51ai_verwijstNaar = true ∧ vervallenBekendmaking.length = 6 := by decide
 
 /-- Art. 51ai lid 2: het reglement gaat "ter kennisneming" naar het algemeen bestuur; instemming is niet nodig. -/
@@ -148,6 +150,7 @@ def Rekenkamerdeelnemers.mogelijk (d : Rekenkamerdeelnemers) : Bool := d.alsRege
 def Rekenkamerdeelnemers.genoemdHoofdstuk (d : Rekenkamerdeelnemers) : WetGemeenschappelijkeRegelingen.Hoofdstuk := if d.gemeenten == 0 && d.provincies == 0 then .waterschappen else .gemeentenProvincies
 
 /-- **Voor een rekenkamer met een gemeente of provincie noemt art. 51al het verkeerde hoofdstuk**, zoals ook de Gemeentewet en de Provinciewet doen: art. 51 en 52 gaan over gemeenten en provincies zonder waterschap. Met alleen waterschappen klopt het. -/
+@[verkeerdeVerwijzing in "51al", staat WetGemeenschappelijkeRegelingen "51" en WetGemeenschappelijkeRegelingen "52", bedoeld WetGemeenschappelijkeRegelingen "61" en WetGemeenschappelijkeRegelingen "73" en WetGemeenschappelijkeRegelingen "83"]
 theorem art51al_verkeerdHoofdstuk (w p g : Nat) (h : 0 < p + g) : (Rekenkamerdeelnemers.mk w p g).alsRegeling.hoofdstuk ≠ some (Rekenkamerdeelnemers.mk w p g).genoemdHoofdstuk ∧ (Rekenkamerdeelnemers.mk 1 0 0).alsRegeling.hoofdstuk = some (Rekenkamerdeelnemers.mk 1 0 0).genoemdHoofdstuk ∧
     (Rekenkamerdeelnemers.mk 0 0 0).mogelijk = false ∧ (Rekenkamerdeelnemers.mk 1 0 0).mogelijk = true ∧ (Rekenkamerdeelnemers.mk 0 1 0).mogelijk = true ∧ (Rekenkamerdeelnemers.mk 0 0 1).mogelijk = true := by
   refine ⟨?_, by decide, by decide, by decide, by decide, by decide⟩
@@ -162,6 +165,7 @@ def art51al_nietVanToepassing : List (String × List Nat) :=
 
 /-- **Een gemeenschappelijke rekenkamer van waterschappen moet een regeling hebben met inspraak en een evaluatie, die van gemeenten niet.** Art. 51al zondert art. 10 lid 5–8 en art. 11a niet uit, art. 81l Gemeentewet wel. Verder zijn de lijsten gelijk: ook
 hier staat art. 30, over gemeenten, en niet art. 50b, dat voor waterschappen geldt. -/
+@[verkeerdeVerwijzing in "51al", staat WetGemeenschappelijkeRegelingen "30", bedoeld WetGemeenschappelijkeRegelingen "50b"]
 theorem art51al_naastGemeentewet : art51al_nietVanToepassing.filter (!Gemeentewet.art81l_nietVanToepassing.contains ·) = [("10", [2, 3])] ∧ Gemeentewet.art81l_nietVanToepassing.filter (!art51al_nietVanToepassing.contains ·) = [("10", [2, 3, 5, 6, 7, 8]), ("11a", [])] ∧
     art51al_nietVanToepassing.any (·.1 == "30") = true ∧ art51al_nietVanToepassing.any (·.1 == "50b") = false := by decide
 

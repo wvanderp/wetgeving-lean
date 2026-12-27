@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.WetOpDeRechterlijkeIndeling.H01.Gerechten
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 
@@ -334,6 +335,9 @@ theorem lekenregime_iff (k : Kamer) : k.lekenregime.isSome = decide (0 < k.samen
 /-- **De tuchtregels gelden precies waar de verwijzing naar de nevenbetrekkingen misgaat.** Art. 48b, 66 en 67 noemen art. 44 en 44a "van
 deze wet"; art. 44 Wet RO gaat over belastingzaken en een art. 44a bestaat er niet. Bedoeld is de Wet rechtspositie rechterlijke ambtenaren,
 zoals art. 54, 55, 55a, 68 en 70 wel zeggen. Voor militaire leden en het kwekersrecht ontbreken in deze wet de tuchtregels. -/
+@[verkeerdeVerwijzing in "48b" lid 1, staat "44" en "44a", bedoeld WetRechtspositieRechterlijkeAmbtenaren "44" en WetRechtspositieRechterlijkeAmbtenaren "44a",
+  verkeerdeVerwijzing in "66" lid 2, staat "44" en "44a", bedoeld WetRechtspositieRechterlijkeAmbtenaren "44" en WetRechtspositieRechterlijkeAmbtenaren "44a",
+  verkeerdeVerwijzing in "67" lid 3, staat "44" en "44a", bedoeld WetRechtspositieRechterlijkeAmbtenaren "44" en WetRechtspositieRechterlijkeAmbtenaren "44a"]
 theorem lekenregime_verkeerdeWet (k : Kamer) (r : Lekenregime) (h : k.lekenregime = some r) :
     r.nevenbetrekkingenVanDezeWet = r.tucht := by
   have a : ∀ k ∈ Kamer.alle, k.lekenregime.all (fun r => r.nevenbetrekkingenVanDezeWet == r.tucht) = true := by decide

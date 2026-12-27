@@ -2,6 +2,7 @@ import Basis.Regeling
 import Wetgeving.Rijk.RegelingVoertuigen.H01.BijzondereBromfiets
 import Wetgeving.Rijk.RegelingVoertuigen.H01.Kampeerwagen
 import Wetgeving.Rijk.RegelingVoertuigen.H05.Striping
+import Wetgeving.Rijk.RegelingVoertuigen.Verwijzingen
 
 /-! # Regeling voertuigen -/
 

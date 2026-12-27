@@ -1,3 +1,4 @@
+import Basis.VerkeerdeVerwijzing
 import Wetgeving.Rijk.Gemeentewet.Overgang.Overgangsrecht
 import Wetgeving.Rijk.Provinciewet.H04.Commissaris
 
@@ -31,6 +32,7 @@ def art282_ledenArt65 : List Nat := [6, 7, 8]
 
 /-- **Art. 282 telt de leden van art. 65 één te ver, net als art. 65 zelf.** Voor de gedeputeerde begint het bij lid 5 van art. 43, voor de commissaris bij lid 6 van art. 65, terwijl lid 5 van beide artikelen hetzelfde regelt. Lid 8 van art. 65 gaat over beslag, niet
 over neveninkomsten. -/
+@[verkeerdeVerwijzing in "282", staat "65" lid 6 en "65" lid 7 en "65" lid 8, bedoeld "65" lid 5 en "65" lid 6 en "65" lid 7]
 theorem art282_nummers : 5 ∉ art282_ledenArt65 ∧ 8 ∈ art282_ledenArt65 ∧ art65_verwijzingen.any (fun v => v.2 == 7) = true := by decide
 
 /-- Elke voorwaarde telt: een onderbreking, een ander ambt of een andere provincie maakt een einde aan het voorrecht. Zonder voorrecht wordt verrekend. -/
