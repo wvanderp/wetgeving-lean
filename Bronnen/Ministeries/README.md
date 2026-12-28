@@ -21,6 +21,7 @@ De tabel met wat bewezen is en waar het spoor doodloopt, staat in [NOG_UIT_TE_ZO
 
 - Staatscourant en Staatsblad, voor zover digitaal op officielebekendmakingen.nl: gezocht op titel en deels op tekst. Een besluit met een andere titel kan ontbreken.
 - Basiswettenbestand, voor besluiten die daar in de geldende tekst staan.
+- Staatsblad 1813–2004: gescand in Delpher, bij de tijdschriften. Pas op 28 december 2026 gevonden en nog maar deels doorzocht.
 - Staatscourant van vóór 1950: Delpher. Tot ongeveer 1919 drukte zij Staatsbladbesluiten volledig af, daarna vooral de titel. De tekst is automatisch
   herkend en kan leesfouten bevatten. De zoektocht was niet volledig.
 - Staten-Generaal Digitaal, alleen om te weten welk besluit er moet zijn: de Kamerstukken noemen datum en nummer, maar drukken het besluit niet af.
