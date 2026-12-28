@@ -10,7 +10,7 @@ De krantentekst en Kamerstukken zijn automatisch herkende tekst.
 ### 1937: Stb. 1937, 141
 
 Besluit van 9 juli 1937, in werking op 15 juli 1937. De [Staatscourant van 13 juli 1937](https://resolver.kb.nl/resolve?urn=MMKB08:000182195:mpeg21:a0002) noemt nummer,
-titel en ingangsdag. Uitgewerkt als [vermelding](../../../Bekendmakingen/Staatsblad/VermeldingEconomischeZaken1937/README.md). De volledige tekst is niet gevonden.
+titel en ingangsdag. Uitgewerkt als [vermelding](../../../Bekendmakingen/Staatsblad/OpheffingLandbouw1937/README.md). De volledige tekst is niet gevonden.
 
 Wat alleen in Kamerstukken en kranten staat (bevinding, niet in Lean):
 
@@ -64,7 +64,7 @@ Niet bekeken: gescande Staatsbladen bij Google Books, HathiTrust en archive.org.
 ## Voor de gedeelde bestanden
 
 - `Basis/Ministerie.lean`: nieuwe naam `handelNijverheidScheepvaart`, "Handel, Nijverheid en Scheepvaart".
-- `Bronnen/Ministeries/H01/Geschiedenis.lean`: importeer en zet `VermeldingEconomischeZaken1937.besluit` in `besluiten` op zijn plaats naar datum (15 juli 1937).
+- `Bronnen/Ministeries/H01/Geschiedenis.lean`: importeer en zet `OpheffingLandbouw1937.besluit` in `besluiten` op zijn plaats naar datum (15 juli 1937).
 - `Bewijzen.lean`: `herkomst_openEinden` verandert. Voor Economische Zaken (en wat daaruit volgt) komt Handel, Nijverheid en Scheepvaart als open einde.
 - **Let op:** de stamboom trekt dan een rechte lijn van Economische Zaken nu naar de naamswijziging van 1937. De tussenstappen van 1945 en 1946 ontbreken.
   Zeg dat in de README of in een stelling.

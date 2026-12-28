@@ -37,6 +37,9 @@ inductive Ministerie where
   | arbeidHandelNijverheid | economischeZakenArbeid | marineKolonien
   | kolonien | waterstaatWederopbouw | openbareWerken
   | openbareWerkenWederopbouw | verkeer | overzeeseGebiedsdelen
+  | voedselvoorzieningLandbouwVisserij | handelNijverheidLandbouw | handelNijverheid
+  | scheepvaartVisserij | scheepvaart | verkeerEnergie
+  | algemeneOorlogvoering
   deriving DecidableEq, Repr
 
 /-- De naam zoals het besluit haar schrijft, zonder "ministerie van". -/
@@ -106,6 +109,13 @@ def Ministerie.naam : Ministerie → String
   | .openbareWerkenWederopbouw => "Openbare Werken en Wederopbouw"
   | .verkeer => "Verkeer"
   | .overzeeseGebiedsdelen => "Overzeese Gebiedsdelen"
+  | .voedselvoorzieningLandbouwVisserij => "Voedselvoorziening, Landbouw en Visserij"
+  | .handelNijverheidLandbouw => "Handel, Nijverheid en Landbouw"
+  | .handelNijverheid => "Handel en Nijverheid"
+  | .scheepvaartVisserij => "Scheepvaart en Visserij"
+  | .scheepvaart => "Scheepvaart"
+  | .verkeerEnergie => "Verkeer en Energie"
+  | .algemeneOorlogvoering => "Algemene Oorlogvoering van het Koninkrijk"
 
 /-- Een minister die een taak kreeg zonder dat een ministerie haar kreeg (art. 44 lid 2 Grondwet kent zulke ministers). -/
 inductive LosseMinister where
@@ -174,6 +184,14 @@ inductive Taak where
   | werkloosheidsverzekering | arbeidsbemiddeling | eredienstRoomsKatholiek
   | eredienstHervormd | toezichtKerkgenootschappen | geldzakenEerediensten
   | eerediensteninKolonien
+  | rentambten | afvalwater | mijnwezen
+  | scheepvaart | binnenscheepvaart | vervoer
+  | meteorologischInstituut | stormwaarschuwing | oorlogsmaatregelen
+  | werkverschaffing | ambtenaren | hogeColleges
+  | adelEnRidderorden | regeringspersdienst | voedselvoorziening
+  | wederopbouw | energievoorziening | nationalePlan | rijksgebouwen
+  | oorlogsschade | wederopbouwBoerderijen | werkloosheidswerken
+  | zuiderzeewerken | vissershavenIJmuiden
   deriving DecidableEq, Repr
 
 /-- Het terrein in gewone woorden. -/
@@ -303,6 +321,30 @@ def Taak.naam : Taak → String
   | .toezichtKerkgenootschappen => "kerkgenootschappen volgens hoofdstuk 6 van de Grondwet"
   | .geldzakenEerediensten => "geldmiddelen voor de kerkgenootschappen"
   | .eerediensteninKolonien => "erediensten in de koloniën"
+  | .rentambten => "rentambten"
+  | .afvalwater => "zuivering van afvalwater"
+  | .mijnwezen => "mijnwezen"
+  | .scheepvaart => "scheepvaart"
+  | .binnenscheepvaart => "binnenscheepvaart"
+  | .vervoer => "vervoer"
+  | .meteorologischInstituut => "Koninklijk Meteorologisch Instituut"
+  | .stormwaarschuwing => "stormwaarschuwingsdienst en kustwacht"
+  | .oorlogsmaatregelen => "regelingen door de buitengewone omstandigheden van de oorlog (1922)"
+  | .werkverschaffing => "werkverschaffing en steunverlening"
+  | .ambtenaren => "rechtspositie, salarissen en pensioenen van rijksambtenaren"
+  | .hogeColleges => "Staten-Generaal, Raad van State en Algemene Rekenkamer"
+  | .adelEnRidderorden => "adelszaken, wapens en ridderorden"
+  | .regeringspersdienst => "Regeringspersdienst"
+  | .voedselvoorziening => "voedselvoorziening"
+  | .wederopbouw => "herstel van verkeer en droogmaking, en technische uitvoering van de wederopbouw"
+  | .energievoorziening => "energievoorziening"
+  | .nationalePlan => "nationale plan"
+  | .rijksgebouwen => "rijksgebouwen en huisvesting van rijksdiensten"
+  | .oorlogsschade => "oorlogsschade aan gebouwen en schepen"
+  | .wederopbouwBoerderijen => "wederopbouw van boerderijen"
+  | .werkloosheidswerken => "werken tegen de werkloosheid"
+  | .zuiderzeewerken => "Zuiderzeewerken en Noordoostpolder"
+  | .vissershavenIJmuiden => "Staatsvissershavenbedrijf te IJmuiden"
 
 /-- Wat een besluit met ministeries en taken doet. -/
 inductive Verandering where

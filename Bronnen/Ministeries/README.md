@@ -11,7 +11,7 @@ Welke ministeries zijn uit welke ontstaan, en wie kreeg welke taak? Het antwoord
    [Basis/Ministerie.lean](../../Basis/Ministerie.lean).
 4. [Bewijzen.lean](H01/Bewijzen.lean) bewijst wat daaruit volgt, en noemt elk gat.
 
-Er staan 149 besluiten in, van 1818 tot 2026. Een taak is wat een besluit met zoveel woorden overdraagt; taken uit de wetten zelf staan er nog niet in.
+Er staan 156 besluiten in, van 1818 tot 2026. Een taak is wat een besluit met zoveel woorden overdraagt; taken uit de wetten zelf staan er nog niet in.
 
 ## Hoe ver elk ministerie terug te volgen is
 
@@ -21,7 +21,7 @@ De tabel met wat bewezen is en waar het spoor doodloopt, staat in [NOG_UIT_TE_ZO
 
 - Staatscourant en Staatsblad, voor zover digitaal op officielebekendmakingen.nl: gezocht op titel en deels op tekst. Een besluit met een andere titel kan ontbreken.
 - Basiswettenbestand, voor besluiten die daar in de geldende tekst staan.
-- Staatsblad 1813–2004: gescand in Delpher, bij de tijdschriften. Pas op 28 december 2026 gevonden en nog maar deels doorzocht.
+- Staatsblad 1813–2004: gescand in Delpher, bij de tijdschriften. Besluiten van 1868 tot 1949 zijn daaruit gelezen; de rest is nog maar deels doorzocht.
 - Staatscourant van vóór 1950: Delpher. Tot ongeveer 1919 drukte zij Staatsbladbesluiten volledig af, daarna vooral de titel. De tekst is automatisch
   herkend en kan leesfouten bevatten. De zoektocht was niet volledig.
 - Staten-Generaal Digitaal, alleen om te weten welk besluit er moet zijn: de Kamerstukken noemen datum en nummer, maar drukken het besluit niet af.
@@ -32,8 +32,7 @@ De tabel met wat bewezen is en waar het spoor doodloopt, staat in [NOG_UIT_TE_ZO
 
 - Een ministerie is een naam. Of twee namen hetzelfde ministerie zijn, volgt uit de besluiten.
 - Verdwijnt een naam en komt zij later terug, dan stopt het spoor daar. Zo is het Economische Zaken van 2010 niet zonder meer dat van 1937.
-- Tussen 1922 en 1945 is van veel besluiten alleen de titel gelezen. Noemt de titel de nieuwe naam niet, dan komt die uit een later stuk in de Staatscourant. Dat is
-  onze gevolgtrekking; de README van dat besluit zegt waar de naam vandaan komt.
+- Een besluit met een lange lijst onderwerpen staat in Lean per terrein, zoals "landbouw" of "handel en nijverheid". De README van dat besluit zegt wat apart staat en wat ontbreekt.
 - Berichten in de Staatscourant zonder besluitnummer, zoals die van 1818 en 1824, tellen mee met een eigen label (`Grondslag.bericht`).
 - Noemt een besluit geen ingangsdatum, dan telt de dag van ondertekening. Zie de [bevindingen](BEVINDINGEN.md).
 - Terugwerkende kracht telt mee: de stand op een dag is die van nu gezien, niet wat men toen wist.

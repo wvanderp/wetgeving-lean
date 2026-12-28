@@ -10,8 +10,8 @@ Alleen opschriften uit de Staatscourant; de tekst van de besluiten is niet gevon
 
 | Map | Besluit | Wat Lean zegt | Bron |
 |---|---|---|---|
-| `Staatscourant/VermeldingLandbouw1935` | 21 augustus 1935, Stb. 517 | instelling Landbouw en Visserij | [Stcrt. 29 oktober 1935](https://resolver.kb.nl/resolve?urn=MMKB08:000163693:mpeg21:a0002) |
-| `Staatscourant/VermeldingLandbouw1940` | 8 mei 1940, Stb. 140 | instelling Landbouw en Visserij | [Stcrt. 8 mei 1940](https://resolver.kb.nl/resolve?urn=MMKB08:000168009:mpeg21:a0002) |
+| `Staatsblad/InstellingLandbouw1935` | 21 augustus 1935, Stb. 517 | instelling Landbouw en Visserij | [Stcrt. 29 oktober 1935](https://resolver.kb.nl/resolve?urn=MMKB08:000163693:mpeg21:a0002) |
+| `Staatsblad/InstellingLandbouw1940` | 8 mei 1940, Stb. 140 | instelling Landbouw en Visserij | [Stcrt. 8 mei 1940](https://resolver.kb.nl/resolve?urn=MMKB08:000168009:mpeg21:a0002) |
 
 Stb. 517 is uitgegeven op 30 augustus 1935 ([Stcrt. 31 augustus](https://resolver.kb.nl/resolve?urn=MMKB08:000163631:mpeg21:a0002)). Stb. 610 van 18 oktober 1935 wijzigt het.
 
@@ -56,7 +56,7 @@ De Naamlijst 1945-1955 noemt: Stb. F 113 of F 151 (16 augustus 1945, Openbare We
 
 ## Voor de gedeelde bestanden
 
-- **`besluiten` in `Geschiedenis.lean`:** `VermeldingLandbouw1935` en `VermeldingLandbouw1940`, beide vóór 1947.
+- **`besluiten` in `Geschiedenis.lean`:** `InstellingLandbouw1935` en `InstellingLandbouw1940`, beide vóór 1947.
 - **Let op:** voeg ze niet toe zonder de opheffing van 1937 (Stb. 141). `Stand.na` zet bij elke instelling een regel bij, ook als de naam al bestaat. Zonder 1937 en een besluit dat Landbouw en Visserij tussen 1940 en 1959 laat verdwijnen, staat het ministerie meermalen in `bestaand`. Of dat een bestaande stelling raakt, is niet gecontroleerd.
 - **Herkomst:** beide veranderen nu niets aan de keten. Die loopt al dood bij 1989. Wordt 1989 gevonden, dan gaat zij via 1959 naar Landbouw, Visserij en Voedselvoorziening en loopt dood bij F 218.
 - **Nieuwe namen:** geen nodig voor deze twee mappen. Voor later: Handel, Nijverheid en Scheepvaart; Handel, Nijverheid en Landbouw; Voedselvoorziening, Landbouw en Visserij.

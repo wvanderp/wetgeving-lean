@@ -8,7 +8,7 @@ Gezocht op 27 december 2026. Alles van Delpher en de Kamerstukken is automatisch
 
 | Besluit | Wat | Gelezen als |
 |---|---|---|
-| [Stb. 1937, 140](../../../Bekendmakingen/Staatsblad/VermeldingAlgemeneZaken1937/README.md), 3 juli 1937 | Ministerie van Algemene Zaken ingesteld, per 8 juli 1937 | vermelding met titel in de Staatscourant |
+| [Stb. 1937, 140](../../../Bekendmakingen/Staatsblad/InstellingAlgemeneZaken1937/README.md), 3 juli 1937 | Ministerie van Algemene Zaken ingesteld, per 8 juli 1937 | vermelding met titel in de Staatscourant |
 | [Stb. 1945, F 11](../../../Bekendmakingen/Staatsblad/OpheffingAlgemeneZaken1945/README.md), 23 februari 1945 | Algemene Zaken opgeheven; de werkzaamheden naar Binnenlandse Zaken | volledige tekst in de Staatscourant |
 
 Het eerste ministerie bestond dus van 8 juli 1937 tot 23 februari 1945. Het ministerie van nu is in 1947 opnieuw ingesteld. De
@@ -62,7 +62,7 @@ het Departement van Overzeesche Gebiedsdeelen.
 
 ## Voor de gedeelde bestanden
 
-- `besluiten`: `VermeldingAlgemeneZaken1937.besluit` (8 juli 1937) en `OpheffingAlgemeneZaken1945.besluit` (23 februari 1945), met hun `import`.
+- `besluiten`: `InstellingAlgemeneZaken1937.besluit` (8 juli 1937) en `OpheffingAlgemeneZaken1945.besluit` (23 februari 1945), met hun `import`.
 - Geen nieuwe namen van ministeries of taken.
 - `Bewijzen.lean`: Binnenlandse Zaken krijgt Algemene Zaken als voorganger (opname, 1945), dus de lijst van herkomst en van open einden voor
   Binnenlandse Zaken en Koninkrijksrelaties verandert. Die van Algemene Zaken blijft naar verwachting leeg, door de instelling van 1947. Niet gecontroleerd.

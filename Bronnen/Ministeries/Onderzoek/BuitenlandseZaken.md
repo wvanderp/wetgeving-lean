@@ -11,7 +11,7 @@ Stand van 27 december 2026. De volledige build moet nog: elk `H01/Besluit.lean` 
 |---|---|---|
 | `Staatsblad/OvergangKatholiekeEeredienst1866` | 1 juni 1866, Stb. 86: de eredienst van Buitenlandse Zaken naar Justitie | [Staatscourant](https://resolver.kb.nl/resolve?urn=ddd:010782344:mpeg21:a0001) |
 | `Staatsblad/InstellingKatholiekeEeredienst1868` | 2 januari 1868, Stb. 2: departement hersteld per 15 januari 1868 | [Staatscourant](https://resolver.kb.nl/resolve?urn=ddd:010782376:mpeg21:a0001) |
-| `Staatscourant/VermeldingUniezaken1950` | 24 december 1949: Uniezaken en Overzeese Rijksdelen, als vermelding | [Staatscourant](https://resolver.kb.nl/resolve?urn=MMKB08:000167697:mpeg21:a0001) |
+| `Staatsblad/NaamswijzigingUniezaken1949` | 24 december 1949: Uniezaken en Overzeese Rijksdelen, als vermelding | [Staatscourant](https://resolver.kb.nl/resolve?urn=MMKB08:000167697:mpeg21:a0001) |
 
 Twee aannamen uit NOG_UIT_TE_ZOEKEN kloppen niet. De eredienst zat in 1868 niet meer bij Buitenlandse Zaken (sinds 1866 bij Justitie), en zij keerde
 terug op 15 januari, niet op 1 januari. Zij verdween weer op 1 september, niet op 30 augustus.
@@ -51,7 +51,7 @@ terug op 15 januari, niet op 1 januari. Zij verdween weer op 1 september, niet o
 - `Ministerie.overzeeseGebiedsdelen` => "Overzeese Gebiedsdelen";
 - `Taak.eredienstRoomsKatholiek` => "de Zaken der Rooms-Katholieke Eeredienst".
 
-**Plaats in `besluiten`:** 1866 en 1868 na `OpheffingKatholiekeEeredienst1862`; `VermeldingUniezaken1950` na `InstellingAlgemeneZaken1947` en vóór 1951.
+**Plaats in `besluiten`:** 1866 en 1868 na `OpheffingKatholiekeEeredienst1862`; `NaamswijzigingUniezaken1949` na `InstellingAlgemeneZaken1947` en vóór 1951.
 
 **Let op bij de eredienst:**
 

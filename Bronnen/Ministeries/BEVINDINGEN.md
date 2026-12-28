@@ -19,14 +19,23 @@
    dag de nieuwe naam al gebruiken. Het Basiswettenbestand rekent verschillend: bij Justitie (2010) de eerste dag van de tweede maand na de
    bekendmaking, bij Economische Zaken en Klimaat (2024) de dag van de bekendmaking. Zie `justitie2010_naamVoorIngang_bekendmakingswet`.
 
-6. **Handel en nijverheid en landbouw, 1922.** De titel van het [besluit van 1922](../../Bekendmakingen/Staatscourant/VermeldingLandbouwNijverheid1922/README.md) heft het
-   ministerie op zonder te zeggen waar de taken heen gaan. In Lean blijven zij liggen (`zonderDrager`). Een
-   [wetsontwerp](https://zoek.officielebekendmakingen.nl/0000307065) verdeelt ze over vijf ministers.
+6. **Landbouw, visserij en voedselvoorziening, 1940–1945.** Het besluit van [mei 1940](../../Bekendmakingen/Staatsblad/InstellingLandbouw1940/README.md) legt ze bij Landbouw en Visserij. Het
+   besluit van [juni 1945](../../Bekendmakingen/Staatsblad/InstellingOpenbareWerken1945/README.md) haalt ze weg bij Handel, Nijverheid en Landbouw en bij Scheepvaart en Visserij. Hoe de
+   regering in Londen ze verdeelde, zegt geen gelezen besluit.
 7. **Erediensten in de koloniën.** Bij de [opheffing van Zaken Overzee](../../Bekendmakingen/Staatsblad/OpheffingZakenOverzee1959/README.md) in 1959 zegt niets waar deze taak uit
    1870 heen ging. Waarschijnlijk bestond zij toen allang niet meer.
-8. **Volksgezondheid, 1971.** Volgens Lean lag deze taak bij Binnenlandse Zaken; het besluit van 1971 haalt haar weg bij Sociale Zaken en Volksgezondheid. De overgang van
-   1933 staat in het besluit dat alleen als titel is gelezen.
+8. **Binnenscheepvaart, 1937.** In [1922](../../Bekendmakingen/Staatsblad/OpheffingLandbouwNijverheid1922/README.md) ging de binnenschipperij naar Waterstaat. In
+   [1937](../../Bekendmakingen/Staatsblad/OpheffingLandbouw1937/README.md) gaat de binnenscheepvaart weer naar Waterstaat, nu van Handel, Nijverheid en Scheepvaart. Hoe zij daar kwam,
+   is niet gevonden.
 9. **Bedrijfsorganisatie, 2013.** De breuk komt doordat het besluit van 1981 over de naam van Sociale Zaken ontbreekt.
+
+10. **Buskruit, 1955.** Volgens de besluiten van 1922, 1945 en 1947 lag het vervoer van ontplofbare stoffen bij Wederopbouw en Volkshuisvesting, omdat het met de rest van
+    Waterstaat meeging. Het besluit van [1955](../../Bekendmakingen/Staatsblad/OvergangBuskruit1955/README.md) haalt het weg bij Binnenlandse Zaken. Er ontbreekt een besluit, of het viel in
+    1945 onder "vervoer".
+11. **De naam van Waterstaat, 1945.** Het besluit van 23 juni 1945 heft "het Ministerie van Waterstaat" op. Dat heette sinds
+    [17 mei 1945](../../Bekendmakingen/Staatsblad/NaamswijzigingWaterstaat1945/README.md) Waterstaat en Wederopbouw. Wij lezen het als hetzelfde ministerie.
+12. **Een naam die nooit heeft bestaan.** Het besluit van [6 oktober 1945](../../Bekendmakingen/Staatsblad/NaamswijzigingLandbouw1945/README.md) verandert Voedselvoorziening, Landbouw en
+    Visserij in Landbouw, Visserij en Voedselvoorziening, met terugwerkende kracht tot de dag van instelling.
 
 ## Besluiten die ontbreken
 

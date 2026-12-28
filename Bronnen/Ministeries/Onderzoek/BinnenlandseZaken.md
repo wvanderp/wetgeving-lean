@@ -10,8 +10,8 @@ Met de echte namen geeft Lean nu fouten. `Bekendmaking.lean`, `lake build` en de
 | Besluit | Wat er is | Map |
 |---|---|---|
 | 25 september 1952, Stb. 480 | het besluit zelf, gelezen | [OmschrijvingBedrijfsorganisatie1952](../../../Bekendmakingen/Staatsblad/OmschrijvingBedrijfsorganisatie1952/README.md) |
-| 24 november 1922, Stb. 606 | titel in de Staatscourant | [VermeldingLandbouwNijverheid1922](../../../Bekendmakingen/Staatscourant/VermeldingLandbouwNijverheid1922/README.md) |
-| 8 december 1931, Stb. 501 | titel en ingangsdatum (1 mei 1932) in de Staatscourant | [VermeldingEconomieArbeid1931](../../../Bekendmakingen/Staatscourant/VermeldingEconomieArbeid1931/README.md) |
+| 24 november 1922, Stb. 606 | titel in de Staatscourant | [OpheffingLandbouwNijverheid1922](../../../Bekendmakingen/Staatsblad/OpheffingLandbouwNijverheid1922/README.md) |
+| 8 december 1931, Stb. 501 | titel en ingangsdatum (1 mei 1932) in de Staatscourant | [NaamswijzigingEconomieArbeid1931](../../../Bekendmakingen/Staatsblad/NaamswijzigingEconomieArbeid1931/README.md) |
 | 30 maart 1824, geen nummer | bericht in de Staatscourant | [OvergangOnderwijsBinnenlandseZaken1824](../../../Bekendmakingen/Staatscourant/OvergangOnderwijsBinnenlandseZaken1824/README.md) |
 
 Stb. 1952, 480 ging niet over een ministerie maar over de taak van de Minister voor Publiekrechtelijke Bedrijfsorganisatie.
@@ -62,7 +62,7 @@ De thread van Economische Zaken heeft `economischeZakenArbeid` waarschijnlijk oo
 ### `besluiten` in `Geschiedenis.lean`, met de import
 
 - `VermeldingBinnenlandseZaken1824` vooraan.
-- `VermeldingLandbouwNijverheid1922` en `VermeldingEconomieArbeid1931` na `InstellingOnderwijsEnArbeid1918`, vóór `InstellingAlgemeneZaken1947`.
+- `OpheffingLandbouwNijverheid1922` en `NaamswijzigingEconomieArbeid1931` na `InstellingOnderwijsEnArbeid1918`, vóór `InstellingAlgemeneZaken1947`.
 - `OmschrijvingBedrijfsorganisatie1952` op datum: na de besluiten van vóór 25 september 1952 en vóór `OvergangBuskruit1955`.
 
 ### `Bewijzen.lean` (verwacht, niet gecontroleerd)
@@ -71,7 +71,7 @@ De thread van Economische Zaken heeft `economischeZakenArbeid` waarschijnlijk oo
   besluit van 1933 ontbreekt, `economischeZakenArbeid`.
 - **`taken_bijBestaandMinisterie` gaat mislukken.** `handelEnNijverheid` en `landbouw` liggen sinds 1905 bij Landbouw, Nijverheid en Handel, dat in 1922 wordt
   opgeheven. De titel van 1922 zegt niet waar zij heen gingen.
-- `taken_breuken`: erbij komt `(.landbouw, "VermeldingEconomieArbeid1931")`, om dezelfde reden.
+- `taken_breuken`: erbij komt `(.landbouw, "NaamswijzigingEconomieArbeid1931")`, om dezelfde reden.
 - `herkomst_openEinden` blijft gelijk. De stappen van Binnenlandse Zaken en Koninkrijksrelaties krijgen er de naamswijzigingen van 1922 en 1931 bij.
 
 **Keuze voor wie samenvoegt.** Beide fouten verdwijnen met deze twee regels in het besluit van 1922:

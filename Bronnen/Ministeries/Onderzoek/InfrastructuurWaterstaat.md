@@ -12,10 +12,10 @@ en titel, en waar de titel de nieuwe naam niet noemt, komt die uit een later stu
 
 | Datum | Staatsblad | Wat in Lean staat | Titel in de Staatscourant | Nieuwe naam uit |
 |---|---|---|---|---|
-| 7 mei 1945 | F 66 | [Waterstaat → Waterstaat en Wederopbouw](../../../Bekendmakingen/Staatsblad/VermeldingWaterstaat1945/README.md) | [8 juni 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182282:mpeg21:a0003) | [2 juli 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182293:mpeg21:a0002) |
-| 16 augustus 1945 | F 151 | [Openbare Werken → Openbare Werken en Wederopbouw](../../../Bekendmakingen/Staatsblad/VermeldingOpenbareWerken1945/README.md) | [3 september 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182344:mpeg21:a0002) | [18 september 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182360:mpeg21:a0003) |
-| 28 februari 1947 | H 63 | [Verkeer → Verkeer en Waterstaat; Openbare Werken en Wederopbouw → Wederopbouw en Volkshuisvesting](../../../Bekendmakingen/Staatsblad/VermeldingVerkeerWaterstaat1947/README.md) | [11 maart 1947](https://resolver.kb.nl/resolve?urn=MMKB08:000165015:mpeg21:a0003) | [9 mei 1947](https://resolver.kb.nl/resolve?urn=MMKB08:000166667:mpeg21:a0002) en 12 maart 1948 |
-| 27 februari 1948 | I 76 | [posterijen van Wederopbouw en Volkshuisvesting naar Verkeer en Waterstaat](../../../Bekendmakingen/Staatsblad/VermeldingPosterijen1948/README.md) | [12 maart 1948](https://resolver.kb.nl/resolve?urn=MMKB08:000167386:mpeg21:a0001) | niet nodig |
+| 7 mei 1945 | F 66 | [Waterstaat → Waterstaat en Wederopbouw](../../../Bekendmakingen/Staatsblad/NaamswijzigingWaterstaat1945/README.md) | [8 juni 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182282:mpeg21:a0003) | [2 juli 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182293:mpeg21:a0002) |
+| 16 augustus 1945 | F 151 | [Openbare Werken → Openbare Werken en Wederopbouw](../../../Bekendmakingen/Staatsblad/NaamswijzigingOpenbareWerken1945/README.md) | [3 september 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182344:mpeg21:a0002) | [18 september 1945](https://resolver.kb.nl/resolve?urn=MMKB08:000182360:mpeg21:a0003) |
+| 28 februari 1947 | H 63 | [Verkeer → Verkeer en Waterstaat; Openbare Werken en Wederopbouw → Wederopbouw en Volkshuisvesting](../../../Bekendmakingen/Staatsblad/NaamswijzigingVerkeer1947/README.md) | [11 maart 1947](https://resolver.kb.nl/resolve?urn=MMKB08:000165015:mpeg21:a0003) | [9 mei 1947](https://resolver.kb.nl/resolve?urn=MMKB08:000166667:mpeg21:a0002) en 12 maart 1948 |
+| 27 februari 1948 | I 76 | [posterijen van Wederopbouw en Volkshuisvesting naar Verkeer en Waterstaat](../../../Bekendmakingen/Staatsblad/OvergangPosterijen1948/README.md) | [12 maart 1948](https://resolver.kb.nl/resolve?urn=MMKB08:000167386:mpeg21:a0001) | niet nodig |
 
 **Het nummer is I 76, niet I 176.** De Staatscourant zet het in de reeks I 61, I 64, I 73, I 76, en de memorie van toelichting schrijft ook "No. I 76". Elders in
 hetzelfde [Kamerstuk](https://zoek.officielebekendmakingen.nl/0000079948) is dat als "No. 176" herkend; daar komt "I 176" in `NOG_UIT_TE_ZOEKEN.md` vandaan.
@@ -52,8 +52,8 @@ Niet bekeken: gescande Staatsbladen bij Google Books, HathiTrust en archive.org;
 
 - `Basis/Ministerie.lean`: nieuwe namen `waterstaatWederopbouw` ("Waterstaat en Wederopbouw"), `openbareWerken` ("Openbare Werken"),
   `openbareWerkenWederopbouw` ("Openbare Werken en Wederopbouw") en `verkeer` ("Verkeer").
-- `Bronnen/Ministeries/H01/Geschiedenis.lean`: importeer de vier besluiten en zet ze in `besluiten` naar datum: `VermeldingWaterstaat1945` (7 mei 1945),
-  `VermeldingOpenbareWerken1945` (16 augustus 1945), `VermeldingVerkeerWaterstaat1947` (28 februari 1947), `VermeldingPosterijen1948` (27 februari 1948).
+- `Bronnen/Ministeries/H01/Geschiedenis.lean`: importeer de vier besluiten en zet ze in `besluiten` naar datum: `NaamswijzigingWaterstaat1945` (7 mei 1945),
+  `NaamswijzigingOpenbareWerken1945` (16 augustus 1945), `NaamswijzigingVerkeer1947` (28 februari 1947), `OvergangPosterijen1948` (27 februari 1948).
 - `Bewijzen.lean`, met de hand beredeneerd en niet gebouwd:
   - `zonderEinde`: `.waterstaat` wordt `.waterstaatWederopbouw` (F 113, dat haar einde moet zijn, noemt in zijn titel geen naam).
   - `herkomst_openEinden`: bij Infrastructuur en Waterstaat wordt `[.verkeerWaterstaat, .wederopbouwVolkshuisvesting]` nu `[.verkeer, .openbareWerken]`.
@@ -62,5 +62,5 @@ Niet bekeken: gescande Staatsbladen bij Google Books, HathiTrust en archive.org;
 - `NOG_UIT_TE_ZOEKEN.md`: Verkeer en Waterstaat loopt nu dood op Verkeer (1946, G 186; 1945, F 113), Wederopbouw op Openbare Werken (F 113). H 63 en I 76 zijn
   gevonden als titel. Voeg F 113, F 151, F 167 en H 90 toe bij "Nummer bekend, tekst niet gevonden"; bij 1956 kan "K.B. 12 oktober 1956, nr. 31".
 
-De controle met `lean.sh`: `VermeldingPosterijen1948/H01/Besluit.lean` slaagt. De andere drie geven alleen fouten op de nieuwe namen; met een bestaande naam
+De controle met `lean.sh`: `OvergangPosterijen1948/H01/Besluit.lean` slaagt. De andere drie geven alleen fouten op de nieuwe namen; met een bestaande naam
 ervoor in de plaats slagen zij. De `Bekendmaking.lean`-bestanden, de volledige build, `lake exe wetgeving sync` en `controleer` moeten nog.
