@@ -2,7 +2,7 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2026-12-27. De peildatum in `Basis/Looptijd.lean` is 2026-12-26.
+Vergeleken met de officiële registers op 2026-12-28. De peildatum in `Basis/Looptijd.lean` is 2026-12-26.
 
 | Stand | Regelingen |
 |---|---:|
