@@ -1,4 +1,11 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Mediawet2008.H02.Afwikkeling
+import Wetgeving.Rijk.Mediawet2008.H02.Erkenning
+import Wetgeving.Rijk.Mediawet2008.H02.Intrekking
+import Wetgeving.Rijk.Mediawet2008.H07.Sancties
+import Wetgeving.Rijk.Mediawet2008.Samenhang.AlgemeneWetBestuursrecht
+import Wetgeving.Rijk.Mediawet2008.Samenhang.Grondwet
+import Wetgeving.Rijk.Mediawet2008.Scenarios.OmroepUitHetBestel
 
 /-! # Mediawet 2008 -/
 
