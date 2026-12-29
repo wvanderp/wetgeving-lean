@@ -70,6 +70,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Incassokosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Mededinging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Overeenkomst

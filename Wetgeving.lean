@@ -83,6 +83,7 @@ import Wetgeving.Rijk.BesluitPersonenvervoer2000.Regeling
 import Wetgeving.Rijk.BesluitProceskostenBestuursrecht.Regeling
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.BesluitVaststellingZomertijd.Regeling
+import Wetgeving.Rijk.BesluitVergoedingIncassokosten.Regeling
 import Wetgeving.Rijk.BesluitVerkrijgingEnVerliesNederlanderschap.Regeling
 import Wetgeving.Rijk.BesluitVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.BesluitVervolgfunctiesBewindspersonen.Regeling
@@ -204,6 +205,7 @@ import Wetgeving.Rijk.WetInkomstenbelasting2001.Regeling
 import Wetgeving.Rijk.WetInlichtingenEnVeiligheidsdiensten2017.Regeling
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.Regeling
 import Wetgeving.Rijk.WetKiescollegeNietIngezetenen.Regeling
+import Wetgeving.Rijk.WetKwaliteitIncassodienstverlening.Regeling
 import Wetgeving.Rijk.WetLidmaatschapKoninklijkHuis.Regeling
 import Wetgeving.Rijk.WetLuchtvaart.Regeling
 import Wetgeving.Rijk.WetMedezeggenschapOpScholen.Regeling
