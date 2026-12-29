@@ -503,4 +503,33 @@ theorem restzetel_onder75procent :
     haaltDeel 3 4 (totaalStemmen voorbeeldVersnipperd) 19 70 = false ∧
     (zetelverdeling .gemeenteraad 19 voorbeeldVersnipperd).getD 13 0 = 1 := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Eén stem onder de kiesdeler: in de Staten een zetel, in de Tweede Kamer niet.** Bij duizend stemmen en twintig zetels is de kiesdeler vijftig. De kleine lijst heeft er negenenveertig en
+het grootste gemiddelde voor de laatste zetel, maar art. P 7 lid 2 houdt haar buiten de Tweede Kamer. -/
+theorem art_P7_lid2_net : zetelverdeling .provincialeStaten 20 [⟨951, 80⟩, ⟨49, 80⟩] = [19, 1] ∧ zetelverdeling .tweedeKamer 20 [⟨951, 80⟩, ⟨49, 80⟩] = [20, 0] ∧
+    zetelverdeling .tweedeKamer 20 [⟨950, 80⟩, ⟨50, 80⟩] = [19, 1] := by decide
+
+/-- **In een kleine raad krijgt een lijst op gemiddelden hoogstens één zetel** (art. P 8 lid 3). De grote lijst haalt vier volle zetels en een restzetel op overschot, want de acht kleine halen de
+75% niet. Van de vier zetels die dan over zijn, krijgt zij er één; de andere drie gaan naar kleine lijsten. -/
+theorem art_P8_lid3_eenPerLijst : zetelverdeling .gemeenteraad 9 (⟨500, 80⟩ :: List.replicate 8 ⟨60, 80⟩) = [6, 1, 1, 1, 0, 0, 0, 0, 0] := by decide
+
+/-- **Binnen een lijstengroep geldt geen drempel.** De tweede lijst krijgt een zetel met veertig stemmen, ver onder 75% van de groepskiesdeler van honderd. -/
+theorem art_P12_geenDrempel : art_P12_P13_binnenGroep 3 [⟨230, 80⟩, ⟨40, 80⟩, ⟨30, 80⟩] = [2, 1, 0] := by decide
+
+/-- Is er geen lijst meer die mee kan doen, dan valt er niets te loten; bij gelijke gemiddelden wel, bij ongelijke niet. -/
+theorem lotNodig_alleenBijGelijk (o : Opgave) (t : Stand) : o.lotNodigOpGemiddelde t (fun _ => false) = false ∧
+    (Opgave.lotNodigOpGemiddelde { lijsten := [⟨50, 80⟩, ⟨50, 80⟩], n := 1, stelsel := .gemiddelden false } { zetels := [0, 0] } fun _ => true) = true ∧
+    (Opgave.lotNodigOpGemiddelde { lijsten := [⟨51, 80⟩, ⟨50, 80⟩], n := 1, stelsel := .gemiddelden false } { zetels := [0, 0] } fun _ => true) = false := by
+  have h : o.kies (fun _ => false) = [] := by simp [Opgave.kies]
+  refine ⟨by simp [Opgave.lotNodigOpGemiddelde, h, beste], by decide, by decide⟩
+
+/-- Wie de kiesdeler haalt, kan in de Tweede Kamer wel een restzetel winnen: zesennegentig stemmen geven bij een kiesdeler van vijftig één volle zetel en de laatste restzetel. -/
+theorem art_P7_lid2_bovenKiesdeler : zetelverdeling .tweedeKamer 20 [⟨904, 80⟩, ⟨96, 80⟩] = [18, 2] := by decide
+
+/-- **Alleen een echte meerderheid krijgt een zetel cadeau** (art. P 9). Met veertig procent van de stemmen is een lijst de grootste, maar zij houdt gewoon acht van de negentien zetels. -/
+theorem art_P9_geenMeerderheid : zetelverdeling .gemeenteraad 19 [⟨401, 80⟩, ⟨300, 80⟩, ⟨299, 80⟩] = [8, 6, 5] := by decide
+
 end Wetgeving.Kieswet

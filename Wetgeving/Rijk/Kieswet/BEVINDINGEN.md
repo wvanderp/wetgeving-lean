@@ -29,6 +29,9 @@ Gevonden bij het uitwerken van de toestand van 20 juni 2023 en nagelopen voor di
 - **Bestand en papier vergelijken.** Tot augustus 2025 moest ook het centraal stembureau het digitale bestand met het papier vergelijken (art. P 1d lid 3, oud). Nu doet het dat volgens de wet alleen na een melding (lid 4). Het hoofdstembureau vergelijkt altijd (art. O 3), maar bij raad en waterschap is dat er niet.
 - **Eén model bij de minister.** De modellen voor processen-verbaal stelt sinds 2026 de Kiesraad vast. Dat voor de hertelling van briefstemmen (art. O 15 lid 6, toegevoegd in 2025) bleef bij de minister (`art_O15_bleefBijMinister`).
 - **Een laat besluit verkort de tijd voor ondersteuning.** Tijdens een epidemie krijgen kiezers vier weken om een lijst te ondersteunen in plaats van twee, "of zoveel korter" als de regel later ingaat (art. Yb 2). Gaat zij pas in de laatste twee weken in, dan is de termijn naar de letter korter dan die van art. H 4 (`art_Yb2_laatBesluit`).
+- **Een kiezerspas houdt een briefstembewijs niet tegen (art. M 4 lid 2).** Wie op de stemdag in het buitenland is, kan voor de Tweede Kamer vragen om per brief te stemmen. Het verzoek wordt "slechts
+  afgewezen" als hij geen kiezer is als bedoeld in art. M 1 lid 2; dat hij al een kiezerspas of volmacht heeft, is geen grond. Andersom is het wel geregeld (art. K 8 lid 2 en L 2 lid 2), en bij de Haagse
+  registratie ook (art. M 1 lid 1). Art. M 2 verbiedt hem alleen om dan nog anders dan per brief te stemmen. Zie `art_M1_ookMetKiezerspas`.
 
 ## Verwijzingen die niet kloppen
 

@@ -10,7 +10,8 @@ identiteitsdocument de kiezer meestuurt, bepaalt een algemene maatregel van best
 namespace Wetgeving.Kieswet
 
 /-- Art. M 1 en Pa 22: wie een briefstembewijs krijgt: vanzelf wie in de Haagse registratie staat, en voor de Tweede Kamer op
-verzoek wie op de dag van de stemming buiten Nederland is. Niet wie al een kiezerspas of volmacht heeft. -/
+verzoek wie op de dag van de stemming buiten Nederland is. Wie in de Haagse registratie staat en al een kiezerspas of volmacht heeft, krijgt er geen; voor wie erom vraagt,
+noemt de wet die uitzondering niet (art. M 1 lid 2 en M 4 lid 2; zie BEVINDINGEN.md). -/
 @[artikel "M 1", artikel "M 4" 2, artikel "Pa 22"]
 def art_M1_briefstembewijs (orgaan : Vertegenwoordiging) (haagseRegistratie kiesgerechtigd verzoek
     buitenNederlandOpStemdag : Bool) (v : Verstrekt) : Bool :=
@@ -68,5 +69,31 @@ def art_M10_nederlandseMinuut (plaatselijk verschil : Nat) : Nat := plaatselijk 
 example : art_M8_M9_opTijd false false false raad2026 (Datum.nr ⟨2026, 3, 18⟩) (uur 15) = true ∧
     art_M8_M9_opTijd false false false raad2026 (Datum.nr ⟨2026, 3, 18⟩) (uur 15 1) = false ∧
     art_M8_M9_opTijd true false false raad2026 (Datum.nr ⟨2026, 3, 23⟩) (uur 17) = true := by decide
+
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Bevinding: wie al een kiezerspas of volmacht heeft, kan er nog een briefstembewijs bij krijgen.** Art. K 8 lid 2 weigert een kiezerspas aan wie per brief stemt, maar art. M 4
+lid 2 weigert het omgekeerde niet. Bij de Haagse registratie is dat wel geregeld (art. M 1 lid 1). -/
+theorem art_M1_ookMetKiezerspas (v : Verstrekt) : art_M1_briefstembewijs .tweedeKamer false true true true v = true ∧
+    (v.briefstembewijs = true → art_K8_lid2_toewijzen true v = false) ∧ art_M1_briefstembewijs .tweedeKamer true false false false v = (!v.volmacht && !v.kiezerspas) := by
+  refine ⟨?_, fun h => ?_, ?_⟩ <;> simp_all [art_M1_briefstembewijs, art_K8_lid2_toewijzen]
+
+/-- Een briefstembewijs op verzoek is er alleen voor de Tweede Kamer, en alleen voor een kiezer die op de stemdag weg is. -/
+theorem art_M1_lid2_elkeEis (o : Vertegenwoordiging) (k v b : Bool) : art_M1_briefstembewijs o false k v b {} = true ↔ o = .tweedeKamer ∧ k = true ∧ v = true ∧ b = true := by
+  cases o <;> cases k <;> cases v <;> cases b <;> decide
+
+/-- **Eén gebrek en de brief telt niet.** Een enveloppe zonder gebreken wordt toegelaten; elk van de acht gebreken, en een ontbrekende verklaring van de openbare dienst waar die nodig
+is, legt haar terzijde. -/
+theorem art_N18_elkGebrek : art_N18_toegelaten {} = true ∧ art_N18_toegelaten { openbareDienst := true, verklaringOpenbareDienst := true } = true ∧
+    [({ bewijsEcht := false } : Retourenveloppe), { nummerOngeldig := true }, { eerderOntvangen := true }, { documentGeldigOpKandidaatstelling := false }, { verklaringGetekend := false },
+      { openbareDienst := true }, { volledig := false }, { aantallenKloppen := false }].any art_N18_toegelaten = false := by decide
+
+/-- Ontbreekt één logo bij een samengevoegde aanduiding, dan komt er geen enkel. -/
+theorem art_M6a_allesOfNiets (a b : Bool) : art_M6a_logo [a, b] = (a && b) ∧ art_M6a_logo [a] = a ∧ art_M6a_logo [] = false := by cases a <;> cases b <;> decide
+
+/-- **Drie uur 's middags op Curaçao is acht uur 's avonds in Nederland.** Bij vijf uur verschil heeft de kiezer daar dus vijf uur langer dan wie zijn brief naar Den Haag stuurt (art. M 8 lid 1). -/
+theorem art_M10_vijfUurLater : art_M10_nederlandseMinuut (art_M8_M9_retourTot false).2 5 = uur 20 ∧ art_M10_nederlandseMinuut (art_M8_M9_retourTot false).2 0 = uur 15 := by decide
 
 end Wetgeving.Kieswet

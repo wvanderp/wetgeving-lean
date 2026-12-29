@@ -342,4 +342,13 @@ gegarandeerd bewaard. -/
 theorem art_Na33_V11a_gelijkOp (d : Dag) :
     art_V11a_vernietigen d false = some (art_Na33_lid2_openbaarTot d) ∧ art_V11a_vernietigen d true = none := ⟨rfl, rfl⟩
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Onderaan de keten gaat alles met de hand, bovenaan de helft.** Alleen bij de Eerste Kamer voert ook het centraal stembureau beide keren met de hand in; het krijgt daar geen
+digitaal bestand van een ander bureau. -/
+theorem minstensHandmatig_perBureau (o : Vertegenwoordiging) : Gebruiker.gemeentelijk.minstensHandmatig o = 2 ∧ Gebruiker.nationaalBrief.minstensHandmatig o = 2 ∧
+    Gebruiker.hoofd.minstensHandmatig o = 1 ∧ (Gebruiker.centraal.minstensHandmatig o = 2 ↔ o = .eersteKamer) := by cases o <;> decide
+
 end Wetgeving.Kieswet

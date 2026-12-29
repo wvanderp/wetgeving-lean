@@ -58,4 +58,22 @@ def art_Y26_kennisgevingen (bijToelating verliesVereiste : Bool) : List Ontvange
   else if verliesVereiste then [.voorzitterEuropeesParlement, .voorzitterCentraalStembureau]
   else [.voorzitterCentraalStembureau]
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Hier of daar stemmen mag, en niet stemmen ook; alleen allebei niet. -/
+theorem art_Y31_eenKeer (a b : Bool) : art_Y31_toegestaan a b = false ↔ a = true ∧ b = true := by cases a <;> cases b <;> decide
+
+/-- Vijf werkdagen zijn een gewone werkweek. Komt het verzoek op dinsdag 8 september 2026 binnen, dan is dinsdag 15 september de laatste dag: tussen het verzoek en woensdag
+16 september, als het te laat is, liggen vijf werkdagen. -/
+theorem art_Y38_eenWeek : AlgemeneTermijnenwet.werkdagenTussen (Datum.nr ⟨2026, 9, 8⟩) (Datum.nr ⟨2026, 9, 16⟩) = art_Y38_lid2_werkdagen := by decide
+
+/-- **Wie in eigen land niet gekozen mag worden, kan ook hier geen lid van het Europees Parlement worden.** Hij moet bovendien achttien zijn en in Europees Nederland wonen. -/
+theorem art_Y4_elkeEis (w a n l : Bool) : art_Y4_kanLidZijn ⟨false, true, w, a, n, l⟩ = true ↔ w = true ∧ a = true ∧ n = false ∧ l = false := by cases w <;> cases a <;> cases n <;> cases l <;> decide
+
+/-- **Het Europees Parlement hoort alles, behalve wat het zelf meldde.** Bij ontslag of overlijden komt het bericht daar vandaan, en gaat het alleen door naar het centraal stembureau. -/
+theorem art_Y26_wieHoort (t v : Bool) : (.voorzitterEuropeesParlement ∈ art_Y26_kennisgevingen t v ↔ t = true ∨ v = true) ∧ (.voorzitterCentraalStembureau ∈ art_Y26_kennisgevingen t v ↔ t = false) ∧
+    (.benoemde ∈ art_Y26_kennisgevingen t v ↔ t = true) := by cases t <;> cases v <;> decide
+
 end Wetgeving.Kieswet

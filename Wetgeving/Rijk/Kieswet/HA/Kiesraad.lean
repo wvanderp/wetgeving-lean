@@ -359,4 +359,27 @@ theorem art_A14_nietBindend (o : Option Bool) (b : Bool) :
 /-- Op de minuut dat het onderzoek begint, is het te laat. -/
 theorem art_A14_teLaat (t : Nat) : art_A14_tijdig t t = false ∧ art_A14_tijdig t (t + 1) = true := by simp [art_A14_tijdig]
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Van de Kaderwet adviescolleges vallen art. 21 en 29 weg, en blijven art. 11, 12 en 16 uitdrukkelijk gelden. Uit de Kaderwet zelfstandige bestuursorganen vallen drie andere
+artikelen weg; alleen nummer 21 komt in beide rijen voor, en dat zijn verschillende artikelen. -/
+theorem kaderwetten_uitgezonderd (n : Nat) : (art_A6_lid2_uitgezonderd.contains n && art_A4_uitgezonderd.contains n) = true ↔ n = 21 := by
+  simp [art_A6_lid2_uitgezonderd, art_A4_uitgezonderd]; omega
+
+theorem art_A6_perArtikel : (List.range 32).filter art_A6_lid2_uitgezonderd.contains = [21, 29] ∧ (List.range 32).filter art_A6_vanToepassing.contains = [11, 12, 16] := by decide
+
+/-- **De Kiesraad mag zeggen hoe het moet, niet wat eruit komt.** Van alle onderwerpen is alleen de gang van zaken, en een uitkomst die niet in de lijst staat, open. -/
+theorem art_A12_openOnderwerp : Aanwijzingsonderwerp.gangVanZaken.uitgesloten = false ∧ Aanwijzingsonderwerp.gemeentelijkeTaak.uitgesloten = true ∧
+    (Aanwijzingsonderwerp.uitkomst "P 20").uitgesloten = true := by decide
+
+/-- **Een ondervoorzitter stelt geen uitslag vast**, een gewoon lid alleen als het daarvoor is aangewezen; de voorzitter en de buitengewone leden altijd. -/
+theorem art_A3_wieUitslag (a t : Bool) : art_A3_lid2_steltUitslagVast ⟨.voorzitter, a, t⟩ = true ∧ art_A3_lid2_steltUitslagVast ⟨.buitengewoonLid, a, t⟩ = true ∧
+    art_A3_lid2_steltUitslagVast ⟨.lid, a, t⟩ = a ∧ art_A3_lid2_steltUitslagVast ⟨.ondervoorzitter, false, t⟩ = false := by cases a <;> cases t <;> decide
+
+/-- **Toezicht vraagt een aanwijzing, behalve voor de ondervoorzitter**, en wie de uitslag vaststelt, houdt geen toezicht. Dit geldt bij de verkiezingen waar de Kiesraad zelf centraal stembureau is. -/
+theorem art_A3_wieToezicht (c t : Bool) : art_A3_lid3_houdtToezicht .tweedeKamer ⟨.lid, c, t⟩ = (t && !c) ∧ art_A3_lid3_houdtToezicht .tweedeKamer ⟨.ondervoorzitter, c, t⟩ = !c ∧
+    art_A3_lid3_houdtToezicht .tweedeKamer ⟨.voorzitter, c, t⟩ = false := by cases c <;> cases t <;> decide
+
 end Wetgeving.Kieswet

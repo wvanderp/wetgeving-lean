@@ -345,4 +345,54 @@ example : art_J25_toelating voorbeeldAanmelding = .toegelaten ∧
       .geenGeldigDocument ∧
     art_J25_toelating { voorbeeldAanmelding with pas := .volmachtOpStempas } = .kopieOntbreekt := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Wie op tijd in de rij staat, mag stemmen, hoe laat het ook wordt.** Om klokslag negen is de tijd voorbij voor wie dan nog moet komen. -/
+theorem art_J30_klokslag : [uur 20 59, uur 21, uur 22].map (art_J30_magNog · (uur 21) false) = [true, false, false] ∧ art_J30_magNog (uur 22) (uur 21) true = true := by decide
+
+/-- De meerderheid beslist, en bij gelijke stemmen de voorzitter. -/
+theorem art_J13_meerderheid (v : Bool) : art_J13_beslissing 3 2 v = true ∧ art_J13_beslissing 2 3 v = false ∧ art_J13_beslissing 2 2 v = v := by cases v <;> decide
+
+/-- **Wie zijn pas heeft omgeruild of laten stelen, krijgt geen nieuwe.** Alleen een pas die nooit kwam, zoekraakte of al eens is vervangen, wordt opnieuw uitgereikt. -/
+theorem art_J8_alleenVervangen (o : OngeldigeStempas) : (art_J8_lid5_nieuweStempas (some o) = true ↔ o = .b_vervangen) ∧ art_J8_lid5_nieuweStempas none = true := by cases o <;> decide
+
+/-- Twee uur vrij om te stemmen kan nog, twee uur en een minuut niet, en wie buiten werktijd kan gaan, heeft er geen recht op. -/
+theorem art_J10_tweeUur : art_J10_verplicht false 120 = true ∧ art_J10_verplicht false 121 = false ∧ art_J10_verplicht true 60 = false := by decide
+
+/-- Vergissen mag één keer. -/
+theorem art_J27_eenKeer (n : Nat) : art_J27_nieuwBiljet n = true ↔ n = 0 := by simp [art_J27_nieuwBiljet]
+
+/-- Meekijken kan tijdens de zitting, zolang de orde en de voortgang er niet onder lijden. -/
+theorem art_J35_elkeEis (t o v : Bool) : art_J35_magVerblijven t o v = true ↔ t = true ∧ o = false ∧ v = false := by cases t <;> cases o <;> cases v <;> decide
+
+/-- **Een vals of ongeldig bewijs blijft in het stemlokaal.** Wie alleen zijn paspoort vergat, of wiens gegevens niet kloppen, houdt zijn pas. -/
+theorem art_J25_ingenomen (t : Toelating) : t.pasIngenomen = false ↔ t = .geenGeldigDocument ∨ t = .gegevensVerschillen ∨ t = .kopieOntbreekt := by cases t <;> decide
+
+/-- **Een lid van het stembureau stemt waar het werkt**, ook buiten de eigen gemeente, maar niet voor de gemeenteraad of de eilandsraad. -/
+theorem art_J11_lidStembureau (o : Vertegenwoordiging) : stemlokaalToegestaan o .stempas false true false true = false ↔ o = .gemeenteraad ∨ o = .eilandsraad := by cases o <;> decide
+
+/-- Een stempas werkt in de eigen gemeente, een kiezerspas in het hele gebied, en allebei in een lokaal dat buiten het gebied is aangewezen. -/
+theorem art_J5_K1_waar (o : Vertegenwoordiging) (e g b : Bool) : stemlokaalToegestaan o .stempas e g b false = (e && (g || b)) ∧ stemlokaalToegestaan o .kiezerspas e g b false = (g || b) ∧
+    stemlokaalToegestaan o .volmachtOpStempas e g b true = (e && (g || b)) := by cases e <;> cases g <;> cases b <;> simp [stemlokaalToegestaan]
+
+/-- **Spijt van een schriftelijke volmacht kan niet meer na de verlening**, van een overgedragen pas wel, tot de ander heeft gestemd. -/
+theorem art_L5_spijt (v g : Bool) : art_L5_intrekbaar .schriftelijkeVolmacht v g = !v ∧ art_L5_intrekbaar .volmachtOpStempas v g = !g ∧ art_L5_intrekbaar .volmachtOpKiezerspas v g = !g := ⟨rfl, rfl, rfl⟩
+
+/-- Een pas overdragen vraagt twee handtekeningen, en gebeurt niet in het stemlokaal. -/
+theorem art_L14_elkeEis (k m s : Bool) : art_L14_geldig k m s = true ↔ k = true ∧ m = true ∧ s = false := by cases k <;> cases m <;> cases s <;> decide
+
+/-- **Twee volmachten mogen, drie niet, en nooit zonder zelf te stemmen.** -/
+theorem art_L4_twee (n : Nat) : (art_L3_L4_toegestaan n true = true ↔ n ≤ 2) ∧ (art_L3_L4_toegestaan n false = true ↔ n = 0) := by simp [art_L3_L4_toegestaan]; omega
+
+/-- Alleen in de Eerste Kamer en het kiescollege voor niet-ingezetenen bestaan deze volmacht en kiezerspas niet. -/
+theorem art_Pa21_alleen (o : Vertegenwoordiging) : art_Pa21_kanVolmachtOfKiezerspas o = false ↔ o = .eersteKamer ∨ o = .kiescollegeNietIngezetenen := by cases o <;> decide
+
+/-- Een kiezerspas is er voor wie geregistreerd is en nog geen volmacht of briefstembewijs heeft. -/
+theorem art_K8_elkeEis (g k v b : Bool) : art_K8_lid2_toewijzen g ⟨k, v, b⟩ = true ↔ g = true ∧ v = false ∧ b = false := by cases g <;> cases k <;> cases v <;> cases b <;> decide
+
+/-- Zolang het bureau niets anders afspreekt, controleert de voorzitter ook de documenten; de pas innemen en de stembus bewaken doen de andere leden. -/
+theorem art_J13a_zonderAfspraak (t : Stembureautaak) : t.doorVoorzitterVereist false = false ↔ t = .pasInnemen ∨ t = .stembusBewaken := by cases t <;> decide
+
 end Wetgeving.Kieswet

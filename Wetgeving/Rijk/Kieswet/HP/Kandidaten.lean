@@ -262,4 +262,27 @@ def voorbeeldgroep : Groep := [⟨3, [⟨1, 500⟩, ⟨2, 10⟩]⟩, ⟨7, [⟨1
 example : (gekozenen (art_P15_drempel .tweedeKamer 150) 45000 150 3 voorbeeldgroep).map (·.gekozen) =
     some [(1, 0), (2, 0), (5, 1)] := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Hoeveel voorkeurstemmen zijn genoeg?** Bij een kiesdeler van honderd: in een raad van negentien of meer zesentwintig, in een kleinere raad en een kiescollege in Caribisch Nederland
+eenenvijftig, voor het Europees Parlement elf, en in de Eerste Kamer honderd. Eén stem minder is telkens te weinig. -/
+theorem art_P15_genoeg : [(Vertegenwoordiging.gemeenteraad, 19, 26), (.gemeenteraad, 18, 51), (.eilandsraad, 9, 51), (.kiescollegeCaribisch, 9, 51), (.europeesParlement, 31, 11),
+      (.eersteKamer, 75, 100), (.provincialeStaten, 39, 26), (.tweedeKamer, 150, 26)].all (fun (o, n, s) =>
+    (art_P15_drempel o n).gehaald (100 * n) n s && !(art_P15_drempel o n).gehaald (100 * n) n (s - 1)) = true := by decide
+
+/-- Een kandidaat op twee lijsten telt waar hij de meeste stemmen kreeg, en bij gelijke aantallen in de kieskring met het laagste nummer. -/
+theorem besteLijst_gelijk : besteLijst [⟨7, [⟨1, 50⟩]⟩, ⟨3, [⟨1, 50⟩]⟩] 1 [0, 1] = some 1 ∧ besteLijst [⟨7, [⟨1, 51⟩]⟩, ⟨3, [⟨1, 50⟩]⟩] 1 [0, 1] = some 0 ∧
+    besteLijst [⟨3, [⟨1, 50⟩]⟩, ⟨7, [⟨1, 50⟩]⟩] 1 [0, 1] = some 0 := by decide
+
+/-- **Eenenvijftig stemmen verdringen de nummer twee.** Bij een kiesdeler van honderd en een drempel van de helft krijgt nummer 4 met eenenvijftig stemmen de tweede zetel. Met vijftig haalt zij het niet,
+en gaat de zetel naar nummer 2 van de lijst, die er twintig had. -/
+theorem gekozenen_voorkeurVerdringt : let uitkomst := fun s => (gekozenen (art_P15_drempel .gemeenteraad 9) 900 9 2 [⟨1, [⟨1, 300⟩, ⟨2, 20⟩, ⟨3, 10⟩, ⟨4, s⟩]⟩]).map (·.gekozen.map (·.1))
+    uitkomst 51 = some [1, 4] ∧ uitkomst 50 = some [1, 2] := by decide
+
+/-- Lijsten zonder zetel worden in een kleine raad toch gerangschikt, in een grote raad en in de Eerste Kamer niet, tenzij de groep een zetel heeft. -/
+theorem art_P19_lid5_zonderZetel (g : Bool) : art_P19_lid5_nodig .gemeenteraad 18 false false = true ∧ art_P19_lid5_nodig .gemeenteraad 19 false g = g ∧
+    art_P19_lid5_nodig .eersteKamer 18 false g = g ∧ art_P19_lid5_nodig .kiescollegeCaribisch 9 false g = false := by cases g <;> decide
+
 end Wetgeving.Kieswet

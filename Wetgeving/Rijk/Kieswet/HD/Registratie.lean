@@ -120,4 +120,38 @@ hij daar geregistreerd is, dan volgt afwijzing of verwijdering. -/
 def art_Y6_registreren (woontInAndereLidstaat verklaring berichtDaarGeregistreerd : Bool) : Bool :=
   !woontInAndereLidstaat || (verklaring && !berichtDaarGeregistreerd)
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Van dinsdag 8 september heeft de gemeente tot dinsdag 15 september 2026 om over de registratie te beslissen. -/
+theorem art_Y32_eenWeek : art_Y32_lid6_beslistermijn (Datum.nr ⟨2026, 9, 8⟩) = Datum.nr ⟨2026, 9, 15⟩ := by decide
+
+/-- De registratie van een burger van een andere lidstaat blijft staan zolang hij hier woont, er niet vanaf wil, terecht is geregistreerd en geen Nederlander wordt. -/
+theorem art_Y33_blijft (a b c d : Bool) : art_Y33_schrappen a b c d = false ↔ a = false ∧ b = false ∧ c = false ∧ d = false := by cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+/-- **Twee keer stemmen voor Europa wordt aan twee kanten voorkomen**: de Nederlander in een andere lidstaat verklaart het, en die staat kan het melden. Wie buiten de Unie woont, hoeft niets te verklaren. -/
+theorem art_Y6_elkeEis (v b : Bool) : (art_Y6_registreren true v b = true ↔ v = true ∧ b = false) ∧ art_Y6_registreren false v b = true := by cases v <;> cases b <;> decide
+
+/-- Vanaf de zeventiende verjaardag, en geen dag eerder. -/
+theorem art_D3_zeventien : art_D3_lid1_inBehandeling ⟨2009, 3, 16⟩ ⟨2026, 3, 16⟩ = true ∧ art_D3_lid1_inBehandeling ⟨2009, 3, 16⟩ ⟨2026, 3, 15⟩ = false := by decide
+
+/-- **Een burger van een andere lidstaat die buiten Nederland woont, stemt niet via Den Haag.** Een Nederlander wel. -/
+theorem art_D2_alleenNederlanders : let p : Persoon Nat := { voorbeeldJarig with woonplaats := .elders }
+    art_D2_terecht .europeesParlement p peildagen2022 = true ∧ art_D2_terecht .europeesParlement { p with nederlander := false } peildagen2022 = false ∧
+      art_D2_terecht .gemeenteraad p peildagen2022 = false := by decide
+
+/-- Alleen de inwoner van een openbaar lichaam kan een onjuiste registratie laten wijzigen, en alleen op aanvraag. -/
+theorem art_D6_openbaarLichaam (g : Nat) (o a : Bool) : art_D6_mogelijk (.woongemeente g) o a .nietJuistGeregistreerd = (o && a) ∧ art_D6_mogelijk (.woongemeente g) o a .nietGeregistreerd = a := by
+  cases o <;> cases a <;> exact ⟨rfl, rfl⟩
+
+/-- **Tegen een besluit volgens de Kieswet helpt spoed niet.** Er is geen voorlopige voorziening, hoe dringend ook. -/
+theorem art_D8_geenSpoed (h : Option Awb.Hoofdzaak) (v : Awb.Verzoeker) (s : Bool) : art_D8_lid1_voorlopigeVoorziening h v s true = false ∧
+    art_D8_lid1_voorlopigeVoorziening h v s false = Awb.art8_81_kanTreffen h v s := ⟨rfl, by simp [art_D8_lid1_voorlopigeVoorziening]⟩
+
+/-- Een verzoek van een burger van een andere lidstaat slaagt als het compleet is, en niet als zijn eigen staat meldt dat hij is uitgesloten of als één stuk ontbreekt. -/
+theorem art_Y32_elkeEis (a k n h b : Bool) : let p : Persoon Nat := { voorbeeldJarig with nederlander := false }
+    art_Y32_registreren p peildagen2022 raad2026 ⟨a, k, n, h⟩ raad2026.kandidaatstelling b = true ↔ a = true ∧ k = true ∧ n = true ∧ h = true ∧ b = false := by
+  cases a <;> cases k <;> cases n <;> cases h <;> cases b <;> decide +kernel
+
 end Wetgeving.Kieswet

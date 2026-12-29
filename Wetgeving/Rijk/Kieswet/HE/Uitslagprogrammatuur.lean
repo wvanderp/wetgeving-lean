@@ -314,4 +314,21 @@ theorem art_Ea8_geenEigenBevoegdheid (c : Protocolgeval) :
 @[artikel "Ea 9" 3]
 def art_Ea9_lid3_melding (schriftelijk onderbouwd : Bool) : Bool := schriftelijk && onderbouwd
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Na de toets kan alleen een ondergeschikte wijziging zonder nieuwe toets, en niet aan de zetels of de beveiliging. -/
+theorem art_Ea5_elkeEis (o z b g : Bool) : (Wijziging.mk o z b g).zonderToets = true ↔ o = true ∧ z = false ∧ b = false := by cases o <;> cases z <;> cases b <;> cases g <;> decide
+
+/-- In de rapportage komt wat is vastgesteld en gevaar opleverde; een melding is schriftelijk en onderbouwd. -/
+theorem art_Ea9_Ea12_elkeEis (a b : Bool) : (art_Ea12_inRapportage a b = true ↔ a = true ∧ b = true) ∧ (art_Ea9_lid3_melding a b = true ↔ a = true ∧ b = true) := by cases a <;> cases b <;> decide
+
+/-- Het protocol op de dag van de kandidaatstelling zelf openbaar maken is te laat. -/
+theorem art_Ea8_dagErvoor (k : Nat) : art_Ea8_lid4_tijdig k k = false ∧ art_Ea8_lid4_tijdig k (k + 1) = true := by simp [art_Ea8_lid4_tijdig]
+
+/-- Een kleine wijziging kan zonder toets, een grote na een nieuwe toets; is de eerste toets er niet geweest, dan helpt niets. -/
+theorem art_Ea2_gevallen (g : Bool) : art_Ea2_magBeschikbaarStellen true [{ ondergeschikt := true }] = true ∧ art_Ea2_magBeschikbaarStellen true [{ ondergeschikt := false, opnieuwGetoetst := g }] = g ∧
+    art_Ea2_magBeschikbaarStellen false [{ ondergeschikt := true, opnieuwGetoetst := g }] = false := by cases g <;> decide
+
 end Wetgeving.Kieswet

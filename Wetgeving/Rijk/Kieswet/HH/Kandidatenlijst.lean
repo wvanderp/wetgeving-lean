@@ -180,4 +180,42 @@ theorem art_H14_lid5_metRestzetel (V n s z : Nat) (hz : 0 < z) :
   have : (z == 0) = false := by simp; omega
   simp [art_H12_lid5_vervalt, this]
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+open WetOpDeIdentificatieplicht (Document art1_identiteitsbewijs) in
+/-- **Wie al in de raad zit, hoeft geen kopie van zijn paspoort bij te voegen**, een nieuwkomer wel. Zonder verklaring van instemming helpt geen van beide. -/
+theorem art_H9_elkeEis (v z g : Bool) : art_H9_instemming v z (some (.identiteitskaart g)) = (v && (z || g)) ∧ art_H9_instemming v z none = (v && z) := by cases v <;> cases z <;> cases g <;> decide
+
+/-- **Voor het kiescollege van niet-ingezetenen kan ook een kiezer voor de staten de lijst inleveren**, voor elk ander orgaan alleen een eigen kiezer. Een geldig document is altijd nodig. -/
+theorem art_H3_wieLevertIn (o : Vertegenwoordiging) (k g : Bool) : (art_H3_lid1_inleveraar o false true (.identiteitskaart true) = true ↔ o = .kiescollegeNietIngezetenen) ∧
+    art_H3_lid1_inleveraar o k false (.identiteitskaart g) = (k && g) := by cases o <;> cases k <;> cases g <;> decide
+
+/-- Een partij met zestien zetels mag tachtig namen op de lijst zetten, een met vijftien vijftig. Bij een samenvoeging is één partij met zestien zetels genoeg. -/
+theorem art_H6_zestien (z : Nat) (h : z ≤ 15) : art_H6_lid2_maximum (.zelfdeAanduiding 16) = 80 ∧ art_H6_lid2_maximum (.zelfdeAanduiding z) = 50 ∧
+    art_H6_lid2_maximum (.samenvoeging z [z, 16]) = 80 ∧ art_H6_lid2_maximum (.samenvoeging 16 []) = 80 ∧ art_H6_lid2_maximum (.samenvoeging z [z, z]) = 50 ∧ art_H6_lid2_maximum .geen = 50 := by
+  have h1 : ¬ 15 < z := by omega
+  simp [art_H6_lid2_maximum, h1]
+
+/-- **De partij kan met een gemachtigde de volgorde sturen, maar niet tegen de kiezer in.** Vóór de eerste samenkomst gaat een kandidaat met genoeg voorkeurstemmen voor. -/
+theorem art_H10a_elkeEis (v s d : Bool) : art_H10a_gebruikToegestaan v s d = true ↔ v = true ∧ ¬ (s = true ∧ d = true) := by cases v <;> cases s <;> cases d <;> decide
+
+/-- Twee lijsten horen bij elkaar door dezelfde naam erboven of dezelfde lijsttrekker. Twee lijsten zonder naam met een andere lijsttrekker niet, en een naam met een andere naam ook niet. -/
+theorem art_H11_groep : art_H11_lid2_groep (some "A") (some "A") [1] [2] = true ∧ art_H11_lid2_groep none none [1, 2] [1, 3] = true ∧ art_H11_lid2_groep none none [1] [2] = false ∧
+    art_H11_lid2_groep (some "A") (some "B") [1] [2] = false ∧ art_H11_lid2_groep none none [] [] = false := by decide
+
+/-- Een verklaring telt als zij klopt met de lijst, van een kiezer uit de kring is, is afgetekend en de enige van die kiezer is. -/
+theorem art_I2_elkeEis (g r a : Bool) (d : Dag) : let o : Ondersteuning := ⟨1, g, r, a, d⟩
+    art_I2_telt [o, { o with kiezer := 2 }] o = true ↔ g = true ∧ r = true ∧ a = true := by cases g <;> cases r <;> cases a <;> simp [art_I2_telt]
+
+/-- **Precies tien verklaringen is genoeg voor een raad van achttien zetels, negen niet.** Bij negentien zetels zijn het er twintig, bij negenendertig dertig. -/
+theorem art_H4_preciesGenoeg : let v := fun n => (List.range n).map fun k => ({ kiezer := k, ondertekend := Datum.nr ⟨2026, 2, 2⟩ } : Ondersteuning)
+    [(18, 10), (18, 9), (19, 20), (19, 19), (38, 20), (39, 30), (39, 29)].map (fun (z, n) => art_H4_voldoende .gemeenteraad z false .geen (v n) (v n)) =
+      [true, false, true, false, true, true, false] := by decide
+
+/-- **Eén zetel de vorige keer is genoeg voor vrijstelling.** Bij een samenvoeging volstaat één zetel van één partij, bij een nieuwe naam heeft elke partij er een nodig. -/
+theorem art_H4_eenZetel : [Voorgeschiedenis.zelfdeAanduiding 1, .samenvoeging 1 [], .samenvoeging 0 [0, 1], .nieuweNaam [1, 1], .nieuweNaamNaSamenvoeging 1].all art_H4_lid8_vrijgesteld = true ∧
+    [Voorgeschiedenis.zelfdeAanduiding 0, .samenvoeging 0 [0, 0], .nieuweNaam [1, 0], .nieuweNaam [1], .nieuweNaamNaSamenvoeging 0, .geen].any art_H4_lid8_vrijgesteld = false := by decide
+
 end Wetgeving.Kieswet

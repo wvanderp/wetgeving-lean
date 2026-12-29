@@ -345,4 +345,73 @@ example : art_W1_opvolger voorbeelduitslag 0
     art_W1_opvolger voorbeelduitslag 0
       (fun p => { c_eigenVacature := p == 1, e_lidOfBenoemd := p == 4, f_wilNiet := p == 2 }) = some 3 := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Alle termijnen rond een nieuwe zetel, gerekend vanaf dinsdag 8 september 2026**: kennisgeving, aannemen bij het begin en tussentijds, een nieuwe stemming, de opvolger
+aanwijzen, een waarschuwing betwisten en beslissen over een verlof. -/
+theorem termijnen_vanafDinsdag : let d := Datum.nr ⟨2026, 9, 8⟩
+    [art_V1_lid1_kennisgeving d, art_V2_lid1_uiterlijk .voorEersteSamenkomst d, art_V2_lid1_uiterlijk .tijdelijkeVervanger d, art_V2_lid1_uiterlijk .tussentijds d,
+      art_V6_lid2_uiterlijk d, art_W1_lid1_uiterlijk d none, art_X3_uiterlijk d, art_X11_lid1_uiterlijk d] =
+    [Datum.nr ⟨2026, 9, 9⟩, Datum.nr ⟨2026, 9, 18⟩, Datum.nr ⟨2026, 9, 18⟩, Datum.nr ⟨2026, 10, 6⟩, Datum.nr ⟨2026, 10, 8⟩, Datum.nr ⟨2026, 9, 22⟩, Datum.nr ⟨2026, 9, 16⟩,
+      Datum.nr ⟨2026, 9, 22⟩] := by decide
+
+/-- Wie ontslag neemt per een latere dag, zet de klok voor zijn opvolger pas dan in gang. -/
+theorem art_W1_ingangTelt (k i : Dag) : art_W1_lid1_uiterlijk k (some i) = art_W1_lid1_uiterlijk i none := rfl
+
+/-- **Wie de eerste keer thuisbleef, stemt bij een herstemming in de hele gemeente gewoon mee**, maar niet wie elders kon stemmen: met een pas of volmacht die hier niet is
+ingeleverd, of per brief. Iemand van buiten stemt alleen mee als hij dat de eerste keer ook hier deed. -/
+theorem art_V7_wieMag (p b h : Bool) : art_V7_lid2_bevoegd ⟨true, false, p, b, h⟩ = (!p && !b) ∧ art_V7_lid2_bevoegd ⟨false, true, p, b, h⟩ = h ∧
+    art_V7_lid2_bevoegd ⟨false, false, p, b, h⟩ = false := by cases p <;> cases b <;> cases h <;> decide
+
+/-- Bij een herstemming in enkele stembureaus is zelf stemmen de eerste keer wel nodig, en een registratie die niet klopte sluit uit. -/
+theorem art_V7_lid1_elkeEis (g t : Bool) : art_V7_lid1_bevoegd g t = true ↔ g = true ∧ t = false := by cases g <;> cases t <;> decide
+
+/-- **Een fout elders houdt een gekozene niet tegen.** Alleen wie door de fout of door de nieuwe stemming zijn zetel kan verliezen, moet wachten. -/
+theorem art_V5_wieWacht (f k s n : Bool) : art_V5_magToelaten f k s n = false ↔ f = true ∧ (k = true ∨ (s = true ∧ n = true)) := by
+  cases f <;> cases k <;> cases s <;> cases n <;> decide
+
+/-- Wie al lid was, legt alleen zijn openbare betrekkingen over. Een nieuw lid voegt het afschrift toe, bij het kiescollege voor niet-ingezetenen met twee stukken meer. Een
+raadslid van buiten de Europese Unie toont altijd zijn verblijfsrecht, ook als het al zitting had. -/
+theorem art_V3_perGeval : art_V3_stukken .tweedeKamer true false true = [.openbareBetrekkingen] ∧ art_V3_stukken .gemeenteraad false false true = [.openbareBetrekkingen, .afschriftBrp] ∧
+    art_V3_stukken .kiescollegeNietIngezetenen false false true = [.openbareBetrekkingen, .afschriftBrp, .geboorteuittreksel, .bewijsNederlanderschap] ∧
+    art_V3_stukken .tweedeKamer false true true = [.openbareBetrekkingen, .geboorteuittreksel, .bewijsNederlanderschap] ∧
+    art_V3_stukken .gemeenteraad true false false = [.openbareBetrekkingen, .verblijfsgegevens] := by decide
+
+/-- Zonder verboden handeling, zonder verdediging of tijdens het beroep verliest niemand zijn zetel. -/
+theorem art_X8_elkeEis (v g b : Bool) : art_X8_vervallenWerkt v g b = true ↔ v = true ∧ g = true ∧ b = true := by cases v <;> cases g <;> cases b <;> decide
+
+/-- Een vierde tijdelijk ontslag in één zittingsperiode kan niet. -/
+theorem art_X10_lid4_drieKeer (n : Nat) : art_X10_lid4_magNog n = true ↔ n ≤ 2 := by simp [art_X10_lid4_magNog]; omega
+
+/-- **Is een lijst uitgeput, dan zoekt de wet verder in de groep**, maar niet op dezelfde lijst. In `voorbeelduitslag` is er maar één lijst: komt daar niemand meer in aanmerking, dan
+blijft de plaats leeg. Met een tweede, gelijke lijst en andere kandidaten neemt die de zetel over. -/
+theorem art_W3_andereLijst : let tweede : Uitslag := { voorbeelduitslag with groep := voorbeelduitslag.groep ++ [⟨2, [⟨11, 30⟩, ⟨12, 20⟩]⟩] }
+    art_W3_opvolger voorbeelduitslag 0 [0] (fun _ => { f_wilNiet := true }) = none ∧ art_W3_opvolger tweede 0 [0, 1] (fun p => { f_wilNiet := decide (p < 11) }) = some 11 := by decide
+
+/-- **Een voorkeurkandidaat elders in de groep gaat voor de volgende op de lijst**, maar niet in de Eerste Kamer. Persoon 4 haalde op de tweede lijst zeventig stemmen, meer dan de
+drempel van vijftig, en kreeg geen zetel. Valt persoon 1 weg, dan komt 4 en niet nummer 2 van de eerste lijst. -/
+theorem art_W1_voorkeurElders : let u : Uitslag := { orgaan := .gemeenteraad, V := 900, n := 9, groepszetels := 1, groep := [⟨1, [⟨1, 300⟩, ⟨2, 20⟩]⟩, ⟨2, [⟨4, 70⟩]⟩] }
+    let weg : Nat → Opvolgingsfeiten := fun p => { c_eigenVacature := p == 1 }
+    art_W1_opvolger u 0 weg = some 4 ∧ art_W1_lid3_voorkeur { u with orgaan := .eersteKamer, groep := [⟨1, [⟨1, 300⟩, ⟨2, 20⟩]⟩, ⟨2, [⟨4, 170⟩]⟩] } 0 = [] ∧
+      art_W1_opvolger { u with orgaan := .eersteKamer } 0 weg = some 2 := by decide
+
+/-- De laatste dag om een benoeming aan te nemen telt mee, de dag erna niet. Terugkomen kan tot de toelating. -/
+theorem art_V2_laatsteDag : let d := Datum.nr ⟨2026, 9, 8⟩
+    art_V2_aangenomen .voorEersteSamenkomst d (some (Datum.nr ⟨2026, 9, 18⟩)) false = true ∧ art_V2_aangenomen .voorEersteSamenkomst d (some (Datum.nr ⟨2026, 9, 19⟩)) false = false ∧
+      art_V2_aangenomen .voorEersteSamenkomst d (some d) true = false := by decide
+
+/-- **Elk van de acht gronden sluit alleen al uit van opvolging.** Wie lid is als tijdelijk vervanger, kan wel een vaste plaats krijgen. -/
+theorem art_W2_elkeGrond : art_W2_inAanmerking {} = true ∧ art_W2_inAanmerking { e_lidOfBenoemd := true, alleenTijdelijkeVervanger := true } = true ∧
+    [({ a_overleden := true } : Opvolgingsfeiten), { b_tijdelijkOntslag := true }, { c_eigenVacature := true }, { d_geweigerdOfNietToegelaten := true }, { e_lidOfBenoemd := true },
+      { f_wilNiet := true }, { g_eigenPlaatsOpen := true }, { h_nietBenoembaar := true }].any art_W2_inAanmerking = false := by decide
+
+/-- **Een raadslid dat opstapt, blijft zitten tot zijn opvolger er is**, of tot vaststaat dat er geen komt. Een Kamerlid is meteen weg, en een tijdelijk vervanger ook. -/
+theorem art_X6_elkeEis (v o g : Bool) : (art_X6_blijftNogLid .gemeenteraad v o g = true ↔ v = false ∧ o = false ∧ g = false) ∧ art_X6_blijftNogLid .tweedeKamer v o g = false := by
+  cases v <;> cases o <;> cases g <;> decide
+
+/-- **Een kandidaat van zeventien kan worden toegelaten als hij op tijd jarig is**: uiterlijk op de dag van de eerste samenkomst. -/
+theorem art_V4_opTijdJarig : art_V4_lid1_leeftijd ⟨2008, 3, 31⟩ ⟨2026, 3, 31⟩ 18 = true ∧ art_V4_lid1_leeftijd ⟨2008, 4, 1⟩ ⟨2026, 3, 31⟩ 18 = false := by decide
+
 end Wetgeving.Kieswet

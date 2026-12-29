@@ -125,4 +125,31 @@ def art_G4_lid3_uiterlijk (dagtekening : Dag) : Dag := art_Z12_verschuif (dagtek
 example : art_G1_lid4d_teLang "ONS Nissewaard" = false ∧
     art_G1_lid4d_teLang "Partij voor de Duidelijke Aanduiding" = true := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Vijfendertig tekens past nog, met spaties en al; het zesendertigste niet. -/
+theorem art_G1_vijfendertig : art_G1_lid4d_teLang "Partij voor Duidelijke Aanduidingen" = false ∧ art_G1_lid4d_teLang "Partij voor Duidelijke Aanduidingen!" = true := by decide
+
+/-- **Eén verkiezing overslaan kost een partij haar naam.** De aanduiding blijft alleen staan als de partij nog bestaat, er niet om vraagt, niet verboden is en de laatste keer meedeed. -/
+theorem art_G1_lid7_blijft (o v b l : Bool) : art_G1_lid7_schrappen o v b l = false ↔ o = false ∧ v = false ∧ b = false ∧ l = true := by
+  cases o <;> cases v <;> cases b <;> cases l <;> decide
+
+/-- Een logo komt er alleen bij een geregistreerde naam, en elk van de vijf andere gronden houdt het tegen. -/
+theorem art_G1a_elkeEis (r a b c d e : Bool) : art_G1a_lid2_logoToegestaan r a b c d e = true ↔ r = true ∧ a = false ∧ b = false ∧ c = false ∧ d = false ∧ e = false := by
+  cases r <;> cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+/-- **Alleen bij het waterschap kan een stichting meedoen.** Een vereniging met volledige rechtsbevoegdheid kan dat overal. -/
+theorem art_G1_stichting (o : Vertegenwoordiging) : (art_G1_rechtsvorm o .stichting = true ↔ o = .algemeenBestuur) ∧ art_G1_rechtsvorm o .verenigingVolledigRechtsbevoegd = true ∧
+    art_G1_rechtsvorm o .anders = false := by cases o <;> decide
+
+/-- **Een naam werkt naar beneden door, niet opzij.** Van de staten naar de raad wel, naar het waterschap niet, en van de Tweede Kamer niet naar het Europees Parlement. Verwarring met
+een eigen registratie houdt de doorwerking tegen, behalve bij de Eerste Kamer: daar is geen eigen register. -/
+theorem art_G4_doorwerking (w : Bool) : art_G4_geldt .provincialeStaten .gemeenteraad w = !w ∧ art_G4_geldt .provincialeStaten .algemeenBestuur w = false ∧
+    art_G4_geldt .tweedeKamer .europeesParlement w = false ∧ art_G4_geldt .tweedeKamer .eersteKamer w = true ∧ art_G4_geldt .eilandsraad .kiescollegeCaribisch w = !w := by cases w <;> decide
+
+/-- Het lagere bureau heeft twee weken: na een blad van dinsdag 8 september tot en met dinsdag 22 september 2026. -/
+theorem art_G4_tweeWeken : art_G4_lid3_uiterlijk (Datum.nr ⟨2026, 9, 8⟩) = Datum.nr ⟨2026, 9, 22⟩ := by decide
+
 end Wetgeving.Kieswet

@@ -328,4 +328,17 @@ theorem art_Yb_zonderBesluit (b : Epidemiebesluit) (v : Verkiezingsdagen) (e : D
   simp [hk, art_Yb11_handeling, art_Yb10_documentVoldoet]
   decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Zonder maatregelen, of zonder verkiezing in zicht, is er geen koninklijk besluit mogelijk. -/
+theorem art_Yb1_elkeEis (m v : Bool) : art_Yb1_lid1_besluitMogelijk m v = true ↔ m = true ∧ v = true := by cases m <;> cases v <;> decide
+
+/-- **Een digitale zitting gaat alleen door als het publiek ook iets kan zeggen**, behalve bij het hoofdstembureau. De orde moet altijd te handhaven zijn. -/
+theorem art_Yb5_elkeEis (z : Zitting) (a o : Bool) : art_Yb5_lid3_gaatDoor z [{}] a o = true ↔ o = true ∧ (z = .hoofdstembureau ∨ a = true) := by cases z <;> cases a <;> cases o <;> decide
+
+/-- **De waarnemer heeft precies twee etmalen meer dan de kiezer die om een nieuwe stempas komt**: de een kan tot twaalf uur de dag erna, de ander tot twaalf uur de dag ervoor. -/
+theorem art_Yb9a_tweeEtmalen : art_Yb9a_lid5_verslag.1.dag raad2026 = art_K3_mondeling.1.dag raad2026 + 2 ∧ art_Yb9a_lid5_verslag.2 = art_K3_mondeling.2 ∧ art_Yb9a_lid5_verslag.2 = 720 := by decide
+
 end Wetgeving.Kieswet

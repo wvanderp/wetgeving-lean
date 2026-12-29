@@ -311,4 +311,43 @@ example : let p := { voorbeeldJarig with
     art_B2a_kiesgerechtigd (· == 1) p peildagen2022 = true ∧
     art_B3_kiesgerechtigd (· == 1) p peildagen2022 = false := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Tien jaar Nederland is genoeg, negen niet.** Een Nederlander op Curaçao kiest de Tweede Kamer en het kiescollege mee na tien jaar als ingezetene, of door de openbare dienst.
+Wie elders in het buitenland woont, heeft daar niets voor nodig. -/
+theorem art_B1_tienJaar (n : Nat) (o : Bool) : let p : Persoon Nat := { voorbeeldJarig with woonplaats := .arubaCuracaoSintMaarten, jarenIngezeteneGeweest := n, nederlandseOpenbareDienst := o }
+    (art_B1_kiesgerechtigd p peildagen2022 = true ↔ 10 ≤ n ∨ o = true) ∧ art_Pa2_kiesgerechtigd p peildagen2022 = art_B1_kiesgerechtigd p peildagen2022 ∧
+      art_Pa2_kiesgerechtigd ({ voorbeeldJarig with woonplaats := .elders } : Persoon Nat) peildagen2022 = true ∧ art_Pa2_kiesgerechtigd voorbeeldJarig peildagen2022 = false := by
+  intro p
+  have ha : p.achttien peildagen2022 = true := by
+    show voorbeeldJarig.achttien peildagen2022 = true
+    decide
+  have ho : p.ontzet peildagen2022.kandidaatstelling = false := rfl
+  have h : art_B1_kiesgerechtigd p peildagen2022 = (decide (10 ≤ n) || o) := by
+    simp only [art_B1_kiesgerechtigd, ha, ho]; simp [p, voorbeeldJarig, art_B1_lid2_uitgezonderd]
+  refine ⟨by rw [h]; simp, ?_, by decide, by decide⟩
+  rw [h]; simp only [art_Pa2_kiesgerechtigd, ha, ho]; simp [p, voorbeeldJarig, art_B1_lid2_uitgezonderd, Woonplaats.inNederland]
+
+/-- **Een gevangene met recht op verlof stemt zelf.** Alleen wie vastzit, niet weg kan en geen verlof heeft, moet iemand machtigen. -/
+theorem art_B6_elkeEis (v b p : Bool) : art_B6_alleenBijVolmacht v b p = true ↔ v = true ∧ b = false ∧ p = false := by cases v <;> cases b <;> cases p <;> decide
+
+/-- **Wie in zijn eigen land niet mag stemmen, mag het hier voor Europa ook niet.** Voor een Nederlander telt een uitsluiting elders niet. -/
+theorem art_Y3_uitgeslotenElders (u : Bool) : let p : Persoon Nat := { voorbeeldJarig with uitgeslotenInEigenLidstaat := u }
+    art_Y3_kiesgerechtigd { p with nederlander := false } peildagen2022 = !u ∧ art_Y3_kiesgerechtigd p peildagen2022 = true := by cases u <;> decide
+
+/-- **Op Bonaire helpt een paspoort van de Europese Unie niet.** Wie geen Nederlander is, heeft verblijfsrecht én vijf jaar nodig; werken voor een internationale organisatie met een zetelverdrag
+telt als verblijfsrecht. -/
+theorem art_Ya14_elkeEis (b z : Bool) : let p := fun n => ({ voorbeeldJarig with nederlander := false, woonplaats := .openbaarLichaam 1, verblijfBES := b, zetelverdrag := z, onafgebrokenJaren := n } : Persoon Nat)
+    art_Ya14_kiesgerechtigd (· == 1) (p 5) peildagen2022 = (b || z) ∧ art_Ya14_kiesgerechtigd (· == 1) (p 4) peildagen2022 = false := by cases b <;> cases z <;> decide
+
+/-- **Eén adres beslist over gemeente én waterschap.** Zonder tegenbewijs volgt het waterschap van art. B 4 lid 3 uit de gemeente van lid 2. -/
+theorem art_B4_zelfdeAdres {G W : Type} (f : G → W) (i : Option (WetBasisregistratiePersonen.Persoonslijststatus × G)) :
+    art_B4_lid3_waterschap f i none = (art_B4_lid2_woonplaats i none).bind fun | .gemeente g => some (f g) | _ => none := by
+  rcases i with _ | ⟨p, g⟩
+  · rfl
+  · simp only [art_B4_lid3_waterschap, art_B4_lid2_woonplaats, Option.orElse, Option.bind_some]
+    split <;> rfl
+
 end Wetgeving.Kieswet

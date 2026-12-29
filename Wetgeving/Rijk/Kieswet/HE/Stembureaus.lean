@@ -239,4 +239,32 @@ theorem art_E4_lidUitgesloten (b : Bureau) (p : Bureaukandidaat) (d : Peildagen)
 def art_E20_lid2_laatsteJaar (eersteJaar : Nat) (laatsteJaarVoorganger : Option Nat) : Nat :=
   laatsteJaarVoorganger.getD (eersteJaar + 3)
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Vier kalenderjaren, het eerste meegeteld.** Wie voor 2026 is benoemd, blijft tot en met 2029; een opvolger in 2028 maakt alleen de tijd van zijn voorganger af. -/
+theorem art_E20_vierJaren : art_E20_lid2_laatsteJaar 2026 none = 2029 ∧ art_E20_lid2_laatsteJaar 2028 (some 2029) = 2029 := by decide
+
+/-- **Een bureau dat over zetels gaat, kan niet staken**: elk aantal leden dat de wet noemt, is oneven. Alleen de gemeente en de eilanden kunnen met drie toe. -/
+theorem Bureau.aantallen_oneven (b : Bureau) (o : Vertegenwoordiging) (l : List Nat) (h : b.aantallen o = some l) : l.all (· % 2 == 1) = true ∧ 5 ∈ l ∧
+    (3 ∈ l ↔ b = .centraal ∧ (o = .gemeenteraad ∨ o = .eilandsraad ∨ o = .kiescollegeCaribisch)) ∧ l.all (· ≤ 5) = true := by
+  cases b <;> cases o <;> simp [Bureau.aantallen] at h <;> subst h <;> decide
+
+/-- Drie plaatsvervangers zijn genoeg, twee niet. -/
+theorem Bureau.plaatsvervangers_drie (n : Nat) : Bureau.hoofd.plaatsvervangersGenoeg n = some (decide (3 ≤ n)) ∧ Bureau.centraal.plaatsvervangersGenoeg 2 = some false ∧
+    Bureau.nationaalBrief.plaatsvervangersGenoeg 3 = some true := ⟨rfl, by decide, by decide⟩
+
+/-- Alleen de Tweede Kamer, provinciale staten en de Eerste Kamer kennen meer dan één kring. -/
+theorem eenKieskring_uitzonderingen (o : Vertegenwoordiging) : eenKieskring o = false ↔ o = .tweedeKamer ∨ o = .provincialeStaten ∨ o = .eersteKamer := by cases o <;> decide
+
+/-- **Een kandidaat uit een andere kieskring kan in een stembureau zitten, maar niet in het hoofdstembureau.** Zonder training kan het juist alleen daar en in het centraal stembureau. -/
+theorem art_E4_kandidaatElders (b : Bureau) : let p : Bureaukandidaat := { geboren := ⟨1990, 1, 1⟩, kandidaat := true }
+    (art_E4_benoembaar b p peildagen2022 = false ↔ b = .hoofd) ∧
+      (art_E4_benoembaar b { geboren := ⟨1990, 1, 1⟩, trainingGevolgdEnKundig := false } peildagen2022 = true ↔ b = .hoofd ∨ b = .centraal) := by cases b <;> decide
+
+/-- **De Tweede Kamer en het Europees Parlement hebben altijd hoofdstembureaus**, een provincie alleen als zij in kieskringen is verdeeld. -/
+theorem art_E10_E11_wanneer (k : Nat) : art_E10_E11_hoofdstembureau .tweedeKamer k = true ∧ art_E10_E11_hoofdstembureau .europeesParlement k = true ∧
+    art_E10_E11_hoofdstembureau .provincialeStaten 1 = false ∧ art_E10_E11_hoofdstembureau .provincialeStaten 2 = true ∧ art_E10_E11_hoofdstembureau .gemeenteraad 1 = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 end Wetgeving.Kieswet

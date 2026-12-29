@@ -30,14 +30,17 @@ def ronselenTot2026_straf : Strafbedreiging × Feitsoort := (hechtenisOfBoete (.
 @[artikel "Z 8", artikel "Z 11"]
 def ronselen_straf : Strafbedreiging × Feitsoort := (gevangenisOfBoete (maand 6) .derde, art_Z11_soort .ronselen)
 
-/-- De strafbedreiging hierboven is die van `art_Z1_Z10_straf`. -/
-theorem ronselen_straf_gelijk :
-    art_Z1_Z10_straf .ronselen = (.gevangenisstraf (.maanden 6), .derde) ∧ (Duur.maanden 6).inDagen = maand 6 := by decide
-
 /-- Een maat voor "de gunstigste bepaling": de langste vrijheidsstraf in dagen. De boete is gelijk gebleven. -/
 def vrijheidsstrafDagen (s : Strafbedreiging × Feitsoort) : Nat :=
   let m := s.1.maxima s.2
   max (m.gevangenisstraf.getD 0) (m.hechtenis.getD 0)
+
+/-- De strafbedreiging hierboven is die van `art_Z1_Z10_straf`. -/
+theorem ronselen_straf_gelijk :
+    art_Z1_Z10_straf .ronselen = (.gevangenisstraf (.maanden 6), .derde) ∧ ronselen_straf.1 = gevangenisOfBoete (Duur.maanden 6).inDagen .derde ∧ ronselen_straf.2 = .misdrijf := by decide
+
+/-- **De dreiging is zes keer zo zwaar geworden**: van een maand hechtenis naar zes maanden gevangenis. -/
+theorem ronselen_zesKeer : vrijheidsstrafDagen ronselenTot2026_straf = maand 1 ∧ vrijheidsstrafDagen ronselen_straf = 6 * vrijheidsstrafDagen ronselenTot2026_straf := by decide
 
 /-- Welke straf dreigt voor ronselen op `feit`? `none`: niet strafbaar. Vóór 2026 moet ook de oude omschrijving zijn vervuld (art. 1 lid 1
 Wetboek van Strafrecht); daarna telt alleen de nieuwe. -/

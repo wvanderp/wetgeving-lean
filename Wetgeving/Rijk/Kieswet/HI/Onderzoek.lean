@@ -284,4 +284,37 @@ example : (art_I6_onderzoek .gemeenteraad 50
 example : art_I14_volgorde [⟨10, some 500, 20⟩, ⟨20, some 900, 20⟩, ⟨30, none, 5⟩, ⟨40, none, 20⟩] =
     [20, 10, 40, 30] := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **De nummers lopen door van de zittende partijen naar de nieuwe.** Van vier lijsten krijgen de twee met zetels 1 en 2, naar stemmen; daarna komt wie in de meeste kringen meedoet. Een lijst die
+pas in beroep geldig wordt, sluit achteraan aan. -/
+theorem art_I14_nummers : let ls : List TeNummeren := [⟨10, some 500, 20⟩, ⟨20, some 900, 20⟩, ⟨30, none, 5⟩, ⟨40, none, 20⟩]
+    [20, 10, 40, 30].map (art_I14_nummer ls) = [1, 2, 3, 4] ∧ art_I16_lid2_nummer (art_I14_nummer ls 30) = 5 := by decide
+
+/-- Bij een samenvoeging tellen alleen de stemmen van partijen met een zetel; één zetel is genoeg. -/
+theorem art_I14_lid2_alleenMetZetel : art_I14_lid2_stemmen [(500, 3), (200, 0)] = some 500 ∧ art_I14_lid2_stemmen [(500, 3), (200, 1)] = some 700 ∧ art_I14_lid2_stemmen [(200, 0)] = none := by decide
+
+/-- De naam boven de lijst vervalt door elk van de twee gebreken, en beroep staat open voor elk van de twee groepen. -/
+theorem art_I6_I7_elkApart (a b : Bool) : (art_I6_lid2_aanduidingGeschrapt a b = false ↔ a = false ∧ b = false) ∧ (art_I7_beroepsgerechtigd a b = false ↔ a = false ∧ b = false) := by
+  cases a <;> cases b <;> decide
+
+/-- **Herstellen bij de rechter kan alleen als het bureau het verzuim had moeten melden en dat niet deed.** Voor een kandidaat die op twee lijsten staat, helpt dat niet: dat is geen herstelbaar verzuim. -/
+theorem art_I8_nietGemeld (k : Bool) : art_I8_herstelInBeroep (.kandidaatGeschrapt .b_instemming) k = !k ∧ art_I8_herstelInBeroep (.kandidaatGeschrapt .g_meerLijsten) k = false := by cases k <;> decide
+
+/-- **Zonder betaling is een lijst ongeldig, tenzij de partij al een zetel had.** De Eerste Kamer kent geen waarborgsom. -/
+theorem art_I5_betaling : let l : IngeleverdeLijst := { betalingsbewijs := false, kandidaten := [{ persoon := 1 }] }
+    art_I5_ongeldig .gemeenteraad l = [.b_betaling] ∧ art_I5_ongeldig .gemeenteraad { l with betalingsbewijs := true } = [] ∧
+      art_I5_ongeldig .gemeenteraad { l with voorgeschiedenis := .zelfdeAanduiding 1 } = [] ∧ art_I5_ongeldig .eersteKamer l = [] := by decide
+
+/-- **Wie buiten Nederland woont, heeft een gemachtigde nodig**; alleen voor het kiescollege van niet-ingezetenen kan het ook met elektronische berichten. -/
+theorem art_I6_gemachtigde (o : Vertegenwoordiging) : let k : KandidaatOpLijst := { persoon := 1, woontBuiten := true }
+    art_I6_vanToepassing o k .c_gemachtigde = true ∧ art_I6_vanToepassing o { k with gemachtigde := true } .c_gemachtigde = false ∧
+      (art_I6_vanToepassing o { k with elektronischeKennisgeving := true } .c_gemachtigde = false ↔ o = .kiescollegeNietIngezetenen) := by cases o <;> decide
+
+/-- Alleen voor het Europees Parlement moet een kandidaat verklaren dat hij niet ook in een ander land op de lijst staat. -/
+theorem art_Y17_alleenEuropa (o : Vertegenwoordiging) : (art_I6_vanToepassing o { persoon := 1, verklaringY13 := false } .y17_andereLidstaat = true ↔ o = .europeesParlement) ∧
+    art_I6_vanToepassing o { persoon := 1 } .y17_andereLidstaat = false := by cases o <;> decide
+
 end Wetgeving.Kieswet

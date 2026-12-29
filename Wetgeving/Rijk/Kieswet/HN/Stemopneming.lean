@@ -208,4 +208,28 @@ theorem art_Y22b_alleenEuropa (o : Vertegenwoordiging) : art_Y22b_magMeedelen o 
 example : art_Na12_opnieuwTellen { perKandidaat := [[60, 20], [18, 1]], blanco := 2, ongeldig := 1, stempassen := 100 }
     false false false = true := by decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Een briefstem op alleen een lijst gaat naar de eerste kandidaat**, tenzij de kiezer er een andere bij schreef. Een verkeerd of herkenbaar biljet is altijd ongeldig, ook als het
+verder leeg of juist is ingevuld. -/
+theorem art_N26_gevallen (l k : Nat) (g b : Bool) (n : Option Nat) : art_N26_stem ⟨true, some l, none, false, b, false⟩ = (if b then .ongeldig else .geldig l 1) ∧
+    art_N26_stem ⟨true, some l, some k, false, b, false⟩ = .geldig l k ∧ art_N26_stem ⟨true, none, some k, false, b, false⟩ = .ongeldig ∧
+    art_N26_stem ⟨false, some l, n, g, b, false⟩ = .ongeldig ∧ art_N26_stem ⟨true, some l, n, g, b, true⟩ = .ongeldig := by cases b <;> cases g <;> cases n <;> simp [art_N26_stem]
+
+/-- In het stemlokaal is een leeg biljet blanco en een goed ingevuld biljet geldig; één herkenbaar teken maakt het tweede ongeldig. -/
+theorem art_N7_gevallen (l k : Nat) (a : Bool) : art_N7_stem { roodGemaakt := false, keuze := none } = .blanco ∧ art_N7_stem { andersBeschreven := a, keuze := some (l, k) } = .geldig l k ∧
+    art_N7_stem { andersBeschreven := a, keuze := some (l, k), herkenbaar := true } = .ongeldig ∧ art_N7_stem { keuze := none } = .ongeldig := by cases a <;> simp [art_N7_stem]
+
+/-- **Opnieuw tellen vraagt een ernstig vermoeden dat ook een zetel kan schelen, en kan niet meer na de uitslag.** Voor de Eerste Kamer is dat allemaal niet nodig. -/
+theorem art_P21_elkeEis (e z u : Bool) : (art_P21_bevoegd .tweedeKamer e z u = true ↔ e = true ∧ z = true ∧ u = false) ∧ art_P21_bevoegd .eersteKamer e z u = true := by
+  cases e <;> cases z <;> cases u <;> decide
+
+/-- **Bij 51 tegen 49 stemmen om één zetel telt een fout van drie, niet van twee.** Met twee stemmen minder staat het gelijk en beslist het lot, hier voor de eerste lijst. -/
+theorem zetelsGevoelig_drie : zetelsGevoelig .gemeenteraad 1 [⟨51, 9⟩, ⟨49, 9⟩] 0 2 = false ∧ zetelsGevoelig .gemeenteraad 1 [⟨51, 9⟩, ⟨49, 9⟩] 0 3 = true := by decide
+
+/-- Centraal tellen kan nog op de dag van de kandidaatstelling worden bekendgemaakt, en een dag later niet meer. -/
+theorem art_N1_uiterlijk (k : Nat) : art_N1_centraalTellen k k = true ∧ art_N1_centraalTellen (k + 1) k = false := by simp [art_N1_centraalTellen]
+
 end Wetgeving.Kieswet

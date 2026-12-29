@@ -109,9 +109,8 @@ def kiesgerechtigden2023 : Nat :=
   2747402 + 2102298 + 1987470 + 1618965 + 1033686 + 913363 + 873557 + 519118 + 462817 + 399405 + 313632 +
     294064 + 14620 + 1941 + 917
 
--- Art. Ua 4: 37.455 geregistreerde kiezers en 25 leden geven stemwaarde 20. Het inwonertal van Nederland is
--- hier de som van de provincies.
-example : art_Ua4_stemwaarde 37455 25 ((stemwaarden2023.take 12).map (·.1)).sum kiesgerechtigden2023 = 20 := by
+/-- Art. Ua 4: 37.455 geregistreerde kiezers en 25 leden geven stemwaarde 20. Het inwonertal van Nederland is hier de som van de provincies. -/
+theorem stemwaarde2023_nietIngezetenen : art_Ua4_stemwaarde 37455 25 ((stemwaarden2023.take 12).map (·.1)).sum kiesgerechtigden2023 = 20 := by
   decide
 
 /-- De gewogen stemcijfers van de zestien lijsten van 30 mei 2023. -/
@@ -123,5 +122,28 @@ set_option maxRecDepth 20000 in
 /-- Art. U 7–U 9 geven de vastgestelde 75 zetels. -/
 theorem eersteKamer2023_uitslag : zetelverdeling .eersteKamer 75 eersteKamer2023 =
     [16, 10, 7, 7, 6, 5, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1] := by decide
+
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Het stembureau van de staten kan staken, een gewoon stembureau in kleinste bezetting niet.** De voorzitter en drie leden zijn met zijn vieren, en vier is even; daarom geeft art.
+T 9 bij staken de voorzitter de doorslag. -/
+theorem art_T3_kanStaken (v : Bool) : art_T3_stembureau = 4 ∧ art_T9_beslissing 2 2 v = v ∧ art_T9_beslissing 3 1 v = true ∧ art_T9_beslissing 1 3 v = false := by cases v <;> decide
+
+/-- Een statenlid neemt één volmacht aan en geen tweede, en alleen op papier, vooraf en van een lid dat wil. Elektronisch kan het alleen in een kiescollege. -/
+theorem art_T4_elkeEis (a s g : Bool) (n : Nat) : art_T4_lid2_geldig ⟨a, s, false, g, n⟩ = true ↔ a = true ∧ s = true ∧ g = true ∧ n = 0 := by
+  cases a <;> cases s <;> cases g <;> simp [art_T4_lid2_geldig, art_T4_lid2_maximumVolmachten]
+
+/-- Eén biljet te veel maakt de stemming nietig; precies evenveel biljetten als leden en gemachtigden niet. -/
+theorem art_T6_eenTeVeel (l g : Nat) : art_T6_nietig (l + g) l g = false ∧ art_T6_nietig (l + g + 1) l g = true := by simp [art_T6_nietig]
+
+/-- **Na een ontbinding telt soms de bevolking van vier maanden eerder.** Bij een kandidaatstelling in februari is dat 1 oktober van het jaar ervoor, in mei 1 januari en in juni
+1 februari. Zijn de cijfers er op tijd, dan geldt altijd 1 januari. -/
+theorem art_U2_vierMaanden (o : Bool) : [2, 4, 5, 6].map (fun m => art_U2_peildatum ⟨2026, m, 12⟩ true false) = [⟨2025, 10, 1⟩, ⟨2025, 12, 1⟩, ⟨2026, 1, 1⟩, ⟨2026, 2, 1⟩] ∧
+    art_U2_peildatum ⟨2026, 6, 12⟩ o true = ⟨2026, 1, 1⟩ ∧ art_U2_peildatum ⟨2026, 6, 12⟩ false o = ⟨2026, 1, 1⟩ := by cases o <;> decide
+
+/-- De stemwaarde van het kiescollege in ronde getallen: tienduizend kiezers op tien leden is tien per honderdste lid, en duizend inwoners per kiezer maakt daar tienduizend van. -/
+theorem art_Ua4_rondeGetallen : art_Ua4_stemwaarde 10000 10 1000 1 = 10000 := by decide
 
 end Wetgeving.Kieswet

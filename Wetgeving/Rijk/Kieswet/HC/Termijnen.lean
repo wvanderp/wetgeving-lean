@@ -176,9 +176,9 @@ def art_K3_mondeling : Termijn × Nat := (.voorStemming 1, uur 12)
 @[artikel "M 3" 3]
 def art_M3_lid3_verzoek : Termijn := .voorStemming 28
 
-/-- Art. M 6b lid 3 en 4: een vervangend briefstembewijs, schriftelijk of mondeling (tot twaalf uur). -/
+/-- Art. M 6b lid 3 en 4: een vervangend briefstembewijs: schriftelijk uiterlijk op de twaalfde dag, mondeling op de negende dag tot twaalf uur. -/
 @[artikel "M 6b" 3, artikel "M 6b" 4]
-def art_M6b_verzoek (mondeling : Bool) : Termijn := .voorStemming (if mondeling then 9 else 12)
+def art_M6b_verzoek (mondeling : Bool) : Termijn × Nat := if mondeling then (.voorStemming 9, uur 12) else (.voorStemming 12, uur 24)
 
 /-- Art. M 5 lid 3: het uittreksel van ongeldige briefstembewijzen. -/
 @[artikel "M 5" 3]
@@ -266,5 +266,68 @@ theorem raad2026_volgorde :
     [Datum.nr ⟨2025, 12, 22⟩, Datum.nr ⟨2025, 12, 24⟩, Datum.nr ⟨2026, 2, 2⟩, Datum.nr ⟨2026, 2, 6⟩,
       Datum.nr ⟨2026, 2, 16⟩, Datum.nr ⟨2026, 3, 4⟩, Datum.nr ⟨2026, 3, 13⟩, Datum.nr ⟨2026, 3, 17⟩,
       Datum.nr ⟨2026, 3, 18⟩, Datum.nr ⟨2026, 3, 26⟩] := by decide
+
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- De verkiezing van het Europees Parlement van 6 juni 2024. Zij viel op een donderdag. Een termijn die bij de ene verkiezing door een weekend opschuift, doet dat bij de
+andere niet, zodat de twee kalenders samen ook een verschil van één dag laten zien. -/
+def europa2024 : Verkiezingsdagen := ⟨Datum.nr ⟨2024, 4, 23⟩, Datum.nr ⟨2024, 6, 6⟩⟩
+
+/-- **De kalender voor de lijsten**: bekendmaking van de inlevering, beslissing over de lijsten en de volgorde voor benoemingen. -/
+theorem kalender_lijsten : [art_H1_lid2_mededeling, art_S2_beslissing, art_H10a_lid4_volgorde].map (fun t => (t.dag raad2026, t.dag europa2024)) =
+    [(Datum.nr ⟨2026, 1, 12⟩, Datum.nr ⟨2024, 4, 2⟩), (Datum.nr ⟨2026, 2, 12⟩, Datum.nr ⟨2024, 5, 3⟩), (Datum.nr ⟨2026, 2, 16⟩, Datum.nr ⟨2024, 5, 7⟩)] := by decide
+
+set_option maxRecDepth 8000 in
+/-- **De kalender voor wie per brief stemt**: verzending, verzoek, vervangend bewijs op papier en mondeling, uittreksel, begin van de telling en de laatste dag voor een
+enveloppe via een ambassade. Wie te laat is voor een brief, kan nog drie dagen langer langskomen. In 2024 viel de laatste dag voor een
+verzoek op Hemelvaartsdag; de vrijdag daarna was gelijkgesteld (art. Z 12 lid 4), dus werd het maandag 13 mei. -/
+theorem kalender_briefstemmen : [art_M6_lid3_verzending, art_M3_lid3_verzoek, (art_M6b_verzoek false).1, (art_M6b_verzoek true).1, art_M5_lid3_uittreksel, art_N16_lid1_vanaf,
+      (art_M8_M9_retourTot true).1].map (fun t => (t.dag raad2026, t.dag europa2024)) =
+    [(Datum.nr ⟨2025, 12, 24⟩, Datum.nr ⟨2024, 3, 14⟩), (Datum.nr ⟨2026, 2, 18⟩, Datum.nr ⟨2024, 5, 13⟩), (Datum.nr ⟨2026, 3, 6⟩, Datum.nr ⟨2024, 5, 27⟩),
+      (Datum.nr ⟨2026, 3, 9⟩, Datum.nr ⟨2024, 5, 28⟩), (Datum.nr ⟨2026, 3, 10⟩, Datum.nr ⟨2024, 5, 29⟩), (Datum.nr ⟨2026, 3, 11⟩, Datum.nr ⟨2024, 5, 30⟩),
+      (Datum.nr ⟨2026, 3, 23⟩, Datum.nr ⟨2024, 6, 11⟩)] := by decide
+
+set_option maxRecDepth 8000 in
+/-- **De kalender rond de stemdag**: verzoeken van kiezers in het buitenland, de lijsten voor de Eerste Kamer, het uittreksel van ongeldige passen, het hoofdstembureau en
+de nieuwe uitslag na een hertelling door het orgaan. -/
+theorem kalender_stemdag : [art_K3_schriftelijk true, art_S13_openbaar, art_J7a_lid1_uittreksel, art_O4_zitting, art_V9_lid1_uitslag].map (fun t => (t.dag raad2026, t.dag europa2024)) =
+    [(Datum.nr ⟨2026, 2, 4⟩, Datum.nr ⟨2024, 4, 25⟩), (Datum.nr ⟨2026, 3, 11⟩, Datum.nr ⟨2024, 5, 30⟩), (Datum.nr ⟨2026, 3, 17⟩, Datum.nr ⟨2024, 6, 5⟩),
+      (Datum.nr ⟨2026, 3, 23⟩, Datum.nr ⟨2024, 6, 11⟩), (Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2024, 6, 20⟩)] := by decide
+
+/-- **Wie langskomt, heeft tot het middaguur**, zowel voor een kiezerspas of stempas als voor een vervangend briefstembewijs. Een brief mag de hele dag nog binnenkomen. -/
+theorem mondeling_totMiddag : art_K3_mondeling.2 = 720 ∧ (art_M6b_verzoek true).2 = 720 ∧ (art_M6b_verzoek false).2 = 24 * 60 := by decide
+
+/-- Een ondersteuningsverklaring tekenen kan van veertien dagen vóór de kandidaatstelling tot en met die dag zelf, dus op vijftien dagen. -/
+theorem art_H4_lid3_venster (k s d : Nat) (h : 14 ≤ k) : art_H4_lid3_tijdig ⟨k, s⟩ d = true ↔ k ≤ d + 14 ∧ d ≤ k := by
+  have h1 : art_H4_lid3_tijdig ⟨k, s⟩ d = (decide (k - 14 ≤ d) && decide (d ≤ k)) := rfl
+  rw [h1, Bool.and_eq_true, decide_eq_true_iff, decide_eq_true_iff]
+  omega
+
+/-- Het beroep over een aanduiding eindigt een week na een blad van maandag, want de zesde dag is een zondag; na een blad van dinsdag ook op maandag, de zesde dag zelf. -/
+theorem art_G5_zesdeDag : [2, 3, 4].map (fun d => art_G5_beroepTot (Datum.nr ⟨2026, 11, d⟩)) = [Datum.nr ⟨2026, 11, 9⟩, Datum.nr ⟨2026, 11, 9⟩, Datum.nr ⟨2026, 11, 10⟩] := by decide
+
+/-- **De Eerste Kamer heeft een eigen klok**: registreren kan tot de negenentwintigste dag voor de kandidaatstelling in plaats van de tweeënveertigste, en een verzuim herstellen
+kan een dag langer. -/
+theorem eersteKamer_eigenKlok : let v : Verkiezingsdagen := ⟨Datum.nr ⟨2026, 9, 9⟩, Datum.nr ⟨2026, 10, 13⟩⟩
+    (art_G1_registratieverzoek .eersteKamer).dag v = Datum.nr ⟨2026, 8, 11⟩ ∧ (art_G1_registratieverzoek .tweedeKamer).dag v = Datum.nr ⟨2026, 7, 29⟩ ∧
+      art_I2_lid2_herstelTot .eersteKamer (Datum.nr ⟨2026, 9, 8⟩) = Datum.nr ⟨2026, 9, 11⟩ ∧ art_I2_lid2_herstelTot .tweedeKamer (Datum.nr ⟨2026, 9, 8⟩) = Datum.nr ⟨2026, 9, 10⟩ := by decide
+
+/-- Een lijst inleveren kan vanaf negen uur en niet meer om zeventien uur, en alleen op de dag zelf. -/
+theorem art_H1_lid1_venster : [uur 8 59, uur 9, uur 16 59, uur 17].map (art_H1_lid1_opTijd raad2026 raad2026.kandidaatstelling) = [false, true, true, false] ∧
+    art_H1_lid1_opTijd raad2026 (raad2026.kandidaatstelling + 1) (uur 10) = false := by decide
+
+/-- **Alleen het waterschap mag een dag later tellen**, en een burger van een andere lidstaat kan zich tot en met de dag van de kandidaatstelling melden. -/
+theorem telling_enAanmelding (o : Vertegenwoordiging) : (art_Na1_zitting o = [.naStemming 1, .naStemming 2] ↔ o = .algemeenBestuur) ∧
+    art_Y32_lid3_verzoek.dag raad2026 = raad2026.kandidaatstelling ∧ (art_M8_M9_retourTot false).1.dag raad2026 = raad2026.stemming := by
+  refine ⟨by cases o <;> decide, by decide, by decide⟩
+
+/-- Een melding van een fout moet twee volle etmalen voor de zitting binnen zijn: op de minuut af is op tijd, een minuut later niet. -/
+theorem art_P1b_tweeEtmalen (z : Nat) (h : 2880 ≤ z) : art_P1b_lid3_opTijd (z - 2880) z = true ∧ art_P1b_lid3_opTijd (z - 2879) z = false := by
+  simp only [art_P1b_lid3_opTijd, decide_eq_true_eq, decide_eq_false_iff_not]; omega
+
+/-- **De Eerste Kamer kent haar uitslag dezelfde dag**, elk ander orgaan wacht acht dagen. -/
+theorem art_P20_wachttijd (o : Vertegenwoordiging) : (art_P20_lid1_vanaf o).dag raad2026 = (if o = .eersteKamer then raad2026.stemming else raad2026.stemming + 8) := by cases o <;> decide
 
 end Wetgeving.Kieswet

@@ -250,4 +250,47 @@ theorem art_F1_lid2_tweedePaasdag2027 :
     weekdag (art_Z12_verschuif (art_F1_lid2_kandidaatstelling 2027) + 44) = .donderdag := by
   set_option maxRecDepth 8000 in decide
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Alleen het Europees Parlement zit vijf jaar**; elk ander orgaan vier. -/
+theorem zittingsduur_perOrgaan (o : Vertegenwoordiging) : zittingsduur o = 5 ↔ o = .europeesParlement := by cases o <;> decide
+
+theorem zittingsduur_vier (o : Vertegenwoordiging) (h : o ≠ .europeesParlement) : zittingsduur o = 4 := by cases o <;> first | rfl | exact absurd rfl h
+
+set_option maxRecDepth 8000 in
+/-- **In een jaar met raads- of statenverkiezingen gaat de Tweede Kamer pas in mei weg**: in 2026 en 2027 wel, in 2028 en 2029 niet. -/
+theorem art_C3_perJaar : [2026, 2027, 2028, 2029].map art_C3_lid1_aftreden =
+    [Datum.nr ⟨2026, 5, 27⟩, Datum.nr ⟨2027, 5, 26⟩, Datum.nr ⟨2028, 3, 29⟩, Datum.nr ⟨2029, 4, 4⟩] := by decide
+
+set_option maxRecDepth 8000 in
+/-- **Wie een kamer opvolgt die in mei 2027 aftrad, treedt zelf ook in mei af.** Drie jaar na de uitslag van 20 mei 2027 is het voorjaar van 2030 al voorbij; de eerstvolgende
+woensdag valt in 2031, en dat is weer een statenjaar. Zo blijft de zittingsduur vier jaar. -/
+theorem art_C3_lid2_na2027 : art_C3_lid2_aftreden (Datum.nr ⟨2027, 5, 20⟩) = Datum.nr ⟨2031, 5, 28⟩ := by decide
+
+/-- De Eerste Kamer stemt vierendertig dagen na de kandidaatstelling, het Europees Parlement vierenveertig. Van woensdag 9 september is dat dinsdag 13 oktober 2026. -/
+theorem stemdagen_europaEnSenaat : art_T1_lid1_stemming (Datum.nr ⟨2026, 9, 9⟩) = Datum.nr ⟨2026, 10, 13⟩ ∧
+    art_Y8_lid2_kandidaatstelling (Datum.nr ⟨2024, 6, 6⟩) = Datum.nr ⟨2024, 4, 23⟩ := by decide
+
+/-- De stemming verschuift ten hoogste even ver als de kandidaatstelling eerder viel. -/
+theorem art_J1_verschuiving (n : Nat) : art_J1_lid1_toegestaan n n = true ∧ art_J1_lid1_toegestaan n (n + 1) = false := by
+  simp [art_J1_lid1_toegestaan]
+
+/-- Na ontbinding van de Eerste Kamer is de veertigste dag de laatste, en de dag van het besluit zelf te vroeg. -/
+theorem art_Q5_veertigDagen (d : Nat) : art_Q5_binnenTermijn d (d + 40) = true ∧ art_Q5_binnenTermijn d (d + 41) = false ∧ art_Q5_binnenTermijn d d = false := by
+  have h (a b : Nat) : art_Q5_binnenTermijn a b = (decide (a < b) && decide (b ≤ a + 40)) := rfl
+  simp [h]
+
+set_option maxRecDepth 8000 in
+/-- Vervroegen kan naar maandag tot en met vrijdag van de week ervoor: van zeven tot drie dagen. Het besluit staat er een half jaar van tevoren. -/
+theorem art_F1_lid3_dagen : let w := Datum.nr ⟨2026, 2, 2⟩
+    ([2, 3, 7, 8].map fun n => (art_F1_lid3_vervroegd w n true (Datum.nr ⟨2025, 8, 2⟩)).isSome) = [false, true, true, false] ∧
+      art_F1_lid3_vervroegd w 3 true (Datum.nr ⟨2025, 8, 3⟩) = none ∧ art_F1_lid3_vervroegd w 3 false (Datum.nr ⟨2025, 8, 2⟩) = none := by decide
+
+/-- **Een dag die het gezag mag aanwijzen, verschuift nooit.** Art. Z 12 lid 3 en lid 1 sluiten op elkaar aan: wat niet in een weekend of op een feestdag valt, blijft staan. -/
+theorem art_Z12_lid3_blijftStaan (d : Dag) (h : art_Z12_lid3_magAanwijzen d = true) : art_Z12_verschuif d = d := by
+  have h' : AlgemeneTermijnenwet.teltMee d = true := h
+  simp [art_Z12_verschuif, AlgemeneTermijnenwet.verschuif, AlgemeneTermijnenwet.zoekruimte, AlgemeneTermijnenwet.eersteVanaf, h']
+
 end Wetgeving.Kieswet
