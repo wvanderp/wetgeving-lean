@@ -1,5 +1,6 @@
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetOpenbareManifestaties.H01.Begrippen
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Bekendmaking
 
 /-! Wom paragraaf II, bevoegdheden voor manifestaties op openbare plaatsen. -/
 
@@ -59,19 +60,22 @@ def art5_grondVoorVoorschriftOfBeperking (openbarePlaats naarAanleidingVanKennis
   openbarePlaats && naarAanleidingVanKennisgeving && !betreftInhoud &&
     art2_belangVordertMaatregel b
 
-/-- Wom art. 5 leden 2 en 3: de opgesomde verbodsgronden en de grens van lid 3.
+/-- Wom art. 5 leden 1, 2 en 3: de opgesomde verbodsgronden en de grens van lid 3. Ook een verbod geeft de burgemeester
+"naar aanleiding van een kennisgeving" (lid 1). Is er helemaal geen kennisgeving, dan is er geen verbod te geven en
+blijft art. 7 over; een te late kennisgeving is wel een kennisgeving.
 Een grond voor een verbod laat de noodzakelijkheidstoets in het concrete geval open. -/
 @[artikel "5"]
-def art5_grondVoorVerbod (openbarePlaats vereisteKennisgevingNietTijdig
+def art5_grondVoorVerbod (openbarePlaats naarAanleidingVanKennisgeving vereisteKennisgevingNietTijdig
     vereisteGegevensNietTijdig betreftInhoud : Bool) (b : Art2_Belangen) : Bool :=
-  openbarePlaats && !betreftInhoud &&
+  openbarePlaats && naarAanleidingVanKennisgeving && !betreftInhoud &&
     (vereisteKennisgevingNietTijdig || vereisteGegevensNietTijdig || art2_belangVordertMaatregel b)
 
-/-- Wom art. 5 lid 4: de beschikking wordt zo spoedig mogelijk bekendgemaakt aan de melder.
-Wat in het geval zo spoedig mogelijk is, blijft een beoordeling. -/
+/-- Wom art. 5 lid 4: de beschikking wordt zo spoedig mogelijk bekendgemaakt aan de melder. Hoe dat moet, zegt
+art. 3:41 Awb: de melder is de belanghebbende tot wie zij is gericht. Wat in het geval zo spoedig mogelijk is, blijft een
+beoordeling. -/
 @[artikel "5" 4]
-def art5_lid4_nageleefd (aanMelder zoSpoedigMogelijk : Bool) : Bool :=
-  aanMelder && zoSpoedigMogelijk
+def art5_lid4_nageleefd (aanMelder : Option Awb.Bekendmaking) (zoSpoedigMogelijk : Bool) : Bool :=
+  aanMelder.any (Awb.art3_41_42_voorgeschrevenWijze .gemeente .belanghebbenden) && zoSpoedigMogelijk
 
 /-- Wom art. 6 met art. 2: voorwaarden voor een aanwijzing van de burgemeester tijdens
 een manifestatie. Organisatoren en deelnemers moeten de aanwijzing in acht nemen. -/
@@ -89,11 +93,62 @@ def art7_grondVoorBeëindiging (openbarePlaats vereisteKennisgevingOntbreekt ver
     strijdMetVoorschriftBeperkingOfAanwijzing || art2_belangVordertMaatregel b)
 
 /-- Een inhoudelijk verbod voldoet niet aan lid 3, ook bij een te late kennisgeving. -/
-example : art5_grondVoorVerbod true true false true {} = false := by decide
+example : art5_grondVoorVerbod true true true false true {} = false := by decide
 
 /-- Een te late kennisgeving levert een grond op onder art. 5. Voor art. 7 onder a
 volgen uit te laat melden op zichzelf geen ontbrekende kennisgeving of gegeven verbod. -/
-example : art5_grondVoorVerbod true true false false {} = true ∧
+example : art5_grondVoorVerbod true true true false false {} = true ∧
     art7_grondVoorBeëindiging true false false false {} = false := by decide
+
+/-- Wom art. 5 lid 1 tegenover art. 7 onder a: zonder kennisgeving kan de burgemeester vooraf niets verbieden, ook niet als
+elk belang van art. 2 dat vordert. Is de kennisgeving vereist, dan kan hij de manifestatie wel laten beëindigen. -/
+theorem art5_art7_zonderKennisgeving (nietTijdig gegevens inhoud verbod strijd : Bool) (b : Art2_Belangen) :
+    art5_grondVoorVerbod true false nietTijdig gegevens inhoud b = false ∧
+      art5_grondVoorVoorschriftOfBeperking true false inhoud b = false ∧
+      art7_grondVoorBeëindiging true true verbod strijd b = true := by
+  simp [art5_grondVoorVerbod, art5_grondVoorVoorschriftOfBeperking, art7_grondVoorBeëindiging]
+
+/-- Wom art. 5 lid 3: om de inhoud kan de burgemeester vooraf niets doen, hoe laat de kennisgeving ook is en welk belang ook
+speelt. -/
+theorem art5_lid3_nooitOmInhoud (o k nietTijdig gegevens : Bool) (b : Art2_Belangen) :
+    art5_grondVoorVerbod o k nietTijdig gegevens true b = false ∧
+      art5_grondVoorVoorschriftOfBeperking o k true b = false := by
+  simp [art5_grondVoorVerbod, art5_grondVoorVoorschriftOfBeperking]
+
+/-- Wom art. 5 leden 1 en 2: een kennisgeving die op tijd en volledig is, laat voor een verbod dezelfde gronden over als voor een
+voorschrift: alleen een belang van art. 2. Komt zij te laat, dan is dat een grond voor een verbod, maar niet voor een
+voorschrift. -/
+theorem art5_verbodOfVoorschrift (o k i : Bool) (b : Art2_Belangen) :
+    art5_grondVoorVerbod o k false false i b = art5_grondVoorVoorschriftOfBeperking o k i b ∧
+      art5_grondVoorVerbod true true true false false {} = true ∧
+      art5_grondVoorVerbod true true false true false {} = true ∧
+      art5_grondVoorVoorschriftOfBeperking true true false {} = false := by
+  simp [art5_grondVoorVerbod, art5_grondVoorVoorschriftOfBeperking, art2_belangVordertMaatregel]
+
+/-- **Bevinding.** Een verbod alleen omdat de kennisgeving te laat was, heeft een grond in art. 5 lid 2 onder a, maar dient geen doel
+van art. 9 lid 2 Grondwet. De burgemeester moet dus ook een belang van art. 2 noemen; dat artikel begrenst elke bevoegdheid
+in de paragraaf. -/
+theorem art5_alleenTeLaat_geenGrondwettelijkDoel :
+    art5_grondVoorVerbod true true true false false {} = true ∧
+      Grondwet.art9_lid2_regelToegestaan (art2_alsGrondwetRegel {}) = false := by decide
+
+/-- Een voorschrift of beperking van art. 5 en een aanwijzing van art. 6 dienen altijd een doel van art. 9 lid 2 Grondwet. -/
+theorem art5_art6_binnenGrondwet (o k i : Bool) (b : Art2_Belangen)
+    (h : art5_grondVoorVoorschriftOfBeperking o k i b = true ∨ art6_grondVoorAanwijzing o k b = true) :
+    Grondwet.art9_lid2_regelToegestaan (art2_alsGrondwetRegel b) = true := by
+  have hb : art2_belangVordertMaatregel b = true := by
+    rcases h with h | h
+    · simp only [art5_grondVoorVoorschriftOfBeperking, Bool.and_eq_true] at h; exact h.2
+    · simp only [art6_grondVoorAanwijzing, Bool.and_eq_true] at h; exact h.2
+  have hd : (art2_grondwetDoel b).isSome = true := by rw [art2_grondwetDoel_isSome]; exact hb
+  simp [Grondwet.art9_lid2_regelToegestaan, art2_alsGrondwetRegel, Grondwet.bijOfKrachtensDeWet, hd]
+
+/-- Wom art. 5 lid 4 met art. 3:41 Awb: de burgemeester mag een verbod niet alleen in het Gemeenteblad of op de website zetten. Het
+moet naar de melder, en tot die tijd werkt het niet. -/
+theorem art5_lid4_nietAlleenPlaatsen (p : Bekendmakingswet.Plaatsing) (spoedig : Bool) (tijdstip : Option Dag) (d : Dag) :
+    art5_lid4_nageleefd (some (.plaatsing p)) spoedig = false ∧
+      Awb.art3_40_werktOp .gemeente .belanghebbenden (some (.plaatsing p)) tijdstip d = false ∧
+      art5_lid4_nageleefd (some (.uitreiking d)) true = true := by
+  simp [art5_lid4_nageleefd, Awb.art3_41_42_voorgeschrevenWijze, Awb.art3_40_werktOp, Awb.art3_40_inwerkingtreding]
 
 end Wetgeving.WetOpenbareManifestaties

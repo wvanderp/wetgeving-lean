@@ -153,7 +153,7 @@ KamerverhuurNissewaard 8 2 0
 Kieswet 416 78 0
 KostenwetInvorderingRijksbelastingen 13 0 0
 LoterijprijsBellaDorRb2002 5 0 0
-MarktverordeningNissewaard 11 5 0
+MarktverordeningNissewaard 12 1 0
 Mediawet2008 65 0 0
 MoratoriumSyrieRvS2026 4 0 0
 NaamswijzigingBinnenlandseZaken1956 1 0 0
@@ -279,7 +279,7 @@ VerordeningEOM 15 0 0
 VerordeningMedischeHulpmiddelen 11 0 0
 VerordeningNautischBeheerZuidHolland2022 3 0 0
 VerordeningOnlineTussenhandel 4 0 0
-VerordeningSpeelautomatenhal 16 10 0
+VerordeningSpeelautomatenhal 17 2 0
 Veteranenwet 5 0 0
 VoerverbodStationNissewaard 4 0 0
 Vreemdelingenbesluit2000 32 0 0
@@ -318,7 +318,7 @@ WetOpDeOndernemingsraden 305 0 0
 WetOpDeRechterlijkeIndeling 13 1 0
 WetOpDeRechterlijkeOrganisatie 357 93 1
 WetOpenOverheid 109 0 0
-WetOpenbareManifestaties 28 17 0
+WetOpenbareManifestaties 29 1 0
 WetPersonenvervoer2000 5 0 0
 WetPolitiegegevens 6 1 0
 WetRuimtelijkeOrdening 5 0 0

@@ -25,6 +25,10 @@ met 1 januari 2015. -/
 @[artikel "20"]
 def art20_looptijd : Looptijd := ⟨⟨2015, 1, 1⟩, none⟩
 
+/-- Marktverordening art. 20: de dag van inwerkingtreding, de dag na de bekendmaking. -/
+@[artikel "20"]
+def art20_inwerkingtreding : Datum := ⟨2015, 2, 11⟩
+
 /-- Inrichtingsplan, versie 2: geldt sinds 11 oktober 2023. -/
 def plan_looptijd : Looptijd := ⟨⟨2023, 10, 11⟩, none⟩
 
@@ -174,6 +178,11 @@ def art3_verboden (a : Marktactiviteit) (v : List Vergunning) : Bool := !v.any (
 def art3_lid7_verleenbaar (natuurlijkPersoon handelingsbekwaam arbeidsgerechtigd : Bool) : Bool :=
   natuurlijkPersoon && handelingsbekwaam && arbeidsgerechtigd
 
+/-- Art. 3 leden 1, 4 en 5: elke vergunning dekt maar één soort activiteit. Wie op de markt twee dingen doet, heeft er twee nodig. -/
+theorem art3_tweeActiviteiten_tweeVergunningen (a b : Marktactiviteit) (v : Vergunning) (h : a ≠ b) :
+    art3_verboden a [v] = true ∨ art3_verboden b [v] = true := by
+  cases a <;> cases b <;> cases v <;> first | exact absurd rfl h | decide
+
 /-- Een standplaatsvergunning geeft geen recht om te standwerken. -/
 example : art3_verboden .standwerken [.vasteStandplaats, .dagplaats, .bedien] = true := by decide
 
@@ -190,14 +199,43 @@ structure Uitsluitingsgrond where
   buitenToepassing : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 9 lid 2: komt een gegadigde in aanmerking voor een dagplaats? De termijn van vier
-marktdagen kan volgens lid 3 langer worden. -/
-@[artikel "9" 2]
+/-- Art. 9 lid 2: komt een gegadigde in aanmerking voor een dagplaats? Het college kan voor een gegadigde
+"een langere termijn" dan vier marktdagen nemen (lid 3), geen kortere; wel kan het een grond buiten toepassing laten. -/
+@[artikel "9" 2, artikel "9" 3]
 def art9_lid2_komtInAanmerking (aanvraagOm : Nat) (voldoetAanBranche : Bool)
-    (gronden : List Uitsluitingsgrond) (termijn : Nat := 4) : Bool :=
+    (gronden : List Uitsluitingsgrond) (langereTermijn : Nat := 4) : Bool :=
   decide (aanvraagOm < klok 8 30) && voldoetAanBranche &&
-    !gronden.any (fun g => decide (1 ≤ g.marktdagenGeleden ∧ g.marktdagenGeleden ≤ termijn) &&
+    !gronden.any (fun g => decide (1 ≤ g.marktdagenGeleden ∧ g.marktdagenGeleden ≤ max 4 langereTermijn) &&
       !g.buitenToepassing)
+
+/-- Art. 7 lid 4 en art. 9 lid 2 sluiten op elkaar aan bij 08.30 uur. De vergunninghouder is precies om 08.30 uur nog op tijd; de
+gegadigde voor een dagplaats is dan te laat, want hij moet vóór 08.30 uur aanvragen. -/
+theorem art7_art9_halfNegen :
+    art7_lid4_vervaltVoorDeDag (some (klok 8 30)) false = false ∧
+      art7_lid4_vervaltVoorDeDag (some (klok 8 31)) false = true ∧
+      art7_lid4_vervaltVoorDeDag none false = true ∧ art7_lid4_vervaltVoorDeDag none true = false ∧
+      art9_lid2_komtInAanmerking (klok 8 29) true [] = true ∧
+      art9_lid2_komtInAanmerking (klok 8 30) true [] = false := by decide
+
+/-- Wie op tijd een dagplaats aanvraagt, weet dus nog niet of er door te laat komen een vaste plaats vrijkomt: een vergunninghouder
+die op dat moment zijn plaats inneemt, is altijd op tijd. -/
+theorem art9_aanvraagVoorVrijkomen (om : Nat) (branche : Bool) (gronden : List Uitsluitingsgrond) (termijn : Nat)
+    (h : art9_lid2_komtInAanmerking om branche gronden termijn = true) :
+    art7_lid4_vervaltVoorDeDag (some om) false = false := by
+  simp only [art9_lid2_komtInAanmerking, Bool.and_eq_true, decide_eq_true_eq] at h
+  have := h.1.1
+  simp [art7_lid4_vervaltVoorDeDag]
+  omega
+
+/-- Art. 9 leden 2 en 3: wangedrag van vier marktdagen geleden sluit nog uit, van vijf niet meer. Een kortere termijn helpt de
+gegadigde niet, een langere kan hem wel uitsluiten; alleen een grond buiten toepassing laten opent de weg. -/
+theorem art9_vierMarktdagen (korter : Nat) (h : korter ≤ 4) :
+    art9_lid2_komtInAanmerking (klok 8 0) true [⟨4, false⟩] korter = false ∧
+      art9_lid2_komtInAanmerking (klok 8 0) true [⟨5, false⟩] = true ∧
+      art9_lid2_komtInAanmerking (klok 8 0) true [⟨5, false⟩] 5 = false ∧
+      art9_lid2_komtInAanmerking (klok 8 0) true [⟨4, true⟩] = true := by
+  refine ⟨?_, by decide, by decide, by decide⟩
+  simp [art9_lid2_komtInAanmerking, Nat.max_eq_left h]
 
 /-- Art. 14 lid 1: niet meer dan 3 uur vóór en 1,5 uur na de markt ruimte innemen. -/
 @[artikel "14" 1]

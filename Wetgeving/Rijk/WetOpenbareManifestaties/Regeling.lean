@@ -6,6 +6,7 @@ import Wetgeving.Rijk.WetOpenbareManifestaties.H03.AnderePlaatsen
 import Wetgeving.Rijk.WetOpenbareManifestaties.H04.BijzondereBepalingen
 import Wetgeving.Rijk.WetOpenbareManifestaties.H04.Voorziening
 import Wetgeving.Rijk.WetOpenbareManifestaties.H05.Strafbepaling
+import Wetgeving.Rijk.WetOpenbareManifestaties.Samenhang.Gemeentewet
 
 /-! # Wet openbare manifestaties -/
 

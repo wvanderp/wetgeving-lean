@@ -27,4 +27,28 @@ example : art2_belangVordertMaatregel { verkeer := true } = true ∧
     art8_lid1_grondVoorBeëindiging false true .betoging { verkeer := true } = false := by
   decide
 
+/-- Wom art. 7 en 8 vullen elkaar aan: hinder voor het verkeer is op een openbare plaats grond om een betoging of vergadering te
+beëindigen, elders niet. Voor de andere belangen van art. 2 maakt de plaats niet uit. -/
+theorem art7_art8_alleenVerkeerVerschilt (soort : Manifestatie) (b : Art2_Belangen)
+    (hs : soort = .vergadering ∨ soort = .betoging) :
+    art7_grondVoorBeëindiging true false false false b =
+      (art8_lid1_grondVoorBeëindiging false true soort b || b.verkeer) := by
+  rcases b with ⟨g, v, w⟩
+  rcases hs with rfl | rfl <;> cases g <;> cases v <;> cases w <;> decide
+
+/-- Art. 7 en art. 8 gelden nooit tegelijk: de plaats is openbaar of niet. -/
+theorem art7_art8_sluitenUit (o k v s p : Bool) (soort : Manifestatie) (b : Art2_Belangen)
+    (h : art7_grondVoorBeëindiging o k v s b = true) :
+    art8_lid1_grondVoorBeëindiging o p soort b = false := by
+  cases o <;> simp_all [art7_grondVoorBeëindiging, art8_lid1_grondVoorBeëindiging, art8_lid1_bereik]
+
+/-- Wom art. 8 leden 1 en 2: de burgemeester mag naar binnen zonder dat er al een grond is om te beëindigen, maar niet bij een
+besloten vergadering of een godsdienstige samenkomst. -/
+theorem art8_lid2_toegangZonderGrond (o : Bool) (soort : Manifestatie) :
+    art8_lid2_heeftToegang false true true .vergadering = true ∧
+      art8_lid1_grondVoorBeëindiging false true .vergadering {} = false ∧
+      art8_lid2_heeftToegang o false true soort = false ∧
+      art8_lid2_heeftToegang o true true .godsdienstigeOfLevensbeschouwelijkeSamenkomst = false := by
+  cases o <;> cases soort <;> decide
+
 end Wetgeving.WetOpenbareManifestaties

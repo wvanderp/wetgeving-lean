@@ -68,9 +68,13 @@ def art4_lid3_verboden (h : Hal) : Bool :=
 @[artikel "6"]
 def art6_maximumVergunningen : Nat := 1
 
+/-- Art. 6 lid 3: het hoogste aantal kansspelautomaten. -/
+@[artikel "6" 3]
+def art6_lid3_maximum : Nat := 230
+
 /-- Art. 6 lid 3: ten hoogste 230 kansspelautomaten. -/
 @[artikel "6" 3]
-def art6_lid3_aantalToegestaan (automaten : Nat) : Bool := decide (automaten ≤ 230)
+def art6_lid3_aantalToegestaan (automaten : Nat) : Bool := decide (automaten ≤ art6_lid3_maximum)
 
 /-- Een aanvraag om een speelautomatenhalvergunning. -/
 structure Aanvraag where
@@ -92,11 +96,14 @@ structure Aanvraag where
   bijdrageVerslavingspreventie : Bool
   /-- Lid 2 onder e. -/
   nadeligWoonEnLeefklimaat : Bool
+  /-- Art. 10 lid 1: een nieuwe aanvraag omdat de vermelde beheerder of bedrijfsleider dat niet meer is. -/
+  gewijzigdeLeiding : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2: zonder aanvraag om de aanwezigheidsvergunning wordt de aanvraag niet behandeld. -/
+/-- Art. 2: zonder aanvraag om de aanwezigheidsvergunning wordt de aanvraag niet behandeld. Bij een aanvraag wegens
+gewijzigde leiding geldt art. 2 niet (art. 10 lid 3): de aanwezigheidsvergunning blijft dan van kracht. -/
 @[artikel "2"]
-def art2_behandeld (a : Aanvraag) : Bool := a.aanwezigheidsvergunningAangevraagd
+def art2_behandeld (a : Aanvraag) : Bool := a.gewijzigdeLeiding || a.aanwezigheidsvergunningAangevraagd
 
 /-- Art. 8 lid 1: verplichte weigering. -/
 @[artikel "8" 1]
@@ -147,6 +154,46 @@ theorem art13_binnenGemeentewet154 :
 /-- Is er al een hal vergund, dan moet elke volgende aanvraag worden geweigerd. -/
 theorem art8_eenHal (a : Aanvraag) (h : 1 ≤ a.alVerleend) : art8_lid1_moetWeigeren a = true := by
   simp [art8_lid1_moetWeigeren, art6_maximumVergunningen, h]
+
+/-- **Bevinding.** Verliest de beheerder zijn functie, dan moet de ondernemer binnen vier weken een nieuwe
+speelautomatenhalvergunning aanvragen (art. 10 lid 1). Zijn oude vergunning is dan nog verleend, dus art. 8 lid 1 onder a
+schrijft weigering voor. Art. 10 lid 3 zet wel art. 2 en 3 opzij, maar art. 8 niet. -/
+theorem art10_nieuweAanvraagMoetGeweigerd (a : Aanvraag) (hl : a.gewijzigdeLeiding = true) (hv : a.alVerleend = 1) :
+    art2_behandeld a = true ∧ art8_lid1_moetWeigeren a = true :=
+  ⟨by simp [art2_behandeld, hl], art8_eenHal a (by omega)⟩
+
+/-- Art. 8 lid 2: elk van de vijf gronden is op zichzelf genoeg om te mogen weigeren, maar geen ervan verplicht daartoe. Zonder
+zo'n grond mag weigeren op lid 2 niet. -/
+theorem art8_lid2_elkeGrondApart :
+    let goed : Aanvraag := ⟨true, 0, false, true, true, true, true, true, false, false⟩
+    art8_lid2_kanWeigeren goed = false ∧
+      [{ goed with beheerder25 := false }, { goed with kwaliteitUitstralingDifferentiatie := false },
+        { goed with continuiteitAangetoond := false }, { goed with bijdrageVerslavingspreventie := false },
+        { goed with nadeligWoonEnLeefklimaat := true }].all
+          (fun a => art8_lid2_kanWeigeren a && !art8_lid1_moetWeigeren a) = true := by decide
+
+/-- Art. 4 leden 2 en 3: een vergunning alleen is niet genoeg. Open zonder de vermelde beheerder is verboden, en een bezoeker mag pas
+op zijn eenentwintigste verjaardag naar binnen, niet de dag ervoor. -/
+theorem art4_vergunningIsNietGenoeg :
+    let h : Hal := { op := voorbeelddag, speelautomatenhal := true, vergunning := true, geopend := true }
+    art4_lid1_verboden h = false ∧ art4_lid2_verboden h = true ∧
+      art4_lid2_verboden { h with beheerderAanwezig := true } = false ∧
+      art4_lid3_verboden { h with toegelaten := [⟨2003, 2, 10⟩] } = true ∧
+      art4_lid3_verboden { h with toegelaten := [⟨2003, 2, 9⟩] } = false := by decide
+
+/-- Art. 11 met art. 4 lid 1: na een wisseling van ondernemer is de vergunning vervallen. Op dag 28 kan de nieuwe ondernemer nog
+aanvragen en doorgaan; vraagt hij pas op dag 29 aan, dan overtreedt hij art. 4 lid 1. Na de beslissing, of bij vrees voor
+ernstig gevaar, mag hij ook niet doorgaan. -/
+theorem art11_teLaatAangevraagd (h : Hal) (wijziging : Dag) (hv : h.vergunning = false)
+    (hh : art4_voorziet h = true) :
+    art4_lid1_verboden { h with voortzettingArt11 := art11_voortzettingToegestaan wijziging (wijziging + 28) false false } =
+        false ∧
+      art4_lid1_verboden { h with voortzettingArt11 := art11_voortzettingToegestaan wijziging (wijziging + 29) false false } =
+        true ∧
+      art4_lid1_verboden { h with voortzettingArt11 := art11_voortzettingToegestaan wijziging wijziging true false } = true ∧
+      art4_lid1_verboden { h with voortzettingArt11 := art11_voortzettingToegestaan wijziging wijziging false true } = true := by
+  simp only [art4_voorziet] at hh
+  simp [art4_lid1_verboden, art4_voorziet, art11_voortzettingToegestaan, hv, hh, weken]
 
 /-- **Bevinding.** Ook zonder vergunning "voorziet" de verordening; APV 2:39 lid 1 geldt dan niet
 en alleen art. 4 lid 1 van de verordening is overtreden. -/
