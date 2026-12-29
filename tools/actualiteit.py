@@ -185,17 +185,17 @@ NR = r"(?:[A-Z][a-z]? )?\d+[a-z]*(?:[.:]\d+[a-z]*)*"
 class Regeling:
     def __init__(self, bestand):
         self.map, self.bestand, self.sleutel = bestand.parent, bestand, bestand.parent.name
-        self.tekst = t = bestand.read_text()
+        self.tekst = t = bestand.read_text(encoding="utf-8")
         self.id = self.uit("id") or ""
         self.ids = [self.id] + re.findall(r'"([^"]+)"', (re.search(r"overigeIds := \[([^]]*)\]", t) or ["", ""])[1])
         self.bron, self.gemarkeerd = self.uit("bron") or "", self.uit("vervallen")
         lijst = self.map / "bron" / "artikelen.txt"
         self.lijst = lijst if lijst.exists() else None
-        kop = re.findall(r"^# \S+, toestand van ([\d-]+)", lijst.read_text(), re.M) if self.lijst else []
+        kop = re.findall(r"^# \S+, toestand van ([\d-]+)", lijst.read_text(encoding="utf-8"), re.M) if self.lijst else []
         # Beslaat een map meer documenten, dan geldt per document de versie van de begindatum.
         self.gelezen = self.uit("toestand") if len(self.ids) == 1 else (self.uit("toestand") or BEGIN)
         self.gelezen = self.gelezen or (kop[0] if len(kop) == 1 else VANDAAG)
-        lean = "\n".join(p.read_text() for p in self.map.rglob("*.lean") if p != bestand)
+        lean = "\n".join(p.read_text(encoding="utf-8") for p in self.map.rglob("*.lean") if p != bestand)
         self.regels = {self.norm(n) for n in labels(lean)}
         self.fouten = fouten(lean)
         # Per eigen artikel de verkeerde verwijzingen die erin staan of ernaar wijzen; `koppel_fouten` voegt die uit andere toe.
@@ -406,7 +406,7 @@ def nieuwe_wetten(ex, bekend):
     nu = {veld(x, "identifier"): x for (_, d), xs in zip(vragen, lijsten) if d == VANDAAG for x in xs}
 
     bewaard = CACHE / "wetten.json"
-    al = json.loads(bewaard.read_text()) if bewaard.exists() else {}
+    al = json.loads(bewaard.read_text(encoding="utf-8")) if bewaard.exists() else {}
 
     def rij(i):
         if i not in al:
@@ -417,7 +417,7 @@ def nieuwe_wetten(ex, bekend):
         return None if eerste <= BEGIN else (eerste, veld(nu[i], "title"), i, wijzigt)
     uit = sorted(filter(None, ex.map(rij, nu.keys() - oud - bekend)), reverse=True)
     CACHE.mkdir(parents=True, exist_ok=True)
-    bewaard.write_text(json.dumps(al))
+    bewaard.write_text(json.dumps(al), encoding="utf-8", newline="\n")
     return uit
 
 
@@ -445,7 +445,7 @@ def zet(r, naam, waarde):
         t = re.sub(rf"^(  {na} := .*\n)", lambda m: m[1] + regel, t, count=1, flags=re.M)
     if t != r.tekst:
         r.tekst = t
-        r.bestand.write_text(t)
+        r.bestand.write_text(t, encoding="utf-8", newline="\n")
 
 
 def werk_bij(r):
@@ -464,11 +464,11 @@ def werk_bij(r):
         zet(r, "bron", r.link(r.nieuw))
     lees = r.map / "README.md"
     if lees.exists():
-        t = lees.read_text()
+        t = lees.read_text(encoding="utf-8")
         n = re.sub(rf"^({r.id}, toestand van ){oud}, \[brontekst\]\([^)]*\)",
                    lambda m: f"{m[1]}{r.nieuw}, [brontekst]({r.link(r.nieuw)})", t, flags=re.M)
         if n != t:
-            lees.write_text(n)
+            lees.write_text(n, encoding="utf-8", newline="\n")
     if r.lijst:
         bwb.verwerk(r.map, r.ids, r.nieuw)
     r.verschil = None
@@ -554,7 +554,7 @@ def lees_gebruikers():
              for p in pathlib.Path(d).rglob(f"{n}.lean")}
     for m, naam in hoofd.items():
         for p in m.rglob("*.lean"):
-            t = p.read_text()
+            t = p.read_text(encoding="utf-8")
             for x in re.findall(r"^import (\S+)", t, re.M) + re.findall(r"^\s*vereist (\w+)", t, re.M):
                 for deel in x.split("."):
                     if deel != naam:
@@ -568,7 +568,7 @@ def main():
     a = p.parse_args()
     rs = [Regeling(f) for f in sorted(pathlib.Path("Wetgeving").rglob("Regeling.lean"))]
     koppel_fouten(rs)
-    looptijd = pathlib.Path("Basis/Looptijd.lean").read_text()
+    looptijd = pathlib.Path("Basis/Looptijd.lean").read_text(encoding="utf-8")
     peildatum, onderzoek = ("{:04}-{:02}-{:02}".format(*map(int, re.search(
         rf"def {n} : Datum := ⟨(\d+), (\d+), (\d+)⟩", looptijd).groups())) for n in ("peildatum", "onderzoeksdatum"))
     bekend = {i for r in rs for i in r.ids}
@@ -583,7 +583,7 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(8) as ex:
             for m in filter(None, ex.map(werk_bij, [r for r in rs if not r.fout])):
                 print(m)
-    pathlib.Path("ACTUEEL.md").write_text(verslag(rs, wetten, lokaal, lees_gebruikers(), peildatum, onderzoek))
+    pathlib.Path("ACTUEEL.md").write_text(verslag(rs, wetten, lokaal, lees_gebruikers(), peildatum, onderzoek), encoding="utf-8", newline="\n")
     print("Geschreven: ACTUEEL.md")
     for r in rs:
         if r.fout:

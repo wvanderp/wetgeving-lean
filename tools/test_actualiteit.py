@@ -37,7 +37,7 @@ class Labels(unittest.TestCase):
         self.assertEqual(act.labels('/-- zie artikel "9" -/\n@[artikel "1"]\ndef x := f [artikel "8"]'), ["1"])
 
     def test_gelijk_aan_wat_lean_kent(self):
-        uit = subprocess.run(["lake", "exe", "wetgeving", "labels"], capture_output=True, text=True, check=True).stdout
+        uit = subprocess.run(["lake", "exe", "wetgeving", "labels"], capture_output=True, encoding="utf-8", check=True).stdout
         lean = {}
         for regel in uit.splitlines():
             sleutel, _, nr = regel.partition(" ")
@@ -62,7 +62,7 @@ class Verwijzingen(unittest.TestCase):
             "X 30a lid 3: staat 57; bedoeld onbekend"])
 
     def test_gelijk_aan_wat_lean_kent(self):
-        uit = subprocess.run(["lake", "exe", "wetgeving", "verwijzingen", "--kort"], capture_output=True, text=True, check=True).stdout
+        uit = subprocess.run(["lake", "exe", "wetgeving", "verwijzingen", "--kort"], capture_output=True, encoding="utf-8", check=True).stdout
         rs = [act.Regeling(f) for f in pathlib.Path("Wetgeving").rglob("Regeling.lean")]
         self.assertTrue(uit)
         self.assertEqual(sorted(uit.splitlines()), sorted(act.fouttekst(r.sleutel, f) for r in rs for f in r.fouten))

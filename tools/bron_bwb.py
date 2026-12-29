@@ -18,6 +18,11 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+# Windows schrijft naar een pijp anders in de landcodering, en die kent niet elk teken uit een wettekst. De andere scripts
+# importeren dit bestand en krijgen het zo ook.
+for uitvoer in (sys.stdout, sys.stderr):
+    uitvoer.reconfigure(encoding="utf-8")
+
 SRU = "https://zoekservice.overheid.nl/sru/Search?"
 # Het Burgerlijk Wetboek heeft per boek een eigen nummer; een artikel heet hier boek:artikel.
 BOEKEN = {"BWBR0002656": "1", "BWBR0003045": "2", "BWBR0005291": "3", "BWBR0002761": "4", "BWBR0005288": "5",
@@ -89,9 +94,9 @@ def verwerk(map_, ids, datum):
             if n not in uit:
                 uit.append(n)
     doel = map_ / "bron" / "artikelen.txt"
-    extra = [r for r in doel.read_text().splitlines() if r.startswith("+")] if doel.exists() else []
+    extra = [r for r in doel.read_text(encoding="utf-8").splitlines() if r.startswith("+")] if doel.exists() else []
     doel.parent.mkdir(exist_ok=True)
-    doel.write_text("\n".join(kop + extra + uit) + "\n")
+    doel.write_text("\n".join(kop + extra + uit) + "\n", encoding="utf-8", newline="\n")
     return f"{map_.name}: {len(uit)} artikelen ({'; '.join(k[2:] for k in kop)})"
 
 
@@ -102,9 +107,9 @@ def main():
     a = p.parse_args()
     werk = {}
     for r in sorted(pathlib.Path("Wetgeving").rglob("Regeling.lean")):
-        ids = re.findall(r'"(BWB[RV]\d+)"', r.read_text())
+        ids = re.findall(r'"(BWB[RV]\d+)"', r.read_text(encoding="utf-8"))
         if ids and (not a.sleutels or r.parent.name in a.sleutels):
-            t = re.search(r'toestand := some "([\d-]+)"', r.read_text())
+            t = re.search(r'toestand := some "([\d-]+)"', r.read_text(encoding="utf-8"))
             werk[r.parent] = ids, a.datum or (t[1] if t else datetime.date.today().isoformat())
     for s in set(a.sleutels) - {m.name for m in werk}:
         print(f"{s}: geen map met een BWBR- of BWBV-nummer", file=sys.stderr)
