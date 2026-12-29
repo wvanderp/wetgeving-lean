@@ -4,7 +4,7 @@ BWBR0048458, toestand van 2023-10-01, [brontekst](https://wetten.overheid.nl/BWB
 
 ## Uitgewerkt
 
-- Art. 2, 3 lid 2 en 3, 4 en 5 in [H01/Vaststelling.lean](H01/Vaststelling.lean): wie om vaststelling kan vragen, wanneer de rechtbank staatloosheid vaststelt en wanneer die vaststelling geldt. De [Rijkswet op het Nederlanderschap](../RijkswetNederlanderschap/README.md) gebruikt `art4_5_staatloos` voor haar begrip staatloze.
+- Art. 2, 3 lid 2–4, 4 en 5 in [H01/Vaststelling.lean](H01/Vaststelling.lean): wie om vaststelling kan vragen, wanneer de rechtbank staatloosheid vaststelt en wanneer die vaststelling geldt. De [Rijkswet op het Nederlanderschap](../RijkswetNederlanderschap/README.md) gebruikt `art4_5_staatloos` voor haar begrip staatloze.
 
 ## Interpretatiekeuzes
 

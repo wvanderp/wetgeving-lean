@@ -77,4 +77,7 @@ jaar langer. -/
 example : art14_lid1_vernietigenOp (art8_lid6_uiterlijkVerwijderd ⟨2020, 3, 1⟩) = ⟨2030, 3, 1⟩ := by
   decide
 
+/-- **Wat de politie over iemand noteert, kan tien jaar bestaan**: vijf jaar in gebruik en nog vijf jaar voor klachten en verantwoording. Wordt het eerder verwijderd, dan verdwijnt het ook eerder. -/
+theorem art14_lid1_tienJaar : art14_lid1_vernietigenOp (art8_lid6_uiterlijkVerwijderd ⟨2026, 9, 8⟩) = ⟨2036, 9, 8⟩ ∧ art14_lid1_vernietigenOp ⟨2027, 1, 1⟩ = ⟨2032, 1, 1⟩ := by decide
+
 end Wetgeving.WetPolitiegegevens

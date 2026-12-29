@@ -80,4 +80,14 @@ theorem functionaris_isAmbtenaar (a : Aanstelling) (h : functionarisNationalePol
 example : art2_ambtenaarVanPolitie (.rijksrecherche .politietaak) = true ∧
     functionarisNationalePolitie (.rijksrecherche .politietaak) = false := by decide
 
+/-- Optreden zonder taak, zonder gezag erboven of tegen de regels is geen politietaak. -/
+theorem art3_elkeEis (t : Taak) (g r : Bool) : (art3_politietaak (some t) g r = true ↔ g = true ∧ r = true) ∧ art3_politietaak none g r = false := by cases g <;> cases r <;> simp [art3_politietaak]
+
+/-- **Een agent mag niet zomaar om een paspoort vragen, en een kind van dertien hoeft het niet te hebben.** De plicht begint op de veertiende verjaardag, en alleen als de vraag redelijkerwijs nodig is. Een buitengewoon
+opsporingsambtenaar kan hetzelfde. -/
+theorem art8_veertien (boa n : Bool) : let agent := Aanstelling.politie .politietaak
+    art8_toonplicht agent boa n ⟨2012, 6, 1⟩ ⟨2026, 6, 1⟩ = n ∧ art8_toonplicht agent boa n ⟨2012, 6, 2⟩ ⟨2026, 6, 1⟩ = false ∧ art8_magIdentiteitsbewijsVorderen agent boa n = n ∧
+      art8_magIdentiteitsbewijsVorderen .geen boa n = (boa && n) := by
+  cases boa <;> cases n <;> decide
+
 end Wetgeving.Politiewet2012

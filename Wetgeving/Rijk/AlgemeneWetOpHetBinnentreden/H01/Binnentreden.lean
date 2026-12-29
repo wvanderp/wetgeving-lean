@@ -171,4 +171,14 @@ example : rechtmatigZonderToestemming
       machtiging := some { gever := .burgemeester, gegevenOp := 100, woningen := [1] } } = false := by
   decide
 
+/-- **Binnen een week na de machtiging ligt er een verslag.** Zij geldt tot en met de derde dag, en het verslag is er uiterlijk op de vierde dag na het binnentreden. -/
+theorem art11_binnenWeek (b : Binnentreding) (m : Machtiging) (h : machtigingDekt b m = true) : @LE.le Nat _ (art11_uitersteVerslag b) (m.gegevenOp + 7) ∧ art11_uitersteVerslag b = b.dag + 4 := by
+  refine ⟨?_, rfl⟩
+  simp only [machtigingDekt, art6_lid2_vanKracht, Bool.and_eq_true] at h
+  have h2 : @LE.le Nat _ b.dag (m.gegevenOp + 3) := of_decide_eq_true h.2.2
+  exact Nat.add_le_add_right h2 4
+
+/-- **Een kerkdienst, een raadsvergadering en een zitting worden niet verstoord**, behalve op heterdaad. Is de ruimte leeg, dan geldt de bescherming niet. -/
+theorem art12_nietVerstoren (r : Art12_Ruimte) (g h : Bool) : art12_toegestaan r g h = false ↔ r ≠ .overig ∧ g = true ∧ h = false := by cases r <;> cases g <;> cases h <;> decide
+
 end Wetgeving.AlgemeneWetOpHetBinnentreden

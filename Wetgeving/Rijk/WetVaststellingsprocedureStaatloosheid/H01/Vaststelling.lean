@@ -50,4 +50,35 @@ def art4_5_staatloos (v : Option Vaststelling) (nationaliteitVerworven : Bool) :
 /-- Zonder vaststelling is niemand staatloos in de zin van deze wet, ook niet wie feitelijk geen nationaliteit heeft. -/
 theorem zonderVaststelling (n : Bool) : art4_5_staatloos none n = false := by simp [art4_5_staatloos]
 
+/-- Wat een lopende asielaanvraag met het verzoek doet (art. 3 lid 2–4). -/
+@[artikel "3" 2, artikel "3" 4]
+inductive Asielgevolg where
+  /-- Geen lopende aanvraag: de rechtbank beslist binnen de termijn van lid 3. -/
+  | beslissen (uiterlijk : Dag)
+  /-- Lid 2: de aanvraag was er al. -/
+  | nietOntvankelijk
+  /-- Lid 4: de aanvraag kwam later. De rechtbank wacht, en de termijn van lid 3 geldt niet. -/
+  | aanhouden
+  deriving DecidableEq, Repr
+
+/-- Art. 3 lid 2–4. `lopendeAanvraag`: de dag van een asielaanvraag waarop nog niet onherroepelijk is beslist. -/
+@[artikel "3" 2, artikel "3" 3, artikel "3" 4]
+def art3_asielgevolg (verzoek : Dag) (lopendeAanvraag : Option Dag) (verlengd : Bool) : Asielgevolg :=
+  if !art3_lid2_ontvankelijk (lopendeAanvraag.any fun a => decide (a ≤ verzoek)) then .nietOntvankelijk
+  else if lopendeAanvraag.isSome then .aanhouden
+  else .beslissen (art3_lid3_uiterlijk verzoek verlengd)
+
+/-- **De volgorde beslist.** Wie eerst asiel vraagt en dan vaststelling van staatloosheid, moet opnieuw beginnen als de asielzaak klaar is. Wie het andersom doet, houdt zijn plaats in de rij. Zonder asielaanvraag is er
+binnen zes maanden een uitspraak, of met verlenging binnen een jaar. -/
+theorem art3_volgorde (v : Bool) : let dag := Datum.nr ⟨2026, 3, 2⟩
+    art3_asielgevolg dag (some (Datum.nr ⟨2026, 3, 1⟩)) v = .nietOntvankelijk ∧ art3_asielgevolg dag (some (Datum.nr ⟨2026, 3, 3⟩)) v = .aanhouden ∧
+      art3_asielgevolg dag none false = .beslissen (Datum.nr ⟨2026, 9, 2⟩) ∧ art3_asielgevolg dag none true = .beslissen (Datum.nr ⟨2027, 3, 2⟩) := by cases v <;> decide +kernel
+
+/-- Vragen kan wie er belang bij heeft, hier woont en geen andere zaak heeft lopen. -/
+theorem art2_lid1_elkeEis (b w z : Bool) : art2_lid1_kanVerzoeken b w z = true ↔ b = true ∧ w = true ∧ z = false := by cases b <;> cases w <;> cases z <;> decide
+
+/-- **Twijfel is in het voordeel van de verzoeker, maar pas na de rechter.** Blijkt er geen nationaliteit, dan stelt de rechtbank staatloosheid vast; tot die beschikking onherroepelijk is, bindt zij niemand. -/
+theorem art2_lid2_bijTwijfel (o : Bool) : art2_lid2_staatloos false = true ∧ art2_lid2_staatloos true = false ∧ art4_5_staatloos (some (.beschikking o)) false = o ∧ art4_5_staatloos (some (.beschikking o)) true = false := by
+  cases o <;> decide
+
 end Wetgeving.WetVaststellingsprocedureStaatloosheid

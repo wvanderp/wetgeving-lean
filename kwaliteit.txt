@@ -15,7 +15,7 @@ Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
 AlgemeneWetBestuursrecht 1213 394 3
 AlgemeneWetInzakeRijksbelastingen 13 2 0
-AlgemeneWetOpHetBinnentreden 13 2 0
+AlgemeneWetOpHetBinnentreden 13 0 0
 Arbeidsomstandighedenwet 191 0 0
 Bekendmakingswet 15 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
@@ -235,7 +235,7 @@ OvergangWoonwagens1980 1 0 0
 OvergangWoonwagenwet1985 1 0 0
 OvergangswetNieuwBurgerlijkWetboek 1 0 0
 ParkeerexcessenGroteVoertuigenNissewaard 3 0 0
-Politiewet2012 14 3 0
+Politiewet2012 14 0 0
 Postbesluit2009 11 0 0
 Postregeling2009 9 0 0
 Postwet2009 25 0 0
@@ -320,10 +320,10 @@ WetOpDeRechterlijkeOrganisatie 357 93 1
 WetOpenOverheid 109 0 0
 WetOpenbareManifestaties 29 1 0
 WetPersonenvervoer2000 5 0 0
-WetPolitiegegevens 6 1 0
+WetPolitiegegevens 6 0 0
 WetRuimtelijkeOrdening 5 0 0
-WetTijdelijkHuisverbod 26 3 0
-WetVaststellingsprocedureStaatloosheid 6 4 0
+WetTijdelijkHuisverbod 26 0 0
+WetVaststellingsprocedureStaatloosheid 8 0 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetVervolgfunctiesBewindspersonen 42 0 0
 WetWapensEnMunitie 22 0 0

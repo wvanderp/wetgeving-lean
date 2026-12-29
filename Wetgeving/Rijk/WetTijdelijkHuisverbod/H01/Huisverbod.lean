@@ -235,4 +235,11 @@ zitten. -/
 example : art6_lid1_uiterlijkHoren (Datum.nr ⟨2024, 3, 28⟩) = Datum.nr ⟨2024, 4, 3⟩ := by
   decide +kernel
 
+/-- Vierentwintig uur om een adres door te geven, en geen uur langer. -/
+theorem art2_lid6_etmaal (u : Nat) : art2_lid6_opTijd u = true ↔ u < 25 := by simp [art2_lid6_opTijd]; omega
+
+/-- **Alleen ja zeggen tegen hulp is niet genoeg om eerder naar huis te mogen.** De instantie moet het bevestigen, en hij moet ook de hulp aan zijn huisgenoten niet in de weg staan. De rechter kijkt daarbij naar alles wat
+er sinds het verbod is gebeurd. -/
+theorem art2_lid9_elkeEis (a b m na : Bool) : (art2_lid9_kanIntrekken a b m = true ↔ a = true ∧ b = true ∧ m = true) ∧ art6_lid2_teltMee na = true := by cases a <;> cases b <;> cases m <;> exact ⟨by decide, rfl⟩
+
 end Wetgeving.WetTijdelijkHuisverbod

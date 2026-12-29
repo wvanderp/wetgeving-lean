@@ -40,4 +40,10 @@ def art13_driehoeksoverleg (aanwezig : List Art13_Deelnemer) : Bool :=
 
 example : art13_driehoeksoverleg [.burgemeester, .officierVanJustitie] = false := by decide
 
+/-- **Dezelfde agent heeft twee bazen.** Voor de openbare orde en hulp is dat de burgemeester, voor het strafrecht de officier van justitie. Daarom zitten zij allebei in de driehoek van art. 13: ontbreekt een van hen,
+dan is er geen overleg. -/
+theorem art11_12_tweeBazen (o : Optreden) : (art11_12_gezag o = .burgemeester ↔ o = .openbareOrde ∨ o = .hulpverlening) ∧ (art11_12_gezag o = .officierVanJustitie ↔ o = .strafrechtelijkeHandhaving ∨ o = .dienstVanJustitie) ∧
+    art13_driehoeksoverleg [.burgemeester, .officierVanJustitie, .hoofdTerritoriaalOnderdeel] = true ∧ art13_driehoeksoverleg [.burgemeester, .hoofdTerritoriaalOnderdeel] = false ∧
+    art13_driehoeksoverleg [.officierVanJustitie, .hoofdTerritoriaalOnderdeel] = false := by cases o <;> decide
+
 end Wetgeving.Politiewet2012
