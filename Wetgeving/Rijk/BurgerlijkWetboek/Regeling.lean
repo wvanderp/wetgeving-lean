@@ -37,6 +37,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Corporatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Partnerschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.AlgemeneBepalingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ArchiefOntbondenRechtspersoon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Besluitvorming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ConsolidatieEnMicro
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
@@ -47,6 +48,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Openbaarmaking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.VerbodenRechtspersoon
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Vereniging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Verenigingsbestuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Verenigingsvergadering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Bezit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.CollectieveActie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
@@ -108,6 +112,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Verenigingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.VerzuimEnUitwinning
 import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.KeukenKomtNiet
 import Wetgeving.Rijk.BurgerlijkWetboek.Verwijzingen

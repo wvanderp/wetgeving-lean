@@ -98,4 +98,18 @@ theorem art2_394_jaargrens (d : Dag) :
   simp [art2_394_uiterlijk, art2_394_registerplicht, art2_10_bewaarjaren]
   decide
 
+/-- Deponering van een Engelse rekening voldoet alleen bij ontbreken van de
+Nederlandse rekening. Een niet-vastgestelde rekening kan na het verstrijken
+van de opmaaktermijn alleen met de wettelijke vermelding worden gepubliceerd.
+Bij gerechtelijke vernietiging moeten ook de bevelen worden gedeponeerd. -/
+theorem art2_394_taalEnVaststelling :
+    let b := Datum.nr ⟨2025, 12, 31⟩
+    let v := Datum.nr ⟨2026, 6, 30⟩
+    let inmiddels := Datum.nr ⟨2026, 9, 1⟩
+    art2_394_openbaarGemaakt b v (some v) true true true .engels false false = false ∧
+    art2_394_openbaarGemaakt b v (some v) false true true .engels false false = true ∧
+    art2_394_nietVastgesteld v inmiddels false true false false false = false ∧
+    art2_394_nietVastgesteld v inmiddels false true true false false = true ∧
+    art2_394_bevelenTijdig v (some v) false = false ∧ art2_394_bevelenTijdig v (some v) true = true := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

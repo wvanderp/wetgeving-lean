@@ -189,9 +189,18 @@ De beperkte balans en winst- en verliesrekening zijn opgenomen. Gelijkwaardighei
 zijn invoer. De indieningstermijnen, taalvereisten en vrijstellingen staan in [Openbaarmaking.lean](Boek2/Openbaarmaking.lean) (2:394).
 
 [OntbindingEnVereffening.lean](Boek2/OntbindingEnVereffening.lean) werkt 2:17–2:19, 2:21–2:23c en 2:25 uit.
-[OntbindingKamer.lean](Boek2/OntbindingKamer.lean) bevat 2:19a–2:19c. Voor 2:19c lid 2 staan de overeenkomstig toepasselijke
+[OntbindingKamer.lean](Boek2/OntbindingKamer.lean) bevat 2:19a–2:19c.
+[ArchiefOntbondenRechtspersoon.lean](Boek2/ArchiefOntbondenRechtspersoon.lean) bevat de bewaartermijn,
+bewaarderskeuze en inzage na beëindiging uit 2:24. Voor 2:19c lid 2 staan de overeenkomstig toepasselijke
 artikelen van de Faillissementswet als afhankelijkheden vermeld. Details van faillissementsafwikkeling ontbreken.
 De gevolgen van de voorlopige voorzieningen uit 2:22 zijn gemodelleerd met de inschrijving en de kennis van de wederpartij.
+
+[Vereniging.lean](Boek2/Vereniging.lean), [Verenigingsvergadering.lean](Boek2/Verenigingsvergadering.lean) en
+[Verenigingsbestuur.lean](Boek2/Verenigingsbestuur.lean) modelleren de geldende artikelen van titel 2 over akte,
+lidmaatschap, vergaderingen, bestuur, toezicht en jaarstukken. Art. 2:44a is volgens het BWB nog niet in werking.
+Bij art. 2:49 lid 6 volgt de ontheffing van rechtswege uit [de samenhang met de Awb](Samenhang/Verenigingsontheffing.lean).
+De procedure bij een grote coöperatie of onderlinge waarnaar 2:47a verwijst en de bijzondere
+faillissementsaansprakelijkheid waarnaar 2:50a verwijst zijn nog niet uitgewerkt.
 
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 

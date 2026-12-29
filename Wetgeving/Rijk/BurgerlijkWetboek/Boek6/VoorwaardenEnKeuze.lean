@@ -220,4 +220,13 @@ theorem art6_27_tot_29_aflevering :
     art6_29_magInDelenVoldoen true false = false ∧
     art6_29_magInDelenVoldoen true true = true ∧ art6_28_kwaliteitVoldoet true true false = false := by decide
 
+/-- De opschortende voorwaarde werkt voor de verbintenis en het voorwaardelijk
+verkregen recht vanaf dezelfde dag, volgens art. 3:84 lid 4 en 6:22. -/
+theorem art6_22_en_3_84_voorwaarde (d : Dag) :
+    art6_22_verbintenisWerkt .opschortend true (some (d + 1)) d = false ∧
+    art3_84_lid4_isRechthebbende (some .opschortend) (some (d + 1)) d = false ∧
+    art6_22_verbintenisWerkt .opschortend true (some (d + 1)) (d + 1) = true ∧
+    art3_84_lid4_isRechthebbende (some .opschortend) (some (d + 1)) (d + 1) = true := by
+  simp [art6_22_verbintenisWerkt, art3_84_lid4_isRechthebbende, Voorwaarde.werkt]
+
 end Wetgeving.BurgerlijkWetboek

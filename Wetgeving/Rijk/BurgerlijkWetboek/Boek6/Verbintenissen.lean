@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtsvorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Evenredig
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
@@ -223,5 +224,12 @@ theorem art6_13_en_14_draagplicht :
     art6_13_omslag 60 [1, 2] [1, 1] true true = [30, 30] ∧
     art6_14_bijdrageNaAfstand 30 200 true false = (30, 200) ∧
     art6_14_bijdrageNaAfstand 30 200 true true = (0, 170) := by decide
+
+/-- Art. 3:297 en art. 6:7 lid 2: als de betaling uit de executoriale titel
+volgt, telt zij voor de medeschuldenaren evenzeer als vrijwillige nakoming. -/
+theorem art6_7_betalingUitTitel (schuld : Nat) :
+    art6_7_restMedeschuld schuld (if art3_297_alsNakoming false true then schuld else 0) 0 none false false = 0 ∧
+    art6_7_restMedeschuld schuld (if art3_297_alsNakoming false false then schuld else 0) 0 none false false = schuld := by
+  simp [art6_7_restMedeschuld, art3_297_alsNakoming]
 
 end Wetgeving.BurgerlijkWetboek

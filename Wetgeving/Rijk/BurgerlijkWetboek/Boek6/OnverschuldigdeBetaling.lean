@@ -132,4 +132,12 @@ theorem art6_211_geenGebrekkigeLevering :
     o.geldig = false ∧ art6_211_overdrachtGeldig o uitzondering = true ∧
     art6_211_overdrachtGeldig { o with bevoegd := false } uitzondering = false := by decide
 
+/-- Voorafgaand aan voorzienbare teruggaaf wordt onzorgvuldigheid niet
+toegerekend en mag een onbevoegde tussenpersoon het doorbetaalde bedrag
+in mindering brengen. Vanaf het voorzienbare tijdstip gelden die gevolgen niet. -/
+theorem art6_204_doorbetaling :
+    art6_204_ontvanger false true true 300 = (false, 300) ∧
+    art6_204_ontvanger true true true 300 = (true, 0) ∧
+    art6_204_ontvanger false true false 300 = (false, 0) := by decide
+
 end Wetgeving.BurgerlijkWetboek

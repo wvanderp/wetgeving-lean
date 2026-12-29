@@ -446,6 +446,15 @@ def StuitingTenuitvoerlegging.gevolg (op : Dag) : StuitingTenuitvoerlegging → 
   | .betekeningOfSchriftelijkeAanmaning | .erkenning => .nieuweTermijn op
   | .tenuitvoerlegging meegedeeld => if meegedeeld then .nieuweTermijn op else .geen
 
+/-- Een ongemelde daad van executie stuit de verjaring niet. Erkenning en een
+schriftelijke aanmaning kunnen meteen een nieuwe termijn doen lopen. -/
+theorem art3_325_executieMoetGemeld (d : Dag) :
+    (StuitingTenuitvoerlegging.tenuitvoerlegging false).gevolg d = .geen ∧
+    (StuitingTenuitvoerlegging.tenuitvoerlegging true).gevolg d = .nieuweTermijn d ∧
+    StuitingTenuitvoerlegging.erkenning.gevolg d = .nieuweTermijn d ∧
+    StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg d = .nieuweTermijn d := by
+  simp [StuitingTenuitvoerlegging.gevolg]
+
 /-- **Winnen maakt de termijn langer, behalve voor alimentatie en huur**: de vordering tot betaling verjaart na vijf jaar, het vonnis na twintig, maar maandbedragen in een vonnis weer na vijf. -/
 theorem art3_324_vonnis (d : Dag) : (Vordering.nakomingOvereenkomst d).laatsteDag = some (jarenLater d 5) ∧ Tenuitvoerlegging.laatsteDag { uitspraak := d } = jarenLater d 20 ∧
     Tenuitvoerlegging.laatsteDag { uitspraak := d, periodiek := true } = jarenLater d 5 := ⟨rfl, rfl, rfl⟩

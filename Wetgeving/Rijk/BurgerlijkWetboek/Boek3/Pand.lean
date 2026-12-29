@@ -137,6 +137,14 @@ def Pandkosten.terug : Pandkosten → Bool
 @[artikel "3:243" 2]
 def Pandkosten.gedektDoorPand (k : Pandkosten) : Bool := k == .behoudOnderhoudOfLasten
 
+/-- De pandhouder kan toegestane verbeteringskosten terugvragen, maar
+alleen behoud, onderhoud en lasten worden ook door het pand gedekt. -/
+theorem art3_243_vergoedingEnDekking :
+    Pandkosten.behoudOnderhoudOfLasten.terug = true ∧
+    Pandkosten.behoudOnderhoudOfLasten.gedektDoorPand = true ∧
+    (Pandkosten.andere true).terug = true ∧ (Pandkosten.andere true).gedektDoorPand = false ∧
+    (Pandkosten.andere false).terug = false := by decide
+
 /-- Art. 3:244 en 3:263 lid 1: de zekerheid dekt naast de hoofdsom drie jaar rente, tenzij anders is bedongen. `jaren`: het aantal jaren achterstallige rente. -/
 @[artikel "3:244", artikel "3:263" 1]
 def metDrieJaarRente (hoofdsom rentePerJaar jaren : Nat) : Nat := hoofdsom + rentePerJaar * min jaren 3

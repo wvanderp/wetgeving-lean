@@ -181,4 +181,37 @@ theorem art2_19c_gronden :
     art2_19c_bestuursverbodMogelijk .beslotenVennootschap besluit false true true false true false true 2 = true ∧
     art2_19c_bestuursverbodMogelijk .beslotenVennootschap kamer false true true true true true true 2 = false := by decide
 
+/-- Bij de dubbele bestuurs- en adresgrond telt de datum van publicatie.
+Een eerdere brief brengt de acht weken niet eerder tot een einde. -/
+theorem art2_19a_publicatietermijn :
+    let k := Datum.nr ⟨2026, 9, 10⟩
+    let pub := Datum.nr ⟨2026, 9, 17⟩
+    let g : GrondenOntbindingKamer :=
+      { vorm := .stichting, ingeschreven := true, geregistreerdeOnderneming := false,
+        geenIngeschrevenBestuurdersEnGeenOpgaveSinds := some (Datum.nr ⟨2025, 9, 10⟩),
+        rechtspersoonOnbereikbaarZonderAdreswijziging := true }
+    g.magBeschikken k true true none (Datum.nr ⟨2026, 11, 13⟩) = false ∧
+    g.magBeschikken k true true (some pub) (Datum.nr ⟨2026, 11, 6⟩) = false ∧
+    g.magBeschikken k true true (some pub) (Datum.nr ⟨2026, 11, 13⟩) = true := by decide +kernel
+
+/-- Bij vernietiging van de ontbinding door de Kamer blijft bij herleving de
+termijn van art. 3:320 behouden voor de periode waarin de rechtspersoon niet bestond. -/
+theorem art2_19a_beroepEnVerjaring (ophouden herleven einde : Dag) (h : ophouden ≤ einde)
+    (ht : einde ≤ Kalender.maandenLater herleven 6) :
+    ((art2_19a_beroep true true true (some ophouden) (some herleven)).2.bind (·.verleng einde)) =
+      some (Kalender.maandenLater herleven 6) := by
+  simpa [art2_19a_beroep] using art2_23c_verlengd ophouden herleven einde h ht
+
+/-- De ontbrekende oudere jaarrekening hoort bij beëindiging zonder baten bij
+de deponering na afloop van de twaalf maanden. Bij de controleplicht uit art. 2:393
+wordt ook de ontbrekende verklaring toegevoegd. -/
+theorem art2_19b_verstrekenJaar :
+    let eind := Datum.nr ⟨2024, 12, 31⟩
+    let ontbonden := Datum.nr ⟨2026, 1, 1⟩
+    art2_19b_oudBoekjaar 2024 eind ontbonden false {} .beslotenVennootschap .groot =
+      [.oudeJaarrekening 2024, .oudeAccountantsverklaring 2024] ∧
+    art2_19b_oudBoekjaar 2024 eind ontbonden true {} .beslotenVennootschap .groot = [] ∧
+    art2_19b_oudBoekjaar 2024 eind ontbonden false {} .beslotenVennootschap .klein =
+      [.oudeJaarrekening 2024] := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek
