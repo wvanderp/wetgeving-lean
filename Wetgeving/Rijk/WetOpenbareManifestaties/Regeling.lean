@@ -18,5 +18,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0004318"
   toestand := some "2010-10-10"
   bron := some "https://wetten.overheid.nl/BWBR0004318/2024-02-09"
+  staatsblad := [{ jaar := 1988, nummer := "157", link := some "https://zoek.officielebekendmakingen.nl/stb-1988-157.html" }]
 
 end Wetgeving.WetOpenbareManifestaties

@@ -10,5 +10,6 @@ def regeling : Regelingsgegevens where
   soort := .amvb
   id := some "BWBR0052295"
   toestand := some "2026-02-20"
+  staatsblad := [{ jaar := 2026, nummer := "33", link := some "https://zoek.officielebekendmakingen.nl/stb-2026-33.html" }]
 
 end Wetgeving.BesluitVervolgfunctiesBewindspersonen

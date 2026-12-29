@@ -26,6 +26,34 @@ inductive Soort where
   | overig
   deriving DecidableEq, Repr, Inhabited
 
+/-- Een nummer van het Staatsblad, met de plaats waar het te lezen is. -/
+structure Staatsblad where
+  jaar : Nat
+  /-- Het nummer zoals het Staatsblad het schrijft: `96`, of `K 258` in de jaren met een letter. -/
+  nummer : String
+  /-- Officiële Bekendmakingen, of een scan van de Koninklijke Bibliotheek als het nummer daar niet staat. -/
+  link : Option String := none
+  deriving DecidableEq, Repr, Inhabited
+
+namespace Staatsblad
+
+/-- Waar dit nummer op Officiële Bekendmakingen hoort te staan. -/
+def officieleLink (s : Staatsblad) : String :=
+  s!"https://zoek.officielebekendmakingen.nl/stb-{s.jaar}-{s.nummer}.html"
+
+/-- Wijst de link naar dit nummer? Van een scan is alleen te zien dat zij van de Koninklijke Bibliotheek komt. -/
+def linkKlopt (s : Staatsblad) : Bool :=
+  match s.link with
+  | none => false
+  | some l => l == s.officieleLink || l.startsWith "https://resolver.kb.nl/resolve?urn="
+
+end Staatsblad
+
+/-- Wetten en algemene maatregelen van bestuur komen in het Staatsblad. -/
+def Soort.inStaatsblad : Soort → Bool
+  | .grondwet | .wet | .amvb => true
+  | _ => false
+
 structure Regelingsgegevens where
   /-- Officiële of gangbare naam. -/
   naam : String
@@ -41,6 +69,8 @@ structure Regelingsgegevens where
   vervallen : Option String := none
   /-- Brondocument in de gebruikte versie. -/
   bron : Option String := none
+  /-- Waar de regeling voor het eerst is bekendgemaakt; latere wijzigingen staan er niet bij. -/
+  staatsblad : List Staatsblad := []
   deriving Repr, Inhabited
 
 end Wetgeving

@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0006763"
   toestand := some "2010-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0006763/2024-02-09"
+  staatsblad := [{ jaar := 1994, nummer := "572", link := some "https://zoek.officielebekendmakingen.nl/stb-1994-572.html" }]
 
 end Wetgeving.AlgemeneWetOpHetBinnentreden

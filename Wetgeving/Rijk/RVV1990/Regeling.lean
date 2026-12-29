@@ -12,5 +12,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0004825"
   toestand := some "2026-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0004825/2026-07-01"
+  staatsblad := [{ jaar := 1990, nummer := "459", link := some "https://zoek.officielebekendmakingen.nl/stb-1990-459.html" }]
 
 end Wetgeving.RVV1990

@@ -19,5 +19,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0025572"
   toestand := some "2019-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0025572/2019-01-01"
+  staatsblad := [{ jaar := 2009, nummer := "155", link := some "https://zoek.officielebekendmakingen.nl/stb-2009-155.html" }]
 
 end Wetgeving.Postwet2009

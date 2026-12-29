@@ -52,5 +52,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0001854"
   toestand := some "2026-12-17"
   bron := some "https://wetten.overheid.nl/BWBR0001854/2026-12-17"
+  staatsblad := [{ jaar := 1881, nummer := "35", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001091001:00345" }]
 
 end Wetgeving.WetboekVanStrafrecht

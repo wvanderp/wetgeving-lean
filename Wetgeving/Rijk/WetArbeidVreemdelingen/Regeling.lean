@@ -12,5 +12,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0007149"
   toestand := some "2026-06-12"
   bron := some "https://wetten.overheid.nl/BWBR0007149/2026-06-12"
+  staatsblad := [{ jaar := 1994, nummer := "959", link := some "https://zoek.officielebekendmakingen.nl/stb-1994-959.html" }]
 
 end Wetgeving.WetArbeidVreemdelingen

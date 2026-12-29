@@ -33,5 +33,8 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0001840"
   toestand := some "2023-02-22"
   bron := some "https://wetten.overheid.nl/BWBR0001840/2024-02-09"
+  staatsblad := [
+    { jaar := 1815, nummer := "45", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001026001:00311" },
+    { jaar := 1840, nummer := "54", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001051001:00269" }]
 
 end Wetgeving.Grondwet

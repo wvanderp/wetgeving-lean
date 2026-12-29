@@ -13,5 +13,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0031788"
   toestand := some "2026-06-12"
   bron := some "https://wetten.overheid.nl/BWBR0031788/2026-06-12"
+  staatsblad := [{ jaar := 2012, nummer := "315", link := some "https://zoek.officielebekendmakingen.nl/stb-2012-315.html" }]
 
 end Wetgeving.Politiewet2012

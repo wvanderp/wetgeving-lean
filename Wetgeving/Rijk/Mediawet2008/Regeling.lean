@@ -16,5 +16,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0025028"
   toestand := some "2026-10-31"
+  staatsblad := [{ jaar := 2008, nummer := "583", link := some "https://zoek.officielebekendmakingen.nl/stb-2008-583.html" }]
 
 end Wetgeving.Mediawet2008

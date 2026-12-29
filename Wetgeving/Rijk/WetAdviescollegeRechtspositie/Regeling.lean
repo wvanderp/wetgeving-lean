@@ -10,5 +10,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0045946"
   toestand := some "2026-02-20"
+  staatsblad := [{ jaar := 2021, nummer := "576", link := some "https://zoek.officielebekendmakingen.nl/stb-2021-576.html" }]
 
 end Wetgeving.WetAdviescollegeRechtspositie

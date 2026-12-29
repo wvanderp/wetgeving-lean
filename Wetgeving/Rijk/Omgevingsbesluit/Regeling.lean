@@ -12,5 +12,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0041278"
   toestand := some "2026-10-01"
   bron := some "https://wetten.overheid.nl/BWBR0041278/2026-10-01"
+  staatsblad := [{ jaar := 2018, nummer := "290", link := some "https://zoek.officielebekendmakingen.nl/stb-2018-290.html" }]
 
 end Wetgeving.Omgevingsbesluit

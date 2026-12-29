@@ -17,5 +17,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0009950"
   toestand := some "2026-08-15"
   bron := some "https://wetten.overheid.nl/BWBR0009950/2026-08-15"
+  staatsblad := [{ jaar := 1998, nummer := "610", link := some "https://zoek.officielebekendmakingen.nl/stb-1998-610.html" }]
 
 end Wetgeving.Telecommunicatiewet

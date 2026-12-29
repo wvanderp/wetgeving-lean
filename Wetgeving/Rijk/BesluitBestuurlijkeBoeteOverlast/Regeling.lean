@@ -12,5 +12,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0024941"
   toestand := some "2026-04-01"
   bron := some "https://wetten.overheid.nl/BWBR0024941/2026-04-01"
+  staatsblad := [{ jaar := 2008, nummer := "580", link := some "https://zoek.officielebekendmakingen.nl/stb-2008-580.html" }]
 
 end Wetgeving.BesluitBestuurlijkeBoeteOverlast

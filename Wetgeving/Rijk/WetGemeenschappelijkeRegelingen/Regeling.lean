@@ -34,5 +34,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0003740"
   toestand := some "2025-02-12"
   bron := some "https://wetten.overheid.nl/BWBR0003740/2025-02-12"
+  staatsblad := [{ jaar := 1984, nummer := "667", link := some "https://zoek.officielebekendmakingen.nl/stb-1984-667.html" }]
 
 end Wetgeving.WetGemeenschappelijkeRegelingen

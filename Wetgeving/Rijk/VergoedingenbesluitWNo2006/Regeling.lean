@@ -10,5 +10,6 @@ def regeling : Regelingsgegevens where
   soort := .amvb
   id := some "BWBR0019082"
   toestand := some "2026-09-01"
+  staatsblad := [{ jaar := 2005, nummer := "607", link := some "https://zoek.officielebekendmakingen.nl/stb-2005-607.html" }]
 
 end Wetgeving.VergoedingenbesluitWNo2006

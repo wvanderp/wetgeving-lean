@@ -70,11 +70,16 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Boetebeding
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischeVorm
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Incassokosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Mededinging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Ontbinding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Overeenkomst
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.SchadeVanNaasten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
@@ -88,6 +93,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.VerzuimEnUitwinning
+import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.KeukenKomtNiet
 import Wetgeving.Rijk.BurgerlijkWetboek.Verwijzingen
 
 /-! # Burgerlijk Wetboek -/
@@ -101,5 +108,19 @@ def regeling : Regelingsgegevens where
   overigeIds := ["BWBR0002656", "BWBR0003045", "BWBR0005291", "BWBR0002761", "BWBR0005289", "BWBR0005290", "BWBR0006000", "BWBR0030068"]
   toestand := some "2026-12-09"
   bron := some "https://wetten.overheid.nl/BWBR0005288/2026-12-09"
+  staatsblad := [
+    { jaar := 1958, nummer := "590", link := some "https://zoek.officielebekendmakingen.nl/stb-1958-590.html" },
+    { jaar := 1969, nummer := "257", link := some "https://zoek.officielebekendmakingen.nl/stb-1969-257.html" },
+    { jaar := 1969, nummer := "392", link := some "https://zoek.officielebekendmakingen.nl/stb-1969-392.html" },
+    { jaar := 1971, nummer := "291", link := some "https://zoek.officielebekendmakingen.nl/stb-1971-291.html" },
+    { jaar := 1976, nummer := "395", link := some "https://zoek.officielebekendmakingen.nl/stb-1976-395.html" },
+    { jaar := 1980, nummer := "430", link := some "https://zoek.officielebekendmakingen.nl/stb-1980-430.html" },
+    { jaar := 1980, nummer := "431", link := some "https://zoek.officielebekendmakingen.nl/stb-1980-431.html" },
+    { jaar := 1980, nummer := "432", link := some "https://zoek.officielebekendmakingen.nl/stb-1980-432.html" },
+    { jaar := 1989, nummer := "616", link := some "https://zoek.officielebekendmakingen.nl/stb-1989-616.html" },
+    { jaar := 1990, nummer := "378", link := some "https://zoek.officielebekendmakingen.nl/stb-1990-378.html" },
+    { jaar := 1991, nummer := "600", link := some "https://zoek.officielebekendmakingen.nl/stb-1991-600.html" },
+    { jaar := 1993, nummer := "309", link := some "https://zoek.officielebekendmakingen.nl/stb-1993-309.html" },
+    { jaar := 2011, nummer := "272", link := some "https://zoek.officielebekendmakingen.nl/stb-2011-272.html" }]
 
 end Wetgeving.BurgerlijkWetboek

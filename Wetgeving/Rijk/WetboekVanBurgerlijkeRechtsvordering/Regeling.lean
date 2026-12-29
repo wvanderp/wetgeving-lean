@@ -21,5 +21,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0001827"
   toestand := some "2026-07-14"
   bron := some "https://wetten.overheid.nl/BWBR0001827/2026-07-14"
+  staatsblad := [{ jaar := 1828, nummer := "14", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001039001:00086" }]
 
 end Wetgeving.WetboekVanBurgerlijkeRechtsvordering

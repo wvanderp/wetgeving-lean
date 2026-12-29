@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0007376"
   toestand := some "2024-06-19"
+  staatsblad := [{ jaar := 1995, nummer := "276", link := some "https://zoek.officielebekendmakingen.nl/stb-1995-276.html" }]
 
 end Wetgeving.Archiefwet1995

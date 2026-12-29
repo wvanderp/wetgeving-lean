@@ -57,5 +57,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0005416"
   toestand := some "2026-10-01"
   bron := some "https://wetten.overheid.nl/BWBR0005416/2026-10-01"
+  staatsblad := [{ jaar := 1992, nummer := "96", link := some "https://zoek.officielebekendmakingen.nl/stb-1992-96.html" }]
 
 end Wetgeving.Gemeentewet

@@ -14,5 +14,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0007952"
   toestand := some "2022-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0007952/2024-02-09"
+  staatsblad := [{ jaar := 1996, nummer := "182", link := some "https://zoek.officielebekendmakingen.nl/stb-1996-182.html" }]
 
 end Wetgeving.Winkeltijdenwet

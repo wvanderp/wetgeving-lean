@@ -79,6 +79,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.EIDAS
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Grondwet
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.GrondwetEigendom
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Rechtsvordering
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Verzuim
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.WetOpenOverheid
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Verwijzingen
 
@@ -92,5 +93,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0005537"
   toestand := some "2026-12-17"
   bron := some "https://wetten.overheid.nl/BWBR0005537/2026-12-17"
+  staatsblad := [{ jaar := 1992, nummer := "315", link := some "https://zoek.officielebekendmakingen.nl/stb-1992-315.html" }]
 
 end Wetgeving.AlgemeneWetBestuursrecht

@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0007013"
   toestand := some "2022-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0007013/2024-02-09"
+  staatsblad := [{ jaar := 1994, nummer := "825", link := some "https://zoek.officielebekendmakingen.nl/stb-1994-825.html" }]
 
 end Wetgeving.BesluitBuitengewoonOpsporingsambtenaar

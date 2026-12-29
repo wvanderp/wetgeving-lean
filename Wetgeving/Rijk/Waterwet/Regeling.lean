@@ -23,5 +23,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0025458"
   toestand := some "2026-01-01"
+  staatsblad := [{ jaar := 2009, nummer := "107", link := some "https://zoek.officielebekendmakingen.nl/stb-2009-107.html" }]
 
 end Wetgeving.Waterwet

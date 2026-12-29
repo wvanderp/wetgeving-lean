@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0002122"
   toestand := some "1989-08-01"
   bron := some "https://wetten.overheid.nl/BWBR0002122/2024-02-09"
+  staatsblad := [{ jaar := 1953, nummer := "526", link := some "https://zoek.officielebekendmakingen.nl/stb-1953-526.html" }]
 
 end Wetgeving.BesluitArt4Lid4Zondagswet

@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0001844"
   toestand := some "2018-09-19"
+  staatsblad := [{ jaar := 1855, nummer := "33", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001070001:00110" }]
 
 end Wetgeving.WetMinisterieleVerantwoordelijkheid

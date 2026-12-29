@@ -10,5 +10,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0004028"
   toestand := some "2025-07-01"
+  staatsblad := [{ jaar := 1986, nummer := "464", link := some "https://zoek.officielebekendmakingen.nl/stb-1986-464.html" }]
 
 end Wetgeving.WetOverdrachtTenuitvoerleggingStrafvonnissen

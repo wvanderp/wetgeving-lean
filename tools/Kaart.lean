@@ -198,6 +198,28 @@ def labels (k : Kaart) : IO Unit := do
     if m.hoofd == "Regeling" then
       for a in sorteer (k.artikelen.getD m.sleutel {}).toArray do IO.println s!"{m.sleutel} {a}"
 
+/-- Wetten waarvan het Staatsblad op 29 december 2026 niet online te vinden was, niet bij Officiële Bekendmakingen en
+niet in de scans van de Koninklijke Bibliotheek. -/
+def staatsbladNietOnline : List String := ["AlgemeneOuderdomswet", "AlgemeneWetInzakeRijksbelastingen"]
+
+/-- Elke wet en elke algemene maatregel van bestuur noemt het Staatsblad, met een link. -/
+def Kaart.controleerStaatsblad (k : Kaart) : Array String := Id.run do
+  let mut f := #[]
+  for m in k.mappen do
+    let some g := k.gegevens[m.sleutel]? | continue
+    unless m.hoofd == "Regeling" && g.soort.inStaatsblad do continue
+    if g.staatsblad.isEmpty then
+      f := f.push s!"{m.sleutel}: `staatsblad` ontbreekt in Regeling.lean; zie \"Link naar het Staatsblad\" in CONTRIBUTING.md"
+    let zonder := g.staatsblad.any (·.link.isNone)
+    for s in g.staatsblad do
+      if s.link.isNone then
+        unless staatsbladNietOnline.contains m.sleutel do f := f.push s!"{m.sleutel}: Stb. {s.jaar}, {s.nummer} heeft geen link"
+      else unless s.linkKlopt do
+        f := f.push s!"{m.sleutel}: de link bij Stb. {s.jaar}, {s.nummer} hoort {s.officieleLink} te zijn, of een scan op resolver.kb.nl"
+    if staatsbladNietOnline.contains m.sleutel && !g.staatsblad.isEmpty && !zonder then
+      f := f.push s!"{m.sleutel}: heeft een link naar het Staatsblad; haal haar uit `staatsbladNietOnline`"
+  return f
+
 def controleer (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   for (p, _) in ← teSynchroniseren k.mappen do f := f.push s!"{p}: importlijst klopt niet; draai `lake exe wetgeving sync`"
@@ -225,7 +247,7 @@ def controleer (k : Kaart) : IO (Array String) := do
       else "een hogere regeling mag niet op een gemeentelijke steunen"
     f := f.push s!"{a}: importeert {b}, maar {regel}"
   for (c, a) in k.axiomas do f := f.push s!"{c}: steunt op {a}; geen `sorry`, `axiom` of `native_decide`"
-  f := f ++ k.controleerVerwijzingen ++ (← k.dodeNamen) ++ (← controleerStand k)
+  f := f ++ k.controleerStaatsblad ++ k.controleerVerwijzingen ++ (← k.dodeNamen) ++ (← controleerStand k)
   return f
 
 def nieuw (pad naam : String) (id : Option String) : IO Unit := do

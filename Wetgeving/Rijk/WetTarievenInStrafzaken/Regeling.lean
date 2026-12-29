@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0002406"
   toestand := some "2025-07-01"
+  staatsblad := [{ jaar := 1963, nummer := "130", link := some "https://zoek.officielebekendmakingen.nl/stb-1963-130.html" }]
 
 end Wetgeving.WetTarievenInStrafzaken

@@ -20,5 +20,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0013360"
   toestand := some "2026-08-01"
   bron := some "https://wetten.overheid.nl/BWBR0013360/2026-08-01"
+  staatsblad := [{ jaar := 2002, nummer := "33", link := some "https://zoek.officielebekendmakingen.nl/stb-2002-33.html" }]
 
 end Wetgeving.Vuurwerkbesluit

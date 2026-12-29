@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0003420"
   toestand := some "2026-08-01"
+  staatsblad := [{ jaar := 1981, nummer := "468", link := some "https://zoek.officielebekendmakingen.nl/stb-1981-468.html" }]
 
 end Wetgeving.WetOpHetPrimairOnderwijs

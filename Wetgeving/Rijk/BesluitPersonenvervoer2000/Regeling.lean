@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0011982"
   toestand := some "2025-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0011982/2025-07-01"
+  staatsblad := [{ jaar := 2000, nummer := "563", link := some "https://zoek.officielebekendmakingen.nl/stb-2000-563.html" }]
 
 end Wetgeving.BesluitPersonenvervoer2000

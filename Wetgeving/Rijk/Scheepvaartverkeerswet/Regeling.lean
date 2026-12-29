@@ -13,5 +13,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0004364"
   toestand := some "2026-06-04"
   bron := some "https://wetten.overheid.nl/BWBR0004364/2026-06-04"
+  staatsblad := [{ jaar := 1988, nummer := "352", link := some "https://zoek.officielebekendmakingen.nl/stb-1988-352.html" }]
 
 end Wetgeving.Scheepvaartverkeerswet

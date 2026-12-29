@@ -13,5 +13,6 @@ def regeling : Regelingsgegevens where
   vervallen := some "2024-01-01"
   toestand := some "2021-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0020449/2023-12-31"
+  staatsblad := [{ jaar := 2006, nummer := "566", link := some "https://zoek.officielebekendmakingen.nl/stb-2006-566.html" }]
 
 end Wetgeving.WetRuimtelijkeOrdening

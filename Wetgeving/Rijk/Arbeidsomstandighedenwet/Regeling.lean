@@ -31,5 +31,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0010346"
   toestand := some "2026-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0010346/2026-07-01"
+  staatsblad := [{ jaar := 1999, nummer := "184", link := some "https://zoek.officielebekendmakingen.nl/stb-1999-184.html" }]
 
 end Wetgeving.Arbeidsomstandighedenwet

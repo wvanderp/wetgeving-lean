@@ -15,5 +15,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0002359"
   toestand := some "2026-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0002359/2026-01-01"
+  staatsblad := [{ jaar := 1961, nummer := "313", link := some "https://zoek.officielebekendmakingen.nl/stb-1961-313.html" }]
 
 end Wetgeving.WetOpDeKansspelbelasting

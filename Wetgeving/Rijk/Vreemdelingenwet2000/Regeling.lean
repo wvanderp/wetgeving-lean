@@ -29,5 +29,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0011823"
   toestand := some "2026-12-17"
   bron := some "https://wetten.overheid.nl/BWBR0011823/2026-12-17"
+  staatsblad := [{ jaar := 2000, nummer := "495", link := some "https://zoek.officielebekendmakingen.nl/stb-2000-495.html" }]
 
 end Wetgeving.Vreemdelingenwet2000

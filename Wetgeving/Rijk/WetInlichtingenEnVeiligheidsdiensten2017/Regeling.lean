@@ -39,5 +39,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0039896"
   toestand := some "2026-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0039896/2026-12-25"
+  staatsblad := [{ jaar := 2017, nummer := "317", link := some "https://zoek.officielebekendmakingen.nl/stb-2017-317.html" }]
 
 end Wetgeving.WetInlichtingenEnVeiligheidsdiensten2017

@@ -19,5 +19,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0033715"
   toestand := some "2026-10-01"
   bron := some "https://wetten.overheid.nl/BWBR0033715/2026-10-01"
+  staatsblad := [{ jaar := 2013, nummer := "315", link := some "https://zoek.officielebekendmakingen.nl/stb-2013-315.html" }]
 
 end Wetgeving.WetBasisregistratiePersonen

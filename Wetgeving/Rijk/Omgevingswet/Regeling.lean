@@ -20,5 +20,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0037885"
   toestand := some "2026-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0037885/2026-07-01"
+  staatsblad := [{ jaar := 2016, nummer := "156", link := some "https://zoek.officielebekendmakingen.nl/stb-2016-156.html" }]
 
 end Wetgeving.Omgevingswet

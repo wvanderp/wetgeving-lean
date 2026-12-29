@@ -21,5 +21,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0046685"
   toestand := some "2026-10-01"
+  staatsblad := [{ jaar := 2022, nummer := "186", link := some "https://zoek.officielebekendmakingen.nl/stb-2022-186.html" }]
 
 end Wetgeving.WetKwaliteitIncassodienstverlening

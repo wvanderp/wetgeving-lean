@@ -41,5 +41,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0004627"
   toestand := some "2026-10-01"
   bron := some "https://wetten.overheid.nl/BWBR0004627/2026-10-01"
+  staatsblad := [{ jaar := 1989, nummer := "423", link := some "https://zoek.officielebekendmakingen.nl/stb-1989-423.html" }]
 
 end Wetgeving.Kieswet

@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0028142"
   toestand := some "2026-09-15"
+  staatsblad := [{ jaar := 2010, nummer := "345", link := some "https://zoek.officielebekendmakingen.nl/stb-2010-345.html" }]
 
 end Wetgeving.WetOpenbareLichamenBES

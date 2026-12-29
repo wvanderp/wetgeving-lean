@@ -14,5 +14,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0024649"
   toestand := some "2020-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0024649/2024-02-09"
+  staatsblad := [{ jaar := 2008, nummer := "421", link := some "https://zoek.officielebekendmakingen.nl/stb-2008-421.html" }]
 
 end Wetgeving.WetTijdelijkHuisverbod

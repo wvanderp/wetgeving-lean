@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0018831"
   toestand := some "2026-01-01"
+  staatsblad := [{ jaar := 2005, nummer := "526", link := some "https://zoek.officielebekendmakingen.nl/stb-2005-526.html" }]
 
 end Wetgeving.WetVerplichteBeroepspensioenregeling

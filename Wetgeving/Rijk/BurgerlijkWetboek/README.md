@@ -167,10 +167,10 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 4 | titel 5 afdeling 7, titel 6 afdeling 3 | 1:12, 1:108, 3:168, 3:193, 3:221 |
 | 4 | 4:19, 4:21, 4:23 | 3:219 |
 | 5 | 5:3, 5:123 | 3:4, 3:219 |
-| 6 | 6:172, 6:227a | 1:442, 1:455; 1:15, 3:258 |
+| 6 | 6:172 | 1:442, 1:455 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
-| 6 | 6:175, 6:177, 6:193c–6:193g, 6:228–6:230, 6:271 | 3:310, 3:305d, 3:199, 3:311 |
+| 6 | 6:175, 6:177, 6:193c–6:193g, 6:228–6:230 | 3:310, 3:305d, 3:199 |
 | 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
 | 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287 |
 
@@ -185,6 +185,11 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek2/VerbodenRechtspersoon.lean` | 2:20 | Wetboek van Strafrecht 140 en 184a |
 | `Boek2/Jaarrekening.lean` | 2:360–2:362, 2:392, 2:393, 2:396–2:398, 2:405 | Awb, Gemeentewet, Provinciewet, Waterschapswet, Wet RO, Wet op de ondernemingsraden |
 | `Boek4/Erfopvolging.lean` | 4:10, 4:115, 4:117, 4:130 | – |
+| `Boek6/Tekortkoming.lean` | 6:64, 6:74–6:89 (6:78 alleen lid 1, 6:88 alleen lid 1) | Awb 4:97, Besluit vergoeding incassokosten 1, 3:248 en 3:268 |
+| `Boek6/Schuldeisersverzuim.lean` | 6:52 lid 1, 6:54, 6:55, 6:58, 6:59, 6:61, 6:262–6:264 | `Tekortkoming.lean` |
+| `Boek6/Boetebeding.lean` | 6:91–6:94 | – |
+| `Boek6/Ontbinding.lean` | 6:265–6:272, 6:274, 6:276, 6:277 | 3:311 |
+| `Boek6/ElektronischeVorm.lean` | 6:227a lid 1 | 1:15, 3:258, 6:267 |
 | `Boek6/WettelijkeRente.lean` | 6:119, 6:119a, 6:120 lid 1, 6:125 | Awb 4:98 |
 | `Boek6/Verrekening.lean` | 6:127, 6:129 | Awb 4:93 |
 | `Boek6/SchadeVanNaasten.lean` | 6:107, 6:108 | Wetboek van Strafvordering 51f |
@@ -198,6 +203,11 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek10/Adoptie.lean` | 10:108, 10:109, 10:111 | Rijkswet op het Nederlanderschap 5b |
 | `Boek10/Corporatie.lean` | 10:122 | Wetboek van Strafrecht 140 |
 
+Uit deze afdelingen van Boek 6 ontbreken: 6:53, 6:56, 6:57, 6:60, 6:62, 6:63, 6:78 lid 2, 6:88 lid 2, 6:90, 6:273, 6:275, 6:278 en 6:279. Art. 6:78 lid 1 verwijst naar 6:212, dat nog niet in Lean staat.
+Of een termijn redelijk is, een tekortkoming ernstig genoeg of klagen op tijd, is invoer. Rechtspraak over deze artikelen is niet geraadpleegd.
+
+`Samenhang/VerzuimEnUitwinning.lean` verbindt het verzuim met de verkoop van pand en hypotheek. [`Scenarios/KeukenKomtNiet.lean`](Scenarios/KeukenKomtNiet.lean) volgt een koper van streefdatum tot ontbinding.
+
 Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Van 6:193a en 6:230g zijn alleen de begrippen consument, handelaar, handelspraktijk, overeenkomst op afstand en
 overeenkomst buiten de verkoopruimte een regel.
 
@@ -206,6 +216,13 @@ overeenkomst buiten de verkoopruimte een regel.
 - **2:360 lid 3, 2:396 en 2:397**: een grens werkt pas na twee jaar op rij, in beide richtingen. In de eerste twee boekjaren telt de eerste balansdatum (2:398 lid 1). Groepscijfers (2:396 lid 2) zijn al
   meegeteld. De microrechtspersoon (2:395a) ontbreekt.
 - **2:405**: een consolidatie waarin een maatschappij van de groep ontbreekt, telt niet. De vrijstellingen van 2:407 zijn niet uitgewerkt.
+- **6:61**: verzuim van de schuldeiser maakt een ingebrekestelling of termijn van daarvoor onwerkzaam; daarna moet de schuldenaar opnieuw in gebreke worden gesteld. Andere lezing: het verzuim herleeft.
+- **6:80**: is het tekort vooraf duidelijk, dan is voor schadevergoeding, omzetting en ontbinding geen verzuim nodig. Vertragingsschade en het risico van 6:84 volgen de oorspronkelijke leverdatum (lid 2).
+- **6:81**: het verzuim begint op de dag na de laatste dag van de termijn. Op de dag van nakoming is het voorbij.
+- **6:82**: een aanmaning met een te korte termijn geeft geen verzuim. De wet zegt dat niet uitdrukkelijk; wat de rechtspraak ervan maakt, is niet nagegaan.
+- **6:94 lid 2**: de rechter vult een boete aan tot hoogstens de schade.
+- **6:269**: een aanbod tot nakoming op de dag van de vordering zelf is nog op tijd.
+- **6:270**: bij gelijke delen, naar boven afgerond op hele centen. De niet geleverde delen vallen het eerst weg.
 - **6:119**: rente over een deel van een jaar gaat naar het aantal dagen van dat verzuimjaar. De rentevoeten zelf staan in een algemene maatregel van bestuur en zijn invoer.
 - **6:119a lid 2 onder b en c**: staat de ontvangst van de factuur niet vast, dan telt de prestatie, ook als een keuring is bedongen.
 - **10:108 en 10:109**: woonden de ouders in Nederland, dan geldt alleen 10:109. Naar de letter past ook 10:108 lid 1 onder b, maar dan zou erkenning in Nederland afhangen van erkenning in Nederland.

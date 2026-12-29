@@ -34,5 +34,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0039429"
   toestand := some "2026-06-04"
+  staatsblad := [{ jaar := 2017, nummer := "139", link := some "https://zoek.officielebekendmakingen.nl/stb-2017-139.html" }]
 
 end Wetgeving.Comptabiliteitswet2016

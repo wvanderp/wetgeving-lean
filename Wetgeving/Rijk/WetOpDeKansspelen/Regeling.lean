@@ -21,5 +21,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0002469"
   toestand := some "2025-02-12"
   bron := some "https://wetten.overheid.nl/BWBR0002469/2025-02-12"
+  staatsblad := [{ jaar := 1964, nummer := "483", link := some "https://zoek.officielebekendmakingen.nl/stb-1964-483.html" }]
 
 end Wetgeving.WetOpDeKansspelen

@@ -13,5 +13,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0004770"
   toestand := some "2026-10-01"
   bron := some "https://wetten.overheid.nl/BWBR0004770/2026-10-01"
+  staatsblad := [{ jaar := 1990, nummer := "221", link := some "https://zoek.officielebekendmakingen.nl/stb-1990-221.html" }]
 
 end Wetgeving.Invorderingswet1990

@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischeVorm
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verhaal
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
@@ -291,14 +292,20 @@ def pandzaakWeg (pandGeeindigd ernstigVerwaarloosd rechtbankBeveelt : Bool) : Bo
 inductive Pandeinde where
   /-- Lid 1: de zaak komt in de macht van de pandgever. -/
   | terugBijPandgever (stilGevestigd : Bool)
-  /-- Lid 2: afstand bij overeenkomst; `verklaringVastgelegd`: de toestemming van de pandhouder blijkt uit een schriftelijke of elektronische verklaring. -/
-  | afstand (verklaringVastgelegd : Bool)
+  /-- Lid 2: afstand bij overeenkomst; de toestemming van de pandhouder blijkt uit een schriftelijke verklaring, of uit een elektronische volgens art. 6:227a lid 1. -/
+  | afstand (schriftelijk : Bool) (elektronisch : Option ElektronischeVorm := none)
   deriving DecidableEq, Repr
 
 @[artikel "3:258" 1, artikel "3:258" 2]
 def Pandeinde.eindigt : Pandeinde → Bool
   | .terugBijPandgever stil => !stil
-  | .afstand vastgelegd => vastgelegd
+  | .afstand schriftelijk elektronisch => schriftelijk || elektronisch.any (·.alsSchriftelijk)
+
+/-- **Mondeling een pandrecht prijsgeven kan niet, per e-mail alleen als aan alle eisen van art. 6:227a is voldaan.** -/
+theorem art3_258_lid2_vorm (e : ElektronischeVorm) : (Pandeinde.afstand false).eindigt = false ∧ (Pandeinde.afstand true).eindigt = true ∧
+    ((Pandeinde.afstand false (some e)).eindigt = true ↔ e = ⟨true, true, true, true⟩) := by
+  obtain ⟨a, b, c, d⟩ := e
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 /-- **Geeft de bank van lening het horloge "even" terug, dan is zij haar pand kwijt; een stil pand gaat daardoor niet verloren.** Dat laatste moet ook wel: bij stil pand heeft de pandgever de zaak de hele tijd. -/
 theorem art3_258_horloge : (Pandeinde.terugBijPandgever false).eindigt = true ∧ (Pandeinde.terugBijPandgever true).eindigt = false := by decide

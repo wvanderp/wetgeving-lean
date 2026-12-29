@@ -90,5 +90,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0001903"
   toestand := some "2026-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0001903/2026-07-01"
+  staatsblad := [{ jaar := 1921, nummer := "14", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001168001:00155" }]
 
 end Wetgeving.WetboekVanStrafvordering

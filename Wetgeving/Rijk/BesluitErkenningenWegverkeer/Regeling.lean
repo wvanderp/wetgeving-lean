@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0051671"
   toestand := some "2026-07-04"
   bron := some "https://wetten.overheid.nl/BWBR0051671/2026-07-04"
+  staatsblad := [{ jaar := 2025, nummer := "309", link := some "https://zoek.officielebekendmakingen.nl/stb-2025-309.html" }]
 
 end Wetgeving.BesluitErkenningenWegverkeer

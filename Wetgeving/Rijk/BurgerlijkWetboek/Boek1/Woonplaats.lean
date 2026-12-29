@@ -1,5 +1,6 @@
 import Basis.Verwijzing
 import Basis.Tijd
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischeVorm
 
 /-!
 # Burgerlijk Wetboek Boek 1, titel 3: woonplaats (art. 1:10–1:15)
@@ -116,10 +117,14 @@ def art1_14_woonplaatsen (woonplaats : Plaats) (kantoor : Plaats) (betreftKantoo
   woonplaats :: if betreftKantoor then [kantoor] else []
 
 /-- Art. 1:15: een andere woonplaats kiezen kan alleen als de wet dat eist, of bij een schriftelijke of elektronische overeenkomst voor bepaalde
-handelingen en met een redelijk belang. Voor een elektronische overeenkomst geldt art. 6:227a lid 1, dat nog niet in Lean staat;
-`elektronischVolgens227a` zegt of daaraan is voldaan. -/
+handelingen en met een redelijk belang. Voor een elektronische overeenkomst geldt art. 6:227a lid 1. -/
 @[artikel "1:15"]
-def art1_15_keuzeGeldig (wetVerplicht schriftelijk elektronischVolgens227a bepaaldeHandelingen redelijkBelang : Bool) : Bool :=
-  wetVerplicht || ((schriftelijk || elektronischVolgens227a) && bepaaldeHandelingen && redelijkBelang)
+def art1_15_keuzeGeldig (wetVerplicht schriftelijk : Bool) (elektronisch : Option ElektronischeVorm) (bepaaldeHandelingen redelijkBelang : Bool) : Bool :=
+  wetVerplicht || ((schriftelijk || elektronisch.any (·.alsSchriftelijk)) && bepaaldeHandelingen && redelijkBelang)
+
+/-- **Een woonplaats kiezen in een appje kan alleen als vaststaat wie het stuurde** (art. 6:227a lid 1 onder d), en voor alle zaken tegelijk kan het nooit bij overeenkomst. -/
+theorem art1_15_appje (s : Bool) (e : Option ElektronischeVorm) (r : Bool) : art1_15_keuzeGeldig false false (some ⟨true, true, true, false⟩) true true = false ∧
+    art1_15_keuzeGeldig false false (some ⟨true, true, true, true⟩) true true = true ∧ art1_15_keuzeGeldig false s e false r = false := by
+  simp [art1_15_keuzeGeldig, ElektronischeVorm.alsSchriftelijk]
 
 end Wetgeving.BurgerlijkWetboek

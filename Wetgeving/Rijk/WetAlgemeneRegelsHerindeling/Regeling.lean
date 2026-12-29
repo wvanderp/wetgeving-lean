@@ -24,5 +24,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0003718"
   toestand := some "2024-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0003718/2024-01-01"
+  staatsblad := [{ jaar := 1984, nummer := "475", link := some "https://zoek.officielebekendmakingen.nl/stb-1984-475.html" }]
 
 end Wetgeving.WetAlgemeneRegelsHerindeling

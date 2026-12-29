@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0011353"
   toestand := some "2026-02-21"
   bron := some "https://wetten.overheid.nl/BWBR0011353/2026-02-21"
+  staatsblad := [{ jaar := 2000, nummer := "215", link := some "https://zoek.officielebekendmakingen.nl/stb-2000-215.html" }]
 
 end Wetgeving.WetInkomstenbelasting2001

@@ -52,5 +52,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0005645"
   toestand := some "2026-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0005645/2026-07-01"
+  staatsblad := [{ jaar := 1992, nummer := "550", link := some "https://zoek.officielebekendmakingen.nl/stb-1992-550.html" }]
 
 end Wetgeving.Provinciewet

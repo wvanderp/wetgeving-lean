@@ -30,5 +30,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0002063"
   toestand := some "2026-11-10"
   bron := some "https://wetten.overheid.nl/BWBR0002063/2026-11-10"
+  staatsblad := [{ jaar := 1950, nummer := "K 258", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001296001:00085" }]
 
 end Wetgeving.WetEconomischeDelicten

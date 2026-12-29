@@ -18,5 +18,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0051611"
   toestand := some "2026-02-20"
+  staatsblad := [{ jaar := 2025, nummer := "269", link := some "https://zoek.officielebekendmakingen.nl/stb-2025-269.html" }]
 
 end Wetgeving.WetVervolgfunctiesBewindspersonen

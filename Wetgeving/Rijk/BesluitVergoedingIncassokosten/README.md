@@ -8,6 +8,7 @@ Het besluit zegt hoeveel incassokosten een schuldeiser mag rekenen. Of hij iets 
 
 - `H01/Vergoeding.lean`: toepassing (art. 1), het tarief met ondergrens en bovengrens en de btw (art. 2), termijnbetalingen (art. 2a) en overgangsrecht (art. 3).
 - `Samenhang/BurgerlijkWetboek.lean`: samen met art. 6:96 BW. Een consument betaalt nooit meer dan het besluit, wat er ook is afgesproken.
+- `Samenhang/Verzuim.lean`: samen met art. 6:81–6:87 BW. Een veertiendagenbrief vóór het verzuim levert geen kosten op, en omzetting in schadevergoeding verandert het tarief niet.
 
 De [Wet kwaliteit incassodienstverlening](../WetKwaliteitIncassodienstverlening/README.md) zegt wanneer de kosten vervallen.
 

@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0002221"
   toestand := some "2026-07-01"
+  staatsblad := [{ jaar := 1956, nummer := "281" }]
 
 end Wetgeving.AlgemeneOuderdomswet

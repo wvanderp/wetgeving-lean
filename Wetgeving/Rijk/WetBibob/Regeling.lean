@@ -11,5 +11,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0013798"
   toestand := some "2025-07-16"
   bron := some "https://wetten.overheid.nl/BWBR0013798/2025-07-16"
+  staatsblad := [{ jaar := 2002, nummer := "347", link := some "https://zoek.officielebekendmakingen.nl/stb-2002-347.html" }]
 
 end Wetgeving.WetBibob

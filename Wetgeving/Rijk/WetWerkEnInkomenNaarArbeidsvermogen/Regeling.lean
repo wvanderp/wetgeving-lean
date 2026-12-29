@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0019057"
   toestand := some "2026-07-01"
+  staatsblad := [{ jaar := 2005, nummer := "572", link := some "https://zoek.officielebekendmakingen.nl/stb-2005-572.html" }]
 
 end Wetgeving.WetWerkEnInkomenNaarArbeidsvermogen

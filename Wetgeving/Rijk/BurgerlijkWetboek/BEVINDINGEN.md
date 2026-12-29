@@ -138,3 +138,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Redactie
 
 - 3:177 lid 1: "van de onder wegens". 3:268 lid 2 verwijst binnen Boek 3 naar "artikel 89 van Boek 3". 3:305d lid 1 onder c laat de handelaar zelf om rectificatie verzoeken.
+
+## Boek 6
+
+- **Een vertraging buiten schuld laat de schuldeiser naar de letter met lege handen, zolang nakomen mogelijk blijft** (6:81 en 6:265 lid 2, `art6_265_vertragingBuitenSchuld`). Ontbinden vereist geen schuld, maar bij een prestatie die nog kan wel verzuim, en verzuim vereist toerekening. Alleen als nakomen (tijdelijk) onmogelijk is of het tekort al vaststaat, kan hij weg.
+- **6:61 zegt niet of het verzuim van de schuldenaar herleeft** als de schuldeiser zelf niet meer in verzuim is (`Schuldeisersverzuim.laatVerzuimToe`).
+- **Een beding dat de rechter een boete niet mag matigen, heeft geen effect** (6:94 lid 3, `art6_94_lid3_uitsluiten`).
+- **De Awb kent bij verzuim geen beroep op overmacht, het BW wel** (Awb 4:97 en 6:81, `Awb.art4_97_overmacht`).

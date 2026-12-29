@@ -92,6 +92,10 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 - [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): de Awb laat het horen van de Raad van State met rust (art. 1:7 en 3:5), en geeft in bezwaar het recht op bijstand dat art. 18 Grondwet daar niet geeft (art. 2:1).
 - [Samenhang/GrondwetEigendom.lean](Samenhang/GrondwetEigendom.lean): nadeelcompensatie (art. 4:126) is een geval als bedoeld in art. 14 lid 3 Grondwet, maar vergoedt niet alle schade.
 
+### Naast het Burgerlijk Wetboek
+
+- [Samenhang/Verzuim.lean](Samenhang/Verzuim.lean): verzuim bij een bestuursrechtelijke geldschuld (art. 4:97) begint op dezelfde dag als in het BW (art. 6:83 onder a), maar kent geen beroep op overmacht.
+
 ### Naast het Wetboek van Burgerlijke Rechtsvordering
 
 - [Samenhang/Rechtsvordering.lean](Samenhang/Rechtsvordering.lean): de geleende regels over getuigen (art. 8:33, 8:34, 8:46, 8:60 en 8:63) en de dwangsom (art. 8:55c en 8:72 lid 6). De eed is bij de bestuursrechter een keuze, een deskundige kan zich niet op zijn huwelijk beroepen, en een verbeurde dwangsom verjaart na zes maanden.

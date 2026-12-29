@@ -13,5 +13,6 @@ def regeling : Regelingsgegevens where
   vervallen := some "2024-01-01"
   toestand := some "2023-09-07"
   bron := some "https://wetten.overheid.nl/BWBR0030461/2023-12-31"
+  staatsblad := [{ jaar := 2011, nummer := "416", link := some "https://zoek.officielebekendmakingen.nl/stb-2011-416.html" }]
 
 end Wetgeving.Bouwbesluit2012

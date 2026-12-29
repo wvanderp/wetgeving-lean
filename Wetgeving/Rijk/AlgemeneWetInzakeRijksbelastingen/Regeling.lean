@@ -13,5 +13,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0002320"
   toestand := some "2026-10-01"
   bron := some "https://wetten.overheid.nl/BWBR0002320/2026-10-01"
+  staatsblad := [{ jaar := 1959, nummer := "301" }]
 
 end Wetgeving.AlgemeneWetInzakeRijksbelastingen

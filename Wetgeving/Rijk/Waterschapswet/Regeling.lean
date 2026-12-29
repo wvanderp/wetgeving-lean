@@ -47,5 +47,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0005108"
   toestand := some "2026-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0005108/2026-01-01"
+  staatsblad := [{ jaar := 1991, nummer := "379", link := some "https://zoek.officielebekendmakingen.nl/stb-1991-379.html" }]
 
 end Wetgeving.Waterschapswet

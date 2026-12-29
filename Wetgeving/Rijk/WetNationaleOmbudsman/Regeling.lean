@@ -21,5 +21,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0003372"
   toestand := some "2022-07-01"
+  staatsblad := [{ jaar := 1981, nummer := "35", link := some "https://zoek.officielebekendmakingen.nl/stb-1981-35.html" }]
 
 end Wetgeving.WetNationaleOmbudsman

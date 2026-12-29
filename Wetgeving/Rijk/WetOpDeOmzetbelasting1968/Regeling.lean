@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0002629"
   toestand := some "2026-01-01"
+  staatsblad := [{ jaar := 1968, nummer := "329", link := some "https://zoek.officielebekendmakingen.nl/stb-1968-329.html" }]
 
 end Wetgeving.WetOpDeOmzetbelasting1968

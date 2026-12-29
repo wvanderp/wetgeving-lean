@@ -17,5 +17,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0006622"
   toestand := some "2026-09-01"
   bron := some "https://wetten.overheid.nl/BWBR0006622/2026-09-01"
+  staatsblad := [{ jaar := 1994, nummer := "475", link := some "https://zoek.officielebekendmakingen.nl/stb-1994-475.html" }]
 
 end Wetgeving.Wegenverkeerswet1994

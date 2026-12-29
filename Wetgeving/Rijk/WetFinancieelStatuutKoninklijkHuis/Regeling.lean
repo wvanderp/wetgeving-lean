@@ -9,5 +9,6 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0002845"
   toestand := some "2024-01-01"
+  staatsblad := [{ jaar := 1972, nummer := "701", link := some "https://zoek.officielebekendmakingen.nl/stb-1972-701.html" }]
 
 end Wetgeving.WetFinancieelStatuutKoninklijkHuis

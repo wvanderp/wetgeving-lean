@@ -30,5 +30,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0002747"
   toestand := some "2023-02-18"
   bron := some "https://wetten.overheid.nl/BWBR0002747/2023-02-18"
+  staatsblad := [{ jaar := 1971, nummer := "54", link := some "https://zoek.officielebekendmakingen.nl/stb-1971-54.html" }]
 
 end Wetgeving.WetOpDeOndernemingsraden

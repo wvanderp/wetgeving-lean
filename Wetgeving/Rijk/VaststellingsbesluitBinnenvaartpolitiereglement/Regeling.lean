@@ -12,5 +12,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0003627"
   toestand := some "2025-01-01"
   bron := some "https://wetten.overheid.nl/BWBR0003627/2025-01-01"
+  staatsblad := [{ jaar := 1983, nummer := "682", link := some "https://zoek.officielebekendmakingen.nl/stb-1983-682.html" }]
 
 end Wetgeving.VaststellingsbesluitBinnenvaartpolitiereglement

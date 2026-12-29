@@ -37,5 +37,6 @@ def regeling : Regelingsgegevens where
   id := some "BWBR0001830"
   toestand := some "2025-07-01"
   bron := some "https://wetten.overheid.nl/BWBR0001830/2025-07-01"
+  staatsblad := [{ jaar := 1827, nummer := "20", link := some "https://resolver.kb.nl/resolve?urn=MMKB10:001037001:00251" }]
 
 end Wetgeving.WetOpDeRechterlijkeOrganisatie
