@@ -27,6 +27,7 @@ import Wetgeving.Rijk.Kieswet.HZ.Strafbepalingen
 import Wetgeving.Rijk.Kieswet.Samenhang.Comptabiliteitswet
 import Wetgeving.Rijk.Kieswet.Samenhang.Gemeentewet
 import Wetgeving.Rijk.Kieswet.Samenhang.Grondwet
+import Wetgeving.Rijk.Kieswet.Samenhang.GrondwetKamers
 import Wetgeving.Rijk.Kieswet.Samenhang.Zittingsduur
 import Wetgeving.Rijk.Kieswet.Verwijzingen
 

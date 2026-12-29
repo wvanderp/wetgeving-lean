@@ -2,6 +2,7 @@ import Basis.Regeling
 import Wetgeving.Rijk.Bekendmakingswet.H01.Bekendmaking
 import Wetgeving.Rijk.Bekendmakingswet.H01.Beschikbaarheid
 import Wetgeving.Rijk.Bekendmakingswet.H01.Kennisgeving
+import Wetgeving.Rijk.Bekendmakingswet.Samenhang.Grondwet
 
 /-! # Bekendmakingswet -/
 

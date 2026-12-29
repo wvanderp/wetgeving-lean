@@ -77,6 +77,7 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H10.Vernietiging
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H11.Slotbepalingen
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.EIDAS
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Grondwet
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.GrondwetEigendom
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.Rechtsvordering
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Samenhang.WetOpenOverheid
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Verwijzingen

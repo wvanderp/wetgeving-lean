@@ -62,7 +62,7 @@ GelijkstellingFeestdagen2025 1 0 0
 Gemeentewet 858 92 2
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
-Grondwet 394 90 20
+Grondwet 394 87 14
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HerindelingAdministratieveLasten2010 1 0 0
@@ -150,7 +150,7 @@ InvoeringswetOmgevingswet 20 0 0
 Invorderingswet1990 15 0 0
 KaderwetSubsidiesIenM 4 0 0
 KamerverhuurNissewaard 8 2 0
-Kieswet 416 78 0
+Kieswet 416 77 0
 KostenwetInvorderingRijksbelastingen 13 0 0
 LoterijprijsBellaDorRb2002 5 0 0
 MarktverordeningNissewaard 12 1 0
