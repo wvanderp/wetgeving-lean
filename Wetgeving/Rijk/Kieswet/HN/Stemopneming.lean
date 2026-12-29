@@ -232,4 +232,7 @@ theorem zetelsGevoelig_drie : zetelsGevoelig .gemeenteraad 1 [⟨51, 9⟩, ⟨49
 /-- Centraal tellen kan nog op de dag van de kandidaatstelling worden bekendgemaakt, en een dag later niet meer. -/
 theorem art_N1_uiterlijk (k : Nat) : art_N1_centraalTellen k k = true ∧ art_N1_centraalTellen (k + 1) k = false := by simp [art_N1_centraalTellen]
 
+/-- Een vermoeden van een fout is genoeg om opnieuw te tellen, en een vastgestelde fout ook, zelfs als alle aantallen kloppen. -/
+theorem art_Na12_elkApart (t : Telling) (v f : Bool) : art_Na12_opnieuwTellen t v true f = true ∧ art_Na12_opnieuwTellen t v f true = true := by simp [art_Na12_opnieuwTellen]
+
 end Wetgeving.Kieswet

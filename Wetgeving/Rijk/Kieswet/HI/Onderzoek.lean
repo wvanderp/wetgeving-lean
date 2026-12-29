@@ -317,4 +317,9 @@ theorem art_I6_gemachtigde (o : Vertegenwoordiging) : let k : KandidaatOpLijst :
 theorem art_Y17_alleenEuropa (o : Vertegenwoordiging) : (art_I6_vanToepassing o { persoon := 1, verklaringY13 := false } .y17_andereLidstaat = true ↔ o = .europeesParlement) ∧
     art_I6_vanToepassing o { persoon := 1 } .y17_andereLidstaat = false := by cases o <;> decide
 
+/-- **Bij de Eerste Kamer mag iedereen de lijst brengen**, bij elk ander orgaan alleen een kiezer die zich identificeert. Te laat of volgens een verkeerd model is overal ongeldig. -/
+theorem art_S3_inleveraar : let l : IngeleverdeLijst := { doorBevoegdeKiezer := false, geidentificeerd := false, kandidaten := [{ persoon := 1 }] }
+    art_I5_ongeldig .eersteKamer l = [] ∧ art_I5_ongeldig .gemeenteraad l = [.e_onbevoegdeInleveraar, .f_identificatie] ∧
+      art_I5_ongeldig .eersteKamer { l with opTijd := false, volgensModel := false } = [.a_nietOpTijd, .d_model] := by decide
+
 end Wetgeving.Kieswet

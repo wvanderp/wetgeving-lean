@@ -341,4 +341,7 @@ theorem art_Yb5_elkeEis (z : Zitting) (a o : Bool) : art_Yb5_lid3_gaatDoor z [{}
 /-- **De waarnemer heeft precies twee etmalen meer dan de kiezer die om een nieuwe stempas komt**: de een kan tot twaalf uur de dag erna, de ander tot twaalf uur de dag ervoor. -/
 theorem art_Yb9a_tweeEtmalen : art_Yb9a_lid5_verslag.1.dag raad2026 = art_K3_mondeling.1.dag raad2026 + 2 ∧ art_Yb9a_lid5_verslag.2 = art_K3_mondeling.2 ∧ art_Yb9a_lid5_verslag.2 = 720 := by decide
 
+/-- Waar het publiek beperkt binnen mag, is één waarnemer genoeg en geen te weinig. -/
+theorem art_Yb9a_eenGenoeg (n : Nat) : art_Yb9a_genoegWaarnemers (some .beperkteToegang) n = true ↔ 1 ≤ n := by simp [art_Yb9a_genoegWaarnemers]
+
 end Wetgeving.Kieswet

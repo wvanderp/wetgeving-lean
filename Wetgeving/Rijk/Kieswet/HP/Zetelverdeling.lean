@@ -532,4 +532,8 @@ theorem art_P7_lid2_bovenKiesdeler : zetelverdeling .tweedeKamer 20 [⟨904, 80�
 /-- **Alleen een echte meerderheid krijgt een zetel cadeau** (art. P 9). Met veertig procent van de stemmen is een lijst de grootste, maar zij houdt gewoon acht van de negentien zetels. -/
 theorem art_P9_geenMeerderheid : zetelverdeling .gemeenteraad 19 [⟨401, 80⟩, ⟨300, 80⟩, ⟨299, 80⟩] = [8, 6, 5] := by decide
 
+/-- **Precies de helft is geen meerderheid.** Met de helft van de stemmen en zeven van de vijftien zetels blijft het daarbij; één stem meer en art. P 9 geeft er een achtste bij. -/
+theorem art_P9_netDeHelft : let o := fun s => ({ lijsten := [⟨s, 80⟩, ⟨500, 80⟩], n := 15, stelsel := .overschotten true true } : Opgave)
+    (o 500).art_P9_benadeeld { zetels := [7, 8] } = none ∧ (o 501).art_P9_benadeeld { zetels := [7, 8] } = some 0 ∧ (o 501).art_P9_benadeeld { zetels := [8, 7] } = none := by decide
+
 end Wetgeving.Kieswet
