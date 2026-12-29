@@ -215,6 +215,7 @@ import Wetgeving.Rijk.WetMilitaireStrafrechtspraak.Regeling
 import Wetgeving.Rijk.WetMinisterieleVerantwoordelijkheid.Regeling
 import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
 import Wetgeving.Rijk.WetNormeringTopinkomens.Regeling
+import Wetgeving.Rijk.WetOnafhankelijkeRisicobeoordelingNVWA.Regeling
 import Wetgeving.Rijk.WetOpDeArbeidsongeschiktheidsverzekering.Regeling
 import Wetgeving.Rijk.WetOpDeBeroepenInDeIndividueleGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetOpDeEuropeseOndernemingsraden.Regeling
