@@ -48,6 +48,10 @@ theorem art28_lid1_opTijd : let b (aanvraag : Datum) : BestaandBureau := ⟨true
     art28_lid1_vrijgesteld (b ⟨2025, 3, 31⟩) (Datum.nr ⟨2026, 9, 30⟩) = true ∧ art28_lid1_vrijgesteld (b ⟨2025, 4, 1⟩) (Datum.nr ⟨2025, 4, 1⟩) = false ∧
     art28_lid1_vrijgesteld (b ⟨2025, 4, 1⟩) (Datum.nr ⟨2025, 3, 31⟩) = true := by decide +kernel
 
+/-- **Waarom art. 18 zo laat kwam**: het geldt pas "achttien maanden nadat het overgangsrecht bedoeld in artikel 28, eerste lid, van de wet is uitgewerkt" (nota van
+toelichting bij Stb. 2024, 44). Dat is een jaar en achttien maanden na de rest van de wet. -/
+theorem art18_achttienMaandenNaOvergang : art18_inwerking = Kalender.maandenLater (Kalender.jarenLater art30_inwerking 1) 18 := by decide +kernel
+
 /-- **Toen art. 18 ging gelden, was het overgangsjaar al anderhalf jaar voorbij.** Alleen een bureau waarvan de aanvraag dan nog liep, kon nog zonder registratie
 werken. -/
 theorem art28_voorArt18 (b : BestaandBureau) (d : Nat) (hd : art18_inwerking ≤ d) (h : art28_lid1_vrijgesteld b d = true) :

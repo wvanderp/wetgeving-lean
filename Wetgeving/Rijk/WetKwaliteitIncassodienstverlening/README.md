@@ -3,7 +3,8 @@
 BWBR0046685, toestand van 2026-10-01, [brontekst](https://wetten.overheid.nl/BWBR0046685/2026-10-01). Op 29 december 2026 is dat de geldende tekst.
 
 Wie beroepsmatig geld int bij particulieren, moet in een register staan en aan kwaliteitseisen voldoen. Een ongeregistreerd bureau hoeft de schuldenaar niet te betalen. De wet geldt sinds 1 april 2024, maar art. 18
-over die schuldenaar pas sinds 1 oktober 2026. Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
+over die schuldenaar pas sinds 1 oktober 2026. Dat was zo gepland: bestaande bureaus kregen eerst een jaar om zich te registreren, en daarna wachtte de wetgever nog achttien maanden
+(`art18_achttienMaandenNaOvergang`). Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 
 ## Indeling
 
@@ -38,4 +39,4 @@ over die schuldenaar pas sinds 1 oktober 2026. Wat in de tekst niet klopt of opv
 - Welke gegevens de aanvrager niet hoeft te geven omdat zij al in het handelsregister staan (art. 5 lid 1 onder c–e).
 - Art. 3 lid 3 en 4 (gegevensverwerking), 9 lid 2 en 4, 10 lid 2 en 19 lid 3 en 4 hebben geen regel. Art. 21–27 wijzigen andere wetten.
 - Art. 18 lid 1 noemt ook de handelsrente van art. 6:119a BW. Alleen de gewone rente is doorgerekend.
-- De kamerstukken en de praktijk zijn niet geraadpleegd. Of de wetgever een bevinding heeft voorzien, is dus niet bekend.
+- Van de toelichting is alleen de reden voor de latere ingang van art. 18 opgezocht (Kamerstukken II 2020/21, 35 733, nr. 3 en Stb. 2024, 44). De rest en de praktijk zijn niet geraadpleegd. Of de wetgever een bevinding heeft voorzien, is dus niet bekend.
