@@ -1,6 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetArbeidVreemdelingen.H01.Verbod
 import Wetgeving.Rijk.WetArbeidVreemdelingen.H01.Weigeringsgronden
+import Wetgeving.Rijk.WetArbeidVreemdelingen.Samenhang.Grondwet
 
 /-! # Wet arbeid vreemdelingen -/
 

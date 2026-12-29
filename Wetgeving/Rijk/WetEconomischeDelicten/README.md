@@ -31,6 +31,7 @@ Een voorschrift uit een besluit of verordening krijgt het nummer van het wetsart
 - [H07/Berechting.lean](H07/Berechting.lean): titel VII, VIII en IX (art. 38–55).
 - [H11/Samenwerking.lean](H11/Samenwerking.lean) en [H12/Overgang.lean](H12/Overgang.lean): art. 58–87.
 - [Samenhang/](Samenhang/): verboden energiehandel is ook zonder opzet een misdrijf, en de lichte straf voor gedoogplichten mist een artikel.
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): een besluit geeft het voorschrift, deze wet de straf (art. 89 lid 2 Grondwet).
 
 ## Hoe de lijsten zijn gecontroleerd
 

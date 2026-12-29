@@ -31,6 +31,8 @@ Elk geldend artikel met een norm heeft een regel. Wat de tekst openlaat of tegen
 | `Samenhang/Arbeid.lean` | 19 | wie arbeid verricht, en wie een arbeidsovereenkomst heeft |
 | `Samenhang/Delegatie.lean` | | waar de wetgever niet mag delegeren |
 | `Samenhang/Meerderheden.lean` | | waar twee derden nodig zijn, en wanneer de Eerste Kamer kan tegenhouden |
+| `Samenhang/Persoonsgegevens.lean` | 10 | wat inzage en bewaren volgens de AVG van art. 10 lid 2 en 3 dekken |
+| `Samenhang/Wetboeken.lean` | 107 | de vier wetboeken en de Algemene wet bestuursrecht |
 
 ## Gekozen lezingen
 

@@ -1,3 +1,5 @@
+import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H06.Gelijkstelling
+import Wetgeving.Rijk.Grondwet.H06.RechterlijkeMacht
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H01.Reikwijdte
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H02.Verkeer
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H03.Advisering
@@ -33,5 +35,12 @@ tonen. -/
 theorem art2_1_grondwet18 (h : Hulppersoon) (hb : h.rol = .bijstand) (verlangd overgelegd : Bool) :
     Grondwet.art18_lid1_bijstand .bezwaar = false ∧ art2_1_kanOptreden h false verlangd overgelegd = true := by
   simp [Grondwet.art18_lid1_bijstand, art2_1_kanOptreden, art2_1_lid3_machtigingInOrde, hb]
+
+/-- **Wat geen besluit is, komt bij de burgerlijke rechter.** Art. 8:1 opent de weg naar de bestuursrechter niet voor een handeling zonder publiekrechtelijke rechtshandeling. Geschillen over burgerlijke
+rechten draagt de Grondwet zelf aan de rechterlijke macht op (art. 112 lid 1), zodat daar altijd een rechter voor is. Voor bestuursgeschillen moest de wet dat doen (lid 2), en een lagere regeling kan het
+niet. -/
+theorem art8_1_grondwet112 (b : Prop) (f : Besluitfeiten) (h : ¬ f.publiekrechtelijkeRechtshandeling) : ¬ art8_1_beroepMogelijk b (.handeling f) ∧
+    Grondwet.art112_113_115_mogelijk .burgerlijkRecht .rechterlijkeMacht .geen = true ∧ Grondwet.art112_113_115_mogelijk .bestuursgeschil .rechterlijkeMacht .wet = true ∧
+    Grondwet.art112_113_115_mogelijk .bestuursgeschil .rechterlijkeMacht .krachtensWet = false := ⟨geenBeroep_zonderRechtshandeling b f h, rfl, rfl, rfl⟩
 
 end Wetgeving.Awb

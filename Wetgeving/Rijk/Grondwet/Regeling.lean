@@ -22,6 +22,8 @@ import Wetgeving.Rijk.Grondwet.H08.Herziening
 import Wetgeving.Rijk.Grondwet.Samenhang.Arbeid
 import Wetgeving.Rijk.Grondwet.Samenhang.Delegatie
 import Wetgeving.Rijk.Grondwet.Samenhang.Meerderheden
+import Wetgeving.Rijk.Grondwet.Samenhang.Persoonsgegevens
+import Wetgeving.Rijk.Grondwet.Samenhang.Wetboeken
 
 /-! # Grondwet -/
 

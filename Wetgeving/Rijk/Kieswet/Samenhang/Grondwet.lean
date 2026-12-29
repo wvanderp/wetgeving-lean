@@ -1,3 +1,5 @@
+import Wetgeving.Rijk.Grondwet.H03.Samenstelling
+import Wetgeving.Rijk.Kieswet.HE.Stembureaus
 import Wetgeving.Rijk.Kieswet.HB.Kiesrecht
 import Wetgeving.Rijk.Kieswet.HV.Opvolging
 import Wetgeving.Rijk.Grondwet.H03.Werkwijze
@@ -172,5 +174,10 @@ theorem art_V15_alsQuorum (goedgekeurd aantal v t : Nat) : art_V15_nieuweRaadTre
 
 /-- Wie op vrijdag 19 maart 2027 benoemd wordt verklaard, krijgt uiterlijk maandag 22 maart bericht: het weekend telt niet. -/
 theorem art_V1_overWeekend : art_V1_lid1_kennisgeving (Datum.nr ⟨2027, 3, 19⟩) = Datum.nr ⟨2027, 3, 22⟩ ∧ art_V1_lid1_kennisgeving (Datum.nr ⟨2027, 3, 16⟩) = Datum.nr ⟨2027, 3, 17⟩ := by decide +kernel
+
+/-- **Hoe groot een gewoon stembureau is, staat niet in de Kieswet.** Art. E 3 lid 3 laat dat aan een algemene maatregel van bestuur. Art. 59 Grondwet staat dat toe zolang "bij de wet geregeld" ook delegatie
+dekt; in de letterlijke lezing niet. Voor het centraal stembureau van een gemeente noemt de wet de aantallen wel zelf. -/
+theorem art_E3_grondwet59 (o : Vertegenwoordiging) : Bureau.stembureau.aantallen o = none ∧ Grondwet.art59_kiesrecht.term.toegestaan .krachtensWet = true ∧
+    Grondwet.art59_kiesrecht.term.toegestaanLetterlijk .krachtensWet = false ∧ Bureau.centraal.aantallen .gemeenteraad = some [3, 5] := ⟨rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.Kieswet

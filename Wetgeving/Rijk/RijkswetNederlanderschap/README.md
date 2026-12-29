@@ -14,6 +14,7 @@ Wie is Nederlander, hoe word je het en hoe raak je het kwijt?
 - [H06/Vaststelling.lean](H06/Vaststelling.lean) en [H07/Rechtsbescherming.lean](H07/Rechtsbescherming.lean): art. 17–20 en 22–22d.
 - [Samenhang/Vreemdelingenwet.lean](Samenhang/Vreemdelingenwet.lean): het beroep tegen een intrekking gaat ook over de ongewenstverklaring, en daarmee over het verblijf.
 - [Samenhang/ErkenningBuitenland.lean](Samenhang/ErkenningBuitenland.lean): een buitenlands partnerschap of een buitenlandse adoptie telt alleen als Boek 10 BW haar erkent (art. 1 lid 2 en 5b).
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): art. 2 lid 1 Grondwet laat de wet kiezen wie Nederlander is; geboren worden in Nederland is daarvoor niet genoeg.
 - [H08/Slotbepalingen.lean](H08/Slotbepalingen.lean): art. 23–25, 28 en 29.
 
 Gekoppeld aan de [Wet vaststellingsprocedure staatloosheid](../WetVaststellingsprocedureStaatloosheid/README.md) (wie staatloos is), de [Algemene termijnenwet](../AlgemeneTermijnenwet/README.md), het [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md) (minderjarigheid), de [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md) (het begrip vreemdeling), de [Wet op de identificatieplicht](../WetOpDeIdentificatieplicht/README.md) (soorten reisdocumenten), het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md) (art. 14 lid 2) en de [Awb](../AlgemeneWetBestuursrecht/README.md) (beroepstermijn).

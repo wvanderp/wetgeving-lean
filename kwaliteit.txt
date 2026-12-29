@@ -62,7 +62,7 @@ GelijkstellingFeestdagen2025 1 0 0
 Gemeentewet 858 92 2
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
-Grondwet 394 87 14
+Grondwet 394 87 1
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
 HerindelingAdministratieveLasten2010 1 0 0
@@ -257,7 +257,7 @@ RegelingVervolgfunctiesBewindspersonen 9 0 0
 RegelingVoertuigen 7 0 0
 RegelingWapensEnMunitie 9 0 0
 RichtlijnRepresentatieveVorderingen 11 0 0
-RijkswetNederlanderschap 123 32 0
+RijkswetNederlanderschap 123 31 0
 SamenvoegingDefensie1959 4 0 0
 Scheepvaartverkeerswet 14 1 0
 TelecommunicatieverordeningNissewaard 5 0 0

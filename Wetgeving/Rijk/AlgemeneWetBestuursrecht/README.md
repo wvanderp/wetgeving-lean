@@ -89,7 +89,7 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 
 ### Naast de Grondwet
 
-- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): de Awb laat het horen van de Raad van State met rust (art. 1:7 en 3:5), en geeft in bezwaar het recht op bijstand dat art. 18 Grondwet daar niet geeft (art. 2:1).
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): de Awb laat het horen van de Raad van State met rust (art. 1:7 en 3:5), en geeft in bezwaar het recht op bijstand dat art. 18 Grondwet daar niet geeft (art. 2:1). Wat geen besluit is (art. 8:1), komt bij de burgerlijke rechter van art. 112 Grondwet.
 - [Samenhang/GrondwetEigendom.lean](Samenhang/GrondwetEigendom.lean): nadeelcompensatie (art. 4:126) is een geval als bedoeld in art. 14 lid 3 Grondwet, maar vergoedt niet alle schade.
 
 ### Naast het Burgerlijk Wetboek

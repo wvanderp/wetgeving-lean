@@ -7,6 +7,7 @@ BWBR0007149, toestand van 2026-06-12, [brontekst](https://wetten.overheid.nl/BWB
 - Art. 1–4 en 18 in [H01/Verbod.lean](H01/Verbod.lean): wanneer een werkgever een vergunning nodig heeft (de wet heeft geen hoofdstukken). De uitzonderingen staan in het
   [Besluit uitvoering Wav 2022](../BesluitUitvoeringWav2022/README.md).
 - Art. 6, 8 lid 1 en 2 en 12 in [H01/Weigeringsgronden.lean](H01/Weigeringsgronden.lean): de vergunning aanvragen, weigeren en intrekken. Van art. 8 is onderdeel e 3° uitgewerkt.
+- [Samenhang/Grondwet.lean](Samenhang/Grondwet.lean): het werkverbod raakt nooit iemand die art. 19 lid 3 Grondwet beschermt.
 
 ## Asielzoekers sinds 12 juni 2026
 

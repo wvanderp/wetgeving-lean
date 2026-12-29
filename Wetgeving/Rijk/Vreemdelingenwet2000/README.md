@@ -31,7 +31,7 @@ geldig was, heeft geen einddatum meer (`stb2026_127_artIX_lid8_blijft`).
   (`art2s_lid3_nietZonderVerschijnen`).
 - De screening (art. 2ff–2ii) in `H01c/Screening.lean` en de toewijzing aan een gebied (art. 55.0a) in `H04/GeografischGebied.lean`.
 - Beroep in asielzaken (art. 69 lid 1 en 2, 80, 82, 83ba, 83bb en 83bc) in `H07/Asielberoep.lean`, vrijheidsontneming (art. 94, 96 en 96a) in `H07/Bewaring.lean`, met art. 15 Grondwet in
-  `Samenhang/Grondwet.lean`.
+  `Samenhang/Grondwet.lean`. Daar staat ook dat art. 8 de gesloten lijst is waarmee de wet de toelating regelt (art. 2 lid 2 Grondwet).
 - Art. 71b en 71c in `H07/NietTijdig.lean`, met de versies en het overgangsrecht van Stb. 2026, 315, voor de
   [zaken over de dwangsom in asielzaken](../../../Rechtspraak/RechtbankDenHaag/DwangsomAsielHaarlemRb2026/README.md).
 - Biometrie (art. 106aa en 107b) in `H08/Biometrie.lean`.

@@ -1,8 +1,10 @@
+import Wetgeving.Rijk.Grondwet.H01.Gelijkheid
 import Wetgeving.Rijk.Grondwet.H01.Persoon
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 import Wetgeving.Rijk.Vreemdelingenwet2000.H07.Bewaring
 
 /-!
-# Art. 94 Vreemdelingenwet 2000 naast art. 15 Grondwet: op tijd gehoord
+# De Vreemdelingenwet 2000 naast art. 2 en 15 Grondwet: toelating, en op tijd gehoord
 
 Art. 15 lid 2 Grondwet geeft wie anders dan op rechterlijk bevel vastzit het recht om door de rechter te worden gehoord "binnen een bij de wet te bepalen termijn". Art. 94
 is zo'n termijn. De vreemdeling hoeft er zelf niet om te vragen: de kennisgeving van de minister geldt als beroep (lid 1).
@@ -28,5 +30,12 @@ theorem art94_volgensGrondwet (v : Grondwet.Vrijheidsontneming) (m : Vrijheidsma
 uitzonderlijke gevallen een week later zijn. -/
 theorem art94_gehoorLater (d : Dag) :
     art94_zittingUiterlijk .uitzetting d d true = d + 14 ∧ art94_zittingUiterlijk .asielzoeker d d true = d + 20 := ⟨rfl, rfl⟩
+
+/-- **De wet regelt de toelating met een gesloten lijst** (art. 2 lid 2 Grondwet en art. 8). Een vreemdeling zonder een van die gronden verblijft hier in strijd met de wet; een Nederlander kan dat niet, wat er
+verder ook over zijn verblijf vaststaat. -/
+theorem art8_geslotenLijst (v : Verblijf) (d : Dag) : Grondwet.art2_lid2_vreemdelingen.nageleefd none = false ∧
+    (verblijftInStrijd v d = true ↔ art1_vreemdeling v.status = true ∧ art8_gronden v d = []) ∧ (v.status = .nederlander → verblijftInStrijd v d = false) := by
+  refine ⟨rfl, ?_, fun h => by simp [verblijftInStrijd, h, art1_vreemdeling]⟩
+  simp [verblijftInStrijd, art8_rechtmatigVerblijf]
 
 end Wetgeving.Vreemdelingenwet2000
