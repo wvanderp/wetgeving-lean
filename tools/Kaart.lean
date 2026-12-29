@@ -22,11 +22,14 @@ Vragen aan de kaart (bouw eerst: lake build)
   vermeldingen [regeling]             regels die een andere regeling noemen zonder koppeling of `vereist`
   verwijzingen [regeling]             verwijzingen in de wettekst die niet kloppen, en wat is bedoeld
   zonder-label [regeling]             definities die een artikel noemen, maar geen `@[artikel]` hebben
+  ministeries --tekening              de stamboom van de ministeries, als Mermaid in Markdown
+  ministeries --json                  ministeries, taken en besluiten als JSON
 
 Onderhoud
   sync [--check]                      werk de importlijsten bij (Regeling.lean, Bron.lean, Wetgeving.lean)
   kwaliteit --bijwerk                 leg de nieuwe stand vast in kwaliteit.txt
   labels                              elk artikel met een `@[artikel]`, per regel `<regeling> <artikel>`
+  ministeries --bijwerk               schrijf de stamboom en de JSON opnieuw in Bronnen/Ministeries
   controleer                          controleer de opzet, de bewijzen en de stand van het project
   nieuw <laag>/<Sleutel> \"<naam>\" [id]  maak de map van een regeling, bijvoorbeeld
                                       nieuw Rijk/Paspoortwet \"Paspoortwet\" BWBR0005212"
@@ -198,14 +201,14 @@ def labels (k : Kaart) : IO Unit := do
 def controleer (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   for (p, _) in ← teSynchroniseren k.mappen do f := f.push s!"{p}: importlijst klopt niet; draai `lake exe wetgeving sync`"
-  for dir in ["Wetgeving", "Bronnen", "Rechtspraak"] do
-    for l in ← losseBestanden dir do f := f.push s!"{l}: staat niet in de map van een regeling, bron of uitspraak"
+  for dir in ["Wetgeving", "Bronnen", "Rechtspraak", "Bekendmakingen"] do
+    for l in ← losseBestanden dir do f := f.push s!"{l}: staat niet in de map van een regeling, bron, uitspraak of bekendmaking"
   let mut namen : Std.HashSet String := {}
   for m in k.mappen do
     if namen.contains m.sleutel then f := f.push s!"{m.sleutel}: deze mapnaam komt twee keer voor"
     namen := namen.insert m.sleutel
     unless ← (m.pad / "README.md").pathExists do f := f.push s!"{m.pad}: README.md ontbreekt"
-    unless k.gegevens.contains m.sleutel do f := f.push s!"{m.module}: `def {if m.hoofd == "Uitspraak" then "uitspraak" else "regeling"}` ontbreekt"
+    unless k.gegevens.contains m.sleutel do f := f.push s!"{m.module}: `def {if m.hoofd == "Uitspraak" then "uitspraak" else if m.hoofd == "Bekendmaking" then "bekendmaking" else "regeling"}` ontbreekt"
     if m.modules.isEmpty && !k.eisen.any (·.v.regeling == m.sleutel) then
       f := f.push s!"{m.sleutel}: geen regels in Lean en geen enkele `vereist` vraagt erom"
   for (d, p) in k.onbekend do f := f.push s!"{d}: artikel {p.artikel.getD ""} staat niet in {p.sleutel}/bron/artikelen.txt"
@@ -253,6 +256,28 @@ Nog niet uitgewerkt; `lake exe wetgeving gebruikt-door {m.sleutel}` laat zien wa
   for (p, t) in ← teSynchroniseren (← alleMappen) do IO.FS.writeFile p t
   IO.println s!"Gemaakt: {m.pad}. Controleer `soort` in Regeling.lean."
 
+/-- De tekening en de gegevens van `Bronnen.Ministeries`, met het bestand waarin zij staan. -/
+unsafe def ministerieUitvoer (env : Environment) : IO (Array (System.FilePath × String)) :=
+  #[("STAMBOOM.md", `Bronnen.Ministeries.tekening), ("ministeries.json", `Bronnen.Ministeries.json)].mapM fun (f, c) =>
+    match env.evalConstCheck String {} ``String c with
+    | .ok s => return ("Bronnen/Ministeries/" ++ f, s)
+    | .error e => fout s!"{c}: {e}"
+
+unsafe def laadMinisteries : IO (Array (System.FilePath × String)) := do
+  enableInitializersExecution
+  initSearchPath (← findSysroot) [".lake/build/lib/lean"]
+  let env ← try importModules #[{ module := `Bronnen.Ministeries.H01.Uitvoer }] {} (loadExts := true)
+    catch e => throw <| IO.userError s!"{e}\nBouw eerst het project: lake build"
+  ministerieUitvoer env
+
+/-- Welke van die bestanden niet meer bij de besluiten passen. -/
+unsafe def verouderdeMinisteries (k : Kaart) : IO (Array String) := do
+  let mut f := #[]
+  for (p, t) in ← ministerieUitvoer k.env do
+    unless (← p.pathExists) && (← IO.FS.readFile p) == t do
+      f := f.push s!"{p} is verouderd; draai `lake exe wetgeving ministeries --bijwerk`"
+  return f
+
 /-- Schrijf bestanden weg, of meld met `--check` alleen dat zij verouderd zijn. -/
 def werkBij (check : Bool) (bestanden : Array (System.FilePath × String)) : IO UInt32 := do
   for (p, t) in bestanden do
@@ -299,9 +324,13 @@ unsafe def voerUit : List String → IO UInt32
     let _ ← k.zoek s
     zonderLabel k (some s)
     return 0
+  | ["ministeries", "--tekening"] => do IO.print ((← laadMinisteries)[0]!).2; return 0
+  | ["ministeries", "--json"] => do IO.print ((← laadMinisteries)[1]!).2; return 0
+  | ["ministeries", "--bijwerk"] => do werkBij false (← laadMinisteries)
   | ["labels"] => do labels (← laad (← alleMappen)); return 0
   | ["controleer"] => do
-    let f ← controleer (← laad (← alleMappen))
+    let k ← laad (← alleMappen)
+    let f := (← controleer k) ++ (← verouderdeMinisteries k)
     for r in f do IO.eprintln r
     if f.isEmpty then IO.println "In orde."
     return if f.isEmpty then 0 else 1

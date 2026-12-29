@@ -88,6 +88,19 @@ def art10_lid2_inwerkingtreding (bekendgemaakt : Dag) (aangewezen : Option Dag) 
   | none => bekendgemaakt + 8
   | some d => max d bekendgemaakt
 
+/-- Art. 10 lid 1: wetten, algemene maatregelen van bestuur en andere algemeen verbindende voorschriften van het Rijk treden, "indien een
+aanduiding daaromtrent ontbreekt, in werking met ingang van de eerste dag van de tweede kalendermaand na de datum van bekendmaking". -/
+@[artikel "10" 1]
+def art10_lid1_inwerkingtreding (bekendgemaakt : Datum) (aangewezen : Option Datum) : Datum :=
+  aangewezen.getD (Datum.plusMaanden ⟨bekendgemaakt.jaar, bekendgemaakt.maand, 1⟩ 2)
+
+/-- De dag van de maand telt niet: wat op 1 of op 31 januari bekend is gemaakt, geldt vanaf 1 maart. Aan het eind van het jaar loopt de termijn
+door in het volgende. -/
+theorem art10_lid1_eersteVanTweedeMaand (j m d₁ d₂ : Nat) :
+    art10_lid1_inwerkingtreding ⟨j, m, d₁⟩ none = art10_lid1_inwerkingtreding ⟨j, m, d₂⟩ none ∧
+    art10_lid1_inwerkingtreding ⟨j, m, d₁⟩ none = (⟨j, m, 1⟩ : Datum).plusMaanden 2 ∧
+    art10_lid1_inwerkingtreding ⟨2017, 11, 3⟩ none = ⟨2018, 1, 1⟩ := ⟨rfl, rfl, by decide⟩
+
 /-- Art. 6, 8 en 10 lid 2 samen, voor een gemeentelijke verordening: vanaf wanneer zij geldt.
 `none` als zij niet in het gemeenteblad is geplaatst. -/
 @[artikel "6"]

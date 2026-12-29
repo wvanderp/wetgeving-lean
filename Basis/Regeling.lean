@@ -4,7 +4,8 @@
 Elke regeling heeft een eigen map onder `Wetgeving/<laag>/` met een `Regeling.lean`: de gegevens
 van de regeling en de imports van al haar modules. Een bron die geen regelgeving is, staat onder
 `Bronnen/` en heeft een `Bron.lean`. Een uitspraak staat onder `Rechtspraak/` en heeft een
-`Uitspraak.lean`. De mapnaam is de sleutel van de regeling, bijvoorbeeld in
+`Uitspraak.lean`. Een besluit uit het Staatsblad of de Staatscourant dat geen regels stelt, staat onder `Bekendmakingen/` en heeft een
+`Bekendmaking.lean`. De mapnaam is de sleutel van de regeling, bijvoorbeeld in
 `vereist Alcoholwet art "3" …` (zie `Basis.Verwijzing`).
 -/
 

@@ -81,7 +81,7 @@ def controleerStand (k : Kaart) : IO (Array String) := do
 
 /-! ## Bewijzen zonder extra aannames -/
 
-def isEigen (module : Name) : Bool := [`Basis, `Bronnen, `Wetgeving, `Rechtspraak].contains module.getRoot
+def isEigen (module : Name) : Bool := [`Basis, `Bronnen, `Wetgeving, `Rechtspraak, `Bekendmakingen].contains module.getRoot
 
 def standaardAxiomas : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
@@ -131,7 +131,7 @@ def Kaart.dodeNamen (k : Kaart) : IO (Array String) := do
   let mut f := #[]
   let mut paden := (← ("." : FilePath).readDir).filterMap fun e =>
     if e.path.extension == some "md" then some (e.fileName : FilePath) else none
-  for d in ["Wetgeving", "Bronnen", "Rechtspraak"] do paden := paden ++ (← markdownOnder d)
+  for d in ["Wetgeving", "Bronnen", "Rechtspraak", "Bekendmakingen"] do paden := paden ++ (← markdownOnder d)
   for p in paden do
     let stukken := ((← IO.FS.readFile p).splitOn "`").toArray
     for h : j in [0:stukken.size] do

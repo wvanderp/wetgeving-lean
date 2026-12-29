@@ -80,7 +80,9 @@ bij de APV is gezocht. Staat in een oudere tekst "de peildatum" zonder meer, dan
    bij die verordening, zoals in `Samenloop/` van de APV Nissewaard.
 8. **Een regeling steunt niet op een uitspraak.** Uitspraken staan in `Rechtspraak/` en gebruiken de wet, niet andersom.
    Zie [Rechtspraak/README.md](Rechtspraak/README.md) voor de werkwijze.
-9. **Verbanden tussen regelingen** staan in `Samenhang/` van de regeling die op de andere steunt, meestal de
+9. **Een besluit dat geen regels stelt**, zoals de instelling van een ministerie, staat niet in `Wetgeving/` maar in
+   [Bekendmakingen/](Bekendmakingen/README.md), onder het blad waarin het staat.
+10. **Verbanden tussen regelingen** staan in `Samenhang/` van de regeling die op de andere steunt, meestal de
    lagere. Een stelling over twee regelingen noemt de definities van allebei.
 
 ## `vereist`

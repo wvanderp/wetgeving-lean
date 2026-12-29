@@ -23,4 +23,4 @@ jobs:
         run: python3 -I tools/test_actualiteit.py
       # `controleer` ziet elke benoemde declaratie; een `example` bewaart Lean niet, dus die zoeken we in de tekst.
       - name: Geen onbewezen voorbeelden
-        run: "! grep -rnE '\\b(sorry|admit|native_decide)\\b|\\+native\\b' Basis Bronnen Wetgeving Rechtspraak --include='*.lean'"
+        run: "! grep -rnE '\\b(sorry|admit|native_decide)\\b|\\+native\\b' Basis Bronnen Wetgeving Rechtspraak Bekendmakingen --include='*.lean'"

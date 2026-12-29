@@ -34,6 +34,7 @@ vinden, dan staat dat erbij. "De beheerder" is de eigenaar van deze repo; "agent
 | 0022 | [Elk nieuw scenario krijgt een eigen bestand](0022-scenarios-in-eigen-bestand.md) | geldt |
 | 0023 | [Het project volgt het recht dat nu geldt](0023-het-recht-dat-nu-geldt.md) | geldt |
 | 0024 | [Een verkeerde verwijzing staat in Lean](0024-verkeerde-verwijzingen-in-lean.md) | geldt |
+| 0025 | [De geschiedenis van de ministeries volgt uit de besluiten](0025-geschiedenis-van-ministeries.md) | geldt |
 
 ## Wanneer schrijf je een nieuwe?
 

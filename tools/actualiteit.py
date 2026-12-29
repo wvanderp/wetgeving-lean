@@ -550,7 +550,7 @@ def verslag(rs, wetten, lokaal, gebruikers, peildatum, onderzoek):
 def lees_gebruikers():
     """Per regeling wie haar importeert of met `vereist` noemt."""
     uit = {}
-    hoofd = {p.parent: p.parent.name for d in ("Wetgeving", "Rechtspraak", "Bronnen") for n in ("Regeling", "Uitspraak", "Bron")
+    hoofd = {p.parent: p.parent.name for d in ("Wetgeving", "Rechtspraak", "Bronnen", "Bekendmakingen") for n in ("Regeling", "Uitspraak", "Bron", "Bekendmaking")
              for p in pathlib.Path(d).rglob(f"{n}.lean")}
     for m, naam in hoofd.items():
         for p in m.rglob("*.lean"):

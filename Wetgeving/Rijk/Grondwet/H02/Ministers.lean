@@ -1,3 +1,4 @@
+import Basis.Ministerie
 import Wetgeving.Rijk.Grondwet.H02.KoninklijkGezag
 
 /-!
@@ -73,15 +74,26 @@ theorem art42_lid2_altijdMinister (h m : Persoon) (hm : m.isMinister = true) :
 
 /-! ## Art. 44 en 46: ministeries en staatssecretarissen -/
 
-/-- Art. 44 lid 1 en 2: een ministerie wordt bij koninklijk besluit ingesteld en staat onder leiding van een minister.
-`leiding` geeft per ministerie de leider. Een minister zonder ministerie mag ook. -/
+/-- Art. 44 lid 1: "Bij koninklijk besluit worden ministeries ingesteld." Een besluit over ministeries rust op dit artikel als het dat zelf zegt.
+Welke besluiten dat zijn, staat in `Bronnen/Ministeries`; vóór 1983 had het artikel een ander nummer. -/
+@[artikel "44" 1]
+def art44_lid1_grondslag (b : Ministeries.Organisatiebesluit) : Bool := b.grondslag == .grondwet 44
+
+/-- Art. 44 lid 1: "Zij staan onder leiding van een minister." `leiding` geeft per ministerie de leider. Een minister zonder ministerie mag ook
+(lid 2). -/
 @[artikel "44" 1, artikel "44" 2]
-def art44_leidingGeldig (ministeries : List Nat) (leiding : Nat → Persoon) : Bool :=
+def art44_leidingGeldig (ministeries : List Ministeries.Ministerie) (leiding : Ministeries.Ministerie → Persoon) : Bool :=
   ministeries.all fun m => (leiding m).isMinister
 
 /-- Een staatssecretaris kan geen ministerie leiden, een minister kan er meer dan een leiden. -/
-example : art44_leidingGeldig [1] (fun _ => .staatssecretaris 1) = false ∧
-    art44_leidingGeldig [1, 2] (fun _ => .minister 3) = true := by decide
+example : art44_leidingGeldig [.defensie] (fun _ => .staatssecretaris 1) = false ∧
+    art44_leidingGeldig [.asielMigratie, .buitenlandseZaken] (fun _ => .minister 3) = true := by decide
+
+/-- Eén ministerie zonder minister maakt de leiding ongeldig, hoeveel andere er ook goed geleid worden. -/
+theorem art44_elkMinisterieEenMinister (ms : List Ministeries.Ministerie) (leiding : Ministeries.Ministerie → Persoon) (m : Ministeries.Ministerie) (hm : m ∈ ms)
+    (h : (leiding m).isMinister = false) : art44_leidingGeldig ms leiding = false := by
+  simp only [art44_leidingGeldig, List.all_eq_false]
+  exact ⟨m, hm, by simp [h]⟩
 
 /-- Art. 46 lid 2: een staatssecretaris treedt als minister op "in de gevallen waarin de minister het nodig acht en met
 inachtneming van diens aanwijzingen". -/

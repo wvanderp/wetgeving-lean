@@ -6,13 +6,13 @@ namespace Kaart
 
 open System
 
-/-- Een map met een `Regeling.lean`, `Bron.lean` of `Uitspraak.lean`. -/
+/-- Een map met een `Regeling.lean`, `Bron.lean`, `Uitspraak.lean` of `Bekendmaking.lean`. -/
 structure Map where
   /-- Mapnaam, tegelijk de sleutel in `vereist`. -/
   sleutel : String
   /-- Pad als modulenaam: `#["Wetgeving", "Rijk", "Alcoholwet"]`. -/
   delen : Array String
-  /-- `Regeling`, `Bron` of `Uitspraak`. -/
+  /-- `Regeling`, `Bron`, `Uitspraak` of `Bekendmaking`. -/
   hoofd : String
   /-- Modules in de map, zonder de hoofdmodule. -/
   modules : Array String
@@ -21,10 +21,10 @@ structure Map where
 def Map.pad (m : Map) : FilePath := "/".intercalate m.delen.toList
 def Map.module (m : Map) : String := ".".intercalate (m.delen.push m.hoofd).toList
 def Map.laag (m : Map) : String :=
-  match m.hoofd with | "Bron" => "Bronnen" | "Uitspraak" => "Rechtspraak" | _ => m.delen.getD 1 ""
+  match m.hoofd with | "Bron" => "Bronnen" | "Uitspraak" => "Rechtspraak" | "Bekendmaking" => "Bekendmakingen" | _ => m.delen.getD 1 ""
 
 /-- De namen van het hoofdbestand in een map. -/
-def hoofden : List String := ["Regeling", "Bron", "Uitspraak"]
+def hoofden : List String := ["Regeling", "Bron", "Uitspraak", "Bekendmaking"]
 
 /-- Alle `.lean`-modules onder `dir`, met `pre` als modulevoorvoegsel. -/
 partial def modulesOnder (dir : FilePath) (pre : String) : IO (Array String) := do
@@ -47,10 +47,10 @@ partial def zoekMappen (dir : FilePath) (delen : Array String) : IO (Array Map) 
 
 def alleMappen : IO (Array Map) := do
   let r := (← zoekMappen "Wetgeving" #["Wetgeving"]) ++ (← zoekMappen "Bronnen" #["Bronnen"]) ++
-    (← zoekMappen "Rechtspraak" #["Rechtspraak"])
+    (← zoekMappen "Rechtspraak" #["Rechtspraak"]) ++ (← zoekMappen "Bekendmakingen" #["Bekendmakingen"])
   return r.qsort (·.module < ·.module)
 
-/-- `.lean`-bestanden die in geen enkele map van een regeling, bron of uitspraak staan. -/
+/-- `.lean`-bestanden die in geen enkele map van een regeling, bron, uitspraak of bekendmaking staan. -/
 partial def losseBestanden (dir : FilePath) : IO (Array String) := do
   if ← hoofden.anyM fun h => (dir / s!"{h}.lean").pathExists then return #[]
   let mut r := #[]
