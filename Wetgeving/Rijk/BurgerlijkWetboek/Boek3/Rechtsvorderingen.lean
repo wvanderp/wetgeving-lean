@@ -50,6 +50,13 @@ def Veroordeling.mogelijk (verplichtingVoorwaardelijkOfLater : Bool) : Veroordel
   | .onvoorwaardelijk => !verplichtingVoorwaardelijkOfLater
   | .onderVoorwaardeOfTijdsbepaling => verplichtingVoorwaardelijkOfLater
 
+/-- Voor een nog niet opeisbare verplichting mag de rechter alleen veroordelen
+onder dezelfde tijdsbepaling of voorwaarde. -/
+theorem art3_296_lid2_voorwaardelijk :
+    Veroordeling.mogelijk true .onderVoorwaardeOfTijdsbepaling = true ∧
+    Veroordeling.mogelijk true .onvoorwaardelijk = false ∧
+    Veroordeling.mogelijk false .onvoorwaardelijk = true := by decide
+
 /-- Art. 3:297: wat met een executoriale titel is afgedwongen, heeft dezelfde rechtsgevolgen als vrijwillige nakoming. -/
 @[artikel "3:297"]
 def art3_297_alsNakoming (vrijwillig afgedwongenMetTitel : Bool) : Bool := vrijwillig || afgedwongenMetTitel

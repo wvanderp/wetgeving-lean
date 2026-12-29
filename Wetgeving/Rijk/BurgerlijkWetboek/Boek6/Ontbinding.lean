@@ -1,8 +1,9 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Bezit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischeVorm
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
 
 /-!
-# Burgerlijk Wetboek Boek 6: ontbinding van een wederkerige overeenkomst (art. 6:265–6:272, 6:274, 6:276 en 6:277)
+# Burgerlijk Wetboek Boek 6: ontbinding van een wederkerige overeenkomst (art. 6:265–6:279)
 
 Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
@@ -144,6 +145,27 @@ def art6_276_onbekwame (onbekwaam : Bool) (terug voordeelOfBijVertegenwoordiger 
 theorem art6_272_waardeloos (w t : Nat) : art6_272_waarde false w 0 = 0 ∧ art6_272_waarde true w 0 = w ∧ art6_276_onbekwame true t 0 = 0 ∧ art6_276_onbekwame false t 0 = t := by
   simp [art6_272_waarde, art6_276_onbekwame]
 
+/-- Art. 6:273: de ontvanger moet vanaf het moment waarop deze redelijkerwijs rekening
+moet houden met ontbinding ervoor zorgen dat de ongedaanmaking mogelijk blijft. -/
+@[artikel "6:273"]
+def art6_273_zorgplicht (ontvangen : Dag) (rekeningHoudenVanaf : Option Dag) (d : Dag) : Bool :=
+  decide (ontvangen ≤ d) && rekeningHoudenVanaf.any (· ≤ d)
+
+/-- Art. 6:273, tweede zin: bij een tekortkoming bij de ongedaanmaking geldt art. 6:78
+overeenkomstig. Ook bij overmacht kan een voordeel daardoor aan de wederpartij toekomen. -/
+@[artikel "6:273"]
+def art6_273_vergoeding (toegerekend : Bool) (schade voordeel : Nat)
+    (redelijkMaximum : Option Nat := none) (verminderingen : List VerminderingVerrijking := []) : Nat :=
+  art6_78_vergoeding toegerekend schade voordeel 0 redelijkMaximum verminderingen
+
+/-- De zorgplicht begint pas als zowel de prestatie is ontvangen als ontbinding
+redelijkerwijs voorzienbaar is. Bij overmacht begrenst art. 6:212 de vergoeding. -/
+theorem art6_273_zorgEnVoordeel :
+    art6_273_zorgplicht 3 (some 6) 5 = false ∧ art6_273_zorgplicht 3 (some 6) 6 = true ∧
+    art6_273_zorgplicht 7 (some 6) 6 = false ∧ art6_273_zorgplicht 3 none 6 = false ∧
+    art6_273_vergoeding false 5000 4000 (some 3000) = art6_212_vergoeding 5000 4000 (some 3000) ∧
+    art6_273_vergoeding false 5000 4000 (some 3000) = 3000 := by decide
+
 /-- Art. 6:274: de eerste dag waarop de ontvanger met de teruggave in verzuim is. Nam hij de prestatie te kwader trouw aan terwijl ontbinding dreigde, dan vanaf de ontvangst; anders volgens de gewone regels (`gewoon`). -/
 @[artikel "6:274"]
 def art6_274_verzuimVanaf (dreigdeOntbinding teKwaderTrouw : Bool) (ontvangen : Dag) (gewoon : Option Dag) : Option Dag := if dreigdeOntbinding && teKwaderTrouw then some ontvangen else gewoon
@@ -151,14 +173,118 @@ def art6_274_verzuimVanaf (dreigdeOntbinding teKwaderTrouw : Bool) (ontvangen : 
 /-- **Wie nog snel een aanbetaling int terwijl hij weet dat het misgaat, betaalt rente vanaf die dag**; wie te goeder trouw is, pas na een ingebrekestelling. -/
 theorem art6_274_aanbetaling (o : Dag) (g : Option Dag) : art6_274_verzuimVanaf true true o g = some o ∧ art6_274_verzuimVanaf true false o g = g ∧ art6_274_verzuimVanaf false true o g = g := ⟨rfl, rfl, rfl⟩
 
+/-- Art. 6:275: bij ongedaanmaking worden de afgifte van vruchten en vergoeding
+van kosten en schade afgerekend met art. 3:120–3:124. Voor de houder is zijn verhouding
+tot degene voor wie hij hield bepalend voor de bovengrens. -/
+@[artikel "6:275"]
+def art6_275_afrekening (rekening : Bezitsrekening) (teGoederTrouw : Bool)
+    (rechtVanHouder matiging : Option Nat := none) : Nat × Nat :=
+  (rekening.afTeGeven teGoederTrouw,
+    match rechtVanHouder with
+    | none => rekening.vergoeding teGoederTrouw matiging
+    | some recht => matiging.elim (art3_124_vergoedingHouder rekening teGoederTrouw recht)
+        (min (art3_124_vergoedingHouder rekening teGoederTrouw recht)))
+
+/-- Art. 6:275 met 3:120, 3:122 en 3:123: voor de afrekening kan van belang zijn dat de
+rechthebbende overdracht op zijn kosten aanbiedt, of dat de ontvanger wat hij aanbracht
+kan wegnemen en daarbij de zaak in de oude toestand brengt. -/
+@[artikel "6:275"]
+def art6_275_afwikkeling (teGoederTrouw : Bool) (openstaandeVergoeding : Nat)
+    (overdrachtAangeboden hersteltOudeToestand : Bool) : Bool × Bool :=
+  (art3_120_magOpschorten teGoederTrouw openstaandeVergoeding overdrachtAangeboden,
+    art3_123_magWegnemen hersteltOudeToestand)
+
+/-- Bij ongedaanmaking houdt een ontvanger te goeder trouw de eerdere vruchten. Voor
+een houder begrenst art. 3:124 de vergoeding uit art. 3:120. Een ontvanger te kwader
+trouw moet ook de eerdere vruchten afdragen volgens art. 3:121. -/
+theorem art6_275_vruchtenEnKosten :
+    let rekening : Bezitsrekening :=
+      { vruchtenVoorInroepen := 250, vruchtenNaInroepen := 100, kosten := 600 }
+    art6_275_afrekening rekening true = (100, 350) ∧
+    art6_275_afrekening rekening true (some 200) =
+      (rekening.afTeGeven true, art3_124_vergoedingHouder rekening true 200) ∧
+    art6_275_afrekening rekening true (some 200) = (100, 200) ∧
+    art6_275_afrekening rekening false = (350, 0) := by decide
+
+/-- Ook bij ongedaanmaking voorkomt een aanbod tot overdracht uit art. 3:122 dat de
+ontvanger afgifte nog langer opschort. Wegnemen zonder herstel mag niet. -/
+theorem art6_275_overdrachtEnWegnemen :
+    art6_275_afwikkeling true 100 false true = (true, true) ∧
+    art6_275_afwikkeling true 100 true false = (art3_120_magOpschorten true 100 true, false) ∧
+    art6_275_afwikkeling true 100 true false = (false, false) := by decide
+
 /-! ## Schadevergoeding naast ontbinding (art. 6:277) -/
 
 /-- Art. 6:277: wie de grond voor ontbinding gaf, vergoedt de schade doordat er wordt ontbonden in plaats van nagekomen. Bij overmacht alleen binnen de grenzen van art. 6:78. -/
 @[artikel "6:277" 1, artikel "6:277" 2]
-def art6_277_vergoeding (toegerekend : Bool) (waardeBijNakoming waardeNaOntbinding voordeel : Nat) : Nat := art6_78_vergoeding toegerekend (waardeBijNakoming - waardeNaOntbinding) voordeel
+def art6_277_vergoeding (toegerekend : Bool) (waardeBijNakoming waardeNaOntbinding voordeel : Nat)
+    (redelijkMaximum : Option Nat := none) (verminderingen : List VerminderingVerrijking := []) : Nat :=
+  art6_78_vergoeding toegerekend (waardeBijNakoming - waardeNaOntbinding) voordeel 0 redelijkMaximum verminderingen
 
 /-- **Ontbinden kost de schuldeiser zijn voordeel niet**: met de vergoeding komt hij uit waar hij bij nakoming was geweest. Bij overmacht zonder voordeel voor de ander blijft de schade bij hemzelf. -/
 theorem art6_277_alsNagekomen (n o v : Nat) (h : o ≤ n) : o + art6_277_vergoeding true n o v = n ∧ art6_277_vergoeding false n o 0 = 0 := by
-  simp [art6_277_vergoeding, art6_78_vergoeding]; omega
+  simp [art6_277_vergoeding, art6_78_vergoeding, art6_212_vergoeding]; omega
+
+/-- Art. 6:278: op welke grond de bevoordeelde partij de ongedaanmaking op gang bracht.
+Bij ontbinding gaat het om een overeenkomst die al is uitgevoerd. -/
+@[artikel "6:278" 1, artikel "6:278" 2]
+inductive GrondOngedaanmaking where
+  | ontbinding (alUitgevoerd : Bool)
+  | andereGrond
+
+/-- Art. 6:278 lid 1 en 2: de bijbetaling die de oorspronkelijke verhouding herstelt.
+De bedragen zijn de oorspronkelijke en actuele waarden van wat de partij zou ontvangen
+en teruggeven, in die volgorde. Bijbetaling vereist dat de partij aannemelijk alleen door
+de gunstige wijziging voor ongedaanmaking koos. Bij positieve referentiewaarden ronden we
+naar boven af op hele centen. -/
+@[artikel "6:278" 1, artikel "6:278" 2]
+def art6_278_bijbetaling (grond : GrondOngedaanmaking) (koosDoorWijziging : Bool)
+    (eerstOntvangen eerstTeruggeven nuOntvangen nuTeruggeven : Nat) : Nat :=
+  let uitgevoerd := match grond with
+    | .ontbinding alUitgevoerd => alUitgevoerd
+    | .andereGrond => true
+  if uitgevoerd && koosDoorWijziging && decide (0 < eerstOntvangen && 0 < eerstTeruggeven) then
+    (eerstTeruggeven * nuOntvangen + (eerstOntvangen - 1)) / eerstOntvangen - nuTeruggeven
+  else 0
+
+/-- Een waardestijging die de keuze bepaalde, leidt tot bijbetaling bij ontbinding
+én bij ongedaanmaking op andere grond. Bij gelijke waardeverhouding is niets verschuldigd. -/
+theorem art6_278_hersteltVerhouding :
+    art6_278_bijbetaling (.ontbinding true) true 100 200 150 200 = 100 ∧
+    art6_278_bijbetaling (.ontbinding false) true 100 200 150 200 = 0 ∧
+    art6_278_bijbetaling (.ontbinding true) false 100 200 150 200 = 0 ∧
+    art6_278_bijbetaling .andereGrond true 100 200 150 200 = 100 ∧
+    art6_278_bijbetaling .andereGrond true 100 200 150 300 = 0 := by decide
+
+/-- Art. 6:279 lid 2 en 3: de grond om een meerpartijenovereenkomst te ontbinden. -/
+@[artikel "6:279" 2, artikel "6:279" 3]
+inductive MeerpartijenOntbinding where
+  /-- De tekortkoming raakt een bedongen tegenprestatie jegens deze partij zelf. -/
+  | individueel (tegenprestatieJegensPartij : Bool)
+  /-- De tekortschietende partij heeft samenhangende rechten en verplichtingen. -/
+  | gezamenlijk (overigePartijenDoenMee samenhangendeRechtenEnPlichten : Bool)
+
+/-- Art. 6:279: meer dan twee partijen zijn onderling verbonden. Voor zover de aard van
+de overeenkomst zich ertegen niet verzet, gelden de gewone eisen voor ontbinding, met
+de eigen of gezamenlijke grond uit lid 2 of 3. -/
+@[artikel "6:279" 1, artikel "6:279" 2, artikel "6:279" 3]
+def Tekortkoming.magMeerpartijenOntbinden (t : Tekortkoming) (d : Dag) (partijen : Nat)
+    (aardVerzetZich gerechtvaardigd : Bool) (grond : MeerpartijenOntbinding)
+    (tijdelijkOnmogelijk : Bool := false) : Bool :=
+  decide (2 < partijen) && !aardVerzetZich && t.magOntbinden d gerechtvaardigd tijdelijkOnmogelijk &&
+    match grond with
+    | .individueel eigen => eigen
+    | .gezamenlijk doenMee samenhang => doenMee && samenhang
+
+/-- Een partij kan zich niet individueel beroepen op de tekortkoming jegens een ander.
+Als alle overige partijen gezamenlijk optreden bij samenhangende rechten en verplichtingen,
+kunnen zij wel ontbinden zodra art. 6:265 de ontbinding toelaat. -/
+theorem art6_279_eigenOfGezamenlijk (t : Tekortkoming) (d : Dag) (h : t.magOntbinden d true = true) :
+    t.magMeerpartijenOntbinden d 3 false true (.individueel false) = false ∧
+    t.magMeerpartijenOntbinden d 3 false true (.individueel true) = true ∧
+    t.magMeerpartijenOntbinden d 3 false true (.gezamenlijk true true) = true ∧
+    t.magMeerpartijenOntbinden d 3 false true (.gezamenlijk false true) = false ∧
+    t.magMeerpartijenOntbinden d 3 true true (.gezamenlijk true true) = false := by
+  simp [Tekortkoming.magMeerpartijenOntbinden, h]
 
 end Wetgeving.BurgerlijkWetboek

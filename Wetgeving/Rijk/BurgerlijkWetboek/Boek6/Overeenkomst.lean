@@ -20,6 +20,24 @@ theorem art6_213_eenzijdig (r : Rechtshandeling) (v : Bool) (h : r.zijdigheid �
     art6_213_overeenkomst r false = false := by
   cases hz : r.zijdigheid <;> simp_all [art6_213_overeenkomst] <;> rfl
 
+/-- Art. 6:261: de overeenkomst is wederkerig als partijen zich jegens elkaar
+verbinden ter verkrijging van de bedongen tegenprestaties. Op andere betrekkingen
+met wederzijdse prestaties gelden dezelfde bepalingen als hun aard zich er niet tegen verzet. -/
+@[artikel "6:261" 1, artikel "6:261" 2]
+def art6_261_wederkerigeRegels (overeenkomst : Option Rechtshandeling)
+    (wederzijdseTegenprestaties aardVerzetZich : Bool) : Bool :=
+  match overeenkomst with
+  | some r => art6_213_overeenkomst r wederzijdseTegenprestaties
+  | none => wederzijdseTegenprestaties && !aardVerzetZich
+
+/-- Een eenzijdige rechtshandeling kan geen wederkerige overeenkomst zijn. Op een
+andere betrekking met wederzijdse prestaties kan de afdeling wel van toepassing zijn. -/
+theorem art6_261_schakeling (r : Rechtshandeling) (h : r.zijdigheid ≠ .meerzijdig) :
+    art6_261_wederkerigeRegels (some r) true false = false ∧
+    art6_261_wederkerigeRegels none true false = true ∧
+    art6_261_wederkerigeRegels none true true = false := by
+  simp [art6_261_wederkerigeRegels, (art6_213_eenzijdig r true h).1]
+
 /-! ## Consument en handelaar (art. 6:193a en 6:230g) -/
 
 /-- Art. 6:193a lid 1 onder a en 6:230g lid 1 onder a: "natuurlijk persoon die niet handelt in de uitoefening van een beroep of bedrijf". -/

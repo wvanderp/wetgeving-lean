@@ -1,8 +1,9 @@
 import Basis.Verwijzing
-import Basis.Tijd
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verhaal
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 
 /-!
-# Burgerlijk Wetboek Boek 6: opschorting en verzuim van de schuldeiser (art. 6:52, 6:54, 6:55, 6:58, 6:59, 6:61 en 6:262–6:264)
+# Burgerlijk Wetboek Boek 6: opschorting en verzuim van de schuldeiser (art. 6:52–6:63 en 6:262–6:264)
 
 Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
@@ -70,6 +71,36 @@ theorem art6_54_a_altijd (g : Opschortingsgrond) (b : Opschortingsbeletsel) (h :
 theorem art6_262_kleinGebrek (b : Opschortingsbeletsel) (n g d r : Bool) : (Opschortingsgrond.nietNagekomen n true false).magOpschorten b = false ∧
     (Opschortingsgrond.vrees false g d r).magOpschorten b = false := by simp [Opschortingsgrond.magOpschorten]
 
+/-- Art. 6:53 en 6:57: tegenover een schuldeiser van de wederpartij werkt een opschortingsrecht
+door. Roept de derde een eigen recht op de vastgehouden zaak in, dan beslist art. 3:291. -/
+@[artikel "6:53", artikel "6:57"]
+def Opschortingsgrond.werktTegenDerde (g : Opschortingsgrond) (b : Opschortingsbeletsel)
+    (derde : Option (Retentie × OpeisendeDerde)) : Bool :=
+  match derde with
+  | none => g.magOpschorten b
+  | some (r, opeiser) => r.werktTegen opeiser
+
+/-- Een eigen ouder recht kan de afgifte van de zaak afdwingen waar een gewone schuldeiser
+dat niet kan. De uitzondering op art. 6:53 volgt uit het model van art. 3:291. -/
+theorem art6_57_ouderRecht :
+    let grond := Opschortingsgrond.algemeen true true
+    let r : Retentie :=
+      { openstaand := 1, vorderingOntstaan := 2, inMachtSinds := 2,
+        schuldenaarBevoegd := false, geenRedenTotTwijfel := false }
+    grond.werktTegenDerde {} none = true ∧
+    grond.werktTegenDerde {} (some (r, .rechthebbende 1)) = r.werktTegen (.rechthebbende 1) ∧
+    r.werktTegen (.rechthebbende 1) = false ∧
+    grond.werktTegenDerde {} (some (r, .rechthebbende 3)) = true := by decide
+
+/-- Art. 6:56 en art. 3:307 lid 1: op de dag na het einde van de termijn kan het beroep op
+verjaring de rechtsvordering afweren, terwijl de schuldenaar zijn tegenprestatie mag blijven opschorten. -/
+@[artikel "6:56"]
+theorem art6_56_naVerjaring (opeisbaar : Dag) (b : Opschortingsbeletsel) (hb : b.belet false = false)
+    (laatste : Dag) (h : (Vordering.nakomingOvereenkomst opeisbaar).laatsteDag = some laatste) :
+    (Vordering.nakomingOvereenkomst opeisbaar).laatsteDag.any (· < laatste + 1) = true ∧
+      (Opschortingsgrond.algemeen true true).magOpschorten b = true := by
+  simp [h, Opschortingsgrond.magOpschorten, Opschortingsgrond.wederkerig, hb]
+
 /-! ## Wanneer de schuldeiser in verzuim is (art. 6:58 en 6:59) -/
 
 /-- Waardoor een schuldeiser in verzuim komt. -/
@@ -119,5 +150,43 @@ theorem art6_61_nooitBeide (s : Schuldeisersverzuim) (b d : Dag) (h : s.op d = t
     simp only [Schuldeisersverzuim.op, Option.all_some, Bool.and_eq_true, decide_eq_true_eq] at h
     simp only [Schuldeisersverzuim.laatVerzuimToe, h.1.1, Option.any_some, Bool.not_true, Bool.false_or, Bool.or_eq_false_iff, decide_eq_false_iff_not]
     exact ⟨Nat.not_lt.mpr h.1.2, Nat.not_lt.mpr (Nat.le_trans hb h.2)⟩
+
+/-- Art. 6:60: de rechter kan de schuldenaar op diens vordering bevrijden als de schuldeiser
+in verzuim is. Bevrijding onder voorwaarden werkt pas zodra die voorwaarden zijn vervuld. -/
+@[artikel "6:60"]
+def Schuldeisersverzuim.bevrijd (s : Schuldeisersverzuim) (uitspraak : Dag)
+    (gevorderd toegewezen voorwaardenVervuld : Bool) : Bool :=
+  s.op uitspraak && gevorderd && toegewezen && voorwaardenVervuld
+
+/-- Art. 6:62: de schuldeiser mag geen executiemaatregelen treffen zolang hij zelf in verzuim is. -/
+@[artikel "6:62"]
+def Schuldeisersverzuim.laatExecutieToe (s : Schuldeisersverzuim) (d : Dag) (overigensBevoegd : Bool) : Bool :=
+  overigensBevoegd && !s.op d
+
+/-- Art. 6:63: redelijke kosten van het aanbod, van de wettelijke inbewaringstelling en van
+andere handelingen als gevolg van het verzuim, in centen. Ook kosten van het geweigerde
+aanbod waarmee het verzuim begon, tellen mee. -/
+@[artikel "6:63"]
+def Schuldeisersverzuim.kostenvergoeding (s : Schuldeisersverzuim)
+    (aanbod wettelijkeBewaring overigeDoorVerzuim redelijk : Nat) : Nat :=
+  if s.grond.geldt then min (aanbod + wettelijkeBewaring + overigeDoorVerzuim) redelijk else 0
+
+/-- Tijdens het verzuim kan de rechter op vordering bevrijden, maar kan de schuldeiser niet
+executeren. Een onvervulde voorwaarde houdt de bevrijding tegen. -/
+theorem art6_60_en_62_tijdensVerzuim (s : Schuldeisersverzuim) (d : Dag) (h : s.op d = true) :
+    s.bevrijd d true true true = true ∧ s.bevrijd d false true true = false ∧
+    s.bevrijd d true false true = false ∧ s.bevrijd d true true false = false ∧
+    s.laatExecutieToe d true = false := by
+  simp [Schuldeisersverzuim.bevrijd, Schuldeisersverzuim.laatExecutieToe, h]
+
+/-- Art. 6:63: de geweigerde aflevering en de bewaring tellen mee, maar nooit boven het
+redelijke bedrag. Bij een beletsel dat de schuldeiser niet valt toe te rekenen, krijgt de
+schuldenaar krachtens dit artikel niets. -/
+theorem art6_63_redelijkeKosten :
+    let verzuim (toerekenbaar : Bool) : Schuldeisersverzuim :=
+      { grond := .verhindering true toerekenbaar, van := 1 }
+    (verzuim true).kostenvergoeding 200 300 50 525 = 525 ∧
+    (verzuim true).kostenvergoeding 200 300 50 600 = 550 ∧
+    (verzuim false).kostenvergoeding 200 300 50 600 = 0 := by decide
 
 end Wetgeving.BurgerlijkWetboek

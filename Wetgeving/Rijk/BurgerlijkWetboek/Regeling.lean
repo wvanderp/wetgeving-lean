@@ -36,6 +36,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Adoptie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Corporatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Partnerschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.AlgemeneBepalingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Besluitvorming
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ConsolidatieEnMicro
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
@@ -72,6 +75,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Boetebeding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischeVorm
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Inbewaringstelling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Incassokosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Mededinging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
@@ -81,6 +85,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.SchadeVanNaasten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrijking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht

@@ -289,6 +289,16 @@ vereist Erfgoedwet art "6.15" voor OpeisendeDerde omdat "art. 3:291 lid 3: de vo
 @[artikel "3:292"]
 def Retentie.uitOpbrengst (r : Retentie) (netto hogere : Nat) : Nat := min (netto - hogere) (r.openstaand + r.zorgkosten)
 
+/-- Art. 3:292: nadat de hoger gerangschikten zijn betaald, dekt de opbrengst zowel de
+openstaande rekening als de noodzakelijke zorgkosten, voor zover de opbrengst toereikend is. -/
+theorem art3_292_opbrengst (r : Retentie) (hogere : Nat) :
+    r.uitOpbrengst hogere hogere = 0 ∧
+    r.uitOpbrengst (hogere + r.openstaand + r.zorgkosten) hogere = r.openstaand + r.zorgkosten := by
+  constructor
+  · simp [Retentie.uitOpbrengst]
+  · have h : hogere + r.openstaand + r.zorgkosten - hogere = r.openstaand + r.zorgkosten := by omega
+    simp [Retentie.uitOpbrengst, h]
+
 /-- Hoe de zaak uit zijn macht raakt (art. 3:294 en 3:295). -/
 @[artikel "3:294", artikel "3:295"]
 inductive Machtsverlies where

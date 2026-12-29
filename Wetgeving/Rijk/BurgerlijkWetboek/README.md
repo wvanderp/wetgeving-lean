@@ -174,7 +174,22 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
 | 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287 |
 
-## Boek 2, 4, 6, 7 en 10: wat andere wetten nodig hebben, en definities
+## Boek 2: rechtspersonen
+
+De algemene regels over rechtspersoonlijkheid, publicatie, doeloverschrijding, bestuur en aansprakelijkheid staan in
+[AlgemeneBepalingen.lean](Boek2/AlgemeneBepalingen.lean) (2:1–2:9 en 2:11). De regels voor administratie en boekjaar
+staan in [Administratie.lean](Boek2/Administratie.lean) (2:10 en 2:10a). Voor 2:12–2:16 legt
+[Besluitvorming.lean](Boek2/Besluitvorming.lean) vast wie mag stemmen, hoe een nieuwe stemming tot stand komt en wanneer
+een besluit kan worden bekrachtigd, bevestigd of vernietigd. Bij art. 2:15 lid 5 begint de termijn na de vroegste van
+voldoende openbaarmaking, kennisname en kennisgeving.
+
+[ConsolidatieEnMicro.lean](Boek2/ConsolidatieEnMicro.lean) bevat de grenzen van het microregime, het meetellen van groepscijfers
+en uitzonderingen op consolidatie (2:395a, 2:396 lid 2, 2:397 lid 2, 2:407 en 2:408).
+Voor 2:395a zijn de afzonderlijke balans- en resultaatposten van leden 3–5 nog niet uitgewerkt. Gelijkwaardigheid van de
+stukken en de fiscale grondslagen zijn invoer. Art. 2:4 rekent met de plicht om een vereffenaar te benoemen; de bijbehorende
+procedure uit art. 2:22 staat nog open.
+
+## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 
 Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Van deze boeken staat verder nog weinig in Lean.
 
@@ -185,16 +200,18 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek2/VerbodenRechtspersoon.lean` | 2:20 | Wetboek van Strafrecht 140 en 184a |
 | `Boek2/Jaarrekening.lean` | 2:360–2:362, 2:392, 2:393, 2:396–2:398, 2:405 | Awb, Gemeentewet, Provinciewet, Waterschapswet, Wet RO, Wet op de ondernemingsraden |
 | `Boek4/Erfopvolging.lean` | 4:10, 4:115, 4:117, 4:130 | – |
-| `Boek6/Tekortkoming.lean` | 6:64, 6:74–6:89 (6:78 alleen lid 1, 6:88 alleen lid 1) | Awb 4:97, Besluit vergoeding incassokosten 1, 3:248 en 3:268 |
-| `Boek6/Schuldeisersverzuim.lean` | 6:52 lid 1, 6:54, 6:55, 6:58, 6:59, 6:61, 6:262–6:264 | `Tekortkoming.lean` |
+| `Boek6/Tekortkoming.lean` | 6:64, 6:74–6:90 | Awb 4:97, Besluit vergoeding incassokosten 1, 3:84, 3:248, 3:268 en 6:212 |
+| `Boek6/Schuldeisersverzuim.lean` | 6:52 lid 1, 6:53–6:63 en 6:262–6:264 | `Tekortkoming.lean` |
 | `Boek6/Boetebeding.lean` | 6:91–6:94 | – |
-| `Boek6/Ontbinding.lean` | 6:265–6:272, 6:274, 6:276, 6:277 | 3:311 |
+| `Boek6/Inbewaringstelling.lean` | 6:65–6:73 | 3:307, 6:60–6:63 en 6:119 |
+| `Boek6/Verrijking.lean` | 6:212 | 6:78 en 6:273 |
+| `Boek6/Ontbinding.lean` | 6:265–6:279 | 3:120–3:124, 3:311 en 6:78 |
 | `Boek6/ElektronischeVorm.lean` | 6:227a lid 1 | 1:15, 3:258, 6:267 |
 | `Boek6/WettelijkeRente.lean` | 6:119, 6:119a, 6:120 lid 1, 6:125 | Awb 4:98 |
 | `Boek6/Verrekening.lean` | 6:127, 6:129 | Awb 4:93 |
 | `Boek6/SchadeVanNaasten.lean` | 6:107, 6:108 | Wetboek van Strafvordering 51f |
 | `Boek6/Mededinging.lean` | 6:193k | Wetboek van Burgerlijke Rechtsvordering 161a |
-| `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g | – |
+| `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g, 6:261 | – |
 | `Boek7/Overeenkomsten.lean` | 7:1, 7:5, 7:129, 7:175, 7:186, 7:400, 7:610, 7:690 | Grondwet 19, Wet op de ondernemingsraden 1 |
 | `Boek7/Verhuurobject.lean` | 7:233, 7:234, 7:290 | – |
 | `Boek7/Behandeling.lean` | 7:446, 7:457, 7:464 | Arbeidsomstandighedenwet 14 |
@@ -203,7 +220,10 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek10/Adoptie.lean` | 10:108, 10:109, 10:111 | Rijkswet op het Nederlanderschap 5b |
 | `Boek10/Corporatie.lean` | 10:122 | Wetboek van Strafrecht 140 |
 
-Uit deze afdelingen van Boek 6 ontbreken: 6:53, 6:56, 6:57, 6:60, 6:62, 6:63, 6:78 lid 2, 6:88 lid 2, 6:90, 6:273, 6:275, 6:278 en 6:279. Art. 6:78 lid 1 verwijst naar 6:212, dat nog niet in Lean staat.
+Bij art. 6:52 blijft het oordeel over voldoende samenhang invoer. De voorbeelden van lid 2 zijn daarbij geen dwingende criteria.
+Bij art. 6:67 worden wettelijke consignatie en de plaats en het beroep van de bewaarder meegegeven. De overige regels over
+gerechtelijke bewaring zijn hier nog niet uitgewerkt. Art. 6:90 koppelt het behoud van rechten bij noodverkoop aan schadeplichtigheid.
+Bij 6:278 werken bijbetalingen met positieve oorspronkelijke waarden en ronden ze naar boven af op hele centen.
 Of een termijn redelijk is, een tekortkoming ernstig genoeg of klagen op tijd, is invoer. Rechtspraak over deze artikelen is niet geraadpleegd.
 
 `Samenhang/VerzuimEnUitwinning.lean` verbindt het verzuim met de verkoop van pand en hypotheek. [`Scenarios/KeukenKomtNiet.lean`](Scenarios/KeukenKomtNiet.lean) volgt een koper van streefdatum tot ontbinding.
@@ -214,8 +234,8 @@ overeenkomst buiten de verkoopruimte een regel.
 ### Gekozen lezingen in deze boeken
 
 - **2:360 lid 3, 2:396 en 2:397**: een grens werkt pas na twee jaar op rij, in beide richtingen. In de eerste twee boekjaren telt de eerste balansdatum (2:398 lid 1). Groepscijfers (2:396 lid 2) zijn al
-  meegeteld. De microrechtspersoon (2:395a) ontbreekt.
-- **2:405**: een consolidatie waarin een maatschappij van de groep ontbreekt, telt niet. De vrijstellingen van 2:407 zijn niet uitgewerkt.
+  meegeteld met de in 2:408 geregelde uitzondering.
+- **2:405**: het model van de gewone consolidatie verlangt alle in aanmerking komende maatschappijen. Art. 2:407 en 2:408 bepalen wanneer gegevens of consolidatie achterwege mogen blijven.
 - **6:61**: verzuim van de schuldeiser maakt een ingebrekestelling of termijn van daarvoor onwerkzaam; daarna moet de schuldenaar opnieuw in gebreke worden gesteld. Andere lezing: het verzuim herleeft.
 - **6:80**: is het tekort vooraf duidelijk, dan is voor schadevergoeding, omzetting en ontbinding geen verzuim nodig. Vertragingsschade en het risico van 6:84 volgen de oorspronkelijke leverdatum (lid 2).
 - **6:81**: het verzuim begint op de dag na de laatste dag van de termijn. Op de dag van nakoming is het voorbij.

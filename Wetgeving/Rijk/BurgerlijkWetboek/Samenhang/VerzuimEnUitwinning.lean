@@ -19,9 +19,11 @@ theorem verkoopNaVerzuim (u : Dag) : let t (g : List Verzuimgrond) : Tekortkomin
   simp only [h0, h1]
   decide
 
-/-- **Een schuldeiser die zelf in verzuim is, kan niet uitwinnen**, met pand noch hypotheek (art. 6:61). -/
+/-- **Een schuldeiser die zelf in verzuim is, kan niet uitwinnen**, met pand noch hypotheek (art. 6:61 en 6:62). -/
 theorem verkoopBijSchuldeisersverzuim (t : Tekortkoming) (s : Schuldeisersverzuim) (d : Dag) (h : Hypotheekverhaal) (hs : t.schuldeiser = some s) (ho : s.op d = true) (a b f : Bool) :
-    art3_248_magVerkopen (t.inVerzuim d) a b = false ∧ h.toegestaan (t.inVerzuim d) f = false := by
-  simp [t.art6_61_geenVerzuim s d hs ho, art3_248_magVerkopen, Hypotheekverhaal.toegestaan]
+    art3_248_magVerkopen (t.inVerzuim d) a b = false ∧ h.toegestaan (t.inVerzuim d) f = false ∧
+      s.laatExecutieToe d true = false := by
+  simp [t.art6_61_geenVerzuim s d hs ho, art3_248_magVerkopen, Hypotheekverhaal.toegestaan,
+    Schuldeisersverzuim.laatExecutieToe, ho]
 
 end Wetgeving.BurgerlijkWetboek

@@ -1,10 +1,12 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verkrijging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrijking
 
 /-!
-# Burgerlijk Wetboek Boek 6: niet nakomen, verzuim en schadevergoeding (art. 6:64, 6:74–6:89)
+# Burgerlijk Wetboek Boek 6: niet nakomen, verzuim en schadevergoeding (art. 6:64, 6:74–6:90)
 
 Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
@@ -294,14 +296,41 @@ end Tekortkoming
 /-! ## Hoeveel (art. 6:78 en 6:84) -/
 
 /-- Art. 6:74 lid 1, 6:78 lid 1 en 6:84: het bedrag in centen. Kan de tekortkoming niet worden toegerekend, dan hoogstens het voordeel dat de schuldenaar ervan had. `ookAndersGeleden`: bij onmogelijkheid tijdens verzuim, de schade die de
-schuldeiser ook bij tijdige nakoming had geleden. Lid 1 verwijst naar de regels over ongerechtvaardigde verrijking (art. 6:212), ook naar de eis dat vergoeding redelijk is; die is hier niet uitgewerkt. -/
+schuldeiser ook bij tijdige nakoming had geleden. Bij overmacht wordt het voordeel uit
+het tekort afgerekend volgens de regels over ongerechtvaardigde verrijking (art. 6:212). -/
 @[artikel "6:74" 1, artikel "6:78" 1, artikel "6:84"]
-def art6_78_vergoeding (toegerekend : Bool) (schade voordeel : Nat) (ookAndersGeleden : Nat := 0) : Nat := if toegerekend then schade - ookAndersGeleden else min schade voordeel
+def art6_78_vergoeding (toegerekend : Bool) (schade voordeel : Nat) (ookAndersGeleden : Nat := 0)
+    (redelijkMaximum : Option Nat := none) (verminderingen : List VerminderingVerrijking := []) : Nat :=
+  if toegerekend then schade - ookAndersGeleden
+  else art6_212_vergoeding schade voordeel redelijkMaximum verminderingen
 
 /-- **Overmacht mag niets opleveren.** Kreeg de verkoper € 800 van zijn verzekeraar voor de verbrande fiets, dan komt dat tot de schade van € 500 bij de koper; zonder voordeel krijgt die niets. -/
 theorem art6_78_verzekering (s v : Nat) : art6_78_vergoeding false 50000 80000 = 50000 ∧ art6_78_vergoeding false s 0 = 0 ∧ art6_78_vergoeding false s v ≤ art6_78_vergoeding true s v := by
-  refine ⟨by decide, by simp [art6_78_vergoeding], ?_⟩
-  simp [art6_78_vergoeding]; omega
+  refine ⟨by decide, by simp [art6_78_vergoeding, art6_212_vergoeding], ?_⟩
+  simpa [art6_78_vergoeding, art6_212_vergoeding] using (Nat.min_le_left s v)
+
+/-- Art. 6:78 lid 2: de schuldenaar kan de vergoeding uit lid 1 voldoen door de vordering
+op een derde waaruit het voordeel bestaat over te dragen. Daarvoor moet die overdracht
+geldig zijn volgens Boek 3. -/
+@[artikel "6:78" 2]
+def art6_78_voldaanDoorOverdracht (toegerekend : Bool) (schade voordeel : Nat)
+    (overdrachtVoordeel : Overdracht) (redelijkMaximum : Option Nat := none)
+    (verminderingen : List VerminderingVerrijking := []) : Bool :=
+  match overdrachtVoordeel.goed with
+  | .vordering _ =>
+    !toegerekend &&
+      decide (0 < art6_78_vergoeding false schade voordeel 0 redelijkMaximum verminderingen) &&
+      overdrachtVoordeel.geldig
+  | _ => false
+
+/-- Alleen de geldige overdracht van de vordering kan bevrijden. Een akte voor een cessie
+die mededeling vereist, volstaat zolang geen mededeling is gedaan nog niet. -/
+theorem art6_78_lid2_cessie :
+    let cessie : Overdracht := { goed := .vordering .opNaam, levering := .akteEnMededeling }
+    art6_78_voldaanDoorOverdracht false 500 800 cessie = true ∧
+    art6_78_voldaanDoorOverdracht false 500 800 { cessie with levering := .akte } = false ∧
+    art6_78_voldaanDoorOverdracht true 500 800 cessie = false ∧
+    art6_78_voldaanDoorOverdracht false 500 800 cessie (some 0) = false := by decide
 
 /-- Art. 6:79: kan de schuldenaar buiten zijn schuld niet nakomen, dan mag de schuldeiser het zich toch verschaffen als hij dat kan, door executie of verrekening. -/
 @[artikel "6:79"]
@@ -365,6 +394,28 @@ def art6_88_beschikbaar (opTijdGekozen geldschuld beroeptOpOvermacht : Bool) : M
 /-- **Wie niet kiest, raakt nakoming en ontbinding kwijt, maar nooit alles.** -/
 theorem art6_88_zwijgen (m : Middel) : art6_88_beschikbaar false false false m = true ↔ m = .schadevergoeding := by cases m <;> decide
 
+/-- Art. 6:88 lid 2: na een vergeefs verstreken redelijke termijn voor de gevraagde
+nakoming keren de rechten van de schuldeiser terug. Als de schuldenaar daarna opnieuw
+een redelijke keuzetermijn stelt, geldt lid 1 opnieuw. De nieuwe keuze wordt alleen
+meegegeven als die nieuwe termijn al verstreken is. -/
+@[artikel "6:88" 2]
+def art6_88_lid2_beschikbaar (nakomingGevraagd : Bool) (laatsteNakoming vandaag : Dag)
+    (alsnogNagekomen : Bool) (vorigeKeuze geldschuld beroeptOpOvermacht : Bool)
+    (nieuweKeuze : Option Bool) (middel : Middel) : Bool :=
+  if nakomingGevraagd && decide (laatsteNakoming < vandaag) && !alsnogNagekomen then
+    nieuweKeuze.all fun gekozen => art6_88_beschikbaar gekozen geldschuld beroeptOpOvermacht middel
+  else art6_88_beschikbaar vorigeKeuze geldschuld beroeptOpOvermacht middel
+
+/-- Nadat de termijn voor de verlangde nakoming verstreek, mag de schuldeiser weer
+ontbinden voor zover hij die bevoegdheid inhoudelijk heeft. Na een tweede onbeantwoorde
+keuzetermijn verliest hij die mogelijkheid opnieuw als de schuldenaar geen overmacht inroept. -/
+theorem art6_88_lid2_opnieuwKiezen (uiterste : Dag) :
+    art6_88_lid2_beschikbaar true uiterste uiterste false false false false none .ontbinding = false ∧
+    art6_88_lid2_beschikbaar true uiterste (uiterste + 1) false false false false none .ontbinding = true ∧
+    art6_88_lid2_beschikbaar true uiterste (uiterste + 1) false false false false (some false) .ontbinding = false ∧
+    art6_88_lid2_beschikbaar true uiterste (uiterste + 1) true false false false none .ontbinding = false := by
+  simp [art6_88_lid2_beschikbaar, art6_88_beschikbaar]
+
 /-- Art. 6:89: de klachtplicht. Een beroep op een gebrek kan alleen na protest binnen bekwame tijd nadat de schuldeiser het ontdekte of had moeten ontdekken. Hoe lang dat is (`bekwameDagen`), hangt van het geval af. -/
 @[artikel "6:89"]
 def art6_89_opTijdGeklaagd (ontdekt : Option Dag) (hadMoetenOntdekken : Dag) (bekwameDagen : Nat) (protest : Option Dag) : Bool :=
@@ -376,5 +427,30 @@ theorem art6_89_nietGekeken (o : Dag) (e : Option Dag) (h n : Dag) : art6_89_opT
   refine ⟨rfl, ?_, by simp [art6_89_opTijdGeklaagd]⟩
   simp only [art6_89_opTijdGeklaagd, Option.any_some, Option.elim_some]
   exact decide_eq_false (Nat.not_le.mpr (Nat.lt_succ_of_le (Nat.add_le_add_right (Nat.min_le_left _ _) n)))
+
+/-- Art. 6:90 lid 1: bij verhindering de zaak af te leveren mag de schuldenaar haar
+geschikt verkopen als zij snel verloren gaat of achteruitgaat, of bewaring in redelijkheid
+niet meer te vergen is. Dan is hij daartoe verplicht als de belangen van de schuldeiser
+dat onmiskenbaar eisen of de schuldeiser de verkoop verlangt. -/
+@[artikel "6:90" 1]
+def art6_90_verkoop (afleveringVerhinderd snelAchteruit verdereBewaringOnvergbaar
+    belangVereist schuldeiserVerlangt : Bool) : Bool × Bool :=
+  let bevoegd := afleveringVerhinderd && (snelAchteruit || verdereBewaringOnvergbaar)
+  (bevoegd, bevoegd && (belangVereist || schuldeiserVerlangt))
+
+/-- Art. 6:90 lid 2: bij een verkoop overeenkomstig lid 1 neemt de netto-opbrengst de
+plaats van de zaak in. De rechten wegens een eerdere tekortkoming blijven behouden. -/
+@[artikel "6:90" 2]
+def Tekortkoming.gevolgNoodverkoop (t : Tekortkoming) (d : Dag) (verkoopBevoegd : Bool)
+    (opbrengst kosten : Nat) : Option Nat × Bool :=
+  (if verkoopBevoegd then some (opbrengst - kosten) else none, t.schadeplichtig d)
+
+/-- Het verzoek van de schuldeiser verplicht tot verkoop als bewaring onredelijk is.
+Alleen de netto-opbrengst vervangt de zaak, zonder verlies van schadevergoeding. -/
+theorem art6_90_netto (t : Tekortkoming) (d : Dag) :
+    let verkoop := art6_90_verkoop true false true false true
+    (art6_90_verkoop true false false false true).2 = false ∧ verkoop.2 = true ∧
+    t.gevolgNoodverkoop d verkoop.1 1200 250 = (some 950, t.schadeplichtig d) := by
+  simp [art6_90_verkoop, Tekortkoming.gevolgNoodverkoop]
 
 end Wetgeving.BurgerlijkWetboek

@@ -7,8 +7,7 @@ Bron: BWBR0003045, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0003045/2026-07-01>
 
 Uitgewerkt zijn art. 2:360 lid 1 en 3, 2:361 lid 1 en 2, 2:362 lid 6, 2:392 lid 1 en 5, 2:393 lid 1 en 5–7, 2:396 lid 1 en 7, 2:397 lid 1, 2:398 lid 1 en 7
-en 2:405 lid 1. De microrechtspersoon (2:395a) en het meetellen van groepsmaatschappijen (2:396 lid 2) staan er niet in: de cijfers zijn die na
-dat meetellen. Bedragen zijn hele euro's.
+en 2:405 lid 1. De microrechtspersoon en het meetellen van groepsmaatschappijen staan in ConsolidatieEnMicro.lean. Bedragen zijn hele euro's.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
