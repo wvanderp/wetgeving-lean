@@ -5,6 +5,7 @@ import Wetgeving.Rijk.Vuurwerkbesluit.H01A.Registratienummer
 import Wetgeving.Rijk.Vuurwerkbesluit.H02.Aanduiding
 import Wetgeving.Rijk.Vuurwerkbesluit.H02.Consumentenvuurwerk
 import Wetgeving.Rijk.Vuurwerkbesluit.H02.Ontheffing
+import Wetgeving.Rijk.Vuurwerkbesluit.Samenhang.FluitEnWhirl2026
 import Wetgeving.Rijk.Vuurwerkbesluit.Samenhang.Vuurwerkverbod
 import Wetgeving.Rijk.Vuurwerkbesluit.Scenarios.DoosCrazyPyroBox
 import Wetgeving.Rijk.Vuurwerkbesluit.Verwijzingen

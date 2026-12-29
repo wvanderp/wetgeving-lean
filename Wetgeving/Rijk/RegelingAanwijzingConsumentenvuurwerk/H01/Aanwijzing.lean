@@ -4,7 +4,7 @@ import Wetgeving.Rijk.Vuurwerkbesluit.H01A.Categorie
 /-!
 # Regeling aanwijzing consumentenvuurwerk: art. 1–3 en bijlagen I en II
 
-Bron: BWBR0027932, toestand 1 december 2025. <https://wetten.overheid.nl/BWBR0027932/2025-12-01>
+Bron: BWBR0027932, toestand 28 december 2026. <https://wetten.overheid.nl/BWBR0027932/2026-12-28>
 
 De regeling berust op art. 2.1.1 Vuurwerkbesluit. Art. 4 en bijlage III (theatervuurwerk) zijn
 vervallen. Art. 5 trekt een oudere regeling in; art. 6 en 7 zijn slotbepalingen.
@@ -16,6 +16,9 @@ Keuzes:
   stof de grens van perchloraat/metaal.
 * "een maximum van 5% burstlading per compartiment" (sinds 1 december 2025) lezen we als: ten hoogste
   5 % van het gewicht aan pyrotechnische stoffen in dat compartiment of die unit.
+* "knallading, fluitlading en whirllading zijn niet toegestaan" (sinds 28 december 2026) staat alleen bij batterijen
+  enkelschotsbuizen, Romeinse kaarsen, enkelschotsbuizen en mijnen. Bij de andere rijen is een fluit- of whirllading dus
+  toegestaan, binnen het totale gewicht.
 * De bijlagen noemen eisen aan de samenstelling ("waarvan de basis bestaat uit …"). Die zijn
   een lijst toegestane bases, elk met een eigen maximum.
 * Batterijen, combinaties en samengesteld vuurwerk bestaan uit onderdelen die aan de eigen eisen
@@ -90,8 +93,10 @@ structure Eenheid where
   gewicht : Gewicht
   /-- De burstlading: stof en gewicht. -/
   burst : Option (Lading × Gewicht) := none
-  /-- Gewicht van een effectlading met fluiteffect (alleen van belang voor draaizonnen). -/
-  fluiteffect : Gewicht := 0
+  /-- Fluitlading: het gewicht van de lading met een fluitend geluid als beoogd effect. -/
+  fluitlading : Gewicht := 0
+  /-- Whirllading: het gewicht van de lading die na ontsteking een ronddraaiend effect veroorzaakt. -/
+  whirllading : Gewicht := 0
   deriving DecidableEq, Repr
 
 /-- Feiten over een enkelvoudig artikel. -/
@@ -140,6 +145,14 @@ def burstBinnen (a : Artikel) : Bool :=
   a.eenheden.all fun e => e.burst.all (fun b => a.soort.burstgrens.all (·.staatToe b)) && e.burstTot5Procent
 
 def aantalMetBurst (a : Artikel) : Nat := (a.eenheden.filter (·.burst.isSome)).length
+
+/-- Bijlage I: de soorten waarbij sinds 28 december 2026 ook fluitlading en whirllading niet zijn toegestaan. -/
+def Soort.fluitOfWhirlVerboden (s : Soort) : Bool :=
+  s == .batterijEnkelschotsbuizen || s == .romeinseKaars || s == .enkelschotsbuis || s == .mijn
+
+/-- Bijlage I: "fluitlading en whirllading zijn niet toegestaan", in geen enkele unit of compartiment. -/
+def zonderFluitOfWhirl (a : Artikel) : Bool :=
+  a.eenheden.all fun e => e.fluitlading == 0 && e.whirllading == 0
 
 def elkeEenheidTot (max : Gewicht) (a : Artikel) : Bool :=
   a.eenheden.all fun e => decide (e.gewicht ≤ max)
@@ -199,16 +212,16 @@ def Soort.knalladingVerboden (s : Soort) : Bool :=
 /-- De overige eisen in de laatste kolom (art. 2 lid 1 onder d). -/
 def overigeEisen (a : Artikel) : Bool :=
   match a.soort with
-  | .batterijEnkelschotsbuizen => elkeEenheidTot (gram 15) a && burstBinnen a
+  | .batterijEnkelschotsbuizen => elkeEenheidTot (gram 15) a && burstBinnen a && zonderFluitOfWhirl a
   | .grondmobiel => elkeEenheidTot (gram 3) a
   | .grondtolF2 => elkeEenheidTot (gram 8) a
-  | .mijn => decide (aantalMetBurst a ≤ 5) && burstBinnen a &&
+  | .mijn => decide (aantalMetBurst a ≤ 5) && burstBinnen a && zonderFluitOfWhirl a &&
       a.nitrocelluloseVoortdrijvend.all fun w => decide (w ≤ gram 8)
-  | .draaizon => (a.eenheden.all fun e => decide (e.fluiteffect ≤ gram 5)) &&
-      decide ((a.eenheden.map (·.fluiteffect)).sum ≤ gram 10)
+  | .draaizon => (a.eenheden.all fun e => decide (e.fluitlading ≤ gram 5)) &&
+      decide ((a.eenheden.map (·.fluitlading)).sum ≤ gram 10)
   | .romeinseKaars => decide (2 ≤ a.eenheden.length) && elkeEenheidTot (gram 10) a &&
-      decide (aantalMetBurst a ≤ 5) && burstBinnen a
-  | .enkelschotsbuis => burstBinnen a
+      decide (aantalMetBurst a ≤ 5) && burstBinnen a && zonderFluitOfWhirl a
+  | .enkelschotsbuis => burstBinnen a && zonderFluitOfWhirl a
   | .schertslucifer => a.knallading.all fun k =>
       k.1 == .zilverfulminaat && decide (k.2 ≤ 2500)
   | _ => true
@@ -393,8 +406,48 @@ theorem art2_batterij_5procentBepaalt (e : Eenheid) (l : Lading) (w : Gewicht) (
 theorem art2_fluitladingDraaizon :
     let v (aantal : Nat) : Vuurwerk := ⟨.enkel (.los {
       soort := .draaizon, categorie := .f2, gewicht := gram 40
-      eenheden := List.replicate aantal { gewicht := gram 5, fluiteffect := gram 5 } }), {}⟩
+      eenheden := List.replicate aantal { gewicht := gram 5, fluitlading := gram 5 } }), {}⟩
     art2_aangewezen (v 2) = true ∧ art2_aangewezen (v 3) = false := by decide
+
+/-- Sinds 28 december 2026 is elke fluit- of whirllading, hoe klein ook, verboden in de vier soorten die iets de lucht in schieten.
+Een Romeinse kaars of enkelschotsbuis met zo'n lading kan dus ook geen deel zijn van een batterij of combinatie. -/
+theorem art2_fluitOfWhirl_verboden (a : Artikel) (e : Eenheid) (he : e ∈ a.eenheden)
+    (hs : a.soort.fluitOfWhirlVerboden = true)
+    (hl : 0 < e.fluitlading ∨ 0 < e.whirllading) :
+    a.voldoetAanRij = false ∧ (∀ c as, a ∈ as → (Geheel.batterij c as).voldoetAanRij = false) ∧
+      ∀ c as, a ∈ as → (Geheel.combinatie c as).voldoetAanRij = false := by
+  have hz : zonderFluitOfWhirl a = false := by
+    rw [Bool.eq_false_iff]
+    intro h
+    have := List.all_eq_true.mp h e he
+    simp only [Bool.and_eq_true, beq_iff_eq] at this
+    obtain ⟨h1, h2⟩ := this
+    rcases hl with hl | hl
+    · rw [h1] at hl; exact absurd hl (by decide)
+    · rw [h2] at hl; exact absurd hl (by decide)
+  have hr : a.voldoetAanRij = false := by
+    simp only [Soort.fluitOfWhirlVerboden, Bool.or_eq_true, beq_iff_eq] at hs
+    rcases hs with ((h | h) | h) | h <;> simp [Artikel.voldoetAanRij, overigeEisen, h, hz]
+  have hn (as : List Artikel) (ha : a ∈ as) : as.all Artikel.voldoetAanRij = false := by
+    rw [Bool.eq_false_iff]
+    intro h
+    have := List.all_eq_true.mp h a ha
+    rw [hr] at this
+    cases this
+  exact ⟨hr, fun c as ha => by simp only [Geheel.voldoetAanRij, hn as ha, Bool.and_false, Bool.false_and],
+    fun c as ha => by simp only [Geheel.voldoetAanRij, hn as ha, Bool.and_false, Bool.false_and]⟩
+
+/-- Het verbod geldt niet voor al het vuurwerk. Een batterij enkelschotsbuizen met één gram fluit- of whirllading is niet meer
+aangewezen; een fontein of grondtol met diezelfde lading nog wel, want bij die rijen is alleen een knallading verboden. -/
+theorem art2_fluitOfWhirl_perSoort :
+    let v (s : Soort) (fluit whirl : Gewicht) : Vuurwerk := ⟨.enkel (.los {
+      soort := s, categorie := .f2, gewicht := gram 5
+      eenheden := [{ gewicht := gram 5, fluitlading := fluit, whirllading := whirl }] }), {}⟩
+    art2_aangewezen (v .batterijEnkelschotsbuizen 0 0) = true ∧ art2_aangewezen (v .mijn 0 0) = true ∧
+      [Soort.batterijEnkelschotsbuizen, .mijn].all (fun s =>
+        !art2_aangewezen (v s (gram 1) 0) && !art2_aangewezen (v s 0 (gram 1))) = true ∧
+      [Soort.fontein, .grondtolF2].all (fun s =>
+        art2_aangewezen (v s (gram 1) 0) && art2_aangewezen (v s 0 (gram 1))) = true := by decide
 
 /-- Een sterretje van 20 gram mag in categorie F2, niet in F1. -/
 example :

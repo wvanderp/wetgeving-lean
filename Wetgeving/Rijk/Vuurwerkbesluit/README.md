@@ -12,6 +12,7 @@ Sinds 1 augustus 2026 mogen burgers geen vuurwerk van F2 of F3 meer hebben of af
 - `H02/Ontheffing.lean`: de ontheffing van de burgemeester (art. 2.3.2–2.3.2b).
 - `H02/Aanduiding.lean`: wat er op de verpakking moet staan (art. 2.1.3 en 1A.2.1 lid 3).
 - `Samenhang/Vuurwerkverbod.lean`: besluit en wet samen. `burger_alleenF1` bewijst de hoofdregel: van al het vuurwerk mag een burger alleen F1 afsteken.
+- `Samenhang/FluitEnWhirl2026.lean`: batterijen en mijnen met een fluit- of whirllading zijn sinds 28 december 2026 professioneel vuurwerk, met overgangsrecht tot 1 februari 2027.
 - [Scenarios/DoosCrazyPyroBox.lean](Scenarios/DoosCrazyPyroBox.lean): een echte doos F1-vuurwerk, op eerste kerstdag 2026.
 
 ## Interpretatiekeuzes

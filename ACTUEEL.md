@@ -2,12 +2,12 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2026-12-29. De peildatum in `Basis/Looptijd.lean` is 2026-12-26.
+Vergeleken met de officiële registers op 2026-12-29. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 258 |
-| gewijzigd, regels nakijken | 1 |
+| actueel | 261 |
+| gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
 | niet vergeleken | 4 |
@@ -16,9 +16,6 @@ Vergeleken met de officiële registers op 2026-12-29. De peildatum in `Basis/Loo
 
 Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Regeling.lean op de nieuwe versie.
 
-- [ ] **RegelingAanwijzingConsumentenvuurwerk**: 2025-12-01 → [2026-12-28](https://wetten.overheid.nl/BWBR0027932/2026-12-28)
-  - artikelen met een regel, gewijzigd: 1
-  - een bijlage is gewijzigd
 
 ## Vervallen
 
@@ -81,7 +78,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 - [ ] 2024-07-01: [Tijdelijke wet onderzoeken AIVD en MIVD naar landen met een offensief cyberprogramma, bulkdatasets en overige specifieke voorzieningen](https://wetten.overheid.nl/BWBR0049562)
 - [ ] 2024-07-01: [Tijdelijke wet Klimaat- en energiefonds](https://wetten.overheid.nl/BWBR0049322)
 - [ ] 2024-06-27: [Tijdelijke wet opvang ontheemden Oekraïne](https://wetten.overheid.nl/BWBR0049876)
-- [ ] 2024-04-01: [Wet kwaliteit incassodienstverlening](https://wetten.overheid.nl/BWBR0046685)
 
 ## Nieuwe regelingen van Nissewaard: rond de APV
 
