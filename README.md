@@ -105,7 +105,7 @@ Elke regeling heeft een eigen map met daarin:
 
 | Bestand | Inhoud |
 |---|---|
-| `Regeling.lean` | naam, soort, officieel nummer en versie; importeert alle modules van de regeling |
+| `Regeling.lean` | naam, soort, officieel nummer, versie en link naar het Staatsblad; importeert alle modules van de regeling |
 | `README.md` | wat is uitgewerkt, welke keuzes zijn gemaakt en wat ontbreekt |
 | `BEVINDINGEN.md` | fouten en onduidelijkheden in de tekst, als die er zijn |
 | `H01/`, `H02/`, … | de artikelen per hoofdstuk |

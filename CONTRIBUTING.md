@@ -64,6 +64,21 @@ In Lean staan drie datums in `Basis/Looptijd.lean`. `peildatum` is nu: zet haar 
 besluit mislukt vanzelf. `voorbeelddag` is de vaste dag voor voorbeelden. `onderzoeksdatum` is de dag waarvoor naar uitvoeringsbesluiten
 bij de APV is gezocht. Staat in een oudere tekst "de peildatum" zonder meer, dan is dat 9 februari 2024.
 
+## Link naar het Staatsblad
+
+Elke wet en elke algemene maatregel van bestuur noemt in `Regeling.lean` het nummer waarin zij voor het eerst is bekendgemaakt, met
+een link. `controleer` weigert een regeling zonder.
+
+```lean
+staatsblad := [{ jaar := 1992, nummer := "96", link := some "https://zoek.officielebekendmakingen.nl/stb-1992-96.html" }]
+```
+
+- Het nummer staat in de wetstechnische informatie van het Basiswettenbestand, onder "nieuwe-regeling":
+  `https://repository.officiele-overheidspublicaties.nl/bwb/<BWBR-nummer>/<BWBR-nummer>.WTI`. Kijk of de link werkt; de controle doet dat niet.
+- Staat het nummer niet bij Officiële Bekendmakingen, link dan naar de bladzijde in de scan van de Koninklijke Bibliotheek
+  (`https://resolver.kb.nl/resolve?urn=…`), te vinden via Delpher.
+- Is het nergens online, zet de regeling dan in `staatsbladNietOnline` in `tools/Kaart.lean` ([ADR 0026](docs/adr/0026-link-naar-het-staatsblad.md)).
+
 ## Afspraken voor de code
 
 1. **Namen volgen het artikel**: `art2_29_lid1_inrichtingGesloten` hoort bij art. 2:29 lid 1. Zet er

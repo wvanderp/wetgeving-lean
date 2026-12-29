@@ -35,6 +35,7 @@ vinden, dan staat dat erbij. "De beheerder" is de eigenaar van deze repo; "agent
 | 0023 | [Het project volgt het recht dat nu geldt](0023-het-recht-dat-nu-geldt.md) | geldt |
 | 0024 | [Een verkeerde verwijzing staat in Lean](0024-verkeerde-verwijzingen-in-lean.md) | geldt |
 | 0025 | [De geschiedenis van de ministeries volgt uit de besluiten](0025-geschiedenis-van-ministeries.md) | geldt |
+| 0026 | [Elke wet heeft een link naar het Staatsblad](0026-link-naar-het-staatsblad.md) | geldt |
 
 ## Wanneer schrijf je een nieuwe?
 
