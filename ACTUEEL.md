@@ -6,7 +6,7 @@ Vergeleken met de officiële registers op 2026-12-29. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 248 |
+| actueel | 253 |
 | gewijzigd, regels nakijken | 1 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
@@ -55,7 +55,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 - [ ] 2026-08-15: [Wet weerbaarheid kritieke entiteiten](https://wetten.overheid.nl/BWBR0052871)
 - [ ] 2026-08-15: [Cyberbeveiligingswet](https://wetten.overheid.nl/BWBR0052872)
 - [ ] 2026-04-30: [Uitvoeringswet verordening buitenlandse subsidies](https://wetten.overheid.nl/BWBR0052450)
-- [ ] 2026-02-20: [Wet regels integriteit en vervolgfuncties bewindspersonen](https://wetten.overheid.nl/BWBR0051611)
 - [ ] 2026-02-14: [Wet collectieve warmte](https://wetten.overheid.nl/BWBR0052212)
 - [ ] 2026-01-01: [Wet van school naar duurzaam werk](https://wetten.overheid.nl/BWBR0051441)
 - [ ] 2026-01-01: [Wet financiële defensieverplichtingen](https://wetten.overheid.nl/BWBR0051560)

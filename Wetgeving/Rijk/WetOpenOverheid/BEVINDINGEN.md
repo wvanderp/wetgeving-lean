@@ -26,3 +26,4 @@
   leden en commissies die art. 1:1 lid 2 onder g Awb ook uitzondert. Hun stukken kunnen wel bij de Kamer berusten en dan onder de wet vallen.
 - **In de bijlage staat "artikelen 2122, 23 en 28"** van de Handelsregisterwet 2007, zo geeft het Basiswettenbestand de tekst. Bedoeld zijn art. 21 en
   22: daar wijzen de koppelingen in de bron naar. Het Staatsblad is niet nagekeken.
+- **De bijlage noemt een wet bij haar oude naam** (`woo_oudeNaam` bij de Wet regels integriteit en vervolgfuncties bewindspersonen). Er staat "Wet regels vervolgfuncties bewindspersonen"; in de citeertitel van die wet staat "integriteit en".

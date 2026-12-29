@@ -83,6 +83,7 @@ import Wetgeving.Rijk.BesluitUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.BesluitVaststellingZomertijd.Regeling
 import Wetgeving.Rijk.BesluitVerkrijgingEnVerliesNederlanderschap.Regeling
 import Wetgeving.Rijk.BesluitVervoerGevaarlijkeStoffen.Regeling
+import Wetgeving.Rijk.BesluitVervolgfunctiesBewindspersonen.Regeling
 import Wetgeving.Rijk.BesluitVoertuigen.Regeling
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.Regeling
 import Wetgeving.Rijk.Bouwbesluit2012.Regeling
@@ -142,6 +143,7 @@ import Wetgeving.Rijk.RegelingModelLegitimatiebewijsAwb.Regeling
 import Wetgeving.Rijk.RegelingOptischeEnGeluidssignalen2009.Regeling
 import Wetgeving.Rijk.RegelingUitvoeringWav2022.Regeling
 import Wetgeving.Rijk.RegelingVervoerOverLandGevaarlijkeStoffen.Regeling
+import Wetgeving.Rijk.RegelingVervolgfunctiesBewindspersonen.Regeling
 import Wetgeving.Rijk.RegelingVoertuigen.Regeling
 import Wetgeving.Rijk.RegelingWapensEnMunitie.Regeling
 import Wetgeving.Rijk.RijkswetGoedkeuringVerdragen.Regeling
@@ -164,6 +166,7 @@ import Wetgeving.Rijk.Wegenverkeerswet1994.Regeling
 import Wetgeving.Rijk.Wegenwet.Regeling
 import Wetgeving.Rijk.WetAdministratiefrechtelijkeHandhavingVerkeersvoorschriften.Regeling
 import Wetgeving.Rijk.WetAdministratieveRechtspraakBES.Regeling
+import Wetgeving.Rijk.WetAdviescollegeRechtspositie.Regeling
 import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.Regeling
 import Wetgeving.Rijk.WetAlgemeneRegelsHerindeling.Regeling
 import Wetgeving.Rijk.WetAmbtenarenDefensie.Regeling
@@ -204,6 +207,7 @@ import Wetgeving.Rijk.WetMilitairTuchtrecht.Regeling
 import Wetgeving.Rijk.WetMilitaireStrafrechtspraak.Regeling
 import Wetgeving.Rijk.WetMinisterieleVerantwoordelijkheid.Regeling
 import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
+import Wetgeving.Rijk.WetNormeringTopinkomens.Regeling
 import Wetgeving.Rijk.WetOpDeArbeidsongeschiktheidsverzekering.Regeling
 import Wetgeving.Rijk.WetOpDeBeroepenInDeIndividueleGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetOpDeEuropeseOndernemingsraden.Regeling
@@ -248,6 +252,7 @@ import Wetgeving.Rijk.WetVereveningPensioenrechtenBijScheiding.Regeling
 import Wetgeving.Rijk.WetVerplichteBeroepspensioenregeling.Regeling
 import Wetgeving.Rijk.WetVerplichteGeestelijkeGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetVervoerGevaarlijkeStoffen.Regeling
+import Wetgeving.Rijk.WetVervolgfunctiesBewindspersonen.Regeling
 import Wetgeving.Rijk.WetWaarderingOnroerendeZaken.Regeling
 import Wetgeving.Rijk.WetWapensEnMunitie.Regeling
 import Wetgeving.Rijk.WetWerkEnInkomenNaarArbeidsvermogen.Regeling
