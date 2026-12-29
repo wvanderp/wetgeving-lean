@@ -1,5 +1,7 @@
 import Basis.Regeling
 import Wetgeving.Rijk.WetTijdelijkHuisverbod.H01.Huisverbod
+import Wetgeving.Rijk.WetTijdelijkHuisverbod.Samenhang.AlgemeneTermijnenwet
+import Wetgeving.Rijk.WetTijdelijkHuisverbod.Samenhang.WetboekVanStrafvordering
 import Wetgeving.Rijk.WetTijdelijkHuisverbod.Verwijzingen
 
 /-! # Wet tijdelijk huisverbod -/

@@ -2,6 +2,7 @@ import Basis.Regeling
 import Wetgeving.Rijk.Winkeltijdenwet.H01.Kalender
 import Wetgeving.Rijk.Winkeltijdenwet.H01.Verboden
 import Wetgeving.Rijk.Winkeltijdenwet.H01.Winkel
+import Wetgeving.Rijk.Winkeltijdenwet.Samenhang.Gemeentewet
 
 /-! # Winkeltijdenwet -/
 

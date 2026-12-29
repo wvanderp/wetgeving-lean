@@ -70,6 +70,17 @@ def art6_ontheffing (verleend : Bool) : Verbod → Tijdstip → Bool
 @[artikel "6" 2]
 def art6_lid2_gesloten (verleend andereRustdag : Bool) : Bool := verleend && andereRustdag
 
+/-- Een winkelier krijgt de ontheffing op elk van beide gronden van lid 1, maar alleen op verzoek. Verleent
+het college haar precies wanneer het moet, dan is een open winkel op een gewone zondagmiddag geen
+overtreding als een van de gronden zich voordoet, en anders wel. -/
+theorem art6_lid1_zondagOpen (opVerzoek kerkgenootschap verklaring : Bool) :
+    art2_lid1_overtreding (fun _ _ => false)
+      (art6_ontheffing (art6_lid1_moetVerlenen opVerzoek kerkgenootschap verklaring))
+      { zondag := true, minuut := 12 * 60 } = false ↔
+    opVerzoek = true ∧ (kerkgenootschap = true ∨ verklaring = true) := by
+  revert opVerzoek kerkgenootschap verklaring
+  decide
+
 /-- De ontheffing heft alleen onder a op: op eerste Kerstdag op zondag blijft de winkel dicht. -/
 theorem art6_kerstOpZondag :
     art2_lid1_overtreding (fun _ _ => false) (art6_ontheffing true)

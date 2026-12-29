@@ -113,16 +113,47 @@ def art2_lid1_verboden : List Verbod := [.lid1a, .lid1b, .lid1c]
 def art2_lid1_gesloten (t : Tijdstip) : Bool :=
   art2_lid1_verboden.any fun v => art2_geldt v t
 
-/-- Wtw art. 2 lid 2: het verbod op bedrijfsmatige verkoop aan en in rechtstreekse aanraking
-met particulieren, anders dan in een winkel, op de dagen en tijden van lid 1. -/
+/-- Te koop aanbieden of verkopen, met de feiten die art. 2 lid 2 en de begrippen van art. 1 gebruiken. -/
+structure Verkoop where
+  inUitoefeningBedrijf : Bool
+  inWinkel : Bool
+  /-- Art. 1 "goederen": het aangebodene is een roerende lichamelijke zaak. -/
+  roerendLichamelijk : Bool
+  /-- Art. 1 "goederen": het is een wettig betaalmiddel. -/
+  wettigBetaalmiddel : Bool := false
+  /-- Art. 1 "particulier": de koper handelt in de uitoefening van een beroep of bedrijf. -/
+  koperInBeroepOfBedrijf : Bool
+  rechtstreekseAanraking : Bool
+  deriving DecidableEq, Repr
+
+/-- Wtw art. 2 lid 2: het verbod om in de uitoefening van een bedrijf, anders dan in een winkel, goederen
+te koop aan te bieden of te verkopen aan en in rechtstreekse aanraking met particulieren, op de dagen en
+tijden van lid 1. -/
 @[artikel "2" 2]
-def art2_lid2_verboden (inUitoefeningBedrijf inWinkel rechtstreeksMetParticulier : Bool)
-    (t : Tijdstip) : Bool :=
-  inUitoefeningBedrijf && !inWinkel && rechtstreeksMetParticulier && art2_geldt .lid2 t
+def art2_lid2_verboden (v : Verkoop) (t : Tijdstip) : Bool :=
+  v.inUitoefeningBedrijf && !v.inWinkel && art1_goed v.roerendLichamelijk v.wettigBetaalmiddel &&
+    art1_particulier v.koperInBeroepOfBedrijf && v.rechtstreekseAanraking && art2_geldt .lid2 t
 
 /-- Lid 2 geldt precies op de momenten van lid 1. -/
 theorem art2_lid2_zelfdeTijden (t : Tijdstip) : art2_geldt .lid2 t = art2_lid1_gesloten t := by
   simp [art2_geldt, art2_lid1_gesloten, art2_lid1_verboden, Bool.or_assoc]
+
+/-- Een marktkoopman die goederen rechtstreeks aan particulieren verkoopt, moet stoppen op precies de
+momenten waarop een winkel dicht moet zijn. -/
+theorem art2_lid2_kraamAlsWinkel (t : Tijdstip) :
+    art2_lid2_verboden
+      { inUitoefeningBedrijf := true, inWinkel := false, roerendLichamelijk := true,
+        koperInBeroepOfBedrijf := false, rechtstreekseAanraking := true } t = art2_lid1_gesloten t := by
+  rw [← art2_lid2_zelfdeTijden]
+  simp [art2_lid2_verboden, art1_goed, art1_particulier]
+
+/-- Lid 2 treft alleen goederen die een particulier koopt. Diensten, geldwissel en verkoop aan een
+ondernemer vallen er op elk tijdstip buiten. -/
+theorem art2_lid2_alleenGoederenAanParticulier (v : Verkoop) (t : Tijdstip)
+    (h : art2_lid2_verboden v t = true) :
+    v.roerendLichamelijk = true ∧ v.wettigBetaalmiddel = false ∧ v.koperInBeroepOfBedrijf = false := by
+  simp only [art2_lid2_verboden, art1_goed, art1_particulier, Bool.and_eq_true, Bool.not_eq_true'] at h
+  exact ⟨h.1.1.1.2.1, h.1.1.1.2.2, h.1.1.2⟩
 
 /-! ## Art. 3: vrijstelling en ontheffing door de gemeente -/
 

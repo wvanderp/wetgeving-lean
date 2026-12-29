@@ -322,7 +322,7 @@ WetOpenbareManifestaties 28 17 0
 WetPersonenvervoer2000 5 0 0
 WetPolitiegegevens 6 1 0
 WetRuimtelijkeOrdening 5 0 0
-WetTijdelijkHuisverbod 26 7 0
+WetTijdelijkHuisverbod 26 3 0
 WetVaststellingsprocedureStaatloosheid 6 4 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetVervolgfunctiesBewindspersonen 42 0 0
@@ -332,7 +332,7 @@ WetboekVanStrafrecht 1687 334 0
 WetboekVanStrafvordering 1618 786 1
 WijzigingHerindelingKlimaat2018 1 0 0
 WinkeltijdenNissewaard 31 10 0
-Winkeltijdenwet 21 6 0
+Winkeltijdenwet 21 1 0
 WojewodaSlaskiHvJ2026 4 2 0
 Zondagswet 46 16 0
 ZuidHollandseOmgevingsverordening 38 1 0
