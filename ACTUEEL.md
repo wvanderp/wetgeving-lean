@@ -6,7 +6,7 @@ Vergeleken met de officiële registers op 2026-12-29. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 262 |
+| actueel | 276 |
 | gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
@@ -38,6 +38,11 @@ Al bekendgemaakt, nog niet in werking.
 
 - AfwijkendeSluitingstijdenNissewaard: 2027-01-01; vervalt op 2027-01-02
 - CollectieveFestiviteitenNissewaard: 2027-01-01; vervalt op 2028-01-01
+- NadereRegelsJeugdhulpNissewaard: 2027-01-01
+- NadereRegelsWmoNissewaard: 2027-01-01
+- NaheffingskostenNissewaard2027: 2027-01-01
+- ParkeerverordeningNissewaard: 2027-01-01
+- VerordeningOpvangZHE: 2027-01-01
 - VeiligheidsrisicogebiedenNissewaard: 2027-07-17; vervalt op 2027-07-17
 - CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01
 
@@ -86,11 +91,6 @@ Of er bij een APV-artikel een uitvoeringsbesluit is, is voor het laatst onderzoc
 
 ## Nieuwe regelingen van Nissewaard: overige
 
-- [ ] 2027-01-01: [Verordening opvang en beschermde woonvormen Zuid-Hollandse Eilanden 2027](https://lokaleregelgeving.overheid.nl/CVDR772586)
-- [ ] 2027-01-01: [Nadere regels maatschappelijke ondersteuning Nissewaard 2027](https://lokaleregelgeving.overheid.nl/CVDR775490)
-- [ ] 2027-01-01: [Nadere regels jeugdhulp Nissewaard 2027](https://lokaleregelgeving.overheid.nl/CVDR775695)
-- [ ] 2027-01-01: [Besluit vaststelling kosten naheffingsaanslag Nissewaard 2027](https://lokaleregelgeving.overheid.nl/CVDR772620)
-- [ ] 2026-12-25: [Besluit subsidieplafonds 2027, Subsidieregeling Vrouwenopvang Nissewaard 2025](https://lokaleregelgeving.overheid.nl/CVDR775325)
 - [ ] 2026-12-19: [Verordening toeristenbelasting 2027](https://lokaleregelgeving.overheid.nl/CVDR773114)
 - [ ] 2026-12-19: [Verordening rioolheffing 2027](https://lokaleregelgeving.overheid.nl/CVDR773121)
 - [ ] 2026-12-19: [Verordening precariobelasting 2027](https://lokaleregelgeving.overheid.nl/CVDR773122)
