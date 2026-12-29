@@ -13,7 +13,7 @@ AfwijkendeSluitingstijdenNissewaard 8 0 0
 Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1213 395 7
+AlgemeneWetBestuursrecht 1213 394 3
 AlgemeneWetInzakeRijksbelastingen 13 2 0
 AlgemeneWetOpHetBinnentreden 13 2 0
 Arbeidsomstandighedenwet 191 0 0

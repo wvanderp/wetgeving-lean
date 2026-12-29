@@ -94,6 +94,9 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 
 ### Naast het Burgerlijk Wetboek
 
+- [Samenhang/Proceskosten.lean](Samenhang/Proceskosten.lean): wat een gewonnen bezwaar (art. 7:15) of administratief beroep (art. 7:28) in 2026 oplevert volgens het Besluit proceskosten bestuursrecht.
+- [Samenhang/Binnentreden.lean](Samenhang/Binnentreden.lean): de griffier heeft voor een woning een machtiging nodig, de rechter niet (art. 8:50 en 8:51 en de Algemene wet op het binnentreden).
+- [Samenhang/Vreemdelingenwet.lean](Samenhang/Vreemdelingenwet.lean): art. 1:6 onder b sluit de opsluiting zelf uit, niet het oordeel van de rechter over de maatregel.
 - [Samenhang/Verzuim.lean](Samenhang/Verzuim.lean): verzuim bij een bestuursrechtelijke geldschuld (art. 4:97) begint op dezelfde dag als in het BW (art. 6:83 onder a), maar kent geen beroep op overmacht.
 
 ### Naast het Wetboek van Burgerlijke Rechtsvordering

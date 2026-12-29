@@ -27,12 +27,14 @@ inductive Proceshandeling where
   | bezwaarschrift
   /-- A5 onder 2. -/
   | hoorzitting
+  /-- A5 onder 3: nadere hoorzitting (art. 7:9 en 7:23 Awb). -/
+  | nadereHoorzitting
   deriving DecidableEq, Repr
 
 /-- Bijlage, onderdeel A: de punten, in tienden. -/
 @[artikel "2" 1]
 def tiendePunten : Proceshandeling → Nat
-  | .nadereZitting => 5
+  | .nadereZitting | .nadereHoorzitting => 5
   | _ => 10
 
 /-- Bijlage, onderdeel C1: het gewicht van de zaak. -/
@@ -137,5 +139,11 @@ def art2_lid1_rechtsbijstand (waarde : Nat) (g : Gewicht) (l : List Proceshandel
 theorem beroepEnZitting_2026 :
     art2_lid1_rechtsbijstand waarde2026.beroep .gemiddeld [.beroepschrift, .zitting] = 186800 ∧
     art2_lid1_rechtsbijstand waarde2024.beroep .gemiddeld [.beroepschrift, .zitting] = 175000 := by decide
+
+/-- **Een tweede keer verschijnen is een half punt waard**, bij de rechter en in bezwaar; al het andere één punt. -/
+theorem tiendePunten_half (h : Proceshandeling) : tiendePunten h = 5 ↔ h = .nadereZitting ∨ h = .nadereHoorzitting := by cases h <;> decide
+
+/-- Het gewicht van de zaak maakt een factor acht uit: een zeer lichte zaak levert een kwart op, een zeer zware het dubbele. -/
+theorem gewicht_factoren : [Gewicht.zeerLicht, .licht, .gemiddeld, .zwaar, .zeerZwaar].map (art2_lid1_rechtsbijstand 1000 · [.beroepschrift]) = [25000, 50000, 100000, 150000, 200000] := by decide
 
 end Wetgeving.BesluitProceskostenBestuursrecht
