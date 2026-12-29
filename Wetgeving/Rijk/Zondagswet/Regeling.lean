@@ -2,6 +2,8 @@ import Basis.Regeling
 import Wetgeving.Rijk.Zondagswet.H01.Kalender
 import Wetgeving.Rijk.Zondagswet.H01.Slotbepalingen
 import Wetgeving.Rijk.Zondagswet.H01.Verboden
+import Wetgeving.Rijk.Zondagswet.Samenhang.Gemeentewet
+import Wetgeving.Rijk.Zondagswet.Samenhang.WetOpenbareManifestaties
 
 /-! # Zondagswet -/
 

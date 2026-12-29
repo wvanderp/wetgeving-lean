@@ -59,7 +59,7 @@ FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 858 93 2
+Gemeentewet 858 92 2
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
 Grondwet 394 90 20
@@ -334,5 +334,5 @@ WijzigingHerindelingKlimaat2018 1 0 0
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 1 0
 WojewodaSlaskiHvJ2026 4 2 0
-Zondagswet 46 16 0
+Zondagswet 47 2 0
 ZuidHollandseOmgevingsverordening 38 1 0

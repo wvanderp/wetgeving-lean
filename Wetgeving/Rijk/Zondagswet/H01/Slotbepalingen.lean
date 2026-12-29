@@ -48,6 +48,16 @@ def art7_lid2_toegestaan (b : Besluitnemer) (overExploitatie beletselOpZondag
     openbareVermakelijkheid : Bool) : Bool :=
   !(art7_lid3_orgaanVanGemeente b overExploitatie && beletselOpZondag && !openbareVermakelijkheid)
 
+/-- Art. 7 leden 2 en 3: een sportclub mag haar eigen veld op zondag sluiten, maar niet als de gemeente eigenaar is of na 8 mei 1974
+heeft meebetaald. Een besluit dat niet over de exploitatie gaat, blijft vrij, en openbare vermakelijkheden vallen erbuiten. -/
+theorem art7_lid2_gemeentelijkeSteun (eigenaar bijdrage : Bool) :
+    (art7_lid2_toegestaan (.exploitant eigenaar bijdrage) true true false = true ↔ eigenaar = false ∧ bijdrage = false) ∧
+      art7_lid2_toegestaan (.exploitant eigenaar bijdrage) false true false = true ∧
+      art7_lid2_toegestaan (.exploitant eigenaar bijdrage) true true true = true ∧
+      art7_lid2_toegestaan .gemeenschappelijkeRegeling false true false = false := by
+  revert eigenaar bijdrage
+  decide
+
 /-- Een sportvereniging zonder gemeentelijke steun valt niet onder art. 7 lid 2. -/
 example : art7_lid2_toegestaan (.exploitant false false) true true false = true := rfl
 

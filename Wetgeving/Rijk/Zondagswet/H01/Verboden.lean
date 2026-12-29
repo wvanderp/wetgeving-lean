@@ -351,14 +351,27 @@ beperkingen over tijd, plaats en duur toe aan die van Wom art. 5 lid 1. -/
 @[artikel "5" 3]
 def art5_lid3_bevoegd : Gemeentewet.Orgaan := .burgemeester
 
-/-- Art. 3 lid 2 en art. 5 lid 2 verschillen: de uitingen van een betoging op zondagochtend vallen
-buiten art. 3, maar de betoging zelf is op een openbare plaats verboden. -/
+/-- De uitzondering van art. 3 lid 2 geldt alleen voor een "geoorloofde" manifestatie. Een manifestatie die art. 5 verbiedt, is dat
+niet; haar uitingen vallen dan gewoon onder art. 3 lid 1. Levert het veld `Art3_Feiten.uitingBij`. Of de manifestatie om een
+andere reden ongeoorloofd is, zoals een verbod van de burgemeester, is hier niet meegenomen. -/
+@[artikel "3" 2]
+def art3_lid2_geoorloofd (f : Art5_Feiten) : Option WetOpenbareManifestaties.Manifestatie :=
+  match f.soort with
+  | .manifestatie m => if art5_overtreding f then none else some m
+  | _ => none
+
+/-- Art. 3 lid 2 en art. 5 lid 2 noemen niet dezelfde manifestaties. Een betoging op een openbare plaats op zondag om 10.00 uur is
+verboden, en haar geluid daarom ook. Een kerkdienst in de open lucht mag dan wel, met haar geluid. Vanaf 13.00 uur mag ook
+de betoging. -/
 theorem art5_betogingVerboden :
-    let t : Tijdstip := { zondag := true, minuut := 10 * 60 }
-    art5_overtreding { tijdstip := t, openbarePlaats := true, soort := .manifestatie .betoging } =
-      true ∧
-    art3_overtreding { tijdstip := t, hoorbaarTotMeter := 500, uitingBij := some .betoging } =
-      false := by
+    let f (uur : Nat) (m : WetOpenbareManifestaties.Manifestatie) : Art5_Feiten :=
+      { tijdstip := { zondag := true, minuut := uur * 60 }, openbarePlaats := true, soort := .manifestatie m }
+    let geluid (f : Art5_Feiten) : Art3_Feiten :=
+      { tijdstip := f.tijdstip, hoorbaarTotMeter := 500, uitingBij := art3_lid2_geoorloofd f }
+    (art5_overtreding (f 10 .betoging) = true ∧ art3_overtreding (geluid (f 10 .betoging)) = true) ∧
+      (art5_overtreding (f 10 .godsdienstigeOfLevensbeschouwelijkeSamenkomst) = false ∧
+        art3_overtreding (geluid (f 10 .godsdienstigeOfLevensbeschouwelijkeSamenkomst)) = false) ∧
+      (art5_overtreding (f 13 .betoging) = false ∧ art3_overtreding (geluid (f 13 .betoging)) = false) := by
   decide
 
 /-- Art. 5 lid 1 beperkt het betogingsrecht van art. 9 Grondwet bij de wet, maar om de
@@ -376,6 +389,44 @@ of bedrijf te verstoren. -/
 def art6_verboden (t : Tijdstip) (arbeidInBeroepOfBedrijf verstoortOpenbareRust
     genoegzameReden : Bool) : Bool :=
   art1_lid1_zondag t && arbeidInBeroepOfBedrijf && verstoortOpenbareRust && !genoegzameReden
+
+/-! ## Hoe de verboden zich verhouden -/
+
+/-- Art. 1 lid 2 en art. 7 lid 4: op Goede Vrijdag, tweede Paas-, Pinkster- en Kerstdag, Nieuwjaarsdag en een dag die de raad noemt,
+geldt alleen art. 2, met de maatregelen van lid 2. Hard geluid elders (art. 3) en arbeid (art. 6) zijn dan niet verboden. -/
+theorem art2_alleenArt2OpOverigeDagen (t : Tijdstip) (hz : art1_lid1_zondag t = false)
+    (hd : t.feestdagen ≠ [] ∨ t.aangewezenArt7Lid4 = true) (meter : Nat) :
+    art2_lid1_verboden { tijdstip := t, nabijKerk := true, geruchtVerwekt := true, godsdienstoefeningGehinderd := true } =
+        true ∧
+      art2_lid2_grondVoorMaatregel t true true = true ∧
+      art3_lid1_verboden { tijdstip := t, hoorbaarTotMeter := meter } = false ∧
+      art6_verboden t true true false = false := by
+  have h2 : art1_lid2_zondagVoorArt2 t = true := by
+    rcases hd with hd | hd
+    · cases hf : t.feestdagen <;> simp_all [art1_lid2_zondagVoorArt2]
+    · simp [art1_lid2_zondagVoorArt2, hd]
+  simp [art2_lid1_verboden, art2_lid2_grondVoorMaatregel, art3_lid1_verboden, art6_verboden, h2, hz]
+
+/-- Art. 2 lid 1 vult art. 3 lid 1 aan: bij een kerk is ook geluid verboden dat maar 200 meter draagt, en ook na 13 uur, als het de
+dienst hindert. Is het strikt noodzakelijk, dan mag het volgens beide artikelen. -/
+theorem art2_strengerDanArt3 (minuut : Nat) :
+    let t : Tijdstip := { zondag := true, minuut := minuut }
+    let bijKerk : Art2_Feiten :=
+      { tijdstip := t, nabijKerk := true, geruchtVerwekt := true, godsdienstoefeningGehinderd := true }
+    art3_lid1_verboden { tijdstip := t, hoorbaarTotMeter := 200 } = false ∧
+      art3_lid1_verboden { tijdstip := t, hoorbaarTotMeter := 201 } = true ∧
+      art2_lid1_verboden bijKerk = true ∧
+      art2_lid1_verboden { bijKerk with striktNoodzakelijk := true } = false ∧
+      art2_lid1_verboden { bijKerk with godsdienstoefeningGehinderd := false } = false := by
+  simp [art3_lid1_verboden, art2_lid1_verboden, art1_lid1_zondag, art1_lid2_zondagVoorArt2]
+
+/-- Art. 6: op zondag en op Hemelvaartsdag is werk dat de rust verstoort verboden, de hele dag, tenzij er een genoegzame reden is.
+Werk dat de rust niet verstoort, mag. -/
+theorem art6_hemelvaartsdag (minuut : Nat) :
+    let t : Tijdstip := { zondag := false, feestdagen := [.hemelvaartsdag], minuut := minuut }
+    art6_verboden t true true false = true ∧ art6_verboden t true true true = false ∧
+      art6_verboden t true false false = false := by
+  simp [art6_verboden, art1_lid1_zondag, Feestdag.voorDeHeleWet]
 
 /-! ## Samenhang met de Winkeltijdenwet -/
 
