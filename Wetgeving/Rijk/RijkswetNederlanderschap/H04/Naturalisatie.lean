@@ -221,4 +221,50 @@ example : let v := Datum.nr ⟨2024, 2, 9⟩
 @[artikel "12" 2]
 def art12_lid2_naamswijziging (belangInburgering toestemming : Bool) : Bool := belangInburgering && toestemming
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- Wie vijf jaar hier woont, is ingeburgerd en bereid tot verbondenheid. -/
+def voorbeeldverzoeker : Verzoeker :=
+  { geboren := ⟨1990, 1, 1⟩, verzoek := Datum.nr ⟨2026, 9, 8⟩, verblijfSinds := some (Datum.nr ⟨2021, 9, 8⟩), ingeburgerd := true, bereidTotVerbondenheid := true }
+
+/-- **Aan alle eisen tegelijk moet zijn voldaan.** Vijf jaar op de dag af is genoeg, een dag korter niet. Gevaar, een andere nationaliteit die iemand niet opgeeft en een eerdere intrekking wegens een
+misdrijf houden het verzoek elk alleen al tegen. -/
+theorem art7_9_elkeEis : art7_9_verlening voorbeeldverzoeker {} = true ∧
+    [{ voorbeeldverzoeker with verblijfSinds := some (Datum.nr ⟨2021, 9, 9⟩) }, { voorbeeldverzoeker with ingeburgerd := false }, { voorbeeldverzoeker with bereidTotVerbondenheid := false },
+      { voorbeeldverzoeker with bedenkingenVerblijf := true }, { voorbeeldverzoeker with geboren := ⟨2010, 1, 1⟩ }, { voorbeeldverzoeker with afstand := { andereNationaliteit := true } },
+      { voorbeeldverzoeker with verloren := some .art14_lid2 }].any (art7_9_verlening · {}) = false ∧ art7_9_verlening voorbeeldverzoeker { gevaar := true } = false := by decide +kernel
+
+/-- **Wie als kind het Nederlanderschap verloor, wordt alleen na een zware veroordeling geweigerd.** Een vermoeden van gevaar is dan niet genoeg. -/
+theorem art9_lid2_alsKindVerloren (z : Bool) : art7_9_verlening { voorbeeldverzoeker with verloren := some .art16_lid1_d } { gevaar := true, zwareVeroordelingInTienJaar := z } = !z := by
+  cases z <;> decide +kernel
+
+/-- Beslissen kan een jaar duren, met twee aanhoudingen twee jaar, en een derde aanhouding helpt niet. -/
+theorem art9_lid4_hoogstensTweeJaar : [0, 1, 2, 3].map (art9_lid4_uiterlijk (Datum.nr ⟨2026, 3, 1⟩)) =
+    [Datum.nr ⟨2027, 3, 1⟩, Datum.nr ⟨2027, 9, 1⟩, Datum.nr ⟨2028, 3, 1⟩, Datum.nr ⟨2028, 3, 1⟩] := by decide +kernel
+
+/-- **Een kind vergeten kost drie jaar.** Een kind van tien dat hier twee jaar woont, deelt meteen als de ouder het meevraagt. Vraagt het later zelf, dan moet het drie jaar verblijf hebben, tenzij het pas na het
+verzoek van de ouder is geboren. -/
+theorem art11_kindVergeten : let v := Datum.nr ⟨2026, 9, 8⟩
+    let k : Kind := { geboren := ⟨2016, 1, 1⟩, verblijfSinds := some (Datum.nr ⟨2024, 9, 1⟩), verblijfOnbepaaldSinds := some (Datum.nr ⟨2026, 1, 1⟩) }
+    art11_medeverlening k v false = true ∧ art11_lid4_verlening k v (Datum.nr ⟨2025, 1, 1⟩) = false ∧
+      art11_lid4_verlening { k with verblijfSinds := some (Datum.nr ⟨2023, 9, 8⟩) } v (Datum.nr ⟨2025, 1, 1⟩) = true ∧
+      art11_lid4_verlening { k with geboren := ⟨2025, 6, 1⟩ } v (Datum.nr ⟨2025, 1, 1⟩) = true := by decide +kernel
+
+/-- **Achttien geworden tijdens de procedure van de ouder is geen ramp**, als het verblijf maar voor de achttiende verjaardag begon. Wie bij het verzoek van de ouder al achttien was, valt erbuiten. -/
+theorem art11_lid5_nietGedeeld : let v := Datum.nr ⟨2026, 9, 8⟩
+    let k : Kind := { geboren := ⟨2007, 6, 1⟩, verblijfSinds := some (Datum.nr ⟨2023, 1, 1⟩), verblijfOnbepaaldSinds := some (Datum.nr ⟨2026, 1, 1⟩), bereidTotVerbondenheid := true }
+    art11_lid5_verlening k v (Datum.nr ⟨2024, 1, 1⟩) = true ∧ art11_lid5_verlening k v (Datum.nr ⟨2025, 6, 1⟩) = false ∧
+      art11_lid5_verlening { k with geboren := ⟨2004, 12, 1⟩ } v (Datum.nr ⟨2022, 1, 1⟩) = false ∧ art11_lid5_verlening { k with bereidTotVerbondenheid := false } v (Datum.nr ⟨2024, 1, 1⟩) = false := by decide +kernel
+
+/-- **Een gezin in het buitenland kan samen Nederlander worden.** Woont de ouder daar en geldt voor hem geen verblijfstermijn, dan hoeft het kind hier ook niet te wonen, mits het bij het gezin hoort en niet in
+zijn eigen land woont. -/
+theorem art11_lid6_gezinBuitenland (b a g : Bool) : let k : Kind := { geboren := ⟨2016, 1, 1⟩, inGezinNietInEigenLand := g }
+    art11_medeverlening k (Datum.nr ⟨2026, 9, 8⟩) (art11_lid6_vrijgesteld k b a) = (b && a && g) := by cases b <;> cases a <;> cases g <;> decide +kernel
+
+/-- Een zwakke adoptie maakt de adoptiefouder hier geen ouder, en een nieuwe naam kan niet tegen iemands zin. -/
+theorem art11_lid8_art12_elkeEis (a b : Bool) : (art11_lid8_adoptiefouder a b = true ↔ a = true ∧ b = true) ∧ (art12_lid2_naamswijziging a b = true ↔ a = true ∧ b = true) := by
+  cases a <;> cases b <;> decide
+
 end Wetgeving.RijkswetNederlanderschap

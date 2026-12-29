@@ -85,4 +85,25 @@ volgens art. 14 lid 4. -/
 def art22d_verwerkingToegestaan (voorBeslissing : Verliesgrond) (noodzakelijk : Bool) : Bool :=
   voorBeslissing == .art14_lid4 && noodzakelijk
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Wie niets doet, krijgt toch een rechter.** Bij een intrekking wegens de nationale veiligheid geldt de kennisgeving van de minister als beroep. Zonder kennisgeving en zonder eigen beroep is er geen zaak. -/
+theorem art22a_altijdBeroep (z k : Bool) : art22a_lid3_beroep z k = false ↔ z = false ∧ k = false := by cases z <;> cases k <;> decide
+
+/-- De rechter toetst twee dingen: is het besluit in strijd met de wet, en is het na afweging van belangen gerechtvaardigd. Eén gebrek is genoeg. -/
+theorem art22a_lid5_eenGebrek (a b : Bool) : art22a_lid5_gegrond a b = false ↔ a = false ∧ b = false := by cases a <;> cases b <;> decide
+
+/-- **Familie kiest pas een raadsman als niemand anders het kan.** De belanghebbende zelf kan het altijd. -/
+theorem art22b_familieLaatst (w v : Bool) : (.echtgenootOfVerwant ∈ art22b_kiezers w v ↔ w = false ∧ v = false) ∧ .belanghebbende ∈ art22b_kiezers w v ∧
+    (.vertegenwoordigerOfGemachtigde ∈ art22b_kiezers w v ↔ v = true) := by cases w <;> cases v <;> decide
+
+/-- De last voor een raadsman komt van de rechter die de zaak heeft: eerst die van het beroep, daarna die van het hoger beroep. -/
+theorem art22c_zelfdeRechter : art22c_lid1_last .europeesNederland false = .rechtbankDenHaag ∧ art22c_lid1_last .europeesNederland true = .afdelingBestuursrechtspraak ∧
+    art22c_lid1_last .curacao false = .gerechtEersteAanleg ∧ art22c_lid1_last .curacao true = .gemeenschappelijkHof := by decide
+
+/-- **Iemands geloof of politieke mening mag de minister alleen voor art. 14 lid 4 gebruiken**, en niet voor de andere vijf soorten intrekking. -/
+theorem art22d_alleenVeiligheid (n : Bool) : intrekkingsgronden.filter (art22d_verwerkingToegestaan · n) = if n then [.art14_lid4] else [] := by cases n <;> decide
+
 end Wetgeving.RijkswetNederlanderschap

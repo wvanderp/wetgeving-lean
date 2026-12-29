@@ -277,4 +277,13 @@ theorem art6_lid8_nietVermeld (k : Medeoptant) (grond : Optiegrond) (d : Dag) (h
 def art26_lid3_deelt (k : Medeoptant) (verklaring : Dag) : Bool :=
   art6_lid8_deelt { k with verblijfSindsVerklaring := true } .f verklaring
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Het kind van een oud-Nederlander hoeft niet hier te wonen**, het kind van wie gewoon onder f opteert wel. Vermeld worden moet het in beide gevallen, en vanaf zestien stemt het zelf in. -/
+theorem art26_lid3_zonderVerblijf (v i : Bool) : let d := Datum.nr ⟨2026, 9, 8⟩
+    let k : Medeoptant := { geboren := ⟨2016, 1, 1⟩, vermeld := v, verblijfSindsVerklaring := false }
+    art26_lid3_deelt k d = v ∧ art6_lid8_deelt k .f d = false ∧ art26_lid3_deelt { k with geboren := ⟨2010, 1, 1⟩, stemtInEnVerklaart := i } d = (v && i) := by cases v <;> cases i <;> decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap

@@ -245,4 +245,17 @@ def Afstandseis.vrijgesteld (a : Afstandseis) : Bool :=
 def Afstandseis.weigering (a : Afstandseis) : Bool :=
   a.andereNationaliteit && !a.doetHetMogelijke && !a.redelijkerwijsNietTeVerlangen && !a.vrijgesteld
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Vanaf twaalf mag een kind meepraten, vanaf zestien telt zijn bezwaar.** Op de verjaardag zelf begint het, en alleen als het kind erom vraagt. -/
+theorem art2_lid4_leeftijden : [(⟨2026, 5, 31⟩ : Datum), ⟨2026, 6, 1⟩].map (fun d => art2_lid4_zienswijze ⟨2014, 6, 1⟩ d.nr true) = [false, true] ∧ art2_lid4_zienswijze ⟨2014, 6, 1⟩ (Datum.nr ⟨2026, 6, 1⟩) false = false ∧
+    [(⟨2026, 5, 31⟩ : Datum), ⟨2026, 6, 1⟩].map (fun d => art2_lid4_deeltNiet ⟨2010, 6, 1⟩ d.nr true false) = [false, true] := by decide +kernel
+
+/-- **Beloven kan een zestienjarige zelf, vragen nog niet.** De verklaring van verbondenheid legt hij zelfstandig af; een verzoek of optieverklaring doet zijn vertegenwoordiger, tenzij hij getrouwd is. -/
+theorem art2_zestien : let d := Datum.nr ⟨2026, 6, 1⟩
+    art2_zelfstandig ⟨2010, 6, 1⟩ none d true = true ∧ art2_zelfstandig ⟨2010, 6, 2⟩ none d true = false ∧ art2_zelfstandig ⟨2010, 6, 1⟩ none d false = false ∧
+      art2_zelfstandig ⟨2010, 6, 1⟩ (some { sinds := Datum.nr ⟨2026, 1, 1⟩ }) d false = true ∧ art2_zelfstandig ⟨2008, 6, 1⟩ none d false = true := by decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap

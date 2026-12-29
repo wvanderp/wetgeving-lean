@@ -243,4 +243,12 @@ theorem art4_art5_overledenOuder :
 @[artikel "5c"]
 def art5c_deelt (ouderVerkrijgtDoorAdoptie : Bool) : Bool := ouderVerkrijgtDoorAdoptie
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Wie voor zijn zevende wordt erkend, heeft zelf nog geen kinderen**; daarom noemt lid 5 alleen lid 1, 3 en 4. Bij adoptie deelt een kind altijd. -/
+theorem art4_lid5_leden (n : Nat) : (art4_lid5_kinderenDelen n = true ↔ n = 1 ∨ n = 3 ∨ n = 4) ∧ art5c_deelt true = true ∧ art5c_deelt false = false := by
+  simp [art4_lid5_kinderenDelen, art5c_deelt, or_assoc]
+
 end Wetgeving.RijkswetNederlanderschap

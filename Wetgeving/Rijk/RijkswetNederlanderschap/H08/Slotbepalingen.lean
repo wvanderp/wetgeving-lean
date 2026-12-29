@@ -50,4 +50,25 @@ def art28_lid3_deelt (k : Medeoptant) (verklaring : Dag) : Bool :=
 @[artikel "29"]
 def art29_telt (p : Plaats) (voormaligeAntillen : Bool) : Bool := p.koninkrijk || voormaligeAntillen
 
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Een jaar na de scheiding, en dan met terugwerkende kracht.** Zij trouwde in 1980 en scheidde op 1 maart 2025. Op 1 maart 2026 kan zij het nog verklaren, een dag later niet, tenzij zij pas later van de ontbinding
+hoorde. Een huwelijk van na 1 januari 1985 telt niet. -/
+theorem art28_eenJaar : let v : GehuwdeVrouw := { huwelijk := Datum.nr ⟨1980, 5, 1⟩, ontbonden := Datum.nr ⟨2025, 3, 1⟩, kennis := Datum.nr ⟨2025, 3, 1⟩, verklaring := Datum.nr ⟨2026, 3, 1⟩ }
+    art28_lid1_nederlanderVanaf v true = some (Datum.nr ⟨2025, 3, 1⟩) ∧ art28_lid1_nederlanderVanaf { v with verklaring := Datum.nr ⟨2026, 3, 2⟩ } true = none ∧
+      art28_lid1_nederlanderVanaf { v with verklaring := Datum.nr ⟨2026, 3, 2⟩, kennis := Datum.nr ⟨2025, 4, 1⟩ } true = some (Datum.nr ⟨2025, 3, 1⟩) ∧
+      art28_lid1_nederlanderVanaf { v with huwelijk := Datum.nr ⟨1985, 1, 1⟩ } true = none ∧ art28_lid1_nederlanderVanaf v false = none := by decide +kernel
+
+/-- Haar kind deelt onder dezelfde voorwaarden als dat van een oud-Nederlander: het hoeft hier niet te wonen (art. 26 lid 3). -/
+theorem art28_lid3_alsArt26 (k : Medeoptant) (d : Dag) : art28_lid3_deelt k d = art26_lid3_deelt k d ∧ art28_lid3_deelt k d = art28_lid3_deelt { k with verblijfSindsVerklaring := false } d := ⟨rfl, rfl⟩
+
+/-- **Jaren op Curaçao van voor 2010 tellen mee**, ook al bestaat het land waar zij zijn doorgebracht niet meer. Jaren elders niet. -/
+theorem art29_voormaligeAntillen (p : Plaats) : art29_telt p true = true ∧ art29_telt p false = p.koninkrijk ∧ art29_telt .elders false = false := by cases p <;> decide
+
+/-- Wie op 1 januari 1985 Nederlander was, bleef dat. Wie het de dag ervoor verloor, niet. -/
+theorem art25_opDeDag : let b : Bezit := [{ vanaf := Datum.nr ⟨1950, 1, 1⟩ }]
+    art25_nederlander b = true ∧ art25_nederlander (b.verlies (Datum.nr ⟨1984, 12, 31⟩)) = false ∧ art25_nederlander (b.verlies (Datum.nr ⟨1985, 1, 2⟩)) = true := by decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap

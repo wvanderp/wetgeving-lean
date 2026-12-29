@@ -365,4 +365,33 @@ als hij en de ouder die geen vertegenwoordiger is allebei bedenkingen hebben. -/
 def art16_lid1_b_afstandWerkt (geboren : Datum) (op : Dag) (gehoord bedenkingKind bedenkingOuder : Bool) : Bool :=
   (!oud geboren 12 op || gehoord) && !(bedenkingKind && bedenkingOuder)
 
+/-- Art. 16 lid 1, laatste zin: vanaf zestien jaar legt de minderjarige de verklaring van afstand zelf af, en kan niemand hem daarbij vertegenwoordigen. Dit wijkt af van art. 2 lid 3. -/
+@[artikel "16" 1]
+def art16_lid1_b_doorKindZelf (geboren : Datum) (verbintenis : Option Verbintenis) (op : Dag) : Bool := art2_zelfstandig geboren verbintenis op false || oud geboren 16 op
+
+/-- **Afstand doen kan een zestienjarige alleen zelf, Nederlander worden niet.** Voor een gewoon verzoek heeft hij nog een vertegenwoordiger nodig; voor afstand mag die het juist niet voor hem doen. -/
+theorem art16_zestienZelf : let d := Datum.nr ⟨2026, 6, 1⟩
+    art16_lid1_b_doorKindZelf ⟨2010, 6, 1⟩ none d = true ∧ art2_zelfstandig ⟨2010, 6, 1⟩ none d false = false ∧ art16_lid1_b_doorKindZelf ⟨2010, 6, 2⟩ none d = false := by decide +kernel
+
+/-! ## Elke eis telt
+
+Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -/
+
+/-- **Vijf jaar is het minste, en dan nog alleen als uitzondering.** Wie het Nederlanderschap door een misdrijf of een terreurorganisatie verloor, is van elke verkrijging uitgesloten. Afwijken kan na vijf jaar, in een
+bijzonder geval, en na advies van de Raad van State van het Koninkrijk. -/
+theorem art14_lid5_vijfJaar (b r : Bool) : [Verliesgrond.art14_lid2, .art14_lid3, .art14_lid4].all (art14_lid5_uitgesloten <| some ·) = true ∧ art14_lid5_uitgesloten (some .art14_lid1) = false ∧
+    art14_lid5_herkrijging (Datum.nr ⟨2021, 9, 8⟩) (Datum.nr ⟨2026, 9, 8⟩) b r = (b && r) ∧ art14_lid5_herkrijging (Datum.nr ⟨2021, 9, 9⟩) (Datum.nr ⟨2026, 9, 8⟩) b r = false := by
+  cases b <;> cases r <;> decide +kernel
+
+/-- **Eén Nederlandse ouder is genoeg om het te blijven**, ook als die ouder al is overleden. Vervalt de band met de enige Nederlandse ouder, dan is het kind het kwijt, tenzij het de derde generatie hier is. -/
+theorem art14_lid6_andereOuder (g : Bool) : let d := Datum.nr ⟨2026, 9, 8⟩
+    let nl : Bezit := [{ vanaf := Datum.nr ⟨1990, 1, 1⟩ }]
+    art14_lid6_verlies true true d none g = !g ∧ art14_lid6_verlies true true d (some {}) g = !g ∧ art14_lid6_verlies true true d (some { bezit := nl }) g = false ∧
+      art14_lid6_verlies true true d (some { bezit := nl, overleden := some (Datum.nr ⟨2020, 1, 1⟩) }) g = false ∧ art14_lid6_verlies false true d none g = false ∧
+      art14_lid6_verlies true false d none g = false := by cases g <;> decide +kernel
+
+/-- **Een kind van twaalf moet zijn gehoord voordat afstand werkt.** Bezwaar van het kind alleen houdt niets tegen, en van de andere ouder alleen ook niet; samen wel. -/
+theorem art16_afstand_gehoord (h k o : Bool) : let d := Datum.nr ⟨2026, 6, 1⟩
+    art16_lid1_b_afstandWerkt ⟨2014, 6, 1⟩ d h k o = (h && !(k && o)) ∧ art16_lid1_b_afstandWerkt ⟨2014, 6, 2⟩ d h k o = !(k && o) := by cases h <;> cases k <;> cases o <;> decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap
