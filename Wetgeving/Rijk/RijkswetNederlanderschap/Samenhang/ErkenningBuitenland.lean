@@ -21,6 +21,10 @@ theorem partnerschap_meerderjarig (p : BuitenlandsPartnerschap) (g : Datum) (sin
     art1_lid1_b_meerderjarig g (Verbintenis.vanBuiten p sinds) op = p.erkend ∧ (p.erkend = true → (Verbintenis.vanBuiten p sinds).any (art1_lid2_huwelijk ·) = true) := by
   cases h : p.erkend <;> simp [Verbintenis.vanBuiten, art1_lid1_b_meerderjarig, art1_lid2_huwelijk, h, hg, hs]
 
+/-- **Ook een erkend buitenlands partnerschap is bij art. 15A onder a geen huwelijk.** Het helpt daar dus niet om het Nederlanderschap te houden. -/
+theorem partnerschap_nietVoorArt15A (p : BuitenlandsPartnerschap) (sinds : Dag) : (Verbintenis.vanBuiten p sinds).any (art1_lid2_huwelijk · true) = false := by
+  cases h : p.erkend <;> simp [Verbintenis.vanBuiten, art1_lid2_huwelijk, h]
+
 /-- Art. 5b: de adoptie zoals deze wet haar ziet, met de toets van art. 10:108 of 10:109 BW. Een omzetting telt alleen als art. 10:111 BW haar toelaat. -/
 @[artikel "5b" 1, artikel "5b" 2]
 def BuitenlandseAdoptie.volgensBW (a : Adoptiebeslissing) (eersteAanleg : Dag) (gewijsde : Option Dag) (verbreekt woontHier permanentToegelaten toestemming : Bool)

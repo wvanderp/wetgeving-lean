@@ -258,4 +258,18 @@ theorem art2_zestien : let d := Datum.nr ⟨2026, 6, 1⟩
     art2_zelfstandig ⟨2010, 6, 1⟩ none d true = true ∧ art2_zelfstandig ⟨2010, 6, 2⟩ none d true = false ∧ art2_zelfstandig ⟨2010, 6, 1⟩ none d false = false ∧
       art2_zelfstandig ⟨2010, 6, 1⟩ (some { sinds := Datum.nr ⟨2026, 1, 1⟩ }) d false = true ∧ art2_zelfstandig ⟨2008, 6, 1⟩ none d false = true := by decide +kernel
 
+/-- Getrouwd zijn maakt meerderjarig vanaf de dag van het huwelijk, en een partnerschap ook, behalve voor art. 15A onder a. -/
+theorem art1_lid1_b_partnerschap (p : Bool) : let g : Datum := ⟨2009, 6, 1⟩
+    let v : Verbintenis := { sinds := Datum.nr ⟨2026, 6, 1⟩, partnerschap := p }
+    art1_lid1_b_meerderjarig g (some v) (Datum.nr ⟨2026, 6, 1⟩) = true ∧ art1_lid1_b_meerderjarig g (some v) (Datum.nr ⟨2026, 5, 31⟩) = false ∧
+      art1_lid1_b_meerderjarig g (some v) (Datum.nr ⟨2026, 6, 1⟩) true = !p := by cases p <;> decide +kernel
+
+/-- **Elk van de drie intrekkingen wegens veiligheid sluit de weg terug af**, en geen enkel ander verlies. -/
+theorem art14_lid5_alleenVeiligheid (g : Verliesgrond) : art14_lid5_uitgesloten (some g) = true ↔ g = .art14_lid2 ∨ g = .art14_lid3 ∨ g = .art14_lid4 := by cases g <;> decide
+
+/-- **Afstand doen hoeft niet als er één goede reden is.** Wie geen andere nationaliteit heeft, zijn best doet, het redelijkerwijs niet kan, of tot een van de vier groepen van art. 6a lid 2 en 9 lid 3 hoort,
+wordt hierop niet geweigerd. -/
+theorem afstand_eenReden (a d r p g h v : Bool) : (Afstandseis.mk a d r p g h v).weigering = true ↔ a = true ∧ d = false ∧ r = false ∧ p = false ∧ g = false ∧ h = false ∧ v = false := by
+  cases a <;> cases d <;> cases r <;> cases p <;> cases g <;> cases h <;> cases v <;> decide
+
 end Wetgeving.RijkswetNederlanderschap

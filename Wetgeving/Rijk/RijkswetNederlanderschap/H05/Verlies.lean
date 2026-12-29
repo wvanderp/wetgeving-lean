@@ -394,4 +394,19 @@ theorem art14_lid6_andereOuder (g : Bool) : let d := Datum.nr ⟨2026, 9, 8⟩
 theorem art16_afstand_gehoord (h k o : Bool) : let d := Datum.nr ⟨2026, 6, 1⟩
     art16_lid1_b_afstandWerkt ⟨2014, 6, 1⟩ d h k o = (h && !(k && o)) ∧ art16_lid1_b_afstandWerkt ⟨2014, 6, 2⟩ d h k o = !(k && o) := by cases h <;> cases k <;> cases o <;> decide +kernel
 
+/-- **Wat een kind tegen verlies beschermt.** Een Nederlandse ouder altijd; de derde generatie en een eigen band met het andere land niet bij afstand; en een ouder die Nederlander was toen het kind zelf een nationaliteit verkreeg,
+alleen in dat geval (e). -/
+theorem art16_lid2_perGrond (g : Art16Grond) : (art16_lid2_geenVerlies g { ouderNederlanderBijVerkrijging := true } = true ↔ g = .e) ∧ (art16_lid2_geenVerlies g { derdeGeneratie := true } = false ↔ g = .b) ∧
+    (art16_lid2_geenVerlies g { daarGeborenEnWoonachtig := true } = false ↔ g = .b) ∧ (art16_lid2_geenVerlies g { vijfJaarDaar := true } = false ↔ g = .b) ∧ art16_lid2_geenVerlies g {} = false ∧
+    art16_lid2_geenVerlies g { ouderNadienOverleden := true } = true ∧ art16_lid2_geenVerlies g { ouderAlsNederlanderOverleden := true } = true := by cases g <;> decide
+
+/-- Vreemde krijgsdienst telt vanaf de zestiende verjaardag, en alleen als zij vrijwillig is. -/
+theorem art14_lid3_elkeEis (v : Bool) : art14_lid3_intrekking ⟨2010, 6, 1⟩ (Datum.nr ⟨2026, 6, 1⟩) v = v ∧ art14_lid3_intrekking ⟨2010, 6, 2⟩ (Datum.nr ⟨2026, 6, 1⟩) v = false := by cases v <;> decide +kernel
+
+/-- **Wie nog een andere nationaliteit heeft, wordt door lid 8 niet beschermd**; wie staatloos zou worden wel, behalve na bedrog. -/
+theorem art14_lid8_perGrond (g : Verliesgrond) : art14_lid8_verliesMogelijk g false = true ∧ (art14_lid8_verliesMogelijk g true = true ↔ g = .art14_lid1) := by cases g <;> decide
+
+/-- Zonder andere keuze telt een oude identiteitskaart mee: de ruime lezing is het uitgangspunt van dit model. -/
+theorem art15_lid4_uitgangspunt : VerstrektDocument.identiteitskaart.gebeurtenis (Datum.nr ⟨2020, 3, 1⟩) = [.document (Datum.nr ⟨2020, 3, 1⟩)] := by decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap

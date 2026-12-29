@@ -267,4 +267,7 @@ theorem art11_lid6_gezinBuitenland (b a g : Bool) : let k : Kind := { geboren :=
 theorem art11_lid8_art12_elkeEis (a b : Bool) : (art11_lid8_adoptiefouder a b = true ↔ a = true ∧ b = true) ∧ (art12_lid2_naamswijziging a b = true ↔ a = true ∧ b = true) := by
   cases a <;> cases b <;> decide
 
+/-- **De Koning kan van vijf eisen afwijken, van vier niet.** Gevaar, bedenkingen tegen het verblijf, de verbondenheid en de afstand staan vast, hoe bijzonder het geval ook is. -/
+theorem art10_vasteEisen (e : Verleningseis) : art10_afwijkingMogelijk e = false ↔ e = .geenBedenkingen ∨ e = .verbondenheid ∨ e = .geenGevaar ∨ e = .afstand := by cases e <;> decide
+
 end Wetgeving.RijkswetNederlanderschap

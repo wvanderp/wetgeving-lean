@@ -286,4 +286,64 @@ theorem art26_lid3_zonderVerblijf (v i : Bool) : let d := Datum.nr ⟨2026, 9, 8
     let k : Medeoptant := { geboren := ⟨2016, 1, 1⟩, vermeld := v, verblijfSindsVerklaring := false }
     art26_lid3_deelt k d = v ∧ art6_lid8_deelt k .f d = false ∧ art26_lid3_deelt { k with geboren := ⟨2010, 1, 1⟩, stemtInEnVerklaart := i } d = (v && i) := by cases v <;> cases i <;> decide +kernel
 
+/-- Een volwassene van dertig zonder verdere feiten, en een kind van tien. -/
+def voorbeeldoptant : Optant := { geboren := ⟨1996, 1, 1⟩, verklaring := Datum.nr ⟨2026, 9, 8⟩ }
+def voorbeeldkind : Optant := { geboren := ⟨2016, 1, 1⟩, verklaring := Datum.nr ⟨2026, 9, 8⟩ }
+
+/-- **Hier geboren of opgegroeid** (gronden a, b en e). Sinds de geboorte hier wonen is genoeg, ook na een geboorte op zee; een staatloze heeft drie jaar verblijf nodig; en wie later kwam, moet er vanaf zijn vierde verjaardag zijn
+geweest. Een dag later is te laat. -/
+theorem art6_a_b_e : let o := voorbeeldoptant
+    let a := { o with toegelaten := true, geborenAanBoord := true, hoofdverblijfSinds := some (Datum.nr ⟨1996, 1, 1⟩) }
+    art6_lid1_voldaan a .a = true ∧ art6_lid1_voldaan { a with hoofdverblijfSinds := some (Datum.nr ⟨1996, 1, 2⟩) } .a = false ∧ art6_lid1_voldaan { a with geborenAanBoord := false } .a = false ∧
+      art6_lid1_voldaan { o with geborenInKoninkrijk := true, staatloosSindsGeboorte := true, verblijfSinds := some (Datum.nr ⟨2023, 9, 8⟩) } .b = true ∧
+      art6_lid1_voldaan { o with geborenInKoninkrijk := true, staatloosSindsGeboorte := true, verblijfSinds := some (Datum.nr ⟨2023, 9, 9⟩) } .b = false ∧
+      [(⟨2000, 1, 1⟩ : Datum), ⟨2000, 1, 2⟩].map (fun d => art6_lid1_voldaan { o with verblijfSinds := some d.nr } .e) = [true, false] := by decide +kernel
+
+/-- **Opgevoed door een Nederlander** (c en d): drie jaar zorg, en alleen voor een minderjarige. Woont het kind in zijn eigen land, dan helpt d niet. -/
+theorem art6_c_d : let k := voorbeeldkind
+    [(⟨2023, 9, 8⟩ : Datum), ⟨2023, 9, 9⟩].map (fun d => art6_lid1_voldaan { k with verzorgdDoorErkennerSinds := some d.nr } .c) = [true, false] ∧
+      [(⟨2023, 9, 8⟩ : Datum), ⟨2023, 9, 9⟩].map (fun d => art6_lid1_voldaan { k with verzorgdBijGezamenlijkGezagSinds := some d.nr } .d) = [true, false] ∧
+      art6_lid1_voldaan { k with verzorgdBijGezamenlijkGezagSinds := some 0, hoofdverblijfInEigenLand := true } .d = false ∧
+      art6_lid1_voldaan { voorbeeldoptant with verzorgdDoorErkennerSinds := some 0 } .c = false := by decide +kernel
+
+/-- **Lang hier, en getrouwd of oud** (f, g en h). Een oud-Nederlander wacht één jaar. Een echtgenoot heeft drie jaar huwelijk en vijftien jaar verblijf nodig, een vijfenzestigplusser alleen het verblijf. -/
+theorem art6_f_g_h : let o := voorbeeldoptant
+    let lang := some (Datum.nr ⟨2011, 9, 8⟩); let net := some (Datum.nr ⟨2011, 9, 9⟩)
+    [(⟨2025, 9, 8⟩ : Datum), ⟨2025, 9, 9⟩].map (fun d => art6_lid1_voldaan { o with eerderNederlander := true, verblijfOnbepaaldSinds := some d.nr } .f) = [true, false] ∧
+      [lang, net].map (fun v => art6_lid1_voldaan { o with echtgenootVanNederlanderSinds := some (Datum.nr ⟨2023, 9, 8⟩), verblijfSinds := v } .g) = [true, false] ∧
+      art6_lid1_voldaan { o with echtgenootVanNederlanderSinds := some (Datum.nr ⟨2023, 9, 9⟩), verblijfSinds := lang } .g = false ∧
+      [lang, net].map (fun v => art6_lid1_voldaan { o with geboren := ⟨1961, 9, 8⟩, verblijfSinds := v } .h) = [true, false] ∧ art6_lid1_voldaan { o with geboren := ⟨1961, 9, 9⟩, verblijfSinds := lang } .h = false := by
+  decide +kernel
+
+/-- **Het onrecht van voor 1985** (i en j, en k tot en met o voor de volgende generatie). Tot en met 31 december 1984 gaf een Nederlandse moeder haar nationaliteit niet door; vanaf de dag erna geldt art. 3. Wie door zo iemand is erkend,
+was toen nog geen zeven (l) of bewijst het vaderschap (m). -/
+theorem art6_i_tot_o : let o := voorbeeldoptant
+    [(⟨1984, 12, 31⟩ : Datum), ⟨1985, 1, 1⟩].map (fun g => art6_lid1_voldaan { o with geboren := g, moederNederlanderVaderNiet := true } .i) = [true, false] ∧
+      art6_lid1_voldaan { o with geboren := ⟨1980, 1, 1⟩, adoptieDoorNederlandse := some (Datum.nr ⟨1984, 6, 1⟩, Datum.nr ⟨1984, 12, 31⟩) } .j = true ∧
+      art6_lid1_voldaan { o with geboren := ⟨1980, 1, 1⟩, adoptieDoorNederlandse := some (Datum.nr ⟨1984, 6, 1⟩, Datum.nr ⟨1985, 1, 1⟩) } .j = false ∧
+      art6_lid1_voldaan { o with ouderOnderIofJ := some .geboorte } .k = true ∧
+      [(⟨2002, 12, 31⟩ : Datum), ⟨2003, 1, 1⟩].map (fun d => art6_lid1_voldaan { o with ouderOnderIofJ := some (.erkenning d.nr false) } .l) = [true, false] ∧
+      [(⟨2013, 12, 31⟩ : Datum), ⟨2014, 1, 1⟩].map (fun d => art6_lid1_voldaan { o with ouderOnderIofJ := some (.erkenning d.nr true) } .m) = [true, false] ∧
+      art6_lid1_voldaan { o with ouderOnderIofJ := some (.erkenning (Datum.nr ⟨2005, 1, 1⟩) false) } .m = false ∧
+      [(⟨2013, 12, 31⟩ : Datum), ⟨2014, 1, 1⟩].map (fun d => (art6_lid1_voldaan { o with ouderOnderIofJ := some (.vaststellingOuderschap d.nr) } .n, art6_lid1_voldaan { o with ouderOnderIofJ := some (.adoptie d.nr) } .o)) =
+        [(true, true), (false, false)] := by decide +kernel
+
+/-- **Alleen verlies van rechtswege kan via het Unierecht worden hersteld** (p). Wie zijn Nederlanderschap zelf opgaf, of bij wie het is ingetrokken, kan dat niet. -/
+theorem art6_p_vanRechtswege (g : Verliesgrond) : art6_lid1_voldaan { voorbeeldoptant with verloren := some g, onevenredigVerliesUnieburgerschap := true } .p = g.vanRechtswege ∧
+    art6_lid1_voldaan { voorbeeldoptant with verloren := some g } .p = false := by cases g <;> decide
+
+/-- **Vanaf zestien beloof je verbondenheid, bij herstel volgens het Unierecht niemand.** Een kind onder de zestien dat onder d opteert, kan niet op zijn gedrag worden geweigerd; onder c wel, en vanaf zestien ook onder d. -/
+theorem art6_zestien (v : Bool) : let k := voorbeeldkind; let z := { voorbeeldkind with geboren := ⟨2010, 9, 8⟩ }; let b : Optiebeoordeling := { gevaar := true, volkenrechtVerzetZich := v }
+    [art6_lid2_verbondenheidVereist k .c, art6_lid2_verbondenheidVereist z .c, art6_lid2_verbondenheidVereist voorbeeldoptant .e, art6_lid2_verbondenheidVereist voorbeeldoptant .p] = [false, true, true, false] ∧
+      art6_lid4_weigering k .d b = false ∧ art6_lid4_weigering k .c b = !v ∧ art6_lid4_weigering z .d b = !v := by cases v <;> decide +kernel
+
+/-- **Eén band met het andere land is genoeg voor de uitzondering van art. 26**, en na tien jaar is zij weg. Zonder band is er geen uitzondering. -/
+theorem art26_eenBand (a b c : Bool) : let o : Oudverlies := { andereNationaliteitSinds := Datum.nr ⟨2016, 9, 9⟩, daarGeborenEnWoonachtig := a, vijfJaarDaarVoorMeerderjarigheid := b, gehuwdMetOnderdaan := c }
+    art26_vrijgesteld o (Datum.nr ⟨2026, 9, 8⟩) = (a || b || c) ∧ art26_vrijgesteld o (Datum.nr ⟨2026, 9, 9⟩) = false := by cases a <;> cases b <;> cases c <;> decide +kernel
+
+/-- De gronden k tot en met o vragen elk hun eigen band met de ouder: wie als kind is geboren, kan niet via erkenning, vaststelling of adoptie opteren, en andersom. -/
+theorem art6_k_tot_o_eigenBand : [Ouderband.geboorte, .erkenning 0 true, .vaststellingOuderschap 0, .adoptie 0].map (fun b =>
+    [Optiegrond.k, .l, .m, .n, .o].filter (art6_lid1_voldaan { voorbeeldoptant with ouderOnderIofJ := some b })) = [[.k], [.l, .m], [.n], [.o]] ∧
+    [Optiegrond.k, .l, .m, .n, .o].any (art6_lid1_voldaan voorbeeldoptant) = false := by decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap

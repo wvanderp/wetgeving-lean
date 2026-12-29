@@ -71,4 +71,8 @@ theorem art29_voormaligeAntillen (p : Plaats) : art29_telt p true = true ∧ art
 theorem art25_opDeDag : let b : Bezit := [{ vanaf := Datum.nr ⟨1950, 1, 1⟩ }]
     art25_nederlander b = true ∧ art25_nederlander (b.verlies (Datum.nr ⟨1984, 12, 31⟩)) = false ∧ art25_nederlander (b.verlies (Datum.nr ⟨1985, 1, 2⟩)) = true := by decide +kernel
 
+/-- Al op de dag van de ontbinding kan zij de verklaring afleggen, en niet eerder. -/
+theorem art28_vanafOntbinding : let v : GehuwdeVrouw := { huwelijk := Datum.nr ⟨1980, 5, 1⟩, ontbonden := Datum.nr ⟨2025, 3, 1⟩, kennis := Datum.nr ⟨2025, 3, 1⟩, verklaring := Datum.nr ⟨2025, 3, 1⟩ }
+    art28_lid1_nederlanderVanaf v true = some (Datum.nr ⟨2025, 3, 1⟩) ∧ art28_lid1_nederlanderVanaf { v with verklaring := Datum.nr ⟨2025, 2, 28⟩ } true = none := by decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap

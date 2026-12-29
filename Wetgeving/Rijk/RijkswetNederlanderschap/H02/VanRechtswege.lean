@@ -251,4 +251,41 @@ Verander één getal of voorwaarde, en een stelling hieronder klopt niet meer. -
 theorem art4_lid5_leden (n : Nat) : (art4_lid5_kinderenDelen n = true ↔ n = 1 ∨ n = 3 ∨ n = 4) ∧ art5c_deelt true = true ∧ art5c_deelt false = false := by
   simp [art4_lid5_kinderenDelen, art5c_deelt, or_assoc]
 
+/-- **Op nieuwjaarsdag 1985 begon het nieuwe recht.** Een kind van die dag met een Nederlandse moeder is Nederlander; een kind van een dag eerder valt buiten art. 3. Voor de derde generatie telt dat het zelf hier
+woont en in of na april 2003 is geboren. -/
+theorem art27_eersteDag : let moeder : Ouder := { bezit := [{ vanaf := Datum.nr ⟨1960, 1, 1⟩ }] }
+    [(⟨1984, 12, 31⟩ : Datum), ⟨1985, 1, 1⟩].map (fun d => art3_nederlander d.nr .elders [moeder] []) = [false, true] ∧
+      art3_lid3_nederlander (Datum.nr ⟨2026, 1, 1⟩) .elders [⟨.europeesNederland, .europeesNederland⟩] = false ∧
+      art3_lid3_nederlander (Datum.nr ⟨2026, 1, 1⟩) .curacao [⟨.europeesNederland, .elders⟩] = false ∧ art3_lid3_nederlander (Datum.nr ⟨2026, 1, 1⟩) .curacao [⟨.aruba, .curacao⟩] = true := by decide +kernel
+
+/-- **Voor zeven jaar is erkennen genoeg, daarna is er een jaar om het vaderschap te bewijzen.** Op de zevende verjaardag begint de strengere regel. Na achttien jaar helpt bewijs niet meer. -/
+theorem art4_erkenning_zevenJaar : let d := Datum.nr ⟨2026, 6, 1⟩
+    art4_lid2_4_nederlander ⟨2019, 6, 2⟩ none (.erkenning d) = true ∧ art4_lid2_4_nederlander ⟨2019, 6, 1⟩ none (.erkenning d) = false ∧
+      art4_lid2_4_nederlander ⟨2019, 6, 1⟩ none (.erkenning d (some (Datum.nr ⟨2027, 6, 1⟩))) = true ∧ art4_lid2_4_nederlander ⟨2019, 6, 1⟩ none (.erkenning d (some (Datum.nr ⟨2027, 6, 2⟩))) = false ∧
+      art4_lid2_4_nederlander ⟨2008, 6, 1⟩ none (.erkenning d (some d)) = false ∧ art4_lid2_4_nederlander ⟨2008, 6, 2⟩ none (.wettiging d) = true := by decide +kernel
+
+/-- **Adoptie telt alleen voor een kind**, en alleen als een van de ouders op de dag van verkrijging Nederlander is. Dat geldt voor een adoptie hier en voor een sterke adoptie in het buitenland. -/
+theorem art5_alleenMinderjarig : let gang : Rechtsgang := { eersteAanleg := Datum.nr ⟨2023, 11, 9⟩ }
+    let buiten : BuitenlandseAdoptie := { grondslag := .haagsVerdrag, voldoet := true, eersteAanleg := Datum.nr ⟨2023, 11, 9⟩, krachtVanGewijsde := some (Datum.nr ⟨2024, 1, 9⟩), verbreektBetrekkingen := true }
+    let ouder : Ouder := { bezit := [{ vanaf := Datum.nr ⟨1985, 6, 1⟩ }] }
+    art5_nederlanderVanaf ⟨2020, 1, 1⟩ none gang true [ouder] = some (Datum.nr ⟨2024, 2, 10⟩) ∧ art5_nederlanderVanaf ⟨2005, 1, 1⟩ none gang true [ouder] = none ∧ art5_nederlanderVanaf ⟨2020, 1, 1⟩ none gang true [{}] = none ∧
+      art5a_5b_nederlanderVanaf ⟨2020, 1, 1⟩ none buiten [ouder] = some (Datum.nr ⟨2024, 1, 9⟩) ∧ art5a_5b_nederlanderVanaf ⟨2005, 1, 1⟩ none buiten [ouder] = none ∧
+      art5a_5b_nederlanderVanaf ⟨2020, 1, 1⟩ none { buiten with voldoet := false } [ouder] = none := by decide +kernel
+
+/-- **Hoger beroep zet de klok opnieuw, cassatie stopt haar.** Uitspraak op 9 november 2023, hoger beroep op tijd, uitspraak daarin op 11 juni 2024: dan is het kind Nederlander vanaf 12 september 2024. Volgt daarna op tijd
+cassatie, dan op de dag van die uitspraak zelf. -/
+theorem verkrijgingsdag_naBeroep : let hb : Rechtsmiddel := ⟨Datum.nr ⟨2024, 1, 15⟩, some (Datum.nr ⟨2024, 6, 11⟩)⟩
+    Rechtsgang.verkrijgingsdag { eersteAanleg := Datum.nr ⟨2023, 11, 9⟩, hogerBeroep := some hb } = some (Datum.nr ⟨2024, 9, 12⟩) ∧
+      Rechtsgang.verkrijgingsdag { eersteAanleg := Datum.nr ⟨2023, 11, 9⟩, hogerBeroep := some hb, cassatie := some ⟨Datum.nr ⟨2024, 9, 11⟩, some (Datum.nr ⟨2025, 3, 7⟩)⟩ } = some (Datum.nr ⟨2025, 3, 7⟩) ∧
+      Rechtsgang.verkrijgingsdag { eersteAanleg := Datum.nr ⟨2023, 11, 9⟩, hogerBeroep := some hb, cassatie := some ⟨Datum.nr ⟨2024, 9, 12⟩, some (Datum.nr ⟨2025, 3, 7⟩)⟩ } = some (Datum.nr ⟨2024, 9, 12⟩) := by
+  decide +kernel
+
+/-- **Een vastgestelde vader geeft alleen zijn nationaliteit door aan een kind dat bij de uitspraak minderjarig was**, als hij zelf Nederlander is en de uitspraak in stand blijft. -/
+theorem art4_lid1_elkeEis : let u := Vaststellingsuitspraak.buitenlands (Datum.nr ⟨2025, 2, 3⟩) (some (Datum.nr ⟨2025, 6, 2⟩)); let vader : Ouder := { bezit := [{ vanaf := Datum.nr ⟨1990, 1, 1⟩ }] }
+    art4_lid1_nederlanderVanaf ⟨2015, 1, 1⟩ none u true vader = some (Datum.nr ⟨2025, 6, 2⟩) ∧ art4_lid1_nederlanderVanaf ⟨2007, 2, 3⟩ none u true vader = none ∧
+      art4_lid1_nederlanderVanaf ⟨2015, 1, 1⟩ none u false vader = none ∧ art4_lid1_nederlanderVanaf ⟨2015, 1, 1⟩ none u true {} = none := by decide +kernel
+
+/-- De derde generatie telt vanaf 1 april 2003, die dag inbegrepen (art. 27 lid 2). -/
+theorem art27_lid2_eersteDag : [(⟨2003, 3, 31⟩ : Datum), ⟨2003, 4, 1⟩].map (fun d => art3_lid3_nederlander d.nr .curacao [⟨.aruba, .curacao⟩]) = [false, true] := by decide +kernel
+
 end Wetgeving.RijkswetNederlanderschap
