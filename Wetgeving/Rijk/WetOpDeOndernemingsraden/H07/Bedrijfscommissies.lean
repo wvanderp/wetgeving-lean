@@ -106,15 +106,22 @@ def RaadBevoegdheid.bijVerordening : RaadBevoegdheid → Bool
   | .reglementsverordening | .werkwijzeRegelen => true
   | _ => false
 
-/-- Welke commissie optreedt als er meer bevoegd zouden zijn (art. 46). -/
+/-- Welke commissie optreedt (art. 46). De Raad kiest alleen als er "meer dan één" bevoegd zou zijn; is er geen enkele, dan geeft art. 46 hem die macht niet. -/
 @[artikel "46" 1, artikel "46" 2]
 def art46_bevoegd {Commissie : Type} (bevoegd : List Commissie) (aangewezen : Option Commissie) : Option Commissie :=
   match bevoegd with
+  | [] => none
   | [c] => some c
   | _ => aangewezen
 
 /-- Zijn er twee kandidaten, dan is er zonder besluit van de Raad geen bevoegde commissie. -/
 theorem art46_besluitNodig {C : Type} (a b : C) (c : Option C) : art46_bevoegd [a, b] c = c := rfl
+
+/-- **De Raad kiest alleen bij samenloop.** Is er één commissie bevoegd, dan blijft zij dat, en waar er geen is, kan de Raad er niet via art. 46 een aanwijzen. -/
+theorem art46_alleenBijSamenloop {C : Type} (l : List C) (h : l.length ≤ 1) (a b : Option C) : art46_bevoegd l a = art46_bevoegd l b ∧ art46_bevoegd l a = l.head? := by
+  match l, h with
+  | [], _ => exact ⟨rfl, rfl⟩
+  | [_], _ => exact ⟨rfl, rfl⟩
 
 /-- Het jaarverslag van een bedrijfscommissie (art. 40 en, bij de overheid, 46d onder g). -/
 @[artikel "40" 1, artikel "46d"]

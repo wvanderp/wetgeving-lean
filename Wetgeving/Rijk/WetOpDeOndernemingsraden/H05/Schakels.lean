@@ -79,6 +79,11 @@ theorem centraleRaad_mist : Orgaan.centraleRaad.mist =
 een centrale raad hebben. -/
 theorem centraleRaad_commissaris : Orgaan.centraleRaad.geldt nr!"24" (some 2) = true ∧ Orgaan.centraleRaad.geldt nr!"24" (some 3) = false := by decide
 
+/-- **Voor de beloningen lijkt de vrijstelling bij de centrale raad terug te komen.** Art. 35 lid 1 sluit art. 24 lid 3 uit, maar niet art. 23 lid 7, en dat lid verklaart
+art. 24 lid 3 zelf van toepassing. Bij een onderdeelcommissie is er iets dergelijks: art. 24 lid 2 geldt daar alleen via art. 23 lid 7. -/
+theorem beloning_viaArt23_lid7 : Orgaan.centraleRaad.geldt nr!"23" (some 7) = true ∧ Orgaan.centraleRaad.geldt nr!"24" (some 3) = false ∧
+    Orgaan.onderdeelcommissie.geldt nr!"23" (some 7) = true ∧ Orgaan.onderdeelcommissie.geldt nr!"24" (some 2) = false := by decide
+
 /-- **Een onderdeelcommissie adviseert, maar gaat niet naar de ondernemingskamer.** Art. 23c noemt wel art. 25 en niet art. 26. Dat past bij art. 15 lid 3:
 rechtsgedingen blijven bij de raad. -/
 theorem onderdeelcommissie_geenBeroep : Orgaan.onderdeelcommissie.geldt nr!"25" (some 1) = true ∧

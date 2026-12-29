@@ -117,6 +117,19 @@ def Adviesaanvraag.gelegenheid (a : Adviesaanvraag) : Bool := a.volledig && deci
 /-- **Advies vragen over een genomen besluit is geen advies vragen.** -/
 theorem advies_teLaat (a : Adviesaanvraag) (h : a.opTijd = false) : a.gelegenheid = false := by simp [Adviesaanvraag.gelegenheid, Adviesaanvraag.volledig, h]
 
+/-- Art. 25 lid 4, tweede volzin: wie erbij moet zijn als over de adviesaanvraag wordt overlegd. Dat is art. 24 lid 2, zonder de vrijstelling van lid 3 voor wie vijf
+ondernemingsraden heeft. Via art. 30 lid 3 geldt het ook bij een bestuurder. -/
+@[artikel "25" 4, artikel "30" 3]
+def art25_lid4_aanwezig (o : Ondernemer) (raadZietAf : Bool) : Option VerplichteAanwezige := { o with raden := 1 }.aanwezig raadZietAf
+
+/-- **Een groot concern hoeft zijn commissarissen niet naar de halfjaarlijkse bespreking te sturen, maar wel naar het overleg over een reorganisatie.** Art. 25 lid 4 neemt de
+vrijstelling voor vijf ondernemingsraden niet over; bij een kleiner concern maakt het niets uit. -/
+theorem advies_concernNietVrij (o : Ondernemer) (z : Bool) :
+    (5 ≤ o.raden → o.aanwezig z = none) ∧ (o.raden < 5 → art25_lid4_aanwezig o z = o.aanwezig z) ∧
+    art25_lid4_aanwezig ⟨.naamlozeVennootschap, true, 0, 5⟩ false = some .commissarissen ∧ art25_lid4_aanwezig o true = none := by
+  refine ⟨fun h => vijfRaden o h z, fun h => ?_, by decide, by simp [art25_lid4_aanwezig, Ondernemer.aanwezig]⟩
+  simp [art25_lid4_aanwezig, Ondernemer.aanwezig, Nat.not_le.2 h]
+
 /-! ## Het besluit en de wachttijd (art. 25 lid 5 en 6) -/
 
 /-- Een besluit na advies (art. 25 lid 5 en 6). -/

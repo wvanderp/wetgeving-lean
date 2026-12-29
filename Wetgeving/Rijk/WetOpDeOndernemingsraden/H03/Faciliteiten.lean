@@ -283,8 +283,31 @@ inductive Rechtbankkamer where
   | kantonrechter | andereKamer
   deriving DecidableEq, Repr
 
-/-- Art. 21, vierde en vijfde volzin: wie de rechter kan vragen in te grijpen. Voor iemand met een publiekrechtelijke aanstelling is dat een andere kamer van
-de rechtbank. -/
+/-- Wie de rechter vraagt om de ondernemer aan art. 21 te houden. -/
+@[artikel "21"]
+inductive Beschermingsverzoeker where
+  | ondernemingsraad
+  /-- Iemand die in de onderneming werkt. -/
+  | personeelslid (rol : Medezeggenschapsrol)
+  | ondernemer
+  deriving DecidableEq, Repr
+
+/-- Art. 21, vierde volzin: de raad kan het vragen, en iedereen die zelf beschermd is. -/
+@[artikel "21"]
+def Beschermingsverzoeker.magVragen : Beschermingsverzoeker → Bool
+  | .ondernemingsraad => true
+  | .personeelslid rol => rol.beschermd
+  | .ondernemer => false
+
+/-- **Een bezorgde collega kan niet voor een benadeeld raadslid naar de rechter**; de raad en het raadslid zelf kunnen dat wel, ook als het lid al is afgetreden. -/
+theorem art21_wieVraagt (v : Beschermingsverzoeker) : (v.magVragen = false ↔ v = .personeelslid .geen ∨ v = .ondernemer) ∧
+    (Beschermingsverzoeker.personeelslid (.raadslid true)).magVragen = true := by
+  refine ⟨?_, rfl⟩
+  cases v with
+  | personeelslid r => cases r <;> simp [Beschermingsverzoeker.magVragen, Medezeggenschapsrol.beschermd]
+  | _ => simp [Beschermingsverzoeker.magVragen]
+
+/-- Art. 21, vierde en vijfde volzin: welke kamer van de rechtbank oordeelt. Voor iemand met een publiekrechtelijke aanstelling is dat niet de kantonrechter. -/
 @[artikel "21"]
 def art21_rechter (publiekrechtelijkAangesteld : Bool) : Rechtbankkamer := if publiekrechtelijkAangesteld then .andereKamer else .kantonrechter
 

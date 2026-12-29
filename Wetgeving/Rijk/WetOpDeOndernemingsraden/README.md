@@ -49,6 +49,16 @@ Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 - **Concern (art. 35 lid 2).** Raakt iets de meerderheid van het concern, dan behandelt de centrale raad het, ook als er een groepsraad is.
 - **Twee derde van de deelnemers (art. 46e lid 3)** telt stemmen, zoals lid 2 die verdeelt.
 
+## Nagekeken
+
+Op 29 december 2026 zijn twintig met `shuf` getrokken artikelen naast de officiële tekst gelegd: art. 2, 5a, 11, 13, 14, 16, 21, 22a, 23, 23a, 23b, 23c, 27, 29, 30, 35c, 40, 46, 51 en 53.
+
+- Eén fout: `art46_bevoegd` liet de Raad ook een bedrijfscommissie aanwijzen als er geen enkele bevoegd was. Hersteld, met `art46_alleenBijSamenloop`.
+- Vier gaten, nu gevuld: wie bij het overleg over beloningen (art. 23 lid 7) en over een adviesaanvraag (art. 25 lid 4, via art. 30 lid 3) aanwezig moet zijn, de goedkeuring van het
+  verslag (art. 23a lid 4) en wie de rechter om bescherming kan vragen (art. 21).
+- Bewust zonder regel: de plicht van ondernemer en raad om elkaar over een verzoek om uitsluiting in te lichten (art. 13 lid 2, tweede volzin), en hun afspraken over de gang van zaken
+  (art. 23a lid 5). Geen andere regel hangt daarvan af; nakoming loopt via art. 36 lid 2.
+
 ## Invoer
 
 Open normen zijn invoer, zoals "bevorderlijk voor een goede toepassing van deze wet", "belangrijk", "redelijkerwijze nodig" en "niet in redelijkheid". Ook hoeveel mensen er "in de

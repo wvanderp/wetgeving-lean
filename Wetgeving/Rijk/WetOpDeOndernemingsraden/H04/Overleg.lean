@@ -8,7 +8,7 @@ import Wetgeving.Rijk.WetOpDeOndernemingsraden.H03.Werkwijze
 Bron: BWBR0002747, toestand van 18 februari 2023.
 <https://wetten.overheid.nl/BWBR0002747/2023-02-18>
 
-Art. 23c, dat dit overleg voor onderdeelcommissies laat gelden, staat in `H01/Schakels.lean`.
+Art. 23c, dat dit overleg voor onderdeelcommissies laat gelden, staat in `H05/Schakels.lean`.
 -/
 
 namespace Wetgeving.WetOpDeOndernemingsraden
@@ -117,8 +117,6 @@ structure Overlegvergadering where
   vorigeGeleidDoorBestuurder : Option Bool := none
   /-- Lid 2: ondernemer en raad spraken een andere regeling af. -/
   andereRegeling : Bool := false
-  /-- Lid 4: het verslag is door beiden goedgekeurd. -/
-  verslagGoedgekeurd : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 23a lid 1: de vergadering kan doorgaan. -/
@@ -152,6 +150,15 @@ theorem vergadering_quorum (v : Overlegvergadering) (h : v.aanwezig < v.quorum) 
     p.kanBesluiten v = false ∧ art23b_lid2_schorsen [p] = true := by
   refine ⟨?_, rfl⟩
   simp only [Overlegpartij.kanBesluiten, Overlegvergadering.kanDoorgaan, decide_eq_false_iff_not]; omega
+
+/-- Art. 23a lid 4, tweede volzin: het verslag "behoeft de goedkeuring van de ondernemer en de ondernemingsraad". -/
+@[artikel "23a" 4]
+def art23a_lid4_verslagVast (goedkeuring : List Overlegpartij) : Bool := [Overlegpartij.ondernemer, .ondernemingsraad].all goedkeuring.contains
+
+/-- **Geen van beide schrijft het verslag alleen.** Er staat pas iets vast als ondernemer én raad hebben goedgekeurd. -/
+theorem verslag_beideNodig (l : List Overlegpartij) : art23a_lid4_verslagVast l = true ↔ ∀ p : Overlegpartij, p ∈ l := by
+  simp only [art23a_lid4_verslagVast, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, List.contains_iff_mem]
+  exact ⟨fun h p => by cases p <;> simp [h.1, h.2], fun h => ⟨h _, h _⟩⟩
 
 /-- De secretaris van de vergadering is die van de raad, tenzij beiden een ander aanwijzen (art. 23a lid 3). -/
 @[artikel "23a" 3]
@@ -233,6 +240,10 @@ def Ondernemer.aanwezig (o : Ondernemer) (raadZietAf : Bool) : Option Verplichte
     | .vereniging _ | .stichting _ => some .bestuursleden
     | _ => none
 
+/-- Art. 24 lid 2: wie er moest zijn, was er. -/
+@[artikel "24" 2]
+def Ondernemer.compleet (o : Ondernemer) (raadZietAf : Bool) (aanwezig : List VerplichteAanwezige) : Bool := (o.aanwezig raadZietAf).all aanwezig.contains
+
 /-- **Bij een halve dochter komt het bestuur van de moeder**, niet de commissaris van de dochter zelf. Bij 49 procent blijft het de commissaris. -/
 theorem dochter_moederAanTafel (c : Bool) :
     (Ondernemer.mk .beslotenVennootschap c 50 1).aanwezig false = some .bestuurMoeder ∧
@@ -260,14 +271,14 @@ structure Jaarbespreking where
 @[artikel "24" 1, artikel "24" 2]
 def art24_voldaan (o : Ondernemer) (raadZietAf : Bool) (besprekingen : List Jaarbespreking) : Bool :=
   decide (art24_lid1_perJaar ≤ (besprekingen.filter fun b =>
-    b.voornemensGemeld && b.betrokkenheidAfgesproken && (o.aanwezig raadZietAf).all b.aanwezig.contains).length)
+    b.voornemensGemeld && b.betrokkenheidAfgesproken && o.compleet raadZietAf b.aanwezig).length)
 
 /-- **Een bespreking waar de voorgeschreven gast ontbreekt, telt niet.** Een stichting waarvan het bestuur nooit komt, voldoet dus niet, hoe vaak er ook wordt
 overlegd. -/
 theorem art24_gastOntbreekt (n : Nat) (t : Bool) : art24_voldaan { rechtsvorm := .stichting t } false (List.replicate n ⟨true, true, []⟩) = false := by
   have : (List.replicate n (Jaarbespreking.mk true true [])).filter (fun b => b.voornemensGemeld && b.betrokkenheidAfgesproken &&
-      ((Ondernemer.mk (.stichting t) false 0 1).aanwezig false).all b.aanwezig.contains) = [] := by
-    simp [Ondernemer.aanwezig]
+      (Ondernemer.mk (.stichting t) false 0 1).compleet false b.aanwezig) = [] := by
+    simp [Ondernemer.compleet, Ondernemer.aanwezig]
   simp only [art24_voldaan, this]; rfl
 
 /-! ## Elke eis telt
@@ -291,7 +302,7 @@ theorem aanwezigen_perRechtsvorm : (Ondernemer.mk .cooperatie true 0 1).aanwezig
     (Ondernemer.mk (.stichting false) false 0 4).aanwezig true = none := by decide
 
 /-- De voorzitters wisselen elkaar af; de eerste keer maakt het niet uit wie begint. -/
-theorem leiding_wissel (a q : Nat) (b : Bool) : (Overlegvergadering.mk a q b (some (!b)) false false).leidingInOrde = true ∧ (Overlegvergadering.mk a q b none false false).leidingInOrde = true := by
+theorem leiding_wissel (a q : Nat) (b : Bool) : (Overlegvergadering.mk a q b (some (!b)) false).leidingInOrde = true ∧ (Overlegvergadering.mk a q b none false).leidingInOrde = true := by
   cases b <;> exact ⟨rfl, rfl⟩
 
 /-- Een adviseur van buiten kan de bestuurder bijstaan als hij als deskundige nodig is; anders niet. -/

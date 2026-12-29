@@ -314,7 +314,7 @@ WetOpDeIdentificatieplicht 5 0 0
 WetOpDeKansspelbelasting 14 0 0
 WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
-WetOpDeOndernemingsraden 305 0 0
+WetOpDeOndernemingsraden 311 0 0
 WetOpDeRechterlijkeIndeling 13 1 0
 WetOpDeRechterlijkeOrganisatie 357 93 1
 WetOpenOverheid 109 0 0

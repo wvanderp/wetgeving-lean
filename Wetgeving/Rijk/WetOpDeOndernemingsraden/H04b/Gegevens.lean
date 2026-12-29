@@ -157,6 +157,20 @@ theorem dga_bvVrij (n : Nat) (h : 100 ≤ n) : (Beloningsplichtige.mk n .beslote
 theorem beloning_grens (b : Beloningsplichtige) (h : b.personen < 100) : b.plicht = false := by
   simp [Beloningsplichtige.plicht, grensBeloning, Nat.not_le.2 h]
 
+/-- Art. 23 lid 2, tweede volzin, en lid 7: over de beloningen is dit jaar gesproken, met erbij wie er volgens art. 24 lid 2 en 3 moet zijn. `besprekingen`: per overlegvergadering
+over de beloningen wie er was. De rechtsvorm komt van `b`. -/
+@[artikel "23" 2, artikel "23" 7]
+def Beloningsplichtige.besproken (b : Beloningsplichtige) (o : Ondernemer) (raadZietAf : Bool) (besprekingen : List (List VerplichteAanwezige)) : Bool :=
+  !b.plicht || besprekingen.any ({ o with rechtsvorm := b.rechtsvorm }.compleet raadZietAf)
+
+/-- **Over de beloning van de top praat de raad met wie erover gaat.** Bij een nv met commissarissen telt een gesprek zonder hen niet, tenzij de raad daarvan afziet of het concern
+vijf ondernemingsraden heeft. Eén gesprek per jaar is genoeg, geen gesprek niet. -/
+theorem beloning_metCommissaris (z : Bool) (r : Nat) : let b : Beloningsplichtige := { personen := 100, rechtsvorm := .naamlozeVennootschap }
+    let o : Ondernemer := { rechtsvorm := .naamlozeVennootschap, heeftCommissarissen := true, raden := r }
+    b.besproken o z [[]] = (z || decide (5 ≤ r)) ∧ b.besproken o z [[.commissarissen]] = true ∧ b.besproken o z [] = false := by
+  have hp : (Beloningsplichtige.mk 100 .naamlozeVennootschap false false).plicht = true := by decide
+  by_cases h : 5 ≤ r <;> cases z <;> simp [Beloningsplichtige.besproken, Ondernemer.compleet, Ondernemer.aanwezig, hp, h]
+
 /-- Art. 31a, 31b, 31d en 31e: welke periodieke gegevens deze ondernemer geeft. -/
 @[artikel "31a" 1, artikel "31a" 6, artikel "31b" 1, artikel "31d" 6, artikel "31e"]
 def Periodiek.verschuldigd (b : Beloningsplichtige) : Periodiek → Bool

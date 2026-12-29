@@ -31,3 +31,7 @@ Toestand van 18 februari 2023, gelezen op 26 december 2026.
   "een commissie". Zie `dagen_bEnC`.
 - **"Nietig" in art. 27 lid 5 betekent eigenlijk vernietigbaar.** Zonder beroep van de raad geldt het besluit gewoon. Zie `nietigheid_alsVernietigbaar`.
 - **Een besluit dat het advies volgt, mag meteen worden uitgevoerd, ook als de raad wegens nieuwe feiten nog in beroep kan** (art. 25 lid 6 en 26 lid 1). Zie `nieuweFeiten_geenWachttijd`.
+- **Moet bij de centrale raad van een groot concern de commissaris komen als het over beloningen gaat?** Art. 35 lid 1 sluit de vrijstelling van art. 24 lid 3 uit, maar laat art. 23 lid 7
+  gelden, dat dezelfde vrijstelling van toepassing verklaart. Zie `beloning_viaArt23_lid7`.
+- **Een concern met vijf ondernemingsraden is vrijgesteld bij de algemene gang van zaken (art. 24 lid 3) en de beloningen (art. 23 lid 7), maar niet bij een adviesaanvraag.** Art. 25 lid 4
+  noemt alleen art. 24 lid 2. Of dat zo is bedoeld, zegt de tekst niet. Zie `advies_concernNietVrij`.
