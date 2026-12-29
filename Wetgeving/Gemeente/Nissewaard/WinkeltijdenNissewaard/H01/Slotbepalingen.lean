@@ -1,4 +1,5 @@
 import Basis.Verwijzing
+import Basis.Kalender
 import Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard.H01.Ontheffing
 
 /-!
@@ -89,6 +90,30 @@ def art8_geldend (bekendmaking dag : Dag) : Grondslag :=
 /-- Art. 8 lid 2: de citeertitel. De officiële titel schrijft "Winkeltijden" met een hoofdletter. -/
 @[artikel "8" 2]
 def art8_lid2_citeertitel : String := "Verordening winkeltijden Nissewaard 2021"
+
+/-- Art. 8 lid 1: bekendgemaakt op 23 april 2021. Op die dag gold de verordening van 2015 nog, een dag later deze. -/
+theorem art8_wisselOp24April2021 :
+    let bekendmaking := Datum.nr ⟨2021, 4, 23⟩
+    art8_geldend bekendmaking bekendmaking = .verordening2015 ∧
+      art8_geldend bekendmaking (Datum.nr ⟨2021, 4, 24⟩) = .verordening2021 := by decide +kernel
+
+/-- Art. 7 lid 3 met art. 8 lid 1: voor een aanvraag telt de verordening die geldt op de dag van de beschikking, niet die op de dag
+van de aanvraag. -/
+theorem art7_lid3_dagVanBeschikking (bekendmaking ingediend beschikt : Dag) (h : ingediend ≤ beschikt) :
+    art7_lid3_toepasselijk (art8_lid1_inwerkingtreding bekendmaking) ingediend (some beschikt) =
+      art8_geldend bekendmaking beschikt := by
+  simp only [art7_lid3_toepasselijk, art8_geldend, art8_lid1_verordening2015Geldt, decide_eq_true_eq]
+  split
+  · rename_i hi
+    simp [Nat.not_lt.2 (Nat.le_trans hi h)]
+  · rfl
+
+/-- Art. 7 leden 1 en 2: een oude ontheffing blijft gelden en kan worden vervangen. Na de vervanging berust zij op deze verordening en
+geldt lid 2 er niet meer voor. -/
+theorem art7_lid2_eenmaal (g : Grondslag) :
+    (art7_lid2_vervangbaar g = true ↔ g ≠ art7_lid1_geldtAls g) ∧
+      art7_lid2_vervangbaar (art7_lid1_geldtAls g) = false := by
+  cases g <;> decide
 
 /-- Volgens de CVDR in werking op 24 april 2021, dus bekendgemaakt op 23 april 2021. Met
 dagnummers vanaf 1 januari 2000 (zoals de APV-kalender) is 23 april 2021 dag 7783. -/

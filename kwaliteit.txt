@@ -331,7 +331,7 @@ WetboekVanBurgerlijkeRechtsvordering 98 0 0
 WetboekVanStrafrecht 1687 334 0
 WetboekVanStrafvordering 1618 786 1
 WijzigingHerindelingKlimaat2018 1 0 0
-WinkeltijdenNissewaard 31 10 0
+WinkeltijdenNissewaard 31 4 0
 Winkeltijdenwet 21 1 0
 WojewodaSlaskiHvJ2026 4 2 0
 Zondagswet 47 2 0

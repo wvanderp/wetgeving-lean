@@ -141,6 +141,19 @@ def art5_bevoegd (geldt : Art5_Grond → Bool) : Bool :=
   [Art5_Grond.onjuisteGegevens, .veranderdeOmstandigheden, .gevaarExploitatie, .nietNagekomen,
     .nietGebruikt, .verzoekHouder].any geldt
 
+/-- Art. 5: elk van de zes gronden is op zichzelf genoeg; zonder grond kan het college de ontheffing niet intrekken. -/
+theorem art5_elkeGrondApart (g : Art5_Grond) :
+    art5_bevoegd (fun x => x == g) = true ∧ art5_bevoegd (fun _ => false) = false := by
+  cases g <;> decide
+
+/-- Art. 5 onder e: stelde het college geen termijn, dan is niet-gebruiken geen reden om in te trekken, hoe lang het ook duurt. Met
+een termijn is het dat pas op de dag erna. -/
+theorem art5_e_alleenMetTermijn (einde nu : Dag) :
+    art5_bevoegd (fun g => g == .nietGebruikt && art5_e_nietGebruikt none none nu) = false ∧
+      art5_bevoegd (fun g => g == .nietGebruikt && art5_e_nietGebruikt (some einde) none einde) = false ∧
+      art5_bevoegd (fun g => g == .nietGebruikt && art5_e_nietGebruikt (some einde) none (einde + 1)) = true := by
+  simp [art5_bevoegd, art5_e_nietGebruikt]
+
 /-- Wie op tijd begint, verliest de ontheffing niet op grond e. -/
 theorem art5_e_opTijdGebruikt (einde d nu : Dag) (h : d ≤ einde) :
     art5_e_nietGebruikt (some einde) (some d) nu = false := by

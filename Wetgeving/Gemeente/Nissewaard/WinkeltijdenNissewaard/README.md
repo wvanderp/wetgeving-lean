@@ -11,8 +11,10 @@ CVDR656966, [brontekst](https://lokaleregelgeving.overheid.nl/CVDR656966/1).
 - Art. 6–8 (toezicht, overgangsrecht, inwerkingtreding en citeertitel) in `H01/Slotbepalingen.lean`. `art7_lid3_oud_alleenBijBeschikking`: alleen een vóór de inwerkingtreding genomen beschikking valt nog onder de oude verordening.
 - APV 2:29 lid 7 → `winkelGesloten` in `H01/Sluitingstijd.lean`: brengt Winkeltijdenwet art. 2, 6 en 8, het [Vrijstellingenbesluit](../../../Rijk/VrijstellingenbesluitWinkeltijdenwet/README.md) en art. 2–3 van de verordening samen op een kalenderdag en minuut. `APVNissewaard2020.Moment` kent alleen de weekdag; voor de koppeling is een kalenderdag nodig.
 - Gekoppeld in `APVNissewaard2020/H2`: 2:29 lid 7 → `art2_29_lid7_gesloten`, `art2_29_overtredingInrichting`.
+- `Samenhang/AlgemeneWetBestuursrecht.lean`: de toezichthouder van art. 6 is er een in de zin van art. 5:11 Awb.
 - Importeer `Wetgeving.Gemeente.Nissewaard.WinkeltijdenNissewaard` voor art. 1–8 in `H01` (de verordening is doorlopend genummerd). Een tijdstip is `Winkeltijdenwet.Tijdstip`: zondag ja/nee, de feestdagen van die dag en de minuut. `Winkeltijdenwet.Tijdstip.op` leidt die af uit de datum. Open normen (art. 3 lid 3, art. 5 onder b en c) en de aanwijzing van toezichthouders (art. 6) zijn invoer.
 
 ## Niet uitgewerkt
 
+- Over de weigeringsgrond (art. 3 lid 3) is nog geen stelling: beide gronden zijn een oordeel van het college.
 - APV Toelichting 3:12 → alleen toelichting, geen norm; `winkelGesloten` geeft de tijden.

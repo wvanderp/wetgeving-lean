@@ -87,6 +87,13 @@ theorem art2_avondfeestdag_geenVrijstelling (v : Verbod) (t : Tijdstip) (hz : t.
         cases f <;> simp_all [Feestdag.heleDag, Feestdag.vanaf, art1_feestdagVanaf]
     simp [art2_vrijgesteld, hu]
 
+/-- Art. 1 onder c: "werkdagen" zijn maandag tot en met zaterdag, ook als er een feestdag op valt. Eerste Kerstdag op een woensdag is
+dus een werkdag, al moet de winkel dan volgens de wet dicht en mag hij alleen door de vrijstelling van art. 2 open. -/
+theorem art1_werkdag_ookOpFeestdag :
+    let t : Tijdstip := { zondag := false, feestdagen := [.eersteKerstdag], minuut := 12 * 60 }
+    art1_werkdag t = true ∧ art1_feestdag t = true ∧ art2_lid1_gesloten t = true ∧
+      art2_magOpenZonderOntheffing t = true := by decide
+
 /-! ## Voorbeelden -/
 
 /-- Zondag 12.00 uur: open. Zondag 21.00 uur: dicht. -/
