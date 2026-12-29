@@ -53,6 +53,7 @@ import Wetgeving.Rijk.Alcoholbesluit.Regeling
 import Wetgeving.Rijk.Alcoholwet.Regeling
 import Wetgeving.Rijk.AlgemeneDouanewet.Regeling
 import Wetgeving.Rijk.AlgemeneOuderdomswet.Regeling
+import Wetgeving.Rijk.AlgemenePensioenEnUitkeringswetPolitiekeAmbtsdragers.Regeling
 import Wetgeving.Rijk.AlgemeneTermijnenwet.Regeling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.Regeling
 import Wetgeving.Rijk.AlgemeneWetGelijkeBehandeling.Regeling
@@ -70,6 +71,7 @@ import Wetgeving.Rijk.BeschikkingStaatsloterij.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
 import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
+import Wetgeving.Rijk.BesluitBestuursorganenWNo.Regeling
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
 import Wetgeving.Rijk.BesluitErkenningenWegverkeer.Regeling
@@ -155,6 +157,8 @@ import Wetgeving.Rijk.Uitleveringswet.Regeling
 import Wetgeving.Rijk.UitvoeringsbesluitArt437.Regeling
 import Wetgeving.Rijk.UitvoeringswetAVG.Regeling
 import Wetgeving.Rijk.VaststellingsbesluitBinnenvaartpolitiereglement.Regeling
+import Wetgeving.Rijk.VergoedingenbesluitWNo2006.Regeling
+import Wetgeving.Rijk.Veteranenwet.Regeling
 import Wetgeving.Rijk.Vreemdelingenbesluit2000.Regeling
 import Wetgeving.Rijk.Vreemdelingenwet2000.Regeling
 import Wetgeving.Rijk.VrijstellingenbesluitWinkeltijdenwet.Regeling
@@ -179,6 +183,7 @@ import Wetgeving.Rijk.WetBeschermingBedrijfsgeheimen.Regeling
 import Wetgeving.Rijk.WetBeschermingKlokkenluiders.Regeling
 import Wetgeving.Rijk.WetBibob.Regeling
 import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.Regeling
+import Wetgeving.Rijk.WetCollegeVoorDeRechtenVanDeMens.Regeling
 import Wetgeving.Rijk.WetDigitaleOverheid.Regeling
 import Wetgeving.Rijk.WetDonorgegevensKunstmatigeBevruchting.Regeling
 import Wetgeving.Rijk.WetEconomischeDelicten.Regeling

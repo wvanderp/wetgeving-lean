@@ -1,4 +1,15 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetNationaleOmbudsman.H01.EigenVoorziening
+import Wetgeving.Rijk.WetNationaleOmbudsman.H01.Toepassingsbereik
+import Wetgeving.Rijk.WetNationaleOmbudsman.H02.Ambt
+import Wetgeving.Rijk.WetNationaleOmbudsman.H02.Substituut
+import Wetgeving.Rijk.WetNationaleOmbudsman.H02a.Kinderombudsman
+import Wetgeving.Rijk.WetNationaleOmbudsman.H02b.Veteranenombudsman
+import Wetgeving.Rijk.WetNationaleOmbudsman.H03.Onderzoek
+import Wetgeving.Rijk.WetNationaleOmbudsman.H04.Slotbepalingen
+import Wetgeving.Rijk.WetNationaleOmbudsman.Samenhang.Decentraal
+import Wetgeving.Rijk.WetNationaleOmbudsman.Samenhang.Rijk
+import Wetgeving.Rijk.WetNationaleOmbudsman.Scenarios.MeisjeBeltOverLeerplichtambtenaar
 
 /-! # Wet Nationale ombudsman -/
 
@@ -9,6 +20,5 @@ def regeling : Regelingsgegevens where
   soort := .wet
   id := some "BWBR0003372"
   toestand := some "2022-07-01"
-  bron := some "https://wetten.overheid.nl/BWBR0003372/2024-02-09"
 
 end Wetgeving.WetNationaleOmbudsman
