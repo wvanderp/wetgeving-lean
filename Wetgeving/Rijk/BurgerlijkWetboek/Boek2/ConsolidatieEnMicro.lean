@@ -75,6 +75,53 @@ grenzen. De jaarcijfers bevatten de volgens de wet mee te tellen groepscijfers. 
 def art2_395a_microregime (openbaarBelang : Bool) (jaren : List Jaarcijfers) : Bool :=
   !openbaarBelang && tweeJaarOpRij ((jaren.head?.map (·.micro)).getD false) (jaren.map (·.micro))
 
+/-- Art. 2:395a lid 3 en 4: de modelposten voor de beperkte balans. De bedragen
+van de posten en de gegevens over geplaatst kapitaal worden afzonderlijk ingevuld. -/
+@[artikel "2:395a" 3, artikel "2:395a" 4]
+inductive Microbalanspost where
+  | hoofdrubrieken | kostenOprichtingEnAandelenuitgifte | opgevraagdeStortingenGeplaatstKapitaal
+  | eigenVermogenSamen | voorzieningen | schuldenSamenMetLooptijden
+  | overlopendeBedrijfskostenNietOpgenomen | gegevensGeplaatstKapitaalNv
+  deriving DecidableEq, Repr
+
+/-- Art. 2:395a lid 3 en 4: bij weglating van de overlopende posten voor overige
+bedrijfskosten wordt dat onderaan vermeld. Bij een nv komen daar de gegevens
+uit art. 2:378 lid 3, tweede zin, bij. -/
+@[artikel "2:395a" 3, artikel "2:395a" 4]
+def art2_395a_balansposten (vorm : Rechtsvorm) (overlopendeBedrijfskostenWeggelaten : Bool) :
+    List Microbalanspost :=
+  [.hoofdrubrieken, .kostenOprichtingEnAandelenuitgifte, .opgevraagdeStortingenGeplaatstKapitaal, .eigenVermogenSamen,
+    .voorzieningen, .schuldenSamenMetLooptijden] ++
+    (if overlopendeBedrijfskostenWeggelaten then [.overlopendeBedrijfskostenNietOpgenomen] else []) ++
+    (if vorm == .naamlozeVennootschap then [.gegevensGeplaatstKapitaalNv] else [])
+
+/-- Art. 2:395a lid 5: de vereiste posten van de winst- en verliesrekening
+volgens 2:377, met de wettelijke weglatingen en samentrekking. -/
+@[artikel "2:395a" 5]
+inductive Microresultaatpost where
+  | belastingenGewoneBedrijfsuitoefening | resultaatGewoneBedrijfsuitoefeningNaBelastingen
+  | nettoOmzet | overigeBedrijfsopbrengsten | lonen | kostenGrondstoffenEnHulpstoffen
+  | afschrijvingenEnWaardeverminderingenSamen | overigeBedrijfskosten
+  deriving DecidableEq, Repr
+
+/-- Art. 2:395a lid 5: de beperkte winst- en verliesrekening. -/
+@[artikel "2:395a" 5]
+def art2_395a_resultaatposten : List Microresultaatpost :=
+  [.belastingenGewoneBedrijfsuitoefening, .resultaatGewoneBedrijfsuitoefeningNaBelastingen,
+    .nettoOmzet, .overigeBedrijfsopbrengsten, .lonen, .kostenGrondstoffenEnHulpstoffen,
+    .afschrijvingenEnWaardeverminderingenSamen,
+    .overigeBedrijfskosten]
+
+/-- Weglating van overlopende posten leidt tot een vermelding op de balans.
+De nv vermeldt bovendien gegevens over het geplaatst kapitaal, de bv hoeft dat
+niet onder deze bepaling. De winst- en verliesrekening toont het resultaat. -/
+theorem art2_395a_verkortePosten :
+    (art2_395a_balansposten .naamlozeVennootschap true).contains .gegevensGeplaatstKapitaalNv = true ∧
+    (art2_395a_balansposten .beslotenVennootschap true).contains .gegevensGeplaatstKapitaalNv = false ∧
+    (art2_395a_balansposten .beslotenVennootschap true).contains .overlopendeBedrijfskostenNietOpgenomen = true ∧
+    (art2_395a_balansposten .beslotenVennootschap false).contains .overlopendeBedrijfskostenNietOpgenomen = false ∧
+    art2_395a_resultaatposten.contains .resultaatGewoneBedrijfsuitoefeningNaBelastingen = true := by decide
+
 /-- Art. 2:395a lid 6: bij het microregime geldt afdeling 9 over accountantscontrole niet. -/
 @[artikel "2:395a" 6]
 def art2_395a_controleVereist (f : Ondernemingsfeiten) (r : Rechtsvorm)

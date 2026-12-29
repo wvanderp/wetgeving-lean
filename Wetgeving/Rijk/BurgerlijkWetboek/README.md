@@ -185,27 +185,37 @@ voldoende openbaarmaking, kennisname en kennisgeving.
 
 [ConsolidatieEnMicro.lean](Boek2/ConsolidatieEnMicro.lean) bevat de grenzen van het microregime, het meetellen van groepscijfers
 en uitzonderingen op consolidatie (2:395a, 2:396 lid 2, 2:397 lid 2, 2:407 en 2:408).
-Voor 2:395a zijn de afzonderlijke balans- en resultaatposten van leden 3–5 nog niet uitgewerkt. Gelijkwaardigheid van de
-stukken en de fiscale grondslagen zijn invoer. Art. 2:4 rekent met de plicht om een vereffenaar te benoemen; de bijbehorende
-procedure uit art. 2:22 staat nog open.
+De beperkte balans en winst- en verliesrekening zijn opgenomen. Gelijkwaardigheid van de stukken en de fiscale grondslagen
+zijn invoer. De indieningstermijnen, taalvereisten en vrijstellingen staan in [Openbaarmaking.lean](Boek2/Openbaarmaking.lean) (2:394).
+
+[OntbindingEnVereffening.lean](Boek2/OntbindingEnVereffening.lean) werkt 2:17–2:19, 2:21–2:23c en 2:25 uit.
+[OntbindingKamer.lean](Boek2/OntbindingKamer.lean) bevat 2:19a–2:19c. Voor 2:19c lid 2 staan de overeenkomstig toepasselijke
+artikelen van de Faillissementswet als afhankelijkheden vermeld. Details van faillissementsafwikkeling ontbreken.
+De gevolgen van de voorlopige voorzieningen uit 2:22 zijn gemodelleerd met de inschrijving en de kennis van de wederpartij.
 
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 
-Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Van deze boeken staat verder nog weinig in Lean.
+Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Boek 2 en Boek 6 hebben daarnaast de hieronder beschreven thematische uitwerkingen.
 
 | Bestand | Artikelen | Gebruikt door |
 |---|---|---|
 | `Boek2/Rechtsvormen.lean` | 2:3, 2:53, 2:64, 2:175 | titel 9 en de Wet op de ondernemingsraden |
-| `Boek2/Groep.lean` | 2:24a, 2:24b, 2:24c | – |
+| `Boek2/Groep.lean` | 2:24a–2:24d | – |
 | `Boek2/VerbodenRechtspersoon.lean` | 2:20 | Wetboek van Strafrecht 140 en 184a |
 | `Boek2/Jaarrekening.lean` | 2:360–2:362, 2:392, 2:393, 2:396–2:398, 2:405 | Awb, Gemeentewet, Provinciewet, Waterschapswet, Wet RO, Wet op de ondernemingsraden |
 | `Boek4/Erfopvolging.lean` | 4:10, 4:115, 4:117, 4:130 | – |
+| `Boek6/Verbintenissen.lean` | 6:1–6:14 | 3:322, 6:60 en 6:127 |
+| `Boek6/VoorwaardenEnKeuze.lean` | 6:15–6:29 | 3:38, 3:120–3:124, 3:170 en 6:203 |
+| `Boek6/Nakoming.lean` | 6:30–6:51 | 6:52, 6:73 en 6:203 |
+| `Boek6/OnverschuldigdeBetaling.lean` | 6:203–6:211 | 3:84, 3:120–3:124 en 6:276 |
 | `Boek6/Tekortkoming.lean` | 6:64, 6:74–6:90 | Awb 4:97, Besluit vergoeding incassokosten 1, 3:84, 3:248, 3:268 en 6:212 |
-| `Boek6/Schuldeisersverzuim.lean` | 6:52 lid 1, 6:53–6:63 en 6:262–6:264 | `Tekortkoming.lean` |
+| `Boek6/Schuldeisersverzuim.lean` | 6:52–6:63 en 6:262–6:264 | `Tekortkoming.lean` |
 | `Boek6/Boetebeding.lean` | 6:91–6:94 | – |
 | `Boek6/Inbewaringstelling.lean` | 6:65–6:73 | 3:307, 6:60–6:63 en 6:119 |
 | `Boek6/Verrijking.lean` | 6:212 | 6:78 en 6:273 |
 | `Boek6/Ontbinding.lean` | 6:265–6:279 | 3:120–3:124, 3:311 en 6:78 |
+| `Boek6/AanbodEnAanvaarding.lean` | 6:213 lid 2, 6:214–6:227, 6:228–6:230 | 3:37 en Boek 3, titel 2 |
+| `Boek6/ElektronischContracteren.lean` | 6:227a lid 2, 6:227b en 6:227c | 3:15d en 6:227a lid 1 |
 | `Boek6/ElektronischeVorm.lean` | 6:227a lid 1 | 1:15, 3:258, 6:267 |
 | `Boek6/WettelijkeRente.lean` | 6:119, 6:119a, 6:120 lid 1, 6:125 | Awb 4:98 |
 | `Boek6/Verrekening.lean` | 6:127, 6:129 | Awb 4:93 |
@@ -223,10 +233,13 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 Bij art. 6:52 blijft het oordeel over voldoende samenhang invoer. De voorbeelden van lid 2 zijn daarbij geen dwingende criteria.
 Bij art. 6:67 worden wettelijke consignatie en de plaats en het beroep van de bewaarder meegegeven. De overige regels over
 gerechtelijke bewaring zijn hier nog niet uitgewerkt. Art. 6:90 koppelt het behoud van rechten bij noodverkoop aan schadeplichtigheid.
+De rangschikking uit art. 6:43 laat een eventuele afrondingsrest bij evenredige toerekening afzonderlijk zien.
 Bij 6:278 werken bijbetalingen met positieve oorspronkelijke waarden en ronden ze naar boven af op hele centen.
 Of een termijn redelijk is, een tekortkoming ernstig genoeg of klagen op tijd, is invoer. Rechtspraak over deze artikelen is niet geraadpleegd.
 
 `Samenhang/VerzuimEnUitwinning.lean` verbindt het verzuim met de verkoop van pand en hypotheek. [`Scenarios/KeukenKomtNiet.lean`](Scenarios/KeukenKomtNiet.lean) volgt een koper van streefdatum tot ontbinding.
+[`Samenhang/HoofdelijkeBestuurders.lean`](Samenhang/HoofdelijkeBestuurders.lean) verbindt art. 2:11 met het recht op
+nakoming voor het geheel uit art. 6:7.
 
 Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Van 6:193a en 6:230g zijn alleen de begrippen consument, handelaar, handelspraktijk, overeenkomst op afstand en
 overeenkomst buiten de verkoopruimte een regel.

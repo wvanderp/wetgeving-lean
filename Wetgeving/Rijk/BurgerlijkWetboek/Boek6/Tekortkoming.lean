@@ -91,6 +91,8 @@ inductive Verzuimgrond where
   | schadevergoeding (ontstaan : Dag)
   /-- Onder c: op `ontvangen` moest de schuldeiser uit een mededeling van de schuldenaar afleiden dat die zal tekortschieten. -/
   | mededeling (ontvangen : Dag)
+  /-- Art. 6:205: een onverschuldigd gegeven goed te kwader trouw aangenomen. -/
+  | onverschuldigdTeKwaderTrouw (ontvangen : Dag)
   deriving DecidableEq, Repr
 
 /-- Art. 6:82 en 6:83: de eerste dag waarop deze grond verzuim geeft. -/
@@ -98,7 +100,7 @@ inductive Verzuimgrond where
 def Verzuimgrond.vanaf : Verzuimgrond → Option Dag
   | .ingebrekestelling i => i.verzuimVanaf
   | .termijn uiterlijk anders => if anders then none else some (uiterlijk + 1)
-  | .schadevergoeding d | .mededeling d => some d
+  | .schadevergoeding d | .mededeling d | .onverschuldigdTeKwaderTrouw d => some d
 
 /-! ## De gevolgen vóór de opeisbaarheid (art. 6:80) -/
 

@@ -275,6 +275,8 @@ inductive Verlengingsgrond where
   | beneficiairAanvaardeNalatenschap
   /-- f: de schuldenaar verbergt opzettelijk de schuld of haar opeisbaarheid. -/
   | verborgenSchuld
+  /-- Art. 2:19a lid 8 en 2:23c lid 2: de rechtspersoon bestaat tijdelijk niet. -/
+  | tijdelijkNietBestaandeRechtspersoon
   deriving DecidableEq, Repr
 
 /-- Een verlengingsgrond in de tijd. -/

@@ -58,6 +58,23 @@ def Opschortingsgrond.magOpschorten (g : Opschortingsgrond) (b : Opschortingsbel
   | .nietNagekomen niet deel recht => niet && (!deel || recht)
   | .vrees na grond deel recht => na && grond && (!deel || recht)
 
+/-- Art. 6:52 lid 2: dezelfde rechtsverhouding of regelmatige zaken over en weer
+kunnen voldoende samenhang opleveren. Het oordeel of de aanwezige aanwijzing
+die samenhang in dit geval rechtvaardigt, blijft invoer. -/
+@[artikel "6:52" 2]
+def art6_52_lid2_aanwijzing (zelfdeRechtsverhouding regelmatigZakenGedaan : Bool) : Bool :=
+  zelfdeRechtsverhouding || regelmatigZakenGedaan
+
+/-- Regelmatige wederzijdse zaken kunnen samenhang dragen. Een aanwijzing alleen
+geeft bij afwijzing van voldoende samenhang of zonder opeisbare vordering nog
+geen recht op opschorting. -/
+theorem art6_52_lid2_geenAutomatischeOpschorting :
+    art6_52_lid2_aanwijzing false false = false ∧
+    art6_52_lid2_aanwijzing false true = true ∧
+    art6_52_lid2_aanwijzing true false = true ∧
+    (Opschortingsgrond.algemeen false (art6_52_lid2_aanwijzing true false)).magOpschorten {} = false ∧
+    (Opschortingsgrond.algemeen true false).magOpschorten {} = false := by decide
+
 /-- **Zekerheid stellen dwingt een ander niet tot presteren bij een koop, wel bij losse schulden over en weer.** -/
 theorem art6_264_zekerheid : let borg : Opschortingsbeletsel := { zekerheidGesteld := true }
     (Opschortingsgrond.nietNagekomen true false false).magOpschorten borg = true ∧ (Opschortingsgrond.algemeen true true).magOpschorten borg = false ∧
@@ -97,9 +114,10 @@ verjaring de rechtsvordering afweren, terwijl de schuldenaar zijn tegenprestatie
 @[artikel "6:56"]
 theorem art6_56_naVerjaring (opeisbaar : Dag) (b : Opschortingsbeletsel) (hb : b.belet false = false)
     (laatste : Dag) (h : (Vordering.nakomingOvereenkomst opeisbaar).laatsteDag = some laatste) :
-    (Vordering.nakomingOvereenkomst opeisbaar).laatsteDag.any (· < laatste + 1) = true ∧
+    art3_322_afgewezen (isVerjaard (Vordering.nakomingOvereenkomst opeisbaar).laatsteDag (laatste + 1))
+      true none (laatste + 1) = true ∧
       (Opschortingsgrond.algemeen true true).magOpschorten b = true := by
-  simp [h, Opschortingsgrond.magOpschorten, Opschortingsgrond.wederkerig, hb]
+  simp [h, art3_322_afgewezen, isVerjaard, Opschortingsgrond.magOpschorten, Opschortingsgrond.wederkerig, hb]
 
 /-! ## Wanneer de schuldeiser in verzuim is (art. 6:58 en 6:59) -/
 

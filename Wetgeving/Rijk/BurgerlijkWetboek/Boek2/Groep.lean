@@ -132,4 +132,46 @@ theorem art2_24c_samen : let v : Vennootschap := ⟨3, 100, 0, 0, 1000⟩
 theorem art2_24c_vennoot (d a : Bool) (c : Concern) (m : Nat) (v : Vennootschap) (h : (c.samen [m] v.nr).any (·.volledigAansprakelijk) = true) :
     art2_24c_lid2_inVennootschap true a d = true ∧ c.beheerst [m] v = true := by simp [art2_24c_lid2_inVennootschap, Concern.beheerst, h]
 
+/-- Art. 2:24d: een lidmaatschap of aandeel is stemgerechtigd, wettelijk
+stemloos of stemloos door een statutaire regeling voor een bv (art. 2:228 lid 5). -/
+@[artikel "2:24d" 1, artikel "2:24d" 2]
+inductive StemrechtVoorTelling where
+  | stemgerechtigd | wettelijkStemloos | statutairStemloosBv
+
+/-- Art. 2:24d lid 1 en 2: zonder stem tellen lidmaatschappen of aandelen niet mee.
+De opgesomde wettelijke berekeningen tellen statutair stemloze bv-aandelen wel mee. -/
+@[artikel "2:24d" 1, artikel "2:24d" 2]
+def StemrechtVoorTelling.teltMee (artikelnummer : String) : StemrechtVoorTelling → Bool
+  | .stemgerechtigd => true
+  | .wettelijkStemloos => false
+  | .statutairStemloosBv =>
+    (["24c", "63a", "152", "201a", "220", "224a", "262", "265a", "333a lid 2",
+      "334ii lid 2", "336a lid 1", "346", "379 lid 1", "379 lid 2", "407 lid 2", "408 lid 1", "414"] :
+      List String).contains artikelnummer
+
+/-- Bij de dochtertoets tellen statutair stemloze aandelen niet mee. Bij de
+kapitaaltoets voor de deelneming uit art. 2:24c tellen zij wel mee. -/
+theorem art2_24d_stemloosKapitaal :
+    StemrechtVoorTelling.statutairStemloosBv.teltMee "24a" = false ∧
+    StemrechtVoorTelling.statutairStemloosBv.teltMee "24c" = true ∧
+    StemrechtVoorTelling.wettelijkStemloos.teltMee "24c" = false ∧
+    StemrechtVoorTelling.statutairStemloosBv.teltMee "408 lid 1" = true := by decide
+
+/-- Art. 2:24c en 2:24d lid 2: in de kapitaaltelling voor een deelneming
+blijft statutair stemloos kapitaal van een bv meetellen. -/
+@[artikel "2:24c" 1, artikel "2:24d" 2]
+def Concern.verschaftKapitaalMetStemrecht (c : Concern) (moeder van : Nat)
+    (stemrecht : Belang → StemrechtVoorTelling) : Nat :=
+  (((c.samen (moeder :: c.dochters moeder) van).filter
+    (fun belang => (stemrecht belang).teltMee "24c")).map (·.kapitaal)).sum
+
+/-- De kapitaaltelling blijft gelijk als alle belangen statutair stemloze
+bv-aandelen zijn. De dochterrelaties worden door deze kapitaaltelling niet gewijzigd. -/
+theorem art2_24d_kapitaal (c : Concern) (moeder van : Nat) :
+    c.verschaftKapitaalMetStemrecht moeder van (fun _ => .statutairStemloosBv) =
+      c.verschaftKapitaal moeder van := by
+  have h : (c.samen (moeder :: c.dochters moeder) van).filter (fun _ => true) =
+      c.samen (moeder :: c.dochters moeder) van := List.filter_eq_self.mpr (fun _ _ => rfl)
+  simp [Concern.verschaftKapitaalMetStemrecht, Concern.verschaftKapitaal, StemrechtVoorTelling.teltMee, h]
+
 end Wetgeving.BurgerlijkWetboek

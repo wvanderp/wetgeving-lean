@@ -1,5 +1,7 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verkrijging
 
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrijking
+
 /-!
 # Burgerlijk Wetboek Boek 3, titel 5: bezit en houderschap (art. 3:107–3:125)
 
@@ -151,7 +153,7 @@ structure Bezitsrekening where
   kosten : Nat := 0
   /-- Schade waarvoor de bezitter uit hoofde van zijn bezit jegens derden aansprakelijk is (titel 3 van Boek 6, nog niet in Lean). -/
   schadeDerden : Nat := 0
-  /-- Het deel van de kosten dat de bezitter via ongerechtvaardigde verrijking kan vragen (art. 6:212, nog niet in Lean). -/
+  /-- Het deel van de kosten dat de bezitter via ongerechtvaardigde verrijking kan vragen (art. 6:212, zie ook Bezitsrekening.metVerrijking). -/
   kostenAlsVerrijking : Nat := 0
   deriving DecidableEq, Repr
 
@@ -166,6 +168,21 @@ def Bezitsrekening.vergoeding (r : Bezitsrekening) (teGoederTrouw : Bool) (matig
     let vol := (r.kosten + r.schadeDerden) - (r.vruchtenVoorInroepen + r.overigeVoordelen)
     matiging.elim vol (min vol)
   else r.kostenAlsVerrijking
+
+/-- Art. 3:121 lid 2 met art. 6:212: bereken de vergoeding van de bezitter te
+kwader trouw binnen de grenzen van ongerechtvaardigde verrijking ten koste van hem. -/
+@[artikel "3:121" 2]
+def Bezitsrekening.metVerrijking (r : Bezitsrekening) (verrijking : Nat)
+    (redelijkMaximum : Option Nat := none) (verminderingen : List VerminderingVerrijking := []) : Bezitsrekening :=
+  { r with kostenAlsVerrijking := art6_212_vergoeding r.kosten verrijking redelijkMaximum verminderingen }
+
+/-- De bezitter te kwader trouw ontvangt bij verrijking alleen het laagste
+bedrag uit gemaakte kosten, verrijking en de redelijke grens. -/
+theorem art3_121_ongerechtvaardigdeVerrijking :
+    let r : Bezitsrekening := { kosten := 500 }
+    (r.metVerrijking 300).vergoeding false = 300 ∧
+    (r.metVerrijking 700).vergoeding false = 500 ∧
+    (r.metVerrijking 700 (some 250)).vergoeding false = 250 := by decide
 
 /-- **De bezitter te goeder trouw hoeft nooit bij te betalen over de tijd voor de opeising, ook niet als hij meer kreeg dan hij uitgaf.** -/
 theorem art3_120_overschot (r : Bezitsrekening) (h : r.vruchtenNaInroepen = 0) (hv : r.kosten + r.schadeDerden ≤ r.vruchtenVoorInroepen) : r.afTeGeven true = 0 ∧ r.vergoeding true = 0 := by
