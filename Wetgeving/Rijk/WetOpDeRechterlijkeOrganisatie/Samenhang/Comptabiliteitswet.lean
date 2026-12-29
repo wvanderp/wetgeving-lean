@@ -31,6 +31,9 @@ theorem spoeduitgave_verschil (b : Bool) : ({ begrotingHeeftInstemming := false,
     ({ begrotingHeeftInstemming := false, vrijgegevenPost := true } : Gerechtsuitgave).toegestaan = true ∧ ({ begrotingHeeftInstemming := false, instemmingVoorDezeUitgave := true } : Gerechtsuitgave).toegestaan = true ∧ Comptabiliteitswet2016.magAangaan true false = false := by cases b <;> decide
 
 /-- **De Raad heeft een accountant nodig, een gerecht niet.** Bij de Raad moet ook de minister de controle kunnen inzien. -/
-theorem verslag_accountant (a i f : Bool) : (Verslag.mk true true true a i f).volledig .gerecht = true ∧ (Verslag.mk true true true a i f).volledig .raad = (a && i && f) ∧ (Verslag.mk true true false true true true).volledig .gerecht = false := by cases a <;> cases i <;> cases f <;> decide
+theorem verslag_accountant (a : Option BurgerlijkWetboek.Controleur) (i f : Bool) : (Verslag.mk true true true a i f).volledig .gerecht = true ∧ (Verslag.mk true true true a i f).volledig .raad = (a.any (·.bevoegd) && i && f) ∧ (Verslag.mk true true false (some .registeraccountant) true true).volledig .gerecht = false ∧
+    (Verslag.mk true true true (some .ander) true true).volledig .raad = false := by
+  refine ⟨rfl, ?_, rfl, rfl⟩
+  cases i <;> cases f <;> simp [Verslag.volledig]
 
 end Wetgeving.WetOpDeRechterlijkeOrganisatie

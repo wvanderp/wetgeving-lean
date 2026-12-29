@@ -26,9 +26,7 @@ vereist FinancieleVerhoudingswet art "17" voor verklaringGoedkeurend omdat "spec
 gedeputeerde staten. -/
 @[artikel "217" 1, artikel "217" 2, artikel "217" 4, artikel "217" 5, artikel "217" 7]
 def controleInOrde (c : Gemeentewet.Accountantscontrole) (_inProvincialeDienst : Bool) : Bool :=
-  c.verordening && c.aangewezenDoorRaad && c.bevoegdAccountant && c.bevindingenInrichting && c.tabelFouten && c.naarRaadEnCollege
-
-vereist BurgerlijkWetboek art "2:393" lid 1 voor controleInOrde omdat "wie de jaarrekening mag controleren"
+  c.verordening && c.aangewezenDoorRaad && c.accountant.bevoegd && c.bevindingenInrichting && c.tabelFouten && c.naarRaadEnCollege
 
 /-- Art. 217 lid 6: nadere regels over reikwijdte en verslaglegging kunnen alleen bij algemene maatregel van bestuur, niet krachtens. -/
 @[artikel "217" 6]

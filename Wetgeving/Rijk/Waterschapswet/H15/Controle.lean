@@ -21,17 +21,15 @@ def verklaringGoedkeurend (v : Gemeentewet.Accountantsverklaring) : Bool := v.ge
 
 /-- Art. 109 lid 1, 2, 4 en 5: is de controle in orde? Volgens een verordening, door een aangewezen bevoegde accountant, met bevindingen over de inrichting, aan het algemeen bestuur en een afschrift aan het dagelijks bestuur. Een tabel van fouten is niet verplicht. -/
 @[artikel "109" 1, artikel "109" 2, artikel "109" 4, artikel "109" 5]
-def controleInOrde (c : Gemeentewet.Accountantscontrole) : Bool := c.verordening && c.aangewezenDoorRaad && c.bevoegdAccountant && c.bevindingenInrichting && c.naarRaadEnCollege
-
-vereist BurgerlijkWetboek art "2:393" lid 1 voor controleInOrde omdat "wie de jaarrekening mag controleren"
+def controleInOrde (c : Gemeentewet.Accountantscontrole) : Bool := c.verordening && c.aangewezenDoorRaad && c.accountant.bevoegd && c.bevindingenInrichting && c.naarRaadEnCollege
 
 /-- Art. 109 lid 6: nadere regels over reikwijdte en verslaglegging kunnen alleen bij algemene maatregel van bestuur, niet krachtens. -/
 @[artikel "109" 6]
 def art109_lid6_nadereRegels (bijAmvb _krachtensAmvb : Bool) : Bool := bijAmvb
 
 /-- **De accountant van een waterschap kijkt niet naar specifieke uitkeringen van het Rijk**: een verklaring die een gemeente te weinig zou zijn, is hier goed. Elke andere eis telt. -/
-theorem controle_naastGemeentewet (g s r j v a b i t n : Bool) : verklaringGoedkeurend ⟨g, s, r, j⟩ = (g && r && j) ∧ (Gemeentewet.Accountantsverklaring.mk true false true true).goedkeurend = false ∧ verklaringGoedkeurend ⟨true, false, true, true⟩ = true ∧
-    controleInOrde ⟨v, a, b, i, t, n⟩ = (v && a && b && i && n) ∧ financieleVerordeningVolledig v a b i = (v && a && b && i) ∧ art109_lid6_nadereRegels v a = v := by
+theorem controle_naastGemeentewet (g s r j v a b i t n : Bool) (k : BurgerlijkWetboek.Controleur) : verklaringGoedkeurend ⟨g, s, r, j⟩ = (g && r && j) ∧ (Gemeentewet.Accountantsverklaring.mk true false true true).goedkeurend = false ∧ verklaringGoedkeurend ⟨true, false, true, true⟩ = true ∧
+    controleInOrde ⟨v, a, k, i, t, n⟩ = (v && a && k.bevoegd && i && n) ∧ financieleVerordeningVolledig v a b i = (v && a && b && i) ∧ art109_lid6_nadereRegels v a = v := by
   refine ⟨rfl, ?_, rfl, rfl, rfl, rfl⟩
   decide
 

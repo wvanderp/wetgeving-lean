@@ -103,6 +103,9 @@ oplegt.
 - **Register aan boord.** Art. 471 lid 1 onder 2° noemt voor het register van strafbare feiten art. 539u Sv, maar dat gaat over het melden van misdrijven; het register staat in art. 539v. Niet melden (art. 471a) wordt zwaarder bestraft dan het register niet bijhouden (`register_lichterDanMelding`).
 - **Art. 130b** voegt niets toe aan wat al uit art. 130 volgt (`art130b_overbodig`).
 
+- **Buitenlandse organisatie.** Een verklaring van art. 10:122 BW werkt al de dag na de uitspraak, maar doorgaan is pas strafbaar als zij onherroepelijk is (`buitenlandseOrganisatie_later`). In de
+  tussentijd kan de rechter een bevel geven (art. 10:122 lid 3 met 2:20 lid 5 BW). Bij een Nederlandse rechtspersoon sluiten bevel en verbod op elkaar aan (`verbod_zonderGat`).
+
 ## Boek 2 als geheel
 
 - **Vrijheidsstraf en boete.** Boven zes jaar hoort altijd een boete van de vijfde categorie. Bij precies zes jaar staat er 24 keer een lagere (`boete_bijLangeStraf`).

@@ -154,6 +154,8 @@ Boek 3:
   het binnentreden (art. 370) en het briefgeheim (art. 371) rekenen met haar.
 - De [Postwet 2009](../Postwet2009/README.md) bepaalt wie een verlener van de universele postdienst is, en dus welke postzegels art. 216 lid 2
   beschermt ([Samenhang/Postzegels.lean](Samenhang/Postzegels.lean)).
+- Het [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md) bepaalt welke organisatie verboden is; doorgaan is strafbaar volgens art. 140 lid 2 en 184a lid 2
+  ([Samenhang/VerbodenOrganisatie.lean](Samenhang/VerbodenOrganisatie.lean)).
 - De schadevergoedingsmaatregel (art. 36f) rekent met de onrechtmatige daad van art. 6:162 BW, het noodbevel (art. 443) met de Gemeentewet, en
   de identiteitsbewijzen (art. 231, 438 en 447e) met de Wet op de identificatieplicht.
 

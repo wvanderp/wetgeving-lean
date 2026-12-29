@@ -17,7 +17,7 @@ De wet regelt over wie je bij de Nationale ombudsman, de Kinderombudsman en de V
 | [`H02b/Veteranenombudsman.lean`](H02b/Veteranenombudsman.lean) | 11f–11i | de Veteranenombudsman |
 | [`H03/Onderzoek.lean`](H03/Onderzoek.lean) | 12–16 | samenloop met de Kamer, ministers, voorleiden, verslag |
 | [`H04/Slotbepalingen.lean`](H04/Slotbepalingen.lean) | 20 | naam |
-| [`Samenhang/`](Samenhang) | | verhouding tot de Grondwet, Awb, Woo, Wet RO, Gemeentewet, Provinciewet, Waterschapswet en Wgr |
+| [`Samenhang/`](Samenhang) | | verhouding tot de Grondwet, Awb, het Burgerlijk Wetboek (ontslag), Woo, Wet RO, Gemeentewet, Provinciewet, Waterschapswet en Wgr |
 | [`Scenarios/`](Scenarios) | | [een meisje belt over de leerplichtambtenaar](Scenarios/MeisjeBeltOverLeerplichtambtenaar.lean) |
 
 Uitvoering: het [Besluit bestuursorganen WNo](../BesluitBestuursorganenWNo/README.md) (art. 1a lid 1 onder e) en het [Vergoedingenbesluit 2006](../VergoedingenbesluitWNo2006/README.md) (art. 1c lid 2).

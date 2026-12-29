@@ -13,6 +13,7 @@ Wie is Nederlander, hoe word je het en hoe raak je het kwijt?
 - [H05/Verlies.lean](H05/Verlies.lean): art. 14–16A: intrekking, verlies door meerderjarigen en minderjarigen. `art15_lid1_c_verliesdag` rekent uit wanneer iemand die buiten de Unie woont het Nederlanderschap verliest, met paspoorten en tijdelijke terugkeer. Welk document de periode stuit, zegt `art15_lid4_stuit`.
 - [H06/Vaststelling.lean](H06/Vaststelling.lean) en [H07/Rechtsbescherming.lean](H07/Rechtsbescherming.lean): art. 17–20 en 22–22d.
 - [Samenhang/Vreemdelingenwet.lean](Samenhang/Vreemdelingenwet.lean): het beroep tegen een intrekking gaat ook over de ongewenstverklaring, en daarmee over het verblijf.
+- [Samenhang/ErkenningBuitenland.lean](Samenhang/ErkenningBuitenland.lean): een buitenlands partnerschap of een buitenlandse adoptie telt alleen als Boek 10 BW haar erkent (art. 1 lid 2 en 5b).
 - [H08/Slotbepalingen.lean](H08/Slotbepalingen.lean): art. 23–25, 28 en 29.
 
 Gekoppeld aan de [Wet vaststellingsprocedure staatloosheid](../WetVaststellingsprocedureStaatloosheid/README.md) (wie staatloos is), de [Algemene termijnenwet](../AlgemeneTermijnenwet/README.md), het [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md) (minderjarigheid), de [Vreemdelingenwet 2000](../Vreemdelingenwet2000/README.md) (het begrip vreemdeling), de [Wet op de identificatieplicht](../WetOpDeIdentificatieplicht/README.md) (soorten reisdocumenten), het [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md) (art. 14 lid 2) en de [Awb](../AlgemeneWetBestuursrecht/README.md) (beroepstermijn).

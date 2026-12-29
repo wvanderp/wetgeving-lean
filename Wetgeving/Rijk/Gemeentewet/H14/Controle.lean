@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.Gemeentewet.H09.Raad
 import Wetgeving.Rijk.Gemeentewet.H11a.Rekenkameronderzoek
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
@@ -59,9 +60,10 @@ def Accountantsverklaring.goedkeurend (v : Accountantsverklaring) : Bool :=
 structure Accountantscontrole where
   /-- Lid 1: de raad stelde regels, die toetsing van de rechtmatigheid waarborgen. -/
   verordening : Bool
-  /-- Lid 2: de raad wees hem aan; hij is accountant volgens art. 2:393 BW. -/
+  /-- Lid 2: de raad wees hem aan. -/
   aangewezenDoorRaad : Bool
-  bevoegdAccountant : Bool
+  /-- Lid 2: wie controleert; hij moet accountant zijn volgens art. 2:393 lid 1 BW. -/
+  accountant : BurgerlijkWetboek.Controleur
   /-- Lid 4 onder a: bevindingen over de inrichting van beheer en organisatie. -/
   bevindingenInrichting : Bool
   /-- Lid 4 onder b: de tabel van fouten en onzekerheden. -/
@@ -70,11 +72,15 @@ structure Accountantscontrole where
   naarRaadEnCollege : Bool
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "2:393" lid 1 voor Accountantscontrole omdat "wie de jaarrekening mag controleren"
-
 @[inherit_doc Accountantscontrole, artikel "213" 1, artikel "213" 2, artikel "213" 4, artikel "213" 5]
 def Accountantscontrole.inOrde (c : Accountantscontrole) : Bool :=
-  c.verordening && c.aangewezenDoorRaad && c.bevoegdAccountant && c.bevindingenInrichting && c.tabelFouten && c.naarRaadEnCollege
+  c.verordening && c.aangewezenDoorRaad && c.accountant.bevoegd && c.bevindingenInrichting && c.tabelFouten && c.naarRaadEnCollege
+
+/-- **Een boekhouder kan de jaarrekening van een gemeente niet controleren**, ook niet als de raad hem aanwijst; een accountant-administratieconsulent alleen met de
+aantekening van art. 2:393 lid 1 BW. -/
+theorem art213_boekhouder (v a i t n : Bool) (b : Bool) : (Accountantscontrole.mk v a .ander i t n).inOrde = false ∧
+    (Accountantscontrole.mk true true (.accountantAdministratieconsulent b) true true true).inOrde = b := by
+  cases b <;> simp [Accountantscontrole.inOrde, BurgerlijkWetboek.Controleur.bevoegd]
 
 /-- Art. 213 lid 6: nadere regels over reikwijdte en verslaglegging van de controle kunnen alleen bij algemene maatregel van bestuur, dus
 niet bij ministeriële regeling ("krachtens" ontbreekt). -/

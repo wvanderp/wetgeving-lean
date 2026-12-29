@@ -1,0 +1,115 @@
+import Basis.Verwijzing
+
+/-!
+# Burgerlijk Wetboek Boek 6, art. 6:107 en 6:108: schade van naasten bij letsel en overlijden
+
+Bron: BWBR0005289, toestand 9 december 2026.
+<https://wetten.overheid.nl/BWBR0005289/2026-12-09>
+
+De bedragen voor affectieschade staan in een algemene maatregel van bestuur, die nog niet is uitgewerkt.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-- De band met het slachtoffer "ten tijde van de gebeurtenis" (art. 6:107 lid 2 en 6:108 lid 4). -/
+@[artikel "6:107" 2, artikel "6:108" 4]
+inductive Naastenband where
+  /-- a: echtgenoot of geregistreerde partner. -/
+  | echtgenoot (gescheidenTafelEnBed : Bool)
+  /-- b: levensgezel. -/
+  | levensgezel (duurzaamGemeenschappelijkeHuishouding : Bool)
+  /-- c -/ | ouder
+  /-- d -/ | kind
+  /-- e: hij zorgde voor het slachtoffer. -/
+  | zorgdeVoor (duurzaamInGezinsverband : Bool)
+  /-- f: het slachtoffer zorgde voor hem. -/
+  | werdVerzorgdDoor (duurzaamInGezinsverband : Bool)
+  /-- g: een ander. `zoNauw`: de band is zo nauw dat redelijkheid en billijkheid eisen dat hij als naaste geldt (open norm). -/
+  | ander (zoNauw : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:107 lid 2 en 6:108 lid 4: hij is een naaste. De twee lijsten zijn gelijk. -/
+@[artikel "6:107" 2, artikel "6:108" 4]
+def Naastenband.isNaaste : Naastenband → Bool
+  | .echtgenoot g => !g
+  | .levensgezel d | .zorgdeVoor d | .werdVerzorgdDoor d => d
+  | .ouder | .kind => true
+  | .ander n => n
+
+/-- **Een broer of zus staat niet in de lijst.** Hij moet een bijzonder nauwe band aantonen, een ouder of kind niet. -/
+theorem naaste_broer (n : Bool) : (Naastenband.ander n).isNaaste = n ∧ Naastenband.ouder.isNaaste = true ∧ Naastenband.kind.isNaaste = true := ⟨rfl, rfl, rfl⟩
+
+/-! ## Letsel (art. 6:107) -/
+
+/-- Wat een ander dan het slachtoffer bij letsel kan vragen. -/
+@[artikel "6:107" 1]
+inductive Letselpost where
+  /-- a: kosten die een derde voor het slachtoffer maakte. `uitVerzekering`: hij deed dat op grond van een verzekering; `zelfVorderbaar`: het slachtoffer had ze zelf
+  kunnen vorderen. -/
+  | kostenDerde (uitVerzekering zelfVorderbaar : Bool)
+  /-- b: affectieschade. -/
+  | affectieschade (band : Naastenband) (ernstigEnBlijvendLetsel : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:107 lid 1: de aansprakelijke moet deze post vergoeden. Verweren tegen het slachtoffer (lid 5) zitten in `aansprakelijk`. -/
+@[artikel "6:107" 1, artikel "6:107" 5]
+def Letselpost.vergoed (aansprakelijk : Bool) : Letselpost → Bool
+  | .kostenDerde v z => aansprakelijk && !v && z
+  | .affectieschade b e => aansprakelijk && b.isNaaste && e
+
+/-! ## Overlijden (art. 6:108) -/
+
+/-- Wie levensonderhoud misloopt (art. 6:108 lid 1). -/
+@[artikel "6:108" 1]
+inductive OnderhoudGederfd where
+  /-- a: echtgenoot (niet van tafel en bed gescheiden), geregistreerde partner of minderjarig kind. -/
+  | partnerOfMinderjarigKind
+  /-- b: ander bloed- of aanverwant. -/
+  | verwant (voorzagErin rechterlijkVerplicht : Bool)
+  /-- c: huisgenoot. `aannemelijk`: zonder het overlijden was het zo doorgegaan en hij kan niet genoeg voor zichzelf zorgen. -/
+  | huisgenoot (alVoorDeGebeurtenis grotendeelsOnderhouden aannemelijk : Bool)
+  /-- d: huisgenoot voor wie de overledene het huishouden deed. -/
+  | huishouding (schadeDoorVervanging : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:108 lid 1 onder a–d. -/
+@[artikel "6:108" 1]
+def OnderhoudGederfd.gerechtigd : OnderhoudGederfd → Bool
+  | .partnerOfMinderjarigKind => true
+  | .verwant v r => v || r
+  | .huisgenoot a g n => a && g && n
+  | .huishouding s => s
+
+/-- Wat een ander bij overlijden kan vragen (art. 6:108 lid 1–3). -/
+@[artikel "6:108" 1, artikel "6:108" 2, artikel "6:108" 3]
+inductive Overlijdenspost where
+  | levensonderhoud (wie : OnderhoudGederfd)
+  /-- Lid 2: kosten van lijkbezorging die hij droeg, passend bij de omstandigheden van de overledene. -/
+  | lijkbezorging (droegKosten passend : Bool)
+  /-- Lid 3: affectieschade. -/
+  | affectieschade (band : Naastenband)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:108 lid 1–5: de aansprakelijke moet deze post vergoeden. -/
+@[artikel "6:108" 1, artikel "6:108" 2, artikel "6:108" 3, artikel "6:108" 5]
+def Overlijdenspost.vergoed (aansprakelijk : Bool) : Overlijdenspost → Bool
+  | .levensonderhoud w => aansprakelijk && w.gerechtigd
+  | .lijkbezorging k p => aansprakelijk && k && p
+  | .affectieschade b => aansprakelijk && b.isNaaste
+
+/-- Art. 6:108 lid 6: het bedrag voor affectieschade bij overlijden, na aftrek van wat hij al kreeg toen het slachtoffer nog leefde. -/
+@[artikel "6:108" 6]
+def art6_108_lid6_nogTeBetalen (bedrag alOntvangen : Nat) : Nat := bedrag - alOntvangen
+
+/-- **Overlijdt het slachtoffer later alsnog, dan wordt affectieschade niet dubbel betaald.** Samen krijgt de naaste het hoogste van de twee bedragen. -/
+theorem art6_108_lid6_nietDubbel (b o : Nat) : o + art6_108_lid6_nogTeBetalen b o = max b o := by unfold art6_108_lid6_nogTeBetalen; omega
+
+/-- **Een gebroken been geeft de ouders geen affectieschade, blijvend ernstig letsel en overlijden wel.** -/
+theorem affectieschade_drempel : (Letselpost.affectieschade .ouder false).vergoed true = false ∧ (Letselpost.affectieschade .ouder true).vergoed true = true ∧
+    (Overlijdenspost.affectieschade .ouder).vergoed true = true := by decide
+
+/-- **Wie wel om de overledene gaf maar niet van hem leefde, krijgt geen levensonderhoud**, en wie van hem leefde, is daarom nog geen naaste. -/
+theorem onderhoud_nietNaaste : (Overlijdenspost.levensonderhoud (.verwant false false)).vergoed true = false ∧
+    (Overlijdenspost.levensonderhoud (.verwant true false)).vergoed true = true ∧ (Overlijdenspost.affectieschade (.ander false)).vergoed true = false := by decide
+
+end Wetgeving.BurgerlijkWetboek

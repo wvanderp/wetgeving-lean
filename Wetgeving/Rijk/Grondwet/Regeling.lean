@@ -19,6 +19,7 @@ import Wetgeving.Rijk.Grondwet.H06.RechterlijkeMacht
 import Wetgeving.Rijk.Grondwet.H06.Rechtspraak
 import Wetgeving.Rijk.Grondwet.H07.Decentraal
 import Wetgeving.Rijk.Grondwet.H08.Herziening
+import Wetgeving.Rijk.Grondwet.Samenhang.Arbeid
 import Wetgeving.Rijk.Grondwet.Samenhang.Delegatie
 import Wetgeving.Rijk.Grondwet.Samenhang.Meerderheden
 

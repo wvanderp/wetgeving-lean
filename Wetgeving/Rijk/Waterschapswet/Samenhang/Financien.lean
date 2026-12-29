@@ -44,7 +44,7 @@ theorem lasten_naastProvinciewet (b a n : Nat) : Provinciewet.art193_lid3_magLas
 
 /-- Wat een waterschap goed genoeg controleert, kan bij een provincie tekortschieten: daar telt ook de tabel van fouten bij specifieke uitkeringen, en het geld van het Rijk. Omgekeerd voldoet een provinciale controle altijd. -/
 theorem controle_naastProvinciewet (v : Gemeentewet.Accountantsverklaring) (c : Gemeentewet.Accountantscontrole) (a b x y : Bool) (i : Bool) : (Provinciewet.verklaringGoedkeurend v = true → verklaringGoedkeurend v = true) ∧ (Provinciewet.controleInOrde c i = true → controleInOrde c = true) ∧
-    financieleVerordeningVolledig a b x y = Provinciewet.financieleVerordeningVolledig a b x y ∧ controleInOrde ⟨true, true, true, true, false, true⟩ = true ∧ Provinciewet.controleInOrde ⟨true, true, true, true, false, true⟩ i = false := by
+    financieleVerordeningVolledig a b x y = Provinciewet.financieleVerordeningVolledig a b x y ∧ controleInOrde ⟨true, true, .registeraccountant, true, false, true⟩ = true ∧ Provinciewet.controleInOrde ⟨true, true, .registeraccountant, true, false, true⟩ i = false := by
   refine ⟨fun h => ?_, fun h => ?_, rfl, rfl, rfl⟩
   · simp only [Provinciewet.verklaringGoedkeurend, verklaringGoedkeurend, Bool.and_eq_true] at h ⊢; exact ⟨⟨h.2, h.1.1.2⟩, h.1.1.1⟩
   · simp only [Provinciewet.controleInOrde, controleInOrde, Bool.and_eq_true] at h ⊢; exact ⟨h.1.1, h.2⟩

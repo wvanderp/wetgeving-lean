@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Beslistermijn
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Subsidievaststelling
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H05.Toezicht
@@ -67,19 +68,41 @@ structure Art4_62_Activiteitenplan where
 def Art4_62_Activiteitenplan.voldoet (p : Art4_62_Activiteitenplan) : Bool :=
   p.activiteiten && p.doelstellingen && p.middelenPerActiviteit
 
+/-- Het financiële stuk bij een eerste aanvraag (art. 4:64 lid 1 onder b). -/
+@[artikel "4:64" 1]
+inductive Art4_64_Financieel where
+  /-- "de laatst opgemaakte jaarrekening als bedoeld in artikel 361 van Boek 2", met de onderdelen die zij bevat. -/
+  | jaarrekening (onderdelen : List BurgerlijkWetboek.Jaarrekeningstuk)
+  /-- Balans en staat van baten en lasten, met toelichting. -/
+  | balansEnStaat
+  /-- Een verslag over de financiële positie. `andereOntbreken`: de andere bescheiden zijn er niet. -/
+  | verslagPositie (andereOntbreken : Bool)
+  | geen
+  deriving DecidableEq, Repr
+
+/-- Art. 4:64 lid 1 onder b: dit stuk volstaat. Een jaarrekening bevat een balans, een rekening over het resultaat en een toelichting. -/
+@[artikel "4:64" 1]
+def Art4_64_Financieel.voldoet : Art4_64_Financieel → Bool
+  | .jaarrekening o => o.contains .balans && (o.contains .winstEnVerliesrekening || o.contains .exploitatierekening) && o.contains .toelichting
+  | .balansEnStaat => true
+  | .verslagPositie a => a
+  | .geen => false
+
+/-- **Elke jaarrekening volgens art. 2:361 BW is goed genoeg voor de subsidie**, ook die van een stichting met een exploitatierekening. -/
+theorem art4_64_jaarrekeningBW (r : BurgerlijkWetboek.Rechtsvorm) (e c : Bool) :
+    (Art4_64_Financieel.jaarrekening (BurgerlijkWetboek.art2_361_jaarrekening r e c)).voldoet = true := by
+  cases r <;> cases e <;> cases c <;> decide
+
 /-- De extra stukken bij een eerste aanvraag (art. 4:64). -/
 @[artikel "4:64"]
 structure Art4_64_Stukken where
   /-- Lid 1 onder a: oprichtingsakte of laatste statuten. -/
   akteOfStatuten : Bool
-  /-- Lid 1 onder b: jaarrekening, of balans met staat van baten en lasten, of verslag over de financiële positie. -/
-  financieleStukken : Bool
-  /-- Lid 2: verklaring van een accountant. -/
-  accountantsverklaring : Bool
+  /-- Lid 1 onder b. -/
+  financieelStuk : Art4_64_Financieel
+  /-- Lid 2: wie de verklaring gaf; het moet een accountant zijn als bedoeld in art. 2:393 lid 1 BW. -/
+  verklaringVan : Option BurgerlijkWetboek.Controleur
   deriving DecidableEq, Repr
-
-vereist BurgerlijkWetboek art "2:361" voor Art4_64_Stukken omdat "art. 4:64 lid 1 onder b: de jaarrekening"
-vereist BurgerlijkWetboek art "2:393" lid 1 voor Art4_64_Stukken omdat "art. 4:64 lid 2: de accountant"
 
 /-- Een aanvraag om een boekjaarsubsidie. -/
 @[artikel "4:61", artikel "4:64", artikel "4:65"]
@@ -98,7 +121,7 @@ structure Boekjaaraanvraag where
   publiekrechtelijk : Bool := false
   /-- Art. 4:64 lid 1: voor het vorige jaar is geen subsidie aangevraagd. -/
   vorigJaarGeenAanvraag : Bool := false
-  stukken : Art4_64_Stukken := ⟨false, false, false⟩
+  stukken : Art4_64_Stukken := ⟨false, .geen, none⟩
   /-- Art. 4:64 lid 3: vrijstelling of ontheffing van de accountantsverklaring. -/
   vrijVanAccountant : Bool := false
   /-- Art. 4:65: voor dezelfde uitgaven is ook elders subsidie gevraagd, en is dat met de stand van zaken gemeld? -/
@@ -116,9 +139,14 @@ def Boekjaaraanvraag.compleet (a : Boekjaaraanvraag) : Bool :=
   (a.geenBehoefteAanPlan || a.activiteitenplan.any (·.voldoet)) &&
   (a.begrotingNietVanBelang || a.begroting.any (·.voldoet a.nietEerderSubsidie)) &&
   (!a.egalisatiereserve || a.omvangReserveVermeld) &&
-  (!a.extraStukkenNodig || (a.stukken.akteOfStatuten && a.stukken.financieleStukken &&
-    (a.stukken.accountantsverklaring || a.vrijVanAccountant))) &&
+  (!a.extraStukkenNodig || (a.stukken.akteOfStatuten && a.stukken.financieelStuk.voldoet &&
+    (a.stukken.verklaringVan.any (·.bevoegd) || a.vrijVanAccountant))) &&
   (!a.elders || a.eldersGemeld)
+
+/-- **Een verklaring van de eigen boekhouder maakt de aanvraag niet compleet**, tenzij het bestuursorgaan vrijstelling gaf. -/
+theorem art4_64_boekhouder (a : Boekjaaraanvraag) (hn : a.extraStukkenNodig = true) (hv : a.vrijVanAccountant = false)
+    (h : a.stukken.verklaringVan = some .ander) : a.compleet = false := by
+  simp [Boekjaaraanvraag.compleet, hn, hv, h, BurgerlijkWetboek.Controleur.bevoegd]
 
 /-! ## Paragraaf 4.2.8.3: de subsidieverlening -/
 
@@ -259,11 +287,24 @@ inductive Art4_75_Stuk where
   | jaarrekening
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "2:361" voor Art4_75_Stuk omdat "art. 4:75 lid 2: de jaarrekening"
-
 @[artikel "4:75" 1, artikel "4:75" 2]
 def art4_75_stuk (jaarrekeningVerplicht bijVerleningBepaald : Bool) : Art4_75_Stuk :=
   if jaarrekeningVerplicht || bijVerleningBepaald then .jaarrekening else .financieelVerslag
+
+/-- Art. 4:75 lid 2 voor een ontvanger die alleen door titel 9 van Boek 2 BW een jaarrekening kan moeten maken: welk stuk hij inlevert, met de onderdelen van een
+jaarrekening volgens art. 2:361 BW. -/
+@[artikel "4:75" 2]
+def art4_75_lid2_ontvanger (f : BurgerlijkWetboek.Ondernemingsfeiten) (r : BurgerlijkWetboek.Rechtsvorm) (bijVerlening exploitatieBeter : Bool) :
+    Art4_75_Stuk × List BurgerlijkWetboek.Jaarrekeningstuk :=
+  match art4_75_stuk (BurgerlijkWetboek.art2_360_titel9 f r) bijVerlening with
+  | .jaarrekening => (.jaarrekening, BurgerlijkWetboek.art2_361_jaarrekening r exploitatieBeter false)
+  | .financieelVerslag => (.financieelVerslag, [])
+
+/-- **Een gewone stichting levert een financieel verslag in, een bv een jaarrekening.** Bij de verlening kan het bestuursorgaan ook van de stichting een jaarrekening
+vragen. -/
+theorem art4_75_stichting (e : Bool) : (art4_75_lid2_ontvanger {} .stichting false e).1 = .financieelVerslag ∧
+    (art4_75_lid2_ontvanger {} .stichting true true) = (.jaarrekening, [.balans, .exploitatierekening, .toelichting]) ∧
+    (art4_75_lid2_ontvanger {} .beslotenVennootschap false e) = (.jaarrekening, [.balans, .winstEnVerliesrekening, .toelichting]) := by cases e <;> decide
 
 /-- Hoe afhankelijk de ontvanger van de subsidie is (art. 4:76 en 4:77). -/
 @[artikel "4:76" 1, artikel "4:77"]
@@ -304,6 +345,8 @@ def Art4_76_Verslag.voldoet (v : Art4_76_Verslag) : Bool :=
 structure Accountantscontrole where
   /-- Art. 4:78 lid 1 en 2: opdracht gegeven en onderzoek gedaan. -/
   onderzocht : Bool
+  /-- Art. 4:78 lid 1: aan wie; hij moet accountant zijn als bedoeld in art. 2:393 lid 1 BW. -/
+  accountant : BurgerlijkWetboek.Controleur
   /-- Art. 4:78 lid 3 en 4: verklaring over de getrouwheid, bij de aanvraag gevoegd. -/
   getrouwheidsverklaring : Bool
   /-- Art. 4:78 lid 5: vrijstelling of ontheffing. -/
@@ -316,14 +359,16 @@ structure Accountantscontrole where
   nalevingsverklaring : Bool := false
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "2:393" lid 1 voor Accountantscontrole omdat "art. 4:78 lid 1: de accountant"
-
 /-- Art. 4:78 en 4:79: aan de controle is voldaan. De vrijstelling van art. 4:78 lid 5 noemt art. 4:79 niet; hier
 vervalt met de opdracht van art. 4:78 lid 1 ook de uitbreiding ervan. -/
 @[artikel "4:78", artikel "4:79" 1, artikel "4:79" 2, artikel "4:79" 3]
 def Accountantscontrole.voldoet (c : Accountantscontrole) : Bool :=
-  c.vrijgesteld || (c.onderzocht && c.getrouwheidsverklaring &&
+  c.vrijgesteld || (c.onderzocht && c.accountant.bevoegd && c.getrouwheidsverklaring &&
     (!c.ookNaleving || (c.aanwijzing && c.nalevingsverklaring)))
+
+/-- **Zonder echte accountant geen geldige controle**, hoe goed het onderzoek ook was. -/
+theorem art4_78_boekhouder (c : Accountantscontrole) (h : c.accountant = .ander) (hv : c.vrijgesteld = false) : c.voldoet = false := by
+  simp [Accountantscontrole.voldoet, h, hv, BurgerlijkWetboek.Controleur.bevoegd]
 
 /-- Het activiteitenverslag (art. 4:80). -/
 @[artikel "4:80"]

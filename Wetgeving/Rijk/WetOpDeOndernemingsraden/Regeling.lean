@@ -16,6 +16,7 @@ import Wetgeving.Rijk.WetOpDeOndernemingsraden.H06.Geschillen
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H07.Bedrijfscommissies
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H07b.Overheid
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.H08.Toepasselijkheid
+import Wetgeving.Rijk.WetOpDeOndernemingsraden.Samenhang.BurgerlijkWetboek
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.Samenhang.EconomischeDelicten
 import Wetgeving.Rijk.WetOpDeOndernemingsraden.Samenhang.Vernietiging
 

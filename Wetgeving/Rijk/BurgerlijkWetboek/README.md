@@ -4,7 +4,7 @@ BWBR0005288, toestand van 2026-12-09, [brontekst](https://wetten.overheid.nl/BWB
 
 ## Uitgewerkt
 
-- Bronnen (BWB-repository, geldend op 25 december 2026): Boek 1 BWBR0002656 (toestand 5-7-2025; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-7-2026), Boek 3 BWBR0005291 (1-7-2025), Boek 5 BWBR0005288 (1-1-2024), Boek 6 BWBR0005289 (9-12-2026), Boek 7 BWBR0005290 (9-12-2026), Boek 7A BWBR0006000 (1-7-2025).
+- Bronnen (BWB-repository, geldend op 25 december 2026): Boek 1 BWBR0002656 (toestand 5-7-2025; voor "ontzetting" ook 1-11-2014), Boek 2 BWBR0003045 (1-7-2026), Boek 3 BWBR0005291 (1-7-2025), Boek 4 BWBR0002761 (1-7-2025), Boek 5 BWBR0005288 (1-1-2024), Boek 6 BWBR0005289 (9-12-2026), Boek 7 BWBR0005290 (9-12-2026), Boek 7A BWBR0006000 (1-7-2025), Boek 10 BWBR0030068 (1-7-2026).
 - Zaak, onroerend en roerend (3:2, 3:2a, 3:3) in `Boek3/Zaken.lean`: `art3_2_zaak`, `art3_3_onroerend`, `art3_3_lid2_roerend`.
 - `Boek1/CurateleEnGezag.lean`: `staatOnderCuratele` voor 3:7 lid 1 a, `ontzet_letterlijk` en `ontzet_ruim` voor 3:7 lid 1 b. `art3_3_onroerend` en `rechtsgrondVanZeggenschap` voor 3:6 lid 2 j en 3:22 lid 1.
 - `Boek1/Naamgebruik.lean` (1:9) en `Boek1/BeedigdeVerklaring.lean` (1:45) voor de [Wet BRP](../WetBasisregistratiePersonen/README.md); `Boek1/Minderjarigheid.lean` (1:233) voor de [Wet tijdelijk huisverbod](../WetTijdelijkHuisverbod/README.md).
@@ -158,7 +158,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 
 | Boek | Bepaling | Nodig voor |
 |---|---|---|
-| 2 | titel 9, 2:24b, 2:393, 2:396 | 1:383, 1:435, 1:452 |
+| 2 | 2:24b (staat in Lean, nog niet gekoppeld) | 1:383, 1:435, 1:452 |
 | 2 | 2:1, 2:44a, 2:291a | 3:305a, 3:305b |
 | 2 | 2:88, 2:89, 2:197, 2:198 | 3:219, 3:247 |
 | 2 | 2:309, 2:334a | 3:80 |
@@ -170,8 +170,44 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:175, 6:177, 6:193c–6:193g, 6:228–6:230, 6:271 | 3:310, 3:305d, 3:199, 3:311 |
-| 7 | 7:84, 7:182, titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
+| 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
 | 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287 |
+
+## Boek 2, 4, 6, 7 en 10: wat andere wetten nodig hebben, en definities
+
+Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Van deze boeken staat verder nog weinig in Lean.
+
+| Bestand | Artikelen | Gebruikt door |
+|---|---|---|
+| `Boek2/Rechtsvormen.lean` | 2:3, 2:53, 2:64, 2:175 | titel 9 en de Wet op de ondernemingsraden |
+| `Boek2/Groep.lean` | 2:24a, 2:24b, 2:24c | – |
+| `Boek2/VerbodenRechtspersoon.lean` | 2:20 | Wetboek van Strafrecht 140 en 184a |
+| `Boek2/Jaarrekening.lean` | 2:360–2:362, 2:392, 2:393, 2:396–2:398, 2:405 | Awb, Gemeentewet, Provinciewet, Waterschapswet, Wet RO, Wet op de ondernemingsraden |
+| `Boek4/Erfopvolging.lean` | 4:10, 4:115, 4:117, 4:130 | – |
+| `Boek6/WettelijkeRente.lean` | 6:119, 6:119a, 6:120 lid 1, 6:125 | Awb 4:98 |
+| `Boek6/Verrekening.lean` | 6:127, 6:129 | Awb 4:93 |
+| `Boek6/SchadeVanNaasten.lean` | 6:107, 6:108 | Wetboek van Strafvordering 51f |
+| `Boek6/Mededinging.lean` | 6:193k | Wetboek van Burgerlijke Rechtsvordering 161a |
+| `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g | – |
+| `Boek7/Overeenkomsten.lean` | 7:1, 7:5, 7:129, 7:175, 7:186, 7:400, 7:610, 7:690 | Grondwet 19, Wet op de ondernemingsraden 1 |
+| `Boek7/Verhuurobject.lean` | 7:233, 7:234, 7:290 | – |
+| `Boek7/Behandeling.lean` | 7:446, 7:457, 7:464 | Arbeidsomstandighedenwet 14 |
+| `Boek7/ZiekteEnOntslag.lean` | 7:658a, 7:677, 7:678 | Arbeidsomstandighedenwet 4, Wiv 2017 34 en 103, Wet Nationale ombudsman 11 |
+| `Boek10/Partnerschap.lean` | 10:61, 10:62 | Rijkswet op het Nederlanderschap 1 |
+| `Boek10/Adoptie.lean` | 10:108, 10:109, 10:111 | Rijkswet op het Nederlanderschap 5b |
+| `Boek10/Corporatie.lean` | 10:122 | Wetboek van Strafrecht 140 |
+
+Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Van 6:193a en 6:230g zijn alleen de begrippen consument, handelaar, handelspraktijk, overeenkomst op afstand en
+overeenkomst buiten de verkoopruimte een regel.
+
+### Gekozen lezingen in deze boeken
+
+- **2:360 lid 3, 2:396 en 2:397**: een grens werkt pas na twee jaar op rij, in beide richtingen. In de eerste twee boekjaren telt de eerste balansdatum (2:398 lid 1). Groepscijfers (2:396 lid 2) zijn al
+  meegeteld. De microrechtspersoon (2:395a) ontbreekt.
+- **2:405**: een consolidatie waarin een maatschappij van de groep ontbreekt, telt niet. De vrijstellingen van 2:407 zijn niet uitgewerkt.
+- **6:119**: rente over een deel van een jaar gaat naar het aantal dagen van dat verzuimjaar. De rentevoeten zelf staan in een algemene maatregel van bestuur en zijn invoer.
+- **6:119a lid 2 onder b en c**: staat de ontvangst van de factuur niet vast, dan telt de prestatie, ook als een keuring is bedongen.
+- **10:108 en 10:109**: woonden de ouders in Nederland, dan geldt alleen 10:109. Naar de letter past ook 10:108 lid 1 onder b, maar dan zou erkenning in Nederland afhangen van erkenning in Nederland.
 
 ## Interpretatiekeuzes
 

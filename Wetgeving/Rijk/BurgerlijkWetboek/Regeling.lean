@@ -15,6 +15,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVereisten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVoltrekking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkseVoorwaarden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kwaliteitsstukken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.LatereVermeldingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Levensonderhoud
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Mentorschap
@@ -31,8 +32,15 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Adoptie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Corporatie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Partnerschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.VerbodenRechtspersoon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Bezit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.CollectieveActie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
@@ -59,14 +67,25 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Mededinging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Overeenkomst
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.SchadeVanNaasten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Verwijzingen
 
@@ -78,7 +97,7 @@ def regeling : Regelingsgegevens where
   naam := "Burgerlijk Wetboek"
   soort := .wet
   id := some "BWBR0005288"
-  overigeIds := ["BWBR0002656", "BWBR0003045", "BWBR0005291", "BWBR0005289", "BWBR0005290", "BWBR0006000", "BWBR0030068"]
+  overigeIds := ["BWBR0002656", "BWBR0003045", "BWBR0005291", "BWBR0002761", "BWBR0005289", "BWBR0005290", "BWBR0006000", "BWBR0030068"]
   toestand := some "2026-12-09"
   bron := some "https://wetten.overheid.nl/BWBR0005288/2026-12-09"
 

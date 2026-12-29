@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
 /-!
@@ -204,7 +205,13 @@ inductive Art4_37_Verplichting where
   | accountantscontrole
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "2:393" lid 1 voor Art4_37_Verplichting omdat "art. 4:37 lid 1 onder h: de accountant"
+/-- Art. 4:37 lid 1: door wie de verplichting kan worden uitgevoerd. Alleen onderdeel h stelt een eis: "een accountant als bedoeld in artikel 393, eerste lid, van
+Boek 2 van het Burgerlijk Wetboek". -/
+@[artikel "4:37" 1]
+def Art4_37_Verplichting.uitvoerbaarDoor (v : Art4_37_Verplichting) (wie : BurgerlijkWetboek.Controleur) : Bool := v != .accountantscontrole || wie.bevoegd
+
+/-- **De administratie mag een boekhouder doen, de controle niet.** -/
+theorem art4_37_boekhouder (v : Art4_37_Verplichting) : v.uitvoerbaarDoor .ander = false ↔ v = .accountantscontrole := by cases v <;> decide
 
 /-- Art. 4:37 lid 2: bij de plicht om gegevens te verstrekken gelden art. 4:3 en 4:4 (weigeren van gegevens, en
 formulieren) overeenkomstig. -/

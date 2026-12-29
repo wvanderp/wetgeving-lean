@@ -74,6 +74,7 @@ import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Taakstraf
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.TbsEnIsd
 import Wetgeving.Rijk.WetboekVanStrafvordering.Boek6.Tenuitvoerlegging
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Eom
+import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Naasten
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Opiumwet
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Verschijningsplicht
 import Wetgeving.Rijk.WetboekVanStrafvordering.Samenhang.Wraking

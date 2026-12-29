@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 import Wetgeving.Rijk.Gemeentewet.H01.Begripsbepalingen
 
 /-!
@@ -63,7 +64,17 @@ def Deel.vrijgesteld (d : Deel) : Bool :=
   | some .landgoed => !d.gebouwd
   | some _ => true
 
-vereist BurgerlijkWetboek art "7:312" voor Vrijstelling omdat "lid 2: het begrip landbouw bij onderdeel a en b"
+/-- Art. 220d lid 1 onder a en lid 2: grond die "ten behoeve van de land- of bosbouw" bedrijfsmatig wordt gebruikt, is vrijgestelde cultuurgrond. Wat landbouw is, zegt
+art. 7:312 BW. -/
+@[artikel "220d" 1, artikel "220d" 2]
+def Vrijstelling.voorGrond (tak : BurgerlijkWetboek.Art7_312_Tak) (bedrijfsmatig : Bool) : Option Vrijstelling :=
+  if BurgerlijkWetboek.art7_312_landbouw tak bedrijfsmatig || (tak == .bosbouw && bedrijfsmatig) then some .cultuurgrond else none
+
+/-- **Een productiebos is geen landbouw, maar wel vrijgesteld**: de Gemeentewet noemt de bosbouw die het Burgerlijk Wetboek uitzondert er weer bij. Een hobbyweide is
+belast. -/
+theorem art220d_bosbouw (t : BurgerlijkWetboek.Art7_312_Tak) : BurgerlijkWetboek.art7_312_landbouw .bosbouw true = false ∧ Vrijstelling.voorGrond t true = some .cultuurgrond ∧
+    Vrijstelling.voorGrond t false = none := by cases t <;> decide
+
 vereist Natuurschoonwet1928 art "1" voor Vrijstelling omdat "lid 1 onder d: aangewezen landgoed"
 
 /-- Een onroerende zaak in de zin van art. 220a lid 1: de delen met hun waarde op grond van de Wet WOZ, of zonder zo'n waarde op grond van

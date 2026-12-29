@@ -28,6 +28,7 @@ Wat in de tekst niet klopt of opvalt, staat in [BEVINDINGEN.md](BEVINDINGEN.md).
 | [`H08/Toepasselijkheid.lean`](H08/Toepasselijkheid.lean) | 47, 49–53c | uitzonderingen en uitvoering |
 | [`Samenhang/EconomischeDelicten.lean`](Samenhang/EconomischeDelicten.lean) | 26 lid 6, 36 lid 5 | de straf voor het negeren van een uitspraak |
 | [`Samenhang/Vernietiging.lean`](Samenhang/Vernietiging.lean) | 27 lid 5 | nietigheid naast vernietiging in Boek 3 BW |
+| [`Samenhang/BurgerlijkWetboek.lean`](Samenhang/BurgerlijkWetboek.lean) | 1 lid 3, 31a, 31e | jaarstukken, grootte en uitzendkrachten volgens Boek 2 en 7 BW |
 
 ## Koppelingen
 

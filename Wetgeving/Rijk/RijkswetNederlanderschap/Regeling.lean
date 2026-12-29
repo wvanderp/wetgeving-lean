@@ -7,6 +7,7 @@ import Wetgeving.Rijk.RijkswetNederlanderschap.H05.Verlies
 import Wetgeving.Rijk.RijkswetNederlanderschap.H06.Vaststelling
 import Wetgeving.Rijk.RijkswetNederlanderschap.H07.Rechtsbescherming
 import Wetgeving.Rijk.RijkswetNederlanderschap.H08.Slotbepalingen
+import Wetgeving.Rijk.RijkswetNederlanderschap.Samenhang.ErkenningBuitenland
 import Wetgeving.Rijk.RijkswetNederlanderschap.Samenhang.Vreemdelingenwet
 import Wetgeving.Rijk.RijkswetNederlanderschap.Verwijzingen
 

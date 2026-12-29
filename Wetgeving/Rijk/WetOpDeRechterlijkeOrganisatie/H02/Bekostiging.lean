@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.H01.Begrippen
 import Basis.Kalender
 
@@ -193,8 +194,9 @@ structure Verslag where
   gerechten (art. 104 lid 5). -/
   jaarverslag : Bool
   overigeGegevens : Bool
-  /-- Art. 104 lid 6: verklaring over getrouwheid en rechtmatigheid, met rapport over het beheer. -/
-  accountantsverklaring : Bool := false
+  /-- Art. 104 lid 6: van wie de verklaring over getrouwheid en rechtmatigheid is, met rapport over het beheer. Het moet een accountant zijn als bedoeld in
+  art. 2:393 lid 1 BW. -/
+  accountantsverklaring : Option BurgerlijkWetboek.Controleur := none
   /-- Art. 104 lid 6: bedongen is dat de minister de controlerapporten mag inzien. -/
   inzageMinister : Bool := false
   /-- Art. 97 lid 4: aandacht voor de financieringsregels en de kwaliteit. -/
@@ -205,9 +207,7 @@ structure Verslag where
 @[artikel "35" 2, artikel "35" 3, artikel "35" 5, artikel "97" 4, artikel "104" 3, artikel "104" 4, artikel "104" 5, artikel "104" 6]
 def Verslag.volledig (v : Verslag) : Begrotingslaag → Bool
   | .gerecht => v.jaarrekening && v.jaarverslag && v.overigeGegevens
-  | .raad => v.jaarrekening && v.jaarverslag && v.overigeGegevens && v.accountantsverklaring && v.inzageMinister && v.toepassingFinancieringsregels
-
-vereist BurgerlijkWetboek art "2:393" lid 1 voor Verslag.volledig omdat "art. 104 lid 6: welke accountant de verklaring mag geven"
+  | .raad => v.jaarrekening && v.jaarverslag && v.overigeGegevens && v.accountantsverklaring.any (·.bevoegd) && v.inzageMinister && v.toepassingFinancieringsregels
 
 /-- Wie iets mag voorschrijven over de inrichting (art. 31 lid 3, 35 lid 7 en 104 lid 7): de Raad over plan en verslag van een gerecht, de minister over hoe
 ver en hoe diep de accountant controleert. -/

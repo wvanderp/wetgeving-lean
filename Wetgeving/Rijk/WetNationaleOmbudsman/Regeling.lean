@@ -8,6 +8,7 @@ import Wetgeving.Rijk.WetNationaleOmbudsman.H02b.Veteranenombudsman
 import Wetgeving.Rijk.WetNationaleOmbudsman.H03.Onderzoek
 import Wetgeving.Rijk.WetNationaleOmbudsman.H04.Slotbepalingen
 import Wetgeving.Rijk.WetNationaleOmbudsman.Samenhang.Decentraal
+import Wetgeving.Rijk.WetNationaleOmbudsman.Samenhang.Ontslag
 import Wetgeving.Rijk.WetNationaleOmbudsman.Samenhang.Rijk
 import Wetgeving.Rijk.WetNationaleOmbudsman.Scenarios.MeisjeBeltOverLeerplichtambtenaar
 

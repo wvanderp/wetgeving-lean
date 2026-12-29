@@ -13,10 +13,10 @@ AfwijkendeSluitingstijdenNissewaard 8 0 0
 Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1206 399 7
+AlgemeneWetBestuursrecht 1213 397 7
 AlgemeneWetInzakeRijksbelastingen 13 2 0
 AlgemeneWetOpHetBinnentreden 13 2 0
-Arbeidsomstandighedenwet 189 0 0
+Arbeidsomstandighedenwet 191 0 0
 Bekendmakingswet 14 1 0
 BeleidSluitingstijdenNissewaard 12 2 0
 BeschikkingStaatsloterij 5 0 0
@@ -39,7 +39,7 @@ BesluitVervolgfunctiesBewindspersonen 10 0 0
 BesluitVoertuigen 6 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 1370 462 2
+BurgerlijkWetboek 1527 457 1
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -58,7 +58,7 @@ FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 857 93 3
+Gemeentewet 858 93 2
 Grondwet 393 91 20
 Handelsregisterwet2007 3 0 0
 HandvestGrondrechten 1 0 0
@@ -106,7 +106,7 @@ RegelingVervolgfunctiesBewindspersonen 9 0 0
 RegelingVoertuigen 7 0 0
 RegelingWapensEnMunitie 9 0 0
 RichtlijnRepresentatieveVorderingen 11 0 0
-RijkswetNederlanderschap 121 32 0
+RijkswetNederlanderschap 123 32 0
 Scheepvaartverkeerswet 14 1 0
 TelecommunicatieverordeningNissewaard 5 0 0
 Telecommunicatiewet 30 0 0
@@ -157,7 +157,7 @@ WetOpDeIdentificatieplicht 5 0 0
 WetOpDeKansspelbelasting 14 0 0
 WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
-WetOpDeOndernemingsraden 301 0 0
+WetOpDeOndernemingsraden 305 0 0
 WetOpDeRechterlijkeIndeling 13 1 0
 WetOpDeRechterlijkeOrganisatie 357 93 1
 WetOpenOverheid 109 0 0
@@ -171,8 +171,8 @@ WetVervoerGevaarlijkeStoffen 7 0 0
 WetVervolgfunctiesBewindspersonen 42 0 0
 WetWapensEnMunitie 22 0 0
 WetboekVanBurgerlijkeRechtsvordering 98 0 0
-WetboekVanStrafrecht 1687 335 0
-WetboekVanStrafvordering 1616 786 1
+WetboekVanStrafrecht 1687 334 0
+WetboekVanStrafvordering 1618 786 1
 WinkeltijdenNissewaard 31 10 0
 Winkeltijdenwet 21 6 0
 WojewodaSlaskiHvJ2026 4 2 0

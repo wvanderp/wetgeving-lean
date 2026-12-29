@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Mededinging
 import Basis.Verwijzing
 
 /-!
@@ -278,16 +279,20 @@ theorem art161_alles (v : Strafvonnis) : v.kracht = .dwingend ↔ v = ⟨true, t
   obtain ⟨a, b, c, d⟩ := v
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
-/-- Art. 161a: een onherroepelijke inbreukbeslissing van de ACM, in een procedure over schade door die inbreuk op het mededingingsrecht. -/
+/-- Art. 161a: een onherroepelijke inbreukbeslissing van de ACM, in een procedure over schade door die inbreuk op het mededingingsrecht (art. 6:193k onder a BW).
+`schadeDoor`: de geschonden norm waarvoor schadevergoeding wordt gevorderd. -/
 @[artikel "161a"]
-def art161a_kracht (onherroepelijk inbreukbeslissingACM schadeprocedure : Bool) : Bewijskracht :=
-  if onherroepelijk && inbreukbeslissingACM && schadeprocedure then .onweerlegbaar else .vrij
+def art161a_kracht (onherroepelijk inbreukbeslissingACM : Bool) (schadeDoor : Option BurgerlijkWetboek.GeschondenNorm) : Bewijskracht :=
+  if onherroepelijk && inbreukbeslissingACM && schadeDoor.any (·.inbreuk) then .onweerlegbaar else .vrij
 
-vereist BurgerlijkWetboek art "6:193k" voor art161a_kracht omdat "wat een inbreuk op het mededingingsrecht is"
+/-- **Een ACM-besluit over misleidende reclame bindt de rechter niet, een kartelbesluit wel.** Alleen het mededingingsrecht telt. -/
+theorem art161a_reclame (n : BurgerlijkWetboek.GeschondenNorm) : art161a_kracht true true (some .ander) = .vrij ∧ art161a_kracht true true (some .mededingingswet6) = .onweerlegbaar ∧
+    (art161a_kracht true true (some n) = .onweerlegbaar ↔ n.inbreuk = true) := by
+  refine ⟨rfl, rfl, ?_⟩; cases h : n.inbreuk <;> simp [art161a_kracht, h]
 
 /-- **Een kartelbesluit weegt zwaarder dan een strafvonnis**: alleen tegen het strafvonnis is tegenbewijs mogelijk. -/
 theorem art161a_zwaarder (o : Bool) :
-    (art161a_kracht true true true).aangenomen o true = true ∧ (Strafvonnis.kracht ⟨true, true, true, true⟩).aangenomen o true = false :=
+    (art161a_kracht true true (some .vweu101)).aangenomen o true = true ∧ (Strafvonnis.kracht ⟨true, true, true, true⟩).aangenomen o true = false :=
   ⟨rfl, rfl⟩
 
 end Wetgeving.WetboekVanBurgerlijkeRechtsvordering

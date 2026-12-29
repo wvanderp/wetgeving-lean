@@ -28,6 +28,7 @@ nog geen ingangsdatum. Wat in de tekst niet klopt of opvalt, staat in [BEVINDING
 | [`Samenhang/Eis.lean`](Samenhang/Eis.lean) | 27 | een eis en het instemmingsrecht |
 | [`Samenhang/Handhaving.lean`](Samenhang/Handhaving.lean) | 32, 33 lid 3 | boete of strafrecht |
 | [`Samenhang/Grondwet.lean`](Samenhang/Grondwet.lean) | 12, 16 | art. 19 lid 2 Grondwet |
+| [`Samenhang/BurgerlijkWetboek.lean`](Samenhang/BurgerlijkWetboek.lean) | 4, 14 lid 7 | de zieke werknemer en het medisch geheim in Boek 7 BW |
 
 ## Koppelingen
 

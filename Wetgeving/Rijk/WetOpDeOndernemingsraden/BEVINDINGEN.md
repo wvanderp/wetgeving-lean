@@ -9,6 +9,8 @@ Toestand van 18 februari 2023, gelezen op 26 december 2026.
   lid 5 daar wel geldt (art. 35d lid 3). Zie `budget_verkeerdLid`.
 - **Art. 31a lid 8 noemt een "negatieve verklaring … als bedoeld in artikel 393 lid 5, onderdeel h, van Boek 2".** Onderdeel h gaat over onzekerheid of de rechtspersoon kan
   voortbestaan. Of de verklaring goedkeurend of afkeurend is, staat in lid 6. De twee lezingen kunnen tegengesteld uitpakken: `art31a_lid8_lezingen`.
+- **Art. 31a lid 2 verwijst naar de "laatste volzin" van art. 2:362 lid 6 BW.** De plicht om een ernstig tekort in de jaarrekening te melden staat daar in de tweede zin. De laatste gaat over
+  beursfondsen die al aan de AFM hebben gemeld. Gelezen is de tweede zin: `art31a_lid2_ernstigeFout`.
 - **Art. 50 past een tekst aan die er niet meer staat.** Het vervangt voor 2006 en 2007 "artikel 40, aanhef en eerste lid, onderdeel b", maar art. 25 lid 1 onder m zegt nu "artikel 40,
   eerste lid". De bepaling is uitgewerkt.
 - **Art. 22 lid 4** zegt "geen verband houden met artikel artikelen 17 en 18, eerste lid".

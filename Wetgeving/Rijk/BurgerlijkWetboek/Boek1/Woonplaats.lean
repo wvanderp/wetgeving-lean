@@ -28,6 +28,10 @@ def Woonsituatie.woonplaats (w : Woonsituatie) : Option Plaats := w.woonstede <|
 @[artikel "1:10" 2]
 def art1_10_lid2_woonplaats (zetelVolgensWet zetelVolgensStatuten : Option Plaats) : Option Plaats := zetelVolgensWet <|> zetelVolgensStatuten
 
+/-- **De wet gaat voor de statuten**: een andere zetel in de statuten verandert een wettelijke zetel niet. -/
+theorem art1_10_lid2_wetVoor (p : Plaats) (s : Option Plaats) : art1_10_lid2_woonplaats (some p) s = some p ∧ art1_10_lid2_woonplaats none s = s := by
+  simp [art1_10_lid2_woonplaats]
+
 /-- Art. 1:11: iemand raakt zijn woonstede kwijt door daden waaruit blijkt dat hij haar opgeeft. Een adreswijziging bij de gemeente geeft een
 vermoeden, dat met tegenbewijs valt. -/
 @[artikel "1:11" 1, artikel "1:11" 2]
@@ -102,6 +106,9 @@ def art1_12_lid5_voortduur (afgeleid nieuw : Option Plaats) : Option Plaats := n
 /-- Art. 1:13: het sterfhuis is de laatste woonplaats, niet de plaats van overlijden. -/
 @[artikel "1:13"]
 def art1_13_sterfhuis (p : Woonpersoon) (_overledenTe : Plaats) : Option Plaats := p.woonplaats
+
+/-- **Wie in een ziekenhuis in een andere stad overlijdt, heeft zijn sterfhuis gewoon thuis.** -/
+theorem art1_13_ziekenhuis (p : Woonpersoon) (thuis ziekenhuis : Plaats) : art1_13_sterfhuis p ziekenhuis = art1_13_sterfhuis p thuis := rfl
 
 /-- Art. 1:14: wie een kantoor of filiaal houdt, woont voor de zaken daarvan mede daar. -/
 @[artikel "1:14"]

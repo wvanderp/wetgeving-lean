@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Geldschulden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 
 /-!
 # Awb, afdeling 4.4.2 (art. 4:97–4:103): verzuim en wettelijke rente
@@ -6,8 +7,8 @@ import Wetgeving.Rijk.AlgemeneWetBestuursrecht.H04.Geldschulden
 Bron: BWBR0005537, toestand 2026-12-17.
 <https://wetten.overheid.nl/BWBR0005537/2026-12-17>
 
-De hoogte van de wettelijke rente staat in het Burgerlijk Wetboek (art. 6:119 en 6:120) en is hier niet uitgerekend. De
-module bepaalt of en over welke dagen rente verschuldigd is.
+De module bepaalt of en over welke dagen rente verschuldigd is. De berekening staat in het Burgerlijk Wetboek (art. 6:119 en
+6:120). De rentevoet komt uit een algemene maatregel van bestuur en is invoer.
 -/
 
 namespace Wetgeving.Awb
@@ -39,10 +40,6 @@ inductive Rentegrond where
   /-- Art. 4:102 lid 2: een afwijzing werd in bezwaar of beroep alsnog een toekenning. -/
   | alsnogToegekend (uitersteBeschikking : Dag)
   deriving DecidableEq, Repr
-
-vereist BurgerlijkWetboek art "6:119" voor Rentegrond omdat "art. 4:98 lid 1: hoogte van de wettelijke rente"
-vereist BurgerlijkWetboek art "6:120" lid 1 voor Rentegrond omdat "art. 4:98 lid 1: het rentepercentage"
-vereist BurgerlijkWetboek art "6:125" voor Rentegrond omdat "art. 4:98 lid 3: koerswijziging na het verzuim"
 
 /-- Art. 4:100 en 4:102 lid 2: de dag waarop het bestuursorgaan in verzuim zou zijn geweest als het op de laatste dag
 had beslist: na de zes weken van art. 4:87, gerekend vanaf die laatste dag. Dat gaat ervan uit dat de beschikking
@@ -99,6 +96,30 @@ def verschuldigdeRente (g : Rentegrond) (s : Schuldenaar) (berekend : Nat) (eige
 /-- Bij € 15 rente betaalt de burger niets en het bestuursorgaan wel. -/
 example : verschuldigdeRente (.verzuim 0) .wederpartij 15 false false = 0 ∧
     verschuldigdeRente (.verzuim 0) .bestuursorgaan 15 false false = 15 := by decide
+
+/-- Art. 4:98 lid 1: de rente op de dag van betaling, "overeenkomstig de artikelen 119, eerste en tweede lid, en 120, eerste lid, van Boek 6 van het Burgerlijk
+Wetboek", in hele euro's. De dag van betaling telt mee. -/
+@[artikel "4:98" 1]
+def Rentegrond.berekendeRente (besluiten : List BurgerlijkWetboek.Rentebesluit) (hoofdsom : Nat) (voldaan : Dag) (g : Rentegrond) : Nat :=
+  match g.tijdvak (some voldaan) with
+  | none => 0
+  | some t => BurgerlijkWetboek.art6_119_rente (BurgerlijkWetboek.art6_120_voet besluiten) hoofdsom t.van (t.tot.getD voldaan + 1)
+
+/-- **Wie een schuld van € 400 een jaar te laat betaalt, is bij een voet van 4% niets extra kwijt; de overheid betaalt in hetzelfde geval € 16.** Bij € 1.000 en twee
+jaar is het voor de burger € 81, met rente over de rente. De voet van 4% is verzonnen. -/
+theorem art4_98_drempelInDePraktijk : let voet : List BurgerlijkWetboek.Rentebesluit := [⟨0, 400⟩]; let g : Rentegrond := .verzuim (Datum.nr ⟨2025, 2, 28⟩)
+    let rente := fun s h op => verschuldigdeRente g s (g.berekendeRente voet h op) false false
+    rente .wederpartij 400 (Datum.nr ⟨2026, 2, 28⟩) = 0 ∧ rente .bestuursorgaan 400 (Datum.nr ⟨2026, 2, 28⟩) = 16 ∧
+    rente .wederpartij 1000 (Datum.nr ⟨2027, 2, 28⟩) = 81 := by decide +kernel
+
+/-- Art. 4:98 lid 3: verandert na het verzuim de koers, dan is art. 6:125 BW van overeenkomstige toepassing: vergoeding van koersverlies naast de rente. -/
+@[artikel "4:98" 3]
+def art4_98_lid3_koersverlies (inVerzuim koersGewijzigd : Bool) (b : BurgerlijkWetboek.Betaalplaats) : Bool :=
+  inVerzuim && BurgerlijkWetboek.art6_125_koersverlies koersGewijzigd b
+
+/-- **Bij een gewone Nederlandse aanslag speelt de koers nooit een rol.** -/
+theorem art4_98_lid3_binnenland (v k : Bool) : art4_98_lid3_koersverlies v k ⟨true, true, true⟩ = false ∧
+    art4_98_lid3_koersverlies true true ⟨false, true, true⟩ = true := by cases v <;> cases k <;> decide
 
 /-- Bij een te late beschikking (art. 4:100) staat de eigen fout niet in de tekst. Art. 4:102 lid 3 is hier gelezen
 als een uitzondering voor de gevallen van dat artikel; een ruimere lezing past haar ook op art. 4:100 toe, omdat lid 3

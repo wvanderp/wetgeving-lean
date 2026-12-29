@@ -12,7 +12,7 @@ Toestand van 1 juli 2026, gelezen op 26 december 2026.
 ## Gaten
 
 - **Een zieke uitzendkracht heeft volgens art. 4 niemand die zijn werkplek moet aanpassen.** De plicht geldt alleen voor de werkgever "in onderdeel a". De inlener valt onder onderdeel b, en de uitlener is volgens onderdeel a geen
-  werkgever. Zie `uitzendkracht_geenAanpassing`.
+  werkgever. Zie `uitzendkracht_geenAanpassing`. Het uitzendbureau moet hem wel weer aan het werk helpen (art. 7:658a BW): `uitzendkracht_halvePlicht`.
 - **Op sommige plichten van de werkgever staat geen boete**: de preventiemedewerker beschermen (art. 13 lid 5), stukken laten inzien (art. 15a), kosten niet op werknemers afwentelen (art. 44) en een beschikking aan werknemers
   meedelen (art. 12 lid 5). Zie `geenBoete`.
 - **Zonder ondernemingsraad of personeelsvertegenwoordiging horen werknemers niets van een inspectierapport** (art. 24 lid 5). Andere artikelen noemen in dat geval de belanghebbende werknemers wel, zoals art. 14 lid 3.

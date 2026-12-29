@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrekening
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 
 /-!
@@ -180,9 +181,6 @@ structure Art4_93_Verrekening where
   uitstel : Bool := false
   deriving DecidableEq, Repr
 
-vereist BurgerlijkWetboek art "6:129" lid 1 voor Art4_93_Verrekening omdat "art. 4:93 lid 3: terugwerkende kracht"
-vereist BurgerlijkWetboek art "6:129" lid 2 voor Art4_93_Verrekening omdat "art. 4:93 lid 3: terugwerkende kracht"
-
 /-- Art. 4:93: het bedrag dat de schuldenaar kan verrekenen. `geldschuld` is wat hij zelf moet betalen; het beslagvrije
 deel daarvan blijft buiten schot. Lid 2 is gelezen als voorwaarde voor een geldige verrekening; een andere lezing ziet
 een ontbrekende vermelding als een gebrek in de motivering. -/
@@ -193,6 +191,19 @@ def Art4_93_Verrekening.bedrag (v : Art4_93_Verrekening) : Nat :=
 /-- Zonder grondslag in een wettelijk voorschrift wordt niet verrekend, anders dan in het gewone burgerlijk recht. -/
 theorem art4_93_lid1_grondslag (v : Art4_93_Verrekening) (h : v.bijVoorschrift = false) : v.bedrag = 0 := by
   simp [Art4_93_Verrekening.bedrag, h]
+
+/-- Art. 4:93 lid 3: tot welke dag de verrekening terugwerkt, "overeenkomstig artikel 129, eerste en tweede lid, van Boek 6 van het Burgerlijk Wetboek". `none`: er
+valt niets te verrekenen. -/
+@[artikel "4:93" 3]
+def Art4_93_Verrekening.werktTerugTot (v : Art4_93_Verrekening) (bevoegdSinds : Dag) (renteBetaaldTot : Option Dag) : Option Dag :=
+  if v.bedrag = 0 then none else some (BurgerlijkWetboek.art6_129_werktTerugTot bevoegdSinds renteBetaaldTot)
+
+/-- **Verrekenen wist rente die nog openstaat, niet rente die al is betaald.** De verrekening gaat terug tot de dag waarop zij kon, en stopt bij de laatst betaalde
+rente. -/
+theorem art4_93_lid3_rente (v : Art4_93_Verrekening) (h : v.bedrag ≠ 0) (sinds rente : Dag) : v.werktTerugTot sinds none = some sinds ∧
+    (sinds ≤ rente → v.werktTerugTot sinds (some rente) = some rente) := by
+  refine ⟨by simp [Art4_93_Verrekening.werktTerugTot, h, BurgerlijkWetboek.art6_129_werktTerugTot], fun hr => ?_⟩
+  simp [Art4_93_Verrekening.werktTerugTot, h, BurgerlijkWetboek.art6_129_werktTerugTot, Nat.max_eq_right hr]
 
 /-- Art. 4:93 lid 5: uitstel van betaling maakt voor de verrekening geen verschil. -/
 theorem art4_93_lid5_uitstel (v : Art4_93_Verrekening) (u : Bool) : { v with uitstel := u }.bedrag = v.bedrag := rfl
