@@ -130,7 +130,7 @@ vereist Handelsregisterwet2007 art "15a" lid 1 voor art2_290_inRegister omdat "a
 
 /-- **Een stichting moet opschrijven wie een kleine gift kreeg, niet wie een grote kreeg.** Precies een kwart hoort er nog in, een cent meer niet. -/
 theorem art2_290_kleineGift : let klein : Stichtingsuitkering := ⟨1, 25, 0⟩; let groot : Stichtingsuitkering := ⟨2, 26, 0⟩
-    art2_290_inRegister 100 [klein, groot] = [klein] ∧ art2_290_bijgehouden 100 [klein, groot] [klein] true = true ∧ art2_290_bijgehouden 100 [klein, groot] [groot] true = false ∧ art2_290_bijgehouden 100 [klein] [klein] false = false := by decide
+    art2_290_inRegister 100 [klein, groot] = [klein] ∧ art2_290_bijgehouden 100 [klein, groot] [klein] true = true ∧ art2_290_bijgehouden 100 [klein, groot] [groot] true = false ∧ art2_290_bijgehouden 100 [klein, ⟨3, 10, 0⟩] [klein] true = false ∧ art2_290_bijgehouden 100 [klein] [klein] false = false := by decide
 
 /-! ## Het bestuur (art. 2:291–2:292) -/
 
