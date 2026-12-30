@@ -117,6 +117,7 @@ import Wetgeving.Rijk.Gerechtsdeurwaarderswet.Regeling
 import Wetgeving.Rijk.Gratiewet.Regeling
 import Wetgeving.Rijk.Grondwet.Regeling
 import Wetgeving.Rijk.Handelsregisterwet2007.Regeling
+import Wetgeving.Rijk.Huisvestingswet2014.Regeling
 import Wetgeving.Rijk.InstellingsbesluitMarechaussee2026.Regeling
 import Wetgeving.Rijk.InstellingswetRaadStrafrechtstoepassing.Regeling
 import Wetgeving.Rijk.InvoeringsbesluitOmgevingswet.Regeling
@@ -175,6 +176,7 @@ import Wetgeving.Rijk.Telecommunicatiewet.Regeling
 import Wetgeving.Rijk.Uitleveringswet.Regeling
 import Wetgeving.Rijk.UitvoeringsbesluitArt437.Regeling
 import Wetgeving.Rijk.UitvoeringswetAVG.Regeling
+import Wetgeving.Rijk.UitvoeringswetHuurprijzenWoonruimte.Regeling
 import Wetgeving.Rijk.VaststellingsbesluitBinnenvaartpolitiereglement.Regeling
 import Wetgeving.Rijk.VergoedingenbesluitWNo2006.Regeling
 import Wetgeving.Rijk.VerordeningRingen.Regeling
@@ -231,6 +233,7 @@ import Wetgeving.Rijk.WetMedezeggenschapOpScholen.Regeling
 import Wetgeving.Rijk.WetMilieubeheer.Regeling
 import Wetgeving.Rijk.WetMilitairTuchtrecht.Regeling
 import Wetgeving.Rijk.WetMilitaireStrafrechtspraak.Regeling
+import Wetgeving.Rijk.WetMinimumloonEnMinimumvakantiebijslag.Regeling
 import Wetgeving.Rijk.WetMinisterieleVerantwoordelijkheid.Regeling
 import Wetgeving.Rijk.WetNationaleOmbudsman.Regeling
 import Wetgeving.Rijk.WetNormeringTopinkomens.Regeling
@@ -238,6 +241,7 @@ import Wetgeving.Rijk.WetOnafhankelijkeRisicobeoordelingNVWA.Regeling
 import Wetgeving.Rijk.WetOpDeArbeidsongeschiktheidsverzekering.Regeling
 import Wetgeving.Rijk.WetOpDeBeroepenInDeIndividueleGezondheidszorg.Regeling
 import Wetgeving.Rijk.WetOpDeEuropeseOndernemingsraden.Regeling
+import Wetgeving.Rijk.WetOpDeHuurtoeslag.Regeling
 import Wetgeving.Rijk.WetOpDeIdentificatieplicht.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelbelasting.Regeling
 import Wetgeving.Rijk.WetOpDeKansspelen.Regeling
@@ -289,6 +293,7 @@ import Wetgeving.Rijk.WetboekVanBurgerlijkeRechtsvordering.Regeling
 import Wetgeving.Rijk.WetboekVanStrafrecht.Regeling
 import Wetgeving.Rijk.WetboekVanStrafvordering.Regeling
 import Wetgeving.Rijk.Winkeltijdenwet.Regeling
+import Wetgeving.Rijk.Woningwet.Regeling
 import Wetgeving.Rijk.ZaaizaadEnPlantgoedwet2005.Regeling
 import Wetgeving.Rijk.Ziektewet.Regeling
 import Wetgeving.Rijk.Zondagswet.Regeling

@@ -265,3 +265,15 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Wie een beding van de zwarte lijst verboden kreeg, komt daar nooit van af, ook niet bij nieuwe omstandigheden** (6:242 lid 4, `art6_242_zwart`).
 - **Een kwalitatieve verplichting kan alleen een dulden of niet-doen zijn, een recht van 6:251 van alles** (`art6_252_bouwverbod`, `art6_251_ketel`). Wie de heg moet laten snoeien door de volgende eigenaar, heeft een kettingbeding nodig.
 - **Wie een goed kreeg van iemand die niet gebonden was, is ook vrij, al stond het beding toen in het register** (6:252 lid 3 onder c, `art6_252_lid3_eerder`).
+
+## Boek 7
+
+### Huur: verhuurder, huurder en einde
+
+- **7:211 lid 3 verwijst naar art. 2.9.5 Rv, dat niet bestaat.** Bedoeld is art. 212 Rv: de waarborg mag bij uitwinning de zaak overnemen (`art7_211_dagvaarding`).
+- **Zonder opnamestaat draait het vermoeden bij het einde van de huur om**: 7:218 lid 3 neemt aan dat de huurder alles gaaf kreeg, 7:224 lid 2 dat het al zo was (`art7_224_opnamestaat`).
+- **De ligplaats ontbreekt bij de minimumbijdrage in de verhuiskosten na renovatie** (7:220 lid 6), maar staat wel in de verder gelijke bepaling bij het einde van de huur (7:275 lid 4).
+- **7:215 lid 2 zegt "de verhuurbaarheid … niet schaden, dan wel niet leiden tot een waardedaling"**: naar de letter is een van de twee genoeg, zodat een verandering die de waarde drukt toch moet worden toegestaan (`art7_215_danWel`).
+- **Alleen de overdracht door een schuldeiser telt als overdracht door de verhuurder** (7:226 lid 2); over een erfpacht of vruchtgebruik dat een schuldeiser verkoopt, zegt het lid niets.
+- **7:230a lid 6**: "stelt rechter deze som vast"; er ontbreekt "de".
+

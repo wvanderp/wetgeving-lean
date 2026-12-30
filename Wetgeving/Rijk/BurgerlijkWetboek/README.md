@@ -386,6 +386,32 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:236 en 6:237**: tegenover een ander dan een consument tellen de lijsten niet mee; wat zij daar voor de open norm betekenen, is een oordeel.
 - **6:252 lid 2**: zonder gekozen woonplaats werkt het beding toch. "Vereist" noemt de wet alleen de akte en de inschrijving.
 
+## Boek 7, titel 4: huur
+
+Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
+
+| Afdeling | Artikelen | Bestand |
+|---|---|---|
+| 1 Algemeen | 7:201, 7:202 | `HuurEnPacht.lean` (7:201 lid 1 en 3), `HuurGebreken.lean` |
+| 2 Verplichtingen van de verhuurder | 7:203–7:211 | `HuurGebreken.lean` (ook 7:241) |
+| 3 Verplichtingen van de huurder | 7:212–7:225 | `HuurHuurder.lean` (ook 7:244) |
+| 4 Overgang en einde | 7:226–7:231 | `HuurOvergang.lean` |
+| 2–5 Wat partijen niet mogen afspreken | 7:209, 7:215 lid 6, 7:226 lid 4, 7:230a lid 9, 7:231 lid 3, 7:242 | `HuurAfwijken.lean` |
+
+Bedragen zijn in centen, tenzij er euro staat. Open normen (goed huurder, redelijke bezwaren, redelijk voorstel, dringend) zijn invoer. Rechtspraak over huur is niet geraadpleegd.
+
+### Gekozen lezingen in titel 4
+
+- **Termijnen**: een termijn van hoogstens drie maanden om iets te vragen of te antwoorden, volgt de Algemene termijnenwet en eindigt dus nooit op een zondag. Voor opzegtermijnen geldt dat niet.
+- **7:204 lid 2**: door het woord "andere" telt ook een staat van de zaak die aan de huurder is toe te rekenen niet als gebrek. Voor het herstel maakt dat niet uit (`art7_204_lezing`).
+- **7:207 lid 1**: van melding en bekendheid telt de vroegste dag; de dag van het herstel telt niet mee.
+- **7:215 lid 2**: "dan wel" is "of": de verhuurder moet al toestemmen als de verandering de verhuurbaarheid niet schaadt of de waarde niet drukt. Andere lezing: beide eisen.
+- **7:215 lid 3**: de hypotheekhouder moet altijd worden opgeroepen, ook als de verhuurder zelf eigenaar is.
+- **7:220 lid 3**: gaat de huurder na de kennisgeving niet binnen acht weken naar de rechter, dan staat het vermoeden dat het voorstel redelijk is, vast.
+- **7:226 lid 1**: wat op de dag van de overgang zelf opeisbaar wordt, blijft bij de oude verhuurder ("daarna").
+- **7:231 lid 2**: het pand moet op de dag van de ontbinding nog gesloten zijn bij art. 174a Gemeentewet en art. 13b Opiumwet. Andere lezing: ook daarna kan nog worden ontbonden.
+- **7:244**: de huurder van een zelfstandige woning mag een deel onderverhuren zonder het voorbehoud van redelijke bezwaren uit 7:221.
+
 ## Boeken 2, 6, 7 en 10: overige regels en definities
 
 Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Boek 2 en Boek 6 hebben daarnaast de hieronder beschreven thematische uitwerkingen.

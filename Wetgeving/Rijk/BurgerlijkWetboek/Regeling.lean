@@ -155,7 +155,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.VoorwaardenEnKeuze
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Zaakwaarneming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurGebreken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurHuurder
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOvergang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
