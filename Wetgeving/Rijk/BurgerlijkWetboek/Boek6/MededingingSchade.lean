@@ -219,4 +219,14 @@ theorem art6_193t_klok : verlengMet (overlegVerlengt true (Datum.nr ⟨2025, 6, 
 theorem art6_193r_metVerlenging (v : Dag) (e : Dag) (h : v ≤ e) : art6_193r_magAanhouden true v (jarenLater v 2) = true ∧ art6_193r_magAanhouden false v v = false ∧ verlengMet (overlegVerlengt true v none) e = none := by
   simp [art6_193r_magAanhouden, overlegVerlengt, verlengMet, Verlenging.verleng, Verlenging.einde, h]
 
+/-- **Twee concurrenten zijn genoeg voor een kartel, één niet**, en afstemming zonder dat doel, of een doel zonder afstemming, ook niet. -/
+theorem art6_193k_kartel : (Samenwerking.mk true 2 true .vweu101).kartel = true ∧ (Samenwerking.mk true 1 true .vweu101).kartel = false ∧ (Samenwerking.mk false 2 true .vweu101).kartel = false ∧ (Samenwerking.mk true 2 false .vweu101).kartel = false := by decide
+
+/-- **Wie nooit iets van het kartel merkt, is na twintig jaar te laat** (art. 6:193s). -/
+theorem art6_193s_twintig : (Kartelvordering.mk (some (Datum.nr ⟨2020, 3, 1⟩)) none).laatsteDag = some (Datum.nr ⟨2040, 3, 1⟩) := by decide +kernel
+
+/-- **Een onderzoek dat op de laatste dag van de termijn begint, verlengt haar nog; een dag later niet meer** (art. 6:193t lid 2). -/
+theorem art6_193t_lid2_opTijd : let e := Datum.nr ⟨2025, 12, 1⟩
+    art6_193t_lid2_laatsteDag e e e = Datum.nr ⟨2026, 12, 1⟩ ∧ art6_193t_lid2_laatsteDag e (e + 1) (e + 9) = e := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

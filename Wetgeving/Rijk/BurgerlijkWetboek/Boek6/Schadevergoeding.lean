@@ -414,4 +414,14 @@ theorem Schadebegroting.volgorde : ({ schade := 100000, voordeel := 20000, eigen
 theorem Schadebegroting.maximumNaVerdeling : ({ schade := 100000, eigenSchuld := { benadeelde := 1 }, maximum := some 70000 } : Schadebegroting).vergoeding = 50000 ∧
     ({ schade := 100000, maximum := some 70000 } : Schadebegroting).vergoeding = 70000 := by decide
 
+/-- **Met één echte kandidaat is er geen onzekerheid.** Wie voor zijn gebeurtenis niet aansprakelijk is, of wiens gebeurtenis de schade niet kan hebben veroorzaakt, telt niet als tweede (art. 6:99). -/
+theorem art6_99_echteKandidaten : let a : MogelijkeVeroorzaker := ⟨true, true, false⟩
+    art6_99_aansprakelijk true [a, ⟨true, false, false⟩] a = false ∧ art6_99_aansprakelijk true [a, ⟨false, true, false⟩] a = false := by decide
+
+/-- **Ook zonder letsel kan er smartengeld zijn**, bij laster of een andere aantasting van de persoon. -/
+theorem art6_106_b_elkApart : (Smartengeldgrond.aantastingPersoon false true false).recht = true ∧ (Smartengeldgrond.aantastingPersoon false false true).recht = true := by decide
+
+/-- **Matigen kan alleen bij kennelijk onaanvaardbare gevolgen**, en dan niet verder dan de dekking: van € 10.000 naar € 1.000, of naar € 5.000 als daarvoor verzekerd is. -/
+theorem art6_109_wanneer : (Matiging.mk true 100000 0 false).bedrag 1000000 = 100000 ∧ (Matiging.mk true 100000 0 true).bedrag 1000000 = 100000 ∧ (Matiging.mk true 100000 500000 false).bedrag 1000000 = 500000 ∧ (Matiging.mk false 100000 0 false).bedrag 1000000 = 1000000 := by decide
+
 end Wetgeving.BurgerlijkWetboek

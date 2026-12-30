@@ -212,4 +212,16 @@ theorem art6_230fd_norm (w : Webwinkel) (k : Bool) : (Normbasis.geharmoniseerdeN
   refine ⟨by cases k <;> decide, ?_, by decide, by decide⟩
   simp [Webwinkel.toegankelijkGenoeg, Normbasis.vermoeden]
 
+/-! ## Grenzen -/
+
+/-- **Precies twee miljoen is nog klein, een euro meer niet**, en een laag balanstotaal is ook genoeg (art. 6:230fc lid 1). -/
+theorem art6_230fc_precies : (Webwinkel.mk 9 2000000 9000000 true true).micro = true ∧ (Webwinkel.mk 9 2000001 2000001 true true).micro = false ∧ (Webwinkel.mk 9 9000000 2000000 true true).micro = true := by decide
+
+/-- **De plicht geldt alleen voor e-handel met consumenten.** Verkoopt een groot bedrijf alleen aan bedrijven, of niet elektronisch, dan niet. -/
+theorem art6_230fb_alleenConsument (b e c : Bool) (h : b = false) (hx : (e && c) = false) : (Webwinkel.mk 500 90000000 90000000 e c).toegankelijkGenoeg { dienstVoldoet := b } {} = true ∧ (Webwinkel.mk 500 90000000 90000000 true true).toegankelijkGenoeg { dienstVoldoet := b } {} = false := by
+  subst h; cases e <;> cases c <;> first | decide | cases hx
+
+/-- **Een norm die niet aan de richtlijn voldoet, helpt ook voor andere Europese regels niet**, en kenmerken die al blijken, hoeft de dienstverrichter niet te vertellen. -/
+theorem art6_230fd_normEnRichtlijn : art6_230fd_andereHandelingen false (.geharmoniseerdeNorm true true) false false = false ∧ art6_230fd_andereHandelingen false .geen true false = false ∧ (Dienstinformatie.kenmerken true).verplicht = false ∧ (Dienstinformatie.kenmerken false).verplicht = true := by decide
+
 end Wetgeving.BurgerlijkWetboek

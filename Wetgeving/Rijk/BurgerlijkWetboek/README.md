@@ -385,6 +385,22 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:235 lid 1 onder b**: het hoogste van het feitelijke aantal en dat in het handelsregister telt.
 - **6:236 en 6:237**: tegenover een ander dan een consument tellen de lijsten niet mee; wat zij daar voor de open norm betekenen, is een oordeel.
 - **6:252 lid 2**: zonder gekozen woonplaats werkt het beding toch. "Vereist" noemt de wet alleen de akte en de inschrijving.
+- **6:253 lid 2**: vallen aanvaarding en herroeping op dezelfde dag, dan gaat de aanvaarding voor.
+
+### Breekproef op Boek 6
+
+Op 30 december 2026 is in de rekenregels van 6:95–6:202 en 6:230a–6:260 (zonder `Verrekening.lean`, `Mededinging.lean`, `Overeenkomst.lean`, `AlgemeneVoorwaarden.lean` en `WettelijkeRente.lean`) elk getal, elke vergelijking, elke ontkenning en elke
+en/of een voor een veranderd, met een script en zonder steekproef. Constructoren, docstrings en de keuze van invoer raakt die proef niet.
+
+| Titel | Veranderingen | Eerst gemist | Na nieuwe stellingen |
+|---|---|---|---|
+| 1 | 143 | 28 | 0 |
+| 2 | 45 | 7 | 0 |
+| 3 | 327 | 57 | 1 |
+| 4 | 14 | 1 | 0 |
+| 5 | 361 | 69 | 2 |
+
+De drie die overblijven, veranderen de betekenis niet: een ander gelijk gewicht in `art6_166_lid2_onderling`, een ander lid van 6:230o in `Consumentencontract.ontbonden`, en de bovengrens in `art6_250_afwijkenMag`, waar 6:260 toch al dwingend is.
 
 ## Boek 7, titel 4: huur
 

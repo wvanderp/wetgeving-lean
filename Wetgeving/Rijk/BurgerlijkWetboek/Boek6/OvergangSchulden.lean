@@ -204,4 +204,14 @@ theorem art6_161_eigenWissel : (Vermenging.mk false (Overdracht.mk (.vordering .
 theorem art6_161_gescheiden (v : Vermenging) (t : Tegenvordering) (h : v.gescheidenVermogens = true) (ht : t.gescheidenVermogens = true) : v.gaatTeniet = false ∧ t.magVerrekenen = false := by
   simp [Vermenging.gaatTeniet, Tegenvordering.magVerrekenen, h, ht]
 
+/-- **Een aanbod kan ook uitdrukkelijk worden aangenomen, met of zonder tegenprestatie.** -/
+theorem art6_160_aanvaard (o k : Bool) : (Kwijtschelding.aanbod o k false true).gaatTeniet = true ∧ (Kwijtschelding.aanbod o k true false).gaatTeniet = false := by cases o <;> cases k <;> decide
+
+/-- **Toestemming vooraf telt vanaf de dag dat zij is gegeven tot de dag van een voorbehouden herroeping.** -/
+theorem art6_156_dagen (d h : Dag) (hd : d < h) : ({ op := d } : ToestemmingVooraf).geldt d = true ∧ (ToestemmingVooraf.mk d true (some h)).geldt h = false ∧ (ToestemmingVooraf.mk d true (some h)).geldt d = true := by
+  simp [ToestemmingVooraf.geldt, Nat.not_le.2 hd]
+
+/-- **Een voorrecht op een bepaald goed overleeft de overneming op twee manieren**: het werkt ook tegen derden, of het goed gaat met de onderneming mee. -/
+theorem art6_157_lid3_voorrecht (a b : Bool) : (ZekerheidBijSchuld.voorrechtOpGoed a b).blijft = false ↔ a = false ∧ b = false := by cases a <;> cases b <;> decide
+
 end Wetgeving.BurgerlijkWetboek

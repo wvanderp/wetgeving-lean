@@ -254,4 +254,15 @@ theorem art6_124_en_125_koersdaling (v : Dag) : let k : Koersbron := { verschaff
 /-- **Geldontwaarding is voor rekening van de schuldeiser**: de som blijft de nominale, ook als zij in ander geld wordt omgerekend. Alleen een afwijking zoals een indexering verandert haar. -/
 theorem art6_111_nominaal (n : Nat) (k : Koersbron) (d : Dag) : k.omgerekend (art6_111_bedrag n) d = k.omgerekend n d ∧ art6_111_bedrag 100000 (some 105000) = 105000 := ⟨rfl, rfl⟩
 
+/-- **Een half jaar begint op 1 januari of 1 juli, en een rentebesluit van die dag zelf telt pas het volgende half jaar** (art. 6:120 lid 2: "voor de eerste kalenderdag"). -/
+theorem art6_120_lid2_grenzen : beginHalfjaar (Datum.nr ⟨2026, 6, 30⟩) = Datum.nr ⟨2026, 1, 1⟩ ∧ beginHalfjaar (Datum.nr ⟨2026, 7, 1⟩) = Datum.nr ⟨2026, 7, 1⟩ ∧ beginHalfjaar (Datum.nr ⟨2026, 12, 31⟩) = Datum.nr ⟨2026, 7, 1⟩ ∧
+    art6_120_lid2_voet [⟨Datum.nr ⟨2026, 1, 1⟩, 400⟩, ⟨Datum.nr ⟨2026, 7, 1⟩, 300⟩] (Datum.nr ⟨2026, 7, 1⟩) = 1200 ∧ art6_120_lid2_voet [] 5 = 0 := by decide +kernel
+
+/-- **Een langere termijn moet uitdrukkelijk zijn afgesproken én redelijk zijn**, voor betalen en voor keuren. -/
+theorem art6_119a_beideEisen : (Handelsregime.bedrijf .klein .klein).langsteTermijn true false = some 60 ∧ (Handelsregime.bedrijf .klein .klein).langsteTermijn false true = some 60 ∧ (Handelsregime.bedrijf .klein .klein).langsteKeuring true true false = some 30 ∧
+    (Handelsregime.bedrijf .klein .klein).langsteKeuring true false false = none ∧ (Handelsregime.overheid .gemeente).langsteKeuring true false false = some 30 := by decide
+
+/-- **De keuze voor Nederlands geld geldt alleen bij een vordering in vreemd geld én een procedure of executie in Nederland.** -/
+theorem art6_123_alleenHier : ({ vreemdGeld := true } : Valutaschuld).eisInNederlandsGeld false = false ∧ ({ vreemdGeld := false } : Valutaschuld).eisInNederlandsGeld true = false := by decide
+
 end Wetgeving.BurgerlijkWetboek

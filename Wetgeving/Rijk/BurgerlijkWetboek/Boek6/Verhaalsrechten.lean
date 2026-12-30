@@ -65,4 +65,7 @@ vereist WetWerkEnInkomenNaarArbeidsvermogen art "99" voor Verhaalzoeker omdat "a
 vereist WetOpDeArbeidsongeschiktheidsverzekering art "90" voor Verhaalzoeker omdat "art. 6:197 lid 1 onder a: het verhaal volgens de WAO"
 vereist Ziektewet art "52a" voor Verhaalzoeker omdat "art. 6:197 lid 1 onder a: het verhaal volgens de Ziektewet"
 
+/-- **De hele lijst van art. 6:197, getoetst aan elk artikel van de titel.** Buiten de negen genoemde artikelen telt alles mee. -/
+theorem art6_197_volledig : ((List.range 36).map (· + 162)).filter (fun n => (Aansprakelijkheidsregel.boek6 n).alleenVoorSlachtoffer) = [165, 166, 169, 171, 173, 174, 175, 176, 177] := by decide
+
 end Wetgeving.BurgerlijkWetboek

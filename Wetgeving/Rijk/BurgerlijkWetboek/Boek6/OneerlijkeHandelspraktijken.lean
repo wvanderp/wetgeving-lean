@@ -488,4 +488,29 @@ theorem art3_305d_rectificatie (g : Oneerlijkheidsgrond) (h : g.agressief = true
 helpt hem. -/
 theorem art6_193j_en_h (p : Bool) : art6_193j_handelaarBewijst true p = p ∧ art6_193j_handelaarBewijst false p = false ∧ (Agressieomstandigheid.uitbuitenTegenslag false).teltMee = false ∧ Agressieomstandigheid.belemmering.teltMee = true := by simp [art6_193j_handelaarBewijst, Agressieomstandigheid.teltMee]
 
+/-! ## De voorwaarden van de lijsten -/
+
+/-- **Een ware bewering staat niet op de zwarte lijst, een onware wel.** Een keurmerk met toestemming mag, een aanbeveling alleen als zij klopt én aan de voorwaarden is voldaan. -/
+theorem art6_193g_beweringen (w : Bool) : (ZwarteLijst.b_label w).misleidend = !w ∧ (ZwarteLijst.d_aanbevolen true w).misleidend = !w ∧ (ZwarteLijst.d_aanbevolen w true).misleidend = !w ∧ (ZwarteLijst.h_andereTaal w).misleidend = !w ∧ (ZwarteLijst.k_advertorial w).misleidend = !w ∧
+    (ZwarteLijst.s_prijsvraag w).misleidend = !w ∧ (ZwarteLijst.u_factuur w).misleidend = !w ∧ (ZwarteLijst.z_beoordelingen w).misleidend = !w ∧ (ZwarteLijst.al_vervangen w).misleidend = !w := by cases w <;> decide
+
+/-- **Waar de lijst twee dingen eist, is één niet genoeg.** Lokken met een prijs is verboden bij een verzwegen tekort; nabootsen als het doelbewust en onwaar is; een piramide als er betaald wordt voor het aanbrengen; onjuiste marktinformatie als
+zij de consument slechtere voorwaarden moet laten aanvaarden. -/
+theorem art6_193g_beideEisen (a b : Bool) : ((ZwarteLijst.e_lokvoorraad a b).misleidend = true ↔ a = true ∧ b = false) ∧ ((ZwarteLijst.f_lokken a b).misleidend = true ↔ a = true ∧ b = true) ∧ ((ZwarteLijst.m_nabootsing a b).misleidend = true ↔ a = true ∧ b = false) ∧
+    ((ZwarteLijst.n_piramide a b).misleidend = true ↔ a = true ∧ b = true) ∧ ((ZwarteLijst.r_markt a b).misleidend = true ↔ a = false ∧ b = true) := by cases a <;> cases b <;> decide
+
+/-- **Een milieuclaim is er alleen in reclame, vrijwillig, en met een gunstig effect.** Een verplicht energielabel valt erbuiten; "100% groen" over een product waarvan alleen de doos is gerecycled niet. -/
+theorem art6_193a_milieuclaim : let m : Milieuboodschap := { commercieel := true, gunstigEffect := true }
+    m.claim = true ∧ ({ m with commercieel := false } : Milieuboodschap).claim = false ∧ ({ m with wettelijkVerplicht := true } : Milieuboodschap).claim = false ∧ ({ m with gunstigEffect := false } : Milieuboodschap).claim = false ∧
+    (ZwarteLijst.ad_geheel m true).misleidend = true ∧ (ZwarteLijst.ad_geheel m false).misleidend = false ∧ (ZwarteLijst.ad_geheel { m with commercieel := false } true).misleidend = false := by decide
+
+/-- **Juiste informatie kan misleiden, en onjuiste informatie is al genoeg**, als het besluit erdoor kan veranderen (art. 6:193c lid 1). -/
+theorem art6_193c_eenVanBeide (o m : Bool) : (Verkoopinformatie.mk o m true).misleidend = false ↔ o = false ∧ m = false := by cases o <;> cases m <;> decide
+
+/-- **Een ander recept onder dezelfde naam moet te rechtvaardigen zijn, en een irrelevant voordeel is er een dat niet uit het product komt** (art. 6:193c lid 2 onder c en e). -/
+theorem art6_193c_receptEnVoordeel (a b : Bool) : ((BijzondereMisleiding.andereSamenstelling a b).misleidend = true ↔ a = true ∧ b = false) ∧ ((BijzondereMisleiding.irrelevantVoordeel a b).misleidend = true ↔ a = true ∧ b = false) := by cases a <;> cases b <;> decide
+
+/-- **Een deurverkoper moet weg als de bewoner dat vraagt, een deurwaarder met een echte vordering niet meteen; en voor wat je niet bestelde, hoef je niet te betalen.** -/
+theorem art6_193i_deur (b : Bool) : (AgressieveLijst.b_blijvenZitten b).agressief = !b ∧ (AgressieveLijst.f_ongevraagd b).agressief = !b := by cases b <;> decide
+
 end Wetgeving.BurgerlijkWetboek

@@ -131,4 +131,15 @@ theorem affectieschade_drempel : (Letselpost.affectieschade .ouder false).vergoe
 theorem onderhoud_nietNaaste : (Overlijdenspost.levensonderhoud (.verwant false false)).vergoed true = false ∧
     (Overlijdenspost.levensonderhoud (.verwant true false)).vergoed true = true ∧ (Overlijdenspost.affectieschade (.ander false)).vergoed true = false := by decide
 
+/-- **Wie van tafel en bed is gescheiden, is geen naaste meer; een echtgenoot wel.** -/
+theorem naaste_echtgenoot : (Naastenband.echtgenoot true).isNaaste = false ∧ (Naastenband.echtgenoot false).isNaaste = true := by decide
+
+/-- **De ouder die ziekenhuisbezoeken betaalt, krijgt zijn kosten terug, zijn reisverzekeraar niet**, en ook hij niet als het kind ze zelf niet had kunnen vorderen. -/
+theorem art6_107_kostenDerde : (Letselpost.kostenDerde false true).vergoed true = true ∧ (Letselpost.kostenDerde true true).vergoed true = false ∧ (Letselpost.kostenDerde false false).vergoed true = false ∧ (Letselpost.kostenDerde false true).vergoed false = false ∧
+    (Letselpost.kostenDerde true false).vergoed false = false := by decide
+
+/-- **De drie eisen voor een huisgenoot gelden samen, en alleen wie de begrafenis betaalde krijgt een passend bedrag terug.** -/
+theorem art6_108_huisgenootEnUitvaart : ([(true, true, false), (true, false, true), (false, true, true), (true, true, true)].map fun (a, g, n) => (OnderhoudGederfd.huisgenoot a g n).gerechtigd) = [false, false, false, true] ∧
+    (Overlijdenspost.lijkbezorging true false).vergoed true = false ∧ (Overlijdenspost.lijkbezorging false true).vergoed true = false ∧ (Overlijdenspost.lijkbezorging true true).vergoed false = false ∧ (Overlijdenspost.lijkbezorging true true).vergoed true = true := by decide
+
 end Wetgeving.BurgerlijkWetboek

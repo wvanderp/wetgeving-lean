@@ -201,7 +201,7 @@ def Voorwaardenpartij.gebonden (w : Voorwaardenpartij) (_gebruikerWistOnbekend :
 @[artikel "6:235" 1, artikel "6:235" 3]
 def Voorwaardenpartij.beschermd (w : Voorwaardenpartij) : Bool := !w.publiceertJaarrekening && decide (w.werkzamePersonen < 50) && !w.gebruiktZeZelf
 
-vereist Handelsregisterwet2007 art "17" lid 1 voor Voorwaardenpartij.beschermd omdat "art. 6:235 lid 1 onder b: het aantal werkzame personen, dat volgens het Handelsregisterbesluit in het register staat"
+vereist Handelsregisterwet2007 art "17" lid 1 voor Voorwaardenpartij.beschermd omdat "art. 6:235 lid 1 onder b: het aantal werkzame personen; een algemene maatregel van bestuur bepaalt welke gegevens verder in het register staan"
 
 /-- Art. 6:235 lid 2: ook wie zijn voorwaarden door een gevolmachtigde liet gebruiken, kan zich op de open norm beroepen, als de wederpartij meermalen contracten met (nagenoeg) die voorwaarden sluit. -/
 @[artikel "6:235" 2]
@@ -467,5 +467,25 @@ vereist WetboekVanBurgerlijkeRechtsvordering art "210" voor art6_244_lid2_oproep
 
 /-- **De winkel zit niet klem tussen klant en fabriek.** Verliest hij zijn aansprakelijkheidsbeperking tegenover de klant, dan kan de groothandel zich niet meer op dezelfde beperking tegenover hem beroepen. -/
 theorem art6_244_winkel (s : Bool) : (Ketenbeding.mk true true true s).geblokkeerd = s ∧ (Ketenbeding.mk true true false s).geblokkeerd = false ∧ art6_244_lid2_oproepen false = false := by cases s <;> decide
+
+/-! ## Grenzen van de lijsten -/
+
+/-- **De krant mag drie maanden doorgaan maar geen vier, en de lezer moet per maand weg kunnen; bij een kwartaalblad is drie maanden genoeg.** -/
+theorem art6_236_krant : (Vervolg.bepaaldeDuur 4 (some 1)).verboden (.krant false) = true ∧ (Vervolg.bepaaldeDuur 3 (some 2)).verboden (.krant false) = true ∧ (Vervolg.bepaaldeDuur 3 none).verboden (.krant false) = true ∧
+    ([1, 2, 3, 4].map fun o => (Vervolg.onbepaaldeDuur (some o)).verboden (.krant true)) = [false, false, false, true] ∧ ([1, 2].map fun o => (Vervolg.onbepaaldeDuur (some o)).verboden (.krant false)) = [false, true] := by decide
+
+/-- **Elke uitzondering in de zwarte lijst werkt op zichzelf.** Een overname mag als de klant weg kan, de oude partij instaat of de onderneming overgaat; een prijsverhoging binnen drie maanden als de klant mag ontbinden. -/
+theorem art6_236_uitzonderingen (a b c : Bool) : ((ZwartBeding.e_overname a b c).onredelijkBezwarend = true ↔ a = false ∧ b = false ∧ c = false) ∧ (ZwartBeding.i_prijsverhoging 2 a).onredelijkBezwarend = !a ∧ (ZwartBeding.i_prijsverhoging 3 a).onredelijkBezwarend = false ∧
+    (ZwartBeding.l_verklaringen a).onredelijkBezwarend = !a ∧ ((ZwartBeding.m_woonplaats a b).onredelijkBezwarend = true ↔ a = false ∧ b = false) := by cases a <;> cases b <;> cases c <;> decide
+
+/-- **Bij de grijze lijst neemt een goede reden het vermoeden weg**, en een contract van dertien maanden is al te lang als de klant na een jaar niet weg kan. -/
+theorem art6_237_uitzonderingen (r : Bool) : (GrijsBeding.c_anderePrestatie r).vermoeden = !r ∧ (GrijsBeding.h_verval r).vermoeden = !r ∧ (GrijsBeding.i_afkoopsom r).vermoeden = !r ∧ (GrijsBeding.j_koppelverkoop r).vermoeden = !r ∧ (GrijsBeding.n_volmacht r).vermoeden = !r ∧
+    (GrijsBeding.k_langeDuur 13 r).vermoeden = !r := by cases r <;> decide
+
+/-- **Een beding van de grijze lijst valt alleen tegenover een consument, en alleen als de ondernemer het niet kan rechtvaardigen.** -/
+theorem art6_237_toets (c w : Bool) : ((Bedingtoets.grijs .f_exoneratie w).bezwarend c = true ↔ c = true ∧ w = false) ∧ (Bedingtoets.grijs (.h_verval true) false).bezwarend true = false := by cases c <;> cases w <;> decide
+
+/-- **Een verzoek om toezending negeren kost de gebruiker zijn beding, tenzij toezenden niet van hem te vergen was; wie toezendt, houdt het.** -/
+theorem art6_234_verzoek (t n : Bool) : ((Voorwaardenaanbod.verwezen true true).gebrek (some ⟨t, n⟩) = true ↔ t = false ∧ n = false) ∧ (art6_239_lid1_wijzigbaar 237 'a' = true) := by cases t <;> cases n <;> decide
 
 end Wetgeving.BurgerlijkWetboek

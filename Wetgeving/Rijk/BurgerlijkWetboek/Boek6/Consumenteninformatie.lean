@@ -392,4 +392,24 @@ vernietigbaarheid. -/
 theorem art6_230u_stofzuiger : art6_230u_verboden { samenAanwezig := true } true true = true ∧ art6_230u_verboden { afstandssysteem := true, opAfstandGesloten := true } true true = false ∧ art6_230u_verboden { samenAanwezig := true, inVerkoopruimte := true } true true = false ∧
     Wetsstrijd.gevolg { beschermtEenPartij := true } .meerzijdig = .vernietigbaar := by decide
 
+/-! ## Grenzen -/
+
+/-- **Precies € 50 aan de deur valt nog buiten de regels, een cent meer niet.** -/
+theorem art6_230h_precies : let c (p : Nat) : Consumentencontract := { sluiting := { samenAanwezig := true }, prestatie := .prijs p }
+    (c 5000).regelGeldt ("o", 1) = false ∧ (c 5001).regelGeldt ("o", 1) = true := by decide
+
+/-- **Wat er bij een pakketreis en een vervoerbewijs overblijft**, lid voor lid. -/
+theorem art6_230h_overgebleven : ((List.range 9).filter fun l => BijzonderContract.pakketreis.regelGeldt ("v", l)) = [2, 3, 6] ∧ ((List.range 9).filter fun l => BijzonderContract.personenvervoer.regelGeldt ("v", l)) = [2, 3] ∧
+    ((List.range 5).filter fun l => BijzonderContract.personenvervoer.regelGeldt ("i", l)) = [1] ∧ BijzonderContract.pakketreis.regelGeldt ("i", 1) = false := by decide
+
+/-- **In de winkel is ieder van de vier vaste gegevens op zichzelf verplicht**, en een ander gegeven zodra het van toepassing is. -/
+theorem art6_230l_elkGegeven : let winkel : Sluiting := { samenAanwezig := true, inVerkoopruimte := true }
+    (Contractinformatie.alle.filter fun i => ({ gegeven := [] } : Informatieverstrekking).nodig winkel i) = [.kenmerken, .identiteit, .adresEnContact, .prijs] ∧ ({ gegeven := [], vanToepassing := [.duurEnOpzegging] } : Informatieverstrekking).nodig winkel .duurEnOpzegging = true ∧
+    ({ gegeven := [], vanToepassing := [.ontbindingsrecht] } : Informatieverstrekking).nodig winkel .ontbindingsrecht = false := by decide
+
+/-- **De samenvatting bij de bestelknop hoeft niet alles te herhalen**: kenmerken en prijs altijd, de duur alleen als die er is. Het adres hoort er niet bij. -/
+theorem art6_230v_samenvatting : let web : Sluiting := { afstandssysteem := true, opAfstandGesloten := true }
+    (Bestelproces.mk [.kenmerken, .prijs] true).samenvattingVoldoet { gegeven := [] } web = true ∧ (Bestelproces.mk [.kenmerken] true).samenvattingVoldoet { gegeven := [] } web = false ∧
+    (Bestelproces.mk [.kenmerken, .prijs] true).samenvattingVoldoet { gegeven := [], vanToepassing := [.duurEnOpzegging] } web = false := by decide
+
 end Wetgeving.BurgerlijkWetboek

@@ -98,4 +98,7 @@ def art6_96_lid8_eerdere (eerdere : List Termijnaanmaning) (op : Dag) : Nat := e
 theorem art6_96_lid8_zesMaanden : let op := Datum.nr ⟨2026, 9, 1⟩
     art6_96_lid8_eerdere [⟨Datum.nr ⟨2026, 3, 1⟩, true⟩, ⟨Datum.nr ⟨2026, 2, 28⟩, true⟩, ⟨Datum.nr ⟨2026, 7, 1⟩, false⟩, ⟨op, true⟩] op = 1 := by decide +kernel
 
+/-- **Op de uiterste dag van betaling is nog niets verschuldigd, een dag later precies € 40.** Zonder handelsovereenkomst nooit. -/
+theorem art6_96_lid4_dag (u d : Dag) : art6_96_lid4_veertigEuro true u u = 0 ∧ art6_96_lid4_veertigEuro true u (u + 1) = 4000 ∧ art6_96_lid4_veertigEuro false u d = 0 := by simp [art6_96_lid4_veertigEuro]
+
 end Wetgeving.BurgerlijkWetboek

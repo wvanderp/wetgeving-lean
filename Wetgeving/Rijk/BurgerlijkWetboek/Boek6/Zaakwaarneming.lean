@@ -81,4 +81,7 @@ def Belangenbehartiging.gebrekInroepbaar (b : Belangenbehartiging) (goedgekeurd 
 theorem art6_202_goedkeuring : let b : Belangenbehartiging := { redelijkeGrond := false }
     b.gebrekInroepbaar false = true ∧ b.gebrekInroepbaar true = false ∧ b.bindt = false ∧ ({} : Belangenbehartiging).bindt = true := by decide
 
+/-- **Wie het goed deed en een reden had, valt niets te verwijten**, ook zonder goedkeuring; wie het slecht deed wel. -/
+theorem art6_202_nietsTeVerwijten : ({} : Belangenbehartiging).gebrekInroepbaar false = false ∧ ({ naarBehoren := false } : Belangenbehartiging).gebrekInroepbaar false = true := by decide
+
 end Wetgeving.BurgerlijkWetboek

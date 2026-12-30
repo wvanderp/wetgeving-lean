@@ -320,4 +320,18 @@ def art6_260_lid4_verzetTot (betekend : Dag) : Option Dag := verzetNaBetekening 
 theorem art6_260_register (d : Dag) : art6_260_inschrijfbaar true (.uitspraak false) = false ∧ art6_260_inschrijfbaar true (.uitspraak true) = true ∧ art6_260_inschrijfbaar true .rechtshandeling = true ∧ art6_260_inschrijfbaar false (.uitspraak true) = false ∧
     art6_260_lid4_meeGedagvaard true false = true ∧ art6_260_lid4_meeGedagvaard true true = false ∧ (art6_260_lid4_verzetTot d).isSome = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, (art3_29_brievenbus d false).1⟩
 
+/-! ## Grenzen -/
+
+/-- **Een herroeping op de dag van de aanvaarding komt te laat**: herroepen kan "tot de aanvaarding". Leeskeuze: valt beide op één dag, dan gaat de aanvaarding voor (art. 6:253 lid 2). -/
+theorem art6_253_zelfdeDag (d : Dag) : ({ aanvaardOp := some d, herroepenOp := some d } : Derdenbeding).vanaf = some d := by simp [Derdenbeding.vanaf, eerste]
+
+/-- **De uitspraak werkt vanaf haar eigen dag, tenzij aan een voorwaarde niet is voldaan, en op de laatste dag van de termijn kan een partij nog weg** (art. 6:260 lid 1 en 2). -/
+theorem art6_260_dagen : (Wijzigingsuitspraak.mk 100 none none none).stand 99 = .ongewijzigd ∧ (Wijzigingsuitspraak.mk 100 none none none).stand 100 = .gewijzigd ∧ (Wijzigingsuitspraak.mk 100 (some false) none none).stand 200 = .ongewijzigd ∧
+    (Wijzigingsuitspraak.mk 100 none (some 130) (some 130)).stand 130 = .geheelOntbonden := by decide
+
+/-- **De dwingende bepalingen van de afdeling, volledig.** Per artikel de leden waarvan partijen niet mogen afwijken; art. 6:250 gaat alleen over art. 6:251–6:260. -/
+theorem art6_250_dwingend : ((List.range 12).map fun i => (250 + i, ([1, 2, 3, 4, 5].filter fun l => !art6_250_afwijkenMag (250 + i) l))) =
+    [(250, [1, 2, 3, 4, 5]), (251, [3]), (252, [3]), (253, [1]), (254, []), (255, []), (256, []), (257, [1, 2, 3, 4, 5]), (258, [1, 2, 3, 4, 5]), (259, [1, 2, 3, 4, 5]), (260, [1, 2, 3, 4, 5]), (261, [1, 2, 3, 4, 5])] ∧
+    art6_250_afwijkenMag 251 2 true = true := by decide
+
 end Wetgeving.BurgerlijkWetboek

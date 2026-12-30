@@ -305,4 +305,11 @@ theorem art6_178_aardbeving : (Uitsluitingsgrond.natuurgebeuren true).sluitUit .
 theorem art6_178_stofVanEenArts (k : Bool) : (Uitsluitingsgrond.belangBenadeelde true).sluitUit .gevaarlijkeStof = true ∧ (Uitsluitingsgrond.belangBenadeelde true).sluitUit .mijnbouw = false ∧ (Risicobron.opstal true true k).vestigt true = k := by
   refine ⟨rfl, rfl, ?_⟩; cases k <;> decide
 
+/-- **Een gasleiding onder de straat is van de leidingbeheerder, de leiding in huis niet** (art. 6:175 lid 3). -/
+theorem art6_175_lid3_leiding : (Stofhouder.leidingbeheerder false).aansprakelijk .ingedeeld true = true ∧ (Stofhouder.leidingbeheerder true).aansprakelijk .ingedeeld true = false := by decide
+
+/-- **Vijf jaar na het verlaten is de laatste dag voor schade door uitstroming**; een dag later is niemand meer aansprakelijk (art. 6:177 lid 3). -/
+theorem art6_177_lid3_grens : let u (g : Datum) : Mijnbouwschade := .uitstroming g.nr (some (Datum.nr ⟨2026, 1, 1⟩))
+    (u ⟨2031, 1, 1⟩).aansprakelijke [⟨"laatste", 0⟩] = some "laatste" ∧ (u ⟨2031, 1, 2⟩).aansprakelijke [⟨"laatste", 0⟩] = none := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

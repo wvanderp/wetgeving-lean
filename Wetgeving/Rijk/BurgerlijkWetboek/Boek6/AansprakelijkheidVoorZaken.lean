@@ -236,4 +236,9 @@ theorem art6_184_blussen (k s g : Nat) : (Voorkomingsmaatregel.mk true true k s 
   refine ⟨by simp [Voorkomingsmaatregel.vergoeding], ?_, by simp [Voorkomingsmaatregel.vergoeding], rfl⟩
   simp only [Voorkomingsmaatregel.vergoeding, Option.elim]; exact Nat.min_le_right _ _
 
+/-- **Een geestelijke tekortkoming helpt alleen bij een nalaten**, en alleen bij aansprakelijkheid voor eigen gedrag. Wie zonder tekortkoming geen schuld heeft, wint niet met dit verweer maar doordat de schuld ontbreekt. -/
+theorem art6_183_tekortkoming (o : Datum) : let d : Dader := { geboren := ⟨1990, 1, 1⟩, tekortkoming := true }
+    let v := PersoonlijkVerweer.geestelijkeOfLichamelijkeTekortkoming
+    v.helpt false { d with doen := false } o = true ∧ v.helpt false d o = false ∧ v.helpt false { d with tekortkoming := false, schuld := false } o = false ∧ v.helpt true { d with doen := false } o = false := ⟨rfl, rfl, rfl, rfl⟩
+
 end Wetgeving.BurgerlijkWetboek

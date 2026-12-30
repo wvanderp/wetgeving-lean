@@ -241,4 +241,14 @@ def art6_154_geschonden (g : Subrogatiegrond) (doetAfbreuk mochtRechtVerwachten 
 /-- **De bank mag het pand van de schuldenaar niet weggeven als de derde die zijn huis verbond daarop mocht rekenen.** Tegenover wie nooit in haar plaats zou treden, heeft zij die plicht niet. -/
 theorem art6_154_pandVrijgegeven : art6_154_geschonden .eigenGoedVerbonden true true = true ∧ art6_154_geschonden .geen true true = false ∧ art6_154_geschonden .eigenGoedVerbonden true false = false := by decide
 
+/-- **Een onbekwame kan zich verweren zodra de koper het wist, het op het papier stond of in het register**; één daarvan is genoeg. -/
+theorem art6_146_lid2_eenIsGenoeg (b k r : Bool) : (Verweermiddel.onbekwaamOfOnbevoegd b k r).tegenwerpbaar true = false ↔ b = false ∧ k = false ∧ r = false := by cases b <;> cases k <;> cases r <;> decide
+
+/-- **Een huurder die de hypotheek van zijn verhuurder betaalt om niet op straat te staan, wordt gesubrogeerd; een schuldeiser die zijn eigen vordering redt ook.** Wie niets te verliezen heeft niet (art. 6:150 onder c). -/
+theorem art6_150_c_huurder (s : Nat) : (Subrogatiegrond.uitwinningVoorkomen true false).overgegaan s 0 = s ∧ (Subrogatiegrond.uitwinningVoorkomen false true).overgegaan s 0 = s ∧ (Subrogatiegrond.uitwinningVoorkomen false false).overgegaan s 0 = 0 := by
+  simp [Subrogatiegrond.overgegaan, Subrogatiegrond.gaatOver]
+
+/-- **De rente van de hele termijn gaat alleen mee als de overgang voor de eerste dag ligt.** Een termijn van honderd dagen vanaf dag 11, overgang op dag 10 of op dag 11. -/
+theorem art6_153_eersteDag : art6_153_rente 10000 11 110 10 = 10000 ∧ art6_153_rente 10000 11 110 11 = 9900 ∧ art6_153_rente 10000 11 110 0 = 10000 := by decide
+
 end Wetgeving.BurgerlijkWetboek

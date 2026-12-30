@@ -465,4 +465,27 @@ ingrijpend als zij onvoorzien is én het gevaar vergroot. Een handige app die ni
 theorem art6_184a_grenzen : art6_184a_lid3_nucleair true false = false ∧ art6_184a_lid3_nucleair true true = true ∧ (Productwijziging.zonderDrempel true false).ingrijpend = false ∧ (Productwijziging.zonderDrempel true true).ingrijpend = true ∧
     (Productwijziging.volgensVeiligheidsregels true).ingrijpend = true ∧ (DigitaleDienstBijProduct.mk true false).bijbehorend = false := by decide
 
+/-! ## Grenzen -/
+
+/-- **Een product dat aan alle verwachtingen en regels voldoet, is niet gebrekkig**, welke omstandigheid de eiser ook noemt; het tegendeel van één van beide is genoeg. -/
+theorem art6_186_beide (o : Productomstandigheid) (h : o.teltAlsGrond = true) (a b : Bool) : art6_186_gebrekkig [o] a b = false ↔ a = true ∧ b = true := by cases a <;> cases b <;> simp [art6_186_gebrekkig, h]
+
+/-- **Alleen makers en importeurs brengen iets in de handel**; een gemachtigde, magazijn of winkel kan zich daar niet op beroepen. De winkel heeft een eigen verweer. -/
+theorem art6_185_a_wie : ([Marktdeelnemer.fabrikant, .wijziger, .fabrikantComponent, .importeur, .gemachtigde, .fulfilmentdienstverlener, .distributeur].map Productverweer.nietInHandel.slaagt) = [true, true, true, true, false, false, false] ∧
+    ([Marktdeelnemer.fabrikant, .distributeur].map Productverweer.nietAangeboden.slaagt) = [false, true] := by decide
+
+/-- **Op de laatste dag van de maand is de winkel nog niet te laat, en een platform dat een verkoper leek, wordt behandeld als de winkel.** Verzoek op 15 december 2026. -/
+theorem art6_187_laatsteDag : let k : Productketen := { fabrikantInUnie := false, identiteitOnbekend := true, verzoekOp := some (Datum.nr ⟨2026, 12, 15⟩), platformLijktVerkoper := true }
+    Marktdeelnemer.distributeur.aanTeSpreken k (Datum.nr ⟨2027, 1, 15⟩) = false ∧ Marktdeelnemer.distributeur.aanTeSpreken k (Datum.nr ⟨2027, 1, 16⟩) = true ∧ Marktdeelnemer.onlineplatform.aanTeSpreken k (Datum.nr ⟨2027, 1, 16⟩) = true := by decide +kernel
+
+/-- **Bij een ingewikkeld product is waarschijnlijk genoeg, maar alleen dan** (art. 6:188 lid 4). Past de schade niet bij het gebrek, of staat het gebrek niet vast, dan is er geen vermoeden van oorzaak (lid 3). -/
+theorem art6_188_lid4_beide (m w : Bool) : (({ buitensporigMoeilijk := m, gebrekWaarschijnlijk := w } : Productbewijs).gebrekVast = true ↔ m = true ∧ w = true) ∧ (({ buitensporigMoeilijk := m, verbandWaarschijnlijk := w } : Productbewijs).verbandVast = true ↔ m = true ∧ w = true) ∧
+    (({ gebrekBewezen := m, schadePastBijGebrek := w } : Productbewijs).verbandVast = true ↔ m = true ∧ w = true) ∧ ({ gebrekBewezen := true, schadePastBijGebrek := true, verbandWeerlegd := true } : Productbewijs).verbandVast = false := by cases m <;> cases w <;> decide
+
+/-- **Ook latent letsel houdt een keer op, en stuiten geeft drie nieuwe jaren.** Verkocht op 10 december 2026: tot en met 9 december 2051. Bekend op 1 februari 2027 en aangemaand op 1 juni 2028: tot en met 1 juni 2031. -/
+theorem art6_191_stuitenEnEinde : ({ ingang := Datum.nr ⟨2026, 12, 10⟩, latentLetsel := true } : Producttermijnen).opTijd (Datum.nr ⟨2051, 12, 10⟩) = false ∧
+    (let t : Producttermijnen := { ingang := Datum.nr ⟨2026, 12, 10⟩, bekend := some (Datum.nr ⟨2027, 2, 1⟩) }
+     let s : List Stuiting := [⟨Datum.nr ⟨2028, 6, 1⟩, .nieuweTermijn (Datum.nr ⟨2028, 6, 1⟩)⟩]
+     t.opTijd (Datum.nr ⟨2031, 6, 1⟩) s = true ∧ t.opTijd (Datum.nr ⟨2031, 6, 2⟩) s = false) := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

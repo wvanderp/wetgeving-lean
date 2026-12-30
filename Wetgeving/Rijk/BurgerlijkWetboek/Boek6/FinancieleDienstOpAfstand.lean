@@ -197,4 +197,12 @@ def art6_230z_lid7_verboden (s : Sluiting) (weetOfMoetVermoeden bovenDraagkracht
 /-- **Een te dure verzekering mag niet aan de deur, maar art. 6:230u verbiedt haar niet op een website.** -/
 theorem art6_230z_lid7_deur : art6_230z_lid7_verboden { samenAanwezig := true } true true = true ∧ art6_230z_lid7_verboden { afstandssysteem := true, opAfstandGesloten := true } true true = false := by decide
 
+/-! ## Grenzen -/
+
+/-- **Welke algemene bepalingen voor een bank gelden**, en dat de ontbindingsknop alleen bij een contract via een scherm hoort. -/
+theorem art6_230w_lid2_lijst : ((List.range 5).filter fun l => art6_230w_lid2_geldt ("i", l) false) = [1, 3] ∧ ((List.range 5).filter fun l => art6_230w_lid2_geldt ("m", l) false) = [3] ∧ (["g", "h", "j", "k", "oa"].map fun a => art6_230w_lid2_geldt (a, 0) false) = [true, true, true, true, false] := by decide
+
+/-- **Bij een levensverzekering telt de dag waarop de klant bericht kreeg, bij een lening de dag van het sluiten** (art. 6:230x lid 1 en 2). -/
+theorem art6_230x_bericht : (FinancieleBedenktijd.mk (.levensverzekering true) 100 110 (some 100) true).laatsteDag = some 140 ∧ (FinancieleBedenktijd.mk .gewoon 100 110 (some 100) true).laatsteDag = some 114 := by decide
+
 end Wetgeving.BurgerlijkWetboek

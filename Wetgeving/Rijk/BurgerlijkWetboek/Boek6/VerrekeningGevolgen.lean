@@ -327,4 +327,16 @@ theorem art6_140_lid4_verjaring (e o : Dag) (h : e ≤ o) : art6_140_lid4_laatst
 /-- **Een bank kan afspreken dat zwijgen niet genoeg is** (lid 5): dan geldt een saldo zonder uitdrukkelijk akkoord niet als vastgesteld. -/
 theorem art6_140_lid5_afspraak (r : RekeningCourant) : art6_140_lid5_geldt r.vastgesteld (some none) = none ∧ art6_140_lid5_geldt r.vastgesteld none = r.vastgesteld := ⟨rfl, rfl⟩
 
+/-- **Een half afgewerkt papier verrekent niets.** De verklaring moet op het papier staan én het papier moet worden afgegeven; wie het mag houden, richt daarnaast een brief tot de wederpartij (art. 6:128). -/
+theorem art6_128_vormen : ({ opPapier := true, papierAfgegeven := true } : Papierverrekening).werkt .aanOrder = true ∧ ({ opPapier := true } : Papierverrekening).werkt .aanOrder = false ∧ ({ papierAfgegeven := true } : Papierverrekening).werkt .aanOrder = false ∧
+    ({ opPapier := true, magHouden := true } : Papierverrekening).werkt .aanOrder = false ∧ ({ schriftelijkGericht := true, magHouden := true } : Papierverrekening).werkt .aanOrder = false ∧ ({ opPapier := true, schriftelijkGericht := true } : Papierverrekening).werkt .aanOrder = false ∧
+    ({ opPapier := true, schriftelijkGericht := true, magHouden := true } : Papierverrekening).werkt .aanOrder = true := by decide
+
+/-- **Een brief alleen is genoeg als niemand bewijs vraagt, of als vaststaat dat het papier waardeloos is** (art. 6:128 lid 3). -/
+theorem art6_128_lid3_brief : ({ schriftelijkGericht := true, wederpartijVerlangt := false } : Papierverrekening).werkt .aanToonder = true ∧ ({ schriftelijkGericht := true, vernietigdOfWaardeloosAangetoond := true } : Papierverrekening).werkt .aanToonder = true := by decide
+
+/-- **Een pandrecht telt voor de schuldenaar vanaf de mededeling.** Wat daarvoor opeisbaar werd, of uit dezelfde verhouding komt, blijft verrekenbaar; wat op de dag zelf opkomt niet (art. 6:130 lid 2). -/
+theorem art6_130_lid2_pand (m : Dag) : (OudeTegenvordering.mk false (some m)).nogTeVerrekenen (.beperktRecht (some m)) = false ∧ (OudeTegenvordering.mk false (some m)).nogTeVerrekenen (.beperktRecht (some (m + 1))) = true ∧
+    (OudeTegenvordering.mk true none).nogTeVerrekenen (.beperktRecht (some m)) = true ∧ (OudeTegenvordering.mk false none).nogTeVerrekenen (.beperktRecht none) = true := by simp [OudeTegenvordering.nogTeVerrekenen]
+
 end Wetgeving.BurgerlijkWetboek

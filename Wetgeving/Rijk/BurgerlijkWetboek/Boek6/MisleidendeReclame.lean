@@ -124,4 +124,7 @@ theorem art6_195_krant (k : Nat) : let krant : Adverteerder := { bepaaldeInhoud 
 /-- **Voor een verbod is een dreiging genoeg, voor vergoeding niet.** -/
 theorem art6_196_dreiging (a : Adverteerder) : art6_196_verbodEnRectificatie true true true = true ∧ art6_196_verbodEnRectificatie true false true = false ∧ a.aansprakelijk false = false := by simp [art6_196_verbodEnRectificatie, Adverteerder.aansprakelijk]
 
+/-- **De adverteerder is pas vrij als hij twee dingen bewijst**: geen schuld, en ook geen andere grond waarop de reclame voor zijn rekening komt (art. 6:195 lid 2). -/
+theorem art6_195_tweeBewijzen : (Adverteerder.mk true true false).aansprakelijk true = true ∧ (Adverteerder.mk true false true).aansprakelijk true = true ∧ (Adverteerder.mk true true true).aansprakelijk true = false := by decide
+
 end Wetgeving.BurgerlijkWetboek

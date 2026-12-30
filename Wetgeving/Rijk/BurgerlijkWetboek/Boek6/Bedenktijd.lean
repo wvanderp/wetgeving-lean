@@ -329,4 +329,16 @@ theorem art6_230t_deur (v : Dag) : art6_230t_lid5_betalingVanaf ⟨.dienst, 100,
   have : (Bedenktijd.mk .dienst 100 none (some 100)).laatsteDag = some 114 := by decide +kernel
   simp [art6_230t_lid5_betalingVanaf, this]
 
+/-! ## Grenzen -/
+
+/-- **Een voltooide dienst is alleen definitief als de klant daar vooraf mee instemde én afstand deed**; een gratis dienst altijd. Een losse krant kan niet terug, een abonnement wel worden ontbonden. -/
+theorem art6_230p_voltooid (i a : Bool) : ((GeenBedenktijd.dienstVoltooid true i a).geldt = true ↔ i = true ∧ a = true) ∧ (GeenBedenktijd.dienstVoltooid false i a).geldt = true ∧ (GeenBedenktijd.losseKrant false).geldt = true ∧ (GeenBedenktijd.losseKrant true).geldt = false := by cases i <;> cases a <;> decide
+
+/-- **Terugbetalen gaat zonder kosten voor de klant, met zijn eigen betaalmiddel of een dat hij goedvond.** -/
+theorem art6_230r_lid2_wijzen (k : Bool) : art6_230r_lid2_betaalwijze true false k = !k ∧ art6_230r_lid2_betaalwijze false true k = !k := by cases k <;> decide
+
+/-- **Haalt de winkel de zaak zelf op, of is er niets terug te sturen, dan is het geld na veertien dagen opeisbaar.** -/
+theorem art6_230r_zonderTerugsturen (p d : Nat) (h m : Bool) (hm : h = true ∨ m = false) : (Retour.mk p 0 0 d h none none m).opeisbaarVanaf = some (d + 15) := by
+  rcases hm with rfl | rfl <;> simp [Retour.opeisbaarVanaf, Retour.uiterlijk]
+
 end Wetgeving.BurgerlijkWetboek
