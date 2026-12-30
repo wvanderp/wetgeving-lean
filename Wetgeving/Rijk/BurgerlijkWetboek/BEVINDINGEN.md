@@ -359,6 +359,17 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:61 lid 7 onder g noemt 7:67 lid 1 een "recht van ontbinding"**; dat lid laat het krediet vanzelf vervallen als de koop is ontbonden.
 - Redactie: 7:59 lid 1 "de artikel 193b", lid 2 onder a "niet vermeld"; 7:61 lid 2 onder k "niet-perodieke", onder m "ingeval van betalingsachterstand daarvan"; 7:66 lid 2 een komma te veel na "indien"; 7:70a lid 2 "houdt bij treffen van".
 
+### Huurkoop, woningkrediet, pandbelening en schenking
+
+- **Wie privé leent met een hypotheek op iets anders dan een woning, heeft geen consumentenbescherming**: titel 2A sluit elke zekerheid op een registergoed uit (7:58 lid 2 onder a), titel 2B afdeling 3 neemt alleen woningen op (7:119 lid 1 onder a) (`art7_119_tussenWalEnSchip`).
+- **7:114 lid 2 laat "de huurovereenkomst" inschrijven; bedoeld is de huurkoopovereenkomst**, zoals in 7:102 lid 1 (`art7_114_lid2_huurovereenkomst`).
+- **Een huurkoper is beter beschermd dan een koper**: hij wint ook als hij wist dat het huis al aan een ander was verkocht, en zijn bescherming vervalt niet na zes maanden (7:104 lid 1 tegenover 7:3 lid 3 en 4, `art7_104_failliet`). Of dat verschil is bedoeld, is niet uitgezocht.
+- **De verrekening na ontbinding geldt bij goederenkrediet voor beide partijen, bij huurkoop van een huis alleen voor de verkoper** (7:92 lid 1 en 7:108 lid 1, `art7_108_winst`).
+- **7:128c lid 2 spreekt van "deze Richtlijn" en "die maatregelen"**; de zin is uit de richtlijn overgenomen. Bedoeld is deze afdeling.
+- **Een schenking aan een verpleegkundige die familie is, blijft vernietigbaar; een legaat aan haar niet**: 7:178 mist de uitzonderingen van 4:60 voor familie en voor een passende beloning (`art7_178_verpleegkundige`).
+- Redactie: 7:102 lid 1 "in te doen schrijven"; 7:122 lid 2 "in bijlage K van het in artikel 112d Besluit gedragstoezicht … opgenomen model"; 7:136 "de eigendom van de zaak van rechtswege de zaak opnieuw verkrijgt"; 7:176 begint met een kleine l in plaats van een I ("lndien");
+  7:187 lid 3 "ls de gift"; 7:188 lid 1 "182 en187".
+
 ### Huur: verhuurder, huurder en einde
 
 - **7:211 lid 3 verwijst naar art. 2.9.5 Rv, dat niet bestaat.** Bedoeld is art. 212 Rv: de waarborg mag bij uitwinning de zaak overnemen (`art7_211_dagvaarding`).

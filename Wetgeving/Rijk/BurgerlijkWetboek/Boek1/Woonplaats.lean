@@ -95,7 +95,7 @@ theorem art1_12_lid4_eigenRechter (e : Woonsituatie) (c d : Option Plaats) :
       ({ eigen := e, afhankelijk := .curatele d } : Woonpersoon).woonplaats .bevoegdeRechterBescherming := rfl
 
 /-- Lid 4, tweede zin: ook niet als naast een maatregel van Boek 1 een testamentair bewind (Boek 4, titel 5, afdeling 7) of een schenkingsbewind
-(art. 7:182) loopt en de ene kantonrechter de andere als enige heeft aangewezen. Voor het testamentaire bewind: `art1_12_testamentairBewind`; art. 7:182 staat nog niet in Lean. -/
+(art. 7:182) loopt en de ene kantonrechter de andere als enige heeft aangewezen. Voor het testamentaire bewind: `art1_12_testamentairBewind`; voor het schenkingsbewind: `art1_12_schenkingsbewind`. -/
 @[artikel "1:12" 4]
 def art1_12_lid4_eenRechter (maatregelBoek1 testamentairOfSchenkingsbewind aangewezen : Bool) : Bool :=
   maatregelBoek1 && testamentairOfSchenkingsbewind && aangewezen

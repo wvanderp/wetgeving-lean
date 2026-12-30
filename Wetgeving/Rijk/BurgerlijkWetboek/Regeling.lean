@@ -189,6 +189,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DigitaleInhoud
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.FinancieleZekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Geldlening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Goederenkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurBedrijfsruimte
@@ -198,6 +199,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurGebreken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurHuurder
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOpzeggingsgronden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOvergang
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurkoopOnroerend
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Huurprijs
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopAflevering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopGebreken
@@ -209,8 +211,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KredietVerloop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Kredietbescherming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woningkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woonruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
@@ -226,12 +231,14 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HuurNaErfpacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.OndernemingsraadInVennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.SchenkingEnErfrecht
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Stichtingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Verenigingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.VerzuimEnUitwinning
 import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.DirecteurMoetWeg
 import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.KeukenKomtNiet
 import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.OnterfdeDochter
+import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.TvOpAfbetaling
 import Wetgeving.Rijk.BurgerlijkWetboek.Verwijzingen
 
 /-! # Burgerlijk Wetboek -/

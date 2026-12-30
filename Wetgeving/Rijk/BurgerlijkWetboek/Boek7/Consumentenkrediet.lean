@@ -188,6 +188,10 @@ theorem art7_57_verzekering : let posten (verplicht : Bool) : List (Kredietkoste
 theorem art7_57_lid3_rekening (a b : Bool) : totaleKredietkosten [(.rekening a b, 1000)] = 0 ∧ totaleKredietkosten [(.rekening true true, 1000)] true = 0 ∧ totaleKredietkosten [(.rekening false b, 1000)] true = 1000 ∧ totaleKredietkosten [(.rekening a false, 1000)] true = 1000 ∧
     totaleKredietkosten [(.vergoeding false, 1000)] true = 0 := by cases a <;> cases b <;> decide
 
+/-- **Een verplichte betaalrekening telt in het jaarlijks kostenpercentage**: € 1.000 lenen voor € 50 rente en € 10 rekeningkosten is 6%, geen 5%. -/
+theorem art7_57_lid3_percentage : let posten : List (Kredietkosten × Nat) := [(.vergoeding true, 5000), (.rekening false false, 1000)]
+    jaarlijksKostenpercentage 100000 1 posten 600 = true ∧ jaarlijksKostenpercentage 100000 1 posten 500 = false := by decide +kernel
+
 /-- Een periode van de overeenkomst met haar rente (art. 7:57 lid 1 onder k en lid 4). -/
 @[artikel "7:57" 1, artikel "7:57" 4]
 structure Renteperiode where
@@ -349,7 +353,7 @@ structure Bemiddelaarsplichten where
 
 vereist WetOpHetFinancieelToezicht art "4:74" voor Bemiddelaarsplichten omdat "art. 7:72 lid 2: of een bemiddelaar de consument een vergoeding mag vragen"
 
-/-- Art. 7:72 lid 1–3: heeft hij aan al zijn plichten voldaan? Het bedrag moet vóór het sluiten van de kredietovereenkomst zijn afgesproken. -/
+/-- Art. 7:72 lid 1–3: heeft hij aan al zijn plichten voldaan? Het bedrag moet vóór het sluiten van de kredietovereenkomst zijn afgesproken; het model rekent in dagen en telt daarom alleen een eerdere dag. -/
 @[artikel "7:72" 1, artikel "7:72" 2, artikel "7:72" 3]
 def Bemiddelaarsplichten.voldaan (p : Bemiddelaarsplichten) (kredietGesloten : Dag) : Bool := p.volmachtVermeld && p.bindingVermeld && p.bedragKenbaar && p.afgesprokenOp.any (· < kredietGesloten) && p.aanKredietgeverGemeld
 

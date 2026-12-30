@@ -25,6 +25,9 @@ def Goed.gewoneRoerendeZaak (g : Goed) : Bool := !g.registergoed && match g with
   | .zaak o _ => art3_3_lid2_roerend o
   | _ => false
 
+/-- Een vordering of een octrooi is geen zaak, ook al is zij geen registergoed. -/
+theorem art7_74_geenZaak : [Goed.vordering .opNaam, .vordering .aanToonder, .anderRecht false, voorbeeldGrond, .zaak {} true].any (·.gewoneRoerendeZaak) = false ∧ voorbeeldFiets.gewoneRoerendeZaak = true := by decide
+
 /-- Waarvoor krediet wordt gegeven (art. 7:74 onder a–c). -/
 @[artikel "7:74"]
 inductive Kredietsoort where
@@ -161,6 +164,10 @@ theorem art7_77_tweeMaanden (op : Dag) : let brief : Ingebrekestelling := .aanma
     Opeisingsgrond.anders.geldt op = false ∧ [Opeisingsgrond.vertrokken true false, .vertrokken false true, .overleden true, .insolvent, .verduisterd, .onjuisteInlichtingen true true].all (·.geldt op) = true ∧
     [Opeisingsgrond.vertrokken false false, .overleden false, .onjuisteInlichtingen false true, .onjuisteInlichtingen true false].any (·.geldt op) = false := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl⟩
+
+/-- Op de eerste dag van het verzuim kan de kredietgever al opeisen, als de termijn dan twee maanden oud is. -/
+theorem art7_77_eersteVerzuimdag : let g : Opeisingsgrond := .achterstand (Datum.nr ⟨2026, 1, 1⟩) (some (.aanmaning .schriftelijk ⟨some (Datum.nr ⟨2026, 4, 1⟩), Datum.nr ⟨2026, 4, 1⟩, false, none⟩ (Datum.nr ⟨2026, 4, 15⟩) true))
+    g.geldt (Datum.nr ⟨2026, 4, 16⟩) = true ∧ g.geldt (Datum.nr ⟨2026, 4, 15⟩) = false := by decide +kernel
 
 /-- Het huishouden van wie bij een gemeentelijke kredietbank leent, met het netto maandinkomen (art. 7:77 lid 2 en 7:79 lid 2 onder a). -/
 @[artikel "7:77" 2, artikel "7:79" 2]

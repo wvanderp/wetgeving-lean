@@ -88,6 +88,7 @@ import Wetgeving.Rijk.BesluitBoedelregister.Regeling
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
 import Wetgeving.Rijk.BesluitErkenningenWegverkeer.Regeling
+import Wetgeving.Rijk.BesluitGedragstoezichtFinancieleOndernemingen.Regeling
 import Wetgeving.Rijk.BesluitGeluidhinder.Regeling
 import Wetgeving.Rijk.BesluitGeluidproduktieSportmotoren.Regeling
 import Wetgeving.Rijk.BesluitKredietvergoeding.Regeling

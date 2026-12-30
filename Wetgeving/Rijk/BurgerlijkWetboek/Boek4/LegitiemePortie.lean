@@ -74,7 +74,7 @@ inductive Giftvorm where
   | genotNaOverlijden (naOverlijden : Nat)
   /-- Lid 2: beloofd maar bij het overlijden nog niet verricht; `uitNalatenschap`: tot waar de nalatenschap toereikend is. -/
   | nietVerricht (naOverlijden uitNalatenschap : Nat)
-  /-- Lid 2: aanwijzing als begunstigde bij een sommenverzekering; de waarde volgens art. 7:188 lid 2 en 3. -/
+  /-- Lid 2: aanwijzing als begunstigde bij een sommenverzekering; de waarde volgens art. 7:188 lid 2 en 3 (`Begunstiging.waardeGift`). -/
   | verzekering (volgens7_188 : Nat)
   /-- Lid 3: een goed tegen een recht dat aan het leven van de erflater hangt, zoals een lijfrente. `genotVanGoed`: het deel van de tegenprestatie dat bestond in genot van dat goed zelf. -/
   | tegenRechtOpLeven (goed tegenprestatie genotVanGoed : Nat)

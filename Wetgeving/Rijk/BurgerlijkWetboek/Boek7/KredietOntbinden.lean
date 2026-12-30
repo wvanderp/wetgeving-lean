@@ -64,6 +64,9 @@ theorem art7_66_veertienDagen : let l := voorbeeldLening
     l.ontbonden { verzonden := Datum.nr ⟨2026, 3, 16⟩, duurzameDrager := false, bereikt := Datum.nr ⟨2026, 3, 17⟩ } = false ∧ l.ontbonden { verzonden := Datum.nr ⟨2026, 3, 10⟩, bewijsbaar := false } = false ∧ l.ontbonden { verzonden := Datum.nr ⟨2026, 3, 1⟩ } = false ∧
     (voorbeeldLening (exemplaar := ⟨2026, 3, 9⟩)).laatsteDag = some (Datum.nr ⟨2026, 3, 23⟩) ∧ (voorbeeldLening (exemplaar := ⟨2026, 2, 20⟩)).laatsteDag = some (Datum.nr ⟨2026, 3, 16⟩) ∧ (voorbeeldLening (vermeldt := [.soort])).ontbonden { verzonden := Datum.nr ⟨2030, 1, 1⟩ } = true := by decide +kernel
 
+/-- Ook op de dag van het tekenen zelf kan de consument al ontbinden. -/
+theorem art7_66_zelfdeDag : voorbeeldLening.ontbonden { verzonden := voorbeeldLening.krediet.gesloten } = true := by decide +kernel
+
 /-- **Beleggen met geleend geld kent geen bedenktijd**, en rood staan op verzoek ook niet. -/
 theorem art7_66_lid7_effecten : (voorbeeldLening .effectenkrediet).ontbonden { verzonden := Datum.nr ⟨2026, 3, 3⟩ } = false ∧ (voorbeeldLening (.debetstand true)).ontbonden { verzonden := Datum.nr ⟨2026, 3, 3⟩ } = false ∧ (voorbeeldLening (.debetstand false)).ontbonden { verzonden := Datum.nr ⟨2026, 3, 3⟩ } = true := by decide +kernel
 

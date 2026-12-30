@@ -167,7 +167,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:228–6:230 | 3:199 |
-| 7 | 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:12; 1:90; 1:453 |
+| 7 | de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:90; 1:453 |
 | 7 | 7:936 | 3:287 |
 
 ## Boek 2: rechtspersonen
@@ -408,7 +408,7 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 ### Wat bij Boek 4 nog ontbreekt
 
 De Faillissementswet, de Auteurswet, de Wet op de naburige rechten, het Besluit boedelregister, de twee besluiten over noodtestamenten (4:100 en 4:102) en de Erfrechtverordening (EU) 650/2012 staan nog niet in Lean, evenmin als art. 673–679 en
-87 Rv en art. 7:182 en 7:188 BW. De Faillissementswet weegt het zwaarst: de vereffening leent er de verrekening, de positie van pand- en hypotheekhouders, de verzekeringen en de uitdelingslijst van.
+87 Rv. De Faillissementswet weegt het zwaarst: de vereffening leent er de verrekening, de positie van pand- en hypotheekhouders, de verzekeringen en de uitdelingslijst van.
 Het overgangsrecht is niet uitgewerkt.
 
 ## Boek 5: zakelijke rechten
@@ -631,15 +631,22 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | 2A.1 Bedenktijd, gelieerde koop, vervroegd aflossen, overdracht | 7:66–7:69 | `KredietOntbinden.lean` |
 | 2A.2 Maximale rente, verboden bedingen, zekerheid | 7:74–7:83 | `Kredietbescherming.lean` |
 | 2B.1 Goederenkrediet en huurkoop van roerende zaken | 7:84–7:100 | `Goederenkrediet.lean` |
+| 2B.2 Huurkoop van onroerende zaken en woonruimte | 7:101–7:117 | `HuurkoopOnroerend.lean` |
+| 2B.3 Consumentenkrediet voor een woning | 7:118–7:128c | `Woningkrediet.lean` |
+| 2C Geldlening | 7:129a–7:129f; 7:129 in `Overeenkomsten.lean` | `Geldlening.lean` |
+| 2D Pandbelening | 7:130–7:140 | `Pandbelening.lean` |
+| 3 Schenking | 7:176–7:188; 7:175 en 7:186 lid 2 in `Overeenkomsten.lean` | `Schenking.lean` |
 
 Bedragen zijn in centen, percentages in honderdsten van een procent. Rechtspraak over krediet is niet geraadpleegd.
 De hoogste rente komt uit het [Besluit kredietvergoeding](../BesluitKredietvergoeding/README.md) en het [Besluit vaststelling wettelijke rente](../BesluitWettelijkeRente/README.md), de reclame-eisen uit
-[Richtlijn 2008/48/EG](../../Europa/RichtlijnConsumentenkrediet/README.md). De bijstandsnormen (Participatiewet 21), de vergoeding van bemiddelaars (Wft 4:74) en de uitkeringen van art. 475c Rv zijn nog invoer.
+[Richtlijn 2008/48/EG](../../Europa/RichtlijnConsumentenkrediet/README.md). Het maximum van een pandhuis komt uit het [Besluit percentage pandbeleningsvergoeding](../BesluitPandbeleningsvergoeding/README.md), de reclame voor hypotheken uit [Richtlijn 2014/17/EU](../../Europa/RichtlijnHypothecairKrediet/README.md).
+De bijstandsnormen (Participatiewet 21), de vergoeding van bemiddelaars (Wft 4:74) en de uitkeringen van art. 475c Rv zijn nog invoer.
 
 ### Om te hergebruiken bij krediet
 
 - `Krediet.regime` en `Kredietregime.geldt` zeggen welke artikelen van titel 2A gelden; `Aankoopfinanciering.gelieerd` en `.commercieleEenheid` of koop en krediet bij elkaar horen.
 - `Rentewijziging`, `Wijzigingsbericht`, `Invordering` en `Verweermiddel.tegenKredietverkrijger` gelden voor consumentenkrediet en woningkrediet; `kredietVoorrang` voor de samenloop van titels.
+- `Begunstiging.alsGift` geeft een levensverzekering door aan de legitieme (4:65–4:67) en `Begunstiging.isGift` aan 4:126; `Schenkingsbewind` rekent met het testamentaire bewind van Boek 4.
 - `Goederenkrediet.isGoederenkrediet` voor art. 1:88, `verrekeningNaOntbinding` en `kredietnemerHoudtZaak` na ontbinding, `Goed.gewoneRoerendeZaak` voor "een roerende zaak, niet zijnde een registergoed".
 
 ### Gekozen lezingen in titel 2A tot en met 3
@@ -653,6 +660,30 @@ De hoogste rente komt uit het [Besluit kredietvergoeding](../BesluitKredietvergo
 - **7:80 lid 2 en 7:81 lid 2**: bij precies drie vierde afgelost is het pand op de uitkering weg, maar kan de zaak nog worden opgeëist.
 - **7:86 lid 1**: zonder papier of duurzame drager is goederenkrediet nietig (3:39). De wet noemt geen ander gevolg.
 - **7:95 lid 1**: de veertien dagen volgen de Algemene termijnenwet.
+- **7:114 lid 1 en 3**: een mondelinge volmacht is nietig (3:39); ontbreekt alleen de notariële akte, dan is de overeenkomst vernietigbaar, omdat lid 3 dat zegt.
+- **7:116 lid 3 en 7:128a lid 1**: "tenzij" slaat op de termijn van twee maanden én op de uitnodiging tot overleg. De ingebrekestelling van 7:116 lid 2 blijft altijd nodig.
+- **7:122 lid 5**: de veertien dagen van het bindende aanbod volgen de Algemene termijnenwet, en de kredietgever kan het in die tijd niet herroepen (6:219).
+- **7:128 lid 2**: het nieuwe termijnbedrag moet persoonlijk worden gemeld, ook als de rente een referentierente volgt.
+- **7:129e**: de zes weken volgen de Algemene termijnenwet en gelden als een bepaalde termijn: daarna is de lener zonder aanmaning in verzuim (6:83 onder a).
+- **7:137**: een te hoge vergoeding telt voor het maximum; de rest is niet verschuldigd.
+- **7:180**: de dertig jaar van 4:140 tellen vanaf het overlijden van de schenker. Andere lezing: vanaf de schenking.
+- **7:181 lid 2**: de drie uitzonderingen zijn gelezen als die van 4:56 lid 2–4, die bijna gelijk luiden.
+- **7:188 lid 3**: "in de eerste plaats" betekent dat de inhouding geheel van het giftdeel af gaat, ook als de begunstiging maar deels een gift is.
+
+### Breekproef op titel 2A tot en met 3
+
+Op 30 december 2026 is in de rekenregels van de tien bestanden, zonder `Overeenkomsten.lean`, elk getal, elke vergelijking, elke ontkenning, elke en/of en elk minimum of maximum een voor een veranderd, met een script en zonder steekproef.
+Per verandering zijn alleen de stellingen gecontroleerd die van de veranderde regel kunnen afhangen. Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt die proef niet, en de besluiten en richtlijnen zijn niet meegenomen.
+
+| Titel | Veranderingen | Eerst gemist | Na nieuwe stellingen |
+|---|---|---|---|
+| 2A | 264 | 5 | 1 |
+| 2B | 247 | 8 | 2 |
+| 2C | 14 | 0 | 0 |
+| 2D | 53 | 1 | 0 |
+| 3 | 71 | 2 | 2 |
+
+De vijf die overblijven, veranderen de uitkomst niet: zij raken een argument dat voor dat geval niet meetelt, of een grens die de regel ernaast al dekt.
 
 ## Boek 7, titel 4: huur
 
@@ -740,7 +771,7 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek6/SchadeVanNaasten.lean` | 6:107, 6:108 | Wetboek van Strafvordering 51f |
 | `Boek6/Mededinging.lean` | 6:193k | Wetboek van Burgerlijke Rechtsvordering 161a |
 | `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g, 6:261 | – |
-| `Boek7/Overeenkomsten.lean` | 7:1, 7:5, 7:129, 7:175, 7:186, 7:400, 7:610, 7:690 | Grondwet 19, Wet op de ondernemingsraden 1 |
+| `Boek7/Overeenkomsten.lean` | 7:1, 7:5, 7:129, 7:175, 7:186, 7:400, 7:610, 7:690 | titel 2C en 3, Grondwet 19, Wet op de ondernemingsraden 1 |
 | `Boek7/Verhuurobject.lean` | 7:233, 7:234, 7:290 | – |
 | `Boek7/Behandeling.lean` | 7:446, 7:457, 7:464 | Arbeidsomstandighedenwet 14 |
 | `Boek7/ZiekteEnOntslag.lean` | 7:658a, 7:677, 7:678 | Arbeidsomstandighedenwet 4, Wiv 2017 34 en 103, Wet Nationale ombudsman 11 |
