@@ -163,9 +163,8 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 2 | 2:1, 2:44a, 2:291a | 3:305a, 3:305b |
 | 2 | 2:88, 2:89, 2:197, 2:198 | 3:219, 3:247 |
 | 2 | 2:309, 2:334a | 3:80 |
-| 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 | 1:94, 1:133 |
-| 4 | titel 5 afdeling 7, titel 6 afdeling 3 | 1:12, 1:108, 3:168, 3:193, 3:221 |
-| 4 | 4:19, 4:21, 4:23 | 3:219 |
+| 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 (staan in Lean, nog niet gekoppeld) | 1:133 |
+| 4 | titel 5 afdeling 7 (staat in Lean, nog niet gekoppeld) | 3:168, 3:221 |
 | 5 | 5:123 | 3:219 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
@@ -200,6 +199,55 @@ lidmaatschap, vergaderingen, bestuur, toezicht en jaarstukken. Art. 2:44a is vol
 Bij art. 2:49 lid 6 volgt de ontheffing van rechtswege uit [de samenhang met de Awb](Samenhang/Verenigingsontheffing.lean).
 De procedure bij een grote coöperatie of onderlinge waarnaar 2:47a verwijst en de bijzondere
 faillissementsaansprakelijkheid waarnaar 2:50a verwijst zijn nog niet uitgewerkt.
+
+## Boek 4: erfrecht
+
+Alle 234 geldende artikelen hebben een regel; art. 4:99 is vervallen. Bron: BWBR0002761, toestand 1 juli 2025.
+
+| Bestand | Artikelen | Onderwerp |
+|---|---|---|
+| [`Algemeen.lean`](Boek4/Algemeen.lean) | 4:1–4:8 | onwaardigheid, schulden van de nalatenschap en hun rang (`Boedel`), echtgenoot en stiefkind |
+| [`Erfopvolging.lean`](Boek4/Erfopvolging.lean) | 4:10, 4:115, 4:117, 4:130 | wie de wet roept; erfstelling, legaat en last |
+| [`Versterf.lean`](Boek4/Versterf.lean) | 4:9, 4:11, 4:12 | erfdelen, halfbroers, het kwart van een ouder, plaatsvervulling |
+| [`WettelijkeVerdeling.lean`](Boek4/WettelijkeVerdeling.lean) | 4:13–4:18 | alles naar de langstlevende, een vordering voor elk kind |
+| [`Wilsrechten.lean`](Boek4/Wilsrechten.lean) | 4:19–4:27 | goederen in plaats van geld als er een stiefouder is |
+| [`AndereWettelijkeRechten.lean`](Boek4/AndereWettelijkeRechten.lean) | 4:28–4:33, 4:35–4:41 | blijven wonen, verzorging, som ineens, bedrijfsovername |
+| [`UitersteWil.lean`](Boek4/UitersteWil.lean) | 4:42–4:54 | wat een uiterste wilsbeschikking is, wilsgebreken, uitleg, verval |
+| [`Begunstigden.lean`](Boek4/Begunstigden.lean) | 4:55–4:62 | wie kan testeren en wie niets mag krijgen |
+| [`LegitiemePortie.lean`](Boek4/LegitiemePortie.lean) | 4:63–4:78 | hoe groot de legitieme is, giften, aftrek |
+| [`LegitiemeVordering.lean`](Boek4/LegitiemeVordering.lean) | 4:34, 4:79–4:92 | opeisen, inkorten, vervallen |
+| [`VormUitersteWil.lean`](Boek4/VormUitersteWil.lean) | 4:93–4:114 | notaris, codicil, noodtestament, herroepen |
+| [`Legaten.lean`](Boek4/Legaten.lean) | 4:118–4:129 | vermindering, opeisbaarheid, giften die als legaat gelden |
+| [`LastenEnVoorwaarden.lean`](Boek4/LastenEnVoorwaarden.lean) | 4:131–4:141 | lasten, stichting bij testament, tijdsbepaling en voorwaarde |
+| [`Executeurs.lean`](Boek4/Executeurs.lean) | 4:142–4:152 | benoeming, taak, loon en einde |
+| [`TestamentairBewind.lean`](Boek4/TestamentairBewind.lean) | 4:153–4:181 | belang, bevoegdheid, uitwinning en einde |
+| [`Erfgenamen.lean`](Boek4/Erfgenamen.lean) | 4:116, 4:182–4:189 | opvolging, aansprakelijkheid, boedelregister, verklaring van erfrecht |
+| [`Aanvaarding.lean`](Boek4/Aanvaarding.lean) | 4:190–4:201 | zuiver, beneficiair of verwerpen |
+| [`Vereffening.lean`](Boek4/Vereffening.lean) | 4:202–4:226 | vereffenaar, uitdeling, verhaal achteraf |
+| [`VerdelingNalatenschap.lean`](Boek4/VerdelingNalatenschap.lean) | 4:15 lid 3, 4:227–4:233 | toerekening en inbreng |
+
+[`Samenhang/ErfrechtEnGemeenschap.lean`](Samenhang/ErfrechtEnGemeenschap.lean) verbindt Boek 4 met art. 1:12, 1:94, 1:104 en 3:219, en
+[`Samenhang/BewindInHandelsregister.lean`](Samenhang/BewindInHandelsregister.lean) met de Handelsregisterwet 2007.
+[`Scenarios/OnterfdeDochter.lean`](Scenarios/OnterfdeDochter.lean) volgt een onterfd kind naast een weduwe.
+
+Bedragen zijn hele getallen en worden bij delen naar beneden afgerond. Redelijkheid, billijkheid, gewichtige redenen, behoefte en de bedoeling van
+de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
+
+### Gekozen lezingen in Boek 4
+
+- **Termijnen**: op een termijn van hoogstens drie maanden past de Algemene termijnenwet (art. 4 van die wet), op een langere niet. "Niet opeisbaar voordat zes maanden zijn verstreken" is opeisbaar vanaf de dag erna.
+- **4:7 lid 2**: legaten en giften die als legaat gelden staan niet in de rangorde en komen achteraan (4:120 lid 1). Voorrechten en zekerheden uit Boek 3 zijn niet meegenomen.
+- **4:12**: binnen een staak zijn halfbroers niet onderscheiden, omdat 4:11 lid 2 naar de band met de erflater kijkt.
+- **4:31 lid 1**: "niet met vruchtgebruik belaste goederen": "niet" hoort bij "belaste". Andere lezing: `art4_31_niet`.
+- **4:82**: het uitstel tot het overlijden gaat ook bij insolventie van de langstlevende door. Andere lezing: 4:81 lid 2 geldt daarnaast.
+- **4:192 lid 4**: aanvaardt een mede-erfgenaam beneficiair voordat de gestelde termijn afloopt, dan geldt wie blijft zwijgen als beneficiair en niet als zuiver aanvaardend.
+- **4:233 lid 2**: wie meer kreeg dan zijn aandeel, valt uit de verdeling weg; de anderen delen de boedel met alleen hun eigen inbreng.
+
+### Wat bij Boek 4 nog ontbreekt
+
+De Faillissementswet, de Auteurswet, de Wet op de naburige rechten, het Besluit boedelregister en de Erfrechtverordening (EU) 650/2012 staan nog niet in Lean, evenmin als art. 673–679 en
+87 Rv en art. 7:182 en 7:188 BW. De Faillissementswet weegt het zwaarst: de vereffening leent er de verrekening, de positie van pand- en hypotheekhouders, de verzekeringen en de uitdelingslijst van.
+Het overgangsrecht is niet uitgewerkt.
 
 ## Boek 5: zakelijke rechten
 
@@ -301,7 +349,7 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:200**: is een deel van het belang niet goed behartigd, dan is dat een aparte waarneming.
 - **6:202**: stelt de zaakwaarnemer een termijn en zwijgt de belanghebbende, dan verliest deze zijn recht niet. De wet zegt niet wat er dan gebeurt.
 
-## Boeken 2, 4, 6, 7 en 10: overige regels en definities
+## Boeken 2, 6, 7 en 10: overige regels en definities
 
 Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Boek 2 en Boek 6 hebben daarnaast de hieronder beschreven thematische uitwerkingen.
 
@@ -311,7 +359,6 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek2/Groep.lean` | 2:24a–2:24d | – |
 | `Boek2/VerbodenRechtspersoon.lean` | 2:20 | Wetboek van Strafrecht 140 en 184a |
 | `Boek2/Jaarrekening.lean` | 2:360–2:362, 2:392, 2:393, 2:396–2:398, 2:405 | Awb, Gemeentewet, Provinciewet, Waterschapswet, Wet RO, Wet op de ondernemingsraden |
-| `Boek4/Erfopvolging.lean` | 4:10, 4:115, 4:117, 4:130 | – |
 | `Boek6/Verbintenissen.lean` | 6:1–6:14 | 3:322, 6:60 en 6:127 |
 | `Boek6/VoorwaardenEnKeuze.lean` | 6:15–6:29 | 3:38, 3:120–3:124, 3:170 en 6:203 |
 | `Boek6/Nakoming.lean` | 6:30–6:51 | 6:52, 6:73 en 6:203 |

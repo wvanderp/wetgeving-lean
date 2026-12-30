@@ -113,6 +113,14 @@ def Kandidaatbewindvoerder.benoembaar : Kandidaatbewindvoerder → Bool
 theorem art4_157_stichting : (Kandidaatbewindvoerder.rechtspersoon true true).benoembaar = true ∧ (Kandidaatbewindvoerder.rechtspersoon false true).benoembaar = false ∧ (Kandidaatbewindvoerder.mens [.zorgverlener] true).benoembaar = false ∧
     (Kandidaatbewindvoerder.mens [] true).benoembaar = true ∧ (Bewindvoerdersbenoeming.uitersteWil 9).vanaf = 10 ∧ (Bewindvoerdersbenoeming.kantonrechter 9 (some 20)).vanaf = 20 := by decide
 
+/-- Art. 4:157 lid 4: een tijdelijke bewindvoerder: zijn hoedanigheid loopt tot en met de laatste dag waarvoor hij is benoemd (art. 4:164 lid 1 onder b); `none`: niet tijdelijk. -/
+@[artikel "4:157" 4, artikel "4:164" 1]
+def Bewindvoerdersbenoeming.inFunctie (b : Bewindvoerdersbenoeming) (tijdelijkTot : Option Dag) (op : Dag) : Bool := decide (b.vanaf ≤ op) && tijdelijkTot.all (op ≤ ·)
+
+/-- **Een tijdelijke bewindvoerder houdt vanzelf op**, zonder ontslag; een gewone blijft tot er een andere grond is. -/
+theorem art4_157_tijdelijk : (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie (some 20) 20 = true ∧ (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie (some 20) 21 = false ∧ (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie none 9 = false ∧
+    (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie none 500 = true ∧ Beheerderseinde.tijdverloop.eindigt .bewindvoerder = true := by decide
+
 /-- Art. 4:159 lid 1 en 3: het jaarloon van de bewindvoerders samen: een procent van het vermogen aan het einde van dat jaar. -/
 @[artikel "4:159" 1, artikel "4:159" 3]
 def bewindvoerdersloon (vermogenEindJaar : Nat) (uitersteWil kantonrechter : Option Nat) : Nat := kantonrechter.getD (uitersteWil.getD (eenPercent vermogenEindJaar))

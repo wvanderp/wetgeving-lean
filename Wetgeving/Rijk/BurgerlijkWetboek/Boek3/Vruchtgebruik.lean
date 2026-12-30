@@ -8,7 +8,7 @@ import Basis.Kalender
 Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
-De vruchtgebruiker gebruikt andermans goed en houdt de vruchten; de hoofdgerechtigde blijft eigenaar. `Vruchtgebruikhandeling.bevoegd` geeft wie wat mag. Art. 3:204 is vervallen. Het bewind van art. 3:221 lid 3 verwijst naar Boek 4, dat nog niet in Lean staat.
+De vruchtgebruiker gebruikt andermans goed en houdt de vruchten; de hoofdgerechtigde blijft eigenaar. `Vruchtgebruikhandeling.bevoegd` geeft wie wat mag. Art. 3:204 is vervallen. Het bewind van art. 3:221 lid 3 verwijst naar Boek 4 (`Boek4/TestamentairBewind.lean`); dat verband is nog niet gelegd.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

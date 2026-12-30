@@ -139,6 +139,37 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - 3:177 lid 1: "van de onder wegens". 3:268 lid 2 verwijst binnen Boek 3 naar "artikel 89 van Boek 3". 3:305d lid 1 onder c laat de handelaar zelf om rectificatie verzoeken.
 
+## Boek 4
+
+### Wie erft en wat de langstlevende krijgt
+
+- **De vordering van de kinderen groeit niet zolang de wettelijke rente niet boven zes procent komt**, hoe lang de langstlevende ook leeft (4:13 lid 4, `art4_13_geenGroei`).
+- **Een betaling aan een kind gaat eerst van de hoofdsom af, bij een gewone schuld eerst van de rente** (4:17 en 6:44, `art4_17_andersDan6_44`).
+- **4:31 lid 1 is met één woord op twee manieren te lezen, met tegengestelde uitkomst**: uitwinnen kan niet "indien de echtgenoot niet met vruchtgebruik belaste goederen [...] aanwijst" (`art4_31_niet`). De lezing waarin aanwijzen helpt, past bij 4:14 lid 3.
+- **Wie alleen mag blijven wonen (4:28), krijgt geen recht op inlichtingen**: 4:39 noemt 4:28 niet (`art4_41_dwingend`).
+- **Een stiefouder hoeft de studie van een kind na het overlijden niet te betalen**, omdat 1:395a alleen tijdens het huwelijk geldt; de som ineens van 4:35 vult dat gat (`art4_35_stiefmoeder`).
+
+### Uiterste willen en de legitieme
+
+- **Een testament dat door misbruik van omstandigheden is gemaakt, is niet aantastbaar, een schenking wel** (4:43 lid 1, `art4_43_misbruik`).
+- **Bij een vermiste is de termijn om giften in te korten al voorbij voordat iemand het kan vragen.** 4:86 verschuift de termijnen van 4:81 en 4:85 naar de beschikking, maar noemt 4:90 lid 3 niet (`art4_90_vermiste`).
+- **De clausule van 4:82 kan een onterfd kind bij insolventie van de langstlevende slechter maken dan de andere kinderen**: 4:81 lid 2 maakt hun vorderingen dan opeisbaar, 4:82 noemt alleen het overlijden (`art4_82_insolventie`).
+- **Eén zin in het testament over de reden van een bewind neemt een kind de vrije verwerping af** (4:75, `art4_75_grond`).
+- **De uitzonderingen van 4:60 gelden niet voor de voogd, de notaris en de getuige** (`art4_60_bereik`): 4:60 spreekt van "de twee voorgaande artikelen".
+
+### Executeur, bewind en vereffening
+
+- **Een huisarts kan geen testamentair bewindvoerder zijn, maar wel executeur** (4:143 lid 2 en 4:157 lid 2, `art4_143_huisarts`).
+- **Een executeur krijgt één keer een procent, een bewindvoerder elk jaar** (4:144 en 4:159, `art4_159_elkJaar`).
+- **Schuldeisers kunnen wie het huis door een verblijvingsbeding kreeg niet aanspreken, legitimarissen wel**: 4:128, derde zin, noemt 4:126 lid 2 onder a niet (`art4_128_verblijving`).
+- **Eén beneficiair kind dwingt een vereffening af, behalve bij de wettelijke verdeling**: dan telt alleen de keuze van de echtgenoot (4:202 lid 3, `art4_202_moeder`).
+- **Benoemde vereffenaars handelen in beginsel ieder alleen, erfgenamen-vereffenaars samen** (4:198 en 4:206 lid 2, `art4_198_omgekeerd`).
+
+### Redactie
+
+- 4:56 lid 1: "datbepaalt" en "in de plaats en de rechten treedt van". 4:194 lid 2 mist de punt aan het eind. 4:106 lid 1 noemt het testamentenregister nog "te 's-Gravenhage".
+- Art. 676a onder n van het Wetboek van Burgerlijke Rechtsvordering verwijst naar lid 2 van 4:196, dat niet meer bestaat; zie de bevindingen van dat wetboek.
+
 ## Boek 5
 
 - **Wie een niet-kostbare zaak netjes inlevert, wordt nooit eigenaar; wie haar thuis bewaart en aangeeft wel** (5:6 lid 2, `art5_6_paraplu`).

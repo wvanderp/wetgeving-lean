@@ -77,13 +77,21 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Aanvaarding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Algemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.AndereWettelijkeRechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Begunstigden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfgenamen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Executeurs
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.LastenEnVoorwaarden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Legaten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.LegitiemePortie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.LegitiemeVordering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.TestamentairBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.UitersteWil
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.VerdelingNalatenschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Vereffening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Versterf
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.VormUitersteWil
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
@@ -144,7 +152,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.BewindInHandelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.ErfrechtEnGemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Erftoegang
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.FoutVanVertegenwoordiger
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
@@ -154,6 +164,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Verenigingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.VerzuimEnUitwinning
 import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.KeukenKomtNiet
+import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.OnterfdeDochter
 import Wetgeving.Rijk.BurgerlijkWetboek.Verwijzingen
 
 /-! # Burgerlijk Wetboek -/

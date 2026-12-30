@@ -1,6 +1,7 @@
 import Wetgeving.Europa.AVG.Regeling
 import Wetgeving.Europa.AsielEnMigratiebeheerverordening.Regeling
 import Wetgeving.Europa.Dienstenrichtlijn.Regeling
+import Wetgeving.Europa.Erfrechtverordening.Regeling
 import Wetgeving.Europa.HandvestGrondrechten.Regeling
 import Wetgeving.Europa.Kwalificatieverordening.Regeling
 import Wetgeving.Europa.Procedurerichtlijn.Regeling
@@ -79,6 +80,7 @@ import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
 import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
 import Wetgeving.Rijk.BesluitBestuursorganenWNo.Regeling
+import Wetgeving.Rijk.BesluitBoedelregister.Regeling
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
 import Wetgeving.Rijk.BesluitErkenningenWegverkeer.Regeling

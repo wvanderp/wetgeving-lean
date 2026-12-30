@@ -8,7 +8,7 @@ Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
 <https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
 Dit is de beperkte gemeenschap. De tekst van art. 1:94 geldt voor gemeenschappen die sinds 1 januari 2018 zijn ontstaan; het overgangsrecht staat niet in Boek 1. Na de ontbinding geldt titel 7 van
-Boek 3 (`art1_99_verdelingVorderen`). Verwijzingen naar Boek 4 (wettelijke rechten van de langstlevende, vereffening) wachten op dat boek.
+Boek 3 (`art1_99_verdelingVorderen`). De verbanden met Boek 4 staan in `Samenhang/ErfrechtEnGemeenschap.lean` en `Boek4/Vereffening.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
