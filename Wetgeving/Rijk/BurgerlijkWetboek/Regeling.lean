@@ -209,7 +209,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopWoning
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KredietOntbinden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KredietVerloop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Kredietbescherming
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Lastgeving
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtAlgemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening

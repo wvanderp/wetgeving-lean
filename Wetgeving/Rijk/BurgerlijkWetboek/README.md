@@ -809,6 +809,87 @@ Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand.
 - **6:119a lid 2 onder b en c**: staat de ontvangst van de factuur niet vast, dan telt de prestatie, ook als een keuring is bedongen.
 - **10:108 en 10:109**: woonden de ouders in Nederland, dan geldt alleen 10:109. Naar de letter past ook 10:108 lid 1 onder b, maar dan zou erkenning in Nederland afhangen van erkenning in Nederland.
 
+## Boek 7, titel 7, afdeling 1 en 2: opdracht en lastgeving
+
+Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Opdracht.lean` (7:400 lid 2 tot en met 7:413) en `Lastgeving.lean` (7:414 tot en met 7:424). De omschrijving van de opdracht, 7:400 lid 1, staat in `Overeenkomsten.lean` en is hergebruikt. Bedragen zijn in centen.
+
+| Artikel | Regel |
+|---|---|
+| 7:400 lid 2 | `Opzijzetting.afdelingGeldt` |
+| 7:401 | `art7_401_zorg` (invoer) |
+| 7:402 lid 1 en 2 | `Opdrachtaanwijzing.bindend`, `art7_402_lid2_opzegWegensAanwijzing` |
+| 7:403 lid 1 en 2 | `art7_403_lid1_informeren`, `art7_403_lid2_verantwoording` |
+| 7:404 | `art7_404_zelfVerrichten` |
+| 7:405 lid 1 en 2 | `art7_405_lid1_loonVerschuldigd`, `art7_405_lid2_loon` |
+| 7:406 lid 1 en 2 | `art7_406_lid1_onkosten`, `art7_406_lid2_gevaar` |
+| 7:407 lid 1 en 2 | `art7_407_lid1_verdeling` (Boek 6, 6:6), `art7_407_lid2_geheel` (Boek 6, 6:75–6:77) |
+| 7:408 lid 1 en 2 | `Opzegging.toegestaan` |
+| 7:408 lid 3 | `Opzegging.geenSchadevergoeding` |
+| 7:409 lid 1 en 2 | `art7_409_lid1_eindigtDoorDood`, `art7_409_lid2_plicht` |
+| 7:410 lid 1 en 2 | `art7_410_lid1_eindigtVanaf`, `art7_410_lid2_plicht` |
+| 7:411 lid 1 en 2 | `art7_411_lid1_recht`, `art7_411_lid2_volleLoon`, `art7_411_lid2_bedrag` |
+| 7:412 | `art7_412_termijn`, `art7_412_verjaard` (Boek 3, 3:310b en 3:310d) |
+| 7:413 lid 1, 2 en 3 | `art7_413_lid1_geenAfwijking`, `art7_413_lid2_afwijking` (`halfdwingend`), `art7_413_lid3_verjaring` |
+| 7:414 lid 1 | `art7_414_lid1_lastgeving` |
+| 7:414 lid 2 | geen eigen regel: de keuze van partijen tussen eigen naam en naam van de lastgever. Art. 7:416 geldt in beide gevallen. |
+| 7:415 | `art7_415_zelfstandig` (sluit aan op 3:65) |
+| 7:416 lid 1 en 2 | `art7_416_lid1_2_wederpartij` (sluit aan op 3:68) |
+| 7:416 lid 3 en 4 | `art7_416_lid3_toestemming`, `art7_416_lid4_loon` |
+| 7:417 lid 1 en 2 | `art7_417_lid1_tweeLastgevers`, `art7_417_lid2_toestemming` |
+| 7:417 lid 3 en 4 | `art7_417_lid3_loon`, `art7_417_lid4_geenLoon`, en de dwingende varianten `_dwingend` |
+| 7:418 lid 1 en 2 | `art7_418_lid1_meldplicht`, `art7_418_lid2_geenLoon`, `art7_418_lid2_dwingend` |
+| 7:419 | `art7_419_schade` |
+| 7:420 lid 1, 2 en 3 | `art7_420_lid1_overgang`, `art7_420_lid2_overgang`, `art7_420_lid3_naam` |
+| 7:421 lid 1 en 2 | `art7_421_lid1_derde`, `art7_421_lid2_naam` |
+| 7:422 lid 1 | `art7_422_eindigt` (sluit aan op 3:72 en 3:74 via `Volmachteinde.beeindigt`), `art7_422_lid1a_vanaf` |
+| 7:422 lid 2 | `art7_422_lid2_beding` (sluit aan op 3:74 via `Onherroepelijkheid`) |
+| 7:422 lid 3 en 4 | `art7_422_lid3_plicht` (als 7:410 lid 2), `art7_422_lid4_plicht` (als 7:409 lid 2) |
+| 7:423 lid 1 | `art7_423_lid1_uitsluitingWerkt` |
+| 7:423 lid 2 | `art7_423_lid2_eindigtNiet`, `art7_423_lid2_beding`, `art7_423_lid2_opzegErfgenamen`, `art7_423_lid2_bevoegde` (sluit aan op 4:13 via `art4_13_vanToepassing`) |
+| 7:424 lid 1 en 2 | `art7_424_lid1_analoog`, `art7_424_lid2_geenVervoer` |
+
+Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat is een keuze van partijen die geen eigen norm heeft.
+
+### Om te hergebruiken bij opdracht en lastgeving
+
+- `Opzegging.toegestaan` en `Opzegging.geenSchadevergoeding` voor opzeggen van een opdracht of lastgeving; `art7_407_lid1_verdeling` en `art7_407_lid2_geheel` voor meerdere opdrachtgevers of opdrachtnemers.
+- `art7_412_verjaard` voor de verjaring van stukken; `art7_413_lid2_afwijking` voor de bescherming van de consument bij een afwijking (`halfdwingend`).
+- `art7_416_lid3_toestemming` voor een lasthebber die als wederpartij optreedt; `art7_422_eindigt` voor het einde van een lastgeving naast de volmacht.
+
+### Open normen en wat niet is gemodelleerd
+
+- Invoer, zoals de tekst vraagt: "goede zorg" (7:401), "verantwoord" en "redelijke grond" (7:402), "onverwijld" en "op de hoogte houden" (7:403), het gebruikelijke en het redelijke loon (7:405 lid 2), de hoogte van het redelijke deel (7:411 lid 1), "gewichtige redenen" (7:408 lid 2), "bijzonder gevaar" (7:406 lid 2), "zo nauwkeurig vaststaat" (7:416 tot en met 7:418), "wat de omstandigheden eisen" (7:410 lid 2, 7:422 lid 3 en 4), en de rechtspersoon met statutaire belangen (7:423 lid 2).
+- Een gedeeltelijk overgaan of een gedeeltelijk einde (7:420 lid 1, 7:421 lid 1: "voor zover") is per recht een `Bool`. Een bedrag dat maar voor een deel overgaat, is niet gemodelleerd.
+- 7:422 lid 2 laat het beding "niet opzegbaar door de lastgever" weg; het eindigen door opzegging loopt via 7:408.
+- 7:423 lid 2: of een opzegging op een termijn van minder dan een jaar is gedaan, is een getal in maanden.
+
+### Gekozen lezingen in opdracht en lastgeving
+
+- **7:408 lid 2**: een opdrachtnemer die niet in een beroep of bedrijf handelt, is niet beperkt. Andere lezing: de beperking geldt voor elke opdrachtnemer.
+- **7:409 lid 2**: de tekst eist kennis alleen van de erfgenamen. Voor de mensen in de dienst van of met wie de persoon een beroep uitoefende, staat "overeenkomstige verplichting" zonder kennisvereiste; de regel neemt die groep dus zonder kennisvereiste op. Andere lezing: ook zij moeten het weten.
+- **7:411 lid 2**: de besparingen gaan alleen af van het volle loon, niet van het deel van lid 1. Andere lezing: van beide. De aftrek kan niet onder nul uitkomen (`Nat`).
+- **7:413 lid 3**: "op dezelfde voet" als titel 11 van Boek 3 is "alleen bij wet": art. 3:306 zegt "indien de wet niet anders bepaalt". In de tekst van 3:306 tot en met 3:326 staat geen uitdrukkelijk afwijkingsverbod, dus dit is een lezing. Andere lezing: wat partijen volgens titel 11 kunnen doen.
+- **7:416 lid 1 en 3:68**: art. 3:68 laat zelfwederpartij "tenzij anders is bepaald". Voor de lastgeving geldt 7:416 lid 1 zonder die uitzondering: `art7_416_lid1_als_3_68` bewijst dat het gelijk is aan 3:68 zonder anders bepaald. Andere lezing: 3:68 geldt, en partijen kunnen het anders regelen.
+- **7:417 lid 4**: de koper of huurder is de lastgever die consument is. Andere lezing: de lasthebber is de consument.
+- **7:422 lid 1**: een herroeping is niet een grond waardoor een lastgeving eindigt; opzegging loopt via 7:408. Bij dood en curatele van de lastgever eindigt de lastgeving pas als de lasthebber het weet (lid 1 onder a); bij faillissement en schuldsanering telt de dag van het feit.
+- **7:423 lid 1**: "noch behoorden te kennen" betekent: de uitsluiting werkt tegen een derde die haar kende of had moeten kennen. Een derde te goeder trouw is beschermd.
+- **7:423 lid 2, slot**: de verdeling van de nalatenschap is de regel van art. 4:13 lid 1 (`art4_13_vanToepassing`). Verdeeld naar die regel, dan gaat de bevoegdheid van de erfgenamen naar de partner.
+- **7:412**: de termijn begint de dag na het einde van de bemoeiingen en duurt vijf jaar; de laatste dag is dezelfde datum vijf jaar later (`Verjaringstermijn` met `dagZelfTeltMee := false`, zoals Boek 3 art. 3:310b en 3:310d het rekenen).
+
+### Ontbrekende regelingen en niet nagegaan
+
+- De Faillissementswet bestaat in de repository, maar art. 7:420 tot en met 7:422 noemen er geen artikel van. Faillissement en de schuldsaneringsregeling zijn hier feiten (invoer).
+- Rechtspraak over opdracht en lastgeving is niet geraadpleegd.
+
+### Breekproef op afdeling 1 en 2
+
+Op 31 december 2026 is met `tools/breek.py --alles` in de rekenregels van `Opdracht.lean` en `Lastgeving.lean` elke verandering van een getal, vergelijking, ontkenning, en/of, minimum of maximum een voor een gemaakt.
+
+- `Opdracht.lean`: 47 veranderingen. Eerst 34 gevangen en 13 gemist; na nieuwe stellingen (`--alleen`) alle 47 gevangen. De gemiste waren een `&&` in plaats van `||` bij 7:400 lid 2, 7:402 lid 2, 7:403 lid 2 en 7:409 lid 1, een grens in 7:406 lid 1, 7:407 lid 1 en de voorbeeldwaarden van `Opzegging.beroepsmatig`.
+- `Lastgeving.lean`: eerst 58 veranderingen, 49 gevangen en 9 gemist. Acht daarvan zijn met nieuwe stellingen gevangen (7:416, 7:417, 7:418, 7:420, 7:421). De negende was de vlag `onherroepelijk` in `art7_422_lid2_beding`: naast `overleeftDoodEnCuratele` overbodig voor het eindigen, en de tekst van 7:422 lid 2 noemt alleen het niet-eindigen door dood en curatele. Die vlag is weggehaald. Daarna: 57 veranderingen, alle gevangen.
+
+Een verandering die niet gevangen wordt, is in deze regels geen betekenisverandering van wat `art7_422_eindigt` en de andere regels zeggen; wel blijft het beding over opzegging (7:422 lid 2, eerste deel) buiten het model.
+
 ## Interpretatiekeuzes
 
 - "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres.
