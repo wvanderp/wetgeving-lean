@@ -89,7 +89,7 @@ def art5_1_vorm : Activiteit → Verbodsvorm
 
 /-- Art. 5.1, 5.3 en 5.4: is een omgevingsvergunning vereist? `aangewezen`: een AMvB of
 verordening wijst dit geval aan. -/
-@[artikel "5.1"]
+@[artikel "5.1", artikel "5.1" 2]
 def art5_1_vergunningplicht (a : Activiteit) (aangewezen : Bool) : Bool :=
   match art5_1_vorm a with
   | .tenzijAangewezen => !aangewezen

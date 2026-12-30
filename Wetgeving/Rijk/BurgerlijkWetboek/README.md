@@ -168,8 +168,8 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 4 | 4:19, 4:21, 4:23 | 3:219 |
 | 5 | 5:123 | 3:219 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
-| 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
-| 6 | 6:193c–6:193g, 6:228–6:230 | 3:305d, 3:199 |
+| 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
+| 6 | 6:228–6:230 | 3:199 |
 | 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
 | 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287, 5:94 |
 
@@ -253,6 +253,12 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 | 3 Aansprakelijkheid voor zaken, opstallen en dieren | 6:173, 6:174, 6:179–6:184 | `AansprakelijkheidVoorZaken.lean` |
 | 3 Gevaarlijke stoffen, stortplaatsen en mijnbouw | 6:175–6:178 | `GevaarlijkeStoffen.lean` (ook 6:181 lid 3) |
 | 3 Productaansprakelijkheid | 6:184a–6:193 | `Productaansprakelijkheid.lean` |
+| 3 Oneerlijke handelspraktijken | 6:193a–6:193j | `OneerlijkeHandelspraktijken.lean`, `Overeenkomst.lean` (6:193a) |
+| 3 Mededingingsrecht | 6:193k–6:193t | `Mededinging.lean` (6:193k), `MededingingSchade.lean` |
+| 3 Misleidende en vergelijkende reclame | 6:194–6:196 | `MisleidendeReclame.lean` |
+| 3 Verhaalsrechten | 6:197 | `Verhaalsrechten.lean` |
+| 4 Zaakwaarneming | 6:198–6:202 | `Zaakwaarneming.lean` |
+| 4 Onverschuldigde betaling en verrijking | 6:203–6:212 | `OnverschuldigdeBetaling.lean`, `Verrijking.lean` |
 
 ### Om te hergebruiken in Boek 6, 7 en 8
 
@@ -261,10 +267,11 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - `Verrekeningsverklaring.rest` en `RekeningCourant` voor verrekening.
 - `Nevenrecht.gaatMee`, `Verweermiddel.tegenwerpbaar` en `Subrogatiegrond.overgegaan` bij een andere schuldeiser; `Schuldoverneming.werktVanaf` en `Contractsoverneming.overgegaanOp` bij een andere schuldenaar.
 - `OnrechtmatigeDaad.vergoedingsplicht`, `Dader.toerekenbaar`, `Werkverband.aansprakelijk` en `Risicobron.vestigt` met `Risicobron.wie` voor wie waarvoor betaalt; `gebruikerOp` zoekt wie op een dag gebruiker of exploitant was. `Productgeval.aansprakelijk` voor producten.
+- `Oneerlijkheidsgrond.oneerlijk` met `Handelspraktijk.overeenkomst` voor misleiding en agressie; `Kartelvordering.laatsteDag`; `Aansprakelijkheidsregel.alleenVoorSlachtoffer` voor wat bij verhaal en subrogatie (Boek 7) niet telt; `Belangenbehartiging.zaakwaarneming`.
 
 ### Zonder regel in Boek 6
 
-- 6:113: vervallen.
+- 6:113, 6:196b en 6:196c: vervallen.
 
 ### Gekozen lezingen in Boek 6
 
@@ -287,6 +294,12 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:184a–6:193**: alleen het nieuwe recht is uitgewerkt. Voor producten van vóór 9 december 2026 geldt het oude ([Overgangswet](../OvergangswetNieuwBurgerlijkWetboek/README.md) 189aa); dat ontbreekt.
 - **6:187 lid 3**: de Algemene termijnenwet verlengt de maand van de distributeur.
 - **6:191 en 6:191a**: de termijnen beginnen op de dag zelf ("de aanvang van de dag waarop"), dus een dag eerder dan bij 3:310.
+- **6:193c lid 2**: de eis dat de consument anders had besloten, geldt alleen voor onder b, omdat de zin in de tekst bij dat onderdeel hoort.
+- **6:193g**: elk onderdeel is een constructor; de voorwaarden en uitzonderingen die de tekst noemt, zijn invoer.
+- **6:193s**: vijf jaar vanaf de laatste van twee dagen: het einde van de inbreuk en de bekendheid.
+- **6:193t lid 2**: de verlenging telt vanaf het einde van de gewone termijn en geldt alleen als de procedure begon voordat die voorbij was.
+- **6:200**: is een deel van het belang niet goed behartigd, dan is dat een aparte waarneming.
+- **6:202**: stelt de zaakwaarnemer een termijn en zwijgt de belanghebbende, dan verliest deze zijn recht niet. De wet zegt niet wat er dan gebeurt.
 
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 

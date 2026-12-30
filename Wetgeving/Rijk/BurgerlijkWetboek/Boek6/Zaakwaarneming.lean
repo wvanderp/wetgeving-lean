@@ -1,0 +1,84 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schadevergoeding
+
+/-!
+# Burgerlijk Wetboek Boek 6: zaakwaarneming (art. 6:198–6:202)
+
+Bron: BWBR0005289, toestand 9 december 2026.
+<https://wetten.overheid.nl/BWBR0005289/2026-12-09>
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-- Iemand bemoeit zich met de belangen van een ander (art. 6:198). -/
+@[artikel "6:198"]
+structure Belangenbehartiging where
+  /-- Hij doet dat willens en wetens; wie denkt dat het zijn eigen zaak is, niet. -/
+  willensEnWetens : Bool := true
+  /-- Er is een redelijke grond, bijvoorbeeld dat de ander er niet is. -/
+  redelijkeGrond : Bool := true
+  /-- De bevoegdheid volgt al uit een rechtshandeling, zoals een opdracht, of uit een elders in de wet geregelde verhouding, zoals ouderlijk gezag. -/
+  alBevoegd : Bool := false
+  /-- Het belang is naar behoren behartigd. -/
+  naarBehoren : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 6:198: is dit zaakwaarneming? -/
+@[artikel "6:198"]
+def Belangenbehartiging.zaakwaarneming (b : Belangenbehartiging) : Bool := b.willensEnWetens && b.redelijkeGrond && !b.alBevoegd
+
+/-- **De buurman die een gesprongen leiding laat maken terwijl je op vakantie bent, is zaakwaarnemer; de loodgieter die je zelf belde niet.** Wie zich zonder reden met je zaken bemoeit ook niet. -/
+theorem art6_198_buurman : ({} : Belangenbehartiging).zaakwaarneming = true ∧ ({ alBevoegd := true } : Belangenbehartiging).zaakwaarneming = false ∧ ({ redelijkeGrond := false } : Belangenbehartiging).zaakwaarneming = false := by decide
+
+/-- De plichten van de zaakwaarnemer (art. 6:199). -/
+@[artikel "6:199" 1, artikel "6:199" 2]
+inductive Waarnemersplicht where
+  /-- Lid 1: de nodige zorg. -/
+  | zorg
+  /-- Lid 1: de begonnen waarneming voortzetten. `teVergen`: voor zover dat redelijkerwijs van hem kan worden verlangd. -/
+  | voortzetten (teVergen : Bool)
+  /-- Lid 2: verantwoording doen. `redelijkerwijsMogelijk`: zodra het kan. -/
+  | verantwoording (redelijkerwijsMogelijk : Bool)
+  /-- Lid 2: rekening doen als hij geld uitgaf of ontving. -/
+  | rekening (geldUitgegevenOfOntvangen redelijkerwijsMogelijk : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 6:199: heeft de zaakwaarnemer deze plicht nu? -/
+@[artikel "6:199" 1, artikel "6:199" 2]
+def Belangenbehartiging.plicht (b : Belangenbehartiging) (p : Waarnemersplicht) : Bool := b.zaakwaarneming && match p with
+  | .zorg => true
+  | .voortzetten t => t
+  | .verantwoording m => m
+  | .rekening g m => g && m
+
+/-- **Wie begint, kan niet zomaar ophouden.** Een voorbijganger die niets deed, heeft deze plichten niet. -/
+theorem art6_199_begonnen : ({} : Belangenbehartiging).plicht (.voortzetten true) = true ∧ ({ willensEnWetens := false } : Belangenbehartiging).plicht (.voortzetten true) = false ∧ ({} : Belangenbehartiging).plicht (.rekening false true) = false := by decide
+
+/-- Art. 6:200: wat de belanghebbende betaalt: de schade van de zaakwaarnemer, en als die in beroep of bedrijf handelde ook een vergoeding voor zijn werk, voor zover redelijk en naar de toen gebruikelijke prijzen. Alleen als het belang naar behoren is
+behartigd; "voor zover" is hier per waarneming gelezen. -/
+@[artikel "6:200" 1, artikel "6:200" 2]
+def Belangenbehartiging.vergoeding (b : Belangenbehartiging) (schade : Nat) (inBeroepOfBedrijf : Bool) (redelijkLoon gebruikelijkePrijs : Nat) : Nat :=
+  if b.zaakwaarneming && b.naarBehoren then schade + (if inBeroepOfBedrijf then min redelijkLoon gebruikelijkePrijs else 0) else 0
+
+/-- **Een vriend krijgt zijn onkosten terug maar geen uurloon, een dierenarts die een aangereden hond helpt wel.** Of het hielp, maakt niet uit; of het goed is gedaan wel. -/
+theorem art6_200_dierenarts (s l p : Nat) : ({} : Belangenbehartiging).vergoeding s false l p = s ∧ ({} : Belangenbehartiging).vergoeding s true l p = s + min l p ∧ ({ naarBehoren := false } : Belangenbehartiging).vergoeding s true l p = 0 := by
+  simp [Belangenbehartiging.vergoeding, Belangenbehartiging.zaakwaarneming]
+
+/-- **De afdracht van winst geldt hier niet**: de zaakwaarnemer vraagt schade op grond van art. 6:200, niet wegens een onrechtmatige daad of tekortkoming (art. 6:104). -/
+theorem art6_200_geenWinst (g : Bool) (w d : Nat) : art6_104_winst .anders g w d = none := by simp [art6_104_winst]
+
+/-- Art. 6:201: bindt een rechtshandeling die hij in naam van de belanghebbende verricht deze laatste? Hij is bevoegd voor zover diens belang daardoor naar behoren wordt behartigd; verder gelden de regels over vertegenwoordiging. -/
+@[artikel "6:201"]
+def Belangenbehartiging.bindt (b : Belangenbehartiging) (bekrachtigd : Option Bekrachtiging := none) : Bool := Vertegenwoordiging.gebonden { toereikend := b.zaakwaarneming && b.naarBehoren, bekrachtigd := bekrachtigd }
+
+/-- Art. 6:202: kan de belanghebbende hem nog tegenwerpen dat de redelijke grond ontbrak of dat het belang niet goed is behartigd? Niet na goedkeuring. De ander kan hem een redelijke termijn stellen; wat er gebeurt als die voorbijgaat, zegt het artikel niet:
+hier blijft de bevoegdheid dan bestaan. -/
+@[artikel "6:202"]
+def Belangenbehartiging.gebrekInroepbaar (b : Belangenbehartiging) (goedgekeurd : Bool) : Bool := (!b.redelijkeGrond || !b.naarBehoren) && !goedgekeurd
+
+/-- **Goedkeuren is iets anders dan bekrachtigen.** Na goedkeuring kan de eigenaar de buurman niets meer verwijten, maar tegenover de aannemer die deze zonder reden inschakelde, is hij daarmee nog niet gebonden. Daarvoor is een bekrachtiging nodig
+(art. 3:69). -/
+theorem art6_202_goedkeuring : let b : Belangenbehartiging := { redelijkeGrond := false }
+    b.gebrekInroepbaar false = true ∧ b.gebrekInroepbaar true = false ∧ b.bindt = false ∧ ({} : Belangenbehartiging).bindt = true := by decide
+
+end Wetgeving.BurgerlijkWetboek

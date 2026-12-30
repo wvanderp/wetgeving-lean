@@ -1,5 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AansprakelijkheidVoorZaken
-import Wetgeving.Rijk.Omgevingswet.H05.Vergunning
+import Wetgeving.Rijk.Omgevingswet.H05.BevoegdGezag
 import Wetgeving.Rijk.WetOpenOverheid.H05.Openbaarheid
 
 /-!
@@ -116,7 +116,7 @@ def Stortexploitant.geldt : Stortexploitant → Bool
 richten, te veranderen of in werking te hebben. -/
 @[artikel "6:176" 2]
 def stortpositie (aangewezen heeftVergunning exploiteert : Bool) : Stortexploitant :=
-  if Omgevingswet.art5_1_lid2_vergunningplicht true aangewezen && heeftVergunning then .vergunninghouder else if exploiteert then .zonderVergunning else .nietExploitant
+  if Omgevingswet.art5_1_vergunningplicht .milieubelastend aangewezen && heeftVergunning then .vergunninghouder else if exploiteert then .zonderVergunning else .nietExploitant
 
 /-- **Zonder vergunning storten maakt de exploitant niet minder aansprakelijk, en wie de vergunning heeft is het ook als een ander het werk doet.** -/
 theorem art6_176_lid2_vergunning (a v : Bool) : (stortpositie a v true).geldt = true ∧ (stortpositie true true false).geldt = true ∧ (stortpositie a false false).geldt = false := by cases a <;> cases v <;> decide

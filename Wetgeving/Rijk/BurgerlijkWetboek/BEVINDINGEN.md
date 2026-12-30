@@ -198,3 +198,11 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een zaak valt pas buiten de schade als zij uitsluitend voor het beroep werd gebruikt, gegevens al als zij voor het beroep werden gebruikt** (6:190 onder b 3° en c, `art6_190_gemengdGebruik`).
 - **6:189 noemt alleen 6:185 lid 1**, niet 6:187. Of een distributeur die te laat antwoordt (6:187 lid 3) hoofdelijk naast een ander aansprakelijk is, volgt daaruit niet; 6:102 geeft dan dezelfde uitkomst.
 - **Een ouder product valt in 2036 nog onder het oude recht** (Overgangswet 189aa, `art6_185_oudProduct`): beslissend is wanneer dit product in de handel kwam, niet wanneer de schade ontstond.
+
+### Handelspraktijken, mededinging en verhaal
+
+- **Een kleine kartelpartij is van haar eigen leveranciers af, een verklikker niet** (6:193m lid 2 noemt "directe en indirecte afnemers", lid 4 ook leveranciers; `art6_193m_leverancier`).
+- **Gerichte misleiding tussen bedrijven valt alleen onder 6:194 als er iets essentieels ontbreekt of is verborgen** (`art6_194_spookfactuur`): lid 1 vraagt een openbare mededeling, lid 2 en 3 over omissies ook een gerichte.
+- **De "tijdelijke" verhaalsuitsluiting van 6:197 behandelt vergelijkbare risico's verschillend**: een vallende dakpan (6:174) staat op de lijst, een bijtende hond (6:179) niet (`art6_197_lijst`, `art6_197_trap`).
+- **6:194 lid 1 onder b spreekt van "de wijze op het tijdstip van vervaardigen"**; bedoeld is waarschijnlijk "de wijze of het tijdstip".
+- **6:202 zegt niet wat er gebeurt als de termijn voor goedkeuring voorbijgaat**, anders dan 3:55 lid 2 en 3:69 lid 4.

@@ -277,6 +277,8 @@ inductive Verlengingsgrond where
   | verborgenSchuld
   /-- Art. 2:19a lid 8 en 2:23c lid 2: de rechtspersoon bestaat tijdelijk niet. -/
   | tijdelijkNietBestaandeRechtspersoon
+  /-- Art. 6:193t lid 1: overleg buiten de rechter om over kartelschade, tussen de partijen die eraan deelnemen. -/
+  | buitengerechtelijkOverleg
   deriving DecidableEq, Repr
 
 /-- Een verlengingsgrond in de tijd. -/
