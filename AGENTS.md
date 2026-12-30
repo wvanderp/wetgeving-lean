@@ -59,6 +59,15 @@ beurten in deze volgorde af, zodat er niet alleen artikelen bij komen.
 Schrijf nooit wettekst uit je geheugen. Haal de officiële tekst op die nu geldt (`tools/bron_bwb.py` laat
 zien hoe) en zet downloads buiten de repo. Is een bron niet te vinden, zeg dat dan in de README van de regeling.
 
+## Zuinig lezen
+
+Alles wat je leest, gaat bij elke volgende aanroep opnieuw mee. Lees dus geen heel Lean-bestand om één regel te hergebruiken en
+schrijf geen eigen script om wettekst te tonen:
+
+- `python3 -I tools/lees.py kaart <bestand of map>`: welke definities en stellingen er zijn, zonder bewijzen.
+- `python3 -I tools/lees.py regel <naam of artikel>`: de volledige tekst van die regel. Lees haar altijd voordat je ermee rekent.
+- `python3 -I tools/lees.py wet <xml> <van> [<tot>]`: de officiële tekst per lid. Neem één afdeling tegelijk, niet een hele titel.
+
 ## Bouwen en controleren
 
 - Controleer tijdens het schrijven één bestand: `lake env lean <bestand>`.
