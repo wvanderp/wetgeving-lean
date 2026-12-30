@@ -52,6 +52,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvInbreng
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvOprichting
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvStemmen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVergadering
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVermogen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingEnVereffening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingKamer

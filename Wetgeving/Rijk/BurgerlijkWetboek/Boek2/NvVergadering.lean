@@ -260,8 +260,8 @@ aandelen een afwikkeling te voorkomen. -/
 @[artikel "2:115" 1, artikel "2:115" 2, artikel "2:115" 3, artikel "2:115" 5]
 def art2_115_oproepdagen (notering : Notering) (noodemissieVolgensStatuten : Bool) : Nat := if noodemissieVolgensStatuten then 10 else if notering.beurs then 42 else 15
 
-vereist WetOpHetFinancieelToezicht art "3A:2" voor art2_115_oproepdagen omdat "art. 2:115 lid 3: welke entiteiten"
-vereist WetOpHetFinancieelToezicht art "3A:18" lid 1 voor art2_115_oproepdagen omdat "art. 2:115 lid 3: de voorwaarden voor afwikkeling"
+vereist WetOpHetFinancieelToezicht art "3a:2" voor art2_115_oproepdagen omdat "art. 2:115 lid 3: welke entiteiten"
+vereist WetOpHetFinancieelToezicht art "3a:18" lid 1 voor art2_115_oproepdagen omdat "art. 2:115 lid 3: de voorwaarden voor afwikkeling"
 vereist WetOpHetFinancieelToezicht art "1:75a" voor art2_115_oproepdagen omdat "art. 2:115 lid 3: de voorwaarden om maatregelen op te leggen"
 
 /-- Art. 2:115 lid 4: zo'n bepaling komt met twee derde van de stemmen in de statuten. -/
@@ -378,8 +378,6 @@ structure Bedenktijdbesluit where
 def Bedenktijdbesluit.geldig (b : Bedenktijdbesluit) : Bool :=
   b.notering.ruim && !b.gebruikt359b && (match b.grond with | .personeelsvoorstel => true | .openbaarBod o => !o | .anders => false) && b.wezenlijkInStrijd && b.gemotiveerd && b.raadKeurtGoed.getD true
 
-vereist BurgerlijkWetboek art "2:359b" lid 1 voor Bedenktijdbesluit.geldig omdat "art. 2:114b lid 1: het beperken van beschermingsmaatregelen in de statuten"
-
 /-- Vanaf wanneer de bedenktijd wordt gerekend, en wat haar eerder beëindigt. -/
 @[artikel "2:114b" 5]
 inductive Bedenkbegin where
@@ -435,8 +433,6 @@ inductive Bedenktijdeinde where
 /-- Art. 2:114b lid 4: de ondernemingskamer moet het verzoek toewijzen. De verzoekers konden bij het inroepen een onderwerp op de agenda zetten (art. 2:114a). -/
 @[artikel "2:114b" 4]
 def Bedenktijdeinde.toewijzen (g : Bedenktijdeinde) (verzoekers : Agendaverzoek) : Bool := verzoekers.genoeg && g != .nietEens
-
-vereist BurgerlijkWetboek art "2:349a" lid 1 voor Bedenktijdeinde.toewijzen omdat "art. 2:114b lid 4: de behandeling van het verzoek"
 
 /-- Art. 2:114b lid 7–9: wat het bestuur in en na de bedenktijd deed. -/
 @[artikel "2:114b" 7, artikel "2:114b" 8, artikel "2:114b" 9]

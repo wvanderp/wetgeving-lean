@@ -52,8 +52,6 @@ def art2_53a_lid2_bezoldigingsbeleid (r : Rechtsvorm) (bankZonderVrijstelling ve
   (r == .cooperatie && bankZonderVrijstelling) || (r == .onderlingeWaarborgmaatschappij && verzekeringsmaatschappij)
 
 vereist WetOpHetFinancieelToezicht art "3:111" lid 1 voor art2_53a_lid2_bezoldigingsbeleid omdat "vrijstelling van een coöperatieve bank"
-vereist BurgerlijkWetboek art "2:415" voor art2_53a_lid2_bezoldigingsbeleid omdat "wat een bank is"
-vereist BurgerlijkWetboek art "2:427" voor art2_53a_lid2_bezoldigingsbeleid omdat "wat een verzekeringsmaatschappij is"
 
 /-- **Alleen de coöperatieve bank en de onderlinge verzekeraar moeten een beloningsbeleid voorleggen**, een zuivelcoöperatie niet. -/
 theorem art2_53a_lid2_wie (r : Rechtsvorm) : art2_53a_lid2_bezoldigingsbeleid r true true = true ↔ r = .cooperatie ∨ r = .onderlingeWaarborgmaatschappij := by
@@ -224,8 +222,6 @@ def Ledenjaarstukken.voldoen (s : Ledenjaarstukken) (g : Grootte) : Bool :=
 @[artikel "2:58" 1]
 def art2_58_vaststelling (raadAanwezig : Bool) (verklaring : Option Controleverklaring) (kwijtingApartVerleend : Bool) : Bool × Bool :=
   (!art2_48_kascommissie raadAanwezig verklaring 0 false false false, kwijtingApartVerleend)
-
-vereist BurgerlijkWetboek art "2:403" voor Ledenjaarstukken.voldoen omdat "art. 2:58 lid 1: de groepsvrijstelling"
 
 /-- Art. 2:58 lid 5: de minister kan ontheffing geven, op verzoek en om gewichtige redenen. De regels over een beschikking van rechtswege (afdeling 4.1.3.3 Awb) gelden, net als
 bij art. 2:49 lid 6. -/

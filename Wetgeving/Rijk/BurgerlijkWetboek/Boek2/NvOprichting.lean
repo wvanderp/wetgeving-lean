@@ -212,8 +212,6 @@ voorzieningenrechter. Uitkomst: `none` bij overeenstemming; anders of de rechtba
 @[artikel "2:71" 3]
 def art2_71_deskundigen (overeenstemming : Bool) (o : OmzettingRechtspersoon) : Option Bool := if overeenstemming then none else some o.machtigingVereist
 
-vereist BurgerlijkWetboek art "2:351" voor art2_71_deskundigen omdat "art. 2:71 lid 3: de werkwijze van de deskundigen"
-
 /-- **Wie geen lid van een coöperatie wil worden, moet dat zelf en op tijd zeggen.** Zwijgt hij een maand na de brief, dan is hij lid. Bij omzetting in een bv blijft hij gewoon aandeelhouder
 en is er geen vergoeding. -/
 theorem art2_71_stil : let d := Datum.nr ⟨2026, 9, 1⟩

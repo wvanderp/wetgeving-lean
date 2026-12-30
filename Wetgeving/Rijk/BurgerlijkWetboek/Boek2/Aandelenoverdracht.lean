@@ -298,10 +298,6 @@ def art2_92a_prijs (voet : Dag → Nat) (prijs : Nat) (peildag overdracht : Dag)
 @[artikel "2:92a" 5]
 def art2_92a_deskundigen (aantal : Nat) : Bool := aantal == 1 || aantal == 3
 
-vereist BurgerlijkWetboek art "2:350" lid 3 voor art2_92a_deskundigen omdat "art. 2:92a lid 5: de kosten van het onderzoek"
-vereist BurgerlijkWetboek art "2:351" voor art2_92a_deskundigen omdat "art. 2:92a lid 5: de bevoegdheden van de deskundigen"
-vereist BurgerlijkWetboek art "2:352" voor art2_92a_deskundigen omdat "art. 2:92a lid 5: medewerking aan de deskundigen"
-
 /-- **Dividend dat je tussentijds kreeg, gaat van de prijs af, en wachten levert rente op.** Bij een prijs van € 100, een rentevoet van 6 procent en een dividend van € 10 op de peildag is na een jaar nog € 95,40
 verschuldigd. -/
 theorem art2_92a_dividend : let d := Datum.nr ⟨2025, 1, 1⟩

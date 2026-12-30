@@ -263,6 +263,17 @@ Gekozen lezingen:
 - **2:120 lid 1**: zonder uitgebrachte stemmen is er geen staking, maar geen besluit.
 - **2:120 lid 5**: onthoudingen zijn geen uitgebrachte stemmen.
 
+Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen zodra titel 6, 8 en 9 en Boek 7 er zijn:
+
+| Bepaling | Nodig voor |
+|---|---|
+| 2:297a, 2:349a, 2:356 | 2:114b, 2:132a, 2:138, 2:142a, 2:142b |
+| 2:350, 2:351, 2:352 | 2:71, 2:92a |
+| 2:359b | 2:114b |
+| 2:383c–2:383e | 2:135, 2:135b |
+| 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101 |
+| 7:671b, 7:671c | 2:131 |
+
 De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a).
 
 ## Boek 4: erfrecht
