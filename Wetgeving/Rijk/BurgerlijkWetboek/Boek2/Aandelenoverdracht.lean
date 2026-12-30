@@ -336,4 +336,11 @@ theorem art2_92a_onvindbaar : art2_92a_lid8_consignatie true true true = ⟨true
     art2_92a_lid7_bekendgemaakt true true false = true ∧ art2_92a_lid7_bekendgemaakt false true true = true ∧ art2_92a_lid7_bekendgemaakt true false true = false ∧
     art2_92a_lid6_veroordeling false false = (false, false) ∧ art2_92a_lid6_veroordeling true true = (true, true) := by decide
 
+/-! ## Grenzen -/
+
+/-- **Op de laatste dag weigeren is op tijd, een dag later niet meer**, en zolang de termijn loopt is er nog niets goedgekeurd. De vrije periode begint op de dag zelf, en bij de uitkoop telt elke tiende van een procent. -/
+theorem art2_87_en_92a_grens : let d := Datum.nr ⟨2026, 9, 1⟩; let l := Datum.nr ⟨2026, 12, 1⟩
+    ({ ingediend := d, beslist := some (l, false), gegadigdenGenoemd := true } : Goedkeuringsverzoek).goedgekeurd (l + 50) = false ∧ ({ ingediend := d, beslist := some (l + 1, false), gegadigdenGenoemd := true } : Goedkeuringsverzoek).goedgekeurd l = false ∧
+    ({ nietAllesVerkocht := some d } : Aandelenaanbod).vrij d = true ∧ Uitkoop.genoeg { kapitaalEisers := [949], geplaatst := 1000 } = false ∧ Uitkoop.genoeg { kapitaalEisers := [950], geplaatst := 1000 } = true := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

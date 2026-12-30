@@ -324,4 +324,7 @@ theorem art2_105_vergeten (w g : Nat) : let d := Datum.nr ⟨2021, 5, 1⟩
     art2_105_lid10_reserveren false w g = 0 ∧ art2_105_lid10_reserveren true 100 40 = 40 := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, Nat.min_le_left _ _, rfl, by decide⟩
 
+/-- **Zonder aankondiging in de krant begint er geen verzettermijn**, en kan er dus ook geen aflopen. -/
+theorem art2_100_zonderKrant (d : Dag) : ({ aangekondigd := none } : Verminderingsverzet).opTijd d = false ∧ ({ aangekondigd := none } : Verminderingsverzet).vanKracht d = false := by simp [Verminderingsverzet.opTijd, Verminderingsverzet.vanKracht, Verminderingsverzet.zonderVerzet]
+
 end Wetgeving.BurgerlijkWetboek

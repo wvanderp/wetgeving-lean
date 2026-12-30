@@ -473,4 +473,9 @@ theorem art2_114b_lossen : let d := Datum.nr ⟨2026, 9, 1⟩; let a (k : Nat) :
     Bedenkbeleid.voldoet { verslagTerInzageEnOpWebsite := some d, geraadpleegd := false } d = false ∧ Bedenkbeleid.voldoet { verslagTerInzageEnOpWebsite := some d, standpuntenOpWebsite := false } d = false ∧
     Bedenkbeleid.voldoet { verslagTerInzageEnOpWebsite := some d, opAgenda := false } d = false := by decide +kernel
 
+/-! ## Grenzen -/
+
+/-- **Voor een eigen vergadering is 9,9 procent te weinig, voor de agenda 2,99 procent.** -/
+theorem art2_110_en_114a_grens : Vergaderverzoek.genoeg { kapitaal := 99, geplaatst := 1000, verzochtOp := none } = false ∧ Agendaverzoek.genoeg { kapitaal := 299, geplaatst := 10000, ontvangen := 0 } = false ∧ Agendaverzoek.genoeg { kapitaal := 300, geplaatst := 10000, ontvangen := 0 } = true := by decide
+
 end Wetgeving.BurgerlijkWetboek

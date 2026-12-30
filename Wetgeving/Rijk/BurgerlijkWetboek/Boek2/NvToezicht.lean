@@ -281,4 +281,9 @@ theorem art2_170_dochter (d : Dag) : let t : PartijTransactie := { partij := .be
     art2_169_lid4_beslisser true [true] true false = .raadVanCommissarissen ∧ art2_168_procedureDoor true = .bestuur ∧ art2_168_procedureDoor false = .raadVanCommissarissen := by
   simp [PartijTransactie.goedkeuringDoor, PartijTransactie.openbaarVoldaan, PartijTransactie.bijzonder, VerbondenPartij.verbonden, art2_169_lid4_beslisser, beslisserBijBelang, art2_44_en_47_beslisser, art2_168_procedureDoor]
 
+/-! ## Grenzen -/
+
+/-- **Bij gelijke aantallen maakt niemand de raad evenwichtiger**, en met 9,9 procent is een aandeelhouder niet vanzelf verbonden. -/
+theorem art2_142b_en_167_grens (v : Bool) : Quotumbenoeming.evenwichtiger { zittend := ⟨2, 2⟩, vrouw := v } = false ∧ (VerbondenPartij.aandeelhouder 99 1000).verbonden = false ∧ (VerbondenPartij.aandeelhouder 100 1000).verbonden = true := by cases v <;> decide
+
 end Wetgeving.BurgerlijkWetboek

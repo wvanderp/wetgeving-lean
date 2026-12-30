@@ -339,4 +339,10 @@ theorem art2_162_directie : art2_162_geldig .volledig false true false false = t
     art2_162_geldig .verzwakt false true true false = false ∧ art2_162_geldig .geen false true true false = false ∧ art2_164a_toezicht none (some 3) = true ∧ art2_164a_toezicht none (some 2) = false ∧ art2_164a_toezicht (some 3) none = true ∧ art2_164a_toezicht none none = false ∧
     art2_63k_lid1_zonderRaad peildatum true = false := by decide
 
+/-! ## Grenzen -/
+
+/-- **Zonder verzoek aan de ondernemingskamer moet de aanbevolen kandidaat op de voordracht.** Een familieregeling kan al op de sterfdag worden gesloten, en een commissie begint op de dag van de overdracht. -/
+theorem art2_158_zonderVerzoek : let d := Datum.nr ⟨2026, 9, 1⟩
+    ({ overlegBegonnen := d, bezwaar := some .ongeschikt, bezwaarGegrond := true } : VersterkteAanbeveling).opVoordracht = true ∧ (Familielid.bloedverwant ⟨0, 1⟩ d (some d)).gelijkgesteld = true ∧ art2_158_lid10_commissie d 2 none d = true := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

@@ -299,6 +299,19 @@ De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlij
 (EG) 2157/2001 en 1435/2003 over de Europese vennootschap en coöperatie (2:153), (EU) 596/2014 over marktmisbruik en (EU) 1024/2013 over bankentoezicht (2:167 en 2:169) en de internationale
 verslaggevingsstandaarden (2:167).
 
+### Nagekeken: breekproef op titel 1 tot en met 4
+
+Op 30 december 2026 zijn in de nieuwe bestanden alle veranderingen van één getal, teken, voorwaarde of waarheidswaarde geprobeerd die het script kende, elk in een kopie buiten de repo. Alleen het bestand zelf is
+daarbij opnieuw gecontroleerd. Teksten en keuzes tussen gevallen zijn niet veranderd.
+
+| Deel | Geprobeerd | Eerst onopgemerkt | Daarna gevangen met een stelling | Maakt geen verschil |
+|---|---|---|---|---|
+| Titel 1 tot en met 3 en de gedeelde definities | 374 | 49 | 33 | 16 |
+| Titel 4 | 1310 | 100 | 62 | 38 |
+
+De laatste kolom gaat vooral over vaste waarden voor een deel van een gedeelde regel dat niet wordt gebruikt, en over artikelen die nog niet in werking zijn. De bestaande bestanden van titel 1 en 2 zaten niet in de
+proef. Bij het nalezen is één fout gevonden en hersteld, in 2:105 lid 8.
+
 ## Boek 4: erfrecht
 
 Alle 234 geldende artikelen hebben een regel; art. 4:99 is vervallen. Bron: BWBR0002761, toestand 1 juli 2025.

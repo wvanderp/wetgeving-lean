@@ -438,4 +438,11 @@ theorem art2_94c_oudeAuto : let o := Datum.nr ⟨2025, 3, 1⟩
     ({ t with vanOprichter := false } : Oprichterstransactie).geldigheid o 100 = .geldig ∧ ({ t with uitgezonderd := true } : Oprichterstransactie).geldigheid o 100 = .geldig ∧
     art2_94c_lid6_opTijd o (some (o + 60)) (some (o + 65)) = true ∧ art2_94c_lid6_opTijd o none (some (o + 65)) = false := by decide +kernel
 
+/-! ## Grenzen -/
+
+/-- **Een dag te laat bij het handelsregister is te laat, en 4,8 procent is geen vijf.** -/
+theorem art2_94_dagTeLaat : let d := Datum.nr ⟨2026, 9, 1⟩; let j := Vrijgesteldeinbreng.jaarrekening true true
+    art2_94a_lid5_voldaan { neergelegd := some (d + 31) } d = false ∧ art2_94b_lid7_opTijd d true (some (d + 8)) = true ∧ art2_94b_lid7_opTijd d true (some (d + 9)) = false ∧ art2_94c_lid6_opTijd d none (some (d + 8)) = true ∧ art2_94c_lid6_opTijd d none (some (d + 9)) = false ∧
+    art2_94b_lid5_alsnog j 48 50 1000 (d - 1) d = false ∧ art2_94b_lid5_alsnog j 50 48 1000 (d - 1) d = false ∧ art2_94b_lid5_alsnog j 50 50 1000 (d - 1) d = true := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

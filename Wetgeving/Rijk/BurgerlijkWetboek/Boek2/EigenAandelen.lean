@@ -455,4 +455,14 @@ theorem art2_98d_dochter : Dochterverkrijging.nemen.toegestaan = false ∧
     art2_98d_lid3_teVeel { sinds := Datum.nr ⟨2023, 9, 1⟩, gehouden := 250, geplaatst := 1000 } 200 (Datum.nr ⟨2026, 9, 2⟩) false = 150 ∧
     art2_98d_lid3_teVeel { sinds := Datum.nr ⟨2023, 9, 1⟩, gehouden := 250, geplaatst := 1000 } 200 (Datum.nr ⟨2026, 9, 2⟩) true = 0 := by decide +kernel
 
+/-! ## Grenzen -/
+
+/-- **Een machtiging werkt van de eerste tot en met de laatste dag, bij een beursfonds hooguit achttien maanden.** Zonder vrije ruimte is ook een aankoop van één cent te veel. Bij 94,9 procent van de stemmen kan een beursfonds een koper geen geld lenen; één aandeelhouder die alles
+heeft, kan alleen beslissen. -/
+theorem art2_98_machtiging : let d := Datum.nr ⟨2026, 3, 1⟩
+    let i (op : Dag) (n : Notering) (m : Nat) : Inkoop := { op := op, prijs := 1, nominaal := 1, geplaatst := 100, notering := n, machtiging := some { verleend := d, maanden := m, maximum := 1 } }
+    (i d .geen 60).gemachtigd = true ∧ (i (Datum.nr ⟨2031, 3, 1⟩) .geen 60).gemachtigd = true ∧ (i (Datum.nr ⟨2031, 3, 2⟩) .geen 60).gemachtigd = false ∧ (i d .gereglementeerdeMarkt 18).gemachtigd = true ∧ (i d .gereglementeerdeMarkt 19).gemachtigd = false ∧
+    Toetsbalans.laatToe { stand := ⟨500, 500, 0⟩ } 1 d = false ∧ Toetsbalans.laatToe { stand := ⟨400, 500, 0⟩ } 0 d = true ∧ art2_98c_goedgekeurd .gereglementeerdeMarkt { voor := 949, uitgebracht := 1000 } = false ∧ art2_98c_goedgekeurd .gereglementeerdeMarkt { voor := 1, uitgebracht := 1 } = true := by
+  decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

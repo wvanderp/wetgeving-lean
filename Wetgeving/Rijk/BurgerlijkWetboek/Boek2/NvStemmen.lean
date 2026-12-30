@@ -388,4 +388,13 @@ theorem art2_124_notaris : let s : Stemming := { voor := 6, uitgebracht := 10, v
     art2_123_voorbereid true true true true s = true ∧ art2_123_voorbereid false true true true s = false ∧ art2_123_voorbereid true false true true s = false ∧ art2_123_voorbereid true true false true s = false ∧ art2_123_voorbereid true true true false s = false ∧
     art2_123_voorbereid false false false false { s with voor := 10, vertegenwoordigd := 100 } = true := by decide
 
+/-! ## Grenzen -/
+
+/-- **Wie in gebreke is, mag niets, en alleen aandeelhouders stemmen.** De accountant komt om te antwoorden, niet om te adviseren. -/
+theorem art2_117_niets : Aanwezige.aandeelhouder.recht true = ⟨false, false, false, false⟩ ∧ Aanwezige.certificaathouder.recht true = ⟨false, false, false, false⟩ ∧ (Aanwezige.accountant true).recht false = ⟨true, true, false, false⟩ ∧
+    Aanwezige.buitenstaander.recht false = ⟨false, false, false, false⟩ := by decide
+
+/-- **Eén te gulle stap maakt het hele plafond ongeldig**, en een voltallig bezochte vergadering is precies honderd procent. -/
+theorem art2_118_stap : (Stemregeling.plafond [(10, 11), (20, 12)]).toegestaan 1000 = false ∧ ((Stemregistratie.mk 10000 10000 10000 0 0).verantwoording 10000).1 = 10000 := by decide
+
 end Wetgeving.BurgerlijkWetboek

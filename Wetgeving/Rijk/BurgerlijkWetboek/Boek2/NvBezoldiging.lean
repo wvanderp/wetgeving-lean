@@ -243,4 +243,7 @@ def art2_145_commissarissen (door : Vennootschapsorgaan) (n : Notering) (fonds :
 theorem art2_145_eigenLoon : art2_145_commissarissen .raadVanCommissarissen .geen none = (false, false) ∧ art2_145_commissarissen .algemeneVergadering .gereglementeerdeMarkt none = (true, true) ∧
     Beloningsbesluit.inOrde { door := .raadVanCommissarissen, aangewezen := true } = true := by decide
 
+/-- Op de dag van publicatie staat de naam er al bij. -/
+theorem art2_135b_eersteDag (d : Dag) (h : d ≤ Kalender.jarenLater d 10) : art2_135b_metPersoonsgegevens d d = true := by simp [art2_135b_metPersoonsgegevens, h]
+
 end Wetgeving.BurgerlijkWetboek

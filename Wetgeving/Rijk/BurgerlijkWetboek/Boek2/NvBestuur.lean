@@ -425,4 +425,10 @@ def Misleidendstuk.aansprakelijk (m : Misleidendstuk) (commissaris bewijstNietTe
 theorem art2_139_halfjaar (c : Bool) : Misleidendstuk.tussentijdseCijfers.aansprakelijk false false = true ∧ Misleidendstuk.tussentijdseCijfers.aansprakelijk true false = false ∧ Misleidendstuk.jaarrekening.aansprakelijk c false = true ∧ Misleidendstuk.jaarrekening.aansprakelijk c true = false ∧
     Misleidendstuk.bestuursverslag.aansprakelijk true false = false ∧ Misleidendstuk.bestuursverslag.aansprakelijk false false = true ∧ Misleidendstuk.anders.aansprakelijk c false = false := by cases c <;> decide
 
+/-! ## Grenzen -/
+
+/-- **Alleen het voorzitterschap zelf telt dubbel**, niet elke functie in een groep, en één voorzitterschap naast een gewone functie is voor een directeur al te veel. -/
+theorem art2_142a_groep : let groot : Jaarcijfers := ⟨30000000, 60000000, 300⟩; let f : Toezichtfunctie := {}
+    art2_142a_kanCommissaris [groot, groot] [f, f, f, { f with groep := some 1 }] = true ∧ art2_142a_kanCommissaris [groot, groot] [f, f, f, { f with groep := some 1, voorzitter := true }] = false ∧ art2_132a_kanBestuurder [groot, groot] [f, { f with voorzitter := true }] = false := by decide
+
 end Wetgeving.BurgerlijkWetboek
