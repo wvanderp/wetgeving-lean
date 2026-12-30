@@ -168,7 +168,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:228–6:230 | 3:199 |
-| 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
+| 7 | 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:12; 1:90; 1:453 |
 | 7 | 7:936 | 3:287 |
 
 ## Boek 2: rechtspersonen
@@ -572,6 +572,40 @@ Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt die pro
 | 2 | 73 | 3 | 2 |
 
 De zes die overblijven, veranderen de uitkomst niet, bijvoorbeeld een ander niet-bestaand lid of een grens waar de rente toch nul is. De proef bracht één fout aan het licht: herstelde de verkoper op de dag zelf, dan kon de koper bij 7:21 lid 6 toch nog kosten verhalen.
+
+## Boek 7, titel 2A tot en met 2D en titel 3: krediet, geldlening, pandbelening en schenking
+
+Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
+
+| Titel en afdeling | Artikelen | Bestand |
+|---|---|---|
+| 2A.1 Wat consumentenkrediet is, reclame, kosten, bemiddelaars, dwingend recht | 7:57–7:60, 7:71–7:73 | `Consumentenkrediet.lean` |
+| 2A.1 Contract, wijzigen, opzeggen, rood staan, respijt | 7:61–7:65, 7:70, 7:70a | `KredietVerloop.lean` |
+| 2A.1 Bedenktijd, gelieerde koop, vervroegd aflossen, overdracht | 7:66–7:69 | `KredietOntbinden.lean` |
+| 2A.2 Maximale rente, verboden bedingen, zekerheid | 7:74–7:83 | `Kredietbescherming.lean` |
+| 2B.1 Goederenkrediet en huurkoop van roerende zaken | 7:84–7:100 | `Goederenkrediet.lean` |
+
+Bedragen zijn in centen, percentages in honderdsten van een procent. Rechtspraak over krediet is niet geraadpleegd.
+De hoogste rente komt uit het [Besluit kredietvergoeding](../BesluitKredietvergoeding/README.md) en het [Besluit vaststelling wettelijke rente](../BesluitWettelijkeRente/README.md), de reclame-eisen uit
+[Richtlijn 2008/48/EG](../../Europa/RichtlijnConsumentenkrediet/README.md). De bijstandsnormen (Participatiewet 21), de vergoeding van bemiddelaars (Wft 4:74) en de uitkeringen van art. 475c Rv zijn nog invoer.
+
+### Om te hergebruiken bij krediet
+
+- `Krediet.regime` en `Kredietregime.geldt` zeggen welke artikelen van titel 2A gelden; `Aankoopfinanciering.gelieerd` en `.commercieleEenheid` of koop en krediet bij elkaar horen.
+- `Rentewijziging`, `Wijzigingsbericht`, `Invordering` en `Verweermiddel.tegenKredietverkrijger` gelden voor consumentenkrediet en woningkrediet; `kredietVoorrang` voor de samenloop van titels.
+- `Goederenkrediet.isGoederenkrediet` voor art. 1:88, `verrekeningNaOntbinding` en `kredietnemerHoudtZaak` na ontbinding, `Goed.gewoneRoerendeZaak` voor "een roerende zaak, niet zijnde een registergoed".
+
+### Gekozen lezingen in titel 2A tot en met 3
+
+- **7:57 lid 1 onder t**: "Richtlijn" is gelezen als Richtlijn 2008/48/EG, zoals er staat. Andere lezing: sinds 20 november 2026 de overeenkomstige bepalingen van Richtlijn (EU) 2023/2225 (art. 47 daarvan). Voor reclame zou dan art. 8 van die richtlijn gelden.
+- **7:58 lid 3 en 7:75**: afdeling 2 (maximale rente en verboden bedingen) geldt ook voor rood staan op verzoek, omdat 7:75 zegt dat zij "voorts" geldt. Andere lezing: "uitsluitend" in 7:58 lid 3 sluit haar uit.
+- **7:61 en 7:66 lid 1**: elk onderdeel dat in het contract ontbreekt, houdt de bedenktijd open. Andere lezing: alleen een gebrek dat voor de beslissing van de consument telt.
+- **7:65 lid 1**: een te lange opzegtermijn telt voor een maand; het beding is niet helemaal weg.
+- **7:66 lid 1 en 3**: de termijnen van veertien en dertig kalenderdagen volgen de Algemene termijnenwet.
+- **7:77 en 7:78**: "niet zijn toegelaten" maakt een beding vernietigbaar, omdat de regel alleen de consument beschermt (3:40 lid 2).
+- **7:80 lid 2 en 7:81 lid 2**: bij precies drie vierde afgelost is het pand op de uitkering weg, maar kan de zaak nog worden opgeëist.
+- **7:86 lid 1**: zonder papier of duurzame drager is goederenkrediet nietig (3:39). De wet noemt geen ander gevolg.
+- **7:95 lid 1**: de veertien dagen volgen de Algemene termijnenwet.
 
 ## Boek 7, titel 4: huur
 

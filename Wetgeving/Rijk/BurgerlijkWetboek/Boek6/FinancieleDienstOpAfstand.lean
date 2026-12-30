@@ -74,7 +74,7 @@ inductive GeenFinancieleBedenktijd where
   /-- b -/ | korteVerzekering
   /-- c: op uitdrukkelijk verzoek al volledig uitgevoerd. -/ | volledigUitgevoerd (opUitdrukkelijkVerzoek : Bool)
   /-- d: een krediet dat al op een andere grond is ontbonden. -/ | alOntbonden
-  /-- e: krediet volgens afdeling 3 van titel 7.2B (goederenkrediet met onroerende zaken). -/ | kredietTitel2b
+  /-- e: krediet volgens afdeling 3 van titel 7.2B (consumentenkrediet voor een woning, art. 7:118). -/ | kredietTitel2b
   /-- f -/ | aangewezenBijAMvB
   deriving DecidableEq, Repr
 

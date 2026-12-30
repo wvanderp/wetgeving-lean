@@ -335,6 +335,16 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:54 lid 1 geeft de nemer de bevoegdheid zich effecten toe te eigenen "tenzij anders is bedongen", lid 3 alleen als het wel is bedongen.** Lid 3 gaat voor (`art7_54_toeeigenen`).
 - Redactie: 7:51 onder g 2 "financiëlezekerheidsoverkomst".
 
+### Consumentenkrediet en goederenkrediet
+
+- **Titel 2A verwijst naar een ingetrokken richtlijn.** 7:57 lid 1 onder t noemt Richtlijn 2008/48/EG; die is op 20 november 2026 vervangen door Richtlijn (EU) 2023/2225, die lidstaten vanaf die dag moeten toepassen. De tekst die op 9 december 2026 geldt,
+  is daar niet op aangepast. Verwijzingen gelden volgens art. 47 van de nieuwe richtlijn als verwijzingen naar haar, en die vraagt andere informatie.
+- **De hogere vergoeding bij vervroegd aflossen die 7:68 lid 3 toestaat, verbiedt 7:76 lid 1 naar de letter**: 7:74 onder h zondert alleen de vergoeding van 7:68 lid 2 en 5 uit van de kredietvergoeding (`art7_74_lid3Ontbreekt`).
+- **Wie rood staat op verzoek heeft geen recht op een respijtregeling en op bericht over nieuwe voorwaarden**: 7:58 lid 3 en 4 zijn niet aangepast toen 7:61a en 7:70a er in 2025 bij kwamen (`art7_58_lid3_lijst`).
+- **Bij precies drie vierde afgelost vervalt het pand op de verzekeringsuitkering wel (7:80 lid 2) maar kan de zaak nog worden opgeëist (7:81 lid 2)** (`art7_81_driekwart`).
+- **7:61 lid 7 onder g noemt 7:67 lid 1 een "recht van ontbinding"**; dat lid laat het krediet vanzelf vervallen als de koop is ontbonden.
+- Redactie: 7:59 lid 1 "de artikel 193b", lid 2 onder a "niet vermeld"; 7:61 lid 2 onder k "niet-perodieke", onder m "ingeval van betalingsachterstand daarvan"; 7:66 lid 2 een komma te veel na "indien"; 7:70a lid 2 "houdt bij treffen van".
+
 ### Huur: verhuurder, huurder en einde
 
 - **7:211 lid 3 verwijst naar art. 2.9.5 Rv, dat niet bestaat.** Bedoeld is art. 212 Rv: de waarborg mag bij uitwinning de zaak overnemen (`art7_211_dagvaarding`).

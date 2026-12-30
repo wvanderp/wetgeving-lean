@@ -6,7 +6,9 @@ import Wetgeving.Europa.HandvestGrondrechten.Regeling
 import Wetgeving.Europa.Kwalificatieverordening.Regeling
 import Wetgeving.Europa.Procedurerichtlijn.Regeling
 import Wetgeving.Europa.Procedureverordening.Regeling
+import Wetgeving.Europa.RichtlijnConsumentenkrediet.Regeling
 import Wetgeving.Europa.RichtlijnCultuurgoederen.Regeling
+import Wetgeving.Europa.RichtlijnHypothecairKrediet.Regeling
 import Wetgeving.Europa.RichtlijnRepresentatieveVorderingen.Regeling
 import Wetgeving.Europa.Screeningsverordening.Regeling
 import Wetgeving.Europa.VerordeningCE.Regeling
@@ -88,8 +90,10 @@ import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling
 import Wetgeving.Rijk.BesluitErkenningenWegverkeer.Regeling
 import Wetgeving.Rijk.BesluitGeluidhinder.Regeling
 import Wetgeving.Rijk.BesluitGeluidproduktieSportmotoren.Regeling
+import Wetgeving.Rijk.BesluitKredietvergoeding.Regeling
 import Wetgeving.Rijk.BesluitNaturalisatietoets.Regeling
 import Wetgeving.Rijk.BesluitOmgevingsrecht.Regeling
+import Wetgeving.Rijk.BesluitPandbeleningsvergoeding.Regeling
 import Wetgeving.Rijk.BesluitPersonenvervoer2000.Regeling
 import Wetgeving.Rijk.BesluitProceskostenBestuursrecht.Regeling
 import Wetgeving.Rijk.BesluitUitvoeringWav2022.Regeling
@@ -99,6 +103,7 @@ import Wetgeving.Rijk.BesluitVerkrijgingEnVerliesNederlanderschap.Regeling
 import Wetgeving.Rijk.BesluitVervoerGevaarlijkeStoffen.Regeling
 import Wetgeving.Rijk.BesluitVervolgfunctiesBewindspersonen.Regeling
 import Wetgeving.Rijk.BesluitVoertuigen.Regeling
+import Wetgeving.Rijk.BesluitWettelijkeRente.Regeling
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.Regeling
 import Wetgeving.Rijk.Bouwbesluit2012.Regeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Regeling

@@ -176,10 +176,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.AannemingVanWerk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Conformiteit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkoop
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DigitaleInhoud
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.FinancieleZekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Goederenkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurBedrijfsruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEindeWoonruimte
@@ -194,6 +196,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopGebreken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopKoper
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopReclame
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopWoning
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KredietOntbinden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KredietVerloop
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Kredietbescherming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten

@@ -29,7 +29,9 @@ BesluitBuitengewoonOpsporingsambtenaar 3 0 0
 BesluitErkenningenWegverkeer 9 0 0
 BesluitGeluidhinder 5 1 0
 BesluitGeluidproduktieSportmotoren 5 0 0
+BesluitKredietvergoeding 6 0 0
 BesluitOmgevingsrecht 3 0 0
+BesluitPandbeleningsvergoeding 1 0 0
 BesluitPersonenvervoer2000 4 0 0
 BesluitProceskostenBestuursrecht 15 0 0
 BesluitUitvoeringWav2022 23 0 0
@@ -38,9 +40,10 @@ BesluitVergoedingIncassokosten 9 0 0
 BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVervolgfunctiesBewindspersonen 10 0 0
 BesluitVoertuigen 6 0 0
+BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 4499 409 1
+BurgerlijkWetboek 4672 409 1
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -269,6 +272,8 @@ RegelingVervolgfunctiesBewindspersonen 9 0 0
 RegelingVoertuigen 7 0 0
 RegelingWapensEnMunitie 9 0 0
 RegelingZorgverzekering 3 0 0
+RichtlijnConsumentenkrediet 9 0 0
+RichtlijnHypothecairKrediet 5 0 0
 RichtlijnRepresentatieveVorderingen 11 0 0
 RijkswetNederlanderschap 124 1 0
 SamenvoegingDefensie1959 4 0 0

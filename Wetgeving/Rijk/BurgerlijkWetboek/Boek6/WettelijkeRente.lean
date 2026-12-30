@@ -7,7 +7,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
 
-De hoogte van de rente staat in een algemene maatregel van bestuur, die nog niet is uitgewerkt; de besluiten zijn hier invoer. Een rentevoet telt in
+De hoogte van de rente staat in het Besluit vaststelling wettelijke rente (`BesluitWettelijkeRente.art1_wettelijkeRente`); de besluiten zijn hier invoer. Een rentevoet telt in
 honderdsten van een procent (400 is 4%). Rente over een deel van een jaar gaat naar het aantal dagen.
 -/
 
