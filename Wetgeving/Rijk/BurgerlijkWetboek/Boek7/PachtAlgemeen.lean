@@ -16,8 +16,8 @@ Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:31
 
 **Lezingen.** Hier staat elke keuze die de tekst open laat, met de andere lezing erbij.
 - *7:313 lid 2:* "geldt mede" betekent dat de regels voor los land ook gelden voor gebouwen die voor de landbouw dienen, ook als er geen land bij hoort. De andere lezing: alleen als het gebouw bij een hoeve hoort. Wij volgen de eerste.
-- *7:313 lid 3:* de tekst eist niet dat de gebouwen voor de landbouw dienen, en ook niet dat er geen grond bij hoort. Een overeenkomst met gebouwen telt dus mee, ook als er grond bij zit. Wij volgen de tekst. De andere lezing voegt die eisen toe aan `art7_313_lid3_hoeveVanaf`.
-- *7:315:* "gebonden" aan een vastlegging (5:30–5:32) betekent dat de vastlegging de verpachter bindt. Dat omvat ook de vastlegging van een schijneigenaar (5:30 lid 2). De andere lezing: alleen als de verpachter zelf partij was. `v` is de vastlegging waaraan de verpachter gebonden is.
+- *7:313 lid 3:* de tekst noemt "een of meer gebouwen ... verpacht". Elke overeenkomst is pacht volgens 7:311, dus ter uitoefening van de landbouw. Daarom eisen wij `landbouw` voor beide overeenkomsten, net als in lid 1 en 2. Gekozen-niet: gebouwen zonder landbouw meetellen. Tegenvoorbeeld: een los stuk land voor de landbouw en een opslagloods van dezelfde partijen, verhuurd als opslag. Dat is geen pacht (7:311), dus geen hoeve, en lid 3 geldt niet. Een overeenkomst met gebouwen telt wel mee als er grond bij zit.
+- *7:315:* "gebonden" aan een vastlegging (5:30–5:32) betekent dat de vastlegging jegens de verpachter geldt volgens 5:30 lid 2. Dat omvat ook een schijneigenaar die niet partij was, tenzij de werkelijke eigenaar zich vóór de inschrijving verzette. `grensVerplaatst` dekt dat niet zelf; de functie roept `art5_30_geldtVoorEigenaar` aan en de invoer zijn wie partij was, de schijneigenaar en het verzet. De andere lezing: alleen als de verpachter zelf partij was.
 - *7:316 lid 2:* de uitzondering geldt alleen voor ontbinding door de rechter die anders bepaalt. Buitengerechtelijke ontbinding noemt de tekst niet. De andere lezing: elke ontbinding.
 - *7:317 lid 2:* "de overeenkomst" is de pachtovereenkomst (aangaan). Voor wijziging en beëindiging geeft lid 2 geen vordering. De andere lezing: ook voor die twee.
 - *7:317 lid 3:* alleen een nietig beding wordt door de rechter in overeenstemming met de wet gebracht. Een vernietigbaar beding blijft staan tot het is vernietigd.
@@ -43,13 +43,12 @@ structure Pachtgoed where
   houtopstanden : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:313 lid 4: de daarbij behorende gronden die niet tot de landbouw dienen, met de houtopstanden erop, horen bij hoeve en los land. -/
+/-- Art. 7:313 lid 4: de daarbij behorende gronden die niet tot de landbouw dienen, met de houtopstanden erop, horen bij hoeve en los land. Die grond is "daarbij behorend" aan een hoofdland (`land`, dienend tot de landbouw); zonder hoofdland is er niets waar zij bij hoort. -/
 @[artikel "7:313" 4]
-def art7_313_lid4_begrepen (p : Pachtgoed) : Bool := p.nietLandbouwgrond
+def art7_313_lid4_begrepen (p : Pachtgoed) : Bool := p.land && p.landbouw && p.nietLandbouwgrond
 
-/-- Los land (art. 7:313 lid 3 en 4): grond, ook de daarbij behorende grond die niet tot de landbouw dient, zonder gebouwen. -/
-@[artikel "7:313" 3, artikel "7:313" 4]
-def Pachtgoed.losLand (p : Pachtgoed) : Bool := (p.land || art7_313_lid4_begrepen p) && !p.gebouwen
+/-- Los land, zoals lid 3 het gebruikt: een hoofdland dienend tot de landbouw, zonder gebouwen. De tekst definieert het niet; zie lid 4 voor de daarbij behorende gronden. -/
+def Pachtgoed.losLand (p : Pachtgoed) : Bool := p.land && p.landbouw && !p.gebouwen
 
 /-- Art. 7:313 lid 1: een hoeve is een complex van een of meer gebouwen of gedeelten daarvan en het daarbij behorende land, dienende tot de uitoefening van de landbouw. -/
 @[artikel "7:313" 1]
@@ -59,10 +58,10 @@ def art7_313_lid1_hoeve (p : Pachtgoed) : Bool := p.gebouwen && p.land && p.land
 @[artikel "7:313" 2]
 def art7_313_lid2_gebouwGeldtAlsLosLand (p : Pachtgoed) : Bool := p.gebouwen && p.landbouw
 
-/-- Art. 7:313 lid 3: twee overeenkomsten tussen dezelfde partijen, één voor los land en één voor gebouwen of gedeelten daarvan, gelden voor de hoeve-regels samen vanaf de dag waarop de laatste is gesloten. `none`: de tekst is niet van toepassing. -/
+/-- Art. 7:313 lid 3: twee overeenkomsten tussen dezelfde partijen, één voor los land en één voor gebouwen of gedeelten daarvan, gelden voor de hoeve-regels samen vanaf de dag waarop de laatste is gesloten. Beide zijn pacht ter uitoefening van de landbouw (art. 7:311), dus beide met `landbouw`. `none`: de tekst is niet van toepassing. -/
 @[artikel "7:313" 3]
 def art7_313_lid3_hoeveVanaf (zelfdePartijen : Bool) (a b : Pachtgoed) (gesloten gesloten' : Dag) : Option Dag :=
-  if zelfdePartijen && ((a.losLand && b.gebouwen) || (a.gebouwen && b.losLand)) then some (max gesloten gesloten') else none
+  if zelfdePartijen && a.landbouw && b.landbouw && ((a.losLand && b.gebouwen) || (a.gebouwen && b.losLand)) then some (max gesloten gesloten') else none
 
 /-- **Een hoeve heeft grond en gebouwen. Een schuur zonder grond is geen hoeve, maar de regels voor los land gelden wel voor haar. Een weiland is los land.** -/
 theorem art7_313_hoeveOfLosLand :
@@ -74,7 +73,7 @@ theorem art7_313_hoeveOfLosLand :
     art7_313_lid2_gebouwGeldtAlsLosLand { land := true, landbouw := true } = false ∧
     ({ land := true, landbouw := true } : Pachtgoed).losLand = true := by decide
 
-/-- **Pacht je eerst het land en later de schuur bij dezelfde verpachter, dan gelden de hoeve-regels voor beide vanaf de laatste sluiting.** Bij andere partijen, of bij twee keer alleen land, gebeurt dat niet. Een hoeve als tweede overeenkomst telt ook: zij bevat gebouwen. -/
+/-- **Pacht je eerst het land en later de schuur bij dezelfde verpachter, dan gelden de hoeve-regels voor beide vanaf de laatste sluiting.** Bij andere partijen, bij twee keer alleen land, of als een van beide niet voor de landbouw is, gebeurt dat niet. Een hoeve als tweede overeenkomst telt ook: zij bevat gebouwen. -/
 theorem art7_313_lid3_laatsteSluiting :
     let los : Pachtgoed := { land := true, landbouw := true }
     let schuur : Pachtgoed := { gebouwen := true, landbouw := true }
@@ -85,7 +84,9 @@ theorem art7_313_lid3_laatsteSluiting :
     art7_313_lid3_hoeveVanaf false los schuur d1 d2 = none ∧
     art7_313_lid3_hoeveVanaf true los los d1 d2 = none ∧
     art7_313_lid3_hoeveVanaf true los { gebouwen := true, land := true, landbouw := true } d1 d2 = some d2 ∧
-    art7_313_lid3_hoeveVanaf true los { gebouwen := true, landbouw := true } d2 d1 = some d2 := by
+    art7_313_lid3_hoeveVanaf true los { gebouwen := true, landbouw := true } d2 d1 = some d2 ∧
+    art7_313_lid3_hoeveVanaf true los { gebouwen := true } d1 d2 = none ∧
+    art7_313_lid3_hoeveVanaf true { land := true } schuur d1 d2 = none := by
   decide +kernel
 
 /-- **Een schuur die vast aan de grond zit, is pacht als zij voor de landbouw is verpacht. Een kar die er los op staat, is dat niet.** De regels voor los land gelden voor de schuur (art. 7:313 lid 2), en pacht is een onroerende zaak (art. 7:311 en 3:3). -/
@@ -97,12 +98,17 @@ theorem art7_313_lid2_schuurIsPacht :
     art7_311_pacht { object := kar, verbintenisTotGebruik := true, tegenprestatie := true, voorBedrijfsmatigeLandbouw := true } = false := by
   decide
 
-/-- **Een bos bij de hoeve hoort erbij, ook al is bosbouw geen landbouw.** Art. 7:312 sluit de bosbouw uit van de landbouw. Art. 7:313 lid 4 neemt de daarbij behorende grond met de houtopstanden mee. Bij een hoeve met gebouwen is het geen los land. -/
+/-- **Een bos bij de hoeve of het los land hoort erbij, ook al is bosbouw geen landbouw, zolang er een hoofdland is.** Art. 7:312 sluit de bosbouw uit van de landbouw. Art. 7:313 lid 4 neemt de daarbij behorende grond met de houtopstanden mee. Bij een hoeve met gebouwen is het geen los land, en een bos zonder hoofdland is geen los land. -/
 theorem art7_313_lid4_bos :
     art7_313_lid4_begrepen { gebouwen := true, land := true, landbouw := true, nietLandbouwgrond := true, houtopstanden := true } = true ∧
     art7_312_landbouw .bosbouw true = false ∧
     ({ gebouwen := true, land := true, landbouw := true, nietLandbouwgrond := true, houtopstanden := true } : Pachtgoed).losLand = false ∧
-    ({ nietLandbouwgrond := true, houtopstanden := true } : Pachtgoed).losLand = true := by
+    art7_313_lid4_begrepen { land := true, landbouw := true, nietLandbouwgrond := true, houtopstanden := true } = true ∧
+    ({ land := true, landbouw := true, nietLandbouwgrond := true, houtopstanden := true } : Pachtgoed).losLand = true ∧
+    art7_313_lid4_begrepen { nietLandbouwgrond := true, houtopstanden := true } = false ∧
+    art7_313_lid4_begrepen { landbouw := true, nietLandbouwgrond := true, houtopstanden := true } = false ∧
+    art7_313_lid4_begrepen { land := true, nietLandbouwgrond := true, houtopstanden := true } = false ∧
+    ({ nietLandbouwgrond := true, houtopstanden := true } : Pachtgoed).losLand = false := by
   decide
 
 /-! ## Pleegkind in deze titel (art. 7:314) -/
@@ -119,24 +125,28 @@ theorem art7_314_alleDrie :
 
 /-! ## Langs het water (art. 7:315) -/
 
-/-- Art. 7:315 met 5:29 en 5:30 lid 1: schuift de omvang van het gepachte langs een water op dag `op` mee met de oeverlijn? Ja, tenzij de verpachter aan een vastlegging van de grens is gebonden; `v` is die vastlegging. Dat is `grensVerplaatst` uit Boek 5. -/
+/-- Art. 7:315 met 5:29, 5:30 lid 1 en lid 2: schuift de omvang van het gepachte langs een water op dag `op` mee met de oeverlijn? Ja, tenzij de verpachter gebonden is aan de vastlegging `v` (5:30–5:32). Of `v` de verpachter bindt, bepaalt 5:30 lid 2 uit `wasPartij`, `schijneigenaarWasPartij` en `verzetVoorInschrijving`. Daarna geldt `grensVerplaatst` uit Boek 5, dat de datum controleert. -/
 @[artikel "7:315"]
-def art7_315_omvangVolgtOever (v : Option Grensvastlegging) (o : Oeververschuiving) (op : Dag) : Bool :=
-  grensVerplaatst v o op
+def art7_315_omvangVolgtOever (v : Option Grensvastlegging) (wasPartij schijneigenaarWasPartij verzetVoorInschrijving : Bool)
+    (o : Oeververschuiving) (op : Dag) : Bool :=
+  grensVerplaatst (if art5_30_geldtVoorEigenaar wasPartij schijneigenaarWasPartij verzetVoorInschrijving then v else none) o op
 
 /-- Art. 7:315 met 5:34: ligt grond langs het water op deze hoogte aan de landzijde van de oeverlijn, en dus bij het gepachte? Dat is `Waterstand.landzijde`. -/
 @[artikel "7:315"]
 def art7_315_landzijde (w : Waterstand) (hoogte : Int) (landplanten : Bool) : Bool :=
   w.landzijde hoogte landplanten
 
-/-- **Een weiland aan het water groeit mee met de oever, tot de grens is vastgelegd. Een droogmaking neemt de grens niet mee.** Grond boven de normale waterstand ligt aan de landzijde; grond eronder alleen als er planten op groeien die niet in het water leven. -/
+/-- **Een weiland aan het water groeit mee met de oever, tot de grens is vastgelegd, en een schijneigenaar die niet verzette bindt de verpachter.** Een droogmaking neemt de grens niet mee. Grond boven de normale waterstand ligt aan de landzijde; grond eronder alleen als er planten op groeien die niet in het water leven. -/
 theorem art7_315_pachtVolgtOever :
     let akte := Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 11⟩)
     let na := Datum.nr ⟨2026, 4, 1⟩
     let peil : Waterstand := ⟨0, none⟩
-    art7_315_omvangVolgtOever none .natuurlijk na = true ∧
-    art7_315_omvangVolgtOever (some akte) .natuurlijk na = false ∧
-    art7_315_omvangVolgtOever none .opzettelijkeDrooglegging na = false ∧
+    art7_315_omvangVolgtOever none false false false .natuurlijk na = true ∧
+    art7_315_omvangVolgtOever (some akte) true false false .natuurlijk na = false ∧
+    art7_315_omvangVolgtOever (some akte) false true false .natuurlijk na = false ∧
+    art7_315_omvangVolgtOever (some akte) false true true .natuurlijk na = true ∧
+    art7_315_omvangVolgtOever (some akte) false false false .natuurlijk na = true ∧
+    art7_315_omvangVolgtOever none true false false .opzettelijkeDrooglegging na = false ∧
     art7_315_landzijde peil 50 false = true ∧
     art7_315_landzijde peil (-10) false = false ∧
     art7_315_landzijde peil (-10) true = true := by
