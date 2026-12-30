@@ -38,6 +38,8 @@ Gaza](../../../Rechtspraak/GerechtshofDenHaag/ConsulaireBijstandGazaHof2026/READ
 - [AVG](Samenhang/AVG.lean): inzage in de eigen persoonsgegevens loopt via art. 15 AVG (art. 194 lid 4).
 - [Wetboek van Strafvordering](Samenhang/WetboekVanStrafvordering.lean): de eed vanaf zestien jaar, in beide soorten zaken.
 - [Gemeentewet](../Gemeentewet/Samenhang/Rechtsvordering.lean): over het raadsdebat hoeft niemand te getuigen, over het collegeberaad wel.
+- [Boek 1 BW](../BurgerlijkWetboek/Samenhang/OpheffingEnBeslag.lean): wat een echtgenoot kan doen die opheffing van de gemeenschap verzoekt (art. 768).
+- [Algemene wet bestuursrecht](../AlgemeneWetBestuursrecht/Samenhang/UitspraakInnen.lean): de uitspraak van de bestuursrechter als executoriale titel (art. 430).
 - [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md): de akte van de burgerlijke stand (art. 1:22) en het verzet over registergoederen (art. 3:29 en 3:301) rekenen met
   art. 157 en 143.
 

@@ -13,8 +13,8 @@ AfwijkendeSluitingstijdenNissewaard 8 0 0
 Alcoholbesluit 21 0 0
 Alcoholwet 36 2 0
 AlgemeneTermijnenwet 22 3 0
-AlgemeneWetBestuursrecht 1213 390 3
-AlgemeneWetInzakeRijksbelastingen 13 2 0
+AlgemeneWetBestuursrecht 1216 386 0
+AlgemeneWetInzakeRijksbelastingen 17 2 0
 AlgemeneWetOpHetBinnentreden 13 0 0
 Arbeidsomstandighedenwet 191 0 0
 Bekendmakingswet 15 1 0
@@ -43,7 +43,7 @@ BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 5044 409 1
+BurgerlijkWetboek 5045 408 0
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -62,7 +62,7 @@ FietsenstallingStationNissewaard 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 858 92 2
+Gemeentewet 860 91 0
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
 Grondwet 394 87 1
@@ -325,7 +325,7 @@ WetGemeenschappelijkeRegelingen 310 0 0
 WetHerindelingHilversumWijdemeren 6 0 0
 WetInkomstenbelasting2001 9 0 0
 WetInlichtingenEnVeiligheidsdiensten2017 381 0 0
-WetJustitieleEnStrafvorderlijkeGegevens 3 1 0
+WetJustitieleEnStrafvorderlijkeGegevens 8 1 0
 WetKwaliteitIncassodienstverlening 70 0 0
 WetLuchtvaart 9 0 0
 WetMilieubeheer 18 2 0
@@ -339,7 +339,7 @@ WetOpDeKansspelen 28 2 0
 WetOpDeLijkbezorging 4 1 0
 WetOpDeOndernemingsraden 311 0 0
 WetOpDeRechterlijkeIndeling 13 1 0
-WetOpDeRechterlijkeOrganisatie 357 93 1
+WetOpDeRechterlijkeOrganisatie 359 93 0
 WetOpenOverheid 109 0 0
 WetOpenbareManifestaties 29 1 0
 WetPersonenvervoer2000 5 0 0
@@ -350,9 +350,9 @@ WetVaststellingsprocedureStaatloosheid 8 0 0
 WetVervoerGevaarlijkeStoffen 7 0 0
 WetVervolgfunctiesBewindspersonen 42 0 0
 WetWapensEnMunitie 22 0 0
-WetboekVanBurgerlijkeRechtsvordering 98 0 0
+WetboekVanBurgerlijkeRechtsvordering 106 0 0
 WetboekVanStrafrecht 1687 334 0
-WetboekVanStrafvordering 1618 786 1
+WetboekVanStrafvordering 1620 785 0
 WijzigingHerindelingKlimaat2018 1 0 0
 WinkeltijdenNissewaard 31 4 0
 Winkeltijdenwet 21 1 0

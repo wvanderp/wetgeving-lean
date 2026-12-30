@@ -10,6 +10,7 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 - **Verwijzing naar de meervoudige kamer.** Art. 411 lid 4 noemt een vierde lid van art. 377, dat er drie heeft.
 - **Spreekrecht in hoger beroep.** Art. 415 lid 3 noemt het zesde lid van art. 258, dat er drie heeft.
 - **Aanmanen bij herziening.** Art. 469 lid 3 noemt art. 216 lid 2; de aanmaning staat in art. 216a lid 2.
+- **Inzage in de strafrechtsketendatabank.** Art. 27b lid 6 gaat over "gegevens, bedoeld in het derde lid", maar de databank staat in lid 4; lid 5 en 7 verwijzen daar wel goed naar. Ook noemt lid 6 "artikel 18, onderdelen a tot en met g" zonder wet. Dat is art. 18 van de Wet justitiële en strafvorderlijke gegevens.
 - **Schorsing na uitstel.** Op 1 juli 2024 kwam er een lid tussen in art. 278, maar lid 5 noemt nog steeds het tweede en derde lid. Voor het verleende uitstel, nu lid 4, staat er
   naar de letter geen schorsing meer (`art278_lid5_verschoven`).
 - **Tenuitvoerlegging en verschijnen.** Art. 6:6:4 lid 4 noemt nog art. 278 lid 2. Dat was de wens van de rechter de verdachte te zien, nu lid 3; lid 2 gaat over gedetineerden
@@ -36,6 +37,7 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 
 ## Wat in een lijst ontbreekt
 
+- **Weigeren zonder grond.** Art. 27b lid 6 rekent op een afwijzing van een verzoek om inzage in de strafrechtsketendatabank, maar zegt niet waarom dat mag. De gronden staan in art. 21 van de Wet justitiële en strafvorderlijke gegevens, en dat artikel ontbreekt in de lijst van lid 5 (`databank_geenWeigeringsgrond`).
 - **Journalisten.** Bij de Europese kennisgeving over een tap ontbreekt hun verschoningsrecht, bij gewone rechtshulp niet (`art5_4_18_journalist`).
 - **Slachtoffer bij verlenging.** Verandert de rechter een voorwaarde tegelijk met de verlenging van een tbs, dan noemt art. 6:6:10 lid 4 het slachtoffer niet; bij een tussentijdse
   wijziging wel (`art6_6_10_verlengingZonderSlachtoffer`). Bij jeugd geldt het alleen voor de voorwaardelijke beëindiging (`art6_6_37_alleenOnderdeelB`).

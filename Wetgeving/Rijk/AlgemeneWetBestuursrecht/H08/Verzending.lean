@@ -48,7 +48,7 @@ structure Teruggekomen where
   /-- Het adres kan worden verbeterd. -/
   verbeteringMogelijk : Bool
 
-vereist WetBasisregistratiePersonen voor Teruggekomen omdat "art. 8:38 lid 1: de inschrijving op een adres"
+vereist WetBasisregistratiePersonen art "2.20" lid 3 voor Teruggekomen omdat "art. 8:38 lid 1: de inschrijving op een adres"
 
 /-- Wat de griffier dan doet (art. 8:38). -/
 @[artikel "8:38"]

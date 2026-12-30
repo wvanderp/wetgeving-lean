@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.H02.RechtenBetrokkene
 import Wetgeving.Rijk.WetJustitieleEnStrafvorderlijkeGegevens.H02.VerklaringOmtrentGedrag
 
 /-! # Wet justitiële en strafvorderlijke gegevens -/

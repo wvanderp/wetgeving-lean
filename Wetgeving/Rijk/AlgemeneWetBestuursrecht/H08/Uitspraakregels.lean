@@ -285,7 +285,7 @@ def Uitspraakbetaling.executorialeTitel : Uitspraakbetaling → Bool
   | .proceskosten | .schade => true
   | .dwangsom | .geldsom => false
 
-vereist WetboekVanBurgerlijkeRechtsvordering voor Uitspraakbetaling.executorialeTitel omdat "de tenuitvoerlegging"
+vereist WetboekVanBurgerlijkeRechtsvordering art "430" voor Uitspraakbetaling.executorialeTitel omdat "de tenuitvoerlegging"
 
 /-- De schriftelijke uitspraak (art. 8:77). -/
 @[artikel "8:77"]

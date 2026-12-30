@@ -334,7 +334,7 @@ inductive Opheffingsgrond where
 @[artikel "1:109", artikel "1:110"]
 def art1_109_kan (gronden : List Opheffingsgrond) : Bool := !gronden.isEmpty
 
-vereist WetboekVanBurgerlijkeRechtsvordering voor art1_109_kan omdat "art. 1:110: bewarende maatregelen"
+vereist WetboekVanBurgerlijkeRechtsvordering art "768" voor art1_109_kan omdat "art. 1:110: bewarende maatregelen"
 
 /-- Benadeling van de gemeenschap (art. 1:111 bij opheffing, 1:164 bij echtscheiding, 1:174 bij scheiding van tafel en bed en 1:139 lid 2 bij verrekening): lichtvaardige schulden, verspilling of een handeling zonder de toestemming van
 art. 1:88. Alleen vanaf zes maanden vóór het geding. -/

@@ -385,6 +385,7 @@ Alle 234 geldende artikelen hebben een regel; art. 4:99 is vervallen. Bron: BWBR
 | [`Vereffening.lean`](Boek4/Vereffening.lean) | 4:202–4:226 | vereffenaar, uitdeling, verhaal achteraf |
 | [`VerdelingNalatenschap.lean`](Boek4/VerdelingNalatenschap.lean) | 4:15 lid 3, 4:227–4:233 | toerekening en inbreng |
 
+[`Samenhang/OpheffingEnBeslag.lean`](Samenhang/OpheffingEnBeslag.lean) verbindt art. 1:110 met de bewarende maatregelen van art. 768 Wetboek van Burgerlijke Rechtsvordering.
 [`Samenhang/ErfrechtEnGemeenschap.lean`](Samenhang/ErfrechtEnGemeenschap.lean) verbindt Boek 4 met art. 1:12, 1:94, 1:104 en 3:219, en
 [`Samenhang/BewindInHandelsregister.lean`](Samenhang/BewindInHandelsregister.lean) met de Handelsregisterwet 2007.
 [`Scenarios/OnterfdeDochter.lean`](Scenarios/OnterfdeDochter.lean) volgt een onterfd kind naast een weduwe.

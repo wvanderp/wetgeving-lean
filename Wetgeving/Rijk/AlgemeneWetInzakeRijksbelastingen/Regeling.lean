@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.AlgemeneWetInzakeRijksbelastingen.H05.BezwaarEnBeroep
+import Wetgeving.Rijk.AlgemeneWetInzakeRijksbelastingen.H05.HogerBeroep
 import Wetgeving.Rijk.AlgemeneWetInzakeRijksbelastingen.H08.Administratie
 import Wetgeving.Rijk.AlgemeneWetInzakeRijksbelastingen.H09.Strafbeschikking
 

@@ -20,6 +20,7 @@
 
 ## Bevoegdheden en termijnen die niet op elkaar aansluiten
 
+- **Schorsing in belastingzaken.** Volgens art. 8:106 lid 1 onder b werkt de uitspraak van de rechtbank niet totdat op het hoger beroep "is beslist"; volgens art. 27h lid 3 van de Algemene wet inzake rijksbelastingen totdat daarop "onherroepelijk is beslist". Zolang cassatie nog kan, geven de twee een ander antwoord over dezelfde uitspraak (`schorsing_tijdensCassatie`).
 - **Art. 8:33 lid 3 en 8:37 lid 1**: een getuige die niet komt, kan door de openbare macht worden gehaald (art. 172 Rv), maar alleen na een oproeping bij exploot. De griffier roept op bij aangetekende brief, tenzij de rechter anders bepaalt. De civiele tussenstap, na de brief opnieuw oproepen bij exploot (art. 171 Rv), staat niet in de lijst van art. 8:33 lid 3. De rechter moet er dus zelf aan denken een exploot te bepalen. Bewezen in `art8_33_ophalen`.
 
 - **Art. 8:72 lid 6** neemt van art. 611a Rv alleen lid 4 over. Het verbod van lid 1 op een dwangsom bij een veroordeling tot betaling van geld geldt naar de letter dus niet tegen een bestuursorgaan. Bewezen in `art8_72_ruimerDanCiviel`. Hoe de rechtspraak hiermee omgaat, is niet nagezocht.

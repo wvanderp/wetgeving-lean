@@ -230,6 +230,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HuurNaErfpacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.OndernemingsraadInVennootschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.OpheffingEnBeslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.SchenkingEnErfrecht
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Stichtingsontheffing

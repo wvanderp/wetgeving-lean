@@ -24,6 +24,7 @@ import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Bestuursrechter
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Comptabiliteitswet
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Delegatie
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Eom
+import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ondernemingskamer
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Samenhang.Ondernemingsraden
 import Wetgeving.Rijk.WetOpDeRechterlijkeOrganisatie.Verwijzingen
 

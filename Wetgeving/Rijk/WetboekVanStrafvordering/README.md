@@ -108,6 +108,7 @@ de wetgever wilde deze proef niet verlengen (Kamerstukken 36 784, nr. 3). Opname
 | [`Samenhang/Opiumwet.lean`](Samenhang/Opiumwet.lean) | 67 | voorlopige hechtenis bij drugsmisdrijven |
 | [`Samenhang/Verschijningsplicht.lean`](Samenhang/Verschijningsplicht.lean) | 258a | de verschijningsplicht naast Boek 2 Sr |
 | [`Samenhang/Naasten.lean`](Samenhang/Naasten.lean) | 51f | naasten met een vordering volgens art. 6:107 en 6:108 BW |
+| [`Samenhang/Strafrechtsketendatabank.lean`](Samenhang/Strafrechtsketendatabank.lean) | 27b | inzage in de databank naast de Wet justitiële en strafvorderlijke gegevens |
 
 ## Hoe de regels zijn vastgelegd
 

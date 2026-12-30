@@ -40,6 +40,8 @@ import Wetgeving.Rijk.Gemeentewet.H15.Verordening
 import Wetgeving.Rijk.Gemeentewet.H16.Goedkeuring
 import Wetgeving.Rijk.Gemeentewet.H17.Vernietiging
 import Wetgeving.Rijk.Gemeentewet.Overgang.Overgangsrecht
+import Wetgeving.Rijk.Gemeentewet.Samenhang.Administratieplicht
+import Wetgeving.Rijk.Gemeentewet.Samenhang.Basisregistratie
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Omgevingswet
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Raadszetel

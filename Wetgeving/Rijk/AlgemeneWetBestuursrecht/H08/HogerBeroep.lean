@@ -120,7 +120,7 @@ def Art8_108_Bepaling.geldt (schadevergoeding : Bool) : Art8_108_Bepaling → Bo
 @[artikel "8:108" 3]
 def art8_108_awrGeldt (r : Bestuursrechter) : Bool := r == .gerechtshof
 
-vereist AlgemeneWetInzakeRijksbelastingen voor art8_108_awrGeldt omdat "lid 3: hoofdstuk V"
+vereist AlgemeneWetInzakeRijksbelastingen art "27h" voor art8_108_awrGeldt omdat "lid 3: hoofdstuk V"
 
 /-! ## Incidenteel hoger beroep (art. 8:110–8:112) -/
 

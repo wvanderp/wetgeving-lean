@@ -102,6 +102,9 @@ Afwijkingen en fouten in de wettekst staan in [BEVINDINGEN.md](BEVINDINGEN.md).
 ### Naast het Wetboek van Burgerlijke Rechtsvordering
 
 - [Samenhang/Rechtsvordering.lean](Samenhang/Rechtsvordering.lean): de geleende regels over getuigen (art. 8:33, 8:34, 8:46, 8:60 en 8:63) en de dwangsom (art. 8:55c en 8:72 lid 6). De eed is bij de bestuursrechter een keuze, een deskundige kan zich niet op zijn huwelijk beroepen, en een verbeurde dwangsom verjaart na zes maanden.
+- [Samenhang/UitspraakInnen.lean](Samenhang/UitspraakInnen.lean): welke bedragen uit een uitspraak de deurwaarder kan innen (art. 8:76 met art. 430 Rv).
+- [Samenhang/Belastingzaken.lean](Samenhang/Belastingzaken.lean): hoger beroep in belastingzaken. De schorsing duurt langer dan in art. 8:106 staat, en de termijn begint anders dan bij de rechtbank.
+- [Samenhang/Basisregistratie.lean](Samenhang/Basisregistratie.lean): een aangetekende brief die terugkomt na een verhuizing (art. 8:38 met art. 2.20 Wet basisregistratie personen).
 
 ### Hoofdstuk 6 en 7: bezwaar en administratief beroep
 

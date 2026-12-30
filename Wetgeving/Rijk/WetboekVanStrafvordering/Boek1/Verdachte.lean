@@ -105,7 +105,7 @@ verwerking zelf, in de strafrechtsketendatabank (lid 4, 5 en 7), volgt de Wet ju
 @[artikel "27b" 4, artikel "27b" 5, artikel "27b" 6, artikel "27b" 7]
 def art27b_lid6_uitersteDag (verzoek : Dag) : Dag := uitersteDag verzoek (weken 4)
 
-vereist WetJustitieleEnStrafvorderlijkeGegevens voor art27b_lid6_uitersteDag omdat "lid 5: overeenkomstige toepassing op de databank"
+vereist WetJustitieleEnStrafvorderlijkeGegevens art "18" voor art27b_lid6_uitersteDag omdat "de inzage, waarvan lid 6 de onderdelen a tot en met g overneemt"
 
 /-! ## Art. 27c–27e: mededeling van rechten -/
 

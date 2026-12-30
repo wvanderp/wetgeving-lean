@@ -87,7 +87,7 @@ theorem Bezorging.ingeschrevenIsBekend {A : Type} [DecidableEq A] (b : Bezorging
     b.bekend = true := by
   simp only [bekend, h, Option.any_some]; cases b.onbestelbaarBrp <;> simp
 
-vereist WetBasisregistratiePersonen art "2.7" voor Bezorging omdat "het adres in de basisregistratie personen"
+vereist WetBasisregistratiePersonen art "1.1" voor Bezorging omdat "het adres in de basisregistratie personen"
 
 /-! ## Art. 154k en 154n: beroep bij de kantonrechter -/
 
