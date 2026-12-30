@@ -272,7 +272,7 @@ def Huursoort.teLang : Huursoort → Bool
   | .hoeve n => decide (12 < n)
   | .losLand n => decide (6 < n)
 
-/-- Art. 3:217 lid 3–5: moet de hoofdgerechtigde de huur na het einde voortzetten? `toegestemd`: met zijn toestemming aangegaan. `termijnVerstreken`: de huurder stelde een redelijke termijn en hij zweeg. `hoofdverblijf`: woonruimte waar de huurder woont (art. 7:271–7:277, nog niet in Lean).
+/-- Art. 3:217 lid 3–5: moet de hoofdgerechtigde de huur na het einde voortzetten? `toegestemd`: met zijn toestemming aangegaan. `termijnVerstreken`: de huurder stelde een redelijke termijn en hij zweeg. `hoofdverblijf`: woonruimte waar de huurder woont (art. 7:271–7:277, zie `Samenhang/HuurNaErfpacht.lean`).
 Dan moet hij altijd door. -/
 @[artikel "3:217" 3, artikel "3:217" 4, artikel "3:217" 5]
 def art3_217_gestandDoen (bevoegdAangegaan toegestemd ongewoneBezwarendeVoorwaarden termijnVerstreken hoofdverblijf : Bool) (h : Huursoort) : Bool :=

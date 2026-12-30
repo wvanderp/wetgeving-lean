@@ -288,7 +288,7 @@ theorem art5_93_onder (t : Bool) (a o : Option Bool) : art5_93_ondererfpachterMa
 def huursoortVan (v : Verhuurobject) (jaren : Nat) (langerDanPlaatselijkGebruik : Bool) : Huursoort := if v.bedrijfsruimte then .bedrijfsruimte jaren else .gewoon langerDanPlaatselijkGebruik
 
 /-- Art. 5:94 lid 1–4: moet de eigenaar na de erfpacht een huur of pacht voortzetten? Dezelfde regel als bij vruchtgebruik (art. 3:217), en ook hier gaat woonruimte met hoofdverblijf voor alles. `hoofdverblijfWoonruimte`: woonruimte waarin de huurder bij het einde
-zijn hoofdverblijf heeft en waarop art. 7:271–7:277 van toepassing zijn; de huur gaat dan verder volgens art. 7:269 lid 2 (beide nog niet in Lean). `akteSluitUit`: de vestigingsakte verbiedt verhuur. -/
+zijn hoofdverblijf heeft en waarop art. 7:271–7:277 van toepassing zijn; de huur gaat dan verder volgens art. 7:269 lid 2. Of dat zo is, volgt uit `Woonhuur.beschermdHoofdverblijf` in `Samenhang/HuurNaErfpacht.lean`. `akteSluitUit`: de vestigingsakte verbiedt verhuur. -/
 @[artikel "5:94" 1, artikel "5:94" 2, artikel "5:94" 3, artikel "5:94" 4]
 def art5_94_gestandDoen (akteSluitUit toegestemd ongewoneBezwarendeVoorwaarden termijnVerstreken hoofdverblijfWoonruimte : Bool) (h : Huursoort) : Bool :=
   art3_217_gestandDoen (!akteSluitUit) toegestemd ongewoneBezwarendeVoorwaarden termijnVerstreken hoofdverblijfWoonruimte h

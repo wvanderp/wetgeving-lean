@@ -1,0 +1,381 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Hypotheek
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verbintenissen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woonruimte
+import Wetgeving.Rijk.Huisvestingswet2014.H02.Vergunning
+
+/-!
+# Burgerlijk Wetboek Boek 7, titel 4, afdeling 5: medehuur en voortzetting van de huur (art. 7:266–7:270b)
+
+Bron: BWBR0005290, toestand 9 december 2026.
+<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+
+Een echtgenoot is vanzelf medehuurder, een ander alleen na een verzoek. Hoofdverblijf, duurzame gemeenschappelijke huishouding en financiële waarborg zijn feiten en open normen, en dus invoer. De indeplaatsstelling bij bedrijfsruimte (art. 7:307) staat hier ook, omdat zij dezelfde opzet heeft.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+open Kalender (jarenLater maandenLater datumVan)
+
+/-! ## De echtgenoot als medehuurder (art. 7:266) -/
+
+/-- Waar de echtgenoot of partner van de huurder woont (art. 7:266 lid 1 en 4). -/
+@[artikel "7:266" 1, artikel "7:266" 4]
+inductive Partnerverblijf where
+  | inDeWoning
+  /-- Lid 4: tijdelijk niet in de woning, door een voorlopige voorziening van de rechter, een afspraak rond de scheiding of het einde van het partnerschap. -/
+  | wegWegensScheiding
+  /-- Zijn hoofdverblijf is ergens anders. -/
+  | elders
+  deriving DecidableEq, Repr
+
+/-- Art. 7:266 lid 1 en 4: is de echtgenoot of geregistreerde partner medehuurder? Van rechtswege, zolang de woning zijn hoofdverblijf is. Wanneer het huwelijk werd gesloten, maakt niet uit. Ook een van tafel en bed gescheiden echtgenoot is nog echtgenoot. -/
+@[artikel "7:266" 1, artikel "7:266" 4]
+def Partnerverblijf.medehuurder (v : Partnerverblijf) (relatie : Relatie) : Bool := relatie != .geeindigd && v != .elders
+
+vereist WetboekVanBurgerlijkeRechtsvordering art "822" lid 1 voor Partnerverblijf.medehuurder omdat "de rechter geeft een echtgenoot tijdens het geding het uitsluitend gebruik van de woning"
+
+/-- **Wie tijdens de scheiding het huis uit moet, blijft medehuurder; na de scheiding niet meer.** Wie echt ergens anders gaat wonen, verliest het meteen. -/
+@[verkeerdeVerwijzing in "7:266" lid 4, staat WetboekVanBurgerlijkeRechtsvordering "826" lid 1 onder "a", bedoeld WetboekVanBurgerlijkeRechtsvordering "822" lid 1 onder "a"]
+theorem art7_266_scheiding (v : Partnerverblijf) (r : Relatie) : Partnerverblijf.wegWegensScheiding.medehuurder .gehuwd = true ∧ Partnerverblijf.inDeWoning.medehuurder .geregistreerd = true ∧ Partnerverblijf.inDeWoning.medehuurder .tafelEnBedGescheiden = true ∧
+    v.medehuurder .geeindigd = false ∧ Partnerverblijf.elders.medehuurder r = false := by
+  refine ⟨rfl, rfl, rfl, by cases v <;> rfl, by cases r <;> rfl⟩
+
+/-- Art. 7:266 lid 2 en 7:267 lid 4: is de medehuurder voor deze verplichting aansprakelijk? Niet voor wat al opeisbaar was voordat hij medehuurder werd. -/
+@[artikel "7:266" 2, artikel "7:267" 4, artikel "7:268" 4]
+def medehuurderAansprakelijk (medehuurderSinds opeisbaar : Dag) : Bool := decide (medehuurderSinds ≤ opeisbaar)
+
+/-- Art. 7:266 lid 2 en 7:267 lid 4: wat de verhuurder van de medehuurder kan vorderen: hij is hoofdelijk verbonden (art. 6:6 en 6:7), dus alles. -/
+@[artikel "7:266" 2, artikel "7:267" 4, artikel "7:268" 4]
+def medehuurderVordering (medehuurderSinds opeisbaar huur aantal : Nat) : Nat × Nat := if medehuurderAansprakelijk medehuurderSinds opeisbaar then VerdelingAansprakelijkheid.hoofdelijk.teVorderen huur aantal else (0, 1)
+
+/-- **Trouwen met een huurder met schulden maakt je niet aansprakelijk voor zijn oude huur, wel voor elke volgende maand, en dan voor het geheel.** -/
+theorem art7_266_oudeHuur (d h n : Nat) : medehuurderVordering (d + 1) d h n = (0, 1) ∧ medehuurderVordering d d h n = (h, 1) := by
+  simp [medehuurderVordering, medehuurderAansprakelijk, VerdelingAansprakelijkheid.teVorderen, Nat.not_succ_le_self]
+
+/-- Hoe iemand tegenover de verhuurder staat. -/
+@[artikel "7:266" 3, artikel "7:266" 5, artikel "7:267" 5]
+inductive Huurpositie where
+  | huurder | medehuurder | geen
+  deriving DecidableEq, Repr
+
+/-- Art. 7:266 lid 3 en 7:267 lid 5: eindigt de huur voor de huurder, dan wordt de medehuurder huurder. -/
+@[artikel "7:266" 3, artikel "7:267" 5]
+def Huurpositie.naEindeHuurder : Huurpositie → Huurpositie
+  | .medehuurder => .huurder
+  | .huurder | .geen => .geen
+
+/-- Art. 7:266 lid 5: de positie van een partner na de scheiding. `aangewezen`: de rechter bepaalde op verzoek dat hij (`some true`) of de ander (`some false`) huurder is; `none`: niemand vroeg erom. Zonder verzoek blijft de huurder huurder en is de ander geen echtgenoot meer. -/
+@[artikel "7:266" 5]
+def Huurpositie.naScheiding (p : Huurpositie) (aangewezen : Option Bool) : Huurpositie := match aangewezen, p with
+  | some true, _ => .huurder
+  | some false, _ => .geen
+  | none, .medehuurder => .geen
+  | none, p => p
+
+/-- **Wie het contract niet tekende, moet bij de scheiding zelf om de woning vragen.** Zegt de ander alleen maar op, dan wordt hij huurder; na de scheiding zonder verzoek heeft hij niets. -/
+theorem art7_266_vragen (p : Huurpositie) : Huurpositie.medehuurder.naScheiding none = .geen ∧ Huurpositie.medehuurder.naScheiding (some true) = .huurder ∧ Huurpositie.huurder.naScheiding (some false) = .geen ∧ Huurpositie.huurder.naScheiding none = .huurder ∧
+    Huurpositie.medehuurder.naEindeHuurder = .huurder ∧ p.naEindeHuurder ≠ .medehuurder := by cases p <;> decide
+
+/-- **Voor de bank is een medehuurder ook huurder** (art. 3:264 lid 8): zij kan een echtgenoot die er woont niet buiten het huurbeding om negeren. -/
+theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) : art3_264_huurder false (Partnerverblijf.inDeWoning.medehuurder r) = true := by cases r <;> first | rfl | exact absurd rfl h
+
+/-! ## Een ander als medehuurder (art. 7:267) -/
+
+/-- Een verzoek om iemand medehuurder te maken (art. 7:267 lid 1 en 3). -/
+@[artikel "7:267" 1, artikel "7:267" 3]
+structure Medehuurverzoek where
+  /-- De dag vanaf wanneer deze persoon in de woning zijn hoofdverblijf heeft én een duurzame gemeenschappelijke huishouding met de huurder; `none`: een van beide ontbreekt. -/
+  samenSinds : Option Dag
+  /-- Het verzoek komt van de huurder, deze persoon en een eventuele andere medehuurder samen. -/
+  gezamenlijk : Bool := true
+  /-- De dag van het verzoek aan de verhuurder. -/
+  gevraagd : Dag
+  /-- De dag waarop de verhuurder schriftelijk instemde. -/
+  ingestemd : Option Dag := none
+  /-- De vordering wil deze persoon kennelijk alleen op korte termijn huurder maken. -/
+  alleenVoorDePositie : Bool := false
+  /-- Hij biedt financieel genoeg waarborg. -/
+  financieelInOrde : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 7:267 lid 1: de laatste dag waarop de verhuurder kan instemmen: drie maanden na het verzoek. -/
+@[artikel "7:267" 1]
+def Medehuurverzoek.antwoordUiterlijk (m : Medehuurverzoek) : Dag := huurtermijnEinde m.gevraagd (.maanden 3)
+
+/-- Art. 7:267 lid 1: kunnen zij op dag `d` naar de rechter? Als de verhuurder niet binnen drie maanden schriftelijk instemde. -/
+@[artikel "7:267" 1]
+def Medehuurverzoek.naarRechter (m : Medehuurverzoek) (d : Dag) : Bool := m.gezamenlijk && m.samenSinds.isSome && decide (m.antwoordUiterlijk < d) && !m.ingestemd.any (· ≤ m.antwoordUiterlijk)
+
+/-- Art. 7:267 lid 3: wijst de rechter de vordering op dag `d` toe? Hij kan alleen weigeren bij minder dan twee jaar samen, een schijnverzoek of te weinig financiële waarborg. -/
+@[artikel "7:267" 1, artikel "7:267" 3]
+def Medehuurverzoek.toewijsbaar (m : Medehuurverzoek) (d : Dag) : Bool := m.naarRechter d && m.samenSinds.any (fun s => decide (jarenLater s 2 ≤ d)) && !m.alleenVoorDePositie && m.financieelInOrde
+
+/-- **Je vriendin is na twee jaar samenwonen medehuurder te maken, ook tegen de zin van de verhuurder.** Hij heeft drie maanden om ja te zeggen; daarna beslist de rechter. Een huisgenoot zonder gezamenlijke huishouding komt er niet in. -/
+theorem art7_267_vriendin : let m : Medehuurverzoek := { samenSinds := some (Datum.nr ⟨2024, 7, 1⟩), gevraagd := Datum.nr ⟨2026, 3, 2⟩ }; let juli := Datum.nr ⟨2026, 7, 1⟩
+    m.toewijsbaar juli = true ∧ m.toewijsbaar (juli - 1) = false ∧ m.naarRechter (Datum.nr ⟨2026, 6, 2⟩) = false ∧ m.naarRechter (Datum.nr ⟨2026, 6, 3⟩) = true ∧ Medehuurverzoek.toewijsbaar { m with samenSinds := none } juli = false ∧
+    Medehuurverzoek.toewijsbaar { m with gezamenlijk := false } juli = false ∧ Medehuurverzoek.toewijsbaar { m with alleenVoorDePositie := true } juli = false ∧ Medehuurverzoek.toewijsbaar { m with financieelInOrde := false } juli = false ∧
+    Medehuurverzoek.naarRechter { m with ingestemd := some (Datum.nr ⟨2026, 6, 2⟩) } juli = false := by decide +kernel
+
+/-- Art. 7:267 lid 2: kan de verhuurder de huur nog laten ontbinden of opzeggen omdat de huurder in strijd met het contract samenwoont? Na een verzoek om medehuur niet meer. -/
+@[artikel "7:267" 2]
+def art7_267_samenwonenAlsGrond (verboden verzoekGedaan : Bool) : Bool := verboden && !verzoekGedaan
+
+/-- **Een verbod om samen te wonen verliest zijn kracht door de brief aan de verhuurder**, ook als hij het verzoek weigert. -/
+theorem art7_267_verbod (v : Bool) : art7_267_samenwonenAlsGrond v true = false ∧ art7_267_samenwonenAlsGrond true false = true ∧ art7_267_samenwonenAlsGrond false false = false := by cases v <;> decide
+
+/-- Art. 7:267 lid 5: is iemand nog medehuurder? Niet als hij zijn hoofdverblijf ergens anders heeft of als de huur voor hem eindigde. -/
+@[artikel "7:267" 5, artikel "7:268" 4]
+def Huurpositie.behoudt (p : Huurpositie) (hoofdverblijf huurGeeindigd : Bool) : Huurpositie := match p with
+  | .medehuurder => if hoofdverblijf && !huurGeeindigd then .medehuurder else .geen
+  | p => if huurGeeindigd then .geen else p
+
+/-- **Een medehuurder die verhuist, is weg; een huurder die verhuist, blijft huurder** en moet dus zelf opzeggen. -/
+theorem art7_267_verhuizen : Huurpositie.medehuurder.behoudt false false = .geen ∧ Huurpositie.huurder.behoudt false false = .huurder ∧ Huurpositie.huurder.behoudt true true = .geen ∧ Huurpositie.medehuurder.behoudt true false = .medehuurder ∧ Huurpositie.medehuurder.behoudt true true = .geen := by decide
+
+/-- Een vordering om na het vertrek van de huurder te mogen blijven, waar een huisvestingsvergunning nodig is (art. 7:267 lid 6 en 7:268 lid 3 onder c). -/
+@[artikel "7:267" 6]
+structure Voortzettingsvordering where
+  stelsel : Huisvestingswet2014.Vergunningstelsel := {}
+  /-- De dag waarop hij huurder werd. -/
+  huurderSinds : Dag
+  gevorderd : Option Dag := none
+  /-- De dag waarop onherroepelijk is beslist. -/
+  beslist : Option Dag := none
+  deriving DecidableEq, Repr
+
+/-- Art. 7:267 lid 6: de laatste dag voor de vordering, acht weken nadat hij huurder werd. -/
+@[artikel "7:267" 6]
+def Voortzettingsvordering.uiterlijk (v : Voortzettingsvordering) : Dag := huurtermijnEinde v.huurderSinds (.weken 8)
+
+/-- Art. 7:267 lid 6: zet de vroegere medehuurder de huur op dag `d` voort? Waar geen vergunning nodig is altijd. Anders zolang de vordering loopt, en daarna alleen als hij de vergunning heeft. Leeskeuze: in de eerste acht weken mag hij ook zonder vordering blijven. -/
+@[artikel "7:267" 6]
+def Voortzettingsvordering.voortgezet (v : Voortzettingsvordering) (d : Dag) : Bool :=
+  !v.stelsel.aangewezen || match v.gevorderd.filter (· ≤ v.uiterlijk) with
+    | none => decide (d ≤ v.uiterlijk)
+    | some _ => v.beslist.all (d < ·) || v.stelsel.magBewonen
+
+/-- **In een stad met woonruimteverdeling moet een achterblijver binnen acht weken naar de rechter én een vergunning hebben.** Zonder vergunning mag hij blijven tot de uitspraak vaststaat. -/
+theorem art7_267_vergunning (d : Dag) : let s := Datum.nr ⟨2026, 3, 12⟩; let v : Voortzettingsvordering := { stelsel := { aangewezen := true }, huurderSinds := s }; let later := Datum.nr ⟨2026, 12, 1⟩
+    v.voortgezet (s + 56) = true ∧ v.voortgezet (s + 57) = false ∧ Voortzettingsvordering.voortgezet { v with gevorderd := some (s + 56) } later = true ∧ Voortzettingsvordering.voortgezet { v with gevorderd := some (s + 57) } later = false ∧
+    Voortzettingsvordering.voortgezet { v with gevorderd := some s, beslist := some later } later = false ∧ Voortzettingsvordering.voortgezet { v with gevorderd := some s, beslist := some later, stelsel := { aangewezen := true, vergunning := true } } later = true ∧
+    Voortzettingsvordering.voortgezet { v with stelsel := {} } d = true := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl⟩
+
+/-- Art. 7:267 lid 7 en 7:268 lid 4: moet een van de huurders eruit op vordering van een ander? Als dat naar billijkheid geboden is, en altijd als hij medehuurder werd zonder dat de eiser aan het verzoek of de vordering meedeed. -/
+@[artikel "7:267" 7, artikel "7:268" 4]
+def art7_267_lid7_eruit (billijkheidGebiedt eiserVroegMee : Bool) : Bool := billijkheidGebiedt || !eiserVroegMee
+
+/-- **Wie zijn vriend zelf medehuurder maakte, krijgt hem er alleen uit als de billijkheid dat gebiedt.** Deed hij niet aan het verzoek mee, dan altijd. -/
+theorem art7_267_eruit (b : Bool) : art7_267_lid7_eruit false true = false ∧ art7_267_lid7_eruit true true = true ∧ art7_267_lid7_eruit b false = true := by cases b <;> decide
+
+/-! ## Na het overlijden van de huurder (art. 7:268 en 7:268a) -/
+
+/-- De eerste dag van de `n`-de maand na dag `d`. -/
+def eersteVanMaandNa (d : Dag) (n : Nat) : Dag := (Datum.plusMaanden ⟨(datumVan d).jaar, (datumVan d).maand, 1⟩ n).nr
+
+/-- Art. 7:268 lid 1 en 2: tegen welke dag een nabestaande die de huur voortzette, weer af kan: de eerste dag van de tweede maand na de opzegging. `none`: later dan zes maanden na het overlijden, of niet bij exploot of aangetekende brief. -/
+@[artikel "7:268" 1, artikel "7:268" 2]
+def art7_268_opzegging (overleden opgezegd : Dag) (exploitOfAangetekend : Bool) : Option Dag := if exploitOfAangetekend && decide (opgezegd ≤ maandenLater overleden 6) then some (eersteVanMaandNa opgezegd 2) else none
+
+/-- Iemand die bij de overleden huurder woonde maar geen medehuurder was (art. 7:268 lid 2 en 3). -/
+@[artikel "7:268" 2, artikel "7:268" 3]
+structure Huurachterblijver where
+  overleden : Dag
+  /-- Hoofdverblijf in de woning en een duurzame gemeenschappelijke huishouding met de huurder. -/
+  hoofdverblijf : Bool := true
+  gemeenschappelijkeHuishouding : Bool := true
+  financieelInOrde : Bool := true
+  stelsel : Huisvestingswet2014.Vergunningstelsel := {}
+  gevorderd : Option Dag := none
+  beslist : Option Dag := none
+  deriving DecidableEq, Repr
+
+/-- Art. 7:268 lid 2: heeft hij recht om de eerste zes maanden te blijven? -/
+@[artikel "7:268" 2]
+def Huurachterblijver.huisgenoot (a : Huurachterblijver) : Bool := a.hoofdverblijf && a.gemeenschappelijkeHuishouding
+
+/-- Art. 7:268 lid 3: moet de rechter de vordering afwijzen? -/
+@[artikel "7:268" 3]
+def Huurachterblijver.afwijzen (a : Huurachterblijver) : Bool := !a.huisgenoot || !a.financieelInOrde || !a.stelsel.magBewonen
+
+/-- Art. 7:268 lid 2 en 3: zet hij de huur op dag `d` voort? Zes maanden vanzelf, daarna zolang over een tijdige vordering niet onherroepelijk is beslist, en blijvend als die is toegewezen. -/
+@[artikel "7:268" 2, artikel "7:268" 3]
+def Huurachterblijver.voortgezet (a : Huurachterblijver) (d : Dag) : Bool :=
+  let halfJaar := maandenLater a.overleden 6
+  a.huisgenoot && (decide (d ≤ halfJaar) || (a.gevorderd.any (· ≤ halfJaar) && (a.beslist.all (d < ·) || !a.afwijzen)))
+
+/-- **Een inwonend kind mag na de dood van moeder een half jaar blijven, en langer als de rechter dat op tijd toestaat.** Overleden op 1 maart 2026: vorderen uiterlijk op 1 september. Wie de huur niet kan betalen, moet er na de uitspraak uit. -/
+theorem art7_268_kind : let o := Datum.nr ⟨2026, 3, 1⟩; let half := Datum.nr ⟨2026, 9, 1⟩; let later := Datum.nr ⟨2027, 6, 1⟩; let a : Huurachterblijver := { overleden := o }
+    a.voortgezet half = true ∧ a.voortgezet (half + 1) = false ∧ Huurachterblijver.voortgezet { a with gevorderd := some half } later = true ∧ Huurachterblijver.voortgezet { a with gevorderd := some (half + 1) } later = false ∧
+    Huurachterblijver.voortgezet { a with gevorderd := some half, beslist := some later } later = true ∧ Huurachterblijver.voortgezet { a with gevorderd := some half, beslist := some later, financieelInOrde := false } later = false ∧
+    Huurachterblijver.voortgezet { a with gevorderd := some half, financieelInOrde := false } later = true ∧ Huurachterblijver.voortgezet { a with gevorderd := some half, beslist := some later, stelsel := { aangewezen := true } } later = false ∧
+    Huurachterblijver.voortgezet { a with gemeenschappelijkeHuishouding := false } o = false ∧ Huurachterblijver.voortgezet { a with hoofdverblijf := false } o = false ∧
+    art7_268_opzegging o (Datum.nr ⟨2026, 4, 20⟩) true = some (Datum.nr ⟨2026, 6, 1⟩) ∧ art7_268_opzegging o half true = some (Datum.nr ⟨2026, 11, 1⟩) ∧ art7_268_opzegging o (half + 1) true = none ∧ art7_268_opzegging o half false = none := by decide +kernel
+
+/-- Art. 7:268 lid 5: wat iemand betaalt die ten onrechte bleef: de huur over de tijd dat hij er woonde. Bij meer personen is ieder hoofdelijk aansprakelijk. -/
+@[artikel "7:268" 5]
+def art7_268_tenOnrechte (huurPerMaand maanden personen : Nat) : Nat × Nat := VerdelingAansprakelijkheid.hoofdelijk.teVorderen (huurPerMaand * maanden) personen
+
+/-- Art. 7:268 lid 6: wanneer de huur eindigt als niemand haar voortzet: aan het eind van de tweede maand na het overlijden. De erfgenamen kunnen haar aan het eind van de eerste maand laten eindigen (`opgezegd`). -/
+@[artikel "7:268" 6]
+def art7_268_einde (overleden : Dag) (opgezegd : Bool) : Dag := eersteVanMaandNa overleden (if opgezegd then 2 else 3) - 1
+
+/-- Art. 7:268 lid 6: kan deze nabestaande de huur eerder laten eindigen? Bij een wettelijke verdeling (art. 4:13) de partner, anders de erfgenamen. -/
+@[artikel "7:268" 6]
+def Huurdersnalatenschap.magEerderEindigen (n : Huurdersnalatenschap) (wie : Huurnabestaande) : Bool := if n.wettelijkVerdeeld then wie == .partner else wie == .erfgenamen
+
+vereist Woningwet art "54d" lid 1 voor art7_268_einde omdat "bij een woningcorporatie zet een ouderloze bewoner van 16 tot 28 jaar de huur voort"
+
+/-- **Overlijdt een alleenwonende huurder op 10 maart, dan loopt de huur tot en met 31 mei, of tot en met 30 april als de kinderen dat willen.** Wie intussen zonder recht blijft wonen, betaalt gewoon huur. -/
+theorem art7_268_alleen (h m p : Nat) : let o := Datum.nr ⟨2026, 3, 10⟩
+    art7_268_einde o false = Datum.nr ⟨2026, 5, 31⟩ ∧ art7_268_einde o true = Datum.nr ⟨2026, 4, 30⟩ ∧ art7_268_tenOnrechte h m p = (h * m, 1) ∧
+    Huurdersnalatenschap.magEerderEindigen { overleden := o, erfgenamen := 2, ervendeKinderen := 2 } .erfgenamen = true ∧ Huurdersnalatenschap.magEerderEindigen { overleden := o, erfgenamen := 3, partnerErft := true, ervendeKinderen := 2 } .erfgenamen = false ∧
+    Huurdersnalatenschap.magEerderEindigen { overleden := o, erfgenamen := 3, partnerErft := true, ervendeKinderen := 2 } .partner = true := by
+  refine ⟨by decide +kernel, by decide +kernel, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- Art. 7:268a lid 1: geldt art. 7:268 voor deze huur? Niet voor een ligplaats waarvan de huurder eigenaar van de boot was: dan gaat de huur met de boot naar de erfgenamen (art. 7:229). -/
+@[artikel "7:268a" 1]
+def art7_268_vanToepassing (v : Verhuurobject) (eigenaarVanBoot : Bool) : Bool := v.woonruimte && !(v == .ligplaats && eigenaarVanBoot)
+
+/-- De bepalingen over het overlijden van de huurder waarvan de afwijking is geregeld (art. 7:268 lid 7 en 8 en 7:268a lid 2). -/
+@[artikel "7:268" 7, artikel "7:268" 8, artikel "7:268a" 2]
+inductive Overlijdensbepaling where
+  /-- Art. 7:268. -/
+  | voortzetting
+  /-- Art. 7:229 lid 1 en 3: de huur eindigt niet, en de verhuurder werkt mee aan toedeling. -/
+  | doodEindigtNiet
+  deriving DecidableEq, Repr
+
+/-- Art. 7:268 lid 7 en 8 en 7:268a lid 2: hoe dwingend dat bij woonruimte is. `ligplaatsMetEigenBoot`: het geval van art. 7:268a. Daar mogen partijen de erfgenamen wel meer geven dan art. 7:229. -/
+@[artikel "7:268" 7, artikel "7:268" 8, artikel "7:268a" 2]
+def Overlijdensbepaling.dwang (o : Overlijdensbepaling) (ligplaatsMetEigenBoot : Bool) : Huurdwang := match o with
+  | .voortzetting => .halfdwingend
+  | .doodEindigtNiet => if ligplaatsMetEigenBoot then .halfdwingend else .dwingend
+
+/-- **De kinderen erven de woonboot mét de ligplaats.** Bij een gewone woning eindigt de huur, tenzij er iemand bij de huurder woonde. "Bij overlijden eindigt de huur" is in een woonruimtecontract altijd aantastbaar. -/
+theorem art7_268a_woonboot (b : Bool) : art7_268_vanToepassing .ligplaats true = false ∧ art7_268_vanToepassing .ligplaats false = true ∧ art7_268_vanToepassing .standplaats b = true ∧ art7_268_vanToepassing voorbeeldKantoor b = false ∧
+    (Overlijdensbepaling.doodEindigtNiet.dwang false).beding false = .nietig ∧ (Overlijdensbepaling.doodEindigtNiet.dwang true).beding true = .vernietigbaar ∧ (Overlijdensbepaling.doodEindigtNiet.dwang true).beding false = .geldig ∧ (Overlijdensbepaling.voortzetting.dwang b).beding true = .vernietigbaar := by cases b <;> decide
+
+/-! ## Onderhuur (art. 7:269) -/
+
+/-- Onderhuur van woonruimte bij het einde van de hoofdhuur (art. 7:269 lid 1). -/
+@[artikel "7:269" 1]
+structure Onderhuur where
+  object : Verhuurobject := voorbeeldHuis
+  /-- De onderhuurder heeft er zijn hoofdverblijf. -/
+  hoofdverblijf : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 7:269 lid 1: zet de hoofdverhuurder de onderhuur voort? Alleen bij een zelfstandige woning waar de onderhuurder woont. -/
+@[artikel "7:269" 1]
+def Onderhuur.voortgezet (o : Onderhuur) : Bool := o.object.zelfstandigeWoning && o.hoofdverblijf
+
+/-- Waarom de hoofdverhuurder toch van de onderhuurder af wil (art. 7:269 lid 2). -/
+@[artikel "7:269" 2]
+inductive Onderhuurgrond where
+  /-- a: te weinig financiële waarborg. -/
+  | financieel
+  /-- b: de onderhuur was kennelijk bedoeld om de onderhuurder huurder te maken. -/
+  | schijnconstructie
+  /-- c: naar redelijkheid en billijkheid niet van hem te vergen, gelet op vergelijkbare huren en de geëindigde huur. -/
+  | nietTeVergen
+  /-- d: een huisvestingsvergunning ontbreekt. -/
+  | vergunning (s : Huisvestingswet2014.Vergunningstelsel)
+  /-- Bijvoorbeeld: hij wil de woning leeg verkopen. -/
+  | anders
+  deriving DecidableEq, Repr
+
+/-- Art. 7:269 lid 2: kan de rechter de voortgezette onderhuur laten eindigen? De vordering moet binnen zes maanden na de voortzetting komen. -/
+@[artikel "7:269" 2]
+def Onderhuurgrond.eindigt (g : Onderhuurgrond) (voortgezetOp gevorderd : Dag) : Bool := decide (gevorderd ≤ maandenLater voortgezetOp 6) && match g with
+  | .financieel | .schijnconstructie | .nietTeVergen => true
+  | .vergunning s => !s.magBewonen
+  | .anders => false
+
+/-- **De onderhuurder van een heel huis blijft zitten als de huurder vertrekt, de kamerhuurder niet.** De verhuurder heeft een half jaar om de wet te vinden die hem helpt; daarna is het een gewone huurder. -/
+theorem art7_269_onderhuurder (g : Onderhuurgrond) : let v := Datum.nr ⟨2026, 3, 1⟩; let half := Datum.nr ⟨2026, 9, 1⟩
+    ({} : Onderhuur).voortgezet = true ∧ ({ object := voorbeeldKamer } : Onderhuur).voortgezet = false ∧ ({ hoofdverblijf := false } : Onderhuur).voortgezet = false ∧ Onderhuurgrond.financieel.eindigt v half = true ∧ Onderhuurgrond.schijnconstructie.eindigt v half = true ∧
+    Onderhuurgrond.nietTeVergen.eindigt v half = true ∧ Onderhuurgrond.anders.eindigt v half = false ∧ (Onderhuurgrond.vergunning { aangewezen := true }).eindigt v half = true ∧ (Onderhuurgrond.vergunning {}).eindigt v half = false ∧ g.eindigt v (half + 1) = false := by
+  have h : decide (Datum.nr ⟨2026, 9, 1⟩ + 1 ≤ maandenLater (Datum.nr ⟨2026, 3, 1⟩) 6) = false := by decide +kernel
+  refine ⟨by decide, by decide, by decide, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+  simp only [Onderhuurgrond.eindigt, h, Bool.false_and]
+
+/-! ## Wie blijft, moet het melden (art. 7:269 lid 3 en 7:270a) -/
+
+/-- Op welke grond iemand de huur voortzet. -/
+@[artikel "7:269" 3, artikel "7:270a"]
+inductive Voortzettingsgrond where
+  /-- Art. 7:266. -/
+  | echtgenoot
+  /-- Art. 7:267. -/
+  | medehuurder
+  /-- Art. 7:268. -/
+  | naOverlijden
+  /-- Art. 7:269. -/
+  | onderhuurder
+  deriving DecidableEq, Repr
+
+/-- Art. 7:270a: moet wie voortzet, dat aan de verhuurder melden? Art. 7:267 ontbreekt in de opsomming. -/
+@[artikel "7:270a"]
+def Voortzettingsgrond.melden (g : Voortzettingsgrond) : Bool := g != .medehuurder
+
+/-- Art. 7:269 lid 3: wordt hij ook onderverhuurder van een onderhuurder die er al zat? -/
+@[artikel "7:269" 3]
+def Voortzettingsgrond.wordtOnderverhuurder (g : Voortzettingsgrond) : Bool := g != .onderhuurder
+
+/-- **Een weduwe die in het huis blijft, neemt ook de kamerhuurder over en moet het de verhuurder laten weten.** Wie op verzoek medehuurder was, hoeft niets te melden: de verhuurder kent hem al. -/
+theorem art7_270a_weduwe : Voortzettingsgrond.echtgenoot.melden = true ∧ Voortzettingsgrond.naOverlijden.melden = true ∧ Voortzettingsgrond.onderhuurder.melden = true ∧ Voortzettingsgrond.medehuurder.melden = false ∧
+    Voortzettingsgrond.naOverlijden.wordtOnderverhuurder = true ∧ Voortzettingsgrond.medehuurder.wordtOnderverhuurder = true ∧ Voortzettingsgrond.echtgenoot.wordtOnderverhuurder = true ∧ Voortzettingsgrond.onderhuurder.wordtOnderverhuurder = false := by decide
+
+/-! ## Een ander in de plaats stellen (art. 7:270, 7:270b en 7:307) -/
+
+/-- Waarom de huurder een ander als huurder in zijn plaats wil stellen. -/
+@[artikel "7:270" 1, artikel "7:270b" 1, artikel "7:307" 1]
+inductive Plaatsvervanging where
+  /-- Art. 7:270: woningruil, met wat er over de huisvestingsvergunning van de nieuwe huurder bekend is. -/
+  | woningruil (s : Huisvestingswet2014.Vergunningstelsel)
+  /-- Art. 7:270b: verkoop van de boot op een gehuurde ligplaats. `eigenaar`: de huurder is er eigenaar van. -/
+  | verkoopBoot (eigenaar : Bool)
+  /-- Art. 7:307: overdracht van het bedrijf dat de huurder of een ander in het gehuurde uitoefent. `behoorlijkeBedrijfsvoering`: de opvolger biedt daarvoor genoeg waarborg. -/
+  | bedrijfsoverdracht (behoorlijkeBedrijfsvoering : Bool)
+  deriving DecidableEq, Repr
+
+/-- Een vordering tot machtiging (art. 7:270, 7:270b en 7:307). -/
+@[artikel "7:270" 2, artikel "7:270b" 2, artikel "7:307" 2]
+structure Indeplaatsstelling where
+  reden : Plaatsvervanging
+  /-- Een zwaarwichtig belang van de huurder; bij een bedrijf ook van de ander die het uitoefent. -/
+  zwaarwichtigBelang : Bool := true
+  /-- De opvolger biedt genoeg waarborg dat hij de huur nakomt. -/
+  waarborgNakoming : Bool := true
+  /-- De overige omstandigheden pleiten ervoor. -/
+  omstandigheden : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Kan de rechter de huurder machtigen? Zonder zwaarwichtig belang of waarborg nooit; anders beslist hij naar de omstandigheden. Hij kan voorwaarden stellen. -/
+@[artikel "7:270" 1, artikel "7:270" 2, artikel "7:270b" 1, artikel "7:270b" 2, artikel "7:307" 1, artikel "7:307" 2]
+def Indeplaatsstelling.toewijsbaar (i : Indeplaatsstelling) : Bool := i.zwaarwichtigBelang && i.waarborgNakoming && i.omstandigheden && match i.reden with
+  | .woningruil s => s.magBewonen
+  | .verkoopBoot eigenaar => eigenaar
+  | .bedrijfsoverdracht goed => goed
+
+/-- Wat de rechter aan de machtiging kan verbinden (art. 7:270 lid 2, 7:270b lid 2 en 7:307 lid 3): de opvolger wordt huurder als aan de voorwaarde is voldaan. -/
+@[artikel "7:270" 2, artikel "7:270b" 2, artikel "7:307" 3]
+def Indeplaatsstelling.nieuweHuurder (i : Indeplaatsstelling) (voorwaardeVervuld : Option Bool) : Bool := i.toewijsbaar && voorwaardeVervuld.getD true
+
+/-- **Een bakker kan zijn winkel met huurcontract verkopen en een schipper zijn ligplaats, als er een goede reden is.** De verhuurder houdt dat alleen tegen als de opvolger de huur niet kan betalen of het bedrijf niet kan leiden. Ruilen in een stad met woonruimteverdeling vraagt een vergunning voor
+de nieuwe huurder. -/
+theorem art7_307_bakker (i : Indeplaatsstelling) (v : Option Bool) : Indeplaatsstelling.toewijsbaar { reden := .bedrijfsoverdracht true } = true ∧ Indeplaatsstelling.toewijsbaar { reden := .bedrijfsoverdracht false } = false ∧ Indeplaatsstelling.toewijsbaar { reden := .verkoopBoot true } = true ∧
+    Indeplaatsstelling.toewijsbaar { reden := .verkoopBoot false } = false ∧ Indeplaatsstelling.toewijsbaar { reden := .woningruil { aangewezen := true } } = false ∧ Indeplaatsstelling.toewijsbaar { reden := .woningruil { aangewezen := true, vergunning := true } } = true ∧
+    Indeplaatsstelling.nieuweHuurder { i with zwaarwichtigBelang := false } v = false ∧ Indeplaatsstelling.nieuweHuurder { i with waarborgNakoming := false } v = false ∧ Indeplaatsstelling.nieuweHuurder { i with omstandigheden := false } v = false ∧
+    Indeplaatsstelling.nieuweHuurder { reden := .verkoopBoot true } none = true ∧ Indeplaatsstelling.nieuweHuurder { reden := .verkoopBoot true } (some false) = false := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_, ?_, ?_, by decide, by decide⟩ <;> simp [Indeplaatsstelling.nieuweHuurder, Indeplaatsstelling.toewijsbaar]
+
+/-- Art. 7:270 lid 3 en 7:270b lid 3: van deze rechten kan niet ten nadele van de huurder worden afgeweken. Voor bedrijfsruimte zegt art. 7:291 dat, zie `HuurBedrijfsruimte.lean`. -/
+@[artikel "7:270" 3, artikel "7:270b" 3]
+def art7_270_dwang : Huurdwang := .halfdwingend
+
+/-- **"Woningruil is uitgesloten" kan de huurder vernietigen.** -/
+theorem art7_270_uitgesloten : art7_270_dwang.beding true = .vernietigbaar ∧ art7_270_dwang.beding false = .geldig := by decide
+
+end Wetgeving.BurgerlijkWetboek

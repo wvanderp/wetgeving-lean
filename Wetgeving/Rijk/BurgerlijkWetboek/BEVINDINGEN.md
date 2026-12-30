@@ -288,3 +288,16 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:252b lid 1 onder 1° voegt niets toe aan onder 2°**: het norminkomen van de huurtoeslag ligt met de bedragen van 2026 onder de laagste grens van de Uitvoeringswet (`art7_252b_onderdeel1`).
 - **Van 2024 tot 2026 wees 7:239 een minister aan die niet over volkshuisvesting ging** (`art7_239_wonen`). Art. 1 Huisvestingswet 2014 noemt nu juist nog de opgeheven Minister van Volkshuisvesting en Ruimtelijke Ordening.
 - Redactie: 7:252b lid 1 onder 1° "betrokken genoemde bedrag"; 7:255 lid 1 begint met "De huurprijs van woonruimte … is de huurprijs"; 7:259 lid 2 "uitgesplitstoverzicht".
+
+### Medehuur, opzegging en bedrijfsruimte
+
+- **7:266 lid 4 verwijst naar art. 826 lid 1 onder a Rv; bedoeld is art. 822 lid 1 onder a** (`art7_266_scheiding`). Art. 826 zegt alleen hoe lang die voorziening haar kracht houdt.
+- **7:267 lid 1 spreekt van "verzoeken dat de rechter zal bepalen", lid 3 en 6 van een "vordering"** voor dezelfde stap.
+- **7:270a noemt 7:267 niet**: wie op verzoek medehuurder was en huurder wordt, hoeft dat niet te melden (`art7_270a_weduwe`).
+- **7:271 lid 7 geneest naar de letter ook een opzegging per app** (het noemt lid 4), maar niet een opzegging van een huur voor onbepaalde tijd tegen een verkeerde dag (het noemt lid 3 niet) (`art7_271_lid7_vorm`).
+- **7:274 lid 1 onder g verwijst naar art. 5.36 lid 2 Omgevingswet**, over herstel na een termijn; dat een vergunning zelf na een termijn vervalt, staat in lid 1. Of lid 2 een vergissing is, is niet uitgezocht.
+- **Kopen van familie telt bij een winkel niet als opvolging, bij een woning wel** (7:296 lid 2 en 7:274 lid 5 onder b, `art7_296_koper`).
+- **De bewoner heeft bij ontbinding voor een nieuwe functie een bodem van een of twee jaar huur, de winkelier niet** (7:281 lid 2 en 7:310 lid 2, `art7_310_geenBodem`).
+- **Een te late opzegging schuift bij woonruimte door naar de volgende dag, bij bedrijfsruimte niet** (7:271 lid 7; 7:293 zwijgt, `art7_293_dagTeLaat`).
+- **7:305 leent zijn grond van art. 13 Woningwet, dat nu alleen over het onderhoudsplan gaat**; isolatie en ketels passen daar slecht bij.
+- Redactie: 7:268 lid 2 "in elk zolang" en "duurzame gemeenschappelijk huishouding"; 7:269 lid 2 "een behoorlijk nakoming"; 7:271 lid 4 "in gevolge"; 7:296 lid 4 begint bij onderdeel c; 7:300 lid 1 "de oorspronkelijk duur"; 7:308 lid 3 mist de punt.

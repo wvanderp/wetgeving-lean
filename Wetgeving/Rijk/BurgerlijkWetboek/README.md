@@ -169,7 +169,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:228–6:230 | 3:199 |
 | 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
-| 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287, 5:94 |
+| 7 | 7:936 | 3:287 |
 
 ## Boek 2: rechtspersonen
 
@@ -282,7 +282,6 @@ Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht),
 
 - **5:12**: het Besluit gevonden voorwerpen (BWBR0005172) staat niet in Lean. Welke zaken niet kostbaar zijn en wie is vrijgesteld van aangifte, is daarom invoer van `Vondst`.
 - **5:21 lid 3, 5:33, 5:40, 5:109, 5:121, 5:126, 5:127a en 5:147**: `vereist` naar de Wet luchtvaart, Omgevingswet, Kadasterwet, Wet op het financieel toezicht en het Wetboek van Burgerlijke Rechtsvordering; die artikelen staan nog niet in Lean.
-- **5:94 lid 4**: 7:269 en 7:271–7:277 (huur van woonruimte).
 
 Nagekeken op 30 december 2026 met een breekproef: in 65 getrokken regels één getal, teken of voorwaarde veranderd. Tien veranderingen bleven eerst onopgemerkt; twee daarvan maakten geen verschil, voor de andere acht zijn stellingen toegevoegd.
 
@@ -415,11 +414,17 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | 5 Woonruimte, algemeen | 7:232–7:245 | `Woonruimte.lean`; 7:233 en 7:234 in `Verhuurobject.lean` |
 | 5 Huurprijzen | 7:246–7:257 | `Huurprijs.lean` (ook alle verzoeken aan de huurcommissie: `Huurcommissieverzoek`) |
 | 5 Servicekosten, waarborgsom, na de huurcommissie | 7:258–7:265 | `Servicekosten.lean` |
+| 5 Medehuur en voortzetting | 7:266–7:270b | `Medehuur.lean` (ook 7:307) |
+| 5 Opzeggingsgronden | 7:274–7:274g | `HuurOpzeggingsgronden.lean` (ook 7:280 en 7:298) |
+| 5 Einde van de huur van woonruimte | 7:271–7:273, 7:275–7:282 | `HuurEindeWoonruimte.lean` (ook 7:299 en 7:306) |
+| 6 Bedrijfsruimte | 7:290–7:310 | `HuurBedrijfsruimte.lean`; 7:290 lid 2 in `Verhuurobject.lean` |
 | 2–5 Wat partijen niet mogen afspreken | 7:209, 7:215 lid 6, 7:226 lid 4, 7:230a lid 9, 7:231 lid 3, 7:242 | `HuurAfwijken.lean` |
 
 Bedragen zijn in centen, tenzij er euro staat. Open normen (goed huurder, redelijke bezwaren, redelijk voorstel, dringend) zijn invoer. Rechtspraak over huur is niet geraadpleegd.
 
-Art. 7:245 heeft geen regel: het zegt alleen dat de Uitvoeringswet huurprijzen woonruimte nadere regels geeft.
+[`Samenhang/HuurNaErfpacht.lean`](Samenhang/HuurNaErfpacht.lean) koppelt 5:94 lid 4 en 3:217 lid 5 aan 7:269 en 7:271–7:277.
+
+Van de 122 geldende artikelen hebben er 121 een regel. Art. 7:245 niet; het zegt alleen dat de Uitvoeringswet huurprijzen woonruimte nadere regels geeft.
 
 Welke regels over de huurprijs gelden, hangt af van `Huurprijsgeval.regime` (gereguleerd, middelduur, vrije sector of ligplaats) en `Huurprijsbepaling.geldt`. Van de
 [Uitvoeringswet huurprijzen woonruimte](../UitvoeringswetHuurprijzenWoonruimte/README.md), de [Wet op de huurtoeslag](../WetOpDeHuurtoeslag/README.md) en de
@@ -441,6 +446,13 @@ liberalisatiegrens, het puntenstelsel, de besluiten over kleine herstellingen (7
 - **7:252b lid 1**: het inkomen moet zijn gedaald tot de grens die bij de eerdere verhoging hoorde ("dan wel").
 - **7:255 lid 1**: het maximum van het puntenstelsel begrenst de verhoging, maar verlaagt een al hogere huur niet.
 - **7:260 lid 3**: het formulier is alleen nodig als de verhuurder zelf het verzoek doet.
+- **7:267 lid 6**: de vroegere medehuurder mag de eerste acht weken blijven, ook zonder dat hij al een vordering instelde.
+- **7:271 lid 5**: staat er naast een ongeldige ook een wettelijke grond in de opzegging, dan is zij niet nietig.
+- **7:271 lid 7**: het omzetten naar de eerste goede dag geldt ook voor een huur voor onbepaalde tijd, al noemt het lid alleen lid 1 en niet lid 3. Naar de letter geneest het ook een opzegging die niet aangetekend was.
+- **7:232 lid 3 en 7:272**: zegt een hospita in de proeftijd op, dan eindigt de huur op de opgezegde dag, ook als die na de negen maanden ligt.
+- **7:274 lid 7 onder b en c**: de drie maanden worden teruggeteld vanaf het einde van de afgesproken termijn; de twee jaar worden gemeten op de dag van de opzegging.
+- **7:300 lid 3**: na een huur van tien jaar of langer gelden de ruimere gronden van 7:296 lid 3 en 4.
+- **5:94 lid 4 en 3:217 lid 5**: tijdens de proeftijd bij een hospita is er geen bescherming.
 - **7:244**: de huurder van een zelfstandige woning mag een deel onderverhuren zonder het voorbehoud van redelijke bezwaren uit 7:221.
 
 ## Boeken 2, 6, 7 en 10: overige regels en definities

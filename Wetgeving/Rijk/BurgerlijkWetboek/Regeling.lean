@@ -156,11 +156,15 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Zaakwaarneming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurBedrijfsruimte
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEindeWoonruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurGebreken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurHuurder
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOpzeggingsgronden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOvergang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Huurprijs
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
@@ -176,6 +180,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.FoutVanVertegenwoordiger
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HuurNaErfpacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Verenigingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.VerzuimEnUitwinning
