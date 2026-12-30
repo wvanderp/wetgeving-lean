@@ -211,6 +211,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KredietVerloop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Kredietbescherming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtAlgemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
