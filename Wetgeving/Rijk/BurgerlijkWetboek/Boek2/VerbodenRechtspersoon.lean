@@ -69,4 +69,27 @@ theorem art2_20_lid5_grenzen (b : Verbodsbevel) (op : Dag) : (b.gegevenAan = .an
   · intro h; simp [Verbodsbevel.geldt, h]
   · intro d h hd; simp [Verbodsbevel.geldt, h, Nat.not_lt.2 hd]
 
+/-- Waar een rechtspersoon op een sanctielijst staat (art. 2:20 lid 4). -/
+@[artikel "2:20" 4]
+inductive Sanctielijst where
+  /-- De lijst van art. 2 lid 3 van Verordening (EG) 2580/2001. -/
+  | verordening2580
+  /-- Bijlage I bij Verordening (EG) 881/2002. -/
+  | verordening881
+  /-- De bijlage bij Gemeenschappelijk Standpunt 2001/931. `metSter`: met een ster aangemerkt. -/
+  | standpunt931 (metSter : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 2:20 lid 4: wie zo vermeld is, "is van rechtswege verboden en niet bevoegd tot het verrichten van rechtshandelingen". -/
+@[artikel "2:20" 4]
+def Sanctielijst.verbodenVanRechtswege : Sanctielijst → Bool
+  | .verordening2580 | .verordening881 => true
+  | .standpunt931 ster => ster
+
+/-- **Wie op een Europese terreurlijst staat, is verboden zonder dat er een rechter aan te pas komt.** Op de lijst van het gemeenschappelijk standpunt staan ook
+organisaties zonder ster; voor hen blijft een uitspraak nodig. -/
+theorem art2_20_lid4_lijst (w : Werkzaamheid) : art2_20_lid1_verbieden false w = false ∧ Sanctielijst.verordening881.verbodenVanRechtswege = true ∧ Sanctielijst.verordening2580.verbodenVanRechtswege = true ∧
+    (Sanctielijst.standpunt931 true).verbodenVanRechtswege = true ∧ (Sanctielijst.standpunt931 false).verbodenVanRechtswege = false := by
+  simp [art2_20_lid1_verbieden, Sanctielijst.verbodenVanRechtswege]
+
 end Wetgeving.BurgerlijkWetboek

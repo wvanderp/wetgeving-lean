@@ -46,7 +46,7 @@ theorem art2_87_zwijgen : let d := Datum.nr ⟨2026, 9, 1⟩
     ({ g with beslist := some (d + 100, false), gegadigdenGenoemd := true } : Goedkeuringsverzoek).goedgekeurd (d + 100) = true := by decide +kernel
 
 /-- Een regeling in de statuten die de overdracht beperkt. -/
-@[artikel "2:87" 1, artikel "2:87" 2, artikel "2:87" 3, artikel "2:87a" 3]
+@[artikel "2:87" 1, artikel "2:87" 2, artikel "2:87" 3, artikel "2:87a" 3, artikel "2:87b" 3]
 structure Blokkeringsregeling where
   aandelenOpNaam : Bool := true
   /-- Zij maakt de overdracht "onmogelijk of uiterst bezwaarlijk" (oordeel). -/
@@ -57,8 +57,8 @@ structure Blokkeringsregeling where
   goedkeuringDoor : Option Vennootschapsorgaan := none
   deriving DecidableEq, Repr
 
-/-- Art. 2:87 lid 1–3 en 2:87a lid 3: de regeling is toelaatbaar. Aandelen aan toonder zijn altijd vrij overdraagbaar. -/
-@[artikel "2:87" 1, artikel "2:87" 2, artikel "2:87" 3, artikel "2:87a" 3]
+/-- Art. 2:87 lid 1–3, 2:87a lid 3 en 2:87b lid 3: de regeling is toelaatbaar. Aandelen aan toonder zijn altijd vrij overdraagbaar. -/
+@[artikel "2:87" 1, artikel "2:87" 2, artikel "2:87" 3, artikel "2:87a" 3, artikel "2:87b" 3]
 def Blokkeringsregeling.toelaatbaar (b : Blokkeringsregeling) : Bool := b.aandelenOpNaam && !b.uiterstBezwaarlijk && b.deskundigenprijs
 
 /-- Art. 2:87 lid 1 en 5: de overdracht of toedeling is geldig. Een overdracht in strijd met een geldige beperking is ongeldig; de regeling geldt niet voor wie door de wet verplicht is het aandeel aan

@@ -222,4 +222,12 @@ theorem goedkeuringNietUitvoerenden_meerderheid (k : Nat) : goedkeuringNietUitvo
     goedkeuringNietUitvoerenden true true 4 4 = false ∧ goedkeuringNietUitvoerenden (Structuurbesluit.anders.goedkeuringNodig false k) true 0 4 = true := by
   refine ⟨by decide, by decide, by decide, rfl⟩
 
+/-- Art. 2:63g lid 3: ook als er geen commissarissen zijn, beslist alleen een ondernemingsraad die bevoegd is en overlegde (art. 2:63f lid 11), en is de uitspraak van de ondernemingskamer het laatste woord (lid 10). Uitkomst: (bezwaar
+mogelijk, rechtsmiddel mogelijk). -/
+@[artikel "2:63g" 3]
+def art2_63g_lid3 (r : Radenveld) (raad : Nat) (overlegd : Bool) : Bool × Bool := (art2_63f_lid11_magBesluiten r raad overlegd, (art2_63f_procedure false true true).2.1)
+
+/-- **Een lege raad geeft de ondernemingsraad niet meer rechten**: zonder overleg is er ook dan geen bezwaar. -/
+theorem art2_63g_lid3_overleg : art2_63g_lid3 ⟨[1, 2], none⟩ 1 false = (false, false) ∧ art2_63g_lid3 ⟨[1, 2], none⟩ 1 true = (true, false) ∧ art2_63g_lid3 ⟨[1, 2], some 3⟩ 1 true = (false, false) := by decide
+
 end Wetgeving.BurgerlijkWetboek

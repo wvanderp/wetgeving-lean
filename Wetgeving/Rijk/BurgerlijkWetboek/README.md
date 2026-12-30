@@ -233,6 +233,14 @@ Gekozen lezingen:
 | [`NvVermogen.lean`](Boek2/NvVermogen.lean) | 2:99–2:105 | kapitaalvermindering, verzet, jaarrekening, winst |
 | [`NvVergadering.lean`](Boek2/NvVergadering.lean) | 2:107–2:116 | goedkeuring van grote besluiten, ondernemingsraad, bijeenroepen, agenda, bedenktijd |
 | [`NvStemmen.lean`](Boek2/NvStemmen.lean) | 2:117–2:128 | deelnemen, registratiedag, aantal stemmen, certificaten, besluiten, statuten wijzigen |
+| [`NvBestuur.lean`](Boek2/NvBestuur.lean) | 2:129–2:134, 2:136–2:139, 2:142a, 2:150 | besturen, vertegenwoordigen, benoemen, ontslaan, aansprakelijkheid bij faillissement |
+| [`NvBezoldiging.lean`](Boek2/NvBezoldiging.lean) | 2:135–2:135b, 2:145 | beloningsbeleid, bonus, verslag |
+| [`NvToezicht.lean`](Boek2/NvToezicht.lean) | 2:140–2:149, 2:166–2:170 | commissarissen, vrouwen en mannen, verbonden partijen |
+| [`NvStructuur.lean`](Boek2/NvStructuur.lean) | 2:153–2:164a | vrijstelling en verzwakt regime, voordracht, vertrouwen opzeggen |
+
+Voor titel 5 (bv) zijn te hergebruiken: `Stemming`, `Notering`, `Vermogensstand`, `opmaakUiterlijk`, `tekortDelgbaar`, `Aandelenlevering`, `Blokkeringsregeling`, `Stemrechtafspraak`, `Uitkoop`,
+`Voorhandeling`, `Raadsstandpunt`, `taakverdelingGeldig`, `beslisserBijBelang`, `Ondertekenaar`, `Bestuursbeleid`, `functiegewicht`, `Structuurstand`, `Structuuropgaaf`, `Structuurbesluit` en
+`VoordrachtStructuur`.
 
 Bedragen zijn hele eurocenten. De omrekenkoers van de gulden is invoer; de stellingen gebruiken 2,20371.
 
@@ -262,6 +270,16 @@ Gekozen lezingen:
 - **2:118 lid 4**: een plafond is toelaatbaar als een groter bezit per gewone stem nooit meer krijgt dan een kleiner.
 - **2:120 lid 1**: zonder uitgebrachte stemmen is er geen staking, maar geen besluit.
 - **2:120 lid 5**: onthoudingen zijn geen uitgebrachte stemmen.
+- **2:130 lid 3**: een grens die de wet niet toelaat, zoals een maximumbedrag, werkt naar buiten nooit, ook niet tegen wie haar kende.
+- **2:132a en 2:142a**: groot is een nv na twee balansdata boven de grenzen en tot zij er twee achter elkaar onder zit. Zijn van een groep meer functies een voorzitterschap, dan telt de groep hooguit één keer dubbel.
+- **2:134 lid 2**: de statuten mogen geen hogere drempel stellen dan 2:133 lid 2; de kapitaaleis is als "de helft" ingevuld.
+- **2:135a lid 2**: een hogere statutaire meerderheid dan drie vierde werkt niet; bij een lagere blijft de volstrekte meerderheid nodig.
+- **2:138 lid 6**: "drie jaren voorafgaande aan het faillissement" loopt tot en met dezelfde datum.
+- **2:142b lid 2**: of de raad evenwichtig is, wordt gemeten naar de zittende leden; "evenwichtiger" is een lid van het geslacht dat het minst voorkomt.
+- **2:153 lid 3 onder b**: een groep met precies evenveel werknemers binnen als buiten Nederland is niet vrijgesteld; bij 2:155 lid 2 geldt de uitzondering dan juist wel.
+- **2:158 lid 7**: vier weken overleg moeten vol zijn voordat het verzoek wordt ingediend.
+- **2:161 lid 2 en 3**: gelezen zoals bij de coöperatie (2:63i), met dezelfde gronden.
+- **2:169 lid 1**: "niet in het kader van de normale bedrijfsvoering of niet onder normale marktvoorwaarden": één van beide is genoeg om de regels te laten gelden.
 
 Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen zodra titel 6, 8 en 9 en Boek 7 er zijn:
 
@@ -274,7 +292,9 @@ Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen
 | 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101 |
 | 7:671b, 7:671c | 2:131 |
 
-De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a).
+De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a), de verordeningen
+(EG) 2157/2001 en 1435/2003 over de Europese vennootschap en coöperatie (2:153), (EU) 596/2014 over marktmisbruik en (EU) 1024/2013 over bankentoezicht (2:167 en 2:169) en de internationale
+verslaggevingsstandaarden (2:167).
 
 ## Boek 4: erfrecht
 

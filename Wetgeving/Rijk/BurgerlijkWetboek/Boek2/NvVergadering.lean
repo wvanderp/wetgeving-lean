@@ -430,8 +430,9 @@ inductive Bedenktijdeinde where
   /-- De houders zijn het er niet mee eens. -/ | nietEens
   deriving DecidableEq, Repr
 
-/-- Art. 2:114b lid 4: de ondernemingskamer moet het verzoek toewijzen. De verzoekers konden bij het inroepen een onderwerp op de agenda zetten (art. 2:114a). -/
-@[artikel "2:114b" 4]
+/-- Art. 2:114b lid 4: de ondernemingskamer moet het verzoek toewijzen. De verzoekers konden bij het inroepen een onderwerp op de agenda zetten (art. 2:114a); certificaathouders
+tellen als aandeelhouders (lid 10). -/
+@[artikel "2:114b" 4, artikel "2:114b" 10]
 def Bedenktijdeinde.toewijzen (g : Bedenktijdeinde) (verzoekers : Agendaverzoek) : Bool := verzoekers.genoeg && g != .nietEens
 
 /-- Art. 2:114b lid 7–9: wat het bestuur in en na de bedenktijd deed. -/

@@ -135,4 +135,17 @@ theorem art2_22a_eersteDag : let d := Datum.nr ⟨2026, 9, 1⟩
     let b : Aandelenbevel := { vorm := .beslotenVennootschap, gegevenOp := d, verzoekUiterlijk := d + 14 }
     b.geldt d = true ∧ b.bekendgemaakt true true none = true ∧ b.bekendgemaakt false true none = false ∧ ({ b with opVerzoekOM := false } : Aandelenbevel).geldt d = false := by decide +kernel
 
+/-! ## Tijdens het geding (art. 2:20a lid 4) -/
+
+/-- Art. 2:20a lid 4 met art. 106c lid 3–5 van de Faillissementswet: wat de rechtbank bij een verzoek tot verbodenverklaring met een bestuurder van andere rechtspersonen kan doen. Uitkomst: (schorsen, tijdelijk iemand
+aanstellen). Schorsen kan op verzoek van het openbaar ministerie, zolang het geding duurt; een tijdelijke bestuurder kan daarbij, of als het verbod een rechtspersoon zonder bestuurder of commissaris laat. -/
+@[artikel "2:20a" 4]
+def art2_20a_lid4_maatregelen (gedingLoopt verzoekOM zonderBestuurderDoorVerbod : Bool) : Bool × Bool :=
+  let schorsen := gedingLoopt && verzoekOM
+  (schorsen, schorsen || zonderBestuurderDoorVerbod)
+
+/-- **De andere bedrijven van een verdachte bestuurder komen niet zonder leiding te zitten.** Na het geding is een schorsing voorbij, maar een vervanger kan er nog komen. -/
+theorem art2_20a_lid4_vervanger : art2_20a_lid4_maatregelen true true false = (true, true) ∧ art2_20a_lid4_maatregelen false true false = (false, false) ∧ art2_20a_lid4_maatregelen false false true = (false, true) ∧
+    art2_20a_lid4_maatregelen true false false = (false, false) := by decide
+
 end Wetgeving.BurgerlijkWetboek

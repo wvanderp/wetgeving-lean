@@ -106,6 +106,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Voor een brief met een stem vooraf gelden bij de nv 28 dagen, bij de vereniging 30** (2:117b en 2:38 lid 8, `art2_117b_brief`).
 - **Wie zijn aandelen kort voor de vergadering verkocht, stemt nog mee en de koper niet** (2:119, `art2_119_verkoper`).
 - **Statuten wijzigen kan bij de nv met een gewone meerderheid, bij de vereniging met twee derde** (2:121 en 2:43, `art2_121_steen`).
+- **Wijst de vergadering een kandidaat-commissaris niet af, dan benoemt bij de nv de raad hem zelf; bij de coöperatie beslist de ondernemingskamer** (2:158 lid 9 en 2:63f lid 8, `art2_158_stilte`).
+- **Bij een quotum rondt de wet naar boven af, bij het versterkte recht van de ondernemingsraad naar beneden** (2:142b lid 2 en 2:158 lid 6, `art2_142b_quotum`, `art2_158_versterktRecht`): van vier zetels zijn er
+  twee voor elk geslacht en één voor de ondernemingsraad.
+- **Doet een dochter een grote transactie met een verbonden partij, dan is openbaarmaking verplicht maar goedkeuring niet** (2:170, `art2_170_dochter`).
+- **Een schriftelijk vastgelegde bedragsgrens bindt een bestuurder intern, maar de wederpartij niet, ook als die haar kende** (2:130 lid 3, `art2_130_tekenen`).
+- **De curator hoeft bij 2:138 lid 9 niet te bewijzen wat de wederpartij wist, bij 3:45 wel** (`art2_138_huisWeg`).
+- **Voor misleidende tussentijdse cijfers staan bestuurders in en commissarissen niet** (2:139 en 2:150, `art2_139_halfjaar`).
 - Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten").
 
 ## Boek 3
