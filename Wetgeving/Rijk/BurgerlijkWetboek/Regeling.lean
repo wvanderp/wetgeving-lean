@@ -77,7 +77,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Volmacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Algemeen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.AndereWettelijkeRechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Versterf
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Wilsrechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AanbodEnAanvaarding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
