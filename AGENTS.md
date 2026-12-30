@@ -14,18 +14,10 @@ Een artikel dat alleen is overgeschreven, is niet af. De waarde zit in de verban
    iets over. Een `example` telt niet mee: Lean bewaart het niet.
 2. **Staat de andere bepaling al in Lean, koppel haar dan.** Reken ermee, of bewijs in `Samenhang/` hoe de twee
    zich verhouden. Lukt het bewijs niet omdat de teksten botsen, dan is dat een bevinding.
-   Een verwijzing in de wettekst die niet klopt, krijgt `verkeerdeVerwijzing`; zie [CONTRIBUTING.md](CONTRIBUTING.md).
 3. **Een stelling bewijst wat haar naam en docstring zeggen.** Noemt zij een andere wet, dan staat het model van
    die wet in de uitspraak zelf, niet een overgetypte versie ervan.
 4. **Laat een regeling beter achter.** Herstel in elke regeling die je wijzigt ook een paar oude losse regels of
    open koppelingen; `lake exe wetgeving verbeter <regeling>` zegt welke.
-
-`lake exe wetgeving kwaliteit` telt per regeling de losse regels en de koppelingen die al kunnen. De stand staat in
-`kwaliteit.txt` en `controleer` weigert een slechtere. Is zij beter, of zijn er regels bij gekomen, leg haar dan vast met
-`lake exe wetgeving kwaliteit --bijwerk`.
-
-Een nieuw scenario krijgt een eigen bestand in `Scenarios/` van de regeling, zie [CONTRIBUTING.md](CONTRIBUTING.md). Korte
-voorbeelden bij een regel blijven daar staan; verplaats of verwijder ze niet.
 
 Een goede stelling kan mislukken: zij zou niet meer kloppen als iemand een termijn, bedrag of voorwaarde
 verkeerd overneemt. Herhaal dus niet de definitie, en verzwak een stelling niet om het bewijs rond te krijgen.
@@ -47,10 +39,10 @@ beurten in deze volgorde af, zodat er niet alleen artikelen bij komen.
    en niet op gevoel. Leg elk lid naast de officiële tekst: voorwaarden, uitzonderingen, getallen, en/of, tot of tot en met.
    Klaar: fouten zijn hersteld, met een stelling die de fout had gevangen. Zet in de README van de regeling onder
    "Nagekeken" de datum, de getrokken artikelen en het aantal fouten, ook als dat nul is.
-3. **Breken.** Trek met `shuf` twintig regels uit een regeling. Verander in elk één ding: een getal, een teken, een
-   voorwaarde. Bouw dan de modules die ervan afhangen en zet de regel terug. Klaar: elke verandering die de betekenis raakt,
-   laat een bewijs mislukken, zo nodig door een nieuwe stelling. Bouw daarna alles opnieuw en commit nooit een kapotte regel; `git diff` toont aan het
-   eind alleen nieuwe stellingen.
+3. **Breken.** Draai `python3 -I tools/breek.py <map of bestand>`: het verandert telkens één ding in een kopie en zegt welke
+   verandering geen bewijs laat mislukken. Schrijf voor elke gemiste verandering die de betekenis raakt een stelling, en probeer
+   haar opnieuw met `--alleen <id>`. Klaar: wat overblijft, verandert de betekenis niet. Zet de aantallen in de README van de
+   regeling.
 4. **Uitwerken.** Een nieuwe regeling, ook een uit "Nieuwe wetten" in ACTUEEL.md, of een deel van een grote, volgens [CONTRIBUTING.md](CONTRIBUTING.md) en de eisen
    hierboven.
 
@@ -61,8 +53,7 @@ zien hoe) en zet downloads buiten de repo. Is een bron niet te vinden, zeg dat d
 
 ## Zuinig lezen
 
-Alles wat je leest, gaat bij elke volgende aanroep opnieuw mee. Lees dus geen heel Lean-bestand om één regel te hergebruiken en
-schrijf geen eigen script om wettekst te tonen:
+Alles wat je leest, gaat bij elke volgende aanroep opnieuw mee. Lees dus geen heel Lean-bestand om één regel te hergebruiken:
 
 - `python3 -I tools/lees.py kaart <bestand of map>`: welke definities en stellingen er zijn, zonder bewijzen.
 - `python3 -I tools/lees.py regel <naam of artikel>`: de volledige tekst van die regel. Lees haar altijd voordat je ermee rekent.
