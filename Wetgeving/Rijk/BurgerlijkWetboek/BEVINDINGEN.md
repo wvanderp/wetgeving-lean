@@ -155,3 +155,11 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **6:61 zegt niet of het verzuim van de schuldenaar herleeft** als de schuldeiser zelf niet meer in verzuim is (`Schuldeisersverzuim.laatVerzuimToe`).
 - **Een beding dat de rechter een boete niet mag matigen, heeft geen effect** (6:94 lid 3, `art6_94_lid3_uitsluiten`).
 - **De Awb kent bij verzuim geen beroep op overmacht, het BW wel** (Awb 4:97 en 6:81, `Awb.art4_97_overmacht`).
+
+### Schadevergoeding, geldschulden en verrekening
+
+- **De levensgezel ontbreekt bij de nagedachtenis van een overledene** (6:106 onder c), maar staat wel bij affectieschade (6:108 lid 4) (`art6_106_nagedachtenis`).
+- **De wet zegt niet in welke volgorde voordeel, eigen schuld, maximum en matiging van een schadevergoeding afgaan**, terwijl de uitkomst daarvan afhangt (6:100–6:110, `Schadebegroting.volgorde`).
+- **Tussen bedrijven geldt een lagere afgesproken rente, tegenover een overheid niet** (6:119a lid 9 "een andere", 6:119b lid 8 "een hogere", `art6_119b_lageRente`). Anders dan bij de gewone rente van 6:119 lid 3.
+- **6:130 zegt niet wat er bij een stille cessie geldt** voor een tegenvordering die opkomt tussen de overgang en de mededeling. Naar de letter kan de schuldenaar haar niet meer verrekenen, al kon hij niets weten (`art6_130_stilleCessie`).
+- **6:120 lid 2 begint een halfjaar met de voet van vóór dat halfjaar**, zodat een renteverlaging tot bijna zes maanden later pas doorwerkt (`art6_120_lid2_halfjaar`).

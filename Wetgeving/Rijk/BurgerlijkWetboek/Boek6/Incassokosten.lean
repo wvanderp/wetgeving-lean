@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Basis.Verwijzing
 import Basis.Tijd
 
@@ -8,7 +9,7 @@ Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
 
 De hoogte van de vergoeding staat in het Besluit vergoeding voor buitengerechtelijke incassokosten (lid 5) en is hier invoer. Bedragen in centen.
-Lid 1, 2 onder a en b, en 3 zijn niet uitgewerkt. Lid 8, over termijnbetalingen, staat bij het besluit.
+Lid 1, 2 onder a en b, en 3 staan in `Schadevergoeding.lean`. Lid 8, over termijnbetalingen, staat bij het besluit.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -60,5 +61,23 @@ def art6_96_hoogte (consument handelsovereenkomst : Bool) (volgensBesluit : Nat)
 theorem art6_96_grenzen (h : Bool) (v : Nat) (b : Option Nat) : art6_96_hoogte true h v b ≤ v ∧ 4000 ≤ art6_96_hoogte false true v b := by
   simp only [art6_96_hoogte, ite_true, Bool.false_eq_true, ite_false]
   exact ⟨Nat.min_le_right _ _, Nat.le_max_right _ _⟩
+
+/-! ## Handelsovereenkomst en meer vorderingen (art. 6:96 lid 4 en 7) -/
+
+/-- Art. 6:96 lid 4: de € 40 bij een handelsovereenkomst, zonder aanmaning, vanaf de dag na de uiterste dag van betaling. Een afwijking ten nadele van de schuldeiser telt niet, dus is zij hier geen invoer. -/
+@[artikel "6:96" 4]
+def art6_96_lid4_veertigEuro (handelsovereenkomst : Bool) (uiterstedag d : Dag) : Nat := if handelsovereenkomst && decide (uiterstedag < d) then 4000 else 0
+
+/-- **De € 40 en de handelsrente beginnen op dezelfde dag**: de dag na de uiterste dag van betaling (art. 6:119a lid 1). -/
+theorem art6_96_lid4_metRente (u d : Dag) : art6_96_lid4_veertigEuro true u d = 4000 ↔ art6_119a_renteVanaf (some u) none u none ≤ d := by
+  simp [art6_96_lid4_veertigEuro, art6_119a_renteVanaf, Nat.succ_le_iff]
+
+/-- Art. 6:96 lid 7: kan een schuldeiser één schuldenaar voor meer vorderingen aanmanen, dan gebeurt dat in één aanmaning en tellen de hoofdsommen samen. Uitkomst: de hoofdsommen waarover de vergoeding wordt berekend, elk een keer. -/
+@[artikel "6:96" 7]
+def art6_96_lid7_grondslagen (aanmaningVanConsument : Bool) (hoofdsommen : List Nat) : List Nat := if aanmaningVanConsument then [hoofdsommen.sum] else hoofdsommen
+
+/-- **Vier rekeningen, één keer kosten.** Zonder lid 7 zou de schuldeiser voor elk apart het minimum kunnen rekenen. -/
+theorem art6_96_lid7_eenKeer (l : List Nat) (tarief : Nat → Nat) : ((art6_96_lid7_grondslagen true l).map tarief) = [tarief l.sum] ∧
+    ((art6_96_lid7_grondslagen false [5000, 5000, 5000, 5000]).map fun _ => 4000).sum = 16000 := ⟨rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

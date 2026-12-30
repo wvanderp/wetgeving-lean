@@ -225,6 +225,36 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 - **5:29**: een overstroming geldt tot tien jaar als tijdelijk. Andere lezing: de rechter kan eerder vaststellen dat zij blijvend is.
 - Een termijn waarna iets mag (5:6, 5:8) loopt tot dezelfde datum later. Een termijn waarbinnen iets moet (5:10, 5:11, 5:31) volgt de Algemene termijnenwet.
 
+## Boek 6: verbintenissenrecht
+
+Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hier niet staat, staat in de tabel onder [Boeken 2, 4, 6, 7 en 10](#boeken-2-4-6-7-en-10-overige-regels-en-definities).
+
+| Titel | Artikelen | Bestand |
+|---|---|---|
+| 1 Schadevergoeding | 6:95–6:110 | `Schadevergoeding.lean`, `Incassokosten.lean` (6:96), `SchadeVanNaasten.lean` (6:107 en 6:108), `VerhaalWerkgever.lean` (6:107a) |
+| 1 Geldschulden | 6:111–6:126 | `Geldschulden.lean`, `WettelijkeRente.lean` (6:119, 6:119a, 6:120, 6:125) |
+| 1 Verrekening | 6:127–6:141 | `Verrekening.lean` (6:127 en 6:129), `VerrekeningGevolgen.lean` |
+
+### Om te hergebruiken in Boek 6, 7 en 8
+
+- `Schadepost.komtInAanmerking` en `Schadebegroting.vergoeding`: welke schade telt en wat er na voordeel, eigen schuld, een maximum en matiging overblijft. `EigenSchuld` en `art6_102_onderling` verdelen tussen personen.
+- `Geldschuldplaats.plaats`, `Geldbetaling.betaaldOp` en `Koersbron.omgerekend` voor waar, wanneer en in welk geld is betaald; `Handelsvertraging.rente` voor bedrijven en overheden.
+- `Verrekeningsverklaring.rest` en `RekeningCourant` voor verrekening.
+
+### Zonder regel in Boek 6
+
+- 6:113: vervallen.
+
+### Gekozen lezingen in Boek 6
+
+- **6:98 en 6:109**: of schade is toe te rekenen en of een gevolg kennelijk onaanvaardbaar is, is een oordeel en dus invoer.
+- **6:100, 6:101, 6:109 en 6:110**: eerst het voordeel eraf, dan de verdeling naar schuld, dan een wettelijk maximum en als laatste de matiging. De wet geeft geen volgorde, en zij maakt uit (`Schadebegroting.volgorde`).
+- **6:106 onder c**: "tot in de tweede graad" is tot en met de tweede graad, zoals bij 3:46.
+- **6:119a lid 4**: spreekt de schuldenaar zich niet uit en is de keuringstermijn te lang, dan telt de toegestane termijn. Andere lezing: het beding is nietig en er is geen keuringstermijn.
+- **6:119b lid 5**: "langer" en "gerechtvaardigd" moeten beide; ook dan is zestig dagen het maximum.
+- **6:130 lid 1**: bij een stille cessie telt de dag waarop de vordering overging, niet die van de mededeling (`art6_130_stilleCessie`). Andere lezing: 3:94 lid 3 beschermt de schuldenaar tot de mededeling, dus telt die dag.
+- **6:131 lid 1**: een verjaarde vordering is te verrekenen als de bevoegdheid er al voor de verjaring was.
+
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 
 Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `vereist` om vroegen, en daarnaast 25 definities. Boek 2 en Boek 6 hebben daarnaast de hieronder beschreven thematische uitwerkingen.
@@ -250,7 +280,7 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek6/ElektronischContracteren.lean` | 6:227a lid 2, 6:227b en 6:227c | 3:15d en 6:227a lid 1 |
 | `Boek6/ElektronischeVorm.lean` | 6:227a lid 1 | 1:15, 3:258, 6:267 |
 | `Boek6/WettelijkeRente.lean` | 6:119, 6:119a, 6:120 lid 1, 6:125 | Awb 4:98 |
-| `Boek6/Verrekening.lean` | 6:127, 6:129 | Awb 4:93 |
+| `Boek6/Verrekening.lean` | 6:127, 6:129 lid 1 en 2 | Awb 4:93 |
 | `Boek6/SchadeVanNaasten.lean` | 6:107, 6:108 | Wetboek van Strafvordering 51f |
 | `Boek6/Mededinging.lean` | 6:193k | Wetboek van Burgerlijke Rechtsvordering 161a |
 | `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g, 6:261 | – |

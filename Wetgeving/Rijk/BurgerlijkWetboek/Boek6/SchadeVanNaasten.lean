@@ -57,6 +57,25 @@ def Letselpost.vergoed (aansprakelijk : Bool) : Letselpost → Bool
   | .kostenDerde v z => aansprakelijk && !v && z
   | .affectieschade b e => aansprakelijk && b.isNaaste && e
 
+/-! ## De gekwetste gaat voor (art. 6:107 lid 3 en 4) -/
+
+/-- Art. 6:107 lid 3: of letsel "ernstig en blijvend" is. Een algemene maatregel van bestuur kan dat nader bepalen; zonder zo'n regel beslist het oordeel van de rechter. -/
+@[artikel "6:107" 3]
+def art6_107_lid3_ernstigEnBlijvend (volgensBesluit : Option Bool) (oordeel : Bool) : Bool := volgensBesluit.getD oordeel
+
+/-- Art. 6:107 lid 4: aanspraken van derden gaan niet ten koste van de gekwetste. Uitkomst, als er maar een beperkt bedrag is te halen: wat de gekwetste krijgt en wat voor de derden overblijft. Art. 6 lid 2 WAM, dat voor de verzekeraar
+van een motorrijtuig een eigen regel geeft, is niet uitgewerkt. -/
+@[artikel "6:107" 4]
+def art6_107_lid4_verdeling (beschikbaar gekwetste derden : Nat) : Nat × Nat := (min beschikbaar gekwetste, min (beschikbaar - gekwetste) derden)
+
+/-- **Is er te weinig geld, dan krijgen de ouders pas iets als het kind alles heeft.** Dat geldt ook als het besluit hun de affectieschade toekent. -/
+theorem art6_107_lid4_gekwetsteEerst (b g d : Nat) (h : (art6_107_lid4_verdeling b g d).2 ≠ 0) : (art6_107_lid4_verdeling b g d).1 = g := by
+  unfold art6_107_lid4_verdeling at *; simp only at *; omega
+
+/-- **Het besluit gaat voor het eigen oordeel over het letsel**, en zonder dat letsel is er voor een ouder geen affectieschade. -/
+theorem art6_107_lid3_besluit (o : Bool) : (Letselpost.affectieschade .ouder (art6_107_lid3_ernstigEnBlijvend (some false) o)).vergoed true = false ∧
+    (Letselpost.affectieschade .ouder (art6_107_lid3_ernstigEnBlijvend none o)).vergoed true = o := by cases o <;> decide
+
 /-! ## Overlijden (art. 6:108) -/
 
 /-- Wie levensonderhoud misloopt (art. 6:108 lid 1). -/
