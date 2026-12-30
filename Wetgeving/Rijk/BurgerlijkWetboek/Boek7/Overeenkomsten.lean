@@ -76,8 +76,12 @@ def art7_129_lid2_totStand (c : Contract) (opvraagbaar opgevraagd : Bool) : Bool
 Loon hoeft niet. -/
 @[artikel "7:400" 1]
 def art7_400_opdracht (c : Contract) : Bool := match c.prestatie with
-  | .werk .dienst inDienst _ => !inDienst
+  | .werk .dienst inDienst zekereTijd => !(inDienst && zekereTijd && c.tegenprestatie != .geen)
   | _ => false
+
+/-- **Werk in dienst zonder loon, of zonder zekere tijd, is opdracht en geen arbeidsovereenkomst.** Dat is de ruimte tussen 7:400 en 7:610. -/
+theorem art7_400_in_dienst_zonder_loon : art7_400_opdracht ⟨.werk .dienst true true, .geen⟩ = true ∧ art7_400_opdracht ⟨.werk .dienst true false, .geld⟩ = true ∧
+    art7_400_opdracht ⟨.werk .dienst true true, .geld⟩ = false := by decide
 
 /-- Art. 7:610 lid 1: de arbeidsovereenkomst: "in dienst van de andere partij … tegen loon gedurende zekere tijd arbeid … verrichten". Loon kan ook in natura (art. 7:617). -/
 @[artikel "7:610" 1]

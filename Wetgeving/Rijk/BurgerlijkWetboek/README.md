@@ -843,7 +843,7 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Opdra
 | 7:421 lid 1 en 2 | `art7_421_lid1_derde`, `art7_421_lid2_naam` |
 | 7:422 lid 1 | `art7_422_eindigt` (sluit aan op 3:72 en 3:74 via `Volmachteinde.beeindigt`), `art7_422_lid1a_vanaf` |
 | 7:422 lid 2 | `art7_422_lid2_beding` (sluit aan op 3:74 via `Onherroepelijkheid`) |
-| 7:422 lid 3 en 4 | `art7_422_lid3_plicht` (als 7:410 lid 2), `art7_422_lid4_plicht` (als 7:409 lid 2) |
+| 7:422 lid 3 en 4 | `art7_422_lid3_plicht` (als 7:410 lid 2, alleen na dood of ondercuratelestelling van de lastgever), `art7_422_lid4_plicht` (als 7:409 lid 2) |
 | 7:423 lid 1 | `art7_423_lid1_uitsluitingWerkt` |
 | 7:423 lid 2 | `art7_423_lid2_eindigtNiet`, `art7_423_lid2_beding`, `art7_423_lid2_opzegErfgenamen`, `art7_423_lid2_bevoegde` (sluit aan op 4:13 via `art4_13_vanToepassing`) |
 | 7:424 lid 1 en 2 | `art7_424_lid1_analoog`, `art7_424_lid2_geenVervoer` |
@@ -869,6 +869,13 @@ Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat i
 - **7:409 lid 2**: de tekst eist kennis alleen van de erfgenamen. Voor de mensen in de dienst van of met wie de persoon een beroep uitoefende, staat "overeenkomstige verplichting" zonder kennisvereiste; de regel neemt die groep dus zonder kennisvereiste op. Andere lezing: ook zij moeten het weten.
 - **7:411 lid 2**: de besparingen gaan alleen af van het volle loon, niet van het deel van lid 1. Andere lezing: van beide. De aftrek kan niet onder nul uitkomen (`Nat`).
 - **7:413 lid 3**: "op dezelfde voet" als titel 11 van Boek 3 is "alleen bij wet": art. 3:306 zegt "indien de wet niet anders bepaalt". In de tekst van 3:306 tot en met 3:326 staat geen uitdrukkelijk afwijkingsverbod, dus dit is een lezing. Andere lezing: wat partijen volgens titel 11 kunnen doen.
+- **7:400 lid 1** (in `Overeenkomsten.lean`): werk in dienst is geen opdracht als het tegen loon gedurende zekere tijd is (7:610 lid 1). Werk in dienst zonder loon, of zonder zekere tijd, is dus opdracht. De vlag `zekereTijd` lezen wij als "gedurende zekere tijd" zoals de tekst het zegt, zonder te beslissen of onbepaalde tijd daaronder valt; dat is niet nagegaan in rechtspraak of literatuur. Andere lezing: die vallen onder 7:610 en zijn geen opdracht.
+- **7:416 lid 4**: de regel geeft `true` ook als de lasthebber niet als wederpartij optreedt. Dan zegt lid 4 niets, en het loon van 7:405 blijft.
+- **7:417 lid 4**: de koper of huurder van de tekst is de lastgever die consument is. Andere lezing: een koper of huurder die geen lastgever is.
+
+### Nagekeken
+
+Nagekeken op 31 december 2026, door een andere agent tegengelezen tegen de officiële tekst, alle artikelen 7:400 tot en met 7:424 (alle leden). Drie fouten in de regels hersteld: 7:400 lid 1 (werk in dienst zonder loon was niet opdracht; stelling `art7_400_in_dienst_zonder_loon`), 7:405 lid 2 (de voorwaarde "indien loon is verschuldigd" ontbrak; stelling `art7_405_lid2_volgorde`), 7:422 lid 3 (de plicht gold ook na faillissement; stelling `art7_422_lid3_dood`). Drie in de toelichting: 7:409 lid 1 (de stelling bewijst het einde, niet de plicht; nu `art7_409_lid2_plicht_stel`), 7:419 en 7:420 lid 1 (verkeerde partij en grond). Boek 6 `ToetsingVoorwaarden.lean` (art. 6:245) is aangepast aan de nieuwe 7:400: alleen het bewijs, de regel niet. Gaten die blijven: 7:404 (slot: aansprakelijkheid van de opdrachtnemer blijft) en 7:422 lid 2 (verbod op afwijking, en het beding dat opzeggen uitsluit).
 - **7:416 lid 1 en 3:68**: art. 3:68 laat zelfwederpartij "tenzij anders is bepaald". Voor de lastgeving geldt 7:416 lid 1 zonder die uitzondering: `art7_416_lid1_als_3_68` bewijst dat het gelijk is aan 3:68 zonder anders bepaald. Andere lezing: 3:68 geldt, en partijen kunnen het anders regelen.
 - **7:417 lid 4**: de koper of huurder is de lastgever die consument is. Andere lezing: de lasthebber is de consument.
 - **7:422 lid 1**: een herroeping is niet een grond waardoor een lastgeving eindigt; opzegging loopt via 7:408. Bij dood en curatele van de lastgever eindigt de lastgeving pas als de lasthebber het weet (lid 1 onder a); bij faillissement en schuldsanering telt de dag van het feit.

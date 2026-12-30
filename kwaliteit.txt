@@ -43,7 +43,7 @@ BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 5059 408 0
+BurgerlijkWetboek 5120 410 0
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0

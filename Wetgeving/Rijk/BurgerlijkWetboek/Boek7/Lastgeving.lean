@@ -27,7 +27,7 @@ def art7_414_lid1_lastgeving (c : Contract) (rechtshandelingenVoorRekening : Boo
 /-- **Een opdracht om rechtshandelingen te verrichten is lastgeving; een koop of een arbeidsovereenkomst niet.** -/
 theorem art7_414_lid1_onderscheid : art7_414_lid1_lastgeving ⟨.werk .dienst false false, .geen⟩ true = true ∧
     art7_414_lid1_lastgeving ⟨.werk .dienst false false, .geen⟩ false = false ∧
-    art7_414_lid1_lastgeving ⟨.werk .dienst true false, .geld⟩ true = false ∧
+    art7_414_lid1_lastgeving ⟨.werk .dienst true true, .geld⟩ true = false ∧
     art7_414_lid1_lastgeving ⟨.werk .stoffelijkWerk false false, .geld⟩ true = false := by decide
 
 /-- Art. 7:415: is de lastgeving met twee of meer lasthebbers aangegaan, dan is ieder van hen bevoegd zelfstandig te handelen. `true` bij twee of meer lasthebbers; de tekst kent geen afwijking. -/
@@ -51,7 +51,7 @@ als wederpartij optreedt zijn schriftelijke toestemming vereist, op straffe van 
 def art7_416_lid3_toestemming (lastgeverConsument wederpartijOptreden schriftelijkeToestemming : Bool) : Geldigheid :=
   if lastgeverConsument && wederpartijOptreden && !schriftelijkeToestemming then .vernietigbaar else .geldig
 
-/-- Art. 7:416 lid 4: de lasthebber die in overeenstemming met de vorige leden als wederpartij optreedt, behoudt zijn recht op loon. -/
+/-- Art. 7:416 lid 4: de lasthebber die in overeenstemming met de vorige leden als wederpartij optreedt, behoudt zijn recht op loon. Treedt hij niet als wederpartij op, dan zegt lid 4 niets en blijft het loon van 7:405 staan; de regel geeft dan `true`. -/
 @[artikel "7:416" 4]
 def art7_416_lid4_loon (wederpartijOptreden inhoudNauwkeurig lastgeverConsument schriftelijkeToestemming : Bool) : Bool :=
   art7_416_lid1_2_wederpartij wederpartijOptreden inhoudNauwkeurig && art7_416_lid3_toestemming lastgeverConsument wederpartijOptreden schriftelijkeToestemming == .geldig
@@ -137,11 +137,11 @@ mede gehouden tot de schade van de lastgever. Bedragen in centen; `grensUitWet` 
 def art7_419_schade (inEigenNaam derdeTekortgeschoten : Bool) (schadeLastgever grensUitWet : Nat) : Nat :=
   if inEigenNaam && derdeTekortgeschoten then min schadeLastgever grensUitWet else 0
 
-/-- **De derde is alleen aansprakelijk jegens de lastgever als de lasthebber in eigen naam handelde, en nooit meer dan de wettelijke grens.** -/
+/-- **De derde is jegens de lasthebber mede gehouden tot de schade van de lastgever, alleen als de lasthebber in eigen naam handelde, en nooit meer dan de wettelijke grens.** -/
 theorem art7_419_grens : art7_419_schade true true 50000 30000 = 30000 ∧ art7_419_schade true true 20000 30000 = 20000 ∧
     art7_419_schade false true 50000 30000 = 0 := by decide
 
-/-- Art. 7:420 lid 1: gaat de lasthebber tekort jegens de derde, of valt hij in faillissement of schuldsanering, dan kan de lastgever de rechten van de
+/-- Art. 7:420 lid 1: komt de lasthebber zijn verplichtingen jegens de lastgever niet na, of valt hij in faillissement of schuldsanering, dan kan de lastgever de rechten van de
 lasthebber jegens de derde overnemen door een schriftelijke verklaring aan hen beiden, voor zover die rechten in de onderlinge verhouding niet aan de
 lasthebber toekomen. Dat laatste is per recht invoer (`onderlingBijLasthebber`). -/
 @[artikel "7:420" 1]
@@ -207,9 +207,14 @@ def art7_422_lid2_beding (belangLasthebberOfDerde : Bool) : Option Onherroepelij
   some { belangGevolmachtigdeOfDerde := belangLasthebberOfDerde, overleeftDoodEnCuratele := true }
 
 /-- Art. 7:422 lid 3: eindigt de lastgeving door de dood of ondercuratelestelling van de lastgever, dan is de lasthebber niettemin verplicht al
-datgene te doen wat de omstandigheden in het belang van de wederpartij eisen. Dezelfde plicht als art. 7:410 lid 2. -/
+datgene te doen wat de omstandigheden in het belang van de wederpartij eisen. Dezelfde plicht als art. 7:410 lid 2. Bij faillissement of schuldsanering
+van de lastgever geldt deze plicht niet (`doodOfCuratele` false). -/
 @[artikel "7:422" 3]
-def art7_422_lid3_plicht (eindigtVanaf : Option Dag) : Bool := art7_410_lid2_plicht eindigtVanaf
+def art7_422_lid3_plicht (doodOfCuratele : Bool) (eindigtVanaf : Option Dag) : Bool := doodOfCuratele && art7_410_lid2_plicht eindigtVanaf
+
+/-- **Na faillissement van de lastgever blijft de lasthebber niet gebonden; na zijn dood of ondercuratelestelling wel.** -/
+theorem art7_422_lid3_dood : art7_422_lid3_plicht false (art7_422_lid1a_vanaf false none 100) = false ∧
+    art7_422_lid3_plicht true (art7_422_lid1a_vanaf true (some 120) 100) = true ∧ art7_422_lid3_plicht true (art7_422_lid1a_vanaf true none 100) = false := by decide
 
 /-- Art. 7:422 lid 4: eindigt de lastgeving door de dood van de lasthebber, dan zijn zijn erfgenamen die kennis ddragen verplicht al datgene te doen wat
 de omstandigheden in het belang van de wederpartij eisen, net als wie in zijn dienst of met wie hij een beroep uitoefende. Dezelfde plicht als art. 7:409 lid 2. -/

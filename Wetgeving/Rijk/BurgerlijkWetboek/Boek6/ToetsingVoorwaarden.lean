@@ -256,7 +256,7 @@ theorem art6_245_zzp (c : Contract) (w : Bool) (h : art7_400_opdracht c = true) 
   have ha : art7_610_arbeidsovereenkomst c = false := by
     obtain ⟨p, t⟩ := c
     cases p with
-    | werk s d z => cases s <;> cases d <;> simp_all [art7_400_opdracht, art7_610_arbeidsovereenkomst]
+    | werk s d z => cases s <;> cases d <;> cases z <;> cases t <;> simp_all [art7_400_opdracht, art7_610_arbeidsovereenkomst]
     | _ => rfl
   cases w <;> simp [Voorwaardenbereik.geldt, ha]
 

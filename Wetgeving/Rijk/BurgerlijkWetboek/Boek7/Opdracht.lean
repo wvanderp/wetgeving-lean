@@ -102,13 +102,14 @@ def art7_405_lid1_loonVerschuldigd (opdrachtnemer : Partij) : Bool := opdrachtne
 /-- **Een beroepsmatige opdrachtnemer krijgt loon, een vrijwilliger niet (uit lid 1 alleen).** -/
 theorem art7_405_lid1_beroep : art7_405_lid1_loonVerschuldigd ⟨true, true⟩ = true ∧ art7_405_lid1_loonVerschuldigd ⟨true, false⟩ = false := by decide
 
-/-- Art. 7:405 lid 2: is loon verschuldigd en is de hoogte niet door partijen bepaald, dan is het de gebruikelijke berekening, en bij gebreke daarvan een redelijk loon. `bedongen` en `gebruikelijk` zijn in centen (`none`: niet van toepassing); `redelijk` is invoer. -/
+/-- Art. 7:405 lid 2: "indien loon is verschuldigd" en de hoogte niet door partijen is bepaald, dan is het de gebruikelijke berekening, en bij gebreke daarvan een redelijk loon. Is er geen loon verschuldigd (`loonVerschuldigd` false), dan is het loon nul. `bedongen` en `gebruikelijk` zijn in centen (`none`: niet van toepassing); `redelijk` is invoer. -/
 @[artikel "7:405" 2]
-def art7_405_lid2_loon (bedongen gebruikelijk : Option Nat) (redelijk : Nat) : Nat := bedongen.getD (gebruikelijk.getD redelijk)
+def art7_405_lid2_loon (loonVerschuldigd : Bool) (bedongen gebruikelijk : Option Nat) (redelijk : Nat) : Nat :=
+  if loonVerschuldigd then bedongen.getD (gebruikelijk.getD redelijk) else 0
 
-/-- **Eerst het bedongen loon, dan het gebruikelijke, en pas dan het redelijke.** -/
-theorem art7_405_lid2_volgorde : art7_405_lid2_loon (some 5000) (some 4000) 3000 = 5000 ∧ art7_405_lid2_loon none (some 4000) 3000 = 4000 ∧
-    art7_405_lid2_loon none none 3000 = 3000 := by decide
+/-- **Eerst het bedongen loon, dan het gebruikelijke, en pas dan het redelijke. Zonder verschuldigd loon is er niets.** -/
+theorem art7_405_lid2_volgorde : art7_405_lid2_loon true (some 5000) (some 4000) 3000 = 5000 ∧ art7_405_lid2_loon true none (some 4000) 3000 = 4000 ∧
+    art7_405_lid2_loon true none none 3000 = 3000 ∧ art7_405_lid2_loon false (some 5000) (some 4000) 3000 = 0 := by decide
 
 /-- Art. 7:406 lid 1: de opdrachtgever vergoedt de onkosten verbonden aan de uitvoering, voor zover die niet in het loon zijn begrepen. Bedragen in centen. -/
 @[artikel "7:406" 1]
@@ -198,9 +199,13 @@ def art7_409_lid1_eindigtDoorDood (metOogOpDiePersoon doodVanDiePersoon : Bool) 
 @[artikel "7:409" 2]
 def art7_409_lid2_plicht (eindigtDoorDood erfgenamenKennen inDienstOfBeroep : Bool) : Bool := eindigtDoorDood && (erfgenamenKennen || inDienstOfBeroep)
 
-/-- **Na de dood van de persoon met het oog op wie de opdracht is verleend, rust een plicht op de erfgenamen die het weten, of op de mensen in zijn dienst.** Eindigt de opdracht niet door zijn dood, dan geldt de plicht niet. -/
+/-- **Een opdracht met het oog op een bepaalde persoon eindigt alleen door diens dood.** -/
 theorem art7_409_lid1_eindigt : art7_409_lid1_eindigtDoorDood true false = false ∧ art7_409_lid1_eindigtDoorDood true true = true ∧
     art7_409_lid1_eindigtDoorDood false true = false := by decide
+
+/-- **Na de dood rust een plicht op de erfgenamen die het weten, of op de mensen in zijn dienst; zonder einde geldt hij niet.** -/
+theorem art7_409_lid2_plicht_stel : art7_409_lid2_plicht true true false = true ∧ art7_409_lid2_plicht true false true = true ∧
+    art7_409_lid2_plicht true false false = false ∧ art7_409_lid2_plicht false true true = false := by decide
 
 /-- **Na de dood van de persoon met het oog op wie de opdracht is verleend, rust een plicht op de erfgenamen die het weten, of op de mensen in zijn dienst.** -/
 theorem art7_409_lid2_voorbeelden : art7_409_lid2_plicht true false false = false ∧ art7_409_lid2_plicht true false true = true ∧
