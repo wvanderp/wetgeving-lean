@@ -37,6 +37,7 @@ Leeskeuzes, op één plek:
 - Art. 7:765a lid 1: "niet gedekt" beantwoordt de vraag "of" en voldoet. Zegt de informatie dat er dekking is, dan moeten omvang, dekkingsgraad, looptijd en som erin staan.
 - Art. 7:766 lid 1: een elektronische vorm volstaat volgens art. 6:227a lid 2, omdat 7:766 geen publieke tussenkomst vereist.
 - Art. 7:766 lid 2: de drie dagen volgen de Algemene termijnenwet, zoals bij de koop van een woning (art. 7:2 lid 2). Zolang de akte niet ter hand is gesteld, loopt er geen termijn en mag de opdrachtgever altijd ontbinden. De datum van terhandstelling is invoer (het gedateerde ontvangstbewijs).
+- Art. 7:766 lid 2, derde zin: "na de ontbinding" is op dagniveau een latere dag. Een overeenkomst op de dag van de ontbinding zelf telt hier niet mee, zodat het recht daar weer ontstaat (`d < totStand` in `art7_766_lid2_ontstaat`). De andere lezing, dat die dag meetelt, past beter bij het doel van de regel: anders kan op dezelfde dag een tweede bedenktijd ontstaan. De tekst beslist het op dagniveau niet. `art7_766_lid2_zelfdeDag` legt de hier gekozen lezing vast; wie de andere kiest, moet die stelling omdraaien.
 - Art. 7:767: de opdrachtgever kan worden verplicht tot betalingen die "althans bij benadering" overeenstemmen met de voortgang van de bouw "of" met de waarde van wat hem is overgedragen. Lezing: het grotere van de twee (`verplichtTot` is het maximum): een betaling die bij de voortgang past, is niet te veel omdat de grond minder waard is. Andere lezing: de betaling moet bij beide passen, dan is de grens het kleinere. "Althans bij benadering" is hier exact gemodelleerd: de grens is een bedrag, geen marge.
 - Art. 7:768 lid 2, 3 en 5: de termijnen van twee en drie maanden rekenen volgens de Algemene termijnenwet (`einddag`, art. 1–4 Atw). Valt de laatste dag op een zaterdag, zondag of feestdag, dan geldt de eerstvolgende dag die meetelt; art. 4 Atw sluit termijnen van drie maanden niet uit. Andere lezing: de nominale dag, zonder die wet. Dan is een brief op zondag 3 mei 2026, bij oplevering op 2 maart, te laat; hier is hij tijdig.
 - Art. 7:769: de standaardregeling van art. 6:214 is invoer, zoals bij art. 7:755; of een overeenkomst met een consument daaronder valt, is hier niet beslist. Het tweede deel, art. 6:262 voor zover art. 7:768 dat nodig heeft, is een eigen regel (`art7_769_opschorting`). Een beding dat art. 6:262 buiten art. 7:768 om raakt, valt daar niet onder.
@@ -340,10 +341,16 @@ def art7_758_lid1_opgeleverd (kennisgeving keurtBinnenTermijn : Bool) (reactie :
 /-- **Volgens de letterlijke lezing van lid 1 is zwijgen geen aanvaarding, en een weigering zonder aanwijzing ook niet; wie weigert met aanwijzing, of aanvaardt zonder te keuren, heeft het werk opgeleverd.** -/
 theorem art7_758_lid1 : art7_758_lid1_stilzwijgend true false .geen = false ∧ art7_758_lid1_stilzwijgend true false .weigertZonderAanwijzing = false ∧ art7_758_lid1_stilzwijgend true false .weigertMetAanwijzing = true ∧ art7_758_lid1_stilzwijgend true true .aanvaard = false ∧ art7_758_lid1_opgeleverd true true .geen = true ∧ art7_758_lid1_opgeleverd false false .aanvaard = false := by decide
 
+/-- **Zonder keuring binnen de termijn is zwijgen geen oplevering; wie met aanwijzing weigert of aanvaardt, heeft het werk opgeleverd, en wie zonder aanwijzing weigert niet.** -/
+theorem art7_758_lid1_oplevering : art7_758_lid1_opgeleverd true false .geen = false ∧ art7_758_lid1_opgeleverd true false .weigertZonderAanwijzing = false ∧ art7_758_lid1_opgeleverd true false .weigertMetAanwijzing = true ∧ art7_758_lid1_opgeleverd true false .aanvaard = true := by decide
+
 /-- Art. 7:758 lid 2: na de oplevering is het werk voor risico van de opdrachtgever. Hij blijft de prijs verschuldigd, ook als het werk teniet gaat of achteruitgaat door een oorzaak die niet aan de aannemer kan worden toegerekend. Bij een toerekenbare oorzaak zegt lid 2 niets; die aansprakelijkheid (art. 6:74 e.v.) is hier niet uitgewerkt. -/
 @[artikel "7:758" 2]
 def art7_758_lid2_prijsBlijft (opgeleverd : Bool) (oorzaak : Oorzaak) : Bool :=
   opgeleverd && !oorzaak.toerekenbaar
+
+/-- **Na de oplevering blijft de opdrachtgever de prijs verschuldigd bij een oorzaak die niet aan de aannemer kan worden toegerekend. Vóór de oplevering geeft lid 2 die grond niet, en ook niet bij een toerekenbare oorzaak.** -/
+theorem art7_758_lid2_risico : art7_758_lid2_prijsBlijft true {} = true ∧ art7_758_lid2_prijsBlijft true { schuld := true } = false ∧ art7_758_lid2_prijsBlijft false {} = false := by decide
 
 /-- Een gebrek dat er bij de oplevering was (art. 7:758 lid 3 en 4). -/
 @[artikel "7:758" 3, artikel "7:758" 4]
@@ -484,6 +491,9 @@ def Gebrekvordering.laatsteDag (g : Gebrekvordering) : Option Dag :=
 def art7_761_lid4_verweer (aansprakelijk prijsVorderd : Bool) : Bool :=
   aansprakelijk && prijsVorderd
 
+/-- **Het verweer bestaat alleen zolang de aannemer aansprakelijk is én de prijs nog wordt gevorderd: is een van beide niet waar, dan is er niets om tegen de prijs in te brengen.** -/
+theorem art7_761_lid4_verweerVoorwaarden : art7_761_lid4_verweer true true = true ∧ art7_761_lid4_verweer false true = false ∧ art7_761_lid4_verweer true false = false ∧ art7_761_lid4_verweer false false = false := by decide
+
 /-- **Twee jaar na het protest, en nooit later dan tien jaar na een gewone oplevering of twintig jaar na een bouwwerk, tenzij de aannemer onderzoek of herstel aankondigt (lid 3); een herstelermijn schuift de start op.** De laatste dag is twee jaar na het protest, of na het einde van de herstelermijn. -/
 theorem art7_761_termijnen : let op := Datum.nr ⟨2026, 3, 1⟩
     ({ opgeleverd := op, protest := some (Datum.nr ⟨2026, 4, 1⟩) } : Gebrekvordering).laatsteDag = some (Datum.nr ⟨2028, 4, 1⟩) ∧
@@ -593,6 +603,9 @@ theorem art7_765a_informatie : let i : Dekkingsinformatie := { voorBinding := tr
 @[artikel "7:766" 3]
 def art7_766_lid3_uitzondering (grondOpdrachtgever metKoopVanGrond : Bool) : Bool := grondOpdrachtgever && !metKoopVanGrond
 
+/-- **De uitzondering van lid 3 geldt op eigen grond, tenzij de koop van die grond samenhangt met de overeenkomst; op andermans grond geldt zij nooit.** -/
+theorem art7_766_lid3_uitzonderingEigenGrond : art7_766_lid3_uitzondering true false = true ∧ art7_766_lid3_uitzondering true true = false ∧ art7_766_lid3_uitzondering false false = false ∧ art7_766_lid3_uitzondering false true = false := by decide
+
 /-- Art. 7:766 lid 1 tot en met 3: gelden de leden 1 en 2 voor deze overeenkomst? Ja, als zij onder art. 7:765 valt en lid 3 haar niet uitzondert. -/
 @[artikel "7:766" 1, artikel "7:766" 2, artikel "7:766" 3]
 def art7_766_geldt (afdeling uitgezonderd : Bool) : Bool := afdeling && !uitgezonderd
@@ -606,6 +619,9 @@ def art7_766_lid1_vorm (geldt schriftelijk : Bool) (elektronisch : Option Elektr
 @[artikel "7:766" 2]
 def art7_766_lid2_terhandstelling (geldt terHandGesteld : Bool) : Bool := !geldt || terHandGesteld
 
+/-- **Geldt de regel van lid 2 niet, dan is er geen eis van terhandstelling. Geldt zij wel, dan moet de akte ter hand zijn gesteld.** -/
+theorem art7_766_lid2_terhandstellingVoorwaarden : art7_766_lid2_terhandstelling false false = true ∧ art7_766_lid2_terhandstelling false true = true ∧ art7_766_lid2_terhandstelling true false = false ∧ art7_766_lid2_terhandstelling true true = true := by decide
+
 /-- Art. 7:766 lid 2, tweede zin: de drie dagen na de terhandstelling, rekenend volgens de Algemene termijnenwet. `none`: nog niet ter hand gesteld, dan loopt er geen termijn. Dezelfde termijn als bij de koop van een woning (art. 7:2 lid 2). -/
 @[artikel "7:766" 2]
 def art7_766_lid2_laatsteDag (terHandGesteld : Option Dag) : Option Dag :=
@@ -616,10 +632,16 @@ def art7_766_lid2_laatsteDag (terHandGesteld : Option Dag) : Option Dag :=
 def art7_766_lid2_ontstaat (eerderOntbonden : Option Dag) (totStand : Dag) (zelfdePartijenEnWoning : Bool) : Bool :=
   !(zelfdePartijenEnWoning && eerderOntbonden.any fun d => decide (d < totStand) && decide (totStand ≤ maandenLater d 6))
 
+/-- **Na een ontbinding ontstaat het recht niet opnieuw voor een overeenkomst die binnen zes maanden daarna tot stand komt. Op de dag van de ontbinding zelf telt die dag niet mee als "na" (leeskeuze, zie de moduledoc): een overeenkomst die dan tot stand komt, geeft het recht wel.** Ontbonden op 2 maart 2026: een overeenkomst op 2 maart geeft het recht, een op 3 maart niet. -/
+theorem art7_766_lid2_zelfdeDag : art7_766_lid2_ontstaat (some (Datum.nr ⟨2026, 3, 2⟩)) (Datum.nr ⟨2026, 3, 2⟩) true = true ∧ art7_766_lid2_ontstaat (some (Datum.nr ⟨2026, 3, 2⟩)) (Datum.nr ⟨2026, 3, 3⟩) true = false := by decide +kernel
+
 /-- Art. 7:766 lid 2: mag de opdrachtgever op dag `d` ontbinden? Het recht moet ontstaan, de overeenkomst moet tot stand zijn gekomen, en `d` ligt niet na de laatste dag van de termijn. Leeskeuze, als bij art. 7:2 lid 2: zolang er niets ter hand is gesteld, is er geen laatste dag en mag hij altijd ontbinden. -/
 @[artikel "7:766" 2]
 def art7_766_lid2_magOntbinden (geldt : Bool) (totStand : Dag) (eerderOntbonden terHandGesteld : Option Dag) (zelfdePartijenEnWoning : Bool) (d : Dag) : Bool :=
   geldt && art7_766_lid2_ontstaat eerderOntbonden totStand zelfdePartijenEnWoning && decide (totStand ≤ d) && ((art7_766_lid2_laatsteDag terHandGesteld).all fun l => decide (d ≤ l))
+
+/-- **Op de dag van de terhandstelling mag de opdrachtgever ontbinden, en zolang er niets ter hand is gesteld, loopt geen termijn en mag hij altijd ontbinden.** Ontbinden op 2 maart 2026 is toegestaan als de akte op 2 maart ter hand is gesteld; zonder terhandstelling mag hij ook op 1 juni 2026 nog ontbinden. -/
+theorem art7_766_lid2_magOntbindenGrenzen : art7_766_lid2_magOntbinden true (Datum.nr ⟨2026, 3, 2⟩) none (some (Datum.nr ⟨2026, 3, 2⟩)) true (Datum.nr ⟨2026, 3, 2⟩) = true ∧ art7_766_lid2_magOntbinden true (Datum.nr ⟨2026, 3, 2⟩) none none false (Datum.nr ⟨2026, 6, 1⟩) = true := by decide +kernel
 
 /-- **Een woning op grond die de opdrachtgever al heeft, vraagt niets van dit alles. Op andermans grond vraagt zij een schriftelijke overeenkomst, een akte ter hand en drie dagen om te ontbinden.** Een akte die nog niet ter hand is gesteld, start de termijn niet. -/
 theorem art7_766_vorm_bedenktijd : art7_766_lid1_vorm (art7_766_geldt true false) false none = false ∧ art7_766_lid1_vorm (art7_766_geldt true false) true none = true ∧ art7_766_lid1_vorm (art7_766_geldt true (art7_766_lid3_uitzondering true false)) false none = true ∧ art7_766_lid1_vorm (art7_766_geldt true false) false (some (⟨true, true, true, true⟩ : ElektronischeVorm)) = true ∧ art7_766_lid1_vorm (art7_766_geldt true false) false (some (⟨true, true, true, false⟩ : ElektronischeVorm)) = false ∧ art7_766_lid2_terhandstelling (art7_766_geldt true false) false = false ∧ art7_766_lid2_laatsteDag none = none ∧ art7_766_lid2_laatsteDag (some (Datum.nr ⟨2026, 3, 2⟩)) = some (Datum.nr ⟨2026, 3, 5⟩) ∧ art7_766_lid2_laatsteDag (some (Datum.nr ⟨2026, 4, 2⟩)) = some (Datum.nr ⟨2026, 4, 8⟩) := by decide +kernel
