@@ -172,7 +172,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:175, 6:177, 6:193c–6:193g, 6:228–6:230 | 3:310, 3:305d, 3:199 |
 | 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
-| 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287 |
+| 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287, 5:94 |
 
 ## Boek 2: rechtspersonen
 
