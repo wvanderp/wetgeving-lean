@@ -124,6 +124,24 @@ en van de schade. -/
 @[artikel "6:98"]
 def art6_98_toegerekend (gevolg toeTeRekenen : Bool) : Bool := gevolg && toeTeRekenen
 
+/-- Een post met zijn bedrag en het verband met de gebeurtenis (art. 6:98). -/
+@[artikel "6:95" 1, artikel "6:98"]
+structure Schaderegel where
+  post : Schadepost
+  bedrag : Nat
+  gevolg : Bool := true
+  toeTeRekenen : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 6:95 lid 1 en 6:98: de schade die moet worden vergoed: elke post die de wet laat meetellen en die als gevolg is toe te rekenen. -/
+@[artikel "6:95" 1, artikel "6:98"]
+def teVergoedenSchade (proceskostenregels : Bool) (regels : List Schaderegel) : Nat :=
+  ((regels.filter fun r => r.post.komtInAanmerking proceskostenregels && art6_98_toegerekend r.gevolg r.toeTeRekenen).map (·.bedrag)).sum
+
+/-- **Beide drempels tellen**: een post moet in de wet staan én in voldoende verband staan. Reparatie € 800, een gemiste vlucht die te ver weg ligt € 300 en ergernis € 200: samen € 800. -/
+theorem art6_98_teVerWeg : teVergoedenSchade false [⟨.geledenVerlies, 80000, true, true⟩, ⟨.geledenVerlies, 30000, true, false⟩, ⟨.overigNadeel, 20000, true, true⟩] = 80000 ∧
+    teVergoedenSchade false [⟨.geledenVerlies, 80000, false, true⟩] = 0 := by decide
+
 /-- Iemand die aansprakelijk is voor een gebeurtenis die de schade kan hebben veroorzaakt (art. 6:99). -/
 @[artikel "6:99"]
 structure MogelijkeVeroorzaker where

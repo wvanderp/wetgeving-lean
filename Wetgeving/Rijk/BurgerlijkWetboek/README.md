@@ -234,12 +234,15 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 | 1 Schadevergoeding | 6:95–6:110 | `Schadevergoeding.lean`, `Incassokosten.lean` (6:96), `SchadeVanNaasten.lean` (6:107 en 6:108), `VerhaalWerkgever.lean` (6:107a) |
 | 1 Geldschulden | 6:111–6:126 | `Geldschulden.lean`, `WettelijkeRente.lean` (6:119, 6:119a, 6:120, 6:125) |
 | 1 Verrekening | 6:127–6:141 | `Verrekening.lean` (6:127 en 6:129), `VerrekeningGevolgen.lean` |
+| 2 Overgang van vorderingen, subrogatie | 6:142–6:154 | `OvergangVorderingen.lean` |
+| 2 Schuld- en contractsoverneming, afstand, vermenging | 6:155–6:161 | `OvergangSchulden.lean` |
 
 ### Om te hergebruiken in Boek 6, 7 en 8
 
 - `Schadepost.komtInAanmerking` en `Schadebegroting.vergoeding`: welke schade telt en wat er na voordeel, eigen schuld, een maximum en matiging overblijft. `EigenSchuld` en `art6_102_onderling` verdelen tussen personen.
 - `Geldschuldplaats.plaats`, `Geldbetaling.betaaldOp` en `Koersbron.omgerekend` voor waar, wanneer en in welk geld is betaald; `Handelsvertraging.rente` voor bedrijven en overheden.
 - `Verrekeningsverklaring.rest` en `RekeningCourant` voor verrekening.
+- `Nevenrecht.gaatMee`, `Verweermiddel.tegenwerpbaar` en `Subrogatiegrond.overgegaan` bij een andere schuldeiser; `Schuldoverneming.werktVanaf` en `Contractsoverneming.overgegaanOp` bij een andere schuldenaar.
 
 ### Zonder regel in Boek 6
 
@@ -254,6 +257,10 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:119b lid 5**: "langer" en "gerechtvaardigd" moeten beide; ook dan is zestig dagen het maximum.
 - **6:130 lid 1**: bij een stille cessie telt de dag waarop de vordering overging, niet die van de mededeling (`art6_130_stilleCessie`). Andere lezing: 3:94 lid 3 beschermt de schuldenaar tot de mededeling, dus telt die dag.
 - **6:131 lid 1**: een verjaarde vordering is te verrekenen als de bevoegdheid er al voor de verjaring was.
+- **6:146 lid 2**: onbekwaamheid werkt tegen de verkrijger als hij haar kende, het papier haar toonde of zij in het register stond.
+- **6:153**: rente over een tijdvak loopt dag voor dag; de dag van de overgang telt nog voor de oude schuldeiser.
+- **6:155**: een toestemming van vóór de kennisgeving is een toestemming bij voorbaat (6:156) en vraagt dan een schriftelijke kennisgeving.
+- **6:157 lid 4**: "bedongen rechten" is gelezen als "bedongen renten".
 
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 

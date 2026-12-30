@@ -103,6 +103,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Ontbinding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnverschuldigdeBetaling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Overeenkomst
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OvergangSchulden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OvergangVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.SchadeVanNaasten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schadevergoeding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim

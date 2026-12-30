@@ -51,8 +51,6 @@ def Loonschade.verhaal (l : Loonschade) (wie : Schadeveroorzaker) (z : Ziektegev
   | .werknemer false => 0
   | _ => l.voorWerkgever + if z.taak.isEmpty then 0 else redelijkeKosten - verweerReintegratie
 
-vereist BurgerlijkWetboek art "7:629" lid 1 voor Loonschade omdat "art. 6:107a lid 1 en 2: de plicht om loon door te betalen bij ziekte"
-
 /-- **Een collega die een ongeluk veroorzaakt, hoeft de baas het loon van de zieke niet te betalen**, tenzij hij het opzettelijk of bewust roekeloos deed. Een buitenstaander betaalt altijd. -/
 theorem art6_107a_lid4_collega (l : Loonschade) (z : Ziektegeval) (k v : Nat) : l.verhaal (.werknemer false) z k v = 0 ∧ l.verhaal (.werknemer true) z k v = l.verhaal .buitenstaander z k v := ⟨rfl, rfl⟩
 

@@ -163,3 +163,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Tussen bedrijven geldt een lagere afgesproken rente, tegenover een overheid niet** (6:119a lid 9 "een andere", 6:119b lid 8 "een hogere", `art6_119b_lageRente`). Anders dan bij de gewone rente van 6:119 lid 3.
 - **6:130 zegt niet wat er bij een stille cessie geldt** voor een tegenvordering die opkomt tussen de overgang en de mededeling. Naar de letter kan de schuldenaar haar niet meer verrekenen, al kon hij niets weten (`art6_130_stilleCessie`).
 - **6:120 lid 2 begint een halfjaar met de voet van vóór dat halfjaar**, zodat een renteverlaging tot bijna zes maanden later pas doorwerkt (`art6_120_lid2_halfjaar`).
+
+### Overgang van vorderingen en schulden
+
+- **6:157 lid 4 spreekt van "bedongen rechten en boeten"**; bedoeld is waarschijnlijk "renten", zoals in 6:142 lid 2. Alleen van rente kan men zeggen dat zij "opeisbaar" wordt.
+- **Wie een contract overneemt, krijgt ook de achterstand; wie een schuld overneemt de verschenen rente niet** (6:159 lid 2 en 6:157 lid 4, `art6_159_achterstand`).
+- **Lopende rente gaat bij een cessie helemaal mee, bij subrogatie alleen voor de tijd erna** (6:142 lid 2 en 6:153, `art6_153_verschilMetKoop`).
+- **Contractsoverneming vraagt een akte, schuldoverneming niet** (6:155 en 6:159, `art6_159_akte`).
