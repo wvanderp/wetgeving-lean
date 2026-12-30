@@ -1,14 +1,31 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AanbodEnAanvaarding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnverschuldigdeBetaling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 
 /-!
-# Burgerlijk Wetboek Boek 7, titel 12: aanneming van werk, voor zover de koop ernaar verwijst (art. 7:750, 7:767 en 7:768)
+# Burgerlijk Wetboek Boek 7, titel 12: aanneming van werk (art. 7:750–7:764 en 7:757a, en 7:767 en 7:768 uit afdeling 2)
 
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-Alleen wat art. 7:5 lid 4 en 7:8 nodig hebben. De rest van titel 12 is nog niet uitgewerkt. Bedragen in centen; een percentage is naar beneden afgerond.
+Afdeling 1 (art. 7:750–7:764 en 7:757a) staat hier. Van afdeling 2 (art. 7:765–7:769 en 7:765a) staan hier alleen 7:767 en 7:768; de rest volgt.
+
+Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redelijk", "tijdig", "waarschijnlijk", "redelijk belang", "had moeten ontdekken") zijn invoer. Een lid zonder regel heeft een docstring met de reden.
+
+Leeskeuzes, op één plek:
+- Art. 7:752 lid 2: de grens van tien procent geldt ook voor de geschatte tijd (lid 3). De waarschuwing is invoer.
+- Art. 7:757: het `evenredig` bedrag is invoer. Nul betekent: geen aanspraak op grond van dit artikel.
+- Art. 7:758 lid 1: de tekst noemt als reactie alleen aanvaarden of weigeren met aanwijzing; zwijgen telt hier niet mee. Of zwijgen daaronder valt, is uit de tekst niet af te leiden en niet in de literatuur nagegaan.
+- Art. 7:758 lid 1, tweede zin: een keuring binnen de termijn telt als aanvaarding.
+- Art. 7:758 lid 4: de tekst zegt niet welk gevolg een niet-toegestane afwijking heeft. Hier vernietigbaar, zoals bij `halfdwingend`.
+- Art. 7:762: "hem bekende" is de kennis van de aannemer zelf. Of de kennis van wie hij de leiding gaf telt, zegt de tekst niet.
+- Art. 7:764 lid 2: bij een prijs naar werkelijke kosten trekt de besparing niet af; bij een vaste prijs wel.
+- Art. 7:760: "voor zover" geeft geen maatstaf; de uitkomst is `voorZover`, niet gekwantificeerd.
+
+Niet uitgewerkt: de verlenging van de verjaring in art. 7:761 lid 3 (de verlengingsgronden van art. 3:321 passen niet), en de gedeeltelijke opzegging van art. 7:764 lid 1 (geen bedrag).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -35,6 +52,419 @@ theorem art7_750_metselaar (z v : Bool) (c : Contract) : art7_750_aanneming ⟨.
   cases p with
   | werk s d z => cases s <;> simp_all [art7_750_aanneming, art7_400_opdracht, art7_1_koop]
   | _ => simp_all [art7_750_aanneming]
+
+/-! ## Afdeling 1: algemene regels (art. 7:751–7:764 en 7:757a) -/
+
+/-! ### De uitbesteding (art. 7:751) -/
+
+/-- Art. 7:751: de aannemer is bevoegd het werk door anderen te laten uitvoeren, "onverminderd zijn aansprakelijkheid voor de deugdelijke nakoming". `uitbesteed`: een ander voert uit. `fout`: bij uitbesteding de fout van die ander, anders de eigen fout van de aannemer. Een fout van de ander telt als die van een hulppersoon (art. 6:76). -/
+@[artikel "7:751"]
+def art7_751_oorzaak (uitbesteed fout : Bool) : Oorzaak :=
+  if uitbesteed then { schuldHulppersoon := fout } else { schuld := fout }
+
+/-- **Wie het werk laat doen, blijft aansprakelijk voor de fout van wie het uitvoert; uitbesteden zelf is geen fout.** -/
+theorem art7_751_onderaannemer : (art7_751_oorzaak true true).toerekenbaar = true ∧ (art7_751_oorzaak true false).toerekenbaar = false ∧ (art7_751_oorzaak false true).toerekenbaar = true := by decide
+
+/-! ### De prijs (art. 7:752) -/
+
+/-- Hoe de prijs is afgesproken (art. 7:752 lid 1 en 2). -/
+@[artikel "7:752" 1, artikel "7:752" 2]
+inductive Prijsafspraak where
+  /-- Een vaste prijs, bij het sluiten bepaald: lid 1 en 2 gelden niet. -/
+  | vast (bedrag : Nat)
+  /-- Een richtprijs: lid 2 geldt. -/
+  | richtprijs (bedrag : Nat)
+  /-- Geen prijs bepaald: lid 1, een redelijke prijs. -/
+  | nietBepaald
+  deriving DecidableEq, Repr
+
+/-- Art. 7:752 lid 2 en 3: de grens van tien procent, naar beneden afgerond, boven een richtprijs (lid 2) of een geschatte tijdsduur (lid 3). -/
+@[artikel "7:752" 2, artikel "7:752" 3]
+def art7_752_grens (basis : Nat) : Nat := basis + basis / 10
+
+/-- Art. 7:752 lid 2 en 3: mag het werkelijke bedrag (of de werkelijke tijd) boven de grens uit? Ja, als de aannemer de opdrachtgever "zo tijdig mogelijk" heeft gewaarschuwd voor de waarschijnlijkheid van een verdere overschrijding. `gewaarschuwd` is die open norm: invoer. -/
+@[artikel "7:752" 2, artikel "7:752" 3]
+def art7_752_lid2_toegestaan (basis werkelijk : Nat) (gewaarschuwd : Bool) : Bool :=
+  gewaarschuwd || decide (werkelijk ≤ art7_752_grens basis)
+
+/-- Art. 7:752 lid 1 en 2: welke prijs de opdrachtgever verschuldigd is. Bij een niet bepaalde prijs of een richtprijs een "redelijke prijs" (invoer); bij een richtprijs niet meer dan de grens, tenzij gewaarschuwd. Een vaste prijs is de afspraak zelf. -/
+@[artikel "7:752" 1, artikel "7:752" 2]
+def art7_752_prijs (afspraak : Prijsafspraak) (redelijk : Nat) (gewaarschuwd : Bool) : Nat :=
+  match afspraak with
+  | .vast bedrag => bedrag
+  | .nietBepaald => redelijk
+  | .richtprijs richt => if gewaarschuwd then redelijk else min redelijk (art7_752_grens richt)
+
+/-- **Een richtprijs van € 1.000 wordt niet meer dan € 1.100, tenzij de aannemer tijdig waarschuwde.** Een geschatte tijd van 100 uur mag niet langer dan 110 uur duren, onder dezelfde voorwaarde. -/
+theorem art7_752_richtprijs : art7_752_prijs (.richtprijs 100000) 120000 false = 110000 ∧ art7_752_prijs (.richtprijs 100000) 120000 true = 120000 ∧ art7_752_prijs (.richtprijs 100000) 90000 false = 90000 ∧ art7_752_prijs (.vast 100000) 120000 false = 100000 ∧ art7_752_prijs .nietBepaald 120000 false = 120000 ∧ art7_752_grens 105 = 115 ∧ art7_752_lid2_toegestaan 100 110 false = true ∧ art7_752_lid2_toegestaan 100 111 false = false ∧ art7_752_lid2_toegestaan 100 111 true = true := by decide
+
+/-! ### Prijsverhoging na het sluiten (art. 7:753) en voor extra werk (art. 7:755) -/
+
+/-- Een kostenverhoging na het sluiten van de overeenkomst (art. 7:753). Alle velden zijn feiten of open normen. -/
+@[artikel "7:753" 1, artikel "7:753" 2, artikel "7:753" 3]
+structure Kostenverhoging where
+  /-- Lid 1: de omstandigheden ontstonden of kwamen aan het licht na het sluiten. -/
+  naSluiten : Bool := false
+  /-- Lid 1: de aannemer moest bij het bepalen van de prijs met de kans op zulke omstandigheden rekening houden. -/
+  kansInPrijs : Bool := false
+  /-- Lid 1: de omstandigheden zijn niet aan de aannemer toe te rekenen als `oorzaak.toerekenbaar` onwaar is (art. 6:75). -/
+  oorzaak : Oorzaak := {}
+  /-- Lid 2: de verhoging komt door onjuiste gegevens van de opdrachtgever die voor de prijsbepaling van belang zijn. -/
+  onjuisteGegevens : Bool := false
+  /-- Lid 2: de aannemer had de onjuistheid vóór het vaststellen van de prijs behoren te ontdekken. -/
+  onjuistheidBehoordeTeOntdekken : Bool := false
+  /-- Lid 3: de aannemer heeft de opdrachtgever zo spoedig mogelijk voor de noodzaak van een prijsverhoging gewaarschuwd. -/
+  gewaarschuwd : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:753 lid 1 en 3: mag de rechter de prijs op vordering van de aannemer aanpassen? Na het sluiten, niet aan de aannemer toe te rekenen, zonder dat hij met de kans hoefde te rekenen, en na tijdige waarschuwing. De bijzondere regel voor de prijs naast de algemene wijziging van art. 6:258. -/
+@[artikel "7:753" 1, artikel "7:753" 3]
+def Kostenverhoging.rechterPast (k : Kostenverhoging) : Bool :=
+  k.naSluiten && !k.oorzaak.toerekenbaar && !k.kansInPrijs && k.gewaarschuwd
+
+/-- Art. 7:753 lid 2 en 3: mag de aannemer de prijs zonder de rechter aanpassen? Bij onjuiste gegevens van de opdrachtgever, tenzij de aannemer de onjuistheid had behoren te ontdekken, en na tijdige waarschuwing. -/
+@[artikel "7:753" 2, artikel "7:753" 3]
+def Kostenverhoging.aannemerPast (k : Kostenverhoging) : Bool :=
+  k.onjuisteGegevens && !k.onjuistheidBehoordeTeOntdekken && k.gewaarschuwd
+
+/-- **Na het sluiten kan de rechter de prijs verhogen, alleen als de aannemer tijdig heeft gewaarschuwd en het niet aan hem ligt; zelf aanpassen mag hij alleen bij onjuiste gegevens van de opdrachtgever.** Een kostenverhoging door zijn eigen fout geeft hem niets. -/
+theorem art7_753_verhoging : ({ naSluiten := true, gewaarschuwd := true } : Kostenverhoging).rechterPast = true ∧ ({ naSluiten := true } : Kostenverhoging).rechterPast = false ∧ ({ naSluiten := true, gewaarschuwd := true, kansInPrijs := true } : Kostenverhoging).rechterPast = false ∧ ({ naSluiten := true, gewaarschuwd := true, oorzaak := { schuld := true } } : Kostenverhoging).rechterPast = false ∧ ({ onjuisteGegevens := true, gewaarschuwd := true } : Kostenverhoging).aannemerPast = true ∧ ({ onjuisteGegevens := true, gewaarschuwd := true, onjuistheidBehoordeTeOntdekken := true } : Kostenverhoging).aannemerPast = false := by decide
+
+/-- Art. 7:755: een prijsverhoging voor door de opdrachtgever gewenste toevoegingen of veranderingen. Alleen als de aannemer "tijdig heeft gewezen op de noodzaak", tenzij de opdrachtgever die noodzaak "uit zichzelf had moeten begrijpen" (invoer). -/
+@[artikel "7:755"]
+def art7_755_verhoging (tijdigGewezen opdrachtgeverMoestBegrijpen : Bool) : Bool :=
+  tijdigGewezen || opdrachtgeverMoestBegrijpen
+
+/-- Art. 7:755, tweede zin: het gevolg van een beding dat van art. 7:755 afwijkt ten nadele van de opdrachtgever. Dat mag alleen bij een standaardregeling als bedoeld in art. 6:214; de feiten daarvoor gaan naar `art6_214_geldt`. -/
+@[artikel "7:755"]
+def art7_755_beding (tenNadele bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring : Bool) : Geldigheid :=
+  halfdwingend tenNadele (art6_214_geldt bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring)
+
+/-- **Voor extra werk krijgt de aannemer geen prijsverhoging, tenzij hij tijdig heeft gewaarschuwd of de opdrachtgever het zelf had moeten zien; alleen een standaardregeling mag daarvan afwijken.** -/
+theorem art7_755_gewezen : art7_755_verhoging false false = false ∧ art7_755_verhoging true false = true ∧ art7_755_verhoging false true = true ∧ art7_755_beding true false false false false false = .vernietigbaar ∧ art7_755_beding true true true true true true = .geldig ∧ art7_755_beding false false false false false false = .geldig := by decide
+
+/-! ### Waarschuwen (art. 7:754) -/
+
+/-- Waarvoor de aannemer moet waarschuwen (art. 7:754 lid 1). -/
+@[artikel "7:754" 1]
+inductive Waarschuwingsreden where
+  /-- Onjuistheden in de opdracht. -/
+  | onjuistheidOpdracht
+  /-- Gebreken of ongeschiktheid van zaken van de opdrachtgever, daaronder begrepen de grond waarop hij een werk laat uitvoeren. -/
+  | zaakOpdrachtgever
+  /-- Fouten of gebreken in plannen, tekeningen, berekeningen, bestekken of uitvoeringsvoorschriften van de opdrachtgever. -/
+  | plannenOpdrachtgever
+  deriving DecidableEq, Repr
+
+/-- Art. 7:754 lid 1: moet de aannemer waarschuwen? Ja, voor zover hij het "kende of redelijkerwijs behoorde te kennen" (invoer). Dit geldt op dezelfde manier voor elke reden. -/
+@[artikel "7:754" 1]
+def Waarschuwingsreden.plicht (r : Waarschuwingsreden) (kendOfBehoorde : Bool) : Bool :=
+  match r with
+  | .onjuistheidOpdracht | .zaakOpdrachtgever | .plannenOpdrachtgever => kendOfBehoorde
+
+/-- Art. 7:754 lid 2: een waarschuwing bij een bouwwerk geschiedt schriftelijk en ondubbelzinnig, en wijst de opdrachtgever tijdig op de mogelijke gevolgen voor de deugdelijke nakoming. "Tijdig" is een open norm: invoer. -/
+@[artikel "7:754" 2]
+structure Bouwwaarschuwing where
+  schriftelijk : Bool := false
+  ondubbelzinnig : Bool := false
+  /-- Tijdig gewezen op de mogelijke gevolgen voor de deugdelijke nakoming. -/
+  gevolgenTijdigGewezen : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:754 lid 2, eerste zin: de eisen van de waarschuwing bij een bouwwerk, uit de feiten afgeleid. -/
+@[artikel "7:754" 2]
+def Bouwwaarschuwing.geldig (w : Bouwwaarschuwing) : Bool :=
+  w.schriftelijk && w.ondubbelzinnig && w.gevolgenTijdigGewezen
+
+/-- Art. 7:754 lid 2, tweede zin: het gevolg van een beding dat lid 2 ten nadele van de opdrachtgever wijzigt. Een opdrachtgever die een natuurlijk persoon is buiten beroep of bedrijf (`Partij.consument`) kan daarvan niet worden afgeweken; anders wel. Het gevolg is dat van `halfdwingend`. -/
+@[artikel "7:754" 2]
+def art7_754_lid2_beding (opdrachtgever : Partij) (tenNadele : Bool) : Geldigheid :=
+  halfdwingend tenNadele (!opdrachtgever.consument)
+
+/-- **Bij een bouwwerk telt een schriftelijke, ondubbelzinne waarschuwing die tijdig de gevolgen noemt, en een consument kan daarvan niet ten nadele afwijken.** -/
+theorem art7_754_bouw : ({ schriftelijk := true, ondubbelzinnig := true, gevolgenTijdigGewezen := true } : Bouwwaarschuwing).geldig = true ∧ ({ ondubbelzinnig := true, gevolgenTijdigGewezen := true } : Bouwwaarschuwing).geldig = false ∧ art7_754_lid2_beding ⟨true, false⟩ true = .vernietigbaar ∧ art7_754_lid2_beding ⟨false, false⟩ true = .geldig := by decide
+
+/-! ### Ontbinden vóór de oplevering (art. 7:756) -/
+
+/-- Art. 7:756 lid 1: op vordering van de opdrachtgever kan de rechter, al vóór de oplevering, ontbinden als "waarschijnlijk wordt dat het werk niet op tijd of niet behoorlijk zal worden opgeleverd". `waarschijnlijk` is een open norm: invoer. -/
+@[artikel "7:756" 1]
+def art7_756_lid1_ontbinden (opdrachtgeverVordert waarschijnlijk nietOpTijdOfNietBehoorlijk : Bool) : Bool :=
+  opdrachtgeverVordert && waarschijnlijk && nietOpTijdOfNietBehoorlijk
+
+/-- Art. 7:756 lid 2: op vordering van de aannemer kan de rechter ontbinden als het waarschijnlijk is dat de opdrachtgever niet tijdig of niet behoorlijk voldoet, of dat de aannemer niet kan uitvoeren door een omstandigheid die hem niet kan worden toegerekend (art. 6:75). Lid 3 (de rechter bepaalt de gevolgen en kan voorwaarden stellen) is een oordeel van de rechter en hier geen regel. -/
+@[artikel "7:756" 2]
+def art7_756_lid2_ontbinden (aannemerVordert waarschijnlijk opdrachtgeverTekort : Bool) (omstandigheid : Oorzaak) : Bool :=
+  aannemerVordert && waarschijnlijk && (opdrachtgeverTekort || !omstandigheid.toerekenbaar)
+
+/-- **Vóór de oplevering ontbindt de rechter alleen als de ander het vordert en het waarschijnlijk is dat het misgaat; een tekortkoming die de aannemer verweten kan worden, geeft hem geen recht om te ontbinden.** -/
+theorem art7_756_voorOplevering : art7_756_lid1_ontbinden true true true = true ∧ art7_756_lid1_ontbinden true false true = false ∧ art7_756_lid2_ontbinden true true false {} = true ∧ art7_756_lid2_ontbinden true true false ({ schuld := true } : Oorzaak) = false ∧ art7_756_lid2_ontbinden true true true ({ schuld := true } : Oorzaak) = true := by decide
+
+/-! ### De prijs bij opzegging (art. 7:764 lid 2) -/
+
+/-- Wat de opdrachtgever bij opzegging verschuldigd is (art. 7:764 lid 2). Lid 1 (opzeggen "te allen tijde", geheel of gedeeltelijk) kent geen voorwaarde en dus geen eigen regel; bij gedeeltelijke opzegging is het deel van de prijs niet gekwantificeerd. -/
+@[artikel "7:764" 2]
+inductive Opzeggingsprijs where
+  /-- De prijs voor het gehele werk. -/
+  | vast (prijs : Nat)
+  /-- Afhankelijk van de werkelijk te maken kosten: de gemaakte kosten, de verrichte arbeid en de winst die over het gehele werk zou zijn gemaakt. -/
+  | werkelijkeKosten (gemaakteKosten verrichteArbeid winstOverHeelWerk : Nat)
+  deriving DecidableEq, Repr
+
+/-- Art. 7:764 lid 2: het bedrag. Bij een vaste prijs gaan de besparingen eraf, niet onder nul. Bij werkelijke kosten trekt de besparing niet af (leeskeuze). De betaling is tegen aflevering van het voltooide werk; dat is geen bedrag en staat hier niet. -/
+@[artikel "7:764" 2]
+def Opzeggingsprijs.bedrag (p : Opzeggingsprijs) (besparing : Nat) : Nat :=
+  match p with
+  | .vast prijs => prijs - besparing
+  | .werkelijkeKosten gemaakteKosten verrichteArbeid winstOverHeelWerk => gemaakteKosten + verrichteArbeid + winstOverHeelWerk
+
+/-- **Bij opzegging betaalt de opdrachtgever de prijs voor het hele werk minus de besparing, of bij werkelijke kosten de kosten, de arbeid en de winst.** -/
+theorem art7_764_bedrag : (Opzeggingsprijs.vast 2000000).bedrag 300000 = 1700000 ∧ (Opzeggingsprijs.vast 100).bedrag 300 = 0 ∧ (Opzeggingsprijs.werkelijkeKosten 900000 400000 200000).bedrag 0 = 1500000 := by decide
+
+/-! ### Het verlies van de zaak (art. 7:757) en het dossier (art. 7:757a) -/
+
+/-- Een zaak waarop of waaraan het werk moet worden uitgevoerd, gaat teniet of raakt verloren (art. 7:757). -/
+@[artikel "7:757" 1, artikel "7:757" 2]
+structure ZaakVerlies where
+  /-- Lid 1: de uitvoering is daardoor onmogelijk geworden. -/
+  onmogelijk : Bool := false
+  /-- Lid 1: de oorzaak; zij is niet aan de aannemer toe te rekenen als `toerekenbaar` onwaar is (art. 6:75). -/
+  oorzaak : Oorzaak := {}
+  /-- Lid 2: de zaak bevond zich onder de aannemer. -/
+  zaakOnderAannemer : Bool := false
+  /-- Lid 2: het tenietgaan was aan de opdrachtgever te wijten. -/
+  schuldOpdrachtgever : Bool := false
+  /-- Lid 1, tweede zin: opzet of grove schuld van de opdrachtgever. -/
+  opzetOfGroveSchuldOpdrachtgever : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:757 lid 1 en 2: wat de aannemer krijgt. Was de uitvoering niet onmogelijk, of is het tenietgaan aan hem toe te rekenen: niets. Lag de zaak bij hem en was de opdrachtgever niet schuldig: niets (lid 2). Bij opzet of grove schuld van de opdrachtgever wat art. 7:764 lid 2 geeft. Anders een evenredig deel van de prijs op grondslag van de verrichte arbeid en gemaakte kosten: `evenredig` is die open norm, invoer. -/
+@[artikel "7:757" 1, artikel "7:757" 2]
+def ZaakVerlies.vergoeding (z : ZaakVerlies) (evenredig : Nat) (prijs : Opzeggingsprijs) (besparing : Nat) : Nat :=
+  if !(z.onmogelijk && !z.oorzaak.toerekenbaar) then 0
+  else if z.zaakOnderAannemer && !z.schuldOpdrachtgever then 0
+  else if z.opzetOfGroveSchuldOpdrachtgever then prijs.bedrag besparing
+  else evenredig
+
+/-- **Gaat de zaak zonder schuld van de aannemer teniet, dan krijgt hij een evenredig deel, maar niet als de zaak onder hem lag en de opdrachtgever niet schuldig was.** Bij opzet van de opdrachtgever krijgt hij wat hij bij opzegging zou krijgen. -/
+theorem art7_757_verlies : let z : ZaakVerlies := { onmogelijk := true }
+    z.vergoeding 500000 (.vast 2000000) 300000 = 500000 ∧ { z with zaakOnderAannemer := true }.vergoeding 500000 (.vast 2000000) 300000 = 0 ∧ { z with zaakOnderAannemer := true, schuldOpdrachtgever := true }.vergoeding 500000 (.vast 2000000) 300000 = 500000 ∧ { z with opzetOfGroveSchuldOpdrachtgever := true }.vergoeding 500000 (.vast 2000000) 300000 = 1700000 ∧ { z with oorzaak := { schuld := true } }.vergoeding 500000 (.vast 2000000) 300000 = 0 := by decide
+
+/-- Het dossier dat de aannemer bij een bouwwerk aan de opdrachtgever geeft (art. 7:757a). -/
+@[artikel "7:757a"]
+structure Opleverdossier where
+  /-- Onder a: tekeningen en berekeningen van het bouwwerk en de installaties. -/
+  tekeningenEnBerekeningen : Bool := false
+  /-- Onder a: een beschrijving van de toegepaste materialen en installaties. -/
+  materialenEnInstallaties : Bool := false
+  /-- Onder a: de gebruiksfuncties van het bouwwerk. -/
+  gebruiksfuncties : Bool := false
+  /-- Onder b: de gegevens en bescheiden die nodig zijn voor gebruik en onderhoud. -/
+  gebruikEnOnderhoud : Bool := false
+  /-- "Volledig inzicht" in de nakoming en de werkzaamheden: open norm, invoer. -/
+  volledigInzicht : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:757a: het dossier bevat in ieder geval de onderdelen a en b en geeft volledig inzicht. -/
+@[artikel "7:757a"]
+def Opleverdossier.compleet (d : Opleverdossier) : Bool :=
+  d.tekeningenEnBerekeningen && d.materialenEnInstallaties && d.gebruiksfuncties && d.gebruikEnOnderhoud && d.volledigInzicht
+
+/-- Art. 7:757a: het dossier is verplicht bij een bouwwerk, zodra de aannemer heeft gemeld dat het klaar is om te worden opgeleverd (kennisgeving als in art. 7:758 lid 1). -/
+@[artikel "7:757a"]
+def art7_757a_verplicht (bouwwerk kennisgeving : Bool) : Bool := bouwwerk && kennisgeving
+
+/-- **Een bouwer die het werk klaar meldt, moet een dossier geven dat ook de gegevens voor het onderhoud bevat.** Zonder die gegevens is het dossier niet compleet. -/
+theorem art7_757a_dossier : art7_757a_verplicht true true = true ∧ art7_757a_verplicht false true = false ∧ art7_757a_verplicht true false = false ∧ ({ tekeningenEnBerekeningen := true, materialenEnInstallaties := true, gebruiksfuncties := true, volledigInzicht := true } : Opleverdossier).compleet = false ∧ ({ tekeningenEnBerekeningen := true, materialenEnInstallaties := true, gebruiksfuncties := true, gebruikEnOnderhoud := true, volledigInzicht := true } : Opleverdossier).compleet = true := by decide
+
+/-! ### Oplevering en gebreken bij oplevering (art. 7:758) -/
+
+/-- De reactie van de opdrachtgever op de kennisgeving dat het werk klaar is (art. 7:758 lid 1). -/
+@[artikel "7:758" 1]
+inductive Reactie where
+  /-- Geen reactie. -/
+  | geen
+  /-- Aanvaardt het werk, al dan niet onder voorbehoud. -/
+  | aanvaard
+  /-- Weigert onder aanwijzing van de gebreken. -/
+  | weigertMetAanwijzing
+  /-- Weigert zonder aanwijzing van de gebreken. -/
+  | weigertZonderAanwijzing
+  deriving DecidableEq, Repr
+
+/-- Art. 7:758 lid 1: wordt het werk geacht stilzwijgend te zijn aanvaard? Na de kennisgeving, als de opdrachtgever het niet binnen een redelijke termijn heeft gekeurd (open norm, invoer), en hij het aanvaardt of met aanwijzing van de gebreken weigert. Leeskeuze: zwijgen telt niet mee (zie de moduledoc). -/
+@[artikel "7:758" 1]
+def art7_758_lid1_stilzwijgend (kennisgeving keurtBinnenTermijn : Bool) (reactie : Reactie) : Bool :=
+  kennisgeving && !keurtBinnenTermijn && (reactie == .aanvaard || reactie == .weigertMetAanwijzing)
+
+/-- Art. 7:758 lid 1, tweede zin: na de aanvaarding, uitdrukkelijk of stilzwijgend, is het werk opgeleverd. Leeskeuze: een keuring binnen de termijn telt als aanvaarding. -/
+@[artikel "7:758" 1]
+def art7_758_lid1_opgeleverd (kennisgeving keurtBinnenTermijn : Bool) (reactie : Reactie) : Bool :=
+  kennisgeving && (keurtBinnenTermijn || reactie == .aanvaard || art7_758_lid1_stilzwijgend kennisgeving keurtBinnenTermijn reactie)
+
+/-- **Volgens de letterlijke lezing van lid 1 is zwijgen geen aanvaarding, en een weigering zonder aanwijzing ook niet; wie weigert met aanwijzing, of aanvaardt zonder te keuren, heeft het werk opgeleverd.** -/
+theorem art7_758_lid1 : art7_758_lid1_stilzwijgend true false .geen = false ∧ art7_758_lid1_stilzwijgend true false .weigertZonderAanwijzing = false ∧ art7_758_lid1_stilzwijgend true false .weigertMetAanwijzing = true ∧ art7_758_lid1_stilzwijgend true true .aanvaard = false ∧ art7_758_lid1_opgeleverd true true .geen = true ∧ art7_758_lid1_opgeleverd false false .aanvaard = false := by decide
+
+/-- Art. 7:758 lid 2: na de oplevering is het werk voor risico van de opdrachtgever. Hij blijft de prijs verschuldigd, ook als het werk teniet gaat of achteruitgaat door een oorzaak die niet aan de aannemer kan worden toegerekend. Bij een toerekenbare oorzaak zegt lid 2 niets; die aansprakelijkheid (art. 6:74 e.v.) is hier niet uitgewerkt. -/
+@[artikel "7:758" 2]
+def art7_758_lid2_prijsBlijft (opgeleverd : Bool) (oorzaak : Oorzaak) : Bool :=
+  opgeleverd && !oorzaak.toerekenbaar
+
+/-- Een gebrek dat er bij de oplevering was (art. 7:758 lid 3 en 4). -/
+@[artikel "7:758" 3, artikel "7:758" 4]
+structure Oplevergebrek where
+  /-- De opdrachtgever heeft het gebrek bij de oplevering ontdekt. -/
+  ontdekt : Bool := false
+  /-- Het had de opdrachtgever bij de oplevering redelijkerwijs moeten opvallen: open norm, invoer. Wie het ontdekte, had het ook kunnen zien. -/
+  ontdekbaar : Bool := false
+  /-- Het gebrek is aan de aannemer toe te rekenen als `oorzaak.toerekenbaar` waar is (art. 6:75). -/
+  oorzaak : Oorzaak := {}
+  deriving DecidableEq, Repr
+
+/-- Art. 7:758 lid 3 en 4: is de aannemer aansprakelijk voor een gebrek bij de oplevering? Dat vereist toerekening. Bij een gewoon werk niet als de opdrachtgever het had moeten ontdekken (lid 3). Bij een bouwwerk wel voor elk gebrek dat niet is ontdekt, ook als het ontdekbaar was (lid 4). -/
+@[artikel "7:758" 3, artikel "7:758" 4]
+def Oplevergebrek.aansprakelijk (g : Oplevergebrek) (bouwwerk : Bool) : Bool :=
+  g.oorzaak.toerekenbaar && (if bouwwerk then !g.ontdekt else !(g.ontdekbaar || g.ontdekt))
+
+/-- **Bij een gewoon werk is de aannemer niet aansprakelijk voor wat de opdrachtgever had moeten zien; bij een bouwwerk wel, tenzij het gebrek is ontdekt.** -/
+theorem art7_758_lid3_lid4 : ({ oorzaak := { schuld := true } } : Oplevergebrek).aansprakelijk false = true ∧ ({ oorzaak := { schuld := true }, ontdekbaar := true } : Oplevergebrek).aansprakelijk false = false ∧ ({ oorzaak := { schuld := true }, ontdekbaar := true } : Oplevergebrek).aansprakelijk true = true ∧ ({ oorzaak := { schuld := true }, ontdekt := true, ontdekbaar := true } : Oplevergebrek).aansprakelijk true = false ∧ ({ ontdekbaar := true } : Oplevergebrek).aansprakelijk true = false := by decide
+
+/-- Art. 7:758 lid 4, tweede en derde zin: het gevolg van een beding dat de aansprakelijkheid van lid 4 ten nadele van de opdrachtgever wijzigt. Een opdrachtgever die een natuurlijk persoon is buiten beroep of bedrijf, kan daarvan niet afwijken; een ander alleen als het "uitdrukkelijk in de overeenkomst is opgenomen". De tekst zegt niet welk gevolg een niet-toegestane afwijking heeft; hier dat van `halfdwingend`. -/
+@[artikel "7:758" 4]
+def art7_758_lid4_beding (opdrachtgever : Partij) (tenNadele uitdrukkelijk : Bool) : Geldigheid :=
+  halfdwingend tenNadele (!opdrachtgever.consument && uitdrukkelijk)
+
+/-- **Een consument kan de aansprakelijkheid van een bouwer voor niet-ontdekte gebreken niet verkleinen, ook niet uitdrukkelijk; een ander kan dat wel, mits uitdrukkelijk.** -/
+theorem art7_758_lid4_bouw : art7_758_lid4_beding ⟨true, false⟩ true true = .vernietigbaar ∧ art7_758_lid4_beding ⟨false, false⟩ true true = .geldig := by decide
+
+/-! ### Herstel na de oplevering (art. 7:759) -/
+
+/-- Art. 7:759 lid 1: na de oplevering moet de opdrachtgever de aannemer de gelegenheid geven gebreken binnen een redelijke termijn weg te nemen, tenzij dat van hem niet kan worden gevergd (open norm, invoer). De aansprakelijkheid voor schade blijft onverlet. -/
+@[artikel "7:759" 1]
+def art7_759_lid1_herstelkans (aansprakelijkVoorGebrek nietGevergd : Bool) : Bool :=
+  aansprakelijkVoorGebrek && !nietGevergd
+
+/-- Art. 7:759 lid 2: kan de opdrachtgever herstel vorderen? Ja, tenzij de kosten "in geen verhouding zouden staan tot het belang van de opdrachtgever bij herstel in plaats van schadevergoeding" (open norm, invoer). De andere middelen van art. 6:88 staan in Boek 6. -/
+@[artikel "7:759" 2]
+def art7_759_lid2_herstel (aansprakelijkVoorGebrek geenVerhouding : Bool) : Bool :=
+  aansprakelijkVoorGebrek && !geenVerhouding
+
+/-- **De opdrachtgever moet de aannemer eerst de kans geven het gebrek te herstellen, en herstel vorderen kan hij pas als dat niet onevenredig is.** Is de aannemer niet aansprakelijk, dan is er niets te herstellen. -/
+theorem art7_759_herstel : art7_759_lid1_herstelkans true false = true ∧ art7_759_lid1_herstelkans true true = false ∧ art7_759_lid2_herstel true true = false ∧ art7_759_lid2_herstel true false = true ∧ art7_759_lid1_herstelkans (({ oorzaak := { schuld := true } } : Oplevergebrek).aansprakelijk false) false = true ∧ art7_759_lid1_herstelkans (({ oorzaak := { schuld := true }, ontdekt := true } : Oplevergebrek).aansprakelijk false) false = false := by decide
+
+/-! ### Gebreken van de uitvoering (art. 7:760) -/
+
+/-- Waar een ondeugdelijke uitvoering aan ligt (art. 7:760 lid 1 tot en met 3). -/
+@[artikel "7:760" 1, artikel "7:760" 2, artikel "7:760" 3]
+inductive Uitvoeringsoorzaak where
+  /-- Lid 1: gebreken of ongeschiktheid van materialen of hulpmiddelen van de aannemer. -/
+  | materiaalAannemer
+  /-- Lid 2: gebreken of ongeschiktheid van zaken van de opdrachtgever, daaronder begrepen de grond. -/
+  | zaakOpdrachtgever
+  /-- Lid 3: fouten of gebreken in plannen, tekeningen, berekeningen, bestekken of uitvoeringsvoorschriften van de opdrachtgever. -/
+  | plannenOpdrachtgever
+  deriving DecidableEq, Repr
+
+/-- Wie draagt de gevolgen van een ondeugdelijke uitvoering? `aannemer`: bij zijn eigen materiaal. `opdrachtgever`: bij zijn zaken of plannen. `voorZover`: als de aannemer zijn waarschuwingsplicht (art. 7:754 lid 1) schond of anderszins tekortschoot in deskundigheid of zorgvuldigheid; de tekst zegt "voor zover" en geeft geen maatstaf, dus niet gekwantificeerd. -/
+inductive Gevolgenverdeling where
+  /-- De aannemer draagt de gevolgen. -/
+  | aannemer
+  /-- De opdrachtgever draagt de gevolgen. -/
+  | opdrachtgever
+  /-- Voor zover de aannemer tekortschoot: het deel naar de aannemer, de rest naar de opdrachtgever. -/
+  | voorZover
+  deriving DecidableEq, Repr
+
+/-- Art. 7:760 lid 1 tot en met 3: de verdeling van de gevolgen. `waarschuwingGeschonden`: de aannemer schond art. 7:754. `tekortInDeskundigheid`: hij schoot anderszins tekort (invoer). -/
+@[artikel "7:760" 1, artikel "7:760" 2, artikel "7:760" 3]
+def Uitvoeringsoorzaak.verdeling (o : Uitvoeringsoorzaak) (waarschuwingGeschonden tekortInDeskundigheid : Bool) : Gevolgenverdeling :=
+  match o with
+  | .materiaalAannemer => .aannemer
+  | .zaakOpdrachtgever | .plannenOpdrachtgever =>
+    if waarschuwingGeschonden || tekortInDeskundigheid then .voorZover else .opdrachtgever
+
+/-- **Materiaal van de aannemer is zijn zaak; de zaken en plannen van de opdrachtgever komen op hem alleen voor zover hij zijn waarschuwing of zijn vakmanschap verzaakte.** -/
+theorem art7_760_verdeling : Uitvoeringsoorzaak.materiaalAannemer.verdeling true true = .aannemer ∧ Uitvoeringsoorzaak.zaakOpdrachtgever.verdeling false false = .opdrachtgever ∧ Uitvoeringsoorzaak.plannenOpdrachtgever.verdeling true false = .voorZover ∧ Uitvoeringsoorzaak.zaakOpdrachtgever.verdeling false true = .voorZover := by decide
+
+/-! ### Verjaring van gebreken (art. 7:761) en verborgen gebreken (art. 7:762) -/
+
+/-- Een vordering wegens een gebrek in het opgeleverde werk (art. 7:761). -/
+@[artikel "7:761" 1, artikel "7:761" 2]
+structure Gebrekvordering where
+  /-- De dag van oplevering. -/
+  opgeleverd : Dag
+  /-- Lid 1: de dag waarop de opdrachtgever heeft geprotesteerd; `none`: nog niet. -/
+  protest : Option Dag := none
+  /-- Lid 1, tweede zin: de laatste dag van de termijn die de opdrachtgever de aannemer stelde om het gebrek weg te nemen. -/
+  herstelTermijnEinde : Option Dag := none
+  /-- Lid 1, tweede zin: de dag waarop de aannemer te kennen gaf het gebrek niet te zullen herstellen. -/
+  afgifte : Option Dag := none
+  /-- Lid 2: een bouwwerk (twintig jaren na de oplevering) of een ander werk (tien jaren). -/
+  bouwwerk : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 7:761 lid 1: vanaf wanneer loopt de termijn van twee jaren? Na het protest; met een herstelermijn pas na het einde daarvan, of eerder als de aannemer al had afgegeven. `none`: nog niet begonnen. -/
+@[artikel "7:761" 1]
+def Gebrekvordering.beginLid1 (g : Gebrekvordering) : Option Dag :=
+  match g.protest, g.herstelTermijnEinde with
+  | none, _ => none
+  | some p, none => some p
+  | some _, some e => eerste (some e) g.afgifte
+
+/-- Art. 7:761 lid 1: de laatste dag van de termijn van twee jaren (de termijn begint de dag erna). -/
+@[artikel "7:761" 1]
+def Gebrekvordering.lid1Laatste (g : Gebrekvordering) : Option Dag :=
+  g.beginLid1.map fun b => ({ feit := b, jaren := 2 } : Verjaringstermijn).laatsteDag
+
+/-- Art. 7:761 lid 2: de absolute grens, twintig jaren na de oplevering voor een bouwwerk en tien jaren in alle andere gevallen ("in ieder geval"). -/
+@[artikel "7:761" 2]
+def Gebrekvordering.lid2Laatste (g : Gebrekvordering) : Dag :=
+  ({ feit := g.opgeleverd, jaren := if g.bouwwerk then 20 else 10 } : Verjaringstermijn).laatsteDag
+
+/-- Art. 7:761 lid 1 en 2 samen: de laatste dag waarop de vordering niet is verjaard, de eerste van beide grenzen. Lid 3 (verlenging, art. 3:320) ontbreekt hier: de verlengingsgronden van art. 3:321 passen niet op het onderzoek door de aannemer. -/
+@[artikel "7:761" 1, artikel "7:761" 2]
+def Gebrekvordering.laatsteDag (g : Gebrekvordering) : Option Dag :=
+  eerste g.lid1Laatste (some g.lid2Laatste)
+
+/-- Art. 7:761 lid 4: de verjaring van lid 1 tot en met 3 doet niet af aan het recht om het gebrek tegen een prijsvordering in te brengen, als vermindering of schadevergoeding. Dat blijft zolang de aannemer aansprakelijk is en de prijs nog wordt gevorderd, ook als de vordering is verjaard. -/
+@[artikel "7:761" 4]
+def art7_761_lid4_verweer (aansprakelijk prijsVorderd : Bool) : Bool :=
+  aansprakelijk && prijsVorderd
+
+/-- **Twee jaar na het protest, en nooit later dan tien jaar na een gewone oplevering of twintig jaar na een bouwwerk; een herstelermijn schuift de start op.** De laatste dag is twee jaar na het protest, of na het einde van de herstelermijn. -/
+theorem art7_761_termijnen : let op := Datum.nr ⟨2026, 3, 1⟩
+    ({ opgeleverd := op, protest := some (Datum.nr ⟨2026, 4, 1⟩) } : Gebrekvordering).laatsteDag = some (Datum.nr ⟨2028, 4, 1⟩) ∧
+    ({ opgeleverd := op, protest := some (Datum.nr ⟨2026, 4, 1⟩), herstelTermijnEinde := some (Datum.nr ⟨2026, 6, 1⟩) } : Gebrekvordering).laatsteDag = some (Datum.nr ⟨2028, 6, 1⟩) ∧
+    ({ opgeleverd := op, protest := some (Datum.nr ⟨2026, 4, 1⟩), herstelTermijnEinde := some (Datum.nr ⟨2026, 6, 1⟩), afgifte := some (Datum.nr ⟨2026, 5, 1⟩) } : Gebrekvordering).laatsteDag = some (Datum.nr ⟨2028, 5, 1⟩) ∧
+    ({ opgeleverd := op } : Gebrekvordering).laatsteDag = some (Datum.nr ⟨2036, 3, 1⟩) ∧
+    ({ opgeleverd := op, bouwwerk := true } : Gebrekvordering).laatsteDag = some (Datum.nr ⟨2046, 3, 1⟩) ∧
+    isVerjaard ({ opgeleverd := op, protest := some (Datum.nr ⟨2026, 4, 1⟩) } : Gebrekvordering).laatsteDag (Datum.nr ⟨2028, 4, 2⟩) = true := by decide +kernel
+
+/-- Art. 7:762: de aansprakelijkheid voor een verborgen gebrek dat de aannemer kende en verzweeg, kan niet worden uitgesloten of beperkt, en ook niet tot een kortere verjaring worden gebracht. Verzwijging door wie hij met de leiding belastte, telt als zijn verzwijging. Leeskeuze: "hem bekende" is de kennis van de aannemer zelf (zie de moduledoc). -/
+@[artikel "7:762"]
+def art7_762_verzwegen (kende verzwegenDoorAannemer verzwegenDoorLeiding : Bool) : Bool :=
+  kende && (verzwegenDoorAannemer || verzwegenDoorLeiding)
+
+/-- Art. 7:762: een beding dat de aansprakelijkheid voor zo'n gebrek uitsluit, beperkt of verkort, is dwingend. Een `Wetsstrijd` zonder beschermde partij geeft nietig. -/
+@[artikel "7:762"]
+def art7_762_beding (kende verzwegenDoorAannemer verzwegenDoorLeiding bedingAfzwakt : Bool) : Geldigheid :=
+  if art7_762_verzwegen kende verzwegenDoorAannemer verzwegenDoorLeiding && bedingAfzwakt then ({ beschermtEenPartij := false } : Wetsstrijd).gevolg .meerzijdig else .geldig
+
+/-- **De aannemer kan zich niet van de aansprakelijkheid voor een gebrek ontdoen dat hij kende en verzweeg, maar wat hij niet kende, mag wel worden bedongen.** -/
+theorem art7_762_verzwijging : art7_762_beding true true false true = .nietig ∧ art7_762_beding true false true true = .nietig ∧ art7_762_beding false true false true = .geldig ∧ art7_762_beding true false false true = .geldig := by decide
+
+/-! ### Overlijden of arbeidsongeschiktheid van de aannemer (art. 7:763) -/
+
+/-- Art. 7:763: na het sluiten sterft de aannemer of wordt hij duurzaam arbeidsongeschikt. Dan kan ieder van beide partijen beëindigen, als hij daar naar de aard van de overeenkomst een "redelijk belang" bij heeft (open norm, invoer). -/
+@[artikel "7:763"]
+def art7_763_beeindigen (naSluiten overlijdenOfDuurzaamArbeidsongeschikt redelijkBelang : Bool) : Bool :=
+  naSluiten && overlijdenOfDuurzaamArbeidsongeschikt && redelijkBelang
+
+/-- Art. 7:763: bij beëindiging betaalt de opdrachtgever een vergoeding voor de reeds verrichte arbeid en gemaakte kosten, "naar redelijkheid te bepalen". De hoogte is een open norm en staat hier niet. -/
+@[artikel "7:763"]
+def art7_763_vergoeding (beeindigd : Bool) : Bool := beeindigd
+
+/-- **Overlijden of duurzame arbeidsongeschiktheid van de aannemer na het sluiten geeft een beëindigingsrecht als er redelijk belang bij is; dan betaalt de opdrachtgever voor het gedane werk.** -/
+theorem art7_763_beeindigen_vergoeding : art7_763_beeindigen true true true = true ∧ art7_763_beeindigen true true false = false ∧ art7_763_beeindigen false true true = false ∧ art7_763_vergoeding (art7_763_beeindigen true true true) = true ∧ art7_763_vergoeding false = false := by decide
 
 /-- Art. 7:767 (en 7:26 lid 4): het hoogste bedrag dat als zekerheid in depot bij een notaris kan worden bedongen: 10% van de prijs. -/
 @[artikel "7:767", artikel "7:26" 4]
