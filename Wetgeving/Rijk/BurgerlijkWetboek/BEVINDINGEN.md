@@ -148,6 +148,14 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **5:28 lid 2 zegt "aan wie het onderhoud is overgenomen"; bedoeld is "van wie".** Alleen dan sluit het aan op 5:27 lid 2 (`art5_27_en_28`).
 - **Een grensvastlegging bindt de werkelijke eigenaar ook als de tegenpartij wist dat de ingeschrevene het niet was** (5:30 lid 2, `art5_30_schijneigenaar`).
 - **De pachter mag een afwijkende grensakte negeren, maar niemand hoeft hem erover in te lichten** (5:31 lid 2 en 3, `art5_31_pachter`).
+- **Bij verordening kan van de waterregels worden afgeweken, maar niet van de functies van openbaar water en niet van het verbod op andere hinder** (5:41, `art5_40_functie`, `art5_41_lawaaiEnWater`).
+- **Een gaashek is geen muur**, zodat een heester erachter wel en achter een schutting niet te dicht op de grens staat (5:43, `art5_42_schutting`).
+- **Een noodweg wordt nooit een recht, hoe lang hij er ook ligt; een pad zonder recht kan dat wel worden** (5:57 lid 5 en 5:72, `art5_57_nieuweStraat`).
+- **In een aaneengebouwd gedeelte kan niemand van zijn deel van een mandelige heg af** (5:66 lid 3, `art5_66_heg`).
+- **De verkrijger is bij erfpacht vijf jaar, bij een erfdienstbaarheid twee jaar aansprakelijk voor oude schulden** (5:77 en 5:92, `art5_92_oudeCanon`).
+- **Een ongebruikte erfdienstbaarheid verdwijnt niet vanzelf en de rechter kan haar onder 5:79 alleen opheffen, niet wijzigen** (`art5_79_ongebruikt`).
+- **Wat een erfpachter voor de grond bedingt blijft na zijn recht bestaan, wat hij ten laste ervan verleent niet** (5:84 lid 2 en 3, `art5_84_erfpachter`).
+- Redactie: 5:81 lid 2 mist een lidwoord ("Rust op een der erven beperkt recht").
 
 ## Boek 6
 

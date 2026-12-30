@@ -83,7 +83,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Versterf
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Wilsrechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.BouwenEnToegang
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Burenrecht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Eigendom
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Erfdienstbaarheden
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Mandeligheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Oeverlijn
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.OnroerendeZaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten

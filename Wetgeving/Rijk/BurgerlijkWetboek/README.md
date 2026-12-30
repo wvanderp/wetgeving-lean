@@ -213,6 +213,10 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 | 2 Vinder en schat | 5:5–5:13 | `Vinderschap.lean` |
 | 3 Eigendom van onroerende zaken | 5:20–5:28 | `Rechten.lean` (5:20 lid 1), `OnroerendeZaken.lean` (ook 5:48) |
 | 3 Grens langs water en duin | 5:29–5:36 | `Oeverlijn.lean` |
+| 4 Naburige erven | 5:37–5:47, 5:49, 5:52, 5:53, 5:59 | `Burenrecht.lean` |
+| 4 Vensters, overbouw en noodweg | 5:50, 5:51, 5:54–5:58 | `BouwenEnToegang.lean` |
+| 5 Mandeligheid | 5:60–5:69 | `Mandeligheid.lean` |
+| 6 Erfdienstbaarheden | 5:70–5:84 | `Erfdienstbaarheden.lean` |
 
 `Samenhang/Erftoegang.lean` vergelijkt het betreden van een erf (5:22) met verboden toegang (art. 461 [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md)).
 
@@ -223,6 +227,9 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 - **5:14 lid 3**: wijzen waarde en verkeersopvatting een andere hoofdzaak aan, dan beslist de verkeersopvatting.
 - **5:28 lid 2**: "aan wie het onderhoud is overgenomen" is gelezen als "van wie".
 - **5:29**: een overstroming geldt tot tien jaar als tijdelijk. Andere lezing: de rechter kan eerder vaststellen dat zij blijvend is.
+- **5:36 en 5:59**: "niet bevaarbaar" is bij elke watergang één kenmerk, zonder onderscheid tussen stromend water, sloot en gracht.
+- **5:71 lid 1**: een plicht tot aanbrengen bestaat alleen naast een last om te dulden of niet te doen ("bovendien"); een onderhoudsplicht (lid 2) kan de enige last zijn.
+- **5:75 lid 6**: bij mandeligheid mogen beiden het aangebrachte gebruiken en haalt niemand het alleen weg.
 - Een termijn waarna iets mag (5:6, 5:8) loopt tot dezelfde datum later. Een termijn waarbinnen iets moet (5:10, 5:11, 5:31) volgt de Algemene termijnenwet.
 
 ## Boek 6: verbintenissenrecht
