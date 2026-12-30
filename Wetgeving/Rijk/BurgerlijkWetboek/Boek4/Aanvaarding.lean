@@ -261,4 +261,7 @@ theorem art4_201_zwijgen (t : Option Dag) (o : Bool) : art4_201_heeftLegaat none
     art4_201_heeftLegaat (some 5) (some 4) none true = true ∧ art4_201_heeftLegaat (some 12) none (some 10) true = true ∧ art4_201_heeftLegaat (some 5) none none false = true := by
   refine ⟨rfl, by decide, by decide, by decide, by decide, by decide⟩
 
+/-- Op de laatste dag van de termijn kan hij nog kiezen; de dag erna niet meer. -/
+theorem art4_192_laatsteDag : ({ termijnTot := some 100 } : Stilzitten).geldtAls 100 = none ∧ ({ termijnTot := some 100, medeErfgenaamBeneficiair := some 100 } : Stilzitten).geldtAls 101 = some .beneficiair := by decide
+
 end Wetgeving.BurgerlijkWetboek

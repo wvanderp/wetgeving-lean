@@ -302,4 +302,7 @@ def rekeningAan (opvolger : Option String) : String := opvolger.getD "de erfgena
 /-- **Ook een vriendschappelijke executeur moet aan het eind verantwoording afleggen**: aan de vereffenaar als die hem opvolgt, anders aan de erfgenamen. -/
 theorem art4_151_rekening : rekeningAan none = "de erfgenamen" ∧ rekeningAan (some "vereffenaar") = "vereffenaar" ∧ art4_150_afronding true false = .zoalsVereffenaar ∧ art4_150_afronding true true = .aanErfgenamen := by decide
 
+/-- Zonder bezwaar is geen gang naar de kantonrechter nodig, en stelde de erflater hem vrij van overleg, dan ook met bezwaar niet. -/
+theorem art4_147_vrijgesteld : ({ nodigVoorSchuldenOfLasten := true } : Tegeldemaking).correct = true ∧ ({ nodigVoorSchuldenOfLasten := true, bezwaar := true, overlegUitgesloten := true } : Tegeldemaking).correct = true := by decide
+
 end Wetgeving.BurgerlijkWetboek

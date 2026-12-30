@@ -238,7 +238,10 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 - **4:7 lid 2**: legaten en giften die als legaat gelden staan niet in de rangorde en komen achteraan (4:120 lid 1). Voorrechten en zekerheden uit Boek 3 zijn niet meegenomen.
 - **4:12**: binnen een staak zijn halfbroers niet onderscheiden, omdat 4:11 lid 2 naar de band met de erflater kijkt.
 - **4:31 lid 1**: "niet met vruchtgebruik belaste goederen": "niet" hoort bij "belaste". Andere lezing: `art4_31_niet`.
+- **4:45 lid 2**: een vervreemdingsverbod vervalt zonder de beschikking mee te nemen, ook als het de beslissende beweegreden was; de nietigheid staat alleen in lid 1.
 - **4:82**: het uitstel tot het overlijden gaat ook bij insolventie van de langstlevende door. Andere lezing: 4:81 lid 2 geldt daarnaast.
+- **4:95 lid 1**: een onderhandse wil van wie niet kon lezen is nietig ("kan niet geldig worden gemaakt"). Andere lezing: vernietigbaar (4:109 lid 4).
+- **4:167**: een bewind dat alleen in een gemeenschappelijk belang is ingesteld, valt onder lid 2; lid 3 geldt pas als het ook voor de rechthebbende zelf is.
 - **4:192 lid 4**: aanvaardt een mede-erfgenaam beneficiair voordat de gestelde termijn afloopt, dan geldt wie blijft zwijgen als beneficiair en niet als zuiver aanvaardend.
 - **4:233 lid 2**: wie meer kreeg dan zijn aandeel, valt uit de verdeling weg; de anderen delen de boedel met alleen hun eigen inbreng.
 

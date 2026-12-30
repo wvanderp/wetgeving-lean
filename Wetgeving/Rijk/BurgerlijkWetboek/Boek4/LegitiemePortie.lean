@@ -295,4 +295,11 @@ def Boedelhouder.moetInlichten (legitimarisIsErfgenaam : Bool) : Boedelhouder �
 theorem art4_78_bank : Boedelhouder.erfgenaam.moetInlichten false = true ∧ (Boedelhouder.executeur false).moetInlichten false = false ∧ Boedelhouder.ander.moetInlichten false = false ∧
     WettelijkRecht.somIneens.inzageAlsLegitimaris false = true := by decide
 
+/-- De drie maanden zijn hard: een dag te laat verworpen, en de waarde gaat van de legitieme af. -/
+theorem art4_72_dagTeLaat : (Nagelaten.erfdeel true false).aftrek 80000 (Datum.nr ⟨2026, 1, 12⟩) (some (Datum.nr ⟨2026, 4, 14⟩)) = 80000 := by decide +kernel
+
+/-- **Elk bezwaar van art. 4:73 is op zichzelf genoeg om een legaat vrij te verwerpen**, en zonder bezwaar kan het niet. -/
+theorem art4_73_elkBezwaar (a b c d e : Bool) : (Nagelaten.legaat a b c d e).vrijTeVerwerpen = false ↔ a = false ∧ b = false ∧ c = false ∧ d = false ∧ e = false := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
 end Wetgeving.BurgerlijkWetboek

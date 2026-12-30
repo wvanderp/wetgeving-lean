@@ -120,4 +120,8 @@ theorem art4_117_lid3_verdeling (l : Nat) (ds : List Nat) (b : Option (List Nat)
     art4_117_lid3_bijdragen 900 [2, 1] none = [600, 300] ∧ art4_117_lid3_bijdragen 900 [2, 1] (some [1]) = [0, 900] :=
   ⟨evenredig_nietMeer _ _, by decide, by decide⟩
 
+/-- **Ouders en broers gaan voor grootouders, en die voor overgrootouders.** -/
+theorem art4_10_volgorde : art4_10_erfgenamen [{ band := .overgrootouder }, { band := .grootouder }, { band := .ouder }, { band := .broerOfZus }] = [{ band := .ouder }, { band := .broerOfZus }] ∧
+    art4_10_erfgenamen [{ band := .overgrootouder }, { band := .grootouder }] = [{ band := .grootouder }] := by decide
+
 end Wetgeving.BurgerlijkWetboek

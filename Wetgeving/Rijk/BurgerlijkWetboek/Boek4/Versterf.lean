@@ -154,4 +154,8 @@ theorem art4_12_zoalsArt10 (g : Wegvalgrond) (b : Erfband) (hb : b.plaatsvervull
     ({ band := b, leeft := false, afstammelingen := true } : Erfkandidaat).komtInAanmerking = (Stamtak.tak n (some g) [.tak "kind" none []]).erft 1 := by
   cases b <;> simp_all [Erfkandidaat.komtInAanmerking, Erfband.plaatsvervulling, Stamtak.erft, Stamtak.eenErft]
 
+/-- Wie in de zesde graad bestaat, krijgt nog het hele deel van zijn staak. -/
+theorem art4_12_zesdeGraad_deel : art4_12_staaksgewijs 5 600 [.tak "oom" (some .bestaatNietMeer) [.tak "neef" none []]] = [("neef", 600)] ∧
+    art4_12_staaksgewijs 5 600 [.tak "oom" (some .bestaatNietMeer) [.tak "neef" (some .bestaatNietMeer) [.tak "kind" none []]]] = [] := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

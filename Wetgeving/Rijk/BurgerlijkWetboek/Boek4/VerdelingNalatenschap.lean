@@ -119,4 +119,7 @@ def art4_15_lid3_vorderingen (saldo : Nat) (echtgenoot : Nat) (kinderen : List (
 /-- Zonder inbreng komt daar hetzelfde uit als bij de gewone verdeling van art. 4:13; met een voorgeschreven inbreng krijgt het bevoordeelde kind een kleinere vordering. -/
 theorem art4_15_lid3_inbreng : art4_15_lid3_vorderingen 300000 1 [(1, 0), (1, 0)] = (art4_13_verdeling 340000 40000 0 1 [1, 1]).vorderingen ∧ art4_15_lid3_vorderingen 300000 1 [(1, 30000), (1, 0)] = [80000, 110000] := by decide
 
+/-- Wie in een latere ronde precies zijn aandeel al heeft, doet nog mee en krijgt nul; de laatste krijgt de hele boedel. -/
+theorem art4_233_precies : inbrengverdeling 60000 [(1, 200000), (1, 60000), (1, 0)] = [0, 0, 60000] ∧ inbrengverdeling 60000 [(1, 200000), (1, 70000), (1, 0)] = [0, 0, 60000] ∧ inbrengverdeling 60000 [(1, 200000), (1, 20000), (1, 0)] = [0, 20000, 40000] := by decide
+
 end Wetgeving.BurgerlijkWetboek

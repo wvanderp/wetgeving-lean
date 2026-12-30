@@ -300,4 +300,13 @@ def Ongedaanmaking.derdeHoudtRecht (o : Ongedaanmaking) (verkregen : Dag) : Bool
 theorem art4_18_auto : let o : Ongedaanmaking := { overleden := Datum.nr ⟨2026, 2, 3⟩, verklaring := Datum.nr ⟨2026, 4, 1⟩, ingeschreven := Datum.nr ⟨2026, 4, 1⟩ }
     o.derdeHoudtRecht (Datum.nr ⟨2026, 3, 1⟩) = true ∧ o.derdeHoudtRecht (Datum.nr ⟨2026, 6, 1⟩) = false := by decide +kernel
 
+/-- Tekenen en inschrijven mag op dezelfde dag, maar niet in de omgekeerde volgorde. -/
+theorem art4_18_zelfdeDag : let o : Ongedaanmaking := { overleden := Datum.nr ⟨2026, 2, 3⟩, verklaring := Datum.nr ⟨2026, 4, 1⟩, ingeschreven := Datum.nr ⟨2026, 4, 1⟩ }
+    o.geldig = true ∧ { o with ingeschreven := Datum.nr ⟨2026, 3, 31⟩ }.geldig = false ∧ { o with volmachtVoldoet := false }.geldig = false ∧ { o with notarieel := false }.geldig = false := by decide +kernel
+
+/-- Een meerderjarig kind met een termijn hoeft niet langs de kantonrechter; voor een minderjarig kind volstaat diens goedkeuring. -/
+theorem art4_17_eenVanBeide (g v : Bool) : ({ heeftWilsrecht := true, termijnGesteld := true, goedkeuringKantonrechter := g } : VroegeBetaling).mag = true ∧
+    ({ heeftWilsrecht := true, termijnGesteld := true, vrijBeheer := false, goedkeuringKantonrechter := true } : VroegeBetaling).mag = true ∧ ({ heeftWilsrecht := true, vrijBeheer := v, goedkeuringKantonrechter := g } : VroegeBetaling).mag = false := by
+  cases g <;> cases v <;> decide
+
 end Wetgeving.BurgerlijkWetboek

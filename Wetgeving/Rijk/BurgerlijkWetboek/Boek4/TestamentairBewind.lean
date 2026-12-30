@@ -471,4 +471,8 @@ theorem art4_181_opzeggen (z : Bewindsopzegging) (d : Dag) : ({ gedaan := Datum.
     z.eindigtOp .overig d = none := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by simp [Bewindsopzegging.eindigtOp, Opzegbaarbewind.naJaren]⟩
 
+/-- **Een stichting kan een bewind na dertig jaar opzeggen**, niet op de dag dat die dertig jaar vol zijn maar de dag erna; een gemeenschappelijk bewind na vijf. -/
+theorem art4_178_dertigJaar : ({ gedaan := Datum.nr ⟨2050, 3, 2⟩ } : Bewindsopzegging).eindigtOp .voorRechtspersoon (Datum.nr ⟨2020, 3, 1⟩) = some (Datum.nr ⟨2050, 4, 2⟩) ∧
+    ({ gedaan := Datum.nr ⟨2050, 3, 1⟩ } : Bewindsopzegging).eindigtOp .voorToekomstigeOfLast (Datum.nr ⟨2020, 3, 1⟩) = none ∧ ({ gedaan := Datum.nr ⟨2025, 3, 1⟩ } : Bewindsopzegging).eindigtOp .gemeenschappelijkBelang (Datum.nr ⟨2020, 3, 1⟩) = none := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

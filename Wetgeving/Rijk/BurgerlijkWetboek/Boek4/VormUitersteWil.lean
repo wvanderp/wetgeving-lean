@@ -319,4 +319,15 @@ def art4_114_herroepen (stukVernietigd : Bool) (doorErflater : Option Bool) : Bo
 /-- **Wie beweert dat een ander het codicil verscheurde, moet dat bewijzen**; lukt dat, dan geldt het nog, en is de dader onwaardig (art. 4:3). -/
 theorem art4_114_verscheurd : art4_114_herroepen true none = true ∧ art4_114_herroepen true (some false) = false ∧ art4_3_onwaardig [(.knoeienMetUitersteWil, false)] = true := by decide
 
+/-- Wie precies zes maanden na het einde van de nood sterft, heeft nog een goed noodtestament. -/
+theorem art4_107_laatsteDag : art4_107_vernietigbaar (some (Datum.nr ⟨2026, 1, 1⟩)) 0 (Datum.nr ⟨2026, 7, 1⟩) = false := by decide +kernel
+
+/-- **Elk van deze drie gebreken is op zichzelf genoeg voor nietigheid**: geen handtekening van de erflater, geen handtekening van de ambtenaar, of een onbevoegde. -/
+theorem art4_109_elkGebrek (t : Noodtestament) (b : Bool) (h : t.erflaterTekendeOfVerklaarde = false ∨ t.ambtenaarTekende = false ∨ t.situatie.bevoegd t.ambtenaar = false) : t.geldigheid b = .nietig := by
+  rcases h with h | h | h <;> simp [Noodtestament.geldigheid, h]
+
+/-- **Mist een notariële wil één van beide handtekeningen, dan is hij nietig**; een ander vormgebrek maakt hem alleen vernietigbaar. -/
+theorem art4_109_handtekening (b v : Bool) : (Wilsakte.notarieel false b v).geldigheid false = .nietig ∧ (Wilsakte.notarieel b false v).geldigheid false = .nietig ∧ (Wilsakte.notarieel true true false).geldigheid false = .vernietigbaar := by
+  cases b <;> cases v <;> decide
+
 end Wetgeving.BurgerlijkWetboek

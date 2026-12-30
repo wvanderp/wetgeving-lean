@@ -517,4 +517,13 @@ theorem art4_226_neef : art4_226_vervalt (Datum.nr ⟨2006, 1, 1⟩) (Datum.nr �
     Bereidheid.niemand.ontvanger false = .staat ∧ Bereidheid.allen.ontvanger true = .echtgenoot ∧ art4_226_staatVerkoopt voorbeeldGrond false false = false ∧ art4_226_staatVerkoopt voorbeeldFiets false false = true ∧
     art4_225_opsporen false = true ∧ art4_225_eindigt true true false = false := by decide +kernel
 
+/-- **Zonder klaarblijkelijke benadeling, zonder verwerping of zonder verzoek vereffent de rechtbank niet voor de schuldeisers van een erfgenaam.** -/
+theorem art4_205_alleDrie (a b : Bool) : art4_205_medeVoorSchuldeisers false a b = false ∧ art4_205_medeVoorSchuldeisers a false b = false ∧ art4_205_medeVoorSchuldeisers a b false = false := by cases a <;> cases b <;> decide
+
+/-- Is er niets anders meer te verkopen, dan gaat ook het vermaakte schilderij weg. -/
+theorem art4_215_laatsteGoed : ({ nodigVoorSchulden := true, opeisbaarDoorSchuldeiser := true } : Vereffeningsverkoop).correct = true := by decide
+
+/-- **Tijdens de vereffening gelden van titel 7 precies deze regels**: redelijkheid, zaaksvervanging, gebruik, noodzakelijk beheer en de straf op verzwijgen; niet het gezamenlijke beheer van art. 3:170 lid 2 of de regeling van art. 3:168. -/
+theorem art4_222_precies : [166, 167, 168, 169, 170].map (art4_222_geldt · 1) = [true, true, false, true, true] ∧ art4_222_geldt 170 2 = false ∧ art4_222_geldt 194 2 = true := by decide
+
 end Wetgeving.BurgerlijkWetboek
