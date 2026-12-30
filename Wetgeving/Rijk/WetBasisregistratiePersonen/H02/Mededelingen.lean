@@ -75,12 +75,19 @@ def art2_27_37_mededelingen : List Mededelingsplicht := [
   ⟨"2.35 lid 2", college, .collegeAndereGemeente,
     "kennisgeving krachtens verdrag voor een andere gemeente", .terstond⟩,
   ⟨"2.35 lid 3", .onzeMinister, .belanghebbendCollege,
+    "inlichtingen voor de taak", .zoSpoedigMogelijk⟩,
+  ⟨"2.35 lid 3", college, .belanghebbendCollege,
     "inlichtingen voor de taak", .zoSpoedigMogelijk⟩ ]
 
 /-- Art. 2.29 lid 2: de mededeling van de Minister van JenV blijft achterwege als art. 2.14 lid 3
 geldt (uitreiking of afstand in een gemeente). -/
 @[artikel "2.29" 2]
 def art2_29_lid2_mededelingNodig (art2_14_lid3 : Bool) : Bool := !art2_14_lid3
+
+/-- **De minister hoeft niet te melden wat de gemeente zelf al uitreikte.** Komt het gegeven over het Nederlanderschap uit de uitreiking in een gemeente (art. 2.14 lid 3), dan
+vervalt zijn mededeling; komt het uit het register, dan niet. -/
+theorem art2_29_art2_14 (r u : Bool) : art2_29_lid2_mededelingNodig (art2_14_bron r u == some .uitreikingOfMededelingGemeente) = !u ∧
+    (art2_14_bron r u = some .registerRWN ↔ r = true ∧ u = false) := by cases r <;> cases u <;> decide
 
 /-- Art. 2.34 lid 1 en 2: terugmeldplicht. Bij authentieke gegevens altijd; bij andere gegevens
 alleen voor bestuursorganen die Onze Minister (lid 2) of het college voor eigen organen (lid 4)
@@ -97,6 +104,10 @@ def art2_34_lid5_doorsturen (overgenomenUitAndereRegistratie : Bool) : Bool :=
 
 /-- Gerede twijfel over een authentiek gegeven moet worden gemeld, ook zonder aanwijzing. -/
 theorem art2_34_authentiekAltijd (a : Bool) : art2_34_terugmeldplicht true true a = true := rfl
+
+/-- **Zonder gerede twijfel geen melding, en over andere gegevens alleen wie is aangewezen.** -/
+theorem art2_34_anderGegeven (g a : Bool) : art2_34_terugmeldplicht g false a = (g && a) ∧ art2_34_terugmeldplicht false g a = false := by
+  cases g <;> cases a <;> decide
 
 /-! ## § 4a. Art. 2.37a–2.37g: ondersteuning bij adresonderzoek -/
 
@@ -140,6 +151,10 @@ tot discriminatoire selectie leiden (bijvoorbeeld een postcode als stand-in voor
 niet onder lid 3; daarvoor gelden alleen de algemene regels (art. 2.37c lid 3, 2.37g, AVG). -/
 theorem art2_37a_lid3_alleenGenoemdeGegevens :
     art2_37a_verwerkingToegestaan .adres false true = true := rfl
+
+/-- **Van de bijzondere gegevens mag alleen gezondheid worden gebruikt.** Nationaliteit mag wel, zolang zij niet tot discriminatoire selectie leidt en geen bijzonder gegeven is. -/
+theorem art2_37a_lid2_gezondheid (s : Art2_37_Gegevenssoort) : (art2_37a_verwerkingToegestaan s true false = true ↔ s = .gezondheid) ∧
+    art2_37a_verwerkingToegestaan s false false = true := by cases s <;> decide
 
 /-- Art. 2.37b: wie aan Onze Minister mag melden (in plaats van aan het college). -/
 @[artikel "2.37b"]
@@ -189,6 +204,16 @@ def Art2_37_Analyse.rechtmatig (a : Art2_37_Analyse) : Bool :=
   (!a.profielen || a.menselijkeTussenkomstBijOntwikkeling) &&
     a.gegevens.all (fun s => !(s.discriminatiegevoelig && a.leidtTotDiscriminatoireSelectie))
 
+/-- **Een profiel zonder mens erbij mag niet, en geboorteplaats erin mag niet als dat tot discriminatie leidt.** Zonder profiel hoeft er geen mens mee te kijken bij de
+ontwikkeling. -/
+theorem art2_37_profiel :
+    let a : Art2_37_Analyse := { bronnen := [.meldingen], profielen := true, menselijkeTussenkomstBijOntwikkeling := true, gegevens := [.adres, .geboorteplaats],
+                                 leidtTotDiscriminatoireSelectie := false }
+    a.rechtmatig = true ∧ ({ a with menselijkeTussenkomstBijOntwikkeling := false } : Art2_37_Analyse).rechtmatig = false ∧
+    ({ a with menselijkeTussenkomstBijOntwikkeling := false, profielen := false } : Art2_37_Analyse).rechtmatig = true ∧
+    ({ a with leidtTotDiscriminatoireSelectie := true } : Art2_37_Analyse).rechtmatig = false ∧
+    ({ a with leidtTotDiscriminatoireSelectie := true, gegevens := [.adres] } : Art2_37_Analyse).rechtmatig = true := by decide
+
 /-- Art. 2.37d: Onze Minister deelt resultaten mee aan het college van de gemeente waar de persoon
 mogelijk moet worden ingeschreven, of aan de bijhoudingsgemeente, met de redenen (lid 2). -/
 @[artikel "2.37d"]
@@ -216,6 +241,10 @@ def art2_37g_onderzoekZorgvuldig (passendeMaatregelen voorafgaandeMenselijkeCont
     Bool :=
   passendeMaatregelen && voorafgaandeMenselijkeControle
 
+/-- **De mens komt twee keer langs**: bij het maken van het profiel (art. 2.37c lid 3) en voordat de gemeente iemand onderzoekt (art. 2.37g). Het een vervangt het ander niet. -/
+theorem art2_37g_menselijkeControle (p : Bool) : art2_37g_onderzoekZorgvuldig p false = false ∧ art2_37g_onderzoekZorgvuldig p true = p := by
+  cases p <;> decide
+
 /-- Art. 2.37c lid 5 en 2.37f lid 2: voorhang van vier weken bij beide kamers. -/
 @[artikel "2.37c"]
 def art2_37c_voorhangDagen : Nat := weken 4
@@ -242,6 +271,15 @@ def art2_32_mededelingen : List Mededelingsplicht := mededelingenVan "2.32"
 verstrekken elkaar inlichtingen. -/
 @[artikel "2.35"]
 def art2_35_mededelingen : List Mededelingsplicht := mededelingenVan "2.35"
+
+/-- **Griffiers en de minister van Justitie melden altijd aan de bijhoudingsgemeente; de burgerlijke stand alleen aan het eigen college**, dat het zo nodig doorgeeft (art. 2.35). -/
+theorem art2_27_37_wieAanWie : art2_27_37_mededelingen.all (fun m =>
+      (m.van != .griffier && m.van != .ministerJenV || m.aan == .collegeBijhoudingsgemeente) &&
+      ((m.van == .ambtenaarBurgerlijkeStand) == (m.aan == .eigenCollege))) = true := by decide
+
+/-- **Inlichtingen moeten de minister en de colleges elkaar allebei geven** (art. 2.35 lid 3). Doorgeven aan een andere gemeente gaat terstond. -/
+theorem art2_35_overEnWeer : (art2_27_37_mededelingen.filter (·.aan == .belanghebbendCollege)).map (·.van) = [.onzeMinister, college] ∧
+    (art2_27_37_mededelingen.filter (·.aan == .collegeAndereGemeente)).all (·.spoed == .terstond) = true := by decide
 
 /-- Art. 2.31, 2.33, 2.36 en 2.37: plichten die pas bij AMvB ontstaan. -/
 @[artikel "2.31", artikel "2.37"]

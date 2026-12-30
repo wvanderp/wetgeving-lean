@@ -34,6 +34,10 @@ AMvB bepaalde gevallen. -/
 def art2_1_nieuwGegevenOpnemen (nogIngezetene feitUitIngezetenTijd amvb : Bool) : Bool :=
   nogIngezetene || feitUitIngezetenTijd || amvb
 
+/-- **Een scheiding van vóór het vertrek komt er nog bij, een huwelijk van daarna niet**, tenzij een algemene maatregel van bestuur anders bepaalt. -/
+theorem art2_1_naVertrek : art2_1_nieuwGegevenOpnemen false true false = true ∧ art2_1_nieuwGegevenOpnemen false false false = false ∧
+    art2_1_nieuwGegevenOpnemen false false true = true ∧ art2_1_nieuwGegevenOpnemen true false false = true := by decide
+
 /-! ## § 2. Art. 2.2–2.6: de inschrijving -/
 
 /-- Art. 2.2: de grondslagen van inschrijving. -/
@@ -73,6 +77,13 @@ theorem art2_3_alleenDeMoeder :
       { akteInNederland := true, geboorteplaatsInNederland := true, moederIngezetene := false }
       = false := rfl
 
+/-- **Een baby van een ingezeten moeder staat er vanzelf in, maar niet als zij in het buitenland beviel** of als er alleen een buitenlandse akte is. -/
+theorem art2_3_bevallingInBuitenland :
+    let f : Art2_3_Feiten := { akteInNederland := true, geboorteplaatsInNederland := true, moederIngezetene := true }
+    art2_3_inschrijvingOpGeboorteakte f = true ∧ art2_3_inschrijvingOpGeboorteakte { f with geboorteplaatsInNederland := false } = false ∧
+    art2_3_inschrijvingOpGeboorteakte { f with akteInNederland := false } = false ∧
+    art2_3_inschrijvingOpGeboorteakte { f with kindAlIngeschreven := true } = false := by decide
+
 /-- Feiten bij art. 2.4 en 2.19 (eerste inschrijving van een ingezetene). -/
 @[artikel "2.4"]
 structure Art2_4_Feiten where
@@ -111,6 +122,14 @@ theorem art2_4_geenRechtmatigVerblijf (p : Perioden) (f : Art2_4_Feiten)
     (h : f.rechtmatigVerblijf = false) : art2_4_inschrijven p f = false := by
   simp [art2_4_inschrijven, h]
 
+/-- **Vier maanden is te kort, 122 dagen niet.** Verder houdt elke voorwaarde de inschrijving tegen: geen adres in de gemeente, een identiteit die niet
+vaststaat, een uitgesloten groep of een inschrijving die er al is. -/
+theorem art2_4_voorwaarden :
+    let f : Art2_4_Feiten := { rechtmatigVerblijf := true, verwachteDagenInNederland := 122, adresInGemeente := true, identiteitVastgesteld := true }
+    art2_4_inschrijven {} f = true ∧ art2_4_inschrijven {} { f with verwachteDagenInNederland := 121 } = false ∧
+    art2_4_inschrijven {} { f with adresInGemeente := false } = false ∧ art2_4_inschrijven {} { f with identiteitVastgesteld := false } = false ∧
+    art2_4_inschrijven {} { f with uitgeslotenCategorie := true } = false ∧ art2_4_inschrijven {} { f with alIngeschreven := true } = false := by decide
+
 /-- Art. 2.5: inschrijving van iemand die komt uit Aruba, Curaçao, Sint Maarten of een openbaar
 lichaam pas na overlegging van een verhuisbericht (lid 1), tenzij het college afwijkt omdat het
 vertrek anderszins blijkt of betrokkene daar niet ingeschreven was (lid 2). -/
@@ -118,6 +137,11 @@ vertrek anderszins blijkt of betrokkene daar niet ingeschreven was (lid 2). -/
 def art2_5_inschrijvingMogelijk (komtUitCaribischGebied verhuisberichtOvergelegd
     collegeWijktAfLid2 : Bool) : Bool :=
   !komtUitCaribischGebied || verhuisberichtOvergelegd || collegeWijktAfLid2
+
+/-- **Wie van Curaçao komt, heeft een verhuisbericht nodig, wie uit Duitsland komt niet.** Blijkt het vertrek op een andere manier, dan kan het college
+zonder. -/
+theorem art2_5_verhuisbericht : art2_5_inschrijvingMogelijk true false false = false ∧ art2_5_inschrijvingMogelijk true true false = true ∧
+    art2_5_inschrijvingMogelijk true false true = true ∧ art2_5_inschrijvingMogelijk false false false = true := by decide
 
 /-- Art. 2.6 lid 2: wat de AMvB kan regelen voor uitgesloten categorieën. -/
 @[artikel "2.6" 2]
@@ -289,6 +313,11 @@ van een ander land een akte heeft opgemaakt, wordt aan die akte ontleend. -/
 def art2_8_lid3_consulaireAkte (feitInNederland consulaireAkte : Bool) : Bool :=
   feitInNederland && consulaireAkte
 
+/-- **Een huwelijk op het consulaat in Amsterdam telt, een huwelijk op een consulaat in het buitenland niet via deze weg.** Voor een gewoon feit in Nederland
+gaat de akte in de registers voor. -/
+theorem art2_8_feitInNederland : art2_8_lid3_consulaireAkte true true = true ∧ art2_8_lid3_consulaireAkte false true = false ∧
+    art2_8_lid3_consulaireAkte true false = false ∧ art2_8_lid1_bron true = .akteInRegisters ∧ art2_8_lid1_bron false = .ander := by decide
+
 /-- Art. 2.8a lid 2: de geschriften voor een levenloos geboren kind (feit buiten Nederland). -/
 @[artikel "2.8a" 2]
 inductive Art2_8a_Geschrift where
@@ -373,6 +402,16 @@ def art2_9_opneembaar (f : Art2_9_Feiten) : Bool :=
   !f.buitenlandsOfConsulairGeschrift || !f.tenMinsteEenVreemdeling || f.verklaringAfgelegd ||
     f.verklaringNietVereist
 
+/-- **Twee Nederlanders die in het buitenland trouwen, hoeven niets te verklaren; is een van hen vreemdeling, dan wel.** Na tien jaar, na het einde van het
+huwelijk of bij opneming door het college zelf hoeft het niet meer. Bij een Nederlandse akte speelt het nooit. -/
+theorem art2_9_verklaring :
+    let f : Art2_9_Feiten := { buitenlandsOfConsulairGeschrift := true, tenMinsteEenVreemdeling := true, verklaringAfgelegd := false,
+                               jarenSindsVoltrekking := 9 }
+    art2_9_opneembaar f = false ∧ art2_9_opneembaar { f with tenMinsteEenVreemdeling := false } = true ∧
+    art2_9_opneembaar { f with verklaringAfgelegd := true } = true ∧ art2_9_opneembaar { f with jarenSindsVoltrekking := 10 } = true ∧
+    art2_9_opneembaar { f with geeindigd := true } = true ∧ art2_9_opneembaar { f with ambtshalve := true } = true ∧
+    art2_9_opneembaar { f with buitenlandsOfConsulairGeschrift := false } = true := by decide
+
 /-- Een Unieburger met verblijfsrecht hoeft geen verklaring af te leggen. Een vreemdeling met een
 studievergunning (art. 8 onder a) wel. -/
 example :
@@ -419,12 +458,28 @@ theorem art2_10_lid3_nietVoorAkten :
     art2_10_ontleenbaar { geschrift := .buitenlandseAkte, familierechtelijk := false,
                           aannemelijkOnjuist := true } = true := rfl
 
+/-- **Een verklaring onder eed is het zwakste bewijs.** Zij moet zijn nagetrokken, en voor familie en huwelijk telt zij niet als er een echt geschrift te krijgen
+is. Strijd met de openbare orde, zoals bij een kindhuwelijk, houdt elk buitenlands stuk tegen, maar geen Nederlandse akte of uitspraak. -/
+theorem art2_10_eedEnOpenbareOrde (f : Bool) :
+    let e : Art2_10_Feiten := { geschrift := .verklaringOnderEed, familierechtelijk := f, geverifieerd := true }
+    art2_10_ontleenbaar e = true ∧ art2_10_ontleenbaar { e with geverifieerd := false } = false ∧
+    art2_10_ontleenbaar { e with cOfDVerschafbaar := true } = !f ∧ art2_10_ontleenbaar { e with aannemelijkOnjuist := true } = false ∧
+    art2_10_ontleenbaar { e with geschrift := .buitenlandsGeschrift, aannemelijkOnjuist := true } = false ∧
+    art2_10_ontleenbaar { e with geschrift := .buitenlandsGeschrift, geverifieerd := false, cOfDVerschafbaar := true } = true ∧
+    art2_10_ontleenbaar { e with geschrift := .buitenlandseAkte, strijdOpenbareOrde := true } = false ∧
+    art2_10_ontleenbaar { e with geschrift := .nlAkte, strijdOpenbareOrde := true } = true ∧
+    art2_10_ontleenbaar { e with geschrift := .nlUitspraak, strijdOpenbareOrde := true } = true := by cases f <;> decide
+
 /-- Art. 2.11: geen gegevens over een kind dat bij de inschrijving van de ouder al overleden was
 en zelf geen ingeschrevene is, behalve op verzoek van de ouder (art. 2.56a). -/
 @[artikel "2.11"]
 def art2_11_kindOpnemen (kindOverledenBijInschrijving kindIngeschreven verzoekArt2_56a : Bool) :
     Bool :=
   !kindOverledenBijInschrijving || kindIngeschreven || verzoekArt2_56a
+
+/-- **Een kind dat vóór de komst naar Nederland overleed, staat er niet in, tenzij de ouder erom vraagt.** Een kind dat zelf is ingeschreven of nog leefde wel. -/
+theorem art2_11_overledenKind : art2_11_kindOpnemen true false false = false ∧ art2_11_kindOpnemen true false true = true ∧
+    art2_11_kindOpnemen true true false = true ∧ art2_11_kindOpnemen false false false = true := by decide
 
 /-- Art. 2.12: van wie advies wordt ingewonnen bij gerede twijfel. -/
 @[artikel "2.12"]
@@ -440,6 +495,10 @@ def art2_12_adviseurs (geredeTwijfel twijfelBlijftOfAfwijken : Bool) : List Art2
   if !geredeTwijfel then []
   else if twijfelBlijftOfAfwijken then [.ambtenaarBurgerlijkeStand, .commissieBurgerlijkeStaatEnNationaliteit]
   else [.ambtenaarBurgerlijkeStand]
+
+/-- **De Commissie komt nooit als eerste.** Zij adviseert alleen als de ambtenaar van de burgerlijke stand dat al deed, en alleen bij twijfel. -/
+theorem art2_12_volgorde (g t : Bool) : ((art2_12_adviseurs g t).contains .commissieBurgerlijkeStaatEnNationaliteit = (g && t)) ∧
+    (art2_12_adviseurs g t).head? = if g then some .ambtenaarBurgerlijkeStand else none := by cases g <;> cases t <;> decide
 
 /-! ## Art. 2.13–2.17: curatele, gezag, nationaliteit en verblijfsrecht -/
 
@@ -526,6 +585,9 @@ def art2_20_lid3_datum (aangifte : Option (Dag × Bool)) (opgegeven mededelingVo
 def art2_20_lid1_ontlenen (aannemelijkOnjuist identiteitVastgesteld : Bool) : Bool :=
   !aannemelijkOnjuist && identiteitVastgesteld
 
+/-- **Een ongeloofwaardig adres neemt het college niet over**, en zonder vaststaande identiteit ook geen geloofwaardig adres. -/
+theorem art2_20_schijnadres (i : Bool) : art2_20_lid1_ontlenen true i = false ∧ art2_20_lid1_ontlenen false i = i := by cases i <;> decide
+
 /-- Art. 2.21 lid 1 (en art. 2.43 lid 1): de vertrekdrempel: naar redelijke verwachting
 gedurende een jaar ten minste twee derde van de tijd buiten Nederland. -/
 @[artikel "2.21" 1]
@@ -549,6 +611,11 @@ de ingezetene kosteloos een verhuisbericht. -/
 def art2_21_lid5_verhuisbericht (bestemming : Option CaribischGebied) : Bool :=
   bestemming.isSome
 
+/-- **Het verhuisbericht bij vertrek is hetzelfde papier dat bij terugkomst nodig is.** Wie naar Saba gaat krijgt het mee (art. 2.21 lid 5), en wie van Saba komt
+wordt zonder dat bericht niet ingeschreven (art. 2.5). Wie naar België gaat krijgt niets. -/
+theorem art2_21_art2_5 (g : CaribischGebied) : art2_21_lid5_verhuisbericht (some g) = true ∧
+    art2_5_inschrijvingMogelijk true false false = false ∧ art2_21_lid5_verhuisbericht none = false := by cases g <;> decide
+
 /-- Feiten bij art. 2.22 (vertrek onbekend waarheen). -/
 @[artikel "2.22"]
 structure Art2_22_Feiten where
@@ -566,6 +633,18 @@ def art2_22_ambtshalveVertrek (f : Art2_22_Feiten) : Bool :=
 /-- Art. 2.22 lid 2: de vertrekdatum is de dag van bekendmaking van het voornemen. -/
 @[artikel "2.22" 2]
 def art2_22_lid2_datum (bekendmakingVoornemen : Dag) : Dag := bekendmakingVoornemen
+
+/-- **Iemand die onvindbaar is, wordt pas uitgeschreven na echt onderzoek.** Is hij bereikbaar, of heeft hij zelf iets gemeld, dan kan het niet. -/
+theorem art2_22_onderzoekNodig : art2_22_ambtshalveVertrek ⟨true, true, true⟩ = true ∧ art2_22_ambtshalveVertrek ⟨true, true, false⟩ = false ∧
+    art2_22_ambtshalveVertrek ⟨true, false, true⟩ = false ∧ art2_22_ambtshalveVertrek ⟨false, true, true⟩ = false := by decide
+
+/-- **Welke datum er komt te staan, hangt af van wie het meldt.** Bij een geboorte is het de geboortedag. Bij een aangifte die te laat is, en bij opneming door
+het college zelf, loopt de datum achter op wat er echt gebeurde. -/
+theorem art2_18_tot_2_22_datum (gebeurd ontvangen voornemen : Dag) :
+    art2_18_inschrijvingsdatum gebeurd = gebeurd ∧ art2_20_lid3_datum (some (ontvangen, true)) gebeurd voornemen = gebeurd ∧
+    art2_20_lid3_datum (some (ontvangen, false)) gebeurd voornemen = art2_19_datum (some ontvangen) voornemen ∧
+    art2_20_lid3_datum none gebeurd voornemen = art2_19_datum none voornemen ∧ art2_19_datum none voornemen = art2_22_lid2_datum voornemen :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 2.23: welk briefadres wordt opgenomen. -/
 @[artikel "2.23"]
@@ -594,12 +673,22 @@ theorem art2_23_altijdAdres (a b : Bool) :
     (art2_23_briefadres true false a b).isSome = true := by
   cases a <;> cases b <;> rfl
 
+/-- **Met een gewoon huis is een briefadres niet mogelijk**, tenzij iemand in een aangewezen instelling woont of gevaar loopt; dan moet hij er zelf om vragen.
+Het adres van de gemeente is het laatste redmiddel. -/
+theorem art2_23_metWoonadres (a b : Bool) : art2_23_briefadres false false a b = none ∧
+    art2_23_briefadres false true a b = (if a then some .opAangifte else none) ∧ art2_23_briefadres true false true b = some .opAangifte ∧
+    art2_23_briefadres true false false true = some .briefadresgever ∧ art2_23_briefadres true false false false = some .gemeentehuis := by
+  cases a <;> cases b <;> decide
+
 /-! ## Art. 2.24–2.26 -/
 
 /-- Art. 2.24 lid 1: het BSN wordt opgenomen vóór de eerste verstrekking. -/
 @[artikel "2.24" 1]
 def art2_24_bsnTijdig (bsnOpgenomen : Bool) (eersteVerstrekking : Bool) : Bool :=
   !eersteVerstrekking || bsnOpgenomen
+
+/-- **Zonder burgerservicenummer gaan er geen gegevens de deur uit.** -/
+theorem art2_24_eerstBsn : art2_24_bsnTijdig false true = false ∧ art2_24_bsnTijdig true true = true ∧ art2_24_bsnTijdig false false = true := by decide
 
 /-- Art. 2.25: waarop de opneming van het naamgebruik berust. -/
 @[artikel "2.25"]
@@ -618,8 +707,9 @@ def art2_25_opnemen : Art2_25_Grondslag → Bool
   | .verzoek schriftelijk band ontnomen => schriftelijk && BurgerlijkWetboek.art1_9_bevoegd band ontnomen
   | .uitspraak => true
 
-/-- Na een scheiding kan de naam van de ex-partner worden opgenomen, maar niet meer na een nieuw huwelijk. -/
-example : art2_25_opnemen (.verzoek true (.geeindigd (.echtscheiding true) false) false) = true ∧
+/-- **Na een scheiding kan de naam van de ex-partner worden opgenomen, maar niet meer na een nieuw huwelijk.** Een mondeling verzoek is niet genoeg. -/
+theorem art2_25_naamVanEx : art2_25_opnemen .uitspraak = true ∧
+    art2_25_opnemen (.verzoek false (.geeindigd (.echtscheiding true) false) false) = false ∧ art2_25_opnemen (.verzoek true (.geeindigd (.echtscheiding true) false) false) = true ∧
     art2_25_opnemen (.verzoek true (.geeindigd (.echtscheiding true) true) false) = false := by decide
 
 /-- Art. 2.26 (en art. 2.76): waarover een aantekening wordt geplaatst. -/
@@ -640,6 +730,11 @@ def art2_26_aantekeningMogelijk (a : Aantekening) (g : Art2_7_AlgemeenGegeven) :
   | .strijdOpenbareOrde => g == .burgerlijkeStaat
   | .verstrekkingsbeperking => false
   | _ => true
+
+/-- **In strijd met de openbare orde kan een huwelijk zijn, geen adres.** Onjuist kan elk gegeven zijn. -/
+theorem art2_26_openbareOrde (g : Art2_7_AlgemeenGegeven) : (art2_26_aantekeningMogelijk .strijdOpenbareOrde g = true ↔ g = .burgerlijkeStaat) ∧
+    art2_26_aantekeningMogelijk .onjuist g = true ∧ art2_26_aantekeningMogelijk .onderzoek g = true ∧
+    art2_26_aantekeningMogelijk .verstrekkingsbeperking g = false := by cases g <;> decide
 
 /-! ## Art. 2.14 en 2.16: bronnen voor Nederlanderschap en verblijfsrecht -/
 
@@ -672,5 +767,11 @@ def art2_14_bron (registerAkte uitreikingInGemeente : Bool) : Option Art2_14_Bro
 /-- Art. 2.16: gegevens over het verblijfsrecht komen uit mededelingen van de Minister van JenV. -/
 @[artikel "2.16"]
 def art2_16_bron : Bron := .mededelingMinisterJenV
+
+/-- **De geboortedatum uit de asielprocedure telt alleen als er niets beters is.** Kan het college haar zelf vaststellen, of heeft de minister haar niet
+vastgesteld, dan komt zij niet van hem. Zijn mededeling over het verblijfsrecht volgt het college altijd (art. 2.16). -/
+theorem art2_17_laatsteRedmiddel (r m : Bool) : art2_17_bron true r m = (if !r && m then some art2_16_bron else none) ∧
+    art2_17_bron false r m = none ∧ art2_13_bron .curatele = some .curateleEnBewindregister ∧ art2_13_bron .gezag = some .gezagsregister ∧
+    art2_13_bron .nationaliteit = none := by cases r <;> cases m <;> decide
 
 end Wetgeving.WetBasisregistratiePersonen

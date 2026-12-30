@@ -1,3 +1,4 @@
+import Basis.Kalender
 import Basis.Verwijzing
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Burger
 
@@ -72,8 +73,8 @@ structure Art4_18_Feiten where
   op100 : Inschrijvingsvorm
   deriving DecidableEq, Repr
 
-/-- De dag honderd jaar na de geboorte, met 365,25 dagen per jaar (vereenvoudigd). -/
-def honderdJaarNa (geboorte : Dag) : Dag := geboorte + 36525
+/-- De dag "vallende honderd jaar na de geboorte": de honderdste verjaardag. -/
+def honderdJaarNa (geboorte : Dag) : Dag := Kalender.jarenLater geboorte 100
 
 /-- Art. 4.18: de dag waarop de termijn van art. 12 lid 1 Archiefwet 1995 (overbrenging naar een archiefbewaarplaats) aanvangt. a: bij overlijden als
 ingezetene, of als ingezetene van een openbaar lichaam, die dag. b: voor wie honderd jaar na de geboorte niet-ingezetene is, die dag. De vroegste van beide. -/
@@ -93,7 +94,7 @@ def art4_18_aanvang (f : Art4_18_Feiten) : Option Dag :=
 overlijden niet-ingezetene, op de honderdjaardag wel ingezetene. Voor zijn persoonslijst begint de archieftermijn nooit. Voor een eilander geldt hetzelfde. -/
 theorem art4_18_emigrantNa100 (v : Inschrijvingsvorm) (h : v ≠ .nietIngezetene) :
     art4_18_aanvang { geboorte := 0, overlijden := some 40000, bijOverlijden := .nietIngezetene, op100 := v } = none := by
-  cases v <;> first | decide | exact absurd rfl h
+  cases v <;> first | decide +kernel | exact absurd rfl h
 
 /-- Wie als ingezetene of op een van de eilanden overlijdt, krijgt als aanvang de overlijdensdag. -/
 theorem art4_18_overledenIngezetene (g d : Dag) (v : Inschrijvingsvorm) (hv : v ≠ .nietIngezetene) (h : d < honderdJaarNa g) :

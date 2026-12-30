@@ -1,5 +1,6 @@
 import Basis.Verwijzing
-import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.NietIngezetenen
+import Basis.Kalender
+import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.OpenbareLichamen
 
 /-!
 # Wet BRP, hoofdstuk 3: de verstrekking van gegevens uit de basisregistratie (art. 3.1–3.24)
@@ -41,6 +42,10 @@ is (lid 8). Het besluit wordt bekendgemaakt in de Staatscourant (lid 6). -/
 def art3_2_besluitMogelijk (v : Art3_2_Verzoek) : Bool :=
   v.grondenEnGegevens && v.noodzakelijkAangetoond && !v.paragraaf2Aangewezen
 
+/-- **Een orgaan dat niet aantoont waarom het de gegevens nodig heeft, krijgt geen besluit.** Ook niet zonder gronden, en niet als losse vragen genoeg zijn. -/
+theorem art3_2_aantonen : art3_2_besluitMogelijk ⟨true, true, false⟩ = true ∧ art3_2_besluitMogelijk ⟨true, false, false⟩ = false ∧
+    art3_2_besluitMogelijk ⟨false, true, false⟩ = false ∧ art3_2_besluitMogelijk ⟨true, true, true⟩ = false := by decide
+
 /-- Art. 3.2 lid 4: wat het autorisatiebesluit ten minste regelt. -/
 @[artikel "3.2" 4]
 structure Art3_2_Besluit where
@@ -57,6 +62,11 @@ structure Art3_2_Besluit where
 def Art3_2_Besluit.volledig (b : Art3_2_Besluit) : Bool :=
   !b.categorieenPersonen.isEmpty && !b.gegevens.isEmpty && !b.gevallen.isEmpty &&
     b.bekendgemaaktInStaatscourant
+
+/-- **Een besluit zegt over wie, wat en wanneer, en staat in de Staatscourant.** Ontbreekt een van de vier, dan is het niet volledig. -/
+theorem art3_2_vierOnderdelen (p g w : List String) (s : Bool) :
+    (Art3_2_Besluit.mk p g w [] s).volledig = true ↔ p ≠ [] ∧ g ≠ [] ∧ w ≠ [] ∧ s = true := by
+  simp [Art3_2_Besluit.volledig, and_assoc]
 
 /-- Art. 3.3 lid 2: de soort werkzaamheden van derden die een AMvB kan aanwijzen. -/
 @[artikel "3.3" 2]
@@ -92,6 +102,10 @@ taakvervulling en § 1 niet aangewezen is. -/
 @[artikel "3.5"]
 def art3_5_verstrekken (noodzakelijk grondenVermeld paragraaf1Aangewezen : Bool) : Bool :=
   noodzakelijk && grondenVermeld && !paragraaf1Aangewezen
+
+/-- **Losse vragen aan de gemeente zijn geen omweg voor een vaste stroom.** Is een besluit van Onze Minister de aangewezen weg, dan weigert het college. -/
+theorem art3_5_geenOmweg (n g : Bool) : art3_5_verstrekken n g true = false ∧ art3_5_verstrekken n g false = (n && g) := by
+  cases n <;> cases g <;> decide
 
 /-! ## Afdeling 1, § 3: verstrekking door de bijhoudingsgemeente -/
 
@@ -157,6 +171,16 @@ theorem art3_9_geenBsn (f : Art3_9_Feiten) (h : f.gegevens.contains .overig = tr
     exact ⟨.overig, by simpa using h, by simp [art3_9_lid4_toegestaan]⟩
   simp [art3_9_verstrekken, this]
 
+/-- **De voetbalclub krijgt het adres van een lid alleen als de verordening het toestaat, de club is aangewezen en de belangen zijn afgewogen, of het lid instemt.** Buiten de Europese Unie is
+zonder toestemming ook een verdrag nodig, en over inwoners van een andere gemeente gaat het college niet. -/
+theorem art3_9_voetbalclub :
+    let f : Art3_9_Feiten := { verordeningVoorziet := true, aangewezenWerkzaamheid := true, belangenafweging := true, gegevens := [.naam, .adres], eigenIngeschrevene := true }
+    art3_9_verstrekken f = true ∧ art3_9_verstrekken { f with verordeningVoorziet := false } = false ∧ art3_9_verstrekken { f with belangenafweging := false } = false ∧
+    art3_9_verstrekken { f with aangewezenWerkzaamheid := false } = false ∧
+    art3_9_verstrekken { f with aangewezenWerkzaamheid := false, belangenafweging := false, toestemming := true } = true ∧
+    art3_9_verstrekken { f with buitenEU := true } = false ∧ art3_9_verstrekken { f with buitenEU := true, verdrag := true } = true ∧
+    art3_9_verstrekken { f with buitenEU := true, toestemming := true } = true ∧ art3_9_verstrekken { f with eigenIngeschrevene := false } = false := by decide
+
 /-- Bij geheimhouding verstrekt de bijhoudingsgemeente niets op grond van art. 3.9, ook niet met
 toestemming van de ingeschrevene zelf. -/
 theorem art3_21_geheimhoudingWintVanToestemming (f : Art3_9_Feiten) (h : f.geheimhouding = true) :
@@ -221,6 +245,20 @@ theorem route_overheidZonderNoodzaak (o : Ontvanger) (h : o.overheidsorgaan = tr
     route { ontvanger := o, systematisch := false } = .geen := by
   simp [route, h]
 
+/-- **Dezelfde vrager krijgt zijn gegevens langs een andere weg als de vraag verandert.** Een eigen afdeling van de gemeente via de verordening, en zonder verordening zoals elk ander orgaan;
+een pensioenfonds dat steeds gegevens nodig heeft via Onze Minister; een advocaat met een wettelijke grond bij elke gemeente. -/
+theorem route_voorbeelden :
+    let orgaan : Ontvanger := { natuurlijkPersoon := false, orgaanPubliekrechtelijk := true, publiekrechtelijkeRechtspersoon := true }
+    let derde : Ontvanger := { natuurlijkPersoon := false }
+    let v : Verzoek := { ontvanger := orgaan, systematisch := false, noodzakelijkVoorTaak := true, orgaanVanBijhoudingsgemeente := true, verordeningVoorziet := true }
+    route v = .bijhoudingsgemeente .art3_8 ∧ route { v with verordeningVoorziet := false } = .collegeElkeGemeente .art3_5 ∧
+    route { v with orgaanVanBijhoudingsgemeente := false } = .collegeElkeGemeente .art3_5 ∧
+    route { v with systematisch := true } = .geen ∧ route { v with systematisch := true, autorisatieOfAmvb := true } = .minister .art3_2 ∧
+    route { ontvanger := derde, systematisch := true, autorisatieOfAmvb := true } = .minister .art3_3 ∧ route { ontvanger := derde, systematisch := true } = .geen ∧
+    route { ontvanger := derde, systematisch := false, grondDerdeArt3_6 := some .voorgeschreven, verordeningVoorziet := true } = .collegeElkeGemeente .art3_6 ∧
+    route { ontvanger := derde, systematisch := false, verordeningVoorziet := true } = .bijhoudingsgemeente .art3_9 ∧
+    route { ontvanger := derde, systematisch := false } = .geen := by decide
+
 /-! ## Afdeling 1, § 4: overige bepalingen -/
 
 /-- Art. 3.10 lid 1: een gegeven met een aantekening (art. 2.26, 2.59, 2.76, 2.81 lid 2) wordt
@@ -235,6 +273,9 @@ def art3_10_lid2_bronVermelden (h : Art2_70_Herkomst) : Bool :=
   match h with
   | .bsn => false
   | _ => true
+
+/-- **Wat een bestuursorgaan opgaf, gaat met naam en toenaam verder.** Alleen het burgerservicenummer heeft geen bronvermelding nodig. -/
+theorem art3_10_bron (h : Art2_70_Herkomst) : art3_10_lid2_bronVermelden h = true ↔ h ≠ .bsn := by cases h <;> decide
 
 /-- Art. 3.11 lid 1 en 3.22: de bewaartermijn van de aantekening van een verstrekking, en de
 periode waarover de burger kan vragen. -/
@@ -264,6 +305,10 @@ def art3_13_toegestaan (f : Art3_13_Feiten) : Bool :=
   f.amvbVoorziet && f.onderzoeksdoel && f.levenssfeerNietOnevenredigGeschaad &&
     f.voorzieningenOntvanger
 
+/-- **Onderzoek is geen vrijbrief.** Een genealoog heeft een goed doel, maar zonder regeling, zonder oog voor de levenssfeer of zonder eigen beveiliging krijgt hij niets. -/
+theorem art3_13_allesNodig (a o l v : Bool) : art3_13_toegestaan ⟨a, o, l, v⟩ = true ↔ a = true ∧ o = true ∧ l = true ∧ v = true := by
+  simp [art3_13_toegestaan, and_assoc]
+
 /-- Art. 3.14: Onze Minister kan niet-herleidbare informatie ter beschikking stellen. -/
 @[artikel "3.14"]
 def art3_14_toegestaan (herleidbaar : Bool) : Bool := !herleidbaar
@@ -273,6 +318,10 @@ verblijfsrechtgegevens vermeldt dat. -/
 @[artikel "3.15"]
 def art3_15_vermelding (vreemdeling actueelVerblijfsrecht gewaarmerktAfschrift : Bool) : Bool :=
   vreemdeling && !actueelVerblijfsrecht && gewaarmerktAfschrift
+
+/-- **Het afschrift waarschuwt alleen als het verblijfsrecht van een vreemdeling onbekend is.** Op een gewoon uittreksel zonder waarmerk hoeft het niet. -/
+theorem art3_15_waarschuwing : art3_15_vermelding true false true = true ∧ art3_15_vermelding true true true = false ∧
+    art3_15_vermelding false false true = false ∧ art3_15_vermelding true false false = false := by decide
 
 /-- Art. 3.16: een derde mag het BSN gebruiken voor zover nodig voor de juiste verstrekking aan
 hem uit de basisregistratie. -/
@@ -294,6 +343,10 @@ kosten van de uitvoering van de wet. -/
 theorem art3_17_art1_14 (g : Verstrekkingsgrond) (h : art1_14_bijdrageplichtig g = true) :
     art3_17_kosteloos g false = true := by
   cases g <;> simp_all [art1_14_bijdrageplichtig, art3_17_kosteloos]
+
+/-- **Een derde betaalt aan de balie, een overheidsorgaan nooit.** Dat geldt voor de verstrekkingen door gemeenten (art. 3.5, 3.6, 3.8 en 3.9). -/
+theorem art3_17_balie (g : Verstrekkingsgrond) : art3_17_kosteloos g true = true ∧
+    (art3_17_kosteloos g false = false ↔ g = .art3_5 ∨ g = .art3_6 ∨ g = .art3_8 ∨ g = .art3_9) := by cases g <;> decide
 
 /-- Art. 3.18: een beslissing op grond van afdeling 1 over het verstrekken van gegevens of het ter beschikking
 stellen van informatie (`overVerstrekking`) geldt als besluit in de zin van de Awb; een andere beslissing
@@ -320,6 +373,10 @@ def art3_19_loketToegestaan : Art3_19_Verzoek → Loket → Bool
   | .art3_22a, _ => false
   | _, _ => true
 
+/-- **Het digitale overzicht komt alleen van de minister, de andere verzoeken kunnen aan elk loket.** -/
+theorem art3_19_digitaal (v : Art3_19_Verzoek) (l : Loket) : art3_19_loketToegestaan v l = false ↔ v = .art3_22a ∧ l ≠ .minister := by
+  cases v <;> cases l <;> decide
+
 /-- Art. 3.21 lid 1: de grondslagen die bij geheimhouding vervallen. Bij 3.3 en 3.6 voor zover de
 beperking van toepassing is (de AMvB bepaalt dat, art. 3.3 lid 1, 3.6 lid 2); 3.9 altijd. -/
 @[artikel "3.21" 1]
@@ -331,16 +388,26 @@ def art3_21_lid1_uitgesloten (g : Verstrekkingsgrond) (beperkingVanToepassing : 
 
 /-- Art. 3.21 lid 2: toch verstrekken op grond van art. 3.6 lid 1 onder a of c als de persoonlijke
 levenssfeer niet onevenredig wordt geschaad; na bekendmaking aan betrokkene en na afloop van een
-in de beschikking gestelde termijn (lid 3). -/
+in de beschikking gestelde termijn (lid 3). `termijnEinde`: de laatste dag van die termijn. -/
 @[artikel "3.21" 2]
 def art3_21_lid2_toch (grond : Art3_6_Grond) (nietOnevenredig : Bool) (dag termijnEinde : Dag) :
     Bool :=
-  grond != .toestemming && nietOnevenredig && decide (termijnEinde ≤ dag)
+  grond != .toestemming && nietOnevenredig && decide (termijnEinde < dag)
+
+/-- **Geheimhouding houdt een deurwaarder met een wettelijke grond niet altijd tegen, maar de burger krijgt eerst de tijd om naar de rechter te gaan.** Op de laatste dag van de termijn mag het
+college nog niet verstrekken. Met toestemming als enige grond kan het nooit, en ook niet als de levenssfeer onevenredig wordt geschaad. -/
+theorem art3_21_lid3_eerstDeTermijn (e : Dag) : art3_21_lid2_toch .voorgeschreven true e e = false ∧ art3_21_lid2_toch .voorgeschreven true (e + 1) e = true ∧
+    art3_21_lid2_toch .amvb true (e + 1) e = true ∧ art3_21_lid2_toch .toestemming true (e + 1) e = false ∧
+    art3_21_lid2_toch .voorgeschreven false (e + 1) e = false := by simp [art3_21_lid2_toch]
 
 /-- Geheimhouding raakt overheidsorganen niet: art. 3.2, 3.5 en 3.8 vallen buiten art. 3.21. -/
 theorem art3_21_nietVoorOverheid (b : Bool) :
     art3_21_lid1_uitgesloten .art3_2 b = false ∧ art3_21_lid1_uitgesloten .art3_5 b = false ∧
     art3_21_lid1_uitgesloten .art3_8 b = false := ⟨rfl, rfl, rfl⟩
+
+/-- **Bij de gemeentelijke verordening werkt geheimhouding altijd, bij landelijke regelingen alleen als die dat zeggen.** -/
+theorem art3_21_verordening (b : Bool) : art3_21_lid1_uitgesloten .art3_9 b = true ∧ art3_21_lid1_uitgesloten .art3_3 b = b ∧
+    art3_21_lid1_uitgesloten .art3_6 b = b := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 3.21 lid 5: het college maakt het recht op geheimhouding ten minste eens per jaar bekend. -/
 @[artikel "3.21" 5]
@@ -352,15 +419,30 @@ verstrekt. -/
 def art3_22_mededelen (geenAantekeningArt3_11 belangVeiligheidOfOpsporing : Bool) : Bool :=
   !geenAantekeningArt3_11 && !belangVeiligheidOfOpsporing
 
-/-- Art. 3.22 lid 1: verstrekkingen in de twintig jaar voor het verzoek. -/
+/-- **De burger hoort niet dat de recherche naar hem keek.** Elk van beide redenen is genoeg om te zwijgen, en waarvan niets is genoteerd (art. 3.11 lid 2), kan niets worden verteld. -/
+theorem art3_22_recherche (u : Bool) : art3_22_mededelen (!art3_11_aantekeningHouden u) false = !u ∧ art3_22_mededelen u true = false := by
+  cases u <;> decide
+
+/-- Art. 3.22 lid 1: verstrekkingen in de twintig jaar voor het verzoek, van dag tot dag. -/
 @[artikel "3.22" 1]
-def art3_22_binnenPeriode (verzoekJaar verstrekkingJaar : Nat) : Bool :=
-  decide (verstrekkingJaar ≤ verzoekJaar) && decide (verzoekJaar < verstrekkingJaar + art3_11_jaren)
+def art3_22_binnenPeriode (verzoek verstrekking : Dag) : Bool :=
+  decide (verstrekking ≤ verzoek) && decide (verzoek ≤ Kalender.jarenLater verstrekking art3_11_jaren)
+
+/-- **Wie op 2 januari 2026 vraagt, hoort nog van een verstrekking in december 2006.** Tellen in kalenderjaren zou haar overslaan. Na twintig jaar en een dag hoeft het niet meer; de
+aantekening mag dan ook weg (art. 3.11 lid 1). -/
+theorem art3_22_twintigJaar : art3_22_binnenPeriode (Datum.nr ⟨2026, 1, 2⟩) (Datum.nr ⟨2006, 12, 20⟩) = true ∧
+    art3_22_binnenPeriode (Datum.nr ⟨2026, 12, 20⟩) (Datum.nr ⟨2006, 12, 20⟩) = true ∧
+    art3_22_binnenPeriode (Datum.nr ⟨2026, 12, 21⟩) (Datum.nr ⟨2006, 12, 20⟩) = false ∧
+    art3_22_binnenPeriode (Datum.nr ⟨2006, 1, 2⟩) (Datum.nr ⟨2006, 12, 20⟩) = false := by decide +kernel
 
 /-- Art. 3.22a lid 2: de elektronische inzage bij Onze Minister kan niet voor minderjarigen
 onder 16. -/
 @[artikel "3.22a" 2]
 def art3_22a_mogelijk (leeftijdBetrokkene : Nat) : Bool := decide (16 ≤ leeftijdBetrokkene)
+
+/-- **Een 16-jarige kan zelf inloggen; voor een jonger kind moeten ouders naar de gemeente** (art. 3.22 lid 4 met art. 2.55 lid 2). -/
+theorem art3_22a_zestien : art3_22a_mogelijk 16 = true ∧ art3_22a_mogelijk 15 = false ∧
+    art2_55_lid2_verzoeker { leeftijd := 15 } = .oudersVoogdenVerzorgers := by decide
 
 /-- Art. 3.23 lid 2: het verzoek om de ontvangers van een correctie op de hoogte te brengen kan
 tot acht weken nadat betrokkene van de wijziging kennis kon nemen. -/
@@ -373,6 +455,12 @@ blijkt of een onevenredige inspanning kost. -/
 def art3_23_melden (tijdig onmogelijkOfOnevenredig : Bool) : Bool :=
   tijdig && !onmogelijkOfOnevenredig
 
+/-- **Wie na acht weken vraagt om zijn verbetering door te geven, is te laat**, en ook wie op tijd is kan worden geweigerd als het onevenredig veel werk is. -/
+theorem art3_23_achtWeken (k : Dag) (o : Bool) : art3_23_melden (art3_23_tijdig k (k + 56)) o = !o ∧ art3_23_melden (art3_23_tijdig k (k + 57)) o = false := by
+  have h1 : art3_23_tijdig k (k + 56) = true := by simp [art3_23_tijdig, weken]
+  have h2 : art3_23_tijdig k (k + 57) = false := by simp [art3_23_tijdig, weken]
+  rw [h1, h2]; cases o <;> decide
+
 /-! ## Overige artikelen van hoofdstuk 3 -/
 
 /-- Art. 3.1: § 1 (Onze Minister) geldt voor de systematische verstrekking; welke verstrekkingen
@@ -380,6 +468,10 @@ systematisch zijn, bepaalt de AMvB (lid 2). -/
 @[artikel "3.1"]
 def art3_1_verstrekker (systematisch : Bool) : Orgaan :=
   if systematisch then .onzeMinister else college
+
+/-- **Wie verstrekt, staat er zelf voor in** (art. 1.5): Onze Minister voor de vaste stromen, het college voor losse vragen. Paragraaf 2 geldt precies waar paragraaf 1 ophoudt. -/
+theorem art3_1_art1_5 (s : Bool) : art1_5_verantwoordelijke (art3_1_verstrekker s) = some (art3_1_verstrekker s) ∧
+    (art3_1_verstrekker s = college ↔ art3_4_vanToepassing s = true) ∧ art1_5_verantwoordelijke .griffier = none := by cases s <;> decide
 
 /-- Art. 3.7 lid 2: § 3 geldt alleen voor de eigen ingeschrevenen van de bijhoudingsgemeente. -/
 @[artikel "3.7" 2]
@@ -418,11 +510,18 @@ theorem art3_12_art3_17_spanning :
     art3_12_kostenregeling (.autoriteitRijkswet .aruba) = true ∧
     art3_17_kosteloos .art3_12 false = true := ⟨rfl, rfl⟩
 
-/-- Art. 3.20: de betrokkene krijgt zijn eigen gegevens via het inzagerecht (art. 15 AVG met
-art. 2.55, of art. 2.81 en 2.55 bij niet-ingezetenen). -/
+/-- Art. 3.20: de betrokkene krijgt zijn eigen gegevens via het inzagerecht (art. 15 AVG met art. 2.55, of art. 2.81 en 2.55 bij niet-ingezetenen).
+`none`: het artikel noemt de groep niet. -/
 @[artikel "3.20"]
-def art3_20_grondslag (ingezetene : Bool) : List String :=
-  if ingezetene then ["AVG 15", "2.55"] else ["AVG 15", "2.81", "2.55"]
+def art3_20_grondslag : Inschrijvingsvorm → Option (List String)
+  | .ingezetene => some ["AVG 15", "2.55"]
+  | .nietIngezetene => some ["AVG 15", "2.81", "2.55"]
+  | .openbaarLichaam => none
+
+/-- **Bevinding: hoofdstuk 3 vergeet de eilanders.** Een inwoner van Bonaire heeft recht op inzage (art. 2.86), maar art. 3.20 noemt voor de verstrekking aan de betrokkene alleen
+art. 2.55 en 2.81. -/
+theorem art3_20_eilandOntbreekt (v : Inschrijvingsvorm) : art2_86_verzoekMogelijk .inzage = true ∧ (art3_20_grondslag v = none ↔ v = .openbaarLichaam) := by
+  cases v <;> decide
 
 /-- Art. 3.20a: art. 18 AVG geldt niet voor de verstrekking (zie ook art. 2.58a). -/
 @[artikel "3.20a"]

@@ -31,6 +31,11 @@ def art4_1_lid2_gemeentewetBuitenToepassing : List Nat := [124, 268]
 def art4_1_lid2_gemeentewetToezicht (artikel : Nat) (uitvoeringH2ofH3 : Bool) : Bool :=
   !(uitvoeringH2ofH3 && art4_1_lid2_gemeentewetBuitenToepassing.contains artikel)
 
+/-- **De Kroon kan een besluit over een inschrijving niet vernietigen, een ander besluit van het college wel.** Hetzelfde geldt voor ingrijpen bij verwaarlozing van de taak; ander toezicht
+uit de Gemeentewet blijft. -/
+theorem art4_1_geenVernietiging (h : Bool) : art4_1_lid2_gemeentewetToezicht 268 h = !h ∧ art4_1_lid2_gemeentewetToezicht 124 h = !h ∧
+    art4_1_lid2_gemeentewetToezicht 169 h = true := by cases h <;> decide
+
 /-- Art. 4.2: het college wijst toezichthouders aan voor de plichten van de burger (hoofdstuk 2,
 afdeling 1, § 5: art. 2.38–2.52). -/
 @[artikel "4.2"]
@@ -50,6 +55,11 @@ def art4_3_uittrekselNaar : Orgaan → List Orgaan
   | .gemeente .college => [.autoriteitPersoonsgegevens, .onzeMinister]
   | .onzeMinister => [.autoriteitPersoonsgegevens]
   | _ => []
+
+/-- **De Autoriteit persoonsgegevens krijgt altijd een uittreksel, de minister alleen van de gemeenten.** -/
+theorem art4_3_autoriteit : (art4_3_uittrekselNaar college).contains .autoriteitPersoonsgegevens = true ∧
+    (art4_3_uittrekselNaar .onzeMinister).contains .autoriteitPersoonsgegevens = true ∧ (art4_3_uittrekselNaar college).contains .onzeMinister = true ∧
+    art4_3_uittrekselNaar .griffier = [] := by decide
 
 /-- De plaatsen waar persoonsgegevens over een ingeschrevene staan. -/
 @[artikel "4.3a"]
@@ -134,6 +144,10 @@ def art4_4_lid4_grondslagMogelijk (g : Verstrekkingsgrond) : Bool :=
   | .art3_2 | .art3_3 => false
   | _ => true
 
+/-- **Oude kaarten gaan nooit in een vaste stroom mee**, en alleen met de gegevens die nu ook in de registratie staan, plus vak 23. -/
+theorem art4_4_geenVasteStroom (g : Verstrekkingsgrond) : (art4_4_lid4_grondslagMogelijk g = false ↔ g = .art3_2 ∨ g = .art3_3) ∧
+    art4_4_lid3_verstrekbaar .ander = false ∧ art4_4_lid3_verstrekbaar .vak23 = true := by cases g <;> decide
+
 /-- Bevinding: art. 4.5 lid 4 verklaart voor het schakelregister art. 4.4 lid 2, 4 en 5 van
 overeenkomstige toepassing, maar niet lid 3. De beperking van wat mag worden verstrekt (alleen
 gegevens als bedoeld in art. 2.7 en vak 23) geldt dus niet voor het schakelregister; voor het
@@ -145,11 +159,19 @@ def art4_5_lid3beperking : OudRegister → Bool
 
 theorem art4_5_schakelregisterZonderLid3 : art4_5_lid3beperking .schakelregister = false := rfl
 
-/-- Art. 4.8: heffingen bij verstrekking uit de oude registers van Onze Minister alleen bij
-verstrekking aan derden (niet via art. 3.3) of aan de betrokkene zelf. -/
-@[artikel "4.8"]
-def art4_8_heffingMogelijk (r : OudRegister) (aanDerde viaArt3_3 aanBetrokkene : Bool) : Bool :=
-  r != .persoonsregister && ((aanDerde && !viaArt3_3) || aanBetrokkene)
+/-- Art. 4.8: heffingen bij verstrekking uit de oude registers, "voor zover Onze Minister verantwoordelijk is" (lid 1), alleen bij
+verstrekking aan derden (niet via art. 3.3) of aan de betrokkene zelf (lid 2). -/
+@[artikel "4.8" 1, artikel "4.8" 2]
+def art4_8_heffingMogelijk (r : OudRegister) (overgedragen aanDerde viaArt3_3 aanBetrokkene : Bool) : Bool :=
+  art4_4_verantwoordelijke r overgedragen == .onzeMinister && ((aanDerde && !viaArt3_3) || aanBetrokkene)
+
+/-- **Is het kaartenarchief aan een gemeente overgedragen, dan heft de minister er niets meer voor.** Voor het archief van overledenen, dat niet kan worden overgedragen, blijft dat mogelijk.
+Een overheidsorgaan betaalt nooit. -/
+theorem art4_8_naOverdracht (o d v b : Bool) : art4_8_heffingMogelijk .persoonskaartenarchief true d v b = false ∧
+    art4_8_heffingMogelijk .schakelregister false true false false = true ∧ art4_8_heffingMogelijk .archiefOverledenen o true false false = true ∧
+    art4_8_heffingMogelijk .archiefOverledenen o true true false = false ∧ art4_8_heffingMogelijk .archiefOverledenen o false v true = true ∧
+    art4_8_heffingMogelijk .persoonsregister o d v b = false ∧ art4_8_heffingMogelijk .archiefOverledenen o false v false = false := by
+  cases o <;> cases d <;> cases v <;> cases b <;> decide
 
 /-- Art. 4.9 lid 1, 2 en 3: de data die bij koninklijk besluit worden bepaald, voor elke groep een eigen. `none`: nog niet bepaald. -/
 @[artikel "4.9" 1, artikel "4.9" 2, artikel "4.9" 3]
@@ -207,6 +229,10 @@ ingezetene. -/
 @[artikel "4.13"]
 def art4_13_opgave (geval2_1_lid3 ingezeteneBijOverlijden voorKbTijdstip : Bool) : Bool :=
   geval2_1_lid3 && !ingezeteneBijOverlijden && voorKbTijdstip
+
+/-- **Voor een oud-inwoner stuurt de oude gemeente nog door wat in zijn tijd gebeurde**, maar niet als hij als inwoner overleed; dan houdt zij het zelf bij. -/
+theorem art4_13_oudInwoner : art4_13_opgave true false true = true ∧ art4_13_opgave true true true = false ∧ art4_13_opgave false false true = false ∧
+    art4_13_opgave true false false = false := by decide
 
 /-- Art. 4.15 lid 3 en 4.16 lid 3: onderwerpen waarover de AMvB bij de overgang van GBA naar BRP
 mag afwijken van hoofdstuk 2 en 3. -/
@@ -283,6 +309,13 @@ theorem art4_16a_vierJaar :
       { oogmerk := .lastenVerlichten, afwijkingen := [.h3], duurJaren := 5,
         gelijkwaardigAlternatief := true, voorhangDagen := 28 }) = false := by decide
 
+/-- **Een experiment van vier jaar mag, maar niet zonder vervanging van de rechten van de burger en niet achter de rug van de Kamers om.** -/
+theorem art4_16a_waarborgen :
+    let e : Art4_16a_Experiment := { oogmerk := .lastenVerlichten, afwijkingen := [.h3, .h2Afd2], duurJaren := 4, gelijkwaardigAlternatief := true, voorhangDagen := 28 }
+    e.toegestaan = true ∧ ({ e with gelijkwaardigAlternatief := false } : Art4_16a_Experiment).toegestaan = false ∧
+    ({ e with voorhangDagen := 27 } : Art4_16a_Experiment).toegestaan = false ∧
+    ({ e with afwijkingen := [.h3, .ander] } : Art4_16a_Experiment).toegestaan = false := by decide
+
 /-! ## Overige overgangsbepalingen -/
 
 /-- Art. 4.6: bij inschrijving van iemand met een persoonskaart in het archief verstrekt Onze
@@ -297,6 +330,11 @@ def art4_6_verstrekker (overgedragen : Bool) : Orgaan :=
 treft een regeling ter bescherming van de persoonlijke levenssfeer. -/
 @[artikel "4.7"]
 def art4_7_verantwoordelijke : Orgaan := art4_4_verantwoordelijke .archiefOverledenen false
+
+/-- **Na de overdracht geeft de gemeente de oude kaart door, voor die tijd de minister** (art. 4.5 lid 2 en 4.6). Het archief van overledenen blijft altijd bij de minister. -/
+theorem art4_6_overdracht (b : Bool) : art4_6_verstrekker true = college ∧ art4_6_verstrekker false = .onzeMinister ∧ art4_7_verantwoordelijke = .onzeMinister ∧
+    art4_4_verantwoordelijke .persoonsregister b = college ∧ art4_4_verantwoordelijke .archiefOverledenen b = art4_7_verantwoordelijke := by
+  cases b <;> decide
 
 /-- Art. 4.12: de AMvB regelt verwijdering en vernietiging van een vreemde nationaliteit naast
 het Nederlanderschap, ook in afwijking van art. 2.7 en 2.69. Het gaat om gegevens van vóór de

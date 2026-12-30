@@ -317,7 +317,7 @@ WetAlgemeneBepalingenOmgevingsrecht 3 0 0
 WetAlgemeneRegelsHerindeling 89 0 0
 WetArbeidVreemdelingen 18 1 0
 WetBasisadministratiesPersoonsgegevensBES 4 0 0
-WetBasisregistratiePersonen 306 113 0
+WetBasisregistratiePersonen 307 32 0
 WetBibob 8 2 0
 WetEconomischeDelicten 171 65 1
 WetGeluidhinder 2 0 0

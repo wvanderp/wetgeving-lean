@@ -138,6 +138,10 @@ grond van een wettelijke bepaling als Nederlander behandeld. -/
 def art1_1_i_vreemdeling (nederlander behandeldAlsNederlander : Bool) : Bool :=
   !nederlander && !behandeldAlsNederlander
 
+/-- **Een Molukker die als Nederlander wordt behandeld, is hier geen vreemdeling**, ook zonder Nederlands paspoort. -/
+theorem art1_1_i_behandeldAlsNederlander (n : Bool) : art1_1_i_vreemdeling n true = false ∧ art1_1_i_vreemdeling true n = false ∧
+    art1_1_i_vreemdeling false false = true := by cases n <;> decide
+
 /-- Een mogelijk verblijfsadres met de verwachte overnachtingen. -/
 structure Verblijfplaats (A : Type) where
   adres : A
@@ -314,6 +318,13 @@ lid 2: derden alleen in bij of krachtens de wet aangewezen gevallen. -/
 def art1_3_doel (o : Ontvanger) (noodzakelijkVoorTaak aangewezenGeval : Bool) : Bool :=
   (o.overheidsorgaan && noodzakelijkVoorTaak) || (art1_1_u_derde o && aangewezenGeval)
 
+/-- **Een ambtenaar moet de gegevens nodig hebben, een buitenstaander moet in de wet staan.** Voor de een telt alleen de taak, voor de ander alleen de
+aanwijzing. De ingeschrevene zelf is geen van beide: hij gebruikt zijn recht op inzage. -/
+theorem art1_3_tweeWegen (n a : Bool) :
+    art1_3_doel { natuurlijkPersoon := false, orgaanPubliekrechtelijk := true, publiekrechtelijkeRechtspersoon := true } n a = n ∧
+    art1_3_doel { natuurlijkPersoon := true } n a = a ∧ art1_3_doel { natuurlijkPersoon := false } n a = a ∧
+    art1_3_doel { natuurlijkPersoon := true, isIngeschrevene := true } n a = false := by cases n <;> cases a <;> decide
+
 /-- Waar een taak onder de wet over gaat. -/
 inductive Onderwerp where
   /-- Bijhouding volgens hoofdstuk 2, afdeling 1 (ingezetenen). -/
@@ -346,10 +357,11 @@ def Inschrijvingsvorm.bijhouding : Inschrijvingsvorm → Onderwerp
 theorem art1_4_college (v : Inschrijvingsvorm) : art1_4_verantwoordelijke v.bijhouding = college ↔ v = .ingezetene := by
   cases v <;> decide
 
-/-- Art. 1.5: voor een verstrekking op grond van hoofdstuk 3 is verantwoordelijk wie haar doet
-(Onze Minister in lid 1, het college in lid 2). -/
+/-- Art. 1.5: voor een verstrekking op grond van hoofdstuk 3 is verantwoordelijk wie haar doet: Onze Minister (lid 1) of het college
+(lid 2). Een ander verstrekt niet uit de basisregistratie. -/
 @[artikel "1.5"]
-def art1_5_verantwoordelijke (verstrekker : Orgaan) : Orgaan := verstrekker
+def art1_5_verantwoordelijke (verstrekker : Orgaan) : Option Orgaan :=
+  if verstrekker = .onzeMinister || verstrekker = college then some verstrekker else none
 
 /-- Art. 1.9 lid 1: de basisregistratie bestaat uit gemeentelijke en centrale voorzieningen. -/
 @[artikel "1.9" 1]
@@ -402,6 +414,15 @@ theorem art1_8_aantekening (f : Art1_7_Feiten) (h : f.aantekening = true) (b : B
     art1_8_hoeftNietMeeTeDelen f b = false := by
   simp [art1_8_hoeftNietMeeTeDelen, art1_7_gebruiksplicht, Art1_7_Feiten.uitzondering, h]
 
+/-- **De burger hoeft niets twee keer te vertellen, tenzij het om zijn identiteit gaat.** Geldt een van de vier uitzonderingen van art. 1.7 lid 2, of
+staat het gegeven niet in de registratie, dan mag het bestuursorgaan er wel om vragen. -/
+theorem art1_8_nietTweeKeer (i : Bool) (f : Art1_7_Feiten) :
+    art1_8_hoeftNietMeeTeDelen { authentiekBeschikbaar := true } i = !i ∧
+    (art1_7_gebruiksplicht f = true ↔ f.authentiekBeschikbaar = true ∧ f.aantekening = false ∧ f.terugmelding = false ∧
+      f.wettelijkAnders = false ∧ f.taakBelet = false) := by
+  refine ⟨by cases i <;> decide, ?_⟩
+  simp [art1_7_gebruiksplicht, Art1_7_Feiten.uitzondering, and_assoc]
+
 /-! ## Art. 1.10–1.13: inrichting, werking en beveiliging -/
 
 /-- Art. 1.11: wie zorgt dat welk deel volgens de regels van art. 1.10 werkt. Lid 3: de
@@ -425,6 +446,10 @@ gemeenschappelijke regelingen. -/
 def art1_12_onderzoekMogelijk (ontvangtSystematisch orgaanGemeenteProvincieOfGR : Bool) :
     Bool :=
   ontvangtSystematisch && !orgaanGemeenteProvincieOfGR
+
+/-- **Een ministerie kan worden doorgelicht, een gemeente niet.** Wie maar af en toe gegevens krijgt, ook niet. -/
+theorem art1_12_wie : art1_12_onderzoekMogelijk true false = true ∧ art1_12_onderzoekMogelijk true true = false ∧
+    art1_12_onderzoekMogelijk false false = false := by decide
 
 /-- Art. 1.13: art. 37 van de Uitvoeringswet AVG is van overeenkomstige toepassing. Het
 artikelnummer; de inhoud van de UAVG is niet uitgewerkt. -/
@@ -451,6 +476,10 @@ de ontvanger behoort de bijdrage. -/
 def art1_14_draagtBijdrage {P : Type} (betrokkene : P) (rechtspersoonlijkheid : Bool)
     (rechtspersoon : P) : P :=
   if rechtspersoonlijkheid then betrokkene else rechtspersoon
+
+/-- **Een ministerie betaalt niet zelf, de Staat wel.** Alleen wie rechtspersoon is, draagt zijn eigen bijdrage. -/
+theorem art1_14_ministerie {P : Type} (ministerie staat : P) : art1_14_draagtBijdrage ministerie false staat = staat ∧
+    art1_14_draagtBijdrage staat true ministerie = staat := ⟨rfl, rfl⟩
 
 /-- Art. 1.15 lid 1: periodiek overleg met gemeenten, aangewezen bestuursorganen (art. 2.65) en
 ontvangers op grond van art. 3.2, 3.3 of 3.13. Art. 3.14 hoort er, anders dan in art. 1.14, niet
@@ -505,5 +534,8 @@ theorem art1_9_art1_4 :
     art1_9_verantwoordelijke .centraal = art1_4_verantwoordelijke .bijhoudingNietIngezetenen ∧
     art1_9_verantwoordelijke .centraal = art1_4_verantwoordelijke .bijhoudingOpenbaarLichaam :=
   ⟨rfl, rfl, rfl⟩
+
+/-- **Wie een voorziening beheert, zorgt ook dat zij volgens de regels werkt** (art. 1.9 en 1.11). -/
+theorem art1_11_art1_9 (v : Voorziening) : art1_11_zorgdrager (.inl v) = .orgaan (art1_9_verantwoordelijke v) := by cases v <;> rfl
 
 end Wetgeving.WetBasisregistratiePersonen

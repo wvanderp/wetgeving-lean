@@ -138,7 +138,8 @@ def persoonslijstNaVertrek : Persoonslijststatus where
 vertrek op de persoonslijst staat. Maar art. 2.84 noemt "uitsluitend" vier algemene gegevens, en daarvan gaat 4° alleen over het adres; art. 2.7
 noemt voor ingezetenen ook verblijf en vertrek. Wie van Bonaire naar een ander land verhuist, blijft dan ingezetene van een openbaar lichaam. -/
 theorem art2_84_vertrekOntbreekt :
-    art2_85_lid1_overgenomen .vertrek = none ∧ art1_1_ab_ingezeteneOpenbaarLichaam persoonslijstNaVertrek = true := by decide
+    art2_85_lid1_overgenomen .vertrek = none ∧ art1_1_ab_ingezeteneOpenbaarLichaam persoonslijstNaVertrek = true ∧
+      persoonslijstNaVertrek.vorm = .openbaarLichaam := by decide
 
 /-! ## § 4. Art. 2.86: de rechten van de burger -/
 

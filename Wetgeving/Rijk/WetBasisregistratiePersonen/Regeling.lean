@@ -5,6 +5,7 @@ import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Inschrijving
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Mededelingen
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.NietIngezetenen
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.OpenbareLichamen
+import Wetgeving.Rijk.WetBasisregistratiePersonen.H02.Samenhang
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H03.Verstrekking
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H04.Slotbepalingen
 import Wetgeving.Rijk.WetBasisregistratiePersonen.H04.Toezicht

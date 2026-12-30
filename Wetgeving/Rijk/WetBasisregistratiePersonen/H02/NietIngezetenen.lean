@@ -57,10 +57,19 @@ structure Art2_65_Aanwijzing where
 @[artikel "2.65" 1, artikel "2.65" 2]
 def art2_65_aanwijsbaar (bestuursorgaan bestuursorgaanBES : Bool) : Bool := bestuursorgaan || bestuursorgaanBES
 
+/-- **Een orgaan op Bonaire kan worden aangewezen, een bedrijf niet.** -/
+theorem art2_65_wie : art2_65_aanwijsbaar false true = true ∧ art2_65_aanwijsbaar true false = true ∧ art2_65_aanwijsbaar false false = false := by decide
+
 vereist WetAdministratieveRechtspraakBES art "2" lid 1 voor art2_65_aanwijsbaar omdat "lid 2: wat daar een bestuursorgaan is"
 
 def Art2_65_Aanwijzing.omvat (a : Art2_65_Aanwijzing) (taak geval : String) : Bool :=
   a.taken.contains taak && (a.gevallen.map (·.contains geval)).getD true
+
+/-- **De aanwijzing geldt alleen voor de genoemde taak, en als er gevallen bij staan ook alleen daarvoor.** Een uitkeringsinstantie mag haar dus niet voor iets anders
+gebruiken. -/
+theorem art2_65_begrensd : let a : Art2_65_Aanwijzing := { taken := ["uitkering"], gevallen := some ["pensioen"] }
+    a.omvat "uitkering" "pensioen" = true ∧ a.omvat "uitkering" "bijstand" = false ∧ a.omvat "opsporing" "pensioen" = false ∧
+    ({ a with gevallen := none } : Art2_65_Aanwijzing).omvat "uitkering" "bijstand" = true := by decide
 
 /-! ## § 2. Art. 2.66–2.68: de inschrijving -/
 
@@ -122,6 +131,15 @@ theorem art2_68_zonderVerschijning :
     art2_66_inschrijven { verzoeker := .betrokkene, inPersoonOfVrijgesteld := false,
                           identiteitVastgesteld := true } = false := by decide
 
+/-- **Een seizoenwerker aan de balie heeft papieren en een vaststaande identiteit nodig, en niemand staat er twee keer in.** Een bestuursorgaan kan alleen vragen om wie het
+zelf voor zijn taak kent. -/
+theorem art2_66_voorwaarden :
+    let f : Art2_66_Feiten := { verzoeker := .betrokkene, identiteitVastgesteld := true }
+    art2_66_inschrijven f = true ∧ art2_66_inschrijven { f with bescheidenOvergelegd := false } = false ∧
+    art2_66_inschrijven { f with identiteitVastgesteld := false } = false ∧ art2_66_inschrijven { f with alIngeschreven := true } = false ∧
+    art2_66_inschrijven { f with verzoeker := .bestuursorgaan, eigenTaak := false } = false ∧
+    art2_66_inschrijven { f with verzoeker := .bestuursorgaan, bescheidenOvergelegd := false } = true := by decide
+
 /-! ## § 3. Art. 2.69–2.76: de opneming van persoonsgegevens -/
 
 /-- Art. 2.69 lid 1 onder a: de algemene gegevens over een niet-ingezetene. -/
@@ -164,6 +182,10 @@ theorem art2_69_alleenNietIngezetenen (g : Art2_69_AlgemeenGegeven) :
     g.alsArt2_7 = none ↔ (g = .tijdelijkVerblijfsadres ∨ g = .contactgegevens) := by
   cases g <;> simp [Art2_69_AlgemeenGegeven.alsArt2_7]
 
+/-- **Opnieuw vastgesteld wordt precies wat ook bij een ingezetene in de registratie staat** (art. 2.63 lid 3 en 4). -/
+theorem art2_63_art2_7 (g : Art2_69_AlgemeenGegeven) :
+    art2_63_opnieuwVastTeStellen (g == .tijdelijkVerblijfsadres || g == .contactgegevens) = g.alsArt2_7.isSome := by cases g <;> rfl
+
 /-- Art. 2.70: de herkomst van een algemeen gegeven over een niet-ingezetene. -/
 @[artikel "2.70"]
 inductive Art2_70_Herkomst where
@@ -185,6 +207,9 @@ anders Onze Minister (lid 3). -/
 def art2_71_toetser : Art2_70_Herkomst → Orgaan
   | .opgaveBestuursorgaan => .aangewezenBestuursorgaan
   | _ => .onzeMinister
+
+/-- **Alleen wat een bestuursorgaan zelf opgeeft, toetst het ook zelf.** Al het andere toetst Onze Minister. -/
+theorem art2_71_wieToetst (h : Art2_70_Herkomst) : art2_71_toetser h = .aangewezenBestuursorgaan ↔ h = .opgaveBestuursorgaan := by cases h <;> decide
 
 /-- Art. 2.71 lid 2: moet het bestuursorgaan krachtens wet, verdrag of besluit van een
 volkenrechtelijke organisatie gegevens ontlenen aan een buitenlandse opgave, dan doet het dat. -/
@@ -247,6 +272,10 @@ theorem art2_75a_nietAmbtshalve :
     art2_75a_opnemen false false = false ∧
     art2_75_vaststelling false false = .ambtshalveMogelijk := ⟨rfl, rfl⟩
 
+/-- **Een ongeloofwaardige opgave telt nergens**, maar alleen het adres kan de minister dan zelf invullen; een telefoonnummer blijft leeg. -/
+theorem art2_75_ongeloofwaardig (o : Bool) : art2_75a_opnemen o true = false ∧ art2_75_vaststelling o true = .ambtshalveMogelijk ∧
+    art2_75a_opnemen true false = true ∧ art2_75_vaststelling true false = .uitOpgave := by cases o <;> decide
+
 /-! ## § 4. Art. 2.77–2.81: overige bepalingen -/
 
 /-- Art. 2.78 lid 1: een aangewezen bestuursorgaan doet opgave alleen over gegevens die het zelf
@@ -254,6 +283,10 @@ voor zijn taak verwerkt; krijgt het zulke gegevens, dan moet het opgave doen. -/
 @[artikel "2.78" 1]
 def art2_78_lid1_opgaveplicht (eigenTaak kanLeidenTotBijhouding : Bool) : Bool :=
   eigenTaak && kanLeidenTotBijhouding
+
+/-- **Een bestuursorgaan meldt niet wat het toevallig hoort.** Alleen over gegevens uit de eigen taak die iets veranderen aan de registratie. -/
+theorem art2_78_toevallig : art2_78_lid1_opgaveplicht false true = false ∧ art2_78_lid1_opgaveplicht true false = false ∧
+    art2_78_lid1_opgaveplicht true true = true := by decide
 
 /-- Art. 2.78 lid 3: de ambtenaar van de burgerlijke stand meldt het overlijden terstond aan Onze
 Minister. -/
@@ -271,6 +304,9 @@ over te leggen (art. 1 Wet op de identificatieplicht). De plicht is nageleefd. -
 def art2_80_documentplicht (verzocht : Bool)
     (overgelegd : Option WetOpDeIdentificatieplicht.Document) : Bool :=
   !verzocht || overgelegd.any WetOpDeIdentificatieplicht.art1_identiteitsbewijs
+
+/-- **Wie geen document laat zien, voldoet niet, maar alleen als Onze Minister erom vroeg.** -/
+theorem art2_80_zonderDocument (v : Bool) : art2_80_documentplicht v none = !v := by cases v <;> rfl
 
 /-- Art. 2.81 lid 3: de bepalingen over de rechten van de burger die voor niet-ingezetenen van
 overeenkomstige toepassing zijn, met Onze Minister in plaats van het college. -/
@@ -307,6 +343,12 @@ def art2_81_lid1_uiterlijk (inschrijving : Dag) : Dag := inschrijving + weken 4
 @[artikel "2.81" 4]
 def art2_81_lid4_loket : Loket → Bool := fun _ => true
 
+/-- **De rechten van iemand buiten Nederland zijn dezelfde, op het naamgebruik na.** Het overzicht komt binnen dezelfde vier weken (art. 2.54 en 2.81 lid 1), en inzage kan aan elk loket
+(art. 2.53 en 2.81 lid 4). -/
+theorem art2_81_zoalsIngezetene (d : Dag) (l : Loket) (v : Art2_53_Verzoek) : art2_81_lid1_uiterlijk d = art2_54_uiterlijk d ∧
+    art2_81_lid4_loket l = art2_53_loketToegestaan .inzage l ∧ (art2_81_verzoekMogelijk v = true ↔ v ≠ .naamgebruik) := by
+  cases l <;> cases v <;> exact ⟨rfl, rfl, by decide⟩
+
 /-! ## Overige artikelen van afdeling 2 -/
 
 /-- Art. 2.62: een aangewezen bestuursorgaan is een orgaan als bedoeld in art. 2.65, voor de taken
@@ -334,6 +376,11 @@ def art2_76_aantekeningMogelijk (a : Aantekening) (g : Art2_69_AlgemeenGegeven) 
   | .strijdOpenbareOrde => g == .burgerlijkeStaat
   | .verstrekkingsbeperking => false
   | _ => true
+
+/-- **Bij hetzelfde gegeven zijn dezelfde aantekeningen mogelijk**, of iemand nu in Nederland woont (art. 2.26) of niet (art. 2.76). -/
+theorem art2_76_art2_26 (a : Aantekening) (g : Art2_69_AlgemeenGegeven) (g' : Art2_7_AlgemeenGegeven) (h : g.alsArt2_7 = some g') :
+    art2_76_aantekeningMogelijk a g = art2_26_aantekeningMogelijk a g' := by
+  cases g <;> simp [Art2_69_AlgemeenGegeven.alsArt2_7] at h <;> subst h <;> cases a <;> rfl
 
 /-- Art. 2.77: de AMvB regelt hoe verzoeken (art. 2.68) en opgaven (art. 2.70 lid 3) worden
 gedaan. -/
