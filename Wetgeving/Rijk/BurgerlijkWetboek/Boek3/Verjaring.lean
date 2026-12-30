@@ -298,15 +298,19 @@ def Verlenging.einde (v : Verlenging) : Option Dag := match v.grond with
   | .wettelijkeVertegenwoordiger | .bewindvoerder => v.tot.bind fun t => v.eindrekening.map (max t)
   | _ => v.tot
 
-/-- Art. 3:320: zou de termijn aflopen tijdens de grond of binnen zes maanden erna, dan loopt zij door tot zes maanden na het einde van de grond. `none`: de grond bestaat nog, dus er is nog geen einde. -/
+/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
 @[artikel "3:320"]
-def Verlenging.verleng (v : Verlenging) (e : Dag) : Option Dag := match v.einde with
-  | none => if v.van ≤ e then none else some e
-  | some t => if v.van ≤ e then some (max e (maandenLater t 6)) else some e
+def verlengTijdvak (van : Dag) (einde : Option Dag) (e : Dag) : Option Dag := match einde with
+  | none => if van ≤ e then none else some e
+  | some t => if van ≤ e then some (max e (maandenLater t 6)) else some e
+
+/-- Art. 3:320 voor een verlengingsgrond van art. 3:321: het tijdvak van de grond, zie `verlengTijdvak`. -/
+@[artikel "3:320"]
+def Verlenging.verleng (v : Verlenging) (e : Dag) : Option Dag := verlengTijdvak v.van v.einde e
 
 /-- Verlenging maakt een termijn nooit korter. -/
 theorem Verlenging.verleng_nietKorter (v : Verlenging) (e f : Dag) (h : v.verleng e = some f) : e ≤ f := by
-  unfold verleng at h
+  unfold verleng verlengTijdvak at h
   repeat' split at h
   all_goals first | cases h | skip
   all_goals first | exact Nat.le_max_left _ _ | exact Nat.le_refl _
