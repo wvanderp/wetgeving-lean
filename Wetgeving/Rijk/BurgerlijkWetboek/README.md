@@ -587,6 +587,10 @@ Welke regels over de huurprijs gelden, hangt af van `Huurprijsgeval.regime` (ger
 [Huisvestingswet 2014](../Huisvestingswet2014/README.md) staat alleen in Lean wat hier voor nodig was. Nog niet in Lean, en dus invoer: de maximale huurverhoging, de
 liberalisatiegrens, het puntenstelsel, de besluiten over kleine herstellingen (7:240), gebreken (7:241) en servicekosten (7:237 lid 3), en de ministeriële regelingen over verhuiskosten, huurdersgegevens en servicekostenbedragen.
 
+Nagekeken op 30 december 2026, door de schrijver zelf en dus niet onafhankelijk: 20 met `shuf` getrokken artikelen (7:204, 7:210, 7:212, 7:215, 7:218, 7:221, 7:222, 7:225, 7:228, 7:232, 7:236, 7:246, 7:247b, 7:248, 7:249, 7:250, 7:252,
+7:252a, 7:304 en 7:309) naast de officiële tekst: geen fouten; 7:246 kreeg een eigen regel. Breekproef: alle 999 veranderingen die het script kon maken (een getal, teken, voorwaarde of `true`/`false`) in 239 regels. 937 werden meteen gevangen, 62 niet. Na nieuwe
+stellingen zijn die 62 opnieuw geprobeerd: 47 gevangen, 15 niet. Die 15 veranderen de betekenis niet: gelijkwaardige formules, een leeg tijdvak en voorbeeldconstanten.
+
 ### Gekozen lezingen in titel 4
 
 - **Termijnen**: een termijn van hoogstens drie maanden om iets te vragen of te antwoorden, volgt de Algemene termijnenwet en eindigt dus nooit op een zondag. Voor opzegtermijnen geldt dat niet.

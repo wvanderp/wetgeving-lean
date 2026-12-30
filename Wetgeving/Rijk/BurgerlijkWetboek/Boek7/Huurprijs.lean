@@ -122,7 +122,7 @@ inductive Huurprijsbepaling where
   deriving DecidableEq, Repr
 
 /-- Art. 7:247, 7:247a en 7:247b: geldt de bepaling voor deze soort huur? Voor de vrije sector en de ligplaats noemt de wet wat wél geldt, voor middeldure huur wat niet geldt. Art. 7:248 lid 3 en 7:255a lid 1 zeggen zelf dat zij niet voor de gereguleerde huur zijn. -/
-@[artikel "7:246", artikel "7:247", artikel "7:247a", artikel "7:247b", artikel "7:255a" 1]
+@[artikel "7:247", artikel "7:247a", artikel "7:247b", artikel "7:255a" 1]
 def Huurprijsbepaling.geldt (b : Huurprijsbepaling) : Huurprijsregime → Bool
   | .gereguleerd => b != .bedingBuitenRegulering && b != .woningverbeteringVrij
   | .vrij => [bedingBuitenRegulering, aanvangstoets, verlagingHuurder, eenmaalPerJaar, voorstelVerlaging, geweigerdeVerlaging, woningverbeteringVrij, servicekosten, servicekostengeschil, voorschotVerhogen, voorschotVerlagen, waarborgsom, naHuurcommissie, ingangsdag,
@@ -613,5 +613,17 @@ def art7_257_teltMee (gemeld gevorderd d : Dag) : Bool := decide (gemeld ≤ d) 
 /-- **Wie een jaar wacht met klagen bij de rechter, krijgt nog maar een half jaar terug.** Gemeld op 1 maart 2026: vorderen op 1 september levert alles op, op 1 maart 2027 alleen vanaf 1 september. -/
 theorem art7_257_halfJaar : let m := Datum.nr ⟨2026, 3, 1⟩; let sep := Datum.nr ⟨2026, 9, 1⟩; let jaar := Datum.nr ⟨2027, 3, 1⟩
     art7_257_teltMee m sep m = true ∧ art7_257_teltMee m (sep + 1) m = false ∧ art7_257_teltMee m jaar (sep - 1) = false ∧ art7_257_teltMee m jaar sep = true ∧ art7_257_teltMee m jaar (m - 1) = false ∧ art7_257_teltMee m sep (m - 1) = false := by decide +kernel
+
+/-- Is het beding vervallen zonder ooit te zijn toegepast, dan kan het voorstel meteen, ook op de dag van het verval. -/
+theorem art7_248_nooitToegepast (d : Dag) : art7_248_voorstelMogelijk true (some d) none d = true ∧ art7_248_voorstelMogelijk true (some (d + 1)) none d = false := by
+  simp [art7_248_voorstelMogelijk, Nat.not_succ_le_self]
+
+/-- Voor een te hoog voorschot is de huurder nooit te laat; de huurcommissie hoeft de verhuurder alleen bij een verhoging van het verzoek te vertellen. -/
+theorem art7_261_nooitTeLaat (v d : Dag) : Huurcommissieverzoek.voorschot.opTijd v d = true ∧ Huurcommissieverzoek.bedingverhoging.berichtAanVerhuurder = true ∧ Huurcommissieverzoek.verhogingHuurder.berichtAanVerhuurder = true ∧ Huurcommissieverzoek.voorschot.berichtAanVerhuurder = false := by
+  refine ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Wie precies de hoogste middengrens verdiende, valt terug naar de laagste grens; een gelijk inkomen is geen daling. -/
+theorem art7_252b_grens : let i : Inkomensdaling := { inkomenBijVerhoging := some 70149, inkomenPeiljaar := 65000 }
+    i.kan = false ∧ Inkomensdaling.kan { i with inkomenPeiljaar := 59504 } = true ∧ Inkomensdaling.kan { i with inkomenBijVerhoging := some 59504, inkomenPeiljaar := 59504 } = false := by decide
 
 end Wetgeving.BurgerlijkWetboek

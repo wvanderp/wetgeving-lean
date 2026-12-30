@@ -281,6 +281,10 @@ theorem art7_274_verkoop : let i := Datum.nr ⟨2025, 3, 1⟩; let v : Verkoopop
     Verkoopopzegging.voldoet { v with verhuurdeWoningen := 2 } d = false ∧ Verkoopopzegging.voldoet { v with maandenZelfBewoond := 23 } d = false ∧ Verkoopopzegging.voldoet { v with eerderGebruikt := true } d = false ∧ Verkoopopzegging.voldoet { v with bedongenTot := none } d = false ∧
     Verkoopopzegging.voldoet { v with natuurlijkPersoon := false } d = false := by decide +kernel
 
+/-- Trouwen op de dag van de opzegging is vroeg genoeg, een dag later niet. -/
+theorem art7_274_trouwdag : let d := Datum.nr ⟨2026, 9, 1⟩; let v : Verkoopopzegging := { maandenZelfBewoond := 24, ingegaan := Datum.nr ⟨2025, 3, 1⟩, bedongenTot := some d, getrouwd := some d }
+    v.voldoet d = true ∧ Verkoopopzegging.voldoet { v with getrouwd := some (d + 1) } d = false := by decide +kernel
+
 /-- **De overige gronden op een rij.** Een tijdelijke flat mag leeg op de dag dat de vergunning vervalt, als het contract dat zei en zij hoogstens vijftien jaar gold. Een hospita heeft alleen een zwaarder belang nodig. Een wees kan blijven tot 28. -/
 theorem art7_274_overig (a d : Dag) : (Huurgrond.tijdelijkeVergunning 15 d true).toewijsbaar voorbeeldHuis a d d = true ∧ (Huurgrond.tijdelijkeVergunning 16 d true).toewijsbaar voorbeeldHuis a d d = false ∧ (Huurgrond.tijdelijkeVergunning 15 d false).toewijsbaar voorbeeldHuis a d d = false ∧
     (Huurgrond.tijdelijkeVergunning 15 (d + 1) true).toewijsbaar voorbeeldHuis a d d = false ∧ (Huurgrond.hospita true true).toewijsbaar voorbeeldKamer a d d = true ∧ (Huurgrond.hospita true true).toewijsbaar voorbeeldHuis a d d = false ∧ (Huurgrond.hospita true false).toewijsbaar voorbeeldKamer a d d = false ∧
@@ -326,5 +330,9 @@ def art7_274_vergelijkhuur (huurAndereWoning huurtoeslag : Nat) (huurtoeslagMeeg
 /-- **"Met huurtoeslag kunt u die duurdere woning best betalen" is geen argument.** -/
 theorem art7_274_huurtoeslag (h t : Nat) : art7_274_vergelijkhuur h t = h ∧ art7_274_vergelijkhuur h t true ≤ art7_274_vergelijkhuur h t := by
   refine ⟨rfl, ?_⟩; simp [art7_274_vergelijkhuur]
+
+/-- Een vriend is geen familie: zonder verwantschap helpt het beding niet. En op de dag dat de afgesproken termijn afloopt, kan de verhuurder al opzeggen om te verkopen. -/
+theorem art7_274g_vriend (v : Verhuurobject) (t : Option Dag) (d : Dag) : (Eigengebruik.familie none t).erkend v d = false ∧
+    Verkoopopzegging.voldoet { maandenZelfBewoond := 24, ingegaan := Datum.nr ⟨2025, 3, 1⟩, bedongenTot := some (Datum.nr ⟨2026, 9, 1⟩), getrouwd := some (Datum.nr ⟨2026, 8, 1⟩) } (Datum.nr ⟨2026, 9, 1⟩) = true := ⟨rfl, by decide +kernel⟩
 
 end Wetgeving.BurgerlijkWetboek

@@ -261,4 +261,15 @@ theorem art7_211_dagvaarding (v n : Nat) (o : Option Bool) : Huurdersproces.uitw
     Huurdersproces.doorHoofdverhuurder.magOvernemen = Huurdersproces.uitwinning.magOvernemen := by
   cases o <;> simp [Huurdersproces.kosten, Huurdersproces.verhuurderVerdedigt, Huurdersproces.magOvernemen]
 
+/-- **De huur kan nooit verder dalen dan tot nul**, hoe erg het gebrek ook is. -/
+theorem art7_207_hoogstens (g : Huurgebrek) (v : Gebrekverloop) (op : Dag) (h p : Nat) : g.vermindering v op h p ≤ v.dagen op * h := by
+  simp only [Huurgebrek.vermindering]
+  split
+  · exact Nat.div_le_of_le_mul (by rw [Nat.mul_comm 100]; exact Nat.mul_le_mul_left _ (Nat.min_le_right _ _))
+  · exact Nat.zero_le _
+
+/-- De verhuurder mag het proces precies overnemen waar hij de huurder ook moet verdedigen. -/
+theorem art7_211_overnemen : ∀ p : Huurdersproces, p.magOvernemen = p.verhuurderVerdedigt true ∧ Huurdersproces.uitwinning.magOvernemen = true ∧ (Huurdersproces.verleningRecht true).magOvernemen = false := by
+  intro p; rcases p with _ | b | _ <;> first | decide | (cases b <;> decide)
+
 end Wetgeving.BurgerlijkWetboek

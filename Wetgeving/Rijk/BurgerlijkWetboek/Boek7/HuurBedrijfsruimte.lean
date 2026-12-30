@@ -509,4 +509,32 @@ theorem art7_310_geenBodem (d : Dag) : let f : Functiewijziging := { overgang :=
   refine ⟨rfl, ?_, by decide, by decide, rfl⟩
   simp only [art7_281_schadeloos]; split <;> decide
 
+/-- De kans op voortzetting telt voor hoogstens honderd procent: niemand krijgt meer dan zijn schade. -/
+theorem art7_310_hoogstens (f : Functiewijziging) (v : Verhuurobject) (b : Bool) (s d k : Nat) : art7_310_schadeloos f v b s d k ≤ s := by
+  simp only [art7_310_schadeloos]
+  split
+  · exact Nat.le_trans (Nat.div_le_of_le_mul (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_right _ (Nat.min_le_right _ _))) (Nat.sub_le _ _)
+  · exact Nat.zero_le _
+
+/-! ## Grensdagen -/
+
+/-- **De laatste dag telt nog mee.** Bij een einde in overleg loopt de huur tot en met die dag; zonder opzegging loopt zij door en valt er niets te vorderen. Een vonnis dat op de ontruimingsdag zelf uitvoerbaar bij voorraad is, werkt die dag. Toestemming op de dag van de vordering is op tijd. -/
+theorem art7_295_laatsteDag (d : Dag) : let h : Bedrijfshuur := { ingang := Datum.nr ⟨2026, 1, 1⟩, afgesproken := 60 }; let t := Datum.nr ⟨2031, 1, 1⟩; let o : Bedrijfsopzegging := { door := .verhuurder, op := Datum.nr ⟨2029, 12, 3⟩, tegen := t, gronden := [.bedrijfsvoering false] }
+    ({ huur := h, samenBeeindigd := some t } : Bedrijfsverloop).loopt t = true ∧ ({ huur := h, samenBeeindigd := some t } : Bedrijfsverloop).loopt (t + 1) = false ∧ ({ huur := h } : Bedrijfsverloop).loopt d = true ∧ ({ huur := h } : Bedrijfsverloop).kanVorderen d = false ∧
+    ({ huur := h, opzegging := some o, vonnis := some (t + 9, some (t + 9)), bijVoorraad := true } : Bedrijfsverloop).loopt (t + 9) = false ∧ ({ huur := h, opzegging := some o, toegestemd := some t } : Bedrijfsverloop).kanVorderen t = false := by
+  refine ⟨by decide +kernel, by decide +kernel, rfl, rfl, by decide +kernel, by decide +kernel⟩
+
+/-- Een afweging van belangen is geen vaste grond; de rechter hoeft daarop nooit toe te wijzen. -/
+theorem art7_296_afweging (z n : Bool) (m : Bedrijfshuur.Moment) (op : Dag) : (Bedrijfsgrond.belangenafweging z n).aanwezig op = false ∧ (Bedrijfsgrond.belangenafweging z n).ruimte m op ≠ .moetToewijzen := by
+  refine ⟨rfl, ?_⟩
+  cases z <;> cases n <;> cases m <;> simp [Bedrijfsgrond.ruimte]
+
+/-- Ook als de rechter een kortere termijn noemt, duurt de rust een jaar, en niet langer. -/
+theorem art7_300_jaar : let u := Datum.nr ⟨2026, 3, 1⟩
+    art7_300_opnieuw u (some (u + 10)) false (Datum.nr ⟨2027, 3, 1⟩) = true ∧ art7_300_opnieuw u (some (u + 10)) false (Datum.nr ⟨2027, 2, 28⟩) = false := by decide +kernel
+
+/-- Een nieuwe bakker die op de dag van het einde begint, telt mee. Zonder afbraak en zonder bewijs is er geen verband met werken in het algemeen belang. -/
+theorem art7_308_zelfdeDag (v : Verhuurobject) : let e := Datum.nr ⟨2026, 3, 1⟩
+    Goodwill.grondslag { einde := e, gelijksoortigVanaf := some e, voordeel := 5000 } .huurder = 5000 ∧ Afbraakopzegging.wegensAfbraak { object := v, opgezegd := e, overgang := some e } = false := ⟨by decide +kernel, rfl⟩
+
 end Wetgeving.BurgerlijkWetboek

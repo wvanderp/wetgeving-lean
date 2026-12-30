@@ -402,4 +402,11 @@ theorem art7_225_blijvenZitten (h s : Nat) : art7_225_vergoeding true h s = max 
   refine ⟨?_, by simp [art7_225_vergoeding], rfl, rfl⟩
   simp only [art7_225_vergoeding, ite_true]; omega
 
+/-- **Zeventig procent is zeventig procent**: 699 van de 1000 huurders is te weinig, 700 genoeg. Wie al voor de kennisgeving naar de rechter ging, is nooit te laat. -/
+theorem art7_220_grens (d : Dag) : ({ redelijk := false, eenheden := 1000, huurders := 1000, ingestemd := 699 } : Renovatievoorstel).vermoedRedelijk = false ∧ ({ redelijk := false, eenheden := 1000, huurders := 1000, ingestemd := 700 } : Renovatievoorstel).vermoedRedelijk = true ∧
+    ({ redelijk := false, gevorderd := some d } : Renovatievoorstel).opTijd = true := ⟨by decide, by decide, rfl⟩
+
+/-- Wie rechtmatig blijft, betaalt geen vergoeding van art. 7:225. -/
+theorem art7_225_rechtmatig (h s : Nat) : art7_225_vergoeding false h s = 0 := rfl
+
 end Wetgeving.BurgerlijkWetboek

@@ -232,6 +232,9 @@ theorem art7_272_zesWeken : let h : Woonhuur := { object := voorbeeldHuis, ingeg
     let w : Woonverloop := { huur := h, opzegging := some o }; let april := Datum.nr ⟨2026, 4, 22⟩
     w.kanVorderen april = true ∧ w.kanVorderen (april - 1) = false ∧ Woonverloop.kanVorderen { w with toegestemd := some april } april = false ∧ Woonverloop.kanVorderen { w with opzegging := some { o with gronden := [] } } april = false ∧ Woonverloop.kanVorderen { w with opzegging := some { o with door := .huurder } } april = false := by decide +kernel
 
+/-- Zonder opzegging valt er niets te vorderen. -/
+theorem art7_272_zonderOpzegging (h : Woonhuur) (d : Dag) : ({ huur := h } : Woonverloop).kanVorderen d = false ∧ ({ huur := h } : Woonverloop).loopt d = true := ⟨rfl, rfl⟩
+
 /-- Art. 7:273 lid 1: kan de rechter toewijzen? Hij kijkt alleen naar de gronden die in de opzegging staan. -/
 @[artikel "7:273" 1]
 def Woonopzegging.toewijsbaar (o : Woonopzegging) (v : Verhuurobject) (d : Dag) : Bool := o.gronden.any (·.toewijsbaar v o.op o.tegen d)
@@ -393,5 +396,22 @@ def art7_282_dwang : Huurdwang := .halfdwingend
 
 /-- **Vooraf tekenen dat je zonder rechter vertrekt, bindt je niet.** De afspraak "de huur eindigt vanzelf" is zelfs nietig; samen besluiten om te stoppen kan pas als de huur is ingegaan. -/
 theorem art7_282_vooraf (o : Woonopzegging) : art7_282_dwang.beding true = .vernietigbaar ∧ art7_282_dwang.beding false = .geldig ∧ Eindebeding.zonderOpzegging.geldigheid o = .nietig := ⟨by decide, by decide, rfl⟩
+
+/-! ## Grensdagen -/
+
+/-- Loopt de tijdelijke huur af op 30 december 2026, dan is schrijven op 30 september en op 30 november allebei nog goed. -/
+theorem art7_271_schrijfdagen : let t : Tijdelijkehuur := { begin_ := Datum.nr ⟨2026, 1, 1⟩, einde := Datum.nr ⟨2026, 12, 30⟩, categorie := true }
+    Tijdelijkehuur.opTijdAangekondigd { t with aangekondigd := some (Datum.nr ⟨2026, 9, 30⟩) } = true ∧ Tijdelijkehuur.opTijdAangekondigd { t with aangekondigd := some (Datum.nr ⟨2026, 9, 29⟩) } = false ∧
+    Tijdelijkehuur.opTijdAangekondigd { t with aangekondigd := some (Datum.nr ⟨2026, 11, 30⟩) } = true := by decide +kernel
+
+/-- Opzeggen op 1 april tegen 1 mei is precies op tijd. Loopt een bepaalde tijd tot en met een betaaldag, dan werkt de opzegging pas tegen de volgende. -/
+theorem art7_271_preciesEenMaand : let o : Woonopzegging := { door := .huurder, op := Datum.nr ⟨2026, 4, 1⟩, tegen := Datum.nr ⟨2026, 5, 1⟩, betaaldagen := betaaldagen2026 }
+    o.volgensRegels = true ∧ o.werktTegen = some (Datum.nr ⟨2026, 5, 1⟩) ∧ Woonopzegging.werktTegen { o with bepaaldeTijdTot := some (Datum.nr ⟨2026, 10, 1⟩) } = some (Datum.nr ⟨2026, 11, 1⟩) := by decide +kernel
+
+/-- **De laatste dag telt nog mee.** Bij een einde in overleg loopt de huur tot en met die dag. Wordt de uitspraak op de ontruimingsdag onherroepelijk, dan is het die dag voorbij. Is er geen betaaldag waartegen de opzegging kan werken, dan loopt de huur door. -/
+theorem art7_272_laatsteDag : let h : Woonhuur := { object := voorbeeldHuis, ingegaan := Datum.nr ⟨2020, 1, 1⟩ }; let o : Woonopzegging := { door := .verhuurder, op := Datum.nr ⟨2026, 3, 10⟩, tegen := Datum.nr ⟨2026, 10, 1⟩, betaaldagen := betaaldagen2026, gronden := [.omgevingsplan true true] }
+    let mei := Datum.nr ⟨2026, 5, 31⟩; let u := Datum.nr ⟨2027, 5, 1⟩
+    ({ huur := h, samenBeeindigd := some mei } : Woonverloop).loopt mei = true ∧ ({ huur := h, samenBeeindigd := some mei } : Woonverloop).loopt (mei + 1) = false ∧ ({ huur := h, opzegging := some o, beslissing := some (u, .toegewezen u) } : Woonverloop).loopt u = false ∧
+    ({ huur := h, opzegging := some { o with door := .huurder, betaaldagen := [] } } : Woonverloop).loopt u = true := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

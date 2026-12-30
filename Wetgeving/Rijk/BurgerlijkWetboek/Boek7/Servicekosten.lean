@@ -114,6 +114,9 @@ theorem art7_260_drieJaar : Servicekostenverzoek.ontvankelijk { tijdvakken := [(
     Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [13])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], doorVerhuurder := true } = false ∧
     Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], doorVerhuurder := true, formulier := true } = true ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [12])], eens := true } = false := by decide
 
+/-- Twee halve jaren zijn ook twee tijdvakken, en één soort met een te lang tijdvak bederft het hele verzoek. -/
+theorem art7_260_tweeHalven : Servicekostenverzoek.ontvankelijk { tijdvakken := [(.servicekosten, [6, 6])] } = false ∧ Servicekostenverzoek.ontvankelijk { tijdvakken := [(.nutsvoorzieningen, [12]), (.servicekosten, [13])] } = false := by decide
+
 /-! ## Het voorschot (art. 7:261) -/
 
 /-- Waarom de verhuurder het voorschot voor energie verhoogt (art. 7:261 lid 1). -/
@@ -235,6 +238,17 @@ def art7_262_gebonden (verzonden : Dag) (gevorderd : Option Dag) : Bool := !gevo
 theorem art7_262_achtWeken : let v := Datum.nr ⟨2026, 3, 12⟩
     art7_262_gebonden v none = true ∧ art7_262_gebonden v (some (v + 56)) = false ∧ art7_262_gebonden v (some (v + 57)) = true ∧ Huurbeslissing.naHuurcommissie.hogereVoorziening = false := by decide +kernel
 
+/-- Art. 7:246 met 7:262 lid 1: de geldende huurprijs: wat partijen afspraken, of wat de huurcommissie vaststelde als zij aan die uitspraak zijn gebonden. -/
+@[artikel "7:246", artikel "7:262" 1]
+def geldendeHuurprijs (afgesproken : Nat) (uitspraak : Option (Nat × Dag)) (gevorderd : Option Dag) : Nat := (uitspraak.filter fun u => art7_262_gebonden u.2 gevorderd).elim afgesproken (·.1)
+
+/-- **Een te hoge huur blijft gelden zolang niemand haar laat toetsen.** Na een uitspraak geldt de lagere prijs, tenzij een van beiden op tijd naar de rechter stapt. -/
+theorem art7_246_afgesproken (a u : Nat) (g : Option Dag) : let v := Datum.nr ⟨2026, 3, 12⟩
+    geldendeHuurprijs a none g = a ∧ geldendeHuurprijs a (some (u, v)) none = u ∧ geldendeHuurprijs a (some (u, v)) (some (v + 56)) = a := by
+  have h : art7_262_gebonden (Datum.nr ⟨2026, 3, 12⟩) (some (Datum.nr ⟨2026, 3, 12⟩ + 56)) = false := by decide +kernel
+  refine ⟨rfl, rfl, ?_⟩
+  simp only [geldendeHuurprijs, Option.filter, h]; rfl
+
 /-- Art. 7:263: de eerste dag van de nieuwe huurprijs na een uitspraak: de dag uit het voorstel, of zonder voorstel de dag van het verzoek of de vordering; een latere dag in de uitspraak gaat voor. -/
 @[artikel "7:263"]
 def art7_263_ingang (voorgesteld : Option Dag) (verzocht : Dag) (inUitspraak : Option Dag) : Dag := let gewoon := voorgesteld.getD verzocht; inUitspraak.elim gewoon (max gewoon)
@@ -266,5 +280,9 @@ def Huurprijsregime.dwang (r : Huurprijsregime) : Huurdwang := if Huurprijsbepal
 
 /-- **"Huurder ziet af van de huurcommissie" is bij een gereguleerde woning nietig, en zelfs een gunstiger regeling kan niet.** In de vrije sector zegt de wet dat niet. -/
 theorem art7_265_afzien (n : Bool) : Huurprijsregime.gereguleerd.dwang.beding n = .nietig ∧ Huurprijsregime.middelduur.dwang.beding n = .nietig ∧ Huurprijsregime.vrij.dwang.beding n = .geldig ∧ Huurprijsregime.ligplaats.dwang.beding n = .geldig := by cases n <;> decide
+
+/-- Ook hier is 699 van de 1000 te weinig, en wie al voor de kennisgeving naar de rechter ging, is op tijd. -/
+theorem art7_261_grens (d : Dag) : ({ huurders := 1000, ingestemd := 699 } : Leveringswijziging).gebonden = false ∧ ({ huurders := 1000, ingestemd := 700 } : Leveringswijziging).gebonden = true ∧ ({ huurders := 10, ingestemd := 7, rechter := some (d, false) } : Leveringswijziging).gebonden = false :=
+  ⟨by decide, by decide, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

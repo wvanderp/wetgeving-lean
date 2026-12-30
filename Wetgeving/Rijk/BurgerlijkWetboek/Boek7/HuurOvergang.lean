@@ -126,6 +126,11 @@ theorem art7_230_doorgaan (e d : Dag) (v : Verhuurobject) (z : Option Huuropzegg
     ((Huurduur.bepaald e).naAfloop true true false).gewoonLoopt v none d o = true ∧ ((Huurduur.bepaald e).naAfloop true true true).gewoonLoopt v none d o = false ∧ ((Huurduur.bepaald e).naAfloop true false false).gewoonLoopt v none d o = false := by
   simp [Huurduur.gewoonLoopt, Huurduur.naAfloop, Nat.not_le.2 h]
 
+/-- **Een kantoorhuur zonder einddatum loopt tot de dag waartegen is opgezegd, en op die dag niet meer.** Een ongeldige opzegging doet niets. Voor een ligplaats geldt de regel van het kantoor niet: dat is woonruimte. -/
+theorem art7_228_laatsteDag : let mei := Datum.nr ⟨2026, 5, 1⟩; let z : Huuropzegging := ⟨Datum.nr ⟨2026, 3, 10⟩, mei, [mei]⟩
+    Huurduur.onbepaald.gewoonLoopt voorbeeldKantoor (some z) (mei - 1) = true ∧ Huurduur.onbepaald.gewoonLoopt voorbeeldKantoor (some z) mei = false ∧ Huurduur.onbepaald.gewoonLoopt voorbeeldKantoor (some { z with betaaldagen := [] }) mei = true ∧
+    Verhuurobject.ligplaats.overigOnroerend = false ∧ Verhuurobject.woonwagen.overigOnroerend = false := by decide +kernel
+
 /-! ## Overlijden van de huurder (art. 7:229) -/
 
 /-- Wat er voor de erfgenamen telt (art. 7:229 lid 2 en 3). -/
@@ -246,6 +251,10 @@ theorem art7_230a_drieJaar (v z t : Dag) : let e := Datum.nr ⟨2026, 12, 31⟩;
     Ontruimingsverzoek.verlengbaarTot 1 e1 (Datum.nr ⟨2027, 12, 1⟩) (Datum.nr ⟨2028, 12, 31⟩) = false ∧ Ontruimingsverzoek.verlengbaarTot 2 (Datum.nr ⟨2028, 12, 31⟩) e1 (Datum.nr ⟨2029, 12, 31⟩) = true ∧ Ontruimingsverzoek.verlengbaarTot 3 v z t = false := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by simp [Ontruimingsverzoek.verlengbaarTot]⟩
 
+/-- Precies een maand voor de afloop vragen is nog op tijd: afloop 30 december 2027, gevraagd op 30 november. -/
+theorem art7_230a_eenMaand : Ontruimingsverzoek.verlengbaarTot 1 (Datum.nr ⟨2027, 12, 30⟩) (Datum.nr ⟨2027, 11, 30⟩) (Datum.nr ⟨2028, 12, 30⟩) = true ∧
+    Ontruimingsverzoek.verlengbaarTot 1 (Datum.nr ⟨2027, 12, 29⟩) (Datum.nr ⟨2027, 11, 30⟩) (Datum.nr ⟨2028, 12, 29⟩) = false := by decide +kernel
+
 /-- Art. 7:230a lid 6 en 7:225: wat de gewezen huurder betaalt voor de tijd na de huur. Is de termijn verlengd, dan wat partijen afspreken, of een redelijk bedrag van de rechter naar het huurpeil ter plaatse; anders is hij onrechtmatig gebleven. -/
 @[artikel "7:230a" 6]
 def vergoedingNaEinde (verlengd : Bool) (overeengekomen : Option Nat) (redelijk huur schade : Nat) : Nat := if verlengd then overeengekomen.getD redelijk else art7_225_vergoeding true huur schade
@@ -356,5 +365,16 @@ theorem art7_231_wapen (v : Verhuurobject) (d : Dag) (g : Bool) : let b (grond :
     (Huurontbindingsgrond.sluiting (.art174a (b (.lid1 .gedragingen .ernstigeVreesVoorVerstoring)) g)).zonderRechter v d = false ∧ (Huurontbindingsgrond.sluiting (.art174a (b (.lid1 .wapen .ernstigeVreesVoorVerstoring)) true)).zonderRechter v (d + 30) = false := by
   refine ⟨rfl, ?_, ?_, ?_⟩ <;>
     simp [Huurontbindingsgrond.zonderRechter, Overheidssluiting.magOntbinden, Gemeentewet.Art174a_Besluit.geslotenOp, Gemeentewet.Art174a_Besluit.rechtmatig, Gemeentewet.Art174a_Grond.draagt, Gemeentewet.art174a_lid1_grond]
+
+/-- **Vanaf de eerste dag van de sluiting kan de verhuurder ontbinden**, ook na een sluiting door de gemeente op grond van de Woningwet of een verordening. -/
+theorem art7_231_eersteDag (d : Dag) : (Overheidssluiting.woningwet d).magOntbinden d = true ∧ (Overheidssluiting.verordening true d).magOntbinden d = true ∧ (Overheidssluiting.verordening true (d + 1)).magOntbinden d = false := by
+  simp [Overheidssluiting.magOntbinden, Nat.not_succ_le_self]
+
+/-- De nabestaanden kunnen op de dag van het overlijden al opzeggen. -/
+theorem art7_229_zelfdeDag : let d := Datum.nr ⟨2026, 3, 1⟩; let n : Huurdersnalatenschap := { overleden := d, erfgenamen := 2, ervendeKinderen := 2 }
+    n.magOpzeggen .erfgenamen { object := voorbeeldKantoor, redelijkeBezwarenVerwacht := true } ⟨d, Datum.nr ⟨2026, 4, 1⟩, []⟩ = true := by decide +kernel
+
+/-- Een nieuwe eigenaar is geen houder van een beperkt recht; voor hem geldt art. 7:226 en niet 7:227. En de huur van een kale akker of parkeerplaats kan wel zonder rechter worden ontbonden. -/
+theorem art7_227_eigenaar (b : Bool) (d : Dag) : Huurhandeling.overdracht.moetNalaten b = false ∧ Huurontbindingsgrond.tekortHuurder.zonderRechter (.zaak voorbeeldPerceel .anders false) d = true := ⟨rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek
