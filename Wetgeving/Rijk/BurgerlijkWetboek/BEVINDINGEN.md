@@ -317,10 +317,22 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **7:6a lid 5 zegt alleen van de verkoper dat een gebrekkig garantiebewijs de garantie niet aantast.** Van de producent zwijgt het, terwijl art. 17 lid 3 van de richtlijn over elke garant gaat.
 - **De verjaring van twee jaar neemt een winkel ook zijn eigendomsvoorbehoud af** (7:28 met 3:92 lid 3, `art7_28_vergeten`).
 
+### Digitale inhoud en digitale diensten
+
+- **Wie na tien goede maanden ontbindt, krijgt naar 7:50aj lid 1 het hele jaar terug.** Art. 16 lid 1 van Richtlijn (EU) 2019/770 laat het deel voor de goede maanden bij de handelaar; die zin is niet overgenomen (`art7_50aj_heleJaar`).
+- **Voor een film op dvd zegt geen van beide titels wanneer zij geleverd moet zijn**: 7:50ab lid 1 onder c sluit 7:50ac en 7:50ah uit, en 7:5a lid 2 onder b sluit de hele kooptitel uit, dus ook 7:9 lid 4 en 7:19a (`art7_50ab_dvd`).
+- **7:50ag lid 2 zegt niet hoe lang een consument heeft die het gebrek bij de levering niet kon kennen**: "tenzij" neemt de twee jaar na de levering weg en zet er niets voor in de plaats (`art7_50ag_verborgen`).
+- Redactie: 7:50aa onder m noemt voor de AVG "PbEU 1995, L 119"; dat is PbEU 2016, L 119.
+
 ### Gebruik in deeltijd
 
 - **De enkele termijn bij timeshare met een ruilsysteem kan de consument een jaar kosten**: naar de letter vallen de verlengingen van 7:50d lid 2 en 3 dan weg (`art7_50h_enkeleTermijn`).
 - **Een ruilsysteem mag "een investering" heten, een timeshare niet**: 7:50h slaat 7:50b lid 6 over (`art7_50b_investering`).
+
+### Financiële zekerheid
+
+- **7:54 lid 1 geeft de nemer de bevoegdheid zich effecten toe te eigenen "tenzij anders is bedongen", lid 3 alleen als het wel is bedongen.** Lid 3 gaat voor (`art7_54_toeeigenen`).
+- Redactie: 7:51 onder g 2 "financiëlezekerheidsoverkomst".
 
 ### Huur: verhuurder, huurder en einde
 

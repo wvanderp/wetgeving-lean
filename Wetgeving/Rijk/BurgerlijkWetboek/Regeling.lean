@@ -177,6 +177,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Conformiteit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkoop
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DigitaleInhoud
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.FinancieleZekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurBedrijfsruimte

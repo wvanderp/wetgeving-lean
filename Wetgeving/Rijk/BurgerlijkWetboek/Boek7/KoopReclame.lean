@@ -73,7 +73,7 @@ def Koperinsolventie.houdtZaak (i : Koperinsolventie) : Bool := !(i.schuldsaneri
 
 /-- Een verkoper die een onbetaalde zaak terugvordert (art. 7:39–7:44). -/
 @[artikel "7:39" 1, artikel "7:41", artikel "7:42" 1, artikel "7:43", artikel "7:44"]
-structure Reclame where
+structure Reclamerecht where
   zaak : Goed := voorbeeldFiets
   afgeleverd : Bool := true
   /-- De betaling, als verbintenis van de koper. -/
@@ -88,32 +88,32 @@ structure Reclame where
   insolventie : Option Koperinsolventie := none
   deriving DecidableEq, Repr
 
-namespace Reclame
+namespace Reclamerecht
 
 /-- Art. 7:44: de laatste dag om te reclameren: zes weken na de opeisbaarheid en zestig dagen na de opslag moeten allebei voorbij zijn. Leeskeuze: de dag van de opslag telt zelf niet mee, en de Algemene termijnenwet geldt. -/
 @[artikel "7:44"]
-def laatsteDag (r : Reclame) : Option Dag :=
+def laatsteDag (r : Reclamerecht) : Option Dag :=
   (AlgemeneTermijnenwet.einddag r.betaling.opeisbaar (.weken 6)).bind fun a => (AlgemeneTermijnenwet.einddag r.opgeslagen (.dagen 60)).map (max a)
 
 /-- Art. 7:39 lid 1: gaat het om een roerende zaak die geen registergoed is? -/
 @[artikel "7:39" 1]
-def roerendeZaak (r : Reclame) : Bool := !r.zaak.registergoed && match r.zaak with
+def roerendeZaak (r : Reclamerecht) : Bool := !r.zaak.registergoed && match r.zaak with
   | .zaak o _ => art3_3_lid2_roerend o
   | _ => false
 
 /-- Art. 7:39 lid 1 en 7:41–7:44: heeft de verkoper op dag `d` de bevoegdheid? Aan de eisen voor ontbinding (art. 6:265) moet zijn voldaan, dus de koper is meestal al in verzuim. -/
 @[artikel "7:39" 1, artikel "7:41", artikel "7:42" 1, artikel "7:43", artikel "7:44"]
-def bevoegd (r : Reclame) (d : Dag) : Bool :=
+def bevoegd (r : Reclamerecht) (d : Dag) : Bool :=
   r.roerendeZaak && r.afgeleverd && r.betaling.magOntbinden d true && r.zelfdeStaat && !r.doorlevering.any (·.reclameVervalt) && r.papier.laatToe && r.laatsteDag.any (d ≤ ·)
 
 /-- Art. 7:39 lid 1 en 7:40: heeft een verklaring op dag `d` gevolg, zodat de koop is ontbonden en het recht van de koper eindigt? -/
 @[artikel "7:39" 1, artikel "7:40" 1]
-def werkt (r : Reclame) (d : Dag) : Bool := r.bevoegd d && r.vorm.voldoet true && !r.insolventie.any (·.houdtZaak)
+def werkt (r : Reclamerecht) (d : Dag) : Bool := r.bevoegd d && r.vorm.voldoet true && !r.insolventie.any (·.houdtZaak)
 
-end Reclame
+end Reclamerecht
 
 /-- Een onbetaalde levering: op 2 maart 2026 geleverd, te betalen tot en met die dag. -/
-def voorbeeldReclame : Reclame := let d := Datum.nr ⟨2026, 3, 2⟩; { betaling := { opeisbaar := d, oorzaak := { schuld := true }, gronden := [.termijn d] }, opgeslagen := d }
+def voorbeeldReclame : Reclamerecht := let d := Datum.nr ⟨2026, 3, 2⟩; { betaling := { opeisbaar := d, oorzaak := { schuld := true }, gronden := [.termijn d] }, opgeslagen := d }
 
 /-- **Een leverancier kan onbetaalde spullen terughalen, zelfs uit een faillissement, maar niet lang.** Geleverd op 2 maart 2026: tot en met 1 mei. Zijn de zakken cement al gebruikt, doorverkocht of met een wissel betaald, dan kan het niet meer; betaalt de curator op tijd, dan ook niet. -/
 theorem art7_39_leverancier : let r := voorbeeldReclame; let d := Datum.nr ⟨2026, 4, 1⟩; let door : Doorlevering := { overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing } }

@@ -513,18 +513,21 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | 1.3 Als de verkoper tekortschiet | 7:19a–7:25 | `KoopGebreken.lean` |
 | 1.4–1.7 De koper | 7:26–7:38 | `KoopKoper.lean` |
 | 1.8, 1.10, 1.12 Reclame, vermogensrechten, ruil | 7:39–7:44, 7:47–7:50 | `KoopReclame.lean` |
+| 1AA Digitale inhoud en digitale diensten | 7:50aa–7:50ap | `DigitaleInhoud.lean`; 7:50ad, 7:50ae en 7:50af lid 1 in `Conformiteit.lean` |
 | 1A Gebruik in deeltijd | 7:50a–7:50i | `Deeltijdgebruik.lean` |
+| 2 Financiëlezekerheidsovereenkomsten | 7:51–7:55 | `FinancieleZekerheid.lean` |
 | 12 Aanneming, alleen wat de koop nodig heeft | 7:750, 7:767, 7:768 | `AannemingVanWerk.lean` |
 
 Bedragen zijn in centen. Open normen (verwachte eigenschappen, redelijke termijn, bekwame tijd, ernstige overlast) zijn invoer. Rechtspraak over koop is niet geraadpleegd.
 Verordening (EEG, Euratom) nr. 1182/71 over termijnen, waar 7:9 lid 4 en 7:50i lid 1 naar verwijzen, is nog niet uitgewerkt: `verschuif` geeft de dag die zij aanwijst. De modellen in de bijlagen bij Richtlijn 2008/122/EG zijn niet uitgewerkt.
+Welke partijen titel 2 onder c en d van 7:52 bedoelt, hangt af van art. 1:1 Wet op het financieel toezicht en art. 212a Faillissementswet, die nog geen regel hebben; het is daarom invoer.
 
 ### Om te hergebruiken bij koop
 
 - `Conformiteitsgebrek.telt`, `Koopgebrek.magHerstel` en `Koopgebrek.tweedeTrap` voor gebreken; `LateLevering.tekortkoming` maakt van te late levering een `Tekortkoming` van Boek 6; `Koopklacht.nogMogelijk` voor klagen en verjaring.
 - `halfdwingend` voor elke bepaling waarvan niet ten nadele van één partij kan worden afgeweken; `teVeelBetaald` voor wat "geldt als onverschuldigd betaald"; `koopTussenpersoonAanspreekbaar`.
 
-### Gekozen lezingen in titel 1 en 1A
+### Gekozen lezingen in titel 1, 1AA en 1A
 
 - **7:2 lid 2**: de koper kan ook al vóór de terhandstelling van de akte ontbinden. Andere lezing: pas in de drie dagen daarna. De drie dagen volgen de Algemene termijnenwet.
 - **7:8 en 7:26 lid 4**: bij nieuwbouw gaat 7:8 (betalen naar voortgang) als bijzondere regel voor.
@@ -534,6 +537,9 @@ Verordening (EEG, Euratom) nr. 1182/71 over termijnen, waar 7:9 lid 4 en 7:50i l
 - **7:19a lid 1**: de aanmaning hoeft niet schriftelijk te zijn. Andere lezing: 6:82 geldt ook hier.
 - **7:23 lid 3**: de dagen waarop de koper door opzet van de verkoper niets kon doen, komen bij de twee jaar.
 - **7:44**: de dag van de opslag telt zelf niet mee, en de Algemene termijnenwet geldt voor beide termijnen.
+- **7:50ac lid 1**: "onverwijld" is zonder andere afspraak de dag van het sluiten zelf.
+- **7:50ag lid 2**: kende de consument het gebrek bij de levering niet en hoefde dat ook niet, dan lopen de twee jaar vanaf de dag waarop dat anders werd.
+- **7:50ao lid 2**: de dag waarop de handelaar van de ontbinding hoorde, telt niet mee bij de veertien dagen.
 - **7:50d lid 2 en 3**: ontbreken informatie en formulier allebei, dan telt de langste verlenging.
 - **7:50h onder b 2°**: de enkele termijn is die van 7:50d lid 1, zonder de verlengingen van lid 2 en 3.
 
