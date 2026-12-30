@@ -14,7 +14,7 @@ internationaal privaatrecht van die staat daarbij buiten beschouwing blijft.
 Waar de wet een oordeel vraagt ("kennelijk", "zeer geringe mate", "onaanvaardbare schending", "voldoende duidelijk"), is dat invoer (ADR 0003).
 Een besluit van een ander recht dat niet in Lean staat, is ook invoer en heet dan zo.
 
-Verdragen en verordeningen: art. 10:11 lid 2 verwijst naar art. 13 van Rome I. Die verordening staat nog niet in Lean (`vereist`).
+Verdragen en verordeningen: art. 10:11 lid 2 verwijst naar art. 13 van Rome I. Die verordening staat in Lean als map zonder regels (`Europa/VerordeningRomeI`); de koppel is daarom `vereist`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -62,13 +62,21 @@ theorem art10_3_ongeacht (m m' : Staat) :
       art10_3_procesrecht m nederland = some nederland := by
   simp [art10_3_procesrecht]
 
-/-- Art. 10:4: is een voorvraag, een vraag die moet worden beantwoord om een andere vraag te beslissen, aan vreemd recht onderworpen, dan is zij een
-zelfstandige vraag. `eigen`: het recht dat haar eigen collisieregel aanwijst. De hoofdvraag (`_hoofdvraag`) telt niet mee. -/
+/-- Art. 10:4: indien de vraag welke rechtsgevolgen aan een feit toekomen bij wijze van voorvraag in verband met een andere, aan vreemd recht onderworpen
+vraag moet worden beantwoord, wordt de voorvraag beschouwd als een zelfstandige vraag. `hoofdvraag`: het recht van de andere vraag. Is dat Nederlands, dan is
+die vraag niet aan vreemd recht onderworpen, en zegt het artikel niets over een eigen aanknoping van de voorvraag (`none`). Anders krijgt de voorvraag het
+recht dat haar eigen collisieregel (`eigen`) aanwijst. Welk recht de voorvraag dan volgt, staat niet in het artikel. -/
 @[artikel "10:4"]
-def art10_4_voorvraag (_hoofdvraag : Staat) (eigen : Staat) : Staat := eigen
+def art10_4_voorvraag (hoofdvraag : Staat) (eigen : Staat) : Option Staat :=
+  if hoofdvraag = nederland then none else some eigen
 
-/-- **De voorvraag krijgt haar eigen aanknoping, los van de hoofdvraag.** Naar welk recht de hoofdvraag gaat, verandert het recht van de voorvraag niet. -/
-theorem art10_4_zelfstandig (h h' e : Staat) : art10_4_voorvraag h e = art10_4_voorvraag h' e := rfl
+/-- **Is de andere vraag aan vreemd recht onderworpen, dan krijgt de voorvraag haar eigen aanknoping, los van die vraag.** -/
+theorem art10_4_zelfstandig (h e : Staat) (hv : h ≠ nederland) : art10_4_voorvraag h e = some e := by
+  simp [art10_4_voorvraag, hv]
+
+/-- **Is de andere vraag Nederlands, dan zegt art. 10:4 geen eigen aanknoping voor de voorvraag.** -/
+theorem art10_4_nederlands (e : Staat) : art10_4_voorvraag nederland e = none := by
+  simp [art10_4_voorvraag]
 
 /-! ## Renvoi en de openbare orde (art. 10:5 en 10:6) -/
 
@@ -267,23 +275,26 @@ theorem art10_11_lid1_verblijfWint (p : Nationaliteiten) (v : Staat) (x : Option
   · simp [Nationaliteiten.nationaalRecht, hin]
 
 /-- Art. 10:11 lid 2: voor een meerzijdige rechtshandeling buiten Rome I is art. 13 van die verordening van overeenkomstige toepassing op het beroep van een
-natuurlijke persoon op zijn handelingsonbekwaamheid of handelingsonbevoegdheid. De voorwaarden van art. 13 staan hier, omdat de verordening nog niet in
-Lean staat (zie het `vereist` hieronder). `eenzelfdeLand`, `bekwaamNaarLand` en `wederpartijKende` (ook: door nalatigheid niet kennen) zijn invoer.
-`true`: het beroep is toegelaten. -/
+natuurlijke persoon op zijn handelingsonbekwaamheid of handelingsonbevoegdheid. `meerzijdigBuitenRomeI` en `natuurlijkPersoon`: invoer, de feiten die de
+reikwijdte van lid 2 bepalen. `toegelaten`: invoer, `true` als het beroep volgens art. 13 Rome I is toegelaten. De voorwaarden staan in art. 13 van die
+verordening zelf, niet hier; deze regel rekent er niet mee (zie het `vereist` hieronder). Buiten de reikwijdte zegt lid 2 niets (`none`). -/
 @[artikel "10:11" 2]
-def art10_11_lid2_beroep (eenzelfdeLand bekwaamNaarLand wederpartijKende : Bool) : Bool :=
-  !(eenzelfdeLand && bekwaamNaarLand) || wederpartijKende
+def art10_11_lid2_beroep (meerzijdigBuitenRomeI natuurlijkPersoon toegelaten : Bool) : Option Bool :=
+  if meerzijdigBuitenRomeI && natuurlijkPersoon then some toegelaten else none
 
 vereist VerordeningRomeI art "13" voor art10_11_lid2_beroep omdat "art. 10:11 lid 2 verwijst naar art. 13 van Rome I voor het beroep op handelingsonbekwaamheid buiten die verordening"
 
-/-- **Zitten de partijen in één land en is de persoon daar bekwaam, dan kan hij zich alleen op zijn onbekwaamheid beroepen als de wederpartij die kende of kende door nalatigheid niet.** -/
-theorem art10_11_lid2_geblokkeerd (e b k : Bool) (h1 : e = true) (h2 : b = true) (h3 : k = false) :
-    art10_11_lid2_beroep e b k = false := by
-  simp [art10_11_lid2_beroep, h1, h2, h3]
+/-- **Is de handeling niet meerzijdig of valt zij binnen Rome I, dan zegt lid 2 niets over het beroep.** -/
+theorem art10_11_lid2_buitenMeerzijdig (natuurlijk toegelaten : Bool) : art10_11_lid2_beroep false natuurlijk toegelaten = none := by
+  simp [art10_11_lid2_beroep]
 
-/-- **In een ander land, of zonder bekwaamheid daar, is het beroep open.** -/
-theorem art10_11_lid2_open (e b k : Bool) (h : (e && b) = false) : art10_11_lid2_beroep e b k = true := by
-  simp [art10_11_lid2_beroep, h]
+/-- **Gaat het om een partij die geen natuurlijke persoon is, dan zegt lid 2 niets over het beroep.** -/
+theorem art10_11_lid2_nietNatuurlijk (buiten toegelaten : Bool) : art10_11_lid2_beroep buiten false toegelaten = none := by
+  simp [art10_11_lid2_beroep]
+
+/-- **Binnen de reikwijdte volgt het beroep de uitkomst van art. 13 Rome I, en niets anders.** -/
+theorem art10_11_lid2_volgtRomeI (toegelaten : Bool) : art10_11_lid2_beroep true true toegelaten = some toegelaten := by
+  simp [art10_11_lid2_beroep]
 
 /-- Art. 10:15 lid 1 en 2: heeft de staat wier recht geldt (het nationale recht, of het recht van de gewone verblijfplaats) meer rechtsstelsels voor
 verschillende categorieën personen of gebieden, dan bepalen de regels van díe staat welk stelsel geldt. `meerdere` is invoer over het bestaan van die
@@ -361,12 +372,17 @@ van toepassing is, of van het recht van de staat waar zij is verricht. -/
 def art10_12_lid1 (f : Vormfeiten) : Bool :=
   f.voldoetAan f.rechtshandeling || f.verricht.any f.voldoetAan
 
+/-- Bevinden de personen zich in verschillende staten? Dat volgt uit de staten waar zij zich bevinden (`partijStaten`): twee daarvan verschillen. Dat is een
+feit uit de lijst, geen invoer. -/
+def Vormfeiten.verschillendeStaten (f : Vormfeiten) : Bool :=
+  f.partijStaten.any fun a => f.partijStaten.any fun b => a != b
+
 /-- Art. 10:12 lid 2: een rechtshandeling tussen personen die zich in verschillende staten bevinden, is wat de vorm betreft geldig, indien zij voldoet aan het
 recht dat op de rechtshandeling zelf van toepassing is, of aan het recht van een van die staten, of aan het recht van de staat waar een van die personen
-zijn gewone verblijfplaats heeft. -/
+zijn gewone verblijfplaats heeft. Bevinden de personen zich in dezelfde staat, dan geeft lid 2 geen geldigheid (`false`); lid 1 blijft dan gelden. -/
 @[artikel "10:12" 2]
 def art10_12_lid2 (f : Vormfeiten) : Bool :=
-  f.voldoetAan f.rechtshandeling || f.partijStaten.any f.voldoetAan || f.verblijfStaten.any f.voldoetAan
+  f.verschillendeStaten && (f.voldoetAan f.rechtshandeling || f.partijStaten.any f.voldoetAan || f.verblijfStaten.any f.voldoetAan)
 
 /-- Art. 10:12 lid 3: is de rechtshandeling verricht door een vertegenwoordiger, dan is de staat als bedoeld in lid 1 en 2 de staat waar hij zich ten tijde van
 het verrichten bevindt, of waar hij op dat tijdstip zijn gewone verblijfplaats heeft. -/
@@ -374,18 +390,32 @@ het verrichten bevindt, of waar hij op dat tijdstip zijn gewone verblijfplaats h
 def art10_12_lid3_staten (ter gewoon : Staat) : List Staat := [ter, gewoon]
 
 /-- **Lid 2 maakt een handeling geldig die lid 1 niet geldig maakt: aan het recht van een partijstaat voldaan, en niet aan dat van de staat van verricht.** -/
-theorem art10_12_lid2_verruimt (f : Vormfeiten) (hr : f.voldoetAan f.rechtshandeling = false)
+theorem art10_12_lid2_verruimt (f : Vormfeiten) (hverschil : f.verschillendeStaten = true) (hr : f.voldoetAan f.rechtshandeling = false)
     (hv : f.verricht.any f.voldoetAan = false) (hp : f.partijStaten.any f.voldoetAan = true) :
     art10_12_lid1 f = false ∧ art10_12_lid2 f = true := by
-  simp [art10_12_lid1, art10_12_lid2, hr, hv, hp]
+  simp [art10_12_lid1, art10_12_lid2, hverschil, hr, hv, hp]
 
 /-- **Voldoet de handeling aan het recht van een van de staten van gewoon verblijf, en niet aan dat van de rechtshandeling of van een partijstaat, dan is zij
-toch geldig volgens lid 2.** -/
-theorem art10_12_lid2_verblijfTelt (f : Vormfeiten) (x : Staat) (hx : x ∈ f.verblijfStaten) (hv : f.voldoetAan x = true)
-    (hr : f.voldoetAan f.rechtshandeling = false) (hp : f.partijStaten.any f.voldoetAan = false) :
+toch geldig volgens lid 2, mits de personen in verschillende staten zijn.** -/
+theorem art10_12_lid2_verblijfTelt (f : Vormfeiten) (x : Staat) (hverschil : f.verschillendeStaten = true) (hx : x ∈ f.verblijfStaten)
+    (hv : f.voldoetAan x = true) (hr : f.voldoetAan f.rechtshandeling = false) (hp : f.partijStaten.any f.voldoetAan = false) :
     art10_12_lid2 f = true := by
   have hany : f.verblijfStaten.any f.voldoetAan = true := List.any_eq_true.mpr ⟨x, hx, hv⟩
-  simp [art10_12_lid2, hr, hp, hany]
+  simp [art10_12_lid2, hverschil, hr, hp, hany]
+
+/-- **Bevinden de personen zich in dezelfde staat, dan geeft lid 2 geen geldigheid, ook niet als de handeling aan het recht van die staat voldoet.** -/
+theorem art10_12_lid2_zelfdeStaat (f : Vormfeiten) (s : Staat) (hs : ∀ x ∈ f.partijStaten, x = s) : art10_12_lid2 f = false := by
+  have hfalse : f.verschillendeStaten = false := by
+    unfold Vormfeiten.verschillendeStaten
+    apply Bool.eq_false_iff.mpr
+    intro htrue
+    obtain ⟨a, ha, h1⟩ := List.any_eq_true.mp htrue
+    obtain ⟨b, hb, h2⟩ := List.any_eq_true.mp h1
+    have ha' := hs a ha
+    have hb' := hs b hb
+    subst ha' hb'
+    simp at h2
+  simp [art10_12_lid2, hfalse]
 
 /-- **Voor een vertegenwoordiger telt ook de staat van zijn gewone verblijfplaats.** Voldoet de handeling daaraan, dan is zij in vorm geldig, ook als hij
 op dat moment elders was. -/
@@ -396,23 +426,33 @@ theorem art10_12_lid3_gewoonTelt (f : Vormfeiten) (ter gewoon : Staat)
 
 /-! ## Bewijs, vermoedens en verjaring (art. 10:13 en 10:14) -/
 
-/-- Art. 10:13: het recht dat een rechtsverhouding of rechtsfeit beheerst, is tevens van toepassing voor zover het wettelijke vermoedens vestigt of regels over
-de verdeling van de bewijslast bevat. -/
+/-- Art. 10:13: het recht dat een rechtsverhouding of rechtsfeit beheerst, is tevens van toepassing voor zover het ten aanzien van die rechtsverhouding of dat
+rechtsfeit wettelijke vermoedens vestigt of regels over de verdeling van de bewijslast bevat. `beheerst`: dat recht. `vermoedOfBewijslast`: invoer, `true` als
+dat recht daar zo'n vermoeden of bewijslastregel bevat (het recht staat niet in Lean). Voor het overige zegt het artikel niets (`none`). -/
 @[artikel "10:13"]
-def art10_13_bewijs (beheerst : Staat) : Staat := beheerst
+def art10_13_bewijs (beheerst : Staat) (vermoedOfBewijslast : Bool) : Option Staat :=
+  if vermoedOfBewijslast then some beheerst else none
 
-/-- **Vreemd materieel recht: het bewijs volgt dat recht (art. 10:13), het procesrecht blijft Nederlands (art. 10:3).** -/
+/-- **Zonder vermoeden en zonder bewijslastregel geeft art. 10:13 het recht van de rechtsverhouding niet.** -/
+theorem art10_13_zonderVermoeden (m : Staat) : art10_13_bewijs m false = none := by
+  simp [art10_13_bewijs]
+
+/-- **Vreemd materieel recht: voor vermoedens en bewijslast volgt het bewijs dat recht (art. 10:13), het procesrecht blijft Nederlands (art. 10:3). Die twee
+kunnen dus verschillen.** -/
 theorem art10_13_naastArt10_3 (m : Staat) (hm : m ≠ nederland) :
-    art10_13_bewijs m ≠ nederland ∧ art10_3_procesrecht m nederland = some nederland := by
-  exact ⟨hm, by simp [art10_3_procesrecht]⟩
+    art10_13_bewijs m true = some m ∧ art10_3_procesrecht m nederland = some nederland ∧
+      art10_13_bewijs m true ≠ art10_3_procesrecht m nederland := by
+  refine ⟨by simp [art10_13_bewijs], by simp [art10_3_procesrecht], ?_⟩
+  simp [art10_13_bewijs, art10_3_procesrecht, hm]
 
 /-- Art. 10:14: of een recht of rechtsvordering is verjaard of vervallen, wordt bepaald door het recht dat van toepassing is op de rechtsverhouding waaruit dat
 recht of die rechtsvordering is ontstaan. -/
 @[artikel "10:14"]
 def art10_14_verjaring (rechtsverhouding : Staat) : Staat := rechtsverhouding
 
-/-- **Verjaring en bewijs volgen dezelfde rechtsverhouding.** -/
-theorem art10_14_zelfdeAanknoping (s : Staat) : art10_14_verjaring s = art10_13_bewijs s := rfl
+/-- **Voor de vermoedens en de bewijslast van art. 10:13 geldt dezelfde aanknoping als voor de verjaring van art. 10:14: de rechtsverhouding zelf.** -/
+theorem art10_14_zelfdeAanknoping (s : Staat) : art10_13_bewijs s true = some (art10_14_verjaring s) := by
+  simp [art10_13_bewijs, art10_14_verjaring]
 
 /-! ## Vreemdelingen met een verblijfsstatus (art. 10:17) -/
 
