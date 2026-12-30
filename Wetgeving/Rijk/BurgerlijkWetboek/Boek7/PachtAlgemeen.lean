@@ -16,7 +16,7 @@ Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:31
 
 **Lezingen.** Hier staat elke keuze die de tekst open laat, met de andere lezing erbij.
 - *7:313 lid 2:* "geldt mede" betekent dat de regels voor los land ook gelden voor gebouwen die voor de landbouw dienen, ook als er geen land bij hoort. De andere lezing: alleen als het gebouw bij een hoeve hoort. Wij volgen de eerste.
-- *7:313 lid 3:* de tekst eist niet dat de gebouwen voor de landbouw dienen. Wij volgen de tekst. De andere lezing voegt die eis toe aan `art7_313_lid3_hoeveVanaf`.
+- *7:313 lid 3:* de tekst eist niet dat de gebouwen voor de landbouw dienen, en ook niet dat er geen grond bij hoort. Een overeenkomst met gebouwen telt dus mee, ook als er grond bij zit. Wij volgen de tekst. De andere lezing voegt die eisen toe aan `art7_313_lid3_hoeveVanaf`.
 - *7:315:* "gebonden" aan een vastlegging (5:30–5:32) betekent dat de vastlegging de verpachter bindt. Dat omvat ook de vastlegging van een schijneigenaar (5:30 lid 2). De andere lezing: alleen als de verpachter zelf partij was. `v` is de vastlegging waaraan de verpachter gebonden is.
 - *7:316 lid 2:* de uitzondering geldt alleen voor ontbinding door de rechter die anders bepaalt. Buitengerechtelijke ontbinding noemt de tekst niet. De andere lezing: elke ontbinding.
 - *7:317 lid 2:* "de overeenkomst" is de pachtovereenkomst (aangaan). Voor wijziging en beëindiging geeft lid 2 geen vordering. De andere lezing: ook voor die twee.
@@ -51,10 +51,6 @@ def art7_313_lid4_begrepen (p : Pachtgoed) : Bool := p.nietLandbouwgrond
 @[artikel "7:313" 3, artikel "7:313" 4]
 def Pachtgoed.losLand (p : Pachtgoed) : Bool := (p.land || art7_313_lid4_begrepen p) && !p.gebouwen
 
-/-- Alleen gebouwen, zonder grond erbij (art. 7:313 lid 3). -/
-@[artikel "7:313" 3]
-def Pachtgoed.alleenGebouwen (p : Pachtgoed) : Bool := p.gebouwen && !(p.land || art7_313_lid4_begrepen p)
-
 /-- Art. 7:313 lid 1: een hoeve is een complex van een of meer gebouwen of gedeelten daarvan en het daarbij behorende land, dienende tot de uitoefening van de landbouw. -/
 @[artikel "7:313" 1]
 def art7_313_lid1_hoeve (p : Pachtgoed) : Bool := p.gebouwen && p.land && p.landbouw
@@ -66,7 +62,7 @@ def art7_313_lid2_gebouwGeldtAlsLosLand (p : Pachtgoed) : Bool := p.gebouwen && 
 /-- Art. 7:313 lid 3: twee overeenkomsten tussen dezelfde partijen, één voor los land en één voor gebouwen of gedeelten daarvan, gelden voor de hoeve-regels samen vanaf de dag waarop de laatste is gesloten. `none`: de tekst is niet van toepassing. -/
 @[artikel "7:313" 3]
 def art7_313_lid3_hoeveVanaf (zelfdePartijen : Bool) (a b : Pachtgoed) (gesloten gesloten' : Dag) : Option Dag :=
-  if zelfdePartijen && ((a.losLand && b.alleenGebouwen) || (a.alleenGebouwen && b.losLand)) then some (max gesloten gesloten') else none
+  if zelfdePartijen && ((a.losLand && b.gebouwen) || (a.gebouwen && b.losLand)) then some (max gesloten gesloten') else none
 
 /-- **Een hoeve heeft grond en gebouwen. Een schuur zonder grond is geen hoeve, maar de regels voor los land gelden wel voor haar. Een weiland is los land.** -/
 theorem art7_313_hoeveOfLosLand :
@@ -78,7 +74,7 @@ theorem art7_313_hoeveOfLosLand :
     art7_313_lid2_gebouwGeldtAlsLosLand { land := true, landbouw := true } = false ∧
     ({ land := true, landbouw := true } : Pachtgoed).losLand = true := by decide
 
-/-- **Pacht je eerst het land en later de schuur bij dezelfde verpachter, dan gelden de hoeve-regels voor beide vanaf de laatste sluiting.** Bij andere partijen, of bij twee keer land, gebeurt dat niet. -/
+/-- **Pacht je eerst het land en later de schuur bij dezelfde verpachter, dan gelden de hoeve-regels voor beide vanaf de laatste sluiting.** Bij andere partijen, of bij twee keer alleen land, gebeurt dat niet. Een hoeve als tweede overeenkomst telt ook: zij bevat gebouwen. -/
 theorem art7_313_lid3_laatsteSluiting :
     let los : Pachtgoed := { land := true, landbouw := true }
     let schuur : Pachtgoed := { gebouwen := true, landbouw := true }
@@ -88,7 +84,8 @@ theorem art7_313_lid3_laatsteSluiting :
     art7_313_lid3_hoeveVanaf true schuur los d2 d1 = some d2 ∧
     art7_313_lid3_hoeveVanaf false los schuur d1 d2 = none ∧
     art7_313_lid3_hoeveVanaf true los los d1 d2 = none ∧
-    art7_313_lid3_hoeveVanaf true los { gebouwen := true, land := true, landbouw := true } d1 d2 = none := by
+    art7_313_lid3_hoeveVanaf true los { gebouwen := true, land := true, landbouw := true } d1 d2 = some d2 ∧
+    art7_313_lid3_hoeveVanaf true los { gebouwen := true, landbouw := true } d2 d1 = some d2 := by
   decide +kernel
 
 /-- **Een schuur die vast aan de grond zit, is pacht als zij voor de landbouw is verpacht. Een kar die er los op staat, is dat niet.** De regels voor los land gelden voor de schuur (art. 7:313 lid 2), en pacht is een onroerende zaak (art. 7:311 en 3:3). -/
