@@ -240,9 +240,20 @@ def Winstuitkering.geoorloofd (w : Winstuitkering) (v : Vermogensstand) (bedrag 
 @[artikel "2:105" 4]
 def art2_105_lid4_neergelegd (bekend : Dag) (neergelegd : Option Dag) : Bool := binnenTermijn bekend (.dagen 8) neergelegd
 
-/-- Art. 2:105 lid 8: wat een ontvanger terugbetaalt van een ongeoorloofde uitkering: alles, als hij wist of behoorde te weten dat het niet mocht. -/
+/-- Art. 2:105 lid 8: de uitkering is "in strijd met het tweede of vierde lid": meer dan er vrij is, of tussentijds zonder grond in de statuten of goede vermogensopstelling. Uitkeren vóór de vaststelling van de jaarrekening (lid 3) staat er niet bij. -/
 @[artikel "2:105" 8]
-def art2_105_lid8_terug (geoorloofd wistOfBehoorde : Bool) (ontvangen : Nat) : Nat := if !geoorloofd && wistOfBehoorde then ontvangen else 0
+def Winstuitkering.strijdMetLid2Of4 (w : Winstuitkering) (v : Vermogensstand) (bedrag : Nat) (bekend : Dag) : Bool := match w with
+  | .naJaarrekening _ => decide (v.vrij < bedrag)
+  | .tussentijds .. => !w.geoorloofd v bedrag bekend
+
+/-- Art. 2:105 lid 8: wat een ontvanger terugbetaalt van zo'n uitkering: alles, als hij wist of behoorde te weten dat het niet mocht. -/
+@[artikel "2:105" 8]
+def art2_105_lid8_terug (strijdMetLid2Of4 wistOfBehoorde : Bool) (ontvangen : Nat) : Nat := if strijdMetLid2Of4 && wistOfBehoorde then ontvangen else 0
+
+/-- **Betaalt de nv dividend voordat de jaarrekening is vastgesteld, dan is dat fout, maar terugbetalen op grond van lid 8 hoeft niet.** Is er meer betaald dan vrij was, dan wel, als de ontvanger het kon weten. -/
+theorem art2_105_teVroeg : let d := Datum.nr ⟨2026, 9, 15⟩; let v : Vermogensstand := ⟨1000, 500, 100⟩; let vroeg := Winstuitkering.naJaarrekening none
+    vroeg.geoorloofd v 400 d = false ∧ art2_105_lid8_terug (vroeg.strijdMetLid2Of4 v 400 d) true 50 = 0 ∧ art2_105_lid8_terug (vroeg.strijdMetLid2Of4 v 401 d) true 50 = 50 ∧ art2_105_lid8_terug (vroeg.strijdMetLid2Of4 v 401 d) false 50 = 0 ∧
+    (Winstuitkering.tussentijds false d true).strijdMetLid2Of4 v 1 d = true ∧ (Winstuitkering.tussentijds true d true).strijdMetLid2Of4 v 1 d = false := by decide +kernel
 
 /-- **Een nv kan niet uitkeren wat zij nodig heeft om haar kapitaal te dekken**, en twee keer hetzelfde uitkeren kan ook niet. -/
 theorem art2_105_kapitaal (v : Vermogensstand) (b : Nat) (d : Dag) (hb : 0 < b) (h : (Winstuitkering.naJaarrekening (some d)).geoorloofd v b d = true) :
@@ -250,14 +261,14 @@ theorem art2_105_kapitaal (v : Vermogensstand) (b : Nat) (d : Dag) (hb : 0 < b) 
   simp [Winstuitkering.geoorloofd] at h ⊢
   exact ⟨(Vermogensstand.vrij_grens v b hb).1 h, by rw [Vermogensstand.vrij_na]; omega⟩
 
-/-- **Een interim-dividend in september mag op cijfers van 1 juni rusten, niet op die van mei.** De ontvanger die van niets wist, mag het geld houden. -/
+/-- **Een interim-dividend in september mag op cijfers van 1 juni rusten, niet op die van mei.** -/
 theorem art2_105_interim : let d := Datum.nr ⟨2026, 9, 15⟩; let v : Vermogensstand := ⟨1000, 500, 100⟩
     (Winstuitkering.tussentijds true (Datum.nr ⟨2026, 6, 1⟩) true).geoorloofd v 400 d = true ∧ (Winstuitkering.tussentijds true (Datum.nr ⟨2026, 5, 31⟩) true).geoorloofd v 400 d = false ∧
     (Winstuitkering.tussentijds false (Datum.nr ⟨2026, 6, 1⟩) true).geoorloofd v 400 d = false ∧ (Winstuitkering.tussentijds true (Datum.nr ⟨2026, 6, 1⟩) false).geoorloofd v 400 d = false ∧
     (Winstuitkering.tussentijds true (Datum.nr ⟨2026, 6, 1⟩) true).geoorloofd v 401 d = false ∧ (Winstuitkering.tussentijds true (d + 1) true).geoorloofd v 1 d = false ∧ (Winstuitkering.tussentijds true d true).geoorloofd v 1 d = true ∧
     eersteDagDerdeMaandVoor (Datum.nr ⟨2026, 2, 10⟩) = Datum.nr ⟨2025, 11, 1⟩ ∧ eersteDagDerdeMaandVoor (Datum.nr ⟨2026, 3, 10⟩) = Datum.nr ⟨2025, 12, 1⟩ ∧ eersteDagDerdeMaandVoor (Datum.nr ⟨2026, 4, 10⟩) = Datum.nr ⟨2026, 1, 1⟩ ∧
     (Winstuitkering.naJaarrekening none).geoorloofd v 1 d = false ∧ (Winstuitkering.naJaarrekening (some (d + 1))).geoorloofd v 1 d = false ∧ (Winstuitkering.naJaarrekening (some d)).geoorloofd v 1 d = true ∧
-    art2_105_lid8_terug false false 50 = 0 ∧ art2_105_lid8_terug false true 50 = 50 ∧ art2_105_lid8_terug true true 50 = 0 ∧ art2_105_lid4_neergelegd d (some (d + 8)) = true ∧ art2_105_lid4_neergelegd d (some (d + 9)) = false := by decide +kernel
+    art2_105_lid4_neergelegd d (some (d + 8)) = true ∧ art2_105_lid4_neergelegd d (some (d + 9)) = false := by decide +kernel
 
 /-- Een aandeel bij de verdeling van de winst. -/
 @[artikel "2:105" 5, artikel "2:105" 6]

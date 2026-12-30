@@ -238,6 +238,9 @@ Gekozen lezingen:
 | [`NvToezicht.lean`](Boek2/NvToezicht.lean) | 2:140–2:149, 2:166–2:170 | commissarissen, vrouwen en mannen, verbonden partijen |
 | [`NvStructuur.lean`](Boek2/NvStructuur.lean) | 2:153–2:164a | vrijstelling en verzwakt regime, voordracht, vertrouwen opzeggen |
 
+[`Samenhang/OndernemingsraadInVennootschap.lean`](Samenhang/OndernemingsraadInVennootschap.lean) verbindt het standpunt van de ondernemingsraad (2:107a, 2:134a) met de Wet op de ondernemingsraden.
+[`Scenarios/DirecteurMoetWeg.lean`](Scenarios/DirecteurMoetWeg.lean) volgt een belegger die de directeur van een beursfonds wil ontslaan.
+
 Voor titel 5 (bv) zijn te hergebruiken: `Stemming`, `Notering`, `Vermogensstand`, `opmaakUiterlijk`, `tekortDelgbaar`, `Aandelenlevering`, `Blokkeringsregeling`, `Stemrechtafspraak`, `Uitkoop`,
 `Voorhandeling`, `Raadsstandpunt`, `taakverdelingGeldig`, `beslisserBijBelang`, `Ondertekenaar`, `Bestuursbeleid`, `functiegewicht`, `Structuurstand`, `Structuuropgaaf`, `Structuurbesluit` en
 `VoordrachtStructuur`.

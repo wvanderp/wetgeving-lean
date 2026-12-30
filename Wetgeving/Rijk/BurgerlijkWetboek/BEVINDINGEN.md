@@ -113,6 +113,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een schriftelijk vastgelegde bedragsgrens bindt een bestuurder intern, maar de wederpartij niet, ook als die haar kende** (2:130 lid 3, `art2_130_tekenen`).
 - **De curator hoeft bij 2:138 lid 9 niet te bewijzen wat de wederpartij wist, bij 3:45 wel** (`art2_138_huisWeg`).
 - **Voor misleidende tussentijdse cijfers staan bestuurders in en commissarissen niet** (2:139 en 2:150, `art2_139_halfjaar`).
+- **Dividend dat vóór de vaststelling van de jaarrekening is betaald, hoeft volgens 2:105 lid 8 niet terug**: dat lid noemt lid 2 en 4, niet lid 3 (`art2_105_teVroeg`).
 - Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten").
 
 ## Boek 3
