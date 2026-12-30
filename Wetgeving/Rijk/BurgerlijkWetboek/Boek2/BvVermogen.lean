@@ -1,0 +1,452 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvOverdracht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvBestuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvInbreng
+
+/-!
+# Burgerlijk Wetboek Boek 2, titel 5 afdeling 3: het vermogen van de bv (art. 2:203–2:216)
+
+Bron: BWBR0003045, toestand 1 juli 2026.
+<https://wetten.overheid.nl/BWBR0003045/2026-07-01>
+
+Handelen voor de oprichting, inbreng, uitgifte, eigen aandelen, kapitaalvermindering, jaarrekening en uitkering. Bedragen zijn hele eurocenten.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-! ## Voor de oprichting en inbreng (art. 2:203–2:204b) -/
+
+-- Art. 2:203 luidt als art. 2:93; voor de onzorgvuldige oprichter komt art. 2:248 in de plaats van art. 2:138.
+attribute [artikel "2:203" 1, artikel "2:203" 4] Voorhandeling.bindtVennootschap
+attribute [artikel "2:203" 2] Voorhandeling.bindtHandelenden
+attribute [artikel "2:203" 3] Voorhandeling.schadeDoorHandelenden
+attribute [artikel "2:203" 4] Oprichtershandeling.inAkte art2_93_lid4_oprichterAansprakelijk
+
+/-- Art. 2:204 lid 1: de afspraak moet in haar geheel in de akte van oprichting of in een aangehecht stuk. Een bv geeft geen aandelen uit aan het publiek; die grond van art. 2:94 lid 1 ontbreekt. -/
+@[artikel "2:204" 1]
+def Oprichtingsafspraak.moetInAkteBv : Oprichtingsafspraak → Bool
+  | .bijzondereVerplichting | .voordeelOprichter | .inbrengInNatura => true
+  | _ => false
+
+/-- Art. 2:204: de bv kan rechten en verplichtingen uit de afspraak krijgen: bij de oprichting als zij helemaal in de akte staat, daarna met voorafgaande goedkeuring van de algemene vergadering of als de statuten het bestuur uitdrukkelijk bevoegd maken. -/
+@[artikel "2:204" 1, artikel "2:204" 2]
+def Oprichtingsafspraak.werktBv (a : Oprichtingsafspraak) (naOprichting geheelInAkte goedgekeurdVooraf statutenGevenBevoegdheid : Bool) : Bool :=
+  !a.moetInAkteBv || a.werkt naOprichting geheelInAkte goedgekeurdVooraf statutenGevenBevoegdheid
+
+/-- **Ook bij een bv telt een geheime bonus voor de oprichter niet**, en wie huurt voor een bv die er nog niet is, is zelf huurder. Gaat de bv binnen een jaar failliet, dan moet hij bewijzen dat hij het niet kon weten. -/
+theorem art2_204_geheim (g s : Bool) : Oprichtingsafspraak.voordeelOprichter.werktBv false false true true = false ∧ Oprichtingsafspraak.voordeelOprichter.werktBv false true g s = true ∧ Oprichtingsafspraak.bijzondereVerplichting.werktBv true true false false = false ∧
+    Oprichtingsafspraak.inbrengInNatura.werktBv true false false true = true ∧ Oprichtingsafspraak.inbrengInNatura.werktBv true false true false = true ∧ Oprichtingsafspraak.inbrengInNatura.werktBv true true false false = false ∧
+    Oprichtingsafspraak.andereVoorwaardenDanPubliek.werktBv false false g s = true ∧ Oprichtingsafspraak.andereVoorwaardenDanPubliek.werkt false false g s = false ∧
+    Voorhandeling.bindtHandelenden {} = true ∧ Voorhandeling.bindtVennootschap { bekrachtigd := true } = true ∧ Voorhandeling.bindtVennootschap { inOprichtingsakte := true } = false ∧ Oprichtershandeling.bijzondereHandeling.inAkte = true ∧
+    Voorhandeling.schadeDoorHandelenden { bekrachtigd := true } false none (Datum.nr ⟨2026, 3, 1⟩) (some (Datum.nr ⟨2027, 3, 1⟩)) = true ∧ art2_93_lid4_oprichterAansprakelijk .stortingAanvaarden true true false = true := by
+  cases g <;> cases s <;> decide +kernel
+
+/-- De beschrijving van een inbreng in natura in een bv. -/
+@[artikel "2:204a" 1, artikel "2:204a" 2, artikel "2:204b" 1, artikel "2:204b" 2]
+structure InbrengbeschrijvingBv where
+  peildag : Dag
+  /-- De waarde en de waarderingsmethoden staan erin. -/
+  waardeEnMethoden : Bool := true
+  /-- Door alle oprichters, of na de oprichting alle bestuurders. -/
+  doorAllenOndertekend : Bool := true
+  redenGemeld : Bool := false
+  terInzage : Bool := true
+  /-- Bekend is dat de waarde daarna aanzienlijk is gedaald; `some b`: er is al dan niet een nieuwe beschrijving. -/
+  gedaald : Option Bool := none
+  deriving DecidableEq, Repr
+
+/-- Art. 2:204a en 2:204b: de beschrijving voldoet. De peildag ligt niet eerder dan zes maanden voor `ijkdag`: de oprichting, of later de dag waarop de aandelen worden genomen of de bijstorting ingaat. Een accountant is niet nodig. -/
+@[artikel "2:204a" 1, artikel "2:204a" 2, artikel "2:204b" 1, artikel "2:204b" 2]
+def InbrengbeschrijvingBv.voldoet (i : InbrengbeschrijvingBv) (bijOprichting : Bool) (ijkdag : Dag) : Bool :=
+  i.waardeEnMethoden && decide (ijkdag ≤ Kalender.maandenLater i.peildag 6) && (i.doorAllenOndertekend || (!bijOprichting && i.redenGemeld)) && i.terInzage && i.gedaald.getD true
+
+-- Art. 2:204b lid 3: dezelfde uitzondering bij een openbaar bod als art. 2:94b lid 8, met dezelfde ruime kring van beurzen.
+attribute [artikel "2:204b" 3] art2_94b_lid8_openbaarBod
+
+/-- **Een oude auto inbrengen in een bv kan zonder accountant, in een nv niet.** De oprichters schrijven zelf op wat hij waard is; is dat te hoog, dan houdt niemand hen vooraf tegen. De beschrijving mag wel geen half jaar oud zijn. -/
+theorem art2_204a_oudeAuto : let o := Datum.nr ⟨2026, 9, 1⟩; let i : InbrengbeschrijvingBv := { peildag := Datum.nr ⟨2026, 3, 1⟩ }
+    i.voldoet true o = true ∧ Inbrengbeschrijving.voldoet { peildag := Datum.nr ⟨2026, 3, 1⟩ } true o 1 = false ∧ ({ i with peildag := Datum.nr ⟨2026, 2, 28⟩ } : InbrengbeschrijvingBv).voldoet true o = false ∧ ({ i with waardeEnMethoden := false } : InbrengbeschrijvingBv).voldoet true o = false ∧
+    ({ i with doorAllenOndertekend := false, redenGemeld := true } : InbrengbeschrijvingBv).voldoet true o = false ∧ ({ i with doorAllenOndertekend := false, redenGemeld := true } : InbrengbeschrijvingBv).voldoet false o = true ∧ ({ i with doorAllenOndertekend := false } : InbrengbeschrijvingBv).voldoet false o = false ∧
+    ({ i with gedaald := some false } : InbrengbeschrijvingBv).voldoet true o = false ∧ ({ i with gedaald := some true } : InbrengbeschrijvingBv).voldoet true o = true ∧ ({ i with terInzage := false } : InbrengbeschrijvingBv).voldoet true o = false ∧
+    art2_94b_lid8_openbaarBod true true .multilateraleHandelsfaciliteit = true ∧ art2_94b_lid8_openbaarBod true true .geen = false := by decide +kernel
+
+/-! ## Aandelen uitgeven (art. 2:205–2:206a) -/
+
+/-- Art. 2:205: "De vennootschap kan geen eigen aandelen nemen." Het aandeel wordt dan niet genomen. -/
+@[artikel "2:205"]
+def Nemer.kanNemenBv : Nemer → Bool
+  | .vennootschap _ => false
+  | _ => true
+
+-- Art. 2:207b: een ander die in eigen naam voor rekening van de bv aandelen neemt of verkrijgt, wordt geacht dat voor eigen rekening te doen, zoals art. 2:95 lid 3 voor het nemen bij een nv zegt.
+attribute [artikel "2:207b"] Nemer.gevolg
+
+/-- **Neemt een nv eigen aandelen, dan zijn die van haar bestuurders; een bv kan ze gewoon niet nemen.** Een stroman zit in beide gevallen zelf aan de aandelen vast. -/
+theorem art2_205_kanNiet (b : Bool) : (Nemer.vennootschap b).kanNemenBv = false ∧ (Nemer.vennootschap false).gevolg = .bestuurders ∧ Nemer.stroman.kanNemenBv = true ∧ Nemer.stroman.gevolg = .nemerZelf ∧ Nemer.ander.kanNemenBv = true := by cases b <;> decide
+
+/-- Wie in een bv over uitgifte gaat. -/
+@[artikel "2:206" 1]
+structure UitgiftebevoegdheidBv where
+  /-- De statuten wijzen een ander orgaan aan. -/
+  statutair : Option Vennootschapsorgaan := none
+  /-- De algemene vergadering droeg haar bevoegdheid over, en herriep dat al dan niet. -/
+  overgedragen : Option (Vennootschapsorgaan × Bool) := none
+  deriving DecidableEq, Repr
+
+/-- Art. 2:206 lid 1: dit orgaan is het bevoegde: het orgaan uit de statuten, het orgaan aan wie de vergadering haar bevoegdheid overdroeg, of zijzelf. Een termijn of maximum kent de bv niet. -/
+@[artikel "2:206" 1]
+def UitgiftebevoegdheidBv.bevoegd (u : UitgiftebevoegdheidBv) : Vennootschapsorgaan :=
+  match u.statutair.filter (·.orgaan) with
+  | some o => o
+  | none => match u.overgedragen with
+    | some (o, herroepen) => if o.orgaan && !herroepen then o else .algemeneVergadering
+    | none => .algemeneVergadering
+
+-- Art. 2:206 lid 2 en 2:206a lid 6: ook opties vallen onder de regels, het uitoefenen ervan niet. Een beleggingsmaatschappij met veranderlijk kapitaal is altijd een nv.
+attribute [artikel "2:206" 2, artikel "2:206a" 6] Uitgiftesoort.regelsGelden
+
+/-- **Het bestuur van een bv kan voorgoed en zonder maximum aandelen mogen uitgeven, dat van een nv hooguit vijf jaar.** De vergadering kan haar eigen overdracht wel altijd terugdraaien. -/
+theorem art2_206_voorgoed : UitgiftebevoegdheidBv.bevoegd {} = .algemeneVergadering ∧ UitgiftebevoegdheidBv.bevoegd { statutair := some .bestuur } = .bestuur ∧ UitgiftebevoegdheidBv.bevoegd { overgedragen := some (.bestuur, false) } = .bestuur ∧
+    UitgiftebevoegdheidBv.bevoegd { overgedragen := some (.bestuur, true) } = .algemeneVergadering ∧ UitgiftebevoegdheidBv.bevoegd { statutair := some .buitenstaander } = .algemeneVergadering ∧ UitgiftebevoegdheidBv.bevoegd { overgedragen := some (.buitenstaander, false) } = .algemeneVergadering ∧
+    Aanwijzing.geldt { orgaan := .bestuur, vanaf := 0, jaren := 6, maximum := none } 0 = false ∧ Uitgiftesoort.optieVerlenen.regelsGelden none = true ∧ Uitgiftesoort.optieUitoefenen.regelsGelden none = false := by decide +kernel
+
+/-- Waarom een aandeel in een bv geen voorkeursrecht geeft, en er ook geen voor zulke aandelen is (art. 2:206a lid 2 en 3). -/
+@[artikel "2:206a" 2, artikel "2:206a" 3]
+structure Aandeelkenmerk where
+  /-- a: geen recht op winst of reserves, of niet of nauwelijks boven een percentage van het nominale bedrag. -/
+  beperktInWinst : Bool := false
+  /-- b: niet of nauwelijks boven het nominale bedrag in het overschot na vereffening. -/
+  beperktInOverschot : Bool := false
+  /-- c: stemrechtloos volgens art. 2:228 lid 5. -/
+  stemrechtloos : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2:206a lid 2: het aandeel hoort tot de soorten onder a, b en c. -/
+@[artikel "2:206a" 2, artikel "2:206a" 3]
+def Aandeelkenmerk.beperkt (k : Aandeelkenmerk) : Bool := k.beperktInWinst || k.beperktInOverschot || k.stemrechtloos
+
+/-- Art. 2:206a lid 1–3: hoeveel nieuwe aandelen elke houder mag nemen. De verdeling is die van art. 2:96a, met twee verschillen: ook bij inbreng in natura is er een voorkeursrecht, en de statuten kunnen het recht helemaal wegnemen. -/
+@[artikel "2:206a" 1, artikel "2:206a" 2, artikel "2:206a" 3]
+def art2_206a_rechten (aantal : Nat) (nieuw : Aandeelkenmerk) (aanWerknemers statutenRuimer statutenNemenWeg uitgesloten : Bool) (houders : List (Nat × Aandeelkenmerk)) : List Nat :=
+  ({ aantal, aanWerknemers, statutenRuimer, beperkteSoort := nieuw.beperkt, uitgesloten := uitgesloten || statutenNemenWeg } : Voorkeursuitgifte).rechten (houders.map fun (b, k) => ⟨b, k.beperkt⟩)
+
+/-- **Komt er in een bv een partner bij die een bedrijf inbrengt, dan mogen de oude aandeelhouders eerst; bij een nv niet.** Wie geen stem heeft, heeft geen voorkeursrecht, tenzij de statuten het geven. -/
+theorem art2_206a_inbreng : let k : Aandeelkenmerk := {}; let z : Aandeelkenmerk := { stemrechtloos := true }
+    art2_206a_rechten 100 k false false false false [(30, k), (70, k)] = [30, 70] ∧ ({ aantal := 100, inNatura := true } : Voorkeursuitgifte).rechten [{ bedrag := 30 }, { bedrag := 70 }] = [0, 0] ∧ art2_206a_rechten 100 k false false false false [(50, k), (50, z)] = [100, 0] ∧
+    art2_206a_rechten 100 k false true false false [(50, k), (50, z)] = [50, 50] ∧ art2_206a_rechten 100 z false false false false [(50, k)] = [0] ∧ art2_206a_rechten 100 { beperktInWinst := true } false false false false [(50, k)] = [0] ∧ art2_206a_rechten 100 { beperktInOverschot := true } false false false false [(50, k)] = [0] ∧
+    art2_206a_rechten 100 z false true false false [(50, k)] = [100] ∧ art2_206a_rechten 100 k true true false false [(50, k)] = [0] ∧ art2_206a_rechten 100 k false false true false [(50, k)] = [0] ∧ art2_206a_rechten 100 k false false false true [(50, k)] = [0] := by decide
+
+/-- Art. 2:206a lid 1, laatste zin: de vergadering beperkte of sloot het voorkeursrecht geldig uit: voor één uitgifte tegelijk en met een gewone meerderheid. `statutenAnders`: hun eigen regel, en of daaraan is voldaan. -/
+@[artikel "2:206a" 1]
+def art2_206a_uitsluiten (voorEenUitgifte : Bool) (s : Stemming) (statutenAnders : Option Bool) : Bool := statutenAnders.getD (voorEenUitgifte && s.volstrekt)
+
+/-- Art. 2:206a lid 4 en 5: de aankondiging is goed: schriftelijk (of elektronisch, als de statuten dat niet uitsluiten) aan alle aandeelhouders, en het recht loopt ten minste vier weken na de dag van verzending. -/
+@[artikel "2:206a" 4, artikel "2:206a" 5]
+def art2_206a_aankondiging (aanAllen elektronisch statutenWeigerenElektronisch : Bool) (verzonden laatsteDag : Dag) : Bool := aanAllen && !(elektronisch && statutenWeigerenElektronisch) && decide (verzonden + 28 ≤ laatsteDag)
+
+/-- **Een bv geeft vier weken bedenktijd, een nv twee.** Een meerderheid kan het voorkeursrecht passeren, ook als bijna niemand kwam, maar elke keer opnieuw. -/
+theorem art2_206a_vierWeken (d : Dag) : let s : Stemming := { voor := 6, uitgebracht := 10, vertegenwoordigd := 10, geplaatst := 100 }
+    art2_206a_aankondiging true true false d (d + 28) = true ∧ art2_206a_aankondiging true true false d (d + 27) = false ∧ (Emissieaankondiging.brieven true d).genoegTijd (d + 14) = true ∧ art2_206a_aankondiging false false false d (d + 28) = false ∧ art2_206a_aankondiging true true true d (d + 28) = false ∧
+    art2_206a_aankondiging true false true d (d + 28) = true ∧ art2_206a_uitsluiten true s none = true ∧ art2_96a_lid6_uitgesloten .algemeneVergadering true s none none d = false ∧ art2_206a_uitsluiten false s none = false ∧ art2_206a_uitsluiten true { s with voor := 5 } none = false ∧ art2_206a_uitsluiten true s (some false) = false := by
+  simp [art2_206a_aankondiging, art2_206a_uitsluiten, Emissieaankondiging.genoegTijd, art2_96a_lid6_uitgesloten, Stemming.volstrekt, Stemming.zwaarderBijLageOpkomst, Stemming.tweeDerden]
+
+/-! ## De uitkeringstoets (art. 2:207 lid 2 en 3, 2:208 lid 6 en 2:216 lid 1–4) -/
+
+/-- Wat een bv kwijt mag: het eigen vermogen boven de reserves die wet of statuten voorschrijven. Het gestorte kapitaal telt niet mee. -/
+@[artikel "2:207" 2, artikel "2:208" 6, artikel "2:216" 1]
+def Vermogensstand.vrijBv (v : Vermogensstand) : Nat := (v.eigenVermogen - v.verplichteReserves).toNat
+
+/-- **Een bv kan ook haar gestorte kapitaal uitkeren, een nv nooit.** Het verschil is precies dat kapitaal, zolang het er nog is. -/
+theorem vrijBv_kapitaal (v : Vermogensstand) : v.vrij ≤ v.vrijBv ∧ ((v.gestortEnOpgevraagd + v.verplichteReserves : Int) ≤ v.eigenVermogen → v.vrijBv = v.vrij + v.gestortEnOpgevraagd) := by
+  simp only [Vermogensstand.vrij, Vermogensstand.vrijBv]; omega
+
+/-- De twee toetsen voordat geld de bv verlaat. -/
+@[artikel "2:207" 2, artikel "2:216" 1, artikel "2:216" 2]
+structure Uitkeringstoets where
+  stand : Vermogensstand
+  /-- Het bestuur weet of behoort te voorzien dat de bv daarna haar opeisbare schulden niet kan blijven betalen. -/
+  voorzienbaarNietBetalen : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2:216 lid 2: het bestuur keurt goed. Het mag alleen weigeren als de bv daarna niet meer kan betalen, en moet dat dan ook. -/
+@[artikel "2:207" 2, artikel "2:216" 2]
+def Uitkeringstoets.bestuurKeurtGoed (t : Uitkeringstoets) : Bool := !t.voorzienbaarNietBetalen
+
+/-- Wie over uitkeringen besluit (art. 2:216 lid 1). `statuten`: een ander orgaan dat zij aanwijzen. -/
+@[artikel "2:216" 1]
+def art2_216_bevoegd (statuten : Option Vennootschapsorgaan) : Vennootschapsorgaan := (statuten.filter (·.orgaan)).getD .algemeneVergadering
+
+/-- Art. 2:216 lid 1 en 2: het besluit tot uitkering heeft gevolg: van het bevoegde orgaan, binnen de vrije ruimte, en met goedkeuring van het bestuur. -/
+@[artikel "2:216" 1, artikel "2:216" 2]
+def art2_216_werkt (door : Vennootschapsorgaan) (statuten : Option Vennootschapsorgaan) (bedrag : Nat) (t : Uitkeringstoets) (bestuurGafGoedkeuring : Bool) : Bool := door == art2_216_bevoegd statuten && decide (bedrag ≤ t.stand.vrijBv) && bestuurGafGoedkeuring
+
+/-- **Het bestuur is de poortwachter: zonder zijn ja is het dividendbesluit lucht.** Weigeren om een andere reden, zoals een plan om te investeren, mag het niet. Verder dan de vrije ruimte kan niemand gaan. -/
+theorem art2_216_poortwachter : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }
+    art2_216_werkt .algemeneVergadering none 700 t t.bestuurKeurtGoed = true ∧ art2_216_werkt .algemeneVergadering none 701 t t.bestuurKeurtGoed = false ∧ (t.stand.vrij = 100) ∧ art2_216_werkt .algemeneVergadering none 700 t false = false ∧
+    ({ t with voorzienbaarNietBetalen := true } : Uitkeringstoets).bestuurKeurtGoed = false ∧ art2_216_werkt .bestuur none 1 t true = false ∧ art2_216_werkt .bestuur (some .bestuur) 1 t true = true ∧ art2_216_werkt .algemeneVergadering (some .bestuur) 1 t true = false ∧
+    art2_216_bevoegd (some .buitenstaander) = .algemeneVergadering := by decide
+
+/-- Art. 2:207 lid 3 en 2:216 lid 3 en 4: wat deze bestuurder van het tekort hoofdelijk aan de bv vergoedt. Hij wist of behoorde te voorzien dat de bv niet kon blijven betalen. Net als bij art. 2:248 zijn er twee dingen te bewijzen om vrij te komen, en telt mee wie feitelijk
+het beleid bepaalde. De rechterlijk aangestelde is hier alleen de bewindvoerder. -/
+@[artikel "2:207" 3, artikel "2:216" 3, artikel "2:216" 4]
+def tekortVanBestuurder (tekort : Nat) (kanNietBetalen wistOfBehoorde : Bool) (a : Aangesprokene) : Nat := if kanNietBetalen && wistOfBehoorde && a.meeAansprakelijk then tekort else 0
+
+/-- Art. 2:207 lid 3 en 2:216 lid 3: wat een aandeelhouder teruggeeft die wist of behoorde te voorzien dat het misging: het tekort, hooguit wat hij kreeg. -/
+@[artikel "2:207" 3, artikel "2:216" 3]
+def tekortVanOntvanger (tekort ontvangen : Nat) (wistOfBehoorde : Bool) : Nat := if wistOfBehoorde then min tekort ontvangen else 0
+
+/-- Art. 2:207 lid 3 en 2:216 lid 3: betaalden de bestuurders het tekort al, dan gaat de teruggave van de ontvanger naar hen, naar wat ieder betaalde. -/
+@[artikel "2:207" 3, artikel "2:216" 3]
+def teruggaveAanBestuurders (teruggave : Nat) (betaald : List Nat) : List Nat := evenredig teruggave betaald
+
+/-- Het tekort met wettelijke rente vanaf de dag van de uitkering of verkrijging. Verrekenen met een vordering op de bv (`_vorderingOpBv`) kan niet. -/
+@[artikel "2:207" 3, artikel "2:216" 3]
+def tekortMetRente (voet : Dag → Nat) (bedrag : Nat) (sinds betaaldOp : Dag) (_vorderingOpBv : Nat) : Nat := bedrag + art6_119_rente voet bedrag sinds betaaldOp
+
+-- Art. 2:207 lid 3 en 2:216 lid 3 verklaren art. 2:248 lid 5 van overeenkomstige toepassing: is het tekort nog niet bekend, dan kan een staat worden opgemaakt.
+attribute [artikel "2:207" 3, artikel "2:216" 3] art2_138_lid5_staat
+
+/-- **Een aandeelhouder die wist dat de bv op omvallen stond, geeft zijn dividend terug; wie van niets wist, houdt het.** De bestuurder die tekende, staat voor het hele tekort in, met rente. Hij ontkomt als hij bewijst dat het niet aan hem lag en dat hij ingreep. -/
+theorem art2_216_terug (v : Nat) : tekortVanBestuurder 500 true true {} = 500 ∧ tekortVanBestuurder 500 true false {} = 0 ∧ tekortVanBestuurder 500 false true {} = 0 ∧ tekortVanBestuurder 500 true true { nietTeWijten := true } = 500 ∧ tekortVanBestuurder 500 true true { nietTeWijten := true, nietNalatig := true } = 0 ∧
+    tekortVanBestuurder 500 true true { bestuurder := false, feitelijkBeleidsbepaler := true } = 500 ∧ tekortVanBestuurder 500 true true { doorRechterAangesteld := true } = 0 ∧ tekortVanOntvanger 500 200 true = 200 ∧ tekortVanOntvanger 500 900 true = 500 ∧ tekortVanOntvanger 500 200 false = 0 ∧
+    teruggaveAanBestuurders 200 [300, 100] = [150, 50] ∧ tekortMetRente (fun _ => 600) 10000 (Datum.nr ⟨2025, 1, 1⟩) (Datum.nr ⟨2026, 1, 1⟩) v = 10600 ∧ art2_138_lid5_staat false = true := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, ?_, rfl⟩
+  simp only [tekortMetRente]; decide +kernel
+
+/-! ## Eigen aandelen verkrijgen (art. 2:207–2:207d) -/
+
+/-- De bv verkrijgt aandelen in haar eigen kapitaal, of certificaten daarvan (art. 2:207 lid 6). -/
+@[artikel "2:207" 1, artikel "2:207" 4, artikel "2:207" 5, artikel "2:207" 6, artikel "2:207a" 2]
+structure InkoopBv where
+  volgestort : Bool := true
+  omNiet : Bool := false
+  prijs : Nat := 0
+  /-- Lid 4: de statuten sluiten deze verkrijging uit. -/
+  statutenVerbieden : Bool := false
+  /-- Lid 5: onder algemene titel, zoals bij een fusie of erfenis. -/
+  algemeneTitel : Bool := false
+  /-- Daarna zou de bv met haar dochters alle aandelen met stemrecht hebben (art. 2:207a lid 2). -/
+  allesMetStem : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2:207 lid 2: de vermogensstand laat de prijs toe: na betaling blijven de verplichte reserves gedekt, en de bv kan haar schulden blijven betalen. -/
+@[artikel "2:207" 2]
+def Uitkeringstoets.laatPrijsToe (t : Uitkeringstoets) (prijs : Nat) : Bool := decide ((t.stand.verplichteReserves : Int) ≤ t.stand.eigenVermogen - prijs) && !t.voorzienbaarNietBetalen
+
+/-- Hoe een verkrijging van eigen aandelen uitpakt (art. 2:207 en 2:207a). -/
+@[artikel "2:207" 1, artikel "2:207a" 1, artikel "2:207a" 2]
+inductive GevolgInkoopBv where
+  | geldig
+  | nietig
+  /-- Geldig, maar één aandeel met stemrecht gaat over op de gezamenlijke bestuurders. -/
+  | eenAandeelNaarBestuurders
+  /-- Geldig, maar niet toegestaan: de bestuurders en de verkoper kunnen het tekort moeten vergoeden. -/
+  | geldigNietToegestaan
+  deriving DecidableEq, Repr
+
+/-- Art. 2:207 en 2:207a lid 1 en 2: het gevolg. Nietig is een verkrijging van niet volgestorte aandelen, ten laste van de verplichte reserves, in strijd met de statuten, of van het laatste aandeel met stemrecht. Kon de bv daarna haar schulden niet betalen, dan is zij wel
+geldig, want art. 2:207a noemt dat geval niet. -/
+@[artikel "2:207" 1, artikel "2:207" 2, artikel "2:207" 4, artikel "2:207" 5, artikel "2:207a" 1, artikel "2:207a" 2]
+def InkoopBv.gevolg (i : InkoopBv) (t : Uitkeringstoets) : GevolgInkoopBv :=
+  if i.algemeneTitel then (if i.allesMetStem then .eenAandeelNaarBestuurders else .geldig)
+  else if !i.volgestort || i.statutenVerbieden || i.allesMetStem then .nietig
+  else if i.omNiet then .geldig
+  else if !({ t with voorzienbaarNietBetalen := false } : Uitkeringstoets).laatPrijsToe i.prijs then .nietig
+  else if t.voorzienbaarNietBetalen then .geldigNietToegestaan else .geldig
+
+/-- Art. 2:207 lid 1: wie over de verkrijging beslist. Een machtiging van de algemene vergadering is niet nodig. -/
+@[artikel "2:207" 1]
+def art2_207_beslist : Vennootschapsorgaan := .bestuur
+
+/-- **Een bv kan op één aandeel na zichzelf opkopen, en haar bestuur beslist daar alleen over.** Een nv heeft daarvoor een machtiging van de aandeelhouders nodig, en mag haar gestorte kapitaal niet aanspreken. Het laatste aandeel met stem kan de bv niet kopen. -/
+theorem art2_207_opkopen : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }; let i : InkoopBv := { prijs := 700 }
+    i.gevolg t = .geldig ∧ art2_207_beslist = .bestuur ∧ ({ i with prijs := 701 } : InkoopBv).gevolg t = .nietig ∧ i.gevolg { t with voorzienbaarNietBetalen := true } = .geldigNietToegestaan ∧ ({ i with allesMetStem := true } : InkoopBv).gevolg t = .nietig ∧ ({ i with volgestort := false } : InkoopBv).gevolg t = .nietig ∧
+    ({ i with statutenVerbieden := true } : InkoopBv).gevolg t = .nietig ∧ ({ omNiet := true } : InkoopBv).gevolg { stand := ⟨0, 0, 300⟩ } = .geldig ∧ ({} : InkoopBv).gevolg { stand := ⟨0, 0, 300⟩ } = .nietig ∧ ({ i with algemeneTitel := true, volgestort := false } : InkoopBv).gevolg t = .geldig ∧
+    ({ i with algemeneTitel := true, allesMetStem := true } : InkoopBv).gevolg t = .eenAandeelNaarBestuurders ∧ t.laatPrijsToe 700 = true ∧ ({ t with voorzienbaarNietBetalen := true } : Uitkeringstoets).laatPrijsToe 700 = false ∧
+    Inkoop.toegestaan { op := 0, prijs := 100, nominaal := 10, geplaatst := 600 } { stand := t.stand } = false := by decide +kernel
+
+/-- Art. 2:207a lid 1, 2 en 3: wat de bestuurders ieder voor het geheel betalen: de schade van een verkoper te goeder trouw bij een nietige verkrijging, of de waarde van het aandeel dat op hen overging. -/
+@[artikel "2:207a" 1, artikel "2:207a" 2]
+def GevolgInkoopBv.bestuurdersBetalen (g : GevolgInkoopBv) (verkoperTeGoederTrouw : Bool) (schadeVerkoper waardeAandeel : Nat) : Nat := match g with
+  | .nietig => if verkoperTeGoederTrouw then schadeVerkoper else 0
+  | .eenAandeelNaarBestuurders => waardeAandeel
+  | _ => 0
+
+/-- Art. 2:207a lid 2 en 2:207d lid 2: welk aandeel met stemrecht overgaat: het laagst genummerde, of zonder nummering een door loting aangewezen aandeel. -/
+@[artikel "2:207a" 2, artikel "2:207d" 2]
+def aandeelNaarBestuurders (nummers : List Nat) (genummerd : Bool) (geloot : Nat) : Option Nat := if genummerd then nummers.min? else if nummers.contains geloot then some geloot else none
+
+/-- Art. 2:207a lid 3 en 4: hoeveel niet volgestorte aandelen, verkregen onder algemene titel, op deze dag op de bestuurders zijn overgegaan: na drie jaar allemaal, net als bij de nv (art. 2:98a lid 4). -/
+@[artikel "2:207a" 3, artikel "2:207a" 4]
+def art2_207a_lid3 (sinds : Dag) (aantal : Nat) (op : Dag) : Nat := ({ sinds, gehouden := aantal, geplaatst := 0, nietVolgestort := true } : EigenBezit).naarBestuurders op
+
+/-- **Erft een bv haar eigen laatste aandeel, dan zijn de bestuurders ineens aandeelhouder.** Zo is er altijd iemand die kan stemmen (art. 2:175). Half betaalde aandelen uit een erfenis mogen drie jaar blijven liggen. -/
+theorem art2_207a_laatsteAandeel (g : Bool) : let d := Datum.nr ⟨2023, 9, 1⟩
+    GevolgInkoopBv.eenAandeelNaarBestuurders.bestuurdersBetalen g 70 90 = 90 ∧ GevolgInkoopBv.nietig.bestuurdersBetalen true 70 90 = 70 ∧ GevolgInkoopBv.nietig.bestuurdersBetalen false 70 90 = 0 ∧ GevolgInkoopBv.geldig.bestuurdersBetalen g 70 90 = 0 ∧ GevolgInkoopBv.geldigNietToegestaan.bestuurdersBetalen g 70 90 = 0 ∧
+    aandeelNaarBestuurders [5, 3, 8] true 8 = some 3 ∧ aandeelNaarBestuurders [5, 3, 8] false 8 = some 8 ∧ aandeelNaarBestuurders [5, 3, 8] false 9 = none ∧ art2_207a_lid3 d 40 (Datum.nr ⟨2026, 9, 1⟩) = 0 ∧ art2_207a_lid3 d 40 (Datum.nr ⟨2026, 9, 2⟩) = 40 ∧
+    art2_175_bv ⟨true, true, true, true, true, false⟩ = false := by cases g <;> decide +kernel
+
+/-- Hoe een dochter aandelen in haar moeder-bv krijgt, voor eigen rekening. -/
+@[artikel "2:207d" 1]
+inductive DochterverkrijgingBv where
+  | nemen
+  | omNiet
+  /-- Tegen betaling; `instemming`: het bestuur van de moeder stemde in. -/
+  | gekocht (instemming : Bool)
+  | algemeneTitel
+  deriving DecidableEq, Repr
+
+/-- Art. 2:207d lid 1: de verkrijging mag. De tekst "slechts anders dan om niet … indien het bestuur … heeft ingestemd" is gelezen als: tegen betaling alleen met instemming, om niet altijd. -/
+@[artikel "2:207d" 1, artikel "2:207d" 3]
+def DochterverkrijgingBv.toegestaan : DochterverkrijgingBv → Bool
+  | .nemen => false
+  | .gekocht i => i
+  | .omNiet | .algemeneTitel => true
+
+/-- Art. 2:207d lid 1: het bestuur van de moeder mag instemmen: dezelfde toets als bij eigen inkoop (art. 2:207 lid 2). -/
+@[artikel "2:207d" 1]
+def art2_207d_magInstemmen (moeder : Uitkeringstoets) (prijs : Nat) : Bool := moeder.laatPrijsToe prijs
+
+/-- Art. 2:207d lid 2: wordt iemand dochter terwijl moeder en dochters samen alle aandelen met stem hebben, dan gaat er een over op de bestuurders. -/
+@[artikel "2:207d" 2]
+def art2_207d_lid2 (metStem bijMoederEnDochters : Nat) (nummers : List Nat) (genummerd : Bool) (geloot : Nat) : Option Nat := if metStem ≤ bijMoederEnDochters then aandeelNaarBestuurders nummers genummerd geloot else none
+
+/-- **Een dochter van een bv mag onbeperkt aandelen in haar moeder kopen als het bestuur van de moeder ja zegt**; bij een nv moeten zij na drie jaar terug naar een tiende (art. 2:98d lid 3). Nieuwe aandelen nemen kan nooit. -/
+theorem art2_207d_dochter : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }
+    DochterverkrijgingBv.nemen.toegestaan = false ∧ (DochterverkrijgingBv.gekocht (art2_207d_magInstemmen t 700)).toegestaan = true ∧ (DochterverkrijgingBv.gekocht (art2_207d_magInstemmen t 701)).toegestaan = false ∧ DochterverkrijgingBv.omNiet.toegestaan = true ∧ DochterverkrijgingBv.algemeneTitel.toegestaan = true ∧
+    art2_207d_lid2 100 100 [4, 2] true 0 = some 2 ∧ art2_207d_lid2 100 99 [4, 2] true 0 = none ∧ art2_98d_lid3_teVeel { sinds := 0, gehouden := 300, geplaatst := 1000 } 300 9999 false = 200 := by decide +kernel
+
+/-! ## Kapitaalvermindering (art. 2:208) -/
+
+/-- Een besluit tot vermindering van het geplaatste kapitaal van een bv. -/
+@[artikel "2:208" 1, artikel "2:208" 2, artikel "2:208" 5, artikel "2:208" 6]
+structure VerminderingBv where
+  wijze : Verminderingswijze
+  /-- Lid 2: alle betrokken aandeelhouders stemmen in met intrekking. -/
+  betrokkenenStemmenIn : Bool := false
+  aandelenEnUitvoering : Bool := true
+  stemming : Stemming
+  oproepingMetDoel : Bool := true
+  /-- Lid 6: wat aan aandeelhouders wordt terugbetaald of kwijtgescholden. -/
+  terugbetaling : Nat := 0
+  /-- Bij terugbetaling: de goedkeuring van het bestuur (art. 2:216 lid 2). -/
+  bestuurKeurtGoed : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2:208 lid 2–4: deze vermindering kan. De gevallen van art. 2:99 lid 2–4 gelden ook hier; daarnaast kan elke intrekking als de betrokkenen instemmen. -/
+@[artikel "2:208" 2, artikel "2:208" 3, artikel "2:208" 4]
+def VerminderingBv.kan (v : VerminderingBv) : Bool := v.wijze.kan || (v.betrokkenenStemmenIn && match v.wijze with | .afstempelen .. => false | _ => true)
+
+-- Art. 2:208 lid 3 en 4: per soort of over alle aandelen bekeken, zoals art. 2:99 lid 3 en 4. Bij de bv kan de afwijking per soort ook later in de statuten komen, als alle houders van die soort instemmen.
+attribute [artikel "2:208" 3, artikel "2:208" 4] Verminderingswijze.perSoort
+
+/-- Art. 2:208: het besluit is geldig en heeft gevolg. Schuldeisers hebben geen verzet zoals bij de nv; bij terugbetaling beschermt de uitkeringstoets hen. -/
+@[artikel "2:208" 1, artikel "2:208" 5, artikel "2:208" 6]
+def VerminderingBv.geldig (v : VerminderingBv) (t : Uitkeringstoets) : Bool :=
+  v.kan && v.aandelenEnUitvoering && v.stemming.volstrekt && v.oproepingMetDoel && (v.terugbetaling == 0 || (v.bestuurKeurtGoed && decide (v.terugbetaling ≤ t.stand.vrijBv)))
+
+/-- **Een bv kan haar kapitaal verlagen zonder twee maanden op de schuldeisers te wachten**, maar het bestuur moet dan wel zeggen dat er genoeg geld overblijft. En anders dan bij een nv kan elk aandeel worden ingetrokken als de houder dat goedvindt. -/
+theorem art2_208_zonderVerzet : let d := Datum.nr ⟨2026, 9, 1⟩; let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }; let v : VerminderingBv := { wijze := .eigenAandelenIntrekken, stemming := { voor := 6, uitgebracht := 10, vertegenwoordigd := 10, geplaatst := 100 } }
+    v.geldig t = true ∧ ({ aangekondigd := some d } : Verminderingsverzet).vanKracht d = false ∧ ({ v with terugbetaling := 700 } : VerminderingBv).geldig t = false ∧ ({ v with terugbetaling := 700, bestuurKeurtGoed := t.bestuurKeurtGoed } : VerminderingBv).geldig t = true ∧ ({ v with terugbetaling := 701, bestuurKeurtGoed := true } : VerminderingBv).geldig t = false ∧
+    ({ v with wijze := .andereIntrekken } : VerminderingBv).geldig t = false ∧ ({ v with wijze := .andereIntrekken, betrokkenenStemmenIn := true } : VerminderingBv).geldig t = true ∧ Verminderingswijze.andereIntrekken.kan = false ∧
+    ({ v with wijze := .afstempelen true false false false, betrokkenenStemmenIn := true } : VerminderingBv).geldig t = false ∧ ({ v with wijze := .afstempelen true false false true } : VerminderingBv).geldig t = true ∧ ({ v with stemming := { v.stemming with voor := 5 } } : VerminderingBv).geldig t = false ∧
+    ({ v with oproepingMetDoel := false } : VerminderingBv).geldig t = false ∧ ({ v with aandelenEnUitvoering := false } : VerminderingBv).geldig t = false ∧ (Verminderingswijze.afstempelen true true true false).perSoort = true := by decide +kernel
+
+/-! ## De jaarrekening (art. 2:210–2:215) -/
+
+-- Art. 2:210 lid 1–4 en 6–8 en 2:215 stellen dezelfde eisen als art. 2:101 en 2:104; de overige gegevens van art. 2:392 zijn voor nv en bv gelijk.
+attribute [artikel "2:210" 1] art2_101_opmaakUiterlijk
+attribute [artikel "2:210" 1, artikel "2:210" 2] Jaarstukken.voldoen
+attribute [artikel "2:210" 3] art2_101_lid3_vaststelling
+attribute [artikel "2:210" 4, artikel "2:210" 6, artikel "2:210" 7] Jaarrekeningbepaling.toegestaan
+attribute [artikel "2:210" 8] art2_101_lid7_ontheffing
+attribute [artikel "2:215"] tekortDelgbaar
+
+/-- De ondertekening van een jaarrekening in een bv met alleen besturende aandeelhouders (art. 2:210 lid 5). -/
+@[artikel "2:210" 5]
+structure Directievaststelling where
+  /-- Aandeelhouders, bestuurders en commissarissen, en wie tekenden, als nummers. -/
+  aandeelhouders : List Nat
+  bestuurders : List Nat
+  commissarissen : List Nat := []
+  getekend : List Nat
+  /-- De overige vergadergerechtigden kenden de opgemaakte jaarrekening en stemden in met deze manier van vaststellen. -/
+  overigenKendenEnStemdenIn : Bool := true
+  statutenSluitenUit : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 2:210 lid 5: (de handtekeningen stellen de jaarrekening vast, zij geven ook kwijting). -/
+@[artikel "2:210" 5]
+def Directievaststelling.gevolg (v : Directievaststelling) : Bool × Bool :=
+  let ok := !v.aandeelhouders.isEmpty && v.aandeelhouders.all v.bestuurders.contains && (v.bestuurders ++ v.commissarissen).all v.getekend.contains && v.overigenKendenEnStemdenIn && !v.statutenSluitenUit
+  (ok, ok)
+
+/-- **Wie in zijn eigen bv de jaarrekening tekent, heeft haar meteen vastgesteld en zichzelf kwijting gegeven.** De klok voor het publiceren loopt dan ook: acht dagen (art. 2:394). In een vergadering geeft vaststellen nooit vanzelf kwijting. -/
+theorem art2_210_eigenBv : let v : Directievaststelling := { aandeelhouders := [1], bestuurders := [1], getekend := [1] }; let e := art2_10a_eindeBoekjaar 2025 none; let d := Datum.nr ⟨2026, 3, 2⟩
+    v.gevolg = (true, true) ∧ (art2_101_lid3_vaststelling false).2 = false ∧ ({ v with aandeelhouders := [1, 2] } : Directievaststelling).gevolg = (false, false) ∧ ({ v with bestuurders := [1, 2] } : Directievaststelling).gevolg = (false, false) ∧ ({ v with commissarissen := [3] } : Directievaststelling).gevolg = (false, false) ∧
+    ({ v with overigenKendenEnStemdenIn := false } : Directievaststelling).gevolg = (false, false) ∧ ({ v with statutenSluitenUit := true } : Directievaststelling).gevolg = (false, false) ∧ ({ v with aandeelhouders := [] } : Directievaststelling).gevolg = (false, false) ∧ art2_394_uiterlijk e (some d) = d + 8 := by decide +kernel
+
+/-- **Een bv heeft dezelfde termijnen als een nv**: vijf maanden, met uitstel tien. Een kleine bv hoeft geen bestuursverslag te maken, en over de cijfers heeft niemand een veto. -/
+theorem art2_210_termijnen (t v w : Nat) (g : Grootte) (o : OverigGegeven) : let e := art2_10a_eindeBoekjaar 2025 none
+    art2_101_opmaakUiterlijk e .geen false 0 false = Datum.nr ⟨2026, 5, 31⟩ ∧ art2_101_opmaakUiterlijk e .geen false 9 true = Datum.nr ⟨2026, 10, 31⟩ ∧ art2_101_opmaakUiterlijk e .gereglementeerdeMarkt false 9 true = Datum.nr ⟨2026, 4, 30⟩ ∧ Jaarstukken.voldoen { metBestuursverslag := false } .klein false = true ∧
+    o.verplicht .beslotenVennootschap g = o.verplicht .naamlozeVennootschap g ∧ Jaarrekeningbepaling.goedkeuringVereist.toegestaan = false ∧ Jaarrekeningbepaling.bindendVoorstel.toegestaan = false ∧ (Jaarrekeningbepaling.reserveringDoor .bestuur).toegestaan = true ∧
+    art2_101_lid7_ontheffing true true true .geen = true ∧ tekortDelgbaar t v w 0 = min t v := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide, ?_, rfl, rfl, rfl, rfl, (tekortDelgbaar_wettelijk t v w).1⟩
+  cases g <;> cases o <;> rfl
+
+/-- Art. 2:212: vanaf de oproep liggen jaarrekening, bestuursverslag en overige gegevens op kantoor. Aandeelhouders en andere vergadergerechtigden zien ze gratis; `none`: geen recht op inzage. Buitenstaanders hebben het nooit, omdat een bv geen aandelen aan toonder kent. -/
+@[artikel "2:212"]
+def art2_212_inzage (vergadergerechtigd : Bool) : Option Nat := if vergadergerechtigd then some 0 else none
+
+/-- **De buurman kan niet op het kantoor van een bv de cijfers komen lezen**, bij een nv met toonderpapieren wel. Hij moet naar het handelsregister. -/
+theorem art2_212_buurman (k : Nat) : art2_212_inzage false = none ∧ art2_212_inzage true = some 0 ∧ Stukkenlezer.ander.inzage true true false k = some k := ⟨rfl, rfl, rfl⟩
+
+/-! ## Uitkeren aan wie, en hoeveel (art. 2:216 lid 5–11) -/
+
+/-- Art. 2:216 lid 5 en 6: de winst per aandeel: naar de verplichte storting op het nominale bedrag, zonder de aandelen die de bv zelf houdt, tenzij de statuten (of bij de sleutel ook alle aandeelhouders samen) anders bepalen. -/
+@[artikel "2:216" 5, artikel "2:216" 6]
+def art2_216_verdeel (winst : Nat) (aandelen : List Winstaandeel) (statutenEigenTellenMee : Bool) (andereSleutel : Option (List Nat)) : List Nat :=
+  ({ zonderEigen := !statutenEigenTellenMee, sleutel := andereSleutel } : Winstregeling).verdeel winst aandelen
+
+/-- Een statutaire regel over de verdeling van de winst (art. 2:216 lid 6–8). -/
+@[artikel "2:216" 7, artikel "2:216" 8]
+structure WinstbepalingBv where
+  /-- Het aandeel van elke soort in de winst. -/
+  sleutel : List Nat
+  /-- De soorten die stemrechtloos zijn, in dezelfde volgorde. -/
+  stemrechtloos : List Bool
+  /-- Alle houders van aandelen die er door de wijziging op achteruitgaan, stemden in. -/
+  benadeeldenStemdenIn : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 2:216 lid 7 en 8 en 2:228 lid 5: de regel kan. Een soort zonder winst is toegestaan, maar niet als zij ook geen stem heeft: dan zou er geen aandeel over zijn (art. 2:190). -/
+@[artikel "2:216" 7, artikel "2:216" 8, artikel "2:228" 5, artikel "2:190"]
+def WinstbepalingBv.toegestaan (w : WinstbepalingBv) : Bool := w.benadeeldenStemdenIn && (w.sleutel.zip w.stemrechtloos).all fun (deel, zonderStem) => art2_190_aandeel (!zonderStem) (decide (0 < deel))
+
+-- Art. 2:216 lid 9 en 10 luiden als art. 2:105 lid 7 en 10.
+attribute [artikel "2:216" 9] art2_105_lid7_laatsteDag
+attribute [artikel "2:216" 10] art2_105_lid10_reserveren
+
+/-- **Een bv kan aandelen zonder winst hebben, een nv niet.** Wel moet iedereen die inlevert, ja zeggen, en een aandeel zonder winst én zonder stem bestaat niet. Aandelen die de bv zelf heeft, delen niet mee, bij een nv wel. -/
+theorem art2_216_zonderWinst : let eigen : List Winstaandeel := [{ verplichtGestort := 100 }, { verplichtGestort := 100, vanVennootschap := true }]
+    WinstbepalingBv.toegestaan { sleutel := [1, 0], stemrechtloos := [false, false] } = true ∧ Winstregeling.toegestaan { sleutel := some [1, 0] } = false ∧ WinstbepalingBv.toegestaan { sleutel := [1, 0], stemrechtloos := [false, true] } = false ∧ WinstbepalingBv.toegestaan { sleutel := [1, 1], stemrechtloos := [false, true] } = true ∧
+    WinstbepalingBv.toegestaan { sleutel := [1, 0], stemrechtloos := [false, false], benadeeldenStemdenIn := false } = false ∧ art2_216_verdeel 1000 eigen false none = [1000, 0] ∧ Winstregeling.verdeel {} 1000 eigen = [500, 500] ∧ art2_216_verdeel 1000 eigen true none = [500, 500] ∧
+    art2_216_verdeel 1000 [{ verplichtGestort := 100 }, { verplichtGestort := 25 }] false none = [800, 200] ∧ art2_216_verdeel 1000 [{ verplichtGestort := 100 }, { verplichtGestort := 25 }] false (some [1, 1]) = [500, 500] ∧
+    art2_105_lid7_laatsteDag (Datum.nr ⟨2021, 5, 1⟩) (some 3) = some (Datum.nr ⟨2026, 5, 1⟩) ∧ art2_105_lid10_reserveren false 100 40 = 0 := by decide +kernel
+
+/-- Hoe een uitkering wordt gedaan (art. 2:216 lid 11). -/
+@[artikel "2:216" 11]
+inductive Uitkeringsvorm where
+  | geldOfGoed
+  /-- Nieuwe aandelen in de bv, of bijschrijven op niet volgestorte aandelen. -/
+  | aandelenOfBijschrijving
+  deriving DecidableEq, Repr
+
+/-- Art. 2:216 lid 11: de regels over het vergoeden van een tekort (lid 3) gelden voor deze uitkering. -/
+@[artikel "2:216" 11]
+def Uitkeringsvorm.lid3Geldt (u : Uitkeringsvorm) : Bool := u == .geldOfGoed
+
+/-- **Dividend in aandelen kost de bv geen geld, dus niemand hoeft het terug te betalen.** De goedkeuring van het bestuur blijft wel nodig: lid 11 zondert alleen lid 3 uit. -/
+theorem art2_216_stockdividend (t : Uitkeringstoets) (b : Nat) : Uitkeringsvorm.aandelenOfBijschrijving.lid3Geldt = false ∧ Uitkeringsvorm.geldOfGoed.lid3Geldt = true ∧ art2_216_werkt .algemeneVergadering none b t false = false := by
+  refine ⟨rfl, rfl, by simp [art2_216_werkt]⟩
+
+end Wetgeving.BurgerlijkWetboek
