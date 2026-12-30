@@ -1,5 +1,6 @@
 import Basis.Regeling
 import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Titel4.Verpandingsverboden
+import Wetgeving.Rijk.OvergangswetNieuwBurgerlijkWetboek.Titel7.Producten
 
 /-! # Overgangswet nieuw Burgerlijk Wetboek -/
 

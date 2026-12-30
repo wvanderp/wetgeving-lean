@@ -184,3 +184,17 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Wie een contract overneemt, krijgt ook de achterstand; wie een schuld overneemt de verschenen rente niet** (6:159 lid 2 en 6:157 lid 4, `art6_159_achterstand`).
 - **Lopende rente gaat bij een cessie helemaal mee, bij subrogatie alleen voor de tijd erna** (6:142 lid 2 en 6:153, `art6_153_verschilMetKoop`).
 - **Contractsoverneming vraagt een akte, schuldoverneming niet** (6:155 en 6:159, `art6_159_akte`).
+
+### Onrechtmatige daad en risicoaansprakelijkheid
+
+- **Laat een kind onder de veertien iets na, dan is er geen aansprakelijkheid op grond van 6:164 en 6:169**: het kind is te jong en lid 1 gaat alleen over een doen (`art6_169_nalaten`).
+- **De ouder staat in voor de hond van een jong kind, maar niet voor het huis dat het bezit** (6:183 lid 2 noemt 6:174 niet, `art6_183_kind`).
+- **6:177 lid 7 geeft de gedupeerde overheidsinformatie "op verzoek van de exploitant"**, terwijl zij ter beschikking komt van de wederpartij, om het verweer van die exploitant te beoordelen. Lid 6 laat de wederpartij zelf vragen.
+- **Voor een stortplaats en voor uitstroming uit een mijnbouwwerk houdt de aansprakelijkheid op (na twintig en vijf jaar), voor bodembeweging nooit** (6:176 lid 4 en 6:177 lid 3 en 4, `art6_177_naSluiting`). Beide grenzen gelden alleen na een sluiting volgens de voorschriften.
+
+### Productaansprakelijkheid
+
+- **Het tweede lid van 6:185 is in de officiële tekst genummerd als "1".** Er staan dus twee leden 1, dan 3 en 4. 6:173 lid 2 verwijst naar "artikel 185 lid 2" en bedoelt dit lid.
+- **Een zaak valt pas buiten de schade als zij uitsluitend voor het beroep werd gebruikt, gegevens al als zij voor het beroep werden gebruikt** (6:190 onder b 3° en c, `art6_190_gemengdGebruik`).
+- **6:189 noemt alleen 6:185 lid 1**, niet 6:187. Of een distributeur die te laat antwoordt (6:187 lid 3) hoofdelijk naast een ander aansprakelijk is, volgt daaruit niet; 6:102 geeft dan dezelfde uitkomst.
+- **Een ouder product valt in 2036 nog onder het oude recht** (Overgangswet 189aa, `art6_185_oudProduct`): beslissend is wanneer dit product in de handel kwam, niet wanneer de schade ontstond.

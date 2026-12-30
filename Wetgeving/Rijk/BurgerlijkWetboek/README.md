@@ -167,10 +167,9 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 4 | titel 5 afdeling 7, titel 6 afdeling 3 | 1:12, 1:108, 3:168, 3:193, 3:221 |
 | 4 | 4:19, 4:21, 4:23 | 3:219 |
 | 5 | 5:123 | 3:219 |
-| 6 | 6:172 | 1:442, 1:455 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
-| 6 | 6:175, 6:177, 6:193c–6:193g, 6:228–6:230 | 3:310, 3:305d, 3:199 |
+| 6 | 6:193c–6:193g, 6:228–6:230 | 3:305d, 3:199 |
 | 7 | 7:84, 7:182, de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:88–1:90; 1:12; 1:453 |
 | 7 | 7:266, 7:267, 7:269, 7:271–7:277, 7:936 | 3:217, 3:264, 3:287, 5:94 |
 
@@ -249,6 +248,11 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 | 1 Verrekening | 6:127–6:141 | `Verrekening.lean` (6:127 en 6:129), `VerrekeningGevolgen.lean` |
 | 2 Overgang van vorderingen, subrogatie | 6:142–6:154 | `OvergangVorderingen.lean` |
 | 2 Schuld- en contractsoverneming, afstand, vermenging | 6:155–6:161 | `OvergangSchulden.lean` |
+| 3 Onrechtmatige daad | 6:162–6:168 | `OnrechtmatigeDaad.lean` (6:162), `OnrechtmatigeDaadGevolgen.lean` |
+| 3 Aansprakelijkheid voor personen | 6:169–6:172 | `AansprakelijkheidVoorPersonen.lean` (ook 6:168 lid 2) |
+| 3 Aansprakelijkheid voor zaken, opstallen en dieren | 6:173, 6:174, 6:179–6:184 | `AansprakelijkheidVoorZaken.lean` |
+| 3 Gevaarlijke stoffen, stortplaatsen en mijnbouw | 6:175–6:178 | `GevaarlijkeStoffen.lean` (ook 6:181 lid 3) |
+| 3 Productaansprakelijkheid | 6:184a–6:193 | `Productaansprakelijkheid.lean` |
 
 ### Om te hergebruiken in Boek 6, 7 en 8
 
@@ -256,6 +260,7 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - `Geldschuldplaats.plaats`, `Geldbetaling.betaaldOp` en `Koersbron.omgerekend` voor waar, wanneer en in welk geld is betaald; `Handelsvertraging.rente` voor bedrijven en overheden.
 - `Verrekeningsverklaring.rest` en `RekeningCourant` voor verrekening.
 - `Nevenrecht.gaatMee`, `Verweermiddel.tegenwerpbaar` en `Subrogatiegrond.overgegaan` bij een andere schuldeiser; `Schuldoverneming.werktVanaf` en `Contractsoverneming.overgegaanOp` bij een andere schuldenaar.
+- `OnrechtmatigeDaad.vergoedingsplicht`, `Dader.toerekenbaar`, `Werkverband.aansprakelijk` en `Risicobron.vestigt` met `Risicobron.wie` voor wie waarvoor betaalt; `gebruikerOp` zoekt wie op een dag gebruiker of exploitant was. `Productgeval.aansprakelijk` voor producten.
 
 ### Zonder regel in Boek 6
 
@@ -274,6 +279,14 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:153**: rente over een tijdvak loopt dag voor dag; de dag van de overgang telt nog voor de oude schuldeiser.
 - **6:155**: een toestemming van vóór de kennisgeving is een toestemming bij voorbaat (6:156) en vraagt dan een schriftelijke kennisgeving.
 - **6:157 lid 4**: "bedongen rechten" is gelezen als "bedongen renten".
+- **6:165 lid 1**: bij een nalaten kan een geestelijke of lichamelijke tekortkoming de schuld wegnemen; een oorzaak die voor rekening van de dader komt, blijft dan over.
+- **6:173, 6:174 en 6:179**: of de bezitter ook bij kennis van het gevaar niet aansprakelijk was geweest, is een oordeel en dus invoer.
+- **6:177 lid 2 onder b**: "daarmee niet bekend was of behoorde te zijn" slaat op het ontbreken van de vergunning bij de opdrachtgever.
+- **6:177 lid 7**: een passage die volgens de Woo gesloten blijft, komt ook hier niet beschikbaar.
+- **6:177a lid 3**: in een aangewezen gebied hoeft niet meer te worden getoetst of de schade naar haar aard door bodembeweging kan zijn ontstaan; de medewerking van lid 2 blijft nodig.
+- **6:184a–6:193**: alleen het nieuwe recht is uitgewerkt. Voor producten van vóór 9 december 2026 geldt het oude ([Overgangswet](../OvergangswetNieuwBurgerlijkWetboek/README.md) 189aa); dat ontbreekt.
+- **6:187 lid 3**: de Algemene termijnenwet verlengt de maand van de distributeur.
+- **6:191 en 6:191a**: de termijnen beginnen op de dag zelf ("de aanvang van de dag waarop"), dus een dag eerder dan bij 3:310.
 
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 

@@ -74,7 +74,7 @@ theorem art1_453a_gezag : [Beschermingsmaatregel.curatele, .mentorschap, .bewind
 @[artikel "1:454" 1, artikel "1:381" 4]
 def art1_454_zelfLatenDoen (redelijkeWaardering : Bool) : Bool := redelijkeWaardering
 
-/-- Art. 1:455: de betrokkene staat in voor de schulden die de mentor namens hem maakt; wat een mentor buiten zijn hoedanigheid doet, bindt hem niet. Art. 6:172 (schade door een vertegenwoordiger) staat nog niet in Lean. -/
+/-- Art. 1:455: de betrokkene staat in voor de schulden die de mentor namens hem maakt; wat een mentor buiten zijn hoedanigheid doet, bindt hem niet. Voor zijn fouten geldt art. 6:172 (`Samenhang/FoutVanVertegenwoordiger.lean`). -/
 @[artikel "1:455"]
 def art1_455_aansprakelijk (inHoedanigheid namensBetrokkene : Bool) : Bool := inHoedanigheid && namensBetrokkene
 
