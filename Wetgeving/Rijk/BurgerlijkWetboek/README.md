@@ -228,6 +228,9 @@ Gekozen lezingen:
 | [`NvOprichting.lean`](Boek2/NvOprichting.lean) | 2:65–2:78a | akte, minimumkapitaal, guldens, inschrijven, omzetten, ontbinden |
 | [`Aandelen.lean`](Boek2/Aandelen.lean) | 2:79–2:86c, 2:90, 2:91a, 2:92, 2:92b | storten, toonderstukken, register, levering |
 | [`Aandelenoverdracht.lean`](Boek2/Aandelenoverdracht.lean) | 2:87–2:89a, 2:92a | blokkeringsregeling, stemrecht bij vruchtgebruik en pand, uitkoop |
+| [`NvInbreng.lean`](Boek2/NvInbreng.lean) | 2:93–2:94c | handelen voor de oprichting, bankverklaring, inbreng in natura, kopen van een oprichter |
+| [`EigenAandelen.lean`](Boek2/EigenAandelen.lean) | 2:95–2:98d | uitgifte, voorkeursrecht, inkoop, steun aan kopers, dochters |
+| [`NvVermogen.lean`](Boek2/NvVermogen.lean) | 2:99–2:105 | kapitaalvermindering, verzet, jaarrekening, winst |
 
 Bedragen zijn hele eurocenten. De omrekenkoers van de gulden is invoer; de stellingen gebruiken 2,20371.
 
@@ -242,8 +245,17 @@ Gekozen lezingen:
 - **2:86a lid 1**: het aandeel gaat al over door de notariële akte; alleen de uitoefening van de rechten wacht op erkenning, betekening of inschrijving.
 - **2:87 lid 2**: een beslissing na afloop van de termijn telt niet; de goedkeuring geldt dan al als verleend.
 - **2:92a lid 3**: bij verstek onderzoekt de rechter zelf alleen lid 1; de bezwaren van lid 4 moet een verweerder aanvoeren.
+- **2:93 lid 3**: "binnen een jaar na de oprichting" loopt tot en met dezelfde datum een jaar later.
+- **2:94a lid 7**: de reserve blijft tot twee jaar na het tijdvak van lid 6 onder d, dus drie jaar na het deponeren. Betalingen gaan er ook in die tijd af.
+- **2:98 lid 2 en 3**: bij een verkrijging om niet geldt de vermogenstoets niet, maar de eis van een tijdige jaarrekening en de grens van de helft wel.
+- **2:98a lid 3**: na drie jaar gaat over wat er dan te veel is, naar het bezit op dat moment.
+- **2:98a lid 5**: "van overeenkomstige toepassing op elk eigen aandeel … dat zij gedurende een jaar houdt": na een jaar gaan al deze aandelen over, ook onder een tiende.
+- **2:98b**: "het tweede lid van het vorige artikel" is 2:98a lid 2, zodat ook aandelen op naam op de bestuurders overgaan.
+- **2:100 lid 6**: de uitzondering vraagt een nieuw kapitaal van ten minste het eigen vermogen.
+- **2:105 lid 4**: "ten vroegste de eerste dag van de derde maand voor de maand": bij bekendmaking in september is dat 1 juni.
+- **2:105 lid 7**: een statutaire termijn van vijf jaar of korter verandert niets aan de verjaring van 3:308.
 
-De Wet giraal effectenverkeer (2:82) staat niet in Lean.
+De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a).
 
 ## Boek 4: erfrecht
 

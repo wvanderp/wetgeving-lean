@@ -95,6 +95,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Bij pand op aandelen is een beding volgens 3:247 genoeg om het stemrecht over te dragen, volgens 2:89 niet altijd** (`art2_89_beding`).
 - **Weigeren zonder een koper te noemen geldt als goedkeuren** (2:87 lid 2, `art2_87_zwijgen`).
 - **Een bv kan bij omzetting in een nv een tekort niet dekken met nieuwe stortingen, een coöperatie wel** (2:72 lid 1 en 2, `art2_72_verklaring`).
+- **Een notering buiten de EU telt bij inkoop van eigen aandelen mee, maar bij de goedkeuring van een lening aan kopers niet** (2:98 lid 4 en 2:98c lid 5, `art2_98c_garantie`).
+- **Aandelen op naam die de nv zelf verboden koopt, blijven van de verkoper; koopt een stroman ze, dan zijn ze van de bestuurders** (2:98a lid 1 en 2:98b, `art2_98a_drieJaar`).
+- **2:94a lid 6 onder a spreekt van "de deskundigenverklaring"; elders in het artikel heet dat de accountantsverklaring.** In 2:94b lid 6 staat voor hetzelfde "de beschrijving en accountantsverklaring".
+- **Over de jaarrekening kan niemand een veto krijgen, over de winstreservering wel een ander orgaan beslissen** (2:101 lid 4–6, `art2_101_geenVeto`).
 - Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten").
 
 ## Boek 3

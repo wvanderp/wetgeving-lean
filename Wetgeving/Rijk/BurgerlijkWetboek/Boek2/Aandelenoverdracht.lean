@@ -74,7 +74,7 @@ theorem art2_87_strijd : Blokkeringsregeling.overdrachtGeldig {} true false = fa
 
 /-- Een aandeelhouder biedt zijn aandelen aan de andere aandeelhouders of een aangewezen derde aan (art. 2:87 lid 3). -/
 @[artikel "2:87" 3]
-structure Aanbieding where
+structure Aandelenaanbod where
   /-- De dag waarop hij wist aan wie hij alle aandelen kan verkopen en voor welke prijs. -/
   gegadigdenEnPrijsBekend : Option Dag := none
   /-- De dag waarop vaststond dat niet alle aandelen worden gekocht. -/
@@ -85,11 +85,11 @@ structure Aanbieding where
 
 /-- Art. 2:87 lid 3: hij kan zijn aanbod op deze dag nog intrekken: tot een maand nadat hij kopers en prijs kent. -/
 @[artikel "2:87" 3]
-def Aanbieding.magIntrekken (a : Aanbieding) (op : Dag) : Bool := a.gegadigdenEnPrijsBekend.all fun d => binnenTermijn d (.maanden 1) (some op)
+def Aandelenaanbod.magIntrekken (a : Aandelenaanbod) (op : Dag) : Bool := a.gegadigdenEnPrijsBekend.all fun d => binnenTermijn d (.maanden 1) (some op)
 
 /-- Art. 2:87 lid 3, laatste zin: hij mag de aandelen op deze dag vrij overdragen, omdat niet alles is gekocht. De statutaire periode duurt ten minste drie maanden. -/
 @[artikel "2:87" 3]
-def Aanbieding.vrij (a : Aanbieding) (op : Dag) : Bool := a.nietAllesVerkocht.any fun d => decide (d ≤ op ∧ op ≤ Kalender.maandenLater d (max 3 a.vrijeMaanden))
+def Aandelenaanbod.vrij (a : Aandelenaanbod) (op : Dag) : Bool := a.nietAllesVerkocht.any fun d => decide (d ≤ op ∧ op ≤ Kalender.maandenLater d (max 3 a.vrijeMaanden))
 
 /-- Art. 2:87 lid 4: de vennootschap kan zelf koper zijn. -/
 @[artikel "2:87" 4]
@@ -98,10 +98,10 @@ def art2_87_lid4_vennootschapKoper (aandeelhouderStemtIn : Bool) : Bool := aande
 /-- **Valt de prijs tegen, dan heeft de verkoper een maand om van gedachten te veranderen.** Willen de anderen maar een deel, dan mag hij alles aan een buitenstaander verkopen, ten minste drie maanden
 lang. De nv zelf hoeft hij niet als koper te accepteren. -/
 theorem art2_87_bedenktijd : let d := Datum.nr ⟨2026, 9, 1⟩
-    let a : Aanbieding := { gegadigdenEnPrijsBekend := some d }
-    a.magIntrekken (Datum.nr ⟨2026, 10, 1⟩) = true ∧ a.magIntrekken (Datum.nr ⟨2026, 10, 2⟩) = false ∧ ({} : Aanbieding).magIntrekken (d + 999) = true ∧ a.vrij d = false ∧
-    ({ nietAllesVerkocht := some d, vrijeMaanden := 1 } : Aanbieding).vrij (Datum.nr ⟨2026, 12, 1⟩) = true ∧ ({ nietAllesVerkocht := some d } : Aanbieding).vrij (Datum.nr ⟨2026, 12, 2⟩) = false ∧
-    ({ nietAllesVerkocht := some d, vrijeMaanden := 6 } : Aanbieding).vrij (Datum.nr ⟨2027, 3, 1⟩) = true ∧ ({ nietAllesVerkocht := some d } : Aanbieding).vrij (d - 1) = false ∧
+    let a : Aandelenaanbod := { gegadigdenEnPrijsBekend := some d }
+    a.magIntrekken (Datum.nr ⟨2026, 10, 1⟩) = true ∧ a.magIntrekken (Datum.nr ⟨2026, 10, 2⟩) = false ∧ ({} : Aandelenaanbod).magIntrekken (d + 999) = true ∧ a.vrij d = false ∧
+    ({ nietAllesVerkocht := some d, vrijeMaanden := 1 } : Aandelenaanbod).vrij (Datum.nr ⟨2026, 12, 1⟩) = true ∧ ({ nietAllesVerkocht := some d } : Aandelenaanbod).vrij (Datum.nr ⟨2026, 12, 2⟩) = false ∧
+    ({ nietAllesVerkocht := some d, vrijeMaanden := 6 } : Aandelenaanbod).vrij (Datum.nr ⟨2027, 3, 1⟩) = true ∧ ({ nietAllesVerkocht := some d } : Aandelenaanbod).vrij (d - 1) = false ∧
     art2_87_lid4_vennootschapKoper false = false := by decide +kernel
 
 /-- Een aandeelhouder die volgens de statuten zijn aandelen moet aanbieden (art. 2:87a), of niet aan een eis uit de statuten voldoet (art. 2:87b). -/
