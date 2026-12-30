@@ -331,17 +331,17 @@ def Meewerker.som (m : Meewerker) (tijdensMeerderjarigheid : Bool) (billijk alsB
 /-- **De schoondochter die jaren op de boerderij werkte, kan een vergoeding vragen; een broer van de boer niet.** Werk als kind telt niet, en een legaat als beloning gaat eraf. -/
 theorem art4_36_schoondochter : Meewerker.behuwdkind.som true 50000 20000 = 30000 ∧ Meewerker.ander.som true 50000 0 = 0 ∧ Meewerker.kind.som false 50000 0 = 0 := by decide
 
-/-- Art. 4:37 lid 1, 2 en 3: de dagen bij een som ineens: uiterlijk verklaren (negen maanden, of eerder bij een gestelde termijn), opeisbaar na zes maanden, en verjaard na een jaar. `echtgenootOverleden`: bij art. 4:36 en een achtergebleven echtgenoot loopt de verjaring tot een jaar na diens overlijden; `some none` zolang die leeft. -/
+/-- Art. 4:37 lid 1, 2 en 3: de dagen bij een som ineens: uiterlijk verklaren (negen maanden, of eerder bij een gestelde termijn), opeisbaar zodra zes maanden zijn verstreken, en verjaard na een jaar. `begin'`: het overlijden, of bij een vermiste de beschikking (art. 4:40). `echtgenootOverleden`: bij art. 4:36 en een achtergebleven echtgenoot loopt de verjaring tot een jaar na diens overlijden; `some none` zolang die leeft. -/
 @[artikel "4:37" 1, artikel "4:37" 2, artikel "4:37" 3, artikel "4:40"]
-def art4_37_dagen (begin' overleden : Dag) (gesteld : Option Dag) (echtgenootOverleden : Option (Option Dag)) : Dag × Dag × Option Dag :=
-  (gesteld.elim (maandenLater begin' 9) (min (maandenLater begin' 9)), maandenLater overleden 6,
+def art4_37_dagen (begin' : Dag) (gesteld : Option Dag) (echtgenootOverleden : Option (Option Dag)) : Dag × Dag × Option Dag :=
+  (gesteld.elim (maandenLater begin' 9) (min (maandenLater begin' 9)), maandenLater begin' 6 + 1,
     match echtgenootOverleden with
     | none => some (jarenLater begin' 1)
     | some e => e.map (jarenLater · 1))
 
 /-- **Tussen opeisbaar worden en verjaren zit voor een kind maar een half jaar.** Voor wie meewerkte wacht de verjaring op het overlijden van de weduwe. -/
 theorem art4_37_halfJaar : let d := Datum.nr ⟨2026, 1, 10⟩
-    art4_37_dagen d d none none = (Datum.nr ⟨2026, 10, 10⟩, Datum.nr ⟨2026, 7, 10⟩, some (Datum.nr ⟨2027, 1, 10⟩)) ∧ (art4_37_dagen d d none (some none)).2.2 = none := by decide +kernel
+    art4_37_dagen d none none = (Datum.nr ⟨2026, 10, 10⟩, Datum.nr ⟨2026, 7, 11⟩, some (Datum.nr ⟨2027, 1, 10⟩)) ∧ (art4_37_dagen d none (some none)).2.2 = none := by decide +kernel
 
 /-- Art. 4:37 lid 4: de waarde waaraan de sommen worden getoetst: de goederen min de schulden a tot en met e. -/
 @[artikel "4:37" 4]

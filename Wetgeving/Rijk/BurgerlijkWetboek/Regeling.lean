@@ -79,8 +79,13 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Zekerheid
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Algemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.AndereWettelijkeRechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Begunstigden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.LegitiemePortie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.LegitiemeVordering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.UitersteWil
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Versterf
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.VormUitersteWil
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Wilsrechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.BouwenEnToegang
