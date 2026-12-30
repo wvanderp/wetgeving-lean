@@ -16,6 +16,7 @@ import Wetgeving.Europa.VerordeningEIDAS.Regeling
 import Wetgeving.Europa.VerordeningEOM.Regeling
 import Wetgeving.Europa.VerordeningMedischeHulpmiddelen.Regeling
 import Wetgeving.Europa.VerordeningOnlineTussenhandel.Regeling
+import Wetgeving.Europa.VerordeningRomeI.Regeling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2016.Regeling
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.Regeling
 import Wetgeving.Gemeente.Nissewaard.AanpakWoonoverlastNissewaard.Regeling

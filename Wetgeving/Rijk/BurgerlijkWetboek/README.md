@@ -897,6 +897,59 @@ Op 31 december 2026 is met `tools/breek.py --alles` in de rekenregels van `Opdra
 
 Een verandering die niet gevangen wordt, is in deze regels geen betekenisverandering van wat `art7_422_eindigt` en de andere regels zeggen; wel blijft het beding over opzegging (7:422 lid 2, eerste deel) buiten het model.
 
+## Boek 10: internationaal privaatrecht
+
+Bron: BWBR0030068, toestand 1 juli 2026 (opgehaald op 30 december 2026). Titel 1 tot en met 16; vervallen artikelen (10:29, 10:39–10:41, 10:43, 10:44, 10:46, 10:48–10:50, 10:52, 10:67–10:69, 10:71–10:78, 10:80, 10:82–10:84, 10:146) tellen niet mee. Mappen: `Boek10/`.
+
+### Titel 1: algemene bepalingen
+
+Alle zeventien geldende artikelen (10:1 t/m 10:17) hebben een regel per lid, in `Boek10/Algemeen.lean`. Geen artikel staat open. De titel levert de begrippen voor de rest van het boek: `Staat` (het recht van een staat is zijn naam), `Rechtskeuze`, `Nationaliteiten`, `PersoonlijkRecht`, `BijzonderDwingend` en `Vormfeiten`, en de regels voor openbare orde en voorrang.
+
+| Artikel | Regel |
+|---|---|
+| 10:1 | `art10_1_voorrang` |
+| 10:2 | `art10_2_ambtshalve` |
+| 10:3 | `art10_3_procesrecht` |
+| 10:4 | `art10_4_voorvraag` |
+| 10:5 | `art10_5_toepassing` |
+| 10:6 | `art10_6_openbareOrde` |
+| 10:7 lid 1, 2, 3 | `BijzonderDwingend`, `art10_7_lid2_verwezenAchterwege`, `art10_7_lid3_vreemdGevolg` |
+| 10:8 lid 1, 2 | `art10_8_lid1_ontsnapt`, `art10_8_lid2_ontsnapt` |
+| 10:9 | `art10_9_gevolg` |
+| 10:10 | `Rechtskeuze.vormGoed` |
+| 10:11 lid 1, 2 | `Nationaliteiten.nationaalRecht`, `art10_11_lid2_beroep` |
+| 10:12 lid 1, 2, 3 | `art10_12_lid1`, `art10_12_lid2`, `art10_12_lid3_staten` |
+| 10:13 | `art10_13_bewijs` |
+| 10:14 | `art10_14_verjaring` |
+| 10:15 lid 1, 2, 3 | `art10_15_stelsel` |
+| 10:16 lid 1, 2 | `art10_16_nationaalRecht`, `PersoonlijkRecht.eerbiedigd` |
+| 10:17 lid 1, 2 | `art10_17_lid1`, `PersoonlijkRecht.eerbiedigd` |
+
+Zonder regel: geen. Alle zeventien artikelen bevatten een norm.
+
+**Verdragen en verordeningen**
+
+- **Rome I** (Verordening (EG) nr. 593/2008), nieuw: `Europa/VerordeningRomeI`. Bron: PB L 177 van 4.7.2008, blz. 6, Nederlandse tekst via publications.europa.eu, opgehaald op 31 december 2026. EUR-Lex gaf geen tekst. Art. 13 staat in `bron/artikelen.txt`. **Vereist: ja**, bij 10:11 lid 2 (`art10_11_lid2_beroep`).
+- **Vreemdelingenwet 2000** (bestaand, geen verdrag). Art. 28 en 45c worden gebruikt via `Vreemdelingenwet2000/H03`: `Verblijf`, `Vergunningsoort` en `asielvergunning`. Geen `vereist`, want die staan in Lean. Art. 33 is vervallen; de verwijzing staat in `Verwijzingen.lean` (bedoeld onbekend).
+- Art. 10:1 noemt geen bepaald verdrag, alleen "voor Nederland bindende internationale en communautaire regelingen". Geen `vereist`.
+
+**Gekozen lezingen**
+
+- **10:2**: een verzoek van een partij verandert de aanwijzing niet. Een rechtskeuze loopt via 10:10, niet via een verzoek (`art10_2_verzoekVerandertNiets`).
+- **10:6**: de wet zegt niet welk recht geldt als het vreemde recht wegvalt. De regel zet `none`.
+- **10:7 lid 2**: "voor zover" is hier voor de hele zaak: het verwezen recht blijft achterwege.
+- **10:11 lid 1**: bij meer nationaliteiten zonder verblijf in één van die staten telt de nauwste band. Is die niet ingevuld, dan is het resultaat `none`.
+- **10:11 lid 2**: de voorwaarden van art. 13 Rome I staan in de regel zelf, omdat de verordening nog niet in Lean staat. Dat is tijdelijk; zodra zij er is, moet de regel daarmee rekenen en de voorwaarden eruit.
+- **10:12 lid 2**: de staat van verricht telt niet mee; alleen de staten van de personen en van hun gewone verblijf. Lid 2 voegt zo iets toe aan lid 1 (`art10_12_lid2_verruimt`).
+- **10:15**: de regels van de staat zelf gaan voor. De nauwste band is het vangnet van lid 3, als die regels niets aanwijzen.
+- **10:17 lid 1**: woonplaats en verblijfplaats zijn hier staten, en invoer. De woonplaats van art. 1:10 BW telt niet. De oude vergunning van art. 33 telt mee als `asielOnbepaald`, omdat de tekst haar nog noemt.
+
+**Invoer (open normen en besluiten die niet in Lean staan)**: "kennelijk onverenigbaar" (10:6), "zo veel belang" en "aard en strekking" (10:7), "kennelijk ... zeer geringe mate" en "veel nauwere band" (10:8), "onaanvaardbare schending" (10:9), "voldoende duidelijk" (10:10), "door nalatigheid niet kende" (10:11 lid 2), de vormvereisten van vreemd recht (10:12), en de staten van woonplaats en verblijf (10:17).
+
+**Breekproef** (`breek.sh Boek10/Algemeen.lean --alles`): 29 veranderingen. Eerste ronde: 22 gevangen, 7 gemist. De gemiste waren `&&` en `||` in `BijzonderDwingend.geldt` en `Rechtskeuze.vormGoed` en in `art10_8_lid1_ontsnapt`, `!=` naar `==` in 10:7 lid 3, `any` naar `all` in 10:12 lid 2, en twee wijzigingen in de vergunningsoorten van `art10_17_beschermd`. Daarop zijn negen stellingen toegevoegd. Daarna: 29 van 29 gevangen, 0 gemist.
+
+**Nog open**: `vereist VerordeningRomeI art "13"` bij 10:11 lid 2, tot Rome I in Lean staat.
+
 ## Interpretatiekeuzes
 
 - "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres.

@@ -7,8 +7,8 @@
 
 - **1:241 lid 6, 1:256 lid 1 en 1:302 lid 2 noemen een vergunning die niet meer bestaat.** Zij spreken van een "verblijfsvergunning voor bepaalde tijd als bedoeld in artikel 28 van de
   Vreemdelingenwet 2000". Sinds 12 juni 2026 heet die "verblijfsvergunning asiel" en heeft zij geen einddatum. Wij lezen de verwijzing als een naar art. 28 zoals het nu luidt (`Samenhang/Asielkind.lean`).
-- **10:17 lid 1 verwijst nog naar art. 33 Vreemdelingenwet 2000**, dat op 12 juni 2026 is vervallen. Voor vergunningen van vóór die dag houdt de verwijzing betekenis (Stb. 2026, 127, art. IX lid 2). Dit
-  artikel is nog niet in Lean uitgewerkt.
+- **10:17 lid 1 verwijst nog naar art. 33 Vreemdelingenwet 2000**, dat op 12 juni 2026 is vervallen. Voor vergunningen van vóór die dag houdt de verwijzing betekenis (Stb. 2026, 127, art. IX lid 2). De
+  verwijzing staat in `Verwijzingen.lean`; de regel van 10:17 lid 1 (`Boek10/Algemeen.lean`) telt de oude vergunning van art. 33 mee als `asielOnbepaald`.
 
 ## Boek 1
 

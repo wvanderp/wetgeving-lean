@@ -33,6 +33,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Adoptie
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Algemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Corporatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek10.Partnerschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Aandelen
