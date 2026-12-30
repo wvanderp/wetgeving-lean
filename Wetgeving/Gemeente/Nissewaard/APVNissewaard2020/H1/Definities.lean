@@ -362,8 +362,8 @@ def art1_1_college : Bestuursorgaan := .college
 /-- APV 1:1, "bevoegd gezag": "bestuursorgaan dat bevoegd is tot het nemen van een besluit ten
 aanzien van een omgevingsvergunning als bedoeld in de Omgevingswet". Afdeling 5.1 Omgevingswet en
 hoofdstuk 4 Omgevingsbesluit wijzen het aan op grond van de aangevraagde activiteiten. Het hoeft
-geen gemeentelijk orgaan te zijn. `none`: lege aanvraag, of een meervoudige aanvraag zonder
-gemeentelijke activiteit (art. 5.12 lid 3 Ow, niet uitgewerkt). -/
+geen gemeentelijk orgaan te zijn. `none`: lege aanvraag, of een combinatie die bij het
+Omgevingsbesluit niet is uitgewerkt. -/
 @[artikel "1:1"]
 def art1_1_bevoegdGezag (aanvraag : List Wetgeving.Omgevingswet.Activiteit) :
     Option Wetgeving.Omgevingswet.Gezag :=

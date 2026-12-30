@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Richtlijn 2008/48/EG: reclame, precontractuele informatie en jaarlijks kostenpercentage (art. 4, 5, 6 en 19)
 
-Bron: CELEX 32008L0048, de tekst uit het Publicatieblad. <https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX%3A32008L0048>
+Bron: CELEX 32008L0048, de geconsolideerde tekst van 30 december 2023. <https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02008L0048-20231230>
 
 De richtlijn is op 20 november 2026 ingetrokken door Richtlijn (EU) 2023/2225 (art. 47), maar titel 2A van Boek 7 BW verwijst er nog naar. Alleen wat die titel gebruikt, staat hier.
 -/

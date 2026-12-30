@@ -1,6 +1,6 @@
 # Invoeringsbesluit Omgevingswet
 
-BWBR0044923, toestand van 2026-10-01, [brontekst](https://wetten.overheid.nl/BWBR0044923/2026-10-01).
+BWBR0044923, toestand van 2026-12-02, [brontekst](https://wetten.overheid.nl/BWBR0044923/2026-12-02).
 
 ## Uitgewerkt
 
@@ -9,6 +9,7 @@ BWBR0044923, toestand van 2026-10-01, [brontekst](https://wetten.overheid.nl/BWB
 - [Vergunning van rechtswege](H08/VergunningVanRechtswege.lean): hoe lang iemand mag doorgaan met iets waarvoor sinds 1 januari 2024 een vergunning nodig is, bij rijkswateren en rijkswegen (art. 8.1.11–8.1.13).
 - De wettenbank geeft bij art. 7.1 de planregels niet. Zij zijn samengesteld uit Stb. 2020, 400 met Stb. 2020, 557, Stb. 2021, 98, Stb. 2022, 172 en Stb. 2022, 181, en vergeleken met de plantekst van Nissewaard in [Gemeenteblad 2026, 333682](https://zoek.officielebekendmakingen.nl/gmb-2026-333682.pdf). De gemeente noemt de wijzigingen daarin uitsluitend technisch.
 - Op 26 december 2026 zijn art. 22.18, 22.20, 22.41, 22.42, 22.44, 22.53, 22.54, 22.63, 22.67, 22.70, 22.73, 22.239, 22.240 en 22.246 opnieuw met de hand vergeleken met die plantekst van 14 juli 2026. De wettenbank noemt voor art. 7.1 geen wijziging sinds 1 januari 2024. Er zijn geen fouten gevonden.
+- De versie van 2 december 2026 wijzigt alleen art. 8.1.7 lid 2 (vier artikelen van het Besluit activiteiten leefomgeving erbij); dat artikel is hier niet uitgewerkt. Art. 7.1 is in de wettenbank hetzelfde gebleven.
 - De Vangnetregeling Omgevingswet vult de bruidsschat aan. Art. 2.3a, 2.3b en 2.4 daarvan maken uitzonderingen op de geluidregels; zij horen bij de invoer `uitgezonderdGebouw` van `Geluid`. De regeling zelf staat niet in Lean.
 
 ## Interpretatiekeuzes

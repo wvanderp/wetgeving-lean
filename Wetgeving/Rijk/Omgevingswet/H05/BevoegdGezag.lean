@@ -22,9 +22,14 @@ inductive Gezag where
   /-- Dagelijks bestuur van het openbaar lichaam voor lokaal spoor (art. 5.10 lid 3). -/
   | vervoerregio
   | ministerInfrastructuurEnWaterstaat
+  /-- Volkshuisvesting en Ruimtelijke Ordening; tot december 2026 stond hier Binnenlandse Zaken. -/
+  | ministerVolkshuisvesting
+  /-- Alleen nog genoemd in art. 4.15 lid 1 Omgevingsbesluit. -/
   | ministerBinnenlandseZaken
-  | ministerEconomischeZaken
-  | ministerNatuur
+  /-- Klimaat en Groene Groei. -/
+  | ministerKlimaat
+  /-- Landbouw, Visserij, Voedselzekerheid en Natuur. -/
+  | ministerLandbouwEnNatuur
   | ministerOnderwijs
   | ministerDefensie
   /-- Art. 5.9a. -/

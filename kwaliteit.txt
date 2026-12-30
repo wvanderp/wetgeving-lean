@@ -188,7 +188,7 @@ NadereRegelsOpenbarePlaats 2 0 0
 NadereRegelsStandplaatsenNissewaard 24 3 0
 NadereRegelsWmoNissewaard 12 0 0
 NaheffingskostenNissewaard2027 8 0 0
-Omgevingsbesluit 7 0 0
+Omgevingsbesluit 12 0 0
 OmgevingsplanNissewaard 1 0 0
 Omgevingswet 60 3 0
 OmschrijvingBedrijfsorganisatie1952 1 0 0

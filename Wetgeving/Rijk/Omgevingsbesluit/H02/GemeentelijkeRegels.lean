@@ -6,7 +6,7 @@ import Wetgeving.Rijk.WetAlgemeneBepalingenOmgevingsrecht.H02.LokaleVergunningen
 /-!
 # Omgevingsbesluit, art. 2.1 en 2.1a: regels die alleen in het omgevingsplan mogen staan
 
-Toestand `BWBR0041278_2024-01-01_0`. Samen met art. 2.7 lid 1 en 22.8 Omgevingswet bepaalt dit
+Toestand `BWBR0041278_2026-12-02_0`. Samen met art. 2.7 lid 1 en 22.8 Omgevingswet bepaalt dit
 welke APV-vergunningen op 9 februari 2024 omgevingsvergunningen zijn.
 -/
 

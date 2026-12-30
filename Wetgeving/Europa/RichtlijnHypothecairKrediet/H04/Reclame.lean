@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Richtlijn 2014/17/EU: reclame voor woningkrediet (art. 11)
 
-Bron: CELEX 32014L0017, de tekst uit het Publicatieblad. <https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX%3A32014L0017>
+Bron: CELEX 32014L0017, de geconsolideerde tekst van 30 december 2023. <https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02014L0017-20231230>
 -/
 
 namespace Wetgeving.RichtlijnHypothecairKrediet

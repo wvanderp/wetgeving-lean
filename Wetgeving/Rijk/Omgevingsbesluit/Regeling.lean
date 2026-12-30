@@ -10,8 +10,8 @@ def regeling : Regelingsgegevens where
   naam := "Omgevingsbesluit"
   soort := .amvb
   id := some "BWBR0041278"
-  toestand := some "2026-10-01"
-  bron := some "https://wetten.overheid.nl/BWBR0041278/2026-10-01"
+  toestand := some "2026-12-02"
+  bron := some "https://wetten.overheid.nl/BWBR0041278/2026-12-02"
   staatsblad := [{ jaar := 2018, nummer := "290", link := some "https://zoek.officielebekendmakingen.nl/stb-2018-290.html" }]
 
 end Wetgeving.Omgevingsbesluit
