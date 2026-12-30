@@ -2,12 +2,12 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2026-12-30. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
+Vergeleken met de officiële registers op 2026-12-31. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 289 |
-| gewijzigd, regels nakijken | 4 |
+| actueel | 293 |
+| gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
 | niet vergeleken | 4 |
@@ -16,19 +16,6 @@ Vergeleken met de officiële registers op 2026-12-30. De peildatum in `Basis/Loo
 
 Lees de nieuwe tekst, herstel de regels en zet daarna `toestand` of `bron` in Regeling.lean op de nieuwe versie.
 
-- [ ] **InvoeringsbesluitOmgevingswet**: 2026-10-01 → [2026-12-02](https://wetten.overheid.nl/BWBR0044923/2026-12-02)
-  - met de hand vergelijken, niet als artikel in de bron: 22:18, 22:20, 22:239, 22:240, 22:246, 22:41, 22:42, 22:44, 22:53, 22:54, 22:63, 22:67, 22:70, 22:73
-  - zonder regel, gewijzigd of vervallen: 1
-- [ ] **Omgevingsbesluit**: 2026-10-01 → [2026-12-02](https://wetten.overheid.nl/BWBR0041278/2026-12-02)
-  - artikelen met een regel, gewijzigd: 4.15
-  - nieuwe artikelen: 10.47, 10.47a
-  - nieuw in de tekst, nog niet in werking: 10.36f, 15.6, 15.7
-  - zonder regel, gewijzigd of vervallen: 61
-  - een bijlage is gewijzigd
-- [ ] **RichtlijnConsumentenkrediet**: oorspronkelijke tekst → [02008L0048-20231230](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02008L0048-20231230)
-  - vergelijk de teksten met de hand
-- [ ] **RichtlijnHypothecairKrediet**: oorspronkelijke tekst → [02014L0017-20231230](https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:02014L0017-20231230)
-  - vergelijk de teksten met de hand
 
 ## Vervallen
 

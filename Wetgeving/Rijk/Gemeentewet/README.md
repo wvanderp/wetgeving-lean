@@ -45,12 +45,20 @@ Elk geldend artikel heeft een regel. Wat in de tekst niet klopt of opvalt, staat
 | `H16/Goedkeuring.lean` | 259, 266 | goedkeuring |
 | `H17/Vernietiging.lean` | 268–281a | schorsing, vernietiging, beroep |
 | `Overgang/Overgangsrecht.lean` | 290–292 | overgangsrecht |
+| `H11/Samenhang.lean` | 171–178 | stellingen over de grenzen van bevelen, sluitingen en noodrecht |
 | `Samenhang/Grondwet.lean` | 6, 10, 13, 15, 23, 61, 108, 124, 147, 259, 268 | bewijzen dat deze artikelen binnen hoofdstuk 7 van de Grondwet blijven |
 | `Samenhang/Rechtsvordering.lean` | 22, 57 | getuigen over het raadsdebat (nooit) en over het collegeberaad (wel), met art. 165 Wetboek van Burgerlijke Rechtsvordering |
 | `Samenhang/Raadszetel.lean` | 10, 36a | van strafvonnis tot raadszetel: één persoon door het Wetboek van Strafrecht, de Kieswet, de Gemeentewet en de Grondwet |
 | `Samenhang/Basisregistratie.lean` | 154e | de onbestelbare boete en het adres in de basisregistratie personen |
 | `Samenhang/Administratieplicht.lean` | 236, 246a | geen administratieplicht voor gemeentelijke belastingen, tenzij een algemene maatregel van bestuur haar terughaalt |
 | `Scenarios/VeroordeeldeWilInDeRaad.lean` | 10 | scenario: een inwoner met een ontzetting bij de raadsverkiezingen van 2022 en 2026 |
+
+## Nagekeken
+
+Op 31 december 2026: hoofdstuk XI (art. 170–180) naast de officiële tekst. Eén fout, hersteld: bij het bevel aan ouders (art. 172b lid 1 onder b) werden alleen begin en einde van het tijdvak
+bekeken, waardoor een verbod van 5 uur 's ochtends tot 22 uur 's avonds ook als avondklok telde (`art172b_avondklok`).
+
+Breekproef op `H11/`, alle 150 veranderingen: 75 bleven eerst onopgemerkt, na de stellingen in `H11/Samenhang.lean` geen enkele.
 
 ## Gewijzigd sinds de toestand van 31 januari 2024
 

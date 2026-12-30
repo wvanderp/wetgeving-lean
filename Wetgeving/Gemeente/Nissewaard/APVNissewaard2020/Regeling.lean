@@ -20,6 +20,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareOrde
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbarePlaats
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Ordeovertredingen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Overlast
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Samenhang
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Slaapplaatsen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingsbevelen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingstijden

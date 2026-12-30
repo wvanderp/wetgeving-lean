@@ -188,15 +188,23 @@ structure Gezagsbevel where
   andereBegeleiders : Nat := 0
   deriving DecidableEq, Repr
 
-/-- Ligt een uur op de klok tussen 20 uur en 6 uur? -/
-def tussenAchtEnZes (uur : Nat) : Bool := decide (uur ≤ 24) && (decide (20 ≤ uur) || decide (uur ≤ 6))
+/-- Hoeveel uur na 20 uur 's avonds dit uur op de klok valt, of `none` als het niet tussen 20 uur en 6 uur ligt. Middernacht is 0 of 24. -/
+def urenNaAcht (uur : Nat) : Option Nat :=
+  if 20 ≤ uur ∧ uur ≤ 24 then some (uur - 20) else if uur ≤ 6 then some (uur + 4) else none
+
+/-- Art. 172b lid 1 onder b: ligt het hele tijdvak tussen 20 uur en 6 uur? Begin en einde liggen in de nacht, en het begin komt eerst. -/
+@[artikel "172b" 1]
+def avondklokInOrde (van tot : Nat) : Bool :=
+  match urenNaAcht van, urenNaAcht tot with
+  | some v, some t => decide (v < t)
+  | _, _ => false
 
 /-- Art. 172b lid 1–3: het bevel is rechtmatig: het kind is onder de twaalf, verstoorde herhaaldelijk in een groep de orde, het bevel
 duurt hoogstens drie maanden, en een avondklok ligt tussen 20 uur en 6 uur. Verlengen kan niet: lid 4 noemt art. 172a lid 6 niet. -/
 @[artikel "172b" 1, artikel "172b" 2, artikel "172b" 3]
 def Gezagsbevel.rechtmatig (b : Gezagsbevel) : Bool :=
   !Datum.leeftijdBereikt b.geboren b.gegeven 12 && b.herhaaldelijkInGroep && b.ernstigeVrees && decide (b.maanden ≤ 3) &&
-    b.tijdvak.all (fun (v, t) => tussenAchtEnZes v && tussenAchtEnZes t) && decide (b.andereBegeleiders ≤ 2)
+    b.tijdvak.all (fun (v, t) => avondklokInOrde v t) && decide (b.andereBegeleiders ≤ 2)
 
 /-- Vanaf twaalf jaar richt het bevel zich niet meer tot de ouders; dan is alleen art. 172a mogelijk. -/
 theorem Gezagsbevel.nietVanafTwaalf (b : Gezagsbevel) (h : Datum.leeftijdBereikt b.geboren b.gegeven 12 = true) :

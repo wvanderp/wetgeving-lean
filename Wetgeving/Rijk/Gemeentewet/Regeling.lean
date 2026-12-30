@@ -25,6 +25,7 @@ import Wetgeving.Rijk.Gemeentewet.H10.College
 import Wetgeving.Rijk.Gemeentewet.H10.Uitoefening
 import Wetgeving.Rijk.Gemeentewet.H11.Burgemeester
 import Wetgeving.Rijk.Gemeentewet.H11.OpenbareOrde
+import Wetgeving.Rijk.Gemeentewet.H11.Samenhang
 import Wetgeving.Rijk.Gemeentewet.H11a.Rekenkameronderzoek
 import Wetgeving.Rijk.Gemeentewet.H12.Informatie
 import Wetgeving.Rijk.Gemeentewet.H13.Begroting
