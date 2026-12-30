@@ -37,4 +37,8 @@ bedrag afspraken. -/
 theorem minimum_gelijk (s : Nat) : art6_96_hoogte false true (art2_vergoeding s) none = art2_vergoeding s ∧
     art6_96_hoogte false true (art2_vergoeding s) (some 1000) = 4000 := hoogte_handel _ (art2_minstens s)
 
+/-- **De eerste gemiste termijn kost € 40, de volgende € 20, en na een half jaar rust weer € 40.** Art. 6:96 lid 8 BW zegt welke eerdere aanmaningen tellen, art. 2a het bedrag. -/
+theorem termijnen_naHalfJaar : let kosten (op : Datum) := art2a_lid1_vergoeding (art6_96_lid8_eerdere [⟨Datum.nr ⟨2026, 1, 10⟩, true⟩] op.nr)
+    kosten ⟨2026, 1, 10⟩ = 4000 ∧ kosten ⟨2026, 2, 10⟩ = 2000 ∧ kosten ⟨2026, 7, 10⟩ = 2000 ∧ kosten ⟨2026, 7, 11⟩ = 4000 := by decide +kernel
+
 end Wetgeving.BesluitVergoedingIncassokosten

@@ -248,3 +248,20 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **De "tijdelijke" verhaalsuitsluiting van 6:197 behandelt vergelijkbare risico's verschillend**: een vallende dakpan (6:174) staat op de lijst, een bijtende hond (6:179) niet (`art6_197_lijst`, `art6_197_trap`).
 - **6:194 lid 1 onder b spreekt van "de wijze op het tijdstip van vervaardigen"**; bedoeld is waarschijnlijk "de wijze of het tijdstip".
 - **6:202 zegt niet wat er gebeurt als de termijn voor goedkeuring voorbijgaat**, anders dan 3:55 lid 2 en 3:69 lid 4.
+
+### Consumentenovereenkomsten
+
+- **Verzwijgt een bank de bedenktijd, dan houdt die nooit op; bij een webwinkel is het na een jaar en veertien dagen voorbij** (6:230x lid 7 en 6:230o lid 2, `art6_230x_eeuwig`).
+- **6:230w lid 2 neemt 6:230i lid 2 niet over**, zodat de Europese termijnregels bij financiële diensten niet via dit artikel gelden: een bedenktijd die op zondag afloopt, schuift dan niet op (`art6_230w_bewijs`).
+- **6:230y lid 2 spreekt van "de in lid 2 bedoelde vergoeding"; die staat in lid 1** (`art6_230y_lid2_verkeerdLid`). Lid 3 trekt "het in lid 2 bedoelde bedrag" af en bedoelt hetzelfde.
+- **6:230fa onder e omschrijft "handelsdiensten", maar de afdeling gebruikt overal "e-handelsdiensten".**
+- **6:230u verbiedt een aanbod boven de draagkracht alleen buiten de verkoopruimte, en noemt geen gevolg** (`art6_230u_stofzuiger`).
+- **Ontbreekt de samenvatting voor de bestelknop, dan noemt de wet geen gevolg; ontbreekt de duidelijke knop, dan is het contract vernietigbaar** (6:230v lid 2 en 3, `art6_230v_knop`).
+- Redactie: 6:230m lid 1 onder s schrijft "comptabiliteit" voor compatibiliteit.
+
+### Algemene voorwaarden en gevolgen van overeenkomsten
+
+- **Een algemene maatregel van bestuur kan onderdeel o van 6:237 niet wijzigen** (6:239 lid 1 noemt a tot en met n, `art6_239_grijs`); o is het laatste onderdeel.
+- **Wie een beding van de zwarte lijst verboden kreeg, komt daar nooit van af, ook niet bij nieuwe omstandigheden** (6:242 lid 4, `art6_242_zwart`).
+- **Een kwalitatieve verplichting kan alleen een dulden of niet-doen zijn, een recht van 6:251 van alles** (`art6_252_bouwverbod`, `art6_251_ketel`). Wie de heg moet laten snoeien door de volgende eigenaar, heeft een kettingbeding nodig.
+- **Wie een goed kreeg van iemand die niet gebonden was, is ook vrij, al stond het beding toen in het register** (6:252 lid 3 onder c, `art6_252_lid3_eerder`).

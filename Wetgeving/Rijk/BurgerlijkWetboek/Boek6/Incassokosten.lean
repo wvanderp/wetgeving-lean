@@ -9,7 +9,7 @@ Bron: BWBR0005289, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005289/2026-12-09>
 
 De hoogte van de vergoeding staat in het Besluit vergoeding voor buitengerechtelijke incassokosten (lid 5) en is hier invoer. Bedragen in centen.
-Lid 1, 2 onder a en b, en 3 staan in `Schadevergoeding.lean`. Lid 8, over termijnbetalingen, staat bij het besluit.
+Lid 1, 2 onder a en b, en 3 staan in `Schadevergoeding.lean`. Van lid 8, over termijnbetalingen, staat hier welke eerdere aanmaningen tellen; de bedragen staan in het besluit.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -79,5 +79,23 @@ def art6_96_lid7_grondslagen (aanmaningVanConsument : Bool) (hoofdsommen : List 
 /-- **Vier rekeningen, één keer kosten.** Zonder lid 7 zou de schuldeiser voor elk apart het minimum kunnen rekenen. -/
 theorem art6_96_lid7_eenKeer (l : List Nat) (tarief : Nat → Nat) : ((art6_96_lid7_grondslagen true l).map tarief) = [tarief l.sum] ∧
     ((art6_96_lid7_grondslagen false [5000, 5000, 5000, 5000]).map fun _ => 4000).sum = 16000 := ⟨rfl, rfl⟩
+
+/-! ## Termijnbetalingen (art. 6:96 lid 8) -/
+
+/-- Een eerdere aanmaning voor een termijnbetaling uit dezelfde rechtsverhouding. -/
+@[artikel "6:96" 8]
+structure Termijnaanmaning where
+  op : Dag
+  /-- De termijn is geheel of gedeeltelijk onbetaald gebleven. -/
+  onbetaald : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 6:96 lid 8: het aantal eerdere aanmaningen dat meetelt voor de vergoeding bij een nieuwe aanmaning op dag `op`: voor termijnen die onbetaald bleven, in de zes maanden voor die dag. Afwijken ten nadele van een consument kan niet. -/
+@[artikel "6:96" 8]
+def art6_96_lid8_eerdere (eerdere : List Termijnaanmaning) (op : Dag) : Nat := eerdere.countP fun a => a.onbetaald && decide (a.op < op) && decide (op ≤ Kalender.maandenLater a.op 6)
+
+/-- **Een aanmaning van zeven maanden geleden telt niet meer mee, en een termijn die alsnog is betaald ook niet.** -/
+theorem art6_96_lid8_zesMaanden : let op := Datum.nr ⟨2026, 9, 1⟩
+    art6_96_lid8_eerdere [⟨Datum.nr ⟨2026, 3, 1⟩, true⟩, ⟨Datum.nr ⟨2026, 2, 28⟩, true⟩, ⟨Datum.nr ⟨2026, 7, 1⟩, false⟩, ⟨op, true⟩] op = 1 := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

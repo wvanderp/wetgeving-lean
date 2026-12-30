@@ -331,6 +331,12 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 | 3 Verhaalsrechten | 6:197 | `Verhaalsrechten.lean` |
 | 4 Zaakwaarneming | 6:198–6:202 | `Zaakwaarneming.lean` |
 | 4 Onverschuldigde betaling en verrijking | 6:203–6:212 | `OnverschuldigdeBetaling.lean`, `Verrijking.lean` |
+| 5 Informatie van dienstverrichters, toegankelijke webwinkels | 6:230a–6:230fd | `Dienstverrichters.lean` |
+| 5 Handelaar en consument | 6:230g–6:230n, 6:230u, 6:230v | `Consumenteninformatie.lean`, `Overeenkomst.lean` (6:230g) |
+| 5 Bedenktijd | 6:230o–6:230t, 6:230v lid 8 | `Bedenktijd.lean` |
+| 5 Financiële diensten op afstand | 6:230w–6:230z | `FinancieleDienstOpAfstand.lean` |
+| 5 Algemene voorwaarden | 6:231–6:247 | `AlgemeneVoorwaarden.lean` (6:231 onder a, 6:238 lid 2), `ToetsingVoorwaarden.lean` |
+| 5 Rechtsgevolgen van overeenkomsten | 6:248–6:260 | `GevolgenOvereenkomst.lean` |
 
 ### Om te hergebruiken in Boek 6, 7 en 8
 
@@ -340,6 +346,7 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - `Nevenrecht.gaatMee`, `Verweermiddel.tegenwerpbaar` en `Subrogatiegrond.overgegaan` bij een andere schuldeiser; `Schuldoverneming.werktVanaf` en `Contractsoverneming.overgegaanOp` bij een andere schuldenaar.
 - `OnrechtmatigeDaad.vergoedingsplicht`, `Dader.toerekenbaar`, `Werkverband.aansprakelijk` en `Risicobron.vestigt` met `Risicobron.wie` voor wie waarvoor betaalt; `gebruikerOp` zoekt wie op een dag gebruiker of exploitant was. `Productgeval.aansprakelijk` voor producten.
 - `Oneerlijkheidsgrond.oneerlijk` met `Handelspraktijk.overeenkomst` voor misleiding en agressie; `Kartelvordering.laatsteDag`; `Aansprakelijkheidsregel.alleenVoorSlachtoffer` voor wat bij verhaal en subrogatie (Boek 7) niet telt; `Belangenbehartiging.zaakwaarneming`.
+- `Consumentencontract.regelGeldt` (welke consumentenregels gelden), `Informatieverstrekking.voldoet`, `Bedenktijd.laatsteDag` en `Consumentencontract.ontbonden` voor Boek 7; `Voorwaardengeval.vernietigbaar` met `ZwartBeding` en `GrijsBeding`; `Contractregel.geldt`, `KwalitatieveVerplichting.bindt`, `Derdenbeding.vanaf` en `Omstandighedenverzoek.toewijsbaar`.
 
 ### Zonder regel in Boek 6
 
@@ -372,6 +379,12 @@ Toestand 9 december 2026 van BWBR0005289. De bestanden staan in `Boek6/`. Wat hi
 - **6:193t lid 2**: de verlenging telt vanaf het einde van de gewone termijn en geldt alleen als de procedure begon voordat die voorbij was.
 - **6:200**: is een deel van het belang niet goed behartigd, dan is dat een aparte waarneming.
 - **6:202**: stelt de zaakwaarnemer een termijn en zwijgt de belanghebbende, dan verliest deze zijn recht niet. De wet zegt niet wat er dan gebeurt.
+- **6:230i lid 2**: Verordening (EEG, Euratom) nr. 1182/71, die een termijn verlengt als hij in een weekend of op een feestdag afloopt, is niet uitgewerkt. `verschuif` in `Bedenktijd.lean` is de plek waar zij komt; zonder haar telt de dag zelf.
+- **6:230m lid 1 onder l en w**: de herinnering aan de conformiteit is alleen nodig bij een zaak, onderscheidenlijk digitale inhoud.
+- **6:230x lid 1 en 2**: de dag van het sluiten telt niet mee, zoals bij 6:230o. Andere lezing: "vanaf de dag waarop" telt die dag wel mee.
+- **6:235 lid 1 onder b**: het hoogste van het feitelijke aantal en dat in het handelsregister telt.
+- **6:236 en 6:237**: tegenover een ander dan een consument tellen de lijsten niet mee; wat zij daar voor de open norm betekenen, is een oordeel.
+- **6:252 lid 2**: zonder gekozen woonplaats werkt het beding toch. "Vereist" noemt de wet alleen de akte en de inschrijving.
 
 ## Boeken 2, 6, 7 en 10: overige regels en definities
 
@@ -420,8 +433,7 @@ Of een termijn redelijk is, een tekortkoming ernstig genoeg of klagen op tijd, i
 [`Samenhang/HoofdelijkeBestuurders.lean`](Samenhang/HoofdelijkeBestuurders.lean) verbindt art. 2:11 met het recht op
 nakoming voor het geheel uit art. 6:7.
 
-Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Van 6:193a en 6:230g zijn alleen de begrippen consument, handelaar, handelspraktijk, overeenkomst op afstand en
-overeenkomst buiten de verkoopruimte een regel.
+Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand. Van 6:193a, 6:184a en 6:230g is een begrip dat alleen naar een andere regeling verwijst, geen eigen regel.
 
 ### Gekozen lezingen in deze boeken
 
