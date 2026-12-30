@@ -498,6 +498,45 @@ en/of een voor een veranderd, met een script en zonder steekproef. Constructoren
 
 De drie die overblijven, veranderen de betekenis niet: een ander gelijk gewicht in `art6_166_lid2_onderling`, een ander lid van 6:230o in `Consumentencontract.ontbonden`, en de bovengrens in `art6_250_afwijkenMag`, waar 6:260 toch al dwingend is.
 
+## Boek 7, titel 1, 1AA, 1A en 2: koop, digitale inhoud, deeltijdgebruik en financiële zekerheid
+
+Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
+
+| Titel en afdeling | Artikelen | Bestand |
+|---|---|---|
+| 1.1 Koop: algemeen | 7:1, 7:5 lid 1–3 | `Overeenkomsten.lean` |
+| 1.1 Woning en registergoed | 7:2, 7:3, 7:8 (ook 7:26 lid 3–6) | `KoopWoning.lean` |
+| 1.1 Prijs, consumentenkoop, dwingend recht, ongevraagd toezenden | 7:4–7:7 | `Consumentenkoop.lean` |
+| 1.1 Garantie | 7:6a | `Garantie.lean` |
+| 1.2 Aflevering, risico, kosten, lasten | 7:9–7:16 (ook 7:45 en 7:46, koop op proef) | `KoopAflevering.lean` |
+| 1.2 Overeenstemming met de overeenkomst | 7:17–7:19 | `Conformiteit.lean` |
+| 1.3 Als de verkoper tekortschiet | 7:19a–7:25 | `KoopGebreken.lean` |
+| 1.4–1.7 De koper | 7:26–7:38 | `KoopKoper.lean` |
+| 1.8, 1.10, 1.12 Reclame, vermogensrechten, ruil | 7:39–7:44, 7:47–7:50 | `KoopReclame.lean` |
+| 1A Gebruik in deeltijd | 7:50a–7:50i | `Deeltijdgebruik.lean` |
+| 12 Aanneming, alleen wat de koop nodig heeft | 7:750, 7:767, 7:768 | `AannemingVanWerk.lean` |
+
+Bedragen zijn in centen. Open normen (verwachte eigenschappen, redelijke termijn, bekwame tijd, ernstige overlast) zijn invoer. Rechtspraak over koop is niet geraadpleegd.
+Verordening (EEG, Euratom) nr. 1182/71 over termijnen, waar 7:9 lid 4 en 7:50i lid 1 naar verwijzen, is nog niet uitgewerkt: `verschuif` geeft de dag die zij aanwijst. De modellen in de bijlagen bij Richtlijn 2008/122/EG zijn niet uitgewerkt.
+
+### Om te hergebruiken bij koop
+
+- `Conformiteitsgebrek.telt`, `Koopgebrek.magHerstel` en `Koopgebrek.tweedeTrap` voor gebreken; `LateLevering.tekortkoming` maakt van te late levering een `Tekortkoming` van Boek 6; `Koopklacht.nogMogelijk` voor klagen en verjaring.
+- `halfdwingend` voor elke bepaling waarvan niet ten nadele van één partij kan worden afgeweken; `teVeelBetaald` voor wat "geldt als onverschuldigd betaald"; `koopTussenpersoonAanspreekbaar`.
+
+### Gekozen lezingen in titel 1 en 1A
+
+- **7:2 lid 2**: de koper kan ook al vóór de terhandstelling van de akte ontbinden. Andere lezing: pas in de drie dagen daarna. De drie dagen volgen de Algemene termijnenwet.
+- **7:8 en 7:26 lid 4**: bij nieuwbouw gaat 7:8 (betalen naar voortgang) als bijzondere regel voor.
+- **7:15**: een last die de koper uitdrukkelijk aanvaardde, mag er zijn, ook als zij niet was ingeschreven; lid 2 zet alleen een algemeen beding opzij.
+- **7:17 lid 5 en 7:18 lid 6**: voor een gebrek volgens 7:18 is uitdrukkelijke aanvaarding nodig; dat de consument het kende, is niet genoeg.
+- **7:18 lid 3**: één van de drie verweren is genoeg.
+- **7:19a lid 1**: de aanmaning hoeft niet schriftelijk te zijn. Andere lezing: 6:82 geldt ook hier.
+- **7:23 lid 3**: de dagen waarop de koper door opzet van de verkoper niets kon doen, komen bij de twee jaar.
+- **7:44**: de dag van de opslag telt zelf niet mee, en de Algemene termijnenwet geldt voor beide termijnen.
+- **7:50d lid 2 en 3**: ontbreken informatie en formulier allebei, dan telt de langste verlenging.
+- **7:50h onder b 2°**: de enkele termijn is die van 7:50d lid 1, zonder de verlengingen van lid 2 en 3.
+
 ## Boek 7, titel 4: huur
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.

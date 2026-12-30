@@ -172,7 +172,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Verrijking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.VoorwaardenEnKeuze
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Zaakwaarneming
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.AannemingVanWerk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Conformiteit
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkoop
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurAfwijken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurBedrijfsruimte
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEindeWoonruimte
@@ -182,6 +187,11 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurHuurder
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOpzeggingsgronden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurOvergang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Huurprijs
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopAflevering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopGebreken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopKoper
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopReclame
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.KoopWoning
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten

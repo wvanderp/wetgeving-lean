@@ -60,6 +60,10 @@ structure Contract where
 @[artikel "7:1"]
 def art7_1_koop (c : Contract) : Bool := c.prestatie == .zaakGeven && c.tegenprestatie == .geld
 
+/-- Een bepaling waarvan "niet ten nadele van" één partij kan worden afgeweken, beschermt die partij: het beding is vernietigbaar (art. 3:40 lid 2). `toegestaan`: de wet laat deze afwijking toe. -/
+@[artikel "3:40" 2]
+def halfdwingend (tenNadele toegestaan : Bool) : Geldigheid := if tenNadele && !toegestaan then ({ beschermtEenPartij := true } : Wetsstrijd).gevolg .meerzijdig else .geldig
+
 /-- Art. 7:129 lid 1: geldlening: een som geld verstrekken en "een overeenkomstige som geld terug … betalen". Rente mag, maar hoeft niet. -/
 @[artikel "7:129" 1]
 def art7_129_geldlening (c : Contract) : Bool := c.prestatie == .geldVerstrekken true

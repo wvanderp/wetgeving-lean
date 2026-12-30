@@ -305,6 +305,23 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ## Boek 7
 
+### Koop en ruil
+
+- **7:22 lid 6 zoekt de grond voor ontbinding in 7:21, waar zij niet staat.** Bedoeld is 7:22 lid 1 en 5 (`art7_22_lid6_geenGrond21`). Art. 16 lid 2 van Richtlijn (EU) 2019/771 wijst naar art. 13, dat hier over 7:21 en 7:22 is verdeeld.
+- **7:22 lid 5 onder a noemt een weigering "overeenkomstig artikel 21 lid 3", maar dat lid geeft geen recht om te weigeren.** Bedoeld is lid 4 en 5 (`art7_22_lid5_weigeren`); de richtlijn wijst naar lid 3 van haar eigen art. 13, en dat nummer is overgenomen.
+- **Een consument die een gebrek zag, is naar 7:17 lid 5 te laat en naar 7:18 lid 6 niet**: het tweede eist dat hij de afwijking uitdrukkelijk en apart aanvaardt (`art7_18_lid6_botst`).
+- **7:18 lid 3 zegt niet of de verweren a, b en c samen nodig zijn.** Ook 7:50ae lid 3 niet.
+- **Een afgesproken leverdag geeft bij consumentenkoop geen verzuim, bij elke andere koop wel** (7:19a en 6:83 onder a, `art7_19a_trouwjurk`): juist de consument moet nog aanmanen.
+- **7:19a lid 1 noemt niet dat de aanmaning schriftelijk moet zijn; 7:21 lid 6 en 6:82 doen dat wel.**
+- **De koper van een huis op een veiling heeft geen bedenktijd, maar mag de koop wel laten inschrijven en hoeft niet vooruit te betalen**: 7:3 lid 1 en 7:26 lid 4 missen de uitzonderingen van 7:2 lid 5 (`art7_26_lid6_verschil`, `art7_3_lid1_inschrijfverbod`).
+- **7:6a lid 5 zegt alleen van de verkoper dat een gebrekkig garantiebewijs de garantie niet aantast.** Van de producent zwijgt het, terwijl art. 17 lid 3 van de richtlijn over elke garant gaat.
+- **De verjaring van twee jaar neemt een winkel ook zijn eigendomsvoorbehoud af** (7:28 met 3:92 lid 3, `art7_28_vergeten`).
+
+### Gebruik in deeltijd
+
+- **De enkele termijn bij timeshare met een ruilsysteem kan de consument een jaar kosten**: naar de letter vallen de verlengingen van 7:50d lid 2 en 3 dan weg (`art7_50h_enkeleTermijn`).
+- **Een ruilsysteem mag "een investering" heten, een timeshare niet**: 7:50h slaat 7:50b lid 6 over (`art7_50b_investering`).
+
 ### Huur: verhuurder, huurder en einde
 
 - **7:211 lid 3 verwijst naar art. 2.9.5 Rv, dat niet bestaat.** Bedoeld is art. 212 Rv: de waarborg mag bij uitwinning de zaak overnemen (`art7_211_dagvaarding`).
