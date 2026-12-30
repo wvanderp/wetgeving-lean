@@ -192,7 +192,18 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Buitengewone herstellingen hoeft niemand te doen** (5:96, `art5_96_fundering`), net als bij vruchtgebruik.
 - **5:104 lid 2 noemt 5:89, 5:90 en 5:96 niet**: voor opstal regelt de wet vruchten, bestemming en lasten niet, ook niet als het recht zelfstandig is. 5:99 en 5:100 gelden via 5:105 lid 3 bij elk opstalrecht.
 - **Een bruiklener kan geen opstalrecht krijgen dat van de bruikleen afhangt** (5:101 lid 2, `art5_101_huurderschuur`).
-- Redactie: 5:81 lid 2 mist een lidwoord ("Rust op een der erven beperkt recht").
+- **De afkorting "VvE" voldoet naar de letter niet**: 5:112 lid 2 schrijft "V. v. E." voor (`art5_112_afkorting`).
+- **Wie een appartement koopt in een pand met een oude hypotheek, staat in voor de hele schuld** (5:114 lid 1, `art5_114_ontwikkelaar`).
+- **Een wanbetaler kan de andere bewoners hun erfpacht niet kosten** (5:116, `art5_116_wanbetaler`).
+- **Bij opheffing van de splitsing is het hoofdverblijf van een huurder niet beschermd, na vruchtgebruik en erfpacht wel** (5:120 lid 4, 3:217 lid 5 en 5:94 lid 4, `art5_120_bewoner`).
+- **Een reglementsbepaling geldt meteen voor een nieuwe huurder, een gebruiksregel van de vergadering pas na zijn instemming** (5:120 en 5:128, `art5_128_fietsen`).
+- **5:124 lid 2 zondert 2:19 uit, maar 2:19a niet**, zodat onduidelijk is of de Kamer van Koophandel een vereniging van eigenaars kan ontbinden (`art5_124_nietOntbinden`).
+- **Een besluit in strijd met het splitsingsreglement is nietig, in strijd met een ander reglement vernietigbaar** (5:129, `art5_129_huisregels`). Voor vernietiging is er een maand, bij een gewone vereniging een jaar (5:130, `art5_130_maand`).
+- **Een eigenaar heeft drie maanden om een aktewijziging aan te vechten, ook als hij er niets van weet; een vergeten bank een jaar vanaf bekendheid** (5:140b en 5:141, `art5_140b_thuisblijver`).
+- **Vier vijfde kan de akte wijzigen maar de splitsing niet opheffen** (5:143 lid 2, `art5_143_vierVijfde`).
+- **Na opheffing kan de bank haar hypotheek alleen uitwinnen met toestemming van de andere eigenaars** (5:146 en 3:190 lid 2, `art5_146_bank`).
+- **5:147 lid 4 sluit de heropening van 2:23c lid 1 uit maar laat de verlenging van de verjaring in lid 2 staan**, die zonder heropening geen doel heeft (`art5_147_heropening`).
+- Redactie: 5:126 lid 2 onder b schrijft "0,5% procent". 5:81 lid 2 mist een lidwoord ("Rust op een der erven beperkt recht").
 
 ## Boek 6
 

@@ -51,6 +51,10 @@ def Grensvastlegging.vanaf : Grensvastlegging → Option Dag
 theorem art5_31_veertienDagen : (Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 16⟩)).vanaf = some (Datum.nr ⟨2026, 3, 16⟩) ∧
     (Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 17⟩)).vanaf = none := by decide +kernel
 
+/-- **Een vonnis legt de grens alleen vast als alles klopt**: de vordering ingeschreven, alle ingeschrevenen opgeroepen, toegewezen en onherroepelijk. -/
+theorem art5_32_vereisten (v i : Dag) : (Grensvastlegging.vonnis (some v) true true true i).vanaf = some i ∧ (Grensvastlegging.vonnis none true true true i).vanaf = none ∧ (Grensvastlegging.vonnis (some v) false true true i).vanaf = none ∧
+    (Grensvastlegging.vonnis (some v) true false true i).vanaf = none ∧ (Grensvastlegging.vonnis (some v) true true false i).vanaf = none := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-- Art. 5:30 lid 2: de vastlegging geldt ook als niet de werkelijke eigenaar partij was maar wie als eigenaar stond ingeschreven, tenzij de werkelijke eigenaar zich vóór de inschrijving verzette. -/
 @[artikel "5:30" 2]
 def art5_30_geldtVoorEigenaar (wasPartij ingeschrevenSchijneigenaarWasPartij verzetVoorInschrijving : Bool) : Bool := wasPartij || (ingeschrevenSchijneigenaarWasPartij && !verzetVoorInschrijving)

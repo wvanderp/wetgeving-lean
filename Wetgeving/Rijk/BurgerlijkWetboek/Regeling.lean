@@ -96,6 +96,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Versterf
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.VormUitersteWil
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Wilsrechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Appartementsrechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.BouwenEnToegang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Burenrecht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Eigendom
@@ -107,7 +108,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.OnroerendeZaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Opstal
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.RoerendeZaken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.VerenigingVanEigenaars
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Vinderschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.WijzigingEnOpheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AanbodEnAanvaarding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AansprakelijkheidVoorPersonen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AansprakelijkheidVoorZaken

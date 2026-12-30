@@ -121,6 +121,12 @@ def Vondst.burgemeesterVanaf (v : Vondst) : Option Dag := v.inBewaring.bind fun 
 def Vondst.burgemeesterMag (v : Vondst) (op : Dag) (nogTerugTeGeven : Bool) : Bool :=
   v.burgemeesterVanaf.any fun e => decide (e ≤ op) && !v.eigenaarGemeldOp.any fun m => decide (m < e) || (decide (m ≤ op) && nogTerugTeGeven)
 
+/-- **Meldt de eigenaar zich voor het einde van de termijn, dan is de burgemeester zijn bevoegdheid kwijt; meldt hij zich later, dan alleen als de zaak er nog is.** Iets niet-kostbaars, ingeleverd op 12 januari 2026: de termijn eindigt op 12 april. -/
+theorem art5_6_eigenaarGemeld : let v : Vondst := { nietKostbaar := true, inBewaring := some { op := Datum.nr ⟨2026, 1, 12⟩ } }; let op := Datum.nr ⟨2026, 5, 1⟩
+    v.burgemeesterMag (Datum.nr ⟨2026, 4, 11⟩) false = false ∧ v.burgemeesterMag (Datum.nr ⟨2026, 4, 12⟩) false = true ∧ Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 4, 11⟩) } op false = false ∧
+    Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 4, 12⟩) } op false = true ∧ Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 4, 12⟩) } op true = false ∧
+    Vondst.burgemeesterMag { v with eigenaarGemeldOp := some (op + 1) } op true = true := by decide +kernel
+
 /-- **Na precies een jaar is de fiets van de vinder.** Aangifte op 10 januari 2025: meldt de eigenaar zich op 9 januari 2026, dan houdt hij zijn fiets; op 10 januari is hij te laat. -/
 theorem art5_6_fiets : let v : Vondst := { aangifte := some ⟨Datum.nr ⟨2025, 1, 10⟩, .aangewezenAmbtenaar, true⟩ }
     v.verkrijgtOp = some (Datum.nr ⟨2026, 1, 10⟩) ∧ Vondst.verkrijgtOp { v with eigenaarGemeldOp := some (Datum.nr ⟨2026, 1, 9⟩) } = none ∧

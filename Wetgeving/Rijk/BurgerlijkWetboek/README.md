@@ -165,7 +165,6 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 2 | 2:309, 2:334a | 3:80 |
 | 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 (staan in Lean, nog niet gekoppeld) | 1:133 |
 | 4 | titel 5 afdeling 7 (staat in Lean, nog niet gekoppeld) | 3:168, 3:221 |
-| 5 | 5:123 | 3:219 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:228–6:230 | 3:199 |
@@ -266,8 +265,23 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 | 6 Erfdienstbaarheden | 5:70–5:84 | `Erfdienstbaarheden.lean` (ook 5:92) |
 | 7 Erfpacht | 5:85–5:100 | `Erfpacht.lean` |
 | 8 Opstal | 5:101–5:105 | `Opstal.lean` |
+| 9 Appartementsrechten, algemeen | 5:106–5:123 | `Appartementsrechten.lean` |
+| 9 Vereniging van eigenaars, verzekering | 5:124–5:138 | `VerenigingVanEigenaars.lean` |
+| 9 Wijziging en opheffing | 5:139–5:147 | `WijzigingEnOpheffing.lean` |
+
+Elk geldend artikel van Boek 5 heeft een regel. Art. 5:137 komt in de geldende tekst niet voor.
 
 `Samenhang/Erftoegang.lean` vergelijkt het betreden van een erf (5:22) met verboden toegang (art. 461 [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md)).
+
+Om te hergebruiken: `art5_2_kanOpeisen` met een `Houdtitel` (ook retentierecht), `Eigenaarsgebruik.vrij`, `Toestemming.voldoende` (toestemming of een machtiging van de kantonrechter), `Splitsingsakte.voldoet` en `Appartementsverdeling.bijdragen`.
+
+### Nog niet gekoppeld in Boek 5
+
+- **5:12**: het Besluit gevonden voorwerpen (BWBR0005172) staat niet in Lean. Welke zaken niet kostbaar zijn en wie is vrijgesteld van aangifte, is daarom invoer van `Vondst`.
+- **5:21 lid 3, 5:33, 5:40, 5:109, 5:121, 5:126, 5:127a en 5:147**: `vereist` naar de Wet luchtvaart, Omgevingswet, Kadasterwet, Wet op het financieel toezicht en het Wetboek van Burgerlijke Rechtsvordering; die artikelen staan nog niet in Lean.
+- **5:94 lid 4**: 7:269 en 7:271–7:277 (huur van woonruimte).
+
+Nagekeken op 30 december 2026 met een breekproef: in 65 getrokken regels één getal, teken of voorwaarde veranderd. Tien veranderingen bleven eerst onopgemerkt; twee daarvan maakten geen verschil, voor de andere acht zijn stellingen toegevoegd.
 
 ### Gekozen lezingen in Boek 5
 
@@ -283,6 +297,13 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 - **5:89 lid 2**: de akte kan geen andere bestemming toestaan zonder toestemming; lid 1 en 3 noemen de akte, lid 2 niet. Toestemming in de akte zelf is toestemming van de eigenaar.
 - **5:94**: gelezen als 3:217, waarmee de tekst vrijwel gelijk is.
 - **5:101 lid 2**: een "ander zakelijk recht" is elk beperkt recht behalve opstal zelf, en het appartementsrecht.
+- **5:119 lid 2**: alleen een hogere premie komt voor rekening van wie verbouwde.
+- **5:122 lid 5**: zonder verklaring van het bestuur is de koper niet beperkt aansprakelijk. Andere lezing: hij is dan nergens voor aansprakelijk.
+- **5:133 lid 2**: bij een tegenstrijdig belang geldt een andere voorziening uit lid 1 niet.
+- **5:136 lid 4 onder b**: na het besluit om niet te herstellen moeten drie volle maanden voorbij zijn.
+- **5:139 lid 2**: een voltallige en eenstemmige vergadering mag via 2:42 lid 3 ook de vijftien dagen overslaan.
+- **5:141**: een wijziging zonder vereiste medewerking of toestemming is vernietigbaar; zonder akte of inschrijving is er geen wijziging.
+- **5:143 lid 2**: noemt 5:139 lid 2 niet, zodat een meerderheid de splitsing niet kan opheffen.
 - Een termijn waarna iets mag (5:6, 5:8) loopt tot dezelfde datum later. Een termijn waarbinnen iets moet (5:10, 5:11, 5:31) volgt de Algemene termijnenwet.
 
 ## Boek 6: verbintenissenrecht
