@@ -216,7 +216,9 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 | 4 Naburige erven | 5:37–5:47, 5:49, 5:52, 5:53, 5:59 | `Burenrecht.lean` |
 | 4 Vensters, overbouw en noodweg | 5:50, 5:51, 5:54–5:58 | `BouwenEnToegang.lean` |
 | 5 Mandeligheid | 5:60–5:69 | `Mandeligheid.lean` |
-| 6 Erfdienstbaarheden | 5:70–5:84 | `Erfdienstbaarheden.lean` |
+| 6 Erfdienstbaarheden | 5:70–5:84 | `Erfdienstbaarheden.lean` (ook 5:92) |
+| 7 Erfpacht | 5:85–5:100 | `Erfpacht.lean` |
+| 8 Opstal | 5:101–5:105 | `Opstal.lean` |
 
 `Samenhang/Erftoegang.lean` vergelijkt het betreden van een erf (5:22) met verboden toegang (art. 461 [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md)).
 
@@ -230,6 +232,10 @@ Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
 - **5:36 en 5:59**: "niet bevaarbaar" is bij elke watergang één kenmerk, zonder onderscheid tussen stromend water, sloot en gracht.
 - **5:71 lid 1**: een plicht tot aanbrengen bestaat alleen naast een last om te dulden of niet te doen ("bovendien"); een onderhoudsplicht (lid 2) kan de enige last zijn.
 - **5:75 lid 6**: bij mandeligheid mogen beiden het aangebrachte gebruiken en haalt niemand het alleen weg.
+- **5:87 lid 2**: "in verzuim … over twee achtereenvolgende jaren" vraagt voor elk van de twee jaren verzuim in de zin van 6:81.
+- **5:89 lid 2**: de akte kan geen andere bestemming toestaan zonder toestemming; lid 1 en 3 noemen de akte, lid 2 niet. Toestemming in de akte zelf is toestemming van de eigenaar.
+- **5:94**: gelezen als 3:217, waarmee de tekst vrijwel gelijk is.
+- **5:101 lid 2**: een "ander zakelijk recht" is elk beperkt recht behalve opstal zelf, en het appartementsrecht.
 - Een termijn waarna iets mag (5:6, 5:8) loopt tot dezelfde datum later. Een termijn waarbinnen iets moet (5:10, 5:11, 5:31) volgt de Algemene termijnenwet.
 
 ## Boek 6: verbintenissenrecht

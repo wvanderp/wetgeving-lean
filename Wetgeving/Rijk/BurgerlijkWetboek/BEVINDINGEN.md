@@ -155,6 +155,12 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **De verkrijger is bij erfpacht vijf jaar, bij een erfdienstbaarheid twee jaar aansprakelijk voor oude schulden** (5:77 en 5:92, `art5_92_oudeCanon`).
 - **Een ongebruikte erfdienstbaarheid verdwijnt niet vanzelf en de rechter kan haar onder 5:79 alleen opheffen, niet wijzigen** (`art5_79_ongebruikt`).
 - **Wat een erfpachter voor de grond bedingt blijft na zijn recht bestaan, wat hij ten laste ervan verleent niet** (5:84 lid 2 en 3, `art5_84_erfpachter`).
+- **Zegt de eigenaar op, dan moet de bank dat binnen acht dagen horen; zegt de erfpachter op, dan hoeft niemand haar iets te vertellen**, terwijl haar hypotheek in beide gevallen vervalt (5:87 en 3:81, `art5_87_bankOngeweten`).
+- **Een erfpachter wacht vijfentwintig jaar op wijziging wegens onvoorziene omstandigheden, de eigenaar van een dienend erf niets** (5:97 en 5:78, `art5_97_wachten`).
+- **Een erfpacht kan bij akte onoverdraagbaar worden zonder toestemming, eigendom niet** (5:91 en 3:83, `art5_91_beding`).
+- **Buitengewone herstellingen hoeft niemand te doen** (5:96, `art5_96_fundering`), net als bij vruchtgebruik.
+- **5:104 lid 2 noemt 5:89, 5:90 en 5:96 niet**: voor opstal regelt de wet vruchten, bestemming en lasten niet, ook niet als het recht zelfstandig is. 5:99 en 5:100 gelden via 5:105 lid 3 bij elk opstalrecht.
+- **Een bruiklener kan geen opstalrecht krijgen dat van de bruikleen afhangt** (5:101 lid 2, `art5_101_huurderschuur`).
 - Redactie: 5:81 lid 2 mist een lidwoord ("Rust op een der erven beperkt recht").
 
 ## Boek 6
