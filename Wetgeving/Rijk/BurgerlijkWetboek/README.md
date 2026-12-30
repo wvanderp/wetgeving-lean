@@ -231,6 +231,8 @@ Gekozen lezingen:
 | [`NvInbreng.lean`](Boek2/NvInbreng.lean) | 2:93–2:94c | handelen voor de oprichting, bankverklaring, inbreng in natura, kopen van een oprichter |
 | [`EigenAandelen.lean`](Boek2/EigenAandelen.lean) | 2:95–2:98d | uitgifte, voorkeursrecht, inkoop, steun aan kopers, dochters |
 | [`NvVermogen.lean`](Boek2/NvVermogen.lean) | 2:99–2:105 | kapitaalvermindering, verzet, jaarrekening, winst |
+| [`NvVergadering.lean`](Boek2/NvVergadering.lean) | 2:107–2:116 | goedkeuring van grote besluiten, ondernemingsraad, bijeenroepen, agenda, bedenktijd |
+| [`NvStemmen.lean`](Boek2/NvStemmen.lean) | 2:117–2:128 | deelnemen, registratiedag, aantal stemmen, certificaten, besluiten, statuten wijzigen |
 
 Bedragen zijn hele eurocenten. De omrekenkoers van de gulden is invoer; de stellingen gebruiken 2,20371.
 
@@ -254,6 +256,12 @@ Gekozen lezingen:
 - **2:100 lid 6**: de uitzondering vraagt een nieuw kapitaal van ten minste het eigen vermogen.
 - **2:105 lid 4**: "ten vroegste de eerste dag van de derde maand voor de maand": bij bekendmaking in september is dat 1 juni.
 - **2:105 lid 7**: een statutaire termijn van vijf jaar of korter verandert niets aan de verjaring van 3:308.
+- **2:114b lid 5**: de bedenktijd wordt geteld vanaf de dag na de laatste dag voor een agendaverzoek, ook als dat verzoek eerder kwam.
+- **2:114a en 2:115**: terugtellen gaat in gewone dagen; de Algemene termijnenwet is niet toegepast.
+- **2:116**: op een verkeerde plaats is alleen nodig dat het hele kapitaal er is; algemene stemmen vraagt het artikel niet.
+- **2:118 lid 4**: een plafond is toelaatbaar als een groter bezit per gewone stem nooit meer krijgt dan een kleiner.
+- **2:120 lid 1**: zonder uitgebrachte stemmen is er geen staking, maar geen besluit.
+- **2:120 lid 5**: onthoudingen zijn geen uitgebrachte stemmen.
 
 De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a).
 

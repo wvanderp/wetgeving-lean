@@ -39,7 +39,7 @@ verbod komt in het handelsregister. Uitkomst: (aanbieden en registreren, uitschr
 def art2_20a_lid3_register (uitspraakOnherroepelijk staatIngeschreven : Bool) : Bool × Bool := (uitspraakOnherroepelijk, uitspraakOnherroepelijk && staatIngeschreven)
 
 vereist Faillissementswet art "106c" voor BestuurderVanVerbodene.uitgesloten omdat "art. 2:20a lid 4: de behandeling van een bestuursverbod, van overeenkomstige toepassing"
-vereist Handelsregisterwet2007 voor art2_20a_lid3_register omdat "art. 2:20a lid 3: uitschrijving en registratie van het bestuursverbod"
+vereist Handelsregisterwet2007 art "29" voor art2_20a_lid3_register omdat "art. 2:20a lid 3: uitschrijving en registratie van het bestuursverbod"
 
 /-- **Wie achter de schermen de leiding had, ontkomt niet**, en een kortere duur dan drie jaar bestaat niet. Zolang nog beroep openstaat, geldt het verbod niet, en zonder ernstig
 verwijt nooit. -/

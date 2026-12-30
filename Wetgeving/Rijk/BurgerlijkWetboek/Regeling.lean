@@ -46,10 +46,13 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Bestuursverbod
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ConsolidatieEnMicro
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Cooperatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.CooperatieToezicht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.EigenAandelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvInbreng
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvOprichting
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVermogen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingEnVereffening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingKamer
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Openbaarmaking

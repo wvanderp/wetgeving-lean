@@ -99,6 +99,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Aandelen op naam die de nv zelf verboden koopt, blijven van de verkoper; koopt een stroman ze, dan zijn ze van de bestuurders** (2:98a lid 1 en 2:98b, `art2_98a_drieJaar`).
 - **2:94a lid 6 onder a spreekt van "de deskundigenverklaring"; elders in het artikel heet dat de accountantsverklaring.** In 2:94b lid 6 staat voor hetzelfde "de beschrijving en accountantsverklaring".
 - **Over de jaarrekening kan niemand een veto krijgen, over de winstreservering wel een ander orgaan beslissen** (2:101 lid 4–6, `art2_101_geenVeto`).
+- **Zwijgen van de minister ontheft een coöperatie van de jaarrekening, een nv niet**: 2:58 lid 5 verwijst naar afdeling 4.1.3.3 Awb, 2:101 lid 7 niet (`art2_58_lid5_ontheffingVanRechtswege`).
+- **Art. 29 lid 1 van de Handelsregisterwet noemt het bestuursverbod van 2:20a niet**, terwijl 2:20a lid 3 registratie voorschrijft.
+- **De jaarvergadering moet binnen zes maanden, terwijl de jaarrekening uitstel kan krijgen tot tien maanden** (2:108 lid 2 en 2:101 lid 1, `art2_108a_crisis`): in dat geval zijn twee vergaderingen nodig.
+- **Een houder van toonderaandelen kan nooit per e-mail worden opgeroepen**, ook niet als hij dat wil (2:113 lid 4, `art2_113_krant`).
+- **Voor een brief met een stem vooraf gelden bij de nv 28 dagen, bij de vereniging 30** (2:117b en 2:38 lid 8, `art2_117b_brief`).
+- **Wie zijn aandelen kort voor de vergadering verkocht, stemt nog mee en de koper niet** (2:119, `art2_119_verkoper`).
+- **Statuten wijzigen kan bij de nv met een gewone meerderheid, bij de vereniging met twee derde** (2:121 en 2:43, `art2_121_steen`).
 - Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten").
 
 ## Boek 3
