@@ -174,6 +174,8 @@ def Noodsituatie.bevoegd (n : Noodsituatie) (a : Noodambtenaar) : Bool := match 
   | .aanBoord => a == .gezagvoerderOfEersteOfficier || a == .plaatsvervangerAanBoord
   | .afgesneden => a != .onderofficier && a != .gezagvoerderOfEersteOfficier && a != .plaatsvervangerAanBoord
 
+vereist BesluitBevoegdeAmbtenaarNoodtestament art "1" voor Noodsituatie.bevoegd omdat "welke ambtenaar de minister bevoegd heeft verklaard (art. 4:102)"
+
 /-- **Tijdens een lockdown kan de burgemeester of een advocaat een testament opnemen, een huisarts niet**: die staat niet in de lijst. In krijgsgevangenschap is een sergeant genoeg. -/
 theorem art4_102_burgemeester : Noodsituatie.afgesneden.bevoegd .burgemeesterSecretarisOfWethouder = true ∧ Noodsituatie.afgesneden.bevoegd .advocaat = true ∧
     (Noodsituatie.oorlog true).bevoegd .onderofficier = true ∧ (Noodsituatie.oorlog false).bevoegd .onderofficier = false ∧ Noodsituatie.aanBoord.bevoegd .officierKrijgsmacht = false := by decide
@@ -188,6 +190,8 @@ theorem art4_98_ordevoorschrift (b : Bool) : (art4_98_lid4 b).2 = .geldig ∧ (a
 /-- Art. 4:100: bestaat de mogelijkheid van art. 4:98 nog? Zij eindigt pas als de Koning het einde van de oorlog heeft vastgesteld (lid 1), of het einde van de aanwijzing volgens een algemene maatregel van bestuur is bekendgemaakt (lid 2). -/
 @[artikel "4:100" 1, artikel "4:100" 2, artikel "4:104" 2]
 def art4_100_bestaatNog (eindeVastgesteldOfBekendgemaakt : Option Dag) (op : Dag) : Bool := !eindeVastgesteldOfBekendgemaakt.any (· ≤ op)
+
+vereist BesluitBeeindigingMilitairNoodtestament art "1" voor art4_100_bestaatNog omdat "hoe het einde van een aanwijzing wordt bekendgemaakt (art. 4:100 lid 2)"
 
 /-- Een getuige (art. 4:103 lid 2). -/
 @[artikel "4:103" 2]

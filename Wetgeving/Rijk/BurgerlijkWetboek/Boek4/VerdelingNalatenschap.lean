@@ -15,7 +15,7 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 4:227: gelden de gewone regels voor verdeling ook voor een nalatenschap? Zij is een bijzondere gemeenschap van titel 7. -/
 @[artikel "4:227"]
-def art4_227_titel7 : Bool := Gemeenschapssoort.nalatenschap.titel7 && Gemeenschapssoort.nalatenschap.bijzonder
+def art4_227_titel7 : Bool := Gemeenschapssoort.nalatenschap.bijzonder
 
 /-- Een schuld van een erfgenaam bij de verdeling (art. 4:228). -/
 @[artikel "4:228" 1, artikel "4:228" 2]

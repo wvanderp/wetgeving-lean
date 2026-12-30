@@ -78,8 +78,10 @@ import Wetgeving.Rijk.Bekendmakingswet.Regeling
 import Wetgeving.Rijk.BeschikkingStaatsloterij.Regeling
 import Wetgeving.Rijk.BesluitActiviteitenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitArt4Lid4Zondagswet.Regeling
+import Wetgeving.Rijk.BesluitBeeindigingMilitairNoodtestament.Regeling
 import Wetgeving.Rijk.BesluitBestuurlijkeBoeteOverlast.Regeling
 import Wetgeving.Rijk.BesluitBestuursorganenWNo.Regeling
+import Wetgeving.Rijk.BesluitBevoegdeAmbtenaarNoodtestament.Regeling
 import Wetgeving.Rijk.BesluitBoedelregister.Regeling
 import Wetgeving.Rijk.BesluitBouwwerkenLeefomgeving.Regeling
 import Wetgeving.Rijk.BesluitBuitengewoonOpsporingsambtenaar.Regeling

@@ -200,7 +200,7 @@ inductive Erfrechtverklaringsfeit where
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 4:188: is dit een verklaring van erfrecht? Een notariële akte met een of meer van de genoemde feiten. Lid 2 laat een algemene maatregel van bestuur toe; die is niet gevonden. -/
+/-- Art. 4:188: is dit een verklaring van erfrecht? Een notariële akte met een of meer van de genoemde feiten. Lid 2 laat een algemene maatregel van bestuur toe. Op 30 december 2026 noemde de wetstechnische informatie van Boek 4 in het Basiswettenbestand er geen met art. 4:188 als grondslag, en zoeken op titel (erfrecht, erfrechtverklaring, nalatenschap, erfopvolging, boedelnotaris) gaf er ook geen. -/
 @[artikel "4:188" 1, artikel "4:188" 2]
 def art4_188_isVerklaring (notarieel : Bool) (feiten : List Erfrechtverklaringsfeit) : Bool := notarieel && feiten.any (· != .ander)
 

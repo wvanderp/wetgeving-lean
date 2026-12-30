@@ -247,7 +247,7 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 
 ### Wat bij Boek 4 nog ontbreekt
 
-De Faillissementswet, de Auteurswet, de Wet op de naburige rechten, het Besluit boedelregister en de Erfrechtverordening (EU) 650/2012 staan nog niet in Lean, evenmin als art. 673–679 en
+De Faillissementswet, de Auteurswet, de Wet op de naburige rechten, het Besluit boedelregister, de twee besluiten over noodtestamenten (4:100 en 4:102) en de Erfrechtverordening (EU) 650/2012 staan nog niet in Lean, evenmin als art. 673–679 en
 87 Rv en art. 7:182 en 7:188 BW. De Faillissementswet weegt het zwaarst: de vereffening leent er de verrekening, de positie van pand- en hypotheekhouders, de verzekeringen en de uitdelingslijst van.
 Het overgangsrecht is niet uitgewerkt.
 
