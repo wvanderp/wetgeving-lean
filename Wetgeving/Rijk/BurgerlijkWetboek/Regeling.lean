@@ -83,7 +83,12 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Versterf
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Wilsrechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Eigendom
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Oeverlijn
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.OnroerendeZaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Rechten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.RoerendeZaken
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Vinderschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AanbodEnAanvaarding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AlgemeneVoorwaarden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Boetebeding
@@ -113,6 +118,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.ZiekteEnOntslag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7A.SpelEnWeddenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Asielkind
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.EIDAS
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Erftoegang
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HandelaarCultuurgoed
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Handelsregister
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders

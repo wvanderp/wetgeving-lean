@@ -1,0 +1,102 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verhaal
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.VerkrijgendeVerjaring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
+
+/-!
+# Burgerlijk Wetboek Boek 5, titel 1: eigendom in het algemeen (art. 5:1–5:3) en vruchten (art. 5:17)
+
+Bron: BWBR0005288, toestand 1 januari 2024. <https://wetten.overheid.nl/BWBR0005288/2024-01-01>
+
+Wat een zaak, een bestanddeel en een vrucht is, komt uit Boek 3. Art. 5:17 staat hier omdat het de uitzondering op art. 5:1 lid 3 is.
+-/
+
+namespace Wetgeving.BurgerlijkWetboek
+
+/-! ## Wat de eigenaar mag (art. 5:1) -/
+
+/-- Een gebruik van de zaak door de eigenaar, met de drie grenzen van art. 5:1 lid 2. -/
+@[artikel "5:1" 2]
+structure Eigenaarsgebruik where
+  /-- "mits dit gebruik niet strijdt met rechten van anderen" -/
+  strijdMetRechtVanAnder : Bool := false
+  /-- "op wettelijke voorschriften … gegronde beperkingen" -/
+  strijdMetWettelijkVoorschrift : Bool := false
+  /-- "regels van ongeschreven recht" (open norm) -/
+  strijdMetOngeschrevenRecht : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 5:1 lid 1 en 2: het gebruik staat de eigenaar vrij, met uitsluiting van een ieder. -/
+@[artikel "5:1" 1, artikel "5:1" 2]
+def Eigenaarsgebruik.vrij (g : Eigenaarsgebruik) : Bool :=
+  !(g.strijdMetRechtVanAnder || g.strijdMetWettelijkVoorschrift || g.strijdMetOngeschrevenRecht)
+
+/-- Hetzelfde gebruik, bekeken als gedraging tegenover een ander (art. 6:162 lid 2). -/
+def Eigenaarsgebruik.alsGedraging (g : Eigenaarsgebruik) : Gedraging :=
+  { inbreukOpRecht := g.strijdMetRechtVanAnder, strijdMetWettelijkePlicht := g.strijdMetWettelijkVoorschrift, strijdMetOngeschrevenRecht := g.strijdMetOngeschrevenRecht }
+
+/-- **De eigendom houdt precies op waar de onrechtmatige daad begint.** De drie grenzen van art. 5:1 lid 2 zijn de drie gronden van art. 6:162 lid 2; alleen een rechtvaardigingsgrond kan daar nog tussen komen. -/
+theorem art5_1_grensIsOnrechtmatigheid (g : Eigenaarsgebruik) : art6_162_lid2_onrechtmatig g.alsGedraging = !g.vrij ∧
+    art6_162_lid2_onrechtmatig { g.alsGedraging with rechtvaardigingsgrond := true } = false := by
+  simp [art6_162_lid2_onrechtmatig, Eigenaarsgebruik.alsGedraging, Eigenaarsgebruik.vrij]
+
+/-! ## Vruchten (art. 5:1 lid 3 en 5:17) -/
+
+/-- Art. 5:1 lid 3 en 5:17: van wie een natuurlijke vrucht is. Wie krachtens een genotsrecht recht op de vruchten heeft, zoals een vruchtgebruiker of pachter, gaat voor de eigenaar. `none`: de vrucht zit nog vast en is bestanddeel. -/
+@[artikel "5:1" 3, artikel "5:17"]
+def vruchtVan (eigenaar : String) (genotsgerechtigde : Option String) (afgescheiden : Bool) : Option String :=
+  if Vruchtsoort.natuurlijk.zelfstandig afgescheiden false then some (genotsgerechtigde.getD eigenaar) else none
+
+/-- **De appel is pas van iemand apart als hij van de boom is**, en dan van de vruchtgebruiker als die er is. Art. 3:216 geeft de vruchtgebruiker op hetzelfde moment dezelfde vrucht. -/
+theorem art5_17_vruchtgebruiker (e v : String) (afgescheiden : Bool) :
+    (vruchtVan e (some v) afgescheiden == some v) = (Ontvangst.vrucht .natuurlijk afgescheiden false).vanVruchtgebruiker ∧
+    vruchtVan e none true = some e := by
+  cases afgescheiden <;> simp [vruchtVan, Vruchtsoort.zelfstandig, Ontvangst.vanVruchtgebruiker]
+
+/-! ## Opeisen (art. 5:2) -/
+
+/-- Op grond waarvan iemand andermans zaak onder zich heeft (art. 5:2: "zonder recht"). -/
+@[artikel "5:2"]
+inductive Houdtitel where
+  | geen
+  /-- Een zakelijk of persoonlijk recht dat gebruik geeft; `tegenEigenaar`: het is ook tegen deze eigenaar in te roepen. -/
+  | gebruiksrecht (r : Recht) (tegenEigenaar : Bool)
+  /-- Een retentierecht (art. 3:290) tegenover een eigenaar die zijn recht op deze dag verkreeg. -/
+  | retentierecht (r : Retentie) (eigenaarSinds : Dag)
+  deriving DecidableEq, Repr
+
+def Houdtitel.geeftRecht : Houdtitel → Bool
+  | .geen => false
+  | .gebruiksrecht r tegen => r.geeftGebruik && tegen
+  | .retentierecht r sinds => r.werktTegen (.rechthebbende sinds)
+
+/-- Art. 5:2: de eigenaar kan de zaak opeisen van een ieder die haar zonder recht houdt. -/
+@[artikel "5:2"]
+def art5_2_kanOpeisen (isEigenaar : Bool) (t : Houdtitel) : Bool := isEigenaar && !t.geeftRecht
+
+/-- **Een hypotheek geeft geen recht om in het huis te blijven, huur wel.** -/
+theorem art5_2_huurderEnBank : art5_2_kanOpeisen true (.gebruiksrecht .huur true) = false ∧ art5_2_kanOpeisen true (.gebruiksrecht .hypotheek true) = true := by decide
+
+/-- **Is de rekening betaald, dan moet de garage de auto teruggeven.** Tot dan houdt het retentierecht de eigenaar tegen, als de garage niet hoefde te twijfelen (art. 3:291 lid 2). -/
+theorem art5_2_garage (r : Retentie) (d : Dag) (hw : r.wettelijkGeval = true) (hm : r.inMacht = true) (ht : r.geenRedenTotTwijfel = true) (hz : r.zorgkosten = 0) :
+    art5_2_kanOpeisen true (.retentierecht r d) = decide (r.openstaand = 0) := by
+  simp only [art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, hw, hm, ht, hz]
+  rcases Nat.eq_zero_or_pos r.openstaand with h | h
+  · simp [h]
+  · simp [h, Nat.ne_of_gt h]
+
+/-- **De eigendom zelf verjaart niet, maar na twintig jaar is de bezitter eigenaar en valt er niets meer op te eisen** (art. 3:105). Bezit van een dief sinds 8 februari 2004: op 8 februari 2024 kan de eigenaar nog, een dag later niet meer. -/
+theorem art5_2_naTwintigJaar : let nogEigenaar := fun op => !art3_105_verkrijgt (art3_105_laatsteDag (Datum.nr ⟨2004, 2, 8⟩)) true op
+    art5_2_kanOpeisen (nogEigenaar (Datum.nr ⟨2024, 2, 8⟩)) .geen = true ∧ art5_2_kanOpeisen (nogEigenaar (Datum.nr ⟨2024, 2, 9⟩)) .geen = false := by decide +kernel
+
+/-! ## Bestanddelen (art. 5:3) -/
+
+/-- Art. 5:3: de eigenaar van de hoofdzaak is eigenaar van wat er bestanddeel van is (art. 3:4), "voor zover de wet niet anders bepaalt", zoals bij opstal (art. 5:101) en netten (art. 5:20 lid 2). -/
+@[artikel "5:3"]
+def art5_3_vanEigenaarHoofdzaak (z : Zaakverband) (wetBepaaltAnders : Bool) : Bool := art3_4_bestanddeel z && !wetBepaaltAnders
+
+/-- **Een eigendomsvoorbehoud op een ingebouwde motor is niets waard**: hij hoort naar verkeersopvatting bij de auto en is dus van de eigenaar daarvan, ook als hij er zo uit kan. Een los meegeleverde krik blijft van de leverancier. -/
+theorem art5_3_motor (verbonden : Bool) : art5_3_vanEigenaarHoofdzaak { onderdeelNaarVerkeersopvatting := true, verbonden := verbonden } false = true ∧
+    art5_3_vanEigenaarHoofdzaak {} false = false ∧ art5_3_vanEigenaarHoofdzaak { verbonden := true, afscheidenBeschadigt := true } true = false := by cases verbonden <;> decide
+
+end Wetgeving.BurgerlijkWetboek

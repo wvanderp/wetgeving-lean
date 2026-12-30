@@ -139,6 +139,16 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - 3:177 lid 1: "van de onder wegens". 3:268 lid 2 verwijst binnen Boek 3 naar "artikel 89 van Boek 3". 3:305d lid 1 onder c laat de handelaar zelf om rectificatie verzoeken.
 
+## Boek 5
+
+- **Wie een niet-kostbare zaak netjes inlevert, wordt nooit eigenaar; wie haar thuis bewaart en aangeeft wel** (5:6 lid 2, `art5_6_paraplu`).
+- **De vrijstelling van aangifte kan de vinder de eigendom kosten** (5:12 onder c en 5:6 lid 1, `art5_12_vrijgesteld`): het jaar begint met de aangifte of mededeling, en die is er dan niet.
+- **5:14 lid 3 geeft twee maatstaven voor de hoofdzaak zonder te zeggen welke voorgaat** (`art5_14_steenEnRing`).
+- **Ook een dief kan door zaaksvorming eigenaar worden**: 5:16 lid 2 vraagt geen goede trouw (`art5_16_beeld`).
+- **5:28 lid 2 zegt "aan wie het onderhoud is overgenomen"; bedoeld is "van wie".** Alleen dan sluit het aan op 5:27 lid 2 (`art5_27_en_28`).
+- **Een grensvastlegging bindt de werkelijke eigenaar ook als de tegenpartij wist dat de ingeschrevene het niet was** (5:30 lid 2, `art5_30_schijneigenaar`).
+- **De pachter mag een afwijkende grensakte negeren, maar niemand hoeft hem erover in te lichten** (5:31 lid 2 en 3, `art5_31_pachter`).
+
 ## Boek 6
 
 - **Een vertraging buiten schuld laat de schuldeiser naar de letter met lege handen, zolang nakomen mogelijk blijft** (6:81 en 6:265 lid 2, `art6_265_vertragingBuitenSchuld`). Ontbinden vereist geen schuld, maar bij een prestatie die nog kan wel verzuim, en verzuim vereist toerekening. Alleen als nakomen (tijdelijk) onmogelijk is of het tekort al vaststaat, kan hij weg.

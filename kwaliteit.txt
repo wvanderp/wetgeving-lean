@@ -40,7 +40,7 @@ BesluitVervolgfunctiesBewindspersonen 10 0 0
 BesluitVoertuigen 6 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 2004 437 1
+BurgerlijkWetboek 2084 434 1
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0

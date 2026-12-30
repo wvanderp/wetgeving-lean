@@ -166,7 +166,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 | 1:94, 1:133 |
 | 4 | titel 5 afdeling 7, titel 6 afdeling 3 | 1:12, 1:108, 3:168, 3:193, 3:221 |
 | 4 | 4:19, 4:21, 4:23 | 3:219 |
-| 5 | 5:3, 5:123 | 3:4, 3:219 |
+| 5 | 5:123 | 3:219 |
 | 6 | 6:172 | 1:442, 1:455 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | titel 3, 6:198, 6:212 | 3:120, 3:121, 3:243 |
@@ -201,6 +201,29 @@ lidmaatschap, vergaderingen, bestuur, toezicht en jaarstukken. Art. 2:44a is vol
 Bij art. 2:49 lid 6 volgt de ontheffing van rechtswege uit [de samenhang met de Awb](Samenhang/Verenigingsontheffing.lean).
 De procedure bij een grote coöperatie of onderlinge waarnaar 2:47a verwijst en de bijzondere
 faillissementsaansprakelijkheid waarnaar 2:50a verwijst zijn nog niet uitgewerkt.
+
+## Boek 5: zakelijke rechten
+
+Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.
+
+| Titel | Artikelen | Bestand |
+|---|---|---|
+| 1 Eigendom in het algemeen | 5:1–5:3, 5:17 | `Eigendom.lean`; de soorten rechten in `Rechten.lean` |
+| 2 Eigendom van roerende zaken | 5:4, 5:14–5:16, 5:18, 5:19 | `RoerendeZaken.lean` |
+| 2 Vinder en schat | 5:5–5:13 | `Vinderschap.lean` |
+| 3 Eigendom van onroerende zaken | 5:20–5:28 | `Rechten.lean` (5:20 lid 1), `OnroerendeZaken.lean` (ook 5:48) |
+| 3 Grens langs water en duin | 5:29–5:36 | `Oeverlijn.lean` |
+
+`Samenhang/Erftoegang.lean` vergelijkt het betreden van een erf (5:22) met verboden toegang (art. 461 [Wetboek van Strafrecht](../WetboekVanStrafrecht/README.md)).
+
+### Gekozen lezingen in Boek 5
+
+- **5:6 lid 1**: zijn aangifte en mededeling beide gedaan, dan loopt het jaar vanaf de eerste.
+- **5:9**: de verplichting tegenover een vinder die eigenaar werd, vervalt met de maand van 5:11.
+- **5:14 lid 3**: wijzen waarde en verkeersopvatting een andere hoofdzaak aan, dan beslist de verkeersopvatting.
+- **5:28 lid 2**: "aan wie het onderhoud is overgenomen" is gelezen als "van wie".
+- **5:29**: een overstroming geldt tot tien jaar als tijdelijk. Andere lezing: de rechter kan eerder vaststellen dat zij blijvend is.
+- Een termijn waarna iets mag (5:6, 5:8) loopt tot dezelfde datum later. Een termijn waarbinnen iets moet (5:10, 5:11, 5:31) volgt de Algemene termijnenwet.
 
 ## Boeken 2, 4, 6, 7 en 10: overige regels en definities
 
