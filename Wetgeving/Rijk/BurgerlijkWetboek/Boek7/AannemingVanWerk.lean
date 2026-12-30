@@ -3,6 +3,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AanbodEnAanvaarding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischContracteren
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnverschuldigdeBetaling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
@@ -36,11 +37,13 @@ Leeskeuzes, op één plek:
 - Art. 7:765a lid 1: "niet gedekt" beantwoordt de vraag "of" en voldoet. Zegt de informatie dat er dekking is, dan moeten omvang, dekkingsgraad, looptijd en som erin staan.
 - Art. 7:766 lid 1: een elektronische vorm volstaat volgens art. 6:227a lid 2, omdat 7:766 geen publieke tussenkomst vereist.
 - Art. 7:766 lid 2: de drie dagen volgen de Algemene termijnenwet, zoals bij de koop van een woning (art. 7:2 lid 2). Zolang de akte niet ter hand is gesteld, loopt er geen termijn en mag de opdrachtgever altijd ontbinden. De datum van terhandstelling is invoer (het gedateerde ontvangstbewijs).
-- Art. 7:769: de standaardregeling van art. 6:214 is invoer, zoals bij art. 7:755; of een overeenkomst met een consument daaronder valt, is hier niet beslist.
+- Art. 7:767: de opdrachtgever kan worden verplicht tot betalingen die "althans bij benadering" overeenstemmen met de voortgang van de bouw "of" met de waarde van wat hem is overgedragen. Lezing: het grotere van de twee (`verplichtTot` is het maximum): een betaling die bij de voortgang past, is niet te veel omdat de grond minder waard is. Andere lezing: de betaling moet bij beide passen, dan is de grens het kleinere. "Althans bij benadering" is hier exact gemodelleerd: de grens is een bedrag, geen marge.
+- Art. 7:768 lid 2, 3 en 5: de termijnen van twee en drie maanden rekenen volgens de Algemene termijnenwet (`einddag`, art. 1–4 Atw). Valt de laatste dag op een zaterdag, zondag of feestdag, dan geldt de eerstvolgende dag die meetelt; art. 4 Atw sluit termijnen van drie maanden niet uit. Andere lezing: de nominale dag, zonder die wet. Dan is een brief op zondag 3 mei 2026, bij oplevering op 2 maart, te laat; hier is hij tijdig.
+- Art. 7:769: de standaardregeling van art. 6:214 is invoer, zoals bij art. 7:755; of een overeenkomst met een consument daaronder valt, is hier niet beslist. Het tweede deel, art. 6:262 voor zover art. 7:768 dat nodig heeft, is een eigen regel (`art7_769_opschorting`). Een beding dat art. 6:262 buiten art. 7:768 om raakt, valt daar niet onder.
 
 Niet uitgewerkt: het bedrag bij een gedeeltelijke opzegging van art. 7:764 lid 1 (de prijs van het deel is niet gekwantificeerd; lid 2 geldt daarvoor, zie `art7_764_gedeeltelijk`).
 
-Niet uitgewerkt uit afdeling 2: de gevolgen van een afwijking van art. 7:765a (art. 6:74 e.v.) en van een ontbinding op grond van art. 7:766 lid 2; de rentevoet van art. 7:768 lid 5 (invoer); en het tweede deel van art. 7:769 (art. 6:262, voor zover art. 7:768 dat nodig heeft). Dat valt binnen dezelfde reikwijdte als de rest van afdeling 2 en is niet apart uitgewerkt.
+Niet uitgewerkt uit afdeling 2: de gevolgen van een afwijking van art. 7:765a (art. 6:74 e.v.) en van een ontbinding op grond van art. 7:766 lid 2; de rentevoet van art. 7:768 lid 5 (invoer). Die gevolgen zijn niet apart uitgewerkt.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -636,7 +639,7 @@ def art7_767_verplichtTot (voortgang waardeOvergedragen : Nat) : Nat := max voor
 @[artikel "7:767", artikel "7:26" 4]
 def teVeelBetaald (betaald verplicht : Nat) : Option PrestatieZonderRechtsgrond := art6_203_terugvordering (decide (betaald ≤ verplicht)) (.geldsom (betaald - verplicht))
 
-/-- **Wie de aannemer vooruitbetaalt, kan het meerdere terugvragen.** Is de bouw op € 100.000 en is er voor € 60.000 aan grond geleverd, dan was € 120.000 te veel. -/
+/-- **Wie de aannemer vooruitbetaalt, kan het meerdere terugvragen.** Heeft de opdrachtgever € 120.000 betaald, terwijl de bouw op € 100.000 staat en er voor € 60.000 aan grond is geleverd, dan is € 20.000 te veel. -/
 theorem art7_767_vooruit (v w : Nat) : teVeelBetaald 12000000 (art7_767_verplichtTot 10000000 6000000) = some (.geldsom 2000000) ∧ teVeelBetaald 12000000 (art7_767_verplichtTot 6000000 10000000) = some (.geldsom 2000000) ∧
     teVeelBetaald v (art7_767_verplichtTot v w) = none ∧ tienProcentDepot 30000000 = 3000000 := by
   refine ⟨by decide, by decide, ?_, by decide⟩
@@ -653,9 +656,18 @@ theorem art7_767_depot : art7_767_depotBeding 3000000 30000000 = true ∧ art7_7
 @[artikel "7:768" 1]
 def art7_768_depot (aanneemsom laatsteTermijnen : Nat) : Nat := min laatsteTermijnen (aanneemsom * 5 / 100)
 
-/-- Art. 7:768 lid 2: stelde de aannemer de opdrachtgever op tijd schriftelijk in de gelegenheid: niet eerder dan een maand en uiterlijk twee maanden na de oplevering? -/
+/-- Art. 7:768 lid 2 en 3: de laatste dag van de termijn van twee of drie maanden na de oplevering, volgens de Algemene termijnenwet (`einddag`, art. 1–4 Atw). Valt de nominale dag op een zaterdag, zondag of feestdag, dan geldt de eerstvolgende dag die meetelt. `einddag` geeft voor een termijn in maanden altijd een dag (zie `art7_768_einddag_isSome`); de nominale dag is alleen het vangnet. -/
+@[artikel "7:768" 2, artikel "7:768" 3]
+def art7_768_einddag (opgeleverd : Dag) (n : Nat) : Dag :=
+  (AlgemeneTermijnenwet.einddag opgeleverd (.maanden n)).getD (maandenLater opgeleverd n)
+
+/-- De Atw geeft voor een termijn in maanden altijd een laatste dag, dus het vangnet van `art7_768_einddag` wordt nooit gebruikt. -/
+theorem art7_768_einddag_isSome (opgeleverd : Dag) (n : Nat) : (AlgemeneTermijnenwet.einddag opgeleverd (.maanden n)).isSome = true := by
+  simp [AlgemeneTermijnenwet.einddag, AlgemeneTermijnenwet.nominaleEinddag]
+
+/-- Art. 7:768 lid 2: stelde de aannemer de opdrachtgever op tijd schriftelijk in de gelegenheid: niet eerder dan een maand, en uiterlijk twee maanden na de oplevering, waarbij die laatste dag volgens de Algemene termijnenwet wordt verschoven? -/
 @[artikel "7:768" 2]
-def art7_768_lid2_tijdig (opgeleverd brief : Dag) (schriftelijk : Bool) : Bool := schriftelijk && decide (maandenLater opgeleverd 1 ≤ brief) && decide (brief ≤ maandenLater opgeleverd 2)
+def art7_768_lid2_tijdig (opgeleverd brief : Dag) (schriftelijk : Bool) : Bool := schriftelijk && decide (maandenLater opgeleverd 1 ≤ brief) && decide (brief ≤ art7_768_einddag opgeleverd 2)
 
 /-- Art. 7:768 lid 2, tweede zin: de aannemer stuurt een afschrift van die brief aan de notaris. `briefGestuurd`: de brief is gestuurd, tijdig of niet. Zonder afschrift kan de notaris niet uitbetalen na drie maanden (lid 3). -/
 @[artikel "7:768" 2]
@@ -680,22 +692,22 @@ structure Bouwdepot where
   uitspraakTegenDepot : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:768 lid 3 en 4: wat de notaris op dag `d` aan de aannemer uitbetaalt. -/
+/-- Art. 7:768 lid 3 en 4: wat de notaris op dag `d` aan de aannemer uitbetaalt. De drie maanden eindigen op de laatste dag van `art7_768_einddag` (Atw); pas de dag erna komt het bedrag vrij. -/
 @[artikel "7:768" 3, artikel "7:768" 4]
 def Bouwdepot.naarAannemer (b : Bouwdepot) (d : Dag) : Nat :=
   if b.gelijkwaardigeZekerheid || b.uitspraakTegenDepot then b.bedrag
-  else max (min b.toestemming b.bedrag) (if b.afschriftOntvangen && decide (maandenLater b.opgeleverd 3 < d) then b.bedrag - b.gehandhaafd else 0)
+  else max (min b.toestemming b.bedrag) (if b.afschriftOntvangen && decide (art7_768_einddag b.opgeleverd 3 < d) then b.bedrag - b.gehandhaafd else 0)
 
-/-- Art. 7:768 lid 5: is de opdrachtgever schadevergoeding verschuldigd wegens de depotstorting of de gelijkwaardige zekerheid, dan is die de wettelijke rente (art. 6:119), maar over de eerste drie maanden na de oplevering niets. Of hij die schade verschuldigd is, is invoer; `voet` is de rentevoet per dag. `van` en `tot`: het tijdvak waarover zij wordt gevraagd. -/
+/-- Art. 7:768 lid 5: is de opdrachtgever schadevergoeding verschuldigd wegens de depotstorting of de gelijkwaardige zekerheid, dan is die de wettelijke rente (art. 6:119), maar over de eerste drie maanden na de oplevering niets, tot en met de laatste dag van die termijn volgens de Atw (`art7_768_einddag`). Of hij die schade verschuldigd is, is invoer; `voet` is de rentevoet per dag. `van` en `tot`: het tijdvak waarover zij wordt gevraagd. -/
 @[artikel "7:768" 5]
 def art7_768_lid5_rente (voet : Dag → Nat) (depot : Nat) (opgeleverd van tot : Dag) : Nat :=
-  let vanaf := max van (maandenLater opgeleverd 3 + 1)
+  let vanaf := max van (art7_768_einddag opgeleverd 3 + 1)
   if tot ≤ vanaf then 0 else art6_119_rente voet depot vanaf tot
 
-/-- **De laatste 5% mag drie maanden naar de notaris, en zonder brief van de aannemer langer.** Op een aanneemsom van € 300.000 is dat € 15.000. Opgeleverd op 2 maart 2026: de brief moet tussen 2 april en 2 mei komen, en vanaf 3 juni komt vrij wat de opdrachtgever niet tegenhoudt. -/
+/-- **De laatste 5% mag drie maanden naar de notaris, en zonder brief van de aannemer langer.** Op een aanneemsom van € 300.000 is dat € 15.000. Opgeleverd op 2 maart 2026: de brief moet tussen 2 april en maandag 4 mei komen. De termijn van twee maanden loopt af op zaterdag 2 mei; de Atw schuift dat naar maandag 4 mei, dus een brief op zondag 3 mei is tijdig en een brief op dinsdag 5 mei niet. Vanaf 3 juni komt vrij wat de opdrachtgever niet tegenhoudt. -/
 theorem art7_768_vijfProcent : let o := Datum.nr ⟨2026, 3, 2⟩; let b : Bouwdepot := { bedrag := 1500000, opgeleverd := o, afschriftOntvangen := true, gehandhaafd := 400000 }
     art7_768_depot 30000000 5000000 = 1500000 ∧ art7_768_depot 30000000 1000000 = 1000000 ∧
-    [Datum.mk 2026 4 1, ⟨2026, 4, 2⟩, ⟨2026, 5, 2⟩, ⟨2026, 5, 3⟩].map (fun x => art7_768_lid2_tijdig o x.nr true) = [false, true, true, false] ∧ art7_768_lid2_tijdig o (Datum.nr ⟨2026, 4, 2⟩) false = false ∧
+    [Datum.mk 2026 4 1, ⟨2026, 4, 2⟩, ⟨2026, 5, 2⟩, ⟨2026, 5, 3⟩, ⟨2026, 5, 4⟩, ⟨2026, 5, 5⟩].map (fun x => art7_768_lid2_tijdig o x.nr true) = [false, true, true, true, true, false] ∧ art7_768_lid2_tijdig o (Datum.nr ⟨2026, 4, 2⟩) false = false ∧
     b.naarAannemer (Datum.nr ⟨2026, 6, 2⟩) = 0 ∧ b.naarAannemer (Datum.nr ⟨2026, 6, 3⟩) = 1100000 ∧ { b with afschriftOntvangen := false }.naarAannemer (Datum.nr ⟨2027, 6, 3⟩) = 0 ∧
     { b with toestemming := 200000 }.naarAannemer o = 200000 ∧ { b with gelijkwaardigeZekerheid := true }.naarAannemer o = 1500000 ∧ { b with uitspraakTegenDepot := true }.naarAannemer o = 1500000 := by decide +kernel
 
@@ -704,14 +716,29 @@ theorem art7_768_lid5_drieMaanden : let o := Datum.nr ⟨2026, 3, 2⟩; let voet
     art7_768_lid5_rente voet 1500000 o o (Datum.nr ⟨2026, 6, 3⟩) = 0 ∧ art7_768_lid5_rente voet 1500000 o o (Datum.nr ⟨2027, 6, 3⟩) = 60000 ∧
     art7_768_lid5_rente voet 1500000 o (Datum.nr ⟨2027, 6, 3⟩) (Datum.nr ⟨2028, 6, 3⟩) = 60000 := by decide +kernel
 
+/-- **Eindigt de termijn van drie maanden op een zondag, dan schuift zij naar de maandag: het depot komt pas de dag erna vrij, en de rente begint de dag na de laatste dag.** Opgeleverd op 3 februari 2026: de drie maanden lopen af op zondag 3 mei, de laatste dag is maandag 4 mei. Met een verzonnen rente van 4% geeft het jaar van 5 mei 2026 tot 5 mei 2027 precies € 60.000; begon de rente al op 4 mei, dan was het meer. -/
+theorem art7_768_drieMaandenAtw : let o := Datum.nr ⟨2026, 2, 3⟩; let b : Bouwdepot := { bedrag := 1500000, opgeleverd := o, afschriftOntvangen := true, gehandhaafd := 400000 }
+    art7_768_einddag o 3 = Datum.nr ⟨2026, 5, 4⟩ ∧ b.naarAannemer (Datum.nr ⟨2026, 5, 4⟩) = 0 ∧ b.naarAannemer (Datum.nr ⟨2026, 5, 5⟩) = 1100000 ∧
+    art7_768_lid5_rente (fun _ => 400) 1500000 o o (Datum.nr ⟨2026, 5, 5⟩) = 0 ∧ art7_768_lid5_rente (fun _ => 400) 1500000 o o (Datum.nr ⟨2027, 5, 5⟩) = 60000 := by decide +kernel
+
 /-! ## Afdeling 2: de bouw van een woning voor een natuurlijk persoon, de regel van art. 7:769 -/
 
-/-- Art. 7:769: van afdeling 2 kan niet ten nadele van de opdrachtgever worden afgeweken, behoudens bij een standaardregeling als bedoeld in art. 6:214. De feiten daarvoor zijn invoer, zoals bij art. 7:755. Het tweede deel van art. 7:769 (art. 6:262, voor zover art. 7:768 dat nodig heeft) valt binnen dezelfde reikwijdte en is hier niet apart uitgewerkt. -/
+/-- Art. 7:769, eerste deel: van afdeling 2 kan niet ten nadele van de opdrachtgever worden afgeweken, behoudens bij een standaardregeling als bedoeld in art. 6:214. De feiten daarvoor zijn invoer, zoals bij art. 7:755. `tenNadele` gaat over een afwijking van deze afdeling. Het tweede deel, over art. 6:262, staat in `art7_769_opschorting`. -/
 @[artikel "7:769"]
 def art7_769_beding (afdeling tenNadele bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring : Bool) : Geldigheid :=
   if afdeling then halfdwingend tenNadele (art6_214_geldt bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring) else .geldig
 
 /-- **Een woning die een natuurlijk persoon buiten beroep of bedrijf laat bouwen, beschermt art. 7:769: een ander beding dan in een standaardregeling mag niet ten nadele van hem.** Een beding dat de afdeling niet raakt, of dat de bescherming laat staan, is geldig. -/
 theorem art7_769_beding_stelling : art7_769_beding (art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ true true) true false false false false false = .vernietigbaar ∧ art7_769_beding true true true true true true true = .geldig ∧ art7_769_beding false true false false false false false = .geldig ∧ art7_769_beding true false false false false false false = .geldig := by decide
+
+/-- Art. 7:769, tweede deel: van art. 6:262 kan niet ten nadele van de opdrachtgever worden afgeweken, voor zover dat voor de toepassing van art. 7:768 nodig is, behoudens een standaardregeling als bedoeld in art. 6:214. `opschortingVoor768`: het beding sluit de bevoegdheid van art. 6:262 uit zoals art. 7:768 lid 2 en 3 die gebruiken. Buiten art. 7:768, of buiten deze afdeling, geldt dit deel niet. De bevoegdheid zelf, `Opschortingsgrond.magOpschorten`, staat in `Boek6/Schuldeisersverzuim.lean`. -/
+@[artikel "7:769"]
+def art7_769_opschorting (afdeling opschortingVoor768 tenNadele bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring : Bool) : Geldigheid :=
+  if afdeling && opschortingVoor768 then halfdwingend tenNadele (art6_214_geldt bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring) else .geldig
+
+/-- **Een beding dat de opdrachtgever de bevoegdheid van art. 6:262 ontneemt, zoals art. 7:768 die gebruikt, is vernietigbaar, tenzij het een standaardregeling is. Buiten art. 7:768, of buiten deze afdeling, is het geldig.** Zonder beding heeft hij die bevoegdheid. -/
+theorem art7_769_opschorting_stelling : (Opschortingsgrond.nietNagekomen true false true).magOpschorten {} = true ∧
+    art7_769_opschorting true true true false false false false false = .vernietigbaar ∧ art7_769_opschorting true false true false false false false false = .geldig ∧
+    art7_769_opschorting false true true false false false false false = .geldig ∧ art7_769_opschorting true true true true true true true true = .geldig := by decide
 
 end Wetgeving.BurgerlijkWetboek
