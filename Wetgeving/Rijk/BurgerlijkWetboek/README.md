@@ -194,10 +194,56 @@ De gevolgen van de voorlopige voorzieningen uit 2:22 zijn gemodelleerd met de in
 
 [Vereniging.lean](Boek2/Vereniging.lean), [Verenigingsvergadering.lean](Boek2/Verenigingsvergadering.lean) en
 [Verenigingsbestuur.lean](Boek2/Verenigingsbestuur.lean) modelleren de geldende artikelen van titel 2 over akte,
-lidmaatschap, vergaderingen, bestuur, toezicht en jaarstukken. Art. 2:44a is volgens het BWB nog niet in werking.
+lidmaatschap, vergaderingen, bestuur, toezicht en jaarstukken.
 Bij art. 2:49 lid 6 volgt de ontheffing van rechtswege uit [de samenhang met de Awb](Samenhang/Verenigingsontheffing.lean).
-De procedure bij een grote coöperatie of onderlinge waarnaar 2:47a verwijst en de bijzondere
-faillissementsaansprakelijkheid waarnaar 2:50a verwijst zijn nog niet uitgewerkt.
+
+### Coöperatie, onderlinge en wat de rechtsvormen delen
+
+| Bestand | Artikelen | Onderwerp |
+|---|---|---|
+| [`Kapitaalvennootschap.lean`](Boek2/Kapitaalvennootschap.lean) | gedeeld | stemmingen (`Stemming`), beursnotering (`Notering`), vrij vermogen (`Vermogensstand`), termijnen |
+| [`Bestuursverbod.lean`](Boek2/Bestuursverbod.lean) | 2:20a, 2:22a | wie na een verbod niet mag besturen; aandelen bevriezen |
+| [`Bestuurstaken.lean`](Boek2/Bestuurstaken.lean) | 2:34a, 2:44a, 2:129a | uitvoerende en niet uitvoerende bestuurders |
+| [`Cooperatie.lean`](Boek2/Cooperatie.lean) | 2:53a–2:63 | naam, tekort, jaarrekening, uittreden, onderlinge |
+| [`Structuurregime.lean`](Boek2/Structuurregime.lean) | 2:63a–2:63c, 2:63e, 2:63h–2:63j; 2:152–2:154, 2:157, 2:160, 2:161, 2:164 | wanneer het structuurregime geldt en wat het vraagt |
+| [`CooperatieToezicht.lean`](Boek2/CooperatieToezicht.lean) | 2:63d, 2:63f–2:63h, 2:63j, 2:63k | benoeming van commissarissen bij de grote coöperatie |
+
+Art. 2:44a en 2:63k zijn nog niet in werking (Stb. 2020, 507); de regels zeggen dat zelf (`art2_44a_inwerking`). Het grensbedrag van 2:63b en 2:153 is invoer: het
+koninklijk besluit staat niet in Lean en is niet gezocht.
+
+Gekozen lezingen:
+
+- **2:20a lid 1**: "ten minste drie jaar" is een minimum; de rechter kan langer opleggen. Het verbod loopt tot en met dezelfde datum drie jaar later.
+- **2:55 lid 3**: het aandeel van wie niet betaalt, gaat ineens naar evenredigheid over de anderen. Dat geeft hetzelfde als eerst omslaan en dan bijbetalen.
+- **2:55 lid 1**: bij langere statutaire termijnen tellen hele jaren.
+- **2:62 onder c**: "79-89" en "90-92" lopen tot en met art. 89 en 92 zelf, dus zonder 89a, 92a en 92b.
+- **2:63b lid 2 onder b**: "krachtens wettelijke verplichting" is de plicht van art. 2 van de Wet op de ondernemingsraden, niet een cao-plicht of een vrijwillige raad.
+- **2:63g lid 2**: de benoeming werkt pas als twee maanden zonder bezwaar voorbij zijn. Andere lezing: zij werkt meteen en vervalt bij bezwaar.
+- **2:63j lid 1 onder f**: "gelijk aan een vierde" is ten minste een vierde, zoals in 2:164.
+
+### Naamloze vennootschap (titel 4)
+
+| Bestand | Artikelen | Onderwerp |
+|---|---|---|
+| [`NvOprichting.lean`](Boek2/NvOprichting.lean) | 2:65–2:78a | akte, minimumkapitaal, guldens, inschrijven, omzetten, ontbinden |
+| [`Aandelen.lean`](Boek2/Aandelen.lean) | 2:79–2:86c, 2:90, 2:91a, 2:92, 2:92b | storten, toonderstukken, register, levering |
+| [`Aandelenoverdracht.lean`](Boek2/Aandelenoverdracht.lean) | 2:87–2:89a, 2:92a | blokkeringsregeling, stemrecht bij vruchtgebruik en pand, uitkoop |
+
+Bedragen zijn hele eurocenten. De omrekenkoers van de gulden is invoer; de stellingen gebruiken 2,20371.
+
+Gekozen lezingen:
+
+- **2:67a lid 1**: afronden gaat naar de dichtstbijzijnde cent.
+- **2:67c lid 2**: "na 1 januari 2002" is vanaf 2 januari 2002.
+- **2:69 lid 2**: de drie voorwaarden moeten alle zijn vervuld voordat de aansprakelijkheid stopt ("en").
+- **2:72 lid 1 en 2**: "binnen vijf maanden voor de omzetting" loopt tot en met dezelfde datum vijf maanden later.
+- **2:74 lid 2**: ook als alleen het gestorte deel te klein is, moet de rechtbank ontbinden.
+- **2:82 lid 9**: de vennootschap kreeg de aandelen op 1 januari 2021, dus melden kon tot en met 1 januari 2026.
+- **2:86a lid 1**: het aandeel gaat al over door de notariële akte; alleen de uitoefening van de rechten wacht op erkenning, betekening of inschrijving.
+- **2:87 lid 2**: een beslissing na afloop van de termijn telt niet; de goedkeuring geldt dan al als verleend.
+- **2:92a lid 3**: bij verstek onderzoekt de rechter zelf alleen lid 1; de bezwaren van lid 4 moet een verweerder aanvoeren.
+
+De Wet giraal effectenverkeer (2:82) staat niet in Lean.
 
 ## Boek 4: erfrecht
 

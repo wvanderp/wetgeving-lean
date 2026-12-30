@@ -8,7 +8,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingEnVereffening
 Bron: BWBR0003045, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0003045/2026-07-01>
 
-Art. 2:44a is in deze toestand nog niet in werking.
+Art. 2:44a is nog niet in werking; het staat in `Boek2/Bestuurstaken.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek

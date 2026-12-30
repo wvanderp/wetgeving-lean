@@ -78,6 +78,25 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **1:423 lid 3 bevrijdt na twintig jaar ook wie wist dat de vermiste leefde** (`art1_423_kwadeTrouw`).
 - **1:430 lid 2 noemt de plichten van erfgenamen in 1:418–1:421 niet**, zodat zij na een verklaring van overlijden geen zekerheid hoeven te stellen. 1:427 spreekt nog van "de kunne".
 
+## Boek 2
+
+- **Een vereniging kan nog altijd geen toezichthoudende bestuurders hebben, een nv al wel** (2:44a, `art2_44a_nogNiet`): het artikel staat sinds 2020 klaar zonder ingangsdatum.
+- **Bij de vereniging mag een uitvoerende bestuurder straks meebeslissen over de accountant, bij de nv niet** (2:44a lid 4 en 2:129a lid 2, `art2_44a_accountant`).
+- **Zonder "U.A." achter de naam betaalt een lid toch mee in het tekort**, wat de statuten ook uitsluiten (2:56 lid 1, `art2_56_letters`).
+- **Een cv waarvan een dochterbedrijf beherend vennoot is, telt bij de nv mee en bij de coöperatie niet** (2:63a onder b en 2:152 onder b, `afhankelijk_viaVennoot`). Een reden voor het verschil geeft de tekst niet.
+- **2:63j lid 1 onder f vraagt goedkeuring voor investeringen "gelijk aan een vierde" van het vermogen; 2:164 zegt "ten minste een vierde".** Letterlijk zou een grotere investering bij de
+  coöperatie vrij zijn. Gelezen als "ten minste" (`goedkeuring_kwart`).
+- **Met precies de helft van het kapitaal is een maatschappij afhankelijk, maar nog geen dochter** (2:63a en 2:24a, `afhankelijk_geenDochter`).
+- **Een nv kan niet in het Fries worden opgericht, een vereniging in Fryslân wel** (2:65 en 2:27 lid 2, `art2_65_fries`).
+- **Een oud toonderstuk is sinds 2 januari 2026 niets meer waard** (2:82 lid 9, `art2_82_zolder`).
+- **2:82 lid 7 noemt de verkrijging om niet "als bedoeld in lid 5"; die staat in lid 6** (`art2_82_lid7_verkeerdLid`).
+- **2:89a lid 2 verwijst naar "98 lid 2 onder b", maar 2:98 lid 2 heeft geen onderdelen** (`art2_89a_tiende`).
+- **2:67a en 2:80a noemen "artikel 109L, vierde lid van het Verdrag betreffende de Europese Unie"**, een oud artikelnummer. Of het verdrag wel het juiste is, is niet nagezocht.
+- **Bij pand op aandelen is een beding volgens 3:247 genoeg om het stemrecht over te dragen, volgens 2:89 niet altijd** (`art2_89_beding`).
+- **Weigeren zonder een koper te noemen geldt als goedkeuren** (2:87 lid 2, `art2_87_zwijgen`).
+- **Een bv kan bij omzetting in een nv een tekort niet dekken met nieuwe stortingen, een coöperatie wel** (2:72 lid 1 en 2, `art2_72_verklaring`).
+- Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten").
+
 ## Boek 3
 
 ### Goederen, registers en rechtshandelingen
