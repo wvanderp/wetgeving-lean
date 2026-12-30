@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.Huisvestingswet2014.H02.Vergunning
 
 /-! # Huisvestingswet 2014 -/
 

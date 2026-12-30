@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetOpDeHuurtoeslag.H02.HuurgrensEnNorminkomen
 
 /-! # Wet op de huurtoeslag -/
 

@@ -277,3 +277,14 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Alleen de overdracht door een schuldeiser telt als overdracht door de verhuurder** (7:226 lid 2); over een erfpacht of vruchtgebruik dat een schuldeiser verkoopt, zegt het lid niets.
 - **7:230a lid 6**: "stelt rechter deze som vast"; er ontbreekt "de".
 
+### Huurprijzen en servicekosten
+
+- **In de vrije sector en bij een ligplaats zegt de wet niet dat de regels over de huurprijs dwingend zijn**: 7:265 staat niet in de lijsten van 7:247 en 7:247a (`art7_265_nietVrij`). Alleen waar een bepaling zelf "nietig" zegt, is het duidelijk.
+- **De huurder van een ligplaats heeft geen grens aan zijn waarborgsom, geen toets van de aanvangshuur en geen huurcommissie voor de servicekosten**, terwijl 7:259 er wel geldt (`art7_249_ligplaats`).
+- **Een open energierekening met een eigen meter mag niet van de waarborgsom af** (7:261b lid 3 onder b noemt haar niet, `art7_261b_energie`).
+- **Via een voorstel kan de huur twee keer binnen twaalf maanden omhoog, via een beding is dat nietig** (7:250 lid 3 en 7:251 lid 1, `art7_250_terugNaarJuli`); 7:251 noemt 7:250 lid 3 niet als uitzondering.
+- **Een voorstel zonder de oude of de nieuwe huurprijs voldoet niet aan de wet, maar werkt wel** (7:252 lid 4 noemt onder a en c niet, `art7_252_lid4_gaten`).
+- **Warmte met een eigen meter hoort bij de servicekosten**: 7:237 lid 3 noemt bij de eigen meter alleen elektriciteit, gas en water (`art7_237_afschrift`).
+- **7:252b lid 1 onder 1° voegt niets toe aan onder 2°**: het norminkomen van de huurtoeslag ligt met de bedragen van 2026 onder de laagste grens van de Uitvoeringswet (`art7_252b_onderdeel1`).
+- **Van 2024 tot 2026 wees 7:239 een minister aan die niet over volkshuisvesting ging** (`art7_239_wonen`). Art. 1 Huisvestingswet 2014 noemt nu juist nog de opgeheven Minister van Volkshuisvesting en Ruimtelijke Ordening.
+- Redactie: 7:252b lid 1 onder 1° "betrokken genoemde bedrag"; 7:255 lid 1 begint met "De huurprijs van woonruimte … is de huurprijs"; 7:259 lid 2 "uitgesplitstoverzicht".

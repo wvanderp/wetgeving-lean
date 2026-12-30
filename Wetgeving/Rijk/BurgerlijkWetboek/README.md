@@ -396,9 +396,19 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | 2 Verplichtingen van de verhuurder | 7:203–7:211 | `HuurGebreken.lean` (ook 7:241) |
 | 3 Verplichtingen van de huurder | 7:212–7:225 | `HuurHuurder.lean` (ook 7:244) |
 | 4 Overgang en einde | 7:226–7:231 | `HuurOvergang.lean` |
+| 5 Woonruimte, algemeen | 7:232–7:245 | `Woonruimte.lean`; 7:233 en 7:234 in `Verhuurobject.lean` |
+| 5 Huurprijzen | 7:246–7:257 | `Huurprijs.lean` (ook alle verzoeken aan de huurcommissie: `Huurcommissieverzoek`) |
+| 5 Servicekosten, waarborgsom, na de huurcommissie | 7:258–7:265 | `Servicekosten.lean` |
 | 2–5 Wat partijen niet mogen afspreken | 7:209, 7:215 lid 6, 7:226 lid 4, 7:230a lid 9, 7:231 lid 3, 7:242 | `HuurAfwijken.lean` |
 
 Bedragen zijn in centen, tenzij er euro staat. Open normen (goed huurder, redelijke bezwaren, redelijk voorstel, dringend) zijn invoer. Rechtspraak over huur is niet geraadpleegd.
+
+Art. 7:245 heeft geen regel: het zegt alleen dat de Uitvoeringswet huurprijzen woonruimte nadere regels geeft.
+
+Welke regels over de huurprijs gelden, hangt af van `Huurprijsgeval.regime` (gereguleerd, middelduur, vrije sector of ligplaats) en `Huurprijsbepaling.geldt`. Van de
+[Uitvoeringswet huurprijzen woonruimte](../UitvoeringswetHuurprijzenWoonruimte/README.md), de [Wet op de huurtoeslag](../WetOpDeHuurtoeslag/README.md) en de
+[Huisvestingswet 2014](../Huisvestingswet2014/README.md) staat alleen in Lean wat hier voor nodig was. Nog niet in Lean, en dus invoer: de maximale huurverhoging, de
+liberalisatiegrens, het puntenstelsel, de besluiten over kleine herstellingen (7:240), gebreken (7:241) en servicekosten (7:237 lid 3), en de ministeriële regelingen over verhuiskosten, huurdersgegevens en servicekostenbedragen.
 
 ### Gekozen lezingen in titel 4
 
@@ -410,6 +420,11 @@ Bedragen zijn in centen, tenzij er euro staat. Open normen (goed huurder, redeli
 - **7:220 lid 3**: gaat de huurder na de kennisgeving niet binnen acht weken naar de rechter, dan staat het vermoeden dat het voorstel redelijk is, vast.
 - **7:226 lid 1**: wat op de dag van de overgang zelf opeisbaar wordt, blijft bij de oude verhuurder ("daarna").
 - **7:231 lid 2**: het pand moet op de dag van de ontbinding nog gesloten zijn bij art. 174a Gemeentewet en art. 13b Opiumwet. Andere lezing: ook daarna kan nog worden ontbonden.
+- **7:232 lid 3**: de proeftijd bij een hospita eindigt op de dag die negen maanden na de ingang ligt; die dag zelf telt al niet meer mee.
+- **7:247 en 7:247b**: een dure woning met weinig punten voldoet aan beide omschrijvingen; hier gaat de vrije sector voor.
+- **7:252b lid 1**: het inkomen moet zijn gedaald tot de grens die bij de eerdere verhoging hoorde ("dan wel").
+- **7:255 lid 1**: het maximum van het puntenstelsel begrenst de verhoging, maar verlaagt een al hogere huur niet.
+- **7:260 lid 3**: het formulier is alleen nodig als de verhuurder zelf het verzoek doet.
 - **7:244**: de huurder van een zelfstandige woning mag een deel onderverhuren zonder het voorbehoud van redelijke bezwaren uit 7:221.
 
 ## Boeken 2, 6, 7 en 10: overige regels en definities

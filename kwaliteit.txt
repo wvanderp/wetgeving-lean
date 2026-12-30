@@ -40,7 +40,7 @@ BesluitVervolgfunctiesBewindspersonen 10 0 0
 BesluitVoertuigen 6 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 3259 417 1
+BurgerlijkWetboek 3463 417 1
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -119,6 +119,7 @@ HerindelingVreemdelingenzaken2012 1 0 0
 HerindelingWindparken2022 1 0 0
 HondenlosloopgebiedenNissewaard 3 0 0
 HorenNevenverzoekenHR2019 3 0 0
+Huisvestingswet2014 3 0 0
 IVRK 4 0 0
 InstellingAlgemeneZaken1937 1 0 0
 InstellingAlgemeneZaken1947 1 0 0
@@ -277,6 +278,7 @@ Telecommunicatiewet 30 0 0
 TorubarovHvJ2019 1 0 0
 UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0
+UitvoeringswetHuurprijzenWoonruimte 3 0 0
 VaststellingsbesluitBinnenvaartpolitiereglement 8 3 0
 VechtsportNissewaard 4 0 0
 VeiligheidsrisicogebiedenNissewaard 5 0 0
@@ -325,6 +327,7 @@ WetMilieubeheer 18 2 0
 WetNationaleOmbudsman 113 0 0
 WetNormeringTopinkomens 2 0 0
 WetOnafhankelijkeRisicobeoordelingNVWA 41 0 0
+WetOpDeHuurtoeslag 4 0 0
 WetOpDeIdentificatieplicht 5 0 0
 WetOpDeKansspelbelasting 14 0 0
 WetOpDeKansspelen 28 2 0
