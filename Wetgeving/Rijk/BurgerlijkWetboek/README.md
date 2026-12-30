@@ -160,8 +160,7 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | Boek | Bepaling | Nodig voor |
 |---|---|---|
 | 2 | 2:24b (staat in Lean, nog niet gekoppeld) | 1:383, 1:435, 1:452 |
-| 2 | 2:1, 2:44a, 2:291a | 3:305a, 3:305b |
-| 2 | 2:88, 2:89, 2:197, 2:198 | 3:219, 3:247 |
+| 2 | 2:1, 2:44a, 2:291a (staan in Lean, nog niet gekoppeld) | 3:305a, 3:305b |
 | 2 | 2:309, 2:334a | 3:80 |
 | 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 (staan in Lean, nog niet gekoppeld) | 1:133 |
 | 4 | titel 5 afdeling 7 (staat in Lean, nog niet gekoppeld) | 3:168, 3:221 |
@@ -241,10 +240,6 @@ Gekozen lezingen:
 [`Samenhang/OndernemingsraadInVennootschap.lean`](Samenhang/OndernemingsraadInVennootschap.lean) verbindt het standpunt van de ondernemingsraad (2:107a, 2:134a) met de Wet op de ondernemingsraden.
 [`Scenarios/DirecteurMoetWeg.lean`](Scenarios/DirecteurMoetWeg.lean) volgt een belegger die de directeur van een beursfonds wil ontslaan.
 
-Voor titel 5 (bv) zijn te hergebruiken: `Stemming`, `Notering`, `Vermogensstand`, `opmaakUiterlijk`, `tekortDelgbaar`, `Aandelenlevering`, `Blokkeringsregeling`, `Stemrechtafspraak`, `Uitkoop`,
-`Voorhandeling`, `Raadsstandpunt`, `taakverdelingGeldig`, `beslisserBijBelang`, `Ondertekenaar`, `Bestuursbeleid`, `functiegewicht`, `Structuurstand`, `Structuuropgaaf`, `Structuurbesluit` en
-`VoordrachtStructuur`.
-
 Bedragen zijn hele eurocenten. De omrekenkoers van de gulden is invoer; de stellingen gebruiken 2,20371.
 
 Gekozen lezingen:
@@ -284,16 +279,68 @@ Gekozen lezingen:
 - **2:161 lid 2 en 3**: gelezen zoals bij de coöperatie (2:63i), met dezelfde gronden.
 - **2:169 lid 1**: "niet in het kader van de normale bedrijfsvoering of niet onder normale marktvoorwaarden": één van beide is genoeg om de regels te laten gelden.
 
-Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen zodra titel 6, 8 en 9 en Boek 7 er zijn:
+### Besloten vennootschap (titel 5)
+
+Elk geldend artikel heeft een regel per lid. Luidt een lid hetzelfde als bij de nv, dan staat het nummer als attribuut bij de definitie van titel 4; het bestand van de bv zegt welke dat zijn en bewijst de verschillen.
+
+| Bestand | Artikelen | Onderwerp |
+|---|---|---|
+| [`BvOprichting.lean`](Boek2/BvOprichting.lean) | 2:175a–2:186, 2:189, 2:189a | elektronische akte, geen minimumkapitaal, omzetten, ontbinden |
+| [`BvAandelen.lean`](Boek2/BvAandelen.lean) | 2:190–2:194, 2:196–2:196c, 2:199, 2:201, 2:202 | storten, verplichtingen in de statuten, register, levering |
+| [`BvOverdracht.lean`](Boek2/BvOverdracht.lean) | 2:195, 2:197, 2:198, 2:201a | aanbieden, vruchtgebruik, pand, uitkoop |
+| [`BvVermogen.lean`](Boek2/BvVermogen.lean) | 2:203–2:216 | flexibele inbreng, eigen aandelen, kapitaalvermindering, uitkeringstoets |
+| [`BvVergadering.lean`](Boek2/BvVergadering.lean) | 2:187, 2:217–2:238 | beursgenoteerde bv, vergaderrecht, stemrechtloze aandelen, besluiten, statuten |
+| [`BvBestuur.lean`](Boek2/BvBestuur.lean) | 2:239–2:260 | aanwijzingen, benoemen per soort aandelen, aansprakelijkheid, commissarissen |
+| [`BvStructuur.lean`](Boek2/BvStructuur.lean) | 2:262–2:276 | structuurregime, streefcijfer |
+
+Gekozen lezingen:
+
+- **2:175a lid 3**: de termijn telt vanaf de dag na de laatste van de twee data; werkdagen zijn die van de Algemene termijnenwet.
+- **2:175a lid 5**: "tijdens of in de drie jaren voorafgaand aan" het faillissement loopt tot en met dezelfde datum drie jaar later.
+- **2:175a lid 6**: alleen wie het buitenlandse verbod heeft gemeld, is uitgesloten, zoals er staat. Andere lezing: ook wie het verzweeg.
+- **2:187**: van de genoemde artikelen van titel 4 staan die een regel van titel 5 vervangen apart van die er alleen bij komen. Het artikel zelf maakt dat onderscheid niet.
+- **2:192 lid 3 en 2:195 lid 4**: wie niet instemde met een afwijkende prijsregel, krijgt de prijs volgens deskundigen.
+- **2:192 lid 4**: na het verzoek vervalt de opschorting alleen als de aandeelhouder niet hoeft aan te bieden.
+- **2:195 lid 7**: "onderscheidenlijk": elk geval heeft zijn eigen verzoeker.
+- **2:198 lid 3**: de statuten kunnen van beide eerste zinnen afwijken; bij 2:197 lid 3 alleen van de tweede.
+- **2:206a lid 1**: "voor zover de statuten niet anders bepalen" geldt ook voor het voorkeursrecht zelf.
+- **2:207a lid 1**: een verkrijging waarna de bv haar schulden niet kan betalen, is niet nietig: het artikel noemt alleen de reserves en de statuten. Andere lezing: wel, omdat 2:207 lid 2 haar verbiedt.
+- **2:207d lid 1**: "slechts anders dan om niet … indien het bestuur … heeft ingestemd" is gelezen als: tegen betaling alleen met instemming, om niet altijd.
+- **2:216 lid 2**: het bestuur moet weigeren als het de betalingsproblemen voorziet, en mag om geen andere reden weigeren.
+- **2:224 lid 1**: plaats en tijd noemt het lid niet; de regel eist ze dus niet.
+- **2:225 en 2:224a**: terugtellen gaat in gewone dagen, zoals bij de nv.
+- **2:244 lid 1**: een ander orgaan kan volgens de statuten ontslaan, maar niet schorsen.
+- **2:253**: wat een soortvergadering benoemt, telt niet mee voor het derde deel dat "anderen" mogen benoemen.
+- **2:268 lid 4 en 5**: het standpunt van de ondernemingsraad hoeft niet te worden afgewacht; de zin daarover in 2:158 ontbreekt.
+
+### Stichting (titel 6)
+
+[`Stichting.lean`](Boek2/Stichting.lean) bevat 2:285 lid 2 en 3 en 2:286–2:304, met de nog niet geldende 2:291a (Stb. 2020, 507; `art2_291a_inwerking`). Dat zwijgen op een verzoek om ontheffing een stichting wel en een bv niet helpt, staat in
+[`Stichtingsontheffing.lean`](Samenhang/Stichtingsontheffing.lean).
+
+Gekozen lezingen:
+
+- **2:285 lid 3**: "ideële of sociale strekking" is een oordeel en dus invoer; aan oprichters en organen helpt het niet.
+- **2:286 lid 2**: ook in een testament kunnen de statuten alleen Fries zijn bij een zetel in Fryslân ("ook dan").
+- **2:287**: de zetel van de notaris geldt alleen als de statuten er geen noemen; dat 2:286 lid 4 er een eist, maakt het artikel niet zinloos.
+- **2:290**: alleen uitkeringen van niet meer dan een kwart horen in het eigen register, zoals er staat.
+- **2:292 lid 2**: een losse bestuurder zonder statutaire bevoegdheid bindt de stichting nooit; schijn van bevoegdheid (3:61) blijft buiten de regel.
+- **2:295**: "te allen tijde": de termijn van een jaar van 2:15 lid 5 geldt niet.
+- **2:297a lid 1**: de cijfers voor de grens worden als invoer gegeven, met de totale baten in plaats van de omzet.
+- **2:298 lid 3**: het verbod loopt tot en met dezelfde datum vijf jaar later.
+
+Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen zodra titel 8 en 9 en Boek 7 er zijn:
 
 | Bepaling | Nodig voor |
 |---|---|
-| 2:297a, 2:349a, 2:356 | 2:114b, 2:132a, 2:138, 2:142a, 2:142b |
-| 2:350, 2:351, 2:352 | 2:71, 2:92a |
+| 2:349a, 2:356 | 2:114b, 2:132a, 2:138, 2:142a, 2:142b, 2:242a, 2:248, 2:252a, 2:297a, 2:297b |
+| 2:350, 2:351, 2:352 | 2:71, 2:92a, 2:201a |
 | 2:359b | 2:114b |
 | 2:383c–2:383e | 2:135, 2:135b |
-| 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101 |
-| 7:671b, 7:671c | 2:131 |
+| 2:398 lid 5 | 2:297a |
+| 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101, 2:210, 2:245, 2:300 |
+| 7:631 | 2:304 |
+| 7:671b, 7:671c | 2:131, 2:241 |
 
 De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a), de verordeningen
 (EG) 2157/2001 en 1435/2003 over de Europese vennootschap en coöperatie (2:153), (EU) 596/2014 over marktmisbruik en (EU) 1024/2013 over bankentoezicht (2:167 en 2:169) en de internationale

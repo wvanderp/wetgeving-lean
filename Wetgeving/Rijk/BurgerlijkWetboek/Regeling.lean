@@ -43,6 +43,13 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ArchiefOntbondenRechtspersoon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Besluitvorming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Bestuurstaken
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Bestuursverbod
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvAandelen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvBestuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvOprichting
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvOverdracht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvStructuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvVergadering
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvVermogen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ConsolidatieEnMicro
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Cooperatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.CooperatieToezicht
@@ -64,6 +71,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.OntbindingKamer
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Openbaarmaking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtspersonen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Stichting
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Structuurregime
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.VerbodenRechtspersoon
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Vereniging
@@ -218,6 +226,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HoofdelijkeBestuurders
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.HuurNaErfpacht
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.OndernemingsraadInVennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.RepresentatieveVorderingen
+import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Stichtingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.Verenigingsontheffing
 import Wetgeving.Rijk.BurgerlijkWetboek.Samenhang.VerzuimEnUitwinning
 import Wetgeving.Rijk.BurgerlijkWetboek.Scenarios.DirecteurMoetWeg

@@ -114,7 +114,21 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **De curator hoeft bij 2:138 lid 9 niet te bewijzen wat de wederpartij wist, bij 3:45 wel** (`art2_138_huisWeg`).
 - **Voor misleidende tussentijdse cijfers staan bestuurders in en commissarissen niet** (2:139 en 2:150, `art2_139_halfjaar`).
 - **Dividend dat vóór de vaststelling van de jaarrekening is betaald, hoeft volgens 2:105 lid 8 niet terug**: dat lid noemt lid 2 en 4, niet lid 3 (`art2_105_teVroeg`).
-- Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten").
+- **Wie een buitenlands bestuursverbod verzwijgt, valt naar de letter niet onder de uitsluiting; wie het meldt, wel** (2:175a lid 5 en 6, `art2_175a_zwijgen`).
+- **Een schuldeiser hoeft bij omzetting van een bv niet aannemelijk te maken dat hij zorgen heeft, bij kapitaalvermindering van een nv wel** (2:182 en 2:100 lid 3, `art2_182_zorgen`).
+- **Bij een bv kan de hele storting worden uitgesteld, bij een nv hooguit drie vierde** (2:191 en 2:80, `art2_191_uitstel`).
+- **Op een beursgenoteerde bv blijft de notaris nodig**: 2:187 verklaart 2:86c niet van toepassing (`art2_196_notaris`).
+- **De statuten kunnen een pandhouder altijd het stemrecht onthouden, een vruchtgebruiker die vrij kan verkrijgen niet**, door "de voorgaande twee zinnen" in 2:198 lid 3 en "de vorige zin" in 2:197 lid 3 (`art2_198_tweeZinnen`).
+- **Een inkoop waardoor de bv haar schulden niet meer kan betalen, is verboden maar staat niet in de lijst van nietige verkrijgingen** (2:207 lid 2 en 2:207a lid 1, `art2_207_opkopen`).
+- **2:207d lid 1 zegt dat een dochter aandelen "slechts anders dan om niet" mag verkrijgen met instemming**, zodat letterlijk niet duidelijk is of een schenking vrij of verboden is; hier gelezen als vrij (`art2_207d_dochter`).
+- **Zwijgen van de minister ontheft een stichting van de jaarrekening, een bv niet** (2:300 lid 5 en 2:210 lid 8, `art2_300_lid5_ontheffingVanRechtswege`).
+- **Een Europese vennootschap met structuurregime stelt haar dochter-nv vrij, haar dochter-bv niet** (2:153 lid 3 en 2:263 lid 3, `art2_263_europees`).
+- **De ondernemingsraad moet bij de nv zijn standpunt over een kandidaat-commissaris kunnen geven, bij de bv alleen de voordracht horen** (2:158 lid 4 en 2:268 lid 5, `art2_268_ondernemingsraad`). 2:268 zegt daarbij twee keer dat de voordracht met redenen wordt omkleed.
+- **2:287 regelt de zetel voor als de statuten er geen noemen, terwijl 2:286 lid 4 er een eist** (`art2_287_dakloos`).
+- **Een volledig betrokken stichtingsbestuur besluit toch zelf, mits het de redenen opschrijft** (2:291 lid 6, `art2_291_belang`).
+- **2:292a lid 1 maakt een uitzondering voor 2:291a lid 1, dat nog niet geldt** (`art2_291a_nogNiet`).
+- **Een stichting met een belaste onderneming krijgt bij een publicatieverzuim het vermoeden van 2:138 lid 2, een andere niet** (2:300a lid 2, `art2_300a_penningmeester`).
+- Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten"). 2:276 lid 2 schrijft "ende raad van commissarissen" en "uitéén persoon", lid 4 "Sociaal economische Raad"; 2:178a noemt net als 2:67a "artikel 109L" van het EU-verdrag.
 
 ## Boek 3
 
