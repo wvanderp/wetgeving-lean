@@ -1,17 +1,19 @@
+import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.AanbodEnAanvaarding
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.ElektronischContracteren
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnverschuldigdeBetaling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 
 /-!
-# Burgerlijk Wetboek Boek 7, titel 12: aanneming van werk (art. 7:750–7:764 en 7:757a, en 7:767 en 7:768 uit afdeling 2)
+# Burgerlijk Wetboek Boek 7, titel 12: aanneming van werk (art. 7:750–7:764 en 7:757a, en afdeling 2: art. 7:765–7:769 en 7:765a)
 
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-Afdeling 1 (art. 7:750–7:764 en 7:757a) staat hier. Van afdeling 2 (art. 7:765–7:769 en 7:765a) staan hier alleen 7:767 en 7:768; de rest volgt.
+Afdeling 1 (art. 7:750–7:764 en 7:757a) en afdeling 2 (art. 7:765–7:769 en 7:765a: de bouw van een woning voor een natuurlijk persoon buiten beroep of bedrijf) staan hier. Afdeling 2 geldt alleen voor zover art. 7:765 de overeenkomst eronder brengt (`art7_765_afdeling`).
 
 Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redelijk", "tijdig", "waarschijnlijk", "redelijk belang", "had moeten ontdekken") zijn invoer. Een lid zonder regel heeft een docstring met de reden.
 
@@ -24,8 +26,15 @@ Leeskeuzes, op één plek:
 - Art. 7:762: "hem bekende" is de kennis van de aannemer zelf. Of de kennis van wie hij de leiding gaf telt, zegt de tekst niet.
 - Art. 7:764 lid 2: bij een prijs naar werkelijke kosten trekt de besparing niet af; bij een vaste prijs wel.
 - Art. 7:760: "voor zover" geeft geen maatstaf; de uitkomst is `voorZover`, niet gekwantificeerd.
+- Art. 7:765: "aanneming" is die van art. 7:750 lid 1 (tegen geld). Of het gebouwde een woning is, en of die een onroerende zaak of een bestanddeel daarvan is, is invoer.
+- Art. 7:765a lid 1: "niet gedekt" beantwoordt de vraag "of" en voldoet. Zegt de informatie dat er dekking is, dan moeten omvang, dekkingsgraad, looptijd en som erin staan.
+- Art. 7:766 lid 1: een elektronische vorm volstaat volgens art. 6:227a lid 2, omdat 7:766 geen publieke tussenkomst vereist.
+- Art. 7:766 lid 2: de drie dagen volgen de Algemene termijnenwet, zoals bij de koop van een woning (art. 7:2 lid 2). Zolang de akte niet ter hand is gesteld, loopt er geen termijn en mag de opdrachtgever altijd ontbinden. De datum van terhandstelling is invoer (het gedateerde ontvangstbewijs).
+- Art. 7:769: de standaardregeling van art. 6:214 is invoer, zoals bij art. 7:755; of een overeenkomst met een consument daaronder valt, is hier niet beslist.
 
 Niet uitgewerkt: de verlenging van de verjaring in art. 7:761 lid 3 (de verlengingsgronden van art. 3:321 passen niet), en de gedeeltelijke opzegging van art. 7:764 lid 1 (geen bedrag).
+
+Niet uitgewerkt uit afdeling 2: de gevolgen van een afwijking van art. 7:765a (art. 6:74 e.v.) en van een ontbinding op grond van art. 7:766 lid 2; de rentevoet van art. 7:768 lid 5 (invoer); en het tweede deel van art. 7:769 (art. 6:262, voor zover art. 7:768 dat nodig heeft). Dat valt binnen dezelfde reikwijdte als de rest van afdeling 2 en is niet apart uitgewerkt.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -466,6 +475,104 @@ def art7_763_vergoeding (beeindigd : Bool) : Bool := beeindigd
 /-- **Overlijden of duurzame arbeidsongeschiktheid van de aannemer na het sluiten geeft een beëindigingsrecht als er redelijk belang bij is; dan betaalt de opdrachtgever voor het gedane werk.** -/
 theorem art7_763_beeindigen_vergoeding : art7_763_beeindigen true true true = true ∧ art7_763_beeindigen true true false = false ∧ art7_763_beeindigen false true true = false ∧ art7_763_vergoeding (art7_763_beeindigen true true true) = true ∧ art7_763_vergoeding false = false := by decide
 
+/-! ## Afdeling 2: de bouw van een woning voor een natuurlijk persoon (art. 7:765–7:769 en 7:765a) -/
+
+/-! ### Het toepassingsgebied (art. 7:765) -/
+
+/-- Art. 7:765: deze afdeling geldt voor aanneming van werk die strekt tot de bouw van een woning, bestaande uit een onroerende zaak of een bestanddeel daarvan, in opdracht van een natuurlijk persoon die niet handelt in de uitoefening van een beroep of bedrijf. Aanneming in de zin van art. 7:750 lid 1; `bouwtWoning` en `onroerendeZaakOfBestanddeel` zijn invoer. -/
+@[artikel "7:765"]
+def art7_765_afdeling (c : Contract) (opdrachtgever : Partij) (bouwtWoning onroerendeZaakOfBestanddeel : Bool) : Bool :=
+  art7_750_aanneming c && bouwtWoning && onroerendeZaakOfBestanddeel && opdrachtgever.consument
+
+/-- **Alleen een natuurlijk persoon die buiten beroep of bedrijf een woning laat bouwen, valt onder afdeling 2.** Een bedrijf of een rechtspersoon valt er niet onder, en werk in dienst evenmin. -/
+theorem art7_765_scope : art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ true true = true ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, true⟩ true true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨false, false⟩ true true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ false true = false ∧ art7_765_afdeling ⟨.werk .stoffelijkWerk true false, .geld⟩ ⟨true, false⟩ true true = false := by decide
+
+/-! ### De zekerheid vóór het aanbod (art. 7:765a) -/
+
+/-- Art. 7:765a lid 1, derde zin: of en op welke wijze de nakoming en de aansprakelijkheid door een verzekering of andere financiële zekerheid zijn gedekt. `nietGedekt`: de informatie zegt dat die er niet is of niet zal zijn; "of" beantwoord met nee is ook informeren (leeskeuze). `gedekt`: de vier onderdelen die de tekst "in ieder geval" noemt. -/
+@[artikel "7:765a" 1]
+inductive Dekkingsvermelding where
+  /-- Niet gedekt: de informatie zegt dat. -/
+  | nietGedekt
+  /-- Gedekt: de informatie ziet op de omvang, de dekkingsgraad, de looptijd en de som. -/
+  | gedekt (omvang dekkingsgraad looptijd som : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 7:765a lid 1: wat de aannemer de opdrachtgever vóór de binding meedeelt. Alle velden zijn feiten of open normen. -/
+@[artikel "7:765a" 1]
+structure Dekkingsinformatie where
+  /-- Lid 1, eerste zin: voordat de opdrachtgever gebonden is aan de overeenkomst of aan een daartoe strekkend aanbod. -/
+  voorBinding : Bool := false
+  /-- Lid 1, eerste zin: schriftelijk, op papier of elektronisch zoals art. 6:227a lid 1 dat toelaat. -/
+  schriftelijk : Bool := false
+  /-- Lid 1, eerste zin: ondubbelzinnig. -/
+  ondubbelzinnig : Bool := false
+  /-- Lid 1, eerste zin: op een voor de opdrachtgever duidelijke en begrijpelijke wijze. Open norm: invoer. -/
+  begrijpelijk : Bool := false
+  /-- Lid 1: of en, zo ja, op welke wijze de nakoming en de aansprakelijkheid is of zal worden gedekt. -/
+  dekking : Dekkingsvermelding
+  deriving DecidableEq, Repr
+
+/-- Art. 7:765a lid 1: voldoet de informatie aan de eisen van de eerste zin? Ja, als zij vóór de binding schriftelijk, ondubbelzinnig en begrijpelijk is, en de dekking is vermeld: niet gedekt, of gedekt met de vier onderdelen. -/
+@[artikel "7:765a" 1]
+def Dekkingsinformatie.voldoet (i : Dekkingsinformatie) : Bool :=
+  i.voorBinding && i.schriftelijk && i.ondubbelzinnig && i.begrijpelijk &&
+    (match i.dekking with
+      | .nietGedekt => true
+      | .gedekt omvang dekkingsgraad looptijd som => omvang && dekkingsgraad && looptijd && som)
+
+/-- Art. 7:765a lid 1: de plicht van de aannemer bij een overeenkomst onder afdeling 2. -/
+@[artikel "7:765a" 1]
+def art7_765a_lid1 (afdeling : Bool) (i : Dekkingsinformatie) : Bool := !afdeling || i.voldoet
+
+/-- Art. 7:765a lid 2: de informatie van lid 1 is een onderdeel van de overeenkomst, als zij is gegeven en de overeenkomst tot stand komt. De gevolgen van een afwijking (art. 6:74 e.v.) zijn hier niet uitgewerkt. -/
+@[artikel "7:765a" 2]
+def art7_765a_lid2_onderdeel (gegeven overeenkomstTotStand : Bool) : Bool := gegeven && overeenkomstTotStand
+
+/-- **Vóór de binding moet de aannemer schriftelijk, ondubbelzinnig en begrijpelijk zeggen of, en hoe, zijn werk gedekt is.** Zegt hij dat het gedekt is, dan moet hij omvang, dekkingsgraad, looptijd en som noemen. Een elektronisch document dat art. 6:227a lid 1 volgt, telt als schriftelijk. -/
+theorem art7_765a_informatie : let i : Dekkingsinformatie := { voorBinding := true, schriftelijk := true, ondubbelzinnig := true, begrijpelijk := true, dekking := .nietGedekt }
+    art7_765a_lid1 true i = true ∧ art7_765a_lid1 true ({ i with dekking := .gedekt true true true false }) = false ∧ art7_765a_lid1 true ({ i with dekking := .gedekt true true true true }) = true ∧ art7_765a_lid1 true ({ i with voorBinding := false }) = false ∧ art7_765a_lid1 false ({ i with voorBinding := false }) = true ∧ art7_765a_lid1 true ({ i with schriftelijk := (⟨true, true, true, true⟩ : ElektronischeVorm).alsSchriftelijk }) = true ∧ art7_765a_lid2_onderdeel true true = true ∧ art7_765a_lid2_onderdeel true false = false := by decide +kernel
+
+/-! ### De vorm en de bedenktijd (art. 7:766) -/
+
+/-- Art. 7:766 lid 3: de leden 1 en 2 gelden niet voor een woning op grond die de opdrachtgever al toebehoort, tenzij de overeenkomst met de koop van die grond samenhangt. -/
+@[artikel "7:766" 3]
+def art7_766_lid3_uitzondering (grondOpdrachtgever metKoopVanGrond : Bool) : Bool := grondOpdrachtgever && !metKoopVanGrond
+
+/-- Art. 7:766 lid 1 tot en met 3: gelden de leden 1 en 2 voor deze overeenkomst? Ja, als zij onder art. 7:765 valt en lid 3 haar niet uitzondert. -/
+@[artikel "7:766" 1, artikel "7:766" 2, artikel "7:766" 3]
+def art7_766_geldt (afdeling uitgezonderd : Bool) : Bool := afdeling && !uitgezonderd
+
+/-- Art. 7:766 lid 1: is de overeenkomst schriftelijk aangegaan? Op papier, of elektronisch zoals art. 6:227a lid 2 dat toelaat; 7:766 vereist geen publieke tussenkomst. Geldt de regel niet, dan is er geen eis. -/
+@[artikel "7:766" 1]
+def art7_766_lid1_vorm (geldt schriftelijk : Bool) (elektronisch : Option ElektronischeVorm) : Bool :=
+  !geldt || schriftelijk || elektronisch.any fun e => e.volstaatVoorOvereenkomst false
+
+/-- Art. 7:766 lid 2, eerste zin: de tussen partijen opgemaakte akte, of een afschrift, moet aan de opdrachtgever ter hand worden gesteld. -/
+@[artikel "7:766" 2]
+def art7_766_lid2_terhandstelling (geldt terHandGesteld : Bool) : Bool := !geldt || terHandGesteld
+
+/-- Art. 7:766 lid 2, tweede zin: de drie dagen na de terhandstelling, rekenend volgens de Algemene termijnenwet. `none`: nog niet ter hand gesteld, dan loopt er geen termijn. Dezelfde termijn als bij de koop van een woning (art. 7:2 lid 2). -/
+@[artikel "7:766" 2]
+def art7_766_lid2_laatsteDag (terHandGesteld : Option Dag) : Option Dag :=
+  terHandGesteld.bind fun d => AlgemeneTermijnenwet.einddag d (.dagen 3)
+
+/-- Art. 7:766 lid 2, derde zin: komt binnen zes maanden na de ontbinding weer een overeenkomst tot stand tussen dezelfde partijen over dezelfde woning, dan ontstaat het recht niet opnieuw. `true`: het recht ontstaat. -/
+@[artikel "7:766" 2]
+def art7_766_lid2_ontstaat (eerderOntbonden : Option Dag) (totStand : Dag) (zelfdePartijenEnWoning : Bool) : Bool :=
+  !(zelfdePartijenEnWoning && eerderOntbonden.any fun d => decide (d < totStand) && decide (totStand ≤ maandenLater d 6))
+
+/-- Art. 7:766 lid 2: mag de opdrachtgever op dag `d` ontbinden? Het recht moet ontstaan, de overeenkomst moet tot stand zijn gekomen, en `d` ligt niet na de laatste dag van de termijn. Leeskeuze, als bij art. 7:2 lid 2: zolang er niets ter hand is gesteld, is er geen laatste dag en mag hij altijd ontbinden. -/
+@[artikel "7:766" 2]
+def art7_766_lid2_magOntbinden (geldt : Bool) (totStand : Dag) (eerderOntbonden terHandGesteld : Option Dag) (zelfdePartijenEnWoning : Bool) (d : Dag) : Bool :=
+  geldt && art7_766_lid2_ontstaat eerderOntbonden totStand zelfdePartijenEnWoning && decide (totStand ≤ d) && ((art7_766_lid2_laatsteDag terHandGesteld).all fun l => decide (d ≤ l))
+
+/-- **Een woning op grond die de opdrachtgever al heeft, vraagt niets van dit alles. Op andermans grond vraagt zij een schriftelijke overeenkomst, een akte ter hand en drie dagen om te ontbinden.** Een akte die nog niet ter hand is gesteld, start de termijn niet. -/
+theorem art7_766_vorm_bedenktijd : art7_766_lid1_vorm (art7_766_geldt true false) false none = false ∧ art7_766_lid1_vorm (art7_766_geldt true false) true none = true ∧ art7_766_lid1_vorm (art7_766_geldt true (art7_766_lid3_uitzondering true false)) false none = true ∧ art7_766_lid1_vorm (art7_766_geldt true false) false (some (⟨true, true, true, true⟩ : ElektronischeVorm)) = true ∧ art7_766_lid1_vorm (art7_766_geldt true false) false (some (⟨true, true, true, false⟩ : ElektronischeVorm)) = false ∧ art7_766_lid2_terhandstelling (art7_766_geldt true false) false = false ∧ art7_766_lid2_laatsteDag none = none ∧ art7_766_lid2_laatsteDag (some (Datum.nr ⟨2026, 3, 2⟩)) = some (Datum.nr ⟨2026, 3, 5⟩) ∧ art7_766_lid2_laatsteDag (some (Datum.nr ⟨2026, 4, 2⟩)) = some (Datum.nr ⟨2026, 4, 8⟩) := by decide +kernel
+
+/-- **Na een ontbinding krijgt dezelfde opdrachtgever voor dezelfde woning binnen zes maanden geen tweede bedenktijd.** Ontbonden op 2 maart 2026: een overeenkomst op 2 september geeft geen recht, een op 3 september wel. Ontbinden kan tot en met de derde dag na de terhandstelling op 2 maart: tot en met 5 maart. -/
+theorem art7_766_lid2_tweedeKeer : art7_766_lid2_ontstaat (some (Datum.nr ⟨2026, 3, 2⟩)) (Datum.nr ⟨2026, 9, 2⟩) true = false ∧ art7_766_lid2_ontstaat (some (Datum.nr ⟨2026, 3, 2⟩)) (Datum.nr ⟨2026, 9, 3⟩) true = true ∧ art7_766_lid2_ontstaat (some (Datum.nr ⟨2026, 3, 2⟩)) (Datum.nr ⟨2026, 9, 2⟩) false = true ∧ art7_766_lid2_magOntbinden true (Datum.nr ⟨2026, 3, 2⟩) none (some (Datum.nr ⟨2026, 3, 2⟩)) true (Datum.nr ⟨2026, 3, 5⟩) = true ∧ art7_766_lid2_magOntbinden true (Datum.nr ⟨2026, 3, 2⟩) none (some (Datum.nr ⟨2026, 3, 2⟩)) true (Datum.nr ⟨2026, 3, 6⟩) = false ∧ art7_766_lid2_magOntbinden true (Datum.nr ⟨2026, 3, 2⟩) none (some (Datum.nr ⟨2026, 3, 2⟩)) true (Datum.nr ⟨2026, 3, 1⟩) = false := by decide +kernel
+
 /-- Art. 7:767 (en 7:26 lid 4): het hoogste bedrag dat als zekerheid in depot bij een notaris kan worden bedongen: 10% van de prijs. -/
 @[artikel "7:767", artikel "7:26" 4]
 def tienProcentDepot (prijs : Nat) : Nat := prijs / 10
@@ -484,6 +591,13 @@ theorem art7_767_vooruit (v w : Nat) : teVeelBetaald 12000000 (art7_767_verplich
   refine ⟨by decide, by decide, ?_, by decide⟩
   simp [teVeelBetaald, art7_767_verplichtTot, art6_203_terugvordering, Nat.le_max_left]
 
+/-- Art. 7:767: een beding dat de opdrachtgever een bedrag in depot laat storten bij een notaris, of vervangende zekerheid laat stellen, mag niet hoger zijn dan 10% van de aanneemsom. `bedrag`: het bedongen bedrag. -/
+@[artikel "7:767"]
+def art7_767_depotBeding (bedrag aanneemsom : Nat) : Bool := decide (bedrag ≤ tienProcentDepot aanneemsom)
+
+/-- **Een depot of zekerheid van meer dan tien procent van de aanneemsom kan niet worden bedongen.** Op een aanneemsom van € 300.000 is dat € 30.000; één cent meer mag niet. -/
+theorem art7_767_depot : art7_767_depotBeding 3000000 30000000 = true ∧ art7_767_depotBeding 3000001 30000000 = false := by decide
+
 /-- Art. 7:768 lid 1: wat de opdrachtgever op de laatste termijnen mag inhouden en bij een notaris in depot storten: hoogstens 5% van de aanneemsom. -/
 @[artikel "7:768" 1]
 def art7_768_depot (aanneemsom laatsteTermijnen : Nat) : Nat := min laatsteTermijnen (aanneemsom * 5 / 100)
@@ -491,6 +605,13 @@ def art7_768_depot (aanneemsom laatsteTermijnen : Nat) : Nat := min laatsteTermi
 /-- Art. 7:768 lid 2: stelde de aannemer de opdrachtgever op tijd schriftelijk in de gelegenheid: niet eerder dan een maand en uiterlijk twee maanden na de oplevering? -/
 @[artikel "7:768" 2]
 def art7_768_lid2_tijdig (opgeleverd brief : Dag) (schriftelijk : Bool) : Bool := schriftelijk && decide (maandenLater opgeleverd 1 ≤ brief) && decide (brief ≤ maandenLater opgeleverd 2)
+
+/-- Art. 7:768 lid 2, tweede zin: de aannemer stuurt een afschrift van die brief aan de notaris. `briefGestuurd`: de brief is gestuurd, tijdig of niet. Zonder afschrift kan de notaris niet uitbetalen na drie maanden (lid 3). -/
+@[artikel "7:768" 2]
+def art7_768_lid2_afschrift (briefGestuurd afschriftGestuurd : Bool) : Bool := !briefGestuurd || afschriftGestuurd
+
+/-- **Een brief aan de opdrachtgever zonder afschrift aan de notaris voldoet niet aan lid 2.** -/
+theorem art7_768_lid2_afschrift_stelling : art7_768_lid2_afschrift true false = false ∧ art7_768_lid2_afschrift true true = true ∧ art7_768_lid2_afschrift false false = true := by decide
 
 /-- Wat er met het depot gebeurde (art. 7:768 lid 3 en 4). -/
 @[artikel "7:768" 3, artikel "7:768" 4]
@@ -514,7 +635,7 @@ def Bouwdepot.naarAannemer (b : Bouwdepot) (d : Dag) : Nat :=
   if b.gelijkwaardigeZekerheid || b.uitspraakTegenDepot then b.bedrag
   else max (min b.toestemming b.bedrag) (if b.afschriftOntvangen && decide (maandenLater b.opgeleverd 3 < d) then b.bedrag - b.gehandhaafd else 0)
 
-/-- Art. 7:768 lid 5: schadevergoeding wegens een onterecht depot is de wettelijke rente (art. 6:119), maar over de eerste drie maanden na de oplevering niets. `van` en `tot`: het tijdvak waarover zij wordt gevraagd. -/
+/-- Art. 7:768 lid 5: is de opdrachtgever schadevergoeding verschuldigd wegens de depotstorting of de gelijkwaardige zekerheid, dan is die de wettelijke rente (art. 6:119), maar over de eerste drie maanden na de oplevering niets. Of hij die schade verschuldigd is, is invoer; `voet` is de rentevoet per dag. `van` en `tot`: het tijdvak waarover zij wordt gevraagd. -/
 @[artikel "7:768" 5]
 def art7_768_lid5_rente (voet : Dag → Nat) (depot : Nat) (opgeleverd van tot : Dag) : Nat :=
   let vanaf := max van (maandenLater opgeleverd 3 + 1)
@@ -527,9 +648,19 @@ theorem art7_768_vijfProcent : let o := Datum.nr ⟨2026, 3, 2⟩; let b : Bouwd
     b.naarAannemer (Datum.nr ⟨2026, 6, 2⟩) = 0 ∧ b.naarAannemer (Datum.nr ⟨2026, 6, 3⟩) = 1100000 ∧ { b with afschriftOntvangen := false }.naarAannemer (Datum.nr ⟨2027, 6, 3⟩) = 0 ∧
     { b with toestemming := 200000 }.naarAannemer o = 200000 ∧ { b with gelijkwaardigeZekerheid := true }.naarAannemer o = 1500000 ∧ { b with uitspraakTegenDepot := true }.naarAannemer o = 1500000 := by decide +kernel
 
-/-- **Over de eerste drie maanden kost een onterecht depot de opdrachtgever niets**, ook niet als er geen enkel gebrek was. Bij een verzonnen rente van 4% kost € 15.000 over het jaar daarna € 600. -/
+/-- **Over de eerste drie maanden kost een depot de opdrachtgever niets**, ook niet als er geen enkel gebrek was. Bij een verzonnen rente van 4% kost € 15.000 over het jaar daarna € 600. -/
 theorem art7_768_lid5_drieMaanden : let o := Datum.nr ⟨2026, 3, 2⟩; let voet : Dag → Nat := fun _ => 400
     art7_768_lid5_rente voet 1500000 o o (Datum.nr ⟨2026, 6, 3⟩) = 0 ∧ art7_768_lid5_rente voet 1500000 o o (Datum.nr ⟨2027, 6, 3⟩) = 60000 ∧
     art7_768_lid5_rente voet 1500000 o (Datum.nr ⟨2027, 6, 3⟩) (Datum.nr ⟨2028, 6, 3⟩) = 60000 := by decide +kernel
+
+/-! ## Afdeling 2: de bouw van een woning voor een natuurlijk persoon, de regel van art. 7:769 -/
+
+/-- Art. 7:769: van afdeling 2 kan niet ten nadele van de opdrachtgever worden afgeweken, behoudens bij een standaardregeling als bedoeld in art. 6:214. De feiten daarvoor zijn invoer, zoals bij art. 7:755. Het tweede deel van art. 7:769 (art. 6:262, voor zover art. 7:768 dat nodig heeft) valt binnen dezelfde reikwijdte en is hier niet apart uitgewerkt. -/
+@[artikel "7:769"]
+def art7_769_beding (afdeling tenNadele bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring : Bool) : Geldigheid :=
+  if afdeling then halfdwingend tenNadele (art6_214_geldt bedrijfOfBeroep soortEnSectorAangewezen commissieBenoemdEnBesluit goedgekeurd afgekondigdMetGoedkeuring) else .geldig
+
+/-- **Een woning die een natuurlijk persoon buiten beroep of bedrijf laat bouwen, beschermt art. 7:769: een ander beding dan in een standaardregeling mag niet ten nadele van hem.** Een beding dat de afdeling niet raakt, of dat de bescherming laat staan, is geldig. -/
+theorem art7_769_beding_stelling : art7_769_beding (art7_765_afdeling ⟨.werk .stoffelijkWerk false false, .geld⟩ ⟨true, false⟩ true true) true false false false false false = .vernietigbaar ∧ art7_769_beding true true true true true true true = .geldig ∧ art7_769_beding false true false false false false false = .geldig ∧ art7_769_beding true false false false false false false = .geldig := by decide
 
 end Wetgeving.BurgerlijkWetboek
