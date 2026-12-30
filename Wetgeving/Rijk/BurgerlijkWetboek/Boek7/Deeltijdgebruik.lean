@@ -93,6 +93,10 @@ def Deeltijdsoort.regelGeldt (s : Deeltijdsoort) (b : Deeltijdbepaling) : Bool :
   | .gebruikInDeeltijd | .vakantieproduct => true
   | .bijstandBijVerhandelen | .uitwisseling => !(b.letter == 'b' && b.lid == 6) && !(b.letter == 'e' && b.lid == 2 && b.onderdeel != some 'c')
 
+/-- **Wie helpt bij doorverkoop of ruil, heeft bijna dezelfde plichten als wie de timeshare verkoopt.** Alleen het verbod op "investering" en het vervallen van andere contracten dan het krediet gelden niet. -/
+theorem art7_50h_regels : [Deeltijdbepaling.mk 'b' 5 none, ⟨'b', 6, none⟩, ⟨'b', 7, none⟩, ⟨'c', 6, none⟩, ⟨'e', 1, none⟩, ⟨'e', 2, some 'a'⟩, ⟨'e', 2, some 'b'⟩, ⟨'e', 2, some 'c'⟩, ⟨'f', 2, none⟩].map Deeltijdsoort.uitwisseling.regelGeldt =
+    [true, false, true, true, true, false, false, true, true] ∧ ∀ b, Deeltijdsoort.uitwisseling.regelGeldt b = Deeltijdsoort.bijstandBijVerhandelen.regelGeldt b ∧ Deeltijdsoort.vakantieproduct.regelGeldt b = true := ⟨by decide, fun _ => ⟨rfl, rfl⟩⟩
+
 /-! ## Informatie vooraf (art. 7:50b en 7:50c) -/
 
 /-- De bijlagen bij Richtlijn 2008/122/EG met een model voor de informatie. -/
@@ -266,7 +270,7 @@ end Deeltijdbedenktijd
 theorem art7_50d_termijnen : let c := Datum.nr ⟨2026, 3, 2⟩; let a := Datum.nr ⟨2026, 3, 6⟩; let b (i f : Option Dag) : Deeltijdbedenktijd := ⟨c, a, i, f⟩
     (b (some c) (some c)).laatsteDag = Datum.nr ⟨2026, 3, 20⟩ ∧ (Deeltijdbedenktijd.mk c c (some c) (some c)).laatsteDag = Datum.nr ⟨2026, 3, 16⟩ ∧ (b none (some c)).laatsteDag = Datum.nr ⟨2026, 6, 20⟩ ∧ (b (some (Datum.nr ⟨2026, 4, 1⟩)) (some c)).laatsteDag = Datum.nr ⟨2026, 4, 15⟩ ∧
     (b (some (Datum.nr ⟨2026, 9, 1⟩)) (some c)).laatsteDag = Datum.nr ⟨2026, 6, 20⟩ ∧ (b (some c) none).laatsteDag = Datum.nr ⟨2027, 3, 20⟩ ∧ (b none none).laatsteDag = Datum.nr ⟨2027, 3, 20⟩ ∧ (b none (some (Datum.nr ⟨2026, 3, 10⟩))).laatsteDag = Datum.nr ⟨2026, 6, 20⟩ ∧
-    (b (some c) (some c)).ontbonden (Datum.nr ⟨2026, 3, 20⟩) true = true ∧ (b (some c) (some c)).ontbonden (Datum.nr ⟨2026, 3, 21⟩) true = false ∧ (b none none).ontbonden c false = false := by decide +kernel
+    (b (some c) (some c)).ontbonden (Datum.nr ⟨2026, 3, 20⟩) true = true ∧ (b (some c) (some c)).ontbonden (Datum.nr ⟨2026, 3, 21⟩) true = false ∧ (b none none).ontbonden c false = false ∧ (b none none).ontbonden c true = true ∧ (b none none).ontbonden (c - 1) true = false := by decide +kernel
 
 /-- **Zonder formulier duurt de bedenktijd bij timeshare precies even lang als bij een dienst op afstand waarvan de handelaar het ontbindingsrecht verzweeg** (art. 6:230o lid 2), als het afschrift meteen is gegeven. -/
 theorem art7_50d_alsArt6_230o (d : Dag) (i : Option Dag) (hi : i.all (· ≤ d) = true) (h3 : d ≤ jarenLater d 1) :
@@ -358,8 +362,8 @@ def art7_50g_opzeggen (termijnnummer : Nat) (verzoekOntvangen opgezegd : Dag) (v
 
 /-- **Een vakantieclub kan niet het eerste jaar alles innen, en elk jaar kan het lid eruit als de rekening komt.** Bij de eerste rekening nog niet: dan is er de bedenktijd. -/
 theorem art7_50g_vakantieclub (r : Dag) : art7_50g_gelijkeTermijnen [90000, 10000, 10000] = false ∧ art7_50g_gelijkeTermijnen [30000, 30000, 30000] = true ∧ art7_50g_onverschuldigd 30000 90000 = some (.geldsom 60000) ∧ art7_50g_onverschuldigd 30000 30000 = none ∧
-    art7_50g_opzeggen 1 r r = false ∧ art7_50g_opzeggen 2 r (r + 14) = true ∧ art7_50g_opzeggen 2 r (r + 15) = false ∧ art7_50g_verzoek r (r + 14) true = true ∧ art7_50g_verzoek r (r + 13) true = false ∧ art7_50g_verzoek r (r + 14) false = false := by
-  refine ⟨by decide, by decide, by decide, by decide, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [art7_50g_opzeggen, art7_50g_verzoek]
+    art7_50g_opzeggen 1 r r = false ∧ art7_50g_opzeggen 2 r r = true ∧ art7_50g_opzeggen 2 r (r + 14) = true ∧ art7_50g_opzeggen 2 r (r + 15) = false ∧ art7_50g_verzoek r (r + 14) true = true ∧ art7_50g_verzoek r (r + 13) true = false ∧ art7_50g_verzoek r (r + 14) false = false := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [art7_50g_opzeggen, art7_50g_verzoek]
 
 /-- Art. 7:50h onder b 2°: de bedenktijd van een uitwisselingsovereenkomst. Is zij samen met en op hetzelfde moment als een timeshare aangeboden, dan loopt voor beide één termijn, berekend volgens art. 7:50d lid 1. Leeskeuze: het beginpunt van de timeshare telt, zonder de verlengingen van lid 2 en 3. -/
 @[artikel "7:50h"]

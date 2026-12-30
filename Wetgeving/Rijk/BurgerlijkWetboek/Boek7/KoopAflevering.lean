@@ -232,7 +232,7 @@ def Proefkoop.werkt (p : Proefkoop) (d : Dag) : Bool := Voorwaarde.opschortend.w
 
 /-- **Wie een matras op proef te lang houdt, heeft haar gekocht.** Tot dan is een ongeluk met het matras voor de winkel (art. 7:46). -/
 theorem art7_45_matras : let p : Proefkoop := { beoordelenTot := 30 }; let v (p : Proefkoop) : Koopverloop := { afgeleverd := some 1, definitief := some p.definitiefOp }
-    p.werkt 30 = false ∧ p.werkt 31 = true ∧ { p with geweigerd := some 30 }.werkt 99 = false ∧ { p with geweigerd := some 31 }.werkt 31 = true ∧ { p with goedgekeurd := some 5 }.werkt 5 = true ∧ { p with goedgekeurd := some 5 }.werkt 4 = false ∧
+    p.werkt 30 = false ∧ p.werkt 31 = true ∧ { p with geweigerd := some 30 }.werkt 99 = false ∧ { p with geweigerd := some 31 }.werkt 31 = true ∧ { p with goedgekeurd := some 5 }.werkt 5 = true ∧ { p with goedgekeurd := some 5 }.werkt 4 = false ∧ { p with goedgekeurd := some 40 }.werkt 31 = true ∧
     (v p).risicoKoper 30 = false ∧ (v p).risicoKoper 31 = true ∧ (v { p with geweigerd := some 20 }).risicoKoper 99 = false := by decide
 
 end Wetgeving.BurgerlijkWetboek

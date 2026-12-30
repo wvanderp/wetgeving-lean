@@ -122,7 +122,7 @@ def DigitaalContract.onderKooptitel (c : DigitaalContract) : Bool := c.bijZaak.a
 
 /-- **Voor een film op dvd zegt geen van beide titels wanneer zij geleverd moet zijn.** Titel 1AA sluit art. 7:50ac en 7:50ah uit voor dragers, en art. 7:5a lid 2 sluit de hele kooptitel uit, dus ook de levertijd van art. 7:9 lid 4 en het verzuim van art. 7:19a. Alleen de algemene regels van Boek 6 blijven over. -/
 theorem art7_50ab_dvd : let dvd : DigitaalContract := { tegenprestatie := .prijs 1500, alleenDrager := true }
-    dvd.artikelGeldt "ac" = false ∧ dvd.artikelGeldt "ah" = false ∧ dvd.onderKooptitel = false ∧ dvd.artikelGeldt "ai" = true ∧ { dvd with alleenDrager := false }.artikelGeldt "ac" = true ∧
+    dvd.artikelGeldt "ac" = false ∧ dvd.artikelGeldt "ah" = false ∧ dvd.onderKooptitel = false ∧ dvd.artikelGeldt "ai" = true ∧ { dvd with bijZaak := some {} }.onderKooptitel = false ∧ { dvd with bijZaak := some {}, alleenDrager := false }.onderKooptitel = true ∧ { dvd with alleenDrager := false }.artikelGeldt "ac" = true ∧
     ({ tegenprestatie := .prijs 1500, metInternetOfTelefonie := true } : DigitaalContract).artikelGeldt "al" = false ∧ ({ tegenprestatie := .prijs 1500, metInternetOfTelefonie := true } : DigitaalContract).artikelGeldt "ai" = true ∧ ({ tegenprestatie := .prijs 1500 } : DigitaalContract).artikelGeldt "al" = true := by decide
 
 /-- Art. 7:50ab lid 5: blijft de consument gebonden als hij zijn toestemming voor persoonsgegevens intrekt (art. 7 lid 3 AVG)? Alleen als hij ook betaalt. -/
@@ -379,7 +379,7 @@ def digitaleAfwikkeling : List (String × Option Nat) := [("50ai", some 7), ("50
 theorem art7_50al_films : let w : DigitaleWijziging := { nadelig := true }
     w.toegestaan = true ∧ w.magOntbinden 100 110 140 = true ∧ w.magOntbinden 100 110 141 = false ∧ w.magOntbinden 120 110 150 = true ∧ { w with ongewijzigdHoudenKan := true }.magOntbinden 100 110 111 = false ∧ { w with gevolgenGering := true }.magOntbinden 100 110 111 = false ∧ ({} : DigitaleWijziging).magOntbinden 100 110 111 = false ∧
     { w with voorafOpDuurzameDrager := false }.toegestaan = false ∧ ({ voorafOpDuurzameDrager := false } : DigitaleWijziging).toegestaan = true ∧ { w with contractMetReden := false }.toegestaan = false ∧ { w with zonderKosten := false }.toegestaan = false ∧ { w with duidelijkGemeld := false }.toegestaan = false ∧
-    { w with gedurendePeriode := false }.toegestaan = false ∧ digitaleAfwikkeling.length = 4 := by decide
+    { w with gedurendePeriode := false }.toegestaan = false ∧ digitaleAfwikkeling.length = 4 ∧ digitaleAfwikkeling.contains ("50ai", some 7) = true := by decide
 
 /-! ## Verhaal, betalen en dwingend recht (art. 7:50am, 7:50an en 7:50ap) -/
 

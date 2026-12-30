@@ -29,8 +29,8 @@ def art7_750_titelGeldt (c : Contract) (aardVerzet : Bool) : Bool := match c.pre
 
 /-- **De metselaar in loondienst is geen aannemer, en aanneming is nooit opdracht of koop.** -/
 theorem art7_750_metselaar (z v : Bool) (c : Contract) : art7_750_aanneming ⟨.werk .stoffelijkWerk false z, .geld⟩ = true ∧ art7_750_aanneming ⟨.werk .stoffelijkWerk true z, .geld⟩ = false ∧
-    art7_750_aanneming ⟨.werk .stoffelijkWerk false z, .anders⟩ = false ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk false z, .anders⟩ v = !v ∧ (art7_750_aanneming c = true → art7_400_opdracht c = false ∧ art7_1_koop c = false) := by
-  refine ⟨rfl, rfl, rfl, by cases v <;> rfl, fun h => ?_⟩
+    art7_750_aanneming ⟨.werk .stoffelijkWerk false z, .anders⟩ = false ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk false z, .anders⟩ v = !v ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk true z, .geld⟩ v = false ∧ art7_750_titelGeldt ⟨.werk .stoffelijkWerk false z, .geld⟩ v = true ∧ art7_750_titelGeldt ⟨.werk .dienst false z, .geld⟩ v = false ∧ (art7_750_aanneming c = true → art7_400_opdracht c = false ∧ art7_1_koop c = false) := by
+  refine ⟨rfl, rfl, rfl, by cases v <;> rfl, rfl, by cases v <;> rfl, rfl, fun h => ?_⟩
   obtain ⟨p, t⟩ := c
   cases p with
   | werk s d z => cases s <;> simp_all [art7_750_aanneming, art7_400_opdracht, art7_1_koop]

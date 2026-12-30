@@ -150,12 +150,12 @@ def art7_21_lid3_goed (binnenRedelijkeTermijn ernstigeOverlast : Bool) : Bool :=
 /-- Art. 7:21 lid 6: wat de consument op de verkoper kan verhalen als een ander herstelt: de kosten, zodra een schriftelijke aanmaning met een redelijke tijd zonder resultaat is verlopen. -/
 @[artikel "7:21" 6]
 def Koopgebrek.verhaalHerstel (g : Koopgebrek) (aanmaning : Ingebrekestelling) (hersteld : Option Dag) (d : Dag) (kosten : Nat) : Nat :=
-  if g.consumentenkoop && g.magHerstel && aanmaning.verzuimVanaf.any (· ≤ d) && !hersteld.any (· < d) then kosten else 0
+  if g.consumentenkoop && g.magHerstel && aanmaning.verzuimVanaf.any (· ≤ d) && !hersteld.any (· ≤ d) then kosten else 0
 
 /-- **Eerst schriftelijk aanmanen, dan pas naar een andere reparateur.** Bellen is niet genoeg. Voor een koop tussen bedrijven staat deze weg hier niet. -/
 theorem art7_21_lid6_reparateur (k : Nat) : let a (v : Verklaringsvorm) : Ingebrekestelling := .aanmaning v ⟨some 10, 10, false, none⟩ 24 true
-    ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) none 25 k = k ∧ ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) none 24 k = 0 ∧ ({} : Koopgebrek).verhaalHerstel (a .mondeling) none 25 k = 0 ∧ ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) (some 20) 25 k = 0 ∧
-    ({ consumentenkoop := false } : Koopgebrek).verhaalHerstel (a .schriftelijk) none 25 k = 0 := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) none 25 k = k ∧ ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) none 24 k = 0 ∧ ({} : Koopgebrek).verhaalHerstel (a .mondeling) none 25 k = 0 ∧ ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) (some 25) 25 k = 0 ∧ ({} : Koopgebrek).verhaalHerstel (a .schriftelijk) (some 26) 25 k = k ∧
+    ({ consumentenkoop := false } : Koopgebrek).verhaalHerstel (a .schriftelijk) none 25 k = 0 := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Ontbinden of minder betalen (art. 7:22) -/
 

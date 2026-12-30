@@ -251,7 +251,7 @@ theorem art7_3_lid3_bewind (i : Dag) (e : Leveringsrecht) : (LaterFeit.bewind i 
 
 /-- **De bescherming duurt zes maanden, en daarna is het alsof zij er nooit was.** Ingeschreven op 2 maart 2026, verkoper failliet op 1 april. Wordt op 2 september geleverd, dan is de koper veilig; levert men op 3 september, dan niet. Een nieuwe inschrijving kan pas na nog eens zes maanden. -/
 theorem art7_3_lid4_halfJaar : let i := Datum.nr ⟨2026, 3, 2⟩; let f : LaterFeit := .insolventie (Datum.nr ⟨2026, 4, 1⟩); let e : Leveringsrecht := ⟨"koper", i⟩; let na := Datum.nr ⟨2026, 10, 1⟩
-    f.koperBeschermd i e (some (Datum.nr ⟨2026, 9, 2⟩)) na = true ∧ f.koperBeschermd i e (some (Datum.nr ⟨2026, 9, 3⟩)) na = false ∧ f.koperBeschermd i e none (Datum.nr ⟨2026, 9, 2⟩) = true ∧ f.koperBeschermd i e none (Datum.nr ⟨2026, 9, 3⟩) = false ∧ f.koperBeschermd i e none (i - 1) = false ∧
+    f.koperBeschermd i e (some (Datum.nr ⟨2026, 9, 2⟩)) na = true ∧ f.koperBeschermd i e (some (Datum.nr ⟨2026, 9, 3⟩)) na = false ∧ f.koperBeschermd i e none (Datum.nr ⟨2026, 9, 2⟩) = true ∧ f.koperBeschermd i e none (Datum.nr ⟨2026, 9, 3⟩) = false ∧ f.koperBeschermd i e none (i - 1) = false ∧ art7_3_lid4_werkt i none i = true ∧
     let opnieuw : Koopinschrijving := { goed := voorbeeldGrond, eerderVervallen := some (maandenLater i 6) }
     opnieuw.mogelijk (Datum.nr ⟨2027, 3, 2⟩) = false ∧ opnieuw.mogelijk (Datum.nr ⟨2027, 3, 3⟩) = true := by decide +kernel
 

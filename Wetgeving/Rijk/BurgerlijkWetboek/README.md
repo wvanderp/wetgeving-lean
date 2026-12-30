@@ -543,6 +543,20 @@ Welke partijen titel 2 onder c en d van 7:52 bedoelt, hangt af van art. 1:1 Wet 
 - **7:50d lid 2 en 3**: ontbreken informatie en formulier allebei, dan telt de langste verlenging.
 - **7:50h onder b 2°**: de enkele termijn is die van 7:50d lid 1, zonder de verlengingen van lid 2 en 3.
 
+### Breekproef op titel 1, 1AA, 1A en 2
+
+Op 30 december 2026 is in de rekenregels van deze titels, zonder `Overeenkomsten.lean`, elk getal, elke vergelijking, elke ontkenning, elke en/of en elk minimum of maximum een voor een veranderd, met een script en zonder steekproef.
+Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt die proef niet.
+
+| Titel | Veranderingen | Eerst gemist | Na nieuwe stellingen |
+|---|---|---|---|
+| 1 (met `AannemingVanWerk.lean`) | 403 | 8 | 3 |
+| 1AA | 86 | 3 | 0 |
+| 1A | 92 | 4 | 1 |
+| 2 | 73 | 3 | 2 |
+
+De zes die overblijven, veranderen de uitkomst niet, bijvoorbeeld een ander niet-bestaand lid of een grens waar de rente toch nul is. De proef bracht één fout aan het licht: herstelde de verkoper op de dag zelf, dan kon de koper bij 7:21 lid 6 toch nog kosten verhalen.
+
 ## Boek 7, titel 4: huur
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.

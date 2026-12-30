@@ -81,6 +81,12 @@ def Aanbieding.inschrijven (a : Aanbieding) : Bool := a.stukkenVolledig && a.and
 @[artikel "3:19" 2, artikel "3:19" 3]
 def Aanbieding.inschrijvingstijdstip (a : Aanbieding) : Option Nat := if a.inschrijven then some a.tijdstip else none
 
+/-- **Wie zijn stukken een minuut eerder aanbiedt, gaat voor, ook als de bewaarder ze pas later verwerkt.** Een onvolledig stuk krijgt geen tijdstip, hoe vroeg het ook kwam. -/
+theorem art3_19_lid2_minuut (d m : Nat) (h : m + 1 < 1440) : let a (m : Nat) : Aanbieding := ⟨d, m, true, true⟩
+    (a m).inschrijvingstijdstip = some (d * 1440 + m) ∧ (∀ v : Bool, (Aanbieding.mk d m v false).inschrijvingstijdstip = none ∧ (Aanbieding.mk d m false v).inschrijvingstijdstip = none) ∧ (a (m + 1)).tijdstip < (Aanbieding.mk (d + 1) 0 true true).tijdstip := by
+  refine ⟨rfl, fun v => by cases v <;> exact ⟨rfl, rfl⟩, ?_⟩
+  simp only [Aanbieding.tijdstip]; omega
+
 /-- Vermoedens die de bewaarder mag melden (art. 3:19 lid 4). -/
 @[artikel "3:19" 4]
 inductive BewaarderVermoeden where
@@ -253,6 +259,10 @@ def Belanghebbende.cassatie (b : Belanghebbende) : Bool := b == .verschenen
 /-- Art. 3:27 lid 3: tegenbewijs staat alleen open voor wie niet bij name was gedagvaard en niet verscheen, en niet tegen een opvolger onder bijzondere titel die de onjuistheid niet kende. -/
 @[artikel "3:27" 3]
 def Belanghebbende.tegenbewijs (b : Belanghebbende) (tegenOnwetendeOpvolger : Bool) : Bool := b == .openbaarOpgeroepen && !tegenOnwetendeOpvolger
+
+/-- **Wie bij name is gedagvaard en wegblijft, staat het slechtst**: geen cassatie en ook geen tegenbewijs. Wie alleen in de krant werd opgeroepen, mag later nog bewijzen dat het vonnis niet klopt, maar niet tegen een koper die van niets wist. -/
+theorem art3_27_wegblijven (o : Bool) : [Belanghebbende.verschenen, .bijNameNietVerschenen, .openbaarOpgeroepen].map (·.cassatie) = [true, false, false] ∧ Belanghebbende.bijNameNietVerschenen.tegenbewijs o = false ∧ Belanghebbende.verschenen.tegenbewijs o = false ∧
+    Belanghebbende.openbaarOpgeroepen.tegenbewijs o = !o := by cases o <;> decide
 
 /-- Art. 3:27 lid 1 en 4 en 3:29 lid 2 en 4: na openbare oproeping en dagvaarding van de ingeschrevenen kan de rechter eerst maatregelen en bewijs bevelen. Het vonnis gaat het register pas in als het in kracht van gewijsde is. -/
 @[artikel "3:27" 1, artikel "3:27" 4, artikel "3:29" 2, artikel "3:29" 4]

@@ -178,7 +178,7 @@ def Koopbenadeelde.vergoeding (b : Koopbenadeelde) (prijs : Nat) (dagprijs dekki
     | none => dagprijs.elim 0 (b.verschil prijs))
 
 /-- **Levert de verkoper de tarwe van € 200 niet en kost zij die dag € 260, dan krijgt de koper € 60, ook als hij niets anders kocht.** Kocht hij redelijk elders voor € 250, dan € 50. Hogere schade mag hij bewijzen. Daalt de prijs, dan heeft juist de verkoper schade als de koper afhaakt. -/
-theorem art7_36_tarwe : Koopbenadeelde.koper.vergoeding 20000 (some 26000) none false 0 = 6000 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 26000) (some 25000) true 0 = 5000 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 26000) (some 40000) false 0 = 6000 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 26000) none false 9000 = 9000 ∧
+theorem art7_36_tarwe : Koopbenadeelde.koper.vergoeding 20000 (some 26000) none false 0 = 6000 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 26000) (some 25000) true 0 = 5000 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 26000) (some 40000) false 0 = 6000 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 26000) none false 9000 = 9000 ∧ Koopbenadeelde.koper.vergoeding 20000 none none true 0 = 0 ∧
     Koopbenadeelde.verkoper.vergoeding 20000 (some 15000) none false 0 = 5000 ∧ Koopbenadeelde.verkoper.vergoeding 20000 (some 26000) none false 0 = 0 ∧ Koopbenadeelde.koper.vergoeding 20000 (some 15000) none false 0 = 0 ∧
     art7_36_dagprijs .koper (some 26000) false (some 24000) 1000 = some 26000 ∧ art7_36_dagprijs .koper none false (some 24000) 1000 = some 25000 ∧ art7_36_dagprijs .verkoper (some 26000) true (some 24000) 1000 = some 23000 ∧ art7_36_dagprijs .koper none false none 0 = none := by decide
 
