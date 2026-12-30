@@ -91,6 +91,17 @@ def lean(bestand, zoekpad, uitvoer=None, hoofdmap=WORTEL):
     return int(fout[1])
 
 
+def koppel(naar, van):
+    """Een link van `naar` naar `van`. Windows staat symbolische links niet zomaar toe, wel junctions en harde links."""
+    if os.name != "nt":
+        naar.symlink_to(van)
+    elif van.is_dir():
+        import _winapi
+        _winapi.CreateJunction(str(van), str(naar))
+    else:
+        os.link(van, naar)
+
+
 def schaduw(map_, module, olean):
     """Een zoekpad waarin alleen `module` anders is; de rest zijn links naar de echte bouw."""
     hier, echt = map_, BOUW
@@ -99,7 +110,7 @@ def schaduw(map_, module, olean):
         hier.mkdir(exist_ok=True)
         for p in echt.iterdir():
             if p.name not in (deel, delen[-1] + ".olean") or (p.name == deel and deel == delen[-1]):
-                (hier / p.name).symlink_to(p)
+                koppel(hier / p.name, p)
         hier, echt = hier / deel, echt / deel
     olean.rename(hier.parent / f"{delen[-1]}.olean")
 
@@ -194,7 +205,9 @@ def main():
     p.add_argument("--taken", type=int, default=2, help="hoeveel keer Lean tegelijk; elk vraagt tot 2 GB")
     a = p.parse_args()
 
-    LEAN = subprocess.run(["lake", "env", "which", "lean"], cwd=WORTEL, capture_output=True, text=True, check=True).stdout.strip()
+    # Niet met `which`: dat bestaat niet op Windows, of geeft daar een pad dat Python niet kan openen.
+    map_ = subprocess.run(["lake", "env", "lean", "--print-prefix"], cwd=WORTEL, capture_output=True, text=True, check=True).stdout.strip()
+    LEAN = str(pathlib.Path(map_, "bin", "lean.exe" if os.name == "nt" else "lean"))
     alle = [Bestand(f) for m in HOOFDMAPPEN for f in sorted((WORTEL / m).rglob("*.lean"))]
     gekozen = {f.resolve() for f in lees.bestanden(a.paden)}
     doel = [b for b in alle if b.pad in gekozen and "Scenarios" not in b.pad.parts]
