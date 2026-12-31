@@ -1296,7 +1296,7 @@ Toestand 9 december 2026 van BWBR0005290. Het bestand is `Boek7/Bewaarneming.lea
 | Artikel | Regel |
 |---|---|
 | 7:600 | `art7_600_bewaarneming` (met 7:400 lid 1, 3:2a lid 2 en 7:610) |
-| 7:601 lid 1 | `art7_601_lid1_loon` (het beroep); `art7_601_loonVerschuldigd` (met `bewaarloonBedongen`, 7:617 lid 1) |
+| 7:601 lid 1 | `art7_601_lid1_loon` (het beroep); `art7_601_loonVerschuldigd` (met `bewaarloonBedongen`, een lezing buiten 7:601 en 7:617) |
 | 7:601 lid 2 | `art7_601_lid2_hoogte` |
 | 7:601 lid 3 | `art7_601_lid3_vergoeding` |
 | 7:602 | `art7_602_oorzaak` (zorg als invoer; schuld in de zin van 6:75) |
@@ -1350,7 +1350,7 @@ Elk lid met een norm heeft een regel.
 
 - **7:600 en dieren**: een dier is een zaak in de zin van 7:600 via 3:2a lid 2. Andere lezing: alleen zaken in de zin van 3:2. De stelling `art7_600_dier` laat het verschil zien.
 - **7:600 en 7:610 lid 2**: bewaren in dienst tegen loon voor zekere tijd voldoet aan beide omschrijvingen. Volgens 7:610 lid 2 gelden de bepalingen naast elkaar, en bij strijd gaat 7:610 voor. Deze regel blijft dus gelden; de strijd zelf is niet beslist. Andere lezing: de in-dienst-bewaring is alleen een arbeidsovereenkomst en valt dan buiten 7:600.
-- **7:601 lid 1 en loon**: lid 1 noemt alleen het beroep. Loon in de zin van 7:617 lid 1 (geld of in natura) is elke tegenprestatie die geen `geen` is; dat komt uit de overeenkomst (`bewaarloonBedongen`), niet uit lid 1. Andere lezing: alleen geld is loon in de zin van 7:601.
+- **7:601 lid 1 en bewaarloon** (`bewaarloonBedongen`): lid 1 noemt alleen het beroep. Dat bedongen loon, de tegenprestatie die niet `geen` is, is een eigen lezing: geen van de teksten zegt het uitdrukkelijk. 7:617 lid 1 geldt niet hier; dat artikel regelt alleen de vorm van loon in de arbeidsovereenkomst van titel 10. De lezing is gekozen omdat 7:603 lid 3 de bewaring "niet tegen bewaarloon" onderscheidt van de bewaring tegen vergoeding, en een tegenprestatie in natura is ook een vergoeding. Andere lezing: alleen geld is bewaarloon (`bewaarloonGeldLezing`). De twee lezingen verschillen alleen bij `.anders` (`art7_601_lezingen_verschil_alleen_anders`); `art7_603_lid3_lezingGeld` laat zien wat dat voor 7:603 lid 3 betekent.
 - **7:601 lid 2**: het gebruikelijke loon gaat voor het redelijke loon, en is geen gebruikelijk loon, dan geldt het redelijke. Andere lezing: de rechter bepaalt beide.
 - **7:602**: het niet in acht nemen van de zorg is schuld in de zin van 6:75 (`art7_602_oorzaak`). Andere lezing: schuld is een afzonderlijk oordeel over verwijtbaarheid, en het niet nemen van de zorg is daarvan één feit.
 - **7:603 lid 3**: de uitzondering geldt alleen voor een gratis bewaring waarin de bewaarnemer door niet-toerekenbare omstandigheden moest onderbewaren. Lezing: "genoodzaakt" en "door niet toe te rekenen omstandigheden" zijn één voorwaarde (één vlag), want de tekst koppelt ze met "ten gevolge van".
@@ -1371,7 +1371,7 @@ Elk lid met een norm heeft een regel.
 
 ### Breekproef
 
-Op 31 december 2026 is met `breek.sh --alles` elke verandering in `Bewaarneming.lean` gemaakt: 40 veranderingen, 35 gevangen en 5 gemist. In de eerste ronde waren er 35 gevangen en 5 gemist; de grens binnen de termijn (`art7_608_pas_na_verzuim`) en de onderbewaarnemer (`art7_608_lid3_voorbeeld`) zijn daarna als stelling toegevoegd. Na de tegenlezing is 7:606 herzien (`art7_606_teruggave`, ondeelbaar); de verandering van `ondeelbaar` wordt door `art7_606_hoofdelijk` gevangen. De vijf gemiste veranderen geen uitkomst van een regel: twee zijn een vlag van de voorbeeldbewaring `bewaringVoorbeeldOmNiet` (7:600 kijkt daar niet naar), één is `opeisbaar` van de voorbeeldtekortkoming (de termijngrond gebruikt die niet), en twee zijn `bijRechtsopvolging` in 7:606 (bij beide opties is de uitkomst hetzelfde).
+Op 31 december 2026 is met `breek.sh --alles` elke verandering in `Bewaarneming.lean` gemaakt: 41 veranderingen, 36 gevangen en 5 gemist. In de eerste ronde waren er 35 gevangen en 5 gemist; de grens binnen de termijn (`art7_608_pas_na_verzuim`) en de onderbewaarnemer (`art7_608_lid3_voorbeeld`) zijn daarna als stelling toegevoegd. Na de tegenlezing is 7:606 herzien (`art7_606_teruggave`, ondeelbaar); de verandering van `ondeelbaar` wordt door `art7_606_hoofdelijk` gevangen. De vijf gemiste veranderen geen uitkomst van een regel: twee zijn een vlag van de voorbeeldbewaring `bewaringVoorbeeldOmNiet` (7:600 kijkt daar niet naar), één is `opeisbaar` van de voorbeeldtekortkoming (de termijngrond gebruikt die niet), en twee zijn `bijRechtsopvolging` in 7:606 (bij beide opties is de uitkomst hetzelfde).
 
 ## Interpretatiekeuzes
 
