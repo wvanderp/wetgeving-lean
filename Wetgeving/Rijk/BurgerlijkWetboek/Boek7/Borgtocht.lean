@@ -31,6 +31,17 @@ Leeskeuzes, op één plek:
 - Art. 7:856 lid 2: "tijdig" betekent dat de mededeling vóór de dag van de kosten is gedaan. Op dezelfde dag is het te laat.
 
 Niet uitgewerkt in afdeling 1: het bedrag van de kosten (`kosten` is invoer), de hoofdsom van de rente (invoer), en de stuiting van de verjaring van de hoofdvordering (invoer, als resultaat van `verjaringMet`).
+
+Afdeling 2 (art. 7:857–7:864), leeskeuzes:
+- Art. 7:857: de uitzondering vraagt vier feiten tegelijk: een nv of bv, de borg als bestuurder, de meerderheid der aandelen alleen of met medebestuurders, en de normale uitoefening van het bedrijf van die vennootschap. Dan geldt de afdeling niet. Een stichting, of een bv zonder meerderheid, valt wel binnen de afdeling.
+- Art. 7:858 lid 2: "ongeacht dit maximum" is gelezen als "ook als er een maximum is": rente en kosten komen bovenop het gekapte bedrag. Zonder geldige borgtocht (lid 1) vordert niemand er rente of kosten over. Andere lezing: ook bij nietigheid blijven rente en kosten verschuldigd. De rente loopt over de hoofdsom na het maximum, want dat is wat de borg werkelijk schuldig is.
+- Art. 7:861 lid 1, onder b: "na vijf jaren" is vanaf de dag `jarenLater aangegaan 5`, en die dag zelf telt mee. Andere lezing: pas de dag erna. Boek 3 rekent een termijn van vijf jaar zo dat de vijfde verjaardag de laatste dag is (`Verjaringstermijn.laatsteDag` in `Boek3/Verjaring.lean`), en dat steunt die andere lezing. De ATW-regel over het tellen van jaren is niet gecontroleerd; de tekst staat niet in bw-bron. Het recht van opzegging is dat van de borg ("kan").
+- Art. 7:861 lid 2: "reeds ontstaan" is vóór de dag van opzegging. Een verbintenis die op die dag ontstaat, telt niet mee.
+- Art. 7:861 lid 4: "nadat" is op een dag vóór die van de rechtshandeling. Op dezelfde dag telt het niet.
+- Art. 7:862, onder b: "met het oog op diens mogelijke subrogatie" wordt op het moment van de voldoening gelezen: de grond van art. 6:150 is die van dat moment (`gaatOver`), en het beding is gemaakt bij het aangaan. Andere lezing: de mogelijkheid van subrogatie op het moment van het beding telt. Dan hoort de grond bij dat moment, ook als zij bij de voldoening is weggevallen.
+- Art. 7:863: "met een andere inhoud" is een eis; een overeenkomst met dezelfde inhoud valt er niet onder.
+- Art. 7:864 lid 1, eerste zin: wat de afdeling de opdrachtgever als borg zou hebben belet, is invoer (`geblokkeerd`). Een voorbeeld rekent het uit met art. 7:858 lid 1. Dat is het effect van de hele afdeling; wat de opdrachtnemer verder terugkrijgt, volgt uit andere regels en is hier niet gemodelleerd.
+- Art. 7:864 lid 1, tweede zin: de opzegging van art. 7:861 geldt onder dezelfde voorwaarden als de eerste zin (`geldt`). Gekozen is de naaste lezing: de tweede zin volgt op die voorwaarden in hetzelfde lid. Andere lezing: de tweede zin staat op zichzelf en geldt ook als de opdrachtgever geen persoon onder art. 7:857 is, of geen opdracht voor rekening. Open: lid 2 laat afwijken "van het eerste lid", en dat lid bevat ook de tweede zin. Of een geldige afwijking ook de opzegging uit de tweede zin wegneemt, is hier niet gemodelleerd.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -304,16 +315,6 @@ theorem art7_856_lid2_tijdig :
 
 /-! ## Afdeling 2: borgtocht buiten beroep of bedrijf (art. 7:857–7:864) -/
 
-/-! Leeskeuzes van afdeling 2, op één plek:
-- Art. 7:857: de uitzondering vraagt vier feiten tegelijk: een nv of bv, de borg als bestuurder, de meerderheid der aandelen alleen of met medebestuurders, en de normale uitoefening van het bedrijf van die vennootschap. Dan geldt de afdeling niet. Een stichting, of een bv zonder meerderheid, valt wel binnen de afdeling.
-- Art. 7:858 lid 2: rente en kosten gaan buiten het maximum. Zonder geldig maximum is de borgtocht nietig, dus vordert niemand er rente of kosten over. Andere lezing: die blijven verschuldigd. De rente loopt over de hoofdsom na het maximum, want dat is wat de borg werkelijk schuldig is.
-- Art. 7:861 lid 1, onder b: "na vijf jaren" is vanaf de dag `jarenLater aangegaan 5`, en die dag zelf telt mee. Andere lezing: pas de dag erna. Het recht van opzegging is dat van de borg ("kan").
-- Art. 7:861 lid 2: "reeds ontstaan" is vóór de dag van opzegging. Een verbintenis die op die dag ontstaat, telt niet mee.
-- Art. 7:861 lid 4: "nadat" is op een dag vóór die van de rechtshandeling. Op dezelfde dag telt het niet.
-- Art. 7:864 lid 1: wat de afdeling de opdrachtgever als borg zou hebben belet, is invoer (`geblokkeerd`). Een voorbeeld rekent het uit met art. 7:858 lid 1.
-- Art. 7:863: "met een andere inhoud" is een eis; een overeenkomst met dezelfde inhoud valt er niet onder.
--/
-
 /-! ### Het toepassingsgebied (art. 7:857) -/
 
 /-- Art. 7:857, de vennootschap waarvoor de borg handelt: de feiten van de uitzondering ("waarvan hij bestuurder is en alleen of met zijn medebestuurders de meerderheid der aandelen heeft", en "ten behoeve van de normale uitoefening van het bedrijf"). Alle vier moeten gelden. -/
@@ -356,7 +357,7 @@ def art7_858_lid1_hoofdsom (vastBedrag : Bool) (maximum : Option Nat) (hoofdsom 
     | some m => min m hoofdsom
     | none => 0
 
-/-- Art. 7:858 lid 2: rente en kosten, verschuldigd volgens art. 7:856, "kunnen ongeacht dit maximum worden gevorderd". Zij komen bovenop het deel van lid 1, en alleen bij een geldige borgtocht. `rente` en `kosten` komen uit art. 7:856 lid 1 en lid 2. -/
+/-- Art. 7:858 lid 2: rente en kosten, verschuldigd volgens art. 7:856, "kunnen ongeacht dit maximum worden gevorderd". Leeskeuze: "ongeacht dit maximum" is gelezen als "ook als er een maximum is", dus zij komen bovenop het deel van lid 1. Bij een borgtocht die niet geldig is (lid 1) geeft de regel nul; de andere lezing, dat rente en kosten ook dan verschuldigd blijven, staat in de moduledoc. `rente` en `kosten` komen uit art. 7:856 lid 1 en lid 2. -/
 @[artikel "7:858" 2]
 def art7_858_lid2_vordering (vastBedrag : Bool) (maximum : Option Nat) (hoofdsom rente kosten : Nat) : Nat :=
   if art7_858_lid1_geldig vastBedrag maximum then
@@ -430,7 +431,7 @@ theorem art7_860_zwaarder :
 
 /-! ### Opzegging voor toekomstige verbintenissen (art. 7:861) -/
 
-/-- Art. 7:861 lid 1: een borgtocht voor toekomstige verbintenissen (`zalKrijgen`) kan worden opgezegd: a. te allen tijde zonder bepaalde duur; b. na vijf jaren met bepaalde duur, gerekend vanaf de dag van aangaan (`aangegaan`); de vijfde verjaardag zelf telt mee. `opzegOp`: de dag van opzegging. Voor een bestaande verbintenis (`heeft`) geeft lid 1 geen recht. -/
+/-- Art. 7:861 lid 1: een borgtocht voor toekomstige verbintenissen (`zalKrijgen`) kan worden opgezegd: a. te allen tijde zonder bepaalde duur; b. na vijf jaren met bepaalde duur, gerekend vanaf de dag van aangaan (`aangegaan`); de vijfde verjaardag zelf telt mee. `opzegOp`: de dag van opzegging. Voor een bestaande verbintenis (`heeft`) geeft lid 1 geen recht. Leeskeuze: de vijfde verjaardag zelf telt mee; de andere lezing, pas de dag erna, staat in de moduledoc. De ATW-regel over het tellen van jaren is niet gecontroleerd (de tekst staat niet in bw-bron). -/
 @[artikel "7:861" 1]
 def art7_861_lid1_opzegbaar (b : Borgtocht) (bepaaldeDuur : Bool) (aangegaan opzegOp : Dag) : Bool :=
   match b.hoofd with
@@ -500,7 +501,7 @@ theorem art7_862_a_lijst :
     art7_862_a_verboden 856 false = false := by
   decide
 
-/-- Art. 7:862, onder b: ook de verplichtingen die de schuldeiser krachtens art. 6:154 jegens de borg heeft, mogen niet ten nadele van de borg worden afgeweken. `g`: de subrogatiegrond van art. 6:150; `bedingUitsluit`: een beding dat die plicht uitsluit. -/
+/-- Art. 7:862, onder b: ook de verplichtingen die de schuldeiser krachtens art. 6:154 jegens de borg heeft, mogen niet ten nadele van de borg worden afgeweken. `g`: de subrogatiegrond van art. 6:150, zoals die bij de voldoening geldt (`gaatOver` op dat moment); `bedingUitsluit`: een beding dat die plicht uitsluit. Leeskeuze: het beding is gemaakt bij het aangaan, de grond is die bij de voldoening. Die momenten kunnen verschillen; de regel neemt het moment van de voldoening. De andere lezing, dat de mogelijkheid van subrogatie op het moment van het beding telt, staat in de moduledoc. -/
 @[artikel "7:862"]
 def art7_862_b_verboden (g : Subrogatiegrond) (bedingUitsluit tenNadeel : Bool) : Bool :=
   bedingUitsluit && tenNadeel && g.gaatOver
@@ -535,17 +536,17 @@ theorem art7_863_scope :
 def art7_864_lid1_geldt (opdrachtVoorRekening borgtochtOf863 opdrachtgeverVan857 : Bool) : Bool :=
   opdrachtVoorRekening && borgtochtOf863 && opdrachtgeverVan857
 
-/-- Art. 7:864 lid 1, eerste zin: wat de opdrachtnemer van de opdrachtgever kan terugvragen. `geldt`: lid 1 is van toepassing; `afwijkingGeldig`: lid 2 laat een afwijking toe, dan zegt deze regel niets (`none`). `voldaan`: wat hij de schuldeiser betaalde; `geblokkeerd`: het bedrag dat de afdeling de opdrachtgever als borg zou hebben belet (invoer, bijvoorbeeld uit art. 7:858 lid 1). Buiten lid 1 beperkt de afdeling niets (`some voldaan`); of en hoe hij dan vergoeding krijgt, volgt uit andere regels. -/
+/-- Art. 7:864 lid 1, eerste zin: de vergoeding waarop de opdrachtnemer van de opdrachtgever nog recht heeft voor wat hij de schuldeiser voldeed. `geldt`: lid 1 is van toepassing; `afwijkingGeldig`: lid 2 laat een afwijking toe, dan zegt deze regel niets (`none`). `voldaan`: wat hij de schuldeiser betaalde; `geblokkeerd`: het bedrag dat de afdeling de opdrachtgever als borg zou hebben belet (invoer, bijvoorbeeld uit art. 7:858 lid 1). `some x`: hij heeft recht op ten hoogste `x`. Dat geblokkeerde bedrag is het effect van de hele afdeling: de tekst zegt "voor zover de onderhavige afdeling ... in de weg gestaan zou hebben". Wat de opdrachtnemer verder terugkrijgt, volgt uit andere regels en is hier niet gemodelleerd. Buiten lid 1 beperkt de afdeling niets: de regel geeft dan `some voldaan`, en dat betekent alleen dat de afdeling hem niet beperkt; of en hoe hij vergoeding krijgt, volgt uit andere regels. -/
 @[artikel "7:864" 1]
 def art7_864_lid1_vergoeding (geldt afwijkingGeldig : Bool) (voldaan geblokkeerd : Nat) : Option Nat :=
   if !geldt then some voldaan
   else if afwijkingGeldig then none
   else some (voldaan - geblokkeerd)
 
-/-- Art. 7:864 lid 1, tweede zin: art. 7:861 is tussen opdrachtgever en opdrachtnemer van overeenkomstige toepassing. Dezelfde regel, met dezelfde invoer. -/
+/-- Art. 7:864 lid 1, tweede zin: art. 7:861 is tussen opdrachtgever en opdrachtnemer van overeenkomstige toepassing. `geldt`: de voorwaarden van de eerste zin (`art7_864_lid1_geldt`). Leeskeuze: de tweede zin valt onder dezelfde "indien" als de eerste, de naaste lezing; zonder `geldt` geeft deze regel geen opzegrecht (`false`). De andere lezing staat in de moduledoc. Verder dezelfde opzegging als art. 7:861 lid 1, met dezelfde invoer. -/
 @[artikel "7:864" 1]
-def art7_864_lid1_opzegbaar (b : Borgtocht) (bepaaldeDuur : Bool) (aangegaan opzegOp : Dag) : Bool :=
-  art7_861_lid1_opzegbaar b bepaaldeDuur aangegaan opzegOp
+def art7_864_lid1_opzegbaar (geldt : Bool) (b : Borgtocht) (bepaaldeDuur : Bool) (aangegaan opzegOp : Dag) : Bool :=
+  geldt && art7_861_lid1_opzegbaar b bepaaldeDuur aangegaan opzegOp
 
 /-- Art. 7:864 lid 2: van lid 1 kan slechts worden afgeweken bij een door de opdrachtgever ondertekend geschrift dat de aard van de afwijking omschrijft, en als het een opdracht betreft aan een bank of andere instelling die het verstrekken van borgtochten als bedrijf doet. `afgesproken`: er is een afwijking afgesproken. Alle vier moeten gelden. -/
 @[artikel "7:864" 2]
@@ -579,9 +580,10 @@ theorem art7_864_lid2_eisen :
     art7_864_lid2_afwijkingGeldig true true true false = false := by
   decide
 
-/-- **Tussen opdrachtgever en opdrachtnemer geldt dezelfde opzegging als bij art. 7:861: bij bepaalde duur pas vanaf de vijfde verjaardag van het aangaan.** -/
+/-- **Tussen opdrachtgever en opdrachtnemer geldt dezelfde opzegging als bij art. 7:861: bij bepaalde duur pas vanaf de vijfde verjaardag van het aangaan. Dat geldt alleen onder de voorwaarden van de eerste zin: zonder die voorwaarden geeft de tweede zin, ook bij een borgtocht zonder bepaalde duur, geen opzegrecht.** -/
 theorem art7_864_lid1_opzegging (a o : Dag) :
-    art7_864_lid1_opzegbaar { hoofd := .zalKrijgen } true a o = true ↔ Kalender.jarenLater a 5 ≤ o := by
+    (art7_864_lid1_opzegbaar true { hoofd := .zalKrijgen } true a o = true ↔ Kalender.jarenLater a 5 ≤ o) ∧
+    art7_864_lid1_opzegbaar false { hoofd := .zalKrijgen } false a o = false := by
   simp [art7_864_lid1_opzegbaar, art7_861_lid1_opzegbaar]
 
 end Wetgeving.BurgerlijkWetboek
