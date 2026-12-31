@@ -63,13 +63,15 @@ def weigering (o : Oordelen) : BurgerlijkWetboek.Gedraging where
     o.wettelijkeAanspraak || EVRM.schendtJegens o.rechtsmacht fun _ => o.mensenrechten
   strijdMetOngeschrevenRecht := strijdMetZorgvuldigheid o
 
-/-- Vordering I: de rechter gebiedt de Staat zich in te spannen (art. 254 Rv, 3:296 en 6:162 BW). -/
+/-- Vordering I: de rechter gebiedt de Staat zich in te spannen (art. 254 Rv, 3:296 en 6:162 BW). Het voldoende belang van art. 3:303 BW is
+geen apart punt: wie een spoedeisend belang heeft, heeft ook voldoende belang. -/
 @[overweging "5.1", overweging "5.3", overweging "5.18"]
 def gebod (o : Oordelen) : Bool :=
   WetboekVanBurgerlijkeRechtsvordering.art254_lid1_bevoegd o.spoedeisend &&
     BurgerlijkWetboek.art3_296_lid1_veroordeling
       { verplicht := BurgerlijkWetboek.art6_162_lid2_onrechtmatig (weigering o)
-        gevorderdDoorGerechtigde := true }
+        gevorderdDoorGerechtigde := true
+        voldoendeBelang := o.spoedeisend }
 
 /-- Wat een uitspraak over elk punt vaststelt; `none`: niets. -/
 structure Vaststellingen where

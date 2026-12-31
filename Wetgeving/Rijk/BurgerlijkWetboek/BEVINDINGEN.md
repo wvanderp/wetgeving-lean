@@ -170,7 +170,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Rechtsvorderingen
 
 - **3:310b begint "op de dag waarop", de zusterbepaling 3:310c op de dag erna** (`art3_310b_eenDag`). 3:310d doet dat alleen voor de termijn van twintig jaar.
-- **Een concurrent mag een massaclaim financieren zolang het geen consumentenzaak is** (3:305a lid 2 onder f, `art3_305a_financier`). Sinds 2 augustus 2026 is een zaak over AI wel een consumentenzaak (`art3_305a_financier_ai`).
 - **3:305e zet een Europese eis niet om.** Art. 4 lid 3 onder e van Richtlijn (EU) 2020/1828 eist dat een bevoegde instantie onafhankelijk is van handelaren en financiers en procedures tegen beïnvloeding heeft. Art. 3:305e lid 2 noemt die eis niet (`art3_305e_criteriumE`). Of de algemene maatregel van bestuur van lid 4 dat doet, is niet nagegaan.
 
 ### Redactie

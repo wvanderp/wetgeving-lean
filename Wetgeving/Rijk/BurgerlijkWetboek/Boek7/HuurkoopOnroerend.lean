@@ -134,10 +134,10 @@ def LaterFeit.huurkoperBeschermd (f : LaterFeit) (ingeschreven : Dag) (eigen : L
 
 /-- **Gaat de verkoper failliet, dan houdt de huurkoper zijn huis, ook als hij pas over tien jaar eigenaar wordt.** Bij een gewone koop is dat na zes maanden zonder levering voorbij (art. 7:3 lid 4). En anders dan een gewone koper wint de huurkoper ook als hij wist dat het huis al aan een ander was verkocht. -/
 theorem art7_104_failliet (i d : Dag) (e : Leveringsrecht) (h : i < d) : (LaterFeit.insolventie d).huurkoperBeschermd i e = true ∧ (LaterFeit.insolventie i).huurkoperBeschermd i e = false ∧ (LaterFeit.beslag d).huurkoperBeschermd i e = true ∧ (LaterFeit.verhuur d).huurkoperBeschermd i e = true ∧
-    (LaterFeit.insolventie 30).koperBeschermd 20 ⟨"koper", 10⟩ none 4000 = false ∧
-    (let bekend : AndereVervreemding := { op := 30, leveringsrecht := ⟨"eerste koper", 5⟩, koperKende := true }
-     (LaterFeit.vervreemding bekend).huurkoperBeschermd 20 ⟨"huurkoper", 10⟩ = true ∧ (LaterFeit.vervreemding bekend).afgeweerd 20 ⟨"huurkoper", 10⟩ = false ∧ (LaterFeit.vervreemding { bekend with beslagTotLevering := true }).huurkoperBeschermd 20 ⟨"huurkoper", 10⟩ = false ∧
-     (LaterFeit.vervolg { bekend with uitEerderIngeschrevenKoop := true }).huurkoperBeschermd 20 ⟨"huurkoper", 10⟩ = false ∧ (LaterFeit.vervreemding { bekend with op := 20 }).huurkoperBeschermd 20 ⟨"huurkoper", 10⟩ = false) := by
+    (LaterFeit.insolventie 30).koperBeschermd 20 { schuldeiser := "koper", ontstaan := 10 } none 4000 = false ∧
+    (let bekend : AndereVervreemding := { op := 30, leveringsrecht := { schuldeiser := "eerste koper", ontstaan := 5 }, koperKende := true }
+     (LaterFeit.vervreemding bekend).huurkoperBeschermd 20 { schuldeiser := "huurkoper", ontstaan := 10 } = true ∧ (LaterFeit.vervreemding bekend).afgeweerd 20 { schuldeiser := "huurkoper", ontstaan := 10 } = false ∧ (LaterFeit.vervreemding { bekend with beslagTotLevering := true }).huurkoperBeschermd 20 { schuldeiser := "huurkoper", ontstaan := 10 } = false ∧
+     (LaterFeit.vervolg { bekend with uitEerderIngeschrevenKoop := true }).huurkoperBeschermd 20 { schuldeiser := "huurkoper", ontstaan := 10 } = false ∧ (LaterFeit.vervreemding { bekend with op := 20 }).huurkoperBeschermd 20 { schuldeiser := "huurkoper", ontstaan := 10 } = false) := by
   refine ⟨by simp [LaterFeit.huurkoperBeschermd, LaterFeit.afgeweerd, h], by simp [LaterFeit.huurkoperBeschermd, LaterFeit.afgeweerd], by simp [LaterFeit.huurkoperBeschermd, LaterFeit.afgeweerd, h], by simp [LaterFeit.huurkoperBeschermd, LaterFeit.afgeweerd, h], by decide +kernel, by decide⟩
 
 /-- Art. 7:104 lid 2: was de huurkoop eerst als gewone koop ingeschreven (art. 7:3), dan telt de inschrijving van de akte van huurkoop als levering. Blijft de eerste inschrijving op dag `d` werken? -/

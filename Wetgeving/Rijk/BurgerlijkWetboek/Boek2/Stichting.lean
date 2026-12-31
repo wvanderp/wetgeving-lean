@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvOprichting
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvToezicht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Verenigingsbestuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.CollectieveActie
 
 /-!
 # Burgerlijk Wetboek Boek 2, titel 6: stichtingen (art. 2:285–2:304)
@@ -514,6 +515,11 @@ theorem art2_300_buurt : let e := art2_10a_eindeBoekjaar 2025 none; let f : Onde
     ok { j with vastgesteld := some (Datum.nr ⟨2026, 8, 1⟩) } f 0 .bestuur dag = false ∧ ok { j with vastgesteld := none } f 0 .bestuur dag = false ∧ ok { j with ondertekendDoorAllen := false } f 0 .bestuur dag = false ∧
     ok { j with ondertekendDoorAllen := false, redenOntbrekendGemeld := true } f 0 .bestuur dag = true ∧ ok { j with jaarrekeningTerInzage := laat } f 1 .bestuur dag = false ∧ ok { j with jaarrekeningTerInzage := laat } f 1 .toezichthoudendOrgaan dag = true ∧
     ok { j with jaarrekeningTerInzage := some (e + 900) } f 0 .bestuur dag = false ∧ ok { j with jaarrekeningTerInzage := some e } f 0 .bestuur dag = false ∧ ok { j with jaarrekeningTerInzage := some (e + 1) } f 0 .bestuur dag = true := by decide +kernel
+
+/-- **Een kleine stichting die een massaclaim begint, moet wel een jaarrekening opstellen**, ook al hoeft dat volgens Boek 2 niet omdat titel 9 niet voor haar geldt (art. 2:360 lid 3). Leeskeuze: art. 3:305a lid 5 legt elke claimorganisatie de plicht op, en verwijst naar art. 2:300 voor de manier waarop. Andere lezing: wie volgens Boek 2 niets hoeft, hoeft ook hier niets. In het
+lichte regime (lid 6) vervalt de plicht. -/
+theorem art3_305a_lid5_buurtstichting : let zonder : Claimjaarstukken := { jaarrekening := false }
+    art2_300_opTijd {} {} .klein (art2_10a_eindeBoekjaar 2025 none) 0 .bestuur true false false none false [] [] = true ∧ zonder.voldoet = false ∧ Eiserorganisatie.ontvankelijk { jaarstukken := zonder } = false ∧ Eiserorganisatie.ontvankelijk { jaarstukken := zonder, lichteGrond := { aardVordering := true } } = true := by decide +kernel
 
 attribute [artikel "2:300" 4] tekortDelgbaar
 attribute [artikel "2:300" 5] art2_49_ontheffingMogelijk

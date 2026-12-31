@@ -477,12 +477,12 @@ theorem art6_193j_bank (h : Handelspraktijk) (d op : Dag) (hg : h.grond.oneerlij
   refine ⟨by simp [Handelspraktijk.overeenkomst, hg], by simp [Handelspraktijk.overeenkomst], ?_⟩
   simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Vernietigingspoging.laatsteDag_gewoon, Partijkring.volledig, Zijdigheid.medePartij, isVerjaard, Vernietigingsgrond.laatsteDag, Vernietigingsgrond.begint, ho]
 
-/-- **Tegen misleiding kan het hof een rectificatie bevelen, tegen agressie niet** (art. 3:305d lid 1 onder c). Het staken van de overtreding kan bij allebei. -/
-theorem art3_305d_rectificatie (g : Oneerlijkheidsgrond) (h : g.agressief = true) : Hofmaatregel.rectificatie.mogelijk true true g.oneerlijk false g.misleidend = false ∧ Hofmaatregel.staken.mogelijk true true g.oneerlijk false g.misleidend = true ∧
-    Hofmaatregel.rectificatie.mogelijk true true true false (Oneerlijkheidsgrond.zwarteLijst .aa_valseBeoordelingen).misleidend = true := by
+/-- **Tegen misleiding kan het hof een rectificatie bevelen, tegen agressie niet** (art. 3:305d lid 1 onder c). Het staken van de overtreding kan bij allebei; de rectificatie komt daar bij misleiding bij ("tevens"). -/
+theorem art3_305d_rectificatie (g : Oneerlijkheidsgrond) (h : g.agressief = true) : let verzoek (g : Oneerlijkheidsgrond) : Hofverzoek := { overtreding := g.oneerlijk, misleidend := g.misleidend, bevolen := [.staken] }
+    (verzoek g).mogelijk .rectificatie = false ∧ (verzoek g).mogelijk .staken = true ∧ (verzoek (.zwarteLijst .aa_valseBeoordelingen)).mogelijk .rectificatie = true := by
   have hm : g.misleidend = false := by cases g <;> simp_all [Oneerlijkheidsgrond.agressief, Oneerlijkheidsgrond.misleidend]
   have hl : (Oneerlijkheidsgrond.zwarteLijst .aa_valseBeoordelingen).misleidend = true := rfl
-  simp [Hofmaatregel.mogelijk, hm, Oneerlijkheidsgrond.oneerlijk, h, hl]
+  simp [Hofverzoek.mogelijk, Hofverzoek.toegang, Hofverzoek.bevelsgrond, Overleg.genoeg, hm, Oneerlijkheidsgrond.oneerlijk, h, hl]
 
 /-- **Wie zijn gelijk moet bewijzen, wint niet bij twijfel**: de handelaar draagt de bewijslast alleen bij een vordering volgens deze afdeling. Welke omstandigheden bij agressie tellen, staat in de wet; dat een handelaar niets wist van het verdriet van zijn klant,
 helpt hem. -/

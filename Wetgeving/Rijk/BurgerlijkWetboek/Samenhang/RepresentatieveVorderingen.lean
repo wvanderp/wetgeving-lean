@@ -39,10 +39,10 @@ def Aanwijzingsaanvraag.alsInstantie (a : Aanwijzingsaanvraag) (onafhankelijk pr
   maandenActief := a.maandenActief
   statutairBelang := a.consumentenbelang
   winstoogmerk := a.organisatie.winstoogmerk
-  insolvent := a.inFinancieleProblemen
+  insolvent := a.insolventie.any (·.telt)
   onafhankelijk := onafhankelijk
   proceduresTegenInvloed := procedures
-  openbareInformatie := a.financieringBekend && a.organisatie.waarborgen.pagina.contains .bestuursstructuur &&
+  openbareInformatie := [Aanwijzingsinformatie.belangEnActiviteit, .financieringsbronnen, .geenInsolventie].all a.blijktUitPagina.contains && a.organisatie.waarborgen.pagina.contains .bestuursstructuur &&
     a.organisatie.waarborgen.pagina.contains .doelstellingEnWerkwijze
 
 /-- **Art. 3:305e zet criterium e van de richtlijn niet om.** Wie de minister moet aanwijzen, voldoet aan alle andere criteria van art. 4 lid
@@ -53,10 +53,16 @@ theorem art3_305e_criteriumE (a : Aanwijzingsaanvraag) (h : a.aangewezen = true)
   simp only [Aanwijzingsaanvraag.aangewezen, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
   simp only [Aanwijzingsaanvraag.alsInstantie, Instantie.voldoet, h1, h2, h, decide_true, Bool.not_false, Bool.true_and, Bool.and_true]
 
+/-- **Wie de minister aanwijst, kan met een passend doel in andere lidstaten procederen**, want de minister plaatst hem op de lijst (art. 3:305e lid 3), en die is daar het bewijs (art. 6 lid 3 van de richtlijn). In Nederland zelf
+opent de lijst voor hem niets: art. 3:305c vraagt een zetel buiten Nederland. -/
+theorem art3_305e_naarBuitenland (a : Aanwijzingsaanvraag) (doel : Bool) (b : BuitenlandseEiser) (hb : b.zetelBuitenNederland = false) :
+    art6_lid3_procesbevoegd (a.vervolg.contains .opLijstPlaatsen) doel = (a.aangewezen && doel) ∧ a.vervolg.contains .meedelenAanCommissie = a.aangewezen ∧ (CollectieveEiser.buitenlands b).ontvankelijk = false := by
+  refine ⟨?_, ?_, by simp [CollectieveEiser.ontvankelijk, BuitenlandseEiser.ontvankelijk, hb]⟩ <;> cases h : a.aangewezen <;> simp [Aanwijzingsaanvraag.vervolg, h, art6_lid3_procesbevoegd]
+
 /-- **De Europese lijst opent de deur, maar niet helemaal.** Wie erop staat, is volgens art. 6 lid 3 van de richtlijn procesbevoegd. Art.
 3:305c stelt daarnaast eigen eisen, zoals een nauwe band met Nederland; zonder die band is de organisatie hier toch niet ontvankelijk. -/
-theorem art3_305c_lijst (w : Waarborgen) (o : Bool) :
-    art6_lid3_procesbevoegd true true = true ∧ (CollectieveEiser.buitenlands true true w {} o).ontvankelijk = false := by
-  simp [art6_lid3_procesbevoegd, CollectieveEiser.ontvankelijk, Rechtssfeer.nauw]
+theorem art3_305c_lijst (b : BuitenlandseEiser) (h : b.rechtssfeer.nauw = false) :
+    art6_lid3_procesbevoegd true true = true ∧ (CollectieveEiser.buitenlands b).ontvankelijk = false := by
+  simp [art6_lid3_procesbevoegd, CollectieveEiser.ontvankelijk, BuitenlandseEiser.ontvankelijk, overgenomenEisen, h]
 
 end Wetgeving.BurgerlijkWetboek

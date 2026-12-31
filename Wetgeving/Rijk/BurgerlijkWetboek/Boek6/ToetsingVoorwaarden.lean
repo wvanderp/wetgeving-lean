@@ -353,26 +353,29 @@ structure Verbandsactie where
   tegenGebruikerOfBevorderaar : Bool := true
   /-- Lid 5: zij heeft zelf met het beding ingestemd. -/
   steldeErMeeIn : Bool := false
-  /-- Lid 4: de dag waarop de ander het verzoek om overleg met de bezwaren kreeg, en de dag van de vordering. -/
+  /-- Lid 4: de dag waarop de ander het verzoek om overleg kreeg, en de dag van de vordering. -/
   verzoekOntvangen : Option Dag
   vordering : Dag
+  /-- Lid 4: het verzoek vermeldt de bezwaren. -/
+  bezwarenVermeld : Bool := true
   /-- Lid 4: de rechter vindt een kortere wachttijd ook genoeg. -/
   korterGenoeg : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 6:240 lid 2–6: is zij ontvankelijk? Zonder verzoek om overleg nooit; na twee weken is er in elk geval genoeg gelegenheid geboden. -/
+/-- Art. 6:240 lid 2–6: is zij ontvankelijk? Zonder verzoek om overleg nooit; zijn twee weken na de ontvangst van een verzoek met de bezwaren om, dan is er in elk geval genoeg gelegenheid geboden. Dat is dezelfde termijn als bij een collectieve actie (`Overlegverzoek.inElkGevalGenoeg`). -/
 @[artikel "6:240" 2, artikel "6:240" 3, artikel "6:240" 4, artikel "6:240" 5, artikel "6:240" 6]
 def Verbandsactie.ontvankelijk (a : Verbandsactie) : Bool :=
-  (a.belangenorganisatie || a.opEuropeseLijst) && a.voorEigenAchterban && a.tegenGebruikerOfBevorderaar && !a.steldeErMeeIn && a.verzoekOntvangen.any fun v => a.korterGenoeg || decide (v + weken 2 ≤ a.vordering)
+  (a.belangenorganisatie || a.opEuropeseLijst) && a.voorEigenAchterban && a.tegenGebruikerOfBevorderaar && !a.steldeErMeeIn && a.verzoekOntvangen.any fun v => a.korterGenoeg || ({ ontvangen := v, ingesteld := a.vordering, gevorderdeVermeld := a.bezwarenVermeld } : Overlegverzoek).inElkGevalGenoeg
 
 /-- Art. 6:240 lid 1: is het beding in het algemeen onredelijk bezwarend? Ook elk beding in strijd met dwingend recht. De gunstigste uitleg van art. 6:238 lid 2 telt hier niet. -/
 @[artikel "6:240" 1]
 def art6_240_lid1_bezwarend (t : Bedingtoets) (bedoeldVoorConsumenten strijdMetDwingendRecht : Bool) : Bool := strijdMetDwingendRecht || t.bezwarend bedoeldVoorConsumenten
 
-/-- **De Consumentenbond hoeft geen klant te hebben die schade leed, maar moet eerst twee weken praten**, net als bij een massaclaim (art. 3:305a lid 3). Anders dan daar gelden geen eisen aan toezicht of financiering. -/
-theorem art6_240_overleg (v d : Dag) : ({ verzoekOntvangen := some v, vordering := d } : Verbandsactie).ontvankelijk = art3_305a_overlegGenoeg v d false ∧ ({ verzoekOntvangen := none, vordering := d, korterGenoeg := true } : Verbandsactie).ontvankelijk = false ∧
+/-- **De Consumentenbond hoeft geen klant te hebben die schade leed, maar moet eerst twee weken praten**, net als bij een massaclaim (art. 3:305a lid 3). Bezorgd op maandag 2 maart 2026, dan kan zij op 17 maart naar het hof, niet al op de 16e. Een brief zonder bezwaren geeft die zekerheid niet. Anders dan bij een massaclaim gelden geen eisen aan toezicht of financiering. -/
+theorem art6_240_overleg (v d : Dag) : ({ verzoekOntvangen := some v, vordering := d } : Verbandsactie).ontvankelijk = ({ verzoek := some { ontvangen := v, ingesteld := d } } : Overleg).genoeg ∧
+    (let maart (dag : Nat) := Datum.nr ⟨2026, 3, dag⟩; let a : Verbandsactie := { verzoekOntvangen := some (maart 2), vordering := maart 17 }; a.ontvankelijk = true ∧ { a with vordering := maart 16 }.ontvankelijk = false ∧ { a with bezwarenVermeld := false }.ontvankelijk = false ∧ { a with vordering := maart 3, korterGenoeg := true }.ontvankelijk = true) ∧ ({ verzoekOntvangen := none, vordering := d, korterGenoeg := true } : Verbandsactie).ontvankelijk = false ∧
     ({ verzoekOntvangen := some v, vordering := d, steldeErMeeIn := true } : Verbandsactie).ontvankelijk = false := by
-  simp [Verbandsactie.ontvankelijk, art3_305a_overlegGenoeg]
+  refine ⟨by simp [Verbandsactie.ontvankelijk, Overleg.genoeg], by decide +kernel, by simp [Verbandsactie.ontvankelijk], by simp [Verbandsactie.ontvankelijk]⟩
 
 /-- De rechter die over algemene voorwaarden in het algemeen beslist (art. 6:241 lid 1, 5 en 6). -/
 @[artikel "6:241" 1, artikel "6:241" 5, artikel "6:241" 6]
@@ -399,6 +402,15 @@ inductive Voorwaardenmaatregel where
 
 @[artikel "6:241" 3, artikel "6:241" 4]
 def Voorwaardenmaatregel.mogelijk (m : Voorwaardenmaatregel) (bezwarendVerklaard gevorderd : Bool) : Bool := bezwarendVerklaard && (gevorderd || m == .aanwijzingVerbetering)
+
+/-- Art. 6:241 lid 3 onder c: kan de rechter de maatregel zo opleggen? Bij openbaarmaking bepaalt hij de wijze en welke partijen de kosten dragen, met dezelfde woorden als bij een collectieve actie (art. 3:305a lid 4). -/
+@[artikel "6:241" 3]
+def Voorwaardenmaatregel.oplegbaar (m : Voorwaardenmaatregel) (bezwarendVerklaard gevorderd : Bool) (p : Option Uitspraakpublicatie) (partijen : List String) : Bool := m.mogelijk bezwarendVerklaard gevorderd && (m != .openbaarmaking || p.any (·.volledig partijen))
+
+/-- **De rechter kan de winkel het vonnis in de krant laten zetten, op kosten van een of meer partijen, maar niet van een buitenstaander**, en hij moet zeggen hoe. Voor een verbod is dat niet nodig. Ook hier gaat een geschil over de tenuitvoerlegging naar het hof in Den Haag, zelfs in kort geding (lid 5 en 6), zoals bij art. 3:305d lid 4. -/
+theorem art6_241_openbaarmaking (k : Bool) : let partijen := ["bond", "winkel"]; let krant (wie : List String) : Option Uitspraakpublicatie := some { wijze := some "advertentie", kostenVoor := wie }; let kan (p : Option Uitspraakpublicatie) := Voorwaardenmaatregel.openbaarmaking.oplegbaar true true p partijen
+    kan (krant ["winkel"]) = true ∧ kan (krant ["bond", "winkel"]) = true ∧ kan (krant ["drukker"]) = false ∧ kan (krant []) = false ∧ kan none = false ∧ Voorwaardenmaatregel.openbaarmaking.oplegbaar true false (krant ["winkel"]) partijen = false ∧ Voorwaardenmaatregel.verbodGebruikOfBevordering.oplegbaar true true none partijen = true ∧
+    art6_241_rechter true k true = .gerechtshofDenHaag ∧ Collectiefgeschil.tenuitvoerlegging.hofDenHaag = true := by cases k <;> decide
 
 /-- Hoe een belangenorganisatie zich in een zaak van een ander kan mengen (art. 6:241 lid 2). -/
 @[artikel "6:241" 2]

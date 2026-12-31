@@ -77,10 +77,10 @@ theorem art6_163_relativiteit (d : Dader) (op : Datum) : (OnrechtmatigeDaad.mk {
     (OnrechtmatigeDaad.mk { strijdMetWettelijkePlicht := true } d op true true).vergoedingsplicht = d.toerekenbaar op := by
   simp [OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, art6_162_lid2_onrechtmatig]
 
-/-- **Zonder schade geen vergoeding, maar een verbod kan wel**: voor een veroordeling volgens art. 3:296 telt alleen dat de gedraging onrechtmatig is. Dat geldt ook tegen een kind van tien. -/
+/-- **Zonder schade geen vergoeding, maar een verbod kan wel**: voor een veroordeling volgens art. 3:296 telt dat de gedraging onrechtmatig is en dat de eiser belang bij het verbod heeft (art. 3:303), bijvoorbeeld omdat herhaling dreigt. Dat geldt ook tegen een kind van tien. -/
 theorem art6_162_verbodZonderSchuld (g : Gedraging) (d : Dader) (op : Datum) (h : art6_162_lid2_onrechtmatig g = true) (hj : d.geboren.leeftijdBereikt op 14 = false) :
-    art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig g, gevorderdDoorGerechtigde := true } = true ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = false := by
-  simp [art3_296_lid1_veroordeling, h, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, Dader.toerekenbaar, hj]
+    (∀ belang, art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig g, gevorderdDoorGerechtigde := true, voldoendeBelang := belang } = belang) ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = false := by
+  simp [art3_296_lid1_veroordeling, Nakomingsvordering.toewijsbaar, art3_303_komtToe, h, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, Dader.toerekenbaar, hj]
 
 /-! ## Naast de regels over bezit (art. 3:121 lid 1 en 3:125 lid 3) -/
 
@@ -172,6 +172,8 @@ theorem art6_167_krant (k : Nat) : let p : Publicatie := { feitelijk := true, on
 @[artikel "6:168" 1, artikel "6:168" 3]
 structure Verbodsvordering where
   gedraging : Gedraging
+  /-- Art. 3:303: de eiser heeft voldoende belang bij een verbod, bijvoorbeeld omdat de gedraging doorgaat. -/
+  voldoendeBelang : Bool
   /-- Lid 1: zwaarwegende maatschappelijke belangen brengen mee dat de gedraging behoort te worden geduld (oordeel). -/
   behoortGeduld : Bool := false
   /-- Lid 3: aan een veroordeling tot schadevergoeding of zekerheid is niet voldaan. -/
@@ -184,11 +186,11 @@ def Verbodsvordering.weigerbaar (v : Verbodsvordering) : Bool := v.behoortGeduld
 
 /-- Het verbod als veroordeling volgens art. 3:296: de wet laat hier een uitzondering toe. -/
 @[artikel "6:168" 1]
-def Verbodsvordering.verbod (v : Verbodsvordering) : Bool := art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig v.gedraging, gevorderdDoorGerechtigde := true, andersVolgt := v.weigerbaar }
+def Verbodsvordering.verbod (v : Verbodsvordering) : Bool := art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig v.gedraging, gevorderdDoorGerechtigde := true, voldoendeBelang := v.voldoendeBelang, andersVolgt := v.weigerbaar }
 
-/-- **De omwonenden van een gemaal moeten het lawaai dulden, maar krijgen hun schade vergoed.** Betaalt het gemaal niet, dan kan het alsnog stil moeten. -/
+/-- **De omwonenden van een gemaal moeten het lawaai dulden, maar krijgen hun schade vergoed.** Betaalt het gemaal niet, dan kan het alsnog stil moeten. Wie er zelf geen last van heeft, krijgt geen verbod (art. 3:303). -/
 theorem art6_168_gemaal (d : Dader) (op : Datum) (h : d.toerekenbaar op = true) : let g : Gedraging := { strijdMetOngeschrevenRecht := true }
-    (Verbodsvordering.mk g true false).verbod = false ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = true ∧ (Verbodsvordering.mk g true true).verbod = true := by
-  simp [Verbodsvordering.verbod, Verbodsvordering.weigerbaar, art3_296_lid1_veroordeling, art6_162_lid2_onrechtmatig, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, h]
+    (Verbodsvordering.mk g true true false).verbod = false ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = true ∧ (Verbodsvordering.mk g true true true).verbod = true ∧ (Verbodsvordering.mk g false true true).verbod = false ∧ (Verbodsvordering.mk g true false false).verbod = true := by
+  simp [Verbodsvordering.verbod, Verbodsvordering.weigerbaar, art3_296_lid1_veroordeling, Nakomingsvordering.toewijsbaar, art3_303_komtToe, art6_162_lid2_onrechtmatig, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, h]
 
 end Wetgeving.BurgerlijkWetboek

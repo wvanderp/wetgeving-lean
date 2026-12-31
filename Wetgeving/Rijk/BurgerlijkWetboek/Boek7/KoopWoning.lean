@@ -214,7 +214,7 @@ inductive LaterFeit where
 /-- Art. 7:3 lid 3 onder a: is de koper tegen deze vervreemding beschermd? Niet als zij uit een eerder ingeschreven koop volgt, of uit een ouder recht op levering (art. 3:298) dat hij kende of waarvoor al beslag was ingeschreven. -/
 @[artikel "7:3" 3]
 def AndereVervreemding.afgeweerd (v : AndereVervreemding) (ingeschreven : Dag) (eigen : Leveringsrecht) : Bool :=
-  decide (ingeschreven < v.op) && !v.uitEerderIngeschrevenKoop && !(art3_298_voorrang eigen v.leveringsrecht == some v.leveringsrecht && (v.koperKende || v.beslagTotLevering))
+  decide (ingeschreven < v.op) && !v.uitEerderIngeschrevenKoop && !(art3_298_voorrang eigen v.leveringsrecht == .laatstgenoemde && (v.koperKende || v.beslagTotLevering))
 
 /-- Art. 7:3 lid 3: kan het feit niet tegen de koper worden ingeroepen, zolang de inschrijving haar werking heeft? `eigen`: zijn eigen recht op levering. -/
 @[artikel "7:3" 3]
@@ -241,7 +241,7 @@ theorem art7_3_lid3_beschermd (i d : Dag) (e a : Leveringsrecht) (k : Bool) (h :
   simp [LaterFeit.afgeweerd, AndereVervreemding.afgeweerd, h]
 
 /-- **Wie weet dat het huis al aan een ander was verkocht, wint niet door zijn eigen koop snel in te schrijven.** Wist hij het niet, dan wint hij wel, tenzij de eerste koper al beslag tot levering had laten inschrijven. Is het recht van de ander jonger, dan maakt weten niets uit. -/
-theorem art7_3_lid3_ouderRecht (b : Bool) : let eigen : Leveringsrecht := ⟨"koper", 10⟩; let ouder : Leveringsrecht := ⟨"eerste koper", 5⟩; let jonger : Leveringsrecht := ⟨"derde koper", 15⟩
+theorem art7_3_lid3_ouderRecht (b : Bool) : let eigen : Leveringsrecht := { schuldeiser := "koper", ontstaan := 10 }; let ouder : Leveringsrecht := { schuldeiser := "eerste koper", ontstaan := 5 }; let jonger : Leveringsrecht := { schuldeiser := "derde koper", ontstaan := 15 }
     ({ op := 30, leveringsrecht := ouder, koperKende := true } : AndereVervreemding).afgeweerd 20 eigen = false ∧ ({ op := 30, leveringsrecht := ouder } : AndereVervreemding).afgeweerd 20 eigen = true ∧ ({ op := 30, leveringsrecht := ouder, beslagTotLevering := true } : AndereVervreemding).afgeweerd 20 eigen = false ∧
     ({ op := 30, leveringsrecht := jonger, koperKende := b } : AndereVervreemding).afgeweerd 20 eigen = true ∧ ({ op := 30, leveringsrecht := jonger, uitEerderIngeschrevenKoop := true } : AndereVervreemding).afgeweerd 20 eigen = false := by cases b <;> decide
 
@@ -250,7 +250,7 @@ theorem art7_3_lid3_bewind (i : Dag) (e : Leveringsrecht) : (LaterFeit.bewind i 
   simp [LaterFeit.afgeweerd]
 
 /-- **De bescherming duurt zes maanden, en daarna is het alsof zij er nooit was.** Ingeschreven op 2 maart 2026, verkoper failliet op 1 april. Wordt op 2 september geleverd, dan is de koper veilig; levert men op 3 september, dan niet. Een nieuwe inschrijving kan pas na nog eens zes maanden. -/
-theorem art7_3_lid4_halfJaar : let i := Datum.nr ⟨2026, 3, 2⟩; let f : LaterFeit := .insolventie (Datum.nr ⟨2026, 4, 1⟩); let e : Leveringsrecht := ⟨"koper", i⟩; let na := Datum.nr ⟨2026, 10, 1⟩
+theorem art7_3_lid4_halfJaar : let i := Datum.nr ⟨2026, 3, 2⟩; let f : LaterFeit := .insolventie (Datum.nr ⟨2026, 4, 1⟩); let e : Leveringsrecht := { schuldeiser := "koper", ontstaan := i }; let na := Datum.nr ⟨2026, 10, 1⟩
     f.koperBeschermd i e (some (Datum.nr ⟨2026, 9, 2⟩)) na = true ∧ f.koperBeschermd i e (some (Datum.nr ⟨2026, 9, 3⟩)) na = false ∧ f.koperBeschermd i e none (Datum.nr ⟨2026, 9, 2⟩) = true ∧ f.koperBeschermd i e none (Datum.nr ⟨2026, 9, 3⟩) = false ∧ f.koperBeschermd i e none (i - 1) = false ∧ art7_3_lid4_werkt i none i = true ∧
     let opnieuw : Koopinschrijving := { goed := voorbeeldGrond, eerderVervallen := some (maandenLater i 6) }
     opnieuw.mogelijk (Datum.nr ⟨2027, 3, 2⟩) = false ∧ opnieuw.mogelijk (Datum.nr ⟨2027, 3, 3⟩) = true := by decide +kernel

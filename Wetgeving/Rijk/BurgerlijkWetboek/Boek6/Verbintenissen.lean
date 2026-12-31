@@ -225,11 +225,11 @@ theorem art6_13_en_14_draagplicht :
     art6_14_bijdrageNaAfstand 30 200 true false = (30, 200) ∧
     art6_14_bijdrageNaAfstand 30 200 true true = (0, 170) := by decide
 
-/-- Art. 3:297 en art. 6:7 lid 2: als de betaling uit de executoriale titel
-volgt, telt zij voor de medeschuldenaren evenzeer als vrijwillige nakoming. -/
-theorem art6_7_betalingUitTitel (schuld : Nat) :
-    art6_7_restMedeschuld schuld (if art3_297_alsNakoming false true then schuld else 0) 0 none false false = 0 ∧
-    art6_7_restMedeschuld schuld (if art3_297_alsNakoming false false then schuld else 0) 0 none false false = schuld := by
-  simp [art6_7_restMedeschuld, art3_297_alsNakoming]
+/-- **Wat bij de ene schuldenaar met een vonnis is geïnd, hoeft de andere niet meer te betalen** (art. 3:297 en 6:7 lid 2), net als bij een
+vrijwillige betaling. Dat geldt tot het bedrag van de titel: met een vonnis voor 600 van een schuld van 1000 blijft er 400 over. -/
+theorem art6_7_betalingUitTitel (schuld afgedwongen titel : Nat) : let rest (nagekomen : Nat) := art6_7_restMedeschuld schuld nagekomen 0 none false false
+    rest (art3_297_nagekomen 0 afgedwongen titel) = schuld - min afgedwongen titel ∧ rest (art3_297_nagekomen 0 schuld schuld) = 0 ∧ rest (art3_297_nagekomen 0 schuld schuld) = rest (art3_297_nagekomen schuld 0 titel) ∧
+    art6_7_restMedeschuld 1000 (art3_297_nagekomen 0 1000 600) 0 none false false = 400 := by
+  simp [art6_7_restMedeschuld, art3_297_nagekomen]
 
 end Wetgeving.BurgerlijkWetboek
