@@ -315,7 +315,7 @@ theorem art4_31_niet (s : Nalatenschapsschuld) (h : s.gaatVoorVerzorging = true)
   cases w <;> simp [art4_31_uitwinbaar, art4_31_lezing, h]
 
 /-- **Verkoopt de verzorgde weduwe een goed, dan is de opbrengst niet van haar**, anders dan bij de wettelijke verdeling: art. 4:23 lid 3 geldt hier niet. De vrijstellingen, de machtiging en het verbod om het over te dragen gelden wel. -/
-theorem art4_31_opbrengst : (List.range 8).filter art4_31_regime = [1, 2, 4, 5] ∧ Ontvangst.inDePlaats.vanVruchtgebruiker = false := by decide
+theorem art4_31_opbrengst : (List.range 8).filter art4_31_regime = [1, 2, 4, 5] ∧ (Ontvangst.beschikking true).toekomt 0 = .hoofdgerechtigdeBelast := by decide
 
 /-- Een scheidingsprocedure die door de dood niet is afgemaakt (art. 4:32). -/
 @[artikel "4:32"]

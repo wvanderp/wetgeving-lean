@@ -243,7 +243,7 @@ def art5_90_onderErfpacht (akte : Option Bool) : Bool := akte.getD true
 
 /-- **Slibt er grond aan, dan mag de erfpachter die gebruiken maar is zij van de eigenaar.** Een roerend voordeel is van de erfpachter zelf; een vruchtgebruiker krijgt dat juist niet (art. 3:213 lid 2). -/
 theorem art5_90_aanslibbing (a : Option Bool) : Erfpachtopbrengst.onroerendVoordeel.vanErfpachter a = false ∧ art5_90_onderErfpacht none = true ∧ Erfpachtopbrengst.roerendVoordeel.vanErfpachter = true ∧
-    Ontvangst.voordeelGeenVrucht.vanVruchtgebruiker = false ∧ grensVerplaatst none .natuurlijk 0 = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    (Ontvangst.voordeelGeenVrucht 0).toekomt 0 = .hoofdgerechtigdeBelast ∧ grensVerplaatst none .natuurlijk 0 = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 5:96: wie draagt lasten en herstellingen. -/
 @[artikel "5:96" 1, artikel "5:96" 2]
@@ -330,19 +330,21 @@ theorem art5_93_einddag (e n : Dag) (h : e < n) (i : Bool) : art3_81_laatsteDag 
 
 /-- Art. 5:94 lid 2: de soort huur, met de zesde afdeling van titel 4 van Boek 7 voor bedrijfsruimte (art. 7:290). -/
 @[artikel "5:94" 2]
-def huursoortVan (v : Verhuurobject) (jaren : Nat) (langerDanPlaatselijkGebruik : Bool) : Huursoort := if v.bedrijfsruimte then .bedrijfsruimte jaren else .gewoon langerDanPlaatselijkGebruik
+def huursoortVan (v : Verhuurobject) (tijd : Huurtijd) (langerDanPlaatselijkGebruik : Bool) : Huursoort := if v.bedrijfsruimte then .bedrijfsruimte tijd else .gewoon langerDanPlaatselijkGebruik
 
 /-- Art. 5:94 lid 1–4: moet de eigenaar na de erfpacht een huur of pacht voortzetten? Dezelfde regel als bij vruchtgebruik (art. 3:217), en ook hier gaat woonruimte met hoofdverblijf voor alles. `hoofdverblijfWoonruimte`: woonruimte waarin de huurder bij het einde
-zijn hoofdverblijf heeft en waarop art. 7:271–7:277 van toepassing zijn; de huur gaat dan verder volgens art. 7:269 lid 2. Of dat zo is, volgt uit `Woonhuur.beschermdHoofdverblijf` in `Samenhang/HuurNaErfpacht.lean`. `akteSluitUit`: de vestigingsakte verbiedt verhuur. -/
+zijn hoofdverblijf heeft en waarop art. 7:271–7:277 van toepassing zijn; de huur gaat dan verder volgens art. 7:269 lid 2. Of dat zo is, volgt uit `Woonhuur.beschermdHoofdverblijf` in `Samenhang/HuurNaErfpacht.lean`. `akteSluitUit`: de vestigingsakte verbiedt verhuur. Een uitzondering voor wie
+over de zaak mag beschikken, zoals art. 3:212 lid 2 die bij vruchtgebruik maakt, kent de erfpacht niet. -/
 @[artikel "5:94" 1, artikel "5:94" 2, artikel "5:94" 3, artikel "5:94" 4]
 def art5_94_gestandDoen (akteSluitUit toegestemd ongewoneBezwarendeVoorwaarden termijnVerstreken hoofdverblijfWoonruimte : Bool) (h : Huursoort) : Bool :=
-  art3_217_gestandDoen (!akteSluitUit) toegestemd ongewoneBezwarendeVoorwaarden termijnVerstreken hoofdverblijfWoonruimte h
+  art3_217_gestandDoen (!akteSluitUit) false toegestemd ongewoneBezwarendeVoorwaarden termijnVerstreken hoofdverblijfWoonruimte h
 
 /-- **De winkelier met een huur van tien jaar staat na de erfpacht op straat, de bewoner niet.** Stelde de winkelier de eigenaar een redelijke termijn en zweeg die, dan zit de eigenaar toch aan hem vast. -/
-theorem art5_94_winkelier (a t o v : Bool) (h : Huursoort) : let winkel := huursoortVan (.zaak voorbeeldWoning .kleinhandel true) 10 false
+theorem art5_94_winkelier (a t o v : Bool) (h : Huursoort) : let tijd (jaar dag : Nat) : Huurtijd := { van := Datum.nr ⟨2020, 1, 1⟩, tot := Datum.nr ⟨jaar, 1, dag⟩ }; let winkel := huursoortVan (.zaak voorbeeldWoning .kleinhandel true) (tijd 2030 1) false
     art5_94_gestandDoen false false false false false winkel = false ∧ art5_94_gestandDoen false false false true false winkel = true ∧ art5_94_gestandDoen a t o v true h = true ∧
-    art5_94_gestandDoen false false false false false (.hoeve 12) = true ∧ art5_94_gestandDoen false false false false false (.losLand 7) = false := by
-  refine ⟨by decide, by decide, rfl, by decide, by decide⟩
+    art5_94_gestandDoen false false false false false (.hoeve (tijd 2032 1)) = true ∧ art5_94_gestandDoen false false false false false (.losLand (tijd 2026 2)) = false ∧
+    art5_94_gestandDoen true t o v false h = false ∧ art5_94_gestandDoen false true true false false winkel = true := by
+  refine ⟨by decide +kernel, by decide +kernel, rfl, by decide +kernel, by decide +kernel, rfl, rfl⟩
 
 /-! ## De rechter (art. 5:95 en 5:97) -/
 

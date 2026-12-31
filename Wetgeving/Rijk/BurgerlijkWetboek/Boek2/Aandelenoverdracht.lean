@@ -367,6 +367,11 @@ theorem art2_88_weduwe (v : Verdelingsschuldenaar) :
   | stiefouderLeeft => decide
   | stiefouderOverleden => decide
 
+/-- **Bij aandelen beslist art. 2:88 en niet de hoofdregel van art. 3:219**: is bij de vestiging bepaald dat de vruchtgebruiker stemt, maar kan hij de aandelen niet vrij verkrijgen, dan stemt toch de aandeelhouder. Bij een ander goed
+was de afspraak genoeg geweest. -/
+theorem art2_88_en_3_219 : let stemt (s : Stemrechtafspraak) := art3_219_stemgerechtigde false (some (art2_88_stemtVruchtgebruiker s false false)) (some true)
+    stemt { bepaald := true } = .hoofdgerechtigde ∧ stemt { bepaald := true, vrijOverdraagbaar := true } = .vruchtgebruiker ∧ art3_219_stemgerechtigde false none (some true) = .vruchtgebruiker := by decide
+
 /-- **Bij pand op aandelen is een beding niet altijd genoeg.** Art. 3:247 (een beding volstaat) geldt "Buiten de gevallen, geregeld in
 de artikelen 89 en 198 van Boek 2"; bij een nv vraagt art. 2:89 lid 3 in een besloten kring ook goedkeuring. -/
 theorem art2_89_beding : art3_247_stemrechtPandhouder true = true ∧ art2_89_pandhouderStemt { bepaald := true } false false = false ∧

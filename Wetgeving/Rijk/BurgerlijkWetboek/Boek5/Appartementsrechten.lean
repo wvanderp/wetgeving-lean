@@ -392,7 +392,8 @@ def stemrechtAppartement (r : Recht) (andersBepaald : Bool) : Stemgerechtigde :=
   if andersBepaald then (if wet = .eigenaar then .andereGerechtigde else .eigenaar) else wet
 
 /-- **De weduwe met vruchtgebruik van een appartement stemt zelf in de vergadering**, terwijl ze dat op aandelen alleen kan als het vruchtgebruik erfrechtelijk is of het zo is afgesproken (art. 3:219). -/
-theorem art5_123_weduweStemt : stemrechtAppartement .vruchtgebruik false = .andereGerechtigde ∧ (Vruchtgebruikhandeling.stemmen false).bevoegd = false ∧ stemrechtAppartement .opstal false = .eigenaar ∧ stemrechtAppartement .erfpacht false = .andereGerechtigde ∧
+theorem art5_123_weduweStemt : stemrechtAppartement .vruchtgebruik false = .andereGerechtigde ∧ (Vruchtgebruikhandeling.stemmen false).bevoegd = false ∧
+    art3_219_stemgerechtigde false (some (stemrechtAppartement .vruchtgebruik false == .andereGerechtigde)) none = .vruchtgebruiker ∧ art3_219_stemgerechtigde true (some (stemrechtAppartement .vruchtgebruik true == .andereGerechtigde)) none = .hoofdgerechtigde ∧ stemrechtAppartement .opstal false = .eigenaar ∧ stemrechtAppartement .erfpacht false = .andereGerechtigde ∧
     stemrechtAppartement .vruchtgebruik true = .eigenaar := by decide
 
 /-- Art. 5:118a lid 2: de akte van vestiging bepaalt in hoeverre de erfpachter of opstaller naast de eigenaar aansprakelijk is voor de bijdragen. `procent`: dat deel. Eerst de eigenaar, dan de ander. -/
@@ -457,12 +458,12 @@ grens. -/
 theorem art5_120_hondenverbod : let r : Gebruikersregel := { overGebruikBeheerOnderhoud := true, instemmingNodig := true, ingestemd := .geweigerd false }
     r.geldt = false ∧ Gebruikersregel.geldt { r with rechterBesliste := true } = true ∧ Gebruikersregel.geldt { r with instemmingNodig := false } = true ∧ (Toestemming.geweigerd false).vervangbaar = false := by decide
 
-/-- Art. 5:120 lid 4: na opheffing van de splitsing moeten de gerechtigden een verhuur voortzetten als de duur past bij het plaatselijk gebruik en de voorwaarden niet ongewoon bezwarend zijn. -/
+/-- Art. 5:120 lid 4: na opheffing van de splitsing moeten de gerechtigden een verhuur voortzetten als de duur past bij het plaatselijk gebruik en de voorwaarden niet ongewoon bezwarend zijn. De uitzondering van art. 3:212 lid 2 geldt hier niet: daar gaat het om de vruchtgebruiker die over het goed mocht beschikken. -/
 @[artikel "5:120" 4]
-def art5_120_verhuurNaOpheffing (langerDanPlaatselijkGebruik ongewoneBezwarendeVoorwaarden : Bool) : Bool := art3_217_gestandDoen true false ongewoneBezwarendeVoorwaarden false false (.gewoon langerDanPlaatselijkGebruik)
+def art5_120_verhuurNaOpheffing (langerDanPlaatselijkGebruik ongewoneBezwarendeVoorwaarden : Bool) : Bool := art3_217_gestandDoen true false false ongewoneBezwarendeVoorwaarden false false (.gewoon langerDanPlaatselijkGebruik)
 
 /-- **Na opheffing van de splitsing staat een bewoner zwakker dan na vruchtgebruik of erfpacht**: art. 5:120 lid 4 kent geen bescherming van het hoofdverblijf zoals art. 3:217 lid 5 en 5:94 lid 4. -/
-theorem art5_120_bewoner : art5_120_verhuurNaOpheffing true false = false ∧ art5_120_verhuurNaOpheffing false false = true ∧ art3_217_gestandDoen true false false false true (.gewoon true) = true ∧ art5_94_gestandDoen false false false false true (.gewoon true) = true := by decide
+theorem art5_120_bewoner : art5_120_verhuurNaOpheffing true false = false ∧ art5_120_verhuurNaOpheffing false false = true ∧ art5_120_verhuurNaOpheffing false true = false ∧ art3_217_gestandDoen true false false false false true (.gewoon true) = true ∧ art5_94_gestandDoen false false false false true (.gewoon true) = true := by decide
 
 /-- Wie de kantonrechter om een machtiging vraagt (art. 5:121 lid 1 en 4). -/
 @[artikel "5:121" 1, artikel "5:121" 4]

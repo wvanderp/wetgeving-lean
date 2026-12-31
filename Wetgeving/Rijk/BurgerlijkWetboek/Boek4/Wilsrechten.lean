@@ -109,16 +109,16 @@ structure Vruchtgebruikregime where
 
 /-- Het gewone regime van Boek 3, een jaar na de vorige opgave. -/
 def vruchtgebruikregimeBoek3 (vorige op : Dag) (vrijgesteld bewind : Bool) : Vruchtgebruikregime :=
-  { jaarlijkseOpgave := art3_205_opgaveVerschuldigd vorige op, waarborg := art3_206_waarborg vrijgesteld bewind, overdraagbaar := GebruikVorm.vruchtgebruik.overTeDragenOfTeVerhuren }
+  { jaarlijkseOpgave := art3_205_opgaveVerschuldigd vorige op vrijgesteld, waarborg := art3_206_waarborg vrijgesteld bewind, overdraagbaar := GebruikVorm.vruchtgebruik.overTeDragenOfTeVerhuren }
 
 /-- Art. 4:23 lid 1 onder a en lid 5: geen opgave, geen zekerheid, geen jaarlijks tonen, en geen overdracht of bezwaring. -/
 @[artikel "4:23" 1, artikel "4:23" 5]
 def art4_23_regime : Vruchtgebruikregime := { jaarlijkseOpgave := false, waarborg := .geen, overdraagbaar := false }
 
-/-- **De langstlevende hoeft minder te bewijzen dan een gewone vruchtgebruiker, maar kan haar recht niet verkopen.** Zelfs wie bij gewoon vruchtgebruik is vrijgesteld, moet de spullen nog elk jaar laten zien. -/
+/-- **De langstlevende hoeft minder te bewijzen dan een gewone vruchtgebruiker, maar kan haar recht niet verkopen.** Zelfs wie bij gewoon vruchtgebruik is vrijgesteld, moet de spullen nog elk jaar laten zien en opgave doen; vrijstelling van die opgave kan daar niet (art. 3:205 lid 5). -/
 theorem art4_23_lichter (v op : Dag) (b w : Bool) (h : jarenLater v 1 ≤ op) : (vruchtgebruikregimeBoek3 v op b w).jaarlijkseOpgave = true ∧ art4_23_regime.jaarlijkseOpgave = false ∧
     (vruchtgebruikregimeBoek3 v op true w).waarborg = .jaarlijksTonen ∧ art4_23_regime.waarborg = .geen ∧ (vruchtgebruikregimeBoek3 v op b w).overdraagbaar = true ∧ art4_23_regime.overdraagbaar = false := by
-  simp [vruchtgebruikregimeBoek3, art4_23_regime, art3_205_opgaveVerschuldigd, art3_206_waarborg, GebruikVorm.overTeDragenOfTeVerhuren, h]
+  simp [vruchtgebruikregimeBoek3, art4_23_regime, art3_205_opgaveVerschuldigd, Vruchtgebruikplicht.rust, art3_206_waarborg, GebruikVorm.overTeDragenOfTeVerhuren, h]
 
 /-- De vordering van de hoofdgerechtigde nadat de echtgenoot een goed vervreemdde (art. 4:23 lid 3). -/
 @[artikel "4:23" 3]
@@ -146,8 +146,8 @@ def Vervreemdingsvordering.opeisbaar (v : Vervreemdingsvordering) (l : Langstlev
 def Vervreemdingsvordering.doorKantonrechter (v : Vervreemdingsvordering) (overeenstemming verzoek : Bool) : Bool := !v.andersOvereengekomen && art4_15_kantonrechter overeenstemming verzoek
 
 /-- **Verkoopt de weduwe het huis, dan is de koopprijs van haar; het kind krijgt een vordering op haar.** Bij gewoon vruchtgebruik wordt de prijs van de hoofdgerechtigde (art. 3:213). -/
-theorem art4_23_verkocht (w : Nat) (voet : Dag → Nat) (d : Dag) (n : Nat) (h : ∀ d, voet d ≤ 600) : ({ waarde := w, vervreemd := d } : Vervreemdingsvordering).omvang voet n = some w ∧ Ontvangst.inDePlaats.vanVruchtgebruiker = false := by
-  simp [Vervreemdingsvordering.omvang, art4_13_geenGroei voet h, Ontvangst.vanVruchtgebruiker]
+theorem art4_23_verkocht (w : Nat) (voet : Dag → Nat) (d : Dag) (n : Nat) (h : ∀ d, voet d ≤ 600) : ({ waarde := w, vervreemd := d } : Vervreemdingsvordering).omvang voet n = some w ∧ (Ontvangst.beschikking true).toekomt d = .hoofdgerechtigdeBelast := by
+  simp [Vervreemdingsvordering.omvang, art4_13_geenGroei voet h, Ontvangst.toekomt]
 
 /-- **Ook op dit geld wacht het kind tot de weduwe overlijdt of failliet gaat**, en een percentage uit het testament werkt door. Over de omvang kan het wel meteen naar de kantonrechter. -/
 theorem art4_23_verkocht_wachten (d op : Dag) (h : d ≤ op) : let v : Vervreemdingsvordering := { waarde := 100000, vervreemd := d }

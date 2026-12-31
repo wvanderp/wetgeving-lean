@@ -47,11 +47,11 @@ theorem art5_1_grensIsOnrechtmatigheid (g : Eigenaarsgebruik) : art6_162_lid2_on
 def vruchtVan (eigenaar : String) (genotsgerechtigde : Option String) (afgescheiden : Bool) : Option String :=
   if Vruchtsoort.natuurlijk.zelfstandig afgescheiden false then some (genotsgerechtigde.getD eigenaar) else none
 
-/-- **De appel is pas van iemand apart als hij van de boom is**, en dan van de vruchtgebruiker als die er is. Art. 3:216 geeft de vruchtgebruiker op hetzelfde moment dezelfde vrucht. -/
-theorem art5_17_vruchtgebruiker (e v : String) (afgescheiden : Bool) :
-    (vruchtVan e (some v) afgescheiden == some v) = (Ontvangst.vrucht .natuurlijk afgescheiden false).vanVruchtgebruiker ∧
+/-- **De appel is pas van iemand apart als hij van de boom is**, en dan van de vruchtgebruiker als die er is. Art. 3:216 geeft de vruchtgebruiker op dezelfde dag dezelfde vrucht, zolang zijn recht loopt. -/
+theorem art5_17_vruchtgebruiker (e v : String) (afgescheiden : Bool) (d : Dag) :
+    (vruchtVan e (some v) afgescheiden == some v) = ((Ontvangst.vrucht .natuurlijk (if afgescheiden then some d else none) none).toekomt d == .vruchtgebruiker) ∧
     vruchtVan e none true = some e := by
-  cases afgescheiden <;> simp [vruchtVan, Vruchtsoort.zelfstandig, Ontvangst.vanVruchtgebruiker]
+  cases afgescheiden <;> simp [vruchtVan, Vruchtsoort.zelfstandig, Ontvangst.toekomt]
 
 /-! ## Opeisen (art. 5:2) -/
 

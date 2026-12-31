@@ -138,9 +138,10 @@ inductive Geleendbewind where
   | vruchtgebruik
   deriving DecidableEq, Repr
 
-/-- Welke artikelleden van Boek 4 overeenkomstig gelden: art. 154, 157 tot en met 166, 168, 172, 173 en 174; bij vruchtgebruik ook art. 170 en 177 lid 1. Bij een gemeenschap "voor zover de kantonrechter niet anders heeft bepaald". -/
+/-- Welke artikelleden van Boek 4 overeenkomstig gelden: art. 154, 157 tot en met 166, 168, 172, 173 en 174; bij vruchtgebruik ook art. 170 en 177 lid 1. Bij een gemeenschap "voor zover de kantonrechter niet anders heeft bepaald" (`andersBepaald`).
+Art. 3:221 lid 3 kent dat voorbehoud niet. Leeskeuze: bij vruchtgebruik gelden de artikelen dus altijd, naast de voorschriften van de rechtbank. Andere lezing: "voor het overige" betekent dat die voorschriften voorgaan. -/
 @[artikel "3:168" 5, artikel "3:221" 3]
-def Geleendbewind.geldt (g : Geleendbewind) (artikelnummer lid : Nat) (andersBepaald : Bool := false) : Bool := !andersBepaald &&
+def Geleendbewind.geldt (g : Geleendbewind) (artikelnummer lid : Nat) (andersBepaald : Bool := false) : Bool := !(andersBepaald && g == .gemeenschap) &&
   ([154, 168, 172, 173, 174].contains artikelnummer || (decide (157 ≤ artikelnummer) && decide (artikelnummer ≤ 166)) || (g == .vruchtgebruik && (artikelnummer == 170 || (artikelnummer == 177 && lid == 1))))
 
 /-- De beloning van art. 4:159, die de kantonrechter hier "ook op grond van bijzondere omstandigheden" anders kan regelen, dus niet alleen bij onvoorziene. -/
@@ -165,12 +166,12 @@ theorem art3_168_bewindOpheffen (i : Regelingsinhoud) : let nog := voorbeeldBoed
     nog false none false = true ∧ nog false none true = true ∧ nog false (some "A") true = false ∧ nog false (some "A") false = true ∧ nog false (some "buurman") true = true ∧ nog true none false = false ∧ voorbeeldBoedel.nogOnderBewind (.kantonrechter i false) false none false = false ∧
     voorbeeldBoedel.nogOnderBewind (.overeenkomst i) false none false = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Staat een vakantiehuis van drie zussen onder bewind, dan gelden de regels van het testamentaire bewind, maar niet alle**: het loon is ook een procent, de rechter mag er makkelijker van afwijken en altijd om zekerheid vragen, en de zussen kunnen het samen beëindigen. Alleen bij vruchtgebruik eindigt het
+/-- **Staat een vakantiehuis van drie zussen onder bewind, dan gelden de regels van het testamentaire bewind, maar niet alle**: het loon is ook een procent, de rechter mag er makkelijker van afwijken en altijd om zekerheid vragen, en de zussen kunnen het samen beëindigen. Alleen bij de gemeenschap kan de rechter die regels opzijzetten, en alleen bij vruchtgebruik eindigt het
 door het verstrijken van een termijn volgens art. 4:177 lid 1 en geldt art. 4:170 over het verdelen van een gemeenschap. -/
 theorem art3_168_vakantiehuis (v : Nat) (w : Bool) : geleendBewindsloon v none w = eenPercent v ∧ geleendBewindsloon 100000 (some { bedrag := 5000, onvoorzieneOmstandigheden := false }) true = 5000 ∧ bewindvoerdersloon 100000 none (some { bedrag := 5000, onvoorzieneOmstandigheden := false }) = 1000 ∧
     geleendBewindZekerheid false true = true ∧ geleendBewindZekerheid false false = false ∧ geleendBewindZekerheid true false = true ∧ geleendBewindOpgeheven true false false = true ∧ geleendBewindOpgeheven false true true = true ∧ geleendBewindOpgeheven false false true = false ∧
     ((List.range 30).map (· + 153)).filter (Geleendbewind.gemeenschap.geldt · 1) = [154, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 168, 172, 173, 174] ∧
-    ((List.range 30).map (· + 153)).filter (fun a => Geleendbewind.vruchtgebruik.geldt a 1 && !Geleendbewind.gemeenschap.geldt a 1) = [170, 177] ∧ Geleendbewind.vruchtgebruik.geldt 177 2 = false ∧ Geleendbewind.gemeenschap.geldt 159 1 true = false := by
-  refine ⟨rfl, by decide, by decide, by decide, by decide, by decide, rfl, rfl, rfl, by decide, by decide, by decide, by decide⟩
+    ((List.range 30).map (· + 153)).filter (fun a => Geleendbewind.vruchtgebruik.geldt a 1 && !Geleendbewind.gemeenschap.geldt a 1) = [170, 177] ∧ Geleendbewind.vruchtgebruik.geldt 177 2 = false ∧ Geleendbewind.gemeenschap.geldt 159 1 true = false ∧ Geleendbewind.vruchtgebruik.geldt 159 1 true = true := by
+  refine ⟨rfl, by decide, by decide, by decide, by decide, by decide, rfl, rfl, rfl, by decide, by decide, by decide, by decide, by decide⟩
 
 end Wetgeving.BurgerlijkWetboek

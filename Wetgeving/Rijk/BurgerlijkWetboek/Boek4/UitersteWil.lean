@@ -207,7 +207,7 @@ structure Samenroeping where
 
 /-- Art. 4:48: valt een van de samen geroepenen weg, dan groeien de delen van de anderen naar evenredigheid. Dezelfde aanwas als bij vruchtgebruik (art. 3:203 lid 2). -/
 @[artikel "4:48"]
-def Samenroeping.aanwas (s : Samenroeping) (over : List Nat) (weg : Nat) : List Nat := if s.inZelfdeUitersteWil && s.totHetzelfde && !s.testamentAnders then BurgerlijkWetboek.aanwas over weg else over
+def Samenroeping.aanwas (s : Samenroeping) (over : List Nat) (weg : Nat) : List Nat := if s.inZelfdeUitersteWil && s.totHetzelfde then BurgerlijkWetboek.aanwas s.testamentAnders over weg else over
 
 /-- **"Mijn huis voor Anna, Bram en Cas": sterft Cas eerder, dan delen Anna en Bram zijn deel**, ook bij ongelijke delen. Is het huis voor Anna en de auto voor Cas, dan krijgt Anna de auto niet. -/
 theorem art4_48_drie : ({} : Samenroeping).aanwas [30, 30] 30 = [45, 45] ∧ ({} : Samenroeping).aanwas [50, 25] 25 = [66, 33] ∧ ({ testamentAnders := true } : Samenroeping).aanwas [30, 30] 30 = [30, 30] ∧

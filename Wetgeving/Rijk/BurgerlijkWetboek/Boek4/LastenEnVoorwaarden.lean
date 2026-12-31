@@ -206,19 +206,24 @@ inductive Bezwaardehandeling where
   | verteren
   deriving DecidableEq, Repr
 
+/-- Art. 4:138 lid 2 en 3: wat de bezwaarde als vruchtgebruiker mag. Alleen de bevoegdheid om te vervreemden en te verteren (art. 3:215) komt hieruit; over stemmen of innen zegt het artikel niets anders dan titel 8. -/
+@[artikel "4:138" 2, artikel "4:138" 3]
+def art4_138_voorwaarden (verwachter : Bool) (erflater : Option Bool) (toestemming : Bool) : Vruchtgebruikvoorwaarden := { magVerteren := erflater.getD !verwachter, toestemmingOfMachtiging := toestemming }
+
 /-- Art. 4:138: mag de bezwaarde dit? `verwachter`: er staat een ander klaar, door een aansluitende erfstelling of omdat de voorwaarde voor hem opschortend is; `false` alleen bij een ontbindende voorwaarde zonder vervolg (lid 3). `erflater`: wat hij over verteren en vrij vervreemden bepaalde. `toestemming`: van de verwachter, of een machtiging van de kantonrechter (art. 3:212). Zonder verwachter heeft hij de ruimere bevoegdheid
 van art. 3:215 tenzij de erflater anders bepaalde (lid 3), met een verwachter alleen als die is toegekend (lid 2). Naar buiten is hij de enige rechthebbende (lid 1). -/
 @[artikel "4:138" 1, artikel "4:138" 2, artikel "4:138" 3]
 def Bezwaardehandeling.mag (h : Bezwaardehandeling) (verwachter : Bool) (erflater : Option Bool) (toestemming : Bool := false) : Bool := match h with
   | .tegenoverDerden => true
-  | .verteren => erflater.getD !verwachter
-  | .alsVruchtgebruiker v => v.bevoegd { ruimereBevoegdheid := erflater.getD !verwachter, toestemmingOfMachtiging := toestemming }
+  | .verteren => Vertering.verteren.mag (art4_138_voorwaarden verwachter erflater toestemming)
+  | .alsVruchtgebruiker v => v.bevoegd (art4_138_voorwaarden verwachter erflater toestemming)
 
-/-- **Komt er na de zoon nog een kleinzoon aan de beurt, dan moet de zoon de erfenis bewaren; anders mag hij haar opmaken.** Het testament kan beide omdraaien, en met toestemming van de kleinzoon mag het huis ook weg. Gewoon beheer mag altijd, zoals bij vruchtgebruik. -/
-theorem art4_138_bewaren (v : Bool) (e : Option Bool) : let verkopen : Bezwaardehandeling := .alsVruchtgebruiker (.vervreemden false)
+/-- **Komt er na de zoon nog een kleinzoon aan de beurt, dan moet de zoon de erfenis bewaren; anders mag hij haar opmaken.** Het testament kan beide omdraaien, en met toestemming van de kleinzoon mag het huis ook weg. Gewoon beheer mag altijd, zoals bij vruchtgebruik. Toestemming om te verkopen is nog geen toestemming om op te maken, en wie mag opmaken krijgt daardoor geen stemrecht (art. 3:219). -/
+theorem art4_138_bewaren (v : Bool) (e : Option Bool) : let verkopen : Bezwaardehandeling := .alsVruchtgebruiker (.vervreemden false false)
     verkopen.mag true none = false ∧ verkopen.mag false none = true ∧ verkopen.mag true (some true) = true ∧ verkopen.mag false (some false) = false ∧ verkopen.mag true none true = true ∧
     Bezwaardehandeling.verteren.mag false none = true ∧ Bezwaardehandeling.verteren.mag true none = false ∧ Bezwaardehandeling.verteren.mag true (some true) = true ∧
-    Bezwaardehandeling.tegenoverDerden.mag v e = true ∧ (Bezwaardehandeling.alsVruchtgebruiker .beheren).mag v e = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    Bezwaardehandeling.tegenoverDerden.mag v e = true ∧ (Bezwaardehandeling.alsVruchtgebruiker .beheren).mag v e = true ∧ Bezwaardehandeling.verteren.mag true none true = false ∧ (Bezwaardehandeling.alsVruchtgebruiker (.stemmen false)).mag v e = false ∧
+    (Bezwaardehandeling.alsVruchtgebruiker (.vervreemden true true)).mag true none = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Waaraan een voorwaarde is toegevoegd (art. 4:133 lid 3 en 4:140). -/
 @[artikel "4:140" 1, artikel "4:140" 2, artikel "4:133" 3]

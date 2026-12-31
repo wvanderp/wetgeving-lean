@@ -18,8 +18,8 @@ open Kalender (maandenLater)
 def Woonhuur.beschermdHoofdverblijf (h : Woonhuur) (hoofdverblijf : Bool) (d : Dag) : Bool := hoofdverblijf && h.geldt .overig d && h.geldt .opzeggingsgronden d && h.geldt .beslissingRechter d
 
 /-- **De bewoner blijft zitten als de erfpacht eindigt, ook als de erfpachter niet mocht verhuren.** Voor een vakantiehuis, een kantoor of een huurder die er niet woont, geldt dat niet: dan bindt een verboden verhuur de eigenaar niet. -/
-theorem art5_94_bewoner (t o v : Bool) (s : Huursoort) (d : Dag) : let h : Woonhuur := { object := voorbeeldHuis, ingegaan := d }
-    art5_94_gestandDoen true t o v (h.beschermdHoofdverblijf true d) s = true ∧ art3_217_gestandDoen false t o v (h.beschermdHoofdverblijf true d) s = true ∧ art5_94_gestandDoen true t o v (h.beschermdHoofdverblijf false d) s = false ∧
+theorem art5_94_bewoner (m t o v : Bool) (s : Huursoort) (d : Dag) : let h : Woonhuur := { object := voorbeeldHuis, ingegaan := d }
+    art5_94_gestandDoen true t o v (h.beschermdHoofdverblijf true d) s = true ∧ art3_217_gestandDoen false m t o v (h.beschermdHoofdverblijf true d) s = true ∧ art5_94_gestandDoen true t o v (h.beschermdHoofdverblijf false d) s = false ∧
     art5_94_gestandDoen true t o v (Woonhuur.beschermdHoofdverblijf { h with naarAardKort := true } true d) s = false ∧ art5_94_gestandDoen true t o v (Woonhuur.beschermdHoofdverblijf { h with object := voorbeeldKantoor } true d) s = false := by
   have h1 : (Woonhuur.mk voorbeeldHuis d false false false).beschermdHoofdverblijf true d = true := by simp [Woonhuur.beschermdHoofdverblijf, Woonhuur.geldt, Woonhuur.afdeling5, Woonhuur.hospitaproeftijd]; decide
   refine ⟨?_, ?_, rfl, ?_, ?_⟩

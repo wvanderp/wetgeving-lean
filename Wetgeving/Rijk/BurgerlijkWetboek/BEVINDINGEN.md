@@ -161,11 +161,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **3:89 lid 2 en 3 zeggen niet wat er gebeurt als de leveringsakte de titel of de volmacht niet nauwkeurig vermeldt.** Een gebrek in de voorgeschreven vorm maakt nietig (3:39), maar of deze eisen aan de inhoud vorm zijn, blijft open. Hier is er dan niet geleverd (`art3_89_akte`).
 - **3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is.** Volgens 3:39 is een handeling zonder de voorgeschreven vorm nietig, tenzij uit de wet anders voortvloeit; of het hier om meer dan een ordevoorschrift gaat, blijft open. Hier telt een mondelinge mededeling niet (`art3_94_lid5_mondeling`).
 
-### Vruchtgebruik
-
-- **Een ingestort dak hoeft niemand te herstellen** (3:220, `art3_220_dak`).
-- **Een huurder die in het huis woont, mag na het vruchtgebruik blijven, zelfs als de vruchtgebruiker niet mocht verhuren** (3:217 lid 5, `art3_217_woonruimte`).
-
 ### Zekerheid en verhaal
 
 - **Een gestolen zaak uit de winkel is voor een pandhouder niet veilig, voor een consument wel** (3:238 lid 3, `art3_238_winkel`).
