@@ -117,17 +117,17 @@ theorem art1_94_zoalsArt1_133 (v : Boek4verkrijging) : (⟨v.alsVerkrijging, .ge
 theorem art1_133_legitieme (w : Nat) (d r : Bool) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, herkomst := v.herkomst }
     teVerrekenen {} [post .legitieme, post .vruchtgebruik, post .somIneens, post .bedrijfsovername, post (.bijDode (.verblijvingsbeding false r)), post (.bijDode .omzetting), post (.bijDode .gift), post (.bijDode (.verzekering true d))] = 0 ∧ teVerrekenen {} [post (.bijDode (.verzekering false d))] = w ∧
     teVerrekenen {} [post (.bijDode (.verblijvingsbeding true r d))] = w ∧ teVerrekenen {} [post (.bijDode (.verblijvingsbeding false r false))] = w := by
-  cases d <;> simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Verrekenbeding.omvat, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat]
+  cases d <;> simp [teVerrekenen, Vermogenspost.teVerrekenenDeel, Verrekenbeding.afdelingGeldt, Verrekenbeding.omvat, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat]
 
 /-- **Nemen de voorwaarden alles mee, dan kan een vader zijn schenking buiten de verrekening houden, maar niet de legitieme die zijn dochter opeist** (art. 1:134). -/
 theorem art1_134_legitieme (w : Nat) :
     let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, herkomst := v.herkomst, volgensVoorwaarden := some true, uitgeslotenDoorGever := true }
     teVerrekenen {} [post (.bijDode .gift)] = 0 ∧ teVerrekenen {} [post .legitieme] = w ∧ teVerrekenen {} [post .vruchtgebruik] = w := by
-  simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Verrekenbeding.omvat, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat, Vermogensherkomst.uitTeSluiten]
+  simp [teVerrekenen, Vermogenspost.teVerrekenenDeel, Verrekenbeding.afdelingGeldt, Verrekenbeding.omvat, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat, Vermogensherkomst.uitTeSluiten]
 
 /-- **Het half jaar blijven wonen (art. 4:28) staat niet in het rijtje van art. 1:133 lid 2**, het vruchtgebruik van de woning (art. 4:29) wel. -/
 theorem art1_133_blijvenWonen (w : Nat) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, herkomst := v.herkomst }
-    teVerrekenen {} [post .blijvenWonen, post .vruchtgebruik] = w := by simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Verrekenbeding.omvat, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening]
+    teVerrekenen {} [post .blijvenWonen, post .vruchtgebruik] = w := by simp [teVerrekenen, Vermogenspost.teVerrekenenDeel, Verrekenbeding.afdelingGeldt, Verrekenbeding.omvat, Vermogenspost.telt, Boek4verkrijging.herkomst, Boek4verkrijging.buitenVerrekening]
 
 /-- Een bewind buiten het erfrecht dat de regels van titel 5, afdeling 7 van Boek 4 leent (art. 3:168 lid 5 en 3:221 lid 3). -/
 @[artikel "3:168" 5, artikel "3:221" 3]

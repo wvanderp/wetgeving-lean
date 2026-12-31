@@ -197,7 +197,12 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:277 lid 2**: het gezag is alleen aan de andere ouder "opgedragen" als de rechtbank dat deed (1:274 lid 2), niet als hij na gezamenlijk gezag vanzelf alleen doorging (`art1_277_lid2_grond`). Andere lezing: ook dan.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
-- **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".
+- **1:339 lid 1**: heeft een van de kinderen meer dan € 11.250, dan moet er voor alle kinderen een boedelbeschrijving komen (`art1_339_tweeKinderen`). Andere lezing: voor de andere kinderen volstaat een verklaring.
+- **1:359 lid 3**: de twee maanden voor bezwaren lopen vanaf de ontvangst van het afschrift (`art1_359_bezwaarTot`). Andere lezing: vanaf de indiening van de rekening.
+- **1:377b lid 3**: laat de rechter de informatieplicht buiten toepassing, dan geldt daarvoor 1:377e lid 2 en 3 zoals voor een ontzegging van omgang (`art1_377e_weekend`). Andere lezing: alleen 1:377e lid 1 past
+  daar.
+- **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer". De langere wachttijd geldt alleen voor "de ouder", niet voor de biologische ouder die lid 2 apart noemt (`art1_377e_doding`). Andere
+  lezing: ook voor hem.
 - **1:381 lid 4**: wie onder curatele staat en in de zorg niet bevoegd is, is onbekwaam (3:32), omdat 1:381 lid 4 niet naar 1:457 verwijst (`Curandushandeling.zorg`). Andere lezing: hij is alleen onbevoegd, zoals
   onder mentorschap.
 - **1:382**: staat iemand om beide gronden onder curatele, dan gelden de strengere regels van de toestand (`bepalendeGrond`). Andere lezing: hij blijft bekwaam tot familierechtelijke handelingen, omdat hij ook
@@ -211,6 +216,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   curatele moet de kantonrechter hem ontslaan en rust de nazorg op hemzelf (`nazorg_overlijden`). Andere lezing: ook dan eindigt zijn taak vanzelf en gaat de nazorg naar zijn eigen curator of bewindvoerder, die
   1:448 lid 3 in dezelfde zin noemt. Derde lezing: de kantonrechter moet hem wel ontslaan, maar daarna rust de nazorg op die curator of bewindvoerder; anders heeft die zin voor de curator hier geen betekenis.
 - **1:385 lid 2, 1:446a en 1:459 lid 3**: een feit van betekenis "terstond" melden is op dezelfde dag.
+- **1:386 lid 1 met 1:341**: een vordering die de curator niet opgaf, kan hij pas na de curatele uitoefenen, en zonder rente over die tijd (`art1_386_eigenBelang`). Andere lezing: die grens ontbreekt, want de betrokkene
+  is al meerderjarig.
 - **1:389 lid 3, 1:449 lid 3 en 1:462 lid 3**: verlenging kan alleen worden gevraagd zolang de maatregel niet is afgelopen (`verlengen_teLaat`). Andere lezing: het lid noemt geen uiterste dag.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
 - **1:406 lid 2**: ook tegelijk met een gezagsbeslissing bepaalt de rechtbank het bedrag alleen op verzoek van de andere ouder of de voogd, omdat het lid spreekt van "het in het vorige lid bedoelde bedrag"

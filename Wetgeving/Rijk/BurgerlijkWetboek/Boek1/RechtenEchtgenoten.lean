@@ -326,16 +326,18 @@ def Vergoedingsgoed.vergoeding (g : Vergoedingsgoed) (bijdrage : Nat) : Nat :=
 @[artikel "1:87" 4, artikel "1:96b"]
 def zonderEigenVerbintenis (vergoeding betaald nakoming : Nat) : Nat := vergoeding * (betaald - nakoming) / betaald
 
-/-- Art. 1:87 lid 5: is de vergoeding "overeenkomstig het eerste tot en met het vierde lid niet nauwkeurig" vast te stellen, "dan wordt zij geschat". Geschat wordt dus wat er na lid 4 te vergoeden is. -/
-@[artikel "1:87" 5, artikel "1:96b"]
-def vastgesteldOfGeschat (vastgesteld : Option Nat) (schatting : Nat) : Nat := vastgesteld.getD schatting
+/-- Art. 1:87 lid 4 en 5: is de vergoeding "overeenkomstig het eerste tot en met het vierde lid niet nauwkeurig" vast te stellen, "dan wordt zij geschat". Geschat wordt dus wat er na lid 4 te vergoeden is. Was het hele `betaald` bedrag nakoming van een eigen
+verbintenis, dan staat de vergoeding vast op nul en valt er niets te schatten. -/
+@[artikel "1:87" 4, artikel "1:87" 5, artikel "1:96b"]
+def vastgesteldOfGeschat (vastgesteld : Option Nat) (betaald nakoming schatting : Nat) : Nat :=
+  if decide (0 < betaald) && decide (betaald ≤ nakoming) then 0 else vastgesteld.getD schatting
 
-/-- Art. 1:87 lid 4 en 5: wat er verschuldigd is. Echtgenoten kunnen een ander bedrag afspreken (`afspraak`); is er geen goede berekening mogelijk (`goed = none`), dan geldt de schatting, zonder dat daar het deel voor een eigen verbintenis nog af gaat. -/
+/-- Art. 1:87 lid 4 en 5: wat er verschuldigd is. Echtgenoten kunnen een ander bedrag afspreken (`afspraak`); is er geen goede berekening mogelijk (`goed = none`), dan geldt de schatting, zonder dat daar het deel voor een eigen verbintenis nog af gaat; was alles nakoming, dan is het nul. -/
 @[artikel "1:87" 4, artikel "1:87" 5]
 def art1_87_verschuldigd (goed : Option Vergoedingsgoed) (bijdrage : Nat) (afspraak : Option Nat) (nakoming schatting : Nat) : Nat :=
   match afspraak with
   | some a => zonderEigenVerbintenis a bijdrage nakoming
-  | none => vastgesteldOfGeschat (goed.map fun g => zonderEigenVerbintenis (g.vergoeding bijdrage) bijdrage nakoming) schatting
+  | none => vastgesteldOfGeschat (goed.map fun g => zonderEigenVerbintenis (g.vergoeding bijdrage) bijdrage nakoming) bijdrage nakoming schatting
 
 /-- **Wie zonder toestemming andermans geld gebruikt, draagt het verlies zelf.** -/
 theorem art1_87_zonderToestemming (g : Vergoedingsgoed) (b : Nat) (h : g.metToestemming = false) : b ≤ g.vergoeding b := by
@@ -352,12 +354,12 @@ theorem art1_87_lid3_vervreemd :
       { huis with waardeNu := 300000, metToestemming := false }.vergoeding 100000 = 100000 ∧ { huis with verbruikbaar := true }.vergoeding 100000 = 100000 := by decide
 
 /-- **Is van de € 100.000 een bedrag van € 40.000 nakoming van een eigen plicht, dan blijft een vergoeding over € 60.000 over**, niet alles en niet niets. Dat geldt ook bij een afgesproken bedrag. In een
-schatting is het al verwerkt: die gaat er niet nog eens af. -/
-theorem art1_87_lid4_voorZover (g : Vergoedingsgoed) (a n s : Nat) :
+schatting is het al verwerkt: die gaat er niet nog eens af. Was alles nakoming, dan is er niets verschuldigd en ook niets te schatten. -/
+theorem art1_87_lid4_voorZover (g : Vergoedingsgoed) (a n s : Nat) (k : n < 100000) :
     let huis : Vergoedingsgoed := { geheel := 400000, waardeNu := 400000 }
     art1_87_verschuldigd (some huis) 100000 none 40000 0 = 60000 ∧ art1_87_verschuldigd (some g) 100000 (some 50000) 40000 0 = 30000 ∧ art1_87_verschuldigd none 100000 none n s = s ∧
-      art1_87_verschuldigd (some g) 100000 (some a) 100000 0 = 0 := by
-  refine ⟨by decide, by simp only [art1_87_verschuldigd, zonderEigenVerbintenis], rfl, by simp only [art1_87_verschuldigd, zonderEigenVerbintenis, Nat.sub_self, Nat.mul_zero, Nat.zero_div]⟩
+      art1_87_verschuldigd none 100000 none 100000 s = 0 ∧ art1_87_verschuldigd (some g) 100000 (some a) 100000 0 = 0 := by
+  refine ⟨by decide, by simp only [art1_87_verschuldigd, zonderEigenVerbintenis], by simp [art1_87_verschuldigd, vastgesteldOfGeschat, Nat.not_le.2 k], by simp [art1_87_verschuldigd, vastgesteldOfGeschat], by simp only [art1_87_verschuldigd, zonderEigenVerbintenis, Nat.sub_self, Nat.mul_zero, Nat.zero_div]⟩
 
 /-! ## Toestemming (art. 1:88 en 1:89) -/
 
@@ -670,41 +672,62 @@ structure Bestuursopdracht91 where
 @[artikel "1:91" 1]
 def Bestuursopdracht91.omvat (o : Bestuursopdracht91) (goed : Nat) : Bool := o.goederen.all (·.contains goed)
 
-/-- Art. 1:91 lid 1 en 2: geldt de opdracht op dag `op`, tegenover een derde die haar wel of niet kende? Art. 1:86 leden 2 tot en met 4 gelden, maar lid 1 ("in het vervolg") niet: zij werkt dus vanaf de dag van de beschikking. Gekozen lezing: na de
+/-- Wie zich op de opdracht beroept. De beschikking "kan aan derden die van haar bestaan onkundig waren, slechts worden tegengeworpen" na inschrijving (art. 1:86 lid 3): dat beschermt de derde, en hij mag zich er zelf wel op beroepen. -/
+@[artikel "1:91" 2, artikel "1:86" 3]
+inductive Beroep91 where
+  /-- Een echtgenoot tegenover de ander, of de derde zelf. -/
+  | nietTegenDerde
+  /-- De beschikking wordt aan een derde tegengeworpen; `onkundig`: hij kende haar niet. -/
+  | tegenDerde (onkundig : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 1:91 lid 1 en 2: geldt de opdracht op dag `op` bij dit beroep? Art. 1:86 leden 2 tot en met 4 gelden, maar lid 1 ("in het vervolg") niet: zij werkt dus vanaf de dag van de beschikking. Gekozen lezing: na de
 opheffing bestuurt de ander meteen weer, tegenover iedereen. Andere lezing: ook de opheffing werkt tegen wie haar niet kende pas zoals art. 1:86 lid 3 zegt. -/
 @[artikel "1:91" 1, artikel "1:91" 2, artikel "1:86" 2, artikel "1:86" 3, artikel "1:86" 4]
-def Bestuursopdracht91.werkt (o : Bestuursopdracht91) (derdeOnkundig : Bool) (op : Dag) : Bool :=
-  decide (o.beschikking.beschikking ≤ op) && o.beschikking.opgeheven.all (decide <| op < ·) && (!derdeOnkundig || o.beschikking.bekendVoorDerden op)
+def Bestuursopdracht91.werkt (o : Bestuursopdracht91) (beroep : Beroep91) (op : Dag) : Bool :=
+  decide (o.beschikking.beschikking ≤ op) && o.beschikking.opgeheven.all (decide <| op < ·) && (beroep != .tegenDerde true || o.beschikking.bekendVoorDerden op)
 
-/-- Art. 1:90 lid 1 en 1:91 lid 1 en 2: wie een eigen goed van `eigenaar` bestuurt op dag `op`: hijzelf, tenzij de rechtbank het bestuur "met uitsluiting van" hem aan de ander heeft opgedragen. Tegenover een derde die van de
-beschikking niets wist, telt zij pas zoals bij art. 1:86 (`derdeOnkundig`). Goederen van de gemeenschap staan bij `Gemeenschapsgoed97.bestuur`. -/
+/-- Art. 1:90 lid 1 en 1:91 lid 1 en 2: wie een eigen goed van `eigenaar` bestuurt op dag `op`: hijzelf, tenzij de rechtbank het bestuur "met uitsluiting van" hem aan de ander heeft opgedragen. Aan een derde die van de
+beschikking niets wist, kan zij pas worden tegengeworpen zoals bij art. 1:86 (`beroep`). Goederen van de gemeenschap staan bij `Gemeenschapsgoed97.bestuur`. -/
 @[artikel "1:90" 1, artikel "1:91" 1, artikel "1:91" 2, artikel "1:86" 2, artikel "1:86" 3, artikel "1:86" 4]
-def art1_90_bestuurder (eigenaar : Huwelijkspartner) (opdracht : Option Bestuursopdracht91) (goed : Nat) (derdeOnkundig : Bool) (op : Dag) : Huwelijkspartner :=
-  match opdracht.filter fun o => o.omvat goed && o.werkt derdeOnkundig op with
+def art1_90_bestuurder (eigenaar : Huwelijkspartner) (opdracht : Option Bestuursopdracht91) (goed : Nat) (beroep : Beroep91) (op : Dag) : Huwelijkspartner :=
+  match opdracht.filter fun o => o.omvat goed && o.werkt beroep op with
   | some o => o.aan
   | none => eigenaar
 
-/-- **Na de beschikking kan de eigenaar zijn huis niet meer zelf besturen, maar wie het van hem koopt en van niets weet, is beschermd zolang zij niet is ingeschreven.** Goederen buiten de opdracht bestuurt hij gewoon
+/-- Art. 1:90 lid 1 en 1:91 lid 1 en 2: kan de derde die met deze echtgenoot over een eigen goed van `eigenaar` handelde, hem voor bevoegd houden? Wie met de aangewezen echtgenoot handelde, beroept zich zelf op de beschikking. Handelde hij met de ander, dan moet
+zij hem worden tegengeworpen, en dat kan niet altijd als hij haar niet kende. -/
+@[artikel "1:90" 1, artikel "1:91" 1, artikel "1:91" 2, artikel "1:86" 3]
+def art1_90_bevoegd (eigenaar : Huwelijkspartner) (opdracht : Option Bestuursopdracht91) (goed : Nat) (handelt : Huwelijkspartner) (derdeOnkundig : Bool) (op : Dag) : Bool :=
+  [Beroep91.nietTegenDerde, .tegenDerde derdeOnkundig].any fun b => art1_90_bestuurder eigenaar opdracht goed b op == handelt
+
+/-- **Na de beschikking kan de eigenaar zijn huis niet meer zelf besturen, maar wie het van hem koopt en van niets weet, is beschermd zolang zij niet is ingeschreven.** Koopt hij het van de ander, die
+het bestuur kreeg, dan is die bevoegd, of de koper de beschikking nu kende of niet. Goederen buiten de opdracht bestuurt hij gewoon
 zelf, en na de opheffing alles weer. Wie het bestuur krijgt, houdt ook dat over zijn eigen goederen. -/
 theorem art1_91_uitsluiting (e : Huwelijkspartner) (b op : Dag) (h : b ≤ op) (g : Nat) (gs : List Nat) (n : g ∉ gs) :
     let o : Bestuursopdracht91 := { aan := e.ander, beschikking := { beschikking := b, ingeschreven := none } }
-    art1_90_bestuurder e (some o) g false op = e.ander ∧ art1_90_bestuurder e (some o) g true op = e ∧ art1_90_bestuurder e (some { o with goederen := some gs }) g false op = e ∧
-      art1_90_bestuurder e none g false op = e ∧ art1_90_bestuurder e.ander (some o) g false op = e.ander ∧
-      art1_90_bestuurder e (some { o with beschikking := { o.beschikking with opgeheven := some op } }) g false op = e := by
-  simp [art1_90_bestuurder, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt, Ontheffing86.bekendVoorDerden, Option.filter, h, n]
+    art1_90_bestuurder e (some o) g .nietTegenDerde op = e.ander ∧ art1_90_bestuurder e (some o) g (.tegenDerde false) op = e.ander ∧ art1_90_bestuurder e (some o) g (.tegenDerde true) op = e ∧
+      (∀ k, art1_90_bevoegd e (some o) g e.ander k op = true) ∧ art1_90_bevoegd e (some o) g e true op = true ∧ art1_90_bevoegd e (some o) g e false op = false ∧
+      art1_90_bestuurder e (some { o with goederen := some gs }) g .nietTegenDerde op = e ∧
+      art1_90_bestuurder e none g .nietTegenDerde op = e ∧ art1_90_bestuurder e.ander (some o) g .nietTegenDerde op = e.ander ∧
+      art1_90_bestuurder e (some { o with beschikking := { o.beschikking with opgeheven := some op } }) g .nietTegenDerde op = e := by
+  cases e <;> simp [art1_90_bevoegd, Huwelijkspartner.ander, art1_90_bestuurder, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt, Ontheffing86.bekendVoorDerden, Option.filter, h, n]
 
-/-- Art. 1:91 lid 4: kan de aangewezen echtgenoot de ander vertegenwoordigen? "bij andere dan bestuurshandelingen met betrekking tot die goederen", behalve waar de nadere regels van lid 1 anders zeggen. Bestuurshandelingen
+/-- Art. 1:91 lid 4: kan de aangewezen echtgenoot de ander vertegenwoordigen? "bij andere dan bestuurshandelingen met betrekking tot die goederen": goederen waarvan het bestuur aan de ander "wordt onttrokken", dus die hij zonder de opdracht alleen of mede bestuurde
+(`bestuurders`), behalve waar de nadere regels van lid 1 anders zeggen. Bestuurshandelingen
 verricht hij als bestuurder zelf. Alleen zolang de opdracht geldt (`Bestuursopdracht91.werkt`). -/
 @[artikel "1:91" 1, artikel "1:91" 4]
-def Bestuursopdracht91.vertegenwoordigt (o : Bestuursopdracht91) (goed : Nat) (bestuurshandeling derdeOnkundig : Bool) (op : Dag) : Bool :=
-  o.werkt derdeOnkundig op && o.omvat goed && !bestuurshandeling && !o.zonderVertegenwoordiging.contains goed
+def Bestuursopdracht91.vertegenwoordigt (o : Bestuursopdracht91) (goed : Nat) (bestuurders : List Huwelijkspartner) (bestuurshandeling : Bool) (beroep : Beroep91) (op : Dag) : Bool :=
+  o.werkt beroep op && o.omvat goed && bestuurders.contains o.aan.ander && !bestuurshandeling && !o.zonderVertegenwoordiging.contains goed
 
-/-- **De vertegenwoordiging gaat niet verder dan de goederen van de opdracht, en de rechter kan haar inperken.** Zij begint bij de beschikking en houdt op bij de opheffing: van dag 1 tot dag 5, niet op dag 0 of dag 5. -/
-theorem art1_91_lid4_alleenDieGoederen (o : Bestuursopdracht91) (g : Nat) (k : Bool) (op : Dag) :
-    (o.vertegenwoordigt g false k op = true → o.omvat g = true ∧ g ∉ o.zonderVertegenwoordiging) ∧ o.vertegenwoordigt g true k op = false ∧
-      { o with goederen := none, zonderVertegenwoordiging := [] }.vertegenwoordigt g false k op = o.werkt k op ∧
-      [0, 1, 4, 5].map (({ aan := .tweede, beschikking := { beschikking := 1, opgeheven := some 5, ingeschreven := none } } : Bestuursopdracht91).vertegenwoordigt g false false) = [false, true, true, false] := by
-  refine ⟨?_, by simp [Bestuursopdracht91.vertegenwoordigt], by simp [Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt], by simp [Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt]⟩
+/-- **De vertegenwoordiging gaat niet verder dan de goederen van de opdracht, en de rechter kan haar inperken.** Zij begint bij de beschikking en houdt op bij de opheffing: van dag 1 tot dag 5, niet op dag 0 of dag 5. Voor
+goederen die de aangewezene toch al alleen bestuurde, zoals zijn eigen goederen, geldt zij niet. Een derde kan zich ook zonder inschrijving op haar beroepen. -/
+theorem art1_91_lid4_alleenDieGoederen (o : Bestuursopdracht91) (g : Nat) (l : List Huwelijkspartner) (k : Beroep91) (op : Dag) :
+    (o.vertegenwoordigt g l false k op = true → o.omvat g = true ∧ g ∉ o.zonderVertegenwoordiging ∧ o.aan.ander ∈ l) ∧ o.vertegenwoordigt g l true k op = false ∧ o.vertegenwoordigt g [o.aan] false k op = false ∧
+      { o with goederen := none, zonderVertegenwoordiging := [] }.vertegenwoordigt g [o.aan.ander] false k op = o.werkt k op ∧
+      [0, 1, 4, 5].map (({ aan := .tweede, beschikking := { beschikking := 1, opgeheven := some 5, ingeschreven := none } } : Bestuursopdracht91).vertegenwoordigt g [.eerste] false .nietTegenDerde) = [false, true, true, false] := by
+  have a : (o.aan.ander == o.aan) = false := by cases o.aan <;> rfl
+  refine ⟨?_, by simp [Bestuursopdracht91.vertegenwoordigt], by simp [Bestuursopdracht91.vertegenwoordigt, beq_eq_false_iff_ne.1 a], by simp [Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt], by simp [Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt, Huwelijkspartner.ander]⟩
   simp +contextual [Bestuursopdracht91.vertegenwoordigt]
 
 /-- Een verplichting of recht uit de handeling waartoe een echtgenoot toetreedt. -/

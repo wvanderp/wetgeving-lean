@@ -345,18 +345,20 @@ theorem art1_96a_alleenGift (u p t : Nat) (d g : Bool) :
     art1_96a_vergoeding d false u p t = 0 ∧ art1_96a_vergoeding false g u p t = 0 ∧ art1_96a_vergoeding true true 100000 50 200 = 25000 := by
   refine ⟨by simp [art1_96a_vergoeding], by simp [art1_96a_vergoeding], by decide⟩
 
-/-- Art. 1:96b: anders afspreken mag, wat niet nauwkeurig vaststaat wordt geschat (en van die schatting gaat niets meer af), en "voor zover" met het `betaald` bedrag een eigen verbintenis is nagekomen (`nakoming`), is er geen vergoeding (art. 1:87
+/-- Art. 1:96b: anders afspreken mag, wat niet nauwkeurig vaststaat wordt geschat (en van die schatting gaat niets meer af, maar was alles nakoming van een eigen verbintenis, dan is het nul), en "voor zover" met het `betaald` bedrag een eigen verbintenis is nagekomen (`nakoming`), is er geen vergoeding (art. 1:87
 lid 4, tweede zin). -/
 @[artikel "1:96b", artikel "1:87" 4]
 def art1_96b_vergoeding (wettelijk afspraak : Option Nat) (betaald nakoming schatting : Nat) : Nat :=
   match afspraak with
   | some a => zonderEigenVerbintenis a betaald nakoming
-  | none => vastgesteldOfGeschat (wettelijk.map (zonderEigenVerbintenis · betaald nakoming)) schatting
+  | none => vastgesteldOfGeschat (wettelijk.map (zonderEigenVerbintenis · betaald nakoming)) betaald nakoming schatting
 
-/-- **Is van 100 een deel van 40 nakoming van een eigen verbintenis, dan blijft er 60 te vergoeden.** Wordt de vergoeding op 80 geschat, dan is het 80: de eigen verbintenis zit al in de schatting. -/
-theorem art1_96b_voorZover (s n : Nat) :
-    art1_96b_vergoeding (some 100) none 100 40 s = 60 ∧ art1_96b_vergoeding (some 100) (some 50) 100 0 s = 50 ∧ art1_96b_vergoeding (some 100) (some 50) 100 40 s = 30 ∧ art1_96b_vergoeding none none 100 n s = s := by
-  simp [art1_96b_vergoeding, zonderEigenVerbintenis, vastgesteldOfGeschat]
+/-- **Is van 100 een deel van 40 nakoming van een eigen verbintenis, dan blijft er 60 te vergoeden.** Wordt de vergoeding op 80 geschat, dan is het 80: de eigen verbintenis zit al in de schatting. Was
+alles nakoming, dan valt er niets te schatten. -/
+theorem art1_96b_voorZover (s n : Nat) (k : n < 100) :
+    art1_96b_vergoeding (some 100) none 100 40 s = 60 ∧ art1_96b_vergoeding (some 100) (some 50) 100 0 s = 50 ∧ art1_96b_vergoeding (some 100) (some 50) 100 40 s = 30 ∧ art1_96b_vergoeding none none 100 n s = s ∧
+      art1_96b_vergoeding none none 100 100 s = 0 := by
+  simp [Nat.not_le.2 k, art1_96b_vergoeding, zonderEigenVerbintenis, vastgesteldOfGeschat]
 
 /-! ## Bestuur (art. 1:97) -/
 
@@ -409,10 +411,10 @@ def Gemeenschapsgoed97.gewoonBestuur (g : Gemeenschapsgoed97) : Bestuurder :=
 
 /-- Art. 1:97 lid 1 en 2: wie het goed bestuurt op dag `op`. Is het dienstbaar aan het bedrijf van de een, met toestemming van de ander, die het "alleen of mede" bestuurde, dan bestuurt de een bij normale uitoefening van het bedrijf
 alleen, "en voor het overige" beiden gezamenlijk. Een goed dat de ondernemer al alleen bestuurde, blijft van hem. Droeg de rechtbank het bestuur over dit goed
-(`nummer`) aan een van hen op, dan bestuurt die het "met uitsluiting van" de ander (art. 1:91 lid 1), tegenover een derde die daar niets van wist pas zoals bij art. 1:86 (`derdeOnkundig`). -/
+(`nummer`) aan een van hen op, dan bestuurt die het "met uitsluiting van" de ander (art. 1:91 lid 1); aan een derde die daar niets van wist, kan dat pas worden tegengeworpen zoals bij art. 1:86 (`beroep`). -/
 @[artikel "1:97" 1, artikel "1:97" 2, artikel "1:91" 1, artikel "1:91" 2]
-def Gemeenschapsgoed97.bestuur (g : Gemeenschapsgoed97) (normaleUitoefening : Bool) (op : Dag) (opdracht : Option Bestuursopdracht91 := none) (nummer : Nat := 0) (derdeOnkundig : Bool := false) : Bestuurder :=
-  match opdracht.filter fun o => o.omvat nummer && o.werkt derdeOnkundig op, g.dienstbaar with
+def Gemeenschapsgoed97.bestuur (g : Gemeenschapsgoed97) (normaleUitoefening : Bool) (op : Dag) (opdracht : Option Bestuursopdracht91 := none) (nummer : Nat := 0) (beroep : Beroep91 := .nietTegenDerde) : Bestuurder :=
+  match opdracht.filter fun o => o.omvat nummer && o.werkt beroep op, g.dienstbaar with
   | some o, _ => .alleen o.aan
   | none, some d =>
     if d.geldt op && g.gewoonBestuur != .alleen d.bedrijfVan then (if normaleUitoefening then .alleen d.bedrijfVan else .gezamenlijk) else g.gewoonBestuur
@@ -460,20 +462,46 @@ theorem art1_97_spoedreparatie (p : Huwelijkspartner) (b : Bestuurder) :
       Bestuurder.iederVanBeiden.magHandelen [p] .anders = true := by
   cases p <;> cases b <;> (try rename_i q; cases q) <;> decide
 
+/-- Art. 1:91 lid 2 met art. 1:86 lid 3 en 1:97: kan de derde met wie deze echtgenoten handelden, hen voor bevoegd houden? Hij mag zich zelf op de beschikking van art. 1:91 beroepen, maar als hij haar niet kende, kan zij hem niet altijd worden tegengeworpen; zie
+`art1_90_bevoegd` voor eigen goederen. -/
+@[artikel "1:91" 2, artikel "1:86" 3, artikel "1:97" 1]
+def Gemeenschapsgoed97.bevoegd (g : Gemeenschapsgoed97) (normaleUitoefening : Bool) (op : Dag) (opdracht : Option Bestuursopdracht91) (nummer : Nat) (wie : List Huwelijkspartner) (h : Gemeenschapshandeling) (derdeOnkundig : Bool) : Bool :=
+  [Beroep91.nietTegenDerde, .tegenDerde derdeOnkundig].any fun b => (g.bestuur normaleUitoefening op opdracht nummer b).magHandelen wie h
+
+/-- Wie het goed alleen of mede bestuurt. -/
+@[artikel "1:97" 1, artikel "1:91" 4]
+def Bestuurder.wie : Bestuurder → List Huwelijkspartner
+  | .alleen p => [p]
+  | .iederVanBeiden | .gezamenlijk => [.eerste, .tweede]
+
+/-- Art. 1:91 lid 4 bij een goed van de gemeenschap: kan de aangewezen echtgenoot de ander vertegenwoordigen? Alleen als die het goed zonder de opdracht alleen of mede bestuurde, want anders wordt hem niets onttrokken. -/
+@[artikel "1:91" 4, artikel "1:97" 1]
+def Gemeenschapsgoed97.vertegenwoordigt (g : Gemeenschapsgoed97) (o : Bestuursopdracht91) (nummer : Nat) (bestuurshandeling : Bool) (beroep : Beroep91) (op : Dag) : Bool :=
+  o.vertegenwoordigt nummer (g.bestuur false op).wie bestuurshandeling beroep op
+
+/-- **Een opdracht over alle goederen laat de vrouw haar man vertegenwoordigen voor de auto op zijn naam en voor wat zij samen bestuurden, niet voor de auto op haar eigen naam.** -/
+theorem art1_91_lid4_onttrokken (p : Huwelijkspartner) (b op : Dag) (h : b ≤ op) (nr : Nat) :
+    let o : Bestuursopdracht91 := { aan := p.ander, beschikking := { beschikking := b, ingeschreven := none } }
+    let v (namen : List Huwelijkspartner) := ({ opNaamVan := namen } : Gemeenschapsgoed97).vertegenwoordigt o nr false .nietTegenDerde op
+    v [p] = true ∧ v [] = true ∧ v [p, p.ander] = true ∧ v [p.ander] = false := by
+  cases p <;> simp [Gemeenschapsgoed97.vertegenwoordigt, Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.werkt, Bestuursopdracht91.omvat, Gemeenschapsgoed97.bestuur, Gemeenschapsgoed97.gewoonBestuur, Bestuurder.wie, Huwelijkspartner.ander, h]
+
 /-- **Laat de een de gezamenlijke auto op zijn naam verkommeren, dan kan de rechtbank het bestuur aan de ander geven: die kan hem daarna verkopen en hij niet meer.** Dat geldt ook voor een goed dat zij allebei bestuurden. Wie van niets weet, kan de auto nog van
-hem kopen zolang de beschikking niet is ingeschreven; na de opheffing en voor een goed buiten de opdracht is alles gewoon. -/
+hem kopen zolang de beschikking niet is ingeschreven, maar ook van de ander, die het bestuur kreeg; na de opheffing en voor een goed buiten de opdracht is alles gewoon. -/
 theorem art1_91_gemeenschapsgoed (p : Huwelijkspartner) (b op : Dag) (h : b ≤ op) (n : Bool) (d : Option Dienstbaarheid97) (nr : Nat) (nrs : List Nat) (k : nr ∉ nrs) :
     let o : Bestuursopdracht91 := { aan := p.ander, beschikking := { beschikking := b, ingeschreven := none } }
     let auto : Gemeenschapsgoed97 := { opNaamVan := [p] }
     art1_91_kanOpdragen true false true true = true ∧ auto.bestuur n op (some o) nr = .alleen p.ander ∧ (auto.bestuur n op (some o) nr).magHandelen [p] .anders = false ∧ (auto.bestuur n op (some o) nr).magHandelen [p.ander] .anders = true ∧
-      ({ dienstbaar := d } : Gemeenschapsgoed97).bestuur n op (some o) nr = .alleen p.ander ∧ auto.bestuur n op (some o) nr true = .alleen p ∧ auto.bestuur n op (some { o with goederen := some nrs }) nr = .alleen p ∧
+      ({ dienstbaar := d } : Gemeenschapsgoed97).bestuur n op (some o) nr = .alleen p.ander ∧ auto.bestuur n op (some o) nr (.tegenDerde true) = .alleen p ∧ (∀ k, auto.bevoegd n op (some o) nr [p.ander] .anders k = true) ∧
+      auto.bevoegd n op (some o) nr [p] .anders true = true ∧ auto.bevoegd n op (some o) nr [p] .anders false = false ∧ auto.bestuur n op (some { o with goederen := some nrs }) nr = .alleen p ∧
       auto.bestuur n op (some { o with beschikking := { o.beschikking with opgeheven := some op } }) nr = .alleen p := by
   have e : ∀ q : Huwelijkspartner, (Bestuurder.alleen q).magHandelen [q.ander] .anders = false ∧ (Bestuurder.alleen q).magHandelen [q] .anders = true := by intro q; cases q <;> decide
   have e1 := e p.ander
   have a : p.ander.ander = p := by cases p <;> rfl
   rw [a] at e1
   have f : ({ opNaamVan := [p] } : Gemeenschapsgoed97).gewoonBestuur = .alleen p := by cases p <;> rfl
-  simp [Gemeenschapsgoed97.bestuur, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt, Ontheffing86.bekendVoorDerden, Option.filter, h, k, e1, f, art1_91_kanOpdragen]
+  have e2 := e p
+  simp [Gemeenschapsgoed97.bevoegd, Gemeenschapsgoed97.bestuur, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt, Ontheffing86.bekendVoorDerden, Option.filter, h, k, e1, e2, f, art1_91_kanOpdragen]
 
 /-- Wat een echtgenoot de rechtbank over het bestuur kan voorleggen (art. 1:97 lid 2 en 3). -/
 @[artikel "1:97" 2, artikel "1:97" 3]
@@ -830,22 +858,32 @@ def afstandenMetAanwas : List Afstandsdaad → List Afstandsdaad
   | [] => []
   | a :: as => a :: as.takeWhile (·.kant == a.kant)
 
+/-- Art. 1:105 lid 1: welk deel van het aandeel van een echtgenoot deze afstanden samen zijn, als breuk (teller, noemer). -/
+@[artikel "1:105" 1]
+def samenAfgestaan (afstanden : List Afstandsdaad) : Nat × Nat :=
+  afstanden.foldl (fun (t, n) a => (t * max 1 a.delen + min a.deel a.delen * n, n * max 1 a.delen)) (0, 1)
+
 /-- Art. 1:103 lid 2, 1:105 lid 1 en 1:108 lid 1: hoe het saldo van de gemeenschap na deze afstanden, op volgorde van tijd, is verdeeld: eerst de eerste echtgenoot (met zijn erfgenamen), dan de tweede. Het deel van art. 1:100 "waarvan afstand wordt
-gedaan, wast aan bij het deel van de andere echtgenoot", ook als dat deel volgens de huwelijkse voorwaarden geen helft is. Afgerond in hele centen. -/
+gedaan, wast aan bij het deel van de andere echtgenoot", ook als dat deel volgens de huwelijkse voorwaarden geen helft is. De afstanden aan een kant zijn eerst
+opgeteld en dan pas afgerond in hele centen. -/
 @[artikel "1:103" 2, artikel "1:105" 1, artikel "1:108" 1, artikel "1:100" 1]
 def art1_103_aanwas (goederen schulden : Nat) (afstanden : List Afstandsdaad) (afspraak : Option Aandeelafspraak := none) : Nat × Nat :=
   let (eerste, tweede) := (art1_100_verdeling goederen schulden afspraak).1
-  let weg (k : Huwelijkspartner) (eigen : Nat) := min eigen (((afstandenMetAanwas afstanden).filter (·.kant == k)).map fun a => eigen * min a.deel a.delen / a.delen).sum
+  let weg (k : Huwelijkspartner) (eigen : Nat) :=
+    let deel := samenAfgestaan ((afstandenMetAanwas afstanden).filter (·.kant == k))
+    min eigen (eigen * deel.1 / deel.2)
   (eerste - weg .eerste eerste + weg .tweede tweede, tweede - weg .tweede tweede + weg .eerste eerste)
 
 /-- **Wie afstand doet, houdt niets, en de ander krijgt alles, wat er ook over de aandelen is afgesproken.** Doet een van twee erfgenamen het, dan gaat de helft van dat aandeel over: bij 400 een kwart, en bij een aandeel van 80 procent 160. Doen
-zij het allebei, dan alles. -/
+zij het allebei, dan alles, bij elk saldo; ook drie erfgenamen met ieder een derde, of met een half en twee keer een kwart, laten geen cent achter. -/
 theorem art1_103_lid2_alles (g s : Nat) (a : Option Aandeelafspraak) :
     art1_103_aanwas g s [{ kant := .eerste }] a = (0, g - s) ∧ art1_103_aanwas g s [{ kant := .tweede }] a = (g - s, 0) ∧ art1_103_aanwas g s [] a = (art1_100_verdeling g s a).1 ∧
-      art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩] = (100, 300) ∧ art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩] (some ⟨80, .huwelijkseVoorwaarden⟩) = (160, 240) ∧ art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩, ⟨.eerste, 1, 2⟩] = (0, 400) := by
+      art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩] = (100, 300) ∧ art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩] (some ⟨80, .huwelijkseVoorwaarden⟩) = (160, 240) ∧ art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩, ⟨.eerste, 1, 2⟩] = (0, 400) ∧
+      art1_103_aanwas g s [⟨.eerste, 1, 2⟩, ⟨.eerste, 1, 2⟩] a = (0, g - s) ∧ art1_103_aanwas g s [⟨.eerste, 1, 3⟩, ⟨.eerste, 1, 3⟩, ⟨.eerste, 1, 3⟩] a = (0, g - s) ∧
+      art1_103_aanwas g s [⟨.tweede, 1, 2⟩, ⟨.tweede, 1, 4⟩, ⟨.tweede, 1, 4⟩] a = (g - s, 0) := by
   have h := art1_100_lid1_samen g s a none
-  refine ⟨?_, ?_, by simp [art1_103_aanwas, afstandenMetAanwas], by decide, by decide, by decide⟩ <;>
-    simp only [art1_103_aanwas, afstandenMetAanwas] <;> generalize art1_100_verdeling g s a = v at h ⊢ <;> rcases v with ⟨⟨x, y⟩, z⟩ <;> simp at h ⊢ <;> omega
+  refine ⟨?_, ?_, by simp [art1_103_aanwas, afstandenMetAanwas, samenAfgestaan], by decide, by decide, by decide, ?_, ?_, ?_⟩ <;>
+    simp only [art1_103_aanwas, afstandenMetAanwas, samenAfgestaan] <;> generalize art1_100_verdeling g s a = v at h ⊢ <;> rcases v with ⟨⟨x, y⟩, z⟩ <;> simp at h ⊢ <;> omega
 
 /-- Wie de aanspraak op zijn bed en kleren uitoefent (art. 1:105 lid 2). -/
 @[artikel "1:105" 2]

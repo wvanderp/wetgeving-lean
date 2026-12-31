@@ -60,11 +60,11 @@ theorem art1_80a_lid4_verschil (w : Medewerking) :
       art1_57_magMeewerken [] w = true ∧ art1_80a_lid4_magMeewerken [] false w = false ∧ art1_80a_lid4_magMeewerken [.alGehuwd] true w = false := by
   cases w <;> decide +kernel
 
-/-- Art. 1:80a lid 3, 4 en 5: kan het partnerschap worden geregistreerd? Er is geen beletsel, beiden stemmen vrij toe, niets in het dossier staat in de weg (art. 1:46, 1:54–1:56, 1:58 en 1:62), de
+/-- Art. 1:80a lid 3, 4 en 5: kan het partnerschap worden geregistreerd? Er is geen beletsel, beiden stemmen vrij toe, niets in het dossier staat in de weg (art. 1:44 lid 1 onder b, 1:46, 1:54–1:56, 1:58 en 1:62), de
 vorm is in orde (art. 1:63–1:66) en de ambtenaar maakt een akte op. -/
 @[artikel "1:80a" 3, artikel "1:80a" 4, artikel "1:80a" 5]
 def art1_80a_registreren (h : Huwelijksvoornemen) (d : Huwelijksdossier) (v : Voltrekking) (beidenVrij akteOpgemaakt : Bool) : Bool :=
-  (art1_80a_beletselen h).isEmpty && beidenVrij && d.vrij h.op.nr && v.vormInOrde d.gemeente && akteOpgemaakt
+  (art1_80a_beletselen h).isEmpty && beidenVrij && d.vrij h && v.vormInOrde d.gemeente && akteOpgemaakt
 
 /-- **Is de vorm in orde en stemmen beiden vrij toe, dan kan een partnerschap worden geregistreerd precies wanneer een huwelijk mag worden voltrokken**: een stuiting, de wachttijd en een vermoeden
 van schijn houden beide tegen. -/

@@ -419,10 +419,11 @@ theorem art1_157_lid1_helft :
 vereist AlgemeneOuderdomswet art "7a" voor Alimentatieduur.lid2 omdat "art. 1:157 lid 2: de AOW-leeftijd"
 vereist AlgemeneOuderdomswet art "7a" voor Alimentatieduur.lid3 omdat "art. 1:157 lid 3: de AOW-leeftijd"
 
-/-- Een termijn die de rechter vaststelt, eventueel onder voorwaarden. -/
+/-- Wat de rechter bij de uitkering vaststelt: "voorwaarden en [...] een termijn". Gekozen lezing: het een kan zonder het ander. Andere lezing: alleen allebei samen, want er staat "en". -/
 @[artikel "1:156" 3]
 structure Rechterstermijn where
-  einde : Dag
+  /-- `none`: hij stelt geen termijn, alleen voorwaarden. -/
+  einde : Option Dag := none
   /-- De "voorwaarden" waaronder hij de uitkering toekent, zoals dat de gerechtigde zijn inkomen opgeeft. -/
   voorwaarden : List String := []
   /-- "op verzoek van een van de echtgenoten". -/
@@ -436,16 +437,16 @@ def Rechterstermijn.geldendeVoorwaarden (r : Rechterstermijn) : List String := i
 /-- Art. 1:156 lid 3: wanneer de alimentatie eindigt, met of zonder termijn van de rechter. Zijn termijn "kan niet tot gevolg hebben dat de uitkering later eindigt" dan volgens art. 1:157. -/
 @[artikel "1:156" 3]
 def art1_156_lid3_einde (a : Alimentatieduur) (rechter : Option Rechterstermijn) : Dag := match rechter with
-  | some r => if r.verzochtDoorEchtgenoot then min r.einde a.einde else a.einde
+  | some r => if r.verzochtDoorEchtgenoot then min (r.einde.getD a.einde) a.einde else a.einde
   | none => a.einde
 
 /-- **De rechter kan de alimentatie korter maken, niet langer**, en alleen als een van beiden daarom vraagt. Met voorwaarden is het net zo: hij stelt ze niet uit zichzelf, en de uitkering duurt er niet langer
-door. -/
+door. Stelt hij alleen voorwaarden, dan blijft het bij de termijn van de wet. -/
 theorem art1_156_lid3_korter (a : Alimentatieduur) (r : Option Rechterstermijn) (d : Dag) (vs : List String) :
     art1_156_lid3_einde a r ≤ a.einde ∧ (d ≤ a.einde → art1_156_lid3_einde a (some { einde := d }) = d) ∧ art1_156_lid3_einde a (some { einde := d, verzochtDoorEchtgenoot := false }) = a.einde ∧
       ({ einde := d, voorwaarden := vs } : Rechterstermijn).geldendeVoorwaarden = vs ∧ ({ einde := d, voorwaarden := vs, verzochtDoorEchtgenoot := false } : Rechterstermijn).geldendeVoorwaarden = [] ∧
-      art1_156_lid3_einde a (some { einde := d, voorwaarden := vs }) ≤ a.einde := by
-  refine ⟨?_, fun h => Nat.min_eq_left h, rfl, rfl, rfl, Nat.min_le_right ..⟩
+      art1_156_lid3_einde a (some { einde := d, voorwaarden := vs }) ≤ a.einde ∧ art1_156_lid3_einde a (some { voorwaarden := vs }) = a.einde := by
+  refine ⟨?_, fun h => Nat.min_eq_left h, rfl, rfl, rfl, Nat.min_le_right .., Nat.min_self _⟩
   unfold art1_156_lid3_einde
   split
   · split
