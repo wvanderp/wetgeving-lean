@@ -51,7 +51,7 @@ def art2_123_kanBesluiten (v : Wijzigingsvoorstel) (s : Stemming) : Bool := v.te
 @[artikel "2:99" 3, artikel "2:99" 4]
 inductive Verlagingsverdeling where
   | alleAandelen
-  /-- Alleen de aandelen van één soort, onderling naar evenredigheid. -/
+  /-- Binnen elke betrokken soort naar evenredigheid, maar niet over alle aandelen gelijk: bijvoorbeeld alleen de preferente, of soort A tien en soort B twintig procent. -/
   | binnenSoort
   | ongelijk
   deriving DecidableEq, Repr

@@ -203,7 +203,7 @@ theorem art2_248_nooitGepubliceerd (k : Bool) (v : Nat) : let b : Bestuursbeleid
 
 /-- **Ook wie zijn bv verder netjes bestuurde, kan voor één dividend te veel betalen.** Zonder kennelijk onbehoorlijk bestuur is er geen aansprakelijkheid volgens art. 2:248, maar art. 2:216 lid 3 laat hem dan nog het tekort door die uitkering vergoeden. -/
 theorem art2_248_en_216 (f : Dag) : Bestuursbeleid.aansprakelijk { failliet := f } = false ∧
-    tekortVanBestuurder 500 true true {} = 500 := ⟨rfl, by decide +kernel⟩
+    tekortVanBestuurder (.uitkering .geldOfGoed) 500 true true {} = 500 := ⟨rfl, by decide +kernel⟩
 
 /-- **De enige aandeelhouder van een bv die met zichzelf handelt, zet het op papier**, of de curator kan het ongedaan maken. Zijn bestuur mag het faillissement niet zonder de vergadering aanvragen, tenzij de statuten het toelaten. -/
 theorem art2_247_papier : Zelfhandeling.geldigheid { bezit := [{ houder := 1, aandelen := 100 }] } = .vernietigbaar ∧ Zelfhandeling.geldigheid { bezit := [{ houder := 1, aandelen := 100 }], schriftelijk := true } = .geldig ∧ Zelfhandeling.geldigheid { bezit := [{ houder := 1, aandelen := 100 }], gewoneBedrijfsuitoefening := true } = .geldig ∧

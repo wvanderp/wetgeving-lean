@@ -602,6 +602,8 @@ structure Aangesprokene where
   feitelijkBeleidsbepaler : Bool := false
   /-- Bewindvoerder benoemd door de rechter, of bestuurder aangesteld door de ondernemingskamer (art. 2:356 onder c). -/
   doorRechterAangesteld : Bool := false
+  /-- Die aanstelling is er een van de ondernemingskamer tot bestuurder, niet die van een bewindvoerder. Alleen art. 2:138 lid 7 en 2:248 lid 7 zonderen ook hem uit. -/
+  alsBestuurderOK : Bool := false
   /-- Hij bewijst dat het onbehoorlijke bestuur niet aan hem is te wijten. -/
   nietTeWijten : Bool := false
   /-- Hij bewijst dat hij niet nalatig was in het afwenden van de gevolgen. -/

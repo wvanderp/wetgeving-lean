@@ -273,11 +273,11 @@ inductive Emissieaankondiging where
   deriving DecidableEq, Repr
 
 /-- Art. 2:96a lid 4 en 5: de aankondiging is goed en de laatste dag van het voorkeursrecht niet te vroeg. Zij noemt het tijdvak, en dat duurt ten minste twee weken na de Staatscourant of na het versturen van de brieven. Ook het landelijke dagblad
-is verplicht; het telt niet voor de twee weken, maar komt natuurlijk niet pas na het tijdvak. Brieven kunnen alleen als alle aandelen op naam staan. -/
+is verplicht; het telt niet voor de twee weken, maar komt natuurlijk niet pas na het tijdvak. Brieven kunnen alleen als alle aandelen op naam staan. Eindigen de twee weken in een weekend of op een feestdag, dan verlengt de Algemene termijnenwet ze. -/
 @[artikel "2:96a" 4, artikel "2:96a" 5]
 def Emissieaankondiging.genoegTijd (a : Emissieaankondiging) (tijdvakVermeld : Bool) (laatsteDag : Dag) : Bool := tijdvakVermeld && match a with
-  | .staatscourantEnDagblad s d => d.any (· ≤ laatsteDag) && s.any fun s => decide (s + 14 ≤ laatsteDag)
-  | .brieven opNaam aanAllen v => opNaam && aanAllen && decide (v + 14 ≤ laatsteDag)
+  | .staatscourantEnDagblad s d => d.any (· ≤ laatsteDag) && s.any fun s => (AlgemeneTermijnenwet.einddag s (.weken 2)).any (· ≤ laatsteDag)
+  | .brieven opNaam aanAllen v => opNaam && aanAllen && (AlgemeneTermijnenwet.einddag v (.weken 2)).any (· ≤ laatsteDag)
 
 /-- Art. 2:96a lid 6 en 7: het voorkeursrecht is geldig beperkt of uitgesloten: door de algemene vergadering met een schriftelijke toelichting van reden en koers en een zwaardere meerderheid bij lage opkomst, of door een orgaan dat zowel mag
 uitgeven als het voorkeursrecht mag beperken. -/

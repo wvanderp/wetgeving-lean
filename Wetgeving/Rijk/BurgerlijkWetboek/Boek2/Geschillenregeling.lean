@@ -833,13 +833,13 @@ def art2_343_lid1_bv (i : InkoopBv) (stand : Vermogensstand) (nietBetalenVanaf a
 de verkrijging leed. `kanNietBetalen` en `wistOfBehoorde`: de voorwaarden van art. 2:207 lid 3. -/
 @[artikel "2:343" 1]
 def art2_343_lid1_geenTekort (toegewezen : Bool) (tekort : Nat) (kanNietBetalen wistOfBehoorde : Bool) (a : Aangesprokene) : Nat :=
-  if toegewezen then 0 else tekortVanBestuurder tekort kanNietBetalen wistOfBehoorde a
+  if toegewezen then 0 else tekortVanBestuurder (.verkrijging false false) tekort kanNietBetalen wistOfBehoorde a
 
 /-- Art. 2:343 lid 1, laatste zin: ook de uittreder zelf, "de vervreemder van de aandelen" in art. 2:207 lid 3, betaalt bij toewijzing niets terug.
 `prijs`: wat hij voor zijn aandelen kreeg. -/
 @[artikel "2:343" 1]
 def art2_343_lid1_geenTekortUittreder (toegewezen : Bool) (tekort prijs : Nat) (wistOfBehoorde : Bool) : Nat :=
-  if toegewezen then 0 else tekortVanOntvanger tekort prijs wistOfBehoorde
+  if toegewezen then 0 else tekortVanOntvanger (.verkrijging false false) tekort prijs wistOfBehoorde
 
 /- Art. 2:343 lid 2: van toepassing of van overeenkomstige toepassing zijn art. 2:336a leden 3, 4, 6 en 7, art. 2:337, art. 2:338 leden 1
 en 3, art. 2:339 en art. 2:340 leden 1 tot en met 3. Die regels hebben hier hun eigen label; art. 2:343c lid 3 gebruikt ze ook, behalve
