@@ -58,12 +58,12 @@ def AanvaardeRechtspersoon.toezichtOp (r : AanvaardeRechtspersoon) (k : Asieltoe
   r.bevoegd op && art28_aanvraagLoopt k.verblijf && k.inOpvangcentrum && k.verblijftDaarom && k.grond
 
 /-- **Een asielkind in een opvangcentrum komt niet onder toezicht alleen omdat het asiel vraagt**: het moet net als elk ander kind ernstig worden bedreigd. Heeft een rechtspersoon al de voogdij, dan kan het helemaal niet. -/
-theorem asielkind_gewoneGrond (r : AanvaardeRechtspersoon) (k : Asieltoezicht) (op : Dag) : (k.feiten.grond = false → r.toezichtOp k op = false) ∧
-    r.toezichtOp { k with voogd := some .aanvaardeRechtspersoon } op = false ∧ r.toezichtOp { k with verblijftDaarom := false } op = false := by
+theorem asielkind_gewoneGrond (r : AanvaardeRechtspersoon) (k : Asieltoezicht) (op : Dag) (s : Voogdsoort) (hs : s ≠ .natuurlijkPersoon) : (k.feiten.grond = false → r.toezichtOp k op = false) ∧
+    r.toezichtOp { k with voogd := some s } op = false ∧ r.toezichtOp { k with verblijftDaarom := false } op = false := by
   refine ⟨fun h => ?_, ?_, by simp [AanvaardeRechtspersoon.toezichtOp]⟩
   · have hg : k.grond = false := by unfold Asieltoezicht.grond; split <;> simp [art1_326_mogelijk, h]
     simp [AanvaardeRechtspersoon.toezichtOp, hg]
-  · have hg : ({ k with voogd := some .aanvaardeRechtspersoon } : Asieltoezicht).grond = false := rfl
+  · have hg : ({ k with voogd := some s } : Asieltoezicht).grond = false := by cases s <;> first | rfl | exact absurd rfl hs
     simp [AanvaardeRechtspersoon.toezichtOp, hg]
 
 /-- Een kind dat in een pleeggezin woont, valt niet onder art. 1:256, ook niet als zijn aanvraag nog loopt. Voor de voogdij maakt dat niet uit. -/
