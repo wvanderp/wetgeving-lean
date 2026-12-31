@@ -72,7 +72,11 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een failliete zoon kan mentor zijn, geen bewindvoerder, en curator alleen naast iemand die het geld beheert** (`benoeming_faillieteZoon`).
 - **Komt een bewindvoerder zelf onder mentorschap, dan blijft hij in functie**, al had hij zo niet benoemd mogen worden (`art1_448_mentorschap`).
 - **Tussen de uitspraak en de start van de curator is de betrokkene al onbekwaam zonder dat de curator iets mag**, tenzij er een provisionele bewindvoerder is (`art1_383_gat`).
-- **Een mentorschap staat in geen openbaar register** (`art1_391_mentor`).
+- **Een mentorschap staat niet in het openbare register van 1:391** (`art1_391_mentor`), terwijl een rechtshandeling vernietigbaar is tegenover wie het had behoren te kennen (1:457).
+- **1:385 noemt de dood van de curator niet als einde van zijn taak**, terwijl het 1:448 lid 3 over zijn erfgenamen wel van toepassing verklaart (`nazorg_overlijden`).
+- **1:433 lid 2 noemt de bewindvoerder niet bij wie een goed uit het bewind kan laten ontslaan**, 1:449 lid 2 wel bij de opheffing van het hele bewind (`art1_433_auto`).
+- **1:447 lid 2 spreekt van "twee of meer bewindvoerders", maar volgens 1:437 lid 1 kunnen er hooguit twee zijn** (`tweeBeschermers`).
+- **1:452 lid 8 verwijst voor de verklaringen en het verslag twee keer naar "het zevende lid", onderdelen a tot en met c**; zij staan in lid 8 zelf (`stukNodig_eerder`).
 - **De uitzondering voor geld en de regel voor giften van 1:345 ontbreken in 1:441 lid 2.**
 
 ### Vermissing

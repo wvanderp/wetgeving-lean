@@ -16,9 +16,9 @@ het ouderlijk gezag of de voogdij". Het geldende BW kent geen ontzetting meer, a
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-! ## Curatele (1:378, 1:381, 1:389) -/
+/-! ## Curatele (1:378, 1:381, 1:384, 1:389) -/
 
-/-- Art. 1:378 lid 1: de gronden. -/
+/-- Art. 1:378 lid 1: de gronden. Iemand kan om allebei onder curatele staan; zie `bepalendeGrond`. -/
 @[artikel "1:378" 1]
 inductive Art1_378_Grond where
   /-- Onder a: lichamelijke of geestelijke toestand. -/
@@ -27,14 +27,51 @@ inductive Art1_378_Grond where
   | drankOfDrugs
   deriving DecidableEq, Repr
 
-/-- Art. 1:378 lid 1: de kantonrechter kan onder curatele stellen. De drie voorwaarden zijn
-oordelen van de rechter. -/
+/-- Beide gronden samen: dan gelden de beperkingen van de toestand, want art. 1:38 vraagt de kantonrechter van ieder die (ook) daarom onder curatele staat. Andere lezing: art. 1:382 laat ook hem
+bekwaam, omdat hij ook wegens misbruik onder curatele staat. -/
+@[artikel "1:378" 1, artikel "1:382"]
+def bepalendeGrond (gronden : List Art1_378_Grond) : Option Art1_378_Grond := if gronden.contains .toestand then some .toestand else gronden.head?
+
+/-- **Wie naast zijn verslaving dementie heeft, valt onder de strengere regels van de toestand**, in welke volgorde de rechter de gronden ook noemt. -/
+theorem art1_378_beideGronden : bepalendeGrond [.drankOfDrugs, .toestand] = some .toestand ∧ bepalendeGrond [.toestand, .drankOfDrugs] = some .toestand ∧
+    bepalendeGrond [.drankOfDrugs] = some .drankOfDrugs := by decide
+
+/-- De feiten bij een verzoek om curatele. -/
+@[artikel "1:378" 1, artikel "1:378" 2]
+structure Curatelefeiten where
+  /-- Meerderjarig op de dag van de uitspraak. -/
+  meerderjarig : Bool := true
+  /-- De gronden waarvan het tekortschieten of het gevaar "het gevolg" is. -/
+  gronden : List Art1_378_Grond
+  /-- Hij neemt "tijdelijk of duurzaam zijn belangen niet behoorlijk" waar. -/
+  belangenNietBehoorlijk : Bool := false
+  eigenVeiligheidInGevaar : Bool := false
+  veiligheidAnderenInGevaar : Bool := false
+  /-- Een "meer passende en minder verstrekkende voorziening" behartigt zijn belangen voldoende. -/
+  lichtereVoorzieningVolstaat : Bool := false
+  /-- Lid 2: bij een minderjarige is te verwachten dat dit alles zo is als hij meerderjarig wordt. -/
+  verwachtBijMeerderjarigheid : Bool := false
+  deriving DecidableEq, Repr
+
+/-- De toestand van lid 1, los van de leeftijd. -/
 @[artikel "1:378" 1]
-def art1_378_lid1_kan (grond : Option Art1_378_Grond)
-    (belangenNietBehoorlijkOfVeiligheidInGevaar minderVerstrekkendeVoorzieningVolstaat : Bool) :
-    Bool :=
-  grond.isSome && belangenNietBehoorlijkOfVeiligheidInGevaar &&
-    !minderVerstrekkendeVoorzieningVolstaat
+def Curatelefeiten.toestandVanLid1 (f : Curatelefeiten) : Bool :=
+  !f.gronden.isEmpty && (f.belangenNietBehoorlijk || f.eigenVeiligheidInGevaar || f.veiligheidAnderenInGevaar) && !f.lichtereVoorzieningVolstaat
+
+/-- Art. 1:378 lid 1: de kantonrechter kan een meerderjarige onder curatele stellen. Een van de drie gevolgen is genoeg. -/
+@[artikel "1:378" 1]
+def art1_378_lid1_kan (f : Curatelefeiten) : Bool := f.meerderjarig && f.toestandVanLid1
+
+/-- Art. 1:378 lid 2: bij een minderjarige kan het "reeds voor de meerderjarigheid", als de toestand van lid 1 dan te verwachten is. -/
+@[artikel "1:378" 2]
+def art1_378_lid2_kan (f : Curatelefeiten) : Bool := !f.meerderjarig && f.verwachtBijMeerderjarigheid && f.toestandVanLid1
+
+/-- **Wie alleen voor anderen gevaarlijk is, kan onder curatele komen, een minderjarige alleen vooruit.** Volstaat een bewind of mentorschap, dan kan het nooit. -/
+theorem art1_378_wie (f : Curatelefeiten) : art1_378_lid1_kan { gronden := [.toestand], veiligheidAnderenInGevaar := true } = true ∧
+    art1_378_lid1_kan { f with meerderjarig := false } = false ∧ art1_378_lid2_kan { f with meerderjarig := false, verwachtBijMeerderjarigheid := false } = false ∧
+    (f.lichtereVoorzieningVolstaat = true → art1_378_lid1_kan f = false ∧ art1_378_lid2_kan f = false) := by
+  refine ⟨by decide, by simp [art1_378_lid1_kan], by simp [art1_378_lid2_kan], fun h => ?_⟩
+  simp [art1_378_lid1_kan, art1_378_lid2_kan, Curatelefeiten.toestandVanLid1, h]
 
 /-- Een uitgesproken curatele. -/
 structure Curatele where
@@ -46,6 +83,8 @@ structure Curatele where
   /-- Art. 1:389 lid 1 onder c of lid 2: de dag waarop vervanging door bewind of mentorschap, of
   opheffing, werkt. -/
   vervangenOfOpgeheven : Option Dag := none
+  /-- Art. 1:384: de dag van de uitspraak in hoger beroep of cassatie die de curatele vernietigt en het verzoek alsnog afwijst. -/
+  vernietigd : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 1:381 lid 1: de curatele werkt met ingang van de dag van de uitspraak, of van de
@@ -57,12 +96,12 @@ def art1_381_lid1_werktVanaf (c : Curatele) : Dag :=
   | none => c.uitgesproken
 
 /-- **Koppelpunt APV 3:7 lid 1 onder a** (en Alcoholwet art. 8 lid 1 onder c): de levende
-persoon staat op dag `t` onder curatele (1:381 en 1:389). -/
+persoon staat op dag `t` onder curatele (1:381, 1:384 en 1:389). Een vernietiging telt vanaf de dag van die uitspraak. -/
 @[artikel "1:381"]
 def art1_381_onderCuratele (c : Curatele) (t : Dag) : Bool :=
   decide (art1_381_lid1_werktVanaf c ≤ t) &&
     c.tijdsduurTot.all (fun e => decide (t < e)) &&
-    c.vervangenOfOpgeheven.all (fun e => decide (t < e))
+    c.vervangenOfOpgeheven.all (fun e => decide (t < e)) && c.vernietigd.all (fun e => decide (t < e))
 
 def staatOnderCuratele (cs : List Curatele) (t : Dag) : Bool :=
   cs.any (art1_381_onderCuratele · t)
@@ -70,6 +109,10 @@ def staatOnderCuratele (cs : List Curatele) (t : Dag) : Bool :=
 /-- Na opheffing staat niemand meer onder die curatele: APV 3:7 lid 1 onder a kijkt naar nu. -/
 theorem art1_389_naOpheffing (c : Curatele) (e t : Dag) (h : c.vervangenOfOpgeheven = some e)
     (ht : e ≤ t) : art1_381_onderCuratele c t = false := by
+  simp [art1_381_onderCuratele, h, Nat.not_lt.mpr ht]
+
+/-- **Vernietigt het gerechtshof de curatele, dan staat hij er vanaf die dag niet meer onder**, ook niet voor het gezag (art. 1:246) of een vergunning. -/
+theorem art1_384_naVernietiging (c : Curatele) (e t : Dag) (h : c.vernietigd = some e) (ht : e ≤ t) : art1_381_onderCuratele c t = false := by
   simp [art1_381_onderCuratele, h, Nat.not_lt.mpr ht]
 
 /-! ## Gezag (1:245, 1:266, 1:327) -/

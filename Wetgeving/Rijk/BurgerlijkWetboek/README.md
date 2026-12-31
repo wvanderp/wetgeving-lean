@@ -68,6 +68,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - 1:424: vervallen. Het BWB voert het nog zonder de status "vervallen", zodat `dekking` het als ontbrekend telt.
 - 1:18 lid 4: nog niet in werking.
 - 1:7 lid 5: het besluit met de gronden voor naamswijziging staat niet in Lean; of eraan is voldaan, is invoer.
+- 1:383, 1:435 en 1:452 lid 7 tot en met 9, en 1:386, 1:447 en 1:460: de kwaliteitseisen (een AMvB) en de beloning (een ministeriële regeling) staan niet in Lean; de uitkomst ervan is invoer.
 
 ### Gekozen lezingen
 
@@ -129,14 +130,28 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:64**: precies zes getuigen. Ook in een bijzonder huis is de voltrekking openbaar (`art1_63_64_plaats`); andere lezing: daar hoeft dat niet.
 - **1:80g lid 1**: twee partners die geen Nederlander zijn en buiten Nederland wonen, kunnen bij elke gemeente omzetten, want de eerste zin stelt geen eis van nationaliteit (`art1_80g_tweeBelgen`). Andere lezing: de
   tweede zin regelt het omzetten vanuit het buitenland helemaal, en dan kan het voor hen hier niet.
+- **1:82**: de plicht om te verzorgen en op te voeden geldt ook voor een kind van een van beiden, als het tot het gezin behoort (`art1_82_83_wanneer`). Andere lezing: alleen voor hun eigen kinderen.
+- **1:88 lid 4**: een begunstiging in een verzekering die gebruikelijk en niet bovenmatig is, heeft geen toestemming nodig (`art1_88_lid4_begunstiging`). Andere lezing: elke begunstiging wel, hoe klein ook.
+- **1:89 lid 1**: de drie jaar van 3:52 beginnen als de andere echtgenoot van de handeling hoort (`Beroep89.poging`). Andere lezing: bij de handeling zelf.
+- **1:97 lid 1**: een goed op naam van beiden besturen zij gezamenlijk (`Gemeenschapsgoed97.gewoonBestuur`). Andere lezing: ieder van beiden is bevoegd.
+- **1:106**: de rechtbank moet de verlenging geven voordat de termijn afloopt (`art1_106_opTijd`). Andere lezing: het is genoeg dat er voor de afloop om is verzocht.
 - **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding. Andere lezing: tot de indiening van het verzoek.
 - **1:201 lid 2**: bij een kind dat minderjarig overleed, loopt de termijn vanaf de dag dat het achttien zou zijn geworden. Andere lezing: zijn bijzondere curator had al kunnen verzoeken.
 - **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".
+- **1:382**: staat iemand om beide gronden onder curatele, dan gelden de strengere regels van de toestand (`bepalendeGrond`). Andere lezing: hij blijft bekwaam tot familierechtelijke handelingen, omdat hij ook
+  wegens misbruik onder curatele staat.
+- **1:383 lid 3, 1:435 lid 4 en 1:452 lid 4**: kan de partner niet worden benoemd, dan heeft de naaste familie voorkeur (`benoemingsvolgorde_huisarts`). Andere lezing: dan heeft niemand voorkeur, omdat de zin
+  over de partner wel van toepassing is.
 - **1:383 lid 7, 1:435 lid 7 en 1:452 lid 7**: bij "drie of meer personen" telt de nieuwe benoeming mee. Andere lezing: alleen wie al benoemd is.
+- **1:384**: tot de dag van de vernietiging staat iemand onder curatele (`art1_384_naVernietiging`). Andere lezing: de vernietiging werkt terug, behalve voor wat de curator deed of goedvond.
+- **1:385 lid 1**: de taak van de curator eindigt door zijn dood, al staat dat er niet; het volgt uit de nazorg door zijn erfgenamen (1:448 lid 3).
+- **1:385 lid 2, 1:446a en 1:459 lid 3**: een feit van betekenis "terstond" melden is op dezelfde dag.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
+- **1:432a lid 4**: de bewindvoerder bericht het college over elk bewind zolang het artikel van toepassing is (`Gemeenteadvies.berichtVoor`). Andere lezing: alleen als de stukken naar het college moeten.
+- **1:434 lid 2 en 1:451 lid 5**: is het voor de meerderjarigheid uitgesproken, dan werkt het vanaf die dag, ook als de beschikking een later tijdstip noemt (`werktVanaf_achttien`). Andere lezing: dan vanaf dat tijdstip.
 - "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later. Voor "te rekenen vanaf de datum" geldt dat niet; zie 1:19k, 1:46 en 1:49.
 
 Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige redenen") en feiten zijn invoer.
@@ -211,13 +226,12 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 
 | Boek | Bepaling | Nodig voor |
 |---|---|---|
-| 2 | 2:24b (staat in Lean, nog niet gekoppeld) | 1:383, 1:435, 1:452 |
 | 2 | 2:1, 2:44a, 2:291a (staan in Lean, nog niet gekoppeld) | 3:305a, 3:305b |
 | 2 | 2:309, 2:334a | 3:80 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:228–6:230 | 3:199 |
-| 7 | de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:90; 1:453 |
+| 7 | de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:90 lid 3 (alleen 7:403 lid 2 is gekoppeld); 1:453 |
 | 7 | 7:936 | 3:287 |
 
 ## Boek 2: rechtspersonen

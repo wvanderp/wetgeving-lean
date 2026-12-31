@@ -33,7 +33,7 @@ def Testeerder.kan : Testeerder → Bool
 theorem art4_55_zestien : (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 6, 1⟩).kan = true ∧ (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 5, 31⟩).kan = false ∧
     (Handelende.minderjarig .geen false []).bekwaam .overig = false ∧ (Testeerder.onderCuratele .drankOfDrugs none).kan = true ∧ (Testeerder.onderCuratele .toestand none).kan = false ∧
     (Testeerder.onderCuratele .toestand (some true)).kan = true ∧ (Testeerder.onderCuratele .toestand (some false)).kan = false ∧
-    (Handelende.onderCuratele .drankOfDrugs .gewoon .geen).bekwaam .overig = false := by decide +kernel
+    (Handelende.onderCuratele .drankOfDrugs (.gewoon .overig false) .geen).bekwaam .overig = false := by decide +kernel
 
 /-- Art. 4:55 lid 3: de staat bij het maken telt, niet die bij het overlijden: het gebrek van een te vroeg gemaakt testament, met het gevolg van art. 3:32 lid 2. -/
 @[artikel "4:55" 3]

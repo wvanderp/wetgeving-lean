@@ -1,6 +1,7 @@
-import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsmaatregelen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Mentorschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
 
 /-!
 # Burgerlijk Wetboek Boek 1, titel 16: curatele (art. 1:380–1:391)
@@ -8,108 +9,282 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
 <https://wetten.overheid.nl/BWBR0002656/2025-07-05>
 
-De grond en de werking (art. 1:378 lid 1 en 2, 1:381 lid 1) staan in `CurateleEnGezag.lean`, wat curatele met bewind en mentorschap deelt in `Beschermingsmaatregelen.lean`.
+De grond en de werking (art. 1:378 lid 1 en 2, 1:381 lid 1) staan in `CurateleEnGezag.lean`, wat curatele met bewind en mentorschap deelt in `Beschermingsmaatregelen.lean`. Voor de zorg geldt art. 1:453 en 1:454 (`Mentorschap.lean`).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Het provisionele bewind (art. 1:380) -/
 
-/-- Een tijdelijke bewindvoerder terwijl het verzoek om curatele loopt. -/
-@[artikel "1:380" 1, artikel "1:380" 2, artikel "1:380" 3, artikel "1:380" 4, artikel "1:380" 5]
-structure ProvisioneelBewind where
-  /-- Alle of bepaalde goederen (lid 2). -/
-  goederen : List String
-  /-- De rechter liet de betrokkene toch zelf handelen. -/
-  zelfstandigToegestaan : Bool := false
-  /-- Lid 3: nieuwe schulden zijn niet op deze goederen te verhalen. -/
-  schuldenUitgesloten : Bool := false
+/-- Hoe een rechter bij het verzoek om curatele betrokken is. -/
+@[artikel "1:380" 1, artikel "1:380" 4]
+inductive RechterBijCurateleverzoek where
+  | aanhangig
+  /-- Het verzoek was laatstelijk bij hem aanhangig. -/
+  | laatstelijkAanhangig
+  | andereRechter
   deriving DecidableEq, Repr
 
-/-- Art. 1:380 lid 2: over deze goederen kan de betrokkene alleen met medewerking van de bewindvoerder handelen; voor de rest is hij nog bekwaam. -/
+/-- Art. 1:380 lid 1 en 4: welke rechter een provisionele bewindvoerder kan benoemen, "desverzocht of ambtshalve", en die beschikking "te allen tijde" kan wijzigen of intrekken. -/
+@[artikel "1:380" 1, artikel "1:380" 4]
+def art1_380_bevoegd (r : RechterBijCurateleverzoek) : Bool := r != .andereRechter
+
+/-- Over welke goederen het provisionele bewind gaat (lid 2). -/
 @[artikel "1:380" 2]
-def ProvisioneelBewind.magZelf (p : ProvisioneelBewind) (goed : String) (medewerking : Bool) : Bool := !p.goederen.contains goed || p.zelfstandigToegestaan || medewerking
+inductive ProvisioneleOmvang where
+  | alleGoederen
+  | bepaalde (goederen : List String)
+  deriving DecidableEq, Repr
 
-/-- Art. 1:380 lid 3: verhaal van een schuld op deze goederen, tijdens het bewind en de curatele die erop volgt. -/
+/-- Wat de betrokkene met een goed wil doen (lid 2, vierde zin). -/
+@[artikel "1:380" 2]
+inductive ProvisioneleHandeling where
+  | beheer
+  /-- Beschikken, of een overeenkomst aangaan die daartoe strekt. -/
+  | beschikking
+  deriving DecidableEq, Repr
+
+/-- Een tijdelijke bewindvoerder terwijl het verzoek om curatele loopt. -/
+@[artikel "1:380" 1, artikel "1:380" 2, artikel "1:380" 3]
+structure ProvisioneelBewind where
+  omvang : ProvisioneleOmvang
+  /-- Lid 1: het tijdstip van inwerkingtreding dat de beschikking vermeldt. -/
+  vanaf : Dag
+  /-- Het einde: door intrekking (lid 4) of volgens art. 1:383 lid 11 en 12 (`Curateleverzoekuitkomst.provisioneelEinde`). -/
+  einde : Option Dag := none
+  /-- Wat de rechter de betrokkene toch zelf liet doen, per goed. -/
+  zelfToegestaan : List (String × ProvisioneleHandeling) := []
+  /-- Andere bevoegdheden die de rechter de bewindvoerder toekende. -/
+  andereBevoegdheden : List String := []
+  /-- Lid 3: nieuwe schulden zijn niet op deze goederen te verhalen; de dag waarop de benoeming is bekendgemaakt (art. 1:390). -/
+  schuldenUitgeslotenSinds : Option Dag := none
+  deriving DecidableEq, Repr
+
+def ProvisioneelBewind.omvat (p : ProvisioneelBewind) (goed : String) : Bool := match p.omvang with
+  | .alleGoederen => true
+  | .bepaalde gs => gs.contains goed
+
+def ProvisioneelBewind.looptOp (p : ProvisioneelBewind) (op : Dag) : Bool := decide (p.vanaf ≤ op) && p.einde.all (op < ·)
+
+/-- Art. 1:380 lid 2: over deze goederen kan de betrokkene alleen met medewerking van de bewindvoerder beheren en beschikken, "voor zover de rechter niet anders bepaalt"; voor de rest is hij nog bekwaam. -/
+@[artikel "1:380" 2]
+def ProvisioneelBewind.magZelf (p : ProvisioneelBewind) (op : Dag) (goed : String) (h : ProvisioneleHandeling) (medewerking : Bool) : Bool :=
+  !(p.looptOp op && p.omvat goed) || p.zelfToegestaan.contains (goed, h) || medewerking
+
+/-- Lid 2, derde zin: heeft de bewindvoerder deze andere bevoegdheid? Alleen als de rechter haar toekende en een curator haar ook zou hebben. -/
+@[artikel "1:380" 2]
+def ProvisioneelBewind.heeftBevoegdheid (p : ProvisioneelBewind) (op : Dag) (bevoegdheid : String) (curatorHeeftHaar : Bool) : Bool := p.looptOp op && p.andereBevoegdheden.contains bevoegdheid && curatorHeeftHaar
+
+/-- Art. 1:380 lid 3: kan een schuld van dag `schuldOp` op dag `op` op dit goed worden verhaald? Niet als de rechter dat uitsloot, de schuld van na de bekendmaking is en het goed onder het bewind viel, "gedurende dit bewind en de curatele, indien deze volgt". -/
 @[artikel "1:380" 3]
-def ProvisioneelBewind.verhaalMogelijk (p : ProvisioneelBewind) (schuldNaBekendmaking : Bool) : Bool := !(p.schuldenUitgesloten && schuldNaBekendmaking)
+def ProvisioneelBewind.verhaalMogelijk (p : ProvisioneelBewind) (goed : String) (schuldOp op : Dag) (gevolgdeCuratele : Option Curatele := none) : Bool :=
+  !(p.schuldenUitgeslotenSinds.any (· < schuldOp) && p.omvat goed && (p.looptOp op || gevolgdeCuratele.any (art1_381_onderCuratele · op)))
 
-/-- Art. 1:383 lid 11 en 12: het provisioneel bewind eindigt op de dag dat de curator begint, of bij een afwijzing de dag daarna, tenzij de rechter anders bepaalt; uiterlijk de dag nadat de afwijzing onherroepelijk is. -/
+/-- **Bij een bewind over alles valt ook een later geërfd schilderij eronder.** Mag iemand van de rechter zijn betaalrekening zelf beheren, dan geeft dat zijn huis nog niet vrij. -/
+theorem art1_380_magZelf : let p : ProvisioneelBewind := { omvang := .alleGoederen, vanaf := 10, einde := some 50, zelfToegestaan := [("betaalrekening", .beheer)] }
+    p.magZelf 20 "schilderij" .beschikking false = false ∧ p.magZelf 20 "betaalrekening" .beheer false = true ∧ p.magZelf 20 "betaalrekening" .beschikking false = false ∧ p.magZelf 20 "huis" .beheer false = false ∧
+      p.magZelf 20 "huis" .beschikking true = true ∧ p.magZelf 50 "huis" .beschikking false = true ∧ p.magZelf 9 "huis" .beschikking false = true ∧
+      { p with omvang := .bepaalde ["huis"] }.magZelf 20 "auto" .beschikking false = true := by decide
+
+/-- **Een nieuwe schuld is niet te verhalen op het huis onder bewind, wel op de auto daarbuiten**, en na het bewind en de curatele ook weer op het huis. -/
+theorem art1_380_verhaal : let p : ProvisioneelBewind := { omvang := .bepaalde ["huis"], vanaf := 10, einde := some 50, schuldenUitgeslotenSinds := some 12 }
+    let c : Curatele := { uitgesproken := 49, vervangenOfOpgeheven := some 200 }
+    p.verhaalMogelijk "huis" 20 30 = false ∧ p.verhaalMogelijk "auto" 20 30 = true ∧ p.verhaalMogelijk "huis" 11 30 = true ∧ p.verhaalMogelijk "huis" 20 60 = true ∧
+      p.verhaalMogelijk "huis" 20 60 (some c) = false ∧ p.verhaalMogelijk "huis" 20 200 (some c) = true ∧ { p with schuldenUitgeslotenSinds := none }.verhaalMogelijk "huis" 20 30 = true := by decide
+
+/-- **De rechter kan de provisionele bewindvoerder niets geven wat een curator niet heeft**, en alleen de rechter bij wie het verzoek loopt of het laatst liep, gaat erover. -/
+theorem art1_380_grens (p : ProvisioneelBewind) (d : Dag) (b : String) : p.heeftBevoegdheid d b false = false ∧ ({ omvang := .alleGoederen, vanaf := 10, andereBevoegdheden := ["post openen"] } : ProvisioneelBewind).heeftBevoegdheid 10 "post openen" true = true ∧
+    [RechterBijCurateleverzoek.aanhangig, .laatstelijkAanhangig, .andereRechter].map art1_380_bevoegd = [true, true, false] := by
+  refine ⟨by simp [ProvisioneelBewind.heeftBevoegdheid], by decide, by decide⟩
+
+/-- Hoe het verzoek om curatele afloopt. -/
 @[artikel "1:383" 11, artikel "1:383" 12]
-def provisioneelEinde (afwijzing gewijsde : Dag) (rechterBepaalt : Option Dag) : Dag := min (gewijsde + 1) (rechterBepaalt.getD (afwijzing + 1))
+inductive Curateleverzoekuitkomst where
+  /-- De beschikking waarin de curator is benoemd. -/
+  | curatorBenoemd (b : Beschermingsbeschikking)
+  /-- `gewijsde`: als de afwijzing al onherroepelijk is; `rechterBepaalt`: een ander tijdstip. -/
+  | afgewezen (uitspraak : Dag) (gewijsde : Option Dag) (rechterBepaalt : Option Dag)
+  deriving DecidableEq, Repr
+
+/-- Art. 1:383 lid 11 en 12: het provisioneel bewind eindigt op de dag dat de taak van de curator begint, of bij een afwijzing de dag na de uitspraak, tenzij de rechter anders bepaalt; uiterlijk de dag nadat de afwijzing onherroepelijk is. -/
+@[artikel "1:383" 11, artikel "1:383" 12]
+def Curateleverzoekuitkomst.provisioneelEinde : Curateleverzoekuitkomst → Dag
+  | .curatorBenoemd b => b.taakVanaf
+  | .afgewezen uitspraak gewijsde rechter =>
+      let dag := rechter.getD (uitspraak + 1)
+      (gewijsde.map (min dag <| · + 1)).getD dag
+
+/-- **De provisionele bewindvoerder blijft tot de curator begint**, dus ook in de dagen dat de betrokkene al onbekwaam is (`art1_383_gat`). -/
+theorem art1_383_provisioneelEinde : let b : Beschermingsbeschikking := { maatregel := .curatele, uitgesproken := 98, verzonden := 100 }
+    (Curateleverzoekuitkomst.curatorBenoemd b).provisioneelEinde = 101 ∧ b.werktVanaf = 98 ∧ (Curateleverzoekuitkomst.afgewezen 100 none none).provisioneelEinde = 101 ∧ (Curateleverzoekuitkomst.afgewezen 100 none (some 150)).provisioneelEinde = 150 ∧
+      (Curateleverzoekuitkomst.afgewezen 100 (some 130) (some 150)).provisioneelEinde = 131 ∧ (Curateleverzoekuitkomst.afgewezen 100 (some 130) none).provisioneelEinde = 101 := by decide
+
+/-- Art. 1:383 lid 11, derde zin: aan wie de provisionele bewindvoerder rekening aflegt als er een curator komt: aan de curator, "ten overstaan van de kantonrechter", of aan de kantonrechter zelf als hij zelf curator wordt. Bij een afwijzing (lid 12) zegt de wet het niet. -/
+@[artikel "1:383" 11]
+def Curateleverzoekuitkomst.rekeningAan (u : Curateleverzoekuitkomst) (wordtZelfCurator : Bool) : Option Verantwoordingsontvanger := match u with
+  | .curatorBenoemd _ => some (if wordtZelfCurator then .kantonrechter else .opvolger)
+  | .afgewezen .. => none
+
+/-- **Niemand keurt zijn eigen rekening goed**: wie van provisioneel bewindvoerder curator wordt, legt rekening af aan de kantonrechter. -/
+theorem art1_383_rekening (b : Beschermingsbeschikking) (d : Dag) (g r : Option Dag) (z : Bool) : (Curateleverzoekuitkomst.curatorBenoemd b).rekeningAan true = some .kantonrechter ∧ (Curateleverzoekuitkomst.curatorBenoemd b).rekeningAan false = some .opvolger ∧
+    (Curateleverzoekuitkomst.afgewezen d g r).rekeningAan z = none := ⟨rfl, rfl, rfl⟩
 
 /-! ## Handelingsbekwaamheid (art. 1:381 en 1:382) -/
-
-/-- Wat iemand onder curatele wil doen. -/
-@[artikel "1:381" 2, artikel "1:381" 3, artikel "1:381" 4, artikel "1:381" 5, artikel "1:381" 6, artikel "1:382"]
-inductive Curandushandeling where
-  | gewoon
-  /-- Besteden van geld dat de curator voor levensonderhoud gaf, waarvoor het bedoeld is (lid 5). -/
-  | leefgeld (volgensBestemming : Bool)
-  /-- Procederen over de curatele zelf (lid 6). -/
-  | procederenOverCuratele
-  /-- Trouwen, erkennen en dergelijke (art. 1:382). -/
-  | familierechtelijk
-  /-- Verzorging, verpleging, behandeling en begeleiding: hierop past lid 4 art. 1:453 en 1:454 toe. -/
-  | zorg
-  deriving DecidableEq, Repr
-
-/-- De toestemming van de curator (lid 3). -/
-@[artikel "1:381" 3]
-inductive Curatortoestemming where
-  | geen
-  /-- Voor een bepaalde handeling; vormvrij. -/
-  | handeling
-  /-- Voor een bepaald doel; alleen schriftelijk. -/
-  | doel (schriftelijk : Bool)
-  deriving DecidableEq, Repr
-
-def Curatortoestemming.geldig : Curatortoestemming → Bool
-  | .geen => false
-  | .handeling => true
-  | .doel s => s
-
-/-- Art. 1:381 lid 2–6 en 1:382: is iemand onder curatele bekwaam? Voor familierechtelijke handelingen kijkt dit alleen naar art. 1:382; dat ook een ander onder curatele soms met toestemming van de kantonrechter kan trouwen (art. 1:38) of erkennen (art. 1:204 lid 5) staat daar. -/
-@[artikel "1:381" 2, artikel "1:381" 3, artikel "1:381" 5, artikel "1:381" 6, artikel "1:382"]
-def Curandushandeling.bekwaam (h : Curandushandeling) (grond : Art1_378_Grond) (t : Curatortoestemming) : Bool := match h with
-  | .leefgeld v => v || t.geldig
-  | .procederenOverCuratele => true
-  | .familierechtelijk => grond == .drankOfDrugs
-  | .gewoon | .zorg => t.geldig
-
-/-- **Een verslaafde onder curatele kan zelf een kind erkennen, iemand met dementie niet zonder rechter.** Met zijn huis kan geen van beiden iets doen zonder de curator. -/
-theorem art1_382_verslaafde : Curandushandeling.familierechtelijk.bekwaam .drankOfDrugs .geen = true ∧ Curandushandeling.familierechtelijk.bekwaam .toestand .geen = false ∧
-    ∀ g, Curandushandeling.gewoon.bekwaam g .geen = false := by refine ⟨rfl, rfl, fun g => rfl⟩
-
-/-- **"Je mag een auto kopen" kan mondeling, "je mag je inboedel inrichten" alleen op papier.** Bij een minderjarige (art. 1:234 lid 2) geldt die vormeis niet. -/
-theorem art1_381_vorm (g : Art1_378_Grond) : Curandushandeling.gewoon.bekwaam g .handeling = true ∧ Curandushandeling.gewoon.bekwaam g (.doel false) = false := ⟨rfl, rfl⟩
-
-/-! ## De curator (art. 1:385 en 1:386) -/
-
-/-- Art. 1:385 lid 1: welke voogdijregels ook voor de curator gelden: art. 1:250, 1:280 onder b, 1:281 lid 1 a en lid 2, 1:322 lid 1 a en c, 1:324, 1:336 en 1:372–1:377, met de kantonrechter als rechter en zonder rol voor de raad. Hier de ontslaggronden van
-art. 1:322: onder b, de pensioenleeftijd, ontbreekt. Een curator heeft die grond niet nodig: op eigen verzoek kan hij altijd worden ontslagen (onder d). -/
-@[artikel "1:385" 1]
-def art1_385_ontslaggrond : Ontslaggrond → Bool
-  | .gebrekSindsAanvang | .overname _ _ => true
-  | .pensioenleeftijd => false
-
-/-- **Een voogd zit aan zijn taak vast tot een van drie gronden er is, een curator kan altijd zelf ontslag vragen.** -/
-theorem art1_385_eigenVerzoek : (Ontslaggrond.overname false true).mogelijk false false = false ∧ beschermerOntslaan true false false = true := by decide
-
-/-- Art. 1:386 lid 1: de curator legt elk jaar rekening af, een voogd alleen als de kantonrechter dat vraagt (art. 1:359). -/
-@[artikel "1:386" 1]
-def art1_386_rekeningVoor (vorige : Dag) (andersBepaald : Option Dag) : Dag := andersBepaald.getD (Kalender.jarenLater vorige 1)
 
 /-- Art. 1:386 lid 1: op het bewind van de curator zijn de regels voor de voogd van toepassing, dus ook de machtigingen van art. 1:345–1:353. -/
 @[artikel "1:386" 1]
 def art1_386_machtigingNodig (h : Voogdhandeling) : Bool := h.kantonrechterNodig
 
-/-- **De curator heeft voor de verkoop van het huis de kantonrechter nodig, ook als de betrokkene het zelf wil.** Bij bewind volstaat diens toestemming (art. 1:441 lid 2). -/
-theorem art1_386_huis : art1_386_machtigingNodig (.beschikken false) = true := rfl
+/-- Is de curator bevoegd de handeling voor de betrokkene te verrichten? Zonder de machtiging die hij nodig heeft niet. -/
+@[artikel "1:381" 3, artikel "1:386" 1]
+def curatorBevoegd (h : Voogdhandeling) (machtiging : Bool) : Bool := !art1_386_machtigingNodig h || machtiging
 
-/-- Art. 1:386 lid 2 en 3: beleggen wat niet voor de verzorging nodig is, en een eigen bankrekening waarover alle betalingen lopen, tenzij de kantonrechter anders bepaalt. -/
-@[artikel "1:386" 2, artikel "1:386" 3, artikel "1:436" 4]
-def eigenRekeningVerplicht (kantonrechterBepaaltAnders : Bool) : Bool := !kantonrechterBepaaltAnders
+/-- Wat iemand onder curatele wil doen. -/
+@[artikel "1:381" 2, artikel "1:381" 3, artikel "1:381" 4, artikel "1:381" 5, artikel "1:381" 6, artikel "1:382"]
+inductive Curandushandeling where
+  /-- Een vermogensrechtelijke handeling. `curatorGemachtigd`: de curator heeft er een machtiging van de kantonrechter voor. -/
+  | gewoon (h : Voogdhandeling) (curatorGemachtigd : Bool)
+  /-- Besteden van geld dat de curator voor levensonderhoud gaf, waarvoor het bedoeld is (lid 5). -/
+  | leefgeld (volgensBestemming : Bool)
+  /-- Procederen over de curatele zelf (lid 6). -/
+  | procederenOverCuratele
+  /-- Trouwen op dag `op`; `kantonrechter`: diens toestemming (art. 1:37 en 1:38). -/
+  | trouwen (kantonrechter : Option Rechterstoestemming) (op : Dag)
+  /-- Een andere familierechtelijke handeling, zoals erkennen (art. 1:382). De curator kan die niet voor hem verrichten. -/
+  | familierechtelijk
+  /-- Een rechtshandeling over verzorging, verpleging, behandeling en begeleiding: hierop past lid 4 art. 1:453 en 1:454 toe. `bevoegdDoorWet`: uit een wet of verdrag volgt dat hij toch bevoegd is. -/
+  | zorg (bevoegdDoorWet : Bool)
+  /-- Een handeling waarover een andere bepaling zegt of hij bekwaam is, "voor zover de wet niet anders bepaalt" (lid 2 en art. 1:382): een testament (art. 4:55), erkennen met toestemming van de kantonrechter (art. 1:204 lid 5). -/
+  | eldersBepaald (bekwaam : Bool)
+  deriving DecidableEq, Repr
+
+/-- De toestemming van de curator (lid 3); `voorDeze`: zij ziet op de handeling waar het om gaat. -/
+@[artikel "1:381" 3]
+inductive Curatortoestemming where
+  | geen
+  /-- Voor een bepaalde handeling; vormvrij. -/
+  | handeling (voorDeze : Bool)
+  /-- Voor een bepaald doel; alleen schriftelijk. -/
+  | doel (schriftelijk voorDeze : Bool)
+  /-- Voor alles; dat kan niet ("slechts ... voor een bepaalde rechtshandeling of voor een bepaald doel"). -/
+  | algemeen
+  deriving DecidableEq, Repr
+
+/-- Is er voor deze handeling een geldige toestemming volgens lid 3? -/
+@[artikel "1:381" 3]
+def Curatortoestemming.geldig : Curatortoestemming → Bool
+  | .geen | .algemeen => false
+  | .handeling voorDeze => voorDeze
+  | .doel schriftelijk voorDeze => schriftelijk && voorDeze
+
+/-- Ziet de toestemming op deze handeling, wat de vorm ook is? Zo telt zij in de zorg, waar art. 1:453 lid 2 geen vorm of bepaaldheid eist. -/
+@[artikel "1:381" 4]
+def Curatortoestemming.omvatDeze : Curatortoestemming → Bool
+  | .geen => false
+  | .algemeen => true
+  | .handeling voorDeze | .doel _ voorDeze => voorDeze
+
+/-- Art. 1:381 lid 2–6 en 1:382: is iemand onder curatele bekwaam (in de zorg: bevoegd)? Met toestemming alleen "voor zover [de curator] bevoegd is die rechtshandelingen voor de onder curatele gestelde te verrichten". Trouwen volgt art. 1:37 en 1:38. Bij twee gronden: `bepalendeGrond`. -/
+@[artikel "1:381" 2, artikel "1:381" 3, artikel "1:381" 4, artikel "1:381" 5, artikel "1:381" 6, artikel "1:382"]
+def Curandushandeling.bekwaam (h : Curandushandeling) (grond : Art1_378_Grond) (t : Curatortoestemming) : Bool := match h with
+  | .gewoon v gemachtigd => t.geldig && curatorBevoegd v gemachtigd
+  | .leefgeld v => v || t.geldig
+  | .procederenOverCuratele => true
+  | .trouwen kantonrechter op => (({ geboren := ⟨0, 1, 1⟩, curatele := some grond, toestemmingCurator := t.geldig, toestemmingKantonrechter := kantonrechter } : Aanstaande).curatelebeletsel op).isEmpty
+  | .familierechtelijk => grond == .drankOfDrugs
+  | .zorg wet => ({ over := .zorg, rechtshandeling := true, toestemmingMentor := t.omvatDeze, bevoegdDoorWet := wet } : Mentorhandeling).betrokkeneBevoegd
+  | .eldersBepaald b => b
+
+/-- **Een verslaafde onder curatele kan zelf een kind erkennen, iemand met dementie niet zonder rechter.** Met zijn huis kan geen van beiden iets doen zonder de curator. -/
+theorem art1_382_verslaafde : Curandushandeling.familierechtelijk.bekwaam .drankOfDrugs .geen = true ∧ Curandushandeling.familierechtelijk.bekwaam .toestand .geen = false ∧
+    ∀ g m, (Curandushandeling.gewoon (.beschikken false) m).bekwaam g .geen = false := by refine ⟨rfl, rfl, fun g m => rfl⟩
+
+/-- **"Je mag een auto kopen" kan mondeling, "je mag je inboedel inrichten" alleen op papier, "doe maar wat je wilt" helemaal niet.** Bij een minderjarige (art. 1:234 lid 2) geldt die vormeis niet. -/
+theorem art1_381_vorm (g : Art1_378_Grond) : let koop := Curandushandeling.gewoon .overig false
+    koop.bekwaam g (.handeling true) = true ∧ koop.bekwaam g (.doel false true) = false ∧ koop.bekwaam g (.doel true true) = true ∧ koop.bekwaam g .algemeen = false ∧ koop.bekwaam g (.handeling false) = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **De curator kan geen toestemming geven voor wat hij zelf niet mag.** Vindt hij goed dat de betrokkene zijn huis verkoopt, dan is die pas bekwaam als de kantonrechter de curator had gemachtigd (art. 1:386 lid 1 met 1:345 lid 1 onder a). -/
+theorem art1_381_huis (g : Art1_378_Grond) (t : Curatortoestemming) (h : Voogdhandeling) : (art1_386_machtigingNodig h = true → (Curandushandeling.gewoon h false).bekwaam g t = false) ∧
+    (Curandushandeling.gewoon (.beschikken false) false).bekwaam g (.handeling true) = false ∧ (Curandushandeling.gewoon (.beschikken false) true).bekwaam g (.handeling true) = true := by
+  refine ⟨fun k => by simp [Curandushandeling.bekwaam, curatorBevoegd, k], by cases g <;> rfl, by cases g <;> rfl⟩
+
+/-- **In de zorg telt ook een mondelinge toestemming voor alle behandelingen, en gaat een andere wet voor.** Daar geldt art. 1:453, niet lid 3. -/
+theorem art1_381_zorg (g : Art1_378_Grond) (t : Curatortoestemming) : (Curandushandeling.zorg false).bekwaam g (.doel false true) = true ∧ (Curandushandeling.zorg false).bekwaam g .algemeen = true ∧ (Curandushandeling.zorg false).bekwaam g .geen = false ∧
+    (Curandushandeling.zorg true).bekwaam g t = true ∧ (Curandushandeling.eldersBepaald true).bekwaam g t = true ∧ (Curandushandeling.eldersBepaald false).bekwaam g t = false := by
+  refine ⟨rfl, rfl, rfl, ?_, rfl, rfl⟩
+  simp [Curandushandeling.bekwaam, Mentorhandeling.betrokkeneBevoegd]
+
+/-- **Een verslaafde onder curatele kan niet trouwen als zijn curator weigert**, tenzij de kantonrechter het goedvindt; art. 1:382 helpt niet, want art. 1:37 bepaalt anders. Bij een geestelijke toestand helpt de curator niet en moet het van de kantonrechter komen. -/
+theorem art1_382_trouwen (op : Dag) : (Curandushandeling.trouwen none op).bekwaam .drankOfDrugs .geen = false ∧ (Curandushandeling.trouwen none op).bekwaam .drankOfDrugs (.handeling true) = true ∧
+    (∀ t, (Curandushandeling.trouwen none op).bekwaam .toestand t = false) ∧
+    (∀ g, (Curandushandeling.trouwen (some { beschikking := Datum.nr ⟨2024, 3, 1⟩ }) (Datum.nr ⟨2024, 3, 16⟩)).bekwaam g .geen = true) := by
+  refine ⟨rfl, rfl, fun t => rfl, fun g => ?_⟩
+  cases g <;> decide +kernel
+
+/-! ## De curator (art. 1:385 en 1:386) -/
+
+/-- Art. 1:385 lid 1: welke voogdijregels ook voor de curator gelden: art. 1:250, 1:280 onder b, 1:281 lid 1 a en lid 2 (`Beschermingsmaatregel.ontslagVanaf`), 1:322 lid 1 a en c, 1:324, 1:336 en 1:372–1:377. Hier de ontslaggronden van art. 1:322: onder b, de
+pensioenleeftijd, ontbreekt, en lid 2 over twee voogden ook. Een curator heeft ze niet nodig: op eigen verzoek kan hij altijd worden ontslagen (onder d). -/
+@[artikel "1:385" 1]
+def art1_385_ontslaggrond (o : Ontslaggrond) : Bool := o != .pensioenleeftijd && o.mogelijk false false
+
+/-- **Een voogd heeft een van de drie gronden nodig om te stoppen, en met zijn tweeën moeten zij allebei willen; een curator kan altijd zelf ontslag vragen.** Een overname door iemand die niet bevoegd is, helpt geen van beiden. -/
+theorem art1_385_eigenVerzoek (o : Ontslaggrond) (i : Bool) (g : Beschermingsgrond) (b : Beschermer) : o.mogelijk true false = false ∧ (Ontslaggrond.overname false i).mogelijk false false = false ∧ art1_385_ontslaggrond (.overname false i) = false ∧
+    art1_385_ontslaggrond (.overname true true) = true ∧ art1_385_ontslaggrond .gebrekSindsAanvang = true ∧ art1_385_ontslaggrond .pensioenleeftijd = false ∧ Beschermingsmaatregel.curatele.ontslaan g .beschermer b false = true := by
+  refine ⟨by simp [Ontslaggrond.mogelijk], by cases i <;> rfl, by cases i <;> rfl, rfl, rfl, rfl, by simp [Beschermingsmaatregel.ontslaan]⟩
+
+/-- Art. 1:385 lid 1 onder b: de rechter die bij de voogdij beslist, is bij de curatele de kantonrechter. -/
+@[artikel "1:385" 1]
+def CuratorBenoemer.bijCuratele (_r : CuratorBenoemer) : CuratorBenoemer := .kantonrechter
+
+/-- Art. 1:385 lid 1 met 1:250: wie een bijzondere curator benoemt als de belangen van de curator en de betrokkene strijden. `none`: niemand, want er is geen strijd of de rechter vindt het niet nodig. -/
+@[artikel "1:385" 1]
+def art1_385_bijzondereCurator (belangenstrijd noodzakelijk zaakAanhangig overVermogen : Bool) : Option CuratorBenoemer := (art1_250_benoemer false belangenstrijd noodzakelijk zaakAanhangig overVermogen).map (·.bijCuratele)
+
+/-- **Verkoopt de curator het huis aan zichzelf, dan benoemt altijd de kantonrechter een bijzondere curator**, ook waar het bij een kind de rechtbank is. -/
+theorem art1_385_belangenstrijd (z v : Bool) : art1_385_bijzondereCurator true true z v = some .kantonrechter ∧ art1_385_bijzondereCurator false true z v = none ∧ art1_250_benoemer false true true false false = some .rechtbank := by cases z <;> cases v <;> decide
+
+/-- Art. 1:385 lid 1 onder a met 1:280 onder b: moet de curator zich eerst bereid verklaren? Een ouder niet; de rechter vergewist zich wel van zijn bereidheid (art. 1:383 lid 1). -/
+@[artikel "1:385" 1]
+def art1_385_bereidverklaringNodig (ouder : Bool) : Bool := !ouder
+
+/-- Art. 1:385 lid 1 met 1:324 lid 1: staat de curator zelf onder curatele of is hij om een andere reden van art. 1:246 onbevoegd, dan ontslaat de kantonrechter hem; zijn er twee, dan gaat de ander alleen door (art. 1:324 lid 3). -/
+@[artikel "1:385" 1]
+def art1_385_onbevoegdOntslag (geboren op : Datum) (curatelen : List Curatele) (medecurator : Bool) : Bool := art1_324_ontslag (art1_246_onbevoegd geboren op curatelen) medecurator
+
+/-- **Een moeder hoeft geen verklaring af te leggen om curator te worden, maar kan zo niet worden benoemd als zij niet wil.** Komt zij zelf onder curatele, dan ontslaat de kantonrechter haar. -/
+theorem art1_385_moeder : art1_385_bereidverklaringNodig true = false ∧ art1_385_bereidverklaringNodig false = true ∧ Beschermingsmaatregel.curatele.benoembaar { naaste := true, bereid := false } = false ∧
+    art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [{ uitgesproken := Datum.nr ⟨2024, 1, 1⟩ }] false = true ∧ art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] false = false := by decide +kernel
+
+/-- Art. 1:385 lid 1 met 1:336: de curator zorgt dat de betrokkene "overeenkomstig diens vermogen wordt verzorgd"; hij hoeft dat niet zelf te doen. -/
+@[artikel "1:385" 1]
+def art1_385_verzorging : Verzorgingsplicht := voogdVerzorgingsplicht false
+
+/-- Art. 1:385 lid 1 met 1:373: aan wie de curator de eindrekening doet: aan de betrokkene als de curatele voorbij is, aan zijn erfgenamen, aan de medecurator die alleen doorgaat, of aan zijn opvolger. -/
+@[artikel "1:385" 1]
+def art1_385_eindrekeningAan (betrokkeneOverleden curateleVoorbij medecuratorGaatDoor : Bool) : Rekeningontvanger := art1_373_aan betrokkeneOverleden curateleVoorbij medecuratorGaatDoor
+
+/-- Art. 1:385 lid 1 onder e: ten overstaan van welke kantonrechter: "de bij het einde van zijn bewind ter zake bevoegde", dus die van de eigen woonplaats van de betrokkene op dat moment (art. 1:12 lid 4). Bij een voogd is het die van de voogd zelf (art. 1:374 lid 1). -/
+@[artikel "1:385" 1]
+def art1_385_eindrekeningBij (betrokkeneBijEinde : Woonpersoon) : Option Plaats := betrokkeneBijEinde.woonplaats .bevoegdeRechterBescherming
+
+/-- **De eindrekening gaat naar de rechter van de betrokkene, niet naar die van de curator**, waar die ook woont. -/
+theorem art1_385_eindrekening (e : Woonsituatie) (c : Option Plaats) (v m : Bool) : art1_385_eindrekeningBij { eigen := e, afhankelijk := .curatele c } = e.woonplaats ∧ art1_385_eindrekeningAan true v m = .erfgenamen ∧ art1_385_eindrekeningAan false false false = .opvolger ∧
+    art1_385_verzorging = .latenVerzorgen := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Art. 1:386 lid 1: de curator legt elk jaar rekening af, tenzij de kantonrechter een ander tijdstip bepaalt, net als een bewindvoerder (art. 1:445 lid 1); een voogd alleen als de kantonrechter dat vraagt (art. 1:359). -/
+@[artikel "1:386" 1]
+def art1_386_rekeningVoor (vorige : Dag) (andersBepaald : Option Dag) : Dag := art1_445_rekeningVoor vorige andersBepaald
+
+/-- **De curator legt elk jaar rekening af, tenzij de kantonrechter een andere dag kiest**; voor zijn zorg staat hij in zoals een mentor (art. 1:381 lid 4 met 1:454 lid 2). -/
+theorem art1_386_jaarlijks (v d : Dag) : art1_386_rekeningVoor (Datum.nr ⟨2024, 2, 9⟩) none = Datum.nr ⟨2025, 2, 9⟩ ∧ art1_386_rekeningVoor v (some d) = d ∧ art1_386_rekeningVoor v none = art1_445_rekeningVoor v ∧
+    beschermerAansprakelijk true true = true ∧ beschermerAansprakelijk true false = false := ⟨by decide +kernel, rfl, rfl, rfl, rfl⟩
+
+/-- **De curator heeft voor de verkoop van het huis de kantonrechter nodig, ook als de betrokkene het zelf wil.** Bij bewind volstaat diens toestemming (art. 1:441 lid 2). -/
+theorem art1_386_huis : art1_386_machtigingNodig (.beschikken false) = true ∧ art1_441_mag (.beschikken false) (some .rechthebbende) true = true := by decide
+
+/-- **Een curator heeft voor elke belegging de kantonrechter nodig, behalve op een geblokkeerde rekening; een bewindvoerder alleen als het meer is dan gewoon beheer.** -/
+theorem art1_386_beleggen (b : Bool) : art1_386_machtigingNodig (.beleggen b) = !b ∧ (Bewindshandeling.beschikken true).toestemmingNodig = false ∧ (Bewindshandeling.beschikken false).toestemmingNodig = true := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 1:386 lid 4: bij wangedrag van een curator gaat de melding niet naar de raad maar naar de officier van justitie, en volgt ontslag. De tekst spreekt nog van "de ontzetting van de voogd op grond van artikel 327 lid 1 onder b"; ontzetting bestaat sinds 2015 niet meer en art. 1:327 heeft geen leden. -/
 @[artikel "1:386" 4]
@@ -118,42 +293,153 @@ inductive MeldingBewind where
   | officierVanJustitie
   deriving DecidableEq, Repr
 
-@[artikel "1:386" 4]
-def art1_386_meldenBij (bijCuratele : Bool) : MeldingBewind := if bijCuratele then .officierVanJustitie else .raadVoorDeKinderbescherming
+/-- Art. 1:385 lid 1 onder c: bij curatele heeft de raad voor de kinderbescherming "geen bevoegdheden", bij voogdij wel. -/
+@[artikel "1:385" 1]
+def art1_385_raadBevoegd (bijCuratele : Bool) : Bool := !bijCuratele
 
-/-- Art. 1:386 lid 5: hadden echtgenoten het bestuur over hun goederen anders verdeeld dan de wet of hun voorwaarden, dan bepaalt de rechter of dat ook voor de curator geldt. Lid 6: de kantonrechter kan alle boeken inzien. -/
-@[artikel "1:386" 5, artikel "1:386" 6]
-def art1_386_verdelingBindtCurator (afwijkendVerdeeld rechterHandhaaft : Bool) : Bool := afwijkendVerdeeld && rechterHandhaaft
+@[artikel "1:386" 4]
+def art1_386_meldenBij (bijCuratele : Bool) : MeldingBewind := if art1_385_raadBevoegd bijCuratele then .raadVoorDeKinderbescherming else .officierVanJustitie
+
+/-- Art. 1:386 lid 4, tweede zin: gaan de stukken naar de griffier van het arrondissement van de curator, zoals bij een voogd (art. 1:371a)? Alleen als art. 1:12 lid 4 op de curatele niet van toepassing is; volgens dat lid telt voor de bevoegde rechter de woonplaats van de betrokkene. -/
+@[artikel "1:386" 4]
+def art1_386_stukkenDoorzenden (art12lid4VanToepassing : Bool) (arrondissementStukken arrondissementCurator : String) : Bool := !art12lid4VanToepassing && art1_371a_stukkenDoorzenden arrondissementStukken arrondissementCurator
+
+/-- **Verhuist de curator, dan blijft het dossier bij de rechter van de betrokkene; bij een voogd verhuist het mee.** -/
+@[verkeerdeVerwijzing in "1:386" lid 4, staat "1:327" lid 1 onder "b", bedoeld "1:327" onder "b"]
+theorem art1_386_dossier (a b : String) : art1_386_stukkenDoorzenden true a b = false ∧ art1_386_stukkenDoorzenden false "Utrecht" "Zwolle" = true ∧ art1_371a_stukkenDoorzenden "Utrecht" "Zwolle" = true ∧
+    art1_386_meldenBij true = .officierVanJustitie ∧ art1_386_meldenBij false = .raadVoorDeKinderbescherming := ⟨rfl, by decide, by decide, rfl, rfl⟩
+
+/-- Art. 1:386 lid 5: hadden echtgenoten of partners het bestuur over een goed anders verdeeld dan volgens de wet en hun voorwaarden, dan bepaalt de rechter "of en in hoeverre" dat ook voor de curator geldt. `gehandhaafd`: de goederen waarvoor hij dat bepaalde. -/
+@[artikel "1:386" 5]
+def art1_386_verdelingBindtCurator (gehandhaafd : List String) (goed : String) (afwijkendVerdeeld : Bool) : Bool := afwijkendVerdeeld && gehandhaafd.contains goed
+
+/-- **De rechter kan de vrouw haar bedrijf laten besturen en het huis aan de curator geven.** Zegt hij niets, dan bindt de afspraak de curator niet. -/
+theorem art1_386_bedrijf (g : String) : art1_386_verdelingBindtCurator ["bedrijf"] "bedrijf" true = true ∧ art1_386_verdelingBindtCurator ["bedrijf"] "huis" true = false ∧ art1_386_verdelingBindtCurator [] g true = false := ⟨rfl, by decide, rfl⟩
 
 /-! ## Bekendmaking (art. 1:390 en 1:391) -/
 
+/-- Een beslissing van de rechter rond een beschermingsmaatregel. -/
+@[artikel "1:390"]
+inductive Curatelebeslissing where
+  | verleend
+  | opgeheven
+  /-- De uitspraak tot ondercuratelestelling is vernietigd. -/
+  | vernietigd
+  /-- Een beschikking als in art. 1:380: over de provisionele bewindvoerder. -/
+  | provisioneel
+  /-- Alleen een andere curator, een afwijzing, een verlenging, of een bewind of mentorschap. -/
+  | andere
+  deriving DecidableEq, Repr
+
+/-- Art. 1:390: staat deze beslissing in de Staatscourant? -/
+@[artikel "1:390"]
+def Curatelebeslissing.inStaatscourant (b : Curatelebeslissing) : Bool := b != .andere
+
 /-- Art. 1:390: binnen tien dagen nadat de uitspraak ten uitvoer kan worden gelegd in de Staatscourant. -/
 @[artikel "1:390"]
-def art1_390_bekendmakenVoor (uitvoerbaar : Dag) : Option Dag := AlgemeneTermijnenwet.einddag uitvoerbaar (.dagen 10)
+def art1_390_bekendmakenVoor (b : Curatelebeslissing) (uitvoerbaar : Dag) : Option Dag := if b.inStaatscourant then AlgemeneTermijnenwet.einddag uitvoerbaar (.dagen 10) else none
+
+/-- **Een curatele staat binnen tien dagen in de Staatscourant, een nieuwe curator of een mentorschap niet.** -/
+theorem art1_390_wat (u : Dag) : art1_390_bekendmakenVoor .andere u = none ∧ [Curatelebeslissing.verleend, .opgeheven, .vernietigd, .provisioneel].map (art1_390_bekendmakenVoor · (Datum.nr ⟨2024, 2, 9⟩)) = List.replicate 4 (some (Datum.nr ⟨2024, 2, 19⟩)) := by
+  refine ⟨rfl, by decide +kernel⟩
 
 /-- Een maatregel die in het Centraal Curatele- en bewindregister kan staan. -/
-@[artikel "1:391" 1]
+@[artikel "1:391" 1, artikel "1:436" 3]
 structure Registermaatregel where
   soort : Beschermingsmaatregel
   grond : Beschermingsgrond := .toestand
-  /-- Art. 1:436 lid 3: de rechter bepaalde dat een bewind wegens lichamelijke of geestelijke toestand over alle goederen wordt ingeschreven. -/
-  inschrijvingBepaald : Bool := false
+  /-- Het bewind gaat over "alle goederen ..., die de rechthebbende toebehoren of zullen toebehoren". -/
+  alleGoederen : Bool := false
+  /-- Art. 1:436 lid 3: de kantonrechter bepaalde dat een bewind wegens lichamelijke of geestelijke toestand wordt ingeschreven, en van wie dat uitging. -/
+  inschrijvingBepaald : Option Initiatief := none
   deriving DecidableEq, Repr
 
-/-- Art. 1:391 lid 1: curatele altijd; bewind wegens schulden altijd; ander bewind alleen als de rechter het bepaalde; mentorschap nooit. -/
+/-- Art. 1:391 lid 1 en 1:436 lid 3: curatele altijd; bewind wegens schulden altijd; bewind wegens de toestand alleen als het alle goederen betreft en de rechter het bepaalde, ambtshalve of op verzoek van de bewindvoerder of van wie het bewind kan vragen; mentorschap nooit. -/
 @[artikel "1:391" 1, artikel "1:436" 3]
 def Registermaatregel.ingeschreven (r : Registermaatregel) : Bool := match r.soort with
   | .curatele => true
-  | .bewind => r.grond == .verkwistingOfSchulden || r.inschrijvingBepaald
+  | .bewind => r.grond == .verkwistingOfSchulden || (r.grond == .toestand && r.alleGoederen && r.inschrijvingBepaald.any (·.mag .bewind r.grond))
   | .mentorschap => false
 
-/-- **Dat iemand een mentor heeft, staat nergens openbaar**, terwijl een rechtshandeling wel vernietigbaar is tegenover wie het had moeten weten (art. 1:457). -/
-theorem art1_391_mentor (g : Beschermingsgrond) (b : Bool) : ({ soort := .mentorschap, grond := g, inschrijvingBepaald := b } : Registermaatregel).ingeschreven = false := rfl
+/-- **Dat iemand een mentor heeft, staat niet in het register van art. 1:391**, terwijl een rechtshandeling wel vernietigbaar is tegenover wie het had moeten weten (art. 1:457). -/
+theorem art1_391_mentor (r : Registermaatregel) (h : r.soort = .mentorschap) : r.ingeschreven = false := by simp [Registermaatregel.ingeschreven, h]
 
-/-- Art. 1:391 lid 2–4: inzage is gratis, een uittreksel kost geld. De inschrijving wordt doorgehaald de dag na afloop van de termijn, bij gewijsde van de opheffing of na bericht van overlijden. -/
-@[artikel "1:391" 2, artikel "1:391" 3, artikel "1:391" 4]
-def art1_391_doorhalen (termijnEinde opheffingGewijsde berichtOverlijden : Option Dag) : Option Dag := termijnEinde.map (· + 1) <|> opheffingGewijsde <|> berichtOverlijden
+/-- **Een bewind over alleen het huis komt niet in het register als het om een lichamelijke of geestelijke toestand gaat**, ook niet als de rechter het zou bepalen; gaat het over alles, dan kan de bewindvoerder erom vragen. -/
+theorem art1_391_bewind (i : Initiatief) (v : Verwantschap) : let b : Registermaatregel := { soort := .bewind, inschrijvingBepaald := some i }
+    b.ingeschreven = false ∧ { b with alleGoederen := true, inschrijvingBepaald := none }.ingeschreven = false ∧ { b with alleGoederen := true, inschrijvingBepaald := some .beschermer }.ingeschreven = true ∧
+      { b with alleGoederen := true, inschrijvingBepaald := some (.verzoeker (.aanverwant v)) }.ingeschreven = false ∧ ({ soort := .bewind, grond := .verkwistingOfSchulden } : Registermaatregel).ingeschreven = true := by
+  refine ⟨rfl, rfl, rfl, ?_, rfl⟩
+  simp [Registermaatregel.ingeschreven, Initiatief.mag, Beschermingsmaatregel.magVerzoeken]
 
-vereist WetGriffierechtenBurgerlijkeZaken voor art1_391_doorhalen omdat "art. 1:391 lid 2: de kosten van een uittreksel"
+/-- **Publicatie maakt het verschil.** Schuldenbewind staat in het openbare register. Rekent de rechter een webwinkel die toch op krediet levert aan wat daar te vinden is, dan kan die haar geld niet uit de goederen onder bewind halen; staat het bewind er niet in, dan meestal wel. Wat
+iemand "had behoren te kennen", blijft een oordeel van de rechter. -/
+theorem art1_440_kenbaar (a : Bool) : let kenbaar (r : Registermaatregel) := kendeOfBehoordeTeKennen false r.ingeschreven
+    art1_440_verhaal true false (kenbaar { soort := .bewind, grond := .verkwistingOfSchulden }) true a = false ∧ art1_440_verhaal true false (kenbaar { soort := .bewind, grond := .toestand }) true a = true := by cases a <;> decide
+
+/-- Wat er over een maatregel in het register komt (art. 1:391 lid 1 onder 1° tot en met 7°). -/
+@[artikel "1:391" 1, artikel "1:391" 3]
+inductive Registergegeven where
+  /-- 1°: van de betrokkene. -/
+  | naamEnGeboortedatum
+  /-- 2° en 3°: een uittreksel van de beslissing die instelt, verlengt of opheft. -/
+  | uittrekselMaatregel
+  /-- 4°: alleen bij curatele. -/
+  | grondCuratele
+  /-- 5°: "voor zover van toepassing". -/
+  | einddatum
+  /-- 6°: een uittreksel van benoeming, schorsing of ontslag. -/
+  | uittrekselBenoeming
+  /-- 7°: naam en woonplaats van de curator of bewindvoerder. -/
+  | naamBeschermer
+  /-- 7°: als de rechter die heeft vastgesteld. -/
+  | taakverdeling
+  deriving DecidableEq, Repr
+
+/-- Art. 1:391 lid 1: wat er is ingeschreven; niets als de maatregel niet in het register komt. -/
+@[artikel "1:391" 1]
+def Registermaatregel.gegevens (r : Registermaatregel) (heeftEinddatum taakverdelingVastgesteld : Bool) : List Registergegeven :=
+  if !r.ingeschreven then [] else [.naamEnGeboortedatum, .uittrekselMaatregel, .uittrekselBenoeming, .naamBeschermer] ++ (if r.soort == .curatele then [.grondCuratele] else []) ++
+    (if heeftEinddatum then [.einddatum] else []) ++ if taakverdelingVastgesteld then [.taakverdeling] else []
+
+/-- Art. 1:391 lid 3: wat de griffier van de rechtbank aan het register doorgeeft: die gegevens, en het bericht van overlijden. -/
+@[artikel "1:391" 3]
+inductive Griffiersbericht where
+  | gegeven (g : Registergegeven)
+  | overlijden
+  deriving DecidableEq, Repr
+
+@[artikel "1:391" 3]
+def Registermaatregel.doorTeGeven (r : Registermaatregel) (heeftEinddatum taakverdelingVastgesteld berichtVanOverlijden : Bool) : List Griffiersbericht :=
+  (r.gegevens heeftEinddatum taakverdelingVastgesteld).map .gegeven ++ if r.ingeschreven && berichtVanOverlijden then [.overlijden] else []
+
+/-- **Het register zegt van iemand onder curatele of dat door drank of drugs komt; bij een bewind staat de grond er niet apart in.** -/
+theorem art1_391_grond (r : Registermaatregel) (e t o : Bool) : (({ soort := .curatele, grond := .drankOfDrugs } : Registermaatregel).gegevens e t).contains .grondCuratele = true ∧
+    (({ soort := .bewind, grond := .verkwistingOfSchulden } : Registermaatregel).gegevens e t).contains .grondCuratele = false ∧ (r.soort = .mentorschap → r.doorTeGeven e t o = []) ∧
+    (({ soort := .curatele } : Registermaatregel).doorTeGeven e t true).contains .overlijden = true ∧ (({ soort := .curatele } : Registermaatregel).gegevens e false).contains .taakverdeling = false := by
+  refine ⟨by cases e <;> cases t <;> decide, by cases e <;> cases t <;> decide, fun h => by simp [Registermaatregel.doorTeGeven, Registermaatregel.gegevens, Registermaatregel.ingeschreven, h], by cases e <;> cases t <;> decide, by cases e <;> decide⟩
+
+/-- Wat iemand bij het register vraagt. -/
+@[artikel "1:391" 2]
+inductive Registervraag where
+  | inzage
+  | uittreksel
+  deriving DecidableEq, Repr
+
+/-- Art. 1:391 lid 2: inzage is voor "een ieder" kosteloos; een uittreksel krijgt hij "tegen betaling". -/
+@[artikel "1:391" 2]
+def Registervraag.geleverd (v : Registervraag) (betaald : Bool) : Bool := v == .inzage || betaald
+
+/-- **Iedereen kan gratis opzoeken of iemand onder curatele staat; alleen voor een bewijs op papier moet je betalen.** -/
+theorem art1_391_inzage (b : Bool) : Registervraag.inzage.geleverd b = true ∧ Registervraag.uittreksel.geleverd b = b := by cases b <;> decide
+
+/-- Art. 1:391 lid 4: de dag waarop de inschrijving wordt doorgehaald: de dag na afloop van de termijn, bij gewijsde van de opheffing, of na bericht van overlijden, wat het eerst komt. -/
+@[artikel "1:391" 4]
+def art1_391_doorhalen (termijnEinde opheffingGewijsde berichtOverlijden : Option Dag) : Option Dag := ([termijnEinde.map (· + 1), opheffingGewijsde, berichtOverlijden].filterMap id).min?
+
+/-- **Wordt een curatele voor bepaalde tijd eerder opgeheven, dan verdwijnt zij meteen uit het register**, niet pas aan het einde van de termijn. -/
+theorem art1_391_eersteEinde : art1_391_doorhalen (some 1000) (some 300) none = some 300 ∧ art1_391_doorhalen (some 1000) none (some 200) = some 200 ∧ art1_391_doorhalen (some 1000) none none = some 1001 ∧
+    art1_391_doorhalen none (some 300) (some 200) = some 200 ∧ art1_391_doorhalen none none none = none := by decide
+
+vereist WetGriffierechtenBurgerlijkeZaken voor Registervraag.geleverd omdat "art. 1:391 lid 2: de kosten van een uittreksel"
 
 end Wetgeving.BurgerlijkWetboek
