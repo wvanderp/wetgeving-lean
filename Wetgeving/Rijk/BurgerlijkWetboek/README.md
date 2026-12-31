@@ -173,10 +173,13 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   tweede zin de hele eerste zin opzij zet.
 - **1:234 lid 3**: wat minderjarigen van zijn leeftijd gewoonlijk zelf doen, kan een kind ook als zijn ouder het had verboden (`art1_234_lid3_weigering`). Andere lezing: de weigering weerlegt de veronderstelde
   toestemming.
+- **1:241 lid 6**: bij een asielkind kan de kinderrechter de voorlopige voogdij aan een aanvaarde rechtspersoon opdragen, maar ook nog aan een gecertificeerde instelling (`art1_241_lid6_keuze`). Andere lezing: "in
+  afwijking van het tweede lid" zet de rechtspersoon in de plaats van de instelling.
 - **1:253q lid 5**: waren twee ouders met gezamenlijk gezag allebei onbevoegd, dan vraagt een van hen het gezag terug als iemand die het alleen had (`herstelNaUitval`). De tekst noemt alleen die laatste.
 - **1:253s lid 3**: een onherroepelijke beslissing over een maatregel binnen de termijn van de afwijzing maakt die termijn niet korter (`art1_253s_lid3_zesMaanden`). Andere lezing: de afwijzing eindigt dan meteen.
 - **1:253t lid 5**: "een ouder en de ander" is letterlijk gelezen: ook de naam van de ouder zonder gezag kan met die van de ander worden gecombineerd (`art1_253t_lid5_namen`). Andere lezing: alleen die van de ouder met
   gezag.
+- **1:253v lid 2**: beheert een ander alleen bepaalde goederen (1:253i lid 4 onder c), dan geldt 1:253i alleen voor die goederen niet (`art1_253v_lid2_perGoed`). Andere lezing: dan geldt het voor geen enkel goed.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".

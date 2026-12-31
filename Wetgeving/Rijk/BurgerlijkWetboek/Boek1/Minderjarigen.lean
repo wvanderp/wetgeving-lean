@@ -139,7 +139,7 @@ theorem art1_235_lid4_alleenHandlichting (s : Handelingssoort) (h : List Handeli
 /-- Wie om intrekking van de handlichting vraagt. -/
 @[artikel "1:236" 2]
 inductive Intrekkingsverzoeker where
-  /-- `eigen`: het standpunt van de ouder die vraagt; `andere`: dat van de andere ouder, als die er is. -/
+  /-- `gezag`: de ouder die vraagt, oefent het gezag uit; `andere`: het standpunt van de andere ouder, als die er is. -/
   | ouder (gezag : Bool) (andere : List Gezagsstandpunt) (geschilBeslistVoorIntrekking : Bool)
   | voogd
   | ander
@@ -387,7 +387,8 @@ theorem art1_241_verzoekEnGrond (d p : Bool) (k : Asielkind) :
     art1_241_voorlopigeVoogd .raad false true = [.gecertificeerdeInstelling] ∧ art1_241_voorlopigeVoogd .openbaarMinisterie true false = [.gecertificeerdeInstelling] := by
   refine ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **Bij een asielkind heeft de kinderrechter de keus**: lid 6 zegt "kan", zodat een gecertificeerde instelling mogelijk blijft. Voor een aanvraag zonder verblijf hier in verband daarmee geldt lid 6 niet. -/
+/-- **Bij een asielkind heeft de kinderrechter de keus**: gekozen lezing van "in afwijking van het tweede lid kan", zodat een gecertificeerde instelling mogelijk blijft (art. 1:302 lid 2 zegt "uitsluitend"). Andere lezing: de aanvaarde
+rechtspersoon komt in de plaats van de instelling. Voor een aanvraag zonder verblijf hier in verband daarmee geldt lid 6 niet. -/
 theorem art1_241_lid6_keuze : art1_241_voorlopigeVoogd .raad true false { aanvraag := true, verblijftDaarom := true } = [.gecertificeerdeInstelling, .aanvaardeRechtspersoon] ∧
     art1_241_voorlopigeVoogd .raad true false { aangewezen := true } = [.gecertificeerdeInstelling, .aanvaardeRechtspersoon] ∧
     art1_241_voorlopigeVoogd .raad true false { aanvraag := true } = [.gecertificeerdeInstelling] := by decide
@@ -554,13 +555,18 @@ def Raadskosten.kosteloos (k : Raadskosten) (voor : Kinderbeschermer) (terUitvoe
 theorem art1_243_deurwaarder (w : Kinderbeschermer) (t : Bool) : Raadskosten.behandelingVerzoek.kosteloos .raad true = true ∧ Raadskosten.griffierstukken.kosteloos (.instelling true) true = true ∧
     Raadskosten.exploot.kosteloos w t = false ∧ Raadskosten.advocaat.kosteloos w t = false ∧ Raadskosten.behandelingVerzoek.kosteloos .raad false = false := by simp [Raadskosten.kosteloos, Kinderbeschermer.onder243]
 
-/-- Art. 1:243 lid 4: de raad procedeert zonder advocaat op grond van de titels 9, 10, 12, 13, 14, 15 en 17, behalve in zaken waarin een vordering wordt ingesteld. -/
-@[artikel "1:243" 4]
-def art1_243_zonderAdvocaat (titel : Nat) (vordering : Bool) : Bool := [9, 10, 12, 13, 14, 15, 17].contains titel && !vordering
+/-- Art. 1:241a en 1:243 lid 4: de raad (en de voorlopige voogd) procedeert zonder advocaat op grond van de titels 9, 10, 12, 13, 14, 15 en 17, behalve in zaken waarin een vordering wordt ingesteld. -/
+@[artikel "1:241a", artikel "1:243" 4]
+def art1_243_zonderAdvocaat (titel : Nat) (vordering : Bool) (voor : Kinderbeschermer := .raad) : Bool := voor.onder243 && [9, 10, 12, 13, 14, 15, 17].contains titel && !vordering
 
 /-- **Bij adoptie (titel 12) procedeert de raad zonder advocaat, maar hoeven aangewezen instanties hem niets te vertellen**: de rij van lid 4 noemt die titel, die van lid 1 niet. Bij afstamming (titel 11) geldt geen van beide. -/
 theorem art1_243_adoptie : art1_243_zonderAdvocaat 12 false = true ∧ Informatieplichtige.aangewezenBijAMvB.moet { titel := 12 } = false ∧
     art1_243_zonderAdvocaat 11 false = false ∧ Informatieplichtige.aangewezenBijAMvB.moet { titel := 11 } = false := by decide
+
+/-- **Als voorlopige voogd procedeert een gecertificeerde instelling zonder advocaat, net als de raad; in een andere rol geeft dit artikel haar dat recht niet.** -/
+@[artikel "1:241a", artikel "1:243" 4]
+theorem art1_241a_zonderAdvocaat (t : Nat) (v : Bool) : art1_243_zonderAdvocaat t v (.instelling true) = art1_243_zonderAdvocaat t v ∧ art1_243_zonderAdvocaat t v (.instelling false) = false ∧
+    art1_243_zonderAdvocaat 13 false (.instelling true) = true := ⟨rfl, rfl, by decide⟩
 
 /-! ## Het gezagsregister (art. 1:244) -/
 
