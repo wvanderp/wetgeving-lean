@@ -257,6 +257,12 @@ theorem art3_20_lid4_alsnog : let o := Datum.nr ⟨2024, 3, 1⟩; let dv := some
     let telt (d : Option Dag) (op : Dag) (l : Bool) := (Hernieuwing.alsnog d op l).werktTerug o op true
     telt none (Datum.nr ⟨2024, 3, 15⟩) false = true ∧ telt none (Datum.nr ⟨2024, 3, 18⟩) false = false ∧ telt dv (Datum.nr ⟨2024, 3, 28⟩) true = true ∧ telt dv (Datum.nr ⟨2024, 3, 28⟩) false = false ∧ telt dv (Datum.nr ⟨2024, 4, 2⟩) true = false := by decide +kernel
 
+/-- De grenzen van lid 4, aangeboden op 1 maart 2024. Dagvaarding, bevel en hernieuwde aanbieding op één dag kan, en ook opnieuw aanbieden op de dag van de weigering. Zonder dagvaarding, of met een van na 15 maart, helpt een lopend geding niet
+meer. -/
+theorem art3_20_lid4_grenzen : let o := Datum.nr ⟨2024, 3, 1⟩; let dv := Datum.nr ⟨2024, 3, 14⟩; let laat := Datum.nr ⟨2024, 3, 20⟩
+    (Hernieuwing.naBevel dv dv true).werktTerug o dv true = true ∧ (Hernieuwing.alsnog none o false).werktTerug o o true = true ∧
+    (Hernieuwing.alsnog none laat true).werktTerug o laat true = false ∧ (Hernieuwing.alsnog (some laat) laat true).werktTerug o laat true = false := by decide +kernel
+
 /-- Hoe het kort geding tegen de bewaarder in eerste aanleg ervoor staat (art. 3:20 lid 4 en 6). -/
 @[artikel "3:20" 6]
 inductive Weigeringsgeding where
@@ -295,6 +301,10 @@ theorem art3_20_lid6_naBevel : let o := Datum.nr ⟨2024, 3, 1⟩; let op := Dat
 theorem art3_20_lid6_verlopen : let o := Datum.nr ⟨2024, 3, 1⟩; let op := Datum.nr ⟨2024, 3, 18⟩
     Weigeringsgeding.geen.aantekeningDoorhalen o (Datum.nr ⟨2024, 3, 15⟩) false true = false ∧ Weigeringsgeding.geen.aantekeningDoorhalen o op false true = true ∧
     (Weigeringsgeding.loopt (Datum.nr ⟨2024, 3, 14⟩)).aantekeningDoorhalen o op false true = false ∧ Weigeringsgeding.afgewezen.aantekeningDoorhalen o op false true = true := by decide +kernel
+
+/-- Een te laat begonnen geding redt de aantekening niet: aangeboden op 1 maart 2024 en pas op 20 maart gedagvaard. -/
+theorem art3_20_lid6_teLaatGedagvaard :
+    (Weigeringsgeding.loopt (Datum.nr ⟨2024, 3, 20⟩)).aantekeningDoorhalen (Datum.nr ⟨2024, 3, 1⟩) (Datum.nr ⟨2024, 3, 21⟩) false true = true := by decide +kernel
 
 /-! ## Rangorde (art. 3:21 en 3:22) -/
 
@@ -341,6 +351,11 @@ theorem Inschrijving.gaatVoor_asymmetrisch (a b : Inschrijving) (o v : Bool) (h 
 theorem art3_21_gat (t d : Nat) (m n : Option Nat) (b o v : Bool) : Inschrijving.gaatVoor ⟨t, d, false, m⟩ ⟨t, d, b, n⟩ o v = none ∧ Inschrijving.gaatVoor ⟨t, d, true, none⟩ ⟨t, d, b, n⟩ o v = none := by
   cases o <;> cases v <;> cases b <;> simp [Inschrijving.gaatVoor]
 
+/-- **Van twee notariële akten van dezelfde dag gaat de vroegste voor** (art. 3:21 lid 2 onder b); zijn zij op dezelfde minuut opgemaakt, dan is er geen rang. -/
+theorem art3_21_lid2_vroegsteAkte (t d m n : Nat) (h : m < n) : Inschrijving.gaatVoor ⟨t, d, true, some m⟩ ⟨t, d, true, some n⟩ true true = some true ∧
+    Inschrijving.gaatVoor ⟨t, d, true, some m⟩ ⟨t, d, true, some m⟩ true true = none := by
+  simp [Inschrijving.gaatVoor, h, Nat.ne_of_lt h]
+
 /-- **De oudste akte wint alleen als er iets te winnen valt**: komen twee stukken op dezelfde minuut binnen en zijn de rechten te verenigen, of van dezelfde persoon, dan geeft de dag van de akte geen voorrang. -/
 theorem art3_21_lid2_verenigbaar (t d d' : Nat) (x : Bool) (h : d < d') : Inschrijving.gaatVoor ⟨t, d, true, none⟩ ⟨t, d', true, none⟩ true true = some true ∧ Inschrijving.gaatVoor ⟨t, d, true, none⟩ ⟨t, d', true, none⟩ false x = none ∧
     Inschrijving.gaatVoor ⟨t, d, true, none⟩ ⟨t, d', true, none⟩ x false = none := by
@@ -368,6 +383,9 @@ theorem art3_20_lid4_rang (h : Hernieuwing) (oud nieuw : Aanbieding) (ander : In
 /-- Art. 3:22: na inschrijving is een beroep op een fout in de formaliteiten van die inschrijving niet meer mogelijk. Gebreken in de rechtshandeling zelf blijven aan te voeren. -/
 @[artikel "3:22"]
 def art3_22_betwistbaar (ingeschreven alleenFormaliteit : Bool) : Bool := !(ingeschreven && alleenFormaliteit)
+
+/-- **Inschrijving dekt alleen de fout in de vorm van die inschrijving**: een gebrek in de koop of de akte zelf blijft aan te voeren, en vóór de inschrijving telt ook de vormfout. -/
+theorem art3_22_vormfout (b : Bool) : art3_22_betwistbaar true true = false ∧ art3_22_betwistbaar true false = true ∧ art3_22_betwistbaar false b = true := ⟨rfl, rfl, rfl⟩
 
 /-! ## Afgaan op het register (art. 3:23–3:26) -/
 
@@ -423,6 +441,11 @@ def art3_24_tegenwerpbaar (f : VerzwegenFeit) (v : Registerverkrijger) : Bool :=
   | .curatele inRegister | .insolventie inRegister => inRegister
   | .erfopvolging dood alsnog => alsnog.any fun d => decide (dood ≤ d) && (AlgemeneTermijnenwet.einddag dood (.maanden 3)).any (d ≤ ·)
   | _ => true
+
+/-- **Wie de erfopvolging nooit laat inschrijven, verliest van de koper** die er niet van wist; op de sterfdag zelf inschrijven kan al (art. 3:24 lid 3). -/
+theorem art3_24_lid3_nooitIngeschreven (dood : Dag) : art3_24_tegenwerpbaar (.erfopvolging dood none) ⟨true, true, false⟩ = false ∧
+    art3_24_tegenwerpbaar (.erfopvolging (Datum.nr ⟨2024, 3, 1⟩) (some (Datum.nr ⟨2024, 3, 1⟩))) ⟨true, true, false⟩ = true := by
+  refine ⟨rfl, by decide +kernel⟩
 
 /-- Wat een feit van art. 3:17 inhoudt, voor zover art. 3:24 lid 2 en 3 daarop letten: dezelfde soort uitspraak of rechtshandeling kan er wel of niet onder vallen. -/
 @[artikel "3:24" 2, artikel "3:24" 3]
@@ -768,5 +791,9 @@ theorem art3_25_zonderVerwijt (b : Bool) : let koper : Registerverkrijger := ⟨
 /-- Art. 3:31: schrijft de wet voor een registergoed een notariële akte voor, dan moet de notaris een Nederlandse zijn. -/
 @[artikel "3:31"]
 def art3_31_akteVoldoet (g : Goed) (notarieel nederlandseNotaris : Bool) : Bool := notarieel && (!g.registergoed || nederlandseNotaris)
+
+/-- **Een buitenlandse notaris is voor een huis niet genoeg**, voor een ander goed wel; een onderhandse akte voldoet nooit. -/
+theorem art3_31_buitenlandseNotaris (g : Goed) (n : Bool) : art3_31_akteVoldoet voorbeeldGrond true false = false ∧ art3_31_akteVoldoet g true true = true ∧ art3_31_akteVoldoet voorbeeldFiets true false = true ∧
+    art3_31_akteVoldoet g false n = false := ⟨by decide, by simp [art3_31_akteVoldoet], by decide, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek
