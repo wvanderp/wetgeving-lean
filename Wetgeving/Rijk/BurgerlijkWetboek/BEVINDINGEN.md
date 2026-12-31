@@ -110,7 +110,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **De curator hoeft bij een verkoop volgens 2:138 lid 9 niet te bewijzen wat de wederpartij wist, bij 3:45 wel**; bij een gift hoeft het bij geen van beide (`art2_138_huisWeg`).
 - **Wie een buitenlands bestuursverbod verzwijgt, valt naar de letter niet onder de uitsluiting; wie het meldt, wel** (2:175a lid 5 en 6, `art2_175a_zwijgen`).
 - **Een schuldeiser hoeft bij omzetting van een bv niet aannemelijk te maken dat hij zorgen heeft, bij kapitaalvermindering van een nv wel** (2:182 en 2:100 lid 3, `art2_182_zorgen`).
-- **Bij een bv kan de hele storting worden uitgesteld, bij een nv hooguit drie vierde** (2:191 en 2:80, `art2_191_uitstel`).
 - **Bij een beursgenoteerde bv blijft de notaris nodig**: 2:187 noemt 2:86c niet bij de nv-artikelen die dan gelden (`art2_196_notaris`).
 - **Een beursgenoteerde bv moet 42 dagen vooraf oproepen, maar op verzoek van houders binnen vier weken kunnen vergaderen**: 2:187 vervangt 2:225 door 2:115 lid 2 en laat 2:220 lid 1 staan.
 - **2:224a lid 1 laat een onderwerp ook na de oproeping "op dezelfde wijze" aankondigen, maar 2:224 lid 2 noemt alleen een aankondiging "bij de oproeping"** (`art2_224a_naOproeping`).
@@ -122,9 +121,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een Europese vennootschap met structuurregime bevrijdt haar dochter-nv van de plicht tot opgaaf, haar dochter-bv niet** (2:153 lid 3 en 2:263 lid 3, `art2_263_europees`).
 - **De ondernemingsraad moet bij de nv zijn standpunt over een kandidaat-commissaris kunnen geven, bij de bv alleen de voordracht horen** (2:158 lid 4 en 2:268 lid 5, `art2_268_ondernemingsraad`). 2:268 zegt daarbij twee keer dat de voordracht met redenen wordt omkleed.
 - **2:287 regelt de zetel voor als de statuten er geen noemen, terwijl 2:286 lid 4 er een eist** (`art2_287_dakloos`).
-- **Een volledig betrokken stichtingsbestuur besluit toch zelf, mits het de redenen opschrijft** (2:291 lid 6, `art2_291_belang`).
 - **2:292a lid 1 maakt een uitzondering voor 2:291a lid 1, dat nog niet geldt** (`art2_291a_nogNiet`).
-- **Een stichting met een belaste onderneming krijgt bij een publicatieverzuim het vermoeden van 2:138 lid 2, een andere niet** (2:300a lid 2, `art2_300a_penningmeester`).
 - Redactie: 2:63g lid 3 schrijft "De leden van 10 en 11". 2:37 lid 1 heeft een komma waar een punt hoort ("Het bestuur wordt uit de leden benoemd, De statuten"). 2:276 lid 2 schrijft "ende raad van commissarissen" en "uitéén persoon", lid 4 "Sociaal economische Raad"; 2:178a noemt net als 2:67a "artikel 109L" van het EU-verdrag.
 
 ### Geschillenregeling en enquête (titel 8)

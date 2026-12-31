@@ -278,6 +278,7 @@ theorem art2_192_eisEnAanbieden : let d := Datum.nr ⟨2026, 9, 1⟩; let later 
     let s : SchorsingBv := { last := { last := .eis }, aanbiedplicht := some { last := .aanbieden }, verzocht := some d }
     s.opgeschort .stemrecht later = true ∧ ({ s with aanbiedplicht := none } : SchorsingBv).opgeschort .stemrecht later = false ∧ ({ s with aanbiedplicht := some { last := .aanbieden, stemdeIn := false } } : SchorsingBv).opgeschort .stemrecht later = false ∧
     ({ s with aanbiedplicht := some { last := .verbintenis } } : SchorsingBv).opgeschort .stemrecht later = false ∧ ({ s with volmachtNaTermijn := true } : SchorsingBv).bvGevolmachtigd false later = true ∧ ({ s with volmachtNaTermijn := true, aanbiedplichtNagekomen := true } : SchorsingBv).bvGevolmachtigd false later = false ∧
+    ({ s with volmachtNaTermijn := true, aanbiedplicht := some { last := .aanbieden, stemdeIn := false } } : SchorsingBv).biedtNietAan = false ∧ ({ s with volmachtNaTermijn := true, aanbiedplicht := some { last := .verbintenis } } : SchorsingBv).biedtNietAan = false ∧
     ({ s with geenGegadigdenOp := some d } : SchorsingBv).opgeschort .stemrecht later = false := by decide +kernel
 
 /-- Art. 2:192a: een aandeelhouder die niet aan een last (lid 1) of prijsregel (lid 2) is gebonden, kan zijn aandelen op deze dag aan een ander overdragen die er dan ook niet aan is gebonden: overdracht was anders (vrijwel) onmogelijk, drie maanden na zijn verzoek
