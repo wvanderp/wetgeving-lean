@@ -1116,6 +1116,11 @@ theorem art3_277_lid2_grens : let v (n : Nat) (a : Achterstelling) : Rangvorderi
     uit 150 [v 1 .geen, v 2 (.bij [1, 3]), v 3 .bijAllen] = List.replicate 3 none ∧ uit 100 [v 1 (.bij [2]), v 2 (.bij [1])] = [none, none] ∧
     [15, 29, 30].map (uit · [garage (.bij [2, 3]), pand, ander]) = [List.replicate 3 none, List.replicate 3 none, List.replicate 3 (some 10)] ∧ uit 15 [garage .bijAllen, pand, ander] = [some 0, some 10, some 5] := by decide +kernel
 
+/-- **Wie zich achterstelde bij iemand die niets meer te vorderen heeft, houdt gewoon zijn deel**, en staat de afspraak van een ander niet in de weg: bij 20 krijgt de bank 10, de familie die achter haar staat 2 en de winkel 6. Heeft die ander nog een cent te vorderen, dan telt de afspraak wel en geeft dit model bij een tekort
+geen bedrag (`naAchterstelling`). -/
+theorem art3_277_lid2_nietsTeVorderen : let v (n bedrag : Nat) (a : Achterstelling) : Rangvordering := { nummer := n, bedrag, achterstelling := a }; let uit (rest : Nat) := Rangvordering.verdeling 20 [v 1 10 (.bij [2]), v 2 10 .geen, v 3 10 (.bij [4]), v 4 rest .geen]
+    uit 0 = [some 2, some 10, some 6, some 0] ∧ uit 1 = List.replicate 4 none := by decide +kernel
+
 /-- **Een kring raakt alleen wie erin zit, en alleen bij een tekort.** Garage, stil pand en een ander voorrecht vormen een kring (`art3_281_kring`); ieder heeft 10 te vorderen. Bij 30 krijgt ieder 10, bij 29 staat hun verdeling niet vast. Wie de auto daarna van de sloop redde, krijgt zijn 100 altijd: bij een opbrengst van 100 krijgen de anderen niets, bij 101 of 129 staat hun deel niet vast.
 Wie bij allen is achtergesteld, krijgt pas na de kring. Is het pand al afgelost, dan is er geen kring meer en delen de andere twee gelijk. Stelde de garage zich achter bij een winkel, dan staat ook het deel van de winkel niet vast. -/
 theorem art3_277_buitenKring : let garage : Rangvordering := { nummer := 1, bedrag := 10, grond := .bearbeiding 10 }; let pand : Rangvordering := { nummer := 2, bedrag := 10, grond := .pandOfHypotheek { rang := 0, gevestigdOp := 5, stil := true } }; let ander : Rangvordering := { nummer := 3, bedrag := 10, grond := .bijzonderVoorrecht 5 }
