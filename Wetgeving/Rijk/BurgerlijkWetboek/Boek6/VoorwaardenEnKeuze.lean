@@ -147,14 +147,14 @@ def art6_24_ongedaanmaken (vervuld : Option Dag) (d : Dag) (prestatieOntvangen i
 
 /-- Art. 6:24 lid 2: na vervulling geeft de ontvanger de afgescheiden natuurlijke
 en opeisbare burgerlijke vruchten af. Voor de kosten en schade die na de vervulling
-ontstonden gelden art. 3:120–3:124 overeenkomstig. -/
+ontstonden gelden art. 3:120–3:124 overeenkomstig, ook de beperking door de rechter. -/
 @[artikel "6:24" 2]
 def art6_24_afrekenen (vrucht : Vruchtsoort) (afgescheiden opeisbaar : Bool)
     (vervulling ontstaan : Dag) (rekeningNaVervulling : Bezitsrekening)
-    (teGoederTrouw : Bool) (houder : Option Houdersverhouding := none) : Bool × Nat :=
+    (teGoederTrouw : Bool) (houder : Option Houdersverhouding := none)
+    (beperking : Option Vergoedingsbeperking := none) : Bool × Nat :=
   (decide (vervulling < ontstaan) && vrucht.zelfstandig afgescheiden opeisbaar,
-    houder.elim (rekeningNaVervulling.vergoeding teGoederTrouw)
-      (art3_124_vergoedingHouder rekeningNaVervulling teGoederTrouw))
+    (rekeningNaVervulling.vergoedingenVan teGoederTrouw houder beperking).totaal)
 
 /-- Art. 6:25 met art. 6:203: een betaalde prestatie onder opschortende voorwaarde
 kan worden teruggevorderd zolang de voorwaarde nog niet in vervulling is gegaan. -/
@@ -187,13 +187,17 @@ theorem art6_23_en_25_betaaldVoorVervulling (d : Dag) :
 
 /-- Art. 6:24 lid 2: een vóór de vervulling afgescheiden vrucht blijft bij de
 schuldeiser. Een daarna opeisbaar geworden burgerlijke vrucht gaat naar de
-schuldenaar; de vergoeding volgt de bezitsrekening voor de periode erna. -/
+schuldenaar; de vergoeding volgt de bezitsrekening voor de periode erna.
+Van 500 aan kosten kan de rechter 200 maken als meer onbillijk zou zijn. -/
 theorem art6_24_vruchten (r : Bezitsrekening) (h : Houdersverhouding) :
     art6_24_afrekenen .natuurlijk true false 5 4 r true = (false, r.vergoeding true) ∧
     art6_24_afrekenen .burgerlijk false true 5 6 r true = (true, r.vergoeding true) ∧
     art6_24_afrekenen .burgerlijk true false 5 6 r true = (false, r.vergoeding true) ∧
-    art6_24_afrekenen .burgerlijk false true 5 6 r true (some h) = (true, art3_124_vergoedingHouder r true h) := by
-  simp [art6_24_afrekenen, Vruchtsoort.zelfstandig]
+    art6_24_afrekenen .burgerlijk false true 5 6 r true (some h) = (true, art3_124_vergoedingHouder r true h) ∧
+    art6_24_afrekenen .natuurlijk true false 5 6 { kosten := 500 } true none (some ⟨true, 200⟩) = (true, 200) ∧
+    art6_24_afrekenen .natuurlijk true false 5 6 { kosten := 500 } true none (some ⟨false, 200⟩) = (true, 500) := by
+  simp [art6_24_afrekenen, Vruchtsoort.zelfstandig, Bezitsrekening.vergoedingenVan, Bezitsrekening.vergoeding,
+    Bezitsrekening.vergoedingen, Bezittersvergoeding.totaal, art3_124_vergoedingHouder, Vergoedingsbeperking.toegepast]
 
 /-- Art. 6:27: wie een bepaalde zaak moet afleveren, moet daarop tot aflevering
 passen zoals een zorgvuldig schuldenaar in die omstandigheden zou doen. -/

@@ -180,22 +180,23 @@ tot degene voor wie hij hield. De uitkomst is wat hij afgeeft en wat hij vergoed
 def art6_275_afrekening (rekening : Bezitsrekening) (teGoederTrouw : Bool)
     (houder : Option Houdersverhouding := none) (beperking : Option Vergoedingsbeperking := none) : Nat × Nat :=
   (rekening.afTeGeven teGoederTrouw,
-    houder.elim (rekening.vergoeding teGoederTrouw beperking)
-      (art3_124_vergoedingHouder rekening teGoederTrouw · beperking))
+    (rekening.vergoedingenVan teGoederTrouw houder beperking).totaal)
 
 /-- Hoe het na art. 6:275 met de vergoeding en de afgifte afloopt. -/
 @[artikel "6:275"]
 structure Ongedaanmakingsafrekening where
-  vergoeding : Nat
+  vergoeding : Bezittersvergoeding
   magAfgifteOpschorten : Bool
   moetMeewerkenAanOverdracht : Bool
   deriving DecidableEq, Repr
 
 /-- Art. 6:275 met 3:120 lid 3, 3:122 en 3:123: voor veranderingen die de ontvanger wegneemt, krijgt hij
-geen vergoeding. Wat overblijft, geeft hem te goeder trouw het recht de afgifte op te schorten, tot het
-goed op kosten van de rechthebbende aan hem is overgedragen. -/
+geen vergoeding. Wat overblijft van de vergoeding van art. 3:120, geeft hem te goeder trouw het recht de afgifte op te
+schorten, tot het goed op kosten van de rechthebbende aan hem is overgedragen. Leeskeuze: net als bij
+art. 3:120 lid 3 geven kosten van na het inroepen (art. 3:121) dat recht niet. `vergoeding`: volgens
+`Bezitsrekening.vergoedingenVan`. -/
 @[artikel "6:275"]
-def art6_275_afwikkeling (teGoederTrouw : Bool) (vergoeding : Nat) (veranderingen : List AangebrachteVerandering)
+def art6_275_afwikkeling (teGoederTrouw : Bool) (vergoeding : Bezittersvergoeding) (veranderingen : List AangebrachteVerandering)
     (overdrachtAangeboden : Bool) (overdracht : Option Overdracht) : Ongedaanmakingsafrekening :=
   let (rest, meewerken) := art3_122_overdracht (art3_123_vergoeding vergoeding veranderingen) overdrachtAangeboden overdracht
   { vergoeding := rest, magAfgifteOpschorten := art3_120_magOpschorten teGoederTrouw rest, moetMeewerkenAanOverdracht := meewerken }
@@ -217,16 +218,21 @@ theorem art6_275_vruchtenEnKosten :
 
 /-- **Een aanbod tot overdracht maakt de afgifte nog niet opeisbaar, de overdracht zelf bevrijdt van de
 vergoeding** (art. 3:122). De ontvanger moet aan het aanbod wel meewerken. Neemt hij weg wat hij
-aanbracht en herstelt hij de zaak, dan vervalt de vergoeding daarvoor; zonder herstel mag wegnemen niet. -/
+aanbracht en herstelt hij de zaak, dan vervalt de vergoeding daarvoor; zonder herstel mag wegnemen niet.
+Heeft hij alleen kosten van na het inroepen, dan moet hij het goed afgeven en zijn geld apart vorderen. -/
 theorem art6_275_overdrachtEnWegnemen :
     let o : Overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing }
-    let keuken (herstelt : Bool) : AangebrachteVerandering := ⟨60, true, herstelt⟩
-    art6_275_afwikkeling true 100 [] false none = ⟨100, true, false⟩ ∧
-    art6_275_afwikkeling true 100 [] true none = ⟨100, true, true⟩ ∧
-    art6_275_afwikkeling true 100 [] true (some o) = ⟨0, false, true⟩ ∧
-    art6_275_afwikkeling false 100 [] true none = ⟨100, false, true⟩ ∧
-    art6_275_afwikkeling true 100 [keuken true] false none = ⟨40, true, false⟩ ∧
-    art6_275_afwikkeling true 100 [keuken false] false none = ⟨100, true, false⟩ := by decide
+    let keuken (herstelt : Bool) : AangebrachteVerandering := ⟨60, true, herstelt, false⟩
+    art6_275_afwikkeling true ⟨100, 0⟩ [] false none = ⟨⟨100, 0⟩, true, false⟩ ∧
+    art6_275_afwikkeling true ⟨100, 0⟩ [] true none = ⟨⟨100, 0⟩, true, true⟩ ∧
+    art6_275_afwikkeling true ⟨100, 50⟩ [] true (some o) = ⟨⟨0, 0⟩, false, true⟩ ∧
+    art6_275_afwikkeling false ⟨0, 100⟩ [] true none = ⟨⟨0, 100⟩, false, true⟩ ∧
+    art6_275_afwikkeling true ⟨100, 0⟩ [keuken true] false none = ⟨⟨40, 0⟩, true, false⟩ ∧
+    art6_275_afwikkeling true ⟨60, 50⟩ [keuken true] false none = ⟨⟨0, 50⟩, false, false⟩ ∧
+    art6_275_afwikkeling true ⟨100, 0⟩ [keuken false] false none = ⟨⟨100, 0⟩, true, false⟩ ∧
+    (let r := ({ kostenNaInroepen := 500 } : Bezitsrekening).metVerrijkingNa 500
+     art6_275_afrekening r true = (0, 500) ∧
+     art6_275_afwikkeling true (r.vergoedingenVan true none none) [] false none = ⟨⟨0, 500⟩, false, false⟩) := by decide
 
 /-! ## Schadevergoeding naast ontbinding (art. 6:277) -/
 

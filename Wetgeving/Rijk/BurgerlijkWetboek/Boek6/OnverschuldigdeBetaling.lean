@@ -54,15 +54,15 @@ theorem art6_205_ontvangst (d : Dag) :
 worden aan de ontvanger te goeder trouw redelijke ontvangst- en teruggavekosten
 vergoed, plus uitgaven die vóór het voorzien van teruggave anders waren uitgebleven.
 Voor een verandering die hij volgens art. 3:123 wegneemt, krijgt hij geen vergoeding.
+De rechter kan de vergoeding van art. 3:120 lid 2 beperken, niet die van art. 6:207.
 De uitkomst is wat hij afgeeft en wat hij vergoed krijgt. -/
 @[artikel "6:206", artikel "6:207"]
 def art6_206_en_207_afrekening (rekening : Bezitsrekening) (teGoederTrouw : Bool)
     (kostenOntvangstTeruggave andersUitgeblevenVóórVoorzien redelijk : Nat)
-    (houder : Option Houdersverhouding := none) (veranderingen : List AangebrachteVerandering := []) : Nat × Nat :=
-  let vergoeding := houder.elim (rekening.vergoeding teGoederTrouw)
-    (art3_124_vergoedingHouder rekening teGoederTrouw)
+    (houder : Option Houdersverhouding := none) (veranderingen : List AangebrachteVerandering := [])
+    (beperking : Option Vergoedingsbeperking := none) : Nat × Nat :=
   let extra := if teGoederTrouw then min redelijk (kostenOntvangstTeruggave + andersUitgeblevenVóórVoorzien) else 0
-  (rekening.afTeGeven teGoederTrouw, art3_123_vergoeding vergoeding veranderingen + extra)
+  (rekening.afTeGeven teGoederTrouw, (art3_123_vergoeding (rekening.vergoedingenVan teGoederTrouw houder beperking) veranderingen).totaal + extra)
 
 /-- Art. 6:208: na afstand van terugvordering en, waar nodig, geldige overdracht
 op kosten van de wederpartij vervalt het recht op vergoedingen. De ontvanger
@@ -76,13 +76,16 @@ def art6_208_vergoedingNaAfstand (vergoeding : Nat) (afstand overdrachtNodig aan
 
 /-- Een ontvanger te goeder trouw krijgt redelijke bijkomende kosten vergoed.
 Neemt hij weg wat hij aanbracht, dan vervalt de vergoeding daarvoor, maar niet die van de bijkomende kosten.
+Beperkt de rechter de vergoeding uit Boek 3 tot 5, dan komt de 30 aan bijkomende kosten daar nog bij.
 Bij afstand zonder de noodzakelijke overdracht blijft die aanspraak bestaan. -/
 theorem art6_206_tot_208_kosten :
     let r : Bezitsrekening := { vruchtenVoorInroepen := 60, vruchtenNaInroepen := 10, kosten := 100 }
     art6_206_en_207_afrekening r true 15 25 30 = (10, 70) ∧
     art6_206_en_207_afrekening r true 15 25 30 (some ⟨20, 0⟩) = (10, 50) ∧
-    art6_206_en_207_afrekening r true 15 25 30 none [⟨40, true, true⟩] = (10, 30) ∧
+    art6_206_en_207_afrekening r true 15 25 30 none [⟨40, true, true, false⟩] = (10, 30) ∧
     art6_206_en_207_afrekening r false 15 25 30 = (70, 0) ∧
+    art6_206_en_207_afrekening r true 15 25 30 none [] (some ⟨true, 5⟩) = (10, 35) ∧
+    art6_206_en_207_afrekening r true 15 25 30 (some ⟨20, 0⟩) [] (some ⟨true, 5⟩) = (10, 35) ∧
     art6_208_vergoedingNaAfstand 70 true true true none = (70, true) ∧
     art6_208_vergoedingNaAfstand 70 true false false none = (0, false) := by decide
 

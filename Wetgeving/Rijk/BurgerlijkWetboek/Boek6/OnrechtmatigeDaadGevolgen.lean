@@ -84,14 +84,26 @@ theorem art6_162_verbodZonderSchuld (g : Gedraging) (d : Dader) (op : Datum) (h 
 
 /-! ## Naast de regels over bezit (art. 3:121 lid 1 en 3:125 lid 3) -/
 
-/-- Art. 3:121 lid 1: wat de bezitter die niet te goeder trouw is, aan de rechthebbende moet betalen of afgeven, naast het goed zelf: de vruchten, "onverminderd" zijn aansprakelijkheid uit onrechtmatige daad voor `schade`, in centen. -/
-@[artikel "3:121" 1]
-def art3_121_lid1_verschuldigd (r : Bezitsrekening) (daad : OnrechtmatigeDaad) (schade : Nat) : Nat := r.afTeGeven false + if daad.vergoedingsplicht then schade else 0
+/-- Een onrechtmatige daad van de bezitter, met de schade van de rechthebbende in centen. `naInroepen`: gepleegd nadat de rechthebbende zijn recht inriep. -/
+@[artikel "3:121" 1, artikel "3:121" 3]
+structure Bezittersschade where
+  daad : OnrechtmatigeDaad
+  schade : Nat
+  naInroepen : Bool := false
 
-/-- **Een dief die de fiets ook nog beschadigt, geeft de vruchten af en betaalt de schade.** Is de schade hem niet toe te rekenen, dan blijft het bij de vruchten. -/
+/-- Art. 3:121 lid 1 en 3: wat de bezitter aan de rechthebbende moet betalen of afgeven, naast het goed zelf: de vruchten, "onverminderd" zijn aansprakelijkheid uit onrechtmatige daad. Vanaf het inroepen geldt dat ook voor de bezitter te goeder trouw.
+Leeskeuze: voor schade van daarvoor is de bezitter te goeder trouw niet aansprakelijk, want art. 3:120 noemt die niet. Andere lezing: art. 6:162 geldt ook dan, en toetst zelf of hem iets te verwijten is. -/
+@[artikel "3:121" 1, artikel "3:121" 3]
+def art3_121_lid1_verschuldigd (r : Bezitsrekening) (teGoederTrouw : Bool) (schades : List Bezittersschade) : Nat :=
+  r.afTeGeven teGoederTrouw + ((schades.filter fun s => (!teGoederTrouw || s.naInroepen) && s.daad.vergoedingsplicht).map (·.schade)).sum
+
+/-- **Een dief die de fiets ook nog beschadigt, geeft de vruchten af en betaalt de schade.** Is de schade hem niet toe te rekenen, dan blijft het bij de vruchten.
+**Ook wie te goeder trouw is, betaalt voor wat hij beschadigt nadat de eigenaar zijn recht heeft ingeroepen** (art. 3:121 lid 3), maar niet voor wat daarvoor gebeurde. -/
 theorem art3_121_lid1_dief : let daad (schuld : Bool) : OnrechtmatigeDaad := { gedraging := { inbreukOpRecht := true }, dader := { geboren := ⟨1990, 1, 1⟩, schuld := schuld }, op := ⟨2024, 3, 1⟩ }
     let r : Bezitsrekening := { vruchtenVoorInroepen := 60, vruchtenNaInroepen := 40 }
-    art3_121_lid1_verschuldigd r (daad true) 400 = 500 ∧ art3_121_lid1_verschuldigd r (daad false) 400 = 100 := by decide
+    let voor (schuld : Bool) : Bezittersschade := { daad := daad schuld, schade := 400 }; let na (schuld : Bool) : Bezittersschade := { daad := daad schuld, schade := 30, naInroepen := true }
+    art3_121_lid1_verschuldigd r false [voor true] = 500 ∧ art3_121_lid1_verschuldigd r false [voor false] = 100 ∧ art3_121_lid1_verschuldigd r false [voor true, na true] = 530 ∧
+    art3_121_lid1_verschuldigd r true [voor true] = 40 ∧ art3_121_lid1_verschuldigd r true [voor true, na true] = 70 ∧ art3_121_lid1_verschuldigd r true [na false] = 40 := by decide
 
 /-- Art. 3:125 lid 3: heeft wie zijn bezit of houderschap verloor of gestoord zag, een vordering die slaagt? De bezitsactie van lid 1 en 2 en die uit onrechtmatige daad staan naast elkaar. -/
 @[artikel "3:125" 3]

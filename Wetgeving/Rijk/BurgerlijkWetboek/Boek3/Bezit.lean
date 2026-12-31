@@ -54,7 +54,7 @@ def Titelverandering.voorZichzelf : Titelverandering → Bool
   | .handelingVanDieAnder voortaanVoorZichzelf => voortaanVoorZichzelf
   | .tegenspraak => true
 
-/-- Wat er over het houden vaststaat (art. 3:108–3:111). -/
+/-- Wat er over het houden vaststaat op de dag waarop wordt getoetst (art. 3:108–3:111). -/
 @[artikel "3:108", artikel "3:109", artikel "3:110", artikel "3:111"]
 structure Houdfeiten where
   /-- Art. 3:109: bewezen dat hij het nu voor een ander houdt, naar verkeersopvatting en uiterlijke feiten (art. 3:108). -/
@@ -63,24 +63,31 @@ structure Houdfeiten where
   rechtsverhoudingTotHoudenVoorAnder : Bool := false
   /-- Art. 3:111: begonnen als houder krachtens een rechtsverhouding, zoals huur of lening. -/
   begonnenAlsHouder : Bool := false
-  /-- Art. 3:111: de laatste verandering die is gebleken; `none`: er is geen verandering gebleken. -/
-  verandering : Option Titelverandering := none
+  /-- Art. 3:111: de veranderingen die zijn gebleken, elk met haar dag en op volgorde, tot en met de dag waarop wordt getoetst. -/
+  veranderingen : List (Dag × Titelverandering) := []
   deriving DecidableEq, Repr
+
+/-- Art. 3:111: sinds welke dag houdt wie voor een ander begon, voortaan voor zichzelf? `none`: hij houdt nog, of weer, voor een ander. Een tweede tegenspraak verschuift die dag niet. -/
+@[artikel "3:111"]
+def Houdfeiten.omslag (h : Houdfeiten) : Option (Dag × Titelverandering) :=
+  h.veranderingen.foldl (fun sinds v => if v.2.voorZichzelf then sinds.or (some v) else none) none
 
 /-- Art. 3:108–3:111: houdt hij voor zichzelf? Zonder bewijs van het tegendeel wel. Wie voor een ander begon, ook langs art. 3:110, gaat daarmee door tot blijkt dat hij voortaan voor zichzelf houdt. -/
 @[artikel "3:108", artikel "3:109", artikel "3:110", artikel "3:111"]
 def Houdfeiten.voorZichzelf (h : Houdfeiten) : Bool :=
-  !h.bewezenVoorAnder && (!(h.begonnenAlsHouder || h.rechtsverhoudingTotHoudenVoorAnder) || h.verandering.any (·.voorZichzelf))
+  !h.bewezenVoorAnder && (!(h.begonnenAlsHouder || h.rechtsverhoudingTotHoudenVoorAnder) || h.omslag.isSome)
 
 /-- **Wie iets leent, wordt niet vanzelf bezitter, hoe lang hij het ook houdt.** Daarvoor moet hij de eigenaar tegenspreken of moet de eigenaar iets doen. -/
-theorem art3_111_lener (h : Houdfeiten) (h1 : h.begonnenAlsHouder = true) (h2 : h.verandering = none) : h.voorZichzelf = false := by
-  simp [Houdfeiten.voorZichzelf, h1, h2]
+theorem art3_111_lener (h : Houdfeiten) (h1 : h.begonnenAlsHouder = true) (h2 : h.veranderingen = []) : h.voorZichzelf = false := by
+  simp [Houdfeiten.voorZichzelf, Houdfeiten.omslag, h1, h2]
 
 /-- **Verkoopt de verhuurder de fiets aan een ander, dan blijft de huurder houder; verkoopt hij haar aan de huurder, dan wordt die bezitter** (art. 3:111). Ook de lasthebber die voor zijn opdrachtgever verkreeg (art. 3:110), wordt pas bezitter door tegenspraak.
-Wie na zijn tegenspraak aantoonbaar toch weer voor de ander houdt, is houder, en van wie niets bekend is, wordt vermoed dat hij voor zichzelf houdt (art. 3:109). -/
+Wie na zijn tegenspraak toch weer voor de ander gaat houden, is houder, en van wie niets bekend is, wordt vermoed dat hij voor zichzelf houdt (art. 3:109). -/
 theorem art3_111_verandering : let huurder : Houdfeiten := { begonnenAlsHouder := true }; let lasthebber : Houdfeiten := { rechtsverhoudingTotHoudenVoorAnder := true }
-    { huurder with verandering := some (.handelingVanDieAnder false) }.voorZichzelf = false ∧ { huurder with verandering := some (.handelingVanDieAnder true) }.voorZichzelf = true ∧ { huurder with verandering := some .tegenspraak }.voorZichzelf = true ∧
-    lasthebber.voorZichzelf = false ∧ { lasthebber with verandering := some .tegenspraak }.voorZichzelf = true ∧ { huurder with verandering := some .tegenspraak, bewezenVoorAnder := true }.voorZichzelf = false ∧
+    { huurder with veranderingen := [(9, .handelingVanDieAnder false)] }.voorZichzelf = false ∧ { huurder with veranderingen := [(9, .handelingVanDieAnder true)] }.voorZichzelf = true ∧ { huurder with veranderingen := [(9, .tegenspraak)] }.voorZichzelf = true ∧
+    lasthebber.voorZichzelf = false ∧ { lasthebber with veranderingen := [(9, .tegenspraak)] }.voorZichzelf = true ∧ { huurder with veranderingen := [(9, .tegenspraak)], bewezenVoorAnder := true }.voorZichzelf = false ∧
+    { huurder with veranderingen := [(9, .tegenspraak), (12, .handelingVanDieAnder false)] }.voorZichzelf = false ∧ { huurder with veranderingen := [(9, .tegenspraak), (12, .tegenspraak)] }.omslag = some (9, .tegenspraak) ∧
+    { huurder with veranderingen := [(9, .tegenspraak), (12, .handelingVanDieAnder false), (15, .tegenspraak)] }.omslag = some (15, .tegenspraak) ∧
     ({} : Houdfeiten).voorZichzelf = true ∧ ({ bewezenVoorAnder := true } : Houdfeiten).voorZichzelf = false := by decide
 
 /-! ## Bezit krijgen en verliezen (art. 3:112–3:117) -/
@@ -246,7 +253,7 @@ structure Bezitsrekening where
   overigeVoordelen : Nat := 0
   /-- Kosten ten behoeve van het goed, van voor het inroepen. -/
   kosten : Nat := 0
-  /-- Kosten tot winning van de vruchten, van voor het inroepen. Zij tellen alleen in art. 3:121 lid 2. -/
+  /-- Kosten tot winning van de vruchten, van voor het inroepen. Te kwader trouw komen zij voor vergoeding in aanmerking (art. 3:121 lid 2); te goeder trouw verkleinen zij alleen het voordeel dat hij van de vruchten had. -/
   kostenVruchten : Nat := 0
   /-- Kosten van beide soorten van na het inroepen. -/
   kostenNaInroepen : Nat := 0
@@ -275,14 +282,31 @@ structure Vergoedingsbeperking where
 @[artikel "3:120" 2]
 def Vergoedingsbeperking.toegepast (b : Vergoedingsbeperking) (vergoeding : Nat) : Nat := if b.onbillijkeBevoordeling then min vergoeding b.tot else vergoeding
 
-/-- Art. 3:120 lid 2 en 3:121 lid 2 en 3: wat de bezitter vergoed krijgt. Te goeder trouw: kosten ten behoeve van het goed en schade, voor zover de vruchten en voordelen die niet al dekken; de rechter kan dat beperken. Voor de kosten van na het inroepen, en te kwader trouw voor alle kosten, alleen wat hij als ongerechtvaardigde verrijking kan vorderen. -/
+/-- Wat de bezitter vergoed krijgt, naar het artikel dat het hem geeft. Alleen voor het eerste deel mag hij de afgifte opschorten (art. 3:120 lid 3). -/
+@[artikel "3:120" 2, artikel "3:120" 3, artikel "3:121" 2, artikel "3:121" 3]
+structure Bezittersvergoeding where
+  /-- Art. 3:120 lid 2: alleen te goeder trouw, en over de tijd voor het inroepen. -/
+  volgens120 : Nat := 0
+  /-- Art. 3:121 lid 2 en 3: te kwader trouw, en voor iedereen vanaf het inroepen. -/
+  volgens121 : Nat := 0
+  deriving DecidableEq, Repr
+
+@[artikel "3:120" 2, artikel "3:121" 2]
+def Bezittersvergoeding.totaal (v : Bezittersvergoeding) : Nat := v.volgens120 + v.volgens121
+
+/-- Art. 3:120 lid 2 en 3:121 lid 2 en 3: wat de bezitter vergoed krijgt. Te goeder trouw: kosten ten behoeve van het goed en schade, voor zover de vruchten en voordelen hem niet al schadeloos stellen; de rechter kan dat beperken. Voor de kosten van na het inroepen, en te kwader trouw voor alle kosten, alleen wat hij als ongerechtvaardigde verrijking kan vorderen.
+Leeskeuze: "door de vruchten … schadeloos gesteld" is hij voor wat zij hem netto opleverden, na aftrek van de kosten tot winning. Andere lezing: de hele opbrengst telt. -/
 @[artikel "3:120" 2, artikel "3:121" 2, artikel "3:121" 3]
-def Bezitsrekening.vergoeding (r : Bezitsrekening) (teGoederTrouw : Bool) (beperking : Option Vergoedingsbeperking := none) : Nat :=
+def Bezitsrekening.vergoedingen (r : Bezitsrekening) (teGoederTrouw : Bool) (beperking : Option Vergoedingsbeperking := none) : Bezittersvergoeding :=
   let naInroepen := min r.kostenNaInroepen r.kostenNaAlsVerrijking
   if teGoederTrouw then
-    let vol := (r.kosten + r.schadeDerden) - (r.vruchtenVoorInroepen + r.overigeVoordelen)
-    beperking.elim vol (·.toegepast vol) + naInroepen
-  else min (r.kosten + r.kostenVruchten) r.kostenAlsVerrijking + naInroepen
+    let vol := (r.kosten + r.schadeDerden) - ((r.vruchtenVoorInroepen - r.kostenVruchten) + r.overigeVoordelen)
+    { volgens120 := beperking.elim vol (·.toegepast vol), volgens121 := naInroepen }
+  else { volgens121 := min (r.kosten + r.kostenVruchten) r.kostenAlsVerrijking + naInroepen }
+
+/-- Alles wat de bezitter vergoed krijgt, op grond van art. 3:120 en 3:121 samen. -/
+@[artikel "3:120" 2, artikel "3:121" 2, artikel "3:121" 3]
+def Bezitsrekening.vergoeding (r : Bezitsrekening) (teGoederTrouw : Bool) (beperking : Option Vergoedingsbeperking := none) : Nat := (r.vergoedingen teGoederTrouw beperking).totaal
 
 /-- Art. 3:121 lid 2 met art. 6:212: de vergoeding voor de kosten van voor het inroepen, ook die tot winning van de vruchten, binnen de grenzen van ongerechtvaardigde verrijking. -/
 @[artikel "3:121" 2]
@@ -322,9 +346,13 @@ theorem art3_120_lid2_beperking : let r : Bezitsrekening := { kosten := 500 }
 /-- **Kosten en schade aan derden worden vergoed na aftrek van vruchten en andere voordelen** (art. 3:120 lid 2). -/
 theorem art3_120_lid2_aftrek : ({ kosten := 500, schadeDerden := 100, vruchtenVoorInroepen := 250, overigeVoordelen := 50 } : Bezitsrekening).vergoeding true = 300 := by decide
 
+/-- **Een oogst die net zoveel kostte als hij opbracht, stelt de bezitter niet schadeloos** (art. 3:120 lid 2). Van 300 aan vruchten blijft na 300 oogstkosten niets over, dus de 100 aan het goed krijgt hij vergoed; na 220 oogstkosten nog 20. Een oogst met verlies komt niet voor rekening van de rechthebbende. -/
+theorem art3_120_lid2_nettoVruchten : let na (oogst : Nat) := ({ vruchtenVoorInroepen := 300, kostenVruchten := oogst, kosten := 100 } : Bezitsrekening).vergoeding true
+    na 300 = 100 ∧ na 220 = 20 ∧ na 0 = 0 ∧ na 500 = 100 := by decide
+
 /-- **De bezitter te goeder trouw hoeft nooit bij te betalen over de tijd voor de opeising, ook niet als hij meer kreeg dan hij uitgaf.** -/
-theorem art3_120_overschot (r : Bezitsrekening) (h : r.vruchtenNaInroepen = 0) (hk : r.kostenNaInroepen = 0) (hv : r.kosten + r.schadeDerden ≤ r.vruchtenVoorInroepen) : r.afTeGeven true = 0 ∧ r.vergoeding true = 0 := by
-  simp [Bezitsrekening.afTeGeven, Bezitsrekening.vergoeding, h, hk]; omega
+theorem art3_120_overschot (r : Bezitsrekening) (h : r.vruchtenNaInroepen = 0) (hk : r.kostenNaInroepen = 0) (hv : r.kosten + r.schadeDerden ≤ r.vruchtenVoorInroepen - r.kostenVruchten) : r.afTeGeven true = 0 ∧ r.vergoeding true = 0 := by
+  simp [Bezitsrekening.afTeGeven, Bezitsrekening.vergoeding, Bezitsrekening.vergoedingen, Bezittersvergoeding.totaal, h, hk]; omega
 
 /-- **Kwade trouw kost de bezitter precies de vruchten van voor het inroepen.** -/
 theorem art3_121_meer (r : Bezitsrekening) : r.afTeGeven false = r.vruchtenVoorInroepen + r.afTeGeven true := rfl
@@ -339,22 +367,28 @@ theorem art3_120_vroegIngetrokken : art3_118_teGoederTrouw false false = false �
 /-- **Alleen menen is niet genoeg, het moet ook redelijk zijn** (art. 3:120 lid 4). Wie al te goeder trouw is, heeft dit lid niet nodig. -/
 theorem art3_120_lid4_beide (a b : Bool) : (art3_120_lid4_alsTeGoederTrouw false a b = true ↔ a = true ∧ b = true) ∧ art3_120_lid4_alsTeGoederTrouw true a b = true := by simp [art3_120_lid4_alsTeGoederTrouw]
 
-/-- Art. 3:120 lid 3: de bezitter te goeder trouw mag de afgifte opschorten zolang hij de vergoeding niet heeft ontvangen. `openstaand`: wat hij daarvan nog krijgt. -/
-@[artikel "3:120" 3]
-def art3_120_magOpschorten (teGoederTrouw : Bool) (openstaand : Nat) : Bool := teGoederTrouw && decide (0 < openstaand)
+/-- Art. 3:120 lid 3: de bezitter te goeder trouw mag de afgifte opschorten zolang hij de vergoeding niet heeft ontvangen. `openstaand`: wat hij nog krijgt.
+Leeskeuze: "de hem verschuldigde vergoeding" is die van art. 3:120 lid 2. Voor kosten van na het inroepen geldt art. 3:121, en dat kent geen opschorting. Andere lezing: hij mag opschorten tot alles is betaald. -/
+@[artikel "3:120" 3, artikel "3:121" 3]
+def art3_120_magOpschorten (teGoederTrouw : Bool) (openstaand : Bezittersvergoeding) : Bool := teGoederTrouw && decide (0 < openstaand.volgens120)
+
+/-- **Wie pas kosten maakt nadat de eigenaar zijn recht heeft ingeroepen, mag het huis daarvoor niet vasthouden**, ook niet te goeder trouw (art. 3:120 lid 3 met 3:121 lid 3). Voor kosten van daarvoor wel, tot die zijn betaald. Te kwader trouw mag het nooit. -/
+theorem art3_120_lid3_naInroepen : let mag (r : Bezitsrekening) (goed : Bool) := art3_120_magOpschorten goed (r.vergoedingen goed); let na := ({ kostenNaInroepen := 500 } : Bezitsrekening).metVerrijkingNa 500
+    na.vergoeding true = 500 ∧ mag na true = false ∧ mag { na with kosten := 100 } true = true ∧ mag (({ kosten := 100 } : Bezitsrekening).metVerrijking 100) false = false ∧ art3_120_magOpschorten true ⟨0, 500⟩ = false ∧ art3_120_magOpschorten false ⟨1, 0⟩ = false := by decide
 
 /-- Art. 3:122: wil de rechthebbende het goed op zijn kosten aan de bezitter overdragen om van de vergoedingen van art. 3:120 en 3:121 af te zijn, dan moet de bezitter meewerken. Uitkomst: wat de rechthebbende nog moet vergoeden, en of de bezitter moet meewerken.
 Het aanbod bevrijdt nog niet, de geldige overdracht wel. Is er niets te vergoeden, dan hoeft de bezitter niet mee te werken. -/
 @[artikel "3:122"]
-def art3_122_overdracht (vergoeding : Nat) (aangebodenOpKostenRechthebbende : Bool) (overdracht : Option Overdracht) : Nat × Bool :=
-  (if aangebodenOpKostenRechthebbende && overdracht.any (·.geldig) then 0 else vergoeding, aangebodenOpKostenRechthebbende && decide (0 < vergoeding))
+def art3_122_overdracht (vergoeding : Bezittersvergoeding) (aangebodenOpKostenRechthebbende : Bool) (overdracht : Option Overdracht) : Bezittersvergoeding × Bool :=
+  (if aangebodenOpKostenRechthebbende && overdracht.any (·.geldig) then {} else vergoeding, aangebodenOpKostenRechthebbende && decide (0 < vergoeding.totaal))
 
 /-- **Wie niet wil betalen, kan de bezitter het goed geven, en die mag niet weigeren** (art. 3:122), ook niet als hij te kwader trouw is. Tot de overdracht rond is, blijft de vergoeding staan en mag de bezitter te goeder trouw de afgifte opschorten; daarna niet meer.
 Een overdracht die niet op kosten van de rechthebbende gaat, of die ongeldig is, bevrijdt hem niet. -/
 theorem art3_122_bevrijding : let o : Overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing }
-    art3_122_overdracht 300 true none = (300, true) ∧ art3_122_overdracht 300 true (some o) = (0, true) ∧ art3_122_overdracht 300 false (some o) = (300, false) ∧ art3_122_overdracht 300 true (some { o with bevoegd := false }) = (300, true) ∧
-    art3_122_overdracht 1 true none = (1, true) ∧ art3_122_overdracht 0 true none = (0, false) ∧
-    art3_120_magOpschorten true (art3_122_overdracht 300 true none).1 = true ∧ art3_120_magOpschorten true (art3_122_overdracht 300 true (some o)).1 = false ∧ art3_120_magOpschorten true 1 = true ∧ art3_120_magOpschorten false 300 = false := by decide
+    let v : Bezittersvergoeding := ⟨200, 100⟩
+    art3_122_overdracht v true none = (v, true) ∧ art3_122_overdracht v true (some o) = (⟨0, 0⟩, true) ∧ art3_122_overdracht v false (some o) = (v, false) ∧ art3_122_overdracht v true (some { o with bevoegd := false }) = (v, true) ∧
+    art3_122_overdracht ⟨1, 0⟩ true none = (⟨1, 0⟩, true) ∧ art3_122_overdracht ⟨0, 1⟩ true none = (⟨0, 1⟩, true) ∧ art3_122_overdracht ⟨0, 0⟩ true none = (⟨0, 0⟩, false) ∧
+    art3_120_magOpschorten true (art3_122_overdracht v true none).1 = true ∧ art3_120_magOpschorten true (art3_122_overdracht v true (some o)).1 = false ∧ art3_120_magOpschorten true ⟨1, 0⟩ = true := by decide
 
 /-- Iets wat de bezitter aan de zaak veranderde of toevoegde (art. 3:123). -/
 @[artikel "3:123"]
@@ -365,6 +399,8 @@ structure AangebrachteVerandering where
   kiestWegnemen : Bool
   /-- Hij brengt de zaak in de oude toestand terug. -/
   hersteltOudeToestand : Bool
+  /-- De vergoeding ervoor volgt uit art. 3:121: aangebracht na het inroepen, of te kwader trouw. -/
+  volgens121 : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 3:123: neemt de bezitter deze verandering bevoegd weg? Dit geldt te goeder en te kwader trouw. -/
@@ -373,11 +409,15 @@ def AangebrachteVerandering.weggenomen (v : AangebrachteVerandering) : Bool := v
 
 /-- Art. 3:123: wat er van de vergoeding overblijft, want wegnemen komt per verandering "in plaats van" de vergoeding daarvoor. -/
 @[artikel "3:123"]
-def art3_123_vergoeding (totaal : Nat) (veranderingen : List AangebrachteVerandering) : Nat := totaal - ((veranderingen.filter (·.weggenomen)).map (·.vergoeding)).sum
+def art3_123_vergoeding (v : Bezittersvergoeding) (veranderingen : List AangebrachteVerandering) : Bezittersvergoeding :=
+  let weg (volgens121 : Bool) := ((veranderingen.filter fun a => a.weggenomen && a.volgens121 == volgens121).map (·.vergoeding)).sum
+  { volgens120 := v.volgens120 - weg false, volgens121 := v.volgens121 - weg true }
 
-/-- **Wie de nieuwe kozijnen meeneemt, krijgt ze niet ook nog betaald**; voor het dak dat blijft zitten, krijgt hij wel geld. Wie de oude toestand niet herstelt, mag niets wegnemen en houdt zijn vergoeding. -/
-theorem art3_123_kozijnen : let kozijnen (weg herstel : Bool) : AangebrachteVerandering := ⟨500, weg, herstel⟩; let dak : AangebrachteVerandering := ⟨300, false, true⟩
-    art3_123_vergoeding 800 [kozijnen true true, dak] = 300 ∧ art3_123_vergoeding 800 [kozijnen false true, dak] = 800 ∧ art3_123_vergoeding 800 [kozijnen true false, dak] = 800 ∧ (kozijnen true true).weggenomen = true ∧ (kozijnen true false).weggenomen = false := by decide
+/-- **Wie de nieuwe kozijnen meeneemt, krijgt ze niet ook nog betaald**; voor het dak dat blijft zitten, krijgt hij wel geld. Wie de oude toestand niet herstelt, mag niets wegnemen en houdt zijn vergoeding.
+Kozijnen van na het inroepen verkleinen alleen de vergoeding van art. 3:121. -/
+theorem art3_123_kozijnen : let kozijnen (weg herstel : Bool) : AangebrachteVerandering := ⟨500, weg, herstel, false⟩; let dak : AangebrachteVerandering := ⟨300, false, true, false⟩
+    art3_123_vergoeding ⟨800, 600⟩ [kozijnen true true, dak] = ⟨300, 600⟩ ∧ art3_123_vergoeding ⟨800, 600⟩ [kozijnen false true, dak] = ⟨800, 600⟩ ∧ art3_123_vergoeding ⟨800, 600⟩ [kozijnen true false, dak] = ⟨800, 600⟩ ∧
+    art3_123_vergoeding ⟨800, 600⟩ [{ kozijnen true true with volgens121 := true }, dak] = ⟨800, 100⟩ ∧ (kozijnen true true).weggenomen = true ∧ (kozijnen true false).weggenomen = false := by decide
 
 /-- De rechtsverhouding waarin een houder stond tot degene voor wie hij hield (art. 3:124). -/
 @[artikel "3:124"]
@@ -389,15 +429,31 @@ structure Houdersverhouding where
   deriving DecidableEq, Repr
 
 /-- Art. 3:124: eist de rechthebbende het goed bij een houder op, dan gelden art. 3:120–3:123 voor die houder, "met inachtneming van de rechtsverhouding" tot degene voor wie hij hield. Met deze vergoeding gelden ook art. 3:120 lid 3, 3:122 en 3:123.
-Leeskeuze: vruchten die hij aan die ander afdroeg, gaan niet van zijn vergoeding af, en hij krijgt nooit meer dan hem in die verhouding toekomt. Voor de afgifte van vruchten (`Bezitsrekening.afTeGeven`) maakt afdracht geen verschil. -/
+Leeskeuze: vruchten die hij aan die ander afdroeg, gaan niet van zijn vergoeding af, en hij krijgt nooit meer dan hem in die verhouding toekomt; tot dat bedrag gaat de vergoeding van art. 3:120 voor. Voor de afgifte van vruchten (`Bezitsrekening.afTeGeven`) maakt afdracht geen verschil. -/
 @[artikel "3:124"]
-def art3_124_vergoedingHouder (r : Bezitsrekening) (teGoederTrouw : Bool) (h : Houdersverhouding) (beperking : Option Vergoedingsbeperking := none) : Nat :=
-  min ({ r with vruchtenVoorInroepen := r.vruchtenVoorInroepen - h.afgedragenVruchten }.vergoeding teGoederTrouw beperking) h.recht
+def art3_124_vergoedingenHouder (r : Bezitsrekening) (teGoederTrouw : Bool) (h : Houdersverhouding) (beperking : Option Vergoedingsbeperking := none) : Bezittersvergoeding :=
+  let v := { r with vruchtenVoorInroepen := r.vruchtenVoorInroepen - h.afgedragenVruchten }.vergoedingen teGoederTrouw beperking
+  { volgens120 := min v.volgens120 h.recht, volgens121 := min v.volgens121 (h.recht - v.volgens120) }
+
+/-- Alles wat de houder vergoed krijgt. -/
+@[artikel "3:124"]
+def art3_124_vergoedingHouder (r : Bezitsrekening) (teGoederTrouw : Bool) (h : Houdersverhouding) (beperking : Option Vergoedingsbeperking := none) : Nat := (art3_124_vergoedingenHouder r teGoederTrouw h beperking).totaal
+
+/-- De vergoeding van een bezitter, of met `houder` die van een houder. -/
+@[artikel "3:120" 2, artikel "3:121" 2, artikel "3:124"]
+def Bezitsrekening.vergoedingenVan (r : Bezitsrekening) (teGoederTrouw : Bool) (houder : Option Houdersverhouding) (beperking : Option Vergoedingsbeperking) : Bezittersvergoeding :=
+  houder.elim (r.vergoedingen teGoederTrouw beperking) (art3_124_vergoedingenHouder r teGoederTrouw · beperking)
+
+/-- **De houder krijgt wat de bezitter zou krijgen, tot hoogstens wat hem in zijn verhouding toekomt** (art. 3:124). Hier droeg hij geen vruchten af. -/
+theorem art3_124_hoogstens (r : Bezitsrekening) (g : Bool) (recht : Nat) (b : Option Vergoedingsbeperking) : art3_124_vergoedingHouder r g ⟨recht, 0⟩ b = min (r.vergoeding g b) recht := by
+  show min (r.vergoedingen g b).volgens120 recht + min (r.vergoedingen g b).volgens121 (recht - (r.vergoedingen g b).volgens120) = min ((r.vergoedingen g b).volgens120 + (r.vergoedingen g b).volgens121) recht
+  omega
 
 /-- **Een beheerder die de huur aan zijn opdrachtgever afdroeg, krijgt zijn kosten vergoed; hield hij de huur zelf, dan niet.** Meer dan hem tegenover de opdrachtgever toekomt, krijgt hij niet, en de rechter kan ook zijn vergoeding beperken. -/
 theorem art3_124_beheerder : let r : Bezitsrekening := { vruchtenVoorInroepen := 100, kosten := 100 }
     art3_124_vergoedingHouder r true ⟨100, 100⟩ = 100 ∧ art3_124_vergoedingHouder r true ⟨100, 0⟩ = 0 ∧ art3_124_vergoedingHouder r true ⟨100, 60⟩ = 60 ∧ art3_124_vergoedingHouder r true ⟨40, 100⟩ = 40 ∧
-    art3_124_vergoedingHouder r true ⟨100, 100⟩ (some ⟨true, 30⟩) = 30 ∧ art3_120_magOpschorten true (art3_124_vergoedingHouder r true ⟨100, 100⟩) = true := by decide
+    art3_124_vergoedingHouder r true ⟨100, 100⟩ (some ⟨true, 30⟩) = 30 ∧ art3_120_magOpschorten true (art3_124_vergoedingenHouder r true ⟨100, 100⟩) = true ∧
+    art3_124_vergoedingenHouder (({ r with kostenNaInroepen := 50 } : Bezitsrekening).metVerrijkingNa 50) true ⟨120, 100⟩ = ⟨100, 20⟩ := by decide
 
 /-! ## De bezitsactie (art. 3:125) -/
 
