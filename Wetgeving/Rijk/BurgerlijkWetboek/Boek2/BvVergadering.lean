@@ -103,7 +103,7 @@ def Vergaderpersoon.teltBijBedenktijd : Vergaderpersoon → Bool
 
 /-- **Een certificaathouder zonder vergaderrecht telt bij de bedenktijd van een beurs-bv niet mee**, ook niet als de bv aan zijn certificaat meewerkte. Bij een nv beslist juist die medewerking. -/
 theorem art2_187_certificaathouder : (Vergaderpersoon.certificaathouder false).teltBijBedenktijd = false ∧ (Vergaderpersoon.certificaathouder true).teltBijBedenktijd = true ∧ (Vergaderpersoon.aandeelhouder true).teltBijBedenktijd = true ∧ Vergaderpersoon.bestuurderOfCommissaris.teltBijBedenktijd = false ∧
-    Notering.gereglementeerdeMarkt.metMedewerking false true = .gereglementeerdeMarkt := by decide
+    Notering.gereglementeerdeMarkt.metMedewerking false true = .gereglementeerdeMarkt ∧ Notering.gereglementeerdeMarkt.metMedewerking false false = .geen := by decide
 
 /-- **Wie bij een beurs-bv elektronisch stemt, krijgt daar bericht van, en zijn volmacht kan hij per e-mail melden.** Buiten de beurs is dat laatste niet verplicht. -/
 theorem art2_187_melden : AanvullendNvArtikel.ontvangstbevestiging.geldtVoorBv .gereglementeerdeMarkt = true ∧ AanvullendNvArtikel.volmachtElektronischMelden.geldtVoorBv .gereglementeerdeMarkt = true ∧ AanvullendNvArtikel.ontvangstbevestiging.geldtVoorBv .geen = false ∧
@@ -475,7 +475,7 @@ structure SchriftelijkBesluitBv where
   bijStaken : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- Art. 2:238 met 2:230 lid 1: het besluit is genomen: iedereen stemde in met de manier, de stemmen zijn goed vastgelegd, en de meerderheid die nodig is, is voor. -/
+/-- Art. 2:238 met 2:230 lid 1: het besluit is genomen: iedereen stemde in met de manier, de stemmen zijn goed vastgelegd, en de meerderheid die nodig is, is voor, of de stemmen staken en het lot of de statuten beslissen voor. -/
 @[artikel "2:238" 1, artikel "2:238" 2, artikel "2:230" 1]
 def SchriftelijkBesluitBv.genomen (b : SchriftelijkBesluitBv) : Bool :=
   b.allenVindenWijzeGoed && !(b.instemmingElektronisch && b.statutenWeigerenElektronischInstemmen) && b.stemmen != .niets && !(b.stemmen == .elektronisch && b.statutenWeigerenElektronischStemmen) &&

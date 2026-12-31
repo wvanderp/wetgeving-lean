@@ -59,6 +59,8 @@ structure Organisatie where
   /-- Het doel, ook als er geen statuten zijn. -/
   bepaaldDoel : Bool := true
   woordStichtingInNaam : Bool := false
+  /-- De gemeente waar de notaris bij het passeren van de akte zijn standplaats had (art. 2:287). -/
+  standplaatsNotaris : Option String := none
   deriving DecidableEq, Repr
 
 /-- Art. 2:26 lid 1 en 2: vereniging. Een notariële akte is niet vereist (vgl. 2:28, 2:30). -/
@@ -85,11 +87,25 @@ theorem art2_30_gebrekkigeStatuten (o : Organisatie) (s : Statuten) :
     art2_30_volledigRechtsbevoegd { o with notarieleAkte := false } = false := by
   simp [art2_30_volledigRechtsbevoegd, art2_27_statutenInAkte, art2_27_lid4_volledig]
 
-/-- Art. 2:285 lid 1 met 2:286 lid 1 en 4: stichting. -/
+/-- Art. 2:285 lid 1 met 2:286 lid 1: stichting: zonder leden, met "een daartoe bestemd vermogen" en "een in de statuten vermeld doel", bij notariële akte. Ontbreekt er iets anders in de statuten, dan bestaat zij wel; de rechtbank kan haar dan ontbinden
+(art. 2:21 lid 1 onder b). -/
 @[artikel "2:285" 1]
 def art2_285_stichting (o : Organisatie) : Bool :=
-  !o.heeftLeden && o.bestemdVermogen && o.notarieleAkte &&
-    o.statuten.any (art2_286_lid4_volledig · o.woordStichtingInNaam)
+  !o.heeftLeden && o.bestemdVermogen && o.notarieleAkte && o.statuten.any (·.doel.isSome)
+
+/-- Art. 2:286 lid 4: de statuten van deze organisatie houden alles in wat bij een stichting moet. -/
+@[artikel "2:286" 4]
+def art2_286_statutenInOrde (o : Organisatie) : Bool := o.statuten.any (art2_286_lid4_volledig · o.woordStichtingInNaam)
+
+/-- **Een stichting waarvan de notaris de zetel of het woord "stichting" vergat, is toch een stichting**; haar statuten zijn alleen niet in orde. Zonder doel is er geen stichting. -/
+theorem art2_285_gebrekkigeStatuten (s : Statuten) (d : String) : let o : Organisatie := { heeftLeden := false, bestemdVermogen := true, notarieleAkte := true, statuten := some { s with doel := some d, zetel := none } }
+    art2_285_stichting o = true ∧ art2_286_statutenInOrde o = false ∧ art2_286_statutenInOrde { o with statuten := some { s with doel := some d }, woordStichtingInNaam := false } = false ∧
+    art2_285_stichting { o with statuten := some { s with doel := none } } = false ∧ art2_285_stichting { o with notarieleAkte := false } = false := by
+  simp [art2_285_stichting, art2_286_statutenInOrde, art2_286_lid4_volledig]
+
+/-- Art. 2:287 bij een stichting: de zetel uit de statuten, of anders de standplaats van de notaris. Bij een vereniging alleen die uit de statuten. -/
+@[artikel "2:287"]
+def Organisatie.zetel (o : Organisatie) : Option String := (o.statuten.bind (·.zetel)).or (if art2_285_stichting o then o.standplaatsNotaris else none)
 
 /-- Een organisatie is niet tegelijk vereniging en stichting (leden). -/
 theorem vereniging_geenStichting (o : Organisatie) (h : art2_26_vereniging o = true) :
@@ -97,12 +113,17 @@ theorem vereniging_geenStichting (o : Organisatie) (h : art2_26_vereniging o = t
   simp_all [art2_26_vereniging, art2_285_stichting]
 
 /-- **Koppelpunt APV 5:13 lid 3 onder c**: vereniging of stichting met statutaire zetel in
-`gemeente` en een statutair doel van algemeen belang. Dat oordeel over de doelomschrijving
+`gemeente` en een statutair doel van algemeen belang. Lezing: noemen de statuten van een stichting geen zetel, dan telt die van art. 2:287. Dat oordeel over de doelomschrijving
 (`algemeenBelang`) is een open norm; de activiteiten beoordeelt de APV apart. -/
 def statutairAlgemeenBelangIn (gemeente : String) (algemeenBelang : String → Bool)
     (o : Organisatie) : Bool :=
   (art2_26_vereniging o || art2_285_stichting o) &&
-    o.statuten.any (fun s => s.zetel == some gemeente && s.doel.any algemeenBelang)
+    o.zetel == some gemeente && o.statuten.any (fun s => s.doel.any algemeenBelang)
+
+/-- **Vergat de notaris in Spijkenisse de zetel, dan hoort de stichting toch bij Nissewaard**, want daar had hij zijn standplaats. Een vereniging heeft die uitweg niet. -/
+theorem statutairAlgemeenBelang_zonderZetel : let s : Statuten := { naam := some "Stichting X", zetel := none, doel := some "hulp" }
+    let o : Organisatie := { heeftLeden := false, bestemdVermogen := true, notarieleAkte := true, woordStichtingInNaam := true, statuten := some s, standplaatsNotaris := some "Nissewaard" }
+    statutairAlgemeenBelangIn "Nissewaard" (fun _ => true) o = true ∧ statutairAlgemeenBelangIn "Rotterdam" (fun _ => true) o = false ∧ statutairAlgemeenBelangIn "Nissewaard" (fun _ => true) { o with heeftLeden := true, meerzijdigOpgericht := true } = false := by decide
 
 /-- Een informele vereniging zonder statuten kan nooit onder APV 5:13 lid 3 onder c vallen. -/
 theorem zonderStatuten_geenVrijstelling (g : String) (b : String → Bool) (o : Organisatie)

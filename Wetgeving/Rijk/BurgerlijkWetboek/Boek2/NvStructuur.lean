@@ -705,21 +705,24 @@ structure Wantrouwensbesluit where
   /-- De dag waarop het bestuur de ondernemingsraad over voorstel en gronden inlichtte, en die van de vergadering. -/
   raadIngelicht : Option Dag
   vergadering : Dag
-  /-- Een standpunt van de ondernemingsraad is doorgegeven aan raad en vergadering; `none`: er is geen standpunt. -/
-  standpuntDoorgegeven : Option Bool := none
+  /-- Een standpunt van de ondernemingsraad is doorgegeven aan (de raad van commissarissen, de algemene vergadering); `none`: er is geen standpunt. -/
+  standpuntDoorgegeven : Option (Bool × Bool) := none
+  /-- Wie een voorgeschreven mededeling miste, bekrachtigde het besluit (art. 2:14 lid 2). -/
+  bekrachtigd : Bool := false
   /-- De commissarissen zijn na een eerdere opzegging door de ondernemingskamer aangesteld. -/
   aangesteldDoorOndernemingskamer : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:161a lid 1–3: het besluit is genomen en alle commissarissen zijn direct ontslagen. Ontbreken de redenen of gaf het bestuur het standpunt van de ondernemingsraad niet door, dan werkt het ontslag wel, tot de rechter het besluit vernietigt
-(`vernietigbaar`). Zonder tijdige kennisgeving aan de ondernemingsraad "wordt [het besluit] niet genomen". -/
+/-- Art. 2:161a lid 1–3: het besluit is genomen en alle commissarissen zijn direct ontslagen. De tijdige kennisgeving aan de ondernemingsraad, en die van zijn standpunt aan de raad van commissarissen, zijn voorgeschreven mededelingen aan een ander dan de
+vergadering: zonder is het besluit nietig, tenzij die ander het bekrachtigt (art. 2:14 lid 2). Ontbreken de redenen, of hoorde de vergadering zelf het standpunt niet, dan werkt het ontslag tot de rechter het besluit vernietigt (`vernietigbaar`). -/
 @[artikel "2:161a" 1, artikel "2:161a" 2, artikel "2:161a" 3]
 def Wantrouwensbesluit.ontslaatRaad (w : Wantrouwensbesluit) : Bool :=
-  w.stemming.metDerdeKapitaal && (!w.heeftOndernemingsraad || w.raadIngelicht.any (fun d => decide (d + 30 ≤ w.vergadering))) && !w.aangesteldDoorOndernemingskamer
+  w.stemming.metDerdeKapitaal && !w.aangesteldDoorOndernemingskamer &&
+    (((!w.heeftOndernemingsraad || w.raadIngelicht.any (fun d => decide (d + 30 ≤ w.vergadering))) && w.standpuntDoorgegeven.all (·.1)) || w.bekrachtigd)
 
-/-- Art. 2:161a lid 1 en 2: het genomen besluit is vernietigbaar: het is niet "met redenen omkleed", of het standpunt van de ondernemingsraad is niet doorgegeven. Lezing: dat zijn gebreken in de totstandkoming (art. 2:15 lid 1 onder a). -/
+/-- Art. 2:161a lid 1 en 2: het genomen besluit is vernietigbaar: het is niet "met redenen omkleed", of de vergadering hoorde het standpunt van de ondernemingsraad niet. Lezing: dat zijn gebreken in de totstandkoming (art. 2:15 lid 1 onder a). -/
 @[artikel "2:161a" 1, artikel "2:161a" 2]
-def Wantrouwensbesluit.vernietigbaar (w : Wantrouwensbesluit) : Bool := w.ontslaatRaad && (!w.gemotiveerd || w.standpuntDoorgegeven == some false)
+def Wantrouwensbesluit.vernietigbaar (w : Wantrouwensbesluit) : Bool := w.ontslaatRaad && (!w.gemotiveerd || w.standpuntDoorgegeven.any (!·.2))
 
 /-- Wat er na het ontslag moet gebeuren (art. 2:161a lid 3 en 4). -/
 @[artikel "2:161a" 3, artikel "2:161a" 4]
@@ -742,20 +745,17 @@ theorem art2_161a_allemaal : let v := Datum.nr ⟨2026, 9, 30⟩; let w : Wantro
     ({ w with raadIngelicht := none } : Wantrouwensbesluit).ontslaatRaad = false ∧
     ({ w with raadIngelicht := none, heeftOndernemingsraad := false } : Wantrouwensbesluit).ontslaatRaad = true ∧
     ({ w with stemming := { w.stemming with kapitaalVoor := 33 } } : Wantrouwensbesluit).ontslaatRaad = false ∧
-    ({ w with gemotiveerd := false } : Wantrouwensbesluit).ontslaatRaad = true ∧ ({ w with gemotiveerd := false } : Wantrouwensbesluit).vernietigbaar = true ∧ ({ w with standpuntDoorgegeven := some false } : Wantrouwensbesluit).vernietigbaar = true ∧ ({ w with standpuntDoorgegeven := some true } : Wantrouwensbesluit).vernietigbaar = false ∧ w.vernietigbaar = false ∧
+    ({ w with gemotiveerd := false } : Wantrouwensbesluit).ontslaatRaad = true ∧ ({ w with gemotiveerd := false } : Wantrouwensbesluit).vernietigbaar = true ∧ ({ w with standpuntDoorgegeven := some (true, false) } : Wantrouwensbesluit).vernietigbaar = true ∧ ({ w with standpuntDoorgegeven := some (false, true) } : Wantrouwensbesluit).ontslaatRaad = false ∧
+    ({ w with standpuntDoorgegeven := some (true, true) } : Wantrouwensbesluit).vernietigbaar = false ∧ ({ w with standpuntDoorgegeven := some (true, true) } : Wantrouwensbesluit).ontslaatRaad = true ∧ w.vernietigbaar = false ∧ ({ w with raadIngelicht := some (v - 29), bekrachtigd := true } : Wantrouwensbesluit).ontslaatRaad = true ∧
     ({ w with aangesteldDoorOndernemingskamer := true } : Wantrouwensbesluit).ontslaatRaad = false ∧ art2_144_mag .algemeneVergadering .algemeneVergadering true = false ∧ Vergaderbevoegdheid.vertrouwenOpzeggen.opgeschort true false = true ∧
     volgendeStapNaWantrouwen false false = .verzoekOndernemingskamer ∧ volgendeStapNaWantrouwen true false = .nieuweRaadBevorderen ∧ volgendeStapNaWantrouwen true true = .klaar := by decide +kernel
 
 /-! ## Het bestuur benoemen, en één bestuur (art. 2:162 en 2:164a) -/
 
-/-- Art. 2:162 en 2:164a lid 2: de raad van commissarissen, of bij één bestuur de niet uitvoerende bestuurders, benoemt of ontslaat een (uitvoerende) bestuurder. De vergadering wordt over een ontslag gehoord ("niet dan nadat"); van een benoeming geeft hij haar vooraf kennis, maar zonder die kennisgeving geldt de benoeming wel (`art2_162_kennisgeving`); de commissie van art. 2:158 lid 10 kan daarvoor in haar plaats komen. De bevoegdheid "kan niet door enige bindende voordracht worden beperkt": staat er toch een in de statuten (`_bindendeVoordracht`), dan
+/-- Art. 2:162 en 2:164a lid 2: de raad van commissarissen, of bij één bestuur de niet uitvoerende bestuurders, benoemt of ontslaat een (uitvoerende) bestuurder. De vergadering hoort van een benoeming vooraf, en wordt over een ontslag gehoord; zonder die voorgeschreven mededeling is het besluit nietig (art. 2:14 lid 2), tot de vergadering het bekrachtigt; de commissie van art. 2:158 lid 10 kan daarvoor in haar plaats komen. De bevoegdheid "kan niet door enige bindende voordracht worden beperkt": staat er toch een in de statuten (`_bindendeVoordracht`), dan
 verandert zij niets. -/
 @[artikel "2:162", artikel "2:164a" 2]
-def art2_162_geldig (s : Regimesterkte) (ontslag _vergaderingIngelicht vergaderingGehoord _bindendeVoordracht : Bool) : Bool := s == .volledig && (!ontslag || vergaderingGehoord)
-
-/-- Art. 2:162, tweede zin: de raad kwam zijn plicht na: van een voorgenomen benoeming gaf hij de algemene vergadering kennis. -/
-@[artikel "2:162", artikel "2:164a" 2, artikel "2:272", artikel "2:274a" 2]
-def art2_162_kennisgeving (ontslag vergaderingIngelicht : Bool) : Bool := ontslag || vergaderingIngelicht
+def art2_162_geldig (s : Regimesterkte) (ontslag vergaderingIngelicht vergaderingGehoord _bindendeVoordracht : Bool) : Bool := s == .volledig && if ontslag then vergaderingGehoord else vergaderingIngelicht
 
 /-- Art. 2:164a lid 2: de niet uitvoerende bestuurders benoemen deze bestuurder: alleen "de uitvoerende bestuurders", en
 alleen onder het volledige regime. De niet uitvoerende bestuurders worden benoemd zoals commissarissen (lid 1). -/
@@ -794,7 +794,7 @@ def art2_164a_toezicht (commissarissen : Option Nat) (nietUitvoerend : Option Na
   commissarissen.any genoeg || nietUitvoerend.any genoeg
 
 /-- **Onder het volledige regime kiezen de commissarissen de directie, onder het verzwakte de aandeelhouders.** Ontslaan kan de raad pas na een gesprek met de vergadering. Een nv kan voor één bestuur kiezen, een coöperatie nu nog niet (art. 2:63k). -/
-theorem art2_162_directie : art2_162_geldig .volledig false true false false = true ∧ art2_162_geldig .volledig false false false false = true ∧ art2_162_kennisgeving false false = false ∧ art2_162_kennisgeving false true = true ∧ art2_162_kennisgeving true false = true ∧ art2_162_geldig .volledig false true false true = true ∧ art2_162_geldig .volledig true true false false = false ∧ art2_162_geldig .volledig true false true false = true ∧
+theorem art2_162_directie : art2_162_geldig .volledig false true false false = true ∧ art2_162_geldig .volledig false false false false = false ∧ art2_162_geldig .volledig false true false true = true ∧ art2_162_geldig .volledig true true false false = false ∧ art2_162_geldig .volledig true false true false = true ∧
     art2_162_geldig .verzwakt false true true false = false ∧ art2_162_geldig .geen false true true false = false ∧ art2_164a_toezicht none (some 3) = true ∧ art2_164a_toezicht none (some 2) = false ∧ art2_164a_toezicht (some 3) none = true ∧ art2_164a_toezicht none none = false ∧ art2_164a_toezicht (some 2) none (some 2) = true ∧ art2_164a_toezicht (some 1) none (some 2) = false ∧ art2_164a_toezicht (some 0) none (some 0) = false ∧ art2_164a_toezicht (some 3) none (some 4) = false ∧
     art2_63k_lid1_zonderRaad peildatum true = false := by decide
 

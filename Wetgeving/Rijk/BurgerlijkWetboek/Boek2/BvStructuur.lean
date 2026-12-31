@@ -184,7 +184,7 @@ theorem art2_274_kwart (k : Nat) : (Structuurbesluit.investering k).goedkeuringN
 -- Art. 2:276 luidt als art. 2:166.
 attribute [artikel "2:276" 1, artikel "2:276" 2, artikel "2:276" 3, artikel "2:276" 4, artikel "2:276" 5] Zetelbeleid.voldoet
 
-/-- **Een grote bv buiten de beurs heeft naast een cijfer voor haar bestuur ook een streefcijfer voor haar raad nodig.** Het quotum van art. 2:142b, dat haar daarvan zou vrijstellen, geldt alleen op een gereglementeerde markt (art. 2:187), en volgens art. 2:142b
+/-- **Een grote bv buiten de beurs met een raad van meer dan één persoon heeft naast een cijfer voor haar bestuur ook een streefcijfer voor die raad nodig**, tenzij het groepshoofd dit doet. Het quotum van art. 2:142b, dat haar daarvan zou vrijstellen, geldt alleen op een gereglementeerde markt (art. 2:187), en volgens art. 2:142b
 lid 1 alleen als die in Nederland is; `Notering` onderscheidt dat niet. -/
 theorem art2_276_streefcijfer (n : Notering) (h : n.beurs = false) : let g : Jaarcijfers := ⟨30000000, 60000000, 300⟩; let e := Datum.nr ⟨2025, 12, 31⟩; let z : Zetelbeleid := { streefcijfers := [.bestuur, .leidinggevenden], verslagAanSer := some (Datum.nr ⟨2026, 10, 31⟩) }
     z.voldoet [g, g] (AanvullendNvArtikel.zetelverdeling.geldtVoorBv n) e = false ∧ z.voldoet [g, g] (AanvullendNvArtikel.zetelverdeling.geldtVoorBv .gereglementeerdeMarkt) e = true ∧ z.voldoet [⟨1, 1, 1⟩] false e = true := by

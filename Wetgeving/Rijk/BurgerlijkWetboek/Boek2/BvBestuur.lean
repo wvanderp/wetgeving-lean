@@ -102,7 +102,7 @@ theorem art2_242_families : art2_242_benoemer false false (some { meebeslissen :
 attribute [artikel "2:242" 1] art2_132_soortBepaald
 
 /-- Art. 2:242 lid 2 en 2:252 lid 1: de kandidaat is benoembaar: hij voldoet aan de eisen uit de statuten, of de vergadering zet ze opzij met een besluit zoals voor een statutenwijziging. Daar hoort bij dat elke
-groep aan wier recht het besluit specifiek afbreuk doet, het goedkeurt (art. 2:231 lid 4). -/
+groep aan wier recht het besluit specifiek afbreuk doet, het goedkeurt, of dat de wijziging bij de toekenning was voorbehouden (art. 2:231 lid 4; dan ook `true`). -/
 @[artikel "2:242" 2, artikel "2:252" 1]
 def voldoetAanKwaliteitseisBv (voldoet : Bool) (terzijde : Statutenwijziging) (benadeeldeGroepen : List Bool := []) : Bool := voldoet || (terzijde.aangenomen && benadeeldeGroepen.all id)
 
@@ -246,13 +246,14 @@ op ten minste één zetel. -/
 @[artikel "2:253"]
 def art2_253_magAnderBenoemen (inStatuten : Bool) (doorAnderen totaal : Nat) (structuurregime : Bool) (invloed : SoortBenoeming) : Bool := art2_143_magAnderBenoemen inStatuten doorAnderen totaal structuurregime && invloed.toegestaan
 
-/-- Art. 2:252 lid 1 en 2:253: wie de commissaris op deze zetel benoemt: bij de oprichting de akte (`none`); onder het structuurregime de algemene vergadering, op voordracht van de raad (art. 2:268 lid 4 en 9); en anders wie de statuten deze zetel geldig
+/-- Art. 2:252 lid 1 en 2:253: wie de commissaris op deze zetel benoemt: bij de oprichting de akte (`none`); onder het structuurregime de algemene vergadering, op voordracht van de raad (art. 2:268 lid 4; kiest zij niet en wijst zij ook niet af, dan benoemt de raad volgens lid 9, zie
+`VoordrachtStructuur.benoemdDoor`); en anders wie de statuten deze zetel geldig
 gaven (`ander`, hooguit een derde), een soort, of de algemene vergadering. -/
 @[artikel "2:252" 1, artikel "2:253"]
 def art2_252_benoemer (bijOprichting structuurregime : Bool) (soort : Option SoortBenoeming) (ander : Option Vennootschapsorgaan) (doorAnderen totaal : Nat) (invloed : SoortBenoeming) : Option Vennootschapsorgaan :=
   if bijOprichting then none
   else if structuurregime then some .algemeneVergadering
-  else if art2_253_magAnderBenoemen ander.isSome doorAnderen totaal structuurregime invloed then ander
+  else if decide (1 ≤ doorAnderen) && art2_253_magAnderBenoemen ander.isSome doorAnderen totaal structuurregime invloed then ander
   else match soort.filter (·.toegestaan) with
     | some s => some (.soortvergadering s.soort)
     | none => some .algemeneVergadering
@@ -267,11 +268,12 @@ def art2_254_mag (door benoemer : Vennootschapsorgaan) (ontslag statutenVergader
 def art2_254_magZetel (door : Vennootschapsorgaan) (ontslag statutenVergaderingOntslaat structuurregime : Bool) (soort : Option SoortBenoeming) (ander : Option Vennootschapsorgaan) (doorAnderen totaal : Nat) (invloed : SoortBenoeming) : Bool :=
   (art2_252_benoemer false structuurregime soort ander doorAnderen totaal invloed).any (art2_254_mag door · ontslag statutenVergaderingOntslaat structuurregime)
 
-/-- **Ook onder het structuurregime kiezen de aandeelhouders de commissarissen, niet de raad zelf**: de raad draagt alleen voor. Daarbuiten kan een familie of een bank een zetel hebben, en wie de zetel heeft, kan ook ontslaan. -/
+/-- **Ook onder het structuurregime kiezen in beginsel de aandeelhouders de commissarissen, niet de raad zelf**: de raad draagt voor, en benoemt pas als zij niet kiezen en ook niet afwijzen. Daarbuiten kan een familie of een bank een zetel hebben, en wie de zetel heeft, kan ook ontslaan. -/
 theorem art2_252_wieBenoemt : let i : SoortBenoeming := { meebeslissen := [1, 1] }; let a : SoortBenoeming := { i with soort := 1 }
     art2_252_benoemer false true (some a) none 0 3 i = some .algemeneVergadering ∧ art2_242_benoemer false true (some a) = some .raadVanCommissarissen ∧ art2_252_benoemer false false (some a) none 0 3 i = some (.soortvergadering 1) ∧
     art2_252_benoemer false false none (some .buitenstaander) 1 3 i = some .buitenstaander ∧ art2_252_benoemer false false none (some .buitenstaander) 2 3 i = some .algemeneVergadering ∧ art2_252_benoemer true false (some a) none 0 3 i = none ∧ art2_252_benoemer false false none none 0 3 i = some .algemeneVergadering ∧
     art2_252_benoemer false true none (some .buitenstaander) 1 3 i = some .algemeneVergadering ∧
+    art2_252_benoemer false false none (some .buitenstaander) 0 3 i = some .algemeneVergadering ∧ art2_254_magZetel .buitenstaander true false false none (some .buitenstaander) 1 3 i = true ∧
     art2_254_magZetel (.soortvergadering 1) true false false (some a) none 0 3 i = true ∧ art2_254_magZetel (.soortvergadering 2) true false false (some a) none 0 3 i = false ∧ art2_254_magZetel .algemeneVergadering true false false (some a) none 0 3 i = false ∧
     art2_254_magZetel .algemeneVergadering true true false (some a) none 0 3 i = true ∧ art2_254_magZetel .algemeneVergadering true true true none none 0 3 i = false := by decide
 
@@ -306,7 +308,7 @@ theorem art2_259_stukken : let d := Datum.nr ⟨2025, 6, 1⟩; let slecht : Best
     art2_141_geinformeerd true sinds [{ dag := d }] (Datum.nr ⟨2026, 6, 2⟩) = false ∧
     art2_141_geinformeerd true sinds [{ dag := d }] (Datum.nr ⟨2026, 6, 1⟩) = true ∧
     art2_149_commissaris slecht false true false {} = (true, true) ∧
-    art2_149_commissaris slecht true false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧
+    art2_149_commissaris slecht true false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧ (art2_149_commissaris slecht true false false { nietTeWijten := true }).2 = true ∧ (art2_149_commissaris slecht true false false { nietNalatig := true }).2 = true ∧
     Toezichttaak.advies.vanRaad = true ∧ (Toezichttaak.andere false).vanRaad = false := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek
