@@ -83,6 +83,12 @@ theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) (i : Inbezitname
   refine ⟨by rw [hm]; rfl, ?_, by decide⟩
   simp [Inbezitname.inroepbaarTegen, hm, art3_264_huurder, Verhuurgoed.woonOfBedrijfsruimte]
 
+/-- **Een inwonende echtgenoot hoeft voor de bank niet weg zonder verlof van de rechter, ook als alleen de ander het huurcontract tekende** (art. 3:264 lid 5 en 8). Hetzelfde geldt voor een vriendin die via de rechter medehuurder werd (art. 7:267 lid 1). -/
+theorem art3_264_lid8_echtgenoot (r : Relatie) (h : r ≠ .geeindigd) : let weg (medehuurder verlof : Bool) := ({ goed := .woonruimte, moetOntruimen := true, verlof } : Huurbeding).inroepbaar .hypotheekhouder (art3_264_wederpartij false medehuurder)
+    weg (Partnerverblijf.inDeWoning.medehuurder r) false = false ∧ weg (Partnerverblijf.inDeWoning.medehuurder r) true = true := by
+  have hm : Partnerverblijf.inDeWoning.medehuurder r = true := by cases r <;> first | rfl | exact absurd rfl h
+  rw [hm]; decide
+
 /-- **De huurder van een vakantiehuisje kan zonder verlof van de rechter weg als de bank het huurbeding inroept, een gewone huurder niet** (art. 3:264 lid 5): het verlof hoort bij huur waarop art. 7:271 tot en met 7:277 van toepassing zijn, en bij gebruik van korte duur zijn die dat niet (art. 7:232 lid 2). Leeskeuze: ook bij een hospita in de eerste
 negen maanden is geen verlof nodig, omdat dan alleen een deel van art. 7:271 geldt (lid 3). Andere lezing: dat deel is genoeg. -/
 theorem art3_264_lid5_vakantiehuis : let beding (w : Woonhuur) (d : Dag) : Huurbeding := { goed := .woonruimte, moetOntruimen := true, huurbescherming := w.geldt .beslissingRechter d }; let huis : Woonhuur := { object := voorbeeldHuis, ingegaan := 100 }; let kamer : Woonhuur := { object := voorbeeldKamer, ingegaan := Datum.nr ⟨2026, 1, 15⟩, bijVerhuurderInHuis := true }

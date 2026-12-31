@@ -48,6 +48,8 @@ structure Hypotheekakte where
   woonplaatsGekozen : Bool := true
   /-- Trad voor de hypotheekgever een gevolmachtigde op, dan diens volmacht. -/
   volmacht : Option Hypotheekvolmacht := none
+  /-- Lid 4 met art. 3:89 lid 3 ("een der partijen"): trad voor de hypotheekhouder een gevolmachtigde op, dan of die volmacht nauwkeurig in de akte is vermeld. Authentiek hoeft zij niet te zijn: lid 3 gaat over de hypotheekgever. -/
+  volmachtHouderVermeld : Option Bool := none
   ingeschreven : Bool := true
   /-- Lid 4 met art. 3:84 en 3:98: de titel, zoals de afspraak met de bank om hypotheek te geven. -/
   titel : Overdrachtstitel := {}
@@ -59,11 +61,18 @@ structure Hypotheekakte where
   overdraagbaarheid : Option (Overdraagbaarheid × Dag) := none
   deriving DecidableEq, Repr
 
+/-- Art. 3:89 lid 3, via art. 3:260 lid 4: zijn alle volmachten nauwkeurig vermeld, die van de hypotheekgever en die van de hypotheekhouder? `none`: er trad geen gevolmachtigde op. -/
+@[artikel "3:260" 4]
+def Hypotheekakte.volmachtenVermeld (h : Hypotheekakte) : Option Bool := match h.volmacht.map (·.nauwkeurigVermeld), h.volmachtHouderVermeld with
+  | some gever, some houder => some (gever && houder)
+  | some b, none | none, some b => some b
+  | none, none => none
+
 /-- Art. 3:260 lid 4: de vestiging volgens de algemene regels van art. 3:84, 3:89 en 3:98. -/
 @[artikel "3:260" 4]
 def Hypotheekakte.alsVestiging (h : Hypotheekakte) : Overdracht :=
   { goed := .beperktRecht .hypotheek h.goed, handeling := .vestiging, titel := h.titel, bevoegd := h.bevoegd, overdraagbaarheid := h.overdraagbaarheid,
-    levering := if h.notarieelTussenPartijen && h.ingeschreven then .akteEnInschrijving else .akte, akte := { titelNauwkeurig := h.titelNauwkeurig, volmachtNauwkeurig := h.volmacht.map (·.nauwkeurigVermeld) } }
+    levering := if h.notarieelTussenPartijen && h.ingeschreven then .akteEnInschrijving else .akte, akte := { titelNauwkeurig := h.titelNauwkeurig, volmachtNauwkeurig := h.volmachtenVermeld } }
 
 /-- Art. 3:260 lid 1, 3 en 4: is de hypotheek gevestigd? Leeskeuze: elk vereiste dat "moet", telt voor de geldigheid mee. Andere lezing: de woonplaatskeuze is een ordevoorschrift zonder nietigheid. -/
 @[artikel "3:260" 1, artikel "3:260" 3, artikel "3:260" 4]
@@ -84,6 +93,10 @@ theorem art3_260_vereisten : let h : Hypotheekakte := { goed := voorbeeldGrond, 
 theorem art3_260_volmacht : let h : Hypotheekakte := { goed := voorbeeldGrond, bedrag := some (.vast 100) }
     { h with volmacht := some {} }.gevestigd = true ∧ { h with volmacht := some { authentiek := false } }.gevestigd = false ∧ { h with volmacht := some { nauwkeurigVermeld := false } }.gevestigd = false ∧
     { h with volmacht := some { authentiek := false } }.alsVestiging.geldig = true ∧ (let verkoop : Overdracht := { goed := voorbeeldGrond, levering := .akteEnInschrijving }; { verkoop with akte := { volmachtNauwkeurig := some true } }.geldig = true ∧ { verkoop with akte := { volmachtNauwkeurig := some false } }.geldig = false) := by decide +kernel
+
+/-- **Ook wie voor de bank tekent, moet met zijn volmacht in de akte staan** (lid 4 met art. 3:89 lid 3), maar die volmacht hoeft niet van de notaris te komen. Treedt voor beide partijen iemand op, dan moeten beide volmachten zijn vermeld. -/
+theorem art3_260_volmachtBank : let h : Hypotheekakte := { goed := voorbeeldGrond, bedrag := some (.vast 100) }; let g (gever : Option Bool) (houder : Option Bool) := { h with volmacht := gever.map ({ nauwkeurigVermeld := · }), volmachtHouderVermeld := houder }.gevestigd
+    g none (some true) = true ∧ g none (some false) = false ∧ g (some true) (some true) = true ∧ g (some true) (some false) = false ∧ g (some false) (some true) = false ∧ g (some true) none = true ∧ g none none = true := by decide +kernel
 
 /-- Art. 3:260 lid 2: de schuldenaar betaalt de kosten, tenzij anders is bedongen. -/
 @[artikel "3:260" 2]
@@ -242,11 +255,16 @@ structure Hypotheekrecht extends Rangrecht where
 @[artikel "3:261" 1, artikel "3:262" 1]
 def Hypotheekrecht.gaatVoor (a b : Hypotheekrecht) (wissels : List Rangwisseling := []) : Option Bool := a.toRangrecht.gaatVoor b.toRangrecht wissels
 
-/-- Wat een hypotheek hoogstens dekt. Bij een vast bedrag de hoofdsom tot dat bedrag, en daarbovenop de rente van art. 3:263; bij een maximumbedrag alles samen tot dat maximum, want meer kan niet "uit hoofde van de hypotheek op het goed … worden verhaald". -/
+/-- Wat een hypotheek hoogstens dekt. Bij een vast bedrag de hoofdsom tot dat bedrag, en daarbovenop de rente van art. 3:263; bij een maximumbedrag alles samen tot dat maximum, want meer kan niet "uit hoofde van de hypotheek op het goed … worden verhaald". Leeskeuze: dat maximum van de akte is ook een "vermelding van een maximumbedrag" in art. 3:263 lid 2, zodat een beding over meer dan drie jaar rente dan geldig is.
+Andere lezing: lid 2 vraagt een eigen maximum voor de rente; dan is dat beding nietig en geldt lid 1. -/
 @[artikel "3:260" 1, artikel "3:263" 1]
 def Hypotheekrecht.gedekt (h : Hypotheekrecht) : Nat := match h.bedrag with
   | .vast b => art3_263_dekking (min h.hoofdsom b) h.rente h.bepaaldeVordering h.renteInAkte
-  | .hoogstens m => min (art3_263_dekking h.hoofdsom h.rente h.bepaaldeVordering h.renteInAkte) m
+  | .hoogstens m => min (art3_263_dekking h.hoofdsom h.rente h.bepaaldeVordering (h.renteInAkte.map fun a => { a with maximumbedrag := a.maximumbedrag.or (some m) })) m
+
+/-- **Staat er een maximum in de akte, dan mag de bank vijf jaar contractrente bedingen**; bij een vast bedrag zonder maximum is dat beding nietig (art. 3:263 lid 2). Een eigen maximum voor de rente blijft gelden, en samen komt het nooit boven het maximum van de akte. -/
+theorem art3_263_maximumVanAkte : let h : Hypotheekrecht := { nummer := 1, houder := "bank", inschrijving := { tijdstip := 1, akteDag := 1 }, hoofdsom := 100000, rente := { overeengekomen := 5000, jaren := 5 }, renteInAkte := some { jaren := 5 }, bedrag := .hoogstens 200000 }
+    h.gedekt = 125000 ∧ { h with bedrag := .vast 100000 }.gedekt = 100000 ∧ { h with bedrag := .hoogstens 110000 }.gedekt = 110000 ∧ { h with renteInAkte := some { jaren := 5, maximumbedrag := some 8000 } }.gedekt = 108000 ∧ { h with renteInAkte := some { jaren := 3 } }.gedekt = 115000 ∧ { h with renteInAkte := none }.gedekt = 100000 := by decide
 
 /-- **Bij een vast bedrag van 100.000 is drie jaar wettelijke rente ook gedekt, bij een maximum van 100.000 niet.** Van een hogere hoofdsom telt alleen het bedrag uit de akte. -/
 theorem art3_260_vastOfMaximum : let h : Hypotheekrecht := { nummer := 1, houder := "bank", inschrijving := { tijdstip := 1, akteDag := 1 }, hoofdsom := 100000, rente := { wettelijk := 5000, jaren := 4 }, bedrag := .vast 100000 }
@@ -275,6 +293,7 @@ inductive Bedingonderdeel where
 @[artikel "3:264" 1]
 inductive Bedingwederpartij where
   | latereVerkrijger
+  /-- Ook de medehuurder (lid 8, `art3_264_wederpartij`). -/
   | huurderOfPachter
   /-- Aan wie het recht op de huur- of pachtpenningen werd vervreemd of verpand. -/
   | verkrijgerPenningen
@@ -324,6 +343,8 @@ def art3_264_pachtbeding (goed : Verhuurgoed) (hoogstensJaren : Nat) : Geldighei
 structure Huurbeding where
   goed : Verhuurgoed
   onderdeel : Bedingonderdeel := .verhuren
+  /-- Lid 2: de verhuring of andere handeling is "in strijd met het beding". Heeft de hypotheekhouder toestemming gegeven, of verbiedt het beding haar niet, dan is er niets te vernietigen. -/
+  inStrijdMetBeding : Bool := true
   /-- Lid 1: uitdrukkelijk in de hypotheekakte. -/
   uitdrukkelijkInAkte : Bool := true
   /-- Lid 2: de executie is aangezegd of overgenomen (art. 544 Rv). -/
@@ -368,7 +389,10 @@ def Huurbeding.verlofNodig (h : Huurbeding) : Bool := h.goed == .woonruimte && h
 /-- Art. 3:264 lid 1 tot en met 5: kan `wie` dit onderdeel van het beding tegen `tegen` inroepen? -/
 @[artikel "3:264" 1, artikel "3:264" 2, artikel "3:264" 3, artikel "3:264" 4, artikel "3:264" 5]
 def Huurbeding.inroepbaar (h : Huurbeding) (wie : Bedinginroeper := .hypotheekhouder) (tegen : Bedingwederpartij := .huurderOfPachter) : Bool :=
-  h.uitdrukkelijkInAkte && wie.mag && tegen != .ander && h.aangezegd && h.heeftWerking && !(tegen == .huurderOfPachter && h.wasAlVerhuurd) && (!h.verlofNodig || h.verlof)
+  h.inStrijdMetBeding && h.uitdrukkelijkInAkte && wie.mag && tegen != .ander && h.aangezegd && h.heeftWerking && !(tegen == .huurderOfPachter && h.wasAlVerhuurd) && (!h.verlofNodig || h.verlof)
+
+/-- **Wie met toestemming van de bank verhuurt, hoeft het huurbeding niet te vrezen, en zijn huurder ook niet.** Er is dan geen rechtshandeling in strijd met het beding (lid 1 en 2). -/
+theorem art3_264_toestemming (h : Huurbeding) (w : Bedinginroeper) (t : Bedingwederpartij) (ht : h.inStrijdMetBeding = false) : h.inroepbaar w t = false ∧ { goed := .bedrijfsruimte, inStrijdMetBeding := true : Huurbeding }.inroepbaar = true := ⟨by simp [Huurbeding.inroepbaar, ht], by decide⟩
 
 /-- **De koper van de veiling kan de huurder alleen wegsturen als de bank hem dat in de verkoopvoorwaarden overliet**, en als zij het zelf toen nog kon. Elk onderdeel werkt tegen latere kopers, huurders en wie de huur kocht of in pand kreeg, maar niet tegen anderen. Het moet uitdrukkelijk in de akte staan en de executie moet zijn aangezegd. -/
 theorem art3_264_wieTegenWie (o : Bedingonderdeel) (a b c : Bool) : let h : Huurbeding := { goed := .bedrijfsruimte, onderdeel := o }
@@ -379,7 +403,7 @@ theorem art3_264_wieTegenWie (o : Bedingonderdeel) (a b c : Bool) : let h : Huur
 theorem art3_264_verlof : let h : Huurbeding := { goed := .woonruimte, moetOntruimen := true }
     h.inroepbaar = false ∧ { h with verlof := true }.inroepbaar = true ∧ { h with schriftelijkIngestemd := true }.inroepbaar = true ∧ { h with naBekendmakingGehuurd := true }.inroepbaar = true ∧ { h with huurbescherming := false }.inroepbaar = true ∧ { h with moetOntruimen := false }.inroepbaar = true ∧ { h with goed := .bedrijfsruimte }.inroepbaar = true := by decide
 
-/-- **Wie er al woonde of zijn winkel had toen de bank de hypotheek nam, is veilig voor een verbod op verhuur**, tenzij de nieuwe huur ongewoon bezwarend is. Een verbod op vooruitbetaling, een beding over los land en een beroep tegen een latere koper houdt dat niet tegen. -/
+/-- **Wie er al woonde of zijn winkel had toen de bank de hypotheek nam, is bij een nieuwe verhuring in strijd met het beding veilig voor een verbod op verhuur**, tenzij de nieuwe huur ongewoon bezwarend is. Loopt de huur van vóór de hypotheek nog, dan is er geen handeling in strijd met het beding (`art3_264_toestemming`). Een verbod op vooruitbetaling, een beding over los land en een beroep tegen een latere koper houdt dat niet tegen. -/
 theorem art3_264_zittendeHuurder (w : Bedinginroeper) : let h : Huurbeding := { goed := .bedrijfsruimte, alVerhuurdBijVestiging := true }
     h.inroepbaar w = false ∧ { h with goed := .woonruimte }.inroepbaar w = false ∧ { h with alVerhuurdBijVestiging := false }.inroepbaar = true ∧ { h with ongewoneZwaardereVoorwaarden := true }.inroepbaar = true ∧ { h with onderdeel := .vooruitbetaling }.inroepbaar = true ∧ { h with goed := .losLand }.inroepbaar = true ∧ { h with goed := .ander }.inroepbaar = true ∧
     h.inroepbaar .hypotheekhouder .latereVerkrijger = true := by
@@ -436,6 +460,14 @@ theorem art3_264_zesMaanden (b d : Dag) : let maart := Datum.nr ⟨2026, 3, 1⟩
 /-- Art. 3:264 lid 8: ook de medehuurder van art. 7:266 of 7:267 is huurder. -/
 @[artikel "3:264" 8]
 def art3_264_huurder (huurder medehuurder : Bool) : Bool := huurder || medehuurder
+
+/-- Art. 3:264 lid 8: tegen wie wordt het beding ingeroepen, als het gaat om wie in het gehuurde zit? -/
+@[artikel "3:264" 8]
+def art3_264_wederpartij (huurder medehuurder : Bool) : Bedingwederpartij := if art3_264_huurder huurder medehuurder then .huurderOfPachter else .ander
+
+/-- **Ook de medehuurder hoeft zonder verlof van de rechter niet weg** (lid 5 en 8), en ook hij kan zich erop beroepen dat het huis al was verhuurd (lid 4). Met verlof werkt het beding tegen hem net als tegen de huurder. Tegen wie geen van beide is, geldt het niet. -/
+theorem art3_264_lid8_medehuurder : let h (verlof alVerhuurd : Bool) : Huurbeding := { goed := .woonruimte, moetOntruimen := true, verlof, alVerhuurdBijVestiging := alVerhuurd }; let tegen (huurder medehuurder verlof alVerhuurd : Bool) := (h verlof alVerhuurd).inroepbaar .hypotheekhouder (art3_264_wederpartij huurder medehuurder)
+    tegen false true false false = false ∧ tegen false true true false = true ∧ tegen false true true true = false ∧ tegen true false true false = true ∧ tegen true false false false = false ∧ tegen false false true false = false := by decide
 
 /-- Art. 3:265: op een verbod om het goed te veranderen kan geen beroep worden gedaan als de kantonrechter de huurder, of de grondkamer de pachter of verpachter, machtigde. -/
 @[artikel "3:265"]
@@ -525,7 +557,7 @@ inductive Duldplicht where
   | bezichtiging
   deriving DecidableEq, Repr
 
-/-- Art. 3:267a lid 1 en 2: moet hij dit op dag `op` dulden? De hypotheekgever altijd, een ander als hij een zaak gebruikt die tot bewoning is bestemd; vanaf de aanzegging van de executie. -/
+/-- Art. 3:267a lid 1 en 2: moet hij dit op dag `op` dulden? De hypotheekgever altijd, een ander als hij een zaak gebruikt die tot bewoning is bestemd; vanaf de aanzegging van de executie. Leeskeuze: "een tot bewoning bestemde onroerende zaak" hoort alleen bij "eenieder die … gebruikt", dus de hypotheekgever moet het ook bij een winkel dulden. Andere lezing: "aan de zaak" slaat op die woning terug, en dan geldt het hele lid alleen voor woningen. -/
 @[artikel "3:267a" 1, artikel "3:267a" 2]
 def art3_267a_dulden (hypotheekgever gebruiktWoning : Bool) (aangezegd : Option Dag) (op : Dag) : Bool := (hypotheekgever || gebruiktWoning) && aangezegd.any (· ≤ op)
 
@@ -656,7 +688,7 @@ def Hypotheekbeschikking.geenHogereVoorziening (b : Hypotheekbeschikking) (toege
 /-- Wie tot ontruiming kan worden veroordeeld. -/
 @[artikel "3:264" 6, artikel "3:267" 3, artikel "3:268" 2]
 inductive Ontruimer where
-  /-- Art. 3:264 lid 6: de huurders en onderhuurders, voor zover "opgeroepen of verschenen". -/
+  /-- Art. 3:264 lid 6: de huurders (ook medehuurders, lid 8) en onderhuurders, voor zover "opgeroepen of verschenen". -/
   | huurderOfOnderhuurder (opgeroepen verschenen : Bool)
   /-- Art. 3:267 lid 3 en 3:268 lid 2: "de hypotheekgever en de zijnen". -/
   | hypotheekgeverOfDeZijnen
@@ -712,11 +744,15 @@ structure Executie where
 @[artikel "3:270" 1]
 def Executie.netto (e : Executie) : Nat := e.koopprijs - e.kosten
 
+/-- De vergoedingen die meteen na hypotheek `h` komen, met `lager` de hypotheken van een lagere rang: het recht kon niet tegen `h` worden ingeroepen, en wel tegen elke lagere. -/
+@[artikel "3:264" 7, artikel "3:282" 1]
+def vergoedingenNa (vs : List VervallenRecht) (h : Hypotheekrecht) (lager : List Hypotheekrecht) : List VervallenRecht := vs.filter fun v => v.nietTegen.contains h.nummer && !lager.any (v.nietTegen.contains ·.nummer)
+
 /-- De hypotheken van hoog naar laag, na elke hypotheek met de vergoedingen die daar "onmiddellijk na" komen (art. 3:264 lid 7 en 3:282): bij de laatste van de hypotheken waartegen dat recht niet kon worden ingeroepen. Hypotheken met een lagere rang waartegen het wel kon, komen dus na de vergoeding. -/
 @[artikel "3:264" 7, artikel "3:282" 1]
 def metVergoedingen (vs : List VervallenRecht) : List Hypotheekrecht → List (List Nat)
   | [] => []
-  | h :: lager => [h.gedekt] :: (vs.filter fun v => v.nietTegen.contains h.nummer && !lager.any (v.nietTegen.contains ·.nummer)).map (·.schade) :: metVergoedingen vs lager
+  | h :: lager => [h.gedekt] :: (vergoedingenNa vs h lager).map (·.schade) :: metVergoedingen vs lager
 
 /-- De groepen in volgorde: per hypotheek twee, de hypotheek zelf en de vergoedingen meteen erna; dan de beslagleggers, en de vergoedingen die na hen komen. Leeskeuze: vergoedingen op dezelfde plaats delen naar evenredigheid, omdat de wet onder hen geen voorrang geeft. -/
 @[artikel "3:264" 7, artikel "3:270" 1]
@@ -807,7 +843,7 @@ inductive Notarishandeling where
   | uitkerenVolgensAfspraak
   deriving DecidableEq, Repr
 
-/-- Art. 3:270 lid 2, 3 en 5. `eensOp`: de dag waarop alle hypotheekhouders, beslagleggers, gerechtigden wier recht vervalt en de eigenaar het over de verdeling eens werden; dat telt alleen "vóór de betaaldag". -/
+/-- Art. 3:270 lid 2, 3 en 5. Bij lid 2 is verondersteld dat de verkoper de notaris de verklaring geeft waaruit blijkt wat hem toekomt; zolang zij er niet is, kan de notaris hem niets afdragen. `verklaring` is die van lid 3. `eensOp`: de dag waarop alle hypotheekhouders, beslagleggers, gerechtigden wier recht vervalt en de eigenaar het over de verdeling eens werden; dat telt alleen "vóór de betaaldag". -/
 @[artikel "3:270" 2, artikel "3:270" 3, artikel "3:270" 5]
 def Executie.notarisMoet (e : Executie) (verkoper : String) (betaaldag : Dag) (eensOp : Option Dag) (verklaring : Option EersteVerklaring) : Notarishandeling :=
   if !e.anderen verkoper then .uitkerenAanVerkoperEnEigenaar
@@ -818,11 +854,17 @@ def Executie.notarisMoet (e : Executie) (verkoper : String) (betaaldag : Dag) (e
 @[artikel "3:270" 4]
 def Notarishandeling.magOpschorten (n : Notarishandeling) (ernstigeRedenenVoorVermoeden : Bool) : Bool := ernstigeRedenenVoorVermoeden && (n == .uitkerenAanVerkoperEnEigenaar || n == .eersteUitkerenRestStorten)
 
+/-- Hoeveel hypotheken van de verkoper "in rang onmiddellijk bij de eerste aansluiten", de eerste meegeteld. Het houdt op bij een hypotheek van een ander, en ook als daartussen een huurder, pachter of beperkt gerechtigde een vergoeding krijgt. -/
+@[artikel "3:270" 3]
+def aansluitendeHypotheken (verkoper : String) (vs : List VervallenRecht) : List Hypotheekrecht → Nat
+  | [] => 0
+  | h :: lager => if h.houder != verkoper then 0 else if (vergoedingenNa vs h lager).isEmpty then 1 + aansluitendeHypotheken verkoper vs lager else 1
+
 /-- Wat de notaris rechtstreeks aan de verkoper uitkeert en wat hij stort. Bij lid 3 hoort daar ook bij wat hem toekomt voor hypotheken "die … in rang onmiddellijk bij de eerste aansluiten". Leeskeuze: het bedrag is wat de verkoper volgens de wettelijke verdeling krijgt, dus de verklaring is juist. -/
 @[artikel "3:270" 2, artikel "3:270" 3]
 def Executie.uitTeKerenEnTeStorten (e : Executie) (verkoper : String) (n : Notarishandeling) : Nat × Nat := match n with
   | .uitkerenAanVerkoperEnEigenaar => ((e.perHypotheek.map (·.2)).sum, 0)
-  | .eersteUitkerenRestStorten => let zijn := ((e.perHypotheek.takeWhile (·.1.houder == verkoper)).map (·.2)).sum; (zijn, e.netto - zijn)
+  | .eersteUitkerenRestStorten => let zijn := ((e.perHypotheek.take (aansluitendeHypotheken verkoper (e.vervallenRechten.filter (!·.ookNietTegenBeslag)) e.hypotheken)).map (·.2)).sum; (zijn, e.netto - zijn)
   | .storten => (0, e.netto)
   | .uitkerenVolgensAfspraak => (0, 0)
 
@@ -831,6 +873,13 @@ tot de dag vóór de betaaldag. -/
 theorem art3_270_dwarsligger : let e : Executie := { koopprijs := 300, kosten := 10, hypotheken := [voorbeeldhypotheek 1 "A" 150, voorbeeldhypotheek 2 "A" 50, voorbeeldhypotheek 3 "B" 60, voorbeeldhypotheek 4 "A" 5] }; let v : EersteVerklaring := { overgelegdOp := 20 }; let doet := fun v => e.notarisMoet "A" 20 none (some v)
     doet v = .eersteUitkerenRestStorten ∧ e.uitTeKerenEnTeStorten "A" (doet v) = (200, 90) ∧ doet { v with overgelegdOp := 21 } = .storten ∧ doet { v with goedgekeurd := false } = .storten ∧ doet { v with vermeldtHogereSchuldeisers := false } = .storten ∧ e.notarisMoet "B" 20 none (some v) = .storten ∧ e.notarisMoet "A" 20 none none = .storten ∧
     e.uitTeKerenEnTeStorten "A" .storten = (0, 290) ∧ e.notarisMoet "A" 20 (some 19) (some v) = .uitkerenVolgensAfspraak ∧ e.notarisMoet "A" 20 (some 20) none = .storten ∧ e.uitTeKerenEnTeStorten "A" .uitkerenVolgensAfspraak = (0, 0) := by decide
+
+/-- **Staat de weggestuurde huurder tussen twee hypotheken van dezelfde bank, dan krijgt zij van de notaris alleen haar eerste hypotheek uitbetaald**; de rest gaat naar de bewaarder. Komt de huurder pas na de tweede hypotheek, of een vergoeding pas na de beslagleggers, dan sluiten de twee wel op elkaar aan. -/
+theorem art3_270_lid3_ertussen : let e (n : List Nat) (b : Bool) : Executie := { koopprijs := 300, kosten := 10, hypotheken := [voorbeeldhypotheek 1 "A" 150, voorbeeldhypotheek 2 "A" 50], vervallenRechten := [{ schade := 30, nietTegen := n, ookNietTegenBeslag := b }] }; let stort (e : Executie) := e.uitTeKerenEnTeStorten "A" (e.notarisMoet "A" 20 none (some { overgelegdOp := 20 }))
+    (e [1] false).verdeling.1 = [[150], [30], [50], [], [], []] ∧ stort (e [1] false) = (150, 140) ∧ stort (e [1, 2] false) = (200, 90) ∧ stort (e [2] false) = (200, 90) ∧ stort (e [1] true) = (200, 90) := by decide
+
+/-- **Zonder hypotheek is er geen eerste hypotheekhouder**: een verklaring van lid 3 telt dan nooit. -/
+theorem art3_270_lid3_geenHypotheek (e : Executie) (h : e.hypotheken = []) (v : EersteVerklaring) (wie : String) (d : Dag) : v.telt e wie d = false := by simp [EersteVerklaring.telt, h]
 
 /-- **Is de bank de enige, dan krijgt zij haar deel en de eigenaar de rest, zonder omweg.** Eén beslag, een vervallen recht of een hypotheek van een ander maakt dat anders. -/
 theorem art3_270_enige : let e : Executie := { koopprijs := 300, kosten := 10, hypotheken := [voorbeeldhypotheek 1 "A" 150, voorbeeldhypotheek 2 "A" 50] }; let doet := fun (e : Executie) => e.notarisMoet "A" 20 none none
@@ -1009,7 +1058,7 @@ def Royement.machtigt : Royement → Bool
   | .doorRechter gewijsde ingeschreven => (Waardeloosheid.vonnis gewijsde ingeschreven).doorhalen true
   | .vermenging v vanEigenaar beperktRecht => v.goedAfgelegd && vanEigenaar && !beperktRecht
 
-/-- **Aflossen haalt de hypotheek niet uit het register**: het recht zelf is met de schuld al weg (art. 3:7 en 3:230), maar zonder verklaring van de bank is de bewaarder niet gemachtigd. De eigenaar kan die verklaring eisen als hij de kosten betaalt, en ook van een pandhouder op de vordering. -/
+/-- **Aflossen haalt de hypotheek niet uit het register**: bij een hypotheek voor één lening is het recht zelf met de schuld al weg (art. 3:7 en 3:230), maar zonder verklaring van de bank is de bewaarder niet gemachtigd. De eigenaar kan die verklaring eisen als hij de kosten betaalt, en ook van een pandhouder op de vordering. -/
 theorem art3_274_aflossen (bs : List (Option Vervallenverklaring)) (t v k : Bool) : art3_230_rustOpGeheel [0] = false ∧ (Royement.verklaringen none bs).machtigt = false ∧ Verklaringsplichtige.schuldeiser.moetVerklaren t v k = (t && v && k) ∧ Verklaringsplichtige.beperktGerechtigdeOpVordering.moetVerklaren t v k = (t && v && k) ∧ Verklaringsplichtige.ander.moetVerklaren t v k = false := by
   refine ⟨by decide, rfl, ?_, ?_, ?_⟩ <;> cases t <;> cases v <;> cases k <;> decide
 
