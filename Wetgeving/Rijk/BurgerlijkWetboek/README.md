@@ -1031,19 +1031,19 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Opdra
 
 | Artikel | Regel |
 |---|---|
-| 7:400 lid 2 | `Opzijzetting.afdelingGeldt` |
+| 7:400 lid 2 | `Opzijzetting.bepalingGeldt`, per bepaling, met `Opdrachtbepaling.afwijkenMag` uit 7:413 |
 | 7:401 | `art7_401_zorg` (invoer) |
 | 7:402 lid 1 en 2 | `Opdrachtaanwijzing.bindend`, `art7_402_lid2_opzegWegensAanwijzing` |
 | 7:403 lid 1 en 2 | `art7_403_lid1_informeren`, `art7_403_lid2_verantwoording` |
-| 7:404 | `art7_404_zelfVerrichten` |
+| 7:404 | `art7_404_zelfVerrichten`, `art7_404_aansprakelijk` (Boek 6, 6:76) |
 | 7:405 lid 1 en 2 | `art7_405_lid1_loonVerschuldigd`, `art7_405_lid2_loon` |
 | 7:406 lid 1 en 2 | `art7_406_lid1_onkosten`, `art7_406_lid2_gevaar` |
 | 7:407 lid 1 en 2 | `art7_407_lid1_verdeling` (Boek 6, 6:6), `art7_407_lid2_geheel` (Boek 6, 6:75–6:77) |
 | 7:408 lid 1 en 2 | `Opzegging.toegestaan` |
 | 7:408 lid 3 | `Opzegging.geenSchadevergoeding` |
-| 7:409 lid 1 en 2 | `art7_409_lid1_eindigtDoorDood`, `art7_409_lid2_plicht` |
+| 7:409 lid 1 en 2 | `art7_409_lid1_eindigtDoorDood`, `Nazorgplichtige.moet` |
 | 7:410 lid 1 en 2 | `art7_410_lid1_eindigtVanaf`, `art7_410_lid2_plicht` |
-| 7:411 lid 1 en 2 | `art7_411_lid1_recht`, `art7_411_lid2_volleLoon`, `art7_411_lid2_bedrag` |
+| 7:411 lid 1 en 2 | `art7_411_lid1_recht`, `art7_411_lid2_volleLoon`, `art7_411_loon` |
 | 7:412 | `art7_412_termijn`, `art7_412_verjaard` (Boek 3, 3:310b en 3:310d) |
 | 7:413 lid 1, 2 en 3 | `art7_413_lid1_geenAfwijking`, `art7_413_lid2_afwijking` (`halfdwingend`), `art7_413_lid3_verjaring` |
 | 7:414 lid 1 | `art7_414_lid1_lastgeving` |
@@ -1052,16 +1052,16 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Opdra
 | 7:416 lid 1 en 2 | `art7_416_lid1_2_wederpartij` (sluit aan op 3:68) |
 | 7:416 lid 3 en 4 | `art7_416_lid3_toestemming`, `art7_416_lid4_loon` |
 | 7:417 lid 1 en 2 | `art7_417_lid1_tweeLastgevers`, `art7_417_lid2_toestemming` |
-| 7:417 lid 3 en 4 | `art7_417_lid3_loon`, `art7_417_lid4_geenLoon`, en de dwingende varianten `_dwingend` |
+| 7:417 lid 3 en 4 | `art7_417_inStrijd`, `art7_417_lid3_loon`, `art7_417_lid4_geenLoon`, en de dwingende varianten `_dwingend` |
 | 7:418 lid 1 en 2 | `art7_418_lid1_meldplicht`, `art7_418_lid2_geenLoon`, `art7_418_lid2_dwingend` |
 | 7:419 | `art7_419_schade` |
-| 7:420 lid 1, 2 en 3 | `art7_420_lid1_overgang`, `art7_420_lid2_overgang`, `art7_420_lid3_naam` |
+| 7:420 lid 1, 2 en 3 | `art7_420_overgang` (`Overnemingsgrond`, `Overnemingsrecht`), `art7_420_lid3_naam` |
 | 7:421 lid 1 en 2 | `art7_421_lid1_derde`, `art7_421_lid2_naam` |
-| 7:422 lid 1 | `art7_422_eindigt` (sluit aan op 3:72 en 3:74 via `Volmachteinde.beeindigt`), `art7_422_lid1a_vanaf` |
-| 7:422 lid 2 | `art7_422_lid2_beding` (sluit aan op 3:74 via `Onherroepelijkheid`) |
+| 7:422 lid 1 | `Lastgevingseinde.eindigt` (sluit aan op 7:408, 3:72 en 3:74), `Lastgevingseinde.vanaf` |
+| 7:422 lid 2 | `Lastgevingsbeding.geldigheid`, `Lastgevingsbeding.werking` (sluit aan op 3:74 via `Onherroepelijkheid`) |
 | 7:422 lid 3 en 4 | `art7_422_lid3_plicht` (als 7:410 lid 2, alleen na dood of ondercuratelestelling van de lastgever), `art7_422_lid4_plicht` (als 7:409 lid 2) |
 | 7:423 lid 1 | `art7_423_lid1_uitsluitingWerkt` |
-| 7:423 lid 2 | `art7_423_lid2_eindigtNiet`, `art7_423_lid2_beding`, `art7_423_lid2_opzegErfgenamen`, `art7_423_lid2_bevoegde` (sluit aan op 4:13 via `art4_13_vanToepassing`) |
+| 7:423 lid 2 | `art7_423_lid2_magBedingen`, `Collectiefeinde.eindigt`, `art7_423_lid2_bevoegde` (sluit aan op 4:13 via `art4_13_vanToepassing`) |
 | 7:424 lid 1 en 2 | `art7_424_lid1_analoog`, `art7_424_lid2_geenVervoer` |
 
 Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat is een keuze van partijen die geen eigen norm heeft.
@@ -1070,33 +1070,48 @@ Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat i
 
 - `Opzegging.toegestaan` en `Opzegging.geenSchadevergoeding` voor opzeggen van een opdracht of lastgeving; `art7_407_lid1_verdeling` en `art7_407_lid2_geheel` voor meerdere opdrachtgevers of opdrachtnemers.
 - `art7_412_verjaard` voor de verjaring van stukken; `art7_413_lid2_afwijking` voor de bescherming van de consument bij een afwijking (`halfdwingend`).
-- `art7_416_lid3_toestemming` voor een lasthebber die als wederpartij optreedt; `art7_422_eindigt` voor het einde van een lastgeving naast de volmacht.
+- `art7_416_lid3_toestemming` voor een lasthebber die als wederpartij optreedt; `Lastgevingseinde.eindigt` voor het einde van een lastgeving; `Nazorgplichtige.moet` voor wie na een overlijden moet waarnemen.
 
 ### Open normen en wat niet is gemodelleerd
 
 - Invoer, zoals de tekst vraagt: "goede zorg" (7:401), "verantwoord" en "redelijke grond" (7:402), "onverwijld" en "op de hoogte houden" (7:403), het gebruikelijke en het redelijke loon (7:405 lid 2), de hoogte van het redelijke deel (7:411 lid 1), "gewichtige redenen" (7:408 lid 2), "bijzonder gevaar" (7:406 lid 2), "zo nauwkeurig vaststaat" (7:416 tot en met 7:418), "wat de omstandigheden eisen" (7:410 lid 2, 7:422 lid 3 en 4), en de rechtspersoon met statutaire belangen (7:423 lid 2).
-- Een gedeeltelijk overgaan of een gedeeltelijk einde (7:420 lid 1, 7:421 lid 1: "voor zover") is per recht een `Bool`. Een bedrag dat maar voor een deel overgaat, is niet gemodelleerd.
-- 7:422 lid 2 laat het beding "niet opzegbaar door de lastgever" weg; het eindigen door opzegging loopt via 7:408.
-- 7:423 lid 2: of een opzegging op een termijn van minder dan een jaar is gedaan, is een getal in maanden.
+- Een gedeeltelijk overgaan (7:420 lid 1, 7:421 lid 1: "voor zover") is per recht een `Bool`. Een bedrag dat maar voor een deel overgaat, is niet gemodelleerd.
+- 7:422 lid 1 zegt alleen op welke dag de lastgeving eindigt; een opzegtermijn staat er niet in.
 
 ### Gekozen lezingen in opdracht en lastgeving
 
 - **7:408 lid 2**: een opdrachtnemer die niet in een beroep of bedrijf handelt, is niet beperkt. Andere lezing: de beperking geldt voor elke opdrachtnemer.
 - **7:409 lid 2**: de tekst eist kennis alleen van de erfgenamen. Voor de mensen in de dienst van of met wie de persoon een beroep uitoefende, staat "overeenkomstige verplichting" zonder kennisvereiste; de regel neemt die groep dus zonder kennisvereiste op. Andere lezing: ook zij moeten het weten.
 - **7:411 lid 2**: de besparingen gaan alleen af van het volle loon, niet van het deel van lid 1. Andere lezing: van beide. De aftrek kan niet onder nul uitkomen (`Nat`).
-- **7:413 lid 3**: "op dezelfde voet" als titel 11 van Boek 3 is "alleen bij wet": art. 3:306 zegt "indien de wet niet anders bepaalt". In de tekst van 3:306 tot en met 3:326 staat geen uitdrukkelijk afwijkingsverbod, dus dit is een lezing. Andere lezing: wat partijen volgens titel 11 kunnen doen.
+- **7:413 lid 1**: een beding tegen 7:408 lid 3 is vernietigbaar (3:40 lid 2), omdat die bepaling alleen de opdrachtgever beschermt die niet in beroep handelt. Andere lezing: nietig, omdat lid 1 zonder "ten nadele van" elke afwijking verbiedt.
+- **7:413 lid 3**: "op dezelfde voet" is: wat partijen volgens titel 11 van Boek 3 kunnen doen. Afstand vooraf kan dus niet (3:322 lid 3, `art7_413_lid3_afstandVooraf`). Andere lezing: alleen de wet kan afwijken.
+- **7:408 lid 3**: "een opzegging" is ook die van de opdrachtnemer. Andere lezing: alleen de opzegging door de consument zelf.
+- **7:422 lid 1 onder b**: partijen mogen afspreken dat de lastgeving na de dood van de lasthebber doorloopt, omdat lid 2 alleen onder a dwingend maakt.
 - **7:610 lid 1 en 7:400 lid 1** (in `Overeenkomsten.lean`): een arbeidsovereenkomst voor onbepaalde tijd is er een "gedurende zekere tijd". De wet noemt haar zelf zo: "een voor onbepaalde tijd aangegane arbeidsovereenkomst" (7:667 lid 6). Het type `Werkduur` kent daarom geen duur, bepaalde tijd en onbepaalde tijd, en alleen zonder duur ontbreekt de zekere tijd. Een vast contract is dus geen opdracht (`art7_610_onbepaaldeTijd`); werk in dienst zonder loon wel (`art7_400_in_dienst_zonder_loon`). Andere lezing: "zekere tijd" is een bepaalde tijd, en dan zou werk in dienst zonder einddatum een opdracht zijn; dat past niet bij 7:667 lid 6. Rechtspraak en literatuur hierover zijn niet nagegaan.
 - **7:416 lid 4**: de regel geeft `true` ook als de lasthebber niet als wederpartij optreedt. Dan zegt lid 4 niets, en het loon van 7:405 blijft.
 - **7:417 lid 4**: "een der lastgevers" is consument; dat hoeft niet de koper of huurder te zijn, jegens wie het loon vervalt.
+- **7:416 lid 1 en 3:68**: art. 3:68 laat zelfwederpartij "tenzij anders is bepaald". Voor de lastgeving geldt 7:416 lid 1 zonder die uitzondering: `art7_416_lid1_als_3_68` bewijst dat het gelijk is aan 3:68 zonder anders bepaald. Andere lezing: 3:68 geldt, en partijen kunnen het anders regelen.
+- **7:422 lid 1**: "behalve door opzegging" betekent "naast opzegging". Bij dood en curatele van de lastgever eindigt de lastgeving pas als de lasthebber het weet; bij faillissement en schuldsanering telt de dag van het feit.
+- **7:423 lid 1**: "noch behoorden te kennen" betekent: de uitsluiting werkt tegen een derde die haar kende of had moeten kennen. Een derde te goeder trouw is beschermd.
+- **7:423 lid 2, slot**: de verdeling van de nalatenschap is de regel van art. 4:13 lid 1 (`art4_13_vanToepassing`). Verdeeld naar die regel, dan gaat de bevoegdheid van de erfgenamen naar de partner.
+- **7:412**: de termijn begint de dag na het einde van de bemoeiingen en duurt vijf jaar; de laatste dag is dezelfde datum vijf jaar later (`Verjaringstermijn` met `dagZelfTeltMee := false`, de gewone telling van Boek 3).
 
 ### Nagekeken
 
-Nagekeken op 31 december 2026, door een andere agent tegengelezen tegen de officiële tekst, alle artikelen 7:400 tot en met 7:424 (alle leden). Drie fouten in de regels hersteld: 7:400 lid 1 (werk in dienst zonder loon was niet opdracht; stelling `art7_400_in_dienst_zonder_loon`), 7:405 lid 2 (de voorwaarde "indien loon is verschuldigd" ontbrak; stelling `art7_405_lid2_volgorde`), 7:422 lid 3 (de plicht gold ook na faillissement; stelling `art7_422_lid3_dood`). Drie in de toelichting: 7:409 lid 1 (de stelling bewijst het einde, niet de plicht; nu `art7_409_lid2_plicht_stel`), 7:419 en 7:420 lid 1 (verkeerde partij en grond). Boek 6 `ToetsingVoorwaarden.lean` (art. 6:245) is aangepast aan de nieuwe 7:400: alleen het bewijs, de regel niet. Gaten die blijven: 7:404 (slot: aansprakelijkheid van de opdrachtnemer blijft) en 7:422 lid 2 (verbod op afwijking, en het beding dat opzeggen uitsluit).
-- **7:416 lid 1 en 3:68**: art. 3:68 laat zelfwederpartij "tenzij anders is bepaald". Voor de lastgeving geldt 7:416 lid 1 zonder die uitzondering: `art7_416_lid1_als_3_68` bewijst dat het gelijk is aan 3:68 zonder anders bepaald. Andere lezing: 3:68 geldt, en partijen kunnen het anders regelen.
-- **7:422 lid 1**: een herroeping is niet een grond waardoor een lastgeving eindigt; opzegging loopt via 7:408. Bij dood en curatele van de lastgever eindigt de lastgeving pas als de lasthebber het weet (lid 1 onder a); bij faillissement en schuldsanering telt de dag van het feit.
-- **7:423 lid 1**: "noch behoorden te kennen" betekent: de uitsluiting werkt tegen een derde die haar kende of had moeten kennen. Een derde te goeder trouw is beschermd.
-- **7:423 lid 2, slot**: de verdeling van de nalatenschap is de regel van art. 4:13 lid 1 (`art4_13_vanToepassing`). Verdeeld naar die regel, dan gaat de bevoegdheid van de erfgenamen naar de partner.
-- **7:412**: de termijn begint de dag na het einde van de bemoeiingen en duurt vijf jaar; de laatste dag is dezelfde datum vijf jaar later (`Verjaringstermijn` met `dagZelfTeltMee := false`, zoals Boek 3 art. 3:310b en 3:310d het rekenen).
+Op 31 december 2026 opnieuw nagekeken, 7:400 tot en met 7:424, elk lid, door een agent die de regels niet schreef. De eerste tegenlezing had veertien
+echte fouten gemist. Hersteld, met een stelling die de fout had gevangen:
+
+- **7:400 lid 1 en 7:610**: werk voor onbepaalde tijd leek een opdracht (`art7_610_onbepaaldeTijd`).
+- **7:400 lid 2**: één afwijkende afspraak zette de hele afdeling opzij, ook wat 7:413 beschermt (`art7_400_lid2_bronnen`).
+- **7:406 lid 1**: alleen alles of niets, in plaats van "voor zover" (`art7_406_lid1_voorbeeld`).
+- **7:408 lid 3**: alleen bij een opzegging door de consument zelf (`art7_408_lid3_consument`).
+- **7:409 lid 2 en 7:422 lid 4**: de plicht lag bij "de mensen in zijn dienst" in plaats van bij zijn werkgever en vakgenoten (`art7_409_lid2_plicht`).
+- **7:411**: het redelijke deel kon hoger zijn dan het loon (`art7_411_bedrag`).
+- **7:417 lid 4**: ook zonder dubbele lasthebber verviel het loon (`art7_417_lid4_makelaar`).
+- **7:420 en 7:421**: "in eigen naam", "voor overgang vatbaar" en, bij lid 2, de onderlinge verhouding ontbraken (`art7_420_overgang_grenzen`, `art7_421_derde`).
+- **7:422 lid 1**: een lastgeving eindigde niet door opzegging (`art7_422_gronden`).
+- **7:422 lid 2**: het beding dat de lastgever niet kan opzeggen, het afwijkingsverbod en het vertrouwen van de wederpartij (3:74 lid 2) ontbraken (`art7_422_lid2_belang`, `art7_422_lid2_vertrouwen`).
+- **7:423 lid 1 en 2**: de uitsluiting gold ook na het einde, en het beding was er voor iedereen (`art7_423_lid1_uitsluiting`, `art7_423_lid2_opzeggen`).
 
 ### Ontbrekende regelingen en niet nagegaan
 
@@ -1175,9 +1190,8 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Bemid
 | Artikel | Regel |
 |---|---|
 | 7:425 | `art7_425_bemiddeling` (is een opdracht: `art7_425_is_opdracht`) |
-| 7:426 lid 1 | `art7_426_lid1_loonRecht` |
-| 7:426 lid 2 | `art7_426_lid2_loonBijNietUitvoering` |
-| 7:427 | `art7_427_417_inStrijd` (met 7:417 lid 1 en lid 3), `art7_427_417lid2_toestemming` (met 7:417 lid 2), `art7_427_417lid4_geenLoon` (met 7:417 lid 4), `art7_427_418_geenLoon` (met 7:418 lid 1 en 2) |
+| 7:426 lid 1 en 2 | `art7_426_loon` (`Uitvoering426`) |
+| 7:427 | `art7_427_tweeKanten`, `art7_427_417_inStrijd` (met 7:417 lid 1 tot en met 3), `art7_427_417lid4_geenLoon` (met 7:417 lid 4), `art7_427_418_geenLoon` (met 7:418 lid 1 en 2) |
 | 7:428 lid 1 | `art7_428_lid1_agentuur` (7:425 zonder ondergeschiktheid, voor bepaalde of onbepaalde tijd; `art7_428_lid1_is_425_met_duur`) |
 | 7:428 lid 2 | `art7_428_lid2_afdelingGeldt`; `vereist` Wet op het financieel toezicht |
 | 7:428 lid 3 | `art7_428_lid3_geschrift` |
@@ -1189,25 +1203,25 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Bemid
 | 7:430 lid 2 | `art7_430_lid2_documentatie` |
 | 7:430 lid 3 | `art7_430_lid3_waarschuwing` |
 | 7:430 lid 4 | `art7_430_lid4_mededeling` |
-| 7:431 lid 1 | `art7_431_lid1_recht` |
+| 7:431 lid 1 | `Provisiegrond.vervuld`, `art7_431_lid1_recht` |
 | 7:431 lid 2 | `art7_431_lid2_naEinde` |
 | 7:431 lid 3 | `art7_431_lid3_recht` |
-| 7:432 lid 1 | `art7_432_lid1_geachtAanvaard`, `art7_432_lid1_uiterlijk`, `art7_432_lid1_te_laat` (verkeerde verwijzing: zie BEVINDINGEN) |
+| 7:432 lid 1 | `art7_432_lid1_geachtAanvaard`, `art7_432_lid1_uiterlijk` |
 | 7:432 lid 2 | `art7_432_lid2_uitdrukkelijk` |
 | 7:432 lid 3 | `art7_432_lid3_uiterlijk` |
-| 7:433 lid 1 | `art7_433_lid1_periodeGeldig`, `art7_433_lid1_uiterlijk`, `art7_433_lid1_tijdig` |
-| 7:433 lid 2 | `art7_433_lid2_verzoekGedekt`, `art7_433_lid2_deskundige` |
-| 7:433 lid 3 | `art7_433_lid3_plaatsvervanger` |
+| 7:433 lid 1 | `art7_433_lid1_periodeGeldig`, `art7_433_lid1_uiterlijk`, `art7_433_lid1_tijdig`, `art7_433_lid1_opgave` |
+| 7:433 lid 2 | `Stukkenverzoek.toewijsbaar`, `art7_433_lid2_deskundige` |
+| 7:433 lid 3 | `art7_433_lid3_inzageAan` |
 | 7:433 lid 4 | `art7_433_lid4_geheimhouding` |
 | 7:434 | `art7_434_opeisbaar` |
 | 7:435 lid 1 | `art7_435_lid1_beloning` |
 | 7:435 lid 2 | `art7_435_lid2_factoren` (geen formule in de tekst) |
 | 7:436 | `art7_436_onbepaald` |
 | 7:437 lid 1 | `art7_437_lid1_bevoegd`, `art7_437_lid1_termijnMaanden` |
-| 7:437 lid 2 | `art7_437_lid2_minimum`, `art7_437_lid2_gelijk` |
+| 7:437 lid 2 | `art7_437_lid2_minimum`, `art7_437_lid2_toegestaan` |
 | 7:437 lid 3 | `art7_437_lid3_eindeKalendermaand` |
 | 7:438 lid 1 | `art7_438_lid1_eindigt` |
-| 7:438 lid 2 | `art7_438_lid2_tijdig`, `art7_438_lid2_opzegtermijn`, `art7_438_lid2_bevoegde` (`BevoegdeNaOverlijden`) |
+| 7:438 lid 2 | `art7_438_lid2_tijdig`, `art7_438_lid2_opzegtermijn`, `art7_438_lid2_bevoegden` |
 | 7:439 lid 1 | `art7_439_lid1_schadeplichtig` |
 | 7:439 lid 2 | `art7_439_lid2_dringend` |
 | 7:439 lid 3 | `art7_439_lid3_wederpartijSchadeplichtig` |
@@ -1219,14 +1233,14 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Bemid
 | 7:440 lid 5 | `art7_440_lid5_eindtijdstip` |
 | 7:441 lid 1 | `art7_441_lid1_som` |
 | 7:441 lid 2 | `art7_441_lid2_verminderen` |
-| 7:441 lid 3 | `art7_441_lid3_volledig` |
+| 7:441 lid 3 | `art7_441_vergoeding` |
 | 7:442 lid 1 | `art7_442_lid1_recht` |
 | 7:442 lid 2 | `art7_442_lid2_maximum` |
 | 7:442 lid 3 | `art7_442_lid3_tijdig` |
-| 7:442 lid 4 | `art7_442_lid4_geenVergoeding` |
+| 7:442 lid 4 | `Agentuureinde.geenVergoeding` |
 | 7:443 lid 1 | `art7_443_lid1_geldig` |
-| 7:443 lid 2 | `art7_443_lid2_duur` |
-| 7:443 lid 3 | `art7_443_lid3_geenRechten` (de onverwijlde mededeling is een eigen voorwaarde) |
+| 7:443 lid 2 | `art7_443_lid2_geldtOp` |
+| 7:443 lid 3 | `Bedingeinde.geenRechten` |
 | 7:443 lid 4 | `art7_443_lid4_tenietDoen` |
 | 7:444 | `art7_444_verjaard` |
 | 7:445 lid 1 | `art7_445_lid1` (`AgentuurAbsoluut`) |
@@ -1237,25 +1251,24 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 ### Samenhang in Lean
 
 - 7:425 is een opdracht (7:400 lid 1). Een agent in dienst tegen loon, voor bepaalde of onbepaalde tijd, is geen agent (7:610 lid 1, `art7_428_voorbeelden`). Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_met_duur`).
-- 7:427 past 7:417 lid 2 (toestemming), lid 3 (loon) en lid 4 (geen loon bij een onroerende koop of huur, met een consument die koper of huurder is) en 7:418 lid 2 (meldplicht) toe op de tussenpersoon (`art7_427_417_lid2_lid4`, `art7_427_toestemming_verlies`, `art7_427_voorbeelden`).
+- 7:427 past 7:417 lid 1 tot en met 4 en 7:418 toe op de tussenpersoon (`art7_427_voorbeelden`, `art7_427_417_lid4`).
 - 7:436 maakt de overeenkomst onbepaald; 7:437 lid 1 geeft dan de opzegbevoegdheid. Zonder afspraak is de termijn van 7:437 lid 1 bij een looptijd van nul jaar vier maanden, en dat is ook wat 7:438 lid 2 zelf noemt (`art7_438_voorbeelden`).
 - 7:438 lid 2 gebruikt de wettelijke verdeling van 4:13.
-- 7:440 lid 1 onder a gebruikt de dringende reden van 7:439 lid 2. 7:440 lid 2 en 7:439 lid 3 bepalen de schadeplicht; 7:441 lid 1 rekent met 7:439 lid 1 en 7:440 lid 2.
-- 7:442 lid 4 onder a gebruikt 7:439 lid 3 met de rollen omgekeerd. 7:443 lid 3 gebruikt 7:439 lid 1 (onder a) en 7:440 lid 2 (onder c); onder b is de onverwijlde mededeling een eigen voorwaarde naast het verwijt uit 7:439 lid 3 (`art7_443_lid3_onverwijld`).
+- 7:440 lid 1 onder a gebruikt de dringende reden van 7:439 lid 2. 7:441 lid 1 rekent met de schadeplicht van 7:439 lid 1 en 7:440 lid 2 (`art7_441_voorbeelden`).
+- 7:442 lid 4 onder a gebruikt 7:439 lid 3 met de rollen omgekeerd. 7:443 lid 3 gebruikt 7:439 lid 1 (onder a) en lid 3 (onder b) en 7:440 lid 2 (onder c) (`art7_443_lid3_onverwijld`).
 - 7:445 lid 1 noemt 7:401 tot en met 7:403 en 7:426 lid 2, maar die regels worden hier niet gebruikt (zie hieronder).
 
 ### Open normen en wat niet is gemodelleerd
 
 - Invoer, zoals de tekst vraagt: "kennelijke wanverhouding" (7:429 lid 4) en het deel dat de rechter laat staan; "redelijke termijn" (7:430 lid 4, 7:431 lid 2); "nodig in de omstandigheden" (7:430 lid 1 en 2); "aanzienlijk geringere mate" en "redelijkerwijs niet voor zijn rekening" (7:430 lid 3, 7:435 lid 1); "dringende reden" (7:439 lid 2); "billijk" en "verandering in de omstandigheden" (7:431 lid 3, 7:440 lid 1 onder b, 7:442 lid 1 onder b); "onbillijk benadeeld" (7:443 lid 4); "aanzienlijke voordelen" en "aanmerkelijk" (7:442 lid 1 onder a); het bedrag van de beloning, de som en de vergoeding (7:441, 7:442 lid 2); "bemiddeling" (7:428 lid 1), die uit de prestatie niet blijkt.
 - Niet gemodelleerd: de inhoud van een schriftelijke afspraak die van het delcredere-beding afwijkt (7:429 lid 2; `Delcredere.schriftelijkAnders` is alleen een vlag). De Wft zelf: 7:428 lid 2 maakt de hele afdeling niet van toepassing, maar de andere regels hangen niet af van `afdelingGeldt`.
-- Niet gemodelleerd: "voor zover" in 7:442 lid 1 en 7:443 lid 1 maakt van elk onderdeel een Bool; een deel van een bedrag of van een gebied is niet vastgelegd. In 7:443 lid 1 onder b zijn "het gebied" en "de klantenkring" één Bool.
+- Niet gemodelleerd: "voor zover" in 7:442 lid 1 en 7:443 lid 1 maakt van elk onderdeel een Bool; een deel van een bedrag of van een gebied is niet vastgelegd.
 - 7:435 lid 2 zegt dat de verdiende provisie en de besparingen meetellen, zonder formule; de regel legt alleen vast dat ze meetellen.
-- Invoer, aanvullend: "schriftelijke opgave" en "de gegevens waarop de berekening berust" (7:433 lid 1): de regel legt de periode en de deadline vast, niet de inhoud van de opgave. Reden: wat er in de opgave staat, is een feit van de principaal.
 - "Alle andere factoren" (7:435 lid 2) en "de verdiende provisie en andere factoren" (7:441 lid 1): de tekst geeft geen formule, dus de beloning en de som zijn invoer. Reden: het gewicht van die factoren is een oordeel.
 - 7:444 zonder stuiting van de verjaring (Boek 3).
-- 7:445 lid 1 noemt 7:401 tot en met 7:403 en 7:426 lid 2 als dwingend. Of de opdrachtregels op de agentuur van toepassing zijn, zegt de tekst niet; hier is alleen het verbod vastgelegd, niet gekoppeld aan `Opdracht.lean`.
-- De berekening van het gemiddelde in 7:442 lid 2 (de laatste vijf jaren, of de hele duur bij een kortere overeenkomst): het bedrag `beloningEenJaar` is invoer. Reden: de rekenregel is een feit dat partijen vaststellen; het model legt de grens vast, niet de berekening.
-- De agentuur is een bemiddelingsovereenkomst van 7:425 zonder ondergeschiktheid (`art7_428_lid1_is_425_met_duur`); de eigen omschrijving van 7:428 lid 1 komt daarbovenop. Welke regels van 7:425 tot 7:427 op de agentuur gelden, is niet uitgewerkt: 7:426 gaat over loon, de handelsagent krijgt provisie. Of de afdelingen 3 en 4 elkaar uitsluiten, zegt de tekst niet en is niet nagegaan.
+- 7:445 lid 1 noemt 7:401 tot en met 7:403 en 7:426 lid 2 als dwingend. Die bepalingen gelden dus ook voor de agentuur; hier is alleen het verbod vastgelegd.
+- 7:429 lid 4, tweede zin (waar de rechter op let) en 7:436 ("op dezelfde voorwaarden") staan alleen in de toelichting.
+- De agentuur is een bemiddelingsovereenkomst van 7:425 zonder ondergeschiktheid en met een duur (`art7_428_lid1_is_425_met_duur`). De wet past 7:426 zelf op de handelsagent toe (7:432 lid 1, 7:445 lid 1).
 - Rechtspraak, literatuur en de parlementaire geschiedenis van de agentuur (handelsagent) zijn niet geraadpleegd.
 
 ### Gekozen lezingen
@@ -1264,18 +1277,18 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 - **7:427**: een tussenpersoon die voor de wederpartij werkt of zelf als wederpartij optreedt (`art7_427_tweeKanten`), is in 7:417 lid 1 een dubbele lasthebber, en 7:418 geldt dan niet naast 7:417 (`alGeregeldIn416Of417`). Voor 7:417 lid 2 geldt de opdrachtgever als consument; voor lid 4 volstaat dat de opdrachtgever of de wederpartij consument is; het loon vervalt jegens de koper of huurder. Andere lezing: 7:418 geldt ook daarnaast. De tweede zin leest als uitbreiding: de regel geldt met of zonder loon.
 - **7:428 lid 1, zonder ondergeschikt te zijn**: niet "in dienst" in de zin van 7:610. Andere lezing: ondergeschiktheid als feit (gezag in de praktijk). De agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_met_duur`); andere lezing: een eigen overeenkomst naast 7:425, zonder die koppeling.
 - **7:426 lid 2**: "hem" in "niet aan hem kan worden toegerekend" is de opdrachtgever.
-- **7:432 lid 1, "krachtens artikel 426"**: de XML zegt "krachtens artikel 426". Gelezen als 7:431 lid 1, omdat 7:426 over loon bij bemiddeling gaat en de agent provisie krijgt. Zie BEVINDINGEN.md en `@[verkeerdeVerwijzing]` bij `art7_432_lid1_te_laat`. Andere lezing: letterlijk 7:426; dan volgt uit 7:432 lid 1 geen provisierecht.
 - **7:432 lid 1, termijn**: de in de overeenkomst bepaalde uiterste dag (invoer); anders één maand na de mededeling van de order. De redelijke termijn van 7:430 lid 4 is hier niet dezelfde invoer als de termijn in de overeenkomst.
 - **7:433 lid 1**: voor de twee- en driemaandelijkse opgave geldt dezelfde deadline: het einde van de maand na het einde van de periode. Andere lezing: de deadline loopt anders, maar de tekst zegt dat niet.
 - **7:433 lid 4**: de handelsagent is altijd gebonden. De deskundige en de derde zijn niet gebonden tegenover de handelsagent voor een gegeven uit lid 1. Andere lezing: ook zij zijn gebonden.
-- **7:437 lid 1, vermeerderingen**: cumulatief, dus na zes jaar zeven maanden (4 + 1 + 2). Andere lezing: de tweede vermeerdering vervangt de eerste, dus zes maanden (4 + 2).
+- **7:442 lid 2**: het gemiddelde per jaar is de beloning over de laatste vijf jaar (of de hele, kortere duur) gedeeld door de duur in maanden, maal twaalf.
+- **7:437 lid 1, vermeerderingen**: vier maanden, na drie jaar vijf en na zes jaar zes; elke vermeerdering hoort bij de vier maanden. Andere lezing: zij tellen op, dus na zes jaar zeven.
 - **7:437 lid 2, eerste zin**: "jaar" is het jaar van de overeenkomst waarin de opzegging wordt gedaan (1 is het eerste jaar). Andere lezing: het jaar waarin de opzeggingstermijn loopt.
 - **7:438 lid 2, negen maanden**: een opzegging op de dag die negen maanden na het overlijden valt, telt nog mee (`≤ maandenLater`). Andere lezing: die dag telt niet mee.
 - **7:440 lid 4**: de week van indiening telt als week 0; "de vierde week volgende op" is week 4. Andere lezing: 28 dagen na indiening.
 - **7:442 lid 3**: een mededeling op de dag één jaar na het einde telt nog mee (`≤ jarenLater`). Andere lezing: strikt vóór die dag.
 - **7:443 lid 3 onder b**: de dringende reden moet onverwijld aan de principaal zijn gemeld, en de principaal moet een verwijt treffen. De onverwijld-eis is een eigen voorwaarde, naast het verwijt van 7:439 lid 3. Andere lezing: de onverwijld-eis zit al in 7:439 lid 3, en de losse voorwaarde is dan overbodig. De gevolgen staan in `art7_443_lid3_onverwijld`.
 - **7:444**: de dag van het feit telt niet mee, zoals `Verjaringstermijn` van Boek 3 (7:412).
-- **7:445 lid 1**: een afwijking van de absoluut dwingende artikelen is nietig (art. 3:40 lid 1), zoals bij 7:413 lid 1. De tekst zegt het niet uitdrukkelijk.
+- **7:445 lid 1**: een afwijking is nietig (3:40 lid 2): het verbod geldt voor beide partijen. Andere lezing: vernietigbaar waar het artikel alleen de agent beschermt.
 - **7:445 lid 2**: een afwijking ten nadele van de handelsagent is vernietigbaar (art. 3:40 lid 2, `halfdwingend`).
 
 ### Breekproef
@@ -1290,9 +1303,23 @@ Steekproef van de coördinator, 31 december 2026: vijf getrokken artikelen uit 7
 beide bij 7:427 en hersteld met een stelling: een tussenpersoon die zelf als wederpartij optreedt ontbrak, en 7:417 lid 4 eiste dat de koper of huurder zelf
 de consument is.
 
-Nagekeken op 31 december 2026, door drie andere agents tegengelezen tegen de officiële tekst, alle artikelen 7:425 tot en met 7:445 (alle leden die een regel hebben, en de leden die alleen een gat zijn). Gevonden en hersteld: 7:443 lid 3 onder b zonder de onverwijld-eis (een fout in de regel; stelling `art7_443_lid3_onverwijld`); 7:427 zonder 417 lid 2 en lid 4 (gat; stellingen `art7_427_417_lid2_lid4`); 7:428 lid 1 los van 7:425 (`art7_428_lid1_is_425_met_duur`); de verwisselde naam van de uitzondering in 7:429 lid 3 (eigen naam tegenover "in naam van de principaal"); het loon van 7:427 lid 4 dat ook een consument-verkoper beschermde; en acht docstrings die meer beloofden dan het bewijs. In de laatste ronde is de docstring van 7:443 lid 3 onder b omgedraaid gevonden en hersteld.
+Op 31 december 2026 opnieuw nagekeken, 7:425 tot en met 7:445, elk lid, door een agent die de regels niet schreef. Eerdere lezingen hadden dertien echte
+fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 
-Blijft open: de stelling `art7_427_toestemming_verlies` herhaalt de definitie en vangt zelf geen fout; de controle staat in `art7_427_417_lid2_lid4`. De 'zekere tijd' van 7:610 lid 1, die 7:400 en 7:425 gebruiken, is een lezing (zie 7:400 lid 1 bij afdeling 1 en 2). Bij 7:432 lid 1 moet de aanroeper een termijn omrekenen naar een dag; dat wordt niet afgedwongen.
+- **7:426**: lid 1 en lid 2 spraken elkaar tegen als het loon van de uitvoering afhing (`art7_426_voorbeelden`).
+- **7:428 lid 1**: "voor een bepaalde of een onbepaalde tijd" ontbrak (`art7_428_lid1_is_425_met_duur`).
+- **7:430 lid 2 en 4**: twee plichten zaten in één vlag (`art7_430_voorbeelden`).
+- **7:431 lid 3**: een nieuwe agent zonder voorganger kreeg niets als zijn recht uit lid 1 kwam (`art7_431_lid3_opvolger`).
+- **7:432 lid 1**: een order gold al als aanvaard terwijl de termijn nog liep (`art7_432_lid1_termijnLoopt`).
+- **7:433 lid 3**: ook een mondelinge afspraak telde (`art7_433_voorbeelden`).
+- **7:437 lid 1**: na zes jaar zeven maanden in plaats van zes (`art7_437_voorbeelden`).
+- **7:437 lid 2**: een kortere termijn voor de principaal kon toch (`art7_437_voorbeelden`).
+- **7:441 lid 3**: volledige schadevergoeding kwam niet in de plaats van de som (`art7_441_voorbeelden`).
+- **7:442 lid 4 onder b**: elke ziekte was genoeg, ook als de agent gewoon verder kon (`art7_442_voorbeelden`).
+- **7:443 lid 1 en 2**: een klantenkring zonder gebied was genoeg, en een beding van drie jaar gold helemaal niet (`art7_443_lid2_twee_jaar`).
+- **7:445 lid 2**: ook een afwijking ten gunste van de agent was vernietigbaar (`art7_445_voorbeelden`).
+
+Verworpen als bevinding: 7:432 lid 1 verwijst niet verkeerd naar 7:426. De agentuur is een bemiddelingsovereenkomst en 7:445 lid 1 noemt 7:426 zelf.
 
 ### Titel 2: de naam
 

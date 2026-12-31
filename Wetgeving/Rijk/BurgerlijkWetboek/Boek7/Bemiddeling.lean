@@ -40,24 +40,35 @@ theorem art7_425_voorbeelden : art7_425_bemiddeling ⟨.werk .dienst false .geen
 
 /-! ## Loon en de uitvoering van de bemiddelde overeenkomst (art. 7:426) -/
 
-/-- Art. 7:426 lid 1: de tussenpersoon heeft recht op loon zodra door zijn bemiddeling de overeenkomst tussen de opdrachtgever en de derde tot
-stand is gekomen. `bemiddelingsovereenkomst`: de overeenkomst is er een als bedoeld in art. 7:425. -/
-@[artikel "7:426" 1]
-def art7_426_lid1_loonRecht (bemiddelingsovereenkomst totStandDoorBemiddeling : Bool) : Bool :=
-  bemiddelingsovereenkomst && totStandDoorBemiddeling
-
-/-- Art. 7:426 lid 2: is het recht op loon afhankelijk gesteld van de uitvoering van de bemiddelde overeenkomst en wordt die niet uitgevoerd, dan
-is de opdrachtgever het loon toch verschuldigd, tenzij de niet-uitvoering niet aan hem kan worden toegerekend. Het resultaat is `true` als het
-loon er zo is. Zonder afhankelijkheid, of bij uitvoering, zegt lid 2 niets; dat is lid 1. -/
+/-- Hoe het met de bemiddelde overeenkomst afloopt (art. 7:426 lid 2). -/
 @[artikel "7:426" 2]
-def art7_426_lid2_loonBijNietUitvoering (loonAfhankelijkVanUitvoering nietUitgevoerd toerekenbaarAanOpdrachtgever : Bool) : Bool :=
-  loonAfhankelijkVanUitvoering && nietUitgevoerd && toerekenbaarAanOpdrachtgever
+inductive Uitvoering426 where
+  | uitgevoerd
+  /-- Nog niet uitgevoerd, en dat kan nog. -/
+  | nogNiet
+  /-- Zij wordt niet uitgevoerd. `toerekenbaar`: dat kan de opdrachtgever worden toegerekend. -/
+  | nietUitgevoerd (toerekenbaar : Bool)
+  deriving DecidableEq, Repr
 
-/-- **Zonder loon bij de bemiddeling geen loonrecht, en bij niet-uitvoering blijft het loon alleen staan als de opdrachtgever de schuld heeft.** -/
-theorem art7_426_voorbeelden : art7_426_lid1_loonRecht (art7_425_bemiddeling ⟨.werk .dienst false .geen, .geen⟩ true) true = false ∧
-    art7_426_lid1_loonRecht (art7_425_bemiddeling ⟨.werk .dienst false .geen, .geld⟩ true) true = true ∧
-    art7_426_lid2_loonBijNietUitvoering true true true = true ∧ art7_426_lid2_loonBijNietUitvoering true true false = false ∧
-    art7_426_lid2_loonBijNietUitvoering true false true = false ∧ art7_426_lid2_loonBijNietUitvoering false true true = false := by decide
+/-- Art. 7:426 lid 1 en 2: heeft de tussenpersoon recht op loon? Zodra door zijn bemiddeling de overeenkomst tussen de opdrachtgever en de derde tot stand is gekomen (lid 1). Hangt het loon af van de uitvoering
+(`uitvoering` is dan niet `none`), dan is het verschuldigd als de overeenkomst is uitgevoerd, en ook als zij niet wordt uitgevoerd, tenzij dat de opdrachtgever niet kan worden toegerekend (lid 2).
+`bemiddelingsovereenkomst`: zie art. 7:425. -/
+@[artikel "7:426" 1, artikel "7:426" 2]
+def art7_426_loon (bemiddelingsovereenkomst totStandDoorBemiddeling : Bool) (uitvoering : Option Uitvoering426) : Bool :=
+  bemiddelingsovereenkomst && totStandDoorBemiddeling && match uitvoering with
+    | none | some .uitgevoerd => true
+    | some .nogNiet => false
+    | some (.nietUitgevoerd toerekenbaar) => toerekenbaar
+
+/-- **Een makelaar heeft zijn loon verdiend zodra de koop is gesloten, ook als die later niet doorgaat.** Is het loon van de levering afhankelijk gemaakt, dan krijgt hij het ook als de levering door toedoen van zijn eigen
+opdrachtgever niet doorgaat. Zonder afgesproken loon is er geen bemiddelingsovereenkomst en geen loon. -/
+theorem art7_426_voorbeelden (t : Bool) (u : Option Uitvoering426) : let b := art7_425_bemiddeling ⟨.werk .dienst false .geen, .geld⟩ true
+    art7_426_loon b true none = true ∧ art7_426_loon b false u = false ∧ art7_426_loon b true (some (.nietUitgevoerd t)) = t ∧ art7_426_loon b true (some .uitgevoerd) = true ∧
+    art7_426_loon b true (some .nogNiet) = false ∧ art7_426_loon (art7_425_bemiddeling ⟨.werk .dienst false .geen, .geen⟩ true) true u = false := by
+  refine ⟨by decide, by simp [art7_426_loon], ?_, by decide, by decide, ?_⟩
+  · cases t <;> decide
+  · have h : art7_425_bemiddeling ⟨.werk .dienst false .geen, .geen⟩ true = false := by decide
+    simp [art7_426_loon, h]
 
 /-! ## De regels van de lastgeving voor de tussenpersoon (art. 7:427) -/
 
@@ -66,13 +77,13 @@ als wederpartij optreedt": beide staan aan twee kanten, en voor beide gelden de 
 @[artikel "7:427"]
 def art7_427_tweeKanten (werktVoorWederpartij zelfWederpartij : Bool) : Bool := werktVoorWederpartij || zelfWederpartij
 
-/-- Art. 7:427, met art. 7:417 lid 1 en lid 3: de artikelen 417 en 418 gelden voor een overeenkomst waarbij een partij verplicht of bevoegd is als
+/-- Art. 7:427, met art. 7:417 lid 1 tot en met 3: de artikelen 417 en 418 gelden voor een overeenkomst waarbij een partij verplicht of bevoegd is als
 tussenpersoon werkzaam te zijn (art. 7:425). `tweeKanten`: hij werkt ook voor de wederpartij of treedt zelf
 als wederpartij op (`art7_427_tweeKanten`); in art. 7:417 lid 1 is hij dan "tevens lasthebber van de wederpartij". `tussenpersoonRelatie`: de verplichting of bevoegdheid; of hij loon heeft, doet er niet toe (de
-tweede zin van art. 7:427 is "mede ... indien de tussenpersoon geen recht op loon heeft"). Het resultaat is `true` als hij in strijd met 417 lid 1 handelt. -/
+tweede zin van art. 7:427 is "mede ... indien de tussenpersoon geen recht op loon heeft"). Het resultaat is `true` als hij in strijd met 417 lid 1 of 2 handelt; dan vervalt zijn loon (lid 3). -/
 @[artikel "7:427"]
-def art7_427_417_inStrijd (tussenpersoonRelatie tweeKanten inhoudNauwkeurig : Bool) : Bool :=
-  tussenpersoonRelatie && !art7_417_lid1_tweeLastgevers tweeKanten inhoudNauwkeurig
+def art7_427_417_inStrijd (tussenpersoonRelatie tweeKanten inhoudNauwkeurig opdrachtgeverConsument schriftelijkeToestemming : Bool) : Bool :=
+  tussenpersoonRelatie && art7_417_inStrijd tweeKanten inhoudNauwkeurig opdrachtgeverConsument schriftelijkeToestemming
 
 /-- Art. 7:427, met art. 7:418 lid 1 en 2: de meldplicht bij een eigen belang geldt voor de tussenpersoon, buiten de gevallen van 7:416 en 7:417;
 een tussenpersoon aan `tweeKanten` valt onder 7:417. `gemeld`: de opdrachtgever is ingelicht. Het resultaat is `true` als de
@@ -82,12 +93,6 @@ def art7_427_418_geenLoon (tussenpersoonRelatie tweeKanten belangBijTotstandkomi
   tussenpersoonRelatie &&
     art7_418_lid2_geenLoon (art7_418_lid1_meldplicht belangBijTotstandkoming tweeKanten inhoudNauwkeurig) gemeld
 
-/-- Art. 7:427, met art. 7:417 lid 2: de toestemming van een consument-opdrachtgever is nodig voor de tussenpersoon aan `tweeKanten`. `opdrachtgeverConsument`: de opdrachtgever is een natuurlijk persoon als bedoeld in art. 7:408 lid 3. Het resultaat is `true` als de regel
-is nageleefd (zonder tussenpersoonsrelatie of zonder dubbel werk is er niets te toetsen). -/
-@[artikel "7:427"]
-def art7_427_417lid2_toestemming (tussenpersoonRelatie tweeKanten opdrachtgeverConsument schriftelijkeToestemming : Bool) : Bool :=
-  !tussenpersoonRelatie || art7_417_lid2_toestemming tweeKanten opdrachtgeverConsument schriftelijkeToestemming
-
 /-- Art. 7:427, met art. 7:417 lid 4: staat de tussenpersoon aan `tweeKanten`, gaat het over de koop, verkoop, huur of verhuur van een onroerende zaak,
 en is een van beide opdrachtgevers consument, dan heeft hij geen recht op loon jegens de koper of huurder. Of die consument de koper of de verkoper is,
 maakt niet uit. `opdrachtgeverIsKoperOfHuurder`: het gaat om het loon van deze opdrachtgever, en die koopt of huurt. Het resultaat is `true` als de
@@ -95,45 +100,29 @@ tussenpersoon dat loon verliest. -/
 @[artikel "7:427"]
 def art7_427_417lid4_geenLoon (tussenpersoonRelatie tweeKanten opdrachtgeverConsument wederpartijConsument opdrachtgeverIsKoperOfHuurder
     onroerendeKoopOfHuur : Bool) : Bool :=
-  tussenpersoonRelatie && tweeKanten && opdrachtgeverIsKoperOfHuurder &&
-    art7_417_lid4_geenLoon (opdrachtgeverConsument || wederpartijConsument) onroerendeKoopOfHuur
+  tussenpersoonRelatie && art7_417_lid4_geenLoon tweeKanten (opdrachtgeverConsument || wederpartijConsument) onroerendeKoopOfHuur opdrachtgeverIsKoperOfHuurder
 
 /-- **Een tussenpersoon die zelf als wederpartij optreedt, wordt behandeld als een die voor de wederpartij werkt: staat de inhoud niet nauwkeurig vast,
 dan handelt hij in strijd met 7:417 en is zijn loon nul.** -/
 @[artikel "7:427", artikel "7:417" 3]
-theorem art7_427_zelfWederpartij (loon : Nat) :
-    art7_427_417_inStrijd true (art7_427_tweeKanten false true) false = true ∧
-    art7_427_417_inStrijd true (art7_427_tweeKanten true false) false = true ∧
-    art7_427_417_inStrijd true (art7_427_tweeKanten false false) false = false ∧
-    art7_417_lid3_loon (art7_427_417_inStrijd true (art7_427_tweeKanten false true) false) loon = 0 := by
-  refine ⟨by decide, by decide, by decide, ?_⟩
-  simp [art7_417_lid3_loon, art7_427_417_inStrijd, art7_427_tweeKanten, art7_417_lid1_tweeLastgevers]
+theorem art7_427_zelfWederpartij (loon : Nat) (c t : Bool) :
+    art7_427_417_inStrijd true (art7_427_tweeKanten true false) false c t = art7_427_417_inStrijd true (art7_427_tweeKanten false true) false c t ∧
+    art7_427_417_inStrijd true (art7_427_tweeKanten false false) false c t = false ∧
+    art7_417_lid3_loon (art7_427_417_inStrijd true (art7_427_tweeKanten false true) false c t) loon = 0 := by
+  cases c <;> cases t <;>
+    simp [art7_417_lid3_loon, art7_427_417_inStrijd, art7_427_tweeKanten, art7_417_inStrijd, art7_417_lid1_tweeLastgevers, art7_417_lid2_toestemming]
 
-/-- **Een tussenpersoon die voor de wederpartij werkt en niet nauwkeurig optreedt, verliest zijn loon (417 lid 3); een nauwkeurige inhoud niet.** Een
-tussenpersoon met een eigen belang die niet meldt, verliest zijn loon (418 lid 2), en niet wanneer hij meldt of voor de wederpartij werkt. Zonder
-tussenpersoonsrelatie gebeurt niets. -/
-theorem art7_427_voorbeelden : art7_427_417_inStrijd true true false = true ∧ art7_427_417_inStrijd true true true = false ∧
-    art7_427_417_inStrijd true false false = false ∧ art7_427_417_inStrijd false true false = false ∧
-    art7_417_lid3_loon (art7_427_417_inStrijd true true false) 100000 = 0 ∧
-    art7_417_lid3_loon (art7_427_417_inStrijd true false false) 100000 = 100000 ∧
+/-- **Een tussenpersoon die voor beide kanten werkt, verliest zijn loon als de inhoud niet nauwkeurig vaststaat of een consument geen schriftelijke toestemming gaf (417 lid 1 tot en met 3).** Een
+tussenpersoon met een eigen belang die niet meldt, verliest zijn loon (418 lid 2), en niet wanneer hij meldt. Werkt hij voor beide kanten, dan geldt 417 en niet 418. -/
+theorem art7_427_voorbeelden : (∀ w n c s : Bool, art7_427_417_inStrijd true w n c s = true ↔ w = true ∧ (n = false ∨ (c = true ∧ s = false))) ∧
+    (∀ w n c s : Bool, art7_427_417_inStrijd false w n c s = false) ∧
     art7_427_418_geenLoon true false true false false = true ∧ art7_427_418_geenLoon true false true false true = false ∧
     art7_427_418_geenLoon true true true false false = false ∧ art7_427_418_geenLoon false false true false false = false := by decide
 
-/-- **Een tussenpersoon die voor de wederpartij werkt, heeft de toestemming van een consument-opdrachtgever nodig (417 lid 2); zonder die toestemming
-is zijn loon nul (417 lid 3). Koopt of huurt de opdrachtgever een onroerende zaak, en is hij of de wederpartij consument, dan heeft de tussenpersoon aan
-twee kanten geen loon jegens hem (417 lid 4). Dat geldt voor elke combinatie van de feiten.** -/
-theorem art7_427_417_lid2_lid4 :
-    (∀ w c s : Bool, art7_427_417lid2_toestemming true w c s = false ↔ (w = true ∧ c = true ∧ s = false)) ∧
-    (∀ w c s : Bool, art7_427_417lid2_toestemming false w c s = true) ∧
+/-- **Koopt of huurt de opdrachtgever een onroerende zaak, en is hij of de wederpartij consument, dan heeft de tussenpersoon aan twee kanten geen loon jegens hem (417 lid 4).** -/
+theorem art7_427_417_lid4 :
     (∀ c w k o : Bool, art7_427_417lid4_geenLoon true true c w k o = true ↔ ((c = true ∨ w = true) ∧ k = true ∧ o = true)) ∧
     (∀ t c w k o : Bool, art7_427_417lid4_geenLoon false t c w k o = false) ∧
     (∀ t c w k o : Bool, art7_427_417lid4_geenLoon t false c w k o = false) := by decide
-
-/-- **Zonder de toestemming van 417 lid 2 is het loon nul, bij elk bedrag en elke combinatie van de feiten.** -/
-theorem art7_427_toestemming_verlies (loon : Nat) : ∀ t w c s : Bool,
-    art7_427_417lid2_toestemming t w c s = false → art7_417_lid3_loon (!art7_427_417lid2_toestemming t w c s) loon = 0 := by
-  intro t w c s h
-  rw [h]
-  simp [art7_417_lid3_loon]
 
 end Wetgeving.BurgerlijkWetboek

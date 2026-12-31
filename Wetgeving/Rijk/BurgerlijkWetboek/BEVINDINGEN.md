@@ -406,7 +406,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Bemiddeling en agentuur
 
-- **7:432 lid 1 geeft de handelsagent het "recht op provisie krachtens artikel 426"; bedoeld is 7:431 lid 1.** Artikel 7:426 geeft de tussenpersoon van een bemiddelingsovereenkomst loon en kent geen provisie; het provisierecht van de handelsagent staat in 7:431 (`art7_432_lid1_tijdig`). Wij lezen de verwijzing zo; letterlijk genomen zegt 7:432 lid 1 dan niets over provisie.
 
 ### Vaststelling (titel 15)
 
