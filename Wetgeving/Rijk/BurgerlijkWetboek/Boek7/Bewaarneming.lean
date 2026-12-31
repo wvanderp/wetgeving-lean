@@ -152,7 +152,7 @@ in acht? Zo niet, dan is dat zijn schuld als hulppersoon (art. 6:76), als de bew
 @[artikel "7:603" 3, artikel "6:76"]
 def art7_603_lid3_oorzaak (staatIn zorgVanOnderbewaarnemer : Bool) : Oorzaak := { schuldHulppersoon := staatIn && !zorgVanOnderbewaarnemer }
 
-/-- **Een fout van de onderbewaarnemer telt als een eigen fout; heeft die goed opgepast, dan is niemand iets te verwijten.** -/
+/-- **Een fout van de onderbewaarnemer telt als een eigen fout; heeft die goed opgepast, dan is er voor hem niets te verwijten.** -/
 theorem art7_603_lid3_alsEigen (s z : Bool) : (art7_603_lid3_oorzaak true z).toerekenbaar = (art7_602_oorzaak z).toerekenbaar ∧
     (art7_603_lid3_oorzaak s z).toerekenbaar = (s && !z) := by cases s <;> cases z <;> decide
 
@@ -167,9 +167,9 @@ theorem art7_603_gebruik_en_onderbewaring :
 theorem art7_603_alleenAls : ∀ t n : Bool, (art7_603_lid1_gebruik t n = true → t = true ∨ n = true) ∧
     (art7_603_lid2_onderbewaring t n = true → t = true ∨ n = true) := by decide
 
-/-- Art. 7:603 lid 3: een gratis bewaarnemer die door niet-toerekenbare omstandigheden moest onderbewaren, is niet aansprakelijk. Tegen
-loon, ook met een tegenprestatie anders dan geld (de lezing van `bewaarloonBedongen`), of zonder die noodzaak, blijft hij aansprakelijk.
-Een beroepsbewaarnemer heeft loon en blijft aansprakelijk. -/
+/-- Art. 7:603 lid 3: een gratis bewaarnemer die door niet-toerekenbare omstandigheden moest onderbewaren, staat niet in voor de onderbewaarnemer. Tegen
+loon, ook met een tegenprestatie anders dan geld (de lezing van `bewaarloonBedongen`), of zonder die noodzaak, staat hij wel voor hem in.
+Een beroepsbewaarnemer heeft loon en staat dus ook voor hem in. -/
 theorem art7_603_lid3_uitzondering :
     art7_603_lid3_staatIn bewaringVoorbeeldOmNiet false true = false ∧
       art7_603_lid3_staatIn { bewaringVoorbeeldOmNiet with tegenprestatie := .geld } false true = true ∧
@@ -178,7 +178,7 @@ theorem art7_603_lid3_uitzondering :
       art7_603_lid3_staatIn bewaringVoorbeeldOmNiet true true = true := by decide
 
 /-- Art. 7:603 lid 3, met noodzaak (`genoodzaakt` is waar), voor een tegenprestatie anders dan geld, zonder beroep. Onder de breed-lezing
-van `bewaarloonBedongen` is de bewaring tegen loon en blijft de bewaarnemer aansprakelijk. Onder de andere lezing, alleen geld is
+van `bewaarloonBedongen` is de bewaring tegen loon en staat de bewaarnemer in voor de ander. Onder de andere lezing, alleen geld is
 bewaarloon, is hij bevrijd. -/
 theorem art7_603_lid3_lezingGeld :
     art7_603_lid3_staatIn { bewaringVoorbeeldOmNiet with tegenprestatie := .anders } false true = true ∧
@@ -187,7 +187,7 @@ theorem art7_603_lid3_lezingGeld :
       art7_603_lid3_staatIn bewaringVoorbeeldOmNiet false false = true := by
   decide
 
-/-- Art. 7:603 lid 3: over alle contracten en alle Bools geldt: een aansprakelijkheid die uitblijft, vraagt een tegenprestatie `geen`, geen
+/-- Art. 7:603 lid 3: over alle contracten en alle Bools geldt: niet instaan voor de onderbewaarnemer vraagt een tegenprestatie `geen`, geen
 beroep, en een noodzaak. Voorbehoud: dit geldt met de lezing van `bewaarloonBedongen` (een tegenprestatie die niet `geen` is, is
 bewaarloon). Met `bewaarloonGeldLezing` is ook een tegenprestatie anders bevrijd, en de stelling zegt dan `tegenprestatie ≠ .geld`. -/
 theorem art7_603_lid3_alleenBevrijd :
@@ -276,11 +276,11 @@ def art7_606_schade (oorzaken : List Oorzaak) : Option VerdelingAansprakelijkhei
     some (art6_6_verdeling false (if 2 ≤ oorzaken.length then some .hoofdelijk else none) none false)
   else none
 
-/-- Art. 7:606: de teruggave is hoofdelijk, en de schade ook zodra één van de bewaarnemers iets te verwijten valt: dan staat ook de ander voor het geheel in. -/
-theorem art7_606_hoofdelijk :
+/-- Art. 7:606: de teruggave is hoofdelijk, en de schade ook zodra bij één van de bewaarnemers de oorzaak hem kan worden toegerekend, wie van hen dat ook is: dan staat ook de ander voor het geheel in. Bij één bewaarnemer is er niets te verdelen. -/
+theorem art7_606_hoofdelijk (oorzaken : List Oorzaak) (h : 2 ≤ oorzaken.length) (ht : oorzaken.any Oorzaak.toerekenbaar = true) :
     art7_606_teruggave = .hoofdelijk ∧
-      art7_606_schade [art7_602_oorzaak false, art7_602_oorzaak true] = some .hoofdelijk ∧
-      art7_606_schade [art7_602_oorzaak false] = some .gelijk := ⟨rfl, rfl, rfl⟩
+      art7_606_schade oorzaken = some .hoofdelijk ∧
+      art7_606_schade [art7_602_oorzaak false] = some .gelijk := ⟨rfl, by simp [art7_606_schade, ht, h, art6_6_verdeling], rfl⟩
 
 /-- **Gaat de zaak door overmacht verloren, dan betaalt geen van de bewaarnemers iets, ook niet ieder een deel.** -/
 theorem art7_606_overmacht (oorzaken : List Oorzaak) (h : ∀ o ∈ oorzaken, o.toerekenbaar = false) : art7_606_schade oorzaken = none := by
@@ -381,9 +381,11 @@ theorem art7_608_lid3_voorbeeld :
 /-- Art. 7:608 lid 4: is de grens niet inroepbaar, dan telt de vordering buiten overeenkomst onverkort, ook als de onderbewaarnemer de zorg
 wel in acht nam (de stelling geldt voor elke tekortkoming `t`). -/
 theorem art7_608_niet_inroepbaar :
-    ∀ (t : Tekortkoming) (d : Dag), art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true t d = true := by
+    ∀ (t : Tekortkoming) (d : Dag), art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true t d = true ∧
+      art7_608_lid2_derde bewaringVoorbeeldGedrag true false true true t d = true ∧
+      art7_608_lid3_onderbewaarnemer bewaringVoorbeeldGedrag true false true true t d = true := by
   intro t d
-  simp [art7_608_lid1_onderbewaarnemerTegenBewaargever, art7_608_grens, art7_608_lid4_inroepbaar, art6_162_lid1_schadevergoeding, art6_162_lid2_onrechtmatig,
+  simp [art7_608_lid1_onderbewaarnemerTegenBewaargever, art7_608_lid2_derde, art7_608_lid3_onderbewaarnemer, art7_608_grens, art7_608_lid4_inroepbaar, art6_162_lid1_schadevergoeding, art6_162_lid2_onrechtmatig,
     art6_162_lid3_toerekenbaar, bewaringVoorbeeldGedrag]
 
 /-- Art. 7:609 lid 1: de hotelhouder is als bewaarnemer aansprakelijk voor beschadiging of verlies van zaken die een gast met intrek in het
@@ -421,7 +423,7 @@ def art7_609_lid3_retentie (gastMetIntrek zaakMeegebracht inMacht : Bool) (logie
     vorderingOntstaan := vorderingOntstaan, inMachtSinds := inMachtSinds }
 
 /-- Art. 7:609 lid 3: het retentierecht van de hotelhouder bestaat alleen voor zaken van de gast met intrek, die hij in zijn macht heeft,
-en alleen zolang er iets openstaat. Het openstaande bedrag is de som van de vier posten. -/
+en alleen zolang er iets openstaat of er noodzakelijke zorgkosten zijn (3:293). Het openstaande bedrag is de som van de vier posten. -/
 theorem art7_609_lid3_retentie_voorbeelden :
     (art7_609_lid3_retentie true true true 100 0 0 0 1 1).magOpschorten = true ∧
       (art7_609_lid3_retentie false true true 100 0 0 0 1 1).magOpschorten = false ∧

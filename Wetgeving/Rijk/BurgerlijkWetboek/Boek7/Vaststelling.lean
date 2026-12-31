@@ -36,11 +36,13 @@ Leeskeuzes, op één plek:
 - Art. 7:907 lid 1: "kan … worden verklaard" is het oordeel van de rechter. Lid 3 noemt de gronden die hem verplichten af te wijzen; de rest van het oordeel is niet gemodelleerd.
 - Art. 7:907 lid 5, onder b: de termijn "is verstreken nadat een gerechtigde … een mededeling heeft gedaan". Lean telt de dag waarop de termijn verstrijkt, en alleen als er binnen die termijn een mededeling was. Andere lezing: de termijn telt ook zonder mededeling.
 - Art. 7:907 lid 5 met 3:319 lid 2: de nieuwe termijn van twee jaar maakt de verjaring nooit vroeger dan zij zonder stuiting was geweest. Andere lezing: 7:907 lid 5 gaat als bijzondere regel voor.
+- Art. 7:907 lid 5 en 6: een termijn die "met de aanvang van de dag, volgende op" een dag begint, eindigt op dezelfde datum een aantal maanden of jaren later, zoals overal in Boek 3. Andere lezing: tellen vanaf die volgende dag; dat scheelt soms een dag aan het eind van een maand.
 - Art. 7:907 lid 6: de laatste dag is de bekendheidsdag plus het aantal maanden; een aanspraak op die dag, of eerder, is op tijd.
 - Art. 7:907 lid 8: de dag van het verzoek telt mee (`verzoekOp ≤ op`), want de tekst zegt "gedurende de tijd dat het verzoek in behandeling is"; de dag van onherroepelijkheid telt niet mee. Andere lezing: de dag van het verzoek telt niet mee, want de behandeling begint pas de dag erna.
 - Art. 7:908 lid 2: de mededeling telt vanaf de dag van de aankondiging tot en met de laatste dag van de termijn. Andere lezing: ook een eerdere mededeling telt. De termijn moet ten minste drie maanden na de aankondiging eindigen.
 - Art. 7:908 lid 3: de termijn van ten minste zes maanden loopt vanaf de dag dat de partij hem stelt (`gesteldOp`). Andere lezing: vanaf de bekendheid met de schade. Een mededeling op de dag waarop de schade bekend werd, telt. De mededeling van naam en woonplaats (derde zin) is een eigen plicht en geen voorwaarde voor de termijn.
 - Art. 7:909 lid 5: het overgebleven bedrag is het vastgestelde bedrag min wat al is voldaan. De nog verschuldigde vergoedingen worden naar evenredigheid verminderd. Eis (samenhang): die vergoedingen samen met wat al is voldaan, zijn het totaal (`nadien.sum + alVoldaan = totaalVerschuldigd`); zonder die eis kan een vergoeding hoger uitkomen (`art7_909_lid5_geenStijging`). Bij een overschrijding geeft een afwijkende wijze van vermindering `none`: die staat in de overeenkomst. Opschorten kan al bij redelijke twijfel over het bedrag, dus ook vóór vaststaat dat het totaal te hoog is.
+- Art. 7:910 lid 2: "na voldoening van de gerechtigden" is geen aparte voorwaarde voor het verzoek; de rechter toetst het bij de afwijzing (tweede zin). Andere lezing: eerst moeten alle gerechtigden zijn voldaan.
 - Art. 7:910 lid 2: de twee gronden van de afwijzing gelden elk voor één soort verzoek: de eerste voor het gehele restant, de tweede voor een deel. Andere lezing: beide gelden voor elk verzoek.
 - Art. 7:910 lid 1: het beding van art. 6:14 is de toezegging om de vordering te verminderen met de bijdrage. De overeenkomst wordt geacht die toezegging te bevatten.
 
@@ -334,7 +336,7 @@ def art7_906_lid2_vernietigbaar (b : Beslisser) (bevoegd : Bool) (orgaanBesluit 
 def art7_906_lid2_rechter (b : Beslisser) (bevoegd : Bool) (orgaanBesluit : Option Besluitgebreken) (strekkingVerzet vernietigd nietig nietOpTijd anders : Bool) : Bool :=
   art7_906_lid2_geldt bevoegd orgaanBesluit strekkingVerzet && art7_904_lid2_rechter b vernietigd nietig nietOpTijd anders
 
-/-- **Een vaststelling buiten de overeenkomst krijgt de titel overeenkomstig, tenzij de strekking zich verzet. Een orgaanbesluit dat om strijd met redelijkheid en billijkheid vernietigbaar is, valt uit lid 2; een nietig besluit niet.** -/
+/-- **Een vaststelling buiten de overeenkomst krijgt de titel overeenkomstig, tenzij de strekking zich verzet. Een orgaanbesluit dat om strijd met redelijkheid en billijkheid vernietigbaar is, valt uit lid 2; een nietig besluit niet. Waar lid 2 geldt, kan de rechter de regeling vernietigen en vervangen.** -/
 @[artikel "7:906"]
 theorem art7_906_stel :
     art7_906_lid1_wijze .overeenkomst true = .rechtstreeks ∧
@@ -525,11 +527,11 @@ def art7_907_lid5_laatsteDag (oorspronkelijk verzoekOp : Dag) (e : Option Einde9
 def art7_907_lid5_verjaard (oorspronkelijk verzoekOp : Dag) (e : Option Einde907) (op : Dag) : Bool :=
   isVerjaard (art7_907_lid5_laatsteDag oorspronkelijk verzoekOp e) op
 
-/-- **Na het verzoek staat de verjaring stil tot de zaak is afgelopen, en daarna is er nog twee jaar.** Dat geldt bij elk van de vier gebeurtenissen; een verstreken termijn zonder mededeling telt niet. -/
+/-- **Na het verzoek loopt er geen verjaring tot de zaak is afgelopen, en daarna is er nog twee jaar, als de oude termijn niet langer liep.** Dat geldt bij elk van de vier gebeurtenissen; een verstreken termijn zonder mededeling telt niet. -/
 @[artikel "7:907" 5]
 theorem art7_907_lid5_stel (o v d : Dag) (h : v ≤ o) (hd : o ≤ Kalender.jarenLater d 2) :
     (∀ e ∈ [Einde907.beslist d, .termijnVerstreken d true, .afgewezen d, .opgezegd d], art7_907_lid5_laatsteDag o v (some e) = some (Kalender.jarenLater d 2)) ∧
-    art7_907_lid5_laatsteDag o v (some (.termijnVerstreken d false)) = none ∧ art7_907_lid5_verjaard o v none (o + 1) = false ∧
+    art7_907_lid5_laatsteDag o v (some (.termijnVerstreken d false)) = none ∧ (∀ op, art7_907_lid5_verjaard o v none op = false) ∧
     art7_907_lid5_verjaard o v (some (.beslist d)) (Kalender.jarenLater d 2) = false ∧
     art7_907_lid5_verjaard o v (some (.beslist d)) (Kalender.jarenLater d 2 + 1) = true := by
   simp [art7_907_lid5_verjaard, art7_907_lid5_laatsteDag, Einde907.dag, isVerjaard, Verjaringstermijn.laatsteDag, Nat.not_lt.mpr h, Nat.max_eq_right hd]
@@ -602,7 +604,7 @@ theorem art7_907_lid8_stel :
 /-! ## Werking na de verbindendverklaring (art. 7:908) -/
 
 /-- Art. 7:908 lid 1 tot en met 3: zodra het verzoek is toegewezen, heeft de overeenkomst tussen partijen en de gerechtigden "de gevolgen van een vaststellingsovereenkomst waarbij ieder der gerechtigden als partij geldt". `groepslid`: de gerechtigde hoort tot de groep van art. 7:907 lid 1 (`art7_907_lid1_persoon`).
-Wie op tijd heeft laten weten niet gebonden te willen zijn (`uitgestapt`: `art7_908_lid2_nietGebonden` of `art7_908_lid3_nietGebonden`), wordt geen partij. -/
+Wie op tijd heeft laten weten niet gebonden te willen zijn (`uitgestapt`: `art7_908_lid2_nietGebonden` of `art7_908_lid3_nietGebonden`), wordt geen partij. Tot die mededeling geldt hij wel als partij. -/
 @[artikel "7:908" 1, artikel "7:908" 2, artikel "7:908" 3]
 def art7_908_lid1_partij (toegewezen groepslid uitgestapt : Bool) : Bool := toegewezen && groepslid && !uitgestapt
 
@@ -782,7 +784,7 @@ theorem art7_909_lid1_4_stel :
     art7_909_lid4_toegestaan false = true := by
   decide
 
-/-- Art. 7:909 lid 5, eerste zin: overschrijdt het totaal van de verschuldigde vergoedingen het bedrag dat de partijen die de vergoeding verschuldigd zijn kunnen voldoen, dan worden de nadien nog verschuldigde vergoedingen "naar evenredigheid verminderd tot het beloop van het dan nog overgebleven bedrag". `totaalTeVoldoen`: het in de overeenkomst vastgestelde bedrag; `alVoldaan`: wat tot dan is betaald; `totaalVerschuldigd`: de som van alle verschuldigde vergoedingen; `nadien`: de nog verschuldigde vergoedingen. `afwijkendeWijze`: de overeenkomst kiest een andere wijze van vermindering (tweede zin); bij een overschrijding is het resultaat dan `none`, want die wijze staat in de overeenkomst. Zonder overschrijding is er niets te verminderen. Eis (samenhang): `nadien.sum + alVoldaan = totaalVerschuldigd`; zonder die eis kan een vergoeding hoger uitkomen dan in `nadien` (zie `art7_909_lid5_geenStijging`). -/
+/-- Art. 7:909 lid 5, eerste zin: kunnen de partijen met betaling van een vastgesteld bedrag volstaan, en overschrijdt het totaal van de verschuldigde vergoedingen dat bedrag, dan worden de nadien nog verschuldigde vergoedingen "naar evenredigheid verminderd tot het beloop van het dan nog overgebleven bedrag". `totaalTeVoldoen`: het in de overeenkomst vastgestelde bedrag; `alVoldaan`: wat tot dan is betaald; `totaalVerschuldigd`: de som van alle verschuldigde vergoedingen; `nadien`: de nog verschuldigde vergoedingen. `afwijkendeWijze`: de overeenkomst kiest een andere wijze van vermindering (tweede zin); bij een overschrijding is het resultaat dan `none`, want die wijze staat in de overeenkomst. Zonder overschrijding is er niets te verminderen. Eis (samenhang): `nadien.sum + alVoldaan = totaalVerschuldigd`; zonder die eis kan een vergoeding hoger uitkomen dan in `nadien` (zie `art7_909_lid5_geenStijging`). -/
 @[artikel "7:909" 5]
 def art7_909_lid5_nadien (totaalTeVoldoen alVoldaan totaalVerschuldigd : Nat) (nadien : List Nat) (afwijkendeWijze : Bool) : Option (List Nat) :=
   if totaalTeVoldoen < totaalVerschuldigd then
@@ -858,7 +860,7 @@ theorem art7_910_lid1_stel (bijdrage vordering : Nat) :
     art6_14_bijdrageNaAfstand bijdrage vordering true (art7_910_lid1_beding .gelijk false) = (bijdrage, vordering) := by
   simp [art7_910_lid1_beding, art6_14_bijdrageNaAfstand]
 
-/-- Art. 7:910 lid 2: de partijen die "door betaling van een in de overeenkomst vastgesteld bedrag" hebben voldaan, en na de gerechtigden nog een restant over hebben, kunnen de rechter vragen dat restant uit te keren. Zijn het er meer, dan "gezamenlijk". `voldaanMetVastBedrag`: die betaling (invoer); `allenVerzoeken`: elke partij die zich verbond, doet mee aan het verzoek; `restant`: het overgebleven bedrag. -/
+/-- Art. 7:910 lid 2: de partijen die "door betaling van een in de overeenkomst vastgesteld bedrag" hebben voldaan, terwijl er een restant is overgebleven, kunnen de rechter vragen dat restant uit te keren. Zijn het er meer, dan "gezamenlijk". `voldaanMetVastBedrag`: die betaling (invoer); `allenVerzoeken`: elke partij die zich verbond, doet mee aan het verzoek; `restant`: het overgebleven bedrag. -/
 @[artikel "7:910" 2]
 def art7_910_lid2_verzoek (voldaanMetVastBedrag allenVerzoeken : Bool) (restant : Nat) : Bool :=
   voldaanMetVastBedrag && allenVerzoeken && decide (0 < restant)

@@ -783,7 +783,7 @@ Open punten (niet uitgewerkt): de gevolgen van de vaststelling voor partijen en 
 ### Nagekeken
 
 Op 31 december 2026 opnieuw nagekeken, 7:900 tot en met 7:910, elk lid, door een agent die de regels niet schreef. Eerdere lezingen hadden tien echte
-fouten gemist. Hersteld, met een stelling die de fout had gevangen:
+fouten in negen leden of zinnen gemist. Hersteld, met een stelling die de fout had gevangen:
 
 - **7:901 lid 1**: de vormeisen van de beoogde handeling telden niet mee (`art7_901_lid1_vereisten`).
 - **7:905**: ook een gedeeltelijke ontbinding die de beslissing niet raakt, moest via de rechter (`art7_905_stel`).
@@ -795,7 +795,9 @@ fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 - **7:909 lid 5, derde zin**: opschorten kon pas als vaststond dat het totaal te hoog was (`art7_909_lid5_twijfel`).
 - **7:910 lid 2**: één van meer betalers kon alleen om het restant vragen (`art7_910_lid2_stel`).
 
-Breekproef na het herstel: BREEKT15
+Toegevoegd: de vervanging door de rechter bij 7:906 lid 2 (`art7_906_lid2_rechter`) en de mededeling van 7:908 lid 3, derde zin.
+
+Breekproef na het herstel: 135 van 135 veranderingen gevangen.
 
 Niet gecontroleerd: de rekenkern van `evenredig` (Boek 3).
 
@@ -1431,10 +1433,11 @@ Elk lid met een norm heeft een regel.
 - 7:601 lid 2: het redelijke loon (`redelijk`). Het gebruikelijke loon is een feit (`gebruikelijk`, `Option`).
 - 7:601 lid 1: het beroep of bedrijf waarin de overeenkomst is aangegaan.
 - 7:602: of de zorg van een goed bewaarder is genomen.
-- 7:603 lid 1: "nodig om de zaak in goede staat te houden of te brengen" (`nodigVoorBehoud`) en de toestemming. Lid 2: "in het belang van de bewaargever noodzakelijk". Lid 3: de omstandigheden die niet aan de bewaarnemer zijn toe te rekenen.
+- 7:603 lid 1: "nodig om de zaak in goede staat te houden of te brengen" (`nodigVoorBehoud`) en de toestemming. Lid 2: "in het belang van de bewaargever noodzakelijk". Lid 3: de omstandigheden die niet aan de bewaarnemer zijn toe te rekenen, en of de onderbewaarnemer goed oppaste.
+- 7:606: per bewaarnemer de oorzaak van het tekortschieten.
 - 7:604: de vruchten met dag en bedrag.
 - 7:605 lid 2: "gewichtige redenen", het verzoek, de gerechtelijke bewaring en het tijdstip van de kantonrechter. Lid 4: of de zaak in de ontvangen staat is teruggegeven.
-- 7:608: de vordering buiten overeenkomst (art. 6:162 met de gedraging, de schuld, de toerekening en de schade), en of de wederpartij wist of had moeten weten dat zij niet bevoegd was (lid 4).
+- 7:608: de vordering buiten overeenkomst (art. 6:162 met de gedraging, de schuld, de toerekening en de schade), en of de bewaarnemer of onderbewaarnemer wist of had moeten weten dat zijn wederpartij tegenover de eiser niet bevoegd was (lid 4).
 - 7:609: de gast met intrek, de meegebrachte zaken, de beschadiging of het verlies, de gedragingen van wie de gast meebracht of uitnodigde, de schade door de zaken van de gast, en de openstaande posten.
 
 ### Wat niet is gemodelleerd
@@ -1466,16 +1469,17 @@ Elk lid met een norm heeft een regel.
 - **7:608 lid 1 tot en met 3**: de grens is de schadeplicht van de bewaarnemer als wederpartij (`schadeplichtig`, 6:74). Lid 3 neemt dezelfde tekortkoming als lid 2 voor de onderbewaarnemer. Andere lezing: de onderbewaarnemer heeft een eigen overeenkomst met de bewaarnemer.
 - **7:608 lid 4**: "wist of had behoren te weten" is een feit. Is dat waar, dan vervalt de grens, en de vordering buiten overeenkomst geldt onverkort (`art7_608_niet_inroepbaar`).
 - **7:609 lid 1**: de hotelhouder is als bewaarnemer aansprakelijk als zijn tekortkoming schadeplichtig is (6:74). Andere lezing: de aansprakelijkheid volgt rechtstreeks uit de bewaring, zonder tekortkoming.
-- **7:609 lid 3**: het retentierecht is een wettelijk geval (3:290) voor de zaken van lid 1, en het openstaande bedrag is de som van de vier posten.
+- **7:609 lid 3**: het retentierecht is een wettelijk geval (3:290) voor de zaken van lid 1, en het openstaande bedrag is de som van de vier posten, met daarnaast de zorgkosten van 3:293.
 
 ### Verwijzingen en ontbrekende regelingen
 
-- Gebruikt Boek 6 (6:162, 6:6, 6:74, 6:75) en Boek 3 (3:2a, 3:10, 3:290, 3:293). Alles staat al in Lean; er is geen `vereist`.
+- Gebruikt Boek 6 (6:162, 6:6, 6:74, 6:75, 6:76) en Boek 3 (3:2a, 3:10, 3:290, 3:293). Alles staat al in Lean; er is geen `vereist`.
 - Geen verwijzing naar een regeling die ontbreekt. Rv (gerechtelijke bewaring) niet gezocht.
 
 ### Breekproef
 
-Op 31 december 2026, na het herstel, met `breek.sh --alles`: BREEKT9
+Op 31 december 2026, na het herstel, met `breek.sh --alles`: 41 van 45 veranderingen gevangen. De vier gemiste veranderen geen uitkomst: twee zijn waarden van een voorbeeld
+waar de regel niet naar kijkt, en twee zijn `bijRechtsopvolging` in 7:606, waarbij beide takken hetzelfde geven.
 
 ### Nagekeken
 
