@@ -438,7 +438,7 @@ inductive Eisafloop where
   | mislukt
   deriving DecidableEq, Repr
 
-/-- Art. 3:316 lid 2: is de tweede poging "binnen zes maanden, nadat het geding ... is geëindigd" gedaan? Leeskeuze: een poging van voor dat einde telt niet, want de tekst rekent vanaf het einde. Andere lezing: wie eerder is, is ook op tijd. Tweede leeskeuze: "binnen zes maanden, nadat" noemt geen aanvang van de volgende dag, dus de laatste dag heeft dezelfde datum zes maanden later (na 28 februari: 28 augustus). Andere lezing: `termijnEindeMaanden`, dan is het 31 augustus. -/
+/-- Art. 3:316 lid 2: is de tweede poging "binnen zes maanden, nadat het geding ... is geëindigd" gedaan? Leeskeuze: een poging van voor dat einde telt niet, want de tekst rekent vanaf het einde. Andere lezing: wie eerder is, is ook op tijd. Tweede leeskeuze: "binnen zes maanden, nadat" noemt geen aanvang van de volgende dag, dus de laatste dag heeft dezelfde datum zes maanden later (na 28 februari: 28 augustus). Bij "drie jaren nadat" (art. 3:52) en "een jaar nadat" (art. 4:54) rekent Lean wel vanaf de volgende dag, met `termijnEinde`. Andere lezing: `termijnEindeMaanden`, dan is het 31 augustus. -/
 @[artikel "3:316" 2]
 def art3_316_lid2_opTijd (geeindigd ingesteld : Dag) : Bool := decide (geeindigd ≤ ingesteld) && decide (ingesteld ≤ maandenLater geeindigd 6)
 
@@ -602,7 +602,7 @@ def Verlenging.einde (v : Verlenging) : Option Dag := match v.grond with
   | .wettelijkeVertegenwoordiger | .bewindvoerder _ => v.tot.bind fun t => v.eindrekening.map (max t)
   | _ => v.tot
 
-/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Leeskeuze: "zes maanden na" noemt geen aanvang van de volgende dag, dus het is dezelfde datum zes maanden later; andere lezing: `termijnEindeMaanden`. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3, dat zelf alleen een termijn verlengt die tijdens het tijdvak zou aflopen); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
+/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Leeskeuze: "zes maanden na" noemt geen aanvang van de volgende dag, dus het is dezelfde datum zes maanden later, anders dan bij "jaren nadat" (zie `art3_316_lid2_opTijd`); andere lezing: `termijnEindeMaanden`. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3, dat zelf alleen een termijn verlengt die tijdens het tijdvak zou aflopen); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
 @[artikel "3:320", simp]
 def verlengTijdvak (van : Dag) (einde : Option Dag) (e : Dag) : Option Dag := match einde with
   | none => if van ≤ e then none else some e
@@ -891,19 +891,20 @@ def Tenuitvoerlegging.eindeVanaf (t : Tenuitvoerlegging) (stuitingen : List Stui
   let gewoon := termijnEinde begin_ t.jaren
   verjaringMetHypotheek (t.hoofdveroordelingTot.elim gewoon (min gewoon)) t.jaren t.hypotheekVerbonden stuitingen verlengingen
 
-/-- Art. 3:324 lid 4, "behoudens stuiting of verlenging": liep de bijkomende veroordeling door haar eigen stuiting of verlenging al langer dan de hoofdveroordeling? Een hypotheek alleen is geen stuiting of verlenging. -/
+/-- Art. 3:324 lid 2 met lid 4: vervalt de grens van de hoofdveroordeling voor de termijn die na het geding begint? Alleen als die grens dan al voorbij is, en de bijkomende veroordeling toen het geding begon door eigen stuiting of verlenging al langer liep. Anders was haar nieuwe termijn om voordat zij begon.
+Ligt de grens later, dan geldt zij gewoon, "behoudens stuiting of verlenging". Leeskeuze: een stuiting of verlengingsgrond van na het begin van het geding telt hiervoor niet. Een hypotheek is geen stuiting of verlenging en telt ook niet. -/
 @[artikel "3:324" 4]
-def Tenuitvoerlegging.grensDoorbroken (t : Tenuitvoerlegging) (stuitingen : List Stuiting) (verlengingen : List Verlenging) (begin_ : Dag) : Bool :=
-  (t.eindeVanaf stuitingen verlengingen begin_).all fun e => t.hoofdveroordelingTot.any (· < e) && (t.eindeVanaf [] [] begin_).any (· < e)
+def Tenuitvoerlegging.grensDoorbroken (t : Tenuitvoerlegging) (stuitingen : List Stuiting) (verlengingen : List Verlenging) (begin_ gedingBegonnen nieuwBegin : Dag) : Bool := t.hoofdveroordelingTot.any fun grens => decide (grens < nieuwBegin) &&
+  (({ t with hypotheekVerbonden := none } : Tenuitvoerlegging).eindeVanaf (stuitingen.filter (·.op ≤ gedingBegonnen)) (verlengingen.filter (·.van ≤ gedingBegonnen)) begin_).all (grens < ·)
 
-/-- Art. 3:324 en 3:325 lid 1: de laatste dag waarop de uitspraak ten uitvoer kan worden gelegd, met stuiting en verlenging; `none`: er loopt (nog) geen termijn. Een aantasting van voor de voltooiing laat de termijn "eerst" na het geding beginnen (lid 2), en niet voordat de vereisten van lid 1 zijn vervuld. Een aantasting van daarna verandert niets. Liep een bijkomende veroordeling door eigen stuiting of verlenging al langer dan de hoofdveroordeling, dan begrenst lid 4 ook de termijn na het geding niet meer; anders zou die om zijn voordat zij begint. -/
+/-- Art. 3:324 en 3:325 lid 1: de laatste dag waarop de uitspraak ten uitvoer kan worden gelegd, met stuiting en verlenging; `none`: er loopt (nog) geen termijn. Een aantasting van voor de voltooiing laat de termijn "eerst" na het geding beginnen (lid 2), en niet voordat de vereisten van lid 1 zijn vervuld. Een aantasting van daarna verandert niets. Wanneer lid 4 de termijn na het geding niet meer begrenst, zegt `Tenuitvoerlegging.grensDoorbroken`. -/
 @[artikel "3:324" 1, artikel "3:324" 2, artikel "3:324" 3, artikel "3:324" 4, artikel "3:325" 1]
 def Tenuitvoerlegging.laatsteDag (t : Tenuitvoerlegging) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Option Dag :=
   let zonder := t.begint.bind (t.eindeVanaf stuitingen verlengingen)
   match t.aantasting with
   | none => zonder
   | some a => if isVerjaard zonder a.ingesteld then zonder else t.begint.bind fun b => a.geeindigd.bind fun g =>
-      (if t.grensDoorbroken stuitingen verlengingen b then { t with hoofdveroordelingTot := none } else t).eindeVanaf stuitingen verlengingen (max b g)
+      (if t.grensDoorbroken stuitingen verlengingen b a.ingesteld (max b g) then { t with hoofdveroordelingTot := none } else t).eindeVanaf stuitingen verlengingen (max b g)
 
 /-- Of een daad van tenuitvoerlegging op tijd aan de wederpartij is meegedeeld (art. 3:325 lid 2 onder c). -/
 @[artikel "3:325" 2]
@@ -964,9 +965,9 @@ theorem art3_324_lid4_dwangsom : let t (tot : Datum) : Tenuitvoerlegging := { ui
     (t ⟨2015, 3, 1⟩).laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) ∧ (t ⟨2025, 3, 1⟩).laatsteDag = some (Datum.nr ⟨2020, 3, 1⟩) ∧
     (t ⟨2015, 3, 1⟩).laatsteDag [⟨brief, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg brief⟩] = some (Datum.nr ⟨2019, 6, 1⟩) := by decide +kernel
 
-/-- **Na een tijdige aantasting is er altijd de volle termijn vanaf het einde van het geding** (art. 3:324 lid 2), als lid 4 geen grens stelt of die grens door eigen stuiting of verlenging al was doorbroken. -/
+/-- **Na een tijdige aantasting is er altijd de volle termijn vanaf het einde van het geding** (art. 3:324 lid 2), als lid 4 geen grens stelt of die grens is vervallen (`Tenuitvoerlegging.grensDoorbroken`). -/
 theorem art3_324_lid2_volleTermijn (t : Tenuitvoerlegging) (ss : List Stuiting) (vs : List Verlenging) (a : Uitspraakaantasting) (b g e : Dag) (ha : t.aantasting = some a) (hb : t.begint = some b) (hg : a.geeindigd = some g)
-    (hop : isVerjaard (t.eindeVanaf ss vs b) a.ingesteld = false) (hd : t.hoofdveroordelingTot = none ∨ t.grensDoorbroken ss vs b = true) (he : t.laatsteDag ss vs = some e) : termijnEinde (max b g) t.jaren ≤ e := by
+    (hop : isVerjaard (t.eindeVanaf ss vs b) a.ingesteld = false) (hd : t.hoofdveroordelingTot = none ∨ t.grensDoorbroken ss vs b a.ingesteld (max b g) = true) (he : t.laatsteDag ss vs = some e) : termijnEinde (max b g) t.jaren ≤ e := by
   have vol (u : Tenuitvoerlegging) (hu : u.hoofdveroordelingTot = none) (x : Dag) (h : u.eindeVanaf ss vs x = some e) : termijnEinde x u.jaren ≤ e := by
     simp only [Tenuitvoerlegging.eindeVanaf, hu, Option.elim] at h
     exact verjaringMetHypotheek_nietKorter _ _ _ _ _ _ h
@@ -983,6 +984,21 @@ theorem art3_324_lid4_naAantasting : let t (van tot : Datum) : Tenuitvoerlegging
     laat.laatsteDag brief = some (Datum.nr ⟨2042, 6, 1⟩) ∧ laat.laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) ∧ (t ⟨2010, 3, 1⟩ ⟨2012, 3, 1⟩).laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) ∧
     (t ⟨2015, 5, 1⟩ ⟨2022, 6, 1⟩).laatsteDag [] [{ grond := .echtgenotenOfPartners, van := Datum.nr ⟨2005, 1, 1⟩, tot := some (Datum.nr ⟨2014, 12, 1⟩) }] = some (Datum.nr ⟨2042, 6, 1⟩) ∧
     ({ laat with hypotheekVerbonden := some (Datum.nr ⟨2001, 3, 1⟩) } : Tenuitvoerlegging).laatsteDag = some (Datum.nr ⟨2021, 3, 1⟩) := by decide +kernel
+
+/-- **Een brief van na het geding heft de grens van de hoofdveroordeling niet op** (art. 3:324 lid 2 en 4). Zelfde uitspraak, aangevochten van 2010 tot 2012: de nieuwe termijn eindigt met de hoofdveroordeling op 1 maart 2015, een aanmaning van 1 juni 2014 geeft vijf jaar en een huwelijk tot 1 december 2014 zes maanden.
+Eindigt het geding in 2022, dan helpt de aanmaning van 2014 alleen als het geding daarna begon; op dezelfde dag is genoeg. Is het geding uit voordat de grens voorbij is, dan blijft zij gelden, en zonder stuiting of verlenging ook. -/
+theorem art3_324_lid4_grensBlijft : let t (van tot : Datum) : Tenuitvoerlegging := { uitspraak := Datum.nr ⟨2000, 3, 1⟩, hoofdveroordelingTot := some (Datum.nr ⟨2015, 3, 1⟩), aantasting := some ⟨van.nr, some tot.nr⟩ }
+    let op := Datum.nr ⟨2014, 6, 1⟩; let brief : List Stuiting := [⟨op, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg op⟩]
+    let huwelijk (van : Datum) : List Verlenging := [{ grond := .echtgenotenOfPartners, van := van.nr, tot := some (Datum.nr ⟨2014, 12, 1⟩) }]
+    (t ⟨2010, 3, 1⟩ ⟨2012, 3, 1⟩).laatsteDag brief = some (Datum.nr ⟨2019, 6, 1⟩) ∧ (t ⟨2010, 3, 1⟩ ⟨2012, 3, 1⟩).laatsteDag [] (huwelijk ⟨2005, 1, 1⟩) = some (Datum.nr ⟨2015, 6, 1⟩) ∧
+    (t ⟨2014, 5, 31⟩ ⟨2022, 6, 1⟩).laatsteDag brief = some (Datum.nr ⟨2019, 6, 1⟩) ∧ (t ⟨2014, 6, 1⟩ ⟨2022, 6, 1⟩).laatsteDag brief = some (Datum.nr ⟨2042, 6, 1⟩) ∧
+    (t ⟨2014, 5, 31⟩ ⟨2022, 6, 1⟩).laatsteDag [] (huwelijk ⟨2014, 6, 1⟩) = some (Datum.nr ⟨2015, 6, 1⟩) ∧ (t ⟨2014, 6, 1⟩ ⟨2022, 6, 1⟩).laatsteDag [] (huwelijk ⟨2014, 6, 1⟩) = some (Datum.nr ⟨2042, 6, 1⟩) ∧
+    (t ⟨2014, 7, 1⟩ ⟨2015, 3, 1⟩).laatsteDag brief = some (Datum.nr ⟨2019, 6, 1⟩) ∧ (t ⟨2014, 7, 1⟩ ⟨2015, 3, 2⟩).laatsteDag brief = some (Datum.nr ⟨2035, 3, 2⟩) ∧ (t ⟨2014, 7, 1⟩ ⟨2022, 6, 1⟩).laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) := by decide +kernel
+
+/-- **Een hypotheek maakt de tijd voor een gestuite dwangsom niet korter** (art. 3:323 lid 3 en 3:324 lid 4). Aanmaning van 1 juni 2014, aangevochten van 2018 tot 1 juni 2022: met en zonder hypotheek is het 1 juni 2042. -/
+theorem art3_324_lid4_metHypotheek : let t (h : Option Dag) : Tenuitvoerlegging := { uitspraak := Datum.nr ⟨2000, 3, 1⟩, hoofdveroordelingTot := some (Datum.nr ⟨2015, 3, 1⟩), aantasting := some ⟨Datum.nr ⟨2018, 6, 1⟩, some (Datum.nr ⟨2022, 6, 1⟩)⟩, hypotheekVerbonden := h }
+    let op := Datum.nr ⟨2014, 6, 1⟩; let brief : List Stuiting := [⟨op, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg op⟩]
+    (t none).laatsteDag brief = some (Datum.nr ⟨2042, 6, 1⟩) ∧ (t (some (Datum.nr ⟨2001, 3, 1⟩))).laatsteDag brief = some (Datum.nr ⟨2042, 6, 1⟩) := by decide +kernel
 
 /-- **Wat voor een vordering geldt, geldt ook voor een vonnis** (art. 3:325 lid 1). Vonnis van 1 maart 2004. Een aanmaning in 2022 geeft vijf jaar en geen twintig (3:319), een huwelijk houdt de verjaring tegen (3:320 en 3:321), afstand vooraf bindt niet (3:322), na de voltooiing vervalt de hypotheek, en een periodiek bedrag met een hypotheek van 1 maart 2004 houdt twintig jaar, maar een hypotheek van 2010 komt te laat (3:323). -/
 theorem art3_325_lid1_overeenkomstig : let v : Tenuitvoerlegging := { uitspraak := Datum.nr ⟨2004, 3, 1⟩ }; let brief := Datum.nr ⟨2022, 6, 1⟩; let voltooid := Datum.nr ⟨2024, 3, 2⟩
