@@ -12,7 +12,7 @@ Bron: BWBR0005537, toestand 2026-12-17.
 
 namespace Wetgeving.Awb
 
-open Wetgeving.Kalender (jarenLater)
+open BurgerlijkWetboek (termijnEinde)
 
 /-- Manieren om de verjaring te stuiten (art. 4:105–4:107). -/
 @[artikel "4:105", artikel "4:106", artikel "4:107"]
@@ -27,14 +27,14 @@ inductive Stuitingswijze where
   | schriftelijkVoorbehoud
   deriving DecidableEq, Repr
 
-/-- Art. 4:105 lid 1: een daad van rechtsvervolging stuit "overeenkomstig artikel 316, eerste lid, van Boek 3 van het Burgerlijk Wetboek". Van dat artikel telt hier de handeling zelf: een eis of een andere daad in de vereiste vorm. De tweede zin (art. 3:316 lid 2 BW, de eis die mislukt) zit in `Stuitingshandeling.gevolg`. -/
+/-- Art. 4:105 lid 1: een daad van rechtsvervolging stuit "overeenkomstig artikel 316, eerste lid, van Boek 3 van het Burgerlijk Wetboek". Van dat artikel telt hier de handeling zelf: een eis of een andere daad in de vereiste vorm. De tweede zin (art. 3:316 lid 2 BW, de eis die mislukt) zit in `Vervolgingsdaad.gevolg`. -/
 @[artikel "4:105" 1]
 def art4_105_lid1_stuit (h : BurgerlijkWetboek.Stuitingshandeling) (op : Dag) : Bool := match h with
   | .eis _ | .rechtsvervolging .. => h.gevolg true op != .geen
   | _ => false
 
 /-- **Een brief is geen daad van rechtsvervolging.** Een burger stuit met een brief via art. 4:107, een bestuursorgaan alleen met een aanmaning van art. 4:112. -/
-theorem art4_105_brief (s : Bool) (d : Option Dag) (op : Dag) : art4_105_lid1_stuit (.aanmaning s d) op = false := rfl
+theorem art4_105_brief (s : Bool) (d : Option (Dag × BurgerlijkWetboek.Vervolgingsdaad)) (op : Dag) : art4_105_lid1_stuit (.aanmaning s d) op = false := rfl
 
 /-- Wie de schuldeiser is. -/
 inductive Schuldeiser where
@@ -99,7 +99,7 @@ structure Verjaringsfeiten where
 
 /-- Art. 4:111 geldt alleen voor een schuld aan een bestuursorgaan. -/
 def Verjaringsfeiten.termijnVanaf (f : Verjaringsfeiten) (begin_ : Dag) : Dag :=
-  let einde := jarenLater begin_ 5
+  let einde := termijnEinde begin_ 5
   if f.schuldeiser == .wederpartij then einde else art4_111_verlengd begin_ einde f.verlengingen
 
 /-- Art. 4:104 lid 1, 4:110 lid 1 en 2, en 4:111: de laatste dag waarop de vordering nog niet is verjaard. Een geldige
@@ -114,12 +114,12 @@ def Verjaringsfeiten.laatsteDag (f : Verjaringsfeiten) : Dag :=
 @[artikel "4:110" 3]
 def art4_110_lid3_bwTermijn (stuitingDoorEis toegewezen : Bool) : Bool := stuitingDoorEis && toegewezen
 
-/-- Art. 4:110 lid 3 en art. 3:324 BW: de laatste dag waarop de uitspraak nog ten uitvoer kan worden gelegd. -/
+/-- Art. 4:110 lid 3 en art. 3:324 BW: de laatste dag waarop de uitspraak nog ten uitvoer kan worden gelegd; `none` zolang er geen termijn loopt, zoals tijdens een hoger beroep. -/
 @[artikel "4:110" 3]
-def art4_110_lid3_laatsteDag (uitspraak : BurgerlijkWetboek.Tenuitvoerlegging) : Dag := uitspraak.laatsteDag
+def art4_110_lid3_laatsteDag (uitspraak : BurgerlijkWetboek.Tenuitvoerlegging) : Option Dag := uitspraak.laatsteDag
 
 /-- **Een vonnis verlengt vijf jaar tot twintig.** -/
-theorem art4_110_twintigJaar (d : Dag) : art4_110_lid3_laatsteDag { uitspraak := d } = jarenLater d 20 := rfl
+theorem art4_110_twintigJaar (d : Dag) : art4_110_lid3_laatsteDag { uitspraak := d } = some (termijnEinde d 20) := (BurgerlijkWetboek.art3_324_vonnis d).2.1
 
 @[artikel "4:104" 1]
 def Verjaringsfeiten.verjaard (f : Verjaringsfeiten) (nu : Dag) : Bool := decide (f.laatsteDag < nu)
@@ -134,10 +134,18 @@ example :
       Kalender.datumVan (f ⟨2023, 3, 2⟩).laatsteDag = ⟨2023, 3, 1⟩ := by
   set_option maxRecDepth 8000 in decide
 
+/-- **Alleen een daad van de schuldeiser die iets oplevert, stuit.** Een eis die mislukt en een beslag dat wordt ingetrokken, stuiten niet. -/
+theorem art4_105_lid1_mislukt (op : Dag) : art4_105_lid1_stuit (.eis .mislukt) op = false ∧ art4_105_lid1_stuit (.eis .looptNog) op = true ∧ art4_105_lid1_stuit (.rechtsvervolging true false) op = true ∧ art4_105_lid1_stuit (.rechtsvervolging true true) op = false ∧
+    art4_105_lid1_stuit .erkenning op = false := by
+  simp [art4_105_lid1_stuit, BurgerlijkWetboek.Stuitingshandeling.gevolg, BurgerlijkWetboek.Vervolgingsdaad.gevolg, BurgerlijkWetboek.Eisafloop.gevolg]
+
 /-- Zonder stuiting of verlenging loopt de termijn vijf jaar. -/
 theorem art4_104_vijfJaar (s : Schuldeiser) (d : Dag) :
-    Verjaringsfeiten.laatsteDag { schuldeiser := s, laatsteBetaaldag := d } = jarenLater d 5 := by
+    Verjaringsfeiten.laatsteDag { schuldeiser := s, laatsteBetaaldag := d } = termijnEinde d 5 := by
   cases s <;> rfl
+
+/-- **De termijn begint de dag na de laatste betaaldag**: kon er tot en met 28 februari 2023 worden betaald, dan telt 29 februari 2028 nog mee. -/
+theorem art4_104_schrikkeldag : Verjaringsfeiten.laatsteDag { schuldeiser := .bestuursorgaan, laatsteBetaaldag := Datum.nr ⟨2023, 2, 28⟩ } = Datum.nr ⟨2028, 2, 29⟩ := by decide +kernel
 
 /-- Bevoegdheden die met de verjaring vervallen (art. 4:104 lid 2 en 4:108). -/
 @[artikel "4:104" 2, artikel "4:108"]

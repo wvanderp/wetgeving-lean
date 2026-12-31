@@ -207,7 +207,7 @@ def overlegVerlengt (beideDeelnemer : Bool) (van : Dag) (einde : Option EindeOve
 /-- Art. 6:193t lid 2: een onderzoek of procedure van een mededingingsautoriteit verlengt de termijn, vanaf de dag na haar afloop, met de duur tot de definitieve beslissing (of het andere einde) en nog een jaar. Alleen als de procedure begon voordat de
 termijn voorbij was. -/
 @[artikel "6:193t" 2]
-def art6_193t_lid2_laatsteDag (gewoon procedureVan definitief : Dag) : Dag := if procedureVan ≤ gewoon then jarenLater (gewoon + (definitief - procedureVan)) 1 else gewoon
+def art6_193t_lid2_laatsteDag (gewoon procedureVan definitief : Dag) : Dag := if procedureVan ≤ gewoon then termijnEinde (gewoon + (definitief - procedureVan)) 1 else gewoon
 
 /-- **Praten en onderzoeken stopt de klok.** Mediation die op 1 maart 2026 met een brief eindigt, geeft tijd tot 1 september 2026; tegenover een kartellid dat niet meedeed, verandert er niets. Een onderzoek van precies een jaar geeft twee jaar
 extra. -/
@@ -217,7 +217,7 @@ theorem art6_193t_klok : verlengMet (overlegVerlengt true (Datum.nr ⟨2025, 6, 
 
 /-- **De rechter kan twee jaar wachten op overleg, en in die tijd verjaart er tussen deze partijen niets.** -/
 theorem art6_193r_metVerlenging (v : Dag) (e : Dag) (h : v ≤ e) : art6_193r_magAanhouden true v (jarenLater v 2) = true ∧ art6_193r_magAanhouden false v v = false ∧ verlengMet (overlegVerlengt true v none) e = none := by
-  simp [art6_193r_magAanhouden, overlegVerlengt, verlengMet, Verlenging.verleng, Verlenging.einde, h]
+  simp [art6_193r_magAanhouden, overlegVerlengt, verlengMet, Verlenging.verleng, Verlengingsgrond.geldt, Verlenging.einde, h]
 
 /-- **Twee concurrenten zijn genoeg voor een kartel, één niet**, en afstemming zonder dat doel, of een doel zonder afstemming, ook niet. -/
 theorem art6_193k_kartel : (Samenwerking.mk true 2 true .vweu101).kartel = true ∧ (Samenwerking.mk true 1 true .vweu101).kartel = false ∧ (Samenwerking.mk false 2 true .vweu101).kartel = false ∧ (Samenwerking.mk true 2 false .vweu101).kartel = false := by decide

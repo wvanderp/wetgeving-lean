@@ -13,7 +13,6 @@ hun eigen vernietigingsgronden.
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open Kalender (jarenLater)
 
 /-! ## De termijn (art. 3:52) -/
 
@@ -38,9 +37,9 @@ def Vernietigingsgrond.begint : Vernietigingsgrond → Option Dag
   | .onbekwaamheid geeindigd heeft kennis => if heeft then eerste kennis geeindigd else geeindigd
   | .bedreiging d | .misbruikVanOmstandigheden d | .bedrogDwalingOfBenadeling d | .andere d => d
 
-/-- Art. 3:52 lid 1: de laatste dag van de vordering tot vernietiging, zonder stuiting of verlenging; daarmee: `Vernietigingspoging.laatsteDag`. -/
+/-- Art. 3:52 lid 1: de laatste dag van de vordering tot vernietiging, zonder stuiting of verlenging, geteld zoals in titel 11 (`termijnEinde`); daarmee: `Vernietigingspoging.laatsteDag`. -/
 @[artikel "3:52" 1]
-def Vernietigingsgrond.laatsteDag (g : Vernietigingsgrond) : Option Dag := g.begint.map (jarenLater · 3)
+def Vernietigingsgrond.laatsteDag (g : Vernietigingsgrond) : Option Dag := g.begint.map (termijnEinde · 3)
 
 /-- Onder welke letter een gebrek valt. Een geestelijke stoornis (art. 3:34) is geen onbekwaamheid en valt dus onder d. `dag`: het einde van de onbekwaamheid of invloed, de ontdekking, of de dag waarop de bevoegdheid ten dienste kwam.
 `heeftVertegenwoordiger` en `kennisVertegenwoordiger` tellen alleen bij onbekwaamheid. `none`: dit gebrek maakt nietig of heeft geen gevolg, en is dus niet vernietigbaar. -/

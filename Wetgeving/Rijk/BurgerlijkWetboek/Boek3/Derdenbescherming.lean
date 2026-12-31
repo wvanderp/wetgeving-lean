@@ -91,6 +91,12 @@ theorem art3_86_lid2_twijfel (o : Overdracht) (w : Wetenschap) (omNiet v : Bool)
 
 /-! ## Gestolen zaken (art. 3:86 lid 3 en 4) -/
 
+/-- Art. 3:86 lid 4: welke handelingen de termijn van lid 3 stuiten: die van art. 3:316 en 3:318. Art. 3:317 (aanmaning en voorbehoud) noemt het lid niet. -/
+@[artikel "3:86" 4]
+def art3_86_lid4_stuit : Stuitingshandeling → Bool
+  | .vervolging _ | .erkenning _ => true
+  | .aanmaning .. | .voorbehoud .. => false
+
 /-- Een diefstal en hoe de zaak daarna is verkregen. -/
 @[artikel "3:86" 3, artikel "3:86" 4]
 structure Diefstal where
@@ -101,28 +107,37 @@ structure Diefstal where
   vanWinkelier : Bool := false
   /-- Onder b: geld, toonder- of orderpapier. -/
   geldOfPapier : Bool := false
-  /-- Lid 4: stuiting volgens art. 3:316, 3:318 en 3:319. -/
-  stuitingen : List Stuiting := []
+  /-- Lid 4: wat de eigenaar of de bezitter deed om de termijn te stuiten, op volgorde. -/
+  stuitingen : List (Dag × Stuitingshandeling) := []
   deriving DecidableEq, Repr
 
-/-- Art. 3:86 lid 3 en 4: kan de bestolen eigenaar de zaak op dag `op` opeisen bij een koper die lid 1 beschermt? Drie jaar vanaf de diefstal. Leeskeuze: de termijn loopt tot en met dezelfde datum drie jaar later; telt de dag van de diefstal mee, dan valt er een dag af. -/
+/-- Art. 3:86 lid 4 met 3:316, 3:318 en 3:319: de stuitingen die voor deze termijn meetellen. -/
+@[artikel "3:86" 4]
+def Diefstal.geldigeStuitingen (d : Diefstal) : List Stuiting := (d.stuitingen.filter fun s => art3_86_lid4_stuit s.2).map fun s => { op := s.1, gevolg := s.2.gevolg false s.1 }
+
+/-- Art. 3:86 lid 3 en 4: kan de bestolen eigenaar de zaak op dag `op` opeisen bij een koper die lid 1 beschermt? Drie jaar, "te rekenen van de dag van de diefstal af". Leeskeuze: de dag van de diefstal zelf telt niet mee, zoals in titel 11 (`termijnEinde`); telt hij wel mee, dan valt er een dag af. -/
 @[artikel "3:86" 3, artikel "3:86" 4]
-def Diefstal.opeisbaar (d : Diefstal) (op : Dag) : Bool := !(d.doorConsument && d.vanWinkelier) && !d.geldOfPapier && !isVerjaard (verjaringMet (jarenLater d.gestolenOp 3) 3 d.stuitingen) op
+def Diefstal.opeisbaar (d : Diefstal) (op : Dag) : Bool := !(d.doorConsument && d.vanWinkelier) && !d.geldOfPapier && !isVerjaard (verjaringMet (termijnEinde d.gestolenOp 3) 3 d.geldigeStuitingen) op
 
 /-- **Een gestolen fiets uit de fietsenwinkel mag de consument houden, van de markt niet.** De marktkoopman heeft geen gebouwde bedrijfsruimte. Een handelaar die bij dezelfde winkel koopt, is ook niet veilig. -/
-theorem art3_86_markt (d : Dag) (op : Dag) (h : op ≤ jarenLater d 3) :
+theorem art3_86_markt (d : Dag) (op : Dag) (h : op ≤ termijnEinde d 3) :
     Diefstal.opeisbaar { gestolenOp := d, doorConsument := true, vanWinkelier := true } op = false ∧ Diefstal.opeisbaar { gestolenOp := d, doorConsument := true } op = true ∧
       Diefstal.opeisbaar { gestolenOp := d, vanWinkelier := true } op = true := by
-  simp [Diefstal.opeisbaar, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
+  simp [Diefstal.opeisbaar, Diefstal.geldigeStuitingen, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
 
 /-- **De drie jaar lopen vanaf de diefstal, niet vanaf de koop**: wie na drie jaar en een dag koopt, is meteen veilig. Alleen diefstal telt: wie zijn fiets uitleent of door oplichting afstaat, kan hem bij deze koper nooit terughalen. -/
 theorem art3_86_naDrieJaar : Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2021, 2, 9⟩ } (Datum.nr ⟨2024, 2, 9⟩) = true ∧ Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2021, 2, 8⟩ } (Datum.nr ⟨2024, 2, 9⟩) = false := by decide +kernel
 
-/-- **Een brief is hier niet genoeg**: art. 3:86 lid 4 noemt art. 3:317 (aanmaning) niet. De eigenaar moet binnen de drie jaar procederen, of een erkenning krijgen. -/
-@[artikel "3:86" 4]
-def art3_86_lid4_stuit : Stuitingshandeling → Bool
-  | .eis _ | .rechtsvervolging .. | .bindendAdvies .. | .erkenning => true
-  | .aanmaning .. | .voorbehoud .. => false
+/-- **Ook hier telt de schrikkeldag mee.** Gestolen op 28 februari 2025: opeisen kan tot en met 29 februari 2028. -/
+theorem art3_86_schrikkeldag : Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2025, 2, 28⟩ } (Datum.nr ⟨2028, 2, 29⟩) = true ∧ Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2025, 2, 28⟩ } (Datum.nr ⟨2028, 3, 1⟩) = false := by decide +kernel
+
+/-- **Een brief is hier niet genoeg**, ook niet als er een beslag op volgt. De eigenaar moet binnen de drie jaar zelf procederen of beslag leggen, of een erkenning krijgen; dan heeft hij weer drie jaar. Gestolen op 1 maart 2021, gehandeld op 1 februari 2024. -/
+theorem art3_86_lid4_brief : let op := Datum.nr ⟨2024, 2, 1⟩; let tot (h : Stuitingshandeling) (dag : Datum) := Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2021, 3, 1⟩, stuitingen := [(op, h)] } dag.nr
+    tot (.aanmaning true none) ⟨2024, 3, 2⟩ = false ∧ tot (.aanmaning true (some (op, .rechtsvervolging true false))) ⟨2024, 3, 2⟩ = false ∧ tot (.voorbehoud true true) ⟨2024, 3, 2⟩ = false ∧
+    tot (.rechtsvervolging true false) ⟨2027, 2, 1⟩ = true ∧ tot (.rechtsvervolging true false) ⟨2027, 2, 2⟩ = false ∧ tot .erkenning ⟨2027, 2, 1⟩ = true ∧ tot (.eis .mislukt) ⟨2024, 3, 2⟩ = false := by decide +kernel
+
+/-- **Gestolen geld is nooit terug te halen bij wie het te goeder trouw kreeg** (art. 3:86 lid 3 onder b). -/
+theorem art3_86_lid3_geld (d : Diefstal) (op : Dag) (h : d.geldOfPapier = true) : d.opeisbaar op = false := by simp [Diefstal.opeisbaar, h]
 
 /-! ## Wegwijzersplicht (art. 3:87) -/
 

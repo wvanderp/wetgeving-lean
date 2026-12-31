@@ -94,7 +94,7 @@ def art6_71_laatsteDag (tegenSchuldenaar uitlevering : Vordering) : Option Dag :
 /-- Als een vordering tot uitlevering eerder verjaart dan de vordering tot nakoming
 uit de overeenkomst, is ook die laatste uiterlijk op de eerste datum verjaard. -/
 theorem art6_71_uitlevering (opeisbaar : Dag) (uitlevering : Vordering) (dag : Dag)
-    (h : uitlevering.laatsteDag = some dag) (eerder : dag ≤ Kalender.jarenLater opeisbaar 5) :
+    (h : uitlevering.laatsteDag = some dag) (eerder : dag ≤ termijnEinde opeisbaar 5) :
     art6_71_laatsteDag (.nakomingOvereenkomst opeisbaar) uitlevering = some dag := by
   rw [art6_71_laatsteDag, (art3_324_vonnis opeisbaar).1, h]
   simp [eerste, Nat.min_eq_right eerder]

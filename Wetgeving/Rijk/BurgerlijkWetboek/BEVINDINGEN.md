@@ -160,7 +160,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Bij vermenging houdt de bank haar hypotheek op de erfpacht, bij opzegging niet** (3:81 lid 3, `art3_81_bank`).
 - **Een verbod op verpanding is bij een handelsvordering waardeloos, maar bij een particuliere vordering niet** (3:83 lid 3, `art3_83_lid3_zonderGevolg`, `art3_83_beding`). 3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is (`art3_94_lid5_mondeling`).
 - **3:86 beschermt wie iets krijgt niet, 3:88 wel** (`art3_86_geleendeFiets`, `art3_88_huis`). "Anders dan om niet" staat alleen in 3:86.
-- **Een brief stuit de termijn van 3:86 lid 3 niet**: lid 4 noemt 3:317 niet (`art3_86_lid4_stuit`).
+- **Een brief stuit de termijn van 3:86 lid 3 niet**: lid 4 noemt 3:317 niet (`art3_86_lid4_brief`).
 - **Een andere EER-staat betaalt een zorgvuldige koper van een gestolen cultuurgoed, een Nederlandse eigenaar niet** (3:86a lid 3, `art3_86a_verschil`).
 - **De vaste zorgvuldigheidseisen voor een handelaar gelden alleen bij 3:86b** (3:87a lid 2, `art3_87a_lid2_alleen86b`).
 - **Een erfgenaam te goeder trouw erft de kwade trouw** en begint geen eigen verjaring (3:102, `art3_102_erfgenaam`).
@@ -189,9 +189,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Rechtsvorderingen
 
 - **3:310b begint "op de dag waarop", de zusterbepaling 3:310c op de dag erna** (`art3_310b_eenDag`). 3:310d doet dat alleen voor de termijn van twintig jaar.
-- **In Groningen begint de termijn van dertig jaar pas na de laatste beving, maar wie zijn schade kent heeft daar niets aan** (3:310 lid 2, `art3_310_lid2_groningen`, `art3_310_lid2_bekend`): de vijf jaar vanaf bekendheid lopen gewoon.
-- **Letselschade kent geen uiterste termijn** (3:310 lid 5, `art3_310_onbekend`).
-- **Een afgewezen eis stuit slechter dan een brief** (3:316 en 3:317, `art3_316_briefOfEis`), en een termijn van twintig jaar vroeg stuiten levert niets op (3:319 lid 2, `art3_319_vroegStuiten`).
 - **Een concurrent mag een massaclaim financieren zolang het geen consumentenzaak is** (3:305a lid 2 onder f, `art3_305a_financier`). Sinds 2 augustus 2026 is een zaak over AI wel een consumentenzaak (`art3_305a_financier_ai`).
 - **3:305e zet een Europese eis niet om.** Art. 4 lid 3 onder e van Richtlijn (EU) 2020/1828 eist dat een bevoegde instantie onafhankelijk is van handelaren en financiers en procedures tegen beïnvloeding heeft. Art. 3:305e lid 2 noemt die eis niet (`art3_305e_criteriumE`). Of de algemene maatregel van bestuur van lid 4 dat doet, is niet nagegaan.
 

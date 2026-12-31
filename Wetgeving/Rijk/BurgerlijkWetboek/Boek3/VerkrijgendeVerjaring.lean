@@ -38,7 +38,7 @@ def loopendeVerjaring (fasen : List Bezitsfase) : Option Dag :=
 /-- Art. 3:99 lid 1 en 3:101: de laatste dag van de verjaringstermijn; hij begint de dag na het begin van het bezit. Stuiting en verlenging van de vordering van de rechthebbende werken door (art. 3:104). `none`: er loopt geen verjaring. -/
 @[artikel "3:99" 1, artikel "3:101", artikel "3:104" 1]
 def art3_99_laatsteDag (g : Goed) (fasen : List Bezitsfase) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Option Dag :=
-  (loopendeVerjaring fasen).bind fun b => verjaringMet (jarenLater b (art3_99_jaren g)) (art3_99_jaren g) stuitingen verlengingen
+  (loopendeVerjaring fasen).bind fun b => verjaringMet (termijnEinde b (art3_99_jaren g)) (art3_99_jaren g) stuitingen verlengingen
 
 /-- **Een erfgenaam die van niets weet, erft de kwade trouw.** Zijn eigen goede trouw begint geen nieuwe verjaring van art. 3:99; hij moet op de twintig jaar wachten. Een koper te goeder trouw van diezelfde bezitter begint wel. -/
 theorem art3_102_erfgenaam (g : Goed) (d e : Dag) : art3_99_laatsteDag g [{ van := d, teGoederTrouw := false }, { van := e, algemeneTitel := true }] = none ∧
@@ -46,6 +46,9 @@ theorem art3_102_erfgenaam (g : Goed) (d e : Dag) : art3_99_laatsteDag g [{ van 
 
 /-- **Twee bezitters te goeder trouw tellen hun jaren op**: vier jaar de een en zes jaar de ander is genoeg voor een huis. -/
 theorem art3_102_optellen : (art3_99_laatsteDag voorbeeldGrond [{ van := Datum.nr ⟨2014, 2, 8⟩ }, { van := Datum.nr ⟨2018, 2, 8⟩ }]) = some (Datum.nr ⟨2024, 2, 8⟩) := by decide +kernel
+
+/-- **Bezit dat op 28 februari begint, telt vanaf 1 maart** (art. 3:101): een fiets in bezit sinds 28 februari 2025 is verkregen na 29 februari 2028. -/
+theorem art3_101_schrikkeldag : art3_99_laatsteDag voorbeeldFiets [{ van := Datum.nr ⟨2025, 2, 28⟩ }] = some (Datum.nr ⟨2028, 2, 29⟩) := by decide +kernel
 
 /-- Of een cultuurgoed onder de Erfgoedwet valt, en sinds wanneer (art. 3:99 lid 2). -/
 @[artikel "3:99" 2, artikel "3:99" 3]
@@ -62,7 +65,7 @@ vereist Erfgoedwet art "4.22" lid 2 voor art3_99_uitgesloten omdat "art. 3:99 li
 def art3_100_laatsteDag (gewoon : Dag) (overlijden : Dag) : Dag := (Vordering.nalatenschap overlijden).laatsteDag.elim gewoon (max gewoon)
 
 /-- **Een valse erfgenaam te goeder trouw wordt pas na twintig jaar eigenaar van het huis, niet na tien.** -/
-theorem art3_100_twintig : art3_100_laatsteDag (jarenLater (Datum.nr ⟨2004, 2, 8⟩) 10) (Datum.nr ⟨2004, 2, 8⟩) = Datum.nr ⟨2024, 2, 8⟩ := by decide +kernel
+theorem art3_100_twintig : art3_100_laatsteDag (termijnEinde (Datum.nr ⟨2004, 2, 8⟩) 10) (Datum.nr ⟨2004, 2, 8⟩) = Datum.nr ⟨2024, 2, 8⟩ := by decide +kernel
 
 /-- Art. 3:103 en 3:105 lid 2: onvrijwillig verlies van het bezit onderbreekt niet als het bezit binnen een jaar terug is, of door een binnen dat jaar ingestelde vordering terugkomt. -/
 @[artikel "3:103", artikel "3:105" 2]
@@ -71,15 +74,15 @@ def onderbrekingTeltNiet (onvrijwillig : Bool) (verlorenOp : Dag) (terugOp : Opt
 
 /-! ## Als de vordering van de rechthebbende verjaart (art. 3:104–3:106) -/
 
-/-- Art. 3:104 lid 1 en 3:105 lid 1: de laatste dag van de vordering tot beëindiging van het bezit (art. 3:306 met 3:314 lid 2), met stuiting en verlenging. Goede trouw doet er niet toe. -/
+/-- Art. 3:104 lid 1 en 3:105 lid 1: de laatste dag van de vordering tot beëindiging van het bezit (art. 3:306 met 3:314 lid 2), met stuiting en verlenging. Goede trouw doet er niet toe. `toestandVanaf`: de dag waarop al opheffing kon worden gevorderd van de toestand die dit bezit voortzet; die telt als zij eerder is. -/
 @[artikel "3:104" 1, artikel "3:105" 1]
-def art3_105_laatsteDag (bezitVanaf : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Option Dag :=
-  let v := Vordering.beeindigingBezit bezitVanaf
+def art3_105_laatsteDag (bezitVanaf : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) (toestandVanaf : Option Dag := none) : Option Dag :=
+  let v := Vordering.beeindigingBezit bezitVanaf toestandVanaf
   v.laatsteDag.bind fun l => verjaringMet l v.duur stuitingen verlengingen
 
-/-- Art. 3:104 lid 2: is de eis tot afgifte toegewezen, dan geldt in art. 3:104–3:106 de verjaring van de tenuitvoerlegging (art. 3:324). -/
+/-- Art. 3:104 lid 2: is de eis tot afgifte toegewezen, dan geldt in art. 3:104–3:106 de verjaring van de tenuitvoerlegging (art. 3:324), met haar stuiting en verlenging (art. 3:325). `none`: er loopt nog geen termijn. -/
 @[artikel "3:104" 2]
-def art3_104_lid2_laatsteDag (u : Tenuitvoerlegging) : Dag := u.laatsteDag
+def art3_104_lid2_laatsteDag (u : Tenuitvoerlegging) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Option Dag := u.laatsteDag stuitingen verlengingen
 
 /-- Art. 3:105: wordt de bezitter op dag `op` rechthebbende? Hij moet het goed bezitten op het tijdstip waarop de verjaring voltooid wordt. -/
 @[artikel "3:105" 1]
@@ -87,6 +90,14 @@ def art3_105_verkrijgt (laatste : Option Dag) (bezitBijVoltooiing : Bool) (op : 
 
 /-- **Wie bewust een strook grond van de buren inpikt, is na twintig jaar eigenaar.** Bezit sinds 8 februari 2004 is op 9 februari 2024 genoeg, een dag later begonnen niet. -/
 theorem art3_105_landje : art3_105_verkrijgt (art3_105_laatsteDag (Datum.nr ⟨2004, 2, 8⟩)) true (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art3_105_verkrijgt (art3_105_laatsteDag (Datum.nr ⟨2004, 2, 9⟩)) true (Datum.nr ⟨2024, 2, 9⟩) = false := by decide +kernel
+
+/-- **Wie een onrechtmatige toestand later tot bezit maakt, wordt eerder eigenaar dan twintig jaar na het begin van dat bezit** (art. 3:314 lid 2). De toestand kon vanaf 8 februari 2000 worden bestreden, het bezit begon op 8 februari 2005. -/
+theorem art3_105_voortzetting : art3_105_verkrijgt (art3_105_laatsteDag (Datum.nr ⟨2005, 2, 8⟩) [] [] (some (Datum.nr ⟨2000, 2, 8⟩))) true (Datum.nr ⟨2020, 2, 9⟩) = true ∧ art3_105_verkrijgt (art3_105_laatsteDag (Datum.nr ⟨2005, 2, 8⟩)) true (Datum.nr ⟨2020, 2, 9⟩) = false := by decide +kernel
+
+/-- **Een toegewezen eis tot afgifte die niet wordt uitgevoerd, maakt de bezitter alsnog eigenaar**, twintig jaar na de uitspraak (art. 3:104 lid 2). Loopt er nog hoger beroep, dan niet, en een betekening op 1 maart 2020 geeft de eigenaar vijf jaar erbij. -/
+theorem art3_104_lid2_nietUitgevoerd : let u : Tenuitvoerlegging := { uitspraak := Datum.nr ⟨2004, 2, 8⟩ }; let op := Datum.nr ⟨2024, 2, 9⟩; let brief := Datum.nr ⟨2020, 3, 1⟩
+    art3_105_verkrijgt (art3_104_lid2_laatsteDag u) true op = true ∧ art3_105_verkrijgt (art3_104_lid2_laatsteDag { u with aantasting := some { ingesteld := u.uitspraak + 30 } }) true op = false ∧
+    art3_104_lid2_laatsteDag u [⟨brief, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg brief⟩] = some (Datum.nr ⟨2025, 3, 1⟩) := by decide +kernel
 
 /-- **Een huurder wordt nooit eigenaar door verjaring, hoe lang hij er ook woont**: hij houdt voor een ander en bezit dus niet (art. 3:111). -/
 theorem art3_105_huurder (l : Option Dag) (op : Dag) : art3_105_verkrijgt l (Houdfeiten.voorZichzelf { begonnenAlsHouder := true }) op = false := by simp [art3_105_verkrijgt, Houdfeiten.voorZichzelf]

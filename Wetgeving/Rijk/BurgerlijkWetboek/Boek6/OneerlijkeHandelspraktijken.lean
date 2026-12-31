@@ -472,7 +472,7 @@ theorem art6_193j_alsArt6_162 (h : Handelspraktijk) (s g r : Bool) : h.aansprake
   cases o <;> cases s <;> cases g <;> cases r <;> rfl
 
 /-- **Wie door een valse opheffingsuitverkoop een bank kocht, heeft drie jaar om de koop te vernietigen**, vanaf de dag waarop hij dat kon (art. 3:52 lid 1 onder d). -/
-theorem art6_193j_bank (h : Handelspraktijk) (d op : Dag) (hg : h.grond.oneerlijk = true) (ho : op ≤ Kalender.jarenLater d 3) : h.overeenkomst true = .vernietigbaar ∧ h.overeenkomst false = .geldig ∧
+theorem art6_193j_bank (h : Handelspraktijk) (d op : Dag) (hg : h.grond.oneerlijk = true) (ho : op ≤ termijnEinde d 3) : h.overeenkomst true = .vernietigbaar ∧ h.overeenkomst false = .geldig ∧
     Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := .andere (some d), op := op } = true := by
   refine ⟨by simp [Handelspraktijk.overeenkomst, hg], by simp [Handelspraktijk.overeenkomst], ?_⟩
   simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Vernietigingspoging.laatsteDag_gewoon, Partijkring.volledig, Zijdigheid.medePartij, isVerjaard, Vernietigingsgrond.laatsteDag, Vernietigingsgrond.begint, ho]

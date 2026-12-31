@@ -529,18 +529,18 @@ def art7_907_lid5_verjaard (oorspronkelijk verzoekOp : Dag) (e : Option Einde907
 
 /-- **Na het verzoek loopt er geen verjaring tot de zaak is afgelopen, en daarna is er nog twee jaar, als de oude termijn niet langer liep.** Dat geldt bij elk van de vier gebeurtenissen; een verstreken termijn zonder mededeling telt niet. -/
 @[artikel "7:907" 5]
-theorem art7_907_lid5_stel (o v d : Dag) (h : v ≤ o) (hd : o ≤ Kalender.jarenLater d 2) :
-    (∀ e ∈ [Einde907.beslist d, .termijnVerstreken d true, .afgewezen d, .opgezegd d], art7_907_lid5_laatsteDag o v (some e) = some (Kalender.jarenLater d 2)) ∧
+theorem art7_907_lid5_stel (o v d : Dag) (h : v ≤ o) (hd : o ≤ termijnEinde d 2) :
+    (∀ e ∈ [Einde907.beslist d, .termijnVerstreken d true, .afgewezen d, .opgezegd d], art7_907_lid5_laatsteDag o v (some e) = some (termijnEinde d 2)) ∧
     art7_907_lid5_laatsteDag o v (some (.termijnVerstreken d false)) = none ∧ (∀ op, art7_907_lid5_verjaard o v none op = false) ∧
-    art7_907_lid5_verjaard o v (some (.beslist d)) (Kalender.jarenLater d 2) = false ∧
-    art7_907_lid5_verjaard o v (some (.beslist d)) (Kalender.jarenLater d 2 + 1) = true := by
+    art7_907_lid5_verjaard o v (some (.beslist d)) (termijnEinde d 2) = false ∧
+    art7_907_lid5_verjaard o v (some (.beslist d)) (termijnEinde d 2 + 1) = true := by
   simp [art7_907_lid5_verjaard, art7_907_lid5_laatsteDag, Einde907.dag, isVerjaard, Verjaringstermijn.laatsteDag, Nat.not_lt.mpr h, Nat.max_eq_right hd]
 
 /-- **Een verzoek redt geen vordering die al was verjaard, en bekort geen termijn die nog langer liep.** -/
 @[artikel "7:907" 5, artikel "3:319" 2]
 theorem art7_907_lid5_grenzen (o v d : Dag) (e : Option Einde907) :
     (o < v → art7_907_lid5_laatsteDag o v e = some o) ∧
-    (v ≤ o → Kalender.jarenLater d 2 ≤ o → art7_907_lid5_laatsteDag o v (some (.beslist d)) = some o) := by
+    (v ≤ o → termijnEinde d 2 ≤ o → art7_907_lid5_laatsteDag o v (some (.beslist d)) = some o) := by
   refine ⟨fun h => by simp [art7_907_lid5_laatsteDag, h], fun h hd => ?_⟩
   simp [art7_907_lid5_laatsteDag, Einde907.dag, Verjaringstermijn.laatsteDag, Nat.not_lt.mpr h, Nat.max_eq_left hd]
 

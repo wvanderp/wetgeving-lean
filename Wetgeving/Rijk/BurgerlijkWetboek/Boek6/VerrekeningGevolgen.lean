@@ -318,7 +318,7 @@ theorem art6_140_vanzelf (t : Tegenvordering) : let r : RekeningCourant := { pos
   refine ⟨by decide, by decide, by simp [art6_127_lid1_rest]⟩
 
 /-- **De vijf jaar beginnen pas als de rekening is beëindigd**, hoe oud de posten ook zijn; is het saldo dan nog niet opeisbaar, dan nog later. -/
-theorem art6_140_lid4_verjaring (e o : Dag) (h : e ≤ o) : art6_140_lid4_laatsteDag e o = jarenLater o 5 ∧ art6_140_lid4_laatsteDag o e = jarenLater o 5 ∧
+theorem art6_140_lid4_verjaring (e o : Dag) (h : e ≤ o) : art6_140_lid4_laatsteDag e o = termijnEinde o 5 ∧ art6_140_lid4_laatsteDag o e = termijnEinde o 5 ∧
     art6_140_lid2_afsluiten (Datum.nr ⟨2025, 12, 31⟩) (Datum.nr ⟨2026, 12, 30⟩) = false ∧ art6_140_lid2_afsluiten (Datum.nr ⟨2025, 12, 31⟩) (Datum.nr ⟨2026, 12, 31⟩) = true := by
   refine ⟨?_, ?_, by decide +kernel, by decide +kernel⟩
   · simp [art6_140_lid4_laatsteDag, Verjaringstermijn.laatsteDag, Nat.max_eq_right h]

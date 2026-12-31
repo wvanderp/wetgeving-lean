@@ -455,7 +455,7 @@ theorem art2_105_kwart : Winstregeling.verdeel {} 1000 [{ verplichtGestort := 10
 @[artikel "2:105" 7]
 def art2_105_lid7_laatsteDag (betaalbaar : Dag) (statutenJaren : Option Nat) : Option Dag :=
   match statutenJaren with
-  | some j => if 5 < j then some (Kalender.jarenLater betaalbaar j) else (Vordering.periodiek betaalbaar).laatsteDag
+  | some j => if 5 < j then some (termijnEinde betaalbaar j) else (Vordering.periodiek betaalbaar).laatsteDag
   | none => (Vordering.periodiek betaalbaar).laatsteDag
 
 /-- Art. 2:105 lid 10: hoeveel van de winst van een soort aandelen voor haar houders wordt gereserveerd: alleen als de statuten dat bepalen. -/

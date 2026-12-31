@@ -204,7 +204,7 @@ theorem art6_177_naSluiting : let e : List Gebruiksperiode := [⟨"eerste", 0⟩
     (Mijnbouwschade.uitstroming (Datum.nr ⟨2031, 1, 1⟩) (some (Datum.nr ⟨2026, 1, 1⟩))).aansprakelijke e = some "laatste" := by decide +kernel
 
 /-- **Voor de verjaring telt een andere dag dan voor de vraag wie betaalt**: de dertig jaar van art. 3:310 lid 2 lopen vanaf de gebeurtenis, niet vanaf het bekend worden. -/
-theorem art6_177_metVerjaring (g b : Dag) (e : List Gebruiksperiode) : (Mijnbouwschade.bodembeweging b).aansprakelijke e = gebruikerOp e b ∧ (Vordering.milieuschade none g).laatsteDag = some (jarenLater g 30) := ⟨rfl, rfl⟩
+theorem art6_177_metVerjaring (g b : Dag) (e : List Gebruiksperiode) : (Mijnbouwschade.bodembeweging b).aansprakelijke e = gebruikerOp e b ∧ (Vordering.milieuschade none g).laatsteDag = some (termijnEinde g 30) := ⟨rfl, rfl⟩
 
 /-- Art. 6:177 lid 5: kan voor dezelfde gebeurtenis ook art. 6:173, 6:174 of 6:175 worden ingeroepen, dan rust ook die aansprakelijkheid op de exploitant, voor de schade door de uitstroming of bodembeweging. -/
 @[artikel "6:177" 5]

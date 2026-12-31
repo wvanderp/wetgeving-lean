@@ -149,7 +149,7 @@ inductive Wijzigingsaanval where
 @[artikel "5:140b" 2, artikel "5:141" 2]
 def Wijzigingsaanval.laatsteDag : Wijzigingsaanval → Option Dag
   | .nietVoorgestemd _ d => some (maandenLater d 3)
-  | .toestemmingOntbrak d => d.map (jarenLater · 1)
+  | .toestemmingOntbrak d => d.map (termijnEinde · 1)
 
 /-- Hoe de vordering afloopt: vernietigen, een keuze van de rechter, of niets. -/
 @[artikel "5:140b" 3, artikel "5:141" 3]

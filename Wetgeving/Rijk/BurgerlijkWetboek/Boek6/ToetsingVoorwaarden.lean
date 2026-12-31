@@ -17,7 +17,6 @@ of omdat zij de voorwaarden niet kon lezen.
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open Kalender (jarenLater)
 
 /-! ## Abonnementen (art. 6:236 onder j, p, q en s en 6:237 onder k en o) -/
 
@@ -303,7 +302,7 @@ theorem art6_233_kern (v : Voorwaardengeval) (h : v.beding = ⟨true, true, true
 def art6_235_lid4_grond (beroepOpBeding : Option Dag) : Vernietigingsgrond := .andere beroepOpBeding
 
 /-- **Een beding dat jaren sluimerde, is nog te vernietigen als de ondernemer het voor het eerst gebruikt.** Daarna is er drie jaar tijd. -/
-theorem art6_235_lid4_sluimerend (d op : Dag) : Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := art6_235_lid4_grond none, op := op } = true ∧ (art6_235_lid4_grond (some d)).laatsteDag = some (jarenLater d 3) := by
+theorem art6_235_lid4_sluimerend (d op : Dag) : Vernietigingspoging.slaagt { weg := .verklaring { partijen := true }, grond := art6_235_lid4_grond none, op := op } = true ∧ (art6_235_lid4_grond (some d)).laatsteDag = some (termijnEinde d 3) := by
   refine ⟨by simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Vernietigingspoging.laatsteDag_gewoon, Partijkring.volledig, Zijdigheid.medePartij, art6_235_lid4_grond, Vernietigingsgrond.laatsteDag, Vernietigingsgrond.begint, isVerjaard], rfl⟩
 
 /-- **Toestemming vooraf in de kleine letters bindt een consument niet zonder meer.** Volgens art. 6:156 kan een schuldeiser zo'n toestemming niet herroepen, maar staat zij in algemene voorwaarden, dan kan de consument haar vernietigen, tenzij hij altijd

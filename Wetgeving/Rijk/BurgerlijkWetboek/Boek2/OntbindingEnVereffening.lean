@@ -726,7 +726,7 @@ theorem art2_23c_verlengd (ophouden herleven einde : Dag) (h : ophouden ≤ eind
     (ht : einde ≤ Kalender.maandenLater herleven 6) :
     (art2_23c_verjaring ophouden (some herleven)).verleng einde =
       some (Kalender.maandenLater herleven 6) := by
-  simp [art2_23c_verjaring, Verlenging.verleng, Verlenging.einde, h, Nat.max_eq_right ht]
+  simp [art2_23c_verjaring, Verlenging.verleng, Verlengingsgrond.geldt, Verlenging.einde, h, Nat.max_eq_right ht]
 
 /-- **Wie te veel uit het overschot kreeg, moet na heropening het teveel terugbetalen.** Is er nog een vereffenaar nodig, dan benoemt de
 rechtbank die, maar alleen als zij heropent. Na een vereffening in faillissement geldt dit artikel niet. -/
