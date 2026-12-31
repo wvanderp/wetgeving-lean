@@ -276,15 +276,15 @@ theorem art2_198_en_3_247 (e : Bool) : art3_247_stemrechtPandhouder true = true 
 @[artikel "2:198" 5]
 def art2_198_lid5_magOpenbaarMaken (stilBedongen tekortgeschoten goedeVrees : Bool) (afgesproken : Option Bool) : Bool := !stilBedongen || pandOpenbaarMaken tekortgeschoten goedeVrees true afgesproken
 
-/-- Art. 2:198 lid 5, tweede zin, met 3:239 lid 4: art. 3:88 beschermt de pandhouder tegen een gebrek in een vroegere titel. Is het pand stil bedongen, dan moet hij bij de erkenning of betekening nog te goeder trouw zijn (`none`: die was er nog
-niet); anders telt wat hij bij de vestiging wist. -/
+/-- Art. 2:198 lid 5, tweede zin, met 3:239 lid 4: art. 3:88 beschermt de pandhouder tegen een gebrek in een vroegere titel. Hij moet bij de vestiging te goeder trouw zijn, en is het pand stil bedongen, ook nog bij de erkenning of betekening
+(`none`: die was er nog niet). -/
 @[artikel "2:198" 5]
 def art2_198_lid5_beschermd (stilBedongen : Bool) (bijVestiging bijBekendmaking : Option Wetenschap) (oorzaak : OorzaakOnbevoegdheid) : Bool :=
-  art3_239_lid4_beschermd (if stilBedongen then bijBekendmaking else bijVestiging) oorzaak
+  art3_239_lid4_beschermd bijVestiging oorzaak && (!stilBedongen || art3_239_lid4_beschermd bijBekendmaking oorzaak)
 
 /-- **Hoort een bank met een stil pand voor de betekening dat de pandgever de aandelen niet had, dan is zij niet beschermd**, ook al wist zij het bij de vestiging niet. Was het pand niet stil bedongen, dan telt alleen wat zij bij de vestiging wist. -/
 theorem art2_198_lid5_teGoederTrouw : let wistNiet : Option Wetenschap := some {}; let wistWel : Option Wetenschap := some { kende := true }; let f := fun s a b => art2_198_lid5_beschermd s a b .gebrekInVroegereTitelOfLevering
-    f true wistNiet wistWel = false ∧ f true wistNiet wistNiet = true ∧ f true wistNiet none = false ∧ f false wistNiet wistWel = true ∧ f false wistNiet none = true ∧ f false wistWel wistNiet = false ∧
+    f true wistNiet wistWel = false ∧ f true wistNiet wistNiet = true ∧ f true wistNiet none = false ∧ f false wistNiet wistWel = true ∧ f false wistNiet none = true ∧ f false wistWel wistNiet = false ∧ f true wistWel wistNiet = false ∧
     art2_198_lid5_beschermd true wistNiet wistNiet .vroegereVervreemderOnbevoegd = false := by decide
 
 /-- Art. 2:198 lid 6: verkoopt de pandhouder of verblijven de aandelen aan hem, dan gelden de regels over overdracht ook voor hem; hij oefent daarin de rechten van de aandeelhouder uit en vervult diens plichten. -/

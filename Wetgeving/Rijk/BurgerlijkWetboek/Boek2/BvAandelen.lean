@@ -329,18 +329,20 @@ structure RegisterregelBv where
 @[artikel "2:194" 1, artikel "2:194" 2]
 def RegisterregelBv.volledig (r : RegisterregelBv) : Bool := r.basis.volledig && r.soort && r.nietGebondenVermeld.getD true && r.certificaathouders.all (·.any (·.volledig))
 
-/-- Art. 2:194 lid 1–3: wie tekortschoot: (het bestuur, de aandeelhouder). De aandeelhouder geeft het bestuur tijdig zijn "gegevens ingevolge lid 1"; deed hij dat niet, dan kan het bestuur niet worden verweten dat zijn naam, adres of dag van verkrijging
-ontbreekt. Wat het bestuur zelf weet, zoals het gestorte bedrag en een verleend ontslag (lid 2), blijft zijn taak. Een pandhouder, vruchtgebruiker of certificaathouder geeft zijn eigen gegevens. -/
+/-- Art. 2:194 lid 1–3: wie tekortschoot: (het bestuur, de aandeelhouder, een pandhouder, vruchtgebruiker of certificaathouder). "Aandeelhouders en anderen" geven het bestuur tijdig hun eigen "gegevens ingevolge lid 1"; deed iemand dat niet, dan kan het
+bestuur niet worden verweten dat die gegevens ontbreken. Wat het bestuur zelf weet, zoals het gestorte bedrag en een verleend ontslag (lid 2), blijft zijn taak. -/
 @[artikel "2:194" 1, artikel "2:194" 2, artikel "2:194" 3]
-def art2_194_lid3_tekort (gegevensOpTijd : Bool) (r : RegisterregelBv) : Bool × Bool :=
-  let verwijtbaar : RegisterregelBv := if gegevensOpTijd then r else { r with basis := { r.basis with naamEnAdres := true, datumVerkrijging := true } }
-  (!verwijtbaar.volledig, !gegevensOpTijd)
+def art2_194_lid3_tekort (houderOpTijd anderenOpTijd : Bool) (r : RegisterregelBv) : Bool × Bool × Bool :=
+  let r1 : RegisterregelBv := if houderOpTijd then r else { r with basis := { r.basis with naamEnAdres := true, datumVerkrijging := true } }
+  let r2 : RegisterregelBv := if anderenOpTijd then r1 else { r1 with basis := { r1.basis with beperkteRechten := [] }, certificaathouders := [] }
+  (!r2.volledig, !houderOpTijd, !anderenOpTijd)
 
-/-- **Vergeet het bestuur een ontslag of het gestorte bedrag aan te tekenen, dan kan het zich niet achter een trage aandeelhouder verschuilen.** Ontbreekt diens eigen adres, dan wel. -/
-theorem art2_194_ontslagVergeten : let r : RegisterregelBv := { basis := { ontslagAangetekend := some false } }; let adres : RegisterregelBv := { basis := { naamEnAdres := false } }
-    art2_194_lid3_tekort false r = (true, true) ∧ art2_194_lid3_tekort true r = (true, false) ∧ art2_194_lid3_tekort false adres = (false, true) ∧ art2_194_lid3_tekort true adres = (true, false) ∧
-    art2_194_lid3_tekort false { basis := { datumVerkrijging := false } } = (false, true) ∧ art2_194_lid3_tekort false { basis := { naamEnAdres := false, gestortBedrag := false } } = (true, true) ∧ art2_194_lid3_tekort false { nietGebondenVermeld := some false } = (true, true) ∧
-    art2_194_lid3_tekort false {} = (false, true) ∧ art2_194_lid3_tekort true {} = (false, false) := by decide
+/-- **Vergeet het bestuur een ontslag of het gestorte bedrag aan te tekenen, dan kan het zich niet achter een trage aandeelhouder verschuilen.** Ontbreekt diens eigen adres, dan wel. Voor een certificaathouder geldt hetzelfde. -/
+theorem art2_194_ontslagVergeten : let r : RegisterregelBv := { basis := { ontslagAangetekend := some false } }; let adres : RegisterregelBv := { basis := { naamEnAdres := false } }; let cert : RegisterregelBv := { certificaathouders := [some { naamEnAdres := false }] }
+    art2_194_lid3_tekort false true r = (true, true, false) ∧ art2_194_lid3_tekort true true r = (true, false, false) ∧ art2_194_lid3_tekort false true adres = (false, true, false) ∧ art2_194_lid3_tekort true true adres = (true, false, false) ∧
+    art2_194_lid3_tekort false true { basis := { datumVerkrijging := false } } = (false, true, false) ∧ art2_194_lid3_tekort false false { basis := { naamEnAdres := false, gestortBedrag := false } } = (true, true, true) ∧ art2_194_lid3_tekort false false { nietGebondenVermeld := some false } = (true, true, true) ∧
+    art2_194_lid3_tekort true false cert = (false, false, true) ∧ art2_194_lid3_tekort true true cert = (true, false, false) ∧ art2_194_lid3_tekort false true cert = (true, true, false) ∧ art2_194_lid3_tekort true false { basis := { beperkteRechten := [none] } } = (false, false, true) ∧
+    art2_194_lid3_tekort true false adres = (true, false, true) ∧ art2_194_lid3_tekort true true {} = (false, false, false) := by decide
 
 -- Art. 2:194 lid 4: het uittreksel is "om niet", en rust er een vruchtgebruik of pandrecht op het aandeel, dan staat erin wie de rechten van art. 2:197, 2:198 en 2:227 heeft; zoals bij de nv.
 attribute [artikel "2:194" 4] art2_85_lid3_uittrekselGoed
@@ -397,7 +399,7 @@ attribute [artikel "2:196" 2] art2_86_lid2_volledig
 attribute [artikel "2:196a" 2] Erkenningswijze.plichtNagekomen art2_86a_lid2_erkenningsdatum
 attribute [artikel "2:196a" 3] art2_86a_lid3_tegenwerpelijk
 
-/-- Art. 2:196b en 2:196c: de erkenning of betekening is geldig. Voor een aandeel is een notarieel afschrift nodig; voor een certificaat met vergaderrecht volstaat een afschrift van de akte van levering . Een uittreksel
+/-- Art. 2:196b en 2:196c: de erkenning of betekening is geldig. Voor een aandeel is een notarieel afschrift nodig; voor een certificaat met vergaderrecht volstaat een afschrift van de akte van levering. Een uittreksel
 noemt art. 2:196c niet; dit model maakt dat onderscheid niet. -/
 @[artikel "2:196a" 2, artikel "2:196b" 1, artikel "2:196b" 2, artikel "2:196b" 3, artikel "2:196c"]
 def Erkenningswijze.geldigBv (e : Erkenningswijze) (certificaat : Bool) : Bool := match e with

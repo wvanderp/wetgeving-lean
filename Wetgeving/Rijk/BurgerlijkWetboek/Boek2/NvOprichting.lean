@@ -181,17 +181,19 @@ structure Guldenaandeel where
   gestort : Nat := 0
   /-- Het ronde bedrag in eurocent dat de statuten kiezen; `none`: precies omgerekend. -/
   gekozen : Option Nat := none
-  /-- Alleen bij de nv, en alleen als het aandeel naar boven is afgerond: het wordt geacht te zijn volgestort (art. 2:67a lid 2, laatste zin; `Omrekeningsverschil.geachtVolgestort`). -/
+  /-- Dat bedrag ligt buiten de vijftien procent, maar elke benadeelde groep keurde het goed (art. 2:67b). -/
+  goedgekeurd : Bool := false
+  /-- Alleen bij de nv: de uitkomst van `Omrekeningsverschil.geachtVolgestort`: de aandelen worden geacht te zijn volgestort (art. 2:67a lid 2, laatste zin). -/
   geachtVolgestort : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:67a lid 1, eerste en tweede zin: het bedrag van dit aandeel in euro. Een gekozen bedrag telt alleen binnen de vijftien procent; daarbuiten is het een andere wijziging, die goedkeuring nodig heeft (art. 2:67b). -/
+/-- Art. 2:67a lid 1, eerste en tweede zin: het bedrag van dit aandeel in euro. Een gekozen bedrag telt alleen binnen de vijftien procent, of met de goedkeuring van art. 2:67b. -/
 @[artikel "2:67a" 1]
-def Guldenaandeel.inEuro (koers : Nat) (a : Guldenaandeel) : Nat := (a.gekozen.filter (art2_67a_magAfronden koers a.bedrag)).getD (naarEuro koers a.bedrag)
+def Guldenaandeel.inEuro (koers : Nat) (a : Guldenaandeel) : Nat := (a.gekozen.filter fun n => a.goedgekeurd || art2_67a_magAfronden koers a.bedrag n).getD (naarEuro koers a.bedrag)
 
 /-- Art. 2:67a lid 1, eerste zin: het gestorte deel van dit aandeel in euro, nooit meer dan het aandeel zelf. -/
 @[artikel "2:67a" 1]
-def Guldenaandeel.gestortInEuro (koers : Nat) (a : Guldenaandeel) : Nat := if a.geachtVolgestort && decide (naarEuro koers a.bedrag < a.inEuro koers) then a.inEuro koers else min (a.inEuro koers) (naarEuro koers a.gestort)
+def Guldenaandeel.gestortInEuro (koers : Nat) (a : Guldenaandeel) : Nat := if a.geachtVolgestort then a.inEuro koers else min (a.inEuro koers) (naarEuro koers a.gestort)
 
 /-- Art. 2:67a lid 1, derde en vierde zin: het kapitaal in euro is de som van de aandelen in euro: alle voor het
 maatschappelijke, de geplaatste voor het geplaatste kapitaal, en het gestorte deel daarvan. -/
@@ -220,7 +222,7 @@ theorem art2_67a_rondBedrag : let a : Guldenaandeel := { bedrag := 10000, gestor
     art2_67a_kapitaal 220371 [a] = ⟨5000, 5000, 4538⟩ ∧ art2_67a_akteJuist (art2_67a_kapitaal 220371 [a]) (some (5000, 4538)) = true ∧
     art2_67a_kapitaal 220371 [{ a with geachtVolgestort := true }] = ⟨5000, 5000, 5000⟩ ∧ art2_67a_kapitaal 220371 [{ a with gekozen := some 4500 }] = ⟨4500, 4500, 4500⟩ ∧
     art2_67a_kapitaal 220371 [{ a with gekozen := none }] = ⟨4538, 4538, 4538⟩ ∧ art2_67a_kapitaal 220371 [{ a with gekozen := some 5219 }] = ⟨4538, 4538, 4538⟩ ∧
-    art2_67a_kapitaal 220371 [{ a with gestort := 2500, gekozen := none, geachtVolgestort := true }] = ⟨4538, 4538, 1134⟩ := by decide
+    art2_67a_kapitaal 220371 [{ a with gekozen := some 5219, goedgekeurd := true }] = ⟨5219, 5219, 4538⟩ ∧ art2_67a_kapitaal 220371 [{ a with gestort := 2500, gekozen := none }] = ⟨4538, 4538, 1134⟩ := by decide
 
 /-- Wat de omzetting met de reserves doet (art. 2:67a lid 2 en 3). -/
 @[artikel "2:67a" 2, artikel "2:67a" 3]

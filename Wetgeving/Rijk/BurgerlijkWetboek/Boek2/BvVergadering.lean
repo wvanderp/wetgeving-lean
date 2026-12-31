@@ -225,7 +225,7 @@ inductive Vergaderpersoon where
   | aandeelhouder (zonderStem : Bool)
   /-- `inStatuten`: de statuten (of een orgaan dat zij aanwijzen) verbinden vergaderrecht aan zijn certificaat. -/
   | certificaathouder (inStatuten : Bool)
-  /-- Vruchtgebruiker of pandhouder, met of zonder stem; `statutenGeven` en `andersBepaald` zoals in art. 2:197 lid 4 en 2:198 lid 4. `bekendBijBv`: de bv heeft zijn recht erkend of ingeschreven, of het is aan haar betekend (art. 2:196a lid 1). -/
+  /-- Vruchtgebruiker of pandhouder, met of zonder stem; `statutenGeven` en `andersBepaald` zoals in art. 2:197 lid 4 en 2:198 lid 4. `bekendBijBv`: de bv heeft zijn recht erkend of ingeschreven, het is aan haar betekend, of zij was zelf partij (art. 2:196a lid 1). -/
   | beperktGerechtigde (metStem statutenGeven andersBepaald : Bool) (bekendBijBv : Bool := true)
   | bestuurderOfCommissaris
   | buitenstaander

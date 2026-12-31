@@ -716,7 +716,8 @@ theorem art2_92a_bericht : art2_92a_lid7_kennisgeving true 10 10 = some ⟨10, f
     art2_92a_lid6_veroordeling true true 10600 = 10600 ∧ art2_92a_lid6_veroordeling true false 10600 = 0 ∧
     art2_92a_lid6_veroordeling false true 10600 = 0 ∧ art2_92a_lid6_kosten false = false ∧ art2_92a_lid6_kosten true = true := by decide
 
-/-- Art. 2:92a lid 7: de overnemer deed wat hij moest: niets zolang het bevel niet vaststaat, en daarna een volledig bericht aan elke houder van wie hij het adres kent, zo nodig ook in het dagblad. -/
+/-- Art. 2:92a lid 7: de overnemer deed wat hij moest: niets zolang het bevel niet vaststaat, en daarna een volledig bericht aan elke houder van wie hij het adres kent, zo nodig ook in het dagblad. Bevrijdde hij zich al door te consigneren
+(`art2_92a_lid8_bevrijd`), dan hoeft dit niet meer. -/
 @[artikel "2:92a" 7]
 def art2_92a_lid7_voldaan (gewijsde : Bool) (houders adresBekend : Nat) (gedaan : Option Overnamebericht) (dag plaats prijs : Bool) : Bool :=
   (art2_92a_lid7_kennisgeving gewijsde houders adresBekend).all fun nodig => gedaan.any fun g =>
