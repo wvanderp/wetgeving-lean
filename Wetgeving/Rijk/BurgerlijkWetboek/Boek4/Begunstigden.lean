@@ -228,9 +228,8 @@ theorem art4_62_nadeel (m n : Nat) : art4_62_vernietigd m n ≤ n ∧ art4_62_ve
 /-- Hoe een begunstigde de vernietiging probeert te voorkomen (art. 4:62 lid 4 met art. 3:54). -/
 @[artikel "4:62" 4]
 structure Afwending where
-  /-- Art. 3:54 lid 1: hij stelde een wijziging voor die het nadeel afdoende opheft, en deed dat tijdig. -/
-  heftNadeelOp : Bool := false
-  tijdig : Bool := true
+  /-- Art. 3:54 lid 1: het voorstel van de begunstigde om de gevolgen te wijzigen. -/
+  voorstel : Option Nadeelopheffing := none
   /-- Art. 3:54 lid 2: een van de partijen verlangt dat de rechter de gevolgen wijzigt in plaats van te vernietigen, en de rechter doet dat. -/
   wijzigingVerlangd : Bool := false
   rechterWijzigt : Bool := false
@@ -239,11 +238,11 @@ structure Afwending where
 /-- Art. 4:62 lid 4: kan de vernietiging worden voorkomen als de legataris iets terug moest doen? Net als bij misbruik van omstandigheden: door op tijd het nadeel op te heffen, of doordat de rechter op verlangen van een partij de gevolgen wijzigt (art. 3:54). -/
 @[artikel "4:62" 4]
 def art4_62_lid4_afwenden (heeftTegenprestatie : Bool) (a : Afwending) : Bool :=
-  heeftTegenprestatie && ((a.heftNadeelOp && a.tijdig) || (a.rechterWijzigt && Vernietigingsgevolg.gewijzigd.mogelijk { misbruikVanOmstandigheden := true, wijzigingVerlangd := a.wijzigingVerlangd }))
+  heeftTegenprestatie && (a.voorstel.any (·.heftOp) || (a.rechterWijzigt && Vernietigingsgevolg.gewijzigd.mogelijk { misbruikVanOmstandigheden := true, wijzigingVerlangd := a.wijzigingVerlangd }))
 
-/-- **Alleen wie iets terugdoet, kan zijn legaat redden**; een gewoon legaat aan een uitgesloten persoon niet. Een voorstel dat te laat komt helpt niet, en de rechter wijzigt niet uit zichzelf. -/
-theorem art4_62_lid4_tegenprestatie (a : Afwending) : art4_62_lid4_afwenden false a = false ∧ art4_62_lid4_afwenden true { heftNadeelOp := true } = true ∧ art4_62_lid4_afwenden true {} = false ∧
-    art4_62_lid4_afwenden true { heftNadeelOp := true, tijdig := false } = false ∧ art4_62_lid4_afwenden true { rechterWijzigt := true } = false ∧ art4_62_lid4_afwenden true { wijzigingVerlangd := true, rechterWijzigt := true } = true := ⟨rfl, by decide, by decide, by decide, by decide, by decide⟩
+/-- **Alleen wie iets terugdoet, kan zijn legaat redden**; een gewoon legaat aan een uitgesloten persoon niet. Een voorstel dat te laat komt of het nadeel niet afdoende opheft, helpt niet, en de rechter wijzigt niet uit zichzelf. -/
+theorem art4_62_lid4_tegenprestatie (a : Afwending) : art4_62_lid4_afwenden false a = false ∧ art4_62_lid4_afwenden true { voorstel := some ⟨true, true⟩ } = true ∧ art4_62_lid4_afwenden true {} = false ∧
+    art4_62_lid4_afwenden true { voorstel := some ⟨false, true⟩ } = false ∧ art4_62_lid4_afwenden true { voorstel := some ⟨true, false⟩ } = false ∧ art4_62_lid4_afwenden true { rechterWijzigt := true } = false ∧ art4_62_lid4_afwenden true { wijzigingVerlangd := true, rechterWijzigt := true } = true := ⟨rfl, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- **De leraar bij wie een minderjarige inwoont en het verzorgingstehuis krijgen niets**, ook geen erfdeel uit dank; een passend legaat voor bewezen diensten mag, en familie tot en met de vierde graad ook. Een nicht in de vijfde graad telt niet meer als familie. -/
 theorem art4_58_59_leraar : let nicht : BandMetErflater := { bloedverwant := some ⟨3, 2⟩ }; let neef : BandMetErflater := { bloedverwant := some ⟨2, 2⟩ }

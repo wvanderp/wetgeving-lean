@@ -340,8 +340,8 @@ theorem art7_187_halvePrijs : let s : Doodsschenking := { akte := .geen }
 def Giftsoort.vernietigingAfwenden (g : Giftsoort) (a : Afwending) : Bool := art4_62_lid4_afwenden (g == .metTegenprestatie) a
 
 /-- De verpleegkundige die het huis te goedkoop kocht, kan bijbetalen; wie het gewoon kreeg niet. -/
-theorem art7_187_lid3_bijbetalen (a : Afwending) : Giftsoort.metTegenprestatie.vernietigingAfwenden { heftNadeelOp := true } = true ∧ Giftsoort.metTegenprestatie.vernietigingAfwenden { wijzigingVerlangd := true, rechterWijzigt := true } = true ∧
-    Giftsoort.metTegenprestatie.vernietigingAfwenden { heftNadeelOp := true, tijdig := false } = false ∧ Giftsoort.schenking.vernietigingAfwenden a = false := ⟨by decide, by decide, by decide, rfl⟩
+theorem art7_187_lid3_bijbetalen (a : Afwending) : Giftsoort.metTegenprestatie.vernietigingAfwenden { voorstel := some ⟨true, true⟩ } = true ∧ Giftsoort.metTegenprestatie.vernietigingAfwenden { wijzigingVerlangd := true, rechterWijzigt := true } = true ∧
+    Giftsoort.metTegenprestatie.vernietigingAfwenden { voorstel := some ⟨false, true⟩ } = false ∧ Giftsoort.schenking.vernietigingAfwenden a = false := ⟨by decide, by decide, by decide, rfl⟩
 
 /-- De aanwijzing van een begunstigde bij een sommenverzekering, zoals een levensverzekering (art. 7:188). -/
 @[artikel "7:188" 1, artikel "7:188" 2, artikel "7:188" 3]

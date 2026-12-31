@@ -23,7 +23,7 @@ Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redel
 Leeskeuzes, op één plek:
 - Art. 7:850 lid 3: de verdeling tussen borg en hoofdschuldenaar is hoofdelijk (art. 6:6), tenzij een afwijking uit de titel of een andere rechtshandeling anders bepaalt (`afwijkendeVerdeling`). De tekst zegt "voor zover daarvan in deze titel niet wordt afgeweken"; of een afwijking buiten de titel voorgaat, volgt uit art. 6:6 lid 2 en 3.
 - Art. 7:851 lid 1: de borgverplichting bestaat op een dag alleen als de hoofdverbintenis er op die dag is en de borgtocht niet teniet is (art. 7:853). De hoofdverbintenis is invoer.
-- Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). Is de bevoegdheid door bevestiging of een verlopen keuzetermijn vervallen (art. 3:55), dan schort de borg ook niet meer op (`vervallen`, invoer). Leeskeuze: "bevoegd om ... een beroep op een vernietigingsgrond te doen" is het zwaard, de vordering of de verklaring, en dat verjaart. Art. 3:51 lid 3 laat het verweer "te allen tijde" toe, en dat blijft na verjaring (`art3_51_schild`). De termijn van lid 2 geldt "ter uitoefening van die bevoegdheid", en een verweer krijgt geen termijn. Andere lezing: ook na verjaring schort de borg op binnen de termijn, zolang de hoofdschuldenaar zich ter afwering kan beroepen. Zie `art7_852_lid2_verweerBlijft`.
+- Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard, stuiting en verlenging meegerekend (art. 3:52 en 3:316 e.v., `Vernietigingspoging.laatsteDag`). Is de bevoegdheid vervallen door opheffing van het nadeel (art. 3:54), bevestiging of een verlopen keuzetermijn (art. 3:55, `Vernietigingspoging.vervallen`), dan schort de borg ook niet meer op. Leeskeuze: "bevoegd om ... een beroep op een vernietigingsgrond te doen" is het zwaard, de vordering of de verklaring, en dat verjaart. Art. 3:51 lid 3 laat het verweer "te allen tijde" toe, en dat blijft na verjaring (`art3_51_schild`). De termijn van lid 2 geldt "ter uitoefening van die bevoegdheid", en een verweer krijgt geen termijn. Andere lezing: ook na verjaring schort de borg op binnen de termijn, zolang de hoofdschuldenaar zich ter afwering kan beroepen. Zie `art7_852_lid2_verweerBlijft`.
 - Art. 7:853: "voltooiing van de verjaring" is de dag ná de laatste dag van de termijn. De laatste dag komt van `Vordering.laatsteDag` of `verjaringMet` (met stuiting), in Boek 3.
 - Art. 7:854: de schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`). De vorm in geld (art. 6:103) blijft buiten beschouwing.
 - Art. 7:855 lid 1: "tekort geschoten" is: de prestatie is op de dag van opeisbaarheid niet verricht. Toerekening en verzuim doen er niet aan af. Overmacht maakt de hoofdschuldenaar dus ook tekort. De tekst zegt dat niet uitdrukkelijk. Leeskeuze: die tekortkoming is die van art. 6:74 lid 1, dat haar van de toerekening scheidt. Schuldeisersverzuim van de hoofdschuldenaar (art. 6:58) doet er ook niet aan af: hij is dan tekort, maar niet in verzuim (art. 6:61). Andere lezing: art. 6:80 lid 1 laat de gevolgen van niet-nakoming al vóór de opeisbaarheid intreden (een mededeling dat hij zal tekortschieten, of vrees na een schriftelijke aanmaning). Dan is de hoofdschuldenaar tekort vanaf die dag (`Tekortkoming.vervroegd`), en is de borg eerder vorderbaar. De regel volgt de eerste lezing.
@@ -146,33 +146,44 @@ theorem art7_852_lid1_verweer :
     art7_852_lid1_inroepbaar true .tijdstip = true ∧ art7_852_lid1_inroepbaar true .ander = false ∧
     art7_852_lid1_inroepbaar false .bestaan = false := by decide
 
-/-- Art. 7:852 lid 2: is de hoofdschuldenaar bevoegd een vernietigingsgrond in te roepen, en is hem door de borg of de schuldeiser een redelijke termijn gesteld, dan is de borg "gedurende die termijn" bevoegd op te schorten. `grond`: de vernietigingsgrond (art. 3:49 e.v., `Vernietigingsgrond`), of `none`. Bevoegd op dag `op` is de hoofdschuldenaar als die grond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). `termijnGesteld` en `redelijk` zijn invoer; de termijn loopt van `van` tot en met `tot`. `vervallen`: de bevoegdheid is door bevestiging of een verlopen keuzetermijn weg (art. 3:55). -/
+/-- Art. 7:852 lid 2: is de hoofdschuldenaar bevoegd een vernietigingsgrond in te roepen, en is hem door de borg of de schuldeiser een redelijke termijn gesteld, dan is de borg "gedurende die termijn" bevoegd op te schorten. `vernietiging`: de vernietiging die de hoofdschuldenaar kan proberen (`Vernietigingspoging`), of `none` als hij geen grond heeft. Bevoegd op dag `op` is hij als de grond in zijn belang bestaat, niet is verjaard (`Vernietigingspoging.laatsteDag`, met stuiting en verlenging) en niet is vervallen (art. 3:54 en 3:55); de weg en de dag in `vernietiging` tellen niet. `termijnGesteld` en `redelijk` zijn invoer; de termijn loopt van `van` tot en met `tot`. -/
 @[artikel "7:852" 2]
-def art7_852_lid2_schorten (grond : Option Vernietigingsgrond) (termijnGesteld redelijk : Bool) (van tot op : Dag) (vervallen : Bool := false) : Bool :=
-  !vervallen && grond.any (fun g => !isVerjaard g.laatsteDag op) && termijnGesteld && redelijk && decide (van ≤ op) && decide (op ≤ tot)
+def art7_852_lid2_schorten (vernietiging : Option Vernietigingspoging) (termijnGesteld redelijk : Bool) (van tot op : Dag) : Bool :=
+  vernietiging.any (fun v => v.doorBeschermde && !{ v with op := op }.vervallen && !isVerjaard v.laatsteDag op) && termijnGesteld && redelijk && decide (van ≤ op) && decide (op ≤ tot)
 
-/-- **De borg schort alleen op binnen de termijn. Zonder een redelijke termijn, of zonder grond, schort hij niet op.** -/
-theorem art7_852_lid2_termijn :
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 10 = true ∧
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 20 = true ∧
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 21 = false ∧
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 9 = false ∧
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true false 10 20 15 = false ∧
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) false true 10 20 15 = false ∧
-    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 15 true = false ∧
-    art7_852_lid2_schorten none true true 10 20 15 = false := by decide
+/-- **De borg schort alleen op binnen de termijn. Zonder een redelijke termijn, of zonder grond, schort hij niet op.** Ook niet als de hoofdschuldenaar het bedrog ontdekte en de overeenkomst bevestigde, of als de grond alleen een ander beschermt. -/
+theorem art7_852_lid2_termijn : let v : Vernietigingspoging := { weg := .verklaring { partijen := true }, grond := .bedrogDwalingOfBenadeling none, op := 0 }
+    art7_852_lid2_schorten (some v) true true 10 20 10 = true ∧
+    art7_852_lid2_schorten (some v) true true 10 20 20 = true ∧
+    art7_852_lid2_schorten (some v) true true 10 20 21 = false ∧
+    art7_852_lid2_schorten (some v) true true 10 20 9 = false ∧
+    art7_852_lid2_schorten (some v) true false 10 20 15 = false ∧
+    art7_852_lid2_schorten (some v) false true 10 20 15 = false ∧
+    art7_852_lid2_schorten (some { v with grond := .bedrogDwalingOfBenadeling (some 5) }) true true 10 20 15 = true ∧
+    art7_852_lid2_schorten (some { v with grond := .bedrogDwalingOfBenadeling (some 5), bevestigdOp := some 12 }) true true 10 20 15 = false ∧
+    art7_852_lid2_schorten (some { v with doorBeschermde := false }) true true 10 20 15 = false ∧
+    art7_852_lid2_schorten none true true 10 20 15 = false := by decide +kernel
 
-/-- **Is de vernietigingsgrond verjaard, dan schort de borg niet meer op, ook niet binnen de termijn.** -/
-theorem art7_852_lid2_verjaard (g : Vernietigingsgrond) (e van tot op : Dag) (h : g.laatsteDag = some e) (hop : e < op) :
-    art7_852_lid2_schorten (some g) true true van tot op = false := by
+/-- **Heeft de hoofdschuldenaar op tijd gestuit, dan kan de borg ook in het vierde jaar nog opschorten.** Bedrog ontdekt op 1 februari 2020, gedagvaard op 1 juni 2022: in maart 2024 loopt de grond nog. Zonder stuiting was hij op 1 februari 2023 verjaard; de borg heeft dan niets aan een termijn. -/
+theorem art7_852_lid2_gestuit : let v : Vernietigingspoging := { weg := .vordering { partijen := true }, grond := .bedrogDwalingOfBenadeling (some (Datum.nr ⟨2020, 2, 1⟩)), op := 0 }
+    let stuit : List Stuiting := [⟨Datum.nr ⟨2022, 6, 1⟩, (Stuitingshandeling.rechtsvervolging true false).gevolg false (Datum.nr ⟨2022, 6, 1⟩)⟩]
+    let schort (v : Vernietigingspoging) : Bool := art7_852_lid2_schorten (some v) true true (Datum.nr ⟨2024, 3, 1⟩) (Datum.nr ⟨2024, 3, 31⟩) (Datum.nr ⟨2024, 3, 15⟩)
+    schort { v with stuitingen := stuit } = true ∧ schort v = false := by decide +kernel
+
+/-- **Is de vernietigingsgrond verjaard, ook met stuiting en verlenging, dan schort de borg niet meer op, ook niet binnen de termijn.** -/
+theorem art7_852_lid2_verjaard (v : Vernietigingspoging) (e van tot op : Dag) (h : v.laatsteDag = some e) (hop : e < op) :
+    art7_852_lid2_schorten (some v) true true van tot op = false := by
   simp [art7_852_lid2_schorten, h, isVerjaard, hop]
 
-/-- **Na verjaring blijft alleen het verweer over (art. 3:51 lid 3): de borg schort dan niet meer op, maar de hoofdschuldenaar kan zich nog ter afwering beroepen.** Dat past bij de leeskeuze: lid 2 gaat over het zwaard, dat de termijn krijgt om uit te oefenen. -/
+/-- **Na verjaring blijft alleen het verweer over (art. 3:51 lid 3): de borg schort dan niet meer op, maar de hoofdschuldenaar kan zich nog ter afwering beroepen, tenzij zijn bevoegdheid is vervallen.** Dat past bij de leeskeuze: lid 2 gaat over het zwaard, dat de termijn krijgt om uit te oefenen. -/
 @[artikel "7:852" 2, artikel "3:51" 3]
-theorem art7_852_lid2_verweerBlijft (g : Vernietigingsgrond) (e van tot op : Dag) (h : g.laatsteDag = some e) (hop : e < op) :
-    art7_852_lid2_schorten (some g) true true van tot op = false ∧
-      Vernietigingspoging.slaagt { weg := .verweer, grond := g, op := op } = true :=
-  ⟨art7_852_lid2_verjaard g e van tot op h hop, (art3_51_schild g op e h hop).2.2⟩
+theorem art7_852_lid2_verweerBlijft (v : Vernietigingspoging) (e van tot op : Dag) (h : v.laatsteDag = some e) (hop : e < op) (hb : v.doorBeschermde = true) (hv : { v with op := op }.vervallen = false) :
+    art7_852_lid2_schorten (some v) true true van tot op = false ∧ { v with weg := .verweer, op := op }.slaagt = true := by
+  refine ⟨art7_852_lid2_verjaard v e van tot op h hop, ?_⟩
+  rw [art3_51_alleenVerval _ rfl]
+  have hw : { v with weg := .verweer, op := op }.vervallen = false := hv
+  rw [hw]
+  simp [hb]
 
 /-- Art. 7:852 lid 3: "Zolang de hoofdschuldenaar bevoegdelijk de nakoming van zijn verbintenis jegens de schuldeiser opschort, is ook de borg bevoegd de nakoming van zijn verbintenis op te schorten." Dat is dezelfde grond en hetzelfde beletsel als bij de hoofdschuldenaar (art. 6:52, 6:262–6:263, `Opschortingsgrond.magOpschorten`). `hoofdSchortOp`: hij schort ook werkelijk op; dat hij het zou mogen, is niet genoeg. -/
 @[artikel "7:852" 3]

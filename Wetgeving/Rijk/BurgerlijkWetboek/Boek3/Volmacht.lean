@@ -46,27 +46,30 @@ inductive Volmachtsoort where
 structure Vertegenwoordigingshandeling where
   /-- Een daad van beschikking, zoals verkopen of bezwaren; anders beheer. -/
   beschikking : Bool
-  /-- Valt binnen de zaken waarvoor de volmacht is gegeven; bij een algemene volmacht: is niet ondubbelzinnig uitgesloten. -/
+  /-- Valt binnen de zaken waarvoor een bijzondere volmacht is gegeven; een algemene volmacht omvat alle zaken. -/
   binnenOmschrijving : Bool := true
+  /-- De volmachtgever heeft de handeling ondubbelzinnig uitgesloten, zoals "vestig geen hypotheek". Niet genoemd is niet uitgesloten. -/
+  uitdrukkelijkUitgesloten : Bool := false
   /-- Kan dienstig zijn tot het bereiken van het doel van de volmacht. -/
   dienstigVoorDoel : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 3:62: dekt de volmacht de handeling? Bij een bepaald doel telt alleen of de handeling daarvoor dienstig kan zijn, ook als de volmacht haar niet noemt. -/
+/-- Art. 3:62: dekt de volmacht de handeling? Bij een bepaald doel telt of de handeling daarvoor dienstig kan zijn, ook als de volmacht haar niet noemt. Wat de volmachtgever uitdrukkelijk uitsloot, valt er nooit onder: "niettemin" in lid 2 zet alleen de eis van
+ondubbelzinnigheid opzij, niet een beperking (vergelijk art. 3:61 lid 3). -/
 @[artikel "3:62" 1, artikel "3:62" 2]
-def Volmachtsoort.dekt (v : Volmachtsoort) (h : Vertegenwoordigingshandeling) : Bool := match v with
-  | .algemeen schriftelijk ondubbelzinnig => h.binnenOmschrijving && (!h.beschikking || (schriftelijk && ondubbelzinnig))
+def Volmachtsoort.dekt (v : Volmachtsoort) (h : Vertegenwoordigingshandeling) : Bool := !h.uitdrukkelijkUitgesloten && match v with
+  | .algemeen schriftelijk ondubbelzinnig => !h.beschikking || (schriftelijk && ondubbelzinnig)
   | .bijzonder ondubbelzinnig => h.binnenOmschrijving && (!h.beschikking || ondubbelzinnig)
   | .bepaaldDoel => h.dienstigVoorDoel
 
-/-- **"Regel al mijn zaken" is geen toestemming om het huis te verkopen, "verkoop mijn huis" is genoeg voor alles wat daarbij hoort**, ook voor een energielabel waarover niets is gezegd. Wat dat doel niet dient, valt erbuiten. -/
-theorem art3_62_huis (b o : Bool) : (Volmachtsoort.algemeen true false).dekt { beschikking := true } = false ∧ (Volmachtsoort.algemeen true false).dekt { beschikking := false } = true ∧
-    Volmachtsoort.bepaaldDoel.dekt ⟨b, o, true⟩ = true ∧ Volmachtsoort.bepaaldDoel.dekt ⟨b, o, false⟩ = false := ⟨rfl, rfl, rfl, rfl⟩
+/-- **"Regel al mijn zaken" is geen toestemming om het huis te verkopen, "verkoop mijn huis" is genoeg voor alles wat daarbij hoort**, ook voor een energielabel waarover niets is gezegd. Wat dat doel niet dient, valt erbuiten. "Verkoop mijn huis, maar vestig er geen hypotheek op" sluit de hypotheek uit, ook als die de verkoop zou helpen; zo ook bij elke andere volmacht. -/
+theorem art3_62_huis (b o d : Bool) (v : Volmachtsoort) : (Volmachtsoort.algemeen true false).dekt { beschikking := true } = false ∧ (Volmachtsoort.algemeen true false).dekt { beschikking := false } = true ∧
+    Volmachtsoort.bepaaldDoel.dekt ⟨b, o, false, true⟩ = true ∧ Volmachtsoort.bepaaldDoel.dekt ⟨b, o, false, false⟩ = false ∧ v.dekt ⟨b, o, true, d⟩ = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Mondeling "je mag ook alles verkopen" volstaat bij een bijzondere volmacht, niet bij een algemene.** En ook dan niet voor wat buiten de volmacht valt of is uitgesloten. -/
 theorem art3_62_schriftelijk (b : Bool) : (Volmachtsoort.algemeen false true).dekt { beschikking := true } = false ∧ (Volmachtsoort.algemeen true true).dekt { beschikking := true } = true ∧
     (Volmachtsoort.bijzonder true).dekt { beschikking := true } = true ∧ (Volmachtsoort.bijzonder false).dekt { beschikking := true } = false ∧ (Volmachtsoort.bijzonder false).dekt { beschikking := false } = true ∧
-    (Volmachtsoort.algemeen true true).dekt { beschikking := b, binnenOmschrijving := false } = false ∧ (Volmachtsoort.bijzonder true).dekt { beschikking := b, binnenOmschrijving := false } = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (Volmachtsoort.algemeen true true).dekt { beschikking := b, uitdrukkelijkUitgesloten := true } = false ∧ (Volmachtsoort.bijzonder true).dekt { beschikking := b, binnenOmschrijving := false } = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Hoe een volmacht is verleend (art. 3:61 lid 1). -/
 @[artikel "3:61" 1]
@@ -87,13 +90,19 @@ structure Volmacht where
 @[artikel "3:60" 1, artikel "3:61" 1]
 def Volmacht.toereikend (v : Volmacht) (h : Vertegenwoordigingshandeling) : Bool := v.verlening.isSome && v.soort.dekt h
 
-/-- Art. 3:63: een onbekwame kan wel gevolmachtigde zijn (lid 1). Gaf een onbekwame de volmacht, dan staat de handeling ervoor alsof hij haar zelf had verricht (lid 2). `volmachtgeverBekwaam`: bekwaam voor deze handeling, dus ook als hij er toestemming voor heeft
+/-- Art. 3:63 lid 1: de gebreken van de vertegenwoordiger die voor de handeling tellen. Dat hij voor zichzelf onbekwaam is, hoort daar niet bij; of zijn andere gebreken tellen, zegt art. 3:66 lid 2. Over de onbekwaamheid van wie wordt vertegenwoordigd, zegt dit lid niets. -/
+@[artikel "3:63" 1]
+def art3_63_lid1_gebreken (vertegenwoordiger : List Gebrek) : List Gebrek := vertegenwoordiger.filter (· != .onbekwaamheid)
+
+/-- Art. 3:63 lid 2: gaf een onbekwame de volmacht, dan staat de handeling ervoor alsof hij haar zelf had verricht. `volmachtgeverBekwaam`: bekwaam voor deze handeling, dus ook als hij er toestemming voor heeft
 (`Handelende.bekwaam`). -/
-@[artikel "3:63" 1, artikel "3:63" 2]
-def art3_63_geldigheid (volmachtgeverBekwaam _gevolmachtigdeBekwaam : Bool) (z : Zijdigheid) : Geldigheid := if volmachtgeverBekwaam then .geldig else Gebrek.onbekwaamheid.gevolg z
+@[artikel "3:63" 2]
+def art3_63_lid2_geldigheid (volmachtgeverBekwaam : Bool) (z : Zijdigheid) : Geldigheid := if volmachtgeverBekwaam then .geldig else Gebrek.onbekwaamheid.gevolg z
 
 /-- **Een zestienjarige kan namens zijn oma een auto kopen, maar niet voor zichzelf**; gaf hij zelf zonder toestemming een volmacht, dan helpt de bekwaamheid van de gevolmachtigde niet. Een eenzijdige handeling die tot niemand is gericht, is dan nietig. -/
-theorem art3_63_zestien (b : Bool) (z : Zijdigheid) : art3_63_geldigheid true b z = .geldig ∧ art3_63_geldigheid false b .meerzijdig = .vernietigbaar ∧ art3_63_geldigheid false b .eenzijdigOngericht = .nietig := ⟨rfl, rfl, rfl⟩
+theorem art3_63_zestien (z : Zijdigheid) : let koop (g : List Gebrek) : Geldigheid := Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := g }
+    koop (art3_63_lid1_gebreken [.onbekwaamheid]) = .geldig ∧ koop [.onbekwaamheid] = .vernietigbaar ∧ art3_63_lid1_gebreken [.onbekwaamheid, .bedrog] = [.bedrog] ∧
+    art3_63_lid2_geldigheid true z = .geldig ∧ art3_63_lid2_geldigheid false .meerzijdig = .vernietigbaar ∧ art3_63_lid2_geldigheid false .eenzijdigOngericht = .nietig := ⟨by decide, by decide, by decide, rfl, rfl, rfl⟩
 
 /-- Tegenover wie een beding over het einde van de volmacht wordt ingeroepen (art. 3:74 lid 2). -/
 @[artikel "3:74" 2]
@@ -248,16 +257,19 @@ structure Bekrachtiging where
   wederpartijWistVanOntbreken : Bool := false
   /-- Lid 4: de laatste dag van de gestelde redelijke termijn. -/
   termijnTot : Option Dag := none
+  /-- Lid 4: de onmiddellijk belanghebbende die de termijn stelde, stemt in met een bekrachtiging daarna. -/
+  termijnstellerStemtIn : Bool := false
   /-- Lid 4: niet gedeeltelijk en niet voorwaardelijk. -/
   geheelEnOnvoorwaardelijk : Bool := true
   /-- Lid 4: de onmiddellijk belanghebbende neemt genoegen met een gedeeltelijke of voorwaardelijke bekrachtiging. Hij hoeft dat niet, of hij nu een termijn stelde of niet. -/
   neemtGenoegen : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 3:69 lid 1–4: werkt de bekrachtiging tegenover de wederpartij? Leeskeuze: na de gestelde termijn kan niet meer worden bekrachtigd; de tekst zegt niet wat er dan gebeurt. -/
+/-- Art. 3:69 lid 1–4: werkt de bekrachtiging tegenover de wederpartij? Leeskeuze: na de gestelde termijn kan alleen nog worden bekrachtigd als wie de termijn stelde daarmee instemt, want de termijn beschermt hem. De tekst zegt niet wat er dan gebeurt.
+Andere lezingen: ook met zijn instemming kan het niet meer, of ook zonder zijn instemming nog wel. -/
 @[artikel "3:69" 1, artikel "3:69" 2, artikel "3:69" 3, artikel "3:69" 4]
 def Bekrachtiging.werkt (b : Bekrachtiging) : Bool :=
-  b.inVereisteVorm && (b.wederpartijWistVanOntbreken || !b.wederpartijWeesAf.any (· ≤ b.op)) && b.termijnTot.all (b.op ≤ ·) && (b.geheelEnOnvoorwaardelijk || b.neemtGenoegen)
+  b.inVereisteVorm && (b.wederpartijWistVanOntbreken || !b.wederpartijWeesAf.any (· ≤ b.op)) && (b.termijnTot.all (b.op ≤ ·) || b.termijnstellerStemtIn) && (b.geheelEnOnvoorwaardelijk || b.neemtGenoegen)
 
 /-- **Wie wist dat de volmacht ontbrak, kan niet meer terug**: zijn afwijzing houdt een bekrachtiging niet tegen, die van een onwetende wederpartij wel. -/
 theorem art3_69_wist (a op : Dag) (h : a ≤ op) : Bekrachtiging.werkt { op := op, wederpartijWeesAf := some a } = false ∧
@@ -268,8 +280,9 @@ theorem art3_69_half (op t : Dag) (h : op ≤ t) (o : Option Dag) (ho : o = none
     Bekrachtiging.werkt { op := op, termijnTot := o, geheelEnOnvoorwaardelijk := false, neemtGenoegen := n } = n ∧ Bekrachtiging.werkt { op := op, termijnTot := o, neemtGenoegen := n } = true := by
   rcases ho with rfl | rfl <;> simp [Bekrachtiging.werkt, h]
 
-/-- **Bekrachtigen kan tot en met de laatste dag van de termijn, in de vorm die ook voor de volmacht gold, en zolang de wederpartij niet heeft afgewezen.** Een afwijzing van daarna komt te laat. -/
-theorem art3_69_opTijd : Bekrachtiging.werkt { op := 8, termijnTot := some 8 } = true ∧ Bekrachtiging.werkt { op := 9, termijnTot := some 8 } = false ∧ Bekrachtiging.werkt { op := 8, inVereisteVorm := false } = false ∧
+/-- **Bekrachtigen kan tot en met de laatste dag van de termijn, in de vorm die ook voor de volmacht gold, en zolang de wederpartij niet heeft afgewezen.** Een afwijzing van daarna komt te laat. Na de termijn kan het alleen nog als wie haar stelde het goedvindt; dat neemt een eerdere afwijzing door de wederpartij niet weg. -/
+theorem art3_69_opTijd : Bekrachtiging.werkt { op := 8, termijnTot := some 8 } = true ∧ Bekrachtiging.werkt { op := 9, termijnTot := some 8 } = false ∧ Bekrachtiging.werkt { op := 9, termijnTot := some 8, termijnstellerStemtIn := true } = true ∧
+    Bekrachtiging.werkt { op := 9, termijnTot := some 8, termijnstellerStemtIn := true, wederpartijWeesAf := some 8 } = false ∧ Bekrachtiging.werkt { op := 8, inVereisteVorm := false } = false ∧
     Bekrachtiging.werkt { op := 8, wederpartijWeesAf := some 9 } = true ∧ Bekrachtiging.werkt { op := 8, wederpartijWeesAf := some 8 } = false := by decide
 
 /-- Art. 3:69 lid 5: rechten die de volmachtgever voor de bekrachtiging aan een derde gaf, blijven. Wie eerst aan een ander leverde, kan de eerdere verkoop door de pseudo-gevolmachtigde niet ten koste van die ander bekrachtigen. -/
@@ -453,10 +466,6 @@ def art3_76_lid2_schade (e : Eindekennis) (gevolmachtigdeWistOfHadMoetenWeten : 
 theorem art3_76_gevallen : let gevallen : List Eindekennis := [{ meegedeeld := true }, { bekendgemaakt := true }, { viaRechter := some { bekendgemaaktZoalsBepaald := true } }, { doodAlgemeenBekend := true }, { aanstellingKenbaarGeeindigd := true }, { alleenVanGevolmachtigde := true }]
     gevallen.all (·.einde_inroepbaar) = true ∧ gevallen.all (art3_76_lid2_schade · true) = true ∧ gevallen.any (art3_76_lid2_schade · false) = false ∧ gevallen.any (art3_76_lid2_schade { · with wist := true } true) = false := by decide
 
-/-- **Is de wederpartij beschermd, dan heeft zij geen schade te verhalen**: het einde kan niet tegen haar worden ingeroepen en de volmachtgever is gebonden. Zij krijgt dus nooit allebei. -/
-theorem art3_76_nietAllebei (e : Eindekennis) (g : Bool) (h : art3_76_lid2_schade e g = true) : e.einde_inroepbaar = true ∧ art3_76_lid2_schade {} g = false := by
-  simp_all [art3_76_lid2_schade, Eindekennis.einde_inroepbaar, Eindekennis.gevalLid1]
-
 /-- **Vrees je dat je oude zaakwaarnemer de volmacht blijft gebruiken, dan kan de rechter een advertentie bepalen die tegen iedereen werkt**, ook tegen wie haar nooit zag. Zonder vrees voor misbruik, zonder verzoek van de volmachtgever of zonder de voorgeschreven bekendmaking niet. Tegen de toewijzing staat geen hoger beroep open. -/
 theorem art3_75_advertentie : let e (b : Eindebekendmaking) : Bool := Eindekennis.einde_inroepbaar { viaRechter := some b }
     e { bekendgemaaktZoalsBepaald := true } = true ∧ e { bekendgemaaktZoalsBepaald := false } = false ∧ e { misbruikTeVrezen := false, bekendgemaaktZoalsBepaald := true } = false ∧ e { verzoekVolmachtgever := false, bekendgemaaktZoalsBepaald := true } = false ∧
@@ -496,13 +505,15 @@ inductive Volmachtregel where
   | bekendmakingEinde
   /-- Art. 3:76. -/
   | eindeNietInroepbaar
+  /-- Art. 3:77. -/
+  | gebondenNaDood
   deriving DecidableEq, Repr
 
 /-- Art. 3:78: noemt het artikel deze regel? -/
 @[artikel "3:78"]
 def Volmachtregel.overeenkomstig : Volmachtregel → Bool
   | .onbekwameVertegenwoordiger | .gevolgen | .naderTeNoemen | .bekrachtiging | .instaan | .bewijs | .bekendmakingEinde => true
-  | .schijn | .ongebruikelijkeBeperking | .onbekwameVertegenwoordigde | .wilEnKennis | .zelfWederpartij | .eindeNietInroepbaar => false
+  | .schijn | .ongebruikelijkeBeperking | .onbekwameVertegenwoordigde | .wilEnKennis | .zelfWederpartij | .eindeNietInroepbaar | .gebondenNaDood => false
 
 /-- Uit welken hoofde iemand een ander vertegenwoordigt. -/
 @[artikel "3:78"]
@@ -518,9 +529,22 @@ def Vertegenwoordigingsgrond.geldt (g : Vertegenwoordigingsgrond) (r : Volmachtr
   | .volmacht => true
   | .anders wetAnders => r.overeenkomstig && !wetAnders.contains r
 
-/-- De uitkomst van een regel uit de titel volmacht voor deze vertegenwoordiger. `none`: de regel geldt voor hem niet, en deze titel zegt dus niets. -/
+/-- De uitkomst van een regel uit de titel volmacht voor deze vertegenwoordiger. `none`: de regel geldt voor hem niet, en deze titel zegt dus niets. `uitkomst` is de uitkomst van diezelfde regel `r`. -/
 @[artikel "3:78"]
 def Vertegenwoordigingsgrond.pasToe {α : Type} (g : Vertegenwoordigingsgrond) (r : Volmachtregel) (uitkomst : α) : Option α := if g.geldt r then some uitkomst else none
+
+/-- Art. 3:75 lid 2, 3:76 en 3:78: kan het einde van de bevoegdheid worden ingeroepen tegen een wederpartij die zich op art. 3:36 beroept? Bij volmacht beslist art. 3:76. Bij een andere vertegenwoordiger geldt dat artikel niet (leeskeuze bij `Vertegenwoordiging.gebonden`): dan helpt
+alleen art. 3:36 haar, en ook dat niet als het einde is bekendgemaakt zoals de rechter bepaalde, want dan werkt het "tegen een ieder". `handeldeInVertrouwen`: zij verrichtte deze handeling in redelijk vertrouwen. -/
+@[artikel "3:75" 2, artikel "3:78"]
+def Vertegenwoordigingsgrond.eindeTegenDerde (g : Vertegenwoordigingsgrond) (e : Eindekennis) (d : Derdenvertrouwen) (handeldeInVertrouwen : Bool) : Bool :=
+  if g.geldt .eindeNietInroepbaar then e.einde_inroepbaar
+  else (g.geldt .bekendmakingEinde && e.viaRechter.any (·.werktTegenIedereen)) || (d.beschermd [("handeling", handeldeInVertrouwen)]).isEmpty
+
+/-- **Een advertentie die de rechter bepaalde, helpt ook tegen wie op een ontslagen bestuurder vertrouwde.** Zonder die bekendmaking is wie redelijk vertrouwde, beschermd door art. 3:36, en wie dat niet deed niet. Bij een volmacht is de onwetende wederpartij al door art. 3:76 beschermd, ook
+zonder zo'n vertrouwen. Brengt de wet voor deze vertegenwoordiger iets anders mee, dan telt de bekendmaking niet. -/
+theorem art3_78_bekendmaking : let via : Eindekennis := { viaRechter := some { bekendgemaaktZoalsBepaald := true } }; let bestuurder : Vertegenwoordigingsgrond := .anders []
+    bestuurder.eindeTegenDerde {} {} true = false ∧ bestuurder.eindeTegenDerde via {} true = true ∧ bestuurder.eindeTegenDerde {} {} false = true ∧ bestuurder.eindeTegenDerde {} { mochtAannemen := false } true = true ∧
+    Vertegenwoordigingsgrond.volmacht.eindeTegenDerde {} {} false = false ∧ Vertegenwoordigingsgrond.volmacht.eindeTegenDerde via {} true = true ∧ (Vertegenwoordigingsgrond.anders [.bekendmakingEinde]).eindeTegenDerde via {} true = false := by decide
 
 /-! ## Is de volmachtgever gebonden? (art. 3:60, 3:61, 3:66 en 3:77) -/
 
@@ -572,7 +596,8 @@ structure Vertegenwoordiging where
   bekrachtigd : Option Bekrachtiging := none
   deriving DecidableEq, Repr
 
-/-- Is degene in wiens naam is gehandeld gebonden? Voor wie uit anderen hoofde vertegenwoordigt, tellen alleen de wegen die art. 3:78 noemt. Dan geldt art. 3:76 niet, en werkt het einde volgens deze titel tegenover iedereen; een andere bepaling, zoals art. 3:36, kan de wederpartij nog helpen. -/
+/-- Is degene in wiens naam is gehandeld gebonden? Voor wie uit anderen hoofde vertegenwoordigt, tellen alleen de wegen die art. 3:78 noemt. Leeskeuze: art. 3:78 noemt art. 3:76 niet, dus dan werkt het einde tegenover iedereen. Andere lezing: de titel zwijgt daarover, en
+dat art. 3:75 lid 2 wel is genoemd, laat zien dat het einde niet vanzelf tegen iedereen werkt. In de gekozen lezing voegt art. 3:75 lid 2 toe dat ook een beroep op een andere bepaling, zoals art. 3:36, niet meer helpt (`Vertegenwoordigingsgrond.eindeTegenDerde`). -/
 @[artikel "3:60" 1, artikel "3:60" 2, artikel "3:61" 2, artikel "3:61" 3, artikel "3:66" 1, artikel "3:69" 1, artikel "3:76" 1, artikel "3:78"]
 def Vertegenwoordiging.gebonden (v : Vertegenwoordiging) : Bool :=
   let bevoegd := v.toereikend || (v.grondslag.geldt .ongebruikelijkeBeperking && v.beperking.any (!·.tegenwerpbaar))
@@ -605,6 +630,23 @@ theorem art3_69_alsofVolmacht (b : Bekrachtiging) (h : b.werkt = true) (e : Eind
     Vertegenwoordiging.gebonden { toereikend := true } = true ∧ Vertegenwoordiging.gebonden { toereikend := false } = false ∧ Vertegenwoordiging.gebonden { toereikend := true, geeindigd := true, eindekennis := e } = !e.einde_inroepbaar := by
   simp [Vertegenwoordiging.gebonden, Vertegenwoordigingsgrond.geldt, Vertegenwoordigingsaard.rechtshandelingInTitel, h]
 
+/-- **Kan het einde tegen de wederpartij worden ingeroepen, dan krijgt zij schadevergoeding van de gevolmachtigde en is de volmachtgever niet gebonden; kan dat niet, dan is hij wel gebonden en is er geen schadeplicht.** Zij krijgt dus niet allebei, zolang alleen het einde speelt: zonder schijn (art. 3:61
+lid 2) en zonder bekrachtiging (art. 3:69). -/
+theorem art3_76_nietAllebei (v : Vertegenwoordiging) (w : Bool) (he : v.geeindigd = true) (hs : v.schijn = none) (hb : v.bekrachtigd = none) :
+    (art3_76_lid2_schade v.eindekennis w = true → v.gebonden = false) ∧ (v.gebonden = true → art3_76_lid2_schade v.eindekennis w = false) := by
+  have h : art3_76_lid2_schade v.eindekennis w = true → v.gebonden = false := by
+    intro h
+    have hi : v.eindekennis.einde_inroepbaar = true := by simp_all [art3_76_lid2_schade, Eindekennis.einde_inroepbaar]
+    simp [Vertegenwoordiging.gebonden, he, hs, hb, hi]
+  refine ⟨h, fun hg => ?_⟩
+  cases hx : art3_76_lid2_schade v.eindekennis w
+  · rfl
+  · simp [h hx] at hg
+
+/-- **Bekrachtigt de oude baas alsnog, dan is hij gebonden hoewel het einde kon worden ingeroepen**, en met schijn die hij zelf wekte ook. Art. 3:76 lid 2 zegt niet dat de gevolmachtigde dan vrijuit gaat; of er nog schade is, blijft een feitelijke vraag. -/
+theorem art3_76_welAllebei : let v : Vertegenwoordiging := { toereikend := true, geeindigd := true, eindekennis := { alleenVanGevolmachtigde := true } }
+    art3_76_lid2_schade v.eindekennis true = true ∧ v.gebonden = false ∧ { v with bekrachtigd := some { op := 1 } }.gebonden = true ∧ { v with schijn := some ⟨true, true, true⟩ }.gebonden = true := by decide
+
 /-- Wie door de handeling wordt gebonden. -/
 @[artikel "3:66" 1, artikel "3:77"]
 inductive Gebondene where
@@ -614,14 +656,16 @@ inductive Gebondene where
   deriving DecidableEq, Repr
 
 /-- Art. 3:66 lid 1 en 3:77: wie zijn gebonden? Is ondanks de dood van de volmachtgever krachtens de volmacht geldig gehandeld, dan zijn dat zijn erfgenamen en de wederpartij, "alsof de handeling bij het leven van de volmachtgever was verricht". `volmachtgeverOverleden`: hij was dood toen de handeling
-werd verricht. -/
+werd verricht. `none`: hij werd uit anderen hoofde vertegenwoordigd en is dood; art. 3:78 noemt art. 3:77 niet, dus deze titel zegt niet wie dan gebonden is. -/
 @[artikel "3:66" 1, artikel "3:77"]
-def Vertegenwoordiging.gebondenen (v : Vertegenwoordiging) (volmachtgeverOverleden : Bool) : List Gebondene :=
-  if v.gebonden then [if volmachtgeverOverleden then .erfgenamenVolmachtgever else .volmachtgever, .wederpartij] else []
+def Vertegenwoordiging.gebondenen (v : Vertegenwoordiging) (volmachtgeverOverleden : Bool) : Option (List Gebondene) :=
+  if !v.gebonden then some [] else if volmachtgeverOverleden then v.grondslag.pasToe .gebondenNaDood [.erfgenamenVolmachtgever, .wederpartij] else some [.volmachtgever, .wederpartij]
 
-/-- **Verkoopt de gevolmachtigde na de dood van zijn opdrachtgever nog een partij bederfelijke waar, dan zitten de erfgenamen en de koper eraan vast.** Leeft de opdrachtgever, dan is hij het zelf. Kon het wachten, dan is de volmacht geëindigd en is niemand gebonden als de koper van het overlijden wist. -/
+/-- **Verkoopt de gevolmachtigde na de dood van zijn opdrachtgever nog een partij bederfelijke waar, dan zitten de erfgenamen en de koper eraan vast.** Leeft de opdrachtgever, dan is hij het zelf. Kon het wachten, dan is de volmacht geëindigd en is niemand gebonden als de koper van het overlijden wist.
+Voor een bewindvoerder of andere vertegenwoordiger zonder volmacht volgt dit niet uit deze titel. -/
 theorem art3_77_erfgenamenGebonden (d op : Dag) (h : op ≤ jarenLater d 1) : let verkoop (spoed : Bool) : Vertegenwoordiging := { toereikend := true, geeindigd := Volmachteinde.doodVolmachtgever.beeindigt none && !art3_73_nogBevoegd .doodVolmachtgever d op false spoed, eindekennis := { wist := true } }
-    (verkoop true).gebondenen true = [.erfgenamenVolmachtgever, .wederpartij] ∧ (verkoop false).gebondenen true = [] ∧ Vertegenwoordiging.gebondenen { toereikend := true } false = [.volmachtgever, .wederpartij] := by
+    (verkoop true).gebondenen true = some [.erfgenamenVolmachtgever, .wederpartij] ∧ (verkoop false).gebondenen true = some [] ∧ Vertegenwoordiging.gebondenen { toereikend := true } false = some [.volmachtgever, .wederpartij] ∧
+    Vertegenwoordiging.gebondenen { toereikend := true, grondslag := .anders [] } true = none ∧ Vertegenwoordiging.gebondenen { toereikend := true, grondslag := .anders [] } false = some [.volmachtgever, .wederpartij] := by
   simp [art3_73_nogBevoegd, h]; decide
 
 /-- **De bescherming van art. 3:61 lid 2 en 3 en art. 3:76 geldt niet bij een ouder, curator of bestuurder.** Wat hij binnen zijn bevoegdheid doet, bindt wel, en een onbevoegde handeling kan worden bekrachtigd. Bescherming tegen schijn moet dus uit een andere bepaling komen, zoals art. 3:36 of
@@ -631,12 +675,12 @@ theorem art3_78_geenSchijn (e : Eindekennis) (s : Option Volmachtschijn) (b : Op
     Vertegenwoordiging.gebonden { grondslag := .anders [], toereikend := false, bekrachtigd := some { op := 1 } } = true := by
   simp [Vertegenwoordiging.gebonden, Vertegenwoordigingsgrond.geldt, Volmachtregel.overeenkomstig, Vertegenwoordigingsaard.rechtshandelingInTitel]; decide
 
-/-- **Ook een ouder of bestuurder die te ver gaat, staat in voor zijn bevoegdheid en moet haar op verzoek bewijzen**, en ook hij kan zelf partij worden als hij te laat zegt voor wie hij koopt. Hij mag zelf onbekwaam zijn. Van de andere regels, zoals over het zelf wederpartij zijn, zegt art. 3:78 niets.
+/-- **Ook een ouder of bestuurder die te ver gaat, staat in voor zijn bevoegdheid en moet haar op verzoek bewijzen**, en ook hij kan zelf partij worden als hij te laat zegt voor wie hij koopt. Hij mag zelf onbekwaam zijn; dat maakt de handeling niet vernietigbaar (art. 3:63 lid 1). Dat het kind onbekwaam is, haalt de titel er niet bij (lid 2 is niet genoemd). Van de andere regels, zoals over het zelf wederpartij zijn, zegt art. 3:78 niets.
 Brengt de wet iets anders mee, dan geldt de regel niet. -/
 theorem art3_78_regels {α : Type} (x : α) (r : Volmachtregel) (w : List Volmachtregel) (h : r ∈ w) : let ouder : Vertegenwoordigingsgrond := .anders []
     ouder.pasToe .instaan (art3_70_staatIn false false false) = some true ∧ ouder.pasToe .bewijs (Bewijsvraag.magAfwijzen { terstondGevraagd := true }) = some true ∧ ouder.pasToe .naderTeNoemen (art3_67_zelfPartij none 8 9 false) = some true ∧
-    ouder.pasToe .onbekwameVertegenwoordiger (art3_63_geldigheid true false .meerzijdig) = some .geldig ∧ ouder.pasToe .bekendmakingEinde (Eindebekendmaking.werktTegenIedereen { bekendgemaaktZoalsBepaald := true }) = some true ∧
-    ouder.pasToe .zelfWederpartij (art3_68_selbsteintritt none false) = none ∧ ouder.pasToe .wilEnKennis (Bepaler.beiden.kennisTelt true false) = none ∧ ouder.pasToe .onbekwameVertegenwoordigde (art3_63_geldigheid false true .meerzijdig) = none ∧
+    ouder.pasToe .onbekwameVertegenwoordiger (art3_63_lid1_gebreken [.onbekwaamheid]) = some [] ∧ ouder.pasToe .bekendmakingEinde (Eindebekendmaking.werktTegenIedereen { bekendgemaaktZoalsBepaald := true }) = some true ∧
+    ouder.pasToe .zelfWederpartij (art3_68_selbsteintritt none false) = none ∧ ouder.pasToe .wilEnKennis (Bepaler.beiden.kennisTelt true false) = none ∧ ouder.pasToe .onbekwameVertegenwoordigde (art3_63_lid2_geldigheid false .meerzijdig) = none ∧
     Vertegenwoordigingsgrond.volmacht.pasToe r x = some x ∧ (Vertegenwoordigingsgrond.anders w).pasToe r x = none := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, ?_⟩
   simp [Vertegenwoordigingsgrond.pasToe, Vertegenwoordigingsgrond.geldt, h]

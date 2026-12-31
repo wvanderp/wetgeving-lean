@@ -147,6 +147,20 @@ def Vernietigingsweg.mededelingGedaan (w : Vernietigingsweg) (partijen : List Ve
 theorem art3_51_mededeling (k : Partijkring) (ps : List Verweerpartij) : Vernietigingsweg.verweer.mededelingGedaan [⟨true, false⟩, ⟨false, true⟩] = true ∧
     Vernietigingsweg.verweer.mededelingGedaan [⟨true, false⟩, ⟨false, false⟩] = false ∧ (Vernietigingsweg.vordering k).mededelingGedaan ps = true := ⟨rfl, rfl, rfl⟩
 
+/-- Waarvoor de beschermde kiest (art. 3:55 lid 2). -/
+@[artikel "3:55" 2]
+inductive Keuzesoort where
+  | bevestiging
+  | vernietiging
+  deriving DecidableEq, Repr
+
+/-- De keuze die de beschermde deed, en wanneer (art. 3:55 lid 2). -/
+@[artikel "3:55" 2]
+structure Bevestigingskeuze where
+  soort : Keuzesoort
+  op : Dag
+  deriving DecidableEq, Repr
+
 /-- Art. 3:55 lid 2: een termijn om te kiezen tussen bevestiging en vernietiging. -/
 @[artikel "3:55" 2]
 structure Bevestigingstermijn where
@@ -155,14 +169,14 @@ structure Bevestigingstermijn where
   tot : Dag
   doorOnmiddellijkBelanghebbende : Bool := true
   redelijk : Bool := true
-  /-- De dag waarop de beschermde koos, voor bevestiging of voor vernietiging. -/
-  keuzeOp : Option Dag := none
+  /-- Wat de beschermde koos. Een keuze voor bevestiging is ook een bevestiging volgens lid 1 (`Vernietigingspoging.bevestigingen`). -/
+  keuze : Option Bevestigingskeuze := none
   deriving DecidableEq, Repr
 
 /-- Art. 3:55 lid 2: is de termijn op dag `op` voorbij zonder dat er binnen de termijn is gekozen? `begin`: de aanvang van de verjaringstermijn. Leeskeuze: "na de aanvang" kan ook later op diezelfde dag zijn. -/
 @[artikel "3:55" 2]
 def Bevestigingstermijn.zonderKeuzeVerlopen (t : Bevestigingstermijn) (begin op : Dag) : Bool :=
-  t.doorOnmiddellijkBelanghebbende && t.redelijk && decide (begin ≤ t.gesteldOp) && decide (t.tot < op) && !t.keuzeOp.any fun k => decide (t.gesteldOp ≤ k) && decide (k ≤ t.tot)
+  t.doorOnmiddellijkBelanghebbende && t.redelijk && decide (begin ≤ t.gesteldOp) && decide (t.tot < op) && !t.keuze.any fun k => decide (t.gesteldOp ≤ k.op) && decide (k.op ≤ t.tot)
 
 /-- Art. 3:54 lid 1: een voorstel van de wederpartij om de gevolgen te wijzigen. -/
 @[artikel "3:54" 1]
@@ -171,6 +185,10 @@ structure Nadeelopheffing where
   /-- Heft het nadeel op afdoende wijze op. -/
   afdoende : Bool
   deriving DecidableEq, Repr
+
+/-- Art. 3:54 lid 1: is het voorstel op tijd gedaan en heft het het nadeel afdoende op? -/
+@[artikel "3:54" 1]
+def Nadeelopheffing.heftOp (n : Nadeelopheffing) : Bool := n.tijdig && n.afdoende
 
 /-- Een poging tot vernietiging, met alles wat haar kan laten mislukken. -/
 @[artikel "3:50" 1, artikel "3:50" 2, artikel "3:52" 2, artikel "3:54" 1, artikel "3:55" 1, artikel "3:55" 2, artikel "3:56"]
@@ -194,6 +212,8 @@ structure Vernietigingspoging where
   bevestigdOp : Option Dag := none
   /-- Art. 3:55 lid 2: een gestelde termijn om te kiezen. -/
   keuzetermijn : Option Bevestigingstermijn := none
+  /-- De dag waarop een eerdere poging slaagde (`Vernietigingspoging.slaagt`). Vanaf dan is er niets meer te bevestigen of te kiezen. -/
+  eerderVernietigdOp : Option Dag := none
   /-- Art. 3:54 lid 1: het wijzigingsvoorstel van de wederpartij. -/
   voorstel : Option Nadeelopheffing := none
   deriving DecidableEq, Repr
@@ -205,13 +225,19 @@ def Vernietigingspoging.laatsteDag (v : Vernietigingspoging) : Option Dag := v.g
 /-- Art. 3:54 lid 1: vervalt het beroep door het voorstel? Alleen bij misbruik van omstandigheden, dus niet bij bedreiging, en alleen bij een meerzijdige handeling. -/
 @[artikel "3:54" 1]
 def Vernietigingspoging.nadeelOpgeheven (v : Vernietigingspoging) : Bool := v.zijdigheid == .meerzijdig && (match v.grond with
-  | .misbruikVanOmstandigheden _ => v.voorstel.any fun w => w.tijdig && w.afdoende
+  | .misbruikVanOmstandigheden _ => v.voorstel.any (·.heftOp)
   | _ => false)
 
-/-- Art. 3:54 lid 1 en 3:55: is de bevoegdheid vervallen? Bevestigen en een keuzetermijn stellen tellen pas als de termijn van art. 3:52 loopt. Leeskeuze: "nadat de verjaringstermijn een aanvang heeft genomen" is ook later op de dag van bijvoorbeeld de ontdekking. Andere lezing: pas de dag erna. -/
+/-- Art. 3:55 lid 1 en 2: de dagen waarop de beschermde bevestigde, ook door binnen of buiten een gestelde termijn voor bevestiging te kiezen. -/
+@[artikel "3:55" 1, artikel "3:55" 2]
+def Vernietigingspoging.bevestigingen (v : Vernietigingspoging) : List Dag :=
+  v.bevestigdOp.toList ++ ((v.keuzetermijn.bind (·.keuze)).filter (·.soort == .bevestiging)).toList.map (·.op)
+
+/-- Art. 3:54 lid 1 en 3:55: is de bevoegdheid vervallen? Een eerdere vernietiging blijft staan: daarna bevestigen, of een termijn laten verlopen die toen nog liep of pas later is gesteld, verandert niets. Bevestigen en een keuzetermijn stellen tellen pas als de termijn van art. 3:52 loopt. Leeskeuze: "nadat de verjaringstermijn een aanvang heeft genomen" is ook later op de dag van bijvoorbeeld de ontdekking. Andere lezing: pas de dag erna. -/
 @[artikel "3:54" 1, artikel "3:55" 1, artikel "3:55" 2]
 def Vernietigingspoging.vervallen (v : Vernietigingspoging) : Bool :=
-  (v.grond.begint.any fun b => v.bevestigdOp.any (fun d => decide (b ≤ d) && decide (d ≤ v.op)) || v.keuzetermijn.any (·.zonderKeuzeVerlopen b v.op)) || v.nadeelOpgeheven
+  let nogTeKiezen (d : Dag) : Bool := v.eerderVernietigdOp.all (d ≤ ·)
+  (v.grond.begint.any fun b => v.bevestigingen.any (fun d => decide (b ≤ d) && decide (d ≤ v.op) && nogTeKiezen d) || v.keuzetermijn.any fun t => t.zonderKeuzeVerlopen b v.op && nogTeKiezen (t.tot + 1)) || v.nadeelOpgeheven
 
 /-- Slaagt de poging? Een verklaring en een vordering zijn aan de drie jaar gebonden (art. 3:52 lid 1 en 2), een verweer kan altijd (art. 3:51 lid 3). Een verklaring over een registergoed werkt na de akte of inschrijving alleen als alle partijen berusten (art. 3:50 lid 2). -/
 @[artikel "3:49", artikel "3:50" 1, artikel "3:50" 2, artikel "3:51" 1, artikel "3:51" 2, artikel "3:51" 3, artikel "3:52" 2]
@@ -233,7 +259,7 @@ theorem art3_51_schild (g : Vernietigingsgrond) (op l : Dag) (hl : g.laatsteDag 
       Vernietigingspoging.slaagt { weg := .verweer, grond := g, op := op } = true := by
   have hd (w : Vernietigingsweg) : Vernietigingspoging.laatsteDag { weg := w, grond := g, op := op } = some l := by rw [Vernietigingspoging.laatsteDag_gewoon _ rfl rfl]; exact hl
   refine ⟨by simp [Vernietigingspoging.slaagt, isVerjaard, hd, h], by simp [Vernietigingspoging.slaagt, isVerjaard, hd, h], ?_⟩
-  cases g <;> simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.nadeelOpgeheven]
+  cases g <;> simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven]
 
 /-- **Alleen verval houdt een verweer tegen**, geen verjaring en geen inschrijving; wel moet de grond in het belang van wie zich verweert bestaan. -/
 theorem art3_51_alleenVerval (v : Vernietigingspoging) (h : v.weg = .verweer) : v.slaagt = (v.doorBeschermde && !v.vervallen) := by simp [Vernietigingspoging.slaagt, h]
@@ -263,21 +289,33 @@ theorem art3_52_stuiten : let v (op : Datum) : Vernietigingspoging := { weg := .
 theorem art3_54_redden (d : Option Dag) (op : Dag) (w : Vernietigingsweg) (t a : Bool) : let v (z : Zijdigheid) (g : Vernietigingsgrond) (n : Nadeelopheffing) : Vernietigingspoging := { weg := w, grond := g, op := op, zijdigheid := z, voorstel := some n }
     (v .meerzijdig (.misbruikVanOmstandigheden d) ⟨t, a⟩).vervallen = (t && a) ∧ (v .meerzijdig (.misbruikVanOmstandigheden d) ⟨true, true⟩).slaagt = false ∧
     (v .meerzijdig (.bedreiging d) ⟨true, true⟩).vervallen = false ∧ (v .eenzijdigGericht (.misbruikVanOmstandigheden d) ⟨true, true⟩).vervallen = false := by
-  cases d <;> cases t <;> cases a <;> simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.nadeelOpgeheven, Vernietigingsgrond.begint]
+  cases d <;> cases t <;> cases a <;> simp [Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Nadeelopheffing.heftOp, Vernietigingsgrond.begint]
 
 /-- **Bevestigen onder druk telt niet.** Zolang de bedreiging duurt, loopt de termijn niet en kan de bedreigde zijn recht niet verliezen, ook niet door te zeggen dat hij het ermee eens is of door een termijn te laten verlopen. -/
-theorem art3_55_onderDruk (d t op : Dag) (w : Vernietigingsweg) :
-    Vernietigingspoging.vervallen { weg := w, grond := .bedreiging none, op := op, bevestigdOp := some d, keuzetermijn := some { gesteldOp := d, tot := t } } = false := rfl
+theorem art3_55_onderDruk (d t op : Dag) (w : Vernietigingsweg) (k : Option Bevestigingskeuze) :
+    Vernietigingspoging.vervallen { weg := w, grond := .bedreiging none, op := op, bevestigdOp := some d, keuzetermijn := some { gesteldOp := d, tot := t, keuze := k } } = false := rfl
 
 /-- **Wie het bedrog ontdekt en daarna bevestigt, zit eraan vast**, ook als dat op dezelfde dag gebeurt. Een bevestiging van ervoor telt niet, en een latere bevestiging neemt een eerdere vernietiging niet weg. -/
 theorem art3_55_bevestigd : let v (bevestigd op : Dag) : Bool := Vernietigingspoging.vervallen { weg := .verweer, grond := .bedrogDwalingOfBenadeling (some 10), op := op, bevestigdOp := some bevestigd }
     v 10 15 = true ∧ v 9 15 = false ∧ v 15 15 = true ∧ v 16 15 = false := by decide
 
-/-- **Zwijgen kost de bevoegdheid, kiezen niet.** Ontdekt op dag 10, een termijn tot en met dag 20. Wie binnen de termijn per brief voor vernietiging kiest, kan daarna nog dagvaarden; een keuze na de termijn is te laat. Een te korte termijn, een termijn van een buitenstaander of een termijn van voor de ontdekking telt niet. -/
+/-- **Zwijgen kost de bevoegdheid, kiezen voor vernietiging niet.** Ontdekt op dag 10, een termijn tot en met dag 20. Wie binnen de termijn per brief voor vernietiging kiest, kan daarna nog dagvaarden; een keuze na de termijn is te laat. Een te korte termijn, een termijn van een buitenstaander of een termijn van voor de ontdekking telt niet. -/
 theorem art3_55_keuzetermijn : let v (t : Bevestigingstermijn) (op : Dag) : Bool := Vernietigingspoging.vervallen { weg := .vordering { partijen := true }, grond := .bedrogDwalingOfBenadeling (some 10), op := op, keuzetermijn := some t }
     let t : Bevestigingstermijn := { gesteldOp := 10, tot := 20 }
-    v t 21 = true ∧ v t 20 = false ∧ v { t with keuzeOp := some 20 } 27 = false ∧ v { t with keuzeOp := some 10 } 27 = false ∧ v { t with keuzeOp := some 21 } 27 = true ∧ v { t with gesteldOp := 11, keuzeOp := some 10 } 27 = true ∧
+    v t 21 = true ∧ v t 20 = false ∧ v { t with keuze := some ⟨.vernietiging, 20⟩ } 27 = false ∧ v { t with keuze := some ⟨.vernietiging, 10⟩ } 27 = false ∧ v { t with keuze := some ⟨.vernietiging, 21⟩ } 27 = true ∧
     v { t with gesteldOp := 9 } 27 = false ∧ v { t with redelijk := false } 27 = false ∧ v { t with doorOnmiddellijkBelanghebbende := false } 27 = false := by decide
+
+/-- **Wie binnen de termijn voor bevestiging kiest, heeft bevestigd en kan niet meer terug**, ook niet als verweer. Dat geldt vanaf de dag van de keuze, dus niet pas als de termijn om is, en ook als de termijn zelf te kort was: bevestigen kan altijd (lid 1). Voor de ontdekking telt het niet. -/
+theorem art3_55_kiestBevestiging : let v (k : Dag) (redelijk : Bool) (op : Dag) : Vernietigingspoging := { weg := .verweer, grond := .bedrogDwalingOfBenadeling (some 10), op := op, keuzetermijn := some { gesteldOp := 10, tot := 20, redelijk := redelijk, keuze := some ⟨.bevestiging, k⟩ } }
+    (v 15 true 27).vervallen = true ∧ (v 15 true 27).slaagt = false ∧ (v 15 true 15).vervallen = true ∧ (v 15 true 14).vervallen = false ∧ (v 15 false 27).vervallen = true ∧ (v 9 false 27).vervallen = false := by decide
+
+/-- **Wie al vernietigde, hoeft niet nog eens te kiezen.** Een brief op dag 10 vernietigt de koop. Een termijn van dag 11 tot en met 20 mag hij daarna laten verlopen, en ook een latere bevestiging maakt de koop niet weer geldig. Bereikte de brief de wederpartij niet, dan is er niets vernietigd en kost zwijgen
+de bevoegdheid wel. Een bevestiging van vóór de vernietiging telt gewoon. -/
+theorem art3_55_eerderVernietigd : let brief (aan : Bool) : Vernietigingspoging := { weg := .verklaring { partijen := aan }, grond := .bedrogDwalingOfBenadeling (some 10), op := 10 }
+    let later (aan : Bool) : Vernietigingspoging := { brief aan with weg := .verweer, op := 27, eerderVernietigdOp := if (brief aan).slaagt then some 10 else none }
+    let termijn : Option Bevestigingstermijn := some { gesteldOp := 11, tot := 20 }
+    { later true with keuzetermijn := termijn }.slaagt = true ∧ { later true with bevestigdOp := some 12 }.slaagt = true ∧ { later false with keuzetermijn := termijn }.slaagt = false ∧ { later false with bevestigdOp := some 12 }.slaagt = false ∧
+    { later true with bevestigdOp := some 12, eerderVernietigdOp := some 13 }.slaagt = false := by decide +kernel
 
 /-! ## Het gevolg (art. 3:53 en 3:54 lid 2) -/
 
