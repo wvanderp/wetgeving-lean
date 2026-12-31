@@ -77,7 +77,7 @@ def maandenEerder (d : Dag) (maanden : Nat) : Dag :=
 
 /-- **Een maand voor 28 februari is 28 januari, niet 31 januari.** Een maand voor 31 maart is 28 februari, en een maand voor nieuwjaar valt in het oude jaar. -/
 theorem maandenEerder_gevallen :
-    maandenEerder (Datum.nr ⟨2026, 2, 28⟩) 1 = Datum.nr ⟨2026, 1, 28⟩ ∧ maandenEerder (Datum.nr ⟨2026, 3, 31⟩) 1 = Datum.nr ⟨2026, 2, 28⟩ ∧ maandenEerder (Datum.nr ⟨2026, 1, 1⟩) 1 = Datum.nr ⟨2025, 12, 1⟩ ∧
+    maandenEerder (Datum.nr ⟨2026, 2, 28⟩) 1 = Datum.nr ⟨2026, 1, 28⟩ ∧ maandenEerder (Datum.nr ⟨2026, 3, 31⟩) 1 = Datum.nr ⟨2026, 2, 28⟩ ∧ maandenEerder (Datum.nr ⟨2032, 3, 31⟩) 1 = Datum.nr ⟨2032, 2, 29⟩ ∧ maandenEerder (Datum.nr ⟨2026, 1, 1⟩) 1 = Datum.nr ⟨2025, 12, 1⟩ ∧
     maandenEerder (Datum.nr ⟨2032, 3, 31⟩) 6 = Datum.nr ⟨2031, 9, 30⟩ := by decide +kernel
 
 /-- Een machtiging van de grondkamer. Zij kan er "voorwaarden aan verbinden of daarbij een last opleggen" (art. 7:348 lid 4, 7:354 lid 5 en 7:396 lid 4). -/

@@ -78,12 +78,12 @@ def Openbaarnutverzoek.goedgekeurd (o : Openbaarnutverzoek) : Bool :=
 def metBeding (o : Option Openbaarnutverzoek) : Bool := o.any (·.goedgekeurd)
 
 /-- Art. 7:385 onder a: de duur in maanden: met dit beding de afgesproken tijd, anders de wettelijke als die langer is, tenzij de grondkamer een kortere duur goedkeurde (art. 7:325 lid 3). Bij reservaatpacht is de wettelijke duur
-zes jaar (art. 7:390). -/
+zes jaar (art. 7:390); met `hoeveregels` is die van een hoeve van toepassing (art. 7:313 lid 3). -/
 @[artikel "7:385"]
 def art7_385_a_duur (beding : Option Openbaarnutverzoek) (r : Pachtregime) (p : Pachtgoed) (afgesproken : Nat) (kortGoedgekeurd reservaatpacht hoeveregels : Bool := false) : Nat :=
   if metBeding beding || kortGoedgekeurd then afgesproken else max afgesproken ((art7_390_duur r reservaatpacht p hoeveregels).getD 0)
 
-/-- Art. 7:385 onder b: blijft verlenging uit? Als de verpachter bij exploot of aangetekend schrijven uiterlijk zes maanden voor het einde van de termijn opzegt, omdat verlenging met de bestemming onverenigbaar is. `termijnTot`: de laatste dag van de termijn. -/
+/-- Art. 7:385 onder b: blijft verlenging uit? "indien en voorzover": pas de regel per deel van het verpachte toe. Als de verpachter bij exploot of aangetekend schrijven uiterlijk zes maanden voor het einde van de termijn opzegt, omdat verlenging met de bestemming onverenigbaar is. `termijnTot`: de laatste dag van de termijn. -/
 @[artikel "7:385"]
 def art7_385_b_geenVerlenging (beding : Option Openbaarnutverzoek) (op termijnTot : Dag) (vorm : Pachtbericht) (onverenigbaar : Bool) : Bool :=
   metBeding beding && decide (op < maandenEerder (termijnTot + 1) 6) && vorm.formeel && onverenigbaar

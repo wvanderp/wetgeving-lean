@@ -452,7 +452,7 @@ def art7_338_rechten (g : Gebrekfeiten) (s : Schadefeiten) (herstel : Tekortkomi
     (if art7_339_plicht g true onmogelijk teDuur && herstel.magOntbinden op gerechtvaardigd then [.ontbinding] else [])
 
 /-- **Een pachter met een lekkende stal hoeft niet te kiezen**: herstel, een lagere pacht, schadevergoeding en ontbinding kunnen naast elkaar. Is de verpachter nog niet in verzuim, dan ontbreken alleen het zelf herstellen en de ontbinding. Zonder gebrek heeft hij niets, en bij
-een kleine herstelling geen herstel en geen lagere pacht. Is herstel onmogelijk, dan kan hij wel ontbinden als het genot helemaal weg is (7:343). -/
+een kleine herstelling geen herstel en geen lagere pacht. Is herstel onmogelijk of te duur, dan kan hij wel ontbinden als het genot helemaal weg is (7:343). -/
 theorem art7_338_naastElkaar :
     let g : Gebrekfeiten := { genotNietVerwacht := true }
     let s : Schadefeiten := { schadeDoorGebrek := true, naAangaan := true, toerekenbaar := true }
