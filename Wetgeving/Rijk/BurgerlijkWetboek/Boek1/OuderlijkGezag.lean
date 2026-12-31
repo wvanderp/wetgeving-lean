@@ -291,12 +291,14 @@ inductive Ouderrelatie where
 /-- Een gezin, met wie er onbevoegd is tot het gezag (art. 1:246). -/
 structure Gezin where
   relatie : Ouderrelatie
-  /-- De moeder is nu onbevoegd. Is het kind erkend, dan volgt uit `Erkenningsakte.gezag` wat er gebeurt als zij bevoegd wordt. Zonder erkenning: was zij al bij de bevalling onbevoegd, dan krijgt zij het gezag van rechtswege zodra zij bevoegd is (art. 1:253b lid 2). Had zij het alleen en verloor zij het later, dan moet de rechter het haar teruggeven
-  (`herstelNaUitval`); tot die tijd hoort `inAfwijking` te zeggen wie het heeft, zo nodig `some []`: niemand. -/
+  /-- De moeder is nu onbevoegd. Was zij dat al bij de bevalling, dan krijgt zij het gezag van rechtswege zodra zij bevoegd is (art. 1:253b lid 2), na een erkenning zoals `Erkenningsakte.gezag` zegt. -/
   moederOnbevoegd : Bool := false
   anderOnbevoegd : Bool := false
   /-- Wie het gezag heeft in afwijking van wat uit de relatie volgt: door een beslissing van de rechter (zoals na art. 1:251a of 1:253c, of een benoemde voogd), of doordat het bij hertrouwen niet herleefde (art. 1:253 lid 1). -/
   inAfwijking : Option (List Gezagsdrager) := none
+  /-- De ouder die het gezag alleen had, het verloor door onbevoegdheid (art. 1:253q lid 3) of onmogelijkheid (art. 1:253r), en door de rechtbank nog niet "wederom met het gezag" is belast (art. 1:253q lid 5). Dat blijft zo als de grond is vervallen. Gezamenlijk
+  gezag herleeft wel van rechtswege (art. 1:253q lid 1) en hoort hier niet. -/
+  gezagVerloren : List Gezagsdrager := []
   deriving DecidableEq, Repr
 
 /-- Wie het gezag van rechtswege zou hebben als iedereen bevoegd was. Art. 1:253b lid 1: zijn de ouders nooit gehuwd geweest of gehuwd geweest, en oefenen zij het gezag niet gezamenlijk uit, dan heeft de moeder het alleen. -/
@@ -308,12 +310,14 @@ def Ouderrelatie.dragers : Ouderrelatie → List Gezagsdrager
   | .ongehuwd erkend aantekening => if aantekening then [.moeder, .andereOuder] else (erkend.map (·.dragers)).getD [.moeder]
 
 /-- Het gezag. Art. 1:253q lid 1: is een van twee onbevoegd, dan heeft de ander het alleen. Art. 1:253b lid 1 en 2: een bij de bevalling onbevoegde alleenstaande moeder krijgt het zodra zij bevoegd wordt, "tenzij op dat tijdstip een ander met het
-gezag is belast" (`inAfwijking`). Een lege lijst betekent dat de rechter moet voorzien. -/
-@[artikel "1:253b" 1, artikel "1:253b" 2, artikel "1:253q" 1]
+gezag is belast" (`inAfwijking`). Art. 1:253q lid 5: wie het alleen had en verloor, heeft het pas weer als de rechtbank dat beslist. Een lege lijst betekent dat de
+rechter moet voorzien. -/
+@[artikel "1:253b" 1, artikel "1:253b" 2, artikel "1:253q" 1, artikel "1:253q" 5, artikel "1:253r" 2]
 def Gezin.gezag (g : Gezin) : List Gezagsdrager :=
   (g.inAfwijking.getD g.relatie.dragers).filter fun d => match d with
-    | .moeder => !g.moederOnbevoegd
-    | .andereOuder | .partnerNietOuder => !g.anderOnbevoegd
+    | .moeder => !g.moederOnbevoegd && !g.gezagVerloren.contains .moeder
+    | .andereOuder => !g.anderOnbevoegd && !g.gezagVerloren.contains .andereOuder
+    | .partnerNietOuder => !g.anderOnbevoegd
     | .voogd => true
 
 /-- **Wordt een meisje van zestien moeder en komt er een voogd, dan houdt die het gezag ook als zij achttien wordt.** Zij moet de rechter erom vragen (art. 1:253b lid 3). Was er niemand met het gezag belast, dan krijgt zij het op haar verjaardag
@@ -340,6 +344,16 @@ theorem art1_251b_lid1_moederOnbevoegd (v : Voogdijverloop) (o a : Bool) :
       .andereOuder ∉ ({ relatie := .ongehuwd (some { gezag := .moederSindsBevallingOnbevoegd v }) false, moederOnbevoegd := o, anderOnbevoegd := a } : Gezin).gezag := by
   cases v <;> cases o <;> cases a <;> decide
 
+/-- **Had de moeder het gezag alleen en kwam zij onder curatele, dan heeft zij het niet vanzelf terug als die eindigt**, of het kind nu met vervangende toestemming is erkend, is erkend toen zij nog minderjarig was, of helemaal niet; ook een vader die het van
+de rechter kreeg niet. Deelden de ouders het gezag, dan herleeft het wel. -/
+@[artikel "1:253q" 1, artikel "1:253q" 5]
+theorem art1_253q_lid5_nietVanzelf (o : Bool) :
+    ({ relatie := .ongehuwd (some { gezag := .moederAlleen, vervangendeToestemming := true }) false, moederOnbevoegd := o, gezagVerloren := [.moeder] } : Gezin).gezag = [] ∧
+      ({ relatie := .ongehuwd (some { gezag := .moederSindsBevallingOnbevoegd .geen }) false, moederOnbevoegd := o, gezagVerloren := [.moeder] } : Gezin).gezag = [] ∧
+      ({ relatie := .eenOuder false, moederOnbevoegd := o, gezagVerloren := [.moeder] } : Gezin).gezag = [] ∧
+      ({ relatie := .gescheiden true, inAfwijking := some [.andereOuder], anderOnbevoegd := o, gezagVerloren := [.andereOuder] } : Gezin).gezag = [] ∧
+      ({ relatie := .gehuwdOfPartners, moederOnbevoegd := o } : Gezin).gezag = if o then [.andereOuder] else [.moeder, .andereOuder] := by cases o <;> decide
+
 /-- **Scheiden verandert niets aan het gezamenlijk gezag, maar geeft het ook niet.** Wordt twee jaar na de scheiding het vaderschap van de ex-man vastgesteld, dan heeft de moeder het gezag alleen. Geeft de rechter het gezag aan de vader
 (art. 1:251a), dan heeft hij het. -/
 theorem art1_251_lid2_blijft : ({ relatie := .gescheiden true } : Gezin).gezag = [.moeder, .andereOuder] ∧ ({ relatie := .gescheiden false } : Gezin).gezag = [.moeder] ∧
@@ -358,10 +372,11 @@ theorem art1_253sa_geenOuder (d : Dag) :
     ({ geboren := d, partner := some .vrouw } : Geboortesituatie).tweedeOuder = none ∧ ({ relatie := .eenOuder true } : Gezin).gezag = [.moeder, .partnerNietOuder] := ⟨rfl, by decide⟩
 
 /-- **Bij twee gezagsdragers ontstaat er pas een gat als allebei onbevoegd zijn, bij één drager zodra die het is.** -/
-theorem art1_253q_gat (g : Gezin) (x : Gezagsdrager) (hx : x = .andereOuder ∨ x = .partnerNietOuder) :
+theorem art1_253q_gat (g : Gezin) (x : Gezagsdrager) (hx : x = .andereOuder ∨ x = .partnerNietOuder) (hv : g.gezagVerloren = []) :
     (g.inAfwijking.getD g.relatie.dragers = [.moeder, x] → (g.gezag = [] ↔ g.moederOnbevoegd = true ∧ g.anderOnbevoegd = true)) ∧
       (g.inAfwijking.getD g.relatie.dragers = [.moeder] → (g.gezag = [] ↔ g.moederOnbevoegd = true)) := by
-  obtain ⟨r, m, a, i⟩ := g
+  obtain ⟨r, m, a, i, v⟩ := g
+  simp only at hv; subst hv
   constructor <;> intro h <;> simp only at h <;> simp only [Gezin.gezag, h] <;> rcases hx with rfl | rfl <;> cases m <;> cases a <;> simp
 
 /-- Art. 1:252 lid 2: waarom de griffier de aantekening van gezamenlijk gezag weigert. De eerste twee zijn onderdeel a, uitgesplitst omdat lid 3 dat doet. -/
@@ -483,8 +498,8 @@ inductive Gezagsverzoek where
   | naHertrouwen
   /-- Art. 1:253b lid 3–5: de moeder die bij de bevalling onbevoegd was, terwijl een ander het gezag heeft op het tijdstip dat zij bevoegd wordt. Heeft niemand het dan, dan krijgt zij het van rechtswege (lid 2) en is er niets te verzoeken. -/
   | moederNaOnbevoegdheid (h : HuidigGezag)
-  /-- Art. 1:253c lid 1 en 2: gezamenlijk, terwijl de ander niet instemt. -/
-  | gezamenlijkZonderInstemming
+  /-- Art. 1:253c lid 1 en 2: gezamenlijk, terwijl de ander niet instemt. `moederBevoegd`: ook de moeder, met wie de andere ouder het gezag zou delen, is bevoegd. -/
+  | gezamenlijkZonderInstemming (moederBevoegd : Bool)
   /-- Art. 1:253c lid 3 en 4: de andere ouder wil het gezag alleen. -/
   | inPlaatsVan (h : HuidigGezag)
   /-- Art. 1:253d lid 1 en 2: de voorziening is weggevallen. Lid 4: `intussenAnder` als de andere ouder het gezag voor de beslissing van rechtswege kreeg. -/
@@ -509,14 +524,14 @@ inductive Gezagsverzoek where
 def Gezagsverzoek.toets : Gezagsverzoek → Gezagstoets
   | .moederNaOnbevoegdheid .andereOuder | .inPlaatsVan .andereOuder | .naOntbreken true => .alleenIndienWenselijk
   | .overlevendeOuder | .binnenJaarNaAangewezenVoogd | .bijOnbevoegdheidAnder | .weerBevoegd => .tenzijVerzet
-  | .gezamenlijkZonderInstemming => .klemcriterium
+  | .gezamenlijkZonderInstemming _ => .klemcriterium
   | _ => .tenzijVerwaarlozing
 
-/-- Kan dit verzoek toegewezen worden? Art. 1:253b lid 3, 1:253c lid 1 en 1:253d lid 1 geven het aan "de tot het gezag bevoegde ouder"; wie volgens art. 1:246 onbevoegd is, kan het gezag in geen enkel geval krijgen. Daarna geldt de maatstaf van het
-verzoek. -/
+/-- Kan dit verzoek toegewezen worden? Art. 1:253b lid 3, 1:253c lid 1 en 1:253d lid 1 geven het aan "de tot het gezag bevoegde ouder"; wie volgens art. 1:246 onbevoegd is, kan het gezag in geen enkel geval krijgen. `bevoegd`: wie het gezag krijgt, is
+bevoegd. Bij gezamenlijk gezag met de moeder (art. 1:253c) moet ook zij dat zijn. Daarna geldt de maatstaf van het verzoek. -/
 @[artikel "1:246", artikel "1:253b" 3, artikel "1:253c" 1, artikel "1:253d" 1]
 def Gezagsverzoek.toewijzen (v : Gezagsverzoek) (bevoegd : Bool) (b : Belangenweging) : Bool :=
-  bevoegd && v != .moederNaOnbevoegdheid .niemand && v.toets.toewijzen b
+  bevoegd && v != .moederNaOnbevoegdheid .niemand && v != .gezamenlijkZonderInstemming false && v.toets.toewijzen b
 
 /-- **Een ouder die minderjarig is of onder curatele staat, krijgt het gezag ook niet als dat voor het kind het beste zou zijn.** -/
 theorem gezagsverzoek_onbevoegd (v : Gezagsverzoek) (b : Belangenweging) : v.toewijzen false b = false ∧
@@ -576,11 +591,18 @@ dus ook de moeder bevoegd zijn. -/
 @[artikel "1:246", artikel "1:253c" 1, artikel "1:253c" 5]
 def Verzoeker253c.toewijsbaar (v : Verzoeker253c) (omGezamenlijk moederBevoegd : Bool) : Bool := v.kan omGezamenlijk && (!omGezamenlijk || moederBevoegd)
 
-/-- **Een moeder van zeventien kan om gezamenlijk gezag met de vader vragen, maar niemand kan het haar geven tot zij achttien is.** De vader kan het gezag intussen wel alleen krijgen. -/
+/-- **Een moeder van zeventien kan om gezamenlijk gezag met de vader vragen, maar de rechter kan het haar pas geven als zij achttien of meerderjarig verklaard is (art. 1:253ha).** De vader kan het gezag intussen wel alleen krijgen. -/
 @[artikel "1:246", artikel "1:253c" 1]
 theorem art1_253c_moederOnbevoegd (v : Verzoeker253c) : v.toewijsbaar true false = false ∧ (Verzoeker253c.moeder true false).kan true = true ∧ (Verzoeker253c.moeder true false).toewijsbaar true true = true ∧
     (Verzoeker253c.andereOuder true false).toewijsbaar false false = true ∧ (Verzoeker253c.andereOuder false false).toewijsbaar true true = false := by
   refine ⟨by simp [Verzoeker253c.toewijsbaar], by decide, by decide, by decide, by decide⟩
+
+/-- **Ook als het kind niet klem zit, krijgt de vader geen gezamenlijk gezag met een moeder die onbevoegd is.** Zijn beiden bevoegd en stemt een van hen niet in, dan beslist het klemcriterium. -/
+@[artikel "1:246", artikel "1:253c" 1, artikel "1:253c" 2]
+theorem art1_253c_lid2_beidenBevoegd (vader moeder : Bool) (b : Belangenweging) :
+    (Gezagsverzoek.gezamenlijkZonderInstemming moeder).toewijzen vader b = ((Verzoeker253c.andereOuder vader false).toewijsbaar true moeder && !(b.klem || b.noodzakelijkAlleen)) ∧
+      (Gezagsverzoek.gezamenlijkZonderInstemming false).toewijzen vader b = false := by
+  cases vader <;> cases moeder <;> simp [Gezagsverzoek.toewijzen, Gezagsverzoek.toets, Gezagstoets.toewijzen, Verzoeker253c.toewijsbaar, Verzoeker253c.kan]
 
 /-- Art. 1:253e: wordt het gezag aan de een gegeven, dan verliest de ander het, behalve bij gezamenlijk gezag. -/
 @[artikel "1:253e"]
@@ -596,7 +618,7 @@ theorem art1_253e_verliest (v : Gezagsdrager) : art1_253e_nieuwGezag false .ande
 def art1_251a_eenhoofdig (b : Belangenweging) : Bool := b.klem || b.noodzakelijkAlleen
 
 /-- **Gezamenlijk gezag is aan beide kanten het uitgangspunt.** Het beëindigen na scheiding (art. 1:251a) en het weigeren van gezamenlijk gezag aan een ongehuwde ouder (art. 1:253c lid 2) vragen precies hetzelfde. -/
-theorem art1_251a_zelfdeMaat (b : Belangenweging) : art1_251a_eenhoofdig b = !Gezagsverzoek.gezamenlijkZonderInstemming.toets.toewijzen b := by
+theorem art1_251a_zelfdeMaat (b : Belangenweging) (m : Bool) : art1_251a_eenhoofdig b = !(Gezagsverzoek.gezamenlijkZonderInstemming m).toets.toewijzen b := by
   simp [art1_251a_eenhoofdig, Gezagsverzoek.toets, Gezagstoets.toewijzen]
 
 /-- Hoe de rechter tot een beslissing over eenhoofdig gezag komt. -/
@@ -955,7 +977,7 @@ theorem art1_253ha_lid4_voogd :
 theorem art1_253ha_lid4_onbevoegd (g : Gezin) (h : g.moederOnbevoegd = true) : g.naMeerderjarigverklaring true = g ∧
     (({ relatie := .eenOuder false, moederOnbevoegd := true, inAfwijking := some [.voogd] } : Gezin).naMeerderjarigverklaring true).gezag = [.voogd] := by
   refine ⟨?_, by decide⟩
-  obtain ⟨r, m, a, i⟩ := g
+  obtain ⟨r, m, a, i, v⟩ := g
   simp only at h; subst h; rfl
 
 /-! ## Het bewind van de ouders (art. 1:253i–1:253m) -/
