@@ -5,7 +5,7 @@ BWBR0035474, toestand van 2026-12-31, [brontekst](https://wetten.overheid.nl/BWB
 ## Uitgewerkt
 
 - Titel 3.27 (IPCEI) in `H03/BelangrijkeProjecten.lean`: deelgebieden, percentages en maxima, de rekenbare afwijzingsgronden, de rangschikking, de termijnen en de verlenging tot 23 december 2031.
-- Art. 4.2.a1 in `H04/EnergieInnovatie.lean`, ingevoegd op 22 december 2026.
+- Art. 4.2.a1 in `H04/EnergieInnovatie.lean`, geldt sinds 1 januari 2027 (Stcrt. 2026, 44462).
 
 ## Interpretatiekeuzes
 
