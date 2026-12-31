@@ -5,8 +5,8 @@ import Basis.Kalender
 /-!
 # Burgerlijk Wetboek Boek 7, titel 5: goedkeuring door de grondkamer (art. 7:318–7:324)
 
-Bron: BWBR0005290, toestand 9 december 2026 (`BWBR0005290_2026-12-09_0.xml`), art. 7:318 t/m 7:324.
-<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+Bron: BWBR0005290, toestand 9 december 2026 (`BWBR0005290_2026-12-09_0.xml`, inwerkingtreding 9 december 2026), art. 7:318
+t/m 7:324. <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
 Dit bestand bevat: de goedkeuringsplicht (7:318), de weigeringsgronden van de grondkamer met de uitzonderingen van de
 leden 2 t/m 5 en 7 (7:319), wat de grondkamer doet bij onthouding (7:320), de inzendingsplicht, de gevolgen en de
@@ -17,28 +17,29 @@ in `HuurEnPacht.lean` en `PachtAlgemeen.lean` en worden hier gebruikt. Ook gebru
 **De grondkamer staat niet in Lean.** Het besluit van de grondkamer en van de Centrale Grondkamer is daarom invoer:
 `Goedkeuringsvraag` beschrijft de feiten die de grondkamer toetst, en `verleend` (7:319 lid 2) en `wijzigen`
 (7:320 lid 1) zijn haar keuzes. De regeling die ontbreekt is de Uitvoeringswet grondkamers (BWBR0021912, de wet ter
-uitvoering van titel 5 over de samenstelling en werkwijze van de grondkamers en de Centrale Grondkamer). Zij heeft geen
-map in Lean, dus er is hier geen `vereist` naar gelegd. De XML in de bron-map heeft toestand 1 januari 2019, niet
-9 december 2026: wat nu geldt, is niet nagekeken.
+uitvoering van titel 5 over de samenstelling en werkwijze van de grondkamers en de Centrale Grondkamer, inwerkingtreding
+1 januari 2024). Zij staat niet in Lean en is niet gelezen; alleen de kop van de XML in de bron-map is gezien. Zij heeft
+geen map in Lean, dus er is hier geen `vereist` naar gelegd.
 
 **Andere regelingen en artikelen die ontbreken.**
-- 7:327 lid 1 (AMvB over de hoogst toelaatbare pachtprijs), 7:327 lid 3 (nadere regels van de grondkamers per gebied,
-  die na een jaar vervallen) en 7:393 lid 3 (AMvB over de hoogst toelaatbare vergoeding). Niet in de bron-map en niet
-  opgehaald. Het getal `hoogsteToegelaten` is invoer; de `vereist`-regels staan bij `art7_319_lid1_a`.
+- 7:327 en 7:393 staan in `boek7.xml` (toestand 9 december 2026) en zijn gelezen. De AMvB's die zij noemen (7:327 lid 1 en
+  7:393 lid 3), en het grondkamerbesluit van 7:327 lid 3, zijn niet gelezen en niet opgehaald. Het getal `hoogsteToegelaten`
+  is invoer. Bij `art7_319_lid1_a` staan `vereist`-regels naar 7:327 lid 1 en lid 3 en naar 7:393 lid 3.
 - 7:393 staat in afdeling 12 (bijzondere pachtovereenkomsten), paragraaf 2 (verpachting binnen reservaten). Lid 1: de
   vergoeding onder 7:389 lid 2 onder c is geen pachtprijs. Lid 2: zij kan niet hoger zijn dan de pachtprijs van een door
-  de grondkamer goedgekeurde overeenkomst. Lid 3: de AMvB over de hoogst toelaatbare vergoeding. Onderdeel a van 7:319
-  lid 1 noemt "393" zonder lid; de grens komt uit lid 3.
+  de grondkamer goedgekeurde overeenkomst. Lid 3: de AMvB over de hoogst toelaatbare vergoeding. Onderdeel a van 7:319 lid 1
+  noemt "393" zonder lid; de grens komt uit lid 3.
 - 7:325 (de duur, volgende afdeling): `vereist` bij `art7_322_lid1_gevolg` (lid 1) en `art7_322_lid2_eerder` (lid 2).
 - 7:389 lid 2 noemt 7:319 lid 1 onder b (bepaalde natuurverplichtingen gelden niet als buitensporig). Dat hoort bij 7:389;
   hier is onderdeel b de invoer zonder die uitzondering.
 - Gecontroleerd op de tekst: 7:296 e.v. komt in 7:319 niet voor.
 
 **Niet geregeld voor de wijziging of de beëindiging.** Het gevolg van 7:322 lid 1 geldt voor de pachtovereenkomst en de
-wijziging, niet voor de beëindiging (`none`). De bevoegdheid van 7:324 lid 4 geldt alleen voor de ontwerp-pachtovereenkomst;
-voor de wijziging is niets geregeld (`none`).
+wijziging, niet voor de beëindiging (`none`); zie lezing 13 voor de wijziging. De bevoegdheid van 7:324 lid 4 geldt alleen
+voor de ontwerp-pachtovereenkomst; voor de wijziging en de beëindiging is niets geregeld (`none`).
 
-**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 8 en 10 zijn twijfelgevallen.
+**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 8, 10, 12 en 13 zijn
+twijfelgevallen.
 1. *7:319 lid 1 onder e, 1° t/m 3° (twijfel):* de tekst zegt "onder meer" en "bevoegd ... aan te merken". Wij nemen elk van
    de gevallen 1° t/m 3° als schadelijk, dus als weigeringsgrond; lid 3 en lid 5 halen alleen die gevallen eraf, niet het
    algemene oordeel. Andere lezing: de opsomming is alleen een bevoegdheid om het open oordeel te vormen. Dan zijn 1° t/m 3°
@@ -50,8 +51,10 @@ voor de wijziging is niets geregeld (`none`).
 3. *7:319 lid 3:* de tekst noemt "onder c en onder e met betrekking tot 1°, 2° en 3°". Wij lezen dat als: c helemaal, en e
    alleen voor 1° t/m 3°. Onderdeel d noemt lid 3 niet, dus blijft d staan. Andere lezing: ook d. (c heeft geen 1° t/m 3°;
    dat is een drafting-kwestie, geen tikfout.)
-4. *7:319 lid 3:* verwantschap is `Verwantschap.rechteLijn`; een zijlijn telt niet mee. Of Boek 1 ook aanverwantschap dekt,
-   is niet nagekeken.
+4. *7:319 lid 3, verwantschap (beperking):* verwantschap is `Verwantschap.rechteLijn`, zonder zijlijn; bloedverwantschap in de
+   rechte lijn telt. Aanverwantschap (art. 1:3 lid 2: aanverwantschap in dezelfde graad als de bloedverwantschap van de
+   andere echtgenoot of partner) is niet gemodelleerd, want `Verwantschap` kent alleen de bloedgraad. Aanverwanten vallen dus
+   buiten de stelling `art7_319_lid3_naastenZonderAanverwant`. Uitbreiden is open.
 5. *7:319 lid 1 onder a:* "hoger dan" is strikt. De verdere inhoud is invoer; de tekst zegt niet hoe die in een bedrag
    wordt omgerekend.
 6. *7:319 lid 6:* "de wet" is breder dan titel 5; daarom is `strijdigMetDeWet` apart van onderdeel f.
@@ -66,6 +69,20 @@ voor de wijziging is niets geregeld (`none`).
    Andere lezing: de grondkamer kiest zelf welke wijzigingen zij vraagt; de Lean-uitkomst is dan een bovengrens. Lid 2 noemt
    7:319 leden 1 t/m 5, niet lid 7; of dat bedoeld is, is niet nagegaan.
 11. *7:324 lid 3:* "nadat" is strikt; "binnen twee maanden" is inbegrepen.
+12. *7:319 lid 6 en 7 (wetstoets, twijfel):* lid 6 zegt alleen dat op de goedkeuring geen beroep kan worden gedaan voor de
+   geldigheid van een strijdige bepaling. Lid 7 maakt dat van toepassing op de wijziging en de beëindiging. Lean maakt er een
+   weigeringsgrond van voor die twee (`art7_319_lid7_keurtGoed`). Andere lezing: lid 6 maakt de bepaling alleen ongeldig,
+   en de goedkeuring blijft los daarvan. Voor de pachtovereenkomst zelf (lid 6 rechtstreeks) is geen weigeringsfunctie.
+13. *7:322 lid 1 voor de wijziging (twijfel):* de tekst spreekt van "de pachtovereenkomst" die voor onbepaalde tijd geldt.
+   Wij passen het gevolg ook toe op de wijziging, omdat 7:321 lid 1 de wijziging ook in de inzendingsplicht zet. Andere
+   lezing: het gevolg geldt alleen voor de pachtovereenkomst zelf; dan is `art7_322_lid1_gevolg` voor de wijziging `none`.
+
+**Beperkingen van de stellingen.**
+- *7:319 lid 4:* `art7_319_lid4_persoonTelt` is `rfl`. Hij bewijst alleen dat de functie voor onderdeel e het veld
+  `persoonPachterGoed` niet leest. Onderdeel e (1° en 3°) gaat over de ondernemer en het gebruik van het land; de invoervelden
+  kunnen lid 4 niet afdwingen. Of het oordeel over e de pachter indirect meeneemt, ligt bij de aanroeper.
+- *Aanverwantschap:* zie lezing 4.
+- *Lid 6 voor de pachtovereenkomst zelf:* zie lezing 12.
 
 **Invoer (open normen en feiten).** De open normen buitensporig (b), ondoelmatig (c), minder doelmatig (d), schade aan de
 algemene belangen en de 1°–3°-feiten (e), strijdigheid met titel 5 (f) en met de wet (lid 6), bijzondere omstandigheden,
@@ -129,7 +146,7 @@ structure Goedkeuringsvraag where
   verpachterVerantwoordeBedrijfsvoering : Bool := false
   /-- Art. 7:319 lid 3: de overeenkomst is met een echtgenoot of geregistreerde partner. -/
   echtOfGeregistreerdPartner : Bool := false
-  /-- Art. 7:319 lid 3: de bloed- of aanverwantschap tussen de partijen (art. 1:3); `none` is geen band. -/
+  /-- Art. 7:319 lid 3: de bloedverwantschap tussen de partijen (art. 1:3 lid 1); `none` is geen band. Aanverwantschap (lid 2) is hier niet gemodelleerd. -/
   verwantschap : Option Verwantschap := none
   /-- Art. 7:319 lid 3: de pachter is een pleegkind, eerste kenmerk (art. 7:314: duurzaam). -/
   pleegDuurzaam : Bool := false
@@ -149,8 +166,9 @@ structure Goedkeuringsvraag where
   deriving DecidableEq, Repr
 
 /-- Art. 7:319 lid 3: de overeenkomst is met een naaste, te weten een echtgenoot, een geregistreerde partner, een
-bloed- of aanverwant in de rechte lijn (art. 1:3), een pleegkind (art. 7:314) of een medepachter. Dan blijven
-onderdeel c en de 1°–3° van onderdeel e buiten toepassing. -/
+bloedverwant in de rechte lijn (art. 1:3), een pleegkind (art. 7:314) of een medepachter. Dan blijven onderdeel c en de
+1°–3° van onderdeel e buiten toepassing. Aanverwanten (art. 1:3 lid 2) tellen hier niet mee: `Verwantschap` kent alleen de
+bloedgraad (zie de kop). -/
 @[artikel "7:319" 3]
 def art7_319_lid3_naaste (v : Goedkeuringsvraag) : Bool :=
   v.echtOfGeregistreerdPartner || v.verwantschap.any Verwantschap.rechteLijn ||
@@ -169,6 +187,7 @@ Geen uitzondering in de leden 2 t/m 5. -/
 def art7_319_lid1_a (v : Goedkeuringsvraag) : Bool := decide (v.hoogsteToegelaten < v.waarde)
 
 vereist BurgerlijkWetboek art "7:327" lid 1 voor art7_319_lid1_a omdat "de hoogst toelaatbare pachtprijs bij AMvB; lid 3 (nadere regels van de grondkamers) hoort erbij"
+vereist BurgerlijkWetboek art "7:327" lid 3 voor art7_319_lid1_a omdat "nadere regels van de grondkamers per gebied, bij besluit en na een jaar vervallend; het besluit is geen regeling in Lean"
 vereist BurgerlijkWetboek art "7:393" lid 3 voor art7_319_lid1_a omdat "de hoogst toelaatbare vergoeding bij AMvB; lid 2 begrenst de vergoeding op de pachtprijs van de goedgekeurde overeenkomst"
 
 /-- Art. 7:319 lid 1 onder b: de overige verplichtingen voor de pachter zijn buitensporig. Open norm. Geen uitzondering
@@ -267,9 +286,10 @@ niet opheft. -/
 def art7_319_lid1_keurtGoed (v : Goedkeuringsvraag) (verleend : Bool) : Bool :=
   (weigeringsgronden v verleend).isEmpty
 
-/-- Art. 7:319 lid 4: bij de toetsing aan lid 1 onder e mag de grondkamer niet letten op de persoon van de pachter.
-Het oordeel over e blijft gelijk, wat de pachter ook is. Een vangnet: wie de pachter bij e laat meewegen, breekt deze
-stelling. -/
+/-- Art. 7:319 lid 4: bij de toetsing aan lid 1 onder e mag de grondkamer niet letten op de persoon van de pachter. Deze
+stelling bewijst alleen dat de functie voor e het veld `persoonPachterGoed` niet leest. Zij kan niet bewijzen dat de
+invoer over e (de ondernemer, de bedrijfsvoering) niet indirect de pachter meeneemt; dat ligt bij de aanroeper (zie de
+kop). -/
 theorem art7_319_lid4_persoonTelt (v : Goedkeuringsvraag) (p : Bool) :
     art7_319_lid1_e { v with persoonPachterGoed := p } = art7_319_lid1_e v := rfl
 
@@ -283,11 +303,14 @@ tot beëindiging. Voor de pachtovereenkomst zelf gelden de leden 1 t/m 6 rechtst
 @[artikel "7:319" 7]
 def art7_319_lid7_overeenkomstig (h : Pachthandeling) : Bool := h == .wijziging || h == .beeindiging
 
-/-- Art. 7:319 lid 7: de toetsing van lid 1 geldt overeenkomstig voor de wijziging en de beëindiging. Voor de
-pachtovereenkomst zelf geeft deze functie `none`: die regelt lid 1 rechtstreeks. -/
+/-- Art. 7:319 lid 7: de toetsing van lid 1, en de wetstoets van lid 6 (strijdig met de wet, geen beroep op de goedkeuring),
+gelden overeenkomstig voor de wijziging en de beëindiging. Voor de pachtovereenkomst zelf geeft deze functie `none`; daar
+gelden de leden 1 t/m 6 rechtstreeks, en de wetstoets zit niet in `art7_319_lid1_keurtGoed` (zie de kop). -/
 @[artikel "7:319" 7]
 def art7_319_lid7_keurtGoed (h : Pachthandeling) (v : Goedkeuringsvraag) (verleend : Bool) : Option Bool :=
-  if art7_319_lid7_overeenkomstig h then some (art7_319_lid1_keurtGoed v verleend) else none
+  if art7_319_lid7_overeenkomstig h then
+    some (art7_319_lid1_keurtGoed v verleend && art7_319_lid6_beroepOpGoedkeuring v)
+  else none
 
 /-- **Een ondoelmatige verkaveling wordt alleen goedgekeurd als de grondkamer lid 2 toepast, met bijzondere
 omstandigheden en een onredelijke of landbouwschadelijke weigering. Een naaste (lid 3) of een omgevingsplan (lid 5)
@@ -351,20 +374,25 @@ theorem art7_319_lid1_e_gevallen :
     art7_319_lid1_keurtGoed { e with schaadtAlgemeneBelangen := true, bijzondereOmstandigheden := true, weigeringOnredelijk := true } false = false := by
   decide
 
-/-- **Een strijdige bepaling kan niet worden gered met een beroep op de goedkeuring (lid 6). Lid 7 past de toetsing toe
-op de wijziging en de beëindiging: ook die keurt de grondkamer met zo'n bepaling niet goed.** -/
+/-- **Een strijdige bepaling kan niet worden gered met een beroep op de goedkeuring (lid 6). Lid 7 past dat toe op de
+wijziging en de beëindiging: die keurt de grondkamer niet goed als alleen de wetstoets faalt, en wel goed als die slaagt.** -/
 theorem art7_319_lid6_lid7 :
-    let w : Goedkeuringsvraag := { hoogsteToegelaten := 0, strijdigMetDeWet := true, strijdigMetTitel5 := true }
+    let w : Goedkeuringsvraag := { hoogsteToegelaten := 0, strijdigMetDeWet := true }
+    let v : Goedkeuringsvraag := { hoogsteToegelaten := 0 }
     art7_319_lid6_beroepOpGoedkeuring w = false ∧
     art7_319_lid6_beroepOpGoedkeuring { w with strijdigMetDeWet := false } = true ∧
     art7_319_lid7_keurtGoed .wijziging w false = some false ∧
     art7_319_lid7_keurtGoed .beeindiging w false = some false ∧
-    art7_319_lid7_keurtGoed .aangaan w false = none := by
+    art7_319_lid7_keurtGoed .aangaan w false = none ∧
+    art7_319_lid7_keurtGoed .wijziging v false = some true ∧
+    art7_319_lid7_keurtGoed .beeindiging { w with strijdigMetDeWet := false } false = some true ∧
+    art7_319_lid7_keurtGoed .wijziging { hoogsteToegelaten := 0, strijdigMetTitel5 := true } false = some false := by
   decide
 
-/-- **Elke naaste maakt c buiten toepassing: een echtgenoot of partner, een bloed- of aanverwant in de rechte lijn, een
-pleegkind of een medepachter. Een zijlijn telt niet mee.** -/
-theorem art7_319_lid3_soorten :
+/-- **Een echtgenoot of partner, een bloedverwant in de rechte lijn, een pleegkind of een medepachter maakt c buiten
+toepassing. Een bloedverwant in de zijlijn telt niet mee. Aanverwanten zijn hier niet getest: `Verwantschap` kent alleen
+de bloedgraad.** -/
+theorem art7_319_lid3_naastenZonderAanverwant :
     let c : Goedkeuringsvraag := { hoogsteToegelaten := 0, ondoelmatigeVerkaveling := true }
     art7_319_lid1_keurtGoed { c with echtOfGeregistreerdPartner := true } false = true ∧
     art7_319_lid1_keurtGoed { c with verwantschap := some { omhoog := 0, omlaag := 2 } } false = true ∧
