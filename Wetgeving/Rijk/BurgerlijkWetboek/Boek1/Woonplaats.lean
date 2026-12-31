@@ -46,26 +46,77 @@ theorem art1_11_lid1_zwerver (w : Woonsituatie) :
     (w.naPrijsgeven true).woonplaats = w.werkelijkVerblijf ∧ (w.naPrijsgeven false).woonplaats = w.woonplaats := by
   simp [Woonsituatie.naPrijsgeven, Woonsituatie.woonplaats]
 
+/-- Welke aangifte de Wet BRP voor de verhuizing voorschrijft. -/
+@[artikel "1:11" 2]
+inductive Verhuizing where
+  /-- Een ingezetene wijzigt zijn adres (art. 2.39 Wet BRP). -/
+  | binnenNederland
+  /-- Iemand vestigt zich vanuit het buitenland (art. 2.38 Wet BRP). -/
+  | naarNederland
+  /-- Een ingezetene vertrekt (art. 2.43 Wet BRP). `gezin`: de gezinsleden met hetzelfde woonadres (lid 3). -/
+  | uitNederland (bijhoudingsgemeente : Plaats) (gezin : List WetBasisregistratiePersonen.Art2_43_Huisgenoot)
+  deriving DecidableEq, Repr
+
+/-- Het betrokken college: dat van de nieuwe gemeente (art. 2.38 lid 1 en 2.39 lid 1 Wet BRP), maar bij vertrek uit Nederland dat van de bijhoudingsgemeente (art. 2.43 lid 1). -/
+@[artikel "1:11" 2]
+def Verhuizing.college (oud : Option Plaats) (nieuw : Plaats) : Verhuizing → Option Plaats
+  | .binnenNederland => WetBasisregistratiePersonen.art2_39_gemeente oud (some nieuw)
+  | .naarNederland => some (WetBasisregistratiePersonen.art2_38_gemeente (some nieuw) nieuw)
+  | .uitNederland b _ => some b
+
+/-- Moet hij in persoon verschijnen? Bij vestiging altijd (art. 2.38 lid 1 Wet BRP), bij vertrek als niet het hele gezin meegaat (art. 2.43 lid 3). -/
+@[artikel "1:11" 2]
+def Verhuizing.inPersoon : Verhuizing → Bool
+  | .binnenNederland => false
+  | .naarNederland => true
+  | .uitNederland _ gezin => WetBasisregistratiePersonen.art2_43_lid3_inPersoon gezin
+
 /-- Een kennisgeving van verhuizing (art. 1:11 lid 2). -/
 @[artikel "1:11" 2]
 structure Verhuisbericht where
-  /-- De gemeente van het nieuwe adres. -/
+  verhuizing : Verhuizing := .binnenNederland
+  /-- De plaats van het nieuwe adres. -/
   nieuw : Plaats
   /-- De gemeente bij het college waarvan hij kennis gaf. -/
   bij : Plaats
+  schriftelijk : Bool
+  /-- Hij is daarbij in persoon verschenen, of iemand die dat volgens art. 2.48 of 2.49 Wet BRP voor hem mag. -/
+  verschenen : Bool := false
+  /-- De gemelde datum van de verhuizing. -/
+  per : Dag
   deriving DecidableEq, Repr
 
-/-- Art. 1:11 lid 2: is de verhuizing "op de wettelijk voorgeschreven wijze aan de betrokken colleges" gemeld, dan wordt vermoed dat de woonstede is verplaatst, tot het tegendeel blijkt
-(`tegenbewijs`). Voor een verhuizing binnen Nederland is het betrokken college dat van de nieuwe gemeente (art. 2.39 lid 1 Wet BRP). Gekozen lezing: of de aangifte binnen de termijn van art. 2.39
-lid 2 kwam, telt voor het vermoeden niet; die zegt wanneer, niet op welke wijze. -/
+/-- Art. 1:11 lid 2: is de kennisgeving gedaan "op de wettelijk voorgeschreven wijze aan de betrokken colleges"? De Wet BRP vraagt een schriftelijke aangifte bij het juiste college, soms in
+persoon. Gekozen lezing: of de aangifte binnen de termijn van art. 2.38, 2.39 of 2.43 kwam, telt niet; die zegt wanneer, niet op welke wijze. -/
 @[artikel "1:11" 2]
-def Woonsituatie.naKennisgeving (w : Woonsituatie) (v : Verhuisbericht) (tegenbewijs : Bool) : Woonsituatie :=
-  if v.bij == WetBasisregistratiePersonen.art2_39_gemeente w.woonstede (some v.nieuw) && !tegenbewijs then { w with woonstede := some v.nieuw } else w
+def Verhuisbericht.voorgeschreven (v : Verhuisbericht) (oud : Option Plaats) : Bool :=
+  v.schriftelijk && v.verhuizing.college oud v.nieuw == some v.bij && (!v.verhuizing.inPersoon || v.verschenen)
 
-/-- **Wie zich in de nieuwe gemeente laat inschrijven, woont daar, tenzij blijkt dat hij niet echt is verhuisd.** Een briefje aan de oude gemeente geeft geen vermoeden. -/
-theorem art1_11_lid2_vermoeden (w : Woonsituatie) (nieuw oud : Plaats) (h : oud ≠ nieuw) :
-    (w.naKennisgeving ⟨nieuw, nieuw⟩ false).woonplaats = some nieuw ∧ w.naKennisgeving ⟨nieuw, nieuw⟩ true = w ∧ w.naKennisgeving ⟨nieuw, oud⟩ false = w := by
-  simp [Woonsituatie.naKennisgeving, Woonsituatie.woonplaats, WetBasisregistratiePersonen.art2_39_gemeente, h]
+/-- Art. 1:11 lid 2: na een kennisgeving op de voorgeschreven wijze wordt vermoed dat de woonstede is verplaatst, tot het tegendeel blijkt (`tegenbewijs`). `op`: de dag waarop de vraag
+speelt. Wie vooraf aangifte doet (art. 2.39 lid 2 Wet BRP: tot vier weken), heeft zijn woonstede nog niet verplaatst. -/
+@[artikel "1:11" 2]
+def Woonsituatie.naKennisgeving (w : Woonsituatie) (v : Verhuisbericht) (op : Dag) (tegenbewijs : Bool) : Woonsituatie :=
+  if v.voorgeschreven w.woonstede && decide (v.per ≤ op) && !tegenbewijs then { w with woonstede := some v.nieuw } else w
+
+/-- **Wie zijn verhuizing schriftelijk bij de nieuwe gemeente aangeeft, woont daar vanaf de gemelde dag, tenzij blijkt dat hij niet echt is verhuisd.** Een mededeling aan de balie of een brief
+aan de oude gemeente geeft geen vermoeden, en vóór de gemelde dag is er ook geen. -/
+theorem art1_11_lid2_vermoeden (w : Woonsituatie) (nieuw oud : Plaats) (per op : Dag) (h : oud ≠ nieuw) (d : per ≤ op) :
+    let v : Verhuisbericht := { nieuw := nieuw, bij := nieuw, schriftelijk := true, per := per }
+    (w.naKennisgeving v op false).woonplaats = some nieuw ∧ w.naKennisgeving v op true = w ∧ w.naKennisgeving { v with bij := oud } op false = w ∧
+      w.naKennisgeving { v with schriftelijk := false } op false = w ∧ w.naKennisgeving { v with per := op + 1 } op false = w := by
+  simp [Woonsituatie.naKennisgeving, Verhuisbericht.voorgeschreven, Verhuizing.college, Verhuizing.inPersoon, Woonsituatie.woonplaats,
+    WetBasisregistratiePersonen.art2_39_gemeente, Ne.symm h, d, Nat.not_succ_le_self]
+
+/-- **Wie naar Berlijn vertrekt, meldt dat bij de gemeente die hij verlaat**, en niet in Berlijn. Blijft er een gezinslid achter, dan moet hij zelf verschijnen. Wie uit Berlijn komt, meldt zich in
+persoon bij zijn nieuwe gemeente. -/
+theorem art1_11_lid2_buitenland :
+    let utrecht : Woonsituatie := ⟨some "Utrecht", none⟩
+    let weg (gezin : List WetBasisregistratiePersonen.Art2_43_Huisgenoot) (bij : Plaats) (verschenen : Bool) :=
+      (utrecht.naKennisgeving { verhuizing := .uitNederland "Utrecht" gezin, nieuw := "Berlijn", bij, schriftelijk := true, verschenen, per := 10 } 10 false).woonplaats
+    let terug (verschenen : Bool) := ((⟨some "Berlijn", none⟩ : Woonsituatie).naKennisgeving
+      { verhuizing := .naarNederland, nieuw := "Zwolle", bij := "Zwolle", schriftelijk := true, verschenen, per := 10 } 10 false).woonplaats
+    weg [] "Utrecht" false = some "Berlijn" ∧ weg [] "Berlijn" true = some "Utrecht" ∧ weg [⟨false⟩] "Utrecht" false = some "Utrecht" ∧
+      weg [⟨false⟩] "Utrecht" true = some "Berlijn" ∧ terug true = some "Zwolle" ∧ terug false = some "Berlijn" := by decide
 
 /-- Van wie iemand de woonplaats volgt. -/
 @[artikel "1:12" 1]
@@ -126,6 +177,12 @@ theorem art1_12_zelfdePlaats (e : Woonsituatie) (x : Option Plaats) (b c : Bool)
     ({ eigen := e, afhankelijk := .beideOuders x x b } : Woonpersoon).woonplaats = ({ eigen := e, afhankelijk := .beideOuders x x c } : Woonpersoon).woonplaats := by
   simp [Woonpersoon.woonplaats]
 
+/-- **Oefenen gescheiden ouders samen het gezag uit, dan woont het kind waar de ouder woont bij wie het verblijft** (lid 1, tweede zin). -/
+theorem art1_12_lid1_verblijf (e : Woonsituatie) (x y : Option Plaats) :
+    ({ eigen := e, afhankelijk := .beideOuders x y true } : Woonpersoon).woonplaats = x ∧
+      ({ eigen := e, afhankelijk := .beideOuders x y false } : Woonpersoon).woonplaats = y := by
+  by_cases h : x = y <;> simp [Woonpersoon.woonplaats, h]
+
 /-- **De rechter volgt de betrokkene, niet zijn curator, ouder, bewindvoerder of mentor** (lid 4): wie hem ook vertegenwoordigt en waar die ook woont. -/
 theorem art1_12_lid4_eigenRechter (p : Woonpersoon) : p.woonplaats .bevoegdeRechterBescherming = p.eigen.woonplaats := rfl
 
@@ -174,9 +231,11 @@ handelingen en met een redelijk belang. Voor een elektronische overeenkomst geld
 def art1_15_keuzeGeldig (wetVerplicht schriftelijk : Bool) (elektronisch : Option ElektronischeVorm) (bepaaldeHandelingen redelijkBelang : Bool) : Bool :=
   wetVerplicht || ((schriftelijk || elektronisch.any (·.alsSchriftelijk)) && bepaaldeHandelingen && redelijkBelang)
 
-/-- **Een woonplaats kiezen in een appje kan alleen als vaststaat wie het stuurde** (art. 6:227a lid 1 onder d), en voor alle zaken tegelijk kan het nooit bij overeenkomst. -/
+/-- **Een woonplaats kiezen in een appje kan alleen als vaststaat wie het stuurde** (art. 6:227a lid 1 onder d), en voor alle zaken tegelijk kan het nooit bij overeenkomst.
+Een mondelinge afspraak is nooit genoeg. -/
 theorem art1_15_appje (s : Bool) (e : Option ElektronischeVorm) (r : Bool) : art1_15_keuzeGeldig false false (some ⟨true, true, true, false⟩) true true = false ∧
-    art1_15_keuzeGeldig false false (some ⟨true, true, true, true⟩) true true = true ∧ art1_15_keuzeGeldig false s e false r = false := by
+    art1_15_keuzeGeldig false false (some ⟨true, true, true, true⟩) true true = true ∧ art1_15_keuzeGeldig false s e false r = false ∧
+    art1_15_keuzeGeldig false false none true true = false := by
   simp [art1_15_keuzeGeldig, ElektronischeVorm.alsSchriftelijk]
 
 end Wetgeving.BurgerlijkWetboek

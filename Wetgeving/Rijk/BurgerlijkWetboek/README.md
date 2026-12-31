@@ -74,14 +74,20 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:3 lid 2 en 3**: wie pas na het einde van een huwelijk bloedverwant van de een wordt, wordt geen aanverwant van de ander (`art1_3_lid2_kindNaScheiding`).
 - **1:5 lid 2**: alsnog kiezen bij het huwelijk kan na een erkenning, niet na een gerechtelijke vaststelling, omdat de zin daarvóór staat. Andere lezing: ook daarna.
 - **1:5 lid 7**: een kind van zestien kiest niet zelf bij adoptie door één persoon, omdat de tekst een betrekking "met beide ouders" eist. Andere lezing: wel, omdat het lid naar heel lid 3 verwijst.
-- **1:5 lid 8**: hield het eerste, geadopteerde kind alleen zijn oude naam, dan mogen de ouders voor het volgende kind kiezen. Andere lezing: dan geldt de naam zonder keuze. Een oude naam die het
-  kind zonder keuze houdt, werkt net zo min door als een gekozen oude naam.
+- **1:5 lid 7 en 8**: een volgend kind van zestien dat niets verklaart, heet zoals het eerste kind (`art1_5_lid7_zwijgendVolgendKind`). Andere lezing: dan geldt de naam zonder keuze.
+- **1:5 lid 8**: is voor het eerste, geadopteerde kind alleen zijn oude naam gekozen, dan mogen de ouders voor het volgende kind kiezen. Andere lezing: dan geldt de naam zonder keuze.
+- **1:5 lid 8**: alleen een "gekozen" oude naam werkt niet door. Houdt het kind zijn oude naam zonder keuze, dan heten volgende kinderen ook zo (`art1_5_lid8_nietGekozen`). Andere lezing: ook die
+  naam werkt niet door.
+- **1:5 lid 8**: heet een van de ouders zelf zoals de gekozen oude naam, dan werkt die naam wel door. Andere lezing: ook dan niet, want de zin kent geen uitzondering.
 - **1:5 lid 9**: "de ouders" omvat ook de partner die volgens lid 4 of 6 meekiest.
 - **1:5 lid 11**: alleen de hele naam telt. De tekst zegt niet wat er bij een combinatie van namen gebeurt (`art1_5_lid11_lezingen`).
 - **1:5 lid 14**: heten beide ouders Smit, dan mag het kind Smit Smit heten (`art1_5_lid14_zelfdeNaam`).
+- **1:7 lid 2**: ook de wettelijke vertegenwoordiger, zoals de voogd van een vondeling, kan om vaststelling van een onbekende naam vragen. Andere lezing: alleen de persoon zelf, want anders dan lid 1
+  noemt lid 2 de vertegenwoordiger niet.
 - **1:7 lid 7**: de twintig weken lopen vanaf het verzoek. Andere lezing: vanaf de dag dat het verzoek volledig is.
 - **1:10 lid 2**: wijzen de wet en de statuten een andere zetel aan, dan gaat de wet voor. Het lid zelf geeft geen voorrang.
-- **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij bij de nieuwe gemeente is gedaan.
+- **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij schriftelijk bij het juiste college is gedaan: dat van de nieuwe gemeente, of bij vertrek uit Nederland dat van de oude
+  (`art1_11_lid2_buitenland`).
 - **1:16c**: de "algemeen erkende feestdagen" zijn die van de Algemene termijnenwet.
 - **1:19e**: de melding van een te late geboorteaangifte volgt de verlenging van de Algemene termijnenwet.
 - **1:19e lid 5**: de bewoner is pas verplicht als iedereen die bij de geboorte was ontbreekt of verhinderd is. Andere lezing: als "een" van hen dat is.

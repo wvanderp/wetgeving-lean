@@ -185,7 +185,8 @@ structure Partnerband where
   een : Nat
   ander : Nat
   geeindigd : Bool := false
-  /-- De stamboom op het moment van het einde; `none`: sindsdien is er niets veranderd. -/
+  /-- De stamboom op het moment van het einde; `none`: sindsdien is er niets veranderd. Ook een band die later met terugwerkende kracht tot vóór het einde is vastgesteld, hoort erin, zoals een
+  ouderschap dat volgens art. 1:207 lid 5 vanaf de geboorte geldt. -/
   bijEinde : Option Stamboom := none
   deriving DecidableEq, Repr
 

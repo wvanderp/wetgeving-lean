@@ -61,6 +61,11 @@ verboden. Tijdens een huwelijk of partnerschap houdt geen uitspraak de naam tege
 theorem art1_9_lid1_steeds (ontnomen : Bool) : art1_9_bevoegd .bestaand ontnomen = true ∧
     art1_9_bevoegd (.geeindigd (.echtscheiding false) false) true = false := by cases ontnomen <;> decide
 
+/-- **Wie alleen samenwoont, heeft geen recht op de naam van de ander**: lid 1 vraagt een huwelijk of geregistreerd partnerschap. Na een nieuw huwelijk is het recht op de naam van de vorige
+partner weg. -/
+theorem art1_9_lid1_zonderBand (e : Art1_9_Einde) (ontnomen : Bool) :
+    art1_9_bevoegd .geen ontnomen = false ∧ art1_9_bevoegd (.geeindigd e true) ontnomen = false := by simp [art1_9_bevoegd]
+
 /-- **De rechtbank ontneemt alleen wat iemand heeft**: wie de naam door een nieuw huwelijk al niet meer mag voeren, valt
 niet onder lid 2. En een ontneming werkt precies waar zij kan. -/
 theorem art1_9_lid2_alleenWatErIs (b : Art1_9_Band) (h : art1_9_lid2_kanOntnemen b true true = true) :
