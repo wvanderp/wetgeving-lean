@@ -21,11 +21,11 @@ Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redel
 Leeskeuzes, op één plek:
 - Art. 7:752 lid 2: de enige uitzondering op de tien procent is de tijdige waarschuwing. De plicht om aan een beperking mee te werken is een eigen plicht (`art7_752_lid2_meewerkplicht`); wat er volgt als de aannemer haar schendt, zegt de tekst niet.
 - Art. 7:756 lid 1: "vóór de vastgestelde tijd van oplevering" is invoer (`waarschijnlijkVoorOplevering`).
-- Art. 7:757: het `evenredig` bedrag is invoer. Nul betekent: geen aanspraak op grond van dit artikel. Opzet of grove schuld van de opdrachtgever is schuld in de zin van lid 2 ("aan zijn schuld te wijten"): dan geldt lid 1, tweede zin, ook als de zaak onder de aannemer lag.
+- Art. 7:757: het `evenredig` bedrag is invoer. Als deel van een vaste prijs is het nooit meer dan die prijs. Nul betekent: geen aanspraak op grond van dit artikel. Opzet of grove schuld van de opdrachtgever is schuld in de zin van lid 2 ("aan zijn schuld te wijten"): dan geldt lid 1, tweede zin, ook als de zaak onder de aannemer lag.
 - Art. 7:758 lid 1: "niet" slaat op het geheel: wie na de kennisgeving niet binnen een redelijke termijn keurt en dan aanvaardt of met aanwijzing van de gebreken weigert, wordt geacht te hebben aanvaard. Zwijgen, of weigeren zonder een gebrek te noemen, is dus aanvaarden.
 - Art. 7:759 lid 1: "gebreken waarvoor de aannemer aansprakelijk is" zijn die van art. 7:758 lid 3 en 4 (`Oplevergebrek.aansprakelijk`).
 - Art. 7:758 lid 4: de tekst zegt niet welk gevolg een niet-toegestane afwijking heeft. Hier vernietigbaar, zoals bij `halfdwingend`.
-- Art. 7:762: ook wat alleen de leidinggevende wist en verzweeg, telt, want diens verzwijging "wordt gelijkgesteld met verzwijging door de aannemer". Andere lezing: de aannemer moet het gebrek ook zelf kennen. Een beding hiertegen is vernietigbaar (3:40 lid 2), omdat het artikel alleen de opdrachtgever beschermt. Andere lezing: nietig.
+- Art. 7:762: ook wat alleen de leidinggevende wist en verzweeg, telt, want diens verzwijging "wordt gelijkgesteld met verzwijging door de aannemer". Het telt ook als de een het gebrek kende en de ander het verzweeg. Andere lezing: de aannemer moet het gebrek ook zelf kennen. Een beding hiertegen is vernietigbaar (3:40 lid 2), omdat het artikel alleen de opdrachtgever beschermt. Andere lezing: nietig.
 - Art. 7:764 lid 2: bij een prijs naar werkelijke kosten trekt de besparing niet af; bij een vaste prijs wel. De drie grondslagen van de werkelijke kosten tellen op (`Opzeggingsprijs.bedrag`). De tekst zegt "berekend op grondslag van", niet "som van"; of de verrichte arbeid al in de gemaakte kosten zit, zoals loonkosten, zegt de tekst niet. Hier telt elk apart.
 - Art. 7:764 lid 1: de bevoegdheid om op te zeggen kent geen voorwaarde, ook geen tijdstip; `art7_764_lid1_bevoegd` is altijd waar.
 - Art. 7:760: "voor zover" geeft geen maatstaf; de uitkomst is `voorZover`, niet gekwantificeerd.
@@ -33,7 +33,7 @@ Leeskeuzes, op één plek:
 - Art. 7:761 lid 3: de verlenging geldt voor het einde volgens lid 1 én lid 2 ("de vorige leden"), en alleen als de vordering zou verjaren tussen de mededeling en het moment waarop de aannemer onderzoek en herstel als beëindigd beschouwt. Dan loopt zij door tot zes maanden daarna (art. 3:320, `verlengTijdvak`). Andere lezing: via "overeenkomstig artikel 320" ook als zij binnen zes maanden na dat moment zou verjaren.
 - Art. 7:761 lid 4: het verweer bestaat alleen als de aannemer aansprakelijk is en de prijs nog wordt gevorderd (`aansprakelijk && prijsVorderd`). Zonder die twee is er niets om tegen de prijs in te brengen; de verjaring doet daar niets aan af.
 - Art. 7:765: ook een woning die voor een deel in natura wordt betaald valt eronder, want titel 12 geldt dan ook (art. 7:750 lid 2). Of het gebouwde een woning is, en of die een onroerende zaak of een bestanddeel daarvan is, is invoer.
-- Art. 7:765a lid 1: "niet gedekt" beantwoordt de vraag "of" en voldoet. Zegt de informatie dat er dekking is, dan moeten omvang, dekkingsgraad, looptijd en som erin staan.
+- Art. 7:765a lid 1: "niet gedekt" beantwoordt de vraag "of" en voldoet. Zegt de informatie dat er dekking is, dan moeten de wijze, omvang, dekkingsgraad, looptijd en som erin staan.
 - Art. 7:766 lid 1: een elektronische vorm volstaat volgens art. 6:227a lid 2, omdat 7:766 geen publieke tussenkomst vereist.
 - Art. 7:766 lid 2: de drie dagen volgen de Algemene termijnenwet, zoals bij de koop van een woning (art. 7:2 lid 2). Zolang de akte niet ter hand is gesteld, loopt er geen termijn en mag de opdrachtgever altijd ontbinden. De datum van terhandstelling is invoer (het gedateerde ontvangstbewijs).
 - Art. 7:766 lid 2, derde zin: een nieuwe overeenkomst later op de dag van de ontbinding is "nadat" en geeft geen tweede bedenktijd, zoals bij de koop van een woning (art. 7:2 lid 2).
@@ -95,8 +95,8 @@ inductive Prijsafspraak where
   | vast (bedrag : Nat)
   /-- Een richtprijs: lid 2 geldt. -/
   | richtprijs (bedrag : Nat)
-  /-- Lid 3: de prijs hangt af van de geschatte tijdsduur. `bedrag`: de prijs bij die duur; lid 2 geldt overeenkomstig. -/
-  | naarGeschatteDuur (bedrag : Nat)
+  /-- Lid 3: de prijs hangt af van de tijd die het werk kost, met een schatting vooraf. `geschat`: de prijs bij de geschatte duur; `werkelijk`: de afgesproken prijs bij de duur die het werd. Lid 2 geldt overeenkomstig, lid 1 niet. -/
+  | naarGeschatteDuur (geschat werkelijk : Nat)
   /-- Geen prijs bepaald: lid 1, een redelijke prijs. -/
   | nietBepaald
   deriving DecidableEq, Repr
@@ -109,18 +109,19 @@ def art7_752_grens (basis : Nat) : Nat := basis + basis / 10
 @[artikel "7:752" 2]
 def art7_752_lid2_meewerkplicht (vraagRedelijk meewerkt : Bool) : Bool := !vraagRedelijk || meewerkt
 
-/-- Art. 7:752 lid 1 tot en met 3: welke prijs de opdrachtgever verschuldigd is. Zonder prijs, bij een richtprijs of bij een prijs naar geschatte duur is dat een "redelijke prijs" (invoer, met oog voor wat de aannemer gewoonlijk vraagt en voor de verwachtingen die hij wekte). Een richtprijs mag met niet meer dan 10%
+/-- Art. 7:752 lid 1 tot en met 3: welke prijs de opdrachtgever verschuldigd is. Zonder prijs of bij een richtprijs is dat een "redelijke prijs" (invoer, met oog voor wat de aannemer gewoonlijk vraagt en voor de verwachtingen die hij wekte). Een richtprijs, en ook de prijs bij een geschatte duur (lid 3), mag met niet meer dan 10%
 worden overschreden, tenzij de aannemer "zo tijdig mogelijk" voor een verdere overschrijding waarschuwde (`gewaarschuwd`, invoer). Een vaste prijs is de afspraak zelf. -/
 @[artikel "7:752" 1, artikel "7:752" 2, artikel "7:752" 3]
 def art7_752_prijs (afspraak : Prijsafspraak) (redelijk : Nat) (gewaarschuwd : Bool) : Nat :=
   match afspraak with
   | .vast bedrag => bedrag
   | .nietBepaald => redelijk
-  | .richtprijs richt | .naarGeschatteDuur richt => if gewaarschuwd then redelijk else min redelijk (art7_752_grens richt)
+  | .richtprijs richt => if gewaarschuwd then redelijk else min redelijk (art7_752_grens richt)
+  | .naarGeschatteDuur geschat werkelijk => if gewaarschuwd then werkelijk else min werkelijk (art7_752_grens geschat)
 
-/-- **Een richtprijs van € 1.000 wordt niet meer dan € 1.100, tenzij de aannemer tijdig waarschuwde.** Voor een prijs naar geschatte uren geldt hetzelfde. -/
+/-- **Een richtprijs van € 1.000 wordt niet meer dan € 1.100, tenzij de aannemer tijdig waarschuwde.** Een uurprijs met een schatting van 100 uur mag zonder waarschuwing niet boven de prijs van 110 uur uitkomen. -/
 theorem art7_752_richtprijs : art7_752_prijs (.richtprijs 100000) 120000 false = 110000 ∧ art7_752_prijs (.richtprijs 100000) 120000 true = 120000 ∧ art7_752_prijs (.richtprijs 100000) 90000 false = 90000 ∧
-    art7_752_prijs (.naarGeschatteDuur 100000) 120000 false = 110000 ∧ art7_752_prijs (.naarGeschatteDuur 100000) 120000 true = 120000 ∧
+    art7_752_prijs (.naarGeschatteDuur 500000 525000) 450000 false = 525000 ∧ art7_752_prijs (.naarGeschatteDuur 500000 600000) 450000 false = 550000 ∧ art7_752_prijs (.naarGeschatteDuur 500000 600000) 450000 true = 600000 ∧
     art7_752_prijs (.vast 100000) 120000 false = 100000 ∧ art7_752_prijs .nietBepaald 120000 false = 120000 ∧ art7_752_grens 105 = 115 := by decide
 
 /-- **Wie voor een overschrijding waarschuwt, moet daarna meewerken als de opdrachtgever het werk redelijkerwijs kleiner wil maken.** Een onredelijke vraag bindt hem niet. -/
@@ -209,7 +210,7 @@ def Bouwwaarschuwing.geldig (w : Bouwwaarschuwing) : Bool :=
 def Waarschuwingsreden.geschonden (r : Waarschuwingsreden) (kendOfBehoorde bouwwerk gewaarschuwd : Bool) (w : Bouwwaarschuwing) : Bool :=
   r.plicht kendOfBehoorde && !(gewaarschuwd && (!bouwwerk || w.geldig))
 
-/-- Art. 7:754 lid 2, tweede zin: het gevolg van een beding dat lid 2 ten nadele van de opdrachtgever wijzigt. Een opdrachtgever die een natuurlijk persoon is buiten beroep of bedrijf (`Partij.consument`) kan daarvan niet worden afgeweken; anders wel. Lid 2 gaat alleen over een bouwwerk. Het gevolg is dat van `halfdwingend`. -/
+/-- Art. 7:754 lid 2, tweede zin: het gevolg van een beding dat lid 2 ten nadele van de opdrachtgever wijzigt. Ten nadele van een opdrachtgever die een natuurlijk persoon is buiten beroep of bedrijf (`Partij.consument`) kan daarvan niet worden afgeweken; anders wel. Lid 2 gaat alleen over een bouwwerk. Het gevolg is dat van `halfdwingend`. -/
 @[artikel "7:754" 2]
 def art7_754_lid2_beding (bouwwerk : Bool) (opdrachtgever : Partij) (tenNadele : Bool) : Geldigheid :=
   halfdwingend (bouwwerk && tenNadele) (!opdrachtgever.consument)
@@ -270,8 +271,12 @@ theorem art7_764_bedrag : (Opzeggingsprijs.vast 2000000).bedrag 300000 = 1700000
 @[artikel "7:764" 1]
 def art7_764_lid1_bevoegd (_geheelOfGedeeltelijk : Bool) : Bool := true
 
+/-- Art. 7:764 lid 2: wat de opdrachtgever na "zulke opzegging", geheel of gedeeltelijk, betaalt. De tekst gaat in beide gevallen uit van "de voor het gehele werk geldende prijs"; bij een gedeeltelijke opzegging is alleen de besparing kleiner. -/
+@[artikel "7:764" 2]
+def art7_764_lid2_verschuldigd (_geheel : Bool) (prijs : Opzeggingsprijs) (besparing : Nat) : Nat := prijs.bedrag besparing
+
 /-- **De opdrachtgever kan altijd opzeggen, ook gedeeltelijk, en betaalt dan de prijs voor het hele werk min wat de aannemer bespaart.** Zegt hij een kwart op en bespaart dat € 3.000 op een prijs van € 20.000, dan betaalt hij € 17.000. -/
-theorem art7_764_opzeggen (geheel : Bool) : art7_764_lid1_bevoegd geheel = true ∧ (Opzeggingsprijs.vast 2000000).bedrag 300000 = 1700000 := ⟨rfl, by decide⟩
+theorem art7_764_opzeggen (geheel : Bool) : art7_764_lid1_bevoegd geheel = true ∧ art7_764_lid2_verschuldigd geheel (.vast 2000000) 300000 = 1700000 := ⟨rfl, by cases geheel <;> decide⟩
 
 /-! ### Het verlies van de zaak (art. 7:757) en het dossier (art. 7:757a) -/
 
@@ -349,13 +354,13 @@ inductive Reactie where
 /-- Art. 7:758 lid 1: wordt de opdrachtgever geacht het werk stilzwijgend te hebben aanvaard? Ja, als de aannemer te kennen gaf dat het klaar is, de redelijke termijn voorbij is (`termijnVoorbij`, open norm), en de opdrachtgever het niet binnen die termijn heeft gekeurd en
 toen aanvaard, al dan niet onder voorbehoud, of geweigerd "onder aanwijzing van de gebreken". -/
 @[artikel "7:758" 1]
-def art7_758_lid1_stilzwijgend (kennisgeving termijnVoorbij keurdeBinnenTermijn : Bool) (reactie : Reactie) : Bool :=
-  kennisgeving && termijnVoorbij && !(keurdeBinnenTermijn && (reactie == .aanvaard || reactie == .weigertMetAanwijzing))
+def art7_758_lid1_stilzwijgend (kennisgeving termijnVoorbij keurdeEnReageerdeOpTijd : Bool) (reactie : Reactie) : Bool :=
+  kennisgeving && termijnVoorbij && !(keurdeEnReageerdeOpTijd && (reactie == .aanvaard || reactie == .weigertMetAanwijzing))
 
 /-- Art. 7:758 lid 1, tweede zin: na de aanvaarding, uitdrukkelijk of stilzwijgend, wordt het werk als opgeleverd beschouwd. -/
 @[artikel "7:758" 1]
-def art7_758_lid1_opgeleverd (kennisgeving termijnVoorbij keurdeBinnenTermijn : Bool) (reactie : Reactie) : Bool :=
-  reactie == .aanvaard || art7_758_lid1_stilzwijgend kennisgeving termijnVoorbij keurdeBinnenTermijn reactie
+def art7_758_lid1_opgeleverd (kennisgeving termijnVoorbij keurdeEnReageerdeOpTijd : Bool) (reactie : Reactie) : Bool :=
+  reactie == .aanvaard || art7_758_lid1_stilzwijgend kennisgeving termijnVoorbij keurdeEnReageerdeOpTijd reactie
 
 /-- **Wie na de melding "het is klaar" niets doet, heeft na een redelijke termijn het werk aanvaard.** Weigeren helpt alleen als hij op tijd keurt en de gebreken noemt. Zonder melding, of zolang de termijn loopt, is zwijgen geen aanvaarding. -/
 theorem art7_758_lid1_zwijgen (k t : Bool) : art7_758_lid1_opgeleverd true true k .geen = true ∧ art7_758_lid1_opgeleverd true true k .weigertZonderAanwijzing = true ∧
@@ -514,13 +519,14 @@ def art7_761_lid3_verlenging (van tot : Option Dag) (e : Dag) : Option Dag :=
 def Gebrekvordering.laatsteDag (g : Gebrekvordering) : Option Dag :=
   (eerste g.lid1Laatste (some g.lid2Laatste)).bind fun e => art7_761_lid3_verlenging g.onderzoekVan g.onderzoekTot e
 
-/-- Art. 7:761 lid 4: de verjaring van lid 1 tot en met 3 doet niet af aan het recht om het gebrek tegen een prijsvordering in te brengen, als vermindering of schadevergoeding. Dat blijft zolang de aannemer aansprakelijk is en de prijs nog wordt gevorderd, ook als de vordering is verjaard. -/
+/-- Art. 7:761 lid 4: de verjaring van lid 1 tot en met 3 (`_verjaard`) doet niet af aan het recht om het gebrek tegen een prijsvordering in te brengen, als vermindering of schadevergoeding. Dat blijft zolang de aannemer aansprakelijk is en de prijs nog wordt gevorderd, ook als de vordering is verjaard. -/
 @[artikel "7:761" 4]
-def art7_761_lid4_verweer (aansprakelijk prijsVorderd : Bool) : Bool :=
+def art7_761_lid4_verweer (_verjaard aansprakelijk prijsVorderd : Bool) : Bool :=
   aansprakelijk && prijsVorderd
 
 /-- **Vraagt de aannemer na jaren alsnog de prijs, dan mag de opdrachtgever het gebrek daartegen inbrengen, ook als zijn eigen vordering is verjaard.** Is de aannemer niet aansprakelijk, of vraagt hij geen prijs, dan valt er niets in te brengen. -/
-theorem art7_761_lid4_verweerVoorwaarden : isVerjaard ({ opgeleverd := 0, protest := some 10 } : Gebrekvordering).laatsteDag 5000 = true ∧ art7_761_lid4_verweer true true = true ∧ art7_761_lid4_verweer false true = false ∧ art7_761_lid4_verweer true false = false ∧ art7_761_lid4_verweer false false = false := by decide +kernel
+theorem art7_761_lid4_verweerVoorwaarden (g : Gebrekvordering) (d : Dag) (a p : Bool) :
+    art7_761_lid4_verweer (isVerjaard g.laatsteDag d) true true = true ∧ art7_761_lid4_verweer (isVerjaard g.laatsteDag d) a p = (a && p) := ⟨rfl, rfl⟩
 
 /-- **Twee jaar na het protest, en nooit later dan tien jaar na een gewone oplevering of twintig jaar na een bouwwerk, tenzij de aannemer onderzoek of herstel aankondigt (lid 3); een hersteltermijn schuift de start op.** De laatste dag is twee jaar na het protest, of na het einde van de hersteltermijn. -/
 theorem art7_761_termijnen : let op := Datum.nr ⟨2026, 3, 1⟩
@@ -549,21 +555,22 @@ structure Verzwijging where
   verzweeg : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:762: een verborgen gebrek dat de aannemer kende en verzweeg. Verzwijging door wie hij met de leiding over de uitvoering belastte, "wordt gelijkgesteld met verzwijging door de aannemer" (zie de moduledoc). -/
+/-- Art. 7:762: een verborgen gebrek (`verborgen`) dat de aannemer kende en verzweeg. Verzwijging door wie hij met de leiding over de uitvoering belastte, "wordt gelijkgesteld met verzwijging door de aannemer" (zie de moduledoc). -/
 @[artikel "7:762"]
-def art7_762_verzwegen (aannemer leidinggevende : Verzwijging) : Bool :=
-  (aannemer.kende && aannemer.verzweeg) || (leidinggevende.kende && leidinggevende.verzweeg)
+def art7_762_verzwegen (verborgen : Bool) (aannemer leidinggevende : Verzwijging) : Bool :=
+  verborgen && (aannemer.kende || leidinggevende.kende) && (aannemer.verzweeg || leidinggevende.verzweeg)
 
 /-- Art. 7:762: een beding dat de aansprakelijkheid voor zo'n gebrek uitsluit of beperkt, of haar aan een kortere verjaring onderwerpt dan art. 7:761. Het gevolg is dat van art. 3:40 lid 2 (`halfdwingend`; zie de moduledoc). -/
 @[artikel "7:762"]
-def art7_762_beding (aannemer leidinggevende : Verzwijging) (uitgeslotenOfBeperkt kortereVerjaring : Bool) : Geldigheid :=
-  halfdwingend (art7_762_verzwegen aannemer leidinggevende && (uitgeslotenOfBeperkt || kortereVerjaring)) false
+def art7_762_beding (verborgen : Bool) (aannemer leidinggevende : Verzwijging) (uitgeslotenOfBeperkt kortereVerjaring : Bool) : Geldigheid :=
+  halfdwingend (art7_762_verzwegen verborgen aannemer leidinggevende && (uitgeslotenOfBeperkt || kortereVerjaring)) false
 
-/-- **Een aannemer kan zich niet indekken tegen een gebrek dat hij kende en verzweeg, en ook niet tegen wat zijn uitvoerder verzweeg.** Wat niemand wist, of wat is gemeld, mag wel worden uitgesloten. -/
-theorem art7_762_verzwijging (a : Verzwijging) : let ja : Verzwijging := ⟨true, true⟩
-    art7_762_beding ja a true false = .vernietigbaar ∧ art7_762_beding a ja true false = .vernietigbaar ∧ art7_762_beding a ja false true = .vernietigbaar ∧
-    art7_762_beding a ja false false = .geldig ∧ art7_762_beding ⟨false, true⟩ ⟨true, false⟩ true true = .geldig ∧ art7_762_beding ⟨true, false⟩ ⟨false, true⟩ true true = .geldig := by
-  rcases a with ⟨k, v⟩; cases k <;> cases v <;> decide
+/-- **Een aannemer kan zich niet indekken tegen een gebrek dat hij kende en verzweeg, en ook niet tegen wat zijn uitvoerder verzweeg.** Wat niemand wist, wat is gemeld, of wat gewoon te zien was, mag wel worden uitgesloten. -/
+theorem art7_762_verzwijging (a : Verzwijging) (k : Bool) : let ja : Verzwijging := ⟨true, true⟩
+    art7_762_beding true ja a true false = .vernietigbaar ∧ art7_762_beding true a ja true false = .vernietigbaar ∧ art7_762_beding true a ja false true = .vernietigbaar ∧
+    art7_762_beding true ⟨true, false⟩ ⟨false, true⟩ true false = .vernietigbaar ∧ art7_762_beding true a ja false false = .geldig ∧
+    art7_762_beding true ⟨k, false⟩ ⟨true, false⟩ true true = .geldig ∧ art7_762_beding true ⟨false, k⟩ ⟨false, true⟩ true true = .geldig ∧ art7_762_beding false a ja true true = .geldig := by
+  rcases a with ⟨x, v⟩; cases x <;> cases v <;> cases k <;> decide
 
 /-! ### Overlijden of arbeidsongeschiktheid van de aannemer (art. 7:763) -/
 

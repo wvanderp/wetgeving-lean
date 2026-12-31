@@ -298,7 +298,7 @@ def Verlenging.einde (v : Verlenging) : Option Dag := match v.grond with
   | .wettelijkeVertegenwoordiger | .bewindvoerder => v.tot.bind fun t => v.eindrekening.map (max t)
   | _ => v.tot
 
-/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
+/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3, dat zelf alleen een termijn verlengt die tijdens het tijdvak zou aflopen); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
 @[artikel "3:320", simp]
 def verlengTijdvak (van : Dag) (einde : Option Dag) (e : Dag) : Option Dag := match einde with
   | none => if van ≤ e then none else some e

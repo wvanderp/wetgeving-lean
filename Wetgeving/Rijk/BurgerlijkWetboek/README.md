@@ -736,7 +736,11 @@ fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 - **7:766 lid 2**: dezelfde dag opnieuw tekenen gaf een tweede bedenktijd (`art7_766_lid2_zelfdeDag`).
 - **7:768 lid 3**: wie wilde opschorten maar nog geen bedrag noemde, verloor het hele depot (`art7_768_vijfProcent`).
 
-Breekproef na het herstel: BREEKT12
+Breekproef na het herstel: 167 van 168 veranderingen gevangen. De gemiste (7:768 lid 5, `tot ≤ vanaf` wordt `<`) verandert de uitkomst
+niet: de rente over nul dagen is nul.
+
+De herstelde regels zijn daarna nog eens gelezen; dat gaf één fout in het herstel (7:752 lid 3: de afgesproken prijs telt, niet een redelijke), ook
+hersteld. Die laatste wijzigingen zijn niet nog eens door een ander gelezen.
 
 Niet gecontroleerd: de feestdagen van de Algemene termijnenwet; rechtspraak over titel 12.
 
@@ -749,8 +753,8 @@ Gekoppeld aan Boek 6: de hoofdelijkheid (6:6, 6:7 lid 2, 6:9 lid 1–2 voor 7:85
 Gekozen lezingen (in de moduledoc of de kop van elke afdeling, met de andere lezing erbij):
 - **7:855 lid 1**: "tekort geschoten" is de tekortkoming van 6:74, niet de vervroegde van 6:80 lid 1.
 - **7:855 lid 2**: de borg moet de mededeling uiterlijk hebben op de dag waarop de ingebrekestelling werkt. Andere lezing: de verzending telt.
-- **7:856 lid 1**: de borg betaalt rente over zijn eigen verzuim en over dat van de hoofdschuldenaar krachtens 6:83 onder b, elk van begin tot einde (`Tekortkoming.verzuimtijdvak`).
-- **7:858 tot en met 7:862**: gelden alleen binnen 7:857; elke regel vraagt die uitkomst (`scope`).
+- **7:856 lid 1**: de borg betaalt rente over zijn eigen verzuim en over dat van de hoofdschuldenaar krachtens 6:83 onder b, elk van begin tot einde, ook als het er meer zijn (`Tekortkoming.verzuimtijdvakken`).
+- **7:858 tot en met 7:862**: gelden alleen binnen 7:857; elke regel vraagt die uitkomst (`scope`), behalve 7:861 lid 2.
 - **7:858 lid 2**: "ongeacht dit maximum" is gelezen als "ook als er een maximum is"; de andere lezing (ook bij nietigheid) staat erbij.
 - **7:861 lid 1 onder b**: de vijfde verjaardag telt mee. Andere lezing: de dag erna. De Algemene termijnenwet geldt niet voor termijnen van jaren.
 - **7:864 lid 1, tweede zin**: de opzegging volgt dezelfde "indien" als de eerste zin (de naaste lezing); de andere lezing (de tweede zin staat op zichzelf) staat erbij.
@@ -762,15 +766,17 @@ Gekozen lezingen (in de moduledoc of de kop van elke afdeling, met de andere lez
 
 Open punten (niet opgelost):
 - 7:866 lid 2 (kosten): `art7_866_lid2_kostenVerhaalbaar` rekent met "deel = schuld" en houdt geen rekening met het aandeel. Bij meerdere hoofdschuldenaren kan dat afwijken van 6:10 lid 3. Niet getoetst.
-- 7:868: `betalerKonVerjaringInroepen` is vast op `true`; de docstring legt dat niet uit. Twee gemiste veranderingen zijn daardoor gelijkwaardig; geen fout in de uitkomst.
+- 7:868: lid 3 van 6:11 geldt niet, dus `betalerKonVerjaringInroepen` staat vast op `true` en doet er niet toe.
+- 7:862 onder b: `art6_154_geschonden` (Boek 6) kent alleen de subrogatie van 6:150, niet die van een borg krachtens 6:12; de twee zijn niet gekoppeld.
 
 ### Nagekeken
 
-Op 31 december 2026 opnieuw nagekeken, 7:850 tot en met 7:870, elk lid, door een agent die de regels niet schreef. Eerdere lezingen hadden elf echte
+Op 31 december 2026 opnieuw nagekeken, 7:850 tot en met 7:870, elk lid, door een agent die de regels niet schreef. Eerdere lezingen hadden twaalf echte
 fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 
 - **7:852 lid 3**: de borg mocht al opschorten als de hoofdschuldenaar het mocht maar niet deed (`art7_852_lid3_meeOpschorten`).
 - **7:854**: de schade door te late nakoming viel weg zodra alsnog was nagekomen (`art7_854_schade`).
+- **7:855 lid 1**: na een te late nakoming kon de borg nergens meer op worden aangesproken (`art7_855_lid1_tekort`).
 - **7:855 lid 2**: wie de borg een dag eerder inlichtte, voldeed niet (`art7_855_lid2_mededeling`).
 - **7:856 lid 1**: de rente liep door nadat het verzuim voorbij was (`art7_856_lid1_einde`).
 - **7:858 tot en met 7:862**: de bescherming gold ook voor een bank of bv (`art7_858_bank`, `art7_859_bewijs`, `art7_860_zwaarder`, `art7_862_a_lijst`).
@@ -781,7 +787,11 @@ fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 - **7:864 lid 1, tweede zin**: van 7:861 was alleen lid 1 toegepast (`art7_864_lid1_als861`).
 - **7:866 lid 2**: elk eigen verzuim sloot verhaal van rente uit (`art7_866_lid2_persoonlijk`).
 
-Breekproef na het herstel: BREEKT14
+Breekproef na het herstel: 132 van 140 veranderingen gevangen. De acht gemiste veranderen geen uitkomst: het zijn argumenten die 6:6, 6:10 en
+6:11 in deze gevallen niet gebruiken, en de vraag of een verzuim op zijn eerste dag al voorbij kan zijn (dan is het er niet).
+
+De herstelde regels zijn daarna nog eens gelezen; dat gaf vier fouten in het herstel (7:854, 7:855 lid 1, 7:856 lid 1 en 7:858 lid 2), ook hersteld.
+Die laatste wijzigingen zijn niet nog eens door een ander gelezen.
 
 Niet gecontroleerd: de rechtspraak over titel 14 en de rekenkern van 6:119.
 
