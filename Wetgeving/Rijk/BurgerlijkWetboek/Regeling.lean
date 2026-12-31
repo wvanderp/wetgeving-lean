@@ -12,6 +12,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Echtscheiding
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeboorteEnOverlijden
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GeregistreerdPartnerschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.GezagKoppelingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVereisten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkVoltrekking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.HuwelijkseVoorwaarden

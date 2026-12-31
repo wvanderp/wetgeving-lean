@@ -466,11 +466,11 @@ def art442a_vervuld (leeftijdInMaanden : Nat) (alsPleegkindOpgenomen toestemming
 
 /-- **Wie art. 442a overtreedt, loopt ook het risico dat de kinderrechter ingrijpt** (art. 1:241 lid 3 van het Burgerlijk Wetboek): de
 bestanddelen zijn dezelfde, met het begrip pleegkind uit dat artikel. Het verschil zit in het moment: de straf kijkt naar de leeftijd bij de
-opname, de kinderrechter naar die van nu. `h`: het kind is op die dag `m` maanden. -/
-theorem art442a_als_art1_241 (p : BurgerlijkWetboek.Pleegsituatie) (op : Datum) (m : Nat) (h : op.nr < (p.geboren.plusMaanden 6).nr ↔ m < 6) :
-    p.voorlopigeVoogdijMogelijk op = art442a_vervuld m p.pleegkind p.toestemmingRaad p.voogdijRechtspersoon := by
-  simp only [BurgerlijkWetboek.Pleegsituatie.voorlopigeVoogdijMogelijk, art442a_vervuld, h]
-  cases p.pleegkind <;> cases p.toestemmingRaad <;> cases p.voogdijRechtspersoon <;> simp
+opname, de kinderrechter naar die van nu. `h`: het kind is op die dag `m` maanden; `o`: het is dan al opgenomen. -/
+theorem art442a_als_art1_241 (p : BurgerlijkWetboek.Pleegsituatie) (op : Datum) (m : Nat) (o : p.opgenomen.nr ≤ op.nr) (h : op.nr < (p.geboren.plusMaanden 6).nr ↔ m < 6) :
+    p.voorlopigeVoogdijMogelijk op = art442a_vervuld m p.pleegkind p.toestemmingVooraf p.voogdijRechtspersoon := by
+  simp only [BurgerlijkWetboek.Pleegsituatie.voorlopigeVoogdijMogelijk, art442a_vervuld, h, o]
+  cases p.pleegkind <;> cases p.toestemmingVooraf <;> cases p.voogdijRechtspersoon <;> simp
 
 /-- Art. 430b: kennelijk dronken op de openbare weg. Tot 1 juli 2024 was dit art. 453; de tekst en de straf zijn gelijk. -/
 @[artikel "430b"]

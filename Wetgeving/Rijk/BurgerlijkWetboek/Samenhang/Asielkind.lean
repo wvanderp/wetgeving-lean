@@ -16,10 +16,10 @@ namespace Wetgeving.BurgerlijkWetboek
 
 open Vreemdelingenwet2000 (Verblijf art28_aanvraagLoopt)
 
-/-- **Zolang de asielaanvraag loopt, is alleen de aanvaarde rechtspersoon bevoegd**, voor voorlopige voogdij en voor gewone. Een gecertificeerde instelling van
-de gemeente kan dan niet. -/
+/-- **Zolang de asielaanvraag loopt en het kind daarom hier is, kan van de rechtspersonen alleen de aanvaarde gewoon voogd worden; voor de voorlopige voogdij heeft de kinderrechter de keus.** Art. 1:302 lid 2
+zegt "uitsluitend", art. 1:241 lid 6 alleen "kan". -/
 theorem asielkind_tijdensAanvraag (v : Verblijf) (h : art28_aanvraagLoopt v = true) :
-    art1_241_voorlopigeVoogd true (art28_aanvraagLoopt v) = some .aanvaardeRechtspersoon ∧
+    art1_241_voorlopigeVoogd .raad true false { aanvraag := art28_aanvraagLoopt v, verblijftDaarom := true } = [.gecertificeerdeInstelling, .aanvaardeRechtspersoon] ∧
     Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true ∧
     Voogdsoort.gecertificeerdeInstelling.benoembaar (art28_aanvraagLoopt v) = false := by
   rw [h]; exact ⟨rfl, rfl, rfl⟩
@@ -28,7 +28,7 @@ theorem asielkind_tijdensAanvraag (v : Verblijf) (h : art28_aanvraagLoopt v = tr
 gecertificeerde instelling. -/
 theorem asielkind_naVergunning (d : Dag) :
     let v : Verblijf := { status := .andere, vergunningen := [Vreemdelingenwet2000.asielvergunning d] }
-    art1_241_voorlopigeVoogd true (art28_aanvraagLoopt v) = some .gecertificeerdeInstelling ∧
+    art1_241_voorlopigeVoogd .raad true false { aanvraag := art28_aanvraagLoopt v, verblijftDaarom := true } = [.gecertificeerdeInstelling] ∧
     Voogdsoort.gecertificeerdeInstelling.benoembaar (art28_aanvraagLoopt v) = true := ⟨rfl, rfl⟩
 
 /-- Art. 1:256 lid 1: mag deze rechtspersoon dit kind onder toezicht hebben? Alleen als de aanvraag loopt en het kind in een opvangcentrum verblijft. -/

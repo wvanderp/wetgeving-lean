@@ -120,6 +120,6 @@ theorem art1_377e_doding :
 
 /-- Art. 1:377g (en 1:253a lid 4): de informele rechtsingang van het kind: vanaf twaalf jaar, of jonger als het zijn belangen redelijk kan waarderen, kan de rechter op zijn wens ambtshalve beslissen of wijzigen. -/
 @[artikel "1:377g", artikel "1:253a" 4]
-def art1_377g_ambtshalve (steltPrijsOp : Bool) (leeftijd : Nat) (redelijkeWaardering : Bool) : Bool := steltPrijsOp && (AanleidingGezag.kind leeftijd redelijkeWaardering).kan
+def art1_377g_ambtshalve (steltPrijsOp : Bool) (leeftijd : Nat) (redelijkeWaardering : Bool) : Bool := (AanleidingGezag.kind steltPrijsOp leeftijd redelijkeWaardering).kan
 
 end Wetgeving.BurgerlijkWetboek

@@ -16,11 +16,20 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Algemeen (art. 1:245–1:250) -/
 
-/-- Art. 1:245 lid 1: ieder kind hoort onder gezag te staan. Lid 4: het gezag gaat over de persoon, het vermogen en de vertegenwoordiging. -/
-@[artikel "1:245" 1, artikel "1:245" 4]
+/-- Art. 1:245 lid 1: "Minderjarigen staan onder gezag." Moet er op deze dag iemand met het gezag zijn belast? -/
+@[artikel "1:245" 1]
+def art1_245_gezagVereist (geboren op : Datum) (meerderjarigVerklaard : Bool := false) : Bool := art1_233_minderjarig geboren op meerderjarigVerklaard
+
+/-- **Een kind van zeventien zonder gezagsdrager is altijd een zaak voor de raad; vanaf achttien niet meer.** Staat hij "niet onder het wettelijk vereiste gezag", dan verzoekt de raad de rechter daarin te voorzien (art. 1:241 lid 1). -/
+theorem art1_245_lid1_raad (uitgeoefend : Bool) : art1_245_gezagVereist ⟨2006, 2, 10⟩ ⟨2024, 2, 9⟩ = true ∧ art1_245_gezagVereist ⟨2006, 2, 9⟩ ⟨2024, 2, 9⟩ = false ∧
+    art1_241_raadMoetVerzoeken false uitgeoefend = true := by refine ⟨by decide +kernel, by decide +kernel, rfl⟩
+
+/-- Art. 1:245 lid 4: waarop het gezag betrekking heeft: de persoon, het bewind over het vermogen en de vertegenwoordiging in burgerlijke handelingen. Welk deel een ander kan krijgen: `Bewindsafwijking.raakt`. -/
+@[artikel "1:245" 4]
 inductive Gezagsonderdeel where
   | persoon
   | bewindOverVermogen
+  /-- "Zowel in als buiten rechte". -/
   | vertegenwoordiging
   deriving DecidableEq, Repr
 
@@ -29,38 +38,92 @@ inductive Gezagsonderdeel where
 def art1_246_onbevoegd (geboren op : Datum) (curatelen : List Curatele := []) (stoornis tijdelijk meerderjarigVerklaard : Bool := false) : Bool :=
   art1_233_minderjarig geboren op meerderjarigVerklaard || staatOnderCuratele curatelen op.nr || (stoornis && !tijdelijk)
 
-/-- **Curatele wegens drank- of drugsmisbruik kost net zo goed het gezag als curatele wegens een stoornis**: art. 1:246 maakt geen onderscheid, art. 1:204 lid 5 (erkenning) wel. -/
-theorem art1_246_curatele (geboren op : Datum) (c : Curatele) (h : staatOnderCuratele [c] op.nr = true) : art1_246_onbevoegd geboren op [c] = true := by
-  simp [art1_246_onbevoegd, h]
+/-- **Curatele wegens drank- of drugsmisbruik kost net zo goed het gezag als curatele wegens een lichamelijke of geestelijke toestand.** Art. 1:246 maakt geen onderscheid naar de grond; art. 1:204 lid 5 wel: wie wegens misbruik onder
+curatele staat, erkent zonder toestemming van de kantonrechter. -/
+theorem art1_246_curatele (geboren op : Datum) (c : Curatele) (grond : Art1_378_Grond) (h : staatOnderCuratele [c] op.nr = true) :
+    art1_246_onbevoegd geboren op [c] = true ∧ ({ wegensToestand := grond == .toestand } : Erkenningscuratele).mag = (grond == .drankOfDrugs) := by
+  refine ⟨by simp [art1_246_onbevoegd, h], ?_⟩
+  cases grond <;> decide
 
-/-- Art. 1:247 lid 1 en 2 en 1:248: de verzorgingsplicht; geestelijk of lichamelijk geweld en vernedering horen daar niet bij, voor ouder, voogd en iedere andere verzorger. -/
-@[artikel "1:247" 1, artikel "1:247" 2, artikel "1:248"]
+/-- Wie een kind verzorgt en opvoedt. -/
+@[artikel "1:247" 1, artikel "1:248"]
+inductive Verzorger where
+  | ouderMetGezag
+  | voogd
+  /-- Zonder dat hem het gezag toekomt, zoals een pleegouder of een ouder zonder gezag. -/
+  | zonderGezag
+  deriving DecidableEq, Repr
+
+/-- Wat art. 1:247 van een verzorger vraagt. -/
+@[artikel "1:247" 1, artikel "1:247" 2, artikel "1:247" 3]
+inductive Opvoedingsplicht where
+  /-- Lid 1: "de plicht en het recht" het kind te verzorgen en op te voeden. -/
+  | verzorgenEnOpvoeden
+  /-- Lid 2: zorg en verantwoordelijkheid voor het "geestelijk en lichamelijk welzijn en de veiligheid". -/
+  | welzijnEnVeiligheid
+  /-- Lid 2: "het bevorderen van de ontwikkeling van zijn persoonlijkheid". -/
+  | persoonlijkheid
+  /-- Lid 2, tweede zin (`art1_247_geoorloofd`). -/
+  | geenGeweld
+  /-- Lid 3: "de ontwikkeling van de banden van zijn kind met de andere ouder te bevorderen". -/
+  | bandMetAndereOuder
+  deriving DecidableEq, Repr
+
+/-- Art. 1:247 lid 1 tot en met 3 en 1:248: op wie rust deze plicht krachtens deze artikelen? Lid 1 en 3 horen bij het ouderlijk gezag. Voor de voogd en wie zonder gezag verzorgt, geldt alleen lid 2 overeenkomstig; wat een voogd
+verder moet, staat in art. 1:336. -/
+@[artikel "1:247" 1, artikel "1:247" 2, artikel "1:247" 3, artikel "1:248"]
+def Opvoedingsplicht.rustOp (p : Opvoedingsplicht) (v : Verzorger) : Bool := match p with
+  | .welzijnEnVeiligheid | .persoonlijkheid | .geenGeweld => true
+  | .verzorgenEnOpvoeden | .bandMetAndereOuder => v == .ouderMetGezag
+
+/-- **Een pleegouder mag net zomin slaan als een ouder, maar hoeft volgens deze titel de band met de ouders niet te bevorderen.** Art. 1:248 noemt alleen lid 2. -/
+theorem art1_248_alleenLid2 (v : Verzorger) : Opvoedingsplicht.geenGeweld.rustOp v = true ∧ Opvoedingsplicht.welzijnEnVeiligheid.rustOp v = true ∧ Opvoedingsplicht.persoonlijkheid.rustOp v = true ∧
+    Opvoedingsplicht.bandMetAndereOuder.rustOp .ouderMetGezag = true ∧ (v ≠ .ouderMetGezag → Opvoedingsplicht.bandMetAndereOuder.rustOp v = false ∧ Opvoedingsplicht.verzorgenEnOpvoeden.rustOp v = false) := by
+  cases v <;> decide
+
+/-- Art. 1:247 lid 2, tweede zin, en 1:248: "geen geestelijk of lichamelijk geweld of enige andere vernederende behandeling", voor ouder, voogd en iedere andere verzorger. -/
+@[artikel "1:247" 2, artikel "1:248"]
 def art1_247_geoorloofd (geestelijkGeweld lichamelijkGeweld vernederend : Bool) : Bool := !(geestelijkGeweld || lichamelijkGeweld || vernederend)
+
+/-- **Een tik mag niet, en vernederen zonder aan te raken ook niet.** -/
+theorem art1_247_lid2_geenTik (g l v : Bool) : art1_247_geoorloofd g l v = true ↔ g = false ∧ l = false ∧ v = false := by cases g <;> cases l <;> cases v <;> decide
 
 /-- Hoe het samenleven van de ouders eindigt. -/
 @[artikel "1:247" 4]
 inductive Ouderseinde where
   | dood
+  /-- Ontbinding van het huwelijk of het geregistreerd partnerschap, anders dan door de dood. -/
   | scheiding
   | tafelEnBed
-  /-- Niet getrouwde ouders met gezamenlijk gezag door erkenning of aantekening. -/
-  | samenleving
+  /-- Het beëindigen van de samenleving; `erkenningOfAantekening`: de ouders oefenen het gezag samen uit "op grond van artikel 251b, eerste lid, of een aantekening als bedoeld in artikel 252, eerste lid", en niet bijvoorbeeld door een
+  beslissing van de rechter (art. 1:253c). -/
+  | samenleving (erkenningOfAantekening : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 1:247 lid 4: het kind houdt recht op gelijkwaardige verzorging door beide ouders, behalve als een van hen is overleden. Lid 3: ieder bevordert de band met de ander. Lid 5: van gelijkwaardigheid
-wijken de ouders alleen af voor en zolang er praktische belemmeringen zijn. -/
-@[artikel "1:247" 3, artikel "1:247" 4, artikel "1:247" 5]
-def art1_247_gelijkwaardig (gezamenlijkGezag : Bool) (e : Ouderseinde) (belemmeringNu afgesproken : Bool := false) : Bool :=
-  gezamenlijkGezag && e != .dood && !(belemmeringNu && afgesproken)
+/-- Art. 1:247 lid 4: een kind over wie de ouders gezamenlijk het gezag uitoefenen, "behoudt" na hun uiteengaan recht op een gelijkwaardige verzorging en opvoeding door beide ouders. -/
+@[artikel "1:247" 4]
+def art1_247_gelijkwaardig (gezamenlijkGezag : Bool) (e : Ouderseinde) : Bool := gezamenlijkGezag && match e with
+  | .dood => false
+  | .scheiding | .tafelEnBed => true
+  | .samenleving erkenningOfAantekening => erkenningOfAantekening
 
-/-- **Praktische bezwaren alleen zijn niet genoeg om het kind bij één ouder te laten opgroeien.** Het recht op gelijkwaardige verzorging wijkt pas
-als de ouders de afwijking hebben afgesproken, en alleen zolang de belemmering er is. -/
-theorem art1_247_afspraakNodig (e : Ouderseinde) (h : e ≠ .dood) (b a : Bool) : art1_247_gelijkwaardig true e b a = false ↔ b = true ∧ a = true := by
-  cases e <;> cases b <;> cases a <;> simp_all [art1_247_gelijkwaardig]
+/-- Art. 1:247 lid 5: hoeveel de ouders van gelijkwaardigheid afwijken, bijvoorbeeld in dagen per maand. In een overeenkomst of ouderschapsplan "kunnen" zij rekening houden met praktische belemmeringen die door het uiteengaan ontstaan, maar
+"uitsluitend voor zover en zolang" die er zijn. `afspraak`: de afgesproken afwijking; `belemmeringNu`: hoe ver de belemmering nu reikt. -/
+@[artikel "1:247" 5]
+def art1_247_lid5_afwijking (afspraak belemmeringNu : Nat) : Nat := min afspraak belemmeringNu
 
-/-- Art. 1:247a: ongehuwde ouders met gezamenlijk gezag die uit elkaar gaan, maken een ouderschapsplan. Bij scheiding volgt die plicht uit art. 815 van het Wetboek van Burgerlijke Rechtsvordering zelf. -/
+/-- **Praktische bezwaren nemen het recht op gelijkwaardige verzorging niet weg; zij geven alleen ruimte voor een afgesproken afwijking, zolang en zover zij reiken.** Zonder afspraak of zonder belemmering is er geen afwijking. -/
+theorem art1_247_afspraakNodig (a b : Nat) : art1_247_lid5_afwijking 0 b = 0 ∧ art1_247_lid5_afwijking a 0 = 0 ∧ art1_247_lid5_afwijking a b ≤ b ∧ art1_247_lid5_afwijking a b ≤ a :=
+  ⟨Nat.zero_min _, Nat.min_zero _, Nat.min_le_right _ _, Nat.min_le_left _ _⟩
+
+/-- Art. 1:247a: ongehuwde ouders met gezamenlijk gezag door erkenning of aantekening die hun samenleving beëindigen, maken een ouderschapsplan. Bij scheiding volgt die plicht uit art. 815 van het Wetboek van Burgerlijke Rechtsvordering zelf. -/
 @[artikel "1:247a"]
-def art1_247a_plan (gezamenlijkGezag : Bool) (e : Ouderseinde) : Bool := gezamenlijkGezag && e == .samenleving
+def art1_247a_plan (gezamenlijkGezag : Bool) (e : Ouderseinde) : Bool := gezamenlijkGezag && e == .samenleving true
+
+/-- **Kregen ongehuwde ouders het gezamenlijk gezag van de rechter, dan geven lid 4 en art. 1:247a hun geen plicht tot een ouderschapsplan en het kind geen recht op gelijkwaardige verzorging**: die noemen alleen erkenning en aantekening. -/
+theorem art1_247a_doorRechter : art1_247a_plan true (.samenleving true) = true ∧ art1_247_gelijkwaardig true (.samenleving true) = true ∧
+    art1_247a_plan true (.samenleving false) = false ∧ art1_247_gelijkwaardig true (.samenleving false) = false ∧
+    art1_247a_plan true .scheiding = false ∧ art1_247_gelijkwaardig true .scheiding = true ∧ art1_247_gelijkwaardig true .dood = false := by decide
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "815" voor art1_247a_plan omdat "art. 1:247a: de inhoud van het ouderschapsplan"
 
@@ -71,6 +134,17 @@ inductive Rekeninghouden where
   | belangenVanHuisgenoten
   deriving DecidableEq, Repr
 
+/-- Art. 1:249: moet de minderjarige hier rekening mee houden? Met de bevoegdheden die de ouder of voogd "in het kader van de uitoefening van het gezag" toekomen, en met de belangen van "de overige leden van het gezin waarvan hij deel
+uitmaakt". -/
+@[artikel "1:249"]
+def Rekeninghouden.moet (r : Rekeninghouden) (binnenGezag lidVanHetGezin : Bool) : Bool := match r with
+  | .bevoegdhedenVanGezag => binnenGezag
+  | .belangenVanHuisgenoten => lidVanHetGezin
+
+/-- **Wie op kamers woont, hoeft geen rekening meer te houden met het gezin, maar tot zijn achttiende wel met wie het gezag heeft.** Wat buiten het gezag valt, bindt hem niet. -/
+theorem art1_249_opKamers (g : Bool) : Rekeninghouden.bevoegdhedenVanGezag.moet true false = true ∧ Rekeninghouden.belangenVanHuisgenoten.moet g false = false ∧
+    Rekeninghouden.bevoegdhedenVanGezag.moet false true = false := by cases g <;> decide
+
 /-- Wie een bijzondere curator benoemt. -/
 @[artikel "1:250" 1, artikel "1:250" 2]
 inductive CuratorBenoemer where
@@ -80,7 +154,8 @@ inductive CuratorBenoemer where
   | kinderrechter
   deriving DecidableEq, Repr
 
-/-- Art. 1:250: een bijzondere curator bij belangenstrijd met ouder of voogd, als de rechter dat nodig vindt. Lid 2: altijd bij een verzoek naar art. 1:242a (de ene ouder verdacht van doding van de andere). -/
+/-- Art. 1:250: een bijzondere curator bij belangenstrijd met ouder of voogd, als de rechter dat nodig vindt. Hij vertegenwoordigt de minderjarige "ter zake", in en buiten rechte. Een belanghebbende kan erom vragen, maar de rechter kan het
+ook ambtshalve; wie vraagt, maakt dus niet uit. Lid 2: altijd bij een verzoek naar art. 1:242a (de ene ouder verdacht van doding van de andere). -/
 @[artikel "1:250" 1, artikel "1:250" 2]
 def art1_250_benoemer (verzoek242a belangenstrijd noodzakelijk zaakAanhangig overVermogen : Bool) : Option CuratorBenoemer :=
   if verzoek242a then some .kinderrechter
@@ -95,9 +170,22 @@ inductive Gezagsdrager where
   /-- De moeder uit wie het kind is geboren. -/
   | moeder
   | andereOuder
-  /-- De echtgenoot of partner van de moeder die geen ouder is. -/
+  /-- De echtgenoot of partner van de moeder die geen ouder is (art. 1:253sa), of een ander die met een ouder het gezag heeft (art. 1:253t). -/
   | partnerNietOuder
+  | voogd
   deriving DecidableEq, Repr
+
+/-- Art. 1:245 lid 2, 3 en 5: is het gezag van deze persoon ouderlijk gezag of voogdij? Wat een ouder krachtens art. 1:253sa of 1:253t "samen met een ander dan een ouder uitoefent, wordt aangemerkt als ouderlijk gezag dat door ouders
+gezamenlijk wordt uitgeoefend, tenzij uit een wettelijke bepaling het tegendeel voortvloeit" (`tegendeel`). -/
+@[artikel "1:245" 2, artikel "1:245" 3, artikel "1:245" 5]
+def Gezagsdrager.soortGezag (d : Gezagsdrager) (samenMetOuder tegendeel : Bool) : Gezag := match d with
+  | .moeder | .andereOuder => art1_245_lid3_gezag true
+  | .partnerNietOuder => art1_245_lid3_gezag (samenMetOuder && !tegendeel)
+  | .voogd => art1_245_lid3_gezag false
+
+/-- **De echtgenote van de moeder heeft ouderlijk gezag, geen voogdij, zolang zij het samen met de moeder uitoefent.** Sterft de moeder, dan wordt het voogdij (art. 1:253x lid 1). -/
+theorem art1_245_lid5_partner (s t : Bool) : Gezagsdrager.partnerNietOuder.soortGezag true false = .ouderlijkGezag ∧ Gezagsdrager.partnerNietOuder.soortGezag false t = .voogdij ∧
+    Gezagsdrager.moeder.soortGezag s t = .ouderlijkGezag ∧ Gezagsdrager.voogd.soortGezag s t = .voogdij := by cases s <;> cases t <;> decide
 
 /-- De akte van erkenning, voor zover van belang voor het gezag. -/
 @[artikel "1:251b" 1, artikel "1:251b" 2]
@@ -121,6 +209,35 @@ structure Erkenningsakte where
 def Erkenningsakte.gezamenlijk (e : Erkenningsakte) : Bool :=
   !(e.voogdBelast || e.gezagOntbreekt || e.gezagMetEenAnder || e.erkennerHadEerderGezag || e.verklaringMoederAlleen || e.vervangendeToestemming)
 
+/-- Art. 1:251b: wie het gezag heeft na de erkenning. Is er een voogd, ontbreekt het gezag of deelt de moeder het met een ander, dan verandert de erkenning daar niets aan (lid 1 onder a tot en met c). Anders heeft de moeder het alleen (lid 1 onder
+d, met art. 1:253b lid 1, en lid 2). Een beslissing van de rechter gaat voor: `Gezin.inAfwijking`. -/
+@[artikel "1:251b" 1, artikel "1:251b" 2]
+def Erkenningsakte.dragers (e : Erkenningsakte) : List Gezagsdrager :=
+  if e.gezamenlijk then [.moeder, .andereOuder] else if e.voogdBelast then [.voogd] else if e.gezagOntbreekt then []
+  else if e.gezagMetEenAnder then [.moeder, .partnerNietOuder] else [.moeder]
+
+/-- **Erkenning haalt het gezag niet weg bij wie het al heeft.** Een voogd blijft voogd, de partner die het gezag met de moeder deelt houdt het, en een gat in het gezag blijft een gat. -/
+theorem art1_251b_lid1_blijft : ({ voogdBelast := true } : Erkenningsakte).dragers = [.voogd] ∧ ({ gezagOntbreekt := true } : Erkenningsakte).dragers = [] ∧
+    ({ gezagMetEenAnder := true } : Erkenningsakte).dragers = [.moeder, .partnerNietOuder] ∧ ({ erkennerHadEerderGezag := true } : Erkenningsakte).dragers = [.moeder] ∧
+    ({ verklaringMoederAlleen := true } : Erkenningsakte).dragers = [.moeder] ∧ ({} : Erkenningsakte).dragers = [.moeder, .andereOuder] := by decide
+
+/-- Wanneer de ambtenaar van de burgerlijke stand de griffier inlicht. -/
+@[artikel "1:251b" 2]
+inductive Erkenningsmelding where
+  | onverwijldNaErkenning
+  /-- Bij erkenning van een ongeboren kind. -/
+  | onverwijldNaGeboorteaangifte
+  deriving DecidableEq, Repr
+
+/-- Art. 1:251b lid 2, slotzin: van de verklaring dat de moeder het gezag alleen heeft, en van een erkenning met vervangende toestemming, doet de ambtenaar mededeling aan de griffier, ter aantekening in het gezagsregister. -/
+@[artikel "1:251b" 2, artikel "1:244"]
+def Erkenningsakte.melding (e : Erkenningsakte) (voorGeboorte : Bool) : Option (Gezagsaantekening × Erkenningsmelding) :=
+  if e.verklaringMoederAlleen || e.vervangendeToestemming then some (.moederAlleen, if voorGeboorte then .onverwijldNaGeboorteaangifte else .onverwijldNaErkenning) else none
+
+/-- **Een gewone erkenning staat niet in het gezagsregister, ook al geeft zij gezamenlijk gezag; alleen de uitzondering wordt aangetekend.** -/
+theorem art1_251b_lid2_melding (v : Bool) : ({} : Erkenningsakte).melding v = none ∧ ({ vervangendeToestemming := true } : Erkenningsakte).melding false = some (.moederAlleen, .onverwijldNaErkenning) ∧
+    ({ verklaringMoederAlleen := true } : Erkenningsakte).melding true = some (.moederAlleen, .onverwijldNaGeboorteaangifte) ∧ ({ voogdBelast := true } : Erkenningsakte).melding v = none := by cases v <;> decide
+
 /-- De band tussen de ouders. -/
 @[artikel "1:251" 1, artikel "1:251" 2, artikel "1:253aa" 1, artikel "1:253aa" 2, artikel "1:253b" 1]
 inductive Ouderrelatie where
@@ -128,8 +245,9 @@ inductive Ouderrelatie where
   | eenOuder (partner : Bool)
   /-- Gehuwd of geregistreerde partners. -/
   | gehuwdOfPartners
-  /-- Dat geweest: het gezamenlijk gezag blijft. -/
-  | gescheiden
+  /-- Gehuwd of partners geweest; `haddenSamenGezag`: zij oefenden bij de ontbinding of de scheiding van tafel en bed het gezag gezamenlijk uit, en dan blijft dat zo. Bij een kind waarvan de band met de andere ouder pas later ontstond,
+  was dat er niet. -/
+  | gescheiden (haddenSamenGezag : Bool)
   /-- Nooit gehuwd: `erkend` bij erkenning, `aantekening` als in het gezagsregister gezamenlijk gezag is aangetekend (art. 1:252). -/
   | ongehuwd (erkend : Option Erkenningsakte) (aantekening : Bool)
   deriving DecidableEq, Repr
@@ -137,26 +255,43 @@ inductive Ouderrelatie where
 /-- Een gezin, met wie er onbevoegd is tot het gezag (art. 1:246). -/
 structure Gezin where
   relatie : Ouderrelatie
+  /-- De moeder is nu onbevoegd. Was zij al bij de bevalling onbevoegd, dan krijgt zij het gezag van rechtswege zodra zij bevoegd is (art. 1:253b lid 2). Had zij het alleen en verloor zij het later, dan moet de rechter het haar teruggeven
+  (`herstelNaUitval`); tot die tijd hoort `inAfwijking` te zeggen wie het heeft. -/
   moederOnbevoegd : Bool := false
   anderOnbevoegd : Bool := false
+  /-- Wie het gezag heeft in afwijking van wat uit de relatie volgt: door een beslissing van de rechter (zoals na art. 1:251a of 1:253c, of een benoemde voogd), of doordat het bij hertrouwen niet herleefde (art. 1:253 lid 1). -/
+  inAfwijking : Option (List Gezagsdrager) := none
   deriving DecidableEq, Repr
 
-/-- Wie het gezag zou hebben als iedereen bevoegd was. -/
+/-- Wie het gezag van rechtswege zou hebben als iedereen bevoegd was. Art. 1:253b lid 1: zijn de ouders nooit gehuwd geweest of gehuwd geweest, en oefenen zij het gezag niet gezamenlijk uit, dan heeft de moeder het alleen. -/
 @[artikel "1:251" 1, artikel "1:251" 2, artikel "1:251b" 1, artikel "1:252" 1, artikel "1:253aa" 1, artikel "1:253aa" 2, artikel "1:253b" 1, artikel "1:253sa" 1, artikel "1:253sa" 2]
 def Ouderrelatie.dragers : Ouderrelatie → List Gezagsdrager
   | .eenOuder partner => if partner then [.moeder, .partnerNietOuder] else [.moeder]
-  | .gehuwdOfPartners | .gescheiden => [.moeder, .andereOuder]
-  | .ongehuwd erkend aantekening => if erkend.any (·.gezamenlijk) || aantekening then [.moeder, .andereOuder] else [.moeder]
+  | .gehuwdOfPartners => [.moeder, .andereOuder]
+  | .gescheiden samen => if samen then [.moeder, .andereOuder] else [.moeder]
+  | .ongehuwd erkend aantekening => if aantekening then [.moeder, .andereOuder] else (erkend.map (·.dragers)).getD [.moeder]
 
-/-- Het gezag van rechtswege. Art. 1:253q lid 1: is een van twee onbevoegd, dan heeft de ander het alleen. Art. 1:253b lid 1 en 2: een onbevoegde alleenstaande moeder krijgt het pas als zij
-bevoegd wordt en er dan niemand anders is. Een lege lijst betekent dat de rechter moet voorzien. -/
+/-- Het gezag. Art. 1:253q lid 1: is een van twee onbevoegd, dan heeft de ander het alleen. Art. 1:253b lid 1 en 2: een bij de bevalling onbevoegde alleenstaande moeder krijgt het zodra zij bevoegd wordt, "tenzij op dat tijdstip een ander met het
+gezag is belast" (`inAfwijking`). Een lege lijst betekent dat de rechter moet voorzien. -/
 @[artikel "1:253b" 1, artikel "1:253b" 2, artikel "1:253q" 1]
 def Gezin.gezag (g : Gezin) : List Gezagsdrager :=
-  g.relatie.dragers.filter fun d => match d with
+  (g.inAfwijking.getD g.relatie.dragers).filter fun d => match d with
     | .moeder => !g.moederOnbevoegd
     | .andereOuder | .partnerNietOuder => !g.anderOnbevoegd
+    | .voogd => true
 
-/-- **Wie erkent, heeft sinds 2023 meteen gezag; wie dat met vervangende toestemming van de rechtbank doet niet**, ook niet als die toestemming juist het belang van het kind diende. Hij moet daarna apart om gezag vragen (art. 1:253c). -/
+/-- **Wordt een meisje van zestien moeder en komt er een voogd, dan houdt die het gezag ook als zij achttien wordt.** Zij moet de rechter erom vragen (art. 1:253b lid 3). Was er niemand met het gezag belast, dan krijgt zij het op haar verjaardag
+vanzelf. -/
+theorem art1_253b_lid2_voogdBlijft (o : Bool) :
+    ({ relatie := .eenOuder false, moederOnbevoegd := o, inAfwijking := some [.voogd] } : Gezin).gezag = [.voogd] ∧
+      ({ relatie := .eenOuder false, moederOnbevoegd := true } : Gezin).gezag = [] ∧ ({ relatie := .eenOuder false } : Gezin).gezag = [.moeder] := by cases o <;> decide
+
+/-- **Scheiden verandert niets aan het gezamenlijk gezag, maar geeft het ook niet.** Wordt twee jaar na de scheiding het vaderschap van de ex-man vastgesteld, dan heeft de moeder het gezag alleen. Geeft de rechter het gezag aan de vader
+(art. 1:251a), dan heeft hij het. -/
+theorem art1_251_lid2_blijft : ({ relatie := .gescheiden true } : Gezin).gezag = [.moeder, .andereOuder] ∧ ({ relatie := .gescheiden false } : Gezin).gezag = [.moeder] ∧
+    ({ relatie := .gescheiden true, inAfwijking := some [.andereOuder] } : Gezin).gezag = [.andereOuder] := by decide
+
+/-- **Wie erkent, heeft meteen gezag; wie dat met vervangende toestemming van de rechtbank doet niet**, ook niet als die toestemming juist het belang van het kind diende. Hij moet daarna apart om gezag vragen (art. 1:253c). -/
 theorem art1_251b_vervangend :
     ({ relatie := .ongehuwd (some {}) false } : Gezin).gezag = [.moeder, .andereOuder] ∧
       ({ relatie := .ongehuwd (some { vervangendeToestemming := true }) false } : Gezin).gezag = [.moeder] := by decide
@@ -168,13 +303,14 @@ theorem art1_251b_vaststelling : ({ relatie := .ongehuwd none false } : Gezin).g
 theorem art1_253sa_geenOuder (d : Dag) :
     ({ geboren := d, partner := some .vrouw } : Geboortesituatie).tweedeOuder = none ∧ ({ relatie := .eenOuder true } : Gezin).gezag = [.moeder, .partnerNietOuder] := ⟨rfl, by decide⟩
 
-/-- **Zolang een van de gezamenlijke gezagsdragers bevoegd is, blijft er gezag.** Alleen bij één drager, of als allebei onbevoegd zijn, ontstaat er een gat. -/
-theorem art1_253q_gat (g : Gezin) (h : g.gezag = []) : g.moederOnbevoegd = true := by
-  obtain ⟨r, m, a⟩ := g
-  cases m <;> simp_all [Gezin.gezag]
-  cases r <;> simp_all [Ouderrelatie.dragers] <;> split at h <;> simp_all
+/-- **Bij twee gezagsdragers ontstaat er pas een gat als allebei onbevoegd zijn, bij één drager zodra die het is.** -/
+theorem art1_253q_gat (g : Gezin) (x : Gezagsdrager) (hx : x = .andereOuder ∨ x = .partnerNietOuder) :
+    (g.inAfwijking.getD g.relatie.dragers = [.moeder, x] → (g.gezag = [] ↔ g.moederOnbevoegd = true ∧ g.anderOnbevoegd = true)) ∧
+      (g.inAfwijking.getD g.relatie.dragers = [.moeder] → (g.gezag = [] ↔ g.moederOnbevoegd = true)) := by
+  obtain ⟨r, m, a, i⟩ := g
+  constructor <;> intro h <;> simp only at h <;> simp only [Gezin.gezag, h] <;> rcases hx with rfl | rfl <;> cases m <;> cases a <;> simp
 
-/-- Art. 1:252 lid 2: waarom de griffier de aantekening van gezamenlijk gezag weigert. -/
+/-- Art. 1:252 lid 2: waarom de griffier de aantekening van gezamenlijk gezag weigert. De eerste twee zijn onderdeel a, uitgesplitst omdat lid 3 dat doet. -/
 @[artikel "1:252" 2]
 inductive Aantekeningsweigering where
   | onbevoegdMinderjarigOfCuratele
@@ -185,16 +321,48 @@ inductive Aantekeningsweigering where
   | gezagMetEenAnder
   deriving DecidableEq, Repr
 
+/-- De feiten op het tijdstip van het verzoek om aantekening. -/
+@[artikel "1:252" 2]
+structure Aantekeningsfeiten where
+  /-- Onder a: een van beide ouders is minderjarig of staat onder curatele. -/
+  minderjarigOfCuratele : Bool := false
+  /-- Onder a: een van beide ouders is onbevoegd door een stoornis van de geestvermogens (art. 1:246). -/
+  stoornis : Bool := false
+  /-- Onder b: het gezag van een van beide ouders is beëindigd en de andere ouder oefent het uit. -/
+  gezagBeeindigdAndereHeeftHet : Bool := false
+  voogdBelast : Bool := false
+  gezagOntbreekt : Bool := false
+  gezagMetEenAnder : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 1:252 lid 2: de gronden waarop de griffier de aantekening weigert. Is er geen, dan tekent hij aan. -/
+@[artikel "1:252" 2]
+def Aantekeningsfeiten.weigeringen (f : Aantekeningsfeiten) : List Aantekeningsweigering :=
+  (if f.minderjarigOfCuratele then [.onbevoegdMinderjarigOfCuratele] else []) ++ (if f.stoornis then [.onbevoegdStoornis] else []) ++
+    (if f.gezagBeeindigdAndereHeeftHet then [.gezagBeeindigdAndereHeeftHet] else []) ++ (if f.voogdBelast then [.voogd] else []) ++
+    (if f.gezagOntbreekt then [.gezagOntbreekt] else []) ++ (if f.gezagMetEenAnder then [.gezagMetEenAnder] else [])
+
 /-- Art. 1:252 lid 3: beroep alleen als de weigering steunt op een stoornis van de geestvermogens; de andere gronden zijn feiten die de griffier uit de registers haalt. -/
 @[artikel "1:252" 3]
 def Aantekeningsweigering.beroep : Aantekeningsweigering → Bool
   | .onbevoegdStoornis => true
   | _ => false
 
+/-- **De griffier kan alleen aantekenen als geen van de weigeringsgronden er is; tegen de meeste weigeringen helpt geen beroep.** Wie wordt geweigerd omdat hij minderjarig is of omdat er een voogd is, moet een andere weg nemen. -/
+theorem art1_252_lid2_weigering (f : Aantekeningsfeiten) : (f.weigeringen = [] ↔ f = {}) ∧ ({ stoornis := true } : Aantekeningsfeiten).weigeringen.any (·.beroep) = true ∧
+    ({ minderjarigOfCuratele := true } : Aantekeningsfeiten).weigeringen.any (·.beroep) = false ∧ ({ voogdBelast := true } : Aantekeningsfeiten).weigeringen.any (·.beroep) = false := by
+  refine ⟨?_, by decide, by decide, by decide⟩
+  obtain ⟨a, b, c, d, e, g⟩ := f
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
+
 /-- Art. 1:252 lid 1: wie de aantekening kan vragen. Alleen samen, alleen zonder huwelijk of partnerschap, en niet als zij het gezag al eens samen hadden. -/
 @[artikel "1:252" 1]
 def art1_252_kanVragen (beideVragen gehuwdOfPartners gezamenlijkDoorErkenning alEerderGezamenlijk : Bool) : Bool :=
   beideVragen && !gehuwdOfPartners && !gezamenlijkDoorErkenning && !alEerderGezamenlijk
+
+/-- **De aantekening is er een keer**: wie het gezag al eens samen had, kan haar niet opnieuw vragen, en een ouder alleen kan het nooit. -/
+theorem art1_252_lid1_eenKeer (h e a : Bool) : art1_252_kanVragen true false false false = true ∧ art1_252_kanVragen true h e true = false ∧ art1_252_kanVragen false h e a = false ∧
+    art1_252_kanVragen true true e a = false := by cases h <;> cases e <;> cases a <;> decide
 
 /-! ## Toetsen voor de rechter -/
 
@@ -254,7 +422,7 @@ inductive Gezagsverzoek where
   | aantekeningNaWeigering
   /-- Art. 1:253 lid 2: na hertrouwen of verzoening is het gezag voor een van beiden niet herleefd. -/
   | naHertrouwen
-  /-- Art. 1:253b lid 3–5: de moeder die bij de bevalling onbevoegd was. -/
+  /-- Art. 1:253b lid 3–5: de moeder die bij de bevalling onbevoegd was, terwijl een ander het gezag heeft op het tijdstip dat zij bevoegd wordt. Heeft niemand het dan, dan krijgt zij het van rechtswege (lid 2) en is er niets te verzoeken. -/
   | moederNaOnbevoegdheid (h : HuidigGezag)
   /-- Art. 1:253c lid 1 en 2: gezamenlijk, terwijl de ander niet instemt. -/
   | gezamenlijkZonderInstemming
@@ -285,18 +453,58 @@ def Gezagsverzoek.toets : Gezagsverzoek → Gezagstoets
   | .gezamenlijkZonderInstemming => .klemcriterium
   | _ => .tenzijVerwaarlozing
 
+/-- Kan dit verzoek toegewezen worden? Art. 1:253b lid 3, 1:253c lid 1 en 1:253d lid 1 geven het aan "de tot het gezag bevoegde ouder"; wie volgens art. 1:246 onbevoegd is, kan het gezag in geen enkel geval krijgen. Daarna geldt de maatstaf van het
+verzoek. -/
+@[artikel "1:246", artikel "1:253b" 3, artikel "1:253c" 1, artikel "1:253d" 1]
+def Gezagsverzoek.toewijzen (v : Gezagsverzoek) (bevoegd : Bool) (b : Belangenweging) : Bool :=
+  bevoegd && v != .moederNaOnbevoegdheid .niemand && v.toets.toewijzen b
+
+/-- **Een ouder die minderjarig is of onder curatele staat, krijgt het gezag ook niet als dat voor het kind het beste zou zijn.** -/
+theorem gezagsverzoek_onbevoegd (v : Gezagsverzoek) (b : Belangenweging) : v.toewijzen false b = false ∧
+    (Gezagsverzoek.moederNaOnbevoegdheid .voogd).toewijzen true b = !b.vreesVerwaarlozing ∧ (Gezagsverzoek.moederNaOnbevoegdheid .niemand).toewijzen true b = false := by
+  refine ⟨rfl, ?_, rfl⟩; simp [Gezagsverzoek.toewijzen, Gezagsverzoek.toets, Gezagstoets.toewijzen]
+
 /-- **Tegen een voogd staat een ouder sterker dan tegen de andere ouder.** Bij dezelfde weging (niet wenselijk, geen verwaarlozing) neemt hij het gezag van een voogd over, niet dat van de andere ouder. -/
 theorem art1_253c_voogdOfOuder (b : Belangenweging) (w : b.wenselijk = false) (v : b.vreesVerwaarlozing = false) :
     (Gezagsverzoek.inPlaatsVan .voogd).toets.toewijzen b = true ∧ (Gezagsverzoek.inPlaatsVan .andereOuder).toets.toewijzen b = false := by
   simp [Gezagsverzoek.toets, Gezagstoets.toewijzen, w, v]
 
-/-- Art. 1:253d lid 3: vragen beide ouders het gezag ieder voor zich, dan krijgt degene het bij wie dat het meest in het belang van het kind is. -/
+/-- Art. 1:253d lid 3: vragen beide ouders het gezag ieder voor zich, dan krijgt degene het "wiens gezag over het kind hij het meeste in het belang van het kind oordeelt". De getallen zeggen hoe zwaar de rechter het belang bij elk van beiden weegt.
+Bij een gelijk belang geeft de tekst geen antwoord: `none`. -/
 @[artikel "1:253d" 3]
-def art1_253d_lid3_toegewezen (belangBijMoederGroter : Bool) : Gezagsdrager := if belangBijMoederGroter then .moeder else .andereOuder
+def art1_253d_lid3_toegewezen (belangBijMoeder belangBijAndere : Nat) : Option Gezagsdrager :=
+  if belangBijAndere < belangBijMoeder then some .moeder else if belangBijMoeder < belangBijAndere then some .andereOuder else none
 
-/-- Art. 1:253c lid 5: ook de moeder zelf kan gezamenlijk gezag vragen. Art. 1:253e: wordt het gezag aan de een gegeven, dan verliest de ander het, behalve bij gezamenlijk gezag. -/
-@[artikel "1:253c" 5, artikel "1:253e"]
+/-- **Geen van beide ouders heeft voorrang**: bij een gelijk belang wijst de wet niemand aan. -/
+theorem art1_253d_lid3_gelijk (n : Nat) : art1_253d_lid3_toegewezen n n = none ∧ art1_253d_lid3_toegewezen (n + 1) n = some .moeder ∧ art1_253d_lid3_toegewezen n (n + 1) = some .andereOuder := by
+  simp [art1_253d_lid3_toegewezen]
+
+/-- Wie om gezag vraagt naar art. 1:253c. -/
+@[artikel "1:253c" 1, artikel "1:253c" 5]
+inductive Verzoeker253c where
+  /-- `ooitSamenMetMoeder`: hij heeft het gezag al eens gezamenlijk met de moeder uitgeoefend. -/
+  | andereOuder (bevoegd ooitSamenMetMoeder : Bool)
+  | moeder
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253c lid 1 en 5: wie dit verzoek kan doen. De andere ouder als hij bevoegd is en "nimmer het gezag gezamenlijk met de moeder" heeft uitgeoefend, om gezamenlijk of alleen gezag; de moeder alleen om gezamenlijk gezag. -/
+@[artikel "1:253c" 1, artikel "1:253c" 5]
+def Verzoeker253c.kan (v : Verzoeker253c) (omGezamenlijk : Bool) : Bool := match v with
+  | .andereOuder bevoegd ooit => bevoegd && !ooit
+  | .moeder => omGezamenlijk
+  | .ander => false
+
+/-- **Wie het gezag ooit met de moeder deelde, kan niet meer langs art. 1:253c**; hij moet wijziging van de latere beslissing vragen (art. 1:253o). De moeder kan de andere ouder langs deze weg wel gezag geven, maar zichzelf niet alleen. -/
+theorem art1_253c_wie (g : Bool) : (Verzoeker253c.andereOuder true false).kan g = true ∧ (Verzoeker253c.andereOuder true true).kan g = false ∧ (Verzoeker253c.andereOuder false false).kan g = false ∧
+    Verzoeker253c.moeder.kan g = g ∧ Verzoeker253c.ander.kan g = false := by cases g <;> decide
+
+/-- Art. 1:253e: wordt het gezag aan de een gegeven, dan verliest de ander het, behalve bij gezamenlijk gezag. -/
+@[artikel "1:253e"]
 def art1_253e_nieuwGezag (gezamenlijkToegewezen : Bool) (verzoeker : Gezagsdrager) : List Gezagsdrager := if gezamenlijkToegewezen then [.moeder, .andereOuder] else [verzoeker]
+
+/-- **Krijgt de ene ouder het gezag alleen, dan verliest de andere het**; bij gezamenlijk gezag niet. -/
+theorem art1_253e_verliest (v : Gezagsdrager) : art1_253e_nieuwGezag false .andereOuder = [.andereOuder] ∧ art1_253e_nieuwGezag true v = [.moeder, .andereOuder] := ⟨rfl, rfl⟩
 
 /-! ## Gezag na scheiding, hertrouwen en overlijden (art. 1:251a, 1:253, 1:253f–1:253h, 1:253n–1:253p) -/
 
@@ -313,20 +521,65 @@ theorem art1_251a_zelfdeMaat (b : Belangenweging) : art1_251a_eenhoofdig b = !Ge
 inductive AanleidingGezag where
   /-- Lid 1 en 2: op verzoek van een of beide ouders, bij de scheiding of later. -/
   | ouder
-  /-- Lid 3: aanvulling voor een vergeten kind, op verzoek van een ouder of de raad of ambtshalve. -/
-  | aanvulling
-  /-- Lid 4: het kind stelt er prijs op; twaalf jaar of ouder, of jonger en in staat zijn belangen te waarderen. -/
-  | kind (leeftijd : Nat) (redelijkeWaardering : Bool)
+  /-- Lid 3: aanvulling van een eerdere beslissing op grond van lid 1, op verzoek van een ouder of de raad of ambtshalve; `alleKinderen`: die betrof alle kinderen. -/
+  | aanvulling (eerdereBeslissing alleKinderen : Bool)
+  /-- Lid 4: de rechter blijkt dat het kind er prijs op stelt; twaalf jaar of ouder, of jonger en in staat tot een redelijke waardering van zijn belangen. -/
+  | kind (steltPrijsOp : Bool) (leeftijd : Nat) (redelijkeWaardering : Bool)
   deriving DecidableEq, Repr
 
+/-- Art. 1:251a lid 1, 3 en 4: kan de rechter langs deze weg over eenhoofdig gezag beslissen? De grond is `art1_251a_eenhoofdig`. -/
 @[artikel "1:251a" 1, artikel "1:251a" 2, artikel "1:251a" 3, artikel "1:251a" 4]
 def AanleidingGezag.kan : AanleidingGezag → Bool
-  | .ouder | .aanvulling => true
-  | .kind l r => decide (12 ≤ l) || r
+  | .ouder => true
+  | .aanvulling eerder alle => eerder && !alle
+  | .kind prijs l r => prijs && (decide (12 ≤ l) || r)
 
-/-- Art. 1:253 lid 1, 3 en 4: hertrouwen de ouders of verzoenen zij zich, dan herleeft het gezamenlijk gezag, tenzij een van hen onbevoegd is, zijn gezag is beëindigd of het met een ander dan een ouder wordt uitgeoefend. -/
+/-- **De rechter kan uit zichzelf alleen beslissen voor een kind dat bij een eerdere beslissing is vergeten, of op wens van het kind.** Een kind van elf dat zijn belangen kan waarderen, telt dan net zo goed. -/
+theorem art1_251a_ambtshalve (l : Nat) (r : Bool) : (AanleidingGezag.aanvulling true false).kan = true ∧ (AanleidingGezag.aanvulling true true).kan = false ∧ (AanleidingGezag.aanvulling false false).kan = false ∧
+    (AanleidingGezag.kind false l r).kan = false ∧ (AanleidingGezag.kind true 12 false).kan = true ∧ (AanleidingGezag.kind true 11 r).kan = r := by
+  cases r <;> simp [AanleidingGezag.kan]
+
+/-- De beschikking waarin over het gezag wordt beslist. -/
+@[artikel "1:251a" 2]
+inductive Gezagsbeschikking where
+  | scheidingVanTafelEnBed
+  | echtscheiding
+  | ontbindingNaScheidingVanTafelEnBed
+  /-- `naScheiding`: gegeven na een van de andere drie. -/
+  | andere (naScheiding : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 1:251a lid 2: in welke beschikking eenhoofdig gezag kan worden bepaald: "bij de beschikking houdende scheiding van tafel en bed, echtscheiding dan wel ontbinding van het huwelijk na scheiding van tafel en bed of bij latere beschikking". -/
+@[artikel "1:251a" 2]
+def Gezagsbeschikking.kan251a : Gezagsbeschikking → Bool
+  | .scheidingVanTafelEnBed | .echtscheiding | .ontbindingNaScheidingVanTafelEnBed => true
+  | .andere naScheiding => naScheiding
+
+/-- Hoe de ouders weer bij elkaar komen. -/
 @[artikel "1:253" 1, artikel "1:253" 3, artikel "1:253" 4]
-def art1_253_herleeft (onbevoegd beeindigd metEenAnder : Bool) : Bool := !(onbevoegd || beeindigd || metEenAnder)
+inductive Hereniging where
+  /-- Lid 1: gewezen echtgenoten hertrouwen met elkaar of gaan een geregistreerd partnerschap aan. -/
+  | gewezenEchtgenoten
+  /-- Lid 3: door verzoening eindigt een scheiding van tafel en bed. -/
+  | verzoening
+  /-- Lid 4: gewezen geregistreerde partners gaan opnieuw een partnerschap aan of trouwen; `oefendenSamenUit`: "die gezamenlijk gezag uitoefenden over het kind". -/
+  | gewezenPartners (oefendenSamenUit : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253 lid 1, 3 en 4: herleeft het gezamenlijk gezag van rechtswege? Alleen als "onmiddellijk daaraan voorafgaande één der echtgenoten het gezag" uitoefende (`eenHadGezag`), en niet als een van hen onbevoegd is, zijn gezag is beëindigd of het
+met een ander dan een ouder wordt uitgeoefend. -/
+@[artikel "1:253" 1, artikel "1:253" 3, artikel "1:253" 4]
+def Hereniging.herleeft (h : Hereniging) (eenHadGezag onbevoegd beeindigd metEenAnder : Bool) : Bool :=
+  h != .gewezenPartners false && eenHadGezag && !(onbevoegd || beeindigd || metEenAnder)
+
+/-- **Heeft een voogd het gezag, dan krijgen ouders het door te hertrouwen niet terug**, ook niet als zij weer bevoegd zijn. Partners die het gezag nooit samen hadden, krijgen het door een nieuw partnerschap evenmin langs deze weg. -/
+theorem art1_253_nietHerleven (h : Hereniging) (e o b m : Bool) : h.herleeft false o b m = false ∧ (Hereniging.gewezenPartners false).herleeft e o b m = false ∧ Hereniging.verzoening.herleeft true false false false = true ∧
+    (Hereniging.gewezenPartners true).herleeft true false false false = true ∧ Hereniging.gewezenEchtgenoten.herleeft true true false false = false ∧ Hereniging.gewezenEchtgenoten.herleeft true false true false = false ∧
+    Hereniging.gewezenEchtgenoten.herleeft true false false true = false := by
+  refine ⟨by simp [Hereniging.herleeft], by simp [Hereniging.herleeft], ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+
+/-- **Hertrouwen geeft niet altijd gezamenlijk gezag**: herleefde het niet, dan houdt de ouder die het had het alleen, al zegt art. 1:251 lid 1 dat ouders het tijdens hun huwelijk samen hebben. De ander kan erom vragen (art. 1:253 lid 2). -/
+theorem art1_253_lid2_alleen : ({ relatie := .gehuwdOfPartners, inAfwijking := some [.moeder] } : Gezin).gezag = [.moeder] ∧ ({ relatie := .gehuwdOfPartners } : Gezin).gezag = [.moeder, .andereOuder] := by decide
 
 /-- Art. 1:253f en 1:253g lid 1 en 2 en 1:253x lid 1: wat er na de dood van een gezagsdrager gebeurt. -/
 @[artikel "1:253f", artikel "1:253g" 1, artikel "1:253g" 2, artikel "1:253x" 1]
@@ -337,26 +590,66 @@ inductive NaOverlijden where
   | anderWordtVoogd
   /-- Art. 1:253g: de rechter beslist, op verzoek van de raad of de ouder of ambtshalve. -/
   | rechterBeslist
+  /-- De overledene had geen gezag; wie het had, houdt het. -/
+  | ongewijzigd
   deriving DecidableEq, Repr
 
+/-- Art. 1:253f, 1:253g lid 1 en 1:253x: het gezag na de dood van een ouder. Art. 1:253g geldt alleen als degene overlijdt "die het gezag over hun minderjarige kinderen alleen uitoefent". `overlevendeOuderHadGezag` en `anderHadGezag`: wie het samen
+met de overledene uitoefende. -/
 @[artikel "1:253f", artikel "1:253g" 1, artikel "1:253x" 1, artikel "1:253x" 3]
-def naOverlijden (overlevendeOuderHadGezag anderHadGezag : Bool) : NaOverlijden :=
-  if overlevendeOuderHadGezag then .ouderHoudtGezag else if anderHadGezag then .anderWordtVoogd else .rechterBeslist
+def naOverlijden (overlevendeOuderHadGezag anderHadGezag : Bool) (overledeneHadGezag : Bool := true) : NaOverlijden :=
+  if overlevendeOuderHadGezag then .ouderHoudtGezag else if !overledeneHadGezag then .ongewijzigd else if anderHadGezag then .anderWordtVoogd else .rechterBeslist
 
-/-- **Sterft een ouder die het gezag met zijn nieuwe partner deelde, dan gaat die partner voor de andere ouder.** Die ouder kan wel altijd alsnog gezag vragen (art. 1:253x lid 2), maar de soepele toets van art. 1:253g geldt dan niet (lid 3). -/
+/-- **Sterft een ouder zonder gezag terwijl een voogd het gezag heeft, dan verandert er niets.** Alleen de dood van wie het gezag alleen had, laat een gat dat de rechter vult. -/
+theorem art1_253g_lid1_zonderGezag (a : Bool) : naOverlijden false a false = .ongewijzigd ∧ naOverlijden false false = .rechterBeslist := by cases a <;> decide
+
+/-- Wie de rechter vraagt om na een overlijden in het gezag te voorzien. -/
+@[artikel "1:253g" 2, artikel "1:253h" 2, artikel "1:253x" 2]
+inductive Overlijdensverzoeker where
+  | raad
+  | overlevendeOuder
+  | ambtshalve
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253g lid 2: de rechter voorziet "op verzoek van de raad voor de kinderbescherming, de overlevende ouder of ambtshalve". -/
+@[artikel "1:253g" 2]
+def Overlijdensverzoeker.kan253g (v : Overlijdensverzoeker) : Bool := v != .ander
+
+/-- Art. 1:253x lid 2: heeft de ander na het overlijden van rechtswege de voogdij, dan kan de rechtbank "op verzoek van de overlevende ouder te allen tijde bepalen dat deze, mits daartoe bevoegd, alsnog met het gezag wordt belast". Een maatstaf noemt het lid
+niet. -/
+@[artikel "1:253x" 2]
+def art1_253x_lid2_kan (v : Overlijdensverzoeker) (bevoegd : Bool) : Bool := v == .overlevendeOuder && bevoegd
+
+/-- Art. 1:253x lid 3: na het overlijden van een ouder die het gezag met een ander dan een ouder deelde, zijn art. 1:253g en 1:253h niet van toepassing. Welke maatstaf geldt voor de overlevende ouder? `none`: de wet noemt er geen. -/
+@[artikel "1:253g" 3, artikel "1:253x" 3]
+def overlevendeOuderToets (anderHadGezag : Bool) : Option Gezagstoets := if anderHadGezag then none else some Gezagsverzoek.overlevendeOuder.toets
+
+/-- **Sterft een ouder die het gezag met zijn nieuwe partner deelde, dan gaat die partner voor de andere ouder.** Die ouder kan wel altijd alsnog gezag vragen (art. 1:253x lid 2), maar de soepele toets van art. 1:253g geldt dan niet (lid 3). De raad kan
+het niet voor hem vragen. -/
 @[artikel "1:253x" 2, artikel "1:253x" 3]
-theorem art1_253x_partnerVoor : naOverlijden false true = .anderWordtVoogd ∧ naOverlijden false false = .rechterBeslist := ⟨rfl, rfl⟩
+theorem art1_253x_partnerVoor (b : Bool) : naOverlijden false true = .anderWordtVoogd ∧ naOverlijden false false = .rechterBeslist ∧ art1_253x_lid2_kan .overlevendeOuder b = b ∧
+    overlevendeOuderToets true = none ∧ overlevendeOuderToets false = some .tenzijVerzet ∧ art1_253x_lid2_kan .raad b = false ∧ Overlijdensverzoeker.raad.kan253g = true ∧ Overlijdensverzoeker.ander.kan253g = false := by
+  cases b <;> decide
 
-/-- De grond om een beslissing over gezag te wijzigen: gewijzigde omstandigheden of onjuiste of onvolledige gegevens. Art. 1:253h lid 2, 1:253n lid 1, 1:253o en 1:253v lid 3 en 4 (alleen het eerste). -/
-@[artikel "1:253h" 1, artikel "1:253h" 2, artikel "1:253n" 1, artikel "1:253n" 2, artikel "1:253o", artikel "1:277" 2]
+/-- De grond om een beslissing over gezag te wijzigen: gewijzigde omstandigheden of onjuiste of onvolledige gegevens. Art. 1:253h lid 2, 1:253n lid 1 (ook bij gezag met een ander, art.
+1:253v lid 3), 1:253o en 1:277 lid 2. Art. 1:253v lid 4 kent alleen het eerste: `art1_253v_lid4_kan`. -/
+@[artikel "1:253h" 2, artikel "1:253n" 1, artikel "1:253o", artikel "1:277" 2]
 def wijzigingsgrond (omstandighedenGewijzigd onjuisteGegevens : Bool) : Bool := omstandighedenGewijzigd || onjuisteGegevens
 
-/-- Art. 1:253h lid 1 en 3: de overlevende ouder krijgt alsnog gezag naast een voogd. Was de voogd door de overledene aangewezen en is er nog geen jaar om, dan volstaat dat het belang van het kind zich niet verzet; anders is een
-wijzigingsgrond nodig. -/
+/-- Art. 1:253h lid 1 tot en met 3: kan de rechter de overlevende ouder alsnog met het gezag belasten in plaats van de voogd? Alleen op diens eigen verzoek en "mits deze daartoe bevoegd is". Was de voogd door de overledene aangewezen (art. 1:292) en is het
+verzoek binnen een jaar na het begin van de voogdij gedaan, dan volgt toewijzing tenzij het belang van het kind zich verzet; anders is een wijzigingsgrond nodig, en dan "kan" de rechter het. -/
 @[artikel "1:253h" 1, artikel "1:253h" 2, artikel "1:253h" 3]
-def art1_253h_alsnog (aangewezenDoorOverledene : Bool) (voogdijBegonnen verzoek : Dag) (b : Belangenweging) (grond : Bool) : Bool :=
-  if aangewezenDoorOverledene && decide (verzoek ≤ Kalender.jarenLater voogdijBegonnen 1) then Gezagsverzoek.binnenJaarNaAangewezenVoogd.toets.toewijzen b
-  else grond && b.wenselijk
+def art1_253h_alsnog (door : Overlijdensverzoeker) (bevoegd aangewezenDoorOverledene : Bool) (voogdijBegonnen verzoek : Dag) (b : Belangenweging) (omstandighedenGewijzigd onjuisteGegevens : Bool) : Bool :=
+  door == .overlevendeOuder && bevoegd &&
+    if aangewezenDoorOverledene && decide (verzoek ≤ Kalender.jarenLater voogdijBegonnen 1) then Gezagsverzoek.binnenJaarNaAangewezenVoogd.toets.toewijzen b
+    else wijzigingsgrond omstandighedenGewijzigd onjuisteGegevens
+
+/-- **Een voogd uit het testament van de overledene is het eerste jaar makkelijker te vervangen dan een voogd die de rechter koos.** In het eerste geval is er geen nieuwe omstandigheid nodig. Een onbevoegde ouder lukt het in geen van beide. -/
+theorem art1_253h_eersteJaar (b : Belangenweging) (h : b.verzet = false) (v : Dag) (hj : v ≤ Kalender.jarenLater v 1) (a g o : Bool) :
+    art1_253h_alsnog .overlevendeOuder true true v v b false false = true ∧ art1_253h_alsnog .overlevendeOuder true false v v b g o = (g || o) ∧
+    art1_253h_alsnog .overlevendeOuder false a v v b g o = false ∧ art1_253h_alsnog .raad true a v v b g o = false := by
+  simp [art1_253h_alsnog, wijzigingsgrond, Gezagsverzoek.toets, Gezagstoets.toewijzen, h, hj]
 
 /-- Art. 1:253p, 1:253u, 1:253y, 1:280 onder b en 1:281: vanaf wanneer een beslissing over gezag of voogdij werkt: zodra zij in kracht van gewijsde is, of de dag na verstrekking of verzending als zij uitvoerbaar bij voorraad is. Art. 1:253p
 lid 2: na een scheiding niet voor de inschrijving van de scheiding. -/
@@ -367,10 +660,111 @@ def gezagsingang (gewijsde : Dag) (voorraadVerzonden : Option Dag) (inschrijving
 /-- Eenhoofdig gezag na scheiding begint nooit voordat de scheiding een feit is, hoe snel de beschikking ook uitvoerbaar is. -/
 theorem art1_253p_nietVoorScheiding (g : Dag) (v : Option Dag) (i : Dag) : i ≤ gezagsingang g v i := Nat.le_max_right _ _
 
+/-- **De rechter kan in de echtscheidingsbeschikking al over het gezag beslissen, maar voor de inschrijving van de scheiding verandert er niets.** Zonder scheiding kan het niet. -/
+theorem art1_251a_lid2_wanneer (g : Dag) (v : Option Dag) (i : Dag) : Gezagsbeschikking.echtscheiding.kan251a = true ∧ i ≤ gezagsingang g v i ∧ (Gezagsbeschikking.andere true).kan251a = true ∧
+    (Gezagsbeschikking.andere false).kan251a = false := ⟨rfl, art1_253p_nietVoorScheiding g v i, rfl, rfl⟩
+
+/-- Waarop het gezamenlijk gezag van de ouders berust. -/
+@[artikel "1:253n" 1]
+inductive Gezamenlijkegrondslag where
+  /-- Art. 1:251 lid 2. -/
+  | naScheiding
+  /-- Art. 1:251b lid 1. -/
+  | erkenning
+  /-- Art. 1:252 lid 1. -/
+  | aantekening
+  /-- Art. 1:253q lid 5: na onbevoegdheid. -/
+  | naOnbevoegdheid
+  /-- Art. 1:277 lid 1: herstel na beëindiging. -/
+  | herstel
+  /-- Art. 1:253c of 1:253d: een beslissing van de rechter op verzoek van een ouder. -/
+  | verzoek253cOf253d
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253n lid 1: het gezamenlijk gezag dat dit lid noemt: dat van "de artikelen 251, tweede lid, 251b, eerste lid, 252, eerste lid, 253q, vijfde lid, of 277, eerste lid". -/
+@[artikel "1:253n" 1]
+def Gezamenlijkegrondslag.in253n : Gezamenlijkegrondslag → Bool
+  | .naScheiding | .erkenning | .aantekening | .naOnbevoegdheid | .herstel => true
+  | .verzoek253cOf253d => false
+
+/-- Een verzoek om het gezamenlijk gezag van ouders te beëindigen. -/
+@[artikel "1:253n" 1, artikel "1:253n" 2]
+structure Beeindigingsverzoek253n where
+  grondslag : Gezamenlijkegrondslag
+  /-- "Op verzoek van de niet met elkaar gehuwde ouders of een van hen". -/
+  doorOuder : Bool := true
+  gehuwdMetElkaar : Bool := false
+  omstandighedenGewijzigd : Bool := false
+  onjuisteGegevens : Bool := false
+  weging : Belangenweging
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253n: kan de rechtbank het gezamenlijk gezag beëindigen? Nodig is een wijzigingsgrond (lid 1) én, omdat lid 2 art. 1:251a lid 1 van overeenkomstige toepassing verklaart, klem of verloren of een andere noodzaak. De rechtbank bepaalt dan wie van de
+ouders het gezag over ieder kind krijgt. -/
+@[artikel "1:253n" 1, artikel "1:253n" 2]
+def Beeindigingsverzoek253n.kan (v : Beeindigingsverzoek253n) : Bool :=
+  v.grondslag.in253n && v.doorOuder && !v.gehuwdMetElkaar && wijzigingsgrond v.omstandighedenGewijzigd v.onjuisteGegevens && art1_251a_eenhoofdig v.weging
+
+/-- Art. 1:253n lid 2: van art. 1:251a gelden "het eerste en derde lid": op verzoek van een ouder en als aanvulling voor een vergeten kind, niet op wens van het kind (lid 4). -/
+@[artikel "1:253n" 2]
+def art1_253n_aanleiding : AanleidingGezag → Bool
+  | .kind .. => false
+  | a => a.kan
+
+/-- **Gezamenlijk gezag eindigt niet alleen omdat de omstandigheden zijn veranderd, en ook niet alleen omdat het kind klem zit: beide zijn nodig.** Een kind van twaalf kan de rechter na de scheiding er ambtshalve toe brengen, maar niet langs art. 1:253n. -/
+theorem art1_253n_beide (v : Beeindigingsverzoek253n) : (v.omstandighedenGewijzigd = false → v.onjuisteGegevens = false → v.kan = false) ∧ (art1_251a_eenhoofdig v.weging = false → v.kan = false) ∧
+    art1_253n_aanleiding (.kind true 12 true) = false ∧ (AanleidingGezag.kind true 12 true).kan = true ∧ art1_253n_aanleiding (.aanvulling true false) = true := by
+  refine ⟨fun a b => ?_, fun a => ?_, rfl, rfl, rfl⟩ <;> simp [Beeindigingsverzoek253n.kan, wijzigingsgrond, *]
+
+/-- **Kregen ongehuwde ouders het gezamenlijk gezag van de rechter volgens art. 1:253c, dan noemt art. 1:253n dat niet**, hoe klem het kind ook zit. -/
+theorem art1_253n_253cOntbreekt (v : Beeindigingsverzoek253n) (h : v.grondslag = .verzoek253cOf253d) : v.kan = false := by simp [Beeindigingsverzoek253n.kan, h, Gezamenlijkegrondslag.in253n]
+
+/-- Art. 1:253o: kan de rechtbank een beslissing wijzigen waarbij een ouder alleen met het gezag is belast? Alleen als zij is gegeven volgens de paragrafen 1, 2 en 2a van de titel (art. 1:251 tot en met 1:253a en 1:253b tot en met 1:253ha, zonder paragraaf 1a)
+of art. 1:253n, "op verzoek van de ouders of van een van hen" en met een wijzigingsgrond. `gegevenOp`: het artikel waarop de beslissing berust. -/
+@[artikel "1:253o"]
+def art1_253o_wijzigen (gegevenOp : String) (ouderAlleenBelast doorOuder omstandighedenGewijzigd onjuisteGegevens : Bool) : Bool :=
+  ["1:251", "1:251a", "1:251b", "1:252", "1:253", "1:253a", "1:253b", "1:253c", "1:253d", "1:253e", "1:253f", "1:253g", "1:253h", "1:253ha", "1:253n"].contains gegevenOp &&
+    ouderAlleenBelast && doorOuder && wijzigingsgrond omstandighedenGewijzigd onjuisteGegevens
+
+/-- **Wie bij de scheiding het gezag verloor, kan het met nieuwe omstandigheden terugvragen; de raad of een grootouder kan dat niet voor hem.** Een beslissing na onbevoegdheid (art. 1:253q) valt buiten dit artikel. -/
+theorem art1_253o_wie (o g : Bool) : art1_253o_wijzigen "1:251a" true true true false = true ∧ art1_253o_wijzigen "1:253n" true true false true = true ∧ art1_253o_wijzigen "1:251a" true false o g = false ∧
+    art1_253o_wijzigen "1:251a" true true false false = false ∧ art1_253o_wijzigen "1:251a" false true o g = false ∧ art1_253o_wijzigen "1:253q" true true o g = false := by cases o <;> cases g <;> decide
+
 /-! ## Geschillen (art. 1:253a) -/
 
-/-- Art. 1:253a lid 2: wat een regeling kan bevatten. -/
-@[artikel "1:253a" 1, artikel "1:253a" 2, artikel "1:253a" 4]
+/-- De rechter bij wie een geschil over het gezag hoort. -/
+@[artikel "1:253a" 1, artikel "1:253i" 2]
+inductive Geschilrechter where
+  | rechtbank
+  | kantonrechter
+  deriving DecidableEq, Repr
+
+/-- Een geschil tussen ouders over de uitoefening van het gezag. -/
+@[artikel "1:253a" 1, artikel "1:253i" 2]
+structure Gezagsgeschil where
+  gezamenlijkGezag : Bool := true
+  /-- "Op verzoek van de ouders of van een van hen". -/
+  doorOuder : Bool := true
+  /-- Het gaat over het bewind over het vermogen van het kind of zijn vertegenwoordiging in burgerlijke handelingen. -/
+  overBewind : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253a lid 1 en 1:253i lid 2: wie het geschil beslist: de rechtbank, maar over bewind en vertegenwoordiging de kantonrechter. `none`: er is geen geschil dat voorgelegd kan worden. -/
+@[artikel "1:253a" 1, artikel "1:253i" 2]
+def Gezagsgeschil.rechter (g : Gezagsgeschil) : Option Geschilrechter :=
+  if g.gezamenlijkGezag && g.doorOuder then some (if g.overBewind then .kantonrechter else .rechtbank) else none
+
+/-- Art. 1:253a lid 1, tweede zin: mag de rechter deze beslissing geven? Hij neemt "een zodanige beslissing als haar in het belang van het kind wenselijk voorkomt"; aan wat de ouders voorstellen is hij niet gebonden. `b` weegt de beslissing zelf. -/
+@[artikel "1:253a" 1]
+def Gezagsgeschil.magBeslissen (g : Gezagsgeschil) (b : Belangenweging) : Bool := g.rechter.isSome && Gezagstoets.alleenIndienWenselijk.toewijzen b
+
+/-- **Ruzie over de school gaat naar de rechtbank, ruzie over het spaargeld naar de kantonrechter.** Heeft een ouder het gezag alleen, dan valt er niets voor te leggen. -/
+theorem art1_253a_lid1_rechter (g : Gezagsgeschil) (b : Belangenweging) : ({} : Gezagsgeschil).rechter = some .rechtbank ∧ ({ overBewind := true } : Gezagsgeschil).rechter = some .kantonrechter ∧
+    ({ g with gezamenlijkGezag := false } : Gezagsgeschil).rechter = none ∧ ({ g with doorOuder := false } : Gezagsgeschil).rechter = none ∧ ({} : Gezagsgeschil).magBeslissen b = b.wenselijk := by
+  refine ⟨rfl, rfl, rfl, ?_, rfl⟩; simp [Gezagsgeschil.rechter]
+
+/-- Art. 1:253a lid 2: wat een regeling kan bevatten. Wanneer elk onderdeel kan: `Gezagsregeling.vaststelbaar` in `GezagKoppelingen.lean`. -/
+@[artikel "1:253a" 2]
 inductive Gezagsregeling where
   | zorgverdeling
   /-- Met overeenkomstige toepassing van art. 1:377a lid 3. -/
@@ -380,16 +774,26 @@ inductive Gezagsregeling where
   | informatieDoorDerden
   deriving DecidableEq, Repr
 
-/-- Art. 1:253a lid 3: ontbreekt het verplichte ouderschapsplan, dan houdt de rechter het verzoek aan, tenzij het belang van het kind dat niet toelaat. Lid 5: eerst een vergelijk beproeven; komt dat er niet, dan kan een dwangmiddel. -/
+/-- Art. 1:253a lid 3: rust op de ouders de plicht van art. 1:247a en is er geen ouderschapsplan, dan houdt de rechter de beslissing op een verzoek om een regeling (lid 2) ambtshalve aan, tenzij het belang van het kind vergt dat hij beslist. -/
 @[artikel "1:253a" 3]
-def art1_253a_aanhouden (planVerplicht planErIs belangKindVergtBeslissing : Bool) : Bool := planVerplicht && !planErIs && !belangKindVergtBeslissing
+def art1_253a_aanhouden (verzoekOmRegeling gezamenlijkGezag : Bool) (e : Ouderseinde) (planErIs belangKindVergtBeslissing : Bool) : Bool :=
+  verzoekOmRegeling && art1_247a_plan gezamenlijkGezag e && !planErIs && !belangKindVergtBeslissing
 
+/-- **Zonder ouderschapsplan wacht de rechter met een omgangsregeling, maar niet met een geschil over de school**, en ook niet als de plicht van art. 1:247a niet geldt. -/
+theorem art1_253a_lid3_alleenRegeling (p b : Bool) : art1_253a_aanhouden true true (.samenleving true) false false = true ∧ art1_253a_aanhouden false true (.samenleving true) p b = false ∧
+    art1_253a_aanhouden true true (.samenleving false) p b = false ∧ art1_253a_aanhouden true true (.samenleving true) true b = false ∧ art1_253a_aanhouden true true (.samenleving true) false true = false := by
+  cases p <;> cases b <;> decide
+
+/-- Art. 1:253a lid 5: de rechtbank beproeft eerst een vergelijk tussen de ouders. Komt dat niet tot stand en verzet het belang van het kind zich niet, dan kan zij, ook ambtshalve, een dwangmiddel opleggen of tenuitvoerlegging met de sterke arm toestaan. -/
 @[artikel "1:253a" 5]
 def art1_253a_dwangmiddel (vergelijkBeproefd vergelijkBereikt belangKindVerzet : Bool) : Bool := vergelijkBeproefd && !vergelijkBereikt && !belangKindVerzet
 
 /-- Art. 1:253a lid 6: de rechtbank behandelt het verzoek binnen zes weken. -/
 @[artikel "1:253a" 6]
 def art1_253a_behandelenVoor (verzoek : Dag) : Dag := verzoek + weken 6
+
+/-- Een verzoek van 1 maart 2026 moet uiterlijk op 12 april worden behandeld. -/
+theorem art1_253a_lid6_zesWeken : art1_253a_behandelenVoor (Datum.nr ⟨2026, 3, 1⟩) = Datum.nr ⟨2026, 4, 12⟩ := by decide +kernel
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "812" voor art1_253a_dwangmiddel omdat "art. 1:253a lid 5: tenuitvoerlegging met de sterke arm"
 
@@ -401,7 +805,7 @@ structure Meerderjarigverklaring where
   vrouw : Bool := true
   geboren : Datum
   bevallen : Option Datum
-  /-- Ingediend door de raad; dan is haar schriftelijke, niet ingetrokken toestemming nodig. -/
+  /-- Lid 2: ingediend door de raad; dan is haar schriftelijke, niet ingetrokken toestemming nodig. -/
   doorRaad : Bool := false
   toestemming : Bool := true
   wilZelfVerzorgen : Bool := true
@@ -409,14 +813,18 @@ structure Meerderjarigverklaring where
   wenselijk : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 1:253ha: vanaf zestien jaar. Het verzoek kan al voor de bevalling, de beslissing niet eerder dan na de bevalling en na haar zestiende verjaardag. -/
+/-- Art. 1:253ha: voor een minderjarige vrouw vanaf zestien jaar. Het verzoek kan al voor de bevalling, de beslissing niet eerder dan na de bevalling en na haar zestiende verjaardag. -/
 @[artikel "1:253ha" 1, artikel "1:253ha" 2, artikel "1:253ha" 3, artikel "1:253ha" 4]
 def Meerderjarigverklaring.kanOp (m : Meerderjarigverklaring) (op : Datum) : Bool :=
-  m.vrouw && m.wilZelfVerzorgen && (!m.doorRaad || m.toestemming) && m.geboren.leeftijdBereikt op 16 && m.bevallen.any (fun b => decide (b.nr ≤ op.nr)) && m.wenselijk
+  m.vrouw && m.wilZelfVerzorgen && (!m.doorRaad || m.toestemming) && m.geboren.leeftijdBereikt op 16 && art1_233_minderjarig m.geboren op && m.bevallen.any (fun b => decide (b.nr ≤ op.nr)) && m.wenselijk
 
 /-- Lid 5: zij kan zelf procederen en in beroep gaan. -/
 @[artikel "1:253ha" 5]
 def art1_253ha_lid5_bekwaam (m : Meerderjarigverklaring) : Bool := m.vrouw
+
+/-- **Een meisje van vijftien kan zelf procederen over haar meerderjarigverklaring**, ook als de rechter nog niet kan beslissen. -/
+theorem art1_253ha_lid5_zelf : let m : Meerderjarigverklaring := { geboren := ⟨2009, 1, 1⟩, bevallen := none, wenselijk := true }
+    art1_253ha_lid5_bekwaam m = true ∧ m.kanOp ⟨2024, 2, 9⟩ = false := by decide +kernel
 
 /-- **Een meisje van zestien kan door een rechterlijke verklaring gezag krijgen, een jongen van zeventien nooit.** De tekst zegt "de minderjarige vrouw". Na de verklaring is zij niet meer minderjarig (art. 1:233), dus ook niet meer onbevoegd (art. 1:246). -/
 theorem art1_253ha_alleenVrouw :
@@ -424,6 +832,22 @@ theorem art1_253ha_alleenVrouw :
       (∀ op, ({ vrouw := false, geboren := ⟨2006, 12, 1⟩, bevallen := some ⟨2024, 2, 1⟩, wenselijk := true } : Meerderjarigverklaring).kanOp op = false) ∧
       art1_246_onbevoegd ⟨2008, 1, 1⟩ ⟨2024, 2, 9⟩ = true ∧ art1_246_onbevoegd ⟨2008, 1, 1⟩ ⟨2024, 2, 9⟩ (meerderjarigVerklaard := true) = false := by
   refine ⟨by decide +kernel, fun op => by simp [Meerderjarigverklaring.kanOp], by decide +kernel, by decide +kernel⟩
+
+/-- **Vanaf haar achttiende valt er niets meer te verklaren.** -/
+theorem art1_253ha_lid1_minderjarig : let m : Meerderjarigverklaring := { geboren := ⟨2006, 2, 10⟩, bevallen := some ⟨2024, 1, 1⟩, wenselijk := true }
+    m.kanOp ⟨2024, 2, 9⟩ = true ∧ m.kanOp ⟨2024, 2, 10⟩ = false ∧ ({ m with geboren := ⟨1990, 1, 1⟩ } : Meerderjarigverklaring).kanOp ⟨2024, 2, 9⟩ = false := by decide +kernel
+
+/-- Art. 1:253ha lid 4, tweede zin: het gezin na de meerderjarigverklaring. Zij is niet meer minderjarig, en "indien een ander met het gezag is belast, wordt de moeder daarmee belast". `andersOnbevoegd`: zij is ook om een andere reden dan haar leeftijd
+onbevoegd (art. 1:246). -/
+@[artikel "1:253ha" 4]
+def Gezin.naMeerderjarigverklaring (g : Gezin) (andersOnbevoegd : Bool := false) : Gezin :=
+  { g with moederOnbevoegd := andersOnbevoegd, inAfwijking := if g.inAfwijking.isSome || g.relatie.dragers.contains .voogd then some [.moeder] else none }
+
+/-- **Een meerderjarig verklaarde moeder krijgt het gezag ook als er al een voogd is; wie gewoon achttien wordt, niet.** -/
+theorem art1_253ha_lid4_voogd :
+    let g : Gezin := { relatie := .eenOuder false, moederOnbevoegd := true, inAfwijking := some [.voogd] }
+    g.naMeerderjarigverklaring.gezag = [.moeder] ∧ ({ g with moederOnbevoegd := false } : Gezin).gezag = [.voogd] ∧
+      ({ relatie := .ongehuwd (some { voogdBelast := true }) false, moederOnbevoegd := true } : Gezin).naMeerderjarigverklaring.gezag = [.moeder] := by decide
 
 /-! ## Het bewind van de ouders (art. 1:253i–1:253m) -/
 
@@ -439,41 +863,116 @@ inductive Bewindsafwijking where
   | schenkerOfErflater
   deriving DecidableEq, Repr
 
-/-- Art. 1:253i lid 1 en 3: mag deze ouder alleen namens het kind handelen? Bij gezamenlijk gezag zolang van bezwaar van de ander niet is gebleken. Geschillen gaan naar de kantonrechter (lid 2). -/
-@[artikel "1:253i" 1, artikel "1:253i" 2, artikel "1:253i" 3, artikel "1:253i" 4, artikel "1:253i" 6]
-def art1_253i_magAlleen (aantalGezagsdragers : Nat) (bezwaarAnder : Bool) (afwijking : Bewindsafwijking) : Bool :=
-  afwijking == .geen && (aantalGezagsdragers == 1 || !bezwaarAnder)
+/-- Art. 1:253i lid 4 onder a: kan de rechter het bewind aan de ouder zonder gezag geven? Alleen "bij de beschikking" die het gezag aan een van de ouders opdraagt, op eensluidend verzoek, of op verzoek van één als de ander zich niet verzet. -/
+@[artikel "1:253i" 4]
+def art1_253i_bewindBijAnderKan (bijBeslissingOverGezag eensluidendVerzoek verzoekVanEen anderVerzet : Bool) : Bool :=
+  bijBeslissingOverGezag && (eensluidendVerzoek || (verzoekVanEen && !anderVerzet))
+
+/-- **Tegen de wil van een van de ouders kan de rechter gezag en bewind niet splitsen**, en uit zichzelf ook niet. -/
+theorem art1_253i_lid4_verzet (b : Bool) : art1_253i_bewindBijAnderKan b false true true = false ∧ art1_253i_bewindBijAnderKan b false false false = false ∧ art1_253i_bewindBijAnderKan true false true false = true ∧
+    art1_253i_bewindBijAnderKan true true false false = true ∧ art1_253i_bewindBijAnderKan false true true false = false := by cases b <;> decide
+
+/-- Art. 1:253i lid 4: raakt de afwijking dit onderdeel van het gezag? Alleen het bewind kan bij een ander liggen: onder a over het hele vermogen, onder b en c alleen over "die goederen" (`aangewezenGoed`). -/
+@[artikel "1:253i" 4, artikel "1:245" 4]
+def Bewindsafwijking.raakt (a : Bewindsafwijking) (o : Gezagsonderdeel) (aangewezenGoed : Bool) : Bool := o == .bewindOverVermogen && match a with
+  | .geen => false
+  | .ouderZonderGezag => true
+  | .gemeenschappelijkeGoederen | .schenkerOfErflater => aangewezenGoed
+
+/-- Waarvoor een ouder namens het kind wil handelen. -/
+@[artikel "1:253i" 1]
+inductive Kindhandeling where
+  /-- Bewind over een goed van het kind; `aangewezenGoed`: het hoort tot de goederen waarvoor art. 1:276 lid 2, een schenker of een erflater een andere bewindvoerder gaf. -/
+  | bewind (aangewezenGoed : Bool)
+  /-- Vertegenwoordiging "in burgerlijke handelingen" die geen bewind over het vermogen zijn. -/
+  | vertegenwoordiging
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253i lid 4: raakt de afwijking deze handeling? -/
+@[artikel "1:253i" 4]
+def Kindhandeling.geraaktDoor (h : Kindhandeling) (a : Bewindsafwijking) : Bool := match h with
+  | .bewind aangewezenGoed => a.raakt .bewindOverVermogen aangewezenGoed
+  | .vertegenwoordiging => a.raakt .vertegenwoordiging false
+
+/-- Art. 1:253i lid 1 en 3: mag deze ouder alleen het bewind voeren over dit goed, of het kind alleen vertegenwoordigen? Hij moet het gezag hebben. Oefent hij het samen uit, dan mag hij alleen handelen "mits niet van bezwaren van de andere ouder is gebleken".
+Een geschil gaat naar de kantonrechter (`Gezagsgeschil.rechter`). -/
+@[artikel "1:253i" 1, artikel "1:253i" 3, artikel "1:253i" 4]
+def art1_253i_magAlleen (heeftGezag samenMetAnder bezwaarAnder : Bool) (afwijking : Bewindsafwijking) (h : Kindhandeling) : Bool :=
+  heeftGezag && !(samenMetAnder && bezwaarAnder) && !h.geraaktDoor afwijking
+
+/-- **Erft een kind een schilderij onder bewind van een oom, dan mag zijn moeder nog gewoon een spaarrekening voor hem openen.** Alleen over het schilderij gaat de oom. Een ouder zonder gezag mag niets van dit alles. -/
+theorem art1_253i_schilderij (s b g : Bool) (a : Bewindsafwijking) (h : Kindhandeling) :
+    art1_253i_magAlleen true false b .schenkerOfErflater (.bewind false) = true ∧ art1_253i_magAlleen true false b .schenkerOfErflater (.bewind true) = false ∧
+    art1_253i_magAlleen true false b a .vertegenwoordiging = true ∧ art1_253i_magAlleen true false b .ouderZonderGezag (.bewind g) = false ∧
+    art1_253i_magAlleen false s b a h = false ∧ art1_253i_magAlleen true true true a h = false ∧ art1_253i_magAlleen true true false .geen (.bewind g) = true := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [art1_253i_magAlleen, Kindhandeling.geraaktDoor, Bewindsafwijking.raakt]
+
+/-- **De zorg voor de persoon van het kind en zijn vertegenwoordiging blijven bij wie het gezag heeft**, wie ook het bewind voert. -/
+theorem art1_253i_lid4_alleenBewind (a : Bewindsafwijking) (o : Gezagsonderdeel) (g : Bool) (h : a.raakt o g = true) : o = .bewindOverVermogen := by
+  cases o <;> simp_all [Bewindsafwijking.raakt]
+
+/-- Art. 1:253i lid 6: vervalt het door de schenker of erflater ingestelde bewind, dan gelden lid 1 tot en met 3 weer. -/
+@[artikel "1:253i" 6]
+def Bewindsafwijking.naVervallen : Bewindsafwijking → Bewindsafwijking
+  | .schenkerOfErflater => .geen
+  | a => a
+
+/-- **Eindigt het bewind van de oom, dan voert de ouder met gezag vanzelf het bewind**; de rechter hoeft hem niet aan te wijzen. -/
+theorem art1_253i_lid6_vervallen (g : Bool) : art1_253i_magAlleen true false false Bewindsafwijking.schenkerOfErflater.naVervallen (.bewind g) = true ∧
+    Bewindsafwijking.ouderZonderGezag.naVervallen = .ouderZonderGezag := by cases g <;> decide
 
 /-- Lid 5: bij een schenkings- of testamentair bewind kunnen de ouders met gezag rekening en verantwoording vragen. -/
 @[artikel "1:253i" 5]
 def art1_253i_rekeningVragen (afwijking : Bewindsafwijking) (heeftGezag : Bool) : Bool := afwijking == .schenkerOfErflater && heeftGezag
+
+/-- **Alleen een ouder met gezag kan de oom vragen wat hij met de erfenis doet**; bij de andere afwijkingen geeft lid 5 dat recht niet. -/
+theorem art1_253i_lid5_wie (g : Bool) : art1_253i_rekeningVragen .schenkerOfErflater g = g ∧ art1_253i_rekeningVragen .ouderZonderGezag g = false ∧ art1_253i_rekeningVragen .gemeenschappelijkeGoederen g = false := by
+  cases g <;> decide
 
 /-- Art. 1:253j: aansprakelijk voor schade door slecht bewind, niet voor de vruchten waarvan de ouder zelf het genot heeft. -/
 @[artikel "1:253j"]
 def art1_253j_schade (slechtBewind : Bool) (schade waarvanVruchten : Nat) (heeftVruchtgenot : Bool) : Nat :=
   if slechtBewind then schade - (if heeftVruchtgenot then waarvanVruchten else 0) else 0
 
+/-- **Een ouder hoeft het kind de gemiste rente niet te vergoeden die hij zelf had mogen houden**; zonder vruchtgenot wel. Bij goed bewind is hij niets verschuldigd. -/
+theorem art1_253j_rente : art1_253j_schade true 1000 200 true = 800 ∧ art1_253j_schade true 1000 200 false = 1000 ∧ ∀ s v g, art1_253j_schade false s v g = 0 := ⟨rfl, rfl, fun _ _ _ => rfl⟩
+
 /-- Art. 1:253k: de voogdijregels die ook voor het bewind van ouders gelden: art. 1:342 lid 2, 1:344–1:357 en 1:370. Zij staan in `BewindVoogd.lean`. -/
 @[artikel "1:253k"]
 def art1_253k_vanToepassing (artikelnummer : Nat) (lid : Nat := 0) : Bool :=
   (artikelnummer == 342 && lid == 2) || decide (344 ≤ artikelnummer && artikelnummer ≤ 357) || artikelnummer == 370
 
-/-- Art. 1:253l lid 1 en 2 en 1:253m: het vruchtgenot van het vermogen van het kind. Ook een ouder wiens gezag is beëindigd houdt het, tenzij de andere ouder het gezag heeft; niet als schenker of erflater het uitsloot. -/
+/-- **Niet alle regels over het bewind van de voogd gelden voor ouders**: art. 1:342 lid 1, 1:343 en 1:358 niet. -/
+theorem art1_253k_grenzen : art1_253k_vanToepassing 342 2 = true ∧ art1_253k_vanToepassing 342 1 = false ∧ art1_253k_vanToepassing 343 = false ∧ art1_253k_vanToepassing 344 = true ∧
+    art1_253k_vanToepassing 357 = true ∧ art1_253k_vanToepassing 358 = false ∧ art1_253k_vanToepassing 370 = true := by decide
+
+/-- Art. 1:253l lid 1 en 2: voor welke ouder lid 1 geldt: "elke ouder die het gezag over zijn kind uitoefent", en overeenkomstig de ouder wiens gezag "is beëindigd, tenzij de andere ouder het gezag uitoefent". -/
+@[artikel "1:253l" 1, artikel "1:253l" 2]
+def art1_253l_geldtVoor (heeftGezag gezagBeeindigd andereOuderHeeftGezag : Bool) : Bool := heeftGezag || (gezagBeeindigd && !andereOuderHeeftGezag)
+
+/-- Art. 1:253l lid 1 en 2 en 1:253m: het vruchtgenot van het vermogen van het kind; niet als schenker of erflater het uitsloot. -/
 @[artikel "1:253l" 1, artikel "1:253l" 2, artikel "1:253m"]
 def art1_253l_vruchtgenot (heeftGezag gezagBeeindigd andereOuderHeeftGezag uitgesloten : Bool) : Bool :=
-  !uitgesloten && (heeftGezag || (gezagBeeindigd && !andereOuderHeeftGezag))
+  !uitgesloten && art1_253l_geldtVoor heeftGezag gezagBeeindigd andereOuderHeeftGezag
 
 /-- **Wie het gezag door de rechter verliest, houdt de rente op het spaargeld van zijn kind als er een voogd komt; wie het na een scheiding verliest niet.** Lid 2 spreekt van gezag dat "is beëindigd". -/
 theorem art1_253l_naBeeindiging : art1_253l_vruchtgenot false true false false = true ∧ art1_253l_vruchtgenot false true true false = false ∧
     art1_253l_vruchtgenot false false true false = false := by decide
 
-/-- Lid 1, tweede zin: het inwonende kind met een vast inkomen uit arbeid draagt naar draagkracht bij aan het huishouden. -/
-@[artikel "1:253l" 1]
-def art1_253l_kindDraagtBij (inwonend inkomenUitArbeid incidenteel : Bool) : Bool := inwonend && inkomenUitArbeid && !incidenteel
+/-- Lid 1, tweede zin, en lid 2: het kind dat bij de ouder inwoont en anders dan incidenteel inkomen uit arbeid heeft, draagt naar draagkracht bij aan het huishouden. `ouderOnderLid1`: `art1_253l_geldtVoor`. -/
+@[artikel "1:253l" 1, artikel "1:253l" 2]
+def art1_253l_kindDraagtBij (ouderOnderLid1 inwonend inkomenUitArbeid incidenteel : Bool) : Bool := ouderOnderLid1 && inwonend && inkomenUitArbeid && !incidenteel
+
+/-- **Ook bij een ouder wiens gezag is beëindigd, betaalt een inwonend kind met een baan mee, tenzij de andere ouder het gezag heeft.** Een vakantiebaantje telt niet. -/
+theorem art1_253l_lid2_bijdrage (a : Bool) : art1_253l_kindDraagtBij (art1_253l_geldtVoor false true a) true true false = !a ∧ art1_253l_kindDraagtBij (art1_253l_geldtVoor true false a) true true false = true ∧
+    art1_253l_kindDraagtBij (art1_253l_geldtVoor true false a) true true true = false := by cases a <;> decide
 
 /-- Lid 3: aan het vruchtgenot zijn de lasten verbonden die op een vruchtgebruiker rusten (art. 3:220): de ouder betaalt het gewone onderhoud, niet de grote reparatie. -/
 @[artikel "1:253l" 3]
 def art1_253l_lid3_voorOuder (l : Last) : Bool := l.voorVruchtgebruiker
+
+/-- **Wie de huur van het huis van zijn kind mag houden, betaalt het schilderwerk, maar niet een nieuwe fundering.** -/
+theorem art1_253l_lid3_onderhoud : art1_253l_lid3_voorOuder .gewoneLastOfHerstelling = true ∧ art1_253l_lid3_voorOuder .buitengewoneHerstelling = false := ⟨rfl, rfl⟩
 
 /-! ## Onbevoegdheid, onmogelijkheid en verblijf bij anderen (art. 1:253q–1:253s) -/
 
@@ -487,14 +986,14 @@ inductive Uitval where
   deriving DecidableEq, Repr
 
 /-- Art. 1:253q lid 1–3: bij gezamenlijk gezag gaat de ander alleen door; vallen beiden uit, dan komt er een voogd; valt een alleenstaande gezagsdrager uit, dan gaat de andere ouder voor, tenzij het belang van het kind zich verzet.
-Art. 1:253r lid 1: hetzelfde bij (tijdelijke) onmogelijkheid of een onbekende verblijfplaats. -/
+`andereOuderEr`: er is een andere ouder die zelf bevoegd is. Art. 1:253r lid 1: hetzelfde bij (tijdelijke) onmogelijkheid of een onbekende verblijfplaats. -/
 @[artikel "1:253q" 1, artikel "1:253q" 2, artikel "1:253q" 3, artikel "1:253r" 1]
 def art1_253q_gevolg (gezamenlijk beideVallenUit andereOuderEr : Bool) (b : Belangenweging) : Uitval :=
   if gezamenlijk then (if beideVallenUit then .voogd else .anderAlleen)
   else if andereOuderEr && Gezagsverzoek.bijOnbevoegdheidAnder.toets.toewijzen b then .andereOuderDoorRechter else .voogd
 
-/-- Art. 1:253q lid 4: wie de rechtbank kan vragen; zij kan het ook ambtshalve. -/
-@[artikel "1:253q" 4]
+/-- Art. 1:253q lid 4 en 1:253v lid 5: wie de rechtbank vraagt om in het gezag te voorzien; zij kan het ook ambtshalve. -/
+@[artikel "1:253q" 4, artikel "1:253v" 5]
 inductive UitvalVerzoeker where
   | ouder
   | bloedOfAanverwant
@@ -502,7 +1001,21 @@ inductive UitvalVerzoeker where
   | gecertificeerdeInstelling
   | aanvaardeRechtspersoon
   | ambtshalve
+  /-- De ander dan de ouder die samen met de uitgevallen ouder het gezag had. -/
+  | anderMetGezag
+  | overig
   deriving DecidableEq, Repr
+
+/-- Art. 1:253q lid 4 en 1:253v lid 5, laatste zin: kan de rechtbank op dit initiatief beslissen? Hadden een ouder en een ander samen het gezag en zijn beiden onbevoegd, dan kan het verzoek "tevens door de ander dan de ouder worden gedaan". -/
+@[artikel "1:253q" 4, artikel "1:253v" 5]
+def UitvalVerzoeker.kan (v : UitvalVerzoeker) (gezagVanOuderEnAnder : Bool) : Bool := match v with
+  | .anderMetGezag => gezagVanOuderEnAnder
+  | .overig => false
+  | _ => true
+
+/-- **Een buurman kan de rechtbank niet om een voogd vragen; een stiefouder die het gezag deelde wel.** -/
+theorem art1_253q_lid4_wie (g : Bool) : UitvalVerzoeker.overig.kan g = false ∧ UitvalVerzoeker.anderMetGezag.kan true = true ∧ UitvalVerzoeker.anderMetGezag.kan false = false ∧ UitvalVerzoeker.bloedOfAanverwant.kan g = true := by
+  cases g <;> decide
 
 /-- Art. 1:253q lid 1 en 5 en 1:253r lid 2: hoe het gezag terugkomt. -/
 @[artikel "1:253q" 1, artikel "1:253q" 5, artikel "1:253r" 2]
@@ -514,6 +1027,8 @@ inductive Gezagsherstel where
   | verzoekMetToetsVan277
   deriving DecidableEq, Repr
 
+/-- Hoe het gezag terugkomt als de grond van de uitval is vervallen. `anderNamGezagWaar`: het gezag was gezamenlijk en de ander oefende het in de tussentijd alleen uit. Art. 1:253q lid 5 noemt alleen "de ouder die het gezag alleen uitoefende"; gekozen lezing:
+waren twee gezamenlijke gezagsdragers allebei onbevoegd, dan geldt dezelfde weg. -/
 @[artikel "1:253q" 1, artikel "1:253q" 5, artikel "1:253r" 2]
 def herstelNaUitval (onmogelijkheidOfVermissing anderNamGezagWaar : Bool) : Gezagsherstel :=
   if anderNamGezagWaar then .vanRechtswege else if onmogelijkheidOfVermissing then .verzoekMetToetsVan277 else .verzoekTenzijVerzet
@@ -521,6 +1036,26 @@ def herstelNaUitval (onmogelijkheidOfVermissing anderNamGezagWaar : Bool) : Geza
 /-- **Wie buiten zijn schuld het gezag niet kon uitoefenen, krijgt het moeilijker terug dan wie onbevoegd was.** Een alleenstaande ouder die lang in coma lag (art. 1:253r) moet aan dezelfde eisen voldoen als een ouder wiens gezag is beëindigd; na
 curatele (art. 1:253q) volstaat dat het belang van het kind zich niet verzet. -/
 theorem art1_253r_strenger : herstelNaUitval true false = .verzoekMetToetsVan277 ∧ herstelNaUitval false false = .verzoekTenzijVerzet := ⟨rfl, rfl⟩
+
+/-- Een verzoek na het vervallen van de onbevoegdheid. -/
+@[artikel "1:253q" 5]
+inductive Herstelverzoek where
+  /-- Eerste zin: de ouder die het gezag alleen uitoefende, vraagt het terug. -/
+  | alleen (doorDezeOuder : Bool)
+  /-- Tweede zin: "op verzoek van de ouders of een van hen" gezamenlijk gezag. -/
+  | gezamenlijk (doorOuder : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253q lid 5: kan de rechtbank dit toewijzen? Vraagt de ouder het gezag zelf terug, dan krijgt hij het tenzij het belang van het kind zich verzet. Gezamenlijk gezag "kan" zij geven; een maatstaf staat er niet bij. -/
+@[artikel "1:253q" 5]
+def Herstelverzoek.kan (v : Herstelverzoek) (grondVervallen : Bool) (b : Belangenweging) : Bool := grondVervallen && match v with
+  | .alleen doorDezeOuder => doorDezeOuder && Gezagsverzoek.weerBevoegd.toewijzen true b
+  | .gezamenlijk doorOuder => doorOuder
+
+/-- **Is de curatele van een ouder opgeheven, dan kan ook de andere ouder vragen om voortaan samen het gezag te hebben**, maar niet namens hem om eenhoofdig gezag. Zolang de curatele loopt, kan niets van dit alles. -/
+theorem art1_253q_lid5_gezamenlijk (b : Belangenweging) (v : Herstelverzoek) : (Herstelverzoek.gezamenlijk true).kan true b = true ∧ (Herstelverzoek.gezamenlijk false).kan true b = false ∧
+    (Herstelverzoek.alleen true).kan true b = !b.verzet ∧ (Herstelverzoek.alleen false).kan true b = false ∧ v.kan false b = false := by
+  refine ⟨rfl, rfl, ?_, rfl, rfl⟩; simp [Herstelverzoek.kan, Gezagsverzoek.toewijzen, Gezagsverzoek.toets, Gezagstoets.toewijzen]
 
 /-- De termijn van een jaar verzorging in het gezin die pleegouders rechten geeft (art. 1:253s, 1:265i, 1:267, 1:275, 1:299a en 1:336a). -/
 @[artikel "1:253s" 1, artikel "1:265i" 1, artikel "1:267" 1, artikel "1:299a" 1, artikel "1:336a" 1]
@@ -531,10 +1066,44 @@ def pleegjaar (sinds op : Datum) : Bool := sinds.leeftijdBereikt op 1
 def art1_253s_magWeghalen (metInstemmingGeplaatst : Bool) (sinds op : Datum) (toestemmingVerzorgers toestemmingRechtbank : Bool) : Bool :=
   !(metInstemmingGeplaatst && pleegjaar sinds op) || toestemmingVerzorgers || toestemmingRechtbank
 
-/-- Art. 1:253s lid 3: een afwijzing geldt hoogstens zes maanden, tenzij voor het einde een ondertoezichtstelling of beëindiging van het gezag is verzocht; dan tot het gewijsde daarop. -/
+/-- **Een dag voor het jaar om is, halen ouders hun kind nog zelf op; daarna niet meer zonder toestemming.** Was het kind er zonder hun instemming, dan geldt het artikel niet. -/
+theorem art1_253s_eenJaar : let sinds : Datum := ⟨2023, 2, 9⟩
+    art1_253s_magWeghalen true sinds ⟨2024, 2, 8⟩ false false = true ∧ art1_253s_magWeghalen true sinds ⟨2024, 2, 9⟩ false false = false ∧ art1_253s_magWeghalen true sinds ⟨2024, 2, 9⟩ false true = true ∧
+      art1_253s_magWeghalen true sinds ⟨2024, 2, 9⟩ true false = true ∧ art1_253s_magWeghalen false sinds ⟨2024, 2, 9⟩ false false = true := by decide +kernel
+
+/-- Een verzoek om ondertoezichtstelling of beëindiging van het gezag. -/
 @[artikel "1:253s" 3]
-def art1_253s_afwijzingTot (beschikking termijn : Dag) (maatregelGewijsde : Option Dag) : Dag :=
-  maatregelGewijsde.getD (min termijn (Kalender.maandenLater beschikking 6))
+structure Maatregelverzoek where
+  aanhangig : Dag
+  /-- De dag waarop er bij gewijsde op is beslist; `none`: nog niet. -/
+  gewijsde : Option Dag := none
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253s lid 3: de laatste dag waarop de afwijzing geldt; `none`: het einde staat nog niet vast. De rechtbank bepaalt een termijn van hoogstens zes maanden. Is voor het einde daarvan een ondertoezichtstelling of beëindiging van het gezag verzocht, dan
+"blijft" de beschikking gelden tot op dat verzoek bij gewijsde is beslist. Gekozen lezing: een gewijsde binnen de termijn verkort haar niet. -/
+@[artikel "1:253s" 3]
+def art1_253s_afwijzingTot (beschikking termijn : Dag) (maatregel : Option Maatregelverzoek) : Option Dag :=
+  let einde := min termijn (Kalender.maandenLater beschikking 6)
+  match maatregel with
+  | some m => if m.aanhangig ≤ einde then m.gewijsde.map (max einde) else some einde
+  | none => some einde
+
+/-- **Een verzoek om ondertoezichtstelling houdt de afwijzing alleen in stand als het voor het einde van de termijn is gedaan.** Dan blijft zij gelden zolang er niet onherroepelijk is beslist; een verzoek daarna brengt haar niet terug. -/
+theorem art1_253s_lid3_opTijd (b t a : Dag) (g : Option Dag) (h : min t (Kalender.maandenLater b 6) < a) :
+    art1_253s_afwijzingTot b t (some ⟨a, g⟩) = art1_253s_afwijzingTot b t none ∧ (∀ v, v ≤ min t (Kalender.maandenLater b 6) → art1_253s_afwijzingTot b t (some ⟨v, none⟩) = none) := by
+  refine ⟨?_, fun v hv => ?_⟩
+  · simp only [art1_253s_afwijzingTot, Nat.not_le.mpr h, ite_false]
+  · simp only [art1_253s_afwijzingTot, hv, ite_true, Option.map_none]
+
+/-- **Zonder zo'n verzoek geldt de afwijzing nooit langer dan zes maanden, en een snelle beslissing maakt haar niet korter dan de termijn.** -/
+theorem art1_253s_lid3_zesMaanden (b t a g e : Dag) : (art1_253s_afwijzingTot b t none = some e → e ≤ Kalender.maandenLater b 6) ∧
+    (art1_253s_afwijzingTot b t (some ⟨a, some g⟩) = some e → min t (Kalender.maandenLater b 6) ≤ e) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · simp only [art1_253s_afwijzingTot, Option.some.injEq] at h; subst h; exact Nat.min_le_right _ _
+  · simp only [art1_253s_afwijzingTot] at h
+    split at h
+    · simp only [Option.map_some, Option.some.injEq] at h; subst h; exact Nat.le_max_left _ _
+    · simp only [Option.some.injEq] at h; subst h; exact Nat.le_refl _
 
 /-! ## Gezag met een ander dan een ouder (art. 1:253t–1:253y) -/
 
@@ -569,23 +1138,64 @@ theorem art1_253t_nietDrie (g : GezagMetAnder) (h : g.ouderHeeftGezagAlleen = fa
 def naamswijzigingBijGezag (leeftijdKind : Nat) (kindStemdeIn hoofdverzoekToegewezen belangVerzet : Bool) : Bool :=
   hoofdverzoekToegewezen && !belangVerzet && (decide (leeftijdKind < 12) || kindStemdeIn)
 
-/-- Art. 1:253v lid 1–3, 5 en 6: wat voor de ouder en de ander samen ook geldt. -/
-@[artikel "1:253v" 1, artikel "1:253v" 2]
-def art1_253v_vanToepassing : List String :=
-  ["1:246", "1:247", "1:249", "1:250", "1:253a", "1:253i", "1:253j", "1:253k", "1:253l", "1:253m", "1:253n", "1:253q lid 1", "1:253q lid 2", "1:253r", "1:253s"]
+/-- Art. 1:253v lid 1–3, 5 en 6: wat voor het gezamenlijk gezag van de ouder en de ander overeenkomstig geldt. Art. 1:253i niet als de ouder "het bewind niet voert ingevolge artikel 253i, vierde lid, onder a of c" (lid 2). De afdelingen 4 en 5 (lid 6) zijn die
+over ondertoezichtstelling en beëindiging van het gezag. -/
+@[artikel "1:253v" 1, artikel "1:253v" 2, artikel "1:253v" 3, artikel "1:253v" 5, artikel "1:253v" 6]
+def art1_253v_vanToepassing (bewind : Bewindsafwijking) : List String :=
+  ["1:246", "1:247", "1:249", "1:250", "1:253a", "1:253j", "1:253k", "1:253l", "1:253m", "1:253n", "1:253q lid 1", "1:253q lid 2", "1:253r", "1:253s", "titel 14, afdeling 4", "titel 14, afdeling 5"] ++
+    (if bewind == .ouderZonderGezag || bewind == .schenkerOfErflater then [] else ["1:253i"])
 
-/-- Art. 1:253v lid 3, 5 en 6: eindigt het gezamenlijk gezag of dat van de ouder, dan krijgt de ander het niet alleen en komt er geen voogd voordat de ouder zonder gezag een kans kreeg om het te vragen. Lid 4: is de ander
-voogd geworden, dan kan een ouder altijd bij gewijzigde omstandigheden terugkomen. -/
-@[artikel "1:253v" 3, artikel "1:253v" 4, artikel "1:253v" 5, artikel "1:253v" 6]
+/-- **Voert de andere ouder het bewind, dan krijgt een nieuwe partner dat er met het gezag niet bij.** Ondertoezichtstelling en beëindiging van het gezag gelden ook voor het gezag van de partner. -/
+theorem art1_253v_lid2_bewind (b : Bewindsafwijking) : (art1_253v_vanToepassing .ouderZonderGezag).contains "1:253i" = false ∧ (art1_253v_vanToepassing .schenkerOfErflater).contains "1:253i" = false ∧
+    (art1_253v_vanToepassing .geen).contains "1:253i" = true ∧ (art1_253v_vanToepassing .gemeenschappelijkeGoederen).contains "1:253i" = true ∧
+    (art1_253v_vanToepassing b).contains "titel 14, afdeling 4" = true ∧ (art1_253v_vanToepassing b).contains "titel 14, afdeling 5" = true ∧ (art1_253v_vanToepassing b).contains "1:248" = false := by
+  cases b <;> decide
+
+/-- Art. 1:253v lid 3, 5 en 6: eindigt het gezamenlijk gezag of dat van de ouder, dan krijgt de ander het niet alleen en komt er geen voogd voordat de ouder zonder gezag een kans kreeg om het te vragen. -/
+@[artikel "1:253v" 3, artikel "1:253v" 5, artikel "1:253v" 6]
 def art1_253v_magBeslissen (andereOuderEr gelegenheidGeboden : Bool) : Bool := !andereOuderEr || gelegenheidGeboden
 
-/-- Art. 1:253w: de laatste dag waarop de ander onderhoudsplichtig is na het einde van het gezamenlijk gezag: zo lang als het gezag duurde, of langer als de rechter dat bepaalt, maar nooit na de 21ste verjaardag van het kind. Eindigde het
-gezag door de meerderjarigheid, dan tot 21. -/
+/-- **De ouder zonder gezag moet eerst worden gehoord voordat de partner alleen verdergaat.** Is er geen andere ouder, dan hoeft er niet te worden gewacht. -/
+theorem art1_253v_gelegenheid (g : Bool) : art1_253v_magBeslissen true g = g ∧ art1_253v_magBeslissen false g = true := by cases g <;> decide
+
+/-- Art. 1:253v lid 4: heeft de rechtbank na het einde van het gezamenlijk gezag de ander met de voogdij belast, dan kan zij "te allen tijde wegens wijziging van omstandigheden op verzoek van de ouders of van één van hen in het belang van het kind" een ouder of
+beide ouders met het gezag belasten. -/
+@[artikel "1:253v" 4]
+def art1_253v_lid4_kan (anderKreegVoogdij doorOuder omstandighedenGewijzigd belangKind : Bool) : Bool := anderKreegVoogdij && doorOuder && omstandighedenGewijzigd && belangKind
+
+/-- **Tegen een stiefouder die voogd werd, helpt het niet dat de rechter destijds onjuiste gegevens had.** Bij art. 1:253h, 1:253n en 1:253o is dat wel een grond; lid 4 noemt alleen gewijzigde omstandigheden. -/
+theorem art1_253v_lid4_onjuisteGegevens (v o b : Bool) : art1_253v_lid4_kan v o false b = false ∧ wijzigingsgrond false true = true ∧ art1_253v_lid4_kan true true true true = true ∧
+    art1_253v_lid4_kan true false true b = false ∧ art1_253v_lid4_kan true true true false = false := by cases v <;> cases o <;> cases b <;> decide
+
+/-- Art. 1:253w: de eerste dag waarop de ander na het einde van het gezamenlijk gezag niet meer onderhoudsplichtig is. Na een beslissing van de rechter of het overlijden van de ouder duurt de plicht even lang voort als het gezag heeft geduurd, of langer als de
+rechter dat in bijzondere omstandigheden op verzoek van de ouder of de ander bepaalt, maar "uiterlijk" tot het kind 21 is (`kind21`: de 21ste verjaardag). Eindigde het gezag door de meerderjarigheid, dan tot 21. -/
 @[artikel "1:253w"]
 def art1_253w_onderhoudTot (gezagVanaf gezagTot : Dag) (kind21 : Dag) (doorMeerderjarigheid : Bool) (rechterTot : Option Dag := none) : Dag :=
   if doorMeerderjarigheid then kind21 else min kind21 (max (gezagTot + (gezagTot - gezagVanaf)) (rechterTot.getD 0))
 
-/-- **Wie als stiefouder twee jaar gezag had, betaalt na de breuk nog twee jaar.** Een vader zonder gezag betaalt tot de 21ste verjaardag, ongeacht hoe lang hij meezorgde (art. 1:395a). -/
+/-- Hoe het gezamenlijk gezag van de ouder en de ander is geëindigd. -/
+@[artikel "1:253w"]
+structure Stiefgezagseinde where
+  op : Dag
+  doorMeerderjarigheid : Bool
+  /-- De langere termijn die de rechter bepaalde: de eerste dag zonder plicht. -/
+  rechterTot : Option Dag := none
+  deriving DecidableEq, Repr
+
+/-- Art. 1:253w, eerste tot en met vierde zin: is de ander op deze dag onderhoudsplichtig jegens het kind? Tijdens het gezamenlijk gezag altijd, en daarna zo lang als `art1_253w_onderhoudTot` zegt, maar nooit vanaf de 21ste verjaardag. -/
+@[artikel "1:253w"]
+def art1_253w_plichtig (gezagVanaf kind21 : Dag) (einde : Option Stiefgezagseinde) (op : Dag) : Bool :=
+  decide (gezagVanaf ≤ op) && decide (op < kind21) && match einde with
+    | none => true
+    | some e => decide (op < e.op) || decide (op < art1_253w_onderhoudTot gezagVanaf e.op kind21 e.doorMeerderjarigheid e.rechterTot)
+
+/-- **Wie samen met de moeder het gezag heeft, betaalt mee zolang dat duurt; werd het kind onder dat gezag achttien, dan tot de dag voor zijn 21ste verjaardag.** -/
+theorem art1_253w_eenentwintig (v k e : Dag) (h : v < k) (x : Option Stiefgezagseinde) : art1_253w_plichtig v k none v = true ∧ art1_253w_plichtig v k (some ⟨e, true, none⟩) (k - 1) = true ∧ art1_253w_plichtig v k x k = false := by
+  have h1 : v ≤ k - 1 := Nat.le_sub_one_of_lt h
+  have h2 : k - 1 < k := Nat.sub_one_lt_of_lt h
+  simp [art1_253w_plichtig, art1_253w_onderhoudTot, h, h1, h2]
+
+/-- **Wie als stiefouder twee jaar gezag had, betaalt na de breuk nog twee jaar.** Voor een ouder hangt het niet van het gezag af: `art1_253w_vader` in `GezagKoppelingen.lean`. -/
 theorem art1_253w_spiegel (v d k : Nat) (h : v + 2 * d ≤ k) : art1_253w_onderhoudTot v (v + d) k false = v + 2 * d := by
   have hulp (k v d : Nat) (h : v + 2 * d ≤ k) : min k (max (v + d + (v + d - v)) 0) = v + 2 * d := by omega
   exact hulp k v d h

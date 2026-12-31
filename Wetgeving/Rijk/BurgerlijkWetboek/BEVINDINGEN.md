@@ -55,10 +55,13 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Gezag en kinderbescherming
 
-- **De maatregel van 1:241 lid 3 vervalt zodra het kind zes maanden is**, ook als het zonder toestemming was opgenomen (`art1_241_uitgezeten`).
+- **Is een baby zonder toestemming als pleegkind opgenomen, dan kan de kinderrechter daarom alleen ingrijpen tot het kind zes maanden is** (1:241 lid 3, `art1_241_uitgezeten`). Een maatregel van daarvoor loopt
+  door, en is ingrijpen dringend nodig, dan kan het ook later nog (lid 2).
 - **1:243 noemt adoptie in lid 4 maar niet in lid 1** (`art1_243_adoptie`).
 - **Erkenning met vervangende toestemming en gerechtelijke vaststelling geven niet vanzelf gezag** (1:251b, `art1_251b_vervangend`, `art1_251b_vaststelling`).
 - **1:253ha geldt alleen voor een vrouw** (`art1_253ha_alleenVrouw`).
+- **1:253n noemt gezamenlijk gezag dat de rechter op grond van 1:253c of 1:253d gaf niet.** Het lid somt 1:251 lid 2, 1:251b lid 1, 1:252 lid 1, 1:253q lid 5 en 1:277 lid 1 op, en 1:253o gaat alleen over een ouder die
+  alleen met het gezag is belast. Langs welke weg een van de ouders zulk gezamenlijk gezag kan laten eindigen, zegt de tekst dus niet (`art1_253n_253cOntbreekt`).
 - **1:262 lid 1 verwijst naar 1:255 lid 5; bedoeld is lid 4.**
 - **Een kind kan zijn eigen ondertoezichtstelling niet vragen, maar sommige verzoekers kunnen haar wel laten beginnen en niet laten eindigen** (`art1_255_kindNietZelf`, `art1_261_eenrichting`).
 - Redactie: 1:267 en 1:267a ("het noodzakelijk is", "kan ... te stellen"), 1:253 lid 1 ("partnerschap aangegaan") en 1:253q lid 4 ("een rechtspersoon een daartoe").
