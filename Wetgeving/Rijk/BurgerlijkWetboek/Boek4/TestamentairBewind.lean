@@ -248,9 +248,9 @@ theorem art4_161_vrijgesteld : let r : Rekeningplicht := { vorige := Datum.nr �
     { r with vorige := Datum.nr ⟨2027, 1, 1⟩, vorigeVoorRechter := some (Datum.nr ⟨2025, 1, 1⟩), omDeJaren := some 3 }.tenOverstaanVanRechter (Datum.nr ⟨2028, 1, 1⟩) = true ∧ { r with volgende := some (Datum.nr ⟨2025, 4, 1⟩) }.tenOverstaanVanRechter (Datum.nr ⟨2025, 4, 1⟩) = true ∧
     { r with volgende := some (Datum.nr ⟨2025, 4, 1⟩) }.verschuldigd (Datum.nr ⟨2025, 4, 1⟩) = true ∧ { r with doorRechterBenoemd := false }.tenOverstaanVanRechter na = false := by decide +kernel
 
-/-- Art. 4:161 lid 4 met art. 1:377: de laatste dag van vorderingen over het bewind: vijf jaar na het einde, zoals bij de voogdij. -/
+/-- Art. 4:161 lid 4 met art. 1:377: de laatste dag van vorderingen over het bewind: vijf jaar na het einde, zoals bij de voogdij, maar niet zolang de eindrekening niet is gesloten (art. 3:321 lid 1 onder c en lid 2, `verlengingen`). -/
 @[artikel "4:161" 4]
-def art4_161_lid4_verjaard (eindeBewind op : Dag) : Bool := art1_377_verjaard eindeBewind op
+def art4_161_lid4_verjaard (eindeBewind op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := art1_377_verjaard eindeBewind op stuitingen verlengingen
 
 /-- Art. 4:161 lid 4: wat er uit de voogdijrekening (paragraaf 10 en 11: art. 1:360–1:362 en 1:372–1:376) verder overeenkomstig geldt. Art. 1:374 lid 3 (niet meewerken) verwijst naar art. 771 en volgende Rv en staat hier niet in. -/
 @[artikel "4:161" 4]
@@ -290,7 +290,8 @@ theorem art4_161_lid4_kwijting : (Voogdijrekeningregel.kwijtingVooraf false).gev
     (Voogdijrekeningregel.kostenVoorRechthebbende 1000 400).gevolg = true ∧ (Voogdijrekeningregel.kostenVoorRechthebbende 1000 0).gevolg = false ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder false).gevolg = false ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder true).gevolg = true ∧ (Voogdijrekeningregel.schadeVaststellen true false).gevolg = false ∧
     (Voogdijrekeningregel.schadeVaststellen true true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen false).gevolg = false := by decide
 
-theorem art4_161_lid4_vijfJaar : art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 1⟩) = false ∧ art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) = true := by decide +kernel
+theorem art4_161_lid4_vijfJaar : art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 1⟩) = false ∧ art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) = true ∧
+    art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) [] [{ grond := .bewindvoerder, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2020, 1, 1⟩) }] = false := by decide +kernel
 
 /-- Art. 4:162: wat bij elke rekening wordt uitgekeerd: de netto-opbrengst min het loon, zoals bij beschermingsbewind (art. 1:446). `bijInstelling`: hoeveel er volgens de instelling van het bewind wordt uitgekeerd, als die iets anders bepaalt (lid 1). Is onzeker wie recht heeft of kan die niets ontvangen, dan
 blijft het onder bewind, tenzij de uiterste wil of de kantonrechter anders bepaalt (`tochUitkeren`, lid 2). -/

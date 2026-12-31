@@ -97,6 +97,10 @@ def art1_282_regeling (r : Gezagsregeling) (gezamenlijk doorVoogd : Bool) (f : O
 @[artikel "1:282" 5]
 def art1_282_wijzigen (verbod : Option Ontzegging) (op : Dag) (omstandighedenGewijzigd onjuisteGegevens : Bool) : Bool := art1_253a_lid4_wijzigen verbod op omstandighedenGewijzigd onjuisteGegevens
 
+/-- Art. 1:282 lid 5 met 1:253a lid 4 en 1:377g: kan de rechtbank op wens van het kind ambtshalve beslissen of wijzigen? -/
+@[artikel "1:282" 5]
+def art1_282_opWensKind (steltPrijsOp : Bool) (leeftijd : Nat) (redelijkeWaardering : Bool) : Bool := art1_377g_ambtshalve steltPrijsOp leeftijd redelijkeWaardering
+
 /-- Art. 1:282 lid 5 met 1:253a lid 5: kan zij een dwangmiddel opleggen? Pas na een mislukt vergelijk. -/
 @[artikel "1:282" 5]
 def art1_282_dwangmiddel (vergelijkBeproefd vergelijkBereikt belangKindVerzet : Bool) : Bool := art1_253a_dwangmiddel vergelijkBeproefd vergelijkBereikt belangKindVerzet
@@ -105,10 +109,11 @@ def art1_282_dwangmiddel (vergelijkBeproefd vergelijkBereikt belangKindVerzet : 
 @[artikel "1:282" 5]
 def art1_282_behandelenVoor (verzoek : Dag) : Dag := art1_253a_behandelenVoor verzoek
 
-/-- **Twee voogden die het niet eens worden over waar het kind woont, krijgen binnen zes weken een zitting, zoals ouders.** Een contactverbod vraagt ook hier een zware grond, en een dwangsom eerst een poging tot een vergelijk. -/
+/-- **Twee voogden die het niet eens worden over waar het kind woont, krijgen binnen zes weken een zitting, zoals ouders.** Een contactverbod vraagt ook hier een zware grond, en een dwangsom eerst een poging tot een vergelijk. Ook een kind van twaalf onder voogdij kan de rechtbank zelf tot een beslissing brengen. -/
 theorem art1_282_lid5_zoalsOuders (l : Nat) (op : Dag) (d : Bool) : art1_282_regeling .hoofdverblijfplaats true true { leeftijdKind := l } = true ∧ art1_282_regeling .tijdelijkContactverbod true true { leeftijdKind := l } = false ∧ art1_282_regeling .hoofdverblijfplaats false d { leeftijdKind := l } = false ∧
-    art1_282_wijzigen none op false false = false ∧ art1_282_wijzigen none op true false = true ∧ art1_282_dwangmiddel false false d = false ∧ art1_282_dwangmiddel true false false = true ∧ art1_282_behandelenVoor (Datum.nr ⟨2026, 3, 1⟩) = Datum.nr ⟨2026, 4, 12⟩ := by
-  refine ⟨by simp [art1_282_regeling, Gezagsregeling.vaststelbaar], by simp [art1_282_regeling, Gezagsregeling.vaststelbaar, Ontzeggingsfeiten.ontzeggen], by simp [art1_282_regeling, Gezagsregeling.vaststelbaar], rfl, rfl, rfl, rfl, by decide +kernel⟩
+    art1_282_wijzigen none op false false = false ∧ art1_282_wijzigen none op true false = true ∧ art1_282_dwangmiddel false false d = false ∧ art1_282_dwangmiddel true false false = true ∧ art1_282_behandelenVoor (Datum.nr ⟨2026, 3, 1⟩) = Datum.nr ⟨2026, 4, 12⟩ ∧
+    art1_282_opWensKind true 12 false = true ∧ art1_282_opWensKind true 11 false = false ∧ art1_282_opWensKind true 11 true = true ∧ art1_282_opWensKind false 12 true = false := by
+  refine ⟨by simp [art1_282_regeling, Gezagsregeling.vaststelbaar], by simp [art1_282_regeling, Gezagsregeling.vaststelbaar, Ontzeggingsfeiten.ontzeggen], by simp [art1_282_regeling, Gezagsregeling.vaststelbaar], rfl, rfl, rfl, rfl, by decide +kernel, by decide, by decide, by decide, by decide⟩
 
 /-! ## De naam bij gezamenlijke voogdij (art. 1:282 lid 7) -/
 

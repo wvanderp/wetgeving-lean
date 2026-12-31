@@ -81,6 +81,8 @@ structure Omgangsbeschikking where
   /-- Met wie het kind volgens deze beslissing wel of geen omgang heeft. -/
   met : String
   besluit : Omgangsbesluit
+  /-- De dag waarop de rechter besliste, en die waarop de beslissing gaat werken. -/
+  gegeven : Dag
   vanaf : Dag
   /-- De laatste dag; `none`: voor onbepaalde tijd. -/
   totEnMet : Option Dag := none
@@ -89,23 +91,24 @@ structure Omgangsbeschikking where
 @[artikel "1:377a" 2]
 def Omgangsbeschikking.geldtOp (b : Omgangsbeschikking) (op : Dag) : Bool := decide (b.vanaf ≤ op) && b.totEnMet.all fun d => decide (op ≤ d)
 
-/-- De jongste beslissing over de omgang met deze persoon die op deze dag al werkt; zij komt in de plaats van de eerdere (art. 1:377e). Bij dezelfde dag telt de laatste in de lijst. -/
+/-- De laatst gegeven beslissing over de omgang met deze persoon die op deze dag al werkt; zij komt in de plaats van de eerder gegeven (art. 1:377e), ook als die pas later zouden ingaan. Bij dezelfde dag telt de laatste in de lijst. -/
 @[artikel "1:377a" 2, artikel "1:377e" 1]
 def jongsteOmgangsbeschikking (beschikkingen : List Omgangsbeschikking) (naam : String) (op : Dag) : Option Omgangsbeschikking :=
-  beschikkingen.foldl (fun j b => if b.met == naam && decide (b.vanaf ≤ op) && j.all (fun x => decide (x.vanaf ≤ b.vanaf)) then some b else j) none
+  beschikkingen.foldl (fun j b => if b.met == naam && decide (b.vanaf ≤ op) && j.all (fun x => decide (x.gegeven ≤ b.gegeven)) then some b else j) none
 
 /-- Art. 1:377a lid 1 en 2: is er op deze dag recht op omgang tussen het kind en deze persoon (`naam`)? Het recht bestaat ook zonder regeling, en rust zolang een ontzegging geldt die niet door een latere beslissing is vervangen. -/
 @[artikel "1:377a" 1, artikel "1:377a" 2]
 def Omgangspartij.rechtOp (p : Omgangspartij) (naam : String) (beschikkingen : List Omgangsbeschikking) (op : Dag) : Bool :=
   p.rechtVanKind && !(jongsteOmgangsbeschikking beschikkingen naam op).any fun b => b.besluit == .ontzegging && b.geldtOp op
 
-/-- **Is de omgang voor een jaar ontzegd, dan is het recht daarna vanzelf terug**, en bij een ontzegging voor onbepaalde tijd zodra de rechter alsnog een regeling geeft. Loopt een regeling af, dan blijft het recht bestaan. De ontzegging van de vader raakt oma niet. Een buurman zonder nauwe band kan
+/-- **Is de omgang voor een jaar ontzegd, dan is het recht daarna vanzelf terug**, en bij een ontzegging voor onbepaalde tijd zodra de rechter alsnog een regeling geeft. Loopt een regeling af, dan blijft het recht bestaan. Een regeling die eerder was gegeven maar pas later ingaat, zet een ontzegging niet opzij. De ontzegging van de vader raakt oma niet. Een buurman zonder nauwe band kan
 niets vragen, en ontzeggen zonder grond kan niemand. -/
-theorem art1_377a_bepaaldeTijd (f : Ontzeggingsfeiten) (b : Omgangsbesluit) (h : f.ontzeggen = false) (p : Omgangspartij) : let een : Omgangsbeschikking := { met := "vader", besluit := .ontzegging, vanaf := 10, totEnMet := some 20 }; let vader := Omgangspartij.ouderZonderGezag.rechtOp "vader"
-    let altijd := { een with totEnMet := none }; let regeling : Omgangsbeschikking := { met := "vader", besluit := .regeling, vanaf := 400, totEnMet := some 450 }
-    vader [een] 20 = false ∧ vader [een] 21 = true ∧ vader [een] 9 = true ∧ vader [altijd] 5000 = false ∧ vader [altijd, regeling] 399 = false ∧ vader [altijd, regeling] 500 = true ∧ vader [regeling, altijd] 500 = true ∧ vader [regeling, { altijd with vanaf := 500 }] 500 = false ∧
+theorem art1_377a_bepaaldeTijd (f : Ontzeggingsfeiten) (b : Omgangsbesluit) (h : f.ontzeggen = false) (p : Omgangspartij) : let een : Omgangsbeschikking := { met := "vader", besluit := .ontzegging, gegeven := 10, vanaf := 10, totEnMet := some 20 }; let vader := Omgangspartij.ouderZonderGezag.rechtOp "vader"
+    let altijd := { een with totEnMet := none }; let regeling : Omgangsbeschikking := { met := "vader", besluit := .regeling, gegeven := 390, vanaf := 400, totEnMet := some 450 }
+    vader [een] 20 = false ∧ vader [een] 21 = true ∧ vader [een] 9 = true ∧ vader [altijd] 5000 = false ∧ vader [altijd, regeling] 399 = false ∧ vader [altijd, regeling] 500 = true ∧ vader [regeling, altijd] 500 = true ∧ vader [regeling, { altijd with gegeven := 480, vanaf := 500 }] 500 = false ∧
+    vader [{ regeling with gegeven := 5 }, altijd] 420 = false ∧ vader [altijd, { regeling with gegeven := 10 }] 420 = true ∧ vader [{ regeling with gegeven := 10 }, altijd] 420 = false ∧
     (Omgangspartij.ander true).rechtOp "oma" [altijd] 500 = true ∧ b.kan (.ander false) f = false ∧ Omgangsbesluit.ontzegging.kan p f = false ∧ Omgangsbesluit.regeling.kan (.ander true) f = true := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, by simp [Omgangsbesluit.kan, h], rfl⟩
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, by simp [Omgangsbesluit.kan, h], rfl⟩
 
 /-- Art. 1:377b lid 1: moet de ouder met gezag de ander op de hoogte stellen? Over "gewichtige aangelegenheden met betrekking tot de persoon en het vermogen van het kind", als die ander geen gezag heeft; tenzij de rechter het lid buiten toepassing liet (lid 2). -/
 @[artikel "1:377b" 1, artikel "1:377b" 2]

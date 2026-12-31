@@ -68,8 +68,8 @@ def Zorgaangelegenheid.bewindvoerderBevoegd (a : Zorgaangelegenheid) (tevensMent
 
 /-- **Een mentor gaat niet over geld, en een bewindvoerder niet over zorg.** Wie beide nodig heeft, krijgt twee maatregelen of curatele. Het mentorschap laat de betrokkene vrij over zijn geld te beslissen; staat het onder bewind, dan geldt art. 1:438. -/
 theorem art1_453_gescheiden (h : Mentorhandeling) (g : Bool) : { h with over := .vermogen }.mentorBevoegd = false ∧ { h with over := .vermogen }.betrokkeneBevoegd = true ∧
-    Zorgaangelegenheid.zorg.bewindvoerderBevoegd false g = false ∧ Zorgaangelegenheid.zorg.bewindvoerderBevoegd true g = true ∧ Zorgaangelegenheid.vermogen.bewindvoerderBevoegd false true = true := by
-  refine ⟨by simp [Mentorhandeling.mentorBevoegd], by simp [Mentorhandeling.betrokkeneBevoegd], rfl, rfl, rfl⟩
+    Zorgaangelegenheid.zorg.bewindvoerderBevoegd false g = false ∧ Zorgaangelegenheid.zorg.bewindvoerderBevoegd true g = true ∧ Zorgaangelegenheid.vermogen.bewindvoerderBevoegd false true = true ∧ Zorgaangelegenheid.anderPersoonlijk.bewindvoerderBevoegd g g = false := by
+  refine ⟨by simp [Mentorhandeling.mentorBevoegd], by simp [Mentorhandeling.betrokkeneBevoegd], rfl, rfl, rfl, rfl⟩
 
 /-- Wat een mentor doet. -/
 @[artikel "1:453" 2, artikel "1:453" 3, artikel "1:453" 4]
@@ -129,7 +129,7 @@ def art1_453a_onbevoegd (geboren op : Datum) (maatregelen : List (LopendeMaatreg
 /-- **Met een verklaring van de rechter kan een ouder onder mentorschap het gezag niet uitoefenen, zolang het mentorschap loopt.** Zonder die verklaring geldt alleen art. 1:246 zelf. -/
 theorem art1_453a_mentorschap : let m : LopendeMaatregel := { soort := .mentorschap, vanaf := Datum.nr ⟨2024, 1, 1⟩, tot := some (Datum.nr ⟨2025, 1, 1⟩) }
     art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, true)] false false = true ∧ art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [(m, false)] false false = false ∧
-      art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2025, 1, 1⟩ [(m, true)] false false = false := by decide +kernel
+      art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2025, 1, 1⟩ [(m, true)] false false = false ∧ art1_453a_onbevoegd ⟨1990, 1, 1⟩ ⟨2024, 2, 9⟩ [({ m with soort := .bewind }, false), (m, true)] false false = true := by decide +kernel
 
 /-- **Kan een ouder door een blijvende stoornis het gezag niet uitoefenen, dan is hij onbevoegd, ook als de rechter bij het mentorschap niets over het gezag zei**; is de stoornis tijdelijk, dan niet. Is zijn curatele in hoger beroep vernietigd, dan telt die niet meer mee. -/
 theorem art1_453a_stoornis (g op : Datum) (l : List (LopendeMaatregel × Bool)) (c : List Curatele) : art1_453a_onbevoegd g op l true false c = true ∧

@@ -168,26 +168,26 @@ structure Voogdinlevering where
   volgensModel : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 1:338 lid 2 tot en met 4: voldoet dit aan de plicht van de voogd? De boedelbeschrijving is ondertekend en bevat de wijzigingen "tot het ogenblik dat zij wordt opgemaakt"; een verklaring in plaats daarvan moet volgens art. 1:339 volstaan. -/
+/-- Art. 1:338 lid 2 tot en met 4: voldoet dit aan de plicht van de voogd? De boedelbeschrijving is ondertekend en bevat de wijzigingen "tot het ogenblik dat zij wordt opgemaakt"; een verklaring in plaats daarvan moet volgens art. 1:339 volstaan, dus niet als de kantonrechter alsnog een beschrijving vroeg (`rechterVraagtBeschrijving`). -/
 @[artikel "1:338" 2, artikel "1:338" 3, artikel "1:338" 4]
-def Voogdinlevering.voldoet (i : Voogdinlevering) (begin' : Dag) (verlenging : Option Boedeltermijnverlenging := none) : Bool :=
+def Voogdinlevering.voldoet (i : Voogdinlevering) (begin' : Dag) (verlenging : Option Boedeltermijnverlenging := none) (rechterVraagtBeschrijving : Bool := false) : Bool :=
   i.schriftelijk && i.juisteGriffie && (i.soort.uiterlijk begin' verlenging).any (fun d => decide (i.op ≤ d)) && match i.soort with
     | .geldenEnEffecten => true
     | .boedelbeschrijving => match i.verklaringOver with
-      | some waarden => art1_339_verklaringVolstaat waarden false i.ondertekend i.volgensModel
+      | some waarden => !waarden.isEmpty && art1_339_verklaringVolstaat waarden rechterVraagtBeschrijving i.ondertekend i.volgensModel
       | none => i.ondertekend && decide (i.opgemaakt ≤ i.bijgewerktTot)
 
 /-- **Een lijst van de stand bij het begin van de voogdij is niet genoeg**: wat er sindsdien bij kwam of af ging, hoort erin. De opgave van de gelden hoeft niet te worden ondertekend, en een verklaring volstaat alleen bij een klein vermogen. -/
 theorem art1_338_bijgewerkt : let b := Datum.nr ⟨2024, 2, 9⟩; let i : Voogdinlevering := { soort := .boedelbeschrijving, op := Datum.nr ⟨2024, 10, 9⟩, opgemaakt := Datum.nr ⟨2024, 10, 1⟩, bijgewerktTot := Datum.nr ⟨2024, 10, 1⟩ }
     i.voldoet b = true ∧ { i with bijgewerktTot := b }.voldoet b = false ∧ { i with ondertekend := false }.voldoet b = false ∧ { i with op := Datum.nr ⟨2024, 10, 10⟩ }.voldoet b = false ∧ { i with juisteGriffie := false }.voldoet b = false ∧ { i with schriftelijk := false }.voldoet b = false ∧
-      { i with verklaringOver := some [11250], bijgewerktTot := b }.voldoet b = true ∧ { i with verklaringOver := some [1000000] }.voldoet b = false ∧ { i with verklaringOver := some [11250], ondertekend := false }.voldoet b = false ∧ { i with verklaringOver := some [11250], volgensModel := false }.voldoet b = false ∧
+      { i with verklaringOver := some [11250], bijgewerktTot := b }.voldoet b = true ∧ { i with verklaringOver := some [1000000] }.voldoet b = false ∧ { i with verklaringOver := some [5000] }.voldoet b none true = false ∧ { i with verklaringOver := some [] }.voldoet b = false ∧ { i with verklaringOver := some [11250], ondertekend := false }.voldoet b = false ∧ { i with verklaringOver := some [11250], volgensModel := false }.voldoet b = false ∧
       ({ soort := .geldenEnEffecten, op := Datum.nr ⟨2024, 4, 5⟩, ondertekend := false, opgemaakt := b + 1, bijgewerktTot := b } : Voogdinlevering).voldoet b = true ∧ art1_338_geinventariseerd (b + 7) (some (b + 7)) = true ∧
       art1_338_geinventariseerd (b + 7) (some (b + 8)) = false ∧ art1_338_geinventariseerd (b + 7) none = false := by decide +kernel
 
 /-- **Twee kinderen halen de gezamenlijke grens nooit als elk onder de zijne blijft; vanaf drie kinderen telt zij pas.** Heeft een van de twee € 12.000, dan moet er voor beiden een beschrijving komen. -/
 theorem art1_339_tweeKinderen (a b : Nat) : art1_339_verklaringVolstaat [a, b] = (decide (a ≤ 11250) && decide (b ≤ 11250)) ∧ art1_339_verklaringVolstaat [8000, 8000, 8000] = false ∧ art1_339_verklaringVolstaat [12000, 1000] = false ∧
-    art1_339_verklaringVolstaat [7500, 7500, 7500] = true ∧ art1_339_verklaringVolstaat [a] false false true = false ∧ art1_339_verklaringVolstaat [a] false true false = false := by
-  refine ⟨?_, by decide, by decide, by decide, by simp [art1_339_verklaringVolstaat], by simp [art1_339_verklaringVolstaat]⟩
+    art1_339_verklaringVolstaat [7500, 7500, 7500] = true ∧ art1_339_verklaringVolstaat [7500, 7500, 7501] = false ∧ art1_339_verklaringVolstaat [a] false false true = false ∧ art1_339_verklaringVolstaat [a] false true false = false := by
+  refine ⟨?_, by decide, by decide, by decide, by decide, by simp [art1_339_verklaringVolstaat], by simp [art1_339_verklaringVolstaat]⟩
   rw [Bool.eq_iff_iff]
   simp [art1_339_verklaringVolstaat]
   exact fun ha hb => decide_eq_true (by omega)
@@ -202,13 +202,13 @@ def art1_340_oproepenVoor (eindeTermijn : Dag) (ingeleverd : Option Dag) : Optio
   if ingeleverd.any fun d => decide (d ≤ eindeTermijn) then none else AlgemeneTermijnenwet.einddag eindeTermijn (.dagen 10)
 
 /-- **Wie op tijd inlevert, wordt niet opgeroepen; wie een dag te laat is wel.** De tien dagen na 9 oktober 2024 eindigen op een zaterdag, dus loopt de termijn tot maandag. -/
-theorem art1_340_opgeroepen (e d : Dag) (h : d ≤ e) : art1_340_oproepenVoor e (some d) = none ∧ art1_340_oproepenVoor e (some (e + 1)) = art1_340_oproepenVoor e none ∧ art1_340_oproepenVoor (Datum.nr ⟨2024, 10, 9⟩) none = some (Datum.nr ⟨2024, 10, 21⟩) ∧
+theorem art1_340_opgeroepen (e d : Dag) (h : d ≤ e) : art1_340_oproepenVoor e (some d) = none ∧ art1_340_oproepenVoor e (some (e + 1)) = art1_340_oproepenVoor e none ∧ art1_340_oproepenVoor (Datum.nr ⟨2024, 10, 9⟩) none = some (Datum.nr ⟨2024, 10, 21⟩) ∧ art1_340_oproepenVoor (Datum.nr ⟨2024, 10, 1⟩) none = some (Datum.nr ⟨2024, 10, 11⟩) ∧
     art1_339_alsnogVoor (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 10, 9⟩) := by
-  refine ⟨by simp [art1_340_oproepenVoor, h], ?_, by decide +kernel, by decide +kernel⟩
+  refine ⟨by simp [art1_340_oproepenVoor, h], ?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
   have : ¬ e + 1 ≤ e := Nat.not_succ_le_self e
   simp [art1_340_oproepenVoor, this]
 
-/-- Art. 1:341 lid 1: kan de voogd zijn vordering op het kind uitoefenen? Gaf hij haar niet op in de boedelbeschrijving of verklaring, dan "niet voor diens meerderjarigheid". Dat geldt voor wat hij toen "heeft te vorderen", niet voor een vordering die daarna ontstond (`naOpgave`). -/
+/-- Art. 1:341 lid 1: kan de voogd zijn vordering op het kind uitoefenen? Gaf hij haar niet op in de boedelbeschrijving of verklaring, dan "niet voor diens meerderjarigheid". Dat geldt voor wat hij toen "heeft te vorderen", niet voor een vordering die daarna ontstond (`naOpgave`): na de laatste beschrijving, want bij een erfenis of gift moet hij opnieuw opgeven (art. 1:342 lid 1). -/
 @[artikel "1:341" 1]
 def art1_341_vorderingOpeisbaar (opgegeven kindMeerderjarig : Bool) (naOpgave : Bool := false) : Bool := opgegeven || kindMeerderjarig || naOpgave
 
@@ -247,9 +247,9 @@ def art1_342_inspecteurMeldt (aangifteBijHem ambtshalveBekend : Bool) : Bool := 
 /-- **Erft een kind tijdens de voogdij, dan begint de voogd opnieuw met opgeven; een bijbaan telt niet.** -/
 theorem art1_342_erfenis (o : Voogdopgave) (v b : Dag) (b1 : Bool) : let begin' := Datum.nr ⟨2020, 1, 1⟩; let erfenis := Datum.nr ⟨2024, 2, 9⟩
     Vermogensaanwas.erfopvolging.opgaveVoor .boedelbeschrijving erfenis begin' = some (Datum.nr ⟨2024, 10, 9⟩) ∧ Vermogensaanwas.schenking.opgaveVoor .geldenEnEffecten erfenis begin' = some (Datum.nr ⟨2024, 4, 5⟩) ∧
-    Vermogensaanwas.anders.opgaveVoor o v b = none ∧ Vermogensaanwas.making.opgaveVoor .boedelbeschrijving erfenis begin' (some erfenis) = none ∧ Vermogensaanwas.making.opgaveVoor .boedelbeschrijving (begin' - 1) begin' = none ∧
+    Vermogensaanwas.making.opgaveVoor .geldenEnEffecten erfenis erfenis = some (Datum.nr ⟨2024, 4, 5⟩) ∧ Vermogensaanwas.anders.opgaveVoor o v b = none ∧ Vermogensaanwas.making.opgaveVoor .boedelbeschrijving erfenis begin' (some erfenis) = none ∧ Vermogensaanwas.making.opgaveVoor .boedelbeschrijving (begin' - 1) begin' = none ∧
     art1_342_inspecteurMeldt true true = true ∧ art1_342_inspecteurMeldt true false = false ∧ art1_342_inspecteurMeldt false b1 = false := by
-  refine ⟨by decide +kernel, by decide +kernel, by simp [Vermogensaanwas.opgaveVoor, Vermogensaanwas.opnieuwBeschrijven], by decide +kernel, by decide +kernel, rfl, rfl, rfl⟩
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by simp [Vermogensaanwas.opgaveVoor, Vermogensaanwas.opnieuwBeschrijven], by decide +kernel, by decide +kernel, rfl, rfl, rfl⟩
 
 /-! ## Handelingen en de kantonrechter (art. 1:343–1:353) -/
 
@@ -534,9 +534,9 @@ def Voogdmachtiging.dekt (m : Voogdmachtiging) (h : Voogdhandeling) (onderwerp :
 
 /-- **Trekt de kantonrechter een algemene machtiging in, dan heeft de voogd vanaf die dag weer voor elke lening toestemming nodig.** Zijn eigen aankoop van het huis valt er nooit onder, en een machtiging voor het huis dekt het bos niet. -/
 theorem art1_356_ingetrokken (o : Dag) (w : String) (m : Voogdmachtiging) (n u s : Bool) : let algemeen : Voogdmachtiging := { vanaf := 10, ingetrokken := some 20 }; let huis : Voogdmachtiging := { algemeen with voor := some (.beschikken none, "huis") }
-    algemeen.dekt .lenenOfBorg "auto" 19 = true ∧ algemeen.dekt .lenenOfBorg "auto" 20 = false ∧ algemeen.dekt .lenenOfBorg "auto" 9 = false ∧ { algemeen with voorwaardenVervuld := false }.dekt .lenenOfBorg "auto" 19 = false ∧ { m with voor := none }.dekt .zelfKopenOfHuren w o = false ∧
+    algemeen.dekt .lenenOfBorg "auto" 19 = true ∧ algemeen.dekt .lenenOfBorg "auto" 20 = false ∧ algemeen.dekt .lenenOfBorg "auto" 9 = false ∧ algemeen.dekt .lenenOfBorg "auto" 10 = true ∧ { algemeen with ingetrokken := none }.dekt .lenenOfBorg "auto" 5000 = true ∧ { algemeen with voorwaardenVervuld := false }.dekt .lenenOfBorg "auto" 19 = false ∧ { m with voor := none }.dekt .zelfKopenOfHuren w o = false ∧
     huis.dekt (.beschikken none) "huis" 19 = true ∧ huis.dekt (.beschikken none) "bos" 19 = false ∧ huis.dekt .lenenOfBorg "huis" 19 = false ∧ (art1_356_machtigen n u s = false ↔ n = false ∧ u = false ∧ s = false) := by
-  refine ⟨by decide, by decide, by decide, by decide, by simp [Voogdmachtiging.dekt, Voogdhandeling.goedkeuringPerOvereenkomst], by decide, by decide, by decide, ?_⟩
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by simp [Voogdmachtiging.dekt, Voogdhandeling.goedkeuringPerOvereenkomst], by decide, by decide, by decide, ?_⟩
   cases n <;> cases u <;> cases s <;> decide
 
 /-- **Moet het huis worden verkocht om een maatregel voor het kind te betalen, dan is de aanwijzing van het huis door de kantonrechter genoeg.** Wijst de rechter van de maatregel het aan, of kan het uit het inkomen, dan niet; en voor een lening is het nooit genoeg. De verkoop is dan ook niet vernietigbaar. -/
@@ -806,7 +806,7 @@ def Zekerheidsbevel.nagekomen (z : Zekerheidsbevel) (bedrag : Nat) (aard : Zeker
 theorem art1_363_pand : let pand (b : Bewaarplaats) := Zekerheidsaard.pandToondereffecten b; let z : Zekerheidsbevel := { bedrag := 10000, aard := pand .nederlandscheBank, termijn := 50 }
     z.nagekomen 10000 (pand .nederlandscheBank) (some 50) true = true ∧ z.nagekomen 10000 (pand .bankInNederland) (some 50) true = false ∧ { z with aard := pand .bankInNederland }.nagekomen 10000 (pand .bankInNederland) (some 50) true = false ∧
     z.nagekomen 9999 (pand .nederlandscheBank) (some 50) true = false ∧ z.nagekomen 10000 (pand .nederlandscheBank) (some 51) true = false ∧ z.nagekomen 10000 (pand .nederlandscheBank) none true = false ∧ z.nagekomen 10000 (pand .nederlandscheBank) (some 50) false = false ∧
-    z.nagekomen 10000 .hypotheek (some 50) true = false := by decide
+    z.nagekomen 10000 .hypotheek (some 50) true = false ∧ { z with aard := .hypotheek }.nagekomen 10000 .hypotheek (some 50) true = true := by decide
 
 /-- Art. 1:363 lid 3, tweede zin: kan de kantonrechter de voogd machtigen namens het kind afstand te doen van de zekerheid? Als het belang van de voogd het vervallen "volstrekt eist", of als handhaving "niet nodig is". -/
 @[artikel "1:363" 3]
@@ -844,14 +844,18 @@ def art1_364_zekerheidLoopt (z : Zekerheidsverloop) (op : Dag) : Bool := !z.opge
 @[artikel "1:364" 2]
 def Zekerheidsverloop.doorhalenOpKostenVanKind (z : Zekerheidsverloop) (aard : Zekerheidsaard) (op : Dag) : Bool := z.opgehouden op && (aard == .hypotheek || aard == .pandSchuldregister)
 
-/-- **De hypotheek op het huis van de voogd vervalt pas vijf jaar na het einde als zijn rekening niet wordt goedgekeurd**, of eerder als de kantonrechter afstand of een andere zekerheid toestaat. Zolang er een geding over het bewind loopt, blijft zij bestaan. De doorhaling betaalt het kind alleen in de gevallen van art. 1:364. -/
-theorem art1_364_einde (v n : Bool) : let einde := Datum.nr ⟨2019, 2, 9⟩; let vijf := Datum.nr ⟨2024, 2, 9⟩; let z : Zekerheidsverloop := { eindeVoogdij := some einde }
+/-- De voogdij als grond voor verlenging van de verjaring (art. 3:321 lid 1 onder b): zij duurt "voort totdat de eindrekening is gesloten" (lid 2); `gesloten := none`: dat is nooit gebeurd. -/
+def voogdijverlenging (begin' einde : Dag) (gesloten : Option Dag) : Verlenging := { grond := .wettelijkeVertegenwoordiger, van := begin', tot := some einde, eindrekening := gesloten }
+
+/-- **Is de eindrekening gesloten maar niet goedgekeurd, dan vervalt de hypotheek op het huis van de voogd vijf jaar na het einde; is zij nooit gesloten, dan blijft de hypotheek bestaan** (art. 3:321 lid 2), net als zolang er een geding over het bewind loopt. Zij vervalt eerder als de kantonrechter afstand of een andere
+zekerheid toestaat. De doorhaling betaalt het kind alleen in de gevallen van art. 1:364. -/
+theorem art1_364_einde (v n : Bool) : let einde := Datum.nr ⟨2019, 2, 9⟩; let vijf := Datum.nr ⟨2024, 2, 9⟩; let voogdij := voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) einde
+    let z : Zekerheidsverloop := { eindeVoogdij := some einde, verlengingen := [voogdij (some (einde + 30))] }; let geding : Zekerheidsverloop := { z with stuitingen := [⟨Datum.nr ⟨2022, 1, 1⟩, .geenTermijn⟩] }; let open_ : Zekerheidsverloop := { z with verlengingen := [voogdij none] }
     art1_364_zekerheidLoopt {} vijf = true ∧ art1_364_zekerheidLoopt z vijf = true ∧ art1_364_zekerheidLoopt z (vijf + 1) = false ∧ art1_364_zekerheidLoopt { z with eindrekeningGoedgekeurd := some (einde + 90) } (einde + 90) = false ∧
     art1_364_zekerheidLoopt { afstand := some einde } einde = false ∧ art1_364_zekerheidLoopt { vervangen := some einde } einde = false ∧ z.doorhalenOpKostenVanKind .hypotheek (vijf + 1) = true ∧ z.doorhalenOpKostenVanKind .hypotheek vijf = false ∧
     z.doorhalenOpKostenVanKind .pandSchuldregister (vijf + 1) = true ∧ z.doorhalenOpKostenVanKind (.overig "borgtocht") (vijf + 1) = false ∧ { afstand := some einde : Zekerheidsverloop }.doorhalenOpKostenVanKind .hypotheek einde = false ∧
-    (let geding : Zekerheidsverloop := { z with stuitingen := [⟨Datum.nr ⟨2022, 1, 1⟩, .geenTermijn⟩] }; art1_364_zekerheidLoopt geding (vijf + 1) = true ∧ geding.doorhalenOpKostenVanKind .hypotheek (vijf + 1) = false) ∧
-    art1_363_afstandMogelijk v n = (v || !n) := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl⟩
+    art1_364_zekerheidLoopt geding (vijf + 1) = true ∧ geding.doorhalenOpKostenVanKind .hypotheek (vijf + 1) = false ∧ art1_364_zekerheidLoopt open_ (vijf + 1000) = true ∧ open_.doorhalenOpKostenVanKind .hypotheek (vijf + 1000) = false ∧ art1_363_afstandMogelijk v n = (v || !n) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩ <;> decide +kernel
 
 /-- Art. 1:365 en 1:366: waarover de kantonrechter de raad kan inlichten. -/
 @[artikel "1:365", artikel "1:366"]
@@ -940,8 +944,8 @@ def Vernietigingspartij.magVernietigen (p : Vernietigingspartij) (goedOnderBewin
 theorem art1_369_halfzusjes (m o : Option Dag) (p : Vernietigingspartij) (b : Bool) : ({} : Gemeenschapsbewindverzoek).kan = true ∧ ({ andereRechterGingVoor := true } : Gemeenschapsbewindverzoek).kan = false ∧ ({ verschillendeVoogden := false } : Gemeenschapsbewindverzoek).kan = false ∧
     ({ rechterVanEenKind := false } : Gemeenschapsbewindverzoek).kan = false ∧ ({ goederenGemeen := false } : Gemeenschapsbewindverzoek).kan = false ∧ AnderBewind.gemeenschappelijk.looptOp (some 10) m o 9 = true ∧ AnderBewind.gemeenschappelijk.looptOp (some 10) m o 10 = false ∧
     AnderBewind.belangKind.looptOp (some 10) (some 20) none 19 = true ∧ AnderBewind.belangKind.looptOp none (some 20) none 20 = false ∧ AnderBewind.belangKind.looptOp none (some 20) (some 15) 15 = false ∧ (p.magVernietigen true true = true ↔ p = .bewindvoerder) ∧
-    p.magVernietigen false b = true ∧ p.magVernietigen b false = true ∧ art1_369_waarborgenGesteld ["hypotheek"] [] = false ∧ art1_369_waarborgenGesteld ["hypotheek"] ["hypotheek"] = true := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by cases p <;> decide, rfl, by cases b <;> rfl, by decide, by decide⟩
+    p.magVernietigen false b = true ∧ p.magVernietigen b false = true ∧ art1_369_waarborgenGesteld ["hypotheek"] [] = false ∧ art1_369_waarborgenGesteld ["hypotheek"] ["hypotheek"] = true ∧ art1_369_waarborgenGesteld ["hypotheek", "borg"] ["hypotheek"] = false := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by cases p <;> decide, rfl, by cases b <;> rfl, by decide, by decide, by decide⟩
 
 /-- Art. 1:369 lid 3 en 1:370 lid 3, eerste zin: op dit bewind zijn "de bepalingen omtrent het bewind van een voogd" van overeenkomstige toepassing. Mag deze bewindvoerder de handeling verrichten? Met dezelfde machtigingen als een voogd. -/
 @[artikel "1:369" 3, artikel "1:370" 3]
@@ -1035,10 +1039,10 @@ def art1_370_ingelicht (gewenst gegeven : List String) : Bool := art1_354_voldaa
 
 /-- **De bewindvoerder legt elk jaar rekening af zonder dat iemand erom vraagt; een voogd alleen als de kantonrechter het oplegt.** -/
 theorem art1_370_rekening (g m : Bool) (b n : Nat) : art1_370_rekeningAan false false true = .voogden ∧ art1_370_rekeningAan false false false = .voogd ∧ art1_370_rekeningAan false true g = .meerderjarigGewordene ∧ art1_370_rekeningAan true m g = .erfgenamen ∧
-    art1_370_rekeningOp (Datum.nr ⟨2024, 2, 9⟩) (Datum.nr ⟨2026, 6, 1⟩) 5 = [Datum.nr ⟨2025, 2, 9⟩, Datum.nr ⟨2026, 2, 9⟩, Datum.nr ⟨2026, 6, 1⟩] ∧ art1_370_ingelicht ["saldo"] [] = false ∧ art1_370_ingelicht ["saldo"] ["saldo"] = true ∧
+    art1_370_rekeningOp (Datum.nr ⟨2024, 2, 9⟩) (Datum.nr ⟨2026, 6, 1⟩) 5 = [Datum.nr ⟨2025, 2, 9⟩, Datum.nr ⟨2026, 2, 9⟩, Datum.nr ⟨2026, 6, 1⟩] ∧ art1_370_rekeningOp (Datum.nr ⟨2024, 2, 9⟩) (Datum.nr ⟨2025, 2, 9⟩) 5 = [Datum.nr ⟨2025, 2, 9⟩] ∧ art1_370_ingelicht ["saldo"] [] = false ∧ art1_370_ingelicht ["saldo"] ["saldo"] = true ∧
     Uitkeringsdoel.verzorgingEnOpvoeding.uitkering b = b ∧ Uitkeringsdoel.beheerOverigeGoederen.uitkering b = b ∧ Uitkeringsdoel.anders.uitkering b = 0 ∧
     art1_359_periodiek none n = none ∧ art1_359_periodiek (some { eerste := Datum.nr ⟨2024, 2, 9⟩ }) 1 = some (Datum.nr ⟨2025, 2, 9⟩) := by
-  refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide, by decide, rfl, rfl, rfl, rfl, by decide +kernel⟩
+  refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide, by decide, rfl, rfl, rfl, rfl, by decide +kernel⟩
 
 /-- Hoe het verder gaat als de rekening en verantwoording niet vlot verloopt. -/
 @[artikel "1:370" 7, artikel "1:370" 8, artikel "1:374" 2, artikel "1:374" 3]
@@ -1134,7 +1138,7 @@ structure Voogdafspraak where
   op : Dag
   /-- De dag waarop de rekening en verantwoording is afgelegd; `none`: nog niet. -/
   rekeningAfgelegd : Option Dag := none
-  /-- Art. 3:55 lid 1: de dag waarop hij de handeling heeft bevestigd. -/
+  /-- Art. 3:55 lid 1: de dag waarop hij de handeling tegenover de voogd heeft bevestigd. Voor het afleggen van de rekening is dat zelf een vernietigbare handeling, en telt het niet. -/
   bevestigdOp : Option Dag := none
   deriving DecidableEq, Repr
 
@@ -1144,7 +1148,7 @@ def art1_375_vernietigbaar (a : Voogdafspraak) (beroepDoorMeerderjarige : Bool) 
 
 /-- Art. 1:375 met 3:49 tot en met 3:52: slaagt het beroep langs deze weg op deze dag? De drie jaar van art. 3:52 lid 1 onder d lopen vanaf de handeling zelf: dan was hij al meerderjarig en kon hij haar aantasten. -/
 @[artikel "1:375"]
-def Voogdafspraak.beroepSlaagt (a : Voogdafspraak) (door : Bool) (weg : Vernietigingsweg) (op : Dag) : Bool := art1_375_vernietigbaar a door && Vernietigingspoging.slaagt { weg := weg, grond := .andere (some a.op), op := op, bevestigdOp := a.bevestigdOp }
+def Voogdafspraak.beroepSlaagt (a : Voogdafspraak) (door : Bool) (weg : Vernietigingsweg) (op : Dag) : Bool := art1_375_vernietigbaar a door && Vernietigingspoging.slaagt { weg := weg, grond := .andere (some a.op), op := op, bevestigdOp := a.bevestigdOp.filter fun b => a.rekeningAfgelegd.any fun d => decide (d ≤ b) }
 
 /-- **Wie voor akkoord tekende voordat de rekening er was, kan daarop terugkomen, ook als zij daarna alsnog kwam; de voogd kan dat niet.** -/
 theorem art1_375_kwijting (d : Dag) (o : Option Dag) (b : Bool) : art1_375_vernietigbaar { op := d } true = true ∧ art1_375_vernietigbaar { op := d, rekeningAfgelegd := some (d + 28) } true = true ∧ art1_375_vernietigbaar { op := d, rekeningAfgelegd := some d } true = false ∧
@@ -1165,12 +1169,15 @@ theorem art1_375_termijn (a : Voogdafspraak) (op : Dag) (h : art1_375_vernietigb
   · obtain ⟨x, y, z⟩ := art3_51_schild (.andere (some a.op)) op _ rfl k (by simp)
     simp [Voogdafspraak.beroepSlaagt, h, hb, x, y, z]
 
-/-- **De kwijting is eerder onaantastbaar dan de vordering verjaart**: drie jaar tegenover vijf. Wie op de dag dat hij achttien werd zonder rekening kwijting gaf, kan die na vier jaar niet meer vernietigen, al bestaat zijn vordering op de voogd nog; na zes jaar is ook die weg. Bevestigt hij de kwijting later, dan is het beroep voorbij. Rente loopt pas na het sluiten van de rekening. -/
-theorem art1_377_teLaat (v : Bool) : let achttien := Datum.nr ⟨2018, 2, 8⟩; let k : Voogdafspraak := { op := achttien }
-    k.beroepSlaagt true (.verklaring true) (Datum.nr ⟨2021, 2, 8⟩) = true ∧ k.beroepSlaagt true (.verklaring true) (Datum.nr ⟨2022, 2, 8⟩) = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2022, 2, 8⟩) = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 8⟩) = false ∧
-      art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 9⟩) = true ∧ art1_377_verjaard achttien (Datum.nr ⟨2024, 2, 9⟩) = true ∧ { k with bevestigdOp := some (achttien + 60) }.beroepSlaagt true .verweer (achttien + 90) = false ∧ { k with bevestigdOp := some (achttien + 60) }.beroepSlaagt true .verweer (achttien + 59) = true ∧
+/-- **De kwijting is eerder onaantastbaar dan de vordering verjaart.** Wie op de dag dat hij achttien werd zonder rekening kwijting gaf, kan die na drie jaar niet meer vernietigen. Zijn vordering op de voogd verjaart vijf jaar na het einde als de eindrekening is gesloten; is zij dat nooit, dan verjaart de
+vordering niet (art. 3:321 lid 2). Een tweede handtekening helpt de voogd pas als er een rekening is. Rente loopt pas na het sluiten van de rekening. -/
+theorem art1_377_teLaat (v : Bool) : let achttien := Datum.nr ⟨2018, 2, 8⟩; let k : Voogdafspraak := { op := achttien }; let verjaard (gesloten : Option Dag) (op : Datum) := art1_377_verjaard achttien op.nr [] [voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) achttien gesloten]
+    k.beroepSlaagt true (.verklaring true) (Datum.nr ⟨2021, 2, 8⟩) = true ∧ k.beroepSlaagt true (.verklaring true) (Datum.nr ⟨2022, 2, 8⟩) = false ∧ verjaard (some (achttien + 30)) ⟨2022, 2, 8⟩ = false ∧ verjaard (some (achttien + 30)) ⟨2023, 2, 8⟩ = false ∧
+      verjaard (some (achttien + 30)) ⟨2023, 2, 9⟩ = true ∧ verjaard none ⟨2040, 2, 9⟩ = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 8⟩) = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 9⟩) = true ∧
+      (let na : Voogdafspraak := { k with rekeningAfgelegd := some (achttien + 30), bevestigdOp := some (achttien + 30) }
+       na.beroepSlaagt true .verweer (achttien + 30) = false ∧ na.beroepSlaagt true .verweer (achttien + 29) = true ∧ { na with bevestigdOp := some (achttien + 29) }.beroepSlaagt true .verweer (achttien + 90) = true ∧ { na with rekeningAfgelegd := none }.beroepSlaagt true .verweer (achttien + 90) = true) ∧
       art1_376_rente false v = false ∧ art1_376_rente true v = v := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl⟩
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl⟩
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "771" voor art1_374_vervolg omdat "art. 1:374 lid 3 en 1:370 lid 8: de rekenprocedure"
 vereist WetboekVanBurgerlijkeRechtsvordering art "87" voor Voogdhandeling.kantonrechterNodig omdat "art. 1:345 lid 3: de schikking ter zitting"

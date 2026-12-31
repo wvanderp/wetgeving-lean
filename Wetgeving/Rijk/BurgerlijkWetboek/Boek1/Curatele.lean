@@ -89,7 +89,7 @@ theorem art1_380_magZelf : let p : ProvisioneelBewind := { omvang := .alleGoeder
 /-- **Een nieuwe schuld is niet te verhalen op het huis onder bewind, wel op de auto daarbuiten**, en na het bewind en de curatele ook weer op het huis. -/
 theorem art1_380_verhaal : let p : ProvisioneelBewind := { omvang := .bepaalde ["huis"], vanaf := 10, einde := some 50, schuldenUitgeslotenSinds := some 12 }
     let c : Curatele := { uitgesproken := 49, vervangenOfOpgeheven := some 200 }
-    p.verhaalMogelijk "huis" 20 30 = false ∧ p.verhaalMogelijk "auto" 20 30 = true ∧ p.verhaalMogelijk "huis" 11 30 = true ∧ p.verhaalMogelijk "huis" 20 60 = true ∧
+    p.verhaalMogelijk "huis" 20 30 = false ∧ p.verhaalMogelijk "auto" 20 30 = true ∧ p.verhaalMogelijk "huis" 11 30 = true ∧ p.verhaalMogelijk "huis" 12 30 = true ∧ p.verhaalMogelijk "huis" 20 60 = true ∧
       p.verhaalMogelijk "huis" 20 60 (some c) = false ∧ p.verhaalMogelijk "huis" 20 200 (some c) = true ∧ { p with schuldenUitgeslotenSinds := none }.verhaalMogelijk "huis" 20 30 = true := by decide
 
 /-- **De rechter kan de provisionele bewindvoerder niets geven wat een curator niet heeft**, en alleen de rechter bij wie het verzoek loopt of het laatst liep, gaat erover. -/
@@ -211,6 +211,10 @@ theorem art1_381_huis (g : Art1_378_Grond) (t : Curatortoestemming) (h : Voogdha
     have k' : h.kantonrechterNodig = true := k
     simp [Curandushandeling.bekwaam, curatorBevoegd, Voogdhandeling.toegestaan, k'], by cases g <;> rfl, by cases g <;> rfl⟩
 
+/-- **Boodschappen van zijn leefgeld kan iemand onder curatele zelf doen, en hij kan zelf vragen om de curatele op te heffen.** Geeft hij het leefgeld aan iets anders uit, dan heeft hij toestemming nodig. -/
+theorem art1_381_leefgeld (g : Art1_378_Grond) (t : Curatortoestemming) : (Curandushandeling.leefgeld true).bekwaam g .geen = true ∧ (Curandushandeling.leefgeld false).bekwaam g .geen = false ∧ (Curandushandeling.leefgeld false).bekwaam g (.handeling true) = true ∧
+    Curandushandeling.procederenOverCuratele.bekwaam g t = true := ⟨rfl, rfl, rfl, rfl⟩
+
 /-- **In de zorg telt ook een mondelinge toestemming voor alle behandelingen, en gaat een andere wet voor.** Daar geldt art. 1:453, niet lid 3. -/
 theorem art1_381_zorg (g : Art1_378_Grond) (t : Curatortoestemming) : (Curandushandeling.zorg false).bekwaam g (.doel false true) = true ∧ (Curandushandeling.zorg false).bekwaam g .algemeen = true ∧ (Curandushandeling.zorg false).bekwaam g .geen = false ∧
     (Curandushandeling.zorg true).bekwaam g t = true ∧ (Curandushandeling.eldersBepaald true).bekwaam g t = true ∧ (Curandushandeling.eldersBepaald false).bekwaam g t = false := by
@@ -293,14 +297,15 @@ def art1_385_kwijtingVernietigbaar (a : Voogdafspraak) (beroepDoorBetrokkene : B
 @[artikel "1:385" 1]
 def art1_385_rente (rekeningGesloten inVerzuim : Bool) : Bool := art1_376_rente rekeningGesloten inVerzuim
 
-/-- Art. 1:385 lid 1 met 1:377: een vordering over het bewind van de curator verjaart vijf jaar na de dag waarop de taak van deze curator eindigt. -/
+/-- Art. 1:385 lid 1 met 1:377: een vordering over het bewind van de curator verjaart vijf jaar na de dag waarop de taak van deze curator eindigt, maar niet zolang zijn eindrekening niet is gesloten (art. 3:321 lid 1 onder b en lid 2, `voogdijverlenging`). -/
 @[artikel "1:385" 1]
-def art1_385_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) : Bool := art1_377_verjaard eindeTaak op stuitingen
+def art1_385_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
 
-/-- **Tekent iemand na zijn curatele voor akkoord zonder de rekening te hebben gezien, dan kan hij daarop terugkomen**, maar zijn vordering op de curator verjaart na vijf jaar. -/
+/-- **Tekent iemand na zijn curatele voor akkoord zonder de rekening te hebben gezien, dan kan hij daarop terugkomen**, maar zijn vordering op de curator verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. -/
 theorem art1_385_naEinde (v : Bool) (o : Nat) : art1_385_kwijtingVernietigbaar { op := 10 } true = true ∧ art1_385_kwijtingVernietigbaar { op := 10, rekeningAfgelegd := some 9 } true = false ∧ art1_385_kwijtingVernietigbaar { op := 10 } false = false ∧ art1_385_rente false v = false ∧ art1_385_rente true true = true ∧
-    art1_385_rekeningkosten 1000 1000 o .minderjarige = 1000 ∧ art1_385_rekeningkosten 1000 400 0 .staat = 600 ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) = true := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
+    art1_385_rekeningkosten 1000 1000 o .minderjarige = 1000 ∧ art1_385_rekeningkosten 1000 400 0 .staat = 600 ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) = true ∧
+    (let verjaard (gesloten : Option Dag) := art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [] [voogdijverlenging (Datum.nr ⟨2015, 1, 1⟩) (Datum.nr ⟨2019, 2, 9⟩) gesloten]; verjaard (some (Datum.nr ⟨2019, 5, 1⟩)) = true ∧ verjaard none = false) := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:386 lid 1: de curator legt elk jaar rekening af, tenzij de kantonrechter een ander tijdstip bepaalt, net als een bewindvoerder (art. 1:445 lid 1); een voogd alleen als de kantonrechter dat vraagt (art. 1:359). -/
 @[artikel "1:386" 1]

@@ -192,12 +192,15 @@ def Beschermingsmaatregel.magVerzoeken (m : Beschermingsmaatregel) (door : Besch
     | .mentor => m != .mentorschap
     | .college => m == .bewind && grond == .verkwistingOfSchulden
 
-/-- **Een neef kan curatele vragen, een schoonzoon niet.** De drie artikelen noemen alleen bloedverwanten; aanverwanten moeten via het openbaar ministerie of de instelling. -/
-theorem beschermingsverzoek_familie (m : Beschermingsmaatregel) : m.magVerzoeken (.bloedverwant ⟨2, 2⟩) = true ∧ (∀ v, m.magVerzoeken (.aanverwant v) = false) := by cases m <;> simp [Beschermingsmaatregel.magVerzoeken] <;> decide
+/-- **Een neef kan curatele vragen, een achterneef in de vijfde graad en een schoonzoon niet**; in de rechte lijn is er geen grens. De drie artikelen noemen alleen bloedverwanten; aanverwanten moeten via het openbaar ministerie of de instelling. -/
+theorem beschermingsverzoek_familie (m : Beschermingsmaatregel) : m.magVerzoeken (.bloedverwant ⟨2, 2⟩) = true ∧ m.magVerzoeken (.bloedverwant ⟨3, 2⟩) = false ∧ m.magVerzoeken (.bloedverwant ⟨0, 5⟩) = true ∧ (∀ v, m.magVerzoeken (.aanverwant v) = false) := by cases m <;> simp [Beschermingsmaatregel.magVerzoeken] <;> decide
 
 /-- **Wie zijn toekomst zelf wil regelen, kan dat alleen zelf**: voor een verwachte achteruitgang kan niemand anders vragen, ook het openbaar ministerie niet. Bij het bewind staat dat alleen in lid 1 ("uitsluitend"); art. 1:432 lid 2 ("voorts") herhaalt de uitzondering niet, art. 1:451 lid 2 wel. -/
 theorem beschermingsverzoek_verwacht (m : Beschermingsmaatregel) (d : Beschermingsverzoeker) (h : m.magVerzoeken d .verwacht = true) : d = .betrokkene := by
   cases m <;> simp_all [Beschermingsmaatregel.magVerzoeken]
+
+/-- **Bewind en mentorschap kan iemand vooraf voor zichzelf vragen, curatele niet.** -/
+theorem beschermingsverzoek_vooraf : [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (·.magVerzoeken .betrokkene .verwacht) = [false, true, true] := by decide
 
 /-- Art. 1:379 lid 2, 1:432 lid 2 en 1:451 lid 2: een instelling (en het college) moet uitleggen waarom de personen van lid 1 niets deden; het openbaar ministerie niet. -/
 @[artikel "1:379" 2, artikel "1:432" 2, artikel "1:451" 2]
@@ -210,9 +213,9 @@ def Beschermingsmaatregel.uitlegOver (m : Beschermingsmaatregel) (verzoeker over
   | .bloedverwant v => m.magVerzoeken over && !(v.zijlijn && decide (3 ≤ v.graad))
   | _ => m.magVerzoeken over
 
-/-- **Het verpleeghuis moet uitleggen waarom de broer niets deed, niet waarom de neef niets deed**, al kan die neef het wel zelf vragen. -/
+/-- **Het verpleeghuis moet uitleggen waarom de broer of de partner niets deed, niet waarom de neef, de oom of het openbaar ministerie niets deed**, al kan die neef het wel zelf vragen. -/
 theorem uitleg_neef (m : Beschermingsmaatregel) : m.uitlegOver .instelling (.bloedverwant ⟨1, 1⟩) = true ∧ m.uitlegOver .instelling (.bloedverwant ⟨2, 2⟩) = false ∧ m.magVerzoeken (.bloedverwant ⟨2, 2⟩) = true ∧
-    m.uitlegOver .openbaarMinisterie (.bloedverwant ⟨1, 1⟩) = false ∧ m.uitlegOver .instelling (.bloedverwant ⟨0, 4⟩) = true := by cases m <;> decide
+    m.uitlegOver .openbaarMinisterie (.bloedverwant ⟨1, 1⟩) = false ∧ m.uitlegOver .instelling (.bloedverwant ⟨0, 4⟩) = true ∧ m.uitlegOver .instelling (.bloedverwant ⟨1, 2⟩) = false ∧ m.uitlegOver .instelling .openbaarMinisterie = false ∧ m.uitlegOver .instelling .partner = true := by cases m <;> decide
 
 /-- Wat de rechter over de curatele of bestuursopdracht beslist. -/
 @[artikel "1:432" 3, artikel "1:432" 4, artikel "1:432" 5, artikel "1:451" 3, artikel "1:451" 4]
@@ -480,11 +483,13 @@ def Beschermingsmaatregel.benoemingsvolgorde (m : Beschermingsmaatregel) (k : Be
   let kan (b : Beschermer) := m.benoembaar b medecuratorVoertBewind
   if k.gewenst.any kan && !k.redenenTegenWens then .doorBetrokkeneGewenst else if k.partner.any kan then .partner else if k.naasteFamilie.any kan then .ouderKindBroerOfZus else .ander
 
-/-- **Wil iemand zijn eigen huisarts als mentor, dan wordt het zijn partner; is die failliet, dan voor een bewind zijn dochter.** -/
+/-- **Wil iemand zijn eigen huisarts als mentor, dan wordt het zijn partner; is die failliet, dan voor een bewind zijn dochter.** Is er geen wens, geen partner of geen familie, dan telt die stap niet; van twee kinderen hoeft er maar een te kunnen. -/
 theorem benoemingsvolgorde_huisarts : let k : Benoemingskandidaten := { gewenst := some { hulpverlener := true }, partner := some { naaste := true, failliet := true }, naasteFamilie := [{ naaste := true }] }
     Beschermingsmaatregel.mentorschap.benoemingsvolgorde k = .partner ∧ Beschermingsmaatregel.bewind.benoemingsvolgorde k = .ouderKindBroerOfZus ∧
       Beschermingsmaatregel.bewind.benoemingsvolgorde { k with gewenst := some {} } = .doorBetrokkeneGewenst ∧
-      Beschermingsmaatregel.bewind.benoemingsvolgorde { k with gewenst := some {}, redenenTegenWens := true } = .ouderKindBroerOfZus := by decide
+      Beschermingsmaatregel.bewind.benoemingsvolgorde { k with gewenst := some {}, redenenTegenWens := true } = .ouderKindBroerOfZus ∧
+      Beschermingsmaatregel.mentorschap.benoemingsvolgorde { k with gewenst := none } = .partner ∧ Beschermingsmaatregel.mentorschap.benoemingsvolgorde { k with gewenst := none, partner := none } = .ouderKindBroerOfZus ∧
+      Beschermingsmaatregel.mentorschap.benoemingsvolgorde {} = .ander ∧ Beschermingsmaatregel.bewind.benoemingsvolgorde { naasteFamilie := [{ naaste := true, failliet := true }, { naaste := true }] } = .ouderKindBroerOfZus := by decide
 
 /-- Art. 1:383 lid 3, 1:435 lid 4 en 1:452 lid 4, derde zin: krijgt de betrokkene na de benoeming een echtgenoot, partner of levensgezel, dan kan "ieder van hen" vragen dat die in de plaats komt. De nieuwe partner moet benoembaar zijn (bij curatele ook met
 eigen geldproblemen, als de medecurator het vermogen beheert, lid 6); art. 1:383 lid 3 zegt nog eens dat hij niet zelf onder curatele mag staan. -/
@@ -544,7 +549,7 @@ theorem stukNodig_zoon (m : Beschermingsmaatregel) (b : Beschermer) (s : Kwalite
   have k : b.kwaliteitseisen = false := by rcases h with h | h <;> simp [Beschermer.kwaliteitseisen, h]
   simp [Beschermingsmaatregel.stukNodig, Beschermingsmaatregel.vereisteStukken, k]
 
-/-- **Een kantoor dat vijf maanden geleden alles overlegde, is vrijgesteld; miste er toen één stuk, dan voor curatele van niets, maar voor een mentorschap alleen dat stuk.** Een jaar en een dag later telt alleen de accountantsverklaring van een mentor nog. Art. 1:452 lid 8 noemt de
+/-- **Een kantoor dat vijf maanden geleden alles overlegde, is vrijgesteld; miste er toen één stuk, dan voor curatele van niets, maar voor een mentorschap alleen dat stuk.** Stukken van de dag van de benoeming zelf gingen er niet aan vooraf. Een jaar en een dag later telt alleen de accountantsverklaring van een mentor nog. Art. 1:452 lid 8 noemt de
 stukken daarbij "bedoeld in het zevende lid"; zij staan in lid 8 zelf. -/
 @[verkeerdeVerwijzing in "1:452" lid 8, staat "1:452" lid 7, bedoeld "1:452" lid 8]
 theorem stukNodig_eerder : let b : Beschermer := { aantalPersonen := 20 }
@@ -552,7 +557,7 @@ theorem stukNodig_eerder : let b : Beschermer := { aantalPersonen := 20 }
     let alle : List (Kwaliteitsstuk × Dag) := [.eigenVerklaring, .verslag, .accountantsverklaring].map (·, n 2025 3 1)
     let nodig (m : Beschermingsmaatregel) (op : Dag) (e : List (Kwaliteitsstuk × Dag)) := [Kwaliteitsstuk.eigenVerklaring, .verslag, .accountantsverklaring].map fun s => m.stukNodig b s op e
     nodig .curatele (n 2025 8 1) alle = [false, false, false] ∧ nodig .curatele (n 2025 8 1) (alle.take 2) = [true, true, true] ∧ nodig .mentorschap (n 2025 8 1) (alle.take 2) = [false, false, true] ∧
-      nodig .bewind (n 2026 3 1) alle = [false, false, false] ∧ nodig .bewind (n 2026 3 2) alle = [true, true, true] ∧ nodig .mentorschap (n 2026 3 2) alle = [true, true, false] := by decide +kernel
+      nodig .bewind (n 2026 3 1) alle = [false, false, false] ∧ nodig .bewind (n 2026 3 2) alle = [true, true, true] ∧ nodig .mentorschap (n 2026 3 2) alle = [true, true, false] ∧ nodig .curatele (n 2025 3 1) alle = [true, true, true] := by decide +kernel
 
 /-- **Een notaris hoeft als curator of bewindvoerder geen accountantsverklaring over te leggen, als mentor wel.** -/
 theorem stukNodig_notaris (d : Dag) : let b : Beschermer := { aantalPersonen := 3, kantoor := { beroep := some .notaris } }
@@ -656,10 +661,11 @@ theorem art1_383_gat (b : Beschermingsbeschikking) (c : b.maatregel = .curatele)
 /-- **Noemt de beschikking dag 30, dan begint de bewindvoerder of mentor op dag 30, maar de curator de dag na verzending.** -/
 theorem taakVanaf_later : [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ({ maatregel := m, uitgesproken := 10, verzonden := 10, later := some 30 } : Beschermingsbeschikking).taakVanaf) = [11, 30, 30] := by decide
 
-/-- **Wordt een bewind of mentorschap ruim voor de achttiende verjaardag uitgesproken, dan is er al een bewindvoerder of mentor voordat de maatregel werkt.** Komt de beschikking pas na die verjaardag, dan is het andersom. De curator begint altijd met de curatele. -/
+/-- **Wordt een bewind of mentorschap ruim voor de achttiende verjaardag uitgesproken, dan is er al een bewindvoerder of mentor voordat de maatregel werkt.** Komt de beschikking pas na die verjaardag, dan is het andersom. De curator begint met de curatele, maar is die op of na de verjaardag uitgesproken, dan de dag na verzending. -/
 theorem werktVanaf_achttien : let b (m : Beschermingsmaatregel) (u v : Dag) : Beschermingsbeschikking := { maatregel := m, uitgesproken := u, verzonden := v, meerderjarigOp := some 100 }
     [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ((b m 98 101).werktVanaf, (b m 98 101).taakVanaf)) = [(100, 100), (100, 102), (100, 102)] ∧
-      [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ((b m 10 11).werktVanaf, (b m 10 11).taakVanaf)) = [(100, 100), (100, 12), (100, 12)] := by decide
+      [Beschermingsmaatregel.curatele, .bewind, .mentorschap].map (fun m => ((b m 10 11).werktVanaf, (b m 10 11).taakVanaf)) = [(100, 100), (100, 12), (100, 12)] ∧
+      ((b .curatele 100 101).werktVanaf, (b .curatele 100 101).taakVanaf) = (100, 102) := by decide
 
 /-- Waardoor een curator, bewindvoerder of mentor ophoudt. -/
 @[artikel "1:385" 1, artikel "1:448" 1, artikel "1:461" 1]
@@ -739,7 +745,7 @@ theorem schorsing_tweeWeken (s : Schorsing) (op : Dag) : (op < s.beschikking →
     (let n (d : Nat) : Dag := Datum.nr ⟨2024, 2, d⟩
      let z : Schorsing := { beschikking := n 5, voorafGehoord := false }
      [z.geldt (n 19), z.geldt (n 20), { z with gelegenheidOp := some (n 19) }.geldt (n 20), { z with gelegenheidOp := some (n 20) }.geldt (n 21), { z with voorafGehoord := true }.geldt (n 28),
-        { z with voorafGehoord := true, onderzoekKlaar := some (n 26) }.geldt (n 28)] = [true, false, true, false, true, false]) := by
+        { z with voorafGehoord := true, onderzoekKlaar := some (n 26) }.geldt (n 28), { z with voorafGehoord := true, onderzoekKlaar := some (n 26) }.geldt (n 26), { z with voorafGehoord := true, onderzoekKlaar := some (n 26) }.geldt (n 25)] = [true, false, true, false, true, false, false, true]) := by
   refine ⟨fun h => by simp [Schorsing.geldt, Nat.not_le.2 h], by decide +kernel⟩
 
 /-- Art. 1:448 lid 3 en 1:461 lid 3: wie stopt, doet nog wat niet "zonder nadeel" kan wachten, tot een opvolger de goederen heeft aanvaard (bewind) of over de zorg bevoegd is (mentorschap). -/
@@ -831,6 +837,10 @@ theorem maatregel_vernietigd (l : LopendeMaatregel) (e op : Dag) (h : l.vernieti
     ({ soort := m, vanaf := 1, vernietigd := some 100 } : LopendeMaatregel).looptOp 99 = true ∧ ({ uitgesproken := 1, vernietigd := some 100 } : Curatele).alsMaatregel.looptOp 200 = false := by
   refine ⟨by simp [LopendeMaatregel.looptOp, h, Nat.not_lt.2 g], by cases m <;> decide, by decide⟩
 
+/-- **Komt er een curatele, dan houdt het bewind die dag op; komt er een mentorschap bij, dan loopt het door.** Ook de dood van de betrokkene beëindigt elke maatregel op die dag. -/
+theorem maatregel_vervangen (m : Beschermingsmaatregel) : let l (door : Beschermingsmaatregel) : LopendeMaatregel := { soort := .bewind, vanaf := 1, vervangenDoor := some (door, 100) }; let dood : LopendeMaatregel := { soort := m, vanaf := 1, overleden := some 100 }
+    (l .curatele).looptOp 99 = true ∧ (l .curatele).looptOp 100 = false ∧ (l .mentorschap).looptOp 100 = true ∧ dood.looptOp 99 = true ∧ dood.looptOp 100 = false := by cases m <;> decide
+
 /-- Art. 1:389 lid 2, 1:449 lid 2 en 1:462 lid 2: kan de kantonrechter opheffen? Als de maatregel niet meer nodig is of niet zinvol is gebleken, op verzoek van de vertegenwoordiger of van wie de maatregel kan vragen, of ambtshalve. -/
 @[artikel "1:389" 2, artikel "1:449" 2, artikel "1:462" 2]
 def Beschermingsmaatregel.opheffen (m : Beschermingsmaatregel) (g : Beschermingsgrond) (door : Initiatief) (nogNodig zinvol : Bool) : Bool := door.mag m g && (!nogNodig || !zinvol)
@@ -906,8 +916,8 @@ def art1_384_blijftBinden (door : HandelendeVoorVernietiging) (handeling verniet
 
 /-- **Verkocht de curator tijdens het hoger beroep de auto, dan blijft die verkocht, ook als het hof de curatele vernietigt.** Kocht de betrokkene zelf zonder toestemming een auto, dan helpt art. 1:384 de verkoper niet. -/
 theorem art1_384_auto (h v : Dag) (b : Bool) : art1_384_blijftBinden .beschermer 50 100 = true ∧ art1_384_blijftBinden .betrokkeneMetToestemming 100 100 = true ∧ art1_384_blijftBinden .beschermer 101 100 = false ∧
-    art1_384_blijftBinden .betrokkeneZonderToestemming h v b = false ∧ art1_384_taakTot v true = some (v + 1) ∧ art1_384_taakTot v false = none := by
-  refine ⟨by decide, by decide, by decide, rfl, rfl, rfl⟩
+    art1_384_blijftBinden .betrokkeneZonderToestemming h v b = false ∧ art1_384_blijftBinden .beschermer h v false = false ∧ art1_384_taakTot v true = some (v + 1) ∧ art1_384_taakTot v false = none := by
+  refine ⟨by decide, by decide, by decide, rfl, rfl, rfl, rfl⟩
 
 /-! ## Verslag en toezicht -/
 

@@ -65,11 +65,11 @@ def art1_433_wijzigen (g : Beschermingsgrond) : Initiatief → Bool
   | .beschermer | .medebeschermer => false
   | .verzoeker d => Beschermingsmaatregel.bewind.magVerzoeken d .nu g
 
-/-- **De auto die voor de verkochte auto in de plaats kwam, valt onder het bewind tot de rechter hem eruit ontslaat.** De bewindvoerder kan dat niet zelf vragen, de rechthebbende wel. -/
+/-- **De auto die voor de verkochte auto in de plaats kwam, valt onder het bewind tot de rechter hem eruit ontslaat.** De bewindvoerder kan dat niet zelf vragen, de rechthebbende wel, en de rechter kan het uit zichzelf. -/
 theorem art1_433_auto (g : Bewindsgoed) (a : Bool) (b : Beschermingsgrond) : ({ aangewezen := false, voortgekomenUitAangewezen := true } : Bewindsgoed).onderBewind = true ∧ { g with ontslagen := true }.onderBewind a = false ∧
     ({ aangewezen := false, voortgekomenUitAangewezen := true } : Bewindsgoed).onderBewind true = false ∧
-    art1_433_wijzigen b .beschermer = false ∧ art1_433_wijzigen b (.verzoeker .betrokkene) = true ∧ Beschermingsmaatregel.bewind.opheffen b .beschermer false true = true := by
-  refine ⟨by decide, by simp [Bewindsgoed.onderBewind], by decide, rfl, rfl, rfl⟩
+    art1_433_wijzigen b .ambtshalve = true ∧ art1_433_wijzigen b .beschermer = false ∧ art1_433_wijzigen b (.verzoeker .betrokkene) = true ∧ Beschermingsmaatregel.bewind.opheffen b .beschermer false true = true := by
+  refine ⟨by decide, by simp [Bewindsgoed.onderBewind], by decide, rfl, rfl, rfl, rfl⟩
 
 /-! ## Het adviesrecht van de gemeente (art. 1:432a) -/
 
@@ -145,7 +145,7 @@ theorem art1_432a_termijnen (g : Gemeenteadvies) (h : g.vanToepassing = false) (
      (z.stukkenVoor (n 2 9)) = none ∧ { z with rechterVerplichtte := true }.stukkenVoor (n 2 9) = some (n 5 13) ∧ z.berichtVoor (n 2 9) = some (n 2 23) ∧
      { z with rechterVerplichtte := true }.opTijd (n 5 8) [(.griffier, n 6 5), (.rechthebbende, n 6 5), (.bewindvoerder, n 6 5)] = true ∧
      { z with rechterVerplichtte := true }.opTijd (n 5 8) [(.griffier, n 6 5), (.rechthebbende, n 6 5)] = false ∧
-     { z with rechterVerplichtte := true }.opTijd (n 5 8) [(.griffier, n 6 5), (.rechthebbende, n 6 5), (.bewindvoerder, n 6 6)] = false) := by
+     { z with rechterVerplichtte := true }.opTijd (n 5 8) [(.griffier, n 6 5), (.rechthebbende, n 6 5), (.bewindvoerder, n 6 6)] = false ∧ z.opTijd (n 5 8) [(.griffier, n 6 5), (.rechthebbende, n 6 5), (.bewindvoerder, n 6 5)] = false) := by
   refine ⟨by simp [Gemeenteadvies.berichtVoor, h], by simp [Gemeenteadvies.stukkenVoor, Gemeenteadvies.magAdviseren, Gemeenteadvies.stukken, h], by simp [Gemeenteadvies.adviesVoor, Gemeenteadvies.magAdviseren, Gemeenteadvies.stukken, h], by decide +kernel⟩
 
 /-- Lid 6: wat er na een advies gebeurt. -/
@@ -344,7 +344,7 @@ def art1_441_bevoegd (voorZijnTaak : Bool) (h : Bewindshandeling) (g : Option Go
 
 /-- **De bewindvoerder vraagt het eerst aan de betrokkene, de voogd altijd aan de rechter.** Zolang de rechthebbende zelf kan en wil beslissen, is er voor de kantonrechter geen rol; kan of wil hij niet, dan volstaat alleen de kantonrechter. -/
 theorem art1_441_eerstRechthebbende : art1_441_mag (.beschikken false) (some .rechthebbende) true = true ∧ art1_441_mag (.beschikken false) (some .kantonrechter) true = false ∧
-    art1_441_mag (.beschikken false) (some .kantonrechter) false = true ∧ art1_441_mag (.beschikken false) (some .rechthebbende) false = false ∧ (Voogdhandeling.beschikken none).kantonrechterNodig = true := by decide
+    art1_441_mag (.beschikken false) (some .kantonrechter) false = true ∧ art1_441_mag (.beschikken false) (some .rechthebbende) false = false ∧ (Voogdhandeling.beschikken none).kantonrechterNodig = true ∧ Bewindshandeling.overig.toestemmingNodig = false := by decide
 
 /-- **Met een doorlopende machtiging hoeft de bewindvoerder niet elke keer terug naar de rechter**, tot die haar intrekt. Wat niet aan het bewind bijdraagt, mag hij nooit. -/
 theorem art1_441_doorlopend (h : Bewindshandeling) (g : Option Goedkeuring) (k : Bool) (op : Dag) (d : Option DoorlopendeMachtiging) : art1_441_bevoegd false h g k op d = false ∧
@@ -355,8 +355,8 @@ theorem art1_441_doorlopend (h : Bewindshandeling) (g : Option Goedkeuring) (k :
 
 /-- **Mag de bewindvoerder doorlopend schikken tot € 1.000, dan ook voor € 900, maar niet voor € 1.001**; zonder grens voor elk bedrag. Verdelen mag hij met geen enkele doorlopende machtiging. -/
 theorem art1_441_schikkenTot (w : Nat) (r : Bool) (d : DoorlopendeMachtiging) (op : Dag) : let m (h : Option Nat) : DoorlopendeMachtiging := { voor := [.schikken h], vanaf := 10 }
-    (m (some 1000)).dekt (.schikken 900 false) 10 = true ∧ (m (some 1000)).dekt (.schikken 1001 false) 10 = false ∧ (m none).dekt (.schikken w r) 10 = true ∧ d.dekt .verdelen op = false := by
-  refine ⟨by decide, by decide, rfl, ?_⟩
+    (m (some 1000)).dekt (.schikken 900 false) 10 = true ∧ (m (some 1000)).dekt (.schikken 1000 false) 10 = true ∧ (m (some 1000)).dekt (.schikken 1001 false) 10 = false ∧ (m none).dekt (.schikken w r) 10 = true ∧ d.dekt .verdelen op = false := by
+  refine ⟨by decide, by decide, by decide, rfl, ?_⟩
   have : d.voor.any (·.omvat .verdelen) = false := by
     rw [List.any_eq_false]
     intro x _
@@ -511,9 +511,9 @@ theorem art1_445_vrijstelling (j : Nat) (v : Rekeningvrijstelling) : art1_445_te
 def art1_445_opnieuwVragen (bewindGeeindigd onredelijk : Bool) : Bool := bewindGeeindigd && !onredelijk
 
 /-- Art. 1:445 lid 5: het "aangaande de voogdijrekening" bepaalde geldt "voor het overige". Hier de verjaring van vorderingen over het bewind (art. 1:377): vijf jaar na de dag waarop de taak van deze bewindvoerder eindigt, ook als het bewind met een ander doorgaat, want art. 1:377
-rekent vanaf het einde van de voogdij "van laatstgenoemde", de voogd zelf. -/
+rekent vanaf het einde van de voogdij "van laatstgenoemde", de voogd zelf. Zij verjaren niet zolang zijn eindrekening niet is gesloten (art. 3:321 lid 1 onder c en lid 2, `verlengingen`). -/
 @[artikel "1:445" 5]
-def art1_445_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) : Bool := art1_377_verjaard eindeTaak op stuitingen
+def art1_445_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
 
 /-- Art. 1:445 lid 5 met 1:375: een kwijting die de rechthebbende geeft voordat er rekening is afgelegd, is vernietigbaar. -/
 @[artikel "1:445" 5]
@@ -523,10 +523,11 @@ def art1_445_kwijtingVernietigbaar (a : Voogdafspraak) (beroepDoorRechthebbende 
 theorem art1_445_opvolger : let eersteWeg := Datum.nr ⟨2018, 2, 8⟩; let bewindVoorbij := Datum.nr ⟨2023, 1, 1⟩; let nu := Datum.nr ⟨2024, 2, 9⟩
     art1_445_vorderingVerjaard eersteWeg nu = true ∧ art1_445_vorderingVerjaard bewindVoorbij nu = false := by decide +kernel
 
-/-- **Wie weer voor zichzelf zorgt, kan alsnog uitleg vragen over de jaren onder bewind**, ook over een rekening die de rechter goedkeurde. Zijn vordering verjaart na vijf jaar. -/
+/-- **Wie weer voor zichzelf zorgt, kan alsnog uitleg vragen over de jaren onder bewind**, ook over een rekening die de rechter goedkeurde. Zijn vordering verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. -/
 theorem art1_445_achteraf (o : Bool) : art1_445_opnieuwVragen true false = true ∧ art1_445_opnieuwVragen false o = false ∧ art1_445_opnieuwVragen true true = false ∧ art1_445_kwijtingVernietigbaar { op := 10 } true = true ∧
-    art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_445_vorderingVerjaard (Datum.nr ⟨2020, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = false := by
-  refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
+    art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_445_vorderingVerjaard (Datum.nr ⟨2020, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧
+    (let verjaard (gesloten : Option Dag) := art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [{ grond := .bewindvoerder, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2018, 2, 8⟩), eindrekening := gesloten }]; verjaard (some (Datum.nr ⟨2018, 5, 1⟩)) = true ∧ verjaard none = false) := by
+  refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:445 lid 5 met 1:358: mag de bewindvoerder deze uitgave in rekening brengen? Loon alleen als het hem volgens art. 1:447 toekomt (`toegekend`). -/
 @[artikel "1:445" 5]
