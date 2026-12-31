@@ -124,9 +124,32 @@ def art1_49a_afgever (woontInNederland woondeInNederland : Bool) : AfgeverBevoeg
   if woontInNederland then .ambtenaarWoonplaats else if woondeInNederland then .ambtenaarLaatsteWoonplaats else .diplomatiekeVertegenwoordiging
 
 /-- Art. 1:49a lid 1 en 3: een Nederlander die in het buitenland trouwt krijgt de verklaring als er naar Nederlands recht geen beletsel is. De geldigheid (lid 4) staat bij
-`art1_19k_geldig`. **Lid 3 laat de gegevens van "artikel 27b" nagaan, maar dat artikel gaat over de griffier die een beschikking verstuurt.** -/
+`art1_49a_geldig`. **Lid 3 laat de gegevens van "artikel 27b" nagaan, maar dat artikel gaat over de griffier die een beschikking verstuurt.** -/
 @[artikel "1:49a" 1, artikel "1:49a" 3]
 def art1_49a_afgeven (nederlander gegevensGeverifieerd : Bool) (h : Huwelijksvoornemen) : Bool := nederlander && gegevensGeverifieerd && h.magTrouwen
+
+/-- Een tijdstip: de dag en de minuut van die dag. -/
+@[artikel "1:49a" 4]
+structure Afgiftetijdstip where
+  dag : Dag
+  minuut : Nat
+  deriving DecidableEq, Repr
+
+/-- Is `a` eerder dan `b`? -/
+@[artikel "1:49a" 4]
+def Afgiftetijdstip.voor (a b : Afgiftetijdstip) : Bool := decide (a.dag < b.dag) || (a.dag == b.dag && decide (a.minuut < b.minuut))
+
+/-- Art. 1:49a lid 4: de verklaring is, "te rekenen van het tijdstip van afgifte, gedurende zes maanden geldig". Zij vervalt dus op hetzelfde uur, zes maanden later. -/
+@[artikel "1:49a" 4]
+def art1_49a_geldig (afgifte op : Afgiftetijdstip) : Bool := !op.voor afgifte && op.voor { afgifte with dag := Kalender.maandenLater afgifte.dag 6 }
+
+/-- **Een verklaring van 10 januari, twee uur 's middags, is op 10 juli om tien uur 's ochtends nog geldig en om twee uur niet meer.** Een attestatie de vita van dezelfde dag, die telt vanaf de "datum" van
+afgifte, is die hele dag niet meer geldig (art. 1:19k lid 3). -/
+theorem art1_49a_tijdstip :
+    let januari := Datum.nr ⟨2026, 1, 10⟩
+    let juli := Datum.nr ⟨2026, 7, 10⟩
+    art1_49a_geldig ⟨januari, 840⟩ ⟨juli, 600⟩ = true ∧ art1_49a_geldig ⟨januari, 840⟩ ⟨juli, 840⟩ = false ∧ art1_49a_geldig ⟨januari, 840⟩ ⟨januari, 840⟩ = true ∧
+      art1_49a_geldig ⟨januari, 840⟩ ⟨januari, 839⟩ = false ∧ art1_19k_geldig januari juli = false := by decide +kernel
 
 /-! ## Stuiting (art. 1:50–1:57) -/
 

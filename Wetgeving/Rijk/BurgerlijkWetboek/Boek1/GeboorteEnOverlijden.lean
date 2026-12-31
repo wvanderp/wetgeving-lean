@@ -51,7 +51,8 @@ inductive Overlijdensplaats where
   | gemeente (naam : String)
   /-- Als bij een geboorte onderweg: de gemeente waar het lijk het voertuig, schip of luchtvaartuig verlaat of het schip ligplaats kiest. -/
   | onderwegInNederland (verlaatIn : String)
-  | zeeOfInternationaleVlucht
+  /-- Zeereis of internationale luchtreis. Art. 1:19g lid 2 geldt alleen voor een vaartuig of luchtvaartuig dat "in Nederland geregistreerd" is. -/
+  | zeeOfInternationaleVlucht (inNederlandGeregistreerd : Bool)
   /-- Een "op zee gestationeerde installatie". -/
   | installatieOpZee
   /-- Niet "met voldoende nauwkeurigheid" vast te stellen. -/
@@ -76,13 +77,14 @@ def Sterfgeval.gevondenLijk (s : Sterfgeval) : Bool := s.lijkIn.isSome && (s.pla
 @[artikel "1:19f" 3]
 def Sterfgeval.vanInstallatie (s : Sterfgeval) : Bool := s.lijkIn.isSome && s.plaats == .installatieOpZee
 
-/-- Art. 1:19f en 1:19g: de gemeente waarvan de ambtenaar de akte van overlijden opmaakt. `none`: deze artikelen wijzen er geen aan, bijvoorbeeld omdat er geen lijk is. -/
+/-- Art. 1:19f en 1:19g: de gemeente waarvan de ambtenaar de akte van overlijden opmaakt. `none`: deze artikelen wijzen er geen aan, bijvoorbeeld omdat er geen lijk is, of omdat het
+schip of vliegtuig niet in Nederland is geregistreerd. -/
 @[artikel "1:19f" 1, artikel "1:19f" 2, artikel "1:19f" 3, artikel "1:19g" 1, artikel "1:19g" 2]
 def Sterfgeval.gemeenteVanAkte (s : Sterfgeval) : Option String :=
   if s.gevondenLijk || s.vanInstallatie then s.lijkIn
   else match s.plaats with
     | .gemeente n | .onderwegInNederland n => some n
-    | .zeeOfInternationaleVlucht => some "'s-Gravenhage"
+    | .zeeOfInternationaleVlucht nederlands => if nederlands then some "'s-Gravenhage" else none
     | .installatieOpZee | .onbekend => none
 
 /-- Art. 1:19f lid 1 en 1:19g lid 1: de gemeente "waar het overlijden heeft plaatsgevonden" of die daarvoor geldt. De vindplaats van een lijk geldt daar niet voor. -/
@@ -111,6 +113,12 @@ theorem art1_19f_dagOnbekend (n : String) :
       ({ plaats := .installatieOpZee, lijkIn := some "Den Helder" } : Sterfgeval).gemeenteVanAkte = some "Den Helder" ∧
       ({ plaats := .installatieOpZee } : Sterfgeval).gemeenteVanAkte = none := by
   simp [Sterfgeval.gevondenLijk, Sterfgeval.gemeenteVanAkte, Sterfgeval.vanInstallatie]
+
+/-- **Alleen voor een schip of vliegtuig dat in Nederland is geregistreerd maakt Den Haag de akte op** (art. 1:19g lid 2). Sterft iemand op een vlucht met een Duits toestel, dan wijst de wet geen ambtenaar
+aan. -/
+theorem art1_19g_lid2_geregistreerd (nl : Bool) :
+    ({ plaats := .zeeOfInternationaleVlucht nl } : Sterfgeval).gemeenteVanAkte = (if nl then some "'s-Gravenhage" else none) ∧
+      ({ plaats := .zeeOfInternationaleVlucht nl } : Sterfgeval).gemeenteVanOverlijden = none := by cases nl <;> decide
 
 /-! ### De voorlopige akte op zee (art. 1:19a lid 2 en 1:19g lid 2) -/
 
@@ -178,13 +186,13 @@ theorem art1_19a_uittreksels (z : Zeeakte) (h : z.volgende = none) : z.akteOpgem
   simp_all
 
 /-- Lid 2, derde zin: een gegeven in de akte. De ambtenaar neemt het uit het afschrift over; ontbreekt het of blijkt het onjuist (`onjuist`), dan vult hij het "zoveel mogelijk" aan of verbetert hij het
-met wat hem is gebleken. -/
+met wat hem is gebleken. Weet hij niets beters, dan zegt de tekst niet wat er met een onjuist gegeven gebeurt; hier neemt hij het niet over (`none`). -/
 @[artikel "1:19a" 2, artikel "1:19g" 2]
 def art1_19a_gegeven {A : Type} (afschrift gebleken : Option A) (onjuist : Bool) : Option A := if onjuist || afschrift.isNone then gebleken else afschrift
 
-/-- **De ambtenaar in Den Haag verbetert de kapitein alleen waar die iets mist of het mis heeft.** -/
+/-- **De ambtenaar in Den Haag verbetert de kapitein alleen waar die iets mist of het mis heeft.** Een onjuist gegeven waarvoor hij niets beters heeft, laat hij weg. -/
 theorem art1_19a_aanvullen {A : Type} (a b : A) : art1_19a_gegeven (some a) (some b) false = some a ∧ art1_19a_gegeven (some a) (some b) true = some b ∧
-    art1_19a_gegeven none (some b) false = some b := ⟨rfl, rfl, rfl⟩
+    art1_19a_gegeven none (some b) false = some b ∧ art1_19a_gegeven (some a) none false = some a ∧ art1_19a_gegeven (some a) none true = none := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Het bevel van het openbaar ministerie en de verklaring van de arts (art. 1:19b en 1:19e lid 11 en 12) -/
 
@@ -357,7 +365,7 @@ def Aangeverstatus.valtWeg : Aangeverstatus → Bool
   | .ontbreekt | .verhinderd => true
   | _ => false
 
-/-- Wie er bij een geboorte in beeld zijn. -/
+/-- Wie er bij een geboorte in beeld zijn. Voor een geboorte op een zeereis of internationale vlucht van art. 1:19a lid 2 zijn de regels hieronder niet bedoeld (gekozen lezing). -/
 @[artikel "1:19e" 2, artikel "1:19e" 3, artikel "1:19e" 4]
 structure Aangeversituatie where
   barendeMoeder : Aangeverstatus
@@ -389,6 +397,19 @@ evenmin. -/
 @[artikel "1:19e" 6]
 def Aangeversituatie.burgemeesterDoetHet (s : Aangeversituatie) : Bool :=
   !([.barendeMoeder, .andereOuder, .aanwezigeBijGeboorte, .bewonerOfHoofd] : List Geboorteaangever).any fun a => (a == .barendeMoeder || s.verplicht a) && s.beschikbaar a
+
+/-- Art. 1:19e lid 6: van welke gemeente de burgemeester de aangifte doet: die "alwaar de geboorteakte moet worden opgemaakt". `none`: hij hoeft het niet te doen, of er is geen aangifte omdat de akte
+op het afschrift van de gezagvoerder steunt (art. 1:19a lid 2, gekozen lezing als bij `art1_19h_aangever`). -/
+@[artikel "1:19e" 6, artikel "1:19a" 2]
+def Aangeversituatie.burgemeesterVan (s : Aangeversituatie) (p : Geboorteplaats) : Option String :=
+  if s.burgemeesterDoetHet && p != .zeeOfInternationaleVlucht then some p.gemeenteVanAkte else none
+
+/-- **Meldt niemand een kind dat in de trein is geboren, dan doet de burgemeester van de gemeente waar het de trein verlaat dat.** Voor een vondeling is het die van de vindplaats. -/
+theorem art1_19e_lid6_gemeente (n : String) (s : Aangeversituatie) (h : s.burgemeesterDoetHet = true) :
+    s.burgemeesterVan (.onderwegInNederland n) = some n ∧ s.burgemeesterVan (.onbekend n) = some n ∧ s.burgemeesterVan .zeeOfInternationaleVlucht = none ∧
+      { s with barendeMoeder := .beschikbaar }.burgemeesterVan (.gemeente n) = none := by
+  have hm : { s with barendeMoeder := .beschikbaar }.burgemeesterDoetHet = false := by simp [Aangeversituatie.burgemeesterDoetHet, Aangeversituatie.beschikbaar]
+  simp [Aangeversituatie.burgemeesterVan, h, hm, Geboorteplaats.gemeenteVanAkte]
 
 /-- Art. 1:19e lid 2–6: wie in persoon aangifte kan doen: de moeder uit wie het kind is geboren (lid 2), wie verplicht is, en zo nodig de burgemeester. -/
 @[artikel "1:19e" 2, artikel "1:19e" 3, artikel "1:19e" 4, artikel "1:19e" 5, artikel "1:19e" 6]
@@ -526,23 +547,45 @@ structure Lijkmachtiging where
 def Lijkmachtiging.geldig (m : Lijkmachtiging) : Bool := m.voorzietInLijkbezorging && m.doorKenner && m.tijdig
 
 /-- Art. 1:19h: wie de aangifte doet. In de gevallen van art. 1:19f lid 2 en 3 de hulpofficier van justitie (lid 6); blijft aangifte uit binnen de termijn van de Wet op de lijkbezorging, dan de
-burgemeester (lid 5). `none`: er is geen aangifte. Na een zeereis of internationale vlucht steunt de akte op het afschrift van de gezagvoerder (art. 1:19g lid 2), en zonder gemeente is er geen akte. -/
+burgemeester (lid 5). `none`: er is geen aangifte, omdat er geen akte is, of omdat de akte na een zeereis of internationale vlucht op het afschrift van de gezagvoerder steunt (art. 1:19g lid 2). Dat
+laatste is een gekozen lezing: art. 1:19h maakt die uitzondering niet zelf. -/
 @[artikel "1:19h" 1, artikel "1:19h" 2, artikel "1:19h" 5, artikel "1:19h" 6, artikel "1:19g" 2]
 def art1_19h_aangever (s : Sterfgeval) (kennerDoetTijdigAangifte : Bool) (machtiging : Option Lijkmachtiging) : Option Overlijdensaangever :=
   if s.gevondenLijk || s.vanInstallatie then some .hulpofficierVanJustitie
-  else if s.plaats == .zeeOfInternationaleVlucht || s.gemeenteVanAkte.isNone then none
+  else if s.plaats == .zeeOfInternationaleVlucht true || s.gemeenteVanAkte.isNone then none
   else if kennerDoetTijdigAangifte then some .uitEigenWetenschap
   else if machtiging.any (·.geldig) then some .gemachtigde else some .burgemeester
 
 vereist WetOpDeLijkbezorging art "16" voor art1_19h_aangever omdat "art. 1:19h lid 2 en 5: de termijn voor begraving of crematie"
 
-/-- **Staat de dag van overlijden niet vast, dan doet de hulpofficier van justitie de aangifte, ook al weet de familie waar het gebeurde** (lid 6). Na een overlijden op zee doet niemand aangifte: Den Haag
-werkt met het journaal van het schip. -/
-theorem art1_19h_lid6 (n : String) (k : Bool) (m : Option Lijkmachtiging) :
+/-- **Staat de dag van overlijden niet vast, dan doet de hulpofficier van justitie de aangifte, ook al weet de familie waar het gebeurde** (lid 6). Na een overlijden op zee doet niemand aangifte (gekozen
+lezing): Den Haag werkt met het journaal van het schip. -/
+theorem art1_19h_lid6 (n : String) (k nl : Bool) (m : Option Lijkmachtiging) :
     art1_19h_aangever { plaats := .gemeente n, dagBekend := false, lijkIn := some n } k m = some .hulpofficierVanJustitie ∧
       art1_19h_aangever { plaats := .installatieOpZee, lijkIn := some n } k m = some .hulpofficierVanJustitie ∧
-      art1_19h_aangever { plaats := .gemeente n } true m = some .uitEigenWetenschap ∧ art1_19h_aangever { plaats := .zeeOfInternationaleVlucht } k m = none := by
-  simp [art1_19h_aangever, Sterfgeval.gevondenLijk, Sterfgeval.vanInstallatie, Sterfgeval.gemeenteVanAkte]
+      art1_19h_aangever { plaats := .gemeente n } true m = some .uitEigenWetenschap ∧ art1_19h_aangever { plaats := .zeeOfInternationaleVlucht nl } k m = none := by
+  cases nl <;> simp [art1_19h_aangever, Sterfgeval.gevondenLijk, Sterfgeval.vanInstallatie, Sterfgeval.gemeenteVanAkte]
+
+/-- Art. 1:19h lid 5: van welke gemeente de burgemeester de aangifte doet: die "alwaar de akte van overlijden moet worden opgemaakt". `none`: hij hoeft het niet te doen. -/
+@[artikel "1:19h" 5]
+def Sterfgeval.burgemeesterVan (s : Sterfgeval) (kennerDoetTijdigAangifte : Bool) (machtiging : Option Lijkmachtiging) : Option String :=
+  if art1_19h_aangever s kennerDoetTijdigAangifte machtiging == some .burgemeester then s.gemeenteVanAkte else none
+
+/-- **Is het aan de burgemeester, dan is er altijd een gemeente aangewezen**, en bij een overlijden in de trein is dat die waar het lijk de trein verlaat. -/
+theorem art1_19h_lid5_gemeente (s : Sterfgeval) (k : Bool) (m : Option Lijkmachtiging) (n : String) :
+    (art1_19h_aangever s k m = some .burgemeester ↔ (s.burgemeesterVan k m).isSome = true) ∧
+      ({ plaats := .onderwegInNederland n } : Sterfgeval).burgemeesterVan false none = some n ∧ ({ plaats := .gemeente n } : Sterfgeval).burgemeesterVan true none = none := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold Sterfgeval.burgemeesterVan
+    by_cases h : art1_19h_aangever s k m = some .burgemeester
+    · have hg : s.gemeenteVanAkte.isSome = true := by
+        cases g : s.gemeenteVanAkte with
+        | some _ => rfl
+        | none => unfold art1_19h_aangever at h; split at h <;> simp [g] at h
+      simp [h, hg]
+    · simp [h]
+  · simp [Sterfgeval.burgemeesterVan, art1_19h_aangever, Sterfgeval.gevondenLijk, Sterfgeval.vanInstallatie, Sterfgeval.gemeenteVanAkte]
+  · simp [Sterfgeval.burgemeesterVan, art1_19h_aangever, Sterfgeval.gevondenLijk, Sterfgeval.vanInstallatie, Sterfgeval.gemeenteVanAkte]
 
 /-- **De uitvaartondernemer kan alleen aangifte doen namens iemand die het uit eigen wetenschap weet**; anders is het aan de burgemeester. -/
 theorem art1_19h_lid2_machtiging (n : String) :
@@ -719,9 +762,9 @@ theorem art1_19k_waar :
     v.afgeven = true ∧ { v with bij := .consulair true }.afgeven = true ∧ { v with bij := .ambtenaar "Assen" }.afgeven = false ∧ { v with verschijntInPersoon := false }.afgeven = false ∧
       { v with verschijntInPersoon := false, onmogelijk := true }.afgeven = true ∧ { v with document := .ander }.afgeven = false ∧ art1_19e_identiteit .ander true = true := by decide
 
-/-- Art. 1:19k lid 3 (attestatie de vita) en 1:49a lid 4 (verklaring van huwelijksbevoegdheid): zes maanden geldig, "te rekenen vanaf de datum van afgifte". Gekozen lezing: de dag van afgifte telt mee, en op
-dezelfde datum zes maanden later is zij niet meer geldig. -/
-@[artikel "1:19k" 3, artikel "1:49a" 4]
+/-- Art. 1:19k lid 3: de attestatie de vita is zes maanden geldig, "te rekenen vanaf de datum van afgifte". Gekozen lezing: de dag van afgifte telt mee, en op dezelfde datum zes maanden later is zij niet
+meer geldig. -/
+@[artikel "1:19k" 3]
 def art1_19k_geldig (afgifte op : Dag) : Bool := decide (afgifte ≤ op) && decide (op < Kalender.maandenLater afgifte 6)
 
 /-- **Een attestatie van 10 januari is op 9 juli nog geldig en op 10 juli niet meer.** Bestaat de dag zes maanden later niet, dan is de laatste dag van die maand de eerste ongeldige: afgegeven op 31 augustus 2023,
@@ -770,10 +813,12 @@ def Attestatiebijlage.mogelijk (landtalen verdragstalen : List String) : Attesta
   | .coderingen t => landtalen.contains t
   | .vertaling t => verdragstalen.contains t
 
-/-- **Voor een land buiten het verdrag kun je de codelijst in de taal van dat land krijgen, maar geen vertaling van de attestatie.** Elke attestatie is er in het Nederlands en het Frans. -/
-theorem art1_19k_lid4_taal (land verdrag : List String) (t : String) (h : t ∈ land) (hv : t ∉ verdrag) :
-    (Attestatiebijlage.coderingen t).mogelijk land verdrag = true ∧ (Attestatiebijlage.vertaling t).mogelijk land verdrag = false ∧ art1_19k_lid4_talen = ["Nederlands", "Frans"] := by
-  simp [Attestatiebijlage.mogelijk, h, hv, art1_19k_lid4_talen]
+/-- **De codelijst is er in elke officiële taal van het land van bestemming, de vertaling alleen in een taal die in een verdragsland officieel is**, waar de attestatie ook heen gaat. Elke attestatie is er
+in het Nederlands en het Frans. -/
+theorem art1_19k_lid4_taal (land verdrag : List String) (t : String) (h : t ∈ land) :
+    (Attestatiebijlage.coderingen t).mogelijk land verdrag = true ∧ ((Attestatiebijlage.vertaling t).mogelijk land verdrag = true ↔ t ∈ verdrag) ∧
+      art1_19k_lid4_talen = ["Nederlands", "Frans"] := by
+  simp [Attestatiebijlage.mogelijk, h, art1_19k_lid4_talen]
 
 /-- Art. 1:19k lid 5: iedere belanghebbende kan een attestatie "die is afgegeven in een ander land dat partij is bij" de Overeenkomst in het Nederlands laten vertalen, of alleen de coderingen ervan, bij de ambtenaar
 van zijn woonplaats of de bevoegde diplomatieke of consulaire autoriteit. -/

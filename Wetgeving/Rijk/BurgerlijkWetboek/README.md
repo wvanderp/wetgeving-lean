@@ -89,6 +89,9 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij schriftelijk bij het juiste college is gedaan: dat van de nieuwe gemeente, of bij vertrek uit Nederland dat van de oude
   (`art1_11_lid2_buitenland`).
 - **1:16c**: de "algemeen erkende feestdagen" zijn die van de Algemene termijnenwet.
+- **1:19a lid 2 en 1:19g lid 2**: na een geboorte of overlijden op een zeereis of internationale vlucht is er geen aangifte, omdat de akte op het afschrift van de gezagvoerder steunt (`art1_19h_lid6`,
+  `Aangeversituatie.burgemeesterVan`). Andere lezing: 1:19e en 1:19h gelden ernaast, want zij maken geen uitzondering.
+- **1:19a lid 2 en 1:19g lid 2**: een onjuist gegeven waarvoor de ambtenaar niets beters heeft, komt niet in de akte (`art1_19a_aanvullen`). Andere lezing: dan blijft het staan, omdat de akte het afschrift volgt.
 - **1:19e**: de melding van een te late geboorteaangifte volgt de verlenging van de Algemene termijnenwet.
 - **1:19e lid 5**: de bewoner is pas verplicht als iedereen die bij de geboorte was ontbreekt of verhinderd is. Andere lezing: als "een" van hen dat is.
 - **1:19k lid 3**: op dezelfde datum zes maanden na de afgifte is de attestatie de vita niet meer geldig. Bestaat die datum niet, dan is de laatste dag van die maand de eerste ongeldige (`art1_19k_grens`).
@@ -98,6 +101,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:25 lid 1 onder b**: "c en d" is gelezen als "of".
 - **1:31**: geldt voor alle paren, niet alleen voor "een man en een vrouw" (`art1_31_letterlijk`).
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
+- **1:49a lid 4**: de verklaring van huwelijksbevoegdheid vervalt zes maanden na de afgifte op hetzelfde uur, want dit lid telt vanaf het "tijdstip" (`art1_49a_tijdstip`). Bestaat de datum niet, dan op de laatste
+  dag van die maand.
 - **1:64**: precies zes getuigen.
 - **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding. Andere lezing: tot de indiening van het verzoek.
 - **1:201 lid 2**: bij een kind dat minderjarig overleed, loopt de termijn vanaf de dag dat het achttien zou zijn geworden. Andere lezing: zijn bijzondere curator had al kunnen verzoeken.

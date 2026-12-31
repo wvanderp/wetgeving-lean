@@ -68,10 +68,18 @@ inductive Eedtaal where
   | fries
   deriving DecidableEq, Repr
 
+/-- Lid 4: een rechtbank waarvoor de eed is afgelegd. -/
+@[artikel "1:16" 4]
+inductive Eedrechtbank where
+  | huidig (r : WetOpDeRechterlijkeIndeling.Rechtbank)
+  /-- Een rechtbank die niet meer bestaat. -/
+  | opgeheven (naam : String)
+  deriving DecidableEq, Repr
+
 /-- Lid 4 en 5: de afgelegde eed of belofte. -/
 @[artikel "1:16" 4, artikel "1:16" 5]
 structure Standeed where
-  voor : WetOpDeRechterlijkeIndeling.Rechtbank
+  voor : Eedrechtbank
   belofte : Bool := false
   taal : Eedtaal := .nederlands
   deriving DecidableEq, Repr
@@ -99,6 +107,8 @@ structure StandAmbtenaar where
   aanwijzing : Option Standaanwijzing := none
   /-- Lid 4: de gemeente "waar hij voor het eerst wordt benoemd". -/
   eersteGemeente : WetOpDeRechterlijkeIndeling.Gemeente
+  /-- Lid 4: de rechtbank waaronder die gemeente toen viel, als de gemeente sindsdien is opgeheven of de indeling is veranderd. `none`: de huidige indeling geldt. -/
+  rechtbankToen : Option Eedrechtbank := none
   eed : Option Standeed := none
   deriving DecidableEq, Repr
 
@@ -111,10 +121,14 @@ def StandAmbtenaar.aanwijsbaar (a : StandAmbtenaar) : Bool :=
 @[artikel "1:16" 2]
 def StandAmbtenaar.aangewezenOp (a : StandAmbtenaar) (op : Dag) : Bool := a.aanwijsbaar && a.aanwijzing.any (·.geldtOp op)
 
-/-- Lid 4 en 5: hij heeft de eed of belofte afgelegd "voor de rechtbank tot wier rechtsgebied de gemeente behoort waar hij voor het eerst wordt benoemd", in het Nederlands of het
-Fries. -/
+/-- Lid 4: "de rechtbank tot wier rechtsgebied de gemeente behoort waar hij voor het eerst wordt benoemd". Zij volgt uit de Wet op de rechterlijke indeling, tenzij de indeling bij zijn benoeming
+anders was. -/
+@[artikel "1:16" 4]
+def StandAmbtenaar.eedrechtbank (a : StandAmbtenaar) : Option Eedrechtbank := a.rechtbankToen <|> a.eersteGemeente.arrondissement.map .huidig
+
+/-- Lid 4 en 5: hij heeft de eed of belofte afgelegd voor de juiste rechtbank, in het Nederlands of het Fries. -/
 @[artikel "1:16" 4, artikel "1:16" 5]
-def StandAmbtenaar.beedigd (a : StandAmbtenaar) : Bool := a.eed.any fun e => a.eersteGemeente.arrondissement == some e.voor
+def StandAmbtenaar.beedigd (a : StandAmbtenaar) : Bool := a.eed.any fun e => a.eedrechtbank == some e.voor
 
 /-- Lid 2 en 4: hij mag het ambt uitoefenen na aanwijzing en eed. -/
 @[artikel "1:16" 2, artikel "1:16" 4]
@@ -135,9 +149,16 @@ theorem art1_16_lid1_telt (g : WetOpDeRechterlijkeIndeling.Gemeente) (z : Standa
 
 /-- **De eed telt alleen voor de juiste rechtbank.** Wie in Leeuwarden begint, zweert in Noord-Nederland; in het Fries mag. -/
 theorem art1_16_lid4_rechtbank :
-    let a : StandAmbtenaar := { eersteGemeente := ⟨"Leeuwarden", .fryslan⟩, aanwijzing := some { vanaf := 0 }, eed := some { voor := .noordNederland, taal := .fries } }
-    a.magWerken 1 = true ∧ { a with eed := some { voor := .amsterdam } }.magWerken 1 = false ∧ { a with eed := none }.magWerken 1 = false ∧
+    let a : StandAmbtenaar := { eersteGemeente := ⟨"Leeuwarden", .fryslan⟩, aanwijzing := some { vanaf := 0 }, eed := some { voor := .huidig .noordNederland, taal := .fries } }
+    a.magWerken 1 = true ∧ { a with eed := some { voor := .huidig .amsterdam } }.magWerken 1 = false ∧ { a with eed := none }.magWerken 1 = false ∧
       a.eed.map (·.slotwoorden) = some "Sa wier helpe my God almachtich" := by decide +kernel
+
+/-- **Een eed blijft goed als de gemeente of de rechtbank later verdwijnt**: het gaat om de rechtbank waaronder zijn eerste gemeente viel toen hij werd benoemd. -/
+theorem art1_16_lid4_opgeheven (a : StandAmbtenaar) (toen r : Eedrechtbank) :
+    { a with rechtbankToen := some toen, eed := some { voor := r } }.beedigd = decide (r = toen) := by
+  by_cases h : r = toen
+  · simp [StandAmbtenaar.beedigd, StandAmbtenaar.eedrechtbank, h]
+  · simp [StandAmbtenaar.beedigd, StandAmbtenaar.eedrechtbank, h, Ne.symm h]
 
 /-- **Een weigerambtenaar kan niet worden aangewezen**, ook niet als buitengewoon ambtenaar, tenzij het onderscheid op een wettelijk voorschrift berust. -/
 theorem art1_16_weigerambtenaar (a : StandAmbtenaar) (h : a.maaktOnderscheid = true) (op : Dag) :
@@ -154,7 +175,7 @@ theorem art1_16_lid3_samenwerking (a : StandAmbtenaar) (h : a.maaktOnderscheid =
 /-- Een taak bij de burgerlijke stand. -/
 @[artikel "1:16a" 1, artikel "1:16a" 2]
 inductive Standtaak where
-  /-- Lid 1: akten opnemen in de registers. -/
+  /-- Lid 1: in het algemeen akten opnemen in de registers. Een akte die een bepaling opdraagt, zoals de huwelijksakte van art. 1:67 lid 2, valt onder `omschrevenIn`. -/
   | aktenOpnemen
   /-- Lid 1: latere vermeldingen toevoegen. -/
   | latereVermeldingen
@@ -162,7 +183,7 @@ inductive Standtaak where
   | instandhouding
   /-- Lid 1: "de zorg voor de toegankelijkheid van de daarin neergelegde gegevens". -/
   | toegankelijkheid
-  /-- Een taak die een bepaling van dit boek omschrijft. -/
+  /-- Een taak die een bepaling van dit boek aan de ambtenaar opdraagt. -/
   | omschrevenIn (v : Vindplaats)
   deriving Repr
 
@@ -175,21 +196,28 @@ def art1_16a_lid2_bepalingen : List Vindplaats :=
 @[artikel "1:16a" 2]
 def art1_16a_omvat (t v : Vindplaats) : Bool := t.artikel == v.artikel && (t.lid.isNone || t.lid == v.lid)
 
-/-- Art. 1:16a: mag hij deze taak doen? Lid 1: de gewone ambtenaar is met het werk aan de registers belast; de bepalingen van lid 2 richten zich ook tot hem. Lid 2: een buitengewoon
-ambtenaar doet alleen de taken uit die bepalingen waarmee hij is belast (`belastMet`). -/
+/-- Art. 1:16a: mag hij deze taak doen? Lid 1: de gewone ambtenaar is met het werk aan de registers belast, en hij doet elke taak die een bepaling van dit boek de ambtenaar opdraagt. Lid 2: een
+buitengewoon ambtenaar kan "uitsluitend" worden belast met de taken uit de lijst, en doet daarvan alleen die waarmee hij is belast (`belastMet`). -/
 @[artikel "1:16a" 1, artikel "1:16a" 2]
 def art1_16a_magTaak (buitengewoon : Bool) (belastMet : List Vindplaats) : Standtaak → Bool
-  | .omschrevenIn v => art1_16a_lid2_bepalingen.any (art1_16a_omvat · v) && (!buitengewoon || belastMet.any (art1_16a_omvat · v))
+  | .omschrevenIn v => !buitengewoon || (art1_16a_lid2_bepalingen.any (art1_16a_omvat · v) && belastMet.any (art1_16a_omvat · v))
   | _ => !buitengewoon
 
-/-- **Een buitengewoon ambtenaar registreert een partnerschap, maar beslist niet over de beletselen ervan** (art. 1:80a lid 3 en 4), en neemt geen akten op in de registers. Hij doet alleen
-waarmee hij is belast; meer dan de bepalingen van lid 2 kan dat niet zijn. -/
+/-- **Een buitengewoon ambtenaar registreert een partnerschap, maar beslist niet over de beletselen ervan** (art. 1:80a lid 3 en 4). Hij maakt de huwelijksakte op (art. 1:67 lid 2), maar neemt
+verder geen akten op in de registers. Hij doet alleen waarmee hij is belast; meer dan de bepalingen van lid 2 kan dat niet zijn. -/
 theorem art1_16a_buitengewoon :
-    let alles : List Vindplaats := [⟨"1:63", none⟩, ⟨"1:80a", none⟩, ⟨"1:80c", none⟩]
+    let alles : List Vindplaats := [⟨"1:63", none⟩, ⟨"1:67", none⟩, ⟨"1:80a", none⟩, ⟨"1:80c", none⟩]
     let mag := art1_16a_magTaak true alles
     mag (.omschrevenIn ⟨"1:63", some 1⟩) = true ∧ mag (.omschrevenIn ⟨"1:80a", some 3⟩) = true ∧ mag (.omschrevenIn ⟨"1:80a", some 4⟩) = false ∧
+      mag (.omschrevenIn ⟨"1:67", some 2⟩) = true ∧
       mag (.omschrevenIn ⟨"1:80c", some 1⟩) = false ∧ mag .aktenOpnemen = false ∧ art1_16a_magTaak true [⟨"1:63", none⟩] (.omschrevenIn ⟨"1:80a", some 3⟩) = false ∧
-      art1_16a_magTaak false [] .aktenOpnemen = true ∧ art1_16a_magTaak false [] (.omschrevenIn ⟨"1:63", some 1⟩) = true := by decide
+      art1_16a_magTaak false [] .aktenOpnemen = true := by decide
+
+/-- **De lijst van lid 2 beperkt alleen de buitengewoon ambtenaar.** De gewone ambtenaar maakt ook de geboorteakte op (art. 1:19) en verbetert spelfouten (art. 1:24a); een buitengewoon ambtenaar
+kan daar niet mee worden belast. -/
+theorem art1_16a_gewoon (t : Standtaak) (b : List Vindplaats) : art1_16a_magTaak false b t = true ∧ art1_16a_magTaak true [⟨"1:24a", none⟩] (.omschrevenIn ⟨"1:24a", none⟩) = false ∧
+    art1_16a_magTaak true [⟨"1:19", none⟩] (.omschrevenIn ⟨"1:19", some 1⟩) = false := by
+  refine ⟨by cases t <;> rfl, by decide, by decide⟩
 
 /-- Art. 1:16b: de ambtenaar procedeert "in de uitoefening van zijn ambt op grond van enige bepaling" van Boek 1 zonder advocaat. `false` zegt alleen dat dit artikel geen vrijstelling geeft. -/
 @[artikel "1:16b"]
@@ -219,16 +247,20 @@ structure Openingsregeling where
 def Openingsregeling.uren (r : Openingsregeling) (dag : Dag) (aangewezenDag : Bool := false) : List (Nat × Nat) :=
   if art1_16c_aparteRegeling dag aangewezenDag then r.afzonderlijk else r.gewoon
 
+/-- Een tijdvak waarin het bureau echt open is: het duurt enige tijd en valt binnen de dag. -/
+@[artikel "1:16c"]
+def art1_16c_openTijdvak (t : Nat × Nat) : Bool := decide (t.1 < t.2) && decide (t.2 ≤ 24)
+
 /-- Art. 1:16c, eerste zin: voor "elk bureau" zijn uren bepaald waarop het "dagelijks" open is. -/
 @[artikel "1:16c"]
-def art1_16c_elkBureau (bureaus : List String) (rs : List Openingsregeling) : Bool := bureaus.all fun b => rs.any fun r => r.bureau == b && !r.gewoon.isEmpty
+def art1_16c_elkBureau (bureaus : List String) (rs : List Openingsregeling) : Bool := bureaus.all fun b => rs.any fun r => r.bureau == b && r.gewoon.any art1_16c_openTijdvak
 
-/-- **Elk bureau heeft op elke gewone dag openingsuren.** -/
+/-- **Elk bureau is op elke gewone dag enige tijd open**; "van negen tot negen" is geen openingstijd. -/
 theorem art1_16c_open (bs : List String) (rs : List Openingsregeling) (b : String) (hb : b ∈ bs) (h : art1_16c_elkBureau bs rs = true) (dag : Dag)
-    (hd : art1_16c_aparteRegeling dag false = false) : ∃ r ∈ rs, r.bureau = b ∧ r.uren dag ≠ [] := by
+    (hd : art1_16c_aparteRegeling dag false = false) : ∃ r ∈ rs, r.bureau = b ∧ ∃ t ∈ r.uren dag, t.1 < t.2 ∧ t.2 ≤ 24 := by
   simp only [art1_16c_elkBureau, List.all_eq_true, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨r, hr, hb', hg⟩ := h b hb
-  exact ⟨r, hr, hb', by simpa [Openingsregeling.uren, hd] using hg⟩
+  exact ⟨r, hr, hb', by simpa [Openingsregeling.uren, hd, art1_16c_openTijdvak] using hg⟩
 
 /-- **In het weekend, op Koningsdag en op een aangewezen dag geldt de afzonderlijke regeling.** Koningsdag 2026 is een maandag. -/
 theorem art1_16c_dagen :
@@ -244,7 +276,8 @@ inductive Delegatiewijze where
   | kan
   deriving DecidableEq, Repr
 
-/-- Onderwerpen die een algemene maatregel van bestuur regelt. -/
+/-- Onderwerpen die een algemene maatregel van bestuur regelt. Niet in de lijst staat de andere wijze om de identiteit van een aangever vast te stellen (art. 1:19e lid 8 en 1:19h lid 3, zie
+`art1_19e_identiteit`): zij is een alternatief voor het identiteitsbewijs, en de tekst zegt niet of de maatregel er moet komen. -/
 @[artikel "1:16d", artikel "1:17c", artikel "1:18" 5, artikel "1:18b" 2, artikel "1:18d" 1, artikel "1:18d" 2, artikel "1:19j" 1, artikel "1:19j" 2,
   artikel "1:20d", artikel "1:21" 3, artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 4, artikel "1:24b" 2]
 inductive StandAmvb where
@@ -300,8 +333,8 @@ def StandAmvb.wijze : StandAmvb → Delegatiewijze
   | .elektronischSysteem => .kan
   | _ => .wordtGeregeld
 
-/-- **Alleen over het systeem voor elektronische akten is een algemene maatregel van bestuur niet verplicht** (art. 1:18b lid 2); al het andere "wordt" geregeld. Geen twee onderwerpen
-berusten op hetzelfde lid. -/
+/-- **Van de onderwerpen in `StandAmvb` is alleen voor het systeem voor elektronische akten een algemene maatregel van bestuur niet verplicht** (art. 1:18b lid 2); de andere "worden" geregeld.
+Geen twee onderwerpen berusten op hetzelfde lid. -/
 theorem standAmvb_verplicht (o o' : StandAmvb) :
     (o.wijze = .kan ↔ o.grondslag.contains ⟨"1:18b", some 2⟩ = true) ∧ o.grondslag ≠ [] ∧ (o ≠ o' → o.grondslag.any o'.grondslag.contains = false) := by
   cases o <;> cases o' <;> decide
@@ -461,7 +494,7 @@ theorem art1_18a_lid4_allebei (a b : Nat) :
     p.partijen = [a, b] ∧ p.belanghebbend = true ∧ p.volmachtInOrde = true ∧ { p with brengtRechtsgevolgTeweeg := false }.volmachtInOrde = false := by
   simp [Aktepartij.partijen, Aktepartij.belanghebbend, Aktepartij.isPartij, Aktepartij.volmachtInOrde, Standvolmacht.geldig]
 
-/-- Art. 1:18 lid 2: hoe de ambtenaar de opgegeven gegevens heeft nagekeken. Leges betaalt hij daarvoor niet. -/
+/-- Art. 1:18 lid 2: hoe de ambtenaar de opgegeven gegevens heeft nagekeken. -/
 @[artikel "1:18" 2]
 structure Standverificatie where
   basisregistratieGeraadpleegd : Bool
@@ -473,6 +506,15 @@ structure Standverificatie where
 /-- Art. 1:18 lid 2: de basisregistratie personen altijd, andere bronnen als dat nodig is. -/
 @[artikel "1:18" 2]
 def Standverificatie.gedaan (v : Standverificatie) : Bool := v.basisregistratieGeraadpleegd && (!v.andereBronNodig || v.andereBronGeraadpleegd)
+
+/-- Art. 1:18 lid 2: wat de ambtenaar voor het raadplegen van een register of autoriteit betaalt bij dit tarief: voor de verificatie niets, "zonder daarvoor leges verschuldigd te zijn". Over ander
+gebruik zegt het lid niets; dan geldt het tarief. -/
+@[artikel "1:18" 2]
+def art1_18_lid2_leges (voorVerificatie : Bool) (tarief : Nat) : Nat := if voorVerificatie then 0 else tarief
+
+/-- **Gegevens nakijken voor een akte kost de ambtenaar nooit leges**, hoe hoog het tarief ook is; de vrijstelling geldt alleen daarvoor. -/
+theorem art1_18_lid2_gratis (v : Bool) (t : Nat) (h : 0 < t) : art1_18_lid2_leges v t = 0 ↔ v = true := by
+  cases v <;> simp [art1_18_lid2_leges] <;> omega
 
 /-- Hoe het staat met een stuk dat de ambtenaar op grond van art. 1:18 lid 3 heeft gevraagd. -/
 @[artikel "1:18" 3, artikel "1:18c" 1]
@@ -497,7 +539,7 @@ inductive Akteweigering where
   deriving DecidableEq, Repr
 
 /-- Art. 1:18 lid 3, 1:18a lid 3 en 5 en 1:18c lid 1 en 2: alle redenen om de akte niet op te maken. `gevraagd`: alleen de stukken die de ambtenaar noodzakelijk acht en heeft gevraagd; heeft hij
-niets gevraagd, dan is de lijst leeg. -/
+niets gevraagd, dan is de lijst leeg. Een volmacht die hij heeft gevraagd en ongenoegzaam acht, zoals een onderhandse, hoort ook in `gevraagd`, als `.overgelegd false`. -/
 @[artikel "1:18" 3, artikel "1:18a" 3, artikel "1:18a" 5, artikel "1:18c" 1, artikel "1:18c" 2]
 def art1_18c_weigeringen (ambtenaar : Nat) (partijen : List Aktepartij) (gevraagd : List Bescheidstatus) (strijdMetOpenbareOrde : Bool) : List Akteweigering :=
   (if partijen.any (·.partijen.contains ambtenaar) then [.eigenZaak] else []) ++ (if partijen.all (·.volmachtInOrde) then [] else [.volmacht]) ++
@@ -527,7 +569,7 @@ theorem art1_18a_lid5_eigenZaak (amb a : Nat) (r s : Bool) (ps : List Aktepartij
   simp [art1_18c_weigeringen, Aktepartij.partijen, Standvolmacht.geldig, Aktepartij.volmachtInOrde]
 
 /-- Art. 1:18c lid 3: hoort bij deze reden een mededeling? Alleen bij "een weigering als bedoeld in het eerste of het tweede lid". **Voor de ambtenaar die zelf partij is schrijft de wet geen
-mededeling voor.** -/
+mededeling voor.** Een gebrek in de volmacht alleen vraagt er ook geen; was de volmacht een gevraagd stuk, dan is er daarnaast `.ongenoegzaam` of `.nietOvergelegd`, en die wel. -/
 @[artikel "1:18c" 3]
 def Akteweigering.mededelingNodig : Akteweigering → Bool
   | .eigenZaak | .volmacht => false
@@ -568,6 +610,13 @@ theorem art1_18c_lid3_alleRedenen :
     w = [.nietOvergelegd, .ongenoegzaam, .openbareOrde] ∧ m.voldoet w = true ∧ { m with redenen := [.openbareOrde] }.voldoet w = false ∧
       { m with aan := [.partijen, .belanghebbendePartijen] }.voldoet w = false ∧ { m with noemtVoorziening := false }.voldoet w = false ∧
       art1_18c_weigeringen 0 [] [] false = [] ∧ { m with schriftelijk := false }.voldoet [.eigenZaak] = true := by decide
+
+/-- **Heeft de ambtenaar de volmacht gevraagd en is zij onderhands, dan krijgt wie zo wil verklaren een mededeling**: de volmacht is dan ook een ongenoegzaam stuk (art. 1:18c lid 1 en 3). -/
+theorem art1_18c_onderhandseVolmacht (amb a b : Nat) (r d : Bool) (m : Weigeringsmededeling) (h : m.schriftelijk = false) :
+    let w := art1_18c_weigeringen amb [{ wie := a, verklaart := .door ⟨b, false, d⟩, brengtRechtsgevolgTeweeg := r }]
+    w [.overgelegd false] false = [.volmacht, .ongenoegzaam] ∧ m.voldoet (w [.overgelegd false] false) = false ∧ m.voldoet (w [] false) = true := by
+  simp [art1_18c_weigeringen, Aktepartij.partijen, Aktepartij.volmachtInOrde, Aktepartij.belanghebbend, Aktepartij.isPartij, Standvolmacht.geldig, Weigeringsmededeling.voldoet,
+    Akteweigering.mededelingNodig, h]
 
 /-- Art. 1:18b lid 1: de eisen aan het systeem voor elektronische aangifte en akten. -/
 @[artikel "1:18b" 1]
@@ -630,17 +679,30 @@ theorem art1_18d_nooitWeg {A : Type} [DecidableEq A] (akten dubbelen : List A) (
     | some x => have := List.find?_some hf; simp at this; rw [this]
   simp [art1_18d_vervangen, this]
 
-/-- Art. 1:18d lid 4: de lijst in de Staatscourant noemt de akten die worden vervangen, hier met hun nummer. -/
-@[artikel "1:18d" 4]
-def art1_18d_lid4_lijst {A : Type} (akten : List (String × Aktetoestand A)) : List String := (akten.filter (·.2.vervangenNodig)).map (·.1)
+/-- Een akte in het register, met wat er voor haar vervanging is. -/
+@[artikel "1:18d" 3, artikel "1:18d" 4]
+structure Registerexemplaar (A : Type) where
+  nummer : String
+  toestand : Aktetoestand A
+  dubbel : Option A
+  deriving DecidableEq, Repr
 
-/-- **In de Staatscourant staat elke verloren of verminkte akte, en geen gave.** -/
-theorem art1_18d_lid4_volledig {A : Type} (akten : List (String × Aktetoestand A)) (n : String) :
-    n ∈ art1_18d_lid4_lijst akten ↔ ∃ t, (n, t) ∈ akten ∧ ∀ a, t ≠ .gaaf a := by
-  simp only [art1_18d_lid4_lijst, List.mem_map, List.mem_filter, Prod.exists]
+/-- Art. 1:18d lid 4: de lijst in de Staatscourant noemt "de akten die vervangen worden", hier met hun nummer. Zonder dubbel of aangewezen bewaarplaats wordt er niets vervangen (lid 3). -/
+@[artikel "1:18d" 4]
+def art1_18d_lid4_lijst {A : Type} (akten : List (Registerexemplaar A)) (bewaarplaatsAangewezen : Bool := true) : List String :=
+  (akten.filter fun e => e.toestand.vervangenNodig && e.dubbel.isSome && bewaarplaatsAangewezen).map (·.nummer)
+
+/-- **In de Staatscourant staat elke verloren of verminkte akte waarvoor een dubbel in de plaats komt, en geen andere**: geen gave, en geen waarvan het dubbel ook weg is. -/
+theorem art1_18d_lid4_volledig {A : Type} (akten : List (Registerexemplaar A)) (n : String) :
+    (n ∈ art1_18d_lid4_lijst akten ↔ ∃ e ∈ akten, e.nummer = n ∧ (∀ a, e.toestand ≠ .gaaf a) ∧ ∃ d, e.dubbel = some d ∧ art1_18d_vervangen e.toestand e.dubbel = some d) ∧
+      art1_18d_lid4_lijst akten false = [] := by
+  refine ⟨?_, by simp [art1_18d_lid4_lijst]⟩
+  simp only [art1_18d_lid4_lijst, List.mem_map, List.mem_filter]
   constructor
-  · rintro ⟨m, t, ⟨h, v⟩, rfl⟩; exact ⟨t, h, by rintro a rfl; simp [Aktetoestand.vervangenNodig] at v⟩
-  · rintro ⟨t, h, v⟩; exact ⟨n, t, ⟨h, by cases t <;> simp_all [Aktetoestand.vervangenNodig]⟩, rfl⟩
+  · rintro ⟨⟨m, t, d⟩, ⟨h, v⟩, rfl⟩
+    cases t <;> cases d <;> simp_all [Aktetoestand.vervangenNodig, art1_18d_vervangen] <;> exact ⟨_, h, rfl, by simp, _, rfl, rfl⟩
+  · rintro ⟨⟨m, t, d⟩, h, rfl, v, d', hd, _⟩
+    exact ⟨_, ⟨h, by cases t <;> simp_all [Aktetoestand.vervangenNodig]⟩, rfl⟩
 
 /-- Wat de minister bij het vervangen doet. -/
 @[artikel "1:18d" 3, artikel "1:18d" 6]
@@ -686,8 +748,12 @@ inductive Overlijdensakte where
 /-- Wat een akte van de burgerlijke stand meldt. -/
 @[artikel "1:22" 1, artikel "1:22" 2]
 inductive Aktefeit where
-  /-- Plaats, dag, uur, moeder en geslacht van het kind; ook de plaats waar een vondeling is aangetroffen. -/
+  /-- Dag en uur van de geboorte, de moeder en het geslacht van het kind. -/
   | geboorteUitMoeder
+  /-- Dat het kind op de vermelde plaats is geboren. `onbekend`: de akte vermeldt dat de plaats van de geboorte niet bekend is. -/
+  | geboorteplaats (onbekend : Bool)
+  /-- Dat het kind op de vermelde plaats is aangetroffen. -/
+  | aantreffen (geboorteplaatsOnbekend : Bool)
   /-- Dat de genoemde persoon op de vermelde plaats, dag en uur is overleden. -/
   | overlijden (akte : Overlijdensakte)
   /-- Dat zijn lijk op de vermelde plaats, dag en uur is gevonden. -/
@@ -696,11 +762,13 @@ inductive Aktefeit where
   | overig
   deriving DecidableEq, Repr
 
-/-- Art. 1:22: bewijst de akte dit feit tegenover iedereen? Een akte krachtens art. 1:19f lid 2 bewijst het vinden van het lijk, niet het overlijden op die plaats, dag en uur. Voor de rest geldt de
+/-- Art. 1:22: bewijst de akte dit feit tegenover iedereen? Vermeldt de akte dat de geboorteplaats niet bekend is, dan bewijst zij de plaats waar het kind is aangetroffen (lid 1, tweede zin). Een akte krachtens art. 1:19f lid 2 bewijst het vinden van het lijk, niet het overlijden op die plaats, dag en uur. Voor de rest geldt de
 gewone kracht van een authentieke akte (lid 3; het bewijsrecht staat in het Wetboek van Burgerlijke Rechtsvordering). -/
 @[artikel "1:22" 1, artikel "1:22" 2, artikel "1:22" 3]
 def Aktefeit.bewijstTegenIedereen : Aktefeit → Bool
   | .geboorteUitMoeder => true
+  | .geboorteplaats onbekend => !onbekend
+  | .aantreffen onbekend => onbekend
   | .overlijden a => a == .gewoon
   | .vindenLijk a => a == .gevondenLijk
   | .overig => false
@@ -719,6 +787,12 @@ def Aktefeit.kracht (f : Aktefeit) (deel : WetboekVanBurgerlijkeRechtsvordering.
 theorem art1_22_lid2_gevondenLijk (vrij : Bool) :
     (Aktefeit.overlijden .gevondenLijk).kracht (.partijverklaring vrij) .derde = .vrij ∧ (Aktefeit.vindenLijk .gevondenLijk).kracht (.partijverklaring vrij) .derde = .dwingend ∧
       (Aktefeit.overlijden .gewoon).kracht (.partijverklaring vrij) .derde = .dwingend ∧ (Aktefeit.vindenLijk .gewoon).kracht (.partijverklaring vrij) .derde = .vrij := by
+  cases vrij <;> decide
+
+/-- **De akte van een vondeling bewijst tegenover iedereen waar hij is aangetroffen, niet dat hij daar is geboren** (lid 1, tweede zin). Is de geboorteplaats bekend, dan is het andersom. -/
+theorem art1_22_lid1_vondeling (vrij : Bool) :
+    (Aktefeit.geboorteplaats true).kracht (.partijverklaring vrij) .derde = .vrij ∧ (Aktefeit.aantreffen true).kracht (.partijverklaring vrij) .derde = .dwingend ∧
+      (Aktefeit.geboorteplaats false).kracht (.partijverklaring vrij) .derde = .dwingend ∧ (Aktefeit.aantreffen false).kracht (.partijverklaring vrij) .derde = .vrij := by
   cases vrij <;> decide
 
 /-- **Wie de moeder is, staat vast ook al heeft de ambtenaar de geboorte niet gezien.** Andere verklaringen in de akte binden een derde niet. -/
@@ -786,18 +860,44 @@ def Registerakte.belangNodig : Registerakte → Bool
   | .andere => false
   | _ => true
 
+/-- Een gegeven dat volgens de algemene maatregel van bestuur in een uittreksel of afschrift komt (art. 1:23b lid 1 en 2). -/
+@[artikel "1:23b" 1, artikel "1:23b" 2]
+structure Stukgegeven where
+  naam : String
+  /-- Uit dit gegeven blijkt de afstamming van een persoon op wie de akte betrekking heeft, zoals uit de naam van de moeder. -/
+  toontAfstamming : Bool
+  deriving DecidableEq, Repr
+
 /-- Wat iemand aan de balie vraagt (art. 1:23b). -/
 @[artikel "1:23b" 1, artikel "1:23b" 2]
 inductive Aktestuk where
-  /-- Lid 1: de afstamming blijkt er niet uit. -/
+  /-- Lid 1. -/
   | uittreksel (a : Registerakte)
   /-- Lid 2. -/
   | afschrift (a : Registerakte)
   deriving DecidableEq, Repr
 
+/-- Lid 1 en 2, laatste zin: wat er in het stuk staat: de gegevens van de algemene maatregel van bestuur, in een uittreksel alleen die "waaruit de afstamming (…) niet blijkt". -/
+@[artikel "1:23b" 1, artikel "1:23b" 2]
+def Aktestuk.inhoud (volgensAmvb : List Stukgegeven) : Aktestuk → List Stukgegeven
+  | .uittreksel _ => volgensAmvb.filter (!·.toontAfstamming)
+  | .afschrift _ => volgensAmvb
+
+/-- **Een uittreksel verraadt nooit de afstamming, een afschrift wel als de maatregel dat gegeven noemt.** -/
+theorem art1_23b_zonderAfstamming (gs : List Stukgegeven) (a : Registerakte) (g : Stukgegeven) :
+    (g ∈ (Aktestuk.uittreksel a).inhoud gs ↔ g ∈ gs ∧ g.toontAfstamming = false) ∧ (g ∈ (Aktestuk.afschrift a).inhoud gs ↔ g ∈ gs) := by
+  simp [Aktestuk.inhoud]
+
+/-- Lid 1 en 2: berust de akte onder deze ambtenaar? Dat is de ambtenaar van de gemeente van het register (`akteIn`), of na de overbrenging de beheerder van haar archiefbewaarplaats (art. 1:17b). -/
+@[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:17b"]
+def art1_23b_berust (balieIn akteIn : String) (balie : Registerbewaarder) (overgebracht : Option Dag) (op : Dag) : Bool :=
+  balieIn == akteIn && art1_17b_bewaarder overgebracht op == balie
+
 /-- Waarom het stuk niet wordt afgegeven. -/
 @[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 3]
 inductive Afgiftegrond where
+  /-- Lid 1 en 2: de akte berust niet "onder deze ambtenaar". -/
+  | berustElders
   /-- Lid 3: het verzoek gaat niet over een bepaalde persoon of bepaalde personen. -/
   | geenBepaaldePersoon
   /-- Lid 2: geen gerechtvaardigd belang aangetoond. -/
@@ -806,38 +906,46 @@ inductive Afgiftegrond where
   | geenRechtOpUittreksel
   deriving DecidableEq, Repr
 
-/-- Art. 1:23b lid 1–3: de gronden om een stuk te weigeren. Een uittreksel uit een akte die lid 1 niet noemt, zoals een erkenning, kan niemand op grond van dit artikel eisen. -/
+/-- Art. 1:23b lid 1–3: de gronden om een stuk te weigeren. `berustHier`: zie `art1_23b_berust`. Een uittreksel uit een akte die lid 1 niet noemt, zoals een erkenning, kan niemand op grond van dit artikel eisen. -/
 @[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 3]
-def Aktestuk.gronden (bepaaldePersoon gerechtvaardigdBelang : Bool) (s : Aktestuk) : List Afgiftegrond :=
-  (if bepaaldePersoon then [] else [.geenBepaaldePersoon]) ++
+def Aktestuk.gronden (berustHier bepaaldePersoon gerechtvaardigdBelang : Bool) (s : Aktestuk) : List Afgiftegrond :=
+  (if berustHier then [] else [.berustElders]) ++ (if bepaaldePersoon then [] else [.geenBepaaldePersoon]) ++
     match s with
     | .uittreksel a => if a.uittrekselMogelijk then [] else [.geenRechtOpUittreksel]
     | .afschrift a => if a.belangNodig && !gerechtvaardigdBelang then [.geenBelang] else []
 
 /-- Art. 1:23b lid 1–3: heeft de verzoeker recht op het stuk? -/
 @[artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 3]
-def Aktestuk.afgeven (bepaaldePersoon gerechtvaardigdBelang : Bool) (s : Aktestuk) : Bool := (s.gronden bepaaldePersoon gerechtvaardigdBelang).isEmpty
+def Aktestuk.afgeven (berustHier bepaaldePersoon gerechtvaardigdBelang : Bool) (s : Aktestuk) : Bool := (s.gronden berustHier bepaaldePersoon gerechtvaardigdBelang).isEmpty
 
 /-- Art. 1:23b lid 5: weigert de ambtenaar, dan geeft hij de aanvrager "een schriftelijke opgave van de gronden". `none`: het stuk wordt afgegeven. -/
 @[artikel "1:23b" 5]
-def Aktestuk.opgave (bepaaldePersoon gerechtvaardigdBelang : Bool) (s : Aktestuk) : Option (List Afgiftegrond) :=
-  if s.afgeven bepaaldePersoon gerechtvaardigdBelang then none else some (s.gronden bepaaldePersoon gerechtvaardigdBelang)
+def Aktestuk.opgave (berustHier bepaaldePersoon gerechtvaardigdBelang : Bool) (s : Aktestuk) : Option (List Afgiftegrond) :=
+  if s.afgeven berustHier bepaaldePersoon gerechtvaardigdBelang then none else some (s.gronden berustHier bepaaldePersoon gerechtvaardigdBelang)
 
 /-- **Wie niets krijgt, krijgt op papier waarom**, met ten minste één grond. -/
-theorem art1_23b_lid5_altijdReden (s : Aktestuk) (p b : Bool) :
-    (s.afgeven p b = false ↔ (s.opgave p b).isSome = true) ∧ s.opgave p b ≠ some [] := by
-  cases h : s.afgeven p b <;> simp_all [Aktestuk.opgave, Aktestuk.afgeven]
+theorem art1_23b_lid5_altijdReden (s : Aktestuk) (o p b : Bool) :
+    (s.afgeven o p b = false ↔ (s.opgave o p b).isSome = true) ∧ s.opgave o p b ≠ some [] := by
+  cases h : s.afgeven o p b <;> simp_all [Aktestuk.opgave, Aktestuk.afgeven]
+
+/-- **Voor een akte uit Zwolle hoef je niet in Breda te zijn, en voor een akte in het archief niet bij de ambtenaar**, maar bij de beheerder van de archiefbewaarplaats (art. 1:17b). Dat geldt ook met een
+gerechtvaardigd belang. -/
+theorem art1_23b_juisteBalie (s : Aktestuk) (d op : Dag) (h : d ≤ op) (b : Bool) :
+    s.afgeven (art1_23b_berust "Breda" "Zwolle" .ambtenaar none op) true b = false ∧ s.afgeven (art1_23b_berust "Zwolle" "Zwolle" .ambtenaar (some d) op) true b = false ∧
+      art1_23b_berust "Zwolle" "Zwolle" .archiefbeheerder (some d) op = true ∧ art1_23b_berust "Zwolle" "Zwolle" .ambtenaar none op = true := by
+  simp [Aktestuk.afgeven, Aktestuk.gronden, art1_23b_berust, art1_17b_bewaarder, h]
 
 /-- **Uit een akte van erkenning kan niemand een uittreksel eisen**, wel met een gerechtvaardigd belang een afschrift. Van een andere akte krijgt ieder een afschrift. -/
-theorem art1_23b_erkenning (b : Bool) : (Aktestuk.uittreksel .erkenningOfOntkenning).afgeven true b = false ∧ (Aktestuk.afschrift .erkenningOfOntkenning).afgeven true b = b ∧
-    (Aktestuk.afschrift .andere).afgeven true b = true ∧ (Aktestuk.afschrift .andere).afgeven false b = false := by cases b <;> decide
+theorem art1_23b_erkenning (b : Bool) : (Aktestuk.uittreksel .erkenningOfOntkenning).afgeven true true b = false ∧ (Aktestuk.afschrift .erkenningOfOntkenning).afgeven true true b = b ∧
+    (Aktestuk.afschrift .andere).afgeven true true b = true ∧ (Aktestuk.afschrift .andere).afgeven true false b = false := by cases b <;> decide
 
 /-- **De akten zijn openbaar "voor zover (…) in deze afdeling geen nadere voorziening is gegeven" (art. 1:23), en die beperkt een burger tot de balie**: geen inzage (art. 1:23a), wel een
 uittreksel zonder afstamming, en van een geboorteakte alleen een afschrift met een gerechtvaardigd belang (art. 1:23b). -/
 @[artikel "1:23"]
-theorem art1_23_burgerViaDeBalie :
-    Inzager.burger.magInzien = false ∧ (Aktestuk.uittreksel .geboorte).afgeven true false = true ∧ (Aktestuk.afschrift .geboorte).afgeven true false = false ∧
-      (Aktestuk.afschrift .geboorte).afgeven true true = true := by decide
+theorem art1_23_burgerViaDeBalie (gs : List Stukgegeven) :
+    Inzager.burger.magInzien = false ∧ (Aktestuk.uittreksel .geboorte).afgeven true true false = true ∧ (∀ g ∈ (Aktestuk.uittreksel .geboorte).inhoud gs, g.toontAfstamming = false) ∧
+      (Aktestuk.afschrift .geboorte).afgeven true true false = false ∧ (Aktestuk.afschrift .geboorte).afgeven true true true = true :=
+  ⟨rfl, rfl, fun g h => ((art1_23b_zonderAfstamming gs .geboorte g).1.mp h).2, rfl, rfl⟩
 
 /-- Art. 1:23c: het dubbel is openbaar zolang het bij de ambtenaar ligt. -/
 @[artikel "1:23c"]
