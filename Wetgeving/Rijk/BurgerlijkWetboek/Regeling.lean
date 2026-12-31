@@ -192,6 +192,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Zaakwaarneming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.AannemingVanWerk
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Agentuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Behandeling
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingDossier
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.BehandelingToestemming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Bemiddeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Bewaarneming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Borgtocht
@@ -201,6 +203,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Consumentenkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Deeltijdgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.DigitaleInhoud
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.FinancieleZekerheid
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Franchise
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Garantie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Geldlening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Goederenkrediet
@@ -229,6 +232,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtAlgemeen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtDuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtGoedkeuring
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtLosLand
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtPrijs
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtVerpachter
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening

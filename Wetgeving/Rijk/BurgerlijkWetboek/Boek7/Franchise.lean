@@ -21,7 +21,11 @@ Bron: BWBR0005290, toestand 9 december 2026.
    7:920 lid 1 eist, dan is er geen beding dat nietig kan zijn; het gevolg staat niet in de titel.
 6. *Franchisenemer buiten Nederland.* 7:922 geldt dan niet. Volgens Nederlands recht blijft een beding dat niet aan 7:920 lid 2 voldoet ongeldig ("slechts geldig als"), en is de rest regelend recht.
 
-**Invoer.** Open normen zoals "goed franchisegever", "redelijkerwijs van belang" en "onmisbaar".
+7. *"Tijdens deze termijn" (7:914 lid 2).* De vier weken die beginnen als alle stukken er zijn. Andere lezing: de vier weken vlak voor het sluiten, ook als de stukken eerder kwamen.
+8. *Het bedrag bij het niveau (7:921).* Bij een gewijzigde bijdrage telt de verhoging, niet het nieuwe totaal, en lasten van dezelfde soort tellen bij elkaar op. De tekst zegt beide niet.
+9. *Boekjaar (7:916 lid 2).* Het boekjaar is hier een kalenderjaar, en de melding komt in het jaar erna.
+
+**Invoer.** Open normen zoals "tijdig", "goed franchisegever", "redelijkerwijs van belang" en "onmisbaar".
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -31,7 +35,9 @@ namespace Wetgeving.BurgerlijkWetboek
 /-- Knowhow (art. 7:911 lid 2 onder a, 2°). -/
 @[artikel "7:911" 2]
 structure Knowhow where
-  /-- Praktische informatie die niet door een intellectueel eigendomsrecht is beschermd. -/
+  /-- Een geheel van praktische informatie. -/
+  praktisch : Bool := true
+  /-- Niet door een intellectueel eigendomsrecht beschermd. -/
   nietBeschermd : Bool := true
   /-- Voortvloeiend uit de ervaring van de franchisegever. -/
   uitErvaring : Bool := true
@@ -44,11 +50,15 @@ structure Knowhow where
 
 /-- Art. 7:911 lid 2 onder a, 2°: is dit knowhow? -/
 @[artikel "7:911" 2]
-def Knowhow.voldoet (k : Knowhow) : Bool := k.nietBeschermd && k.uitErvaring && k.uitOnderzoek && k.geheim && k.wezenlijk && k.geidentificeerd
+def Knowhow.voldoet (k : Knowhow) : Bool := k.praktisch && k.nietBeschermd && k.uitErvaring && k.uitOnderzoek && k.geheim && k.wezenlijk && k.geidentificeerd
 
 /-- Een operationele, commerciële en organisatorische formule voor de productie of verkoop van goederen of het verrichten van diensten. -/
 @[artikel "7:911" 2]
 structure Formule where
+  /-- Zij is operationeel, commercieel én organisatorisch. -/
+  volledig : Bool := true
+  /-- Voor de productie of verkoop van goederen dan wel het verrichten van diensten. -/
+  goederenOfDiensten : Bool := true
   /-- Bepalend voor een uniforme identiteit en uitstraling van de ondernemingen waar zij wordt toegepast. -/
   uniform : Bool := true
   /-- a, 1°: "een handelsmerk, model of handelsnaam, huisstijl of tekening". Eén daarvan is genoeg. -/
@@ -59,13 +69,13 @@ structure Formule where
 
 /-- Art. 7:911 lid 2 onder a: een franchiseformule. -/
 @[artikel "7:911" 2]
-def Formule.isFranchiseformule (f : Formule) : Bool := f.uniform && f.merkNaamOfStijl && f.knowhow.any (·.voldoet)
+def Formule.isFranchiseformule (f : Formule) : Bool := f.volledig && f.goederenOfDiensten && f.uniform && f.merkNaamOfStijl && f.knowhow.any (·.voldoet)
 
-/-- Art. 7:911 lid 2 onder b: een afgeleide formule bij een franchiseformule: uniform, met een of meer onderscheidende kenmerken gelijk die het publiek kan herkennen, en door een franchisegever (zelf of via derden) gebruikt voor geheel
+/-- Art. 7:911 lid 2 onder b: een afgeleide formule `f` bij de franchiseformule `origineel`: uniform, met een of meer onderscheidende kenmerken gelijk die het publiek kan herkennen, en door een franchisegever (zelf of via derden) gebruikt voor geheel
 of grotendeels dezelfde goederen of diensten. Merk en knowhow zijn niet nodig. -/
 @[artikel "7:911" 2]
-def art7_911_afgeleideFormule (f : Formule) (kenmerkenGelijk : Nat) (doorFranchisegever zelfdeGoederenOfDiensten : Bool) : Bool :=
-  f.uniform && decide (1 ≤ kenmerkenGelijk) && doorFranchisegever && zelfdeGoederenOfDiensten
+def art7_911_afgeleideFormule (origineel f : Formule) (kenmerkenGelijk : Nat) (doorFranchisegever zelfdeGoederenOfDiensten : Bool) : Bool :=
+  origineel.isFranchiseformule && f.volledig && f.goederenOfDiensten && f.uniform && decide (1 ≤ kenmerkenGelijk) && doorFranchisegever && zelfdeGoederenOfDiensten
 
 /-- De feiten over een overeenkomst om een formule te exploiteren. -/
 @[artikel "7:911" 1, artikel "7:911" 2]
@@ -95,15 +105,18 @@ def Franchisecontract.isFranchise (c : Franchisecontract) : Bool :=
 /-- **Een merklicentie zonder knowhow is geen franchise, en een filiaalhouder in dienst is geen franchisenemer.** Elk onderdeel van de omschrijving is nodig. -/
 theorem art7_911_lid1_onderdelen :
     ({} : Franchisecontract).isFranchise = true ∧
-    (∀ c ∈ [({ formule := { knowhow := none } } : Franchisecontract), { formule := { merkNaamOfStijl := false } }, { formule := { uniform := false } }, { gerechtigd := false }, { geverInBedrijf := false }, { nemerInBedrijf := false },
+    (∀ c ∈ [({ formule := { knowhow := none } } : Franchisecontract), { formule := { merkNaamOfStijl := false } }, { formule := { uniform := false } }, { formule := { volledig := false } }, { formule := { goederenOfDiensten := false } }, { gerechtigd := false }, { geverInBedrijf := false }, { nemerInBedrijf := false },
       { eigenRisico := false }, { vergoeding := false }, { rechtVerleend := false }, { verplichting := false }, { aangewezenWijze := false }], c.isFranchise = false) ∧
-    (∀ k ∈ [({ nietBeschermd := false } : Knowhow), { uitErvaring := false }, { uitOnderzoek := false }, { geheim := false }, { wezenlijk := false }, { geidentificeerd := false }], k.voldoet = false) := by decide
+    (∀ k ∈ [({ nietBeschermd := false } : Knowhow), { praktisch := false }, { uitErvaring := false }, { uitOnderzoek := false }, { geheim := false }, { wezenlijk := false }, { geidentificeerd := false }], k.voldoet = false) := by decide
 
-/-- **Een webwinkel met dezelfde huisstijl en dezelfde producten is een afgeleide formule, ook zonder eigen knowhow.** Verkoopt hij iets heel anders of is er niets herkenbaar gelijk, dan niet. -/
+/-- **Een webwinkel met dezelfde huisstijl en dezelfde producten is een afgeleide formule, ook zonder eigen knowhow.** Verkoopt hij iets heel anders, is er niets herkenbaar gelijk of was het origineel geen
+franchiseformule, dan niet. -/
 theorem art7_911_lid2_b_afgeleid :
     let web : Formule := { merkNaamOfStijl := false, knowhow := none }
-    web.isFranchiseformule = false ∧ art7_911_afgeleideFormule web 1 true true = true ∧ art7_911_afgeleideFormule web 0 true true = false ∧ art7_911_afgeleideFormule web 1 false true = false ∧
-    art7_911_afgeleideFormule web 1 true false = false ∧ art7_911_afgeleideFormule { web with uniform := false } 1 true true = false := by decide
+    web.isFranchiseformule = false ∧ art7_911_afgeleideFormule {} web 1 true true = true ∧ art7_911_afgeleideFormule {} web 0 true true = false ∧ art7_911_afgeleideFormule {} web 1 false true = false ∧
+    art7_911_afgeleideFormule {} web 1 true false = false ∧ art7_911_afgeleideFormule {} { web with uniform := false } 1 true true = false ∧
+    art7_911_afgeleideFormule {} { web with volledig := false } 1 true true = false ∧ art7_911_afgeleideFormule {} { web with goederenOfDiensten := false } 1 true true = false ∧
+    art7_911_afgeleideFormule { knowhow := none } web 1 true true = false := by decide
 
 /-- Art. 7:912: partijen gedragen zich jegens elkaar als een goed franchisegever en een goed franchisenemer. Wat "goed" is, is invoer. -/
 @[artikel "7:912"]
@@ -130,7 +143,7 @@ inductive Vindplaats where
 @[artikel "7:913" 3]
 def Vindplaats.beschikbaar (c : Concern) (groep : Nat → Option Nat) (gever : Nat) : Vindplaats → Bool
   | .franchisegever => true
-  | .maatschappij nr => verbondenMaatschappij c groep gever nr
+  | .maatschappij nr => nr == gever || verbondenMaatschappij c groep gever nr
   | .nergens => false
 
 /-- Wat de franchisegever vooraf moet verstrekken (art. 7:913 lid 2, 3 en 4). -/
@@ -181,8 +194,10 @@ structure Franchisevoorbereiding where
   /-- Lid 3: het gegeven is "redelijkerwijs van belang … voor het sluiten". -/
   positieVanBelang : Bool := true
   locatieVanBelang : Bool := true
-  /-- Lid 4: er is overige informatie waarvan de franchisegever weet of redelijkerwijs kan vermoeden dat zij van belang is. -/
-  overigVanBelang : Bool := false
+  /-- Lid 4: er is overige informatie waarvan de franchisegever weet dat zij van belang is voor het sluiten. -/
+  overigWeet : Bool := false
+  /-- Lid 4: hij weet dat niet, maar kan het redelijkerwijs vermoeden. -/
+  overigKanVermoeden : Bool := false
 
 /-- Art. 7:913 lid 2 tot en met 4: moet de franchisegever dit stuk verstrekken? -/
 @[artikel "7:913" 2, artikel "7:913" 3, artikel "7:913" 4]
@@ -194,15 +209,20 @@ def Franchisevoorbereiding.nodig (v : Franchisevoorbereiding) : Franchisestuk �
   | .locatie => v.locatieVanBelang && v.locatie.beschikbaar v.concern v.groep v.gever
   | .vergelijkbareOnderneming | .grondenVergelijkbaar =>
     v.locatieVanBelang && !v.locatie.beschikbaar v.concern v.groep v.gever && v.vergelijkbaar.beschikbaar v.concern v.groep v.gever
-  | .overig => v.overigVanBelang
+  | .overig => v.overigWeet || v.overigKanVermoeden
 
 /-- Alle stukken. -/
 def Franchisestuk.alle : List Franchisestuk :=
   [.ontwerp, .bijlagen, .bijdragen, .investeringen, .overleg, .contactgegevensOrgaan, .concurrentie, .omzetgegevens, .financielePositie, .locatie, .vergelijkbareOnderneming, .grondenVergelijkbaar, .overig]
 
-/-- Art. 7:913 lid 1: moet de beoogd franchisenemer deze informatie over zijn financiële positie tijdig geven? Voor zover zij redelijkerwijs van belang is voor het sluiten. -/
+/-- Art. 7:913 lid 1: gaf de beoogd franchisenemer deze informatie over zijn financiële positie tijdig? Dat hoeft alleen voor zover zij redelijkerwijs van belang is voor het sluiten. -/
 @[artikel "7:913" 1]
-def art7_913_lid1_nemer (overFinancielePositie redelijkerwijsVanBelang : Bool) : Bool := overFinancielePositie && redelijkerwijsVanBelang
+def art7_913_lid1_nemer (redelijkerwijsVanBelang tijdigVerstrekt : Bool) : Bool := !redelijkerwijsVanBelang || tijdigVerstrekt
+
+/-- Art. 7:913 lid 2 tot en met 4: heeft de franchisegever elk nodig stuk verstrekt, en dat van lid 2 en 3 "tijdig"? Dat geldt ook bij een volgende overeenkomst: art. 7:914 lid 3 zet alleen de vier weken opzij. -/
+@[artikel "7:913" 2, artikel "7:913" 3, artikel "7:913" 4]
+def art7_913_voldaan (v : Franchisevoorbereiding) (verstrekt tijdig : Franchisestuk → Bool) : Bool :=
+  Franchisestuk.alle.all fun s => !v.nodig s || (verstrekt s && (s == .overig || tijdig s))
 
 /-- **Cijfers over de locatie gaan voor cijfers van een vergelijkbare winkel, en alleen bij die laatste moet de gever uitleggen waarom zij vergelijkbaar is.** Ook cijfers die bij een kleindochter of in de groep liggen, moet hij geven. Wat
 nergens in het concern is, hoeft niet. -/
@@ -216,14 +236,21 @@ theorem art7_913_lid3_cijfers :
     ({ v with positie := .maatschappij 7, groep := fun n => if n = 1 ∨ n = 7 then some 0 else none } : Franchisevoorbereiding).nodig .financielePositie = true ∧
     ({ v with positieVanBelang := false } : Franchisevoorbereiding).nodig .financielePositie = false ∧ ({ v with locatieVanBelang := false } : Franchisevoorbereiding).nodig .locatie = false ∧
     ({ v with locatie := .nergens, locatieVanBelang := false } : Franchisevoorbereiding).nodig .vergelijkbareOnderneming = false ∧
-    art7_913_lid1_nemer true true = true ∧ art7_913_lid1_nemer true false = false ∧ art7_913_lid1_nemer false true = false := by decide
+    ({ v with positie := .maatschappij 1 } : Franchisevoorbereiding).nodig .financielePositie = true ∧
+    art7_913_lid1_nemer true true = true ∧ art7_913_lid1_nemer true false = false ∧ art7_913_lid1_nemer false false = true := by decide
 
-/-- **Zes stukken zijn altijd nodig**: het ontwerp, de bijdragen, de investeringen, het overleg, de concurrentie en de omzetgegevens. Bijlagen en de gegevens van een orgaan alleen als die er zijn, en overige informatie alleen als zij van belang is. -/
+/-- **Elk van de zes stukken van lid 2 is bij elke franchise nodig.** -/
+theorem art7_913_lid2_elke (v : Franchisevoorbereiding) : ∀ s ∈ [Franchisestuk.ontwerp, .bijdragen, .investeringen, .overleg, .concurrentie, .omzetgegevens], v.nodig s = true := by
+  intro s h; simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+
+/-- **Meer dan zes stukken zijn niet altijd nodig**, maar deze wel: het ontwerp, de bijdragen, de investeringen, het overleg, de concurrentie en de omzetgegevens. Bijlagen en de gegevens van een orgaan alleen als die er zijn, en overige informatie alleen als zij van belang is. -/
 theorem art7_913_lid2_altijd :
     let kaal : Franchisevoorbereiding := { heeftBijlagen := false, heeftOrgaan := false, positie := .nergens, locatie := .nergens, vergelijkbaar := .nergens }
     Franchisestuk.alle.filter kaal.nodig = [.ontwerp, .bijdragen, .investeringen, .overleg, .concurrentie, .omzetgegevens] ∧
-    Franchisestuk.alle.filter ({ overigVanBelang := true } : Franchisevoorbereiding).nodig =
-      [.ontwerp, .bijlagen, .bijdragen, .investeringen, .overleg, .contactgegevensOrgaan, .concurrentie, .omzetgegevens, .financielePositie, .locatie, .overig] := by decide
+    Franchisestuk.alle.filter ({ overigWeet := true } : Franchisevoorbereiding).nodig =
+      [.ontwerp, .bijlagen, .bijdragen, .investeringen, .overleg, .contactgegevensOrgaan, .concurrentie, .omzetgegevens, .financielePositie, .locatie, .overig] ∧
+    ({ overigKanVermoeden := true } : Franchisevoorbereiding).nodig .overig = true ∧ kaal.nodig .overig = false := by decide
 
 /-! ## De vier weken (art. 7:914 en 7:915) -/
 
@@ -255,8 +282,8 @@ inductive Wachttijdhandeling where
   | franchiseSluiten
   /-- Een overeenkomst die onlosmakelijk met de franchise is verbonden, zoals de huur van de winkel. -/
   | verbondenOvereenkomst
-  /-- Een overeenkomst tot geheimhouding door de beoogd franchisenemer. `overVerstrekteInformatie`: van de vertrouwelijke informatie die met het oog op het sluiten is verstrekt. -/
-  | geheimhouding (overVerstrekteInformatie : Bool)
+  /-- Een overeenkomst tot geheimhouding door de beoogd franchisenemer. `verbonden`: onlosmakelijk met de franchise verbonden; `overVerstrekteInformatie`: van de vertrouwelijke informatie die met het oog op het sluiten is verstrekt. -/
+  | geheimhouding (verbonden overVerstrekteInformatie : Bool)
   /-- Aanzetten tot betalingen of investeringen. `samenhang`: zij hangen samen met de nog te sluiten franchiseovereenkomst. -/
   | aanzettenTotBetalen (samenhang : Bool)
   deriving DecidableEq, Repr
@@ -266,13 +293,13 @@ inductive Wachttijdhandeling where
 def Wachttijdhandeling.magInWachttijd : Wachttijdhandeling → Bool
   | .ontwerpWijzigen v => v
   | .franchiseSluiten | .verbondenOvereenkomst => false
-  | .geheimhouding o => o
+  | .geheimhouding verbonden o => o || !verbonden
   | .aanzettenTotBetalen s => !s
 
-/-- Art. 7:914 lid 2 en 3: mag dit op dag `op`, als de informatie op dag `verstrekt` compleet was? -/
-@[artikel "7:914" 2, artikel "7:914" 3]
+/-- Art. 7:914 lid 1 tot en met 3: laat dit artikel de handeling toe op dag `op`, als de informatie op dag `verstrekt` compleet was? Sluiten kan pas na vier weken (lid 1); de rest is alleen in die weken verboden (lid 2, lezing 7). -/
+@[artikel "7:914" 1, artikel "7:914" 2, artikel "7:914" 3]
 def Wachttijdhandeling.mag (h : Wachttijdhandeling) (verstrekt op : Dag) (eerder : Option Vervolgfranchise := none) : Bool :=
-  eerder.any (·.uitgezonderd) || !(decide (verstrekt ≤ op) && decide (op < verstrekt + 7 * 4)) || h.magInWachttijd
+  eerder.any (·.uitgezonderd) || (if h == .franchiseSluiten then decide (verstrekt + 7 * 4 ≤ op) else !(decide (verstrekt ≤ op) && decide (op < verstrekt + 7 * 4)) || h.magInWachttijd)
 
 /-- **Wie op 1 juni alle stukken krijgt, kan vanaf 29 juni tekenen.** Komt één nodig stuk later, dan schuift het op. Bij een verlenging met dezelfde franchisenemer, of met zijn dochter, geldt de termijn niet; bij een andere formule wel. -/
 theorem art7_914_vierWeken :
@@ -288,12 +315,20 @@ theorem art7_914_vierWeken :
     art7_914_lid1_opTijd v (fun _ => none) d (some { eerdereNemer := 1, nieuweNemer := 4, concern := voorbeeldConcern }) = false ∧
     art7_914_lid1_opTijd v (fun _ => none) d (some { eerdereNemer := 1, nieuweNemer := 4, groep := fun _ => some 0 }) = true := by decide +kernel
 
-/-- **In de vier weken mag de franchisegever alleen verbeteren en om geheimhouding vragen.** Ook de huur van de winkel tekenen of om een aanbetaling vragen mag dan niet. Na de termijn en bij een vervolgovereenkomst wel. -/
+/-- **In de vier weken mag de franchisegever het ontwerp alleen verbeteren, en van wat bij de franchise hoort alleen geheimhouding afspreken.** Ook de huur van de winkel tekenen of om een aanbetaling vragen mag dan niet. Na de termijn en bij een vervolgovereenkomst wel. -/
 theorem art7_914_lid2_wachttijd :
-    [Wachttijdhandeling.ontwerpWijzigen true, .ontwerpWijzigen false, .franchiseSluiten, .verbondenOvereenkomst, .geheimhouding true, .geheimhouding false, .aanzettenTotBetalen true, .aanzettenTotBetalen false].map
-      (·.mag 100 127) = [true, false, false, false, true, false, false, true] ∧
+    [Wachttijdhandeling.ontwerpWijzigen true, .ontwerpWijzigen false, .franchiseSluiten, .verbondenOvereenkomst, .geheimhouding true true, .geheimhouding true false, .geheimhouding false false, .aanzettenTotBetalen true, .aanzettenTotBetalen false].map
+      (·.mag 100 127) = [true, false, false, false, true, false, true, false, true] ∧ Wachttijdhandeling.franchiseSluiten.mag 100 99 = false ∧
+    (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 99 = true ∧ (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 128 = true ∧
     Wachttijdhandeling.franchiseSluiten.mag 100 128 = true ∧ Wachttijdhandeling.franchiseSluiten.mag 100 100 = false ∧
     Wachttijdhandeling.franchiseSluiten.mag 100 110 (some { eerdereNemer := 1, nieuweNemer := 1 }) = true := by decide
+
+/-- **Bij een verlenging vervallen de vier weken, maar niet de informatie zelf.** Die moet er nog steeds zijn, en op tijd. -/
+theorem art7_913_914_verlenging (d : Dag) : let v : Franchisevoorbereiding := {}
+    art7_914_lid1_opTijd v (fun _ => none) d (some { eerdereNemer := 1, nieuweNemer := 1 }) = true ∧ art7_913_voldaan v (fun _ => false) (fun _ => true) = false ∧
+    art7_913_voldaan v (fun _ => true) (fun _ => true) = true ∧ art7_913_voldaan v (fun _ => true) (· != .concurrentie) = false ∧ art7_913_voldaan v (· != .bijdragen) (fun _ => true) = false ∧
+    art7_913_voldaan { v with overigWeet := true } (fun _ => true) (· != .overig) = true := by
+  refine ⟨by simp [art7_914_lid1_opTijd, Vervolgfranchise.uitgezonderd], by decide, by decide, by decide, by decide, by decide⟩
 
 /-- Art. 7:915: neemt de beoogd franchisenemer de nodige maatregelen tegen onjuiste veronderstellingen? Alleen wat binnen de grenzen van redelijkheid en billijkheid ligt, wordt van hem verwacht. -/
 @[artikel "7:915"]
@@ -313,8 +348,8 @@ inductive Franchisemelding where
   | verlangdeInvestering
   /-- c: een besluit om zelf of via derden een afgeleide formule te gebruiken. `duiding`: met de inhoud en strekking van die formule. -/
   | afgeleideFormule (duiding : Bool)
-  /-- d: overige informatie. `vanBelang`: hij weet of kan redelijkerwijs vermoeden dat zij voor de uitvoering door de franchisenemer van belang is. -/
-  | overig (vanBelang : Bool)
+  /-- d: overige informatie: hij weet dat zij voor de uitvoering door de franchisenemer van belang is, of kan het redelijkerwijs vermoeden. -/
+  | overig (weet kanVermoeden : Bool)
   deriving DecidableEq, Repr
 
 /-- Art. 7:916 lid 1: heeft de franchisegever aan zijn plicht voldaan? De melding moet tijdig zijn, en bij een afgeleide formule met een duiding. -/
@@ -322,12 +357,21 @@ inductive Franchisemelding where
 def Franchisemelding.voldaan (tijdigGemeld : Bool) : Franchisemelding → Bool
   | .wijzigingOvereenkomst | .verlangdeInvestering => tijdigGemeld
   | .afgeleideFormule duiding => tijdigGemeld && duiding
-  | .overig vanBelang => !vanBelang || tijdigGemeld
+  | .overig weet kanVermoeden => !(weet || kanVermoeden) || tijdigGemeld
 
-/-- Art. 7:916 lid 2: informeert de franchisegever over elk voorafgaand boekjaar in hoeverre de verplichte opslagen en bijdragen de kosten of investeringen dekken? `boekjaren`: die waarin zulke bijdragen zijn gedaan; `gemeldOver`: waarover hij
-in het jaar erna informeerde. -/
+/-- Een bericht over de bijdragen van een boekjaar (art. 7:916 lid 2). -/
 @[artikel "7:916" 2]
-def art7_916_lid2_jaarlijks (boekjaren gemeldOver : List Nat) : Bool := boekjaren.all gemeldOver.contains
+structure Dekkingsbericht where
+  boekjaar : Nat
+  op : Datum
+  /-- Het zegt in hoeverre de verplichte opslagen en bijdragen de kosten of investeringen dekken waarvoor zij zijn bedoeld. -/
+  dekkingVermeld : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 7:916 lid 2: informeert de franchisegever de franchisenemer jaarlijks over het voorafgaande boekjaar (lezing 9)? `boekjaren`: die waarin de franchisenemer verplichte bijdragen deed. -/
+@[artikel "7:916" 2]
+def art7_916_lid2_jaarlijks (boekjaren : List Nat) (berichten : List Dekkingsbericht) : Bool :=
+  boekjaren.all fun j => berichten.any fun b => b.boekjaar == j && b.op.jaar == j + 1 && b.dekkingVermeld
 
 /-- Art. 7:916 lid 3: is er in elk van deze kalenderjaren ten minste eenmaal overleg geweest (lezing 2)? -/
 @[artikel "7:916" 3]
@@ -337,8 +381,9 @@ def art7_916_lid3_overleg (jaren : List Nat) (overleg : List Datum) : Bool := ja
 theorem art7_916_melden :
     (Franchisemelding.afgeleideFormule true).voldaan true = true ∧ (Franchisemelding.afgeleideFormule false).voldaan true = false ∧ (Franchisemelding.afgeleideFormule true).voldaan false = false ∧
     Franchisemelding.wijzigingOvereenkomst.voldaan false = false ∧ Franchisemelding.verlangdeInvestering.voldaan false = false ∧ Franchisemelding.wijzigingOvereenkomst.voldaan true = true ∧
-    (Franchisemelding.overig true).voldaan false = false ∧ (Franchisemelding.overig false).voldaan false = true ∧
-    art7_916_lid2_jaarlijks [2024, 2025] [2025] = false ∧ art7_916_lid2_jaarlijks [2024, 2025] [2025, 2024] = true ∧
+    (Franchisemelding.overig true false).voldaan false = false ∧ (Franchisemelding.overig false true).voldaan false = false ∧ (Franchisemelding.overig false false).voldaan false = true ∧
+    art7_916_lid2_jaarlijks [2024, 2025] [⟨2025, ⟨2026, 3, 1⟩, true⟩] = false ∧ art7_916_lid2_jaarlijks [2024, 2025] [⟨2025, ⟨2026, 3, 1⟩, true⟩, ⟨2024, ⟨2025, 3, 1⟩, true⟩] = true ∧
+    art7_916_lid2_jaarlijks [2023] [⟨2023, ⟨2026, 3, 1⟩, true⟩] = false ∧ art7_916_lid2_jaarlijks [2023] [⟨2023, ⟨2024, 3, 1⟩, false⟩] = false ∧
     art7_916_lid3_overleg [2025, 2026] [⟨2025, 1, 5⟩, ⟨2025, 12, 5⟩] = false ∧ art7_916_lid3_overleg [2025, 2026] [⟨2025, 1, 5⟩, ⟨2026, 12, 5⟩] = true := by decide
 
 /-- Wie de informatie van art. 7:913 of 7:916 verstrekt, en waarvoor. -/
@@ -386,9 +431,13 @@ def art7_919_lid1_bijstand (redelijkerwijsTeVerwachten voorExploitatie : Bool) :
 @[artikel "7:919" 2]
 def art7_919_lid2_overleg (nemerAchtNodig kenbaarGemaakt : Bool) : Bool := nemerAchtNodig && kenbaarGemaakt
 
-/-- **Om hulp vragen geeft recht op overleg, niet meteen op de hulp.** Wat bij de formule hoort, moet de franchisegever ook zonder vraag geven. -/
+/-- Art. 7:919 lid 2: deed de franchisenemer wat hij moet? Acht hij een bepaalde vorm van bijstand nodig, dan "maakt hij dit kenbaar". -/
+@[artikel "7:919" 2]
+def art7_919_lid2_kenbaar (nemerAchtNodig kenbaarGemaakt : Bool) : Bool := !nemerAchtNodig || kenbaarGemaakt
+
+/-- **Om hulp vragen geeft recht op overleg, niet meteen op de hulp.** Wie hulp nodig vindt en zwijgt, doet zelf niet wat hij moet. -/
 theorem art7_919_vragen : art7_919_lid2_overleg true true = true ∧ art7_919_lid1_bijstand false true = false ∧ art7_919_lid2_overleg true false = false ∧ art7_919_lid2_overleg false true = false ∧
-    art7_919_lid1_bijstand true true = true ∧ art7_919_lid1_bijstand true false = false := by decide
+    art7_919_lid1_bijstand true true = true ∧ art7_919_lid1_bijstand true false = false ∧ art7_919_lid2_kenbaar true false = false ∧ art7_919_lid2_kenbaar true true = true ∧ art7_919_lid2_kenbaar false false = true := by decide
 
 /-! ## Goodwill en het concurrentiebeding (art. 7:920) -/
 
@@ -411,17 +460,18 @@ structure Goodwillregeling where
 @[artikel "7:920" 1]
 def Goodwillregeling.voldoet (g : Goodwillregeling) : Bool := g.ofAanwezig && g.omvang && g.aandeelGever && g.vergoedingBijZelfVoortzetten && g.vergoedingBijOverdracht
 
-/-- Art. 7:920 lid 1 onder b: de vergoeding ziet alleen op de goodwill die redelijkerwijs aan de franchisenemer is toe te rekenen, en alleen als de franchisegever de onderneming bij beëindiging overneemt voor een van de twee doelen. In centen. -/
+/-- Art. 7:920 lid 1 onder b: de vergoeding ziet alleen op de goodwill die redelijkerwijs aan de franchisenemer is toe te rekenen, en alleen als de franchisegever de onderneming bij beëindiging overneemt voor een van de twee doelen. `vanNemer`: die goodwill, in
+centen. `overgenomen`: de franchisegever neemt de onderneming over. -/
 @[artikel "7:920" 1]
-def art7_920_lid1_b_grondslag (beeindigd zelfVoortzetten overdragenAanFranchisenemer : Bool) (goodwill aandeelGever : Nat) : Nat :=
-  if beeindigd && (zelfVoortzetten || overdragenAanFranchisenemer) then goodwill - aandeelGever else 0
+def art7_920_lid1_b_grondslag (beeindigd overgenomen zelfVoortzetten overdragenAanFranchisenemer : Bool) (vanNemer : Nat) : Nat :=
+  if beeindigd && overgenomen && (zelfVoortzetten || overdragenAanFranchisenemer) then vanNemer else 0
 
 /-- **De overeenkomst moet alle vijf de punten over goodwill regelen.** Vergoed wordt alleen het eigen deel van de franchisenemer, en alleen als de franchisegever de zaak overneemt. -/
 theorem art7_920_lid1_goodwill :
     ({} : Goodwillregeling).voldoet = true ∧
     (∀ g ∈ [({ ofAanwezig := false } : Goodwillregeling), { omvang := false }, { aandeelGever := false }, { vergoedingBijZelfVoortzetten := false }, { vergoedingBijOverdracht := false }], g.voldoet = false) ∧
-    art7_920_lid1_b_grondslag true true false 10000 3000 = 7000 ∧ art7_920_lid1_b_grondslag true false true 10000 3000 = 7000 ∧ art7_920_lid1_b_grondslag true false false 10000 3000 = 0 ∧
-    art7_920_lid1_b_grondslag false true true 10000 3000 = 0 := by decide
+    art7_920_lid1_b_grondslag true true true false 7000 = 7000 ∧ art7_920_lid1_b_grondslag true true false true 7000 = 7000 ∧ art7_920_lid1_b_grondslag true true false false 7000 = 0 ∧
+    art7_920_lid1_b_grondslag true false false true 7000 = 0 ∧ art7_920_lid1_b_grondslag false true true true 7000 = 0 := by decide
 
 /-- Een beding dat de franchisenemer beperkt in wat hij na het einde mag doen (art. 7:920 lid 2). -/
 @[artikel "7:920" 2]
@@ -458,10 +508,23 @@ structure Franchiseverhouding where
 def Franchiseconcurrentiebeding.geldigheid (b : Franchiseconcurrentiebeding) (f : Franchiseverhouding) : Geldigheid :=
   if (f.nemerInNederland || f.nederlandsRecht) && !b.voldoet then ({} : Wetsstrijd).gevolg .meerzijdig else .geldig
 
-/-- Art. 7:922: het gevolg van een ander beding: ten nadele van een franchisenemer in Nederland afwijken van deze titel kan niet, en een beding in strijd met art. 7:920 is nietig (lezing 5). -/
-@[artikel "7:922", artikel "3:40" 2]
-def Franchiseverhouding.beding (f : Franchiseverhouding) (tenNadele strijdMet920 : Bool) : Geldigheid :=
-  if f.nemerInNederland then (if strijdMet920 then .nietig else halfdwingend tenNadele false) else .geldig
+/-- Een beding in de franchiseovereenkomst. -/
+@[artikel "7:922"]
+inductive Franchisebeding where
+  /-- Een beperking na het einde (art. 7:920 lid 2). -/
+  | concurrentie (b : Franchiseconcurrentiebeding)
+  /-- Een beding over goodwill. `sluitUit`: het sluit de vergoeding of de vaststelling van art. 7:920 lid 1 uit. -/
+  | goodwill (sluitUit : Bool)
+  /-- Een ander beding. `tenNadele`: het wijkt ten nadele van de franchisenemer van deze titel af. -/
+  | ander (tenNadele : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 7:922: het gevolg van een beding: ten nadele van een franchisenemer in Nederland afwijken van deze titel kan niet, en een beding in strijd met art. 7:920 is nietig (lezing 5 en 6). -/
+@[artikel "7:920" 2, artikel "7:922", artikel "3:40" 2]
+def Franchiseverhouding.beding (f : Franchiseverhouding) : Franchisebeding → Geldigheid
+  | .concurrentie b => b.geldigheid f
+  | .goodwill sluitUit => if f.nemerInNederland && sluitUit then ({} : Wetsstrijd).gevolg .meerzijdig else .geldig
+  | .ander tenNadele => halfdwingend tenNadele (!f.nemerInNederland)
 
 /-- **Een concurrentiebeding mag één jaar duren, in het eigen gebied, op schrift, en alleen als de knowhow niet anders te beschermen is.** Ontbreekt één eis, dan is het nietig, ook als partijen Belgisch recht kozen. -/
 theorem art7_920_lid2_vijfEisen :
@@ -473,10 +536,14 @@ theorem art7_920_lid2_vijfEisen :
     { b with eindeFranchise := Datum.nr ⟨2027, 2, 28⟩, geldtTotEnMet := Datum.nr ⟨2028, 2, 29⟩ }.voldoet = true ∧
     { b with eindeFranchise := Datum.nr ⟨2027, 2, 28⟩, geldtTotEnMet := Datum.nr ⟨2028, 3, 1⟩ }.voldoet = false := by decide +kernel
 
-/-- **Van de titel mag alleen in het voordeel van een Nederlandse franchisenemer worden afgeweken, welk recht er ook geldt.** Een franchisenemer in het buitenland heeft die bescherming niet. -/
+/-- **Van de titel mag alleen in het voordeel van een in Nederland gevestigde franchisenemer worden afgeweken, welk recht er ook geldt.** Een franchisenemer in het buitenland heeft die bescherming niet, al blijft een
+te lang concurrentiebeding naar Nederlands recht ook bij hem ongeldig. -/
 theorem art7_922_dwingend (r : Bool) :
-    (Franchiseverhouding.mk true r).beding true false = .vernietigbaar ∧ (Franchiseverhouding.mk true r).beding false false = .geldig ∧ (Franchiseverhouding.mk true r).beding false true = .nietig ∧
-    (Franchiseverhouding.mk false r).beding true false = .geldig := by cases r <;> decide
+    let lang : Franchiseconcurrentiebeding := { eindeFranchise := Datum.nr ⟨2026, 12, 31⟩, geldtTotEnMet := Datum.nr ⟨2031, 12, 31⟩, gebied := [], exploitatiegebied := [] }
+    (Franchiseverhouding.mk true r).beding (.ander true) = .vernietigbaar ∧ (Franchiseverhouding.mk true r).beding (.ander false) = .geldig ∧ (Franchiseverhouding.mk true r).beding (.goodwill true) = .nietig ∧
+    (Franchiseverhouding.mk true r).beding (.goodwill false) = .geldig ∧ (Franchiseverhouding.mk true r).beding (.concurrentie lang) = .nietig ∧
+    (Franchiseverhouding.mk false r).beding (.ander true) = .geldig ∧ (Franchiseverhouding.mk false r).beding (.goodwill true) = .geldig ∧
+    (Franchiseverhouding.mk false r).beding (.concurrentie lang) = (if r then .nietig else .geldig) := by cases r <;> decide +kernel
 
 /-! ## Instemming met een wijziging (art. 7:921) -/
 
@@ -503,10 +570,13 @@ inductive Franchisevoornemen where
   | overeenkomstWijzigen
   deriving DecidableEq, Repr
 
-/-- Art. 7:921 lid 1 en 2: is voorafgaande instemming nodig? Als een last boven het niveau uit de overeenkomst komt, of als dat niveau niet is bepaald (`niveau l = none`). Bedragen in centen. -/
+/-- Art. 7:921 lid 1 en 2: is voorafgaande instemming nodig? Als een last boven het niveau uit de overeenkomst komt, of als dat niveau niet is bepaald (`niveau l = none`). Bedragen in centen;
+bij een gewijzigde bijdrage de verhoging, en per soort opgeteld (lezing 8). -/
 @[artikel "7:921" 1, artikel "7:921" 2]
 def art7_921_instemmingNodig (v : Franchisevoornemen) (lasten : List (Franchiselast × Nat)) (niveau : Franchiselast → Option Nat) : Bool :=
-  v != .overeenkomstWijzigen && lasten.any fun (l, bedrag) => decide (0 < bedrag) && (niveau l).all fun n => decide (n < bedrag)
+  v != .overeenkomstWijzigen && [Franchiselast.investering, .bijdrage, .kosten, .omzetderving].any fun l =>
+    let bedrag := ((lasten.filter (·.1 == l)).map (·.2)).sum
+    decide (0 < bedrag) && (niveau l).all fun n => decide (n < bedrag)
 
 /-- Een franchisenemer met wie een overeenkomst over deze formule loopt. -/
 @[artikel "7:921" 1]
@@ -518,31 +588,34 @@ structure Ketenlid where
   stemdeVoorafIn : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 7:921 lid 1, 1° en 2°: is de instemming er? Een meerderheid van alle franchisenemers in Nederland, "of" elk van hen die wordt geraakt. -/
+/-- Art. 7:921 lid 1, 1° en 2°: is de instemming er? Een meerderheid van alle franchisenemers in Nederland, "of" elk van hen die wordt geraakt. Is er geen franchisenemer in Nederland, dan valt er
+niemand om instemming te vragen. -/
 @[artikel "7:921" 1]
 def art7_921_ingestemd (keten : List Ketenlid) : Bool :=
   let nl := keten.filter (·.inNederland)
-  decide (nl.length < 2 * nl.countP (·.stemdeVoorafIn)) || (nl.filter (·.geraakt)).all (·.stemdeVoorafIn)
+  nl.isEmpty || decide (nl.length < 2 * nl.countP (·.stemdeVoorafIn)) || (nl.any (·.geraakt) && (nl.filter (·.geraakt)).all (·.stemdeVoorafIn))
 
-/-- Art. 7:921: mag de franchisegever het voornemen uitvoeren? -/
+/-- Staat art. 7:921 niet aan de uitvoering in de weg? Voor het wijzigen van de overeenkomst zelf geldt het artikel niet; daarvoor is de wederpartij nodig. -/
 @[artikel "7:921" 1, artikel "7:921" 2]
-def art7_921_magUitvoeren (v : Franchisevoornemen) (lasten : List (Franchiselast × Nat)) (niveau : Franchiselast → Option Nat) (keten : List Ketenlid) : Bool :=
+def art7_921_geenBeletsel (v : Franchisevoornemen) (lasten : List (Franchiselast × Nat)) (niveau : Franchiselast → Option Nat) (keten : List Ketenlid) : Bool :=
   !art7_921_instemmingNodig v lasten niveau || art7_921_ingestemd keten
 
-/-- **Zonder afgesproken drempel is voor elke last instemming nodig, hoe klein ook.** Is er een drempel, dan pas erboven, en één last erboven is genoeg. Kost het voornemen niets, dan hoeft het niet. -/
+/-- **Zonder afgesproken drempel is voor elke last instemming nodig, hoe klein ook.** Is er een drempel, dan pas erboven; twee investeringen tellen samen. Kost het voornemen niets, dan hoeft het niet. -/
 theorem art7_921_drempel (v : Franchisevoornemen) (h : v ≠ .overeenkomstWijzigen) (l : Franchiselast) :
-    art7_921_instemmingNodig v [(l, 1)] (fun _ => none) = true ∧ art7_921_instemmingNodig v [(l, 1000)] (fun _ => some 1000) = false ∧ art7_921_instemmingNodig v [(l, 1001)] (fun _ => some 1000) = true ∧
+    (∀ n, art7_921_instemmingNodig v [(l, n + 1)] (fun _ => none) = true) ∧ art7_921_instemmingNodig v [(l, 600), (l, 600)] (fun _ => some 1000) = true ∧ art7_921_instemmingNodig v [(l, 600)] (fun _ => some 1000) = false ∧ art7_921_instemmingNodig v [(l, 1000)] (fun _ => some 1000) = false ∧ art7_921_instemmingNodig v [(l, 1001)] (fun _ => some 1000) = true ∧
     art7_921_instemmingNodig v [(.investering, 10), (l, 1001)] (fun _ => some 1000) = true ∧ art7_921_instemmingNodig v [] (fun _ => none) = false ∧ art7_921_instemmingNodig v [(l, 0)] (fun _ => none) = false ∧
     art7_921_instemmingNodig .overeenkomstWijzigen [(l, 1)] (fun _ => none) = false := by
-  cases v <;> cases l <;> first | exact absurd rfl h | decide
+  refine ⟨fun n => ?_, ?_⟩
+  · cases v <;> cases l <;> first | exact absurd rfl h | simp [art7_921_instemmingNodig]
+  · cases v <;> cases l <;> first | exact absurd rfl h | decide
 
 /-- **De helft is geen meerderheid.** Is er geen meerderheid, dan mag het ook als iedereen die er last van heeft instemt. Franchisenemers in het buitenland tellen niet mee. -/
 theorem art7_921_tweeWegen :
     let ja : Ketenlid := { stemdeVoorafIn := true }
     let nee : Ketenlid := { stemdeVoorafIn := false }
     art7_921_ingestemd [ja, nee] = false ∧ art7_921_ingestemd [ja, ja, nee] = true ∧ art7_921_ingestemd [ja, { nee with geraakt := false }, { nee with geraakt := false }] = true ∧
-    art7_921_ingestemd [ja, nee, { ja with inNederland := false }] = false ∧ art7_921_ingestemd [ja, { nee with inNederland := false }] = true ∧
-    art7_921_magUitvoeren .afgeleideFormule [(.omzetderving, 5000)] (fun _ => none) [ja, nee] = false ∧ art7_921_magUitvoeren .afgeleideFormule [(.omzetderving, 5000)] (fun _ => some 9000) [ja, nee] = true ∧
-    art7_921_magUitvoeren .formuleWijzigen [(.investering, 5000)] (fun _ => none) [ja, ja, nee] = true := by decide
+    art7_921_ingestemd [ja, nee, { ja with inNederland := false }] = false ∧ art7_921_ingestemd [ja, { nee with inNederland := false }] = true ∧ art7_921_ingestemd [{ nee with geraakt := false }] = false ∧ art7_921_ingestemd [{ nee with inNederland := false }] = true ∧
+    art7_921_geenBeletsel .afgeleideFormule [(.omzetderving, 5000)] (fun _ => none) [ja, nee] = false ∧ art7_921_geenBeletsel .afgeleideFormule [(.omzetderving, 5000)] (fun _ => some 9000) [ja, nee] = true ∧
+    art7_921_geenBeletsel .formuleWijzigen [(.investering, 5000)] (fun _ => none) [ja, ja, nee] = true := by decide
 
 end Wetgeving.BurgerlijkWetboek

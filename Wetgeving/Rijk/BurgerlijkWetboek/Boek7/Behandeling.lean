@@ -16,9 +16,10 @@ dossier en het geheim (7:452–7:459 en 7:467) in `BehandelingDossier.lean`.
 **Lezingen.**
 1. *Ziekenhuis (7:462 lid 2).* "waar zorg … wordt verleend waarop aanspraak bestaat" slaat hier op elk van de drie instellingen en op een afdeling daarvan. Andere lezing:
    alleen op de afdeling. Een abortuskliniek is zonder die eis een ziekenhuis.
-2. *Geen beperking van aansprakelijkheid (7:463).* Het artikel noemt geen gevolg. Het beschermt alleen de patiënt, dus een beding is vernietigbaar (3:40 lid 2). Andere
-   lezing: nietig, omdat de patiënt niet altijd de opdrachtgever is.
-3. *Loon (7:461).* "behoudens voor zover": wat de hulpverlener op grond van de wet krijgt, gaat van het loon af. Wat uit de overeenkomst "anders voortvloeit", gaat voor.
+2. *Geen beperking van aansprakelijkheid (7:463).* Het artikel noemt geen gevolg en ook niet wie het beschermt. Wij lezen het als bescherming van één partij, de opdrachtgever of patiënt, dus is een beding
+   vernietigbaar (3:40 lid 2). Andere lezing: nietig.
+3. *Loon (7:461).* "behoudens voor zover": wat de hulpverlener op grond van de wet krijgt, gaat van het loon af. Wat uit de overeenkomst "anders voortvloeit", gaat voor, ook als de
+   hulpverlener dan dubbel wordt betaald.
 
 **Ontbreekt in Lean.** De Wet langdurige zorg en de Wet afbreking zwangerschap (7:462 lid 2).
 -/
@@ -157,17 +158,21 @@ def art7_447_bekwaam (geboren op : Datum) (h : Behandelhandeling) : Bool :=
   art1_233_minderjarig geboren op && geboren.leeftijdBereikt op 16 && match h with
     | .sluiten x | .rechtshandeling x | .optreden x => x
 
-/-- Is iemand bekwaam voor deze handeling? Een meerderjarige wel. Een minderjarige volgens art. 1:234, "voor zover de wet niet anders bepaalt": art. 7:447 is zo'n bepaling. -/
+/-- Is iemand bekwaam voor deze handeling? Een meerderjarige wel. Een minderjarige volgens art. 1:234, "voor zover de wet niet anders bepaalt": art. 7:447 is zo'n bepaling. Art. 1:234 gaat over
+rechtshandelingen; voor optreden in en buiten rechte is er voor een minderjarige alleen art. 7:447 lid 3. -/
 @[artikel "7:447" 1, artikel "7:447" 3, artikel "1:234" 1]
 def Behandelhandeling.bekwaam (h : Behandelhandeling) (geboren op : Datum) (toestemming : Vertegenwoordigerstoestemming) (gebruikelijk : Bool) : Bool :=
-  !art1_233_minderjarig geboren op ||
-    art1_234_bekwaam .overig toestemming gebruikelijk [] (if art7_447_bekwaam geboren op h then some true else none)
+  !art1_233_minderjarig geboren op || art7_447_bekwaam geboren op h || match h with
+    | .sluiten _ | .rechtshandeling _ => art1_234_bekwaam .overig toestemming gebruikelijk
+    | .optreden _ => false
 
-/-- Art. 7:447 lid 2: wie de hulpverlener kan aanspreken als de minderjarige zelf bekwaam de overeenkomst sloot: de minderjarige. De plicht van zijn ouders tot voorziening in de kosten van
+/-- Art. 7:447 lid 2: is de minderjarige volgens dit artikel aansprakelijk voor de verbintenissen uit deze handeling? Alleen "daaruit", dus uit een overeenkomst of rechtshandeling van lid 1. De plicht van zijn ouders tot voorziening in de kosten van
 verzorging en opvoeding (art. 1:404) blijft daarnaast bestaan. `(kind, ouders)`. -/
 @[artikel "7:447" 2]
-def art7_447_lid2_gebonden (geboren op : Datum) (h : Behandelhandeling) (leeftijd : Nat) : Bool × Bool :=
-  (art7_447_bekwaam geboren op h, art1_233_minderjarig geboren op && Onderhoudsband.ouder.plichtig leeftijd false)
+def art7_447_lid2_gebonden (geboren op : Datum) (h : Behandelhandeling) : Bool × Bool :=
+  ((match h with
+    | .sluiten _ | .rechtshandeling _ => art7_447_bekwaam geboren op h
+    | .optreden _ => false), art1_233_minderjarig geboren op && Onderhoudsband.ouder.plichtig (geboren.volleJaren op) false)
 
 /-- **Wie zestien is, kan zonder zijn ouders naar de dokter, ook als zij het verbieden, maar hij kan geen behandeling voor een ander afspreken.** De dag voor zijn zestiende verjaardag heeft hij toestemming nodig.
 Wat niets met de behandeling te maken heeft, blijft bij de gewone regel. -/
@@ -178,13 +183,16 @@ theorem art7_447_zestien :
     (Behandelhandeling.sluiten true).bekwaam g jarig .geweigerd false = true ∧ (Behandelhandeling.sluiten true).bekwaam g eerder .geweigerd false = false ∧
     (Behandelhandeling.sluiten true).bekwaam g eerder .bepaald false = true ∧ (Behandelhandeling.sluiten false).bekwaam g jarig .geen false = false ∧
     (Behandelhandeling.rechtshandeling true).bekwaam g jarig .geen false = true ∧ (Behandelhandeling.rechtshandeling false).bekwaam g jarig .geen false = false ∧
-    (Behandelhandeling.optreden true).bekwaam g jarig .geen false = true ∧ (Behandelhandeling.optreden false).bekwaam g jarig .geen false = false ∧
+    (Behandelhandeling.optreden true).bekwaam g jarig .geen false = true ∧ (Behandelhandeling.optreden true).bekwaam g eerder .bepaald true = false ∧ (Behandelhandeling.optreden false).bekwaam g jarig .geen false = false ∧
     (Behandelhandeling.sluiten false).bekwaam g ⟨2028, 6, 15⟩ .geen false = true := by decide
 
-/-- **De zestienjarige moet de rekening zelf betalen, en zijn ouders houden hun onderhoudsplicht.** Een vijftienjarige is niet zelf aansprakelijk. -/
+/-- **De zestienjarige moet de rekening zelf betalen, en zijn ouders houden hun onderhoudsplicht.** Een vijftienjarige is dat volgens dit artikel niet, en een meerderjarige valt erbuiten. Wie
+alleen in rechte optreedt, gaat daarmee geen verbintenis aan. -/
 theorem art7_447_lid2_rekening :
-    art7_447_lid2_gebonden ⟨2010, 6, 15⟩ ⟨2026, 6, 15⟩ (.sluiten true) 16 = (true, true) ∧
-    art7_447_lid2_gebonden ⟨2010, 6, 15⟩ ⟨2026, 6, 14⟩ (.sluiten true) 15 = (false, true) := by decide
+    art7_447_lid2_gebonden ⟨2010, 6, 15⟩ ⟨2026, 6, 15⟩ (.sluiten true) = (true, true) ∧
+    art7_447_lid2_gebonden ⟨2010, 6, 15⟩ ⟨2026, 6, 14⟩ (.sluiten true) = (false, true) ∧
+    art7_447_lid2_gebonden ⟨2006, 6, 15⟩ ⟨2026, 6, 14⟩ (.sluiten true) = (false, false) ∧
+    art7_447_lid2_gebonden ⟨2010, 6, 15⟩ ⟨2026, 6, 15⟩ (.optreden true) = (false, true) := by decide
 
 /-! ## Opzeggen en loon (art. 7:460 en 7:461) -/
 
@@ -192,7 +200,7 @@ theorem art7_447_lid2_rekening :
 @[artikel "7:460"]
 def art7_460_opzeggen (o : Opzegging) : Bool := o.toegestaan && (o.doorOpdrachtgever || o.gewichtigeRedenen)
 
-/-- **Een arts kan een behandeling van onbepaalde duur niet zomaar opzeggen, al mag een andere opdrachtnemer dat wel (7:408 lid 2).** Met een gewichtige reden kan het, en de patiënt kan altijd weg. -/
+/-- **Een arts kan een behandeling van onbepaalde duur niet zomaar opzeggen, al mag een andere opdrachtnemer dat wel (7:408 lid 2).** Met een gewichtige reden kan het, en de opdrachtgever kan altijd opzeggen. -/
 theorem art7_460_strengerDan408 :
     let o : Opzegging := { Opzegging.beroepsmatig with onbepaaldeDuur := true, eindigtDoorVolbrenging := false }
     o.toegestaan = true ∧ art7_460_opzeggen o = false ∧ art7_460_opzeggen { o with gewichtigeRedenen := true } = true ∧
@@ -207,7 +215,7 @@ ontvangt. `anders`: het bedrag dat volgens de overeenkomst in de plaats komt (le
 def art7_461_loon (bedongen gebruikelijk : Option Nat) (redelijk krachtensWet : Nat) (anders : Option Nat) : Nat :=
   anders.getD (art7_405_lid2_loon true bedongen gebruikelijk redelijk - krachtensWet)
 
-/-- **Wat de wet al vergoedt, betaalt de opdrachtgever niet nog eens, en de rest wel.** Een afspraak dat de behandeling gratis is, gaat voor. -/
+/-- **Wat de wet al vergoedt, betaalt de opdrachtgever niet nog eens, en de rest wel, tenzij iets anders is afgesproken.** Een afspraak dat de behandeling gratis is, gaat bijvoorbeeld voor. -/
 theorem art7_461_voorZover : art7_461_loon (some 10000) none 8000 0 none = 10000 ∧ art7_461_loon (some 10000) none 8000 7000 none = 3000 ∧
     art7_461_loon none none 8000 8000 none = 0 ∧ art7_461_loon none (some 9000) 8000 0 none = 9000 ∧ art7_461_loon (some 10000) none 8000 0 (some 0) = 0 := by decide
 
@@ -267,10 +275,11 @@ def art7_463_beding (beperktOfSluitUit : Bool) : Geldigheid := halfdwingend bepe
 
 /-! ## Zonder behandelingsovereenkomst, en dwingend recht (art. 7:464 lid 1 en 7:468) -/
 
-/-- Een bepaling van titel 7, voor zover hier van belang. `lid`: `none` is het hele artikel. -/
+/-- Een bepaling van titel 7, voor zover hier van belang. `letter`: de letter achter het nummer (`some 'a'` bij 7:458a). Bij art. 405 moet het lid erbij, want alleen lid 2 is genoemd. -/
 @[artikel "7:464" 1, artikel "7:468"]
 structure Zorgbepaling where
   artikel : Nat
+  letter : Option Char := none
   lid : Option Nat := none
   deriving DecidableEq, Repr
 
@@ -284,10 +293,11 @@ def Zorgbepaling.genoemd (z : Zorgbepaling) : Bool :=
 def Behandeling.overeenkomstig (b : Behandeling) (aardVerzetZich : Bool) : Bool :=
   b.geneeskundigBeroep && b.verrichting.geneeskunst && !b.behandelingsovereenkomst && !aardVerzetZich
 
-/-- Art. 7:464 lid 1: geldt deze bepaling voor de handeling, rechtstreeks of overeenkomstig? -/
-@[artikel "7:464" 1]
+/-- Art. 7:464 lid 1: geldt deze bepaling van titel 7, afdeling 1 of 5, voor de handeling? Bij een behandelingsovereenkomst rechtstreeks, want die is ook een opdracht (7:400). Daarbuiten alleen de genoemde bepalingen, en
+bij een keuring van 7:446 lid 4 niet de bewaartermijn van 7:454 lid 3, want lid 2 onder a geeft daarvoor een eigen regel. -/
+@[artikel "7:464" 1, artikel "7:464" 2]
 def Behandeling.bepalingGeldt (b : Behandeling) (z : Zorgbepaling) (aardVerzetZich : Bool) : Bool :=
-  z.genoemd && (b.behandelingsovereenkomst || b.overeenkomstig aardVerzetZich)
+  b.behandelingsovereenkomst || (z.genoemd && b.overeenkomstig aardVerzetZich && !(b.keuringVoorAnder && z.artikel == 454 && z.lid == some 3))
 
 /-- Art. 7:457 lid 1 geldt: rechtstreeks bij een behandelingsovereenkomst, en via art. 7:464 lid 1 ook daarbuiten. -/
 @[artikel "7:457" 1, artikel "7:464" 1]
@@ -298,12 +308,21 @@ helemaal buiten. -/
 theorem art7_464_keuring : let keuring : Behandeling := { keuring := some { verband := .arbeidOfWerkzaamheden } }
     keuring.behandelingsovereenkomst = false ∧ keuring.geheim false = true ∧ keuring.geheim true = false ∧
     keuring.bepalingGeldt { artikel := 405, lid := some 1 } false = false ∧ keuring.bepalingGeldt { artikel := 405, lid := some 2 } false = true ∧
-    keuring.bepalingGeldt { artikel := 408 } false = false ∧ ({ geneeskundigBeroep := false } : Behandeling).geheim false = false ∧
+    keuring.bepalingGeldt { artikel := 408 } false = false ∧ ({} : Behandeling).bepalingGeldt { artikel := 408 } false = true ∧
+    keuring.bepalingGeldt { artikel := 454, lid := some 3 } false = false ∧ keuring.bepalingGeldt { artikel := 454, lid := some 2 } false = true ∧ keuring.bepalingGeldt { artikel := 458, letter := some 'a' } false = true ∧
+    ({ overeenkomst := false } : Behandeling).bepalingGeldt { artikel := 454, lid := some 3 } false = true ∧ ({ geneeskundigBeroep := false } : Behandeling).geheim false = false ∧
     ({} : Behandeling).geheim true = true := by decide
+
+/-- **De afdeling loopt van 7:446 tot en met 7:468, met 7:404, 7:405 lid 2 en 7:406 erbij.** Art. 7:457 lid 1 hoort daar dus bij, en zo geldt het geheim ook zonder behandelingsovereenkomst. -/
+theorem art7_464_lid1_bepalingen (b : Behandeling) (a : Bool) :
+    ((List.range 600).filter fun n => ({ artikel := n } : Zorgbepaling).genoemd) = [404, 406] ++ List.range' 446 23 ∧
+    ({ artikel := 405, lid := some 2 } : Zorgbepaling).genoemd = true ∧ ({ artikel := 405, lid := some 1 } : Zorgbepaling).genoemd = false ∧
+    b.geheim a = b.bepalingGeldt { artikel := 457, lid := some 1 } a := by
+  refine ⟨by decide +kernel, by decide, by decide, rfl⟩
 
 /-- Art. 7:464 lid 2 onder b, eerste zin: bij een keuring van art. 7:446 lid 4 mag de onderzochte zeggen of hij de uitslag en de gevolgtrekking wil vernemen. -/
 @[artikel "7:464" 2]
-def art7_464_lid2_vraagOfHijWil (b : Behandeling) : Bool := b.keuringVoorAnder
+def art7_464_lid2_vraagOfHijWil (b : Behandeling) : Bool := b.geneeskundigBeroep && b.verrichting.geneeskunst && b.keuringVoorAnder
 
 /-- Art. 7:464 lid 2 onder b, tweede zin: mag de gekeurde de uitslag als eerste horen, zodat hij kan beslissen of een ander haar krijgt? Alleen als hij haar wil weten (`wilUitslag`), en niet bij een al bestaande
 arbeidsverhouding of burgerrechtelijke verzekering, of een opleiding waartoe hij al is toegelaten (`bestaandeVerhouding`). -/
@@ -313,7 +332,8 @@ def art7_464_lid2_eersteKennis (b : Behandeling) (wilUitslag bestaandeVerhouding
 /-- **Een sollicitant kan de uitslag van zijn keuring tegenhouden, een werknemer niet.** Een gewone patiënt valt niet onder lid 2. -/
 theorem art7_464_sollicitant : let k : Behandeling := { keuring := some { verband := .arbeidOfWerkzaamheden } }
     art7_464_lid2_vraagOfHijWil k = true ∧ art7_464_lid2_eersteKennis k true false = true ∧ art7_464_lid2_eersteKennis k true true = false ∧
-    art7_464_lid2_eersteKennis k false false = false ∧ art7_464_lid2_eersteKennis {} true false = false := by decide
+    art7_464_lid2_eersteKennis k false false = false ∧ art7_464_lid2_eersteKennis {} true false = false ∧
+    art7_464_lid2_vraagOfHijWil { k with geneeskundigBeroep := false } = false := by decide
 
 /-- Art. 7:468: van deze bepalingen "kan niet ten nadele van de patiënt worden afgeweken". Zo'n beding is vernietigbaar (art. 3:40 lid 2). -/
 @[artikel "7:468", artikel "3:40" 2]

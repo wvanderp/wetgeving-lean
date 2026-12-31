@@ -15,7 +15,9 @@ map; wat 7:453 en 7:458a ervan gebruiken, staat hier.
 2. *Wettelijke plicht.* De derde zin van 7:457 lid 1 zet alleen de twee zinnen ervoor opzij. Bij een vertegenwoordiger (lid 3) laten wij een wettelijke plicht ook voorgaan.
 3. *Bezwaar (7:458 lid 2 onder c).* "voor zover": de gegevens van wie bezwaar maakte, blijven erbuiten, de andere niet. De regel geldt daarom per patiënt.
 4. *Na de dood (7:458a).* Lid 3 en 4 gelden per gegeven: het moet over de grond van de inzage gaan, en de overledene of de levenssfeer van een ander mag zich niet verzetten.
-5. *Bewaren (7:454 lid 3).* De twintig jaar lopen vanaf de laatste wijziging. De dag twintig jaar later telt nog mee, zoals bij verjaring (`termijnEinde`).
+5. *De standaard (7:453 lid 1).* Handelen "in overeenstemming met" de verantwoordelijkheid uit de standaard lezen wij als: elk onderdeel volgen dat voor deze patiënt geldt. Laat de standaard zelf een gemotiveerde afwijking toe,
+   dan geldt dat onderdeel voor die patiënt niet en hoort het niet in de invoer.
+6. *Bewaren (7:454 lid 3).* De twintig jaar lopen vanaf de laatste wijziging. De dag twintig jaar later telt nog mee, zoals bij verjaring (`termijnEinde`).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -24,11 +26,12 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 7:452: geeft de patiënt naar beste weten de inlichtingen en de medewerking die de hulpverlener redelijkerwijs nodig heeft? Wat hij niet redelijkerwijs nodig heeft, hoeft niet. -/
 @[artikel "7:452"]
-def art7_452_voldoet (redelijkerwijsNodig inlichtingenNaarBesteWeten medewerking : Bool) : Bool := !redelijkerwijsNodig || (inlichtingenNaarBesteWeten && medewerking)
+def art7_452_voldoet (inlichtingenNodig medewerkingNodig inlichtingenNaarBesteWeten medewerking : Bool) : Bool :=
+  (!inlichtingenNodig || inlichtingenNaarBesteWeten) && (!medewerkingNodig || medewerking)
 
 /-- **De patiënt moet eerlijk zijn en meewerken, maar alleen voor zover de arts dat nodig heeft.** -/
-theorem art7_452_beide : art7_452_voldoet true true true = true ∧ art7_452_voldoet true true false = false ∧ art7_452_voldoet true false true = false ∧
-    art7_452_voldoet false false false = true := by decide
+theorem art7_452_beide : art7_452_voldoet true true true true = true ∧ art7_452_voldoet true true true false = false ∧ art7_452_voldoet true true false true = false ∧
+    art7_452_voldoet true false true false = true ∧ art7_452_voldoet false true false true = true ∧ art7_452_voldoet false false false false = true := by decide
 
 /-- Een onderdeel van de professionele standaard (art. 2a Wkkgz). -/
 @[artikel "7:453" 2]
@@ -74,6 +77,16 @@ def Dossierstuk.moetErin : Dossierstuk → Bool
   | .gegeven n => n
   | .verklaringPatient g => g
 
+/-- Art. 7:454 lid 1 en 2: klopt het dossier? Het is ingericht, en alles wat erin moet, staat erin. -/
+@[artikel "7:454" 1, artikel "7:454" 2]
+def art7_454_dossierKlopt (ingericht : Bool) (moetErin : List Dossierstuk) (staatErin : Dossierstuk → Bool) : Bool := ingericht && moetErin.all fun s => !s.moetErin || staatErin s
+
+/-- **Er moet een dossier zijn, ook als er weinig te noteren valt.** Wat voor goede hulpverlening nodig is, moet erin, en een verklaring van de patiënt ook als hij dat vraagt. -/
+theorem art7_454_lid1_lid2 :
+    art7_454_dossierKlopt false [] (fun _ => true) = false ∧ art7_454_dossierKlopt true [.gegeven true] (fun _ => false) = false ∧ art7_454_dossierKlopt true [.gegeven false] (fun _ => false) = true ∧
+    art7_454_dossierKlopt true [.verklaringPatient true] (fun _ => false) = false ∧ art7_454_dossierKlopt true [.verklaringPatient false] (fun _ => false) = true ∧
+    art7_454_dossierKlopt true [.gegeven true, .verklaringPatient true] (fun _ => true) = true := by decide
+
 /-- Eén gegeven uit een dossier, met wat de bewaring en de vernietiging bepaalt. -/
 @[artikel "7:454" 3, artikel "7:455", artikel "7:464" 2]
 structure Dossiergegeven where
@@ -89,8 +102,8 @@ structure Dossiergegeven where
   belangAnder : Bool := false
   /-- Art. 7:455 lid 2 en 7:464 lid 2 onder a: een wettelijke bepaling verzet zich tegen vernietiging. -/
   wetVerzetZich : Bool := false
-  /-- Art. 7:464 lid 2 onder a: bij een keuring van art. 7:446 lid 4, de laatste dag waarop bewaren voor het doel van het onderzoek nodig is. -/
-  keuringNodigTot : Option Dag := none
+  /-- Art. 7:464 lid 2 onder a: de laatste dag waarop bewaren noodzakelijk is voor het doel van een keuring. Alleen van belang bij een keuring van art. 7:446 lid 4. -/
+  nodigVoorDoelTot : Dag := 0
   deriving DecidableEq, Repr
 
 /-- Art. 7:455: moet de hulpverlener dit gegeven op dag `op` vernietigen omdat de patiënt erom vroeg? -/
@@ -103,11 +116,16 @@ def Dossiergegeven.bewaartermijn (g : Dossiergegeven) : Dag := max (termijnEinde
 
 /-- Art. 7:454 lid 3, 7:455 en 7:464 lid 2 onder a: moet het gegeven op dag `op` bewaard blijven? Een keuring heeft geen twintig jaar: dan telt alleen wat voor het doel nodig is. Verzet een wet zich tegen vernietiging, dan blijft het. -/
 @[artikel "7:454" 3, artikel "7:455" 1, artikel "7:464" 2]
-def Dossiergegeven.bewaren (g : Dossiergegeven) (op : Dag) : Bool :=
-  g.wetVerzetZich || (!g.vernietigenOpVerzoek op && decide (op ≤ g.keuringNodigTot.getD g.bewaartermijn))
+def Dossiergegeven.bewaren (g : Dossiergegeven) (op : Dag) (b : Behandeling := {}) : Bool :=
+  g.wetVerzetZich || (!g.vernietigenOpVerzoek op && decide (op ≤ if b.keuringVoorAnder then g.nodigVoorDoelTot else g.bewaartermijn))
 
-/-- **Een dossier blijft twintig jaar na de laatste wijziging, tenzij de patiënt om vernietiging vraagt.** Een ander met een groot belang of een wet houdt vernietiging tegen, en een mondeling verzoek is niet genoeg. Na 28 februari telt de
-schrikkeldag mee. -/
+/-- Art. 7:455 lid 1 en 7:464 lid 2 onder a: moet het gegeven op dag `op` weg zijn? Op verzoek van de patiënt, en bij een keuring zodra het doel is bereikt ("slechts bewaard zolang"). Na de twintig jaar van art. 7:454 lid 3 zegt deze
+afdeling dat niet. -/
+@[artikel "7:455" 1, artikel "7:464" 2]
+def Dossiergegeven.moetWeg (g : Dossiergegeven) (op : Dag) (b : Behandeling := {}) : Bool :=
+  g.vernietigenOpVerzoek op || (b.keuringVoorAnder && !g.wetVerzetZich && decide (g.nodigVoorDoelTot < op))
+
+/-- **Een dossier blijft twintig jaar na de laatste wijziging, tenzij de patiënt om vernietiging vraagt.** Een ander met een groot belang of een wet houdt vernietiging tegen, en een mondeling verzoek is niet genoeg. -/
 theorem art7_454_455_bewaren :
     let g : Dossiergegeven := { laatsteWijziging := Datum.nr ⟨2026, 5, 1⟩ }
     let op := Datum.nr ⟨2030, 1, 1⟩
@@ -115,20 +133,23 @@ theorem art7_454_455_bewaren :
     { g with langerTot := some (Datum.nr ⟨2060, 1, 1⟩) }.bewaren (Datum.nr ⟨2059, 1, 1⟩) = true ∧ { g with langerTot := some op }.bewaren (Datum.nr ⟨2040, 1, 1⟩) = true ∧
     { g with verzoek := some op }.bewaren op = false ∧ { g with verzoek := some op }.bewaren (op - 1) = true ∧ { g with verzoek := some op, opSchrift := false }.bewaren op = true ∧
     { g with verzoek := some op, belangAnder := true }.bewaren op = true ∧ { g with verzoek := some op, wetVerzetZich := true }.vernietigenOpVerzoek op = false ∧
-    { g with laatsteWijziging := Datum.nr ⟨2028, 2, 28⟩ }.bewaren (Datum.nr ⟨2048, 2, 28⟩) = true ∧
-    { g with laatsteWijziging := Datum.nr ⟨2027, 2, 28⟩, langerTot := none }.bewaartermijn = Datum.nr ⟨2047, 2, 28⟩ ∧
-    ({ laatsteWijziging := Datum.nr ⟨2023, 2, 28⟩ } : Dossiergegeven).bewaartermijn = Datum.nr ⟨2043, 2, 28⟩ := by decide +kernel
+    { g with laatsteWijziging := Datum.nr ⟨2028, 2, 29⟩ }.bewaartermijn = Datum.nr ⟨2048, 2, 29⟩ ∧
+    g.moetWeg (Datum.nr ⟨2050, 1, 1⟩) = false ∧ { g with verzoek := some op }.moetWeg op = true := by decide +kernel
 
-/-- **Een keuringsarts gooit de gegevens weg zodra het doel is bereikt**, ook ver voor de twintig jaar, tenzij een wet zich verzet. -/
+/-- **Een keuringsarts moet de gegevens weggooien zodra het doel is bereikt**, ook ver voor de twintig jaar, tenzij een wet zich verzet. -/
 theorem art7_464_lid2_a_keuring :
-    let g : Dossiergegeven := { laatsteWijziging := Datum.nr ⟨2026, 5, 1⟩, keuringNodigTot := some (Datum.nr ⟨2026, 8, 1⟩) }
-    g.bewaren (Datum.nr ⟨2026, 8, 1⟩) = true ∧ g.bewaren (Datum.nr ⟨2026, 8, 2⟩) = false ∧ { g with wetVerzetZich := true }.bewaren (Datum.nr ⟨2027, 8, 2⟩) = true ∧
-    Dossierstuk.moetErin (.gegeven true) = true ∧ Dossierstuk.moetErin (.gegeven false) = false ∧ Dossierstuk.moetErin (.verklaringPatient true) = true ∧
-    Dossierstuk.moetErin (.verklaringPatient false) = false := by decide +kernel
+    let k : Behandeling := { keuring := some { verband := .verzekeringOfVoorziening } }
+    let g : Dossiergegeven := { laatsteWijziging := Datum.nr ⟨2026, 5, 1⟩, nodigVoorDoelTot := Datum.nr ⟨2026, 8, 1⟩ }
+    g.bewaren (Datum.nr ⟨2026, 8, 1⟩) k = true ∧ g.moetWeg (Datum.nr ⟨2026, 8, 1⟩) k = false ∧ g.bewaren (Datum.nr ⟨2026, 8, 2⟩) k = false ∧ g.moetWeg (Datum.nr ⟨2026, 8, 2⟩) k = true ∧
+    g.bewaren (Datum.nr ⟨2026, 8, 2⟩) = true ∧ g.moetWeg (Datum.nr ⟨2026, 8, 2⟩) = false ∧
+    { g with wetVerzetZich := true }.bewaren (Datum.nr ⟨2027, 8, 2⟩) k = true ∧ { g with wetVerzetZich := true }.moetWeg (Datum.nr ⟨2027, 8, 2⟩) k = false := by decide +kernel
 
 /-- Art. 7:456: krijgt de patiënt op zijn verzoek inzage in en afschrift van dit gegeven? Niet voor zover het achterhouden noodzakelijk is om de persoonlijke levenssfeer van een ander te beschermen. -/
 @[artikel "7:456"]
 def art7_456_inzage (gevraagd noodzakelijkVoorAnder : Bool) : Bool := gevraagd && !noodzakelijkVoorAnder
+
+/-- **De patiënt mag zijn dossier zien als hij erom vraagt, behalve wat een ander te veel zou blootgeven.** -/
+theorem art7_456_vragen : art7_456_inzage true false = true ∧ art7_456_inzage true true = false ∧ art7_456_inzage false false = false := by decide
 
 /-! ## Het geheim (art. 7:457) -/
 
@@ -138,8 +159,8 @@ inductive Inlichtingenvrager where
   | patient
   /-- Lid 2: rechtstreeks betrokken bij de uitvoering, of vervanger. `noodzakelijk`: hij heeft de gegevens nodig voor zijn werk daarin. -/
   | medebehandelaar (noodzakelijk : Bool)
-  /-- Lid 3: een ouder, voogd of andere vertegenwoordiger. Of zijn toestemming voor de behandeling nodig is, volgt uit de leeftijd en de toestand van de patiënt. `goedHulpverlener`: inlichten past bij de zorg van een goed hulpverlener. -/
-  | vertegenwoordiger (goedHulpverlener : Bool)
+  /-- Lid 3: een ouder, voogd of andere vertegenwoordiger. Of zíjn toestemming voor de behandeling nodig is, volgt uit de leeftijd en de toestand van de patiënt. `goedHulpverlener`: inlichten past bij de zorg van een goed hulpverlener. -/
+  | vertegenwoordiger (wie : Zorgvertegenwoordiger) (goedHulpverlener : Bool)
   /-- Lid 1, "Onverminderd": aan deze ander moet worden verteld wat voor de patiënt wordt achtergehouden (art. 7:448 lid 4, tweede zin). -/
   | inPlaatsVanPatient (i : Inlichting) (belangPatientVereist : Bool)
   /-- Bijvoorbeeld de werkgever of de familie. -/
@@ -165,8 +186,8 @@ def Verstrekking.aanAnder (v : Verstrekking) : Bool := (v.toestemming && !v.scha
 def Inlichtingenvrager.magInlichtingen (p : Patient) (op : Datum) (v : Verstrekking) : Inlichtingenvrager → Bool
   | .patient => true
   | .medebehandelaar n => n || v.aanAnder
-  | .vertegenwoordiger g => if (p.toestemmingVan op).2 then g || v.wettelijkVerplicht else v.aanAnder
-  | .inPlaatsVanPatient i b => i.aanAnder b || v.aanAnder
+  | .vertegenwoordiger w g => if p.toestemmingNodigVan op w then g || v.wettelijkVerplicht else v.aanAnder
+  | .inPlaatsVanPatient i b => (i.aanAnder b && !v.schaadtAnder) || v.aanAnder
   | .ander => v.aanAnder
 
 /-- **De werkgever krijgt niets te horen zonder toestemming of wet.** Toestemming helpt niet als het een ander schaadt, een wettelijke plicht wel. Een collega die niet meebehandelt of de gegevens niet nodig heeft, is ook een ander. -/
@@ -176,17 +197,21 @@ theorem art7_457_werkgever (p : Patient) (op : Datum) :
     Inlichtingenvrager.ander.magInlichtingen p op { schaadtAnder := true, wettelijkVerplicht := true } = true ∧ Inlichtingenvrager.patient.magInlichtingen p op {} = true ∧
     (Inlichtingenvrager.medebehandelaar true).magInlichtingen p op {} = true ∧ (Inlichtingenvrager.medebehandelaar false).magInlichtingen p op {} = false ∧
     (Inlichtingenvrager.inPlaatsVanPatient { kennelijkErnstigNadeel := true, collegaGeraadpleegd := true } true).magInlichtingen p op {} = true ∧
+    (Inlichtingenvrager.inPlaatsVanPatient { kennelijkErnstigNadeel := true, collegaGeraadpleegd := true } true).magInlichtingen p op { schaadtAnder := true } = false ∧
     (Inlichtingenvrager.inPlaatsVanPatient { kennelijkErnstigNadeel := true } true).magInlichtingen p op {} = false :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Tot zestien jaar mogen de ouders meeluisteren, daarna alleen als het kind dat goedvindt.** Ook voor die tijd zwijgt de arts als goede zorg dat vraagt. -/
+/-- **Tot zestien jaar mogen de ouders meeluisteren, daarna alleen als het kind dat goedvindt of zelf niet kan beslissen.** Ook voor die tijd zwijgt de arts als goede zorg dat vraagt. Heeft een
+volwassene een curator, dan hoort de curator het, en zijn moeder niet. -/
 theorem art7_457_lid3_ouders :
     let p : Patient := { geboren := ⟨2010, 6, 15⟩ }
-    (Inlichtingenvrager.vertegenwoordiger true).magInlichtingen p ⟨2026, 6, 14⟩ {} = true ∧ (Inlichtingenvrager.vertegenwoordiger true).magInlichtingen p ⟨2026, 6, 15⟩ {} = false ∧
-    (Inlichtingenvrager.vertegenwoordiger true).magInlichtingen p ⟨2026, 6, 15⟩ { toestemming := true } = true ∧
-    (Inlichtingenvrager.vertegenwoordiger false).magInlichtingen p ⟨2026, 6, 14⟩ {} = false ∧ (Inlichtingenvrager.vertegenwoordiger false).magInlichtingen p ⟨2026, 6, 14⟩ { toestemming := true } = false ∧
-    (Inlichtingenvrager.vertegenwoordiger true).magInlichtingen { p with kanWaarderen := false } ⟨2026, 6, 15⟩ {} = true ∧
-    art7_456_inzage true false = true ∧ art7_456_inzage true true = false ∧ art7_456_inzage false false = false := by decide
+    (Inlichtingenvrager.vertegenwoordiger .gezag true).magInlichtingen p ⟨2026, 6, 14⟩ {} = true ∧ (Inlichtingenvrager.vertegenwoordiger .gezag true).magInlichtingen p ⟨2026, 6, 15⟩ {} = false ∧
+    (Inlichtingenvrager.vertegenwoordiger .gezag true).magInlichtingen p ⟨2026, 6, 15⟩ { toestemming := true } = true ∧
+    (Inlichtingenvrager.vertegenwoordiger .gezag false).magInlichtingen p ⟨2026, 6, 14⟩ {} = false ∧ (Inlichtingenvrager.vertegenwoordiger .gezag false).magInlichtingen p ⟨2026, 6, 14⟩ { toestemming := true } = false ∧
+    (Inlichtingenvrager.vertegenwoordiger .gezag true).magInlichtingen { p with kanWaarderen := false } ⟨2026, 6, 15⟩ {} = true ∧
+    (let c : Patient := { geboren := ⟨1990, 1, 1⟩, kanWaarderen := false, curatelen := [{ uitgesproken := Datum.nr ⟨2020, 1, 1⟩ }] }
+     (Inlichtingenvrager.vertegenwoordiger .curator true).magInlichtingen c ⟨2026, 6, 15⟩ {} = true ∧ (Inlichtingenvrager.vertegenwoordiger (.familie .ouder) true).magInlichtingen c ⟨2026, 6, 15⟩ {} = false ∧
+     (Inlichtingenvrager.vertegenwoordiger (.familie .ouder) true).magInlichtingen { c with curatelen := [] } ⟨2026, 6, 15⟩ {} = false) := by decide +kernel
 
 /-! ## Onderzoek (art. 7:458 en 7:467) -/
 
@@ -314,7 +339,7 @@ structure Nalatenschapsgegeven where
 def Inzagegrond.verstrekken (i : Inzagegrond) (gevraagd : Bool) (g : Nalatenschapsgegeven) : Bool :=
   gevraagd && i.geeftRecht && g.overDeGrond && !(g.nietGewenst && g.twaalfBereikt && g.konWaarderen) && !g.schaadtAnder
 
-/-- **Erfgenaam zijn is niet genoeg om een dossier te zien; er moet een grond zijn.** Elk van de drie eisen van een zwaarwegend belang telt, een incident telt alleen na een mededeling aan een nabestaande, en ouders houden recht op
+/-- **Wie een dossier van een overledene wil zien, moet alle eisen van een grond halen.** Elk van de drie eisen van een zwaarwegend belang telt, een incident telt alleen na een mededeling aan een nabestaande, en ouders houden recht op
 inzage als hun kind voor zijn zestiende overleed. -/
 theorem art7_458a_gronden :
     (Inzagegrond.toestemming true).geeftRecht = true ∧ (Inzagegrond.toestemming false).geeftRecht = false ∧
@@ -359,25 +384,26 @@ theorem art7_458b_artsBeslist (z g n : Bool) :
     art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true false true true = true ∧ art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) false false true true = false ∧
     art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true true true true = false ∧ art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true false false true = false ∧
     art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true false true false = false ∧ art7_458b_lid1_naarArts (.toestemming z) true false true true = false ∧
-    art7_458b_lid2_alsnog true false = true ∧ art7_458b_lid2_alsnog true true = false ∧ art7_458b_lid2_alsnog false false = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    art7_458b_lid2_alsnog (art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true false true true) false = true ∧ art7_458b_lid2_alsnog (art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true false true true) true = false ∧
+    art7_458b_lid2_alsnog (art7_458b_lid1_naarArts (.zwaarwegendBelang z g n) true false true false) false = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Meekijken bij een verrichting (art. 7:459) -/
 
 /-- Wie een verrichting kan waarnemen (art. 7:459). -/
 @[artikel "7:459" 1, artikel "7:459" 2, artikel "7:459" 3]
-inductive Waarnemer where
+inductive Verrichtingswaarnemer where
   /-- Lid 2: zijn medewerking is beroepshalve nodig. -/
   | medewerker
   /-- Lid 3: een ouder, voogd of andere vertegenwoordiger. `goedHulpverlener`: laten meekijken past bij de zorg van een goed hulpverlener. -/
-  | vertegenwoordiger (goedHulpverlener : Bool)
+  | vertegenwoordiger (wie : Zorgvertegenwoordiger) (goedHulpverlener : Bool)
   | ander
   deriving DecidableEq, Repr
 
 /-- Art. 7:459: mag deze persoon de verrichting waarnemen? `ingestemd`: de patiënt vindt het goed. `apotheker` en `alleenZien`: de hulpverlener is apotheker en het gaat om zien, niet om horen. -/
 @[artikel "7:459" 1, artikel "7:459" 2, artikel "7:459" 3]
-def Waarnemer.mag (p : Patient) (op : Datum) (ingestemd apotheker alleenZien : Bool) : Waarnemer → Bool
+def Verrichtingswaarnemer.mag (p : Patient) (op : Datum) (ingestemd apotheker alleenZien : Bool) : Verrichtingswaarnemer → Bool
   | .medewerker => true
-  | .vertegenwoordiger g => if (p.toestemmingVan op).2 then g else ingestemd || (apotheker && alleenZien)
+  | .vertegenwoordiger w g => if p.toestemmingNodigVan op w then g else ingestemd || (apotheker && alleenZien)
   | .ander => ingestemd || (apotheker && alleenZien)
 
 /-- **Een coassistent mag alleen meekijken als de patiënt dat goedvindt, een verpleegkundige die nodig is altijd.** In de apotheek mogen andere klanten je zien, maar niet horen wat er wordt besproken. Een ouder mag bij een kind van
@@ -385,9 +411,9 @@ vijftien blijven, tenzij goede zorg anders vraagt, en bij een kind van zestien a
 theorem art7_459_meekijken :
     let p : Patient := { geboren := ⟨2010, 6, 15⟩ }
     let op : Datum := ⟨2026, 6, 14⟩
-    Waarnemer.ander.mag p op false false true = false ∧ Waarnemer.ander.mag p op true false false = true ∧ Waarnemer.medewerker.mag p op false false false = true ∧
-    Waarnemer.ander.mag p op false true true = true ∧ Waarnemer.ander.mag p op false true false = false ∧
-    (Waarnemer.vertegenwoordiger true).mag p op false false false = true ∧ (Waarnemer.vertegenwoordiger false).mag p op true false false = false ∧
-    (Waarnemer.vertegenwoordiger true).mag p ⟨2026, 6, 15⟩ false false false = false ∧ (Waarnemer.vertegenwoordiger true).mag p ⟨2026, 6, 15⟩ true false false = true := by decide
+    Verrichtingswaarnemer.ander.mag p op false false true = false ∧ Verrichtingswaarnemer.ander.mag p op true false false = true ∧ Verrichtingswaarnemer.medewerker.mag p op false false false = true ∧
+    Verrichtingswaarnemer.ander.mag p op false true true = true ∧ Verrichtingswaarnemer.ander.mag p op false true false = false ∧
+    (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p op false false false = true ∧ (Verrichtingswaarnemer.vertegenwoordiger .gezag false).mag p op true false false = false ∧
+    (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ false false false = false ∧ (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ true false false = true := by decide
 
 end Wetgeving.BurgerlijkWetboek
