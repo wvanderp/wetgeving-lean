@@ -35,7 +35,9 @@ theorem art3_305a_strengerDanArt10 (v : Inbreukvordering) (h : v.onderRichtlijn 
 /-- De aanvraag bij de minister, bekeken met de criteria van art. 4 lid 3 van de richtlijn. Over de onafhankelijkheid en de procedures
 daarvoor (e) zegt art. 3:305e niets, en ook niet dat die uit de openbare informatie moeten blijken (f: "waaruit blijkt dat zij voldoet aan de
 onder a) tot en met e) genoemde criteria"); die drie zijn hier invoer. Leeskeuze: dat zij een rechtspersoon zonder winstoogmerk is, blijkt uit
-de statuten op de pagina, en haar lidmaatschapsstructuur uit de statuten en de bestuursstructuur. -/
+de statuten op de pagina, en haar lidmaatschapsstructuur uit de statuten en de bestuursstructuur. Tweede leeskeuze: "geen winstoogmerk" (c) is
+de eis van art. 3:305a lid 3 onder a, die naar de bestuurders bij de oprichting en hun opvolgers kijkt; andere lezing: alleen het doel van de
+rechtspersoon zelf telt. -/
 def Aanwijzingsaanvraag.alsInstantie (a : Aanwijzingsaanvraag) (onafhankelijk procedures blijktOnafhankelijkheid : Bool) : Instantie where
   rechtspersoon := a.organisatie.volledigRechtsbevoegd
   maandenActief := a.maandenActief

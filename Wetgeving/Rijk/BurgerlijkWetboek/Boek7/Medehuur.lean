@@ -83,7 +83,7 @@ theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) (i : Inbezitname
   refine ⟨by rw [hm]; rfl, ?_, by decide⟩
   simp [Inbezitname.inroepbaarTegen, hm, art3_264_huurder, Verhuurgoed.woonOfBedrijfsruimte]
 
-/-- **Een inwonende echtgenoot hoeft voor de bank niet weg zonder verlof van de rechter, ook als alleen de ander het huurcontract tekende** (art. 3:264 lid 5 en 8). Voor wie via de rechter medehuurder werd: `art3_264_lid8_vriendin`. -/
+/-- **Een inwonende echtgenoot hoeft voor de bank niet weg zonder verlof van de rechter, ook als alleen de ander het huurcontract tekende** (art. 3:264 lid 5 en 8). Voor wie later medehuurder werd: `art3_264_lid8_vriendin`. -/
 theorem art3_264_lid8_echtgenoot (r : Relatie) (h : r ≠ .geeindigd) : let weg (medehuurder verlof : Bool) := ({ goed := .woonruimte, moetOntruimen := true, verlof } : Huurbeding).inroepbaar .hypotheekhouder (art3_264_wederpartij false medehuurder)
     weg (Partnerverblijf.inDeWoning.medehuurder r) false = false ∧ weg (Partnerverblijf.inDeWoning.medehuurder r) true = true := by
   have hm : Partnerverblijf.inDeWoning.medehuurder r = true := by cases r <;> first | rfl | exact absurd rfl h
@@ -131,10 +131,18 @@ theorem art7_267_vriendin : let m : Medehuurverzoek := { samenSinds := some (Dat
     Medehuurverzoek.toewijsbaar { m with gezamenlijk := false } juli = false ∧ Medehuurverzoek.toewijsbaar { m with alleenVoorDePositie := true } juli = false ∧ Medehuurverzoek.toewijsbaar { m with financieelInOrde := false } juli = false ∧
     Medehuurverzoek.naarRechter { m with ingestemd := some (Datum.nr ⟨2026, 6, 2⟩) } juli = false := by decide +kernel
 
-/-- **Ook een vriendin die via de rechter medehuurder werd, hoeft voor de bank niet weg zonder verlof** (art. 3:264 lid 5 en 8, art. 7:267 lid 1). Kan de rechter haar verzoek nog niet toewijzen, omdat zij een dag te kort samenwonen, dan is zij geen huurder en raakt het huurbeding haar niet. -/
-theorem art3_264_lid8_vriendin : let m : Medehuurverzoek := { samenSinds := some (Datum.nr ⟨2024, 7, 1⟩), gevraagd := Datum.nr ⟨2026, 3, 2⟩ }; let juli := Datum.nr ⟨2026, 7, 1⟩
-    let wederpartij (d : Dag) := art3_264_wederpartij false (m.toewijsbaar d); let weg (d : Dag) (verlof : Bool) := ({ goed := .woonruimte, moetOntruimen := true, verlof } : Huurbeding).inroepbaar .hypotheekhouder (wederpartij d)
-    wederpartij juli = .huurderOfPachter ∧ weg juli false = false ∧ weg juli true = true ∧ wederpartij (juli - 1) = .ander ∧ weg (juli - 1) true = false := by decide +kernel
+/-- Art. 7:267 lid 1: is deze persoon op dag `d` medehuurder? Vanaf de dag waarop de verhuurder schriftelijk instemde, of vanaf het tijdstip dat het vonnis bepaalt. `vonnis`: de dag van een toewijzend vonnis en de ingangsdag daarin. Tussen de vordering en die ingangsdag is hij het nog niet. -/
+@[artikel "7:267" 1]
+def Medehuurverzoek.medehuurderOp (m : Medehuurverzoek) (vonnis : Option (Dag × Dag)) (d : Dag) : Bool :=
+  (m.gezamenlijk && m.samenSinds.isSome && m.ingestemd.any (· ≤ d)) || vonnis.any fun (op, ingang) => m.toewijsbaar op && decide (ingang ≤ d)
+
+/-- **Ook een vriendin die medehuurder werd, hoeft voor de bank niet weg zonder verlof** (art. 3:264 lid 5 en 8, art. 7:267 lid 1), vanaf de dag die het vonnis bepaalt of waarop de verhuurder instemde. Eerder, of als de rechter haar niet kon toewijzen, wordt het beding niet tegen haar als huurder ingeroepen en heeft zij ook de
+bescherming van een huurder niet: zij woont er dan alleen door de huurder. Leeskeuze: lid 8 geldt ook voor wie met instemming van de verhuurder medehuurder werd. -/
+theorem art3_264_lid8_vriendin : let m : Medehuurverzoek := { samenSinds := some (Datum.nr ⟨2024, 7, 1⟩), gevraagd := Datum.nr ⟨2026, 3, 2⟩ }; let juli := Datum.nr ⟨2026, 7, 1⟩; let ingang := Datum.nr ⟨2026, 11, 1⟩; let vonnis := some (Datum.nr ⟨2026, 10, 5⟩, ingang)
+    let wederpartij (m : Medehuurverzoek) (v : Option (Dag × Dag)) (d : Dag) := art3_264_wederpartij false (m.medehuurderOp v d); let inroepbaar (d : Dag) (verlof : Bool) := ({ goed := .woonruimte, moetOntruimen := true, verlof } : Huurbeding).inroepbaar .hypotheekhouder (wederpartij m vonnis d)
+    wederpartij m vonnis ingang = .huurderOfPachter ∧ inroepbaar ingang false = false ∧ inroepbaar ingang true = true ∧ wederpartij m vonnis (ingang - 1) = .ander ∧ wederpartij m none ingang = .ander ∧ wederpartij m (some (juli - 1, juli)) ingang = .ander ∧
+    (let ja := { m with ingestemd := some (Datum.nr ⟨2026, 5, 1⟩) }
+     wederpartij ja none (Datum.nr ⟨2026, 5, 1⟩) = .huurderOfPachter ∧ wederpartij ja none (Datum.nr ⟨2026, 4, 30⟩) = .ander ∧ wederpartij { ja with gezamenlijk := false } none juli = .ander ∧ wederpartij { ja with samenSinds := none } none juli = .ander) := by decide +kernel
 
 /-- Art. 7:267 lid 2: kan de verhuurder de huur nog laten ontbinden of opzeggen omdat de huurder in strijd met het contract samenwoont? Na een verzoek om medehuur niet meer. -/
 @[artikel "7:267" 2]
