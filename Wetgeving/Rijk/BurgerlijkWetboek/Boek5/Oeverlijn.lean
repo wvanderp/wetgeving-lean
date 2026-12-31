@@ -102,16 +102,16 @@ structure Grensgeding where
 def Grensgeding.uitkomst (g : Grensgeding) : Int × String := (g.oeverlijnBijInschrijving, g.eiser)
 
 /-- Art. 5:32 lid 4: de laatste dag voor verzet na betekening van het vonnis. Anders dan in art. 143 Rv hoeft die niet in persoon te gebeuren, tenzij de rechter meer beval en dat niet is gebeurd; dezelfde regel
-als art. 3:29 lid 3. -/
+als art. 3:29 lid 3. Dat geldt alleen bij betekening "aan de ingeschrevene". -/
 @[artikel "5:32" 4]
-def Grensgeding.verzetTot (g : Grensgeding) (inPersoon : Bool) (betekend : Dag) : Option Dag := art3_29_lid3_verzetTot g.maatregel inPersoon betekend
+def Grensgeding.verzetTot (g : Grensgeding) (ingeschreven inPersoon : Bool) (betekend : Dag) : Option Dag := art3_29_lid3_verzetTot g.maatregel ingeschreven inPersoon betekend
 
 attribute [artikel "5:32" 4] rechtsmiddelIngeschrevenTot
 
-/-- **Een procedure over de oever duurt lang, maar het water wint er niets mee**: de lijn van de inschrijving telt. De eiser betaalt ook als hij wint. En bij verzet telt de brief in de bus, tenzij een bevel van de rechter is genegeerd. -/
+/-- **Een procedure over de oever duurt lang, maar het water wint er niets mee**: de lijn van de inschrijving telt. De eiser betaalt ook als hij wint. En bij verzet telt voor een ingeschrevene de brief in de bus, tenzij een bevel van de rechter is genegeerd. -/
 theorem art5_32_geding (g : Grensgeding) (nieuw : Int) (d : Dag) : Grensgeding.uitkomst { g with oeverlijnBijVonnis := nieuw } = g.uitkomst ∧
-    Grensgeding.verzetTot { g with maatregel := {} } false d = Grensgeding.verzetTot { g with maatregel := {} } true d ∧
-    Grensgeding.verzetTot { g with maatregel := { bevolen := true } } false d = none := ⟨rfl, rfl, rfl⟩
+    (Grensgeding.verzetTot { g with maatregel := {} } true false d).isSome = true ∧ Grensgeding.verzetTot { g with maatregel := {} } true false d = Grensgeding.verzetTot { g with maatregel := {} } true true d ∧
+    Grensgeding.verzetTot { g with maatregel := { bevolen := true } } true false d = none ∧ g.verzetTot false false d = none := ⟨rfl, (art3_29_brievenbus d false).1, rfl, rfl, rfl⟩
 
 /-- **Wie in beroep gaat over de grens, moet dat binnen acht dagen laten inschrijven**, anders is het beroep niet-ontvankelijk. Ingesteld op maandag 2 maart 2026: tot en met 10 maart. Dat is korter dan de veertien dagen voor de akte. -/
 theorem art5_32_achtDagen : rechtsmiddelIngeschrevenTot (Datum.nr ⟨2026, 3, 2⟩) = some (Datum.nr ⟨2026, 3, 10⟩) ∧

@@ -312,15 +312,29 @@ def art6_260_inschrijfbaar (contractIngeschreven : Bool) (f : InschrijfbaarFeit)
 @[artikel "6:260" 4]
 def art6_260_lid4_meeGedagvaard (aanGekozenWoonplaats nieuweInschrijving : Bool) : Bool := aanGekozenWoonplaats && !nieuweInschrijving
 
-/-- Art. 6:260 lid 4 met art. 3:29 lid 3: de termijn voor verzet loopt ook als het vonnis niet in persoon is betekend, tenzij de rechter nadere maatregelen beval en daaraan niet is voldaan. -/
+/-- Art. 6:260 lid 4 met art. 3:29 lid 3: de termijn voor verzet loopt ook als het vonnis niet in persoon is betekend, tenzij de rechter nadere maatregelen beval en daaraan niet is voldaan. Dat geldt alleen voor een verweerder die is `ingeschreven`. -/
 @[artikel "6:260" 4]
-def art6_260_lid4_verzetTot (m : Betekeningsmaatregel) (inPersoon : Bool) (betekend : Dag) : Option Dag := art3_29_lid3_verzetTot m inPersoon betekend
+def art6_260_lid4_verzetTot (m : Betekeningsmaatregel) (ingeschreven inPersoon : Bool) (betekend : Dag) : Option Dag := art3_29_lid3_verzetTot m ingeschreven inPersoon betekend
 
-/-- **Een gewijzigd contract hoort in het register, maar pas als het vonnis vaststaat.** Wie een recht overnam zonder zich in te schrijven, hoort het proces misschien niet, maar is wel gedagvaard. -/
+/-- Art. 6:260 lid 4 met art. 3:29 lid 3, tweede zin: welk middel heeft een rechtverkrijgende? Is hij mee gedagvaard, dan volgt hij de `verweerder` bij wie aan de gekozen woonplaats is gedagvaard. -/
+@[artikel "6:260" 4]
+def art6_260_lid4_middelRechtverkrijgende (verweerder : Vonnismiddel) (aanGekozenWoonplaats zelfVerschenen nieuweInschrijving : Bool) : Option Vonnismiddel :=
+  if art6_260_lid4_meeGedagvaard aanGekozenWoonplaats nieuweInschrijving then art3_29_lid3_middelRechtverkrijgende verweerder zelfVerschenen nieuweInschrijving else none
+
+-- Art. 3:29 lid 2 en lid 3, vierde zin, gelden hier zoals zij er staan. De eerste zin van lid 3 (inschrijven binnen acht dagen) noemt art. 6:260 lid 4 niet.
+attribute [artikel "6:260" 4] Voorzorg.magBevolen Belanghebbende.cassatie
+
+/-- **Wie een recht overnam zonder zich in te schrijven, zit aan het proces van zijn voorganger vast.** Verscheen die, dan heeft ook hij alleen hoger beroep; cassatie heeft alleen wie zelf verscheen. De rechter kan voor zijn beslissing maatregelen nemen voor
+wie misschien niet is verschenen. -/
+theorem art6_260_lid4_overeenkomstig (v : Vonnismiddel) (m z n : Bool) (x : Voorzorg) : art6_260_lid4_middelRechtverkrijgende (art3_29_lid3_middelVerweerder true m) true z false = some .hogerBeroep ∧
+    art6_260_lid4_middelRechtverkrijgende (art3_29_lid3_middelVerweerder false false) true false false = some .verzet ∧ art6_260_lid4_middelRechtverkrijgende v true z true = none ∧ art6_260_lid4_middelRechtverkrijgende v false z n = none ∧
+    Belanghebbende.verschenen.cassatie = true ∧ Belanghebbende.bijNameNietVerschenen.cassatie = false ∧ x.magBevolen false true = true ∧ x.magBevolen true true = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Een gewijzigd contract hoort in het register, maar pas als het vonnis vaststaat of uitvoerbaar bij voorraad is.** Een verklaring van de griffier dat hem van geen rechtsmiddel is gebleken, helpt hier niet. Wie een recht overnam zonder zich in te schrijven, hoort het proces misschien niet, maar is wel gedagvaard. -/
 theorem art6_260_register (d : Dag) : let u : RegisterUitspraak := { uitgesproken := d }
     art6_260_inschrijfbaar true (.uitspraak u) false = false ∧ art6_260_inschrijfbaar true (.uitspraak { u with griffierNietGebleken := some (d + 200) }) false = false ∧ art6_260_inschrijfbaar true (.uitspraak u) true = true ∧
     art6_260_inschrijfbaar true (.uitspraak { u with uitvoerbaarBijVoorraad := true }) false = true ∧ art6_260_inschrijfbaar true .rechtshandeling false = true ∧ art6_260_inschrijfbaar false (.uitspraak u) true = false ∧
-    art6_260_lid4_meeGedagvaard true false = true ∧ art6_260_lid4_meeGedagvaard true true = false ∧ (art6_260_lid4_verzetTot {} false d).isSome = true ∧ art6_260_lid4_verzetTot { bevolen := true } false d = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, (art3_29_brievenbus d false).1, rfl⟩
+    art6_260_lid4_meeGedagvaard true false = true ∧ art6_260_lid4_meeGedagvaard true true = false ∧ (art6_260_lid4_verzetTot {} true false d).isSome = true ∧ art6_260_lid4_verzetTot { bevolen := true } true false d = none ∧ art6_260_lid4_verzetTot {} false false d = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, (art3_29_brievenbus d false).1, rfl, rfl⟩
 
 /-! ## Grenzen -/
 

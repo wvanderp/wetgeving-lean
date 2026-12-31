@@ -344,26 +344,38 @@ def art3_273_doorhaling (verkoopRegelmatig prijsGestort verklaringIngeschreven :
 
 /-! ## Doorhalen na aflossing (art. 3:274 en 3:275) -/
 
+/-- Een verklaring dat de hypotheek is vervallen (art. 3:274 lid 1 en 2). -/
+@[artikel "3:274" 1, artikel "3:274" 2]
+structure Vervallenverklaring where
+  /-- Bij authentieke akte. -/
+  authentiek : Bool
+  ingeschreven : Bool
+  deriving DecidableEq, Repr
+
 /-- Hoe de bewaarder tot doorhaling wordt gemachtigd (art. 3:274). -/
 @[artikel "3:274" 1, artikel "3:274" 2, artikel "3:274" 3, artikel "3:274" 4]
 inductive Royement where
-  /-- Lid 1 en 2: authentieke verklaring van de schuldeiser; `beperktGerechtigde`: ook van wie een beperkt recht op de vordering heeft, als die er is. -/
-  | schuldeiser (authentiek : Bool) (beperktGerechtigde : Option Bool)
+  /-- Lid 1 en 2: de verklaring van de schuldeiser; `beperktGerechtigde`: ook die van wie een beperkt recht op de vordering heeft, als die er is. -/
+  | schuldeiser (verklaring : Vervallenverklaring) (beperktGerechtigde : Option Vervallenverklaring)
   /-- Lid 3: geweigerd; dan een vonnis van de rechtbank, volgens art. 3:29. -/
   | doorRechter (inKrachtVanGewijsde ingeschreven : Bool)
   /-- Lid 4: vermenging: verklaring van de eigenaar zelf, als er geen beperkt recht op de vordering rust. -/
   | vermenging (authentiek beperktRechtOpVordering : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 3:274: is de bewaarder gemachtigd? Bij een vonnis (lid 3) geldt art. 3:29 lid 4: in kracht van gewijsde en ingeschreven. -/
+/-- Art. 3:274: is de bewaarder gemachtigd? De verklaringen van lid 1 machtigen "dan tezamen", dus als zij allemaal zijn ingeschreven (lid 2). Bij een vonnis (lid 3) geldt art. 3:29 lid 4: in kracht van gewijsde en ingeschreven. -/
 @[artikel "3:274" 1, artikel "3:274" 2, artikel "3:274" 3, artikel "3:274" 4]
 def Royement.machtigt : Royement → Bool
-  | .schuldeiser a b => a && b.getD true
+  | .schuldeiser v b => v.authentiek && v.ingeschreven && b.all fun w => w.authentiek && w.ingeschreven
   | .doorRechter gewijsde ingeschreven => (Waardeloosheid.vonnis gewijsde ingeschreven).doorhalen true
   | .vermenging a b => a && !b
 
 /-- **Aflossen haalt de hypotheek niet uit het register**: daarvoor is nog een verklaring bij de notaris nodig, op kosten van de eigenaar. De hypotheek zelf is met de schuld al weg (art. 3:7). -/
-theorem art3_274_aflossen (b : Option Bool) : (Royement.schuldeiser false b).machtigt = false := by simp [Royement.machtigt]
+theorem art3_274_aflossen (i : Bool) (b : Option Vervallenverklaring) : (Royement.schuldeiser ⟨false, i⟩ b).machtigt = false := by simp [Royement.machtigt]
+
+/-- **Een akte van de bank in de la haalt de hypotheek niet weg**: zij moet zijn ingeschreven. Rust er een pandrecht op de vordering, dan moet ook de verklaring van de pandhouder in het register staan. -/
+theorem art3_274_lid2_inschrijven (a i : Bool) (b : Option Vervallenverklaring) : (Royement.schuldeiser ⟨a, false⟩ b).machtigt = false ∧ (Royement.schuldeiser ⟨true, true⟩ none).machtigt = true ∧
+    (Royement.schuldeiser ⟨true, true⟩ (some ⟨true, i⟩)).machtigt = i ∧ (Royement.schuldeiser ⟨true, true⟩ (some ⟨false, i⟩)).machtigt = false := by simp [Royement.machtigt]
 
 /-- **Ook met een gewonnen proces blijft de hypotheek staan zolang de bank nog in beroep kan, of het vonnis niet is ingeschreven** (art. 3:274 lid 3 en 3:29 lid 4). -/
 theorem art3_274_lid3_vonnis (b : Bool) : (Royement.doorRechter false b).machtigt = false ∧ (Royement.doorRechter b false).machtigt = false ∧ (Royement.doorRechter true true).machtigt = true := by cases b <;> decide

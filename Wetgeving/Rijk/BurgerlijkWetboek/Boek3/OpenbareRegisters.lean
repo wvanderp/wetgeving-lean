@@ -29,7 +29,8 @@ structure RegisterUitspraak where
   griffierNietGebleken : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 3:17 lid 1 onder e: drie wegen, elk genoeg. De laatste verklaring telt pas "drie maanden na de uitspraak". -/
+/-- Art. 3:17 lid 1 onder e: drie wegen, elk genoeg. De laatste verklaring telt pas "drie maanden na de uitspraak". Leeskeuze: zij kan op de dag waarop de drie maanden vol zijn, ook al is dat meestal nog de laatste dag voor hoger beroep. Andere lezing:
+pas de dag erna. -/
 @[artikel "3:17" 1]
 def RegisterUitspraak.inschrijfbaar (u : RegisterUitspraak) : Bool :=
   u.uitvoerbaarBijVoorraad || u.griffierGeenMiddelOpen || u.griffierNietGebleken.any fun d => decide (maandenLater u.uitgesproken 3 ≤ d)
@@ -261,27 +262,34 @@ theorem art3_20_lid4_alsnog : let o := Datum.nr ⟨2024, 3, 1⟩; let dv := some
 inductive Weigeringsgeding where
   | geen
   | loopt (dagvaarding : Dag)
-  | bevolen (dagvaarding bevel : Dag)
+  /-- `hernieuwd`: de dag waarop dezelfde stukken na het bevel opnieuw zijn aangeboden, als dat al is gebeurd. -/
+  | bevolen (dagvaarding bevel : Dag) (hernieuwd : Option Dag)
   | afgewezen
   deriving DecidableEq, Repr
 
-/-- Art. 3:20 lid 6: kan op dag `op` nog aan de voorwaarden van lid 4 worden voldaan? -/
+/-- Art. 3:20 lid 6: kan op dag `op` nog aan de voorwaarden van lid 4 worden voldaan? Na een bevel moet de aanbieding binnen een week zijn gedaan; de inschrijving zelf mag later komen. -/
 @[artikel "3:20" 6]
 def Weigeringsgeding.kanNogTerugwerken (g : Weigeringsgeding) (oorspronkelijk op : Dag) : Bool := binnenWeken oorspronkelijk 2 op || match g with
   | .geen | .afgewezen => false
   | .loopt dv => binnenWeken oorspronkelijk 2 dv
-  | .bevolen dv bevel => binnenWeken oorspronkelijk 2 dv && binnenWeken bevel 1 op
+  | .bevolen dv bevel hernieuwd => binnenWeken oorspronkelijk 2 dv && (binnenWeken bevel 1 op || hernieuwd.any fun h => decide (h ≤ op) && binnenWeken bevel 1 h)
 
 /-- Art. 3:20 lid 6: haalt de bewaarder de voorlopige aantekening door? Zodra hem een van twee dingen is gebleken: lid 4 kan niet meer worden vervuld, of de inschrijving is alsnog met het oude tijdstip verricht. -/
 @[artikel "3:20" 6]
 def Weigeringsgeding.aantekeningDoorhalen (g : Weigeringsgeding) (oorspronkelijk op : Dag) (alsnogMetOudTijdstip geblekenAanBewaarder : Bool) : Bool :=
   geblekenAanBewaarder && (alsnogMetOudTijdstip || !g.kanNogTerugwerken oorspronkelijk op)
 
-/-- **De aantekening blijft staan zolang de rang nog te redden is**: op de dag van een hernieuwde aanbieding die terugwerkt, is de kans er nog. Daarna verdwijnt zij omdat de inschrijving er staat. -/
-theorem art3_20_lid6_nietTeVroeg (dv bevel o na : Dag) (h : (Hernieuwing.naBevel dv bevel true).werktTerug o na true = true) (b : Bool) :
-    (Weigeringsgeding.bevolen dv bevel).aantekeningDoorhalen o na false b = false ∧ (Weigeringsgeding.bevolen dv bevel).aantekeningDoorhalen o na true true = true := by
+/-- **De aantekening blijft staan zolang de rang nog te redden is**: is op tijd opnieuw aangeboden, dan blijft zij tot de inschrijving er staat, hoe lang de bewaarder daar ook over doet. -/
+theorem art3_20_lid6_nietTeVroeg (dv bevel o na op : Dag) (h : (Hernieuwing.naBevel dv bevel true).werktTerug o na true = true) (hop : na ≤ op) (b : Bool) :
+    (Weigeringsgeding.bevolen dv bevel (some na)).aantekeningDoorhalen o op false b = false ∧ (Weigeringsgeding.bevolen dv bevel (some na)).aantekeningDoorhalen o op true true = true := by
   simp only [Hernieuwing.werktTerug, Bool.true_and, Bool.and_eq_true] at h
-  simp [Weigeringsgeding.aantekeningDoorhalen, Weigeringsgeding.kanNogTerugwerken, h.1.1, h.2]
+  simp [Weigeringsgeding.aantekeningDoorhalen, Weigeringsgeding.kanNogTerugwerken, h.1.1, h.2, hop]
+
+/-- Bevel van 2 april 2024, stand op 12 april: opnieuw aangeboden op 3 april, dan blijft de aantekening staan. Is dat niet of pas op 10 april gebeurd, dan gaat zij eruit. -/
+theorem art3_20_lid6_naBevel : let o := Datum.nr ⟨2024, 3, 1⟩; let op := Datum.nr ⟨2024, 4, 12⟩
+    let g (h : Option Dag) := Weigeringsgeding.bevolen (Datum.nr ⟨2024, 3, 15⟩) (Datum.nr ⟨2024, 4, 2⟩) h
+    (g (some (Datum.nr ⟨2024, 4, 3⟩))).aantekeningDoorhalen o op false true = false ∧ (g none).aantekeningDoorhalen o op false true = true ∧
+    (g (some (Datum.nr ⟨2024, 4, 10⟩))).aantekeningDoorhalen o op false true = true := by decide +kernel
 
 /-- Aangeboden op 1 maart 2024 en geweigerd: zonder dagvaarding gaat de aantekening er na 15 maart uit, met een lopend geding niet, en na een afwijzing in eerste aanleg wel. -/
 theorem art3_20_lid6_verlopen : let o := Datum.nr ⟨2024, 3, 1⟩; let op := Datum.nr ⟨2024, 3, 18⟩
@@ -343,10 +351,10 @@ theorem art3_21_lid2_verenigbaar (t d d' : Nat) (x : Bool) (h : d < d') : Inschr
 def Aanbieding.alsInschrijving (a : Aanbieding) (akteDag : Dag) : Option Inschrijving := a.inschrijvingstijdstip.map fun tijdstip => { tijdstip, akteDag }
 
 /-- **Wie zijn stukken een minuut eerder aanbiedt, gaat voor, ook met een jongere akte en ook als de bewaarder ze pas later verwerkt.** Een aanbieding die niet aan de eisen voldoet, krijgt geen plaats, hoe vroeg zij ook kwam. -/
-theorem art3_19_lid2_minuut (a b : Aanbieding) (d d' : Dag) (o v : Bool) (ha : a.inschrijven = true) (hb : b.inschrijven = true) (hd : a.dag = b.dag) (hm : a.minuut + 1 = b.minuut) :
-    (∃ i j, a.alsInschrijving d = some i ∧ b.alsInschrijving d' = some j ∧ i.gaatVoor j o v = some true) ∧ ({ a with nodigeStukkenAangeboden := false }).alsInschrijving d = none := by
+theorem art3_19_lid2_minuut (a b c : Aanbieding) (d d' : Dag) (o v : Bool) (ha : a.inschrijven = true) (hb : b.inschrijven = true) (hd : a.dag = b.dag) (hm : a.minuut + 1 = b.minuut) (hc : c.inschrijven = false) :
+    (∃ i j, a.alsInschrijving d = some i ∧ b.alsInschrijving d' = some j ∧ i.gaatVoor j o v = some true) ∧ c.alsInschrijving d = none := by
   refine ⟨⟨{ tijdstip := a.tijdstip, akteDag := d }, { tijdstip := b.tijdstip, akteDag := d' }, by simp [Aanbieding.alsInschrijving, Aanbieding.inschrijvingstijdstip, ha],
-    by simp [Aanbieding.alsInschrijving, Aanbieding.inschrijvingstijdstip, hb], ?_⟩, rfl⟩
+    by simp [Aanbieding.alsInschrijving, Aanbieding.inschrijvingstijdstip, hb], ?_⟩, by simp [Aanbieding.alsInschrijving, Aanbieding.inschrijvingstijdstip, hc]⟩
   have h : a.tijdstip < b.tijdstip := by simp only [Aanbieding.tijdstip, hd]; omega
   simp [Inschrijving.gaatVoor, h, Nat.ne_of_lt h]
 
@@ -416,14 +424,50 @@ def art3_24_tegenwerpbaar (f : VerzwegenFeit) (v : Registerverkrijger) : Bool :=
   | .erfopvolging dood alsnog => alsnog.any fun d => decide (dood ≤ d) && (AlgemeneTermijnenwet.einddag dood (.maanden 3)).any (d ≤ ·)
   | _ => true
 
-/-- Als wat voor verzwegen feit een feit van art. 3:17 geldt als het niet is ingeschreven. Voor een erfopvolging zijn de datums van lid 3 nodig; zie daarvoor `VerzwegenFeit.erfopvolging`. -/
-@[artikel "3:17" 2, artikel "3:24" 1, artikel "3:24" 2]
-def InschrijfbaarFeit.verzwegen (f : InschrijfbaarFeit) (bijzondereBepaling : Bool) : VerzwegenFeit :=
-  if !f.inschrijfbaar bijzondereBepaling then .nietInschrijfbaar else if f = .verjaring then .verjaring else .anderInschrijfbaar
+/-- Wat een feit van art. 3:17 inhoudt, voor zover art. 3:24 lid 2 en 3 daarop letten: dezelfde soort uitspraak of rechtshandeling kan er wel of niet onder vallen. -/
+@[artikel "3:24" 2, artikel "3:24" 3]
+inductive Feitinhoud where
+  /-- Lid 2 a: naar zijn aard voor de burgerlijke stand, zoals een andere geslachtsnaam of een echtscheiding. -/
+  | burgerlijkeStand
+  /-- Lid 2 a: naar zijn aard voor het huwelijksgoederenregister, zoals huwelijkse voorwaarden. -/
+  | huwelijksgoederenregister
+  /-- Lid 2 a: naar zijn aard voor het boedelregister, zoals de benoeming van een vereffenaar. -/
+  | boedelregister
+  /-- Lid 2 b. -/
+  | curatele (inEigenRegister : Bool)
+  /-- Lid 2 c. -/
+  | insolventie (inEigenRegister : Bool)
+  /-- Lid 2 d. -/
+  | aanvaardingOfVerwerping
+  /-- Lid 3: een erfopvolging of uiterste wil; `alsnogIngeschreven`: de dag waarop dat later toch gebeurde. -/
+  | nalatenschap (overlijden : Dag) (alsnogIngeschreven : Option Dag)
+  /-- Iets anders, zoals een hypotheek of de nieuwe naam van een bv. -/
+  | overig
+  deriving DecidableEq, Repr
+
+/-- Als wat voor verzwegen feit een feit van art. 3:17 geldt als het niet is ingeschreven. De dood van een vruchtgebruiker hoort altijd in de burgerlijke stand en verjaring valt altijd onder lid 2 e; bij de andere feiten beslist de inhoud. -/
+@[artikel "3:17" 2, artikel "3:24" 1, artikel "3:24" 2, artikel "3:24" 3]
+def InschrijfbaarFeit.verzwegen (f : InschrijfbaarFeit) (bijzondereBepaling : Bool) (inhoud : Feitinhoud) : VerzwegenFeit :=
+  if !f.inschrijfbaar bijzondereBepaling then .nietInschrijfbaar else match f, inhoud with
+    | .verjaring, _ => .verjaring
+    | .doodVruchtgebruiker, _ | _, .burgerlijkeStand | _, .huwelijksgoederenregister | _, .boedelregister => .persoonlijkeStaat
+    | _, .curatele r => .curatele r
+    | _, .insolventie r => .insolventie r
+    | _, .aanvaardingOfVerwerping => .aanvaardingOfVerwerping
+    | _, .nalatenschap dood alsnog => .erfopvolging dood alsnog
+    | _, .overig => .anderInschrijfbaar
+
+/-- **Is de vruchtgebruiker dood, dan hoeft dat niet in het register te staan om tegen de koper te werken**: de dood hoort in de burgerlijke stand. Hetzelfde geldt voor een andere geslachtsnaam en voor huwelijkse voorwaarden, maar niet voor de nieuwe
+naam van een bv. Een faillissement of curatele werkt als het in het eigen register staat (`u` is een uitspraak die ingeschreven had kunnen worden). -/
+theorem art3_24_lid2_doodVruchtgebruiker (v : Registerverkrijger) (hv : v.komtInAanmerking = true) (i : Feitinhoud) (u : RegisterUitspraak) (hu : u.inschrijfbaar = true) (r : Bool) :
+    art3_24_tegenwerpbaar (InschrijfbaarFeit.doodVruchtgebruiker.verzwegen false i) v = true ∧ art3_24_tegenwerpbaar (InschrijfbaarFeit.naamsverandering.verzwegen false .burgerlijkeStand) v = true ∧
+    art3_24_tegenwerpbaar (InschrijfbaarFeit.rechtshandeling.verzwegen false .huwelijksgoederenregister) v = true ∧ art3_24_tegenwerpbaar (InschrijfbaarFeit.naamsverandering.verzwegen false .overig) v = false ∧
+    art3_24_tegenwerpbaar ((InschrijfbaarFeit.uitspraak u).verzwegen false (.insolventie r)) v = r ∧ art3_24_tegenwerpbaar ((InschrijfbaarFeit.uitspraak u).verzwegen false (.curatele r)) v = r := by
+  simp [art3_24_tegenwerpbaar, InschrijfbaarFeit.verzwegen, InschrijfbaarFeit.inschrijfbaar, hv, hu]
 
 /-- **Een koper ziet de huurder niet in het register staan en moet hem toch dulden**: huur is niet inschrijfbaar, dus art. 3:24 beschermt hem daar niet tegen, ook niet als hij van niets wist. Tegen een verzwegen hypotheek of beslag doet het dat wel. -/
-theorem art3_17_huur (v : Registerverkrijger) (h : v.komtInAanmerking = true) : InschrijfbaarFeit.persoonlijkRecht.inschrijfbaar false = false ∧ art3_24_tegenwerpbaar (InschrijfbaarFeit.persoonlijkRecht.verzwegen false) v = true ∧
-    art3_24_tegenwerpbaar (InschrijfbaarFeit.rechtshandeling.verzwegen false) v = false ∧ art3_24_tegenwerpbaar (InschrijfbaarFeit.beslag.verzwegen false) v = false := by
+theorem art3_17_huur (v : Registerverkrijger) (h : v.komtInAanmerking = true) : InschrijfbaarFeit.persoonlijkRecht.inschrijfbaar false = false ∧ art3_24_tegenwerpbaar (InschrijfbaarFeit.persoonlijkRecht.verzwegen false .overig) v = true ∧
+    art3_24_tegenwerpbaar (InschrijfbaarFeit.rechtshandeling.verzwegen false .overig) v = false ∧ art3_24_tegenwerpbaar (InschrijfbaarFeit.beslag.verzwegen false .overig) v = false := by
   simp [art3_24_tegenwerpbaar, InschrijfbaarFeit.verzwegen, InschrijfbaarFeit.inschrijfbaar, h]
 
 /-- **Een erfgenaam kan zich niet op het register beroepen, en een koper die zelf niet inschreef ook niet.** -/
@@ -437,14 +481,14 @@ theorem art3_24_behoordeTeKennen (w : Wetenschap) (h : w.behoordeTeKennen = true
   simp [Wetenschap.teGoederTrouw, h, hk, art3_24_tegenwerpbaar, Registerverkrijger.komtInAanmerking]
 
 /-- **Verkrijgende verjaring blijft buiten het register en werkt toch tegen de koper.** Wie een strook grond koopt waarop de buurman al door verjaring eigenaar is, verliest haar. -/
-theorem art3_24_verjaring (v : Registerverkrijger) : art3_24_tegenwerpbaar (InschrijfbaarFeit.verjaring.verzwegen false) v = true := by simp [art3_24_tegenwerpbaar, InschrijfbaarFeit.verzwegen, InschrijfbaarFeit.inschrijfbaar]
+theorem art3_24_verjaring (v : Registerverkrijger) (i : Feitinhoud) : art3_24_tegenwerpbaar (InschrijfbaarFeit.verjaring.verzwegen false i) v = true := by simp [art3_24_tegenwerpbaar, InschrijfbaarFeit.verzwegen, InschrijfbaarFeit.inschrijfbaar]
 
 /-- **De koper moet ook het curatele- en het insolventieregister nakijken, maar alleen op wat erin staat.** Staat de curatele, het faillissement of de schuldsanering daar niet in, dan is de onwetende koper beschermd. -/
 theorem art3_24_lid2_eigenRegister (r : Bool) : art3_24_tegenwerpbaar (.curatele r) ⟨true, true, false⟩ = r ∧ art3_24_tegenwerpbaar (.insolventie r) ⟨true, true, false⟩ = r := by cases r <;> decide
 
 /-- De verborgen erfgenaam heeft drie maanden: overlijden 1 december 2023, ingeschreven op 1 maart 2024 is op tijd, 4 maart te laat. -/
-theorem art3_24_erfgenaam : art3_24_tegenwerpbaar (.erfopvolging (Datum.nr ⟨2023, 12, 1⟩) (some (Datum.nr ⟨2024, 3, 1⟩))) ⟨true, true, false⟩ = true ∧
-    art3_24_tegenwerpbaar (.erfopvolging (Datum.nr ⟨2023, 12, 1⟩) (some (Datum.nr ⟨2024, 3, 4⟩))) ⟨true, true, false⟩ = false := by decide +kernel
+theorem art3_24_erfgenaam : let na (d : Dag) := InschrijfbaarFeit.erfopvolging.verzwegen false (.nalatenschap (Datum.nr ⟨2023, 12, 1⟩) (some d))
+    art3_24_tegenwerpbaar (na (Datum.nr ⟨2024, 3, 1⟩)) ⟨true, true, false⟩ = true ∧ art3_24_tegenwerpbaar (na (Datum.nr ⟨2024, 3, 4⟩)) ⟨true, true, false⟩ = false := by decide +kernel
 
 /-- Een feit dat verkeerd in het register stond toen de verkrijger inschreef, en wie zich daarop tegenover hem wil beroepen (art. 3:25 en 3:26). -/
 @[artikel "3:25", artikel "3:26"]
@@ -599,11 +643,11 @@ structure Betekeningsmaatregel where
   voldaan : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 3:29 lid 3, derde zin: de laatste dag voor verzet, ook voor rechtverkrijgenden zonder nieuwe inschrijving. Beval de rechter nadere maatregelen en is daaraan niet voldaan, dan geldt de afwijking niet. Leeskeuze: dan blijft art. 143 Rv over, zodat
+/-- Art. 3:29 lid 3, derde zin: de laatste dag voor verzet, ook voor rechtverkrijgenden zonder nieuwe inschrijving. De afwijking van art. 143 Rv geldt alleen bij betekening aan een verweerder die is `ingeschreven`; voor een ander blijft het gewone recht. Beval de rechter nadere maatregelen en is daaraan niet voldaan, dan geldt de afwijking niet. Leeskeuze: dan blijft art. 143 Rv over, zodat
 alleen betekening in persoon de termijn laat lopen. Art. 3:301 lid 2 kent deze uitzondering niet. -/
 @[artikel "3:29" 3]
-def art3_29_lid3_verzetTot (m : Betekeningsmaatregel) (inPersoon : Bool) (betekend : Dag) (alleenBuitenlandBekend : Bool := false) : Option Dag :=
-  if m.bevolen && !m.voldaan then (if inPersoon then WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.betekendInPersoon else .betekendAnders).uiterlijk betekend alleenBuitenlandBekend
+def art3_29_lid3_verzetTot (m : Betekeningsmaatregel) (ingeschreven inPersoon : Bool) (betekend : Dag) (alleenBuitenlandBekend : Bool := false) : Option Dag :=
+  if !ingeschreven || (m.bevolen && !m.voldaan) then (if inPersoon then WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.betekendInPersoon else .betekendAnders).uiterlijk betekend alleenBuitenlandBekend
   else verzetNaBetekening inPersoon betekend alleenBuitenlandBekend
 
 /-- **Bij een huis is een vonnis in de brievenbus wel genoeg.** Gewoon loopt de verzettermijn dan niet (art. 143 lid 2 Rv), hier wel: zo kan het register
@@ -615,9 +659,10 @@ theorem art3_29_brievenbus (d : Dag) (b : Bool) : (verzetNaBetekening false d b)
       WetboekVanBurgerlijkeRechtsvordering.Verzetfeit.begint, AlgemeneTermijnenwet.einddag, AlgemeneTermijnenwet.nominaleEinddag]
   · rfl
 
-/-- **Is een bevel van de rechter over de betekening genegeerd, dan is de brievenbus toch niet genoeg.** Bij een vonnis in plaats van een leveringsakte (art. 3:301 lid 2) maakt dat niet uit. -/
-theorem art3_29_lid3_maatregel (p : Bool) (d : Dag) (b : Bool) : art3_29_lid3_verzetTot ⟨true, false⟩ false d b = none ∧ (verzetNaBetekening false d b).isSome = true ∧ art3_29_lid3_verzetTot ⟨true, true⟩ p d b = verzetNaBetekening p d b ∧
-    art3_29_lid3_verzetTot ⟨false, false⟩ p d b = verzetNaBetekening p d b ∧ art3_29_lid3_verzetTot ⟨true, false⟩ true d b = verzetNaBetekening true d b := ⟨rfl, (art3_29_brievenbus d b).1, rfl, rfl, rfl⟩
+/-- **Is een bevel van de rechter over de betekening genegeerd, of staat de verweerder niet in het register, dan is de brievenbus toch niet genoeg.** Bij een vonnis in plaats van een leveringsakte (art. 3:301 lid 2) maakt dat niet uit. -/
+theorem art3_29_lid3_maatregel (m : Betekeningsmaatregel) (p : Bool) (d : Dag) (b : Bool) : art3_29_lid3_verzetTot ⟨true, false⟩ true false d b = none ∧ (verzetNaBetekening false d b).isSome = true ∧ art3_29_lid3_verzetTot ⟨true, true⟩ true p d b = verzetNaBetekening p d b ∧
+    art3_29_lid3_verzetTot ⟨false, false⟩ true p d b = verzetNaBetekening p d b ∧ art3_29_lid3_verzetTot ⟨true, false⟩ true true d b = verzetNaBetekening true d b ∧
+    art3_29_lid3_verzetTot m false false d b = none ∧ art3_29_lid3_verzetTot m false true d b = verzetNaBetekening true d b := ⟨rfl, (art3_29_brievenbus d b).1, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Een schriftelijke verklaring dat een inschrijving waardeloos is (art. 3:28 lid 1). -/
 @[artikel "3:28" 1, artikel "3:28" 2]
@@ -655,15 +700,29 @@ theorem art3_28_weigering : let kaal : Waardeloosheidsverklaring := { feitenVerm
 @[artikel "3:29" 1]
 def art3_29_lid1_meeGedagvaard (ingeschreveneGedagvaard nieuweInschrijving : Bool) : Bool := ingeschreveneGedagvaard && !nieuweInschrijving
 
-/-- Art. 3:29 lid 3, tweede zin: welk middel heeft een rechtverkrijgende tegen het vonnis? Staat voor de ingeschreven verweerder geen verzet maar hoger beroep open, dan geldt dat ook voor hem, al verscheen hij zelf niet. `none`: hij is niet mee gedagvaard. -/
+/-- Welk middel in eerste aanleg openstaat voor een ingeschreven verweerder, waar art. 3:29 lid 3, tweede zin, van uitgaat: verzet als niemand verscheen. Verscheen een medegedaagde, dan geldt het vonnis voor allen als op tegenspraak (art. 140 lid 3 Rv). Wie
+zelf wegbleef, kan dan in hoger beroep als hij tegen zekerheid aan het vonnis voldoet (art. 335 lid 2 Rv). -/
 @[artikel "3:29" 3]
-def art3_29_lid3_middelRechtverkrijgende (verweerderVerscheen zelfVerschenen nieuweInschrijving : Bool) : Option Vonnismiddel :=
-  if !art3_29_lid1_meeGedagvaard true nieuweInschrijving then none else some (if verweerderVerscheen || zelfVerschenen then .hogerBeroep else .verzet)
+def art3_29_lid3_middelVerweerder (verschenen medegedaagdeVerschenen : Bool) : Vonnismiddel := if verschenen || medegedaagdeVerschenen then .hogerBeroep else .verzet
+
+/-- Art. 3:29 lid 3, tweede zin: welk middel heeft een rechtverkrijgende tegen het vonnis? Staat voor de ingeschreven `verweerder` geen verzet maar hoger beroep open, dan geldt dat ook voor hem, al verscheen hij zelf niet. Verscheen hij zelf, dan heeft hij nooit
+verzet. `none`: hij is niet mee gedagvaard. -/
+@[artikel "3:29" 3]
+def art3_29_lid3_middelRechtverkrijgende (verweerder : Vonnismiddel) (zelfVerschenen nieuweInschrijving : Bool) : Option Vonnismiddel :=
+  if !art3_29_lid1_meeGedagvaard true nieuweInschrijving then none else some (if verweerder == .verzet && !zelfVerschenen then .verzet else .hogerBeroep)
 
 /-- **Wie een hypotheek overneemt en dat niet laat inschrijven, kan een proces missen dat hem wel bindt.** Verscheen de oude houder, dan heeft hij alleen hoger beroep, ook als hij zelf van niets wist. Met een eigen inschrijving moet hij apart worden gedagvaard. -/
-theorem art3_29_lid1_opvolger (v z : Bool) : art3_29_lid1_meeGedagvaard true false = true ∧ art3_29_lid1_meeGedagvaard true true = false ∧ art3_29_lid1_meeGedagvaard false false = false ∧ art3_29_lid3_middelRechtverkrijgende true z false = some .hogerBeroep ∧
-    art3_29_lid3_middelRechtverkrijgende false false false = some .verzet ∧ art3_29_lid3_middelRechtverkrijgende v z true = none := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+theorem art3_29_lid1_opvolger (v : Vonnismiddel) (m z : Bool) : art3_29_lid1_meeGedagvaard true false = true ∧ art3_29_lid1_meeGedagvaard true true = false ∧ art3_29_lid1_meeGedagvaard false false = false ∧ art3_29_lid3_middelRechtverkrijgende (art3_29_lid3_middelVerweerder true m) z false = some .hogerBeroep ∧
+    art3_29_lid3_middelRechtverkrijgende (art3_29_lid3_middelVerweerder false false) false false = some .verzet ∧ art3_29_lid3_middelRechtverkrijgende v true false = some .hogerBeroep ∧ art3_29_lid3_middelRechtverkrijgende v z true = none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, ?_, rfl⟩
+  cases v <;> rfl
+
+/-- **Eén verschenen medegedaagde sluit het verzet voor iedereen**: bleven de ingeschreven verweerder en zijn rechtverkrijgende allebei weg, maar verscheen een ander, dan is er alleen hoger beroep. Voor wie wegbleef, staat dat volgens art. 335 lid 2 Rv open
+als hij vooraf tegen zekerheid aan het vonnis voldoet. -/
+theorem art3_29_lid3_medegedaagde (a : WetboekVanBurgerlijkeRechtsvordering.Appel) (h : { a with verstekGedaagde := false }.staatOpen = true) :
+    art3_29_lid3_middelRechtverkrijgende (art3_29_lid3_middelVerweerder false true) false false = some .hogerBeroep ∧
+    { a with verstekGedaagde := true, art140MetZekerheid := true }.staatOpen = true ∧ { a with verstekGedaagde := true, art140MetZekerheid := false }.staatOpen = false := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp_all [WetboekVanBurgerlijkeRechtsvordering.Appel.staatOpen]
 
 /-- Een waardeloze inschrijving opruimen (art. 3:28 en 3:29). -/
 @[artikel "3:28" 2, artikel "3:29" 4]

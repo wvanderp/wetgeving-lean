@@ -152,13 +152,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Goederen, registers en rechtshandelingen
 
-- **3:15a geeft een geavanceerde elektronische handtekening niet meer dan een gewone** (`art3_15a_geavanceerd`).
-- **Een schuldeiser kan pas bij faillissement openlegging van de administratie vragen** (3:15j, `art3_15j_schuldeiser`).
-- **3:21 lid 2 regelt niet wie voorgaat** bij stukken die tegelijk zijn aangeboden, dezelfde dag zijn opgemaakt en niet allebei notarieel zijn (`art3_21_gat`).
-- **De bewaarder moet inschrijven, ook als hij vermoedt dat het stuk niet klopt** (3:19 lid 4, `art3_19_lid4_geenWeigering`).
-- **3:24 beschermt wie een feit niet kende, ook als hij het had moeten kennen** (`art3_24_behoordeTeKennen`). Verjaring werkt buiten het register om (`art3_24_verjaring`).
-- **3:30 maakt de Staat niet aansprakelijk voor verlies door 3:26**: het artikel noemt alleen 3:24, 3:25 en 3:27.
-- **Doorhalen met een verklaring van waardeloosheid kan alleen bij hypotheek en beslag** (3:28, `art3_28_erfdienstbaarheid`).
+- **Een schuldeiser kan op grond van 3:15j pas bij faillissement of schuldsanering openlegging van de administratie vorderen** (`art3_15j_schuldeiser`).
+- **3:21 lid 2 regelt niet wie voorgaat** bij onverenigbare rechten uit stukken die tegelijk zijn aangeboden, op dezelfde dag zijn opgemaakt en niet allebei notarieel zijn (`art3_21_gat`).
 - **3:40 lid 2 beperkt de vernietigbaarheid tot meerzijdige handelingen.** Een eenzijdige handeling in strijd met een beschermende bepaling is nietig, tenzij uit de strekking iets anders volgt (`art3_40_eenzijdig`).
 - **Een volle neef valt buiten het bewijsvermoeden van 3:46, een oom of tante niet** (`art3_46_neef`).
 - **3:52 kent geen uiterste termijn** voor wie het bedrog niet ontdekt (`art3_52_geenUiterste`). De termijn kan wel aflopen terwijl de beschermde nog minderjarig is (`art3_52_ouderWistHet`).
