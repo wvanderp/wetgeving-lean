@@ -202,6 +202,8 @@ inductive Bezwaardehandeling where
   | tegenoverDerden
   /-- Lid 2: wat hij jegens degene na hem met het vermaakte wil doen; daarvoor gelden de regels van vruchtgebruik (titel 8 van Boek 3). -/
   | alsVruchtgebruiker (h : Vruchtgebruikhandeling)
+  /-- Lid 2 en 3: het vermaakte opmaken. -/
+  | verteren
   deriving DecidableEq, Repr
 
 /-- Art. 4:138: mag de bezwaarde dit? `verwachter`: er is een aansluitende erfstelling voor een ander. `erflater`: wat hij over verteren en vrij vervreemden bepaalde. `toestemming`: van de verwachter, of een machtiging van de kantonrechter (art. 3:212). Zonder verwachter heeft hij de ruimere bevoegdheid
@@ -209,12 +211,14 @@ van art. 3:215 tenzij de erflater anders bepaalde (lid 3), met een verwachter al
 @[artikel "4:138" 1, artikel "4:138" 2, artikel "4:138" 3]
 def Bezwaardehandeling.mag (h : Bezwaardehandeling) (verwachter : Bool) (erflater : Option Bool) (toestemming : Bool := false) : Bool := match h with
   | .tegenoverDerden => true
+  | .verteren => erflater.getD !verwachter
   | .alsVruchtgebruiker v => v.bevoegd { ruimereBevoegdheid := erflater.getD !verwachter, toestemmingOfMachtiging := toestemming }
 
 /-- **Komt er na de zoon nog een kleinzoon aan de beurt, dan moet de zoon de erfenis bewaren; anders mag hij haar opmaken.** Het testament kan beide omdraaien, en met toestemming van de kleinzoon mag het huis ook weg. Gewoon beheer mag altijd, zoals bij vruchtgebruik. -/
 theorem art4_138_bewaren (v : Bool) (e : Option Bool) : let verkopen : Bezwaardehandeling := .alsVruchtgebruiker (.vervreemden false)
     verkopen.mag true none = false ∧ verkopen.mag false none = true ∧ verkopen.mag true (some true) = true ∧ verkopen.mag false (some false) = false ∧ verkopen.mag true none true = true ∧
-    Bezwaardehandeling.tegenoverDerden.mag v e = true ∧ (Bezwaardehandeling.alsVruchtgebruiker .beheren).mag v e = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    Bezwaardehandeling.verteren.mag false none = true ∧ Bezwaardehandeling.verteren.mag true none = false ∧ Bezwaardehandeling.verteren.mag true (some true) = true ∧
+    Bezwaardehandeling.tegenoverDerden.mag v e = true ∧ (Bezwaardehandeling.alsVruchtgebruiker .beheren).mag v e = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Waaraan een voorwaarde is toegevoegd (art. 4:133 lid 3 en 4:140). -/
 @[artikel "4:140" 1, artikel "4:140" 2, artikel "4:133" 3]

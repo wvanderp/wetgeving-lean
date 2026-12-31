@@ -245,7 +245,13 @@ structure Inkortingslagen where
 
 /-- Art. 4:87 lid 7: een last telt als legaat mee als hij strekt tot een uitgave van geld of van een goed uit de nalatenschap; anders niet. -/
 @[artikel "4:87" 7]
-def Inkortingslagen.metLast (l : Inkortingslagen) (waarde : Nat) (uitgaveVanGeldOfGoed : Bool) : Inkortingslagen := if uitgaveVanGeldOfGoed then { l with makingen := waarde :: l.makingen } else l
+def Inkortingslagen.metLast (l : Inkortingslagen) (waarde : Nat) (uitgaveVanGeldOfGoed : Bool) : Inkortingslagen :=
+  if uitgaveVanGeldOfGoed then { l with makingen := waarde :: l.makingen, volgensTestament := l.volgensTestament.map eersteGroep } else l
+where
+  /-- Noemt het testament de last niet in zijn volgorde, dan hoort hij bij de groep die het eerst inlevert. -/
+  eersteGroep : List (List Nat) → List (List Nat)
+    | [] => [[waarde]]
+    | g :: gs => (waarde :: g) :: gs
 
 /-- Art. 4:87 lid 3: moet ook een andere legitimaris inleveren, dan krijgen beiden hetzelfde deel van hun portie. `beschikbaar`: wat er voor hen beiden samen is. -/
 @[artikel "4:87" 3]
@@ -272,7 +278,8 @@ theorem art4_87_volgorde : let l : Inkortingslagen := { aanAfstammelingVanHem :=
     { l with volgensTestament := some [[60], [40, 25]] }.inkorten 100 = [[20], [30], [50], [0, 0], [0]] ∧ { l with volgensTestament := some [[60], [40, 25]] }.inkorten 185 = [[20], [30], [60], [40, 25], [10]] := by decide
 
 /-- **Een last om € 40 aan een goed doel te geven, levert mee in; de last om de kat te verzorgen niet.** -/
-theorem art4_87_lid7_last (l : Inkortingslagen) (w s : Nat) : (l.metLast w false).inkorten s = l.inkorten s ∧ (({ makingen := [60] } : Inkortingslagen).metLast 40 true).inkorten 50 = [[0], [0], [20, 30], [], []] := ⟨rfl, by decide⟩
+theorem art4_87_lid7_last (l : Inkortingslagen) (w s : Nat) : (l.metLast w false).inkorten s = l.inkorten s ∧ (({ makingen := [60] } : Inkortingslagen).metLast 40 true).inkorten 50 = [[0], [0], [20, 30], [], []] ∧
+    (({ volgensTestament := some [[60], [30]] } : Inkortingslagen).metLast 40 true).inkorten 50 = [[0], [0], [20, 30], [0], []] := ⟨rfl, by decide, by decide⟩
 
 /-- **Erft de broer alles en is dat € 100, terwijl beiden een portie van € 60 hebben, dan eindigen zij ieder op € 50**: eerst gaat af wat hij boven zijn portie had, en dan nog zoveel dat zij gelijk staan. -/
 theorem art4_87_tweeKinderen : let l : Inkortingslagen := { makingen := [40], medelegitimaris := some { portie := 60, toekomend := 60, portieEiser := 60 } }

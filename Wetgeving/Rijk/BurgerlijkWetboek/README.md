@@ -613,12 +613,26 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 ### Gekozen lezingen in Boek 4
 
 - **Termijnen**: op een termijn van hoogstens drie maanden past de Algemene termijnenwet (art. 4 van die wet), op een langere niet. "Niet opeisbaar voordat zes maanden zijn verstreken" is opeisbaar vanaf de dag erna.
-- **4:7 lid 2**: legaten en giften die als legaat gelden staan niet in de rangorde en komen achteraan (4:120 lid 1). Voorrechten en zekerheden uit Boek 3 zijn niet meegenomen.
+- **4:7 lid 2**: legaten en giften die als legaat gelden staan niet in de rangorde en komen achteraan (4:120 lid 1), in de omgekeerde volgorde van de vermindering (4:120 lid 3 en 4:126 lid 1). Voorrang uit Boek 3 werkt binnen de rang van 4:7 (`Voorrangsschuld`); de opbrengst van een verpand of verhypothekeerd goed is niet van de rest gescheiden.
 - **4:12**: binnen een staak zijn halfbroers niet onderscheiden, omdat 4:11 lid 2 naar de band met de erflater kijkt.
+- **4:18 lid 2**: betalingen van voor de ongedaanmaking worden naar erfdeel verrekend; de wet noemt geen maatstaf.
+- **4:23 lid 3**: ook de vordering na een vervreemding is na een schuldsanering weer niet opeisbaar, al noemt 4:23 lid 5 van 4:13 niet.
+- **4:24 lid 2**: wat in de plaats kwam van een goed van de kant van de stiefouder is niet uitgezonderd, want lid 2 verwijst alleen naar lid 1, eerste zin.
+- **4:26 lid 2**: bij insolventie rust "de verplichting" van lid 1, dus melden en goedkeuring vragen, op de curator of bewindvoerder.
+- **4:27**: met alleen stiefkinderen, en zonder eigen kinderen, kan de wettelijke verdeling ook werken (`art4_27_alleenStiefkinderen`).
+- **4:30 lid 5**: een aanwijzing van de erflater gaat ook voor de tweede zin, over een natuurlijke verbintenis.
 - **4:31 lid 1**: "niet met vruchtgebruik belaste goederen": "niet" hoort bij "belaste". Andere lezing: `art4_31_niet`.
 - **4:45 lid 2**: een vervreemdingsverbod vervalt zonder de beschikking mee te nemen, ook als het de beslissende beweegreden was; de nietigheid staat alleen in lid 1.
+- **4:67 onder c**: een huis tegen een woonrecht voor het leven en een toezegging die bij het overlijden nog openstond, gelden als voordeel dat pas daarna ten volle wordt genoten.
+- **4:75**: een voorwaarde of last naast een bewind op vermelde grond maakt verwerpen niet vrij (lid 1); de rechter kan te zware regels ook na de drie maanden wijzigen (lid 2, tweede zin).
+- **4:81 en 4:83**: de zes maanden gelden naast elk uitstel, behalve bij de wettelijke verdeling; bij een omstandigheid van 4:83 is de vordering ook na het overlijden van de echtgenoot opeisbaar.
 - **4:82**: het uitstel tot het overlijden gaat ook bij insolventie van de langstlevende door. Andere lezing: 4:81 lid 2 geldt daarnaast.
+- **4:89 lid 3**: giften van dezelfde dag worden naar evenredigheid ingekort; geen van beide is jonger.
 - **4:95 lid 1**: een onderhandse wil van wie niet kon lezen is nietig ("kan niet geldig worden gemaakt"). Andere lezing: vernietigbaar (4:109 lid 4).
+- **4:97**: een getypt briefje is geen codicil en dus nietig (4:94); een geschreven en ondertekend briefje zonder datum is vernietigbaar (4:109 lid 4).
+- **4:104**: ook in nood geldt wat 4:95 lid 1 en 2 over lezen en waarmerken zegt.
+- **4:125 lid 1**: een geldlegaat is opeisbaar op de dag nadat zes maanden om zijn, zoals de legitieme. Andere lezing: op de laatste dag zelf.
+- **4:140 lid 1**: de dertig jaar zijn bereikt op de dertigste verjaardag van de sterfdag.
 - **4:167**: een bewind dat alleen in een gemeenschappelijk belang is ingesteld, valt onder lid 2; lid 3 geldt pas als het ook voor de rechthebbende zelf is.
 - **4:192 lid 4**: aanvaardt een mede-erfgenaam beneficiair voordat de gestelde termijn afloopt, dan geldt wie blijft zwijgen als beneficiair en niet als zuiver aanvaardend.
 - **4:233 lid 2**: wie meer kreeg dan zijn aandeel, valt uit de verdeling weg; de anderen delen de boedel met alleen hun eigen inbreng.
@@ -628,6 +642,23 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 De Faillissementswet, de Auteurswet, de Wet op de naburige rechten, het Besluit boedelregister, de twee besluiten over noodtestamenten (4:100 en 4:102) en de Erfrechtverordening (EU) 650/2012 staan nog niet in Lean, evenmin als art. 673–679 en
 87 Rv. De Faillissementswet weegt het zwaarst: de vereffening leent er de verrekening, de positie van pand- en hypotheekhouders, de verzekeringen en de uitdelingslijst van.
 Het overgangsrecht is niet uitgewerkt.
+
+### Nagekeken in Boek 4
+
+Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna door een ander gelezen. Bijna elke fout is hersteld met een stelling die haar vangt.
+
+| Artikelen | Fout in de eerste lezing | Belangrijkste |
+|---|---|---|
+| 4:1–4:12, 4:115, 4:117, 4:130 | 23 | een kind dat verwierp hield de ouders tegen (4:10); wie voor de erflater stierf "bestond" (4:9); een staak voorbij de zesde graad telde (4:12 lid 3); legaat en onherroepelijke gift deelden gelijk (4:7) |
+| 4:13–4:27 | 36 | de piano van stiefmoeder was via 4:20 op te eisen (4:24); een derde die op de laatste dag kocht, was niet beschermd (4:18 lid 2); de vorm van de beschrijving (4:16 lid 2); een deel van de vordering overdragen (4:25 lid 5) |
+| 4:28–4:41 | 27 | huurwoning en inboedel (4:28); behoefte was alles of niets (4:33 lid 2); 4:32 had geen gevolg; de verlengde verjaring kon korter worden (4:37 lid 3) |
+| 4:42–4:62 | 24 | dwaling zonder vermelding maakte vernietigbaar (4:43 lid 2); een scheiding van voor het testament liet het vervallen (4:52); ongeboren verkrijgers kregen altijd iets (4:56); de notaris bij een gesloten envelop (4:61) |
+| 4:63–4:78 | 18 | een niet te betalen toezegging verlaagde de legitieme (4:66 lid 2); geld ineens zonder op tijd te vragen (4:74 en 4:75); 4:74 lid 3 had geen gevolg |
+| 4:34, 4:79–4:92 | 32 | een legaat aan een ander wachtte op het overlijden (4:81 lid 2); een clausule voor wie geen contract had werkte (4:82); beide legitimarissen kregen geen gelijk deel (4:87 lid 3); de polis en het gedeeltelijk uitsluiten (4:91); 4:90 lid 2 gold ook voor de weduwe (4:34) |
+| 4:93–4:114 | 20 | een plaatsvervanger aan boord was altijd bevoegd (4:101); een briefje zonder datum was nietig (4:97); de onderhandse noodwil kende geen getuigen, omstandigheden of vernietigbaarheid (4:104, 4:105 en 4:108) |
+| 4:118–4:141 | 30 | een legaat kwam uit de hele nalatenschap in plaats van uit het erfdeel van de belaste (4:120 lid 2); geldlegaten gaven vruchten (4:124); verzuim (4:125 lid 3); een voorwaardelijk geldlegaat verviel na dertig jaar (4:140 lid 2) |
+
+De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, bijna alle ontstaan door het herstel; ook die zijn hersteld.
 
 ## Boek 5: zakelijke rechten
 

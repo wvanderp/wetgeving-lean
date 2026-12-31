@@ -122,7 +122,7 @@ theorem art4_3_verdachte : art4_3_onwaardig [(.ombrengen false, false)] = false 
 
 /-- **De grens ligt bij vier jaar gevangenisstraf**, en een misdrijf door schuld, zoals een dodelijke aanrijding, telt nooit. -/
 theorem art4_3_grens (n : Nat) : (Onwaardigheidsfeit.misdrijf true 3 true).maaktOnwaardig = false ∧ (Onwaardigheidsfeit.misdrijf true 4 true).maaktOnwaardig = true ∧
-    (Onwaardigheidsfeit.misdrijf false n true).maaktOnwaardig = false ∧ (Onwaardigheidsfeit.laster 3 true).maaktOnwaardig = false := by
+    (Onwaardigheidsfeit.misdrijf false n true).maaktOnwaardig = false ∧ (Onwaardigheidsfeit.laster 3 true).maaktOnwaardig = false ∧ (Onwaardigheidsfeit.laster 4 true).maaktOnwaardig = true := by
   simp [Onwaardigheidsfeit.maaktOnwaardig]
 
 /-- **Een mislukte poging maakt net zo onwaardig als de daad zelf**, en voorbereiden of meedoen ook. -/
@@ -367,6 +367,9 @@ theorem art4_7_nietMeer (b : Boedel) : (b.voldoening.map List.sum).sum ≤ b.goe
 theorem art4_7_executeur : let met (f : Nat) : Boedel := { goederen := 3000, schulden := [(.wettelijkeRechten, f), (.executele, 2000), (.legitieme, 4000)] }
     { met 0 with schulden := (met 0).schulden.tail }.voldoening = [[], [1000, 2000], [], [], [], []] ∧ (met 0).voldoening = [[], [0, 1000, 2000], [], [], [], []] ∧
     (met 100).voldoening = [[2000], [100], [900], [], [], []] := by decide +kernel
+
+/-- Al is er maar één euro onder f, dan gaat de executeur voor; daarboven maakt het bedrag niet uit. -/
+theorem art4_7_eenEuro (g : Nat) : ({ goederen := g, schulden := [(.wettelijkeRechten, 1)] } : Boedel).metF = true ∧ ({ goederen := g, schulden := [(.wettelijkeRechten, 0)] } : Boedel).metF = false := ⟨rfl, rfl⟩
 
 /-- **Een schenking op papier die niet meer te herroepen was, gaat voor een legaat**, een herroepbare deelt mee, en een legaat uit een morele schuld zit ertussenin. -/
 theorem art4_7_giften : ({ goederen := 100, schulden := [(.legaat, 100), (.giftAlsLegaat, 100)] } : Boedel).voldoening = [[], [], [], [100], [], [0]] ∧

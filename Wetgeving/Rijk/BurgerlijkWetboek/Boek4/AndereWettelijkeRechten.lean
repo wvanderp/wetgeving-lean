@@ -69,6 +69,10 @@ theorem art4_28_vriendin : Achterblijver.huisgenoot.blijvenTot (.woning .nalaten
     (∀ d, Achterblijver.huisgenoot.blijvenTot (.woning .anderGebruik true) d = none ∧ (Achterblijver.echtgenoot.blijvenTot (.woning .anderGebruik true) d).isSome = true) ∧ ∀ d g, Achterblijver.ander.blijvenTot g d = none := by
   refine ⟨by decide +kernel, fun d => ⟨rfl, rfl⟩, fun d g => rfl⟩
 
+/-- De huisgenoot mag ook de spullen blijven gebruiken, maar alleen die van de nalatenschap of de gemeenschap, en alleen als hij ze al gebruikte. -/
+theorem art4_28_spullen (d : Dag) : (Achterblijver.huisgenoot.blijvenTot (.inboedel .nalatenschapOfGemeenschap true) d).isSome = true ∧ Achterblijver.huisgenoot.blijvenTot (.inboedel .nalatenschapOfGemeenschap false) d = none ∧
+    Achterblijver.huisgenoot.blijvenTot (.inboedel .huur true) d = none ∧ Achterblijver.huisgenoot.blijvenTot (.woning .nalatenschapOfGemeenschap false) d = none ∧ (Achterblijver.echtgenoot.blijvenTot (.inboedel .anderGebruik true) d).isSome = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-- **Wie al was verhuisd, kan niet terug, en in een huurhuis geldt art. 4:28 alleen voor de meubels.** Wie van tafel en bed gescheiden is, kan hoogstens als huisgenoot blijven. -/
 theorem art4_28_meubels (d : Dag) (t : Woningtitel) (h : Bool) : Achterblijver.echtgenoot.blijvenTot (.woning t false) d = none ∧ Achterblijver.echtgenoot.blijvenTot (.woning .huur true) d = none ∧
     Achterblijver.echtgenoot.blijvenTot (.inboedel .huur true) d = some (maandenLater d 6) ∧ Achterblijver.echtgenoot.blijvenTot (.inboedel t false) d = none ∧ Achterblijver.echtgenoot.blijvenTot (.inboedel .geen true) d = none ∧
@@ -310,8 +314,8 @@ def art4_31_lezing (nietBijBelaste wijstVoldoendeAan : Bool) : Bool := if nietBi
 theorem art4_31_niet (s : Nalatenschapsschuld) (h : s.gaatVoorVerzorging = true) (w : Bool) : art4_31_uitwinbaar s w = art4_31_lezing true w ∧ art4_31_lezing false w = !art4_31_lezing true w := by
   cases w <;> simp [art4_31_uitwinbaar, art4_31_lezing, h]
 
-/-- **Verkoopt de verzorgde weduwe een goed, dan is de opbrengst niet van haar**, anders dan bij de wettelijke verdeling: art. 4:23 lid 3 geldt hier niet. -/
-theorem art4_31_opbrengst : art4_31_regime 3 = false ∧ art4_31_regime 5 = true ∧ Ontvangst.inDePlaats.vanVruchtgebruiker = false := by decide
+/-- **Verkoopt de verzorgde weduwe een goed, dan is de opbrengst niet van haar**, anders dan bij de wettelijke verdeling: art. 4:23 lid 3 geldt hier niet. De vrijstellingen, de machtiging en het verbod om het over te dragen gelden wel. -/
+theorem art4_31_opbrengst : (List.range 8).filter art4_31_regime = [1, 2, 4, 5] ∧ Ontvangst.inDePlaats.vanVruchtgebruiker = false := by decide
 
 /-- Een scheidingsprocedure die door de dood niet is afgemaakt (art. 4:32). -/
 @[artikel "4:32"]
@@ -431,6 +435,10 @@ theorem art4_33_rijk (z e : Bool) : Vruchtgebruikmaatregel.beeindigenZonderBehoe
     Vruchtgebruikmaatregel.beeindigenZonderBehoefte.mogelijk ⟨z, e, { nodig := 300 }, 300⟩ .hoofdgerechtigde = false ∧ Vruchtgebruikmaatregel.beeindigenOmBelang.mogelijk ⟨z, true, { nodig := 300 }, 300⟩ .hoofdgerechtigde = false ∧
     Vruchtgebruikmaatregel.beeindigenOmBelang.mogelijk ⟨true, false, { nodig := 300 }, 300⟩ .hoofdgerechtigde = true ∧ (Vruchtgebruikgeschil.mk z e { nodig := 100 } 500).overbodig = 400 := by
   refine ⟨by decide, by cases z <;> cases e <;> decide, by simp [Vruchtgebruikmaatregel.mogelijk], by decide, by simp [Vruchtgebruikgeschil.overbodig, Verzorgingsbehoefte.aanspraak]⟩
+
+/-- Zonder zwaarwegend belang van het kind houdt de weduwe het vruchtgebruik dat zij nodig heeft, ook als het haar niet zou schaden. -/
+theorem art4_33_belang (e : Bool) (b : Verzorgingsbehoefte) (n : Nat) (p : Vruchtgebruikpartij) : [Vruchtgebruikmaatregel.toedelen, .beeindigenOmBelang, .bevoegdhedenBeperken, .bewind].any (·.mogelijk ⟨false, e, b, n⟩ p) = false := by
+  simp [Vruchtgebruikmaatregel.mogelijk]
 
 /-- **De rechter grijpt niet uit zichzelf in, en ook niet op verzoek van een buurman.** Alleen het opheffen van de plicht om mee te werken kan ook een ander vragen dan de eigenaar van het goed. -/
 theorem art4_33_verzoeker (g : Vruchtgebruikgeschil) (m : Vruchtgebruikmaatregel) : m.mogelijk g .buitenstaander = false ∧ m.mogelijk g .echtgenoot = false ∧

@@ -166,13 +166,21 @@ inductive Echtheidsbetwisting where
   | bladzijdenNietGewaarmerkt
   deriving DecidableEq, Repr
 
-/-- Art. 4:96: van welke feiten de rechter uitgaat. De bewijslast rust op wie de geldigheid bestrijdt: zonder bewijs blijft de wil zoals hij zich voordoet. Wat een bewezen feit betekent, volgt uit art. 4:95 en 4:109 (`Wilsakte.geldigheid`). -/
+/-- Art. 4:96: van welke feiten de rechter uitgaat. De bewijslast rust op wie de geldigheid bestrijdt: zonder bewijs blijft de wil zoals hij zich voordoet. Wat een bewezen feit betekent, volgt uit art. 4:95 en 4:109 (`Wilsakte.geldigheid`). Bij een onderhandse wil in nood regelt art. 4:104 lid 3 dit alleen
+voor de ondertekening (`Echtheidsbetwisting.bewijslastInNood`). -/
 @[artikel "4:96", artikel "4:104" 3]
 def OnderhandseWil.naBetwisting (o : OnderhandseWil) (b : Echtheidsbetwisting) (bewezen : Bool) : OnderhandseWil :=
   if !bewezen then o else match b with
     | .nietEigenhandigOndertekend => { o with ondertekend := false }
     | .nietEigenhandigGeschreven => { o with nietEigenhandig := true }
     | .bladzijdenNietGewaarmerkt => { o with elkeBladzijdeGewaarmerkt := false }
+
+/-- Art. 4:104 lid 3: legt de wet ook bij een wil in nood de bewijslast bij wie deze grond aanvoert? -/
+@[artikel "4:104" 3]
+def Echtheidsbetwisting.bewijslastInNood (e : Echtheidsbetwisting) : Bool := e == .nietEigenhandigOndertekend
+
+/-- Alleen voor de handtekening is de regel in nood dezelfde als bij de notaris. -/
+theorem art4_104_lid3_handtekening (e : Echtheidsbetwisting) : e.bewijslastInNood = true ↔ e = .nietEigenhandigOndertekend := by cases e <;> decide
 
 /-- **Twijfel over de handtekening is niet genoeg**: wie de wil bestrijdt, moet bewijzen dat zij vals is; dan is de wil nietig. Bewijst hij dat vader het niet zelf schreef, dan maakt dat bij één bladzijde niets uit en bij twee zonder waarmerk is de wil vernietigbaar. -/
 theorem art4_96_twijfel (o : OnderhandseWil) (b : Echtheidsbetwisting) : o.naBetwisting b false = o ∧
@@ -430,7 +438,7 @@ structure Bewaardeakte where
   vanGewoneNotarisOfConsul : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 4:106: moet wie deze akte onder zich heeft, haar naar het testamentenregister sturen? Het gaat om de herkomst van de akte, niet om wie haar nu heeft. -/
+/-- Art. 4:106: moet wie deze akte onder zich heeft, haar naar het testamentenregister sturen? -/
 @[artikel "4:106" 1, artikel "4:106" 2]
 def Bewaardeakte.moetWordenOpgestuurd (a : Bewaardeakte) : Bool := a.bedoeldInLid1 && !a.vanGewoneNotarisOfConsul
 
@@ -438,7 +446,7 @@ def Bewaardeakte.moetWordenOpgestuurd (a : Bewaardeakte) : Bool := a.bedoeldInLi
 @[artikel "4:106" 1]
 def Bewaardeakte.plichtNagekomen (a : Bewaardeakte) (opgestuurd zoSpoedigMogelijk geslotenOmslag : Bool) : Bool := !a.moetWordenOpgestuurd || (opgestuurd && zoSpoedigMogelijk && geslotenOmslag)
 
-/-- **Het testament dat een kapitein opnam, moet naar het register, ook als het intussen bij een notaris ligt**, en in een dichte envelop. Wat de notaris zelf opmaakte, hoeft hij volgens dit artikel niet op te sturen. -/
+/-- **Het testament dat een kapitein opnam, moet zo snel mogelijk naar het register**, en in een dichte envelop. Wat de notaris zelf opmaakte, hoeft hij volgens dit artikel niet op te sturen. -/
 theorem art4_106_kapitein (o s g : Bool) : (Bewaardeakte.mk true false).moetWordenOpgestuurd = true ∧ (Bewaardeakte.mk true true).plichtNagekomen o s g = true ∧ (Bewaardeakte.mk true false).plichtNagekomen o s false = false ∧
     (Bewaardeakte.mk true false).plichtNagekomen o false g = false ∧ (Bewaardeakte.mk true false).plichtNagekomen false s g = false ∧ (Bewaardeakte.mk true false).plichtNagekomen true true true = true := by cases o <;> cases s <;> cases g <;> decide
 
@@ -497,7 +505,8 @@ theorem art4_107_soldaat : let g : Testamentgetuige × Noodhandtekening := ({ me
 @[artikel "4:110"]
 def art4_110_opTijd (k voorganger : Testamentkennis) (weg : Vernietigingsweg) (op : Dag) : Bool := k.opTijd weg op && (weg == .verweer || (k.laatsteDagMetVoorganger voorganger).all (op ≤ ·))
 
-/-- **Na drie jaar kan niemand meer zelf een vormfout tegen het testament aanvoeren**, ook als hij haar toen pas ontdekte. Vraagt een legataris daarna om zijn legaat, dan kan de erfgenaam de fout nog wel als verweer gebruiken. -/
+/-- **Na drie jaar kan niemand een testament dat door een vormfout vernietigbaar is, nog zelf aantasten**, ook als hij de fout toen pas ontdekte. Vraagt een legataris daarna om zijn legaat, dan kan de erfgenaam haar nog wel als verweer gebruiken. Is het testament nietig, dan is er niets te vernietigen en speelt
+deze termijn niet. -/
 theorem art4_110_vormfout : let d := some (Datum.nr ⟨2020, 1, 1⟩); let k : Testamentkennis := { dood := d, uitersteWil := d, vernietigingsgrond := some (Datum.nr ⟨2024, 1, 1⟩) }
     art4_110_opTijd k {} (.vordering true) (Datum.nr ⟨2023, 1, 1⟩) = true ∧ art4_110_opTijd k {} (.vordering true) (Datum.nr ⟨2023, 1, 2⟩) = false ∧ art4_110_opTijd k {} .verweer (Datum.nr ⟨2024, 6, 1⟩) = true ∧
     art4_110_opTijd {} { dood := d, uitersteWil := d, vernietigingsgrond := d } (.vordering true) (Datum.nr ⟨2021, 1, 2⟩) = false := by decide +kernel

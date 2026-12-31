@@ -123,13 +123,26 @@ def uitErfdelen (erfdelen : List (Nat × Legatenlast)) : List (List (List Nat)) 
 /-- **Moet alleen Anna een legaat van € 80 betalen en is haar helft € 50 waard, dan krijgt de legataris € 50**, ook al houdt Bram zijn € 50. Zegt het testament dat het legaat aan de voetbalclub het eerst wordt gekort, dan gebeurt dat. -/
 theorem art4_120_perErfdeel : uitErfdelen [(50, { gewoon := [80] }), (50, {})] = [[[], [], [50]], [[], [], []]] ∧ ({ volgensTestament := some [[30], [60]] } : Legatenlast).uitgekeerd 45 = [[], [30], [15]] := by decide
 
+/-- Een bedrag bij de laatste groep, die het eerst wordt verminderd: waar een gewoon legaat bij hoort als het testament zelf een volgorde geeft maar dit bedrag niet noemt. -/
+def achteraan (waarde : Nat) : List (List Nat) → List (List Nat)
+  | [] => [[waarde]]
+  | [g] => [waarde :: g]
+  | g :: gs => g :: achteraan waarde gs
+
+/-- Een bedrag bij de eerste groep, die het laatst wordt verminderd: voor een natuurlijke verbintenis die het testament niet noemt. -/
+def vooraan (waarde : Nat) : List (List Nat) → List (List Nat)
+  | [] => [[waarde]]
+  | g :: gs => (waarde :: g) :: gs
+
 /-- Art. 4:130 lid 3: een last telt mee als hij strekt tot een uitgave van geld of van een goed uit de nalatenschap; hij wordt dan "tegelijk met een legaat en in gelijke mate" verminderd. Een andere last wordt niet verminderd. -/
 @[artikel "4:130" 3]
-def Legatenlast.metLast (l : Legatenlast) (waarde : Nat) (uitgaveVanGeldOfGoed : Bool) : Legatenlast := if uitgaveVanGeldOfGoed then { l with gewoon := waarde :: l.gewoon } else l
+def Legatenlast.metLast (l : Legatenlast) (waarde : Nat) (uitgaveVanGeldOfGoed : Bool) : Legatenlast :=
+  if uitgaveVanGeldOfGoed then { l with gewoon := waarde :: l.gewoon, volgensTestament := l.volgensTestament.map (achteraan waarde) } else l
 
 /-- **De last om € 60 aan het asiel te geven, levert evenveel in als een legaat van € 60; "verzorg de kat" blijft gewoon staan.** Bij de legitieme is het net zo (art. 4:87 lid 7). -/
 theorem art4_130_lid3_asiel (l : Legatenlast) (w b : Nat) : (({ gewoon := [60] } : Legatenlast).metLast 60 true).uitgekeerd 90 = [[], [], [45, 45]] ∧ (l.metLast w false).uitgekeerd b = l.uitgekeerd b ∧
-    ((({ makingen := [60] } : Inkortingslagen).metLast 60 true).inkorten 30).flatten = [0, 0, 15, 15] := ⟨by decide, rfl, by decide⟩
+    (({ volgensTestament := some [[30], [60]] } : Legatenlast).metLast 60 true).uitgekeerd 90 = [[], [30], [30, 30]] ∧
+    ((({ makingen := [60] } : Inkortingslagen).metLast 60 true).inkorten 30).flatten = [0, 0, 15, 15] := ⟨by decide, rfl, by decide, by decide⟩
 
 /-- **Is er te weinig, dan krijgt elke gewone legataris hetzelfde deel, wie het eerst kwam ook.** De oude huishoudster aan wie de erflater moreel iets schuldig was, gaat voor. -/
 theorem art4_120_teWeinig : Boedel.voorLegaten { goederen := 100, schulden := [(.vanErflater, 40), (.legitieme, 20), (.legaat, 90)] } = 40 ∧
@@ -145,7 +158,7 @@ def art4_120_teVorderen (legaat verminderdTot : Nat) (verklaard erfgenaamGeheelA
 
 /-- Wie een al betaald legaat terug wil (art. 4:120 lid 4). -/
 @[artikel "4:120" 4]
-inductive Terugvorderaar where
+inductive Legaatterughaler where
   /-- De erfgenaam die betaalde. -/
   | erfgenaam
   /-- Een door de rechter benoemde vereffenaar (art. 4:216). -/
@@ -156,12 +169,12 @@ inductive Terugvorderaar where
 
 /-- Art. 4:120 lid 4, tweede zin: kan een prestatie die al vóór de vermindering is verricht, nog worden aangetast? De rechtsgrond blijft in stand, zodat de erfgenaam niets terugkrijgt; alleen art. 4:216 en 4:220 lid 3 blijven mogelijk, onder hun eigen voorwaarden. Bij inkorting voor de legitieme geldt hetzelfde (art. 4:87 lid 4). -/
 @[artikel "4:120" 4, artikel "4:87" 4]
-def Terugvorderaar.kanTerughalen : Terugvorderaar → Bool
+def Legaatterughaler.kanTerughalen : Legaatterughaler → Bool
   | .erfgenaam => false
   | .benoemdeVereffenaar | .schuldeiser => true
 
 /-- **Wie zuiver aanvaardt, moet de legaten die op hem rusten uit eigen zak bijpassen; wie beneficiair aanvaardt niet**, als hij de legataris vertelt dat er te weinig is. Heeft hij al betaald, dan kan hij het zelf niet terugvragen. -/
-theorem art4_120_zuiver (l v : Nat) (a : Bool) : art4_120_teVorderen l v true true = l ∧ art4_120_teVorderen l v true false = v ∧ art4_120_teVorderen l v false a = l ∧ Terugvorderaar.erfgenaam.kanTerughalen = false ∧ Terugvorderaar.schuldeiser.kanTerughalen = true := by
+theorem art4_120_zuiver (l v : Nat) (a : Bool) : art4_120_teVorderen l v true true = l ∧ art4_120_teVorderen l v true false = v ∧ art4_120_teVorderen l v false a = l ∧ Legaatterughaler.erfgenaam.kanTerughalen = false ∧ Legaatterughaler.schuldeiser.kanTerughalen = true := by
   cases a <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 4:121 lid 1: tot hoever een legataris zijn sublegaten en lasten kan verminderen: tot de waarde van wat hij zelf kreeg. Hij "is bevoegd" dat te doen; laat hij het na, dan is hij alles verschuldigd. Alleen lasten die geld of een goed kosten doen mee (`metLast`). -/
@@ -343,10 +356,12 @@ art. 4:126 lid 3 (`art4_126_lid3_waarde`). -/
 @[artikel "4:126" 1]
 def Legatenlast.metGift (l : Legatenlast) (waarde : Nat) (herroepbaar andersBepaald : Bool) (natuurlijk : Bool := false) : Legatenlast :=
   if !herroepbaar && !andersBepaald then { l with giften := waarde :: l.giften }
-  else if natuurlijk then { l with natuurlijk := waarde :: l.natuurlijk } else { l with gewoon := waarde :: l.gewoon }
+  else if natuurlijk then { l with natuurlijk := waarde :: l.natuurlijk, volgensTestament := l.volgensTestament.map (vooraan waarde) }
+  else { l with gewoon := waarde :: l.gewoon, volgensTestament := l.volgensTestament.map (achteraan waarde) }
 
 /-- **Een onherroepelijke schenking op papier gaat voor alle legaten, een herroepbare deelt gewoon mee**, tenzij de erflater er moreel toe verplicht was. -/
 theorem art4_126_herroepbaar : (({ gewoon := [40] } : Legatenlast).metGift 40 false false).uitgekeerd 40 = [[40], [], [0]] ∧ (({ gewoon := [40] } : Legatenlast).metGift 40 true false).uitgekeerd 40 = [[], [], [20, 20]] ∧
+    (({ volgensTestament := some [[30], [60]] } : Legatenlast).metGift 60 true false).uitgekeerd 90 = [[], [30], [30, 30]] ∧ (({ volgensTestament := some [[30], [60]] } : Legatenlast).metGift 30 true false true).uitgekeerd 60 = [[], [30, 30], [0]] ∧
     (({ gewoon := [40] } : Legatenlast).metGift 40 true false true).uitgekeerd 40 = [[], [40], [0]] ∧ (({ gewoon := [40] } : Legatenlast).metGift 40 false true).uitgekeerd 40 = [[], [], [20, 20]] := by decide
 
 /-- Art. 4:127: wat een begunstigde van een sommenverzekering of derdenbeding terugbetaalt bij inkorting of vermindering, en aan wie. Voor zover dat onredelijk is niet, en alleen als op dag `op` is ingekort of verminderd, uiterlijk drie jaar nadat hij de prestatie ontving; betalen kan later. -/
