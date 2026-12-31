@@ -207,6 +207,11 @@ theorem art1_45a_alleenBeedigd (v : Overlijdensverklaring) :
       { v with nietVerifieerbaar := false }.geldig = false ∧ aktemeldingen [] [{}] = [.overlijdensverklaring] := by
   simp [Overlijdensverklaring.geldig, aktemeldingen]
 
+/-- **Zonder verklaring over een overlijden meldt de akte er geen**, en één goede verklaring komt erin, ook als er een ongeldige naast ligt. -/
+theorem art1_45a_welkeInDeAkte (g : List Art1_45_Verklaring) (v : Overlijdensverklaring) :
+    Aktemelding.overlijdensverklaring ∉ aktemeldingen g [] ∧ Aktemelding.overlijdensverklaring ∈ aktemeldingen g [{ v with beedigd := false }, {}] := by
+  cases h : g.any art1_45_lid2_vermelden <;> simp [aktemeldingen, Overlijdensverklaring.geldig, h]
+
 /-- Art. 1:62 lid 1: de eerste dag waarop getrouwd mag worden: de veertiende na de melding. Vrijstelling van het openbaar ministerie om gewichtige redenen (lid 2) neemt
 de wachttijd weg. -/
 @[artikel "1:62" 1, artikel "1:62" 2]
@@ -291,13 +296,18 @@ theorem art1_49_lid1_boete (b : Trouwbelofte) (boete winst : Nat) (op : Dag) :
   refine ⟨by simp [Trouwbelofte.toewijsbaar, Trouwbeding.nietig], ?_, by simp [Trouwbelofte.toewijsbaar], by simp [Trouwbelofte.toewijsbaar], by simp [Trouwbelofte.toewijsbaar], rfl⟩
   simp [Trouwbelofte.huwelijkAfdwingbaar, Trouwbeding.nietig]
 
+/-- **Alleen bedingen die van art. 1:49 afwijken, zijn nietig**: een afspraak over de ring blijft gelden, maar voegt aan een vordering op grond van dit artikel niets toe. -/
+theorem art1_49_lid1_ring (b : Trouwbelofte) (boete : Nat) (op : Dag) :
+    [Trouwbeding.moetTrouwen, .schadevergoeding boete, .ander].filter (!·.nietig) = [.ander] ∧ { b with bedingen := .ander :: b.bedingen }.toewijsbaar op = b.toewijsbaar op := by
+  simp [Trouwbeding.nietig, Trouwbelofte.toewijsbaar]
+
 /-- **De vordering loopt vanaf de melding, niet vanaf het afhaken.** Gemeld op 9 februari 2024: de laatste trouwdag is 8 februari 2025, en wie dan wordt verlaten, kan nog tot en met 8 augustus
-2025 vorderen. Voor de melding kan het nog niet. -/
+2025 vorderen. Voor de melding kan het nog niet, op de dag zelf wel. -/
 theorem art1_49_vanafMelding :
     let gemeld := Datum.nr ⟨2024, 2, 9⟩
     let som (d : Datum) := ({ gemeld := some gemeld, verlies := 100, gederfdeWinst := 50 } : Trouwbelofte).toewijsbaar d.nr
     binnenHuwelijksvenster gemeld (Datum.nr ⟨2025, 2, 8⟩) = true ∧ binnenHuwelijksvenster gemeld (Datum.nr ⟨2025, 2, 9⟩) = false ∧ som ⟨2025, 2, 8⟩ = 100 ∧
-      som ⟨2025, 8, 8⟩ = 100 ∧ som ⟨2025, 8, 9⟩ = 0 ∧ som ⟨2024, 2, 8⟩ = 0 := by decide +kernel
+      som ⟨2025, 8, 8⟩ = 100 ∧ som ⟨2025, 8, 9⟩ = 0 ∧ som ⟨2024, 2, 8⟩ = 0 ∧ som ⟨2024, 2, 9⟩ = 100 := by decide +kernel
 
 /-- Wie de verklaring van huwelijksbevoegdheid afgeeft (art. 1:49a lid 2). -/
 @[artikel "1:49a" 2]
@@ -756,6 +766,11 @@ def Voltrekking.volgensRegels (v : Voltrekking) (aangewezen : String) : Bool :=
 theorem art1_64_andereGetuigen (v : Voltrekking) (g b : Bool) :
     ({ v with plaats := .bijzonderHuis g b } : Voltrekking).genoegGetuigen = true → ({ v with plaats := .gemeentehuis } : Voltrekking).genoegGetuigen = false := by
   simp [Voltrekking.genoegGetuigen]; omega
+
+/-- **In het gemeentehuis kan het met twee, drie of vier getuigen, aan een ziekbed alleen met zes.** -/
+theorem art1_63_64_aantalGetuigen :
+    let kan (p : Voltrekkingsplaats) := (List.range 9).filter fun n => ({ ambtenaarVan := "Zwolle", plaats := p, getuigen := n } : Voltrekking).vormInOrde "Zwolle"
+    kan .gemeentehuis = [2, 3, 4] ∧ kan (.bijzonderHuis true true) = [6] := by decide +kernel
 
 /-- **Aan een ziekbed trouwen kan alleen in de eigen gemeente en met een bewezen beletsel; op het strand trouwen kent de wet niet.** -/
 theorem art1_63_64_plaats (v : Voltrekking) (g : String) (a b : Bool) :

@@ -124,6 +124,12 @@ aangepast. -/
 theorem art1_31_letterlijk (a b : Aanstaande) (h : a.vrouw = b.vrouw) (op : Datum) : art1_31_leeftijd a b op true = true := by
   simp [art1_31_leeftijd, h]
 
+/-- **Zij kunnen trouwen vanaf de achttiende verjaardag van de jongste**, wie van beiden dat ook is. Ook voor twee vrouwen geldt dat, in de gekozen lezing. -/
+theorem art1_31_jongsteAchttien :
+    let mag (a b op : Datum) := art1_31_leeftijd { geboren := a } { geboren := b } op
+    mag ⟨2006, 2, 9⟩ ⟨2006, 5, 1⟩ ⟨2024, 4, 30⟩ = false ∧ mag ⟨2006, 5, 1⟩ ⟨2006, 2, 9⟩ ⟨2024, 4, 30⟩ = false ∧
+      mag ⟨2006, 2, 9⟩ ⟨2006, 5, 1⟩ ⟨2024, 5, 1⟩ = true ∧ mag ⟨2006, 5, 1⟩ ⟨2006, 2, 9⟩ ⟨2024, 5, 1⟩ = true := by decide +kernel
+
 /-- Art. 1:37 en 1:38: het beletsel uit de curatele. Bij drank- of drugsmisbruik moet de curator instemmen; de kantonrechter kan dat "op verzoek van de onder curatele gestelde" vervangen (art.
 1:37 lid 2). Bij een lichamelijke of geestelijke toestand kan alleen de kantonrechter toestemmen, en zegt de wet niet wie erom vraagt. -/
 @[artikel "1:37" 1, artikel "1:37" 2, artikel "1:38"]
@@ -217,6 +223,12 @@ def Huwelijksvoornemen.beletselen (h : Huwelijksvoornemen) : List Huwelijksbelet
 /-- Zij mogen trouwen. -/
 def Huwelijksvoornemen.magTrouwen (h : Huwelijksvoornemen) : Bool := h.beletselen.isEmpty
 
+/-- **Een beletsel bij een van beiden is genoeg**: is een van hen gestoord (art. 1:32), al getrouwd (art. 1:33) of al geregistreerd (art. 1:42), dan mogen zij niet trouwen, ook al is er met de ander
+niets aan de hand. -/
+theorem art1_32_33_42_eenVanBeiden (h : Huwelijksvoornemen) (a : Aanstaande) (ha : a = h.een ∨ a = h.ander) (k : a.stoornis = true ∨ a.gehuwd = true ∨ a.partnerschap = true) :
+    h.magTrouwen = false := by
+  rcases ha with rfl | rfl <;> rcases k with k | k | k <;> simp [Huwelijksvoornemen.magTrouwen, Huwelijksvoornemen.beletselen, k]
+
 /-- **Wie alleen voor de kerk is getrouwd, mag nog met een ander trouwen** (art. 1:30 lid 2); wie voor de wet is getrouwd niet. -/
 theorem art1_30_lid2_alleenKerkelijk :
     let h (v : Huwelijksvorm) : Huwelijksvoornemen :=
@@ -278,6 +290,15 @@ theorem art1_41a_neefEnNicht (v w : Option Toestemmingsverklaring) :
   · revert a b c; decide +kernel
   · revert a b c x y z; decide +kernel
 
+/-- **Ook oom en nicht mogen pas na twee beëdigde verklaringen trouwen**, net als neef en nicht en een oudoom en zijn achternicht. Bij broer en zus helpt een verklaring niet, en vanaf de vijfde graad
+is zij niet nodig. -/
+theorem art1_41a_derdeEnVierde :
+    let h (w : Verwantschap) (v : Option Toestemmingsverklaring) : Huwelijksvoornemen :=
+      { een := { geboren := ⟨1980, 1, 1⟩, verklaring41a := v }, ander := { geboren := ⟨1991, 1, 1⟩, verklaring41a := v }, op := ⟨2024, 2, 9⟩, verwantschappen := [{ weg := w }] }
+    let graden : List Verwantschap := [⟨1, 1⟩, ⟨1, 2⟩, ⟨2, 1⟩, ⟨2, 2⟩, ⟨1, 3⟩, ⟨2, 3⟩]
+    graden.map (fun w => (h w none).beletselen) = [[.naasteVerwant], [.verreVerwant], [.verreVerwant], [.verreVerwant], [.verreVerwant], []] ∧
+      graden.map (fun w => (h w (some {})).magTrouwen) = [false, true, true, true, true, true] := by decide +kernel
+
 /-! ## Beroep tegen toestemming (art. 1:39) -/
 
 /-- Art. 1:39 lid 2: wie in beroep gaat, laat dat "binnen de termijn van beroep" bij deurwaardersexploot aanzeggen aan de ambtenaren die het huwelijk kunnen voltrekken. Verzuimt hij dat, dan kan
@@ -285,5 +306,21 @@ hij het huwelijk niet meer nietig laten verklaren wegens zijn ontbrekende toeste
 @[artikel "1:39" 2]
 def Rechterstoestemming.nietigverklaringVerloren (t : Rechterstoestemming) (voltrokken : Dag) : Bool :=
   !t.aangezegdOp.any (fun d => decide (t.beschikking ≤ d) && (art1_39_beroepTot t.beschikking).any (d ≤ ·)) && t.vernietigdOp.any (voltrokken < ·)
+
+/-- **Alleen wie een huwelijk aantast dat met een werkende toestemming is gesloten, kan zijn recht door het verzuim verliezen**: de beschikking is vernietigd, en trouwden zij na de beroepstermijn,
+dan gold de toestemming toen nog. Vernietigt het gerechtshof haar op of voor de trouwdag, of helemaal niet, dan doet het verzuim er niet toe. -/
+theorem art1_39_lid2_alleenBijWerkendeToestemming (t : Rechterstoestemming) (voltrokken : Dag) (h : t.nietigverklaringVerloren voltrokken = true) :
+    t.vernietigdOp.isSome = true ∧ ∀ laatste, art1_39_beroepTot t.beschikking = some laatste → laatste < voltrokken → t.werkt voltrokken = true := by
+  cases v : t.vernietigdOp with
+  | none => simp [Rechterstoestemming.nietigverklaringVerloren, v] at h
+  | some d =>
+    simp only [Rechterstoestemming.nietigverklaringVerloren, v, Option.any_some, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨rfl, fun l hl k => by simp [Rechterstoestemming.werkt, hl, v, k, h.2]⟩
+
+/-- **Aanzeggen kan van de dag van de beschikking tot en met de veertiende dag erna.** Beschikking van 1 maart 2024, getrouwd in april en vernietigd in mei: een aanzegging op 1 of 15 maart redt het
+recht, een op 29 februari of 16 maart niet. -/
+theorem art1_39_lid2_aanzegdagen :
+    let t (aangezegd : Datum) : Rechterstoestemming := { beschikking := Datum.nr ⟨2024, 3, 1⟩, aangezegdOp := some aangezegd.nr, vernietigdOp := some (Datum.nr ⟨2024, 5, 1⟩) }
+    [⟨2024, 2, 29⟩, ⟨2024, 3, 1⟩, ⟨2024, 3, 15⟩, ⟨2024, 3, 16⟩].map (fun d => (t d).nietigverklaringVerloren (Datum.nr ⟨2024, 4, 1⟩)) = [true, false, false, true] := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

@@ -60,6 +60,13 @@ theorem art1_80a_lid4_verschil (w : Medewerking) :
       art1_57_magMeewerken [] w = true ∧ art1_80a_lid4_magMeewerken [] false w = false ∧ art1_80a_lid4_magMeewerken [.alGehuwd] true w = false := by
   cases w <;> decide +kernel
 
+/-- **Eén bekend beletsel uit lid 4 is genoeg om niet mee te werken**, ook als de ambtenaar daarnaast alleen een ontbrekende verklaring van neef en nicht kent. Kent hij er geen en stemmen beiden vrij
+toe, dan verbiedt lid 4 niets. -/
+theorem art1_80a_lid4_eenIsGenoeg (bekend : List Huwelijksbeletsel) (b : Huwelijksbeletsel) (h : b ∈ bekend) (s : b.omMoetStuiten = true) (vrij : Bool) (w : Medewerking) :
+    art1_80a_lid4_magMeewerken bekend vrij w = false ∧ art1_80a_lid4_magMeewerken [] true w = true := by
+  have a : bekend.any art1_80a_lid4_weigeren = true := List.any_eq_true.2 ⟨b, h, s⟩
+  simp [art1_80a_lid4_magMeewerken, a]
+
 /-- Art. 1:80a lid 3, 4 en 5: kan het partnerschap worden geregistreerd? Er is geen beletsel, beiden stemmen vrij toe, niets in het dossier staat in de weg (art. 1:44 lid 1 onder b, 1:46, 1:54–1:56, 1:58 en 1:62), de
 vorm is in orde (art. 1:63–1:66) en de ambtenaar maakt een akte op. -/
 @[artikel "1:80a" 3, artikel "1:80a" 4, artikel "1:80a" 5]
@@ -260,10 +267,11 @@ theorem art1_80cd_verklaring (b : BeeindigingGoedvinden) (h : b.inschrijven = tr
   simp [BeeindigingGoedvinden.inschrijven, BeeindigingGoedvinden.overeenkomstGeldig, Overeenkomstonderwerp.opStraffeVanNietigheid, e] at h ⊢
   simp [h]
 
-/-- **Eindigen de drie maanden op een zondag, dan is maandag nog op tijd.** Overeenkomst van 1 november 2025: 1 februari 2026 is een zondag. -/
+/-- **Eindigen de drie maanden op een zondag, dan is maandag nog op tijd.** Overeenkomst van 1 november 2025: 1 februari 2026 is een zondag. Een verklaring die de ambtenaar op de dag van de overeenkomst
+bereikt, is ook op tijd; een van daarvoor niet. -/
 theorem art1_80d_lid3_zondag :
     let b (d : Datum) : BeeindigingGoedvinden := { overeenkomst := Datum.nr ⟨2025, 11, 1⟩, ontvangenDoorAmbtenaar := d.nr }
-    (b ⟨2026, 2, 2⟩).inschrijven = true ∧ (b ⟨2026, 2, 3⟩).inschrijven = false ∧ (b ⟨2025, 10, 31⟩).inschrijven = false := by decide +kernel
+    (b ⟨2026, 2, 2⟩).inschrijven = true ∧ (b ⟨2026, 2, 3⟩).inschrijven = false ∧ (b ⟨2025, 10, 31⟩).inschrijven = false ∧ (b ⟨2025, 11, 1⟩).inschrijven = true := by decide +kernel
 
 /-- **Partners met gezag over een gezamenlijk kind moeten naar de rechter.** -/
 theorem art1_80c_lid3_metKind (b : BeeindigingGoedvinden) (h : b.gezagOverGezamenlijkKind = true) : b.inschrijven = false := by

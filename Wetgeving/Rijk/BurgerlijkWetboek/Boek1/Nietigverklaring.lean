@@ -181,6 +181,36 @@ theorem art1_71_lid3_eigenTermijn (f : Nietigheidsfeiten) :
       art1_69_76_kanVragen .dwang { g with echtgenotenGehoord := false } .openbaarMinisterie = false ∧ art1_69_76_kanVragen .dwang { g with echtgenotenGehoord := true } .openbaarMinisterie = true := by
   simp [art1_69_76_kanVragen]
 
+/-- **Bij dwang helpt na drie jaar vrij samenwonen ook het openbaar ministerie niet meer**, een maand eerder nog wel. Een ouder of de andere echtgenoot kan er nooit om vragen. -/
+theorem art1_71_dwangGrens (f : Nietigheidsfeiten) :
+    let kan (maanden : Nat) := [Nietigheidsverzoeker.getroffenEchtgenoot, .openbaarMinisterie, .andereEchtgenoot, .bloedverwantRechteLijn true, .belanghebbende].map
+      (art1_69_76_kanVragen .dwang { f with echtgenotenGehoord := true, samenZonderDwang := maanden })
+    kan 35 = [true, true, false, false, false] ∧ kan 36 = [false, false, false, false, false] := by
+  simp [art1_69_76_kanVragen]
+
+/-- **Zolang de stoornis duurt, kan ieder uit art. 1:69 nietigverklaring vragen; daarna alleen wie gestoord was**, tot hij zes maanden heeft samengewoond (art. 1:73). -/
+theorem art1_73_naHerstel (f : Nietigheidsfeiten) (o : f.ontbonden = false) :
+    let kan (voorbij : Bool) (maanden : Nat) := [Nietigheidsverzoeker.getroffenEchtgenoot, .andereEchtgenoot, .bloedverwantRechteLijn false, .openbaarMinisterie].map
+      (art1_69_76_kanVragen (.beletsel .stoornis) { f with stoornisVoorbij := voorbij, samenNaStoornis := maanden })
+    kan false 6 = [true, true, true, true] ∧ kan true 5 = [true, false, false, false] ∧ kan true 6 = [false, false, false, false] := by
+  simp [art1_69_76_kanVragen, art1_69_bevoegd, o]
+
+/-- **Leven zij als gehuwden en is er een akte, dan kunnen de echtgenoten zich niet meer op een onbevoegde ambtenaar of te weinig getuigen beroepen; hun ouders en het openbaar ministerie wel**
+(art. 1:70). Hun kinderen en andere belanghebbenden kunnen dat nooit, want lid 1 noemt alleen de ouders. -/
+theorem art1_70_vorm (f : Nietigheidsfeiten) (bezit : Bool) (b : Bandsoort) :
+    let kan := art1_69_76_kanVragen .vorm { f with uiterlijkBezitEnAkte := bezit }
+    [Nietigheidsverzoeker.getroffenEchtgenoot, .andereEchtgenoot].map kan = [!bezit, !bezit] ∧ [Nietigheidsverzoeker.bloedverwantRechteLijn true, .openbaarMinisterie].map kan = [true, true] ∧
+      [Nietigheidsverzoeker.bloedverwantRechteLijn false, .belanghebbende, .eerderePartner b, .toestemmingsgerechtigde].map kan = [false, false, false, false] := by
+  simp [art1_69_76_kanVragen]
+
+/-- **Wie had moeten toestemmen, kan alleen daarover klagen, en alleen hij** (art. 1:75 lid 1): op een andere grond kan hij als toestemmingsgerechtigde niets vragen, en het ontbreken van zijn
+toestemming kan niemand anders inroepen, ook de echtgenoten niet. -/
+theorem art1_75_alleenDeDerde (g : Nietigheidsgrond) (f : Nietigheidsfeiten) (v : Nietigheidsverzoeker) (h : art1_69_76_kanVragen g f v = true) :
+    v = .toestemmingsgerechtigde ↔ g = .beletsel .toestemmingCurateleDrankOfDrugs ∨ g = .beletsel .toestemmingCurateleToestand := by
+  cases g with
+  | beletsel b => cases b <;> rcases v with _ | _ | _ | _ | _ | (_ | _) | _ <;> simp_all [art1_69_76_kanVragen, art1_69_bevoegd, Bandsoort.beletsel]
+  | _ => cases v <;> simp_all [art1_69_76_kanVragen]
+
 /-- **De eerste echtgenoot kan het tweede huwelijk alleen wegens zijn eigen huwelijk aantasten**, niet omdat er ook nog een partnerschap was (art. 1:69 lid 2). -/
 theorem art1_69_lid2_eigenBand (f : Nietigheidsfeiten) :
     art1_69_76_kanVragen (.beletsel .alGehuwd) f (.eerderePartner .huwelijk) = true ∧ art1_69_76_kanVragen (.beletsel .alGeregistreerd) f (.eerderePartner .huwelijk) = false ∧
@@ -204,6 +234,16 @@ theorem art1_75_vermoeden :
     kan (f ⟨2025, 3, 3⟩) = true ∧ kan (f ⟨2025, 3, 4⟩) = false ∧ kan { f ⟨2025, 3, 4⟩ with vermoedenWeerlegd := true } = true ∧
       kan { f ⟨2025, 3, 4⟩ with vermoedenWeerlegd := true, geblekenBekendOp := some (Datum.nr ⟨2024, 12, 2⟩) } = false ∧ kan { f ⟨2025, 3, 4⟩ with hierVoltrokken := false } = true ∧
       kan { f ⟨2025, 3, 4⟩ with hierVoltrokken := false, hierIngeschrevenOp := some (Datum.nr ⟨2024, 12, 2⟩) } = false ∧ kan { f ⟨2025, 3, 3⟩ with goedgekeurd := true } = false := by decide +kernel
+
+/-- **Wist de curator al van een huwelijk in het buitenland, dan geeft de latere inschrijving hier hem geen nieuwe termijn.** Getrouwd en bekend op 2 december 2024, ingeschreven op 3 februari 2025: op 3
+maart 2025 kan het nog, op 4 maart niet meer. Bleek niet dat hij het wist, dan loopt de termijn vanaf de inschrijving, tot en met 6 mei: 3 mei is een zaterdag
+en 5 mei een feestdag. -/
+theorem art1_75_eerderBekend :
+    let kan (bekend : Option Dag) (op : Datum) := art1_69_76_kanVragen (.beletsel .toestemmingCurateleToestand)
+      { voltrokkenOp := ⟨2024, 12, 2⟩, verzoekOp := op, geborenEen := ⟨1990, 1, 1⟩, geborenAnder := ⟨1991, 1, 1⟩, geblekenBekendOp := bekend, hierIngeschrevenOp := some (Datum.nr ⟨2025, 2, 3⟩) }
+      .toestemmingsgerechtigde
+    let trouwdag := some (Datum.nr ⟨2024, 12, 2⟩)
+    kan trouwdag ⟨2025, 3, 3⟩ = true ∧ kan trouwdag ⟨2025, 3, 4⟩ = false ∧ kan none ⟨2025, 3, 4⟩ = true ∧ kan none ⟨2025, 5, 6⟩ = true ∧ kan none ⟨2025, 5, 7⟩ = false := by decide +kernel
 
 /-- **Een broer mag een verboden huwelijk van zijn zus stuiten, maar het na de sluiting niet laten vernietigen** zolang het bestaat: art. 1:69 noemt alleen bloedverwanten in de
 rechte lijn; hij is hoogstens belanghebbende na de ontbinding. -/
