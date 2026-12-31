@@ -8,6 +8,14 @@
 - Art. 7.02 lid 2 heft ook het verbod onder een brug op (`art7_02_lid2_onderBrug`); E.6 heft A.6 niet op (`art7_03_A6_E6`).
 - Art. 8.01: verouderde ministersnamen.
 - Bijlagen 14–18 spellen dezelfde wateren verschillend (`bijlagen_spelling`); het kitesurfverbod van 9.05 geldt alleen op rijkswater (`art9_05_kitesurfenRijkswater`); het Spui valt anders dan de Oude Maas onder minder bijlagen (`nissewaard_spui` bij de APV Nissewaard 2020).
+- Art. 6.07 lid 7 onder a en c laat in een engte zonder stroom een groot motorschip met een hindernis aan stuurboord en een groot zeilschip dat de engte niet bezeild heeft, allebei voorrang
+  verlenen (`art6_07_lid7a_zeilschip`). Lid 8 onder a beperkt de regel voor kleine schepen wel tot motorschepen onderling.
+- Art. 6.07 lid 3 verbiedt voorbijlopen in elke engte, dus ook bij teken A.4; art. 6.11 staat het daar toe als er een klein duwstel bij is (`art6_07_6_11_botsing`).
+- Art. 6.22 lid 3 verbiedt te varen aan de zijde met "het rode licht", maar een vastgevaren schip voert ook aan de vrije zijde een rood licht, boven het witte (`art6_22_lid3_roodAanVrijeZijde`).
+- Twee rode lichten of twee zwarte bollen betekenen "onmanoeuvreerbaar" (3.18) én "hier geen doorvaart" (3.34 lid 2) (`art3_18_34_zelfdeTeken`). Eén wit licht zegt niet of een klein schip vaart
+  of stilligt (`art3_eenWitLicht`).
+- Art. 12.02 lid 1 verwijst naar het gele licht van "artikel 3.09, eerste lid, onder c"; dat lid heeft alleen a en b, het licht staat onder a, 3°.
+- Art. 12.07 voert een geluidssein in, twee lange stoten, dat niet in bijlage 6 staat (`art12_07_nietInBijlage6`).
 - Art. 12.07 verwijst naar ‘het vierde lid’ van 6.32, bedoeld is lid 5 (`art12_07_tussenpoos`).
 
 Nieuw in de tekst van 2025 en 2026:

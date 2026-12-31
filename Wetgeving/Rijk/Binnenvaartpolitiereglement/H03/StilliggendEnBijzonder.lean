@@ -41,8 +41,9 @@ inductive Art3_20_Soort where
   /-- Lid 2: groot schip, niet aan de oever gemeerd (bijvoorbeeld ten anker in de rivier). -/
   | grootVrij
   /-- Lid 3: duwstel niet aan de oever; `schepen` het aantal schepen, `duwbakken` het aantal
-  bakken (ten hoogste vier lichten op de bakken als de contour goed blijkt). -/
-  | duwstelVrij (duwbakken : Nat)
+  bakken (ten hoogste vier lichten op de bakken als de contour goed blijkt). `voorsteBuitenste`: hoeveel
+  schepen vooraan aan de buitenzijden liggen; elk daarvan voert overdag een bol, net als de duwboot. -/
+  | duwstelVrij (duwbakken voorsteBuitenste : Nat)
   /-- Lid 4: klein schip (niet de bijboot). -/
   | klein (aanOever : Bool)
   deriving DecidableEq, Repr
@@ -55,8 +56,8 @@ def art3_20 (s : Art3_20_Soort) (u : Art3_20_Lid5) (art3_22_of_3_25 : Bool) : Te
   match s with
   | .grootAanOever twee => { nacht := List.replicate (if twee then 2 else 1) (rondom .wit .gewoon) }
   | .grootVrij => { nacht := [rondom .wit .gewoon, rondom .wit .gewoon], dag := [⟨.bol, .zwart⟩] }
-  | .duwstelVrij bakken =>
-      { nacht := List.replicate (1 + min bakken 4) (rondom .wit .gewoon), dag := [⟨.bol, .zwart⟩] }
+  | .duwstelVrij bakken voorste =>
+      { nacht := List.replicate (1 + min bakken 4) (rondom .wit .gewoon), dag := List.replicate (1 + voorste) ⟨.bol, .zwart⟩ }
   | .klein aanOever =>
       { nacht := [rondom .wit .gewoon], dag := if aanOever then [] else [⟨.bol, .zwart⟩] }
 
@@ -71,6 +72,12 @@ def art3_20_lid2_hoogtenInOrde (voor achter : Cm) : Bool :=
 theorem art3_20_bol :
     (art3_20 .grootVrij {} false).dag = [⟨.bol, .zwart⟩] ∧
       (art3_20 (.grootAanOever false) {} false).dag = [] := ⟨rfl, rfl⟩
+
+/-- **Een vrij stilliggend duwstel toont ook overdag hoe lang het is.** Anders dan een groot schip voert het behalve op de duwboot ook vooraan
+een bol, en twee als er vooraan meer dan één bak breed ligt (lid 3). -/
+theorem art3_20_lid3_bollen (bakken voorste : Nat) (h : 0 < voorste) :
+    (art3_20 .grootVrij {} false).dag.length < (art3_20 (.duwstelVrij bakken voorste) {} false).dag.length := by
+  simp [art3_20, art3_20_lid5_vrijgesteld]; omega
 
 /-! ## Art. 3.21–3.24 -/
 
@@ -289,10 +296,19 @@ def art3_34_lid2_3 (s : Sterkte) : Zijdetekens :=
   { vrij := { nacht := [rondom .groen s, rondom .groen s], dag := [⟨.ruit, .zwart⟩, ⟨.ruit, .zwart⟩] },
     nietVrij := { nacht := [rondom .rood s, rondom .rood s], dag := [⟨.bol, .zwart⟩, ⟨.bol, .zwart⟩] } }
 
-/-- Art. 3.34 lid 4: de zijdetekens hangen niet hoger dan het laagste teken van lid 1 en ten
-minste 2 m daarvan (hoogte in cm). -/
+/-- Art. 3.34 lid 4: de zijdetekens hangen niet hoger dan het laagste teken van lid 1 en ten minste 2 m daarvan verwijderd, in welke
+richting ook (`laagsteLid1` en `zijdeteken`: hoogte in cm; `afstand` ertussen in cm). -/
 @[artikel "3.34" 4]
-def art3_34_lid4_inOrde (laagsteLid1 zijdeteken : Cm) : Bool := decide (zijdeteken + 200 ≤ laagsteLid1)
+def art3_34_lid4_inOrde (laagsteLid1 zijdeteken afstand : Cm) : Bool := decide (zijdeteken ≤ laagsteLid1) && decide (200 ≤ afstand)
+
+/-- **De zijdetekens mogen even hoog hangen als het laagste teken van lid 1**, als zij er 2 m naast hangen. Recht eronder moeten zij dus 2 m lager. -/
+theorem art3_34_lid4_ernaast (h z : Cm) :
+    art3_34_lid4_inOrde h h 200 = true ∧ art3_34_lid4_inOrde h (h + 1) 200 = false ∧
+      (z ≤ h → (art3_34_lid4_inOrde h z (h - z) = true ↔ z + 200 ≤ h)) := by
+  refine ⟨by simp [art3_34_lid4_inOrde], ?_, fun hz => ?_⟩
+  · have : ¬ h + 1 ≤ h := Nat.not_succ_le_self h
+    simp [art3_34_lid4_inOrde, this]
+  · simp only [art3_34_lid4_inOrde, Bool.and_eq_true, decide_eq_true_eq]; unfold Cm at *; omega
 
 /-- Art. 3.34 lid 5: in plaats daarvan mogen de tekens van art. 3.25 worden gevoerd. Bevinding:
 art. 3.25 geeft aan de niet-vrije zijde één rood licht, art. 3.34 twee. Art. 6.22 lid 3 noemt

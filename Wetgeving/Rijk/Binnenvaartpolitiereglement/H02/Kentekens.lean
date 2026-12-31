@@ -52,6 +52,8 @@ structure Kentekens where
   /-- Naam (eventueel een kenspreuk) of naam of afkorting van de instelling, eventueel met
   nummer. -/
   naamAanBeideZijden : Bool
+  /-- Art. 2.02 lid 1 onder a: de naam staat aan de buitenzijde, op ten minste één plaats. -/
+  naamAanBuitenzijde : Bool := naamAanBeideZijden
   /-- Lid 1 onder a: ook van achteren zichtbaar (niet nodig bij een duwbak). -/
   naamVanAchterenZichtbaar : Bool
   /-- Lid 1 onder b: thuishaven met landenletters van bijlage 1, aan beide zijden of achter. -/
@@ -92,7 +94,7 @@ def art2_02_lid3_vrijgesteld (v : Vaartuig) (registratieteken : Bool) : Bool :=
 def art2_02_voldoet (v : Vaartuig) (k : Kentekens) (bijboot registratieteken : Bool) : Bool :=
   art2_02_lid3_vrijgesteld v registratieteken ||
     (if bijboot then k.eigenaarHerleidbaar
-     else k.naamAanBeideZijden && k.contrastLeesbaarOnuitwisbaar && k.eigenaarVermeld)
+     else k.naamAanBuitenzijde && k.contrastLeesbaarOnuitwisbaar && k.eigenaarVermeld)
 
 /-- Art. 2.01 en 2.02: de kentekenplicht van een schip. -/
 @[artikel "2.01", artikel "2.02"]
@@ -104,9 +106,19 @@ def art2_kentekensInOrde (v : Vaartuig) (k : Kentekens) (bijboot registratieteke
 /-- **Een klein schip zonder naam mag alleen varen met spierkracht, of als zeilschip korter dan 7 m**, zolang het geen bijboot is en geen
 registratieteken heeft. Een kano heeft dus geen kentekens nodig. -/
 theorem art2_02_zonderNaam (v : Vaartuig) (k : Kentekens) (hv : art1_01_A3_grootSchip v = false)
-    (hk : k.naamAanBeideZijden = false) : art2_kentekensInOrde v k false false =
+    (hk : k.naamAanBuitenzijde = false) : art2_kentekensInOrde v k false false =
       (spierkrachtschip v || (art1_01_A15_zeilschip v && decide (v.lengte < 700))) := by
   simp [art2_kentekensInOrde, hv, art2_02_voldoet, art2_02_lid3_vrijgesteld, hk]
+
+/-- **Bij een klein schip is de naam op één plaats genoeg**, bijvoorbeeld op de spiegel; een groot schip draagt hem aan beide zijden en achter (2.01 lid 1 onder a). Wel moet op
+een klein schip staan wie de eigenaar is. -/
+theorem art2_01_02_naamOpEenPlaats :
+    let k : Kentekens := { naamAanBeideZijden := false, naamAanBuitenzijde := true, naamVanAchterenZichtbaar := true, thuishavenEnLand := some .nederland,
+                           contrastLeesbaarOnuitwisbaar := true, hoogteNaamCm := 20, hoogteOverigCm := 15, eigenaarVermeld := true }
+    let schip (l : Cm) : Vaartuig := { lengte := l, voortbeweging := .motor }
+    art2_kentekensInOrde (schip 1999) k false false = true ∧ art2_kentekensInOrde (schip 2000) k false false = false ∧
+      art2_kentekensInOrde (schip 2000) { k with naamAanBeideZijden := true } false false = true ∧
+      art2_kentekensInOrde (schip 1999) { k with eigenaarVermeld := false } false false = false := by decide
 
 /-- Bevinding: een kleine motorboot die niet snel is (geen snelle motorboot) valt nooit onder
 de vrijstelling van lid 3, hoe klein hij ook is: een opblaasbootje van 2,5 m met een

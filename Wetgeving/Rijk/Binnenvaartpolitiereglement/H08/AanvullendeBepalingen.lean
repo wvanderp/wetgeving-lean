@@ -73,6 +73,18 @@ def art8_verantwoordelijken (artikel : String) : List Verantwoordelijke :=
   | "8.06" => [.schipper]
   | _ => [.schipper]
 
+/-- **Een gesloten stuurhut maakt de dodemansknop overbodig**, bij de inrichting (8.03 onder d) en bij het varen (8.05 lid 1 onder b). Een vest per opvarende blijft verplicht. -/
+theorem art8_03_geslotenStuurhut (i : Art8_03_Inrichting) (d : Bool) (h : i.opvarenden > i.reddingsvesten) :
+    art8_03_voldoet { i with geslotenBinnenbesturing := true, dodemansinrichting := d } = false ∧
+      art8_03_voldoet { i with geslotenBinnenbesturing := true, dodemansinrichting := d, reddingsvesten := i.opvarenden } =
+        art8_03_voldoet { i with geslotenBinnenbesturing := true, dodemansinrichting := true, reddingsvesten := i.opvarenden } := by
+  have : ¬ i.opvarenden ≤ i.reddingsvesten := Nat.not_le.2 h
+  simp [art8_03_voldoet, this]
+
+/-- Het bewijs hoeft alleen tijdens het varen aan boord te zijn (8.01 lid 2); geregistreerd zijn moet altijd. -/
+theorem art8_01_bewijs (bewijs varend : Bool) :
+    art8_01_nageleefd true bewijs varend = (!varend || bewijs) ∧ art8_01_nageleefd false bewijs varend = false := by cases bewijs <;> cases varend <;> decide
+
 /-- Bevinding: art. 8.01 lid 1 noemt de Minister van Infrastructuur en Milieu, lid 3 nog de
 Minister van Verkeer en Waterstaat. -/
 @[artikel "8.01"]
@@ -107,10 +119,12 @@ def art8_05_overtreding (g : Art8_05_Gedrag) : Bool :=
     g.hinderOfGevaar || g.onnodigeGeluidhinder || g.motorOnnodigStationair ||
     (!g.gezeten && !g.geslotenBinnenbesturing && !g.reddingsvest)
 
-/-- Wie op een staand bestuurbare waterscooter staat, moet een reddingsvest dragen. -/
-example : art8_05_overtreding
-    { gezeten := false, staandBestuurbaar := true, dodemansinrichtingInGebruik := true } =
-      true := rfl
+/-- **Wie op een staand bestuurbare waterscooter staat, draagt een reddingsvest**; in een gesloten stuurhut hoeft dat niet, en zittend ook niet (lid 4 en 5). -/
+theorem art8_05_staand :
+    let g : Art8_05_Gedrag := { gezeten := false, staandBestuurbaar := true, dodemansinrichtingInGebruik := true }
+    art8_05_overtreding g = true ∧ art8_05_overtreding { g with reddingsvest := true } = false ∧
+      art8_05_overtreding { g with geslotenBinnenbesturing := true, dodemansinrichtingInGebruik := false } = false ∧
+      art8_05_overtreding { g with gezeten := true } = false := by decide
 
 /-! ## Art. 8.06: snel varen en waterskiën -/
 
@@ -162,8 +176,13 @@ als uitkijk. Lid 4: de skiër veroorzaakt geen gevaar of hinder. -/
 def art8_06_lid3_nageleefd (sleeptSkiers : Bool) (leeftijdUitkijk : Option Nat) : Bool :=
   !sleeptSkiers || (leeftijdUitkijk.map (fun l => decide (15 ≤ l))).getD false
 
-/-- Een uitkijk van 14 jaar volstaat niet. -/
-example : art8_06_lid3_nageleefd true (some 14) = false := rfl
+/-- **Waterskiën kan alleen overdag, op een aangewezen vaarweg en met een uitkijk van 15.** De uitkijk mag dus jonger zijn dan wie stuurt (18 jaar, art. 1.09 lid 1 onder a). -/
+theorem art8_06_waterskien (v : Vaartuig) (h : art1_01_A17_snelleMotorboot v = true) :
+    art8_06_lid2_overtreding true true true = false ∧ art8_06_lid2_overtreding true true false = true ∧ art8_06_lid2_overtreding true false true = true ∧
+      art8_06_lid3_nageleefd true (some 15) = true ∧ art8_06_lid3_nageleefd true (some 14) = false ∧ art8_06_lid3_nageleefd true none = false ∧
+      art1_09_leeftijdVoldoet v 15 false = false := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
+  simp [art1_09_leeftijdVoldoet, art1_09_lid1_minimumleeftijd, h]
 
 /-! ## Art. 8.08: watersport zonder schip -/
 

@@ -269,12 +269,12 @@ theorem art3_08_vierLichten :
 /-! ## Art. 3.09: slepen en assisterende motorschepen -/
 
 /-- Art. 3.09 lid 1 en 2: het motorschip aan de kop van een sleep van grote schepen of een
-assisterend motorschip. Lid 2: met meer motorschepen naast elkaar of samen assisterend, drie in
+assisterend motorschip. Het gele licht achter is helder of gewoon (lid 1 onder a, 3°). Lid 2: met meer motorschepen naast elkaar of samen assisterend, drie in
 plaats van twee toplichten. -/
 @[artikel "3.09" 1]
-def art3_09_lid1 (meerMotorschepenNietInKiellinie : Bool) : Tekens :=
+def art3_09_lid1 (meerMotorschepenNietInKiellinie : Bool) (achter : Sterkte := .helder) : Tekens :=
   { nacht := List.replicate (if meerMotorschepenNietInKiellinie then 3 else 2) toplicht ++
-      boordlichten ++ [{ kleur := .geel, sterkte := .helder, boog := .hek }],
+      boordlichten ++ [{ kleur := .geel, sterkte := achter, boog := .hek }],
     dag := [⟨.cilinderMetBanden, .geel⟩] }
 
 /-- Art. 3.09 lid 3: een gesleept groot schip. 's Nachts een wit helder rondom licht (twee bij een

@@ -332,6 +332,12 @@ meeneemt, telt als voldoen. Lid 3: ontheffing. -/
 def art9_02_nageleefd (binnenMaten vergunningBijzonderTransport ontheffing : Bool) : Bool :=
   binnenMaten || vergunningBijzonderTransport || ontheffing
 
+/-- Wie met een vergunning voor een bijzonder transport vaart, hoeft voor zijn maten geen aparte ontheffing (9.02 lid 2 naast 1.21 lid 2). -/
+theorem art9_02_bijzonderTransport (vergunning voorwaarden schipper : Bool) (h : art1_21_toegestaan true vergunning voorwaarden schipper = true) :
+    art9_02_nageleefd false vergunning false = true := by
+  simp only [art1_21_toegestaan, Bool.not_true, Bool.false_or, Bool.and_eq_true] at h
+  simp [art9_02_nageleefd, h.1.1]
+
 /-! ## Art. 9.03: ligplaats nemen -/
 
 /-- Art. 9.03 lid 3: termijnen in uren voor vlucht-, overnachtings- en werkhavens. -/
@@ -359,11 +365,12 @@ def art9_03_lid3_overtreding (eerste : Verblijf) (tweede : Option Verblijf) (toe
       | some t => decide (t.begin < eerste.einde + 12)
       | none => false)
 
-/-- Een schip dat na drie dagen 300 m verhaalt en blijft liggen, overtreedt lid 3: het verblijf
-loopt door. -/
-example :
-    let v := art9_03_lid3_samenvoegen ⟨0, 72⟩ ⟨72, 80⟩ 300
-    (v.map fun v => art9_03_lid3_overtreding v none false) = some true := rfl
+/-- **Een eindje verhalen helpt niet.** Wie na drie dagen minder dan 500 m verderop gaat liggen, ligt er nog steeds. Vanaf 500 m is het een nieuw verblijf, maar dat mag pas na
+twaalf uur beginnen. -/
+theorem art9_03_lid3_verhalen :
+    (art9_03_lid3_samenvoegen ⟨0, 72⟩ ⟨72, 80⟩ 499).map (art9_03_lid3_overtreding · none false) = some true ∧
+      art9_03_lid3_samenvoegen ⟨0, 72⟩ ⟨72, 80⟩ 500 = none ∧ art9_03_lid3_overtreding ⟨0, 72⟩ none false = false ∧
+      art9_03_lid3_overtreding ⟨0, 72⟩ (some ⟨83, 90⟩) false = true ∧ art9_03_lid3_overtreding ⟨0, 72⟩ (some ⟨84, 90⟩) false = false := by decide
 
 /-- Art. 9.03 lid 1, 5 en 6: ligplaats nemen (ankeren en meren) op een vaarweg van bijlage 14
 onder a. Lid 5: niet voor een klein schip op een veilige plaats buiten het vaarwater voor de
@@ -439,12 +446,24 @@ opkruisen. Lid 6: op bijlage 15 onder b een radarreflector bij slecht zicht (var
 -/
 @[artikel "9.04" 2]
 def art9_04_lid2_stuurboordPlicht (l : Vaarwegligging) (rivierUitgezonderd : Bool) : Bool :=
-  l.in_ "15a" && !rivierUitgezonderd
+  art9_01_vanToepassing l && l.in_ "15a" && !rivierUitgezonderd
 
 @[artikel "9.04" 6]
 def art9_04_lid6_radarreflectorVereist (l : Vaarwegligging) (klein slechtZicht : Bool)
     (t : Toestand) : Bool :=
-  l.in_ "15b" && klein && slechtZicht && (t == .varend || t == .tenAnker)
+  art9_01_vanToepassing l && l.in_ "15b" && klein && slechtZicht && (t == .varend || t == .tenAnker)
+
+/-- **Een kano mag zonder motor de Oude Maas op, maar moet wel rechts varen** (lid 4 heft alleen lid 1 op). -/
+theorem art9_04_kano :
+    let oudeMaas : Vaarwegligging := ⟨true, ["15a"]⟩
+    art9_04_lid1_overtreding oudeMaas { lengte := 500, voortbeweging := .spierkracht } false 0 false false = false ∧
+      art9_04_lid2_stuurboordPlicht oudeMaas false = true ∧
+      art9_04_lid1_overtreding oudeMaas { lengte := 700, voortbeweging := .zeil } false 0 false false = true := by decide
+
+/-- De radarreflector is voor wie in het vaarwater is: varend of voor anker, niet gemeerd aan de kant (lid 6). -/
+theorem art9_04_lid6_gemeerd (z : Bool) :
+    art9_04_lid6_radarreflectorVereist ⟨true, ["15b"]⟩ true z .gemeerd = false ∧ art9_04_lid6_radarreflectorVereist ⟨true, ["15b"]⟩ true z .tenAnker = z := by
+  cases z <;> decide
 
 /-- Art. 9.05 lid 1: geen zeilplank op de doorgaande vaart van de vaarwegen van bijlage 16
 (onverminderd art. 9.04 lid 1, dat een zeilplank als klein schip zonder motor al weert van
@@ -505,6 +524,15 @@ van de lengte vanaf de kop zit. -/
 def art9_06_lid8_boegschroefTelt (afstandVanKop lengte : Cm) : Bool :=
   decide (100 * afstandVanKop ≤ 45 * lengte)
 
+/-- **Een duwstel van 193,01 m heeft genoeg aan de boegschroef van de duwboot als die op 45% zit**: lid 8 vervult de eis van kopbesturing uit lid 1 onder c. Bij Lobith tellen 8,50 m
+en 13,50 m mee. -/
+theorem art9_06_boegschroef :
+    let f (kop : Cm) (lobith : Nat) : Art9_06_Lid1 :=
+      { inCertificaat := true, duwbakken := 6, diepeBakkenInAfvaart := 4, kopbesturing := art9_06_lid8_boegschroefTelt kop 19301, lobith, adnLading := false }
+    art9_06_lid1_toegestaan (f 8685 850) = true ∧ art9_06_lid1_toegestaan (f 8686 850) = false ∧ art9_06_lid1_toegestaan (f 8685 1350) = true ∧
+      art9_06_lid1_toegestaan (f 8685 849) = false ∧ art9_06_lid1_toegestaan (f 8685 1351) = false ∧
+      art9_06_lid1_toegestaan { f 0 900 with duwbakken := 7 } = false ∧ art9_06_lid1_toegestaan { f 0 900 with diepeBakkenInAfvaart := 5 } = false := by decide
+
 /-! ## Art. 9.07 en 9.08 -/
 
 /-- Art. 9.07 lid 1, 3 en 5: wie zich meldt. Grote schepen van een aangegeven categorie,
@@ -522,12 +550,25 @@ of met een marifoon. -/
 @[artikel "9.07"]
 def art9_07_uitluisterplicht (l : Vaarwegligging) (grootAangewezen kleinMetStof
     kleinMetMarifoon : Bool) : Bool :=
-  (l.in_ "9" || l.in_ "10") && (grootAangewezen || kleinMetStof || kleinMetMarifoon)
+  art9_01_vanToepassing l && (l.in_ "9" || l.in_ "10") && (grootAangewezen || kleinMetStof || kleinMetMarifoon)
+
+/-- **Een jacht met een marifoon hoeft zich niet te melden, maar moet wel meeluisteren** (lid 4). Vervoert het gevaarlijke stoffen, dan moet het beide. -/
+theorem art9_07_jacht :
+    art9_07_meldplicht false false false false false = false ∧ art9_07_uitluisterplicht ⟨true, ["9"]⟩ false false true = true ∧
+      art9_07_meldplicht false false false true false = true ∧ art9_07_uitluisterplicht ⟨true, ["9"]⟩ false true false = true := by decide
 
 /-- Art. 9.08: varend brandstof afleveren is op de vaarwegen van bijlage 18 verboden, behalve met
 toestemming. -/
 @[artikel "9.08"]
 def art9_08_overtreding (l : Vaarwegligging) (varendAfleveren toestemming : Bool) : Bool :=
-  l.in_ "18" && varendAfleveren && !toestemming
+  art9_01_vanToepassing l && l.in_ "18" && varendAfleveren && !toestemming
+
+/-- **Buiten het rijkswater en bijlage 10 legt hoofdstuk 9 niemand iets op**, ook niet op een vaarweg met een naam uit een bijlage (9.01). -/
+theorem art9_01_nietVanToepassing (l : Vaarwegligging) (h : art9_01_vanToepassing l = false) (v : Vaartuig) (t : Toestand) (s : MPerUur) (a b c d e : Bool) :
+    art9_03_lid1_overtreding l a b c = false ∧ art9_04_lid1_overtreding l v a s b c = false ∧ art9_04_lid2_stuurboordPlicht l a = false ∧
+      art9_04_lid6_radarreflectorVereist l a b t = false ∧ art9_05_overtreding l a b c d e = false ∧ art9_07_uitluisterplicht l a b c = false ∧
+      art9_08_overtreding l a b = false := by
+  simp [art9_03_lid1_overtreding, art9_04_lid1_overtreding, art9_04_lid2_stuurboordPlicht, art9_04_lid6_radarreflectorVereist, art9_05_overtreding,
+    art9_07_uitluisterplicht, art9_08_overtreding, h]
 
 end Wetgeving.Binnenvaartpolitiereglement

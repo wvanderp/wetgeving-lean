@@ -336,8 +336,8 @@ def art6_07 (stroom : Bool) (a b : EngteDeelnemer) : Uitkomst :=
     -- Lid 7: twee grote schepen.
     | true, true =>
       match x.d.aandrijving, y.d.aandrijving with
-      | .motor, .motor => x.hindernisOfBinnenbochtStuurboord   -- a
-      | .motor, .zeil => y.bezeild                             -- b
+      | .motor, .zeil => x.hindernisOfBinnenbochtStuurboord || y.bezeild   -- a, b
+      | .motor, _ => x.hindernisOfBinnenbochtStuurboord        -- a: tegenover elk groot schip
       | .zeil, _ => !x.bezeild ||                              -- c, d
           (y.d.aandrijving == .zeil && x.bezeild && y.bezeild &&
             x.d.stuurboordsboeg && !y.d.stuurboordsboeg)
@@ -364,6 +364,16 @@ definitie niet past. -/
 theorem art6_07_rechtStuk :
     art6_07 false ⟨{ groot := true, aandrijving := .motor }, false, false, false⟩
       ⟨{ groot := true, aandrijving := .motor }, false, false, false⟩ = .geenRegel := rfl
+
+/-- **Lid 7 onder a geldt tegenover elk groot schip, ook een zeilschip.** Heeft dat zeilschip de engte niet bezeild, dan moet het volgens onder c
+zelf ook voorrang verlenen. Bevinding: beide schepen moeten dan wachten. Lid 8 onder a beperkt de regel wel tot twee motorschepen: bij kleine
+schepen verleent alleen het zeilschip voorrang. -/
+theorem art6_07_lid7a_zeilschip :
+    let motor (groot : Bool) : EngteDeelnemer :=
+      { d := { groot := groot, aandrijving := .motor }, hindernisOfBinnenbochtStuurboord := true }
+    let zeil (groot : Bool) : EngteDeelnemer := { d := { groot := groot, aandrijving := .zeil } }
+    art6_07 false (motor true) (zeil true) = .geenRegel ∧ art6_07 false (motor false) (zeil false) = .tweedeVerleent ∧
+      art6_07 false (motor true) { d := { groot := true, aandrijving := .spierkracht } } = .eersteVerleent := ⟨rfl, rfl, rfl⟩
 
 /-- Bevinding: twee kleine zeilschepen die de engte beide niet bezeild hebben, moeten volgens lid
 8 onder e elk voorrang verlenen aan de ander. -/
@@ -475,22 +485,49 @@ structure Art6_16_Feiten where
   /-- Lid 8: bij de uitmonding staat B.9. -/
   tekenB9 : Bool := false
   komtUitHaven : Bool := false
+  /-- Lid 11: een van beide is een veerpont; dan geldt het hele artikel niet. -/
+  veerpontBetrokken : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 6.16 lid 5–8: het manoeuvrerende schip moet voorrang verlenen. -/
 @[artikel "6.16"]
 def art6_16_moetVoorrangVerlenen (f : Art6_16_Feiten) (manoeuvrerendGroot anderGroot : Bool) :
     Bool :=
-  (f.binnenvarenLateraalHoofdvaarwater && f.anderVolgtStuurboordzijde) ||
+  !f.veerpontBetrokken && ((f.binnenvarenLateraalHoofdvaarwater && f.anderVolgtStuurboordzijde) ||
     (f.tegenStroomInvaren && f.anderVoorStroomZonderOpdraaien && (anderGroot || !manoeuvrerendGroot)) ||
     (f.tekenB9 && f.komtUitHaven) ||
-    art6_13_moetVoorrangVerlenen .havenUitOfIn manoeuvrerendGroot anderGroot false
+    art6_13_moetVoorrangVerlenen .havenUitOfIn manoeuvrerendGroot anderGroot false)
 
-/-- Art. 6.16 lid 9 en 10: rode lichten (A.1) met lichtpijl (F.2 onder b) bij de uitmonding
-verbieden het in- of uitvaren; groene (E.1) met lichtpijl staan het toe. -/
-@[artikel "6.16" 9]
-def art6_16_lid9_10_mag (rodeLichtenMetPijl groeneLichtenMetPijl : Bool) : Bool :=
-  !rodeLichtenMetPijl || groeneLichtenMetPijl
+/-- Art. 6.16 lid 2 en 4: medewerking verlangen bij het in- of uitvaren. Lid 5 en 8 gelden "in afwijking van" die leden: wie voorrang
+moet verlenen, mag geen medewerking verlangen. -/
+@[artikel "6.16" 2, artikel "6.16" 4]
+def art6_16_magMedewerkingVerlangen (f : Art6_16_Feiten) (manoeuvrerendGroot anderGroot : Bool) : Bool :=
+  art6_13_magMedewerkingVerlangen .havenUitOfIn manoeuvrerendGroot anderGroot f.veerpontBetrokken &&
+    !art6_16_moetVoorrangVerlenen f manoeuvrerendGroot anderGroot
+
+/-- **Voorrang verlenen of medewerking verlangen: zonder veerpont is het altijd precies een van de twee.** Met een veerpont zegt art. 6.16 niets. -/
+theorem art6_16_eenVanBeide (f : Art6_16_Feiten) (g a : Bool) :
+    (art6_16_magMedewerkingVerlangen f g a = !art6_16_moetVoorrangVerlenen f g a ↔ f.veerpontBetrokken = false) ∧
+      (f.veerpontBetrokken = true → art6_16_magMedewerkingVerlangen f g a = false ∧ art6_16_moetVoorrangVerlenen f g a = false) := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, v⟩ := f
+  cases v <;> cases g <;> cases a <;>
+    simp [art6_16_magMedewerkingVerlangen, art6_16_moetVoorrangVerlenen, art6_13_magMedewerkingVerlangen, art6_13_moetVoorrangVerlenen]
+
+/-- **Teken B.9 draait de verhouding om.** Zonder dat bord verlangt een groot schip dat de haven uitkomt medewerking van een klein schip;
+met het bord moet het zelf voorrang verlenen (lid 8). -/
+theorem art6_16_lid8_B9 :
+    art6_16_magMedewerkingVerlangen { komtUitHaven := true } true false = true ∧
+      art6_16_moetVoorrangVerlenen { komtUitHaven := true, tekenB9 := true } true false = true := ⟨rfl, rfl⟩
+
+/-- Lid 6 en 7: wie tegen stroom invaart, wacht op wie met de stroom mee invaart; alleen een groot schip hoeft niet op een klein te wachten. -/
+theorem art6_16_lid6_7 (g a : Bool) :
+    art6_16_moetVoorrangVerlenen { tegenStroomInvaren := true, anderVoorStroomZonderOpdraaien := true } g a = (!g || a) := by
+  cases g <;> cases a <;> rfl
+
+/-- Art. 6.16 lid 9: rode lichten (A.1) met lichtpijl (F.2 onder b) bij de uitmonding verbieden het in- of uitvaren. Lid 10 noemt groene lichten
+(E.1) met lichtpijl als toestemming, maar heft een rood licht niet op. -/
+@[artikel "6.16" 9, artikel "6.16" 10]
+def art6_16_lid9_10_mag (rodeLichtenMetPijl : Bool) : Bool := !rodeLichtenMetPijl
 
 /-! ## Art. 6.17: kruisende koersen -/
 

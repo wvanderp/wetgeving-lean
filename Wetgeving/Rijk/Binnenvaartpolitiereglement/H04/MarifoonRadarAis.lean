@@ -53,6 +53,15 @@ def art4_05_lid4_nageleefd (f : Art4_05_Feiten) : Bool :=
   let dubbel := f.bijlage9 && (f.groot || decide (1 < f.marifoons))
   !plicht || (f.uitluisterenSchipSchip && (!dubbel || f.uitluisterenNautisch))
 
+/-- **Een klein schip hoeft geen marifoon, maar wie er een heeft, moet luisteren** (4.05 lid 3, 4 en 8). Zonder ontheffing is een groot schip zonder marifoon altijd in overtreding. -/
+theorem art4_05_kleinSchip (f : Art4_05_Feiten) :
+    (f.groot = false → art4_05_lid3_nageleefd f = true ∧ (f.marifoons = 0 → art4_05_lid4_nageleefd f = true)) ∧
+      (f.varend = true → f.groot = true → f.ookSchipperVanSamenstel = true → f.ontheffingLid7 = false → f.marifoons = 0 →
+        art4_05_lid3_nageleefd f = false) := by
+  refine ⟨fun h => ⟨by simp [art4_05_lid3_nageleefd, h], fun h0 => by simp [art4_05_lid4_nageleefd, h, h0]⟩, fun h1 h2 h3 h4 h5 => ?_⟩
+  simp only [art4_05_lid3_nageleefd, h1, h2, h3, h4, h5]
+  split <;> decide
+
 /-- Art. 4.05 lid 4: het schip-schipkanaal is kanaal 10, tenzij een ander kanaal als blokkanaal
 is aangewezen. -/
 @[artikel "4.05" 4]
@@ -123,6 +132,13 @@ def art4_06_lid7_8_nageleefd (v : Vaartuig) (radarAanBoordVolgensLid1 radarInGeb
   (!decide (11000 < v.lengte) || radarAanBoordVolgensLid1) &&
     (!art1_01_A5_snelSchip v || radarInGebruik)
 
+/-- **Radar aan boord hebben is niet genoeg voor een snel schip**: het moet hem gebruiken (lid 8). Een langer schip dan 110 m hoeft hem alleen te hebben (lid 7). -/
+theorem art4_06_lid7_8_verschil :
+    art4_06_lid7_8_nageleefd voorbeeldPassagiersspeedboot true false = false ∧
+      art4_06_lid7_8_nageleefd { lengte := 11001, voortbeweging := .motor } true false = true ∧
+      art4_06_lid7_8_nageleefd { lengte := 11001, voortbeweging := .motor } false false = false ∧
+      art4_06_lid7_8_nageleefd { lengte := 11000, voortbeweging := .motor } false false = true := by decide
+
 /-! ## Art. 4.07 en bijlage 4: Inland AIS -/
 
 /-- Feiten bij art. 4.07. -/
@@ -163,6 +179,11 @@ def art4_07_lid2_moetAan (f : Art4_07_Feiten) (uitzonderingWateren politieopdrac
     Bool) : Bool :=
   !f.nietVoortbewegendInSamenstel && !uitzonderingWateren && !(f.politieMetRadar && politieopdracht) &&
     !(stilliggend && !f.klasse.tenMinste .III)
+
+/-- **Wie AIS moet hebben, moet het ook aan hebben**: buiten de uitzonderingen van lid 2 is een verplicht apparaat nooit uit. -/
+theorem art4_07_lid1_2 (v : Vaartuig) (f : Art4_07_Feiten) (h : art4_07_lid1_aisPlicht v f = true) : art4_07_lid2_moetAan f false false false = true := by
+  simp only [art4_07_lid1_aisPlicht, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp [art4_07_lid2_moetAan, h.1.1.2]
 
 /-- Bevinding: lid 2, laatste volzin, verwijst naar "het eerste lid, derde volzin, onderdeel a".
 Lid 1 heeft twee volzinnen; de uitzonderingen a–c staan in de tweede. -/
@@ -209,6 +230,13 @@ def art4_07_typeToegestaan (klein bijlage4Vaarweg : Bool) : AisType → Bool
   | .inland => true
   | .klasseA => klein || bijlage4Vaarweg
   | .klasseB => klein
+
+/-- **Een klein schip mag met goedkopere apparatuur toe en laat hooguit zijn nummer weg** (lid 5 en 6): naam en positie zendt het altijd uit. Klasse B is voor grote schepen nergens
+genoeg (lid 8). -/
+theorem art4_07_kleinSchip (eni vaarweg : Bool) :
+    art4_07_typeToegestaan true vaarweg .klasseB = true ∧ art4_07_typeToegestaan false vaarweg .klasseB = false ∧
+      (AisGegeven.eniOfImo ∈ art4_07_teZenden true eni ↔ eni = true) ∧ AisGegeven.positie ∈ art4_07_teZenden true eni ∧
+      AisGegeven.naam ∈ art4_07_teZenden true eni ∧ art4_07_teZenden false eni = art4_07_lid3 := by cases eni <;> cases vaarweg <;> decide
 
 /-- Art. 4.07 lid 7: een varend klein schip dat AIS gebruikt, heeft ook een werkende marifoon voor
 schip-schip, ingeschakeld voor ontvangst. -/

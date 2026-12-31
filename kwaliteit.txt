@@ -41,7 +41,7 @@ BesluitVervoerGevaarlijkeStoffen 4 1 0
 BesluitVervolgfunctiesBewindspersonen 10 0 0
 BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
-Binnenvaartpolitiereglement 394 165 0
+Binnenvaartpolitiereglement 397 16 0
 Bouwbesluit2012 4 0 0
 BurgerlijkWetboek 8642 2 0
 CameratoezichtNissewaard 8 0 0

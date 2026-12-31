@@ -9,6 +9,8 @@ Alleen de verwijzingen waarover geen stelling gaat; de andere staan als attribuu
 
 namespace Wetgeving.Binnenvaartpolitiereglement
 
+verkeerdeVerwijzing in "12.02" lid 1, staat "3.09" lid 1 onder "c", bedoeld "3.09" lid 1 onder "a",
+  omdat "het gele licht staat onder a, 3°; het lid heeft alleen a en b"
 verkeerdeVerwijzing in "12.07" lid 1, staat "6.32" lid 4, bedoeld "6.32" lid 5,
   omdat "de lange stoot staat in lid 5 onder a; lid 4 gaat over het antwoord op een marifoonoproep"
 verkeerdeVerwijzing in "bijlage 7", staat "7.05" lid 4, bedoeld "7.05" lid 5,

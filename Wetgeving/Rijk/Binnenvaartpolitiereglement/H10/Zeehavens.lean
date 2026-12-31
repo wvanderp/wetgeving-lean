@@ -1,4 +1,6 @@
 import Basis.Verwijzing
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H04.MarifoonRadarAis
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H09.Rijksvaarwegen
 
@@ -79,6 +81,20 @@ def art10_04_lid2_minHoogte : Cm := 600
 @[artikel "10.05"]
 def art10_05_vlaggeseinen : List Char := ['A', 'B', 'G', 'H', 'P', 'Q', 'Z']
 
+/-- **Het aantal rode lichten boven elkaar zegt wat er aan de hand is**: één is gevaarlijke lading (10.04), twee een schip dat niet kan manoeuvreren (3.18) en drie
+een bovenmaats zeeschip (10.03). -/
+theorem art10_rodeLichten :
+    art10_04.aantalLichten .rood = 1 ∧ (art3_18 false .vast).aantalLichten .rood = 2 ∧ art10_03.aantalLichten .rood = 3 := by decide
+
+/-- Het rode licht van art. 10.04 hangt altijd hoger dan de minimumhoogte van het toplicht (3.08), hoe lang het schip ook is. -/
+theorem art10_04_bovenToplicht (lengte : Cm) : art3_08_minHoogteToplicht lengte < art10_04_lid2_minHoogte := by
+  unfold art3_08_minHoogteToplicht art10_04_lid2_minHoogte; split <;> decide
+
+/-- **De seinvlaggen A en B hebben op een zeeschip een vaste betekenis.** Art. 10.05 laat ze toe, maar A is ook het teken voor duikers (3.38) en B dat voor gevaarlijke lading
+(10.04). -/
+theorem art10_05_vasteBetekenis :
+    'A' ∈ art10_05_vlaggeseinen ∧ art3_38.dag.map (·.vorm) = [.seinvlagA] ∧ 'B' ∈ art10_05_vlaggeseinen ∧ art10_04.dag.map (·.vorm) = [.seinvlagB] := by decide
+
 /-- Art. 10.06: een zeegaand motorschip hoeft het gele lichtsein bij geluidsseinen niet te tonen
 (lid 1); het mag in plaats daarvan de seinen van afdeling A aanvullen met een wit lichtsein (lid
 2), herhaald (lid 3), maar niet bij klokslagen (lid 4) en niet samen met het gele. -/
@@ -110,6 +126,13 @@ example : art10_08 false true
     (art6_04 { groot := false, aandrijving := .motor, stuurboordzijde := true }
       { groot := true, aandrijving := .motor }) = .eersteVerleent := rfl
 
+/-- **Voor een bovenmaats zeeschip wijkt iedereen, ook een snel schip en wie volgens hoofdstuk 6 voorrang had.** Twee bovenmaatse schepen volgen onderling gewoon hoofdstuk 6
+(10.08 lid 1 en 4). -/
+theorem art10_08_bovenmaats (a b : Vaartuig) (u : Uitkomst) :
+    (art1_01_A8_bovenmaats a = false → art1_01_A8_bovenmaats b = true → art10_08 (art1_01_A8_bovenmaats a) (art1_01_A8_bovenmaats b) u = .eersteVerleent) ∧
+      (art1_01_A8_bovenmaats a = art1_01_A8_bovenmaats b → art10_08 (art1_01_A8_bovenmaats a) (art1_01_A8_bovenmaats b) u = u) := by
+  cases art1_01_A8_bovenmaats a <;> cases art1_01_A8_bovenmaats b <;> simp [art10_08]
+
 /-- Art. 10.08 lid 2: art. 6.09 lid 2 (voorbijlopen vergemakkelijken) geldt niet voor een schip
 met de tekens van 10.03; lid 3: art. 6.04a niet als een van beide die tekens voert. Zie
 `art6_09_lid2_moetVergemakkelijken` en `art6_04a_magVerlangen`. -/
@@ -120,6 +143,11 @@ van art. 10.04. -/
 @[artikel "10.09"]
 def art10_09_overtreding (afstand : Meter) (voorbijlopenOfVaren : Bool) : Bool :=
   decide (afstand < 50) && !voorbijlopenOfVaren
+
+/-- **Een zeeschip met gevaarlijke lading krijgt dezelfde ruimte als een binnenschip met twee blauwe kegels** (10.09 naast 6.18 lid 2). -/
+theorem art10_09_alsTweeKegels (afstand : Meter) (v : Bool) :
+    art10_09_overtreding afstand v = art6_18_lid2_overtreding GevaarlijkeStof.schadelijk.aantalBlauw afstand v := by
+  simp [art10_09_overtreding, art6_18_lid2_overtreding, GevaarlijkeStof.aantalBlauw]
 
 /-- Art. 10.10 lid 1–3: ligplaats nemen binnen 50 m, als het andere schip (lid 1) of het eigen schip (lid 2) de tekens van art. 10.04 voert. Lid 3: de
 bevoegde autoriteit kan afwijkingen toestaan. -/
@@ -139,5 +167,12 @@ hebben die is toegelaten voor de band 156–174 MHz. -/
 def art10_11_marifoonToegestaan (zeegaandGroot conformRegionaleRegeling band156_174 : Bool) :
     Bool :=
   conformRegionaleRegeling || (zeegaandGroot && band156_174)
+
+/-- **Een zeeschip mag zijn eigen marifoon houden en op deze vaarwegen Engels spreken** (10.11 en 4.05 lid 9). Een binnenschip met dezelfde marifoon mag dat niet, en
+Nederlands helpt bij communicatieproblemen op rijksvaarwegen geen van beide. -/
+theorem art10_11_zeeschip :
+    art10_11_marifoonToegestaan true false true = true ∧ art10_11_marifoonToegestaan false false true = false ∧
+      art4_05_lid9_taalToegestaan true true true .engels = true ∧ art4_05_lid9_taalToegestaan true true false .engels = false ∧
+      art4_05_lid9_taalToegestaan true true true .nederlands = false := by decide
 
 end Wetgeving.Binnenvaartpolitiereglement

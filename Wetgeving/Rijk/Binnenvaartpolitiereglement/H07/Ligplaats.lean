@@ -44,6 +44,11 @@ def art7_01_lid5_nageleefd (buitenDienst opAangewezenPlaats plaatsAangewezen vaa
   (!buitenDienst || (if plaatsAangewezen then opAangewezenPlaats else vaarwaterVrij)) &&
     !langerDanNodig
 
+/-- **Is er een plaats aangewezen, dan is een vrij vaarwater niet genoeg**: de pont moet op die plaats liggen. Alleen zonder aanwijzing mag hij elders liggen (lid 5). -/
+theorem art7_01_lid5_aanwijzingGaatVoor :
+    art7_01_lid5_nageleefd true false true true false = false ∧ art7_01_lid5_nageleefd true false false true false = true ∧
+      art7_01_lid5_nageleefd true true true false false = true := by decide
+
 /-! ## Art. 7.02: verboden ligplaatsen -/
 
 /-- Art. 7.02 lid 1 onder a–k: de plaatsen waar geen ligplaats mag worden genomen. -/
@@ -141,6 +146,12 @@ dichtstbijzijnde bevoegde autoriteit. -/
 @[artikel "7.02" 3]
 def art7_02_lid3_meldplicht (noodgedwongen opVerbodenPlaats : Bool) : Option Meldplicht :=
   if noodgedwongen && opVerbodenPlaats then some .noodgedwongenLigplaats else none
+
+/-- **Wie in nood op een verboden plaats ligt, meldt dat; op een bijzondere ligplaats hoeft het niet**, want daar is liggen niet verboden (lid 2). -/
+theorem art7_02_lid3_melden (v : VerbodenLigplaats) (h : v.geldt = true) (duw : Bool) (n : Nat) :
+    art7_02_lid3_meldplicht true (art7_02_overtreding [v] none duw n) = some .noodgedwongenLigplaats ∧
+      art7_02_lid3_meldplicht true (art7_02_overtreding [v] (some .E5) duw n) = none := by
+  simp [art7_02_lid3_meldplicht, art7_02_overtreding, h, BijzondereLigplaats.toegestaan]
 
 /-! ## Art. 7.03 en 7.04: ankeren, spudpalen en meren -/
 
@@ -372,5 +383,10 @@ verhaalt als een ander er moet laden of lossen. -/
 @[artikel "7.11"]
 def art7_11_moetVerhalen (zelfLadenOfLossen anderMoetLadenOfLossen : Bool) : Bool :=
   !zelfLadenOfLossen && anderMoetLadenOfLossen
+
+/-- **Wie aan een aanlegplaats zelf niets te laden heeft, maakt altijd plaats**: voor een schip dat moet laden of lossen verhaalt het (7.11), elk ander schip duldt het
+langszij (7.09). Wie zelf laadt of lost, hoeft voor een ladend schip niet weg. -/
+theorem art7_09_11_plaatsMaken (laden : Bool) :
+    (art7_09_moetGedogen laden || art7_11_moetVerhalen false laden) = true ∧ art7_11_moetVerhalen true laden = false := by cases laden <;> decide
 
 end Wetgeving.Binnenvaartpolitiereglement
