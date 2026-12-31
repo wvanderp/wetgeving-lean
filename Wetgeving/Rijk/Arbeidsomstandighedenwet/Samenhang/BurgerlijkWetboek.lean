@@ -27,7 +27,7 @@ theorem uitzendkracht_halvePlicht (z : Ziektegeval) (h : z.ziekVoorEigenWerk = t
   refine ⟨by simp [Ziektegeval.taak, h], by simp [Aanpassingsrelatie.aanpassen], rfl⟩
 
 /-- Werk van een bedrijfsarts voor de werkgever: een medische beoordeling of begeleiding in opdracht van een ander (art. 7:446 lid 4 BW). -/
-def werkBedrijfsarts : Behandeling := { keuringVoorAnder := true }
+def werkBedrijfsarts : Behandeling := { keuring := some { verband := .arbeidOfWerkzaamheden } }
 
 /-- Art. 14 lid 7: geldt art. 7:457 BW, via art. 7:464 BW, voor de bedrijfsarts bij deze taak? -/
 @[artikel "14" 7]
@@ -41,7 +41,7 @@ def Arbotaak.eersteKennis (t : Arbotaak) (wilUitslag bestaandeVerhouding : Bool)
 /-- **Alleen bij de begeleiding van zieken wijkt het geheim van het Burgerlijk Wetboek.** Bij een keuring en op het spreekuur geldt het, al is er geen
 behandelingsovereenkomst. -/
 theorem art14_lid7_geheim (t : Arbotaak) : (t.geheimBW = true ↔ t ≠ .verzuimbegeleiding) ∧ werkBedrijfsarts.behandelingsovereenkomst = false ∧
-    t.geheimBW = (!t.geheimhoudingBWOpzij && Behandeling.geheim { keuringVoorAnder := true } false) := by
+    t.geheimBW = (!t.geheimhoudingBWOpzij && Behandeling.geheim { keuring := some { verband := .arbeidOfWerkzaamheden } } false) := by
   refine ⟨?_, by decide, rfl⟩
   have hw : werkBedrijfsarts.geheim false = true := by decide
   have := (spreekuur_geheim t).1
