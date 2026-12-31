@@ -171,6 +171,11 @@ theorem art1_198_199_gescheiden (d : Nat) (b : Donorbevruchting) :
     (o .man d).gescheiden g = true ∧ (o .man (d + 1)).gescheiden g = false ∧ (o .vrouw b.dag).gescheiden g = true ∧ (o .vrouw (b.dag + 1)).gescheiden g = false := by
   simp [OverledenPartner.gescheiden]
 
+/-- **Zonder donorbevruchting wordt een overleden echtgenote geen moeder**: er is ook geen "tijdstip van de kunstmatige donorbevruchting" waarop zij gescheiden waren. Hertrouwde de weduwe met een man, dan is hij de vader. -/
+theorem art1_198_overledenZonderDonor (g : Geboortesituatie) (o : OverledenPartner) (h : g.donorbevruchting = none) (w : o.wie = .vrouw) :
+    o.gescheiden g = false ∧ ({ g with overledenPartner := some o, partner := some .man } : Geboortesituatie).tweedeOuder = some (.huidige .man) := by
+  simp [OverledenPartner.gescheiden, Geboortesituatie.tweedeOuder, Geboortesituatie.overledeneIsOuder, h, w]
+
 /-- Alle gronden voor moederschap (art. 1:198 lid 1) en vaderschap (art. 1:199), naast de geboorte zelf. -/
 @[artikel "1:198" 1, artikel "1:199"]
 inductive Oudergrond where
@@ -416,6 +421,13 @@ def art1_204_vervangbaar (v : VerzoekerErkenning) (van : Toestemmende) (leeftijd
 theorem art1_204_bewijslast : art1_204_vervangbaar .verwekker .moeder 5 false false = true ∧ art1_204_vervangbaar .instemmendeLevensgezel .moeder 5 false false = false ∧
     art1_204_vervangbaar .verwekker .moeder 5 true true = false ∧ art1_204_vervangbaar .instemmendeLevensgezel .moeder 5 true true = true := by decide
 
+/-- **De rechtbank vervangt de toestemming van de moeder tot het kind zestien is en die van het kind vanaf twaalf.** Een ander dan de verwekker, de betrokken donor of de instemmende levensgezel krijgt haar nooit, ook niet als
+de erkenning goed is voor het kind. -/
+theorem art1_204_vervangbaar_leeftijd (k : Nat) (van : Toestemmende) (s b : Bool) :
+    (art1_204_vervangbaar .verwekker .moeder k false b = true ↔ k < 16) ∧ (art1_204_vervangbaar .instemmendeLevensgezel .kind k s true = true ↔ 12 ≤ k) ∧
+      art1_204_vervangbaar .ander van k s b = false ∧ art1_204_vervangbaar (.biologischeVader false) van k s b = false := by
+  simp [art1_204_vervangbaar]
+
 /-- Hoe iemand met de erkenning instemt. -/
 @[artikel "1:204" 1, artikel "1:204" 2, artikel "1:204" 3, artikel "1:204" 4]
 inductive Toestemmingswijze where
@@ -519,6 +531,22 @@ theorem art1_204_lid5_nietNietig :
       ({ e with toestemmingOuder := ⟨.schriftelijkVooraf, c⟩ }.geldig = true ∧ { e with toestemmingOuder := ⟨.schriftelijkVooraf, c⟩ }.magErkennen = false) ∧
       { e with toestemmingOuder := ⟨.schriftelijkVooraf, { c with kantonrechter := true }⟩ }.magErkennen = true ∧
       { e with leeftijdKind := 16, toestemmingOuder := ⟨.geen, c⟩, toestemmingKind := ⟨.bijAkte, c⟩ }.magErkennen = false := by decide
+
+/-- **De curatele van een ouder telt tot het kind zestien is, die van het kind vanaf twaalf**: alleen dan is hun toestemming nodig. Vervangt de rechtbank de toestemming van een moeder onder curatele, dan hoeft de kantonrechter
+er niet meer aan te pas te komen. -/
+theorem art1_204_lid5_leeftijd (k : Nat) :
+    let onder (w : Toestemmingswijze) : Erkenningstoestemming := { wijze := w, curatele := { wegensToestand := true } }
+    let ja : Erkenningstoestemming := { wijze := .schriftelijkVooraf }
+    let e (o c : Erkenningstoestemming) : Erkenning := { leeftijdErkenner := 40, leeftijdKind := k, toestemmingOuder := o, toestemmingKind := c }
+    ((e (onder .schriftelijkVooraf) ja).magErkennen = true ↔ 16 ≤ k) ∧ ((e ja (onder .schriftelijkVooraf)).magErkennen = true ↔ k < 12) ∧
+      (k < 16 → (e (onder (.vervangen .verwekker false false)) ja).magErkennen = true) := by
+  refine ⟨?_, ?_, fun h => ?_⟩ <;>
+    simp_all [Erkenning.magErkennen, Erkenning.geldig, Erkenning.gebreken, huwelijkVerboden, Toestemmingswijze.volstaat, art1_204_vervangbaar, Erkenningstoestemming.mag, Erkenningscuratele.mag]
+
+/-- **Vanaf zestien jaar kan iemand erkennen, en alleen zolang het kind geen twee ouders heeft.** -/
+theorem art1_204_erkennerEnOuders (l n : Nat) :
+    ({ leeftijdErkenner := l, leeftijdKind := 1, toestemmingOuder := { wijze := .bijAkte }, aantalOuders := n } : Erkenning).geldig = true ↔ 16 ≤ l ∧ n < 2 := by
+  simp [Erkenning.geldig, Erkenning.gebreken, huwelijkVerboden, Toestemmingswijze.volstaat]
 
 /-- **Van twaalf tot en met vijftien jaar is dubbele toestemming nodig, vanaf zestien telt alleen het kind.** -/
 theorem art1_204_leeftijden :
@@ -851,6 +879,14 @@ theorem art1_207_jongeVader :
     let v (uitspraak : Datum) (dood : Option Datum) : Vaststellingsverzoek :=
       { door := .kind, grond := some .verwekker, ouderGeboren := ⟨2008, 2, 9⟩, geboren := ⟨2023, 6, 1⟩, verzoek := ⟨2023, 7, 1⟩, uitspraak := uitspraak, ouderOverleden := dood }
     (v ⟨2024, 2, 8⟩ none).toewijsbaar = false ∧ (v ⟨2024, 2, 9⟩ none).toewijsbaar = true ∧ (v ⟨2024, 2, 8⟩ (some ⟨2023, 6, 15⟩)).toewijsbaar = true := by decide +kernel
+
+/-- **Op de dag van een overlijden kan het nog.** Het kind en het kleinkind kunnen allebei verzoeken op de dag waarop het kind overlijdt, en een vader die op de dag van de uitspraak overlijdt voor hij zestien is, ontkomt niet. Leeft het
+kind nog, dan heeft het kleinkind geen verzoek. -/
+theorem art1_207_sterfdag :
+    let v (door : VerzoekerVaststelling) (kindDood : Option Datum) : Vaststellingsverzoek :=
+      { door := door, grond := some .verwekker, ouderGeboren := ⟨1950, 1, 1⟩, geboren := ⟨1975, 1, 1⟩, kindOverleden := kindDood, verzoek := ⟨2024, 3, 1⟩ }
+    (v .kind (some ⟨2024, 3, 1⟩)).toewijsbaar = true ∧ (v .kleinkind (some ⟨2024, 3, 1⟩)).toewijsbaar = true ∧ (v .kleinkind none).toewijsbaar = false ∧
+      { v .kind none with ouderGeboren := ⟨2009, 1, 1⟩, geboren := ⟨2024, 1, 1⟩, ouderOverleden := some ⟨2024, 3, 1⟩ }.toewijsbaar = true := by decide +kernel
 
 /-- **Kent de moeder de verblijfplaats van de verwekker nog niet, dan loopt haar termijn niet**; daarna heeft zij vijf jaar. Wist zij alles al voor de geboorte, dan telt de geboorte. Vanaf zestien jaar kan alleen het kind nog
 verzoeken. Kind geboren op 1 januari 2015. -/
