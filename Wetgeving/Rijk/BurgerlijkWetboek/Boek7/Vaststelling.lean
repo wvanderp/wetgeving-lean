@@ -29,16 +29,18 @@ Koppelingen.
 Bedragen in centen; dagen zijn hele dagnummers zoals in Boek 3. Open normen ("redelijk", "duidelijk voordeliger", "voldoende middelen", "onaanvaardbaar", "aannemelijk") zijn invoer. Een lid zonder regel heeft een docstring met de reden.
 
 Leeskeuzes, op één plek:
-- Art. 7:901 lid 1: welke Boek 3-handeling de beoogde rechtstoestand tot stand brengt, is invoer (`beoogd`). De vereisten zijn die van die handeling, met de gebreken van de vaststelling. Andere lezing: de gebreken van de beoogde handeling gelden ook.
+- Art. 7:901 lid 1: welke Boek 3-handeling de beoogde rechtstoestand tot stand brengt, is invoer (`beoogd`). De gebreken van die handeling en die van de vaststelling tellen allebei.
 - Art. 7:903: "inmiddels verkregen" betekent verkregen vóór de dag van de vaststelling. Op die dag zelf telt het niet mee. Andere lezing: de dag zelf telt mee.
+- Art. 7:906 lid 3: alleen een besluit dat om strijd met redelijkheid en billijkheid vernietigbaar is, valt buiten lid 2. Een besluit dat om een andere reden nietig is, niet, want de tekst zegt "vernietigbaar is". Andere lezing: ook dat valt erbuiten.
 - Art. 7:906 lid 1 en 4: "geen" is het geval waarin het verzet van lid 4 de analogie uitschakelt. Lid 4 geldt voor lid 1 en lid 2 samen.
 - Art. 7:907 lid 1: "kan … worden verklaard" is het oordeel van de rechter. Lid 3 noemt de gronden die hem verplichten af te wijzen; de rest van het oordeel is niet gemodelleerd.
 - Art. 7:907 lid 5, onder b: de termijn "is verstreken nadat een gerechtigde … een mededeling heeft gedaan". Lean telt de dag waarop de termijn verstrijkt, en alleen als er binnen die termijn een mededeling was. Andere lezing: de termijn telt ook zonder mededeling.
-- Art. 7:907 lid 6: de termijn van ten minste één jaar rekent als in Boek 3 (`Verjaringstermijn`): de laatste dag is de bekendheidsdag plus het aantal jaren, en de dag erna is de eerste dag. Lean telt een aanspraak op de bekendheidsdag zelf mee (`a ≤ laatsteDag`). Andere lezing: de termijn begint pas de dag erna, zodat een aanspraak op de bekendheidsdag buiten de termijn valt en het recht vervalt.
+- Art. 7:907 lid 5 met 3:319 lid 2: de nieuwe termijn van twee jaar maakt de verjaring nooit vroeger dan zij zonder stuiting was geweest. Andere lezing: 7:907 lid 5 gaat als bijzondere regel voor.
+- Art. 7:907 lid 6: de laatste dag is de bekendheidsdag plus het aantal maanden; een aanspraak op die dag, of eerder, is op tijd.
 - Art. 7:907 lid 8: de dag van het verzoek telt mee (`verzoekOp ≤ op`), want de tekst zegt "gedurende de tijd dat het verzoek in behandeling is"; de dag van onherroepelijkheid telt niet mee. Andere lezing: de dag van het verzoek telt niet mee, want de behandeling begint pas de dag erna.
-- Art. 7:908 lid 2: de mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn. De termijn moet ten minste drie maanden na de aankondiging eindigen.
-- Art. 7:908 lid 3: de termijn van ten minste zes maanden loopt vanaf de dag dat de partij hem stelt (`gesteldOp`). Andere lezing: vanaf de bekendheid met de schade. De mededeling van naam en woonplaats is in de tekst geen voorwaarde; hier ook niet.
-- Art. 7:909 lid 5: het overgebleven bedrag is het vastgestelde bedrag min wat al is voldaan. De nog verschuldigde vergoedingen worden naar evenredigheid verminderd. Eis (samenhang): die vergoedingen samen met wat al is voldaan, zijn het totaal (`nadien.sum + alVoldaan = totaalVerschuldigd`); zonder die eis kan een vergoeding hoger uitkomen (`art7_909_lid5_geenStijging`). Een afwijkende wijze van vermindering geeft in de Lean `none`, ook als er niets moet worden verminderd. Andere lezing: de afwijkende wijze geldt alleen bij een overschrijding; zonder overschrijding blijven de vergoedingen staan. Opschorten (`art7_909_lid5_opschorten`) vraagt in de Lean een overschrijding. De tekst zegt "in verband met het in de eerste en tweede zin bepaalde": andere lezing: ook de afwijkende wijze van de tweede zin kan de opschorting dragen, niet alleen de vermindering van de eerste zin.
+- Art. 7:908 lid 2: de mededeling telt vanaf de dag van de aankondiging tot en met de laatste dag van de termijn. Andere lezing: ook een eerdere mededeling telt. De termijn moet ten minste drie maanden na de aankondiging eindigen.
+- Art. 7:908 lid 3: de termijn van ten minste zes maanden loopt vanaf de dag dat de partij hem stelt (`gesteldOp`). Andere lezing: vanaf de bekendheid met de schade. Een mededeling op de dag waarop de schade bekend werd, telt. De mededeling van naam en woonplaats (derde zin) is een eigen plicht en geen voorwaarde voor de termijn.
+- Art. 7:909 lid 5: het overgebleven bedrag is het vastgestelde bedrag min wat al is voldaan. De nog verschuldigde vergoedingen worden naar evenredigheid verminderd. Eis (samenhang): die vergoedingen samen met wat al is voldaan, zijn het totaal (`nadien.sum + alVoldaan = totaalVerschuldigd`); zonder die eis kan een vergoeding hoger uitkomen (`art7_909_lid5_geenStijging`). Bij een overschrijding geeft een afwijkende wijze van vermindering `none`: die staat in de overeenkomst. Opschorten kan al bij redelijke twijfel over het bedrag, dus ook vóór vaststaat dat het totaal te hoog is.
 - Art. 7:910 lid 2: de twee gronden van de afwijzing gelden elk voor één soort verzoek: de eerste voor het gehele restant, de tweede voor een deel. Andere lezing: beide gelden voor elk verzoek.
 - Art. 7:910 lid 1: het beding van art. 6:14 is de toezegging om de vordering te verminderen met de bijdrage. De overeenkomst wordt geacht die toezegging te bevatten.
 
@@ -137,18 +139,19 @@ theorem art7_900_lid4_arbitrage :
 
 /-! ### De totstandkoming (art. 7:901) -/
 
-/-- Art. 7:901 lid 1: de totstandkoming is "gebonden aan de vereisten waaraan moet worden voldaan om de met de beslissing beoogde rechtstoestand … tot stand te brengen". `beoogd`: de Boek 3-rechtshandeling die die rechtstoestand tot stand brengt (invoer; zijdigheid en omNiet bepalen de vereisten). Haar geldigheid is die van die handeling met de gebreken van de vaststelling (art. 3:33 e.v.). -/
+/-- Art. 7:901 lid 1: de totstandkoming is "gebonden aan de vereisten waaraan moet worden voldaan om de met de beslissing beoogde rechtstoestand … tot stand te brengen". `beoogd`: de Boek 3-rechtshandeling die die rechtstoestand tot stand brengt (invoer; zijdigheid en omNiet bepalen de vereisten). Haar eigen gebreken, zoals een ontbrekende vorm, tellen mee, naast die van de vaststelling (`gebreken`, art. 3:33 e.v.). -/
 @[artikel "7:901" 1, artikel "3:33"]
 def art7_901_lid1_geldigheid (beoogd : Rechtshandeling) (gebreken : List Gebrek) : Geldigheid :=
-  ({ beoogd with gebreken := gebreken }).geldigheid
+  ({ beoogd with gebreken := beoogd.gebreken ++ gebreken }).geldigheid
 
-/-- **De vaststelling is zo geldig als de beoogde handeling zou zijn: een onbekwaamheid maakt een meerzijdige handeling vernietigbaar en een eenzijdig ongerichte nietig, en een gebrek van wil maakt haar nietig.** -/
+/-- **De vaststelling is zo geldig als de beoogde handeling zou zijn: een onbekwaamheid maakt een meerzijdige handeling vernietigbaar en een eenzijdig ongerichte nietig, en een gebrek van wil maakt haar nietig. Mist de beoogde handeling haar vorm, dan is ook de vaststelling nietig.** -/
 @[artikel "7:901" 1]
 theorem art7_901_lid1_vereisten :
     art7_901_lid1_geldigheid { zijdigheid := .meerzijdig } [.onbekwaamheid] = .vernietigbaar ∧
     art7_901_lid1_geldigheid { zijdigheid := .eenzijdigOngericht } [.onbekwaamheid] = .nietig ∧
     art7_901_lid1_geldigheid { zijdigheid := .meerzijdig } [.geenWil] = .nietig ∧
     art7_901_lid1_geldigheid { zijdigheid := .meerzijdig } [.bedrog] = .vernietigbaar ∧
+    art7_901_lid1_geldigheid { zijdigheid := .meerzijdig, gebreken := [.vorm none] } [] = .nietig ∧
     art7_901_lid1_geldigheid { zijdigheid := .meerzijdig } [] = .geldig := by
   decide
 
@@ -257,34 +260,36 @@ theorem art7_904_lid2_stel :
 
 /-! ### Ontbinding van een vaststelling (art. 7:905) -/
 
-/-- Art. 7:905: raakt een ontbinding wegens tekortkoming een reeds tot stand gekomen beslissing die aan een partij of een derde is opgedragen. `totStandGekomen`: de beslissing is er al (invoer). -/
+/-- Art. 7:905: "zou" de ontbinding een reeds tot stand gekomen beslissing "treffen" die aan een partij of een derde is opgedragen? `totStandGekomen`: de beslissing is er al; `treft`: de (gedeeltelijke) ontbinding raakt die beslissing (invoer). -/
 @[artikel "7:905"]
-def art7_905_raakt (b : Beslisser) (totStandGekomen : Bool) : Bool :=
-  b.opgedragen && totStandGekomen
+def art7_905_raakt (b : Beslisser) (totStandGekomen treft : Bool) : Bool :=
+  b.opgedragen && totStandGekomen && treft
 
 /-- Art. 7:905: die ontbinding "kan niet door een eenzijdige verklaring geschieden". Van de wijzen van Boek 6 (`Ontbindingswijze`, art. 6:267) blijft alleen de uitspraak van de rechter over. -/
 @[artikel "7:905", artikel "6:267"]
-def art7_905_wijzeToegestaan (b : Beslisser) (totStandGekomen : Bool) (wijze : Ontbindingswijze) : Bool :=
-  !art7_905_raakt b totStandGekomen || (match wijze with
+def art7_905_wijzeToegestaan (b : Beslisser) (totStandGekomen treft : Bool) (wijze : Ontbindingswijze) : Bool :=
+  !art7_905_raakt b totStandGekomen treft || (match wijze with
     | .uitspraak _ => true
     | _ => false)
 
 /-- Art. 7:905: de rechter "kan haar afwijzen op de grond dat degene die haar vordert, voldoende middelen heeft om van de wederpartij opheffing van of vergoeding voor de tekortkoming te verkrijgen". `middelenVoldoende`: die open norm (invoer). -/
 @[artikel "7:905"]
-def art7_905_rechterMagAfwijzen (b : Beslisser) (totStandGekomen middelenVoldoende : Bool) : Bool :=
-  art7_905_raakt b totStandGekomen && middelenVoldoende
+def art7_905_rechterMagAfwijzen (b : Beslisser) (totStandGekomen treft middelenVoldoende : Bool) : Bool :=
+  art7_905_raakt b totStandGekomen treft && middelenVoldoende
 
 /-- **Raakt de ontbinding een opgedragen beslissing die er al is, dan kan zij niet eenzijdig; de rechter mag haar afwijzen als de eiser andere middelen heeft. Raakt zij niets, dan geldt niets van dit alles.** -/
 @[artikel "7:905"]
 theorem art7_905_stel :
-    art7_905_wijzeToegestaan .eenPartij true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = false ∧
-    art7_905_wijzeToegestaan .derde true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = false ∧
-    art7_905_wijzeToegestaan .eenPartij true (.uitspraak 3) = true ∧
-    art7_905_wijzeToegestaan .gezamenlijk true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = true ∧
-    art7_905_wijzeToegestaan .derde false (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = true ∧
-    art7_905_rechterMagAfwijzen .derde true true = true ∧
-    art7_905_rechterMagAfwijzen .derde true false = false ∧
-    art7_905_rechterMagAfwijzen .gezamenlijk true true = false := by
+    art7_905_wijzeToegestaan .eenPartij true true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = false ∧
+    art7_905_wijzeToegestaan .derde true true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = false ∧
+    art7_905_wijzeToegestaan .eenPartij true true (.uitspraak 3) = true ∧
+    art7_905_wijzeToegestaan .gezamenlijk true true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = true ∧
+    art7_905_wijzeToegestaan .derde false true (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = true ∧
+    art7_905_wijzeToegestaan .derde true false (.verklaring .schriftelijk { bereikt := some 1, zouBereikt := 1 }) = true ∧
+    art7_905_rechterMagAfwijzen .derde true false true = false ∧
+    art7_905_rechterMagAfwijzen .derde true true true = true ∧
+    art7_905_rechterMagAfwijzen .derde true true false = false ∧
+    art7_905_rechterMagAfwijzen .gezamenlijk true true true = false := by
   decide
 
 /-! ### Analogie buiten de overeenkomst (art. 7:906) -/
@@ -324,6 +329,11 @@ def art7_906_lid2_geldt (bevoegd : Bool) (orgaanBesluit : Option Besluitgebreken
 def art7_906_lid2_vernietigbaar (b : Beslisser) (bevoegd : Bool) (orgaanBesluit : Option Besluitgebreken) (strekkingVerzet onaanvaardbaar : Bool) : Bool :=
   art7_906_lid2_geldt bevoegd orgaanBesluit strekkingVerzet && art7_904_lid1_vernietigbaar b onaanvaardbaar
 
+/-- Art. 7:906 lid 2 met art. 7:904 lid 2: waar lid 2 geldt, kan de rechter een vernietigde, nietige of te late aanvulling of wijziging vervangen. -/
+@[artikel "7:906" 2, artikel "7:904" 2]
+def art7_906_lid2_rechter (b : Beslisser) (bevoegd : Bool) (orgaanBesluit : Option Besluitgebreken) (strekkingVerzet vernietigd nietig nietOpTijd anders : Bool) : Bool :=
+  art7_906_lid2_geldt bevoegd orgaanBesluit strekkingVerzet && art7_904_lid2_rechter b vernietigd nietig nietOpTijd anders
+
 /-- **Een vaststelling buiten de overeenkomst krijgt de titel overeenkomstig, tenzij de strekking zich verzet. Een orgaanbesluit dat om strijd met redelijkheid en billijkheid vernietigbaar is, valt uit lid 2; een nietig besluit niet.** -/
 @[artikel "7:906"]
 theorem art7_906_stel :
@@ -335,7 +345,8 @@ theorem art7_906_stel :
     art7_906_lid2_geldt true (some ({ gedragRedelijkEnBillijk := false } : Besluitgebreken)) false = false ∧
     art7_906_lid2_geldt true (some ({ gedragRedelijkEnBillijk := false, materieleStrijdMetWetOfStatuten := true } : Besluitgebreken)) false = true ∧
     art7_906_lid2_vernietigbaar .eenPartij true none false true = true ∧
-    art7_906_lid2_vernietigbaar .gezamenlijk true none false true = false := by
+    art7_906_lid2_vernietigbaar .gezamenlijk true none false true = false ∧ art7_906_lid2_vernietigbaar .eenPartij false none false true = false ∧
+    art7_906_lid2_rechter .derde true none false true false false false = true ∧ art7_906_lid2_rechter .derde false none false true false false false = false := by
   decide
 
 /-! ## Afdeling 2: de overeenkomst tot schadevergoeding (art. 7:907–7:910) -/
@@ -390,7 +401,7 @@ structure Inhoud907 where
 def Inhoud907.compleet (i : Inhoud907) : Bool :=
   i.gebeurtenis && i.groepen && i.aantalPersonen && i.vergoeding && i.voorwaarden && i.wijzeVanVaststelling && i.mededelingAdres
 
-/-- **Ontbreekt één van de zeven onderdelen, dan is de overeenkomst niet compleet; ook het adres voor de mededeling telt mee.** -/
+/-- **Zonder het adres voor de mededeling, of zonder de voorwaarden, is de overeenkomst niet compleet.** De andere vijf onderdelen staan in `art7_907_lid3_stel`. -/
 @[artikel "7:907" 2]
 theorem art7_907_lid2_stel :
     ({ gebeurtenis := true, groepen := true, aantalPersonen := true, vergoeding := true, voorwaarden := true, wijzeVanVaststelling := true, mededelingAdres := true } : Inhoud907).compleet = true ∧
@@ -450,15 +461,6 @@ theorem art7_907_lid3_stel :
     art7_907_lid3_afgewezen vol { groepTeKlein := true } = true := by
   decide
 
-/-- **De gronden onder e, f en g wijzen het verzoek elk af, ook alleen: een onvoldoende gewaarborgd belang, een stichting die niet representatief is, en een te kleine groep.** -/
-@[artikel "7:907" 3]
-theorem art7_907_lid3_efg :
-    let vol : Inhoud907 := { gebeurtenis := true, groepen := true, aantalPersonen := true, vergoeding := true, voorwaarden := true, wijzeVanVaststelling := true, mededelingAdres := true }
-    art7_907_lid3_afgewezen vol { belangenOnvoldoendeGewaarborgd := true } = true ∧
-    art7_907_lid3_afgewezen vol { onvoldoendeRepresentatief := true } = true ∧
-    art7_907_lid3_afgewezen vol { groepTeKlein := true } = true := by
-  decide
-
 /-! ### Aanvullen en wijzigen door de rechter (art. 7:907 lid 4) -/
 
 /-- Art. 7:907 lid 4: de rechter kan de overeenkomst "met instemming van partijen" zelf aanvullen of wijzigen, "of die partijen de gelegenheid geven" dat te doen. `rechterWijzigt` is de eerste weg, die alleen met instemming kan; `partijenDoen` is de tweede. -/
@@ -511,51 +513,62 @@ def Einde907.dag : Einde907 → Option Dag
   | .opgezegd d => some d
   | .termijnVerstreken d mededeling => if mededeling then some d else none
 
-/-- Art. 7:907 lid 5: de laatste dag van de nieuwe termijn van twee jaar, die begint op de dag na de gebeurtenis. Dat is een `Verjaringstermijn` met de gebeurtenisdag als feit, zoals in Boek 3 (`dagZelfTeltMee` is niet waar). Zonder gebeurtenis loopt er geen termijn. -/
-@[artikel "7:907" 5, artikel "3:319" 1]
-def art7_907_lid5_laatsteDag (e : Einde907) : Option Dag :=
-  e.dag.map fun d => ({ feit := d, jaren := 2 } : Verjaringstermijn).laatsteDag
+/-- Art. 7:907 lid 5 met 3:319 lid 2: de laatste dag van de schadevordering. Het verzoek (`verzoekOp`) stuit een vordering die dan nog niet is verjaard; `oorspronkelijk` is haar laatste dag zonder stuiting. De nieuwe termijn van twee jaar
+begint op de dag na de gebeurtenis (een `Verjaringstermijn` met de gebeurtenisdag als feit), en maakt de verjaring nooit vroeger dan zij zonder stuiting was geweest. `none`: gestuit, en er loopt nog geen nieuwe termijn. -/
+@[artikel "7:907" 5, artikel "3:319" 1, artikel "3:319" 2]
+def art7_907_lid5_laatsteDag (oorspronkelijk verzoekOp : Dag) (e : Option Einde907) : Option Dag :=
+  if oorspronkelijk < verzoekOp then some oorspronkelijk
+  else (e.bind Einde907.dag).map fun d => max oorspronkelijk ({ feit := d, jaren := 2 } : Verjaringstermijn).laatsteDag
 
-/-- Art. 7:907 lid 5: is de schadevordering tegen de partijen op dag `op` verjaard? Zonder gebeurtenis is zij gestuit en nog niet verjaard. -/
+/-- Art. 7:907 lid 5: is de schadevordering tegen de partijen op dag `op` verjaard? -/
 @[artikel "7:907" 5]
-def art7_907_lid5_verjaard (e : Einde907) (op : Dag) : Bool :=
-  isVerjaard (art7_907_lid5_laatsteDag e) op
+def art7_907_lid5_verjaard (oorspronkelijk verzoekOp : Dag) (e : Option Einde907) (op : Dag) : Bool :=
+  isVerjaard (art7_907_lid5_laatsteDag oorspronkelijk verzoekOp e) op
 
-/-- **Na de gebeurtenis loopt er twee jaar, en daarna is de vordering verjaard. Zonder gebeurtenis, of met een termijn zonder mededeling, begint er niets.** -/
+/-- **Na het verzoek staat de verjaring stil tot de zaak is afgelopen, en daarna is er nog twee jaar.** Dat geldt bij elk van de vier gebeurtenissen; een verstreken termijn zonder mededeling telt niet. -/
 @[artikel "7:907" 5]
-theorem art7_907_lid5_stel (d : Dag) :
-    art7_907_lid5_verjaard (.beslist d) (Kalender.jarenLater d 2) = false ∧
-    art7_907_lid5_verjaard (.beslist d) (Kalender.jarenLater d 2 + 1) = true ∧
-    art7_907_lid5_laatsteDag (.opgezegd d) = some (Kalender.jarenLater d 2) ∧
-    art7_907_lid5_laatsteDag (.termijnVerstreken d false) = none ∧
-    art7_907_lid5_verjaard (.termijnVerstreken d false) (Kalender.jarenLater d 2 + 1) = false := by
-  simp [art7_907_lid5_verjaard, art7_907_lid5_laatsteDag, Einde907.dag, isVerjaard, Verjaringstermijn.laatsteDag]
+theorem art7_907_lid5_stel (o v d : Dag) (h : v ≤ o) (hd : o ≤ Kalender.jarenLater d 2) :
+    (∀ e ∈ [Einde907.beslist d, .termijnVerstreken d true, .afgewezen d, .opgezegd d], art7_907_lid5_laatsteDag o v (some e) = some (Kalender.jarenLater d 2)) ∧
+    art7_907_lid5_laatsteDag o v (some (.termijnVerstreken d false)) = none ∧ art7_907_lid5_verjaard o v none (o + 1) = false ∧
+    art7_907_lid5_verjaard o v (some (.beslist d)) (Kalender.jarenLater d 2) = false ∧
+    art7_907_lid5_verjaard o v (some (.beslist d)) (Kalender.jarenLater d 2 + 1) = true := by
+  simp [art7_907_lid5_verjaard, art7_907_lid5_laatsteDag, Einde907.dag, isVerjaard, Verjaringstermijn.laatsteDag, Nat.not_lt.mpr h, Nat.max_eq_right hd]
+
+/-- **Een verzoek redt geen vordering die al was verjaard, en bekort geen termijn die nog langer liep.** -/
+@[artikel "7:907" 5, artikel "3:319" 2]
+theorem art7_907_lid5_grenzen (o v d : Dag) (e : Option Einde907) :
+    (o < v → art7_907_lid5_laatsteDag o v e = some o) ∧
+    (v ≤ o → Kalender.jarenLater d 2 ≤ o → art7_907_lid5_laatsteDag o v (some (.beslist d)) = some o) := by
+  refine ⟨fun h => by simp [art7_907_lid5_laatsteDag, h], fun h hd => ?_⟩
+  simp [art7_907_lid5_laatsteDag, Einde907.dag, Verjaringstermijn.laatsteDag, Nat.not_lt.mpr h, Nat.max_eq_left hd]
 
 /-! ### Vervaltermijn (art. 7:907 lid 6) -/
 
-/-- Art. 7:907 lid 6: de overeenkomst "kan bepalen" dat een recht vervalt als de gerechtigde niet binnen "een termijn van ten minste één jaar" na de aanvang van de dag volgende op die van zijn bekendheid met de opeisbaarheid aanspraak maakt. `jaren` is de gekozen lengte; die mag niet korter zijn dan één jaar. -/
+/-- Art. 7:907 lid 6: de overeenkomst "kan bepalen" dat een recht vervalt als de gerechtigde niet binnen "een termijn van ten minste één jaar" na de aanvang van de dag volgende op die van zijn bekendheid met de opeisbaarheid aanspraak maakt. `maanden` is de gekozen lengte. -/
 @[artikel "7:907" 6]
-def art7_907_lid6_mag (jaren : Nat) : Bool := decide (1 ≤ jaren)
+def art7_907_lid6_mag (maanden : Nat) : Bool := decide (12 ≤ maanden)
 
-/-- Art. 7:907 lid 6: het recht is vervallen als de gerechtigde niet binnen de termijn aanspraak maakte. `bekendOp`: de dag van bekendheid; `aanspraakOp`: de dag van aanspraak (`none`: nooit). De termijn is die van `Verjaringstermijn`: de dag erna is de eerste dag. -/
+/-- Art. 7:907 lid 6: is het recht op dag `op` vervallen? Ja, als de termijn dan voorbij is en de gerechtigde niet op tijd aanspraak maakte. `bekendOp`: de dag van bekendheid; `aanspraakOp`: de dag van aanspraak (`none`: nog niet). -/
 @[artikel "7:907" 6]
-def art7_907_lid6_vervallen (bekendOp : Dag) (aanspraakOp : Option Dag) (jaren : Nat) : Bool :=
-  art7_907_lid6_mag jaren && !(aanspraakOp.any fun a => decide (a ≤ ({ feit := bekendOp, jaren := jaren } : Verjaringstermijn).laatsteDag))
+def art7_907_lid6_vervallen (bekendOp : Dag) (aanspraakOp : Option Dag) (maanden : Nat) (op : Dag) : Bool :=
+  let laatste := Kalender.maandenLater bekendOp maanden
+  art7_907_lid6_mag maanden && decide (laatste < op) && !(aanspraakOp.any fun a => decide (a ≤ laatste))
 
-/-- **Een vervaltermijn van minder dan een jaar mag niet. Wie binnen het jaar aanspraak maakt, behoudt het recht; wie een dag later aanspraak maakt, verliest het.** -/
+/-- **Een vervaltermijn van minder dan een jaar mag niet.** -/
 @[artikel "7:907" 6]
-theorem art7_907_lid6_jaar :
-    art7_907_lid6_mag 0 = false ∧ art7_907_lid6_mag 1 = true := by
+theorem art7_907_lid6_jaar : art7_907_lid6_mag 11 = false ∧ art7_907_lid6_mag 12 = true := by
   decide
 
-/-- Art. 7:907 lid 6, de grens van het jaar. -/
+/-- **Wie binnen de termijn aanspraak maakt, behoudt het recht; wie een dag te laat is, verliest het.** Zolang de termijn loopt, is er niets vervallen, en een te korte termijn doet niets. -/
 @[artikel "7:907" 6]
-theorem art7_907_lid6_termijn (d : Dag) :
-    art7_907_lid6_vervallen d none 0 = false ∧
-    art7_907_lid6_vervallen d none 1 = true ∧
-    art7_907_lid6_vervallen d (some (Kalender.jarenLater d 1)) 1 = false ∧
-    art7_907_lid6_vervallen d (some (Kalender.jarenLater d 1 + 1)) 1 = true := by
-  simp [art7_907_lid6_vervallen, art7_907_lid6_mag, Verjaringstermijn.laatsteDag]
+theorem art7_907_lid6_termijn (d op : Dag) (a : Option Dag) (m : Nat) :
+    art7_907_lid6_vervallen d none 12 (Kalender.maandenLater d 12) = false ∧
+    art7_907_lid6_vervallen d none 12 (Kalender.maandenLater d 12 + 1) = true ∧
+    art7_907_lid6_vervallen d (some (Kalender.maandenLater d 12)) 12 op = false ∧
+    art7_907_lid6_vervallen d (some (Kalender.maandenLater d 12 + 1)) 12 (Kalender.maandenLater d 12 + 1) = true ∧
+    (m < 12 → art7_907_lid6_vervallen d a m op = false) := by
+  refine ⟨?_, ?_, ?_, ?_, fun h => ?_⟩ <;> simp [art7_907_lid6_vervallen, art7_907_lid6_mag]
+  omega
 
 /-! ### Analogie en opschorting (art. 7:907 lid 7 en 8) -/
 
@@ -588,17 +601,10 @@ theorem art7_907_lid8_stel :
 
 /-! ## Werking na de verbindendverklaring (art. 7:908) -/
 
-/-- Art. 7:908 lid 1: zodra het verzoek is toegewezen, heeft de overeenkomst tussen partijen en de gerechtigden "de gevolgen van een vaststellingsovereenkomst waarbij ieder der gerechtigden als partij geldt". `groepslid`: de gerechtigde hoort tot de groep van art. 7:907 lid 1 (`art7_907_lid1_persoon`). Alleen die gerechtigde wordt partij. -/
-@[artikel "7:908" 1]
-def art7_908_lid1_partij (toegewezen groepslid : Bool) : Bool := toegewezen && groepslid
-
-/-- **Een gerechtigde wordt partij als het verzoek is toegewezen en hij tot de groep behoort. Zonder toewijzing, of buiten de groep, wordt hij het niet.** -/
-@[artikel "7:908" 1, artikel "7:907" 1]
-theorem art7_908_lid1_stel :
-    art7_908_lid1_partij true (art7_907_lid1_persoon false true) = true ∧
-    art7_908_lid1_partij false (art7_907_lid1_persoon false true) = false ∧
-    art7_908_lid1_partij true (art7_907_lid1_persoon false false) = false := by
-  decide
+/-- Art. 7:908 lid 1 tot en met 3: zodra het verzoek is toegewezen, heeft de overeenkomst tussen partijen en de gerechtigden "de gevolgen van een vaststellingsovereenkomst waarbij ieder der gerechtigden als partij geldt". `groepslid`: de gerechtigde hoort tot de groep van art. 7:907 lid 1 (`art7_907_lid1_persoon`).
+Wie op tijd heeft laten weten niet gebonden te willen zijn (`uitgestapt`: `art7_908_lid2_nietGebonden` of `art7_908_lid3_nietGebonden`), wordt geen partij. -/
+@[artikel "7:908" 1, artikel "7:908" 2, artikel "7:908" 3]
+def art7_908_lid1_partij (toegewezen groepslid uitgestapt : Bool) : Bool := toegewezen && groepslid && !uitgestapt
 
 /-- Art. 7:908 lid 2: de rechter bepaalt een termijn van "ten minste drie maanden na" de in art. 1017 lid 3 Rv bedoelde aankondiging van de beschikking. `aankondigingOp`: de dag van die aankondiging (invoer); `termijnEind`: de laatste dag van de termijn. -/
 @[artikel "7:908" 2]
@@ -607,21 +613,21 @@ def art7_908_lid2_termijnGeldig (aankondigingOp termijnEind : Dag) : Bool :=
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "1017" lid 3 voor art7_908_lid2_termijnGeldig omdat "de aankondiging van de beschikking waarvan de termijn van lid 2 loopt"
 
-/-- Art. 7:908 lid 2: een gerechtigde die "binnen een door de rechter te bepalen termijn … door een schriftelijke mededeling" laat weten niet gebonden te willen zijn, is het niet. Die mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn (`mededelingOp`: de dag waarop zij bereikt; `none`: geen mededeling). `schriftelijk`: de mededeling is schriftelijk. `_gegevensOk`: of de gegevens die de rechter de gerechtigde kan laten verstrekken, kloppen; zij doen niets af aan de geldigheid van de mededeling. De tekst zegt dat de mededeling aan de persoon "onder f" van art. 7:907 lid 2 gaat; die persoon staat onder g. Zie BEVINDINGEN.md. De lengte van de termijn (ten minste drie maanden, `art7_908_lid2_termijnGeldig`) controleert deze functie niet: de aanroeper moet die eerst controleren. -/
+/-- Art. 7:908 lid 2: een gerechtigde die "binnen een door de rechter te bepalen termijn … door een schriftelijke mededeling" laat weten niet gebonden te willen zijn, is het niet. Die mededeling telt vanaf de dag van de aankondiging en uiterlijk op de laatste dag van de termijn (`mededelingOp`: de dag waarop zij bereikt; `none`: geen mededeling). `schriftelijk`: de mededeling is schriftelijk. `_gegevensOk`: of de gegevens die de rechter de gerechtigde kan laten verstrekken, kloppen; zij doen niets af aan de geldigheid van de mededeling. De tekst zegt dat de mededeling aan de persoon "onder f" van art. 7:907 lid 2 gaat; die persoon staat onder g. Zie BEVINDINGEN.md. De lengte van de termijn (ten minste drie maanden, `art7_908_lid2_termijnGeldig`) controleert deze functie niet: de aanroeper moet die eerst controleren. -/
 @[artikel "7:908" 2]
 def art7_908_lid2_nietGebonden (_gegevensOk schriftelijk : Bool) (aankondigingOp termijnEind : Dag) (mededelingOp : Option Dag) : Bool :=
-  schriftelijk && mededelingOp.any fun d => decide (aankondigingOp < d) && decide (d ≤ termijnEind)
+  schriftelijk && mededelingOp.any fun d => decide (aankondigingOp ≤ d) && decide (d ≤ termijnEind)
 
-/-- **Een mededeling binnen de termijn werkt; een mededeling op de aankondigingsdag, of na de termijn, niet. Zij moet schriftelijk zijn. De gegevens doen er niet toe.** -/
+/-- **Een mededeling binnen de termijn werkt, ook op de dag van de aankondiging; een mededeling daarvoor of na de termijn niet. Zij moet schriftelijk zijn. De gegevens doen er niet toe.** -/
 @[artikel "7:908" 2, verkeerdeVerwijzing in "7:908" lid 2, staat "7:907" lid 2 onder "f", bedoeld "7:907" lid 2 onder "g"]
-theorem art7_908_lid2_stel (a t : Dag) (h : a + 1 ≤ t) :
+theorem art7_908_lid2_stel (a t : Dag) (h : a + 1 ≤ t) (ha : a ≤ t) :
     art7_908_lid2_nietGebonden true true a t (some (a + 1)) = true ∧
-    art7_908_lid2_nietGebonden true true a t (some a) = false ∧
+    art7_908_lid2_nietGebonden true true a t (some a) = true ∧ art7_908_lid2_nietGebonden true true (a + 1) t (some a) = false ∧
     art7_908_lid2_nietGebonden true true a t (some (t + 1)) = false ∧
     art7_908_lid2_nietGebonden false true a t (some (a + 1)) = true ∧
     art7_908_lid2_nietGebonden true false a t (some (a + 1)) = false ∧
     art7_908_lid2_nietGebonden true true a t none = false := by
-  simp [art7_908_lid2_nietGebonden, h]
+  simp [art7_908_lid2_nietGebonden, h, ha]
 
 /-- **Een termijn telt pas vanaf drie maanden na de aankondiging: één dag korter is te kort.** -/
 @[artikel "7:908" 2]
@@ -634,12 +640,16 @@ theorem art7_908_lid2_drieMaanden :
 @[artikel "7:908" 3]
 def art7_908_lid3_nietGebonden (onbekendBijAankondiging schriftelijk : Bool) (bekendOp : Dag) (mededelingOp : Option Dag)
     (termijnEind : Option Dag) : Bool :=
-  onbekendBijAankondiging && schriftelijk && mededelingOp.any fun d => decide (bekendOp < d) && termijnEind.all (fun t => decide (d ≤ t))
+  onbekendBijAankondiging && schriftelijk && mededelingOp.any fun d => decide (bekendOp ≤ d) && termijnEind.all (fun t => decide (d ≤ t))
 
-/-- Art. 7:908 lid 3, tweede zin: de partij mag daarvoor "een termijn van ten minste zes maanden" stellen, schriftelijk. Lean rekent die vanaf de dag van stellen (`gesteldOp`). De mededeling van naam en woonplaats in dezelfde zin is in de tekst geen voorwaarde, en hier ook niet. -/
+/-- Art. 7:908 lid 3, tweede zin: de partij mag daarvoor "een termijn van ten minste zes maanden" stellen, schriftelijk. Lean rekent die vanaf de dag van stellen (`gesteldOp`). De mededeling van naam en woonplaats (derde zin) is geen voorwaarde voor de termijn; zie `art7_908_lid3_mededeling`. -/
 @[artikel "7:908" 3]
 def art7_908_lid3_termijnGeldig (schriftelijk : Bool) (gesteldOp termijnEind : Dag) : Bool :=
   schriftelijk && decide (Kalender.maandenLater gesteldOp 6 ≤ termijnEind)
+
+/-- Art. 7:908 lid 3, derde zin: wie zo een termijn stelt, deelt daarbij naam en woonplaats mee van degene aan wie de gerechtigde kan schrijven. -/
+@[artikel "7:908" 3]
+def art7_908_lid3_mededeling (termijnGesteld naamEnWoonplaatsGemeld : Bool) : Bool := !termijnGesteld || naamEnWoonplaatsGemeld
 
 /-- **Na het bekend worden van de schade werkt de mededeling tot de gestelde termijn. Was de schade al bij de aankondiging bekend, dan geldt lid 3 niet, en een mondelinge mededeling werkt niet. Een termijn van zes maanden moet schriftelijk zijn gesteld.** -/
 @[artikel "7:908" 3, verkeerdeVerwijzing in "7:908" lid 3, staat "7:907" lid 2 onder "f", bedoeld "7:907" lid 2 onder "g"]
@@ -647,12 +657,14 @@ theorem art7_908_lid3_stel (a : Dag) :
     art7_908_lid3_nietGebonden true true 5 (some 7) none = true ∧
     art7_908_lid3_nietGebonden false true 5 (some 7) none = false ∧
     art7_908_lid3_nietGebonden true false 5 (some 7) none = false ∧
-    art7_908_lid3_nietGebonden true true 5 (some 5) none = false ∧
+    art7_908_lid3_nietGebonden true true 5 (some 5) none = true ∧ art7_908_lid3_nietGebonden true true 5 (some 4) none = false ∧
+    art7_908_lid3_mededeling true false = false ∧ art7_908_lid3_mededeling true true = true ∧ art7_908_lid3_mededeling false false = true ∧
+    art7_908_lid3_termijnGeldig true (Datum.nr ⟨2027, 1, 1⟩) (Datum.nr ⟨2027, 6, 30⟩) = false ∧
     art7_908_lid3_nietGebonden true true 5 (some 7) (some 6) = false ∧
     art7_908_lid3_nietGebonden true true 5 (some 7) (some 8) = true ∧
     art7_908_lid3_termijnGeldig true a (Kalender.maandenLater a 6) = true ∧
     art7_908_lid3_termijnGeldig false a (Kalender.maandenLater a 6) = false := by
-  simp [art7_908_lid3_nietGebonden, art7_908_lid3_termijnGeldig]
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide +kernel, by decide, by decide, ?_, ?_⟩ <;> simp [art7_908_lid3_termijnGeldig]
 
 /-- **Een gerechtigde die geen mededeling doet, is gebonden, ook als de schade al bekend is en de partij een termijn heeft gesteld.** -/
 @[artikel "7:908" 3]
@@ -667,6 +679,16 @@ theorem art7_908_lid3_laatsteDag :
     art7_908_lid3_nietGebonden true true 5 (some 6) (some 6) = true ∧
     art7_908_lid3_nietGebonden true true 5 (some 7) (some 6) = false := by
   decide
+
+/-- **Een gerechtigde wordt partij als het verzoek is toegewezen en hij tot de groep behoort, tenzij hij op tijd is uitgestapt.** -/
+@[artikel "7:908" 1, artikel "7:907" 1]
+theorem art7_908_lid1_stel (t : Bool) :
+    art7_908_lid1_partij true (art7_907_lid1_persoon false true) false = true ∧
+    art7_908_lid1_partij false (art7_907_lid1_persoon false true) false = false ∧
+    art7_908_lid1_partij true (art7_907_lid1_persoon false false) false = false ∧
+    art7_908_lid1_partij t true (art7_908_lid2_nietGebonden true true 10 100 (some 50)) = false ∧
+    art7_908_lid1_partij t true (art7_908_lid3_nietGebonden true true 200 (some 210) none) = false := by
+  cases t <;> decide
 
 /-- De opzegbevoegdheid die een bevrijdingsbeding kan geven (art. 7:908 lid 4). -/
 @[artikel "7:908" 4]
@@ -760,17 +782,17 @@ theorem art7_909_lid1_4_stel :
     art7_909_lid4_toegestaan false = true := by
   decide
 
-/-- Art. 7:909 lid 5, eerste zin: overschrijdt het totaal van de verschuldigde vergoedingen het bedrag dat de partijen die de vergoeding verschuldigd zijn kunnen voldoen, dan worden de nadien nog verschuldigde vergoedingen "naar evenredigheid verminderd tot het beloop van het dan nog overgebleven bedrag". `totaalTeVoldoen`: het in de overeenkomst vastgestelde bedrag; `alVoldaan`: wat tot dan is betaald; `totaalVerschuldigd`: de som van alle verschuldigde vergoedingen; `nadien`: de nog verschuldigde vergoedingen. `afwijkendeWijze`: de overeenkomst kiest een andere vermindering (tweede zin); dan is het resultaat `none`, want die wijze is hier niet uitgewerkt. Eis (samenhang): `nadien.sum + alVoldaan = totaalVerschuldigd`; zonder die eis kan een vergoeding hoger uitkomen dan in `nadien` (zie `art7_909_lid5_geenStijging`). -/
+/-- Art. 7:909 lid 5, eerste zin: overschrijdt het totaal van de verschuldigde vergoedingen het bedrag dat de partijen die de vergoeding verschuldigd zijn kunnen voldoen, dan worden de nadien nog verschuldigde vergoedingen "naar evenredigheid verminderd tot het beloop van het dan nog overgebleven bedrag". `totaalTeVoldoen`: het in de overeenkomst vastgestelde bedrag; `alVoldaan`: wat tot dan is betaald; `totaalVerschuldigd`: de som van alle verschuldigde vergoedingen; `nadien`: de nog verschuldigde vergoedingen. `afwijkendeWijze`: de overeenkomst kiest een andere wijze van vermindering (tweede zin); bij een overschrijding is het resultaat dan `none`, want die wijze staat in de overeenkomst. Zonder overschrijding is er niets te verminderen. Eis (samenhang): `nadien.sum + alVoldaan = totaalVerschuldigd`; zonder die eis kan een vergoeding hoger uitkomen dan in `nadien` (zie `art7_909_lid5_geenStijging`). -/
 @[artikel "7:909" 5]
 def art7_909_lid5_nadien (totaalTeVoldoen alVoldaan totaalVerschuldigd : Nat) (nadien : List Nat) (afwijkendeWijze : Bool) : Option (List Nat) :=
-  if afwijkendeWijze then none
-  else if totaalTeVoldoen < totaalVerschuldigd then some (evenredig (totaalTeVoldoen - alVoldaan) nadien)
+  if totaalTeVoldoen < totaalVerschuldigd then
+    (if afwijkendeWijze then none else some (evenredig (totaalTeVoldoen - alVoldaan) nadien))
   else some nadien
 
-/-- Art. 7:909 lid 5, derde zin: de betaling van een nog verschuldigde vergoeding kan worden opgeschort "indien … op redelijke gronden kan worden betwijfeld welk bedrag dient te worden voldaan", in verband met die vermindering. `redelijkeGronden`: die open norm (invoer). -/
+/-- Art. 7:909 lid 5, derde zin: de betaling van een nog verschuldigde vergoeding kan worden opgeschort "indien in verband met het in de eerste en tweede zin bepaalde op redelijke gronden kan worden betwijfeld welk bedrag dient te worden voldaan". `vastBedrag`: de partijen kunnen met een vastgesteld bedrag volstaan (eerste zin);
+`redelijkeTwijfel`: die open norm (invoer). Dat het totaal al te hoog is, hoeft niet vast te staan. -/
 @[artikel "7:909" 5]
-def art7_909_lid5_opschorten (totaalTeVoldoen totaalVerschuldigd : Nat) (redelijkeGronden : Bool) : Bool :=
-  decide (totaalTeVoldoen < totaalVerschuldigd) && redelijkeGronden
+def art7_909_lid5_opschorten (vastBedrag redelijkeTwijfel : Bool) : Bool := vastBedrag && redelijkeTwijfel
 
 /-- **Overschrijdt het totaal het bedrag, dan krijgen de nog verschuldigde vergoedingen naar evenredigheid samen niet meer dan wat er nog is. Overschrijdt het niet, dan blijven zij staan.** -/
 @[artikel "7:909" 5]
@@ -778,16 +800,14 @@ theorem art7_909_lid5_stel :
     art7_909_lid5_nadien 100 20 120 [60, 40] false = some [48, 32] ∧
     art7_909_lid5_nadien 100 20 90 [30, 40] false = some [30, 40] ∧
     art7_909_lid5_nadien 100 20 120 [60, 40] true = none ∧
-    art7_909_lid5_opschorten 100 120 true = true ∧
-    art7_909_lid5_opschorten 100 90 true = false ∧
-    art7_909_lid5_opschorten 100 120 false = false := by
+    art7_909_lid5_nadien 100 20 90 [30, 40] true = some [30, 40] ∧
+    art7_909_lid5_nadien 100 20 100 [40, 40] true = some [40, 40] := by
   decide
 
-/-- **Is het totaal precies gelijk aan wat te voldoen is, dan overschrijdt het niet: er is dan niets te verminderen en niets op te schorten.** -/
+/-- **Is het fonds misschien te klein, dan mag de betaling wachten, ook als dat nog niet vaststaat.** Zonder redelijke twijfel, of zonder vast bedrag, niet. -/
 @[artikel "7:909" 5]
-theorem art7_909_lid5_opschortenBijGelijk :
-    art7_909_lid5_opschorten 100 100 true = false ∧
-    art7_909_lid5_opschorten 100 101 true = true := by
+theorem art7_909_lid5_twijfel :
+    art7_909_lid5_opschorten true true = true ∧ art7_909_lid5_opschorten true false = false ∧ art7_909_lid5_opschorten false true = false := by
   decide
 
 /-- **De nog verschuldigde vergoedingen samen blijven binnen het bedrag dat na de betaling nog overblijft.** -/
@@ -798,7 +818,7 @@ theorem art7_909_lid5_nietMeer (tv av tot : Nat) (nadien l : List Nat) (h : tv <
   subst hl
   exact evenredig_nietMeer _ _
 
-/-- **Met de samenhang komt geen nog verschuldigde vergoeding hoger uit dan zij was: het restant gaat naar evenredigheid, en elk bedrag (`l` tegenover `nadien`, paar voor paar) blijft onder het oorspronkelijke. Zonder die samenhang kan een vergoeding juist omhoog gaan.** -/
+/-- **Met de samenhang komt geen nog verschuldigde vergoeding hoger uit dan zij was: het restant gaat naar evenredigheid, en elk bedrag (`l` tegenover `nadien`, paar voor paar) blijft onder het oorspronkelijke.** Kloppen de bedragen niet met elkaar, dan kan de uitkomst hoger zijn; zie `art7_909_lid5_zonderSamenhang`. -/
 @[artikel "7:909" 5]
 theorem art7_909_lid5_geenStijging (tv av tot : Nat) (nadien l : List Nat) (h : tv < tot)
     (hs : nadien.sum + av = tot)
@@ -820,6 +840,9 @@ theorem art7_909_lid5_geenStijging (tv av tot : Nat) (nadien l : List Nat) (h : 
   subst hl
   exact key nadien fun d _ => Nat.div_le_of_le_mul (Nat.mul_le_mul hb (Nat.le_refl d))
 
+/-- **Zonder die samenhang gaat een vergoeding omhoog**: hier 20 in plaats van 10, omdat het opgegeven totaal niet klopt. -/
+theorem art7_909_lid5_zonderSamenhang : art7_909_lid5_nadien 20 0 30 [10] false = some [20] := by decide
+
 /-- Art. 7:910 lid 1: zijn naast de partijen die de vergoeding hebben toegezegd "andere schuldenaren hoofdelijk aansprakelijk", dan geldt art. 6:14 overeenkomstig, en "wordt de overeenkomst geacht mede een beding in te houden als in die bepaling bedoeld", tenzij van een andere bedoeling blijkt. `andereVerdeling`: de verdeling van die andere schuldenaren (art. 6:6); alleen `hoofdelijk` telt. `andersBedoeld`: er blijkt een andere bedoeling (invoer). Het beding van art. 6:14 is de toezegging om de vordering te verminderen met de bijdrage: deze regel levert `true` als die toezegging geacht wordt te zijn gedaan. -/
 @[artikel "7:910" 1, artikel "6:14", artikel "6:6"]
 def art7_910_lid1_beding (andereVerdeling : VerdelingAansprakelijkheid) (andersBedoeld : Bool) : Bool :=
@@ -835,10 +858,10 @@ theorem art7_910_lid1_stel (bijdrage vordering : Nat) :
     art6_14_bijdrageNaAfstand bijdrage vordering true (art7_910_lid1_beding .gelijk false) = (bijdrage, vordering) := by
   simp [art7_910_lid1_beding, art6_14_bijdrageNaAfstand]
 
-/-- Art. 7:910 lid 2: de partijen die "door betaling van een in de overeenkomst vastgesteld bedrag" hebben voldaan, en na de gerechtigden nog een restant over hebben, kunnen de rechter vragen dat restant uit te keren. `voldaanMetVastBedrag`: die betaling (invoer); `restant`: het overgebleven bedrag. -/
+/-- Art. 7:910 lid 2: de partijen die "door betaling van een in de overeenkomst vastgesteld bedrag" hebben voldaan, en na de gerechtigden nog een restant over hebben, kunnen de rechter vragen dat restant uit te keren. Zijn het er meer, dan "gezamenlijk". `voldaanMetVastBedrag`: die betaling (invoer); `allenVerzoeken`: elke partij die zich verbond, doet mee aan het verzoek; `restant`: het overgebleven bedrag. -/
 @[artikel "7:910" 2]
-def art7_910_lid2_verzoek (voldaanMetVastBedrag : Bool) (restant : Nat) : Bool :=
-  voldaanMetVastBedrag && decide (0 < restant)
+def art7_910_lid2_verzoek (voldaanMetVastBedrag allenVerzoeken : Bool) (restant : Nat) : Bool :=
+  voldaanMetVastBedrag && allenVerzoeken && decide (0 < restant)
 
 /-- Art. 7:910 lid 2: bij meer partijen gaat het restant "in evenredigheid van ieders bijdrage" naar elke partij. `bijdragen`: de bijdrage van elke partij. -/
 @[artikel "7:910" 2]
@@ -858,12 +881,13 @@ def art7_910_lid2_afgewezen (verzoek : Restantverzoek) (geheelAannemelijk deelAa
   | .geheel => !geheelAannemelijk
   | .deel => !deelAannemelijk
 
-/-- **Het restant gaat naar evenredigheid van de bijdragen. Een verzoek wordt afgewezen volgens de grond die bij die soort verzoek hoort.** -/
+/-- **Alleen samen kunnen de betalers het restant terugvragen, en het gaat naar evenredigheid van de bijdragen. Een verzoek wordt afgewezen volgens de grond die bij die soort verzoek hoort.** -/
 @[artikel "7:910" 2]
 theorem art7_910_lid2_stel :
-    art7_910_lid2_verzoek true 100 = true ∧
-    art7_910_lid2_verzoek true 0 = false ∧
-    art7_910_lid2_verzoek false 100 = false ∧
+    art7_910_lid2_verzoek true true 100 = true ∧
+    art7_910_lid2_verzoek true false 100 = false ∧
+    art7_910_lid2_verzoek true true 0 = false ∧
+    art7_910_lid2_verzoek false true 100 = false ∧
     art7_910_lid2_uitkering 100 [1, 3] = [25, 75] ∧
     art7_910_lid2_afgewezen .geheel false true = true ∧
     art7_910_lid2_afgewezen .geheel true false = false ∧
@@ -874,8 +898,8 @@ theorem art7_910_lid2_stel :
 /-- **Een restant van één cent is ook een restant, dus de partij kan uitkering verzoeken. Zonder voldoening door het vaste bedrag kan zij dat niet.** -/
 @[artikel "7:910" 2]
 theorem art7_910_lid2_eenCent :
-    art7_910_lid2_verzoek true 1 = true ∧
-    art7_910_lid2_verzoek false 1 = false := by
+    art7_910_lid2_verzoek true true 1 = true ∧
+    art7_910_lid2_verzoek false true 1 = false := by
   decide
 
 end Wetgeving.BurgerlijkWetboek
