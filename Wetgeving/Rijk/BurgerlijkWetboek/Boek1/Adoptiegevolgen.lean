@@ -113,8 +113,8 @@ theorem art1_229_lid5_ontzeggen (v : Adoptieomgangsverzoeker) (op : Dag) :
 /-- **De vroegere ouder kan een jaar na een ontzegging opnieuw vragen, zonder nieuwe feiten.** Een kind onder de twaalf dat zijn belangen nog niet kan waarderen, kan de rechter er niet zelf toe brengen. -/
 theorem art1_229_lid5_wijzigen :
     let o : Omgangsbeslissing := .ontzegd { gewijsde := Datum.nr ⟨2023, 2, 9⟩ }
-    Adoptieomgangsverzoeker.vroegereOuder.kanWijzigen o (Datum.nr ⟨2024, 2, 8⟩) false = false ∧ Adoptieomgangsverzoeker.vroegereOuder.kanWijzigen o (Datum.nr ⟨2024, 2, 9⟩) false = true ∧
+    Adoptieomgangsverzoeker.vroegereOuder.kanWijzigen o (Datum.nr ⟨2024, 2, 9⟩) false = false ∧ Adoptieomgangsverzoeker.vroegereOuder.kanWijzigen o (Datum.nr ⟨2024, 2, 10⟩) false = true ∧
       Adoptieomgangsverzoeker.vroegereOuder.kanWijzigen o (Datum.nr ⟨2023, 6, 1⟩) true = true ∧
-      (Adoptieomgangsverzoeker.kind 12 false).kanWijzigen o (Datum.nr ⟨2024, 2, 9⟩) false = true ∧ (Adoptieomgangsverzoeker.kind 11 false).kanWijzigen o (Datum.nr ⟨2024, 2, 9⟩) false = false := by decide +kernel
+      (Adoptieomgangsverzoeker.kind 12 false).kanWijzigen o (Datum.nr ⟨2024, 2, 10⟩) false = true ∧ (Adoptieomgangsverzoeker.kind 11 false).kanWijzigen o (Datum.nr ⟨2024, 2, 10⟩) false = false := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

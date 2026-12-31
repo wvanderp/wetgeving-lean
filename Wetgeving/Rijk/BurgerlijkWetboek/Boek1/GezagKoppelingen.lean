@@ -52,8 +52,8 @@ def art1_253a_lid4_wijzigen (verbod : Option Ontzegging) (op : Dag) (omstandighe
 
 /-- **Een gewone zorgverdeling staat vast tot er iets verandert, hoe lang het ook duurt; een contactverbod kan na een jaar opnieuw worden bekeken.** -/
 theorem art1_253a_lid4_naEenJaar : (∀ op, art1_253a_lid4_wijzigen none op false false = false ∧ art1_253a_lid4_wijzigen none op true false = true) ∧
-    art1_253a_lid4_wijzigen (some { gewijsde := Datum.nr ⟨2023, 2, 9⟩ }) (Datum.nr ⟨2024, 2, 8⟩) false false = false ∧
-    art1_253a_lid4_wijzigen (some { gewijsde := Datum.nr ⟨2023, 2, 9⟩ }) (Datum.nr ⟨2024, 2, 9⟩) false false = true := by
+    art1_253a_lid4_wijzigen (some { gewijsde := Datum.nr ⟨2023, 2, 9⟩ }) (Datum.nr ⟨2024, 2, 9⟩) false false = false ∧
+    art1_253a_lid4_wijzigen (some { gewijsde := Datum.nr ⟨2023, 2, 9⟩ }) (Datum.nr ⟨2024, 2, 10⟩) false false = true := by
   refine ⟨fun op => ⟨rfl, rfl⟩, by decide +kernel, by decide +kernel⟩
 
 /-! ## De naam bij gezag met een ander (art. 1:253t lid 5) -/

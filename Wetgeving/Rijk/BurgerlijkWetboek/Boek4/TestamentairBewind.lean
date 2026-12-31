@@ -255,9 +255,9 @@ def art4_161_lid4_verjaard (eindeBewind op : Dag) : Bool := art1_377_verjaard ei
 /-- Art. 4:161 lid 4: wat er uit de voogdijrekening (paragraaf 10 en 11: art. 1:360–1:362 en 1:372–1:376) verder overeenkomstig geldt. Art. 1:374 lid 3 (niet meewerken) verwijst naar art. 771 en volgende Rv en staat hier niet in. -/
 @[artikel "4:161" 4]
 inductive Voogdijrekeningregel where
-  /-- Art. 1:372: de kosten van de eindrekening zijn voor de rechthebbende, voor zover zij op hem te verhalen zijn; de bewindvoerder schiet ze voor. De ouders en de Staat, die art. 1:372 bij een kind noemt, passen niet bij een bewind. -/
-  | kostenVoorRechthebbende (verhaalbaar : Bool)
-  /-- Art. 1:375: een kwijting voordat er rekening is afgelegd, is vernietigbaar. -/
+  /-- Art. 1:372: de kosten van de eindrekening zijn voor de rechthebbende, voor zover zij op hem te verhalen zijn (hoeveel: `art1_372_kosten`); de bewindvoerder schiet ze voor. De ouders en de Staat, die art. 1:372 bij een kind noemt, passen niet bij een bewind. -/
+  | kostenVoorRechthebbende (kosten verhaalbaar : Nat)
+  /-- Art. 1:375: een kwijting voordat er rekening is afgelegd, is vernietigbaar; `rekeningAfgelegd`: dat was toen al gebeurd. -/
   | kwijtingVooraf (rekeningAfgelegd : Bool)
   /-- Art. 1:376: rente over wat de rechthebbende de bewindvoerder schuldig is, pas na sluiting en verzuim. -/
   | renteRechthebbende (rekeningGesloten inVerzuim : Bool)
@@ -276,18 +276,18 @@ inductive Voogdijrekeningregel where
 /-- Art. 4:161 lid 4: treedt het gevolg van die bepaling in, of kan de kantonrechter het bevelen? -/
 @[artikel "4:161" 4]
 def Voogdijrekeningregel.gevolg : Voogdijrekeningregel → Bool
-  | .kostenVoorRechthebbende v => art1_372_kosten v false == .minderjarige
-  | .kwijtingVooraf afgelegd => art1_375_vernietigbaar true afgelegd true
+  | .kostenVoorRechthebbende kosten verhaalbaar => decide (0 < art1_372_kosten kosten verhaalbaar 0 .minderjarige)
+  | .kwijtingVooraf afgelegd => art1_375_vernietigbaar { op := 1, rekeningAfgelegd := if afgelegd then some 0 else none } true
   | .renteRechthebbende gesloten verzuim => art1_376_rente gesloten verzuim
   | .kantonrechterBeslistGeschil verschil => verschil
-  | .onderzoekskostenVoorBewindvoerder slecht => art1_360_kostenVoorVoogd slecht
+  | .onderzoekskostenVoorBewindvoerder slecht => Rekeningmaatregel.kostenVoorVoogd.kan false slecht false
   | .blijftTerGriffie periodiek => periodiek
   | .schadeVaststellen blijkt slecht => blijkt && slecht
   | .eindrekeningAanErfgenamen overleden => art1_373_aan overleden true false == .erfgenamen
 
 /-- **Tekent de zoon op zijn dertigste dat alles in orde was zonder ooit een rekening te hebben gezien, dan kan hij daarop terugkomen**, net als een pupil bij zijn voogd. -/
 theorem art4_161_lid4_kwijting : (Voogdijrekeningregel.kwijtingVooraf false).gevolg = true ∧ (Voogdijrekeningregel.kwijtingVooraf true).gevolg = false ∧ (Voogdijrekeningregel.renteRechthebbende false true).gevolg = false ∧ (Voogdijrekeningregel.renteRechthebbende true true).gevolg = true ∧
-    (Voogdijrekeningregel.kostenVoorRechthebbende true).gevolg = true ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder false).gevolg = false ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder true).gevolg = true ∧ (Voogdijrekeningregel.schadeVaststellen true false).gevolg = false ∧
+    (Voogdijrekeningregel.kostenVoorRechthebbende 1000 400).gevolg = true ∧ (Voogdijrekeningregel.kostenVoorRechthebbende 1000 0).gevolg = false ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder false).gevolg = false ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder true).gevolg = true ∧ (Voogdijrekeningregel.schadeVaststellen true false).gevolg = false ∧
     (Voogdijrekeningregel.schadeVaststellen true true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen false).gevolg = false := by decide
 
 theorem art4_161_lid4_vijfJaar : art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 1⟩) = false ∧ art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) = true := by decide +kernel

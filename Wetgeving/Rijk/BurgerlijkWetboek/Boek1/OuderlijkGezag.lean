@@ -1032,7 +1032,7 @@ def art1_253j_schade (slechtBewind : Bool) (schade waarvanVruchten : Nat) (heeft
 /-- **Een ouder hoeft het kind de gemiste rente niet te vergoeden die hij zelf had mogen houden**; zonder vruchtgenot wel. Bij goed bewind is hij niets verschuldigd. -/
 theorem art1_253j_rente : art1_253j_schade true 1000 200 true = 800 ∧ art1_253j_schade true 1000 200 false = 1000 ∧ ∀ s v g, art1_253j_schade false s v g = 0 := ⟨rfl, rfl, fun _ _ _ => rfl⟩
 
-/-- Art. 1:253k: de voogdijregels die ook voor het bewind van ouders gelden: art. 1:342 lid 2, 1:344–1:357 en 1:370. Zij staan in `BewindVoogd.lean`. -/
+/-- Art. 1:253k: de voogdijregels die ook voor het bewind van ouders gelden: art. 1:342 lid 2, 1:344–1:357 en 1:370. Zij staan in `VoogdijBewind.lean`. -/
 @[artikel "1:253k"]
 def art1_253k_vanToepassing (artikelnummer : Nat) (lid : Nat := 0) : Bool :=
   (artikelnummer == 342 && lid == 2) || decide (344 ≤ artikelnummer && artikelnummer ≤ 357) || artikelnummer == 370

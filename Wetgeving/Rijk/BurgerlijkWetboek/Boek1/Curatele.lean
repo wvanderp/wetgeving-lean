@@ -198,7 +198,7 @@ def Curandushandeling.bekwaam (h : Curandushandeling) (grond : Art1_378_Grond) (
 
 /-- **Een verslaafde onder curatele kan zelf een kind erkennen, iemand met dementie niet zonder rechter.** Met zijn huis kan geen van beiden iets doen zonder de curator. -/
 theorem art1_382_verslaafde : Curandushandeling.familierechtelijk.bekwaam .drankOfDrugs .geen = true ∧ Curandushandeling.familierechtelijk.bekwaam .toestand .geen = false ∧
-    ∀ g m, (Curandushandeling.gewoon (.beschikken false) m).bekwaam g .geen = false := by refine ⟨rfl, rfl, fun g m => rfl⟩
+    ∀ g m, (Curandushandeling.gewoon (.beschikken none) m).bekwaam g .geen = false := by refine ⟨rfl, rfl, fun g m => rfl⟩
 
 /-- **"Je mag een auto kopen" kan mondeling, "je mag je inboedel inrichten" alleen op papier, "doe maar wat je wilt" helemaal niet.** Bij een minderjarige (art. 1:234 lid 2) geldt die vormeis niet. -/
 theorem art1_381_vorm (g : Art1_378_Grond) : let koop := Curandushandeling.gewoon .overig false
@@ -206,7 +206,7 @@ theorem art1_381_vorm (g : Art1_378_Grond) : let koop := Curandushandeling.gewoo
 
 /-- **De curator kan geen toestemming geven voor wat hij zelf niet mag.** Vindt hij goed dat de betrokkene zijn huis verkoopt, dan is die pas bekwaam als de kantonrechter de curator had gemachtigd (art. 1:386 lid 1 met 1:345 lid 1 onder a). -/
 theorem art1_381_huis (g : Art1_378_Grond) (t : Curatortoestemming) (h : Voogdhandeling) : (art1_386_machtigingNodig h = true → (Curandushandeling.gewoon h false).bekwaam g t = false) ∧
-    (Curandushandeling.gewoon (.beschikken false) false).bekwaam g (.handeling true) = false ∧ (Curandushandeling.gewoon (.beschikken false) true).bekwaam g (.handeling true) = true := by
+    (Curandushandeling.gewoon (.beschikken none) false).bekwaam g (.handeling true) = false ∧ (Curandushandeling.gewoon (.beschikken none) true).bekwaam g (.handeling true) = true := by
   refine ⟨fun k => by simp [Curandushandeling.bekwaam, curatorBevoegd, k], by cases g <;> rfl, by cases g <;> rfl⟩
 
 /-- **In de zorg telt ook een mondelinge toestemming voor alle behandelingen, en gaat een andere wet voor.** Daar geldt art. 1:453, niet lid 3. -/
@@ -278,13 +278,13 @@ theorem art1_385_eindrekening (e : Woonsituatie) (c : Option Plaats) (v m b : Bo
     art1_385_eindrekeningAan false true false m = .meerderjarigGewordene ∧ art1_385_eindrekeningAan false true true m = .opvolger ∧ art1_385_eindrekeningAan false false false true = .overblijvendeVoogd ∧ art1_385_verzorging = .latenVerzorgen := by
   cases m <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 1:385 lid 1 met 1:372: wie de kosten van de eindrekening draagt. `.minderjarige` is hier de betrokkene; zie `art1_445_rekeningkosten` over de ouders. -/
+/-- Art. 1:385 lid 1 met 1:372: welk deel van de kosten van de eindrekening elk draagt. `.minderjarige` is hier de betrokkene; zie `art1_445_rekeningkosten` over de ouders. -/
 @[artikel "1:385" 1]
-def art1_385_rekeningkosten (verhaalbaarOpBetrokkene verhaalbaarOpOuders : Bool) : Kostendrager := art1_372_kosten verhaalbaarOpBetrokkene verhaalbaarOpOuders
+def art1_385_rekeningkosten (kosten verhaalbaarOpBetrokkene verhaalbaarOpOuders : Nat) : Kostendrager → Nat := art1_372_kosten kosten verhaalbaarOpBetrokkene verhaalbaarOpOuders
 
-/-- Art. 1:385 lid 1 met 1:375: een kwijting die de betrokkene geeft voordat de curator rekening heeft afgelegd, is van zijn kant vernietigbaar. -/
+/-- Art. 1:385 lid 1 met 1:375: een kwijting die de betrokkene na de curatele geeft voordat de curator rekening heeft afgelegd, is van zijn kant vernietigbaar. -/
 @[artikel "1:385" 1]
-def art1_385_kwijtingVernietigbaar (betreftCuratele rekeningAfgelegd doorBetrokkene : Bool) : Bool := art1_375_vernietigbaar betreftCuratele rekeningAfgelegd doorBetrokkene
+def art1_385_kwijtingVernietigbaar (a : Voogdafspraak) (beroepDoorBetrokkene : Bool) : Bool := art1_375_vernietigbaar a beroepDoorBetrokkene
 
 /-- Art. 1:385 lid 1 met 1:376: draagt wat de betrokkene de curator schuldig blijft rente? -/
 @[artikel "1:385" 1]
@@ -295,9 +295,9 @@ def art1_385_rente (rekeningGesloten inVerzuim : Bool) : Bool := art1_376_rente 
 def art1_385_vorderingVerjaard (eindeTaak op : Dag) : Bool := art1_377_verjaard eindeTaak op
 
 /-- **Tekent iemand na zijn curatele voor akkoord zonder de rekening te hebben gezien, dan kan hij daarop terugkomen**, maar zijn vordering op de curator verjaart na vijf jaar. -/
-theorem art1_385_naEinde (v o : Bool) : art1_385_kwijtingVernietigbaar true false true = true ∧ art1_385_kwijtingVernietigbaar true true true = false ∧ art1_385_kwijtingVernietigbaar true false false = false ∧ art1_385_rente false v = false ∧ art1_385_rente true true = true ∧
-    art1_385_rekeningkosten true o = .minderjarige ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) = true := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
+theorem art1_385_naEinde (v : Bool) (o : Nat) : art1_385_kwijtingVernietigbaar { op := 10 } true = true ∧ art1_385_kwijtingVernietigbaar { op := 10, rekeningAfgelegd := some 9 } true = false ∧ art1_385_kwijtingVernietigbaar { op := 10 } false = false ∧ art1_385_rente false v = false ∧ art1_385_rente true true = true ∧
+    art1_385_rekeningkosten 1000 1000 o .minderjarige = 1000 ∧ art1_385_rekeningkosten 1000 400 0 .staat = 600 ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) = true := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:386 lid 1: de curator legt elk jaar rekening af, tenzij de kantonrechter een ander tijdstip bepaalt, net als een bewindvoerder (art. 1:445 lid 1); een voogd alleen als de kantonrechter dat vraagt (art. 1:359). -/
 @[artikel "1:386" 1]
@@ -308,14 +308,14 @@ theorem art1_386_jaarlijks (v d : Dag) : art1_386_rekeningVoor (Datum.nr ⟨2024
     beschermerAansprakelijk true true = true ∧ beschermerAansprakelijk true false = false := ⟨by decide +kernel, rfl, rfl, rfl, rfl⟩
 
 /-- **De curator heeft voor de verkoop van het huis de kantonrechter nodig, ook als de betrokkene het zelf wil.** Bij bewind volstaat diens toestemming (art. 1:441 lid 2). -/
-theorem art1_386_huis : art1_386_machtigingNodig (.beschikken false) = true ∧ art1_441_mag (.beschikken false) (some .rechthebbende) true = true := by decide
+theorem art1_386_huis : art1_386_machtigingNodig (.beschikken none) = true ∧ art1_441_mag (.beschikken false) (some .rechthebbende) true = true := by decide
 
-/-- **Een curator heeft voor elke belegging de kantonrechter nodig, behalve op een geblokkeerde rekening; een bewindvoerder alleen als het meer is dan gewoon beheer.** -/
-theorem art1_386_beleggen (b : Bool) : art1_386_machtigingNodig (.beleggen b) = !b ∧ (Bewindshandeling.beschikken true).toestemmingNodig = false ∧ (Bewindshandeling.beschikken false).toestemmingNodig = true := ⟨rfl, rfl, rfl⟩
+/-- **Een curator heeft voor elke belegging de kantonrechter nodig, behalve op een geblokkeerde rekening op naam van de betrokkene; een bewindvoerder alleen als het meer is dan gewoon beheer.** -/
+theorem art1_386_beleggen (b : Belegging) : art1_386_machtigingNodig (.beleggen b) = !b.vrij ∧ (Bewindshandeling.beschikken true).toestemmingNodig = false ∧ (Bewindshandeling.beschikken false).toestemmingNodig = true := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 1:386 lid 1 met 1:338 en 1:340: de uiterste dag waarop de curator de gelden en effecten opgeeft en de boedelbeschrijving inlevert, vanaf het begin van zijn taak. -/
 @[artikel "1:386" 1]
-def art1_386_opgaveVoor (o : Voogdopgave) (beginTaak : Dag) (verlengdTot : Option Dag := none) : Option Dag := o.uiterlijk beginTaak verlengdTot
+def art1_386_opgaveVoor (o : Voogdopgave) (beginTaak : Dag) (verlenging : Option Boedeltermijnverlenging := none) : Option Dag := o.uiterlijk beginTaak verlenging
 
 /-- Art. 1:386 lid 1 met 1:339: volstaat een ondertekende verklaring in plaats van de boedelbeschrijving? -/
 @[artikel "1:386" 1]
@@ -323,32 +323,77 @@ def art1_386_verklaringVolstaat (vermogen : Nat) (rechterVraagtBeschrijving : Bo
 
 /-- Art. 1:386 lid 1 met 1:344: mag de curator effecten aan toonder daar bewaren? -/
 @[artikel "1:386" 1]
-def art1_386_bewaring (b : Bewaarplaats) (kantonrechterBepaaltAnders : Bool) : Bool := b.toegestaan kantonrechterBepaaltAnders
+def art1_386_bewaring (b : Bewaarplaats) (bepaald : Option (List Bewaarplaats) := none) : Bool := b.toegestaan bepaald
 
 /-- Art. 1:386 lid 1 met 1:363 en 1:364: loopt de zekerheid die de curator op bevel van de kantonrechter stelde nog? -/
 @[artikel "1:386" 1]
-def art1_386_zekerheidLoopt (rekeningGoedgekeurd vorderingenVerjaard : Bool) : Bool := art1_364_zekerheidLoopt rekeningGoedgekeurd vorderingenVerjaard
+def art1_386_zekerheidLoopt (z : Zekerheidsverloop) (op : Dag) : Bool := art1_364_zekerheidLoopt z op
 
-/-- **Een curator begint met een boedelbeschrijving, net als een voogd**: de gelden binnen acht weken, de beschrijving binnen acht maanden, tenzij het vermogen klein is. Toondereffecten thuis bewaren mag alleen als de kantonrechter dat goedvindt. -/
+/-- **Een curator begint met een boedelbeschrijving, net als een voogd**: de gelden binnen acht weken, de beschrijving binnen acht maanden, tenzij het vermogen klein is. Toondereffecten thuis bewaren mag alleen als de kantonrechter dat bepaalt. -/
 theorem art1_386_boedel : art1_386_opgaveVoor .geldenEnEffecten (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 4, 5⟩) ∧ art1_386_opgaveVoor .boedelbeschrijving (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 10, 9⟩) ∧
-    art1_386_verklaringVolstaat 11250 = true ∧ art1_386_verklaringVolstaat 11251 = false ∧ art1_386_verklaringVolstaat 100 true = false ∧ art1_386_bewaring .anders false = false ∧ art1_386_bewaring .bankInNederland false = true ∧
-    art1_386_zekerheidLoopt false false = true ∧ art1_386_zekerheidLoopt true false = false := by decide +kernel
+    art1_386_verklaringVolstaat 11250 = true ∧ art1_386_verklaringVolstaat 11251 = false ∧ art1_386_verklaringVolstaat 100 true = false ∧ art1_386_bewaring (.anders "thuis") = false ∧ art1_386_bewaring .bankInNederland = true ∧
+    art1_386_bewaring (.anders "thuis") (some [.anders "thuis"]) = true ∧ art1_386_zekerheidLoopt {} 10 = true ∧ art1_386_zekerheidLoopt { eindrekeningGoedgekeurd := some 10 } 10 = false := by decide +kernel
 
 /-- Art. 1:386 lid 1 met 1:347: is wat de curator namens de betrokkene deed vernietigbaar omdat hij de machtiging van de kantonrechter miste? Alleen van de kant van de betrokkene, en niet tegenover een wederpartij te goeder trouw die iets betaalde, of als er geen nadeel is. -/
 @[artikel "1:386" 1]
-def art1_386_vernietigbaar (h : Voogdhandeling) (machtiging vanBetrokkene goedeTrouw omNiet nadeel : Bool) : Bool := !curatorBevoegd h machtiging && art1_347_vernietigbaar h vanBetrokkene goedeTrouw omNiet nadeel
+def art1_386_vernietigbaar (h : Voogdhandeling) (machtiging vanBetrokkene goedeTrouw omNiet nadeel : Bool) : Bool := art1_347_vernietigbaar h machtiging vanBetrokkene goedeTrouw omNiet nadeel
 
 /-- Art. 1:386 lid 1 met 1:337 lid 2: voert de curator slecht bewind, dan is hij "voor de daardoor veroorzaakte schade aansprakelijk". In hele euro's. -/
 @[artikel "1:386" 1]
-def art1_386_schadevergoeding (slechtBewind : Bool) (schadeDaardoor : Nat) : Nat := if slechtBewind then schadeDaardoor else 0
+def art1_386_schadevergoeding (slechtBewind : Bool) (schadeDaardoor : Nat) : Nat := art1_337_schadevergoeding slechtBewind schadeDaardoor
 
 /-- **Verkoopt de curator het huis zonder machtiging aan iemand die beter wist, dan kan de betrokkene de verkoop laten vernietigen; de koper kan dat niet.** Met machtiging is er niets te vernietigen. Een riskante belegging zonder machtiging blijft geldig (art. 1:352), en dan rest de schade die de
 curator vergoedt. -/
-theorem art1_386_zonderMachtiging (h : Voogdhandeling) (b g o n : Bool) (s : Nat) : art1_386_vernietigbaar (.beschikken false) false true false false true = true ∧ art1_386_vernietigbaar (.beschikken false) false true true false true = false ∧
-    art1_386_vernietigbaar h true b g o n = false ∧ art1_386_vernietigbaar h false false g o n = false ∧ art1_386_vernietigbaar h false b g o false = false ∧ art1_386_vernietigbaar (.beleggen false) false b g o n = false ∧
+theorem art1_386_zonderMachtiging (h : Voogdhandeling) (b g o n : Bool) (s : Nat) : art1_386_vernietigbaar (.beschikken none) false true false false true = true ∧ art1_386_vernietigbaar (.beschikken none) false true true false true = false ∧
+    art1_386_vernietigbaar h true b g o n = false ∧ art1_386_vernietigbaar h false false g o n = false ∧ art1_386_vernietigbaar h false b g o false = false ∧ art1_386_vernietigbaar (.beleggen {}) false b g o n = false ∧
     art1_386_schadevergoeding true s = s ∧ art1_386_schadevergoeding false s = 0 := by
-  refine ⟨by decide, by decide, by simp [art1_386_vernietigbaar, curatorBevoegd], by simp [art1_386_vernietigbaar, art1_347_vernietigbaar], by simp [art1_386_vernietigbaar, art1_347_vernietigbaar], ?_, rfl, rfl⟩
+  refine ⟨by decide, by decide, by simp [art1_386_vernietigbaar, art1_347_vernietigbaar], by simp [art1_386_vernietigbaar, art1_347_vernietigbaar], by simp [art1_386_vernietigbaar, art1_347_vernietigbaar], ?_, rfl, rfl⟩
   cases b <;> cases g <;> cases o <;> cases n <;> decide
+
+/-- Art. 1:386 lid 1 met 1:341: kan de curator een vordering op de betrokkene uitoefenen die hij niet in de boedelbeschrijving of verklaring opgaf? Gekozen lezing: pas als de curatele voorbij is, zoals bij een kind na "diens meerderjarigheid". Andere lezing: een grens ontbreekt, want de betrokkene is al
+meerderjarig. -/
+@[artikel "1:386" 1]
+def art1_386_vorderingOpeisbaar (opgegeven curateleVoorbij : Bool) : Bool := art1_341_vorderingOpeisbaar opgegeven curateleVoorbij
+
+/-- Art. 1:386 lid 1 met 1:341 lid 2: de rente over de tijd waarin de curator zijn vordering wel of niet kon uitoefenen. -/
+@[artikel "1:386" 1]
+def art1_386_renteOverVordering (opgegeven curateleVoorbij : Bool) (rente : Nat) : Nat := art1_341_rente opgegeven curateleVoorbij rente
+
+/-- Art. 1:386 lid 1 met 1:342 lid 1: de uiterste dag voor de opgave van wat de betrokkene tijdens de curatele door schenking, erfopvolging of making krijgt. `none`: er hoeft niet opnieuw te worden beschreven. -/
+@[artikel "1:386" 1]
+def art1_386_aanwasOpgaveVoor (a : Vermogensaanwas) (o : Voogdopgave) (verkregen beginTaak : Dag) (eindeTaak : Option Dag := none) (verlenging : Option Boedeltermijnverlenging := none) : Option Dag := a.opgaveVoor o verkregen beginTaak eindeTaak verlenging
+
+/-- Art. 1:386 lid 1 met 1:346: is het in orde dat de curator zelf een goed van de betrokkene koopt, huurt of pacht? Na een openbare verkoop, verhuur of verpachting vraagt hij de goedkeuring binnen een maand. -/
+@[artikel "1:386" 1]
+def art1_386_goedgekeurd (goedgekeurd : Bool) (openbaar : Option Dag) (aangevraagd : Dag) : Bool := art1_346_goedgekeurd goedgekeurd openbaar aangevraagd
+
+/-- **Leende de curator de betrokkene geld en gaf hij dat niet op, dan wacht hij tot na de curatele, zonder rente.** Erft de betrokkene, dan komt er een nieuwe opgave; en koopt de curator op de veiling zelf het huis, dan moet hij binnen een maand naar de kantonrechter. -/
+theorem art1_386_eigenBelang (r : Nat) (v : Bool) : let begin' := Datum.nr ⟨2020, 1, 1⟩; let dag := Datum.nr ⟨2024, 2, 9⟩
+    art1_386_vorderingOpeisbaar false false = false ∧ art1_386_vorderingOpeisbaar false true = true ∧ art1_386_vorderingOpeisbaar true v = true ∧ art1_386_renteOverVordering false false r = 0 ∧ art1_386_renteOverVordering true v r = r ∧
+    art1_386_aanwasOpgaveVoor .erfopvolging .boedelbeschrijving dag begin' = some (Datum.nr ⟨2024, 10, 9⟩) ∧ art1_386_aanwasOpgaveVoor .anders .boedelbeschrijving dag begin' = none ∧
+    art1_386_vernietigbaar .zelfKopenOfHuren (art1_386_goedgekeurd true (some dag) (Datum.nr ⟨2024, 3, 11⟩)) true false false true = false ∧ art1_386_vernietigbaar .zelfKopenOfHuren (art1_386_goedgekeurd true (some dag) (Datum.nr ⟨2024, 3, 12⟩)) true false false true = true := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- Art. 1:386 lid 1 met 1:358 lid 1 en 2: mag de curator deze uitgave in rekening brengen? Loon volgt niet uit art. 1:358 lid 3: volgens art. 1:386 lid 1 heeft hij "aanspraak op beloning overeenkomstig de regels" van de minister (`toegekend`). -/
+@[artikel "1:386" 1]
+def art1_386_uitgaveMag (u : Voogduitgave) : Bool := u.mag
+
+/-- Art. 1:386 lid 1 met 1:359 lid 3: diende een van twee curatoren de rekening alleen in, dan heeft de ander twee maanden voor bezwaren. -/
+@[artikel "1:386" 1]
+def art1_386_bezwaarTot (afschriftOntvangen : Dag) : Option Dag := art1_359_bezwaarTot afschriftOntvangen
+
+/-- Art. 1:386 lid 1 met 1:360 lid 3: de kosten van een onderzoek door deskundigen die voor de curator komen: bij slecht bewind zoveel als de kantonrechter oplegt. -/
+@[artikel "1:386" 1]
+def art1_386_kostenVoorCurator (slechtBewind : Bool) (kosten opgelegd : Nat) : Nat := art1_360_kostenVoorVoogd slechtBewind kosten opgelegd
+
+/-- Art. 1:386 lid 1 met 1:362: tot welk bedrag de kantonrechter de curator kan veroordelen, op verzoek van de medecurator (`.andereVoogd`) of ambtshalve. -/
+@[artikel "1:386" 1]
+def art1_386_veroordeling (door : Rekeninginitiatief) (slechtBewind : Bool) (schadeBlijkensRekening : Nat) : Nat := art1_362_veroordeling door slechtBewind schadeBlijkensRekening
+
+/-- **Blijkt uit de jaarrekening dat de curator schade aanrichtte, dan kan de kantonrechter hem uit zichzelf veroordelen en een deel van het onderzoek laten betalen.** Zonder slecht bewind betaalt hij niets. -/
+theorem art1_386_rekeningcontrole (d : Rekeninginitiatief) (s k o : Nat) : art1_386_veroordeling .ambtshalve true s = s ∧ art1_386_veroordeling d false s = 0 ∧ art1_386_kostenVoorCurator true 1000 500 = 500 ∧ art1_386_kostenVoorCurator false k o = 0 ∧ art1_386_uitgaveMag .verantwoord = true ∧
+    art1_386_uitgaveMag .anders = false ∧ art1_386_uitgaveMag (.binnenJaarbedrag false) = false ∧ art1_386_bezwaarTot (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 4, 9⟩) := by
+  refine ⟨rfl, by cases d <;> rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel⟩
 
 /-- Art. 1:386 lid 4: bij wangedrag van een curator gaat de melding niet naar de raad maar naar de officier van justitie, en volgt ontslag. De tekst spreekt nog van "de ontzetting van de voogd op grond van artikel 327 lid 1 onder b"; ontzetting bestaat sinds 2015 niet meer en art. 1:327 heeft geen leden. -/
 @[artikel "1:386" 4]

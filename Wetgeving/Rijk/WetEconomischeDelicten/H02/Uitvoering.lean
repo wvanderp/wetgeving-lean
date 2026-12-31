@@ -89,7 +89,7 @@ def art11_lid1_voogdijregelGeldt (artikelnummer lid : Nat) (rechterBepaaltAnders
 strafrechter niets anders bepaalt: via art. 1:409 en 1:410 gelden art. 1:345 en 1:351 van het Burgerlijk Wetboek. -/
 theorem art11_lid1_machtiging :
     art11_lid1_voogdijregelGeldt 345 1 false = true ∧ art11_lid1_voogdijregelGeldt 351 1 false = true ∧
-      ([.beschikken false, .lenenOfBorg, .ondernemingVoortzetten] : List BurgerlijkWetboek.Voogdhandeling).all (·.kantonrechterNodig) = true := by decide
+      ([.beschikken none, .lenenOfBorg, .ondernemingVoortzetten] : List BurgerlijkWetboek.Voogdhandeling).all (·.kantonrechterNodig) = true := by decide
 
 /-- Art. 11 lid 2: waar de griffier een onderbewindstelling bekendmaakt. -/
 @[artikel "11" 2]
