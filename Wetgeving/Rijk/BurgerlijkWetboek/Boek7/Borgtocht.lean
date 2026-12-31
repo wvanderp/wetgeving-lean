@@ -670,6 +670,14 @@ theorem art7_866_lid2_geenEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat)
     art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = art6_119_rente voet hoofdsom van tot := by
   simp [art7_866_lid2_renteVerhaalbaar, hv, he]
 
+/-- **Zonder tijdvak is niets verhaalbaar: is de borg niet in verzuim en de hoofdschuldenaar alleen op een termijn, dan is de rente van art. 7:856 nul en verhaalt de borg geen cent.** Bij een hoofdsom van € 1.000 en een voet van 4% is dat nul, niet één cent. -/
+@[artikel "7:866" 2, artikel "7:856" 1]
+theorem art7_866_lid2_geenTijdvak :
+    art7_866_lid2_renteVerhaalbaar (fun _ => 400) 100000
+        { opeisbaar := 10 }
+        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } 20 = 0 := by
+  decide
+
 /-- **Bij een borg die vanaf dag 10 zelf in verzuim is, en een hoofdschuldenaar die vanaf dag 4 in verzuim is, is verhaalbaar de rente van dag 4 tot 10. Gaat de hoofdschuldenaar pas vanaf dag 10, dan is niets verhaalbaar.** -/
 @[artikel "7:866" 2]
 theorem art7_866_lid2_voorbeeld (voet : Dag → Nat) (hoofdsom : Nat) :
