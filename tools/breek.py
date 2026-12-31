@@ -79,8 +79,8 @@ def lean(bestand, zoekpad, uitvoer=None, hoofdmap=WORTEL):
     """Geeft de regel van de eerste fout, 0 als alles klopt, of None als het te lang duurt."""
     opdracht = [LEAN, "-DmaxErrors=1", *(["-o", str(uitvoer)] if uitvoer else []), str(bestand)]
     try:
-        r = subprocess.run(opdracht, cwd=hoofdmap, env={**os.environ, "LEAN_PATH": str(zoekpad)}, capture_output=True, text=True,
-                           timeout=180)
+        r = subprocess.run(opdracht, cwd=hoofdmap, env={**os.environ, "LEAN_PATH": str(zoekpad)}, capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=180)
     except subprocess.TimeoutExpired:
         return None
     if r.returncode == 0:
@@ -109,7 +109,9 @@ def schaduw(map_, module, olean):
     for deel in delen:
         hier.mkdir(exist_ok=True)
         for p in echt.iterdir():
-            if p.name not in (deel, delen[-1] + ".olean") or (p.name == deel and deel == delen[-1]):
+            # Op Windows kan de map op schijf `wetgeving` heten; zonder normcase kwam er een link naar de hele echte map.
+            naam = os.path.normcase(p.name)
+            if naam not in map(os.path.normcase, (deel, delen[-1] + ".olean")) or (naam == os.path.normcase(deel) and deel == delen[-1]):
                 koppel(hier / p.name, p)
         hier, echt = hier / deel, echt / deel
     olean.rename(hier.parent / f"{delen[-1]}.olean")
