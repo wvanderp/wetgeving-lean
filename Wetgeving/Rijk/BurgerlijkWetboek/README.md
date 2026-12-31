@@ -302,6 +302,13 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 
 ### Gekozen lezingen
 
+- **3:7**: erfpacht geldt net als opstal als afhankelijk recht als zij zo is verleend; de wet noemt die mogelijkheid alleen bij opstal (5:101 lid 2).
+- **3:10**: huur, pacht en bruikleen zijn geen beperkte rechten en tellen als vordering op naam. Zij worden zo geleverd (3:94) en verjaren in tien jaar (3:99), ook als het om een roerende zaak gaat.
+- **3:11**: wie twijfelde en na voldoende onderzoek gerust mocht zijn, is te goeder trouw. Onderzoek dat onmogelijk was, telt niet als onderzoek. Dit werkt door in 3:86 lid 2, 3:238 lid 2 en 5:131 lid 4.
+- **3:15i**: zolang de zes maanden voor de balans lopen, is een ontbrekende balans geen overtreding.
+- **3:17 lid 1 onder e**: de griffier kan verklaren op de dag waarop de drie maanden vol zijn. Andere lezing: pas de dag erna. Een ingesteld rechtsmiddel is altijd in te schrijven; "mits" slaat alleen op de uitspraak.
+- **3:21 lid 2**: twee hypotheken van verschillende houders gelden als onverenigbare rechten.
+- **3:29 lid 3 en 5:32 lid 4**: de ruimere verzettermijn geldt alleen bij betekening aan een ingeschreven verweerder. Is een bevel van de rechter over de betekening niet nageleefd, dan geldt gewoon art. 143 Rv.
 - **3:37 lid 3**: komt een verklaring door toedoen van de ontvanger niet of te laat aan, dan werkt zij vanaf de dag waarop zij anders was aangekomen.
 - **3:46**: "tot in de derde graad" is tot en met de derde graad.
 - **3:52 lid 1 onder a**: hoorde de wettelijke vertegenwoordiger niets, dan loopt de termijn vanaf het einde van de onbekwaamheid. De stoornis van 3:34 valt onder d.
@@ -323,6 +330,9 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **8:93 Awb met 3:310**: ook de twintig jaar beginnen pas als het besluit is vernietigd.
 - "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Bedragen zijn hele centen, naar beneden afgerond.
 
+Vereenvoudigd: "gemakkelijk, rechtstreeks en permanent toegankelijk" (3:15d) is één feit; bij 3:15j horen eiser en boekhouding bij dezelfde nalatenschap, gemeenschap of vennootschap; wat een feit van 3:17 inhoudt voor 3:24 lid 2 en 3, geeft de
+gebruiker op.
+
 Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt, behalve art. 85a bij 3:83 lid 3. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
 
 ### Verwijzingen naar boeken die nog niet zijn uitgewerkt
@@ -338,6 +348,17 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 6 | 6:228–6:230 | 3:199 |
 | 7 | de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:90 lid 3 (alleen 7:403 lid 2 is gekoppeld); 1:453 |
 | 7 | 7:936 | 3:287 |
+
+### Nagekeken in Boek 3
+
+Vanaf 31 december 2026: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna nog twee keer door anderen gelezen. Elke fout is hersteld met een stelling die haar vangt. De andere artikelen volgen.
+
+| Artikelen | Leden | Fout in de eerste lezing | Belangrijkste |
+|---|---|---|---|
+| 3:1–3:15j | 37 | 9 | huur van grond was een registergoed (3:10); twijfel sloot goede trouw altijd uit (3:11); de regels voor webwinkels golden voor iedereen (3:15d en 3:15e); een vennoot kon de privéboekhouding van een ander opeisen (3:15j) |
+| 3:16–3:31 | 36 | 9 | de rang van twee inschrijvingen hing van de akte af, ook bij verenigbare rechten (3:21 lid 2); een bevel in hoger beroep redde de rang (3:20 lid 4); doorhalen kon zonder inschrijving van de verklaring of het vonnis (3:28 en 3:29) |
+
+In 3:1–3:31 kregen ook 22 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:20 lid 2 en 3:27 lid 1. De tweede lezing vond nog vijf fouten, de derde geen nieuwe.
 
 ## Boek 2: rechtspersonen
 
