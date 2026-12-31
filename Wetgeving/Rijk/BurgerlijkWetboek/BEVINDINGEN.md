@@ -29,7 +29,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Huwelijk en geregistreerd partnerschap
 
 - **1:31 spreekt nog van "een man en een vrouw"** (`art1_31_letterlijk`), hoewel 1:30 het huwelijk voor iedereen openstelt.
-- **1:53 en 1:57 noemen het ontbreken van toestemming bij curatele (1:37, 1:38) niet** (`art1_57_curateleOntbreekt`).
+- **1:53 en 1:57 noemen het ontbreken van toestemming bij curatele (1:37, 1:38) niet** (`art1_57_curateleOntbreekt`). 1:53 lid 1 noemt ook 1:41a niet, 1:57 wel.
 - **1:80a lid 4 noemt 1:41a niet** (`art1_80a_lid4_verschil`), en 1:80d verwijst niet naar 1:156 en 1:165.
 - **Een asielvergunning telt niet als sterk verblijfsrecht** (1:58, `art1_58_asielvergunning`).
 - **Familie kan een huwelijk onder dwang niet stuiten** (1:51).

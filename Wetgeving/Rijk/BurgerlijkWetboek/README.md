@@ -114,10 +114,18 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   alleen bij de aangifte te zijn.
 - **1:28a lid 1**: de zes maanden zijn teruggerekend vanaf de aangifte (`art1_28a_zesMaanden`). Andere lezing: vooruit vanaf de verklaring, en dan is 28 februari te vroeg voor 31 augustus.
 - **1:31**: geldt voor alle paren, niet alleen voor "een man en een vrouw" (`art1_31_letterlijk`).
+- **1:39 lid 2**: ook de curator bij 1:38 verliest door het verzuim van de aanzegging het recht om nietigverklaring te vragen, al spreekt het lid van "zijn toestemming" (`art1_39_lid2_nietAangezegd`). Andere
+  lezing: alleen de curator bij 1:37.
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
+- **1:46 en 1:49 lid 2**: "te rekenen vanaf de datum waarop" telt de dag van de melding mee, dus op dezelfde datum een jaar (of achttien maanden) later is het te laat (`art1_46_62_venster`, `art1_49_vanafMelding`),
+  net als bij 1:19k lid 3. Andere lezing: op die datum kan het nog.
 - **1:49a lid 4**: de verklaring van huwelijksbevoegdheid vervalt zes maanden na de afgifte op hetzelfde uur, want dit lid telt vanaf het "tijdstip" (`art1_49a_tijdstip`). Bestaat de datum niet, dan op de laatste
   dag van die maand.
-- **1:64**: precies zes getuigen.
+- **1:54 lid 2**: een stuiting van iemand die daartoe niet bevoegd is, is nietig, omdat hij geen hoedanigheid kan vermelden die hem de bevoegdheid geeft (`art1_54_55_inZwolle`). Andere lezing: zij houdt het huwelijk
+  tegen tot zij is opgeheven.
+- **1:64**: precies zes getuigen. Ook in een bijzonder huis is de voltrekking openbaar (`art1_63_64_plaats`); andere lezing: daar hoeft dat niet.
+- **1:80g lid 1**: twee partners die geen Nederlander zijn en buiten Nederland wonen, kunnen bij elke gemeente omzetten, want de eerste zin stelt geen eis van nationaliteit (`art1_80g_tweeBelgen`). Andere lezing: de
+  tweede zin regelt het omzetten vanuit het buitenland helemaal, en dan kan het voor hen hier niet.
 - **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding. Andere lezing: tot de indiening van het verzoek.
 - **1:201 lid 2**: bij een kind dat minderjarig overleed, loopt de termijn vanaf de dag dat het achttien zou zijn geworden. Andere lezing: zijn bijzondere curator had al kunnen verzoeken.
 - **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn.
@@ -126,7 +134,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".
 - **1:383 lid 7, 1:435 lid 7 en 1:452 lid 7**: bij "drie of meer personen" telt de nieuwe benoeming mee. Andere lezing: alleen wie al benoemd is.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
-- "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later.
+- "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later. Voor "te rekenen vanaf de datum" geldt dat niet; zie 1:19k, 1:46 en 1:49.
 
 Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige redenen") en feiten zijn invoer.
 
