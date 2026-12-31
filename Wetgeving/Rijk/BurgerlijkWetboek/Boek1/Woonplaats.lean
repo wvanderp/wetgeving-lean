@@ -75,7 +75,7 @@ def Verhuizing.inPersoon : Verhuizing → Bool
 @[artikel "1:11" 2]
 structure Verhuisbericht where
   verhuizing : Verhuizing := .binnenNederland
-  /-- De plaats van het nieuwe adres. -/
+  /-- De gemeente van het nieuwe adres; bij vertrek uit Nederland de plaats daar. -/
   nieuw : Plaats
   /-- De gemeente bij het college waarvan hij kennis gaf. -/
   bij : Plaats
@@ -84,6 +84,8 @@ structure Verhuisbericht where
   verschenen : Bool := false
   /-- De gemelde datum van de verhuizing. -/
   per : Dag
+  /-- De dag waarop hij kennis gaf. -/
+  gedaan : Dag
   deriving DecidableEq, Repr
 
 /-- Art. 1:11 lid 2: is de kennisgeving gedaan "op de wettelijk voorgeschreven wijze aan de betrokken colleges"? De Wet BRP vraagt een schriftelijke aangifte bij het juiste college, soms in
@@ -93,28 +95,35 @@ def Verhuisbericht.voorgeschreven (v : Verhuisbericht) (oud : Option Plaats) : B
   v.schriftelijk && v.verhuizing.college oud v.nieuw == some v.bij && (!v.verhuizing.inPersoon || v.verschenen)
 
 /-- Art. 1:11 lid 2: na een kennisgeving op de voorgeschreven wijze wordt vermoed dat de woonstede is verplaatst, tot het tegendeel blijkt (`tegenbewijs`). `op`: de dag waarop de vraag
-speelt. Wie vooraf aangifte doet (art. 2.39 lid 2 Wet BRP: tot vier weken), heeft zijn woonstede nog niet verplaatst. -/
+speelt. Wie vooraf aangifte doet (art. 2.39 lid 2 Wet BRP: tot vier weken), heeft zijn woonstede nog niet verplaatst. Gekozen lezing: een aangifte achteraf werkt niet terug, want het vermoeden
+geldt "wanneer hij daarvan [...] heeft kennis gegeven". Andere lezing: na de aangifte wordt vermoed dat hij er al vanaf de gemelde dag woonde. -/
 @[artikel "1:11" 2]
 def Woonsituatie.naKennisgeving (w : Woonsituatie) (v : Verhuisbericht) (op : Dag) (tegenbewijs : Bool) : Woonsituatie :=
-  if v.voorgeschreven w.woonstede && decide (v.per ≤ op) && !tegenbewijs then { w with woonstede := some v.nieuw } else w
+  if v.voorgeschreven w.woonstede && decide (v.per ≤ op) && decide (v.gedaan ≤ op) && !tegenbewijs then { w with woonstede := some v.nieuw } else w
 
 /-- **Wie zijn verhuizing schriftelijk bij de nieuwe gemeente aangeeft, woont daar vanaf de gemelde dag, tenzij blijkt dat hij niet echt is verhuisd.** Een mededeling aan de balie of een brief
 aan de oude gemeente geeft geen vermoeden, en vóór de gemelde dag is er ook geen. -/
-theorem art1_11_lid2_vermoeden (w : Woonsituatie) (nieuw oud : Plaats) (per op : Dag) (h : oud ≠ nieuw) (d : per ≤ op) :
-    let v : Verhuisbericht := { nieuw := nieuw, bij := nieuw, schriftelijk := true, per := per }
+theorem art1_11_lid2_vermoeden (w : Woonsituatie) (nieuw oud : Plaats) (per gedaan op : Dag) (h : oud ≠ nieuw) (d : per ≤ op) (g : gedaan ≤ op) :
+    let v : Verhuisbericht := { nieuw := nieuw, bij := nieuw, schriftelijk := true, per := per, gedaan := gedaan }
     (w.naKennisgeving v op false).woonplaats = some nieuw ∧ w.naKennisgeving v op true = w ∧ w.naKennisgeving { v with bij := oud } op false = w ∧
       w.naKennisgeving { v with schriftelijk := false } op false = w ∧ w.naKennisgeving { v with per := op + 1 } op false = w := by
   simp [Woonsituatie.naKennisgeving, Verhuisbericht.voorgeschreven, Verhuizing.college, Verhuizing.inPersoon, Woonsituatie.woonplaats,
-    WetBasisregistratiePersonen.art2_39_gemeente, Ne.symm h, d, Nat.not_succ_le_self]
+    WetBasisregistratiePersonen.art2_39_gemeente, Ne.symm h, d, g, Nat.not_succ_le_self]
+
+/-- **Wie pas in juni meldt dat hij op 1 maart naar Zwolle is verhuisd, wordt pas vanaf de aangifte vermoed daar te wonen**, en niet al in maart. -/
+theorem art1_11_lid2_achteraf :
+    let v : Verhuisbericht := { nieuw := "Zwolle", bij := "Zwolle", schriftelijk := true, per := Datum.nr ⟨2026, 3, 1⟩, gedaan := Datum.nr ⟨2026, 6, 1⟩ }
+    let woont (op : Datum) := ((⟨some "Utrecht", none⟩ : Woonsituatie).naKennisgeving v op.nr false).woonplaats
+    woont ⟨2026, 3, 15⟩ = some "Utrecht" ∧ woont ⟨2026, 5, 31⟩ = some "Utrecht" ∧ woont ⟨2026, 6, 1⟩ = some "Zwolle" := by decide +kernel
 
 /-- **Wie naar Berlijn vertrekt, meldt dat bij de gemeente die hij verlaat**, en niet in Berlijn. Blijft er een gezinslid achter, dan moet hij zelf verschijnen. Wie uit Berlijn komt, meldt zich in
 persoon bij zijn nieuwe gemeente. -/
 theorem art1_11_lid2_buitenland :
     let utrecht : Woonsituatie := ⟨some "Utrecht", none⟩
     let weg (gezin : List WetBasisregistratiePersonen.Art2_43_Huisgenoot) (bij : Plaats) (verschenen : Bool) :=
-      (utrecht.naKennisgeving { verhuizing := .uitNederland "Utrecht" gezin, nieuw := "Berlijn", bij, schriftelijk := true, verschenen, per := 10 } 10 false).woonplaats
+      (utrecht.naKennisgeving { verhuizing := .uitNederland "Utrecht" gezin, nieuw := "Berlijn", bij, schriftelijk := true, verschenen, per := 10, gedaan := 10 } 10 false).woonplaats
     let terug (verschenen : Bool) := ((⟨some "Berlijn", none⟩ : Woonsituatie).naKennisgeving
-      { verhuizing := .naarNederland, nieuw := "Zwolle", bij := "Zwolle", schriftelijk := true, verschenen, per := 10 } 10 false).woonplaats
+      { verhuizing := .naarNederland, nieuw := "Zwolle", bij := "Zwolle", schriftelijk := true, verschenen, per := 10, gedaan := 10 } 10 false).woonplaats
     weg [] "Utrecht" false = some "Berlijn" ∧ weg [] "Berlijn" true = some "Utrecht" ∧ weg [⟨false⟩] "Utrecht" false = some "Utrecht" ∧
       weg [⟨false⟩] "Utrecht" true = some "Berlijn" ∧ terug true = some "Zwolle" ∧ terug false = some "Berlijn" := by decide
 

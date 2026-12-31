@@ -72,22 +72,27 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 ### Gekozen lezingen
 
 - **1:3 lid 2 en 3**: wie pas na het einde van een huwelijk bloedverwant van de een wordt, wordt geen aanverwant van de ander (`art1_3_lid2_kindNaScheiding`).
+- **1:4 lid 4**: een latere vermelding die binnen drie maanden na de beschikking is toegevoegd, werkt nooit (`art1_4_lid4_eersteDag`). Andere lezing: zij werkt vanaf de dag dat de drie maanden om zijn.
 - **1:5 lid 2**: alsnog kiezen bij het huwelijk kan na een erkenning, niet na een gerechtelijke vaststelling, omdat de zin daarvóór staat. Andere lezing: ook daarna.
+- **1:5 lid 2 en 7**: was het kind bij de erkenning zestien, dan kunnen de ouders ook bij hun huwelijk niet voor hem kiezen (`art1_5_lid7_zelf`). Andere lezing: wel, want lid 2 maakt geen uitzondering.
 - **1:5 lid 7**: een kind van zestien kiest niet zelf bij adoptie door één persoon, omdat de tekst een betrekking "met beide ouders" eist. Andere lezing: wel, omdat het lid naar heel lid 3 verwijst.
 - **1:5 lid 7 en 8**: een volgend kind van zestien dat niets verklaart, heet zoals het eerste kind (`art1_5_lid7_zwijgendVolgendKind`). Andere lezing: dan geldt de naam zonder keuze.
+- **1:5 lid 8**: staat in de geboorteakte van een volgend kind al een andere naam, ook die van de moeder van voor de erkenning, dan houdt het die tot de ouders verklaren dat het heet zoals het eerste
+  kind. Dat kunnen zij ook voor een kind van zestien dat zelf niets verklaart. Andere lezing: de naam van voor de erkenning telt niet als afwijkend.
 - **1:5 lid 8**: is voor het eerste, geadopteerde kind alleen zijn oude naam gekozen, dan mogen de ouders voor het volgende kind kiezen. Andere lezing: dan geldt de naam zonder keuze.
 - **1:5 lid 8**: alleen een "gekozen" oude naam werkt niet door. Houdt het kind zijn oude naam zonder keuze, dan heten volgende kinderen ook zo (`art1_5_lid8_nietGekozen`). Andere lezing: ook die
   naam werkt niet door.
-- **1:5 lid 8**: heet een van de ouders zelf zoals de gekozen oude naam, dan werkt die naam wel door. Andere lezing: ook dan niet, want de zin kent geen uitzondering.
+- **1:5 lid 8**: heet een van de ouders zelf zoals de gekozen oude naam, dan werkt die naam wel door (`art1_5_lid8_nietGekozen`). Andere lezing: ook dan niet, want de zin kent geen uitzondering.
 - **1:5 lid 9**: "de ouders" omvat ook de partner die volgens lid 4 of 6 meekiest.
 - **1:5 lid 11**: alleen de hele naam telt. De tekst zegt niet wat er bij een combinatie van namen gebeurt (`art1_5_lid11_lezingen`).
 - **1:5 lid 14**: heten beide ouders Smit, dan mag het kind Smit Smit heten (`art1_5_lid14_zelfdeNaam`).
 - **1:7 lid 2**: ook de wettelijke vertegenwoordiger, zoals de voogd van een vondeling, kan om vaststelling van een onbekende naam vragen. Andere lezing: alleen de persoon zelf, want anders dan lid 1
   noemt lid 2 de vertegenwoordiger niet.
+- **1:7 lid 4**: na een erkenning verandert ook een keuze bij het huwelijk van de ouders de naam van de Koning niet (`art1_7_lid4_erkenning`). Andere lezing: wel, want het lid noemt het huwelijk niet.
 - **1:7 lid 7**: de twintig weken lopen vanaf het verzoek. Andere lezing: vanaf de dag dat het verzoek volledig is.
 - **1:10 lid 2**: wijzen de wet en de statuten een andere zetel aan, dan gaat de wet voor. Het lid zelf geeft geen voorrang.
 - **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij schriftelijk bij het juiste college is gedaan: dat van de nieuwe gemeente, of bij vertrek uit Nederland dat van de oude
-  (`art1_11_lid2_buitenland`).
+  (`art1_11_lid2_buitenland`). Het vermoeden geldt dan pas vanaf de aangifte (`art1_11_lid2_achteraf`). Andere lezing: na de aangifte wordt vermoed dat hij er al vanaf de gemelde dag woonde.
 - **1:16c**: de "algemeen erkende feestdagen" zijn die van de Algemene termijnenwet.
 - **1:19a lid 2 en 1:19g lid 2**: na een geboorte of overlijden op een zeereis of internationale vlucht is er geen aangifte, omdat de akte op het afschrift van de gezagvoerder steunt (`art1_19h_lid6`,
   `Aangeversituatie.burgemeesterVan`). Andere lezing: 1:19e en 1:19h gelden ernaast, want zij maken geen uitzondering.

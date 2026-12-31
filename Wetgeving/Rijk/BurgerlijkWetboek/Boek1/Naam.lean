@@ -94,7 +94,8 @@ def Voornamenwijziging.vermelden (w : Voornamenwijziging) (op : Dag) : Option Mo
   if w.toegewezen && v.uitspraakRijp w.beschikking op false then some v.akte else none
 
 /-- Lid 1 en 4: de voornamen op een dag. "De wijziging geschiedt doordat" de latere vermelding wordt toegevoegd, dus niet al door de beschikking, en "overeenkomstig artikel 20a, eerste
-lid", dus op een dag waarop de ambtenaar haar mocht vermelden. -/
+lid", dus op een dag waarop de ambtenaar haar mocht vermelden. Gekozen lezing: een te vroege vermelding werkt nooit, ook niet als de drie maanden later om zijn; de ambtenaar moet haar dan opnieuw
+toevoegen. Andere lezing: zij werkt vanaf de dag dat de drie maanden om zijn. -/
 @[artikel "1:4" 1, artikel "1:4" 4]
 def Voornamenwijziging.voornamen (w : Voornamenwijziging) (inAkte : List String) (op : Dag) : List String :=
   if w.vermeld.any fun dag => decide (dag ≤ op) && (w.vermelden dag).isSome then w.gelast.getD inAkte else inAkte
@@ -127,12 +128,13 @@ theorem art1_4_lid4_drieMaanden (w : Voornamenwijziging) (oud : List String) (op
       · cases h2
   · exact absurd rfl h
 
-/-- **Een beschikking van 15 januari verandert de naam op zijn vroegst op 15 april.** Een vermelding die daags na de beschikking al is toegevoegd, telt niet. -/
+/-- **Een beschikking van 15 januari verandert de naam op zijn vroegst op 15 april.** Een vermelding die daags na de beschikking al is toegevoegd, telt niet, ook jaren later niet. -/
 theorem art1_4_lid4_eersteDag :
     let w : Voornamenwijziging := { door := .persoonZelf, gelast := some ["Sam"], beschikking := Datum.nr ⟨2026, 1, 15⟩, vermeld := some (Datum.nr ⟨2026, 4, 15⟩) }
     w.vermelden (Datum.nr ⟨2026, 4, 14⟩) = none ∧ w.vermelden (Datum.nr ⟨2026, 4, 15⟩) = some .geboorteakte ∧
       w.voornamen ["Kim"] (Datum.nr ⟨2026, 4, 14⟩) = ["Kim"] ∧ w.voornamen ["Kim"] (Datum.nr ⟨2026, 4, 15⟩) = ["Sam"] ∧
-      { w with vermeld := some (Datum.nr ⟨2026, 1, 16⟩) }.voornamen ["Kim"] (Datum.nr ⟨2026, 1, 16⟩) = ["Kim"] := by decide +kernel
+      { w with vermeld := some (Datum.nr ⟨2026, 1, 16⟩) }.voornamen ["Kim"] (Datum.nr ⟨2026, 1, 16⟩) = ["Kim"] ∧
+      { w with vermeld := some (Datum.nr ⟨2026, 1, 16⟩) }.voornamen ["Kim"] (Datum.nr ⟨2030, 1, 1⟩) = ["Kim"] := by decide +kernel
 
 /-- Wat er over een geboorte buiten Nederland is. -/
 @[artikel "1:4" 4]
@@ -499,7 +501,7 @@ def Naamsituatie.keuze (s : Naamsituatie) (mag : Geslachtsnaam → Bool) : Optio
   let samen := s.keuzeOuders.filter telt
   (samen <|> if art1_5_lid9_alleen samen.isSome s.andereOuder then s.keuzeEenOuder.filter telt else none).map (·.naam)
 
-/-- Lid 7: het kind verklaart zelf; de ouders kunnen het dan niet voor hem doen. -/
+/-- Lid 7: het kind verklaart zelf; de ouders kunnen dan geen naam voor hem kiezen. -/
 @[artikel "1:5" 7]
 def Naamsituatie.kiestZelf (s : Naamsituatie) : Bool := decide (16 ≤ s.leeftijd) && !s.geval.kindVerklaart.2.isEmpty
 
@@ -529,8 +531,13 @@ geldt een toegestane keuze van de ouders of de naam zonder keuze.
 Gekozen lezingen:
 - Lid 7 spreekt van een betrekking "met beide ouders" en geldt dus niet bij adoptie door één persoon. Andere lezing: ook dan kiest een kind van zestien zelf, omdat
   lid 7 naar heel lid 3 verwijst.
+- Lid 7 zet ook de keuze opzij die de ouders volgens lid 2, vierde zin, bij hun huwelijk doen: "verklaart het zelf". Andere lezing: die zin kent geen uitzondering, dus dan kunnen zij alsnog
+  kiezen voor een kind dat bij de erkenning zestien was.
 - Verklaart een kind van zestien niets dat telt, dan geldt voor een volgend kind lid 8: het heet zoals het eerste kind. "Onverminderd het zevende lid" laat alleen de verklaring van het kind
   voorgaan. Andere lezing: lid 7 zet lid 8 geheel opzij, en dan geldt de naam zonder keuze.
+- Heeft een volgend kind "blijkens de geboorteakte" al een andere naam (`afwijkend`), dan houdt het die tot de ouders verklaren dat het heet zoals het eerste kind. Dat geldt ook voor de naam
+  van de moeder die een kind voor zijn erkenning had, en de verklaring kan ook voor een kind van zestien dat zelf niets verklaart. Andere lezing: de zin ziet niet op de naam van voor de
+  erkenning, en dan volgt het kind het eerste vanzelf.
 - Is voor het eerste, geadopteerde kind alleen zijn oude naam gekozen, dan mogen de ouders voor het volgende kind weer kiezen: hun eigen naam is nog niet bepaald. Andere lezing: dan
   geldt de naam zonder keuze, omdat lid 8 de keuze alleen voor "hun eerste kind" geeft. -/
 @[artikel "1:5"]
@@ -601,13 +608,15 @@ theorem art1_5_lid8_jansen :
       { adoptie with bronnen := ⟨["De Vries"], ["Smit"], ["Jansen"]⟩ }.naam = ["Jansen"] := by decide
 
 /-- **Alleen een gekozen oude naam werkt niet door.** Twee ongehuwden adopteren Jansen en verklaren niets, zodat hij zo blijft heten; hun volgende eigen kind heet dan ook Jansen (lid 8, derde
-zin). Hadden zij die naam gekozen, dan mochten zij voor hun eigen kind De Vries kiezen. Heet een van hen zelf Jansen, dan werkt de naam ook na een keuze door. -/
+zin). Hadden zij die naam gekozen, dan mochten zij voor hun eigen kind De Vries of Smit kiezen. Heet een van hen zelf Jansen, dan werkt de naam ook na een keuze door, en kunnen zij geen Smit
+meer kiezen. -/
 theorem art1_5_lid8_nietGekozen :
-    let kind (moeder : String) (eerste : Eerderkind) := (
+    let kind (moeder keuze : String) (eerste : Eerderkind) := (
       { geval := .geboorteTweeOuders, bronnen := ⟨[moeder], ["Smit"], []⟩, eerdere := [eerste],
-        keuzeOuders := some ⟨[moeder], .aangifte⟩ } : Naamsituatie).naam
-    kind "De Vries" { naam := ["Jansen"] } = ["Jansen"] ∧ kind "De Vries" { naam := ["Jansen"], gekozenOorspronkelijk := ["Jansen"] } = ["De Vries"] ∧
-      kind "Jansen" { naam := ["Jansen"], gekozenOorspronkelijk := ["Jansen"] } = ["Jansen"] := by decide
+        keuzeOuders := some ⟨[keuze], .aangifte⟩ } : Naamsituatie).naam
+    let gekozen : Eerderkind := { naam := ["Jansen"], gekozenOorspronkelijk := ["Jansen"] }
+    kind "De Vries" "De Vries" { naam := ["Jansen"] } = ["Jansen"] ∧ kind "De Vries" "De Vries" gekozen = ["De Vries"] ∧ kind "De Vries" "Smit" gekozen = ["Smit"] ∧
+      kind "Jansen" "Smit" gekozen = ["Jansen"] := by decide
 
 /-- **Alleen kinderen met een dubbele naam moeten een naam van een adoptant delen.** Het tweede adoptiekind Pietersen mag Smit Pietersen heten als het eerste Jansen of De Vries heet, maar
 niet als het eerste De Vries Jansen heet; dan mag De Vries Pietersen wel. Hield het eerste zijn eigen dubbele naam García López, dan staat die niet in de weg. De eigen naam alleen mag altijd, de naam van de
@@ -685,18 +694,24 @@ theorem art1_5_lid7_eenAdoptant :
     s.naam = ["Jansen"] ∧ { s with geval := .adoptieAlleen }.naam = ["De Vries"] := by decide
 
 /-- **Vanaf zestien kiest het kind, en niet zijn ouders.** De Vries is de moeder, Smit erkent. Het kind kiest bij de erkenning De Vries Smit; jaren later, bij het huwelijk van zijn ouders, is
-te laat. Wat de ouders voor hem kiezen, telt niet. Een kind van vijftien krijgt juist de keuze van zijn ouders. -/
+te laat. Wat de ouders voor hem kiezen, telt niet, ook niet bij hun huwelijk. Een kind van vijftien krijgt juist de keuze van zijn ouders. -/
 theorem art1_5_lid7_zelf :
     let s : Naamsituatie := { geval := .erkenning, bronnen := ⟨["De Vries"], ["Smit"], []⟩, leeftijd := 16, keuzeOuders := some ⟨["Smit"], .erkenning⟩ }
     let k (m : Keuzemoment) : Option Naamskeuze := some ⟨["De Vries", "Smit"], m⟩
     { s with keuzeKind := k .erkenning }.naam = ["De Vries", "Smit"] ∧ { s with keuzeKind := k .huwelijkOfPartnerschap }.naam = ["De Vries"] ∧
-      { s with keuzeKind := k .anders }.naam = ["De Vries"] ∧ s.naam = ["De Vries"] ∧ { s with leeftijd := 15, keuzeKind := k .erkenning }.naam = ["Smit"] := by decide
+      { s with keuzeKind := k .anders }.naam = ["De Vries"] ∧ s.naam = ["De Vries"] ∧ { s with leeftijd := 15, keuzeKind := k .erkenning }.naam = ["Smit"] ∧
+      { s with keuzeOuders := some ⟨["Smit"], .huwelijkOfPartnerschap⟩ }.naam = ["De Vries"] ∧
+      { s with leeftijd := 15, keuzeOuders := some ⟨["Smit"], .huwelijkOfPartnerschap⟩ }.naam = ["Smit"] := by decide
 
-/-- **Een volgend kind van zestien dat niets verklaart, heet zoals het eerste kind** (lid 8, "onverminderd het zevende lid"); verklaart het zelf iets, dan gaat dat voor. -/
+/-- **Een volgend kind van zestien dat niets verklaart, heet zoals het eerste kind** (lid 8, "onverminderd het zevende lid"); verklaart het zelf iets, dan gaat dat voor. Staat in zijn geboorteakte al
+De Vries, dan houdt het die naam tot de ouders verklaren dat het heet zoals het eerste kind. -/
 theorem art1_5_lid7_zwijgendVolgendKind :
     let s : Naamsituatie := { geval := .erkenning, bronnen := ⟨["De Vries"], ["Smit"], []⟩, leeftijd := 16, eerdere := [{ naam := ["Smit"] }] }
     s.naam = ["Smit"] ∧ { s with leeftijd := 15 }.naam = ["Smit"] ∧ { s with keuzeKind := some ⟨["De Vries"], .erkenning⟩ }.naam = ["De Vries"] ∧
-      { s with leeftijd := 15, keuzeKind := some ⟨["De Vries"], .erkenning⟩ }.naam = ["Smit"] := by decide
+      { s with leeftijd := 15, keuzeKind := some ⟨["De Vries"], .erkenning⟩ }.naam = ["Smit"] ∧
+      ([15, 16].all fun l => { s with leeftijd := l, afwijkend := some ["De Vries"] }.naam == ["De Vries"] &&
+        { s with leeftijd := l, afwijkend := some ["De Vries"], verklaardZelfdeNaam := true }.naam == ["Smit"]) = true ∧
+      { s with keuzeKind := some ⟨["De Vries"], .erkenning⟩, verklaardZelfdeNaam := true }.naam = ["De Vries"] := by decide
 
 /-- **Van een dubbele naam gaat hoogstens één deel mee in een combinatie** (lid 14). Vader heet Smit Bakker: De Vries Bakker mag, De Vries Smit Bakker niet, en dan geldt zijn hele naam. -/
 theorem art1_5_lid14_eenDeel :
@@ -865,12 +880,13 @@ theorem art1_7_lid3_achttien :
       art1_7_lid3_geenInvloed ⟨2010, 6, 1⟩ ⟨2020, 6, 1⟩ false = true ∧ art1_7_lid3_geenInvloed ⟨2010, 6, 1⟩ ⟨2027, 6, 1⟩ true true = true := by decide +kernel
 
 /-- Art. 1:7 lid 4: een naam van de Koning (`vanDeKoning`) "blijft in stand niettegenstaande een latere erkenning of een gerechtelijke vaststelling van het ouderschap". `s`: de betrekking
-die na het besluit ontstaat. Een adoptie noemt het lid niet; dan geldt art. 1:5 lid 3. -/
+die na het besluit ontstaat. Een adoptie noemt het lid niet; dan geldt art. 1:5 lid 3. Gekozen lezing: na zo'n erkenning kunnen de ouders ook bij hun huwelijk niet meer kiezen (art. 1:5 lid 2,
+vierde zin), want die keuze bouwt op de erkenning voort. Andere lezing: dat kan wel, omdat lid 4 het huwelijk niet noemt. -/
 @[artikel "1:7" 4, artikel "1:5"]
 def art1_7_lid4_naam (vanDeKoning : Option Geslachtsnaam) (s : Naamsituatie) : Geslachtsnaam :=
   if s.geval == .erkenning || s.geval == .vaststelling then vanDeKoning.getD s.naam else s.naam
 
-/-- **Heeft de Koning de naam gewijzigd, dan kunnen de ouders bij een latere erkenning of vaststelling niet meer kiezen**, wat art. 1:5 ook zou geven. -/
+/-- **Heeft de Koning de naam gewijzigd, dan kunnen de ouders bij een latere erkenning of vaststelling niet meer kiezen**, wat art. 1:5 ook zou geven, en ook niet als zij daarna trouwen. -/
 theorem art1_7_lid4_erkenning (k : Geslachtsnaam) (s : Naamsituatie) (h : s.geval = .erkenning ∨ s.geval = .vaststelling) :
     art1_7_lid4_naam (some k) s = k ∧ art1_7_lid4_naam none s = s.naam := by
   rcases h with h | h <;> simp [art1_7_lid4_naam, h]
@@ -893,13 +909,14 @@ inductive Naamvoornemenontvanger where
   deriving DecidableEq, Repr
 
 /-- Art. 1:7 lid 6: wie bericht krijgt van het voornemen een verzoek van lid 1 of 2 in te willigen (`doel`). De ouders alleen "indien het verzoek op de geslachtsnaam van een minderjarige
-betrekking heeft", en de huidige naamgever alleen als van die naam "wijziging is verzocht". Voornamen wijzigt de Koning niet; dan is er geen voornemen. -/
+betrekking heeft", en de huidige naamgever alleen als van die naam "wijziging is verzocht". Voornamen wijzigt de Koning niet, en een naam die wel bekend is, stelt hij niet vast; dan is er geen
+voornemen tot inwilliging. -/
 @[artikel "1:7" 6]
 def Naamvoornemenontvanger.krijgtBericht (doel : Naamverzoekdoel) (minderjarig : Bool) (o : Naamvoornemenontvanger) : Bool :=
   match doel with
   | .wijziging .geslachtsnaam => o == .verzoeker || o == .naamgever || minderjarig
-  | .vaststelling .geslachtsnaam _ => o == .verzoeker || o == .naamgever || (o == .ouders && minderjarig)
-  | .vaststelling .voornamen _ => o == .verzoeker
+  | .vaststelling .geslachtsnaam onbekend => onbekend && (o == .verzoeker || o == .naamgever || (o == .ouders && minderjarig))
+  | .vaststelling .voornamen onbekend => onbekend && o == .verzoeker
   | .wijziging .voornamen => false
 
 /-- **Krijgt een kind een andere achternaam, dan horen ook zijn ouders het, en degene wiens naam het nu draagt.** Bij een volwassene hoort alleen de verzoeker het en degene wiens naam wordt
@@ -909,10 +926,18 @@ theorem art1_7_lid6_ouders (o : Naamvoornemenontvanger) :
       (o.krijgtBericht (.wijziging .geslachtsnaam) false = true ↔ o = .verzoeker ∨ o = .naamgever) := by cases o <;> decide
 
 /-- **Gaat het alleen om de voornamen van een kind, dan krijgen zijn ouders op grond van lid 6 geen bericht**; bij een onbekende achternaam wel, maar dan is er geen huidige naamgever. -/
-theorem art1_7_lid6_vaststelling (o : Naamvoornemenontvanger) (m b : Bool) :
-    (o.krijgtBericht (.vaststelling .voornamen b) m = true ↔ o = .verzoeker) ∧ (o.krijgtBericht (.vaststelling .geslachtsnaam b) true = true ↔ o ≠ .huidigeNaamgever) ∧
-      (o.krijgtBericht (.vaststelling .geslachtsnaam b) false = true ↔ o = .verzoeker ∨ o = .naamgever) ∧ o.krijgtBericht (.wijziging .voornamen) m = false := by
+theorem art1_7_lid6_vaststelling (o : Naamvoornemenontvanger) (m : Bool) :
+    (o.krijgtBericht (.vaststelling .voornamen true) m = true ↔ o = .verzoeker) ∧ (o.krijgtBericht (.vaststelling .geslachtsnaam true) true = true ↔ o ≠ .huidigeNaamgever) ∧
+      (o.krijgtBericht (.vaststelling .geslachtsnaam true) false = true ↔ o = .verzoeker ∨ o = .naamgever) := by
   cases o <;> simp [Naamvoornemenontvanger.krijgtBericht]
+
+/-- **Wat de Koning niet kan inwilligen, wordt ook niet aangekondigd**: er is precies dan een voornemen als lid 1 of 2 het verzoek toelaat. -/
+theorem art1_7_lid6_alleenInwilligbaar (doel : Naamverzoekdoel) (m : Bool) :
+    Naamvoornemenontvanger.verzoeker.krijgtBericht doel m = ({ doel := doel, door := .persoonZelf, voldaan := fun _ => true } : Naamverzoek).koningKan ∧
+      (∀ o : Naamvoornemenontvanger, o.krijgtBericht doel m = true → Naamvoornemenontvanger.verzoeker.krijgtBericht doel m = true) := by
+  refine ⟨?_, fun o => ?_⟩
+  · rcases doel with (_ | _) | ⟨_ | _, _ | _⟩ <;> cases m <;> decide
+  · rcases doel with (_ | _) | ⟨_ | _, _ | _⟩ <;> cases m <;> cases o <;> decide
 
 /-- Art. 1:7 lid 6: de minister deelt een voornemen tot inwilliging schriftelijk mee, en die mededeling "geldt als een beschikking". `f`: de mededeling zelf. Een andere mededeling is alleen een
 beschikking als zij aan art. 1:3 Awb voldoet. -/
