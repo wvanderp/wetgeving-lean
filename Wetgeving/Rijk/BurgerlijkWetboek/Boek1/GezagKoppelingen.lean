@@ -87,6 +87,11 @@ theorem art1_253t_lid5_namen :
       n.kan ["Jansen", "Bakker"] = true ∧ n.kan ["Jansen", "Smit"] = false ∧ n.toewijzen ["Bakker"] 12 false true false = false ∧ n.toewijzen ["Bakker"] 11 false true false = true ∧
       n.toewijzen ["Jansen"] 11 true true false = false := by decide
 
+/-- **Is er geen andere ouder, dan zijn er maar twee namen om uit te kiezen**: die van de ouder met gezag en die van de ander. -/
+@[artikel "1:253t" 5]
+theorem art1_253t_lid5_geenAndereOuder : let n : Gezagsnaambronnen := { gezagsouder := ["De Vries"], ander := ["Bakker"] }
+    n.kan ["Jansen", "Bakker"] = false ∧ n.kan ["Bakker", "De Vries"] = true ∧ n.kan ["De Vries"] = true := by decide
+
 /-! ## De regeling tussen voogden (art. 1:282 lid 5) -/
 
 /-- Art. 1:282 lid 5 met 1:253a lid 2: kan de rechtbank dit onderdeel voor twee voogden vaststellen? Lid 3, over het ouderschapsplan, heeft bij hen geen zin: de plicht van art. 1:247a rust op ouders. -/
@@ -167,6 +172,10 @@ theorem art1_253w_wat (b e : Nat) (h : b ≤ e) : art1_253w_vanToepassing "1:401
   have hv : art1_253w_vanToepassing "1:392" 3 = true := by decide
   rw [art1_253w_behoefte, hv]
   exact (art1_392_lid3_exEerst b e h).1
+
+/-- **Voor de stiefouder gelden van art. 1:401 alleen "eerste, vierde en vijfde lid" en van art. 1:404 alleen het "eerste lid".** -/
+@[artikel "1:253w"]
+theorem art1_253w_leden : (List.range 8).filter (art1_253w_vanToepassing "1:401") = [1, 4, 5] ∧ (List.range 5).filter (art1_253w_vanToepassing "1:404") = [1] := by decide
 
 /-- **Een vader zonder gezag betaalt tot de 21ste verjaardag, hoe kort hij ook meezorgde; een stiefouder die twee jaar gezag had, na de breuk nog maar twee jaar** (art. 1:395a lid 1 tegenover 1:253w). Hier is het kind vijf als het gezag begint en zeven als het eindigt. -/
 theorem art1_253w_vader (behoeftig : Bool) :
