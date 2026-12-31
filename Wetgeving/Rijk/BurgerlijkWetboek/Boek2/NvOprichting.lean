@@ -616,13 +616,19 @@ theorem art2_78_tiende : let k : Vennootschapskapitaal := ⟨5000, 1000, 1000⟩
 @[artikel "2:78a"]
 inductive Vennootschapsorgaan where
   | algemeneVergadering
-  /-- De vergadering van houders van aandelen van een bijzondere soort. Bij de bv ook die van een bepaalde aanduiding, zoals een letter (art. 2:189a); een nv kent zulke aandelen niet. -/
-  | soortvergadering
+  /-- De vergadering van houders van aandelen van een bijzondere soort. Bij de bv ook die van een bepaalde aanduiding, zoals een letter (art. 2:189a); een nv kent zulke aandelen niet. `soort`: welke, als nummer. -/
+  | soortvergadering (soort : Nat := 0)
   | bestuur | raadVanCommissarissen
   | bestuurEnRaadSamen
   /-- Bijvoorbeeld de ondernemingsraad, een adviescommissie of een bank. -/
   | buitenstaander
   deriving DecidableEq, Repr
+
+/-- Het is de vergadering van houders van een soort (of bij de bv een aanduiding), welke dan ook. -/
+@[artikel "2:78a", artikel "2:189a"]
+def Vennootschapsorgaan.isSoortvergadering : Vennootschapsorgaan → Bool
+  | .soortvergadering _ => true
+  | _ => false
 
 /-- Art. 2:78a: een "orgaan van de vennootschap" in art. 2:87, 2:96, 2:96a, 2:101 lid 6 en 2:129, en volgens art. 2:189a in art. 2:192, 2:197 lid 3, 2:198 lid 3, 2:206, 2:210 lid 7,
 2:216 lid 1, 2:227 lid 2, 2:239 en 2:244. -/
@@ -630,7 +636,7 @@ inductive Vennootschapsorgaan where
 def Vennootschapsorgaan.orgaan (o : Vennootschapsorgaan) : Bool := o != .buitenstaander
 
 /-- **De houders van preferente aandelen zijn samen een orgaan, de bank en de ondernemingsraad niet.** -/
-theorem art2_78a_orgaan (o : Vennootschapsorgaan) : o.orgaan = false ↔ o = .buitenstaander := by cases o <;> decide
+theorem art2_78a_orgaan (o : Vennootschapsorgaan) : o.orgaan = false ↔ o = .buitenstaander := by cases o <;> simp [Vennootschapsorgaan.orgaan]
 
 /-! ## Grenzen -/
 

@@ -51,8 +51,10 @@ def art2_123_kanBesluiten (v : Wijzigingsvoorstel) (s : Stemming) : Bool := v.te
 @[artikel "2:99" 3, artikel "2:99" 4]
 inductive Verlagingsverdeling where
   | alleAandelen
-  /-- Binnen elke betrokken soort naar evenredigheid, maar niet over alle aandelen gelijk: bijvoorbeeld alleen de preferente, of soort A tien en soort B twintig procent. -/
+  /-- Alleen de aandelen van één soort, onderling naar evenredigheid. -/
   | binnenSoort
+  /-- Binnen elke soort naar evenredigheid, maar per soort verschillend: soort A tien en soort B twintig procent. Lid 3 laat dat toe, lid 4 niet. -/
+  | perSoortVerschillend
   | ongelijk
   deriving DecidableEq, Repr
 
@@ -91,7 +93,7 @@ def Verminderingswijze.kan : Verminderingswijze → Bool
   | .heleSoortIntrekken vooraf => vooraf
   | .uitgeloteIntrekken vooraf uitgeloot => vooraf && uitgeloot
   | .andereIntrekken => false
-  | .afstempelen t v vooraf allen => allen || v == .alleAandelen || (v == .binnenSoort && (Verminderingswijze.afstempelen t v vooraf allen).perSoort)
+  | .afstempelen t v vooraf allen => allen || v == .alleAandelen || (v == .binnenSoort && (Verminderingswijze.afstempelen t v vooraf allen).perSoort) || (v == .perSoortVerschillend && !t)
 
 /-- Een besluit tot kapitaalvermindering. -/
 @[artikel "2:99" 1, artikel "2:99" 5, artikel "2:99" 6, artikel "2:99" 7]
@@ -138,7 +140,7 @@ theorem art2_99_intrekken : let s : Stemming := { voor := 6, uitgebracht := 10, 
 /-- **Alleen de preferente aandeelhouders terugbetalen kan niet, tenzij dat voor de uitgifte al zo was bepaald.** Een verlies mag wel op één soort worden afgeboekt, als het daarbinnen gelijk gaat. -/
 theorem art2_99_perSoort (a : Bool) : (Verminderingswijze.afstempelen true .binnenSoort false false).kan = false ∧ (Verminderingswijze.afstempelen true .binnenSoort true false).kan = true ∧
     (Verminderingswijze.afstempelen false .binnenSoort false false).kan = true ∧ (Verminderingswijze.afstempelen false .ongelijk a false).kan = false ∧ (Verminderingswijze.afstempelen true .ongelijk true false).kan = false ∧
-    (Verminderingswijze.afstempelen true .alleAandelen a false).kan = true ∧ (Verminderingswijze.afstempelen true .binnenSoort false true).kan = true ∧ Verminderingswijze.eigenAandelenIntrekken.perSoort = false := by cases a <;> decide
+    (Verminderingswijze.afstempelen true .alleAandelen a false).kan = true ∧ (Verminderingswijze.afstempelen false .perSoortVerschillend a false).kan = true ∧ (Verminderingswijze.afstempelen true .perSoortVerschillend a false).kan = false ∧ (Verminderingswijze.afstempelen true .binnenSoort false true).kan = true ∧ Verminderingswijze.eigenAandelenIntrekken.perSoort = false := by cases a <;> decide
 
 /-- **Is iedereen er en stemt iedereen voor, dan doet een slordige oproeping er niet toe.** Mist er één aandeel of één stem, dan wel. Bij afstempelen moet ook de statutenwijziging zijn gemeld, bij intrekken niet. En geld teruggeven op een aandeel kan alleen als het bedrag van dat aandeel omlaag gaat. -/
 theorem art2_99_lid7_voltallig : let s : Stemming := { voor := 100, uitgebracht := 100, vertegenwoordigd := 100, geplaatst := 100 }; let v : Verminderingsbesluit := { wijze := .afstempelen true .alleAandelen false false, stemming := s }
