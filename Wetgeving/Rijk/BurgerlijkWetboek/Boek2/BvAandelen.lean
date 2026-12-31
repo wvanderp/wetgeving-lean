@@ -31,13 +31,13 @@ inductive Stortingsuitstel where
   | naOpvraag (opgevraagd : Option Dag)
   deriving DecidableEq, Repr
 
-/-- Art. 2:191 lid 1: het uitgestelde deel moet op deze dag worden gestort. -/
+/-- Art. 2:191 lid 1: het uitgestelde deel moet op deze dag worden gestort. Is de bv failliet of in vereffening, dan kunnen curator en vereffenaar eerder innen, wat er ook is bedongen (art. 2:193, `Opvrager.magInnen`). -/
 @[artikel "2:191" 1]
 def Stortingsuitstel.opeisbaar (u : Stortingsuitstel) (op : Dag) : Bool := match u with
   | .vanaf d => decide (d ≤ op)
   | .naOpvraag o => o.any (· ≤ op)
 
-/-- **Uitstel zonder datum duurt tot de bv om het geld vraagt**, desnoods jaren. Vraagt zij niets, dan hoeft de aandeelhouder niets te doen. -/
+/-- **Uitstel zonder datum duurt tot de bv om het geld vraagt**, desnoods jaren. Vraagt zij niets, dan hoeft de aandeelhouder niets te doen, tenzij een curator of vereffenaar int (art. 2:193). -/
 theorem art2_191_opvraag (d : Dag) : (Stortingsuitstel.naOpvraag none).opeisbaar d = false ∧ (Stortingsuitstel.naOpvraag (some d)).opeisbaar d = true ∧ (Stortingsuitstel.naOpvraag (some (d + 1))).opeisbaar d = false ∧
     (Stortingsuitstel.vanaf d).opeisbaar d = true ∧ (Stortingsuitstel.vanaf (d + 1)).opeisbaar d = false := by simp [Stortingsuitstel.opeisbaar]
 
@@ -200,6 +200,8 @@ structure SchorsingBv where
   schortOp : List Aandeelrecht := [.stemrecht, .uitkeringen, .vergaderrecht]
   /-- Naast de geschonden last: een plicht om zijn aandelen aan te bieden, bijvoorbeeld omdat hij niet meer aan een eis voldoet. -/
   aanbiedplicht : Option Lastenregeling := none
+  /-- Die plicht is nagekomen. -/
+  aanbiedplichtNagekomen : Bool := false
   /-- De dag waarop hij vroeg om kopers voor al zijn aandelen, en de aanwijzing door de bv. -/
   verzocht : Option Dag := none
   aangewezen : Option Kopersaanwijzing := none
@@ -211,9 +213,13 @@ structure SchorsingBv where
   volmachtNaTermijn : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:192 lid 4 en 5: hij is gehouden zijn aandelen aan te bieden en over te dragen. -/
+/-- Art. 2:192 lid 4 en 5: hij is volgens de statuten gehouden zijn aandelen aan te bieden en over te dragen, of hij dat nu al deed of niet. -/
 @[artikel "2:192" 4, artikel "2:192" 5]
-def SchorsingBv.moetAanbieden (s : SchorsingBv) : Bool := (s.last.last == .aanbieden && s.last.bindt && s.nietNagekomen) || s.aanbiedplicht.any fun a => a.last == .aanbieden && a.bindt
+def SchorsingBv.moetAanbieden (s : SchorsingBv) : Bool := (s.last.last == .aanbieden && s.last.bindt) || s.aanbiedplicht.any fun a => a.last == .aanbieden && a.bindt
+
+/-- Art. 2:192 lid 5: hij komt die plicht niet na. -/
+@[artikel "2:192" 5]
+def SchorsingBv.biedtNietAan (s : SchorsingBv) : Bool := (s.last.last == .aanbieden && s.last.bindt && s.nietNagekomen) || (!s.aanbiedplichtNagekomen && s.aanbiedplicht.any fun a => a.last == .aanbieden && a.bindt)
 
 /-- Art. 2:192 lid 5: hij is onherroepelijk ontheven van zijn plicht om aan te bieden, en van de opschorting: er is niemand die de aandelen kan overnemen. Komt er later toch een koper, dan leeft de plicht niet op. -/
 @[artikel "2:192" 5]
@@ -227,7 +233,7 @@ def SchorsingBv.opgeschort (s : SchorsingBv) (recht : Aandeelrecht) (op : Dag) :
 
 /-- Art. 2:192 lid 5: de bv kan de aandelen namens hem aanbieden en leveren, ook als hij failliet is of in de schuldsanering zit (`_failliet`). Zonder kopers ontbreekt de volmacht. -/
 @[artikel "2:192" 5]
-def SchorsingBv.bvGevolmachtigd (s : SchorsingBv) (_failliet : Bool) (op : Dag) : Bool := s.moetAanbieden && s.volmachtNaTermijn && !s.ontheven op
+def SchorsingBv.bvGevolmachtigd (s : SchorsingBv) (_failliet : Bool) (op : Dag) : Bool := s.biedtNietAan && s.volmachtNaTermijn && !s.ontheven op
 
 vereist Faillissementswet voor SchorsingBv.bvGevolmachtigd omdat "art. 2:192 lid 5: de schuldsaneringsregeling natuurlijke personen"
 
@@ -257,20 +263,21 @@ theorem art2_192_teLaagBod_opSlot : let d := Datum.nr ⟨2026, 9, 1⟩; let s : 
 theorem art2_192_alleenDividend : let s : SchorsingBv := { last := { last := .eis }, schortOp := [.uitkeringen], anderKanStemmen := false }
     s.opgeschort .uitkeringen 0 = true ∧ s.opgeschort .stemrecht 0 = false ∧ s.opgeschort .vergaderrecht 0 = false ∧ ({ s with schortOp := [.uitkeringen, .stemrecht] } : SchorsingBv).opgeschort .uitkeringen 0 = false := by decide
 
-/-- **Moet je je aandelen aanbieden en treuzel je, dan verkoopt de bv ze voor je**, ook als je failliet bent. Wil niemand ze hebben, dan ben je voorgoed van de plicht af, ook als er later toch een koper komt. -/
+/-- **Moet je je aandelen aanbieden en treuzel je, dan verkoopt de bv ze voor je**, ook als je failliet bent. Wil niemand ze hebben, dan ben je voorgoed van de plicht af, ook als er later toch een koper komt en ook als je netjes had aangeboden. -/
 theorem art2_192_treuzelen (f : Bool) (d later : Dag) (h : d ≤ later) : let s : SchorsingBv := { last := { last := .aanbieden }, volmachtNaTermijn := true }
     s.bvGevolmachtigd f d = true ∧ ({ s with volmachtNaTermijn := false } : SchorsingBv).bvGevolmachtigd f d = false ∧ ({ s with geenGegadigdenOp := some d } : SchorsingBv).bvGevolmachtigd f later = false ∧ ({ s with geenGegadigdenOp := some d } : SchorsingBv).ontheven later = true ∧
     ({ s with geenGegadigdenOp := some d } : SchorsingBv).opgeschort .stemrecht later = false ∧ ({ s with geenGegadigdenOp := some (d + 1) } : SchorsingBv).ontheven d = false ∧ s.ontheven d = false ∧
     ({ s with verzocht := some 0 } : SchorsingBv).opgeschort .stemrecht 5000 = true ∧ ({ s with nietNagekomen := false } : SchorsingBv).bvGevolmachtigd f d = false ∧ ({ s with last := { last := .eis } } : SchorsingBv).bvGevolmachtigd f d = false ∧
-    ({ s with last := { last := .aanbieden, stemdeIn := false }, geenGegadigdenOp := some d } : SchorsingBv).ontheven d = false ∧ ({ s with last := { last := .aanbieden, stemdeIn := false } } : SchorsingBv).bvGevolmachtigd f d = false := by
-  refine ⟨rfl, rfl, ?_, ?_, ?_, ?_, rfl, by decide +kernel, rfl, rfl, rfl, rfl⟩ <;>
+    ({ s with last := { last := .aanbieden, stemdeIn := false }, geenGegadigdenOp := some d } : SchorsingBv).ontheven d = false ∧ ({ s with last := { last := .aanbieden, stemdeIn := false } } : SchorsingBv).bvGevolmachtigd f d = false ∧
+    ({ s with nietNagekomen := false, geenGegadigdenOp := some d } : SchorsingBv).ontheven later = true := by
+  refine ⟨rfl, rfl, ?_, ?_, ?_, ?_, rfl, by decide +kernel, rfl, rfl, rfl, rfl, ?_⟩ <;>
     simp [SchorsingBv.bvGevolmachtigd, SchorsingBv.opgeschort, SchorsingBv.ontheven, SchorsingBv.moetAanbieden, Lastenregeling.bindt, h]
 
 /-- **Wie zijn diploma kwijt is en daarom zijn aandelen moet aanbieden, komt er niet na drie maanden vanaf.** Zonder die aanbiedplicht wel. -/
 theorem art2_192_eisEnAanbieden : let d := Datum.nr ⟨2026, 9, 1⟩; let later := Datum.nr ⟨2026, 12, 2⟩
     let s : SchorsingBv := { last := { last := .eis }, aanbiedplicht := some { last := .aanbieden }, verzocht := some d }
     s.opgeschort .stemrecht later = true ∧ ({ s with aanbiedplicht := none } : SchorsingBv).opgeschort .stemrecht later = false ∧ ({ s with aanbiedplicht := some { last := .aanbieden, stemdeIn := false } } : SchorsingBv).opgeschort .stemrecht later = false ∧
-    ({ s with aanbiedplicht := some { last := .verbintenis } } : SchorsingBv).opgeschort .stemrecht later = false ∧ ({ s with volmachtNaTermijn := true } : SchorsingBv).bvGevolmachtigd false later = true ∧
+    ({ s with aanbiedplicht := some { last := .verbintenis } } : SchorsingBv).opgeschort .stemrecht later = false ∧ ({ s with volmachtNaTermijn := true } : SchorsingBv).bvGevolmachtigd false later = true ∧ ({ s with volmachtNaTermijn := true, aanbiedplichtNagekomen := true } : SchorsingBv).bvGevolmachtigd false later = false ∧
     ({ s with geenGegadigdenOp := some d } : SchorsingBv).opgeschort .stemrecht later = false := by decide +kernel
 
 /-- Art. 2:192a: een aandeelhouder die niet aan een last (lid 1) of prijsregel (lid 2) is gebonden, kan zijn aandelen op deze dag aan een ander overdragen die er dan ook niet aan is gebonden: overdracht was anders (vrijwel) onmogelijk, drie maanden na zijn verzoek
@@ -322,17 +329,18 @@ structure RegisterregelBv where
 @[artikel "2:194" 1, artikel "2:194" 2]
 def RegisterregelBv.volledig (r : RegisterregelBv) : Bool := r.basis.volledig && r.soort && r.nietGebondenVermeld.getD true && r.certificaathouders.all (·.any (·.volledig))
 
-/-- Art. 2:194 lid 2 en 3: wie tekortschoot: (het bestuur, degene die in het register hoort). Die laatste geeft het bestuur tijdig "gegevens ingevolge lid 1"; deed hij dat niet, dan kan het bestuur niet worden verweten dat zij ontbreken. Een ontslag van
-aansprakelijkheid aantekenen (lid 2) is altijd de taak van het bestuur: de vennootschap verleende het zelf. -/
-@[artikel "2:194" 2, artikel "2:194" 3]
+/-- Art. 2:194 lid 1–3: wie tekortschoot: (het bestuur, de aandeelhouder). De aandeelhouder geeft het bestuur tijdig zijn "gegevens ingevolge lid 1"; deed hij dat niet, dan kan het bestuur niet worden verweten dat zijn naam, adres of dag van verkrijging
+ontbreekt. Wat het bestuur zelf weet, zoals het gestorte bedrag en een verleend ontslag (lid 2), blijft zijn taak. Een pandhouder, vruchtgebruiker of certificaathouder geeft zijn eigen gegevens. -/
+@[artikel "2:194" 1, artikel "2:194" 2, artikel "2:194" 3]
 def art2_194_lid3_tekort (gegevensOpTijd : Bool) (r : RegisterregelBv) : Bool × Bool :=
-  let lid1 : RegisterregelBv := { r with basis := { r.basis with ontslagAangetekend := none } }
-  (r.basis.ontslagAangetekend == some false || (gegevensOpTijd && !lid1.volledig), !gegevensOpTijd)
+  let verwijtbaar : RegisterregelBv := if gegevensOpTijd then r else { r with basis := { r.basis with naamEnAdres := true, datumVerkrijging := true } }
+  (!verwijtbaar.volledig, !gegevensOpTijd)
 
-/-- **Vergeet het bestuur een ontslag aan te tekenen, dan kan het zich niet achter een trage aandeelhouder verschuilen.** Ontbreken er gegevens van de aandeelhouder zelf, dan wel. -/
-theorem art2_194_ontslagVergeten : let r : RegisterregelBv := { basis := { ontslagAangetekend := some false } }
-    art2_194_lid3_tekort false r = (true, true) ∧ art2_194_lid3_tekort true r = (true, false) ∧ art2_194_lid3_tekort false { soort := false } = (false, true) ∧ art2_194_lid3_tekort true { soort := false } = (true, false) ∧
-    art2_194_lid3_tekort false {} = (false, true) ∧ art2_194_lid3_tekort true {} = (false, false) ∧ art2_194_lid3_tekort true { basis := { ontslagAangetekend := some true } } = (false, false) := by decide
+/-- **Vergeet het bestuur een ontslag of het gestorte bedrag aan te tekenen, dan kan het zich niet achter een trage aandeelhouder verschuilen.** Ontbreekt diens eigen adres, dan wel. -/
+theorem art2_194_ontslagVergeten : let r : RegisterregelBv := { basis := { ontslagAangetekend := some false } }; let adres : RegisterregelBv := { basis := { naamEnAdres := false } }
+    art2_194_lid3_tekort false r = (true, true) ∧ art2_194_lid3_tekort true r = (true, false) ∧ art2_194_lid3_tekort false adres = (false, true) ∧ art2_194_lid3_tekort true adres = (true, false) ∧
+    art2_194_lid3_tekort false { basis := { datumVerkrijging := false } } = (false, true) ∧ art2_194_lid3_tekort false { basis := { naamEnAdres := false, gestortBedrag := false } } = (true, true) ∧ art2_194_lid3_tekort false { nietGebondenVermeld := some false } = (true, true) ∧
+    art2_194_lid3_tekort false {} = (false, true) ∧ art2_194_lid3_tekort true {} = (false, false) := by decide
 
 -- Art. 2:194 lid 4: het uittreksel is "om niet", en rust er een vruchtgebruik of pandrecht op het aandeel, dan staat erin wie de rechten van art. 2:197, 2:198 en 2:227 heeft; zoals bij de nv.
 attribute [artikel "2:194" 4] art2_85_lid3_uittrekselGoed
@@ -389,8 +397,8 @@ attribute [artikel "2:196" 2] art2_86_lid2_volledig
 attribute [artikel "2:196a" 2] Erkenningswijze.plichtNagekomen art2_86a_lid2_erkenningsdatum
 attribute [artikel "2:196a" 3] art2_86a_lid3_tegenwerpelijk
 
-/-- Art. 2:196b en 2:196c: de erkenning of betekening is geldig. Voor een aandeel is een notarieel afschrift nodig; voor een certificaat met vergaderrecht volstaat een afschrift van de akte van levering (een uittreksel
-noemt art. 2:196c niet). -/
+/-- Art. 2:196b en 2:196c: de erkenning of betekening is geldig. Voor een aandeel is een notarieel afschrift nodig; voor een certificaat met vergaderrecht volstaat een afschrift van de akte van levering . Een uittreksel
+noemt art. 2:196c niet; dit model maakt dat onderscheid niet. -/
 @[artikel "2:196a" 2, artikel "2:196b" 1, artikel "2:196b" 2, artikel "2:196b" 3, artikel "2:196c"]
 def Erkenningswijze.geldigBv (e : Erkenningswijze) (certificaat : Bool) : Bool := match e with
   | .opAfschrift s g => (certificaat && g) || (Erkenningswijze.opAfschrift s g).geldig

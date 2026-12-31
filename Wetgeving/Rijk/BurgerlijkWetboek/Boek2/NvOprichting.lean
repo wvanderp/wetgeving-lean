@@ -83,8 +83,8 @@ structure Oprichtingsakte where
   soorten : List Soortvermelding := [{}]
   deriving DecidableEq, Repr
 
-/-- Art. 2:64 lid 2, 2:65, 2:66 en 2:67 lid 1: de akte voldoet. -/
-@[artikel "2:64" 2, artikel "2:65", artikel "2:66" 1, artikel "2:66" 2, artikel "2:66" 3, artikel "2:67" 1]
+/-- Art. 2:64, 2:65, 2:66 en 2:67 lid 1: de akte voldoet. Neemt niemand een aandeel, dan is er geen aandeel "door een ander" (art. 2:64 lid 1). -/
+@[artikel "2:64" 1, artikel "2:64" 2, artikel "2:65", artikel "2:66" 1, artikel "2:66" 2, artikel "2:66" 3, artikel "2:67" 1]
 def Oprichtingsakte.voldoet (a : Oprichtingsakte) : Bool :=
   akteDoorIederGetekend a.oprichters (a.nemers.map (·.nummer)) a.getekend && a.nederlands &&
     (!a.metVolmacht || a.volmachtSchriftelijk) && a.bevatStatuten && a.naamMetNv && a.zetelInNederland &&
@@ -179,19 +179,19 @@ structure Guldenaandeel where
   bedrag : Nat
   geplaatst : Bool := true
   gestort : Nat := 0
-  /-- Het ronde bedrag in eurocent dat de statuten kiezen, binnen de vijftien procent; `none`: precies omgerekend. -/
+  /-- Het ronde bedrag in eurocent dat de statuten kiezen; `none`: precies omgerekend. -/
   gekozen : Option Nat := none
-  /-- Alleen bij de nv: het aandeel wordt geacht te zijn volgestort (art. 2:67a lid 2, laatste zin). -/
+  /-- Alleen bij de nv, en alleen als het aandeel naar boven is afgerond: het wordt geacht te zijn volgestort (art. 2:67a lid 2, laatste zin; `Omrekeningsverschil.geachtVolgestort`). -/
   geachtVolgestort : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:67a lid 1, eerste en tweede zin: het bedrag van dit aandeel in euro. -/
+/-- Art. 2:67a lid 1, eerste en tweede zin: het bedrag van dit aandeel in euro. Een gekozen bedrag telt alleen binnen de vijftien procent; daarbuiten is het een andere wijziging, die goedkeuring nodig heeft (art. 2:67b). -/
 @[artikel "2:67a" 1]
-def Guldenaandeel.inEuro (koers : Nat) (a : Guldenaandeel) : Nat := a.gekozen.getD (naarEuro koers a.bedrag)
+def Guldenaandeel.inEuro (koers : Nat) (a : Guldenaandeel) : Nat := (a.gekozen.filter (art2_67a_magAfronden koers a.bedrag)).getD (naarEuro koers a.bedrag)
 
 /-- Art. 2:67a lid 1, eerste zin: het gestorte deel van dit aandeel in euro, nooit meer dan het aandeel zelf. -/
 @[artikel "2:67a" 1]
-def Guldenaandeel.gestortInEuro (koers : Nat) (a : Guldenaandeel) : Nat := if a.geachtVolgestort then a.inEuro koers else min (a.inEuro koers) (naarEuro koers a.gestort)
+def Guldenaandeel.gestortInEuro (koers : Nat) (a : Guldenaandeel) : Nat := if a.geachtVolgestort && decide (naarEuro koers a.bedrag < a.inEuro koers) then a.inEuro koers else min (a.inEuro koers) (naarEuro koers a.gestort)
 
 /-- Art. 2:67a lid 1, derde en vierde zin: het kapitaal in euro is de som van de aandelen in euro: alle voor het
 maatschappelijke, de geplaatste voor het geplaatste kapitaal, en het gestorte deel daarvan. -/
@@ -219,7 +219,8 @@ nooit meer gestort dan het aandeel groot is. -/
 theorem art2_67a_rondBedrag : let a : Guldenaandeel := { bedrag := 10000, gestort := 10000, gekozen := some 5000 }
     art2_67a_kapitaal 220371 [a] = ⟨5000, 5000, 4538⟩ ∧ art2_67a_akteJuist (art2_67a_kapitaal 220371 [a]) (some (5000, 4538)) = true ∧
     art2_67a_kapitaal 220371 [{ a with geachtVolgestort := true }] = ⟨5000, 5000, 5000⟩ ∧ art2_67a_kapitaal 220371 [{ a with gekozen := some 4500 }] = ⟨4500, 4500, 4500⟩ ∧
-    art2_67a_kapitaal 220371 [{ a with gekozen := none }] = ⟨4538, 4538, 4538⟩ := by decide
+    art2_67a_kapitaal 220371 [{ a with gekozen := none }] = ⟨4538, 4538, 4538⟩ ∧ art2_67a_kapitaal 220371 [{ a with gekozen := some 5219 }] = ⟨4538, 4538, 4538⟩ ∧
+    art2_67a_kapitaal 220371 [{ a with gestort := 2500, gekozen := none, geachtVolgestort := true }] = ⟨4538, 4538, 1134⟩ := by decide
 
 /-- Wat de omzetting met de reserves doet (art. 2:67a lid 2 en 3). -/
 @[artikel "2:67a" 2, artikel "2:67a" 3]

@@ -114,6 +114,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Bij een beursgenoteerde bv blijft de notaris nodig**: 2:187 noemt 2:86c niet bij de nv-artikelen die dan gelden (`art2_196_notaris`).
 - **Een beursgenoteerde bv moet 42 dagen vooraf oproepen, maar op verzoek van houders binnen vier weken kunnen vergaderen**: 2:187 vervangt 2:225 door 2:115 lid 2 en laat 2:220 lid 1 staan.
 - **2:224a lid 1 laat een onderwerp ook na de oproeping "op dezelfde wijze" aankondigen, maar 2:224 lid 2 noemt alleen een aankondiging "bij de oproeping"** (`art2_224a_naOproeping`).
+- **Een oud certificaat aan toonder legt een nv-aandeel stil, een bv-aandeel alleen als het "in strijd hiermede" is uitgegeven** (2:92b en 2:202, `art2_202_oudCertificaat`).
 - **De statuten kunnen een pandhouder altijd het stemrecht onthouden, een vruchtgebruiker die vrij kan verkrijgen niet**, door "de voorgaande twee zinnen" in 2:198 lid 3 en "de vorige zin" in 2:197 lid 3 (`art2_198_tweeZinnen`).
 - **Een inkoop waardoor de bv haar schulden niet meer kan betalen, is verboden maar staat niet in de lijst van nietige verkrijgingen** (2:207 lid 2 en 2:207a lid 1, `art2_207_opkopen`).
 - **2:207d lid 1 zegt dat een dochter aandelen "slechts anders dan om niet" mag verkrijgen met instemming**, zodat letterlijk niet duidelijk is of een schenking vrij of verboden is; hier gelezen als vrij (`art2_207d_dochter`).

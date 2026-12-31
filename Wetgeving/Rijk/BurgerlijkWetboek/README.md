@@ -364,10 +364,15 @@ Gekozen lezingen:
 
 - **2:175a lid 3**: de termijn telt vanaf de dag na de laatste van de twee data; werkdagen zijn die van de Algemene termijnenwet.
 - **2:175a lid 5**: "tijdens of in de drie jaren voorafgaand aan" het faillissement loopt tot en met dezelfde datum drie jaar later.
-- **2:175a lid 6**: alleen wie het buitenlandse verbod heeft gemeld, is uitgesloten, zoals er staat. Andere lezing: ook wie het verzweeg.
+- **2:175a lid 5 onder a**: naar de letter telt de dag van het onherroepelijke oordeel, niet die van het gedrag. Onder d telt het laatste eerdere faillissement.
+- **2:175a lid 6**: alleen wie het buitenlandse verbod heeft gemeld, is uitgesloten, zoals er staat, en alleen als het ook binnen de drie jaar van lid 5 valt. Andere lezingen: ook wie het verzweeg; elke grond onder a tot en met e telt, wanneer ook.
+- **2:181 lid 3**: wie na de omzetting in een nv nog om schadeloosstelling verzoekt, houdt zijn aandelen tot de dag van zijn verzoek.
 - **2:187**: van de genoemde artikelen van titel 4 staan die een regel van titel 5 vervangen apart van die er alleen bij komen. Het artikel zelf maakt dat onderscheid niet.
-- **2:192 lid 3 en 2:195 lid 4**: wie niet instemde met een afwijkende prijsregel, krijgt de prijs volgens deskundigen.
-- **2:192 lid 4**: na het verzoek vervalt de opschorting alleen als de aandeelhouder niet hoeft aan te bieden.
+- **2:192 lid 3 en 2:195 lid 4**: wie niet instemde met een afwijkende prijsregel, krijgt de prijs volgens deskundigen, als hij dat wil. Kopers die minder bieden, tellen niet als gegadigden (2:192 lid 4 en 2:192a lid 1).
+- **2:192 lid 4**: na het verzoek vervalt de opschorting alleen als de aandeelhouder niet hoeft aan te bieden. Zou door de opschorting van het stemrecht niemand meer kunnen stemmen, dan vervalt de hele opschorting, ook die van uitkeringen. Andere lezing: alleen die van het stemrecht.
+- **2:192 lid 4, 2:192a en 2:195 lid 1**: de drie maanden staan in de wet en zijn niet langer dan drie maanden, dus de Algemene termijnenwet verlengt ze. De zes maanden van 2:192a lopen vanaf de verlengde einddag. Bij de nv staat de termijn van 2:87 lid 3 in de statuten; die wordt niet verlengd.
+- **2:195 lid 5**: het lid zet alleen bepalingen in de statuten opzij; het aanbieden van lid 1 blijft gelden, anders dan bij lid 6 en 7, die lid 1 wel noemen.
+- **2:195**: het verbod van lid 3 en de beperking van lid 4 komen naast lid 1, tenzij de statuten ook dat uitsluiten.
 - **2:195 lid 7**: "onderscheidenlijk": elk geval heeft zijn eigen verzoeker.
 - **2:198 lid 3**: de statuten kunnen van beide eerste zinnen afwijken; bij 2:197 lid 3 alleen van de tweede.
 - **2:206a lid 1**: "voor zover de statuten niet anders bepalen" geldt ook voor het voorkeursrecht zelf.
@@ -497,6 +502,16 @@ prijs af, en er was er maar één), 2:359c lid 8 (alleen houders met een bekend 
 voor 2:359c lid 6, eerste en vijfde zin, en lid 9, laatste zin.
 
 Breekproef: 114 veranderingen, 113 gevangen, 1 ongeldig.
+
+### Nagekeken: titel 5 en 6
+
+Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna door een ander gelezen.
+
+| Artikelen | Fout in de eerste lezing | Belangrijkste |
+|---|---|---|
+| 2:175–2:186, 2:189, 2:189a | 13 | ook wie geen buitenlands bestuursverbod heeft, moet dat verklaren (2:175a lid 5); werkdagen eindigden op zondag (2:175a lid 3); een Amerikaan kon elektronisch oprichten (2:176); verzet te laat of zonder waarborg telde (2:182 lid 3) |
+| 2:190–2:194, 2:196–2:196c, 2:199, 2:201, 2:202 | 12 | de Algemene termijnenwet verlengt de drie maanden van 2:192 lid 4 en 2:192a; opschorten per recht (2:192 lid 4); 2:202 vraagt, anders dan 2:92b, dat het certificaat in strijd met het verbod is uitgegeven |
+| 2:195, 2:197, 2:198, 2:201a en 2:92a lid 5 en 7 | 10 | na een aanbod mocht iedereen kopen, en een verlopen verkoopverbod nam ook de aanbiedplicht weg (2:195); een latere afspraak over het stemrecht sloeg goedkeuring over (2:197 en 2:198 lid 3); een stille pandhouder stemde (2:198 lid 5) |
 
 ### Nagekeken: titel 1 tot en met 4
 

@@ -39,7 +39,7 @@ theorem art2_195_nietMeer (n s : Nat) (m : List Medeaandeelhouder) (r : Bool) : 
 /-- Een andere statutaire beperking van de overdraagbaarheid (art. 2:195 lid 4 en 5). -/
 @[artikel "2:195" 4, artikel "2:195" 5]
 structure Overdrachtsbeperking where
-  /-- Lid 4: wie dat wil, krijgt de prijs van `Prijsregeling.prijs`. -/
+  /-- Lid 4: zij is zo dat wie dat wil, de prijs van `Prijsregeling.prijs` krijgt. Een prijsregel die hem is opgedrongen, maakt de beperking niet ongeldig: hij krijgt dan de waarde volgens deskundigen. -/
   geeftPrijs : Bool := true
   /-- Lid 5: zij maakt overdracht onmogelijk of uiterst bezwaarlijk. -/
   uiterstBezwaarlijk : Bool := false
@@ -133,7 +133,7 @@ theorem art2_195_beperking : let r (b : Overdrachtsbeperking) (lid1 : Bool) : Ov
     (r { uiterstBezwaarlijk := true } false).overdrachtGeldig 0 {} {} = true ∧ (r { uiterstBezwaarlijk := true, doorPrijsregel := true } false).overdrachtGeldig 0 {} {} = false ∧ (r { uiterstBezwaarlijk := true } true).overdrachtGeldig 0 {} {} = false ∧
     (r {} true).overdrachtGeldig 0 { beperkingNageleefd := true } {} = false ∧ (r {} true).overdrachtGeldig 0 { naarMedeaandeelhouder := true } {} = false ∧ (r {} true).overdrachtGeldig 0 {} { rechterZetOpzij := [.beperking] } = false := by decide
 
-/-- **Wie bij het aanbod om de waarde vraagt, krijgt de waarde volgens deskundigen; wie dat niet doet, maakt zelf een prijs** (art. 2:195 lid 1, derde zin). -/
+/-- **Wie bij het aanbod om de waarde vraagt, krijgt de waarde volgens deskundigen; wie dat niet doet, heeft geen recht op een bepaalde prijs** (art. 2:195 lid 1, derde zin). -/
 theorem art2_195_prijs (w : Nat) : Prijsregeling.deskundigen.prijs w true = w ∧ Prijsregeling.deskundigen.prijs w false = 0 := ⟨rfl, rfl⟩
 
 /-- Art. 2:195 lid 2: bij een legaat geldt de erflater als degene die overdraagt: alle andere houders krijgen aangeboden, ook een erfgenaam die zelf al aandelen had. `houders`: met hun nummer. -/
@@ -210,7 +210,7 @@ structure BeperktRechtBv where
   afspraak : Stemrechtafspraak := {}
   /-- Een afspraak van na de vestiging. -/
   later : Option LatereStemafspraak := none
-  /-- De bv heeft de vestiging erkend of ingeschreven, zij is aan haar betekend, of de bv was zelf partij (art. 2:196a lid 1). -/
+  /-- De bv heeft de vestiging, of bij een nieuwe gerechtigde de levering aan hem, erkend of ingeschreven, zij is aan haar betekend, of de bv was zelf partij (art. 2:196a lid 1). -/
   bekendBijBv : Bool := true
   deriving DecidableEq, Repr
 
@@ -230,7 +230,7 @@ def BeperktRechtBv.pandhouderStemt (b : BeperktRechtBv) (voorwaardeVervuld : Boo
 
 /-- **Een afspraak achteraf slaat de goedkeuring niet over.** In een besloten kring moet ook dan de vergadering ja zeggen, en de bv moet de afspraak kennen. -/
 theorem art2_198_achteraf : let l : LatereStemafspraak := { erkend := true }; let b : BeperktRechtBv := { later := some l }
-    b.pandhouderStemt true = false ∧ b.vruchtgebruikerStemt false false = false ∧
+    b.pandhouderStemt true = false ∧ b.vruchtgebruikerStemt false false = false ∧ BeperktRechtBv.pandhouderStemt { afspraak := { vrijOverdraagbaar := true } } true = false ∧
     ({ b with afspraak := { goedgekeurd := true } } : BeperktRechtBv).pandhouderStemt true = true ∧ ({ b with afspraak := { goedgekeurd := true } } : BeperktRechtBv).vruchtgebruikerStemt false false = true ∧
     ({ b with afspraak := { vrijOverdraagbaar := true } } : BeperktRechtBv).pandhouderStemt true = true ∧ ({ b with afspraak := { vrijOverdraagbaar := true } } : BeperktRechtBv).pandhouderStemt false = false ∧
     ({ later := some {}, afspraak := { vrijOverdraagbaar := true } } : BeperktRechtBv).pandhouderStemt true = false ∧ ({ later := some { erkend := true, schriftelijk := false }, afspraak := { vrijOverdraagbaar := true } } : BeperktRechtBv).vruchtgebruikerStemt false false = false ∧
@@ -272,15 +272,20 @@ art. 3:219 en 2:197 hetzelfde. -/
 theorem art2_198_en_3_247 (e : Bool) : art3_247_stemrechtPandhouder true = true ∧ art2_198_pandhouderStemt { bepaald := true } true = false ∧ art2_198_pandhouderStemt { bepaald := true, vrijOverdraagbaar := true } true = art3_247_stemrechtPandhouder true ∧
     art2_88_stemtVruchtgebruiker {} e false = (Vruchtgebruikhandeling.stemmen e).bevoegd := by cases e <;> decide
 
-/-- Art. 2:198 lid 5: is bij de vestiging bepaald dat de bv het pand niet zelf mag erkennen, dan kan de pandhouder het pas laten erkennen of betekenen wanneer art. 3:239 lid 3 dat bij een vordering toelaat. Zonder dat beding kan hij het altijd. Lid 4 van dat artikel geldt ook: art. 3:88 beschermt hem dan alleen als hij bij de erkenning of betekening nog te goeder trouw is (`art3_239_lid4_beschermd`). -/
+/-- Art. 2:198 lid 5: is bij de vestiging bepaald dat de bv het pand niet zelf mag erkennen, dan kan de pandhouder het pas laten erkennen of betekenen wanneer art. 3:239 lid 3 dat bij een vordering toelaat. Zonder dat beding kan hij het altijd. -/
 @[artikel "2:198" 5]
 def art2_198_lid5_magOpenbaarMaken (stilBedongen tekortgeschoten goedeVrees : Bool) (afgesproken : Option Bool) : Bool := !stilBedongen || pandOpenbaarMaken tekortgeschoten goedeVrees true afgesproken
 
-attribute [artikel "2:198" 5] art3_239_lid4_beschermd
+/-- Art. 2:198 lid 5, tweede zin, met 3:239 lid 4: art. 3:88 beschermt de pandhouder tegen een gebrek in een vroegere titel. Is het pand stil bedongen, dan moet hij bij de erkenning of betekening nog te goeder trouw zijn (`none`: die was er nog
+niet); anders telt wat hij bij de vestiging wist. -/
+@[artikel "2:198" 5]
+def art2_198_lid5_beschermd (stilBedongen : Bool) (bijVestiging bijBekendmaking : Option Wetenschap) (oorzaak : OorzaakOnbevoegdheid) : Bool :=
+  art3_239_lid4_beschermd (if stilBedongen then bijBekendmaking else bijVestiging) oorzaak
 
-/-- **Hoort de bank voor de betekening dat de pandgever de aandelen niet had, dan is zij haar pand kwijt**, ook al wist zij het bij de vestiging niet. Zolang er niets is erkend of betekend, is er ook geen bescherming. -/
-theorem art2_198_lid5_teGoederTrouw : art3_239_lid4_beschermd (some { kende := false, behoordeTeKennen := false }) .gebrekInVroegereTitelOfLevering = true ∧
-    art3_239_lid4_beschermd (some { kende := true, behoordeTeKennen := true }) .gebrekInVroegereTitelOfLevering = false ∧ art3_239_lid4_beschermd none .gebrekInVroegereTitelOfLevering = false := by decide
+/-- **Hoort een bank met een stil pand voor de betekening dat de pandgever de aandelen niet had, dan is zij niet beschermd**, ook al wist zij het bij de vestiging niet. Was het pand niet stil bedongen, dan telt alleen wat zij bij de vestiging wist. -/
+theorem art2_198_lid5_teGoederTrouw : let wistNiet : Option Wetenschap := some {}; let wistWel : Option Wetenschap := some { kende := true }; let f := fun s a b => art2_198_lid5_beschermd s a b .gebrekInVroegereTitelOfLevering
+    f true wistNiet wistWel = false ∧ f true wistNiet wistNiet = true ∧ f true wistNiet none = false ∧ f false wistNiet wistWel = true ∧ f false wistNiet none = true ∧ f false wistWel wistNiet = false ∧
+    art2_198_lid5_beschermd true wistNiet wistNiet .vroegereVervreemderOnbevoegd = false := by decide
 
 /-- Art. 2:198 lid 6: verkoopt de pandhouder of verblijven de aandelen aan hem, dan gelden de regels over overdracht ook voor hem; hij oefent daarin de rechten van de aandeelhouder uit en vervult diens plichten. -/
 @[artikel "2:198" 6]
@@ -320,7 +325,7 @@ def UitkoopBv.magToewijzen (u : UitkoopBv) (verstek ambtshalveOnderzocht : Bool)
 attribute [artikel "2:201a" 2] art2_92a_rechter
 attribute [artikel "2:201a" 5] art2_92a_prijs art2_92a_deskundigen
 attribute [artikel "2:201a" 6] art2_92a_lid6_veroordeling art2_92a_lid6_kosten
-attribute [artikel "2:201a" 7] art2_92a_lid7_kennisgeving art2_92a_lid7_inhoud
+attribute [artikel "2:201a" 7] art2_92a_lid7_kennisgeving art2_92a_lid7_inhoud art2_92a_lid7_voldaan
 attribute [artikel "2:201a" 8] art2_92a_lid8_bevrijd art2_92a_lid8_beslag art2_92a_lid8_consignatie art2_92a_lid8_bekendmaking
 
 /-- **Met 96 procent van het geld maar 94 procent van de stemmen kun je bij een bv niemand uitkopen, bij een nv wel.** Aandelen zonder stem tellen wel mee voor het kapitaal (art. 2:24d lid 2). -/

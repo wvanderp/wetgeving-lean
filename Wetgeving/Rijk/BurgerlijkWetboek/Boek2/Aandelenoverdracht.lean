@@ -701,9 +701,6 @@ structure Overnamebericht where
 @[artikel "2:92a" 7]
 def art2_92a_lid7_inhoud (dag plaats prijs : Bool) : Bool := dag && plaats && prijs
 
-/-- **Een brief "u wordt uitgekocht, bedrag volgt" is niet genoeg.** Elk van de drie gegevens is nodig. -/
-theorem art2_92a_lid7_brief : art2_92a_lid7_inhoud true true true = true ∧ art2_92a_lid7_inhoud true true false = false ∧ art2_92a_lid7_inhoud true false true = false ∧ art2_92a_lid7_inhoud false true true = false := by decide
-
 /-- Art. 2:92a lid 7: staat het bevel tot overdracht bij gewijsde vast, dan deelt de overnemer de dag en plaats van betaalbaarstelling en
 de prijs schriftelijk mee aan de houders "van wie hij het adres kent", en kondigt hij ze aan in een landelijk verspreid dagblad,
 "tenzij hij van allen het adres kent". `none`: er hoeft nog niets. `houders`: het aantal houders van de over te nemen aandelen;
@@ -718,6 +715,17 @@ theorem art2_92a_bericht : art2_92a_lid7_kennisgeving true 10 10 = some ⟨10, f
     art2_92a_lid7_kennisgeving true 10 0 = some ⟨0, true⟩ ∧ art2_92a_lid7_kennisgeving false 10 9 = none ∧
     art2_92a_lid6_veroordeling true true 10600 = 10600 ∧ art2_92a_lid6_veroordeling true false 10600 = 0 ∧
     art2_92a_lid6_veroordeling false true 10600 = 0 ∧ art2_92a_lid6_kosten false = false ∧ art2_92a_lid6_kosten true = true := by decide
+
+/-- Art. 2:92a lid 7: de overnemer deed wat hij moest: niets zolang het bevel niet vaststaat, en daarna een volledig bericht aan elke houder van wie hij het adres kent, zo nodig ook in het dagblad. -/
+@[artikel "2:92a" 7]
+def art2_92a_lid7_voldaan (gewijsde : Bool) (houders adresBekend : Nat) (gedaan : Option Overnamebericht) (dag plaats prijs : Bool) : Bool :=
+  (art2_92a_lid7_kennisgeving gewijsde houders adresBekend).all fun nodig => gedaan.any fun g =>
+    art2_92a_lid7_inhoud dag plaats prijs && decide (nodig.schriftelijkAan ≤ g.schriftelijkAan) && (!nodig.dagblad || g.dagblad)
+
+/-- **Een brief "u wordt uitgekocht, bedrag volgt" is niet genoeg.** En wie één houder niet kan vinden, moet ook in de krant. -/
+theorem art2_92a_lid7_brief : let f := art2_92a_lid7_voldaan true 10
+    f 10 (some ⟨10, false⟩) true true true = true ∧ f 10 (some ⟨10, false⟩) true true false = false ∧ f 10 (some ⟨10, false⟩) true false true = false ∧ f 10 (some ⟨10, false⟩) false true true = false ∧ f 10 (some ⟨9, false⟩) true true true = false ∧
+    f 9 (some ⟨9, false⟩) true true true = false ∧ f 9 (some ⟨9, true⟩) true true true = true ∧ f 10 none true true true = false ∧ art2_92a_lid7_voldaan false 10 10 none false false false = true := by decide
 
 /-- Art. 2:92a lid 8, eerste zin: de overnemer heeft zich "van zijn verplichtingen ingevolge de leden 6 en 7" bevrijd. Die ontstaan pas door de toewijzing (lid 6), en hij
 consigneert "de vastgestelde prijs met rente voor alle nog niet overgenomen aandelen", met melding van de bekende lasten. `prijsMetRente`: per aandeel; `none`: de rechter

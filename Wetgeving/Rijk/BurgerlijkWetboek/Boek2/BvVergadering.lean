@@ -225,8 +225,8 @@ inductive Vergaderpersoon where
   | aandeelhouder (zonderStem : Bool)
   /-- `inStatuten`: de statuten (of een orgaan dat zij aanwijzen) verbinden vergaderrecht aan zijn certificaat. -/
   | certificaathouder (inStatuten : Bool)
-  /-- Vruchtgebruiker of pandhouder, met of zonder stem; `statutenGeven` en `andersBepaald` zoals in art. 2:197 lid 4 en 2:198 lid 4. -/
-  | beperktGerechtigde (metStem statutenGeven andersBepaald : Bool)
+  /-- Vruchtgebruiker of pandhouder, met of zonder stem; `statutenGeven` en `andersBepaald` zoals in art. 2:197 lid 4 en 2:198 lid 4. `bekendBijBv`: de bv heeft zijn recht erkend of ingeschreven, of het is aan haar betekend (art. 2:196a lid 1). -/
+  | beperktGerechtigde (metStem statutenGeven andersBepaald : Bool) (bekendBijBv : Bool := true)
   | bestuurderOfCommissaris
   | buitenstaander
   deriving DecidableEq, Repr
@@ -236,7 +236,7 @@ inductive Vergaderpersoon where
 def Vergaderpersoon.vergaderrecht : Vergaderpersoon → Bool
   | .aandeelhouder _ => true
   | .certificaathouder s => s
-  | .beperktGerechtigde m s a => vergaderrechtBijBeperktRecht true m s a
+  | .beperktGerechtigde m s a bekend => vergaderrechtBijBeperktRecht true m s a bekend
   | .bestuurderOfCommissaris | .buitenstaander => false
 
 /-- Art. 2:227 lid 1–3, 6 en 7: wat iemand in de vergadering mag. `opgeschort`: de statuten schorten het vergaderrecht op zolang hij een verplichting niet nakomt; `nietGemeld`: hij gaf niet op tijd aan dat hij komt, terwijl de statuten dat vragen. -/
@@ -245,7 +245,7 @@ def Vergaderpersoon.recht (p : Vergaderpersoon) (opgeschort nietGemeld : Bool) :
   let mag := p.vergaderrecht && !opgeschort && !nietGemeld
   match p with
   | .aandeelhouder z => ⟨mag, mag, mag && !z, false⟩
-  | .beperktGerechtigde m _ _ => ⟨mag, mag, mag && m, false⟩
+  | .beperktGerechtigde m _ _ _ => ⟨mag, mag, mag && m, false⟩
   | .bestuurderOfCommissaris => ⟨true, true, false, true⟩
   | _ => ⟨mag, mag, false, false⟩
 
@@ -253,7 +253,7 @@ def Vergaderpersoon.recht (p : Vergaderpersoon) (opgeschort nietGemeld : Bool) :
 theorem art2_227_zaal : (Vergaderpersoon.aandeelhouder true).recht false false = ⟨true, true, false, false⟩ ∧ (Vergaderpersoon.aandeelhouder false).recht false false = ⟨true, true, true, false⟩ ∧ (Vergaderpersoon.aandeelhouder false).recht true false = ⟨false, false, false, false⟩ ∧
     (Vergaderpersoon.aandeelhouder false).recht false true = ⟨false, false, false, false⟩ ∧ (Vergaderpersoon.certificaathouder true).recht false false = ⟨true, true, false, false⟩ ∧ (Vergaderpersoon.certificaathouder false).recht false false = ⟨false, false, false, false⟩ ∧ (Vergaderpersoon.beperktGerechtigde true false true).recht false false = ⟨true, true, true, false⟩ ∧
     (Vergaderpersoon.beperktGerechtigde false true false).recht false false = ⟨true, true, false, false⟩ ∧ (Vergaderpersoon.beperktGerechtigde false false false).recht false false = ⟨false, false, false, false⟩ ∧ Vergaderpersoon.bestuurderOfCommissaris.recht true true = ⟨true, true, false, true⟩ ∧ Vergaderpersoon.buitenstaander.recht false false = ⟨false, false, false, false⟩ ∧
-    Vergaderpersoon.bestuurderOfCommissaris.vergaderrecht = false := by decide
+    Vergaderpersoon.bestuurderOfCommissaris.vergaderrecht = false ∧ (Vergaderpersoon.beperktGerechtigde true true false false).recht false false = ⟨false, false, false, false⟩ := by decide
 
 /-- Art. 2:227 lid 4: het vergaderrecht van een certificaathouder, vruchtgebruiker of pandhouder kan door een statutenwijziging worden afgenomen: met zijn instemming, of als dat bij de toekenning uitdrukkelijk was voorbehouden. -/
 @[artikel "2:227" 4]
