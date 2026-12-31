@@ -429,11 +429,16 @@ def bezitNaVerandering (f : Bezitsfase) (anderIsRechthebbende : Bool) (nu : Opti
 
 /-- De fasen van bezit van iemand die het goed onder zich heeft; leeg als hij het steeds voor een ander hield (art. 3:107 lid 1). Begon hij als houder, dan begint zijn bezit pas op de dag van de verandering (art. 3:111), en telt de goede trouw die daar is opgegeven; `f.teGoederTrouw` geldt voor wie meteen bezat. Ging hij later voor de ander houden, dan eindigt het bezit die dag, en blijft staan wat hij eerder had: een verkrijging die al was voltooid, vervalt daardoor niet.
 `anderIsRechthebbende`: hij voor wie hij hield, is de rechthebbende. Staat alleen vast dát hij voor een ander houdt (art. 3:109), dan is er geen bezit; staat ook vast sinds wanneer, geef dat dan als verandering.
-`f.onderbrekingen`: elk verlies terwijl hij voor zichzelf hield. Een terugkeer (`terugOp`) van na de dag waarop hij voor de ander ging houden, past hier niet: wat hij toen terugkreeg, hield hij voor die ander. -/
+`f.onderbrekingen`: elk verlies terwijl hij voor zichzelf hield. Een terugkeer (`terugOp`) van na de dag waarop hij voor de ander ging houden, past hier niet: wat hij toen terugkreeg, hield hij voor die ander.
+De uitkomst geldt alleen voor deze ene persoon en is niet met fasen van een derde samen te voegen: wat hier achteraf `aanRechthebbende` heet, kan een derde intussen jaren hebben bezeten en al hebben verkregen. -/
 @[artikel "3:107" 1, artikel "3:111", artikel "3:105" 1]
 def Houdfeiten.bezit (h : Houdfeiten) (f : Bezitsfase) (anderIsRechthebbende : Bool) : List Bezitsfase :=
   if h.bewezenVoorAnder then []
   else bezitNaVerandering f anderIsRechthebbende (if h.begonVoorAnder then none else some f) h.veranderingen
+
+/-- **Raakt hij het goed kwijt op de dag zelf waarop hij voor de ander gaat houden, dan telt dat verlies niet apart**: zijn bezit eindigt die dag toch al. Een verlies van een dag eerder telt wel. -/
+theorem bezitNaVerandering_zelfdeDag (a : Bool) : let bezit (os : List Bezitsonderbreking) := ({ veranderingen := [(500, .handelingVanDieAnder false)] } : Houdfeiten).bezit { van := 100, onderbrekingen := os } a
+    bezit [{ verlorenOp := 500 }] = bezit [] ∧ bezit [{ verlorenOp := 499 }] ≠ bezit [] := by cases a <;> decide
 
 /-- **Wie bewust een strook grond van de buren inpikt, is na twintig jaar eigenaar.** Bezit sinds 8 februari 2004 is op 9 februari 2024 genoeg, een dag later begonnen niet. -/
 theorem art3_105_landje : let na (begin_ : Datum) := art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit begin_.nr)).laatsteDag [{ van := begin_.nr, teGoederTrouw := false }] (Datum.nr ⟨2024, 2, 9⟩)

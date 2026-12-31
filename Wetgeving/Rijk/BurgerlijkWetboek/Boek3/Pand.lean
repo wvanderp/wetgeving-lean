@@ -214,11 +214,12 @@ def art3_238_tegenwerpbaar (g : Goed) (endossement : Bool) (inMacht : Option Wet
     | .eigenaar (some d), .zaak .. => !art3_238_diefstalOpeisbaar d op
     | _, _ => true
 
-/-- **De pandhouder te goeder trouw wint van de eigenaar die zijn fiets uitleende, maar drie jaar lang niet van de eigenaar die werd bestolen**, en nooit van een EU-staat die een onrechtmatig uitgevoerd cultuurgoed opeist of van de minister. Wie te kwader trouw was, wint van niemand. -/
+/-- **De pandhouder te goeder trouw wint van de eigenaar die zijn fiets uitleende, maar drie jaar lang niet van de eigenaar die werd bestolen**, en nooit van een EU-staat die een onrechtmatig uitgevoerd cultuurgoed opeist of van de minister. Wie bij het in handen krijgen niet te goeder trouw was, wint van geen enkele eiser, op geen enkele dag en bij geen enkel goed. -/
 theorem art3_238_tegenWie (op : Dag) : let kan (w : Wetenschap) (e : Pandzaakeiser) (op : Dag) := art3_238_tegenwerpbaar voorbeeldFiets false (some w) e op; let gestolen : Pandzaakeiser := .eigenaar (some { gestolenOp := 100 })
     kan {} (.eigenaar none) op = true ∧ kan {} gestolen (termijnEinde 100 3) = false ∧ kan {} gestolen (termijnEinde 100 3 + 1) = true ∧ art3_238_tegenwerpbaar (.vordering .aanToonder) false (some {}) gestolen 200 = true ∧
     kan {} (.cultuurgoed (.eerStaat true true)) op = false ∧ kan {} (.cultuurgoed (.eerStaat true false)) op = true ∧ kan {} (.cultuurgoed (.unesco true)) op = false ∧ kan {} (.cultuurgoed (.eigenaarErfgoedwet true)) op = false ∧ kan {} (.minister true) op = false ∧ kan {} (.minister false) op = true ∧
-    kan { kende := true } (.eigenaar none) op = false := ⟨rfl, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    ∀ (g : Goed) (e : Bool) (w : Wetenschap) (eiser : Pandzaakeiser), w.teGoederTrouw = false → art3_238_tegenwerpbaar g e (some w) eiser op = false :=
+  ⟨rfl, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, rfl, rfl, fun g e w eiser h => by simp [art3_238_tegenwerpbaar, art3_238_beschermd, h]⟩
 
 vereist Erfgoedwet art "6.15" voor Pandzaakeiser.doorbreektArt3_238 omdat "art. 3:238 lid 4: de vordering van de minister"
 
@@ -498,7 +499,7 @@ def Pandberichten.elk (p : Pandberichten) (goed : Pandbericht → Bool) : Bool :
 inductive Berichtbeding where
   /-- Niets bedongen: de termijn van de wet. -/
   | wettelijk
-  /-- Een ander aantal dagen. -/
+  /-- Een ander aantal dagen. Bij art. 3:249 zijn dat volle dagen tussen bericht en verkoop, zodat ook bij 0 het bericht een dag eerder moet komen; het beding dat aankondigen op de dag van de verkoop zelf genoeg is, past hier niet in. -/
   | termijn (dagen : Nat)
   /-- Er hoeft geen bericht te komen. -/
   | geenBericht
@@ -564,15 +565,15 @@ theorem art3_250_tussenpersoon (v t g : Bool) : (Pandverkoop.markt v false g).to
 theorem art3_251_verzoek (p : Pandpartij) : [Pandpartij.pandgever, .pandhouder, .ander].map (fun v => ((Pandverkoop.doorRechterBepaald v false).toegestaan, (Pandverkoop.verblijfBijPandhouder v false).toegestaan)) = [(true, false), (true, true), (false, false)] ∧
     (Pandverkoop.doorRechterBepaald p true).toegestaan = false ∧ (Pandverkoop.verblijfBijPandhouder p true).toegestaan = false := by cases p <;> decide
 
-/-- Art. 3:250 lid 3: mag de pandhouder meebieden? Bij een verkoop volgens art. 3:250 wel. Bij een andere wijze (art. 3:251) beslissen de rechter of de afspraak. -/
+/-- Art. 3:250 lid 3: mag de pandhouder meebieden? Bij een verkoop volgens art. 3:250 wel. `none`: bij een andere wijze (art. 3:251) zegt dit lid het niet; dan beslissen de rechter of de afspraak. -/
 @[artikel "3:250" 3]
-def Pandverkoop.pandhouderBiedtMee : Pandverkoop → Bool
-  | .openbaar .. | .markt .. | .beurs .. => true
-  | _ => false
+def Pandverkoop.pandhouderBiedtMee : Pandverkoop → Option Bool
+  | .openbaar .. | .markt .. | .beurs .. => some true
+  | _ => none
 
-/-- **De pandhouder mag het pand niet zomaar houden, maar het op de veiling wel kopen** (art. 3:235 tegenover 3:250 lid 3). -/
-theorem art3_250_lid3_meebieden (a b c : Bool) (p : Pandpartij) : art3_235_toeeigeningsbeding = .nietig ∧ (Pandverkoop.openbaar a).pandhouderBiedtMee = true ∧ (Pandverkoop.markt a b c).pandhouderBiedtMee = true ∧ (Pandverkoop.beurs a b c).pandhouderBiedtMee = true ∧
-    (Pandverkoop.afgesproken a b).pandhouderBiedtMee = false ∧ (Pandverkoop.doorRechterBepaald p a).pandhouderBiedtMee = false ∧ (Pandverkoop.verblijfBijPandhouder p a).pandhouderBiedtMee = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+/-- **De pandhouder mag het pand niet zomaar houden, maar het op de veiling wel kopen** (art. 3:235 tegenover 3:250 lid 3). Bepaalt de rechter of een afspraak een andere wijze, dan volgt uit dit lid geen bevoegdheid en ook geen verbod. -/
+theorem art3_250_lid3_meebieden (a b c : Bool) (p : Pandpartij) : art3_235_toeeigeningsbeding = .nietig ∧ (Pandverkoop.openbaar a).pandhouderBiedtMee = some true ∧ (Pandverkoop.markt a b c).pandhouderBiedtMee = some true ∧ (Pandverkoop.beurs a b c).pandhouderBiedtMee = some true ∧
+    (Pandverkoop.afgesproken a b).pandhouderBiedtMee = none ∧ (Pandverkoop.doorRechterBepaald p a).pandhouderBiedtMee = none ∧ (Pandverkoop.verblijfBijPandhouder p a).pandhouderBiedtMee = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 3:252 (ook bij art. 3:255 lid 2): de laatste dag om te melden dat er is verkocht: de volgende dag. De Algemene termijnenwet verlengt die in weekend en op feestdagen, een bedongen termijn niet. `none`: er hoeft niets te worden gemeld. -/
 @[artikel "3:252", artikel "3:255" 2]
@@ -659,9 +660,10 @@ def Pandexecutie.netto (e : Pandexecutie) : Nat := e.opbrengst - e.kosten
 @[artikel "3:253" 1, artikel "3:248" 3]
 def Pandexecutie.vervallen (e : Pandexecutie) : List Nat := (e.pandhouders.zipIdx.filter fun p => !art3_248_blijftRusten p.2 e.verkoper).map (·.1)
 
-/-- Wat hun volgens hun rang toekomt; de verkoper staat voorop en houdt zijn deel zelf af. -/
+/-- Wat vaststaat over de verdeling; de verkoper staat voorop en houdt zijn deel zelf af. Zijn er alleen lagere pandhouders, dan volgt wat hun volgens hun rang toekomt.
+Is er ook beslag of een ander beperkt recht, dan staat alleen het deel van de verkoper vast: zo'n recht kan voor dat van een lagere pandhouder gaan, dus de rest wacht op overeenstemming of een rangregeling (art. 490b Rv). -/
 @[artikel "3:253" 1]
-def Pandexecutie.verdeling (e : Pandexecutie) : List Nat := (verdeelOpbrengst e.netto (e.vervallen.map ([·]))).map List.sum
+def Pandexecutie.verdeling (e : Pandexecutie) : List Nat := (verdeelOpbrengst e.netto ((if e.anderRechtOfBeslag then e.vervallen.take 1 else e.vervallen).map ([·]))).map List.sum
 
 /-- Wat er overblijft als de verkoper het zijne heeft afgehouden. -/
 @[artikel "3:253" 1]
@@ -679,12 +681,21 @@ theorem art3_253_tweedeVerkoopt : let e : Pandexecutie := { opbrengst := 1000, k
 theorem art3_253_beslag : let e : Pandexecutie := { opbrengst := 1000, kosten := 100, pandhouders := [700] }
     e.voorPandgever = some 200 ∧ { e with anderRechtOfBeslag := true }.voorPandgever = none ∧ { e with anderRechtOfBeslag := true }.overschot = 200 ∧ { e with opbrengst := 500 }.voorPandgever = some 0 ∧ { e with opbrengst := 500 }.verdeling = [400] := by decide
 
+/-- **Ligt er beslag, dan staat niet vast dat de tweede pandhouder krijgt wat de eerste overlaat**: het beslag kan ouder zijn dan zijn pandrecht. Alleen de 700 van de verkoper staat vast; de andere 200 worden volgens art. 490b Rv verdeeld. -/
+theorem art3_253_beslagVoorTweede : let e : Pandexecutie := { opbrengst := 1000, kosten := 100, pandhouders := [700, 500], anderRechtOfBeslag := true }
+    e.verdeling = [700] ∧ e.overschot = 200 ∧ e.voorPandgever = none ∧ { e with anderRechtOfBeslag := false }.verdeling = [700, 200] ∧ { e with verkoper := 1 }.verdeling = [500] := by decide
+
+/-- **Wie geen pandrecht heeft, houdt niets af**: alles is dan overschot. -/
+theorem art3_253_zonderPand (o k : Nat) (b : Bool) : ({ opbrengst := o, kosten := k, pandhouders := [], anderRechtOfBeslag := b } : Pandexecutie).overschot = o - k := by
+  cases b <;> simp [Pandexecutie.overschot, Pandexecutie.verdeling, Pandexecutie.vervallen, Pandexecutie.netto, verdeelOpbrengst]
+
 /-- **De volgorde beslist**: had de pandhouder met 500 de hoogste rang, dan kreeg hij alles, en die met 700 nog 400 in plaats van 700. -/
 theorem art3_253_andersom : ({ opbrengst := 1000, kosten := 100, pandhouders := [500, 700] } : Pandexecutie).verdeling = [500, 400] := by decide
 
 /-- **Er wordt nooit meer verdeeld dan de netto-opbrengst.** -/
 theorem art3_253_nietMeer (e : Pandexecutie) : e.verdeling.sum ≤ e.netto := art3_277_nietMeer e.netto _
 
+vereist WetboekVanBurgerlijkeRechtsvordering art "490b" voor Pandexecutie.verdeling omdat "art. 3:253 lid 1: het deel van lagere pandhouders als er ook beslag of een ander recht is"
 vereist WetboekVanBurgerlijkeRechtsvordering art "490b" voor Pandexecutie.voorPandgever omdat "art. 3:253 lid 1: handelen bij andere gerechtigden en beslagleggers"
 
 /-- Mag de pandhouder een uitkering verrekenen met wat hij nog te vorderen heeft (art. 3:253 lid 2)? -/
@@ -832,15 +843,15 @@ structure Certificaatverkoop where
 @[artikel "3:259" 3]
 def Certificaatverkoop.mag (v : Certificaatverkoop) (b : Certificaatpandbevoegdheid) : Bool := b == .doenVerkopen && v.certificering.pandrecht && v.nietUitbetaald && v.bewindvoerderBenoemd && v.goedkeuring.getD true
 
-/-- Hoeveel van het pand wordt verkocht? Stemmen niet alle houders in, dan alleen het deel dat met het recht van de anderen overeenkomt. -/
+/-- Hoeveel van het pand kan ten hoogste worden verkocht? Een kleiner deel mag ook: "geheel of gedeeltelijk". Stemmen niet alle houders in, dan alleen het deel dat met het recht van de anderen overeenkomt. -/
 @[artikel "3:259" 3]
 def Certificaatverkoop.teVerkopen (v : Certificaatverkoop) : Nat := if v.mag .doenVerkopen then v.pand * v.instemmend / v.totaal else 0
 
-/-- Hoeveel certificaten blijven er over? Na de verdeling van de opbrengst zijn de rechten van wie instemde teniet; wie niet instemde, houdt de zijne. -/
+/-- Hoeveel certificaten blijven er over als alles is verkocht wat kan (`teVerkopen`)? Bij verkoop van een kleiner deel zegt dit niets. Na de verdeling van de opbrengst zijn de rechten van wie instemde teniet; wie niet instemde, houdt de zijne. -/
 @[artikel "3:259" 3]
 def Certificaatverkoop.overblijvend (v : Certificaatverkoop) (opbrengstVerdeeld : Bool) : Nat := if v.mag .doenVerkopen && opbrengstVerdeeld then v.totaal - v.instemmend else v.totaal
 
-/-- **Zonder pandrecht valt er voor certificaathouders niets te verkopen, ook al betaalt de uitgever niet uit.** Met pandrecht wordt bij drie van de vier certificaten driekwart van 200 aandelen verkocht, en alleen de vierde houder houdt zijn recht. Betaalt de uitgever wel, is er geen bewindvoerder of weigert de voorzieningenrechter zijn goedkeuring, dan gebeurt er niets.
+/-- **Zonder pandrecht valt er voor certificaathouders niets te verkopen, ook al betaalt de uitgever niet uit.** Met pandrecht wordt bij drie van de vier certificaten ten hoogste driekwart van 200 aandelen verkocht, en alleen de vierde houder houdt zijn recht. Betaalt de uitgever wel, is er geen bewindvoerder of weigert de voorzieningenrechter zijn goedkeuring, dan gebeurt er niets.
 Innen of zelf verkopen kunnen de houders nooit. -/
 theorem art3_259_lid3_verkoop : let v : Certificaatverkoop := { certificering := .aanToonder, pand := 200, instemmend := 3, totaal := 4 }; let geen : List Certificaatverkoop := [{ v with certificering := .aandelenOpNaam false false }, { v with nietUitbetaald := false }, { v with bewindvoerderBenoemd := false }, { v with goedkeuring := some false }]
     v.teVerkopen = 150 ∧ v.overblijvend true = 1 ∧ v.overblijvend false = 4 ∧ { v with goedkeuring := some true }.teVerkopen = 150 ∧ { v with instemmend := 4 }.teVerkopen = 200 ∧ geen.map (·.teVerkopen) = [0, 0, 0, 0] ∧ geen.map (·.overblijvend true) = [4, 4, 4, 4] ∧
