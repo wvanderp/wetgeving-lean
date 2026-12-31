@@ -267,6 +267,82 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 
 Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige redenen") en feiten zijn invoer.
 
+### Nagekeken in Boek 1
+
+Op 31 december 2026: elk lid van de geldende artikelen, door een lezer die de regels niet schreef. De herstelde regels zijn daarna nog twee tot vier keer door een ander gelezen. "Zonder regel" telt leden, zinnen en
+onderdelen die alleen in een toelichting stonden of nergens. Curatele, bewind en mentorschap delen regels, dus daar is een deel dubbel geteld.
+
+| Artikelen | Leden | Fout in de eerste lezing | Zonder regel | Belangrijkste |
+|---|---|---|---|---|
+| 1:1–1:15 | 48 | 14 | 11 | de oude naam van een geadopteerd kind ging over op volgende kinderen (1:5 lid 8); een te late naamskeuze telde (1:5 lid 5); tegen de geboorteakte kon geen tegenbewijs (1:6) |
+| 1:16–1:19k, 1:22–1:24b | 98 | 22 | 16 | laat de vader de aangifte na, dan kwam de burgemeester nooit (1:19e lid 6); een onbekende dag van overlijden telde niet (1:19f lid 2); een verminkte akte werd niet vervangen (1:18d) |
+| 1:20–1:21, 1:25–1:29f | 69 | 15 | 31 | een akte van een onbevoegde buitenlandse instantie werd ingeschreven (1:25); 1:25c gold ook voor wie hier is geboren; de maatstaf van 1:227 lid 4 ontbrak (1:28c lid 3) |
+| 1:30–1:80g | 93 | 26 | 9 | de curator van de verkeerde partij kon stuiten (1:51 lid 2); toestemming gold al tijdens de beroepstermijn (1:39); een partnerschap kon ondanks stuiting en wachttijd worden geregistreerd (1:80a) |
+| 1:81–1:113 | 95 | 33 | 23 | een ontheffing werkte voor oude schulden (1:86); verweer bleef na drie jaar altijd open (1:89 lid 3); erfgenamen kregen geen eigen termijn (1:105) |
+| 1:114–1:183 | 104 | 27 | 25 | vergoeding zonder schade of ingeschreven beschikking (1:164); een ingetrokken gezamenlijk verzoek werd toegewezen (1:182); één maatstaf voor twee soorten wangedrag (1:179 en 1:180) |
+| 1:197–1:232 | 71 | 20 | 7 | herroeping wiste ook een eerdere adoptie (1:232); wie de verwekker nog niet kon vinden, was al te laat (1:207 lid 3); de verklaring over de donor was niet nodig (1:198) |
+| 1:233–1:253y | 152 | 29 | 33 | na erkenning verdween een voogd en kreeg de moeder het gezag (1:251b en 1:253b); een te laat verzoek verlengde de afwijzing (1:253s lid 3); voorlopige voogdij zonder verzoek (1:241) |
+| 1:254–1:278 | 90 | 14 | 31 | naar de rechter voordat er iets was beslist (1:264 en 1:265); contact beperken terwijl het kind thuis woont (1:265f); geen advocaat bij beëindiging van gezag (1:265k) |
+| 1:279–1:336a | 75 | 18 | 20 | vielen beide voogden uit, dan ging er toch één door (1:297, 1:324 en 1:331); voogdij begon voor het overlijden van de ouder (1:280) |
+| 1:337–1:377g | 104 | 21 | 30 | kwijting van voor de rekening was niet meer vernietigbaar (1:375); een nieuwe beslissing over omgang kon een dag te vroeg (1:377e); kosten waren alles of niets (1:360 en 1:372) |
+| 1:378–1:391, 1:450–1:462 | 93 | 29 | 26 | toestemming van de curator maakte ook de verkoop van het huis geldig, hoewel hij daarvoor zelf een machtiging nodig heeft (1:381 lid 3); een geldige handeling was vernietigbaar (1:457) |
+| 1:392–1:430 | 105 | 16 | 24 | vermist verklaard na twee maanden (1:414); twintig jaar geteld tot het bewijs (1:423 lid 3); een termijn op onjuiste gegevens was niet te wijzigen (1:401) |
+| 1:431–1:449 | 74 | 27 | 26 | een schuld van voor het bewind was onverhaalbaar (1:440); wie het bewind had moeten kennen, was beschermd (1:442); de opbrengst werd uitgekeerd terwijl zij onder bewind blijft (1:446) |
+
+De volgende lezingen vonden nog ongeveer honderd fouten, bijna alle in regels die net waren hersteld, en per ronde minder. Vrijwel elke fout is hersteld met een stelling die haar vangt.
+
+Daarna rekende Boek 1 met de herstelde regels van Boek 3. Een lezing daarvan vond nog vijf fouten: bij 1:135 (de goedkeuring van de kantonrechter en een overgeslagen erfgenaam), 1:375 (zonder eindrekening verliep de termijn toch, en een
+eenzijdige kwijting was te vernietigen zonder de voogd te bereiken) en 1:89 met 1:375 (stuiting en een eerdere vernietiging). Bij 1:141 lid 6 en 1:377 telde de schrikkeldag niet mee.
+
+Breekproef met alle veranderingen die `tools/breek.py` kent. De laatste kolom komt uit een nieuwe, volledige ronde aan het eind. Die vond nog een gat: niets
+bewees dat voorwaarden zonder instemming van de curator gelden tot zij worden vernietigd (1:118, nu `art1_118_totVernietiging`).
+
+| Bestand | Geprobeerd | Eerst gemist | Na nieuwe stellingen |
+|---|---|---|---|
+| `Verwantschap.lean` | 37 | 1 | 1 |
+| `Naam.lean` | 126 | 11 | 3 |
+| `Naamgebruik.lean` | 15 | 1 | 0 |
+| `Woonplaats.lean` | 21 | 2 | 0 |
+| `BurgerlijkeStand.lean` | 149 | 16 | 10 |
+| `GeboorteEnOverlijden.lean` | 120 | 14 | 2 |
+| `LatereVermeldingen.lean` | 212 | 8 | 1 |
+| `Vondeling.lean` | 2 | 0 | 0 |
+| `BeedigdeVerklaring.lean` | 6 | 0 | 0 |
+| `HuwelijkVereisten.lean` | 57 | 13 | 2 |
+| `HuwelijkVoltrekking.lean` | 148 | 9 | 1 |
+| `Nietigverklaring.lean` | 65 | 15 | 2 |
+| `GeregistreerdPartnerschap.lean` | 70 | 7 | 1 |
+| `RechtenEchtgenoten.lean` | 138 | 12 | 2 |
+| `Gemeenschap.lean` | 218 | 18 | 2 |
+| `HuwelijkseVoorwaarden.lean` | 153 | 11 | 1 |
+| `Echtscheiding.lean` | 133 | 21 | 2 |
+| `Afstamming.lean` | 170 | 22 | 1 |
+| `Adoptie.lean` | 140 | 41 | 18 |
+| `Adoptiegevolgen.lean` | 27 | 1 | 1 |
+| `Minderjarigheid.lean` | 4 | 0 | 0 |
+| `Minderjarigen.lean` | 113 | 11 | 0 |
+| `OuderlijkGezag.lean` | 233 | 25 | 2 |
+| `GezagKoppelingen.lean` | 29 | 4 | 0 |
+| `Kinderbescherming.lean` | 334 | 40 | 8 |
+| `CurateleEnGezag.lean` | 39 | 6 | 0 |
+| `Voogdij.lean` | 172 | 14 | 6 |
+| `VoogdijBewind.lean` | 244 | 17 | 9 |
+| `Omgang.lean` | 62 | 2 | 1 |
+| `Curatele.lean` | 66 | 7 | 4 |
+| `Kwaliteitsstukken.lean` | 3 | 0 | 0 |
+| `Beschermingsmaatregelen.lean` | 211 | 19 | 2 |
+| `Levensonderhoud.lean` | 159 | 25 | 5 |
+| `Vermissing.lean` | 164 | 22 | 2 |
+| `Beschermingsbewind.lean` | 117 | 4 | 0 |
+| `Mentorschap.lean` | 36 | 2 | 0 |
+| Samen | 3993 | 421 | 89 |
+
+"Geprobeerd" telt de laatste ronde, met de veranderingen die geen geldige Lean opleveren. Wat overblijft, zijn twee soorten:
+
+- Tien lidnummers in de lijst van maatregelen van bestuur (`StandAmvb.grondslag`). Een verkeerd nummer is wel een fout, maar een stelling zou de lijst alleen overtypen. Ze zijn met de hand naast de wet gelegd en kloppen.
+- De rest maakt geen verschil voor de uitkomst: een einddag die er altijd is, een datum in een voorbeeld, een geval dat de voorwaarde ernaast al uitsluit, of een gegeven dat bij deze regel niet meetelt. Bij 1:253w is er alleen verschil als
+  het gezag op dezelfde dag begon en eindigde. Dat is een oordeel, geen bewijs.
+
 ## Boek 3: vermogensrecht in het algemeen
 
 Elk geldend artikel van Boek 3 met een norm heeft een regel. Toestand 1 juli 2025 van BWBR0005291. De bestanden staan in `Boek3/`, tenzij anders vermeld.

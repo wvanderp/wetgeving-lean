@@ -153,6 +153,13 @@ def HuwelijkseVoorwaarden.geldig (v : HuwelijkseVoorwaarden) : Bool := match v.g
   | .vernietigbaar => !v.vernietigd
   | .nietig => false
 
+/-- **Tekent iemand onder curatele tijdens het huwelijk zonder zijn curator, dan gelden de voorwaarden tot zij worden vernietigd.** -/
+theorem art1_118_totVernietiging :
+    let hij : Huwelijksvoorwaardenpartij := { wie := { geboren := ⟨1990, 1, 1⟩, curatele := some .toestand } }
+    let v (vernietigd : Bool) : HuwelijkseVoorwaarden :=
+      { akteOp := Datum.nr ⟨2024, 6, 3⟩, huwelijk := Datum.nr ⟨2020, 6, 1⟩, voorDeVoltrekking := false, een := hij, ander := { wie := { geboren := ⟨1990, 1, 1⟩ } }, vernietigd := vernietigd, voltrokkenIn := none }
+    (v false).geldigheid = .vernietigbaar ∧ (v false).geldig = true ∧ (v true).geldig = false := by decide +kernel
+
 /-- **Voorwaarden op een briefje van de keukentafel zijn altijd nietig**, net als voorwaarden via een mondelinge volmacht of een volmacht die niet zegt wat erin komt te staan. -/
 theorem art1_115_vorm (v : HuwelijkseVoorwaarden) (w : Voorwaardenvolmacht) (h : v.geldig = true) :
     { v with notarieleAkte := false }.geldig = false ∧ ({ v with volmachten := [w] }.geldig = true ↔ w.schriftelijk = true ∧ w.bevatBepalingen = true) := by
