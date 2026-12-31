@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtsvorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.VerenigingVanEigenaars
 
@@ -145,10 +146,10 @@ inductive Wijzigingsaanval where
   | toestemmingOntbrak (bekendOp : Option Dag)
   deriving DecidableEq, Repr
 
-/-- Art. 5:140b lid 2 en 5:141 lid 2: de laatste dag. De termijn begint op de dag na het besluit of de bekendheid. -/
+/-- Art. 5:140b lid 2 en 5:141 lid 2: de laatste dag. De termijn begint op de dag na het besluit of de bekendheid. Eindigen de drie maanden in het weekend of op een feestdag, dan schuift het einde door (art. 1 van de Algemene termijnenwet); voor een termijn in jaren geldt dat niet (art. 4 onder a van die wet). -/
 @[artikel "5:140b" 2, artikel "5:141" 2]
 def Wijzigingsaanval.laatsteDag : Wijzigingsaanval → Option Dag
-  | .nietVoorgestemd _ d => some (maandenLater d 3)
+  | .nietVoorgestemd _ d => some (AlgemeneTermijnenwet.verschuif (termijnEindeMaanden d 3))
   | .toestemmingOntbrak d => d.map (termijnEinde · 1)
 
 /-- Hoe de vordering afloopt: vernietigen, een keuze van de rechter, of niets. -/
@@ -171,6 +172,10 @@ theorem art5_140b_thuisblijver : let b := Datum.nr ⟨2026, 3, 2⟩
     (Wijzigingsaanval.nietVoorgestemd false b).afloop (Datum.nr ⟨2026, 6, 2⟩) false false = .vernietigd ∧ (Wijzigingsaanval.nietVoorgestemd false b).afloop (Datum.nr ⟨2026, 6, 3⟩) false false = .afgewezen ∧
     (Wijzigingsaanval.nietVoorgestemd true b).afloop b false false = .afgewezen ∧ (Wijzigingsaanval.toestemmingOntbrak (some b)).afloop (Datum.nr ⟨2027, 3, 2⟩) false false = .vernietigd ∧
     (Wijzigingsaanval.toestemmingOntbrak none).afloop (Datum.nr ⟨2040, 1, 1⟩) false false = .vernietigd ∧ (Wijzigingsaanval.nietVoorgestemd false b).afloop b false true = .rechterKanAfwijzen := by decide +kernel
+
+/-- **Na een besluit op 28 februari loopt de termijn tot het einde van mei** (art. 5:140b lid 2): zij begint op 1 maart. In 2026 is 31 mei een zondag, dus dan kan het nog op maandag 1 juni. -/
+theorem art5_140b_lid2_maandeinde : (Wijzigingsaanval.nietVoorgestemd false (Datum.nr ⟨2023, 2, 28⟩)).laatsteDag = some (Datum.nr ⟨2023, 5, 31⟩) ∧ (Wijzigingsaanval.nietVoorgestemd false (Datum.nr ⟨2026, 2, 28⟩)).laatsteDag = some (Datum.nr ⟨2026, 6, 1⟩) ∧
+    (Wijzigingsaanval.toestemmingOntbrak (some (Datum.nr ⟨2027, 2, 28⟩))).laatsteDag = some (Datum.nr ⟨2028, 2, 29⟩) := by decide +kernel
 
 /-- Art. 5:142: rusten de rechten na de wijziging op de gewijzigde appartementen? Beperkte rechten en beslagen tenzij de akte van wijziging anders bepaalt, voorrechten altijd. -/
 @[artikel "5:142" 1, artikel "5:142" 2]

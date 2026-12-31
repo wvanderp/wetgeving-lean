@@ -238,13 +238,13 @@ structure Diefstal where
   winkelkoop : Option Winkelkoop := none
   /-- Onder b: geld, toonder- of orderpapier. -/
   geldOfPapier : Bool := false
-  /-- Lid 4: wat de eigenaar of de bezitter deed om de termijn te stuiten, op volgorde. -/
+  /-- Lid 4: wat de eigenaar of de bezitter deed om de termijn te stuiten. -/
   stuitingen : List (Dag × Stuitingshandeling) := []
   deriving DecidableEq, Repr
 
-/-- Art. 3:86 lid 4 met 3:316, 3:318 en 3:319: de stuitingen die voor deze termijn meetellen. -/
+/-- Art. 3:86 lid 4 met 3:316, 3:318 en 3:319: de stuitingen die voor deze termijn meetellen. Een aanmaning telt niet, de eis of het beslag dat erop volgt wel, vanaf zijn eigen dag. -/
 @[artikel "3:86" 4]
-def Diefstal.geldigeStuitingen (d : Diefstal) : List Stuiting := (d.stuitingen.filter fun s => art3_86_lid4_stuit s.2).map fun s => { op := s.1, gevolg := s.2.gevolg false s.1 }
+def Diefstal.geldigeStuitingen (d : Diefstal) : List Stuiting := stuitingenVan false d.stuitingen art3_86_lid4_stuit
 
 /-- Art. 3:86 lid 3 en 4: kan de bestolen eigenaar de zaak op dag `op` opeisen bij een koper die lid 1 beschermt? Drie jaar, "te rekenen van de dag van de diefstal af". Leeskeuze: de dag van de diefstal zelf telt niet mee, zoals in titel 11 (`termijnEinde`); telt hij wel mee, dan valt er een dag af. -/
 @[artikel "3:86" 3, artikel "3:86" 4]
@@ -254,7 +254,7 @@ def Diefstal.opeisbaar (d : Diefstal) (op : Dag) : Bool := d.oorzaak == .diefsta
 theorem art3_86_markt (d : Dag) (op : Dag) (h : op ≤ termijnEinde d 3) : let bij (w : Option Winkelkoop) := Diefstal.opeisbaar { gestolenOp := d, winkelkoop := w } op
     bij (some {}) = false ∧ bij none = true ∧ bij (some { gebouwdeBedrijfsruimte := false }) = true ∧ bij (some { alsVeilinghouder := true }) = true ∧ bij (some { koperInBeroepOfBedrijf := true }) = true ∧ bij (some { koperNatuurlijkPersoon := false }) = true ∧
       bij (some { handeltInSoortgelijkeZaken := false }) = true ∧ bij (some { normaleUitoefening := false }) = true := by
-  simp [Diefstal.opeisbaar, Winkelkoop.veilig, Diefstal.geldigeStuitingen, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
+  simp [Diefstal.opeisbaar, Winkelkoop.veilig, Diefstal.geldigeStuitingen, stuitingenVan, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
 
 /-- **De drie jaar lopen vanaf de diefstal, niet vanaf de koop**: wie na drie jaar en een dag koopt, is meteen veilig. -/
 theorem art3_86_naDrieJaar : Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2021, 2, 9⟩ } (Datum.nr ⟨2024, 2, 9⟩) = true ∧ Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2021, 2, 8⟩ } (Datum.nr ⟨2024, 2, 9⟩) = false := by decide +kernel
@@ -265,9 +265,10 @@ theorem art3_86_uitgeleend (d : Diefstal) (op : Dag) (h : d.oorzaak ≠ .diefsta
 /-- **Ook hier telt de schrikkeldag mee.** Gestolen op 28 februari 2025: opeisen kan tot en met 29 februari 2028. -/
 theorem art3_86_schrikkeldag : Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2025, 2, 28⟩ } (Datum.nr ⟨2028, 2, 29⟩) = true ∧ Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2025, 2, 28⟩ } (Datum.nr ⟨2028, 3, 1⟩) = false := by decide +kernel
 
-/-- **Een brief is hier niet genoeg**, ook niet als er een beslag op volgt. De eigenaar moet binnen de drie jaar zelf procederen of beslag leggen, of een erkenning krijgen; dan heeft hij weer drie jaar. Gestolen op 1 maart 2021, gehandeld op 1 februari 2024. -/
+/-- **Een brief is hier niet genoeg.** De eigenaar moet binnen de drie jaar procederen of beslag leggen, of een erkenning krijgen; dan heeft hij weer drie jaar. Gestolen op 1 maart 2021, gehandeld op 1 februari 2024. Volgt op de brief een beslag, dan telt dat beslag zelf: op dezelfde dag geeft het tijd tot en met 1 februari 2027, maar op 2 maart 2024 is het te laat, ook al is dat binnen zes maanden na de brief. -/
 theorem art3_86_lid4_brief : let op := Datum.nr ⟨2024, 2, 1⟩; let tot (h : Stuitingshandeling) (dag : Datum) := Diefstal.opeisbaar { gestolenOp := Datum.nr ⟨2021, 3, 1⟩, stuitingen := [(op, h)] } dag.nr
-    tot (.aanmaning true none) ⟨2024, 3, 2⟩ = false ∧ tot (.aanmaning true (some (op, .rechtsvervolging true false))) ⟨2024, 3, 2⟩ = false ∧ tot (.voorbehoud true true) ⟨2024, 3, 2⟩ = false ∧
+    tot (.aanmaning true none) ⟨2024, 3, 2⟩ = false ∧ tot (.aanmaning true (some (op, .rechtsvervolging true false))) ⟨2027, 2, 1⟩ = true ∧ tot (.aanmaning true (some (op, .rechtsvervolging true false))) ⟨2027, 2, 2⟩ = false ∧
+    tot (.aanmaning true (some (Datum.nr ⟨2024, 3, 2⟩, .rechtsvervolging true false))) ⟨2024, 3, 2⟩ = false ∧ tot (.voorbehoud true true) ⟨2024, 3, 2⟩ = false ∧
     tot (.rechtsvervolging true false) ⟨2027, 2, 1⟩ = true ∧ tot (.rechtsvervolging true false) ⟨2027, 2, 2⟩ = false ∧ tot .erkenning ⟨2027, 2, 1⟩ = true ∧ tot (.eis .mislukt) ⟨2024, 3, 2⟩ = false := by decide +kernel
 
 /-- **Gestolen geld is nooit terug te halen bij wie het te goeder trouw kreeg** (art. 3:86 lid 3 onder b). -/

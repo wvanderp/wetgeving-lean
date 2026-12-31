@@ -8,8 +8,8 @@ Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 Voor andere boeken en regelingen:
-* `termijnEinde` telt een termijn in jaren, `Verjaringstermijn` is zo'n termijn, `Vordering` geeft per soort vordering haar termijnen, en `Vordering.laatsteDag` de laatste dag waarop zij nog niet is verjaard.
-* `verjaringMet` rekent daarna stuiting (art. 3:316–3:319) en verlenging (art. 3:320 en 3:321) door. Het werkt met elke einddag, dus ook voor een termijn uit een ander boek.
+* `termijnEinde` telt een termijn in jaren, `termijnEindeMaanden` een in maanden, `Verjaringstermijn` is zo'n termijn, `Vordering` geeft per soort vordering haar termijnen, en `Vordering.laatsteDag` de laatste dag waarop zij nog niet is verjaard.
+* `stuitingenVan` maakt van handelingen (een eis, een brief) een lijst stuitingen. `verjaringMet` rekent daarna stuiting (art. 3:316–3:319) en verlenging (art. 3:320 en 3:321) door. Het werkt met elke einddag, dus ook voor een termijn uit een ander boek.
 
 Een termijn die "met de aanvang van de dag, volgende op" dag `d` begint en vijf jaar duurt, loopt tot en met dezelfde datum vijf jaar later (`termijnEinde_zelfdeDatum`). Alleen 28 februari kan een dag schelen: begint de termijn op 1 maart 2023, dan is zij pas om bij de aanvang van 1 maart 2028, dus 29 februari 2028 telt nog mee (`termijnEinde_schrikkeldag`). De Algemene termijnenwet verlengt termijnen in jaren niet (art. 4 onder a van die wet).
 Art. 3:326 staat bij `Schakelbepaling` in `Goederen.lean`.
@@ -23,6 +23,13 @@ open Kalender (jarenLater maandenLater)
 
 /-- De laatste dag van een termijn van `jaren` jaar die begint "met de aanvang van de dag, volgende op" dag `feit`. De termijn is om bij de aanvang van de dag die zoveel jaar na zijn eerste dag valt. Bestaat die dag niet (een termijn die op 29 februari begint), dan loopt hij in elk geval tot en met de datum van `feit`. -/
 def termijnEinde (feit : Dag) (jaren : Nat) : Dag := max (jarenLater feit jaren) (jarenLater (feit + 1) jaren - 1)
+
+/-- Dezelfde telling voor een termijn van `maanden` maanden die begint "met de aanvang van de dag, volgende op" dag `feit`. -/
+def termijnEindeMaanden (feit : Dag) (maanden : Nat) : Dag := max (maandenLater feit maanden) (maandenLater (feit + 1) maanden - 1)
+
+/-- **Twaalf maanden zijn een jaar, en na de laatste dag van een korte maand telt de hele laatste maand mee.** Na 28 februari 2023 lopen drie maanden van 1 maart tot en met 31 mei. Na 30 november eindigen zij op de laatste dag van februari. -/
+theorem termijnEindeMaanden_telling : (∀ (d : Dag) (n : Nat), termijnEindeMaanden d (12 * n) = termijnEinde d n) ∧ termijnEindeMaanden (Datum.nr ⟨2023, 2, 28⟩) 3 = Datum.nr ⟨2023, 5, 31⟩ ∧ termijnEindeMaanden (Datum.nr ⟨2023, 3, 15⟩) 3 = Datum.nr ⟨2023, 6, 15⟩ ∧
+    termijnEindeMaanden (Datum.nr ⟨2023, 11, 29⟩) 3 = Datum.nr ⟨2024, 2, 29⟩ ∧ termijnEindeMaanden (Datum.nr ⟨2023, 11, 30⟩) 3 = Datum.nr ⟨2024, 2, 29⟩ := ⟨fun _ _ => rfl, by decide +kernel⟩
 
 theorem jarenLater_nr (d : Datum) (n : Nat) (h : d.geldig = true) : jarenLater d.nr n = (⟨d.jaar + n, d.maand, min d.dag (Kalender.maandLengte (d.jaar + n) d.maand)⟩ : Datum).nr := by
   have hm : 1 ≤ d.maand ∧ d.maand ≤ 12 := by
@@ -101,9 +108,10 @@ structure Verjaringstermijn where
 /-- De laatste dag van de termijn. Telt de dag van het feit zelf mee, dan is dat een termijn vanaf de dag ervoor. -/
 def Verjaringstermijn.laatsteDag (t : Verjaringstermijn) : Dag := termijnEinde (if t.dagZelfTeltMee then t.feit - 1 else t.feit) t.jaren
 
-/-- **Telt de dag zelf mee, dan eindigt de termijn een dag eerder, ook rond de schrikkeldag.** Een termijn die op 29 februari 2024 zelf begint, loopt tot en met 28 februari 2029; een die op 1 maart 2023 begint, tot en met 29 februari 2028. -/
+/-- **Telt de dag zelf mee, dan eindigt de termijn gewoonlijk een dag eerder.** Rond de schrikkeldag kan het anders zijn: vanaf 29 februari 2024 eindigen vijf jaar in beide gevallen op 28 februari 2029, en vanaf 28 februari 2023 scheelt het twee dagen. Telt 1 maart 2023 zelf mee, dan is 29 februari 2028 de laatste dag. -/
 theorem Verjaringstermijn.dagZelf : let t (d : Datum) (zelf : Bool) : Dag := ({ feit := d.nr, jaren := 5, dagZelfTeltMee := zelf } : Verjaringstermijn).laatsteDag
-    t ⟨2024, 6, 1⟩ false = Datum.nr ⟨2029, 6, 1⟩ ∧ t ⟨2024, 6, 1⟩ true = Datum.nr ⟨2029, 5, 31⟩ ∧ t ⟨2024, 2, 29⟩ true = Datum.nr ⟨2029, 2, 28⟩ ∧ t ⟨2023, 3, 1⟩ true = Datum.nr ⟨2028, 2, 29⟩ := by decide +kernel
+    t ⟨2024, 6, 1⟩ false = Datum.nr ⟨2029, 6, 1⟩ ∧ t ⟨2024, 6, 1⟩ true = Datum.nr ⟨2029, 5, 31⟩ ∧ t ⟨2024, 2, 29⟩ false = Datum.nr ⟨2029, 2, 28⟩ ∧ t ⟨2024, 2, 29⟩ true = Datum.nr ⟨2029, 2, 28⟩ ∧
+    t ⟨2023, 2, 28⟩ false = Datum.nr ⟨2028, 2, 29⟩ ∧ t ⟨2023, 2, 28⟩ true = Datum.nr ⟨2028, 2, 27⟩ ∧ t ⟨2023, 3, 1⟩ false = Datum.nr ⟨2028, 3, 1⟩ ∧ t ⟨2023, 3, 1⟩ true = Datum.nr ⟨2028, 2, 29⟩ := by decide +kernel
 
 /-- Van twee termijnen telt de eerste die afloopt; `none` is een termijn die (nog) niet loopt. -/
 def eerste : Option Dag → Option Dag → Option Dag
@@ -430,7 +438,7 @@ inductive Eisafloop where
   | mislukt
   deriving DecidableEq, Repr
 
-/-- Art. 3:316 lid 2: is de tweede poging "binnen zes maanden, nadat het geding ... is geëindigd" gedaan? Leeskeuze: een poging van voor dat einde telt niet, want de tekst rekent vanaf het einde. Andere lezing: wie eerder is, is ook op tijd. -/
+/-- Art. 3:316 lid 2: is de tweede poging "binnen zes maanden, nadat het geding ... is geëindigd" gedaan? Leeskeuze: een poging van voor dat einde telt niet, want de tekst rekent vanaf het einde. Andere lezing: wie eerder is, is ook op tijd. Tweede leeskeuze: "binnen zes maanden, nadat" noemt geen aanvang van de volgende dag, dus de laatste dag heeft dezelfde datum zes maanden later (na 28 februari: 28 augustus). Andere lezing: `termijnEindeMaanden`, dan is het 31 augustus. -/
 @[artikel "3:316" 2]
 def art3_316_lid2_opTijd (geeindigd ingesteld : Dag) : Bool := decide (geeindigd ≤ ingesteld) && decide (ingesteld ≤ maandenLater geeindigd 6)
 
@@ -497,13 +505,13 @@ inductive Stuitingshandeling where
 @[match_pattern] abbrev Stuitingshandeling.rechtsvervolging (inVereisteVorm ingetrokken : Bool) (vanGerechtigde : Bool := true) : Stuitingshandeling := .vervolging (.rechtsvervolging inVereisteVorm ingetrokken vanGerechtigde)
 @[match_pattern] abbrev Stuitingshandeling.bindendAdvies (spoedigMeegedeeld : Bool) (afloop : Adviesafloop) : Stuitingshandeling := .vervolging (.bindendAdvies spoedigMeegedeeld afloop)
 
-/-- Art. 3:317 lid 2: volgt binnen zes maanden na de aanmaning op dag `op` een handeling van art. 3:316 die zelf stuit? -/
+/-- Art. 3:317 lid 2: volgt binnen zes maanden na de aanmaning op dag `op` een handeling van art. 3:316 die zelf stuit? Zes maanden is dezelfde datum zes maanden later, zoals bij `art3_316_lid2_opTijd`. -/
 @[artikel "3:317" 2]
 def art3_317_lid2_gevolgd (op : Dag) (gevolgdDoor : Option (Dag × Vervolgingsdaad)) : Bool :=
   gevolgdDoor.any fun (d, daad) => decide (op ≤ d) && decide (d ≤ maandenLater op 6) && daad.gevolg d != .geen
 
 /-- Art. 3:316–3:319 lid 1: het gevolg van een stuitingshandeling op dag `op`. `nakoming`: het gaat om nakoming van een verbintenis; bij andere vorderingen volstaat een aanmaning alleen als binnen zes maanden een stuitende daad van art. 3:316 volgt, en
-een voorbehoud nooit (art. 3:317). -/
+een voorbehoud nooit (art. 3:317). Dit is alleen het gevolg van de handeling zelf. De daad die op een aanmaning volgt, stuit daarnaast op haar eigen dag; `stuitingenVan` telt beide. -/
 @[artikel "3:316" 1, artikel "3:316" 2, artikel "3:316" 3, artikel "3:317" 1, artikel "3:317" 2, artikel "3:318", artikel "3:319" 1]
 def Stuitingshandeling.gevolg (s : Stuitingshandeling) (nakoming : Bool) (op : Dag) : Stuitingsgevolg := match s with
   | .vervolging d => d.gevolg op
@@ -594,7 +602,7 @@ def Verlenging.einde (v : Verlenging) : Option Dag := match v.grond with
   | .wettelijkeVertegenwoordiger | .bewindvoerder _ => v.tot.bind fun t => v.eindrekening.map (max t)
   | _ => v.tot
 
-/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3, dat zelf alleen een termijn verlengt die tijdens het tijdvak zou aflopen); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
+/-- Art. 3:320 voor een tijdvak van `van` tot `einde` (`none`: het duurt nog). Zou de termijn `e` aflopen tijdens het tijdvak of binnen zes maanden na het einde ervan, dan loopt zij door tot zes maanden na het einde. Leeskeuze: "zes maanden na" noemt geen aanvang van de volgende dag, dus het is dezelfde datum zes maanden later; andere lezing: `termijnEindeMaanden`. Dit geldt voor elk tijdvak dat een verlengingsgrond vormt, ook als een andere bepaling het aanwijst (zoals art. 7:761 lid 3, dat zelf alleen een termijn verlengt die tijdens het tijdvak zou aflopen); art. 3:321 telt alleen de gronden van die titel op. `none`: het tijdvak duurt nog, dus er is nog geen einde. -/
 @[artikel "3:320", simp]
 def verlengTijdvak (van : Dag) (einde : Option Dag) (e : Dag) : Option Dag := match einde with
   | none => if van ≤ e then none else some e
@@ -659,6 +667,22 @@ structure Stuiting where
   gevolg : Stuitingsgevolg
   deriving DecidableEq, Repr
 
+/-- Zet een stuiting op volgorde van dag in een lijst. -/
+def Stuiting.voegIn (s : Stuiting) : List Stuiting → List Stuiting
+  | [] => [s]
+  | t :: rest => if s.op ≤ t.op then s :: t :: rest else t :: s.voegIn rest
+
+/-- Een handeling, met de daad die op een aanmaning volgde als eigen handeling: ook die stuit zelf (art. 3:316 lid 1). -/
+@[artikel "3:316" 1, artikel "3:317" 2]
+def Stuitingshandeling.metVervolgdaad (op : Dag) (s : Stuitingshandeling) : List (Dag × Stuitingshandeling) := (op, s) :: match s with
+  | .aanmaning _ (some (d, daad)) => [(d, .vervolging daad)]
+  | _ => []
+
+/-- De stuitingen die uit een reeks handelingen volgen, op volgorde van dag. `telt`: welke handelingen voor deze termijn stuiten (art. 3:86 lid 4 sluit art. 3:317 uit). -/
+@[artikel "3:316" 1, artikel "3:317" 1, artikel "3:317" 2, artikel "3:318"]
+def stuitingenVan (nakoming : Bool) (handelingen : List (Dag × Stuitingshandeling)) (telt : Stuitingshandeling → Bool := fun _ => true) : List Stuiting :=
+  (((handelingen.flatMap fun h => h.2.metVervolgdaad h.1).filter fun h => telt h.2).map fun h => { op := h.1, gevolg := h.2.gevolg nakoming h.1 }).foldr Stuiting.voegIn []
+
 /-- Eén stuiting verwerken. Te laat stuiten helpt niet; een geldige stuiting geeft een nieuwe termijn van ten hoogste vijf jaar (art. 3:319 lid 2), die nooit eerder afloopt dan de oude. -/
 @[artikel "3:319" 1, artikel "3:319" 2, artikel "3:319" 3]
 def Stuiting.verwerk (duur : Nat) (vs : List Verlenging) (einde : Option Dag) (s : Stuiting) : Option Dag := match einde with
@@ -717,6 +741,14 @@ theorem art3_319_vroegStuiten :
     let stuit (d : Datum) : Option Dag := verjaringMet (termijnEinde vanaf 20) 20 [⟨d.nr, .nieuweTermijn d.nr⟩]
     stuit ⟨2010, 1, 1⟩ = some (Datum.nr ⟨2024, 1, 1⟩) ∧ stuit ⟨2023, 1, 1⟩ = some (Datum.nr ⟨2028, 1, 1⟩) := by decide +kernel
 
+/-- **Na de brief telt ook de eis of het beslag zelf** (art. 3:317 lid 2 met 3:316 lid 1). Een vordering die geen nakoming is, loopt af na 1 maart 2024; de brief is van 1 februari. Met een beslag op 1 juli zijn het vijf jaar vanaf het beslag, en zolang een eis loopt, verjaart er niets. Komt het beslag na het halve jaar, dan stuit de brief niet en is ook het beslag te laat;
+een beslag binnen de gewone termijn telt altijd. De volgorde waarin de handelingen zijn opgegeven, maakt niet uit. -/
+theorem art3_317_lid2_vervolgdaad : let brief := Datum.nr ⟨2024, 2, 1⟩; let e := Datum.nr ⟨2024, 3, 1⟩; let beslag := Vervolgingsdaad.rechtsvervolging true false
+    let na (hs : List (Dag × Stuitingshandeling)) := verjaringMet e 5 (stuitingenVan false hs); let met (dag : Datum) (d : Vervolgingsdaad) := na [(brief, .aanmaning true (some (dag.nr, d)))]
+    met ⟨2024, 7, 1⟩ beslag = some (Datum.nr ⟨2029, 7, 1⟩) ∧ met ⟨2024, 7, 1⟩ (.eis .looptNog) = none ∧ met ⟨2024, 7, 1⟩ (.eis .mislukt) = some e ∧ met ⟨2024, 8, 2⟩ beslag = some e ∧
+    na [(brief, .aanmaning false (some (Datum.nr ⟨2024, 2, 10⟩, beslag)))] = some (Datum.nr ⟨2029, 2, 10⟩) ∧
+    na [(Datum.nr ⟨2029, 1, 1⟩, .erkenning), (brief, .erkenning)] = some (Datum.nr ⟨2034, 1, 1⟩) := by decide +kernel
+
 /-! ## Nevenvorderingen (art. 3:312) -/
 
 /-- Art. 3:312: tot wanneer een nevenvordering hoogstens loopt: de vordering tot nakoming van de hoofdverplichting, of die tot herstel als de tekortkoming vatbaar is voor herstel. Beide met hun eigen stuiting en verlenging; `none`: die vordering loopt (nog) niet af. -/
@@ -770,16 +802,42 @@ theorem art3_323_vuistpand (z : Verjaringszekerheid) : (art3_323_zekerheidUitwin
 @[artikel "3:323" 3]
 def art3_323_lid3_laatsteDag (gewoon : Dag) (hypotheekVerbonden : Option Dag) : Dag := nietVoor (hypotheekVerbonden.map (termijnEinde · 20)) gewoon
 
-/-- Art. 3:323 lid 3: de laatste dag van een vordering tot nakoming waarvoor een hypotheek strekt, met stuiting en verlenging. De twintig jaar zijn het gewone einde, dus wie daarbinnen stuit, is op tijd. -/
+/-- Art. 3:323 lid 3 met stuiting en verlenging, voor een termijn van `duur` jaar die gewoon op `gewoon` eindigt. De twintig jaar zijn het gewone einde, dus wie daarbinnen stuit, is op tijd. Leeskeuze: dit geldt alleen als de hypotheek er kwam voordat de verjaring, met stuiting en verlenging, was voltooid. "Verjaart niet voordat" maakt een voltooide verjaring niet ongedaan. -/
+@[artikel "3:323" 3, artikel "3:319" 1]
+def verjaringMetHypotheek (gewoon : Dag) (duur : Nat) (hypotheekVerbonden : Option Dag) (stuitingen : List Stuiting) (verlengingen : List Verlenging) : Option Dag :=
+  let zonder := verjaringMet gewoon duur stuitingen verlengingen
+  if hypotheekVerbonden.any (isVerjaard zonder ·) then zonder else verjaringMet (art3_323_lid3_laatsteDag gewoon hypotheekVerbonden) duur stuitingen verlengingen
+
+/-- Een hypotheek, een stuiting of een verlenging maakt de termijn nooit korter. -/
+theorem verjaringMetHypotheek_nietKorter (gewoon : Dag) (duur : Nat) (h : Option Dag) (ss : List Stuiting) (vs : List Verlenging) (f : Dag) (hf : verjaringMetHypotheek gewoon duur h ss vs = some f) : gewoon ≤ f := by
+  unfold verjaringMetHypotheek at hf
+  simp only at hf
+  split at hf
+  · obtain ⟨e, _, h1, h2⟩ := verjaringMet_nietKorter _ _ _ _ _ hf
+    exact Nat.le_trans h1 h2
+  · obtain ⟨e, _, h1, h2⟩ := verjaringMet_nietKorter _ _ _ _ _ hf
+    refine Nat.le_trans ?_ (Nat.le_trans h1 h2)
+    cases h with
+    | none => exact Nat.le_refl _
+    | some d => exact Nat.le_max_left _ _
+
+/-- Art. 3:323 lid 3: de laatste dag van een vordering tot nakoming waarvoor een hypotheek strekt, met stuiting en verlenging (`verjaringMetHypotheek`). -/
 @[artikel "3:323" 3, artikel "3:319" 1]
 def Vordering.metHypotheek (v : Vordering) (hypotheekVerbonden : Option Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Option Dag :=
-  v.laatsteDag.bind fun e => verjaringMet (art3_323_lid3_laatsteDag e hypotheekVerbonden) v.duur stuitingen verlengingen
+  v.laatsteDag.bind fun e => verjaringMetHypotheek e v.duur hypotheekVerbonden stuitingen verlengingen
 
 /-- **Met een hypotheek is een aanmaning na achttien jaar nog op tijd.** Opeisbaar op 1 maart 2011, hypotheek van 1 maart 2010: tot en met 1 maart 2030 in plaats van 2016. Een aanmaning in 2028 geeft tot 2033; zonder hypotheek was zij te laat. -/
 theorem art3_323_lid3_aanmaning : let v := Vordering.nakomingOvereenkomst (Datum.nr ⟨2011, 3, 1⟩); let h := some (Datum.nr ⟨2010, 3, 1⟩); let op := Datum.nr ⟨2028, 6, 1⟩
     let brief : List Stuiting := [⟨op, (Stuitingshandeling.aanmaning true none).gevolg true op⟩]
     v.metHypotheek h = some (Datum.nr ⟨2030, 3, 1⟩) ∧ v.metHypotheek h brief = some (Datum.nr ⟨2033, 6, 1⟩) ∧ v.metHypotheek none brief = some (Datum.nr ⟨2016, 3, 1⟩) ∧ v.metHypotheek (some (Datum.nr ⟨1990, 3, 1⟩)) = v.laatsteDag ∧
     v.metHypotheek h [] [{ grond := .echtgenotenOfPartners, van := op }] = none := by decide +kernel
+
+/-- **Een hypotheek van na de verjaring wekt de vordering niet weer tot leven** (art. 3:323 lid 3). Opeisbaar op 1 maart 2005, dus verjaard na 1 maart 2010. Een hypotheek van 1 juni 2015 verandert niets, en een brief uit 2012 blijft te laat. Een hypotheek op de laatste dag geeft wel twintig jaar, net als een van 2013 als er in 2009 was gestuit. -/
+theorem art3_323_lid3_naVerjaring : let v := Vordering.nakomingOvereenkomst (Datum.nr ⟨2005, 3, 1⟩); let brief (d : Datum) : List Stuiting := stuitingenVan true [(d.nr, .aanmaning true none)]; let om := some (Datum.nr ⟨2010, 3, 1⟩)
+    let h (d : Datum) := some d.nr
+    v.metHypotheek (h ⟨2015, 6, 1⟩) = om ∧ v.metHypotheek (h ⟨2015, 6, 1⟩) (brief ⟨2012, 6, 1⟩) = om ∧ v.metHypotheek (h ⟨2010, 3, 2⟩) = om ∧ v.metHypotheek (h ⟨2010, 3, 1⟩) = some (Datum.nr ⟨2030, 3, 1⟩) ∧
+    v.metHypotheek (h ⟨2013, 6, 1⟩) (brief ⟨2009, 6, 1⟩) = some (Datum.nr ⟨2033, 6, 1⟩) ∧ v.metHypotheek (h ⟨2015, 6, 1⟩) (brief ⟨2009, 6, 1⟩) = some (Datum.nr ⟨2014, 6, 1⟩) ∧
+    v.metHypotheek (h ⟨2015, 6, 1⟩) [] [{ grond := .echtgenotenOfPartners, van := Datum.nr ⟨2008, 1, 1⟩, tot := some (Datum.nr ⟨2016, 1, 1⟩) }] = some (Datum.nr ⟨2035, 6, 1⟩) := by decide +kernel
 
 /-! ## Een uitspraak ten uitvoer leggen (art. 3:324 en 3:325) -/
 
@@ -831,15 +889,21 @@ def Tenuitvoerlegging.begint (t : Tenuitvoerlegging) : Option Dag :=
 @[artikel "3:324" 4, artikel "3:325" 1]
 def Tenuitvoerlegging.eindeVanaf (t : Tenuitvoerlegging) (stuitingen : List Stuiting) (verlengingen : List Verlenging) (begin_ : Dag) : Option Dag :=
   let gewoon := termijnEinde begin_ t.jaren
-  verjaringMet (art3_323_lid3_laatsteDag (t.hoofdveroordelingTot.elim gewoon (min gewoon)) t.hypotheekVerbonden) t.jaren stuitingen verlengingen
+  verjaringMetHypotheek (t.hoofdveroordelingTot.elim gewoon (min gewoon)) t.jaren t.hypotheekVerbonden stuitingen verlengingen
 
-/-- Art. 3:324 en 3:325 lid 1: de laatste dag waarop de uitspraak ten uitvoer kan worden gelegd, met stuiting en verlenging; `none`: er loopt (nog) geen termijn. Een aantasting van voor de voltooiing laat de termijn "eerst" na het geding beginnen (lid 2), en niet voordat de vereisten van lid 1 zijn vervuld. Een aantasting van daarna verandert niets. -/
+/-- Art. 3:324 lid 4, "behoudens stuiting of verlenging": liep de bijkomende veroordeling door haar eigen stuiting of verlenging al langer dan de hoofdveroordeling? Een hypotheek alleen is geen stuiting of verlenging. -/
+@[artikel "3:324" 4]
+def Tenuitvoerlegging.grensDoorbroken (t : Tenuitvoerlegging) (stuitingen : List Stuiting) (verlengingen : List Verlenging) (begin_ : Dag) : Bool :=
+  (t.eindeVanaf stuitingen verlengingen begin_).all fun e => t.hoofdveroordelingTot.any (· < e) && (t.eindeVanaf [] [] begin_).any (· < e)
+
+/-- Art. 3:324 en 3:325 lid 1: de laatste dag waarop de uitspraak ten uitvoer kan worden gelegd, met stuiting en verlenging; `none`: er loopt (nog) geen termijn. Een aantasting van voor de voltooiing laat de termijn "eerst" na het geding beginnen (lid 2), en niet voordat de vereisten van lid 1 zijn vervuld. Een aantasting van daarna verandert niets. Liep een bijkomende veroordeling door eigen stuiting of verlenging al langer dan de hoofdveroordeling, dan begrenst lid 4 ook de termijn na het geding niet meer; anders zou die om zijn voordat zij begint. -/
 @[artikel "3:324" 1, artikel "3:324" 2, artikel "3:324" 3, artikel "3:324" 4, artikel "3:325" 1]
 def Tenuitvoerlegging.laatsteDag (t : Tenuitvoerlegging) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Option Dag :=
   let zonder := t.begint.bind (t.eindeVanaf stuitingen verlengingen)
   match t.aantasting with
   | none => zonder
-  | some a => if isVerjaard zonder a.ingesteld then zonder else t.begint.bind fun b => a.geeindigd.bind fun g => t.eindeVanaf stuitingen verlengingen (max b g)
+  | some a => if isVerjaard zonder a.ingesteld then zonder else t.begint.bind fun b => a.geeindigd.bind fun g =>
+      (if t.grensDoorbroken stuitingen verlengingen b then { t with hoofdveroordelingTot := none } else t).eindeVanaf stuitingen verlengingen (max b g)
 
 /-- Of een daad van tenuitvoerlegging op tijd aan de wederpartij is meegedeeld (art. 3:325 lid 2 onder c). -/
 @[artikel "3:325" 2]
@@ -900,18 +964,39 @@ theorem art3_324_lid4_dwangsom : let t (tot : Datum) : Tenuitvoerlegging := { ui
     (t ⟨2015, 3, 1⟩).laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) ∧ (t ⟨2025, 3, 1⟩).laatsteDag = some (Datum.nr ⟨2020, 3, 1⟩) ∧
     (t ⟨2015, 3, 1⟩).laatsteDag [⟨brief, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg brief⟩] = some (Datum.nr ⟨2019, 6, 1⟩) := by decide +kernel
 
-/-- **Wat voor een vordering geldt, geldt ook voor een vonnis** (art. 3:325 lid 1). Vonnis van 1 maart 2004. Een aanmaning in 2022 geeft vijf jaar en geen twintig (3:319), een huwelijk houdt de verjaring tegen (3:320 en 3:321), afstand vooraf bindt niet (3:322), na de voltooiing vervalt de hypotheek, en een periodiek bedrag met een hypotheek van 1 maart 2004 houdt twintig jaar (3:323). -/
+/-- **Na een tijdige aantasting is er altijd de volle termijn vanaf het einde van het geding** (art. 3:324 lid 2), als lid 4 geen grens stelt of die grens door eigen stuiting of verlenging al was doorbroken. -/
+theorem art3_324_lid2_volleTermijn (t : Tenuitvoerlegging) (ss : List Stuiting) (vs : List Verlenging) (a : Uitspraakaantasting) (b g e : Dag) (ha : t.aantasting = some a) (hb : t.begint = some b) (hg : a.geeindigd = some g)
+    (hop : isVerjaard (t.eindeVanaf ss vs b) a.ingesteld = false) (hd : t.hoofdveroordelingTot = none ∨ t.grensDoorbroken ss vs b = true) (he : t.laatsteDag ss vs = some e) : termijnEinde (max b g) t.jaren ≤ e := by
+  have vol (u : Tenuitvoerlegging) (hu : u.hoofdveroordelingTot = none) (x : Dag) (h : u.eindeVanaf ss vs x = some e) : termijnEinde x u.jaren ≤ e := by
+    simp only [Tenuitvoerlegging.eindeVanaf, hu, Option.elim] at h
+    exact verjaringMetHypotheek_nietKorter _ _ _ _ _ _ h
+  simp only [Tenuitvoerlegging.laatsteDag, ha, hb, hg, Option.bind_some, hop, Bool.false_eq_true, ite_false] at he
+  split at he
+  · exact vol { t with hoofdveroordelingTot := none } rfl _ he
+  · rename_i hn
+    exact vol t (hd.resolve_right hn) _ he
+
+/-- **Een gestuite dwangsom is niet verjaard voordat haar termijn na het geding begint** (art. 3:324 lid 2 en 4). Uitspraak van 1 maart 2000, de hoofdveroordeling verjaart na 1 maart 2015. Een aanmaning van 1 juni 2014 geeft tijd tot 1 juni 2019; wordt de veroordeling in 2016 aangevochten tot 1 juni 2022, dan is het 2042. Een huwelijk tot eind 2014 doet hetzelfde.
+Zonder eigen stuiting of verlenging blijft de grens van 2015 gelden, en een hypotheek doorbreekt haar niet. -/
+theorem art3_324_lid4_naAantasting : let t (van tot : Datum) : Tenuitvoerlegging := { uitspraak := Datum.nr ⟨2000, 3, 1⟩, hoofdveroordelingTot := some (Datum.nr ⟨2015, 3, 1⟩), aantasting := some ⟨van.nr, some tot.nr⟩ }
+    let op := Datum.nr ⟨2014, 6, 1⟩; let brief : List Stuiting := [⟨op, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg op⟩]; let laat := t ⟨2016, 6, 1⟩ ⟨2022, 6, 1⟩
+    laat.laatsteDag brief = some (Datum.nr ⟨2042, 6, 1⟩) ∧ laat.laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) ∧ (t ⟨2010, 3, 1⟩ ⟨2012, 3, 1⟩).laatsteDag = some (Datum.nr ⟨2015, 3, 1⟩) ∧
+    (t ⟨2015, 5, 1⟩ ⟨2022, 6, 1⟩).laatsteDag [] [{ grond := .echtgenotenOfPartners, van := Datum.nr ⟨2005, 1, 1⟩, tot := some (Datum.nr ⟨2014, 12, 1⟩) }] = some (Datum.nr ⟨2042, 6, 1⟩) ∧
+    ({ laat with hypotheekVerbonden := some (Datum.nr ⟨2001, 3, 1⟩) } : Tenuitvoerlegging).laatsteDag = some (Datum.nr ⟨2021, 3, 1⟩) := by decide +kernel
+
+/-- **Wat voor een vordering geldt, geldt ook voor een vonnis** (art. 3:325 lid 1). Vonnis van 1 maart 2004. Een aanmaning in 2022 geeft vijf jaar en geen twintig (3:319), een huwelijk houdt de verjaring tegen (3:320 en 3:321), afstand vooraf bindt niet (3:322), na de voltooiing vervalt de hypotheek, en een periodiek bedrag met een hypotheek van 1 maart 2004 houdt twintig jaar, maar een hypotheek van 2010 komt te laat (3:323). -/
 theorem art3_325_lid1_overeenkomstig : let v : Tenuitvoerlegging := { uitspraak := Datum.nr ⟨2004, 3, 1⟩ }; let brief := Datum.nr ⟨2022, 6, 1⟩; let voltooid := Datum.nr ⟨2024, 3, 2⟩
     v.laatsteDag [⟨brief, StuitingTenuitvoerlegging.betekeningOfSchriftelijkeAanmaning.gevolg brief⟩] = some (Datum.nr ⟨2027, 6, 1⟩) ∧
     v.laatsteDag [] [{ grond := .echtgenotenOfPartners, van := Datum.nr ⟨2000, 1, 1⟩ }] = none ∧ v.laatsteDag [] [{ grond := .echtgenotenOfPartners, van := Datum.nr ⟨2000, 1, 1⟩, tot := some (Datum.nr ⟨2024, 1, 1⟩) }] = some (Datum.nr ⟨2024, 7, 1⟩) ∧
     art3_322_afgewezen (isVerjaard v.laatsteDag voltooid) true (some (Datum.nr ⟨2023, 1, 1⟩)) voltooid = true ∧ art3_322_afgewezen (isVerjaard v.laatsteDag voltooid) true (some voltooid) voltooid = false ∧
     art3_323_zekerheidUitwinbaar (isVerjaard v.laatsteDag voltooid) .hypotheek = false ∧ art3_323_zekerheidUitwinbaar (isVerjaard v.laatsteDag (Datum.nr ⟨2024, 3, 1⟩)) .hypotheek = true ∧
-    ({ v with periodiek := true, hypotheekVerbonden := some (Datum.nr ⟨2004, 3, 1⟩) } : Tenuitvoerlegging).laatsteDag = some (Datum.nr ⟨2024, 3, 1⟩) := by decide +kernel
+    ({ v with periodiek := true, hypotheekVerbonden := some (Datum.nr ⟨2004, 3, 1⟩) } : Tenuitvoerlegging).laatsteDag = some (Datum.nr ⟨2024, 3, 1⟩) ∧
+    ({ v with periodiek := true, hypotheekVerbonden := some (Datum.nr ⟨2010, 3, 1⟩) } : Tenuitvoerlegging).laatsteDag = some (Datum.nr ⟨2009, 3, 1⟩) := by decide +kernel
 
 /-- **Winnen maakt de termijn langer, behalve voor alimentatie en huur**: de vordering tot betaling verjaart na vijf jaar, het vonnis na twintig, maar maandbedragen in een vonnis weer na vijf. -/
 theorem art3_324_vonnis (d : Dag) : (Vordering.nakomingOvereenkomst d).laatsteDag = some (termijnEinde d 5) ∧ Tenuitvoerlegging.laatsteDag { uitspraak := d } = some (termijnEinde d 20) ∧
     Tenuitvoerlegging.laatsteDag { uitspraak := d, periodiek := true } = some (termijnEinde d 5) := by
-  simp [Tenuitvoerlegging.laatsteDag, Tenuitvoerlegging.begint, Tenuitvoerlegging.eindeVanaf, Tenuitvoerlegging.jaren, art3_323_lid3_laatsteDag, nietVoor, verjaringMet, verlengMet]
+  simp [Tenuitvoerlegging.laatsteDag, Tenuitvoerlegging.begint, Tenuitvoerlegging.eindeVanaf, Tenuitvoerlegging.jaren, verjaringMetHypotheek, art3_323_lid3_laatsteDag, nietVoor, verjaringMet, verlengMet]
   rfl
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "1052" lid 5 voor Eisafloop.gevolg omdat "art. 3:316 lid 4 onder a: het scheidsgerecht verklaart zich onbevoegd"

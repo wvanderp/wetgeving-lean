@@ -15,8 +15,6 @@ Een testament is een eenzijdige, ongerichte rechtshandeling (Boek 3, titel 2). H
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open Kalender (jarenLater)
-
 /-! ## Wat een uiterste wilsbeschikking is (art. 4:42) -/
 
 /-- Een beschikking die iemand voor na zijn dood wil maken (art. 4:42 lid 1). -/
@@ -378,13 +376,13 @@ private def laatste : Option Dag → Option Dag → Option Dag
   | some a, some b => some (max a b)
   | _, _ => none
 
-/-- Art. 4:54 lid 1: de vordering verjaart een jaar nadat hij alles wist. Een verjaring kan worden gestuit (art. 3:316); hier staat zij zonder stuiting. -/
+/-- Art. 4:54 lid 1: de vordering verjaart een jaar nadat hij alles wist. Een verjaring kan worden gestuit (art. 3:316); hier staat zij zonder stuiting. "Een jaar nadat" telt zoals "drie jaren nadat" in art. 3:52 (`termijnEinde`). -/
 @[artikel "4:54" 1]
-def Testamentkennis.verjaring (k : Testamentkennis) : Option Dag := (laatste (laatste k.dood k.uitersteWil) k.vernietigingsgrond).map (jarenLater · 1)
+def Testamentkennis.verjaring (k : Testamentkennis) : Option Dag := (laatste (laatste k.dood k.uitersteWil) k.vernietigingsgrond).map (termijnEinde · 1)
 
 /-- Art. 4:54 lid 2: de bevoegdheid vervalt uiterlijk drie jaar nadat hij van de dood en de uiterste wil wist, ook als hij de grond niet kende. Een vervaltermijn wordt niet gestuit. -/
 @[artikel "4:54" 2]
-def Testamentkennis.verval (k : Testamentkennis) : Option Dag := (laatste k.dood k.uitersteWil).map (jarenLater · 3)
+def Testamentkennis.verval (k : Testamentkennis) : Option Dag := (laatste k.dood k.uitersteWil).map (termijnEinde · 3)
 
 /-- De laatste dag om zelf te vernietigen. -/
 @[artikel "4:54" 1, artikel "4:54" 2, artikel "4:110"]
@@ -413,6 +411,10 @@ theorem art4_54_verweer (k : Testamentkennis) (op d : Dag) (h : k.laatsteDag = s
 /-- **Komt het bedrog pas na vier jaar uit, dan is het voor een testament te laat; bij een koop niet** (art. 3:52). -/
 theorem art4_54_bedrog : let k : Testamentkennis := { dood := some (Datum.nr ⟨2020, 5, 1⟩), uitersteWil := some (Datum.nr ⟨2020, 6, 1⟩), vernietigingsgrond := some (Datum.nr ⟨2024, 6, 1⟩) }
     k.laatsteDag = some (Datum.nr ⟨2023, 6, 1⟩) ∧ (Vernietigingsgrond.bedrogDwalingOfBenadeling k.vernietigingsgrond).laatsteDag = some (Datum.nr ⟨2027, 6, 1⟩) := by decide +kernel
+
+/-- **Wie op 28 februari alles hoort, heeft in een schrikkeljaar tot en met 29 februari**, voor het ene jaar van lid 1 en voor de drie jaar van lid 2, net als bij een koop (art. 3:52). -/
+theorem art4_54_schrikkeldag : let k (j : Nat) (g : Option Dag) : Testamentkennis := { dood := some (Datum.nr ⟨j, 2, 28⟩), uitersteWil := some (Datum.nr ⟨j, 2, 28⟩), vernietigingsgrond := g }; let g := some (Datum.nr ⟨2027, 2, 28⟩); let eind := some (Datum.nr ⟨2028, 2, 29⟩)
+    (k 2027 g).verjaring = eind ∧ (k 2025 none).verval = eind ∧ (Vernietigingsgrond.bedrogDwalingOfBenadeling (some (Datum.nr ⟨2025, 2, 28⟩))).laatsteDag = eind := by decide +kernel
 
 /-- Wie nooit van het testament hoorde, raakt zijn recht niet kwijt. -/
 theorem art4_54_onbekend (d g : Option Dag) : (Testamentkennis.mk d none g).laatsteDag = none := by

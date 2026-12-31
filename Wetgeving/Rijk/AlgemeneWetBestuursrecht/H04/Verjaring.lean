@@ -134,8 +134,8 @@ example :
       Kalender.datumVan (f ⟨2023, 3, 2⟩).laatsteDag = ⟨2023, 3, 1⟩ := by
   set_option maxRecDepth 8000 in decide
 
-/-- **Alleen een daad van de schuldeiser die iets oplevert, stuit.** Een eis die mislukt en een beslag dat wordt ingetrokken, stuiten niet. -/
-theorem art4_105_lid1_mislukt (op : Dag) : art4_105_lid1_stuit (.eis .mislukt) op = false ∧ art4_105_lid1_stuit (.eis .looptNog) op = true ∧ art4_105_lid1_stuit (.rechtsvervolging true false) op = true ∧ art4_105_lid1_stuit (.rechtsvervolging true true) op = false ∧
+/-- **Alleen een daad van de schuldeiser die iets oplevert, stuit.** Een eis die mislukt, een beslag dat wordt ingetrokken en een beslag door een ander stuiten niet. -/
+theorem art4_105_lid1_mislukt (op : Dag) : art4_105_lid1_stuit (.eis .mislukt) op = false ∧ art4_105_lid1_stuit (.eis .looptNog) op = true ∧ art4_105_lid1_stuit (.rechtsvervolging true false) op = true ∧ art4_105_lid1_stuit (.rechtsvervolging true true) op = false ∧ art4_105_lid1_stuit (.rechtsvervolging true false false) op = false ∧
     art4_105_lid1_stuit .erkenning op = false := by
   simp [art4_105_lid1_stuit, BurgerlijkWetboek.Stuitingshandeling.gevolg, BurgerlijkWetboek.Vervolgingsdaad.gevolg, BurgerlijkWetboek.Eisafloop.gevolg]
 

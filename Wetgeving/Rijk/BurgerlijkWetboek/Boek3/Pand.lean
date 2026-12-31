@@ -99,7 +99,7 @@ def art3_238_diefstalOpeisbaar (d : Diefstal) (op : Dag) : Bool := { d with wink
 /-- **Voor de pandhouder is geen zaak veilig omdat hij uit een winkel kwam.** -/
 theorem art3_238_winkel (d op : Dag) (h : op ≤ termijnEinde d 3) : let g : Diefstal := { gestolenOp := d, winkelkoop := some {} }
     g.opeisbaar op = false ∧ art3_238_diefstalOpeisbaar g op = true := by
-  simp [art3_238_diefstalOpeisbaar, Diefstal.opeisbaar, Winkelkoop.veilig, Diefstal.geldigeStuitingen, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
+  simp [art3_238_diefstalOpeisbaar, Diefstal.opeisbaar, Winkelkoop.veilig, Diefstal.geldigeStuitingen, stuitingenVan, isVerjaard, verjaringMet, verlengMet, Nat.not_lt.2 h]
 
 /-- Wie zich van de bescherming van art. 3:238 niets hoeft aan te trekken (lid 4): de eisers van cultuurgoederen en de minister van art. 6.15 Erfgoedwet. -/
 @[artikel "3:238" 4]

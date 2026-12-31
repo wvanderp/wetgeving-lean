@@ -13,10 +13,10 @@ De vordering tegen de dader verjaart niet zolang hij nog kan worden vervolgd. Wa
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-- Art. 3:310 lid 4: de laatste dag van de vordering tot vergoeding van schade tegen wie het strafbare feit beging, met de strafrechtelijke verjaring. `zaak`: daaruit volgt of de Nederlandse strafwet toepasselijk is (art. 2–8d van het Wetboek van Strafrecht). `geschorst`: het aantal dagen dat de strafrechtelijke verjaring was geschorst. `overledenOp`: de dag waarop de dader stierf. Strekt de vordering niet tot vergoeding van schade, of geldt de Nederlandse strafwet niet, dan blijft het bij de gewone termijn. -/
+/-- Art. 3:310 lid 4: de laatste dag van de vordering tot vergoeding van schade tegen wie het strafbare feit beging, met de strafrechtelijke verjaring. `zaak`: daaruit volgt of de Nederlandse strafwet toepasselijk is (art. 2–8d van het Wetboek van Strafrecht). `volkenrechtelijkeUitzondering`: het volkenrecht staat daaraan in de weg (art. 8d), bijvoorbeeld door immuniteit van de dader. `geschorst`: het aantal dagen dat de strafrechtelijke verjaring was geschorst. `overledenOp`: de dag waarop de dader stierf. Strekt de vordering niet tot vergoeding van schade, of geldt de Nederlandse strafwet niet, dan blijft het bij de gewone termijn. Het strafrechtelijke einde komt van `Verjaringsbegin.uiterlijk` in het Wetboek van Strafrecht en volgt de telling daar (`WetboekVanStrafrecht.laatsteDag`): dezelfde datum zoveel jaar later, zonder de extra schrikkeldag van `termijnEinde`. -/
 @[artikel "3:310" 4]
-def schadeDoorStrafbaarFeit (v : Vordering) (zaak : WetboekVanStrafrecht.Zaak) (begin_ : WetboekVanStrafrecht.Verjaringsbegin) (f : WetboekVanStrafrecht.Verjaringsfeit) (vervolgingsdaden : List Dag := []) (geschorst : Nat := 0) (overledenOp : Option Dag := none) : Option Dag :=
-  if v.vergoedtSchade && zaak.strafwetToepasselijk then art3_310_lid4_laatsteDag v.laatsteDag (begin_.uiterlijk f vervolgingsdaden geschorst) overledenOp else v.laatsteDag
+def schadeDoorStrafbaarFeit (v : Vordering) (zaak : WetboekVanStrafrecht.Zaak) (begin_ : WetboekVanStrafrecht.Verjaringsbegin) (f : WetboekVanStrafrecht.Verjaringsfeit) (vervolgingsdaden : List Dag := []) (geschorst : Nat := 0) (overledenOp : Option Dag := none) (volkenrechtelijkeUitzondering : Bool := false) : Option Dag :=
+  if v.vergoedtSchade && zaak.strafwetToepasselijk volkenrechtelijkeUitzondering then art3_310_lid4_laatsteDag v.laatsteDag (begin_.uiterlijk f vervolgingsdaden geschorst) overledenOp else v.laatsteDag
 
 /-- **Bij een feit dat nooit verjaart, verjaart ook de schadevordering niet, tot de dader sterft.** Tot en met die dag was zij niet verjaard, ook als de gewone termijn allang voorbij was; loopt de gewone termijn nog, dan blijft die gelden. -/
 theorem art3_310_lid4_dood (v : Vordering) (z : WetboekVanStrafrecht.Zaak) (b : WetboekVanStrafrecht.Verjaringsbegin) (f : WetboekVanStrafrecht.Verjaringsfeit) (d : Dag) (h : f.termijn = none) (hv : v.vergoedtSchade = true) (hz : z.strafwetToepasselijk = true) :
@@ -24,9 +24,10 @@ theorem art3_310_lid4_dood (v : Vordering) (z : WetboekVanStrafrecht.Zaak) (b : 
   simp only [schadeDoorStrafbaarFeit, hv, hz, Bool.and_self, ite_true, WetboekVanStrafrecht.Verjaringsbegin.uiterlijk, h, Option.map_none, art3_310_lid4_laatsteDag]
   cases v.laatsteDag <;> exact ⟨rfl, rfl⟩
 
-/-- **Alleen schade, en alleen als de Nederlandse strafwet geldt.** Een boete, een nalatenschap of een feit waarvoor Nederland geen rechtsmacht heeft, houdt de gewone termijn. -/
-theorem art3_310_lid4_anders (v : Vordering) (z : WetboekVanStrafrecht.Zaak) (b : WetboekVanStrafrecht.Verjaringsbegin) (f : WetboekVanStrafrecht.Verjaringsfeit) (s : List Dag) (g : Nat) (o : Option Dag) (h : v.vergoedtSchade = false ∨ z.strafwetToepasselijk = false) :
-    schadeDoorStrafbaarFeit v z b f s g o = v.laatsteDag := by
+/-- **Alleen schade, en alleen als de Nederlandse strafwet geldt.** Een boete, een nalatenschap of een feit waarvoor Nederland geen rechtsmacht heeft, houdt de gewone termijn, en een vordering tegen een dader met volkenrechtelijke immuniteit ook (art. 8d van het Wetboek van Strafrecht). -/
+theorem art3_310_lid4_anders (v : Vordering) (z : WetboekVanStrafrecht.Zaak) (b : WetboekVanStrafrecht.Verjaringsbegin) (f : WetboekVanStrafrecht.Verjaringsfeit) (s : List Dag) (g : Nat) (o : Option Dag) (u : Bool) (h : v.vergoedtSchade = false ∨ z.strafwetToepasselijk u = false) :
+    schadeDoorStrafbaarFeit v z b f s g o u = v.laatsteDag ∧ schadeDoorStrafbaarFeit v z b f s g o true = v.laatsteDag := by
+  refine ⟨?_, by simp [schadeDoorStrafbaarFeit, WetboekVanStrafrecht.art8d_volkenrecht]⟩
   rcases h with h | h <;> simp [schadeDoorStrafbaarFeit, h]
 
 /-- Welke vorderingen lid 4 bedoelt. -/
