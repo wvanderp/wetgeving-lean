@@ -403,3 +403,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een te late opzegging schuift bij woonruimte door naar de volgende dag, bij bedrijfsruimte niet** (7:271 lid 7; 7:293 zwijgt, `art7_293_dagTeLaat`).
 - **7:305 leent zijn grond van art. 13 Woningwet, dat nu alleen over het onderhoudsplan gaat**; isolatie en ketels passen daar slecht bij.
 - Redactie: 7:268 lid 2 "in elk zolang" en "duurzame gemeenschappelijk huishouding"; 7:269 lid 2 "een behoorlijk nakoming"; 7:271 lid 4 "in gevolge"; 7:296 lid 4 begint bij onderdeel c; 7:300 lid 1 "de oorspronkelijk duur"; 7:308 lid 3 mist de punt.
+
+### Bemiddeling en agentuur
+
+- **7:432 lid 1 geeft de handelsagent het "recht op provisie krachtens artikel 426"; bedoeld is 7:431 lid 1.** Artikel 7:426 geeft de tussenpersoon van een bemiddelingsovereenkomst loon en kent geen provisie; het provisierecht van de handelsagent staat in 7:431 (`art7_432_lid1_tijdig`). Wij lezen de verwijzing zo; letterlijk genomen zegt 7:432 lid 1 dan niets over provisie.
