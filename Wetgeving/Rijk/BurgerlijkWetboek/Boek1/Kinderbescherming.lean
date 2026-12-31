@@ -752,13 +752,14 @@ theorem art1_265b_zonderToezicht (u : Uithuisplaatsing) (t op : Dag) (g : Bool) 
   refine ⟨?_, rfl, rfl⟩
   simp [Uithuisplaatsing.magPlaatsen, Uithuisplaatsing.geldtOp, Nat.not_le.mpr (Nat.lt_of_le_of_lt he h)]
 
-/-- Art. 1:265d lid 1: de instelling kan de plaatsing beëindigen als zij niet meer nodig is en het belang van het kind zich niet verzet. -/
+/-- Art. 1:265d lid 1: de instelling kan de plaatsing beëindigen als zij niet meer nodig is en het belang van het kind zich niet verzet. Gekozen lezing: niet zolang
+zij volgens art. 1:265i lid 3 "gehouden" is de plaatsing uit te voeren (`gehouden`, zie `art1_265i_lid3_moetPlaatsen`). Andere lezing: deze bevoegdheid blijft ernaast bestaan. -/
 @[artikel "1:265d" 1]
-def art1_265d_magBeeindigen (nogNoodzakelijk belangVerzet : Bool) : Bool := !nogNoodzakelijk && !belangVerzet
+def art1_265d_magBeeindigen (nogNoodzakelijk belangVerzet gehouden : Bool) : Bool := !nogNoodzakelijk && !belangVerzet && !gehouden
 
 /-- **Een plaatsing alleen voor onderzoek kan, maar alleen bij een kind dat onder toezicht staat.** Is het onderzoek klaar, dan kan de instelling het kind naar huis laten gaan, tenzij dat tegen zijn belang is. -/
-theorem art1_265b_onderzoek (o n b : Bool) : art1_265b_grond true false true = true ∧ art1_265b_grond false o n = false ∧ art1_265b_grond true false false = false ∧ art1_265d_magBeeindigen false b = !b ∧
-    art1_265d_magBeeindigen true b = false := by cases o <;> cases n <;> cases b <;> decide
+theorem art1_265b_onderzoek (o n b : Bool) : art1_265b_grond true false true = true ∧ art1_265b_grond false o n = false ∧ art1_265b_grond true false false = false ∧ art1_265d_magBeeindigen false b false = !b ∧
+    art1_265d_magBeeindigen true b false = false := by cases o <;> cases n <;> cases b <;> decide
 
 /-- Art. 1:265d lid 2: wat de instelling kan worden gevraagd. -/
 @[artikel "1:265d" 2]
@@ -929,7 +930,8 @@ theorem art1_265i_weigering :
       moet ⟨2024, 3, 1⟩ [behoud, .verlenging (Datum.nr ⟨2025, 2, 1⟩) (Datum.nr ⟨2025, 8, 1⟩)] [⟨2025, 2, 9⟩, ⟨2025, 2, 10⟩] = [true, false] ∧
       moet ⟨2024, 3, 1⟩ [behoud, .intrekking (Datum.nr ⟨2024, 6, 1⟩)] [⟨2024, 5, 31⟩, ⟨2024, 6, 1⟩, ⟨2024, 8, 1⟩] = [true, false, false] ∧
       moet ⟨2024, 3, 1⟩ [behoud, .bekorting (Datum.nr ⟨2024, 7, 1⟩)] [⟨2024, 7, 1⟩, ⟨2024, 7, 2⟩] = [true, false] ∧
-      art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 9⟩ false = false ∧ art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 8⟩ false = true := by decide +kernel
+      art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 9⟩ false = false ∧ art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 8⟩ false = true ∧
+      [(⟨2024, 2, 8⟩ : Datum), ⟨2024, 2, 9⟩, ⟨2025, 2, 9⟩, ⟨2025, 2, 10⟩].map (fun op => art1_265d_magBeeindigen false false (art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩ [behoud]) op.nr)) = [true, false, false, true] := by decide +kernel
 
 /-- Art. 1:265j: uiterste dag waarop de instelling de raad inlicht: twee maanden voor het einde (niet verlengen, of verlengen na twee jaar), een maand voor een tussentijdse beëindiging. -/
 @[artikel "1:265j" 1, artikel "1:265j" 2, artikel "1:265j" 3]
@@ -1145,7 +1147,9 @@ theorem art1_268_lid5_tijdig : let b := Datum.nr ⟨2024, 1, 9⟩; let mei := Da
     art1_268_lid5_geldt b (Datum.nr ⟨2024, 4, 9⟩) none none = true ∧ art1_268_lid5_geldt b mei none none = false ∧ art1_268_lid5_geldt b mei (some (Datum.nr ⟨2024, 4, 9⟩)) none = true ∧
       art1_268_lid5_geldt b mei (some (Datum.nr ⟨2024, 4, 10⟩)) none = false ∧ art1_268_lid5_geldt b mei (some (Datum.nr ⟨2024, 2, 1⟩)) (some (.zonderGevolg mei)) = false ∧
       art1_268_lid5_geldt b (Datum.nr ⟨2024, 3, 15⟩) (some (Datum.nr ⟨2024, 2, 1⟩)) (some (.zonderGevolg (Datum.nr ⟨2024, 3, 1⟩))) = true ∧
-      art1_268_lid5_geldt b (Datum.nr ⟨2024, 3, 15⟩) (some (Datum.nr ⟨2024, 2, 1⟩)) (some (.beeindigd (Datum.nr ⟨2024, 3, 15⟩))) = false := by decide +kernel
+      art1_268_lid5_geldt b (Datum.nr ⟨2024, 3, 15⟩) (some (Datum.nr ⟨2024, 2, 1⟩)) (some (.beeindigd (Datum.nr ⟨2024, 3, 15⟩))) = false ∧
+      art1_268_lid5_geldt b (Datum.nr ⟨2024, 4, 9⟩) (some (Datum.nr ⟨2024, 2, 1⟩)) (some (.zonderGevolg (Datum.nr ⟨2024, 3, 1⟩))) = true ∧
+      art1_268_lid5_geldt b (Datum.nr ⟨2024, 4, 10⟩) (some (Datum.nr ⟨2024, 2, 1⟩)) (some (.zonderGevolg (Datum.nr ⟨2024, 3, 1⟩))) = false := by decide +kernel
 
 /-- Art. 1:274 lid 1 en 2 en 1:275 lid 1: na een beëindiging. De ouder die geen gezag had, krijgt het alleen op verzoek en als de rechtbank het noodzakelijk vindt voor het kind; anders komt er een voogd. -/
 @[artikel "1:274" 1, artikel "1:274" 2, artikel "1:275" 1]
@@ -1214,7 +1218,8 @@ def Kindergoederen.waarborgenInOrde (g : Kindergoederen) : Bool := g.waarborgenV
 /-- **Erven twee kinderen samen een huis en komt het ene bij de vader en het andere bij een voogd, dan kan er één bewindvoerder komen tot het is verdeeld.** Blijven zij bij dezelfde, dan niet. -/
 theorem art1_276_lid2_tweeKinderen : let g : Kindergoederen := { goederenGemeen := true, gezagPerKind := ["vader", "voogd"], waarborgenVerlangd := ["hypotheek"] }
     g.kanAanwijzen = true ∧ ({ g with gezagPerKind := ["vader", "vader"] } : Kindergoederen).kanAanwijzen = false ∧ ({ g with verdeeld := true } : Kindergoederen).kanAanwijzen = false ∧
-      ({ g with goederenGemeen := false } : Kindergoederen).kanAanwijzen = false ∧ g.waarborgenInOrde = false ∧ ({ g with waarborgenGesteld := ["hypotheek"] } : Kindergoederen).waarborgenInOrde = true := by decide
+      ({ g with goederenGemeen := false } : Kindergoederen).kanAanwijzen = false ∧ g.waarborgenInOrde = false ∧ ({ g with waarborgenGesteld := ["hypotheek"] } : Kindergoederen).waarborgenInOrde = true ∧
+      ({ g with waarborgenVerlangd := ["hypotheek", "borg"], waarborgenGesteld := ["hypotheek"] } : Kindergoederen).waarborgenInOrde = false := by decide
 
 /-- Art. 1:276 lid 3, eerste zin: welke artikelen van Boek 1 voor dat bewind gelden: is de bewindvoerder een van de ouders, dan art. 1:253k en wat dat noemt, en anders paragraaf 10 van afdeling 6 (art. 1:337 tot en met 1:371a, `VoogdijBewind.lean`). -/
 @[artikel "1:276" 3]
@@ -1222,7 +1227,8 @@ def art1_276_regels (bewindvoerderIsOuder : Bool) (artikelnummer : Nat) (lid : N
   if bewindvoerderIsOuder then art1_253k_vanToepassing artikelnummer lid else decide (337 ≤ artikelnummer && artikelnummer ≤ 371)
 
 /-- **Een derde die het bewind voert, maakt een boedelbeschrijving zoals een voogd (art. 1:338); een ouder hoeft dat niet.** De machtiging van de kantonrechter (art. 1:345) hebben beiden nodig. -/
-theorem art1_276_lid3_ouder : art1_276_regels false 338 = true ∧ art1_276_regels true 338 = false ∧ art1_276_regels true 345 = true ∧ art1_276_regels false 345 = true ∧ art1_276_regels false 372 = false := by decide
+theorem art1_276_lid3_ouder : art1_276_regels false 338 = true ∧ art1_276_regels true 338 = false ∧ art1_276_regels true 345 = true ∧ art1_276_regels false 345 = true ∧ art1_276_regels false 372 = false ∧
+    art1_276_regels false 336 = false ∧ art1_276_regels false 337 = true ∧ art1_276_regels false 371 = true := by decide
 
 /-- Een rechtshandeling van een van de minderjarige deelgenoten. -/
 @[artikel "1:276" 3]

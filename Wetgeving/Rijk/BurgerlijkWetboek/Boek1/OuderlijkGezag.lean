@@ -640,9 +640,9 @@ def AanleidingGezag.kan : AanleidingGezag → Bool
   | .aanvulling eerder alle => eerder && !alle
   | .kind prijs l r => prijs && (decide (12 ≤ l) || r)
 
-/-- **De rechter kan uit zichzelf alleen beslissen voor een kind dat bij een eerdere beslissing is vergeten, of op wens van het kind.** Een kind van elf dat zijn belangen kan waarderen, telt dan net zo goed. -/
+/-- **De rechter kan uit zichzelf alleen beslissen voor een kind dat bij een eerdere beslissing is vergeten, of op wens van het kind.** Op verzoek van een ouder kan het altijd. Een kind van elf dat zijn belangen kan waarderen, telt dan net zo goed. -/
 theorem art1_251a_ambtshalve (l : Nat) (r : Bool) : (AanleidingGezag.aanvulling true false).kan = true ∧ (AanleidingGezag.aanvulling true true).kan = false ∧ (AanleidingGezag.aanvulling false false).kan = false ∧
-    (AanleidingGezag.kind false l r).kan = false ∧ (AanleidingGezag.kind true 12 false).kan = true ∧ (AanleidingGezag.kind true 11 r).kan = r := by
+    (AanleidingGezag.kind false l r).kan = false ∧ (AanleidingGezag.kind true 12 false).kan = true ∧ (AanleidingGezag.kind true 11 r).kan = r ∧ AanleidingGezag.ouder.kan = true := by
   cases r <;> simp [AanleidingGezag.kan]
 
 /-- De beschikking waarin over het gezag wordt beslist. -/
@@ -1190,9 +1190,9 @@ def herstelNaUitval (onmogelijkheidOfVermissing anderNamGezagWaar : Bool) : Geza
 curatele (art. 1:253q) volstaat dat het belang van het kind zich niet verzet. -/
 theorem art1_253r_strenger : herstelNaUitval true false = .verzoekMetToetsVan277 ∧ herstelNaUitval false false = .verzoekTenzijVerzet := ⟨rfl, rfl⟩
 
-/-- **Lagen beide ouders in coma en herstellen zij, dan heeft niemand het gezag tot de rechter beslist**, ook niet als het een moeder en haar partner waren (art. 1:253v lid 1). Viel een van twee uit, dan herleeft hun gezamenlijk gezag wel. Belast de rechter alleen de
+/-- **Lagen beide ouders in coma en herstellen zij, dan heeft niemand het gezag tot de rechter beslist**, ook niet als het een moeder en haar partner waren (art. 1:253sa lid 2). Viel een van twee uit, dan herleeft hun gezamenlijk gezag wel. Belast de rechter alleen de
 vader weer, dan heeft hij het alleen. -/
-@[artikel "1:253r" 2, artikel "1:253v" 1]
+@[artikel "1:253r" 2, artikel "1:253sa" 2]
 theorem art1_253r_lid2_beidenUitgevallen (o a m : Bool) :
     ({ relatie := .gehuwdOfPartners, moederOnbevoegd := o, anderOnbevoegd := a, gezagVerloren := [.moeder, .andereOuder] } : Gezin).gezag = [] ∧
       ({ relatie := .eenOuder true, moederOnbevoegd := o, anderOnbevoegd := a, gezagVerloren := [.moeder, .partnerNietOuder] } : Gezin).gezag = [] ∧ herstelNaUitval m false ≠ .vanRechtswege ∧

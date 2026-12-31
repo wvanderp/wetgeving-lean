@@ -432,8 +432,9 @@ structure Verwerving where
   /-- "het bij de verkrijging uit het te verrekenen vermogen aangewende gedeelte". -/
   uitTeVerrekenen : Nat := 0
   schulden : List Verwervingsschuld := []
-  /-- Art. 1:134: is het goed voor een deel geschonken, zoals bij koop onder de waarde: hoeveel het toen meer waard was dan de tegenprestatie. -/
-  geschonken : Nat := 0
+  /-- Art. 1:134: is het goed voor een deel geschonken, zoals bij koop onder de waarde: hoeveel het toen meer waard was dan de tegenprestatie; is het
+  gewoon gekocht, dan 0. Verplicht in te vullen, want `Vermogenspost.teVerrekenenDeel` rekent ermee als de gever verrekening uitsloot (herkomst `.erfenisOfGift`). -/
+  geschonken : Nat
   deriving DecidableEq, Repr
 
 /-- Art. 1:136 lid 1: welk deel van de tegenprestatie komt uit het te verrekenen vermogen? Een schuld telt mee "voor zover de schuld daartoe wordt gerekend of daaruit is afgelost of betaald". Nooit meer dan de hele tegenprestatie. -/
@@ -482,7 +483,7 @@ theorem art1_133_134_herkomst (w : Nat) (t : Bool) :
 
 /-- Art. 1:133 lid 2, 1:134 en 1:136 lid 1: voor welk bedrag de post tot het te verrekenen vermogen hoort. Is het goed "onder aanwending van te verrekenen vermogen" verkregen, dan voor het aandeel van art. 1:136, ook als het beding alleen over inkomsten gaat;
 bepalen de voorwaarden dat de post meetelt, dan telt hij helemaal (art. 1:132 lid 2), maar sloot de gever verrekening uit, dan blijft het aandeel van art. 1:136 staan en telt van de rest alleen wat is
-gekocht, naar de verhouding bij de verkrijging tussen de tegenprestatie en de gift (`Verwerving.geschonken`): art. 1:134 houdt alleen de gift erbuiten. Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
+gekocht, naar de verhouding bij de verkrijging tussen de tegenprestatie en de gift (`Verwerving.geschonken`): art. 1:134 houdt alleen de gift erbuiten, voor zover die niet al volgens art. 1:136 meetelt. Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
 apart. Andere lezing: het geschonken deel blijft er volgens art. 1:133 lid 2 en 1:134 buiten. -/
 @[artikel "1:132" 2, artikel "1:133" 2, artikel "1:134", artikel "1:136" 1]
 def Vermogenspost.teVerrekenenDeel (p : Vermogenspost) (b : Verrekenbeding := {}) : Nat :=
@@ -548,7 +549,7 @@ theorem art1_135_lid3_nietMeer (p : Vermogenspost) (b : Verrekenbeding) (o d : B
   split <;> omega
 
 /-- **Koopt iemand een huis voor de helft van de waarde van zijn vader en betaalt hij alles van zijn loon, dan telt het hele huis mee**, ook al is de andere helft een gift waarvan de vader verrekening uitsloot (gekozen lezing). Is niets uit
-te verrekenen vermogen betaald, dan telt het voor niets mee. Bepalen de voorwaarden dat het huis meetelt, dan houdt de uitsluiting alleen de gift erbuiten: betaalde hij alles van spaargeld van voor het huwelijk, dan telt de gekochte helft, en kwam de helft van de prijs uit zijn loon,
+te verrekenen vermogen betaald, dan telt het voor niets mee. Bepalen de voorwaarden dat het huis meetelt, dan houdt de uitsluiting alleen de gift erbuiten, voor zover die niet al volgens art. 1:136 meetelt: betaalde hij alles van spaargeld van voor het huwelijk, dan telt de gekochte helft, en kwam de helft van de prijs uit zijn loon,
 dan telt driekwart. Zonder uitsluiting telt het dan altijd helemaal. -/
 theorem art1_136_deelsGeschonken (w : Nat) :
     let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, herkomst := .erfenisOfGift, uitgeslotenDoorGever := true, verkregenMet := some { tegenprestatie := 150000, uitTeVerrekenen := uitLoon, geschonken := 150000 } }
@@ -571,7 +572,7 @@ theorem art1_132_lid2_nooitMinder (p : Vermogenspost) (b : Verrekenbeding) :
 /-- **Koopt hij van zijn nooit verrekende loon een huis, dan hoort dat huis bij de verrekening, ook als alleen verrekening van inkomsten is afgesproken**, en verzwijgt hij het, dan is hij de hele waarde kwijt. Kwam de helft van de prijs uit een erfenis, dan telt
 de andere helft mee, ook bij een beding over al het vermogen; kwam alles daaruit, dan niets. De voorwaarden kunnen anders bepalen. -/
 theorem art1_136_huisVanLoon (w : Nat) :
-    let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, verkregenMet := some { tegenprestatie := 300000, uitTeVerrekenen := uitLoon } }
+    let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, verkregenMet := some { tegenprestatie := 300000, uitTeVerrekenen := uitLoon, geschonken := 0 } }
     let inkomsten : Verrekenbeding := { overVermogen := false }
     teVerrekenen inkomsten [huis 300000] = w ∧ art1_135_lid3_vergoeding (huis 300000) true true inkomsten = w ∧ art1_135_lid3_vergoeding (huis 300000) false true inkomsten = w / 2 ∧ teVerrekenen inkomsten [huis 150000] = w / 2 ∧
       teVerrekenen {} [huis 150000] = w / 2 ∧ teVerrekenen {} [huis 0] = 0 ∧ teVerrekenen {} [{ huis 300000 with volgensVoorwaarden := some false }] = 0 := by
@@ -697,9 +698,9 @@ theorem art1_135_lid2_wijzigen :
 /-- **Een huis dat helemaal is geleend, telt helemaal mee als de hypotheek bij het te verrekenen vermogen hoort, ook als er nog niets is afgelost.** Hoort de schuld er niet bij, dan telt alleen wat er uit het te verrekenen vermogen op is afgelost.
 Het goed telt nooit voor meer dan zijn waarde. -/
 theorem art1_136_schuld (w : Nat) (v : Verwerving) :
-    art1_136_aandeel w v ≤ w ∧ art1_136_aandeel 400000 { tegenprestatie := 300000, schulden := [{ bedrag := 300000, gerekend := 300000 }] } = 400000 ∧
-      art1_136_aandeel 400000 { tegenprestatie := 300000, schulden := [{ bedrag := 300000 }] } = 0 ∧ art1_136_aandeel 400000 { tegenprestatie := 300000, schulden := [{ bedrag := 300000, afgelost := 75000 }] } = 100000 ∧
-      art1_136_aandeel 400000 { tegenprestatie := 300000, uitTeVerrekenen := 150000, schulden := [{ bedrag := 150000, afgelost := 75000 }] } = 300000 := by
+    art1_136_aandeel w v ≤ w ∧ art1_136_aandeel 400000 { tegenprestatie := 300000, geschonken := 0, schulden := [{ bedrag := 300000, gerekend := 300000 }] } = 400000 ∧
+      art1_136_aandeel 400000 { tegenprestatie := 300000, geschonken := 0, schulden := [{ bedrag := 300000 }] } = 0 ∧ art1_136_aandeel 400000 { tegenprestatie := 300000, geschonken := 0, schulden := [{ bedrag := 300000, afgelost := 75000 }] } = 100000 ∧
+      art1_136_aandeel 400000 { tegenprestatie := 300000, geschonken := 0, uitTeVerrekenen := 150000, schulden := [{ bedrag := 150000, afgelost := 75000 }] } = 300000 := by
   refine ⟨?_, by decide, by decide, by decide, by decide⟩
   have h : v.aangewend ≤ v.tegenprestatie := Nat.min_le_left ..
   rcases Nat.eq_zero_or_pos v.tegenprestatie with z | z

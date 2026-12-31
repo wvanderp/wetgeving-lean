@@ -24,6 +24,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lees  # noqa: E402
@@ -80,11 +81,18 @@ class Bestand:
 def lean(bestand, zoekpad, uitvoer=None, hoofdmap=WORTEL):
     """Geeft de regel van de eerste fout, 0 als alles klopt, of None als het te lang duurt."""
     opdracht = [LEAN, "-DmaxErrors=1", *(["-o", str(uitvoer)] if uitvoer else []), str(bestand)]
-    try:
-        r = subprocess.run(opdracht, cwd=hoofdmap, env={**os.environ, "LEAN_PATH": str(zoekpad)}, capture_output=True,
-                           encoding="utf-8", errors="replace", timeout=180)
-    except subprocess.TimeoutExpired:
-        return None
+    # Te weinig geheugen is geen fout in het bewijs: Lean meldt "failed to allocate" op regel 1 of stopt met bad_alloc.
+    for wacht in (15, 60, 0):
+        try:
+            r = subprocess.run(opdracht, cwd=hoofdmap, env={**os.environ, "LEAN_PATH": str(zoekpad)}, capture_output=True,
+                               encoding="utf-8", errors="replace", timeout=180)
+        except subprocess.TimeoutExpired:
+            return None
+        if not re.search(r"failed to allocate|bad_alloc|out of memory", r.stdout + r.stderr):
+            break
+        if not wacht:
+            raise RuntimeError(f"Te weinig geheugen voor {bestand}: {(r.stdout + r.stderr)[-400:]}")
+        time.sleep(wacht)
     if r.returncode == 0:
         return 0
     fout = re.search(r":(\d+):\d+: error", r.stdout + r.stderr)

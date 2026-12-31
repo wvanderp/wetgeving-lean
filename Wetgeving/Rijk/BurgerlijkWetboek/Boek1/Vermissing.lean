@@ -160,7 +160,8 @@ structure Vermistenoproep where
   /-- Gedaan volgens de regels voor oproeping in de verzoekschriftprocedure (derde afdeling van de derde titel van Boek 1 Rv). -/
   volgensRv : Bool := true
 
-/-- Art. 1:414 lid 1: "een termijn van een maand of zoveel langer als de rechtbank mocht bevelen"; korter kan niet. Beval zij een termijn in uren, dan telt die hier in hele dagen, naar boven afgerond. -/
+/-- Art. 1:414 lid 1: "een termijn van een maand of zoveel langer als de rechtbank mocht bevelen"; korter kan niet. Beval zij een termijn in uren, dan telt die hier in hele dagen, naar boven afgerond; het uur van
+oproep en zitting blijft buiten beeld, dus op de laatste dag kan het nog een paar uur schelen. -/
 @[artikel "1:414" 1]
 def Vermistenoproep.geldig (o : Vermistenoproep) : Bool := o.volgensRv && decide (Kalender.maandenLater o.oproep 1 ≤ o.zitting) &&
   o.bevolen.all fun

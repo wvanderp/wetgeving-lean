@@ -205,11 +205,12 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   lezing: de voorlopige maanden tellen ook dan niet mee, want 6.1.2 lid 6 Jeugdwet stelt haar gelijk aan een machtiging van 1:265b.
 - **1:265g lid 2**: de instelling kan alleen tijdens het toezicht om wijziging van de regeling vragen (`art1_265g_ouder`); daarna gelden 1:253a en 1:377e. Andere lezing: ook daarna, want lid 2 noemt geen einde.
 - **1:265j lid 3**: toezicht en uithuisplaatsing hebben allebei twee jaar geduurd (`art1_265j_tweeJaar`). Andere lezing: het toezicht twee jaar, en het kind is nu uit huis.
+- **1:265d lid 1**: moet de instelling de plaatsing volgens 1:265i lid 3 uitvoeren, dan kan zij haar niet zelf beëindigen (`art1_265i_weigering`). Andere lezing: die bevoegdheid blijft ernaast bestaan.
 - **1:268 lid 5**: wordt het tijdige verzoek tot beëindiging afgewezen of ingetrokken, dan eindigt de schorsing, maar niet voor de drie maanden om zijn (`art1_268_lid5_tijdig`). Andere lezing: zij loopt door tot de rechter
   haar opheft, want de tekst noemt dan geen einde.
 - **1:277 lid 2**: het gezag is alleen aan de andere ouder "opgedragen" als de rechtbank dat deed (1:274 lid 2), niet als hij na gezamenlijk gezag vanzelf alleen doorging (`art1_277_lid2_grond`). Andere lezing: ook dan.
 - **1:292 lid 2**: noemt een ouder een persoon en een rechtspersoon samen, dan blijft de aanwijzing van de persoon over (`art1_292_stichting`). Andere lezing: dan geldt de hele aanwijzing niet.
-- **1:292 lid 4**: zijn testament en aantekening van dezelfde dag, dan telt het testament (`art1_292_geldende`). Andere lezing: wat later op die dag kwam.
+- **1:292 lid 4**: zijn testament en aantekening van dezelfde dag en is niet bekend welke het laatst was, dan telt het testament (`art1_292_geldende`). Andere lezing: geen van beide heeft voorrang. Staat vast welke later op die dag kwam, dan telt die.
 - **1:297 lid 3**: letterlijk gelezen: de tijdelijke voogd krijgt alleen ontslag als dat voor het kind noodzakelijk is (`art1_296_lid2_wie`). Andere lezing: ontslag, tenzij het belang van het kind zich verzet.
 - **1:331 lid 2**: zijn beide voogden geschorst of was er maar een, dan krijgt een instelling de voorlopige voogdij, zoals bij ouders (1:268 lid 3); 1:331a gaat daarvan uit (`art1_331_beiden`). Andere lezing: 1:331
   regelt dat niet, en de voorlopige voogdij moet apart worden gevraagd (1:241).
