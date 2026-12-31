@@ -704,24 +704,41 @@ Toestand 9 december 2026 van BWBR0005290. Alle 22 geldende artikelen van titel 1
 Gekoppeld aan andere regelingen: de koop (`Overeenkomsten`, 7:400 en 7:1), de oorzaak en verjaring van Boek 6 en Boek 3 (6:75–6:77, 3:320), de schuldeisersverzuim- en opschortingsregel van 6:262, `ElektronischContracteren` (6:227a) en de Algemene termijnenwet (art. 1–4) voor de termijnen van hoogstens drie maanden in 7:768 en 7:766. Voor 7:761 lid 3 is het mechanisme van 3:320 uit `Verlenging.verleng` gehaald als `verlengTijdvak`, dat voor elk tijdvak geldt. `Verlenging.verleng` gebruikt het nu zelf; het gedrag voor de bestaande gronden van 3:321 is hetzelfde.
 
 Gekozen lezingen (in de moduledoc, met de andere lezing erbij):
-- **7:752 lid 2**: wie niet meewerkt aan een redelijke vraag, kan zich niet op de uitzondering voor de waarschuwing beroepen.
-- **7:758 lid 1**: zwijgen telt niet als aanvaarden; een keuring binnen de termijn telt als aanvaarding. Dat kan in de praktijk anders uitpakken.
+- **7:752 lid 2**: de meewerkplicht is een eigen plicht; wie haar schendt, houdt de hogere prijs na een tijdige waarschuwing.
+- **7:758 lid 1**: wie niet op tijd keurt en aanvaardt of met aanwijzing weigert, heeft stilzwijgend aanvaard; zwijgen dus ook.
 - **7:758 lid 4**: een niet-toegestane afwijking is vernietigbaar, zoals bij `halfdwingend`.
-- **7:761 lid 3**: de verlenging geldt ook voor de termijn van lid 2 ("in ieder geval").
+- **7:761 lid 3**: de verlenging geldt ook voor de termijn van lid 2, en alleen als de vordering tijdens het onderzoek of herstel zou verjaren.
+- **7:762**: ook wat alleen de uitvoerder wist en verzweeg, telt; het beding is vernietigbaar (3:40 lid 2).
 - **7:764 lid 2**: bij werkelijke kosten telt de besparing niet af; de optelling van de grondslagen is een leeskeuze.
-- **7:766 lid 2**: een nieuwe overeenkomst op de dag van de ontbinding telt niet als "na" (zie `art7_766_lid2_zelfdeDag`). **Te beslissen**: de andere lezing (wel "na") geeft een tweede bedenktijd op die dag; dan moet de stelling omdraaien.
+- **7:766 lid 2**: een nieuwe overeenkomst op de dag van de ontbinding geeft geen tweede bedenktijd, zoals bij 7:2 lid 2.
 - **7:767**: "althans bij benadering" is exact gemodelleerd; het teveel is het verschil met het maximum van voortgang en waarde.
 - **7:768**: de termijnen van twee en drie maanden lopen via de Algemene termijnenwet (`art7_768_einddag`).
 
-Open: 7:756 lid 3 (oordeel van de rechter, geen regel); 7:760 "voor zover" (niet gekwantificeerd); 7:764 lid 1 kent een gedeeltelijke opzegging zonder bedrag.
+Open: 7:756 lid 3 (oordeel van de rechter, geen regel); 7:760 "voor zover" (niet gekwantificeerd); de hoogte van de vergoeding van 7:763.
 
 ### Nagekeken
 
-Op 31 december 2026 is elke afdeling één keer langs de officiële tekst gelegd, door een agent die de regels niet schreef. Afdeling 1: vier fouten en twee omissies gevonden (7:752 lid 2, 7:756 lid 1, 7:757 bij opzet van de opdrachtgever, 7:761 lid 3; omissies 7:759 lid 1 en 7:764 lid 1), alle hersteld met een stelling. Afdeling 2: vier fouten (de docstring bij 7:767, en de termijnen van 7:768 lid 2, lid 3 en lid 5 die de Algemene termijnenwet niet volgden; 7:769 en 6:262), alle hersteld. Na het herstel is de tegenlezing niet nog een keer gedraaid.
+Op 31 december 2026 opnieuw nagekeken, 7:750 tot en met 7:769, elk lid, door een agent die de regels niet schreef. Eerdere lezingen hadden veertien echte
+fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 
-Breekproef op de hele titel: 151 veranderingen. In de eerste ronde werden er 140 gevangen en 11 gemist. Daarna zijn 10 van de 11 gevangen met een nieuwe stelling, elk getest met `breek.sh --alleen`. De laatste ronde: 150 gevangen, 1 gemist. De gemiste verandering (7:768 lid 5, `tot ≤ vanaf` wordt `<`) verandert de uitkomst niet, omdat de rente over een tijdvak van nul dagen nul is.
+- **7:751**: bij uitbesteding telde de eigen fout van de aannemer niet meer (`art7_751_onderaannemer`).
+- **7:752 lid 2 en 3**: niet meewerken kostte de aannemer zijn prijs, en lid 3 ging over de duur in plaats van de prijs (`art7_752_richtprijs`).
+- **7:754 lid 2 en 7:758 lid 4**: de bescherming gold ook buiten bouwwerken (`art7_754_bouw`, `art7_758_lid4_bouw`).
+- **7:756 lid 2**: de aannemer kon ontbinden zonder dat hij verhinderd was (`art7_756_voorOplevering`).
+- **7:757 lid 1**: het evenredige deel kon hoger zijn dan de prijs (`art7_757_verlies`).
+- **7:758 lid 1**: omgekeerd: zwijgen was geen aanvaarding, en tijdig weigeren met aanwijzing wel (`art7_758_lid1_zwijgen`).
+- **7:761 lid 1**: de verjaring kon vóór het protest beginnen (`art7_761_termijnen`).
+- **7:761 lid 3**: ook een termijn die na het onderzoek afliep, werd verlengd (`art7_761_lid3`).
+- **7:762**: wat alleen de uitvoerder wist, telde niet (`art7_762_verzwijging`).
+- **7:764**: bij gedeeltelijke opzegging rekende de regel met een deelprijs in plaats van de prijs voor het hele werk (`art7_764_opzeggen`).
+- **7:765**: een woning die deels in natura wordt betaald viel buiten afdeling 2 (`art7_765_scope`).
+- **7:765a lid 1**: de wijze van dekking ontbrak (`art7_765a_informatie`).
+- **7:766 lid 2**: dezelfde dag opnieuw tekenen gaf een tweede bedenktijd (`art7_766_lid2_zelfdeDag`).
+- **7:768 lid 3**: wie wilde opschorten maar nog geen bedrag noemde, verloor het hele depot (`art7_768_vijfProcent`).
 
-Niet gecontroleerd: of de Boek 3-aanpassing (`verlengTijdvak`) in andere bestanden die Boek 3 importeren ongewijzigd werkt (de bouw van die bestanden is niet nagelopen); de feestdagen van de Algemene termijnenwet zijn niet tegen de wet gelegd; rechtspraak over titel 12 is niet geraadpleegd.
+Breekproef na het herstel: BREEKT12
+
+Niet gecontroleerd: de feestdagen van de Algemene termijnenwet; rechtspraak over titel 12.
 
 ## Boek 7, titel 14: borgtocht
 
