@@ -4,7 +4,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Omgang
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
 
 /-!
-# Burgerlijk Wetboek Boek 1: gezag met andere titels (art. 1:235 lid 4, 1:253a, 1:253t lid 5 en 1:253w)
+# Burgerlijk Wetboek Boek 1: gezag met andere titels (art. 1:235 lid 4, 1:253a, 1:253t lid 5, 1:253w en 1:282 lid 7)
 
 Bron: BWBR0002656, toestand 5 juli 2025 (`BWBR0002656_2025-07-05_0.xml`).
 <https://wetten.overheid.nl/BWBR0002656/2025-07-05>
@@ -85,6 +85,34 @@ theorem art1_253t_lid5_namen :
     n.kan ["De Vries", "Bakker"] = true ∧ n.kan ["Bakker", "Smit"] = true ∧ n.kan ["Bakker"] = true ∧ n.kan ["De Vries", "Smit", "Bakker"] = false ∧ n.kan ["Jansen"] = false ∧
       n.kan ["Jansen", "Bakker"] = true ∧ n.kan ["Jansen", "Smit"] = false ∧ n.toewijzen ["Bakker"] 12 false true false = false ∧ n.toewijzen ["Bakker"] 11 false true false = true ∧
       n.toewijzen ["Jansen"] 11 true true false = false := by decide
+
+/-! ## De naam bij gezamenlijke voogdij (art. 1:282 lid 7) -/
+
+/-- De namen waaruit bij een verzoek om gezamenlijke voogdij kan worden gekozen. -/
+@[artikel "1:282" 7]
+structure Voogdnaambronnen where
+  voogd : Geslachtsnaam
+  medevoogd : Geslachtsnaam
+  /-- "De oorspronkelijke geslachtsnaam van het kind." -/
+  kind : Geslachtsnaam
+  deriving DecidableEq, Repr
+
+/-- Art. 1:282 lid 7, eerste en tweede zin: welke naam verzocht kan worden: die "van een van de voogden, van beide voogden of van een voogd en de oorspronkelijke geslachtsnaam van het kind, in een vrij te bepalen volgorde". Bij een combinatie is art. 1:5 lid 14 van overeenkomstige toepassing. -/
+@[artikel "1:282" 7]
+def Voogdnaambronnen.kan (n : Voogdnaambronnen) (k : Geslachtsnaam) : Bool :=
+  k == n.voogd || k == n.medevoogd || combinatie n.voogd n.medevoogd k || combinatie n.voogd n.kind k || combinatie n.medevoogd n.kind k
+
+/-- Art. 1:282 lid 7: wordt de naam gewijzigd? De verzochte naam moet mogelijk zijn en er mag geen weigeringsgrond zijn; `hoofdverzoekToegewezen`: `SamenVoogd.toewijsbaar`. -/
+@[artikel "1:282" 7]
+def Voogdnaambronnen.toewijzen (n : Voogdnaambronnen) (k : Geslachtsnaam) (leeftijdKind : Nat) (kindStemdeIn hoofdverzoekToegewezen belangVerzet : Bool) : Bool :=
+  n.kan k && naamswijzigingBijGezag leeftijdKind kindStemdeIn hoofdverzoekToegewezen belangVerzet
+
+/-- **Een kind onder gezamenlijke voogdij kan zijn eigen naam houden naast die van een voogd; bij een stiefouder kan dat alleen met de naam van een ouder.** Wordt de gezamenlijke voogdij geweigerd of stemt een kind van twaalf niet in, dan verandert de naam niet. -/
+theorem art1_282_lid7_namen (s v : Bool) :
+    let n : Voogdnaambronnen := { voogd := ["De Vries"], medevoogd := ["Bakker"], kind := ["Jansen", "Smit"] }
+    n.kan ["De Vries"] = true ∧ n.kan ["Bakker"] = true ∧ n.kan ["Bakker", "De Vries"] = true ∧ n.kan ["Smit", "Bakker"] = true ∧ n.kan ["De Vries", "Jansen"] = true ∧ n.kan ["Jansen", "Smit"] = false ∧ n.kan ["Jansen", "Smit", "Bakker"] = false ∧ n.kan ["Klaassen"] = false ∧
+      n.toewijzen ["Smit", "Bakker"] 12 true true false = true ∧ n.toewijzen ["Smit", "Bakker"] 12 false true false = false ∧ n.toewijzen ["Smit", "Bakker"] 11 false true false = true ∧ n.toewijzen ["Smit", "Bakker"] 11 s false v = false ∧ n.toewijzen ["Klaassen"] 11 s true v = false := by
+  cases s <;> cases v <;> decide
 
 /-! ## Levensonderhoud door de ander (art. 1:253w) -/
 

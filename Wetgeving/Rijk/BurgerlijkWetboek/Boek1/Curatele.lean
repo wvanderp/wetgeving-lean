@@ -231,7 +231,7 @@ def art1_385_ontslaggrond (o : Ontslaggrond) : Bool := o != .pensioenleeftijd &&
 
 /-- **Een voogd heeft een van de drie gronden nodig om te stoppen, en met zijn tweeën moeten zij allebei willen; een curator kan altijd zelf ontslag vragen.** Een overname door iemand die niet bevoegd is, helpt geen van beiden. -/
 theorem art1_385_eigenVerzoek (o : Ontslaggrond) (i : Bool) (g : Beschermingsgrond) (b : Beschermer) : o.mogelijk true false = false ∧ (Ontslaggrond.overname false i).mogelijk false false = false ∧ art1_385_ontslaggrond (.overname false i) = false ∧
-    art1_385_ontslaggrond (.overname true true) = true ∧ art1_385_ontslaggrond .gebrekSindsAanvang = true ∧ art1_385_ontslaggrond .pensioenleeftijd = false ∧ Beschermingsmaatregel.curatele.ontslaan g .beschermer b false = true := by
+    art1_385_ontslaggrond (.overname true true) = true ∧ art1_385_ontslaggrond (.gebrekSindsAanvang true) = true ∧ art1_385_ontslaggrond .pensioenleeftijd = false ∧ Beschermingsmaatregel.curatele.ontslaan g .beschermer b false = true := by
   refine ⟨by simp [Ontslaggrond.mogelijk], by cases i <;> rfl, by cases i <;> rfl, rfl, rfl, rfl, by simp [Beschermingsmaatregel.ontslaan]⟩
 
 /-- Art. 1:385 lid 1 onder b: de rechter die bij de voogdij beslist, is bij de curatele de kantonrechter. -/
@@ -249,15 +249,16 @@ theorem art1_385_belangenstrijd (z v : Bool) : art1_385_bijzondereCurator true t
 @[artikel "1:385" 1]
 def art1_385_bereidverklaringNodig (ouder : Bool) : Bool := !ouder
 
-/-- Art. 1:385 lid 1 met 1:324 lid 1: staat de curator zelf onder curatele, is hij minderjarig, of zijn zijn geestvermogens blijvend zo gestoord dat hij de taak niet kan uitoefenen (art. 1:246), dan ontslaat de kantonrechter hem; zijn er twee, dan gaat de ander alleen door (art. 1:324 lid 3). -/
+/-- Art. 1:385 lid 1 met 1:324 lid 1: staat de curator zelf onder curatele, is hij minderjarig, of zijn zijn geestvermogens blijvend zo gestoord dat hij de taak niet kan uitoefenen (art. 1:246), dan ontslaat de kantonrechter hem; zijn er twee, dan gaat de ander alleen door (art. 1:324 lid 3), tenzij die ook onbevoegd is (`medecuratorOok`). -/
 @[artikel "1:385" 1]
-def art1_385_onbevoegdOntslag (geboren op : Datum) (curatelen : List Curatele) (stoornis tijdelijk medecurator : Bool) : Bool :=
-  art1_324_ontslag (art1_246_onbevoegd geboren op curatelen (stoornis := stoornis) (tijdelijk := tijdelijk)) medecurator
+def art1_385_onbevoegdOntslag (geboren op : Datum) (curatelen : List Curatele) (stoornis tijdelijk medecurator : Bool) (medecuratorOok : Bool := false) : Bool :=
+  art1_324_ontslag (art1_246_onbevoegd geboren op curatelen (stoornis := stoornis) (tijdelijk := tijdelijk)) medecurator medecuratorOok
 
-/-- **Een moeder hoeft geen verklaring af te leggen om curator te worden, maar kan zo niet worden benoemd als zij niet wil.** Komt zij zelf onder curatele of raakt zij blijvend dement, dan ontslaat de kantonrechter haar; bij een tijdelijke stoornis niet op deze grond. -/
+/-- **Een moeder hoeft geen verklaring af te leggen om curator te worden, maar kan zo niet worden benoemd als zij niet wil.** Komt zij zelf onder curatele of raakt zij blijvend dement, dan ontslaat de kantonrechter haar, ook als haar medecurator hetzelfde overkomt; bij een tijdelijke stoornis niet op deze grond. -/
 theorem art1_385_moeder : art1_385_bereidverklaringNodig true = false ∧ art1_385_bereidverklaringNodig false = true ∧ Beschermingsmaatregel.curatele.benoembaar { naaste := true, bereid := false } = false ∧
     art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [{ uitgesproken := Datum.nr ⟨2024, 1, 1⟩ }] false false false = true ∧ art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] false false false = false ∧
-    art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] true false false = true ∧ art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] true true false = false := by decide +kernel
+    art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] true false false = true ∧ art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] true true false = false ∧
+    art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] true false true = false ∧ art1_385_onbevoegdOntslag ⟨1960, 1, 1⟩ ⟨2024, 2, 9⟩ [] true false true true = true := by decide +kernel
 
 /-- Art. 1:385 lid 1 met 1:336: de curator zorgt dat de betrokkene "overeenkomstig diens vermogen wordt verzorgd"; hij hoeft dat niet zelf te doen. -/
 @[artikel "1:385" 1]
