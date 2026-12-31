@@ -76,8 +76,17 @@ def Huurpositie.naScheiding (p : Huurpositie) (aangewezen : Option Bool) : Huurp
 theorem art7_266_vragen (p : Huurpositie) : Huurpositie.medehuurder.naScheiding none = .geen ∧ Huurpositie.medehuurder.naScheiding (some true) = .huurder ∧ Huurpositie.huurder.naScheiding (some false) = .geen ∧ Huurpositie.huurder.naScheiding none = .huurder ∧
     Huurpositie.medehuurder.naEindeHuurder = .huurder ∧ p.naEindeHuurder ≠ .medehuurder := by cases p <;> decide
 
-/-- **Voor de bank is een medehuurder ook huurder** (art. 3:264 lid 8): zij kan een echtgenoot die er woont niet buiten het huurbeding om negeren. -/
-theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) : art3_264_huurder false (Partnerverblijf.inDeWoning.medehuurder r) = true := by cases r <;> first | rfl | exact absurd rfl h
+/-- **Voor de bank is een medehuurder ook huurder** (art. 3:264 lid 8): neemt zij het huis in beheer of onder zich, dan kan zij dat niet tegen de echtgenoot inroepen die er woont (art. 3:267 lid 4). Na de scheiding is dat voorbij. -/
+theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) (i : Inbezitname) (b m : Bool) : let partner (r : Relatie) : Aanwezige := { goed := .woonruimte, medehuurder := Partnerverblijf.inDeWoning.medehuurder r }
+    art3_264_huurder false (Partnerverblijf.inDeWoning.medehuurder r) = true ∧ i.inroepbaarTegen b m (partner r) = false ∧ (Inbezitname.onderZichNemen true).inroepbaarTegen true true (partner .geeindigd) = true := by
+  have hm : Partnerverblijf.inDeWoning.medehuurder r = true := by cases r <;> first | rfl | exact absurd rfl h
+  refine ⟨by rw [hm]; rfl, ?_, by decide⟩
+  simp [Inbezitname.inroepbaarTegen, hm, art3_264_huurder, Verhuurgoed.woonOfBedrijfsruimte]
+
+/-- **De huurder van een vakantiehuisje kan zonder verlof van de rechter weg als de bank het huurbeding inroept, een gewone huurder niet** (art. 3:264 lid 5): het verlof hoort bij huur waarop art. 7:271 tot en met 7:277 van toepassing zijn, en bij gebruik van korte duur zijn die dat niet (art. 7:232 lid 2). Leeskeuze: ook bij een hospita in de eerste
+negen maanden is geen verlof nodig, omdat dan alleen een deel van art. 7:271 geldt (lid 3). Andere lezing: dat deel is genoeg. -/
+theorem art3_264_lid5_vakantiehuis : let beding (w : Woonhuur) (d : Dag) : Huurbeding := { goed := .woonruimte, moetOntruimen := true, huurbescherming := w.geldt .beslissingRechter d }; let huis : Woonhuur := { object := voorbeeldHuis, ingegaan := 100 }; let kamer : Woonhuur := { object := voorbeeldKamer, ingegaan := Datum.nr ⟨2026, 1, 15⟩, bijVerhuurderInHuis := true }
+    (beding huis 200).inroepbaar = false ∧ (beding { huis with naarAardKort := true } 200).inroepbaar = true ∧ (beding kamer (Datum.nr ⟨2026, 10, 14⟩)).inroepbaar = true ∧ (beding kamer (Datum.nr ⟨2026, 10, 15⟩)).inroepbaar = false := by decide +kernel
 
 /-! ## Een ander als medehuurder (art. 7:267) -/
 

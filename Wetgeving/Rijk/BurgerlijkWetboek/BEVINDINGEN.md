@@ -175,7 +175,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Redactie
 
-- 3:177 lid 1: "van de onder wegens". 3:268 lid 2 verwijst binnen Boek 3 naar "artikel 89 van Boek 3". 3:305d lid 1 onder c laat de handelaar zelf om rectificatie verzoeken.
+- 3:177 lid 1: "van de onder wegens". 3:268 lid 2 verwijst binnen Boek 3 naar "artikel 89 van Boek 3", schrijft "ondershands" en mist een komma in "de hypotheekhouder de hypotheekgever of". 3:305d lid 1 onder c laat de handelaar zelf om rectificatie verzoeken.
 
 ## Boek 4
 
