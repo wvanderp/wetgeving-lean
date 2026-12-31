@@ -419,15 +419,15 @@ def Voorrangsschuld.zonderAfspraak (s : Voorrangsschuld) : Voorrangsschuld := { 
 /-- Zijn er onder deze schulden als bedoeld in lid 1 onder f? Een schuld van nul euro is geen schuld (als `Boedel.metF`). -/
 def Voorrangsschuld.metF (alle : List Voorrangsschuld) : Bool := alle.any fun x => x.soort == .wettelijkeRechten && decide (0 < x.bedrag)
 
-/-- Art. 4:7 lid 2 met de voorrang van Boek 3: wat ieder krijgt, in de volgorde van `alle`: eerst wie voorgaat, daarna deelt hij met wie gelijk staat. Dan gaat het deel van wie zich bij bepaalde schuldeisers achterstelde naar hen, zonder dat een derde iets merkt (`verdeelMetAfspraken`, met de leeskeuze). Leeskeuze: voorrang uit Boek 3 werkt binnen de rang van art. 4:7 en tilt een schuld niet naar een hogere. De opbrengst van een verpand
-of verhypothekeerd goed is hier niet van de rest gescheiden; staat er een hypotheek tegenover een legaat of een gift, dan is dit model dus te grof. `none`: zijn deel staat niet vast, omdat er te weinig is voor een kring in de wettelijke rang (`art3_281_kring`). -/
+/-- Art. 4:7 lid 2 met de voorrang van Boek 3: wat ieder krijgt, in de volgorde van `alle`: eerst wie voorgaat, daarna deelt hij met wie gelijk staat. Dan gaan bij een achterstelling bij bepaalde schuldeisers de genoemden voor, zonder dat een derde iets merkt (`verdeelMetAfspraken`, met de leeskeuze). Leeskeuze: voorrang uit Boek 3 werkt binnen de rang van art. 4:7 en tilt een schuld niet naar een hogere. De opbrengst van een verpand
+of verhypothekeerd goed is hier niet van de rest gescheiden; staat er een hypotheek tegenover een legaat of een gift, dan is dit model dus te grof. `none`: zijn deel staat niet vast, omdat er te weinig is voor een kring in de wettelijke rang (`art3_281_kring`), of omdat dit model de achterstellingen samen niet aankan (`naAchterstelling`). -/
 @[artikel "4:7" 2]
-def Voorrangsschuld.verdeling (goederen : Nat) (alle : List Voorrangsschuld) : List (Option Nat) := verdeelMetAfspraken (Voorrangsschuld.gaatVoor (metF alle)) Voorrangsschuld.achterBij (·.bedrag) goederen alle
+def Voorrangsschuld.verdeling (goederen : Nat) (alle : List Voorrangsschuld) : List (Option Nat) := verdeelMetAfspraken (Voorrangsschuld.gaatVoor (metF alle)) Voorrangsschuld.achterBij (·.achterstelling == .bijAllen) (·.bedrag) goederen alle
 
 private theorem Voorrangsschuld.verdeling_zonderAfspraak (goederen : Nat) (alle : List Voorrangsschuld) : verdeling goederen (alle.map zonderAfspraak) = alle.map (krijgtNaRang (gaatVoor (metF alle)) (·.bedrag) goederen alle) := by
   have hf : metF (alle.map zonderAfspraak) = metF alle := by simp only [metF, List.any_map]; rfl
   rw [verdeling, hf]
-  refine verdeelMetAfspraken_weggedacht _ _ _ zonderAfspraak (fun x y => ?_) (fun _ => rfl) (fun x y => ?_) goederen alle
+  refine verdeelMetAfspraken_weggedacht _ _ _ _ zonderAfspraak (fun x y => ?_) (fun _ => rfl) (fun x y => ?_) goederen alle
   · have ne : ∀ a : Achterstelling, a ≠ .bijAllen → (a == .bijAllen) = false := fun _ h => beq_eq_false_iff_ne.2 h
     by_cases hx : x.achterstelling = .bijAllen <;> by_cases hy : y.achterstelling = .bijAllen <;> simp [ne, gaatVoor, Rangvordering.metAchterstelling, zonderAfspraak, Rangvordering.zonderAfspraak, alsRangvordering, grond, hx, hy]
   · by_cases hx : x.achterstelling = .bijAllen <;> simp [achterBij, Rangvordering.achterBij, zonderAfspraak, Rangvordering.zonderAfspraak, alsRangvordering, Achterstelling.geldtVoor, hx]
@@ -463,17 +463,26 @@ theorem art4_7_leningNaZoon : let lening (a : Achterstelling) : Voorrangsschuld 
     uit 200 [lening (.bij [5]), gewoon 2, zoon] = [some 0, some 100, some 100] ∧ uit 299 [lening (.bij [5]), gewoon 2, zoon] = [some 99, some 100, some 100] ∧
     uit 350 [lening (.bij [2]), gewoon 2, gewoon 3, zoon] = [some 100, some 100, some 100, some 50] ∧ uit 150 [lening (.bij [2]), gewoon 2, gewoon 3, zoon] = [some 0, some 100, some 50, some 0] := by decide +kernel
 
+/-- **Twee leners van 100 die zich allebei bij de onterfde zoon achterstelden, delen gelijk in wat hij overlaat** (art. 3:277 en 4:7 lid 2). De zoon heeft 100 te vorderen: tot 100 is alles voor hem, bij 200 krijgen de leners elk 50, bij 299 elk 99, en de volgorde maakt niet uit. Een winkel die gelijk staat met de leners, houdt zijn 100.
+Staat de zoon zelf bij allen achter, dan geeft dit model bij een tekort geen bedrag. -/
+theorem art4_7_tweeLeners : let lener (n : Nat) : Voorrangsschuld := { soort := .vanErflater, bedrag := 100, achterstelling := .bij [5], nummer := n }; let zoon : Voorrangsschuld := { soort := .legitieme, bedrag := 100, nummer := 5 }; let winkel : Voorrangsschuld := { soort := .vanErflater, bedrag := 100, nummer := 3 }; let uit := Voorrangsschuld.verdeling
+    [98, 100, 102, 200, 299, 300].map (uit · [lener 1, lener 2, zoon]) = [[some 0, some 0, some 98], [some 0, some 0, some 100], [some 1, some 1, some 100], [some 50, some 50, some 100], [some 99, some 99, some 100], [some 100, some 100, some 100]] ∧
+    uit 200 [zoon, lener 2, lener 1] = [some 100, some 50, some 50] ∧ uit 300 [lener 1, winkel, lener 2, zoon] = [some 50, some 100, some 50, some 100] ∧
+    uit 200 [lener 1, lener 2, { zoon with achterstelling := .bijAllen }] = [none, none, none] := by decide +kernel
+
 /-- **De nalatenschap betaalt ook met voorrang en achterstelling nooit meer dan er aan goederen is, en is er genoeg, dan krijgt ieder alles** (art. 3:277 en 4:7). -/
 theorem art4_7_naarRang (goederen : Nat) (alle : List Voorrangsschuld) : ((Voorrangsschuld.verdeling goederen alle).map (·.getD 0)).sum ≤ goederen ∧ ((alle.map (·.bedrag)).sum ≤ goederen → Voorrangsschuld.verdeling goederen alle = alle.map fun s => some s.bedrag) :=
-  ⟨(verdeelMetAfspraken_totaal _ _ _ goederen alle fun a => a.alsRangvordering.achterBij_zelf).1, verdeelMetAfspraken_genoeg _ _ _ goederen alle⟩
+  ⟨verdeelMetAfspraken_nietMeer _ _ _ _ goederen alle, verdeelMetAfspraken_genoeg _ _ _ _ goederen alle⟩
 
-/-- **Ook in een nalatenschap merkt een derde niets van een achterstelling bij een ander, en blijft het totaal gelijk** (art. 3:277 lid 2 en 4:7): wie zich niet achterstelde en niet is genoemd, krijgt wat hij zonder die afspraken had gekregen. Het totaal is gelijk als ieders deel vaststaat. -/
+/-- **Ook in een nalatenschap merkt een derde niets van een achterstelling bij een ander, en blijft het totaal gelijk** (art. 3:277 lid 2 en 4:7): wie zich niet achterstelde en niet is genoemd, krijgt wat hij zonder die afspraken had gekregen. Samen krijgen zij nooit meer dan zonder die afspraken, en staat ieders deel vast, dan evenveel, op hooguit een cent per betrokkene na (afronding). -/
 theorem art4_7_derde (goederen : Nat) (alle : List Voorrangsschuld) :
     (∀ (i : Nat) (v : Voorrangsschuld), alle[i]? = some v → (∀ y ∈ alle, v.achterBij y = false ∧ y.achterBij v = false) → (Voorrangsschuld.verdeling goederen alle)[i]? = (Voorrangsschuld.verdeling goederen (alle.map Voorrangsschuld.zonderAfspraak))[i]?) ∧
-    ((∀ d ∈ Voorrangsschuld.verdeling goederen alle, d.isSome) → ((Voorrangsschuld.verdeling goederen alle).map (·.getD 0)).sum = ((Voorrangsschuld.verdeling goederen (alle.map Voorrangsschuld.zonderAfspraak)).map (·.getD 0)).sum) := by
+    ((Voorrangsschuld.verdeling goederen alle).map (·.getD 0)).sum ≤ ((Voorrangsschuld.verdeling goederen (alle.map Voorrangsschuld.zonderAfspraak)).map (·.getD 0)).sum ∧
+    ((∀ d ∈ Voorrangsschuld.verdeling goederen alle, d.isSome) → ((Voorrangsschuld.verdeling goederen (alle.map Voorrangsschuld.zonderAfspraak)).map (·.getD 0)).sum ≤
+      ((Voorrangsschuld.verdeling goederen alle).map (·.getD 0)).sum + (alle.filter (bijAchterstelling Voorrangsschuld.achterBij (·.bedrag) alle)).length) := by
   rw [Voorrangsschuld.verdeling_zonderAfspraak, List.map_map]
-  refine ⟨fun i v hi h => ?_, (verdeelMetAfspraken_totaal _ _ _ goederen alle fun a => a.alsRangvordering.achterBij_zelf).2⟩
-  rw [Voorrangsschuld.verdeling, verdeelMetAfspraken_derde _ _ _ goederen alle i v hi h]; simp [hi]
+  refine ⟨fun i v hi h => ?_, (verdeelMetAfspraken_totaal _ _ _ _ goederen alle).1, (verdeelMetAfspraken_totaal _ _ _ _ goederen alle).2.2⟩
+  rw [Voorrangsschuld.verdeling, verdeelMetAfspraken_derde _ _ _ _ goederen alle i v hi h]; simp [hi]
 
 /-- **Vraagt de weduwe één euro op grond van haar wettelijke rechten, dan gaat het loon van de executeur ineens voor de legitieme**; vraagt zij niets, dan delen die twee gelijk (art. 4:7 lid 2). Per schuldeiser geldt dus hetzelfde als voor de hele boedel (`Boedel.metF`). -/
 theorem art4_7_voorrang_metF : let executele : Voorrangsschuld := { soort := .executele, bedrag := 100 }; let zoon : Voorrangsschuld := { soort := .legitieme, bedrag := 100 }; let weduwe (n : Nat) : Voorrangsschuld := { soort := .wettelijkeRechten, bedrag := n }

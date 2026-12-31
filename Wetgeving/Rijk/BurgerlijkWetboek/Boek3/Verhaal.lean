@@ -8,7 +8,7 @@ Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
 `verdeelOpbrengst` verdeelt een executieopbrengst over groepen schuldeisers: een groep komt pas aan de beurt als de vorige vol is betaald, en binnen een groep krijgt ieder naar evenredigheid (art. 3:277). Wie voorgaat, volgt per paar uit `Voorranggrond.gaatVoor` (art. 3:278–3:281) met de uitzonderingen
-van art. 3:284–3:287 en 3:292, en uit een achterstelling bij allen (`Rangvordering.gaatVoor`). `Rangvordering.verdeling` rekent daarmee uit wat ieder krijgt, en laat daarna een achterstelling bij bepaalde schuldeisers werken. De vergoeding van art. 3:282 heeft een eigen plaats en loopt apart (`art3_282_vergoeding`, en `metVergoedingen` bij de hypotheek).
+van art. 3:284–3:287 en 3:292, en uit een achterstelling bij allen (`Rangvordering.gaatVoor`). `Rangvordering.verdeling` rekent daarmee uit wat ieder krijgt, en laat daarna de achterstellingen bij bepaalde schuldeisers werken (`naAchterstelling`). De vergoeding van art. 3:282 heeft een eigen plaats en loopt apart (`art3_282_vergoeding`, en `metVergoedingen` bij de hypotheek).
 Andere wetten kennen meer voorrechten en uitzonderingen, zoals het voorrecht van de fiscus; die staan hier niet. Bedragen in centen.
 -/
 
@@ -781,40 +781,37 @@ theorem krijgtNaRang_eerste {α : Type} (voor : α → α → Bool) (bedrag : α
     · simp [deelInRij, hz, h0]
     · simp [deelInRij, hn, hz, hv, Nat.mul_div_cancel _ hp]; omega
 
-/-- Eén achterstelling bij bepaalde schuldeisers (art. 3:277 lid 2), nadat al is verdeeld (`deel`): wat `a` kreeg, gaat naar de schuldeisers `x` met `achterBij a x`, tot hun vorderingen vol zijn of zijn deel op is. Zijn dat er meer, dan verdelen zij het onderling naar hun eigen rang. Staat een van die bedragen niet vast, dan ook de uitkomst voor hen en `a` niet. -/
+/-- Is `x` betrokken bij een achterstelling bij bepaalde schuldeisers: stelde hij zich achter bij een ander uit `alle`, of noemde een ander hem? Een vordering van nul telt niet mee. -/
 @[artikel "3:277" 2]
-def naAchterstelling {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (alle : List α) (deel : α → Option Nat) (a x : α) : Option Nat :=
-  let tekort := alle.filter fun y => achterBij a y && deel y != some (bedrag y)
-  let erbij := krijgtNaRang voor (fun y => bedrag y - (deel y).getD 0) ((deel a).getD 0) tekort
-  if deel a = some 0 || !(x == a || tekort.contains x) then deel x
-  else if (deel a).isNone || tekort.any (fun y => (deel y).isNone || (erbij y).isNone) then none
-  else if x = a then some ((deel a).getD 0 - (tekort.map fun y => (erbij y).getD 0).sum)
-  else some ((deel x).getD 0 + (erbij x).getD 0)
+def bijAchterstelling {α : Type} (achterBij : α → α → Bool) (bedrag : α → Nat) (alle : List α) (x : α) : Bool :=
+  decide (0 < bedrag x) && alle.any fun y => decide (0 < bedrag y) && (achterBij x y || achterBij y x)
 
-/-- Art. 3:277: wat ieder krijgt, in de volgorde van de lijst. Eerst wordt verdeeld naar de rang `voor` (`krijgtNaRang`), daarna werkt elke achterstelling bij bepaalde schuldeisers door. Ieder krijgt zijn plaats in de lijst mee, zodat twee gelijke vorderingen uit elkaar blijven.
-Leeskeuze: een achterstelling "jegens bepaalde andere schuldeisers" werkt alleen tussen die schuldeisers en de achtergestelde; een ander houdt wat hij zonder de afspraak had. Zijn er meer achterstellingen, dan gaan zij in de volgorde van de lijst; lid 2 zegt daar niets over, en een andere volgorde kan iets anders opleveren. Delen worden op hele centen naar beneden afgerond. -/
+/-- Art. 3:277 lid 2: wat `x` uit de groep betrokkenen krijgt, als eerst naar de rang van de wet is verdeeld (`deel`). Hun delen vormen samen een pot. De genoemden krijgen daaruit eerst, naar hun eigen rang; wat overblijft, gaat naar de achtergestelden, ook naar hun eigen rang.
+Dat kan als alle achtergestelden dezelfde schuldeisers noemen en geen genoemde zelf is achtergesteld, ook niet bij allen (`laatst`). `none`: dat is niet zo, of een van hen zit in een kring met een tekort. Dat is een grens van dit model en geen gat in de wet. Is de pot leeg of genoeg voor hen allen, dan staat ieders deel toch vast. -/
+@[artikel "3:277" 2]
+def naAchterstelling {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (deel : α → Option Nat) (groep : List α) (x : α) : Option Nat :=
+  let genoemd := fun y => groep.any (achterBij · y)
+  let hoger := groep.filter genoemd
+  let lager := groep.filter (!genoemd ·)
+  let pot := (groep.map fun y => (deel y).getD 0).sum
+  if groep.any fun y => (deel y).isNone then none
+  else if pot = 0 ∨ (groep.map bedrag).sum ≤ pot then deel x
+  else if hoger.all fun y => !laatst y && !groep.any (achterBij y) && lager.all (achterBij · y) then
+    if genoemd x then krijgtNaRang voor bedrag pot hoger x else krijgtNaRang voor bedrag (pot - (hoger.map bedrag).sum) lager x
+  else none
+
+/-- Art. 3:277: wat ieder krijgt, in de volgorde van de lijst. Eerst wordt verdeeld naar de rang `voor` (`krijgtNaRang`), daarna werken de achterstellingen bij bepaalde schuldeisers, allemaal tegelijk (`naAchterstelling`).
+Leeskeuze: een achterstelling "jegens bepaalde andere schuldeisers" werkt alleen tussen die schuldeisers en de achtergestelde; een ander houdt wat hij zonder de afspraak had. Delen worden op hele centen naar beneden afgerond. -/
 @[artikel "3:277" 1, artikel "3:277" 2]
-def verdeelMetAfspraken {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) : List (Option Nat) :=
-  let rij := alle.zipIdx
-  rij.map ((rij.filter fun a => alle.any (achterBij a.1)).foldl (naAchterstelling (fun x y => voor x.1 y.1) (fun x y => achterBij x.1 y.1) (fun x => bedrag x.1) rij) fun x => krijgtNaRang voor bedrag netto alle x.1)
+def verdeelMetAfspraken {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) : List (Option Nat) :=
+  let betrokken := bijAchterstelling achterBij bedrag alle
+  let deel := krijgtNaRang voor bedrag netto alle
+  alle.map fun x => if betrokken x then naAchterstelling voor achterBij laatst bedrag deel (alle.filter betrokken) x else deel x
 
-private theorem som_erbij {α : Type} [DecidableEq α] (f g : α → Nat) (a : α) (c : Nat) (hc : c ≤ f a) (hg : g a = 0) (l : List α) (hn : l.Nodup) :
-    (l.map fun x => if x = a then f a - c else f x + g x).sum + (if a ∈ l then c else 0) = (l.map f).sum + (l.map g).sum := by
-  induction l with
-  | nil => simp
-  | cons b l ih =>
-    have hn' := List.nodup_cons.1 hn
-    have := ih hn'.2
-    by_cases hb : b = a
-    · subst hb
-      simp only [hn'.1, ite_false, List.map_cons, List.sum_cons, ite_true, List.mem_cons, true_or] at this ⊢; omega
-    · have hb' : ¬ a = b := fun h => hb h.symm
-      simp only [hb, hb', ite_false, List.map_cons, List.sum_cons, List.mem_cons, false_or] at this ⊢; omega
-
-private theorem som_filter_nul {α : Type} (q : α → Bool) (g : α → Nat) (l : List α) : ((l.filter q).map g).sum = (l.map fun x => if q x then g x else 0).sum := by
+private theorem som_gesplitst {α : Type} (q : α → Bool) (f : α → Nat) (l : List α) : (l.map f).sum = ((l.filter q).map f).sum + ((l.filter (!q ·)).map f).sum := by
   induction l with
   | nil => rfl
-  | cons a l ih => cases h : q a <;> simp [h, ih]
+  | cons a l ih => cases h : q a <;> simp [h] at ih ⊢ <;> omega
 
 private theorem som_le {α : Type} (f g : α → Nat) (l : List α) (h : ∀ x ∈ l, f x ≤ g x) : (l.map f).sum ≤ (l.map g).sum := by
   induction l with
@@ -824,132 +821,164 @@ private theorem som_le {α : Type} (f g : α → Nat) (l : List α) (h : ∀ x �
     have := h a List.mem_cons_self
     simp only [List.map_cons, List.sum_cons]; omega
 
-/-- Een achterstelling verandert niets voor wie zich niet achterstelde en niet is genoemd. -/
-theorem naAchterstelling_derde {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (alle : List α) (deel : α → Option Nat) (a x : α) (h1 : x ≠ a) (h2 : achterBij a x = false) :
-    naAchterstelling voor achterBij bedrag alle deel a x = deel x := by
-  simp [naAchterstelling, h1, h2]
+private theorem som_een {α : Type} (l : List α) : (l.map fun _ => 1).sum = l.length := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; omega
 
-/-- Eén achterstelling laat het totaal gelijk als ieders deel daarna vaststaat, en maakt het nooit groter. -/
-private theorem naAchterstelling_som {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (alle : List α) (deel : α → Option Nat) (a : α) (ha : a ∈ alle) (hn : alle.Nodup) (hz : achterBij a a = false) :
-    (alle.map fun x => (naAchterstelling voor achterBij bedrag alle deel a x).getD 0).sum ≤ (alle.map fun x => (deel x).getD 0).sum ∧
-    ((∀ x ∈ alle, (naAchterstelling voor achterBij bedrag alle deel a x).isSome) →
-      (∀ x ∈ alle, (deel x).isSome) ∧ (alle.map fun x => (naAchterstelling voor achterBij bedrag alle deel a x).getD 0).sum = (alle.map fun x => (deel x).getD 0).sum) := by
-  by_cases h0 : deel a = some 0
-  · have e : ∀ x, naAchterstelling voor achterBij bedrag alle deel a x = deel x := fun x => by simp [naAchterstelling, h0]
-    simp only [e]; exact ⟨Nat.le_refl _, fun h => ⟨h, trivial⟩⟩
-  generalize ht : (alle.filter fun y => achterBij a y && deel y != some (bedrag y)) = tekort
-  generalize he : krijgtNaRang voor (fun y => bedrag y - (deel y).getD 0) ((deel a).getD 0) tekort = erbij
-  have hat : a ∉ tekort := by rw [← ht]; simp [hz]
-  have def' : ∀ x, naAchterstelling voor achterBij bedrag alle deel a x =
-      if !(x == a || tekort.contains x) then deel x
-      else if (deel a).isNone || tekort.any (fun y => (deel y).isNone || (erbij y).isNone) then none
-      else if x = a then some ((deel a).getD 0 - (tekort.map fun y => (erbij y).getD 0).sum) else some ((deel x).getD 0 + (erbij x).getD 0) := by
-    intro x; simp only [naAchterstelling, ht, he, h0, decide_false, Bool.false_or]
-  by_cases hv : ((deel a).isNone || tekort.any (fun y => (deel y).isNone || (erbij y).isNone)) = true
-  · refine ⟨som_le _ _ _ fun x _ => ?_, fun h => ?_⟩
-    · rw [def', hv]; split <;> simp
-    · have := h a ha; rw [def', hv] at this; simp at this
-  · have hv' := Bool.eq_false_iff.2 hv
-    have hs : (tekort.map fun y => (erbij y).getD 0).sum ≤ (deel a).getD 0 := by rw [← he]; exact krijgtNaRang_nietMeer _ _ _ _
-    have key : (alle.map fun x => (naAchterstelling voor achterBij bedrag alle deel a x).getD 0).sum = (alle.map fun x => (deel x).getD 0).sum := by
-      have k := som_erbij (fun x => (deel x).getD 0) (fun x => if x ∈ tekort then (erbij x).getD 0 else 0) a _ hs (by simp [hat]) alle hn
-      have e1 : (alle.map fun x => (naAchterstelling voor achterBij bedrag alle deel a x).getD 0) = alle.map fun x => if x = a then (deel a).getD 0 - (tekort.map fun y => (erbij y).getD 0).sum else (deel x).getD 0 + if x ∈ tekort then (erbij x).getD 0 else 0 := by
-        refine List.map_congr_left fun x _ => ?_
-        rw [def', hv']
-        by_cases hx : x = a
-        · simp [hx]
-        · by_cases hm : x ∈ tekort <;> simp [hx, hm]
-      have e2 : (alle.map fun x => if x ∈ tekort then (erbij x).getD 0 else 0).sum = (tekort.map fun y => (erbij y).getD 0).sum := by
-        conv => rhs; rw [← ht, som_filter_nul]
-        congr 1
-        refine List.map_congr_left fun x hx => ?_
-        by_cases hq : (achterBij a x && deel x != some (bedrag x)) = true
-        · have : x ∈ tekort := by rw [← ht]; exact List.mem_filter.2 ⟨hx, hq⟩
-          simp only [this, hq, ite_true]
-        · have : x ∉ tekort := by rw [← ht]; exact fun h => hq (List.mem_filter.1 h).2
-          simp only [this, hq, ite_false]; rfl
-      simp only [ha, ite_true, e2] at k
-      rw [e1]; omega
-    refine ⟨Nat.le_of_eq key, fun _ => ⟨fun x hx => ?_, key⟩⟩
-    have := ‹∀ x ∈ alle, _› x hx
-    rw [def', hv'] at this
-    simp only [Bool.or_eq_false_iff, List.any_eq_false] at hv'
-    by_cases hxa : x = a
-    · subst hxa; cases hd : deel x <;> simp [hd] at hv' ⊢
-    · by_cases hm : x ∈ tekort
-      · have := hv'.2 x hm; cases hd : deel x <;> simp [hd] at this ⊢
-      · simpa [hxa, hm] using this
+private theorem delen_bijna (b t : Nat) (ht : 0 < t) (ds : List Nat) : b * ds.sum ≤ t * ((ds.map fun d => b * d / t).sum + ds.length) := by
+  induction ds with
+  | nil => simp
+  | cons d ds ih =>
+    have := Nat.div_add_mod (b * d) t
+    have := Nat.mod_lt (b * d) ht
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.mul_add, Nat.mul_one] at ih ⊢; omega
 
-private theorem afspraken_som {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (alle : List α) (hn : alle.Nodup) (hz : ∀ a, achterBij a a = false) (l : List α) (hl : ∀ a ∈ l, a ∈ alle) (deel : α → Option Nat) :
-    (alle.map fun x => (l.foldl (naAchterstelling voor achterBij bedrag alle) deel x).getD 0).sum ≤ (alle.map fun x => (deel x).getD 0).sum ∧
-    ((∀ x ∈ alle, (l.foldl (naAchterstelling voor achterBij bedrag alle) deel x).isSome) →
-      (∀ x ∈ alle, (deel x).isSome) ∧ (alle.map fun x => (l.foldl (naAchterstelling voor achterBij bedrag alle) deel x).getD 0).sum = (alle.map fun x => (deel x).getD 0).sum) := by
-  induction l generalizing deel with
-  | nil => exact ⟨Nat.le_refl _, fun h => ⟨h, rfl⟩⟩
-  | cons a l ih =>
-    have h1 := naAchterstelling_som voor achterBij bedrag alle deel a (hl a List.mem_cons_self) hn (hz a)
-    have h2 := ih (fun b hb => hl b (List.mem_cons_of_mem a hb)) (naAchterstelling voor achterBij bedrag alle deel a)
-    refine ⟨Nat.le_trans h2.1 h1.1, fun h => ?_⟩
-    have h3 := h2.2 h
-    have h4 := h1.2 h3.1
-    exact ⟨h4.1, h3.2.trans h4.2⟩
+private theorem deelInRij_bijna {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (n : Nat) (g : List α) (hs : ∀ x ∈ g, (deelInRij voor bedrag n g x).isSome) :
+    min n (g.map bedrag).sum ≤ (g.map fun s => (deelInRij voor bedrag n g s).getD 0).sum + g.length := by
+  by_cases h : (g.map bedrag).sum ≤ n
+  · simp only [deelInRij, h, ite_true, Option.getD_some]; show _ ≤ (g.map bedrag).sum + _; omega
+  by_cases h0 : n = 0
+  · omega
+  cases hk : g.any fun x => g.any (voor x)
+  · have ht : 0 < (g.map bedrag).sum := by omega
+    have := delen_bijna n _ ht (g.map bedrag)
+    rw [Nat.mul_comm] at this
+    have := Nat.le_of_mul_le_mul_left this ht
+    simp only [List.map_map, Function.comp_def, List.length_map] at this
+    simp only [deelInRij, h, h0, hk, ite_false, Bool.false_eq_true, Option.getD_some]; omega
+  · obtain ⟨x, hx, _⟩ := List.any_eq_true.1 hk
+    have := hs x hx
+    simp [deelInRij, h, h0, hk] at this
 
-private theorem zipIdx_som {α : Type} (f : α → Nat) (l : List α) : (l.zipIdx.map fun x => f x.1).sum = (l.map f).sum := by
-  have : l.zipIdx.map (fun x => f x.1) = (l.zipIdx.map Prod.fst).map f := by simp only [List.map_map, Function.comp_def]
-  rw [this, List.zipIdx_map_fst]
+/-- Niemand krijgt meer dan zijn vordering. -/
+theorem krijgtNaRang_hoogstens {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (s : α) : (krijgtNaRang voor bedrag netto alle s).getD 0 ≤ bedrag s := by
+  simp only [krijgtNaRang, deelInRij]
+  repeat' split
+  all_goals simp only [Option.getD_some, Option.getD_none]
+  all_goals first | omega | exact Nat.div_le_of_le_mul (Nat.mul_le_mul_right _ (by omega))
 
-private theorem zipIdx_nodup {α : Type} (l : List α) : l.zipIdx.Nodup := by
-  have h : (l.zipIdx.map Prod.snd).Nodup := by rw [List.zipIdx_map_snd]; exact List.nodup_range'
-  exact List.Pairwise.imp (fun h e => h (congrArg Prod.snd e)) (List.pairwise_map.1 h)
+/-- **Er blijft hooguit een cent per schuldeiser liggen**: samen krijgen zij de hele opbrengst of al hun vorderingen, op de afronding na, als ieders deel vaststaat. -/
+theorem krijgtNaRang_bijnaAlles {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (hb : ∀ x ∈ alle, 0 < bedrag x) (hs : ∀ x ∈ alle, (krijgtNaRang voor bedrag netto alle x).isSome) :
+    min netto (alle.map bedrag).sum ≤ (alle.map fun s => (krijgtNaRang voor bedrag netto alle s).getD 0).sum + alle.length := by
+  have he : alle.filter (0 < bedrag ·) = alle := List.filter_eq_self.2 (by simpa using hb)
+  obtain ⟨k, hk⟩ := begrensd (plaatsInRij voor alle) alle
+  have key : ∀ k, min netto ((alle.filter (plaatsInRij voor alle · < k)).map bedrag).sum ≤
+      ((alle.filter (plaatsInRij voor alle · < k)).map fun s => (krijgtNaRang voor bedrag netto alle s).getD 0).sum + ((alle.filter (plaatsInRij voor alle · < k)).map fun _ => 1).sum := by
+    intro k
+    induction k with
+    | zero => rw [List.filter_eq_nil_iff.2 (by simp)]; simp
+    | succ k ih =>
+      have e : ∀ x ∈ alle.filter (plaatsInRij voor alle · == k), krijgtNaRang voor bedrag netto alle x =
+          deelInRij voor bedrag (netto - ((alle.filter (plaatsInRij voor alle · < k)).map bedrag).sum) (alle.filter (plaatsInRij voor alle · == k)) x := by
+        intro x hx
+        have hx := List.mem_filter.1 hx
+        have hp : plaatsInRij voor alle x = k := by simpa using hx.2
+        simp only [krijgtNaRang, he, Nat.ne_of_gt (hb x hx.1), ite_false, hp]
+      have h := deelInRij_bijna voor bedrag (netto - ((alle.filter (plaatsInRij voor alle · < k)).map bedrag).sum) (alle.filter (plaatsInRij voor alle · == k))
+        fun x hx => by rw [← e x hx]; exact hs x (List.mem_filter.1 hx).1
+      rw [← List.map_congr_left fun x hx => congrArg (·.getD 0) (e x hx)] at h
+      rw [← som_een] at h
+      rw [som_splits, som_splits, som_splits]; omega
+  have := key k
+  rwa [List.filter_eq_self.2 (by simpa using hk), som_een] at this
 
-/-- **Een achterstelling bij bepaalde schuldeisers verschuift alleen geld: het totaal blijft gelijk** aan dat van de verdeling zonder die afspraken, zolang ieders deel vaststaat. En samen krijgen zij nooit meer dan de netto-opbrengst, ook als een deel niet vaststaat. -/
-theorem verdeelMetAfspraken_totaal {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (hz : ∀ a, achterBij a a = false) :
-    ((verdeelMetAfspraken voor achterBij bedrag netto alle).map (·.getD 0)).sum ≤ netto ∧
-    ((∀ d ∈ verdeelMetAfspraken voor achterBij bedrag netto alle, d.isSome) →
-      ((verdeelMetAfspraken voor achterBij bedrag netto alle).map (·.getD 0)).sum = (alle.map fun x => (krijgtNaRang voor bedrag netto alle x).getD 0).sum) := by
-  have h := afspraken_som (fun x y : α × Nat => voor x.1 y.1) (fun x y => achterBij x.1 y.1) (fun x => bedrag x.1) alle.zipIdx (zipIdx_nodup alle) (fun a => hz a.1)
-    (alle.zipIdx.filter fun a => alle.any (achterBij a.1)) (fun a ha => (List.mem_filter.1 ha).1) (fun x => krijgtNaRang voor bedrag netto alle x.1)
-  rw [zipIdx_som (fun x => (krijgtNaRang voor bedrag netto alle x).getD 0)] at h
-  simp only [verdeelMetAfspraken, List.map_map, Function.comp_def, List.forall_mem_map]
-  exact ⟨Nat.le_trans h.1 (krijgtNaRang_nietMeer voor bedrag netto alle), fun hs => (h.2 hs).2⟩
+/-- De betrokkenen krijgen samen nooit meer dan hun pot, en staat ieders deel vast, dan blijft er hooguit een cent per betrokkene liggen. -/
+private theorem naAchterstelling_som {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (deel : α → Option Nat) (groep : List α) (hb : ∀ x ∈ groep, 0 < bedrag x) (hd : ∀ x, (deel x).getD 0 ≤ bedrag x) :
+    let na := naAchterstelling voor achterBij laatst bedrag deel groep
+    (groep.map fun x => (na x).getD 0).sum ≤ (groep.map fun x => (deel x).getD 0).sum ∧
+    ((∀ x ∈ groep, (na x).isSome) → (groep.map fun x => (deel x).getD 0).sum ≤ (groep.map fun x => (na x).getD 0).sum + groep.length) := by
+  intro na
+  by_cases h1 : (groep.any fun y => (deel y).isNone) = true
+  · have e : ∀ x, na x = none := fun x => by simp only [na, naAchterstelling, h1, ite_true]
+    obtain ⟨y, hy, _⟩ := List.any_eq_true.1 h1
+    exact ⟨by simp [e, som_nul], fun h => by have := h y hy; simp [e] at this⟩
+  by_cases h2 : (groep.map fun y => (deel y).getD 0).sum = 0 ∨ (groep.map bedrag).sum ≤ (groep.map fun y => (deel y).getD 0).sum
+  · have e : ∀ x, na x = deel x := fun x => by simp only [na, naAchterstelling, h1, h2, ite_true]; rfl
+    simp only [e]; exact ⟨Nat.le_refl _, fun _ => Nat.le_add_right _ _⟩
+  obtain ⟨genoemd, hg⟩ : ∃ q : α → Bool, ∀ y, groep.any (achterBij · y) = q y := ⟨_, fun _ => rfl⟩
+  by_cases h3 : ((groep.filter genoemd).all fun y => !laatst y && !groep.any (achterBij y) && (groep.filter (!genoemd ·)).all (achterBij · y)) = true
+  · generalize hp : (groep.map fun y => (deel y).getD 0).sum = pot at h2
+    have eh : ∀ x ∈ groep.filter genoemd, na x = krijgtNaRang voor bedrag pot (groep.filter genoemd) x := fun x hx => by
+      simp only [na, naAchterstelling, hg, hp, h1, h2, h3, ite_true, (List.mem_filter.1 hx).2]; rfl
+    have el : ∀ x ∈ groep.filter (!genoemd ·), na x = krijgtNaRang voor bedrag (pot - ((groep.filter genoemd).map bedrag).sum) (groep.filter (!genoemd ·)) x := fun x hx => by
+      have : genoemd x = false := by simpa using (List.mem_filter.1 hx).2
+      simp only [na, naAchterstelling, hg, hp, h1, h2, h3, ite_true, this]; rfl
+    have hle : pot ≤ (groep.map bedrag).sum := by rw [← hp]; exact som_le _ _ _ fun x _ => hd x
+    have a1 := krijgtNaRang_nietMeer voor bedrag pot (groep.filter genoemd)
+    have a2 := krijgtNaRang_nietMeer voor bedrag (pot - ((groep.filter genoemd).map bedrag).sum) (groep.filter (!genoemd ·))
+    have a3 := som_le _ _ (groep.filter genoemd) fun x _ => krijgtNaRang_hoogstens voor bedrag pot (groep.filter genoemd) x
+    have s1 := som_gesplitst genoemd bedrag groep
+    have s2 := som_gesplitst genoemd (fun x => (na x).getD 0) groep
+    have s3 := som_gesplitst genoemd (fun _ => 1) groep
+    simp only [som_een] at s3
+    rw [List.map_congr_left fun x hx => congrArg (·.getD 0) (eh x hx), List.map_congr_left fun x hx => congrArg (·.getD 0) (el x hx)] at s2
+    refine ⟨by omega, fun h => ?_⟩
+    have b1 := krijgtNaRang_bijnaAlles voor bedrag pot (groep.filter genoemd) (fun x hx => hb x (List.mem_filter.1 hx).1) fun x hx => by rw [← eh x hx]; exact h x (List.mem_filter.1 hx).1
+    have b2 := krijgtNaRang_bijnaAlles voor bedrag (pot - ((groep.filter genoemd).map bedrag).sum) (groep.filter (!genoemd ·)) (fun x hx => hb x (List.mem_filter.1 hx).1) fun x hx => by rw [← el x hx]; exact h x (List.mem_filter.1 hx).1
+    omega
+  · have e : ∀ x, na x = none := fun x => by simp only [na, naAchterstelling, hg, h1, h2, h3, ite_false]; rfl
+    refine ⟨by simp [e, som_nul], fun h => ?_⟩
+    cases groep with
+    | nil => simp
+    | cons y _ => have := h y List.mem_cons_self; simp [e] at this
+
+/-- **Een achterstelling bij bepaalde schuldeisers verschuift alleen geld: het totaal blijft gelijk** aan dat van de verdeling zonder die afspraken, op hooguit een cent per betrokkene na (afronding), zolang ieders deel vaststaat. En samen krijgen zij nooit meer dan zonder die afspraken, en dus nooit meer dan de netto-opbrengst, ook als een deel niet vaststaat. -/
+theorem verdeelMetAfspraken_totaal {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) :
+    let uit := verdeelMetAfspraken voor achterBij laatst bedrag netto alle
+    let zonder := (alle.map fun x => (krijgtNaRang voor bedrag netto alle x).getD 0).sum
+    (uit.map (·.getD 0)).sum ≤ zonder ∧ zonder ≤ netto ∧ ((∀ d ∈ uit, d.isSome) → zonder ≤ (uit.map (·.getD 0)).sum + (alle.filter (bijAchterstelling achterBij bedrag alle)).length) := by
+  intro uit zonder
+  generalize hq : bijAchterstelling achterBij bedrag alle = betrokken
+  have h := naAchterstelling_som voor achterBij laatst bedrag (krijgtNaRang voor bedrag netto alle) (alle.filter betrokken)
+    (fun x hx => by have := (List.mem_filter.1 hx).2; simp only [← hq, bijAchterstelling, Bool.and_eq_true, decide_eq_true_eq] at this; exact this.1) (krijgtNaRang_hoogstens voor bedrag netto alle)
+  have s1 := som_gesplitst betrokken (fun x => (krijgtNaRang voor bedrag netto alle x).getD 0) alle
+  have s2 := som_gesplitst betrokken (fun x => (if betrokken x then naAchterstelling voor achterBij laatst bedrag (krijgtNaRang voor bedrag netto alle) (alle.filter betrokken) x else krijgtNaRang voor bedrag netto alle x).getD 0) alle
+  rw [List.map_congr_left (l := alle.filter betrokken) fun x hx => by rw [(List.mem_filter.1 hx).2, ite_eq_left rfl],
+    List.map_congr_left (l := alle.filter (!betrokken ·)) fun x hx => by rw [show betrokken x = false by simpa using (List.mem_filter.1 hx).2, ite_eq_right Bool.false_ne_true]] at s2
+  simp only [uit, zonder, verdeelMetAfspraken, hq, List.map_map, Function.comp_def, List.forall_mem_map]
+  refine ⟨by have := h.1; omega, krijgtNaRang_nietMeer voor bedrag netto alle, fun hs => ?_⟩
+  have := h.2 fun x hx => by have := hs x (List.mem_filter.1 hx).1; rwa [(List.mem_filter.1 hx).2, ite_eq_left rfl] at this
+  omega
+
+/-- Ook met zulke afspraken gaat er nooit meer uit dan de netto-opbrengst. -/
+theorem verdeelMetAfspraken_nietMeer {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) : ((verdeelMetAfspraken voor achterBij laatst bedrag netto alle).map (·.getD 0)).sum ≤ netto :=
+  have h := verdeelMetAfspraken_totaal voor achterBij laatst bedrag netto alle
+  Nat.le_trans h.1 h.2.1
 
 /-- **Een derde merkt niets van een achterstelling waar hij buiten staat**: wie zich bij niemand achterstelde en door niemand is genoemd, krijgt precies wat de rang hem geeft. -/
-theorem verdeelMetAfspraken_derde {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (i : Nat) (v : α) (hi : alle[i]? = some v)
-    (h : ∀ y ∈ alle, achterBij v y = false ∧ achterBij y v = false) : (verdeelMetAfspraken voor achterBij bedrag netto alle)[i]? = some (krijgtNaRang voor bedrag netto alle v) := by
-  have key : ∀ (l : List (α × Nat)) (deel : α × Nat → Option Nat), (∀ a ∈ l, a ≠ (v, i) ∧ achterBij a.1 v = false) →
-      l.foldl (naAchterstelling (fun x y => voor x.1 y.1) (fun x y => achterBij x.1 y.1) (fun x => bedrag x.1) alle.zipIdx) deel (v, i) = deel (v, i) := by
-    intro l
-    induction l with
-    | nil => intro _ _; rfl
-    | cons a l ih =>
-      intro deel hl
-      rw [List.foldl_cons, ih _ fun b hb => hl b (List.mem_cons_of_mem a hb)]
-      have := hl a List.mem_cons_self
-      exact naAchterstelling_derde _ _ _ _ _ _ _ (fun e => this.1 e.symm) this.2
-  simp only [verdeelMetAfspraken, List.getElem?_map, List.getElem?_zipIdx, hi, Option.map_some, Nat.zero_add]
-  rw [key]
-  intro a ha
-  have ha := List.mem_filter.1 ha
-  refine ⟨fun e => ?_, (h a.1 (List.fst_mem_of_mem_zipIdx ha.1)).2⟩
-  obtain ⟨y, hy, hq⟩ := List.any_eq_true.1 ha.2
-  rw [e, (h y hy).1] at hq; cases hq
+theorem verdeelMetAfspraken_derde {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (i : Nat) (v : α) (hi : alle[i]? = some v)
+    (h : ∀ y ∈ alle, achterBij v y = false ∧ achterBij y v = false) : (verdeelMetAfspraken voor achterBij laatst bedrag netto alle)[i]? = some (krijgtNaRang voor bedrag netto alle v) := by
+  have : bijAchterstelling achterBij bedrag alle v = false := by
+    simp only [bijAchterstelling, Bool.and_eq_false_iff, List.any_eq_false]; exact .inr fun y hy => by simp [h y hy]
+  simp [verdeelMetAfspraken, hi, this]
 
 /-- **Is er genoeg voor allen, dan krijgt ieder zijn hele vordering**, wat er ook is afgesproken. -/
-theorem verdeelMetAfspraken_genoeg {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (h : (alle.map bedrag).sum ≤ netto) :
-    verdeelMetAfspraken voor achterBij bedrag netto alle = alle.map fun x => some (bedrag x) := by
-  have key : ∀ (l : List (α × Nat)), l.foldl (naAchterstelling (fun x y => voor x.1 y.1) (fun x y => achterBij x.1 y.1) (fun x => bedrag x.1) alle.zipIdx) (fun x => some (bedrag x.1)) = fun x => some (bedrag x.1) := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons a l ih =>
-      rw [List.foldl_cons]
-      have : naAchterstelling (fun x y : α × Nat => voor x.1 y.1) (fun x y => achterBij x.1 y.1) (fun x => bedrag x.1) alle.zipIdx (fun x => some (bedrag x.1)) a = fun x => some (bedrag x.1) := by
-        have leeg : alle.zipIdx.filter (fun _ => false) = [] := List.filter_eq_nil_iff.2 (by simp)
-        funext x; by_cases hx : x = a <;> simp [naAchterstelling, hx, leeg]
-      rw [this, ih]
-  simp only [verdeelMetAfspraken, krijgtNaRang_genoeg voor bedrag netto alle _ h, key]
-  have : alle.zipIdx.map (fun x => some (bedrag x.1)) = (alle.zipIdx.map Prod.fst).map fun x => some (bedrag x) := by simp only [List.map_map, Function.comp_def]
-  rw [this, List.zipIdx_map_fst]
+theorem verdeelMetAfspraken_genoeg {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (h : (alle.map bedrag).sum ≤ netto) :
+    verdeelMetAfspraken voor achterBij laatst bedrag netto alle = alle.map fun x => some (bedrag x) := by
+  have e : krijgtNaRang voor bedrag netto alle = fun x => some (bedrag x) := funext fun x => krijgtNaRang_genoeg voor bedrag netto alle x h
+  simp [verdeelMetAfspraken, naAchterstelling, e]
+
+/-- `krijgtNaRang` hangt niet af van de volgorde van de lijst. -/
+private theorem krijgtNaRang_volgorde {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) {l m : List α} (h : l.Perm m) : krijgtNaRang voor bedrag netto l = krijgtNaRang voor bedrag netto m := by
+  have hn : ∀ {l m : List α}, l.Perm m → ∀ (n : Nat) {a b : List α}, a.Perm b → (nietAchter voor l n a).Perm (nietAchter voor m n b) := by
+    intro l m h n
+    induction n with
+    | zero => exact fun h => h
+    | succ n ih => intro a b hab; simp only [nietAchter, hab.any_eq]; exact ih (h.filter _)
+  have hp : ∀ {l m : List α}, l.Perm m → plaatsInRij voor l = plaatsInRij voor m := fun {l m} h => funext fun s => by
+    simp only [plaatsInRij, h.length_eq]; exact (hn h _ (.refl _)).length_eq
+  have he := h.filter (0 < bedrag ·)
+  funext s
+  simp only [krijgtNaRang, deelInRij, hp he, ((he.filter _).map bedrag).sum_nat, (he.filter _).any_eq]
+
+/-- **De volgorde waarin de schuldeisers op de lijst staan, maakt niet uit**: ieder krijgt in elke volgorde hetzelfde. -/
+theorem verdeelMetAfspraken_volgorde {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) {l m : List α} (h : l.Perm m) :
+    ∃ krijgt : α → Option Nat, verdeelMetAfspraken voor achterBij laatst bedrag netto l = l.map krijgt ∧ verdeelMetAfspraken voor achterBij laatst bedrag netto m = m.map krijgt := by
+  refine ⟨_, rfl, ?_⟩
+  have hq : bijAchterstelling achterBij bedrag l = bijAchterstelling achterBij bedrag m := funext fun x => by simp only [bijAchterstelling, h.any_eq]
+  have hg := h.filter (bijAchterstelling achterBij bedrag m)
+  simp only [verdeelMetAfspraken, naAchterstelling, hq, krijgtNaRang_volgorde voor bedrag _ h, hg.any_eq, (hg.map _).sum_nat, (hg.filter _).all_eq, krijgtNaRang_volgorde voor bedrag _ (hg.filter _), ((hg.filter _).map _).sum_nat]
 
 /-- Hangen rang en bedrag niet af van wat `f` verandert, dan verdeelt `krijgtNaRang` hetzelfde. -/
 theorem krijgtNaRang_map {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (f : α → α) (hv : ∀ x y, voor (f x) (f y) = voor x y) (hb : ∀ x, bedrag (f x) = bedrag x) (netto : Nat) (alle : List α) (s : α) :
@@ -966,20 +995,10 @@ theorem krijgtNaRang_map {α : Type} (voor : α → α → Bool) (bedrag : α �
     simp only [plaatsInRij, List.length_map, this]
   simp only [krijgtNaRang, deelInRij, List.filter_map, Function.comp_def, hb, hp, List.map_map, List.any_map, hv]
 
-/-- Zonder achterstelling bij bepaalde schuldeisers beslist alleen de rang. -/
-theorem verdeelMetAfspraken_zonder {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (h : ∀ x ∈ alle, ∀ y ∈ alle, achterBij x y = false) :
-    verdeelMetAfspraken voor achterBij bedrag netto alle = alle.map (krijgtNaRang voor bedrag netto alle) := by
-  refine List.ext_getElem? fun i => ?_
-  rcases hi : alle[i]? with _ | v
-  · simp [verdeelMetAfspraken, List.getElem?_zipIdx, hi]
-  · have hv := List.mem_of_getElem? hi
-    rw [verdeelMetAfspraken_derde voor achterBij bedrag netto alle i v hi fun y hy => ⟨h v hv y hy, h y hy v hv⟩]; simp [hi]
-
 /-- Neemt `f` alleen de achterstellingen bij bepaalde schuldeisers weg, dan geeft de verdeling precies de rang. -/
-theorem verdeelMetAfspraken_weggedacht {α : Type} [DecidableEq α] (voor achterBij : α → α → Bool) (bedrag : α → Nat) (f : α → α) (hv : ∀ x y, voor (f x) (f y) = voor x y) (hb : ∀ x, bedrag (f x) = bedrag x) (hf : ∀ x y, achterBij (f x) y = false) (netto : Nat) (alle : List α) :
-    verdeelMetAfspraken voor achterBij bedrag netto (alle.map f) = alle.map (krijgtNaRang voor bedrag netto alle) := by
-  rw [verdeelMetAfspraken_zonder _ _ _ _ _ (by simp [hf]), List.map_map]
-  exact List.map_congr_left fun x _ => krijgtNaRang_map voor bedrag f hv hb netto alle x
+theorem verdeelMetAfspraken_weggedacht {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (f : α → α) (hv : ∀ x y, voor (f x) (f y) = voor x y) (hb : ∀ x, bedrag (f x) = bedrag x) (hf : ∀ x y, achterBij (f x) y = false) (netto : Nat) (alle : List α) :
+    verdeelMetAfspraken voor achterBij laatst bedrag netto (alle.map f) = alle.map (krijgtNaRang voor bedrag netto alle) := by
+  simp [verdeelMetAfspraken, bijAchterstelling, hf, krijgtNaRang_map voor bedrag f hv hb]
 
 /-- **Een kring kan langer zijn dan drie**: van vier schuldeisers gaat ieder alleen voor wie twee of meer plaatsen lager staat. Bij een tekort zit iedereen erin; is er precies genoeg, of niets, dan staat het antwoord toch vast. Van twee vorderingen van een cent krijgt bij een opbrengst van een cent niemand een hele. -/
 theorem art3_277_langeKring : let voor (a b : Nat) : Bool := decide (a + 2 ≤ b); let uit (netto : Nat) := [0, 1, 2, 3].map (krijgtNaRang voor (fun _ => 10) netto [0, 1, 2, 3])
@@ -1027,23 +1046,22 @@ def Rangvordering.gaatVoor (a b : Rangvordering) : Bool := a.metAchterstelling b
 theorem Rangvordering.gaatVoor_asymmetrisch (a b : Rangvordering) (h : a.gaatVoor b = true) : b.gaatVoor a = false :=
   metAchterstelling_asymmetrisch a b _ _ (Voorranggrond.gaatVoor_asymmetrisch a.grond b.grond) h
 
-/-- Art. 3:277 lid 2: heeft `a` zich "jegens (…) bepaalde andere schuldeisers", onder wie `b`, achtergesteld? Leeskeuze: stelden zij zich allebei bij elkaar achter (de ander misschien bij allen), dan geldt tussen hen de rang die zij anders hebben. -/
+/-- Art. 3:277 lid 2: heeft `a` zich "jegens (…) bepaalde andere schuldeisers", onder wie `b`, achtergesteld? -/
 @[artikel "3:277" 2]
-def Rangvordering.achterBij (a b : Rangvordering) : Bool := a.achterstelling != .bijAllen && a.achterstelling.geldtVoor b.nummer && !b.achterstelling.geldtVoor a.nummer
+def Rangvordering.achterBij (a b : Rangvordering) : Bool := a.achterstelling != .bijAllen && a.achterstelling.geldtVoor b.nummer && a.nummer != b.nummer
 
 /-- Niemand stelt zich bij zichzelf achter. -/
-theorem Rangvordering.achterBij_zelf (a : Rangvordering) : a.achterBij a = false := by
-  cases h : a.achterstelling.geldtVoor a.nummer <;> simp [achterBij, h]
+theorem Rangvordering.achterBij_zelf (a : Rangvordering) : a.achterBij a = false := by simp [achterBij]
 
 /-- Dezelfde vordering als er geen achterstelling bij bepaalde schuldeisers was afgesproken. -/
 def Rangvordering.zonderAfspraak (v : Rangvordering) : Rangvordering := { v with achterstelling := if v.achterstelling = .bijAllen then .bijAllen else .geen }
 
-/-- Wat ieder uit de netto-opbrengst krijgt, in de volgorde van `alle`: eerst naar de rang, dan gaat het deel van wie zich bij bepaalde schuldeisers achterstelde naar hen, tot zij vol zijn (`verdeelMetAfspraken`, met de leeskeuze). `none`: zijn deel staat niet vast, omdat er te weinig is voor een kring in de wettelijke rang (`art3_281_kring`). -/
+/-- Wat ieder uit de netto-opbrengst krijgt, in de volgorde van `alle`: eerst naar de rang, dan gaan bij een achterstelling bij bepaalde schuldeisers de genoemden voor (`verdeelMetAfspraken`, met de leeskeuze). `none`: zijn deel staat niet vast, omdat er te weinig is voor een kring in de wettelijke rang (`art3_281_kring`), of omdat dit model de achterstellingen samen niet aankan (`naAchterstelling`). -/
 @[artikel "3:277" 1, artikel "3:277" 2, artikel "3:278" 1]
-def Rangvordering.verdeling (netto : Nat) (alle : List Rangvordering) : List (Option Nat) := verdeelMetAfspraken Rangvordering.gaatVoor Rangvordering.achterBij (·.bedrag) netto alle
+def Rangvordering.verdeling (netto : Nat) (alle : List Rangvordering) : List (Option Nat) := verdeelMetAfspraken Rangvordering.gaatVoor Rangvordering.achterBij (·.achterstelling == .bijAllen) (·.bedrag) netto alle
 
 private theorem Rangvordering.verdeling_zonderAfspraak (netto : Nat) (alle : List Rangvordering) : verdeling netto (alle.map zonderAfspraak) = alle.map (krijgtNaRang gaatVoor (·.bedrag) netto alle) := by
-  refine verdeelMetAfspraken_weggedacht _ _ _ zonderAfspraak (fun x y => ?_) (fun _ => rfl) (fun x y => ?_) netto alle
+  refine verdeelMetAfspraken_weggedacht _ _ _ _ zonderAfspraak (fun x y => ?_) (fun _ => rfl) (fun x y => ?_) netto alle
   · have ne : ∀ a : Achterstelling, a ≠ .bijAllen → (a == .bijAllen) = false := fun _ h => beq_eq_false_iff_ne.2 h
     by_cases hx : x.achterstelling = .bijAllen <;> by_cases hy : y.achterstelling = .bijAllen <;> simp [ne, gaatVoor, metAchterstelling, zonderAfspraak, hx, hy]
   · by_cases hx : x.achterstelling = .bijAllen <;> simp [achterBij, zonderAfspraak, Achterstelling.geldtVoor, hx]
@@ -1052,8 +1070,8 @@ private theorem Rangvordering.verdeling_zonderAfspraak (netto : Nat) (alle : Lis
 theorem art3_277_naarRang (netto : Nat) (alle : List Rangvordering) (v : Rangvordering) : ((Rangvordering.verdeling netto alle).map (·.getD 0)).sum ≤ netto ∧
     ((alle.map (·.bedrag)).sum ≤ netto → Rangvordering.verdeling netto alle = alle.map fun x => some x.bedrag) ∧
     ((∀ x ∈ alle, v.gaatVoor x = true ∧ v.achterBij x = false ∧ x.achterBij v = false) → (Rangvordering.verdeling netto (v :: alle))[0]? = some (some (min netto v.bedrag))) := by
-  refine ⟨(verdeelMetAfspraken_totaal _ _ _ netto alle Rangvordering.achterBij_zelf).1, verdeelMetAfspraken_genoeg _ _ _ netto alle, fun h => ?_⟩
-  rw [Rangvordering.verdeling, verdeelMetAfspraken_derde _ _ _ netto (v :: alle) 0 v rfl fun y hy => ?_, krijgtNaRang_eerste _ _ netto v alle (fun x => ?_) (fun x hx => (h x hx).1) fun x hx => v.gaatVoor_asymmetrisch x (h x hx).1]
+  refine ⟨verdeelMetAfspraken_nietMeer _ _ _ _ netto alle, verdeelMetAfspraken_genoeg _ _ _ _ netto alle, fun h => ?_⟩
+  rw [Rangvordering.verdeling, verdeelMetAfspraken_derde _ _ _ _ netto (v :: alle) 0 v rfl fun y hy => ?_, krijgtNaRang_eerste _ _ netto v alle (fun x => ?_) (fun x hx => (h x hx).1) fun x hx => v.gaatVoor_asymmetrisch x (h x hx).1]
   · exact Bool.eq_false_iff.2 fun hx => by simp [x.gaatVoor_asymmetrisch x hx] at hx
   · rcases List.mem_cons.1 hy with rfl | hy
     · exact ⟨y.achterBij_zelf, y.achterBij_zelf⟩
@@ -1062,13 +1080,18 @@ theorem art3_277_naarRang (netto : Nat) (alle : List Rangvordering) (v : Rangvor
 /-- **Een derde merkt niets van een achterstelling bij een ander** (art. 3:277 lid 2: "jegens (…) bepaalde andere schuldeisers"): wie zich niet achterstelde en niet is genoemd, krijgt precies wat hij zonder die afspraken had gekregen, waar hij ook in de rang staat. -/
 theorem art3_277_lid2_derde (netto : Nat) (alle : List Rangvordering) (i : Nat) (v : Rangvordering) (hi : alle[i]? = some v) (h : ∀ y ∈ alle, v.achterBij y = false ∧ y.achterBij v = false) :
     (Rangvordering.verdeling netto alle)[i]? = (Rangvordering.verdeling netto (alle.map Rangvordering.zonderAfspraak))[i]? := by
-  rw [Rangvordering.verdeling_zonderAfspraak, Rangvordering.verdeling, verdeelMetAfspraken_derde _ _ _ netto alle i v hi h]; simp [hi]
+  rw [Rangvordering.verdeling_zonderAfspraak, Rangvordering.verdeling, verdeelMetAfspraken_derde _ _ _ _ netto alle i v hi h]; simp [hi]
 
-/-- **Een achterstelling bij bepaalde schuldeisers verschuift alleen geld**: staat ieders deel vast, dan krijgen zij samen evenveel als zonder die afspraken. -/
-theorem art3_277_lid2_totaal (netto : Nat) (alle : List Rangvordering) (h : ∀ d ∈ Rangvordering.verdeling netto alle, d.isSome) :
-    ((Rangvordering.verdeling netto alle).map (·.getD 0)).sum = ((Rangvordering.verdeling netto (alle.map Rangvordering.zonderAfspraak)).map (·.getD 0)).sum := by
-  rw [Rangvordering.verdeling_zonderAfspraak, List.map_map]
-  exact (verdeelMetAfspraken_totaal _ _ _ netto alle Rangvordering.achterBij_zelf).2 h
+/-- **Een achterstelling bij bepaalde schuldeisers verschuift alleen geld**: samen krijgen zij nooit meer dan zonder die afspraken, en staat ieders deel vast, dan evenveel, op hooguit een cent per betrokkene na (afronding). -/
+theorem art3_277_lid2_totaal (netto : Nat) (alle : List Rangvordering) : let som (l : List Rangvordering) := ((Rangvordering.verdeling netto l).map (·.getD 0)).sum
+    som alle ≤ som (alle.map Rangvordering.zonderAfspraak) ∧ ((∀ d ∈ Rangvordering.verdeling netto alle, d.isSome) →
+      som (alle.map Rangvordering.zonderAfspraak) ≤ som alle + (alle.filter (bijAchterstelling Rangvordering.achterBij (·.bedrag) alle)).length) := by
+  simp only [Rangvordering.verdeling_zonderAfspraak, List.map_map]
+  exact ⟨(verdeelMetAfspraken_totaal _ _ _ _ netto alle).1, (verdeelMetAfspraken_totaal _ _ _ _ netto alle).2.2⟩
+
+/-- **In welke volgorde de schuldeisers ook staan, ieder krijgt hetzelfde** (art. 3:277). -/
+theorem art3_277_volgorde (netto : Nat) (l m : List Rangvordering) (h : l.Perm m) : ∃ krijgt : Rangvordering → Option Nat, Rangvordering.verdeling netto l = l.map krijgt ∧ Rangvordering.verdeling netto m = m.map krijgt :=
+  verdeelMetAfspraken_volgorde _ _ _ _ netto h
 
 /-- **Stelt de familie zich alleen bij de bank achter, dan gaat haar deel naar de bank en houdt de winkel het zijne** (art. 3:277 lid 2). Elk heeft 10 te vorderen: bij 15 krijgen zij 10, niets en 5, bij 20 blijft er voor de familie 2 over. Noemt zij ook de winkel, dan delen bank en winkel haar deel.
 Stelt een eerste hypotheekhouder zich achter bij een gewone schuldeiser, dan houdt de tweede hypotheekhouder zijn 100; noemt hij hen allebei, dan gaat de tweede hypotheekhouder voor. -/
@@ -1077,9 +1100,20 @@ theorem art3_277_lid2_jegens : let bank : Rangvordering := { nummer := 1, bedrag
     uit 15 [bank, familie [1], winkel] = [some 10, some 0, some 5] ∧ uit 20 [bank, familie [1], winkel] = [some 10, some 2, some 6] ∧ uit 18 [bank, familie [1, 3], winkel] = [some 9, some 0, some 9] ∧ uit 30 [bank, familie [1], winkel] = [some 10, some 10, some 10] ∧
     uit 200 [eerste [6], tweede, gewoon] = [some 0, some 100, some 100] ∧ uit 299 [eerste [6], tweede, gewoon] = [some 99, some 100, some 100] ∧ uit 100 [eerste [5, 6], gewoon, tweede] = [some 0, some 0, some 100] := by decide +kernel
 
-/-- **Meer achterstellingen gaan in de volgorde van de lijst** (leeskeuze, zie `verdeelMetAfspraken`): staan familie en vriend allebei achter bij de bank, dan levert wie het eerst in de lijst staat ook het eerst in. Stelden twee zich bij elkaar achter, dan verandert er niets. -/
-theorem art3_277_lid2_volgorde : let bank : Rangvordering := { nummer := 1, bedrag := 10 }; let familie : Rangvordering := { nummer := 2, bedrag := 10, achterstelling := .bij [1] }; let vriend : Rangvordering := { nummer := 3, bedrag := 10, achterstelling := .bij [1] }
-    Rangvordering.verdeling 15 [bank, familie, vriend] = [some 10, some 0, some 5] ∧ Rangvordering.verdeling 15 [bank, vriend, familie] = [some 10, some 0, some 5] ∧ Rangvordering.verdeling 10 [{ bank with achterstelling := .bij [2] }, familie] = [some 5, some 5] := by decide +kernel
+/-- **Staan familie en vriend allebei achter bij de bank, dan delen zij gelijk in wat de bank overlaat** (art. 3:277 lid 1 en 2). Elk heeft 10 te vorderen: is de pot niet meer dan 10, dan is alles voor de bank, bij 12 krijgen familie en vriend elk 1, bij 15 elk 2. Bij 10 krijgt de bank 9, omdat de drie delen van de wet eerst op hele centen worden afgerond. Een winkel die er buiten staat, houdt zijn deel. Heeft de familie pand, dan gaat zij voor de vriend, maar niet voor de bank. Een vordering van nul doet niet mee. -/
+theorem art3_277_lid2_zelfdeGenoemden : let bank : Rangvordering := { nummer := 1, bedrag := 10 }; let familie : Rangvordering := { nummer := 2, bedrag := 10, achterstelling := .bij [1] }; let vriend : Rangvordering := { nummer := 3, bedrag := 10, achterstelling := .bij [1] }; let winkel : Rangvordering := { nummer := 4, bedrag := 10 }; let uit := Rangvordering.verdeling
+    [9, 10, 12, 15, 27, 30].map (uit · [bank, familie, vriend]) = [[some 9, some 0, some 0], [some 9, some 0, some 0], [some 10, some 1, some 1], [some 10, some 2, some 2], [some 10, some 8, some 8], [some 10, some 10, some 10]] ∧
+    uit 20 [bank, familie, vriend, winkel] = [some 10, some 2, some 2, some 5] ∧ uit 16 [{ familie with grond := .pandOfHypotheek { rang := 0, gevestigdOp := 1 } }, vriend, bank] = [some 6, some 0, some 10] ∧
+    uit 15 [bank, familie, vriend, { winkel with bedrag := 0, achterstelling := .bij [2] }] = [some 10, some 2, some 2, some 0] := by decide +kernel
+
+/-- **Noemen de achtergestelden niet dezelfde schuldeisers, of is een genoemde zelf achtergesteld, dan geeft dit model bij een tekort geen bedrag** (`naAchterstelling`); een winkel die er buiten staat, houdt zijn deel. Nummer 1 staat achter bij 2 en 3, en 2 bij 3; of 2 staat achter bij 1 en 3, terwijl 3 bij allen achterstaat; of twee staan achter bij elkaar.
+Is er genoeg, of niets, dan staat ieders deel vast. Ook in een kring met een tekort blijft het deel open, al nam de afspraak de kring weg. -/
+theorem art3_277_lid2_grens : let v (n : Nat) (a : Achterstelling) : Rangvordering := { nummer := n, bedrag := 100, achterstelling := a }; let uit := Rangvordering.verdeling; let keten := [v 1 (.bij [2, 3]), v 2 (.bij [3]), v 3 .geen]
+    let garage (a : Achterstelling) : Rangvordering := { nummer := 1, bedrag := 10, grond := .bearbeiding 10, achterstelling := a }; let pand : Rangvordering := { nummer := 2, bedrag := 10, grond := .pandOfHypotheek { rang := 0, gevestigdOp := 5, stil := true } }; let ander : Rangvordering := { nummer := 3, bedrag := 10, grond := .bijzonderVoorrecht 5 }
+    [0, 100, 299, 300].map (uit · keten) = [List.replicate 3 (some 0), List.replicate 3 none, List.replicate 3 none, List.replicate 3 (some 100)] ∧ uit 100 keten.reverse = List.replicate 3 none ∧ uit 200 (v 4 .geen :: keten) = [some 50, none, none, none] ∧
+    uit 200 [v 1 (.bij [3]), v 2 (.bij [4]), v 3 .geen, v 4 .geen] = List.replicate 4 none ∧
+    uit 150 [v 1 .geen, v 2 (.bij [1, 3]), v 3 .bijAllen] = List.replicate 3 none ∧ uit 100 [v 1 (.bij [2]), v 2 (.bij [1])] = [none, none] ∧
+    [15, 29, 30].map (uit · [garage (.bij [2, 3]), pand, ander]) = [List.replicate 3 none, List.replicate 3 none, List.replicate 3 (some 10)] ∧ uit 15 [garage .bijAllen, pand, ander] = [some 0, some 10, some 5] := by decide +kernel
 
 /-- **Een kring raakt alleen wie erin zit, en alleen bij een tekort.** Garage, stil pand en een ander voorrecht vormen een kring (`art3_281_kring`); ieder heeft 10 te vorderen. Bij 30 krijgt ieder 10, bij 29 staat hun verdeling niet vast. Wie de auto daarna van de sloop redde, krijgt zijn 100 altijd: bij een opbrengst van 100 krijgen de anderen niets, bij 101 of 129 staat hun deel niet vast.
 Wie bij allen is achtergesteld, krijgt pas na de kring. Is het pand al afgelost, dan is er geen kring meer en delen de andere twee gelijk. Stelde de garage zich achter bij een winkel, dan staat ook het deel van de winkel niet vast. -/

@@ -131,7 +131,7 @@ theorem art7_267_vriendin : let m : Medehuurverzoek := { samenSinds := some (Dat
     Medehuurverzoek.toewijsbaar { m with gezamenlijk := false } juli = false ∧ Medehuurverzoek.toewijsbaar { m with alleenVoorDePositie := true } juli = false ∧ Medehuurverzoek.toewijsbaar { m with financieelInOrde := false } juli = false ∧
     Medehuurverzoek.naarRechter { m with ingestemd := some (Datum.nr ⟨2026, 6, 2⟩) } juli = false := by decide +kernel
 
-/-- Art. 7:267 lid 1: is deze persoon op dag `d` medehuurder? Vanaf de dag waarop de verhuurder schriftelijk instemde, of vanaf het tijdstip dat het vonnis bepaalt. `vonnis`: de dag van een toewijzend vonnis en de ingangsdag daarin. Tussen de vordering en die ingangsdag is hij het nog niet. -/
+/-- Art. 7:267 lid 1: is deze persoon medehuurder geworden op of voor dag `d`? Dat wordt hij op de dag waarop de verhuurder schriftelijk instemde, of op het tijdstip dat het vonnis bepaalt. `vonnis`: de dag van een toewijzend vonnis en de ingangsdag daarin. Tussen de vordering en die ingangsdag is hij het nog niet. Het einde (lid 5) staat in `Huurpositie.behoudt`. -/
 @[artikel "7:267" 1]
 def Medehuurverzoek.medehuurderOp (m : Medehuurverzoek) (vonnis : Option (Dag × Dag)) (d : Dag) : Bool :=
   (m.gezamenlijk && m.samenSinds.isSome && m.ingestemd.any (· ≤ d)) || vonnis.any fun (op, ingang) => m.toewijsbaar op && decide (ingang ≤ d)
