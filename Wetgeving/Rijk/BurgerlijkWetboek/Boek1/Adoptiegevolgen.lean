@@ -56,7 +56,8 @@ def Adoptieomgang.rechtOp (o : Adoptieomgang) (op : Dag) : Bool :=
   art1_229_omgangBlijft o.omgangBijAdoptie o.bandVervalt o.rechterBepaalt && !o.ontzegging.ontzeggen &&
     !(o.ontzegdVanaf.any (fun d => decide (d ≤ op)) && o.ontzegdTotEnMet.all fun d => decide (op ≤ d))
 
-/-- Art. 1:229 lid 5 met art. 1:377a lid 2: geldt er op deze dag een regeling voor de uitoefening van het recht op omgang? -/
+/-- Art. 1:229 lid 5 met art. 1:377a lid 2: geldt er op deze dag een regeling voor de uitoefening van het recht op omgang? Gekozen lezing: is de omgang voor bepaalde tijd ontzegd,
+dan geldt een eerdere regeling daarna weer, want zij was alleen zolang niet uit te oefenen. Andere lezing: de ontzegging komt voor de regeling in de plaats, en er is een nieuwe nodig. -/
 @[artikel "1:229" 5]
 def Adoptieomgang.regelingOp (o : Adoptieomgang) (op : Dag) : Bool := o.rechtOp op && o.regeling.any fun t => t.all fun d => decide (op ≤ d)
 
@@ -96,10 +97,11 @@ theorem art1_229_lid5_grenzen (o : Adoptieomgang) (op : Dag) :
       (let r := { k 11 false with regeling := some (some op) }; r.regelingOp op = true ∧ r.regelingOp (op + 1) = false ∧ r.rechtOp (op + 1) = true) ∧ { k 11 false with regeling := some none }.regelingOp op = true ∧ (k 11 false).regelingOp op = false := by
   refine ⟨rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩ <;> simp [Adoptieomgang.regelingOp, Adoptieomgang.rechtOp, art1_229_omgangBlijft, Ontzeggingsfeiten.ontzeggen]
 
-/-- **Ontzegt de rechter de omgang op 1 januari 2025 voor een jaar, dan is het recht er op 1 januari 2026 weer**, zonder nieuwe beslissing. Een ontzegging zonder termijn loopt door. -/
+/-- **Ontzegt de rechter de omgang op 1 januari 2025 voor een jaar, dan is het recht er op 1 januari 2026 weer**, zonder nieuwe beslissing, en de regeling van daarvoor ook (gekozen lezing). Een ontzegging zonder termijn loopt door. -/
 theorem art1_229_lid5_bepaaldeTijd :
     let o : Adoptieomgang := { omgangBijAdoptie := true, bandVervalt := true, rechterBepaalt := true, ontzegging := { leeftijdKind := 8 }, ontzegdVanaf := some (Datum.nr ⟨2025, 1, 1⟩), ontzegdTotEnMet := some (Datum.nr ⟨2025, 12, 31⟩) }
-    [(⟨2024, 12, 31⟩ : Datum), ⟨2025, 1, 1⟩, ⟨2025, 12, 31⟩, ⟨2026, 1, 1⟩].map (o.rechtOp ·.nr) = [true, false, false, true] ∧ { o with ontzegdTotEnMet := none }.rechtOp (Datum.nr ⟨2027, 1, 1⟩) = false := by decide +kernel
+    [(⟨2024, 12, 31⟩ : Datum), ⟨2025, 1, 1⟩, ⟨2025, 12, 31⟩, ⟨2026, 1, 1⟩].map (o.rechtOp ·.nr) = [true, false, false, true] ∧
+      [(⟨2024, 12, 31⟩ : Datum), ⟨2025, 1, 1⟩, ⟨2025, 12, 31⟩, ⟨2026, 1, 1⟩].map ({ o with regeling := some none }.regelingOp ·.nr) = [true, false, false, true] ∧ { o with ontzegdTotEnMet := none }.rechtOp (Datum.nr ⟨2027, 1, 1⟩) = false := by decide +kernel
 
 /-- **Krijgt het kind op zijn twaalfde ernstige bezwaren tegen de omgang die de rechter toestond, dan blijft het recht bestaan tot de rechter het ontzegt.** De adoptiefouder kan dat vragen, omdat de omstandigheden zijn gewijzigd; zonder zo'n grond kan omgang nooit
 worden gewijzigd, hoelang zij ook loopt. -/

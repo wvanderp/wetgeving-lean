@@ -80,9 +80,11 @@ def Huwelijksgegeven.alle : List Huwelijksgegeven :=
   [.persoonEnVerwantschap, .toestemmingen, .overledenToestemmers, .eerdereRelaties, .opgehevenStuiting, .ontheffingMinister, .vrijstellingWachttijd, .getuigen,
    .geenSchijnhuwelijk, .gemeenteVanVoltrekking]
 
-/-- Art. 1:44 lid 1 onder b, laatste zin: "Is de toestemming door de rechter verleend, dan verifieert de ambtenaar het bestaan daarvan bij de betrokken griffie". -/
+/-- Art. 1:44 lid 1 onder b: "Is de toestemming door de rechter verleend, dan verifieert de ambtenaar het bestaan daarvan bij de betrokken griffie". Onder b geldt alleen "indien toestemming tot het aangaan van een huwelijk is
+vereist", dus voor wie nu onder curatele staat. -/
 @[artikel "1:44" 1]
-def Huwelijksvoornemen.griffieRaadplegen (h : Huwelijksvoornemen) : Bool := h.een.toestemmingKantonrechter.isSome || h.ander.toestemmingKantonrechter.isSome
+def Huwelijksvoornemen.griffieRaadplegen (h : Huwelijksvoornemen) : Bool := 
+  [h.een, h.ander].any fun a => a.curatele.isSome && a.toestemmingKantonrechter.isSome
 
 /-- Wat zij onder a over hun verwantschap verklaren. -/
 @[artikel "1:44" 1]
@@ -817,8 +819,8 @@ structure Huwelijksdossier where
   stuitingen : List Huwelijksstuiting := []
   partnerEen : Aktepartner := ⟨true, { status := .andere }⟩
   partnerAnder : Aktepartner := ⟨true, { status := .andere }⟩
-  /-- Art. 1:44 lid 1 onder b: de ambtenaar heeft een rechterlijke toestemming "bij de betrokken griffie" nagegaan. -/
-  griffieGeraadpleegd : Bool := false
+  /-- Art. 1:44 lid 1 onder b: de dag waarop de ambtenaar een rechterlijke toestemming "bij de betrokken griffie" heeft nagegaan. -/
+  griffieGeraadpleegdOp : Option Dag := none
   /-- Art. 1:58 lid 1: de ambtenaar heeft het verblijfsrecht opnieuw nagegaan. -/
   verblijfOpnieuwNagegaan : Bool := false
   /-- Art. 1:58 lid 2: hij ziet een schijnhuwelijk. -/
@@ -830,7 +832,7 @@ Gekozen lezing: de ambtenaar moet de toestemming bij de griffie hebben nagegaan 
 Dit geldt ook voor een geregistreerd partnerschap (art. 1:80a lid 4 en 5). -/
 @[artikel "1:44" 1, artikel "1:46", artikel "1:56", artikel "1:58" 1, artikel "1:58" 2, artikel "1:62"]
 def Huwelijksdossier.vrij (d : Huwelijksdossier) (h : Huwelijksvoornemen) : Bool :=
-  !d.stuitingen.any (·.staatOpen) && d.gemeld.any (binnenHuwelijksvenster · h.op.nr d.vrijstelling) && (!h.griffieRaadplegen || d.griffieGeraadpleegd) &&
+  !d.stuitingen.any (·.staatOpen) && d.gemeld.any (binnenHuwelijksvenster · h.op.nr d.vrijstelling) && (!h.griffieRaadplegen || d.griffieGeraadpleegdOp.any (· ≤ h.op.nr)) &&
     (!(d.partnerEen.verblijfOpnieuwNagaan || d.partnerAnder.verblijfOpnieuwNagaan) || d.verblijfOpnieuwNagegaan) &&
     (art1_58_weigeringen d.partnerEen d.partnerAnder h.op.nr d.oordeelSchijnhuwelijk).isEmpty
 
@@ -844,18 +846,20 @@ theorem art1_56_stuitingTelt (h : Huwelijksvoornemen) (d : Huwelijksdossier) (s 
   cases c : s.staatOpen <;> simp [magVoltrekken, Huwelijksdossier.vrij, c]
 
 /-- **Gaf de kantonrechter toestemming voor een huwelijk van iemand onder curatele, dan trouwt de ambtenaar het paar niet voordat hij dat bij de griffie heeft nagevraagd.** Het paar hoeft daar niet op te wachten: de wachttijd loopt vanaf de melding, dus belt de ambtenaar
-op de trouwdag zelf, dan is dat op tijd. Gaf de curator toestemming, dan hoeft hij niets na te vragen. -/
-theorem art1_44_griffie (h : Huwelijksvoornemen) (d : Huwelijksdossier) (t : Rechterstoestemming) (k : h.een.toestemmingKantonrechter = some t ∨ h.ander.toestemmingKantonrechter = some t) :
-    magVoltrekken h { d with griffieGeraadpleegd := false } = false ∧
+op de trouwdag zelf, dan is dat op tijd; een dag later niet. Gaf de curator toestemming, of is de curatele intussen opgeheven, dan hoeft hij niets na te vragen. -/
+theorem art1_44_griffie (h : Huwelijksvoornemen) (d : Huwelijksdossier) (a : Aanstaande) (ha : a = h.een ∨ a = h.ander)
+    (c : a.curatele.isSome = true) (k : a.toestemmingKantonrechter.isSome = true) :
+    magVoltrekken h { d with griffieGeraadpleegdOp := none } = false ∧
       (let een : Aanstaande := { geboren := ⟨1990, 1, 1⟩, curatele := some .toestand, toestemmingKantonrechter := some { beschikking := Datum.nr ⟨2023, 12, 1⟩ } }
        let paar : Huwelijksvoornemen := { een := een, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 23⟩ }
        let melding : Option Dag := ({ voornemen := paar, op := Datum.nr ⟨2024, 2, 9⟩ } : Meldsituatie).kenbaarOp { gegevens := Huwelijksgegeven.alle }
-       let dossier : Huwelijksdossier := { gemeente := "Zwolle", gemeld := melding, griffieGeraadpleegd := true }
-       magVoltrekken paar dossier = true ∧ magVoltrekken paar { dossier with griffieGeraadpleegd := false } = false) ∧
+       let dossier : Huwelijksdossier := { gemeente := "Zwolle", gemeld := melding, griffieGeraadpleegdOp := some paar.op.nr }
+       magVoltrekken paar dossier = true ∧ magVoltrekken paar { dossier with griffieGeraadpleegdOp := some (paar.op.nr + 1) } = false ∧ magVoltrekken paar { dossier with griffieGeraadpleegdOp := none } = false ∧
+         magVoltrekken { paar with een := { een with curatele := none } } { dossier with griffieGeraadpleegdOp := none } = true) ∧
       (let een : Aanstaande := { geboren := ⟨1990, 1, 1⟩, curatele := some .drankOfDrugs, toestemmingCurator := true }
        magVoltrekken { een := een, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 23⟩ } { gemeente := "Zwolle", gemeld := some (Datum.nr ⟨2024, 2, 9⟩) } = true) := by
   refine ⟨?_, by decide +kernel, by decide +kernel⟩
-  have g : h.griffieRaadplegen = true := by rcases k with k | k <;> simp [Huwelijksvoornemen.griffieRaadplegen, k]
+  have g : h.griffieRaadplegen = true := by rcases ha with rfl | rfl <;> simp [Huwelijksvoornemen.griffieRaadplegen, c, k]
   simp [magVoltrekken, Huwelijksdossier.vrij, g]
 
 /-- **Uitwijken naar een andere gemeente helpt niet tegen een stuiting**: is in Zwolle geldig gestuit, dan mag het paar ook in Assen niet trouwen. -/

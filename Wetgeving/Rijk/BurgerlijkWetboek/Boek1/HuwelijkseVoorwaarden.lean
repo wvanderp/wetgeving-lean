@@ -466,7 +466,8 @@ theorem art1_133_134_herkomst (w : Nat) (t : Bool) :
       ({ waarde := w, tijdensVerrekenplicht := false } : Vermogenspost).telt = false := by cases t <;> exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Art. 1:133 lid 2, 1:134 en 1:136 lid 1: voor welk bedrag de post tot het te verrekenen vermogen hoort. Is het goed "onder aanwending van te verrekenen vermogen" verkregen, dan voor het aandeel van art. 1:136, ook als het beding alleen over inkomsten gaat;
-bepalen de voorwaarden zelf iets over de post, dan geldt dat (art. 1:132 lid 2). Anders telt hij helemaal of niet. -/
+bepalen de voorwaarden zelf iets over de post, dan geldt dat (art. 1:132 lid 2). Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
+apart. Andere lezing: het geschonken deel blijft er volgens art. 1:133 lid 2 en 1:134 buiten. -/
 @[artikel "1:132" 2, artikel "1:133" 2, artikel "1:134", artikel "1:136" 1]
 def Vermogenspost.teVerrekenenDeel (p : Vermogenspost) (b : Verrekenbeding := {}) : Nat :=
   match p.volgensVoorwaarden, p.verkregenMet with
@@ -527,6 +528,13 @@ theorem art1_135_lid3_nietMeer (p : Vermogenspost) (b : Verrekenbeding) (o d : B
   refine ⟨?_, by simp [art1_135_lid3_vergoeding], by simp [art1_135_lid3_vergoeding, teVerrekenen, Verrekenbeding.afdelingGeldt], by simp [art1_135_lid3_vergoeding, teVerrekenen, Verrekenbeding.afdelingGeldt]⟩
   simp only [art1_135_lid3_vergoeding]
   split <;> omega
+
+/-- **Koopt iemand een huis voor de helft van de waarde van zijn vader en betaalt hij alles van zijn loon, dan telt het hele huis mee**, ook al is de andere helft een gift waarvan de vader verrekening uitsloot (gekozen lezing). Is niets uit
+te verrekenen vermogen betaald, dan telt het voor niets mee. -/
+theorem art1_136_deelsGeschonken (w : Nat) :
+    let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, herkomst := .erfenisOfGift, uitgeslotenDoorGever := true, verkregenMet := some { tegenprestatie := 150000, uitTeVerrekenen := uitLoon } }
+    (huis 150000).teVerrekenenDeel = w ∧ (huis 0).teVerrekenenDeel = 0 := by
+  simp [Vermogenspost.teVerrekenenDeel, art1_136_aandeel, Verwerving.aangewend]
 
 /-- **Koopt hij van zijn nooit verrekende loon een huis, dan hoort dat huis bij de verrekening, ook als alleen verrekening van inkomsten is afgesproken**, en verzwijgt hij het, dan is hij de hele waarde kwijt. Kwam de helft van de prijs uit een erfenis, dan telt
 de andere helft mee, ook bij een beding over al het vermogen; kwam alles daaruit, dan niets. De voorwaarden kunnen anders bepalen. -/
@@ -817,32 +825,32 @@ theorem art1_141_lid1_belegd (s v : Nat) (u : Dag) :
       ({ laatsteDag := Datum.nr ⟨2024, 12, 31⟩ } : Verrekentijdvak).looptTot e = Datum.nr ⟨2024, 7, 1⟩ ∧ ({ laatsteDag := Datum.nr ⟨2023, 12, 31⟩ } : Verrekentijdvak).looptTot e = Datum.nr ⟨2023, 12, 31⟩ := by
   refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [Verrekentijdvak.looptTot, art1_142_peildatum, Gemeenschapseinde.ontbondenOp] <;> decide +kernel
 
-/-- Art. 1:141 lid 3: is er een tijdvak waarover niet is afgerekend? Eén is genoeg: dan is aan de verrekenplicht "niet [...] voldaan". `peil`: het tijdstip van art. 1:142. Gekozen lezing: het tijdvak dat dan nog loopt, telt niet; de plicht daarover
-eindigt pas op dat
-tijdstip (lid 2), dus er was nog niets af te rekenen. Hetzelfde geldt als het tijdvak voorbij is, maar de termijn die de voorwaarden voor de afrekening geven nog loopt. Noemen zij geen termijn, dan moet er meteen na het tijdvak worden
-afgerekend. Andere lezing: elk tijdvak zonder afrekening telt, ook het lopende of een waarvan de termijn nog loopt. -/
-@[artikel "1:141" 2, artikel "1:141" 3]
-def nietNageleefd (tijdvakken : List Verrekentijdvak) (peil : Dag) : Bool := tijdvakken.any fun t => !t.afgerekend && decide (t.laatsteDag < peil) && t.afrekenenVoor.all fun d => decide (d < peil)
-
-/-- Art. 1:141 lid 3: welk vermogen wordt "bij het einde van het huwelijk" vermoed te zijn gevormd uit wat verrekend had moeten worden? Al het vermogen dat er dan is. `bewezenAnders`: het deel waarvan het tegendeel vaststaat of waarvoor redelijkheid en
-billijkheid anders meebrengen. -/
+/-- De dag waarop het huwelijk of partnerschap zelf eindigt, die na de peildatum van art. 1:142 kan liggen: bij een verzoek de dag waarop de uitspraak werkt, bij wederzijds goedvinden de inschrijving. Bij scheiding van tafel en bed en bij opheffing
+duurt het huwelijk voort; dan is het de dag waarop die werkt. -/
 @[artikel "1:141" 3]
-def art1_141_vermogen (huwelijkGeeindigd : Bool) (tijdvakken : List Verrekentijdvak) (peil : Dag) (eindvermogen bewezenAnders : Nat) : Nat :=
-  if huwelijkGeeindigd && nietNageleefd tijdvakken peil then eindvermogen - bewezenAnders else 0
+def Gemeenschapseinde.huwelijkEindigtOp : Gemeenschapseinde → Dag
+  | .overlijden d | .verzoek _ d | .wederzijdsGoedvinden _ d | .vermissingEnNieuwHuwelijk _ d | .huwelijkseVoorwaarden d => d
+
+/-- Art. 1:141 lid 3: is er een tijdvak waarover niet is afgerekend? Eén is genoeg: dan is "bij het einde van het huwelijk" (`einde`) aan de verrekenplicht "niet [...] voldaan". `peil`: het tijdstip van art. 1:142.
+Gekozen lezing: het tijdvak dat op de peildatum nog loopt, telt niet; de plicht daarover eindigt pas op dat tijdstip (lid 2). Een tijdvak dat toen al voorbij was, telt ook niet als de termijn die de voorwaarden voor de afrekening geven,
+bij het einde van het huwelijk nog loopt. Noemen zij geen termijn, dan moet er meteen na het tijdvak worden afgerekend. Andere lezing: elk tijdvak zonder afrekening telt, ook het lopende of een waarvan de termijn nog loopt. -/
+@[artikel "1:141" 2, artikel "1:141" 3]
+def nietNageleefd (tijdvakken : List Verrekentijdvak) (peil einde : Dag) : Bool :=
+  tijdvakken.any fun t => !t.afgerekend && decide (t.laatsteDag < peil) && decide (t.afrekenenVoor.getD t.laatsteDag < einde)
+
+/-- Art. 1:141 lid 3: welk vermogen wordt "bij het einde van het huwelijk" vermoed te zijn gevormd uit wat verrekend had moeten worden? Al het vermogen dat er dan is. `einde`: de dag waarop het huwelijk is geëindigd; `none`: het duurt nog.
+`bewezenAnders`: het deel waarvan het tegendeel vaststaat of waarvoor redelijkheid en billijkheid anders meebrengen. -/
+@[artikel "1:141" 3]
+def art1_141_vermogen (einde : Option Dag) (tijdvakken : List Verrekentijdvak) (peil : Dag) (eindvermogen bewezenAnders : Nat) : Nat :=
+  if einde.any (nietNageleefd tijdvakken peil) then eindvermogen - bewezenAnders else 0
 
 /-- **Een vergeten jaarlijkse verrekening wordt een finale**: zonder tegenbewijs wordt aan het einde al het vermogen gedeeld. Eén overgeslagen jaar is genoeg. Zolang het huwelijk duurt, geldt het vermoeden niet. Wie elk jaar netjes
 afrekende en halverwege het jaar gaat scheiden, heeft er geen last van (gekozen lezing). -/
-theorem art1_141_vergeten (a b x p : Nat) (t : Verrekentijdvak) (ts : List Verrekentijdvak) (h : t.afgerekend = false) (k : t.laatsteDag < p) (z : t.afrekenenVoor = none) :
-    art1_135_betaling (art1_141_vermogen true (t :: ts) p a 0) (art1_141_vermogen true (t :: ts) p b 0) = art1_135_betaling a b ∧ art1_141_vermogen true (ts ++ [t]) p a x = a - x ∧ art1_141_vermogen false (t :: ts) p a x = 0 ∧
-      art1_141_vermogen true [{ t with afgerekend := true }] p a x = 0 ∧ art1_141_vermogen true [{ t with afgerekend := true }, { t with laatsteDag := p }] p a x = 0 := by simp [art1_141_vermogen, nietNageleefd, h, k, z]
-
-/-- **Mochten zij volgens de voorwaarden tot 1 juli 2024 over 2023 afrekenen, dan maakt een verzoek op 2 januari 2024 de verrekening niet finaal**, en een verzoek op 2 juli wel. Noemen de voorwaarden geen termijn, dan is het op 2 januari al te laat. -/
-theorem art1_141_lid3_termijnLoopt (a : Nat) :
-    let t : Verrekentijdvak := { laatsteDag := Datum.nr ⟨2023, 12, 31⟩, afrekenenVoor := some (Datum.nr ⟨2024, 7, 1⟩) }
-    art1_141_vermogen true [t] (Datum.nr ⟨2024, 1, 2⟩) a 0 = 0 ∧ art1_141_vermogen true [t] (Datum.nr ⟨2024, 7, 1⟩) a 0 = 0 ∧ art1_141_vermogen true [t] (Datum.nr ⟨2024, 7, 2⟩) a 0 = a ∧
-      art1_141_vermogen true [{ t with afrekenenVoor := none }] (Datum.nr ⟨2024, 1, 2⟩) a 0 = a := by
-  have h (t : Verrekentijdvak) (p : Dag) (b : Bool) (e : nietNageleefd [t] p = b) : art1_141_vermogen true [t] p a 0 = if b then a else 0 := by simp [art1_141_vermogen, e]
-  exact ⟨h _ _ false (by decide +kernel), h _ _ false (by decide +kernel), h _ _ true (by decide +kernel), h _ _ true (by decide +kernel)⟩
+theorem art1_141_vergeten (a b x p e : Nat) (t : Verrekentijdvak) (ts : List Verrekentijdvak) (h : t.afgerekend = false) (k : t.laatsteDag < p) (m : p ≤ e) (z : t.afrekenenVoor = none) :
+    art1_135_betaling (art1_141_vermogen (some e) (t :: ts) p a 0) (art1_141_vermogen (some e) (t :: ts) p b 0) = art1_135_betaling a b ∧ art1_141_vermogen (some e) (ts ++ [t]) p a x = a - x ∧
+      art1_141_vermogen none (t :: ts) p a x = 0 ∧ art1_141_vermogen (some e) [{ t with afgerekend := true }] p a x = 0 ∧
+      art1_141_vermogen (some e) [{ t with afgerekend := true }, { t with laatsteDag := p }] p a x = 0 := by
+  simp [art1_141_vermogen, nietNageleefd, h, k, z, Nat.lt_of_lt_of_le k m]
 
 /-- Hoe een echtgenoot een onderneming heeft. -/
 @[artikel "1:141" 4, artikel "1:141" 5]
@@ -885,10 +893,10 @@ def art1_143_beschrijving (e : Gemeenschapseinde) (verzoeker tegen : Verrekenpar
 vereist WetboekVanBurgerlijkeRechtsvordering art "671" voor art1_143_beschrijving omdat "art. 1:143 lid 2: de boedelbeschrijving volgens art. 671–676 en 679 Rv"
 
 /-- Art. 1:141 lid 3, laatste zin: ook bij een niet nageleefde periodieke verrekening kan een beschrijving worden gevraagd. Of er een tijdvak openstaat,
-hangt af van de afgesproken peildatum als die er is (zoals bij `art1_141_vermogen`), en van wat op dag `op` al had moeten zijn afgerekend; vanaf wanneer de beschrijving kan, volgt uit art. 1:143, waar de afspraak niet telt. -/
+hangt af van de afgesproken peildatum als die er is (zoals bij `art1_141_vermogen`), en van wat bij het einde van het huwelijk, of op dag `op` als dat eerder is, al had moeten zijn afgerekend; vanaf wanneer de beschrijving kan, volgt uit art. 1:143, waar de afspraak niet telt. -/
 @[artikel "1:141" 3, artikel "1:142" 2, artikel "1:143" 1]
 def art1_141_lid3_beschrijving (tijdvakken : List Verrekentijdvak) (e : Gemeenschapseinde) (verzoeker tegen : Verrekenpartij) (op : Dag) (afgesproken : Option (Afwijkingsvorm × Dag) := none) : Bool :=
-  nietNageleefd tijdvakken (min op (art1_142_peildatum e afgesproken)) && art1_143_beschrijving e verzoeker tegen op
+  nietNageleefd tijdvakken (min op (art1_142_peildatum e afgesproken)) (min op e.huwelijkEindigtOp) && art1_143_beschrijving e verzoeker tegen op
 
 /-- **De weduwe kan van de erfgenamen een beschrijving vragen, en zij van haar, vanaf het overlijden.** Een legataris kan het niet. Is elk jaar netjes afgerekend, dan valt er op grond van art. 1:141 niets te beschrijven. -/
 theorem art1_143_lid3_erfgenamen (d op : Dag) (h : d ≤ op) (t : Verrekentijdvak) (l : t.laatsteDag < d) (z : t.afrekenenVoor = none) (v w : Verrekenpartij) :
@@ -897,9 +905,22 @@ theorem art1_143_lid3_erfgenamen (d op : Dag) (h : d ≤ op) (t : Verrekentijdva
       (0 < d → art1_143_beschrijving e v w (d - 1) = false) ∧ art1_141_lid3_beschrijving [{ t with afgerekend := false }] e v w op = art1_143_beschrijving e v w op ∧
       art1_141_lid3_beschrijving [{ t with afgerekend := true }] e v w op = false := by
   refine ⟨by simp [art1_143_beschrijving, Verrekenpartij.telt, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, h], by simp [art1_143_beschrijving, Verrekenpartij.telt, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, h],
-    by simp [art1_143_beschrijving, Verrekenpartij.telt], fun k => ?_, by simp [art1_141_lid3_beschrijving, nietNageleefd, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, l, z, Nat.min_eq_right h], by simp [art1_141_lid3_beschrijving, nietNageleefd]⟩
+    by simp [art1_143_beschrijving, Verrekenpartij.telt], fun k => ?_, by simp [art1_141_lid3_beschrijving, nietNageleefd, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, Gemeenschapseinde.huwelijkEindigtOp, l, z, Nat.min_eq_right h], by simp [art1_141_lid3_beschrijving, nietNageleefd]⟩
   have n : ¬ d ≤ d - 1 := Nat.not_le.2 (Nat.sub_lt k Nat.one_pos)
   simp [art1_143_beschrijving, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, n]
+
+/-- **Mochten zij volgens de voorwaarden tot 1 juli 2024 over 2023 afrekenen en vraagt een van hen op 2 januari echtscheiding, dan hangt het van het einde van het huwelijk af of de verrekening finaal wordt**: eindigt het op 1 juli, dan
+niet, eindigt het op 2 juli of 1 december zonder afrekening, dan wel. De beschrijving kan dan ook vanaf 2 juli. Zonder termijn in de voorwaarden was het op 2 januari al te laat. Het jaar 2024 telt nooit, ook niet als het huwelijk pas in
+2025 eindigt, want het liep op de peildatum nog. -/
+theorem art1_141_lid3_termijnLoopt (a : Nat) :
+    let t : Verrekentijdvak := { laatsteDag := Datum.nr ⟨2023, 12, 31⟩, afrekenenVoor := some (Datum.nr ⟨2024, 7, 1⟩) }
+    let verzoek := Datum.nr ⟨2024, 1, 2⟩
+    let finaal (t : Verrekentijdvak) (einde : Datum) := art1_141_vermogen (some einde.nr) [t] verzoek a 0
+    let beschrijving (op : Datum) := art1_141_lid3_beschrijving [t] (.verzoek verzoek (Datum.nr ⟨2024, 12, 1⟩)) .echtgenoot .echtgenoot op.nr
+    finaal t ⟨2024, 7, 1⟩ = 0 ∧ finaal t ⟨2024, 7, 2⟩ = a ∧ finaal t ⟨2024, 12, 1⟩ = a ∧ finaal { t with afrekenenVoor := none } ⟨2024, 1, 3⟩ = a ∧
+      finaal { laatsteDag := Datum.nr ⟨2024, 12, 31⟩ } ⟨2025, 2, 1⟩ = 0 ∧ [(⟨2024, 7, 1⟩ : Datum), ⟨2024, 7, 2⟩, ⟨2024, 12, 1⟩].map beschrijving = [false, true, true] := by
+  have h (t : Verrekentijdvak) (p e : Dag) (b : Bool) (n : nietNageleefd [t] p e = b) : art1_141_vermogen (some e) [t] p a 0 = if b then a else 0 := by simp [art1_141_vermogen, n]
+  exact ⟨h _ _ _ false (by decide +kernel), h _ _ _ true (by decide +kernel), h _ _ _ true (by decide +kernel), h _ _ _ true (by decide +kernel), h _ _ _ false (by decide +kernel), by decide +kernel⟩
 
 /-- **Spraken zij een latere peildatum af, dan telt die ook voor de beschrijving bij een vergeten verrekening.** Verzoek op 15 december 2023, op schrift peildatum 1 februari 2024, over 2023 niet afgerekend: vanaf 1 januari 2024 kan de beschrijving, en in december nog
 niet. Zonder de afspraak liep 2023 op de peildatum nog en is er niets vergeten. -/

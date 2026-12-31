@@ -125,7 +125,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
 - **1:44 lid 1**: het voornemen is pas "kenbaar gemaakt" als alle gegevens die nodig zijn, zijn verstrekt; dan pas beginnen de termijnen van 1:46, 1:49 en 1:62 (`art1_44_neefEnNicht`). Andere lezing: ook een
   onvolledige melding telt.
-- **1:44 lid 1 onder b**: de ambtenaar moet een toestemming van de rechter bij de griffie hebben nagevraagd voordat hij het huwelijk voltrekt; de wachttijd loopt intussen door (`art1_44_griffie`). Andere lezing: het artikel
+- **1:44 lid 1 onder b**: de ambtenaar moet een toestemming van de rechter bij de griffie hebben nagevraagd voordat hij het huwelijk voltrekt, op de trouwdag zelf nog op tijd; de wachttijd loopt intussen door (`art1_44_griffie`). Andere lezing: het artikel
   noemt geen moment, dus een verzuim houdt de voltrekking niet tegen.
 - **1:46 en 1:49 lid 2**: "te rekenen vanaf de datum waarop" telt de dag van de melding mee, dus op dezelfde datum een jaar (of achttien maanden) later is het te laat (`art1_46_62_venster`, `art1_49_vanafMelding`),
   net als bij 1:19k lid 3. Andere lezing: op die datum kan het nog.
@@ -151,10 +151,12 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   (`art1_133_134_herkomst`). Andere lezing: de uitsluiting gaat op die goederen over.
 - **1:135 lid 2**: deed iemand mee die zijn goederen niet vrij beheert, zonder goedkeuring van de kantonrechter, dan is de verrekening nietig, ook als de ander niet meedeed (`art1_135_lid2_samenloop`). Andere lezing: 3:195 lid 1
   gaat dan voor, en een notariële akte is alleen vernietigbaar.
+- **1:136 lid 1**: is een goed voor een deel geschonken en de prijs uit te verrekenen vermogen betaald, dan telt het hele goed mee, want 1:136 kijkt alleen naar de tegenprestatie (`art1_136_deelsGeschonken`). Andere lezing: het
+  geschonken deel blijft er volgens 1:133 lid 2 en 1:134 buiten.
 - **1:138 lid 2**: "jaarlijks" om een opgave vragen kan een vol jaar na de vorige keer (`art1_138_139_opgave`). Andere lezing: een keer per kalenderjaar.
-- **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Dat geldt ook als het
-  tijdvak voorbij is, maar de termijn die de voorwaarden voor de afrekening geven nog loopt (`art1_141_lid3_termijnLoopt`); zonder zo'n termijn moet er meteen na het tijdvak worden afgerekend. Andere lezing: elk tijdvak zonder
-  afrekening telt.
+- **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Een tijdvak dat toen
+  al voorbij was, telt ook niet als de termijn die de voorwaarden voor de afrekening geven bij het einde van het huwelijk nog loopt (`art1_141_lid3_termijnLoopt`); zonder zo'n termijn moet er meteen na het tijdvak worden afgerekend.
+  Andere lezing: elk tijdvak zonder afrekening telt.
 - **1:142 lid 2**: van de peildatum bij overlijden, vermissing en opheffing bij huwelijkse voorwaarden kan niet worden afgeweken, ook niet in huwelijkse voorwaarden (`art1_142_alsGemeenschap`). Andere lezing: lid 2 staat voor de
   andere gevallen alleen een lichtere vorm toe, en huwelijkse voorwaarden kunnen van alle onderdelen afwijken (1:132 lid 2).
 - **1:156 lid 3**: de rechter kan ook voorwaarden stellen zonder een termijn, en omgekeerd (`art1_156_lid3_korter`). Andere lezing: alleen allebei samen, want er staat "voorwaarden en [...] een termijn".
@@ -175,6 +177,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   vaststelling werkt terug.
 - **1:228 lid 1 onder f**: het jaar van verzorging moet vol zijn op de dag van de uitspraak en hoeft niet aaneengesloten te zijn (`art1_228_jaar`). Andere lezing: vol op de dag van het verzoek.
 - **1:229 lid 4**: ook een adoptiefouder en de levensgezel die het kind later adopteert, hebben samen gezag (`art1_229_lid4_altijd`). Andere lezing: alleen wie samen adopteren.
+- **1:229 lid 5**: is de omgang met een vroegere ouder voor bepaalde tijd ontzegd, dan geldt een eerdere regeling daarna weer (`art1_229_lid5_bepaaldeTijd`). Andere lezing: de ontzegging komt voor de regeling in de plaats, en er is
+  een nieuwe nodig.
 - **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn. Adoptie na het overlijden kan ook als zij een band met een andere ouder verbreekt. Andere lezing: dan niet, omdat de
   tweede zin de hele eerste zin opzij zet.
 - **1:234 lid 3**: wat minderjarigen van zijn leeftijd gewoonlijk zelf doen, kan een kind ook als zijn ouder het had verboden (`art1_234_lid3_weigering`). Andere lezing: de weigering weerlegt de veronderstelde
