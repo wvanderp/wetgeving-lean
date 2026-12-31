@@ -345,7 +345,8 @@ theorem art1_96a_alleenGift (u p t : Nat) (d g : Bool) :
     art1_96a_vergoeding d false u p t = 0 ∧ art1_96a_vergoeding false g u p t = 0 ∧ art1_96a_vergoeding true true 100000 50 200 = 25000 := by
   refine ⟨by simp [art1_96a_vergoeding], by simp [art1_96a_vergoeding], by decide⟩
 
-/-- Art. 1:96b: anders afspreken mag, wat niet nauwkeurig vaststaat wordt geschat (en van die schatting gaat niets meer af), en "voor zover" met het `betaald` bedrag een eigen verbintenis is nagekomen (`nakoming`), is er geen vergoeding (art. 1:87 lid 4, tweede zin). -/
+/-- Art. 1:96b: anders afspreken mag, wat niet nauwkeurig vaststaat wordt geschat (en van die schatting gaat niets meer af), en "voor zover" met het `betaald` bedrag een eigen verbintenis is nagekomen (`nakoming`), is er geen vergoeding (art. 1:87
+lid 4, tweede zin). -/
 @[artikel "1:96b", artikel "1:87" 4]
 def art1_96b_vergoeding (wettelijk afspraak : Option Nat) (betaald nakoming schatting : Nat) : Nat :=
   match afspraak with
@@ -526,7 +527,8 @@ theorem art1_99_eerderDanHuwelijk (t i u d : Dag) (h : i ≤ d) (_nogGetrouwd : 
       art1_94_lid1_bestaat t true none d = false := by
   simp [art1_94_lid1_bestaat, Gemeenschapseinde.ontbondenOp, Huwelijksgoed.inGemeenschap, Nat.not_lt.2 h]
 
-/-- Art. 1:99 lid 2 en 1:120 lid 2: kan de ontbinding op dag `op` aan een derde worden tegengeworpen? Alleen als de gemeenschap dan al is ontbonden. Bij b tot en met e aan wie het niet wist alleen als het verzoek of de overeenkomst in het huwelijksgoederenregister stond; bij g alleen als de
+/-- Art. 1:99 lid 2 en 1:120 lid 2: kan de ontbinding op dag `op` aan een derde worden tegengeworpen? Alleen als de gemeenschap dan al is ontbonden. Bij b tot en met e aan wie het niet wist alleen als het verzoek of de overeenkomst in het
+huwelijksgoederenregister stond; bij g alleen als de
 voorwaarden er "ten minste veertien dagen" in stonden. `ingeschreven`: de dag van inschrijving. Dat voorwaarden ook geldig moeten zijn, staat bij `HuwelijkseVoorwaarden.tegenDerde`. -/
 @[artikel "1:99" 2, artikel "1:120" 2]
 def Gemeenschapseinde.tegenDerde (derdeOnkundig : Bool) (ingeschreven : Option Dag) (op : Dag) (e : Gemeenschapseinde) : Bool := decide (e.ontbondenOp ≤ op) && match e with
@@ -549,7 +551,8 @@ theorem art1_99_lid2_onkundig (i u w d op : Dag) (hi : i ≤ op) (hd : d ≤ op)
 def art1_99_lid3_doorgelopen (kanNietMeerLeiden andereGrond : Bool) : Bool := kanNietMeerLeiden && !andereGrond
 
 /-- Art. 1:99 lid 3, tweede zin: gold er voor een handeling op dag `handeling` een gemeenschap, als op dag `blijkt` vaststaat dat het verzoek (of de overeenkomst) van dag `verzoek` nergens toe leidt? De gemeenschap geldt als doorgelopen, maar
-"nochtans wordt de geldigheid van rechtshandelingen" uit de tussentijd "beoordeeld naar het tijdstip van de handeling", en toen was zij ontbonden. Heeft zich "een andere grond voor ontbinding" voorgedaan (`andereGrond`), zoals een overlijden, dan is zij vanaf dat tijdstip ontbonden. -/
+"nochtans wordt de geldigheid van rechtshandelingen" uit de tussentijd "beoordeeld naar het tijdstip van de handeling", en toen was zij ontbonden. Heeft zich "een andere grond voor ontbinding" voorgedaan (`andereGrond`), zoals een overlijden, dan is
+zij vanaf dat tijdstip ontbonden. -/
 @[artikel "1:99" 3]
 def art1_99_lid3_voorGeldigheid (verzoek blijkt handeling : Dag) (andereGrond : Option Gemeenschapseinde := none) : Bool :=
   (decide (handeling < verzoek) || decide (blijkt ≤ handeling)) && andereGrond.all fun e => decide (handeling < e.ontbondenOp)

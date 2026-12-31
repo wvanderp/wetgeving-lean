@@ -297,6 +297,21 @@ structure Verrekenbeding where
 @[artikel "1:132" 1]
 def Verrekenbeding.afdelingGeldt (b : Verrekenbeding) : Bool := b.bijHuwelijkseVoorwaarden && (b.overInkomsten || b.overVermogen)
 
+/-- Waarover kan worden verrekend. -/
+@[artikel "1:132" 1, artikel "1:133" 1, artikel "1:133" 2]
+inductive Verrekensoort where
+  /-- "inkomsten", zoals loon, winst of rente. -/
+  | inkomsten
+  /-- "vermogen", zoals een prijs in de loterij of een huis. -/
+  | vermogen
+  deriving DecidableEq, Repr
+
+/-- Art. 1:132 lid 1 en 1:133 lid 2: ziet het beding hierop? "Verrekening van inkomsten of van vermogen": een beding over alleen inkomsten gaat niet over vermogen, en omgekeerd. -/
+@[artikel "1:132" 1, artikel "1:133" 2]
+def Verrekenbeding.omvat (b : Verrekenbeding) : Verrekensoort → Bool
+  | .inkomsten => b.overInkomsten
+  | .vermogen => b.overVermogen
+
 /-- Hoe de echtgenoten iets afspraken. -/
 @[artikel "1:132" 2, artikel "1:142" 2]
 inductive Afwijkingsvorm where
@@ -320,7 +335,9 @@ structure Afwijking where
   deriving DecidableEq, Repr
 
 /-- Art. 1:132 lid 2: mag het? Bij huwelijkse voorwaarden mag van de afdeling worden afgeweken, "tenzij anders is bepaald". Anders bepaald is het voor art. 1:138 lid 2, 1:139, 1:140 en 1:143, voor de termijn van art. 1:141 lid 6 ("kan niet
-worden verkort"), en voor art. 1:142 lid 1: alleen onder b tot en met f, en daar volstaat een geschrift. -/
+worden verkort"), en voor art. 1:142 lid 1: alleen onder b tot en met f, en daar volstaat een geschrift. Gekozen lezing: van onder a, g en h (overlijden, vermissing
+en opheffing bij huwelijkse voorwaarden) kan ook bij huwelijkse voorwaarden niet worden afgeweken, want lid 2 zegt van welke onderdelen het wel kan. Andere lezing: lid 2 staat voor b tot en met f alleen een lichtere vorm toe, en voor a, g en h geldt art. 1:132
+lid 2, want anders dan bij art. 1:138, 1:139, 1:140 en 1:143 staat er niet dat het niet kan. -/
 @[artikel "1:132" 2, artikel "1:138" 2, artikel "1:139" 3, artikel "1:140" 3, artikel "1:141" 6, artikel "1:142" 2, artikel "1:143" 4]
 def Afwijking.mag (a : Afwijking) : Bool :=
   decide (132 ≤ a.artikel) && decide (a.artikel ≤ 143) && match a.artikel, a.lid with
@@ -356,7 +373,8 @@ def art1_142_peildatum (e : Gemeenschapseinde) (afgesproken : Option (Afwijkings
   | some (vorm, d) => if ({ artikel := 142, onderdeel := some e.onderdeel142, vorm := vorm } : Afwijking).mag then d else e.ontbondenOp
   | none => e.ontbondenOp
 
-/-- **Lid 2 laat op schrift een andere peildatum toe voor b tot en met f, niet bij overlijden, vermissing of een opheffing bij huwelijkse voorwaarden.** Een mondelinge afspraak telt nooit. Zonder afspraak valt de datum samen met die van de
+/-- **Lid 2 laat op schrift een andere peildatum toe voor b tot en met f, niet bij overlijden, vermissing of een opheffing bij huwelijkse voorwaarden**, ook niet in huwelijkse voorwaarden (gekozen lezing bij `Afwijking.mag`). Een mondelinge afspraak
+telt nooit. Zonder afspraak valt de datum samen met die van de
 gemeenschap. -/
 @[artikel "1:142" 2]
 theorem art1_142_alsGemeenschap (e : Gemeenschapseinde) (d u x : Dag) (v : Afwijkingsvorm) :
@@ -388,6 +406,8 @@ inductive Vermogensherkomst where
 @[artikel "1:133" 2, artikel "1:134"]
 structure Vermogenspost where
   waarde : Nat
+  /-- Inkomsten of vermogen; van belang als het beding maar over een van de twee gaat. -/
+  soort : Verrekensoort := .vermogen
   tijdensVerrekenplicht : Bool := true
   herkomst : Vermogensherkomst := .gewoon
   /-- Wat de voorwaarden over deze post bepalen (art. 1:132 lid 2): `some true`: hij telt mee, `some false`: niet, `none`: zij zwijgen. -/
@@ -403,10 +423,10 @@ def Vermogensherkomst.uitTeSluiten : Vermogensherkomst → Bool
   | .erfenisOfGift | .vruchtVanErfenisOfGift => true
   | _ => false
 
-/-- Art. 1:133 lid 2 en 1:134: telt de post mee? -/
-@[artikel "1:133" 2, artikel "1:134"]
-def Vermogenspost.telt (p : Vermogenspost) : Bool :=
-  p.volgensVoorwaarden.getD (p.tijdensVerrekenplicht && p.herkomst == .gewoon) && !(p.uitgeslotenDoorGever && p.herkomst.uitTeSluiten)
+/-- Art. 1:133 lid 2 en 1:134: telt de post mee bij dit beding? Zonder nadere bepaling over de post alleen wat het beding omvat. -/
+@[artikel "1:132" 1, artikel "1:133" 2, artikel "1:134"]
+def Vermogenspost.telt (p : Vermogenspost) (b : Verrekenbeding := {}) : Bool :=
+  p.volgensVoorwaarden.getD (b.omvat p.soort && p.tijdensVerrekenplicht && p.herkomst == .gewoon) && !(p.uitgeslotenDoorGever && p.herkomst.uitTeSluiten)
 
 /-- **Een huis dat van een erfenis is gekocht, telt net zo min mee als de erfenis zelf.** Bepalen de voorwaarden dat alles meetelt, dan kan de erflater zijn erfenis en de rente daarop daarbuiten houden, maar de legitieme niet; dat goed heeft de
 dochter niet van hem gekregen maar opgeëist. -/
@@ -418,12 +438,16 @@ theorem art1_133_134_herkomst (w : Nat) (t : Bool) :
 
 /-- Wat een echtgenoot aan te verrekenen vermogen heeft. Houden de voorwaarden geen verrekenplicht in, dan niets. -/
 @[artikel "1:132" 1, artikel "1:133" 2]
-def teVerrekenen (b : Verrekenbeding) (ps : List Vermogenspost) : Nat := if b.afdelingGeldt then ((ps.filter (·.telt)).map (·.waarde)).sum else 0
+def teVerrekenen (b : Verrekenbeding) (ps : List Vermogenspost) : Nat := if b.afdelingGeldt then ((ps.filter (·.telt b)).map (·.waarde)).sum else 0
 
-/-- **Sluiten zij alleen de gemeenschap uit, zonder verrekenbeding, dan valt er niets te verrekenen**; is alleen verrekening van inkomsten afgesproken, dan gelden de regels wel. -/
-theorem art1_132_lid1_koudeUitsluiting (ps : List Vermogenspost) :
-    teVerrekenen { overInkomsten := false, overVermogen := false } ps = 0 ∧ teVerrekenen { overVermogen := false } ps = teVerrekenen {} ps ∧ teVerrekenen { overInkomsten := false } ps = teVerrekenen {} ps ∧
-      teVerrekenen { bijHuwelijkseVoorwaarden := false } ps = 0 := by simp [teVerrekenen, Verrekenbeding.afdelingGeldt]
+/-- **Sluiten zij alleen de gemeenschap uit, zonder verrekenbeding, dan valt er niets te verrekenen.** Is alleen verrekening van inkomsten afgesproken, dan telt het loon mee, maar een prijs in de loterij niet, tenzij de voorwaarden dat zeggen; bij een
+beding over alleen vermogen is het andersom. -/
+theorem art1_132_lid1_koudeUitsluiting (ps : List Vermogenspost) (w : Nat) :
+    let prijs : Vermogenspost := { waarde := w }
+    let loon : Vermogenspost := { waarde := w, soort := .inkomsten }
+    teVerrekenen { overInkomsten := false, overVermogen := false } ps = 0 ∧ teVerrekenen { bijHuwelijkseVoorwaarden := false } ps = 0 ∧ teVerrekenen { overVermogen := false } [prijs] = 0 ∧ teVerrekenen { overVermogen := false } [loon] = w ∧
+      teVerrekenen { overInkomsten := false } [prijs] = w ∧ teVerrekenen { overInkomsten := false } [loon] = 0 ∧ teVerrekenen {} [prijs, loon] = w + w ∧
+      teVerrekenen { overVermogen := false } [{ prijs with volgensVoorwaarden := some true }] = w := by simp [teVerrekenen, Verrekenbeding.afdelingGeldt, Vermogenspost.telt, Verrekenbeding.omvat, Vermogensherkomst.uitTeSluiten]
 
 /-- Art. 1:137 lid 2: ontstaan "over en weer opeisbare vorderingen", dan worden zij van rechtswege met elkaar verrekend "tot aan hun gemeenschappelijk beloop". Wat ieder dan nog moet betalen. -/
 @[artikel "1:137" 2]
@@ -446,14 +470,16 @@ vereist WetboekVanBurgerlijkeRechtsvordering art "677" voor art1_135_betaling om
 /-- Art. 1:135 lid 3: wat hij aan de ander vergoedt voor een goed. Wie een te verrekenen goed "opzettelijk [...] verzwijgt, zoek maakt of verborgen houdt waardoor de waarde daarvan niet in de verrekening is betrokken", betaalt de hele waarde; anders
 is het de helft. -/
 @[artikel "1:135" 1, artikel "1:135" 3]
-def art1_135_lid3_vergoeding (p : Vermogenspost) (opzettelijkVerborgen daardoorNietVerrekend : Bool) : Nat :=
-  if !p.telt then 0 else if opzettelijkVerborgen && daardoorNietVerrekend then p.waarde else p.waarde / 2
+def art1_135_lid3_vergoeding (p : Vermogenspost) (opzettelijkVerborgen daardoorNietVerrekend : Bool) (b : Verrekenbeding := {}) : Nat :=
+  if !p.telt b then 0 else if opzettelijkVerborgen && daardoorNietVerrekend then p.waarde else p.waarde / 2
 
-/-- **Verzwijgen loont nooit**: het kost minstens evenveel als eerlijk opgeven. Komt het spaargeld nog voor de afrekening boven water, dan wordt het gewoon gedeeld, en wie een erfenis verzwijgt die niet meetelt, is daarvoor niets schuldig. -/
+/-- **Verzwijgen loont nooit**: het kost minstens evenveel als eerlijk opgeven. Komt het spaargeld nog voor de afrekening boven water, dan wordt het gewoon gedeeld, en wie een erfenis verzwijgt die niet meetelt, of een prijs bij een beding over alleen
+inkomsten, is daarvoor niets schuldig. -/
 theorem art1_135_verzwijgen (p : Vermogenspost) (o d : Bool) :
     art1_135_lid3_vergoeding p false d ≤ art1_135_lid3_vergoeding p o d ∧ art1_135_lid3_vergoeding p true false = art1_135_lid3_vergoeding p false false ∧ art1_135_lid3_vergoeding { waarde := 1000 } true true = 1000 ∧
-      art1_135_lid3_vergoeding { waarde := 1000 } true false = 500 ∧ art1_135_lid3_vergoeding { waarde := 1000, herkomst := .erfenisOfGift } true true = 0 := by
-  refine ⟨?_, by simp [art1_135_lid3_vergoeding], by decide, by decide, by decide⟩
+      art1_135_lid3_vergoeding { waarde := 1000 } true false = 500 ∧ art1_135_lid3_vergoeding { waarde := 1000, herkomst := .erfenisOfGift } true true = 0 ∧
+      art1_135_lid3_vergoeding { waarde := 1000 } true true { overVermogen := false } = 0 := by
+  refine ⟨?_, by simp [art1_135_lid3_vergoeding], by decide, by decide, by decide, by decide⟩
   simp only [art1_135_lid3_vergoeding]
   cases p.telt <;> cases o <;> cases d <;> simp <;> omega
 
@@ -469,6 +495,14 @@ structure Verrekening where
   /-- Wie eraan meededen. -/
   deelname : List Deelname := [.vrijBeheer, .vrijBeheer]
   notarieel : Bool := false
+  /-- Art. 3:183 lid 2: de kantonrechter keurde haar goed. -/
+  goedgekeurd : Bool := false
+  /-- Art. 3:183 lid 2: "tenzij de rechter anders bepaalt". -/
+  rechterBepaaltAnders : Bool := false
+  /-- Art. 3:195 lid 1: de dag waarop de verrekening ter kennis kwam van wie niet meedeed. -/
+  bekendAanAfwezige : Option Dag := none
+  /-- Art. 3:196 lid 1, aanhef: zij is vernietigbaar op een algemene grond, zoals bedrog of bedreiging. -/
+  algemeneGrond : Bool := false
   /-- Wat de ander heeft bijgelegd om vernietiging te voorkomen. -/
   bijgelegd : Nat := 0
 
@@ -490,21 +524,31 @@ theorem art1_135_lid2_peildatum :
       { v ⟨2024, 6, 1⟩ with bijgelegd := 20000 }.aantastbaar (Datum.nr ⟨2025, 1, 1⟩) = true ∧ { v ⟨2024, 6, 1⟩ with bijgelegd := 40000 }.aantastbaar (Datum.nr ⟨2025, 1, 1⟩) = false ∧
       { v ⟨2024, 6, 1⟩ with afgesproken := some (.geschrift, Datum.nr ⟨2024, 7, 1⟩) }.aantastbaar (Datum.nr ⟨2025, 1, 1⟩) = false := by decide +kernel
 
-/-- Art. 1:135 lid 2 met art. 3:195 lid 1: is de verrekening geldig? Zonder een van beiden is zij nietig, of met een notariële akte vernietigbaar. -/
-@[artikel "1:135" 2, artikel "3:195" 1]
-def Verrekening.geldigheid (v : Verrekening) : Geldigheid := art3_195_geldigheid (v.deelname.all (· != .afwezig)) v.notarieel
-
 /-- Art. 1:135 lid 2 met art. 3:183: de vorm. Beheren beiden hun goederen vrij, dan staat die vrij. -/
 @[artikel "1:135" 2, artikel "3:183" 1, artikel "3:183" 2]
-def Verrekening.vorm (v : Verrekening) (rechterBepaaltAnders : Bool := false) : Verdelingsvorm := vereisteVerdelingsvorm v.deelname rechterBepaaltAnders
+def Verrekening.vorm (v : Verrekening) : Verdelingsvorm := vereisteVerdelingsvorm v.deelname v.rechterBepaaltAnders
+
+/-- Art. 1:135 lid 2 met art. 3:183 en 3:195 lid 1: is de verrekening geldig, gelet op wie meededen en op de vorm? Zonder een van beiden is zij nietig, of met een notariële akte vernietigbaar. Deden beiden mee, maar niet in de vorm van art. 3:183
+lid 2, dan is zij
+nietig volgens art. 3:39. -/
+@[artikel "1:135" 2, artikel "3:183" 2, artikel "3:195" 1, artikel "3:39"]
+def Verrekening.geldigheid (v : Verrekening) : Geldigheid :=
+  let allenDedenMee := v.deelname.all (· != .afwezig)
+  if allenDedenMee && v.vorm == .notarieelMetGoedkeuring && !(v.notarieel && v.goedgekeurd) then (Gebrek.vorm none).gevolg .meerzijdig else art3_195_geldigheid allenDedenMee v.notarieel
+
+/-- Art. 1:135 lid 2 met art. 3:195 lid 1 en 3:200: kan wie niet meedeed, een notariële verrekening op dag `op` laten vernietigen? Tot een jaar nadat hij ervan hoorde, en hoogstens tot drie jaar na de verrekening. -/
+@[artikel "1:135" 2, artikel "3:195" 1, artikel "3:200"]
+def Verrekening.afwezigeKanVernietigen (v : Verrekening) (op : Dag) : Bool := v.geldigheid == .vernietigbaar && decide (op ≤ vernietigingVerdelingLaatsteDag v.verrekendOp v.bekendAanAfwezige)
 
 /-- Art. 1:135 lid 2 met art. 3:181: werkt iemand niet mee aan een bevolen verrekening, dan benoemt de rechter een onzijdig persoon die hem vertegenwoordigt. -/
 @[artikel "1:135" 2, artikel "3:181" 1]
 def Verrekening.onzijdigePersonen (v : Verrekening) (bevolen : Bool) : Nat := art3_181_aantalOnzijdigePersonen bevolen ((v.deelname.filter (· == .afwezig)).map fun _ => "") true
 
-/-- Art. 1:135 lid 2 met art. 3:198: kan de rechter de verrekening wijzigen in plaats van haar te vernietigen? -/
+/-- Art. 1:135 lid 2 met art. 3:198: kan de rechter de verrekening wijzigen in plaats van haar te vernietigen? Bij elk "beroep in rechte op vernietigbaarheid": wegens benadeling, omdat een van beiden niet meedeed, of op een algemene grond. Een nietige
+verrekening valt er niet onder. -/
 @[artikel "1:135" 2, artikel "3:198"]
-def Verrekening.wijzigbaar (v : Verrekening) (op : Dag) (partijVerlangt : Bool) : Bool := art3_198_kanWijzigen (v.aantastbaar op) partijVerlangt
+def Verrekening.wijzigbaar (v : Verrekening) (op : Dag) (partijVerlangt : Bool) : Bool :=
+  art3_198_kanWijzigen (v.geldigheid != .nietig && (v.aantastbaar op || v.afwezigeKanVernietigen op || (v.algemeneGrond && decide (op ≤ vernietigingVerdelingLaatsteDag v.verrekendOp)))) partijVerlangt
 
 /-- Art. 1:135 lid 2 met art. 3:195 lid 2: wat iemand die te veel kreeg, moet teruggeven; de verrekening blijft verder staan. -/
 @[artikel "1:135" 2, artikel "3:195" 2]
@@ -514,14 +558,28 @@ def art1_135_lid2_terug (gekregen toekomend : Nat) : Nat := art3_195_lid2_terug 
 @[artikel "1:135" 2, artikel "3:199"]
 def art1_135_lid2_gewoneDwaling : Bool := art3_199_gewoneDwalingGeldt true
 
-/-- **Verrekenen gaat als het verdelen van een erfenis.** Staat een van beiden onder curatele, dan is er een notaris nodig; doet een van beiden niet mee, dan is de verrekening nietig en kan de rechter iemand voor hem aanwijzen. De rechter wijzigt
-een aantastbare verrekening alleen als een partij dat verlangt, en een gewoon beroep op dwaling kan niet. -/
-theorem art1_135_lid2_alsVerdeling (v : Verrekening) (op : Dag) :
-    { v with deelname := [.vrijBeheer, .vrijBeheer] }.vorm = .vormvrij ∧ { v with deelname := [.vrijBeheer, .zonderVrijBeheer] }.vorm = .notarieelMetGoedkeuring ∧
-      { v with deelname := [.vrijBeheer, .vrijBeheer] }.geldigheid = .geldig ∧ { v with deelname := [.vrijBeheer, .afwezig], notarieel := false }.geldigheid = .nietig ∧ { v with deelname := [.vrijBeheer, .afwezig], notarieel := true }.geldigheid = .vernietigbaar ∧
-      { v with deelname := [.vrijBeheer, .afwezig] }.onzijdigePersonen true = 1 ∧ { v with deelname := [.vrijBeheer, .afwezig] }.onzijdigePersonen false = 0 ∧ v.wijzigbaar op true = v.aantastbaar op ∧ v.wijzigbaar op false = false ∧
+/-- **Verrekenen gaat als het verdelen van een erfenis.** Staat een van beiden onder curatele, dan zijn er een notaris en de goedkeuring van de kantonrechter nodig, en anders is zij nietig; doet een van beiden niet mee, dan is de verrekening nietig
+en kan de rechter iemand voor hem aanwijzen. De rechter wijzigt
+een verrekening alleen als een partij dat verlangt, en een gewoon beroep op dwaling kan niet. -/
+theorem art1_135_lid2_alsVerdeling (x : Verrekening) (g : Bool) (op : Dag) :
+    let v (d : Deelname) (notarieel goedgekeurd : Bool) : Verrekening := { x with deelname := [.vrijBeheer, d], notarieel := notarieel, goedgekeurd := goedgekeurd, rechterBepaaltAnders := false }
+    (v .vrijBeheer false g).vorm = .vormvrij ∧ (v .zonderVrijBeheer false g).vorm = .notarieelMetGoedkeuring ∧ (v .vrijBeheer false false).geldigheid = .geldig ∧ (v .zonderVrijBeheer false true).geldigheid = .nietig ∧
+      (v .zonderVrijBeheer true false).geldigheid = .nietig ∧ (v .zonderVrijBeheer true true).geldigheid = .geldig ∧ { v .zonderVrijBeheer false false with rechterBepaaltAnders := true }.geldigheid = .geldig ∧
+      (v .afwezig false g).geldigheid = .nietig ∧ (v .afwezig true g).geldigheid = .vernietigbaar ∧
+      (v .afwezig true g).onzijdigePersonen true = 1 ∧ (v .afwezig true g).onzijdigePersonen false = 0 ∧ x.wijzigbaar op false = false ∧
       art1_135_lid2_terug 70 50 = 20 ∧ art1_135_lid2_gewoneDwaling = false := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Verrekening.wijzigbaar, art3_198_kanWijzigen], by simp [Verrekening.wijzigbaar, art3_198_kanWijzigen], rfl, rfl⟩
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Verrekening.wijzigbaar, art3_198_kanWijzigen], rfl, rfl⟩
+
+/-- **Wie bij de notaris is overgeslagen, kan de verrekening ook laten wijzigen als hij niet te weinig kreeg**, tot een jaar nadat hij ervan hoorde, en nooit later dan drie jaar na de verrekening. Bij bedrog kan wijzigen ook; een nietige verrekening valt niet te
+wijzigen. -/
+theorem art1_135_lid2_wijzigen :
+    let v : Verrekening := { einde := .verzoek (Datum.nr ⟨2023, 6, 1⟩) (Datum.nr ⟨2023, 12, 1⟩), waardering := fun _ => { toekomend := 100, gekregen := 100 }, verrekendOp := Datum.nr ⟨2024, 1, 1⟩, deelname := [.vrijBeheer, .afwezig], notarieel := true,
+                             bekendAanAfwezige := some (Datum.nr ⟨2024, 3, 1⟩) }
+    let w : Verrekening := { v with deelname := [.vrijBeheer, .vrijBeheer] }
+    v.aantastbaar (Datum.nr ⟨2025, 3, 1⟩) = false ∧ v.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true ∧ v.wijzigbaar (Datum.nr ⟨2025, 3, 2⟩) true = false ∧ { v with bekendAanAfwezige := none }.wijzigbaar (Datum.nr ⟨2027, 1, 1⟩) true = true ∧
+      { v with bekendAanAfwezige := none }.wijzigbaar (Datum.nr ⟨2027, 1, 2⟩) true = false ∧ { v with bekendAanAfwezige := some (Datum.nr ⟨2026, 12, 1⟩) }.wijzigbaar (Datum.nr ⟨2027, 1, 2⟩) true = false ∧
+      { v with notarieel := false }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ w.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ { w with algemeneGrond := true }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true ∧
+      { w with waardering := fun _ => { toekomend := 100, gekregen := 60 } }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true := by decide +kernel
 
 /-- Een schuld die is aangegaan "in verband met de verwerving van een goed". -/
 @[artikel "1:136" 1]
@@ -720,20 +778,23 @@ theorem art1_141_lid1_belegd (s v : Nat) (u : Dag) :
       ({ laatsteDag := Datum.nr ⟨2024, 12, 31⟩ } : Verrekentijdvak).looptTot e = Datum.nr ⟨2024, 7, 1⟩ ∧ ({ laatsteDag := Datum.nr ⟨2023, 12, 31⟩ } : Verrekentijdvak).looptTot e = Datum.nr ⟨2023, 12, 31⟩ := by
   refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [Verrekentijdvak.looptTot, art1_142_peildatum, Gemeenschapseinde.ontbondenOp] <;> decide +kernel
 
-/-- Art. 1:141 lid 3: is er een tijdvak waarover niet is afgerekend? Eén is genoeg: dan is aan de verrekenplicht "niet [...] voldaan". -/
-@[artikel "1:141" 3]
-def nietNageleefd (tijdvakken : List Verrekentijdvak) : Bool := tijdvakken.any (!·.afgerekend)
+/-- Art. 1:141 lid 3: is er een tijdvak waarover niet is afgerekend? Eén is genoeg: dan is aan de verrekenplicht "niet [...] voldaan". `peil`: het tijdstip van art. 1:142. Gekozen lezing: het tijdvak dat dan nog loopt, telt niet; de plicht daarover
+eindigt pas op dat
+tijdstip (lid 2), dus er was nog niets af te rekenen. Andere lezing: elk tijdvak zonder afrekening telt, ook het lopende. -/
+@[artikel "1:141" 2, artikel "1:141" 3]
+def nietNageleefd (tijdvakken : List Verrekentijdvak) (peil : Dag) : Bool := tijdvakken.any fun t => !t.afgerekend && decide (t.laatsteDag < peil)
 
 /-- Art. 1:141 lid 3: welk vermogen wordt "bij het einde van het huwelijk" vermoed te zijn gevormd uit wat verrekend had moeten worden? Al het vermogen dat er dan is. `bewezenAnders`: het deel waarvan het tegendeel vaststaat of waarvoor redelijkheid en
 billijkheid anders meebrengen. -/
 @[artikel "1:141" 3]
-def art1_141_vermogen (huwelijkGeeindigd : Bool) (tijdvakken : List Verrekentijdvak) (eindvermogen bewezenAnders : Nat) : Nat :=
-  if huwelijkGeeindigd && nietNageleefd tijdvakken then eindvermogen - bewezenAnders else 0
+def art1_141_vermogen (huwelijkGeeindigd : Bool) (tijdvakken : List Verrekentijdvak) (peil : Dag) (eindvermogen bewezenAnders : Nat) : Nat :=
+  if huwelijkGeeindigd && nietNageleefd tijdvakken peil then eindvermogen - bewezenAnders else 0
 
-/-- **Een vergeten jaarlijkse verrekening wordt een finale**: zonder tegenbewijs wordt aan het einde al het vermogen gedeeld. Eén overgeslagen jaar is genoeg. Zolang het huwelijk duurt, geldt het vermoeden niet. -/
-theorem art1_141_vergeten (a b x : Nat) (t : Verrekentijdvak) (ts : List Verrekentijdvak) (h : t.afgerekend = false) :
-    art1_135_betaling (art1_141_vermogen true (t :: ts) a 0) (art1_141_vermogen true (t :: ts) b 0) = art1_135_betaling a b ∧ art1_141_vermogen true (ts ++ [t]) a x = a - x ∧ art1_141_vermogen false (t :: ts) a x = 0 ∧
-      art1_141_vermogen true [{ t with afgerekend := true }] a x = 0 := by simp [art1_141_vermogen, nietNageleefd, h]
+/-- **Een vergeten jaarlijkse verrekening wordt een finale**: zonder tegenbewijs wordt aan het einde al het vermogen gedeeld. Eén overgeslagen jaar is genoeg. Zolang het huwelijk duurt, geldt het vermoeden niet. Wie elk jaar netjes
+afrekende en halverwege het jaar gaat scheiden, heeft er geen last van (gekozen lezing). -/
+theorem art1_141_vergeten (a b x p : Nat) (t : Verrekentijdvak) (ts : List Verrekentijdvak) (h : t.afgerekend = false) (k : t.laatsteDag < p) :
+    art1_135_betaling (art1_141_vermogen true (t :: ts) p a 0) (art1_141_vermogen true (t :: ts) p b 0) = art1_135_betaling a b ∧ art1_141_vermogen true (ts ++ [t]) p a x = a - x ∧ art1_141_vermogen false (t :: ts) p a x = 0 ∧
+      art1_141_vermogen true [{ t with afgerekend := true }] p a x = 0 ∧ art1_141_vermogen true [{ t with afgerekend := true }, { t with laatsteDag := p }] p a x = 0 := by simp [art1_141_vermogen, nietNageleefd, h, k]
 
 /-- Hoe een echtgenoot een onderneming heeft. -/
 @[artikel "1:141" 4, artikel "1:141" 5]
@@ -777,16 +838,16 @@ vereist WetboekVanBurgerlijkeRechtsvordering art "671" voor art1_143_beschrijvin
 
 /-- Art. 1:141 lid 3, laatste zin: ook bij een niet nageleefde periodieke verrekening kan een beschrijving worden gevraagd. -/
 @[artikel "1:141" 3, artikel "1:143" 1]
-def art1_141_lid3_beschrijving (tijdvakken : List Verrekentijdvak) (e : Gemeenschapseinde) (verzoeker tegen : Verrekenpartij) (op : Dag) : Bool := nietNageleefd tijdvakken && art1_143_beschrijving e verzoeker tegen op
+def art1_141_lid3_beschrijving (tijdvakken : List Verrekentijdvak) (e : Gemeenschapseinde) (verzoeker tegen : Verrekenpartij) (op : Dag) : Bool := nietNageleefd tijdvakken (art1_142_peildatum e) && art1_143_beschrijving e verzoeker tegen op
 
 /-- **De weduwe kan van de erfgenamen een beschrijving vragen, en zij van haar, vanaf het overlijden.** Een legataris kan het niet. Is elk jaar netjes afgerekend, dan valt er op grond van art. 1:141 niets te beschrijven. -/
-theorem art1_143_lid3_erfgenamen (d op : Dag) (h : d ≤ op) (t : Verrekentijdvak) (v w : Verrekenpartij) :
+theorem art1_143_lid3_erfgenamen (d op : Dag) (h : d ≤ op) (t : Verrekentijdvak) (l : t.laatsteDag < d) (v w : Verrekenpartij) :
     let e := Gemeenschapseinde.overlijden d
     art1_143_beschrijving e .echtgenoot (.rechtverkrijgende true) op = true ∧ art1_143_beschrijving e (.rechtverkrijgende true) .echtgenoot op = true ∧ art1_143_beschrijving e (.rechtverkrijgende false) .echtgenoot op = false ∧
       (0 < d → art1_143_beschrijving e v w (d - 1) = false) ∧ art1_141_lid3_beschrijving [{ t with afgerekend := false }] e v w op = art1_143_beschrijving e v w op ∧
       art1_141_lid3_beschrijving [{ t with afgerekend := true }] e v w op = false := by
   refine ⟨by simp [art1_143_beschrijving, Verrekenpartij.telt, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, h], by simp [art1_143_beschrijving, Verrekenpartij.telt, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, h],
-    by simp [art1_143_beschrijving, Verrekenpartij.telt], fun k => ?_, by simp [art1_141_lid3_beschrijving, nietNageleefd], by simp [art1_141_lid3_beschrijving, nietNageleefd]⟩
+    by simp [art1_143_beschrijving, Verrekenpartij.telt], fun k => ?_, by simp [art1_141_lid3_beschrijving, nietNageleefd, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, l], by simp [art1_141_lid3_beschrijving, nietNageleefd]⟩
   have n : ¬ d ≤ d - 1 := Nat.not_le.2 (Nat.sub_lt k Nat.one_pos)
   simp [art1_143_beschrijving, art1_142_peildatum, Gemeenschapseinde.ontbondenOp, n]
 

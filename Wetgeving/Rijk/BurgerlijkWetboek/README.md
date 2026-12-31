@@ -46,8 +46,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 | 9 en 10 Ontbinding, scheiding van tafel en bed | 1:149–1:183 | `Echtscheiding.lean` |
 | 11 Afstamming | 1:197–1:212 | `Afstamming.lean`, `Levensonderhoud.lean` (1:208) |
 | 12 Adoptie | 1:227–1:232 | `Adoptie.lean`, `Adoptiegevolgen.lean` (1:229 lid 4 en 5) |
-| 13 Minderjarigheid | 1:233–1:244 | `Minderjarigheid.lean`, `Minderjarigen.lean` |
-| 14 Gezag | 1:245–1:377 | `OuderlijkGezag.lean`, `Kinderbescherming.lean`, `Voogdij.lean`, `VoogdijBewind.lean` |
+| 13 Minderjarigheid | 1:233–1:244 | `Minderjarigheid.lean`, `Minderjarigen.lean`, `GezagKoppelingen.lean` (1:235 lid 4) |
+| 14 Gezag | 1:245–1:377 | `OuderlijkGezag.lean`, `GezagKoppelingen.lean` (met naam, omgang en levensonderhoud), `CurateleEnGezag.lean` (1:245 lid 2 en 3, 1:266 en 1:327), `Kinderbescherming.lean`, `Voogdij.lean`, `VoogdijBewind.lean` |
 | 15 Omgang en informatie | 1:377a–1:377g | `Omgang.lean` |
 | 16 Curatele | 1:378–1:391 | `CurateleEnGezag.lean`, `Beschermingsmaatregelen.lean`, `Curatele.lean` |
 | 17 Levensonderhoud | 1:392–1:408 | `Levensonderhoud.lean` |
@@ -148,11 +148,17 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:134**: een erflater of gever kan verrekening van zijn erfenis of gift en de vruchten uitsluiten, maar niet van goederen die ervoor in de plaats zijn gekomen, want die noemt 1:133 lid 2 wel en 1:134 niet
   (`art1_133_134_herkomst`). Andere lezing: de uitsluiting gaat op die goederen over.
 - **1:138 lid 2**: "jaarlijks" om een opgave vragen kan een vol jaar na de vorige keer (`art1_138_139_opgave`). Andere lezing: een keer per kalenderjaar.
+- **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Andere lezing: elk
+  tijdvak zonder afrekening telt.
+- **1:142 lid 2**: van de peildatum bij overlijden, vermissing en opheffing bij huwelijkse voorwaarden kan niet worden afgeweken, ook niet in huwelijkse voorwaarden (`art1_142_alsGemeenschap`). Andere lezing: lid 2 staat voor de
+  andere gevallen alleen een lichtere vorm toe, en huwelijkse voorwaarden kunnen van alle onderdelen afwijken (1:132 lid 2).
 - **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding, zoals 1:169 lid 2 voor de scheiding van tafel en bed zegt. De helft is in dagen gerekend, en een halve dag valt weg
   (`art1_157_lid1_helft`). Andere lezingen: tot de indiening van het verzoek, of in hele maanden.
 - **1:158**: zonder afgesproken termijn begint de wettelijke termijn bij de inschrijving, al noemt 1:158 het zesde lid van 1:157 niet (`art1_158_termijn`). Andere lezing: als de eerste betaling is verschuldigd.
 - **1:169 lid 2**: de duur tot de inschrijving geldt ook voor de vijftien jaar van 1:157 lid 2 en 3 (`art1_169_lid2_duur`). Andere lezing: die blijft gemeten op de dag van het verzoek.
 - **1:179 lid 1**: de scheiding van tafel en bed moet drie jaar hebben geduurd op de dag van de uitspraak (`art1_179_langereWeg`). Andere lezing: al op de dag van het verzoek.
+- **1:182**: ook van een verlenging na de ontbinding (1:157 lid 7) gaat de hele tijd af waarin er tijdens de scheiding van tafel en bed een plicht was (`art1_182_lid7_korter`). Andere lezing: alleen wat nog niet van de
+  eerste termijn is afgetrokken.
 - **1:200 lid 5**: wist de vader het al voor de geboorte, dan loopt zijn jaar vanaf de geboorte (`art1_200_wistVoorGeboorte`). Andere lezing: vanaf de dag dat hij het wist.
 - **1:201, 1:202b en 1:205 lid 5**: een nabestaande heeft niet meer recht dan de overledene; wie zelf niet mocht ontkennen, laat dat recht ook niet na (`Aantasting.nabestaandeKan`). Andere lezing: 1:200 lid 2 en 3
   gelden alleen voor de vader en de moeder zelf.
@@ -165,6 +171,12 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:229 lid 4**: ook een adoptiefouder en de levensgezel die het kind later adopteert, hebben samen gezag (`art1_229_lid4_altijd`). Andere lezing: alleen wie samen adopteren.
 - **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn. Adoptie na het overlijden kan ook als zij een band met een andere ouder verbreekt. Andere lezing: dan niet, omdat de
   tweede zin de hele eerste zin opzij zet.
+- **1:234 lid 3**: wat minderjarigen van zijn leeftijd gewoonlijk zelf doen, kan een kind ook als zijn ouder het had verboden (`art1_234_lid3_weigering`). Andere lezing: de weigering weerlegt de veronderstelde
+  toestemming.
+- **1:253q lid 5**: waren twee ouders met gezamenlijk gezag allebei onbevoegd, dan vraagt een van hen het gezag terug als iemand die het alleen had (`herstelNaUitval`). De tekst noemt alleen die laatste.
+- **1:253s lid 3**: een onherroepelijke beslissing over een maatregel binnen de termijn van de afwijzing maakt die termijn niet korter (`art1_253s_lid3_zesMaanden`). Andere lezing: de afwijzing eindigt dan meteen.
+- **1:253t lid 5**: "een ouder en de ander" is letterlijk gelezen: ook de naam van de ouder zonder gezag kan met die van de ander worden gecombineerd (`art1_253t_lid5_namen`). Andere lezing: alleen die van de ouder met
+  gezag.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".

@@ -107,22 +107,25 @@ structure Meldingsstukken where
   deriving DecidableEq, Repr
 
 /-- Art. 1:44 lid 1: is de melding rond? Alle gegevens die nodig zijn, zijn verstrekt, zij gaven de juiste verklaring over hun verwantschap, naaste verwanten in de zijlijn ieder onder ede
-(art. 1:41a), en een rechterlijke toestemming is bij de griffie nagegaan. -/
+(art. 1:41a). Dat de ambtenaar een rechterlijke toestemming nog bij de griffie moet nagaan, is zijn taak en geen gegeven dat het paar verstrekt; zie `Meldsituatie.ambtenaarKlaar`. -/
 @[artikel "1:44" 1, artikel "1:41a"]
 def Meldsituatie.rond (s : Meldsituatie) (m : Meldingsstukken) : Bool :=
-  (Huwelijksgegeven.alle.filter (·.nodig s)).all m.gegevens.contains && m.verwantschap == s.voornemen.verwantschapsverklaring && (m.verwantschap == .nietVerwant || s.voornemen.beidenVerklaard) &&
-    (!s.voornemen.griffieRaadplegen || m.griffieGeraadpleegd)
+  (Huwelijksgegeven.alle.filter (·.nodig s)).all m.gegevens.contains && m.verwantschap == s.voornemen.verwantschapsverklaring && (m.verwantschap == .nietVerwant || s.voornemen.beidenVerklaard)
 
 /-- De dag waarop het voornemen "kenbaar is gemaakt", waarop de termijnen van art. 1:46, 1:49 lid 2 en 1:62 beginnen. Gekozen lezing: pas als de melding rond is, want de gegevens worden verstrekt
 "ten behoeve van het kenbaar maken". Andere lezing: ook een onvolledige melding telt. -/
 @[artikel "1:44" 1, artikel "1:46", artikel "1:62" 1]
 def Meldsituatie.kenbaarOp (s : Meldsituatie) (m : Meldingsstukken) : Option Dag := if s.rond m then some s.op else none
 
-/-- **Een beschikking van de kantonrechter is niet genoeg: de ambtenaar vraagt het ook na bij de griffie.** Stemt de curator toe, dan hoeft dat niet. -/
+/-- Art. 1:44 lid 1 onder b: heeft ook de ambtenaar gedaan wat dit lid van hem vraagt? Een rechterlijke toestemming heeft hij dan bij de griffie nagegaan. -/
+@[artikel "1:44" 1]
+def Meldsituatie.ambtenaarKlaar (s : Meldsituatie) (m : Meldingsstukken) : Bool := s.rond m && (!s.voornemen.griffieRaadplegen || m.griffieGeraadpleegd)
+
+/-- **Een beschikking van de kantonrechter vraagt de ambtenaar na bij de griffie, maar daar hoeft het paar niet op te wachten**: belt hij niet, dan loopt de wachttijd toch vanaf de melding. Stemt de curator toe, dan hoeft hij niets na te vragen. -/
 theorem art1_44_griffie (s : Meldsituatie) (t : Rechterstoestemming) (h : s.voornemen.een.toestemmingKantonrechter = some t) (m : Meldingsstukken) :
-    s.rond { m with griffieGeraadpleegd := false } = false ∧ (s.voornemen.ander.toestemmingKantonrechter = none →
+    s.ambtenaarKlaar { m with griffieGeraadpleegd := false } = false ∧ s.kenbaarOp { m with griffieGeraadpleegd := false } = s.kenbaarOp m ∧ (s.rond m = true → s.kenbaarOp m = some s.op) ∧ (s.voornemen.ander.toestemmingKantonrechter = none →
       { s.voornemen with een := { s.voornemen.een with toestemmingKantonrechter := none, toestemmingCurator := true } }.griffieRaadplegen = false) := by
-  simp +contextual [Meldsituatie.rond, Huwelijksvoornemen.griffieRaadplegen, h]
+  exact ⟨by simp [Meldsituatie.ambtenaarKlaar, Huwelijksvoornemen.griffieRaadplegen, h], rfl, fun r => by simp [Meldsituatie.kenbaarOp, r], fun k => by simp [Huwelijksvoornemen.griffieRaadplegen, k]⟩
 
 /-- **Een Nederlander die met iemand zonder sterk verblijfsrecht trouwt, verklaart dat het geen schijnhuwelijk is; twee Nederlanders niet.** Het verblijfsrecht bij de melding beslist: een
 vergunning onder b die pas voor de trouwdag van 9 maart ingaat, helpt niet, en een die dan al is verlopen, wel. -/

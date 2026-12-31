@@ -280,11 +280,12 @@ def Scheidingsbeschikking.huwelijkseinde (b : Scheidingsbeschikking) : Option (H
   | .ontbindingNaTafelEnBed => b.totStand.map (.ontbindingNaTafelEnBed, ·)
   | .tafelEnBed | .ontbindingPartnerschap => none
 
-/-- Art. 1:149: hoe en wanneer eindigde het huwelijk? Door wat het eerst gebeurde. Onder b geldt alleen als de vermissing of het overlijden was vastgesteld en de vermiste nog leefde toen de achterblijver een nieuwe band aanging. -/
+/-- Art. 1:149: hoe en wanneer eindigde het huwelijk? Door wat het eerst gebeurde. Sterft de vermiste op de dag van de nieuwe band, dan is het die band: hij was "nog in leven [...] op de dag waarop" die werd aangegaan. Onder b geldt alleen als de
+vermissing of het overlijden was vastgesteld en de vermiste nog leefde toen de achterblijver een nieuwe band aanging. -/
 @[artikel "1:149"]
 def Huwelijksverloop.einde (v : Huwelijksverloop) : Option (Huwelijkseinde × Dag) :=
-  ((v.overleden.map (Huwelijkseinde.dood, ·)).toList ++ ((v.vermissing.bind (·.overleden)).map (Huwelijkseinde.dood, ·)).toList ++
-      ((v.vermissing.bind (·.eindeDoorNieuweBand)).map (Huwelijkseinde.nieuweRelatieNaVermissing, ·)).toList ++ v.beschikkingen.filterMap (·.huwelijkseinde)).foldl
+  (((v.vermissing.bind (·.eindeDoorNieuweBand)).map (Huwelijkseinde.nieuweRelatieNaVermissing, ·)).toList ++ (v.overleden.map (Huwelijkseinde.dood, ·)).toList ++
+      ((v.vermissing.bind (·.overleden)).map (Huwelijkseinde.dood, ·)).toList ++ v.beschikkingen.filterMap (·.huwelijkseinde)).foldl
     (fun eerste nu => match eerste with | none => some nu | some e => if nu.2 < e.2 then some nu else some e) none
 
 /-- **Trouwt iemand opnieuw nadat zijn vermiste vrouw officieel vermist is verklaard, dan eindigt het eerste huwelijk door het tweede, als zij nog leeft.** Bleek zij al eerder gestorven, dan was het door haar dood geëindigd. Een scheiding van tafel en bed
@@ -299,6 +300,26 @@ theorem art1_149_einde :
       ({ beschikkingen := [bed, ontbonden] } : Huwelijksverloop).einde = some (.ontbindingNaTafelEnBed, 739500) ∧
       ({ beschikkingen := [b .echtscheiding .burgerlijkeStand 739500] } : Huwelijksverloop).einde = some (.echtscheiding, 739500) ∧
       ({ overleden := some 739000, beschikkingen := [bed, ontbonden] } : Huwelijksverloop).einde = some (.dood, 739000) := by decide +kernel
+
+/-- **Een huwelijk met een vermiste eindigt net als een partnerschap met een vermiste** (art. 1:80c lid 1 onder a en b): op dezelfde dag, en door de nieuwe band als de vermiste toen nog leefde, ook als hij diezelfde dag stierf. -/
+theorem art1_149_alsPartnerschap (v : Vermistepartner) :
+    let huwelijk := ({ vermissing := some v } : Huwelijksverloop).einde
+    huwelijk = (match v.eindeDoorNieuweBand with | some d => some (.nieuweRelatieNaVermissing, d) | none => v.overleden.map (.dood, ·)) ∧ huwelijk.map (·.2) = (art1_80c_eindeNaVermissing v).map (·.2) := by
+  have h : ({ vermissing := some v } : Huwelijksverloop).einde = (match v.eindeDoorNieuweBand with | some d => some (.nieuweRelatieNaVermissing, d) | none => v.overleden.map (.dood, ·)) := by
+    cases e : v.eindeDoorNieuweBand with
+    | none => cases o : v.overleden <;> simp [Huwelijksverloop.einde, e, o]
+    | some d =>
+      cases o : v.overleden with
+      | none => simp [Huwelijksverloop.einde, e, o]
+      | some x =>
+        have l : d ≤ x := by
+          simp only [Vermistepartner.eindeDoorNieuweBand, Option.filter_eq_some_iff, o, Option.all_some, Bool.and_eq_true, decide_eq_true_eq] at e
+          exact e.2.2
+        simp [Huwelijksverloop.einde, e, o, Nat.not_lt.2 l]
+  refine ⟨h, ?_⟩
+  rw [h]
+  simp only [art1_80c_eindeNaVermissing]
+  cases v.eindeDoorNieuweBand <;> cases v.overleden <;> rfl
 
 /-! ## Partneralimentatie (art. 1:156–1:160) -/
 
@@ -402,9 +423,15 @@ vereist AlgemeneOuderdomswet art "7a" voor Alimentatieduur.lid3 omdat "art. 1:15
 @[artikel "1:156" 3]
 structure Rechterstermijn where
   einde : Dag
+  /-- De "voorwaarden" waaronder hij de uitkering toekent, zoals dat de gerechtigde zijn inkomen opgeeft. -/
+  voorwaarden : List String := []
   /-- "op verzoek van een van de echtgenoten". -/
   verzochtDoorEchtgenoot : Bool := true
   deriving DecidableEq, Repr
+
+/-- Art. 1:156 lid 3: welke voorwaarden aan de uitkering zijn verbonden: die van de rechter, als een van de echtgenoten daarom vroeg. -/
+@[artikel "1:156" 3]
+def Rechterstermijn.geldendeVoorwaarden (r : Rechterstermijn) : List String := if r.verzochtDoorEchtgenoot then r.voorwaarden else []
 
 /-- Art. 1:156 lid 3: wanneer de alimentatie eindigt, met of zonder termijn van de rechter. Zijn termijn "kan niet tot gevolg hebben dat de uitkering later eindigt" dan volgens art. 1:157. -/
 @[artikel "1:156" 3]
@@ -412,10 +439,13 @@ def art1_156_lid3_einde (a : Alimentatieduur) (rechter : Option Rechterstermijn)
   | some r => if r.verzochtDoorEchtgenoot then min r.einde a.einde else a.einde
   | none => a.einde
 
-/-- **De rechter kan de alimentatie korter maken, niet langer**, en alleen als een van beiden daarom vraagt. -/
-theorem art1_156_lid3_korter (a : Alimentatieduur) (r : Option Rechterstermijn) (d : Dag) :
-    art1_156_lid3_einde a r ≤ a.einde ∧ (d ≤ a.einde → art1_156_lid3_einde a (some { einde := d }) = d) ∧ art1_156_lid3_einde a (some { einde := d, verzochtDoorEchtgenoot := false }) = a.einde := by
-  refine ⟨?_, fun h => Nat.min_eq_left h, rfl⟩
+/-- **De rechter kan de alimentatie korter maken, niet langer**, en alleen als een van beiden daarom vraagt. Met voorwaarden is het net zo: hij stelt ze niet uit zichzelf, en de uitkering duurt er niet langer
+door. -/
+theorem art1_156_lid3_korter (a : Alimentatieduur) (r : Option Rechterstermijn) (d : Dag) (vs : List String) :
+    art1_156_lid3_einde a r ≤ a.einde ∧ (d ≤ a.einde → art1_156_lid3_einde a (some { einde := d }) = d) ∧ art1_156_lid3_einde a (some { einde := d, verzochtDoorEchtgenoot := false }) = a.einde ∧
+      ({ einde := d, voorwaarden := vs } : Rechterstermijn).geldendeVoorwaarden = vs ∧ ({ einde := d, voorwaarden := vs, verzochtDoorEchtgenoot := false } : Rechterstermijn).geldendeVoorwaarden = [] ∧
+      art1_156_lid3_einde a (some { einde := d, voorwaarden := vs }) ≤ a.einde := by
+  refine ⟨?_, fun h => Nat.min_eq_left h, rfl, rfl, rfl, Nat.min_le_right ..⟩
   unfold art1_156_lid3_einde
   split
   · split
@@ -463,6 +493,8 @@ structure Alimentatieovereenkomst where
   gesloten : Dag
   /-- De dag waarop het verzoek tot echtscheiding is ingediend, van een van hen of gemeenschappelijk; `none`: nog niet. -/
   verzoekScheiding : Option Dag
+  /-- Zij beëindigen een geregistreerd partnerschap met wederzijds goedvinden, zonder rechter (art. 1:80c lid 1 onder c). -/
+  zonderRechter : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 1:158: wanneer eindigt de afgesproken uitkering? `none`: er is geen uitkering. Zonder termijn gelden art. 1:157 lid 1 tot en met 5. Lid 6, over het begin, wordt niet genoemd. Gekozen lezing: ook hier begint de termijn bij de inschrijving, want de
@@ -481,10 +513,11 @@ theorem art1_158_termijn (o : Alimentatieovereenkomst) (a : Alimentatieduur) (v 
       { o with uitkering := some b, termijn := none }.verlengbaar a v = { v with einde := a.einde }.toewijsbaar ∧ { o with termijn := some d }.verlengbaar a v = false ∧ { o with uitkering := none }.verlengbaar a v = false := by
   simp [Alimentatieovereenkomst.einde, Alimentatieovereenkomst.verlengbaar]
 
-/-- Art. 1:159 lid 1 en 2: geldt het beding op deze dag? Het "kan slechts schriftelijk worden gemaakt". Is de overeenkomst gesloten vóór het verzoek tot echtscheiding, dan vervalt het, "tenzij dit binnen drie maanden na de overeenkomst is ingediend". -/
-@[artikel "1:159" 1, artikel "1:159" 2]
+/-- Art. 1:159 lid 1 en 2: geldt het beding op deze dag? Het "kan slechts schriftelijk worden gemaakt". Is de overeenkomst gesloten vóór het verzoek tot echtscheiding, dan vervalt het, "tenzij dit binnen drie maanden na de overeenkomst is ingediend". Voor
+partners die zonder rechter uit elkaar gaan, geldt lid 2 niet: art. 1:80d lid 2 noemt van art. 1:159 alleen het "eerste en derde lid". -/
+@[artikel "1:159" 1, artikel "1:159" 2, artikel "1:80d" 2]
 def Alimentatieovereenkomst.bedingGeldt (o : Alimentatieovereenkomst) (op : Dag) : Bool :=
-  o.nietWijzigingsbeding && o.bedingSchriftelijk && decide (o.verzoekScheiding.getD op ≤ Kalender.maandenLater o.gesloten 3)
+  o.nietWijzigingsbeding && o.bedingSchriftelijk && (!lidGeldt (art1_80de_vanToepassing (!o.zonderRechter)) "1:159" 2 || decide (o.verzoekScheiding.getD op ≤ Kalender.maandenLater o.gesloten 3))
 
 /-- Waarom een partij wijziging van de overeenkomst vraagt. -/
 @[artikel "1:159" 1, artikel "1:159" 3]
@@ -502,7 +535,7 @@ def Alimentatieovereenkomst.wijzigen (o : Alimentatieovereenkomst) (g : Wijzigin
   g.groveMiskenning || g.zoIngrijpend || (g.gewijzigdeOmstandigheden && !o.bedingGeldt op)
 
 /-- **Een beding dat de alimentatie vastlegt, helpt niet tegen een ramp of tegen een overeenkomst die de wettelijke maatstaven grof miskende.** Mondeling telt het niet, en het vervalt als het verzoek om te scheiden pas na drie maanden komt. Is er na drie
-maanden nog geen verzoek, dan is het ook vervallen. -/
+maanden nog geen verzoek, dan is het ook vervallen, behalve bij partners die zonder rechter uit elkaar gaan: bij hen komt er nooit een verzoek. -/
 theorem art1_159_beding :
     let gesloten := Datum.nr ⟨2024, 1, 10⟩
     let o (verzoek : Option Dag) : Alimentatieovereenkomst := { uitkering := some 1000, nietWijzigingsbeding := true, gesloten := gesloten, verzoekScheiding := verzoek }
@@ -510,7 +543,8 @@ theorem art1_159_beding :
     let minderInkomen : Wijzigingsgronden := { gewijzigdeOmstandigheden := true }
     (o (some (Datum.nr ⟨2024, 4, 10⟩))).wijzigen minderInkomen op = false ∧ (o (some (Datum.nr ⟨2024, 4, 11⟩))).wijzigen minderInkomen op = true ∧ (o (some (Datum.nr ⟨2023, 12, 1⟩))).wijzigen minderInkomen op = false ∧
       (o none).bedingGeldt (Datum.nr ⟨2024, 4, 10⟩) = true ∧ (o none).bedingGeldt op = false ∧ { o (some gesloten) with bedingSchriftelijk := false }.wijzigen minderInkomen op = true ∧
-      (o (some gesloten)).wijzigen { gewijzigdeOmstandigheden := true, zoIngrijpend := true } op = true ∧ (o (some gesloten)).wijzigen { groveMiskenning := true } op = true ∧ (o (some gesloten)).wijzigen {} op = false := by
+      (o (some gesloten)).wijzigen { gewijzigdeOmstandigheden := true, zoIngrijpend := true } op = true ∧ (o (some gesloten)).wijzigen { groveMiskenning := true } op = true ∧ (o (some gesloten)).wijzigen {} op = false ∧
+      { o none with zonderRechter := true }.wijzigen minderInkomen op = false ∧ { o none with zonderRechter := true, bedingSchriftelijk := false }.wijzigen minderInkomen op = true := by
   decide +kernel
 
 /-- Art. 1:159a: tegen de gemeente die bijstand verhaalt helpt zo'n overeenkomst niet. -/
@@ -625,13 +659,23 @@ theorem art1_165_lid2_verkoop (v : VoortgezetGebruik) (d e : Dag) (h : v.magBlij
 
 /-! ## Scheiding van tafel en bed (art. 1:169–1:183) -/
 
-/-- Welke bepalingen over echtscheiding gelden. Voor een echtscheiding en voor de ontbinding van een partnerschap (art. 1:80e lid 1) alle. Voor een scheiding van tafel en bed art. 1:151 en 1:154 tot en met 1:159a (art. 1:169 lid 2). Voor de ontbinding daarna
+/-- Welke bepalingen over echtscheiding gelden. Voor een echtscheiding alle van art. 1:150 tot en met 1:166. Voor de ontbinding van een partnerschap door de rechter die van art. 1:80e lid 1, en van art. 1:163 het derde lid (art. 1:80e lid 2). Voor
+een scheiding van tafel en bed art. 1:151 en 1:154 tot en met 1:159a (art. 1:169 lid 2). Voor de ontbinding daarna
 art. 1:154 lid 2 en 1:156 tot en met 1:160 (art. 1:182), en art. 1:163 lid 2 en 3 en 1:166 (art. 1:183 lid 2). -/
-@[artikel "1:80e" 1, artikel "1:169" 2, artikel "1:182", artikel "1:183" 2]
+@[artikel "1:80e" 1, artikel "1:80e" 2, artikel "1:169" 2, artikel "1:182", artikel "1:183" 2]
 def Scheidingssoort.vanToepassing : Scheidingssoort → List Toepasselijk
-  | .echtscheiding | .ontbindingPartnerschap => art1_80de_vanToepassing true
+  | .echtscheiding => ["1:150", "1:151", "1:153", "1:154", "1:155", "1:156", "1:157", "1:158", "1:159", "1:159a", "1:160", "1:163", "1:164", "1:165", "1:166"].map ({ artikel := · })
+  | .ontbindingPartnerschap => art1_80de_vanToepassing true ++ [{ artikel := "1:163", leden := [3] }]
   | .tafelEnBed => ["1:151", "1:154", "1:155", "1:156", "1:157", "1:158", "1:159", "1:159a"].map ({ artikel := · })
   | .ontbindingNaTafelEnBed => { artikel := "1:154", leden := [2] } :: { artikel := "1:163", leden := [2, 3] } :: ["1:156", "1:157", "1:158", "1:159", "1:159a", "1:160", "1:166"].map ({ artikel := · })
+
+/-- **Van art. 1:163 gelden bij een echtscheiding alle leden, bij een ontbinding na scheiding van tafel en bed de laatste twee en bij een partnerschap alleen het derde**; voor de rest hebben die een eigen regel. Art. 1:166 geldt niet voor een partnerschap,
+want daarvoor is er art. 1:80f. Wat voor een partnerschap geldt, geldt ook voor een echtscheiding. -/
+theorem art1_163_166_verwijzing :
+    let geldt (s : Scheidingssoort) := [1, 2, 3].map (lidGeldt s.vanToepassing "1:163" ·)
+    geldt .echtscheiding = [true, true, true] ∧ geldt .ontbindingNaTafelEnBed = [false, true, true] ∧ geldt .ontbindingPartnerschap = [false, false, true] ∧ geldt .tafelEnBed = [false, false, false] ∧
+      ([.echtscheiding, .ontbindingPartnerschap, .tafelEnBed, .ontbindingNaTafelEnBed] : List Scheidingssoort).map (fun s => lidGeldt s.vanToepassing "1:166") = [true, false, false, true] ∧
+      Scheidingssoort.ontbindingPartnerschap.vanToepassing.all (fun t => lidGeldt Scheidingssoort.echtscheiding.vanToepassing t.artikel) = true ∧ lidGeldt Scheidingssoort.echtscheiding.vanToepassing "1:150" = true := by decide +kernel
 
 /-- Art. 1:169 lid 1 en 2: een scheiding van tafel en bed kan "op dezelfde grond en op dezelfde wijze als echtscheiding". Het pensioenverweer van art. 1:153 is niet van toepassing, dus dat houdt haar niet tegen. -/
 @[artikel "1:169" 1, artikel "1:169" 2]
@@ -652,24 +696,31 @@ geldt ook voor de vijftien jaar van art. 1:157 lid 2 en 3. Andere lezing: die bl
 def Alimentatieduur.bijTafelEnBed (a : Alimentatieduur) : Alimentatieduur := { a with duurTot := some a.inschrijving }
 
 /-- Art. 1:160 en 1:169 lid 3: wanneer de alimentatie eindigt. `volgensTermijn`: volgens art. 1:156 lid 3, 1:157 of 1:158. `nieuweRelatie`: wat de gerechtigde deed, en wanneer; dat telt alleen waar art. 1:160 geldt. De plicht uit een scheiding van tafel en
-bed "eindigt bij ontbinding van het huwelijk" (`huwelijkOntbonden`). -/
-@[artikel "1:160", artikel "1:169" 3, artikel "1:182"]
-def Scheidingssoort.eindeAlimentatie (s : Scheidingssoort) (volgensTermijn : Dag) (nieuweRelatie : Option (NieuweRelatie × Dag)) (huwelijkOntbonden : Option Dag) : Dag :=
+bed "eindigt bij ontbinding van het huwelijk" (`huwelijkOntbonden`), en ook bij een ingeschreven verzoening (`verzoend`, zie `Verzoening.eindigtOp`): dan herleven de gevolgen van het huwelijk "alsof er geen scheiding van tafel en bed had
+plaatsgehad" (art. 1:176 lid 2). -/
+@[artikel "1:160", artikel "1:169" 3, artikel "1:176" 2, artikel "1:182"]
+def Scheidingssoort.eindeAlimentatie (s : Scheidingssoort) (volgensTermijn : Dag) (nieuweRelatie : Option (NieuweRelatie × Dag)) (huwelijkOntbonden : Option Dag) (verzoend : Option Dag := none) : Dag :=
   let naRelatie := match nieuweRelatie with
     | some (r, d) => if lidGeldt s.vanToepassing "1:160" && r.eindigtAlimentatie then min volgensTermijn d else volgensTermijn
     | none => volgensTermijn
-  if s == .tafelEnBed then huwelijkOntbonden.elim naRelatie (min naRelatie) else naRelatie
+  if s == .tafelEnBed then
+    let naOntbinding := huwelijkOntbonden.elim naRelatie (min naRelatie)
+    verzoend.elim naOntbinding (min naOntbinding)
+  else naRelatie
 
-/-- **Wie van tafel en bed gescheiden is en gaat samenwonen, verliest zijn alimentatie niet**: art. 1:160 geldt niet. Zij eindigt wel als het huwelijk wordt ontbonden; na die ontbinding, en na een echtscheiding, maakt samenwonen er een einde aan. -/
+/-- **Wie van tafel en bed gescheiden is en gaat samenwonen, verliest zijn alimentatie niet**: art. 1:160 geldt niet. Zij eindigt wel als het huwelijk wordt ontbonden; na die ontbinding, en na een echtscheiding, maakt samenwonen er een einde aan. Een
+verzoening van echtgenoten die van tafel en bed gescheiden zijn, beëindigt haar ook, maar alleen als die op verzoek van allebei is ingeschreven. -/
 @[artikel "1:169" 3]
 theorem art1_169_samenwonen (t d o : Dag) (h : d < t) (k : o < t) :
     Scheidingssoort.tafelEnBed.eindeAlimentatie t (some (.samenlevenAlsGehuwd, d)) none = t ∧ Scheidingssoort.tafelEnBed.eindeAlimentatie t (some (.samenlevenAlsGehuwd, d)) (some o) = o ∧
       Scheidingssoort.echtscheiding.eindeAlimentatie t (some (.samenlevenAlsGehuwd, d)) none = d ∧ Scheidingssoort.ontbindingNaTafelEnBed.eindeAlimentatie t (some (.samenlevenAlsGehuwd, d)) (some o) = d ∧
-      Scheidingssoort.echtscheiding.eindeAlimentatie t (some (.andereRelatie, d)) none = t := by
+      Scheidingssoort.echtscheiding.eindeAlimentatie t (some (.andereRelatie, d)) none = t ∧
+      Scheidingssoort.tafelEnBed.eindeAlimentatie t none none (Verzoening.eindigtOp { verzoekers := [.eerste, .tweede], ingeschreven := some (.huwelijksgoederen, d) }) = d ∧
+      Scheidingssoort.tafelEnBed.eindeAlimentatie t none none (Verzoening.eindigtOp { verzoekers := [.eerste], ingeschreven := some (.huwelijksgoederen, d) }) = t := by
   have e : ([.tafelEnBed, .echtscheiding, .ontbindingNaTafelEnBed] : List Scheidingssoort).map (fun s => lidGeldt s.vanToepassing "1:160") = [false, true, true] := by decide +kernel
   simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at e
   have m (a b : Nat) (l : a < b) : min b a = a := Nat.min_eq_right (Nat.le_of_lt l)
-  simp [Scheidingssoort.eindeAlimentatie, e, NieuweRelatie.eindigtAlimentatie, m d t h, m o t k]
+  simp [Scheidingssoort.eindeAlimentatie, e, NieuweRelatie.eindigtAlimentatie, m d t h, m o t k, Verzoening.eindigtOp, Option.filter]
 
 /-- Wangedrag van de andere echtgenoot: hij maakt zich daaraan "gedurig" schuldig. -/
 @[artikel "1:179" 2, artikel "1:180" 2]
@@ -694,6 +745,8 @@ inductive Huwelijksontbindingswijze where
 structure Ontbindingsverzoek where
   /-- De beschikking tot scheiding van tafel en bed; de scheiding duurt vanaf haar inschrijving (art. 1:173). -/
   scheiding : Scheidingsbeschikking
+  /-- Art. 1:176: de verzoening, als die er was. -/
+  verzoening : Option Verzoening := none
   wijze : Huwelijksontbindingswijze
   uitspraak : Afgiftetijdstip
   deriving DecidableEq, Repr
@@ -702,11 +755,17 @@ structure Ontbindingsverzoek where
 @[artikel "1:179" 1, artikel "1:179" 2]
 def Wangedrag.wachttijd (w : Wangedrag) (bekortTot : Option Nat) : Nat := if w.voortbestaanNietTeVergen then max 12 (min 36 (bekortTot.getD 36)) else 36
 
-/-- Art. 1:179–1:182: wat beslist de rechter? Eenzijdig kan het als de scheiding "ten minste drie jaren heeft geduurd" op de dag van de uitspraak, en met hetzelfde pensioenverweer als bij echtscheiding, behalve bij wangedrag van art. 1:180 lid 2 onder b. Samen
+/-- Art. 1:173 lid 1 en 1:176 lid 1: sinds wanneer zijn zij op dag `op` van tafel en bed gescheiden? `none`: zij zijn het niet, of niet meer, omdat de scheiding door een verzoening is geëindigd. -/
+@[artikel "1:173" 1, artikel "1:176" 1, artikel "1:179" 1, artikel "1:181"]
+def Scheidingsbeschikking.tafelEnBedSinds (b : Scheidingsbeschikking) (v : Option Verzoening) (op : Dag) : Option Dag :=
+  if b.soort == .tafelEnBed then b.totStand.filter fun sinds => (v.bind (·.eindigtOp)).all fun e => decide (e < sinds) || decide (op < e) else none
+
+/-- Art. 1:179–1:182: wat beslist de rechter? Zijn zij niet (meer) van tafel en bed gescheiden, dan valt er langs deze weg niets te ontbinden. Eenzijdig kan het als de scheiding "ten minste drie jaren heeft geduurd" op de dag van de uitspraak, en
+met hetzelfde pensioenverweer als bij echtscheiding, behalve bij wangedrag van art. 1:180 lid 2 onder b. Samen
 kan het altijd, tot een van beiden het verzoek intrekt. Gekozen lezing: de drie jaar hoeven bij de indiening nog niet voorbij te zijn, want lid 1 koppelt ze aan het uitspreken. Andere lezing: dan al wel. -/
 @[artikel "1:179" 1, artikel "1:179" 2, artikel "1:180" 1, artikel "1:180" 2, artikel "1:181", artikel "1:182"]
 def Ontbindingsverzoek.beslissing (o : Ontbindingsverzoek) : Verzoekbeslissing :=
-  match (if o.scheiding.soort == .tafelEnBed then o.scheiding.totStand else none), o.wijze with
+  match o.scheiding.tafelEnBedSinds o.verzoening o.uitspraak.dag, o.wijze with
   | none, _ => .afwijzen
   | some sinds, .eenzijdig verweer wangedrag bekortTot =>
       if o.uitspraak.dag < Kalender.maandenLater sinds (wangedrag.wachttijd bekortTot) then .afwijzen
@@ -721,6 +780,15 @@ theorem art1_179_langereWeg :
     let o (d : Datum) : Ontbindingsverzoek := { scheiding := s, wijze := .eenzijdig none {} none, uitspraak := ⟨d.nr, 600⟩ }
     ({ wijze := .eenzijdig true none false, uitspraak := ⟨dag, 600⟩ } : Scheidingsverzoek).toewijzen = true ∧ ({ wijze := .eenzijdig true none false, alTafelEnBedGescheiden := true, uitspraak := ⟨dag, 600⟩ } : Scheidingsverzoek).toewijzen = false ∧
       (o ⟨2024, 2, 9⟩).beslissing = .afwijzen ∧ (o ⟨2024, 2, 10⟩).beslissing = .toewijzen ∧ { o ⟨2024, 2, 10⟩ with scheiding := { s with ingeschreven := some (.burgerlijkeStand, dag) } }.beslissing = .afwijzen := by decide +kernel
+
+/-- **Na een verzoening is er niets meer te ontbinden, ook niet als de scheiding drie jaar geleden begon en ook niet op verzoek van allebei**: dan is een echtscheiding nodig. Een verzoening die niet is ingeschreven, verandert niets. -/
+theorem art1_176_179_verzoend :
+    let dag := Datum.nr ⟨2021, 2, 10⟩
+    let s : Scheidingsbeschikking := { soort := .tafelEnBed, krachtVanGewijsde := dag, verzoekInschrijving := some dag, ingeschreven := some (.huwelijksgoederen, dag) }
+    let v : Verzoening := { verzoekers := [.eerste, .tweede], ingeschreven := some (.huwelijksgoederen, Datum.nr ⟨2022, 3, 1⟩) }
+    let o : Ontbindingsverzoek := { scheiding := s, verzoening := some v, wijze := .eenzijdig none {} none, uitspraak := ⟨Datum.nr ⟨2024, 2, 10⟩, 600⟩ }
+    o.beslissing = .afwijzen ∧ { o with wijze := .gemeenschappelijk [] }.beslissing = .afwijzen ∧ { o with verzoening := some { v with ingeschreven := none } }.beslissing = .toewijzen ∧
+      { o with wijze := .gemeenschappelijk [], uitspraak := ⟨Datum.nr ⟨2022, 2, 28⟩, 600⟩ }.beslissing = .toewijzen ∧ s.tafelEnBedSinds (some v) (Datum.nr ⟨2022, 3, 1⟩) = none ∧ s.tafelEnBedSinds none (Datum.nr ⟨2022, 3, 1⟩) = some dag := by decide +kernel
 
 /-- **Wangedrag kan de drie jaar tot één jaar bekorten, maar neemt het pensioenverweer pas weg als het zo erg is dat ook levensonderhoud niet kan worden gevergd.** Korter dan een jaar kan niet. -/
 theorem art1_179_180_wangedrag :
@@ -744,11 +812,24 @@ theorem art1_181_182_samen :
 @[artikel "1:182"]
 def art1_182_resterend (termijn alVerplicht : Nat) : Nat := termijn - alVerplicht
 
-/-- Art. 1:182: wanneer de alimentatie na de ontbinding eindigt. De termijnen van art. 1:156 lid 3 en 1:157 lid 1 tot en met 5 gelden vanaf de inschrijving van de ontbinding (`a.inschrijving`), verminderd met de tijd waarin er al een plicht was. De duur van het
+/-- Art. 1:182: wanneer de alimentatie na de ontbinding eindigt. De termijnen van art. 1:156 lid 3 en 1:157 lid 1 tot en met 5 (voor lid 7 zie `art1_182_verlengdTot`) gelden vanaf de inschrijving van de ontbinding (`a.inschrijving`), verminderd met
+de tijd waarin er al een plicht was. De duur van het
 huwelijk telt tot de inschrijving van de scheiding van tafel en bed. -/
 @[artikel "1:182"]
 def art1_182_einde (a : Alimentatieduur) (scheidingIngeschreven : Datum) (rechter : Option Rechterstermijn) (alVerplicht : Nat) : Dag :=
   a.inschrijving.nr + art1_182_resterend (art1_156_lid3_einde { a with duurTot := some scheidingIngeschreven } rechter - a.inschrijving.nr) alVerplicht
+
+/-- Art. 1:182 met 1:157 lid 7: tot welke dag de rechter de alimentatie na de ontbinding verlengt met een `termijn` in dagen. Ook de termijn van het "zevende lid" wordt "verminderd met de tijd gedurende welke tijdens de scheiding van tafel en bed een
+verplichting tot levensonderhoud jegens de andere echtgenoot bestond". Gekozen lezing: met die hele tijd, ook als zij al van de eerste termijn is afgetrokken, want de tekst noemt lid 7 naast lid 1 tot en met 5. Andere lezing: alleen met wat daar nog niet is
+afgetrokken. `none`: geen verlenging. -/
+@[artikel "1:182", artikel "1:157" 7]
+def art1_182_verlengdTot (v : Alimentatieverlenging) (termijn alVerplicht : Nat) : Option Dag := if v.toewijsbaar then some (v.einde + art1_182_resterend termijn alVerplicht) else none
+
+/-- **Ook een verlenging na de ontbinding wordt korter door de alimentatie tijdens de scheiding van tafel en bed**: vijf jaar verlenging na drie jaar plicht geeft twee jaar. Was de plicht even lang als de verlenging, dan komt er niets bij. -/
+theorem art1_182_lid7_korter (v : Alimentatieverlenging) (h : v.toewijsbaar = true) (t p : Nat) (k : t ≤ p) :
+    art1_182_verlengdTot v 1825 1095 = some (v.einde + 730) ∧ art1_182_verlengdTot v t 0 = some (v.einde + t) ∧ art1_182_verlengdTot v t p = some v.einde ∧ art1_182_verlengdTot { v with nietTeVergen := false } t p = none := by
+  simp [art1_182_verlengdTot, art1_182_resterend, h, Nat.sub_eq_zero_of_le k]
+  simp [Alimentatieverlenging.toewijsbaar]
 
 /-- **De omweg over tafel en bed levert geen extra alimentatie op**: de tijd ervoor en de tijd erna zijn samen precies de termijn van art. 1:157, tenzij er tijdens de scheiding al langer een plicht was dan die termijn; dan komt er niets meer bij. -/
 theorem art1_182_geenVoordeel (a : Alimentatieduur) (s : Datum) (r : Option Rechterstermijn) (v : Nat) :

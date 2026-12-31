@@ -147,7 +147,8 @@ theorem art1_84_voorZover (d : Draagkracht) (k b : Nat) (v : Kostenverdeling) :
       ({ eigenInkomen := (300000, 100000) } : Draagkracht).draagplicht 200000 50000 none = ⟨0, (112500, 37500), 0, (0, 0)⟩ := ⟨art1_84_totaal .., rfl, rfl, by decide⟩
 
 /-- Art. 1:84 lid 2: hoeveel geld een echtgenoot "ter beschikking" moet stellen "uit de onder hun bestuur staande goederen": wat volgens lid 1 uit zijn eigen inkomen en vermogen komt, en van wat uit het
-gemene inkomen en vermogen komt het deel dat hij bestuurt (`gemeenOnderBestuur`). Wat beiden besturen (art. 1:97 lid 1), zoals een gezamenlijke rekening, telt maar één keer mee: bij een van hen, of over hen verdeeld; hoe, zegt de wet niet. `bijzonder`: het bedrag waarvoor bijzondere omstandigheden zich daartegen verzetten. -/
+gemene inkomen en vermogen komt het deel dat hij bestuurt (`gemeenOnderBestuur`). Wat beiden besturen (art. 1:97 lid 1), zoals een gezamenlijke rekening, telt maar één keer mee: bij een van hen, of over hen verdeeld; hoe, zegt de wet niet.
+`bijzonder`: het bedrag waarvoor bijzondere omstandigheden zich daartegen verzetten. -/
 @[artikel "1:84" 2]
 def Kostenverdeling.terBeschikking (k : Kostenverdeling) (wie : Huwelijkspartner) (gemeenOnderBestuur bijzonder : Nat) : Nat :=
   let eigen := match wie with
@@ -574,7 +575,8 @@ theorem art1_89_lid4_alleenDeKoper (dag : Dag) (e : Bool) :
     b.slaagt = true ∧ { b with weg := .verklaring false e }.slaagt = false ∧ { b with registergoedMetAkteOfInschrijving := true }.slaagt = false ∧
       { b with registergoedMetAkteOfInschrijving := true, weg := .vordering true e }.slaagt = true ∧ { b with registergoedMetAkteOfInschrijving := true, allenBerusten := true }.slaagt = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 1:89 lid 5: wie een beroep op de vernietigingsgrond heeft gedaan, "kan tevens alle uit de nietigheid voortvloeiende rechtsvorderingen instellen" (`uitNietigheid`), zoals het terugvorderen van wat is geleverd. `vernietigbaar`: volgens lid 1 en 2 (`art1_89_vernietigbaar`); zonder dat levert het beroep niets op. -/
+/-- Art. 1:89 lid 5: wie een beroep op de vernietigingsgrond heeft gedaan, "kan tevens alle uit de nietigheid voortvloeiende rechtsvorderingen instellen" (`uitNietigheid`), zoals het terugvorderen van wat is geleverd. `vernietigbaar`: volgens lid 1
+en 2 (`art1_89_vernietigbaar`); zonder dat levert het beroep niets op. -/
 @[artikel "1:89" 5]
 def Beroep89.vorderingen (b : Beroep89) (vernietigbaar : Bool) (uitNietigheid : List String) : List String := if vernietigbaar && b.slaagt then uitNietigheid else []
 
