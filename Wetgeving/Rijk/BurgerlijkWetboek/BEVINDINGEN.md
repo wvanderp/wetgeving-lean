@@ -63,6 +63,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **1:253n noemt gezamenlijk gezag dat de rechter op grond van 1:253c of 1:253d gaf niet.** Het lid somt 1:251 lid 2, 1:251b lid 1, 1:252 lid 1, 1:253q lid 5 en 1:277 lid 1 op, en 1:253o gaat alleen over een ouder die
   alleen met het gezag is belast. Langs welke weg een van de ouders zulk gezamenlijk gezag kan laten eindigen, zegt de tekst dus niet (`art1_253n_253cOntbreekt`).
 - **1:262 lid 1 verwijst naar 1:255 lid 5; bedoeld is lid 4.**
+- **Beslist de gecertificeerde instelling te laat, dan heeft de ouder een dag minder om naar de kinderrechter te gaan.** Na een aanwijzing beginnen de twee weken "met ingang van de dag na die waarop de beslissing is
+  verzonden of uitgereikt" (1:264 lid 3), na een te late beslissing "met ingang van de dag waarop" (1:265 lid 4, `art1_265_lid4_dagEerder`).
 - **Een kind kan zijn eigen ondertoezichtstelling niet vragen, maar sommige verzoekers kunnen haar wel laten beginnen en niet laten eindigen** (`art1_255_kindNietZelf`, `art1_261_eenrichting`).
 - Redactie: 1:267 en 1:267a ("het noodzakelijk is", "kan ... te stellen"), 1:253 lid 1 ("partnerschap aangegaan") en 1:253q lid 4 ("een rechtspersoon een daartoe").
 

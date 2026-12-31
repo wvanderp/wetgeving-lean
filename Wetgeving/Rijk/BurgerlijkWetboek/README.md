@@ -188,6 +188,13 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:253v lid 2**: beheert een ander alleen bepaalde goederen (1:253i lid 4 onder c), dan geldt 1:253i alleen voor die goederen niet (`art1_253v_lid2_perGoed`). Voert de andere
   ouder het hele bewind (onder a), dan vervalt 1:253i naar de letter helemaal, ook de regel dat de ouder en de ander het kind samen vertegenwoordigen. Andere lezingen: bij onder c geldt het voor geen enkel goed; bij onder a
   blijft het gelden voor de vertegenwoordiging.
+- **1:256 lid 1**: de asielaanvraag "is ingediend" zolang er nog niet op is beslist, gemeten op de dag dat de kinderrechter het kind onder toezicht stelt (`AanvaardeRechtspersoon.toezichtOp`). Andere lezing: elke
+  aanvraag telt, ook als er alleen nog beroep loopt.
+- **1:258 en 1:265c lid 1**: "ten hoogste een jaar" loopt tot en met dezelfde datum een jaar later (`art1_265c_plank`). Andere lezing: tot en met de dag ervoor, omdat de eerste dag meetelt.
+- **1:265j lid 3**: toezicht en uithuisplaatsing hebben allebei twee jaar geduurd (`art1_265j_tweeJaar`). Andere lezing: het toezicht twee jaar, en het kind is nu uit huis.
+- **1:268 lid 5**: wordt het tijdige verzoek tot beëindiging afgewezen of ingetrokken, dan eindigt de schorsing, maar niet voor de drie maanden om zijn (`art1_268_lid5_tijdig`). Andere lezing: zij loopt door tot de rechter
+  haar opheft, want de tekst noemt dan geen einde.
+- **1:277 lid 2**: het gezag is alleen aan de andere ouder "opgedragen" als de rechtbank dat deed (1:274 lid 2), niet als hij na gezamenlijk gezag vanzelf alleen doorging (`art1_277_lid2_grond`). Andere lezing: ook dan.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".
