@@ -37,7 +37,7 @@ inductive Inschrijfaanleiding where
   | bevelOpenbaarMinisterie
   | verzoekBelanghebbende
   | ambtshalve
-  /-- De rechtbank die een adoptie uitspreekt (art. 1:25 lid 5 en 1:25g lid 2) of voornamen wijzigt (art. 1:4 lid 4), gelast het. -/
+  /-- De rechtbank gelast het: bij een adoptie (art. 1:25 lid 5 en 1:25g lid 2), bij een wijziging van voornamen (art. 1:4 lid 4), of bij haar beschikking over een buitenlandse akte (art. 1:26b en 1:27a). -/
   | lastRechtbank
   /-- Een verzoek van iemand zonder belang. -/
   | ander
@@ -132,11 +132,13 @@ structure Naamkind where
   kind : Nat
   /-- De wijziging of vaststelling van de geslachtsnaam "strekt zich tot hem uit", of zijn naam verandert "eveneens". -/
   naamVerandertMee : Bool
+  /-- Zijn geboorteakte staat in een Nederlands register; alleen aan "de onder hem berustende akten" voegt de ambtenaar iets toe (art. 1:20 lid 1). -/
+  akteInNederland : Bool := true
   deriving DecidableEq, Repr
 
-/-- De kinderen van wie de naam meeverandert. -/
+/-- De kinderen van wie de naam meeverandert en van wie de geboorteakte in Nederland staat. -/
 @[artikel "1:20a" 1, artikel "1:20a" 3, artikel "1:20b" 1]
-def meeveranderend (ks : List Naamkind) : List Nat := (ks.filter (·.naamVerandertMee)).map (·.kind)
+def meeveranderend (ks : List Naamkind) : List Nat := (ks.filter fun k => k.naamVerandertMee && k.akteInNederland).map (·.kind)
 
 /-- Art. 1:20a lid 1, tweede zin: van een wijziging of vaststelling "van de geslachtsnaam" komt ook een vermelding in de geboorteakten van de kinderen, "voor zover" zij zich tot hen uitstrekt. -/
 @[artikel "1:20a" 1]
@@ -151,29 +153,46 @@ inductive Naamvermeldakte where
   deriving DecidableEq, Repr
 
 /-- Art. 1:20a lid 3: verandert iemands geslachtsnaam "als gevolg van het huwelijk of van de echtscheiding", dan komt dat in de huwelijksakte, "voor zover zij niet in de huwelijksakte is vermeld", en
-"tevens" in zijn geboorteakte en in die van de kinderen van wie de naam meeverandert. -/
+"tevens" in zijn geboorteakte en in die van de kinderen van wie de naam meeverandert. Alleen akten in een Nederlands register (`inNederland`) kan de ambtenaar aanvullen. -/
 @[artikel "1:20a" 3]
-def art1_20a_lid3_akten (doorHuwelijkOfEchtscheiding alInHuwelijksakte : Bool) (ks : List Naamkind) : List Naamvermeldakte :=
+def art1_20a_lid3_akten (doorHuwelijkOfEchtscheiding alInHuwelijksakte : Bool) (inNederland : Moederakte → Bool) (ks : List Naamkind) : List Naamvermeldakte :=
   if doorHuwelijkOfEchtscheiding then
-    (if alInHuwelijksakte then [] else [.huwelijksakte]) ++ .geboorteakteBetrokkene :: (meeveranderend ks).map .geboorteakteKind
+    (if !alInHuwelijksakte && inNederland .huwelijksOfPartnerschapsakte then [.huwelijksakte] else []) ++ (if inNederland .geboorteakte then [.geboorteakteBetrokkene] else []) ++
+      (meeveranderend ks).map .geboorteakteKind
   else []
 
-/-- **Verandert iemands naam door een scheiding, dan komt dat altijd in zijn eigen geboorteakte, ook als hij geen kinderen heeft.** De huwelijksakte wordt alleen aangevuld als de naam er nog niet in
-staat, en de akte van een kind alleen als zijn naam meeverandert. -/
-theorem art1_20a_lid3_welkeAkten (b : Bool) (ks : List Naamkind) (k : Nat) :
-    .geboorteakteBetrokkene ∈ art1_20a_lid3_akten true b ks ∧ (.huwelijksakte ∈ art1_20a_lid3_akten true b ks ↔ b = false) ∧
-      (.geboorteakteKind k ∈ art1_20a_lid3_akten true b ks ↔ ⟨k, true⟩ ∈ ks) ∧ art1_20a_lid3_akten false b ks = [] := by
-  refine ⟨by cases b <;> simp [art1_20a_lid3_akten], by cases b <;> simp [art1_20a_lid3_akten], ?_, rfl⟩
-  have h : k ∈ meeveranderend ks ↔ ⟨k, true⟩ ∈ ks := by
+/-- **Verandert iemands naam door een scheiding, dan komt dat altijd in zijn eigen geboorteakte als die in Nederland staat, ook als hij geen kinderen heeft.** De huwelijksakte wordt alleen aangevuld als
+zij in Nederland staat en de naam er nog niet in staat, en de akte van een kind alleen als zijn naam meeverandert en die akte hier staat. -/
+theorem art1_20a_lid3_welkeAkten (b : Bool) (f : Moederakte → Bool) (ks : List Naamkind) (k : Nat) :
+    (.geboorteakteBetrokkene ∈ art1_20a_lid3_akten true b f ks ↔ f .geboorteakte = true) ∧
+      (.huwelijksakte ∈ art1_20a_lid3_akten true b f ks ↔ b = false ∧ f .huwelijksOfPartnerschapsakte = true) ∧
+      (.geboorteakteKind k ∈ art1_20a_lid3_akten true b f ks ↔ ⟨k, true, true⟩ ∈ ks) ∧ art1_20a_lid3_akten false b f ks = [] := by
+  have h : k ∈ meeveranderend ks ↔ ⟨k, true, true⟩ ∈ ks := by
     simp only [meeveranderend, List.mem_map, List.mem_filter]
-    exact ⟨fun ⟨⟨_, _⟩, ⟨hm, ht⟩, hk⟩ => by simp_all, fun hm => ⟨_, ⟨hm, rfl⟩, rfl⟩⟩
-  cases b <;> simp [art1_20a_lid3_akten, h]
+    exact ⟨fun ⟨⟨_, _, _⟩, ⟨hm, ht⟩, hk⟩ => by simp_all, fun hm => ⟨_, ⟨hm, rfl⟩, rfl⟩⟩
+  refine ⟨?_, ?_, ?_, rfl⟩ <;> cases b <;> cases hg : f .geboorteakte <;> cases hh : f .huwelijksOfPartnerschapsakte <;> simp [art1_20a_lid3_akten, h, hg, hh]
 
 /-- Art. 1:20c: "De artikelen 18 en 18c zijn van overeenkomstige toepassing." De ambtenaar kijkt de gegevens na en weigert de vermelding als een gevraagd stuk ontbreekt of ongenoegzaam is, of als de
 openbare orde zich verzet. -/
 @[artikel "1:20c", artikel "1:18" 2, artikel "1:18c" 1, artikel "1:18c" 2]
 def art1_20c_magVermelden (nagekeken : Standverificatie) (gevraagd : List Bescheidstatus) (strijdMetOpenbareOrde : Bool) : Bool :=
   art1_18_magOpmaken nagekeken (art1_18c_weigeringen 0 [] gevraagd strijdMetOpenbareOrde)
+
+/-- Art. 1:20c met 1:18c lid 3: klopt de mededeling over een geweigerde latere vermelding? Schriftelijk, met de redenen en de weg naar de rechter, en in afschrift naar de Immigratie- en
+Naturalisatiedienst. Is er niets geweigerd, dan is geen mededeling nodig. -/
+@[artikel "1:20c", artikel "1:18c" 3]
+def art1_20c_mededeling (m : Weigeringsmededeling) (gevraagd : List Bescheidstatus) (strijdMetOpenbareOrde : Bool) : Bool :=
+  m.voldoet (art1_18c_weigeringen 0 [] gevraagd strijdMetOpenbareOrde)
+
+/-- **Een latere vermelding mondeling weigeren kan niet**: zonder schriftelijke mededeling is het alleen goed als er niets te weigeren viel. Ook een brief die de Immigratie- en Naturalisatiedienst niet
+krijgt, is niet genoeg. -/
+theorem art1_20c_nietMondeling (v : Standverificatie) (n : v.gedaan = true) (m : Weigeringsmededeling) (g : List Bescheidstatus) (s : Bool)
+    (h : m.schriftelijk = false ∨ m.aan.contains .immigratiedienst = false) : art1_20c_mededeling m g s = art1_20c_magVermelden v g s := by
+  have r : (art1_18c_weigeringen 0 [] g s).filter (·.mededelingNodig) = art1_18c_weigeringen 0 [] g s := by
+    simp only [art1_18c_weigeringen, List.any_nil, List.all_nil]
+    cases g.contains .nietOvergelegd <;> cases g.contains (.overgelegd false) <;> cases s <;> rfl
+  simp only [art1_20c_mededeling, art1_20c_magVermelden, Weigeringsmededeling.voldoet, art1_18_magOpmaken, n, r]
+  rcases h with h | h <;> simp only [h, List.all_cons, Bool.false_and, Bool.and_false, Bool.or_false, Bool.true_and]
 
 /-- Art. 1:20b lid 1, eerste zin: van een buitenlandse akte of uitspraak met "een overeenkomstige uitwerking" als die van art. 1:20 komt een vermelding bij de akte "hier te lande", "op verzoek van een
 belanghebbende dan wel ambtshalve", tenzij de openbare orde zich verzet. -/
@@ -192,16 +211,21 @@ theorem art1_20b_lid1_voorwaarden :
       art1_20b_vermelden {} true true .ambtshalve ⟨false, false, false⟩ [] false = false ∧ art1_20b_vermelden {} false true .ambtshalve ⟨true, false, false⟩ [] false = false := by decide
 
 /-- Art. 1:20b lid 1, tweede zin: na een verandering van de geslachtsnaam in het buitenland komt er alleen "op verzoek van een belanghebbende" ook een vermelding bij de kinderen "voor zover hun naam
-eveneens verandert". -/
+eveneens verandert". `magVermelden`: de akte of uitspraak zelf mag volgens de eerste zin worden vermeld (`art1_20b_vermelden`), want de tweede zin bouwt daarop voort ("tevens"). -/
 @[artikel "1:20b" 1]
-def art1_20b_lid1_kinderen (geslachtsnaamVerandert : Bool) (a : Inschrijfaanleiding) (ks : List Naamkind) : List Nat :=
-  if geslachtsnaamVerandert && a == .verzoekBelanghebbende then meeveranderend ks else []
+def art1_20b_lid1_kinderen (magVermelden geslachtsnaamVerandert : Bool) (a : Inschrijfaanleiding) (ks : List Naamkind) : List Nat :=
+  if magVermelden && geslachtsnaamVerandert && a == .verzoekBelanghebbende then meeveranderend ks else []
 
-/-- **Verandert een naam in het buitenland, dan moet iemand om de vermelding bij de kinderen vragen; na een Nederlands besluit gaat dat vanzelf** (art. 1:20a lid 1). -/
-theorem art1_20b_kinderenOpVerzoek (a : Inschrijfaanleiding) (ks : List Naamkind) :
-    art1_20b_lid1_kinderen true .verzoekBelanghebbende ks = art1_20a_lid1_kinderen true ks ∧ (a ≠ .verzoekBelanghebbende → art1_20b_lid1_kinderen true a ks = []) ∧
-      art1_20b_lid1_kinderen false a ks = art1_20a_lid1_kinderen false ks := by
-  cases a <;> simp [art1_20b_lid1_kinderen, art1_20a_lid1_kinderen]
+/-- **Verandert een naam in het buitenland, dan moet iemand om de vermelding bij de kinderen vragen; na een Nederlands besluit gaat dat vanzelf** (art. 1:20a lid 1). Is de naam veranderd door een
+onbevoegde instantie of in strijd met de openbare orde, dan komt er ook bij de kinderen niets. -/
+theorem art1_20b_kinderenOpVerzoek (a : Inschrijfaanleiding) (ks : List Naamkind) (s : Buitenlandsstuk) (v : Standverificatie) (g : List Bescheidstatus) (o : Bool) :
+    art1_20b_lid1_kinderen true true .verzoekBelanghebbende ks = art1_20a_lid1_kinderen true ks ∧ (a ≠ .verzoekBelanghebbende → art1_20b_lid1_kinderen true true a ks = []) ∧
+      art1_20b_lid1_kinderen true false a ks = art1_20a_lid1_kinderen false ks ∧
+      art1_20b_lid1_kinderen (art1_20b_vermelden { s with bevoegdeInstantie := false } true true a v g o) true a ks = [] ∧
+      art1_20b_lid1_kinderen (art1_20b_vermelden s true true a v g true) true a ks = [] := by
+  refine ⟨by simp [art1_20b_lid1_kinderen, art1_20a_lid1_kinderen], fun h => by simp [art1_20b_lid1_kinderen, h], by simp [art1_20b_lid1_kinderen, art1_20a_lid1_kinderen],
+    by simp [art1_20b_lid1_kinderen, art1_20b_vermelden, Buitenlandsstuk.geldig], ?_⟩
+  simp [art1_20b_lid1_kinderen, art1_20b_vermelden, art1_20c_magVermelden, art1_18_magOpmaken, art1_18c_weigeringen]
 
 /-- Berichten aan en van de ambtenaar over latere vermeldingen. -/
 @[artikel "1:20e" 1, artikel "1:20e" 2, artikel "1:20e" 3, artikel "1:20f" 1, artikel "1:20f" 2, artikel "1:20g"]
@@ -214,7 +238,7 @@ inductive Standbericht where
   | notarisAanAmbtenaar
   /-- Afschrift van de aangevulde geboorteakte aan de personen op wie die betrekking heeft (art. 1:20f lid 2). -/
   | aanBetrokkenen
-  /-- Afschrift van de aangevulde geboorteakte aan de ambtenaar die de akte van naamskeuze of erkenning opmaakte. -/
+  /-- Afschrift van de geboorteakte aan de ambtenaar die de akte van naamskeuze (art. 1:20f lid 1 en 2) of erkenning (lid 2) opmaakte. -/
   | aanOpmakendeAmbtenaar
   /-- Kennisgeving aan de bewaarder van het gezagsregister (art. 1:244). -/
   | aanGezagsregister
@@ -245,20 +269,24 @@ theorem art1_20e_wachten (d : Dag) :
   ⟨rfl, rfl, rfl, fun _ h => decide_eq_true h⟩
 
 /-- Art. 1:20f lid 2 en 1:20g: welke berichten de ambtenaar stuurt nadat hij de vermelding aan een geboorteakte heeft toegevoegd. Na een naamskeuze of erkenning: aan de betrokkenen en aan de
-opmakende ambtenaar. Is het kind minderjarig en blijkt "dat de minderjarige is erkend, of dat een naam van hem is gewijzigd": aan het gezagsregister. -/
+"ambtenaar van de burgerlijke stand die de akte [...] heeft opgemaakt"; die is er niet bij een notariële akte (`doorNotaris`, art. 1:20e lid 3). Is de betrokkene minderjarig en blijkt "dat de
+minderjarige is erkend, of dat een naam van hem is gewijzigd": aan het gezagsregister. `meerderjarigVerklaard`: volgens art. 1:253ha. -/
 @[artikel "1:20f" 2, artikel "1:20g"]
-def LatereVermelding.berichten (v : LatereVermelding) (geboren op : Datum) (naamGewijzigd : Bool) : List Standbericht :=
-  (if v == .naamskeuze || v == .erkenning then [.aanBetrokkenen, .aanOpmakendeAmbtenaar] else []) ++
-    (if art1_233_minderjarig geboren op && (v == .erkenning || naamGewijzigd) then [.aanGezagsregister] else [])
+def LatereVermelding.berichten (v : LatereVermelding) (geboren op : Datum) (naamGewijzigd : Bool) (doorNotaris meerderjarigVerklaard : Bool := false) : List Standbericht :=
+  (if v == .naamskeuze || v == .erkenning then .aanBetrokkenen :: (if doorNotaris then [] else [.aanOpmakendeAmbtenaar]) else []) ++
+    (if art1_233_minderjarig geboren op meerderjarigVerklaard && (v == .erkenning || naamGewijzigd) then [.aanGezagsregister] else [])
 
-/-- **Wordt een kind van zeventien erkend, dan hoort ook het gezagsregister het; bij een kind van achttien niet.** Verandert de Koning de naam van een kind, dan hoort alleen het register het. -/
+/-- **Wordt een kind van zeventien erkend, dan hoort ook het gezagsregister het; bij een kind van achttien niet, en bij een meerderjarig verklaarde moeder van zeventien ook niet.** Verandert de Koning de
+naam van een kind, dan hoort alleen het register het. Na een erkenning bij de notaris is er geen opmakende ambtenaar die een afschrift krijgt. -/
 theorem art1_20g_minderjarig :
     let kind : Datum := ⟨2008, 6, 1⟩
     LatereVermelding.erkenning.berichten kind ⟨2026, 5, 31⟩ false = [.aanBetrokkenen, .aanOpmakendeAmbtenaar, .aanGezagsregister] ∧
       LatereVermelding.erkenning.berichten kind ⟨2026, 6, 1⟩ false = [.aanBetrokkenen, .aanOpmakendeAmbtenaar] ∧
       LatereVermelding.naamskeuze.berichten kind ⟨2026, 5, 31⟩ true = [.aanBetrokkenen, .aanOpmakendeAmbtenaar, .aanGezagsregister] ∧
       LatereVermelding.naamswijzigingBijBesluit.berichten kind ⟨2026, 5, 31⟩ true = [.aanGezagsregister] ∧
-      LatereVermelding.geslachtswijziging.berichten kind ⟨2026, 5, 31⟩ false = [] := by decide +kernel
+      LatereVermelding.geslachtswijziging.berichten kind ⟨2026, 5, 31⟩ false = [] ∧
+      LatereVermelding.erkenning.berichten kind ⟨2026, 5, 31⟩ false (meerderjarigVerklaard := true) = [.aanBetrokkenen, .aanOpmakendeAmbtenaar] ∧
+      LatereVermelding.erkenning.berichten kind ⟨2026, 5, 31⟩ false (doorNotaris := true) = [.aanBetrokkenen, .aanGezagsregister] := by decide +kernel
 
 /-- Een losse akte waarvan de gegevens in de geboorteakte komen. -/
 @[artikel "1:20f" 1, artikel "1:20f" 2]
@@ -276,6 +304,17 @@ def Losseakte.bewarenTot (l : Losseakte) (latereVermelding : Bool) (opgemaakt : 
   else match afschriftOntvangen with
     | some d => some (Kalender.maandenLater d 18)
     | none => if latereVermelding then some (Kalender.maandenLater opgemaakt 18) else none
+
+/-- Art. 1:20f lid 1, eerste zin: neemt de ambtenaar "de gegevens van een akte van naamskeuze" op in de geboorteakte die hij opmaakt, dan stuurt hij een afschrift van die geboorteakte aan de ambtenaar die
+de akte van naamskeuze opmaakte. Voor een erkenning van voor de geboorte zegt het lid dat niet. -/
+@[artikel "1:20f" 1]
+def Losseakte.berichtBijOpmaken : Losseakte → List Standbericht
+  | .naamskeuze => [.aanOpmakendeAmbtenaar]
+  | .erkenning => []
+
+/-- **De ambtenaar kan een losse akte na achttien maanden alleen weggooien als hij het afschrift krijgt; daarom stuurt lid 1 het bij elke akte waarvoor het een bewaartermijn geeft.** -/
+theorem art1_20f_lid1_afschrift (l : Losseakte) (o d : Dag) : (l.bewarenTot false o (some d)).isSome = l.berichtBijOpmaken.contains .aanOpmakendeAmbtenaar := by
+  cases l <;> rfl
 
 /-- **Voor de erkenning van een ongeboren kind, die meteen in de geboorteakte komt, noemt art. 1:20f geen bewaartermijn**; voor een naamskeuze van voor de geboorte wel. Komt het afschrift niet aan, dan
 heeft alleen lid 2 een vangnet. -/
@@ -387,14 +426,14 @@ inductive Inschrijfuitkomst where
   deriving DecidableEq, Repr
 
 /-- Art. 1:25 lid 1, 2, 3 en 5: inschrijven in Den Haag van een buitenlandse akte die volgens de plaatselijke voorschriften door een bevoegde instantie is opgemaakt. Op bevel van het openbaar ministerie
-of op verzoek van een belanghebbende moet het; ambtshalve kan het. De rechtbank gelast alleen de inschrijving van een geboorteakte. -/
+of op verzoek van een belanghebbende moet het; ambtshalve kan het. Na een last van de rechtbank moet het ook: bij een adoptie gaat die over de geboorteakte (lid 5), volgens art. 1:26b kan zij over elke akte
+van dit artikel gaan. -/
 @[artikel "1:25" 1, artikel "1:25" 2, artikel "1:25" 3, artikel "1:25" 5]
 def art1_25_inschrijven (s : Buitenlandsstuk) (soort : Buitenlandseakte) (b : Aktebetrokkene) (a : Inschrijfaanleiding) (dag : Dag) : Inschrijfuitkomst :=
   if s.geldig && b.groepArt25 soort dag then
     match a with
-    | .bevelOpenbaarMinisterie | .verzoekBelanghebbende => .moet
+    | .bevelOpenbaarMinisterie | .verzoekBelanghebbende | .lastRechtbank => .moet
     | .ambtshalve => .kan
-    | .lastRechtbank => if soort.overGeboorte then .moet else .niet
     | .ander => .niet
   else .niet
 
@@ -446,7 +485,8 @@ inductive Partnerverklaring where
   deriving DecidableEq, Repr
 
 /-- Art. 1:25 lid 4: wat de partners verklaren voordat hun huwelijks- of partnerschapsakte wordt ingeschreven. Alleen op verzoek van een belanghebbende, als een van beiden geen Nederlander is en geen
-sterk verblijfsrecht heeft; niet als er "ten minste tien jaren zijn verstreken" of als het huwelijk of partnerschap is geëindigd. -/
+sterk verblijfsrecht heeft; niet als er "ten minste tien jaren zijn verstreken" of als het huwelijk of partnerschap is geëindigd. De partners "dienen" de verklaring af te leggen; wat er gebeurt als zij dat
+niet doen, zegt de wet niet. `art1_25_inschrijven` rekent er daarom niet mee. -/
 @[artikel "1:25" 4]
 def art1_25_lid4_verklaring (soort : Buitenlandseakte) (a : Inschrijfaanleiding) (partner1 partner2 : Aktepartner) (geeindigd : Bool) (gesloten op : Dag) : List Partnerverklaring :=
   let sterk (p : Aktepartner) := sterkVerblijfsrecht p.nederlander p.verblijf op
@@ -519,21 +559,26 @@ inductive Buitenlandsefout where
   | andere
   deriving DecidableEq, Repr
 
-/-- Art. 1:25a: een verbetering "na de inschrijving" in de buitenlandse akte, door een bevoegde instantie (`verbetering`), komt met een latere vermelding in de akte van inschrijving. Lid 1: als
-"een afschrift van de beslissing tot verbetering en een afschrift van de verbeterde akte zijn overgelegd". Lid 2: voor een schrijf- of spelfout ook ambtshalve, "aan de hand van een afschrift van
-de verbeterde akte". Geldt ook voor een inschrijving volgens art. 1:25g. -/
+/-- Art. 1:25a: een verbetering in de buitenlandse akte, door een bevoegde instantie (`verbetering`), komt met een latere vermelding in de akte van inschrijving. Lid 1: een misslag die "na de
+inschrijving" is verbeterd, "wordt" overgenomen als "een afschrift van de beslissing tot verbetering en een afschrift van de verbeterde akte zijn overgelegd". Lid 2: een schrijf- of spelfout "kunnen"
+ambtshalve worden verbeterd "aan de hand van een afschrift van de verbeterde akte". Geldt ook voor een inschrijving volgens art. 1:25g. `ingeschreven`: er is al een akte van inschrijving; anders wordt de
+verbeterde akte zelf ingeschreven. -/
 @[artikel "1:25a" 1, artikel "1:25a" 2, artikel "1:25g" 1]
-def art1_25a_overnemen (verbetering : Buitenlandsstuk) (fout : Buitenlandsefout) (afschriftBeslissing afschriftVerbeterdeAkte : Bool) : Bool :=
-  verbetering.geldig && afschriftVerbeterdeAkte && match fout with
-    | .kennelijkeMisslag => afschriftBeslissing
-    | .kennelijkeSchrijfOfSpelfout => true
-    | .andere => false
+def art1_25a_overnemen (ingeschreven : Bool) (verbetering : Buitenlandsstuk) (fout : Buitenlandsefout) (afschriftBeslissing afschriftVerbeterdeAkte : Bool) : Inschrijfuitkomst :=
+  if ingeschreven && verbetering.geldig && afschriftVerbeterdeAkte then
+    match fout with
+    | .kennelijkeMisslag => if afschriftBeslissing then .moet else .niet
+    | .kennelijkeSchrijfOfSpelfout => .kan
+    | .andere => .niet
+  else .niet
 
-/-- **Zonder de verbeterde akte verandert er niets, ook geen spelfout.** Voor een misslag is ook de beslissing nodig. -/
-theorem art1_25a_verbeterdeAkte (v : Buitenlandsstuk) (f : Buitenlandsefout) (b : Bool) :
-    art1_25a_overnemen v f b false = false ∧ art1_25a_overnemen {} .kennelijkeSchrijfOfSpelfout false true = true ∧ art1_25a_overnemen {} .kennelijkeMisslag b true = b ∧
-      art1_25a_overnemen { v with bevoegdeInstantie := false } f b true = false := by
-  refine ⟨by simp [art1_25a_overnemen], rfl, by cases b <;> rfl, by simp [art1_25a_overnemen, Buitenlandsstuk.geldig]⟩
+/-- **Zonder de verbeterde akte verandert er niets, ook geen spelfout.** Voor een misslag is ook de beslissing nodig, en dan moet de ambtenaar haar overnemen; een spelfout kan hij uit zichzelf
+overnemen. -/
+theorem art1_25a_verbeterdeAkte (v : Buitenlandsstuk) (f : Buitenlandsefout) (b i : Bool) :
+    art1_25a_overnemen i v f b false = .niet ∧ art1_25a_overnemen true {} .kennelijkeSchrijfOfSpelfout b true = .kan ∧
+      (art1_25a_overnemen true {} .kennelijkeMisslag b true = .moet ↔ b = true) ∧ art1_25a_overnemen true {} .kennelijkeMisslag false true = .niet ∧
+      art1_25a_overnemen i { v with bevoegdeInstantie := false } f b true = .niet ∧ art1_25a_overnemen false v f b true = .niet := by
+  refine ⟨by simp [art1_25a_overnemen], rfl, by cases b <;> decide, rfl, by simp [art1_25a_overnemen, Buitenlandsstuk.geldig], by simp [art1_25a_overnemen]⟩
 
 /-- Art. 1:25b: aan welke ingeschreven akten latere vermeldingen komen, letterlijk. **De akte van registratie van een partnerschap ontbreekt**, hoewel art. 1:25
 die ook laat inschrijven en art. 1:20a er vermeldingen aan koppelt. -/
@@ -719,24 +764,33 @@ theorem art1_25f_lid2_letterlijk (gs : List String) (g : String) (v : Bool) :
 /-- Een akte over een geboorte in een Nederlands register. -/
 @[artikel "1:25f" 2, artikel "1:28" 1, artikel "1:28" 2]
 inductive Geboorteregisterakte where
-  /-- Een geboorteakte die in deze gemeente is opgemaakt. -/
-  | opgemaaktIn (gemeente : String)
+  /-- Een geboorteakte die in deze gemeente is opgemaakt. `archiefBij`: is die gemeente opgeheven, de gemeente in wier archieven haar registers nu berusten (art. 1:24 lid 2). -/
+  | opgemaaktIn (gemeente : String) (archiefBij : Option String := none)
   /-- Een akte van inschrijving van een buitenlandse geboorteakte (art. 1:25), of via art. 1:25g van een buitenlandse vaststelling. -/
   | ingeschrevenBuitenlandseAkte
   /-- De akte van inschrijving van een beschikking van art. 1:25c. -/
   | ingeschrevenVaststelling
   deriving DecidableEq, Repr
 
-/-- Onder de ambtenaar van welke gemeente de akte berust: een akte van inschrijving altijd in Den Haag. -/
+/-- Onder de ambtenaar van welke gemeente de akte berust: die waar zij is opgemaakt of, na opheffing, die van het archief; een akte van inschrijving altijd in Den Haag. -/
 @[artikel "1:25" 1, artikel "1:25f" 2, artikel "1:28" 1]
 def Geboorteregisterakte.gemeente : Geboorteregisterakte → String
-  | .opgemaaktIn g => g
+  | .opgemaaktIn g archiefBij => archiefBij.getD g
   | _ => "'s-Gravenhage"
+
+/-- **De akte berust bij de ambtenaar die er ook een afschrift van kan geven** (art. 1:23b): wie in het opgeheven Rozenburg is geboren, moet in Rotterdam zijn. -/
+theorem art1_28_berust (balie g : String) (a : Option String) (op : Dag) :
+    (art1_23b_berust balie g .ambtenaar none op a = true ↔ (Geboorteregisterakte.opgemaaktIn g a).gemeente = balie) ∧
+      (Geboorteregisterakte.opgemaaktIn "Rozenburg" (some "Rotterdam")).gemeente = "Rotterdam" := by
+  refine ⟨?_, rfl⟩
+  show (balie == a.getD g && true) = true ↔ a.getD g = balie
+  simp only [Bool.and_true, beq_iff_eq]
+  exact eq_comm
 
 /-- Art. 1:25f lid 2, eerste zin: de akte van een vaststelling "geldt als een akte van geboorte in de zin van artikel 19". Van een ingeschreven buitenlandse akte zegt de wet dat niet zo algemeen. -/
 @[artikel "1:25f" 2]
 def Geboorteregisterakte.alsStandakte : Geboorteregisterakte → Option Standakte
-  | .opgemaaktIn _ | .ingeschrevenVaststelling => some .geboorte
+  | .opgemaaktIn .. | .ingeschrevenVaststelling => some .geboorte
   | .ingeschrevenBuitenlandseAkte => none
 
 /-! ## Verklaring voor recht (art. 1:26–1:26e) -/
@@ -759,24 +813,27 @@ def art1_26_grond (s : Buitenlandsstuk) (vatbaarVoorOpneming : Bool) : Bool := s
 @[artikel "1:26" 1, artikel "1:26" 2]
 def art1_26_verklaring (v : VerzoekerArt26) (s : Buitenlandsstuk) (vatbaarVoorOpneming : Bool) : Bool := v != .ander && art1_26_grond s vatbaarVoorOpneming
 
-/-- Art. 1:26d: de rechtbank kan een authentiek afschrift van de buitenlandse akte of uitspraak verlangen; art. 986 lid 3 en 4 Rv geldt overeenkomstig: ook legalisatie en vertaling, en bij gebreken
-eerst een gelegenheid tot aanvulling. -/
+/-- Art. 1:26d: het authentieke afschrift van de buitenlandse akte of uitspraak "kan worden verlangd" (`afschriftVerlangd`). "Artikel 986, derde en vierde lid" Rv geldt overeenkomstig: ook legalisatie
+en vertaling van dat stuk, en bij gebreken eerst een gelegenheid tot aanvulling. Lid 2, over bewijs van de uitvoerbaarheid, geldt hier niet. -/
 @[artikel "1:26d"]
-def art1_26d_stukken (verlangd : List WetboekVanBurgerlijkeRechtsvordering.Stukeis) (overgelegd : List WetboekVanBurgerlijkeRechtsvordering.Overgelegdstuk) (gelegenheidGehad : Bool) :
-    WetboekVanBurgerlijkeRechtsvordering.Stukkenvervolg := WetboekVanBurgerlijkeRechtsvordering.art986_stukken verlangd overgelegd gelegenheidGehad
+def art1_26d_stukken (afschriftVerlangd : Bool) (verlangd : WetboekVanBurgerlijkeRechtsvordering.Stukeisen) (overgelegd : List WetboekVanBurgerlijkeRechtsvordering.Overgelegdstuk)
+    (gelegenheidGehad : Bool) : WetboekVanBurgerlijkeRechtsvordering.Stukkenvervolg :=
+  let genoeg := (overgelegd.filter (·.voldoet verlangd)).any fun s => s.soort == .beslissing && (s.authentiek || !afschriftVerlangd)
+  WetboekVanBurgerlijkeRechtsvordering.art986_lid4_vervolg (genoeg || (!afschriftVerlangd && verlangd == {})) gelegenheidGehad
 
-/-- **Zonder verlangd authentiek afschrift krijgt de verzoeker eerst de kans het alsnog te geven**; een legalisatie alleen vervangt het niet. -/
-theorem art1_26d_afschrift (o : List WetboekVanBurgerlijkeRechtsvordering.Overgelegdstuk) (h : .authentiekAfschrift ∉ o) :
-    art1_26d_stukken [.authentiekAfschrift] o false = .gelegenheidTotAanvulling ∧ art1_26d_stukken [.authentiekAfschrift] o true = .onvoldoende := by
-  have g : (o.filterMap (·.voldoetAan)).contains WetboekVanBurgerlijkeRechtsvordering.Stukeis.authentiekAfschrift = false := by
-    rw [Bool.eq_false_iff]; intro c
-    obtain ⟨x, hx, hy⟩ := List.mem_filterMap.1 (List.contains_iff_mem.1 c)
-    cases x with
-    | authentiekAfschrift => exact h hx
-    | legalisatie => cases hy
-    | vertaling e => cases e <;> cases hy
-  simp only [art1_26d_stukken, WetboekVanBurgerlijkeRechtsvordering.art986_stukken, List.all_cons, List.all_nil, g]
-  exact ⟨rfl, rfl⟩
+/-- **Verlangt de rechtbank een authentiek afschrift en is dat er niet, dan krijgt de verzoeker eerst de kans het alsnog te geven.** Verlangt zij niets, dan hoeft er niets: anders dan voor verlof tot
+tenuitvoerlegging, waar het afschrift er altijd bij moet. -/
+theorem art1_26d_afschrift (o : List WetboekVanBurgerlijkeRechtsvordering.Overgelegdstuk) (v : WetboekVanBurgerlijkeRechtsvordering.Stukeisen) (h : ∀ s ∈ o, s.authentiek = false) (b : Bool) :
+    art1_26d_stukken true v o false = .gelegenheidTotAanvulling ∧ art1_26d_stukken true v o true = .onvoldoende ∧ art1_26d_stukken false {} o b = .voldoende ∧
+      WetboekVanBurgerlijkeRechtsvordering.art986_stukken {} [] true = .onvoldoende ∧ art1_26d_stukken true {} [{ soort := .beslissing }] b = .voldoende := by
+  have g : ((o.filter (·.voldoet v)).any fun s => s.soort == .beslissing && (s.authentiek || !true)) = false := by
+    simp only [List.any_eq_false, List.mem_filter]
+    intro s hs
+    simp [h s hs.1]
+  refine ⟨?_, ?_, ?_, rfl, rfl⟩
+  · simp only [art1_26d_stukken, g]; rfl
+  · simp only [art1_26d_stukken, g]; rfl
+  · simp [art1_26d_stukken, WetboekVanBurgerlijkeRechtsvordering.art986_lid4_vervolg]
 
 /-- Wat de rechtbank bij haar beschikking tevens kan gelasten. -/
 @[artikel "1:26a", artikel "1:26b"]
@@ -801,14 +858,22 @@ structure Lastsituatie where
   akteInNederland : Bool
   /-- De in het buitenland opgemaakte akte, als die er is. -/
   buitenlandseAkte : Option (Buitenlandsstuk × Buitenlandseakte)
+  /-- Die akte is "naar zijn aard vatbaar [...] voor opneming" (art. 1:26 lid 1). -/
+  vatbaarVoorOpneming : Bool := true
+  /-- "de Nederlandse openbare orde" verzet zich tegen inschrijving van die akte; dat telt bij een vaststelling van de geboorte (art. 1:25g lid 1). -/
+  strijdMetOpenbareOrde : Bool := false
   buitenNederlandGeboren : Bool := true
   betrokkene : Aktebetrokkene
   dag : Dag
   deriving Repr
 
-/-- Art. 1:26b: is er een akte die volgens art. 1:25 "daarvoor in aanmerking" komt? -/
-@[artikel "1:26b"]
-def Lastsituatie.inTeSchrijven (x : Lastsituatie) : Bool := x.buitenlandseAkte.any fun a => a.1.geldig && x.betrokkene.groepArt25 a.2 x.dag
+/-- Art. 1:26b: is er een akte die "daarvoor in aanmerking" komt? Dan kan zij na een last van de rechtbank volgens art. 1:25 worden ingeschreven, of volgens art. 1:25g als zij de geboorte vaststelt, en is
+zij naar haar aard vatbaar voor opneming. -/
+@[artikel "1:26b", artikel "1:25g" 1]
+def Lastsituatie.inTeSchrijven (x : Lastsituatie) : Bool :=
+  x.vatbaarVoorOpneming && x.buitenlandseAkte.any fun a =>
+    (if a.2 == .geboortevaststelling then art1_25g_inschrijven a.1 true x.betrokkene .lastRechtbank x.dag x.strijdMetOpenbareOrde
+      else art1_25_inschrijven a.1 a.2 x.betrokkene .lastRechtbank x.dag) != .niet
 
 /-- Art. 1:26b, tweede zin: kan er een last van art. 1:25c komen? Dan is er geen geldige geboorteakte. -/
 @[artikel "1:26b", artikel "1:25c" 1]
@@ -817,7 +882,8 @@ def Lastsituatie.vastTeStellen (x : Lastsituatie) : Bool :=
 
 /-- Art. 1:26a en 1:26b: wat de rechtbank "op verzoek of ambtshalve" tevens kan gelasten. Staat er een akte in Nederland: een latere vermelding, maar alleen "bij de [...] verklaring voor recht"
 (`verklaring`). Staat er geen, dan kan alleen de rechtbank Den Haag iets gelasten: de buitenlandse akte inschrijven en verbeteren, of een vaststelling volgens art. 1:25c geven en de op te maken akte
-laten verbeteren. -/
+laten verbeteren. Gekozen lezing: daarvoor is de verklaring niet nodig, want art. 1:26b zegt "bij haar beschikking" en niet "bij de verklaring voor recht"; de akte moet wel zelf in aanmerking komen. Andere
+lezing: ook deze lasten volgen alleen op een verklaring. -/
 @[artikel "1:26a", artikel "1:26b"]
 def Lastsituatie.nevenlasten (x : Lastsituatie) (verklaring : Bool) : List NevenlastArt26 :=
   if x.akteInNederland then if verklaring then [.latereVermelding] else []
@@ -835,7 +901,18 @@ theorem art1_26b_geenAkte (r : Rechtbank) (b : Aktebetrokkene) (dag : Dag) (n : 
       { x with buitenNederlandGeboren := false }.nevenlasten true = [] ∧
       { x with rechtbank := r, akteInNederland := true }.nevenlasten true = [.latereVermelding] ∧ { x with rechtbank := r, akteInNederland := true }.nevenlasten false = [] := by
   refine ⟨?_, fun h => ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp_all [Lastsituatie.nevenlasten, Lastsituatie.inTeSchrijven, Lastsituatie.vastTeStellen, Buitenlandsstuk.geldig, Aktebetrokkene.groepArt25, Aktebetrokkene.groepArt25c]
+    simp_all [Lastsituatie.nevenlasten, Lastsituatie.inTeSchrijven, Lastsituatie.vastTeStellen, art1_25_inschrijven, Buitenlandsstuk.geldig, Aktebetrokkene.groepArt25,
+      Aktebetrokkene.groepArt25c]
+
+/-- **Een huwelijksakte uit Las Vegas laat de rechtbank Den Haag gewoon inschrijven, en de ambtenaar moet dat dan doen.** Een buitenlandse vaststelling van de geboorte die in strijd is met de openbare orde
+niet, en een akte die naar haar aard niet vatbaar is voor opneming ook niet, met of zonder verklaring. -/
+theorem art1_26b_inAanmerking (soort : Buitenlandseakte) (b : Aktebetrokkene) (dag : Dag) (n : b.isOfWasNederlander = true) (v : Bool) :
+    let x : Lastsituatie := { rechtbank := .denHaag, akteInNederland := false, buitenlandseAkte := some ({}, soort), betrokkene := b, dag := dag }
+    (x.nevenlasten v).contains .inschrijvingInDenHaag = true ∧ art1_25_inschrijven {} soort b .lastRechtbank dag = .moet ∧
+      (({ x with strijdMetOpenbareOrde := true }.nevenlasten v).contains .inschrijvingInDenHaag = false ↔ soort = .geboortevaststelling) ∧
+      ({ x with vatbaarVoorOpneming := false }.nevenlasten v).contains .inschrijvingInDenHaag = false := by
+  cases soort <;> simp [Lastsituatie.nevenlasten, Lastsituatie.inTeSchrijven, Lastsituatie.vastTeStellen, art1_25g_inschrijven, art1_25_inschrijven, Buitenlandsstuk.geldig,
+    Aktebetrokkene.groepArt25, Aktebetrokkene.groepArt25c, n]
 
 /-- Art. 1:26e: naar de ambtenaren van welke gemeenten de griffier een afschrift stuurt: die in wiens register de akte staat "waaraan een latere vermelding [...] moet worden toegevoegd" (`gemeente`), en
 bij een last tot inschrijving die van Den Haag. -/
@@ -906,18 +983,19 @@ theorem art1_27_waarEnWanneer :
       art1_27_ontvankelijk [.eigenZaak] w = false ∧ art1_27_ontvankelijk [.openbareOrde] w = true := by decide +kernel
 
 /-- Art. 1:27a: bij de beschikking over de weigering kan de rechtbank "op verzoek van een belanghebbende partij of ambtshalve" ook een verklaring van art. 1:26 geven, "alsmede een last als bedoeld in
-artikel 26a, onderscheidenlijk artikel 26b". Uitkomst: de verklaring en de lasten. -/
+artikel 26a, onderscheidenlijk artikel 26b". Uitkomst: de verklaring over het stuk `s`, en de lasten. Gekozen lezing: ook hier geeft alleen de rechtbank Den Haag een last van art. 1:26b, zoals dat artikel
+zegt. Andere lezing: elke rechtbank die over de weigering oordeelt, kan het, want art. 1:27a zegt "De rechtbank". -/
 @[artikel "1:27a"]
 def art1_27a_tevens (s : Buitenlandsstuk) (vatbaarVoorOpneming : Bool) (x : Lastsituatie) : Bool × List NevenlastArt26 :=
   let verklaring := art1_26_grond s vatbaarVoorOpneming
   (verklaring, x.nevenlasten verklaring)
 
 /-- **Loopt er al een zaak over een weigering, dan is voor de verklaring geen apart verzoek nodig**: de rechter kan haar uit zichzelf geven, terwijl art. 1:26 om een verzoeker met belang vraagt. De latere
-vermelding volgt dan ook hier alleen op de verklaring. -/
+vermelding volgt dan ook hier alleen op de verklaring. Zonder akte in Nederland kan een andere rechtbank dan Den Haag niets gelasten (gekozen lezing). -/
 theorem art1_27a_ambtshalve (s : Buitenlandsstuk) (x : Lastsituatie) (h : x.akteInNederland = true) :
     (art1_27a_tevens s true x).1 = s.geldig ∧ art1_26_verklaring .ander s true = false ∧ (art1_27a_tevens s false x).2 = [] ∧
-      (s.geldig = true → (art1_27a_tevens s true x).2 = [.latereVermelding]) := by
-  refine ⟨by simp [art1_27a_tevens, art1_26_grond], by simp [art1_26_verklaring], by simp [art1_27a_tevens, art1_26_grond, Lastsituatie.nevenlasten, h], fun g => ?_⟩
+      (s.geldig = true → (art1_27a_tevens s true x).2 = [.latereVermelding]) ∧ (art1_27a_tevens s true { x with akteInNederland := false, rechtbank := .middenNederland }).2 = [] := by
+  refine ⟨by simp [art1_27a_tevens, art1_26_grond], by simp [art1_26_verklaring], by simp [art1_27a_tevens, art1_26_grond, Lastsituatie.nevenlasten, h], fun g => ?_, rfl⟩
   simp [art1_27a_tevens, art1_26_grond, Lastsituatie.nevenlasten, h, g]
 
 /-- Wie een afschrift van de beschikking krijgt. -/
@@ -972,6 +1050,8 @@ structure Geslachtsaangifte where
   gedaanIn : String
   /-- Lid 1 en 2: zijn geboorteakte of akte van inschrijving in de Nederlandse registers; `none`: die is er niet. -/
   akte : Option Geboorteregisterakte
+  /-- Er is een geboorteakte die buiten Nederland is opgemaakt. Is er nergens een akte, dan moet de rechtbank Den Haag eerst de gegevens vaststellen (art. 1:25c). -/
+  buitenlandseGeboorteakte : Bool := false
   nederlander : Bool := true
   /-- Lid 3: zonder Nederlandse nationaliteit: woont in Nederland sinds deze dag, onafgebroken. -/
   woontInNederlandSinds : Option Dag := none
@@ -995,10 +1075,22 @@ def Geslachtsaangifte.bevoegd (g : Geslachtsaangifte) : Bool :=
   let eenJaar (sinds : Option Dag) := sinds.any fun d => decide (Kalender.jarenLater d 1 ≤ g.aangifte.nr)
   g.overtuiging && g.geboren.leeftijdBereikt g.aangifte 16 && (g.nederlander || (eenJaar g.woontInNederlandSinds && eenJaar g.verblijfstitelSinds))
 
-/-- **Wie hier drie jaar woont maar pas gisteren een verblijfstitel kreeg, kan nog geen aangifte doen** (gekozen lezing); het omgekeerde evenmin. -/
+/-- **Wie hier drie jaar woont maar pas gisteren een verblijfstitel kreeg, kan nog geen aangifte doen** (gekozen lezing); het omgekeerde evenmin. Wie op de dag van de aangifte precies een jaar
+beide heeft, kan het wel. -/
 theorem art1_28_lid3_eenJaar (g : Geslachtsaangifte) (n : g.nederlander = false) (d : Dag) (h : g.aangifte.nr < Kalender.jarenLater d 1) :
-    { g with verblijfstitelSinds := some d }.bevoegd = false ∧ { g with woontInNederlandSinds := some d }.bevoegd = false ∧ { g with verblijfstitelSinds := none }.bevoegd = false := by
-  simp [Geslachtsaangifte.bevoegd, n, Nat.not_le.2 h]
+    { g with verblijfstitelSinds := some d }.bevoegd = false ∧ { g with woontInNederlandSinds := some d }.bevoegd = false ∧ { g with verblijfstitelSinds := none }.bevoegd = false ∧
+      (g.overtuiging = true → g.geboren.leeftijdBereikt g.aangifte 16 = true → ∀ s, Kalender.jarenLater s 1 = g.aangifte.nr →
+        { g with verblijfstitelSinds := some s, woontInNederlandSinds := some s }.bevoegd = true) := by
+  refine ⟨by simp [Geslachtsaangifte.bevoegd, n, Nat.not_le.2 h], by simp [Geslachtsaangifte.bevoegd, n, Nat.not_le.2 h], by simp [Geslachtsaangifte.bevoegd, n], fun o l s e => ?_⟩
+  simp [Geslachtsaangifte.bevoegd, o, l, e]
+
+/-- **Op zijn zestiende verjaardag kan een Nederlander aangifte doen, een dag eerder niet.** Een vreemdeling die op 10 februari 2025 een verblijfstitel kreeg en hier al langer woont, kan het vanaf 10
+februari 2026. -/
+theorem art1_28_vanafWelkeDag :
+    let g (op : Datum) : Geslachtsaangifte := { geboren := ⟨2010, 2, 10⟩, aangifte := op, gedaanIn := "Utrecht", akte := some (.opgemaaktIn "Utrecht") }
+    let v (op : Datum) := { g op with nederlander := false, woontInNederlandSinds := some 0, verblijfstitelSinds := some (Datum.nr ⟨2025, 2, 10⟩) }
+    (g ⟨2026, 2, 9⟩).bevoegd = false ∧ (g ⟨2026, 2, 10⟩).bevoegd = true ∧ { v ⟨2026, 2, 9⟩ with geboren := ⟨2000, 1, 1⟩ }.bevoegd = false ∧ (v ⟨2026, 2, 10⟩).bevoegd = true := by
+  decide +kernel
 
 /-- Waarvoor een minderjarige bekwaam kan zijn rond de aangifte (art. 1:28 lid 4). -/
 @[artikel "1:28" 4]
@@ -1011,15 +1103,17 @@ inductive Aangiftehandeling where
   deriving DecidableEq, Repr
 
 /-- Art. 1:28 lid 4: "De minderjarige van zestien jaar of ouder is bekwaam tot het doen van [...] aangifte ten behoeve van zichzelf, alsmede om ter zake in en buiten rechte op te treden." `false` zegt
-alleen dat dit lid hem niet bekwaam maakt. -/
+alleen dat dit lid hem niet bekwaam maakt; wie meerderjarig is, ook door een verklaring van art. 1:253ha, heeft het niet nodig. -/
 @[artikel "1:28" 4]
-def art1_28_lid4_bekwaam (geboren op : Datum) (h : Aangiftehandeling) : Bool := art1_233_minderjarig geboren op && geboren.leeftijdBereikt op 16 && h != .aangifteVoorAnder
+def art1_28_lid4_bekwaam (geboren op : Datum) (h : Aangiftehandeling) (meerderjarigVerklaard : Bool := false) : Bool :=
+  art1_233_minderjarig geboren op meerderjarigVerklaard && geboren.leeftijdBereikt op 16 && h != .aangifteVoorAnder
 
-/-- **Een minderjarige die aangifte kan doen, kan dat zonder zijn ouders, en ook zelf naar de rechter als de ambtenaar weigert.** Voor een ander kan hij het op grond van dit lid niet. -/
+/-- **Een minderjarige die aangifte kan doen, kan dat zonder zijn ouders, en ook zelf naar de rechter als de ambtenaar weigert.** Voor een ander kan hij het op grond van dit lid niet. Wie meerderjarig is
+verklaard, valt niet onder het lid. -/
 theorem art1_28_lid4_zonderOuders (g : Geslachtsaangifte) (m : art1_233_minderjarig g.geboren g.aangifte = true) (b : g.bevoegd = true) (h : Aangiftehandeling) :
-    art1_28_lid4_bekwaam g.geboren g.aangifte h = true ↔ h ≠ .aangifteVoorAnder := by
+    (art1_28_lid4_bekwaam g.geboren g.aangifte h = true ↔ h ≠ .aangifteVoorAnder) ∧ art1_28_lid4_bekwaam g.geboren g.aangifte h true = false := by
   simp only [Geslachtsaangifte.bevoegd, Bool.and_eq_true] at b
-  simp [art1_28_lid4_bekwaam, m, b.1.2]
+  refine ⟨by simp [art1_28_lid4_bekwaam, m, b.1.2], by simp [art1_28_lid4_bekwaam, art1_233_minderjarig]⟩
 
 /-- Art. 1:28a lid 1 en 2: is de verklaring in orde? Van een aangewezen deskundige, volledig, en "afgegeven ten hoogste zes maanden voor de datum van de aangifte", teruggerekend vanaf de aangifte. -/
 @[artikel "1:28a" 1, artikel "1:28a" 2]
@@ -1027,10 +1121,10 @@ def Geslachtsaangifte.verklaringInOrde (g : Geslachtsaangifte) : Bool :=
   g.deskundigenverklaring.any fun v => v.aangewezen && v.volledig && decide (v.afgegeven.nr ≤ g.aangifte.nr) && decide (Kalender.maandenEerder g.aangifte.nr 6 ≤ v.afgegeven.nr)
 
 /-- Art. 1:28 lid 3 en 1:28b lid 1: voegt de ambtenaar de vermelding toe? De aangifte is bevoegd en bij de juiste ambtenaar gedaan, de verklaring is in orde, en wie geen Nederlander is heeft een
-afschrift van zijn geboorteakte overgelegd. -/
+afschrift van zijn geboorteakte overgelegd. Er moet ook een "akte van geboorte" zijn om de vermelding aan toe te voegen, hier of in het buitenland. -/
 @[artikel "1:28" 1, artikel "1:28" 3, artikel "1:28b" 1]
 def Geslachtsaangifte.vermelden (g : Geslachtsaangifte) : Bool :=
-  g.bevoegd && g.gedaanIn == g.ambtenaarIn && (g.nederlander || g.afschriftGeboorteakte) && g.verklaringInOrde
+  g.bevoegd && g.gedaanIn == g.ambtenaarIn && (g.akte.isSome || g.buitenlandseGeboorteakte) && (g.nederlander || g.afschriftGeboorteakte) && g.verklaringInOrde
 
 /-- **Zonder deskundige gaat het niet**, en onder de zestien nooit. -/
 theorem art1_28_deskundige (g : Geslachtsaangifte) (h : g.deskundigenverklaring = none ∨ g.geboren.leeftijdBereikt g.aangifte 16 = false) :
@@ -1065,17 +1159,23 @@ theorem art1_28_lid3_afschrift (g : Geslachtsaangifte) :
 def Geslachtsaangifte.inschrijvenInDenHaag (g : Geslachtsaangifte) : Bool := g.vermelden && g.akte.isNone
 
 /-- **Wie al een akte van inschrijving in Den Haag heeft, doet daar aangifte maar krijgt geen tweede inschrijving**: die akte telt volgens lid 2 als geboorteakte. Wie in Utrecht is geboren, gaat naar Utrecht;
-wie nergens in Nederland een akte heeft, gaat naar Den Haag en wordt ingeschreven. -/
+wie alleen een buitenlandse akte heeft, gaat naar Den Haag en wordt ingeschreven. Is er nergens een akte, dan valt er niets te vermelden of in te schrijven. -/
 theorem art1_28_lid2_ambtenaar (g : Geslachtsaangifte) :
     { g with akte := some .ingeschrevenBuitenlandseAkte }.ambtenaarIn = "'s-Gravenhage" ∧ { g with akte := some .ingeschrevenVaststelling }.ambtenaarIn = "'s-Gravenhage" ∧
       { g with akte := some .ingeschrevenBuitenlandseAkte }.inschrijvenInDenHaag = false ∧ { g with akte := some (.opgemaaktIn "Utrecht") }.ambtenaarIn = "Utrecht" ∧
       { g with akte := some (.opgemaaktIn "Utrecht"), gedaanIn := "Zwolle" }.vermelden = false ∧ { g with akte := none }.ambtenaarIn = "'s-Gravenhage" ∧
-      { g with akte := none }.inschrijvenInDenHaag = { g with akte := none }.vermelden ∧
+      { g with akte := none }.inschrijvenInDenHaag = { g with akte := none }.vermelden ∧ { g with akte := none, buitenlandseGeboorteakte := false }.vermelden = false ∧
       Geboorteregisterakte.ingeschrevenVaststelling.alsStandakte = some .geboorte ∧ Geboorteregisterakte.ingeschrevenBuitenlandseAkte.alsStandakte = none := by
-  refine ⟨rfl, rfl, by simp [Geslachtsaangifte.inschrijvenInDenHaag], rfl, ?_, rfl, by simp [Geslachtsaangifte.inschrijvenInDenHaag], rfl, rfl⟩
+  refine ⟨rfl, rfl, by simp [Geslachtsaangifte.inschrijvenInDenHaag], rfl, ?_, rfl, by simp [Geslachtsaangifte.inschrijvenInDenHaag], by simp [Geslachtsaangifte.vermelden], rfl, rfl⟩
   have h : ({ g with akte := some (.opgemaaktIn "Utrecht"), gedaanIn := "Zwolle" } : Geslachtsaangifte).ambtenaarIn = "Utrecht" := rfl
   simp only [Geslachtsaangifte.vermelden, h]
   simp
+
+/-- **Wie in het opgeheven Rozenburg is geboren, doet aangifte in Rotterdam, waar zijn akte nu berust.** Aangifte "in Rozenburg" leidt tot niets. -/
+theorem art1_28_opgehevenGemeente :
+    let g (balie : String) : Geslachtsaangifte :=
+      { geboren := ⟨1980, 1, 1⟩, aangifte := ⟨2026, 2, 9⟩, gedaanIn := balie, akte := some (.opgemaaktIn "Rozenburg" "Rotterdam"), deskundigenverklaring := some { afgegeven := ⟨2026, 1, 5⟩ } }
+    (g "Rotterdam").vermelden = true ∧ (g "Rozenburg").vermelden = false := by decide +kernel
 
 /-- Art. 1:28b lid 1, tweede zin: "Artikel 27 is van overeenkomstige toepassing": weigert de ambtenaar de wijziging van het geslacht, dan kan de betrokkene naar de rechtbank, met de termijn en de rechtbank
 van art. 1:27. De weigering hoeft hier niet op art. 1:18c of 1:20c te steunen. -/
@@ -1092,19 +1192,26 @@ eveneens voor de wijziging van de voornamen." -/
 @[artikel "1:28c" 1]
 def art1_28c_lid1_geldt {α : Type} (oud nieuw : α) (vermeld op : Dag) : α := if op < vermeld then oud else nieuw
 
-/-- Art. 1:28b lid 2 en 1:28c lid 1: de voornamen op een dag. Voegt de ambtenaar de vermelding toe, dan "kan" hij "desverzocht" ook de voornamen wijzigen (`verzocht`: de gevraagde voornamen;
-`werktMee`: hij doet het). -/
+/-- Art. 1:28b lid 2 en 1:28c lid 1: de voornamen op een dag. Voegt de ambtenaar na de aangifte de vermelding toe (op de dag `vermeld`), dan "kan" hij "desverzocht" ook de voornamen wijzigen (`verzocht`:
+de gevraagde voornamen, `[]` als er niets is gevraagd; `werktMee`: hij doet het). -/
 @[artikel "1:28b" 2, artikel "1:28c" 1]
-def Geslachtsaangifte.voornamen (g : Geslachtsaangifte) (oud : List String) (verzocht : Option (List String)) (werktMee : Bool) (vermeld op : Dag) : List String :=
-  if g.vermelden && werktMee then art1_28c_lid1_geldt oud (verzocht.getD oud) vermeld op else oud
+def Geslachtsaangifte.voornamen (g : Geslachtsaangifte) (oud verzocht : List String) (werktMee : Bool) (vermeld op : Dag) : List String :=
+  if g.vermelden && werktMee && decide (g.aangifte.nr ≤ vermeld) && !verzocht.isEmpty then art1_28c_lid1_geldt oud verzocht vermeld op else oud
 
-/-- **De voornamen veranderen alleen op verzoek, en op dezelfde dag als het geslacht**, zonder rechter en zonder de drie maanden die art. 1:4 lid 4 vraagt. Zonder geldige aangifte verandert er niets. -/
-theorem art1_28b_lid2_voornamen (g : Geslachtsaangifte) (h : g.vermelden = true) (oud nieuw : List String) (v op : Dag) (w : Bool) :
-    g.voornamen oud (some nieuw) true v v = nieuw ∧ (op < v → g.voornamen oud (some nieuw) w v op = oud) ∧ g.voornamen oud none w v op = oud ∧ g.voornamen oud (some nieuw) false v op = oud ∧
-      { g with deskundigenverklaring := none }.voornamen oud (some nieuw) w v op = oud := by
+/-- **De voornamen veranderen alleen op verzoek, en op dezelfde dag als het geslacht**, zonder rechter en zonder de drie maanden die art. 1:4 lid 4 vraagt. Zonder geldige aangifte, of voor de aangifte,
+verandert er niets. -/
+theorem art1_28b_lid2_voornamen (g : Geslachtsaangifte) (h : g.vermelden = true) (oud nieuw : List String) (k : nieuw ≠ []) (v op : Dag) (w : Bool) :
+    (g.aangifte.nr ≤ v → g.voornamen oud nieuw true v v = nieuw) ∧ (op < v → g.voornamen oud nieuw w v op = oud) ∧ (op < g.aangifte.nr → g.voornamen oud nieuw w v op = oud) ∧
+      g.voornamen oud [] w v op = oud ∧ g.voornamen oud nieuw false v op = oud ∧ { g with deskundigenverklaring := none }.voornamen oud nieuw w v op = oud := by
   have n : ({ g with deskundigenverklaring := none } : Geslachtsaangifte).vermelden = false := art1_28_deskundige _ (.inl rfl)
-  refine ⟨by simp [Geslachtsaangifte.voornamen, art1_28c_lid1_geldt, h], fun l => ?_, ?_, by simp [Geslachtsaangifte.voornamen], by simp [Geslachtsaangifte.voornamen, n]⟩ <;>
-    cases w <;> simp_all [Geslachtsaangifte.voornamen, art1_28c_lid1_geldt]
+  refine ⟨fun a => by simp [Geslachtsaangifte.voornamen, art1_28c_lid1_geldt, h, a, k], fun l => by simp [Geslachtsaangifte.voornamen, art1_28c_lid1_geldt, l], fun l => ?_,
+    by simp [Geslachtsaangifte.voornamen], by simp [Geslachtsaangifte.voornamen], by simp [Geslachtsaangifte.voornamen, n]⟩
+  unfold Geslachtsaangifte.voornamen
+  split
+  · rename_i c
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at c
+    simp [art1_28c_lid1_geldt, Nat.lt_of_lt_of_le l c.1.2]
+  · rfl
 
 /-- Art. 1:28c lid 1 en 3: het geslacht waarmee Boek 1 op een dag rekent. Baart de betrokkene na de wijziging een kind (`afstammingNaBaren`), dan gaat titel 11 "en hetgeen daaruit voortvloeit" uit van
 "het geslacht dat deze voor de wijziging had". -/

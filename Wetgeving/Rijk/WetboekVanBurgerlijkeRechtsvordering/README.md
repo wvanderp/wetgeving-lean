@@ -17,7 +17,7 @@ opkomt en hoe een dwangsom werkt.
 | [Boek1/KortGeding](Boek1/KortGeding.lean) | 254 lid 1, 257 | kort geding |
 | [Boek1/Rechtsmiddelen](Boek1/Rechtsmiddelen.lean) | 332–335, 337, 339 lid 1–3, 340, 398–400, 401b lid 1, 402 lid 1 en 2 | hoger beroep en cassatie |
 | [Boek2/Dwangsom](Boek2/Dwangsom.lean) | 611a–611h | de dwangsom |
-| [Boek3/BuitenlandseBeslissing](Boek3/BuitenlandseBeslissing.lean) | 986 lid 3 en 4 | legalisatie, vertaling en aanvulling van stukken |
+| [Boek3/BuitenlandseBeslissing](Boek3/BuitenlandseBeslissing.lean) | 986 lid 2–4 | de stukken bij een buitenlandse beslissing: afschrift, uitvoerbaarheid, legalisatie, vertaling en aanvulling |
 
 Een paar uitkomsten:
 

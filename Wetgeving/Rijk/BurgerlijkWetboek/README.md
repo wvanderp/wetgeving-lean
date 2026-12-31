@@ -108,6 +108,9 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:21 lid 1**: een beëindiging met wederzijds goedvinden van een partnerschap waarvan de akte niet in Nederland staat, wordt ingeschreven zonder gewijsde, want er is geen uitspraak
   (`art1_21_vernietiging`). Andere lezing: het lid gaat alleen over uitspraken.
 - **1:25 lid 1 onder b**: "c en d" is gelezen als "of".
+- **1:26b**: de rechtbank Den Haag kan een geschikte buitenlandse akte ook laten inschrijven als zij de verklaring voor recht niet geeft (`art1_26b_inAanmerking`), want het artikel zegt "bij haar beschikking".
+  Andere lezing: alleen bij een verklaring, zoals 1:26a.
+- **1:27a**: ook na een weigering geeft alleen de rechtbank Den Haag een last van 1:26b (`art1_27a_ambtshalve`). Andere lezing: elke rechtbank die over de weigering oordeelt.
 - **1:28 lid 2**: een in Den Haag ingeschreven buitenlandse vaststelling van de geboorte (1:25g) telt ook als geboorteakte. Lid 2 noemt haar niet, maar 1:25 geldt voor haar overeenkomstig. Andere lezing: zij telt
   niet, en dan schrijft Den Haag bij de aangifte de geboorteakte alsnog in.
 - **1:28 lid 3**: een niet-Nederlander moet een jaar in Nederland wonen én een jaar een verblijfstitel hebben (`art1_28_lid3_eenJaar`). Andere lezing: het jaar geldt alleen voor de woonplaats, en de titel hoeft er
