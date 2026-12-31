@@ -488,7 +488,7 @@ theorem art1_232_lid3_nietTerug (r x : Bool) (geboren verzoek gewijsde : Dag) (h
 /-- **Wie op 1 januari 2004 is geboren, kan op zijn vroegst op 1 januari 2024 herroeping vragen, ver na de zes maanden van art. 1:230 lid 2.** -/
 theorem art1_232_verzoekLaat :
     let g : Datum := ⟨2004, 1, 1⟩; let v : Datum := ⟨2024, 1, 1⟩
-    art1_231_herroepbaar true (g.plusJaren 18) v true true = true ∧ g.nr ≤ v.nr ∧ Kalender.maandenLater g.nr 6 < v.nr := by decide +kernel
+    art1_231_herroepbaar true (g.plusJaren 18) v true true = true ∧ art1_231_herroepbaar true (g.plusJaren 18) ⟨2023, 12, 31⟩ true true = false ∧ g.nr ≤ v.nr ∧ Kalender.maandenLater g.nr 6 < v.nr := by decide +kernel
 
 vereist WetDonorgegevensKunstmatigeBevruchting art "1" voor Donorbevruchting.lichteAdoptie omdat "art. 1:227 lid 4: donorbevruchting met onbekende donor"
 

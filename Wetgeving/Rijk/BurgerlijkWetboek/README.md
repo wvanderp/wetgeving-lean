@@ -194,7 +194,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   behalve voor wat de curator, bewindvoerder of mentor deed of goedvond.
 - **1:385 lid 1**: de taak van de curator eindigt door zijn dood, al staat dat er niet; het volgt uit de nazorg door zijn erfgenamen (1:448 lid 3). Bij zijn faillissement, schuldsanering of
   curatele moet de kantonrechter hem ontslaan en rust de nazorg op hemzelf (`nazorg_overlijden`). Andere lezing: ook dan eindigt zijn taak vanzelf en gaat de nazorg naar zijn eigen curator of bewindvoerder, die
-  1:448 lid 3 in dezelfde zin noemt.
+  1:448 lid 3 in dezelfde zin noemt. Derde lezing: de kantonrechter moet hem wel ontslaan, maar daarna rust de nazorg op die curator of bewindvoerder; anders heeft die zin voor de curator hier geen betekenis.
 - **1:385 lid 2, 1:446a en 1:459 lid 3**: een feit van betekenis "terstond" melden is op dezelfde dag.
 - **1:389 lid 3, 1:449 lid 3 en 1:462 lid 3**: verlenging kan alleen worden gevraagd zolang de maatregel niet is afgelopen (`verlengen_teLaat`). Andere lezing: het lid noemt geen uiterste dag.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.

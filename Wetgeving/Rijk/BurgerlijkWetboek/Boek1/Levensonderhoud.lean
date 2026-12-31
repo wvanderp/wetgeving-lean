@@ -417,11 +417,11 @@ inductive Kinderbijdrage where
   deriving DecidableEq, Repr
 
 /-- Art. 1:208: "Bij de uitspraak waarbij het ouderschap wordt vastgesteld", kan de rechter "op een daartoe strekkend verzoek" (`verzocht`) meteen een bijdrage toekennen. Welke, hangt af van de leeftijd van het kind bij de uitspraak:
-als ouder is hij tot 21 jaar plichtig, ook als het kind niet behoeftig is. Een overleden ouder is niet plichtig, al kan zijn ouderschap nog worden vastgesteld (art. 1:207 lid 1). Gekozen lezing: de toestand op de dag van de uitspraak telt. Andere lezing: de rechter kan ook
+als ouder is hij tot 21 jaar plichtig, ook als het kind niet behoeftig is. Een overleden ouder is niet plichtig, al kan zijn ouderschap nog worden vastgesteld (art. 1:207 lid 1), en voor een overleden kind valt niets bij te dragen. Gekozen lezing: de toestand op de dag van de uitspraak telt. Andere lezing: de rechter kan ook
 een bijdrage toekennen over de tijd voor het overlijden of de 21ste verjaardag, want de vaststelling werkt terug tot de geboorte (art. 1:207 lid 5) en hij kiest zelf de ingangsdag (art. 1:402 lid 1). -/
 @[artikel "1:208"]
 def Vaststellingsverzoek.bijdrage (v : Vaststellingsverzoek) (verzocht : Bool) : Option Kinderbijdrage :=
-  if !(v.toewijsbaar && verzocht && v.kindOverleden.isNone && v.ouderOverleden.all (v.uitspraak.nr < ·.nr)) then none
+  if !(v.toewijsbaar && verzocht && v.kindOverleden.all (v.uitspraak.nr < ·.nr) && v.ouderOverleden.all (v.uitspraak.nr < ·.nr)) then none
   else if art1_233_minderjarig v.geboren v.uitspraak then some .verzorgingEnOpvoeding
   else if Onderhoudsband.ouder.plichtig (v.geboren.volleJaren v.uitspraak) false then some .levensonderhoudEnStudie else none
 
@@ -432,6 +432,13 @@ theorem art1_208_welke :
       (v ⟨2003, 2, 9⟩).bijdrage true = none ∧ (v ⟨2006, 2, 10⟩).bijdrage false = none ∧ { v ⟨2006, 2, 10⟩ with aantalOuders := 2 }.bijdrage true = none ∧
       { v ⟨2015, 1, 1⟩ with ouderOverleden := some ⟨2020, 1, 1⟩ }.toewijsbaar = true ∧ { v ⟨2015, 1, 1⟩ with ouderOverleden := some ⟨2020, 1, 1⟩ }.bijdrage true = none ∧
       { v ⟨2003, 6, 1⟩ with uitspraak := ⟨2024, 6, 1⟩ }.bijdrage true = none := by decide +kernel
+
+/-- **Of het kind of de ouder na de uitspraak overlijdt, verandert niets aan de bijdrage die daar is toegekend; overlijdt een van beiden ervoor, dan is er geen bijdrage**, al wordt het ouderschap wel vastgesteld. Uitspraak op 20 februari 2024. -/
+theorem art1_208_overleden :
+    let v (kind ouder : Option Datum) : Vaststellingsverzoek :=
+      { door := .kind, grond := some .verwekker, ouderGeboren := ⟨1975, 1, 1⟩, geboren := ⟨2015, 1, 1⟩, verzoek := ⟨2024, 2, 1⟩, uitspraak := ⟨2024, 2, 20⟩, kindOverleden := kind, ouderOverleden := ouder }
+    (v (some ⟨2024, 3, 1⟩) none).bijdrage true = some .verzorgingEnOpvoeding ∧ (v none (some ⟨2024, 3, 1⟩)).bijdrage true = some .verzorgingEnOpvoeding ∧ (v (some ⟨2024, 2, 10⟩) none).toewijsbaar = true ∧
+      (v (some ⟨2024, 2, 10⟩) none).bijdrage true = none ∧ (v (some ⟨2024, 2, 20⟩) none).bijdrage true = none ∧ (v none (some ⟨2024, 2, 10⟩)).bijdrage true = none := by decide +kernel
 
 /-- Art. 1:406: de rechtbank bepaalt op verzoek van de andere ouder of de voogd wat een ouder of stiefouder betaalt: als hij zijn plicht "niet of niet behoorlijk" nakomt (lid 1), of "reeds" zonder dat, gelijktijdig met een beslissing
 van de rechtbank over het gezag (lid 2). -/
@@ -613,7 +620,15 @@ def art1_408_lid11_uitbetalen (kindMinderjarig : Bool) (betaling kosten verschen
 theorem art1_408_lid11_ouder : art1_408_lid11_uitbetalen true 30000 4500 0 30000 = some (.verzorgendeOuderOfVoogd, 25500) ∧ art1_408_lid11_uitbetalen true 30000 0 1000 40000 = some (.verzorgendeOuderOfVoogd, 30000) ∧
     art1_408_lid11_uitbetalen false 30000 0 0 30000 = none := by decide
 
-/-- Lid 12: art. 1:243 lid 2 tot en met 4 geldt overeenkomstig: het LBIO procedeert kosteloos en, in deze titel 17, zonder advocaat, behalve bij een vordering. -/
+/-- Lid 12: art. 1:243 lid 2 en 3 geldt overeenkomstig: is dit voor het LBIO kosteloos, zoals het dat voor de raad voor de kinderbescherming is? -/
+@[artikel "1:408" 12, artikel "1:243" 2, artikel "1:243" 3]
+def art1_408_lid12_kosteloos (k : Raadskosten) (terUitvoeringVanTaak : Bool) : Bool := k.kosteloos .raad terUitvoeringVanTaak
+
+/-- **Het LBIO betaalt niets voor zijn verzoek aan de rechter en de stukken van de griffier, wel voor de deurwaarder en een advocaat.** Vraagt het iets buiten zijn taak, dan betaalt het ook de rechter. -/
+theorem art1_408_lid12_kosten : [Raadskosten.behandelingVerzoek, .griffierstukken, .exploot, .advocaat].map (art1_408_lid12_kosteloos · true) = [true, true, false, false] ∧
+    art1_408_lid12_kosteloos .behandelingVerzoek false = false := by decide
+
+/-- Lid 12: art. 1:243 lid 4 geldt overeenkomstig: het LBIO procedeert in deze titel 17 zonder advocaat, behalve bij een vordering. -/
 @[artikel "1:408" 12]
 def art1_408_lid12_zonderAdvocaat (vordering : Bool) : Bool := art1_243_zonderAdvocaat 17 vordering
 

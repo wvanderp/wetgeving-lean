@@ -11,19 +11,24 @@ Deze twee leden rekenen met de regels over gezag (titel 14) en omgang (titel 15)
 
 namespace Wetgeving.BurgerlijkWetboek
 
+/-- Zijn er na deze adoptie twee adoptiefouders: wie samen adopteerden, of een adoptiefouder (`ouderIsAdoptiefouder`) wiens echtgenoot, partner of levensgezel het kind later ook adopteert? -/
+@[artikel "1:229" 4]
+def Adoptievorm.tweeAdoptiefouders (v : Adoptievorm) (ouderIsAdoptiefouder : Bool) : Bool := v == .samen || (v == .partnerVanOuder && ouderIsAdoptiefouder)
+
 /-- Art. 1:229 lid 4: adoptiefouders "die niet met elkaar zijn gehuwd of door een geregistreerd partnerschap zijn verbonden oefenen door adoptie het gezag over de geadopteerde gezamenlijk uit". Het lid gaat over twee adoptiefouders: wie samen
 adopteerden, of een adoptiefouder wiens levensgezel het kind later ook adopteert (`ouderIsAdoptiefouder`). Andere lezing: alleen wie samen adopteren. -/
 @[artikel "1:229" 4]
 def art1_229_lid4_gezamenlijk (v : Adoptievorm) (gehuwdOfPartners : Bool) (ouderIsAdoptiefouder : Bool := false) : Bool :=
-  (v == .samen || (v == .partnerVanOuder && ouderIsAdoptiefouder)) && !gehuwdOfPartners
+  v.tweeAdoptiefouders ouderIsAdoptiefouder && !gehuwdOfPartners
 
 /-- Oefenen twee adoptiefouders het gezag samen uit? Zijn zij gehuwd of partners, dan volgt dat uit art. 1:251 (`Ouderrelatie.dragers`), anders uit art. 1:229 lid 4. -/
 @[artikel "1:229" 4]
-def adoptiefoudersGezamenlijkGezag (v : Adoptievorm) (gehuwdOfPartners : Bool) : Bool :=
-  art1_229_lid4_gezamenlijk v gehuwdOfPartners || (v == .samen && ({ relatie := if gehuwdOfPartners then .gehuwdOfPartners else .ongehuwd none false } : Gezin).gezag.length == 2)
+def adoptiefoudersGezamenlijkGezag (v : Adoptievorm) (gehuwdOfPartners : Bool) (ouderIsAdoptiefouder : Bool := false) : Bool :=
+  art1_229_lid4_gezamenlijk v gehuwdOfPartners ouderIsAdoptiefouder || (v.tweeAdoptiefouders ouderIsAdoptiefouder && ({ relatie := if gehuwdOfPartners then .gehuwdOfPartners else .ongehuwd none false } : Gezin).gezag.length == 2)
 
-/-- **Wie samen adopteren, hebben altijd samen gezag, getrouwd of niet**; ongehuwde ouders door geboorte en vaststelling hebben dat niet vanzelf. Adopteert een levensgezel het kind van een adoptiefouder, dan ook; is die ouder dat door geboorte, dan zegt lid 4 niets. -/
-theorem art1_229_lid4_altijd (g : Bool) : adoptiefoudersGezamenlijkGezag .samen g = true ∧ art1_229_lid4_gezamenlijk .alleen g true = false ∧
+/-- **Wie samen adopteren, hebben altijd samen gezag, getrouwd of niet**; ongehuwde ouders door geboorte en vaststelling hebben dat niet vanzelf. Adopteert de echtgenoot of levensgezel van een adoptiefouder het kind later, dan ook; is die ouder dat door geboorte, dan zegt lid 4 niets. -/
+theorem art1_229_lid4_altijd (g : Bool) : adoptiefoudersGezamenlijkGezag .samen g = true ∧ adoptiefoudersGezamenlijkGezag .partnerVanOuder g true = true ∧ adoptiefoudersGezamenlijkGezag .partnerVanOuder g false = false ∧
+    adoptiefoudersGezamenlijkGezag .alleen g true = false ∧ art1_229_lid4_gezamenlijk .alleen g true = false ∧
     ({ relatie := .ongehuwd none false } : Gezin).gezag = [.moeder] ∧ art1_229_lid4_gezamenlijk .partnerVanOuder false true = true ∧ art1_229_lid4_gezamenlijk .partnerVanOuder g false = false := by cases g <;> decide
 
 /-- De omgang die de rechtbank na een adoptie laat bestaan met een ouder wiens band met het kind ophoudt. -/
@@ -36,17 +41,24 @@ structure Adoptieomgang where
   rechterBepaalt : Bool
   /-- De gronden voor ontzegging van art. 1:377a lid 3, "van overeenkomstige toepassing", zoals zij zijn als de rechtbank beslist. -/
   ontzegging : Ontzeggingsfeiten
-  /-- Art. 1:377a lid 2: "al dan niet voor bepaalde tijd"; de laatste dag van de regeling. -/
-  tot : Option Dag := none
+  /-- Art. 1:377a lid 2: "een regeling inzake de uitoefening van het omgangsrecht", "al dan niet voor bepaalde tijd": `none`: er is geen regeling; `some none`: zij geldt voor onbepaalde tijd; anders haar laatste dag. -/
+  regeling : Option (Option Dag) := none
   /-- De dag vanaf wanneer een latere beslissing de omgang alsnog ontzegt (`Adoptieomgangsverzoeker.kanWijzigen`). -/
   ontzegdVanaf : Option Dag := none
+  /-- Art. 1:377a lid 2: ook de ontzegging is "al dan niet voor bepaalde tijd"; de laatste dag waarop zij geldt. -/
+  ontzegdTotEnMet : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 1:229 lid 5 met art. 1:377a lid 2 en 3: hebben het kind en de vroegere ouder op deze dag recht op omgang met elkaar? "De rechter ontzegt": komt er na de beslissing een grond voor ontzegging bij, dan vervalt het recht pas als de
-rechter het ontzegt. -/
+rechter het ontzegt, en is de ontzegging voor bepaalde tijd, dan herleeft het na de laatste dag. Loopt een regeling af, dan blijft het recht: zij gaat alleen over "de uitoefening" (`Adoptieomgang.regelingOp`). -/
 @[artikel "1:229" 5]
 def Adoptieomgang.rechtOp (o : Adoptieomgang) (op : Dag) : Bool :=
-  art1_229_omgangBlijft o.omgangBijAdoptie o.bandVervalt o.rechterBepaalt && !o.ontzegging.ontzeggen && o.tot.all (fun d => decide (op ≤ d)) && o.ontzegdVanaf.all fun d => decide (op < d)
+  art1_229_omgangBlijft o.omgangBijAdoptie o.bandVervalt o.rechterBepaalt && !o.ontzegging.ontzeggen &&
+    !(o.ontzegdVanaf.any (fun d => decide (d ≤ op)) && o.ontzegdTotEnMet.all fun d => decide (op ≤ d))
+
+/-- Art. 1:229 lid 5 met art. 1:377a lid 2: geldt er op deze dag een regeling voor de uitoefening van het recht op omgang? -/
+@[artikel "1:229" 5]
+def Adoptieomgang.regelingOp (o : Adoptieomgang) (op : Dag) : Bool := o.rechtOp op && o.regeling.any fun t => t.all fun d => decide (op ≤ d)
 
 /-- Wie na de adoptie om een andere beslissing over de omgang vraagt of haar uitlokt. -/
 @[artikel "1:229" 5]
@@ -77,12 +89,17 @@ def Adoptieomgangsverzoeker.kanWijzigen (v : Adoptieomgangsverzoeker) (b : Omgan
     | .omgang => grond
     | .ontzegd o => o.wijzigbaar .ouder op grond
 
-/-- **Na de adoptie kan een vroegere ouder alleen omgang houden die er al was, en een kind van twaalf met ernstige bezwaren houdt haar tegen.** -/
+/-- **Na de adoptie kan een vroegere ouder alleen omgang houden die er al was, en een kind van twaalf met ernstige bezwaren houdt haar tegen.** Loopt de regeling voor de omgang af, dan houden zij het recht, maar moeten zij de uitoefening opnieuw regelen. -/
 theorem art1_229_lid5_grenzen (o : Adoptieomgang) (op : Dag) :
     let k (n : Nat) (b : Bool) : Adoptieomgang := { omgangBijAdoptie := true, bandVervalt := true, rechterBepaalt := true, ontzegging := { leeftijdKind := n, ernstigeBezwarenKind := b } }
     { o with omgangBijAdoptie := false }.rechtOp op = false ∧ (k 12 true).rechtOp op = false ∧ (k 11 true).rechtOp op = true ∧ { k 11 false with bandVervalt := false }.rechtOp op = false ∧
-      { k 11 false with tot := some op }.rechtOp (op + 1) = false := by
-  refine ⟨rfl, rfl, rfl, rfl, by simp [Adoptieomgang.rechtOp]⟩
+      (let r := { k 11 false with regeling := some (some op) }; r.regelingOp op = true ∧ r.regelingOp (op + 1) = false ∧ r.rechtOp (op + 1) = true) ∧ { k 11 false with regeling := some none }.regelingOp op = true ∧ (k 11 false).regelingOp op = false := by
+  refine ⟨rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩ <;> simp [Adoptieomgang.regelingOp, Adoptieomgang.rechtOp, art1_229_omgangBlijft, Ontzeggingsfeiten.ontzeggen]
+
+/-- **Ontzegt de rechter de omgang op 1 januari 2025 voor een jaar, dan is het recht er op 1 januari 2026 weer**, zonder nieuwe beslissing. Een ontzegging zonder termijn loopt door. -/
+theorem art1_229_lid5_bepaaldeTijd :
+    let o : Adoptieomgang := { omgangBijAdoptie := true, bandVervalt := true, rechterBepaalt := true, ontzegging := { leeftijdKind := 8 }, ontzegdVanaf := some (Datum.nr ⟨2025, 1, 1⟩), ontzegdTotEnMet := some (Datum.nr ⟨2025, 12, 31⟩) }
+    [(⟨2024, 12, 31⟩ : Datum), ⟨2025, 1, 1⟩, ⟨2025, 12, 31⟩, ⟨2026, 1, 1⟩].map (o.rechtOp ·.nr) = [true, false, false, true] ∧ { o with ontzegdTotEnMet := none }.rechtOp (Datum.nr ⟨2027, 1, 1⟩) = false := by decide +kernel
 
 /-- **Krijgt het kind op zijn twaalfde ernstige bezwaren tegen de omgang die de rechter toestond, dan blijft het recht bestaan tot de rechter het ontzegt.** De adoptiefouder kan dat vragen, omdat de omstandigheden zijn gewijzigd; zonder zo'n grond kan omgang nooit
 worden gewijzigd, hoelang zij ook loopt. -/
