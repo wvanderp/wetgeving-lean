@@ -58,9 +58,11 @@ structure Ontzeggingsfeiten where
 def Ontzeggingsfeiten.ontzeggen (f : Ontzeggingsfeiten) : Bool :=
   f.ernstigNadeel || f.kennelijkOngeschiktOfNietInStaat || (decide (12 ≤ f.leeftijdKind) && f.ernstigeBezwarenKind) || f.strijdMetZwaarwegendeBelangen
 
-/-- **Vanaf twaalf jaar zijn ernstige bezwaren van het kind zelf een grond om de omgang te ontzeggen**; daaronder tellen zij alleen via een van de andere gronden. -/
-theorem art1_377a_twaalf : ({ leeftijdKind := 12, ernstigeBezwarenKind := true } : Ontzeggingsfeiten).ontzeggen = true ∧ ({ leeftijdKind := 11, ernstigeBezwarenKind := true } : Ontzeggingsfeiten).ontzeggen = false ∧
-    ({ leeftijdKind := 11, ernstigeBezwarenKind := true, ernstigNadeel := true } : Ontzeggingsfeiten).ontzeggen = true := by decide
+/-- **Vanaf twaalf jaar zijn ernstige bezwaren van het kind zelf een grond om de omgang te ontzeggen**; daaronder tellen zij alleen via een van de andere gronden. Elke grond is op zichzelf genoeg. -/
+theorem art1_377a_twaalf (l : Nat) : ({ leeftijdKind := 12, ernstigeBezwarenKind := true } : Ontzeggingsfeiten).ontzeggen = true ∧ ({ leeftijdKind := 11, ernstigeBezwarenKind := true } : Ontzeggingsfeiten).ontzeggen = false ∧
+    ({ leeftijdKind := 11, ernstigeBezwarenKind := true, ernstigNadeel := true } : Ontzeggingsfeiten).ontzeggen = true ∧ ({ leeftijdKind := l, kennelijkOngeschiktOfNietInStaat := true } : Ontzeggingsfeiten).ontzeggen = true ∧ ({ leeftijdKind := l, strijdMetZwaarwegendeBelangen := true } : Ontzeggingsfeiten).ontzeggen = true ∧
+    ({ leeftijdKind := l } : Ontzeggingsfeiten).ontzeggen = false := by
+  refine ⟨by decide, by decide, by decide, ?_, ?_, ?_⟩ <;> simp [Ontzeggingsfeiten.ontzeggen]
 
 /-- Wat de rechter over de omgang kan beslissen (art. 1:377a lid 2). -/
 @[artikel "1:377a" 2]
@@ -76,6 +78,8 @@ def Omgangsbesluit.kan (b : Omgangsbesluit) (verzoeker : Omgangspartij) (f : Ont
 /-- Een beslissing over omgang, "al dan niet voor bepaalde tijd". -/
 @[artikel "1:377a" 2]
 structure Omgangsbeschikking where
+  /-- Met wie het kind volgens deze beslissing wel of geen omgang heeft. -/
+  met : String
   besluit : Omgangsbesluit
   vanaf : Dag
   /-- De laatste dag; `none`: voor onbepaalde tijd. -/
@@ -85,15 +89,23 @@ structure Omgangsbeschikking where
 @[artikel "1:377a" 2]
 def Omgangsbeschikking.geldtOp (b : Omgangsbeschikking) (op : Dag) : Bool := decide (b.vanaf ≤ op) && b.totEnMet.all fun d => decide (op ≤ d)
 
-/-- Art. 1:377a lid 1 en 2: is er op deze dag recht op omgang tussen het kind en deze persoon? Het recht bestaat ook zonder regeling, en rust zolang een ontzegging geldt. -/
-@[artikel "1:377a" 1, artikel "1:377a" 2]
-def Omgangspartij.rechtOp (p : Omgangspartij) (beschikkingen : List Omgangsbeschikking) (op : Dag) : Bool := p.rechtVanKind && !beschikkingen.any fun b => b.besluit == .ontzegging && b.geldtOp op
+/-- De jongste beslissing over de omgang met deze persoon die op deze dag al werkt; zij komt in de plaats van de eerdere (art. 1:377e). Bij dezelfde dag telt de laatste in de lijst. -/
+@[artikel "1:377a" 2, artikel "1:377e" 1]
+def jongsteOmgangsbeschikking (beschikkingen : List Omgangsbeschikking) (naam : String) (op : Dag) : Option Omgangsbeschikking :=
+  beschikkingen.foldl (fun j b => if b.met == naam && decide (b.vanaf ≤ op) && j.all (fun x => decide (x.vanaf ≤ b.vanaf)) then some b else j) none
 
-/-- **Is de omgang voor een jaar ontzegd, dan is het recht daarna vanzelf terug**; loopt een regeling af, dan blijft het recht bestaan. Een buurman zonder nauwe band kan niets vragen, en ontzeggen zonder grond kan niemand. -/
-theorem art1_377a_bepaaldeTijd (f : Ontzeggingsfeiten) (b : Omgangsbesluit) (h : f.ontzeggen = false) (p : Omgangspartij) : let een : Omgangsbeschikking := { besluit := .ontzegging, vanaf := 10, totEnMet := some 20 }
-    Omgangspartij.ouderZonderGezag.rechtOp [een] 20 = false ∧ Omgangspartij.ouderZonderGezag.rechtOp [een] 21 = true ∧ Omgangspartij.ouderZonderGezag.rechtOp [een] 9 = true ∧ Omgangspartij.ouderZonderGezag.rechtOp [{ een with totEnMet := none }] 5000 = false ∧
-    Omgangspartij.ouderZonderGezag.rechtOp [{ een with besluit := .regeling }] 21 = true ∧ b.kan (.ander false) f = false ∧ Omgangsbesluit.ontzegging.kan p f = false ∧ Omgangsbesluit.regeling.kan (.ander true) f = true := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, rfl, by simp [Omgangsbesluit.kan, h], rfl⟩
+/-- Art. 1:377a lid 1 en 2: is er op deze dag recht op omgang tussen het kind en deze persoon (`naam`)? Het recht bestaat ook zonder regeling, en rust zolang een ontzegging geldt die niet door een latere beslissing is vervangen. -/
+@[artikel "1:377a" 1, artikel "1:377a" 2]
+def Omgangspartij.rechtOp (p : Omgangspartij) (naam : String) (beschikkingen : List Omgangsbeschikking) (op : Dag) : Bool :=
+  p.rechtVanKind && !(jongsteOmgangsbeschikking beschikkingen naam op).any fun b => b.besluit == .ontzegging && b.geldtOp op
+
+/-- **Is de omgang voor een jaar ontzegd, dan is het recht daarna vanzelf terug**, en bij een ontzegging voor onbepaalde tijd zodra de rechter alsnog een regeling geeft. Loopt een regeling af, dan blijft het recht bestaan. De ontzegging van de vader raakt oma niet. Een buurman zonder nauwe band kan
+niets vragen, en ontzeggen zonder grond kan niemand. -/
+theorem art1_377a_bepaaldeTijd (f : Ontzeggingsfeiten) (b : Omgangsbesluit) (h : f.ontzeggen = false) (p : Omgangspartij) : let een : Omgangsbeschikking := { met := "vader", besluit := .ontzegging, vanaf := 10, totEnMet := some 20 }; let vader := Omgangspartij.ouderZonderGezag.rechtOp "vader"
+    let altijd := { een with totEnMet := none }; let regeling : Omgangsbeschikking := { met := "vader", besluit := .regeling, vanaf := 400, totEnMet := some 450 }
+    vader [een] 20 = false ∧ vader [een] 21 = true ∧ vader [een] 9 = true ∧ vader [altijd] 5000 = false ∧ vader [altijd, regeling] 399 = false ∧ vader [altijd, regeling] 500 = true ∧ vader [regeling, altijd] 500 = true ∧ vader [regeling, { altijd with vanaf := 500 }] 500 = false ∧
+    (Omgangspartij.ander true).rechtOp "oma" [altijd] 500 = true ∧ b.kan (.ander false) f = false ∧ Omgangsbesluit.ontzegging.kan p f = false ∧ Omgangsbesluit.regeling.kan (.ander true) f = true := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, rfl, by simp [Omgangsbesluit.kan, h], rfl⟩
 
 /-- Art. 1:377b lid 1: moet de ouder met gezag de ander op de hoogte stellen? Over "gewichtige aangelegenheden met betrekking tot de persoon en het vermogen van het kind", als die ander geen gezag heeft; tenzij de rechter het lid buiten toepassing liet (lid 2). -/
 @[artikel "1:377b" 1, artikel "1:377b" 2]
@@ -158,7 +170,7 @@ theorem art1_377c_nietMeer (i : Informatieverzoek) : (i.ookAanGezagsouder = fals
 
 /-- **Wie niets heeft gevraagd of niet is geweigerd, kan de rechter niet om een bevel vragen**, en tegen het belang van het kind komt er nooit een. -/
 theorem art1_377c_eerstVragen (i : Informatieverzoek) (g v : Bool) : art1_377c_lid2_magBevelen i false v = false ∧ art1_377c_lid2_magBevelen i g false = false ∧ art1_377c_lid2_magBevelen { i with gevraagd := false } g v = false ∧
-    art1_377c_lid2_magBevelen { i with belangKindVerzet := true } g v = false ∧ { i with ouderZonderGezag := false }.moetGeven = false ∧ { i with belangrijkOverKindOfOpvoeding := false }.moetGeven = false := by
+    art1_377c_lid2_magBevelen { i with belangKindVerzet := true } g v = false ∧ { i with ouderZonderGezag := false }.moetGeven = false ∧ { i with belangrijkOverKindOfOpvoeding := false }.moetGeven = false ∧ { i with beroepshalve := false }.moetGeven = false := by
   simp [art1_377c_lid2_magBevelen, Informatieverzoek.onderLid1, Informatieverzoek.moetGeven]
 
 /-- Art. 1:377d: de omgang begint als de beschikking werkt (zie `gezagsingang`), en bij een beslissing over gezag niet eerder dan dat gezag. -/
@@ -234,15 +246,15 @@ def Omgangsvaststelling.wijzigbaar (v : Omgangsvaststelling) (door : Wijzigingsv
   | .regelingRechter | .onderlingeRegeling => grond && door != .zonderNauweBetrekking
   | .ontzegging o => o.wijzigbaar door op grond
 
-/-- Art. 1:377b lid 3: art. 1:377e geldt ook voor beslissingen over informatie. Gekozen lezing: dat lid 1 buiten toepassing blijft (`uitgesloten`), staat dan gelijk met een ontzegging van omgang, en een regeling met een omgangsregeling. Andere lezing: alleen art. 1:377e lid 1 past hier. -/
+/-- Art. 1:377b lid 3: art. 1:377e geldt ook voor beslissingen over informatie. Gekozen lezing: dat lid 1 buiten toepassing blijft (`uitgesloten`), staat dan gelijk met een ontzegging van omgang, en een regeling met een omgangsregeling. Andere lezing: alleen art. 1:377e lid 1 past hier. Het verzoek is, zoals in art. 1:377b, van een ouder; een ander met een nauwe betrekking heeft hier geen recht op informatie. -/
 @[artikel "1:377b" 3]
-def art1_377b_wijzigen (uitgesloten : Option Ontzegging) (door : Wijzigingsverzoeker) (op : Dag) (grond : Bool) : Bool := ((uitgesloten.map Omgangsvaststelling.ontzegging).getD .regelingRechter).wijzigbaar door op grond
+def art1_377b_wijzigen (uitgesloten : Option Ontzegging) (door : Wijzigingsverzoeker) (op : Dag) (grond : Bool) : Bool := door == .ouder && ((uitgesloten.map Omgangsvaststelling.ontzegging).getD .regelingRechter).wijzigbaar door op grond
 
-/-- **Een afgesproken weekendregeling staat vast tot er iets verandert, hoelang zij ook loopt; een ontzegging niet.** Hetzelfde geldt voor een regeling over informatie. -/
+/-- **Een afgesproken weekendregeling staat vast tot er iets verandert, hoelang zij ook loopt; een ontzegging niet.** Hetzelfde geldt voor een regeling over informatie, maar die kan alleen een ouder laten wijzigen. -/
 theorem art1_377e_weekend (d : Wijzigingsverzoeker) (op : Dag) (g : Bool) : let o : Ontzegging := { gewijsde := Datum.nr ⟨2022, 6, 1⟩ }; let na := Datum.nr ⟨2023, 6, 2⟩
     Omgangsvaststelling.onderlingeRegeling.wijzigbaar d op false = false ∧ Omgangsvaststelling.regelingRechter.wijzigbaar .anderNauweBetrekking op g = g ∧ Omgangsvaststelling.onderlingeRegeling.wijzigbaar .ouder op true = true ∧
-    (Omgangsvaststelling.ontzegging o).wijzigbaar .ouder na false = true ∧ art1_377b_wijzigen none d op false = false ∧ art1_377b_wijzigen none .ouder op true = true ∧ art1_377b_wijzigen (some o) .ouder na false = true ∧ art1_377b_wijzigen (some o) .ouder (na - 1) false = false := by
-  refine ⟨rfl, by cases g <;> rfl, rfl, by decide +kernel, rfl, rfl, by decide +kernel, by decide +kernel⟩
+    (Omgangsvaststelling.ontzegging o).wijzigbaar .ouder na false = true ∧ art1_377b_wijzigen none d op false = false ∧ art1_377b_wijzigen none .anderNauweBetrekking op true = false ∧ art1_377b_wijzigen none .ouder op true = true ∧ art1_377b_wijzigen (some o) .ouder na false = true ∧ art1_377b_wijzigen (some o) .ouder (na - 1) false = false := by
+  refine ⟨rfl, by cases g <;> rfl, rfl, by decide +kernel, by simp [art1_377b_wijzigen, Omgangsvaststelling.wijzigbaar], rfl, rfl, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:377g (en 1:253a lid 4): de informele rechtsingang van het kind: vanaf twaalf jaar, of jonger als het zijn belangen redelijk kan waarderen, kan de rechter op zijn wens ambtshalve beslissen of wijzigen. -/
 @[artikel "1:377g", artikel "1:253a" 4]

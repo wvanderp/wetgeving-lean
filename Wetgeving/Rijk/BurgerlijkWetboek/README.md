@@ -209,6 +209,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:339 lid 1**: heeft een van de kinderen meer dan € 11.250, dan moet er voor alle kinderen een boedelbeschrijving komen (`art1_339_tweeKinderen`). Andere lezing: voor de andere kinderen volstaat een verklaring.
 - **1:359 lid 3**: de twee maanden voor bezwaren lopen vanaf de ontvangst van het afschrift (`art1_359_bezwaarTot`). Andere lezing: vanaf de indiening van de rekening.
+- **1:365 onder d**: "die hij niet te diens name heeft doen stellen" slaat alleen op de toondereffecten (`art1_365_opNaam`). Andere lezing: ook op spaarbankboekjes en gelden.
+- **1:370 lid 2**: wat de kantonrechter ten laste van de voogden brengt, rust bij twee voogden op ieder voor het geheel; het kind krijgt het een keer (`art1_370_lasten`). Andere lezing: ieder de helft (6:6 lid 1).
 - **1:377b lid 3**: laat de rechter de informatieplicht buiten toepassing, dan geldt daarvoor 1:377e lid 2 en 3 zoals voor een ontzegging van omgang (`art1_377e_weekend`). Andere lezing: alleen 1:377e lid 1 past
   daar.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer". De langere wachttijd geldt alleen voor "de ouder", niet voor de biologische ouder die lid 2 apart noemt (`art1_377e_doding`). Andere

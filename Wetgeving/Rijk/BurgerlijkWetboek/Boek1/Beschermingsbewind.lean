@@ -202,7 +202,7 @@ def art1_436_verplicht (registergoed onderneming : Bool) : List Bewindspublicati
 
 /-- Art. 1:436 lid 2 met 1:339: een verklaring volstaat in plaats van de beschrijving als het vermogen niet boven € 11.250 uitkomt en de kantonrechter niet alsnog om een beschrijving vraagt. -/
 @[artikel "1:436" 2]
-def art1_436_verklaringVolstaat (vermogen : Nat) (rechterVraagtBeschrijving : Bool := false) : Bool := art1_339_verklaringVolstaat [vermogen] rechterVraagtBeschrijving
+def art1_436_verklaringVolstaat (vermogen : Nat) (rechterVraagtBeschrijving : Bool := false) (ondertekend volgensModel : Bool := true) : Bool := art1_339_verklaringVolstaat [vermogen] rechterVraagtBeschrijving ondertekend volgensModel
 
 /-- Art. 1:436 lid 2 met 1:363 en 1:364: loopt de zekerheid die de bewindvoerder op bevel van de kantonrechter stelde nog? -/
 @[artikel "1:436" 2]
@@ -513,7 +513,7 @@ def art1_445_opnieuwVragen (bewindGeeindigd onredelijk : Bool) : Bool := bewindG
 /-- Art. 1:445 lid 5: het "aangaande de voogdijrekening" bepaalde geldt "voor het overige". Hier de verjaring van vorderingen over het bewind (art. 1:377): vijf jaar na de dag waarop de taak van deze bewindvoerder eindigt, ook als het bewind met een ander doorgaat, want art. 1:377
 rekent vanaf het einde van de voogdij "van laatstgenoemde", de voogd zelf. -/
 @[artikel "1:445" 5]
-def art1_445_vorderingVerjaard (eindeTaak op : Dag) : Bool := art1_377_verjaard eindeTaak op
+def art1_445_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) : Bool := art1_377_verjaard eindeTaak op stuitingen
 
 /-- Art. 1:445 lid 5 met 1:375: een kwijting die de rechthebbende geeft voordat er rekening is afgelegd, is vernietigbaar. -/
 @[artikel "1:445" 5]
