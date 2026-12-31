@@ -23,7 +23,8 @@ Bron: BWBR0005290, toestand 9 december 2026. Art. 7:375 is vervallen.
 9. *Medepachter (7:365).* Bij lid 1 en 2 wijst de rechter bij ernstige schade af. Lid 3 noemt geen maatstaf voor de beslissing; wij lezen daar ook de billijkheid. Andere lezing bij lid 3: de grond alleen is genoeg.
 10. *Gedeeltelijke toewijzing (7:374).* "op grond van de billijkheid" hoort bij beide mogelijkheden, op verzoek en ambtshalve. Andere lezing: alleen bij ambtshalve.
 11. *Natuurwaarden (7:376 lid 1 onder b).* "deze natuurwaarden" zijn de waarden die op het gepachte aanwezig zijn, ook als er geen beheersverplichting voor is vastgelegd. Andere lezing: alleen de waarden waarvoor dat wel is gedaan.
-12. *Verlenging bij 7:322 (7:377 lid 7).* Dan wordt altijd aangenomen dat verlenging mogelijk was, ook bij een korte afgesproken duur. Andere lezing: alleen als lid 4 dat bij een tijdig ingezonden pacht ook zou doen.
+12. *Verlenging bij 7:322 (7:377 lid 7).* Dan wordt altijd aangenomen dat verlenging mogelijk was, ook bij een korte afgesproken duur. Is die duur bij de ontbinding al voorbij, dan loopt
+   de pacht nog, want niemand kan haar opzeggen; de regel rekent dan met telkens zes jaar erbij. De tekst zegt niet hoeveel. Andere lezing: alleen als lid 4 dat bij een tijdig ingezonden pacht ook zou doen.
 13. *De fictie van 7:377 lid 5.* "geacht wordt telkens voor zes jaren te zijn verlengd" geldt naar de letter ook voor pacht onder 7:397, die anders niet wordt verlengd. Dan kan de pachter langer vergoed krijgen dan zonder lid 5.
 14. *Duur bij 7:377 lid 4.* Is 7:325 uitgesloten (7:397), dan is er geen "in artikel 325 bedoelde duur" en telt een kans op verlenging niet mee. Andere lezing: een duur van zes jaar of langer is genoeg.
 
@@ -459,7 +460,8 @@ def Pachtopzegging.looptNog (z : Pachtopzegging) (r : Pachtregime) (termijneinde
       | some e => decide (d < e) || (!(w.bijVoorraad && w.kennelijkOngegrond) && w.onherroepelijk.all (decide <| d < ·)))
 
 /-- Art. 7:369 lid 2 en 7:370: kan de rechter de vordering toewijzen? Na een goed verzet, en alleen op gronden die in de opzegging staan. `reservaatBillijk`: bij toepassing van art. 7:389 houdt hij bij elke grond rekening met de billijkheid in verband met de bijzondere
-aard van de overeenkomst (art. 7:391 lid 2, tweede zin); `none`: niets ingevuld; dat kan alleen als geen van de gronden zegt dat 7:389 is toegepast. -/
+aard van de overeenkomst (art. 7:391 lid 2, tweede zin); Vul dit bij elke reservaatpacht in. `none`:
+niets ingevuld; dan wijst de regel af als een van de gronden zegt dat 7:389 is toegepast, en neemt hij anders aan dat het geen reservaatpacht is. -/
 @[artikel "7:369" 2, artikel "7:370" 1, artikel "7:391" 2]
 def Pachtopzegging.toewijsbaar (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (verzet : Pachtverzet) (uitspraak gegund : Dag) (reservaatBillijk : Option Bool := none) (gevolg322 : Option Gevolg322 := none) : Bool :=
   r.geldt { artikel := 370 } && z.werkt r termijneinden gevolg322 && z.goedVerzet r verzet && z.gronden.any (·.voldoet uitspraak gegund) && reservaatBillijk.getD (!z.gronden.any fun g => match g with
@@ -709,13 +711,13 @@ def verlengdTotNa (op : Dag) : Nat → Dag → Dag
   | n + 1, einde => if einde ≤ op then verlengdTotNa op n (art7_325_lid5_verlengd einde) else einde
 
 /-- Art. 7:377 lid 3, 5 en 7: tot welke dag (niet meegerekend) de pachter zonder ontbinding had kunnen blijven. Is een langere pacht door lid 5 tot twaalf of zes jaar beperkt, dan wordt zij
-geacht telkens voor zes jaar te zijn verlengd. Anders telt de termijn die nu loopt; is die niet gegeven, dan verlengt de regel een pacht van de wettelijke duur zelf (art. 7:325 lid 5), en een
+geacht telkens voor zes jaar te zijn verlengd. Anders telt de termijn die nu loopt; is die niet gegeven, dan verlengt de regel een pacht van de wettelijke duur zelf (art. 7:325 lid 5), een pacht van art. 7:322 ook (lezing 12), en een
 kortere die voor zes jaar is verlengd ook. -/
 @[artikel "7:377" 3, artikel "7:377" 5, artikel "7:377" 7]
 def Bestemmingsontbinding.hadKunnenBlijvenTot (b : Bestemmingsontbinding) : Dag :=
   let einde := eersteDagNaMaanden b.ingang b.rekenduur
   if b.beperkt && b.duur.any (decide <| b.grensLid5 < ·) then verlengdTotNa b.ontbonden 10 einde
-  else b.lopendTot.getD (if b.kortDaarnaVerlengd then verlengdTotNa b.ontbonden 10 (art7_325_lid5_verlengd einde) else if b.wettelijkeDuur then verlengdTotNa b.ontbonden 10 einde else einde)
+  else b.lopendTot.getD (if b.kortDaarnaVerlengd then verlengdTotNa b.ontbonden 10 (art7_325_lid5_verlengd einde) else if b.wettelijkeDuur || b.volgens322 then verlengdTotNa b.ontbonden 10 einde else einde)
 
 /-- Art. 7:377 lid 3: de dagen waarover de verpachter de pachter schadeloos stelt. -/
 @[artikel "7:377" 3]
@@ -765,6 +767,6 @@ theorem art7_377_lid5_lid6 : let land : Pachtgoed := { land := true, landbouw :=
 /-- **Geldt de pacht voor onbepaalde tijd omdat niemand haar inzond, dan telt de afgesproken duur, en zonder afspraak de wettelijke.** -/
 theorem art7_377_lid7_onbepaald : let land : Pachtgoed := { land := true, landbouw := true }
     let b : Bestemmingsontbinding := { goed := land, ingang := Datum.nr ⟨2026, 4, 1⟩, duur := none, volgens322 := true, ontbonden := Datum.nr ⟨2030, 1, 1⟩ }
-    b.hadKunnenBlijvenTot = Datum.nr ⟨2032, 4, 1⟩ ∧ { b with duur := some 240 }.hadKunnenBlijvenTot = Datum.nr ⟨2046, 4, 1⟩ ∧ b.verlengingTeltMee = true ∧ { b with duur := some 36 }.verlengingTeltMee = true ∧ { b with duur := some 36 }.hadKunnenBlijvenTot = Datum.nr ⟨2029, 4, 1⟩ ∧ { b with naFunctiewijziging := true }.verlengingTeltMee = false := by decide +kernel
+    b.hadKunnenBlijvenTot = Datum.nr ⟨2032, 4, 1⟩ ∧ { b with duur := some 240 }.hadKunnenBlijvenTot = Datum.nr ⟨2046, 4, 1⟩ ∧ b.verlengingTeltMee = true ∧ { b with duur := some 36 }.verlengingTeltMee = true ∧ { b with duur := some 36 }.hadKunnenBlijvenTot = Datum.nr ⟨2035, 4, 1⟩ ∧ { b with duur := some 36, ontbonden := Datum.nr ⟨2028, 1, 1⟩ }.hadKunnenBlijvenTot = Datum.nr ⟨2029, 4, 1⟩ ∧ { b with naFunctiewijziging := true }.verlengingTeltMee = false := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

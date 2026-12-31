@@ -80,13 +80,13 @@ def metBeding (o : Option Openbaarnutverzoek) : Bool := o.any (·.goedgekeurd)
 /-- Art. 7:385 onder a: de duur in maanden: met dit beding de afgesproken tijd, anders de wettelijke als die langer is, tenzij de grondkamer een kortere duur goedkeurde (art. 7:325 lid 3). Bij reservaatpacht is de wettelijke duur
 zes jaar (art. 7:390). -/
 @[artikel "7:385"]
-def art7_385_a_duur (beding : Option Openbaarnutverzoek) (r : Pachtregime) (p : Pachtgoed) (afgesproken : Nat) (kortGoedgekeurd reservaatpacht : Bool := false) : Nat :=
-  if metBeding beding || kortGoedgekeurd then afgesproken else max afgesproken ((art7_390_duur r reservaatpacht p).getD 0)
+def art7_385_a_duur (beding : Option Openbaarnutverzoek) (r : Pachtregime) (p : Pachtgoed) (afgesproken : Nat) (kortGoedgekeurd reservaatpacht hoeveregels : Bool := false) : Nat :=
+  if metBeding beding || kortGoedgekeurd then afgesproken else max afgesproken ((art7_390_duur r reservaatpacht p hoeveregels).getD 0)
 
 /-- Art. 7:385 onder b: blijft verlenging uit? Als de verpachter bij exploot of aangetekend schrijven uiterlijk zes maanden voor het einde van de termijn opzegt, omdat verlenging met de bestemming onverenigbaar is. `termijnTot`: de laatste dag van de termijn. -/
 @[artikel "7:385"]
 def art7_385_b_geenVerlenging (beding : Option Openbaarnutverzoek) (op termijnTot : Dag) (vorm : Pachtbericht) (onverenigbaar : Bool) : Bool :=
-  metBeding beding && decide (op ≤ maandenEerder termijnTot 6) && vorm.formeel && onverenigbaar
+  metBeding beding && decide (op < maandenEerder (termijnTot + 1) 6) && vorm.formeel && onverenigbaar
 
 /-- Art. 7:385 onder c met 7:348 lid 2: kan de pachter machtiging vragen? -/
 @[artikel "7:385", artikel "7:348" 2]
@@ -114,7 +114,9 @@ theorem art7_385_386_goedkeuring :
 /-- **Op een oefenterrein kan de pacht korter duren, op tijd aflopen en zelfs tussendoor eindigen.** Alleen bij dat laatste krijgt de pachter de resterende tijd vergoed, en bij een deel mag hij binnen een maand ook van de rest af. -/
 theorem art7_385_387_gevolgen : let land : Pachtgoed := { land := true, landbouw := true }; let tot := Datum.nr ⟨2032, 3, 31⟩
     let ja : Option Openbaarnutverzoek := some { eigenaar := .rijk }; let particulier : Option Openbaarnutverzoek := some { eigenaar := .ander }
-    art7_385_a_duur ja .gewoon land 24 = 24 ∧ art7_385_a_duur none .gewoon land 24 = 72 ∧ art7_385_a_duur none .gewoon land 100 = 100 ∧ art7_385_a_duur none .gewoon land 24 true = 24 ∧ art7_385_a_duur none .gewoon { land with gebouwen := true } 72 = 144 ∧ art7_385_a_duur none .gewoon { land with gebouwen := true } 72 false true = 72 ∧ art7_385_a_duur particulier .gewoon land 24 = 72 ∧
+    art7_385_a_duur ja .gewoon land 24 = 24 ∧ art7_385_a_duur none .gewoon land 24 = 72 ∧ art7_385_a_duur none .gewoon land 100 = 100 ∧ art7_385_a_duur none .gewoon land 24 true = 24 ∧ art7_385_a_duur none .gewoon { land with gebouwen := true } 72 = 144 ∧ art7_385_a_duur none .gewoon land 72 false false true = 144 ∧ art7_385_a_duur none .gewoon { land with gebouwen := true } 72 false true = 72 ∧ art7_385_a_duur particulier .gewoon land 24 = 72 ∧
+    art7_385_b_geenVerlenging ja (Datum.nr ⟨2032, 3, 31⟩) (Datum.nr ⟨2032, 9, 30⟩) .exploot true = true ∧ art7_385_b_geenVerlenging ja (Datum.nr ⟨2030, 8, 31⟩) (Datum.nr ⟨2031, 2, 28⟩) .exploot true = true ∧
+    art7_385_b_geenVerlenging ja (Datum.nr ⟨2030, 9, 1⟩) (Datum.nr ⟨2031, 2, 28⟩) .exploot true = false ∧
     art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 9, 30⟩) tot .exploot true = true ∧ art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 10, 1⟩) tot .exploot true = false ∧ art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 9, 1⟩) tot .anders true = false ∧
     art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 9, 1⟩) tot .exploot false = false ∧ art7_385_b_geenVerlenging none (Datum.nr ⟨2031, 9, 1⟩) tot .exploot true = false ∧
     art7_385_c_magMachtigen ja { noodzakelijkVoorDoelmatigGebruik := true } .gewoon = false ∧ art7_385_c_magMachtigen none { noodzakelijkVoorDoelmatigGebruik := true } .gewoon = true ∧

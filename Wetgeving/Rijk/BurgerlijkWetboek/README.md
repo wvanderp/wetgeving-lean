@@ -1691,6 +1691,9 @@ stelling die haar had gevangen:
 - **7:378–7:399e** (8): bij 7:384 betaalde ook een buitenstaander die doorverkocht; 7:378 kende de duur van 7:390 en 7:313 lid 3 niet; bij 7:391 lid 2 telde de billijkheid maar bij één grond, en daarna nog niet vanzelf (tweede lezing); een zakelijk recht van
   25 jaar en een dag viel onder 7:399d; 7:329 en 7:399a spraken elkaar tegen bij een klein perceel; een maand voor 28 februari was 31 januari (7:382, tweede lezing); 7:387 lid 3 beschreef een uitkomst die niet kon (tweede lezing).
 
+Een slotlezing van het laatste herstel vond nog twee fouten, ook hersteld: de zes maanden van 7:385 onder b eindigden soms te vroeg, en een niet ingezonden pacht waarvan de afgesproken duur voorbij was, gaf geen schadeloosstelling (7:377 lid 7). Die twee laatste
+wijzigingen en de invoer die daarbij is toegevoegd, zijn niet nog eens door een ander gelezen.
+
 Alleen in een docstring, zonder eigen regel: dat de pachter bij 7:354 lid 1 zijn andere aanspraken houdt, en de plichten tot mededeling in 7:396 lid 3 en 7:397 lid 4.
 
 Breekproef: de nieuwe en gewijzigde bestanden worden na deze levering opnieuw gedraaid; de uitslag volgt.
@@ -2003,7 +2006,7 @@ Op 31 december 2026, 7:446 tot en met 7:468, elk lid, door een agent die de rege
 vertegenwoordiger is (7:466 lid 2); elke vertegenwoordiger mocht inlichtingen krijgen en meekijken, ook als zijn toestemming niet nodig is (7:457 lid 3 en 7:459 lid 3); 7:464 lid 1 begrensde ook wat rechtstreeks geldt; bij een keuring ontbrak de plicht om
 gegevens weg te gooien (7:464 lid 2 onder a); en 7:447 lid 2 gold ook voor optreden in rechte. De tweede lezing vond alleen fouten in docstrings en verwijzingen naar lezingen.
 
-Breekproef: 279 van 297 veranderingen gevangen. Vijf van de gemiste zijn daarna met een stelling gevangen; de rest wijzigt een voorbeelddatum of een uitkomst niet.
+Breekproef: 279 van 297 veranderingen gevangen. Vier van de gemiste zijn daarna met een stelling gevangen; de rest wijzigt een voorbeelddatum of een uitkomst niet.
 
 ## Boek 7, titel 16: franchise (art. 7:911 tot en met 7:922)
 

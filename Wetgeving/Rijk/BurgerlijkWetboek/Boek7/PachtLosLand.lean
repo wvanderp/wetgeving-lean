@@ -443,7 +443,7 @@ theorem art7_395_396_397_artikelen :
     geheelUitgesloten art7_397_lid2_uitgesloten = [325, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 378, 379, 380, 381, 382, 383, 384] ∧
     geheelUitgesloten (art7_397_lid1_uitgesloten true) = geheelUitgesloten art7_397_lid2_uitgesloten := by decide
 
-/-- **De leden en onderdelen die apart zijn uitgesloten.** 7:313 lid 2 bij alle vier; 7:348 lid 2 tot en met 4, maar niet lid 1, alleen bij 7:395; 7:319 lid 1 onder c en d bij
+/-- **De leden en onderdelen die apart zijn uitgesloten.** De artikelen ernaast (7:314, 7:320 en 7:349) doen daar niet aan mee. 7:313 lid 2 bij alle vier; 7:348 lid 2 tot en met 4, maar niet lid 1, alleen bij 7:395; 7:319 lid 1 onder c en d bij
 beide leden van 7:397, onder a alleen bij lid 1 en alleen zolang geen maatregel van bestuur anders zegt; en 7:399a en 7:399c lid 1 net zo. -/
 theorem art7_395_396_397_leden :
     let lid (a n : Nat) : Pachtbepaling := { artikel := a, lid := some n }
