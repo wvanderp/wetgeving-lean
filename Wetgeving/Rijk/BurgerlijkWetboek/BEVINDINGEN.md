@@ -163,10 +163,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Zekerheid en verhaal
 
-- **Een gestolen zaak uit de winkel is voor een pandhouder niet veilig, voor een consument wel** (3:238 lid 3, `art3_238_winkel`).
-- **Een stil pandrecht van een onbevoegde is pas geldig na afgifte aan een pandhouder die dan nog te goeder trouw is** (3:238 lid 1, `art3_238_stil`).
-- **3:237 lid 1 noemt het recht aan order niet**, zodat orderpapier niet stil te verpanden is (`art3_237_voorraadEnWissel`).
-- **Na executie van een hypotheek vervallen ook de hogere hypotheken, bij pand blijven de hogere rechten rusten** (3:273 en 3:248 lid 3, `art3_273_zuivering`).
 - **De wet regelt niet hoe een retentierecht en kosten tot behoud zich verhouden** (3:284 en 3:292).
 - **Het voorrecht voor kinderalimentatie kent geen tijdvak, dat voor loon en pensioen wel** (3:288 onder f, c en e). Het komt als laatste (`art3_288_f_laatste`).
 - **3:289 geeft nog voorrang aan heffingen onder het EGKS-verdrag**, dat in 2002 afliep.

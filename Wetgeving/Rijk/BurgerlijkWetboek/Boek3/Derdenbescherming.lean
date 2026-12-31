@@ -65,10 +65,16 @@ structure Verkrijgerspositie where
 @[artikel "3:87" 1]
 def Verkrijgerspositie.wegwijzersplichtGeschonden (v : Verkrijgerspositie) : Bool := v.wegwijzer.any (·.geschonden)
 
-/-- Pand op een roerende zaak of op toonder- of orderpapier: daarvoor "bepaalt de wet anders" (art. 3:98), want art. 3:238 geeft eigen regels over onbevoegdheid. -/
+/-- De goederen van art. 3:236 lid 1: ook een vruchtgebruik van zo'n zaak of papier, en een aandeel erin (art. 3:240). -/
+@[artikel "3:236" 1, artikel "3:240"]
+def Goed.pandAlsZaak : Goed → Bool
+  | .beperktRecht .vruchtgebruik g | .aandeel g => g.pandAlsZaak
+  | g => g.roerendOfToonder
+
+/-- Pand op een roerende zaak, op toonder- of orderpapier of op een vruchtgebruik daarvan: daarvoor "bepaalt de wet anders" (art. 3:98), want art. 3:238 geeft eigen regels over onbevoegdheid. -/
 @[artikel "3:98"]
 def Goed.pandVolgensArt3_238 : Goed → Bool
-  | .beperktRecht .pand g => g.kern.roerendOfToonder
+  | .beperktRecht .pand g => g.pandAlsZaak
   | .aandeel g => g.pandVolgensArt3_238
   | _ => false
 

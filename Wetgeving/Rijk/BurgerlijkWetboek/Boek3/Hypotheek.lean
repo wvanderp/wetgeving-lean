@@ -52,13 +52,41 @@ def art3_260_kostenSchuldenaar (andersBedongen : Bool) : Bool := !andersBedongen
 @[artikel "3:263" 2]
 def art3_263_rentebeding (jaren : Nat) (maximumVermeld : Bool) : Geldigheid := if decide (3 < jaren) && !maximumVermeld then .nietig else .geldig
 
+/-- Wat de hypotheekakte over rente bepaalt (art. 3:263). -/
+@[artikel "3:263" 1, artikel "3:263" 2]
+structure Rentebepaling where
+  /-- Over hoeveel jaar de hypotheek rente dekt; nul: geen. -/
+  jaren : Nat
+  /-- Ook rente krachtens overeenkomst, en niet alleen die krachtens de wet. -/
+  ookOvereengekomen : Bool := true
+  maximumbedrag : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- Art. 3:263: voor hoeveel dekt een hypotheek deze vordering? Naast de hoofdsom drie jaar rente "krachtens de wet"; rente krachtens overeenkomst alleen als de akte dat bepaalt, anders dan bij pand (`art3_244_dekking`). Een beding over meer dan drie jaar zonder maximumbedrag is nietig (lid 2). Leeskeuze: dan geldt lid 1, alsof er niets was bepaald.
+Andere lezing: het beding blijft voor drie jaar staan. Beide leden gaan over bepaalde vorderingen; dekt de hypotheek alles wat de schuldenaar schuldig wordt, dan beslist de akte. -/
+@[artikel "3:263" 1, artikel "3:263" 2]
+def art3_263_dekking (hoofdsom : Nat) (r : Zekerheidsrente) (bepaaldeVordering : Bool := true) (akte : Option Rentebepaling := none) : Nat :=
+  hoofdsom + match akte.filter fun a => !bepaaldeVordering || art3_263_rentebeding a.jaren a.maximumbedrag.isSome == .geldig with
+    | none => if bepaaldeVordering then r.wettelijk * min r.jaren 3 else 0
+    | some a => let rente := (r.wettelijk + if a.ookOvereengekomen then r.overeengekomen else 0) * min r.jaren a.jaren; a.maximumbedrag.elim rente (min rente)
+
+/-- **De afgesproken rente over een lening is met pand vanzelf gedekt, met hypotheek alleen als de akte het zegt** (art. 3:244 tegenover 3:263 lid 1). Wettelijke rente is bij allebei drie jaar gedekt. -/
+theorem art3_263_tegenoverPand (h o w : Nat) : let r : Zekerheidsrente := { overeengekomen := o, jaren := 3 }; let wet : Zekerheidsrente := { wettelijk := w, jaren := 5 }
+    art3_244_dekking h r = h + o * 3 ∧ art3_263_dekking h r = h ∧ art3_263_dekking h r true (some { jaren := 3 }) = h + o * 3 ∧ art3_263_dekking h wet = art3_244_dekking h wet ∧ art3_263_dekking h wet = h + w * 3 := by
+  simp [art3_244_dekking, art3_263_dekking, art3_263_rentebeding, Option.filter]
+
+/-- **Vijf jaar rente bedingen zonder maximumbedrag helpt de bank niet, met een maximumbedrag wel, tot dat bedrag** (art. 3:263 lid 2). Drie jaar mag zonder maximum. De akte kan de rente ook uitsluiten. Bij een hypotheek voor alles wat de klant schuldig wordt, geldt alleen de akte. -/
+theorem art3_263_vijfJaar : let r : Zekerheidsrente := { overeengekomen := 10, wettelijk := 7, jaren := 5 }; let met (a : Rentebepaling) := art3_263_dekking 1000 r true (some a)
+    art3_263_dekking 1000 r = 1021 ∧ met { jaren := 5 } = 1021 ∧ met { jaren := 4 } = 1021 ∧ met { jaren := 5, maximumbedrag := some 60 } = 1060 ∧ met { jaren := 5, maximumbedrag := some 100 } = 1085 ∧ met { jaren := 3 } = 1051 ∧ met { jaren := 3, ookOvereengekomen := false } = 1021 ∧ met { jaren := 0 } = 1000 ∧
+    art3_263_dekking 1000 r false = 1000 ∧ art3_263_dekking 1000 r false (some { jaren := 5 }) = 1085 ∧ art3_263_rentebeding 3 false = .geldig ∧ art3_263_rentebeding 4 false = .nietig ∧ art3_263_rentebeding 4 true = .geldig := by decide
+
 /-! ## Rang (art. 3:261 en 3:262) -/
 
 /-- Een ingeschreven hypotheek. -/
 @[artikel "3:261" 1, artikel "3:261" 2, artikel "3:262" 1]
 structure Hypotheekrecht where
   houder : String
-  /-- Wat er te vorderen is, met rente en kosten voor zover gedekt. -/
+  /-- Wat er te vorderen is, met rente (`art3_263_dekking`) en kosten voor zover gedekt. -/
   vordering : Nat
   maximum : Nat
   inschrijving : Inschrijving
