@@ -13,11 +13,13 @@ Een id is `<bestand>/<definitie>#<nummer>` en blijft gelijk zolang de definitie 
 import argparse
 import collections
 import concurrent.futures
+import contextlib
 import json
 import os
 import pathlib
 import random
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -161,11 +163,34 @@ class Verwijzingen:
         return raak
 
 
+OVER = []  # tijdelijke mappen die nog niet weg konden
+
+
+@contextlib.contextmanager
+def tijdelijk():
+    """Een tijdelijke map. Windows verwijdert geen link naar een bestand dat een andere Lean nog leest; `ruim_op` probeert het dan later."""
+    d = tempfile.mkdtemp(prefix="breekproef-")
+    try:
+        yield pathlib.Path(d)
+    finally:
+        try:
+            shutil.rmtree(d)
+        except PermissionError:
+            OVER.append(d)
+
+
+def ruim_op():
+    for d in OVER:
+        try:
+            shutil.rmtree(d)
+        except PermissionError:
+            print(f"Niet opgeruimd: {d}")
+
+
 def proef(v, verwijzingen, hooguit):
     b = v["bestand"]
     tekst = b.tekst[:v["van"]] + v["nieuw"] + b.tekst[v["tot"]:]
-    with tempfile.TemporaryDirectory(prefix="breekproef-") as d:
-        d = pathlib.Path(d)
+    with tijdelijk() as d:
         # Hetzelfde modulepad als het origineel, want Lean leidt de modulenaam daarvan af.
         kopie, olean = d / "bron" / b.pad.relative_to(WORTEL), d / "kopie.olean"
         kopie.parent.mkdir(parents=True)
@@ -244,6 +269,7 @@ def main():
                 print(f"\n{uitslag}: {v['id']}  ({v['bestand'].pad.relative_to(WORTEL)}:{regel}; {waar})\n  {toon(v)}", flush=True)
     print(f"\n{tel['gevangen']} gevangen (waarvan {elders} pas in een ander bestand), {tel['gemist']} gemist, "
           f"{tel['ongeldig']} ongeldig, {tel['te lang']} te lang")
+    ruim_op()
     return 1 if tel["gemist"] or tel["te lang"] else 0
 
 
