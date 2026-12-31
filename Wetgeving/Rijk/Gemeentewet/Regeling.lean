@@ -47,6 +47,7 @@ import Wetgeving.Rijk.Gemeentewet.Samenhang.Grondwet
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Omgevingswet
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Raadszetel
 import Wetgeving.Rijk.Gemeentewet.Samenhang.Rechtsvordering
+import Wetgeving.Rijk.Gemeentewet.Samenhang.SpecifiekeUitkering
 import Wetgeving.Rijk.Gemeentewet.Scenarios.VeroordeeldeWilInDeRaad
 import Wetgeving.Rijk.Gemeentewet.Verwijzingen
 

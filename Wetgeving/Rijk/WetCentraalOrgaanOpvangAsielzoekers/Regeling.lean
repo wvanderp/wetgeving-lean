@@ -1,4 +1,5 @@
 import Basis.Regeling
+import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.H01.Opvangtaak
 
 /-! # Wet Centraal Orgaan opvang asielzoekers -/
 

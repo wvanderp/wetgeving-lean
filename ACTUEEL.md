@@ -6,7 +6,7 @@ Vergeleken met de officiële registers op 2026-12-31. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 294 |
+| actueel | 299 |
 | gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
@@ -82,7 +82,6 @@ In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten
 - [ ] 2024-07-01: [Wet Adviescollege ICT-toetsing](https://wetten.overheid.nl/BWBR0049412)
 - [ ] 2024-07-01: [Tijdelijke wet onderzoeken AIVD en MIVD naar landen met een offensief cyberprogramma, bulkdatasets en overige specifieke voorzieningen](https://wetten.overheid.nl/BWBR0049562)
 - [ ] 2024-07-01: [Tijdelijke wet Klimaat- en energiefonds](https://wetten.overheid.nl/BWBR0049322)
-- [ ] 2024-06-27: [Tijdelijke wet opvang ontheemden Oekraïne](https://wetten.overheid.nl/BWBR0049876)
 
 ## Nieuwe regelingen van Nissewaard: rond de APV
 

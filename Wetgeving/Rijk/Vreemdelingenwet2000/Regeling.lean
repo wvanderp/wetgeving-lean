@@ -6,6 +6,7 @@ import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Asielvergunning
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Beslistermijn
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.BeslistermijnTot2026
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Overgangsrecht2026
+import Wetgeving.Rijk.Vreemdelingenwet2000.H03.TijdelijkeBescherming
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Uitvoering
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Verblijf
 import Wetgeving.Rijk.Vreemdelingenwet2000.H04.GeografischGebied

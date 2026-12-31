@@ -2,6 +2,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Kinderbescherming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Minderjarigen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 import Wetgeving.Rijk.Vreemdelingenwet2000.H03.Asielvergunning
+import Wetgeving.Rijk.WetCentraalOrgaanOpvangAsielzoekers.H01.Opvangtaak
 
 /-!
 # Burgerlijk Wetboek en Vreemdelingenwet 2000: wie zorgt voor een asielzoekend kind?
@@ -39,5 +40,14 @@ def AanvaardeRechtspersoon.toezichtOp (r : AanvaardeRechtspersoon) (v : Verblijf
 theorem asielkind_pleeggezin (r : AanvaardeRechtspersoon) (v : Verblijf) (op : Dag) (h : art28_aanvraagLoopt v = true) :
     r.toezichtOp v false op = false ∧ Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true := by
   simp [AanvaardeRechtspersoon.toezichtOp, h, Voogdsoort.benoembaar]
+
+/-- **Vangt de gemeente een kind op, dan kan de aanvaarde rechtspersoon het niet onder toezicht krijgen.** Art. 1:256 lid 1 verlangt een opvangcentrum in de zin van
+art. 1 onder d Wet COA, en dat is altijd van het COA. Ook een hotel of woning van het COA telt niet. Voogd kan de rechtspersoon wel zijn. -/
+theorem asielkind_gemeentelijkeOpvang (r : AanvaardeRechtspersoon) (v : Verblijf) (op : Dag) (w : Bool) (h : art28_aanvraagLoopt v = true) :
+    r.toezichtOp v (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum false w) op = false ∧
+    r.toezichtOp v (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum true true) op = false ∧
+    r.toezichtOp v (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum true false) op = r.bevoegd op ∧
+    Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true := by
+  simp [AanvaardeRechtspersoon.toezichtOp, WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum, h, Voogdsoort.benoembaar]
 
 end Wetgeving.BurgerlijkWetboek

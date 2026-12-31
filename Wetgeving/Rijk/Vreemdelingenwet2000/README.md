@@ -22,6 +22,8 @@ geldig was, heeft geen einddatum meer (`stb2026_127_artIX_lid8_blijft`).
   `H08/Strafbepaling.lean`. Of een vergunning terecht is verleend of geweigerd, wordt niet beoordeeld.
 - Wat een inreisverbod (art. 66a lid 6 en 7) of ongewenstverklaring (art. 67 lid 3) van het rechtmatig verblijf overlaat, in `H03/Verblijf.lean`. Wanneer blijven dan een misdrijf of een overtreding is, staat in
   `Samenhang/Strafrecht.lean`. Of de minister het verbod mocht geven (art. 66a lid 1, 2 en 8, art. 67 lid 1), is niet uitgewerkt.
+- Tijdelijke bescherming (art. 1 en 45 lid 6 en 7) in `H03/TijdelijkeBescherming.lean`, voor de
+  [Tijdelijke wet opvang ontheemden Oekraïne](../TijdelijkeWetOpvangOntheemdenOekraine/README.md).
 - De asielvergunning (art. 28, 29–29d, 32 lid 3, 44 lid 2 en 9 lid 3, 4 en 9) met de nareis in `H03/Asielvergunning.lean`.
 - De beslistermijn in `H03/Beslistermijn.lean` (art. 43), `H03/BeslistermijnTot2026.lean` (art. 42 en 43 oud) en `H03/Overgangsrecht2026.lean` (art. IX). De vergelijking met het
   Europese recht staat in `Samenhang/Procedurerecht.lean`.

@@ -16,6 +16,7 @@ import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H08.AndereDeelnemers
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H10.Verplicht
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H11a.Caribisch
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.H12.Slot
+import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.FinancieleVerhoudingswet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Gemeentewet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Grondwet
 import Wetgeving.Rijk.WetGemeenschappelijkeRegelingen.Samenhang.Provinciewet

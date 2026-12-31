@@ -59,10 +59,11 @@ DwangsomAsielRvS2022 3 0 0
 EVRM 3 0 0
 Energiewet 2 0 0
 FietsenstallingStationNissewaard 5 0 0
+FinancieleVerhoudingswet 5 0 0
 GebiedsontzeggingNissewaard 4 0 0
 GelijkstellingFeestdagen2022 2 1 0
 GelijkstellingFeestdagen2025 1 0 0
-Gemeentewet 861 75 0
+Gemeentewet 862 75 0
 GevolgenNaamVolkshuisvesting1958 1 0 0
 GevolgenNaamZakenOverzee1958 1 0 0
 Grondwet 394 87 1
@@ -267,6 +268,8 @@ RegelingKabelvliegersEnKleineBallons 6 2 0
 RegelingModelLegitimatiebewijsAwb 6 0 0
 RegelingNationaleEZSubsidies 29 0 0
 RegelingOptischeEnGeluidssignalen2009 7 0 0
+RegelingOpvangOntheemdenOekraine 29 0 0
+RegelingTijdelijkeBekostigingOpvang 3 0 0
 RegelingVervoerOverLandGevaarlijkeStoffen 9 0 0
 RegelingVervolgfunctiesBewindspersonen 9 0 0
 RegelingVoertuigen 7 0 0
@@ -280,9 +283,11 @@ SamenvoegingDefensie1959 4 0 0
 Scheepvaartverkeerswet 14 1 0
 TelecommunicatieverordeningNissewaard 5 0 0
 Telecommunicatiewet 30 0 0
+TijdelijkeWetOpvangOntheemdenOekraine 25 0 0
 TorubarovHvJ2019 1 0 0
 UitreizigstersSyrieHR2020 5 1 0
 UitvoeringsbesluitArt437 5 2 0
+UitvoeringsbesluitTijdelijkeBescherming 9 0 0
 UitvoeringswetHuurprijzenWoonruimte 3 0 0
 VaststellingsbesluitBinnenvaartpolitiereglement 8 3 0
 VechtsportNissewaard 4 0 0
@@ -304,7 +309,7 @@ VerordeningSpeelautomatenhal 17 2 0
 Veteranenwet 5 0 0
 VoerverbodStationNissewaard 4 0 0
 Vreemdelingenbesluit2000 32 0 0
-Vreemdelingenwet2000 89 0 0
+Vreemdelingenwet2000 92 0 0
 VrijstellingenbesluitWinkeltijdenwet 2 0 0
 Vuurwerkbesluit 48 2 0
 WaterschapsverordeningHollandseDelta 20 0 0
@@ -319,6 +324,7 @@ WetArbeidVreemdelingen 18 1 0
 WetBasisadministratiesPersoonsgegevensBES 4 0 0
 WetBasisregistratiePersonen 307 32 0
 WetBibob 8 2 0
+WetCentraalOrgaanOpvangAsielzoekers 6 0 0
 WetEconomischeDelicten 171 65 1
 WetGeluidhinder 2 0 0
 WetGemeenschappelijkeRegelingen 310 0 0
@@ -345,6 +351,7 @@ WetOpenbareManifestaties 29 1 0
 WetPersonenvervoer2000 5 0 0
 WetPolitiegegevens 6 0 0
 WetRuimtelijkeOrdening 5 0 0
+WetStructuurUitvoeringsorganisatieWerkEnInkomen 3 0 0
 WetTijdelijkHuisverbod 26 0 0
 WetVaststellingsprocedureStaatloosheid 8 0 0
 WetVervoerGevaarlijkeStoffen 7 0 0
