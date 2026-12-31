@@ -248,19 +248,20 @@ def art2_257_heftOp (door : Vennootschapsorgaan) (benoemer : Option Vennootschap
 /-- **Sturen de commissarissen de directeur van familie A naar huis, dan kan alleen familie A hem terughalen.** Bij een nv doet dat altijd de hele vergadering. Onder het structuurregime kan niemand het. -/
 theorem art2_257_terughalen : let a : Option SoortBenoeming := some { meebeslissen := [1, 1] }
     art2_257_heftOp .soortvergadering (art2_242_benoemer false false a) = true ∧ art2_257_heftOp .algemeneVergadering (art2_242_benoemer false false a) = false ∧ art2_257_heftOp .algemeneVergadering (art2_242_benoemer false false none) = true ∧ art2_257_heftOp .algemeneVergadering (art2_242_benoemer false true a) = false ∧
-    art2_257_heftOp .raadVanCommissarissen (art2_242_benoemer false true none) = false ∧ art2_147_vergaderingHeftOp (art2_132_benoemer false false) = true ∧ art2_147_magSchorsen (art2_140_raad true false true 1) false = true ∧ art2_147_magSchorsen (art2_140_raad true true true 1) false = false := by decide
+    art2_257_heftOp .raadVanCommissarissen (art2_242_benoemer false true none) = false ∧ art2_147_vergaderingHeftOp (art2_132_benoemer false false == some .raadVanCommissarissen) = true ∧ art2_147_magSchorsen (art2_140_raad true false true 1) false = true ∧ art2_147_magSchorsen (art2_140_raad true true true 1) false = false := by decide
 
 /-- **De bank mag hooguit een derde van de commissarissen kiezen, en wie stemrecht heeft nooit nul.** Een commissaris van één soort kan door allen worden ontslagen als de statuten dat zeggen. Zijn eigen loon bepaalt hij niet. -/
 theorem art2_253_derde : let i : SoortBenoeming := { meebeslissen := [1, 1] }
     art2_253_magAnderBenoemen true 1 3 false i = true ∧ art2_253_magAnderBenoemen true 2 5 false i = false ∧ art2_253_magAnderBenoemen true 1 3 true i = false ∧ art2_253_magAnderBenoemen true 1 3 false { meebeslissen := [1, 0] } = false ∧
     art2_254_mag .soortvergadering .soortvergadering true false false = true ∧ art2_254_mag .algemeneVergadering .soortvergadering true false false = false ∧ art2_254_mag .algemeneVergadering .soortvergadering true true false = true ∧ art2_254_mag .algemeneVergadering .soortvergadering false true false = false ∧
     art2_254_mag .bestuur .soortvergadering true true false = false ∧ art2_254_mag .algemeneVergadering .algemeneVergadering true true true = false ∧ art2_255_magBezoldigen .raadVanCommissarissen = false ∧ art2_255_magBezoldigen .algemeneVergadering = true ∧
-    art2_142_lid3_volledig true false true false false = false := by decide
+    art2_142_lid3_volledig { aandelenbedrag := false } [] true false false = false := by decide
 
 /-- **Een commissaris van een bv die nooit om stukken vroeg, is niet beter af dan een die ze kreeg en niet las.** Het bestuur moet hem elk jaar schriftelijk informeren, en in faillissement staat hij voor zijn toezicht in zoals een bestuurder. -/
 theorem art2_259_stukken : let d := Datum.nr ⟨2025, 6, 1⟩; let slecht : Bestuursbeleid := { failliet := d, kennelijkOnbehoorlijk := some (d - 1), belangrijkeOorzaak := some true }
-    art2_141_geinformeerd true (some d) (Datum.nr ⟨2026, 6, 2⟩) = false ∧
-    art2_141_geinformeerd true (some d) (Datum.nr ⟨2026, 6, 1⟩) = true ∧
+    let sinds := Datum.nr ⟨2020, 1, 1⟩
+    art2_141_geinformeerd true sinds [{ dag := d }] (Datum.nr ⟨2026, 6, 2⟩) = false ∧
+    art2_141_geinformeerd true sinds [{ dag := d }] (Datum.nr ⟨2026, 6, 1⟩) = true ∧
     art2_149_commissaris slecht false true false {} = (true, true) ∧
     art2_149_commissaris slecht true false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧
     Toezichttaak.advies.vanRaad = true ∧ (Toezichttaak.andere false).vanRaad = false := by decide +kernel

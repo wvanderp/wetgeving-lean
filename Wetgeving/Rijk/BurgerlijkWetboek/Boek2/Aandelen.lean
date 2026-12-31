@@ -63,31 +63,35 @@ structure Aandeelneming where
 def Aandeelneming.onderPari (a : Aandeelneming) : Bool :=
   a.beroepsmatigPlaatser && a.minderOvereengekomen && decide (a.koers < a.nominaal)
 
+/-- Art. 2:80 lid 2: "ten minste vier en negentig ten honderd van dit bedrag", het nominale bedrag. -/
+@[artikel "2:80" 2]
+def Aandeelneming.minimumInGeld (a : Aandeelneming) : Nat := (94 * a.nominaal + 99) / 100
+
 /-- Art. 2:80 lid 1 en 2: wat bij het nemen moet worden gestort: het nominale bedrag, min een uitstel van hooguit drie vierde daarvan, en alles wat boven het nominale bedrag is afgesproken.
-Neemt een beroepsmatige plaatser onder pari, dan de hele prijs, min het afgesproken uitstel, maar "ten minste vier en negentig ten honderd" van het nominale bedrag, in geld. -/
+Neemt een beroepsmatige plaatser onder pari, dan de hele prijs, min het afgesproken uitstel, maar ten minste `minimumInGeld`. -/
 @[artikel "2:80" 1, artikel "2:80" 2]
 def Aandeelneming.direct (a : Aandeelneming) : Nat :=
-  if a.onderPari then max ((94 * a.nominaal + 99) / 100) (a.koers - a.bedongenUitstel)
+  if a.onderPari then max a.minimumInGeld (a.koers - a.bedongenUitstel)
   else (a.nominaal - min a.bedongenUitstel (3 * a.nominaal / 4)) + (a.koers - a.nominaal)
 
-/-- Art. 2:80 lid 1 en 2: het aandeel kan voor deze prijs worden genomen: niet onder het nominale bedrag, behalve onder pari door een beroepsmatige plaatser die uiterlijk bij het nemen in geld
-stort wat dan moet, ten minste 94 procent (`directInGeld`). -/
+/-- Art. 2:80 lid 1 en 2: het aandeel kan voor deze prijs worden genomen: niet onder het nominale bedrag, behalve onder pari door een beroepsmatige plaatser die uiterlijk bij het nemen
+ten minste 94 procent van het nominale bedrag "in geld" stort (`directInGeld`). De rest van zijn prijs mag ook inbreng anders dan in geld zijn. -/
 @[artikel "2:80" 1, artikel "2:80" 2]
 def Aandeelneming.koersToegestaan (a : Aandeelneming) (directInGeld : Nat) : Bool :=
-  decide (a.nominaal ≤ a.koers) || (a.onderPari && decide (a.direct ≤ directInGeld ∧ a.direct ≤ a.koers))
+  decide (a.nominaal ≤ a.koers) || (a.onderPari && decide (a.minimumInGeld ≤ directInGeld ∧ a.minimumInGeld ≤ a.koers))
 
 /-- **Een kwart van het nominale bedrag en het hele agio moeten er meteen zijn**, wat er ook is afgesproken. -/
 theorem art2_80_kwart (n agio u : Nat) : let a : Aandeelneming := { nominaal := 4 * n, koers := 4 * n + agio, bedongenUitstel := u }
     n + agio ≤ a.direct ∧ (3 * n ≤ u → a.direct = n + agio) ∧ (u ≤ 3 * n → a.direct = 4 * n - u + agio) := by
   simp [Aandeelneming.direct, Aandeelneming.onderPari]; omega
 
-/-- **Onder pari uitgeven kan niet, behalve aan wie er zijn beroep van maakt aandelen voor eigen rekening te plaatsen.** Dat moet zijn afgesproken, en hij betaalt meteen de hele prijs, of met uitstel ten minste 94 procent. -/
+/-- **Onder pari uitgeven kan niet, behalve aan wie er zijn beroep van maakt aandelen voor eigen rekening te plaatsen.** Dat moet zijn afgesproken, en hij betaalt meteen de hele prijs, of met uitstel ten minste 94 procent. Alleen die 94 procent moet geld zijn: van een prijs van 98 mag hij er 4 met spullen betalen. -/
 theorem art2_80_onderPari : let a : Aandeelneming := { nominaal := 100, koers := 95 }
     let p : Aandeelneming := { a with beroepsmatigPlaatser := true, minderOvereengekomen := true }
     let later : Aandeelneming := { p with bedongenUitstel := 60 }
-    a.koersToegestaan 95 = false ∧ p.direct = 95 ∧ p.koersToegestaan 95 = true ∧ p.koersToegestaan 94 = false ∧
+    a.koersToegestaan 95 = false ∧ p.direct = 95 ∧ p.koersToegestaan 94 = true ∧ p.koersToegestaan 93 = false ∧
     later.direct = 94 ∧ later.koersToegestaan 94 = true ∧ later.koersToegestaan 93 = false ∧
-    ({ p with koers := 98, bedongenUitstel := 1 } : Aandeelneming).direct = 97 ∧
+    ({ p with koers := 98, bedongenUitstel := 1 } : Aandeelneming).direct = 97 ∧ ({ p with koers := 98 } : Aandeelneming).koersToegestaan 94 = true ∧
     ({ p with minderOvereengekomen := false } : Aandeelneming).koersToegestaan 95 = false ∧
     ({ p with beroepsmatigPlaatser := false } : Aandeelneming).koersToegestaan 95 = false ∧
     ({ p with koers := 93 } : Aandeelneming).koersToegestaan 94 = false ∧ ({ a with koers := 100 } : Aandeelneming).koersToegestaan 0 = true := by decide
@@ -856,7 +860,7 @@ theorem art2_82_lid7_verkeerdLid : Kalender.jarenLater (art2_82_uiterlijkInlever
 theorem art2_80_vierennegentig : Aandeelneming.koersToegestaan { nominaal := 10000, koers := 9500, beroepsmatigPlaatser := true, minderOvereengekomen := true, bedongenUitstel := 200 } 9400 = true ∧
     Aandeelneming.koersToegestaan { nominaal := 10000, koers := 9500, beroepsmatigPlaatser := true, minderOvereengekomen := true, bedongenUitstel := 200 } 9399 = false ∧
     Aandeelneming.direct { nominaal := 101, koers := 100, bedongenUitstel := 50, beroepsmatigPlaatser := true, minderOvereengekomen := true } = 95 ∧
-    Aandeelneming.direct { nominaal := 100, koers := 100, beroepsmatigPlaatser := true, minderOvereengekomen := true } = 100 := by decide
+    Aandeelneming.direct { nominaal := 100, koers := 100, bedongenUitstel := 75, beroepsmatigPlaatser := true, minderOvereengekomen := true } = 25 := by decide
 
 /-- **Precies een maand voor de oprichting storten is niet "vroeger dan een maand".** Een dag eerder wel; dan telt de dag van oprichting. Kiest de nv de laatste stortingsdag zelf, dan mag dat. -/
 theorem art2_80a_maand : let o := Datum.nr ⟨2026, 4, 1⟩

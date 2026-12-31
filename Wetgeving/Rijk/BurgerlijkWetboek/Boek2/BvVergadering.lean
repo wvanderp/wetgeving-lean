@@ -278,18 +278,27 @@ attribute [artikel "2:227a" 1, artikel "2:227a" 2, artikel "2:227a" 4] art2_117a
 def Toegangsvoorwaarde.geldtBv (t : Toegangsvoorwaarde) (n : Notering) : Bool := if VervangenBvRegel.elektronischeVoorwaarden.nvRegelGeldt n then t.geldt n else t.inStatutenZelf || t.inOproeping
 
 /-- Art. 2:227b: een elektronische stem vooraf telt: de statuten staan het toe en zij is niet eerder dan op de dertigste dag voor de vergadering uitgebracht. Een brief noemt het artikel niet. Bij een beursgenoteerde bv geldt art. 2:117b,
-dus moet `houder` ook op de registratiedag de aandelen hebben gehad en zijn ingeschreven; art. 2:227b zelf kent geen registratiedag. -/
+dus moet `houder` ook op de registratiedag de aandelen hebben gehad en zijn ingeschreven; art. 2:227b zelf kent geen registratiedag.
+Buiten de beurs staat de stem gelijk met een stem "ten tijde van de vergadering", en die komt toe aan wie dan aandeelhouder is (art. 2:227 lid 3): verkoopt hij eerder, dan telt zij niet.
+`registratiedagStatuten`: noemen de statuten een registratiedag, dan gaat die voor (lezing; titel 5 zegt daar niets over). -/
 @[artikel "2:227b", artikel "2:187"]
-def art2_227b_telt (n : Notering) (houder : Aandelenperiode) (inStatuten elektronisch : Bool) (uitgebracht vergadering : Dag) : Bool :=
-  if VervangenBvRegel.stemVooraf.nvRegelGeldt n then houder.stemVoorafTelt inStatuten uitgebracht vergadering none else inStatuten && elektronisch && decide (vergadering ≤ uitgebracht + 30 ∧ uitgebracht ≤ vergadering)
+def art2_227b_telt (n : Notering) (houder : Aandelenperiode) (registratiedagStatuten : Option Dag) (inStatuten elektronisch : Bool) (uitgebracht vergadering : Dag) : Bool :=
+  if VervangenBvRegel.stemVooraf.nvRegelGeldt n then houder.stemVoorafTelt inStatuten uitgebracht vergadering none
+  else inStatuten && elektronisch && decide (vergadering ≤ uitgebracht + 30 ∧ uitgebracht ≤ vergadering) &&
+    registratiedagStatuten.elim (houder.hadOp vergadering) houder.geregistreerdOp
 
-/-- **Bij een bv kun je dertig dagen van tevoren elektronisch stemmen, maar niet per brief**; bij een nv 28 dagen, en per brief wel. -/
+/-- **Bij een bv kun je dertig dagen van tevoren elektronisch stemmen, maar niet per brief**; bij een nv 28 dagen, en per brief wel. Wie na zijn stem verkoopt, heeft bij een bv buiten de beurs
+niet gestemd, tenzij de statuten een registratiedag kennen; op de beurs telt zijn stem wel. -/
 theorem art2_227b_vooraf (e : Bool) : let h : Aandelenperiode := { gekregen := 0 }
-    art2_227b_telt .geen h true true 70 100 = true ∧ art2_227b_telt .geen h true true 69 100 = false ∧ art2_227b_telt .geen h true false 90 100 = false ∧ art2_227b_telt .geen h false true 90 100 = false ∧ art2_227b_telt .geen h true true 101 100 = false ∧ art2_227b_telt .geen h true true 100 100 = true ∧
-    art2_227b_telt .gereglementeerdeMarkt h true false 72 100 = true ∧ art2_227b_telt .gereglementeerdeMarkt h true e 71 100 = false ∧ Toegangsvoorwaarde.geldtBv ⟨false, true, false⟩ .geen = true ∧ Toegangsvoorwaarde.geldt ⟨false, true, false⟩ .geen = false ∧ Toegangsvoorwaarde.geldtBv ⟨true, false, false⟩ .geen = false ∧
+    art2_227b_telt .geen h none true true 70 100 = true ∧ art2_227b_telt .geen h none true true 69 100 = false ∧ art2_227b_telt .geen h none true false 90 100 = false ∧ art2_227b_telt .geen h none false true 90 100 = false ∧ art2_227b_telt .geen h none true true 101 100 = false ∧ art2_227b_telt .geen h none true true 100 100 = true ∧
+    art2_227b_telt .gereglementeerdeMarkt h none true false 72 100 = true ∧ art2_227b_telt .gereglementeerdeMarkt h none true e 71 100 = false ∧ Toegangsvoorwaarde.geldtBv ⟨false, true, false⟩ .geen = true ∧ Toegangsvoorwaarde.geldt ⟨false, true, false⟩ .geen = false ∧ Toegangsvoorwaarde.geldtBv ⟨true, false, false⟩ .geen = false ∧
     Toegangsvoorwaarde.geldtBv ⟨true, false, true⟩ .geen = true ∧ Toegangsvoorwaarde.geldtBv ⟨true, true, false⟩ .gereglementeerdeMarkt = false ∧ art2_117a_deelname true true true false false true = false ∧
-    art2_227b_telt .gereglementeerdeMarkt { gekregen := 73 } true true 80 100 = false ∧ art2_227b_telt .gereglementeerdeMarkt { gekregen := 72, verkocht := some 90 } true true 80 100 = true ∧
-    art2_227b_telt .gereglementeerdeMarkt { h with ingeschreven := false } true true 80 100 = false := by cases e <;> decide
+    art2_227b_telt .gereglementeerdeMarkt { gekregen := 73 } none true true 80 100 = false ∧ art2_227b_telt .gereglementeerdeMarkt { gekregen := 72, verkocht := some 90 } none true true 80 100 = true ∧
+    art2_227b_telt .gereglementeerdeMarkt { h with ingeschreven := false } none true true 80 100 = false ∧
+    art2_227b_telt .geen { gekregen := 0, verkocht := some 90 } none true true 80 100 = false ∧ art2_227b_telt .geen { gekregen := 200 } none true true 80 100 = false ∧
+    art2_227b_telt .geen { gekregen := 0, verkocht := some 101 } none true true 80 100 = true ∧ art2_227b_telt .geen { gekregen := 0, verkocht := some 90 } (some 85) true true 80 100 = true ∧
+    art2_227b_telt .geen { gekregen := 90 } (some 85) true true 95 100 = false ∧ art2_227b_telt .geen { h with ingeschreven := false } (some 85) true true 80 100 = false ∧
+    art2_227b_telt .geen { h with ingeschreven := false } none true true 80 100 = true := by cases e <;> decide
 
 /-! ## Hoeveel stemmen (art. 2:228) -/
 

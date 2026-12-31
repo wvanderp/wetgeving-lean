@@ -78,6 +78,12 @@ def Verminderingswijze.perSoort : Verminderingswijze → Bool
   | .afstempelen terugbetaling _ alleenDezeSoortVooraf _ => !terugbetaling || alleenDezeSoortVooraf
   | _ => false
 
+/-- Art. 2:99 lid 1 en 2:208 lid 1: het bedrag van aandelen verminderen gebeurt "bij statutenwijziging", intrekken niet. -/
+@[artikel "2:99" 1, artikel "2:208" 1]
+def Verminderingswijze.bijStatutenwijziging : Verminderingswijze → Bool
+  | .afstempelen .. => true
+  | _ => false
+
 /-- Art. 2:99 lid 2–4: deze vermindering kan. Van de evenredigheid mag worden afgeweken als alle betrokken aandeelhouders instemmen. -/
 @[artikel "2:99" 2, artikel "2:99" 3, artikel "2:99" 4]
 def Verminderingswijze.kan : Verminderingswijze → Bool
@@ -102,10 +108,11 @@ structure Verminderingsbesluit where
   voorstel : Wijzigingsvoorstel := {}
   deriving DecidableEq, Repr
 
-/-- Art. 2:99 lid 7: de vergadering kan wettig besluiten: het voorstel lag ter inzage zoals bij een statutenwijziging. Alleen "Het tweede, derde en vierde lid van artikel 123" gelden; in plaats van lid 1 (`gemeld`) moet de oproeping doel en wijze van
-uitvoering vermelden. Stemt het hele kapitaal voor, dan doet een gebrek er niet toe (art. 2:114 lid 2). -/
-@[artikel "2:99" 7]
-def Verminderingsbesluit.voorbereid (v : Verminderingsbesluit) : Bool := art2_123_kanBesluiten { v.voorstel with gemeld := v.doelEnWijzeVermeld } v.stemming
+/-- Art. 2:99 lid 1 en 7: de vergadering kan wettig besluiten: de oproeping vermeldt doel en wijze van uitvoering, en het voorstel lag ter inzage zoals bij een statutenwijziging (art. 2:123 lid 2–4). Bij afstempelen worden de statuten gewijzigd; dan geldt art. 2:123
+lid 1 zelf en is ook die wijziging gemeld. Stemt het hele kapitaal voor, dan doet een gebrek er niet toe (art. 2:114 lid 2). -/
+@[artikel "2:99" 1, artikel "2:99" 7]
+def Verminderingsbesluit.voorbereid (v : Verminderingsbesluit) : Bool :=
+  art2_123_kanBesluiten { v.voorstel with gemeld := v.doelEnWijzeVermeld && (v.voorstel.gemeld || !v.wijze.bijStatutenwijziging) } v.stemming
 
 /-- Art. 2:99: het besluit is geldig genomen. -/
 @[artikel "2:99" 1, artikel "2:99" 5, artikel "2:99" 6, artikel "2:99" 7]
@@ -133,10 +140,12 @@ theorem art2_99_perSoort (a : Bool) : (Verminderingswijze.afstempelen true .binn
     (Verminderingswijze.afstempelen false .binnenSoort false false).kan = true ∧ (Verminderingswijze.afstempelen false .ongelijk a false).kan = false ∧ (Verminderingswijze.afstempelen true .ongelijk true false).kan = false ∧
     (Verminderingswijze.afstempelen true .alleAandelen a false).kan = true ∧ (Verminderingswijze.afstempelen true .binnenSoort false true).kan = true ∧ Verminderingswijze.eigenAandelenIntrekken.perSoort = false := by cases a <;> decide
 
-/-- **Is iedereen er en stemt iedereen voor, dan doet een slordige oproeping er niet toe.** Mist er één aandeel of één stem, dan wel. En geld teruggeven op een aandeel kan alleen als het bedrag van dat aandeel omlaag gaat. -/
+/-- **Is iedereen er en stemt iedereen voor, dan doet een slordige oproeping er niet toe.** Mist er één aandeel of één stem, dan wel. Bij afstempelen moet ook de statutenwijziging zijn gemeld, bij intrekken niet. En geld teruggeven op een aandeel kan alleen als het bedrag van dat aandeel omlaag gaat. -/
 theorem art2_99_lid7_voltallig : let s : Stemming := { voor := 100, uitgebracht := 100, vertegenwoordigd := 100, geplaatst := 100 }; let v : Verminderingsbesluit := { wijze := .afstempelen true .alleAandelen false false, stemming := s }
     let zonder (v : Verminderingsbesluit) : List Verminderingsbesluit := [{ v with doelEnWijzeVermeld := false }, { v with voorstel := { woordelijk := false } }]
-    (zonder v).map (·.geldig) = [true, true] ∧ ({ v with stemming := { s with voor := 99 }, voorstel := { gemeld := false } } : Verminderingsbesluit).geldig = true ∧ (zonder { v with stemming := { s with voor := 99 } }).map (·.geldig) = [false, false] ∧ (zonder { v with stemming := { s with vertegenwoordigd := 99 } }).map (·.geldig) = [false, false] ∧
+    (zonder v).map (·.geldig) = [true, true] ∧ ({ v with voorstel := { gemeld := false } } : Verminderingsbesluit).geldig = true ∧
+    ({ v with stemming := { s with voor := 99 }, voorstel := { gemeld := false } } : Verminderingsbesluit).geldig = false ∧ ({ v with stemming := { s with voor := 99 } } : Verminderingsbesluit).geldig = true ∧
+    ({ v with wijze := .eigenAandelenIntrekken, stemming := { s with voor := 99 }, voorstel := { gemeld := false } } : Verminderingsbesluit).geldig = true ∧ (zonder { v with stemming := { s with voor := 99 } }).map (·.geldig) = [false, false] ∧ (zonder { v with stemming := { s with vertegenwoordigd := 99 } }).map (·.geldig) = [false, false] ∧
     art2_99_lid4_terugbetalingKan none = false ∧ art2_99_lid4_terugbetalingKan (some v) = true ∧ art2_99_lid4_terugbetalingKan (some { v with aandelenEnUitvoering := false }) = false ∧
     art2_99_lid4_terugbetalingKan (some { v with wijze := .afstempelen false .alleAandelen false false }) = false ∧ art2_99_lid4_terugbetalingKan (some { v with wijze := .eigenAandelenIntrekken }) = false := by decide
 

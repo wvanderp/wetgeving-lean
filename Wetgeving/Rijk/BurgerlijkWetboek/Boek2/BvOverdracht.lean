@@ -225,7 +225,7 @@ attribute [artikel "2:201a" 2] art2_92a_rechter
 attribute [artikel "2:201a" 5] art2_92a_prijs art2_92a_deskundigen
 attribute [artikel "2:201a" 6] art2_92a_lid6_veroordeling art2_92a_lid6_kosten
 attribute [artikel "2:201a" 7] art2_92a_lid7_kennisgeving
-attribute [artikel "2:201a" 8] art2_92a_lid8_bevrijd art2_92a_lid8_consignatie art2_92a_lid8_bekendmaking
+attribute [artikel "2:201a" 8] art2_92a_lid8_bevrijd art2_92a_lid8_beslag art2_92a_lid8_consignatie art2_92a_lid8_bekendmaking
 
 /-- **Met 96 procent van het geld maar 94 procent van de stemmen kun je bij een bv niemand uitkopen, bij een nv wel.** Aandelen zonder stem tellen wel mee voor het kapitaal (art. 2:24d lid 2). -/
 theorem art2_201a_stemmen : let u : UitkoopBv := { basis := { eisers := [{ kapitaal := 96 }], geplaatst := 100 }, stemmenEisers := 95, stemmenTotaal := 100 }

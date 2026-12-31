@@ -346,7 +346,11 @@ def bovenZesProcent (voet : Dag → Nat) (d : Dag) : Nat := voet d - 600
 @[artikel "4:13" 4, artikel "4:84"]
 def enkelvoudigeRente (voet : Dag → Nat) (hoofdsom : Nat) (van : Dag) : Nat → Nat
   | 0 => 0
-  | n + 1 => enkelvoudigeRente voet hoofdsom van n + renteInJaar voet hoofdsom (jarenLater van n) (jarenLater (jarenLater van n) 1 - jarenLater van n)
+  | n + 1 => enkelvoudigeRente voet hoofdsom van n + renteInJaar voet hoofdsom (jarenLater van n) (jarenLater van (n + 1) - jarenLater van n) (jarenLater van (n + 1))
+
+/-- **Elk rentejaar begint waar het vorige eindigde**: begint de rente op 29 februari 2024, dan telt ook 28 februari 2028 mee. De voet is hier alleen op die dag niet nul. -/
+theorem enkelvoudigeRente_schrikkeldag : let dag := Datum.nr ⟨2028, 2, 28⟩
+    enkelvoudigeRente (fun d => if d = dag then 36600 else 0) 10000 (Datum.nr ⟨2024, 2, 29⟩) 4 = 100 := by decide +kernel
 
 /-- Zonder rentevoet geen rente. -/
 theorem enkelvoudigeRente_nul (h : Nat) (van : Dag) (n : Nat) (voet : Dag → Nat) (hv : ∀ d, voet d = 0) : enkelvoudigeRente voet h van n = 0 := by

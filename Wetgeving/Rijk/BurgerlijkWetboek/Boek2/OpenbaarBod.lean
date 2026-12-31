@@ -366,7 +366,7 @@ def art2_359c_lid9_overgang (consigneertAlles pandOfVruchtgebruik : Bool) : Bool
 /-- Art. 2:359c lid 9, tweede zin: door de mededeling van de bekende beslagen gaat het beslag op de aandelen over op het recht op uitkering.
 `mededeling`: de consignatie gaat met die mededeling gepaard; `beslagBekend`: er is een bekend beslag. Aan wie de mededeling gaat, zegt de tekst niet. -/
 @[artikel "2:359c" 9]
-def art2_359c_lid9_beslag (mededeling beslagBekend : Bool) : Bool := mededeling && beslagBekend
+def art2_359c_lid9_beslag (mededeling beslagBekend : Bool) : Bool := art2_92a_lid8_beslag mededeling beslagBekend
 
 /-- Art. 2:359c lid 9, vierde zin: na de overgang kan aan aandeel- en dividendbewijzen waarop daarna uitkeringen betaalbaar zijn gesteld, geen recht jegens de
 vennootschap meer worden ontleend. Geeft of dat recht nog bestaat. `overgegaan`, `uitkeringNaOvergang`: de feiten. -/

@@ -551,22 +551,23 @@ def jaarMetAfboekingen (voet : Dag → Nat) (noemer : Nat) (tot : Dag) (bedrag t
     let gelopen := teller + bedrag * voetsom voet van (d - van)
     jaarMetAfboekingen voet noemer tot (art6_44_rest b 0 (gelopen / noemer) bedrag).2.2 (gelopen - b * noemer) d rest
 
-/-- Wat er na een aantal hele jaren openstaat: pas dan komt de rente van dat jaar bij het bedrag waarover rente loopt (art. 6:119 lid 2). -/
+/-- Wat er na een aantal hele jaren openstaat: pas dan komt de rente van dat jaar bij het bedrag waarover rente loopt (art. 6:119 lid 2). Elk jaar begint waar het vorige eindigde, ook na een
+peildag op 29 februari. -/
 @[artikel "2:92a" 5, artikel "6:119" 2]
 def prijsNaJaren (voet : Dag → Nat) (prijs : Nat) (peildag : Dag) (af : List (Dag × Nat)) : Nat → Nat
   | 0 => prijs
   | n + 1 =>
     let begin_ := Kalender.jarenLater peildag n
-    let eind := Kalender.jarenLater begin_ 1
+    let eind := Kalender.jarenLater peildag (n + 1)
     jaarMetAfboekingen voet (10000 * (eind - begin_)) eind (prijsNaJaren voet prijs peildag af n) 0 begin_
-      (af.filter fun a => decide (begin_ ≤ a.1 ∧ a.1 < Kalender.jarenLater peildag (n + 1)))
+      (af.filter fun a => decide (begin_ ≤ a.1 ∧ a.1 < eind))
 
 /-- Art. 2:92a lid 5: wat op `overdracht` openstaat van de prijs die vanaf `peildag` rente draagt, na de afboekingen (op volgorde van dag). -/
 @[artikel "2:92a" 5]
 def prijsMetAfboekingen (voet : Dag → Nat) (prijs : Nat) (peildag overdracht : Dag) (af : List (Dag × Nat)) : Nat :=
   let jaren := (Kalender.datumVan peildag).volleJaren (Kalender.datumVan overdracht)
   let begin_ := Kalender.jarenLater peildag jaren
-  jaarMetAfboekingen voet (10000 * (Kalender.jarenLater begin_ 1 - begin_)) overdracht (prijsNaJaren voet prijs peildag af jaren) 0 begin_
+  jaarMetAfboekingen voet (10000 * (Kalender.jarenLater peildag (jaren + 1) - begin_)) overdracht (prijsNaJaren voet prijs peildag af jaren) 0 begin_
     (af.filter fun a => decide (begin_ ≤ a.1))
 
 /-- Art. 2:92a lid 5, 2:201a lid 5 en 2:359c lid 6: wat er per aandeel op de dag van overdracht nog moet worden betaald: de prijs op de
@@ -652,6 +653,10 @@ theorem art2_92a_renteApart : let d := Datum.nr ⟨2025, 1, 1⟩; let o := Datum
     na (d + 200) [(d + 100, 1)] = na (d + 200) [] - 1 ∧ na o [(d + 100, 1000)] = 9563 ∧
     na later [] = 11236 ∧ na later [(o, 600)] = 10600 ∧ na later [(o - 1, 1)] = 11234 ∧ na later [(o + 100, 100)] = 11136 := by decide +kernel
 
+/-- **Ook na een peildag op 29 februari valt er geen dag uit de rente**, en een dividend op 28 februari van het volgende schrikkeljaar telt mee. -/
+theorem art2_92a_schrikkeldag : let na := fun o u => art2_92a_prijs (fun _ => 600) 100000000 (Datum.nr ⟨2024, 2, 29⟩) (Datum.nr o) u []
+    na ⟨2028, 2, 28⟩ [] = 126228171 ∧ na ⟨2028, 2, 29⟩ [] = 126247696 ∧ na ⟨2028, 2, 29⟩ [(Datum.nr ⟨2028, 2, 28⟩, 100)] = 126247596 := by decide +kernel
+
 /-- Art. 2:92a lid 5: hoeveel deskundigen de rechter over de waarde kan laten berichten. -/
 @[artikel "2:92a" 5]
 def art2_92a_deskundigen (aantal : Nat) : Bool := aantal == 1 || aantal == 3
@@ -732,11 +737,17 @@ structure NaConsignatie where
   oudeStukkenGevenRecht : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 2:92a lid 8: wat het consigneren met de aandelen doet. `bevrijd`: hij consigneerde volgens de eerste zin (`art2_92a_lid8_bevrijd`). Het bekendmaken van de laatste zin komt
-daarna (`art2_92a_lid8_bekendmaking`) en is volgens de tekst geen voorwaarde voor de bevrijding. `pandOfVruchtgebruik`, `beslag`: wat er op de aandelen rustte. -/
+/-- Art. 2:92a lid 8, 2:201a lid 8 en 2:359c lid 9, tweede zin: "Door deze mededeling gaat beslag over van de aandelen op het recht op uitkering." Dat geldt dus alleen voor een beslag
+dat de overnemer bekend was en dat hij meldde. `mededeling`: hij consigneerde met die mededeling. Aan wie zij gaat, zegt de tekst niet. -/
 @[artikel "2:92a" 8]
-def art2_92a_lid8_consignatie (bevrijd pandOfVruchtgebruik beslag : Bool) : NaConsignatie :=
-  ⟨bevrijd, bevrijd && pandOfVruchtgebruik, bevrijd && beslag, !bevrijd⟩
+def art2_92a_lid8_beslag (mededeling beslagBekend : Bool) : Bool := mededeling && beslagBekend
+
+/-- Art. 2:92a lid 8: wat het consigneren met de aandelen doet. `bevrijd`: hij consigneerde volgens de eerste zin (`art2_92a_lid8_bevrijd`). Het bekendmaken van de laatste zin komt
+daarna (`art2_92a_lid8_bekendmaking`) en is volgens de tekst geen voorwaarde voor de bevrijding. `pandOfVruchtgebruik`: dat rustte op de aandelen, en het
+gaat over door het consigneren, ook als de overnemer het niet kende; `beslagBekend`: hij kende een beslag. -/
+@[artikel "2:92a" 8]
+def art2_92a_lid8_consignatie (bevrijd pandOfVruchtgebruik beslagBekend : Bool) : NaConsignatie :=
+  ⟨bevrijd, bevrijd && pandOfVruchtgebruik, art2_92a_lid8_beslag bevrijd beslagBekend, !bevrijd⟩
 
 /-- Art. 2:92a lid 8, laatste zin: "De overnemer maakt het consigneren en de prijs per aandeel op dat tijdstip bekend op de wijze van lid 7."
 Dat het bevel in gewijsde is gegaan, is daarvoor niet nodig: hij kan zich "altijd" bevrijden. `none`: er hoeft niets. -/
@@ -744,12 +755,12 @@ Dat het bevel in gewijsde is gegaan, is daarvoor niet nodig: hij kan zich "altij
 def art2_92a_lid8_bekendmaking (n : NaConsignatie) (houders adresBekend : Nat) : Option Overnamebericht :=
   art2_92a_lid7_kennisgeving n.aandelenOver houders adresBekend
 
-/-- **Een onvindbare aandeelhouder houdt de uitkoop niet tegen.** De overnemer stort het geld in consignatie en is meteen eigenaar; het pandrecht van de bank verhuist mee naar het geld. Hij moet het consigneren
+/-- **Een onvindbare aandeelhouder houdt de uitkoop niet tegen.** De overnemer stort het geld in consignatie en is meteen eigenaar; het pandrecht van de bank verhuist mee naar het geld. Een beslag verhuist alleen mee als hij het kende en meldde. Hij moet het consigneren
 wel bekendmaken, en in de krant als hij niet elk adres kent. -/
 theorem art2_92a_onvindbaar : let na := art2_92a_lid8_consignatie (art2_92a_lid8_bevrijd true (some 10600) 5 53000 true) true true
     let te_vroeg := art2_92a_lid8_consignatie (art2_92a_lid8_bevrijd false none 5 53000 true) true true
     na = ⟨true, true, true, false⟩ ∧ art2_92a_lid8_consignatie true false true = ⟨true, false, true, false⟩ ∧
-    art2_92a_lid8_consignatie true true false = ⟨true, true, false, false⟩ ∧ te_vroeg = ⟨false, false, false, true⟩ ∧
+    art2_92a_lid8_consignatie true true false = ⟨true, true, false, false⟩ ∧ art2_92a_lid8_beslag false true = false ∧ te_vroeg = ⟨false, false, false, true⟩ ∧
     art2_92a_lid8_bekendmaking na 10 9 = some ⟨9, true⟩ ∧ art2_92a_lid8_bekendmaking na 10 10 = some ⟨10, false⟩ ∧
     art2_92a_lid8_bekendmaking te_vroeg 10 9 = none := by decide
 

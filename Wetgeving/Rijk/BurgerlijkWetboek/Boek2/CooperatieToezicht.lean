@@ -256,7 +256,7 @@ theorem art2_63f_dagen : let d := Datum.nr ⟨2026, 9, 1⟩; let av1 := Datum.nr
     ({ bezwaar av1 with vergaderingen := [Datum.nr ⟨2026, 11, 2⟩, av1] } : VoordrachtCooperatie).bezwaarVergaderingTelt = true ∧
     ({ bezwaar av2 with benoemdOp := some av2 } : VoordrachtCooperatie).benoemdDoor = some .algemeneVergadering ∧ ({ bezwaar av1 with benoemdOp := some av2 } : VoordrachtCooperatie).benoemdDoor = none ∧
     ({ bezwaar av1 with verzoekBenoeming := some (av1 - 1, .raadVanCommissarissen) } : VoordrachtCooperatie).benoemdDoor = none ∧
-    ({ bezwaar av1 with verzoekBenoeming := some (av1, .raadVanCommissarissen) } : VoordrachtCooperatie).benoemdDoor = some .ondernemingskamer := by decide +kernel
+    ({ bezwaar av1 with daartoeBijeen := none, verzoekBenoeming := some (av1, .raadVanCommissarissen) } : VoordrachtCooperatie).benoemdDoor = some .ondernemingskamer := by decide +kernel
 
 /-- **Een vroege benoeming is niet verloren, maar moet wachten.** Benoemt de vergadering op 21 september, dan is hij commissaris vanaf 3 november, als de ondernemingsraad zwijgt. Maakt die bezwaar, dan begint hij op de dag waarop de ondernemingskamer dat
 ongegrond verklaart, niet eerder. Ook de kamer kan hem niet benoemen zolang de ondernemingsraad nog bezwaar kan maken. -/

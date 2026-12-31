@@ -505,10 +505,11 @@ def OntbindingsgrondNv.verholpen : OntbindingsgrondNv → Ontbindingsherstel →
   | _, .omgezetInBv => false
 
 /-- Art. 2:74: de beslissing op een verzoek van het openbaar ministerie. Lid 3: de rechter kan een termijn geven; wat uiterlijk
-op de laatste dag daarvan (`termijn`) is verholpen, telt. -/
+op de laatste dag daarvan (`termijn`) is verholpen, telt. Gaf hij geen termijn, dan telt elk herstel vóór de beslissing: er is
+dan geen grond meer. -/
 @[artikel "2:74" 1, artikel "2:74" 2, artikel "2:74" 3]
 def OntbindingsgrondNv.beslissing (g : OntbindingsgrondNv) (termijn : Option Dag) (herstel : Option (Ontbindingsherstel × Dag)) : OntbindingsbeslissingNv :=
-  if herstel.any fun (h, op) => g.verholpen h && termijn.any (op ≤ ·) then .afwijzen else match g with
+  if herstel.any fun (h, op) => g.verholpen h && termijn.all (op ≤ ·) then .afwijzen else match g with
     | .geenBaten => .moetOntbinden
     | .gestaakt => .magOntbinden
     | .teWeinigKapitaal k m => if k.geplaatst < m || decide (k.gestort < m) then .moetOntbinden else .afwijzen
@@ -532,8 +533,9 @@ theorem art2_74_leeg (k : Vennootschapskapitaal) (t : Dag) : OntbindingsgrondNv.
     (OntbindingsgrondNv.teWeinigKapitaal ⟨1, 1, 1⟩ art2_67_minimum).beslissing (some t) (some (.omgezetInBv, t + 1)) = .moetOntbinden ∧
     OntbindingsgrondNv.geenBaten.beslissing (some t) (some (.omgezetInBv, t)) = .moetOntbinden ∧
     OntbindingsgrondNv.gestaakt.beslissing (some t) (some (.omgezetInBv, t)) = .magOntbinden ∧
-    OntbindingsgrondNv.geenBaten.beslissing (some t) (some (.verzuimHersteld, t)) = .afwijzen := by
-  refine ⟨rfl, rfl, by decide, by decide, by decide, rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    OntbindingsgrondNv.geenBaten.beslissing (some t) (some (.verzuimHersteld, t)) = .afwijzen ∧
+    (OntbindingsgrondNv.teWeinigKapitaal k art2_67_minimum).beslissing none (some (.omgezetInBv, t)) = .afwijzen := by
+  refine ⟨rfl, rfl, by decide, by decide, by decide, rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [OntbindingsgrondNv.beslissing, OntbindingsgrondNv.verholpen, art2_67_minimum]
 
 /-! ## Naar buiten (art. 2:75, 2:76a, 2:78 en 2:78a) -/

@@ -128,15 +128,18 @@ pandhouder is dat niet door het pand: lid 4 rekent hem alleen stemrechten toe. -
 def Concern.isLidVan (c : Concern) (van wie : Nat) : Bool :=
   c.belangen.any fun b => b.van == van && b.lidOfAandeelhouder && b.houding.benoemingBij b.houder == some wie
 
-/-- Art. 2:24a lid 1 onder b met lid 3 en 4: hoeveel bestuurders of commissarissen van `van` deze houders als lid of aandeelhouder kunnen
-benoemen of ontslaan. Wat uit de stemmen volgt (`metStemmen`), telt bij wie de stemmen heeft; een `eigenRecht` blijft bij pand bij de
-aandeelhouder. Gekozen lezing: een pandhouder zonder eigen aandelen valt niet onder b, want hij is geen lid of aandeelhouder; zijn
-stemmen tellen wel onder a. Andere lezing: met de stemrechten krijgt hij voor lid 1 ook de plaats van de aandeelhouder. -/
+/-- Art. 2:24a lid 1 onder b met lid 3 en 4: hoeveel bestuurders of commissarissen van `van` deze houders "alleen of samen" kunnen benoemen
+of ontslaan. Onder b geldt alleen als "de rechtspersoon of een of meer van zijn dochtermaatschappijen lid of aandeelhouder zijn": een van
+hen is genoeg, en dan tellen ook de stemmen en rechten van de anderen. Wat uit de stemmen volgt (`metStemmen`), telt bij wie de stemmen
+heeft; een `eigenRecht` blijft bij pand bij de aandeelhouder. Gekozen lezing: pand alleen maakt niemand aandeelhouder, dus een pandhouder
+valt niet onder b als ook geen van zijn dochters een aandeel heeft; zijn stemmen tellen wel onder a. Andere lezing: met de stemrechten
+krijgt hij voor lid 1 ook de plaats van de aandeelhouder. -/
 @[artikel "2:24a" 1, artikel "2:24a" 3, artikel "2:24a" 4]
 def Concern.benoembaar (c : Concern) (houders : List Nat) (van : Nat) (metStemmen eigenRecht : Belang → Nat) : Nat :=
-  (((c.stemmendVoor houders van).filter fun b => (b.houding.stemmenBij b.houder).any (c.isLidVan van)).map metStemmen).sum +
-    ((c.belangen.filter fun b => b.van == van && b.lidOfAandeelhouder &&
-      (b.houding.benoemingBij b.houder).any houders.contains).map eigenRecht).sum
+  if houders.any (c.isLidVan van) then
+    ((c.stemmendVoor houders van).map metStemmen).sum +
+      ((c.belangen.filter fun b => b.van == van && (b.houding.benoemingBij b.houder).any houders.contains).map eigenRecht).sum
+  else 0
 
 /-- Art. 2:24a lid 1 en 2: deze houders kunnen "alleen of samen meer dan de helft" van de stemmen uitbrengen, of als lid of
 aandeelhouder van de bestuurders of commissarissen benoemen, of een van hen is als vennoot volledig aansprakelijk. -/
@@ -186,16 +189,35 @@ theorem art2_24a_toerekening : let c (h : Aandeelhouding) (stemmen bestuurders e
 
 /-- **Een bank met 40 van de 100 stemmen uit pand, genoeg om alle bestuurders te benoemen, heeft geen dochter zolang zij zelf geen aandeel heeft.**
 Met een eigen aandeel valt zij wel onder b. De aandeelhouder die de stemmen kwijt is, heeft er geen. Laat de bank zelf iemand voor haar
-rekening een aandeel houden, dan is zij ook aandeelhouder; een aandeel in een andere vennootschap helpt haar niet. -/
+rekening een aandeel houden, dan is zij ook aandeelhouder; een aandeel in een andere vennootschap helpt haar niet. Heeft haar dochter 3 een
+aandeel, dan is dat genoeg, ook al benoemt de bank met haar eigen stemmen; is 3 geen dochter, dan niet. Hetzelfde geldt voor een eigen
+benoemingsrecht van de moeder. -/
 theorem art2_24a_pandhouder : let c (eigen : List Belang) : Concern :=
       { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
         belangen := { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 true false false, stemmen := 40,
                       bestuurders := 5 } :: eigen }
+    let metDrie (stemmenIn3 : Nat) (belang : Belang) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 0, 0⟩, ⟨3, 100, 0, 0, 0⟩]
+        belangen := [belang, { houder := 9, van := 3, stemmen := stemmenIn3 },
+                     { houder := 3, van := 2, lidOfAandeelhouder := true, stemmen := 1 }] }
+    let via (n : Nat) := metDrie n { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 true false false,
+                                     stemmen := 40, bestuurders := 5 }
+    let recht (n : Nat) := metDrie n { houder := 9, van := 2, bestuurdersEigenRecht := 3 }
     (c []).dochters 9 = [] ∧ (c []).dochters 1 = [] ∧
     (c [{ houder := 9, van := 2, lidOfAandeelhouder := true, stemmen := 1 }]).dochters 9 = [2] ∧
     (c [{ houder := 9, van := 2, lidOfAandeelhouder := false }]).dochters 9 = [] ∧
     (c [{ houder := 9, van := 3, lidOfAandeelhouder := true }]).dochters 9 = [] ∧
-    (c [{ houder := 8, van := 2, lidOfAandeelhouder := true, houding := .voorRekeningVan 9 true }]).dochters 9 = [2] := by decide
+    (c [{ houder := 8, van := 2, lidOfAandeelhouder := true, houding := .voorRekeningVan 9 true }]).dochters 9 = [2] ∧
+    (via 60).dochters 9 = [2, 3] ∧ (via 50).dochters 9 = [] ∧ (recht 60).dochters 9 = [2, 3] ∧ (recht 50).dochters 9 = [] := by decide
+
+/-- **Alleen je eigen benoemingsrecht in deze vennootschap telt.** Een aandeelhouder krijgt geen dochter door het recht van een ander, door een recht
+in een andere vennootschap, of door een recht aan aandelen die hij voor een ander houdt zonder dat die ander erover beslist. -/
+theorem art2_24a_benoemingsrecht : let c (recht : Belang) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
+        belangen := [{ houder := 1, van := 2, lidOfAandeelhouder := true, stemmen := 1 }, { recht with bestuurdersEigenRecht := 3 }] }
+    (c { houder := 1, van := 2 }).dochters 1 = [2] ∧ (c { houder := 8, van := 2 }).dochters 1 = [] ∧
+    (c { houder := 1, van := 4 }).dochters 1 = [] ∧
+    (c { houder := 1, van := 2, houding := .voorRekeningVan 8 false }).dochters 1 = [] := by decide
 
 /-- **Stemloze aandelen maken geen dochter**, ook niet als de stemloosheid uit de statuten van een bv komt (art. 2:24d). -/
 theorem art2_24a_stemloos : let c (stem : StemrechtVoorTelling) (stemmen bestuurders : Nat) : Concern :=

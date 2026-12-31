@@ -176,12 +176,13 @@ def art2_35_laatsteBeroepsdag (daad : Lidmaatschapsdaad) (bericht : Option Ontze
       else some (Kalender.maandenLater b.ontvangen maandenVolgensStatuten)
   else none
 
-/-- Art. 2:35 lid 4: het beroep is op tijd ingesteld. -/
+/-- Art. 2:35 lid 4: het beroep is op tijd ingesteld. De maand is alleen een uiterste grens: ook voordat zij loopt, dus vóór ontvangst van
+het bericht of na een bericht zonder redenen of niet op schrift, kan het lid in beroep. -/
 @[artikel "2:35" 4]
 def art2_35_beroepOpTijd (daad : Lidmaatschapsdaad) (bericht : Option Ontzettingsbericht)
     (maandenVolgensStatuten : Nat) (ingesteld : Option Dag) : Bool :=
-  ingesteld.any fun i => bericht.any (·.ontvangen ≤ i) &&
-    (art2_35_laatsteBeroepsdag daad bericht maandenVolgensStatuten).any (i ≤ ·)
+  daad.beroepOpen && ingesteld.any fun i =>
+    (art2_35_laatsteBeroepsdag daad bericht maandenVolgensStatuten).all (i ≤ ·)
 
 /-- Art. 2:35 lid 4: het lid is op dag `d` geschorst: "Gedurende de beroepstermijn en hangende het beroep". Leeskeuze: de schorsing eindigt
 met de beslissing op het beroep (`beslist`), ook als de termijn dan nog loopt. Letterlijk duurt zij tot het einde van de termijn. -/
@@ -594,7 +595,7 @@ theorem art2_28_latereAkte :
 
 /-- **Wie zijn beroep wint, mag meteen weer meedoen; wie verliest, is dan pas geen lid meer.** De schorsing loopt tijdens de beroepstermijn
 en het beroep, en stopt met de beslissing. Zonder beroep eindigt het lidmaatschap na de laatste dag. Een bericht zonder redenen laat de
-termijn niet lopen. Een kortere termijn in de statuten telt als een maand; een langere eindigt ook op een zaterdag. Tegen een
+termijn niet lopen, maar wie dan of vóór de brief al in beroep gaat, is ook geschorst tot de beslissing. Een kortere termijn in de statuten telt als een maand; een langere eindigt ook op een zaterdag. Tegen een
 opzegging, en tegen een ontzetting die de statuten aan de algemene vergadering opdragen, staat dit beroep niet open. -/
 theorem art2_35_beroepNaOntzetting :
     let d := Datum.nr ⟨2026, 12, 1⟩
@@ -630,7 +631,17 @@ theorem art2_35_beroepNaOntzetting :
     art2_35_geschorst o b 0 (some (d + 2)) none (Datum.nr ⟨2027, 3, 1⟩) = true ∧
     art2_35_geschorst o b 0 (some (d + 2)) (some (d + 9)) (d + 8) = true ∧
     art2_35_geschorst o b 0 (some (d + 2)) (some (d + 9)) (d + 10) = false ∧
-    art2_35_geschorst alv b 0 none none d = false ∧
+    art2_35_geschorst alv b 0 none none d = false ∧ art2_35_geschorst alv b 0 (some d) none d = false ∧
+    art2_35_geschorst o b 0 (some (d - 3)) none (d - 4) = false ∧ art2_35_geschorst o b 0 (some (d - 3)) none (d - 3) = true ∧
+    art2_35_ontzettingDefinitief o (d - 5) b 0 (some (d - 3)) (some (d + 1)) d = false ∧
+    art2_35_ontzettingDefinitief o (d - 5) b 0 (some (d - 3)) (some (d + 1)) (d + 1) = true ∧
+    (let zonderReden : Option Ontzettingsbericht := some { ontvangen := d, metRedenen := false }
+    art2_35_geschorst o zonderReden 0 none none d = false ∧
+    art2_35_geschorst o zonderReden 0 (some (d + 50)) none (d + 60) = true ∧
+    art2_35_geschorst o zonderReden 0 (some (d + 50)) (some (d + 70)) (d + 70) = false ∧
+    art2_35_ontzettingDefinitief o d zonderReden 0 (some (d + 50)) none (d + 69) = false ∧
+    art2_35_ontzettingDefinitief o d zonderReden 0 (some (d + 50)) (some (d + 70)) (d + 70) = true ∧
+    art2_35_geschorst o none 0 (some d) none d = true) ∧
     art2_35_beroepBij o none = some .algemeneVergadering ∧ art2_35_beroepBij o (some .derde) = some .derde ∧
     art2_35_beroepBij alv (some .derde) = none := by decide +kernel
 

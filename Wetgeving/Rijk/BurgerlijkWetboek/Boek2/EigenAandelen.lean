@@ -178,18 +178,18 @@ structure Kwartaaluitgifte where
   deriving DecidableEq, Repr
 
 /-- Art. 2:96 lid 4: binnen acht dagen na het kwartaal is "elke uitgifte" opgegeven, met aantal en soort. Aandelen voor wie een eerder verkregen recht uitoefent, hoeven er niet bij (lid 5), en een beleggingsmaatschappij met veranderlijk kapitaal geeft
-niets op (art. 2:96b). `opgave`: de dag en wat er is opgegeven. -/
+niets op (art. 2:96b). Zijn er twee gelijke uitgiften, dan staan zij er allebei in. `opgave`: de dag en wat er is opgegeven. -/
 @[artikel "2:96" 4, artikel "2:96" 5, artikel "2:96b"]
 def art2_96_lid4_opgegeven (fonds : Option Beleggingsfonds) (eindeKwartaal : Dag) (uitgiften : List Kwartaaluitgifte) (opgave : Option (Dag × List Kwartaaluitgifte)) : Bool :=
   let opTeGeven := uitgiften.filter (·.waarom.regelsGelden fonds)
-  opTeGeven.isEmpty || opgave.any fun (dag, vermeld) => binnenTermijn eindeKwartaal (.dagen 8) (some dag) && opTeGeven.all vermeld.contains
+  opTeGeven.isEmpty || opgave.any fun (dag, vermeld) => binnenTermijn eindeKwartaal (.dagen 8) (some dag) && opTeGeven.all fun u => decide (opTeGeven.count u ≤ vermeld.count u)
 
 /-- **Geeft het bestuur uit, dan is er geen besluit van de vergadering om neer te leggen; wijst de vergadering alleen iemand aan, dan is er geen uitgifte om op te geven.** De opgave noemt elke uitgifte. -/
 theorem art2_96_register : let d := Datum.nr ⟨2026, 9, 30⟩; let a : Kwartaaluitgifte := { aantal := 60, soort := 1 }; let b : Kwartaaluitgifte := { aantal := 5, soort := 2 }
     let tekst := art2_96_lid3_neergelegd .aandelen none; let opgave := art2_96_lid4_opgegeven none d
     tekst .algemeneVergadering d (some (d + 8)) = true ∧ tekst .algemeneVergadering d (some (d + 9)) = false ∧ tekst .algemeneVergadering d none = false ∧ tekst .bestuur d none = true ∧
     art2_96_lid3_neergelegd .optieVerlenen none .algemeneVergadering d none = false ∧ art2_96_lid3_neergelegd .optieUitoefenen none .algemeneVergadering d none = true ∧ art2_96_lid3_neergelegd .aandelen (some {}) .algemeneVergadering d none = true ∧
-    opgave [] none = true ∧ opgave [a] none = false ∧ opgave [a, b] (some (d + 8, [b, a])) = true ∧ opgave [a, b] (some (d + 8, [a])) = false ∧ opgave [a] (some (d + 9, [a])) = false ∧
+    opgave [] none = true ∧ opgave [a] none = false ∧ opgave [a, b] (some (d + 8, [b, a])) = true ∧ opgave [a, b] (some (d + 8, [a])) = false ∧ opgave [a, a] (some (d + 8, [a, b])) = false ∧ opgave [a, a] (some (d + 8, [a, b, a])) = true ∧ opgave [a] (some (d + 9, [a])) = false ∧
     opgave [{ a with waarom := .optieUitoefenen }] none = true ∧ opgave [{ a with waarom := .optieVerlenen }] none = false ∧ art2_96_lid4_opgegeven (some {}) d [a] none = true := by decide +kernel
 
 /-- Art. 2:97: hoeveel er wordt geplaatst als minder is ingeschreven dan bekendgemaakt: alleen iets als de voorwaarden dat uitdrukkelijk bepalen. -/
@@ -300,12 +300,12 @@ theorem art2_96a_passeren : let d := Datum.nr ⟨2026, 9, 1⟩
     (Emissieaankondiging.staatscourantEnDagblad (some d) none).genoegTijd true (d + 14) = false ∧ (Emissieaankondiging.staatscourantEnDagblad none (some d)).genoegTijd true (d + 14) = false ∧ (Emissieaankondiging.brieven false true d).genoegTijd true (d + 14) = false ∧
     (Emissieaankondiging.brieven true true d).genoegTijd true (d + 14) = true ∧ (Emissieaankondiging.brieven true true d).genoegTijd true (d + 13) = false := by decide +kernel
 
-/-- **Een aanwijzing om het voorkeursrecht te passeren vraagt bij een lege zaal twee derde van de stemmen.** Zonder geldige aanwijzing om uit te geven, met een aantal, heeft het bestuur er niets aan. Een aankondiging zonder tijdvak, met een krant na
+/-- **Een aanwijzing om het voorkeursrecht te passeren vraagt bij een lege zaal twee derde van de stemmen.** Zonder geldige aanwijzing om uit te geven, met een aantal (hoe klein ook), heeft het bestuur er niets aan. Een aankondiging zonder tijdvak, met een krant na
 afloop of met een brief aan een deel van de aandeelhouders telt niet. -/
 theorem art2_96a_lid7_aanwijzing : let d := Datum.nr ⟨2026, 9, 1⟩; let s : Stemming := { voor := 6, uitgebracht := 10, vertegenwoordigd := 40, geplaatst := 100 }
     let a : Aanwijzing := { orgaan := .bestuur, vanaf := d, jaren := 2, maximum := some 10 }; let mag (uitgifte beperking : Aanwijzing) := art2_96a_lid6_uitgesloten .bestuur true s (some uitgifte) (some beperking) d
     mag a { a with grond := .besluitAV s [] } = false ∧ mag a { a with grond := .besluitAV { s with voor := 7 } [] } = true ∧ mag { a with grond := .besluitAV s [] } a = true ∧
-    mag { a with maximum := none } a = false ∧ mag a { a with maximum := none } = true ∧ mag { a with grond := .besluitAV s [false] } a = false ∧
+    mag { a with maximum := none } a = false ∧ mag { a with maximum := some 0 } a = true ∧ mag a { a with maximum := none } = true ∧ mag { a with grond := .besluitAV s [false] } a = false ∧
     (Emissieaankondiging.brieven true true d).genoegTijd false (d + 14) = false ∧ (Emissieaankondiging.brieven true false d).genoegTijd true (d + 14) = false ∧
     (Emissieaankondiging.staatscourantEnDagblad (some d) (some (d + 14))).genoegTijd true (d + 14) = true ∧ (Emissieaankondiging.staatscourantEnDagblad (some d) (some (d + 15))).genoegTijd true (d + 14) = false := by decide +kernel
 

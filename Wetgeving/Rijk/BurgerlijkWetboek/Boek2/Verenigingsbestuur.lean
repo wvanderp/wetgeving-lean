@@ -324,6 +324,7 @@ theorem art2_47_schorsen (d : Dag) (stem : Bool) :
     art2_47_kanSchorsen (art2_47_bestaat true false true 0) .algemeneVergadering false = false ∧
     art2_47_bestaat true true true 1 = false ∧ art2_47_bestaat true false false 1 = false ∧
     art2_47_bestaat false false true 1 = false ∧
+    art2_47_schorsingLoopt none none d = false ∧ art2_47_schorsingLoopt (some d) (some d) d = false ∧
     art2_47_schorsingLoopt (some d) none d = true ∧ art2_47_schorsingLoopt (some d) (some (d + 1)) (d + 1) = false ∧
     art2_47_schorsingLoopt (some (d + 2)) (some (d + 1)) (d + 2) = true ∧
     art2_47_bezoldigingEnAdvies true stem = (false, !stem) ∧ (art2_47_bezoldigingEnAdvies false stem).1 = true ∧
@@ -343,6 +344,8 @@ theorem art2_47a_kandidaat :
     k.volledig = true ∧ ({ k with genoemdeGroepen := [] } : Kandidaatgegevens).volledig = false ∧
     ({ k with commissariaten := [(1, some 9)] } : Kandidaatgegevens).volledig = false ∧
     ({ k with commissariaten := [(1, some 9)], genoemdeRechtspersonen := [1] } : Kandidaatgegevens).volledig = true ∧
+    ({ k with commissariaten := [(1, none), (2, none)], genoemdeRechtspersonen := [1] } : Kandidaatgegevens).volledig = false ∧
+    ({ k with commissariaten := [] } : Kandidaatgegevens).volledig = true ∧
     ({ k with leeftijd := false } : Kandidaatgegevens).volledig = false ∧
     ({ k with beroep := false } : Kandidaatgegevens).volledig = false ∧
     ({ k with betrekkingen := false } : Kandidaatgegevens).volledig = false ∧
@@ -490,6 +493,7 @@ theorem art2_48_en_49_eindeBoekjaar :
     let groot : Ondernemingsfeiten := { inHandelsregister := true, omzetten := [8000000, 8000000] }
     art2_48_gewoneStukken {} eind (some (Datum.nr ⟨2026, 6, 30⟩)) none true true true = true ∧
     art2_48_gewoneStukken {} eind (some eind) none true true true = false ∧
+    art2_48_gewoneStukken {} eind none none true true true = false ∧
     art2_48_gewoneStukken {} juni (some (Datum.nr ⟨2025, 12, 31⟩)) none true true true = true ∧
     art2_48_gewoneStukken {} juni (some (Datum.nr ⟨2026, 1, 1⟩)) none true true true = false ∧
     art2_48_gewoneStukken {} juni (some (Datum.nr ⟨2026, 1, 1⟩)) (some
@@ -519,7 +523,8 @@ theorem art2_49_jaarstukken (t v w : Nat) :
     let j : Jaarstukkenvereniging :=
       { jaarrekeningTerInzage := juni, verslagTerInzage := juni, vastgesteld := some (Datum.nr ⟨2026, 7, 31⟩) }
     let goed (x : Jaarstukkenvereniging) (g : Grootte) := x.opTijd groot g eind 0 false
-    (goed j .groot = true ∧ goed { j with jaarrekeningTerInzage := some (Datum.nr ⟨2026, 7, 1⟩) } .groot = false ∧
+    (goed j .groot = true ∧ ({} : Jaarstukkenvereniging).opTijd {} .groot eind 0 false = true ∧
+    goed { j with jaarrekeningTerInzage := some eind } .groot = false ∧ goed { j with jaarrekeningTerInzage := some (Datum.nr ⟨2026, 7, 1⟩) } .groot = false ∧
     goed { j with verslagTerInzage := none } .groot = false ∧ goed { j with verslagTerInzage := none } .klein = true ∧
     goed { j with verslagTerInzage := none, groepsvrijstelling := true } .groot = true ∧
     goed { j with ondertekendDoorAllen := false } .groot = false ∧
@@ -550,6 +555,6 @@ krachtens ongeschreven statuten heeft geen effect. -/
 theorem art2_51_en_52_vorm :
     art2_51_registerOpgave true true true = true ∧
     art2_51_registerOpgave false true true = false ∧
-    art2_52_magAfwijken true false = false ∧ art2_52_magAfwijken true true = true := by decide
+    art2_52_magAfwijken false true = false ∧ art2_52_magAfwijken true false = false ∧ art2_52_magAfwijken true true = true := by decide
 
 end Wetgeving.BurgerlijkWetboek

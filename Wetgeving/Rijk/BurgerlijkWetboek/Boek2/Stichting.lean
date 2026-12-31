@@ -253,7 +253,7 @@ def art2_292a_lid9_volledig (gegevensEnBetrekkingen gemotiveerd herbenoeming fun
 
 /-- **De raad van toezicht kan de directeur schorsen, en alleen wie hem benoemt, kan dat terugdraaien.** Benoemt de raad zelf, dan is er dus niemand anders. Een bv kan geen toezichthouder zijn. -/
 theorem art2_292a_schorsen : art2_292a_lid3_geschorst (art2_140_raad true false true 3) false 7 none = true ∧ art2_292a_lid3_geschorst (art2_140_raad true false true 3) false 7 (some 7) = false ∧ art2_292a_lid3_geschorst (art2_140_raad true false true 3) false 7 (some 8) = true ∧ art2_292a_lid3_geschorst (art2_140_raad true false false 3) false 7 none = false ∧
-    art2_292a_lid3_geschorst true true 7 none = false ∧ art2_292a_lid9_volledig true false false false = false ∧ art2_292a_lid9_volledig true true true false = false ∧ art2_292a_lid9_volledig true true false false = true ∧ art2_292a_lid9_volledig false true false false = false ∧ art2_142_lid3_volledig true false true false false = false := by decide
+    art2_292a_lid3_geschorst true true 7 none = false ∧ art2_292a_lid9_volledig true false false false = false ∧ art2_292a_lid9_volledig true true true false = false ∧ art2_292a_lid9_volledig true true false false = true ∧ art2_292a_lid9_volledig false true false false = false ∧ art2_142_lid3_volledig { aandelenbedrag := false } [] true false false = false := by decide
 
 /-! ## De statuten wijzigen (art. 2:293–2:296) -/
 

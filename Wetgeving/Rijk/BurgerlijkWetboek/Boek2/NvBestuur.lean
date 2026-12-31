@@ -428,30 +428,28 @@ inductive Cijferplicht where
       (viaAfm : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 2:138 lid 2: de dag waarop het bestuur in verzuim raakte: de eerste dag na de termijn. `none`: het voldeed.
-Bij de publicatie zijn er twee plichten, en de eerste schending telt: lid 1, binnen acht dagen na de vaststelling, en lid 3, binnen twaalf
+/-- Art. 2:138 lid 2: de dagen waarop het bestuur in verzuim raakte: telkens de eerste dag na een termijn. Een lege lijst: het voldeed.
+Bij de publicatie zijn er twee plichten, elk met een eigen schending: lid 1, binnen acht dagen na de vaststelling, en lid 3, binnen twaalf
 maanden na het boekjaar. Voor lid 3 telt ook de publicatie van lid 2, van een nog niet vastgestelde jaarrekening; een latere vaststelling
 maakt die niet ongedaan, maar begint wel de termijn van lid 1. Art. 2:394 lid 2 geeft na de twee maanden geen termijn maar zegt "onverwijld". Leeskeuze: wie dat naliet, is vanaf de eerste dag na die twee
 maanden in verzuim; andere lezing: pas enkele dagen later. Of een publicatie onverwijld was, is een oordeel (invoer). -/
 @[artikel "2:138" 2]
-def Cijferplicht.geschondenOp : Cijferplicht → Option Dag
-  | .administratie op e k b => if art2_10_administratieNageleefd e k b then none else some op
-  | .balans e op => if art2_10_lid2_opTijd e op then none else some (maandenNaAfloop e 6 + 1)
-  | .bewaren t weg => if art2_10_bewaringNageleefd .bestuurRechtspersoon true false t weg then none else some weg
+def Cijferplicht.geschondenOp : Cijferplicht → List Dag
+  | .administratie op e k b => if art2_10_administratieNageleefd e k b then [] else [op]
+  | .balans e op => if art2_10_lid2_opTijd e op then [] else [maandenNaAfloop e 6 + 1]
+  | .bewaren t weg => if art2_10_bewaringNageleefd .bestuurRechtspersoon true false t weg then [] else [weg]
   | .publicatie e v op eerder =>
-    let lid1 := v.bind fun d =>
-      if op.any fun p => decide (d ≤ p ∧ p ≤ art2_394_lid1_uiterlijk d) then none else some (art2_394_lid1_uiterlijk d + 1)
+    let lid1 := match v with
+      | none => []
+      | some d => if op.any fun p => decide (d ≤ p ∧ p ≤ art2_394_lid1_uiterlijk d) then [] else [art2_394_lid1_uiterlijk d + 1]
     let jaargrens := art2_394_uiterlijk e none
-    let lid3 := if op.any (· ≤ jaargrens) || eerder.any (· ≤ jaargrens) then none else some (jaargrens + 1)
-    match lid1, lid3 with
-    | some a, some b => some (min a b)
-    | a, b => a.or b
+    lid1 ++ if op.any (· ≤ jaargrens) || eerder.any (· ≤ jaargrens) then [] else [jaargrens + 1]
   | .nietVastgesteld t v g n afm =>
     let teLaat := uiterlijkNaAfloop t 2 + 1
-    if art2_394_nietVastgesteld t teLaat (v.any (· < teLaat)) g true n.beurs afm then none else some teLaat
-  | .bevelen u g vermeld => if art2_394_bevelenTijdig u g vermeld then none
-    else some ((AlgemeneTermijnenwet.einddag u (.maanden 2)).getD (Kalender.maandenLater u 2) + 1)
-  | .nevenstuk op g tegelijk inzage n afm => if art2_394_nevenstukken g tegelijk inzage inzage n.beurs afm then none else some op
+    if art2_394_nietVastgesteld t teLaat (v.any (· < teLaat)) g true n.beurs afm then [] else [teLaat]
+  | .bevelen u g vermeld => if art2_394_bevelenTijdig u g vermeld then []
+    else [(AlgemeneTermijnenwet.einddag u (.maanden 2)).getD (Kalender.maandenLater u 2) + 1]
+  | .nevenstuk op g tegelijk inzage n afm => if art2_394_nevenstukken g tegelijk inzage inzage n.beurs afm then [] else [op]
 
 /-- De verplichting komt uit art. 2:10, dat via art. 3:15i ook voor een vof of cv geldt; art. 2:394 niet. -/
 @[artikel "2:138" 2]
@@ -470,7 +468,7 @@ structure Cijferverzuim where
   vanPersonenvennootschap : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- Art. 2:138 lid 2 en 6: dit verzuim telt: het is niet onbelangrijk en ontstond in de drie jaar voor het
+/-- Art. 2:138 lid 2 en 6: dit verzuim telt: het is niet onbelangrijk en een schending ontstond in de drie jaar voor het
 faillissement. Loopt de termijn dan nog, dan is er geen verzuim. Leeskeuze: het gaat om de dag waarop het verzuim
 ontstond; andere lezing: wie jaren niets herstelt, blijft elke dag in verzuim. -/
 @[artikel "2:138" 2, artikel "2:138" 6]
@@ -537,34 +535,47 @@ theorem art2_138_nevenstukken : let f := Datum.nr ⟨2026, 9, 1⟩; let d := Dat
     na (.nevenstuk d none false false markt true) = false ∧ na (.nevenstuk d none false false .geen true) = true ∧
     na (.bevelen d (some (Datum.nr ⟨2025, 9, 1⟩)) true) = false ∧ na (.bevelen d (some (Datum.nr ⟨2025, 9, 2⟩)) true) = true ∧
     na (.bevelen d (some d) false) = true ∧ na (.bevelen (f - 10) none true) = false ∧
-    (Cijferplicht.bevelen d none true).geschondenOp = some (Datum.nr ⟨2025, 9, 2⟩) ∧
+    (Cijferplicht.bevelen d none true).geschondenOp = [Datum.nr ⟨2025, 9, 2⟩] ∧
     Bestuursbeleid.aansprakelijk { failliet := f, cijfers := [⟨.bevelen d none true, false, some true⟩] } = false ∧
     Bestuursbeleid.aansprakelijk { failliet := f, cijfers := [⟨.nevenstuk d none false false .geen false, false, some true⟩] } = false := by
   decide +kernel
 
 /-- **Het verzuim begint op de dag na de laatste dag van de termijn**: voor de balans over 2024 op 1 juli 2025, voor de publicatie op 1 januari
-2026. Wie op de dag van de vaststelling zelf publiceert, is op tijd. -/
+2026. Wie op de dag van de vaststelling zelf publiceert, is op tijd; wie een dag na de twee maanden van art. 2:394 lid 2 vaststelt, niet. -/
 theorem art2_138_beginVerzuim : let e := Datum.nr ⟨2024, 12, 31⟩; let v := Datum.nr ⟨2025, 3, 3⟩
-    (Cijferplicht.balans e none).geschondenOp = some (Datum.nr ⟨2025, 7, 1⟩) ∧
-    (Cijferplicht.publicatie e none none).geschondenOp = some (Datum.nr ⟨2026, 1, 1⟩) ∧
-    (Cijferplicht.publicatie e (some v) (some v)).geschondenOp = none ∧
-    (Cijferplicht.publicatie e (some v) (some (v - 1))).geschondenOp = some (Datum.nr ⟨2025, 3, 12⟩) ∧
-    (Cijferplicht.nietVastgesteld (Datum.nr ⟨2025, 5, 31⟩) none false .geen false).geschondenOp = some (Datum.nr ⟨2025, 8, 1⟩) := by
+    (Cijferplicht.balans e none).geschondenOp = [Datum.nr ⟨2025, 7, 1⟩] ∧
+    (Cijferplicht.publicatie e none none).geschondenOp = [Datum.nr ⟨2026, 1, 1⟩] ∧
+    (Cijferplicht.publicatie e (some v) (some v)).geschondenOp = [] ∧
+    (Cijferplicht.publicatie e (some v) (some (v - 1))).geschondenOp = [Datum.nr ⟨2025, 3, 12⟩] ∧
+    (Cijferplicht.nietVastgesteld (Datum.nr ⟨2025, 5, 31⟩) none false .geen false).geschondenOp = [Datum.nr ⟨2025, 8, 1⟩] ∧
+    (Cijferplicht.nietVastgesteld (Datum.nr ⟨2025, 5, 31⟩) (some (Datum.nr ⟨2025, 7, 31⟩)) false .geen false).geschondenOp = [] ∧
+    (Cijferplicht.nietVastgesteld (Datum.nr ⟨2025, 5, 31⟩) (some (Datum.nr ⟨2025, 8, 1⟩)) false .geen false).geschondenOp =
+      [Datum.nr ⟨2025, 8, 1⟩] := by
   decide +kernel
+
+/-- **Wie twee termijnen miste, ontkomt niet omdat een van de twee te lang geleden is.** De cijfers over 2022 moesten in februari 2023 openbaar zijn
+en uiterlijk eind 2023; alleen de tweede grens ligt binnen drie jaar voor het faillissement. Bij een late vaststelling van de cijfers over 2020 is het
+andersom. Zijn beide te oud, dan telt geen van beide. -/
+theorem art2_138_tweeTermijnen : let f := Datum.nr ⟨2026, 9, 1⟩
+    let na (jaar : Nat) (vastgesteld : Dag) (gepubliceerd : Option Dag) : Bool := Bestuursbeleid.aansprakelijk
+      { failliet := f, cijfers := [{ plicht := .publicatie (Datum.nr ⟨jaar, 12, 31⟩) (some vastgesteld) gepubliceerd }] }
+    na 2022 (Datum.nr ⟨2023, 2, 1⟩) none = true ∧ na 2022 (Datum.nr ⟨2023, 2, 1⟩) (some (Datum.nr ⟨2023, 12, 1⟩)) = false ∧
+    na 2020 (Datum.nr ⟨2024, 2, 1⟩) none = true ∧ na 2020 (Datum.nr ⟨2024, 2, 1⟩) (some (Datum.nr ⟨2024, 2, 5⟩)) = false ∧
+    na 2020 (Datum.nr ⟨2021, 2, 1⟩) none = false := by decide +kernel
 
 /-- **Wie de nog niet vastgestelde cijfers op tijd openbaar maakte, raakt niet met terugwerkende kracht in verzuim als de vaststelling
 pas na twaalf maanden komt.** Wel moet hij de vastgestelde jaarrekening dan binnen acht dagen publiceren. Was er eerder niets
 gepubliceerd, dan was het na twaalf maanden al te laat. -/
 theorem art2_138_lateVaststelling : let e := Datum.nr ⟨2024, 12, 31⟩; let aug := Datum.nr ⟨2025, 8, 1⟩; let v := Datum.nr ⟨2026, 2, 1⟩
-    (Cijferplicht.publicatie e none none (some aug)).geschondenOp = none ∧
-    (Cijferplicht.publicatie e (some v) (some aug)).geschondenOp = some (Datum.nr ⟨2026, 2, 10⟩) ∧
-    (Cijferplicht.publicatie e (some v) none (some aug)).geschondenOp = some (Datum.nr ⟨2026, 2, 10⟩) ∧
-    (Cijferplicht.publicatie e (some v) (some (v + 8)) (some aug)).geschondenOp = none ∧
-    (Cijferplicht.publicatie e (some v) (some (v + 9)) (some aug)).geschondenOp = some (Datum.nr ⟨2026, 2, 10⟩) ∧
-    (Cijferplicht.publicatie e (some v) (some (v + 8))).geschondenOp = some (Datum.nr ⟨2026, 1, 1⟩) ∧
-    (Cijferplicht.publicatie e (some v) none).geschondenOp = some (Datum.nr ⟨2026, 1, 1⟩) ∧
-    (Cijferplicht.publicatie e none none (some (Datum.nr ⟨2025, 12, 31⟩))).geschondenOp = none ∧
-    (Cijferplicht.publicatie e none none (some (Datum.nr ⟨2026, 1, 1⟩))).geschondenOp = some (Datum.nr ⟨2026, 1, 1⟩) := by
+    (Cijferplicht.publicatie e none none (some aug)).geschondenOp = [] ∧
+    (Cijferplicht.publicatie e (some v) (some aug)).geschondenOp = [Datum.nr ⟨2026, 2, 10⟩] ∧
+    (Cijferplicht.publicatie e (some v) none (some aug)).geschondenOp = [Datum.nr ⟨2026, 2, 10⟩] ∧
+    (Cijferplicht.publicatie e (some v) (some (v + 8)) (some aug)).geschondenOp = [] ∧
+    (Cijferplicht.publicatie e (some v) (some (v + 9)) (some aug)).geschondenOp = [Datum.nr ⟨2026, 2, 10⟩] ∧
+    (Cijferplicht.publicatie e (some v) (some (v + 8))).geschondenOp = [Datum.nr ⟨2026, 1, 1⟩] ∧
+    (Cijferplicht.publicatie e (some v) none).geschondenOp = [Datum.nr ⟨2026, 2, 10⟩, Datum.nr ⟨2026, 1, 1⟩] ∧
+    (Cijferplicht.publicatie e none none (some (Datum.nr ⟨2025, 12, 31⟩))).geschondenOp = [] ∧
+    (Cijferplicht.publicatie e none none (some (Datum.nr ⟨2026, 1, 1⟩))).geschondenOp = [Datum.nr ⟨2026, 1, 1⟩] := by
   decide +kernel
 
 /-- **Ook wie geen balans maakt of stukken te vroeg weggooit, heeft het vermoeden tegen.** Eén onbelangrijk verzuim dekt
@@ -759,22 +770,27 @@ def art2_50a_aansprakelijkVoorTekort (q : Verenigingskwalificatie) (b : Bestuurs
   a.meeAansprakelijk && if q.lid2Geldt then b.aansprakelijk else b.kennelijkInPeriode && b.belangrijkeOorzaak == some true
 
 /-- Art. 2:50a lid 3 onder a: hetzelfde geldt voor een commissaris, maar dan voor de taakvervulling van de raad
-(`toezicht`), niet voor die van het bestuur. -/
+(`toezicht`), niet voor die van het bestuur. `a.bestuurder` betekent hier dat hij commissaris is; ook art. 2:138 lid 7
+geldt overeenkomstig. -/
 @[artikel "2:50a" 3]
-def art2_50a_commissarisVoorTekort (q : Verenigingskwalificatie) (toezicht : Bestuursbeleid) (nietTeWijten nietNalatig : Bool) : Bool :=
-  art2_50a_aansprakelijkVoorTekort q toezicht { nietTeWijten, nietNalatig }
+def art2_50a_commissarisVoorTekort (q : Verenigingskwalificatie) (toezicht : Bestuursbeleid) (a : Aangesprokene) : Bool :=
+  art2_50a_aansprakelijkVoorTekort q toezicht a
 
 /-- **Een commissaris van een vereniging die wegkeek, betaalt mee aan het tekort; zag de raad wel goed toe, dan betaalt
-alleen het bestuur.** Zonder bewezen slecht toezicht geldt een vermoeden alleen bij een vereniging van lid 2. -/
+alleen het bestuur.** Wie feitelijk als commissaris het beleid bepaalde, betaalt ook mee; wie door de ondernemingskamer is
+aangesteld, niet. Zonder bewezen slecht toezicht geldt een vermoeden alleen bij een vereniging van lid 2. -/
 theorem art2_50a_wegkijken : let f := Datum.nr ⟨2026, 9, 1⟩; let slecht : Bestuursbeleid := { failliet := f, kennelijkOnbehoorlijk := some (f - 1), belangrijkeOorzaak := some true }; let goed : Bestuursbeleid := { failliet := f }
     let verzuim : Bestuursbeleid := { failliet := f, cijfers := [{ plicht := .publicatie (Datum.nr ⟨2024, 12, 31⟩) none none }] }
-    art2_50a_commissarisVoorTekort {} slecht false false = true ∧
-    art2_50a_commissarisVoorTekort {} slecht true true = false ∧
-    art2_50a_commissarisVoorTekort {} slecht true false = true ∧
-    art2_50a_commissarisVoorTekort {} slecht false true = true ∧
-    art2_50a_aansprakelijkVoorTekort {} slecht {} = true ∧ art2_50a_commissarisVoorTekort {} goed false false = false ∧
-    art2_50a_commissarisVoorTekort {} verzuim false false = false ∧
-    art2_50a_commissarisVoorTekort { verplichteVerantwoording := true } verzuim false false = true := by decide +kernel
+    art2_50a_commissarisVoorTekort {} slecht {} = true ∧
+    art2_50a_commissarisVoorTekort {} slecht { nietTeWijten := true, nietNalatig := true } = false ∧
+    art2_50a_commissarisVoorTekort {} slecht { nietTeWijten := true } = true ∧
+    art2_50a_commissarisVoorTekort {} slecht { nietNalatig := true } = true ∧
+    art2_50a_commissarisVoorTekort {} slecht { doorRechterAangesteld := true } = false ∧
+    art2_50a_commissarisVoorTekort {} slecht { bestuurder := false } = false ∧
+    art2_50a_commissarisVoorTekort {} slecht { bestuurder := false, feitelijkBeleidsbepaler := true } = true ∧
+    art2_50a_aansprakelijkVoorTekort {} slecht {} = true ∧ art2_50a_commissarisVoorTekort {} goed {} = false ∧
+    art2_50a_commissarisVoorTekort {} verzuim {} = false ∧
+    art2_50a_commissarisVoorTekort { verplichteVerantwoording := true } verzuim {} = true := by decide +kernel
 
 /-- Art. 2:50a lid 2 en 3 onder a: hij staat bij een vereniging van lid 2 tegenover derden in voor misleidende cijfers: een bestuurder volgens art. 2:139, een commissaris volgens art. 2:150. -/
 @[artikel "2:50a" 2, artikel "2:50a" 3]

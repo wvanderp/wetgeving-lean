@@ -82,47 +82,43 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Een vereniging kan nog altijd geen toezichthoudende bestuurders hebben, een nv al wel** (2:44a, `art2_44a_nogNiet`): het artikel staat sinds 2020 klaar zonder ingangsdatum.
 - **Bij de vereniging mag een uitvoerende bestuurder straks meebeslissen over de accountant, bij de nv niet** (2:44a lid 4 en 2:129a lid 2, `art2_44a_accountant`).
-- **Zonder "U.A." achter de naam betaalt een lid toch mee in het tekort**, wat de statuten ook uitsluiten (2:56 lid 1, `art2_56_letters`).
 - **Een cv waarvan een dochterbedrijf beherend vennoot is, telt bij de nv mee en bij de coöperatie niet** (2:63a onder b en 2:152 onder b, `afhankelijk_viaVennoot`). Een reden voor het verschil geeft de tekst niet.
 - **2:63j lid 1 onder f vraagt goedkeuring voor investeringen "gelijk aan een vierde" van het vermogen; 2:164 zegt "ten minste een vierde".** Letterlijk zou een grotere investering bij de
   coöperatie vrij zijn. Gelezen als "ten minste" (`goedkeuring_kwart`).
 - **Met precies de helft van het kapitaal is een maatschappij afhankelijk, maar nog geen dochter** (2:63a en 2:24a, `afhankelijk_geenDochter`).
 - **Een nv kan niet in het Fries worden opgericht, een vereniging in Fryslân wel** (2:65 en 2:27 lid 2, `art2_65_fries`).
-- **Een oud toonderstuk is sinds 2 januari 2026 niets meer waard** (2:82 lid 9, `art2_82_zolder`).
 - **2:82 lid 7 noemt de verkrijging om niet "als bedoeld in lid 5"; die staat in lid 6** (`art2_82_lid7_verkeerdLid`).
 - **2:89a lid 2 verwijst naar "98 lid 2 onder b", maar 2:98 lid 2 heeft geen onderdelen** (`art2_89a_tiende`).
 - **2:67a en 2:80a noemen "artikel 109L, vierde lid van het Verdrag betreffende de Europese Unie"**, een oud artikelnummer. Of het verdrag wel het juiste is, is niet nagezocht.
-- **Bij pand op aandelen is een beding volgens 3:247 genoeg om het stemrecht over te dragen, volgens 2:89 niet altijd** (`art2_89_beding`).
-- **Weigeren zonder een koper te noemen geldt als goedkeuren** (2:87 lid 2, `art2_87_zwijgen`).
 - **Een bv kan bij omzetting in een nv een tekort niet dekken met nieuwe stortingen, een coöperatie wel** (2:72 lid 1 en 2, `art2_72_verklaring`).
 - **Een notering buiten de EU telt bij inkoop van eigen aandelen mee, maar bij de goedkeuring van een lening aan kopers niet** (2:98 lid 4 en 2:98c lid 5, `art2_98c_garantie`).
-- **Aandelen op naam die de nv zelf verboden koopt, blijven van de verkoper; koopt een stroman ze, dan zijn ze van de bestuurders** (2:98a lid 1 en 2:98b, `art2_98a_drieJaar`).
+- **Aandelen op naam die de nv verboden koopt, blijven van de verkoper; koopt een stroman ze voor haar terwijl zij dat zelf niet mocht, dan zijn ze van de bestuurders** (2:98a lid 1 en 2:98b, `art2_98a_wieBetaalt`).
 - **2:94a lid 6 onder a spreekt van "de deskundigenverklaring"; elders in het artikel heet dat de accountantsverklaring.** In 2:94b lid 6 staat voor hetzelfde "de beschrijving en accountantsverklaring".
-- **Over de jaarrekening kan niemand een veto krijgen, over de winstreservering wel een ander orgaan beslissen** (2:101 lid 4–6, `art2_101_geenVeto`).
 - **Zwijgen van de minister ontheft een coöperatie van de jaarrekening, een nv niet**: 2:58 lid 5 verwijst naar afdeling 4.1.3.3 Awb, 2:101 lid 7 niet (`art2_58_lid5_ontheffingVanRechtswege`).
 - **Art. 29 lid 1 van de Handelsregisterwet noemt het bestuursverbod van 2:20a niet**, terwijl 2:20a lid 3 registratie voorschrijft.
-- **De jaarvergadering moet binnen zes maanden, terwijl de jaarrekening uitstel kan krijgen tot tien maanden** (2:108 lid 2 en 2:101 lid 1, `art2_108a_crisis`): in dat geval zijn twee vergaderingen nodig.
+- **De jaarvergadering moet binnen zes maanden, terwijl de jaarrekening uitstel kan krijgen tot tien maanden** (2:108 lid 2 en 2:101 lid 1, `art2_108a_crisis`): dan kunnen twee vergaderingen nodig zijn.
 - **Een houder van toonderaandelen kan nooit per e-mail worden opgeroepen**, ook niet als hij dat wil (2:113 lid 4, `art2_113_krant`).
-- **Voor een brief met een stem vooraf gelden bij de nv 28 dagen, bij de vereniging 30** (2:117b en 2:38 lid 8, `art2_117b_brief`).
-- **Wie zijn aandelen kort voor de vergadering verkocht, stemt nog mee en de koper niet** (2:119, `art2_119_verkoper`).
+- **Een elektronische stem vooraf kan bij de nv vanaf 28 dagen voor de vergadering, bij de vereniging vanaf 30; een stem per brief noemt de wet alleen bij de nv** (2:117b en 2:38 lid 8, `art2_117b_brief`).
 - **Statuten wijzigen kan bij de nv met een gewone meerderheid, bij de vereniging met twee derde** (2:121 en 2:43, `art2_121_steen`).
-- **Wijst de vergadering een kandidaat-commissaris niet af, dan benoemt bij de nv de raad hem zelf; bij de coöperatie beslist de ondernemingskamer** (2:158 lid 9 en 2:63f lid 8, `art2_158_stilte`).
+- **Benoemt de vergadering een kandidaat-commissaris niet en wijst zij hem ook niet af, dan benoemt bij de nv de raad hem zelf; bij de coöperatie beslist de ondernemingskamer, op verzoek** (2:158 lid 9 en 2:63f lid 8, `art2_158_stilte`).
+- **Vraagt alleen de ondernemingsraad om ontslag, dan blijft een geschorste commissaris bij een coöperatie geschorst en bij een nv niet** (2:63i lid 3 en 2:161 lid 3, `schorsingCommissaris_verschil`).
+- **Notering van certificaten vraagt bij de nv goedkeuring van de commissarissen en bij de coöperatie niet; notering van aandelen bij de nv wel en bij de bv niet** (2:63j, 2:164 en 2:274 lid 1 onder c, `goedkeuring_notering`, `art2_274_notering`).
 - **Bij een quotum rondt de wet naar boven af, bij het versterkte recht van de ondernemingsraad naar beneden** (2:142b lid 2 en 2:158 lid 6, `art2_142b_quotum`, `art2_158_versterktRecht`): van vier zetels zijn er
   twee voor elk geslacht en één voor de ondernemingsraad.
 - **Doet een dochter een grote transactie met een verbonden partij, dan is openbaarmaking verplicht maar goedkeuring niet** (2:170, `art2_170_dochter`).
-- **Een schriftelijk vastgelegde bedragsgrens bindt een bestuurder intern, maar de wederpartij niet, ook als die haar kende** (2:130 lid 3, `art2_130_tekenen`).
-- **De curator hoeft bij 2:138 lid 9 niet te bewijzen wat de wederpartij wist, bij 3:45 wel** (`art2_138_huisWeg`).
-- **Voor misleidende tussentijdse cijfers staan bestuurders in en commissarissen niet** (2:139 en 2:150, `art2_139_halfjaar`).
-- **Dividend dat vóór de vaststelling van de jaarrekening is betaald, hoeft volgens 2:105 lid 8 niet terug**: dat lid noemt lid 2 en 4, niet lid 3 (`art2_105_teVroeg`).
+- **Zonder raad en zonder verdeelde taken wijst 2:168 niemand aan voor de interne procedure, terwijl 2:169 lid 3 dan de algemene vergadering noemt** (`art2_170_dochter`).
+- **De curator hoeft bij een verkoop volgens 2:138 lid 9 niet te bewijzen wat de wederpartij wist, bij 3:45 wel**; bij een gift hoeft het bij geen van beide (`art2_138_huisWeg`).
 - **Wie een buitenlands bestuursverbod verzwijgt, valt naar de letter niet onder de uitsluiting; wie het meldt, wel** (2:175a lid 5 en 6, `art2_175a_zwijgen`).
 - **Een schuldeiser hoeft bij omzetting van een bv niet aannemelijk te maken dat hij zorgen heeft, bij kapitaalvermindering van een nv wel** (2:182 en 2:100 lid 3, `art2_182_zorgen`).
 - **Bij een bv kan de hele storting worden uitgesteld, bij een nv hooguit drie vierde** (2:191 en 2:80, `art2_191_uitstel`).
-- **Op een beursgenoteerde bv blijft de notaris nodig**: 2:187 verklaart 2:86c niet van toepassing (`art2_196_notaris`).
+- **Bij een beursgenoteerde bv blijft de notaris nodig**: 2:187 noemt 2:86c niet bij de nv-artikelen die dan gelden (`art2_196_notaris`).
+- **Een beursgenoteerde bv moet 42 dagen vooraf oproepen, maar op verzoek van houders binnen vier weken kunnen vergaderen**: 2:187 vervangt 2:225 door 2:115 lid 2 en laat 2:220 lid 1 staan.
+- **2:224a lid 1 laat een onderwerp ook na de oproeping "op dezelfde wijze" aankondigen, maar 2:224 lid 2 noemt alleen een aankondiging "bij de oproeping"** (`art2_224a_naOproeping`).
 - **De statuten kunnen een pandhouder altijd het stemrecht onthouden, een vruchtgebruiker die vrij kan verkrijgen niet**, door "de voorgaande twee zinnen" in 2:198 lid 3 en "de vorige zin" in 2:197 lid 3 (`art2_198_tweeZinnen`).
 - **Een inkoop waardoor de bv haar schulden niet meer kan betalen, is verboden maar staat niet in de lijst van nietige verkrijgingen** (2:207 lid 2 en 2:207a lid 1, `art2_207_opkopen`).
 - **2:207d lid 1 zegt dat een dochter aandelen "slechts anders dan om niet" mag verkrijgen met instemming**, zodat letterlijk niet duidelijk is of een schenking vrij of verboden is; hier gelezen als vrij (`art2_207d_dochter`).
 - **Zwijgen van de minister ontheft een stichting van de jaarrekening, een bv niet** (2:300 lid 5 en 2:210 lid 8, `art2_300_lid5_ontheffingVanRechtswege`).
-- **Een Europese vennootschap met structuurregime stelt haar dochter-nv vrij, haar dochter-bv niet** (2:153 lid 3 en 2:263 lid 3, `art2_263_europees`).
+- **Een Europese vennootschap met structuurregime bevrijdt haar dochter-nv van de plicht tot opgaaf, haar dochter-bv niet** (2:153 lid 3 en 2:263 lid 3, `art2_263_europees`).
 - **De ondernemingsraad moet bij de nv zijn standpunt over een kandidaat-commissaris kunnen geven, bij de bv alleen de voordracht horen** (2:158 lid 4 en 2:268 lid 5, `art2_268_ondernemingsraad`). 2:268 zegt daarbij twee keer dat de voordracht met redenen wordt omkleed.
 - **2:287 regelt de zetel voor als de statuten er geen noemen, terwijl 2:286 lid 4 er een eist** (`art2_287_dakloos`).
 - **Een volledig betrokken stichtingsbestuur besluit toch zelf, mits het de redenen opschrijft** (2:291 lid 6, `art2_291_belang`).

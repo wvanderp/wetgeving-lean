@@ -187,14 +187,36 @@ zijn invoer. De indieningstermijnen, taalvereisten en vrijstellingen staan in [O
 [OntbindingEnVereffening.lean](Boek2/OntbindingEnVereffening.lean) werkt 2:17–2:19, 2:21–2:23c en 2:25 uit.
 [OntbindingKamer.lean](Boek2/OntbindingKamer.lean) bevat 2:19a–2:19c.
 [ArchiefOntbondenRechtspersoon.lean](Boek2/ArchiefOntbondenRechtspersoon.lean) bevat de bewaartermijn,
-bewaarderskeuze en inzage na beëindiging uit 2:24. Voor 2:19c lid 2 staan de overeenkomstig toepasselijke
-artikelen van de Faillissementswet als afhankelijkheden vermeld. Details van faillissementsafwikkeling ontbreken.
+bewaarderskeuze en inzage na beëindiging uit 2:24. De duur en de nietige benoeming van 2:19c lid 2 staan in Lean;
+de overige leden van art. 106b–106d van de Faillissementswet zijn afhankelijkheden.
 De gevolgen van de voorlopige voorzieningen uit 2:22 zijn gemodelleerd met de inschrijving en de kennis van de wederpartij.
 
 [Vereniging.lean](Boek2/Vereniging.lean), [Verenigingsvergadering.lean](Boek2/Verenigingsvergadering.lean) en
 [Verenigingsbestuur.lean](Boek2/Verenigingsbestuur.lean) modelleren de geldende artikelen van titel 2 over akte,
 lidmaatschap, vergaderingen, bestuur, toezicht en jaarstukken.
 Bij art. 2:49 lid 6 volgt de ontheffing van rechtswege uit [de samenhang met de Awb](Samenhang/Verenigingsontheffing.lean).
+
+[`Samenhang/StatutenwijzigingBijOmzetting.lean`](Samenhang/StatutenwijzigingBijOmzetting.lean) rekent voor 2:18 lid 2 met de regels voor statutenwijziging van elke rechtsvorm.
+
+Gekozen lezingen in titel 1 en 2:
+
+- **"Na afloop van het boekjaar"** (onder meer 2:10, 2:49, 2:58, 2:101, 2:108, 2:394): de termijn begint op de dag na het boekjaar. Na een boekjaar tot en met 30 juni eindigen zes maanden op 31 december (`maandenNaAfloop`). Een termijn van hoogstens drie maanden wordt verlengd volgens de Algemene termijnenwet.
+- **2:6 lid 2 en 2:130 lid 4**: de statuten kunnen de bevoegdheid van een ander dan een bestuurder ook met een bedragsgrens beperken. Alleen de rechtspersoon kan die inroepen.
+- **2:13 lid 1**: een stem is een handeling die tot de rechtspersoon is gericht. De stem van een onbekwame is dus geldig, want zij zou vernietigbaar zijn (3:32 lid 2) en een stem kan niet worden vernietigd. Andere lezing: zij is ongericht en dan nietig.
+- **2:16 lid 1**: herroeping door een lid of aandeelhouder gaat over een uitspraak die iedereen bindt, dus met de rechtspersoon als partij.
+- **2:18 lid 5**: "van wie ten minste iemand" slaat op "anderen", niet op tegenstemmers.
+- **2:19 lid 1 onder a**: "tenzij in de statuten anders is voorzien" hoort alleen bij de stichting.
+- **2:19a lid 4**: zijn brief en publicatie allebei nodig, dan tellen de acht weken vanaf de laatste (andere lezing: een van beide is genoeg). "Voordien" is vóór de beschikking (andere lezing: binnen de acht weken). Een grond die pas na het voornemen opkomt, telt niet mee.
+- **2:21 lid 2**: geslaagd herstel houdt alleen ontbinding volgens lid 1 tegen. Naar de letter geldt het ook voor lid 3.
+- **2:24a lid 1 onder b en lid 4**: het is genoeg dat de rechtspersoon of een van zijn dochters lid of aandeelhouder is; dan tellen de stemmen en benoemingsrechten van hen allemaal. Pand alleen maakt niemand aandeelhouder. Andere lezing: met de stemrechten krijgt de pandhouder voor heel lid 1 de plaats van de aandeelhouder.
+- **2:24a lid 3**: wie aandelen voor zijn rekening laat houden en over de rechten beslist, geldt voor onder b als aandeelhouder.
+- **2:35 lid 4**: de maand is alleen een uiterste grens: ook vóór ontvangst van het bericht, of na een bericht zonder redenen of niet op schrift, kan het lid in beroep. De schorsing eindigt met de beslissing op het beroep; letterlijk duurt zij in elk geval tot het einde van de beroepstermijn. Het lidmaatschap eindigt pas als de termijn zonder beroep voorbij is of het beroep is verworpen. Een langere termijn uit de statuten wordt niet verlengd door de Algemene termijnenwet.
+- **2:36 lid 1 en 2**: wie tegen een latere dag opzegt, blijft tot die dag lid; het einde van elk later boekjaar is altijd toegelaten, ook bij strengere statuten.
+- **2:37 lid 4 en 5**: een te hoog statutair quorum of een te hoge drempel telt als het hoogste toegelaten aantal, naar beneden afgerond. Andere lezing: de bepaling vervalt helemaal.
+- **2:44 lid 2**: de grens voor registergoederen, borgtocht en dergelijke geldt voor ieder die de vereniging vertegenwoordigt.
+- **2:44 lid 4, 2:47 lid 4, 2:129 lid 2 en 2:140 lid 4** (zo ook bij bv en stichting): "niet meer stemmen dan de andere tezamen" beperkt alleen meervoudig stemrecht. Een enige bestuurder of commissaris beslist met zijn ene stem; letterlijk zou hij nooit kunnen stemmen.
+- **2:44 lid 6 en 2:47 lid 7**: een besluit schuift alleen door als het orgaan zonder het tegenstrijdige belang wel genoeg leden had.
+- **2:47a lid 1**: ook een commissaris uit de akte van oprichting wordt geschorst en ontslagen volgens 2:37 lid 6.
 
 ### Coöperatie, onderlinge en wat de rechtsvormen delen
 
@@ -213,11 +235,15 @@ koninklijk besluit staat niet in Lean en is niet gezocht.
 Gekozen lezingen:
 
 - **2:20a lid 1**: "ten minste drie jaar" is een minimum; de rechter kan langer opleggen. Het verbod loopt tot en met dezelfde datum drie jaar later.
-- **2:55 lid 3**: het aandeel van wie niet betaalt, gaat ineens naar evenredigheid over de anderen. Dat geeft hetzelfde als eerst omslaan en dan bijbetalen.
-- **2:55 lid 1**: bij langere statutaire termijnen tellen hele jaren.
+- **2:55 lid 3 met 2:56 lid 1**: wat op een lid niet te verhalen is, gaat naar evenredigheid over de anderen, zo nodig in meer ronden. Wat iemand door het maximum in de statuten niet verschuldigd is, ontbreekt niet en schuift niet door; ook bij het doorschuiven betaalt niemand meer dan zijn maximum. Andere lezing: ook dat deel gaat naar wie zijn maximum nog niet heeft bereikt.
+- **2:55 lid 1**: een langere statutaire termijn telt in maanden.
+- **2:61 onder c en d**: de veertien dagen lopen volgens de Algemene termijnenwet. Veranderde de ledenlijst in het boekjaar niet, dan is er geen opgave nodig.
 - **2:62 onder c**: "79-89" en "90-92" lopen tot en met art. 89 en 92 zelf, dus zonder 89a, 92a en 92b.
-- **2:63b lid 2 onder b**: "krachtens wettelijke verplichting" is de plicht van art. 2 van de Wet op de ondernemingsraden, niet een cao-plicht of een vrijwillige raad.
-- **2:63g lid 2**: de benoeming werkt pas als twee maanden zonder bezwaar voorbij zijn. Andere lezing: zij werkt meteen en vervalt bij bezwaar.
+- **2:63a en 2:152**: aandelen die een ander voor iemands rekening houdt, tellen bij die laatste. Andere lezing: alleen wie zelf verschaft.
+- **2:63b lid 2 onder b**: "krachtens wettelijke verplichting" is de plicht van art. 2 van de Wet op de ondernemingsraden, niet een cao-plicht of een vrijwillige raad, en de raad moet ook echt zijn ingesteld.
+- **2:63d lid 2**: zonder het horen van de SER geldt de ontheffing als niet verleend. De tekst noemt geen gevolg.
+- **2:63f lid 6 en 8**: een benoeming binnen de twee maanden is geldig, maar werkt pas als die zonder bezwaar van de ondernemingsraad voorbij zijn, of vanaf de dag waarop zijn bezwaar ongegrond is verklaard. De ondernemingskamer benoemt pas als de ondernemingsraad de benoeming niet meer kan tegenhouden. Andere lezing: de benoeming werkt meteen en vervalt bij bezwaar.
+- **2:63g lid 2**: de benoeming werkt pas als twee maanden zonder bezwaar voorbij zijn, geteld vanaf een kennisgeving op of na de benoeming. Na bezwaar werkt zij vanaf de uitspraak, niet met terugwerkende kracht. Andere lezing: zij werkt meteen en vervalt bij bezwaar.
 - **2:63j lid 1 onder f**: "gelijk aan een vierde" is ten minste een vierde, zoals in 2:164.
 
 ### Naamloze vennootschap (titel 4)
@@ -237,46 +263,87 @@ Gekozen lezingen:
 | [`NvToezicht.lean`](Boek2/NvToezicht.lean) | 2:140–2:149, 2:166–2:170 | commissarissen, vrouwen en mannen, verbonden partijen |
 | [`NvStructuur.lean`](Boek2/NvStructuur.lean) | 2:153–2:164a | vrijstelling en verzwakt regime, voordracht, vertrouwen opzeggen |
 
-[`Samenhang/OndernemingsraadInVennootschap.lean`](Samenhang/OndernemingsraadInVennootschap.lean) verbindt het standpunt van de ondernemingsraad (2:107a, 2:134a) met de Wet op de ondernemingsraden.
+[`Samenhang/OndernemingsraadInVennootschap.lean`](Samenhang/OndernemingsraadInVennootschap.lean) verbindt het standpunt van de ondernemingsraad (2:107a, 2:134a) met de Wet op de ondernemingsraden,
+[`Samenhang/InbrengZonderGoedkeuring.lean`](Samenhang/InbrengZonderGoedkeuring.lean) de vertegenwoordiging (2:130) met de goedkeuring van inbreng (2:94), en [`Samenhang/MededelingBijOmzetting.lean`](Samenhang/MededelingBijOmzetting.lean) de mededeling bij omzetting (2:71, 2:181) met de oproeping.
 [`Scenarios/DirecteurMoetWeg.lean`](Scenarios/DirecteurMoetWeg.lean) volgt een belegger die de directeur van een beursfonds wil ontslaan.
 
 Bedragen zijn hele eurocenten. De omrekenkoers van de gulden is invoer; de stellingen gebruiken 2,20371.
 
 Gekozen lezingen:
 
-- **2:67a lid 1**: afronden gaat naar de dichtstbijzijnde cent.
+- **2:67 lid 2**: "die dag" is de dag vóór de inwerkingtreding; bij ingang op 1 januari 2027 geldt de verhoging voor een bestaande nv vanaf 30 juni 2028.
+- **2:67a lid 1**: omrekenen gaat naar de dichtstbijzijnde cent; een ronder bedrag mag ook, binnen vijftien procent.
 - **2:67c lid 2**: "na 1 januari 2002" is vanaf 2 januari 2002.
-- **2:69 lid 2**: de drie voorwaarden moeten alle zijn vervuld voordat de aansprakelijkheid stopt ("en").
+- **2:71 lid 2**: het geldt ook bij omzetting in een stichting; een verzoek vóór de mededeling telt.
 - **2:72 lid 1 en 2**: "binnen vijf maanden voor de omzetting" loopt tot en met dezelfde datum vijf maanden later.
-- **2:74 lid 2**: ook als alleen het gestorte deel te klein is, moet de rechtbank ontbinden.
+- **2:72 lid 3**: een lid aan wie het besluit niet is meegedeeld, houdt de omzetting tegen.
+- **2:74 lid 1**: de melding aan de Kamer van Koophandel geldt voor de gronden van lid 1, waarin de zin staat. Andere lezing: "een verzoek tot ontbinding" is ook dat van lid 2.
+- **2:74 lid 3**: omzetting in een bv verhelpt alleen te weinig kapitaal, want de gronden van lid 1 gelden ook voor een bv (2:185). De tekst is ruimer: hij noemt de omzetting zonder onderscheid. Gaf de rechter geen termijn, dan telt elk herstel vóór de beslissing.
+- **2:80 lid 2**: 94 procent van het nominale bedrag in geld is een minimum; zonder afgesproken uitstel is de hele prijs bij het nemen verschuldigd.
+- **2:82 lid 4**: wie zijn bewijs op 1 januari 2020 zelf in bewaring gaf, houdt een toonderaandeel.
+- **2:82 lid 5 en 6**: bewaring of inleveren uiterlijk op 31 december 2020 voorkomt het verlies van het aandeel; na bewaring in 2020 rusten de rechten tot het bewijs is ingeleverd. Andere lezing: na omzetting op naam helpt alleen inleveren.
+- **2:82 lid 7**: weesaandelen tellen niet mee voor het tiende van 2:98a lid 3. Andere lezing: zij tellen mee, maar gaan zelf niet over.
 - **2:82 lid 9**: de vennootschap kreeg de aandelen op 1 januari 2021, dus melden kon tot en met 1 januari 2026.
 - **2:86a lid 1**: het aandeel gaat al over door de notariële akte; alleen de uitoefening van de rechten wacht op erkenning, betekening of inschrijving.
-- **2:87 lid 2**: een beslissing na afloop van de termijn telt niet; de goedkeuring geldt dan al als verleend.
-- **2:92a lid 3**: bij verstek onderzoekt de rechter zelf alleen lid 1; de bezwaren van lid 4 moet een verweerder aanvoeren.
+- **2:86 lid 1 en 2:86c**: voor de uitgifte van beursaandelen geldt geen vormeis; de vaste dagtekening van 2:86c lid 2 is alleen nodig voor erkenning, niet voor betekening.
+- **2:86c lid 3 en 4**: vragen de statuten afgifte van het aandeelbewijs, dan geldt dat ook voor een stil pandrecht. Andere lezing: die eis vervalt samen met de erkenning.
+- **2:87 lid 2**: een beslissing na afloop van de termijn telt niet; de goedkeuring geldt dan al als verleend. De termijn staat in de statuten, dus de Algemene termijnenwet verlengt haar niet.
+- **2:87a en 2:87b lid 3**: een regeling zonder de deskundigenprijs telt niet als regeling waarmee gegadigden zijn gevonden.
+- **2:90 lid 1**: wat op of vóór de dag van het ontslag is uitgeschreven, valt onder het ontslag.
+- **2:92a, 2:201a, 2:359c en 2:359d lid 1**: aandelen waarvoor de wet geen stem toelaat, tellen aan geen van beide kanten mee (2:24d lid 1).
+- **2:92a lid 3**: verstek voegt een ambtshalve onderzoek van lid 1 toe; de afwijzingsgronden van lid 4 blijven gelden.
+- **2:92a lid 5, 2:201a lid 5 en 2:359c lid 6**: een uitkering of betaling gaat eerst van de gelopen rente af en dan van de prijs, zoals bij 6:44 lid 1. De gelopen rente komt pas na een jaar bij het bedrag waarover rente loopt (6:119 lid 2). Andere lezing: eerst van de prijs.
+- **2:92a lid 5** (ook 6:119, 4:13 lid 4 en 4:84): elk rentejaar begint waar het vorige eindigde. Begint de rente op 29 februari, dan eindigt een gewoon jaar op 28 februari en loopt het jaar dat in een schrikkeljaar eindigt tot 29 februari.
+- **2:92a lid 8**: bekendmaken is een plicht na het consigneren, geen voorwaarde voor de bevrijding. "Altijd" is vanaf de toewijzing met een vastgestelde prijs; gewijsde is niet nodig.
+- **2:93 lid 2**: kan de nv niet bekrachtigen, omdat de handeling niet volgens 2:94 lid 1 in de akte staat, dan blijven de handelenden verbonden.
 - **2:93 lid 3**: "binnen een jaar na de oprichting" loopt tot en met dezelfde datum een jaar later.
+- **2:93 lid 3, slot**: de bestuurders zijn aansprakelijk naar 2:9, tegenover de vennootschap. Andere lezing: tegenover de derde, uit onrechtmatige daad.
+- **2:93a, 2:94a, 2:94b, 2:204a en 2:204b**: "maanden voor" wordt teruggerekend, tot hooguit het eind van de maand. De peildag ligt bij de nv ook niet na de oprichting, omdat de beschrijving aan de akte wordt gehecht; bij de bv geldt alleen de ondergrens.
+- **2:94 lid 2**: zonder goedkeuring is het bestuur onbevoegd; alleen de nv kan dat inroepen (2:130 lid 3).
+- **2:94c lid 1 onder b**: op dezelfde datum twee jaar later zijn de twee jaren verstreken.
+- **2:96 lid 1 en 2:98 lid 4**: een aanwijzing voor meer dan vijf jaar is er geen, want zij moet "voor een bepaalde duur van ten hoogste vijf jaren" zijn gegeven. Een te lange machtiging tot inkoop "geldt voor ten hoogste" vijf jaar of achttien maanden en werkt dus zo lang.
+- **2:98 lid 1**: voor een nietige verkrijging van niet volgestorte aandelen noemt de wet geen aansprakelijkheid van de bestuurders.
 - **2:94a lid 7**: de reserve blijft tot twee jaar na het tijdvak van lid 6 onder d, dus drie jaar na het deponeren. Betalingen gaan er ook in die tijd af.
-- **2:98 lid 2 en 3**: bij een verkrijging om niet geldt de vermogenstoets niet, maar de eis van een tijdige jaarrekening en de grens van de helft wel.
-- **2:98a lid 3**: na drie jaar gaat over wat er dan te veel is, naar het bezit op dat moment.
+- **2:98 lid 2 en 3**: bij een verkrijging om niet geldt de vermogenstoets niet, maar de eis van een tijdige jaarrekening en de grens van de helft wel. Het oudste boekjaar zonder vastgestelde jaarrekening beslist. Andere lezingen: alleen het laatste boekjaar telt; lid 3 geldt niet bij een verkrijging om niet.
+- **2:98 lid 4 en 2:98d lid 1**: gaat een inkoop boven het maximum van de machtiging uit, dan is alleen het meerdere in strijd met de wet ("voor zover"). Andere lezing: de hele inkoop.
+- **2:98 lid 8**: de eis van een tiende geldt ook na een verkrijging onder algemene titel; de wet noemt geen gevolg als het fonds eronder zakt.
+- **2:98a lid 3**: na drie jaar gaat over wat er dan te veel is. Dochters en pand tellen mee voor de grens, maar er gaat nooit meer over dan de nv zelf houdt.
 - **2:98a lid 5**: "van overeenkomstige toepassing op elk eigen aandeel … dat zij gedurende een jaar houdt": na een jaar gaan al deze aandelen over, ook onder een tiende.
-- **2:98b**: "het tweede lid van het vorige artikel" is 2:98a lid 2, zodat ook aandelen op naam op de bestuurders overgaan.
-- **2:100 lid 6**: de uitzondering vraagt een nieuw kapitaal van ten minste het eigen vermogen.
-- **2:105 lid 4**: "ten vroegste de eerste dag van de derde maand voor de maand": bij bekendmaking in september is dat 1 juni.
+- **2:98b**: aandelen op naam gaan alleen op de bestuurders over voor zover de nv ze zelf niet had mogen verkrijgen wegens 2:98 lid 2–4; de rest draagt de stroman over. Niet volgestorte aandelen blijven van hem. Andere lezing: aandelen op naam gaan altijd over.
+- **2:98c lid 3**: eerdere leningen tellen mee door de reserve van lid 4, één keer.
+- **2:98d lid 3**: hebben meer dochters te veel aandelen, dan zegt de wet niet hoe het teveel wordt verdeeld. De regel geeft per dochter een bovengrens.
 - **2:105 lid 7**: een statutaire termijn van vijf jaar of korter verandert niets aan de verjaring van 3:308.
-- **2:114b lid 5**: de bedenktijd wordt geteld vanaf de dag na de laatste dag voor een agendaverzoek, ook als dat verzoek eerder kwam.
+- **2:105 lid 8**: na een vastgestelde jaarrekening gaat alleen terug wat boven de vrije ruimte is betaald. Een tussentijdse uitkering die niet aan lid 4 voldoet, ook een vóór de vaststelling, gaat helemaal terug. Andere lezingen: altijd alles, of een uitkering vóór de vaststelling is alleen in strijd met lid 3 en hoeft niet terug.
+- **2:110 lid 1**: de rechter kan machtigen zodra een gewone oproeping niet meer binnen de zes (of acht) weken past, of de vergadering later is gepland.
+- **2:113 lid 3, 5 en 6**: schrijven de statuten een brief of internet voor, dan is de krant niet genoeg. Bij een beursvennootschap is de aankondiging op internet er altijd; een brief uit de statuten komt daarnaast.
+- **2:114b lid 5**: bij een bod mag de termijn eerder beginnen dan de dag na het uitbrengen; zonder uitgebracht bod en zonder gekozen begin loopt zij niet.
+- **2:114b lid 6**: de uitzondering geldt niet voor een statutenwijziging of 2:161a. Andere lezing: opzeggen van het vertrouwen is een voorstel tot ontslag.
 - **2:114a en 2:115**: terugtellen gaat in gewone dagen; de Algemene termijnenwet is niet toegepast.
-- **2:116**: op een verkeerde plaats is alleen nodig dat het hele kapitaal er is; algemene stemmen vraagt het artikel niet.
-- **2:118 lid 4**: een plafond is toelaatbaar als een groter bezit per gewone stem nooit meer krijgt dan een kleiner.
+- **2:115 lid 2**: de termijn van de rechter gaat ook bij een beursvennootschap voor; de sanctie van lid 1 geldt ook voor de 42 en de tien dagen.
+- **2:118 lid 4**: een plafond is toelaatbaar als een groter bezit per gewone stem nooit meer krijgt dan een kleiner. Een staffel die naar beneden afrondt, kan daardoor afvallen.
+- **2:118a lid 2**: zonder gemotiveerde mededeling werkt de weigering niet; een sanctie noemt het lid niet.
+- **2:119 lid 1**: een machtiging voor langer dan vijf jaar geldt de eerste vijf jaar. Andere lezing: zij is helemaal ongeldig.
 - **2:120 lid 1**: zonder uitgebrachte stemmen is er geen staking, maar geen besluit.
 - **2:120 lid 5**: onthoudingen zijn geen uitgebrachte stemmen.
+- **2:123 lid 3**: een geweigerd gratis afschrift houdt het besluit niet tegen.
 - **2:130 lid 3**: een grens die de wet niet toelaat, zoals een maximumbedrag, werkt naar buiten nooit, ook niet tegen wie haar kende.
 - **2:132a en 2:142a**: groot is een nv na twee balansdata boven de grenzen en tot zij er twee achter elkaar onder zit. Zijn van een groep meer functies een voorzitterschap, dan telt de groep hooguit één keer dubbel.
-- **2:134 lid 2**: de statuten mogen geen hogere drempel stellen dan 2:133 lid 2; de kapitaaleis is als "de helft" ingevuld.
-- **2:135a lid 2**: een hogere statutaire meerderheid dan drie vierde werkt niet; bij een lagere blijft de volstrekte meerderheid nodig.
-- **2:138 lid 6**: "drie jaren voorafgaande aan het faillissement" loopt tot en met dezelfde datum.
-- **2:142b lid 2**: of de raad evenwichtig is, wordt gemeten naar de zittende leden; "evenwichtiger" is een lid van het geslacht dat het minst voorkomt.
-- **2:153 lid 3 onder b**: een groep met precies evenveel werknemers binnen als buiten Nederland is niet vrijgesteld; bij 2:155 lid 2 geldt de uitzondering dan juist wel.
+- **2:134 lid 2**: de statuten mogen geen hogere drempel stellen dan 2:133 lid 2; de kapitaaleis is als "de helft" ingevuld. Een opkomsteis heeft geen eigen grens; andere lezing: niet hoger dan de helft.
+- **2:135a lid 2**: schrijven de statuten een hogere meerderheid voor dan drie vierde, dan geldt die (2:120 lid 1). Andere lezing: 2:135a laat alleen een lagere toe. Bij een lagere blijft de volstrekte meerderheid nodig.
+- **2:138 lid 2 met 2:394**: ook te laat publiceren na de vaststelling (2:394 lid 1) is een verzuim. Een tijdige publicatie van de nog niet vastgestelde jaarrekening telt voor de twaalf maanden van lid 3 (andere lezing: lid 3 vraagt de vastgestelde). Wie die jaarrekening niet onverwijld publiceert, is vanaf de eerste dag na de twee maanden in verzuim (andere lezing: enkele dagen later).
+- **2:138 lid 6**: de drie jaar lopen vanaf dezelfde datum drie jaar eerder tot en met de dag vóór het faillissement. Een verzuim telt op de eerste dag na de termijn, en elke gemiste termijn apart. Andere lezing: wie niets herstelt, blijft elke dag in verzuim.
+- **2:141 lid 2**: tussen twee schriftelijke berichten zit hooguit een jaar, en het eerste komt binnen een jaar nadat de raad er is. Andere lezing: één keer per kalender- of boekjaar.
+- **2:142b lid 2**: of de raad evenwichtig is, wordt gemeten naar de zittende leden; "evenwichtiger" is een lid van het geslacht dat het minst voorkomt. Alleen een raad met één zetel is een raad van "één persoon".
+- **2:145 lid 2**: de uitzondering voor beleggingsmaatschappijen met veranderlijk kapitaal geldt ook hier, via 2:135a lid 1. Andere lezing: het lid noemt haar niet.
+- **2:153 lid 3 onder b**: een groep met precies evenveel werknemers binnen als buiten Nederland is niet vrijgesteld. Bij 2:155 lid 2 staat precies de helft van het totaal niet in de weg, maar elke buitenlandse moeder moet zelf een meerderheid buiten Nederland hebben (lid 1).
+- **2:153 lid 3 en 2:154 lid 1 en 2**: een vrijstelling heft alleen de plicht tot opgaaf op. Het regime geldt zolang de opgaaf is ingeschreven en eindigt bij de doorhaling; de uitloop van drie jaar geldt alleen als is doorgehaald omdat 2:153 lid 2 niet meer is vervuld. Andere lezing: een vrijstelling beëindigt het regime meteen.
+- **2:154 lid 4**: een voorstel is alleen nodig als het regime verplicht was, niet als het alleen vrijwillig in de statuten staat (2:157).
+- **2:154 lid 5**: de ondernemingskamer kan de statuten vaststellen zodra de vergadering het voorstel heeft verworpen, of als twaalf maanden voorbij zijn. Een voorstel van vóór het besluit van lid 4 telt niet. Andere lezing: altijd pas na twaalf maanden.
+- **2:158 lid 4 en 5**: een gebrek in de voorbereiding maakt de benoeming niet vanzelf ongedaan; het artikel noemt geen gevolg.
 - **2:158 lid 7**: vier weken overleg moeten vol zijn voordat het verzoek wordt ingediend.
-- **2:161 lid 2 en 3**: gelezen zoals bij de coöperatie (2:63i), met dezelfde gronden.
+- **2:158 lid 9**: is de tweede vergadering bijeengeroepen, dan wacht de raad met benoemen. Andere lezing: hij kan meteen benoemen.
+- **2:158 lid 10**: de overdracht eindigt op dezelfde datum twee jaar later; op die dag heeft de vergadering het recht weer zelf.
+- **2:161 lid 2 en 3**: anders dan bij de coöperatie (2:63i) blijft een schorsing alleen in stand door een verzoek van de vennootschap zelf, hoeft de ondernemingsraad niet eerst te overleggen, en geldt 2:158 lid 10 mee.
 - **2:169 lid 1**: "niet in het kader van de normale bedrijfsvoering of niet onder normale marktvoorwaarden": één van beide is genoeg om de regels te laten gelden.
 
 ### Besloten vennootschap (titel 5)
@@ -312,6 +379,10 @@ Gekozen lezingen:
 - **2:244 lid 1**: een ander orgaan kan volgens de statuten ontslaan, maar niet schorsen.
 - **2:253**: wat een soortvergadering benoemt, telt niet mee voor het derde deel dat "anderen" mogen benoemen.
 - **2:268 lid 4 en 5**: het standpunt van de ondernemingsraad hoeft niet te worden afgewacht; de zin daarover in 2:158 ontbreekt.
+- **2:187 en 2:220 lid 1**: de machtiging bij een beursgenoteerde bv rekent met acht dagen oproepen. De 42 dagen van 2:115 lid 2 passen niet in de vier weken van 2:220.
+- **2:224 lid 2 en 2:224a lid 1**: een onderwerp waarom houders tijdig verzochten, mag na de oproeping op dezelfde wijze worden aangekondigd, mits binnen de oproepingstermijn. Andere lezing: ook dan moeten alle vergadergerechtigden instemmen.
+- **2:227b**: buiten de beurs telt een stem vooraf alleen als de stemmer bij de vergadering nog aandeelhouder is. Noemen de statuten een registratiedag, dan gaat die voor; de wet regelt dat voor de bv niet.
+- **2:249**: "voor zover deze bekend zijn gemaakt" slaat op de tussentijdse cijfers en het bestuursverslag. Andere lezing: ook op de jaarrekening.
 
 ### Stichting (titel 6)
 
@@ -413,7 +484,7 @@ staan in de kop van het bestand. De belangrijkste:
 
 - **2:114b lid 1**: de uitzondering voor wie gebruik maakt van 2:359b lid 1 onder a geldt voor de vennootschap, dus bij elke notering.
 - **2:359b lid 1 en 2**: de oproep van 42 dagen is een voorwaarde voor de goedkeuring.
-- **2:359c lid 6**: een uitkering gaat af van de prijs met de gelopen rente, zoals `art2_92a_prijs` bij 2:92a lid 5.
+- **2:359c lid 6**: een uitkering gaat eerst van de gelopen rente af en dan van de prijs, met dezelfde regel als 2:92a lid 5 (`art2_92a_prijs`).
 
 Open: "op korte termijn" (2:359b lid 2) en de hoogte van de vergoeding of prijs (2:359b lid 3, 2:359c lid 6) zijn open normen. Geen regel van 2:359b–2:359d vraagt zelf of de vennootschap onder 2:359a valt.
 Richtlijn 2004/25/EG (2:359b lid 4) staat niet in Lean.
@@ -426,18 +497,24 @@ voor 2:359c lid 6, eerste en vijfde zin, en lid 9, laatste zin.
 
 Breekproef: 114 veranderingen, 113 gevangen, 1 ongeldig.
 
-### Nagekeken: breekproef op titel 1 tot en met 4
+### Nagekeken: titel 1 tot en met 4
 
-Op 30 december 2026 zijn in de nieuwe bestanden alle veranderingen van één getal, teken, voorwaarde of waarheidswaarde geprobeerd die het script kende, elk in een kopie buiten de repo. Alleen het bestand zelf is
-daarbij opnieuw gecontroleerd. Teksten en keuzes tussen gevallen zijn niet veranderd.
+Op 31 december 2026: elk lid van de 230 geldende artikelen van 2:1 tot 2:175 (ongeveer 811 leden), door een lezer die de regels niet schreef. Daarna zijn de herstelde regels nog een of twee keer door een ander gelezen.
 
-| Deel | Geprobeerd | Eerst onopgemerkt | Daarna gevangen met een stelling | Maakt geen verschil |
-|---|---|---|---|---|
-| Titel 1 tot en met 3 en de gedeelde definities | 374 | 49 | 33 | 16 |
-| Titel 4 | 1310 | 100 | 62 | 38 |
+| Artikelen | Fout in de eerste lezing | Belangrijkste |
+|---|---|---|
+| 2:1–2:16, 2:20, 2:20a, 2:22a, 2:26, 2:53, 2:64 | 13 | termijnen "na afloop van het boekjaar" eindigden een dag te vroeg (2:10 en verder); de schorsing van een bevel had geen gevolg (2:22a lid 4); 2:16 lid 2 beschermde ook derden niet |
+| 2:17–2:25 | 12 | toerekening van stemmen telde niet mee (2:24a lid 3 en 4); herstel hield ontbinding door de Kamer niet tegen (2:19a lid 4); overschot buiten geld (2:23b lid 3) |
+| 2:27–2:52 | 22 | opzeggen tegen een latere dag (2:36); een te hoog quorum blokkeerde de vergadering (2:37 lid 4); een enige commissaris kon niet stemmen (2:47 lid 4) |
+| 2:53a–2:63k | 20 | wie al lang geen lid was, droeg bij (2:55); overige gegevens die zich niet voordoen (2:58); wanneer de ondernemingskamer benoemt (2:63f) |
+| 2:65–2:86c, 2:90–2:92, 2:92b | 16 | bewaring gaf de rechten terug (2:82 lid 5); uitgifte vroeg een leveringsakte (2:86) |
+| 2:87–2:89a, 2:92a–2:94c | 22 | 2:92a lid 3 (verstek liet lid 4 vallen, ook in 2:201a), lid 5 (uitkeringen buiten het tijdvak) en lid 8 (bekendmaken); een pandhouder stemde zonder goedkeuring (2:89 lid 3) |
+| 2:95–2:105 | 20 | een opgebruikte machtiging bleef gelden (2:98 lid 4); uitkeren vóór de vaststelling hoefde niet terug (2:105 lid 8) |
+| 2:107–2:128 | 20 | statutaire registratiedag (2:119 lid 4); gronden en einde van de bedenktijd (2:114b); noodemissie (2:115) |
+| 2:129–2:139, 2:142a, 2:145, 2:150 | 14 | verzuim van balans, bewaren en acht dagen telde niet, en verzuim van langer dan drie jaar geleden wel (2:138); hogere statutaire meerderheid (2:135a) |
+| 2:140–2:149, 2:152–2:170 | 17 | de raad benoemde commissarissen zelf (2:159); wanneer het regime en de keuze van 2:154 en 2:155 gelden |
 
-De laatste kolom gaat vooral over vaste waarden voor een deel van een gedeelde regel dat niet wordt gebruikt, en over artikelen die nog niet in werking zijn. De bestaande bestanden van titel 1 en 2 zaten niet in de
-proef. Bij het nalezen is één fout gevonden en hersteld, in 2:105 lid 8.
+De volgende lezingen vonden nog ongeveer vijftig fouten, vooral in de regels die net waren hersteld. Elke fout is hersteld, vrijwel altijd met een stelling die haar vangt.
 
 ## Boek 4: erfrecht
 

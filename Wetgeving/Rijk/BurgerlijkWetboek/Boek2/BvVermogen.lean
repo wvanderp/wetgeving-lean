@@ -367,18 +367,25 @@ structure VerminderingBv where
   bestuurKeurtGoed : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:208 lid 2–4: deze vermindering kan. De gevallen van art. 2:99 lid 2–4 gelden ook hier; daarnaast kan elke intrekking als de betrokkenen instemmen. -/
+/-- Art. 2:208 lid 3 en 4: de wijze van vermindering, waarbij de bedragen beslissen of er bij het afstempelen iets wordt terugbetaald of kwijtgescholden. -/
+@[artikel "2:208" 3, artikel "2:208" 4]
+def VerminderingBv.wijzeMetBedragen (v : VerminderingBv) : Verminderingswijze := match v.wijze with
+  | .afstempelen terugbetaling verdeling vooraf allen => .afstempelen (terugbetaling || decide (0 < v.terugbetaling + v.ontheffing)) verdeling vooraf allen
+  | w => w
+
+/-- Art. 2:208 lid 2–4: deze vermindering kan. De gevallen van art. 2:99 lid 2–4 gelden ook hier; daarnaast kan elke intrekking als de betrokkenen instemmen. Ontheffing van de stortingsplicht kan alleen bij vermindering van het bedrag van de aandelen (lid 4). -/
 @[artikel "2:208" 2, artikel "2:208" 3, artikel "2:208" 4]
-def VerminderingBv.kan (v : VerminderingBv) : Bool := v.wijze.kan || (v.betrokkenenStemmenIn && match v.wijze with | .afstempelen .. => false | _ => true)
+def VerminderingBv.kan (v : VerminderingBv) : Bool :=
+  (v.ontheffing == 0 || v.wijze.bijStatutenwijziging) && (v.wijzeMetBedragen.kan || (v.betrokkenenStemmenIn && !v.wijze.bijStatutenwijziging))
 
 -- Art. 2:208 lid 3 en 4: per soort of over alle aandelen bekeken, zoals art. 2:99 lid 3 en 4. Bij de bv kan de afwijking per soort ook later in de statuten komen, als alle houders van die soort instemmen.
 attribute [artikel "2:208" 3, artikel "2:208" 4] Verminderingswijze.perSoort
 
-/-- Art. 2:208 lid 5: de vergadering kan wettig besluiten: het voorstel lag ter inzage zoals bij een statutenwijziging. Alleen "Het tweede, derde en vierde lid van artikel 233" gelden; in plaats van lid 1 (`gemeld`) moet de oproeping doel en wijze van
-uitvoering vermelden. Een gebrek telt niet als alle vergadergerechtigden met de besluitvorming instemmen en bestuurders en commissarissen vooraf konden adviseren (art. 2:224 lid 2). -/
-@[artikel "2:208" 5]
+/-- Art. 2:208 lid 1 en 5: de vergadering kan wettig besluiten: de oproeping vermeldt doel en wijze van uitvoering, en het voorstel lag ter inzage zoals bij een statutenwijziging (art. 2:233 lid 2–4). Bij afstempelen worden de statuten gewijzigd; dan geldt
+art. 2:233 lid 1 zelf en is ook die wijziging gemeld. Een gebrek telt niet als alle vergadergerechtigden met de besluitvorming instemmen en bestuurders en commissarissen vooraf konden adviseren (art. 2:224 lid 2). -/
+@[artikel "2:208" 1, artikel "2:208" 5]
 def VerminderingBv.voorbereid (v : VerminderingBv) : Bool :=
-  art2_233_kanBesluiten { v.voorstel with gemeld := v.doelEnWijzeVermeld } v.allenStemmenInMetBesluiten v.adviesMogelijk
+  art2_233_kanBesluiten { v.voorstel with gemeld := v.doelEnWijzeVermeld && (v.voorstel.gemeld || !v.wijze.bijStatutenwijziging) } v.allenStemmenInMetBesluiten v.adviesMogelijk
 
 /-- Art. 2:208: het besluit is geldig en heeft gevolg. Schuldeisers hebben geen verzet zoals bij de nv. Terugbetaling en ontheffing kunnen alleen uit het vermogen boven de verplichte reserves (lid 6, tweede zin); de goedkeuring van het bestuur (art. 2:216
 lid 2) is alleen nodig bij "terugbetaling op aandelen" (lid 6, eerste zin). -/
@@ -389,7 +396,7 @@ def VerminderingBv.geldig (v : VerminderingBv) (t : Uitkeringstoets) : Bool :=
 /-- Art. 2:208 lid 4, eerste zin: ontheffing van de stortingsplicht kan "slechts … ter uitvoering van een besluit tot vermindering van het bedrag van de aandelen". Voor terugbetaling staat dat er, anders dan in art. 2:99 lid 4, niet. -/
 @[artikel "2:208" 4]
 def art2_208_lid4_ontheffingKan (besluit : Option VerminderingBv) (t : Uitkeringstoets) : Bool :=
-  besluit.any fun v => v.geldig t && match v.wijze with
+  besluit.any fun v => v.geldig t && match v.wijzeMetBedragen with
     | .afstempelen terugbetalingOfOntheffing _ _ _ => terugbetalingOfOntheffing
     | _ => false
 
@@ -404,7 +411,8 @@ theorem art2_208_zonderVerzet : let d := Datum.nr ⟨2026, 9, 1⟩; let t : Uitk
 de stortingsplicht is alleen genoeg vermogen nodig. -/
 theorem art2_208_lid5_voorbereiding : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }; let s : Stemming := { voor := 60, uitgebracht := 100, vertegenwoordigd := 100, geplaatst := 100 }; let v : VerminderingBv := { wijze := .afstempelen true .alleAandelen false false, stemming := s }
     let zonder (v : VerminderingBv) : List VerminderingBv := [{ v with doelEnWijzeVermeld := false }, { v with voorstel := { woordelijk := false } }]
-    ({ v with voorstel := { gemeld := false } } : VerminderingBv).geldig t = true ∧ ({ v with ontheffing := 700 } : VerminderingBv).geldig t = true ∧ ({ v with ontheffing := 701, bestuurKeurtGoed := true } : VerminderingBv).geldig t = false ∧
+    v.geldig t = true ∧ ({ v with voorstel := { gemeld := false } } : VerminderingBv).geldig t = false ∧ ({ v with voorstel := { gemeld := false }, allenStemmenInMetBesluiten := true, adviesMogelijk := true } : VerminderingBv).geldig t = true ∧
+    ({ v with wijze := .eigenAandelenIntrekken, voorstel := { gemeld := false } } : VerminderingBv).geldig t = true ∧ ({ v with ontheffing := 700 } : VerminderingBv).geldig t = true ∧ ({ v with ontheffing := 701, bestuurKeurtGoed := true } : VerminderingBv).geldig t = false ∧
     ({ v with ontheffing := 400, terugbetaling := 300 } : VerminderingBv).geldig t = false ∧ ({ v with ontheffing := 400, terugbetaling := 300, bestuurKeurtGoed := true } : VerminderingBv).geldig t = true ∧
     ({ v with ontheffing := 401, terugbetaling := 300, bestuurKeurtGoed := true } : VerminderingBv).geldig t = false ∧
     (zonder v).map (·.geldig t) = [false, false] ∧ (zonder { v with allenStemmenInMetBesluiten := true, adviesMogelijk := true }).map (·.geldig t) = [true, true] ∧
@@ -412,6 +420,15 @@ theorem art2_208_lid5_voorbereiding : let t : Uitkeringstoets := { stand := ⟨1
     Verminderingsbesluit.geldig { wijze := v.wijze, stemming := s, doelEnWijzeVermeld := false } = false ∧ Verminderingsbesluit.geldig { wijze := v.wijze, stemming := { s with voor := 100 }, doelEnWijzeVermeld := false } = true ∧
     art2_208_lid4_ontheffingKan none t = false ∧ art2_208_lid4_ontheffingKan (some v) t = true ∧ art2_208_lid4_ontheffingKan (some { v with aandelenEnUitvoering := false }) t = false ∧
     art2_208_lid4_ontheffingKan (some { v with wijze := .afstempelen false .alleAandelen false false }) t = false ∧ art2_208_lid4_ontheffingKan (some { v with wijze := .eigenAandelenIntrekken }) t = false := by decide
+
+/-- **Wie eigen aandelen intrekt, kan niemand van zijn stortingsplicht ontheffen, en geld teruggeven aan één soort is geen gewone afboeking.** De bedragen beslissen, niet hoe het besluit zich noemt. Verdeeld over alle aandelen, of met een statutaire grond of
+ieders instemming, kan het wel. -/
+theorem art2_208_lid4_bedragen : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }; let v : VerminderingBv := { wijze := .eigenAandelenIntrekken, stemming := { voor := 6, uitgebracht := 10 }, bestuurKeurtGoed := true }
+    let stempel (verdeling : Verlagingsverdeling) (vooraf allen : Bool) : VerminderingBv := { v with wijze := .afstempelen false verdeling vooraf allen }
+    ({ v with ontheffing := 100 } : VerminderingBv).geldig t = false ∧ ({ v with ontheffing := 100, betrokkenenStemmenIn := true } : VerminderingBv).geldig t = false ∧ ({ v with terugbetaling := 100 } : VerminderingBv).geldig t = true ∧
+    (stempel .binnenSoort false false).geldig t = true ∧ ({ stempel .binnenSoort false false with terugbetaling := 700 } : VerminderingBv).geldig t = false ∧ ({ stempel .binnenSoort false false with ontheffing := 1 } : VerminderingBv).geldig t = false ∧
+    ({ stempel .alleAandelen false false with terugbetaling := 700 } : VerminderingBv).geldig t = true ∧ ({ stempel .binnenSoort true false with ontheffing := 700 } : VerminderingBv).geldig t = true ∧ ({ stempel .ongelijk false true with terugbetaling := 700 } : VerminderingBv).geldig t = true ∧
+    art2_208_lid4_ontheffingKan (some { stempel .alleAandelen false false with ontheffing := 1 }) t = true := by decide
 
 /-! ## De jaarrekening (art. 2:210–2:215) -/
 

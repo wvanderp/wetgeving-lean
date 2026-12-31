@@ -176,7 +176,7 @@ def art2_43_werking (geldigBesluit volledigRechtsbevoegd akteOpgemaakt eerderSta
 
 /-- **Zijn allen er en stemmen allen voor, dan is ook een bepaling te wijzigen die dat uitsluit**, en is de oproeping niet van belang.
 Alleen een bepaling die wijziging van een andere beperkt, vraagt ook dan dezelfde beperking, zoals goedkeuring door een ander.
-Anders volstaat twee derde alleen voor gewone bepalingen. Een kast op een verkeerde plaats is geen inzage. Afdelingen moeten het voorstel
+Twee derde volstaat voor gewone bepalingen, en voor zo'n beperkende bepaling als de gelijke beperking in acht is genomen. Een kast op een verkeerde plaats is geen inzage. Afdelingen moeten het voorstel
 veertien dagen vooraf kennen; de eisen aan het afschrift gelden voor hen niet. Bij volledige rechtsbevoegdheid werkt de wijziging pas na de
 notariële akte. -/
 theorem art2_42_en_43_statutenwijziging :
