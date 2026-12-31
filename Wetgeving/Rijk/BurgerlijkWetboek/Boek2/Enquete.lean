@@ -797,6 +797,19 @@ kosten is vastgesteld. -/
 def uitkoopdeskundigenGeregeld (aantal : Nat) (maximum : Option Nat) : Bool :=
   art2_92a_deskundigen aantal && art2_350_lid3_vastgesteld true maximum
 
+/-- Art. 2:92a lid 5, eerste zin: de rechter kan het bericht bevelen "Indien de rechter oordeelt dat de leden 1 en 4 de toewijzing van de vordering niet beletten". -/
+@[artikel "2:92a" 5]
+def art2_92a_lid5_bevel (u : Uitkoop) (aantal : Nat) (maximum : Option Nat) : Bool := u.toewijsbaar && uitkoopdeskundigenGeregeld aantal maximum
+
+/-- Art. 2:201a lid 5, eerste zin: hetzelfde bij de bv, waar de eisers ook 95 procent van de stemmen moeten hebben. -/
+@[artikel "2:201a" 5]
+def art2_201a_lid5_bevel (u : UitkoopBv) (aantal : Nat) (maximum : Option Nat) : Bool := u.toewijsbaar && uitkoopdeskundigenGeregeld aantal maximum
+
+/-- **De rechter laat de aandelen pas waarderen als de uitkoop zelf kan.** Met 94 procent, of tegenover een aandeel met bijzondere zeggenschap, komt er geen deskundige. Bij de bv geldt dat ook met te weinig stemmen. -/
+theorem art2_92a_lid5_geenBevel : let nv : Uitkoop := { eisers := [{ kapitaal := 95 }], geplaatst := 100 }; let bv : UitkoopBv := { basis := nv, stemmenEisers := 95, stemmenTotaal := 100 }
+    art2_92a_lid5_bevel nv 1 (some 5000) = true ∧ art2_92a_lid5_bevel { nv with eisers := [{ kapitaal := 94 }] } 1 (some 5000) = false ∧ art2_92a_lid5_bevel { nv with prioriteitsaandeel := true } 1 (some 5000) = false ∧
+    art2_92a_lid5_bevel nv 2 (some 5000) = false ∧ art2_201a_lid5_bevel bv 3 (some 5000) = true ∧ art2_201a_lid5_bevel { bv with stemmenEisers := 94 } 3 (some 5000) = false ∧ art2_201a_lid5_bevel bv 3 none = false := by decide
+
 /-! ## Stellingen -/
 
 /-- **Tot en met € 22,5 miljoen kapitaal telt een tiende of € 225 000 nominaal, daarboven alleen een honderdste.** Voor een kapitaal boven € 2,25 miljoen

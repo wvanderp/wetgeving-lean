@@ -495,7 +495,7 @@ inductive Erkenningswijze where
   /-- Op een overgelegd stuk. `gedagtekend`: met een gedagtekende verklaring erop. -/
   | opAfschrift (stuk : Leveringsstuk) (gedagtekend : Bool)
   | betekening (stuk : Leveringsstuk)
-  /-- Uit eigen beweging, door inschrijving in het register. `alGevraagd`: erkenning was al verzocht of de akte was al betekend; `partijenBericht`: aanstonds een aangetekende brief aan partijen. -/
+  /-- Uit eigen beweging, door inschrijving in het register. `alGevraagd`: erkenning was al verzocht of de akte was al betekend; `partijenBericht`: aanstonds een aangetekende brief aan partijen, met het verzoek alsnog een afschrift of uittreksel over te leggen. -/
   | eigenBeweging (kentHandeling alGevraagd partijenBericht : Bool)
   /-- Bij beursaandelen: een aantekening op het afgegeven aandeelbewijs, of een nieuw bewijs op naam van de verkrijger. -/
   | opAandeelbewijs
@@ -831,7 +831,7 @@ def art2_92_verdeling (bedrag : Nat) (nominaal : List Nat) (statutair : Option (
 @[artikel "2:92" 2]
 def art2_92_lid2_verschilMag (gelijkeOmstandigheden : Bool) : Bool := !gelijkeOmstandigheden
 
-/-- Art. 2:92 lid 3: aan aandelen hangt een bijzonder recht op zeggenschap: het staat in de statuten en hoort bij een bepaalde soort. -/
+/-- Art. 2:92 lid 3: aan aandelen hangt een bijzonder recht op zeggenschap: het staat in de statuten en hoort bij een bepaalde soort, of bij de bv (art. 2:201 lid 3) een bepaalde aanduiding. -/
 @[artikel "2:92" 3]
 def art2_92_lid3_bijzonderRecht (inStatuten bepaaldeSoort : Bool) : Bool := inStatuten && bepaaldeSoort
 

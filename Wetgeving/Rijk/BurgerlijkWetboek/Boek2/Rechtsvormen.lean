@@ -141,7 +141,7 @@ heeft gestort. Een afspraak in de statuten van een bv (art. 2:192) blijft hier b
 @[artikel "2:64" 1, artikel "2:175" 1]
 def aandeelhouderDraagtBij (teStorten gestort verlies : Nat) : Nat := min (teStorten - gestort) verlies
 
-/-- **Wie zijn aandelen heeft volgestort, betaalt niets meer**, hoe groot het verlies ook is. -/
+/-- **Wie zijn aandelen heeft volgestort, draagt niets meer bij in de verliezen**, hoe groot het verlies ook is. Een verplichting uit de statuten van een bv (art. 2:192) kan hij wel nog hebben. -/
 theorem aandeelhouder_volgestort (s g v : Nat) (h : s ≤ g) : aandeelhouderDraagtBij s g v = 0 := by
   simp [aandeelhouderDraagtBij, Nat.sub_eq_zero_of_le h]
 

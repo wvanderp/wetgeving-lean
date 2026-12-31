@@ -643,14 +643,16 @@ theorem art2_341a_grens : art2_343b true = (true, true) ∧ art2_343b false = (t
 
 /-- Wie een beperkt recht op het aandeel heeft, met wat over het stemrecht is afgesproken. -/
 inductive Beperktgerechtigde where
-  /-- Vruchtgebruiker, bij de nv (art. 2:88) of de bv (art. 2:197). `erfrechtelijk`: het vruchtgebruik van art. 4:19 of 4:21; `andersBepaald`: partijen
+  /-- Vruchtgebruiker bij de nv (art. 2:88). `erfrechtelijk`: het vruchtgebruik van art. 4:19 of 4:21; `andersBepaald`: partijen
   of de kantonrechter bepaalden daarbij anders. -/
   | vruchtgebruiker (s : Stemrechtafspraak) (erfrechtelijk andersBepaald : Bool := false)
   /-- Pandhouder bij de nv (art. 2:89). `stil`, `erkendOfBetekend`: een stil pand op beursaandelen geeft pas rechten na erkenning of
   betekening (lid 6). -/
   | pandhouderNv (s : Stemrechtafspraak) (stil erkendOfBetekend : Bool := false)
   /-- Pandhouder bij de bv (art. 2:198). `voorwaardeVervuld`: een opschortende voorwaarde is vervuld, of er is er geen. -/
-  | pandhouderBv (s : Stemrechtafspraak) (voorwaardeVervuld : Bool)
+  | pandhouderBv (b : BeperktRechtBv) (voorwaardeVervuld : Bool)
+  /-- Vruchtgebruiker bij de bv (art. 2:197). -/
+  | vruchtgebruikerBv (b : BeperktRechtBv) (erfrechtelijk andersBepaald : Bool := false)
   deriving DecidableEq, Repr
 
 /-- Of hij stemgerechtigd is (art. 2:342 lid 1: "een stemgerechtigde vruchtgebruiker of pandhouder"). -/
@@ -658,7 +660,13 @@ inductive Beperktgerechtigde where
 def Beperktgerechtigde.stemt : Beperktgerechtigde → Bool
   | .vruchtgebruiker s erfrechtelijk andersBepaald => art2_88_stemtVruchtgebruiker s erfrechtelijk andersBepaald
   | .pandhouderNv s stil erkend => art2_89_pandhouderStemt s stil erkend
-  | .pandhouderBv s voorwaardeVervuld => art2_198_pandhouderStemt s voorwaardeVervuld
+  | .pandhouderBv b voorwaardeVervuld => b.pandhouderStemt voorwaardeVervuld
+  | .vruchtgebruikerBv b erfrechtelijk andersBepaald => b.vruchtgebruikerStemt erfrechtelijk andersBepaald
+
+/-- **Wie bij de bv nog niet als pandhouder of vruchtgebruiker bekend is, stemt niet, en heeft dus ook geen stemrecht te verliezen** (art. 2:342 lid 1 met 2:196a lid 1). -/
+theorem art2_342_nietBekend (b : BeperktRechtBv) (v e a : Bool) (h : b.bekendBijBv = false) : (Beperktgerechtigde.pandhouderBv b v).stemt = false ∧ (Beperktgerechtigde.vruchtgebruikerBv b e a).stemt = false ∧
+    (Beperktgerechtigde.pandhouderBv { afspraak := { bepaald := true, vrijOverdraagbaar := true } } true).stemt = true ∧ (Beperktgerechtigde.vruchtgebruikerBv {} true false).stemt = true := by
+  simp [Beperktgerechtigde.stemt, BeperktRechtBv.pandhouderStemt, BeperktRechtBv.vruchtgebruikerStemt, BeperktRechtBv.stemtVolgens, h, art2_198_pandhouderStemt, art2_88_stemtVruchtgebruiker]
 
 /-- Art. 2:342 lid 1: op verzoek van houders van ten minste een derde van het kapitaal kan de ondernemingskamer bevelen dat het stemrecht van
 een stemgerechtigde vruchtgebruiker of pandhouder overgaat op de aandeelhouder, als hij door zijn gedragingen het belang van de vennootschap zodanig
@@ -714,7 +722,7 @@ theorem art2_342_overgang : let b : Beperktgerechtigde := .vruchtgebruiker { bep
     kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true }) true = true ∧
     kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true } true) true = false ∧
     kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true, overgegaan := some false }) true = false ∧
-    kan gewoon 34 (.pandhouderBv { bepaald := true, vrijOverdraagbaar := true } false) true = false ∧
+    kan gewoon 34 (.pandhouderBv { afspraak := { bepaald := true, vrijOverdraagbaar := true } } false) true = false ∧
     art2_342_lid1_bevelen [] [] b true = false ∧ art2_342_lid3_stemtNog (.vruchtgebruiker {} true) true none 5 = true := by decide
 
 /-! ## Uittreding en overname door medeaandeelhouders of de vennootschap (art. 2:343) -/
@@ -1094,7 +1102,7 @@ theorem art2_341_lid7_grenzen : art2_341_lid7_beslist true false = false ∧ art
 theorem art2_342_zonderOnherroepelijk : let b : Beperktgerechtigde := .vruchtgebruiker { bepaald := true, vrijOverdraagbaar := true }
     art2_342_lid3_stemtNog b true none 5 = true ∧ art2_342_lid3_stemtNog b false none 5 = true ∧
     art2_342_lid3_stemtNog (.vruchtgebruiker {}) true none 5 = false ∧
-    art2_342_lid3_stemtNog (.pandhouderBv { bepaald := true, vrijOverdraagbaar := true } false) false none 5 = false := by decide
+    art2_342_lid3_stemtNog (.pandhouderBv { afspraak := { bepaald := true, vrijOverdraagbaar := true } } false) false none 5 = false := by decide
 
 /-- **De vennootschap neemt over wat zij mag verkrijgen, ook als alleen zij zich misdroeg, maar niet om gedrag van een buitenstaander.** -/
 theorem art2_343_vennootschap_grenzen : art2_343_lid1_vennootschap [.vennootschap] true 7 = 7 ∧

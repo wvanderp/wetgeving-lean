@@ -88,7 +88,7 @@ structure Oprichtingsakte where
 def Oprichtingsakte.voldoet (a : Oprichtingsakte) : Bool :=
   akteDoorIederGetekend a.oprichters (a.nemers.map (·.nummer)) a.getekend && a.nederlands &&
     (!a.metVolmacht || a.volmachtSchriftelijk) && a.bevatStatuten && a.naamMetNv && a.zetelInNederland &&
-    a.naamZetelDoel && a.maatschappelijkKapitaal && !a.soorten.isEmpty &&
+    a.naamZetelDoel && a.maatschappelijkKapitaal && !a.nemers.isEmpty && !a.soorten.isEmpty &&
     a.soorten.all (fun s => s.aantal && s.bedrag && s.geplaatst && s.gestort) && a.nemers.all (·.volledig)
 
 /-- **Een nv kan niet in het Engels of in het Fries worden opgericht**, anders dan een vereniging in Fryslân (art. 2:27 lid 2), en niet met een mondelinge volmacht. Een zetel in Antwerpen
@@ -179,15 +179,26 @@ structure Guldenaandeel where
   bedrag : Nat
   geplaatst : Bool := true
   gestort : Nat := 0
+  /-- Het ronde bedrag in eurocent dat de statuten kiezen, binnen de vijftien procent; `none`: precies omgerekend. -/
+  gekozen : Option Nat := none
+  /-- Alleen bij de nv: het aandeel wordt geacht te zijn volgestort (art. 2:67a lid 2, laatste zin). -/
+  geachtVolgestort : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:67a lid 1, derde en vierde zin: het kapitaal in euro is de som van de omgerekende aandelen: alle voor het
+/-- Art. 2:67a lid 1, eerste en tweede zin: het bedrag van dit aandeel in euro. -/
+@[artikel "2:67a" 1]
+def Guldenaandeel.inEuro (koers : Nat) (a : Guldenaandeel) : Nat := a.gekozen.getD (naarEuro koers a.bedrag)
+
+/-- Art. 2:67a lid 1, eerste zin: het gestorte deel van dit aandeel in euro, nooit meer dan het aandeel zelf. -/
+@[artikel "2:67a" 1]
+def Guldenaandeel.gestortInEuro (koers : Nat) (a : Guldenaandeel) : Nat := if a.geachtVolgestort then a.inEuro koers else min (a.inEuro koers) (naarEuro koers a.gestort)
+
+/-- Art. 2:67a lid 1, derde en vierde zin: het kapitaal in euro is de som van de aandelen in euro: alle voor het
 maatschappelijke, de geplaatste voor het geplaatste kapitaal, en het gestorte deel daarvan. -/
 @[artikel "2:67a" 1]
 def art2_67a_kapitaal (koers : Nat) (aandelen : List Guldenaandeel) : Vennootschapskapitaal :=
   let geplaatst := aandelen.filter (·.geplaatst)
-  ⟨(aandelen.map fun a => naarEuro koers a.bedrag).sum, (geplaatst.map fun a => naarEuro koers a.bedrag).sum,
-    (geplaatst.map fun a => naarEuro koers a.gestort).sum⟩
+  ⟨(aandelen.map (·.inEuro koers)).sum, (geplaatst.map (·.inEuro koers)).sum, (geplaatst.map (·.gestortInEuro koers)).sum⟩
 
 /-- Art. 2:67a lid 1, laatste zin: de akte vermeldt het geplaatste kapitaal en het gestorte deel daarvan in euro.
 `vermeld`: die twee bedragen in de akte. -/
@@ -198,10 +209,17 @@ def art2_67a_akteJuist (k : Vennootschapskapitaal) (vermeld : Option (Nat × Nat
 /-- **Afgerond wordt per aandeel, en dan pas opgeteld.** Honderd aandelen van één gulden, waarvan veertig geplaatst en voor
 een kwart gestort, zijn € 45, € 18 en € 4,40. Een akte die het hele bedrag in een keer omrekent (€ 18,15), klopt niet. -/
 theorem art2_67a_perAandeel :
-    let k := art2_67a_kapitaal 220371 (List.replicate 40 ⟨100, true, 25⟩ ++ List.replicate 60 ⟨100, false, 0⟩)
+    let k := art2_67a_kapitaal 220371 (List.replicate 40 { bedrag := 100, gestort := 25 } ++ List.replicate 60 { bedrag := 100, geplaatst := false })
     k = ⟨4500, 1800, 440⟩ ∧ naarEuro 220371 4000 = 1815 ∧ art2_67a_akteJuist k (some (1800, 440)) = true ∧
     art2_67a_akteJuist k (some (1815, 440)) = false ∧ art2_67a_akteJuist k (some (1800, 454)) = false ∧
     art2_67a_akteJuist k none = false := by decide +kernel
+
+/-- **Kiest de vennootschap € 50 voor een aandeel van ƒ 100, dan is haar kapitaal ook € 50**, niet € 45,38. Gestort blijft wat is gestort, tenzij het aandeel wordt geacht te zijn volgestort. Rondt zij naar beneden af, dan is
+nooit meer gestort dan het aandeel groot is. -/
+theorem art2_67a_rondBedrag : let a : Guldenaandeel := { bedrag := 10000, gestort := 10000, gekozen := some 5000 }
+    art2_67a_kapitaal 220371 [a] = ⟨5000, 5000, 4538⟩ ∧ art2_67a_akteJuist (art2_67a_kapitaal 220371 [a]) (some (5000, 4538)) = true ∧
+    art2_67a_kapitaal 220371 [{ a with geachtVolgestort := true }] = ⟨5000, 5000, 5000⟩ ∧ art2_67a_kapitaal 220371 [{ a with gekozen := some 4500 }] = ⟨4500, 4500, 4500⟩ ∧
+    art2_67a_kapitaal 220371 [{ a with gekozen := none }] = ⟨4538, 4538, 4538⟩ := by decide
 
 /-- Wat de omzetting met de reserves doet (art. 2:67a lid 2 en 3). -/
 @[artikel "2:67a" 2, artikel "2:67a" 3]
@@ -433,7 +451,7 @@ def Omzettingsverklaring.voldoet (v : Omzettingsverklaring) (uitBv : Bool) (kapi
   v.door.bevoegd && v.aangehecht && decide (v.peildag ≤ omzetting ∧ omzetting ≤ Kalender.maandenLater v.peildag 5) &&
     decide ((kapitaal : Int) ≤ v.eigenVermogen + if uitBv then 0 else (v.nogTeStorten : Int))
 
-/-- Art. 2:72 lid 2 onder b en c: de overige stukken: toestemming van elk lid dat moet bijbetalen en, bij een stichting, de rechterlijke machtiging. `volgestortUitReserves`: per lid. -/
+/-- Art. 2:72 lid 2 onder b en c: de overige stukken: schriftelijke toestemming, aan de akte gehecht, van elk lid dat moet bijbetalen en, bij een stichting, de rechterlijke machtiging. `volgestortUitReserves`: per lid. -/
 @[artikel "2:72" 2]
 def art2_72_lid2_stukken (leden : List (Bool × Bool)) (o : OmzettingRechtspersoon) (machtigingAangehecht : Bool) : Bool :=
   leden.all (fun (volgestortUitReserves, toestemming) => volgestortUitReserves || toestemming) && (o.oud != .stichting || (o.machtigingVereist && machtigingAangehecht))
@@ -581,20 +599,21 @@ theorem art2_76a_vergunning (b : Beleggingsfonds) : (b.veranderlijkKapitaal = tr
   obtain ⟨a, c, d, e⟩ := b; cases a <;> cases c <;> cases d <;> cases e <;> decide
 
 /-- Art. 2:78: noemen de statuten houders van een deel "van het maatschappelijk kapitaal", dan is dat een deel van het geplaatste kapitaal, tenzij de statuten duidelijk het tegendeel zeggen.
-`noemer`: het deel is een op `noemer`. -/
+Het deel is `teller` op `noemer`. -/
 @[artikel "2:78"]
-def art2_78_haaltDrempel (k : Vennootschapskapitaal) (aandelen noemer : Nat) (statutenAnders : Bool) : Bool :=
-  decide ((if statutenAnders then k.maatschappelijk else k.geplaatst) ≤ noemer * aandelen)
+def art2_78_haaltDrempel (k : Vennootschapskapitaal) (aandelen noemer : Nat) (statutenAnders : Bool) (teller : Nat := 1) : Bool :=
+  decide (teller * (if statutenAnders then k.maatschappelijk else k.geplaatst) ≤ noemer * aandelen)
 
 /-- **Een tiende van het kapitaal is een tiende van wat er is uitgegeven**, niet van wat er had kunnen worden uitgegeven. -/
 theorem art2_78_tiende : let k : Vennootschapskapitaal := ⟨5000, 1000, 1000⟩
-    art2_78_haaltDrempel k 100 10 false = true ∧ art2_78_haaltDrempel k 99 10 false = false ∧ art2_78_haaltDrempel k 100 10 true = false ∧ art2_78_haaltDrempel k 500 10 true = true := by decide
+    art2_78_haaltDrempel k 100 10 false = true ∧ art2_78_haaltDrempel k 99 10 false = false ∧ art2_78_haaltDrempel k 100 10 true = false ∧ art2_78_haaltDrempel k 500 10 true = true ∧
+    art2_78_haaltDrempel k 666 3 false 2 = false ∧ art2_78_haaltDrempel k 667 3 false 2 = true := by decide
 
 /-- Wie in een nv een besluit kan nemen. -/
 @[artikel "2:78a"]
 inductive Vennootschapsorgaan where
   | algemeneVergadering
-  /-- De vergadering van houders van aandelen van een bijzondere soort. -/
+  /-- De vergadering van houders van aandelen van een bijzondere soort. Bij de bv ook die van een bepaalde aanduiding, zoals een letter (art. 2:189a); een nv kent zulke aandelen niet. -/
   | soortvergadering
   | bestuur | raadVanCommissarissen
   | bestuurEnRaadSamen
@@ -602,7 +621,8 @@ inductive Vennootschapsorgaan where
   | buitenstaander
   deriving DecidableEq, Repr
 
-/-- Art. 2:78a: een "orgaan van de vennootschap" in art. 2:87, 2:96, 2:96a, 2:101 lid 6 en 2:129. -/
+/-- Art. 2:78a: een "orgaan van de vennootschap" in art. 2:87, 2:96, 2:96a, 2:101 lid 6 en 2:129, en volgens art. 2:189a in art. 2:192, 2:197 lid 3, 2:198 lid 3, 2:206, 2:210 lid 7,
+2:216 lid 1, 2:227 lid 2, 2:239 en 2:244. -/
 @[artikel "2:78a"]
 def Vennootschapsorgaan.orgaan (o : Vennootschapsorgaan) : Bool := o != .buitenstaander
 

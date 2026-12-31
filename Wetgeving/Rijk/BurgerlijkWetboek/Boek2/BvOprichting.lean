@@ -31,18 +31,30 @@ def art2_175a_werkdagen (oprichters : List ElektronischeOprichter) (modelakte : 
 
 vereist WetOpHetNotarisambt art "53c" voor art2_175a_werkdagen omdat "art. 2:175a lid 2: de modelakte van oprichting"
 
-/-- Art. 2:175a lid 3 en 4: de notaris deed wat hij moest: klaar binnen de termijn, gerekend vanaf de laatste van twee dagen (alle vormvereisten vervuld, op de aandelen gestort), of de oprichters kennen de redenen van de vertraging. De dag
-zelf telt niet mee. -/
+/-- Art. 2:175a lid 3: de oprichting is op tijd afgewikkeld: uiterlijk op de laatste werkdag, "te rekenen vanaf de meest recente" van twee dagen (alle vormvereisten vervuld, op de aandelen gestort). Is er niets gestort, dan telt alleen de eerste. De
+dag zelf telt niet mee. -/
+@[artikel "2:175a" 3]
+def art2_175a_opTijd (werkdagen : Nat) (vormvereistenVervuld : Dag) (gestort : Option Dag) (klaar : Dag) : Bool :=
+  decide (AlgemeneTermijnenwet.werkdagenTussen (max vormvereistenVervuld (gestort.getD 0)) klaar < werkdagen)
+
+/-- Art. 2:175a lid 3 en 4: de notaris deed op de dag `op` wat hij moest: klaar binnen de termijn, of die loopt nog, of het kon niet op tijd en de oprichters kennen de redenen voor de vertraging. -/
 @[artikel "2:175a" 3, artikel "2:175a" 4]
-def art2_175a_notarisVoldoet (werkdagen : Nat) (vormvereistenVervuld gestort : Dag) (afgewikkeld : Option Dag) (redenenGemeld : Bool) : Bool :=
-  afgewikkeld.any (fun d => decide (AlgemeneTermijnenwet.werkdagenTussen (max vormvereistenVervuld gestort) (d + 1) ≤ werkdagen)) || redenenGemeld
+def art2_175a_notarisVoldoet (werkdagen : Nat) (vormvereistenVervuld : Dag) (gestort afgewikkeld : Option Dag) (konOpTijd redenenGemeld : Bool) (op : Dag) : Bool :=
+  art2_175a_opTijd werkdagen vormvereistenVervuld gestort (min op (afgewikkeld.getD op)) || (!konOpTijd && redenenGemeld)
 
 /-- **Een eigen bv is met de modelakte binnen een week klaar**: vijf werkdagen nadat het geld er is. Doet er een rechtspersoon mee of is de akte op maat, dan zijn het er tien. Een Amerikaan kan niet op afstand oprichten. -/
 theorem art2_175a_week : let geld := Datum.nr ⟨2026, 9, 7⟩; let ik : ElektronischeOprichter := {}
     art2_175a_magElektronisch [ik] = true ∧ art2_175a_magElektronisch [] = false ∧ art2_175a_magElektronisch [ik, { onderdaanEU := false }] = false ∧
     art2_175a_werkdagen [ik] true = 5 ∧ art2_175a_werkdagen [ik] false = 10 ∧ art2_175a_werkdagen [ik, { natuurlijkPersoon := false }] true = 10 ∧
-    art2_175a_notarisVoldoet 5 (geld - 20) geld (some (geld + 7)) false = true ∧ art2_175a_notarisVoldoet 5 (geld - 20) geld (some (geld + 8)) false = false ∧ art2_175a_notarisVoldoet 5 geld (geld - 20) (some (geld + 8)) false = false ∧
-    art2_175a_notarisVoldoet 5 geld geld none false = false ∧ art2_175a_notarisVoldoet 5 geld geld none true = true := by decide +kernel
+    art2_175a_opTijd 5 (geld - 20) (some geld) (geld + 7) = true ∧ art2_175a_opTijd 5 (geld - 20) (some geld) (geld + 8) = false ∧ art2_175a_opTijd 5 geld (some (geld - 20)) (geld + 8) = false ∧
+    art2_175a_opTijd 5 geld none (geld + 7) = true ∧ art2_175a_opTijd 5 geld none (geld + 8) = false := by decide +kernel
+
+/-- **Klaar op zondag is te laat als vrijdag de vijfde werkdag was.** Een uitleg redt de notaris alleen als het echt niet eerder kon, en zolang de termijn loopt, is hij niet te laat. -/
+theorem art2_175a_zondag : let start := Datum.nr ⟨2026, 9, 4⟩; let vrijdag := Datum.nr ⟨2026, 9, 11⟩
+    art2_175a_opTijd 5 start none vrijdag = true ∧ art2_175a_opTijd 5 start none (vrijdag + 1) = false ∧ art2_175a_opTijd 5 start none (vrijdag + 2) = false ∧
+    art2_175a_notarisVoldoet 5 start none none true false vrijdag = true ∧ art2_175a_notarisVoldoet 5 start none none true false (vrijdag + 1) = false ∧
+    art2_175a_notarisVoldoet 5 start none (some vrijdag) true false (vrijdag + 90) = true ∧ art2_175a_notarisVoldoet 5 start none (some (vrijdag + 2)) false true (vrijdag + 90) = true ∧
+    art2_175a_notarisVoldoet 5 start none (some (vrijdag + 2)) true true (vrijdag + 90) = false ∧ art2_175a_notarisVoldoet 5 start none none false false (vrijdag + 90) = false := by decide +kernel
 
 /-- Waarom iemand in een andere lidstaat een bestuursverbod kreeg (art. 2:175a lid 5). -/
 @[artikel "2:175a" 5]
@@ -72,32 +84,55 @@ def Bestuursverbodgrond.telt : Bestuursverbodgrond → Bool
 
 vereist Faillissementswet art "106a" voor Bestuursverbodgrond.telt omdat "art. 2:175a lid 5: dezelfde gronden als het Nederlandse bestuursverbod"
 
-/-- Iemand die bestuurder of commissaris wil worden, met een bestuursverbod uit een andere lidstaat. -/
+/-- Een bestuursverbod uit een andere lidstaat. -/
 @[artikel "2:175a" 5, artikel "2:175a" 6]
 structure BuitenlandsBestuursverbod where
   grond : Bestuursverbodgrond
-  /-- Het gedrag viel in de drie jaar voor het faillissement van die rechtspersoon, of tijdens dat faillissement. -/
-  gedrag : Dag
+  /-- De dag waarop de omstandigheid van lid 5 zich voordeed: onder a die van het onherroepelijke oordeel, onder b en c die van het gedrag, onder e die waarop de boete vaststond. -/
+  omstandigheid : Dag
+  /-- De dag waarop het faillissement van die rechtspersoon werd uitgesproken, en die waarop het eindigde. -/
   failliet : Dag
+  faillissementTot : Option Dag := none
   laatsteDag : Dag
-  /-- Hij meldde het bij de elektronische oprichting. -/
-  verklaard : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 2:175a lid 5: hij moet het verbod bij een elektronische oprichting melden. -/
+/-- Art. 2:175a lid 5: het verbod houdt verband met een van de gronden, en die deed zich voor "tijdens of in de drie jaren voorafgaand aan het uitspreken van het faillissement". -/
 @[artikel "2:175a" 5]
-def BuitenlandsBestuursverbod.meldplicht (b : BuitenlandsBestuursverbod) (elektronisch : Bool) : Bool := elektronisch && b.grond.telt && decide (b.failliet ≤ Kalender.jarenLater b.gedrag 3)
+def BuitenlandsBestuursverbod.telt (b : BuitenlandsBestuursverbod) : Bool := b.grond.telt && decide (b.failliet ≤ Kalender.jarenLater b.omstandigheid 3) && b.faillissementTot.all (b.omstandigheid ≤ ·)
+
+/-- Iemand die bestuurder of commissaris wil worden. -/
+@[artikel "2:175a" 5, artikel "2:175a" 6]
+structure KandidaatBijOprichting where
+  verbod : Option BuitenlandsBestuursverbod := none
+  /-- Uiterlijk bij de oprichting verklaard of zo'n verbod is opgelegd; `none`: niets verklaard. -/
+  verklaard : Option Bool := none
+  deriving DecidableEq, Repr
+
+/-- Art. 2:175a lid 5: hij deed wat hij bij de oprichting moest. Gaat die langs elektronische weg, dan verklaart ieder "of" hem zo'n verbod is opgelegd, ook wie er geen heeft. -/
+@[artikel "2:175a" 5]
+def KandidaatBijOprichting.verklaringGoed (k : KandidaatBijOprichting) (elektronisch : Bool) : Bool := !elektronisch || k.verklaard == some (k.verbod.any (·.telt))
 
 /-- Art. 2:175a lid 6: hij kan op deze dag niet worden benoemd. Het lid knoopt aan bij wie "hebben verklaard" dat zij een verbod hebben, niet bij het verbod zelf. -/
 @[artikel "2:175a" 6]
-def BuitenlandsBestuursverbod.uitgesloten (b : BuitenlandsBestuursverbod) (op : Dag) : Bool := b.verklaard && b.grond.telt && decide (op ≤ b.laatsteDag)
+def KandidaatBijOprichting.uitgesloten (k : KandidaatBijOprichting) (op : Dag) : Bool := k.verklaard == some true && k.verbod.any fun b => b.telt && decide (op ≤ b.laatsteDag)
 
-/-- **Wie eerlijk zegt dat hij in België geen bestuurder mag zijn, kan het hier ook niet worden; wie zwijgt, valt naar de letter buiten lid 6.** Hij schendt dan wel zijn meldplicht. -/
+/-- **Wie eerlijk zegt dat hij in België geen bestuurder mag zijn, kan het hier ook niet worden; wie zwijgt, valt naar de letter buiten lid 6.** Hij schendt dan wel zijn plicht om te verklaren. -/
 theorem art2_175a_zwijgen : let d := Datum.nr ⟨2026, 9, 1⟩
-    let b : BuitenlandsBestuursverbod := { grond := .aansprakelijk true, gedrag := Datum.nr ⟨2022, 5, 1⟩, failliet := Datum.nr ⟨2025, 5, 1⟩, laatsteDag := d, verklaard := true }
-    b.meldplicht true = true ∧ b.uitgesloten d = true ∧ b.uitgesloten (d + 1) = false ∧ ({ b with verklaard := false } : BuitenlandsBestuursverbod).meldplicht true = true ∧ ({ b with verklaard := false } : BuitenlandsBestuursverbod).uitgesloten d = false ∧
-    b.meldplicht false = false ∧ ({ b with failliet := Datum.nr ⟨2025, 5, 2⟩ } : BuitenlandsBestuursverbod).meldplicht true = false ∧ ({ b with failliet := Datum.nr ⟨2021, 5, 2⟩ } : BuitenlandsBestuursverbod).meldplicht true = true ∧
-    ({ b with grond := .anders } : BuitenlandsBestuursverbod).meldplicht true = false ∧ ({ b with grond := .anders } : BuitenlandsBestuursverbod).uitgesloten d = false := by decide +kernel
+    let b : BuitenlandsBestuursverbod := { grond := .aansprakelijk true, omstandigheid := Datum.nr ⟨2022, 5, 1⟩, failliet := Datum.nr ⟨2025, 5, 1⟩, laatsteDag := d }
+    let k : KandidaatBijOprichting := { verbod := some b, verklaard := some true }
+    k.verklaringGoed true = true ∧ k.uitgesloten d = true ∧ k.uitgesloten (d + 1) = false ∧
+    ({ k with verklaard := none } : KandidaatBijOprichting).verklaringGoed true = false ∧ ({ k with verklaard := none } : KandidaatBijOprichting).uitgesloten d = false ∧
+    ({ k with verklaard := some false } : KandidaatBijOprichting).verklaringGoed true = false ∧ ({ k with verklaard := some false } : KandidaatBijOprichting).uitgesloten d = false ∧
+    ({ k with verklaard := none } : KandidaatBijOprichting).verklaringGoed false = true := by decide +kernel
+
+/-- **Ook wie nooit een verbod kreeg, moet dat bij een elektronische oprichting zeggen.** Een verbod om een andere reden, of over iets van meer dan drie jaar voor het faillissement of van na het einde ervan, telt niet, en sluit dus ook niemand uit. -/
+theorem art2_175a_schoon : let d := Datum.nr ⟨2026, 9, 1⟩
+    let b : BuitenlandsBestuursverbod := { grond := .aansprakelijk true, omstandigheid := Datum.nr ⟨2022, 5, 1⟩, failliet := Datum.nr ⟨2025, 5, 1⟩, laatsteDag := d }
+    KandidaatBijOprichting.verklaringGoed {} true = false ∧ KandidaatBijOprichting.verklaringGoed { verklaard := some false } true = true ∧ KandidaatBijOprichting.verklaringGoed { verklaard := some true } true = false ∧
+    b.telt = true ∧ ({ b with failliet := Datum.nr ⟨2025, 5, 2⟩ } : BuitenlandsBestuursverbod).telt = false ∧ ({ b with failliet := Datum.nr ⟨2021, 5, 2⟩ } : BuitenlandsBestuursverbod).telt = true ∧
+    ({ b with failliet := Datum.nr ⟨2021, 5, 2⟩, faillissementTot := some (Datum.nr ⟨2022, 5, 1⟩) } : BuitenlandsBestuursverbod).telt = true ∧ ({ b with failliet := Datum.nr ⟨2021, 5, 2⟩, faillissementTot := some (Datum.nr ⟨2022, 4, 30⟩) } : BuitenlandsBestuursverbod).telt = false ∧
+    ({ b with grond := .anders } : BuitenlandsBestuursverbod).telt = false ∧
+    KandidaatBijOprichting.uitgesloten { verbod := some { b with failliet := Datum.nr ⟨2025, 5, 2⟩ }, verklaard := some true } d = false := by decide +kernel
 
 /-- **Eén eerder faillissement is pech, twee is een patroon**, als het hem persoonlijk te verwijten is. Zolang er nog beroep openstaat, telt een veroordeling of boete niet. -/
 theorem art2_175a_gronden (x : Bool) : (Bestuursverbodgrond.eerdereFaillissementen 2 true).telt = true ∧ (Bestuursverbodgrond.eerdereFaillissementen 1 true).telt = false ∧ (Bestuursverbodgrond.eerdereFaillissementen 9 false).telt = false ∧
@@ -131,6 +166,8 @@ structure OprichtingsakteBv where
   volmacht : Aktevolmacht := .nietNodig
   /-- De oprichters, en wie tekenden, als nummers. -/
   oprichters : List Nat := [1]
+  /-- Oprichters die geen onderdaan van een lidstaat van de Europese Unie zijn. -/
+  nietUitEU : List Nat := []
   /-- Wie bij de akte aandelen neemt, met de gegevens van art. 2:178 lid 1, laatste zin. -/
   nemers : List Oprichtingsnemer := [{}]
   getekend : List Nat := [1]
@@ -138,25 +175,32 @@ structure OprichtingsakteBv where
   naamMetBv : Bool := true
   zetelInNederland : Bool := true
   bevatStatuten : Bool := true
-  naamZetelDoel : Bool := true
+  /-- De statuten noemen de naam, de zetel en het doel. -/
+  naamVermeld : Bool := true
+  zetelVermeld : Bool := true
+  doelVermeld : Bool := true
   /-- Per soort aandelen; zijn er geen soorten, dan één. Het aantal hoeft bij een bv niet in de statuten. -/
   soorten : List Soortvermelding := [{}]
   /-- Er is een maatschappelijk kapitaal; `some b`: de statuten noemen het bedrag wel of niet. -/
   maatschappelijkKapitaal : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- Art. 2:176: taal en volmacht zijn in orde. Engels en een elektronische volmacht kunnen alleen bij een elektronische akte. -/
+/-- Art. 2:175a lid 1: een elektronische akte kan bij deze oprichters. -/
+@[artikel "2:175a" 1]
+def OprichtingsakteBv.elektronischKan (a : OprichtingsakteBv) : Bool := art2_175a_magElektronisch (a.oprichters.map fun o => { onderdaanEU := !a.nietUitEU.contains o })
+
+/-- Art. 2:176: taal en volmacht zijn in orde. Engels en een elektronische volmacht kunnen alleen "voor de toepassing van artikel 175a lid 1": bij een elektronische akte. -/
 @[artikel "2:176" 1, artikel "2:176" 2, artikel "2:176" 3]
 def OprichtingsakteBv.vormGoed (a : OprichtingsakteBv) : Bool :=
   (a.taal == .nederlands || (a.elektronischeAkte && a.taal == .engels)) && (a.volmacht == .nietNodig || a.volmacht == .schriftelijk || (a.elektronischeAkte && a.volmacht == .elektronisch))
 
 vereist WetOpHetNotarisambt art "53f" voor OprichtingsakteBv.vormGoed omdat "art. 2:176 lid 3: de elektronische volmacht"
 
-/-- Art. 2:175 lid 2, 2:176, 2:177 en 2:178 lid 1: de akte voldoet. -/
+/-- Art. 2:175 lid 2, 2:175a lid 1, 2:176, 2:177 en 2:178 lid 1: de akte voldoet. Zonder iemand die een aandeel neemt, is er geen "in een of meer" aandelen verdeeld kapitaal (art. 2:175 lid 1). -/
 @[artikel "2:175" 2, artikel "2:176" 1, artikel "2:177" 1, artikel "2:177" 2, artikel "2:177" 3, artikel "2:178" 1]
 def OprichtingsakteBv.voldoet (a : OprichtingsakteBv) : Bool :=
-  a.vormGoed && akteDoorIederGetekend a.oprichters (a.nemers.map (·.nummer)) a.getekend && a.bevatStatuten && a.naamMetBv &&
-    a.zetelInNederland && a.naamZetelDoel && a.maatschappelijkKapitaal.getD true && !a.soorten.isEmpty &&
+  a.vormGoed && (!a.elektronischeAkte || a.elektronischKan) && !a.nemers.isEmpty && akteDoorIederGetekend a.oprichters (a.nemers.map (·.nummer)) a.getekend && a.bevatStatuten && a.naamMetBv &&
+    a.zetelInNederland && a.naamVermeld && a.zetelVermeld && a.doelVermeld && a.maatschappelijkKapitaal.getD true && !a.soorten.isEmpty &&
     a.soorten.all (fun s => s.bedrag && s.geplaatst && s.gestort) && a.nemers.all (·.volledig)
 
 /-- **Een bv kan in het Engels worden opgericht, een nv nooit**, maar alleen met een elektronische akte. Bij de gewone notaris blijft het Nederlands. -/
@@ -164,9 +208,15 @@ theorem art2_176_engels : let e : OprichtingsakteBv := { elektronischeAkte := tr
     e.voldoet = true ∧ ({ e with elektronischeAkte := false } : OprichtingsakteBv).voldoet = false ∧ ({ e with taal := .anders } : OprichtingsakteBv).voldoet = false ∧ ({ e with taal := .fries } : OprichtingsakteBv).voldoet = false ∧ Oprichtingsakte.voldoet { nederlands := false } = false ∧
     ({ e with volmacht := .elektronisch } : OprichtingsakteBv).voldoet = true ∧ OprichtingsakteBv.voldoet { volmacht := .elektronisch } = false ∧ OprichtingsakteBv.voldoet { volmacht := .schriftelijk } = true ∧ ({ e with volmacht := .mondeling } : OprichtingsakteBv).voldoet = false := by decide
 
+/-- **Een Amerikaan kan zijn bv niet op afstand in het Engels oprichten**, ook niet samen met een Fransman. Bij de gewone notaris kan hij wel oprichter zijn, en een aandeel nemen kan ook elektronisch: de eis geldt voor de oprichters. -/
+theorem art2_176_amerikaan : let e : OprichtingsakteBv := { elektronischeAkte := true, taal := .engels, oprichters := [1, 2], nietUitEU := [2], getekend := [1, 2] }
+    e.voldoet = false ∧ ({ e with nietUitEU := [] } : OprichtingsakteBv).voldoet = true ∧ ({ e with elektronischeAkte := false, taal := .nederlands } : OprichtingsakteBv).voldoet = true ∧
+    ({ e with oprichters := [1], nemers := [{ nummer := 2 }] } : OprichtingsakteBv).voldoet = true := by decide
+
 /-- **Wie aandelen neemt, moet zelf tekenen, en een zetel in Antwerpen kan niet.** Elk vast onderdeel van de akte is nodig. -/
 theorem art2_177_akte : OprichtingsakteBv.voldoet {} = true ∧ OprichtingsakteBv.voldoet { nemers := [{}, { nummer := 2 }] } = false ∧ OprichtingsakteBv.voldoet { oprichters := [1, 2] } = false ∧ OprichtingsakteBv.voldoet { nemers := [{}, { nummer := 2 }], getekend := [1, 2] } = true ∧
-    OprichtingsakteBv.voldoet { oprichters := [] } = false ∧ OprichtingsakteBv.voldoet { zetelInNederland := false } = false ∧ OprichtingsakteBv.voldoet { naamMetBv := false } = false ∧ OprichtingsakteBv.voldoet { naamZetelDoel := false } = false ∧
+    OprichtingsakteBv.voldoet { oprichters := [] } = false ∧ OprichtingsakteBv.voldoet { zetelInNederland := false } = false ∧ OprichtingsakteBv.voldoet { naamMetBv := false } = false ∧ OprichtingsakteBv.voldoet { naamVermeld := false } = false ∧ OprichtingsakteBv.voldoet { zetelVermeld := false } = false ∧ OprichtingsakteBv.voldoet { doelVermeld := false } = false ∧
+    OprichtingsakteBv.voldoet { nemers := [] } = false ∧ Oprichtingsakte.voldoet { nemers := [] } = false ∧
     OprichtingsakteBv.voldoet { bevatStatuten := false } = false ∧ OprichtingsakteBv.voldoet { maatschappelijkKapitaal := some false } = false ∧ OprichtingsakteBv.voldoet { maatschappelijkKapitaal := some true } = true ∧
     OprichtingsakteBv.voldoet { soorten := [] } = false ∧ OprichtingsakteBv.voldoet { soorten := [{}, { bedrag := false }] } = false ∧
     OprichtingsakteBv.voldoet { soorten := [{}, { geplaatst := false }] } = false ∧ OprichtingsakteBv.voldoet { soorten := [{}, { gestort := false }] } = false ∧
@@ -196,7 +246,8 @@ attribute [artikel "2:178" 2, artikel "2:178c" 2] art2_67c_magGulden
 attribute [artikel "2:178b"] art2_67b_geldig
 attribute [artikel "2:178c" 1] art2_67c_lid1_tegenwaarde
 attribute [artikel "2:178c" 2] art2_67c_lid2_nieuwBedrag
-attribute [artikel "2:178a"] naarEuro art2_67a_magAfronden art2_67a_kapitaal art2_67a_akteJuist
+-- Alleen mag een bv bij het omzetten ook een vreemde geldeenheid kiezen; dat zegt `Kapitaalmunt.mag`.
+attribute [artikel "2:178a"] naarEuro art2_67a_magAfronden Guldenaandeel.inEuro Guldenaandeel.gestortInEuro art2_67a_kapitaal art2_67a_akteJuist
 
 /-- Art. 2:67 lid 1 en 5 en 2:178 lid 2: de bedragen mogen in deze munt luiden. Een nv kan geen vreemde geldeenheid gebruiken. -/
 @[artikel "2:178" 2, artikel "2:178c" 2, artikel "2:67" 1, artikel "2:67" 5]
@@ -212,21 +263,27 @@ theorem art2_178_dollars (o : Dag) (g : Option Dag) : Kapitaalmunt.vreemd.mag tr
   refine ⟨rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, rfl⟩
 
 /-- **Honderd aandelen van één gulden worden samen € 45, niet € 45,38.** Afgerond wordt per aandeel. Een nv moet het verschil in een niet-uitkeerbare reserve zetten (art. 2:67a lid 3); art. 2:178a kent zo'n reserve niet. -/
-theorem art2_178a_guldens : art2_67a_kapitaal 220371 (List.replicate 100 ⟨100, true, 100⟩) = ⟨4500, 4500, 4500⟩ ∧ naarEuro 220371 10000 = 4538 ∧ (art2_67a_verschil 4500 4538 0).nietUitkeerbaar = 38 ∧ art2_67a_magAfronden 220371 100 45 = true ∧ art2_67a_magAfronden 220371 100 53 = false ∧
+theorem art2_178a_guldens : art2_67a_kapitaal 220371 (List.replicate 100 { bedrag := 100, gestort := 100 }) = ⟨4500, 4500, 4500⟩ ∧ naarEuro 220371 10000 = 4538 ∧ (art2_67a_verschil 4500 4538 0).nietUitkeerbaar = 38 ∧ art2_67a_magAfronden 220371 100 45 = true ∧ art2_67a_magAfronden 220371 100 53 = false ∧
     art2_67b_geldig [true] 1 10 = true ∧ art2_67b_geldig [true] 1 9 = false ∧ art2_67b_geldig [false] 0 9 = false := by decide
 
 /-! ## Inschrijven (art. 2:180) -/
 
-/-- Art. 2:180 lid 2: deze bestuurder is naast de bv hoofdelijk aansprakelijk voor een "tijdens hun bestuur verrichte rechtshandeling" op dit moment: de eerste opgave is nog niet gedaan of de afschriften van akte en aangehechte stukken (art. 2:204) ontbreken nog. -/
+/-- Art. 2:180 lid 1: de bestuurders deden wat moet: de vennootschap doen inschrijven en authentieke afschriften van de akte en van de aangehechte stukken (art. 2:204) neerleggen. Anders dan bij de nv is er geen opgave van kosten. -/
+@[artikel "2:180" 1]
+def art2_180_lid1_voldaan (ingeschreven afschriftAkte afschriftStukken : Bool) : Bool := art2_69_lid1_voldaan ingeschreven afschriftAkte afschriftStukken true
+
+/-- Art. 2:180 lid 2: deze bestuurder is naast de bv hoofdelijk aansprakelijk voor een "tijdens hun bestuur verrichte rechtshandeling waardoor de vennootschap wordt verbonden" (`bindt`) op dit moment: de eerste opgave is nog niet gedaan of de
+afschriften van lid 1 ontbreken nog. -/
 @[artikel "2:180" 1, artikel "2:180" 2]
-def art2_180_bestuurdersAansprakelijk (tijdensZijnBestuur opgave afschriftAkte afschriftStukken : Bool) : Bool :=
-  tijdensZijnBestuur && !(opgave && afschriftAkte && afschriftStukken)
+def art2_180_bestuurdersAansprakelijk (tijdensZijnBestuur opgave afschriftAkte afschriftStukken : Bool) (bindt : Bool := true) : Bool :=
+  bindt && tijdensZijnBestuur && !art2_180_lid1_voldaan opgave afschriftAkte afschriftStukken
 
 /-- **Is de bv opgegeven voor het register, dan is de bestuurder veilig, ook als er nog geen cent is gestort.** Bij een nv blijft hij aansprakelijk tot het minimumkapitaal en een kwart van de aandelen er is. De nv moet bovendien haar oprichtingskosten opgeven, de bv niet. Wie toen nog geen bestuurder was, betaalt niet. -/
 theorem art2_180_geenCent : art2_180_bestuurdersAansprakelijk true true true true = false ∧
     ({ gestort := 0, geplaatstBijOprichting := 100, daaropGestort := 0 } : Startstand).bestuurdersAansprakelijk true = true ∧
     art2_69_lid1_voldaan true true true false = false ∧ art2_180_bestuurdersAansprakelijk true false true true = true ∧ art2_180_bestuurdersAansprakelijk true true false true = true ∧
-    art2_180_bestuurdersAansprakelijk true true true false = true ∧ art2_180_bestuurdersAansprakelijk false false true true = false := by decide
+    art2_180_bestuurdersAansprakelijk true true true false = true ∧ art2_180_bestuurdersAansprakelijk false false true true = false ∧ art2_180_bestuurdersAansprakelijk true false false false false = false ∧
+    art2_180_lid1_voldaan true true true = true ∧ art2_180_lid1_voldaan false true true = false ∧ art2_180_lid1_voldaan true false true = false ∧ art2_180_lid1_voldaan true true false = false := by decide
 
 /-! ## De bv wordt iets anders (art. 2:181 en 2:182) -/
 
@@ -247,10 +304,21 @@ structure Omzettingshouder where
   gevraagd : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 2:181 lid 2 en 3: hij heeft recht op schadeloosstelling. Bij omzetting in een nv geldt dat alleen voor aandelen zonder stem of winst; die vervallen dan als de omzetting ingaat. -/
+/-- Art. 2:181 lid 2 en 3: hij heeft recht op schadeloosstelling. Bij omzetting in een nv geldt dat alleen voor aandelen zonder stem of winst; die vervallen dan (`vervallen`). -/
 @[artikel "2:181" 2, artikel "2:181" 3]
 def Omzettingshouder.schadeloosstelling (h : Omzettingshouder) (nieuw : Rechtsvorm) : Bool :=
   (if nieuw == .naamlozeVennootschap then h.zonderStemOfWinst else [Rechtsvorm.vereniging, .stichting, .cooperatie, .onderlingeWaarborgmaatschappij].contains nieuw) && !h.ingestemd && h.schriftelijk && omzettingsverzoekOpTijd h.besluit h.meegedeeld h.gevraagd
+
+/-- Art. 2:181 lid 3, laatste zin: zijn aandelen zonder stem of winst "vervallen op het moment waarop de omzetting van kracht wordt", als hij bij omzetting in een nv om schadeloosstelling heeft verzocht. -/
+@[artikel "2:181" 3]
+def Omzettingshouder.vervallen (h : Omzettingshouder) (nieuw : Rechtsvorm) (vanKracht : Option Dag) (op : Dag) : Bool :=
+  nieuw == .naamlozeVennootschap && h.schadeloosstelling nieuw && vanKracht.any (· ≤ op)
+
+/-- **Wie geld vraagt voor zijn stemloze aandelen, is ze kwijt zodra de bv een nv is, en geen dag eerder.** Wie niets vraagt, houdt ze. Bij een omzetting in een vereniging zegt de wet niet dat aandelen vervallen: er zijn er dan geen meer. -/
+theorem art2_181_vervallen : let d := Datum.nr ⟨2026, 9, 1⟩; let h : Omzettingshouder := { besluit := d, meegedeeld := some d, gevraagd := some d, zonderStemOfWinst := true }
+    h.vervallen .naamlozeVennootschap (some (d + 60)) (d + 60) = true ∧ h.vervallen .naamlozeVennootschap (some (d + 60)) (d + 59) = false ∧ h.vervallen .naamlozeVennootschap none (d + 60) = false ∧
+    ({ h with gevraagd := none } : Omzettingshouder).vervallen .naamlozeVennootschap (some d) d = false ∧ ({ h with zonderStemOfWinst := false } : Omzettingshouder).vervallen .naamlozeVennootschap (some d) d = false ∧
+    h.vervallen .vereniging (some d) d = false := by decide +kernel
 
 /-- **Wie stemloze aandelen heeft, kan eruit stappen als de bv een nv wordt**, want een nv kent die aandelen niet. Een gewone aandeelhouder kan dat dan niet. Wordt een nv een bv, dan heeft niemand recht op geld. -/
 theorem art2_181_stemloos : let d := Datum.nr ⟨2026, 9, 1⟩; let h : Omzettingshouder := { besluit := d - 5, meegedeeld := some d, gevraagd := some (Datum.nr ⟨2026, 10, 1⟩) }
@@ -261,10 +329,10 @@ theorem art2_181_stemloos : let d := Datum.nr ⟨2026, 9, 1⟩; let h : Omzettin
     art2_71_wordtLid .cooperatie (h.schadeloosstelling .cooperatie) = false ∧ art2_71_wordtLid .cooperatie (({ h with gevraagd := none } : Omzettingshouder).schadeloosstelling .cooperatie) = true := by decide +kernel
 
 /-- Art. 2:181 lid 4: het voorstel noemt een deugdelijk vastgesteld bedrag: door onafhankelijke deskundigen, die een eigen waarderingsregel van partijen volgen en van wie het bericht met de oproeping meeging; of zonder deskundigen als statuten of
-overeenkomst een duidelijke maatstaf geven. -/
+overeenkomst een duidelijke maatstaf geven. Zijn er toch deskundigen, dan gelden de eisen aan hun bericht gewoon. -/
 @[artikel "2:181" 4]
 def art2_181_lid4_bedrag (inVoorstel deskundigen berichtMeegezonden : Bool) (volgensEigenRegel : Option Bool) (duidelijkeMaatstaf : Bool) : Bool :=
-  inVoorstel && ((deskundigen && berichtMeegezonden && volgensEigenRegel.getD true) || duidelijkeMaatstaf)
+  inVoorstel && if deskundigen then berichtMeegezonden && volgensEigenRegel.getD true else duidelijkeMaatstaf
 
 /-- Art. 2:181 lid 6: de rechter weigert de machtiging ook als de belangen van houders van stemrechtloze en winstrechtloze aandelen onvoldoende zijn ontzien. -/
 @[artikel "2:181" 6]
@@ -279,7 +347,7 @@ theorem art2_181_lid6_vergeten :
         rechtspersoonVerzoektMetNotarieelOntwerp := true, machtigingVerleend := true, notarisVerklaartMachtiging := true }
     (art2_181_lid6_toets o false).vormNa = .vereniging ∧ (art2_181_lid6_toets o true).vormNa = .beslotenVennootschap ∧ (art2_181_lid6_toets { o with oud := .naamlozeVennootschap } true).vormNa = .vereniging ∧ (art2_181_lid6_toets { o with belangenTegenstemmersOnvoldoende := true } false).vormNa = .beslotenVennootschap ∧
     art2_181_lid4_bedrag true true true none false = true ∧ art2_181_lid4_bedrag true true false none false = false ∧ art2_181_lid4_bedrag true true true (some false) false = false ∧ art2_181_lid4_bedrag true false false none true = true ∧ art2_181_lid4_bedrag false true true none true = false ∧
-    art2_181_lid4_bedrag true false true none false = false := by decide
+    art2_181_lid4_bedrag true false true none false = false ∧ art2_181_lid4_bedrag true true false none true = false ∧ art2_181_lid4_bedrag true true true (some false) true = false := by decide
 
 /-- Art. 2:182 lid 1: voor deze omzetting geldt het verzet van schuldeisers. -/
 @[artikel "2:182" 1]
@@ -289,17 +357,25 @@ def art2_182_verzet (nieuw : Rechtsvorm) : Bool := [Rechtsvorm.vereniging, .stic
 @[artikel "2:182" 1, artikel "2:182" 3, artikel "2:182" 5]
 def art2_182_vanKracht (nieuw : Rechtsvorm) (aangekondigd : Option Dag) (lopendVerzet : Nat) (op : Dag) : Bool := !art2_182_verzet nieuw || ({ aangekondigd, lopendVerzet } : Verminderingsverzet).vanKracht op
 
-/-- Art. 2:182 lid 2 en 4: het verzet is gegrond: de schuldeiser heeft niet genoeg waarborgen, het vermogen biedt geen zekerheid, en de bv gaf ook binnen de termijn van de rechter geen waarborg. -/
-@[artikel "2:182" 2, artikel "2:182" 4]
-def art2_182_gegrond (alGenoegWaarborg vermogenGenoeg waarborgGegeven : Bool) : Bool := art2_100_gegrond true alGenoegWaarborg vermogenGenoeg waarborgGegeven
+/-- Art. 2:182 lid 2–4: de rechter verklaart het verzet gegrond: het gaat om een omzetting van lid 1, het verzoek kwam binnen twee maanden na de aankondiging "met vermelding van de waarborg die wordt verlangd", de schuldeiser heeft niet genoeg waarborgen,
+het vermogen biedt geen zekerheid, en de bv gaf ook binnen de termijn van de rechter geen waarborg. -/
+@[artikel "2:182" 2, artikel "2:182" 3, artikel "2:182" 4]
+def art2_182_gegrond (nieuw : Rechtsvorm) (aangekondigd : Option Dag) (ingediend : Dag) (waarborgVermeld alGenoegWaarborg vermogenGenoeg waarborgGegeven : Bool) : Bool :=
+  art2_182_verzet nieuw && ({ aangekondigd } : Verminderingsverzet).gegrond ingediend waarborgVermeld true alGenoegWaarborg vermogenGenoeg waarborgGegeven
 
 attribute [artikel "2:182" 4] art2_100_lid4_bevelWaarborg
 
 /-- **Een schuldeiser van een bv die stichting wordt, hoeft niet uit te leggen waarom hij zich zorgen maakt.** Bij een kapitaalvermindering van een nv moet hij die twijfel wel aannemelijk maken (art. 2:100 lid 3). Wordt de bv een nv, dan is er geen verzet. -/
 theorem art2_182_zorgen : let d := Datum.nr ⟨2026, 9, 1⟩
-    art2_182_gegrond false false false = true ∧ art2_100_gegrond false false false false = false ∧ art2_182_gegrond true false false = false ∧ art2_182_gegrond false true false = false ∧ art2_182_gegrond false false true = false ∧
+    art2_182_gegrond .stichting (some d) d true false false false = true ∧ ({ aangekondigd := some d } : Verminderingsverzet).gegrond d true false false false false = false ∧ art2_182_gegrond .stichting (some d) d true true false false = false ∧
+    art2_182_gegrond .stichting (some d) d true false true false = false ∧ art2_182_gegrond .stichting (some d) d true false false true = false ∧
     art2_182_vanKracht .stichting (some d) 0 (Datum.nr ⟨2026, 11, 2⟩) = false ∧ art2_182_vanKracht .stichting (some d) 0 (Datum.nr ⟨2026, 11, 3⟩) = true ∧ art2_182_vanKracht .vereniging (some d) 1 (Datum.nr ⟨2027, 11, 3⟩) = false ∧ art2_182_vanKracht .cooperatie none 0 (d + 999) = false ∧
     art2_182_vanKracht .onderlingeWaarborgmaatschappij none 0 (d + 999) = false ∧ art2_182_vanKracht .naamlozeVennootschap none 0 d = true ∧ art2_100_lid4_bevelWaarborg true true = true := by decide +kernel
+
+/-- **Wie te laat komt of niet zegt welke waarborg hij wil, verliest zijn verzet.** De twee maanden na 1 september lopen tot en met maandag 2 november, omdat 1 november een zondag is. Tegen een omzetting in een nv kan geen schuldeiser in verzet. -/
+theorem art2_182_teLaat : let d := Datum.nr ⟨2026, 9, 1⟩
+    art2_182_gegrond .vereniging (some d) (Datum.nr ⟨2026, 11, 2⟩) true false false false = true ∧ art2_182_gegrond .vereniging (some d) (Datum.nr ⟨2026, 11, 3⟩) true false false false = false ∧
+    art2_182_gegrond .vereniging (some d) d false false false false = false ∧ art2_182_gegrond .naamlozeVennootschap (some d) d true false false false = false := by decide +kernel
 
 /-! ## Iets anders wordt een bv (art. 2:183) -/
 
@@ -307,21 +383,32 @@ theorem art2_182_zorgen : let d := Datum.nr ⟨2026, 9, 1⟩
 attribute [artikel "2:183" 1] art2_72_lid2_stukken
 attribute [artikel "2:183" 2] art2_72_lid3_kanDoorgaan
 
-/-- Een lid dat door omzetting aandeelhouder van de bv wordt. -/
+/-- Wie na de omzetting een recht op een aandeel in de bv heeft: "een aandeelhouder, een vruchtgebruiker en een pandhouder". -/
 @[artikel "2:183" 3]
 structure NieuweAandeelhouder where
+  /-- Hij heeft het aandeel zelf; `false`: hij is vruchtgebruiker of pandhouder. -/
+  houder : Bool := true
   /-- Ingeschreven in het register van art. 2:194. -/
   ingeschreven : Bool := false
-  /-- Er zijn aandeelbewijzen uitgegeven; `some b`: hij gaf ze al dan niet aan de vennootschap af. -/
+  /-- Er zijn aandeelbewijzen uitgegeven; `some b`: zij zijn al dan niet aan de vennootschap afgegeven. -/
   bewijsAfgegeven : Option Bool := none
   /-- Hij krijgt stemrechtloze of winstrechtloze aandelen. -/
   zonderStemOfWinst : Bool := false
   stemtDaarmeeIn : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:183 lid 3: (hij kan zijn rechten uitoefenen, deze aandelen konden aan hem worden uitgegeven). -/
+/-- Art. 2:183 lid 3, laatste zin: hij kan worden ingeschreven: bestaan er aandeelbewijzen, dan alleen "tegen afgifte" daarvan. -/
 @[artikel "2:183" 3]
-def NieuweAandeelhouder.stand (n : NieuweAandeelhouder) : Bool × Bool := (n.ingeschreven && n.bewijsAfgegeven.getD true, !n.zonderStemOfWinst || n.stemtDaarmeeIn)
+def NieuweAandeelhouder.inschrijvingKan (n : NieuweAandeelhouder) : Bool := n.bewijsAfgegeven.getD true
+
+/-- Art. 2:183 lid 3: (hij kan de rechten uit het aandeel uitoefenen, deze aandelen konden aan hem worden uitgegeven). Een inschrijving zonder afgifte van het bewijs telt niet. De instemming gaat over uitgifte, dus over de aandeelhouder. -/
+@[artikel "2:183" 3]
+def NieuweAandeelhouder.stand (n : NieuweAandeelhouder) : Bool × Bool := (n.ingeschreven && n.inschrijvingKan, !n.houder || !n.zonderStemOfWinst || n.stemtDaarmeeIn)
+
+/-- **Ook een pandhouder moet na de omzetting eerst in het register staan.** Zolang het oude aandeelbewijs niet terug is, komt niemand erin. -/
+theorem art2_183_pandhouder : let p : NieuweAandeelhouder := { houder := false, zonderStemOfWinst := true }
+    p.stand = (false, true) ∧ ({ p with ingeschreven := true } : NieuweAandeelhouder).stand = (true, true) ∧ p.inschrijvingKan = true ∧ ({ p with bewijsAfgegeven := some false } : NieuweAandeelhouder).inschrijvingKan = false ∧
+    ({ p with bewijsAfgegeven := some true } : NieuweAandeelhouder).inschrijvingKan = true := by decide
 
 /-- **Een coöperatie wordt makkelijker een bv dan een nv: er hoeft geen accountant naar het vermogen te kijken.** Wel moet ieder lid dat moet bijbetalen instemmen, en niemand krijgt tegen zijn zin een aandeel zonder stem. -/
 theorem art2_183_cooperatie : let o : OmzettingRechtspersoon := { oud := .cooperatie, nieuw := .beslotenVennootschap }; let d := Datum.nr ⟨2026, 9, 1⟩

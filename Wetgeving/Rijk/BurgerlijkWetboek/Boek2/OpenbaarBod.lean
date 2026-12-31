@@ -368,9 +368,9 @@ def art2_359c_lid9_overgang (consigneertAlles pandOfVruchtgebruik : Bool) : Bool
 @[artikel "2:359c" 9]
 def art2_359c_lid9_beslag (mededeling beslagBekend : Bool) : Bool := art2_92a_lid8_beslag mededeling beslagBekend
 
-/-- Art. 2:359c lid 9, vierde zin: na de overgang kan aan aandeel- en dividendbewijzen waarop daarna uitkeringen betaalbaar zijn gesteld, geen recht jegens de
+/-- Art. 2:359c lid 9, vierde zin, en met dezelfde woorden 2:92a lid 8 en 2:201a lid 8: na de overgang kan aan aandeel- en dividendbewijzen waarop daarna uitkeringen betaalbaar zijn gesteld, geen recht jegens de
 vennootschap meer worden ontleend. Geeft of dat recht nog bestaat. `overgegaan`, `uitkeringNaOvergang`: de feiten. -/
-@[artikel "2:359c" 9]
+@[artikel "2:359c" 9, artikel "2:92a" 8, artikel "2:201a" 8]
 def art2_359c_lid9_bewijsRecht (overgegaan uitkeringNaOvergang : Bool) : Bool := !(overgegaan && uitkeringNaOvergang)
 
 /-! ## Overneming door de minderheid (art. 2:359d) -/

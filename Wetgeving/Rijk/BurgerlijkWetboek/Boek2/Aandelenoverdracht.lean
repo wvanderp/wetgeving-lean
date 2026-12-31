@@ -273,11 +273,11 @@ theorem art2_87a_onherroepelijk (u : Uitsluitingsstand) (op later : Dag) (h : op
 /-- Wat er over het stemrecht is afgesproken bij de vestiging van vruchtgebruik of pand op een aandeel. -/
 @[artikel "2:88" 3, artikel "2:89" 3]
 structure Stemrechtafspraak where
-  /-- Bij de vestiging is bepaald dat het stemrecht overgaat. -/
+  /-- Bij de vestiging is bepaald dat het stemrecht overgaat. Bij de bv kan dat ook later (`LatereStemafspraak`). -/
   bepaald : Bool := false
   /-- Aan deze vruchtgebruiker of pandhouder kunnen de aandelen vrij worden overgedragen. -/
   vrijOverdraagbaar : Bool := false
-  /-- Het orgaan dat over overdrachten gaat, of anders de algemene vergadering, keurde de bepaling goed. -/
+  /-- Het orgaan dat over overdrachten gaat (bij de bv: een in de statuten hiervoor aangewezen orgaan), of anders de algemene vergadering, keurde de bepaling goed. -/
   goedgekeurd : Bool := false
   /-- Het vruchtgebruik of pand is op een ander overgegaan; `some b`: dat orgaan keurde de overgang van het stemrecht wel of niet goed. -/
   overgegaan : Option Bool := none
@@ -696,6 +696,13 @@ structure Overnamebericht where
   /-- Hij kondigt het ook aan in een landelijk verspreid dagblad. -/
   dagblad : Bool
   deriving DecidableEq, Repr
+
+/-- Art. 2:92a lid 7: het bericht noemt "de dag en plaats van betaalbaarstelling en de prijs". -/
+@[artikel "2:92a" 7]
+def art2_92a_lid7_inhoud (dag plaats prijs : Bool) : Bool := dag && plaats && prijs
+
+/-- **Een brief "u wordt uitgekocht, bedrag volgt" is niet genoeg.** Elk van de drie gegevens is nodig. -/
+theorem art2_92a_lid7_brief : art2_92a_lid7_inhoud true true true = true ∧ art2_92a_lid7_inhoud true true false = false ∧ art2_92a_lid7_inhoud true false true = false ∧ art2_92a_lid7_inhoud false true true = false := by decide
 
 /-- Art. 2:92a lid 7: staat het bevel tot overdracht bij gewijsde vast, dan deelt de overnemer de dag en plaats van betaalbaarstelling en
 de prijs schriftelijk mee aan de houders "van wie hij het adres kent", en kondigt hij ze aan in een landelijk verspreid dagblad,
