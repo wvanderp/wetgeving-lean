@@ -47,11 +47,12 @@ dat `art7_337_lid1_geldt` dezelfde uitkomst geeft als lid 2 (in de stelling `art
    "staat of eigenschap". Wij lezen de bijzin bij beide. Andere lezing (de grammatica): alleen bij de andere omstandigheid. Dan is een
    staat die de pachter zelf veroorzaakte een gebrek, en kan hij op 7:343 ontbinden voor wat hij zelf deed, terwijl 7:339 lid 2 hem de
    herstelplicht al ontneemt. Dat wijkt af van de bedoeling van de regel; daarom deze lezing. De grammatica is hier de onzekere kant.
-4. *7:337 lid 3 (twijfel):* de uitsluiting geldt voor beide takken van lid 2, de staat en de andere omstandigheid. Een stoornis door derden
-   zonder bewering van recht, en een bewering zonder stoornis, zijn geen gebrek; beide samen niet (`stoornisDerden != bewering`).
-   De tekst spreekt over de stoornis, niet over een staat die er naast bestaat. Dus: heeft de zaak een staat en is er alleen een
-   stoornis door derden, dan telt de staat ook niet mee (de uitsluiting op de staat-tak is onze lezing). Andere lezing: de staat blijft
-   een gebrek op zichzelf. Een staat én een stoornis samen met een bewering (de stoornis is dan niet uitgesloten) telt wel mee.
+4. *7:337 lid 3 (lezing, twijfel):* de uitsluiting is op de stoornis, niet op de staat. Een feitelijke stoornis door derden zonder bewering
+   van recht, en een bewering zonder stoornis, zijn als andere omstandigheid geen gebrek; beide samen niet (`stoornisDerden != bewering`).
+   Een staat die er los naast bestaat, wordt door die zin niet uitgesloten: met een staat blijft het gebrek bestaan, ook bij een
+   stoornis door derden of een bewering. Het causale "waardoor" van lid 2 (de staat of omstandigheid veroorzaakt het ontbreken van genot)
+   is niet gemodelleerd; `genotNietVerwacht` veronderstelt het (twijfel). Andere lezing: de uitsluiting geldt ook voor de staat in dat
+   geval; dan moet de staat-tak naast een stoornis door derden onderuit.
 5. *7:339 lid 3, verhaal:* het bedrag is het minimum van de gemaakte en de redelijke kosten, en alleen bij verzuim van een bestaande
    plicht. De verrekening met de pachtprijs is de wijze van verhalen en niet gemodelleerd.
 6. *7:341, "toen":* "kende of had behoren te kennen" en "te kennen gegeven" gaan over het moment van het aangaan. Andere lezing:
@@ -180,17 +181,17 @@ structure Gebrekfeiten where
 def art7_337_lid3_bewering (g : Gebrekfeiten) : Bool := art7_344_lid1_vordering g.vordering
 
 /-- Art. 7:337 lid 3: een feitelijke stoornis door derden zonder bewering van recht, of een bewering van recht zonder feitelijke stoornis,
-is geen gebrek. Zijn beide er, dan geldt lid 3 niet. De uitsluiting geldt voor beide takken van lid 2 (lezing 4). -/
+is geen gebrek. Zijn beide er, dan geldt lid 3 niet. De uitsluiting geldt voor de andere omstandigheid, niet voor de staat (lezing 4). -/
 @[artikel "7:337" 3]
 def art7_337_lid3_uitgesloten (g : Gebrekfeiten) : Bool := g.stoornisDerden != art7_337_lid3_bewering g
 
 /-- Art. 7:337 lid 2: is er een gebrek? Een staat of eigenschap van de zaak, of een andere omstandigheid, die niet aan de pachter is toe te
-rekenen en waardoor het genot ontbreekt dat de pachter mag verwachten (lezing 3). Lid 3 sluit de stoornis door derden en de bewering van
-recht uit, op beide takken (lezing 4). -/
+rekenen en waardoor het genot ontbreekt dat de pachter mag verwachten (lezing 3). Lid 3 sluit op de andere omstandigheid de stoornis door derden en de bewering van
+recht uit; een staat valt daar niet onder (lezing 4). -/
 @[artikel "7:337" 2]
 def art7_337_lid2_gebrek (g : Gebrekfeiten) : Bool :=
-  g.genotNietVerwacht && !g.aanPachterToerekenbaar && !art7_337_lid3_uitgesloten g &&
-    (g.staatOfEigenschap || g.andereOmstandigheid)
+  g.genotNietVerwacht && !g.aanPachterToerekenbaar &&
+    (g.staatOfEigenschap || (g.andereOmstandigheid && !art7_337_lid3_uitgesloten g))
 
 /-- Art. 7:337 lid 1: de verpachter heeft met betrekking tot gebreken de verplichtingen van deze afdeling. Die gelden dus alleen als er
 een gebrek is in de zin van lid 2 (zie de kop). -/
@@ -198,7 +199,7 @@ een gebrek is in de zin van lid 2 (zie de kop). -/
 def art7_337_lid1_geldt (g : Gebrekfeiten) : Bool := art7_337_lid2_gebrek g
 
 /-- **Een gebrek is een staat of een andere omstandigheid die niet aan de pachter is toe te rekenen, en die het genot wegneemt dat de
-pachter mocht verwachten. Een stoornis door een derde of een bewering van recht zonder de andere is geen gebrek, op beide takken (lid 3).
+pachter mocht verwachten. Een stoornis door een derde of een bewering van recht zonder de andere is als andere omstandigheid geen gebrek (lid 3); een staat blijft staan.
 Een staat die de pachter zelf veroorzaakte, is geen gebrek (lezing 3).** -/
 theorem art7_337_gebrek :
     let v : Derdenvordering := { uitwinningOfRecht := true, nietMogenBelast := true }
@@ -210,8 +211,8 @@ theorem art7_337_gebrek :
     art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, stoornisDerden := true } = false ∧
     art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, vordering := v } = false ∧
     art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, stoornisDerden := true, vordering := v } = true ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, stoornisDerden := true } = false ∧
-    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, vordering := v } = false ∧
+    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, stoornisDerden := true } = true ∧
+    art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, vordering := v } = true ∧
     art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true, stoornisDerden := true, vordering := v } = true ∧
     art7_337_lid1_geldt { genotNietVerwacht := true, staatOfEigenschap := true } = art7_337_lid2_gebrek { genotNietVerwacht := true, staatOfEigenschap := true } := by
   decide
@@ -488,14 +489,15 @@ theorem art7_344_vrijwaring :
     art7_344_lid3_kosten true false v true true 100 50 = 0 := by
   decide
 
-/-- **De bewering van art. 7:337 lid 3 is de vordering van art. 7:344 lid 1, met dezelfde feiten. Een stoornis door derden telt daardoor
-alleen als gebrek als er geen vordering van 7:344 bij is; een vordering van 7:344 met de kennisgeving geeft de plicht van 7:344.** -/
+/-- **De bewering van art. 7:337 lid 3 is de vordering van art. 7:344 lid 1, met dezelfde feiten. Een feitelijke stoornis door derden zonder
+bewering van recht als bedoeld in art. 7:344 is geen gebrek (lid 3). Een vordering die 7:344 niet toelaat, telt dus niet als bewering.** -/
 theorem art7_344_337_koppel :
     let v : Derdenvordering := { uitwinningOfRecht := true, nietMogenBelast := true }
     let w : Derdenvordering := { v with nietMogenBelast := false }
-    art7_337_lid3_bewering { vordering := v } = art7_344_lid1_vordering v ∧
-    art7_337_lid3_bewering { vordering := w } = art7_344_lid1_vordering w ∧
-    art7_344_lid1_plicht v true = art7_337_lid3_bewering { vordering := v } ∧
+    let u : Derdenvordering := { v with uitwinningOfRecht := false }
+    art7_337_lid3_bewering { vordering := w } = false ∧
+    art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := u } = true ∧
+    art7_344_lid1_plicht w true = false ∧
     art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := w } = true ∧
     art7_337_lid3_uitgesloten { stoornisDerden := true, vordering := v } = false ∧
     art7_337_lid2_gebrek { genotNietVerwacht := true, andereOmstandigheid := true, vordering := v } = false := by
