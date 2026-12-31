@@ -36,7 +36,7 @@ def OmzettingsbesluitVorm.voldoet (vorm : Rechtsvorm) (notarieleAkte : Bool) : O
   | .aandeelhouders w voorstel allen advies => w.aangenomen &&
       ((vorm == .naamlozeVennootschap && art2_123_kanBesluiten voorstel w.stemming) ||
         (vorm == .beslotenVennootschap && art2_233_kanBesluiten voorstel allen advies))
-  | .stichtingsorgaan toe => vorm == .stichting && (art2_293_wijziging toe notarieleAkte false).1
+  | .stichtingsorgaan toe => vorm == .stichting && (art2_293_wijziging toe notarieleAkte false false).1
 
 /-- De stemmen op het besluit: (voor, uitgebracht). Een stichting heeft geen leden die stemmen. -/
 def OmzettingsbesluitVorm.stemmen : OmzettingsbesluitVorm → Nat × Nat

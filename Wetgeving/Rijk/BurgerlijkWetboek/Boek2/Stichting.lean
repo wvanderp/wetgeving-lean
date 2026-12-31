@@ -263,7 +263,7 @@ attribute [artikel "2:292a" 1] art2_140_raad
 attribute [artikel "2:292a" 2, artikel "2:292a" 6] Toezichttaak.vanRaad
 attribute [artikel "2:292a" 10, artikel "2:292a" 11] art2_141_geinformeerd
 
-/-- Art. 2:292a lid 3: de bestuurder is op deze dag geschorst: door een raad die dat mag, en sindsdien niet opgeheven door "het orgaan dat of de persoon die bevoegd is tot benoeming" (`benoemer`, als nummer). `opgeheven`: elke opheffing, met wie dat deed. De
+/-- Art. 2:292a lid 3: de bestuurder is op deze dag geschorst: door een raad die dat mag, en sindsdien niet opgeheven door "het orgaan dat of de persoon die bevoegd is tot benoeming" (`benoemer`, als nummer). `geschorstOp`: de laatste schorsing; `opgeheven`: elke opheffing, met wie dat deed. De
 raad kan "te allen tijde" opnieuw schorsen. -/
 @[artikel "2:292a" 3]
 def art2_292a_lid3_geschorst (raadBestaat statutenAnders : Bool) (geschorstOp : Option Dag) (benoemer : Nat) (opgeheven : List (Dag × Nat)) (op : Dag) : Bool :=
@@ -597,10 +597,11 @@ theorem art2_300a_penningmeester (b : Bestuursbeleid) (d : Dag) (hk : b.kennelij
   simp [Bestuursbeleid.persoonlijkStichting, Bestuursbeleid.aansprakelijkStichting, Stichtingsprofiel.strenger, Stichtingsprofiel.tellendeVerzuimen, Cijferplicht.uitPublicatieplicht, Bestuursbeleid.aansprakelijk, Bestuursbeleid.verzuim, Bestuursbeleid.kennelijkInPeriode,
     Aangesprokene.meeAansprakelijk, art2_9_aansprakelijk, hk, hc, hn, hv']
 
-/-- **Een belaste stichting met een klein bedrijf hoeft haar cijfers niet te publiceren, en dan levert zwijgen ook geen vermoeden op.** Is zij groot genoeg voor titel 9, dan wel. -/
+/-- **Een belaste stichting met een klein bedrijf hoeft haar cijfers niet te publiceren, en dan levert zwijgen ook geen vermoeden op.** Is zij groot genoeg voor titel 9, of een betaalinstelling, dan wel. -/
 theorem art2_300a_nietGepubliceerd : let b : Bestuursbeleid := { failliet := Datum.nr ⟨2026, 9, 1⟩, cijfers := [{ plicht := .publicatie (Datum.nr ⟨2024, 12, 31⟩) none none }] }
     let groot : Ondernemingsfeiten := { inHandelsregister := true, omzetten := [8000000, 8000000] }
     b.verzuim = true ∧ b.aansprakelijkStichting { vennootschapsbelasting := true, onderneming := { inHandelsregister := true, omzetten := [100000, 100000] } } = false ∧ b.aansprakelijkStichting { vennootschapsbelasting := true } = false ∧ b.aansprakelijkStichting { vennootschapsbelasting := true, onderneming := groot } = true ∧ b.aansprakelijkStichting { onderneming := groot } = false ∧
+    b.aansprakelijkStichting { vennootschapsbelasting := true, onderneming := { inHandelsregister := true, omzetten := [100000, 100000], bankOfBetaalinstelling := true } } = true ∧
     b.aansprakelijkStichting { wettelijkeVerantwoording := true, onderneming := { groot with andereOpenbareVerantwoording := true } } = false := by decide +kernel
 
 /-- Kennelijk wanbestuur dat het faillissement veroorzaakte, telt bij elke stichting. Misleidende cijfers brengen alleen het bestuur van een stichting als bedoeld in lid 2 in de problemen, en haar commissarissen alleen bij de jaarrekening. -/

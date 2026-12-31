@@ -98,15 +98,17 @@ structure Ondernemingsfeiten where
   omzetten : List Nat := []
   /-- De wet eist al een gelijkwaardige verantwoording en die is openbaar. -/
   andereOpenbareVerantwoording : Bool := false
+  /-- Lid 1, tweede zin: zij is een bank (art. 2:415), betaalinstelling of elektronischgeldinstelling; dan geldt titel 9 "Ongeacht hun rechtsvorm". -/
+  bankOfBetaalinstelling : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 2:360 lid 1 en 3: titel 9 (jaarrekening en bestuursverslag) geldt. Bij een stichting of vereniging pas bij twee jaar op rij minstens de helft van de omzetgrens
-van art. 2:396. De personenvennootschap van lid 2, met alleen buitenlandse kapitaalvennootschappen als vennoot, valt buiten dit model. -/
+van art. 2:396, of als zij een bank of betaalinstelling is. De personenvennootschap van lid 2, met alleen buitenlandse kapitaalvennootschappen als vennoot, en een bank in de vorm van een personenvennootschap vallen buiten dit model. -/
 @[artikel "2:360" 1, artikel "2:360" 3]
 def art2_360_titel9 (f : Ondernemingsfeiten) : Rechtsvorm → Bool
   | .cooperatie | .onderlingeWaarborgmaatschappij | .naamlozeVennootschap | .beslotenVennootschap => true
-  | .stichting | .vereniging => f.inHandelsregister && !f.andereOpenbareVerantwoording &&
-      tweeJaarOpRij false (f.omzetten.map fun o => decide (art2_396_omzetgrens ≤ 2 * o))
+  | .stichting | .vereniging => f.bankOfBetaalinstelling || (f.inHandelsregister && !f.andereOpenbareVerantwoording &&
+      tweeJaarOpRij false (f.omzetten.map fun o => decide (art2_396_omzetgrens ≤ 2 * o)))
   | .personenvennootschap | .natuurlijkPersoon => false
 
 /-- **Zonder rechtspersoonlijkheid geen jaarrekening volgens titel 9**, afgezien van lid 2. -/
@@ -117,7 +119,7 @@ theorem art2_360_alleenRechtspersonen (f : Ondernemingsfeiten) (r : Rechtsvorm) 
 theorem art2_360_stichting : art2_360_titel9 { inHandelsregister := true, omzetten := [7500000] } .stichting = false ∧
     art2_360_titel9 { inHandelsregister := true, omzetten := [7500000, 7500000] } .stichting = true ∧
     art2_360_titel9 { inHandelsregister := true, omzetten := [7499999, 7500000] } .stichting = false ∧
-    art2_360_titel9 {} .beslotenVennootschap = true := by decide
+    art2_360_titel9 {} .beslotenVennootschap = true ∧ art2_360_titel9 { bankOfBetaalinstelling := true } .stichting = true ∧ art2_360_titel9 {} .stichting = false := by decide
 
 /-! ## Wat er in staat (art. 2:361, 2:362, 2:392 en 2:405) -/
 

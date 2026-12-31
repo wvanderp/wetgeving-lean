@@ -414,11 +414,11 @@ Gekozen lezingen:
 - **2:287**: de zetel van de notaris geldt alleen als de statuten er geen noemen; dat 2:286 lid 4 er een eist, maakt het artikel niet zinloos.
 - **2:290**: alleen uitkeringen van niet meer dan een kwart horen in het eigen register, zoals er staat.
 - **2:292 lid 2**: een losse bestuurder zonder statutaire bevoegdheid bindt de stichting nooit; schijn van bevoegdheid (3:61) blijft buiten de regel.
-- **2:296**: loopt er een geding over ontbinding, dan kan de rechtbank ambtshalve wijzigen of vernietigen, ook als iemand dat vroeg die het zelf niet mag vragen.
+- **2:296**: loopt er een geding over ontbinding op grond van 2:21 of 2:301 lid 1 onder a, dan kan de rechtbank ambtshalve wijzigen of vernietigen, ook als iemand dat vroeg die het zelf niet mag vragen.
 - **2:295**: "te allen tijde": de termijn van een jaar van 2:15 lid 5 geldt niet.
 - **2:297a lid 1**: de cijfers voor de grens worden als invoer gegeven, met de bedrijfsopbrengsten of baten die de stichting volgens bijzondere wetgeving in haar verantwoording opneemt, in plaats van de omzet. Dat 2:398 lid 5 geldt, is niet uitgewerkt.
 - **2:300 lid 1**: een kleine stichting hoeft ook de overige gegevens niet toe te voegen, omdat 2:396 lid 7 ook 2:392 opzijzet. Andere lezing: het lid noemt 2:396 lid 7 alleen voor het bestuursverslag.
-- **2:300a lid 2**: een gemiste publicatie geeft alleen een vermoeden als titel 9 voor de stichting geldt (2:360 lid 3); anders had zij uit 2:394 geen verplichting. Voor de administratie van 2:10 geldt het altijd.
+- **2:300a lid 2**: een gemiste publicatie geeft alleen een vermoeden als titel 9 voor de stichting geldt (2:360 lid 1 en 3); anders had zij uit 2:394 geen verplichting. Een verzuim van 2:10 telt bij elke stichting van lid 2.
 - **2:301 lid 1**: het bestuur en de stichting zelf zijn als zodanig geen belanghebbende; een bestuurder kan dat voor zichzelf wel zijn.
 - **2:298 lid 3**: het verbod loopt tot en met dezelfde datum vijf jaar later.
 

@@ -175,6 +175,7 @@ theorem art2_220_eenProcent : let d := Datum.nr ⟨2026, 9, 1⟩; let v : Vergad
 theorem art2_220_statutair : let d := Datum.nr ⟨2026, 9, 5⟩; let v : Vergaderverzoek := { kapitaal := 1, geplaatst := 100, verzochtOp := some d }
     ({ v with vergaderingOp := some (d + 16) } : Vergaderverzoek).machtigingBv (some 14) false d = true ∧ ({ v with vergaderingOp := some (d + 14) } : Vergaderverzoek).machtigingBv (some 14) false d = false ∧
     ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv none false d = false ∧ ({ v with vergaderingOp := some (d + 31) } : Vergaderverzoek).machtigingBv none false d = true ∧ ({ v with vergaderingOp := some (d + 16) } : Vergaderverzoek).machtigingBv (some 14) false (d - 1) = false ∧
+    v.machtigingBv (some 14) false (d + 6) = false ∧ v.machtigingBv (some 14) false (d + 7) = true ∧ ({ v with verzochtOp := none } : Vergaderverzoek).machtigingBv (some 14) false (d + 90) = false ∧
     ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv (some 28) false d = false ∧ ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv (some 27) false d = true := by decide +kernel
 
 /-- **Een eenmans-bv hoeft nooit te vergaderen**: de jaarrekening tekenen is genoeg. Blijft alles uit, dan kan zelfs de kleinste aandeelhouder naar de rechter. -/

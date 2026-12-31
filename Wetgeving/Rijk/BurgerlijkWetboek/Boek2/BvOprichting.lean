@@ -35,7 +35,7 @@ vereist WetOpHetNotarisambt art "53c" voor art2_175a_werkdagen omdat "art. 2:175
 worden gestort, dan loopt de termijn nog niet. De dag zelf telt niet mee. -/
 @[artikel "2:175a" 3]
 def art2_175a_opTijd (werkdagen : Nat) (vormvereistenVervuld : Dag) (gestort : Option Dag) (klaar : Dag) : Bool :=
-  decide (AlgemeneTermijnenwet.werkdagenTussen (max vormvereistenVervuld (gestort.getD 0)) klaar < werkdagen)
+  decide (AlgemeneTermijnenwet.werkdagenTussen (gestort.elim vormvereistenVervuld (max vormvereistenVervuld)) klaar < werkdagen)
 
 /-- Art. 2:175a lid 3 en 4: de notaris deed op de dag `op` wat hij moest: klaar binnen de termijn, of die loopt nog, of het kon niet op tijd en de oprichters kennen de redenen voor de vertraging. -/
 @[artikel "2:175a" 3, artikel "2:175a" 4]

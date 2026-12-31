@@ -100,7 +100,7 @@ def art2_286_statutenInOrde (o : Organisatie) : Bool := o.statuten.any (art2_286
 /-- **Een stichting waarvan de notaris de zetel of het woord "stichting" vergat, is toch een stichting**; haar statuten zijn alleen niet in orde. Zonder doel is er geen stichting. -/
 theorem art2_285_gebrekkigeStatuten (s : Statuten) (d : String) : let o : Organisatie := { heeftLeden := false, bestemdVermogen := true, notarieleAkte := true, statuten := some { s with doel := some d, zetel := none } }
     art2_285_stichting o = true ∧ art2_286_statutenInOrde o = false ∧ art2_286_statutenInOrde { o with statuten := some { s with doel := some d }, woordStichtingInNaam := false } = false ∧
-    art2_285_stichting { o with statuten := some { s with doel := none } } = false ∧ art2_285_stichting { o with notarieleAkte := false } = false := by
+    art2_286_statutenInOrde { o with statuten := none } = false ∧ art2_285_stichting { o with statuten := some { s with doel := none } } = false ∧ art2_285_stichting { o with notarieleAkte := false } = false := by
   simp [art2_285_stichting, art2_286_statutenInOrde, art2_286_lid4_volledig]
 
 /-- Art. 2:287 bij een stichting: de zetel uit de statuten, of anders de standplaats van de notaris. Bij een vereniging alleen die uit de statuten. -/
