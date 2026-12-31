@@ -150,7 +150,8 @@ en opeisbare burgerlijke vruchten af. Voor de kosten en schade die na de vervull
 ontstonden gelden art. 3:120–3:124 overeenkomstig, ook de beperking door de rechter.
 De vruchten uit die tijd komen aan de schuldenaar toe; de ontvanger heeft ze dus niet genoten, en zij gaan niet
 van zijn vergoeding af (art. 3:120 lid 2). Kosten tot winning van die vruchten horen in `kostenVruchtenNaInroepen`,
-want ook hier moet hij de vruchten afgeven. -/
+want ook hier moet hij de vruchten afgeven. In de rekening horen alleen kosten die na de vervulling zijn ontstaan, ook bij
+winning: wat voor de vervulling is gezaaid, vergoedt dit lid niet, ook al is er daarna geoogst. -/
 @[artikel "6:24" 2]
 def art6_24_afrekenen (vrucht : Vruchtsoort) (afgescheiden opeisbaar : Bool)
     (vervulling ontstaan : Dag) (rekeningNaVervulling : Bezitsrekening)

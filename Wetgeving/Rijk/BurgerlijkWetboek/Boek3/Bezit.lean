@@ -39,20 +39,25 @@ def Houding.onmiddellijk (h : Houding) : Bool := !h.viaAnder
 theorem art3_107_verhuur : let verhuurder : Houding := ⟨true, true⟩; let huurder : Houding := ⟨false, false⟩; let onderverhuurder : Houding := ⟨false, true⟩
     (verhuurder.bezitter, verhuurder.onmiddellijk) = (true, false) ∧ (huurder.bezitter, huurder.onmiddellijk) = (false, true) ∧ (onderverhuurder.bezitter, onderverhuurder.onmiddellijk) = (false, false) := by decide
 
-/-- Waardoor de titel verandert waaronder iemand houdt (art. 3:111). -/
+/-- Waardoor de titel verandert waaronder iemand houdt (art. 3:111). `teGoederTrouw`: begint met de verandering bezit, is hij dan te goeder trouw (art. 3:118 lid 1)? Zonder bewijs van het tegendeel wel (lid 3). Gaat hij voor een ander houden, dan doet dat er niet toe. -/
 @[artikel "3:111"]
 inductive Titelverandering where
   /-- Een handeling van hem voor wie men houdt. `voortaanVoorZichzelf`: ja bij verkoop aan de huurder, nee als de verhuurder de zaak aan een derde verkoopt en de huurder voortaan voor die derde houdt. -/
-  | handelingVanDieAnder (voortaanVoorZichzelf : Bool)
+  | handelingVanDieAnder (voortaanVoorZichzelf : Bool) (teGoederTrouw : Bool := true)
   /-- Tegenspraak van diens recht. Alleen anders gaan denken is geen tegenspraak. -/
-  | tegenspraak
+  | tegenspraak (teGoederTrouw : Bool := true)
   deriving DecidableEq, Repr
 
 /-- Houdt hij na de verandering voor zichzelf? -/
 @[artikel "3:111"]
 def Titelverandering.voorZichzelf : Titelverandering → Bool
-  | .handelingVanDieAnder voortaanVoorZichzelf => voortaanVoorZichzelf
-  | .tegenspraak => true
+  | .handelingVanDieAnder voortaanVoorZichzelf _ => voortaanVoorZichzelf
+  | .tegenspraak _ => true
+
+/-- Is hij te goeder trouw als hij door deze verandering gaat bezitten? -/
+@[artikel "3:111", artikel "3:118" 1]
+def Titelverandering.teGoederTrouw : Titelverandering → Bool
+  | .handelingVanDieAnder _ teGoederTrouw | .tegenspraak teGoederTrouw => teGoederTrouw
 
 /-- Wat er over het houden vaststaat op de dag waarop wordt getoetst (art. 3:108–3:111). -/
 @[artikel "3:108", artikel "3:109", artikel "3:110", artikel "3:111"]
@@ -63,31 +68,31 @@ structure Houdfeiten where
   rechtsverhoudingTotHoudenVoorAnder : Bool := false
   /-- Art. 3:111: begonnen als houder krachtens een rechtsverhouding, zoals huur of lening. -/
   begonnenAlsHouder : Bool := false
-  /-- Art. 3:111: de veranderingen die zijn gebleken, elk met haar dag en op volgorde, tot en met de dag waarop wordt getoetst. -/
+  /-- Art. 3:111: de veranderingen die zijn gebleken, elk met haar dag en op volgorde, tot en met de dag waarop wordt getoetst. Ook van wie voor zichzelf begon, zoals een dief die de zaak later van de eigenaar huurt. -/
   veranderingen : List (Dag × Titelverandering) := []
   deriving DecidableEq, Repr
 
-/-- Art. 3:111: sinds welke dag houdt wie voor een ander begon, voortaan voor zichzelf? `none`: hij houdt nog, of weer, voor een ander. Een tweede tegenspraak verschuift die dag niet. -/
-@[artikel "3:111"]
-def Houdfeiten.omslag (h : Houdfeiten) : Option (Dag × Titelverandering) :=
-  h.veranderingen.foldl (fun sinds v => if v.2.voorZichzelf then sinds.or (some v) else none) none
+/-- Begon hij met houden voor een ander: krachtens een rechtsverhouding (art. 3:111) of langs art. 3:110? -/
+@[artikel "3:110", artikel "3:111"]
+def Houdfeiten.begonVoorAnder (h : Houdfeiten) : Bool := h.begonnenAlsHouder || h.rechtsverhoudingTotHoudenVoorAnder
 
-/-- Art. 3:108–3:111: houdt hij voor zichzelf? Zonder bewijs van het tegendeel wel. Wie voor een ander begon, ook langs art. 3:110, gaat daarmee door tot blijkt dat hij voortaan voor zichzelf houdt. -/
+/-- Art. 3:108–3:111: houdt hij voor zichzelf? Zonder bewijs van het tegendeel wel. Wie voor een ander begon, ook langs art. 3:110, gaat daarmee door tot blijkt dat hij voortaan voor zichzelf houdt. Van meer veranderingen beslist de laatste. -/
 @[artikel "3:108", artikel "3:109", artikel "3:110", artikel "3:111"]
 def Houdfeiten.voorZichzelf (h : Houdfeiten) : Bool :=
-  !h.bewezenVoorAnder && (!(h.begonnenAlsHouder || h.rechtsverhoudingTotHoudenVoorAnder) || h.omslag.isSome)
+  !h.bewezenVoorAnder && h.veranderingen.foldl (fun _ v => v.2.voorZichzelf) (!h.begonVoorAnder)
 
 /-- **Wie iets leent, wordt niet vanzelf bezitter, hoe lang hij het ook houdt.** Daarvoor moet hij de eigenaar tegenspreken of moet de eigenaar iets doen. -/
 theorem art3_111_lener (h : Houdfeiten) (h1 : h.begonnenAlsHouder = true) (h2 : h.veranderingen = []) : h.voorZichzelf = false := by
-  simp [Houdfeiten.voorZichzelf, Houdfeiten.omslag, h1, h2]
+  simp [Houdfeiten.voorZichzelf, Houdfeiten.begonVoorAnder, h1, h2]
 
 /-- **Verkoopt de verhuurder de fiets aan een ander, dan blijft de huurder houder; verkoopt hij haar aan de huurder, dan wordt die bezitter** (art. 3:111). Ook de lasthebber die voor zijn opdrachtgever verkreeg (art. 3:110), wordt pas bezitter door tegenspraak.
-Wie na zijn tegenspraak toch weer voor de ander gaat houden, is houder, en van wie niets bekend is, wordt vermoed dat hij voor zichzelf houdt (art. 3:109). -/
+Wie na zijn tegenspraak toch weer voor de ander gaat houden, is houder, en ook de dief die de fiets van de eigenaar gaat huren. Van wie niets bekend is, wordt vermoed dat hij voor zichzelf houdt (art. 3:109). -/
 theorem art3_111_verandering : let huurder : Houdfeiten := { begonnenAlsHouder := true }; let lasthebber : Houdfeiten := { rechtsverhoudingTotHoudenVoorAnder := true }
     { huurder with veranderingen := [(9, .handelingVanDieAnder false)] }.voorZichzelf = false ∧ { huurder with veranderingen := [(9, .handelingVanDieAnder true)] }.voorZichzelf = true ∧ { huurder with veranderingen := [(9, .tegenspraak)] }.voorZichzelf = true ∧
     lasthebber.voorZichzelf = false ∧ { lasthebber with veranderingen := [(9, .tegenspraak)] }.voorZichzelf = true ∧ { huurder with veranderingen := [(9, .tegenspraak)], bewezenVoorAnder := true }.voorZichzelf = false ∧
-    { huurder with veranderingen := [(9, .tegenspraak), (12, .handelingVanDieAnder false)] }.voorZichzelf = false ∧ { huurder with veranderingen := [(9, .tegenspraak), (12, .tegenspraak)] }.omslag = some (9, .tegenspraak) ∧
-    { huurder with veranderingen := [(9, .tegenspraak), (12, .handelingVanDieAnder false), (15, .tegenspraak)] }.omslag = some (15, .tegenspraak) ∧
+    { huurder with veranderingen := [(9, .tegenspraak), (12, .handelingVanDieAnder false)] }.voorZichzelf = false ∧ { huurder with veranderingen := [(9, .tegenspraak), (12, .tegenspraak)] }.voorZichzelf = true ∧
+    { huurder with veranderingen := [(9, .tegenspraak), (12, .handelingVanDieAnder false), (15, .tegenspraak)] }.voorZichzelf = true ∧
+    ({ veranderingen := [(9, .handelingVanDieAnder false)] } : Houdfeiten).voorZichzelf = false ∧ ({ veranderingen := [(9, .handelingVanDieAnder false), (12, .tegenspraak)] } : Houdfeiten).voorZichzelf = true ∧
     ({} : Houdfeiten).voorZichzelf = true ∧ ({ bewezenVoorAnder := true } : Houdfeiten).voorZichzelf = false := by decide
 
 /-! ## Bezit krijgen en verliezen (art. 3:112–3:117) -/

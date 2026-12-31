@@ -116,10 +116,15 @@ def stukkenVanaf (teGoederTrouw : Bool) (van : Dag) (opvolging : Bezitsopvolging
 @[artikel "3:102" 1, artikel "3:103"]
 def Bezitsfase.stukken (f : Bezitsfase) : List Bezitsstuk := stukkenVanaf f.teGoederTrouw f.van f.opvolging none f.onderbrekingen
 
-/-- Zet een stuk op volgorde van begin in een lijst. Beginnen er twee op dezelfde dag, dan blijft hun volgorde zoals zij was. -/
+/-- Eindigt dit stuk op de dag waarop het begint? -/
+@[artikel "3:117" 1]
+def Bezitsstuk.vluchtig (p : Bezitsstuk) : Bool := p.tot == some p.van
+
+/-- Zet een stuk op volgorde van begin in een lijst. Beginnen er twee op dezelfde dag, dan gaat een stuk dat die dag ook eindigt voor: wie daarna nog bezit, kreeg het goed later. Eindigen zij die dag geen van beide, dan blijft hun volgorde zoals zij was. -/
+@[artikel "3:117" 1]
 def Bezitsstuk.voegIn (p : Bezitsstuk) : List Bezitsstuk → List Bezitsstuk
   | [] => [p]
-  | q :: rest => if p.van ≤ q.van then p :: q :: rest else q :: p.voegIn rest
+  | q :: rest => if p.van < q.van ∨ p.van = q.van ∧ !q.vluchtig then p :: q :: rest else q :: p.voegIn rest
 
 /-- Wie er na elkaar bezitten: `nu`, en daarna de stukken die later beginnen, op volgorde. Neemt een ander het goed, dan eindigt het bezit (art. 3:117 lid 1). Krijgt `nu` het op tijd terug, dan loopt diens bezit door en telt wat er tussendoor begon niet (art. 3:103 en 3:105 lid 2).
 Leeskeuze: verloren twee mensen het goed na elkaar en kregen beiden het op tijd terug, dan heeft wie het eerst bezat het steeds gehad, en bezit de ander pas vanaf diens eigen terugkeer. Andere lezing: art. 3:105 lid 2 merkt ook die ander als bezitter aan over de tijd tussen verlies en terugkeer. -/
@@ -131,7 +136,7 @@ def naElkaar (nu : Bezitsstuk) : List Bezitsstuk → List Bezitsperiode
     else if nu.hersteldVerlies = none then nu.toBezitsperiode :: naElkaar q rest
     else naElkaar (if q.herstelVan = nu.hersteldVerlies then { q with van := nu.van, opvolging := nu.opvolging } else nu) rest
 
-/-- Wie er achtereenvolgens bezat in een reeks fasen, op volgorde van tijd. Nemen twee het goed op dezelfde dag, dan geldt wie het laatst in de reeks staat als de laatste. -/
+/-- Wie er achtereenvolgens bezat in een reeks fasen, op volgorde van tijd. Nemen twee het goed op dezelfde dag, dan geldt wie het laatst in de reeks staat als de laatste, tenzij die het dezelfde dag nog verloor en de ander niet. -/
 @[artikel "3:102" 1, artikel "3:102" 2, artikel "3:103", artikel "3:117" 1]
 def bezitsperioden (fasen : List Bezitsfase) : List Bezitsperiode := match (fasen.flatMap (·.stukken)).foldr Bezitsstuk.voegIn [] with
   | [] => []
@@ -158,15 +163,17 @@ theorem Bezitsstuk.opVolgorde (l : List Bezitsstuk) : (l.foldr Bezitsstuk.voegIn
       have hq := List.pairwise_cons.1 h
       simp only [Bezitsstuk.voegIn]
       split
-      · rename_i hpq
+      · rename_i hc
+        have hpq : p.van ≤ q.van := hc.elim Nat.le_of_lt fun h => Nat.le_of_eq h.1
         refine List.pairwise_cons.2 ⟨fun x hx => ?_, h⟩
         rcases List.mem_cons.1 hx with hx | hx
         · exact hx ▸ hpq
         · exact Nat.le_trans hpq (hq.1 x hx)
-      · rename_i hpq
+      · rename_i hc
+        have hpq : q.van ≤ p.van := Nat.le_of_not_lt fun h => hc (.inl h)
         refine List.pairwise_cons.2 ⟨fun x hx => ?_, ih hq.2⟩
         rcases Bezitsstuk.voegIn_mem p x rest hx with hx | hx
-        · exact hx ▸ Nat.le_of_not_le hpq
+        · exact hx ▸ hpq
         · exact hq.1 x hx
   induction l with
   | nil => exact .nil
@@ -257,6 +264,12 @@ theorem art3_117_eenBezitter : let een (os : List Bezitsonderbreking) : Bezitsfa
       wie weer 500 = [10] ∧ wie weer 699 = [10] ∧ wie weer 700 = [700] ∧ bezitsperioden weer = [{ van := 10, tot := some 700 }, { van := 700 }] ∧
       bezitsperioden weer = bezitsperioden [een [{ verlorenOp := 400, terugOp := some 600 }, { verlorenOp := 700 }], { twee with onderbrekingen := [{ verlorenOp := 600 }] }, { van := 700 }]) ∧
     ((bezitsperioden [een [], { van := 10, teGoederTrouw := false }]).filter (·.bezitOp 10)).map (·.teGoederTrouw) = [false] := by decide +kernel
+
+/-- **Wie het goed kwijtraakt en dezelfde dag terug heeft, bezat het steeds**, in welke volgorde men de twee ook opschrijft (art. 3:103 met 3:117 lid 1). De een bezit sinds dag 10; een ander neemt het goed op dag 400 en is het die dag weer kwijt.
+Nam de een het op dag 400 juist van een ander die het maar even had, dan bezit ook alleen de een. -/
+theorem art3_117_zelfdeDag : let een : Bezitsfase := { van := 10, onderbrekingen := [{ verlorenOp := 400, terugOp := some 400 }] }; let even : Bezitsfase := { van := 400, onderbrekingen := [{ verlorenOp := 400 }] }
+    bezitsperioden [een, even] = [{ van := 10 }] ∧ bezitsperioden [even, een] = [{ van := 10 }] ∧
+    ([[{ van := 400 }, even], [even, { van := 400 }]].map fun fasen => ((bezitsperioden fasen).filter (·.bezitOp 400)).length) = [1, 1] := by decide +kernel
 
 /-- Zet de volgende periode dit bezit zonder gat voort? Niet als er tussendoor niemand bezat, of de rechthebbende. -/
 @[artikel "3:102" 1, artikel "3:102" 2]
@@ -398,27 +411,29 @@ def art3_105_verkrijgt (laatste : Option Dag) (bezit : List Bezitsfase) (op : Da
 /-- Hoe wie eerst voor een ander hield, het bezit kreeg: van die ander, zoals een huurder die het huis koopt, of zelf genomen door tegenspraak. -/
 @[artikel "3:111", artikel "3:102" 2]
 def Titelverandering.opvolging : Titelverandering → Bezitsopvolging
-  | .handelingVanDieAnder _ => .anderszinsVerkregen
-  | .tegenspraak => .zelfGenomen
+  | .handelingVanDieAnder .. => .anderszinsVerkregen
+  | .tegenspraak _ => .zelfGenomen
 
-/-- Het bezit van iemand die als houder begon. `nu`: de fase waarin hij voor zichzelf houdt, als die loopt. Bij elke verandering begint een fase, of eindigt zij doordat hij weer voor de ander gaat houden: dan heeft die ander het bezit (art. 3:117 lid 1). -/
-@[artikel "3:111", artikel "3:117" 1]
+/-- Het bezit na elke verandering. `nu`: de fase waarin hij voor zichzelf houdt, als die loopt. Bij elke verandering begint een fase, met de goede trouw van dat moment, of eindigt zij doordat hij voor de ander gaat houden: dan heeft die ander het bezit (art. 3:117 lid 1).
+Was hij het goed voor dat einde al kwijt aan een derde, dan heeft de ander het daarna dus terug. Is dat de rechthebbende, dan telt ook dat eerdere verlies als `aanRechthebbende`: diens vordering begint opnieuw. -/
+@[artikel "3:111", artikel "3:117" 1, artikel "3:314" 2]
 def bezitNaVerandering (f : Bezitsfase) (anderIsRechthebbende : Bool) (nu : Option Bezitsfase) : List (Dag × Titelverandering) → List Bezitsfase
   | [] => nu.toList
   | (op, v) :: rest => match nu, v.voorZichzelf with
-    | none, true => bezitNaVerandering f anderIsRechthebbende (some { f with van := op, opvolging := v.opvolging, onderbrekingen := f.onderbrekingen.filter (op ≤ ·.verlorenOp) }) rest
+    | none, true => bezitNaVerandering f anderIsRechthebbende (some { f with van := op, opvolging := v.opvolging, teGoederTrouw := v.teGoederTrouw, onderbrekingen := f.onderbrekingen.filter (op ≤ ·.verlorenOp) }) rest
     | some p, false =>
       let verlies : Bezitsonderbreking := { onvrijwillig := false, verlorenOp := op, aanRechthebbende := anderIsRechthebbende }
-      { p with onderbrekingen := p.onderbrekingen.filter (·.verlorenOp < op) ++ [verlies] } :: bezitNaVerandering f anderIsRechthebbende none rest
+      let eerder := (p.onderbrekingen.filter (·.verlorenOp < op)).map fun o => { o with aanRechthebbende := o.aanRechthebbende || o.terugOp.isNone && anderIsRechthebbende }
+      { p with onderbrekingen := eerder ++ [verlies] } :: bezitNaVerandering f anderIsRechthebbende none rest
     | _, _ => bezitNaVerandering f anderIsRechthebbende nu rest
 
-/-- De fasen van bezit van iemand die het goed onder zich heeft; leeg als hij het steeds voor een ander hield (art. 3:107 lid 1). Begon hij als houder, dan begint zijn bezit pas op de dag van de verandering (art. 3:111), en `f.teGoederTrouw` gaat dan over die dag. Ging hij later weer voor de ander houden, dan eindigt het bezit die dag, en blijft staan wat hij eerder had: een verkrijging die al was voltooid, vervalt daardoor niet.
-`anderIsRechthebbende`: hij voor wie hij hield, is de rechthebbende. Staat alleen vast dát hij voor een ander houdt (art. 3:109), dan is er geen bezit; staat ook vast sinds wanneer, geef dat dan als verandering. -/
+/-- De fasen van bezit van iemand die het goed onder zich heeft; leeg als hij het steeds voor een ander hield (art. 3:107 lid 1). Begon hij als houder, dan begint zijn bezit pas op de dag van de verandering (art. 3:111), en telt de goede trouw die daar is opgegeven; `f.teGoederTrouw` geldt voor wie meteen bezat. Ging hij later voor de ander houden, dan eindigt het bezit die dag, en blijft staan wat hij eerder had: een verkrijging die al was voltooid, vervalt daardoor niet.
+`anderIsRechthebbende`: hij voor wie hij hield, is de rechthebbende. Staat alleen vast dát hij voor een ander houdt (art. 3:109), dan is er geen bezit; staat ook vast sinds wanneer, geef dat dan als verandering.
+`f.onderbrekingen`: elk verlies terwijl hij voor zichzelf hield. Een terugkeer (`terugOp`) van na de dag waarop hij voor de ander ging houden, past hier niet: wat hij toen terugkreeg, hield hij voor die ander. -/
 @[artikel "3:107" 1, artikel "3:111", artikel "3:105" 1]
 def Houdfeiten.bezit (h : Houdfeiten) (f : Bezitsfase) (anderIsRechthebbende : Bool) : List Bezitsfase :=
   if h.bewezenVoorAnder then []
-  else if h.begonnenAlsHouder || h.rechtsverhoudingTotHoudenVoorAnder then bezitNaVerandering f anderIsRechthebbende none h.veranderingen
-  else [f]
+  else bezitNaVerandering f anderIsRechthebbende (if h.begonVoorAnder then none else some f) h.veranderingen
 
 /-- **Wie bewust een strook grond van de buren inpikt, is na twintig jaar eigenaar.** Bezit sinds 8 februari 2004 is op 9 februari 2024 genoeg, een dag later begonnen niet. -/
 theorem art3_105_landje : let na (begin_ : Datum) := art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit begin_.nr)).laatsteDag [{ van := begin_.nr, teGoederTrouw := false }] (Datum.nr ⟨2024, 2, 9⟩)
@@ -513,7 +528,7 @@ theorem art3_100_kwadeTrouw : let dood := Datum.nr ⟨2004, 2, 8⟩; let na (os 
 
 /-- **Een huurder wordt nooit eigenaar door verjaring, hoe lang hij er ook woont**: hij houdt voor een ander en bezit dus niet (art. 3:111). -/
 theorem art3_105_huurder (l : Option Dag) (f : Bezitsfase) (a : Bool) (op : Dag) : art3_105_verkrijgt l (Houdfeiten.bezit { begonnenAlsHouder := true } f a) op = false := by
-  cases l <;> simp [art3_105_verkrijgt, Houdfeiten.bezit, bezitNaVerandering, bezitsperioden]
+  cases l <;> simp [art3_105_verkrijgt, Houdfeiten.bezit, Houdfeiten.begonVoorAnder, bezitNaVerandering, bezitsperioden]
 
 /-- **Spreekt de huurder het recht van de verhuurder tegen, dan tellen zijn jaren als huurder niet mee** (art. 3:111 met 3:105). Huur sinds 8 februari 2004, tegenspraak op 1 maart 2020: in 2024 is hij geen eigenaar, op 2 maart 2040 wel. Een verlies van voor de tegenspraak doet er niet toe, een verlies op die dag wel. Wie nooit huurde, is het in 2024 wel, en van wie vaststaat dat hij voor een ander houdt, niet.
 Koopt hij het huis in 2020 te goeder trouw van een verhuurder die het zelf sinds 2014 te goeder trouw bezat, dan zet hij diens verjaring voort (art. 3:102 lid 2). -/
@@ -532,6 +547,26 @@ theorem art3_105_weerHouder : let begin_ := Datum.nr ⟨2000, 1, 1⟩; let laats
     na (bezit f true [weer (Datum.nr ⟨2021, 1, 1⟩)]) ⟨2022, 1, 1⟩ = [begin_] ∧ na (bezit f true [weer (laatste + 1)]) ⟨2022, 1, 1⟩ = [begin_] ∧ na (bezit f true [weer laatste]) ⟨2022, 1, 1⟩ = [] ∧
     na (bezit { f with onderbrekingen := [{ verlorenOp := Datum.nr ⟨2010, 1, 1⟩ }] } true opnieuw) ⟨2020, 1, 2⟩ = [] ∧
     na (bezit f true opnieuw) ⟨2020, 1, 2⟩ = [] ∧ na (bezit f true opnieuw) ⟨2032, 1, 2⟩ = [in2012] ∧ na (bezit f false opnieuw) ⟨2020, 1, 2⟩ = [in2012] := by decide +kernel
+
+/-- **Een dief die de eigenaar erkent en van die gaat huren, wordt geen eigenaar** (art. 3:105 met 3:107 lid 1 en 3:111). Bezit sinds 1 januari 2000, huur vanaf 1 januari 2010: in 2020 verkrijgt hij niets. Was hij al twintig jaar bezitter, dan blijft hij eigenaar. -/
+theorem art3_105_diefWordtHuurder : let begin_ := Datum.nr ⟨2000, 1, 1⟩; let na (huurt : Datum) (op : Datum) := (art3_105_verkrijgers (({ veranderingen := [(huurt.nr, .handelingVanDieAnder false)] } : Houdfeiten).bezit { van := begin_, teGoederTrouw := false } true) op.nr).map (·.van)
+    na ⟨2010, 1, 1⟩ ⟨2020, 1, 2⟩ = [] ∧ na ⟨2010, 1, 1⟩ ⟨2050, 1, 1⟩ = [] ∧ na ⟨2020, 1, 1⟩ ⟨2050, 1, 1⟩ = [] ∧ na ⟨2020, 1, 2⟩ ⟨2050, 1, 1⟩ = [begin_] := by decide +kernel
+
+/-- **Goede trouw bij de koop helpt niet bij een latere tegenspraak** (art. 3:99 met 3:111 en 3:118). Een huurder koopt het huis op 1 januari 2000, wordt in 2005 weer houder en spreekt de ander in 2010 tegen. Weet hij dan beter, dan geldt art. 3:99 niet; was hij alleen in 2000 te kwader trouw, dan verkrijgt hij na 1 januari 2020.
+Wie meteen bezat, begint met de goede trouw van `f`. -/
+theorem art3_99_goedeTrouwPerVerandering : let in2010 := Datum.nr ⟨2010, 1, 1⟩; let na (h : Houdfeiten) (f : Bezitsfase) := art3_99_laatsteDag voorbeeldGrond (h.bezit f true)
+    let huurder (koop tegen : Bool) : Houdfeiten := { begonnenAlsHouder := true, veranderingen := [(Datum.nr ⟨2000, 1, 1⟩, .handelingVanDieAnder true koop), (Datum.nr ⟨2005, 1, 1⟩, .handelingVanDieAnder false), (in2010, .tegenspraak tegen)] }
+    let f (goed : Bool) : Bezitsfase := { van := Datum.nr ⟨1990, 1, 1⟩, teGoederTrouw := goed }
+    na (huurder true false) (f true) = none ∧ na (huurder false true) (f false) = some (Datum.nr ⟨2020, 1, 1⟩) ∧
+    na {} (f true) = some (Datum.nr ⟨2000, 1, 1⟩) ∧ na {} (f false) = none := by decide +kernel
+
+/-- **Kreeg de rechthebbende het goed terug, dan begint de termijn opnieuw, ook als het eerst nog bij een derde was** (art. 3:105 met 3:314 lid 2). Tegenspraak in 2000, een derde neemt het goed in 2009, in 2010 houdt hij het weer voor de ander en in 2012 spreekt hij opnieuw tegen: na 1 januari 2032 is het van hem, niet in 2022.
+Was die ander geen rechthebbende, dan loopt de termijn sinds 2000 door. En wie het goed na jaren zelf van de derde terugkreeg en daarna de twintig jaar volmaakte, is eigenaar, ook al ging hij later voor de ander houden. -/
+theorem art3_105_terugNaDerde : let in2012 := Datum.nr ⟨2012, 1, 1⟩; let h : Houdfeiten := { begonnenAlsHouder := true, veranderingen := [(Datum.nr ⟨2000, 1, 1⟩, .tegenspraak), (Datum.nr ⟨2010, 1, 1⟩, .handelingVanDieAnder false), (in2012, .tegenspraak)] }
+    let na (rechthebbende : Bool) (op : Datum) := (art3_105_verkrijgers (h.bezit { van := 0, onderbrekingen := [{ verlorenOp := Datum.nr ⟨2009, 1, 1⟩ }] } rechthebbende) op.nr).map (·.van)
+    na true ⟨2022, 1, 1⟩ = [] ∧ na true ⟨2032, 1, 1⟩ = [] ∧ na true ⟨2032, 1, 2⟩ = [in2012] ∧ na false ⟨2022, 1, 1⟩ = [in2012] ∧
+    (let h : Houdfeiten := { begonnenAlsHouder := true, veranderingen := [(Datum.nr ⟨2000, 1, 1⟩, .tegenspraak), (Datum.nr ⟨2021, 1, 1⟩, .handelingVanDieAnder false)] };
+      (art3_105_verkrijgers (h.bezit { van := 0, onderbrekingen := [{ verlorenOp := Datum.nr ⟨2003, 1, 1⟩, terugOp := some (Datum.nr ⟨2006, 1, 1⟩) }] } true) (Datum.nr ⟨2022, 1, 1⟩)).map (·.van)) = [Datum.nr ⟨2006, 1, 1⟩] := by decide +kernel
 
 /-- Art. 3:106: is de vordering van een beperkt gerechtigde tegen de hoofdgerechtigde tot opheffing van een strijdige toestand op dag `op` verjaard, dan is zijn recht teniet voor zover die toestand de uitoefening belette. Is zijn eis toegewezen, dan telt de verjaring van de tenuitvoerlegging (art. 3:104 lid 2). Delen in willekeurige eenheden. -/
 @[artikel "3:106"]
