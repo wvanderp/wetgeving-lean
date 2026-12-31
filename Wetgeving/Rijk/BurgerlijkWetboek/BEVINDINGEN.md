@@ -407,3 +407,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Bemiddeling en agentuur
 
 - **7:432 lid 1 geeft de handelsagent het "recht op provisie krachtens artikel 426"; bedoeld is 7:431 lid 1.** Artikel 7:426 geeft de tussenpersoon van een bemiddelingsovereenkomst loon en kent geen provisie; het provisierecht van de handelsagent staat in 7:431 (`art7_432_lid1_tijdig`). Wij lezen de verwijzing zo; letterlijk genomen zegt 7:432 lid 1 dan niets over provisie.
+
+### Vaststelling (titel 15)
+
+- **7:908 lid 2 en 3 verwijzen naar de persoon "onder f" van 7:907 lid 2; die staat onder g.** Onder f staat de wijze waarop de vergoeding wordt vastgesteld en kan worden verkregen. De naam en de woonplaats van degene aan wie de mededeling kan worden gedaan, staan onder g. Wij lezen de verwijzing als een naar onder g (`art7_908_lid2_stel` en `art7_908_lid3_stel`, met `verkeerdeVerwijzing`). Letterlijk genomen is er onder f geen persoon om de mededeling aan te richten.
