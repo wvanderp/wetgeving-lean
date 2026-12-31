@@ -59,6 +59,14 @@ theorem art1_228_lid2_grens :
 def Ouderstandpunt.magGepasseerd (o : Ouderstandpunt) : Bool :=
   o.nauwelijksSamengeleefd || o.gezagMisbruiktOfVerwaarloosd || o.veroordeeldWegens.any art1_228_lid2_misdrijf
 
+open WetboekVanStrafrecht.Notatie in
+/-- **Elke grond van lid 2 volstaat op zichzelf, en zonder grond kan de rechter niet aan de tegenspraak voorbij.** Een veroordeling voor diefstal (310) is er geen; naast een veroordeling voor
+mishandeling (300) doet zij niet af aan die grond. -/
+theorem art1_228_lid2_gronden (t : Bool) :
+    let o : Ouderstandpunt := { spreektTegen := t }
+    o.magGepasseerd = false ∧ { o with nauwelijksSamengeleefd := true }.magGepasseerd = true ∧ { o with gezagMisbruiktOfVerwaarloosd := true }.magGepasseerd = true ∧
+      { o with veroordeeldWegens := [sr!"310"] }.magGepasseerd = false ∧ { o with veroordeeldWegens := [sr!"310", sr!"300"] }.magGepasseerd = true := by cases t <;> decide
+
 /-- Art. 1:228 lid 1 onder d en lid 2: houdt deze ouder de adoptie tegen? Alleen niet als de rechter aan zijn tegenspraak voorbij mag gaan én dat doet. -/
 @[artikel "1:228" 1, artikel "1:228" 2]
 def Ouderstandpunt.houdtTegen (o : Ouderstandpunt) : Bool := o.spreektTegen && !(o.magGepasseerd && o.rechterGaatVoorbij)
@@ -231,6 +239,12 @@ levensgezel van gelijk geslacht", dus ook niet voor twee mannen. Een mannelijke 
 theorem art1_228_lid3_ongelijk : adoptieDuomoeder.belemmeringen = [] ∧
     ({ adoptieDuomoeder with gelijkGeslacht := false } : Adoptieverzoek).belemmeringen = [.tekortVerzorgd] := by decide +kernel
 
+/-- **Zonder onbekende donor moet de adoptie in het kennelijk belang zijn én moet het kind van zijn ouders niets meer te verwachten hebben** (art. 1:227 lid 3). Een van beide is te weinig. -/
+theorem art1_227_lid3_beide :
+    let a : Adoptieverzoek := { adoptieDuomoeder with donorbevruchting := none }
+    a.belemmeringen = [.belang] ∧ { a with kennelijkBelang := true }.belemmeringen = [.belang] ∧ { a with nietsMeerTeVerwachten := true }.belemmeringen = [.belang] ∧
+      { a with kennelijkBelang := true, nietsMeerTeVerwachten := true }.toewijsbaar = true := by decide +kernel
+
 /-- **Een trans vrouw adopteert het kind dat zij na haar wijziging met eigen zaad verwekte volgens de lichte maatstaf van art. 1:227 lid 4**, al is er geen onbekende donor (art. 1:28c lid 3).
 Verwekte zij het de dag ervoor, of is het niet binnen de relatie geboren, dan moet het belang van het kind blijken. Ook met de lichte maatstaf gaat het niet door als de adoptie kennelijk niet
 in zijn belang is. -/
@@ -286,6 +300,25 @@ theorem art1_228_eersteVerzoek :
     let a : Adoptieverzoek := { adoptieEchtpaar with kindGeboren := ⟨2005, 1, 1⟩, eersteVerzoek := ⟨2022, 6, 1⟩ }
     a.toewijsbaar = true ∧ { a with eersteVerzoek := a.verzoek }.belemmeringen = [.kindMeerderjarig] ∧ { a with kindMeerderjarigVerklaard := some ⟨2022, 1, 1⟩ }.belemmeringen = [.kindMeerderjarig] ∧
       { a with kindMeerderjarigVerklaard := some ⟨2022, 6, 2⟩ }.toewijsbaar = true := by decide +kernel
+
+/-- **Wie op de dag van het eerste verzoek meerderjarig wordt verklaard, is die dag niet minderjarig meer** (art. 1:228 lid 1 onder a). -/
+theorem art1_228_verklaardOpDag : { adoptieEchtpaar with kindGeboren := ⟨2007, 1, 1⟩, kindMeerderjarigVerklaard := some adoptieEchtpaar.verzoek }.belemmeringen = [.kindMeerderjarig] := by decide +kernel
+
+/-- **Een kind van twaalf houdt de adoptie met zijn bezwaar tegen; een jonger kind alleen als het zijn belangen redelijk kan waarderen** (art. 1:228 lid 1 onder a). Het verzoek is van 9 februari 2024. -/
+theorem art1_228_bezwaar :
+    let a (geboren : Datum) (oordeelt : Bool) : Adoptieverzoek := { adoptieEchtpaar with kindGeboren := geboren, bezwaarKind := true, jongKindOordeelt := oordeelt }
+    (a ⟨2012, 2, 9⟩ false).belemmeringen = [.bezwaarKind] ∧ (a ⟨2012, 2, 10⟩ false).toewijsbaar = true ∧ (a ⟨2012, 2, 10⟩ true).belemmeringen = [.bezwaarKind] := by decide +kernel
+
+/-- **Elk van de adoptanten moet achttien jaar ouder zijn dan het kind** (onder c), **en de moeder moet bij het verzoek zestien zijn** (onder e): op haar zestiende verjaardag kan het. -/
+theorem art1_228_leeftijden :
+    { adoptieEchtpaar with adoptanten := [{ geboren := ⟨1980, 1, 1⟩ }, { geboren := ⟨1999, 1, 2⟩ }] }.belemmeringen = [.leeftijdsverschil] ∧
+      { adoptieEchtpaar with moederGeboren := some ⟨2008, 2, 9⟩ }.toewijsbaar = true ∧ { adoptieEchtpaar with moederGeboren := some ⟨2008, 2, 10⟩ }.belemmeringen = [.moederJongerDanZestien] := by decide +kernel
+
+/-- **Twee adoptanten moeten op de dag van het verzoek drie jaar samenleven, en een stiefouder met de ouder ook; wie alleen adopteert, hoeft met niemand samen te leven** (art. 1:227 lid 2). -/
+theorem art1_227_lid2_drieJaar :
+    let a (sinds : Option Datum) : Adoptieverzoek := { adoptieEchtpaar with samenlevingSinds := sinds }
+    (a (some ⟨2021, 2, 9⟩)).toewijsbaar = true ∧ (a (some ⟨2021, 2, 10⟩)).belemmeringen = [.tekortSamengeleefd] ∧ (a none).belemmeringen = [.tekortSamengeleefd] ∧
+      { a none with vorm := .partnerVanOuder }.genoegSamengeleefd = false ∧ { a none with vorm := .alleen, adoptanten := [{ geboren := ⟨1980, 1, 1⟩ }] }.toewijsbaar = true := by decide +kernel
 
 /-- **Bij stiefouderadoptie moet de blijvende ouder juist wel gezag hebben**, alleen of met de adoptant; de andere ouder niet. Adopteert een vreemde, dan heeft geen ouder gezag. -/
 theorem art1_228_gezag (g : Oudergezag) :
@@ -391,6 +424,19 @@ theorem art1_230_voorbeelden :
       art1_230_werktVanaf true false geboren (Datum.nr ⟨2024, 7, 10⟩) gewijsde = Datum.nr ⟨2024, 7, 10⟩ ∧
       art1_230_werktVanaf true false geboren (Datum.nr ⟨2024, 7, 11⟩) gewijsde = gewijsde := by decide +kernel
 
+/-- **Verzoekt de duomoeder op de dag van de geboorte, dan is zij vanaf die dag moeder**, hoe lang de procedure ook duurt (art. 1:230 lid 2). -/
+theorem art1_230_duomoeder (gewijsde : Dag) :
+    art1_230_werktVanaf adoptieDuomoeder.geborenBinnenRelatie false adoptieDuomoeder.kindGeboren.nr adoptieDuomoeder.verzoek.nr gewijsde = adoptieDuomoeder.kindGeboren.nr := by
+  have h : adoptieDuomoeder.verzoek.nr = adoptieDuomoeder.kindGeboren.nr := by decide +kernel
+  have k : adoptieDuomoeder.kindGeboren.nr ≤ Kalender.maandenLater adoptieDuomoeder.kindGeboren.nr 6 := by decide +kernel
+  have r : adoptieDuomoeder.geborenBinnenRelatie = true := rfl
+  simp [art1_230_werktVanaf, h, k, r]
+
+/-- **Verbreekt de adoptie een band met een andere ouder, of is het kind niet uit de relatie, dan werkt zij pas vanaf de uitspraak**, ook als het verzoek van voor de geboorte is. -/
+theorem art1_230_geenTerugwerking (r : Bool) (geboren verzoek gewijsde : Dag) :
+    art1_230_werktVanaf r true geboren verzoek gewijsde = gewijsde ∧ art1_230_werktVanaf false r geboren verzoek gewijsde = gewijsde := by
+  simp [art1_230_werktVanaf]
+
 /-- Lid 2, laatste zin: is de adoptant "na indiening van het verzoek" overleden, dan kan de adoptie toch worden uitgesproken, maar alleen "in het geval, bedoeld in de eerste volzin". Dat is hier gelezen als elk verzoek voor een
 kind uit de relatie dat voor de geboorte of uiterlijk zes maanden erna is gedaan. Gekozen lezing: ook als een band met een andere ouder wordt verbroken, want de tweede zin zet alleen "het bepaalde in de eerste volzin" opzij, dus de
 terugwerkende kracht. Andere lezing: dan is er geen geval van de eerste zin, en gaat de adoptie na het overlijden niet door. -/
@@ -404,6 +450,10 @@ theorem art1_230_overleden :
     art1_230_naOverlijden true geboren (dag ⟨2024, 3, 2⟩) (dag ⟨2024, 3, 1⟩) = false ∧ art1_230_naOverlijden true geboren (dag ⟨2024, 3, 2⟩) (dag ⟨2024, 3, 3⟩) = true ∧
       art1_230_naOverlijden true geboren (dag ⟨2024, 7, 10⟩) (dag ⟨2024, 8, 1⟩) = true ∧ art1_230_naOverlijden true geboren (dag ⟨2024, 7, 11⟩) (dag ⟨2024, 8, 1⟩) = false ∧
       art1_230_naOverlijden false geboren (dag ⟨2024, 3, 2⟩) (dag ⟨2024, 3, 3⟩) = false := by decide +kernel
+
+/-- **Sterft de adoptant op de dag van het verzoek zelf, dan kan de adoptie nog**, mits dat verzoek hoogstens zes maanden na de geboorte is. -/
+theorem art1_230_overledenOpDag (geboren verzoek : Dag) : art1_230_naOverlijden true geboren verzoek verzoek = true ↔ verzoek ≤ Kalender.maandenLater geboren 6 := by
+  simp [art1_230_naOverlijden]
 
 /-- Lid 3: een uitgesproken adoptie "blijft haar gevolgen behouden", ook al had de rechter de voorwaarden van art. 1:228 "ten onrechte als vervuld" aangenomen. Welke daarvan ontbraken (`_ontbraken`), maakt dus niet uit. Art. 1:232
 lid 3: hetzelfde voor een uitgesproken herroeping. -/
