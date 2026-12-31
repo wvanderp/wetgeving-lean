@@ -121,6 +121,11 @@ example : art2_285_stichting voorbeeldStichting = true ∧
     statutairAlgemeenBelangIn "Nissewaard" (fun _ => true) voorbeeldStichting = true ∧
     statutairAlgemeenBelangIn "Rotterdam" (fun _ => true) voorbeeldStichting = false := by decide
 
+/-- **Staat er geen doel in de statuten, dan is er ook geen statutair doel van algemeen belang.** -/
+theorem zonderDoel_geenAlgemeenBelang (g : String) (b : String → Bool) (o : Organisatie) (s : Statuten) (h : o.statuten = some s)
+    (hd : s.doel = none) : statutairAlgemeenBelangIn g b o = false := by
+  simp [statutairAlgemeenBelangIn, h, hd]
+
 /-- **Een notariële akte zonder statuten maakt geen vereniging of stichting met volledige rechtsbevoegdheid.** -/
 theorem art2_27_en_285_zonderStatuten (o : Organisatie) (h : o.statuten = none) : art2_27_statutenInAkte o = false ∧ art2_285_stichting o = false := by
   simp [art2_27_statutenInAkte, art2_285_stichting, h]

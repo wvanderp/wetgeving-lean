@@ -517,6 +517,18 @@ Op 31 december 2026: elk lid van de 230 geldende artikelen van 2:1 tot 2:175 (on
 
 De volgende lezingen vonden nog ongeveer vijftig fouten, vooral in de regels die net waren hersteld. Elke fout is hersteld, vrijwel altijd met een stelling die haar vangt.
 
+Breekproef op dezelfde dag, op 37 bestanden, met alle veranderingen die `tools/breek.py` kent, in een aparte werkmap waar niets anders bouwde:
+
+| Deel | Geprobeerd | Eerst onopgemerkt | Daarna gevangen met een stelling | Maakt geen verschil | Ongeldig |
+|---|---|---|---|---|---|
+| Titel 1 en gedeelde regels | 849 | 41 | 30 | 11 | 0 |
+| Titel 2 en 3 | 794 | 25 | 0 | 25 | 2 |
+| Titel 4 | 1959 | 31 | 2 | 29 | 5 |
+| Bv en stichting, vier gewijzigde bestanden | 259 | 1 | 0 | 1 | 0 |
+
+"Maakt geen verschil" is een oordeel, geen bewijs. Het gaat vooral om een vaste waarde voor een deel van een gedeelde regel dat hier niet wordt gebruikt, om een termijn die altijd een einddag heeft, en om de eerste dag
+van artikelen die nog niet in werking zijn.
+
 ## Boek 4: erfrecht
 
 Alle 234 geldende artikelen hebben een regel; art. 4:99 is vervallen. Bron: BWBR0002761, toestand 1 juli 2025.
