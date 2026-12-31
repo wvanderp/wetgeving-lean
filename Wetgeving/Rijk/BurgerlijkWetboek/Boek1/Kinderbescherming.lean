@@ -139,6 +139,12 @@ theorem art1_258_vijftienMaanden :
     let v := Datum.nr ⟨2024, 2, 9⟩; let o := Datum.nr ⟨2024, 5, 9⟩; let e := Datum.nr ⟨2025, 5, 9⟩
     art1_257_voorlopig ⟨true, true, true⟩ v o = true ∧ (⟨["verwaarlozing"], o, e⟩ : Toezichtsbeschikking).geldig = true ∧ Kalender.maandenLater v 15 = e := by decide +kernel
 
+/-- **De grens ligt op dezelfde datum: een jaar voor het toezicht, drie maanden voor het voorlopige toezicht; een dag langer kan niet.** -/
+theorem art1_257_258_grens : let i := Datum.nr ⟨2024, 2, 9⟩
+    (⟨["verwaarlozing"], i, Datum.nr ⟨2025, 2, 9⟩⟩ : Toezichtsbeschikking).geldig = true ∧ (⟨["verwaarlozing"], i, Datum.nr ⟨2025, 2, 10⟩⟩ : Toezichtsbeschikking).geldig = false ∧
+      art1_257_voorlopig ⟨true, true, true⟩ i (Datum.nr ⟨2024, 5, 9⟩) = true ∧ art1_257_voorlopig ⟨true, true, true⟩ i (Datum.nr ⟨2024, 5, 10⟩) = false ∧
+      (⟨i, Datum.nr ⟨2024, 5, 9⟩, none⟩ : VoorlopigToezicht).geldtOp i = true ∧ (⟨i, Datum.nr ⟨2024, 5, 9⟩, none⟩ : VoorlopigToezicht).geldtOp (i - 1) = false := by decide +kernel
+
 /-- Art. 1:260 lid 1: telkens hoogstens een jaar erbij, zolang de grond er is; een maximum aantal verlengingen is er niet. -/
 @[artikel "1:260" 1]
 def art1_260_verlengd (f : Toezichtsfeiten) (gegeven tot nieuwTot : Dag) : Bool := f.grond && jaarverlenging gegeven tot nieuwTot
@@ -230,7 +236,8 @@ def Oordeelsvraag.ambtshalve (q : Oordeelsvraag) (raadVroeg : Bool) (f : Toezich
 kinderrechter zelf beslissen, maar niet zonder dat de raad het heeft gevraagd. -/
 theorem art1_255_lid3_burgemeester :
     let q (m d : Datum) (wie : Oordeelsvrager) : Oordeelsvraag := { route := .ondertoezichtstelling, onderzoekVan := .college, mededeling := some m.nr, oordeelsverzoek := some (wie, d.nr) }
-    (q ⟨2024, 1, 24⟩ ⟨2024, 1, 26⟩ .burgemeester).raadVraagtVoor = some (Datum.nr ⟨2024, 2, 9⟩) ∧ (q ⟨2024, 1, 29⟩ ⟨2024, 1, 26⟩ .burgemeester).raadVraagtVoor = none ∧
+    (q ⟨2024, 1, 24⟩ ⟨2024, 1, 26⟩ .burgemeester).raadVraagtVoor = some (Datum.nr ⟨2024, 2, 9⟩) ∧ (q ⟨2024, 1, 26⟩ ⟨2024, 1, 26⟩ .burgemeester).raadVraagtVoor = some (Datum.nr ⟨2024, 2, 9⟩) ∧
+      (q ⟨2024, 1, 29⟩ ⟨2024, 1, 26⟩ .burgemeester).raadVraagtVoor = none ∧
       (q ⟨2024, 1, 24⟩ ⟨2024, 1, 26⟩ .college).raadVraagtVoor = none ∧ (q ⟨2024, 1, 24⟩ ⟨2024, 1, 26⟩ .burgemeester).ambtshalve true ⟨true, true, true⟩ = true ∧
       (q ⟨2024, 1, 24⟩ ⟨2024, 1, 26⟩ .burgemeester).ambtshalve false ⟨true, true, true⟩ = false := by decide +kernel
 
@@ -378,6 +385,19 @@ theorem art1_255_kindNietZelf (e : Bool) :
       Kinderrechtbesluit.verlengingToezicht.magVerzoeken .minderjarige e = false ∧ Kinderrechtbesluit.vervallenAanwijzing.magVerzoeken .minderjarige e = true ∧
       Kinderrechtbesluit.intrekkingUithuisplaatsing.magVerzoeken .minderjarige e = true ∧ Kinderrechtbesluit.vervangingInstelling.magVerzoeken .minderjarige e = true := by cases e <;> decide
 
+/-- **Wie de kinderrechter waarom kan vragen, verschilt per beslissing.** De raad kan een andere instelling of een uithuisplaatsing vragen, maar geen geschil over de uitvoering voorleggen en de machtiging niet laten intrekken; een ouder met gezag kan geen
+uithuisplaatsing vragen. Verlenging van de machtiging vragen de raad en het openbaar ministerie alleen als de instelling het niet doet. -/
+theorem kinderrechtbesluit_wie :
+    let allen : List Jeugdpartij := [.gecertificeerdeInstelling, .raad, .openbaarMinisterie, .ouderMetGezag, .ouderZonderGezag, .verzorger true, .minderjarige, .omgangsgerechtigde]
+    allen.filter Kinderrechtbesluit.vervangingInstelling.rechtstreeks = [.gecertificeerdeInstelling, .raad, .ouderMetGezag, .minderjarige] ∧
+    allen.filter Kinderrechtbesluit.geschilUitvoering.rechtstreeks = [.gecertificeerdeInstelling, .ouderMetGezag, .verzorger true, .minderjarige] ∧
+    allen.filter Kinderrechtbesluit.uithuisplaatsing.rechtstreeks = [.gecertificeerdeInstelling, .raad, .openbaarMinisterie] ∧
+    allen.filter Kinderrechtbesluit.intrekkingUithuisplaatsing.rechtstreeks = [.ouderMetGezag, .verzorger true, .minderjarige] ∧
+    allen.filter Kinderrechtbesluit.wijzigingOmgangsregeling.rechtstreeks = [.gecertificeerdeInstelling, .ouderMetGezag, .minderjarige, .omgangsgerechtigde] ∧
+    allen.filter Kinderrechtbesluit.opheffingToezicht.subsidiair = [.raad, .ouderMetGezag, .minderjarige] ∧
+    allen.filter Kinderrechtbesluit.verlengingUithuisplaatsing.subsidiair = [.raad, .openbaarMinisterie] ∧
+    allen.filter Kinderrechtbesluit.uithuisplaatsing.subsidiair = [] := by decide
+
 /-- **Het openbaar ministerie en een ouder zonder gezag kunnen het toezicht laten beginnen en verlengen, maar niet laten opheffen.** -/
 theorem art1_261_eenrichting (p : Jeugdpartij) (h : p = .openbaarMinisterie ∨ p = .ouderZonderGezag) :
     Kinderrechtbesluit.ondertoezichtstelling.magVerzoeken p true = true ∧ Kinderrechtbesluit.verlengingToezicht.magVerzoeken p true = true ∧
@@ -498,6 +518,10 @@ theorem art1_265_lid2_schriftelijk (o b : Dag) : art1_265_lid2_opTijd o b false 
     art1_265_lid2_opTijd (Datum.nr ⟨2024, 1, 2⟩) (Datum.nr ⟨2024, 1, 17⟩) = false ∧ art1_265_geldtAlsAfgewezen (Datum.nr ⟨2024, 1, 2⟩) (Datum.nr ⟨2024, 1, 16⟩) none = false ∧
     art1_265_geldtAlsAfgewezen (Datum.nr ⟨2024, 1, 2⟩) (Datum.nr ⟨2024, 1, 17⟩) none = true := by
   refine ⟨rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- **Een beslissing op de dag van het verzoek is op tijd, en vanaf de dag dat er alsnog wordt beslist geldt het verzoek niet meer als afgewezen.** -/
+theorem art1_265_lid4_alsnog : let o := Datum.nr ⟨2024, 1, 2⟩; let b := Datum.nr ⟨2024, 1, 26⟩
+    art1_265_lid2_opTijd o o = true ∧ art1_265_geldtAlsAfgewezen o (b - 1) (some b) = true ∧ art1_265_geldtAlsAfgewezen o b (some b) = false := by decide +kernel
 
 /-- Waartegen iemand bij de kinderrechter opkomt. -/
 @[artikel "1:264" 1, artikel "1:265" 3, artikel "1:265" 4, artikel "1:265d" 4, artikel "1:265f" 2]
@@ -668,6 +692,12 @@ theorem art1_265c_plank :
     let uit := u (some (Datum.nr ⟨2024, 1, 15⟩))
     (u none).geldtOp (Datum.nr ⟨2024, 2, 8⟩) = true ∧ (u none).geldtOp (Datum.nr ⟨2024, 2, 9⟩) = false ∧ uit.geldtOp (Datum.nr ⟨2024, 2, 9⟩) = true ∧
       uit.geldtOp (Datum.nr ⟨2024, 11, 8⟩) = true ∧ uit.geldtOp (Datum.nr ⟨2024, 11, 9⟩) = false := by decide +kernel
+
+/-- **Op de dag van de machtiging mag het kind al uit huis, en precies drie maanden later kan de plaatsing nog beginnen; een dag later niet meer.** -/
+theorem art1_265c_lid3_grens :
+    let u (d : Datum) : Uithuisplaatsing := { machtiging := Datum.nr ⟨2023, 11, 8⟩, tot := Datum.nr ⟨2024, 11, 8⟩, uitgevoerd := some d.nr }
+    (u ⟨2023, 11, 8⟩).uitHuisOp (Datum.nr ⟨2023, 11, 8⟩) = true ∧ (u ⟨2023, 11, 8⟩).geldtOp (Datum.nr ⟨2023, 11, 7⟩) = false ∧ (u ⟨2024, 2, 8⟩).geldtOp (Datum.nr ⟨2024, 6, 1⟩) = true ∧
+      (u ⟨2024, 2, 9⟩).geldtOp (Datum.nr ⟨2024, 6, 1⟩) = false := by decide +kernel
 
 /-- **Een uithuisplaatsing kan jaren duren, telkens met een jaar erbij, maar een verlopen machtiging wordt niet meer verlengd.** Na een bekorting of intrekking door de kinderrechter houdt zij eerder op. -/
 theorem art1_265c_lid2_telkens :
@@ -888,7 +918,7 @@ def art1_265i_lid3_moetPlaatsen (weigering bepaald op : Dag) : Bool := decide (w
 
 /-- **Weigert de kinderrechter een verplaatsing, dan kan de instelling het kind niet alsnog naar huis laten gaan**: zij moet de plaatsing een jaar lang uitvoeren als de rechter dat bepaalt. Voor het eerste jaar in het pleeggezin om is, had zij geen toestemming nodig. -/
 theorem art1_265i_weigering : let w := Datum.nr ⟨2024, 2, 9⟩; let b := Datum.nr ⟨2026, 1, 1⟩
-    art1_265i_lid3_moetPlaatsen w b (Datum.nr ⟨2025, 2, 9⟩) = true ∧ art1_265i_lid3_moetPlaatsen w b (Datum.nr ⟨2025, 2, 10⟩) = false ∧
+    art1_265i_lid3_moetPlaatsen w b (Datum.nr ⟨2025, 2, 9⟩) = true ∧ art1_265i_lid3_moetPlaatsen w b (Datum.nr ⟨2025, 2, 10⟩) = false ∧ art1_265i_lid3_moetPlaatsen w b w = true ∧
       art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 9⟩ false = false ∧ art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 8⟩ false = true := by decide +kernel
 
 /-- Art. 1:265j: uiterste dag waarop de instelling de raad inlicht: twee maanden voor het einde (niet verlengen, of verlengen na twee jaar), een maand voor een tussentijdse beëindiging. -/
@@ -1261,7 +1291,8 @@ def Proeftijd.kindBijOuder (p : Proeftijd) (op : Dag) : Bool := p.kan && decide 
 /-- **De proef op de som: het kind woont hoogstens zes maanden bij de ouder die zijn gezag terug wil, en de rechtbank kan daar elke dag een eind aan maken.** De pleegouders kunnen er niet om vragen. Een proeftijd die eindigt voor zij begint, bestaat niet. -/
 theorem art1_278_proeftijd :
     let p : Proeftijd := { van := Datum.nr ⟨2024, 2, 9⟩, tot := Datum.nr ⟨2024, 8, 9⟩ }
-    p.kindBijOuder (Datum.nr ⟨2024, 8, 9⟩) = true ∧ ({ p with tot := Datum.nr ⟨2024, 8, 10⟩ } : Proeftijd).kan = false ∧ ({ p with tot := Datum.nr ⟨2024, 2, 8⟩ } : Proeftijd).kan = false ∧
+    p.kindBijOuder (Datum.nr ⟨2024, 8, 9⟩) = true ∧ p.kindBijOuder p.van = true ∧ p.kindBijOuder (p.van - 1) = false ∧ art1_278_proeftijdGeldig p.van p.van = true ∧
+      ({ p with tot := Datum.nr ⟨2024, 8, 10⟩ } : Proeftijd).kan = false ∧ ({ p with tot := Datum.nr ⟨2024, 2, 8⟩ } : Proeftijd).kan = false ∧
       ({ p with verzoeker := .raad } : Proeftijd).kan = true ∧ ({ p with verzoeker := .verzorger true } : Proeftijd).kan = false ∧ ({ p with onderzoekLoopt := false } : Proeftijd).kan = false ∧ ({ p with gezagWasBeeindigd := false } : Proeftijd).kan = false ∧
       ({ p with beeindigdOp := some (Datum.nr ⟨2024, 3, 1⟩) } : Proeftijd).kindBijOuder (Datum.nr ⟨2024, 3, 1⟩) = false := by decide +kernel
 

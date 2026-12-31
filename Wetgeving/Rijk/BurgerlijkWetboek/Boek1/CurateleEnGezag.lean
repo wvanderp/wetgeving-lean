@@ -73,6 +73,10 @@ theorem art1_378_wie (f : Curatelefeiten) : art1_378_lid1_kan { gronden := [.toe
   refine ⟨by decide, by simp [art1_378_lid1_kan], by simp [art1_378_lid2_kan], fun h => ?_⟩
   simp [art1_378_lid1_kan, art1_378_lid2_kan, Curatelefeiten.toestandVanLid1, h]
 
+/-- **Elk van de drie gevolgen is op zichzelf genoeg**: zijn belangen niet behoorlijk waarnemen, de eigen veiligheid of die van anderen in gevaar brengen. Zonder een grond van lid 1 onder a of b telt geen ervan. -/
+theorem art1_378_eenGevolg (g : Art1_378_Grond) (b e a : Bool) : (Curatelefeiten.toestandVanLid1 { gronden := [g], belangenNietBehoorlijk := b, eigenVeiligheidInGevaar := e, veiligheidAnderenInGevaar := a }) = (b || e || a) ∧
+    Curatelefeiten.toestandVanLid1 { gronden := [], belangenNietBehoorlijk := b, eigenVeiligheidInGevaar := e, veiligheidAnderenInGevaar := a } = false := by simp [Curatelefeiten.toestandVanLid1]
+
 /-- Een uitgesproken curatele. -/
 structure Curatele where
   uitgesproken : Dag
@@ -146,6 +150,9 @@ def art1_266_327_kanBeeindigen (g : Gezag) (f : Beeindigingsfeiten) : Bool :=
   (f.ernstigBedreigd && f.nietInStaatBinnenTermijn) || f.gezagMisbruikt ||
     (g == .voogdij && f.beginseltoestemmingOntbreekt)
 
+/-- **Alleen een voogd kan het gezag verliezen omdat de beginseltoestemming ontbreekt** (art. 1:327 onder c); voor een ouder bestaat die grond niet. Zonder grond houdt ook een voogd het gezag. -/
+theorem art1_327_beginseltoestemming (b : Bool) : art1_266_327_kanBeeindigen .voogdij ⟨false, false, false, b⟩ = b ∧ art1_266_327_kanBeeindigen .ouderlijkGezag ⟨false, false, false, b⟩ = false := by cases b <;> decide
+
 /-- De rechterlijke maatregelen over gezag. -/
 inductive Gezagsmaatregel where
   /-- 1:269 en 1:327 zoals die tot 2015 luidden. -/
@@ -190,5 +197,9 @@ theorem ontzet_letterlijk_dan_ruim (bs : List Gezagsbeslissing)
 theorem ontzet_letterlijk_leegNaarGeldendRecht (g : Gezag) :
     ontzet_letterlijk [⟨.beeindiging g, true, false⟩] = false ∧
     ontzet_ruim [⟨.beeindiging g, true, false⟩] = true := by cases g <;> decide
+
+/-- **Ook in de ruime lezing telt een schorsing of een oude ontheffing niet als ontzetting**, en evenmin een beslissing die niet meer van kracht is of een ouder die in het gezag is hersteld. -/
+theorem ontzet_ruim_grenzen (g : Gezag) (v h : Bool) : ontzet_ruim [⟨.schorsing g, v, h⟩] = false ∧ ontzet_ruim [⟨.ontheffing, v, h⟩] = false ∧ ontzet_ruim [⟨.beeindiging g, false, h⟩] = false ∧
+    ontzet_ruim [⟨.beeindiging g, v, true⟩] = false := by cases v <;> cases h <;> simp [ontzet_ruim]
 
 end Wetgeving.BurgerlijkWetboek
