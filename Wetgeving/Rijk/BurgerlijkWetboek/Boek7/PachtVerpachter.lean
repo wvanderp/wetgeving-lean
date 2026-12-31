@@ -59,8 +59,8 @@ dat `art7_337_lid1_geldt` dezelfde uitkomst geeft als lid 2 (in de stelling `art
    ook later.
 7. *7:339 lid 2 en 7:340 lid 2, aansprakelijkheid van de pachter:* of de pachter "jegens de verpachter aansprakelijk" is voor het
    ontstaan, is invoer (`pachterAansprakelijk`).
-8. *7:340 lid 1, begin (twijfel):* "of" betekent: de vroegste van de dag van de kennisgeving en de dag waarop het gebrek voor de
-   pachter voldoende bekend was om maatregelen te nemen. Andere lezing: alleen de kennisgeving.
+8. *7:340 lid 1, begin (twijfel):* "of" betekent: de vroegste van de dag van de kennisgeving en de dag waarop het gebrek de
+   verpachter al voldoende bekend was om maatregelen te nemen. Andere lezing: alleen de kennisgeving.
 9. *7:340 lid 1, "tot die waarop het gebrek is verholpen":* de dag van verhelping telt niet mee. Andere lezing: wel.
 10. *7:340 lid 1, "evenredig" en afronding (modelkeuze):* de pachtprijs over de periode maal de verhouding van het verlies van genot tot
     het volle genot. De tekst zegt niets over afronding; Lean rekent in hele euro's, naar beneden afgerond. De pachtprijs voor de
@@ -280,7 +280,7 @@ theorem art7_339_herstel :
 /-! ## De vermindering van de pachtprijs (art. 7:340) -/
 
 /-- Art. 7:340 lid 1: het begin van de vermindering: de vroegste van de dag van de behoorlijke kennisgeving en de dag waarop het gebrek
-voor de pachter voldoende bekend was om maatregelen te nemen (lezing 8). `none`: nog geen van beide. -/
+de verpachter al voldoende bekend was om maatregelen te nemen (lezing 8). `none`: nog geen van beide. -/
 @[artikel "7:340" 1]
 def art7_340_lid1_ingang (kennisgeving bekend : Option Dag) : Option Dag :=
   match kennisgeving, bekend with

@@ -957,6 +957,33 @@ Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand.
 - **6:119a lid 2 onder b en c**: staat de ontvangst van de factuur niet vast, dan telt de prestatie, ook als een keuring is bedongen.
 - **10:108 en 10:109**: woonden de ouders in Nederland, dan geldt alleen 10:109. Naar de letter past ook 10:108 lid 1 onder b, maar dan zou erkenning in Nederland afhangen van erkenning in Nederland.
 
+## Boek 7, titel 5: pacht (art. 7:311 tot en met 7:345)
+
+De titel is nog niet af: afdeling 7 tot en met 14 (7:346 tot en met 7:399e, 59 artikelen) heeft nog geen regel.
+
+| Afdeling | Artikelen | Bestand |
+|---|---|---|
+| 1 en 2 Algemeen en vorm | 7:311–7:317 | `HuurEnPacht.lean` (7:311, 7:312), `PachtAlgemeen.lean` |
+| 3 Goedkeuring door de grondkamer | 7:318–7:324 | `PachtGoedkeuring.lean` |
+| 4 Duur | 7:325, 7:326 | `PachtDuur.lean` |
+| 5 Pachtprijs | 7:327–7:335 (7:334 is vervallen) | `PachtPrijs.lean` |
+| 6 Verplichtingen van de verpachter | 7:336–7:345, zonder 7:338 | `PachtVerpachter.lean` |
+
+Art. 7:338 bevat geen verplichting en heeft daarom geen regel. De gekozen lezingen, met de twijfelgevallen, staan in de kop van elk bestand.
+
+Wat ontbreekt: de Uitvoeringswet grondkamers (BWBR0021912), de maatregel van bestuur van 7:327 lid 1 en de besluiten van de grondkamers
+staan niet in Lean; hun uitkomst is invoer. Bij 7:329 verwijst een `vereist` naar art. 12.3 en 13.9 van de Omgevingswet, want
+landinrichting is daar nog niet uitgewerkt.
+
+### Nagekeken
+
+Op 31 december 2026 is elke afdeling minstens één keer langs de officiële tekst gelegd door een agent die de regels niet schreef; de fouten zijn
+hersteld. Afdeling 4, 5 en 6 zijn na het laatste herstel niet opnieuw gelezen; 7:337 lid 3 verdient de meeste aandacht. Breekproef van
+afdeling 3 tot en met 6: 247 van 247 veranderingen gevangen.
+
+Steekproef van de coördinator, dezelfde dag: zes getrokken artikelen (7:321, 7:323, 7:327, 7:330, 7:340, 7:341), geen fout in een regel, één in een
+toelichting: bij 7:340 lid 1 gaat het om een gebrek dat de verpachter al bekend was, niet de pachter.
+
 ## Boek 7, titel 7, afdeling 1 en 2: opdracht en lastgeving
 
 Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Opdracht.lean` (7:400 lid 2 tot en met 7:413) en `Lastgeving.lean` (7:414 tot en met 7:424). De omschrijving van de opdracht, 7:400 lid 1, staat in `Overeenkomsten.lean` en is hergebruikt. Bedragen zijn in centen.
