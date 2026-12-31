@@ -9,6 +9,29 @@ Bron: BWBR0003045, toestand 1 juli 2026.
 
 namespace Wetgeving.BurgerlijkWetboek
 
+/-! ## Wie vergaderrecht heeft (art. 2:227 lid 1 en 2) -/
+
+/-- Iemand die in de vergadering van een bv wil komen. -/
+@[artikel "2:227" 1, artikel "2:227" 2]
+inductive Vergaderpersoon where
+  /-- `zonderStem`: door vruchtgebruik of pand, of omdat zijn aandelen stemrechtloos zijn. -/
+  | aandeelhouder (zonderStem : Bool)
+  /-- `inStatuten`: de statuten (of een orgaan dat zij aanwijzen) verbinden vergaderrecht aan zijn certificaat. -/
+  | certificaathouder (inStatuten : Bool)
+  /-- Vruchtgebruiker of pandhouder, met of zonder stem; `statutenGeven` en `andersBepaald` zoals in art. 2:197 lid 4 en 2:198 lid 4. `bekendBijBv`: de bv heeft zijn recht erkend of ingeschreven, het is aan haar betekend, of zij was zelf partij (art. 2:196a lid 1). -/
+  | beperktGerechtigde (metStem statutenGeven andersBepaald : Bool) (bekendBijBv : Bool := true)
+  | bestuurderOfCommissaris
+  | buitenstaander
+  deriving DecidableEq, Repr
+
+/-- Art. 2:227 lid 1 en 2: hij heeft vergaderrecht: komen en het woord voeren. -/
+@[artikel "2:227" 1, artikel "2:227" 2]
+def Vergaderpersoon.vergaderrecht : Vergaderpersoon → Bool
+  | .aandeelhouder _ => true
+  | .certificaathouder s => s
+  | .beperktGerechtigde m s a bekend => vergaderrechtBijBeperktRecht true m s a bekend
+  | .bestuurderOfCommissaris | .buitenstaander => false
+
 /-! ## De beursgenoteerde bv (art. 2:187) -/
 
 /-- Een regel over de vergadering van een bv die art. 2:187 voor een beursgenoteerde bv vervangt door die van de nv. -/
@@ -65,11 +88,22 @@ def art2_187_leesAls (toegepast staat : String) : String :=
     | _ => []
   (paren.lookup staat).getD staat
 
-/-- **In de bedenktijd kan de vergadering van een beurs-bv haar bestuurders niet ontslaan**: waar art. 2:114b de ontslagregel van de nv noemt, geldt die van de bv. In andere artikelen verandert er niets, en bij een belang van een bestuurder in een
-transactie met een verbonden partij gelden ook de regels van de bv. -/
+/-- **Waar de regel over de bedenktijd de ontslagregel van de nv noemt, geldt voor een beurs-bv die van de bv.** In artikelen die 2:187 hier niet noemt, blijft staan wat er staat. -/
 theorem art2_187_gelezen : art2_187_leesAls "2:114b" "2:134 lid 1" = "2:244 lid 1" ∧ art2_187_leesAls "2:114b" "2:161a lid 1" = "2:271a lid 1" ∧ art2_187_leesAls "2:114b" "2:132 lid 1" = "2:242 lid 1" ∧ art2_187_leesAls "2:114b" "2:142 lid 1" = "2:252 lid 1" ∧
     art2_187_leesAls "2:114b" "2:144 lid 1" = "2:254 lid 1" ∧ art2_187_leesAls "2:142b" "2:129a" = "2:239a" ∧ art2_187_leesAls "2:168" "2:129a" = "2:239a" ∧ art2_187_leesAls "2:169 lid 3" "2:129a" = "2:239a" ∧
     art2_187_leesAls "2:169 lid 4" "2:129 lid 6" = "2:239 lid 6" ∧ art2_187_leesAls "2:169 lid 4" "2:140 lid 5" = "2:250 lid 5" ∧ art2_187_leesAls "2:120" "2:134 lid 1" = "2:134 lid 1" := by decide
+
+/-- Art. 2:187, tweede zin, slot, met 2:114b lid 10: deze persoon telt bij de bedenktijd van een beurs-bv als aandeelhouder: ook een certificaathouder, als hij "het vergaderrecht bedoeld in artikel 220 lid 2" heeft. Of de bv aan de uitgifte meewerkte,
+zoals bij de nv, maakt niet uit. -/
+@[artikel "2:187"]
+def Vergaderpersoon.teltBijBedenktijd : Vergaderpersoon → Bool
+  | .aandeelhouder _ => true
+  | .certificaathouder inStatuten => (Vergaderpersoon.certificaathouder inStatuten).vergaderrecht
+  | _ => false
+
+/-- **Een certificaathouder zonder vergaderrecht telt bij de bedenktijd van een beurs-bv niet mee**, ook niet als de bv aan zijn certificaat meewerkte. Bij een nv beslist juist die medewerking. -/
+theorem art2_187_certificaathouder : (Vergaderpersoon.certificaathouder false).teltBijBedenktijd = false ∧ (Vergaderpersoon.certificaathouder true).teltBijBedenktijd = true ∧ (Vergaderpersoon.aandeelhouder true).teltBijBedenktijd = true ∧ Vergaderpersoon.bestuurderOfCommissaris.teltBijBedenktijd = false ∧
+    Notering.gereglementeerdeMarkt.metMedewerking false true = .gereglementeerdeMarkt := by decide
 
 /-- **Wie bij een beurs-bv elektronisch stemt, krijgt daar bericht van, en zijn volmacht kan hij per e-mail melden.** Buiten de beurs is dat laatste niet verplicht. -/
 theorem art2_187_melden : AanvullendNvArtikel.ontvangstbevestiging.geldtVoorBv .gereglementeerdeMarkt = true ∧ AanvullendNvArtikel.volmachtElektronischMelden.geldtVoorBv .gereglementeerdeMarkt = true ∧ AanvullendNvArtikel.ontvangstbevestiging.geldtVoorBv .geen = false ∧
@@ -126,7 +160,7 @@ Het bestuur kan nog acht dagen vooraf oproepen (art. 2:225). Voor een beursgenot
 @[artikel "2:220" 1, artikel "2:220" 3, artikel "2:221" 1]
 def Vergaderverzoek.machtigingBv (v : Vergaderverzoek) (statutenDagen : Option Nat) (zwaarwichtigBelangVerzet : Bool) (op : Dag) : Bool :=
   v.genoegBv && v.goedGedaan && art2_111_lid1_kanVerlenen v.gehoord v.redelijkBelang && !zwaarwichtigBelangVerzet &&
-    (v.blijftUit 4 8 op || statutenDagen.any fun n => v.verzochtOp.any fun d => decide (d ≤ op ∧ d + n < v.vergaderingOp.getD (op + 8)))
+    (v.blijftUit 4 8 op || statutenDagen.any fun n => decide (n < 28) && v.verzochtOp.any fun d => decide (d ≤ op ∧ d + n < v.vergaderingOp.getD (op + 8)))
 
 /-- **Met één procent kun je bij een bv een vergadering afdwingen, bij een nv met tien.** Het moet ook sneller: vier weken in plaats van zes. Daar staat tegenover dat de bv zich op een zwaarwichtig belang kan beroepen. -/
 theorem art2_220_eenProcent : let d := Datum.nr ⟨2026, 9, 1⟩; let v : Vergaderverzoek := { kapitaal := 1, geplaatst := 100, verzochtOp := some d }
@@ -140,36 +174,14 @@ theorem art2_220_eenProcent : let d := Datum.nr ⟨2026, 9, 1⟩; let v : Vergad
 /-- **Zeggen de statuten twee weken, dan is maandag te laat als die op zaterdag aflopen.** De vier weken uit de wet lopen dan wel door tot maandag. -/
 theorem art2_220_statutair : let d := Datum.nr ⟨2026, 9, 5⟩; let v : Vergaderverzoek := { kapitaal := 1, geplaatst := 100, verzochtOp := some d }
     ({ v with vergaderingOp := some (d + 16) } : Vergaderverzoek).machtigingBv (some 14) false d = true ∧ ({ v with vergaderingOp := some (d + 14) } : Vergaderverzoek).machtigingBv (some 14) false d = false ∧
-    ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv none false d = false ∧ ({ v with vergaderingOp := some (d + 31) } : Vergaderverzoek).machtigingBv none false d = true ∧ ({ v with vergaderingOp := some (d + 16) } : Vergaderverzoek).machtigingBv (some 14) false (d - 1) = false := by decide +kernel
+    ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv none false d = false ∧ ({ v with vergaderingOp := some (d + 31) } : Vergaderverzoek).machtigingBv none false d = true ∧ ({ v with vergaderingOp := some (d + 16) } : Vergaderverzoek).machtigingBv (some 14) false (d - 1) = false ∧
+    ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv (some 28) false d = false ∧ ({ v with vergaderingOp := some (d + 30) } : Vergaderverzoek).machtigingBv (some 27) false d = true := by decide +kernel
 
 /-- **Een eenmans-bv hoeft nooit te vergaderen**: de jaarrekening tekenen is genoeg. Blijft alles uit, dan kan zelfs de kleinste aandeelhouder naar de rechter. -/
 theorem art2_218_eenmans (g : Bool) : art2_218_voldaan 0 (some { aandeelhouders := [1], bestuurders := [1], getekend := [1] }) 0 = true ∧ art2_218_voldaan 0 none 0 = false ∧ art2_218_voldaan 1 none 0 = true ∧ art2_218_voldaan 0 none 1 = true ∧
     art2_218_voldaan 0 (some { aandeelhouders := [1, 2], bestuurders := [1], getekend := [1] }) 0 = false ∧ art2_222_machtiging (.boekjaar 10 0 none 0) 11 true true true false = true ∧ art2_222_machtiging (.boekjaar 10 0 none 0) 11 true false true false = false ∧
     art2_222_machtiging (.boekjaar 10 0 none 0) 11 true true true true = false ∧ art2_112_machtiging 10 11 false true true true = true ∧ art2_107_bevoegd none true = true ∧ art2_107_bevoegd (some .bestuur) true = false ∧ art2_107_lid2_antwoorden true true = false ∧
     art2_109_magBijeenroepen .raadVanCommissarissen g = true ∧ art2_111_lid2_geldig true g = true ∧ art2_111_lid3_open .cassatie = false := by cases g <;> decide
-
-/-! ## Wie vergaderrecht heeft (art. 2:227 lid 1 en 2) -/
-
-/-- Iemand die in de vergadering van een bv wil komen. -/
-@[artikel "2:227" 1, artikel "2:227" 2]
-inductive Vergaderpersoon where
-  /-- `zonderStem`: door vruchtgebruik of pand, of omdat zijn aandelen stemrechtloos zijn. -/
-  | aandeelhouder (zonderStem : Bool)
-  /-- `inStatuten`: de statuten (of een orgaan dat zij aanwijzen) verbinden vergaderrecht aan zijn certificaat. -/
-  | certificaathouder (inStatuten : Bool)
-  /-- Vruchtgebruiker of pandhouder, met of zonder stem; `statutenGeven` en `andersBepaald` zoals in art. 2:197 lid 4 en 2:198 lid 4. `bekendBijBv`: de bv heeft zijn recht erkend of ingeschreven, het is aan haar betekend, of zij was zelf partij (art. 2:196a lid 1). -/
-  | beperktGerechtigde (metStem statutenGeven andersBepaald : Bool) (bekendBijBv : Bool := true)
-  | bestuurderOfCommissaris
-  | buitenstaander
-  deriving DecidableEq, Repr
-
-/-- Art. 2:227 lid 1 en 2: hij heeft vergaderrecht: komen en het woord voeren. -/
-@[artikel "2:227" 1, artikel "2:227" 2]
-def Vergaderpersoon.vergaderrecht : Vergaderpersoon → Bool
-  | .aandeelhouder _ => true
-  | .certificaathouder s => s
-  | .beperktGerechtigde m s a bekend => vergaderrechtBijBeperktRecht true m s a bekend
-  | .bestuurderOfCommissaris | .buitenstaander => false
 
 /-! ## De oproeping (art. 2:223–2:226) -/
 
@@ -459,13 +471,18 @@ structure SchriftelijkBesluitBv where
   stemming : Stemming
   /-- Wet of statuten vragen meer dan de volstrekte meerderheid, of een quorum (art. 2:230 lid 1–3); `some b`: daaraan is al dan niet voldaan. -/
   zwaardereEis : Option Bool := none
+  /-- Staken de stemmen: de uitkomst van het lot (bij personen) of van een andere oplossing uit de statuten; `none`: die is er niet. -/
+  bijStaken : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- Art. 2:238 met 2:230 lid 1: het besluit is genomen: iedereen stemde in met de manier, de stemmen zijn goed vastgelegd, en de meerderheid die nodig is, is voor. -/
 @[artikel "2:238" 1, artikel "2:238" 2, artikel "2:230" 1]
 def SchriftelijkBesluitBv.genomen (b : SchriftelijkBesluitBv) : Bool :=
   b.allenVindenWijzeGoed && !(b.instemmingElektronisch && b.statutenWeigerenElektronischInstemmen) && b.stemmen != .niets && !(b.stemmen == .elektronisch && b.statutenWeigerenElektronischStemmen) &&
-    b.stemming.volstrekt && b.zwaardereEis.getD true
+    (match b.stemming.uitslag .anderVoorstel b.bijStaken.isSome with
+      | .aangenomen => true
+      | .volgensStatuten => b.bijStaken.getD false
+      | _ => false) && b.zwaardereEis.getD true
 
 /-- Art. 2:238 lid 2, laatste zin: het genomen besluit is vernietigbaar omdat bestuurders en commissarissen niet vooraf konden adviseren. Het lid noemt zelf geen gevolg; lezing: het is een gebrek in de totstandkoming (art. 2:15 lid 1 onder a). -/
 @[artikel "2:238" 2]
@@ -475,7 +492,9 @@ def SchriftelijkBesluitBv.vernietigbaar (b : SchriftelijkBesluitBv) : Bool := b.
 theorem art2_238_mail : let b : SchriftelijkBesluitBv := { stemming := { voor := 6, uitgebracht := 10 }, stemmen := .elektronisch, instemmingElektronisch := true }
     b.genomen = true ∧ b.vernietigbaar = false ∧ art2_128_buitenVergadering true false false .elektronisch false = false ∧ ({ b with allenVindenWijzeGoed := false } : SchriftelijkBesluitBv).genomen = false ∧
     ({ b with adviesMogelijk := false } : SchriftelijkBesluitBv).genomen = true ∧ ({ b with adviesMogelijk := false } : SchriftelijkBesluitBv).vernietigbaar = true ∧ ({ b with stemmen := .niets } : SchriftelijkBesluitBv).genomen = false ∧
-    ({ b with stemming := { voor := 5, uitgebracht := 10 } } : SchriftelijkBesluitBv).genomen = false ∧ ({ b with zwaardereEis := some false } : SchriftelijkBesluitBv).genomen = false ∧ ({ b with zwaardereEis := some true } : SchriftelijkBesluitBv).genomen = true := by decide
+    ({ b with stemming := { voor := 5, uitgebracht := 10 } } : SchriftelijkBesluitBv).genomen = false ∧ ({ b with zwaardereEis := some false } : SchriftelijkBesluitBv).genomen = false ∧ ({ b with zwaardereEis := some true } : SchriftelijkBesluitBv).genomen = true ∧
+    ({ b with stemming := { voor := 5, uitgebracht := 10 }, bijStaken := some true } : SchriftelijkBesluitBv).genomen = true ∧ ({ b with stemming := { voor := 5, uitgebracht := 10 }, bijStaken := some false } : SchriftelijkBesluitBv).genomen = false ∧
+    ({ b with stemming := { voor := 4, uitgebracht := 10 }, bijStaken := some true } : SchriftelijkBesluitBv).genomen = false := by decide
 
 /-- **Verbieden de statuten alleen het instemmen per mail, dan mag het stemmen zelf nog wel per mail**, en omgekeerd. Schrijft iemand op wat ieder stemde, dan is dat altijd genoeg. -/
 theorem art2_238_tweeUitsluitingen : let b : SchriftelijkBesluitBv := { stemming := { voor := 6, uitgebracht := 10 } }
@@ -502,6 +521,7 @@ attribute [artikel "2:234" 2] art2_124_lid2_magVerlijden
 inductive Wijzigingsonderwerp where
   /-- Een vergaderplaats buiten Nederland; `allen`: alle vergadergerechtigden stemden in. -/
   | plaatsBuitenNederland (allen : Bool)
+  /-- Een andere verdeling van de stemmen (art. 2:228 lid 4). Een soort stemrechtloos maken gaat volgens lid 5, met instemming van alle houders van die soort: `andereInstemming`. -/
   | stemrecht
   /-- Vergaderrecht van certificaathouders, vruchtgebruikers of pandhouders. -/
   | vergaderrecht (stemtIn voorbehouden : Bool)

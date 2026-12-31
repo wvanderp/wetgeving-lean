@@ -103,13 +103,14 @@ def naasteMiljoen (b : Nat) : Nat := (b + 500000) / 1000000 * 1000000
 sindsdien. Het verandert hooguit eens in de twee jaar, en niet als het onafgeronde bedrag minder dan een miljoen verschilt van het laatst vastgestelde. -/
 @[artikel "2:63b" 3, artikel "2:153" 4]
 def nieuwGrensbedrag (laatst : Nat) (laatstOp : Dag) (basis indexBasis indexNu : Nat) (op : Dag) : Nat :=
-  let onafgerond := basis * indexNu / indexBasis
-  if op < Kalender.jarenLater laatstOp 2 || decide (onafgerond < laatst + 1000000 ∧ laatst < onafgerond + 1000000) then laatst else naasteMiljoen onafgerond
+  let bedrag := basis * indexNu
+  if op < Kalender.jarenLater laatstOp 2 || decide (bedrag < (laatst + 1000000) * indexBasis ∧ laatst * indexBasis < bedrag + 1000000 * indexBasis) then laatst else naasteMiljoen (bedrag / indexBasis)
 
 /-- **Het grensbedrag springt met hele miljoenen en niet vaker dan eens in de twee jaar.** Een stijging van 900.000 euro doet niets; een van 1,6 miljoen wordt twee miljoen. -/
 theorem grensbedrag_sprong : let d := Datum.nr ⟨2024, 1, 1⟩
     nieuwGrensbedrag 16000000 d 16000000 1000 1100 (Datum.nr ⟨2026, 1, 1⟩) = 18000000 ∧ nieuwGrensbedrag 16000000 d 16000000 1000 1100 (Datum.nr ⟨2025, 12, 31⟩) = 16000000 ∧
-    nieuwGrensbedrag 16000000 d 16000000 10000 10562 (Datum.nr ⟨2026, 1, 1⟩) = 16000000 ∧ nieuwGrensbedrag 16000000 d 16000000 1000 900 (Datum.nr ⟨2026, 1, 1⟩) = 14000000 := by
+    nieuwGrensbedrag 16000000 d 16000000 10000 10562 (Datum.nr ⟨2026, 1, 1⟩) = 16000000 ∧ nieuwGrensbedrag 16000000 d 16000000 1000 900 (Datum.nr ⟨2026, 1, 1⟩) = 14000000 ∧
+    nieuwGrensbedrag 16000000 d 30000001 2 1 (Datum.nr ⟨2026, 1, 1⟩) = 16000000 ∧ nieuwGrensbedrag 16000000 d 30000000 2 1 (Datum.nr ⟨2026, 1, 1⟩) = 15000000 := by
   decide +kernel
 
 /-! ## De opgaaf en de drie jaar (art. 2:63b, 2:63c, 2:153 en 2:154) -/
@@ -148,9 +149,11 @@ def Structuuropgaaf.regimeGeldt (o : Structuuropgaaf) (op : Dag) : Bool :=
   decide (begin_ ≤ op) && o.doorgehaald.all fun d =>
     decide (begin_ ≤ d) && (decide (op < Kalender.jarenLater d 3) || o.opnieuwPlichtig.any (· < Kalender.jarenLater d 3))
 
-/-- Art. 2:63c lid 3 en 2:154 lid 3: de statuten zijn op tijd aangepast: uiterlijk op de dag waarop het regime gaat gelden. -/
+/-- Art. 2:63c lid 3 en 2:154 lid 3: de statuten zijn op tijd aangepast: uiterlijk op de dag waarop het regime gaat gelden. Is de opgaaf voor die dag terecht doorgehaald, dan gaat het nooit gelden en is er niets aan te passen. -/
 @[artikel "2:63c" 3, artikel "2:154" 3]
-def Structuuropgaaf.statutenOpTijd (o : Structuuropgaaf) (aangepast : Option Dag) : Bool := aangepast.any (· ≤ Kalender.jarenLater o.ingeschreven 3)
+def Structuuropgaaf.statutenOpTijd (o : Structuuropgaaf) (aangepast : Option Dag) : Bool :=
+  let begin_ := Kalender.jarenLater o.ingeschreven 3
+  o.doorgehaald.any (· < begin_) || aangepast.any (· ≤ begin_)
 
 /-- **Drie jaar erin en drie jaar eruit.** Ingeschreven op 1 juli 2020 geldt het regime vanaf 1 juli 2023. Krimpt het bedrijf en volgt doorhaling op 1 september 2025, dan geldt het nog
 tot 1 september 2028, en langer als het bedrijf voor die dag weer groeit. Een doorhaling binnen de eerste drie jaar voorkomt alles. -/
@@ -160,7 +163,8 @@ theorem structuur_drieJaar : let o : Structuuropgaaf := { ingeschreven := Datum.
     d.regimeGeldt (Datum.nr ⟨2028, 9, 1⟩) = false ∧ ({ d with opnieuwPlichtig := some (Datum.nr ⟨2028, 7, 1⟩) } : Structuuropgaaf).regimeGeldt (Datum.nr ⟨2030, 1, 1⟩) = true ∧
     ({ d with opnieuwPlichtig := some (Datum.nr ⟨2028, 9, 1⟩) } : Structuuropgaaf).regimeGeldt (Datum.nr ⟨2030, 1, 1⟩) = false ∧
     ({ o with doorgehaald := some (Datum.nr ⟨2023, 6, 30⟩) } : Structuuropgaaf).regimeGeldt (Datum.nr ⟨2024, 1, 1⟩) = false ∧
-    o.statutenOpTijd (some (Datum.nr ⟨2023, 7, 1⟩)) = true ∧ o.statutenOpTijd (some (Datum.nr ⟨2023, 7, 2⟩)) = false := by decide +kernel
+    o.statutenOpTijd (some (Datum.nr ⟨2023, 7, 1⟩)) = true ∧ o.statutenOpTijd (some (Datum.nr ⟨2023, 7, 2⟩)) = false ∧
+    ({ o with doorgehaald := some (Datum.nr ⟨2023, 6, 30⟩) } : Structuuropgaaf).statutenOpTijd none = true ∧ ({ o with doorgehaald := some (Datum.nr ⟨2023, 7, 1⟩) } : Structuuropgaaf).statutenOpTijd none = false := by decide +kernel
 
 /-- **De opgaaf volgt binnen twee maanden op de jaarrekening, en het bestuursverslag blijft haar noemen tot de statuten kloppen.** -/
 theorem opgaaf_twee_maanden : let v := Datum.nr ⟨2026, 6, 15⟩
@@ -209,19 +213,19 @@ def Commissarisband.kanCommissaris : Commissarisband → Bool
 geen beletsel: wie bij de moeder werkt, kan commissaris bij de dochter zijn. -/
 theorem commissarisband_vakbond (b : Commissarisband) : b.kanCommissaris = true ↔ b = .andereVakbond ∨ b = .inDienstMoederOfZuster ∨ b = .geen := by cases b <;> decide
 
-/-- Art. 2:63i lid 1 en 2:161 lid 1: de laatste dag van een commissaris: vier jaar na zijn laatste benoeming. De statuten kunnen dat verlengen tot de eerstvolgende algemene vergadering na
+/-- Art. 2:63i lid 1 en 2:161 lid 1: de laatste dag van een commissaris: vier jaar na zijn laatste benoeming, maar niet voor de dag waarop het artikel ging gelden (`regimeSinds`). De statuten kunnen dat verlengen tot de eerstvolgende algemene vergadering na
 afloop van de vier jaar, of na de dag waarop het artikel ging gelden. `vergaderingen`: de dagen van de algemene vergaderingen. `none`: die vergadering is er nog niet geweest of uitgeschreven, dus er is nog geen laatste dag. -/
 @[artikel "2:63i" 1, artikel "2:161" 1]
 def aftredenUiterlijk (laatstBenoemd : Dag) (statutenVerlengen : Bool) (regimeSinds : Dag) (vergaderingen : List Dag) : Option Dag :=
   let einde := Kalender.jarenLater laatstBenoemd 4
-  if statutenVerlengen then (vergaderingen.filter (max einde regimeSinds < ·)).min? else some einde
+  if statutenVerlengen then (vergaderingen.filter (max einde regimeSinds < ·)).min? else some (max einde regimeSinds)
 
 /-- **Vier jaar is vier jaar, tenzij de statuten hem tot de volgende vergadering laten zitten.** Zolang die er niet is, blijft hij. -/
 theorem aftreden_vergadering : let b := Datum.nr ⟨2022, 5, 10⟩
     aftredenUiterlijk b false 0 [Datum.nr ⟨2026, 6, 1⟩] = some (Datum.nr ⟨2026, 5, 10⟩) ∧
     aftredenUiterlijk b true 0 [Datum.nr ⟨2025, 6, 1⟩, Datum.nr ⟨2027, 6, 1⟩, Datum.nr ⟨2026, 6, 1⟩] = some (Datum.nr ⟨2026, 6, 1⟩) ∧
     aftredenUiterlijk b true (Datum.nr ⟨2026, 12, 1⟩) [Datum.nr ⟨2026, 6, 1⟩, Datum.nr ⟨2027, 6, 1⟩] = some (Datum.nr ⟨2027, 6, 1⟩) ∧
-    aftredenUiterlijk b true 0 [Datum.nr ⟨2025, 6, 1⟩] = none ∧ aftredenUiterlijk b false 0 [] = some (Datum.nr ⟨2026, 5, 10⟩) := by decide +kernel
+    aftredenUiterlijk b true 0 [Datum.nr ⟨2025, 6, 1⟩] = none ∧ aftredenUiterlijk b false (Datum.nr ⟨2026, 12, 1⟩) [] = some (Datum.nr ⟨2026, 12, 1⟩) ∧ aftredenUiterlijk b false 0 [] = some (Datum.nr ⟨2026, 5, 10⟩) := by decide +kernel
 
 /-- Waarom de ondernemingskamer een commissaris kan ontslaan. -/
 @[artikel "2:63i" 2, artikel "2:161" 2]

@@ -318,6 +318,13 @@ def ontslagdrempelToegestaan (stemmenNoemer stemmenTeller kapitaalNoemer kapitaa
 @[artikel "2:134" 3, artikel "2:144" 2]
 def herstelArbeidsovereenkomstMogelijk (bestuurderOfCommissaris : Bool) : Bool := !bestuurderOfCommissaris
 
+/-- Art. 2:134 lid 4, derde zin, en dezelfde zin bij commissarissen, de bv, en de stichting: "In de statuten kan nader worden bepaald wanneer sprake is van belet." Zeggen zij niets, dan beslist het gewone begrip (oordeel). -/
+@[artikel "2:134" 4, artikel "2:142" 4, artikel "2:244" 4, artikel "2:252" 4, artikel "2:291" 5, artikel "2:292a" 5]
+def isBelet (volgensStatuten : Option Bool) (volgensGewoonBegrip : Bool) : Bool := volgensStatuten.getD volgensGewoonBegrip
+
+/-- **De statuten kunnen een vakantie van een maand tot belet maken, ook als dat gewoonlijk niet zo heet**, en omgekeerd. -/
+theorem belet_volgensStatuten (g : Bool) : isBelet (some true) g = true ∧ isBelet (some false) g = false ∧ isBelet none g = g := ⟨rfl, rfl, rfl⟩
+
 /-- Art. 2:134 lid 4 en 2:142 lid 4: de regeling voor als er tijdelijk niemand is: verplicht voor het geval dat allen ontbreken, vrij voor het geval van enkelen. Wie volgens een statutaire regeling invalt, geldt voor die daden als bestuurder of commissaris, ook als de statuten alleen iets regelen
 voor het ontbreken van enkelen. Uitkomst: (statuten in orde, invaller telt als lid). Zo ook art. 2:44 lid 5 en 2:47 lid 5. -/
 @[artikel "2:134" 4, artikel "2:142" 4]
@@ -376,6 +383,14 @@ def Zelfhandeling.metZichzelf (z : Zelfhandeling) : Bool := match z.wederpartij 
 @[artikel "2:137" 1, artikel "2:137" 2]
 def Zelfhandeling.geldigheid (z : Zelfhandeling) : Geldigheid :=
   if z.metZichzelf && z.doorAandeelhouder && !z.schriftelijk && !z.gewoneBedrijfsuitoefening then .vernietigbaar else .geldig
+
+/-- Art. 2:137 lid 1 en 2:247 lid 1, laatste zin: de handeling kan voor deze partij worden vernietigd: alleen "ten behoeve van de vennootschap". -/
+@[artikel "2:137" 1, artikel "2:247" 1]
+def Zelfhandeling.vernietigbaarVoor (z : Zelfhandeling) (voorVennootschap : Bool) : Bool := z.geldigheid == .vernietigbaar && voorVennootschap
+
+/-- **De enige aandeelhouder die iets van zijn eigen vennootschap kocht zonder papier, kan daar zelf niet vanaf; de vennootschap wel.** -/
+theorem art2_137_nietVoorHemzelf : let z : Zelfhandeling := { bezit := [{ houder := 1, aandelen := 100 }] }
+    z.vernietigbaarVoor true = true ∧ z.vernietigbaarVoor false = false ∧ ({ z with schriftelijk := true } : Zelfhandeling).vernietigbaarVoor true = false := by decide
 
 /-- **Verkoopt de enige aandeelhouder namens de nv iets aan zijn partner, dan moet dat alleen op papier als de aandelen
 van hen samen zijn.** -/
@@ -481,7 +496,7 @@ def Cijferverzuim.telt (v : Cijferverzuim) (failliet : Dag) : Bool :=
 structure Bestuursbeleid where
   /-- De dag van het faillissement. -/
   failliet : Dag
-  /-- De (laatste) dag waarop het bestuur zijn taak bewezen "kennelijk onbehoorlijk" vervulde; `none`: niet bewezen. -/
+  /-- Een dag waarop het bestuur zijn taak bewezen "kennelijk onbehoorlijk" vervulde; `none`: niet bewezen. Duurde het langer, dan een dag binnen de drie jaar van lid 6, als die erbij is. -/
   kennelijkOnbehoorlijk : Option Dag := none
   /-- Aannemelijk dat dit een belangrijke oorzaak van het faillissement is; `some false`: het tegendeel is aannemelijk; `none`: niets. -/
   belangrijkeOorzaak : Option Bool := none

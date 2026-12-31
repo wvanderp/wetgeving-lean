@@ -465,8 +465,8 @@ structure VersterkteAanbeveling where
   /-- In het overleg zijn raad en ondernemingsraad het eens geworden dat deze kandidaat niet op de voordracht komt. -/
   eensOverAnder : Bool := false
   verzoek : Option Dag := none
-  /-- De ondernemingskamer acht het bezwaar gegrond. -/
-  bezwaarGegrond : Bool := false
+  /-- De ondernemingskamer verklaarde het bezwaar gegrond of ongegrond; `none`: zij besliste (nog) niet. -/
+  beslissing : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- Art. 2:158 lid 6: de raad maakt bezwaar op een van de twee gronden: de kandidaat zal ongeschikt zijn, of de raad zal
@@ -475,22 +475,25 @@ structure VersterkteAanbeveling where
 def VersterkteAanbeveling.bezwaarOpGrond (a : VersterkteAanbeveling) : Bool :=
   a.bezwaar == some .ongeschikt || a.bezwaar == some .samenstelling
 
-/-- Art. 2:158 lid 6 en 7: het verzoek aan de ondernemingskamer "het bezwaar gegrond te verklaren" kan worden behandeld: er is een bezwaar op een van de twee gronden, na mededeling van redenen en vier weken overleg, en alleen als er "geen overeenstemming kan worden bereikt". -/
+/-- Art. 2:158 lid 6 en 7: het verzoek aan de ondernemingskamer "het bezwaar gegrond te verklaren" kan worden behandeld: er is een bezwaar op een van de twee gronden, na mededeling van redenen en vier weken overleg, en alleen als er "geen overeenstemming kan worden bereikt".
+De vier weken staan in de wet; eindigen zij in een weekend of op een feestdag, dan verlengt de Algemene termijnenwet ze. -/
 @[artikel "2:158" 6, artikel "2:158" 7]
 def VersterkteAanbeveling.verzoekOntvankelijk (a : VersterkteAanbeveling) : Bool :=
   a.bezwaarOpGrond && a.redenenMeegedeeld && !a.eensOverAnder &&
-    a.verzoek.any fun d => decide (a.overlegBegonnen + 28 < d)
+    a.verzoek.any fun d => (AlgemeneTermijnenwet.einddag a.overlegBegonnen (.weken 4)).any (· < d)
 
 /-- Art. 2:158 lid 6–8: de ondernemingskamer verklaarde op verzoek een bezwaar op een van de twee gronden gegrond. "Tegen de
 beslissing … staat geen rechtsmiddel open", ook niet als het verzoek te vroeg kwam. De ondernemingsraad kan dan "een
 nieuwe aanbeveling doen". -/
 @[artikel "2:158" 6, artikel "2:158" 7, artikel "2:158" 8]
 def VersterkteAanbeveling.nieuweAanbeveling (a : VersterkteAanbeveling) : Bool :=
-  a.bezwaarOpGrond && a.verzoek.isSome && a.bezwaarGegrond
+  a.bezwaarOpGrond && a.verzoek.isSome && a.beslissing == some true
 
-/-- Art. 2:158 lid 6–8: de raad moet de kandidaat op de voordracht zetten, tenzij de ondernemingskamer zijn bezwaar gegrond verklaarde of hij het in het overleg met de ondernemingsraad eens werd over een ander. -/
+/-- Art. 2:158 lid 6–8: de raad moet de kandidaat nu op de voordracht zetten: hij maakte geen bezwaar op een van de twee gronden, of de ondernemingskamer verklaarde dat ongegrond. Zolang er wordt overlegd of de ondernemingskamer nog niet besliste, hoeft het niet, en
+ook niet als hij het met de ondernemingsraad eens werd over een ander. -/
 @[artikel "2:158" 6, artikel "2:158" 7, artikel "2:158" 8]
-def VersterkteAanbeveling.opVoordracht (a : VersterkteAanbeveling) : Bool := !(a.nieuweAanbeveling || a.eensOverAnder)
+def VersterkteAanbeveling.opVoordracht (a : VersterkteAanbeveling) : Bool :=
+  !a.eensOverAnder && (!a.bezwaarOpGrond || (a.verzoek.isSome && a.beslissing == some false))
 
 /-- Art. 2:158 lid 8: de ondernemingsraad wordt opgeroepen; daarna staat er niets meer open en er volgt geen kostenveroordeling, net als bij de coöperatie (art. 2:63f lid 10). -/
 @[artikel "2:158" 8]
@@ -498,8 +501,8 @@ def art2_158_lid8_procedure (raadOpgeroepen : Bool) : Bool × Bool × Bool := ar
 
 /-- **De ondernemingsraad mag bij acht commissarissen er twee aandragen, bij negen drie.** Weigeren kan de raad alleen via de ondernemingskamer, en niet voordat vier weken is gepraat. -/
 theorem art2_158_versterktRecht : let d := Datum.nr ⟨2026, 9, 1⟩; let a : VersterkteAanbeveling := { overlegBegonnen := d }
-    art2_158_versterkt 8 = 2 ∧ art2_158_versterkt 9 = 3 ∧ art2_158_versterkt 3 = 1 ∧ art2_158_versterkt 5 = 1 ∧ a.opVoordracht = true ∧ ({ a with bezwaar := some .ongeschikt } : VersterkteAanbeveling).opVoordracht = true ∧
-    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), bezwaarGegrond := true } : VersterkteAanbeveling).opVoordracht = false ∧ ({ a with bezwaar := some .samenstelling, verzoek := some (d + 29), bezwaarGegrond := true } : VersterkteAanbeveling).opVoordracht = false ∧
+    art2_158_versterkt 8 = 2 ∧ art2_158_versterkt 9 = 3 ∧ art2_158_versterkt 3 = 1 ∧ art2_158_versterkt 5 = 1 ∧ a.opVoordracht = true ∧ ({ a with bezwaar := some .ongeschikt } : VersterkteAanbeveling).opVoordracht = false ∧
+    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), beslissing := some true } : VersterkteAanbeveling).opVoordracht = false ∧ ({ a with bezwaar := some .samenstelling, verzoek := some (d + 29), beslissing := some true } : VersterkteAanbeveling).opVoordracht = false ∧
     ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 28) } : VersterkteAanbeveling).verzoekOntvankelijk = false ∧
     ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29) } : VersterkteAanbeveling).verzoekOntvankelijk = true ∧
     ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), eensOverAnder := true } : VersterkteAanbeveling).verzoekOntvankelijk = false ∧
@@ -507,12 +510,14 @@ theorem art2_158_versterktRecht : let d := Datum.nr ⟨2026, 9, 1⟩; let a : Ve
     ({ a with bezwaar := some .ongeschikt } : VersterkteAanbeveling).verzoekOntvankelijk = false ∧
     ({ a with bezwaar := some .mededelingGebrekkig, verzoek := some (d + 29) } : VersterkteAanbeveling).verzoekOntvankelijk = false ∧
     ({ a with bezwaar := some .samenstelling, verzoek := some (d + 29) } : VersterkteAanbeveling).verzoekOntvankelijk = true ∧
-    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 28), bezwaarGegrond := true } : VersterkteAanbeveling).opVoordracht = false ∧
+    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 28), beslissing := some true } : VersterkteAanbeveling).opVoordracht = false ∧
     ({ a with bezwaar := some .ongeschikt, eensOverAnder := true } : VersterkteAanbeveling).opVoordracht = false ∧
-    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), bezwaarGegrond := true } : VersterkteAanbeveling).nieuweAanbeveling = true ∧
+    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), beslissing := some true } : VersterkteAanbeveling).nieuweAanbeveling = true ∧
     a.nieuweAanbeveling = false ∧
-    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29) } : VersterkteAanbeveling).opVoordracht = true ∧
-    ({ a with bezwaar := some .mededelingGebrekkig, verzoek := some (d + 29), bezwaarGegrond := true } : VersterkteAanbeveling).opVoordracht = true ∧
+    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29) } : VersterkteAanbeveling).opVoordracht = false ∧
+    ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), beslissing := some false } : VersterkteAanbeveling).opVoordracht = true ∧ ({ a with bezwaar := some .ongeschikt, verzoek := some (d + 29), beslissing := some false } : VersterkteAanbeveling).nieuweAanbeveling = false ∧
+    ({ overlegBegonnen := Datum.nr ⟨2026, 9, 5⟩, bezwaar := some .ongeschikt, verzoek := some (Datum.nr ⟨2026, 10, 5⟩) } : VersterkteAanbeveling).verzoekOntvankelijk = false ∧ ({ overlegBegonnen := Datum.nr ⟨2026, 9, 5⟩, bezwaar := some .ongeschikt, verzoek := some (Datum.nr ⟨2026, 10, 6⟩) } : VersterkteAanbeveling).verzoekOntvankelijk = true ∧
+    ({ a with bezwaar := some .mededelingGebrekkig, verzoek := some (d + 29), beslissing := some true } : VersterkteAanbeveling).opVoordracht = true ∧
     ({ a with bezwaar := some .ongeschikt, redenenMeegedeeld := false, verzoek := some (d + 29) } : VersterkteAanbeveling).verzoekOntvankelijk = false ∧
     art2_158_lid8_procedure true = (true, false, false) ∧
     art2_158_lid8_procedure false = (false, false, false) := by decide +kernel
@@ -706,10 +711,15 @@ structure Wantrouwensbesluit where
   aangesteldDoorOndernemingskamer : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 2:161a lid 1–3: het besluit is geldig en alle commissarissen zijn direct ontslagen. -/
+/-- Art. 2:161a lid 1–3: het besluit is genomen en alle commissarissen zijn direct ontslagen. Ontbreken de redenen of gaf het bestuur het standpunt van de ondernemingsraad niet door, dan werkt het ontslag wel, tot de rechter het besluit vernietigt
+(`vernietigbaar`). Zonder tijdige kennisgeving aan de ondernemingsraad "wordt [het besluit] niet genomen". -/
 @[artikel "2:161a" 1, artikel "2:161a" 2, artikel "2:161a" 3]
 def Wantrouwensbesluit.ontslaatRaad (w : Wantrouwensbesluit) : Bool :=
-  w.stemming.metDerdeKapitaal && w.gemotiveerd && (!w.heeftOndernemingsraad || w.raadIngelicht.any (fun d => decide (d + 30 ≤ w.vergadering))) && w.standpuntDoorgegeven.getD true && !w.aangesteldDoorOndernemingskamer
+  w.stemming.metDerdeKapitaal && (!w.heeftOndernemingsraad || w.raadIngelicht.any (fun d => decide (d + 30 ≤ w.vergadering))) && !w.aangesteldDoorOndernemingskamer
+
+/-- Art. 2:161a lid 1 en 2: het genomen besluit is vernietigbaar: het is niet "met redenen omkleed", of het standpunt van de ondernemingsraad is niet doorgegeven. Lezing: dat zijn gebreken in de totstandkoming (art. 2:15 lid 1 onder a). -/
+@[artikel "2:161a" 1, artikel "2:161a" 2]
+def Wantrouwensbesluit.vernietigbaar (w : Wantrouwensbesluit) : Bool := w.ontslaatRaad && (!w.gemotiveerd || w.standpuntDoorgegeven == some false)
 
 /-- Wat er na het ontslag moet gebeuren (art. 2:161a lid 3 en 4). -/
 @[artikel "2:161a" 3, artikel "2:161a" 4]
@@ -732,16 +742,20 @@ theorem art2_161a_allemaal : let v := Datum.nr ⟨2026, 9, 30⟩; let w : Wantro
     ({ w with raadIngelicht := none } : Wantrouwensbesluit).ontslaatRaad = false ∧
     ({ w with raadIngelicht := none, heeftOndernemingsraad := false } : Wantrouwensbesluit).ontslaatRaad = true ∧
     ({ w with stemming := { w.stemming with kapitaalVoor := 33 } } : Wantrouwensbesluit).ontslaatRaad = false ∧
-    ({ w with gemotiveerd := false } : Wantrouwensbesluit).ontslaatRaad = false ∧ ({ w with standpuntDoorgegeven := some false } : Wantrouwensbesluit).ontslaatRaad = false ∧ ({ w with standpuntDoorgegeven := some true } : Wantrouwensbesluit).ontslaatRaad = true ∧
+    ({ w with gemotiveerd := false } : Wantrouwensbesluit).ontslaatRaad = true ∧ ({ w with gemotiveerd := false } : Wantrouwensbesluit).vernietigbaar = true ∧ ({ w with standpuntDoorgegeven := some false } : Wantrouwensbesluit).vernietigbaar = true ∧ ({ w with standpuntDoorgegeven := some true } : Wantrouwensbesluit).vernietigbaar = false ∧ w.vernietigbaar = false ∧
     ({ w with aangesteldDoorOndernemingskamer := true } : Wantrouwensbesluit).ontslaatRaad = false ∧ art2_144_mag .algemeneVergadering .algemeneVergadering true = false ∧ Vergaderbevoegdheid.vertrouwenOpzeggen.opgeschort true false = true ∧
     volgendeStapNaWantrouwen false false = .verzoekOndernemingskamer ∧ volgendeStapNaWantrouwen true false = .nieuweRaadBevorderen ∧ volgendeStapNaWantrouwen true true = .klaar := by decide +kernel
 
 /-! ## Het bestuur benoemen, en één bestuur (art. 2:162 en 2:164a) -/
 
-/-- Art. 2:162 en 2:164a lid 2: de raad van commissarissen, of bij één bestuur de niet uitvoerende bestuurders, benoemt of ontslaat een (uitvoerende) bestuurder. De vergadering hoort van een benoeming vooraf, en wordt over een ontslag gehoord; de commissie van art. 2:158 lid 10 kan daarvoor in haar plaats komen. De bevoegdheid "kan niet door enige bindende voordracht worden beperkt": staat er toch een in de statuten (`_bindendeVoordracht`), dan
+/-- Art. 2:162 en 2:164a lid 2: de raad van commissarissen, of bij één bestuur de niet uitvoerende bestuurders, benoemt of ontslaat een (uitvoerende) bestuurder. De vergadering wordt over een ontslag gehoord ("niet dan nadat"); van een benoeming geeft hij haar vooraf kennis, maar zonder die kennisgeving geldt de benoeming wel (`art2_162_kennisgeving`); de commissie van art. 2:158 lid 10 kan daarvoor in haar plaats komen. De bevoegdheid "kan niet door enige bindende voordracht worden beperkt": staat er toch een in de statuten (`_bindendeVoordracht`), dan
 verandert zij niets. -/
 @[artikel "2:162", artikel "2:164a" 2]
-def art2_162_geldig (s : Regimesterkte) (ontslag vergaderingIngelicht vergaderingGehoord _bindendeVoordracht : Bool) : Bool := s == .volledig && if ontslag then vergaderingGehoord else vergaderingIngelicht
+def art2_162_geldig (s : Regimesterkte) (ontslag _vergaderingIngelicht vergaderingGehoord _bindendeVoordracht : Bool) : Bool := s == .volledig && (!ontslag || vergaderingGehoord)
+
+/-- Art. 2:162, tweede zin: de raad kwam zijn plicht na: van een voorgenomen benoeming gaf hij de algemene vergadering kennis. -/
+@[artikel "2:162", artikel "2:164a" 2, artikel "2:272", artikel "2:274a" 2]
+def art2_162_kennisgeving (ontslag vergaderingIngelicht : Bool) : Bool := ontslag || vergaderingIngelicht
 
 /-- Art. 2:164a lid 2: de niet uitvoerende bestuurders benoemen deze bestuurder: alleen "de uitvoerende bestuurders", en
 alleen onder het volledige regime. De niet uitvoerende bestuurders worden benoemd zoals commissarissen (lid 1). -/
@@ -770,19 +784,24 @@ theorem art2_164a_eenBestuur : art2_164a_doorNietUitvoerenden .volledig true tru
     art2_164a_lid1_vanToepassing "160a" 1 = false ∧ art2_164a_lid1_vanToepassing "162" 1 = false ∧
     zonderGoedkeuring true (goedkeuringNietUitvoerenden true false 2 4) true = (false, true) := by decide
 
-/-- Art. 2:158 lid 1 en 2:164a lid 1: de structuurvennootschap heeft het vereiste toezicht: een raad van commissarissen, of niet uitvoerende bestuurders, in beide gevallen ten minste drie. Voor hen gelden art. 2:158–2:161a. -/
+/-- Art. 2:158 lid 1 en 2:164a lid 1: de structuurvennootschap heeft het vereiste toezicht: een raad van commissarissen, of niet uitvoerende bestuurders, in beide gevallen ten minste drie. Voor hen gelden art. 2:158–2:161a. `afgeweken`: de statuten
+noemen volgens art. 2:158 lid 12 (`art2_158_lid12_magAfwijken`) een ander minimum; een raad zonder leden is er nooit. -/
 @[artikel "2:158" 1, artikel "2:164a" 1]
-def art2_164a_toezicht (commissarissen : Option Nat) (nietUitvoerend : Option Nat) : Bool := commissarissen.any raadVoltallig || nietUitvoerend.any raadVoltallig
+def art2_164a_toezicht (commissarissen : Option Nat) (nietUitvoerend : Option Nat) (afgeweken : Option Nat := none) : Bool :=
+  let genoeg (n : Nat) : Bool := match afgeweken with
+    | some m => decide (max 1 m ≤ n)
+    | none => raadVoltallig n
+  commissarissen.any genoeg || nietUitvoerend.any genoeg
 
 /-- **Onder het volledige regime kiezen de commissarissen de directie, onder het verzwakte de aandeelhouders.** Ontslaan kan de raad pas na een gesprek met de vergadering. Een nv kan voor één bestuur kiezen, een coöperatie nu nog niet (art. 2:63k). -/
-theorem art2_162_directie : art2_162_geldig .volledig false true false false = true ∧ art2_162_geldig .volledig false false false false = false ∧ art2_162_geldig .volledig false true false true = true ∧ art2_162_geldig .volledig true true false false = false ∧ art2_162_geldig .volledig true false true false = true ∧
-    art2_162_geldig .verzwakt false true true false = false ∧ art2_162_geldig .geen false true true false = false ∧ art2_164a_toezicht none (some 3) = true ∧ art2_164a_toezicht none (some 2) = false ∧ art2_164a_toezicht (some 3) none = true ∧ art2_164a_toezicht none none = false ∧
+theorem art2_162_directie : art2_162_geldig .volledig false true false false = true ∧ art2_162_geldig .volledig false false false false = true ∧ art2_162_kennisgeving false false = false ∧ art2_162_kennisgeving false true = true ∧ art2_162_kennisgeving true false = true ∧ art2_162_geldig .volledig false true false true = true ∧ art2_162_geldig .volledig true true false false = false ∧ art2_162_geldig .volledig true false true false = true ∧
+    art2_162_geldig .verzwakt false true true false = false ∧ art2_162_geldig .geen false true true false = false ∧ art2_164a_toezicht none (some 3) = true ∧ art2_164a_toezicht none (some 2) = false ∧ art2_164a_toezicht (some 3) none = true ∧ art2_164a_toezicht none none = false ∧ art2_164a_toezicht (some 2) none (some 2) = true ∧ art2_164a_toezicht (some 1) none (some 2) = false ∧ art2_164a_toezicht (some 0) none (some 0) = false ∧ art2_164a_toezicht (some 3) none (some 4) = false ∧
     art2_63k_lid1_zonderRaad peildatum true = false := by decide
 
 /-! ## Grenzen -/
 
-/-- **Zonder verzoek aan de ondernemingskamer moet de aanbevolen kandidaat op de voordracht.** Een familieregeling kan al op de sterfdag worden gesloten, en een commissie begint op de dag van de overdracht. -/
+/-- **Een bezwaar waarover de ondernemingskamer niet besliste, houdt de kandidaat van de voordracht, maar geeft de ondernemingsraad ook nog geen nieuwe aanbeveling.** Een familieregeling kan al op de sterfdag worden gesloten, en een commissie begint op de dag van de overdracht. -/
 theorem art2_158_zonderVerzoek : let d := Datum.nr ⟨2026, 9, 1⟩
-    ({ overlegBegonnen := d, bezwaar := some .ongeschikt, bezwaarGegrond := true } : VersterkteAanbeveling).opVoordracht = true ∧ (Familielid.bloedverwant ⟨0, 1⟩ d (some d)).gelijkgesteld = true ∧ art2_158_lid10_commissie d 2 none d = true := by decide +kernel
+    ({ overlegBegonnen := d, bezwaar := some .ongeschikt } : VersterkteAanbeveling).opVoordracht = false ∧ ({ overlegBegonnen := d, bezwaar := some .ongeschikt } : VersterkteAanbeveling).nieuweAanbeveling = false ∧ (Familielid.bloedverwant ⟨0, 1⟩ d (some d)).gelijkgesteld = true ∧ art2_158_lid10_commissie d 2 none d = true := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

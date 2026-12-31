@@ -39,22 +39,24 @@ attribute [artikel "2:264" 1, artikel "2:265" 1, artikel "2:265a" 1, artikel "2:
 /-- **Een SE met commissarissen volgens Nederlands model maakt haar dochter-nv vrij, maar haar dochter-bv niet.** Art. 2:263 noemt de Europese vormen niet; een reden geeft de tekst niet. -/
 theorem art2_263_europees (b : Bool) : Vrijstellingsmoeder.europeseVennootschapMetRegime.steltVrij false = true ∧ Vrijstellingsmoeder.europeseVennootschapMetRegime.steltVrij true = false ∧ Vrijstellingsmoeder.structuurrechtspersoon.steltVrij b = true ∧ Vrijstellingsmoeder.andere.steltVrij b = false := by cases b <;> decide
 
-/-- Art. 2:264 lid 6: deze persoon kan de ondernemingskamer vragen de statuten vast te stellen. Een houder kan het als hij een onderwerp op de agenda van een bv kan zetten: met een honderdste van het kapitaal (art. 2:224a). -/
+/-- Art. 2:264 lid 6: deze persoon kan de ondernemingskamer vragen de statuten vast te stellen. Een houder kan het als hij een onderwerp op de agenda van een bv kan zetten: met een honderdste van het kapitaal (art. 2:224a), of
+bij een beursgenoteerde bv met de drempel van art. 2:114a lid 1, dat daar volgens art. 2:187 in de plaats komt. -/
 @[artikel "2:264" 6]
-def Statutenverzoeker.bevoegdBv : Statutenverzoeker → Bool
-  | .houder a => a.genoegBv
+def Statutenverzoeker.bevoegdBv (v : Statutenverzoeker) (n : Notering := .geen) : Bool := match v with
+  | .houder a => if VervangenBvRegel.agendaverzoek.nvRegelGeldt n then a.genoeg else a.genoegBv
   | v => v.bevoegd
 
 /-- Art. 2:264 lid 5 en 6: de ondernemingskamer stelt op verzoek van deze persoon de statuten van de bv vast. -/
 @[artikel "2:264" 5, artikel "2:264" 6]
-def Regimekeuze.kamerStelStatutenVastBv (k : Regimekeuze) (verzoeker : Statutenverzoeker) (op : Dag) : Bool :=
-  k.kamerKanVaststellen op && verzoeker.bevoegdBv
+def Regimekeuze.kamerStelStatutenVastBv (k : Regimekeuze) (verzoeker : Statutenverzoeker) (op : Dag) (n : Notering := .geen) : Bool :=
+  k.kamerKanVaststellen op && verzoeker.bevoegdBv n
 
 /-- **Eén procent van een grote bv kan de rechter de statuten laten schrijven, bij een nv is drie procent nodig.** De ondernemingsraad kan het bij geen van beide vragen. -/
 theorem art2_264_eenProcent : let d := Datum.nr ⟨2026, 5, 1⟩; let u := Datum.nr ⟨2027, 5, 1⟩; let ja : Stemming := { voor := 51, uitgebracht := 100 }
     let k : Regimekeuze := { stemming := ja, besloten := d, statutenvoorstel := some (u, { ja with voor := 50 }) }
     let h (n : Nat) : Statutenverzoeker := .houder { kapitaal := n, geplaatst := 1000, ontvangen := d }
     k.kamerStelStatutenVastBv (h 10) u = true ∧ k.kamerStelStatutenVast (h 10) u = false ∧
+    k.kamerStelStatutenVastBv (h 20) u .gereglementeerdeMarkt = false ∧ k.kamerStelStatutenVastBv (h 30) u .gereglementeerdeMarkt = true ∧ k.kamerStelStatutenVastBv (h 20) u = true ∧
     k.kamerStelStatutenVastBv (h 9) u = false ∧ k.kamerStelStatutenVastBv .ondernemingsraad u = false ∧
     k.kamerStelStatutenVastBv .vertegenwoordigerBestuurOfRaad u = true ∧ k.kamerStelStatutenVastBv (h 10) (u - 1) = false ∧
     ({ k with statutenvoorstel := some (u, ja) } : Regimekeuze).kamerStelStatutenVastBv (h 10) u = false ∧
@@ -122,11 +124,11 @@ theorem art2_268_ondernemingsraad : let v : VoordrachtStructuur := { gelegenheid
     v.benoemdDoor = some .algemeneVergadering ∧ ({ v with voorBenoeming := { voor := 1, uitgebracht := 50 } } : VoordrachtStructuur).benoemdDoor = some .raadVanCommissarissen ∧
     ({ v with tegenVoordracht := { voor := 40, uitgebracht := 50, kapitaalVoor := 40, geplaatst := 100 } } : VoordrachtStructuur).benoemdDoor = none ∧ ({ v with tegenVoordracht := { voor := 40, uitgebracht := 50, kapitaalVoor := 33, geplaatst := 100 } } : VoordrachtStructuur).tweedeVergaderingMogelijk = true ∧
     ({ v with gemotiveerd := false } : VoordrachtStructuur).inOrdeBv = false ∧ ({ v with vacatureGemeld := false } : VoordrachtStructuur).inOrdeBv = false ∧ art2_158_versterkt 8 = 2 ∧ raadVoltallig 2 = false ∧ art2_158_lid12_magAfwijken 9 1 true true = false ∧ art2_158_lid3_profiel true true false = false ∧
-    art2_158_lid8_procedure true = (true, false, false) ∧ art2_158_lid11_hoe true = .gezamenlijk ∧ art2_158_lid10_commissie 0 3 none 0 = false ∧ VersterkteAanbeveling.opVoordracht { overlegBegonnen := 0, bezwaar := some .ongeschikt } = true := by decide +kernel
+    art2_158_lid8_procedure true = (true, false, false) ∧ art2_158_lid11_hoe true = .gezamenlijk ∧ art2_158_lid10_commissie 0 3 none 0 = false ∧ VersterkteAanbeveling.opVoordracht { overlegBegonnen := 0, bezwaar := some .ongeschikt } = false ∧ VersterkteAanbeveling.opVoordracht { overlegBegonnen := 0 } = true := by decide +kernel
 
 -- Art. 2:269, 2:270, 2:271 en 2:271a luiden als art. 2:159, 2:160, 2:161 en 2:161a.
 attribute [artikel "2:269" 1] art2_159_benoemer
-attribute [artikel "2:269" 2] art2_159_lid2_ingelicht
+attribute [artikel "2:269" 2] art2_159_lid2_ingelicht Aanbeveler.magAanbevelenNv
 attribute [artikel "2:269" 3] art2_159_lid3_versterkt VersterkteAanbeveling.verzoekOntvankelijk
   VersterkteAanbeveling.opVoordracht VersterkteAanbeveling.nieuweAanbeveling art2_158_lid8_procedure
   art2_158_lid10_commissie art2_158_lid11_hoe
@@ -135,6 +137,7 @@ attribute [artikel "2:271" 1] aftredenUiterlijk
 attribute [artikel "2:271" 2] ontslagCommissarisMogelijk raadMagOntslagVragen art2_158_lid10_commissie
 attribute [artikel "2:271" 3] schorsingCommissarisWerkt
 attribute [artikel "2:271a" 1, artikel "2:271a" 2, artikel "2:271a" 3] Wantrouwensbesluit.ontslaatRaad
+attribute [artikel "2:271a" 1, artikel "2:271a" 2] Wantrouwensbesluit.vernietigbaar
 attribute [artikel "2:271a" 3, artikel "2:271a" 4] volgendeStapNaWantrouwen
 
 /-- **De aandeelhouders van een structuur-bv kunnen hun commissarissen alleen allemaal tegelijk wegsturen**, met een derde van het kapitaal en dertig dagen nadat de ondernemingsraad het hoorde. Een vakbondsman van het eigen bedrijf kan geen commissaris zijn. -/
@@ -152,6 +155,15 @@ attribute [artikel "2:274a" 1, artikel "2:274a" 2] art2_164a_doorNietUitvoerende
 attribute [artikel "2:268" 1, artikel "2:274a" 1] art2_164a_toezicht
 attribute [artikel "2:274a" 3, artikel "2:274a" 4] goedkeuringNietUitvoerenden
 attribute [artikel "2:274" 2, artikel "2:274a" 4] zonderGoedkeuring
+
+/-- Art. 2:274a lid 1, tweede zin: deze bepaling over de raad of een commissaris geldt ook voor de niet uitvoerende bestuurders: "artikel 268 leden 2 tot en met 12, 269, 270, 271 en 271a". -/
+@[artikel "2:274a" 1]
+def art2_274a_lid1_vanToepassing (artikelnummer : String) (lid : Nat) : Bool :=
+  (artikelnummer == "268" && decide (2 ≤ lid ∧ lid ≤ 12)) || ["269", "270", "271", "271a"].contains artikelnummer
+
+/-- **Ook de niet uitvoerende bestuurders van een structuur-bv worden voorgedragen, mogen geen werknemer zijn en kunnen samen worden weggestuurd.** De benoeming van de directie staat in een ander lid. -/
+theorem art2_274a_eenBestuur : art2_274a_lid1_vanToepassing "268" 1 = false ∧ art2_274a_lid1_vanToepassing "268" 2 = true ∧ art2_274a_lid1_vanToepassing "268" 12 = true ∧ art2_274a_lid1_vanToepassing "268" 13 = false ∧
+    ["269", "270", "271", "271a"].all (art2_274a_lid1_vanToepassing · 1) = true ∧ art2_274a_lid1_vanToepassing "272" 1 = false ∧ art2_274a_lid1_vanToepassing "158" 2 = false := by decide
 
 /-- Art. 2:274 lid 1: goedkeuring van de raad van commissarissen is nodig. De lijst is die van art. 2:164 lid 1, maar onder c staan alleen "schuldbrieven onderscheidenlijk certificaten", geen aandelen. Onder b staat "certificaten op naam van aandelen"; andere mag een bv niet uitgeven (art. 2:202). -/
 @[artikel "2:274" 1]
@@ -172,7 +184,8 @@ theorem art2_274_kwart (k : Nat) : (Structuurbesluit.investering k).goedkeuringN
 -- Art. 2:276 luidt als art. 2:166.
 attribute [artikel "2:276" 1, artikel "2:276" 2, artikel "2:276" 3, artikel "2:276" 4, artikel "2:276" 5] Zetelbeleid.voldoet
 
-/-- **Een grote bv buiten de beurs heeft altijd zelf een streefcijfer voor haar raad nodig.** Het quotum van art. 2:142b, dat haar daarvan zou vrijstellen, geldt alleen op een gereglementeerde markt (art. 2:187). -/
+/-- **Een grote bv buiten de beurs heeft naast een cijfer voor haar bestuur ook een streefcijfer voor haar raad nodig.** Het quotum van art. 2:142b, dat haar daarvan zou vrijstellen, geldt alleen op een gereglementeerde markt (art. 2:187), en volgens art. 2:142b
+lid 1 alleen als die in Nederland is; `Notering` onderscheidt dat niet. -/
 theorem art2_276_streefcijfer (n : Notering) (h : n.beurs = false) : let g : Jaarcijfers := ⟨30000000, 60000000, 300⟩; let e := Datum.nr ⟨2025, 12, 31⟩; let z : Zetelbeleid := { streefcijfers := [.bestuur, .leidinggevenden], verslagAanSer := some (Datum.nr ⟨2026, 10, 31⟩) }
     z.voldoet [g, g] (AanvullendNvArtikel.zetelverdeling.geldtVoorBv n) e = false ∧ z.voldoet [g, g] (AanvullendNvArtikel.zetelverdeling.geldtVoorBv .gereglementeerdeMarkt) e = true ∧ z.voldoet [⟨1, 1, 1⟩] false e = true := by
   cases n <;> simp [Notering.beurs] at h <;> decide +kernel
