@@ -409,7 +409,7 @@ theorem persoonlijkRecht_grenzen : PersoonlijkRecht.eerbiedigd true ⟨true, tru
 /-! ## Vorm van een rechtshandeling (art. 10:12) -/
 
 /-- Iemand die een rechtshandeling verricht, zelf of door een vertegenwoordiger. Alles op het tijdstip van de handeling. -/
-structure Handelende where
+structure Vormpartij where
   /-- De staat waar hij zich bevindt. -/
   bevindtZich : Staat
   /-- De staat van zijn gewone verblijfplaats. -/
@@ -422,14 +422,14 @@ structure Handelende where
 vertegenwoordiger zich ten tijde van het verrichten van de rechtshandeling bevindt, of waar deze op dat tijdstip zijn gewone verblijfplaats heeft". Uitkomst: de
 staten die voor hem tellen; `verblijf`: ook de gewone verblijfplaats van wie zelf handelt telt mee (lid 2). -/
 @[artikel "10:12" 2, artikel "10:12" 3]
-def Handelende.staten (h : Handelende) (verblijf : Bool) : List Staat :=
+def Vormpartij.staten (h : Vormpartij) (verblijf : Bool) : List Staat :=
   match h.vertegenwoordiger with
   | some (ter, gewoon) => [ter, gewoon]
   | none => if verblijf then [h.bevindtZich, h.gewoon] else [h.bevindtZich]
 
 /-- Waar degene die feitelijk handelt zich bevindt: de vertegenwoordiger (lid 3), of anders hijzelf. -/
 @[artikel "10:12" 3]
-def Handelende.plaats (h : Handelende) : Staat := (h.vertegenwoordiger.map (·.1)).getD h.bevindtZich
+def Vormpartij.plaats (h : Vormpartij) : Staat := (h.vertegenwoordiger.map (·.1)).getD h.bevindtZich
 
 /-- De feiten waarmee de vorm van een rechtshandeling wordt getoetst. `voldoetAan r`: de handeling voldoet aan de vormvereisten van het recht van staat `r`.
 Dat is invoer: het recht van die staat staat niet in Lean. -/
@@ -440,7 +440,7 @@ structure Vormfeiten where
   /-- De staat waar de handeling is verricht. -/
   verricht : Staat
   /-- Wie haar verrichten: één persoon bij een eenzijdige handeling, anders de partijen. -/
-  handelenden : List Handelende
+  handelenden : List Vormpartij
 
 /-- Art. 10:12 lid 1, met lid 3: een rechtshandeling is in vorm geldig als zij voldoet aan het recht dat op de handeling zelf van toepassing is, of aan het
 recht van de staat waar zij is verricht. Handelt een vertegenwoordiger, dan zijn dat de staten van lid 3. -/
@@ -469,7 +469,7 @@ def art10_12_vormGeldig (f : Vormfeiten) : Bool := art10_12_lid1 f || art10_12_l
 /-- **Zijn de partijen in verschillende staten, dan is ook hun verblijfsstaat of de staat van de ander genoeg; zijn zij in dezelfde staat, dan niet.** De handeling
 is hier in A verricht, en A en het recht van de handeling zelf worden niet gehaald. -/
 theorem art10_12_lid2_verruimt :
-    let vorm := fun (r : Staat) (hs : List Handelende) =>
+    let vorm := fun (r : Staat) (hs : List Vormpartij) =>
       art10_12_vormGeldig { voldoetAan := (· == r), rechtshandeling := "Z", verricht := "A", handelenden := hs }
     vorm "B" [⟨"A", "C", none⟩, ⟨"B", "D", none⟩] = true ∧ vorm "D" [⟨"A", "C", none⟩, ⟨"B", "D", none⟩] = true ∧
     vorm "D" [⟨"A", "C", none⟩, ⟨"A", "D", none⟩] = false ∧ vorm "E" [⟨"A", "C", none⟩, ⟨"B", "D", none⟩] = false ∧
@@ -478,7 +478,7 @@ theorem art10_12_lid2_verruimt :
 /-- **Bij een vertegenwoordiger tellen zijn verblijfplaats en de plaats waar hij is, niet die van de vertegenwoordigde.** Dat geldt voor lid 1 en voor lid 2: is
 de vertegenwoordiger in dezelfde staat als de ander, dan is er geen handeling tussen verschillende staten. -/
 theorem art10_12_lid3_vertegenwoordiger :
-    let vorm := fun (r : Staat) (hs : List Handelende) =>
+    let vorm := fun (r : Staat) (hs : List Vormpartij) =>
       art10_12_vormGeldig { voldoetAan := (· == r), rechtshandeling := "Z", verricht := "A", handelenden := hs }
     vorm "V" [⟨"B", "C", some ("A", "V")⟩] = true ∧ vorm "V" [⟨"B", "C", some ("A", "V")⟩, ⟨"B", "C", some ("A", "W")⟩] = true ∧
     vorm "A" [⟨"B", "C", some ("A", "V")⟩] = true ∧ vorm "B" [⟨"B", "C", some ("A", "V")⟩] = false ∧

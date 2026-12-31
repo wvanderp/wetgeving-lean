@@ -192,7 +192,7 @@ inductive Maatregelnemer where
   deriving DecidableEq, Repr
 
 /-- Wiens nadeel de maatregelen zoveel mogelijk ongedaan maken of beperken. -/
-inductive Benadeelde where
+inductive NadeelVan where
   | vennootschap
   | uittreder
   deriving DecidableEq, Repr
@@ -200,13 +200,13 @@ inductive Benadeelde where
 /-- Art. 2:336a lid 5: de ondernemingskamer kan haar beslissing aanhouden, voor een termijn die zij bepaalt, als de vennootschap of een of meer
 aandeelhouders maatregelen op zich nemen die "het nadeel dat de vennootschap lijdt" zoveel mogelijk ongedaan maken of beperken. -/
 @[artikel "2:336a" 5]
-def art2_336a_lid5_aanhouden (door : Maatregelnemer) (beperktNadeelVan : List Benadeelde) : Bool :=
+def art2_336a_lid5_aanhouden (door : Maatregelnemer) (beperktNadeelVan : List NadeelVan) : Bool :=
   door != .buitenstaander && beperktNadeelVan.contains .vennootschap
 
 /-- Art. 2:343 lid 5: bij uittreding gaat het om "het nadeel dat de aandeelhouder lijdt", en om maatregelen van de vennootschap of van
 mede-aandeelhouders. -/
 @[artikel "2:343" 5]
-def art2_343_lid5_aanhouden (door : Maatregelnemer) (beperktNadeelVan : List Benadeelde) : Bool :=
+def art2_343_lid5_aanhouden (door : Maatregelnemer) (beperktNadeelVan : List NadeelVan) : Bool :=
   (door == .vennootschap || door == .medeAandeelhouder) && beperktNadeelVan.contains .uittreder
 
 /-- **Bij uitstoting telt het nadeel van de vennootschap, bij uittreding dat van de aandeelhouder.** Wie alleen het ene beperkt, krijgt in de andere
@@ -723,7 +723,7 @@ def art2_343_lid6_bevelbaar (verzoeker overnemer : Houder) : Bool :=
   !(verzoeker == .aandeelhouder && overnemer == .certificaathouder)
 
 /-- Van wie de gedragingen zijn waardoor de aandeelhouder in zijn rechten of belangen is geschaad (art. 2:343 lid 1). -/
-inductive Gedraging where
+inductive GedragingVan where
   /-- Van de mede-aandeelhouder die moet overnemen. -/
   | overnemer
   /-- Van een andere mede-aandeelhouder. -/
@@ -737,14 +737,14 @@ inductive Gedraging where
 voortduren van zijn aandeelhouderschap in redelijkheid niet meer van hem kan worden gevergd (`onduldbaar`, invoer), kan de ondernemingskamer "die
 mede-aandeelhouders" bevelen zijn aandelen over te nemen, volgens art. 2:343a lid 1 tot en met 3. `door`: van wie de gedragingen zijn. -/
 @[artikel "2:343" 1]
-def art2_343_lid1_medeAandeelhouders (verzoeker overnemer : Houder) (door : List Gedraging) (onduldbaar : Bool) : Bool :=
+def art2_343_lid1_medeAandeelhouders (verzoeker overnemer : Houder) (door : List GedragingVan) (onduldbaar : Bool) : Bool :=
   onduldbaar && door.contains .overnemer && art2_343_lid6_bevelbaar verzoeker overnemer
 
 /-- Art. 2:343 lid 1, tweede en derde zin: de ondernemingskamer kan ook bevelen dat de vennootschap de aandelen overneemt, op grond van gedragingen van
 mede-aandeelhouders of van de vennootschap zelf. `aantal`: hoeveel aandelen de vennootschap mag verkrijgen (`art2_343_lid1_nv` of
 `art2_343_lid1_bv`). Uitkomst: het aantal aandelen dat zij moet overnemen. -/
 @[artikel "2:343" 1]
-def art2_343_lid1_vennootschap (door : List Gedraging) (onduldbaar : Bool) (aantal : Nat) : Nat :=
+def art2_343_lid1_vennootschap (door : List GedragingVan) (onduldbaar : Bool) (aantal : Nat) : Nat :=
   if onduldbaar && door.any (· != .buitenstaander) then aantal else 0
 
 /-- Het grootste aantal, hooguit `aantal`, waarvoor `mag` geldt; `0` als dat er niet is. -/

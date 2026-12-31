@@ -251,7 +251,7 @@ theorem art10_22_lid1_bindtAan10_19 (n : Staat) (t : Staat → Option Staat) (h 
   simp [art10_19_lid1, art10_22_lid1, art10_20_naamrecht, art10_19_renvoi, h]
 
 /-- Hoe een vreemdeling het Nederlanderschap verkrijgt, met wat de Rijkswet op het Nederlanderschap (RWN) daarbij over zijn naam zegt. -/
-inductive Verkrijging where
+inductive VerkrijgingNederlanderschap where
   /-- Door optie (art. 6 RWN). `keuzeGeldig`: er is volgens art. 10:25 lid 1 onder b een naam gekozen door wie dat mocht (`art10_25_b_gekozen`). -/
   | optie (keuzeGeldig geenNaam spellingOnzeker andereLettertekens : Bool)
   /-- Door verlening (art. 7 e.v. RWN). `gewijzigd`: de naam is bij het besluit gewijzigd. -/
@@ -264,7 +264,7 @@ inductive Verkrijging where
 de optie (art. 10:25 onder b), en art. 6 lid 6 en art. 12 RWN: het vaststellen van een ontbrekende of onzekere naam, het overbrengen in gebruikelijke
 lettertekens en, alleen bij verlening, de wijziging voor de inburgering. Uitkomst: de naam in de akten verandert. -/
 @[artikel "10:22" 2]
-def art10_22_lid2_wijzigt : Verkrijging → Bool
+def art10_22_lid2_wijzigt : VerkrijgingNederlanderschap → Bool
   | .optie keuzeGeldig geenNaam spellingOnzeker andereLettertekens => keuzeGeldig ||
     Wetgeving.RijkswetNederlanderschap.naamVastgesteld geenNaam spellingOnzeker || Wetgeving.RijkswetNederlanderschap.naamOvergebracht andereLettertekens
   | .verlening geenNaam spellingOnzeker andereLettertekens belang toestemming gewijzigd =>
@@ -285,7 +285,7 @@ theorem art10_22_lid2_grenzen : art10_22_lid2_wijzigt (.optie false false false 
 /-- Art. 10:22: de naam na de verandering van nationaliteit. Lid 1: het nieuwe recht bepaalt ook of die verandering gevolgen heeft voor de naam ("daaronder begrepen
 de regels van dat recht betreffende de gevolgen"; `gevolg`). Lid 2: bij het Nederlanderschap blijft de naam, behalve bij een uitzondering (`nieuweNaam`). -/
 @[artikel "10:22" 1, artikel "10:22" 2]
-def art10_22_naam {α : Type} (verkrijging : Option Verkrijging) (gevolg : α → α) (nieuweNaam voor : α) : α :=
+def art10_22_naam {α : Type} (verkrijging : Option VerkrijgingNederlanderschap) (gevolg : α → α) (nieuweNaam voor : α) : α :=
   match verkrijging with
   | some v => if art10_22_lid2_wijzigt v then nieuweNaam else voor
   | none => gevolg voor

@@ -43,7 +43,7 @@ BesluitVoertuigen 6 0 0
 BesluitWettelijkeRente 2 0 0
 Binnenvaartpolitiereglement 394 165 0
 Bouwbesluit2012 4 0 0
-BurgerlijkWetboek 5772 419 0
+BurgerlijkWetboek 5825 408 0
 CameratoezichtNissewaard 8 0 0
 CamperplaatsenNissewaard 8 0 0
 CollectieveFestiviteitenNissewaard 6 0 0
@@ -278,7 +278,7 @@ RegelingZorgverzekering 3 0 0
 RichtlijnConsumentenkrediet 9 0 0
 RichtlijnHypothecairKrediet 5 0 0
 RichtlijnRepresentatieveVorderingen 11 0 0
-RijkswetNederlanderschap 124 1 0
+RijkswetNederlanderschap 126 1 0
 SamenvoegingDefensie1959 4 0 0
 Scheepvaartverkeerswet 14 1 0
 TelecommunicatieverordeningNissewaard 5 0 0
