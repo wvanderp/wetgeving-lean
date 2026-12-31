@@ -660,8 +660,8 @@ def Pandexecutie.netto (e : Pandexecutie) : Nat := e.opbrengst - e.kosten
 @[artikel "3:253" 1, artikel "3:248" 3]
 def Pandexecutie.vervallen (e : Pandexecutie) : List Nat := (e.pandhouders.zipIdx.filter fun p => !art3_248_blijftRusten p.2 e.verkoper).map (·.1)
 
-/-- Wat vaststaat over de verdeling; de verkoper staat voorop en houdt zijn deel zelf af. Zijn er alleen lagere pandhouders, dan volgt wat hun volgens hun rang toekomt.
-Is er ook beslag of een ander beperkt recht, dan staat alleen het deel van de verkoper vast: zo'n recht kan voor dat van een lagere pandhouder gaan, dus de rest wacht op overeenstemming of een rangregeling (art. 490b Rv). -/
+/-- Wat de verkoper mag afhouden, en wat daarna al volgt voor de lagere pandhouders. Zijn er alleen lagere pandhouders, dan volgt wat hun volgens hun rang toekomt.
+Is er ook beslag of een ander beperkt recht, dan staat hier alleen wat de verkoper voorlopig afhoudt; de rest wacht op overeenstemming of een rangregeling (art. 490b lid 1 en 2 Rv). Ook zijn deel staat dan niet vast: hem komt toe wat "krachtens zijn rang" van hem is, en gaat het beslag of het andere recht voor, dan moet hij na tegenspraak terugbetalen wat hij te veel afhield (lid 4). -/
 @[artikel "3:253" 1]
 def Pandexecutie.verdeling (e : Pandexecutie) : List Nat := (verdeelOpbrengst e.netto ((if e.anderRechtOfBeslag then e.vervallen.take 1 else e.vervallen).map ([·]))).map List.sum
 
@@ -681,7 +681,7 @@ theorem art3_253_tweedeVerkoopt : let e : Pandexecutie := { opbrengst := 1000, k
 theorem art3_253_beslag : let e : Pandexecutie := { opbrengst := 1000, kosten := 100, pandhouders := [700] }
     e.voorPandgever = some 200 ∧ { e with anderRechtOfBeslag := true }.voorPandgever = none ∧ { e with anderRechtOfBeslag := true }.overschot = 200 ∧ { e with opbrengst := 500 }.voorPandgever = some 0 ∧ { e with opbrengst := 500 }.verdeling = [400] := by decide
 
-/-- **Ligt er beslag, dan staat niet vast dat de tweede pandhouder krijgt wat de eerste overlaat**: het beslag kan ouder zijn dan zijn pandrecht. Alleen de 700 van de verkoper staat vast; de andere 200 worden volgens art. 490b Rv verdeeld. -/
+/-- **Ligt er beslag, dan staat niet vast dat de tweede pandhouder krijgt wat de eerste overlaat**: het beslag kan ouder zijn dan zijn pandrecht. De verkoper mag voorlopig 700 afhouden, en minder als na tegenspraak blijkt dat het beslag ook voor hem gaat (art. 490b lid 4 Rv); de andere 200 worden volgens art. 490b Rv verdeeld. -/
 theorem art3_253_beslagVoorTweede : let e : Pandexecutie := { opbrengst := 1000, kosten := 100, pandhouders := [700, 500], anderRechtOfBeslag := true }
     e.verdeling = [700] ∧ e.overschot = 200 ∧ e.voorPandgever = none ∧ { e with anderRechtOfBeslag := false }.verdeling = [700, 200] ∧ { e with verkoper := 1 }.verdeling = [500] := by decide
 
@@ -695,7 +695,7 @@ theorem art3_253_andersom : ({ opbrengst := 1000, kosten := 100, pandhouders := 
 /-- **Er wordt nooit meer verdeeld dan de netto-opbrengst.** -/
 theorem art3_253_nietMeer (e : Pandexecutie) : e.verdeling.sum ≤ e.netto := art3_277_nietMeer e.netto _
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "490b" voor Pandexecutie.verdeling omdat "art. 3:253 lid 1: het deel van lagere pandhouders als er ook beslag of een ander recht is"
+vereist WetboekVanBurgerlijkeRechtsvordering art "490b" voor Pandexecutie.verdeling omdat "art. 3:253 lid 1: het deel van lagere pandhouders als er ook beslag of een ander recht is, en terugbetalen wat de verkoper te veel afhield (lid 4)"
 vereist WetboekVanBurgerlijkeRechtsvordering art "490b" voor Pandexecutie.voorPandgever omdat "art. 3:253 lid 1: handelen bij andere gerechtigden en beslagleggers"
 
 /-- Mag de pandhouder een uitkering verrekenen met wat hij nog te vorderen heeft (art. 3:253 lid 2)? -/

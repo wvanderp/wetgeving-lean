@@ -427,7 +427,7 @@ theorem art3_294_meegegeven : let r : Retentie := { openstaand := 100, vordering
 
 /-! ## Voorrang (art. 3:277 lid 2, 3:278–3:281 en 3:283) -/
 
-/-- Waarom een vordering voorgaat (art. 3:278 lid 1). De dag is die waarop de vordering ontstond, of waarop de kosten zijn gemaakt. Of het voorrecht bestaat, toetsen `Behoudskosten.grond`, `Bearbeiding.grond`, `bijdragegrond` en `Boedelvordering.grond`. -/
+/-- Waarom een vordering voorgaat (art. 3:278 lid 1). De dag is die waarop de vordering ontstond, of waarop de kosten zijn gemaakt. Een vordering heeft hier één grond. Heeft een schuldeiser er meer, zoals een garage met een retentierecht (art. 3:292) en een voorrecht wegens bearbeiding (art. 3:285), dan mag hij per tegenstander de beste gebruiken; reken dan met elke grond (`art3_292_ookBearbeiding`). Of het voorrecht bestaat, toetsen `Behoudskosten.grond`, `Bearbeiding.grond`, `bijdragegrond` en `Boedelvordering.grond`. -/
 @[artikel "3:278" 1, artikel "3:278" 2]
 inductive Voorranggrond where
   /-- Art. 3:284: kosten tot behoud van het goed. -/
@@ -505,7 +505,9 @@ def Voorranggrond.trap : Voorranggrond → Nat × Nat
 
 /-- Zet een bijzondere bepaling `a` boven `b` ("tenzij de wet anders bepaalt")? Kosten tot behoud boven een pand of hypotheek dat hun niet kan worden tegengeworpen (art. 3:284 lid 2) en boven andere voorrechten op het goed, tenzij die later ontstonden (lid 3); bearbeiding boven stil pand (art. 3:285 lid 2) en
 bijdragen (art. 3:286 lid 3); het slachtoffer boven pand op de polis (art. 3:287 lid 2); en het retentierecht boven allen tegen wie het werkt (art. 3:292).
-Leeskeuze: tussen retentierecht en kosten tot behoud geldt geen van beide regels, zodat zij gelijk staan; de tekst regelt die samenloop niet. -/
+Leeskeuze: tussen retentierecht en kosten tot behoud geldt geen van beide regels, zodat zij gelijk staan; de tekst regelt die samenloop niet.
+Leeskeuze: de "rechten van derden" die het slachtoffer niet kunnen worden tegengeworpen (art. 3:287 lid 2), zijn rechten zoals pand, geen voorrechten. Kosten tot behoud van de vordering op de verzekeraar gaan dus volgens art. 3:284 lid 3 voor het slachtoffer, tenzij de schade later ontstond, en een ander voorrecht op die vordering staat met hem gelijk.
+Andere lezing: ook een voorrecht is zo'n recht, en dan gaat het slachtoffer voor. -/
 @[artikel "3:284" 2, artikel "3:284" 3, artikel "3:285" 2, artikel "3:286" 3, artikel "3:287" 2, artikel "3:292"]
 def Voorranggrond.bijzonderBoven : Voorranggrond → Voorranggrond → Bool
   | .kostenBehoud k, .pandOfHypotheek z => !z.alsDerdenrecht.tegenwerpbaar k
@@ -520,7 +522,7 @@ def Voorranggrond.bijzonderBoven : Voorranggrond → Voorranggrond → Bool
   | _, _ => false
 
 /-- Gaat vordering `a` voor op `b`? Eerst de bijzondere bepalingen, anders de plaats volgens art. 3:279 tot en met 3:281. Gaat geen van beide voor, dan staan zij gelijk.
-De rang geldt per paar. Met drie of meer schuldeisers kan zo een kring ontstaan (`art3_281_kring`); de wet zegt niet hoe dan wordt verdeeld. -/
+De rang geldt per paar. Met drie of meer schuldeisers kan zo een kring ontstaan (`art3_281_kring`); de wet zegt niet hoe dan bij een tekort wordt verdeeld. -/
 @[artikel "3:277" 1, artikel "3:278" 1]
 def Voorranggrond.gaatVoor (a b : Voorranggrond) : Bool :=
   a.bijzonderBoven b || (!b.bijzonderBoven a && (decide (a.trap.1 < b.trap.1) || (a.trap.1 == b.trap.1 && decide (a.trap.2 < b.trap.2))))
@@ -598,12 +600,17 @@ theorem art3_286_aannemerEerst (o p : Dag) : (Voorranggrond.bearbeiding o).gaatV
 theorem art3_287_slachtoffer (d : Dag) (z : Zekerheidsrecht) (p : Nat) : let slachtoffer := Voorranggrond.opVerzekering d
     slachtoffer.gaatVoor (.pandOfHypotheek z) = true ∧ slachtoffer.gaatVoor (.algemeenVoorrecht p) = true ∧ slachtoffer.gaatVoor .geen = true := by simp [Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap]
 
-/-- **De garage die de auto vasthoudt, gaat voor de bank tegen wie zij dat mag, en komt na de bank tegen wie zij dat niet mag** (art. 3:292). Voor de andere schuldeisers gaat zij altijd, zolang zij het retentierecht heeft; zonder dat recht is zij een gewone schuldeiser. -/
+/-- **De garage die de auto vasthoudt, gaat op grond van haar retentierecht voor de bank tegen wie zij dat mag, en komt na de bank tegen wie zij dat niet mag** (art. 3:292). Heeft zij ook een voorrecht van art. 3:285, dan kan zij daarmee nog voorgaan (`art3_292_ookBearbeiding`). Voor de andere schuldeisers gaat zij altijd, zolang zij het retentierecht heeft; zonder dat recht is zij een gewone schuldeiser. -/
 theorem art3_292_perPand (r : Retentie) (z : Zekerheidsrecht) (d : Dag) (p : Nat) : let garage := Voorranggrond.retentie r; let bank := Voorranggrond.pandOfHypotheek z
     garage.gaatVoor bank = r.werktTegen (.rechthebbende z.gevestigdOp) ∧ bank.gaatVoor garage = !r.werktTegen (.rechthebbende z.gevestigdOp) ∧
     [Voorranggrond.bearbeiding d, .bijdragen d, .opVerzekering d, .bijzonderVoorrecht d, .algemeenVoorrecht p, .geen].map garage.gaatVoor = List.replicate 6 r.magOpschorten ∧ Voorranggrond.geen.gaatVoor garage = false ∧ (Voorranggrond.algemeenVoorrecht p).gaatVoor garage = !r.magOpschorten := by
   have hw : r.werktTegen (.rechthebbende z.gevestigdOp) = true → r.magOpschorten = true := by simp only [Retentie.werktTegen, Bool.and_eq_true]; exact fun h => h.1
   cases hm : r.magOpschorten <;> cases hb : r.werktTegen (.rechthebbende z.gevestigdOp) <;> simp_all [Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap]
+
+/-- **Helpt het retentierecht de garage niet tegen de bank, dan kan haar voorrecht wegens bearbeiding dat nog wel doen**: tegen een stil pand gaat zij daarmee voor (art. 3:285 lid 2), tegen een vuistpand niet. De klant was onbevoegd en de garage kon dat vermoeden; pand van dag 5, reparatie van dag 10. -/
+theorem art3_292_ookBearbeiding (n : Nat) (b : Bool) : let r : Retentie := { openstaand := n + 1, vorderingOntstaan := 10, inMachtSinds := 10, grondslag := .overeenkomst false false }; let bank : Voorranggrond := .pandOfHypotheek { rang := 0, gevestigdOp := 5, stil := b }
+    (Voorranggrond.retentie r).gaatVoor bank = false ∧ (Voorranggrond.bearbeiding 10).gaatVoor bank = b ∧ bank.gaatVoor (.bearbeiding 10) = !b := by
+  cases b <;> simp [Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap, art3_285_bovenPand, Retentie.werktTegen, Retentie.magOpschorten, Retentiegrondslag.tegenOuderRecht]
 
 /-- **Een retentierecht en kosten tot behoud staan gelijk** (leeskeuze), wat er ook eerder was. -/
 theorem art3_292_naastBehoud (r : Retentie) (k : Dag) (h : r.magOpschorten = true) : (Voorranggrond.retentie r).gaatVoor (.kostenBehoud k) = false ∧ (Voorranggrond.kostenBehoud k).gaatVoor (.retentie r) = false := by
@@ -616,15 +623,167 @@ theorem art3_288_f_laatste (v : AlgemeenVoorrecht) (p k : Nat) (h : v.plaats = s
 
 /-! ## Verdelen naar rang (art. 3:277 en 3:278) -/
 
-/-- Zijn de schuldeisers met deze voorrang op één rij te zetten? Gaat `a` voor `c`, dan moet elke ander achter `a` of voor `c` staan. Anders is er een kring. -/
-@[artikel "3:277" 1, artikel "3:278" 1]
-def rangSluit {α : Type} (voor : α → α → Bool) (alle : List α) : Bool := alle.all fun a => alle.all fun b => alle.all fun c => !voor a c || voor a b || voor b c
+/-- Wie niet achter een van `l` staat: voor hen of gelijk met hen, en zo `n` stappen door. -/
+def nietAchter {α : Type} (voor : α → α → Bool) (alle : List α) : Nat → List α → List α
+  | 0, l => l
+  | n + 1, l => nietAchter voor alle n (alle.filter fun x => l.any fun y => !voor y x)
 
-/-- Art. 3:277 lid 1: wat schuldeiser `s` krijgt: eerst wie voorgaat, daarna deelt hij naar evenredigheid met wie gelijk staat. `none`: de voorrang vormt een kring en de wet geeft geen verdeling. -/
+/-- De plaats van `s` in de rij: hoeveel schuldeisers voorgaan, gelijk staan of via een ander met hem verbonden zijn, hijzelf meegeteld. Wie dezelfde plaats heeft, vormt met hem één groep: gelijke schuldeisers of een kring. Een groep met een lagere plaats gaat in haar geheel voor. -/
+@[artikel "3:277" 1, artikel "3:278" 1]
+def plaatsInRij {α : Type} (voor : α → α → Bool) (alle : List α) (s : α) : Nat := (nietAchter voor alle alle.length [s]).length
+
+/-- Wat `s` krijgt van wat er voor zijn groep beschikbaar is: alles als er genoeg is, niets als er niets is, en anders zijn evenredige deel. `none`: er is een tekort en binnen de groep gaat iemand voor, zodat de groep een kring is. -/
+@[artikel "3:277" 1]
+def deelInRij {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (beschikbaar : Nat) (groep : List α) (s : α) : Option Nat :=
+  let som := (groep.map bedrag).sum
+  if som ≤ beschikbaar then some (bedrag s)
+  else if beschikbaar = 0 then some 0
+  else if groep.any fun x => groep.any (voor x) then none
+  else some (beschikbaar * bedrag s / som)
+
+/-- Art. 3:277 lid 1: wat schuldeiser `s` uit `alle` krijgt: eerst wie voorgaat, daarna deelt hij naar evenredigheid met wie gelijk staat. Een vordering van nul telt niet mee. `none`: hij zit in een kring en voor die kring is er te weinig; de wet geeft dan geen verdeling. Wie buiten de kring staat, houdt gewoon zijn bedrag. -/
 @[artikel "3:277" 1, artikel "3:278" 1]
 def krijgtNaRang {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (s : α) : Option Nat :=
-  let som (l : List α) := (l.map bedrag).sum
-  if rangSluit voor alle then some (min (bedrag s) ((netto - som (alle.filter (voor · s))) * bedrag s / som (alle.filter fun x => !voor x s && !voor s x))) else none
+  let echt := alle.filter (0 < bedrag ·)
+  let plaats := plaatsInRij voor echt
+  if bedrag s = 0 then some 0
+  else deelInRij voor bedrag (netto - ((echt.filter (plaats · < plaats s)).map bedrag).sum) (echt.filter (plaats · == plaats s)) s
+
+private theorem som_nul {α : Type} (l : List α) : (l.map fun _ => 0).sum = 0 := by induction l <;> simp_all
+
+private theorem deelInRij_nietMeer {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (n : Nat) (g : List α) : (g.map fun s => (deelInRij voor bedrag n g s).getD 0).sum ≤ min n (g.map bedrag).sum := by
+  by_cases h : (g.map bedrag).sum ≤ n
+  · simp [deelInRij, h]
+  · by_cases h0 : n = 0
+    · subst h0; simp only [deelInRij, h, ite_false, ite_true, Option.getD_some, som_nul]; omega
+    · cases hk : g.any fun x => g.any (voor x)
+      · have := evenredig_nietMeer n (g.map bedrag)
+        simp only [evenredig, List.map_map, Function.comp_def] at this
+        simp only [deelInRij, h, h0, hk, ite_false, Bool.false_eq_true, Option.getD_some]; omega
+      · simp only [deelInRij, h, h0, hk, ite_true, ite_false, Option.getD_none, som_nul]; omega
+
+private theorem som_splits {α : Type} (p : α → Nat) (f : α → Nat) (k : Nat) (l : List α) :
+    ((l.filter (p · < k + 1)).map f).sum = ((l.filter (p · < k)).map f).sum + ((l.filter (p · == k)).map f).sum := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    rcases Nat.lt_trichotomy (p a) k with h | h | h
+    · simp [h, Nat.lt_succ_of_lt h, Nat.ne_of_lt h] at ih ⊢; omega
+    · simp [h] at ih ⊢; omega
+    · simp [Nat.not_lt.2 (Nat.le_of_lt h), Nat.not_lt.2 (Nat.succ_le_of_lt h), Nat.ne_of_gt h] at ih ⊢; omega
+
+private theorem som_naarPlaats {α : Type} (p : α → Nat) (bedrag deel : α → Nat) (netto : Nat) (l : List α)
+    (h : ∀ k, ((l.filter (p · == k)).map deel).sum ≤ min (netto - ((l.filter (p · < k)).map bedrag).sum) ((l.filter (p · == k)).map bedrag).sum) (k : Nat) :
+    ((l.filter (p · < k)).map deel).sum ≤ min netto ((l.filter (p · < k)).map bedrag).sum := by
+  induction k with
+  | zero => rw [List.filter_eq_nil_iff.2 (by simp)]; simp
+  | succ k ih => rw [som_splits, som_splits]; have := h k; omega
+
+private theorem begrensd {α : Type} (p : α → Nat) (l : List α) : ∃ k, ∀ x ∈ l, p x < k := by
+  induction l with
+  | nil => exact ⟨0, by simp⟩
+  | cons a l ih =>
+    obtain ⟨k, hk⟩ := ih
+    refine ⟨max (p a + 1) k, fun x hx => ?_⟩
+    rcases List.mem_cons.1 hx with rfl | hx
+    · omega
+    · have := hk x hx; omega
+
+private theorem som_echt {α : Type} (bedrag f : α → Nat) (h : ∀ x, bedrag x = 0 → f x = 0) (l : List α) : (l.map f).sum = ((l.filter (0 < bedrag ·)).map f).sum := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    by_cases ha : 0 < bedrag a
+    · simp [ha] at ih ⊢; omega
+    · simp [ha, h a (by omega)] at ih ⊢; omega
+
+/-- **Alle schuldeisers samen krijgen nooit meer dan de netto-opbrengst**, welke rang zij ook hebben en ook als er een kring is (art. 3:277 lid 1). -/
+theorem krijgtNaRang_nietMeer {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) :
+    (alle.map fun s => (krijgtNaRang voor bedrag netto alle s).getD 0).sum ≤ netto := by
+  rw [som_echt bedrag _ (fun x hx => by simp [krijgtNaRang, hx])]
+  generalize he : alle.filter (0 < bedrag ·) = echt
+  obtain ⟨k, hk⟩ := begrensd (plaatsInRij voor echt) echt
+  have key := som_naarPlaats (plaatsInRij voor echt) bedrag (fun s => (krijgtNaRang voor bedrag netto alle s).getD 0) netto echt (fun k => ?_) k
+  · rw [List.filter_eq_self.2 (by simpa using hk)] at key; omega
+  · refine Nat.le_trans (Nat.le_of_eq ?_) (deelInRij_nietMeer voor bedrag _ _)
+    congr 1
+    refine List.map_congr_left fun x hx => ?_
+    have hx' := List.mem_filter.1 hx
+    have hp : plaatsInRij voor echt x = k := by simpa using hx'.2
+    have h0 : bedrag x ≠ 0 := by
+      have := hx'.1; rw [← he] at this; have := (List.mem_filter.1 this).2; simp at this; omega
+    simp only [krijgtNaRang, he, h0, ite_false, hp]
+
+private theorem som_filter_le {α : Type} (f : α → Nat) (q : α → Bool) (l : List α) : ((l.filter q).map f).sum ≤ (l.map f).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih => cases h : q a <;> simp [h] <;> omega
+
+/-- **Is er genoeg voor allen, dan krijgt ieder zijn hele vordering**, ook als de voorrang een kring vormt. -/
+theorem krijgtNaRang_genoeg {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) (s : α) (h : (alle.map bedrag).sum ≤ netto) :
+    krijgtNaRang voor bedrag netto alle s = some (bedrag s) := by
+  by_cases h0 : bedrag s = 0
+  · simp [krijgtNaRang, h0]
+  · have h1 := som_filter_le bedrag (0 < bedrag ·) alle
+    have h2 := som_splits (plaatsInRij voor (alle.filter (0 < bedrag ·))) bedrag (plaatsInRij voor (alle.filter (0 < bedrag ·)) s) (alle.filter (0 < bedrag ·))
+    have h3 := som_filter_le bedrag (fun x => plaatsInRij voor (alle.filter (0 < bedrag ·)) x < plaatsInRij voor (alle.filter (0 < bedrag ·)) s + 1) (alle.filter (0 < bedrag ·))
+    simp only [krijgtNaRang, h0, ite_false, deelInRij]
+    rw [ite_eq_left (by omega)]
+
+private theorem nietAchter_kop {α : Type} (voor : α → α → Bool) (a : α) (rest : List α) (h1 : voor a a = false) (h2 : ∀ x ∈ rest, voor a x = true) (n : Nat) :
+    nietAchter voor (a :: rest) n [a] = [a] := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have : (a :: rest).filter (fun x => [a].any fun y => !voor y x) = [a] := by
+      simp [h1]; exact h2
+    rw [nietAchter, this, ih]
+
+private theorem nietAchter_houdt {α : Type} (voor : α → α → Bool) (hv : ∀ x, voor x x = false) (alle : List α) (a x : α) (ha : a ∈ alle) (hx : x ∈ alle) (n : Nat) (q : α → Bool) (qa : q a = true) (qx : q x = true) :
+    ∃ q' : α → Bool, nietAchter voor alle n (alle.filter q) = alle.filter q' ∧ q' a = true ∧ q' x = true := by
+  induction n generalizing q with
+  | zero => exact ⟨q, rfl, qa, qx⟩
+  | succ n ih =>
+    exact ih _ (List.any_eq_true.2 ⟨a, List.mem_filter.2 ⟨ha, qa⟩, by simp [hv]⟩) (List.any_eq_true.2 ⟨x, List.mem_filter.2 ⟨hx, qx⟩, by simp [hv]⟩)
+
+/-- **Wie voor alle anderen gaat, krijgt zijn vordering of alles wat er is**, ook als de anderen onder hem een kring vormen. -/
+theorem krijgtNaRang_eerste {α : Type} (voor : α → α → Bool) (bedrag : α → Nat) (netto : Nat) (a : α) (rest : List α)
+    (hv : ∀ x, voor x x = false) (h2 : ∀ x ∈ rest, voor a x = true) (h3 : ∀ x ∈ rest, voor x a = false) :
+    krijgtNaRang voor bedrag netto (a :: rest) a = some (min netto (bedrag a)) := by
+  by_cases h0 : bedrag a = 0
+  · simp [krijgtNaRang, h0]
+  have hp : 0 < bedrag a := by omega
+  have he : (a :: rest).filter (0 < bedrag ·) = a :: rest.filter (0 < bedrag ·) := by simp [hp]
+  simp only [krijgtNaRang, he, h0, ite_false]
+  generalize hr : rest.filter (0 < bedrag ·) = r
+  have r2 : ∀ x ∈ r, voor a x = true := fun x hx => h2 x (List.mem_filter.1 (hr ▸ hx)).1
+  have r3 : ∀ x ∈ r, voor x a = false := fun x hx => h3 x (List.mem_filter.1 (hr ▸ hx)).1
+  have pa : plaatsInRij voor (a :: r) a = 1 := by simp only [plaatsInRij, nietAchter_kop voor a r (hv a) r2]; rfl
+  have px : ∀ x ∈ r, 1 < plaatsInRij voor (a :: r) x := by
+    intro x hx
+    obtain ⟨q, e, qa, qx⟩ := nietAchter_houdt voor hv (a :: r) a x List.mem_cons_self (List.mem_cons_of_mem a hx) r.length (fun z => [x].any fun y => !voor y z) (by simp [r3 x hx]) (by simp [hv])
+    have : 0 < (r.filter q).length := List.length_pos_of_mem (List.mem_filter.2 ⟨hx, qx⟩)
+    show 1 < (nietAchter voor (a :: r) r.length ((a :: r).filter fun z => [x].any fun y => !voor y z)).length
+    rw [e, List.filter_cons, qa]; simp only [ite_true, List.length_cons]; omega
+  have l1 : (a :: r).filter (plaatsInRij voor (a :: r) · < plaatsInRij voor (a :: r) a) = [] := by
+    rw [List.filter_eq_nil_iff, pa]; intro x hx
+    rcases List.mem_cons.1 hx with rfl | hx
+    · simp [pa]
+    · have := px x hx; simp; omega
+  have l2 : (a :: r).filter (plaatsInRij voor (a :: r) · == plaatsInRij voor (a :: r) a) = [a] := by
+    rw [List.filter_cons, pa]
+    simp only [beq_self_eq_true, ite_true, List.cons.injEq, true_and, List.filter_eq_nil_iff]
+    intro x hx; have := px x hx; simp; omega
+  rw [l1, l2]
+  by_cases hn : bedrag a ≤ netto
+  · simp [deelInRij, hn, Nat.min_eq_right hn]
+  · by_cases hz : netto = 0
+    · simp [deelInRij, hz, h0]
+    · simp [deelInRij, hn, hz, hv, Nat.mul_div_cancel _ hp]; omega
+
+/-- **Een kring kan langer zijn dan drie**: van vier schuldeisers gaat ieder alleen voor wie twee of meer plaatsen lager staat. Bij een tekort zit iedereen erin; is er precies genoeg, of niets, dan staat het antwoord toch vast. Van twee vorderingen van een cent krijgt bij een opbrengst van een cent niemand een hele. -/
+theorem art3_277_langeKring : let voor (a b : Nat) : Bool := decide (a + 2 ≤ b); let uit (netto : Nat) := [0, 1, 2, 3].map (krijgtNaRang voor (fun _ => 10) netto [0, 1, 2, 3])
+    uit 40 = List.replicate 4 (some 10) ∧ uit 39 = List.replicate 4 none ∧ uit 1 = List.replicate 4 none ∧ uit 0 = List.replicate 4 (some 0) ∧ [5, 6].map (krijgtNaRang voor (fun _ => 1) 1 [5, 6]) = [some 0, some 0] := by decide +kernel
 
 /-- Bij wie een schuldeiser zich bij overeenkomst met de schuldenaar achterstelt (art. 3:277 lid 2). -/
 @[artikel "3:277" 2]
@@ -650,14 +809,42 @@ structure Rangvordering where
   achterstelling : Achterstelling := .geen
   deriving DecidableEq, Repr
 
-/-- Gaat vordering `a` voor op `b`? De wettelijke rang, tenzij precies een van de twee zich bij de ander heeft achtergesteld (art. 3:277 lid 2). Leeskeuze: stelden zij zich allebei bij elkaar achter, dan geldt tussen hen de wettelijke rang. -/
-@[artikel "3:277" 2, artikel "3:278" 1]
-def Rangvordering.gaatVoor (a b : Rangvordering) : Bool :=
-  if a.achterstelling.geldtVoor b.nummer == b.achterstelling.geldtVoor a.nummer then a.grond.gaatVoor b.grond else b.achterstelling.geldtVoor a.nummer
+/-- Gaat `a` voor op `b`, als `wettelijk` zegt of de wet `a` voor laat gaan? Dat geldt, tenzij precies een van de twee zich bij de ander heeft achtergesteld: die neemt jegens de ander "een lagere rang dan de wet hem toekent" (art. 3:277 lid 2). Leeskeuze: stelden zij zich allebei bij elkaar achter, dan geldt tussen hen de wettelijke rang. -/
+@[artikel "3:277" 2]
+def Rangvordering.metAchterstelling (a b : Rangvordering) (wettelijk : Bool) : Bool :=
+  if a.achterstelling.geldtVoor b.nummer == b.achterstelling.geldtVoor a.nummer then wettelijk else b.achterstelling.geldtVoor a.nummer
 
-/-- Wat vordering `v` uit de netto-opbrengst krijgt (`krijgtNaRang`). -/
+/-- Een achterstelling laat de voorrang nooit twee kanten op werken. -/
+theorem Rangvordering.metAchterstelling_asymmetrisch (a b : Rangvordering) (p q : Bool) (h : p = true → q = false) (hab : a.metAchterstelling b p = true) : b.metAchterstelling a q = false := by
+  unfold metAchterstelling at *
+  cases ha : a.achterstelling.geldtVoor b.nummer <;> cases hb : b.achterstelling.geldtVoor a.nummer <;> simp_all
+
+/-- Gaat vordering `a` voor op `b`? De rang van Boek 3 met de afgesproken achterstelling. -/
+@[artikel "3:277" 2, artikel "3:278" 1]
+def Rangvordering.gaatVoor (a b : Rangvordering) : Bool := a.metAchterstelling b (a.grond.gaatVoor b.grond)
+
+/-- Ook met een achterstelling werkt voorrang nooit twee kanten op. -/
+theorem Rangvordering.gaatVoor_asymmetrisch (a b : Rangvordering) (h : a.gaatVoor b = true) : b.gaatVoor a = false :=
+  metAchterstelling_asymmetrisch a b _ _ (Voorranggrond.gaatVoor_asymmetrisch a.grond b.grond) h
+
+/-- Wat vordering `v` uit de netto-opbrengst krijgt (`krijgtNaRang`).
+Leeskeuze: stelde iemand zich alleen bij bepaalde andere schuldeisers achter en staat een derde met allebei gelijk, dan is dat een kring en komt er bij een tekort `none` uit. Andere lezing: de afspraak werkt alleen "jegens" de genoemde schuldeiser, dus de derde houdt zijn evenredige deel, en het deel van de achtergestelde gaat eerst naar de ander.
+Bij 15 voor bank, familie (achtergesteld bij de bank) en winkel, elk met 10, zou de bank dan 10 krijgen, de familie niets en de winkel 5. Hoe dat gaat bij meer achtergestelden of meer genoemde schuldeisers, zegt lid 2 niet. -/
 @[artikel "3:277" 1, artikel "3:277" 2, artikel "3:278" 1]
 def Rangvordering.krijgt (netto : Nat) (alle : List Rangvordering) (v : Rangvordering) : Option Nat := krijgtNaRang Rangvordering.gaatVoor (·.bedrag) netto alle v
+
+/-- **Welke voorrang en achterstelling de schuldeisers ook hebben, samen krijgen zij nooit meer dan de netto-opbrengst, en is er genoeg voor allen, dan krijgt ieder alles** (art. 3:277). Wie voor alle anderen gaat, zoals een eerste hypotheekhouder, krijgt zijn vordering of alles wat er is, ook als onder hem een kring zit. -/
+theorem art3_277_naarRang (netto : Nat) (alle : List Rangvordering) (v : Rangvordering) : (alle.map fun x => (x.krijgt netto alle).getD 0).sum ≤ netto ∧
+    ((alle.map (·.bedrag)).sum ≤ netto → v.krijgt netto alle = some v.bedrag) ∧ ((∀ x ∈ alle, v.gaatVoor x = true) → v.krijgt netto (v :: alle) = some (min netto v.bedrag)) := by
+  refine ⟨krijgtNaRang_nietMeer _ _ netto alle, krijgtNaRang_genoeg _ _ netto alle v, fun h => krijgtNaRang_eerste _ _ netto v alle (fun x => ?_) h fun x hx => v.gaatVoor_asymmetrisch x (h x hx)⟩
+  exact Bool.eq_false_iff.2 fun hx => by simp [x.gaatVoor_asymmetrisch x hx] at hx
+
+/-- **Een kring raakt alleen wie erin zit, en alleen bij een tekort.** De familie is achtergesteld bij de bank, en de winkel staat met allebei gelijk; ieder heeft 10 te vorderen. Bij 30 krijgt ieder 10, bij 29 staat hun verdeling niet vast. Een hypotheek van 100 daarboven krijgt altijd 100: bij een opbrengst van 100 krijgen de anderen niets, bij 101 of 129 staat hun deel niet vast.
+Wie bij allen is achtergesteld, krijgt pas na de kring. Is de bank al betaald, dan is er geen kring meer en delen familie en winkel gelijk. -/
+theorem art3_277_buitenKring : let bank : Rangvordering := { nummer := 1, bedrag := 10 }; let familie : Rangvordering := { nummer := 2, bedrag := 10, achterstelling := .bij [1] }; let winkel : Rangvordering := { nummer := 3, bedrag := 10 }
+    let hypotheek : Rangvordering := { nummer := 4, bedrag := 100, grond := .pandOfHypotheek { rang := 0, gevestigdOp := 1 } }; let laatst : Rangvordering := { nummer := 5, bedrag := 10, achterstelling := .bijAllen }; let uit (n : Nat) (l : List Rangvordering) := l.map (·.krijgt n l)
+    uit 30 [bank, familie, winkel] = [some 10, some 10, some 10] ∧ uit 29 [bank, familie, winkel] = [none, none, none] ∧ uit 100 [bank, hypotheek, familie, winkel] = [some 0, some 100, some 0, some 0] ∧ [101, 129].map (uit · [bank, hypotheek, familie, winkel]) = List.replicate 2 [none, some 100, none, none] ∧
+    uit 35 [laatst, bank, familie, winkel] = [some 5, some 10, some 10, some 10] ∧ uit 25 [laatst, bank, familie, winkel] = [some 0, none, none, none] ∧ uit 10 [{ bank with bedrag := 0 }, familie, winkel] = [some 0, some 5, some 5] := by decide +kernel
 
 /-- Een faillissementsboedel in het klein: 100 opbrengst, bank 70 met pand, werknemers 20, twee leveranciers met 30 en 10. De leveranciers krijgen een kwart. De groepen volgen uit de rang, en geven hetzelfde als `verdeelOpbrengst`. -/
 theorem art3_278_voorbeeld : let loon := (Boedelvordering.loon 2024).grond (Datum.nr ⟨2024, 2, 9⟩); let alle : List Rangvordering := [⟨1, 30, .geen, .geen⟩, ⟨2, 70, .pandOfHypotheek { rang := 0, gevestigdOp := 1 }, .geen⟩, ⟨3, 10, .geen, .geen⟩, ⟨4, 20, loon, .geen⟩]
@@ -668,14 +855,14 @@ theorem art3_277_lid2_alleenBank (g : Voorranggrond) (z : Zekerheidsrecht) : let
     bank.gaatVoor familie = true ∧ familie.gaatVoor bank = false ∧ winkel.gaatVoor familie = false ∧ familie.gaatVoor winkel = false ∧ [bank, winkel].map (·.gaatVoor laatst) = [true, true] ∧ [bank, winkel].map laatst.gaatVoor = [false, false] ∧
     ({ laatst with nummer := 5, grond := .pandOfHypotheek z } : Rangvordering).gaatVoor { laatst with grond := .geen } = true ∧
     (let alle : List Rangvordering := [bank, winkel, ⟨4, 100, .geen, .bijAllen⟩]; alle.map (·.krijgt 250 alle) = [some 100, some 100, some 50]) := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, by simp [Rangvordering.gaatVoor, Achterstelling.geldtVoor, Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap], by decide⟩
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, by simp [Rangvordering.gaatVoor, Rangvordering.metAchterstelling, Achterstelling.geldtVoor, Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap], by decide⟩
 
 /-- **De aannemer en de vereniging krijgen volgens hun rang 800 en 200 van 1000**, net als in `art3_286_verdeling`. De bank met hypotheek op het appartement gaat voor allebei. -/
 theorem art3_286_naarRang : let aannemer : Rangvordering := { nummer := 1, bedrag := 800, grond := .bearbeiding 6 }; let vereniging : Rangvordering := { nummer := 2, bedrag := 500, grond := .bijdragen 5 }; let bank : Rangvordering := { nummer := 3, bedrag := 600, grond := .pandOfHypotheek { rang := 0, gevestigdOp := 1 } }
     [aannemer, vereniging].map (·.krijgt 1000 [aannemer, vereniging]) = [some 800, some 200] ∧ [aannemer, vereniging, bank].map (·.krijgt 1000 [aannemer, vereniging, bank]) = [some 400, some 0, some 600] := by decide
 
-/-- **De rang per paar kan een kring geven, en dan zegt de wet niet hoe er wordt verdeeld.** De garage gaat voor het stille pand (art. 3:285 lid 2), het stille pand voor een ander voorrecht op de auto (art. 3:279), en dat andere voorrecht staat gelijk met de garage (art. 3:281 lid 1). Ook wie zich alleen bij de bank
-achterstelt, terwijl een derde met allebei gelijk staat, geeft een kring (art. 3:277 lid 2). -/
+/-- **De rang per paar kan een kring geven, en is er dan te weinig, dan zegt de wet niet hoe er wordt verdeeld.** De garage gaat voor het stille pand (art. 3:285 lid 2), het stille pand voor een ander voorrecht op de auto (art. 3:279), en dat andere voorrecht staat gelijk met de garage (art. 3:281 lid 1). Ook wie zich alleen bij de bank
+achterstelt, terwijl een derde met allebei gelijk staat, geeft een kring (art. 3:277 lid 2; leeskeuze, zie `Rangvordering.krijgt`). -/
 theorem art3_281_kring : let garage : Rangvordering := { nummer := 1, bedrag := 10, grond := .bearbeiding 10 }; let pand : Rangvordering := { nummer := 2, bedrag := 10, grond := .pandOfHypotheek { rang := 0, gevestigdOp := 5, stil := true } }; let ander : Rangvordering := { nummer := 3, bedrag := 10, grond := .bijzonderVoorrecht 5 }
     let bank : Rangvordering := { nummer := 4, bedrag := 10 }; let familie : Rangvordering := { nummer := 5, bedrag := 10, achterstelling := .bij [4] }; let winkel : Rangvordering := { nummer := 6, bedrag := 10 }
     garage.gaatVoor pand = true ∧ pand.gaatVoor ander = true ∧ garage.gaatVoor ander = false ∧ ander.gaatVoor garage = false ∧ garage.krijgt 15 [garage, pand, ander] = none ∧ garage.krijgt 15 [garage, pand] = some 10 ∧ pand.krijgt 15 [garage, pand] = some 5 ∧
