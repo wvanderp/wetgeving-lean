@@ -125,6 +125,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
 - **1:44 lid 1**: het voornemen is pas "kenbaar gemaakt" als alle gegevens die nodig zijn, zijn verstrekt; dan pas beginnen de termijnen van 1:46, 1:49 en 1:62 (`art1_44_neefEnNicht`). Andere lezing: ook een
   onvolledige melding telt.
+- **1:44 lid 1 onder b**: de ambtenaar moet een toestemming van de rechter bij de griffie hebben nagevraagd voordat hij het huwelijk voltrekt; de wachttijd loopt intussen door (`art1_44_griffie`). Andere lezing: het artikel
+  noemt geen moment, dus een verzuim houdt de voltrekking niet tegen.
 - **1:46 en 1:49 lid 2**: "te rekenen vanaf de datum waarop" telt de dag van de melding mee, dus op dezelfde datum een jaar (of achttien maanden) later is het te laat (`art1_46_62_venster`, `art1_49_vanafMelding`),
   net als bij 1:19k lid 3. Andere lezing: op die datum kan het nog.
 - **1:48**: bij het aangaan van een partnerschap (1:80a lid 5) hoort de rechtbank het ook als de kinderen uit een vorig partnerschap komen (`art1_48_naPartnerschap`). Andere lezing: alleen bij kinderen uit een
@@ -147,11 +149,15 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:106**: de rechtbank moet de verlenging geven voordat de termijn afloopt (`art1_106_opTijd`). Andere lezing: het is genoeg dat er voor de afloop om is verzocht.
 - **1:134**: een erflater of gever kan verrekening van zijn erfenis of gift en de vruchten uitsluiten, maar niet van goederen die ervoor in de plaats zijn gekomen, want die noemt 1:133 lid 2 wel en 1:134 niet
   (`art1_133_134_herkomst`). Andere lezing: de uitsluiting gaat op die goederen over.
+- **1:135 lid 2**: deed iemand mee die zijn goederen niet vrij beheert, zonder goedkeuring van de kantonrechter, dan is de verrekening nietig, ook als de ander niet meedeed (`art1_135_lid2_samenloop`). Andere lezing: 3:195 lid 1
+  gaat dan voor, en een notariële akte is alleen vernietigbaar.
 - **1:138 lid 2**: "jaarlijks" om een opgave vragen kan een vol jaar na de vorige keer (`art1_138_139_opgave`). Andere lezing: een keer per kalenderjaar.
-- **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Andere lezing: elk
-  tijdvak zonder afrekening telt.
+- **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Dat geldt ook als het
+  tijdvak voorbij is, maar de termijn die de voorwaarden voor de afrekening geven nog loopt (`art1_141_lid3_termijnLoopt`); zonder zo'n termijn moet er meteen na het tijdvak worden afgerekend. Andere lezing: elk tijdvak zonder
+  afrekening telt.
 - **1:142 lid 2**: van de peildatum bij overlijden, vermissing en opheffing bij huwelijkse voorwaarden kan niet worden afgeweken, ook niet in huwelijkse voorwaarden (`art1_142_alsGemeenschap`). Andere lezing: lid 2 staat voor de
   andere gevallen alleen een lichtere vorm toe, en huwelijkse voorwaarden kunnen van alle onderdelen afwijken (1:132 lid 2).
+- **1:156 lid 3**: de rechter kan ook voorwaarden stellen zonder een termijn, en omgekeerd (`art1_156_lid3_korter`). Andere lezing: alleen allebei samen, want er staat "voorwaarden en [...] een termijn".
 - **1:157 lid 1**: de duur van het huwelijk loopt tot de inschrijving van de echtscheiding, zoals 1:169 lid 2 voor de scheiding van tafel en bed zegt. De helft is in dagen gerekend, en een halve dag valt weg
   (`art1_157_lid1_helft`). Andere lezingen: tot de indiening van het verzoek, of in hele maanden.
 - **1:158**: zonder afgesproken termijn begint de wettelijke termijn bij de inschrijving, al noemt 1:158 het zesde lid van 1:157 niet (`art1_158_termijn`). Andere lezing: als de eerste betaling is verschuldigd.
@@ -179,7 +185,9 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:253s lid 3**: een onherroepelijke beslissing over een maatregel binnen de termijn van de afwijzing maakt die termijn niet korter (`art1_253s_lid3_zesMaanden`). Andere lezing: de afwijzing eindigt dan meteen.
 - **1:253t lid 5**: "een ouder en de ander" is letterlijk gelezen: ook de naam van de ouder zonder gezag kan met die van de ander worden gecombineerd (`art1_253t_lid5_namen`). Andere lezing: alleen die van de ouder met
   gezag.
-- **1:253v lid 2**: beheert een ander alleen bepaalde goederen (1:253i lid 4 onder c), dan geldt 1:253i alleen voor die goederen niet (`art1_253v_lid2_perGoed`). Andere lezing: dan geldt het voor geen enkel goed.
+- **1:253v lid 2**: beheert een ander alleen bepaalde goederen (1:253i lid 4 onder c), dan geldt 1:253i alleen voor die goederen niet (`art1_253v_lid2_perGoed`). Voert de andere
+  ouder het hele bewind (onder a), dan vervalt 1:253i naar de letter helemaal, ook de regel dat de ouder en de ander het kind samen vertegenwoordigen. Andere lezingen: bij onder c geldt het voor geen enkel goed; bij onder a
+  blijft het gelden voor de vertegenwoordiging.
 - **1:297 lid 3**: letterlijk gelezen.
 - **1:331a en 1:332a**: de grond van 1:255 is wel vereist, al noemen de artikelen die niet.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer".
