@@ -361,6 +361,12 @@ theorem art1_87_lid4_voorZover (g : Vergoedingsgoed) (a n s : Nat) (k : n < 1000
       art1_87_verschuldigd none 100000 none 100000 s = 0 ∧ art1_87_verschuldigd (some g) 100000 (some a) 100000 0 = 0 := by
   refine ⟨by decide, by simp only [art1_87_verschuldigd, zonderEigenVerbintenis], by simp [art1_87_verschuldigd, vastgesteldOfGeschat, Nat.not_le.2 k], by simp [art1_87_verschuldigd, vastgesteldOfGeschat], by simp only [art1_87_verschuldigd, zonderEigenVerbintenis, Nat.sub_self, Nat.mul_zero, Nat.zero_div]⟩
 
+/-- **Hoe klein het bedrag ook is: was het helemaal nakoming van een eigen verbintenis, dan is er niets verschuldigd, wat de schatting ook zegt.** Was er geen eigen verbintenis, dan blijft de schatting staan, ook als niet vaststaat dat er
+iets is betaald (`b = 0`). -/
+theorem art1_87_lid4_lid5_schatting (b s : Nat) (h : 0 < b) :
+    art1_87_verschuldigd none b none b s = 0 ∧ art1_87_verschuldigd none b none 0 s = s ∧ art1_87_verschuldigd none 0 none 0 s = s := by
+  simp [art1_87_verschuldigd, vastgesteldOfGeschat, h, Nat.pos_iff_ne_zero.1 h]
+
 /-! ## Toestemming (art. 1:88 en 1:89) -/
 
 /-- De bestuurder die zich voor een schuld van zijn vennootschap verbindt (art. 1:88 lid 5). -/

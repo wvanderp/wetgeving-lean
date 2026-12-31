@@ -486,6 +486,14 @@ theorem art1_91_lid4_onttrokken (p : Huwelijkspartner) (b op : Dag) (h : b ≤ o
     v [p] = true ∧ v [] = true ∧ v [p, p.ander] = true ∧ v [p.ander] = false := by
   cases p <;> simp [Gemeenschapsgoed97.vertegenwoordigt, Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.werkt, Bestuursopdracht91.omvat, Gemeenschapsgoed97.bestuur, Gemeenschapsgoed97.gewoonBestuur, Bestuurder.wie, Huwelijkspartner.ander, h]
 
+/-- **Ook voor de bestelbus op zijn eigen naam die in het bedrijf van de ander wordt gebruikt, kan de aangewezen echtgenoot hem vertegenwoordigen**: buiten de normale uitoefening van het bedrijf besturen zij de bus samen (art. 1:97 lid 2), dus
+wordt hem iets onttrokken. -/
+theorem art1_91_lid4_bestelbus (p : Huwelijkspartner) (b op : Dag) (h : b ≤ op) (nr : Nat) :
+    let o : Bestuursopdracht91 := { aan := p.ander, beschikking := { beschikking := b, ingeschreven := none } }
+    ({ opNaamVan := [p], dienstbaar := some { bedrijfVan := p.ander } } : Gemeenschapsgoed97).vertegenwoordigt o nr false .nietTegenDerde op = true := by
+  cases p <;> simp [Gemeenschapsgoed97.vertegenwoordigt, Bestuursopdracht91.vertegenwoordigt, Bestuursopdracht91.werkt, Bestuursopdracht91.omvat, Gemeenschapsgoed97.bestuur, Gemeenschapsgoed97.gewoonBestuur, Dienstbaarheid97.geldt, Bestuurder.wie,
+    Huwelijkspartner.ander, h]
+
 /-- **Laat de een de gezamenlijke auto op zijn naam verkommeren, dan kan de rechtbank het bestuur aan de ander geven: die kan hem daarna verkopen en hij niet meer.** Dat geldt ook voor een goed dat zij allebei bestuurden. Wie van niets weet, kan de auto nog van
 hem kopen zolang de beschikking niet is ingeschreven, maar ook van de ander, die het bestuur kreeg; na de opheffing en voor een goed buiten de opdracht is alles gewoon. -/
 theorem art1_91_gemeenschapsgoed (p : Huwelijkspartner) (b op : Dag) (h : b ≤ op) (n : Bool) (d : Option Dienstbaarheid97) (nr : Nat) (nrs : List Nat) (k : nr ∉ nrs) :
