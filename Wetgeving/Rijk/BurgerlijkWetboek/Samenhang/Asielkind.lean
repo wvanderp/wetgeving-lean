@@ -31,23 +31,54 @@ theorem asielkind_naVergunning (d : Dag) :
     art1_241_voorlopigeVoogd .raad true false { aanvraag := art28_aanvraagLoopt v, verblijftDaarom := true } = [.gecertificeerdeInstelling] ∧
     Voogdsoort.gecertificeerdeInstelling.benoembaar (art28_aanvraagLoopt v) = true := ⟨rfl, rfl⟩
 
-/-- Art. 1:256 lid 1: mag deze rechtspersoon dit kind onder toezicht hebben? Alleen als de aanvraag loopt en het kind in een opvangcentrum verblijft. -/
-@[artikel "1:256" 1]
-def AanvaardeRechtspersoon.toezichtOp (r : AanvaardeRechtspersoon) (v : Verblijf) (inOpvangcentrum : Bool) (op : Dag) : Bool :=
-  r.bevoegd op && art28_aanvraagLoopt v && inOpvangcentrum
+/-- Een kind over wie toezicht door een aanvaarde rechtspersoon wordt overwogen, zoals het er op de dag van de beslissing voor staat. -/
+@[artikel "1:256" 1, artikel "1:256" 3]
+structure Asieltoezicht where
+  verblijf : Verblijf
+  /-- Het verblijft in een centrum als bedoeld in art. 1 onder d Wet COA. -/
+  inOpvangcentrum : Bool
+  /-- "In verband daarmee": het verblijft er om de asielaanvraag. -/
+  verblijftDaarom : Bool := true
+  /-- Lid 3 met art. 1:255 lid 1: de feiten voor de gewone grond. -/
+  feiten : Toezichtsfeiten
+  /-- Lid 3 met art. 1:326: wie de voogdij heeft, als het kind niet onder ouderlijk gezag staat. -/
+  voogd : Option Voogdsoort := none
+  deriving DecidableEq, Repr
+
+/-- De grond van art. 1:255 lid 1, bij een kind onder voogdij volgens art. 1:326. Lid 3 verklaart beide van overeenkomstige toepassing. -/
+@[artikel "1:256" 3]
+def Asieltoezicht.grond (k : Asieltoezicht) : Bool := match k.voogd with
+  | none => k.feiten.grond
+  | some s => art1_326_mogelijk s k.feiten
+
+/-- Art. 1:256 lid 1 en 3: kan de kinderrechter dit kind op deze dag onder toezicht stellen van deze rechtspersoon? De eisen gelden "onder toezicht stellen", dus op de dag van de beslissing; dat de aanvraag daarna wordt afgewezen of het kind verhuist, beëindigt het toezicht niet.
+Gekozen lezing: de aanvraag "is ingediend" zolang er nog niet op is beslist (`art28_aanvraagLoopt`). -/
+@[artikel "1:256" 1, artikel "1:256" 3]
+def AanvaardeRechtspersoon.toezichtOp (r : AanvaardeRechtspersoon) (k : Asieltoezicht) (op : Dag) : Bool :=
+  r.bevoegd op && art28_aanvraagLoopt k.verblijf && k.inOpvangcentrum && k.verblijftDaarom && k.grond
+
+/-- **Een asielkind in een opvangcentrum komt niet onder toezicht alleen omdat het asiel vraagt**: het moet net als elk ander kind ernstig worden bedreigd. Heeft een rechtspersoon al de voogdij, dan kan het helemaal niet. -/
+theorem asielkind_gewoneGrond (r : AanvaardeRechtspersoon) (k : Asieltoezicht) (op : Dag) : (k.feiten.grond = false → r.toezichtOp k op = false) ∧
+    r.toezichtOp { k with voogd := some .aanvaardeRechtspersoon } op = false ∧ r.toezichtOp { k with verblijftDaarom := false } op = false := by
+  refine ⟨fun h => ?_, ?_, by simp [AanvaardeRechtspersoon.toezichtOp]⟩
+  · have hg : k.grond = false := by unfold Asieltoezicht.grond; split <;> simp [art1_326_mogelijk, h]
+    simp [AanvaardeRechtspersoon.toezichtOp, hg]
+  · have hg : ({ k with voogd := some .aanvaardeRechtspersoon } : Asieltoezicht).grond = false := rfl
+    simp [AanvaardeRechtspersoon.toezichtOp, hg]
 
 /-- Een kind dat in een pleeggezin woont, valt niet onder art. 1:256, ook niet als zijn aanvraag nog loopt. Voor de voogdij maakt dat niet uit. -/
-theorem asielkind_pleeggezin (r : AanvaardeRechtspersoon) (v : Verblijf) (op : Dag) (h : art28_aanvraagLoopt v = true) :
-    r.toezichtOp v false op = false ∧ Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true := by
+theorem asielkind_pleeggezin (r : AanvaardeRechtspersoon) (v : Verblijf) (f : Toezichtsfeiten) (op : Dag) (h : art28_aanvraagLoopt v = true) :
+    r.toezichtOp { verblijf := v, inOpvangcentrum := false, feiten := f } op = false ∧ Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true := by
   simp [AanvaardeRechtspersoon.toezichtOp, h, Voogdsoort.benoembaar]
 
 /-- **Vangt de gemeente een kind op, dan kan de aanvaarde rechtspersoon het niet onder toezicht krijgen.** Art. 1:256 lid 1 verlangt een opvangcentrum in de zin van
 art. 1 onder d Wet COA, en dat is altijd van het COA. Ook een hotel of woning van het COA telt niet. Voogd kan de rechtspersoon wel zijn. -/
 theorem asielkind_gemeentelijkeOpvang (r : AanvaardeRechtspersoon) (v : Verblijf) (op : Dag) (w : Bool) (h : art28_aanvraagLoopt v = true) :
-    r.toezichtOp v (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum false w) op = false ∧
-    r.toezichtOp v (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum true true) op = false ∧
-    r.toezichtOp v (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum true false) op = r.bevoegd op ∧
+    let k (centrum : Bool) : Asieltoezicht := { verblijf := v, inOpvangcentrum := centrum, feiten := ⟨true, true, true⟩ }
+    r.toezichtOp (k (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum false w)) op = false ∧
+    r.toezichtOp (k (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum true true)) op = false ∧
+    r.toezichtOp (k (WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum true false)) op = r.bevoegd op ∧
     Voogdsoort.aanvaardeRechtspersoon.benoembaar (art28_aanvraagLoopt v) = true := by
-  simp [AanvaardeRechtspersoon.toezichtOp, WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum, h, Voogdsoort.benoembaar]
+  simp [AanvaardeRechtspersoon.toezichtOp, Asieltoezicht.grond, Toezichtsfeiten.grond, WetCentraalOrgaanOpvangAsielzoekers.art1_opvangcentrum, h, Voogdsoort.benoembaar]
 
 end Wetgeving.BurgerlijkWetboek

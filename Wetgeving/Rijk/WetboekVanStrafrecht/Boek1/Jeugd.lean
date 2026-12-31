@@ -481,7 +481,7 @@ toezicht is gesteld. `gesteld`: de feiten waarop de kinderrechter dat deed; `non
 @[artikel "77aa" 2]
 def art77aa_lid2_hulpEnSteun (gesteld : Option BurgerlijkWetboek.Toezichtsfeiten) : Bool := gesteld.any (·.grond)
 
-/-- **Ouders die de nodige zorg aanvaarden, houden ook deze opdracht tegen**: dan is er geen grond voor ondertoezichtstelling. Toezicht op de
+/-- **Wordt de nodige zorg aanvaard, dan kan ook deze opdracht niet**: er is dan geen grond voor ondertoezichtstelling. Toezicht op de
 voorwaarden door dezelfde instelling (lid 1) kan wel. -/
 theorem art77aa_lid2_zorgAanvaard (bedreigd uitzicht : Bool) (l : Nat) (b : Bool) :
     art77aa_lid2_hulpEnSteun (some ⟨bedreigd, false, uitzicht⟩) = false ∧ art77aa_toezicht l b .gecertificeerdeInstelling = true := by

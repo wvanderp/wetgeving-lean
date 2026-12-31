@@ -335,8 +335,8 @@ def art1_329_ambtshalve (naMelding367 : Bool) : Bool := naMelding367
 
 /-- Art. 1:331 lid 1: schorsing van een natuurlijk persoon als voogd, op dezelfde gronden als bij een ouder (art. 1:268). Lid 4: na drie maanden vervalt zij, zie `art1_241_lid4_geldt`. -/
 @[artikel "1:331" 1, artikel "1:331" 4]
-def art1_331_kanSchorsen (voogd : Voogdsoort) (ernstigVermoeden acuutEnErnstig : Bool) (leeftijd : Nat) (kanBelangenWaarderen gevaar geweigerd : Bool) : Bool :=
-  voogd == .natuurlijkPersoon && art1_268_kanSchorsen ernstigVermoeden acuutEnErnstig leeftijd kanBelangenWaarderen gevaar geweigerd
+def art1_331_kanSchorsen (voogd : Voogdsoort) (s : Spoedgrond) (leeftijd : Nat) (kanBelangenWaarderen gevaar geweigerd : Bool) : Bool :=
+  voogd == .natuurlijkPersoon && art1_268_kanSchorsen s leeftijd kanBelangenWaarderen gevaar geweigerd
 
 /-- Art. 1:331 lid 2: bij gezamenlijke voogdij gaat de ander alleen door, tenzij een instelling de voorlopige voogdij krijgt. -/
 @[artikel "1:331" 2]
