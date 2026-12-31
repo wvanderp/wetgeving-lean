@@ -497,7 +497,7 @@ structure Inningsverzoek where
 def Inningsverzoek.inbehandeling (i : Inningsverzoek) : Bool :=
   !i.doorGerechtigde || i.achterstandOp.any fun a => decide (a ≤ i.verzoek) && decide (i.verzoek ≤ Kalender.maandenLater a 6)
 
-/-- Lid 2, derde zin: de overhandiging van de titel "machtigt het Bureau tot het doen van de invordering, zo nodig door middel van executie". Zonder titel int het niet. -/
+/-- Lid 2, derde zin: de overhandiging van de titel "machtigt het Bureau tot het doen van de invordering, zo nodig door middel van executie". Zonder titel int het niet. Vanaf welke dag, zegt lid 5 (`Kostenbrief.bevoegdOp`). -/
 @[artikel "1:408" 2]
 def Inningsverzoek.magInvorderen (i : Inningsverzoek) : Bool := i.inbehandeling && i.titelOverhandigd
 
@@ -537,7 +537,7 @@ bedrag. Voor de veertiende dag na een volledige brief is het LBIO niet bevoegd e
 @[artikel "1:408" 3, artikel "1:408" 5, artikel "1:408" 8]
 def art1_408_invorderbaar (bedrag kosten : Nat) (brief : Option Kostenbrief) (op : Dag) : Nat := if brief.any (·.bevoegdOp op) then bedrag + kosten else 0
 
-/-- **Tot de veertiende dag na een volledige brief kan het LBIO niets innen, daarna het maandbedrag met de kosten.** Wie op tijd alsnog betaalt, voorkomt zo de kosten. -/
+/-- **Tot de veertiende dag na een volledige brief kan het LBIO niets innen, daarna het maandbedrag met de kosten.** -/
 theorem art1_408_brief (b k d : Nat) :
     let brief : Kostenbrief := { verzonden := d }
     art1_408_invorderbaar b k (some brief) (d + 14) = b + k ∧ art1_408_invorderbaar b k (some brief) (d + 13) = 0 ∧ art1_408_invorderbaar b k (some { brief with noemtReden := false }) (d + 14) = 0 ∧
