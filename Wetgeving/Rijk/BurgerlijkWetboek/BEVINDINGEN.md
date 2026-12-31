@@ -170,7 +170,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Rechtsvorderingen
 
 - **3:310b begint "op de dag waarop", de zusterbepaling 3:310c op de dag erna** (`art3_310b_eenDag`). 3:310d doet dat alleen voor de termijn van twintig jaar.
-- **3:305e zet een Europese eis niet om.** Art. 4 lid 3 onder e van Richtlijn (EU) 2020/1828 eist dat een bevoegde instantie onafhankelijk is van handelaren en financiers en procedures tegen beïnvloeding heeft. Art. 3:305e lid 2 noemt die eis niet (`art3_305e_criteriumE`). Of de algemene maatregel van bestuur van lid 4 dat doet, is niet nagegaan.
+- **3:305e zet een Europese eis niet om.** Art. 4 lid 3 onder e van Richtlijn (EU) 2020/1828 eist dat een bevoegde instantie onafhankelijk is van handelaren en financiers en procedures tegen beïnvloeding heeft. Onderdeel f eist dat ook dit blijkt uit de informatie die zij openbaar maakt ("de onder a) tot en met e) genoemde criteria"). Art. 3:305e lid 2 noemt geen van beide (`art3_305e_criteriumE`). Of de algemene maatregel van bestuur van lid 4 dat doet, is niet nagegaan.
 
 ### Redactie
 

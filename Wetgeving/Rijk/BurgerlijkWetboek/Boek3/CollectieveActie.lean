@@ -168,19 +168,19 @@ theorem art3_305a_achtDagen (j : Claimjaarstukken) (h : j.jaarrekening = false �
 structure Lichtegrond where
   ideeelDoel : Bool := false
   zeerBeperktFinancieelBelang : Bool := false
-  /-- "de aard van de vordering … daartoe aanleiding geeft" -/
+  /-- "de aard van de vordering van de rechtspersoon … daartoe aanleiding geeft" -/
   aardVordering : Bool := false
-  /-- "of van de personen tot bescherming van wier belangen de rechtsvordering strekt" -/
-  aardPersonen : Bool := false
+  /-- De aard van de vordering "van de personen tot bescherming van wier belangen de rechtsvordering strekt". Leeskeuze: "de vordering van" hoort ook hierbij. Andere lezing: de aard van die personen zelf, zodat hun kwetsbaarheid al genoeg kan zijn. -/
+  aardVorderingPersonen : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 3:305a lid 6: is er een grond? "een ideëel doel en een zeer beperkt financieel belang", of de aard van de vordering of van de vertegenwoordigden. -/
+/-- Art. 3:305a lid 6: is er een grond? "een ideëel doel en een zeer beperkt financieel belang", of de aard van de vordering van de rechtspersoon of van die van de vertegenwoordigde personen. -/
 @[artikel "3:305a" 6]
-def Lichtegrond.aanwezig (g : Lichtegrond) : Bool := (g.ideeelDoel && g.zeerBeperktFinancieelBelang) || g.aardVordering || g.aardPersonen
+def Lichtegrond.aanwezig (g : Lichtegrond) : Bool := (g.ideeelDoel && g.zeerBeperktFinancieelBelang) || g.aardVordering || g.aardVorderingPersonen
 
-/-- **Een goed doel alleen is niet genoeg voor de lichte regels**: gaat het om veel geld, dan moet de aard van de zaak of van de mensen er aanleiding toe geven. -/
+/-- **Een goed doel alleen is niet genoeg voor de lichte regels**: gaat het om veel geld, dan moet de aard van de vordering er aanleiding toe geven, die van de organisatie zelf of die van de mensen voor wie zij opkomt. -/
 theorem art3_305a_ideeel : ({ ideeelDoel := true } : Lichtegrond).aanwezig = false ∧ ({ zeerBeperktFinancieelBelang := true } : Lichtegrond).aanwezig = false ∧ ({ ideeelDoel := true, zeerBeperktFinancieelBelang := true } : Lichtegrond).aanwezig = true ∧ ({ aardVordering := true } : Lichtegrond).aanwezig = true ∧
-    ({ aardPersonen := true } : Lichtegrond).aanwezig = true ∧ ({} : Lichtegrond).aanwezig = false := by decide
+    ({ aardVorderingPersonen := true } : Lichtegrond).aanwezig = true ∧ ({} : Lichtegrond).aanwezig = false := by decide
 
 /-- Een stichting of vereniging met haar vordering. -/
 @[artikel "3:305a" 1, artikel "3:305a" 3, artikel "3:305a" 5, artikel "3:305a" 6]
@@ -535,8 +535,9 @@ theorem art3_305e_eisen : let a : Aanwijzingsaanvraag := { maandenActief := 12 }
     [Insolventiefeit.faillietVerklaard, .faillissementVerzocht, .surseanceVerleend, .akkoord true, .akkoord false].map (fun i => { a with insolventie := [i] }.aangewezen) = [false, false, false, false, true] ∧ met { volledigRechtsbevoegd := false } = false ∧ met { waarborgen := { toezicht := false } } = false ∧ met { waarborgen := { inspraak := false } } = false ∧
     met { winstVoor := [.opvolger] } = false ∧ met { jaarstukken := { jaarrekening := false } } = false ∧ met { waarborgen := { pagina := Paginaonderdeel.alle.erase .statuten } } = false := by decide
 
-/-- Wie wordt aangewezen, heeft zijn bestuur, doel en werkwijze op de internetpagina staan. -/
+/-- Wie wordt aangewezen, heeft zijn statuten, bestuur, doel en werkwijze op de internetpagina staan. -/
 theorem Aanwijzingsaanvraag.aangewezen_pagina (a : Aanwijzingsaanvraag) (h : a.aangewezen = true) :
+    a.organisatie.waarborgen.pagina.contains .statuten = true ∧
     a.organisatie.waarborgen.pagina.contains .bestuursstructuur = true ∧
     a.organisatie.waarborgen.pagina.contains .doelstellingEnWerkwijze = true := by
   simp only [aangewezen, heeft, Paginaonderdeel.alle, List.all_cons, Bool.and_eq_true] at h

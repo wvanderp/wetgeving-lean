@@ -253,19 +253,29 @@ def art3_304_overdrachtMogelijk (rechtKomtBij vorderingKomtBij : String) : Bool 
 /-- **Wie zijn huis verkoopt, kan de vordering om krakers eruit te zetten niet zelf houden, en ook niet los verkopen.** Zij gaat met de eigendom mee. -/
 theorem art3_304_nietLos (koper : String) : art3_304_overdrachtMogelijk koper koper = true ∧ art3_304_overdrachtMogelijk "koper" "verkoper" = false ∧ art3_304_overdrachtMogelijk "verkoper" "koper" = false := ⟨by simp [art3_304_overdrachtMogelijk], by decide, by decide⟩
 
-/-- Een bevoegdheid die deze titel aan de rechter geeft (art. 3:296, 3:299, 3:300 en 3:302), met het geval waarin hij haar wil gebruiken. -/
+/-- Een bevoegdheid die deze titel aan de rechter geeft (art. 3:296 en 3:299 tot en met 3:302), met het geval waarin hij haar wil gebruiken. -/
 @[artikel "3:305"]
 inductive Rechtersbevoegdheid where
   | nakoming (v : Nakomingsvordering) (uitspraak : Nakomingsuitspraak)
   | vervanging (w : Weigering) (m : Vervangingsmiddel) (gevorderdDoorGerechtigde voldoendeBelang : Bool)
   | verklaringVoorRecht (onmiddellijkBetrokken voldoendeBelang : Bool)
+  /-- Art. 3:299 lid 3: bij de machtiging de betaling van de kosten gelasten, op vertoon van de vermelde bescheiden (`art3_299_opVertoon`). -/
+  | kostenOpVertoon (w : Weigering) (m : Vervangingsmiddel) (vermeld : List String) (gevorderdDoorGerechtigde voldoendeBelang : Bool)
+  /-- Art. 3:300 lid 1, tweede zin: bij de aanwijzing van een vertegenwoordiger diens handeling aan zijn goedkeuring binden (`art3_300_vertegenwoordigd`). -/
+  | goedkeuringVoorbehouden (w : Weigering) (gevorderdDoorGerechtigde voldoendeBelang : Bool)
+  /-- Art. 3:301 lid 1 onder b: in een uitspraak in plaats van (een deel van) een akte een kortere of langere termijn dan veertien dagen bepalen (`VervangendeUitspraak.termijnBepaald`). `leveringRegistergoed`: de akte is bestemd tot levering van een registergoed. -/
+  | termijnBepalen (w : Weigering) (m : Vervangingsmiddel) (leveringRegistergoed gevorderdDoorGerechtigde voldoendeBelang : Bool)
   deriving DecidableEq, Repr
 
-@[artikel "3:305"]
+/-- Art. 3:305: kan de rechter dit in dit geval? De bijkomende bevoegdheden heeft hij alleen als hij ook de uitspraak kan doen waar zij bij horen. -/
+@[artikel "3:305", artikel "3:299" 3, artikel "3:300" 1, artikel "3:301" 1]
 def Rechtersbevoegdheid.rechterKan : Rechtersbevoegdheid → Bool
   | .nakoming v u => v.uitspraken.contains u
   | .vervanging w m g b => w.kanWorden m g b
   | .verklaringVoorRecht o b => art3_302_verklaringVoorRecht o b
+  | .kostenOpVertoon w m vermeld g b => [.machtigingZelfUitvoeren, .machtigingTenietdoen].contains m && !vermeld.isEmpty && w.kanWorden m g b
+  | .goedkeuringVoorbehouden w g b => w.kanWorden .vertegenwoordiger g b
+  | .termijnBepalen w m registergoed g b => registergoed && [.uitspraakInPlaatsVanAkte, .uitspraakInPlaatsVanDeelAkte].contains m && w.kanWorden m g b
 
 /-- Art. 3:305: kan een arbiter dit ook? De bevoegdheden van de rechter "komen mede aan arbiters toe, tenzij partijen anders zijn overeengekomen". Het artikel maakt niemand arbiter: dat er een arbiter over dit geschil gaat, is invoer. -/
 @[artikel "3:305"]
@@ -275,5 +285,14 @@ def Rechtersbevoegdheid.arbiterKan (b : Rechtersbevoegdheid) (arbiterInDitGeschi
 theorem art3_305_arbiter (b : Rechtersbevoegdheid) (a : Bool) : b.arbiterKan true false = b.rechterKan ∧ b.arbiterKan true true = false ∧ b.arbiterKan false a = false ∧ (Rechtersbevoegdheid.vervanging (.gezamenlijkeAkte (some false)) .uitspraakInPlaatsVanAkte true true).arbiterKan true false = true ∧
     (Rechtersbevoegdheid.nakoming { verplicht := true, gevorderdDoorGerechtigde := true, voldoendeBelang := true } .veroordeling).arbiterKan true false = true ∧ (Rechtersbevoegdheid.verklaringVoorRecht true true).arbiterKan true false = true ∧ (Rechtersbevoegdheid.verklaringVoorRecht false true).arbiterKan true false = false := by
   refine ⟨by simp [Rechtersbevoegdheid.arbiterKan], by simp [Rechtersbevoegdheid.arbiterKan], by simp [Rechtersbevoegdheid.arbiterKan], by decide, by decide, by decide, by decide⟩
+
+/-- **Een arbiter die de klant machtigt het dak zelf te laten maken, kan de aannemer meteen laten betalen op vertoon van de factuur** (art. 3:299 lid 3), als hij die stukken noemt. Hij kan ook de handeling van een vertegenwoordiger aan zijn goedkeuring binden (art. 3:300 lid 1), en bij de levering van een huis de termijn voor inschrijving
+korter of langer maken (art. 3:301 lid 1 onder b). Zonder de uitspraak waar het bij hoort, kan dat niet. -/
+theorem art3_305_bijkomend : let kan (b : Rechtersbevoegdheid) := b.arbiterKan true false; let akte := Weigering.gezamenlijkeAkte (some false)
+    kan (.kostenOpVertoon .feitelijkeHandeling .machtigingZelfUitvoeren ["factuur"] true true) = true ∧ kan (.kostenOpVertoon .nalatenGeschonden .machtigingTenietdoen ["factuur"] true true) = true ∧ kan (.kostenOpVertoon .feitelijkeHandeling .machtigingZelfUitvoeren [] true true) = false ∧
+    kan (.kostenOpVertoon .feitelijkeHandeling .machtigingZelfUitvoeren ["factuur"] false true) = false ∧ kan (.kostenOpVertoon (.rechtshandeling false) .vertegenwoordiger ["factuur"] true true) = false ∧
+    kan (.goedkeuringVoorbehouden (.rechtshandeling false) true true) = true ∧ kan (.goedkeuringVoorbehouden (.rechtshandeling true) true true) = false ∧ kan (.goedkeuringVoorbehouden .feitelijkeHandeling true true) = false ∧
+    kan (.termijnBepalen akte .uitspraakInPlaatsVanAkte true true true) = true ∧ kan (.termijnBepalen akte .uitspraakInPlaatsVanDeelAkte true true true) = true ∧ kan (.termijnBepalen akte .uitspraakInPlaatsVanAkte false true true) = false ∧ kan (.termijnBepalen akte .vertegenwoordiger true true true) = false ∧
+    kan (.termijnBepalen akte .uitspraakInPlaatsVanAkte true true false) = false := by decide
 
 end Wetgeving.BurgerlijkWetboek
