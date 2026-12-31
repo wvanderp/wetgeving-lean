@@ -350,6 +350,8 @@ theorem art10_32_onderB_grenzen : art10_32_onthouden false { verwant := some ⟨
 theorem art10_32_onderC_grenzen : let f : Erkenningsfeiten := { een := { geboren := ⟨2000, 6, 1⟩ }, gesloten := ⟨2017, 1, 1⟩, gevraagd := ⟨2018, 6, 1⟩ }
     art10_32_onthouden false f = false ∧ art10_32_onthouden false { f with gevraagd := ⟨2018, 5, 31⟩ } = true ∧
     art10_32_onthouden false { f with ander := { geboren := ⟨2001, 1, 1⟩ } } = true ∧
+    art10_32_onthouden false { f with een := {}, ander := { geboren := ⟨2000, 6, 1⟩ } } = false ∧
+    art10_32_onthouden false { f with een := {}, ander := { geboren := ⟨2000, 6, 2⟩ } } = true ∧
     art10_32_onthouden false { f with gesloten := ⟨2018, 6, 1⟩, gevraagd := ⟨2018, 6, 1⟩ } = false ∧
     art10_32_onthouden false { f with gesloten := ⟨2018, 5, 31⟩, gevraagd := ⟨2018, 5, 31⟩ } = true := by decide +kernel
 

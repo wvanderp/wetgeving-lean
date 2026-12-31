@@ -424,7 +424,7 @@ telden mee; "voor eigen rekening", "tegen de gezamenlijke andere aandeelhouders"
 prijs af, en er was er maar één), 2:359c lid 8 (alleen houders met een bekend adres), 2:359c lid 9 (de melding van bekende lasten) en 2:359d lid 7 (het grootste deel van 2:359c gold niet mee). Nieuw zijn de regels
 voor 2:359c lid 6, eerste en vijfde zin, en lid 9, laatste zin.
 
-Breekproef: de laatste ronde na de tweede lezing loopt nog.
+Breekproef: 114 veranderingen, 113 gevangen, 1 ongeldig.
 
 ### Nagekeken: breekproef op titel 1 tot en met 4
 
@@ -1209,7 +1209,7 @@ viel weg), 10:7 lid 2 (alles viel weg in plaats van "voor zover"), 10:7 lid 3 (w
 schendingen), 10:11 lid 1 (een staat buiten zijn nationaliteiten), 10:11 lid 2 (partij bij de handeling), 10:12 lid 3 (gold niet voor lid 2), 10:15 lid 2 (ook stelsels per gebied), 10:16 en 10:17 lid 2 (elk recht werd
 geëerbiedigd), en 10:17 lid 1 (Nederlanders, ingetrokken en onbestaanbare vergunningen telden mee).
 
-Breekproef: de laatste ronde na de tweede lezing loopt nog.
+Breekproef: 52 veranderingen, 50 gevangen. De overige 2 veranderen de betekenis niet.
 
 ## Boek 7, titel 7, afdeling 3 en 4: bemiddeling en agentuur
 
@@ -1368,7 +1368,7 @@ gekozen), 10:23 lid 1 (welke officier van justitie), 10:23 lid 2 (ook als het re
 van vóór de gebeurtenis telde als "binnen twee jaar na"; onder a de betrekking tot de erkenner; onder b de verkrijging door optie en "ter gelegenheid van"; onder d "voor de geboorte"), 10:25 lid 3 ("zal
 verkrijgen") en 10:26 (de voornamen; de latere vermelding verving de akte).
 
-Breekproef: de laatste ronde na de tweede lezing loopt nog.
+Breekproef: 85 veranderingen, 84 gevangen. De overige verandert de betekenis niet.
 
 ## Boek 7, titel 9: bewaarneming (art. 7:600 tot en met 7:609)
 
@@ -1477,7 +1477,7 @@ ambtenaar of een diplomaat), 10:31 lid 1 en 2 ("buiten Nederland"; later geldig 
 voor vier feiten, en niet per band), 10:32 onder b (elke verbreking hielp), 10:32 onder c (geen data), 10:32 onder d en e (de instemming van de ene echtgenoot hief ook de grond van de andere op), 10:33 (nam de uitkomst
 van 10:31 en 10:32 als invoer), 10:34 lid 2 (de diplomaat van een buitenlandse staat) en 10:34 lid 3 (rekende niet met 10:30).
 
-Breekproef: de laatste ronde na de tweede lezing loopt nog.
+Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis niet.
 
 ## Interpretatiekeuzes
 
