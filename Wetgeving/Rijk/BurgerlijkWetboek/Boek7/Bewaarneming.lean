@@ -99,11 +99,15 @@ theorem art7_601_loon :
       art7_601_lid2_hoogte true true (some 900) 1000 = none ∧
       art7_601_lid2_hoogte false false (some 900) 1000 = none := by decide
 
-/-- De twee lezingen van bewaarloon verschillen alleen bij `.anders`: geld is in beide lezingen loon, geen in geen van beide. -/
+/-- De twee lezingen van bewaarloon geven voor `.geld` en `.geen` hetzelfde antwoord. Bij `.anders` is de breed-lezing waar en de
+geld-lezing onwaar. -/
 theorem art7_601_lezingen_verschil_alleen_anders :
-    ∀ t : Tegenprestatie, t ≠ .anders →
+    (∀ t : Tegenprestatie, t ≠ .anders →
       bewaarloonGeldLezing { bewaringVoorbeeldOmNiet with tegenprestatie := t } =
-        bewaarloonBedongen { bewaringVoorbeeldOmNiet with tegenprestatie := t } := by
+        bewaarloonBedongen { bewaringVoorbeeldOmNiet with tegenprestatie := t }) ∧
+    bewaarloonBedongen { bewaringVoorbeeldOmNiet with tegenprestatie := .anders } = true ∧
+    bewaarloonGeldLezing { bewaringVoorbeeldOmNiet with tegenprestatie := .anders } = false := by
+  refine ⟨?_, by decide, by decide⟩
   intro t
   cases t <;> decide
 
@@ -163,15 +167,19 @@ theorem art7_603_lid3_uitzondering :
       art7_603_lid3_aansprakelijk bewaringVoorbeeldOmNiet false false = true ∧
       art7_603_lid3_aansprakelijk bewaringVoorbeeldOmNiet true true = true := by decide
 
-/-- Art. 7:603 lid 3, de andere lezing van `bewaarloonBedongen`: alleen geld is bewaarloon. Dan is een bewaring met een tegenprestatie
-anders dan geld, zonder beroep en zonder noodzaak, wel bevrijd. Dat is het enige verschil tussen de twee lezingen. -/
+/-- Art. 7:603 lid 3, met noodzaak (`genoodzaakt` is waar), voor een tegenprestatie anders dan geld, zonder beroep. Onder de breed-lezing
+van `bewaarloonBedongen` is de bewaring tegen loon en blijft de bewaarnemer aansprakelijk. Onder de andere lezing, alleen geld is
+bewaarloon, is hij bevrijd. Zonder noodzaak is de aansprakelijkheid altijd waar, onder beide lezingen. -/
 theorem art7_603_lid3_lezingGeld :
     art7_603_lid3_aansprakelijk { bewaringVoorbeeldOmNiet with tegenprestatie := .anders } false true = true ∧
-      (art7_601_lid1_loon false || bewaarloonGeldLezing { bewaringVoorbeeldOmNiet with tegenprestatie := .anders }) = false := by
+      ((art7_601_lid1_loon false || bewaarloonGeldLezing { bewaringVoorbeeldOmNiet with tegenprestatie := .anders }) || !true) = false ∧
+      ((art7_601_lid1_loon false || bewaarloonBedongen { bewaringVoorbeeldOmNiet with tegenprestatie := .anders }) || !true) = true ∧
+      art7_603_lid3_aansprakelijk bewaringVoorbeeldOmNiet false false = true := by
   decide
 
-/-- Art. 7:603 lid 3: alleen een gratis bewaarnemer die door niet-toerekenbare omstandigheden moest onderbewaren, is bevrijd. Over alle
-contracten en alle Bools: een aansprakelijkheid die uitblijft, vraagt een tegenprestatie `geen`, geen beroep, en een noodzaak. -/
+/-- Art. 7:603 lid 3: over alle contracten en alle Bools geldt: een aansprakelijkheid die uitblijft, vraagt een tegenprestatie `geen`, geen
+beroep, en een noodzaak. Voorbehoud: dit geldt met de lezing van `bewaarloonBedongen` (een tegenprestatie die niet `geen` is, is
+bewaarloon). Met `bewaarloonGeldLezing` is ook een tegenprestatie anders bevrijd, en de stelling zegt dan `tegenprestatie ≠ .geld`. -/
 theorem art7_603_lid3_alleenBevrijd :
     ∀ (c : Contract) (b g : Bool), art7_603_lid3_aansprakelijk c b g = false →
       c.tegenprestatie = .geen ∧ b = false ∧ g = true := by
@@ -346,12 +354,21 @@ theorem art7_608_grens_voorbeelden :
       art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false false true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = false ∧
       art7_608_lid4_inroepbaar true = false ∧ art7_608_lid4_inroepbaar false = true := by decide
 
-/-- Art. 7:608 lid 1 met 6:74 en 6:83: zonder verzuim van de onderbewaarnemer als wederpartij is er geen schadeplicht als wederpartij, dus
-ook geen aansprakelijkheid buiten overeenkomst. Op dag 0 is de termijn nog niet verstreken en is er nog geen verzuim; vanaf dag 1 wel. -/
+/-- Art. 7:608 lid 1 met 6:74 en 6:83, voor de voorbeeldtekortkoming: op dag 0 is de termijn nog niet verstreken, dus is er geen verzuim, geen
+schadeplicht als wederpartij en geen aansprakelijkheid buiten overeenkomst. Vanaf dag 1 wel. Het algemene geval staat in
+`schadeplichtig_zonder_verzuim`. -/
 theorem art7_608_pas_na_verzuim :
     art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 0 = false ∧
       art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 1 = true := by
   decide
+
+/-- Art. 6:74 lid 2 en 6:80 lid 1 in het model van `Tekortkoming.schadeplichtig`: zonder blijvende onmogelijkheid en zonder vervroeging is
+een tekortkoming pas schadeplichtig als zij in verzuim is. -/
+theorem schadeplichtig_zonder_verzuim :
+    ∀ (t : Tekortkoming) (d : Dag), t.onmogelijk = none → t.vervroeging = none → t.inVerzuim d = false →
+      t.schadeplichtig d = false := by
+  intro t d h1 h2 h3
+  simp [Tekortkoming.schadeplichtig, Tekortkoming.vervroegd, h1, h2, h3]
 
 /-- Art. 7:608 lid 3: de onderbewaarnemer krijgt dezelfde grens als lid 2: met een zorgvuldige bewaarder niet aansprakelijk, met een fout wel. -/
 theorem art7_608_lid3_voorbeeld :
