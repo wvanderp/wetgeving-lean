@@ -335,7 +335,6 @@ Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen
 |---|---|
 | 2:71 lid 3 (verwijst naar 2:351 en 2:352, die nu zijn uitgewerkt) | – |
 | 2:239a | 2:346 lid 2 |
-| 2:359b | 2:114b |
 | 2:383c–2:383e | 2:135, 2:135b |
 | 2:398 lid 5 | 2:297a |
 | 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101, 2:210, 2:245, 2:300 |
@@ -368,7 +367,7 @@ Nagekeken: 31 december 2026, door een tegenlezer die de regels niet schreef, met
 
 ### Recht van enquête (titel 8, afdeling 2)
 
-[`Enquete.lean`](Boek2/Enquete.lean) werkt 2:344–2:359 uit, behalve 2:359b (afdeling 3), dat hier alleen wordt verwezen. Geen artikel is vervallen. Elk geldend lid met een norm heeft een regel, behalve de discretionaire bevoegdheden van 2:349a lid 1 (ambtshalve horen) en 2:357 lid 1 en 2.
+[`Enquete.lean`](Boek2/Enquete.lean) werkt 2:344–2:359 uit; 2:359b staat in het openbaar bod, zie hieronder. Geen artikel is vervallen. Elk geldend lid met een norm heeft een regel, behalve de discretionaire bevoegdheden van 2:349a lid 1 (ambtshalve horen) en 2:357 lid 1 en 2.
 
 Gekoppeld:
 
@@ -396,6 +395,27 @@ Open:
 - het verweer van de ECB (2:348; verordening 1024/2013, niet in Lean).
 
 Nagekeken: door twee subagents die de regels niet schreven, op 31 december 2026. De eerste ronde vond zes fouten en de tweede acht punten. De schrijver heeft de laatste ronde hersteld; een nieuwe tegenlezer heeft die herstellingen niet meer nagelopen. Breekproef: 105 veranderingen, 104 gevangen; de overige is gelijkwaardig.
+
+### Het openbaar bod (titel 8, afdeling 3)
+
+[`OpenbaarBod.lean`](Boek2/OpenbaarBod.lean) werkt 2:359a–2:359d uit. Elk geldend lid heeft een regel, behalve de punten die de kop als open noemt: "op korte termijn" (2:359b lid 2), de hoogte van de vergoeding (2:359b lid 3), de bijzondere rechten in de vergadering en de inhoud daarvan (2:359b lid 2), en de bevoegdheden van de deskundigen (2:350 lid 3, 2:351, 2:352, via 2:359c lid 6). De richtlijn 2004/25/EG (2:359b lid 4) staat niet in Lean.
+
+Gekoppeld:
+
+- de statutaire bepaling van 2:359b lid 1 onder a aan de bedenktijd van 2:114b (stelling `enquete_359b_lid1_a_bedenktijd`; zwakker dan de statuten-variant, zoals de docstring zegt);
+- de rente, het aantal deskundigen en de rechterlijke volgorde van 2:359c en 2:359d aan 2:92a;
+- de groepsmaatschappij aan 2:24b;
+- de termijn van 2:359b lid 4 (achttien maanden terug, geklemd op de laatste dag van de maand) en de drie maanden van 2:359c lid 3 aan het Atw-model, voor zover de Atw-tekst dat regelt; het niet-meetellen van de dag en de maandklem zijn modelkeuzes en staan in de kop.
+
+Gekozen lezingen:
+
+- 2:114b lid 1: de uitzondering voor "die geen gebruik maakt van 359b lid 1 onderdeel a" geldt voor de vennootschap, dus voor alle noteringen;
+- de tijdige oproep van 42 dagen is voorwaarde voor de goedkeuring van de algemene vergadering;
+- 2:359c lid 6: de rechter kan altijd deskundigen bevelen.
+
+Open (staat in de kop): de samenhang van 2:359b–2:359d met een invoer van 2:359a is niet bewezen; "van wie hij het adres kent" (2:359c lid 8) is niet gemodelleerd; het bod op aandelen van de vennootschap zelf (2:359b lid 1, aanhef) is niet als voorwaarde ingevoerd; de uitkeringen in het meervoud (2:359c lid 6) houdt `art2_92a_prijs` als één uitkering bij.
+
+Nagekeken: door een subagent die de regels niet schreef, op 31 december 2026; de vergelijkingen met de tekst leverden tien bevindingen op, waarvan de duidelijke fouten zijn hersteld. De breekproef is niet opnieuw gedraaid na de herstelling; de vier getalgrenzen van de eerste ronde zijn afzonderlijk gevangen.
 
 ### Nagekeken: breekproef op titel 1 tot en met 4
 
