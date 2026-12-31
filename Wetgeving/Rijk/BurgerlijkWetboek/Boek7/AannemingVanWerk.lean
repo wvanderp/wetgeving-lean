@@ -217,13 +217,20 @@ theorem art7_754_bouw : ({ schriftelijk := true, ondubbelzinnig := true, gevolge
 def art7_756_lid1_ontbinden (opdrachtgeverVordert waarschijnlijk nietOpTijdOfNietBehoorlijk waarschijnlijkVoorOplevering : Bool) : Bool :=
   opdrachtgeverVordert && waarschijnlijk && nietOpTijdOfNietBehoorlijk && waarschijnlijkVoorOplevering
 
-/-- Art. 7:756 lid 2: op vordering van de aannemer kan de rechter ontbinden als het waarschijnlijk is dat de opdrachtgever niet tijdig of niet behoorlijk voldoet, of dat de aannemer niet kan uitvoeren door een omstandigheid die hem niet kan worden toegerekend (art. 6:75). Lid 3 (de rechter bepaalt de gevolgen en kan voorwaarden stellen) is een oordeel van de rechter en hier geen regel. -/
+/-- Art. 7:756 lid 2: op vordering van de aannemer kan de rechter ontbinden als "reeds vóór de oplevering waarschijnlijk wordt" (`waarschijnlijkVoorOplevering`: feit, invoer) dat de opdrachtgever niet tijdig of niet behoorlijk voldoet, of dat de aannemer niet kan uitvoeren door een omstandigheid die hem niet kan worden toegerekend (art. 6:75). Lid 3 (de rechter bepaalt de gevolgen en kan voorwaarden stellen) is een oordeel van de rechter en hier geen regel. -/
 @[artikel "7:756" 2]
-def art7_756_lid2_ontbinden (aannemerVordert waarschijnlijk opdrachtgeverTekort : Bool) (omstandigheid : Oorzaak) : Bool :=
-  aannemerVordert && waarschijnlijk && (opdrachtgeverTekort || !omstandigheid.toerekenbaar)
+def art7_756_lid2_ontbinden (aannemerVordert waarschijnlijk waarschijnlijkVoorOplevering opdrachtgeverTekort : Bool)
+    (omstandigheid : Oorzaak) : Bool :=
+  aannemerVordert && waarschijnlijk && waarschijnlijkVoorOplevering && (opdrachtgeverTekort || !omstandigheid.toerekenbaar)
 
 /-- **Vóór de oplevering ontbindt de rechter alleen als de ander het vordert en het waarschijnlijk is dat het misgaat. Is dat pas na de vastgestelde tijd van oplevering waarschijnlijk geworden, dan geeft lid 1 geen grond; een tekortkoming die de aannemer verweten kan worden, geeft hem geen recht om te ontbinden.** -/
-theorem art7_756_voorOplevering : art7_756_lid1_ontbinden true true true true = true ∧ art7_756_lid1_ontbinden true false true true = false ∧ art7_756_lid1_ontbinden true true true false = false ∧ art7_756_lid2_ontbinden true true false {} = true ∧ art7_756_lid2_ontbinden true true false ({ schuld := true } : Oorzaak) = false ∧ art7_756_lid2_ontbinden true true true ({ schuld := true } : Oorzaak) = true := by decide
+theorem art7_756_voorOplevering : art7_756_lid1_ontbinden true true true true = true ∧ art7_756_lid1_ontbinden true false true true = false ∧ art7_756_lid1_ontbinden true true true false = false ∧ art7_756_lid2_ontbinden true true true false {} = true ∧ art7_756_lid2_ontbinden true true true false ({ schuld := true } : Oorzaak) = false ∧ art7_756_lid2_ontbinden true true true true ({ schuld := true } : Oorzaak) = true := by decide
+
+/-- **Wordt pas na de oplevering waarschijnlijk dat het misgaat, dan geeft lid 2 de aannemer geen grond, wat er ook misgaat.** -/
+@[artikel "7:756" 2]
+theorem art7_756_lid2_naOplevering (vordert waarschijnlijk tekort : Bool) (o : Oorzaak) :
+    art7_756_lid2_ontbinden vordert waarschijnlijk false tekort o = false := by
+  simp [art7_756_lid2_ontbinden]
 
 /-! ### De prijs bij opzegging (art. 7:764 lid 2) -/
 

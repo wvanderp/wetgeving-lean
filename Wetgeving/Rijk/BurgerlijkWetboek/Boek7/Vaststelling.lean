@@ -607,19 +607,20 @@ def art7_908_lid2_termijnGeldig (aankondigingOp termijnEind : Dag) : Bool :=
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "1017" lid 3 voor art7_908_lid2_termijnGeldig omdat "de aankondiging van de beschikking waarvan de termijn van lid 2 loopt"
 
-/-- Art. 7:908 lid 2: een gerechtigde die "binnen een door de rechter te bepalen termijn … door een schriftelijke mededeling" laat weten niet gebonden te willen zijn, is het niet. Die mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn (`mededelingOp`: de dag waarop zij bereikt; `none`: geen mededeling). `_gegevensOk`: of de gegevens die de rechter de gerechtigde kan laten verstrekken, kloppen; zij doen niets af aan de geldigheid van de mededeling. De tekst zegt dat de mededeling aan de persoon "onder f" van art. 7:907 lid 2 gaat; die persoon staat onder g. Zie BEVINDINGEN.md. De lengte van de termijn (ten minste drie maanden, `art7_908_lid2_termijnGeldig`) controleert deze functie niet: de aanroeper moet die eerst controleren. -/
+/-- Art. 7:908 lid 2: een gerechtigde die "binnen een door de rechter te bepalen termijn … door een schriftelijke mededeling" laat weten niet gebonden te willen zijn, is het niet. Die mededeling telt op een dag ná de aankondiging en uiterlijk op de laatste dag van de termijn (`mededelingOp`: de dag waarop zij bereikt; `none`: geen mededeling). `schriftelijk`: de mededeling is schriftelijk. `_gegevensOk`: of de gegevens die de rechter de gerechtigde kan laten verstrekken, kloppen; zij doen niets af aan de geldigheid van de mededeling. De tekst zegt dat de mededeling aan de persoon "onder f" van art. 7:907 lid 2 gaat; die persoon staat onder g. Zie BEVINDINGEN.md. De lengte van de termijn (ten minste drie maanden, `art7_908_lid2_termijnGeldig`) controleert deze functie niet: de aanroeper moet die eerst controleren. -/
 @[artikel "7:908" 2]
-def art7_908_lid2_nietGebonden (_gegevensOk : Bool) (aankondigingOp termijnEind : Dag) (mededelingOp : Option Dag) : Bool :=
-  mededelingOp.any fun d => decide (aankondigingOp < d) && decide (d ≤ termijnEind)
+def art7_908_lid2_nietGebonden (_gegevensOk schriftelijk : Bool) (aankondigingOp termijnEind : Dag) (mededelingOp : Option Dag) : Bool :=
+  schriftelijk && mededelingOp.any fun d => decide (aankondigingOp < d) && decide (d ≤ termijnEind)
 
-/-- **Een mededeling binnen de termijn werkt; een mededeling op de aankondigingsdag, of na de termijn, niet. De gegevens doen er niet toe.** -/
+/-- **Een mededeling binnen de termijn werkt; een mededeling op de aankondigingsdag, of na de termijn, niet. Zij moet schriftelijk zijn. De gegevens doen er niet toe.** -/
 @[artikel "7:908" 2, verkeerdeVerwijzing in "7:908" lid 2, staat "7:907" lid 2 onder "f", bedoeld "7:907" lid 2 onder "g"]
 theorem art7_908_lid2_stel (a t : Dag) (h : a + 1 ≤ t) :
-    art7_908_lid2_nietGebonden true a t (some (a + 1)) = true ∧
-    art7_908_lid2_nietGebonden true a t (some a) = false ∧
-    art7_908_lid2_nietGebonden true a t (some (t + 1)) = false ∧
-    art7_908_lid2_nietGebonden false a t (some (a + 1)) = true ∧
-    art7_908_lid2_nietGebonden true a t none = false := by
+    art7_908_lid2_nietGebonden true true a t (some (a + 1)) = true ∧
+    art7_908_lid2_nietGebonden true true a t (some a) = false ∧
+    art7_908_lid2_nietGebonden true true a t (some (t + 1)) = false ∧
+    art7_908_lid2_nietGebonden false true a t (some (a + 1)) = true ∧
+    art7_908_lid2_nietGebonden true false a t (some (a + 1)) = false ∧
+    art7_908_lid2_nietGebonden true true a t none = false := by
   simp [art7_908_lid2_nietGebonden, h]
 
 /-- **Een termijn telt pas vanaf drie maanden na de aankondiging: één dag korter is te kort.** -/
@@ -629,24 +630,26 @@ theorem art7_908_lid2_drieMaanden :
     art7_908_lid2_termijnGeldig (Datum.nr ⟨2027, 1, 1⟩) (Datum.nr ⟨2027, 4, 1⟩) = true := by
   decide
 
-/-- Art. 7:908 lid 3, eerste zin: een gerechtigde die bij de aankondiging nog niet met zijn schade bekend kon zijn, is niet gebonden als hij "na het bekend worden van zijn schade" schriftelijk laat weten niet gebonden te willen zijn. `onbekendBijAankondiging`: die onbekendheid (invoer); `bekendOp`: de dag waarop de schade bekend werd; `termijnEind`: de termijn die de partij heeft gesteld (tweede zin), of `none` als er geen termijn is. De lengte van die termijn (ten minste zes maanden, schriftelijk) controleert deze functie niet, want de dag van stellen ontbreekt hier: de aanroeper moet `art7_908_lid3_termijnGeldig` gebruiken. -/
+/-- Art. 7:908 lid 3, eerste zin: een gerechtigde die bij de aankondiging nog niet met zijn schade bekend kon zijn, is niet gebonden als hij "na het bekend worden van zijn schade" schriftelijk laat weten niet gebonden te willen zijn. `onbekendBijAankondiging`: die onbekendheid (invoer); `schriftelijk`: de mededeling is schriftelijk; `bekendOp`: de dag waarop de schade bekend werd; `termijnEind`: de termijn die de partij heeft gesteld (tweede zin), of `none` als er geen termijn is. De lengte van die termijn (ten minste zes maanden, schriftelijk) controleert deze functie niet, want de dag van stellen ontbreekt hier: de aanroeper moet `art7_908_lid3_termijnGeldig` gebruiken. -/
 @[artikel "7:908" 3]
-def art7_908_lid3_nietGebonden (onbekendBijAankondiging : Bool) (bekendOp : Dag) (mededelingOp : Option Dag) (termijnEind : Option Dag) : Bool :=
-  onbekendBijAankondiging && mededelingOp.any fun d => decide (bekendOp < d) && termijnEind.all (fun t => decide (d ≤ t))
+def art7_908_lid3_nietGebonden (onbekendBijAankondiging schriftelijk : Bool) (bekendOp : Dag) (mededelingOp : Option Dag)
+    (termijnEind : Option Dag) : Bool :=
+  onbekendBijAankondiging && schriftelijk && mededelingOp.any fun d => decide (bekendOp < d) && termijnEind.all (fun t => decide (d ≤ t))
 
 /-- Art. 7:908 lid 3, tweede zin: de partij mag daarvoor "een termijn van ten minste zes maanden" stellen, schriftelijk. Lean rekent die vanaf de dag van stellen (`gesteldOp`). De mededeling van naam en woonplaats in dezelfde zin is in de tekst geen voorwaarde, en hier ook niet. -/
 @[artikel "7:908" 3]
 def art7_908_lid3_termijnGeldig (schriftelijk : Bool) (gesteldOp termijnEind : Dag) : Bool :=
   schriftelijk && decide (Kalender.maandenLater gesteldOp 6 ≤ termijnEind)
 
-/-- **Na het bekend worden van de schade werkt de mededeling tot de gestelde termijn. Was de schade al bij de aankondiging bekend, dan geldt lid 3 niet. Een termijn van zes maanden moet schriftelijk zijn gesteld.** -/
+/-- **Na het bekend worden van de schade werkt de mededeling tot de gestelde termijn. Was de schade al bij de aankondiging bekend, dan geldt lid 3 niet, en een mondelinge mededeling werkt niet. Een termijn van zes maanden moet schriftelijk zijn gesteld.** -/
 @[artikel "7:908" 3, verkeerdeVerwijzing in "7:908" lid 3, staat "7:907" lid 2 onder "f", bedoeld "7:907" lid 2 onder "g"]
 theorem art7_908_lid3_stel (a : Dag) :
-    art7_908_lid3_nietGebonden true 5 (some 7) none = true ∧
-    art7_908_lid3_nietGebonden false 5 (some 7) none = false ∧
-    art7_908_lid3_nietGebonden true 5 (some 5) none = false ∧
-    art7_908_lid3_nietGebonden true 5 (some 7) (some 6) = false ∧
-    art7_908_lid3_nietGebonden true 5 (some 7) (some 8) = true ∧
+    art7_908_lid3_nietGebonden true true 5 (some 7) none = true ∧
+    art7_908_lid3_nietGebonden false true 5 (some 7) none = false ∧
+    art7_908_lid3_nietGebonden true false 5 (some 7) none = false ∧
+    art7_908_lid3_nietGebonden true true 5 (some 5) none = false ∧
+    art7_908_lid3_nietGebonden true true 5 (some 7) (some 6) = false ∧
+    art7_908_lid3_nietGebonden true true 5 (some 7) (some 8) = true ∧
     art7_908_lid3_termijnGeldig true a (Kalender.maandenLater a 6) = true ∧
     art7_908_lid3_termijnGeldig false a (Kalender.maandenLater a 6) = false := by
   simp [art7_908_lid3_nietGebonden, art7_908_lid3_termijnGeldig]
@@ -654,44 +657,45 @@ theorem art7_908_lid3_stel (a : Dag) :
 /-- **Een gerechtigde die geen mededeling doet, is gebonden, ook als de schade al bekend is en de partij een termijn heeft gesteld.** -/
 @[artikel "7:908" 3]
 theorem art7_908_lid3_zonderMededeling :
-    art7_908_lid3_nietGebonden true 5 none none = false ∧
-    art7_908_lid3_nietGebonden true 5 none (some 6) = false := by
+    art7_908_lid3_nietGebonden true true 5 none none = false ∧
+    art7_908_lid3_nietGebonden true true 5 none (some 6) = false := by
   decide
 
 /-- **De mededeling telt ook op de laatste dag van de termijn die de partij heeft gesteld: "waarbinnen" is inclusief. Een dag later telt niet mee.** -/
 @[artikel "7:908" 3]
 theorem art7_908_lid3_laatsteDag :
-    art7_908_lid3_nietGebonden true 5 (some 6) (some 6) = true ∧
-    art7_908_lid3_nietGebonden true 5 (some 7) (some 6) = false := by
+    art7_908_lid3_nietGebonden true true 5 (some 6) (some 6) = true ∧
+    art7_908_lid3_nietGebonden true true 5 (some 7) (some 6) = false := by
   decide
 
-/-- Art. 7:908 lid 4: een beding dat een partij bij de overeenkomst ten nadele van de gerechtigden van een verbintenis tot vergoeding bevrijdt, is na verbindendverklaring nietig, "tenzij" de partijen die de vergoeding verschuldigd zijn gezamenlijk de bevoegdheid hebben om uiterlijk binnen zes maanden na de termijn van lid 2 op te zeggen. `opzegBevoegdheid`: die gezamenlijke bevoegdheid staat in de overeenkomst (invoer). `opzegTijdig`: de opzegging valt uiterlijk binnen zes maanden na de termijn van lid 2 (`art7_908_lid4_opzegTijdig`). De uitzondering is de bevoegdheid én de tijdigheid samen; ontbreekt één van beide, dan is het beding nietig. -/
+/-- De opzegbevoegdheid die een bevrijdingsbeding kan geven (art. 7:908 lid 4). -/
 @[artikel "7:908" 4]
-def art7_908_lid4_nietig (verklaard bevrijdt opzegBevoegdheid opzegTijdig : Bool) : Bool :=
-  verklaard && bevrijdt && !(opzegBevoegdheid && opzegTijdig)
+structure Opzegbeding where
+  /-- De partijen op wie de verplichting tot vergoeding rust, hebben de bevoegdheid gezamenlijk. -/
+  gezamenlijk : Bool
+  /-- De grond is dat de verbindendverklaring voor te weinig gerechtigden, of op een andere in de overeenkomst vermelde grond, onvoldoende gevolgen heeft. -/
+  onvoldoendeGevolgen : Bool
+  /-- De laatste dag waarop het beding opzeggen toestaat. -/
+  uiterlijk : Dag
+  deriving DecidableEq, Repr
 
-/-- Art. 7:908 lid 4: de opzegging moet "uiterlijk binnen zes maanden na verloop van" de termijn van lid 2 gebeuren. `termijnLid2Eind`: de laatste dag van die termijn; `opzegOp`: de dag van opzegging. -/
+/-- Art. 7:908 lid 4, eerste zin: een beding dat een partij ten nadele van de gerechtigden van een verbintenis bevrijdt, is na verbindendverklaring nietig, "tenzij het de partijen op wie een verplichting tot vergoeding van de schade rust gezamenlijk de bevoegdheid geeft om uiterlijk binnen zes maanden na verloop van" de termijn van lid 2 op te zeggen wegens onvoldoende gevolgen. Het gaat om wat het beding toestaat, niet om de dag waarop werkelijk wordt opgezegd. `termijnLid2Eind`: de laatste dag van de termijn van lid 2. De wijze van opzeggen (tweede en derde zin) staat hier niet. -/
 @[artikel "7:908" 4]
-def art7_908_lid4_opzegTijdig (termijnLid2Eind opzegOp : Dag) : Bool :=
-  decide (opzegOp ≤ Kalender.maandenLater termijnLid2Eind 6)
+def art7_908_lid4_nietig (verklaard bevrijdt : Bool) (opzegging : Option Opzegbeding) (termijnLid2Eind : Dag) : Bool :=
+  verklaard && bevrijdt && !(opzegging.any fun o =>
+    o.gezamenlijk && o.onvoldoendeGevolgen && decide (o.uiterlijk ≤ Kalender.maandenLater termijnLid2Eind 6))
 
-/-- **Na verbindendverklaring is een bevrijdingsbeding nietig, tenzij de partijen gezamenlijk kunnen opzeggen. Die opzegging moet binnen zes maanden na de termijn van lid 2 gebeuren.** -/
+/-- **Na verbindendverklaring is een bevrijdingsbeding nietig, tenzij het een opzegbevoegdheid geeft die gezamenlijk is, op onvoldoende gevolgen rust en hooguit zes maanden na de termijn van lid 2 loopt. Eén dag langer, of één eis minder, en het beding is nietig.** -/
 @[artikel "7:908" 4]
 theorem art7_908_lid4_stel (t : Dag) :
-    art7_908_lid4_nietig true true false true = true ∧
-    art7_908_lid4_nietig true true true true = false ∧
-    art7_908_lid4_nietig false true false true = false ∧
-    art7_908_lid4_nietig true false false true = false ∧
-    art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6) = true ∧
-    art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6 + 1) = false := by
-  simp [art7_908_lid4_nietig, art7_908_lid4_opzegTijdig]
-
-/-- **Een gezamenlijke opzegbevoegdheid maakt het beding alleen geldig als de opzegging uiterlijk zes maanden na de termijn van lid 2 valt. Valt zij een dag later, dan blijft het beding nietig.** -/
-@[artikel "7:908" 4]
-theorem art7_908_lid4_tijdig (t : Dag) :
-    art7_908_lid4_nietig true true true (art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6)) = false ∧
-    art7_908_lid4_nietig true true true (art7_908_lid4_opzegTijdig t (Kalender.maandenLater t 6 + 1)) = true := by
-  simp [art7_908_lid4_nietig, art7_908_lid4_opzegTijdig]
+    art7_908_lid4_nietig true true none t = true ∧
+    art7_908_lid4_nietig true true (some ⟨true, true, Kalender.maandenLater t 6⟩) t = false ∧
+    art7_908_lid4_nietig true true (some ⟨true, true, Kalender.maandenLater t 6 + 1⟩) t = true ∧
+    art7_908_lid4_nietig true true (some ⟨false, true, Kalender.maandenLater t 6⟩) t = true ∧
+    art7_908_lid4_nietig true true (some ⟨true, false, Kalender.maandenLater t 6⟩) t = true ∧
+    art7_908_lid4_nietig false true none t = false ∧
+    art7_908_lid4_nietig true false none t = false := by
+  simp [art7_908_lid4_nietig]
 
 /-- Art. 7:908 lid 5, eerste deel: na verbindendverklaring kunnen de partijen die de overeenkomst hebben gesloten zich niet beroepen op de vernietigingsgronden van art. 3:44 lid 3 (bedrog) en art. 6:228 (dwaling). `g` is de grond die zij zouden inroepen. -/
 @[artikel "7:908" 5, artikel "3:44" 3, artikel "6:228"]

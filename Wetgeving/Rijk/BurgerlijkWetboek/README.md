@@ -763,6 +763,8 @@ Open punten (niet uitgewerkt): de gevolgen van de vaststelling voor partijen en 
 
 Op 31 december 2026 is de titel één keer langs de officiële tekst gelegd, door een agent die de regels niet schreef. Die vond één zekere fout (7:902: strijd met de goede zeden of openbare orde moest nietig zijn, maar het gevolg kwam niet altijd uit), één waarschijnlijke (7:908 lid 4: de tijdigheid van de opzegbevoegdheid hoort bij de uitzondering), en drie punten van twijfel of model (7:907 lid 6 en 8, 7:908 lid 2–3, 7:909 lid 5), plus een moduledoc-omissie. Alle zijn hersteld of als leeskeuze vastgelegd, met stellingen voor de feitelijke fouten. Na het herstel is de tegenlezing niet nog een keer gedraaid.
 
+Steekproef van de coördinator op titel 12, 14 en 15, dezelfde dag: zeven getrokken artikelen (7:754, 7:756, 7:857, 7:861, 7:863, 7:903, 7:908), vier fouten in twee artikelen, alle hersteld met een stelling. 7:756 lid 2 miste "reeds vóór de oplevering"; 7:908 lid 2 en lid 3 misten dat de mededeling schriftelijk is; 7:908 lid 4 keek naar de dag van opzegging in plaats van naar wat het beding toestaat, en miste de grond.
+
 Breekproef op de hele titel: 121 veranderingen. In de eerste ronde werden er 115 gevangen en 6 gemist. De zes zijn met een stelling gevangen; de volledige breekproef daarna: 121 van 121 gevangen.
 
 Niet gecontroleerd: de officiële tekst van art. 1017 Rv lid 3 en art. 2:15 BW (alleen de Lean-definitie is gelezen); art. 3:110 BW (alleen de Lean-conventie); de rekenkern van `evenredig` (Boek 3).
