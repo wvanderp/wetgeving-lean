@@ -241,6 +241,13 @@ theorem art1_116_lid1_welkeGriffie :
       { v zwolle (.griffie .overijssel) with inschrijvingen := [{ plaats := .griffie .overijssel, op := 200, opVoorgeschrevenWijze := false }] }.tegenDerde true 300 = false ∧
       ([.inrichting, .raadpleging, .plaats, .verstrekking, .werkingTegenDerden] : List Registeronderwerp).map (·.bijAmvb) = [some true, some true, some false, some false, none] := by decide +kernel
 
+/-- **Een tweede inschrijving schuift de eerste niet op**: voor de bank telt de eerste die goed is gedaan. Was de eerste op de verkeerde plaats, dan telt de tweede. -/
+theorem art1_116_eersteInschrijving :
+    let p : Huwelijksvoorwaardenpartij := { wie := { geboren := ⟨1990, 1, 1⟩ } }
+    let v (eerste : Goederenregisterplaats) : HuwelijkseVoorwaarden :=
+      { akteOp := 100, huwelijk := 200, voorDeVoltrekking := true, een := p, ander := p, voltrokkenIn := some ⟨"Zwolle", .overijssel⟩, inschrijvingen := [{ plaats := eerste, op := 200 }, { plaats := .griffie .overijssel, op := 400 }] }
+    [199, 200, 300, 400].map ((v (.griffie .overijssel)).tegenDerde true) = [false, true, true, true] ∧ [300, 399, 400].map ((v (.griffie .denHaag)).tegenDerde true) = [false, false, true] := by decide +kernel
+
 /-- Art. 1:121: wat partijen niet kunnen afspreken. -/
 @[artikel "1:121" 1, artikel "1:121" 2, artikel "1:121" 3]
 structure Beding where
@@ -354,6 +361,12 @@ theorem art1_132_lid2_dwingend (v : Afwijkingsvorm) (l : Nat) :
       ({ artikel := 138 } : Afwijking).mag = true ∧ (({ artikel := 135, vorm := v } : Afwijking).mag = true ↔ v = .huwelijkseVoorwaarden) ∧ ({ artikel := 121, vorm := v } : Afwijking).mag = false ∧
       ({ artikel := 142, onderdeel := some 'g', vorm := v } : Afwijking).mag = false := by
   refine ⟨?_, by simp [Afwijking.mag], by simp [Afwijking.mag], by simp [Afwijking.mag], ?_, by decide, by decide, ?_, ?_, ?_⟩ <;> cases v <;> decide
+
+/-- **Art. 1:132 lid 2 gaat over deze afdeling, van art. 1:132 tot en met 1:143, en niet over de artikelen ervoor of erna.** Van art. 1:142 lid 1 als geheel kan niet worden afgeweken, alleen van de onderdelen b tot en met f. -/
+theorem art1_132_lid2_afdeling (v : Afwijkingsvorm) :
+    [131, 132, 133, 137, 144].map (fun n => ({ artikel := n } : Afwijking).mag) = [false, true, true, true, false] ∧ ({ artikel := 142, vorm := v } : Afwijking).mag = false ∧
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map (fun o => ({ artikel := 142, onderdeel := some o, vorm := .geschrift } : Afwijking).mag) = [false, true, true, true, true, true, false, false] := by
+  cases v <;> decide
 
 /-! ### Het peilmoment (art. 1:142) -/
 
@@ -646,6 +659,10 @@ theorem art1_135_lid2_alsVerdeling (x : Verrekening) (g : Bool) (op : Dag) :
       art1_135_lid2_terug 70 50 = 20 ∧ art1_135_lid2_gewoneDwaling = false := by
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Verrekening.wijzigbaar, art3_198_kanWijzigen], rfl, rfl⟩
 
+/-- **Werken beide echtgenoten niet mee aan een bevolen verrekening, dan krijgt ieder een eigen onzijdig persoon**, want hun belangen zijn tegengesteld. Werken zij allebei mee, dan is er geen nodig. -/
+theorem art1_135_lid2_beidenWeigeren (x : Verrekening) :
+    { x with deelname := [.afwezig, .afwezig] }.onzijdigePersonen true = 2 ∧ { x with deelname := [.vrijBeheer, .zonderVrijBeheer] }.onzijdigePersonen true = 0 := ⟨rfl, rfl⟩
+
 /-- **Dat de een niet is gevraagd, geneest het gebrek bij de ander niet**: tekent iemand onder curatele zonder goedkeuring van de kantonrechter, dan is de verrekening nietig, of zijn echtgenoot nu meedeed of niet. Is zij wel goedgekeurd, dan kan alleen de afwezige
 haar nog aantasten. -/
 theorem art1_135_lid2_samenloop (x : Verrekening) (d : Deelname) :
@@ -654,15 +671,15 @@ theorem art1_135_lid2_samenloop (x : Verrekening) (d : Deelname) :
   refine ⟨?_, rfl, rfl⟩
   cases d <;> rfl
 
-/-- **Wie bij de notaris is overgeslagen, kan de verrekening ook laten wijzigen als hij niet te weinig kreeg**, tot een jaar nadat hij ervan hoorde, en nooit later dan drie jaar na de verrekening. Bij bedrog kan wijzigen ook; een nietige verrekening valt niet te
-wijzigen. -/
+/-- **Wie bij de notaris is overgeslagen, kan de verrekening ook laten wijzigen als hij niet te weinig kreeg**, tot een jaar nadat hij ervan hoorde, en nooit later dan drie jaar na de verrekening. Bij bedrog kan wijzigen ook, tot en met de laatste dag
+van die drie jaar; een nietige verrekening valt niet te wijzigen. -/
 theorem art1_135_lid2_wijzigen :
     let v : Verrekening := { einde := .verzoek (Datum.nr ⟨2023, 6, 1⟩) (Datum.nr ⟨2023, 12, 1⟩), waardering := fun _ => { toekomend := 100, gekregen := 100 }, verrekendOp := Datum.nr ⟨2024, 1, 1⟩, deelname := [.vrijBeheer, .afwezig], notarieel := true,
                              bekendAanAfwezige := some (Datum.nr ⟨2024, 3, 1⟩) }
     let w : Verrekening := { v with deelname := [.vrijBeheer, .vrijBeheer] }
     v.aantastbaar (Datum.nr ⟨2025, 3, 1⟩) = false ∧ v.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true ∧ v.wijzigbaar (Datum.nr ⟨2025, 3, 2⟩) true = false ∧ { v with bekendAanAfwezige := none }.wijzigbaar (Datum.nr ⟨2027, 1, 1⟩) true = true ∧
       { v with bekendAanAfwezige := none }.wijzigbaar (Datum.nr ⟨2027, 1, 2⟩) true = false ∧ { v with bekendAanAfwezige := some (Datum.nr ⟨2026, 12, 1⟩) }.wijzigbaar (Datum.nr ⟨2027, 1, 2⟩) true = false ∧
-      { v with notarieel := false }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ w.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ { w with algemeneGrond := true }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true ∧
+      { v with notarieel := false }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ w.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ [(⟨2025, 3, 1⟩ : Datum), ⟨2027, 1, 1⟩, ⟨2027, 1, 2⟩].map (fun d => { w with algemeneGrond := true }.wijzigbaar d.nr true) = [true, true, false] ∧
       { w with waardering := fun _ => { toekomend := 100, gekregen := 60 } }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true := by decide +kernel
 
 /-- **Een huis dat helemaal is geleend, telt helemaal mee als de hypotheek bij het te verrekenen vermogen hoort, ook als er nog niets is afgelost.** Hoort de schuld er niet bij, dan telt alleen wat er uit het te verrekenen vermogen op is afgelost.
@@ -763,6 +780,10 @@ theorem art1_138_139_opgave (e : Huwelijkspartner) (b : Benadeling) (op : Dag) :
       art1_139_opheffen false false (some (v ⟨2025, 12, 1⟩ (some {}))) = false ∧ art1_139_opheffen false false (some (v ⟨2025, 11, 30⟩ none)) = false ∧ art1_139_opheffen true false none = true ∧ art1_139_opheffen false true none = true ∧
       art1_139_opheffen false false none = false ∧ art1_138_lid3_rechtbank true [e] = true ∧ art1_138_lid3_rechtbank true [] = false := by
   refine ⟨by decide +kernel, by simp [Benadeling.vergoeding, Benadelingswijze.telt], by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Wie nog nooit een opgave vroeg, kan dat op elke dag**, en weigert de ander dan, dan is dat een reden om de verrekenplicht op te heffen. -/
+theorem art1_138_lid2_eersteKeer (d : Dag) :
+    ({ gevraagd := d } : Opgaveverzoek).verschuldigd = true ∧ art1_139_opheffen false false (some { gevraagd := d, weigert := true }) = true := ⟨rfl, rfl⟩
 
 /-- **Een opgave die niet gespecificeerd, schriftelijk en ondertekend is, of alleen over het inkomen gaat, is geen opgave.** -/
 theorem art1_138_lid2_vorm (o : Opgave) : o.voldoet = true ↔ o = {} := by

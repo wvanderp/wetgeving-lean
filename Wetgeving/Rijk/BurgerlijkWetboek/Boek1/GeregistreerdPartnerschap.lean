@@ -296,7 +296,7 @@ theorem art1_80d_geenArt156 :
 /-- **Wie zonder rechter uit elkaar gaat, kan de rechter niet op grond van art. 1:157 lid 7 om verlenging van de alimentatie vragen**; na een ontbinding door de rechter wel. Ook art. 1:159 lid 2
 geldt dan niet. -/
 theorem art1_80d_lid2_leden :
-    [1, 6, 7].map (lidGeldt (art1_80de_vanToepassing false) "1:157" ·) = [true, true, false] ∧ [1, 2, 3].map (lidGeldt (art1_80de_vanToepassing false) "1:159" ·) = [true, false, true] ∧
+    [1, 2, 3, 4, 5, 6, 7].map (lidGeldt (art1_80de_vanToepassing false) "1:157" ·) = [true, true, true, true, true, true, false] ∧ [1, 2, 3].map (lidGeldt (art1_80de_vanToepassing false) "1:159" ·) = [true, false, true] ∧
       lidGeldt (art1_80de_vanToepassing true) "1:157" 7 = true ∧ lidGeldt (art1_80de_vanToepassing true) "1:159" 2 = true := by decide +kernel
 
 /-- Art. 1:80f: wie na het einde "opnieuw" met elkaar een partnerschap aangaat of trouwt, wordt behandeld alsof er geen einde was; handelingen uit de tussentijd worden beoordeeld naar hun eigen

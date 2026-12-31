@@ -124,6 +124,9 @@ theorem art1_154_samen :
 @[artikel "1:155"]
 def art1_155_verevening (opgebouwdTijdensHuwelijk uitgeslotenVolgensWet : Bool) : Bool := opgebouwdTijdensHuwelijk && !uitgeslotenVolgensWet
 
+/-- **Pensioen van voor het huwelijk wordt nooit verevend, en wat tijdens het huwelijk is opgebouwd wel**, zolang zij het niet volgens de wet hebben uitgesloten. -/
+theorem art1_155_tijdensHuwelijk (u : Bool) : art1_155_verevening false u = false ∧ art1_155_verevening true false = true ∧ art1_155_verevening true true = false := by cases u <;> decide
+
 vereist WetVereveningPensioenrechtenBijScheiding voor art1_155_verevening omdat "art. 1:155: het recht op verevening en de uitsluiting"
 
 /-! ## Totstandkoming (art. 1:163, 1:166, 1:173 en 1:183) -/
@@ -416,6 +419,21 @@ theorem art1_157_lid1_helft :
     let einde (tot : Datum) := Kalender.datumVan ({ huwelijk := ⟨2023, 1, 1⟩, verzoek := tot, inschrijving := tot, geborenGerechtigde := ⟨1995, 1, 1⟩, aowDatum := ⟨2063, 1, 1⟩ } : Alimentatieduur).einde
     einde ⟨2024, 2, 1⟩ = ⟨2024, 8, 17⟩ ∧ einde ⟨2023, 2, 20⟩ = ⟨2023, 3, 17⟩ ∧ einde ⟨2033, 1, 1⟩ = ⟨2038, 1, 1⟩ ∧ einde ⟨2035, 1, 1⟩ = ⟨2040, 1, 1⟩ := by decide +kernel
 
+/-- **Precies tien jaar getrouwd geeft volle vijf jaar alimentatie**, ook als de helft van die tien jaar in dagen geteld een dag korter is. -/
+theorem art1_157_lid1_tienJaar :
+    let a : Alimentatieduur := { huwelijk := ⟨2009, 6, 1⟩, verzoek := ⟨2019, 1, 1⟩, inschrijving := ⟨2019, 6, 1⟩, geborenGerechtigde := ⟨1985, 1, 1⟩, aowDatum := ⟨2053, 1, 1⟩ }
+    Kalender.datumVan a.einde = ⟨2024, 6, 1⟩ ∧ a.inschrijving.nr + (a.inschrijving.nr - a.huwelijk.nr) / 2 = Datum.nr ⟨2024, 5, 31⟩ := by decide +kernel
+
+/-- **Voor wie lang getrouwd was, beslist één dag op de dag van het verzoek.** Is de AOW-leeftijd dan precies tien jaar weg, dan duurt de alimentatie tot die leeftijd (lid 2); is het een dag langer, dan tien jaar vanaf de inschrijving (lid 3). -/
+theorem art1_157_lid2_lid3_grens :
+    let a (aow : Datum) : Alimentatieduur := { huwelijk := ⟨2005, 3, 1⟩, verzoek := ⟨2021, 3, 1⟩, inschrijving := ⟨2021, 9, 1⟩, geborenGerechtigde := ⟨1964, 3, 1⟩, aowDatum := aow }
+    (a ⟨2031, 3, 1⟩).lid3 = none ∧ Kalender.datumVan (a ⟨2031, 3, 1⟩).einde = ⟨2031, 3, 1⟩ ∧ (a ⟨2031, 3, 2⟩).lid2 = none ∧ Kalender.datumVan (a ⟨2031, 3, 2⟩).einde = ⟨2031, 9, 1⟩ := by decide +kernel
+
+/-- **Wie op nieuwjaarsdag 1970 is geboren, krijgt na een lang huwelijk tien jaar alimentatie; wie een dag later is geboren, vijf.** -/
+theorem art1_157_lid3_geboren :
+    let einde (geboren : Datum) := Kalender.datumVan ({ huwelijk := ⟨2005, 3, 1⟩, verzoek := ⟨2021, 3, 1⟩, inschrijving := ⟨2021, 9, 1⟩, geborenGerechtigde := geboren, aowDatum := ⟨2037, 6, 1⟩ } : Alimentatieduur).einde
+    einde ⟨1970, 1, 1⟩ = ⟨2031, 9, 1⟩ ∧ einde ⟨1970, 1, 2⟩ = ⟨2026, 9, 1⟩ := by decide +kernel
+
 vereist AlgemeneOuderdomswet art "7a" voor Alimentatieduur.lid2 omdat "art. 1:157 lid 2: de AOW-leeftijd"
 vereist AlgemeneOuderdomswet art "7a" voor Alimentatieduur.lid3 omdat "art. 1:157 lid 3: de AOW-leeftijd"
 
@@ -552,6 +570,11 @@ theorem art1_159_beding :
 @[artikel "1:159a"]
 def art1_159a_werktTegenGemeente (_o : Alimentatieovereenkomst) : Bool := false
 
+/-- **Met een geldig beding kan de betaler geen verlaging krijgen omdat zijn inkomen daalde, maar de gemeente is er niet aan gebonden** als zij bijstand verhaalt. -/
+theorem art1_159a_alleenTussenPartijen (o : Alimentatieovereenkomst) (op : Dag) (h : o.bedingGeldt op = true) :
+    o.wijzigen { gewijzigdeOmstandigheden := true } op = false ∧ art1_159a_werktTegenGemeente o = false := by
+  simp [Alimentatieovereenkomst.wijzigen, h, art1_159a_werktTegenGemeente]
+
 vereist Participatiewet voor art1_159a_werktTegenGemeente omdat "art. 1:159a: verhaal van bijstand (paragraaf 6.5)"
 
 /-- Wat de alimentatiegerechtigde daarna doet. -/
@@ -643,11 +666,11 @@ def Handelingvandeander.lid2Opzij (h : Handelingvandeander) : Bool := h.weigertO
 @[artikel "1:165" 2, artikel "1:165" 3, artikel "1:175" 2, artikel "1:175" 3]
 def VoortgezetGebruik.tegenwerpbaar (v : VoortgezetGebruik) (h : Handelingvandeander) : Bool := !v.magBlijven h.op || h.toestemmingBewoner || h.lid2Opzij
 
-/-- **Wie bij de scheiding in het huurhuis van zijn ex woont, kan daar nog zes maanden blijven, met de meubels maar zonder de auto, en betaalt daarvoor.** Ingeschreven op 10 januari 2024: tot en met 10 juli. -/
+/-- **Wie bij de scheiding in het huurhuis van zijn ex woont, kan daar nog zes maanden blijven, met de meubels maar zonder de auto, en betaalt daarvoor.** Ingeschreven op 10 januari 2024: van die dag tot en met 10 juli. -/
 theorem art1_165_zesMaanden :
     let v : VoortgezetGebruik := { woning := .tenGebruikeBijDeAnder, ingeschreven := Datum.nr ⟨2024, 1, 10⟩, vergoeding := 500 }
     let juli (d : Nat) := Datum.nr ⟨2024, 7, d⟩
-    v.magBlijven (juli 10) = true ∧ v.magBlijven (juli 11) = false ∧ v.magBlijven (Datum.nr ⟨2024, 1, 9⟩) = false ∧ ([.woning, .bijWoningOfInboedel, .andereZaak] : List Gebruikszaak).map (v.magGebruiken · (juli 1)) = [true, true, false] ∧
+    v.magBlijven (juli 10) = true ∧ v.magBlijven (juli 11) = false ∧ v.magBlijven (Datum.nr ⟨2024, 1, 9⟩) = false ∧ v.magBlijven v.ingeschreven = true ∧ ([.woning, .bijWoningOfInboedel, .andereZaak] : List Gebruikszaak).map (v.magGebruiken · (juli 1)) = [true, true, false] ∧
       v.verschuldigd (juli 10) = 500 ∧ v.verschuldigd (juli 11) = 0 ∧ { v with woning := .vanDeAnder }.magBlijven (juli 10) = true ∧ { v with woning := .vanBeiden }.magBlijven (juli 10) = true ∧
       { v with woning := .nietVanDeAnder }.magBlijven (juli 10) = false ∧ { v with toegekend := false }.magBlijven (juli 1) = false ∧ { v with bewoondeBijInschrijving := false }.magBlijven (juli 1) = false := by decide +kernel
 
@@ -677,6 +700,13 @@ theorem art1_163_166_verwijzing :
     geldt .echtscheiding = [true, true, true] ∧ geldt .ontbindingNaTafelEnBed = [false, true, true] ∧ geldt .ontbindingPartnerschap = [false, false, true] ∧ geldt .tafelEnBed = [false, false, false] ∧
       ([.echtscheiding, .ontbindingPartnerschap, .tafelEnBed, .ontbindingNaTafelEnBed] : List Scheidingssoort).map (fun s => lidGeldt s.vanToepassing "1:166") = [true, false, false, true] ∧
       Scheidingssoort.ontbindingPartnerschap.vanToepassing.all (fun t => lidGeldt Scheidingssoort.echtscheiding.vanToepassing t.artikel) = true ∧ lidGeldt Scheidingssoort.echtscheiding.vanToepassing "1:150" = true := by decide +kernel
+
+/-- **Ontbindt de rechter een partnerschap, dan gelden ook de alimentatie van art. 1:156, de verlenging van art. 1:157 lid 7 en het voortgezet gebruik van de woning**, anders dan bij een einde met wederzijds goedvinden. Van art. 1:154 geldt na een
+scheiding van tafel en bed alleen het intrekken (lid 2), niet het oordeel over de ontwrichting (lid 1). -/
+theorem art1_80e_182_verwijzing :
+    let p := Scheidingssoort.ontbindingPartnerschap.vanToepassing
+    lidGeldt p "1:156" = true ∧ lidGeldt p "1:157" 7 = true ∧ lidGeldt p "1:165" = true ∧ lidGeldt (art1_80de_vanToepassing false) "1:165" = false ∧
+      [1, 2].map (lidGeldt Scheidingssoort.ontbindingNaTafelEnBed.vanToepassing "1:154" ·) = [false, true] ∧ [1, 2].map (lidGeldt Scheidingssoort.echtscheiding.vanToepassing "1:154" ·) = [true, true] := by decide +kernel
 
 /-- Art. 1:169 lid 1 en 2: een scheiding van tafel en bed kan "op dezelfde grond en op dezelfde wijze als echtscheiding". Het pensioenverweer van art. 1:153 is niet van toepassing, dus dat houdt haar niet tegen. -/
 @[artikel "1:169" 1, artikel "1:169" 2]
@@ -801,6 +831,21 @@ theorem art1_179_180_wangedrag :
     b none erg (some 12) ⟨2024, 2, 10⟩ = .toewijzen ∧ b none erg (some 6) ⟨2024, 2, 9⟩ = .afwijzen ∧ b none erg none ⟨2024, 2, 10⟩ = .afwijzen ∧ b none { levensonderhoudNietTeVergen := true } (some 12) ⟨2024, 2, 10⟩ = .afwijzen ∧
       b verweer erg (some 12) ⟨2024, 2, 10⟩ = .eerstVoorziening ∧ b verweer { erg with levensonderhoudNietTeVergen := true } (some 12) ⟨2024, 2, 10⟩ = .toewijzen ∧ b verweer {} none ⟨2026, 2, 10⟩ = .eerstVoorziening ∧
       b (some { vooruitzicht := .gaatTeloor, kanZelfVoorzien := true }) {} none ⟨2026, 2, 10⟩ = .toewijzen := by decide +kernel
+
+/-- **De rechter kan de drie jaar alleen bekorten, en niet tot minder dan een jaar**; zonder wangedrag blijft het drie jaar, wat er ook is verzocht. -/
+theorem art1_179_lid2_bekorten (b : Option Nat) :
+    [some 6, some 12, some 20, some 48, none].map ({ voortbestaanNietTeVergen := true } : Wangedrag).wachttijd = [12, 12, 20, 36, 36] ∧ ({} : Wangedrag).wachttijd b = 36 ∧
+      12 ≤ ({ voortbestaanNietTeVergen := true } : Wangedrag).wachttijd b ∧ ({ voortbestaanNietTeVergen := true } : Wangedrag).wachttijd b ≤ 36 := by
+  refine ⟨by decide, rfl, Nat.le_max_left .., ?_⟩
+  exact Nat.max_le.2 ⟨by decide, Nat.min_le_left ..⟩
+
+/-- **Verzoenen zij zich op de dag waarop de scheiding van tafel en bed is ingeschreven, dan is die meteen voorbij**; willen zij juist samen verder naar een ontbinding, dan kan die op dezelfde dag, maar niet eerder. -/
+theorem art1_176_181_zelfdeDag :
+    let dag := Datum.nr ⟨2024, 2, 1⟩
+    let s : Scheidingsbeschikking := { soort := .tafelEnBed, krachtVanGewijsde := dag, verzoekInschrijving := some dag, ingeschreven := some (.huwelijksgoederen, dag) }
+    let v : Verzoening := { verzoekers := [.eerste, .tweede], ingeschreven := some (.huwelijksgoederen, dag) }
+    let samen (op : Dag) := ({ scheiding := s, wijze := .gemeenschappelijk [], uitspraak := ⟨op, 600⟩ } : Ontbindingsverzoek).beslissing
+    s.tafelEnBedSinds (some v) dag = none ∧ s.tafelEnBedSinds (some v) (dag + 30) = none ∧ samen dag = .toewijzen ∧ samen (dag - 1) = .afwijzen := by decide +kernel
 
 /-- **Samen kunnen zij het huwelijk meteen laten ontbinden, zonder wachttijd, maar trekt een van hen het verzoek vóór de uitspraak in, dan gaat het niet door** (art. 1:182 met 1:154 lid 2). -/
 theorem art1_181_182_samen :
