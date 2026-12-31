@@ -205,8 +205,8 @@ theorem art5_49_stadEnLand (k : Nat) : (Grensvordering.scheidsmuur true false).b
 
 /-- Art. 5:47 lid 2: bij onzekerheid waar de grens ligt, geldt het vermoeden dat de bezitter eigenaar is (art. 3:119) niet. -/
 @[artikel "5:47" 2]
-def art5_47_vermoedRechthebbende (grensOnzeker : Bool) (grond : Goed) (wederpartijWasOoitEigenaar ingeschrevenTitel : Bool) : Bool :=
-  !grensOnzeker && art3_119_vermoedRechthebbende grond wederpartijWasOoitEigenaar ingeschrevenTitel
+def art5_47_vermoedRechthebbende (grensOnzeker : Bool) (grond : Goed) (wederpartijRechthebbendeOp verkrijgingBezitterOp : Option Dag) : Bool :=
+  !grensOnzeker && art3_119_vermoedRechthebbende grond wederpartijRechthebbendeOp verkrijgingBezitterOp
 
 /-- Art. 5:47 lid 1 en 3: is de grens onzeker, dan verdeelt de rechter het gebied: in gelijke of ongelijke delen, of helemaal aan één partij. `aanEerste`: wat hij aan de eerste toewijst. `none`: de grens is niet onzeker of er wordt meer
 toegewezen dan er is. -/
@@ -214,8 +214,8 @@ toegewezen dan er is. -/
 def art5_47_verdeling (grensOnzeker : Bool) (gebied aanEerste : Nat) : Option (Nat × Nat) := if grensOnzeker && decide (aanEerste ≤ gebied) then some (aanEerste, gebied - aanEerste) else none
 
 /-- **Wie de betwiste strook gebruikt, staat er bij de rechter niet beter voor.** Gewoon wordt een bezitter vermoed eigenaar te zijn, hier niet; en de rechter mag hem niets geven, mits de hele strook wordt verdeeld. -/
-theorem art5_47_strook (w i : Bool) (gebied a : Nat) (x : Nat × Nat) (h : art5_47_verdeling true gebied a = some x) :
-    art5_47_vermoedRechthebbende true voorbeeldGrond w i = false ∧ art3_119_vermoedRechthebbende voorbeeldGrond false false = true ∧ x.1 + x.2 = gebied ∧ art5_47_verdeling true gebied 0 = some (0, gebied) := by
+theorem art5_47_strook (w i : Option Dag) (gebied a : Nat) (x : Nat × Nat) (h : art5_47_verdeling true gebied a = some x) :
+    art5_47_vermoedRechthebbende true voorbeeldGrond w i = false ∧ art3_119_vermoedRechthebbende voorbeeldGrond none none = true ∧ x.1 + x.2 = gebied ∧ art5_47_verdeling true gebied 0 = some (0, gebied) := by
   refine ⟨rfl, rfl, ?_, by simp [art5_47_verdeling]⟩
   simp only [art5_47_verdeling, Bool.true_and, decide_eq_true_eq] at h
   split at h <;> simp_all

@@ -82,12 +82,12 @@ inductive OntstaanErfdienstbaarheid where
   | verjaring (fasen : List Bezitsfase)
   deriving DecidableEq, Repr
 
-/-- Art. 5:72: is er op dag `op` een erfdienstbaarheid? Verjaring kan te goeder trouw (art. 3:99, tien jaar) en anders na twintig jaar (art. 3:105). -/
+/-- Art. 5:72: is er op dag `op` een erfdienstbaarheid? Verjaring kan te goeder trouw (art. 3:99, tien jaar) en anders na twintig jaar (art. 3:105), als het bezit in die tijd niet is onderbroken. -/
 @[artikel "5:72"]
 def OntstaanErfdienstbaarheid.ontstaan (w : OntstaanErfdienstbaarheid) (op : Dag) : Bool := match w with
   | .vestiging o => (match o.goed with | .beperktRecht .erfdienstbaarheid (.zaak z _) => art3_3_onroerend z | _ => false) && { o with handeling := .vestiging }.geldig
   | .verjaring fasen => isVerjaard (art3_99_laatsteDag (.beperktRecht .erfdienstbaarheid voorbeeldGrond) fasen) op ||
-      (fasen.head?.any fun f => isVerjaard (art3_105_laatsteDag f.van) op)
+      (bezitZonderRecht none fasen).any fun (vanaf, fase) => art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit vanaf)).laatsteDag (some fase) op
 
 /-- **Een handdruk over de schutting geeft geen recht van overpad, twintig jaar bezit ervan wel, en tien jaar als men te goeder trouw was.** Het moet dan wel bezit zijn: wie toestemming heeft, houdt voor een ander (art. 3:111). -/
 theorem art5_72_handdruk (op : Dag) : let recht := Goed.beperktRecht .erfdienstbaarheid voorbeeldGrond; let begin_ := Datum.nr ⟨2004, 2, 8⟩
@@ -95,6 +95,11 @@ theorem art5_72_handdruk (op : Dag) : let recht := Goed.beperktRecht .erfdienstb
     (OntstaanErfdienstbaarheid.verjaring [{ van := begin_ }]).ontstaan (Datum.nr ⟨2014, 2, 9⟩) = true ∧ (OntstaanErfdienstbaarheid.verjaring [{ van := begin_, teGoederTrouw := false }]).ontstaan (Datum.nr ⟨2024, 2, 8⟩) = false ∧
     (OntstaanErfdienstbaarheid.verjaring [{ van := begin_, teGoederTrouw := false }]).ontstaan (Datum.nr ⟨2024, 2, 9⟩) = true := by
   refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- **Wie het pad na tien jaar opgeeft, krijgt ook na twintig jaar geen recht van overpad** (art. 3:105 lid 1). Neemt een ander het bezit te kwader trouw over, dan tellen de jaren wel door, maar niet als de eigenaar het pad tussendoor terug had. -/
+theorem art5_72_onderbroken : let op := Datum.nr ⟨2024, 2, 9⟩; let eerste_ : Bezitsfase := { van := Datum.nr ⟨2004, 2, 8⟩, teGoederTrouw := false }; let tweede : Bezitsfase := { van := Datum.nr ⟨2015, 2, 8⟩, teGoederTrouw := false }
+    let weg := { eerste_ with onderbrekingen := [{ verlorenOp := Datum.nr ⟨2014, 2, 8⟩, onvrijwillig := false }] }
+    (OntstaanErfdienstbaarheid.verjaring [weg]).ontstaan op = false ∧ (OntstaanErfdienstbaarheid.verjaring [eerste_, tweede]).ontstaan op = true ∧ (OntstaanErfdienstbaarheid.verjaring [weg, tweede]).ontstaan op = false := by decide +kernel
 
 /-- De bronnen voor de inhoud en wijze van uitoefening (art. 5:73 lid 1). -/
 @[artikel "5:73" 1]

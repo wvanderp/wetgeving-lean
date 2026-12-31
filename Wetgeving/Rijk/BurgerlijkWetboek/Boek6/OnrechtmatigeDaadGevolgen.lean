@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Bezit
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtsvorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnrechtmatigeDaad
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schadevergoeding
@@ -80,6 +81,28 @@ theorem art6_163_relativiteit (d : Dader) (op : Datum) : (OnrechtmatigeDaad.mk {
 theorem art6_162_verbodZonderSchuld (g : Gedraging) (d : Dader) (op : Datum) (h : art6_162_lid2_onrechtmatig g = true) (hj : d.geboren.leeftijdBereikt op 14 = false) :
     art3_296_lid1_veroordeling { verplicht := art6_162_lid2_onrechtmatig g, gevorderdDoorGerechtigde := true } = true ∧ (OnrechtmatigeDaad.mk g d op true true).vergoedingsplicht = false := by
   simp [art3_296_lid1_veroordeling, h, OnrechtmatigeDaad.vergoedingsplicht, art6_162_lid1_schadevergoeding, Dader.toerekenbaar, hj]
+
+/-! ## Naast de regels over bezit (art. 3:121 lid 1 en 3:125 lid 3) -/
+
+/-- Art. 3:121 lid 1: wat de bezitter die niet te goeder trouw is, aan de rechthebbende moet betalen of afgeven, naast het goed zelf: de vruchten, "onverminderd" zijn aansprakelijkheid uit onrechtmatige daad voor `schade`, in centen. -/
+@[artikel "3:121" 1]
+def art3_121_lid1_verschuldigd (r : Bezitsrekening) (daad : OnrechtmatigeDaad) (schade : Nat) : Nat := r.afTeGeven false + if daad.vergoedingsplicht then schade else 0
+
+/-- **Een dief die de fiets ook nog beschadigt, geeft de vruchten af en betaalt de schade.** Is de schade hem niet toe te rekenen, dan blijft het bij de vruchten. -/
+theorem art3_121_lid1_dief : let daad (schuld : Bool) : OnrechtmatigeDaad := { gedraging := { inbreukOpRecht := true }, dader := { geboren := ⟨1990, 1, 1⟩, schuld := schuld }, op := ⟨2024, 3, 1⟩ }
+    let r : Bezitsrekening := { vruchtenVoorInroepen := 60, vruchtenNaInroepen := 40 }
+    art3_121_lid1_verschuldigd r (daad true) 400 = 500 ∧ art3_121_lid1_verschuldigd r (daad false) 400 = 100 := by decide
+
+/-- Art. 3:125 lid 3: heeft wie zijn bezit of houderschap verloor of gestoord zag, een vordering die slaagt? De bezitsactie van lid 1 en 2 en die uit onrechtmatige daad staan naast elkaar. -/
+@[artikel "3:125" 3]
+def art3_125_lid3_vordering (b : Bezitsactie) (daad : OnrechtmatigeDaad) : Bool := b.toewijsbaar || daad.vergoedingsplicht
+
+/-- **Na het jaar, en voor een huurder altijd, blijft alleen de vordering uit onrechtmatige daad over** (art. 3:125 lid 3), "indien daartoe gronden zijn". Een bezitter die binnen het jaar komt, heeft die gronden niet nodig. -/
+theorem art3_125_lid3_naHetJaar (daad : OnrechtmatigeDaad) (d op : Dag) (h : Kalender.jarenLater d 1 < op) : let teLaat : Bezitsactie := { verliesOp := d, ingesteldOp := op }; let huurder : Bezitsactie := { eiserHadBezit := false, verliesOp := d, ingesteldOp := d }
+    teLaat.toewijsbaar = false ∧ art3_125_lid3_vordering teLaat daad = daad.vergoedingsplicht ∧ huurder.toewijsbaar = false ∧ art3_125_lid3_vordering huurder daad = daad.vergoedingsplicht ∧
+    ∀ b : Bezitsactie, b.toewijsbaar = true → art3_125_lid3_vordering b daad = true := by
+  refine ⟨?_, ?_, by simp [Bezitsactie.toewijsbaar], by simp [art3_125_lid3_vordering, Bezitsactie.toewijsbaar], fun b hb => by simp [art3_125_lid3_vordering, hb]⟩ <;>
+    simp [art3_125_lid3_vordering, Bezitsactie.toewijsbaar, Nat.not_le.2 h]
 
 /-! ## Schade door een groep (art. 6:166) -/
 

@@ -151,9 +151,9 @@ ontstonden gelden art. 3:120–3:124 overeenkomstig. -/
 @[artikel "6:24" 2]
 def art6_24_afrekenen (vrucht : Vruchtsoort) (afgescheiden opeisbaar : Bool)
     (vervulling ontstaan : Dag) (rekeningNaVervulling : Bezitsrekening)
-    (teGoederTrouw : Bool) (rechtVanHouder : Option Nat := none) : Bool × Nat :=
+    (teGoederTrouw : Bool) (houder : Option Houdersverhouding := none) : Bool × Nat :=
   (decide (vervulling < ontstaan) && vrucht.zelfstandig afgescheiden opeisbaar,
-    rechtVanHouder.elim (rekeningNaVervulling.vergoeding teGoederTrouw)
+    houder.elim (rekeningNaVervulling.vergoeding teGoederTrouw)
       (art3_124_vergoedingHouder rekeningNaVervulling teGoederTrouw))
 
 /-- Art. 6:25 met art. 6:203: een betaalde prestatie onder opschortende voorwaarde
@@ -188,10 +188,11 @@ theorem art6_23_en_25_betaaldVoorVervulling (d : Dag) :
 /-- Art. 6:24 lid 2: een vóór de vervulling afgescheiden vrucht blijft bij de
 schuldeiser. Een daarna opeisbaar geworden burgerlijke vrucht gaat naar de
 schuldenaar; de vergoeding volgt de bezitsrekening voor de periode erna. -/
-theorem art6_24_vruchten (r : Bezitsrekening) :
+theorem art6_24_vruchten (r : Bezitsrekening) (h : Houdersverhouding) :
     art6_24_afrekenen .natuurlijk true false 5 4 r true = (false, r.vergoeding true) ∧
     art6_24_afrekenen .burgerlijk false true 5 6 r true = (true, r.vergoeding true) ∧
-    art6_24_afrekenen .burgerlijk true false 5 6 r true = (false, r.vergoeding true) := by
+    art6_24_afrekenen .burgerlijk true false 5 6 r true = (false, r.vergoeding true) ∧
+    art6_24_afrekenen .burgerlijk false true 5 6 r true (some h) = (true, art3_124_vergoedingHouder r true h) := by
   simp [art6_24_afrekenen, Vruchtsoort.zelfstandig]
 
 /-- Art. 6:27: wie een bepaalde zaak moet afleveren, moet daarop tot aflevering

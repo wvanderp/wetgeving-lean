@@ -174,44 +174,59 @@ def art6_274_verzuimVanaf (dreigdeOntbinding teKwaderTrouw : Bool) (ontvangen : 
 theorem art6_274_aanbetaling (o : Dag) (g : Option Dag) : art6_274_verzuimVanaf true true o g = some o ∧ art6_274_verzuimVanaf true false o g = g ∧ art6_274_verzuimVanaf false true o g = g := ⟨rfl, rfl, rfl⟩
 
 /-- Art. 6:275: bij ongedaanmaking worden de afgifte van vruchten en vergoeding
-van kosten en schade afgerekend met art. 3:120–3:124. Voor de houder is zijn verhouding
-tot degene voor wie hij hield bepalend voor de bovengrens. -/
+van kosten en schade afgerekend met art. 3:120–3:124. Voor een houder telt zijn verhouding
+tot degene voor wie hij hield. De uitkomst is wat hij afgeeft en wat hij vergoed krijgt. -/
 @[artikel "6:275"]
 def art6_275_afrekening (rekening : Bezitsrekening) (teGoederTrouw : Bool)
-    (rechtVanHouder matiging : Option Nat := none) : Nat × Nat :=
+    (houder : Option Houdersverhouding := none) (beperking : Option Vergoedingsbeperking := none) : Nat × Nat :=
   (rekening.afTeGeven teGoederTrouw,
-    match rechtVanHouder with
-    | none => rekening.vergoeding teGoederTrouw matiging
-    | some recht => matiging.elim (art3_124_vergoedingHouder rekening teGoederTrouw recht)
-        (min (art3_124_vergoedingHouder rekening teGoederTrouw recht)))
+    houder.elim (rekening.vergoeding teGoederTrouw beperking)
+      (art3_124_vergoedingHouder rekening teGoederTrouw · beperking))
 
-/-- Art. 6:275 met 3:120, 3:122 en 3:123: voor de afrekening kan van belang zijn dat de
-rechthebbende overdracht op zijn kosten aanbiedt, of dat de ontvanger wat hij aanbracht
-kan wegnemen en daarbij de zaak in de oude toestand brengt. -/
+/-- Hoe het na art. 6:275 met de vergoeding en de afgifte afloopt. -/
 @[artikel "6:275"]
-def art6_275_afwikkeling (teGoederTrouw : Bool) (openstaandeVergoeding : Nat)
-    (overdrachtAangeboden hersteltOudeToestand : Bool) : Bool × Bool :=
-  (art3_120_magOpschorten teGoederTrouw openstaandeVergoeding overdrachtAangeboden,
-    art3_123_magWegnemen hersteltOudeToestand)
+structure Ongedaanmakingsafrekening where
+  vergoeding : Nat
+  magAfgifteOpschorten : Bool
+  moetMeewerkenAanOverdracht : Bool
+  deriving DecidableEq, Repr
+
+/-- Art. 6:275 met 3:120 lid 3, 3:122 en 3:123: voor veranderingen die de ontvanger wegneemt, krijgt hij
+geen vergoeding. Wat overblijft, geeft hem te goeder trouw het recht de afgifte op te schorten, tot het
+goed op kosten van de rechthebbende aan hem is overgedragen. -/
+@[artikel "6:275"]
+def art6_275_afwikkeling (teGoederTrouw : Bool) (vergoeding : Nat) (veranderingen : List AangebrachteVerandering)
+    (overdrachtAangeboden : Bool) (overdracht : Option Overdracht) : Ongedaanmakingsafrekening :=
+  let (rest, meewerken) := art3_122_overdracht (art3_123_vergoeding vergoeding veranderingen) overdrachtAangeboden overdracht
+  { vergoeding := rest, magAfgifteOpschorten := art3_120_magOpschorten teGoederTrouw rest, moetMeewerkenAanOverdracht := meewerken }
 
 /-- Bij ongedaanmaking houdt een ontvanger te goeder trouw de eerdere vruchten. Voor
-een houder begrenst art. 3:124 de vergoeding uit art. 3:120. Een ontvanger te kwader
-trouw moet ook de eerdere vruchten afdragen volgens art. 3:121. -/
+een houder begrenst art. 3:124 de vergoeding uit art. 3:120, en vruchten die hij afdroeg gaan er niet af.
+De rechter kan haar beperken. Een ontvanger te kwader trouw moet ook de eerdere vruchten afdragen volgens art. 3:121. -/
 theorem art6_275_vruchtenEnKosten :
     let rekening : Bezitsrekening :=
       { vruchtenVoorInroepen := 250, vruchtenNaInroepen := 100, kosten := 600 }
     art6_275_afrekening rekening true = (100, 350) ∧
-    art6_275_afrekening rekening true (some 200) =
-      (rekening.afTeGeven true, art3_124_vergoedingHouder rekening true 200) ∧
-    art6_275_afrekening rekening true (some 200) = (100, 200) ∧
+    art6_275_afrekening rekening true (some ⟨200, 0⟩) =
+      (rekening.afTeGeven true, art3_124_vergoedingHouder rekening true ⟨200, 0⟩) ∧
+    art6_275_afrekening rekening true (some ⟨200, 0⟩) = (100, 200) ∧
+    art6_275_afrekening rekening true (some ⟨900, 250⟩) = (100, 600) ∧
+    art6_275_afrekening rekening true none (some ⟨true, 50⟩) = (100, 50) ∧
+    art6_275_afrekening rekening true (some ⟨200, 0⟩) (some ⟨true, 50⟩) = (100, 50) ∧
     art6_275_afrekening rekening false = (350, 0) := by decide
 
-/-- Ook bij ongedaanmaking voorkomt een aanbod tot overdracht uit art. 3:122 dat de
-ontvanger afgifte nog langer opschort. Wegnemen zonder herstel mag niet. -/
+/-- **Een aanbod tot overdracht maakt de afgifte nog niet opeisbaar, de overdracht zelf bevrijdt van de
+vergoeding** (art. 3:122). De ontvanger moet aan het aanbod wel meewerken. Neemt hij weg wat hij
+aanbracht en herstelt hij de zaak, dan vervalt de vergoeding daarvoor; zonder herstel mag wegnemen niet. -/
 theorem art6_275_overdrachtEnWegnemen :
-    art6_275_afwikkeling true 100 false true = (true, true) ∧
-    art6_275_afwikkeling true 100 true false = (art3_120_magOpschorten true 100 true, false) ∧
-    art6_275_afwikkeling true 100 true false = (false, false) := by decide
+    let o : Overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing }
+    let keuken (herstelt : Bool) : AangebrachteVerandering := ⟨60, true, herstelt⟩
+    art6_275_afwikkeling true 100 [] false none = ⟨100, true, false⟩ ∧
+    art6_275_afwikkeling true 100 [] true none = ⟨100, true, true⟩ ∧
+    art6_275_afwikkeling true 100 [] true (some o) = ⟨0, false, true⟩ ∧
+    art6_275_afwikkeling false 100 [] true none = ⟨100, false, true⟩ ∧
+    art6_275_afwikkeling true 100 [keuken true] false none = ⟨40, true, false⟩ ∧
+    art6_275_afwikkeling true 100 [keuken false] false none = ⟨100, true, false⟩ := by decide
 
 /-! ## Schadevergoeding naast ontbinding (art. 6:277) -/
 
