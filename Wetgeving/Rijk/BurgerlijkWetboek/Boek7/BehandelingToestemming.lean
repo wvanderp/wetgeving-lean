@@ -431,6 +431,7 @@ def art7_451_vastleggen (verzoek : Bool) (verrichtingen : List Toestemmingsvraag
 /-- **Op verzoek komt de toestemming voor een ingreep op papier; voor een kleine verrichting hoeft dat niet.** -/
 theorem art7_451_ingrijpend : let t := { operatieKind with antwoordPatient := .gegeven }
     art7_451_vastleggen true [t, { t with ingrijpend := false }, operatieKind] = [t] ∧ art7_451_vastleggen false [t] = [] ∧
+    art7_451_vastleggen true [{ operatieKind with patient := { geboren := ⟨2020, 1, 1⟩ }, antwoordVertegenwoordiger := [.gegeven, .geweigerd] }] = [] ∧
     art7_451_vastleggen true [{ operatieDement with antwoordVertegenwoordiger := [.gegeven] }, operatieDement] = [{ operatieDement with antwoordVertegenwoordiger := [.gegeven] }] := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

@@ -104,10 +104,10 @@ def art7_325_lid1_metTweede (r : Pachtregime) (zelfdePartijen : Bool) (a b : Pac
   art7_325_lid1_minimumMaanden (if hoeve then .gewoon else r) a hoeve
 
 /-- Art. 7:325 lid 1, met lezing 1 en 2: de eerste dag ná de wettelijke duur, die ingaat op `ingang`. `none` als er geen
-wettelijke duur is. -/
+wettelijke duur is. Met `hoeveregels` (7:313 lid 3) is het gewone pacht, wat `r` ook is. -/
 @[artikel "7:325" 1]
 def art7_325_lid1_eersteDagNa (r : Pachtregime) (p : Pachtgoed) (ingang : Dag) (hoeveregels : Bool := false) : Option Dag :=
-  (art7_325_lid1_minimumMaanden r p hoeveregels).map (eersteDagNaMaanden ingang)
+  (art7_325_lid1_minimumMaanden (if hoeveregels then .gewoon else r) p hoeveregels).map (eersteDagNaMaanden ingang)
 
 /-- Art. 7:322 lid 1, tweede deel: is niet voldaan aan art. 7:321 lid 1 (binnen twee maanden inzenden) en wordt de goedkeuring toch
 verleend, dan gaat de in artikel 325 bedoelde duur in bij de aanvang van
@@ -174,7 +174,7 @@ def art7_325_lid5_verlengd (einde : Dag) : Dag := eersteDagNaMaanden einde 72
 def art7_325_lid7_geenVerlenging (r : Pachtregime) (kortGoedgekeurd : Bool) (maanden : Nat) : Bool :=
   r.geldt { artikel := 325, lid := some 7 } && kortGoedgekeurd && decide (maanden ≤ 12)
 
-/-- Art. 7:325 lid 6, tweede zin en volgende: heeft de grondkamer een kortere termijn goedgekeurd, dan vindt geen verlenging van
+/-- Art. 7:325 lid 6: heeft de grondkamer een kortere termijn goedgekeurd, dan vindt geen verlenging van
 rechtswege plaats, maar kan de rechter op vordering van de pachter de overeenkomst verlengen voor een door hem vast te stellen
 periode (`periodeMaanden`), op grond dat de bijzondere omstandigheden van lid 4 zich niet hebben voorgedaan en zich ook niet meer
 kunnen voordoen. De vordering moet binnen de termijn van de grondkamer zijn ingesteld (`binnenTermijn`). Lid 7 sluit de

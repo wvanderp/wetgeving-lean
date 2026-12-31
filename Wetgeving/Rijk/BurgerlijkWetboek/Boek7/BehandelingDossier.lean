@@ -58,7 +58,7 @@ def art7_453_goedeZorg (zorgGoedHulpverlener : Bool) (standaard gevolgd : List S
 /-- **Een arts moet de standaard volgen, behalve een duur nieuw onderdeel dat niet als kwaliteitsstandaard is geregistreerd.** De standaard volgen is niet genoeg als de zorg verder niet goed is. -/
 theorem art7_453_standaard :
     let s : Standaardonderdeel := { sinds := ⟨2020, 1, 1⟩ }
-    art7_453_goedeZorg true [s] [] = false ∧ art7_453_goedeZorg true [s] [s] = true ∧ art7_453_goedeZorg false [s] [s] = false ∧
+    art7_453_goedeZorg true [s] [] = false ∧ art7_453_goedeZorg true [s] [s] = true ∧ art7_453_goedeZorg false [s] [s] = false ∧ art7_453_goedeZorg true [s, { s with kwaliteitsstandaard := true }] [s] = false ∧
     ({ s with substantieleGevolgen := true } : Standaardonderdeel).bindt = false ∧ ({ s with substantieleGevolgen := true, kwaliteitsstandaard := true } : Standaardonderdeel).bindt = true ∧
     ({ substantieleGevolgen := true, sinds := ⟨2018, 7, 4⟩ } : Standaardonderdeel).bindt = true ∧ ({ substantieleGevolgen := true, sinds := ⟨2018, 7, 5⟩ } : Standaardonderdeel).bindt = false := by decide
 
@@ -87,7 +87,7 @@ def art7_454_dossierKlopt (ingericht : Bool) (moetErin : List Dossierstuk) (staa
 theorem art7_454_lid1_lid2 :
     art7_454_dossierKlopt false [] (fun _ => true) = false ∧ art7_454_dossierKlopt true [.gegeven true] (fun _ => false) = false ∧ art7_454_dossierKlopt true [.gegeven false] (fun _ => false) = true ∧
     art7_454_dossierKlopt true [.verklaringPatient true] (fun _ => false) = false ∧ art7_454_dossierKlopt true [.verklaringPatient false] (fun _ => false) = true ∧
-    art7_454_dossierKlopt true [.gegeven true, .verklaringPatient true] (fun _ => true) = true := by decide
+    art7_454_dossierKlopt true [.gegeven true, .verklaringPatient true] (· == .gegeven true) = false ∧ art7_454_dossierKlopt true [.gegeven true, .verklaringPatient true] (fun _ => true) = true := by decide
 
 /-- Eén gegeven uit een dossier, met wat de bewaring en de vernietiging bepaalt. -/
 @[artikel "7:454" 3, artikel "7:455", artikel "7:464" 2]
@@ -418,6 +418,7 @@ theorem art7_459_meekijken :
     Verrichtingswaarnemer.ander.mag p op false false true = false ∧ Verrichtingswaarnemer.ander.mag p op true false false = true ∧ Verrichtingswaarnemer.medewerker.mag p op false false false = true ∧
     Verrichtingswaarnemer.ander.mag p op false true true = true ∧ Verrichtingswaarnemer.ander.mag p op false true false = false ∧
     (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p op false false false = true ∧ (Verrichtingswaarnemer.vertegenwoordiger .gezag false).mag p op true false false = false ∧
-    (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ false false false = false ∧ (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ true false false = true := by decide
+    (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ false false false = false ∧ (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ true false false = true ∧
+    (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ false true false = false ∧ (Verrichtingswaarnemer.vertegenwoordiger .gezag true).mag p ⟨2026, 6, 15⟩ false true true = true := by decide
 
 end Wetgeving.BurgerlijkWetboek

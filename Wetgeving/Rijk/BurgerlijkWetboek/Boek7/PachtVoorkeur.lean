@@ -21,10 +21,19 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Wanneer de pachter voorgaat (art. 7:378 lid 1, 7:380 en 7:381) -/
 
+/-- Art. 7:390: de wettelijke duur in maanden. Is art. 7:389 toegepast, dan zes jaar voor een hoeve en voor los land, "in afwijking in zoverre" van art. 7:325. Is 7:325 zelf uitgesloten, dan is er geen wettelijke duur om van af te wijken. -/
+@[artikel "7:390"]
+def art7_390_duur (r : Pachtregime) (reservaatpacht : Bool) (p : Pachtgoed) (hoeveregels : Bool := false) : Option Nat :=
+  (art7_325_lid1_minimumMaanden (if hoeveregels then .gewoon else r) p hoeveregels).map fun m => if reservaatpacht then 72 else m
+
 /-- Een voorgenomen vervreemding van het verpachte (art. 7:378 lid 1). -/
 @[artikel "7:378" 1]
 structure Pachtvervreemding where
   regime : Pachtregime := .gewoon
+  /-- Art. 7:313 lid 3: door een tweede overeenkomst over gebouwen gelden de bepalingen over hoeven. -/
+  hoeveregels : Bool := false
+  /-- Art. 7:389 is toegepast; dan is de wettelijke duur zes jaar (art. 7:390). -/
+  reservaatpacht : Bool := false
   goed : Pachtgoed := { land := true, landbouw := true }
   /-- De grondkamer heeft de pachtovereenkomst goedgekeurd. -/
   goedgekeurd : Bool := true
@@ -40,7 +49,7 @@ structure Pachtvervreemding where
 erfpacht, opstal of vruchtgebruik. -/
 @[artikel "7:378" 1]
 def Pachtvervreemding.voorkeur (p : Pachtvervreemding) : Bool :=
-  p.regime.geldt { artikel := 378 } && p.goedgekeurd && ((art7_325_lid1_minimumMaanden p.regime p.goed).any (decide <| · ≤ p.duur) || decide (72 ≤ p.daarnaVerlengd)) &&
+  p.regime.geldt { artikel := 378 } && p.goedgekeurd && ((art7_390_duur p.regime p.reservaatpacht p.goed p.hoeveregels).any (decide <| · ≤ p.duur) || decide (72 ≤ p.daarnaVerlengd)) &&
     (p.recht == .eigendom || p.recht == .erfpacht || p.recht == .opstal || p.recht == .vruchtgebruik)
 
 /-- Wanneer de verplichting toch niet bestaat (art. 7:380 en 7:381). -/
@@ -99,10 +108,12 @@ theorem art7_378_lid1_wie :
     ({} : Pachtvervreemding).moetAanbieden [] = true ∧ (∀ x ∈ [Recht.erfpacht, .opstal, .vruchtgebruik], ({ recht := x } : Pachtvervreemding).moetAanbieden [] = true) ∧ ({ recht := .hypotheek } : Pachtvervreemding).moetAanbieden [] = false ∧
     ({ goedgekeurd := false } : Pachtvervreemding).moetAanbieden [] = false ∧ ({ duur := 71 } : Pachtvervreemding).moetAanbieden [] = false ∧ ({ duur := 36, daarnaVerlengd := 72 } : Pachtvervreemding).moetAanbieden [] = true ∧
     ({ duur := 36, daarnaVerlengd := 71 } : Pachtvervreemding).moetAanbieden [] = false ∧ ({ goed := { land := true, landbouw := true, gebouwen := true } } : Pachtvervreemding).moetAanbieden [] = false ∧
+    ({ goed := { land := true, landbouw := true, gebouwen := true }, reservaatpacht := true } : Pachtvervreemding).moetAanbieden [] = true ∧ ({ hoeveregels := true } : Pachtvervreemding).moetAanbieden [] = false ∧ ({ hoeveregels := true, duur := 144 } : Pachtvervreemding).moetAanbieden [] = true ∧
     (∀ r ∈ [({ klein := true } : Pachtregime), { teelt := true }, { hoogstensZes := true }, { langerDanZes := true }], ({ regime := r, daarnaVerlengd := 72 } : Pachtvervreemding).moetAanbieden [] = false) ∧
     art7_381_lid1_verklaring .gewoon true = true ∧ art7_381_lid1_verklaring .gewoon false = false ∧ art7_381_lid1_verklaring { klein := true } true = false := by decide
 
-/-- **Aan zijn broer of kleinkind mag de verpachter rechtstreeks verkopen, aan zijn neef niet.** Ook niet nodig is aanbieden als de koper vooraf schriftelijk belooft niet voor eigen gebruik op te zeggen, of als de pachter een slecht landgebruiker is. -/
+/-- **Aan zijn broer of kleinkind mag de verpachter rechtstreeks verkopen, aan zijn neef niet.** Ook niet nodig is aanbieden als de koper vooraf schriftelijk belooft niet voor eigen gebruik op te zeggen, of als de grondkamer
+vaststelt dat de pachter een slecht landgebruiker is of dat er een andere ernstige reden is. -/
 theorem art7_380_381_uitzonderingen :
     [Pachtrelatie.partner, pachtkind, .bloedverwant ⟨2, 0⟩, .bloedverwant ⟨1, 1⟩, .aanverwant ⟨1, 1⟩, .bloedverwant ⟨2, 1⟩, .aanverwant ⟨3, 0⟩, .medepachter, .geen, .pleegkind true true true].map (fun p => (Voorkeursuitzondering.aanFamilie p).geldt) =
       [true, true, true, true, true, false, true, false, false, true] ∧
@@ -165,10 +176,14 @@ def Voorkeursronde.naKennisgeving (v : Voorkeursronde) : Option Vrijeperiode := 
 @[artikel "7:379" 2, artikel "7:379" 4]
 def Taxatieaanbod.goed (t : Taxatieaanbod) : Bool := decide (t.prijs ≤ t.getaxeerd) && t.vorm.formeel && decide (t.beslist ≤ t.op) && decide (t.op ≤ termijnEinde t.beslist 1)
 
+/-- Art. 7:379 lid 1: kan de verpachter om een taxatie vragen? Als de pachter zich op tijd bereid verklaarde, maar zij het over de prijs niet eens worden. Zweeg de pachter, dan geldt al art. 7:378 lid 4. -/
+@[artikel "7:379" 1]
+def Voorkeursronde.magTaxatieVragen (v : Voorkeursronde) (eensOverPrijs : Bool) : Bool := v.vorm.formeel && v.prijs.isSome && v.naKennisgeving.isNone && !eensOverPrijs
+
 /-- Art. 7:379 lid 1 tot en met 3: de vrije periode als de pachter het aanbod na de taxatie niet op tijd aanvaardt. -/
 @[artikel "7:379" 1, artikel "7:379" 2, artikel "7:379" 3]
 def Voorkeursronde.naTaxatie (v : Voorkeursronde) : Option Vrijeperiode :=
-  if v.vorm.formeel && v.prijs.isSome then v.taxatie.bind fun t => if t.goed then vrijNaStilte t.op t.prijs t.aanvaard else none else none
+  if v.magTaxatieVragen false then v.taxatie.bind fun t => if t.goed && decide (v.kennisgeving ≤ t.beslist) then vrijNaStilte t.op t.prijs t.aanvaard else none else none
 
 /-- Art. 7:378 en 7:379: mag de verpachter op dag `d` voor deze prijs aan een ander vervreemden? Als hij niet hoeft aan te bieden, of in een vrije periode en niet te goedkoop. In het openbaar geldt de ondergrens niet (lezing 2). -/
 @[artikel "7:378" 1, artikel "7:378" 4, artikel "7:378" 5, artikel "7:379" 3]
@@ -191,20 +206,22 @@ theorem art7_379_taxatie :
     let v (t : Taxatieaanbod) : Voorkeursronde := { kennisgeving := Datum.nr ⟨2026, 3, 2⟩, prijs := some 100, bereid := some (Datum.nr ⟨2026, 3, 9⟩, .exploot), taxatie := some t }
     let mag (t : Taxatieaanbod) (d : Datum) (p : Nat) := Voorkeursronde.magVervreemden (some (v t)) true d.nr p false
     mag t ⟨2026, 10, 2⟩ 90 = true ∧ mag t ⟨2026, 10, 1⟩ 90 = false ∧ mag t ⟨2026, 10, 2⟩ 89 = false ∧ mag t ⟨2027, 10, 1⟩ 90 = true ∧ mag t ⟨2027, 10, 2⟩ 90 = false ∧
+    Voorkeursronde.magVervreemden (some { v t with bereid := none }) true (Datum.nr ⟨2026, 11, 2⟩) 90 false = false ∧ mag { t with beslist := Datum.nr ⟨2026, 3, 1⟩ } ⟨2026, 11, 2⟩ 90 = false ∧ (v t).magTaxatieVragen true = false ∧
     mag { t with prijs := 91 } ⟨2026, 11, 2⟩ 91 = false ∧ mag { t with aanvaard := some (Datum.nr ⟨2026, 10, 1⟩, .aangetekendeBrief) } ⟨2026, 11, 2⟩ 90 = false ∧ mag { t with aanvaard := some (Datum.nr ⟨2026, 10, 2⟩, .aangetekendeBrief) } ⟨2026, 11, 2⟩ 90 = true ∧
     mag { t with op := Datum.nr ⟨2027, 6, 1⟩ } ⟨2027, 8, 2⟩ 90 = true ∧ mag { t with op := Datum.nr ⟨2027, 6, 2⟩ } ⟨2027, 8, 2⟩ 90 = false ∧ mag { t with op := Datum.nr ⟨2026, 5, 1⟩ } ⟨2026, 8, 3⟩ 90 = false ∧ mag { t with vorm := .anders } ⟨2026, 11, 2⟩ 90 = false := by decide +kernel
 
 /-! ## Openbare verkoop en een schending (art. 7:382 en 7:383) -/
 
-/-- Art. 7:382: is de pachter op tijd ingelicht over een openbare verkoop? Ten minste een maand ervoor, bij exploot of aangetekende brief. Bij executoriale verkoop hoeft het niet. -/
+/-- Art. 7:382: is de pachter op tijd ingelicht over een openbare verkoop? Ten minste een maand ervoor (teruggerekend vanaf de verkoop, dus zonder verlenging), bij exploot of aangetekende brief. Bij executoriale verkoop hoeft het niet. -/
 @[artikel "7:382"]
 def art7_382_ingelicht (r : Pachtregime) (executoriaal : Bool) (kennisgeving : Option (Dag × Pachtbericht)) (verkoop : Dag) : Bool :=
-  !r.geldt { artikel := 382 } || executoriaal || kennisgeving.any fun (d, v) => v.formeel && decide (termijnEindeMaanden d 1 ≤ verkoop)
+  !r.geldt { artikel := 382 } || executoriaal || kennisgeving.any fun (d, v) => v.formeel && decide (Kalender.maandenLater d 1 ≤ verkoop)
 
-/-- Art. 7:383: kan de verkrijger op dag `d` op deze grond opzeggen (lezing 3)? Handelde de verpachter in strijd met 7:378 lid 1 of 5 of 7:379 lid 3 (`geschonden`), dan voor eigen gebruik pas twaalf jaar na het einde van het pachtjaar waarin de verkrijger hem opvolgde. -/
-@[artikel "7:383"]
-def art7_383_magOpzeggen (r : Pachtregime) (geschonden : Bool) (eindePachtjaar : Dag) (g : Pachtgrond) (d : Dag) : Bool := match g with
-  | .eigenGebruik _ => !(r.geldt { artikel := 383 } && geschonden) || decide (termijnEinde eindePachtjaar 12 < d)
+/-- Art. 7:383 en 7:380 lid 1 onder e: kan de verkrijger onder bijzondere titel, zoals een koper, op dag `d` op deze grond opzeggen (lezing 3)? Handelde de verpachter in strijd met 7:378 lid 1 of 5 of 7:379 lid 3 (`geschonden`), dan voor eigen gebruik pas twaalf jaar na het einde van het pachtjaar waarin de verkrijger hem opvolgde. Deed hij vooraf afstand van
+deze grond (`deedAfstand`), dan nooit. Een erfgenaam (`bijzondereTitel` onwaar) valt niet onder 7:383. -/
+@[artikel "7:383", artikel "7:380" 1]
+def art7_383_magOpzeggen (r : Pachtregime) (geschonden : Bool) (eindePachtjaar : Dag) (g : Pachtgrond) (d : Dag) (bijzondereTitel : Bool := true) (deedAfstand : Bool := false) : Bool := match g with
+  | .eigenGebruik _ => !deedAfstand && (!(r.geldt { artikel := 383 } && geschonden && bijzondereTitel) || decide (termijnEinde eindePachtjaar 12 < d))
   | _ => true
 
 /-- **Is het land buiten de pachter om verkocht, dan kan de nieuwe eigenaar hem twaalf jaar lang niet voor eigen gebruik opzeggen.** Een veiling moet de pachter een maand vooraf weten. -/
@@ -212,6 +229,8 @@ theorem art7_382_383 : let g := Pachtregime.gewoon; let e := Datum.nr ⟨2026, 1
     art7_383_magOpzeggen g true e (.eigenGebruik {}) (Datum.nr ⟨2038, 10, 31⟩) = false ∧ art7_383_magOpzeggen g true e (.eigenGebruik {}) (Datum.nr ⟨2038, 11, 1⟩) = true ∧ art7_383_magOpzeggen g false e (.eigenGebruik {}) (Datum.nr ⟨2027, 1, 1⟩) = true ∧
     art7_383_magOpzeggen g true e (.belangen true) (Datum.nr ⟨2027, 1, 1⟩) = true ∧ art7_383_magOpzeggen { teelt := true } true e (.eigenGebruik {}) (Datum.nr ⟨2027, 1, 1⟩) = true ∧
     art7_383_magOpzeggen g (!Voorkeursronde.magVervreemden none (({} : Pachtvervreemding).moetAanbieden []) e 100 false) e (.eigenGebruik {}) (Datum.nr ⟨2030, 1, 1⟩) = false ∧
+    art7_383_magOpzeggen g true e (.eigenGebruik {}) (Datum.nr ⟨2027, 1, 1⟩) false = true ∧ art7_383_magOpzeggen g false e (.eigenGebruik {}) (Datum.nr ⟨2050, 1, 1⟩) true true = false ∧ art7_383_magOpzeggen g false e (.belangen true) (Datum.nr ⟨2027, 1, 1⟩) true true = true ∧
+    art7_382_ingelicht g false (some (Datum.nr ⟨2026, 2, 28⟩, .exploot)) (Datum.nr ⟨2026, 3, 28⟩) = true ∧
     art7_382_ingelicht g false (some (Datum.nr ⟨2026, 5, 1⟩, .exploot)) verkoop = true ∧ art7_382_ingelicht g false (some (Datum.nr ⟨2026, 5, 2⟩, .exploot)) verkoop = false ∧ art7_382_ingelicht g false (some (Datum.nr ⟨2026, 4, 1⟩, .anders)) verkoop = false ∧
     art7_382_ingelicht g false none verkoop = false ∧ art7_382_ingelicht g true none verkoop = true ∧ art7_382_ingelicht { klein := true } false none verkoop = true := by decide +kernel
 
@@ -223,8 +242,8 @@ inductive Doorverkoper where
   | pachter
   /-- Iemand die het van de pachter kreeg. `p`: wat hij van de pachter is. -/
   | vanPachter (p : Pachtrelatie)
-  /-- Iemand die het van zo iemand kreeg (lid 5 onder b, "laatstgenoemden"). -/
-  | daarna
+  /-- Iemand die het van zo iemand kreeg (lid 5 onder b, "laatstgenoemden"). `eerste`: wat de vorige van de pachter was; `p`: wat hij van die vorige is. -/
+  | daarna (eerste p : Pachtrelatie)
   deriving DecidableEq, Repr
 
 /-- Art. 7:384 lid 5: is de vervreemding aan deze persoon vrij? Onder a: van de pachter aan zijn partner, naaste familie, pleegkind of medepachter. Onder b: van een bloed- of aanverwant in de rechte lijn of pleegkind van de pachter aan zijn eigen bloedverwant in de rechte lijn
@@ -237,7 +256,14 @@ def Doorverkoper.vrijAan : Doorverkoper → Pachtrelatie → Bool
       | _ => false) && (match p with
       | .bloedverwant _ | .pleegkind .. => p.naaste
       | _ => false)
-  | .daarna, _ => false
+  | .daarna .., _ => false
+
+/-- Art. 7:384 lid 1 en 5: kan deze verkoper de vergoeding schuldig zijn? De pachter, en wie zo vrij van hem of van zijn familie verkreeg. Een buitenstaander is niets schuldig: bij de verkoop aan hem betaalde de pachter al. -/
+@[artikel "7:384" 1, artikel "7:384" 5]
+def Doorverkoper.plichtig : Doorverkoper → Bool
+  | .pachter => true
+  | .vanPachter q => Doorverkoper.pachter.vrijAan q
+  | .daarna eerste p => (Doorverkoper.vanPachter eerste).vrijAan p
 
 /-- Een doorverkoop (art. 7:384). Bedragen in euro. -/
 @[artikel "7:384" 1, artikel "7:384" 2, artikel "7:384" 3, artikel "7:384" 4, artikel "7:384" 6]
@@ -267,7 +293,7 @@ def Doorverkoop.jaren (v : Doorverkoop) : Nat := ((List.range 10).filter fun n =
 /-- Art. 7:384 lid 1, 5 en 6: is er een vergoeding verschuldigd? -/
 @[artikel "7:384" 1, artikel "7:384" 5, artikel "7:384" 6]
 def Doorverkoop.verschuldigd (v : Doorverkoop) : Bool :=
-  v.regime.geldt { artikel := 384 } && decide (v.op ≤ termijnEinde v.verkregen 10) && !v.verkoper.vrijAan v.aan && v.andereHandeling.all id
+  v.regime.geldt { artikel := 384 } && v.verkoper.plichtig && decide (v.op ≤ termijnEinde v.verkregen 10) && !v.verkoper.vrijAan v.aan && v.andereHandeling.all id
 
 /-- Art. 7:384 lid 2 tot en met 4: de vergoeding aan de verpachter: het verschil tussen de betaalde prijs en de pachtvrije waarde bij de verkrijging, of die bij de vervreemding als die lager is; een tiende minder voor elk jaar, en naar verhouding bij een deel. -/
 @[artikel "7:384" 2, artikel "7:384" 3, artikel "7:384" 4]
@@ -279,12 +305,14 @@ theorem art7_384_doorverkoop :
     let v : Doorverkoop := { verkregen := Datum.nr ⟨2026, 3, 1⟩, op := Datum.nr ⟨2027, 2, 28⟩, betaald := 50000, waardeToen := 100000, waardeNu := 120000 }
     v.vergoeding = 50000 ∧ { v with op := Datum.nr ⟨2027, 3, 1⟩ }.vergoeding = 45000 ∧ { v with waardeNu := 80000 }.vergoeding = 30000 ∧ { v with waardeNu := 40000 }.vergoeding = 0 ∧ { v with deel := 1, geheel := 4 }.vergoeding = 12500 ∧
     { v with op := Datum.nr ⟨2036, 2, 29⟩ }.vergoeding = 5000 ∧ { v with op := Datum.nr ⟨2036, 3, 1⟩ }.verschuldigd = true ∧ { v with op := Datum.nr ⟨2036, 3, 1⟩ }.vergoeding = 0 ∧ { v with op := Datum.nr ⟨2036, 3, 2⟩ }.verschuldigd = false ∧
-    { v with andereHandeling := some true }.vergoeding = 50000 ∧ { v with andereHandeling := some false }.vergoeding = 0 ∧ { v with regime := { hoogstensZes := true } }.vergoeding = 0 := by decide +kernel
+    { v with andereHandeling := some true }.vergoeding = 50000 ∧ { v with andereHandeling := some false }.vergoeding = 0 ∧ { v with regime := { hoogstensZes := true } }.vergoeding = 0 ∧ { v with verkoper := .vanPachter .geen }.vergoeding = 0 ∧ { v with verkoper := .vanPachter pachtkind }.vergoeding = 50000 := by decide +kernel
 
 /-- **Aan zijn dochter mag de pachter doorverkopen, en zij aan haar zoon, maar de zoon niet meer vrij aan zíjn kind.** Verkoopt de dochter aan een buitenstaander, dan is zij de vergoeding schuldig. Zijn partner mag het niet vrij doorgeven, en de dochter niet aan haar man. -/
 theorem art7_384_lid5_familie :
     Doorverkoper.pachter.vrijAan pachtkind = true ∧ Doorverkoper.pachter.vrijAan .medepachter = true ∧ Doorverkoper.pachter.vrijAan (.bloedverwant ⟨1, 1⟩) = false ∧ (Doorverkoper.vanPachter pachtkind).vrijAan pachtkind = true ∧
     (Doorverkoper.vanPachter pachtkind).vrijAan .partner = false ∧ (Doorverkoper.vanPachter pachtkind).vrijAan (.aanverwant ⟨1, 0⟩) = false ∧ (Doorverkoper.vanPachter pachtkind).vrijAan .geen = false ∧ (Doorverkoper.vanPachter .partner).vrijAan pachtkind = false ∧
-    (Doorverkoper.vanPachter .medepachter).vrijAan pachtkind = false ∧ (Doorverkoper.vanPachter (.aanverwant ⟨1, 0⟩)).vrijAan (.pleegkind true true true) = true ∧ Doorverkoper.daarna.vrijAan pachtkind = false := by decide
+    (Doorverkoper.vanPachter .medepachter).vrijAan pachtkind = false ∧ (Doorverkoper.vanPachter (.aanverwant ⟨1, 0⟩)).vrijAan (.pleegkind true true true) = true ∧ (Doorverkoper.daarna pachtkind pachtkind).vrijAan pachtkind = false ∧
+    (Doorverkoper.vanPachter pachtkind).plichtig = true ∧ (Doorverkoper.vanPachter .medepachter).plichtig = true ∧ (Doorverkoper.vanPachter .geen).plichtig = false ∧ (Doorverkoper.vanPachter (.bloedverwant ⟨1, 1⟩)).plichtig = false ∧
+    (Doorverkoper.daarna pachtkind pachtkind).plichtig = true ∧ (Doorverkoper.daarna .partner pachtkind).plichtig = false ∧ (Doorverkoper.daarna pachtkind .geen).plichtig = false ∧ Doorverkoper.pachter.plichtig = true := by decide
 
 end Wetgeving.BurgerlijkWetboek

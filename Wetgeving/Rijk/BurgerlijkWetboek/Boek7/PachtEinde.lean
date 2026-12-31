@@ -324,8 +324,8 @@ inductive Pachtgrond where
   | aanbod (a : Pachtaanbod)
   /-- e: aan de gronden voor algehele ontbinding van art. 7:377 is voldaan. `geheel`: het gaat om het hele verpachte. -/
   | bestemming (n : Nietlandbouwdoel) (geheel : Bool)
-  /-- Art. 7:391 lid 2: natuurbeheer waarmee verdere verpachting niet te verenigen is. `reservaatpacht`: art. 7:389 is toegepast; `billijk`: gelet op de bijzondere aard van de overeenkomst. -/
-  | natuurbeheer (reservaatpacht onverenigbaar billijk : Bool)
+  /-- Art. 7:391 lid 2: natuurbeheer waarmee verdere verpachting niet te verenigen is. `reservaatpacht`: art. 7:389 is toegepast. -/
+  | natuurbeheer (reservaatpacht onverenigbaar : Bool)
   deriving DecidableEq, Repr
 
 /-- Art. 7:371 lid 1: is het aanbod nog op tijd aanvaard? De rechter kan daarvoor een termijn geven van hoogstens een maand (`gegund`: de laatste dag die hij bepaalde; lezing 5). -/
@@ -340,7 +340,7 @@ def Pachtgrond.voldoet (uitspraak gegund : Dag) : Pachtgrond → Bool
   | .belangen v => v
   | .aanbod a => a.telt && !a.alsnogAanvaard uitspraak gegund
   | .bestemming n geheel => n.voldoet && geheel
-  | .natuurbeheer reservaat onverenigbaar billijk => reservaat && onverenigbaar && billijk
+  | .natuurbeheer reservaat onverenigbaar => reservaat && onverenigbaar
 
 /-- **De verpachter kan opzeggen voor zichzelf of zijn kind, maar niet om te verkopen en niet voor zijn kleinkind.** Hij moet het dringend nodig hebben en het blijvend gaan gebruiken. -/
 theorem art7_370_lid1_b_eigenGebruik (u g : Dag) :
@@ -354,8 +354,8 @@ theorem art7_370_gronden (u g : Dag) :
     (Pachtgrond.belangen true).voldoet u g = true ∧ (Pachtgrond.belangen false).voldoet u g = false ∧
     (Pachtgrond.bestemming { algemeenBelang := true } true).voldoet u g = true ∧ (Pachtgrond.bestemming { inOmgevingsplan := true, onherroepelijk := true } true).voldoet u g = true ∧ (Pachtgrond.bestemming { inOmgevingsplan := true } true).voldoet u g = false ∧
     (Pachtgrond.bestemming { onherroepelijk := true } true).voldoet u g = false ∧ (Pachtgrond.bestemming { algemeenBelang := true, wilBestemmen := false } true).voldoet u g = false ∧ (Pachtgrond.bestemming { algemeenBelang := true } false).voldoet u g = false ∧
-    (Pachtgrond.natuurbeheer true true true).voldoet u g = true ∧ (Pachtgrond.natuurbeheer false true true).voldoet u g = false ∧ (Pachtgrond.natuurbeheer true false true).voldoet u g = false ∧ (Pachtgrond.natuurbeheer true true false).voldoet u g = false :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (Pachtgrond.natuurbeheer true true).voldoet u g = true ∧ (Pachtgrond.natuurbeheer false true).voldoet u g = false ∧ (Pachtgrond.natuurbeheer true false).voldoet u g = false :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Een aanbod met een hogere pachtprijs hoeft de pachter niet aan te nemen.** Een kortere duur alleen bij bijzondere omstandigheden, en een beperking die een ander de verpachter oplegde, is dat niet. Neemt de pachter het binnen de termijn van de rechter
 alsnog aan, dan vervalt de grond; langer dan een maand kan die termijn niet zijn. -/
@@ -456,10 +456,11 @@ def Pachtopzegging.looptNog (z : Pachtopzegging) (r : Pachtregime) (termijneinde
       | none => true
       | some e => decide (d < e) || (!(w.bijVoorraad && w.kennelijkOngegrond) && w.onherroepelijk.all (decide <| d < ·)))
 
-/-- Art. 7:369 lid 2 en 7:370: kan de rechter de vordering toewijzen? Na een goed verzet, en alleen op gronden die in de opzegging staan. -/
-@[artikel "7:369" 2, artikel "7:370" 1]
-def Pachtopzegging.toewijsbaar (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (verzet : Pachtverzet) (uitspraak gegund : Dag) : Bool :=
-  r.geldt { artikel := 370 } && z.werkt r termijneinden && z.goedVerzet r verzet && z.gronden.any (·.voldoet uitspraak gegund)
+/-- Art. 7:369 lid 2 en 7:370: kan de rechter de vordering toewijzen? Na een goed verzet, en alleen op gronden die in de opzegging staan. `reservaatBillijk`: bij toepassing van art. 7:389 houdt hij bij elke grond rekening met de billijkheid in verband met de bijzondere
+aard van de overeenkomst (art. 7:391 lid 2, tweede zin); `none` bij andere pacht. -/
+@[artikel "7:369" 2, artikel "7:370" 1, artikel "7:391" 2]
+def Pachtopzegging.toewijsbaar (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (verzet : Pachtverzet) (uitspraak gegund : Dag) (reservaatBillijk : Option Bool := none) : Bool :=
+  r.geldt { artikel := 370 } && z.werkt r termijneinden && z.goedVerzet r verzet && z.gronden.any (·.voldoet uitspraak gegund) && reservaatBillijk.all id
 
 /-- **Een pachter die zich binnen zes weken verzet, mag blijven tot de rechter onherroepelijk heeft beslist.** Doet hij niets, dan is hij weg op de dag waartegen is opgezegd. Alleen bij een kennelijk ongegrond verweer kan het eerder. Noemde de
 verpachter geen gronden, dan loopt de pacht ook zonder verzet door. Onder 7:397 bestaat dit verzet niet. -/
@@ -475,7 +476,7 @@ theorem art7_369_verzet : let g := Pachtregime.gewoon
     z.looptNog g ein none none na = false ∧ z.looptNog g ein none none (Datum.nr ⟨2027, 3, 31⟩) = true ∧ z.looptNog g ein (some v) none na = true ∧ z.looptNog g ein (some v) (some w) na = true ∧ z.looptNog g ein (some v) (some w) (Datum.nr ⟨2027, 9, 1⟩) = false ∧
     z.looptNog g ein (some v) (some { w with bijVoorraad := true, kennelijkOngegrond := true }) na = false ∧ z.looptNog g ein (some v) (some { w with bijVoorraad := true }) na = true ∧ z.looptNog g ein (some v) (some { w with einde := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
     z.looptNog g ein (some v) (some { w with onherroepelijk := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
-    z.toewijsbaar g ein v na na = true ∧ { z with gronden := [.belangen false] }.toewijsbaar g ein v na na = false ∧ z.toewijsbaar g ein { v with vorm := .anders } na na = false ∧ z.toewijsbaar { teelt := true } ein v na na = false) := by decide +kernel
+    z.toewijsbaar g ein v na na = true ∧ z.toewijsbaar g ein v na na (some true) = true ∧ z.toewijsbaar g ein v na na (some false) = false ∧ { z with gronden := [.belangen false] }.toewijsbaar g ein v na na = false ∧ z.toewijsbaar g ein { v with vorm := .anders } na na = false ∧ z.toewijsbaar { teelt := true } ein v na na = false) := by decide +kernel
 
 /-! ## Na de toewijzing (art. 7:372 tot en met 7:374) -/
 
