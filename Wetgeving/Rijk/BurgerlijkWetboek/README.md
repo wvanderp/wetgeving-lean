@@ -422,7 +422,8 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:120 lid 3**: opschorten kan niet voor kosten van na het inroepen, want daarvoor geldt 3:121.
 - **3:124**: afgedragen vruchten gaan niet van de vergoeding van de houder af.
 - **3:170 lid 1**: onderhoud dat een deelgenoot niet zelfstandig hoeft te doen, telt als beheer.
-- **3:171**: onder bewind procedeert en stuit alleen de bewindvoerder. Andere lezing: een deelgenoot kan het zelf ook.
+- **3:32 met 1:381 lid 3**: beschikt iemand onder curatele over een registergoed, effect of hypothecaire vordering, dan geldt dat als een handeling waarvoor de curator een machtiging nodig heeft, tenzij de handeling zelf een uitzondering noemt (`Curandushandeling.voorSoort`).
+- **3:171**: onder bewind procedeert alleen de bewindvoerder. De verjaring stuiten kan hij, en ook iedere deelgenoot (3:170 lid 1). Andere lezing: een deelgenoot kan ook zelf procederen.
 - **3:175 lid 3**: geldt ook bij uitwinning van een aandeel in het geheel.
 - **3:178 lid 5**: een afspraak bindt alleen wie meedeed en wie daarna van hem verkrijgt, ook op de dag van de afspraak.
 - **3:178 lid 3 en 5**: van een te lange uitsluiting van verdeling blijft het toegestane deel over. Andere lezing: zij is helemaal nietig.
@@ -1353,7 +1354,7 @@ Niet gecontroleerd: de feestdagen van de Algemene termijnenwet; rechtspraak over
 
 Toestand 9 december 2026 van BWBR0005290. Alle 21 artikelen van titel 14 (7:850–7:870) staan in `Boek7/Borgtocht.lean`, in drie afdelingen: 7:850–7:856 (algemene bepalingen), 7:857–7:864 (borgtocht buiten beroep of bedrijf) en 7:865–7:870 (gevolgen tussen hoofdschuldenaar, borg en borgen).
 
-Gekoppeld aan Boek 6: de hoofdelijkheid (6:6, 6:7 lid 2, 6:9 lid 1–2 voor 7:850 lid 3), het verhaal en de bijdrage (6:10, 6:12 en 6:152, voor 7:862, 7:866 en 7:869), de verweren (6:11), de verzuimregels (6:61, 6:81–6:83) en de rente (6:119) voor 7:856 en 7:866. Het verweer van de verjaring hangt aan Boek 3 (3:51 lid 3, de vernietiging). Art. 6:154 zelf heeft hier geen koppeling.
+Gekoppeld aan Boek 6: de hoofdelijkheid (6:6, 6:7 lid 2, 6:9 lid 1–2 voor 7:850 lid 3), het verhaal en de bijdrage (6:10, 6:12 en 6:152, voor 7:862, 7:866 en 7:869), de verweren (6:11), de verzuimregels (6:61, 6:81–6:83) en de rente (6:119) voor 7:856 en 7:866. Het verweer van de verjaring hangt aan Boek 3 (3:51 lid 3, de vernietiging). Onderdeel b van 7:862 rekent met 6:154 (`art6_154_geschonden`) en de subrogatie van 6:12.
 
 Gekozen lezingen (in de moduledoc of de kop van elke afdeling, met de andere lezing erbij):
 - **7:855 lid 1**: "tekort geschoten" is de tekortkoming van 6:74, niet de vervroegde van 6:80 lid 1.
@@ -1372,7 +1373,6 @@ Gekozen lezingen (in de moduledoc of de kop van elke afdeling, met de andere lez
 Open punten (niet opgelost):
 - 7:866 lid 2 (kosten): `art7_866_lid2_kostenVerhaalbaar` rekent met "deel = schuld" en houdt geen rekening met het aandeel. Bij meerdere hoofdschuldenaren kan dat afwijken van 6:10 lid 3. Niet getoetst.
 - 7:868: lid 3 van 6:11 geldt niet, dus `betalerKonVerjaringInroepen` staat vast op `true` en doet er niet toe.
-- 7:862 onder b: `art6_154_geschonden` (Boek 6) kent alleen de subrogatie van 6:150, niet die van een borg krachtens 6:12; de twee zijn niet gekoppeld.
 
 ### Nagekeken
 

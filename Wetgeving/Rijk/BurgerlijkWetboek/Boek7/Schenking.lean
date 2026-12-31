@@ -133,7 +133,7 @@ theorem art7_178_verpleegkundige : let z : Zorgbegiftigde := .verzorger true tru
 /-- Art. 7:178 lid 4 en 5: de laatste dag om te vernietigen: drie jaar na het einde van de ziekte of het verblijf; na het overlijden voor wie nadeel lijdt ook hoogstens de termijn van art. 4:54. -/
 @[artikel "7:178" 4, artikel "7:178" 5]
 def art7_178_laatsteDag (ziekteOfVerblijfGeeindigd : Option Dag) (naOverlijden : Option Testamentkennis) : Option Dag :=
-  let drieJaar := ziekteOfVerblijfGeeindigd.map (jarenLater · 3)
+  let drieJaar := ziekteOfVerblijfGeeindigd.map (termijnEinde · 3)
   naOverlijden.elim drieJaar fun k => eerste drieJaar k.laatsteDag
 
 /-- Art. 7:178 lid 5: hoeveel van de schenking na het overlijden wordt vernietigd: niet meer dan het nadeel van wie zich erop beroept, zoals bij een testament (art. 4:62 lid 1). -/
@@ -143,6 +143,10 @@ def art7_178_vernietigd (schenking nadeel : Nat) : Nat := art4_62_vernietigd sch
 /-- **De erfgenamen hebben een jaar nadat zij het ontdekten, en nooit langer dan drie jaar na het verblijf.** Zolang de ziekte duurt, loopt er voor de schenker geen termijn. -/
 theorem art7_178_termijn : let e := Datum.nr ⟨2024, 5, 1⟩; let k (g : Datum) : Testamentkennis := { dood := some e, uitersteWil := some e, vernietigingsgrond := some g.nr }
     art7_178_laatsteDag (some e) none = some (Datum.nr ⟨2027, 5, 1⟩) ∧ art7_178_laatsteDag none none = none ∧ art7_178_laatsteDag (some e) (some (k ⟨2025, 1, 10⟩)) = some (Datum.nr ⟨2026, 1, 10⟩) ∧ art7_178_laatsteDag (some e) (some (k ⟨2026, 12, 1⟩)) = some (Datum.nr ⟨2027, 5, 1⟩) ∧ art7_178_vernietigd 5000000 2000000 = 2000000 ∧ art7_178_vernietigd 5000000 9000000 = 5000000 := by decide +kernel
+
+/-- **Eindigt het verblijf op 28 februari 2025, dan is 29 februari 2028 de laatste dag**: de drie jaar tellen zoals bij een andere vernietiging (art. 3:52). -/
+theorem art7_178_schrikkeldag : let e := Datum.nr ⟨2025, 2, 28⟩
+    art7_178_laatsteDag (some e) none = some (Datum.nr ⟨2028, 2, 29⟩) ∧ art7_178_laatsteDag (some e) none = (Vernietigingsgrond.andere (some e)).laatsteDag := by decide +kernel
 
 /-! ## Het aanbod en de dood (art. 7:179–7:181) -/
 

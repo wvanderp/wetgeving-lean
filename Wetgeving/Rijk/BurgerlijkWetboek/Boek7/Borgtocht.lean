@@ -553,16 +553,16 @@ theorem art7_862_a_lijst (n : Nat) (t : Bool) :
     art7_862_a_verboden true n false = false ∧ art7_862_a_verboden false n t = false := by
   simp [art7_862_a_verboden]
 
-/-- Art. 7:862, onder b: ook van de verplichtingen die de schuldeiser krachtens art. 6:154 jegens de borg heeft "met het oog op diens mogelijke subrogatie", kan niet ten nadele van de borg worden afgeweken. Zij gelden jegens elke borg, want wie als borg betaalt, wordt gesubrogeerd (art. 6:12). `raaktPlicht154`: het beding sluit die plichten uit of beperkt ze. -/
+/-- Art. 7:862, onder b: ook van "de verplichtingen die de schuldeiser krachtens artikel 154 van Boek 6 jegens de borg heeft met het oog op diens mogelijke subrogatie", kan niet ten nadele van de borg worden afgeweken. Het gaat om een beding dat de schuldeiser iets toestaat wat zonder dat beding art. 6:154 schendt (`doetAfbreuk`, `mochtRechtVerwachten`). De borg wordt gesubrogeerd volgens art. 6:12: voor de `schuld` die hij voldoet, min wat haar hemzelf aangaat (`eigenDeel`). -/
 @[artikel "7:862"]
-def art7_862_b_verboden (scope raaktPlicht154 tenNadeel : Bool) : Bool := scope && raaktPlicht154 && tenNadeel
+def art7_862_b_verboden (scope : Bool) (schuld eigenDeel : Nat) (doetAfbreuk mochtRechtVerwachten tenNadeel : Bool) : Bool :=
+  scope && art6_154_geschonden (art6_12_subrogatie schuld eigenDeel (schuld - eigenDeel)) doetAfbreuk mochtRechtVerwachten && tenNadeel
 
-/-- **Een particuliere borg kan de bescherming van art. 6:154 niet worden ontnomen, ook niet voor een deel.** Dat die borg gesubrogeerd zal worden, volgt uit art. 6:12: hij krijgt de vordering voor wat hij betaalde. -/
-theorem art7_862_b_subrogatie (betaald : Nat) :
-    art7_862_b_verboden true true true = true ∧ art7_862_b_verboden true true false = false ∧
-    art7_862_b_verboden true false true = false ∧ art7_862_b_verboden false true true = false ∧
-    art6_12_subrogatie betaald 0 betaald = betaald := by
-  simp [art7_862_b_verboden, art6_12_subrogatie]
+/-- **De bank kan met een particuliere borg niet afspreken dat zij het pand van de schuldenaar mag vrijgeven**, als de borg daarop mocht rekenen: betaalt hij, dan krijgt hij haar rechten (art. 6:12), dus geldt art. 6:154 tegenover hem. Met een bank of bv als borg kan het wel, en ook als het beding niet nadelig is, de borg op dat pand niet mocht rekenen of de hele schuld hem zelf aangaat. -/
+theorem art7_862_b_subrogatie (schuld : Nat) (h : 0 < schuld) (scope a v n : Bool) :
+    art7_862_b_verboden scope schuld 0 a v n = (scope && a && v && n) ∧ art7_862_b_verboden scope schuld schuld a v n = false ∧
+    art7_862_b_verboden true schuld 0 a v true = art6_154_geschonden schuld a v := by
+  simp [art7_862_b_verboden, art6_154_geschonden, art6_12_subrogatie, h, Bool.and_assoc]
 
 /-! ### Overeenkomsten als een borgtocht (art. 7:863) -/
 

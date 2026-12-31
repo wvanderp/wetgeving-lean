@@ -14,8 +14,6 @@ Naast de gewone gronden (`Vernietigingsgrond`) kent een verdeling een eigen gron
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open Kalender (jarenLater)
-
 /-! ## Schulden toedelen en het bewind van de onzijdige persoon (art. 3:179 lid 3 en 3:181 lid 2) -/
 
 /-- Art. 3:179 lid 3 met art. 6:155 en 6:156: zijn de andere deelgenoten op dag `op` tegenover de schuldeiser bevrijd, als een schuld aan één van hen is toegedeeld? Dat is een schuldoverneming: zij werkt pas als de schuldeiser toestemt nadat partijen hem ervan kennis gaven, of met een toestemming vooraf en een schriftelijke kennisgeving. -/
@@ -44,11 +42,11 @@ theorem art3_181_ontvangst (n l : Nat) : art3_181_voogdregelGeldt true false 345
 @[artikel "3:195" 1]
 def art3_195_geldigheid (nodig meegewerkt : List Medewerker) (notarieel : Bool) : Geldigheid := if (weigeraars nodig meegewerkt).isEmpty then .geldig else if notarieel then .vernietigbaar else .nietig
 
-/-- Art. 3:200: de vordering tot vernietiging vervalt drie jaar na de verdeling. Art. 3:195 lid 1: wie is overgeslagen heeft bovendien maar een jaar nadat hij ervan hoorde. Een vervaltermijn wordt niet gestuit of verlengd. Het jaar van art. 3:195 is een verjaring en kan wel worden gestuit (art. 3:316); hier is het zonder stuiting. -/
+/-- Art. 3:200: de vordering tot vernietiging vervalt drie jaar na de verdeling. Art. 3:195 lid 1: wie is overgeslagen heeft bovendien maar een jaar nadat hij ervan hoorde. Een vervaltermijn wordt niet gestuit of verlengd. Het jaar van art. 3:195 is een verjaring en kan wel worden gestuit (art. 3:316); hier is het zonder stuiting. "Door verloop van" telt zoals overal in Boek 3 (`termijnEinde`). -/
 @[artikel "3:195" 1, artikel "3:200"]
 def vernietigingVerdelingLaatsteDag (verdeling : Dag) (overgeslagenEnBekendSinds : Option Dag := none) : Dag :=
-  let uiterst := jarenLater verdeling 3
-  overgeslagenEnBekendSinds.elim uiterst fun b => min uiterst (jarenLater b 1)
+  let uiterst := termijnEinde verdeling 3
+  overgeslagenEnBekendSinds.elim uiterst fun b => min uiterst (termijnEinde b 1)
 
 /-- Art. 3:195 lid 1: kan deze persoon een notariële verdeling laten vernietigen omdat niet iedereen meedeed? "Slechts" met een vordering in rechte van iemand die zelf had moeten meedoen en dat niet deed, en op tijd. `bekend`: de dag waarop hij van de verdeling hoorde. -/
 @[artikel "3:195" 1, artikel "3:200"]
@@ -138,10 +136,15 @@ theorem art3_197_heleTekort (u : Toedeling) (n : Nat) (h : u.bijTeLeggen ≤ n) 
 /-! ## Termijnen en de rechter (art. 3:198–3:200) -/
 
 /-- **Wie na drie jaar hoort dat hij is overgeslagen, is te laat.** Bij andere vernietigingsgronden begint de termijn pas als men het weet (art. 3:52), hier loopt hij door. Dat geldt alleen voor een notariële akte: zonder akte is de verdeling nietig, en daarvoor staat geen termijn. -/
-theorem art3_200_teLaat (v b : Dag) : vernietigingVerdelingLaatsteDag v (some b) ≤ jarenLater v 3 ∧ vernietigingVerdelingLaatsteDag v (some b) ≤ jarenLater b 1 ∧ vernietigingVerdelingLaatsteDag v = jarenLater v 3 := by
+theorem art3_200_teLaat (v b : Dag) : vernietigingVerdelingLaatsteDag v (some b) ≤ termijnEinde v 3 ∧ vernietigingVerdelingLaatsteDag v (some b) ≤ termijnEinde b 1 ∧ vernietigingVerdelingLaatsteDag v = termijnEinde v 3 := by
   refine ⟨?_, ?_, rfl⟩
   · simpa [vernietigingVerdelingLaatsteDag] using Nat.min_le_left _ _
   · simpa [vernietigingVerdelingLaatsteDag] using Nat.min_le_right _ _
+
+/-- **Wie op 28 februari van de verdeling hoort, of haar die dag sluit, heeft in een schrikkeljaar tot en met 29 februari**, net als bij een andere vernietiging (art. 3:52). -/
+theorem art3_200_schrikkeldag : let dag (j m d : Nat) := Datum.nr ⟨j, m, d⟩
+    vernietigingVerdelingLaatsteDag (dag 2022 6 1) (some (dag 2023 2 28)) = dag 2024 2 29 ∧ vernietigingVerdelingLaatsteDag (dag 2021 2 28) = dag 2024 2 29 ∧
+    (Vernietigingsgrond.bedrogDwalingOfBenadeling (some (dag 2021 2 28))).laatsteDag = some (vernietigingVerdelingLaatsteDag (dag 2021 2 28)) := by decide +kernel
 
 /-- Vergelijk met bedrog bij een koop dat pas na vier jaar uitkomt: daar is nog drie jaar tijd. -/
 theorem art3_200_tegenover52 : vernietigingVerdelingLaatsteDag (Datum.nr ⟨2020, 2, 1⟩) = Datum.nr ⟨2023, 2, 1⟩ ∧ vernietigingVerdelingLaatsteDag (Datum.nr ⟨2020, 2, 1⟩) < Datum.nr ⟨2024, 2, 9⟩ ∧

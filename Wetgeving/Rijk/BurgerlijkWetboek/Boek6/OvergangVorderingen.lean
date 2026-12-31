@@ -234,12 +234,14 @@ def art6_153_rente (rente : Nat) (van tot overgang : Dag) : Nat := rente * (tot 
 /-- **Wie de vordering koopt, krijgt de hele lopende rentetermijn; wie door betaling wordt gesubrogeerd alleen het deel na zijn betaling.** Rente over honderd dagen, overgang na dertig dagen. -/
 theorem art6_153_verschilMetKoop : (Nevenrecht.bedongenRente 100).gaatMee 30 = true ∧ art6_153_rente 10000 1 100 30 = 7000 ∧ art6_153_rente 10000 1 100 0 = 10000 ∧ art6_153_rente 10000 1 100 100 = 0 := by decide
 
-/-- Art. 6:154: schendt de schuldeiser zijn plicht tegenover wie gesubrogeerd zal worden? Hij onthoudt zich van elke gedraging die ten koste van deze afbreuk doet aan de rechten waarin hij mag verwachten te treden. -/
+/-- Art. 6:154: schendt de schuldeiser zijn plicht tegenover wie gesubrogeerd zal worden? Hij onthoudt zich van elke gedraging die ten koste van deze afbreuk doet aan de rechten waarin hij mag verwachten te treden. `gaatOver`: het bedrag dat "zo hij de vordering voldoet" op hem overgaat, volgens art. 6:150 (`Subrogatiegrond.overgegaan`) of bij een borg of hoofdelijk schuldenaar volgens art. 6:12 (`art6_12_subrogatie`). -/
 @[artikel "6:154"]
-def art6_154_geschonden (g : Subrogatiegrond) (doetAfbreuk mochtRechtVerwachten : Bool) : Bool := g.gaatOver && doetAfbreuk && mochtRechtVerwachten
+def art6_154_geschonden (gaatOver : Nat) (doetAfbreuk mochtRechtVerwachten : Bool) : Bool := decide (0 < gaatOver) && doetAfbreuk && mochtRechtVerwachten
 
-/-- **De bank mag het pand van de schuldenaar niet weggeven als de derde die zijn huis verbond daarop mocht rekenen.** Tegenover wie nooit in haar plaats zou treden, heeft zij die plicht niet. -/
-theorem art6_154_pandVrijgegeven : art6_154_geschonden .eigenGoedVerbonden true true = true ∧ art6_154_geschonden .geen true true = false ∧ art6_154_geschonden .eigenGoedVerbonden true false = false := by decide
+/-- **De bank mag het pand van de schuldenaar niet weggeven als de derde die zijn huis verbond daarop mocht rekenen.** Tegenover wie nooit in haar plaats zou treden, of wie de hele schuld zelf aangaat, heeft zij die plicht niet. -/
+theorem art6_154_pandVrijgegeven : let gaatOver (g : Subrogatiegrond) (eigen : Nat) := g.overgegaan 1000 eigen
+    art6_154_geschonden (gaatOver .eigenGoedVerbonden 0) true true = true ∧ art6_154_geschonden (gaatOver .geen 0) true true = false ∧ art6_154_geschonden (gaatOver .eigenGoedVerbonden 1000) true true = false ∧
+    art6_154_geschonden (gaatOver .eigenGoedVerbonden 0) true false = false ∧ art6_154_geschonden (gaatOver .eigenGoedVerbonden 0) false true = false := by decide
 
 /-- **Een onbekwame kan zich verweren zodra de koper het wist, het op het papier stond of in het register**; één daarvan is genoeg. -/
 theorem art6_146_lid2_eenIsGenoeg (b k r : Bool) : (Verweermiddel.onbekwaamOfOnbevoegd b k r).tegenwerpbaar true = false ↔ b = false ∧ k = false ∧ r = false := by cases b <;> cases k <;> cases r <;> decide
