@@ -1,6 +1,7 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vernietiging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OnverschuldigdeBetaling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.OvergangVorderingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Schuldeisersverzuim
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.Tekortkoming
@@ -13,9 +14,9 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 Bron: BWBR0005290, toestand 9 december 2026.
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
-Afdelingen 1 (art. 7:850–7:856) en 2 (art. 7:857–7:864) staan hier. Afdeling 3 (art. 7:865–7:870) komt later in dit bestand, onder een eigen kopje.
+Afdelingen 1 (art. 7:850–7:856), 2 (art. 7:857–7:864) en 3 (art. 7:865–7:870) staan hier.
 
-Koppelingen. De hoofdelijkheid van de borg met de hoofdschuldenaar is art. 6:6 (`art6_6_verdeling`); art. 7:850 lid 3 maakt die bepalingen van toepassing, dus ook art. 6:7 lid 2 (`art6_7_restMedeschuld`) en art. 6:9 lid 1 en 2 (`art6_9_medeschuldenaar`). Het verzuim (art. 6:81–6:83, `Tekortkoming`, `Ingebrekestelling`), de rente (art. 6:119, `art6_119_rente`), de schadeplicht (art. 6:74, `Tekortkoming.schadeplichtig`) en de opschorting (art. 6:52 en 6:262–6:263, `Opschortingsgrond`) komen uit de bestaande regels. Ook de verjaring (art. 3:52 en 3:319 e.v.) en de vernietiging (art. 3:49 e.v.) komen daar vandaan. Het verhaal van de borg (art. 6:10 en 6:12) gebruiken art. 7:866 en 7:869; die volgen in hun afdelingen.
+Koppelingen. De hoofdelijkheid van de borg met de hoofdschuldenaar is art. 6:6 (`art6_6_verdeling`); art. 7:850 lid 3 maakt die bepalingen van toepassing, dus ook art. 6:7 lid 2 (`art6_7_restMedeschuld`) en art. 6:9 lid 1 en 2 (`art6_9_medeschuldenaar`). Het verzuim (art. 6:81–6:83, `Tekortkoming`, `Ingebrekestelling`), de rente (art. 6:119, `art6_119_rente`), de schadeplicht (art. 6:74, `Tekortkoming.schadeplichtig`) en de opschorting (art. 6:52 en 6:262–6:263, `Opschortingsgrond`) komen uit de bestaande regels. Ook de verjaring (art. 3:52 en 3:319 e.v.) en de vernietiging (art. 3:49 e.v.) komen daar vandaan. Het verhaal van de borg (art. 6:10 en 6:12) gebruiken art. 7:866 en 7:869; die staan in afdeling 3.
 
 Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redelijk", "tijdig", "voldoende bepaalbaar", de kosten) zijn invoer. Een lid zonder regel heeft een docstring met de reden. Tijden zijn hele dagen, zoals in `Tekortkoming`.
 
@@ -585,5 +586,218 @@ theorem art7_864_lid1_opzegging (a o : Dag) :
     (art7_864_lid1_opzegbaar true { hoofd := .zalKrijgen } true a o = true ↔ Kalender.jarenLater a 5 ≤ o) ∧
     art7_864_lid1_opzegbaar false { hoofd := .zalKrijgen } false a o = false := by
   simp [art7_864_lid1_opzegbaar, art7_861_lid1_opzegbaar]
+
+/-! ## Afdeling 3: de gevolgen tussen hoofdschuldenaar en borg, en tussen borgen (art. 7:865–7:870)
+
+Leeskeuzes, op één plek:
+- Art. 7:865: de aanhef noemt artikel 2 van Boek 6, niet de verhaalsregels van art. 6:10 e.v. Gevolgd is de tekst uit `boek7.xml`: art. 6:2 leden 1 en 2 gelden overeenkomstig voor de betrekking tussen hoofdschuldenaar en borg, en voor die tussen borgen en niet-schuldenaren. De verhaalsregels van art. 6:10 gelden daarnaast via art. 7:850 lid 3 (hoofdelijke verbintenissen), en art. 7:866 lid 1 noemt art. 6:10 uitdrukkelijk. Niet nagegaan: of de aanhef in de officiële bekendmaking zo luidt.
+- Art. 7:866 lid 2: "persoonlijk betreffende omstandigheden" is gelezen als het eigen verzuim van de borg (`eersteVerzuimdag`). Het verhaalbare deel van de rente is het deel vóór dat verzuim. Andere lezing: alleen verzuim dat uit de persoon van de borg voortkomt, niet elk eigen verzuim. De regel maakt dat onderscheid niet.
+- Art. 7:866 lid 2: "in redelijkheid niet behoefden te worden gemaakt" is invoer (`nietNodig`), een open norm.
+- Art. 7:866 lid 3: bij twee of meer hoofdelijk verbonden hoofdschuldenaren mag de borg van elk het volle verhaalbare bedrag vorderen, niet het aandeel. `meerdereHoofdelijk` is invoer.
+- Art. 7:867 gaat over de overdracht van de vordering wegens onverschuldigde betaling (art. 6:203), niet over verweermiddelen; die staan in art. 7:868. Of de hoofdschuldenaar volstaat, is aan hemzelf (`kan`).
+- Art. 7:868 noemt de leden 2 en 4 van art. 6:11, niet lid 3. Gelezen: het verweer telt zoals in lid 1, en een verjaring die bij het ontstaan van de verhaalsvordering al was voltooid, is een gewoon verweer. Lid 3 is daarom niet als aparte beperking gemodelleerd (`verjaring` staat uit). Andere lezingen: (B) verjaring is alleen in lid 3 geregeld, dus de hoofdschuldenaar kan zich er niet op beroepen; (C) lid 3 blijft gelden, met de eis dat ook de borg de verjaring had kunnen inroepen. Het moment van ontstaan van de verhaalsvordering is dat van de voldoening door de borg.
+- Art. 7:869: het omslaan geldt over de borg zelf (`art7_869_eigenDeel`), medeborgen en niet-schuldenaren. Lid 3 van art. 6:152 geldt mee, want de tekst noemt art. 152 als geheel.
+- Art. 7:870: de achterborg krijgt het verhaal dat de borg zou hebben gehad, dus met de beperkingen van art. 7:866. Gelezen: de borg wordt in gedachte nagekomen op het moment van de achterborg, met zijn eigen verzuim zoals het toen was. Andere lezing: de borg zou zonder verzuim hebben betaald; dan telt de beperking van lid 2 niet mee.
+-/
+
+/-! ### De regel van art. 6:2 tussen hoofdschuldenaar en borg (art. 7:865) -/
+
+/-- Art. 7:865 met art. 6:2 lid 1: op de rechtsbetrekking tussen hoofdschuldenaar en borg, en tussen borgen en niet-schuldenaren, is art. 6:2 van overeenkomstige toepassing. Lid 1: zij gedragen zich naar redelijkheid en billijkheid. `gedragRedelijkEnBillijk`: het gedrag was dat. -/
+@[artikel "7:865", artikel "6:2" 1]
+def art7_865_gedrag (gedragRedelijkEnBillijk : Bool) : Bool :=
+  art6_2_gedragNageleefd true gedragRedelijkEnBillijk
+
+/-- Art. 7:865 met art. 6:2 lid 2: een regel die tussen hen geldt (krachtens wet, gewoonte of rechtshandeling) geldt voor zover haar toepassing niet naar redelijkheid en billijkheid onaanvaardbaar is. `regelGeldt`: de regel geldt op zichzelf; `toepassingOnaanvaardbaar`: invoer. -/
+@[artikel "7:865", artikel "6:2" 2]
+def art7_865_regelGeldt (regelGeldt toepassingOnaanvaardbaar : Bool) : Bool :=
+  art6_2_regelGeldt regelGeldt true toepassingOnaanvaardbaar
+
+/-- **Tussen hoofdschuldenaar en borg geldt redelijkheid en billijkheid, en een regel tussen hen die onaanvaardbaar is, geldt niet.** -/
+@[artikel "7:865", artikel "6:2" 1, artikel "6:2" 2]
+theorem art7_865_overeenkomstig :
+    art7_865_gedrag false = false ∧ art7_865_gedrag true = true ∧
+    art7_865_regelGeldt true false = true ∧ art7_865_regelGeldt true true = false ∧
+    art7_865_regelGeldt false false = false := by
+  decide
+
+/-! ### Verhaal van de borg op de hoofdschuldenaar (art. 7:866) -/
+
+/-- Art. 7:866 lid 1: de borg die hoofdsom, rente en kosten aan de schuldeiser heeft voldaan, heeft krachtens art. 6:10 een vordering op de hoofdschuldenaar voor dat gehele bedrag. `hoofdsom`, `rente` en `kosten` zijn wat hij voldeed; rente en kosten gaan hier in op hun verhaalbare deel (lid 2). `hoofdDeel` is het deel van de schuld dat de hoofdschuldenaar intern aangaat: de hele schuld, want de borg heeft zelf geen aandeel. Art. 6:10 lid 2 begrenst op dat deel. -/
+@[artikel "7:866" 1, artikel "6:10" 1, artikel "6:10" 2]
+def art7_866_lid1_vordering (hoofdsom rente kosten hoofdDeel : Nat) : Nat :=
+  (art6_10_bijdrage (hoofdsom + rente + kosten) 0 hoofdDeel hoofdDeel 0 false).1
+
+/-- **De borg verhaalt het gehele betaalde bedrag, tot ten hoogste het deel dat de hoofdschuldenaar aangaat. Art. 6:12 lid 1 geeft dezelfde grens.** -/
+@[artikel "7:866" 1, artikel "6:10" 1, artikel "6:10" 2, artikel "6:12" 1]
+theorem art7_866_lid1_gehele :
+    art7_866_lid1_vordering 800 20 15 1000 = 835 ∧
+    art7_866_lid1_vordering 800 20 15 500 = 500 ∧
+    ∀ hoofdsom rente kosten hoofdDeel : Nat,
+      art6_12_subrogatie (hoofdsom + rente + kosten) 0 hoofdDeel =
+        art7_866_lid1_vordering hoofdsom rente kosten hoofdDeel := by
+  refine ⟨by decide, by decide, ?_⟩
+  intro hoofdsom rente kosten hoofdDeel
+  simp [art6_12_subrogatie, art7_866_lid1_vordering, art6_10_bijdrage]
+
+/-- Art. 7:866 lid 2: de rente over het tijdvak waarin de borg zelf in verzuim is, kan hij niet op de hoofdschuldenaar verhalen, ook niet via art. 6:12. Verhaalbaar is de rente van art. 7:856 vanaf `van` tot het eigen verzuim van de borg (`borg.eersteVerzuimdag`, die dag niet meegerekend); zonder eigen verzuim is alles verhaalbaar. `tot` telt zoals in art. 6:119 zelf niet mee. Leeskeuze: zie de afdelingsdoc. -/
+@[artikel "7:866" 2, artikel "6:119" 1]
+def art7_866_lid2_renteVerhaalbaar (voet : Dag → Nat) (hoofdsom : Nat) (borg hoofd : Tekortkoming) (tot : Dag) : Nat :=
+  match art7_856_lid1_renteVanaf borg hoofd, borg.eersteVerzuimdag with
+  | some van, some eigen => if van < eigen then art6_119_rente voet hoofdsom van (min tot eigen) else 0
+  | some van, none => art6_119_rente voet hoofdsom van tot
+  | none, _ => 0
+
+/-- **De rente over de dagen vóór het eigen verzuim van de borg is verhaalbaar, tot dat verzuim.** -/
+@[artikel "7:866" 2, artikel "6:119" 1]
+theorem art7_866_lid2_voorEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat) (borg hoofd : Tekortkoming) (van eigen : Dag)
+    (hv : art7_856_lid1_renteVanaf borg hoofd = some van) (he : borg.eersteVerzuimdag = some eigen) (hvoor : van < eigen) :
+    art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = art6_119_rente voet hoofdsom van (min tot eigen) := by
+  simp [art7_866_lid2_renteVerhaalbaar, hv, he, hvoor]
+
+/-- **Vanaf het eigen verzuim van de borg is de rente niet verhaalbaar.** -/
+@[artikel "7:866" 2]
+theorem art7_866_lid2_vanEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat) (borg hoofd : Tekortkoming) (van eigen : Dag)
+    (hv : art7_856_lid1_renteVanaf borg hoofd = some van) (he : borg.eersteVerzuimdag = some eigen) (hge : eigen ≤ van) :
+    art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = 0 := by
+  have hniet : ¬ van < eigen := Nat.not_lt.mpr hge
+  simp [art7_866_lid2_renteVerhaalbaar, hv, he, hniet]
+
+/-- **Heeft de borg zelf geen verzuim, dan is de hele rente van art. 7:856 verhaalbaar.** -/
+@[artikel "7:866" 2, artikel "6:119" 1]
+theorem art7_866_lid2_geenEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat) (borg hoofd : Tekortkoming) (van : Dag)
+    (hv : art7_856_lid1_renteVanaf borg hoofd = some van) (he : borg.eersteVerzuimdag = none) :
+    art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = art6_119_rente voet hoofdsom van tot := by
+  simp [art7_866_lid2_renteVerhaalbaar, hv, he]
+
+/-- **Bij een borg die vanaf dag 10 zelf in verzuim is, en een hoofdschuldenaar die vanaf dag 4 in verzuim is, is verhaalbaar de rente van dag 4 tot 10. Gaat de hoofdschuldenaar pas vanaf dag 10, dan is niets verhaalbaar.** -/
+@[artikel "7:866" 2]
+theorem art7_866_lid2_voorbeeld (voet : Dag → Nat) (hoofdsom : Nat) :
+    art7_866_lid2_renteVerhaalbaar voet hoofdsom
+        { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
+        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4] } 20 =
+      art6_119_rente voet hoofdsom 4 10 ∧
+    art7_866_lid2_renteVerhaalbaar voet hoofdsom
+        { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
+        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } 20 = 0 :=
+  ⟨art7_866_lid2_voorEigenVerzuim voet hoofdsom 20 _ _ 4 10 (by decide) (by decide) (by decide),
+    art7_866_lid2_vanEigenVerzuim voet hoofdsom 20 _ _ 10 10 (by decide) (by decide) (Nat.le_refl 10)⟩
+
+/-- Art. 7:866 lid 2: kosten die de borg persoonlijk betreffen, of die hij in redelijkheid niet behoefde te maken, verhaalt hij niet (art. 6:10 lid 3). De overige kosten verhaalt hij volledig: de hoofdschuldenaar draagt alle kosten, dus deel en schuld zijn gelijk. `nietNodig`: open norm, invoer. -/
+@[artikel "7:866" 2, artikel "6:10" 3]
+def art7_866_lid2_kostenVerhaalbaar (kosten : Nat) (kostenPersoonlijk nietNodig : Bool) : Nat :=
+  if nietNodig then 0 else (art6_10_bijdrage 0 0 1 1 kosten kostenPersoonlijk).2
+
+/-- **Kosten die de borg persoonlijk betreffen, of die niet nodig waren, verhaalt hij niet; de overige kosten volledig.** -/
+@[artikel "7:866" 2]
+theorem art7_866_lid2_kosten :
+    art7_866_lid2_kostenVerhaalbaar 15 false false = 15 ∧
+    art7_866_lid2_kostenVerhaalbaar 15 true false = 0 ∧
+    art7_866_lid2_kostenVerhaalbaar 15 false true = 0 := by
+  decide
+
+/-- Art. 7:866 lid 3: heeft de borg zich voor twee of meer hoofdelijk verbonden hoofdschuldenaren ingestaan voor dezelfde verbintenis, dan zijn zij hem jegens de borg hoofdelijk verbonden voor wat hij op hen kan verhalen, in afwijking van art. 6:10 lid 1 en art. 6:12 lid 1. Anders geldt de gewone grens van art. 6:12 lid 1: het aandeel van de hoofdschuldenaar. `verhaalbaar`: wat de borg op hem kan verhalen (leden 1 en 2); `aandeel`: het interne aandeel van die hoofdschuldenaar. -/
+@[artikel "7:866" 3, artikel "6:10" 1, artikel "6:12" 1]
+def art7_866_lid3_verhaal (meerdereHoofdelijk : Bool) (verhaalbaar aandeel : Nat) : Nat :=
+  if meerdereHoofdelijk then verhaalbaar else art6_12_subrogatie verhaalbaar 0 aandeel
+
+/-- **Bij twee of meer hoofdschuldenaren kan de borg van elk het volle verhaalbare bedrag vorderen. Anders is het aandeel van elk de grens.** -/
+@[artikel "7:866" 3]
+theorem art7_866_lid3_hoofdelijk :
+    art7_866_lid3_verhaal true 800 400 = 800 ∧ art7_866_lid3_verhaal false 800 400 = 400 ∧
+    art7_866_lid3_verhaal false 800 900 = 800 := by
+  decide
+
+/-- Art. 7:866 lid 4: uit de rechtsverhouding tussen de borg en een of meer hoofdschuldenaren kan iets anders voortvloeien dan de leden 1 tot en met 3. Dan geldt dat andere, en anders de uitkomst van die leden. `anders`: de uitkomst van zo'n afwijking, als er een is (invoer). -/
+@[artikel "7:866" 4]
+def art7_866_lid4_vordering (anders : Option Nat) (uitLeden1tot3 : Nat) : Nat :=
+  anders.getD uitLeden1tot3
+
+/-- **Een afwijking uit de rechtsverhouding gaat voor op de leden 1 tot en met 3; zonder afwijking gelden die leden.** -/
+@[artikel "7:866" 4]
+theorem art7_866_lid4_afwijking :
+    art7_866_lid4_vordering (some 300) 835 = 300 ∧ art7_866_lid4_vordering none 835 = 835 := by
+  decide
+
+/-! ### Betaling zonder mededeling aan de hoofdschuldenaar (art. 7:867) -/
+
+/-- Art. 7:867: de borg is nagekomen zonder de hoofdschuldenaar daarvan mededeling te doen, en de hoofdschuldenaar heeft daarna zelf de schuldeiser betaald. Dan kan hij tegenover de borg volstaan met overdracht van zijn vordering wegens onverschuldigde betaling op de schuldeiser. `zonderMededeling` en `hoofdBetaaldDaarna`: invoer. -/
+@[artikel "7:867"]
+def art7_867_volstaan (zonderMededeling hoofdBetaaldDaarna : Bool) : Bool :=
+  zonderMededeling && hoofdBetaaldDaarna
+
+/-- Art. 7:867 met art. 6:203: de overgedragen vordering is de terugvordering van wat de hoofdschuldenaar onverschuldigd betaalde: zonder rechtsgrond, want de borg had al voldaan. `betaald`: wat hij aan de schuldeiser betaalde. -/
+@[artikel "7:867", artikel "6:203" 1]
+def art7_867_overdracht (volstaan : Bool) (betaald : Nat) : Option PrestatieZonderRechtsgrond :=
+  if volstaan then art6_203_terugvordering false (.geldsom betaald) else none
+
+/-- **De hoofdschuldenaar kan alleen volstaan met overdracht als de borg zonder mededeling voldeed en hij daarna zelf betaalde. Dan draagt hij de terugvordering van zijn betaling over.** -/
+@[artikel "7:867", artikel "6:203" 1]
+theorem art7_867_stel :
+    art7_867_volstaan true true = true ∧ art7_867_volstaan false true = false ∧
+    art7_867_volstaan true false = false ∧
+    art7_867_overdracht true 800 = some (.geldsom 800) ∧ art7_867_overdracht false 800 = none := by
+  decide
+
+/-! ### De verweermiddelen van de hoofdschuldenaar (art. 7:868) -/
+
+/-- Art. 7:868: de hoofdschuldenaar die krachtens art. 6:10 is aangesproken, kan de verweermiddelen die hij op het tijdstip van het ontstaan van de verhaalsvordering jegens de schuldeiser had, ook tegen de borg inroepen. Leden 2 en 4 van art. 6:11 zijn van overeenkomstige toepassing. `afwijkendeRegel`: lid 4. `bijOntstaanBeschikbaar`: het verweer was er op dat moment (ook een voltooide verjaring, zie de afdelingsdoc). `laterDoorHandelingMetOfJegensAangesprokene`: lid 2. De verjaring van lid 3 is niet van toepassing; daarom staat die uit. -/
+@[artikel "7:868", artikel "6:11" 1, artikel "6:11" 2, artikel "6:11" 4]
+def art7_868_verweer (afwijkendeRegel : Option Bool) (bijOntstaanBeschikbaar laterDoorHandelingMetOfJegensAangesprokene : Bool) : Bool :=
+  art6_11_verweer afwijkendeRegel bijOntstaanBeschikbaar laterDoorHandelingMetOfJegensAangesprokene false true
+
+/-- **De hoofdschuldenaar kan tegen de borg het verweer inroepen dat hij bij het ontstaan van de verhaalsvordering had, tenzij het later uit een handeling van de schuldeiser met of jegens hem is ontstaan. Een afwijkende regel tussen hen gaat voor.** -/
+@[artikel "7:868", artikel "6:11" 1, artikel "6:11" 2, artikel "6:11" 4]
+theorem art7_868_stel :
+    art7_868_verweer none true false = true ∧ art7_868_verweer none false false = false ∧
+    art7_868_verweer none true true = false ∧ art7_868_verweer (some true) false true = true ∧
+    art7_868_verweer (some false) true false = false := by
+  decide
+
+/-! ### Omslag van het onverhaalbare deel (art. 7:869) -/
+
+/-- Art. 7:869: de borg te wiens laste de schuld is gedelgd, kan met overeenkomstige toepassing van art. 6:152 het onverhaalbaar gebleken gedeelte omslaan over zich zelf, zijn medeborgen en de niet-schuldenaren die voor de verbintenis aansprakelijk waren. `onvoldaan`: het deel van zijn verhaal dat niet verhaald kon worden (invoer). `eigenAansprakelijk` en `anderen`: waarvoor de borg en elk ander bij de voldoening aansprakelijk waren, en wat op elk verhaalbaar was (art. 6:152 lid 1 en 2). Dit is wat van elk ander te vorderen is. -/
+@[artikel "7:869", artikel "6:152" 1, artikel "6:152" 2]
+def art7_869_vorderbaar (onvoldaan eigenAansprakelijk : Nat) (anderen : List MedeZekerheidsgever) : List Nat :=
+  art6_152_omslag onvoldaan eigenAansprakelijk anderen
+
+/-- Art. 7:869 met art. 6:152 lid 1 en 2: het deel dat de borg zelf draagt, is wat na de omslag overblijft. -/
+@[artikel "7:869", artikel "6:152" 1, artikel "6:152" 2]
+def art7_869_eigenDeel (onvoldaan eigenAansprakelijk : Nat) (anderen : List MedeZekerheidsgever) : Nat :=
+  onvoldaan - (art7_869_vorderbaar onvoldaan eigenAansprakelijk anderen).sum
+
+/-- Art. 7:869 met art. 6:152 lid 3: wat iemand bijdroeg, kan hij later alsnog terugvragen van wie niets bood. `bijgedragen` en `teruggehaald`: invoer. -/
+@[artikel "7:869", artikel "6:152" 3]
+def art7_869_terug (bijgedragen teruggehaald : List Nat) : List Nat :=
+  art6_152_lid3_terug bijgedragen teruggehaald
+
+/-- **De borg draagt van het onverhaalbare deel wat de anderen niet kunnen opbrengen, en de anderen niet meer dan wat van hen te halen was. Wat overblijft, blijft bij hem.** -/
+@[artikel "7:869", artikel "6:152" 1, artikel "6:152" 2]
+theorem art7_869_stel :
+    art7_869_vorderbaar 90000 100000 [⟨50000, 50000⟩] = [30000] ∧
+    art7_869_vorderbaar 90000 100000 [⟨50000, 20000⟩] = [20000] ∧
+    art7_869_eigenDeel 90000 100000 [⟨50000, 50000⟩] = 60000 ∧
+    art7_869_eigenDeel 90000 100000 [⟨50000, 20000⟩] = 70000 := by
+  decide
+
+/-- **Wat de borg van een ander nog niet terug heeft gekregen, kan hij later alsnog vorderen.** -/
+@[artikel "7:869", artikel "6:152" 3]
+theorem art7_869_terug_stel :
+    art7_869_terug [30000] [0] = [30000] ∧ art7_869_terug [30000] [30000] = [0] := by
+  decide
+
+/-! ### De achterborg (art. 7:870) -/
+
+/-- Art. 7:870: de achterborg die de verbintenis van de borg is nagekomen, kan ten behoeve van zichzelf het verhaal uitoefenen dat de borg, als hij zelf de verbintenis was nagekomen, zou hebben gehad jegens de hoofdschuldenaar, of jegens medeborgen of niet-schuldenaren. `nagekomen`: de achterborg heeft de verbintenis van de borg nagekomen. `verhaalVanBorg`: wat de borg dan zou hebben gehad, uit art. 7:866 (leden 1 en 2), art. 7:869 of art. 6:10 bij medeborgen (invoer). De achterborg krijgt niet meer dan de borg. -/
+@[artikel "7:870"]
+def art7_870_verhaal (nagekomen : Bool) (verhaalVanBorg : Nat) : Nat :=
+  if nagekomen then verhaalVanBorg else 0
+
+/-- **De achterborg krijgt wat de borg zou hebben gekregen, niet meer, en niets als hij de verbintenis van de borg niet nakwam. Personele kosten van de borg verhaalt hij niet.** -/
+@[artikel "7:870", artikel "7:866" 2]
+theorem art7_870_stel :
+    art7_870_verhaal true (art7_866_lid1_vordering 800 0 (art7_866_lid2_kostenVerhaalbaar 15 true false) 1000) = 800 ∧
+    art7_870_verhaal true (art7_866_lid1_vordering 800 0 (art7_866_lid2_kostenVerhaalbaar 15 false false) 1000) = 815 ∧
+    art7_870_verhaal false 815 = 0 := by
+  decide
 
 end Wetgeving.BurgerlijkWetboek
