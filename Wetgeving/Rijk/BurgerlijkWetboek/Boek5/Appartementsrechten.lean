@@ -346,7 +346,7 @@ def Splitsingsbeschikking.kan : Splitsingsbeschikking → Bool
 
 /-- **Zolang de splitsing bestaat kunnen alle eigenaars samen de binnenplaats niet verkopen, maar er wel een recht van overpad op geven.** Verdeling kan ook niet: titel 7 van Boek 3 geldt pas na de opheffing (art. 3:189). -/
 theorem art5_117_binnenplaats (b : Aandeelbeschikking) (t v : Bool) : (Splitsingsbeschikking.goederenZelf false).kan = false ∧ (Splitsingsbeschikking.erfdienstbaarheid true).kan = true ∧ Splitsingsbeschikking.appartementsrecht.kan = true ∧
-    art3_175_kanBeschikken (.appartementen false) b t v = false ∧ (Gemeenschapssoort.appartementen true).bijzonder = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    art3_175_kanBeschikken (.appartementen false) b t v = none ∧ (Gemeenschapssoort.appartementen true).bijzonder = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Wat een eigenaar zonder de anderen op zijn privégedeelte kan vestigen (art. 5:118 en 5:118a). -/
 @[artikel "5:118" 1, artikel "5:118" 2, artikel "5:118a" 1]

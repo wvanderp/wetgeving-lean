@@ -161,13 +161,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **3:89 lid 2 en 3 zeggen niet wat er gebeurt als de leveringsakte de titel of de volmacht niet nauwkeurig vermeldt.** Een gebrek in de voorgeschreven vorm maakt nietig (3:39), maar of deze eisen aan de inhoud vorm zijn, blijft open. Hier is er dan niet geleverd (`art3_89_akte`).
 - **3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is.** Volgens 3:39 is een handeling zonder de voorgeschreven vorm nietig, tenzij uit de wet anders voortvloeit; of het hier om meer dan een ordevoorschrift gaat, blijft open. Hier telt een mondelinge mededeling niet (`art3_94_lid5_mondeling`).
 
-### Gemeenschap en vruchtgebruik
+### Vruchtgebruik
 
-- **Zonder regeling kan een meerderheid van de deelgenoten niets wat één deelgenoot niet kan** (3:170, `art3_170_meerderheid`).
-- **De rechter kan om elke gewichtige reden machtigen tot verkoop, maar tot bezwaren alleen voor een schuld** (3:174, `art3_174_bezwaren`).
-- **De privéschuldeiser van een maat kan geen vereffenaar vragen, die van een erfgenaam wel** (3:193 lid 3, `art3_193_maat`).
-- **Wie na drie jaar ontdekt dat hij bij een notariële verdeling is overgeslagen, is te laat** (3:195 en 3:200, `art3_200_teLaat`).
-- **Precies een kwart benadeling is niet genoeg** (3:196, `art3_196_grens`).
 - **Een ingestort dak hoeft niemand te herstellen** (3:220, `art3_220_dak`).
 - **Een huurder die in het huis woont, mag na het vruchtgebruik blijven, zelfs als de vruchtgebruiker niet mocht verhuren** (3:217 lid 5, `art3_217_woonruimte`).
 
@@ -251,7 +246,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een besluit in strijd met het splitsingsreglement is nietig, in strijd met een ander reglement vernietigbaar** (5:129, `art5_129_huisregels`). Voor vernietiging is er een maand, bij een gewone vereniging een jaar (5:130, `art5_130_maand`).
 - **Een eigenaar heeft drie maanden om een aktewijziging aan te vechten, ook als hij er niets van weet; een vergeten bank een jaar vanaf bekendheid** (5:140b en 5:141, `art5_140b_thuisblijver`).
 - **Vier vijfde kan de akte wijzigen maar de splitsing niet opheffen** (5:143 lid 2, `art5_143_vierVijfde`).
-- **Na opheffing kan de bank haar hypotheek alleen uitwinnen met toestemming van de andere eigenaars** (5:146 en 3:190 lid 2, `art5_146_bank`).
 - **5:147 lid 4 sluit de heropening van 2:23c lid 1 uit maar laat de verlenging van de verjaring in lid 2 staan**, die zonder heropening geen doel heeft (`art5_147_heropening`).
 - Redactie: 5:126 lid 2 onder b schrijft "0,5% procent". 5:81 lid 2 mist een lidwoord ("Rust op een der erven beperkt recht").
 

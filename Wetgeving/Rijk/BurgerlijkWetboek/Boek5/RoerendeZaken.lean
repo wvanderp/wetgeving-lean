@@ -128,7 +128,7 @@ def art5_15_vermenging (a b : Samenkomend) (aanmerkelijk : Bool) (nieuw : Object
 
 /-- **Loopt het graan van twee boeren door elkaar, dan delen zij de hele hoop naar waarde.** Van een opbrengst van € 8.000 krijgt wie € 3.000 van de € 4.000 inbracht € 6.000 (art. 3:172), en elk kan verdeling vorderen (art. 3:178). -/
 theorem art5_15_graan (op : Dag) : ∃ g, art5_15_vermenging ⟨"A", 300000, false⟩ ⟨"B", 100000, false⟩ false = .gemeenschappelijk g ∧ g.isGemeenschap = true ∧
-    g.deelgenoten.map (g.deel 800000) = [600000, 200000] ∧ Verdelingseiser.deelgenoot.kanVorderen false [] op = true := ⟨_, rfl, by decide, by decide, rfl⟩
+    g.deelgenoten.map (g.deel 800000) = [600000, 200000] ∧ (Verdelingseiser.deelgenoot "A").kanVorderen false [] op = true := ⟨_, rfl, by decide, by decide, rfl⟩
 
 /-- Art. 5:16: van wie een nieuwe zaak is. `voorZichzelf`: wie haar voor zichzelf vormde of liet vormen, mede uit zaken van een ander (lid 2). Zijn de kosten van de vorming te gering, dan volgt de nieuwe zaak de stoffen (lid 1, met `stoffen`
 volgens art. 5:14 en 5:15). Voor nieuwe stoffen en gekweekte planten geldt hetzelfde (lid 3). -/

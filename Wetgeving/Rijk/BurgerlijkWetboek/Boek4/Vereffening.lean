@@ -140,8 +140,9 @@ def Vereffeningsobject.omvat (o : Vereffeningsobject) (verdeeldNaar13 : Bool) (p
 theorem art4_204_lid2_huis (h : Bool) : Vereffeningsobject.gemeenschap.omvat true .gevaarVoorBetaling false = true ∧ Vereffeningsobject.inDePlaatsVanGemeenschap.omvat true .ernstigGeschaad false = true ∧ Vereffeningsobject.gemeenschap.omvat true .onbeheerd false = false ∧
     Vereffeningsobject.gemeenschap.omvat false .gevaarVoorBetaling false = false ∧ Vereffeningsobject.eigenVermogenEchtgenoot.omvat true .gevaarVoorBetaling h = false ∧ Vereffeningsobject.gemeenschap.omvat true .verdeeldVoorBetaling false = true := by cases h <;> decide
 
-/-- In deze twee gevallen geeft art. 3:193 bij een zuiver aanvaarde nalatenschap hetzelfde middel als art. 4:204: een schuldeiser die gevaar loopt en een geschade privéschuldeiser kunnen om een vereffenaar vragen. -/
-theorem art4_204_als3_193 : (Schuldeiserspositie.middelen { verhaalbaarOpGemeenschap := true, verdelingVoorBetalingOfGevaar := true } .nalatenschap).contains .vereffenaar = Benoemingsverzoeker.schuldeiserNalatenschap.kan false .gevaarVoorBetaling ∧
+/-- Art. 3:193 geeft bij een zuiver aanvaarde nalatenschap hetzelfde middel als art. 4:204: een schuldeiser van de nalatenschap kan om een vereffenaar vragen als er wordt verdeeld voordat de opeisbare schulden zijn voldaan of als hij om een van de genoemde redenen gevaar loopt, en een geschade privéschuldeiser ook. -/
+theorem art4_204_als3_193 : (Schuldeiserspositie.middelen { verhaalbaarOpGemeenschap := true, verdelingVoorBetaling := true } .nalatenschap).contains .vereffenaar = Benoemingsverzoeker.schuldeiserNalatenschap.kan false .verdeeldVoorBetaling ∧
+    [Gevaaroorzaak.ontoereikend, .slechtBeheerdOfAfgewikkeld, .anderVerhaalOpGoederen].all (fun o => (Schuldeiserspositie.middelen { verhaalbaarOpGemeenschap := true, gevaar := some o } .nalatenschap).contains .vereffenaar == Benoemingsverzoeker.schuldeiserNalatenschap.kan false .gevaarVoorBetaling) = true ∧
     (Schuldeiserspositie.middelen { verhaalbaarOpGemeenschap := false, ernstigGeschaadDoorDeelgenoten := true } .nalatenschap).contains .vereffenaar = Benoemingsverzoeker.priveschuldeiserErfgenaam.kan false .ernstigGeschaad := by decide
 
 /-- Art. 4:205: kan de rechtbank ook laten vereffenen voor de schuldeisers van wie verwierp? Als die een van hen klaarblijkelijk benadeelt en hij het vraagt. -/
@@ -789,8 +790,8 @@ theorem art4_221_papier : art4_221_neerleggen false false false false false = fa
 @[artikel "4:222"]
 def art4_222_geldt (artikelnummer lid : Nat) : Bool := [166, 167, 169].contains artikelnummer || (artikelnummer == 170 && lid == 1) || (artikelnummer == 194 && lid == 2)
 
-/-- **Zolang er wordt vereffend, kan geen erfgenaam verdeling eisen**, maar wie iets achterhoudt, verliest zijn aandeel daarin toch: art. 3:178 geldt niet, art. 3:194 lid 2 wel. -/
-theorem art4_222_achterhouden : art4_222_geldt 178 1 = false ∧ art4_222_geldt 194 2 = true ∧ art4_222_geldt 194 1 = false ∧ voorbeeldBoedel.verzwegenGoed 6000 "A" { naam := "A" } = 0 := by decide
+/-- **Zolang er wordt vereffend, kan geen erfgenaam verdeling eisen**, maar wie opzettelijk iets achterhoudt, verliest zijn aandeel daarin toch: art. 3:178 geldt niet, art. 3:194 lid 2 wel. -/
+theorem art4_222_achterhouden : art4_222_geldt 178 1 = false ∧ art4_222_geldt 194 2 = true ∧ art4_222_geldt 194 1 = false ∧ voorbeeldBoedel.verzwegenGoed .nalatenschap 6000 "A" true { naam := "A" } = 0 := by decide
 
 /-- Een schuldeiser die tijdens de vereffening tegen de goederen optreedt (art. 4:223). -/
 @[artikel "4:223" 1, artikel "4:223" 2, artikel "4:223" 3]

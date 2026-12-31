@@ -243,8 +243,8 @@ def Grenssloot.gemeenschappelijkGebruik (s : Grenssloot) : Bool := s.grensEronde
 @[artikel "5:59" 1, artikel "5:59" 2, artikel "5:59" 3]
 def Grenssloot.onderhoudEnOntvangst (s : Grenssloot) (_rechtverkrijgende : Bool) : Bool := s.gemeenschappelijkGebruik && s.afwijkendeRegeling.getD true
 
-/-- **Beide buren mogen de hele sloot gebruiken, maar ieder baggert zijn eigen kant**, en wie een huis met een baggerafspraak koopt zit eraan vast. Dat is ruimer dan art. 3:168 lid 4, waar een regeling na uitwinning niet altijd bindt. -/
+/-- **Beide buren mogen de hele sloot gebruiken, maar ieder baggert zijn eigen kant**, en wie een huis met een baggerafspraak koopt zit eraan vast. Dat lijkt op art. 3:168 lid 4; alleen een verbod om over een aandeel te beschikken bindt na uitwinning niet meer (art. 3:175 lid 3). -/
 theorem art5_59_sloot (r : Bool) : Grenssloot.gemeenschappelijkGebruik {} = true ∧ Grenssloot.onderhoudEnOntvangst {} r = true ∧ Grenssloot.onderhoudEnOntvangst { afwijkendeRegeling := some false } true = false ∧
-    Grenssloot.gemeenschappelijkGebruik { soort := .watergang true } = false ∧ regelingBindtVerkrijger true true = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
+    Grenssloot.gemeenschappelijkGebruik { soort := .watergang true } = false ∧ Deelgenotenbeding.beschikkingsverbod.bindtVerkrijger true = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

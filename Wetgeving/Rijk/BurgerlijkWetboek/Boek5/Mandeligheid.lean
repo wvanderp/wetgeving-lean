@@ -77,7 +77,7 @@ def art5_63_kanVerdelingVorderen (m : OntstaanMandeligheid) (e : Verdelingseiser
 
 /-- **Van een gewone gemeenschap kan niemand worden vastgehouden, van een gezamenlijke muur komt niemand af**, ook een schuldeiser niet. -/
 theorem art5_63_muur (e : Verdelingseiser) (u : List Verdelingsuitsluiting) (op : Dag) : art5_63_kanVerdelingVorderen (.gemeneMuur true) e u op = false ∧
-    art5_63_kanVerdelingVorderen (.gemeneMuur false) .deelgenoot [] op = true := by
+    art5_63_kanVerdelingVorderen (.gemeneMuur false) (.deelgenoot "A") [] op = true := by
   refine ⟨by cases e <;> simp [art5_63_kanVerdelingVorderen, OntstaanMandeligheid.mandelig, Verdelingseiser.kanVorderen], rfl⟩
 
 /-- Aan wie een mede-eigenaar zijn aandeel in de mandelige zaak wil overdragen (art. 5:63 lid 1 en 5:66 lid 1). -/
@@ -152,7 +152,7 @@ def art5_65_bijdrage (g : Deelgenootschap) (kosten : Nat) (d : Deelgenoot) (r : 
   if Mandeligheidsregel.onderhoud.geldt r volgensRegeling.isSome then g.deel kosten d else volgensRegeling.getD 0
 
 /-- **Buren kunnen afspreken wie de heg knipt, maar niet dat een van hen de muur mag laten verdelen.** Zonder afspraak betaalt ieder zijn deel. -/
-theorem art5_69_afspraak : let buren : Deelgenootschap := { deelgenoten := [{ naam := "A" }, { naam := "B" }], goederen := [voorbeeldGrond] }; let afspraak := Beheersregeling.overeenkomst ["A"]
+theorem art5_69_afspraak : let buren : Deelgenootschap := { deelgenoten := [{ naam := "A" }, { naam := "B" }], goederen := [voorbeeldGrond] }; let afspraak := Beheersregeling.overeenkomst { beheer := [["A"]] }
     art5_65_bijdrage buren 30000 { naam := "A" } .geen none = 15000 ∧ art5_65_bijdrage buren 30000 { naam := "A" } afspraak (some 0) = 0 ∧
     art5_64_toegang (.gemeneMuur true) afspraak true = false ∧ art5_64_toegang (.gemeneMuur true) .geen true = true ∧
     Mandeligheidsregel.onscheidbaarheid.geldt afspraak true = true ∧ Mandeligheidsregel.losseOverdracht.geldt afspraak true = true := by decide

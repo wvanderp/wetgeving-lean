@@ -156,6 +156,15 @@ def geleendBewindZekerheid (bijInstelling bevelKantonrechter : Bool) : Bool := (
 @[artikel "3:168" 5, artikel "3:221" 3]
 def geleendBewindOpgeheven (gezamenlijkBesluit verzoekVanEenHunner rechterHeftOp : Bool) : Bool := gezamenlijkBesluit || (verzoekVanEenHunner && rechterHeftOp)
 
+/-- Art. 3:168 lid 5, slot: staan de goederen nog onder het bewind dat de kantonrechter in zijn regeling instelde? Een ander dan een deelgenoot kan de opheffing niet verzoeken. -/
+@[artikel "3:168" 5]
+def Deelgenootschap.nogOnderBewind (g : Deelgenootschap) (r : Beheersregeling) (gezamenlijkBesluit : Bool) (verzoeker : Option String) (rechterHeftOp : Bool) : Bool := r.onderBewind && !geleendBewindOpgeheven gezamenlijkBesluit (verzoeker.any g.isDeelgenoot) rechterHeftOp
+
+/-- **Eén zus kan de kantonrechter vragen het bewind op te heffen, een buurman niet; samen hebben zij de rechter niet nodig.** Bij een afspraak zonder de rechter is er geen bewind. -/
+theorem art3_168_bewindOpheffen (i : Regelingsinhoud) : let nog := voorbeeldBoedel.nogOnderBewind (.kantonrechter i true)
+    nog false none false = true ∧ nog false none true = true ∧ nog false (some "A") true = false ∧ nog false (some "A") false = true ∧ nog false (some "buurman") true = true ∧ nog true none false = false ∧ voorbeeldBoedel.nogOnderBewind (.kantonrechter i false) false none false = false ∧
+    voorbeeldBoedel.nogOnderBewind (.overeenkomst i) false none false = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-- **Staat een vakantiehuis van drie zussen onder bewind, dan gelden de regels van het testamentaire bewind, maar niet alle**: het loon is ook een procent, de rechter mag er makkelijker van afwijken en altijd om zekerheid vragen, en de zussen kunnen het samen beëindigen. Alleen bij vruchtgebruik eindigt het
 door het verstrijken van een termijn volgens art. 4:177 lid 1 en geldt art. 4:170 over het verdelen van een gemeenschap. -/
 theorem art3_168_vakantiehuis (v : Nat) (w : Bool) : geleendBewindsloon v none w = eenPercent v ∧ geleendBewindsloon 100000 (some { bedrag := 5000, onvoorzieneOmstandigheden := false }) true = 5000 ∧ bewindvoerdersloon 100000 none (some { bedrag := 5000, onvoorzieneOmstandigheden := false }) = 1000 ∧
