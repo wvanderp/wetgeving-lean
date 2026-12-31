@@ -22,7 +22,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **"De derde dag" van 1:19e lid 7 schuift door de Algemene termijnenwet op** (`art1_19e_donderdag`). In lid 9 zijn d en e verkeerd gesplitst. 1:19g lid 2 schrijft "voertuig" waar 1:19a "vaartuig" heeft.
 - **De nietigverklaring van een huwelijk wordt na drie maanden ingeschreven, ook als de uitspraak nog niet vaststaat** (1:20 lid 1, `art1_20_nietigverklaringZonderGewijsde`). Redactie: "of, of" in 1:20 lid 1 onder a en "de naamskeuze, de erkenning" in 1:20f.
 - **1:25b noemt de buitenlandse akte van geregistreerd partnerschap niet** (`Buitenlandseakte.latereVermeldingLetterlijk`). Tussen 1:25 lid 1 a en b ontbreekt "of".
-- **1:23 noemt de registers openbaar, maar inzage is er niet.**
+- **Naar de letter van 1:24b lid 1 wordt ook een ontbrekende latere vermelding aangevuld met een nieuwe akte** (`art1_24b_lid1_letterlijk`). 1:24 lid 1 rekent zo'n vermelding tot de aanvulling, maar een latere vermelding hoort bij een bestaande akte (1:20a).
 
 ### Huwelijk en geregistreerd partnerschap
 

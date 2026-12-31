@@ -29,6 +29,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.OuderlijkGezag
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.RechtenEchtgenoten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Vermissing
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Vondeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Voogdij
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.VoogdijBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats

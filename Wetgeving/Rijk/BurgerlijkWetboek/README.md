@@ -37,7 +37,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 | 1 Algemene bepalingen | 1:1–1:3 | `Verwantschap.lean` |
 | 2 Naam | 1:4–1:9 | `Naam.lean`, `Naamgebruik.lean` |
 | 3 Woonplaats | 1:10–1:15 | `Woonplaats.lean` |
-| 4 Burgerlijke stand | 1:16–1:29f | `BurgerlijkeStand.lean`, `GeboorteEnOverlijden.lean`, `LatereVermeldingen.lean` |
+| 4 Burgerlijke stand | 1:16–1:29f | `BurgerlijkeStand.lean`, `GeboorteEnOverlijden.lean`, `Vondeling.lean`, `LatereVermeldingen.lean` |
 | 5 Huwelijk | 1:30–1:80 | `HuwelijkVereisten.lean`, `BeedigdeVerklaring.lean`, `HuwelijkVoltrekking.lean`, `Nietigverklaring.lean` |
 | 5A Geregistreerd partnerschap | 1:80a–1:80g | `GeregistreerdPartnerschap.lean` |
 | 6 Rechten en plichten van echtgenoten | 1:81–1:92a | `RechtenEchtgenoten.lean` |
@@ -82,7 +82,13 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:7 lid 7**: de twintig weken lopen vanaf het verzoek. Andere lezing: vanaf de dag dat het verzoek volledig is.
 - **1:10 lid 2**: wijzen de wet en de statuten een andere zetel aan, dan gaat de wet voor. Het lid zelf geeft geen voorrang.
 - **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij bij de nieuwe gemeente is gedaan.
+- **1:16c**: de "algemeen erkende feestdagen" zijn die van de Algemene termijnenwet.
 - **1:19e**: de melding van een te late geboorteaangifte volgt de verlenging van de Algemene termijnenwet.
+- **1:19e lid 5**: de bewoner is pas verplicht als iedereen die bij de geboorte was ontbreekt of verhinderd is. Andere lezing: als "een" van hen dat is.
+- **1:19k lid 3**: op dezelfde datum zes maanden na de afgifte is de attestatie de vita niet meer geldig. Bestaat die datum niet, dan is de laatste dag van die maand de eerste ongeldige (`art1_19k_grens`).
+  Andere lezing: dan is zij op die laatste dag nog geldig.
+- **1:22 lid 2**: de beperkte bewijskracht geldt alleen voor een akte volgens 1:19f lid 2, niet voor die na een overlijden op een installatie op zee (lid 3). Andere lezing: ook daarvoor, omdat lid 3 lid 2 van
+  overeenkomstige toepassing verklaart.
 - **1:25 lid 1 onder b**: "c en d" is gelezen als "of".
 - **1:31**: geldt voor alle paren, niet alleen voor "een man en een vrouw" (`art1_31_letterlijk`).
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
