@@ -630,8 +630,8 @@ theorem art3_69_alsofVolmacht (b : Bekrachtiging) (h : b.werkt = true) (e : Eind
     Vertegenwoordiging.gebonden { toereikend := true } = true ∧ Vertegenwoordiging.gebonden { toereikend := false } = false ∧ Vertegenwoordiging.gebonden { toereikend := true, geeindigd := true, eindekennis := e } = !e.einde_inroepbaar := by
   simp [Vertegenwoordiging.gebonden, Vertegenwoordigingsgrond.geldt, Vertegenwoordigingsaard.rechtshandelingInTitel, h]
 
-/-- **Kan het einde tegen de wederpartij worden ingeroepen, dan krijgt zij schadevergoeding van de gevolmachtigde en is de volmachtgever niet gebonden; kan dat niet, dan is hij wel gebonden en is er geen schadeplicht.** Zij krijgt dus niet allebei, zolang alleen het einde speelt: zonder schijn (art. 3:61
-lid 2) en zonder bekrachtiging (art. 3:69). -/
+/-- **De wederpartij krijgt niet allebei**: moet de gevolmachtigde schade vergoeden, dan is de volmachtgever niet gebonden, en is hij gebonden, dan is er geen schadeplicht. Dat geldt zolang alleen het einde speelt: zonder schijn (art. 3:61 lid 2) en zonder
+bekrachtiging (art. 3:69). Soms krijgt zij geen van beide, zoals wanneer zij het einde kende. -/
 theorem art3_76_nietAllebei (v : Vertegenwoordiging) (w : Bool) (he : v.geeindigd = true) (hs : v.schijn = none) (hb : v.bekrachtigd = none) :
     (art3_76_lid2_schade v.eindekennis w = true → v.gebonden = false) ∧ (v.gebonden = true → art3_76_lid2_schade v.eindekennis w = false) := by
   have h : art3_76_lid2_schade v.eindekennis w = true → v.gebonden = false := by

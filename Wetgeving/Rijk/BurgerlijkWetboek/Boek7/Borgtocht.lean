@@ -146,12 +146,12 @@ theorem art7_852_lid1_verweer :
     art7_852_lid1_inroepbaar true .tijdstip = true ∧ art7_852_lid1_inroepbaar true .ander = false ∧
     art7_852_lid1_inroepbaar false .bestaan = false := by decide
 
-/-- Art. 7:852 lid 2: is de hoofdschuldenaar bevoegd een vernietigingsgrond in te roepen, en is hem door de borg of de schuldeiser een redelijke termijn gesteld, dan is de borg "gedurende die termijn" bevoegd op te schorten. `vernietiging`: de vernietiging die de hoofdschuldenaar kan proberen (`Vernietigingspoging`), of `none` als hij geen grond heeft. Bevoegd op dag `op` is hij als de grond in zijn belang bestaat, niet is verjaard (`Vernietigingspoging.laatsteDag`, met stuiting en verlenging) en niet is vervallen (art. 3:54 en 3:55); de weg en de dag in `vernietiging` tellen niet. `termijnGesteld` en `redelijk` zijn invoer; de termijn loopt van `van` tot en met `tot`. -/
+/-- Art. 7:852 lid 2: is de hoofdschuldenaar bevoegd een vernietigingsgrond in te roepen, en is hem door de borg of de schuldeiser een redelijke termijn gesteld, dan is de borg "gedurende die termijn" bevoegd op te schorten. `vernietiging`: de vernietiging die de hoofdschuldenaar kan proberen (`Vernietigingspoging`), of `none` als hij geen grond heeft. Bevoegd op dag `op` is hij als de grond in zijn belang bestaat, niet is verjaard (`Vernietigingspoging.laatsteDag`, met stuiting en verlenging) en niet is vervallen (art. 3:54 en 3:55). Heeft hij al vernietigd, dan is de bevoegdheid gebruikt en heeft de borg een verweer uit lid 1; de weg en de dag in `vernietiging` tellen niet. `termijnGesteld` en `redelijk` zijn invoer; de termijn loopt van `van` tot en met `tot`. -/
 @[artikel "7:852" 2]
 def art7_852_lid2_schorten (vernietiging : Option Vernietigingspoging) (termijnGesteld redelijk : Bool) (van tot op : Dag) : Bool :=
-  vernietiging.any (fun v => v.doorBeschermde && !{ v with op := op }.vervallen && !isVerjaard v.laatsteDag op) && termijnGesteld && redelijk && decide (van ≤ op) && decide (op ≤ tot)
+  vernietiging.any (fun v => v.doorBeschermde && !{ v with op := op }.vervallen && !isVerjaard v.laatsteDag op && !v.eerderVernietigdOp.any (· ≤ op)) && termijnGesteld && redelijk && decide (van ≤ op) && decide (op ≤ tot)
 
-/-- **De borg schort alleen op binnen de termijn. Zonder een redelijke termijn, of zonder grond, schort hij niet op.** Ook niet als de hoofdschuldenaar het bedrog ontdekte en de overeenkomst bevestigde, of als de grond alleen een ander beschermt. -/
+/-- **De borg schort alleen op binnen de termijn. Zonder een redelijke termijn, of zonder grond, schort hij niet op.** Ook niet als de hoofdschuldenaar het bedrog ontdekte en de overeenkomst bevestigde, of als de grond alleen een ander beschermt. Vernietigt hij binnen de termijn, dan eindigt het opschorten die dag. -/
 theorem art7_852_lid2_termijn : let v : Vernietigingspoging := { weg := .verklaring { partijen := true }, grond := .bedrogDwalingOfBenadeling none, op := 0 }
     art7_852_lid2_schorten (some v) true true 10 20 10 = true ∧
     art7_852_lid2_schorten (some v) true true 10 20 20 = true ∧
@@ -162,9 +162,11 @@ theorem art7_852_lid2_termijn : let v : Vernietigingspoging := { weg := .verklar
     art7_852_lid2_schorten (some { v with grond := .bedrogDwalingOfBenadeling (some 5) }) true true 10 20 15 = true ∧
     art7_852_lid2_schorten (some { v with grond := .bedrogDwalingOfBenadeling (some 5), bevestigdOp := some 12 }) true true 10 20 15 = false ∧
     art7_852_lid2_schorten (some { v with doorBeschermde := false }) true true 10 20 15 = false ∧
+    art7_852_lid2_schorten (some { v with eerderVernietigdOp := some 12 }) true true 10 20 11 = true ∧
+    art7_852_lid2_schorten (some { v with eerderVernietigdOp := some 12 }) true true 10 20 12 = false ∧
     art7_852_lid2_schorten none true true 10 20 15 = false := by decide +kernel
 
-/-- **Heeft de hoofdschuldenaar op tijd gestuit, dan kan de borg ook in het vierde jaar nog opschorten.** Bedrog ontdekt op 1 februari 2020, gedagvaard op 1 juni 2022: in maart 2024 loopt de grond nog. Zonder stuiting was hij op 1 februari 2023 verjaard; de borg heeft dan niets aan een termijn. -/
+/-- **Heeft de hoofdschuldenaar op tijd gestuit, dan kan de borg ook in het vierde jaar nog opschorten.** Bedrog ontdekt op 1 februari 2020, gestuit op 1 juni 2022 met een andere daad van rechtsvervolging dan een eis (art. 3:316 lid 1): in maart 2024 loopt de grond nog. Zonder stuiting was hij op 1 februari 2023 verjaard; de borg heeft dan niets aan een termijn. -/
 theorem art7_852_lid2_gestuit : let v : Vernietigingspoging := { weg := .vordering { partijen := true }, grond := .bedrogDwalingOfBenadeling (some (Datum.nr ⟨2020, 2, 1⟩)), op := 0 }
     let stuit : List Stuiting := [⟨Datum.nr ⟨2022, 6, 1⟩, (Stuitingshandeling.rechtsvervolging true false).gevolg false (Datum.nr ⟨2022, 6, 1⟩)⟩]
     let schort (v : Vernietigingspoging) : Bool := art7_852_lid2_schorten (some v) true true (Datum.nr ⟨2024, 3, 1⟩) (Datum.nr ⟨2024, 3, 31⟩) (Datum.nr ⟨2024, 3, 15⟩)

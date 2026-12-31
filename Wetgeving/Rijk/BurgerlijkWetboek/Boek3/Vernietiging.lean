@@ -317,6 +317,12 @@ theorem art3_55_eerderVernietigd : let brief (aan : Bool) : Vernietigingspoging 
     { later true with keuzetermijn := termijn }.slaagt = true ∧ { later true with bevestigdOp := some 12 }.slaagt = true ∧ { later false with keuzetermijn := termijn }.slaagt = false ∧ { later false with bevestigdOp := some 12 }.slaagt = false ∧
     { later true with bevestigdOp := some 12, eerderVernietigdOp := some 13 }.slaagt = false := by decide +kernel
 
+/-- **Wie na afloop van de keuzetermijn alsnog vernietigt, is te laat, op de laatste dag ervan niet.** Bevestigen en vernietigen op dezelfde dag: hier telt de bevestiging als eerste; andere lezing: de werkelijke volgorde beslist. -/
+theorem art3_55_grensdagen : let v (vernietigd : Dag) : Vernietigingspoging := { weg := .verweer, grond := .bedrogDwalingOfBenadeling (some 10), op := 27, eerderVernietigdOp := some vernietigd }
+    let t : Option Bevestigingstermijn := some { gesteldOp := 11, tot := 20 }
+    { v 20 with keuzetermijn := t }.vervallen = false ∧ { v 21 with keuzetermijn := t }.vervallen = true ∧
+    { v 12 with bevestigdOp := some 12 }.vervallen = true ∧ { v 12 with bevestigdOp := some 13 }.vervallen = false := by decide +kernel
+
 /-! ## Het gevolg (art. 3:53 en 3:54 lid 2) -/
 
 /-- Hoe het geding over de vernietiging uitpakt. -/

@@ -113,7 +113,7 @@ inductive Wederpartijband where
   | gedeeldeBestuurder (n : NaasteVanPersoon) (vanDeEne vanDeAndere : Positie)
   /-- 5° c: een bestuurder (mens) of commissaris van de ene rechtspersoon; het kapitaal van de andere, gezien vanuit hem. -/
   | bestuurderMetKapitaal (bestuurderOfCommissaris : Positie) (kapitaalAndere : Kapitaalbelang)
-  /-- 5° d: het kapitaal van beide rechtspersonen, gezien vanuit dezelfde mens of rechtspersoon, die zelf in beide moet deelnemen; een rechtspersoon heeft geen kring. -/
+  /-- 5° d: het kapitaal van beide rechtspersonen, gezien vanuit dezelfde mens of rechtspersoon, die zelf in beide moet deelnemen; een rechtspersoon heeft geen kring. Eén persoon voor wie het klopt, is genoeg. -/
   | zelfdeAandeelhouder (kapitaalEne kapitaalAndere : Kapitaalbelang)
   /-- 6° -/
   | groepsmaatschappij
@@ -168,10 +168,12 @@ theorem art3_46_opgegeven : let handel := Datum.nr ⟨2026, 6, 1⟩; let kort :=
     (zestig kort).helft handel = true ∧ (zestig lang).helft handel = false ∧ (banden kort).all (·.nauw handel) = true ∧ (banden lang).any (·.nauw handel) = false ∧
     Kapitaalbelang.zelfDeelnemer ⟨100, [⟨.persoonZelf, 1, lang⟩, ⟨.echtgenootPartnerOfLevensgezel, 60, .huidig⟩]⟩ handel = false := by decide +kernel
 
-/-- **De aandelen snel op naam van je partner zetten helpt niet** (5° d en lid 4): een half jaar later neemt de persoon zelf nog in beide bv's deel, na twee jaar alleen zijn partner nog. Die aandelen tellen ook dan mee voor de helft. -/
+/-- **De aandelen snel op naam van je partner zetten helpt niet** (5° d en lid 4): een half jaar later neemt hij zelf nog in beide bv's deel. Na twee jaar niet meer, maar
+dan is de band er vanuit de partner, die nu zelf in beide deelneemt. -/
 theorem art3_46_aanPartner : let handel := Datum.nr ⟨2026, 6, 1⟩; let bv (op : Dag) : Kapitaalbelang := ⟨100, [overgedragenAandelen .echtgenootPartnerOfLevensgezel 60 op handel]⟩
     let kort := bv (Datum.nr ⟨2025, 12, 1⟩); let lang := bv (Datum.nr ⟨2024, 6, 1⟩)
-    (Wederpartijband.zelfdeAandeelhouder kort kort).nauw handel = true ∧ (Wederpartijband.zelfdeAandeelhouder lang lang).nauw handel = false ∧ kort.helft handel = true ∧ lang.helft handel = true := by decide +kernel
+    (Wederpartijband.zelfdeAandeelhouder kort kort).nauw handel = true ∧ (Wederpartijband.zelfdeAandeelhouder lang lang).nauw handel = false ∧ kort.helft handel = true ∧ lang.helft handel = true ∧
+    (Wederpartijband.zelfdeAandeelhouder ⟨100, [⟨.persoonZelf, 60, .huidig⟩]⟩ ⟨100, [⟨.persoonZelf, 60, .huidig⟩]⟩).nauw handel = true := by decide +kernel
 
 /-- **Een holding boven de holding telt ook** (5° a en lid 5): bestuurt C de bv B en B de bv A, dan is handel tussen A en C verdacht, maar niet als een van die stappen ontbreekt. Ook als de partner van de ene bestuurder de andere bestuurt (5° b), en
 binnen een groep (6°). -/
