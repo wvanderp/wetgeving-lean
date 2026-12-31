@@ -20,7 +20,8 @@ norm voor de verpachter, en er is daarom geen regel voor geschreven.
 
 **Verwijzingen.** Binnen het BW geen `vereist`, maar bestaande definities in Lean:
 - 6:267: `Ontbindingswijze.op` (Boek6/Ontbinding.lean), in 7:343 lid 1.
-- 7:325 lid 1: `art7_325_lid1_minimumMaanden` (Boek7/PachtDuur.lean), in 7:345 lid 1.
+- 7:325 lid 1: `art7_325_lid1_minimumMaanden` (Boek7/PachtDuur.lean), in 7:345 lid 1. Art. 7:395 tot en met 7:397 sluiten geen artikel van deze afdeling uit, maar voor
+  bepaald los land wel 7:325 (`PachtLosLand.lean`). Daarom krijgt alleen de vergelijking met de wettelijke duur het `Pachtregime` als invoer.
 - 3:40 lid 2 via `halfdwingend` (Boek7/Overeenkomsten.lean, zoals bij 7:755), in 7:342.
 - 7:341: `art7_341_schadeplicht`, in 7:343 lid 2.
 - 7:344 lid 1: `Pachtersproces.magNiet`. Dezelfde vordering is de "bewering van recht" van 7:337 lid 3 (`Pachtgebreksoort.derde`).
@@ -80,7 +81,8 @@ dat `art7_337_lid1_geldt` dezelfde uitkomst geeft als lid 2 (in de stelling `art
 16. *7:345 lid 1, "voorzover ... noodzakelijk":* de plicht is ja of nee per opstal; een deel van de opstallen is niet gemodelleerd.
 17. *7:345 lid 1, "kortere dan de wettelijke duur" (twijfel):* komt er bij los land later een schuur van dezelfde verpachter (7:313 lid 3), dan maakt
     dat de bestaande pacht niet "korter": de duur volgt dan de regels voor hoeven. onbepaalde tijd (`none`) is niet korter. Geen wettelijke duur volgens
-    7:325 (`none`) betekent ook: niet korter. Andere lezing voor het laatste: de plicht vervalt dan.
+    7:325 (`none`) betekent ook: niet korter, dus de plicht blijft. Dat geldt ook voor los land waarvoor 7:395 tot en met 7:397 de wettelijke duur uitsluiten.
+    Andere lezing voor het laatste: de plicht vervalt dan, of de zes jaar van 7:325 blijven hier de maat.
 18. *7:345 lid 2, "of":* de twee gronden voor ontheffing zijn alternatieven: niet verzekerbaar op redelijke voorwaarden, of
     aannemelijk dat de plicht bij het tenietgaan zal vervallen op grond van lid 4 eerste zin. Het besluit van de grondkamer is invoer
     en telt alleen met de voorwaarden.
@@ -483,10 +485,11 @@ structure Wederopbouwfeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 7:345 lid 1, tweede zin: de pachtovereenkomst geldt voor kortere dan de wettelijke duur van 7:325 lid 1. `duurMaanden`: de duur in
-maanden; `none` is onbepaalde tijd. Is er geen wettelijke duur (`none` van 7:325), dan is niets korter (lezing 17). -/
+maanden; `none` is onbepaalde tijd. Is er geen wettelijke duur (`none` van 7:325), dan is niets korter (lezing 17);
+dat is ook zo als 7:395 tot en met 7:397 het artikel uitsluiten. -/
 @[artikel "7:345" 1]
-def art7_345_lid1_kortDanWettelijk (p : Pachtgoed) (duurMaanden : Option Nat) : Bool :=
-  match art7_325_lid1_minimumMaanden p, duurMaanden with
+def art7_345_lid1_kortDanWettelijk (r : Pachtregime) (p : Pachtgoed) (duurMaanden : Option Nat) : Bool :=
+  match art7_325_lid1_minimumMaanden r p, duurMaanden with
   | some m, some d => decide (d < m)
   | _, _ => false
 
@@ -563,13 +566,13 @@ theorem art7_345_wederopbouw :
     let w : Wederopbouwfeiten := { tenietDoorBrandOfStorm := true, noodzakelijkVoorBedrijf := true }
     let losLand : Pachtgoed := { land := true, landbouw := true }
     let hoeve : Pachtgoed := { gebouwen := true, land := true, landbouw := true }
-    art7_345_lid1_kortDanWettelijk losLand (some 60) = true ∧
-    art7_345_lid1_kortDanWettelijk losLand (some 72) = false ∧
-    art7_345_lid1_kortDanWettelijk losLand none = false ∧
-    art7_345_lid1_kortDanWettelijk hoeve (some 100) = true ∧
-    art7_345_lid1_kortDanWettelijk hoeve (some 144) = false ∧
-    art7_345_lid1_plicht w (art7_345_lid1_kortDanWettelijk losLand (some 60)) = false ∧
-    art7_345_lid1_plicht w (art7_345_lid1_kortDanWettelijk hoeve (some 144)) = true ∧
+    art7_345_lid1_kortDanWettelijk .gewoon losLand (some 60) = true ∧
+    art7_345_lid1_kortDanWettelijk .gewoon losLand (some 72) = false ∧
+    art7_345_lid1_kortDanWettelijk .gewoon losLand none = false ∧
+    art7_345_lid1_kortDanWettelijk .gewoon hoeve (some 100) = true ∧
+    art7_345_lid1_kortDanWettelijk .gewoon hoeve (some 144) = false ∧
+    art7_345_lid1_plicht w (art7_345_lid1_kortDanWettelijk .gewoon losLand (some 60)) = false ∧
+    art7_345_lid1_plicht w (art7_345_lid1_kortDanWettelijk .gewoon hoeve (some 144)) = true ∧
     art7_345_lid1_plicht { w with onderverpachter := true } false = false ∧
     art7_345_lid1_plicht { w with noodzakelijkVoorBedrijf := false } false = false ∧
     art7_345_lid2_voorwaarden true true true false = true ∧
@@ -604,5 +607,14 @@ theorem art7_345_wederopbouw :
     art7_345_verschuldigd (art7_345_lid1_plicht w false) (art7_345_lid2_ontheven (art7_345_lid2_voorwaarden true true true false) true) false false = false ∧
     art7_345_verschuldigd (art7_345_lid1_plicht w false) false false (art7_345_lid4_geschorst true false) = false := by
   decide
+
+/-- **Een pacht van vijf jaar is bij gewone pacht van los land korter dan de wettelijke duur, en dan hoeft de verpachter niet te herbouwen. Bij een hectare, bij bieten en onder 7:397 is er
+geen wettelijke duur om korter dan te zijn, en blijft de plicht (lezing 17, twijfel).** -/
+theorem art7_345_losLand :
+    let land : Pachtgoed := { land := true, landbouw := true }
+    let w : Wederopbouwfeiten := { tenietDoorBrandOfStorm := true, noodzakelijkVoorBedrijf := true }
+    vijfRegimes.map (art7_345_lid1_kortDanWettelijk · land (some 60)) = [true, false, false, false, false] ∧
+    vijfRegimes.map (fun r => art7_345_lid1_plicht w (art7_345_lid1_kortDanWettelijk r land (some 60))) = [false, true, true, true, true] := by
+  decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

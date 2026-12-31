@@ -135,7 +135,7 @@ def Pachtregime.geldt (r : Pachtregime) (b : Pachtbepaling) : Bool :=
 
 /-- Een andere overeenkomst waarmee iemand land in gebruik geeft, "in welke vorm en onder welke benaming ook" (art. 7:395 lid 4). -/
 @[artikel "7:395" 4]
-structure Ingebruikgeving where
+structure LandInGebruik where
   /-- In vierkante meters. -/
   oppervlakte : Nat
   losLand : Bool := true
@@ -149,7 +149,7 @@ structure Ingebruikgeving where
 
 /-- Art. 7:395 lid 4: telt deze overeenkomst met de pachtovereenkomst mee als één overeenkomst? -/
 @[artikel "7:395" 4]
-def Ingebruikgeving.teltMee (i : Ingebruikgeving) : Bool :=
+def LandInGebruik.teltMee (i : LandInGebruik) : Bool :=
   (i.losLand && i.voorLandbouw && i.tegenprestatie && i.zelfdePartijen) || i.omDeGrens
 
 /-- Een besluit van de grondkamer dat de oppervlakte van een hectare verlaagt (art. 7:395 lid 2 en 3). -/
@@ -181,7 +181,7 @@ def art7_395_grens (besluit : Option Oppervlaktebesluit) (tak : Art7_312_Tak) : 
 
 /-- Art. 7:395 lid 1 en 4: de oppervlakte die telt: die van de pachtovereenkomst en van elke overeenkomst die met haar als één geldt. -/
 @[artikel "7:395" 4]
-def art7_395_lid4_oppervlakte (eigen : Nat) (andere : List Ingebruikgeving) : Nat :=
+def art7_395_lid4_oppervlakte (eigen : Nat) (andere : List LandInGebruik) : Nat :=
   eigen + ((andere.filter (·.teltMee)).map (·.oppervlakte)).foldl (· + ·) 0
 
 /-! ## De feiten, en de uitsluiting die daaruit volgt (art. 7:395 tot en met 7:397) -/
@@ -227,7 +227,7 @@ structure Loslandpacht where
   hoeveregels : Bool := false
   /-- In vierkante meters. -/
   oppervlakte : Nat
-  andere : List Ingebruikgeving := []
+  andere : List LandInGebruik := []
   tak : Art7_312_Tak := .akkerbouw
   besluit : Option Oppervlaktebesluit := none
   aangegaan : Dag
@@ -335,7 +335,7 @@ theorem art7_395_397_gebouw (l : Loslandpacht) (op : Dag) (m : Option Prijsmaatr
 /-- **Een hectare is klein, een vierkante meter meer niet.** Een tweede perceel van dezelfde verpachter telt mee, ook als het huur heet, en een perceel dat om de
 grens op naam van een ander staat ook. Zonder tegenprestatie of voor iets anders dan landbouw telt het niet mee. -/
 theorem art7_395_lid1_lid4_hectare :
-    let l (n : Nat) (a : List Ingebruikgeving) : Loslandpacht := { oppervlakte := n, andere := a, aangegaan := 0, ingang := 1, eersteDagNa := none }
+    let l (n : Nat) (a : List LandInGebruik) : Loslandpacht := { oppervlakte := n, andere := a, aangegaan := 0, ingang := 1, eersteDagNa := none }
     art7_395_klein (l 10000 []) = true ∧ art7_395_klein (l 10001 []) = false ∧
     art7_395_klein (l 6000 [{ oppervlakte := 4001 }]) = false ∧ art7_395_klein (l 6000 [{ oppervlakte := 4000 }]) = true ∧
     art7_395_klein (l 6000 [{ oppervlakte := 3000 }, { oppervlakte := 3000 }]) = false ∧

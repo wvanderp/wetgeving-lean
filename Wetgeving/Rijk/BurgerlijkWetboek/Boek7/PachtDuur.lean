@@ -15,12 +15,15 @@ de verlenging door de rechter na een kortere goedgekeurde termijn (lid 6 en 7), 
 Gebruikt: 7:313 (hoeve en los land, `PachtAlgemeen.lean`), 7:322 (`PachtGoedkeuring.lean`), 6:258 (`Boek6/GevolgenOvereenkomst.lean`)
 en de datumhulp `maandenLater` (`Basis/Kalender.lean`).
 
+**Los land.** Art. 7:395 tot en met 7:397 sluiten 7:325 uit voor bepaalde pacht van los land, en 7:395 ook 7:326 (`PachtLosLand.lean`). Elke regel met een
+rechtsgevolg krijgt daarom het `Pachtregime` als invoer. Zonder 7:325 is er geen wettelijke duur, geen eis aan een kortere of langere duur en geen verlenging van
+rechtswege of door de rechter. Definities die alleen een dag uitrekenen of een feit beschrijven, hebben geen regime.
+
 **Rekenwijze.** Duren zijn in maanden, twaalf per jaar. Een duur met een deel van een maand past
 niet in het model. Een einddatum is de eerste dag ná de termijn: de volgende termijn begint
 op die dag (lezing 1).
 
 **Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 4, 7, 8 en 9 zijn twijfelgevallen.
-Art. 7:395 tot en met 7:397 (nog zonder regel) sluiten 7:325 (en deels 7:326) uit voor bepaalde pacht van los land; dit bestand gaat over gewone pacht.
 
 1. *Einddatum (7:325 lid 1, 7:326 lid 1 en lid 3).* De tekst zegt niet of de einddatum de laatste dag van de termijn is of de dag
    erna. Wij nemen de dag erna. Dan begint de volgende termijn op die dag, en een verzoek is tijdig op een dag vóór die dag
@@ -84,47 +87,51 @@ open Kalender (maandenLater)
 /-- Art. 7:325 lid 1: de pachtovereenkomst geldt voor een bepaalde tijd van twaalf jaren voor een hoeve en zes jaren voor los
 land. Hier in maanden: 144 voor een hoeve (7:313 lid 1), 72 voor los land (lezing 4). `hoeveregels`: de bepalingen over hoeven gelden
 volgens 7:313 lid 3 ook voor deze overeenkomst; zie `art7_325_lid1_metTweede`. `none`: geen hoeve en geen los land, dus
-geen wettelijke duur. -/
+geen wettelijke duur, of 7:325 geldt niet. -/
 @[artikel "7:325" 1]
-def art7_325_lid1_minimumMaanden (p : Pachtgoed) (hoeveregels : Bool := false) : Option Nat :=
-  if art7_313_lid1_hoeve p || hoeveregels then some 144
+def art7_325_lid1_minimumMaanden (r : Pachtregime) (p : Pachtgoed) (hoeveregels : Bool := false) : Option Nat :=
+  if !r.geldt { artikel := 325, lid := some 1 } then none
+  else if art7_313_lid1_hoeve p || hoeveregels then some 144
   else if art7_313_lid2_gebouwGeldtAlsLosLand p || p.losLand then some 72
   else none
 
 /-- Art. 7:325 lid 1 met 7:313 lid 3: de wettelijke duur op dag `op` van de overeenkomst over `a` (gesloten op `geslotenA`), als er tussen
-partijen ook een overeenkomst over `b` is (gesloten op `geslotenB`). Vanaf de laatste sluiting gelden de bepalingen over hoeven. -/
+partijen ook een overeenkomst over `b` is (gesloten op `geslotenB`). Vanaf de laatste sluiting gelden de bepalingen over hoeven. `r` is het regime
+van de overeenkomst over `a` op die dag; met de regels voor hoeven is dat gewone pacht (lezing 2 van `PachtLosLand.lean`). -/
 @[artikel "7:325" 1, artikel "7:313" 3]
-def art7_325_lid1_metTweede (zelfdePartijen : Bool) (a b : Pachtgoed) (geslotenA geslotenB op : Dag) : Option Nat :=
-  art7_325_lid1_minimumMaanden a ((art7_313_lid3_hoeveVanaf zelfdePartijen a b geslotenA geslotenB).any (decide <| · ≤ op))
+def art7_325_lid1_metTweede (r : Pachtregime) (zelfdePartijen : Bool) (a b : Pachtgoed) (geslotenA geslotenB op : Dag) : Option Nat :=
+  art7_325_lid1_minimumMaanden r a ((art7_313_lid3_hoeveVanaf zelfdePartijen a b geslotenA geslotenB).any (decide <| · ≤ op))
 
 /-- Art. 7:325 lid 1, met lezing 1 en 2: de eerste dag ná de wettelijke duur, die ingaat op `ingang`. `none` als er geen
 wettelijke duur is. -/
 @[artikel "7:325" 1]
-def art7_325_lid1_eersteDagNa (p : Pachtgoed) (ingang : Dag) (hoeveregels : Bool := false) : Option Dag :=
-  (art7_325_lid1_minimumMaanden p hoeveregels).map (maandenLater ingang)
+def art7_325_lid1_eersteDagNa (r : Pachtregime) (p : Pachtgoed) (ingang : Dag) (hoeveregels : Bool := false) : Option Dag :=
+  (art7_325_lid1_minimumMaanden r p hoeveregels).map (maandenLater ingang)
 
 /-- Art. 7:322 lid 1, tweede deel: is niet voldaan aan art. 7:321 lid 1 (binnen twee maanden inzenden) en wordt de goedkeuring toch
 verleend, dan gaat de in artikel 325 bedoelde duur in bij de aanvang van
 het pachtjaar volgend op dat waarin de overeenkomst is ingezonden. Dat kan vóór de goedkeuring liggen. `aanvang j` is de aanvang
 van pachtjaar `j`, en `inzendingPachtjaar` is het nummer van het pachtjaar van de inzending (lezing 3: invoer). Bij een
-tijdige inzending regelt lid 1 niets en geldt de overeengekomen ingang. -/
+tijdige inzending regelt lid 1 niets en geldt de overeengekomen ingang. Dat is ook zo als 7:322 of 7:325 niet geldt: dan is er geen "in artikel 325 bedoelde
+duur" (lezing 15 van `PachtGoedkeuring.lean`). -/
 @[artikel "7:322" 1]
-def art7_322_lid1_ingangDuur (aangegaan ingezonden overeengekomen : Dag) (aanvang : Nat → Dag) (inzendingPachtjaar : Nat) : Dag :=
-  if art7_321_binnenTwee aangegaan ingezonden then overeengekomen else aanvang (inzendingPachtjaar + 1)
+def art7_322_lid1_ingangDuur (r : Pachtregime) (aangegaan ingezonden overeengekomen : Dag) (aanvang : Nat → Dag) (inzendingPachtjaar : Nat) : Dag :=
+  if r.geldt { artikel := 322, lid := some 1 } && r.geldt { artikel := 325, lid := some 1 } && !art7_321_binnenTwee aangegaan ingezonden then aanvang (inzendingPachtjaar + 1) else overeengekomen
 
 /-! ## Langere en kortere duur (art. 7:325 lid 2 en 3) -/
 
 /-- Art. 7:325 lid 2: een pachtovereenkomst kan voor een langere duur worden aangegaan, mits een bepaalde datum van beëindiging
-is vastgesteld. `minimum` en `maanden` zijn in maanden; `eindeVast`: die datum is vastgesteld. -/
+is vastgesteld. `minimum` en `maanden` zijn in maanden; `eindeVast`: die datum is vastgesteld. Zonder 7:325 is er
+geen eis. -/
 @[artikel "7:325" 2]
-def art7_325_lid2_langer (minimum maanden : Nat) (eindeVast : Bool) : Bool :=
-  (!(decide (minimum < maanden))) || eindeVast
+def art7_325_lid2_langer (r : Pachtregime) (minimum maanden : Nat) (eindeVast : Bool) : Bool :=
+  !r.geldt { artikel := 325, lid := some 2 } || (!(decide (minimum < maanden))) || eindeVast
 
 /-- Art. 7:325 lid 3: een pachtovereenkomst kan voor een kortere duur worden aangegaan, mits een bepaalde datum van beëindiging
-is vastgesteld. De kortere duur behoeft de goedkeuring van de grondkamer (`verleend`, invoer). -/
+is vastgesteld. De kortere duur behoeft de goedkeuring van de grondkamer (`verleend`, invoer). Zonder 7:325 is er geen eis. -/
 @[artikel "7:325" 3]
-def art7_325_lid3_korter (minimum maanden : Nat) (eindeVast verleend : Bool) : Bool :=
-  (!(decide (maanden < minimum))) || (eindeVast && verleend)
+def art7_325_lid3_korter (r : Pachtregime) (minimum maanden : Nat) (eindeVast verleend : Bool) : Bool :=
+  !r.geldt { artikel := 325, lid := some 3 } || (!(decide (maanden < minimum))) || (eindeVast && verleend)
 
 /-! ## De goedkeuring van een kortere duur (art. 7:325 lid 4) -/
 
@@ -145,8 +152,8 @@ def art7_325_lid4_bijzonder (k : Korteduur) : Bool := k.andere
 indien de algemene belangen van de landbouw daardoor niet worden geschaad (`schaadt`). Zij vermeldt de reden in haar beschikking
 (`redenVermeld`). `true`: de beschikking voldoet aan lid 4. Het gevolg als zij dat niet doet, staat er niet (lezing 6). -/
 @[artikel "7:325" 4]
-def art7_325_lid4_beschikkingVoldoet (k : Korteduur) (schaadt redenVermeld verleend : Bool) : Bool :=
-  (!verleend) || (art7_325_lid4_bijzonder k && !schaadt && redenVermeld)
+def art7_325_lid4_beschikkingVoldoet (r : Pachtregime) (k : Korteduur) (schaadt redenVermeld verleend : Bool) : Bool :=
+  !r.geldt { artikel := 325, lid := some 4 } || (!verleend) || (art7_325_lid4_bijzonder k && !schaadt && redenVermeld)
 
 /-! ## Verlenging (art. 7:325 lid 5 tot en met 7) -/
 
@@ -154,8 +161,8 @@ def art7_325_lid4_beschikkingVoldoet (k : Korteduur) (schaadt redenVermeld verle
 Dat geldt niet na een kortere termijn die de grondkamer heeft goedgekeurd (lid 6, eerste zin). Op een door de rechter verlengde
 overeenkomst past lid 5 wel toe (lid 6, laatste zin; lezing 8): `verlengdDoorRechter`. -/
 @[artikel "7:325" 5]
-def art7_325_lid5_vanRechtswege (minimum maanden : Nat) (kortGoedgekeurd verlengdDoorRechter : Bool) : Bool :=
-  verlengdDoorRechter || ((decide (minimum ≤ maanden)) && !kortGoedgekeurd)
+def art7_325_lid5_vanRechtswege (r : Pachtregime) (minimum maanden : Nat) (kortGoedgekeurd verlengdDoorRechter : Bool) : Bool :=
+  r.geldt { artikel := 325, lid := some 5 } && (verlengdDoorRechter || ((decide (minimum ≤ maanden)) && !kortGoedgekeurd))
 
 /-- Art. 7:325 lid 5: de einddatum schuift zes jaren (72 maanden) op, vanaf de vorige einddatum (lezing 7). -/
 @[artikel "7:325" 5]
@@ -163,8 +170,8 @@ def art7_325_lid5_verlengd (einde : Dag) : Dag := maandenLater einde 72
 
 /-- Art. 7:325 lid 7: is een termijn van een jaar of korter goedgekeurd, dan vindt geen verlenging plaats (lezing 9). -/
 @[artikel "7:325" 7]
-def art7_325_lid7_geenVerlenging (kortGoedgekeurd : Bool) (maanden : Nat) : Bool :=
-  kortGoedgekeurd && decide (maanden ≤ 12)
+def art7_325_lid7_geenVerlenging (r : Pachtregime) (kortGoedgekeurd : Bool) (maanden : Nat) : Bool :=
+  r.geldt { artikel := 325, lid := some 7 } && kortGoedgekeurd && decide (maanden ≤ 12)
 
 /-- Art. 7:325 lid 6, tweede zin en volgende: heeft de grondkamer een kortere termijn goedgekeurd, dan vindt geen verlenging van
 rechtswege plaats, maar kan de rechter op vordering van de pachter de overeenkomst verlengen voor een door hem vast te stellen
@@ -172,11 +179,11 @@ periode (`periodeMaanden`), op grond dat de bijzondere omstandigheden van lid 4 
 kunnen voordoen. De vordering moet binnen de termijn van de grondkamer zijn ingesteld (`binnenTermijn`). Lid 7 sluit de
 verlenging na een termijn van een jaar of korter uit (lezing 9). `none`: de rechter verlengt niet. -/
 @[artikel "7:325" 6]
-def art7_325_lid6_verlengdDoorRechter (maanden : Nat)
+def art7_325_lid6_verlengdDoorRechter (r : Pachtregime) (maanden : Nat)
     (kortGoedgekeurd vorderingVanPachter nietVoorgedaan nietMeerMogelijk binnenTermijn : Bool)
     (einde : Dag) (periodeMaanden : Nat) : Option Dag :=
-  if kortGoedgekeurd && vorderingVanPachter && nietVoorgedaan && nietMeerMogelijk && binnenTermijn &&
-      !(art7_325_lid7_geenVerlenging kortGoedgekeurd maanden)
+  if r.geldt { artikel := 325, lid := some 6 } && kortGoedgekeurd && vorderingVanPachter && nietVoorgedaan && nietMeerMogelijk && binnenTermijn &&
+      !(art7_325_lid7_geenVerlenging r kortGoedgekeurd maanden)
   then some (maandenLater einde periodeMaanden) else none
 
 /-! ## Herziening aan het eind van een termijn (art. 7:326) -/
@@ -184,8 +191,8 @@ def art7_325_lid6_verlengdDoorRechter (maanden : Nat)
 /-- Art. 7:326 lid 1: telkens voor het verstrijken van een pachttermijn kan de pachter of de verpachter aan de grondkamer verzoeken
 andere bepalingen dan die over de tegenprestatie te herzien. `verzoekDag` moet vóór `eersteDagNa` liggen (lezing 1 en 11). -/
 @[artikel "7:326" 1]
-def art7_326_lid1_verzoekMag (verzoekDag eersteDagNa : Dag) (overTegenprestatie : Bool) : Bool :=
-  decide (verzoekDag < eersteDagNa) && !overTegenprestatie
+def art7_326_lid1_verzoekMag (r : Pachtregime) (verzoekDag eersteDagNa : Dag) (overTegenprestatie : Bool) : Bool :=
+  r.geldt { artikel := 326, lid := some 1 } && decide (verzoekDag < eersteDagNa) && !overTegenprestatie
 
 /-- Waarover een vordering tot wijziging op grond van art. 6:258 gaat (art. 7:326 lid 4 en 7:335). -/
 @[artikel "7:326" 4, artikel "7:335"]
@@ -199,16 +206,17 @@ inductive Pachtonderwerp258 where
   deriving DecidableEq, Repr
 
 /-- Art. 7:326 lid 4: "Geen wijziging kan worden gevorderd op grond van artikel 258 van Boek 6": die weg is dicht voor de bepalingen waarover
-art. 7:326 gaat, dus andere dan de tegenprestatie (lezing 12). -/
+art. 7:326 gaat, dus andere dan de tegenprestatie (lezing 12). Bij een perceel van ten hoogste een hectare geldt 7:326 niet en blijft die weg open. -/
 @[artikel "7:326" 4]
-def art7_326_lid4_uitgesloten (o : Pachtonderwerp258) : Bool := o == .andereBepaling
+def art7_326_lid4_uitgesloten (r : Pachtregime) (o : Pachtonderwerp258) : Bool :=
+  r.geldt { artikel := 326, lid := some 4 } && o == .andereBepaling
 
 /-- Art. 7:326 lid 2: de grondkamer herziet de bepalingen indien de bijzondere omstandigheden van het geval daartoe aanleiding
 geven, en noch het algemeen landbouwbelang, noch een redelijk belang van de andere partij zich daartegen verzet. Het verzoek
 moet gelden (lid 1). -/
 @[artikel "7:326" 2]
-def art7_326_lid2_herziet (verzoekGeldig bijzonder algemeenVerzet redelijkVerzet : Bool) : Bool :=
-  verzoekGeldig && bijzonder && !algemeenVerzet && !redelijkVerzet
+def art7_326_lid2_herziet (r : Pachtregime) (verzoekGeldig bijzonder algemeenVerzet redelijkVerzet : Bool) : Bool :=
+  r.geldt { artikel := 326, lid := some 2 } && verzoekGeldig && bijzonder && !algemeenVerzet && !redelijkVerzet
 
 /-- Art. 7:326 lid 3: de wijziging gaat in met ingang van de nieuwe pachttermijn, dat is de eerste dag ná de vorige termijn
 (lezing 13). -/
@@ -220,10 +228,10 @@ def art7_326_lid3_ingang (eersteDagNa : Dag) : Dag := eersteDagNa
 /-- **Een hoeve geldt twaalf jaar (144 maanden), los land zes jaar (72 maanden). Een schuur voor de landbouw telt mee als los land
 (7:313 lid 2). Een pachtovereenkomst zonder land en zonder gebouwen voor de landbouw heeft geen wettelijke duur.** -/
 theorem art7_325_lid1_twaalfEnZes :
-    art7_325_lid1_minimumMaanden { gebouwen := true, land := true, landbouw := true } = some 144 ∧
-    art7_325_lid1_minimumMaanden { land := true, landbouw := true } = some 72 ∧
-    art7_325_lid1_minimumMaanden { gebouwen := true, landbouw := true } = some 72 ∧
-    art7_325_lid1_minimumMaanden { gebouwen := true } = none := by
+    art7_325_lid1_minimumMaanden .gewoon { gebouwen := true, land := true, landbouw := true } = some 144 ∧
+    art7_325_lid1_minimumMaanden .gewoon { land := true, landbouw := true } = some 72 ∧
+    art7_325_lid1_minimumMaanden .gewoon { gebouwen := true, landbouw := true } = some 72 ∧
+    art7_325_lid1_minimumMaanden .gewoon { gebouwen := true } = none := by
   decide
 
 /-- **Wie in 2020 los land pacht en in 2024 van dezelfde verpachter een schuur, heeft vanaf 2024 voor beide de duur van een hoeve.** Vóór die
@@ -233,11 +241,11 @@ theorem art7_325_lid1_landEnSchuur :
     let schuur : Pachtgoed := { gebouwen := true, landbouw := true }
     let d1 := Datum.nr ⟨2020, 1, 1⟩
     let d2 := Datum.nr ⟨2024, 5, 1⟩
-    art7_325_lid1_metTweede true land schuur d1 d2 d2 = some 144 ∧
-    art7_325_lid1_metTweede true schuur land d2 d1 d2 = some 144 ∧
-    art7_325_lid1_metTweede true land schuur d1 d2 (d2 - 1) = some 72 ∧
-    art7_325_lid1_metTweede false land schuur d1 d2 d2 = some 72 ∧
-    art7_325_lid1_eersteDagNa land d1 true = some (Datum.nr ⟨2032, 1, 1⟩) := by
+    art7_325_lid1_metTweede .gewoon true land schuur d1 d2 d2 = some 144 ∧
+    art7_325_lid1_metTweede .gewoon true schuur land d2 d1 d2 = some 144 ∧
+    art7_325_lid1_metTweede .gewoon true land schuur d1 d2 (d2 - 1) = some 72 ∧
+    art7_325_lid1_metTweede .gewoon false land schuur d1 d2 d2 = some 72 ∧
+    art7_325_lid1_eersteDagNa .gewoon land d1 true = some (Datum.nr ⟨2032, 1, 1⟩) := by
   decide +kernel
 
 /-! ## Stellingen over langere en kortere duur (art. 7:325 lid 2 en 3) -/
@@ -245,10 +253,10 @@ theorem art7_325_lid1_landEnSchuur :
 /-- **Een langere duur kan alleen met een vaste einddatum. Een kortere duur kan alleen met een vaste einddatum en met goedkeuring
 van de grondkamer. Bij de wettelijke duur is de vaste einddatum niet nodig.** -/
 theorem art7_325_lid2_lid3_duurGrenzen :
-    (∀ e : Bool, art7_325_lid2_langer 144 162 e = e) ∧
-    (∀ e v : Bool, art7_325_lid3_korter 144 120 e v = (e && v)) ∧
-    art7_325_lid2_langer 144 144 false = true ∧
-    art7_325_lid3_korter 144 144 false false = true := by
+    (∀ e : Bool, art7_325_lid2_langer .gewoon 144 162 e = e) ∧
+    (∀ e v : Bool, art7_325_lid3_korter .gewoon 144 120 e v = (e && v)) ∧
+    art7_325_lid2_langer .gewoon 144 144 false = true ∧
+    art7_325_lid3_korter .gewoon 144 144 false false = true := by
   decide
 
 /-! ## Stellingen over de goedkeuring (art. 7:325 lid 4) -/
@@ -258,9 +266,9 @@ beschikking zonder bijzondere omstandigheden of met schade aan de landbouw, of z
 niet verleent, eist niets.** -/
 theorem art7_325_lid4_eisen :
     art7_325_lid4_bijzonder { beperkingDerden := true } = false ∧
-    (∀ schaadt reden : Bool, art7_325_lid4_beschikkingVoldoet { beperkingDerden := true } schaadt reden true = false) ∧
-    (∀ schaadt reden : Bool, art7_325_lid4_beschikkingVoldoet { andere := true } schaadt reden true = (!schaadt && reden)) ∧
-    (∀ schaadt reden : Bool, art7_325_lid4_beschikkingVoldoet {} schaadt reden false = true) := by
+    (∀ schaadt reden : Bool, art7_325_lid4_beschikkingVoldoet .gewoon { beperkingDerden := true } schaadt reden true = false) ∧
+    (∀ schaadt reden : Bool, art7_325_lid4_beschikkingVoldoet .gewoon { andere := true } schaadt reden true = (!schaadt && reden)) ∧
+    (∀ schaadt reden : Bool, art7_325_lid4_beschikkingVoldoet .gewoon {} schaadt reden false = true) := by
   decide
 
 /-! ## Stellingen over de verlenging (art. 7:325 lid 5 tot en met 7) -/
@@ -268,9 +276,9 @@ theorem art7_325_lid4_eisen :
 /-- **Van rechtswege wordt verlengd als de duur ten minste de wettelijke duur is: een hoeve van precies twaalf jaar wel, een
 kortere duur niet, ook niet zonder goedkeuring. Een los land van precies zes jaar wordt ook verlengd.** -/
 theorem art7_325_lid5_tenMinste :
-    art7_325_lid5_vanRechtswege 144 144 false false = true ∧
-    art7_325_lid5_vanRechtswege 144 60 false false = false ∧
-    art7_325_lid5_vanRechtswege 72 72 false false = true := by
+    art7_325_lid5_vanRechtswege .gewoon 144 144 false false = true ∧
+    art7_325_lid5_vanRechtswege .gewoon 144 60 false false = false ∧
+    art7_325_lid5_vanRechtswege .gewoon 72 72 false false = true := by
   decide
 
 /-- **Een hoeve die bij een einddatum van 1 oktober 2039 zit, wordt telkens zes jaren verlengd: naar 1 oktober 2045, en daarna
@@ -290,35 +298,36 @@ theorem art7_325_lid5_schrikkeldag :
 /-- **Na een kortere termijn van meer dan een jaar die de grondkamer heeft goedgekeurd, is er geen verlenging van rechtswege, wel
 een verlenging door de rechter. Die verlengde overeenkomst krijgt daarna lid 5, ook als zij onder de wettelijke duur blijft (lezing 8, twijfel).** -/
 theorem art7_325_lid5_6_verlenging :
-    art7_325_lid5_vanRechtswege 144 60 true false = false ∧
-    art7_325_lid6_verlengdDoorRechter 60 true true true true true (Datum.nr ⟨2039, 10, 1⟩) 36 =
+    art7_325_lid5_vanRechtswege .gewoon 144 60 true false = false ∧
+    art7_325_lid6_verlengdDoorRechter .gewoon 60 true true true true true (Datum.nr ⟨2039, 10, 1⟩) 36 =
       some (Datum.nr ⟨2042, 10, 1⟩) ∧
-    art7_325_lid5_vanRechtswege 144 60 true true = true := by
+    art7_325_lid5_vanRechtswege .gewoon 144 60 true true = true := by
   decide +kernel
 
 /-- **Na een kortere termijn van een jaar of korter die de grondkamer heeft goedgekeurd, vindt geen verlenging plaats: niet van
 rechtswege (lid 5) en niet door de rechter (lid 6, met lid 7).** -/
 theorem art7_325_lid5_6_7_eenJaarGeenVerlenging :
-    art7_325_lid7_geenVerlenging true 12 = true ∧
-    art7_325_lid7_geenVerlenging true 13 = false ∧
-    art7_325_lid5_vanRechtswege 144 12 true false = false ∧
-    art7_325_lid6_verlengdDoorRechter 12 true true true true true (Datum.nr ⟨2039, 10, 1⟩) 72 = none := by
+    art7_325_lid7_geenVerlenging .gewoon true 12 = true ∧
+    art7_325_lid7_geenVerlenging .gewoon true 13 = false ∧
+    art7_325_lid5_vanRechtswege .gewoon 144 12 true false = false ∧
+    art7_325_lid6_verlengdDoorRechter .gewoon 12 true true true true true (Datum.nr ⟨2039, 10, 1⟩) 72 = none := by
   decide +kernel
 
 /-! ## Stellingen over de herziening (art. 7:326) -/
 
 /-- **Een verzoek mag tot de dag vóór de eerste dag ná de termijn, en nooit over de tegenprestatie.** -/
 theorem art7_326_lid1_voorHetVerstrijken :
-    art7_326_lid1_verzoekMag (Datum.nr ⟨2039, 9, 30⟩) (Datum.nr ⟨2039, 10, 1⟩) false = true ∧
-    art7_326_lid1_verzoekMag (Datum.nr ⟨2039, 10, 1⟩) (Datum.nr ⟨2039, 10, 1⟩) false = false ∧
-    art7_326_lid1_verzoekMag (Datum.nr ⟨2039, 9, 1⟩) (Datum.nr ⟨2039, 10, 1⟩) true = false := by
+    art7_326_lid1_verzoekMag .gewoon (Datum.nr ⟨2039, 9, 30⟩) (Datum.nr ⟨2039, 10, 1⟩) false = true ∧
+    art7_326_lid1_verzoekMag .gewoon (Datum.nr ⟨2039, 10, 1⟩) (Datum.nr ⟨2039, 10, 1⟩) false = false ∧
+    art7_326_lid1_verzoekMag .gewoon (Datum.nr ⟨2039, 9, 1⟩) (Datum.nr ⟨2039, 10, 1⟩) true = false := by
   decide +kernel
 
 /-- **Een herziening na een geldig verzoek gaat in op een dag ná dat verzoek.** -/
-theorem art7_326_lid1_lid3_ingangNaVerzoek (verzoekDag eersteDagNa : Dag)
-    (h : art7_326_lid1_verzoekMag verzoekDag eersteDagNa false = true) :
+theorem art7_326_lid1_lid3_ingangNaVerzoek (r : Pachtregime) (verzoekDag eersteDagNa : Dag)
+    (h : art7_326_lid1_verzoekMag r verzoekDag eersteDagNa false = true) :
     verzoekDag < art7_326_lid3_ingang eersteDagNa := by
-  simpa [art7_326_lid1_verzoekMag, art7_326_lid3_ingang] using h
+  simp only [art7_326_lid1_verzoekMag, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h.1.2
 
 /-- **De herziening gaat in op de eerste dag van een verlenging van zes jaren, want die dag is de eerste dag ná de vorige termijn.** -/
 theorem art7_326_lid3_325_lid5_koppel :
@@ -327,12 +336,47 @@ theorem art7_326_lid3_325_lid5_koppel :
 
 /-- **De herziening vraagt bijzondere omstandigheden, en geen verzet van het algemeen landbouwbelang of van de andere partij.** -/
 theorem art7_326_lid2_voorwaarden :
-    art7_326_lid2_herziet true true false false = true ∧
-    art7_326_lid2_herziet true true true false = false ∧
-    art7_326_lid2_herziet true true false true = false ∧
-    art7_326_lid2_herziet true false false false = false ∧
-    art7_326_lid2_herziet false true false false = false := by
+    art7_326_lid2_herziet .gewoon true true false false = true ∧
+    art7_326_lid2_herziet .gewoon true true true false = false ∧
+    art7_326_lid2_herziet .gewoon true true false true = false ∧
+    art7_326_lid2_herziet .gewoon true false false false = false ∧
+    art7_326_lid2_herziet .gewoon false true false false = false := by
   decide
+
+/-! ## Los land zonder 7:325 of 7:326 (art. 7:395 tot en met 7:397) -/
+
+/-- **Alleen gewone pacht van los land heeft een wettelijke duur van zes jaar en wordt van rechtswege verlengd.** Bij een hectare, bij bieten en onder 7:397 loopt de pacht af op de
+afgesproken dag, mag zij korter of langer zijn zonder goedkeuring van die duur, en kan ook de rechter haar niet verlengen. -/
+theorem art7_325_losLand :
+    let land : Pachtgoed := { land := true, landbouw := true }
+    let begin := Datum.nr ⟨2026, 4, 1⟩
+    let eind := Datum.nr ⟨2029, 4, 1⟩
+    vijfRegimes.map (art7_325_lid1_minimumMaanden · land) = [some 72, none, none, none, none] ∧
+    vijfRegimes.map (art7_325_lid1_eersteDagNa · land begin) = [some (Datum.nr ⟨2032, 4, 1⟩), none, none, none, none] ∧
+    vijfRegimes.map (art7_325_lid1_metTweede · false land land begin begin begin) = [some 72, none, none, none, none] ∧
+    vijfRegimes.map (art7_325_lid2_langer · 72 120 false) = [false, true, true, true, true] ∧
+    vijfRegimes.map (art7_325_lid3_korter · 72 36 true false) = [false, true, true, true, true] ∧
+    vijfRegimes.map (art7_325_lid4_beschikkingVoldoet · {} false true true) = [false, true, true, true, true] ∧
+    vijfRegimes.map (art7_325_lid5_vanRechtswege · 72 72 false false) = [true, false, false, false, false] ∧
+    vijfRegimes.map (art7_325_lid6_verlengdDoorRechter · 36 true true true true true eind 36) = [some (Datum.nr ⟨2032, 4, 1⟩), none, none, none, none] ∧
+    vijfRegimes.map (art7_325_lid7_geenVerlenging · true 12) = [true, false, false, false, false] := by
+  decide +kernel
+
+/-- **Alleen bij een perceel van ten hoogste een hectare valt 7:326 weg.** De grondkamer herziet daar geen bepalingen, maar een beroep op 6:258 is er voor die bepalingen niet
+uitgesloten. Bij bieten en onder 7:397 gaat het zoals bij gewone pacht. -/
+theorem art7_326_losLand :
+    vijfRegimes.map (art7_326_lid1_verzoekMag · (Datum.nr ⟨2032, 3, 31⟩) (Datum.nr ⟨2032, 4, 1⟩) false) = [true, false, true, true, true] ∧
+    vijfRegimes.map (art7_326_lid2_herziet · true true false false) = [true, false, true, true, true] ∧
+    vijfRegimes.map (art7_326_lid4_uitgesloten · .andereBepaling) = [true, false, true, true, true] := by
+  decide +kernel
+
+/-- **Te laat inzenden verschuift de duur alleen als 7:325 geldt.** Onder 7:397 blijft de afgesproken ingang staan, al geldt 7:322 daar wel. -/
+theorem art7_322_lid1_ingangDuur_losLand :
+    let afgesproken := Datum.nr ⟨2026, 4, 1⟩
+    let volgend := Datum.nr ⟨2027, 10, 1⟩
+    vijfRegimes.map (art7_322_lid1_ingangDuur · (Datum.nr ⟨2026, 3, 1⟩) (Datum.nr ⟨2026, 11, 1⟩) afgesproken (fun j => Datum.nr ⟨j, 10, 1⟩) 2026) =
+      [volgend, afgesproken, afgesproken, afgesproken, afgesproken] := by
+  decide +kernel
 
 /-! ## Samenhang met 7:322 en de duur (art. 7:322 lid 1 en 2, met 7:325) -/
 
@@ -346,12 +390,12 @@ theorem art7_322_325_koppel :
     let aangegaan := Datum.nr ⟨2026, 3, 1⟩
     let laat := Datum.nr ⟨2026, 11, 1⟩
     let peil := Datum.nr ⟨2026, 12, 1⟩
-    art7_322_lid1_gevolg .aangaan aangegaan (some laat) false peil = some ⟨false, true, false⟩ ∧
-    art7_322_lid1_gevolg .aangaan aangegaan (some laat) true peil = none ∧
-    art7_325_lid1_eersteDagNa hoeve (art7_322_lid1_ingangDuur aangegaan laat aangegaan aanvang 2026) = some (Datum.nr ⟨2039, 10, 1⟩) ∧
-    art7_325_lid1_eersteDagNa hoeve (art7_322_lid1_ingangDuur aangegaan (Datum.nr ⟨2026, 4, 1⟩) aangegaan aanvang 2025) =
+    art7_322_lid1_gevolg .gewoon .aangaan aangegaan (some laat) false peil = some ⟨false, true, false⟩ ∧
+    art7_322_lid1_gevolg .gewoon .aangaan aangegaan (some laat) true peil = none ∧
+    art7_325_lid1_eersteDagNa .gewoon hoeve (art7_322_lid1_ingangDuur .gewoon aangegaan laat aangegaan aanvang 2026) = some (Datum.nr ⟨2039, 10, 1⟩) ∧
+    art7_325_lid1_eersteDagNa .gewoon hoeve (art7_322_lid1_ingangDuur .gewoon aangegaan (Datum.nr ⟨2026, 4, 1⟩) aangegaan aanvang 2025) =
       some (Datum.nr ⟨2038, 3, 1⟩) ∧
-    art7_322_lid2_eerder true true = true := by
+    art7_322_lid2_eerder .gewoon true true = true := by
   decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

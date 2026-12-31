@@ -4,7 +4,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek5.Oeverlijn
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.HuurEnPacht
 
 /-!
-# Burgerlijk Wetboek Boek 7, titel 5: pacht, algemene bepalingen (art. 7:313–7:317)
+# Burgerlijk Wetboek Boek 7, titel 5: pacht, algemene bepalingen (art. 7:313–7:316)
 
 Bron: BWBR0005290, toestand 9 december 2026 (`BWBR0005290_2026-12-09_0.xml`).
 <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
@@ -12,7 +12,8 @@ Bron: BWBR0005290, toestand 9 december 2026 (`BWBR0005290_2026-12-09_0.xml`).
 Boek 5 wordt gelezen uit de Lean-bestanden die er al zijn: art. 5:17 in `Boek5/Eigendom.lean`, art. 5:29–5:34 in `Boek5/Oeverlijn.lean`.
 Art. 7:311 en 7:312 (wat pacht is, en de landbouw) staan in `HuurEnPacht.lean` en worden hier gebruikt.
 
-Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:314), de oever (7:315), de vruchten (7:316) en de vorm (7:317).
+Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:314), de oever (7:315) en de vruchten (7:316).
+De vorm (7:317) staat in `PachtGoedkeuring.lean`, omdat 7:395 haar bij een klein perceel uitsluit (`PachtLosLand.lean`).
 
 **Lezingen.** Hier staat elke keuze die de tekst open laat, met de andere lezing erbij.
 - *7:313 lid 2:* "geldt mede" betekent dat de regels voor los land ook gelden voor gebouwen die voor de landbouw dienen, ook als er geen land bij hoort. De andere lezing: alleen als het gebouw bij een hoeve hoort. Wij volgen de eerste.
@@ -20,11 +21,8 @@ Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:31
 - *7:315, 5:30 lid 1 en 2:* de vastlegging "geldt jegens een ieder". Zij bindt dus ook een verpachter die er zelf niet bij was, zoals wie het land later kocht of wie geen eigenaar is. Wie erbij was, telt alleen voor de vraag of er een vastlegging is: de werkelijke eigenaar van toen, of de ingeschrevene in zijn plaats zonder tijdig verzet (`art5_30_geldtVoorEigenaar`). Andere lezing: "de verpachter ... is gebonden" vraagt dat de verpachter zelf partij was.
 - *7:315, 5:34:* 7:315 noemt 5:29 en 5:34 samen. De omvang gebruikt 5:29, de grens die meeschuift. 5:34, waar de oeverlijn ligt, zit in `art7_315_landzijde`. De twee zijn niet in één functie gecombineerd.
 - *7:316 lid 2:* de uitzondering geldt alleen voor ontbinding door de rechter die anders bepaalt. Buitengerechtelijke ontbinding noemt de tekst niet. De andere lezing: elke ontbinding.
-- *7:317 lid 2:* "de overeenkomst" is elk van de drie overeenkomsten van lid 1, dus ook een mondelinge wijziging of beëindiging. De andere lezing: alleen de pachtovereenkomst zelf.
-- *7:317 lid 3:* alleen een nietig beding wordt door de rechter in overeenstemming met de wet gebracht. Een vernietigbaar beding blijft staan tot het is vernietigd.
-- *7:317 lid 1:* de tekst zegt niet welk gevolg een mondelinge handeling heeft (nietig of alleen niet af te dwingen). Wij modelleren alleen de vorm. Lid 2 geeft één gevolg, de vordering.
 
-**Invoer.** Open normen zijn invoer en geen oordeel: "meest gerede partij", "zoveel mogelijk naar de bedoelingen", "duurzaam", "onderhouden", "opgevoed", "dezelfde partijen", en of goederen voor de landbouw dienen.
+**Invoer.** Open normen zijn invoer en geen oordeel: "duurzaam", "onderhouden", "opgevoed", "dezelfde partijen", en of goederen voor de landbouw dienen.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -192,67 +190,5 @@ theorem art7_316_lid2_teVelde :
     (Pachteinde.ontbondenDoorRechter true).teVeldeVanPachter = false ∧
     Pachteinde.ontbondenBuitengerechtelijk.teVeldeVanPachter = true := by
   decide
-
-/-! ## De vorm (art. 7:317) -/
-
-/-- De handelingen die schriftelijk moeten (art. 7:317 lid 1). -/
-@[artikel "7:317" 1]
-inductive Pachthandeling where
-  /-- De pachtovereenkomst. -/
-  | aangaan
-  /-- De overeenkomst tot wijziging van een pachtovereenkomst. -/
-  | wijziging
-  /-- De overeenkomst tot beëindiging van een pachtovereenkomst. -/
-  | beeindiging
-  deriving DecidableEq, Repr
-
-/-- Art. 7:317 lid 1: is de handeling vastgelegd? Alleen als zij schriftelijk is, voor alle drie de handelingen. -/
-@[artikel "7:317" 1]
-def art7_317_lid1_vormVoldaan (h : Pachthandeling) (schriftelijk : Bool) : Bool :=
-  match h with
-  | .aangaan | .wijziging | .beeindiging => schriftelijk
-
-/-- **Voor alle drie de handelingen telt een mondelinge afspraak niet als vorm, en een schriftelijke wel.** -/
-theorem art7_317_lid1_schriftelijk (h : Pachthandeling) :
-    art7_317_lid1_vormVoldaan h false = false ∧ art7_317_lid1_vormVoldaan h true = true := by
-  cases h <;> exact ⟨rfl, rfl⟩
-
-/-- Art. 7:317 lid 2: zolang de overeenkomst (elk van de drie van lid 1) niet schriftelijk is aangegaan, kan de meest gerede partij de schriftelijke vastlegging vorderen. `meestGerede` is invoer: wie dat is, is een oordeel. -/
-@[artikel "7:317" 2]
-def art7_317_lid2_vorderbaar (schriftelijkAangegaan meestGerede : Bool) : Bool :=
-  !schriftelijkAangegaan && meestGerede
-
-/-- **De vordering om het op schrift te zetten bestaat zolang het er niet staat, en alleen voor de meest gerede partij.** -/
-theorem art7_317_lid2_ophoudt :
-    art7_317_lid2_vorderbaar true true = false ∧
-    art7_317_lid2_vorderbaar true false = false ∧
-    art7_317_lid2_vorderbaar false false = false ∧
-    art7_317_lid2_vorderbaar false true = true := by
-  decide
-
-/-- Wat de rechter met een beding doet als hij de overeenkomst vastlegt (art. 7:317 lid 3). -/
-inductive Vastgelegd where
-  /-- Het beding was niet nietig en blijft zoals bedongen. -/
-  | zoalsBedongen
-  /-- Het beding was nietig en is in overeenstemming met de wet gebracht. `naarBedoeling`: zo veel mogelijk naar de bedoelingen van partijen. Dat oordeel is van de rechter: invoer. -/
-  | inWetGebracht (naarBedoeling : Bool)
-  deriving DecidableEq, Repr
-
-/-- Art. 7:317 lid 3: legt de rechter de overeenkomst vast "in het in het vorige lid bedoelde geval" (`gevorderd`: de vordering van lid 2 slaagt), dan worden nietige bedingen zo veel mogelijk naar de bedoelingen van partijen in overeenstemming met de wet gebracht. Of een beding nietig is, volgt uit `Geldigheid` (Boek 3). -/
-@[artikel "7:317" 3]
-def art7_317_lid3_vastlegging (gevorderd : Bool) (g : Geldigheid) (naarBedoeling : Bool) : Option Vastgelegd :=
-  if gevorderd then
-    match g with
-    | .nietig => some (.inWetGebracht naarBedoeling)
-    | .geldig | .vernietigbaar => some .zoalsBedongen
-  else none
-
-/-- **Een nietig beding legt de rechter niet vast zoals bedongen: hij brengt het in overeenstemming met de wet. Een vernietigbaar beding blijft staan tot het is vernietigd. Staat de overeenkomst al op schrift, dan legt hij niets vast.** -/
-theorem art7_317_lid3_nietigNiet (b : Bool) :
-    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar false true) .nietig b = some (.inWetGebracht b) ∧
-    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar false true) .vernietigbaar b = some .zoalsBedongen ∧
-    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar false true) .geldig b = some .zoalsBedongen ∧
-    art7_317_lid3_vastlegging (art7_317_lid2_vorderbaar true true) .nietig b = none :=
-  ⟨rfl, rfl, rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek
