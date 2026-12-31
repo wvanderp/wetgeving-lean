@@ -499,7 +499,7 @@ theorem art3_267_beding (i : Inbezitname) (m b : Bool) : i.toegestaan false m = 
 
 /-- Wie zich in de zaak bevindt (art. 3:267 lid 4). -/
 @[artikel "3:267" 4]
-structure Aanwezige where
+structure AanwezigeInOnderpand where
   goed : Verhuurgoed
   huurder : Bool := false
   /-- Volgens art. 7:266 lid 1 of 7:267 lid 1. -/
@@ -508,10 +508,10 @@ structure Aanwezige where
 
 /-- Art. 3:267 lid 4: kan deze bevoegdheid, dus ook het beheer van lid 1, tegen hem worden ingeroepen? Tegen iedereen in de zaak, behalve de huurder van art. 3:264 lid 4 en 8: de huurder of medehuurder van woon- of bedrijfsruimte. -/
 @[artikel "3:267" 4]
-def Inbezitname.inroepbaarTegen (i : Inbezitname) (bedongen machtiging : Bool) (a : Aanwezige) : Bool := i.toegestaan bedongen machtiging && !(a.goed.woonOfBedrijfsruimte && art3_264_huurder a.huurder a.medehuurder)
+def Inbezitname.inroepbaarTegen (i : Inbezitname) (bedongen machtiging : Bool) (a : AanwezigeInOnderpand) : Bool := i.toegestaan bedongen machtiging && !(a.goed.woonOfBedrijfsruimte && art3_264_huurder a.huurder a.medehuurder)
 
 /-- **Tegen een kraker kan de bank haar beheer inroepen, tegen de huurder van de woning of de winkel niet.** Ook de medehuurder is veilig, de pachter niet. Zonder machtiging kan het tegen niemand. -/
-theorem art3_267_kraker (i : Inbezitname) (a : Aanwezige) : let mag (i : Inbezitname) (a : Aanwezige) := i.inroepbaarTegen true true a
+theorem art3_267_kraker (i : Inbezitname) (a : AanwezigeInOnderpand) : let mag (i : Inbezitname) (a : AanwezigeInOnderpand) := i.inroepbaarTegen true true a
     [Inbezitname.beheer true, .onderZichNemen true].all (fun i => mag i { goed := .woonruimte } && !mag i { goed := .woonruimte, huurder := true } && !mag i { goed := .bedrijfsruimte, huurder := true } && !mag i { goed := .woonruimte, medehuurder := true } && mag i { goed := .hoeve, huurder := true } && mag i { goed := .ander, huurder := true }) = true ∧
     mag (.beheer false) { goed := .woonruimte } = false ∧ i.inroepbaarTegen true false a = false ∧ i.inroepbaarTegen false true a = false := by
   refine ⟨by decide, by decide, ?_, ?_⟩ <;> simp [Inbezitname.inroepbaarTegen, Inbezitname.toegestaan]

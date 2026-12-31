@@ -77,7 +77,7 @@ theorem art7_266_vragen (p : Huurpositie) : Huurpositie.medehuurder.naScheiding 
     Huurpositie.medehuurder.naEindeHuurder = .huurder ∧ p.naEindeHuurder ≠ .medehuurder := by cases p <;> decide
 
 /-- **Voor de bank is een medehuurder ook huurder** (art. 3:264 lid 8): neemt zij het huis in beheer of onder zich, dan kan zij dat niet tegen de echtgenoot inroepen die er woont (art. 3:267 lid 4). Na de scheiding is dat voorbij. -/
-theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) (i : Inbezitname) (b m : Bool) : let partner (r : Relatie) : Aanwezige := { goed := .woonruimte, medehuurder := Partnerverblijf.inDeWoning.medehuurder r }
+theorem art7_266_hypotheek (r : Relatie) (h : r ≠ .geeindigd) (i : Inbezitname) (b m : Bool) : let partner (r : Relatie) : AanwezigeInOnderpand := { goed := .woonruimte, medehuurder := Partnerverblijf.inDeWoning.medehuurder r }
     art3_264_huurder false (Partnerverblijf.inDeWoning.medehuurder r) = true ∧ i.inroepbaarTegen b m (partner r) = false ∧ (Inbezitname.onderZichNemen true).inroepbaarTegen true true (partner .geeindigd) = true := by
   have hm : Partnerverblijf.inDeWoning.medehuurder r = true := by cases r <;> first | rfl | exact absurd rfl h
   refine ⟨by rw [hm]; rfl, ?_, by decide⟩
