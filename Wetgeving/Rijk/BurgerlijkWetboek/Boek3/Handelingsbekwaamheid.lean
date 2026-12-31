@@ -41,14 +41,21 @@ theorem art3_32_scooter :
     Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := (Handelende.minderjarig .geen true []).gebreken .overig } = .geldig ∧
       Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := (Handelende.minderjarig .geen false []).gebreken .overig } = .vernietigbaar := by decide
 
-/-- Art. 7:612 lid 1, eerste zin: vanaf zestien jaar is een minderjarige bekwaam om een arbeidsovereenkomst aan te gaan. `none`: jonger, dan zegt deze zin niets en geldt Boek 1. -/
+/-- Art. 7:612 lid 1, eerste zin: vanaf zestien jaar is een minderjarige bekwaam om een arbeidsovereenkomst aan te gaan. `none`: jonger of al meerderjarig (art. 1:233), dan zegt deze zin niets en geldt Boek 1. -/
 @[artikel "7:612" 1]
-def art7_612_bekwaam (geboren op : Datum) : Option Bool := if geboren.leeftijdBereikt op 16 then some true else none
+def art7_612_bekwaam (geboren op : Datum) (meerderjarigVerklaard : Bool := false) : Option Bool :=
+  if art1_233_minderjarig geboren op meerderjarigVerklaard && geboren.leeftijdBereikt op 16 then some true else none
 
 /-- **Een zestienjarige kan zonder zijn ouders een baan aannemen, maar geen scooter kopen.** Een dag voor zijn zestiende verjaardag is ook de arbeidsovereenkomst nog vernietigbaar, tenzij de ouders toestemming gaven. -/
 theorem art3_32_bijbaan : let kind : Handelende := .minderjarig .geen false []; let baan (op : Datum) := art7_612_bekwaam ⟨2010, 6, 1⟩ op
     Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := kind.gebreken .overig (baan ⟨2026, 6, 1⟩) } = .geldig ∧ Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := kind.gebreken .overig (baan ⟨2026, 5, 31⟩) } = .vernietigbaar ∧
     (Handelende.minderjarig .bepaald false []).bekwaam .overig (baan ⟨2026, 5, 31⟩) = true ∧ kind.bekwaam .overig = false := by decide +kernel
+
+/-- **Wie op zijn veertigste onder curatele staat, kan niet alleen een baan aannemen**: art. 7:612 helpt alleen minderjarigen, dus de arbeidsovereenkomst is vernietigbaar. De regel stopt op de achttiende verjaardag of bij een
+meerderjarigverklaring; daarna beslist Boek 1. -/
+theorem art7_612_curatele : let curandus : Handelende := .onderCuratele .toestand .gewoon .geen; let geboren : Datum := ⟨1986, 6, 1⟩
+    Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := curandus.gebreken .overig (art7_612_bekwaam geboren ⟨2026, 6, 1⟩) } = .vernietigbaar ∧
+    art7_612_bekwaam geboren ⟨2004, 5, 31⟩ = some true ∧ art7_612_bekwaam geboren ⟨2004, 6, 1⟩ = none ∧ art7_612_bekwaam geboren ⟨2003, 6, 1⟩ true = none := by decide +kernel
 
 /-- **Wie meerderjarig is, is bekwaam, en een andere wet kan dat ook wegnemen**: een bijzondere bepaling gaat in beide richtingen voor Boek 1. -/
 theorem art3_32_wetAnders (h : Handelende) (s : Handelingssoort) (b : Bool) : Handelende.meerderjarig.bekwaam s = true ∧ h.bekwaam s (some b) = b ∧ (Handelende.onderCuratele .toestand .gewoon .geen).bekwaam s = false :=

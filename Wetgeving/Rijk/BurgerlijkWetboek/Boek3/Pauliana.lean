@@ -81,11 +81,15 @@ def Kapitaalbelang.helft (k : Kapitaalbelang) (verrichtOp : Dag) : Bool :=
   let samen := ((k.bezit.filter fun a => a.houder.zelfOfKring && a.positie.telt verrichtOp).map (·.aantal)).sum
   decide (0 < samen) && decide (k.geplaatst ≤ 2 * samen)
 
-/-- **Precies de helft is genoeg, en de aandelen van man en vrouw tellen samen.** Die van een vriend tellen niet, en die van wie ze al jaren kwijt is ook niet. -/
+/-- **Precies de helft is genoeg, en de aandelen van man en vrouw tellen samen.** Die van een vriend tellen niet, en ook niet die van wie nooit aandeelhouder was. -/
 theorem art3_46_helft (op : Dag) : Kapitaalbelang.helft ⟨100, [⟨.persoonZelf, 50, .huidig⟩]⟩ op = true ∧ Kapitaalbelang.helft ⟨100, [⟨.persoonZelf, 49, .huidig⟩]⟩ op = false ∧
     Kapitaalbelang.helft ⟨100, [⟨.persoonZelf, 25, .huidig⟩, ⟨.echtgenootPartnerOfLevensgezel, 25, .huidig⟩]⟩ op = true ∧ Kapitaalbelang.helft ⟨100, [⟨.persoonZelf, 49, .huidig⟩, ⟨.ander, 51, .huidig⟩]⟩ op = false ∧
     Kapitaalbelang.helft ⟨100, [⟨.persoonZelf, 60, .nooit⟩]⟩ op = false ∧ Kapitaalbelang.helft ⟨1, [⟨.persoonZelf, 1, .huidig⟩]⟩ op = true ∧ Kapitaalbelang.helft ⟨0, []⟩ op = false :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Neemt de persoon zelf in het kapitaal deel, met hoe weinig ook? -/
+@[artikel "3:46" 1, artikel "3:46" 4]
+def Kapitaalbelang.zelfDeelnemer (k : Kapitaalbelang) (verrichtOp : Dag) : Bool := k.bezit.any fun a => a.houder == .persoonZelf && a.positie.telt verrichtOp && decide (0 < a.aantal)
 
 /-- Een band tussen de schuldenaar en zijn wederpartij, zoals art. 3:46 lid 1 onder 3° tot en met 6° die indeelt. -/
 @[artikel "3:46" 1, artikel "3:46" 5]
@@ -104,7 +108,7 @@ inductive Wederpartijband where
   | gedeeldeBestuurder (n : NaasteVanPersoon) (vanDeEne vanDeAndere : Positie)
   /-- 5° c: een bestuurder (mens) of commissaris van de ene rechtspersoon; het kapitaal van de andere, gezien vanuit hem. -/
   | bestuurderMetKapitaal (bestuurderOfCommissaris : Positie) (kapitaalAndere : Kapitaalbelang)
-  /-- 5° d: het kapitaal van beide rechtspersonen, gezien vanuit dezelfde mens of rechtspersoon; een rechtspersoon heeft geen kring. -/
+  /-- 5° d: het kapitaal van beide rechtspersonen, gezien vanuit dezelfde mens of rechtspersoon, die zelf in beide moet deelnemen; een rechtspersoon heeft geen kring. -/
   | zelfdeAandeelhouder (kapitaalEne kapitaalAndere : Kapitaalbelang)
   /-- 6° -/
   | groepsmaatschappij
@@ -120,17 +124,18 @@ def Wederpartijband.nauw (w : Wederpartijband) (verrichtOp : Dag) : Bool := matc
   | .rechtspersoonBestuurt keten => !keten.isEmpty && keten.all (·.telt verrichtOp)
   | .gedeeldeBestuurder n een ander => n.zelfOfKring && een.telt verrichtOp && ander.telt verrichtOp
   | .bestuurderMetKapitaal p k => p.telt verrichtOp && k.helft verrichtOp
-  | .zelfdeAandeelhouder een ander => een.helft verrichtOp && ander.helft verrichtOp
+  | .zelfdeAandeelhouder een ander => een.zelfDeelnemer verrichtOp && een.helft verrichtOp && ander.zelfDeelnemer verrichtOp && ander.helft verrichtOp
   | .groepsmaatschappij => true
 
 /-- **Verkoop aan een neef is niet verdacht, aan een oom wel**: een volle neef is verwant in de vierde graad, een oom in de derde. Ook de echtgenoot en een duurzaam verzorgd pleegkind tellen; een vriend of een kind dat even kwam logeren niet. -/
 theorem art3_46_neef (op : Dag) : (Wederpartijband.naaste (.verwant ⟨2, 2⟩)).nauw op = false ∧ (Wederpartijband.naaste (.verwant ⟨2, 1⟩)).nauw op = true ∧ (Wederpartijband.naaste .echtgenootPartnerOfLevensgezel).nauw op = true ∧
     (Wederpartijband.naaste (.pleegkind true)).nauw op = true ∧ (Wederpartijband.naaste (.pleegkind false)).nauw op = false ∧ (Wederpartijband.naaste .ander).nauw op = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **De bv van je partner is verdacht zodra die er bestuurder of commissaris is, of jullie samen de helft hebben** (3° b). -/
+/-- **De bv van je partner is verdacht zodra die er bestuurder of commissaris is, of jullie samen de helft hebben** (3° b). Eén bestuurder uit de kring is genoeg, ook als er een buitenstaander naast zit. -/
 theorem art3_46_eigenBv (op : Dag) : let leeg : Kapitaalbelang := ⟨100, []⟩
     (Wederpartijband.eigenRechtspersoon [(.echtgenootPartnerOfLevensgezel, .huidig)] leeg).nauw op = true ∧ (Wederpartijband.eigenRechtspersoon [(.persoonZelf, .huidig)] leeg).nauw op = true ∧
-    (Wederpartijband.eigenRechtspersoon [(.ander, .huidig), (.persoonZelf, .nooit)] leeg).nauw op = false ∧ (Wederpartijband.eigenRechtspersoon [] ⟨100, [⟨.persoonZelf, 50, .huidig⟩]⟩).nauw op = true := ⟨rfl, rfl, rfl, rfl⟩
+    (Wederpartijband.eigenRechtspersoon [(.ander, .huidig), (.persoonZelf, .nooit)] leeg).nauw op = false ∧ (Wederpartijband.eigenRechtspersoon [] ⟨100, [⟨.persoonZelf, 50, .huidig⟩]⟩).nauw op = true ∧
+    (Wederpartijband.eigenRechtspersoon [(.ander, .huidig), (.echtgenootPartnerOfLevensgezel, .huidig)] leeg).nauw op = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Verkoopt de bv aan het pleegkind van haar bestuurder, dan is dat verdacht; aan diens pleegouder niet** (4° a: "diens" pleegkind). Ook de bestuurder zelf telt, en wie of wiens kring de helft van de aandelen heeft (4° b en c). -/
 theorem art3_46_pleegkindVanBestuurder (op : Dag) : (Wederpartijband.kringVanBestuurder (.pleegkind true) .huidig).nauw op = true ∧ (Wederpartijband.kringVanBestuurder .ander .huidig).nauw op = false ∧
@@ -141,6 +146,22 @@ theorem art3_46_pleegkindVanBestuurder (op : Dag) : (Wederpartijband.kringVanBes
 theorem art3_46_tweeBvs (op : Dag) : let zestig : Kapitaalbelang := ⟨100, [⟨.persoonZelf, 60, .huidig⟩]⟩; let tien : Kapitaalbelang := ⟨100, [⟨.persoonZelf, 10, .huidig⟩]⟩
     (Wederpartijband.zelfdeAandeelhouder zestig zestig).nauw op = true ∧ (Wederpartijband.zelfdeAandeelhouder zestig tien).nauw op = false ∧ (Wederpartijband.zelfdeAandeelhouder tien zestig).nauw op = false ∧
     (Wederpartijband.bestuurderMetKapitaal .huidig zestig).nauw op = true ∧ (Wederpartijband.bestuurderMetKapitaal .nooit zestig).nauw op = false ∧ (Wederpartijband.bestuurderMetKapitaal .huidig tien).nauw op = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Heeft je vader de ene bv en je zwager de andere, dan maakt dat hun handel niet verdacht zolang jij zelf niets hebt** (5° d: "dezelfde natuurlijke persoon, al dan niet tezamen met" zijn kring). Je moet in beide zelf aandelen hebben; één
+aandeel is genoeg als je samen met je kring de helft haalt. -/
+theorem art3_46_alleenKring (op : Dag) : let vader : Kapitaalbelang := ⟨100, [⟨.verwant ⟨1, 0⟩, 60, .huidig⟩]⟩; let zwager : Kapitaalbelang := ⟨100, [⟨.verwant ⟨1, 1⟩, 60, .huidig⟩]⟩; let samen : Kapitaalbelang := ⟨100, [⟨.persoonZelf, 1, .huidig⟩, ⟨.verwant ⟨1, 0⟩, 49, .huidig⟩]⟩
+    let leeg : Kapitaalbelang := ⟨100, [⟨.persoonZelf, 0, .huidig⟩, ⟨.verwant ⟨1, 0⟩, 60, .huidig⟩]⟩
+    vader.helft op = true ∧ zwager.helft op = true ∧ (Wederpartijband.zelfdeAandeelhouder vader zwager).nauw op = false ∧ (Wederpartijband.zelfdeAandeelhouder samen vader).nauw op = false ∧ (Wederpartijband.zelfdeAandeelhouder vader samen).nauw op = false ∧
+    (Wederpartijband.zelfdeAandeelhouder samen leeg).nauw op = false ∧ (Wederpartijband.zelfdeAandeelhouder samen samen).nauw op = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Je aandelen of je bestuurszetel een half jaar voor de handel opgeven helpt niet, twee jaar ervoor wel** (lid 4), bij elke band waarin iemand bestuurder, commissaris of aandeelhouder is. -/
+theorem art3_46_opgegeven : let handel := Datum.nr ⟨2026, 6, 1⟩; let kort := Positie.geeindigd (Datum.nr ⟨2025, 12, 1⟩); let lang := Positie.geeindigd (Datum.nr ⟨2024, 6, 1⟩)
+    let zestig (p : Positie) : Kapitaalbelang := ⟨100, [⟨.persoonZelf, 60, p⟩]⟩
+    let banden (p : Positie) : List Wederpartijband := [.eigenRechtspersoon [(.persoonZelf, p)] ⟨100, []⟩, .eigenRechtspersoon [] (zestig p), .kringVanBestuurder .persoonZelf p, .kringVanAandeelhouder (zestig p), .rechtspersoonBestuurt [p],
+      .gedeeldeBestuurder .persoonZelf p .huidig, .gedeeldeBestuurder .persoonZelf .huidig p, .bestuurderMetKapitaal p (zestig .huidig), .bestuurderMetKapitaal .huidig (zestig p),
+      .zelfdeAandeelhouder (zestig p) (zestig .huidig), .zelfdeAandeelhouder (zestig .huidig) (zestig p)]
+    (zestig kort).helft handel = true ∧ (zestig lang).helft handel = false ∧ (banden kort).all (·.nauw handel) = true ∧ (banden lang).any (·.nauw handel) = false ∧
+    Kapitaalbelang.zelfDeelnemer ⟨100, [⟨.persoonZelf, 1, lang⟩, ⟨.echtgenootPartnerOfLevensgezel, 60, .huidig⟩]⟩ handel = false := by decide +kernel
 
 /-- **Een holding boven de holding telt ook** (5° a en lid 5): bestuurt C de bv B en B de bv A, dan is handel tussen A en C verdacht, maar niet als een van die stappen ontbreekt. Ook als de partner van de ene bestuurder de andere bestuurt (5° b), en
 binnen een groep (6°). -/
@@ -248,33 +269,40 @@ theorem art3_46_verdacht : let i := Datum.nr ⟨2026, 3, 1⟩; let v := Datum.nr
     { laag with zijdigheid := .eenzijdigGericht }.vermoedenBeiden = false ∧ laag.vernietigbaar {} {} = true ∧ laag.vernietigbaar { weerlegd := true } {} = false ∧ laag.vernietigbaar {} { weerlegd := true } = false ∧
     laag.vernietigbaar { bewezen := true, weerlegd := true } {} = true := by decide +kernel
 
-/-- **Een gift uit het laatste jaar is verdacht, ook als zij jaren eerder was beloofd**: art. 3:47 kent de uitzondering van art. 3:46 niet. Het vermoeden geldt alleen voor de schenker, en niet voor een oudere gift of een verkoop. -/
-theorem art3_47_beloofdeGift : let i := Datum.nr ⟨2026, 3, 1⟩
+/-- **Een gift uit het laatste jaar is verdacht, ook als zij jaren eerder was beloofd**: art. 3:47 kent de uitzondering van art. 3:46 niet. Het vermoeden geldt alleen voor de schenker, en niet voor een oudere gift of een verkoop.
+Het helpt de schuldeiser alleen als de gift toch onverplicht was, bijvoorbeeld omdat zij nog niet hoefde. Was de schenker er door zijn belofte rechtsgeldig toe verplicht, dan is zij niet te vernietigen (art. 3:45 lid 1). -/
+theorem art3_47_beloofdeGift (s w : Bewijs) : let i := Datum.nr ⟨2026, 3, 1⟩
     let b : Benadelingshandeling := { verrichtOp := Datum.nr ⟨2025, 9, 1⟩, ingeroepenOp := i, omNiet := true, verplichtSinds := some (Datum.nr ⟨2020, 1, 1⟩), waardeOnevenredig := true }
     b.vermoedenSchuldenaar = true ∧ b.vermoedenBeiden = false ∧ { b with omNiet := false }.vermoedenSchuldenaar = false ∧ { b with verrichtOp := Datum.nr ⟨2025, 2, 28⟩ }.vermoedenSchuldenaar = false ∧
-    { b with omNiet := false, verplichtSinds := none }.vermoedenSchuldenaar = true := by decide +kernel
+    { b with omNiet := false, verplichtSinds := none }.vermoedenSchuldenaar = true ∧ b.vernietigbaar {} {} = true ∧ { b with onverplicht := false }.vernietigbaar s w = false :=
+  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, art3_45_verplicht _ rfl s w⟩
 
 vereist Faillissementswet art "42" voor Benadelingshandeling.vernietigbaar omdat "de pauliana van de curator, naast art. 3:45"
 
 /-! ## Het gevolg (art. 3:45 lid 3–5) -/
-
-/-- Art. 3:45 lid 3: hoeveel de bevoordeelde na vernietiging moet teruggeven, in euro. `peildag`: de dag van de vernietigingsverklaring of van het instellen van de vordering. `aangetoondNietGebaat`: voor welk bedrag hij aantoont op een dag niet
-(meer) door de handeling gebaat te zijn. Dat helpt alleen bij een handeling om niet en als hij van de benadeling wist noch behoorde te weten. -/
-@[artikel "3:45" 3]
-def art3_45_teruggave (ontvangen : Nat) (omNiet wistOfBehoordeTeWeten : Bool) (peildag : Dag) (aangetoondNietGebaat : Dag → Nat) : Nat :=
-  if omNiet && !wistOfBehoordeTeWeten then ontvangen - aangetoondNietGebaat peildag else ontvangen
-
-/-- **Is het geschonken geld pas na de verklaring van de schuldeiser opgemaakt, dan moet het terug.** Was de helft toen al op, dan alleen de andere helft. Wie niets aantoont, wie de benadeling had moeten zien en wie ervoor betaalde, geeft alles
-terug. -/
-theorem art3_45_opgemaakt : let opNaDag (d : Dag) (op : Dag) : Nat := if d ≤ op then 10000 else 0
-    art3_45_teruggave 10000 true false 50 (opNaDag 51) = 10000 ∧ art3_45_teruggave 10000 true false 50 (opNaDag 50) = 0 ∧ art3_45_teruggave 10000 true false 50 (fun _ => 5000) = 5000 ∧
-    art3_45_teruggave 10000 true false 50 (fun _ => 0) = 10000 ∧ art3_45_teruggave 10000 true true 50 (opNaDag 50) = 10000 ∧ art3_45_teruggave 10000 false false 50 (opNaDag 50) = 10000 := by decide
 
 /-- Art. 3:45 lid 4: niet verder dan nodig om de benadeling van deze schuldeiser op te heffen, in euro. -/
 @[artikel "3:45" 4]
 def art3_45_omvang (waardeHandeling onverhaalbaar : Nat) : Nat := min waardeHandeling onverhaalbaar
 
 theorem art3_45_nooitMeer (w o : Nat) : art3_45_omvang w o ≤ o ∧ art3_45_omvang w o ≤ w := ⟨Nat.min_le_right _ _, Nat.min_le_left _ _⟩
+
+/-- Art. 3:45 lid 3 en 4: hoeveel de bevoordeelde na vernietiging moet teruggeven, in euro. `onverhaalbaar`: wat de schuldeiser door de handeling tekortkomt; meer hoeft nooit terug (lid 4). `peildag`: de dag van de vernietigingsverklaring of van het instellen van de vordering. `aangetoondNietGebaat`: voor welk bedrag hij aantoont op een dag niet
+(meer) door de handeling gebaat te zijn. Dat helpt alleen bij een handeling om niet en als hij van de benadeling wist noch behoorde te weten. -/
+@[artikel "3:45" 3, artikel "3:45" 4]
+def art3_45_teruggave (ontvangen onverhaalbaar : Nat) (omNiet wistOfBehoordeTeWeten : Bool) (peildag : Dag) (aangetoondNietGebaat : Dag → Nat) : Nat :=
+  art3_45_omvang (if omNiet && !wistOfBehoordeTeWeten then ontvangen - aangetoondNietGebaat peildag else ontvangen) onverhaalbaar
+
+/-- **Is het geschonken geld pas na de verklaring van de schuldeiser opgemaakt, dan moet het terug.** Was de helft toen al op, dan alleen de andere helft. Wie niets aantoont, wie de benadeling had moeten zien en wie ervoor betaalde, geeft alles
+terug. Dit geldt als de schuldeiser minstens zoveel tekortkomt; anders is zijn tekort de grens (`art3_45_tekort`). -/
+theorem art3_45_opgemaakt : let opNaDag (d : Dag) (op : Dag) : Nat := if d ≤ op then 10000 else 0
+    art3_45_teruggave 10000 10000 true false 50 (opNaDag 51) = 10000 ∧ art3_45_teruggave 10000 10000 true false 50 (opNaDag 50) = 0 ∧ art3_45_teruggave 10000 10000 true false 50 (fun _ => 5000) = 5000 ∧
+    art3_45_teruggave 10000 10000 true false 50 (fun _ => 0) = 10000 ∧ art3_45_teruggave 10000 10000 true true 50 (opNaDag 50) = 10000 ∧ art3_45_teruggave 10000 10000 false false 50 (opNaDag 50) = 10000 := by decide
+
+/-- **Van een gift van 300 hoeft maar 200 terug als de schuldeiser 200 tekortkomt** (lid 4), ook van wie de benadeling kende of ervoor betaalde. Heeft de begiftigde nog maar voor 150 voordeel, dan is dat de grens; de 150 die al op is, gaat niet
+nog eens van het tekort af. -/
+theorem art3_45_tekort (d : Dag) (n : Dag → Nat) : art3_45_teruggave 300 200 true false d (fun _ => 0) = 200 ∧ art3_45_teruggave 300 200 true true d n = 200 ∧ art3_45_teruggave 300 200 false false d n = 200 ∧
+    art3_45_teruggave 300 200 true false d (fun _ => 150) = 150 := ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Art. 3:45 lid 4: gold de handeling op dag `op` tegenover deze schuldeiser? Wie wegens benadeling vernietigt, doet dat "slechts te zijnen behoeve": voor hem werkt de vernietiging terug (art. 3:53), voor alle anderen is er niet vernietigd. -/
 @[artikel "3:45" 4]

@@ -478,7 +478,7 @@ theorem art3_43_goedkeuring (g : DragerOpenbaarGezag) (k : Goedkeurder) : let v 
     v.nietig = true ∧ ({ v with goedgekeurdDoor := some k }.nietig = false ↔ k = g.goedkeurder) ∧ { v with overheidsgoedInBeheer := false }.nietig = false ∧
     [DragerOpenbaarGezag.raadslidOfWethouder, .burgemeester, .ander].map (·.goedkeurder) = [.gedeputeerdeStaten, .commissarisVanDeKoning, .kroon] := by cases g <;> cases k <;> decide
 
-/-- **Een advocaat mag het huis waarover in zijn rechtsgebied wordt geprocedeerd niet kopen, een willekeurige koper wel.** Buiten zijn rechtsgebied, of als wettelijke erfgenaam van de eigenaar, mag het ook. -/
+/-- **Een advocaat mag het huis waarover in zijn rechtsgebied wordt geprocedeerd niet kopen, een willekeurige koper wel.** Buiten zijn rechtsgebied mag hij het ook kopen. Is hij wettelijk erfgenaam, dan mag hij het bij testament of uit de nalatenschap krijgen (lid 2); van een levende eigenaar kopen mag ook dan niet. -/
 theorem art3_43_betwist (b : Gerechtsberoep) : let v : Verkrijgingshandeling := { gerechtsberoep := some b, gedingInRechtsgebied := true }
     v.nietig = true ∧ { v with gerechtsberoep := none }.nietig = false ∧ { v with gedingInRechtsgebied := false }.nietig = false ∧ { v with alsWettelijkErfgenaam := true }.nietig = false := by cases b <;> decide
 
@@ -609,12 +609,16 @@ theorem art3_58_testament (v : Dag) (k : Option Dag) (a : Bool) : LaterVervuldVe
 theorem art3_58_eisen : LaterVervuldVereiste.bekrachtigdOp { verrichtOp := 10, vervuldOp := some 20 } = some 20 ∧ LaterVervuldVereiste.bekrachtigdOp { verrichtOp := 10, vervuldOp := none } = none ∧
     LaterVervuldVereiste.bekrachtigdOp { verrichtOp := 10, vervuldOp := some 9 } = none ∧ LaterVervuldVereiste.bekrachtigdOp { verrichtOp := 10, vervuldOp := some 20, allenAlsGeldigAangemerkt := false } = none := by decide
 
-/-- Art. 3:58 lid 3: moet het recht dat een derde op dag `verkregen` kreeg, bij de bekrachtiging worden geëerbiedigd? Alleen als het "inmiddels", dus voor de bekrachtiging, is verkregen. Zonder bekrachtiging speelt dit lid niet. -/
+/-- Art. 3:58 lid 3: moet het recht dat een derde op dag `verkregen` kreeg, bij de bekrachtiging worden geëerbiedigd? Alleen als het "inmiddels", dus na de handeling en voor de bekrachtiging, is verkregen. `opGrensdagErtussen`: viel de verkrijging op de dag van de
+handeling of van de bekrachtiging, dan toch na de ene en voor de andere; op andere dagen telt dit niet. Zonder bekrachtiging speelt dit lid niet. -/
 @[artikel "3:58" 3]
-def LaterVervuldVereiste.eerbiedigtRecht (b : LaterVervuldVereiste) (verkregen : Dag) : Bool := b.bekrachtigdOp.any (verkregen < ·)
+def LaterVervuldVereiste.eerbiedigtRecht (b : LaterVervuldVereiste) (verkregen : Dag) (opGrensdagErtussen : Bool) : Bool :=
+  b.bekrachtigdOp.any fun k => (decide (b.verrichtOp < verkregen) && decide (verkregen < k)) || ((verkregen == b.verrichtOp || verkregen == k) && opGrensdagErtussen)
 
-/-- **Verkocht de eigenaar intussen aan een ander, dan wordt de eerste handeling toch bekrachtigd, maar die ander houdt zijn recht.** Wie pas op of na de dag van de bekrachtiging verkrijgt, heeft niets aan lid 3. -/
-theorem art3_58_tussendoor : let b : LaterVervuldVereiste := { verrichtOp := 10, vervuldOp := some 20 }
-    b.bekrachtigdOp = some 20 ∧ b.eerbiedigtRecht 19 = true ∧ b.eerbiedigtRecht 20 = false ∧ { b with vervuldOp := none }.eerbiedigtRecht 15 = false := by decide
+/-- **Verkocht de eigenaar intussen aan een ander, dan wordt de eerste handeling toch bekrachtigd, maar die ander houdt zijn recht.** Wie al voor de handeling of pas na de bekrachtiging verkreeg, heeft niets aan lid 3. Op die twee dagen zelf beslist
+de volgorde: wie 's ochtends kocht terwijl het vereiste 's middags werd vervuld, houdt zijn recht. -/
+theorem art3_58_tussendoor (e : Bool) : let b : LaterVervuldVereiste := { verrichtOp := 10, vervuldOp := some 20 }
+    b.bekrachtigdOp = some 20 ∧ b.eerbiedigtRecht 11 e = true ∧ b.eerbiedigtRecht 19 e = true ∧ b.eerbiedigtRecht 5 e = false ∧ b.eerbiedigtRecht 9 e = false ∧ b.eerbiedigtRecht 21 e = false ∧
+    b.eerbiedigtRecht 10 e = e ∧ b.eerbiedigtRecht 20 e = e ∧ { b with vervuldOp := none }.eerbiedigtRecht 15 e = false := by cases e <;> decide
 
 end Wetgeving.BurgerlijkWetboek
