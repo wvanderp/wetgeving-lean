@@ -284,6 +284,6 @@ theorem art1_41a_neefEnNicht (v w : Option Toestemmingsverklaring) :
 hij het huwelijk niet meer nietig laten verklaren wegens zijn ontbrekende toestemming, als het gerechtshof de beschikking vernietigt nadat het huwelijk al is voltrokken. -/
 @[artikel "1:39" 2]
 def Rechterstoestemming.nietigverklaringVerloren (t : Rechterstoestemming) (voltrokken : Dag) : Bool :=
-  !t.aangezegdOp.any (fun d => (art1_39_beroepTot t.beschikking).any (d ≤ ·)) && t.vernietigdOp.any (voltrokken < ·)
+  !t.aangezegdOp.any (fun d => decide (t.beschikking ≤ d) && (art1_39_beroepTot t.beschikking).any (d ≤ ·)) && t.vernietigdOp.any (voltrokken < ·)
 
 end Wetgeving.BurgerlijkWetboek

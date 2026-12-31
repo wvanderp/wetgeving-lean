@@ -53,8 +53,8 @@ inductive Nietigheidsgrond where
 structure Nietigheidsfeiten where
   voltrokkenOp : Datum
   verzoekOp : Datum
-  /-- De geboortedatums van de echtgenoten. -/
-  geboren : List Datum := []
+  geborenEen : Datum
+  geborenAnder : Datum
   /-- Het huwelijk is al ontbonden. -/
   ontbonden : Bool := false
   /-- Art. 1:73: de stoornis is voorbij. -/
@@ -85,7 +85,7 @@ structure Nietigheidsfeiten where
 
 /-- Art. 1:74: is er een echtgenoot die bij de voltrekking te jong was (art. 1:31) en die leeftijd "op de dag van het verzoek" nog niet heeft? Waren zij allebei te jong, dan telt ieder voor zich. -/
 @[artikel "1:74"]
-def Nietigheidsfeiten.nogTeJong (f : Nietigheidsfeiten) : Bool := f.geboren.any fun g => !g.leeftijdBereikt f.voltrokkenOp 18 && !g.leeftijdBereikt f.verzoekOp 18
+def Nietigheidsfeiten.nogTeJong (f : Nietigheidsfeiten) : Bool := [f.geborenEen, f.geborenAnder].any fun g => !g.leeftijdBereikt f.voltrokkenOp 18 && !g.leeftijdBereikt f.verzoekOp 18
 
 /-- Art. 1:75 lid 1 en 2: sinds wanneer is de toestemmingsgerechtigde bekend met het huwelijk? Vanaf de dag die blijkt, of eerder als het vermoeden van lid 2 dat meebrengt: vanaf de voltrekking
 hier te lande of de inschrijving hier. Wie het vermoeden weerlegt, houdt alleen de gebleken dag over. -/
@@ -152,10 +152,12 @@ structure Nietigheidsverzoek where
 def art1_76_nietigVerklaren (f : Nietigheidsfeiten) (verzoek : Option Nietigheidsverzoek) (geding : Option Opheffingsgeding) : Bool :=
   verzoek.any (fun v => art1_69_76_kanVragen v.grond f v.verzoeker && v.bewezen) || geding.any (·.nietig)
 
-/-- **De rechter verklaart een huwelijk nooit uit zichzelf nietig**: zonder verzoek kan het alleen in een geding over een stuiting dat al liep en dat de opposant voortzet. -/
-theorem art1_76_nooitAmbtshalve (f : Nietigheidsfeiten) (g : Option Opheffingsgeding) (h : art1_76_nietigVerklaren f none g = true) :
-    ∃ x, g = some x ∧ x.hangendeBijVoltrekking = true ∧ x.voortgezetDoorOpposant = true ∧ x.gegrond = true := by
-  cases g <;> simp_all [art1_76_nietigVerklaren, Opheffingsgeding.nietig]
+/-- **De rechter verklaart een huwelijk nooit uit zichzelf nietig**: zonder verzoek kan het alleen in een geding over een stuiting dat al liep en dat de opposant voortzet, en
+dan moet het ook als de stuiting nog openstond en gegrond is. -/
+theorem art1_76_nooitAmbtshalve (f : Nietigheidsfeiten) (g : Option Opheffingsgeding) :
+    art1_76_nietigVerklaren f none g = true ↔
+      ∃ x, g = some x ∧ x.stuiting.staatOpen = true ∧ x.hangendeBijVoltrekking = true ∧ x.voortgezetDoorOpposant = true ∧ x.gegrond = true := by
+  cases g <;> simp [art1_76_nietigVerklaren, Opheffingsgeding.nietig, and_assoc]
 
 /-- **Dreigend ongeluk stopt een huwelijk wel vooraf, niet achteraf** (art. 1:51 lid 2 tegenover art. 1:72): de broer van wie het treft mag stuiten, maar na de voltrekking kan niemand er
 nietigverklaring om vragen. -/
@@ -186,19 +188,19 @@ theorem art1_69_lid2_eigenBand (f : Nietigheidsfeiten) :
   simp [art1_69_76_kanVragen, art1_69_bevoegd, Bandsoort.beletsel]
 
 /-- **Een curator die in beroep gaat maar dat de ambtenaar niet laat weten, kan het huwelijk later niet laten vernietigen**, ook niet als hij gelijk krijgt (art. 1:39 lid 2). Zegde hij het op tijd
-aan, of vernietigde het gerechtshof de toestemming voordat zij trouwden, dan kan hij dat wel. -/
+aan, of vernietigde het gerechtshof de toestemming voordat zij trouwden, dan kan hij dat wel. Een aanzegging van vóór de beschikking telt niet. Bij art. 1:38 is het hetzelfde. -/
 theorem art1_39_lid2_nietAangezegd :
     let t (aangezegd : Option Dag) (vernietigd : Datum) : Rechterstoestemming := { beschikking := Datum.nr ⟨2024, 3, 1⟩, aangezegdOp := aangezegd, vernietigdOp := some vernietigd.nr }
-    let kan (b : Rechterstoestemming) := art1_69_76_kanVragen (.beletsel .toestemmingCurateleDrankOfDrugs)
-      { voltrokkenOp := ⟨2024, 4, 1⟩, verzoekOp := ⟨2024, 5, 10⟩, hierVoltrokken := true, eigenBeroep := some b } .toestemmingsgerechtigde
-    kan (t none ⟨2024, 5, 1⟩) = false ∧ kan (t (some (Datum.nr ⟨2024, 3, 15⟩)) ⟨2024, 5, 1⟩) = true ∧ kan (t (some (Datum.nr ⟨2024, 3, 18⟩)) ⟨2024, 5, 1⟩) = false ∧
-      kan (t none ⟨2024, 3, 28⟩) = true := by decide +kernel
+    let kan (b : Rechterstoestemming) := [Huwelijksbeletsel.toestemmingCurateleDrankOfDrugs, .toestemmingCurateleToestand].map fun beletsel => art1_69_76_kanVragen (.beletsel beletsel)
+      { voltrokkenOp := ⟨2024, 4, 1⟩, verzoekOp := ⟨2024, 5, 10⟩, geborenEen := ⟨1990, 1, 1⟩, geborenAnder := ⟨1991, 1, 1⟩, hierVoltrokken := true, eigenBeroep := some b } .toestemmingsgerechtigde
+    kan (t none ⟨2024, 5, 1⟩) = [false, false] ∧ kan (t (some (Datum.nr ⟨2024, 3, 15⟩)) ⟨2024, 5, 1⟩) = [true, true] ∧ kan (t (some (Datum.nr ⟨2024, 3, 18⟩)) ⟨2024, 5, 1⟩) = [false, false] ∧
+      kan (t (some (Datum.nr ⟨2024, 2, 29⟩)) ⟨2024, 5, 1⟩) = [false, false] ∧ kan (t none ⟨2024, 3, 28⟩) = [true, true] := by decide +kernel
 
 /-- **Bij een huwelijk in Nederland begint de termijn van drie maanden vanzelf**, tenzij de curator het vermoeden weerlegt. Getrouwd op 2 december 2024: 2 maart 2025 is een zondag, dus op maandag
 3 maart kan het nog en op 4 maart niet meer. Bij een huwelijk in het buitenland telt de inschrijving hier. -/
 theorem art1_75_vermoeden :
     let kan (f : Nietigheidsfeiten) := art1_69_76_kanVragen (.beletsel .toestemmingCurateleToestand) f .toestemmingsgerechtigde
-    let f (op : Datum) : Nietigheidsfeiten := { voltrokkenOp := ⟨2024, 12, 2⟩, verzoekOp := op, hierVoltrokken := true }
+    let f (op : Datum) : Nietigheidsfeiten := { voltrokkenOp := ⟨2024, 12, 2⟩, verzoekOp := op, geborenEen := ⟨1990, 1, 1⟩, geborenAnder := ⟨1991, 1, 1⟩, hierVoltrokken := true }
     kan (f ⟨2025, 3, 3⟩) = true ∧ kan (f ⟨2025, 3, 4⟩) = false ∧ kan { f ⟨2025, 3, 4⟩ with vermoedenWeerlegd := true } = true ∧
       kan { f ⟨2025, 3, 4⟩ with vermoedenWeerlegd := true, geblekenBekendOp := some (Datum.nr ⟨2024, 12, 2⟩) } = false ∧ kan { f ⟨2025, 3, 4⟩ with hierVoltrokken := false } = true ∧
       kan { f ⟨2025, 3, 4⟩ with hierVoltrokken := false, hierIngeschrevenOp := some (Datum.nr ⟨2024, 12, 2⟩) } = false ∧ kan { f ⟨2025, 3, 3⟩ with goedgekeurd := true } = false := by decide +kernel
@@ -211,16 +213,15 @@ theorem art1_69_broer (f : Nietigheidsfeiten) (h : f.ontbonden = false) :
   simp [Opposant.magStuiten, Opposant.magStuiten.magNaaste, Verwantschap.broerOfZus, Verwantschap.rechteLijn, art1_69_76_kanVragen, art1_69_bevoegd, h]
 
 /-- **Een kindhuwelijk is na de achttiende verjaardag niet meer aan te tasten wegens de leeftijd**, door niemand. Was er dwang, dan blijft die weg wel open. -/
-theorem art1_74_naAchttien (f : Nietigheidsfeiten) (v : Nietigheidsverzoeker) (h : ∀ g ∈ f.geboren, g.leeftijdBereikt f.verzoekOp 18 = true) :
+theorem art1_74_naAchttien (f : Nietigheidsfeiten) (v : Nietigheidsverzoeker) (h : f.geborenEen.leeftijdBereikt f.verzoekOp 18 = true)
+    (k : f.geborenAnder.leeftijdBereikt f.verzoekOp 18 = true) :
     art1_69_76_kanVragen (.beletsel .leeftijd) f v = false ∧ (f.samenZonderDwang < 36 → art1_69_76_kanVragen .dwang f .getroffenEchtgenoot = true) := by
-  have n : f.nogTeJong = false := by
-    simp only [Nietigheidsfeiten.nogTeJong, List.any_eq_false]
-    intro g hg; simp [h g hg]
+  have n : f.nogTeJong = false := by simp [Nietigheidsfeiten.nogTeJong, h, k]
   simp [art1_69_76_kanVragen, n]
 
 /-- **Trouwden zij allebei te jong, dan is het huwelijk pas veilig als ook de jongste achttien is.** -/
 theorem art1_74_beidenTeJong :
-    let kan (op : Datum) := art1_69_76_kanVragen (.beletsel .leeftijd) { voltrokkenOp := ⟨2024, 2, 9⟩, verzoekOp := op, geboren := [⟨2006, 6, 1⟩, ⟨2007, 6, 1⟩] } .openbaarMinisterie
+    let kan (op : Datum) := art1_69_76_kanVragen (.beletsel .leeftijd) { voltrokkenOp := ⟨2024, 2, 9⟩, verzoekOp := op, geborenEen := ⟨2006, 6, 1⟩, geborenAnder := ⟨2007, 6, 1⟩ } .openbaarMinisterie
     kan ⟨2024, 7, 1⟩ = true ∧ kan ⟨2025, 5, 31⟩ = true ∧ kan ⟨2025, 6, 1⟩ = false := by decide +kernel
 
 /-- Tegen een schijnhuwelijk kan alleen het openbaar ministerie op; ook de bedrogen echtgenoot niet. -/
@@ -268,22 +269,23 @@ def Nietigverklaring.gevolg (n : Nietigverklaring) (op : Dag) (b : Betrokkene) :
   else none
 
 /-- Art. 1:77 lid 2 onder b: ook een echtgenoot te goeder trouw krijgt geen gemeenschap van goederen als het huwelijk nietig is "wegens het bestaan van een vroeger huwelijk of een eerder
-geregistreerd partnerschap". -/
-@[artikel "1:77" 2]
-def Nietigverklaring.gemeenschap (n : Nietigverklaring) (op : Dag) (teGoederTrouw : Bool) : Bool :=
-  n.gevolg op (.echtgenoot teGoederTrouw) == some .alsEchtscheiding && n.grond != .beletsel .alGehuwd && n.grond != .beletsel .alGeregistreerd
+geregistreerd partnerschap". `none`: de nietigverklaring werkt nog niet, en de gemeenschap bestaat gewoon door. -/
+@[artikel "1:77" 1, artikel "1:77" 2]
+def Nietigverklaring.gemeenschap (n : Nietigverklaring) (op : Dag) (teGoederTrouw : Bool) : Option Bool :=
+  (n.gevolg op (.echtgenoot teGoederTrouw)).map fun g => g == .alsEchtscheiding && n.grond != .beletsel .alGehuwd && n.grond != .beletsel .alGeregistreerd
 
-/-- **Zolang er nog beroep mogelijk is, verandert er voor niemand iets.** -/
-theorem art1_77_lid1_gewijsde (n : Nietigverklaring) (op : Dag) (b : Betrokkene) (h : ∀ d, n.krachtVanGewijsde = some d → op < d) : n.gevolg op b = none := by
+/-- **Zolang er nog beroep mogelijk is, verandert er voor niemand iets**, ook niet voor de gemeenschap van goederen. -/
+theorem art1_77_lid1_gewijsde (n : Nietigverklaring) (op : Dag) (b : Betrokkene) (t : Bool) (h : ∀ d, n.krachtVanGewijsde = some d → op < d) :
+    n.gevolg op b = none ∧ n.gemeenschap op t = none := by
   cases k : n.krachtVanGewijsde with
-  | none => simp [Nietigverklaring.gevolg, k]
-  | some d => simp [Nietigverklaring.gevolg, k, Nat.not_le.2 (h d k)]
+  | none => simp [Nietigverklaring.gemeenschap, Nietigverklaring.gevolg, k]
+  | some d => simp [Nietigverklaring.gemeenschap, Nietigverklaring.gevolg, k, Nat.not_le.2 (h d k)]
 
 /-- **Kinderen uit een bigaam huwelijk houden hun ouders; de bedrogen echtgenoot verliest de gemeenschap.** Bij een huwelijk onder dwang houdt een echtgenoot te goeder trouw die wel. -/
 theorem art1_77_bigamie :
     let n (g : Nietigheidsgrond) : Nietigverklaring := { grond := g, krachtVanGewijsde := some 100 }
-    (n (.beletsel .alGehuwd)).gevolg 100 .kind = some .alsEchtscheiding ∧ (n (.beletsel .alGehuwd)).gemeenschap 100 true = false ∧ (n (.beletsel .alGeregistreerd)).gemeenschap 100 true = false ∧
-      (n .dwang).gemeenschap 100 true = true ∧ (n .dwang).gemeenschap 100 false = false := by decide
+    (n (.beletsel .alGehuwd)).gevolg 100 .kind = some .alsEchtscheiding ∧ (n (.beletsel .alGehuwd)).gemeenschap 100 true = some false ∧
+      (n (.beletsel .alGeregistreerd)).gemeenschap 100 true = some false ∧ (n .dwang).gemeenschap 100 true = some true ∧ (n .dwang).gemeenschap 100 false = some false := by decide
 
 /-- **Een koper te goeder trouw houdt wat hij vóór de inschrijving kreeg, en niet wat hij daarna kreeg.** Per recht wordt gekeken; wie van de nietigheid wist, houdt niets. -/
 theorem art1_77_lid2_derde :

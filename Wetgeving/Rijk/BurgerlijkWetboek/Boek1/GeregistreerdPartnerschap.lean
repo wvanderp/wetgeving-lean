@@ -75,9 +75,9 @@ theorem art1_80a_zoalsHuwelijk (h : Huwelijksvoornemen) (d : Huwelijksdossier) (
 /-- **Twee dagen na de melding kan een partnerschap nog niet worden geregistreerd, en met een openstaande stuiting ook later niet.** Een jawoord is niet nodig, twee getuigen wel. -/
 theorem art1_80a_lid5_wachten :
     let h (op : Datum) : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := op }
-    let d : Huwelijksdossier := { gemeente := "Zwolle", gemeld := Datum.nr ⟨2024, 2, 9⟩ }
+    let d : Huwelijksdossier := { gemeente := "Zwolle", gemeld := some (Datum.nr ⟨2024, 2, 9⟩) }
     let v : Voltrekking := { ambtenaarVan := "Zwolle", getuigen := 2, jawoordEen := { neemtAan := false } }
-    let s : Huwelijksstuiting := { opposant := .huidigePartner .partnerschap, grond := .beletsel .alGeregistreerd, betekendIn := some "Zwolle", woonplaatsGekozenIn := some "Zwolle" }
+    let s : Huwelijksstuiting := { opposant := .huidigePartner .partnerschap, grond := .beletsel .alGeregistreerd, huwelijksgemeente := "Zwolle", betekendIn := some "Zwolle", woonplaatsGekozenIn := some "Zwolle" }
     art1_80a_registreren (h ⟨2024, 2, 11⟩) d v true true = false ∧ art1_80a_registreren (h ⟨2024, 2, 23⟩) d v true true = true ∧
       art1_80a_registreren (h ⟨2024, 2, 23⟩) { d with stuitingen := [s] } v true true = false ∧
       art1_80a_registreren (h ⟨2024, 2, 23⟩) { d with stuitingen := [{ s with opheffingen := [.verklaringBijNotaris] }] } v true true = true ∧
@@ -87,11 +87,17 @@ theorem art1_80a_lid5_wachten :
 @[artikel "1:80a" 4, artikel "1:80a" 6]
 def art1_80a_lid6_nietig (f : Nietigheidsfeiten) (verzoek : Option Nietigheidsverzoek) (geding : Option Opheffingsgeding) : Bool := art1_76_nietigVerklaren f verzoek geding
 
-/-- **Alleen het openbaar ministerie kan een schijnpartnerschap laten vernietigen**, en een partner die onder dwang tekende kan het tot hij drie jaar zonder dwang heeft samengewoond. -/
+/-- **Alleen het openbaar ministerie kan een schijnpartnerschap laten vernietigen**, en een partner die onder dwang tekende kan het tot hij drie jaar zonder dwang heeft samengewoond. Registreert de
+ambtenaar terwijl de rechter nog over een stuiting beslist, dan is ook dat nietig als de stuiting gegrond blijkt. -/
 theorem art1_80a_lid6_wie (f : Nietigheidsfeiten) (v : Nietigheidsverzoeker) :
     (art1_80a_lid6_nietig f (some { verzoeker := v, grond := .schijnhuwelijk }) none = true ↔ v = .openbaarMinisterie) ∧
-      (art1_80a_lid6_nietig f (some { verzoeker := .getroffenEchtgenoot, grond := .dwang }) none = true ↔ f.samenZonderDwang < 36) := by
-  simp [art1_80a_lid6_nietig, art1_76_nietigVerklaren, art1_69_76_kanVragen]
+      (art1_80a_lid6_nietig f (some { verzoeker := .getroffenEchtgenoot, grond := .dwang }) none = true ↔ f.samenZonderDwang < 36) ∧
+      (let s : Huwelijksstuiting := { opposant := .huidigePartner .partnerschap, grond := .beletsel .alGeregistreerd, huwelijksgemeente := "Zwolle", betekendIn := some "Zwolle", woonplaatsGekozenIn := some "Zwolle" }
+       art1_80a_lid6_nietig f none (some { stuiting := s }) = true) := by
+  refine ⟨by simp [art1_80a_lid6_nietig, art1_76_nietigVerklaren, art1_69_76_kanVragen], by simp [art1_80a_lid6_nietig, art1_76_nietigVerklaren, art1_69_76_kanVragen], ?_⟩
+  intro s
+  have h : Opheffingsgeding.nietig { stuiting := s } = true := by decide +kernel
+  simp [art1_80a_lid6_nietig, art1_76_nietigVerklaren, h]
 
 /-- Art. 1:80a lid 7: het bewijs van een hier aangegaan partnerschap, met art. 1:78 en 1:79. `akte`: de akte van registratie. -/
 @[artikel "1:80a" 7]
@@ -101,6 +107,15 @@ def art1_80a_lid7_bewezen (inNederlandAangegaan akte registerOfAkteOntbreekt uit
 /-- **Wie alleen kan laten zien dat hij als partner werd gezien, bewijst geen partnerschap**: er moet een akte zijn, tenzij het register of de akte ontbreekt. -/
 theorem art1_80a_lid7_akte (r u g : Bool) (h : art1_80a_lid7_bewezen true false r u g = some true) : r = true ∧ u = true ∧ g = true := by
   revert h; cases r <;> cases u <;> cases g <;> simp [art1_80a_lid7_bewezen, art1_78_79_bewezen]
+
+/-- Art. 1:80a lid 7 met art. 1:80: wordt betwist dat een kind met uiterlijk bezit van staat uit het partnerschap is geboren, dan bewijst het openlijk samenleven van zijn ouders als partners dat. -/
+@[artikel "1:80a" 7]
+def art1_80a_lid7_uitPartnerschap (kindBezitVanStaat oudersOpenlijkAlsPartners : Bool) : Bool := art1_80_uitHuwelijk kindBezitVanStaat oudersOpenlijkAlsPartners
+
+/-- **Voor het kind telt het openlijk samenleven, voor de partners zelf niet**: zonder akte is het partnerschap niet bewezen, terwijl wel vaststaat dat het kind eruit is geboren. -/
+theorem art1_80a_lid7_kind (b : Bool) :
+    art1_80a_lid7_uitPartnerschap b true = b ∧ art1_80a_lid7_uitPartnerschap b false = false ∧ art1_80a_lid7_bewezen true false false true true = some false := by
+  cases b <;> decide
 
 /-- Art. 1:80b: titel 6, 7 en 8 (rechten en plichten, gemeenschap, huwelijkse voorwaarden) gelden ook voor partners, zonder de scheiding van tafel en bed. -/
 @[artikel "1:80b"]
@@ -137,23 +152,42 @@ theorem art1_80c_naamMetKinderen (n : Bool) :
     art1_9_lid2_kanOntnemen (.geeindigd Partnerschapseinde.ontbindingDoorRechter.voorNaamgebruik n) true true = !n ∧
       art1_9_lid2_kanOntnemen (.geeindigd (.echtscheiding true) n) true true = false := by cases n <;> exact ⟨rfl, rfl⟩
 
-/-- Art. 1:80c lid 1 onder a en b: hoe en wanneer het partnerschap met een vermiste eindigt. `overleden`: de dag waarop hij werkelijk stierf. `nieuweBand`: de dag waarop de achtergebleven partner
-een nieuw partnerschap of huwelijk aanging, nadat de vermissing (art. 1:413) of het overlijden (art. 1:426) was vastgesteld. Is de vermiste dan "nog in leven", dan eindigt het "door de
-voltrekking" daarvan; anders was het al door zijn dood geëindigd. -/
+/-- De feiten rond een vermiste echtgenoot of partner. -/
+@[artikel "1:80c" 1, artikel "1:149"]
+structure Vermistepartner where
+  /-- De dag waarop zijn vermissing (afdeling 2 van titel 18, art. 1:413) of zijn overlijden (afdeling 3, art. 1:426) werd vastgesteld. -/
+  vastgesteld : Option Dag
+  /-- De dag waarop hij werkelijk stierf. -/
+  overleden : Option Dag := none
+  /-- De dag waarop de achterblijver een nieuw huwelijk of partnerschap aanging. -/
+  nieuweBand : Option Dag
+  deriving DecidableEq, Repr
+
+/-- Art. 1:80c lid 1 onder b en 1:149 onder b: eindigt de oude band "door de voltrekking" van de nieuwe, en wanneer? Alleen als de vermissing of het overlijden toen was vastgesteld en de vermiste
+"nog in leven is op de dag waarop" de achterblijver de nieuwe band aanging. -/
+@[artikel "1:80c" 1, artikel "1:149"]
+def Vermistepartner.eindeDoorNieuweBand (v : Vermistepartner) : Option Dag := v.nieuweBand.filter fun d => v.vastgesteld.any (· ≤ d) && v.overleden.all (d ≤ ·)
+
+/-- Art. 1:80c lid 1 onder a en b: hoe en wanneer het partnerschap met een vermiste eindigt: door de nieuwe band, of anders door zijn dood. -/
 @[artikel "1:80c" 1]
-def art1_80c_eindeNaVermissing (overleden nieuweBand : Option Dag) : Option (Partnerschapseinde × Dag) :=
-  match nieuweBand with
-  | some d => if overleden.all (d ≤ ·) then some (.nieuweRelatieNaVermissing, d) else overleden.map (.dood, ·)
-  | none => overleden.map (.dood, ·)
+def art1_80c_eindeNaVermissing (v : Vermistepartner) : Option (Partnerschapseinde × Dag) :=
+  match v.eindeDoorNieuweBand with
+  | some d => some (.nieuweRelatieNaVermissing, d)
+  | none => v.overleden.map (.dood, ·)
 
 /-- **Wie na een vermissing opnieuw trouwt, houdt niet twee partners**: leeft de vermiste nog, dan eindigt het oude partnerschap op de dag van de nieuwe band. Trouwt de achterblijver niet, dan
-loopt het partnerschap met een levende vermiste door. -/
-theorem art1_80c_vermist (d e : Dag) :
-    art1_80c_eindeNaVermissing none (some d) = some (.nieuweRelatieNaVermissing, d) ∧ art1_80c_eindeNaVermissing none none = none ∧
-      (e < d → art1_80c_eindeNaVermissing (some e) (some d) = some (.dood, e)) ∧ (d ≤ e → art1_80c_eindeNaVermissing (some e) (some d) = some (.nieuweRelatieNaVermissing, d)) := by
-  refine ⟨rfl, rfl, fun h => ?_, fun h => ?_⟩
-  · simp [art1_80c_eindeNaVermissing, Nat.not_le.2 h]
-  · simp [art1_80c_eindeNaVermissing, h]
+loopt het partnerschap met een levende vermiste door. Dat gebeurt ook als hij opnieuw trouwt zonder dat de vermissing is vastgesteld. -/
+theorem art1_80c_vermist (v w d e : Dag) (h : v ≤ d) (l : d < w) :
+    art1_80c_eindeNaVermissing { vastgesteld := some v, nieuweBand := some d } = some (.nieuweRelatieNaVermissing, d) ∧
+      art1_80c_eindeNaVermissing { vastgesteld := some v, nieuweBand := none } = none ∧ art1_80c_eindeNaVermissing { vastgesteld := none, nieuweBand := some d } = none ∧
+      art1_80c_eindeNaVermissing { vastgesteld := some w, nieuweBand := some d } = none ∧
+      (e < d → art1_80c_eindeNaVermissing { vastgesteld := some v, overleden := some e, nieuweBand := some d } = some (.dood, e)) ∧
+      (d ≤ e → art1_80c_eindeNaVermissing { vastgesteld := some v, overleden := some e, nieuweBand := some d } = some (.nieuweRelatieNaVermissing, d)) := by
+  refine ⟨?_, rfl, rfl, ?_, fun k => ?_, fun k => ?_⟩
+  · simp [art1_80c_eindeNaVermissing, Vermistepartner.eindeDoorNieuweBand, Option.filter, h]
+  · simp [art1_80c_eindeNaVermissing, Vermistepartner.eindeDoorNieuweBand, Option.filter, Nat.not_le.2 l]
+  · simp [art1_80c_eindeNaVermissing, Vermistepartner.eindeDoorNieuweBand, Option.filter, Nat.not_le.2 k]
+  · simp [art1_80c_eindeNaVermissing, Vermistepartner.eindeDoorNieuweBand, Option.filter, h, k]
 
 /-- Waarover de overeenkomst gaat. -/
 @[artikel "1:80d" 1]

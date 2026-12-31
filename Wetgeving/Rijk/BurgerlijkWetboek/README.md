@@ -121,10 +121,15 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:39 lid 2**: ook de curator bij 1:38 verliest door het verzuim van de aanzegging het recht om nietigverklaring te vragen, al spreekt het lid van "zijn toestemming" (`art1_39_lid2_nietAangezegd`). Andere
   lezing: alleen de curator bij 1:37.
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
+- **1:44 lid 1**: het voornemen is pas "kenbaar gemaakt" als alle gegevens die nodig zijn, zijn verstrekt; dan pas beginnen de termijnen van 1:46, 1:49 en 1:62 (`art1_44_neefEnNicht`). Andere lezing: ook een
+  onvolledige melding telt.
 - **1:46 en 1:49 lid 2**: "te rekenen vanaf de datum waarop" telt de dag van de melding mee, dus op dezelfde datum een jaar (of achttien maanden) later is het te laat (`art1_46_62_venster`, `art1_49_vanafMelding`),
   net als bij 1:19k lid 3. Andere lezing: op die datum kan het nog.
+- **1:48**: bij het aangaan van een partnerschap (1:80a lid 5) hoort de rechtbank het ook als de kinderen uit een vorig partnerschap komen (`art1_48_naPartnerschap`). Andere lezing: alleen bij kinderen uit een
+  vorig huwelijk.
 - **1:49a lid 4**: de verklaring van huwelijksbevoegdheid vervalt zes maanden na de afgifte op hetzelfde uur, want dit lid telt vanaf het "tijdstip" (`art1_49a_tijdstip`). Bestaat de datum niet, dan op de laatste
   dag van die maand.
+- **1:54 lid 1**: een stuiting in de gemeente die toen was aangewezen, blijft gelden als het paar daarna een andere gemeente kiest (`art1_56_andereGemeente`). Andere lezing: dan moet opnieuw worden gestuit.
 - **1:54 lid 2**: een stuiting van iemand die daartoe niet bevoegd is, is nietig, omdat hij geen hoedanigheid kan vermelden die hem de bevoegdheid geeft (`art1_54_55_inZwolle`). Andere lezing: zij houdt het huwelijk
   tegen tot zij is opgeheven.
 - **1:64**: precies zes getuigen. Ook in een bijzonder huis is de voltrekking openbaar (`art1_63_64_plaats`); andere lezing: daar hoeft dat niet.

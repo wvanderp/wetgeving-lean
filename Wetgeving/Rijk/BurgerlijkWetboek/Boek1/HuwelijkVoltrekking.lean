@@ -49,6 +49,8 @@ def Aktepartner.sterk (p : Aktepartner) (op : Dag) : Bool := sterkVerblijfsrecht
 @[artikel "1:44" 1]
 structure Meldsituatie where
   voornemen : Huwelijksvoornemen
+  /-- De dag waarop zij de gegevens verstrekken; niet de trouwdag. -/
+  op : Dag
   /-- c: iemand die had moeten toestemmen, is overleden. -/
   toestemmerOverleden : Bool := false
   eerdereRelatie : Bool := false
@@ -61,7 +63,7 @@ structure Meldsituatie where
   deriving Repr
 
 /-- Art. 1:44 lid 1 onder a tot en met j: welke gegevens zijn nodig? Toestemming is alleen bij curatele vereist (art. 1:37 en 1:38); een ontheffing alleen voor broers en zussen door adoptie (art.
-1:41 lid 2). -/
+1:41 lid 2). Het verblijfsrecht (onder i) telt zoals het bij de melding is; voor de trouwdag gaat de ambtenaar het opnieuw na (art. 1:58). -/
 @[artikel "1:44" 1]
 def Huwelijksgegeven.nodig (s : Meldsituatie) : Huwelijksgegeven → Bool
   | .persoonEnVerwantschap | .getuigen | .gemeenteVanVoltrekking => true
@@ -71,7 +73,7 @@ def Huwelijksgegeven.nodig (s : Meldsituatie) : Huwelijksgegeven → Bool
   | .opgehevenStuiting => s.gestuit
   | .ontheffingMinister => s.metGevolmachtigde || s.voornemen.verwantschappen.any fun b => b.doorAdoptie && b.weg.broerOfZus
   | .vrijstellingWachttijd => s.vrijstellingVerkregen
-  | .geenSchijnhuwelijk => !(s.partnerEen.sterk s.voornemen.op.nr && s.partnerAnder.sterk s.voornemen.op.nr)
+  | .geenSchijnhuwelijk => !(s.partnerEen.sterk s.op && s.partnerAnder.sterk s.op)
 
 /-- De gegevens van art. 1:44 lid 1 onder a–j. -/
 def Huwelijksgegeven.alle : List Huwelijksgegeven :=
@@ -82,24 +84,6 @@ def Huwelijksgegeven.alle : List Huwelijksgegeven :=
 @[artikel "1:44" 1]
 def Huwelijksvoornemen.griffieRaadplegen (h : Huwelijksvoornemen) : Bool := h.een.toestemmingKantonrechter.isSome || h.ander.toestemmingKantonrechter.isSome
 
-/-- Art. 1:44 lid 1: is de melding rond? Alle gegevens die nodig zijn, zijn verstrekt, en een rechterlijke toestemming is bij de griffie nagegaan. -/
-@[artikel "1:44" 1]
-def Meldsituatie.rond (s : Meldsituatie) (verstrekt : List Huwelijksgegeven) (griffieGeraadpleegd : Bool) : Bool :=
-  (Huwelijksgegeven.alle.filter (·.nodig s)).all verstrekt.contains && (!s.voornemen.griffieRaadplegen || griffieGeraadpleegd)
-
-/-- **Een beschikking van de kantonrechter is niet genoeg: de ambtenaar vraagt het ook na bij de griffie.** Stemt de curator toe, dan hoeft dat niet. -/
-theorem art1_44_griffie (s : Meldsituatie) (t : Rechterstoestemming) (h : s.voornemen.een.toestemmingKantonrechter = some t) (v : List Huwelijksgegeven) :
-    s.rond v false = false ∧ (s.voornemen.ander.toestemmingKantonrechter = none →
-      { s.voornemen with een := { s.voornemen.een with toestemmingKantonrechter := none, toestemmingCurator := true } }.griffieRaadplegen = false) := by
-  simp +contextual [Meldsituatie.rond, Huwelijksvoornemen.griffieRaadplegen, h]
-
-/-- **Een Nederlander die met iemand zonder sterk verblijfsrecht trouwt, verklaart dat het geen schijnhuwelijk is; twee Nederlanders niet.** Zonder die verklaring is de melding niet rond. -/
-theorem art1_44_schijnverklaring :
-    let h : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 9⟩ }
-    let gewoon : List Huwelijksgegeven := [.persoonEnVerwantschap, .getuigen, .gemeenteVanVoltrekking]
-    let s : Meldsituatie := { voornemen := h, partnerAnder := ⟨false, { status := .andere }⟩ }
-    ({ voornemen := h } : Meldsituatie).rond gewoon false = true ∧ s.rond gewoon false = false ∧ s.rond (.geenSchijnhuwelijk :: gewoon) false = true := by decide +kernel
-
 /-- Wat zij onder a over hun verwantschap verklaren. -/
 @[artikel "1:44" 1]
 inductive Verwantschapsverklaring where
@@ -109,8 +93,70 @@ inductive Verwantschapsverklaring where
   | beedigd
   deriving DecidableEq, Repr
 
+/-- Art. 1:44 lid 1 onder a: welke van de twee verklaringen hoort bij dit paar? -/
 @[artikel "1:44" 1]
 def Huwelijksvoornemen.verwantschapsverklaring (h : Huwelijksvoornemen) : Verwantschapsverklaring := if h.verklaringNodig then .beedigd else .nietVerwant
+
+/-- Wat zij bij de melding aan de ambtenaar geven. -/
+@[artikel "1:44" 1]
+structure Meldingsstukken where
+  gegevens : List Huwelijksgegeven
+  verwantschap : Verwantschapsverklaring := .nietVerwant
+  /-- Onder b: de ambtenaar heeft een rechterlijke toestemming bij de griffie nagegaan. -/
+  griffieGeraadpleegd : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 1:44 lid 1: is de melding rond? Alle gegevens die nodig zijn, zijn verstrekt, zij gaven de juiste verklaring over hun verwantschap, naaste verwanten in de zijlijn ieder onder ede
+(art. 1:41a), en een rechterlijke toestemming is bij de griffie nagegaan. -/
+@[artikel "1:44" 1, artikel "1:41a"]
+def Meldsituatie.rond (s : Meldsituatie) (m : Meldingsstukken) : Bool :=
+  (Huwelijksgegeven.alle.filter (·.nodig s)).all m.gegevens.contains && m.verwantschap == s.voornemen.verwantschapsverklaring && (m.verwantschap == .nietVerwant || s.voornemen.beidenVerklaard) &&
+    (!s.voornemen.griffieRaadplegen || m.griffieGeraadpleegd)
+
+/-- De dag waarop het voornemen "kenbaar is gemaakt", waarop de termijnen van art. 1:46, 1:49 lid 2 en 1:62 beginnen. Gekozen lezing: pas als de melding rond is, want de gegevens worden verstrekt
+"ten behoeve van het kenbaar maken". Andere lezing: ook een onvolledige melding telt. -/
+@[artikel "1:44" 1, artikel "1:46", artikel "1:62" 1]
+def Meldsituatie.kenbaarOp (s : Meldsituatie) (m : Meldingsstukken) : Option Dag := if s.rond m then some s.op else none
+
+/-- **Een beschikking van de kantonrechter is niet genoeg: de ambtenaar vraagt het ook na bij de griffie.** Stemt de curator toe, dan hoeft dat niet. -/
+theorem art1_44_griffie (s : Meldsituatie) (t : Rechterstoestemming) (h : s.voornemen.een.toestemmingKantonrechter = some t) (m : Meldingsstukken) :
+    s.rond { m with griffieGeraadpleegd := false } = false ∧ (s.voornemen.ander.toestemmingKantonrechter = none →
+      { s.voornemen with een := { s.voornemen.een with toestemmingKantonrechter := none, toestemmingCurator := true } }.griffieRaadplegen = false) := by
+  simp +contextual [Meldsituatie.rond, Huwelijksvoornemen.griffieRaadplegen, h]
+
+/-- **Een Nederlander die met iemand zonder sterk verblijfsrecht trouwt, verklaart dat het geen schijnhuwelijk is; twee Nederlanders niet.** Het verblijfsrecht bij de melding beslist: een
+vergunning onder b die pas voor de trouwdag van 9 maart ingaat, helpt niet, en een die dan al is verlopen, wel. -/
+theorem art1_44_schijnverklaring :
+    let h : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 3, 9⟩ }
+    let gewoon : List Huwelijksgegeven := [.persoonEnVerwantschap, .getuigen, .gemeenteVanVoltrekking]
+    let gemeld := Datum.nr ⟨2024, 2, 9⟩
+    let s (v : Vreemdelingenwet2000.Verblijf) : Meldsituatie := { voornemen := h, op := gemeld, partnerAnder := ⟨false, v⟩ }
+    let vergund (vanaf : Datum) (tot : Option Dag) : Vreemdelingenwet2000.Verblijf := { status := .andere, vergunningen := [{ soort := .regulierOnbepaald, vanaf := vanaf.nr, tot := tot }] }
+    ({ voornemen := h, op := gemeld } : Meldsituatie).rond { gegevens := gewoon } = true ∧ (s { status := .andere }).rond { gegevens := gewoon } = false ∧
+      (s { status := .andere }).rond { gegevens := .geenSchijnhuwelijk :: gewoon } = true ∧ (s (vergund ⟨2024, 3, 1⟩ none)).rond { gegevens := gewoon } = false ∧
+      (s (vergund ⟨2023, 3, 1⟩ (some (Datum.nr ⟨2024, 3, 1⟩)))).rond { gegevens := gewoon } = true := by decide +kernel
+
+/-- **Welke stukken nog meer nodig zijn, hangt van het geval af** (art. 1:44 lid 1 onder b, c, e, f en g): de toestemming alleen bij curatele, een ontheffing alleen voor broer en zus door adoptie
+of bij een gevolmachtigde, en de rest alleen als het speelt. -/
+theorem art1_44_lid1_naargelang :
+    let h : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 9⟩ }
+    let s : Meldsituatie := { voornemen := h, op := 0 }
+    let extra (s : Meldsituatie) := Huwelijksgegeven.alle.filter fun g => g.nodig s && !g.nodig { voornemen := h, op := 0 }
+    let verwant (w : Verwantschap) (adoptie : Bool) : Meldsituatie := { s with voornemen := { h with verwantschappen := [{ weg := w, doorAdoptie := adoptie }] } }
+    extra { s with voornemen := { h with ander := { h.ander with curatele := some .drankOfDrugs } } } = [.toestemmingen] ∧
+      extra { s with voornemen := { h with een := { h.een with curatele := some .toestand } } } = [.toestemmingen] ∧
+      extra { s with toestemmerOverleden := true } = [.overledenToestemmers] ∧ extra { s with eerdereRelatie := true } = [.eerdereRelaties] ∧ extra { s with gestuit := true } = [.opgehevenStuiting] ∧
+      extra { s with metGevolmachtigde := true } = [.ontheffingMinister] ∧ extra (verwant ⟨1, 1⟩ true) = [.ontheffingMinister] ∧ extra (verwant ⟨1, 1⟩ false) = [] ∧ extra (verwant ⟨0, 1⟩ true) = [] ∧
+      extra { s with vrijstellingVerkregen := true } = [.vrijstellingWachttijd] := by decide +kernel
+
+/-- **Neef en nicht die alleen melden dat zij geen verwanten zijn, of van wie er maar een onder ede verklaarde, hebben hun voornemen nog niet kenbaar gemaakt**; de wachttijd loopt dan niet. -/
+theorem art1_44_neefEnNicht :
+    let s (een ander : Option Toestemmingsverklaring) : Meldsituatie :=
+      { voornemen := { een := { geboren := ⟨1990, 1, 1⟩, verklaring41a := een }, ander := { geboren := ⟨1991, 1, 1⟩, verklaring41a := ander }, op := ⟨2024, 3, 9⟩,
+                       verwantschappen := [{ weg := ⟨2, 2⟩ }] }, op := 100 }
+    let m : Meldingsstukken := { gegevens := Huwelijksgegeven.alle, verwantschap := .beedigd }
+    (s none none).kenbaarOp { m with verwantschap := .nietVerwant } = none ∧ (s (some {}) none).kenbaarOp m = none ∧ (s (some {}) (some {})).kenbaarOp m = some 100 ∧
+      (s (some {}) (some {})).kenbaarOp { m with gegevens := [.persoonEnVerwantschap] } = none := by decide +kernel
 
 /-- **Wie bij de melding moet zweren, mag niet trouwen zolang niet allebei dat hebben gedaan.** -/
 theorem art1_44_beedigd (h : Huwelijksvoornemen) (n : h.verwantschapsverklaring = .beedigd) (v : h.beidenVerklaard = false) : h.magTrouwen = false := by
@@ -190,13 +236,18 @@ theorem art1_46_62_venster :
     let mag (d : Datum) := binnenHuwelijksvenster (Datum.nr ⟨2024, 2, 9⟩) d.nr
     mag ⟨2024, 2, 22⟩ = false ∧ mag ⟨2024, 2, 23⟩ = true ∧ mag ⟨2025, 2, 8⟩ = true ∧ mag ⟨2025, 2, 9⟩ = false := by decide +kernel
 
-/-- Art. 1:48: wil iemand hertrouwen die gezag heeft over kinderen "uit een vorig huwelijk", dan laat de ambtenaar dat "onverwijld" weten aan de rechtbank van de woonplaats van die ouder. `gezagOverKinderenUit`: uit
-welke eerdere banden die kinderen komen. Na een geregistreerd partnerschap zegt de tekst het niet, maar art. 1:80a lid 5 past de bepaling wel op het aangaan van een partnerschap toe. -/
-@[artikel "1:48"]
-def art1_48_kennisgeving (hertrouwt : Bool) (gezagOverKinderenUit : List Bandsoort) : Bool := hertrouwt && gezagOverKinderenUit.contains .huwelijk
+/-- Art. 1:48: wil iemand hertrouwen die gezag heeft over kinderen "uit een vorig huwelijk", dan laat de ambtenaar dat "onverwijld" weten aan de rechtbank van de woonplaats van die ouder.
+`gaatAan`: wat hij wil aangaan. `gezagOverKinderenUit`: uit welke eerdere banden de kinderen komen over wie hij gezag heeft. Bij een huwelijk telt naar de letter alleen een vorig huwelijk. Op een
+partnerschap is het artikel van overeenkomstige toepassing (art. 1:80a lid 5). Gekozen lezing: daar telt ook een vorig partnerschap. Andere lezing: ook daar telt alleen een vorig huwelijk. -/
+@[artikel "1:48", artikel "1:80a" 5]
+def art1_48_kennisgeving (gaatAan : Bandsoort) (gezagOverKinderenUit : List Bandsoort) : Bool :=
+  gezagOverKinderenUit.any fun vorig => vorig == .huwelijk || gaatAan == .partnerschap
 
-/-- **Trouwt een ouder met kinderen uit een eerder partnerschap, dan hoort de rechtbank het naar de letter niet**; met kinderen uit een eerder huwelijk wel. -/
-theorem art1_48_naPartnerschap : art1_48_kennisgeving true [.partnerschap] = false ∧ art1_48_kennisgeving true [.partnerschap, .huwelijk] = true ∧ art1_48_kennisgeving false [.huwelijk] = false := by decide
+/-- **Trouwt een ouder met kinderen uit een eerder partnerschap, dan hoort de rechtbank het naar de letter niet**; laat hij zich opnieuw registreren, dan wel. Met kinderen uit een eerder huwelijk
+hoort zij het altijd, en zonder gezag over zulke kinderen nooit. -/
+theorem art1_48_naPartnerschap (b : Bandsoort) :
+    art1_48_kennisgeving .huwelijk [.partnerschap] = false ∧ art1_48_kennisgeving .partnerschap [.partnerschap] = true ∧ art1_48_kennisgeving b [.partnerschap, .huwelijk] = true ∧
+      art1_48_kennisgeving b [] = false := by cases b <;> decide
 
 /-- Wat verloofden met elkaar hebben afgesproken. -/
 @[artikel "1:49" 1]
@@ -313,9 +364,9 @@ def Bevoegdheidsverzoek.afgeven (v : Bevoegdheidsverzoek) : Bool :=
 /-- **Wie in Utrecht trouwt, of er niet om vraagt, krijgt geen verklaring van huwelijksbevoegdheid**, en wie eerder getrouwd was pas als de ontbinding is nagegaan. -/
 theorem art1_49a_wanneer :
     let h : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 9⟩ }
-    let v : Bevoegdheidsverzoek := { situatie := { voornemen := h }, nagegaan := [.uitMelding .persoonEnVerwantschap] }
+    let v : Bevoegdheidsverzoek := { situatie := { voornemen := h, op := 0 }, nagegaan := [.uitMelding .persoonEnVerwantschap] }
     v.afgeven = true ∧ { v with trouwtBuitenNederland := false }.afgeven = false ∧ { v with zelfVerzocht := false }.afgeven = false ∧ { v with nederlander := false }.afgeven = false ∧
-      { v with situatie := { voornemen := h, eerdereRelatie := true } }.afgeven = false ∧ { v with geboorteverklaring := true }.afgeven = false ∧ { v with nagegaan := [] }.afgeven = false := by
+      { v with situatie := { voornemen := h, op := 0, eerdereRelatie := true } }.afgeven = false ∧ { v with geboorteverklaring := true }.afgeven = false ∧ { v with nagegaan := [] }.afgeven = false := by
   decide +kernel
 
 /-- Een tijdstip: de dag en de minuut van die dag. -/
@@ -482,6 +533,9 @@ structure Huwelijksstuiting where
   opposant : Opposant
   grond : Stuitingsgrond
   machtigingRechtbank : Bool := false
+  /-- Lid 1: de gemeente "waar het huwelijk zal worden voltrokken", zoals die bij de stuiting was aangewezen. Gekozen lezing: wijst het paar later een andere gemeente aan, dan blijft de stuiting
+  geldig en houdt zij het huwelijk ook daar tegen. Andere lezing: er moet dan opnieuw worden gestuit. -/
+  huwelijksgemeente : String
   /-- Lid 1: betekend aan de ambtenaar van de burgerlijke stand van deze gemeente. -/
   betekendIn : Option String
   /-- Lid 2: de akte kiest woonplaats in deze gemeente. -/
@@ -508,8 +562,8 @@ inductive Stuitingsgebrek where
 /-- Art. 1:54: de gebreken van deze stuiting. Gekozen lezing: wie volgens art. 1:51–1:53 niet mag stuiten, kan ook geen hoedanigheid vermelden die hem de bevoegdheid geeft. Andere lezing: zijn
 stuiting houdt het huwelijk tegen tot zij is opgeheven. -/
 @[artikel "1:54" 1, artikel "1:54" 2, artikel "1:54" 3]
-def Huwelijksstuiting.gebreken (s : Huwelijksstuiting) (huwelijksgemeente : String) : List Stuitingsgebrek :=
-  (if s.betekendIn == some huwelijksgemeente then [] else [.nietBetekend]) ++ (if s.woonplaatsGekozenIn == some huwelijksgemeente then [] else [.geenWoonplaatsGekozen]) ++
+def Huwelijksstuiting.gebreken (s : Huwelijksstuiting) : List Stuitingsgebrek :=
+  (if s.betekendIn == some s.huwelijksgemeente then [] else [.nietBetekend]) ++ (if s.woonplaatsGekozenIn == some s.huwelijksgemeente then [] else [.geenWoonplaatsGekozen]) ++
     (if s.grondenVermeld then [] else [.geenGronden]) ++
     (if s.hoedanigheidVermeld && s.opposant.magStuiten s.grond s.machtigingRechtbank then [] else [.geenHoedanigheid]) ++
     (if s.afschriftAanPartij then [] else [.geenAfschriftAanPartij])
@@ -522,16 +576,15 @@ def Stuitingsgebrek.fataal : Stuitingsgebrek → Bool
 
 /-- Art. 1:54: is de stuiting geldig gedaan? -/
 @[artikel "1:54" 1, artikel "1:54" 2]
-def Huwelijksstuiting.geldig (s : Huwelijksstuiting) (huwelijksgemeente : String) : Bool := !(s.gebreken huwelijksgemeente).any (·.fataal)
+def Huwelijksstuiting.geldig (s : Huwelijksstuiting) : Bool := !s.gebreken.any (·.fataal)
 
 /-- Art. 1:54–1:56: staat de stuiting nog open? Zij is geldig gedaan en niet opgeheven. -/
 @[artikel "1:54", artikel "1:55", artikel "1:56"]
-def Huwelijksstuiting.staatOpen (s : Huwelijksstuiting) (huwelijksgemeente : String) : Bool :=
-  s.geldig huwelijksgemeente && !s.opheffingen.any (·.geldig huwelijksgemeente)
+def Huwelijksstuiting.staatOpen (s : Huwelijksstuiting) : Bool := s.geldig && !s.opheffingen.any (·.geldig s.huwelijksgemeente)
 
 /-- **Het afschrift aan de partij is verplicht, maar de stuiting staat of valt er niet mee.** -/
-theorem art1_54_lid3_afschrift (s : Huwelijksstuiting) (g : String) :
-    .geenAfschriftAanPartij ∈ { s with afschriftAanPartij := false }.gebreken g ∧ { s with afschriftAanPartij := false }.staatOpen g = { s with afschriftAanPartij := true }.staatOpen g := by
+theorem art1_54_lid3_afschrift (s : Huwelijksstuiting) :
+    .geenAfschriftAanPartij ∈ { s with afschriftAanPartij := false }.gebreken ∧ { s with afschriftAanPartij := false }.staatOpen = { s with afschriftAanPartij := true }.staatOpen := by
   constructor
   · simp [Huwelijksstuiting.gebreken]
   · simp [Huwelijksstuiting.staatOpen, Huwelijksstuiting.geldig, Huwelijksstuiting.gebreken, Stuitingsgebrek.fataal]
@@ -539,10 +592,10 @@ theorem art1_54_lid3_afschrift (s : Huwelijksstuiting) (g : String) :
 /-- **Een vader stuit het huwelijk van zijn minderjarige dochter in Zwolle.** Betekent hij de akte in Assen, kiest hij daar woonplaats of noemt hij geen gronden, dan is de stuiting nietig.
 Intrekken kan in persoon in Zwolle of bij een notaris, niet bij de ambtenaar in Assen; een beschikking helpt pas als er geen beroep meer openstaat. -/
 theorem art1_54_55_inZwolle :
-    let s : Huwelijksstuiting := { opposant := .bloedverwant ⟨0, 1⟩ .een, grond := .beletsel .leeftijd, betekendIn := some "Zwolle", woonplaatsGekozenIn := some "Zwolle" }
-    let na (o : Opheffing) := { s with opheffingen := [o] }.staatOpen "Zwolle"
-    s.staatOpen "Zwolle" = true ∧ { s with betekendIn := some "Assen" }.staatOpen "Zwolle" = false ∧ { s with woonplaatsGekozenIn := some "Assen" }.staatOpen "Zwolle" = false ∧
-      { s with grondenVermeld := false }.staatOpen "Zwolle" = false ∧ { s with hoedanigheidVermeld := false }.staatOpen "Zwolle" = false ∧ { s with opposant := .ander }.staatOpen "Zwolle" = false ∧
+    let s : Huwelijksstuiting := { opposant := .bloedverwant ⟨0, 1⟩ .een, grond := .beletsel .leeftijd, huwelijksgemeente := "Zwolle", betekendIn := some "Zwolle", woonplaatsGekozenIn := some "Zwolle" }
+    let na (o : Opheffing) := { s with opheffingen := [o] }.staatOpen
+    s.staatOpen = true ∧ { s with betekendIn := some "Assen" }.staatOpen = false ∧ { s with woonplaatsGekozenIn := some "Assen" }.staatOpen = false ∧
+      { s with grondenVermeld := false }.staatOpen = false ∧ { s with hoedanigheidVermeld := false }.staatOpen = false ∧ { s with opposant := .ander }.staatOpen = false ∧
       na (.betekendeAkte "Zwolle") = false ∧ na (.betekendeAkte "Assen") = true ∧ na (.verklaringBijAmbtenaar "Zwolle" true) = false ∧ na (.verklaringBijAmbtenaar "Zwolle" false) = true ∧
       na (.verklaringBijAmbtenaar "Assen" true) = true ∧ na .verklaringBijNotaris = false ∧ na (.beschikking true true) = false ∧ na (.beschikking true false) = true ∧
       na (.beschikking false true) = true := by decide +kernel
@@ -552,7 +605,6 @@ theorem art1_54_55_inZwolle :
 structure Opheffingsgeding where
   /-- De stuiting zoals zij was bij de voltrekking. -/
   stuiting : Huwelijksstuiting
-  gemeente : String
   /-- Het geding liep nog toen het huwelijk werd voltrokken. -/
   hangendeBijVoltrekking : Bool := true
   /-- Voortgezet "op verlangen van de opposant". -/
@@ -563,12 +615,15 @@ structure Opheffingsgeding where
 
 /-- Art. 1:56, tweede zin: wordt het huwelijk nietig verklaard? -/
 @[artikel "1:56"]
-def Opheffingsgeding.nietig (g : Opheffingsgeding) : Bool := g.stuiting.staatOpen g.gemeente && g.hangendeBijVoltrekking && g.voortgezetDoorOpposant && g.gegrond
+def Opheffingsgeding.nietig (g : Opheffingsgeding) : Bool := g.stuiting.staatOpen && g.hangendeBijVoltrekking && g.voortgezetDoorOpposant && g.gegrond
 
-/-- **Zonder een lopend geding maakt een genegeerde stuiting het huwelijk niet via art. 1:56 nietig**, ook niet als zij gegrond was; dan blijft art. 1:69 over. -/
-theorem art1_56_hangende (g : Opheffingsgeding) (h : g.hangendeBijVoltrekking = false ∨ g.voortgezetDoorOpposant = false ∨ g.gegrond = false ∨ g.stuiting.staatOpen g.gemeente = false) :
-    g.nietig = false := by
-  rcases h with h | h | h | h <;> simp [Opheffingsgeding.nietig, h]
+/-- **Trouwt een meisje van zestien terwijl de rechter nog over de stuiting van haar vader beslist, dan wordt het huwelijk nietig verklaard als hij doorzet en gelijk krijgt.** Zonder een lopend
+geding maakt een genegeerde stuiting het huwelijk niet via art. 1:56 nietig, ook niet als zij gegrond was; dan blijft art. 1:69 over. -/
+theorem art1_56_hangende :
+    let s : Huwelijksstuiting := { opposant := .bloedverwant ⟨0, 1⟩ .een, grond := .beletsel .leeftijd, huwelijksgemeente := "Zwolle", betekendIn := some "Zwolle", woonplaatsGekozenIn := some "Zwolle" }
+    let g : Opheffingsgeding := { stuiting := s }
+    g.nietig = true ∧ { g with hangendeBijVoltrekking := false }.nietig = false ∧ { g with voortgezetDoorOpposant := false }.nietig = false ∧ { g with gegrond := false }.nietig = false ∧
+      { g with stuiting := { s with opheffingen := [.verklaringBijNotaris] } }.nietig = false := by decide +kernel
 
 /-! ## De voltrekking (art. 1:58–1:68) -/
 
@@ -587,7 +642,7 @@ def art1_58_weigeringen (een ander : Aktepartner) (op : Dag) (oordeelSchijnhuwel
 weg naar de rechter en een afschrift aan de Immigratie- en Naturalisatiedienst (art. 1:18c lid 3). -/
 theorem art1_58_lid2_mededeling (een ander : Aktepartner) (op : Dag) (m : Weigeringsmededeling) (n : een.nederlander = true) (v : m.voldoet [.openbareOrde] = true) :
     (ander.nederlander = true → art1_58_weigeringen een ander op true = []) ∧
-      (ander.sterk op = false → art1_58_weigeringen een ander op true = [.openbareOrde] ∧ m.schriftelijk = true ∧ m.aan.contains .immigratiedienst = true) := by
+      (ander.sterk op = false → art1_58_weigeringen een ander op true = [.openbareOrde] ∧ m.schriftelijk = true ∧ m.noemtVoorziening = true ∧ m.aan.contains .immigratiedienst = true) := by
   constructor
   · intro a; simp [art1_58_weigeringen, art1_18c_weigeringen, Aktepartner.sterk, sterkVerblijfsrecht, n, a]
   · intro a
@@ -733,19 +788,24 @@ theorem art1_66_volmacht (v : Voltrekking) (g : String) (a b c : Bool) (h : { v 
   simp only [Voltrekking.vormInOrde, Huwelijksverschijning.inOrde, Bool.and_eq_true] at h
   exact ⟨h.1.1.2.1.1, h.1.1.2.1.2, h.1.1.2.2⟩
 
-/-- **Zegt een van beiden geen ja, dan verklaart de ambtenaar hen niet verbonden en maakt hij geen akte op.** Zeggen zij allebei ja, dan is de voltrekking pas volgens de regels als hij beide doet. -/
+/-- **Zegt een van beiden geen ja, of belooft hij niet de huwelijkse plichten te vervullen, dan verklaart de ambtenaar hen niet verbonden en maakt hij geen akte op.** Zeggen zij allebei ja, dan is
+de voltrekking pas volgens de regels als hij beide doet. -/
 theorem art1_67_lid2_naJawoord (v : Voltrekking) (g : String) :
-    { v with jawoordAnder := { neemtAan := false } }.slothandelingen = [] ∧ { v with jawoordEen := { zalPlichtenVervullen := false } }.volgensRegels g = false ∧
+    ((v.slothandelingen = [] ∧ v.volgensRegels g = false) ∨ v.jawoordEen = {} ∧ v.jawoordAnder = {}) ∧
       { v with daarna := [.verbondenVerklaard] }.volgensRegels g = false ∧ { v with daarna := [.akteOpgemaakt] }.volgensRegels g = false := by
-  refine ⟨by simp [Voltrekking.slothandelingen, Voltrekking.jawoord], by simp [Voltrekking.volgensRegels, Voltrekking.jawoord], ?_, ?_⟩ <;>
-    cases h : v.jawoord <;> simp_all [Voltrekking.volgensRegels, Voltrekking.slothandelingen, Voltrekking.jawoord]
+  refine ⟨?_, ?_, ?_⟩
+  · rcases a : v.jawoordEen with ⟨x, y⟩
+    rcases b : v.jawoordAnder with ⟨z, w⟩
+    cases x <;> cases y <;> cases z <;> cases w <;> simp [Voltrekking.slothandelingen, Voltrekking.volgensRegels, Voltrekking.jawoord, a, b]
+  all_goals cases h : v.jawoord <;> simp_all [Voltrekking.volgensRegels, Voltrekking.slothandelingen, Voltrekking.jawoord]
 
 /-- Wat er tussen de melding en de voltrekking of registratie speelt. -/
 @[artikel "1:46", artikel "1:56", artikel "1:58" 1, artikel "1:58" 2, artikel "1:62"]
 structure Huwelijksdossier where
   /-- De aangewezen gemeente. -/
   gemeente : String
-  gemeld : Dag
+  /-- De dag waarop het voornemen kenbaar is gemaakt (`Meldsituatie.kenbaarOp`); `none`: nog niet. -/
+  gemeld : Option Dag
   /-- Art. 1:62 lid 2: vrijstelling van de wachttijd. -/
   vrijstelling : Bool := false
   stuitingen : List Huwelijksstuiting := []
@@ -761,7 +821,7 @@ structure Huwelijksdossier where
 Dit geldt ook voor een geregistreerd partnerschap (art. 1:80a lid 4 en 5). -/
 @[artikel "1:46", artikel "1:56", artikel "1:58" 1, artikel "1:58" 2, artikel "1:62"]
 def Huwelijksdossier.vrij (d : Huwelijksdossier) (op : Dag) : Bool :=
-  !d.stuitingen.any (·.staatOpen d.gemeente) && binnenHuwelijksvenster d.gemeld op d.vrijstelling &&
+  !d.stuitingen.any (·.staatOpen) && d.gemeld.any (binnenHuwelijksvenster · op d.vrijstelling) &&
     (!(d.partnerEen.verblijfOpnieuwNagaan || d.partnerAnder.verblijfOpnieuwNagaan) || d.verblijfOpnieuwNagegaan) &&
     (art1_58_weigeringen d.partnerEen d.partnerAnder op d.oordeelSchijnhuwelijk).isEmpty
 
@@ -771,14 +831,27 @@ def magVoltrekken (h : Huwelijksvoornemen) (d : Huwelijksdossier) : Bool := h.ma
 
 /-- **Zolang één stuiting openstaat, mag het huwelijk niet worden voltrokken** (art. 1:56); een nietige of opgeheven stuiting houdt niets tegen. -/
 theorem art1_56_stuitingTelt (h : Huwelijksvoornemen) (d : Huwelijksdossier) (s : Huwelijksstuiting) :
-    magVoltrekken h { d with stuitingen := s :: d.stuitingen } = (!s.staatOpen d.gemeente && magVoltrekken h d) := by
-  cases c : s.staatOpen d.gemeente <;> simp [magVoltrekken, Huwelijksdossier.vrij, c]
+    magVoltrekken h { d with stuitingen := s :: d.stuitingen } = (!s.staatOpen && magVoltrekken h d) := by
+  cases c : s.staatOpen <;> simp [magVoltrekken, Huwelijksdossier.vrij, c]
+
+/-- **Uitwijken naar een andere gemeente helpt niet tegen een stuiting**: is in Zwolle geldig gestuit, dan mag het paar ook in Assen niet trouwen. -/
+theorem art1_56_andereGemeente (h : Huwelijksvoornemen) (d : Huwelijksdossier) (s : Huwelijksstuiting) (m : s ∈ d.stuitingen) (o : s.staatOpen = true) (g : String) :
+    magVoltrekken h { d with gemeente := g } = false := by
+  have a : d.stuitingen.any (·.staatOpen) = true := List.any_eq_true.2 ⟨s, m, o⟩
+  simp [magVoltrekken, Huwelijksdossier.vrij, a]
+
+/-- **Met vrijstelling van het openbaar ministerie kan een paar op de dag van de melding trouwen** (art. 1:62 lid 2), zonder pas veertien dagen later. Zonder melding kan het nooit. -/
+theorem art1_62_lid2_vrijstelling :
+    let h (op : Datum) : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := op }
+    let d : Huwelijksdossier := { gemeente := "Zwolle", gemeld := some (Datum.nr ⟨2024, 2, 9⟩) }
+    magVoltrekken (h ⟨2024, 2, 9⟩) { d with vrijstelling := true } = true ∧ magVoltrekken (h ⟨2024, 2, 9⟩) d = false ∧ magVoltrekken (h ⟨2024, 2, 23⟩) d = true ∧
+      magVoltrekken (h ⟨2025, 2, 9⟩) { d with vrijstelling := true } = false ∧ magVoltrekken (h ⟨2024, 2, 23⟩) { d with gemeld := none, vrijstelling := true } = false := by decide +kernel
 
 /-- **Trouwt een Nederlander met iemand die hier alleen op een visum is, dan kijkt de ambtenaar eerst opnieuw naar het verblijfsrecht** (art. 1:58 lid 1). Bij twee Nederlanders hoeft dat niet en
 telt ook een vermoeden van schijn niet. -/
 theorem art1_58_lid1_opnieuw :
     let h : Huwelijksvoornemen := { een := { geboren := ⟨1990, 1, 1⟩ }, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 3, 9⟩ }
-    let d : Huwelijksdossier := { gemeente := "Zwolle", gemeld := Datum.nr ⟨2024, 2, 9⟩ }
+    let d : Huwelijksdossier := { gemeente := "Zwolle", gemeld := some (Datum.nr ⟨2024, 2, 9⟩) }
     let visum : Aktepartner := ⟨false, { status := .andere }⟩
     magVoltrekken h d = true ∧ magVoltrekken h { d with oordeelSchijnhuwelijk := true } = true ∧ magVoltrekken h { d with partnerAnder := visum } = false ∧
       magVoltrekken h { d with partnerAnder := visum, verblijfOpnieuwNagegaan := true } = true ∧
