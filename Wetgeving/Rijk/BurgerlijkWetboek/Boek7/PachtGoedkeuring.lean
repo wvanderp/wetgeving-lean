@@ -23,13 +23,16 @@ geen map in Lean, dus er is hier geen `vereist` naar gelegd.
 
 **Andere regelingen en artikelen die ontbreken.**
 - 7:327 en 7:393 staan in `boek7.xml` en zijn gelezen. De AMvB's die zij noemen (7:327 lid 1 en 7:393 lid 3), en het
-  grondkamerbesluit van 7:327 lid 3, zijn niet gelezen en niet opgehaald. Het getal `hoogsteToegelaten` is invoer. Bij
-  `art7_319_lid1_a` staan `vereist`-regels naar 7:327 lid 1 en lid 3 en naar 7:393 lid 3.
+  grondkamerbesluit van 7:327 lid 3, zijn niet gelezen en niet opgehaald. Het getal `hoogsteToegelaten` is invoer. Er staat
+  geen `vereist` naar deze AMvB's: `controleer` weigert een `vereist` naar een regeling die in Lean nog niet bestaat, en
+  een `vereist` binnen het BW kan alleen naar een artikel dat er al is. Het verband staat hier en in de docstring van
+  `art7_319_lid1_a`.
 - 7:393 staat in afdeling 12 (bijzondere pachtovereenkomsten), paragraaf 2 (verpachting binnen reservaten). Lid 1: de
   vergoeding onder 7:389 lid 2 onder c is geen pachtprijs. Lid 2: zij kan niet hoger zijn dan de pachtprijs van een door
   de grondkamer goedgekeurde overeenkomst. Lid 3: de AMvB over de hoogst toelaatbare vergoeding. Onderdeel a van 7:319 lid 1
   noemt "393" zonder lid; de grens komt uit lid 3.
-- 7:325 (de duur, volgende afdeling): `vereist` bij `art7_322_lid1_gevolg` (lid 1) en `art7_322_lid2_eerder` (lid 2).
+- 7:325 (de duur, volgende afdeling): `art7_322_lid1_gevolg` en `art7_322_lid2_eerder` verwijzen er in de docstring naar.
+  Zodra titel 5 afdeling 4 er is, koppelt die afdeling dat met een rekenregel, geen `vereist` binnen het BW.
 - 7:389 lid 2 noemt 7:319 lid 1 onder b (bepaalde natuurverplichtingen gelden niet als buitensporig). Dat hoort bij 7:389;
   hier is onderdeel b de invoer zonder die uitzondering.
 - Gecontroleerd op de tekst: 7:296 e.v. komt in 7:319 niet voor.
@@ -188,9 +191,6 @@ Geen uitzondering in de leden 2 t/m 5. -/
 @[artikel "7:319" 1]
 def art7_319_lid1_a (v : Goedkeuringsvraag) : Bool := decide (v.hoogsteToegelaten < v.waarde)
 
-vereist BurgerlijkWetboek art "7:327" lid 1 voor art7_319_lid1_a omdat "de hoogst toelaatbare pachtprijs bij AMvB; lid 3 (nadere regels van de grondkamers) hoort erbij"
-vereist BurgerlijkWetboek art "7:327" lid 3 voor art7_319_lid1_a omdat "nadere regels van de grondkamers per gebied, bij besluit en na een jaar vervallend; het besluit is geen regeling in Lean"
-vereist BurgerlijkWetboek art "7:393" lid 3 voor art7_319_lid1_a omdat "de hoogst toelaatbare vergoeding bij AMvB; lid 2 begrenst de vergoeding op de pachtprijs van de goedgekeurde overeenkomst"
 
 /-- Art. 7:319 lid 1 onder b: de overige verplichtingen voor de pachter zijn buitensporig. Open norm. Geen uitzondering
 in de leden 2 t/m 5; lid 2 helpt hier niet. -/
@@ -602,7 +602,6 @@ def art7_322_lid1_gevolg (h : Pachthandeling) (aangegaan : Dag) (eersteInzending
     | some d => !art7_321_binnenTwee aangegaan d
   if decide (h = .aangaan) && nietTijdig && !goedgekeurd then some ⟨false, true, false⟩ else none
 
-vereist BurgerlijkWetboek art "7:325" voor art7_322_lid1_gevolg omdat "de duur die na goedkeuring ingaat bij de aanvang van het pachtjaar na de inzending; volgende afdeling"
 
 /-- **Zonder tijdige inzending is de pacht voor onbepaalde tijd, niet opzegbaar, en vordert de verpachter geen betaling,
 zolang de grondkamer niet heeft goedgekeurd. Een tijdige eerste inzending houdt dat tegen; een latere niet.** -/
@@ -629,7 +628,6 @@ bedoelde duur op een eerder tijdstip ingaat. -/
 @[artikel "7:322" 2]
 def art7_322_lid2_eerder (verzoekVanPartij bijzonderGeval : Bool) : Bool := verzoekVanPartij && bijzonderGeval
 
-vereist BurgerlijkWetboek art "7:325" voor art7_322_lid2_eerder omdat "de in art. 7:325 bedoelde duur, die op verzoek eerder ingaat; volgende afdeling"
 
 /-- **De grondkamer kan de duur alleen naar voren halen op verzoek én in een bijzonder geval.** -/
 theorem art7_322_lid2_bijzonder :
