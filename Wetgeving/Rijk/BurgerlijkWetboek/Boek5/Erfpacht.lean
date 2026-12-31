@@ -97,10 +97,10 @@ def Erfpachtopzegging.betekendAanAllen (o : Erfpachtopzegging) : Bool := !o.gron
 @[artikel "5:87" 1, artikel "5:87" 2, artikel "5:87" 3, artikel "5:88" 1]
 def Erfpachtopzegging.geldig (o : Erfpachtopzegging) : Bool := o.grond.bevoegd o.op && o.exploot && o.termijnGehaald && o.betekendAanAllen
 
-/-- Art. 5:88 lid 2: de bewaarder weigert de inschrijving als bij tekortschieten de betekeningen niet zijn overgelegd. -/
+/-- Art. 5:88 lid 2: de bewaarder weigert de inschrijving als bij tekortschieten de betekeningen niet zijn overgelegd: dan ontbreekt een nodig stuk (art. 3:19 lid 1). De opzegging zelf moet een exploot zijn (lid 1). -/
 @[artikel "5:88" 2]
 def Erfpachtopzegging.aanbieding (o : Erfpachtopzegging) (betekeningenOvergelegd : Bool) (dag : Dag) (minuut : Nat) : Aanbieding :=
-  { dag, minuut, stukkenVolledig := !o.grond.isTekortkoming || o.betekendAanIngeschrevenen.isEmpty || betekeningenOvergelegd, andereVereistenVervuld := true }
+  { dag, minuut, nodigeStukkenAangeboden := !o.grond.isTekortkoming || o.betekendAanIngeschrevenen.isEmpty || betekeningenOvergelegd, stukkenVoldoen := o.exploot, andereVereistenVervuld := true }
 
 /-- Een canontermijn die op 1 januari van het jaar betaald had moeten zijn en niet is betaald. -/
 def onbetaaldeCanon (jaar : Nat) : Canontermijn := { jaar, betaling := { opeisbaar := Datum.nr ⟨jaar, 1, 1⟩, oorzaak := { schuld := true }, gronden := [.termijn (Datum.nr ⟨jaar, 1, 1⟩)] } }
@@ -399,6 +399,6 @@ theorem art5_91_alGegeven : Toestemming.gegeven.vervangbaar = false ∧ Toestemm
 
 /-- **Zijn er twee banken ingeschreven, dan moet de eigenaar aan allebei laten betekenen**; staat er niemand ingeschreven, dan hoeft er niets bij de inschrijving te worden overgelegd. -/
 theorem art5_87_beideBanken : let o : Erfpachtopzegging := { grond := .doorErfpachter false, op := Datum.nr ⟨2026, 3, 2⟩, tegen := Datum.nr ⟨2027, 6, 1⟩ }
-    { o with grond := .tekortkoming [] true, betekendAanIngeschrevenen := [some (Datum.nr ⟨2026, 3, 3⟩), none] }.betekendAanAllen = false ∧ ({ o with grond := .tekortkoming [] true }.aanbieding false o.op 0).stukkenVolledig = true := by decide +kernel
+    { o with grond := .tekortkoming [] true, betekendAanIngeschrevenen := [some (Datum.nr ⟨2026, 3, 3⟩), none] }.betekendAanAllen = false ∧ ({ o with grond := .tekortkoming [] true }.aanbieding false o.op 0).nodigeStukkenAangeboden = true := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

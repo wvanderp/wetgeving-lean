@@ -150,7 +150,7 @@ theorem art7_104_lid2_zesMaanden : let i := Datum.nr ⟨2026, 3, 2⟩; let na :=
 
 /-- Art. 7:104 lid 3: is de huurkoper beschermd tegen een feit dat niet in het register stond? Zijn inschrijving telt als een verkrijging van een registergoed (art. 3:24, 3:25 en 3:26). -/
 @[artikel "7:104" 3]
-def huurkoperVertrouwtRegister (akteIngeschreven : Bool) (f : VerzwegenFeit) (kende : Bool) : Bool := akteIngeschreven && !art3_24_tegenwerpbaar f kende
+def huurkoperVertrouwtRegister (akteIngeschreven : Bool) (f : VerzwegenFeit) (kende : Bool) : Bool := !art3_24_tegenwerpbaar f { bijzondereTitel := true, ingeschreven := akteIngeschreven, kende }
 
 /-- Een verzwegen hypotheek raakt de ingeschreven huurkoper niet, tenzij hij haar kende. Staat zijn akte niet in het register, dan heeft hij die bescherming niet. -/
 theorem art7_104_lid3_verzwegen (k : Bool) : huurkoperVertrouwtRegister true .anderInschrijfbaar false = true ∧ huurkoperVertrouwtRegister true .anderInschrijfbaar true = false ∧ huurkoperVertrouwtRegister false .anderInschrijfbaar k = false ∧ huurkoperVertrouwtRegister true .nietInschrijfbaar false = false := by cases k <;> decide

@@ -301,24 +301,26 @@ def Wijzigingsuitspraak.stand (w : Wijzigingsuitspraak) (d : Dag) : Contractstan
 theorem art6_260_uitstappen : let w : Wijzigingsuitspraak := { uitspraak := 100, uitstapTot := some 130 }
     w.stand 130 = .ongewijzigd ∧ w.stand 131 = .gewijzigd ∧ ({ w with uitgestaptOp := some 120 } : Wijzigingsuitspraak).stand 125 = .geheelOntbonden ∧ ({ w with uitgestaptOp := some 131 } : Wijzigingsuitspraak).stand 140 = .gewijzigd := by decide
 
-/-- Art. 6:260 lid 3 en 5: kan de uitspraak of een ander feit dat een ingeschreven contract wijzigt of beëindigt, worden ingeschreven? Een uitspraak alleen als zij in kracht van gewijsde is of uitvoerbaar bij voorraad, zoals ook art. 3:17
-lid 1 onder e zegt. -/
+/-- Art. 6:260 lid 3 en 5: kan de uitspraak of een ander feit dat een ingeschreven contract wijzigt of beëindigt, worden ingeschreven? Een uitspraak alleen als zij in kracht van gewijsde is of uitvoerbaar bij voorraad; de verklaringen
+van de griffier uit art. 3:17 lid 1 onder e noemt dit artikel niet. -/
 @[artikel "6:260" 3, artikel "6:260" 5]
-def art6_260_inschrijfbaar (contractIngeschreven : Bool) (f : InschrijfbaarFeit) : Bool := contractIngeschreven && match f with
-  | .uitspraak vast => InschrijfbaarFeit.inschrijfbaar (.uitspraak vast) false
+def art6_260_inschrijfbaar (contractIngeschreven : Bool) (f : InschrijfbaarFeit) (inKrachtVanGewijsde : Bool) : Bool := contractIngeschreven && match f with
+  | .uitspraak u => u.uitvoerbaarBijVoorraad || inKrachtVanGewijsde
   | _ => true
 
 /-- Art. 6:260 lid 4: wie zijn met een dagvaarding aan de gekozen woonplaats (art. 6:252 lid 2) mee gedagvaard? Alle rechtverkrijgenden die geen nieuwe inschrijving namen. -/
 @[artikel "6:260" 4]
 def art6_260_lid4_meeGedagvaard (aanGekozenWoonplaats nieuweInschrijving : Bool) : Bool := aanGekozenWoonplaats && !nieuweInschrijving
 
-/-- Art. 6:260 lid 4 met art. 3:29 lid 3: de termijn voor verzet loopt ook als het vonnis niet in persoon is betekend. -/
+/-- Art. 6:260 lid 4 met art. 3:29 lid 3: de termijn voor verzet loopt ook als het vonnis niet in persoon is betekend, tenzij de rechter nadere maatregelen beval en daaraan niet is voldaan. -/
 @[artikel "6:260" 4]
-def art6_260_lid4_verzetTot (betekend : Dag) : Option Dag := verzetNaBetekening false betekend
+def art6_260_lid4_verzetTot (m : Betekeningsmaatregel) (inPersoon : Bool) (betekend : Dag) : Option Dag := art3_29_lid3_verzetTot m inPersoon betekend
 
 /-- **Een gewijzigd contract hoort in het register, maar pas als het vonnis vaststaat.** Wie een recht overnam zonder zich in te schrijven, hoort het proces misschien niet, maar is wel gedagvaard. -/
-theorem art6_260_register (d : Dag) : art6_260_inschrijfbaar true (.uitspraak false) = false ∧ art6_260_inschrijfbaar true (.uitspraak true) = true ∧ art6_260_inschrijfbaar true .rechtshandeling = true ∧ art6_260_inschrijfbaar false (.uitspraak true) = false ∧
-    art6_260_lid4_meeGedagvaard true false = true ∧ art6_260_lid4_meeGedagvaard true true = false ∧ (art6_260_lid4_verzetTot d).isSome = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, (art3_29_brievenbus d false).1⟩
+theorem art6_260_register (d : Dag) : let u : RegisterUitspraak := { uitgesproken := d }
+    art6_260_inschrijfbaar true (.uitspraak u) false = false ∧ art6_260_inschrijfbaar true (.uitspraak { u with griffierNietGebleken := some (d + 200) }) false = false ∧ art6_260_inschrijfbaar true (.uitspraak u) true = true ∧
+    art6_260_inschrijfbaar true (.uitspraak { u with uitvoerbaarBijVoorraad := true }) false = true ∧ art6_260_inschrijfbaar true .rechtshandeling false = true ∧ art6_260_inschrijfbaar false (.uitspraak u) true = false ∧
+    art6_260_lid4_meeGedagvaard true false = true ∧ art6_260_lid4_meeGedagvaard true true = false ∧ (art6_260_lid4_verzetTot {} false d).isSome = true ∧ art6_260_lid4_verzetTot { bevolen := true } false d = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, (art3_29_brievenbus d false).1, rfl⟩
 
 /-! ## Grenzen -/
 

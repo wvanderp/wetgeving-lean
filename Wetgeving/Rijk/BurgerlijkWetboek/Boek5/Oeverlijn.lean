@@ -61,7 +61,7 @@ def art5_30_geldtVoorEigenaar (wasPartij ingeschrevenSchijneigenaarWasPartij ver
 
 /-- **Wie zijn eigendom niet inschrijft, kan door een ander grond verliezen**, zelfs als de tegenpartij wist hoe het zat: art. 5:30 vraagt geen goede trouw, anders dan art. 3:24. -/
 theorem art5_30_schijneigenaar : art5_30_geldtVoorEigenaar false true false = true ∧ art5_30_geldtVoorEigenaar false true true = false ∧
-    art3_24_tegenwerpbaar .anderInschrijfbaar true = true := by decide
+    art3_24_tegenwerpbaar .anderInschrijfbaar ⟨true, true, true⟩ = true := by decide
 
 /-- Wie bij de vastlegging bij akte buiten stond (art. 5:31 lid 2 en 3). -/
 @[artikel "5:31" 2, artikel "5:31" 3]
@@ -93,25 +93,25 @@ structure Grensgeding where
   oeverlijnBijInschrijving : Int
   oeverlijnBijVonnis : Int
   eiser : String
-  /-- De rechter beval nadere maatregelen bij de betekening. -/
-  nadereMaatregelBevolen : Bool := false
-  aanMaatregelVoldaan : Bool := false
+  /-- Nadere maatregelen die de rechter bij de betekening beval. -/
+  maatregel : Betekeningsmaatregel := {}
   deriving DecidableEq, Repr
 
 /-- Art. 5:32 lid 2 en 3: de grens en wie de kosten draagt. De oeverlijn van de inschrijving telt, en de eiser betaalt altijd. -/
 @[artikel "5:32" 2, artikel "5:32" 3]
 def Grensgeding.uitkomst (g : Grensgeding) : Int × String := (g.oeverlijnBijInschrijving, g.eiser)
 
-/-- Art. 5:32 lid 4: de laatste dag voor verzet na betekening van het vonnis. Anders dan in art. 143 Rv hoeft die niet in persoon te gebeuren, tenzij de rechter meer beval en dat niet is gebeurd. -/
+/-- Art. 5:32 lid 4: de laatste dag voor verzet na betekening van het vonnis. Anders dan in art. 143 Rv hoeft die niet in persoon te gebeuren, tenzij de rechter meer beval en dat niet is gebeurd; dezelfde regel
+als art. 3:29 lid 3. -/
 @[artikel "5:32" 4]
-def Grensgeding.verzetTot (g : Grensgeding) (inPersoon : Bool) (betekend : Dag) : Option Dag := if g.nadereMaatregelBevolen && !g.aanMaatregelVoldaan then none else verzetNaBetekening inPersoon betekend
+def Grensgeding.verzetTot (g : Grensgeding) (inPersoon : Bool) (betekend : Dag) : Option Dag := art3_29_lid3_verzetTot g.maatregel inPersoon betekend
 
 attribute [artikel "5:32" 4] rechtsmiddelIngeschrevenTot
 
 /-- **Een procedure over de oever duurt lang, maar het water wint er niets mee**: de lijn van de inschrijving telt. De eiser betaalt ook als hij wint. En bij verzet telt de brief in de bus, tenzij een bevel van de rechter is genegeerd. -/
 theorem art5_32_geding (g : Grensgeding) (nieuw : Int) (d : Dag) : Grensgeding.uitkomst { g with oeverlijnBijVonnis := nieuw } = g.uitkomst ∧
-    Grensgeding.verzetTot { g with nadereMaatregelBevolen := false } false d = Grensgeding.verzetTot { g with nadereMaatregelBevolen := false } true d ∧
-    Grensgeding.verzetTot { g with nadereMaatregelBevolen := true, aanMaatregelVoldaan := false } true d = none := ⟨rfl, rfl, rfl⟩
+    Grensgeding.verzetTot { g with maatregel := {} } false d = Grensgeding.verzetTot { g with maatregel := {} } true d ∧
+    Grensgeding.verzetTot { g with maatregel := { bevolen := true } } false d = none := ⟨rfl, rfl, rfl⟩
 
 /-- **Wie in beroep gaat over de grens, moet dat binnen acht dagen laten inschrijven**, anders is het beroep niet-ontvankelijk. Ingesteld op maandag 2 maart 2026: tot en met 10 maart. Dat is korter dan de veertien dagen voor de akte. -/
 theorem art5_32_achtDagen : rechtsmiddelIngeschrevenTot (Datum.nr ⟨2026, 3, 2⟩) = some (Datum.nr ⟨2026, 3, 10⟩) ∧

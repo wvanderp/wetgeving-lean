@@ -38,12 +38,12 @@ theorem art44_verdeeld {G : Type} (a b : G) (l : List G) (w : Option G) :
 
 /-- Art. 44 lid 4: is een niet-ingeschreven overgang door herindeling tegen te werpen aan wie op het register afging? Art. 3:24 lid 1 BW geldt dan niet. -/
 @[artikel "44" 4]
-def art44_lid4_tegenwerpbaar (doorHerindeling : Bool) (f : BurgerlijkWetboek.VerzwegenFeit) (verkrijgerKende : Bool) : Bool :=
-  doorHerindeling || BurgerlijkWetboek.art3_24_tegenwerpbaar f verkrijgerKende
+def art44_lid4_tegenwerpbaar (doorHerindeling : Bool) (f : BurgerlijkWetboek.VerzwegenFeit) (v : BurgerlijkWetboek.Registerverkrijger) : Bool :=
+  doorHerindeling || BurgerlijkWetboek.art3_24_tegenwerpbaar f v
 
 /-- **Wie van een opgeheven gemeente koopt, wordt niet door het register beschermd.** Bij elke andere verzwegen overgang wel. -/
 theorem art44_lid4_registerHelptNiet :
-    art44_lid4_tegenwerpbaar true .anderInschrijfbaar false = true ∧ art44_lid4_tegenwerpbaar false .anderInschrijfbaar false = false := by decide
+    art44_lid4_tegenwerpbaar true .anderInschrijfbaar ⟨true, true, false⟩ = true ∧ art44_lid4_tegenwerpbaar false .anderInschrijfbaar ⟨true, true, false⟩ = false := by decide
 
 /-! ## Wat de herindelingsregeling moet aanwijzen -/
 

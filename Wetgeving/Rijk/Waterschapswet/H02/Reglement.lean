@@ -129,10 +129,10 @@ def art5b_rechthebbende {W : Type} (oud nieuw : W) (opheffing dag : Dag) : W := 
 
 /-- Art. 5b lid 3: kan de overgang van een onroerende zaak aan een latere verkrijger worden tegengeworpen, ook als zij nog niet is ingeschreven? Art. 3:24 lid 1 BW, dat hem anders zou beschermen, "is niet van toepassing". -/
 @[artikel "5b" 3]
-def art5b_lid3_tegenwerpbaar (f : BurgerlijkWetboek.VerzwegenFeit) (verkrijgerKende : Bool) : Bool := (fun artikel3_24Geldt => !artikel3_24Geldt || BurgerlijkWetboek.art3_24_tegenwerpbaar f verkrijgerKende) false
+def art5b_lid3_tegenwerpbaar (f : BurgerlijkWetboek.VerzwegenFeit) (v : BurgerlijkWetboek.Registerverkrijger) : Bool := (fun artikel3_24Geldt => !artikel3_24Geldt || BurgerlijkWetboek.art3_24_tegenwerpbaar f v) false
 
 /-- **Wie een stuk grond koopt van een waterschap dat niet meer bestaat, wordt niet door het register beschermd.** Bij een gewoon feit dat ontbreekt, zou hij dat wel zijn. Een akte is voor de overgang niet nodig. -/
-theorem art5b_register (a b : Nat) (d : Dag) : art5b_lid3_tegenwerpbaar .anderInschrijfbaar false = true ∧ BurgerlijkWetboek.art3_24_tegenwerpbaar .anderInschrijfbaar false = false ∧ art5b_rechthebbende a b d d = b ∧
+theorem art5b_register (a b : Nat) (d : Dag) : art5b_lid3_tegenwerpbaar .anderInschrijfbaar ⟨true, true, false⟩ = true ∧ BurgerlijkWetboek.art3_24_tegenwerpbaar .anderInschrijfbaar ⟨true, true, false⟩ = false ∧ art5b_rechthebbende a b d d = b ∧
     art5b_rechthebbende a b (d + 1) d = a := by
   refine ⟨rfl, rfl, ite_eq_left (Nat.le_refl d), ite_eq_right (Nat.not_succ_le_self d)⟩
 

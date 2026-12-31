@@ -80,13 +80,14 @@ structure Rangwisseling where
 @[artikel "3:262" 1]
 def Rangwisseling.geldig (r : Rangwisseling) : Bool := r.notarieelEnIngeschreven && r.toestemmingLager
 
-/-- Gaat `a` voor `b`? Eerst een geldige rangwisseling, dan bij gelijktijdige inschrijving de koopsomhypotheek, dan de gewone volgorde van art. 3:21. `none`: de wet beslist niet. -/
+/-- Gaat `a` voor `b`? Eerst een geldige rangwisseling, dan bij gelijktijdige inschrijving de koopsomhypotheek, dan de gewone volgorde van art. 3:21. `none`: de wet beslist niet.
+Leeskeuze: twee hypotheken van verschillende houders die allebei dezelfde rang zouden krijgen, zijn onverenigbaar in de zin van art. 3:21 lid 2. -/
 @[artikel "3:261" 1, artikel "3:261" 2, artikel "3:262" 1]
 def Hypotheekrecht.gaatVoor (a b : Hypotheekrecht) (wissels : List Rangwisseling := []) : Option Bool :=
   if wissels.any fun r => r.geldig && r.hoger == a.houder && r.lager == b.houder then some true
   else if wissels.any fun r => r.geldig && r.hoger == b.houder && r.lager == a.houder then some false
   else if a.inschrijving.tijdstip == b.inschrijving.tijdstip && a.voorKoopsomOfVerdeling != b.voorKoopsomOfVerdeling then some a.voorKoopsomOfVerdeling
-  else a.inschrijving.gaatVoor b.inschrijving
+  else a.inschrijving.gaatVoor b.inschrijving (onverenigbaar := true) (verschillendePersonen := a.houder != b.houder)
 
 /-- **Wie het eerst inschrijft gaat voor**, ook als de andere akte ouder is. -/
 theorem art3_21_eersteInschrijving (a b : Hypotheekrecht) (h : a.inschrijving.tijdstip < b.inschrijving.tijdstip) : a.gaatVoor b = some true := by
@@ -282,7 +283,7 @@ theorem art3_270_sluit (e : Executie) : (e.verdeling.1.map List.sum).sum + e.ver
 theorem art3_260_maximum (h : Hypotheekrecht) : h.gedekt ≤ h.maximum := Nat.min_le_right _ _
 
 /-- Een huis van 300.000 met 10.000 kosten. De eerste bank heeft 250.000 te vorderen, de tweede 60.000 met een maximum van 50.000: de tweede krijgt 40.000 en de eigenaar niets. -/
-theorem art3_270_voorbeeld : Executie.verdeling { koopprijs := 300000, kosten := 10000, hypotheken := [⟨"eerste", 250000, 260000, ⟨1, 1, true, 0⟩, false⟩, ⟨"tweede", 60000, 50000, ⟨2, 2, true, 0⟩, false⟩] } = ([[250000], [40000], [0], []], 0) := by decide
+theorem art3_270_voorbeeld : Executie.verdeling { koopprijs := 300000, kosten := 10000, hypotheken := [⟨"eerste", 250000, 260000, ⟨1, 1, true, none⟩, false⟩, ⟨"tweede", 60000, 50000, ⟨2, 2, true, none⟩, false⟩] } = ([[250000], [40000], [0], []], 0) := by decide
 
 /-- Wat de notaris met de netto-opbrengst doet (art. 3:270 lid 2–5). -/
 @[artikel "3:270" 2, artikel "3:270" 3, artikel "3:270" 4, artikel "3:270" 5]
@@ -348,20 +349,24 @@ def art3_273_doorhaling (verkoopRegelmatig prijsGestort verklaringIngeschreven :
 inductive Royement where
   /-- Lid 1 en 2: authentieke verklaring van de schuldeiser; `beperktGerechtigde`: ook van wie een beperkt recht op de vordering heeft, als die er is. -/
   | schuldeiser (authentiek : Bool) (beperktGerechtigde : Option Bool)
-  /-- Lid 3: geweigerd; dan de rechter, volgens art. 3:29. -/
-  | doorRechter (vonnis : Bool)
+  /-- Lid 3: geweigerd; dan een vonnis van de rechtbank, volgens art. 3:29. -/
+  | doorRechter (inKrachtVanGewijsde ingeschreven : Bool)
   /-- Lid 4: vermenging: verklaring van de eigenaar zelf, als er geen beperkt recht op de vordering rust. -/
   | vermenging (authentiek beperktRechtOpVordering : Bool)
   deriving DecidableEq, Repr
 
+/-- Art. 3:274: is de bewaarder gemachtigd? Bij een vonnis (lid 3) geldt art. 3:29 lid 4: in kracht van gewijsde en ingeschreven. -/
 @[artikel "3:274" 1, artikel "3:274" 2, artikel "3:274" 3, artikel "3:274" 4]
 def Royement.machtigt : Royement → Bool
   | .schuldeiser a b => a && b.getD true
-  | .doorRechter v => v
+  | .doorRechter gewijsde ingeschreven => (Waardeloosheid.vonnis gewijsde ingeschreven).doorhalen true
   | .vermenging a b => a && !b
 
 /-- **Aflossen haalt de hypotheek niet uit het register**: daarvoor is nog een verklaring bij de notaris nodig, op kosten van de eigenaar. De hypotheek zelf is met de schuld al weg (art. 3:7). -/
 theorem art3_274_aflossen (b : Option Bool) : (Royement.schuldeiser false b).machtigt = false := by simp [Royement.machtigt]
+
+/-- **Ook met een gewonnen proces blijft de hypotheek staan zolang de bank nog in beroep kan, of het vonnis niet is ingeschreven** (art. 3:274 lid 3 en 3:29 lid 4). -/
+theorem art3_274_lid3_vonnis (b : Bool) : (Royement.doorRechter false b).machtigt = false ∧ (Royement.doorRechter b false).machtigt = false ∧ (Royement.doorRechter true true).machtigt = true := by cases b <;> decide
 
 /-- Art. 3:275: een volmacht voor zo'n verklaring moet schriftelijk zijn; anders dan voor het vestigen (art. 3:260 lid 3) hoeft zij niet authentiek te zijn. -/
 @[artikel "3:275"]

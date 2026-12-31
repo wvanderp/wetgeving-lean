@@ -60,12 +60,13 @@ def EindeMandeligheid.eindigt : EindeMandeligheid → Bool
   | .bestemmingOpgeheven akte ingeschreven => akte && ingeschreven
   | .nutGeeindigd elk => elk
 
-/-- Art. 5:61 lid 2: het einde van het nut kan worden ingeschreven, maar hoeft niet voor het einde zelf. Is het niet ingeschreven, dan beschermt art. 3:24 een koper die er niets van wist. -/
+/-- Art. 5:61 lid 2: het einde van het nut kan worden ingeschreven, maar hoeft niet voor het einde zelf. Is het niet ingeschreven, dan beschermt art. 3:24 een koper die er niets van wist en zijn eigen koop wel liet inschrijven. -/
 @[artikel "5:61" 2]
-def art5_61_tegenKoper (e : EindeMandeligheid) (ingeschreven koperKende : Bool) : Bool := e.eindigt && (ingeschreven || art3_24_tegenwerpbaar .anderInschrijfbaar koperKende)
+def art5_61_tegenKoper (e : EindeMandeligheid) (ingeschreven : Bool) (koper : Registerverkrijger) : Bool := e.eindigt && (ingeschreven || art3_24_tegenwerpbaar .anderInschrijfbaar koper)
 
 /-- **Een gezamenlijke waterput die niemand meer nodig heeft, houdt vanzelf op mandelig te zijn, maar een onwetende koper merkt daar niets van.** Heeft één erf er nog nut van, dan blijft alles zoals het was. -/
-theorem art5_61_put : art5_61_tegenKoper (.nutGeeindigd true) false false = false ∧ art5_61_tegenKoper (.nutGeeindigd true) true false = true ∧ art5_61_tegenKoper (.nutGeeindigd true) false true = true ∧
+theorem art5_61_put : art5_61_tegenKoper (.nutGeeindigd true) false ⟨true, true, false⟩ = false ∧ art5_61_tegenKoper (.nutGeeindigd true) true ⟨true, true, false⟩ = true ∧ art5_61_tegenKoper (.nutGeeindigd true) false ⟨true, true, true⟩ = true ∧
+    art5_61_tegenKoper (.nutGeeindigd true) false ⟨true, false, false⟩ = true ∧
     (EindeMandeligheid.nutGeeindigd false).eindigt = false ∧ (EindeMandeligheid.bestemmingOpgeheven true false).eindigt = false := by decide
 
 /-! ## Vast aan het erf (art. 5:63 en 5:66) -/
