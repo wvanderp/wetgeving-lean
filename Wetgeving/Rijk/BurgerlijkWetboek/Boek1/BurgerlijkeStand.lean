@@ -367,6 +367,11 @@ def Standregister.bestaatIn (gemeente : String) : Standregister → Bool
   | .rechterlijkeUitspraken => gemeente == "'s-Gravenhage"
   | _ => true
 
+/-- **Elke gemeente heeft vier registers, en Den Haag als enige een vijfde**, dat van de rechterlijke uitspraken. -/
+theorem art1_17_vierRegisters (gemeente : String) (r : Standregister) :
+    r.bestaatIn "'s-Gravenhage" = true ∧ (gemeente ≠ "'s-Gravenhage" → (r.bestaatIn gemeente = true ↔ r ≠ .rechterlijkeUitspraken)) := by
+  cases r <;> simp [Standregister.bestaatIn]
+
 /-- Art. 1:17a lid 2: na hoeveel jaar een afgesloten register naar het archief gaat. Voor het Haagse register van uitspraken noemt de wet
 geen termijn. -/
 @[artikel "1:17a" 2]
@@ -386,6 +391,14 @@ def Standregister.overbrengenMag (r : Standregister) (afgesloten op : Dag) : Boo
 theorem art1_17a_volgorde :
     Standregister.overlijden.overbrengenMag (Datum.nr ⟨1970, 12, 31⟩) (Datum.nr ⟨2024, 2, 9⟩) = true ∧
       Standregister.geboorten.overbrengenMag (Datum.nr ⟨1970, 12, 31⟩) (Datum.nr ⟨2024, 2, 9⟩) = false := by decide +kernel
+
+/-- **Van de registers die op 31 december 1949 zijn afgesloten, mag dat van overlijden op 31 december 1999 naar het archief, die van huwelijken en partnerschappen op 31 december 2024 en dat van geboorten op
+31 december 2049**, en geen dag eerder. -/
+theorem art1_17a_eersteDag :
+    let mag (r : Standregister) (op : Datum) := r.overbrengenMag (Datum.nr ⟨1949, 12, 31⟩) op.nr
+    mag .overlijden ⟨1999, 12, 30⟩ = false ∧ mag .overlijden ⟨1999, 12, 31⟩ = true ∧ mag .huwelijken ⟨2024, 12, 30⟩ = false ∧ mag .huwelijken ⟨2024, 12, 31⟩ = true ∧
+      mag .partnerschappen ⟨2024, 12, 30⟩ = false ∧ mag .partnerschappen ⟨2024, 12, 31⟩ = true ∧ mag .geboorten ⟨2049, 12, 30⟩ = false ∧ mag .geboorten ⟨2049, 12, 31⟩ = true := by
+  decide +kernel
 
 /-- **Alleen voor het Haagse register van uitspraken geldt geen wachttijd.** -/
 theorem art1_17a_haagsRegister (r : Standregister) : (∀ afgesloten op, r.overbrengenMag afgesloten op = true) ↔ r = .rechterlijkeUitspraken := by
@@ -490,6 +503,15 @@ def Aktepartij.partijen (p : Aktepartij) : List Nat :=
   | .zelf => [p.wie]
   | .door v => if v.geldig then [p.wie, v.gevolmachtigde] else []
   | .niet => []
+
+/-- **Wie iets verklaart, is zelf een van de partijen; wie niets verklaart, is geen partij**, ook niet als de akte over hem gaat. Een gevolmachtigde maakt hem alleen partij met een geldige volmacht. -/
+theorem art1_18a_zelfPartij (p : Aktepartij) :
+    (p.isPartij = true ↔ p.wie ∈ p.partijen) ∧ { p with verklaart := .zelf }.isPartij = true ∧ { p with verklaart := .niet }.partijen = [] := by
+  refine ⟨?_, rfl, rfl⟩
+  cases h : p.verklaart with
+  | zelf => simp [Aktepartij.isPartij, Aktepartij.partijen, h]
+  | niet => simp [Aktepartij.isPartij, Aktepartij.partijen, h]
+  | door v => cases g : v.geldig <;> simp [Aktepartij.isPartij, Aktepartij.partijen, h, g]
 
 /-- Lid 3: alleen een belanghebbende partij mag iemand sturen, en alleen met een authentieke volmacht. -/
 @[artikel "1:18a" 3]
