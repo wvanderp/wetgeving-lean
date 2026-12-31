@@ -389,11 +389,22 @@ def Goed.overdraagbaarheid : Goed → Overdraagbaarheid
 @[artikel "3:227" 1]
 def zekerheidsrecht (g : Goed) : Recht := if g.registergoed then .hypotheek else .pand
 
-/-- Art. 3:81 lid 1 en 3:98: kan dit recht op dit goed worden gevestigd? Alleen een beperkt recht. Hypotheek kan op een registergoed en pand op een ander goed (art. 3:227 lid 1); erfdienstbaarheid, erfpacht en opstal alleen op een onroerende zaak of een recht daarop (`Recht.mogelijkOp`). -/
-@[artikel "3:81" 1, artikel "3:98", artikel "3:227" 1]
+/-- De zaak die een beperkt recht op dit goed rechtstreeks belast: de zaak zelf, of de zaak onder een beperkt recht. Een aandeel is geen zaak: wie alleen een aandeel heeft, kan de zaak zelf niet belasten (art. 3:170 lid 3 en 3:175 lid 1). Een appartementsrecht wel, ook al omvat het een aandeel (art. 5:106 lid 4,
+5:118 en 5:118a); schrijf het daarvoor als `.beperktRecht .appartementsrecht` van het aandeel. -/
+@[artikel "3:81" 1, artikel "3:175" 1]
+def Goed.belasteZaak : Goed → Option Object
+  | .zaak z _ => some z
+  | .beperktRecht .appartementsrecht (.aandeel g) => g.belasteZaak
+  | .beperktRecht r g => if r.soort == .zakelijk then g.belasteZaak else none
+  | _ => none
+
+/-- Art. 3:81 lid 1 en 3:98: kan dit recht op dit goed worden gevestigd? Alleen een beperkt recht. Hypotheek kan op een registergoed en pand op een ander goed (art. 3:227 lid 1); erfdienstbaarheid, erfpacht en opstal alleen op een onroerende zaak of een recht daarop, niet op een aandeel (`Goed.belasteZaak` en `Recht.mogelijkOp`).
+Gebruik en bewoning kunnen alleen op een zaak, een recht daarop of een aandeel daarin, omdat art. 3:226 lid 2 en 3 over "zaken" en een "woning" gaan. Vruchtgebruik kan op elk goed. -/
+@[artikel "3:81" 1, artikel "3:98", artikel "3:226" 2, artikel "3:226" 3, artikel "3:227" 1]
 def Recht.vestigbaarOp (r : Recht) (g : Goed) : Bool := art3_8_beperkt r && match r with
   | .pand | .hypotheek => r == zekerheidsrecht g
-  | .erfdienstbaarheid | .erfpacht | .opstal => match g.kern with
+  | .erfdienstbaarheid | .erfpacht | .opstal => g.belasteZaak.any r.mogelijkOp
+  | .gebruikOfBewoning => match g.kern with
     | .zaak z _ => r.mogelijkOp z
     | _ => false
   | _ => true
@@ -450,6 +461,15 @@ theorem art3_98_pastBijGoed : let kan (r : Recht) (g : Goed) (l : Levering) : Bo
     kan .pand voorbeeldGrond .akteEnInschrijving = false ∧ kan .hypotheek voorbeeldFiets .bezitsverschaffing = false ∧ kan .hypotheek (.zaak {} true) .akteEnInschrijving = true ∧ kan .pand (.vordering .opNaam) .akteEnMededeling = true ∧
     [Recht.erfdienstbaarheid, .erfpacht, .opstal].all (fun r => !kan r voorbeeldFiets .bezitsverschaffing && !kan r (.vordering .opNaam) .akteEnMededeling && kan r voorbeeldGrond .akteEnInschrijving && kan r (.beperktRecht .erfpacht voorbeeldGrond) .akteEnInschrijving) = true ∧
     kan .vruchtgebruik voorbeeldGrond .akteEnInschrijving = true ∧ kan .vruchtgebruik voorbeeldFiets .bezitsverschaffing = true ∧ kan .vruchtgebruik (.vordering .opNaam) .akteEnMededeling = true := by decide
+
+/-- **Wie de helft van een stuk grond heeft, kan zijn helft verhypothekeren of in vruchtgebruik geven, maar er geen erfpacht, opstal of erfdienstbaarheid op vestigen**, ook niet als het aandeel een aandeel in een erfpacht is of er een vruchtgebruik op rust: die rechten belasten de grond zelf, en dat kunnen de deelgenoten alleen
+samen (art. 3:170 lid 3). Op een appartement kunnen zij wel (art. 5:118 en 5:118a), ook na ondersplitsing. Een woonrecht op een vordering bestaat niet (art. 3:226 lid 2 en 3), vruchtgebruik daarop wel. -/
+theorem art3_81_aandeel : let kan (r : Recht) (g : Goed) (l : Levering) : Bool := Overdracht.geldig { goed := .beperktRecht r g, handeling := .vestiging, levering := l }; let appartement (g : Goed) : Goed := .beperktRecht .appartementsrecht (.aandeel g)
+    [Recht.erfdienstbaarheid, .erfpacht, .opstal].all (fun r => [Goed.aandeel voorbeeldGrond, .aandeel (.beperktRecht .erfpacht voorbeeldGrond), .beperktRecht .vruchtgebruik (.aandeel voorbeeldGrond), .beperktRecht .huur voorbeeldGrond].all fun g => !kan r g .akteEnInschrijving && !r.vestigbaarOp g) = true ∧
+    [Recht.erfdienstbaarheid, .erfpacht, .opstal].all (fun r => [appartement voorbeeldGrond, appartement (appartement voorbeeldGrond), appartement (.beperktRecht .erfpacht voorbeeldGrond), .beperktRecht .erfpacht (appartement voorbeeldGrond)].all (kan r · .akteEnInschrijving)) = true ∧
+    [Recht.hypotheek, .vruchtgebruik, .gebruikOfBewoning].all (kan · (.aandeel voorbeeldGrond) .akteEnInschrijving) = true ∧ kan .pand (.aandeel voorbeeldFiets) .bezitsverschaffing = true ∧
+    kan .gebruikOfBewoning voorbeeldGrond .akteEnInschrijving = true ∧ kan .gebruikOfBewoning voorbeeldFiets .bezitsverschaffing = true ∧ kan .gebruikOfBewoning (.beperktRecht .erfpacht voorbeeldGrond) .akteEnInschrijving = true ∧
+    kan .gebruikOfBewoning (.vordering .opNaam) .akteEnMededeling = false ∧ Recht.gebruikOfBewoning.vestigbaarOp (.anderRecht true) = false ∧ kan .vruchtgebruik (.vordering .opNaam) .akteEnMededeling = true := by decide
 
 /-- **Een notariële akte moet de titel en de volmacht nauwkeurig noemen**, in de gekozen lezing op straffe van een mislukte levering, ook bij een schip (art. 3:89 lid 4). Handelde er geen gevolmachtigde, dan hoeft er niets over in. Bij een fiets speelt de akte geen rol. -/
 theorem art3_89_akte (g : Goed) (a : Leveringsakte) (h : g.registergoed = true) : (Overdracht.geleverd { goed := g, levering := .akteEnInschrijving, akte := a } = true ↔ a.titelNauwkeurig = true ∧ a.volmachtNauwkeurig ≠ some false) ∧

@@ -22,7 +22,7 @@ theorem art3_227_afhankelijk (g : Goed) : art3_8_beperkt (zekerheidsrecht g) = t
 @[artikel "3:227" 2]
 def art3_227_omvat (v : Zaakverband) : Bool := art3_4_bestanddeel v
 
-/-- Art. 3:228: alleen op goederen die overdraagbaar zijn. Een geldend beding dat alleen verpanding uitsluit, houdt het ook tegen (`Overdraagbaarheid.verpandbaar`, met de leeskeuze). -/
+/-- Art. 3:228: alleen op goederen die overdraagbaar zijn. Een geldend beding dat alleen verpanding uitsluit, houdt het ook tegen (`Overdraagbaarheid.verpandbaar`, met de leeskeuze). Een beding dat aan executie niet in de weg staat, zoals het toestemmingsbeding bij erfpacht (art. 5:91 lid 1), houdt een hypotheek niet tegen: vul dan de overdraagbaarheid bij executie in, zie `art5_91_hypotheek`. -/
 @[artikel "3:228"]
 def art3_228_mogelijk (o : Overdraagbaarheid) (op : Dag) : Bool := o.verpandbaar op
 

@@ -82,10 +82,10 @@ inductive OntstaanErfdienstbaarheid where
   | verjaring (fasen : List Bezitsfase)
   deriving DecidableEq, Repr
 
-/-- Art. 5:72: is er op dag `op` een erfdienstbaarheid? Verjaring kan te goeder trouw (art. 3:99, tien jaar) en anders na twintig jaar (art. 3:105), als er op dat moment nog iemand bezit (`art3_105_verkrijgers`). -/
-@[artikel "5:72"]
+/-- Art. 5:72: is er op dag `op` een erfdienstbaarheid? Verjaring kan te goeder trouw (art. 3:99, tien jaar) en anders na twintig jaar (art. 3:105), als er op dat moment nog iemand bezit (`art3_105_verkrijgers`). Een erfpachter, opstaller of vruchtgebruiker kan er ook een vestigen, op zijn recht (art. 5:84 lid 1); waarop het kan, toetst `Recht.vestigbaarOp`. -/
+@[artikel "5:72", artikel "5:84" 1]
 def OntstaanErfdienstbaarheid.ontstaan (w : OntstaanErfdienstbaarheid) (op : Dag) : Bool := match w with
-  | .vestiging o => (match o.goed with | .beperktRecht .erfdienstbaarheid (.zaak z _) => art3_3_onroerend z | _ => false) && { o with handeling := .vestiging }.geldig
+  | .vestiging o => (match o.goed with | .beperktRecht .erfdienstbaarheid _ => true | _ => false) && { o with handeling := .vestiging }.geldig
   | .verjaring fasen => isVerjaard (art3_99_laatsteDag (.beperktRecht .erfdienstbaarheid voorbeeldGrond) fasen) op ||
       !(art3_105_verkrijgers fasen op).isEmpty
 
@@ -95,6 +95,11 @@ theorem art5_72_handdruk (op : Dag) : let recht := Goed.beperktRecht .erfdienstb
     (OntstaanErfdienstbaarheid.verjaring [{ van := begin_ }]).ontstaan (Datum.nr ⟨2014, 2, 9⟩) = true ∧ (OntstaanErfdienstbaarheid.verjaring [{ van := begin_, teGoederTrouw := false }]).ontstaan (Datum.nr ⟨2024, 2, 8⟩) = false ∧
     (OntstaanErfdienstbaarheid.verjaring [{ van := begin_, teGoederTrouw := false }]).ontstaan (Datum.nr ⟨2024, 2, 9⟩) = true := by
   refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- **Ook een erfpachter, opstaller of vruchtgebruiker kan de buren een recht van overpad geven** (art. 5:84 lid 1). Op een halve eigendom, een fiets of een vordering kan het niet, en een erfpacht is geen erfdienstbaarheid. -/
+theorem art5_84_overpadOpErfpacht (op : Dag) : let ontstaat (g : Goed) (l : Levering) : Bool := (OntstaanErfdienstbaarheid.vestiging { goed := g, levering := l }).ontstaan op; let overpad (g : Goed) : Goed := .beperktRecht .erfdienstbaarheid g
+    [Recht.erfpacht, .opstal, .vruchtgebruik].all (fun r => ontstaat (overpad (.beperktRecht r voorbeeldGrond)) .akteEnInschrijving) = true ∧ ontstaat (overpad (.aandeel voorbeeldGrond)) .akteEnInschrijving = false ∧
+    ontstaat (overpad voorbeeldFiets) .bezitsverschaffing = false ∧ ontstaat (overpad (.vordering .opNaam)) .akteEnMededeling = false ∧ ontstaat (.beperktRecht .erfpacht voorbeeldGrond) .akteEnInschrijving = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Wie het pad na tien jaar opgeeft, krijgt ook na twintig jaar geen recht van overpad** (art. 3:105 lid 1). Neemt een ander het bezit te kwader trouw over, dan tellen de jaren wel door, maar niet als de eigenaar het pad tussendoor terug had, en ook niet als die ander het pad in 2020 opgeeft.
 Neemt dezelfde buurman het pad vier jaar later weer in, dan begint hij opnieuw. -/

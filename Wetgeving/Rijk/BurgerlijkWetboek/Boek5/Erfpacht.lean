@@ -290,7 +290,8 @@ def Erfpachtbeschikking.bedingWerkt (b : Erfpachtbeschikking) (bedingInVestiging
 theorem art5_91_lid3_erfgenaam (b : Bool) : (Erfpachtbeschikking.appartementsrecht false true).bedingWerkt true = false ∧ (Erfpachtbeschikking.appartementsrecht false false).bedingWerkt true = true ∧ (Erfpachtbeschikking.appartementsrecht true b).bedingWerkt true = true ∧ (Erfpachtbeschikking.appartementsrecht b b).bedingWerkt false = false := by
   cases b <;> decide
 
-/-- Art. 5:91 met 3:83 lid 1: de overdraagbaarheid van de erfpacht. Het beding is een verzet dat de wet toelaat. -/
+/-- Art. 5:91 met 3:83 lid 1: de overdraagbaarheid van de erfpacht. Het beding is een verzet dat de wet toelaat. Bij de vestiging van een hypotheek op de erfpacht hoort `.executie`: het beding "staat aan executie door schuldeisers niet in de weg", dus voor de hypotheekhouder blijft de erfpacht vatbaar voor overdracht (art. 3:228).
+Leeskeuze; andere lezing: zonder toestemming is de erfpacht niet overdraagbaar en kan er ook geen hypotheek op. -/
 @[artikel "5:91" 1, artikel "5:91" 4]
 def Erfpachtbeschikking.overdraagbaarheid (b : Erfpachtbeschikking) (bedingInVestigingsakte : Bool) (t : Toestemming) (machtigingVerleend : Bool) : Overdraagbaarheid :=
   .eigendomOfBeperktRecht (b.bedingWerkt bedingInVestigingsakte && !t.voldoende machtigingVerleend)
@@ -300,6 +301,11 @@ theorem art5_91_beding (op : Dag) (t : Toestemming) (m : Bool) : (Erfpachtbeschi
     (Erfpachtbeschikking.overdracht.overdraagbaarheid true .geenVerklaring true).overdraagbaar op = true ∧ (Erfpachtbeschikking.executie.overdraagbaarheid true t m).overdraagbaar op = true ∧
     ((Erfpachtbeschikking.appartementsrecht false).overdraagbaarheid true t m).overdraagbaar op = true ∧ (Overdraagbaarheid.eigendomOfBeperktRecht false).overdraagbaar op = true := by
   refine ⟨by cases m <;> rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **Mag de erfpacht niet zonder toestemming worden overgedragen, dan kan de erfpachter haar toch verhypothekeren**, want bij executie werkt het beding niet (art. 5:91 lid 1, tweede zin, en 3:228). Verkopen kan hij zonder toestemming niet. -/
+theorem art5_91_hypotheek (op : Dag) : let erfpacht := Goed.beperktRecht .erfpacht voorbeeldGrond; let x (b : Erfpachtbeschikking) := b.overdraagbaarheid true (.geweigerd true) false
+    Overdracht.geldig { goed := .beperktRecht .hypotheek erfpacht, handeling := .vestiging, levering := .akteEnInschrijving, overdraagbaarheid := some (x .executie, op) } = true ∧
+    Overdracht.geldig { goed := erfpacht, levering := .akteEnInschrijving, overdraagbaarheid := some (x .overdracht, op) } = false := ⟨rfl, rfl⟩
 
 /-- Art. 5:93 lid 1: mag een ondererfpachter iets? Alleen wat de erfpachter zelf tegenover de eigenaar mag en wat hij op zijn beurt mag volgens de onderakte. -/
 @[artikel "5:93" 1, artikel "5:93" 3]
