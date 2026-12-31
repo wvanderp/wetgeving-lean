@@ -264,7 +264,7 @@ def art2_3_uiterlijk (t : Moment) : Option (Datum × Nat) :=
 /-- Een betoging op maandag 12 februari 2024 om 10.00 uur. 48 uur eerder is zaterdag 10.00 uur, dus
 geldt lid 4: uiterlijk vrijdag 9 februari 11.59 uur. Voor woensdag 14 februari 15.00 uur geldt gewoon
 maandag 15.00 uur. -/
-example : art2_3_uiterlijk (.op ⟨2024, 2, 12⟩ 10 0) = some (⟨2024, 2, 9⟩, hm 11 59) ∧
+theorem art2_3_uiterlijk_weekend : art2_3_uiterlijk (.op ⟨2024, 2, 12⟩ 10 0) = some (⟨2024, 2, 9⟩, hm 11 59) ∧
     art2_3_uiterlijk (.op ⟨2024, 2, 14⟩ 15 0) = some (⟨2024, 2, 12⟩, hm 15 0) := by
   decide +kernel
 
@@ -281,13 +281,13 @@ theorem art2_3_lid4_niet_monotoon :
 /-- Het sprongeffect is een volle dag: voor zondag 13.00 uur is de termijn donderdag 11.59 uur,
 terwijl het voor zaterdag 13.00 uur (48 uur eerder: donderdag 13.00) gewoon donderdag
 13.00 uur is. Een betoging een dag later moet dus eerder gemeld worden. -/
-example : art2_3_uiterlijk (.op ⟨2024, 2, 11⟩ 13 0) = some (⟨2024, 2, 8⟩, hm 11 59) ∧
+theorem art2_3_uiterlijk_sprong : art2_3_uiterlijk (.op ⟨2024, 2, 11⟩ 13 0) = some (⟨2024, 2, 8⟩, hm 11 59) ∧
     art2_3_uiterlijk (.op ⟨2024, 2, 10⟩ 13 0) = some (⟨2024, 2, 8⟩, hm 13 0) := by
   decide +kernel
 
 /-- Met een feestdag: 48 uur voor zaterdag 11 mei 2024 om 09.00 uur is Hemelvaartsdag. De
 kennisgeving moet dan uiterlijk woensdag 8 mei 11.59 uur binnen zijn. -/
-example : art2_3_uiterlijk (.op ⟨2024, 5, 11⟩ 9 0) = some (⟨2024, 5, 8⟩, hm 11 59) := by
+theorem art2_3_uiterlijk_feestdag : art2_3_uiterlijk (.op ⟨2024, 5, 11⟩ 9 0) = some (⟨2024, 5, 8⟩, hm 11 59) := by
   decide +kernel
 
 /-! ## APV 2:6 Beperking verspreiden geschreven of gedrukte stukken of afbeeldingen -/
@@ -370,26 +370,33 @@ inductive Art2_9_Optreden where
   | straatartiest | straatfotograaf | tekenaar | filmoperateur | gids
   deriving DecidableEq, Repr
 
-/-- APV 2:9: optreden op een door de burgemeester aangewezen openbare plaats zonder
+/-- APV 2:9: "ten behoeve van publiek" (`voorPubliek`) optreden op een door de burgemeester aangewezen openbare plaats zonder
 ontheffing (lid 2). Alleen een aanwijzing in het belang van wat lid 1 noemt telt mee. Een
 aanwijzingsbesluit van Nissewaard is niet gevonden; de besluiten zijn invoer. -/
 @[artikel "2:9"]
 def art2_9_verboden (lezing : Art2_9_Lezing) (besluiten : List Art2_9_Aanwijzing) (p : H1.Plaats) (l : H5.Locatie)
-    (d : Dag) (_o : Art2_9_Optreden) (ontheffing : Bool) : Prop :=
-  overtreding (H1.art1_1_openbarePlaats p ∧ aangewezenDoor .burgemeester
+    (d : Dag) (_o : Art2_9_Optreden) (voorPubliek ontheffing : Bool) : Prop :=
+  overtreding (voorPubliek = true ∧ H1.art1_1_openbarePlaats p ∧ aangewezenDoor .burgemeester
     ((besluiten.filter fun b => art2_9_aanwijzingGrond lezing b.belangen).map (·.besluit)) l d)
     ontheffing
 
 /-- Zonder aanwijzing is optreden vrij. -/
 theorem art2_9_zonder_aanwijzing (lz : Art2_9_Lezing) (p : H1.Plaats) (l : H5.Locatie) (d : Dag)
-    (o : Art2_9_Optreden) (b : Bool) : ¬ art2_9_verboden lz [] p l d o b := by
+    (o : Art2_9_Optreden) (v b : Bool) : ¬ art2_9_verboden lz [] p l d o v b := by
   simp [art2_9_verboden, overtreding, aangewezenDoor]
+
+/-- Wie niet ten behoeve van publiek optreedt, overtreedt 2:9 nooit, ook niet op een aangewezen plaats:
+een toerist die foto's maakt, is geen straatfotograaf. -/
+theorem art2_9_nietVoorPubliek (lz : Art2_9_Lezing) (bs : List Art2_9_Aanwijzing) (p : H1.Plaats)
+    (l : H5.Locatie) (d : Dag) (o : Art2_9_Optreden) (b : Bool) :
+    ¬ art2_9_verboden lz bs p l d o false b := by
+  simp [art2_9_verboden, overtreding]
 
 /-- Een straatartiest op een plein dat alleen voor de openbare orde is aangewezen: verboden in de ruime
 lezing, tenzij met ontheffing. In de letterlijke lezing moet de aanwijzing alle vier belangen dienen. -/
 example :
     let a (lz : Art2_9_Lezing) (b : Art2_9_Belangen) := art2_9_verboden lz [⟨voorbeeldAanwijzing, b⟩]
-      H1.voorbeeldPlantsoen "Raadhuislaan" voorbeelddag.nr .straatartiest
+      H1.voorbeeldPlantsoen "Raadhuislaan" voorbeelddag.nr .straatartiest true
     a .ruim ⟨true, false, false, false⟩ false ∧ ¬ a .ruim ⟨true, false, false, false⟩ true ∧
     ¬ a .letterlijk ⟨true, false, false, false⟩ false ∧ a .letterlijk ⟨true, true, true, true⟩ false := by
   simp only [art2_9_verboden, overtreding]; decide +kernel

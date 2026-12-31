@@ -133,7 +133,7 @@ def art2_38_lid6_kanOpheffen (s : Art2_38_Sluiting) (aanvraagBelanghebbende vold
     nieuweFeitenGevenAanleiding : Bool) : Bool :=
   aanvraagBelanghebbende && voldoendeGaranties && (s.einde.isNone || nieuweFeitenGevenAanleiding)
 
-example :
+theorem art2_38_lid6_nietNaEinde :
     let s : Art2_38_Sluiting := { aangebracht := some (.op voorbeelddag 12 0) }
     art2_38_lid6_kanOpheffen s true true false = true ∧
     art2_38_lid6_kanOpheffen { s with einde := some (.op ⟨2024, 3, 9⟩ 12 0) } true true false = false := by
@@ -329,7 +329,7 @@ def art2_38a_lid5_moetWeigeren {L : Type} (d : OmgevingsplanNissewaard.LokaalDee
 
 /-- Het plan beslist: op perceel 1 laat een (verzonnen) bestemmingsplan geen bedrijf toe, op perceel 2
 wel. -/
-example :
+theorem art2_38a_lid5_planBeslist :
     let d : OmgevingsplanNissewaard.LokaalDeel Nat := { besluiten := [
       { figuur := .bestemmingsplan, inwerkingtreding := 0
         regels := [{ bron := "voorbeeld", geldtOp := (· == 1)

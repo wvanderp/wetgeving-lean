@@ -203,7 +203,7 @@ def art6_3_voorbeeld : Art6_3_Situatie where
 /-- De politie is bevoegd; een officier van justitie ook, maar dan als opsporingsambtenaar. Een
 boa in gemeentedienst zonder titel is bevoegd als toezichthouder; in dienst van een ander niet. Bij
 een vervallen artikel (2:20) is er geen bevoegdheid. -/
-example :
+theorem art6_3_wieBevoegd :
     let zonderTitel : Wetgeving.BesluitBuitengewoonOpsporingsambtenaar.Persoon ArtId String :=
       { boa := ⟨none, fun _ => true, false⟩, bekwaam := true, betrouwbaar := true, akte := none }
     art6_3_bevoegd art6_3_voorbeeld = true ∧

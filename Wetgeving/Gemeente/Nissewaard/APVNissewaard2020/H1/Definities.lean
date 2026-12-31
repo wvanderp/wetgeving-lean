@@ -346,7 +346,7 @@ instance {Locatie : Type} (gebieden : List (Wetgeving.Omgevingswet.Gebied Locati
 
 /-- Een gebied tot 50 meter langs een rijksweg, met de afstand in meters als plaats: op 10 meter
 wel, op 80 meter niet, en ook niet met betrekking tot een ander werk. -/
-example :
+theorem art1_1_beperkingengebied_afstandEnWerk :
     let g : Wetgeving.Omgevingswet.Gebied Nat :=
       { werk := .weg, aangewezenDoor := .rijk, regelsVanwegeWerk := true, ligtIn := (· ≤ 50) }
     art1_1_beperkingengebiedactiviteit [g] .weg 10 ∧

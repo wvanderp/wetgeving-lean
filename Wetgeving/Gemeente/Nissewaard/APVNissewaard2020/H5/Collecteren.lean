@@ -192,7 +192,7 @@ def art5_13_voorbeeldLandelijk (instelling : String) : Art5_13_Inzameling :=
 
 /-- Hartekind heeft deze week op het rooster; de Hartstichting (april) heeft nu een vergunning
 nodig. Ook Hartekind heeft die nodig voor het werven van donateurs. -/
-example : art5_13_overtreding (art5_13_voorbeeldLandelijk "Hartekind") = false ∧
+theorem art5_13_lid3b_eigenWeek : art5_13_overtreding (art5_13_voorbeeldLandelijk "Hartekind") = false ∧
     art5_13_overtreding (art5_13_voorbeeldLandelijk "Hartstichting") = true ∧
     art5_13_overtreding
       { art5_13_voorbeeldLandelijk "Hartekind" with geldOfGoederen := false } = true := by
@@ -208,7 +208,7 @@ def art5_13_voorbeeldLokaal (gemeld : Datum) : Art5_13_Inzameling :=
 
 /-- Een melding 10 dagen vooraf is op tijd, 9 dagen vooraf niet. In de week van Hartekind helpt een
 tijdige melding niet. -/
-example : art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 2⟩) = false ∧
+theorem art5_13_lid3c_tienDagenVooraf : art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 2⟩) = false ∧
     art5_13_overtreding (art5_13_voorbeeldLokaal ⟨2024, 2, 3⟩) = true ∧
     art5_13_overtreding { art5_13_voorbeeldLokaal ⟨2024, 1, 2⟩ with
       inzameldag := voorbeelddag.nr } = true := by decide +kernel

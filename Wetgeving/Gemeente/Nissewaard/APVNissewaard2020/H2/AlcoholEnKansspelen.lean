@@ -219,7 +219,7 @@ def art2_34b_lid7_tijdig (b : Art2_34b_Bijeenkomst) (melding : Option Dag) : Boo
   meldingVooraf 10 b.dag melding
 
 /-- Voor een feest op vrijdag 9 februari 2024 moet de melding uiterlijk op 26 januari zijn gedaan. -/
-example :
+theorem art2_34b_lid7_veertienDagen :
     let b : Art2_34b_Bijeenkomst := { dag := voorbeelddag.nr, persoonlijk := true }
     art2_34b_lid7_tijdig b (some (⟨2024, 1, 26⟩ : Datum).nr) = true ∧
     art2_34b_lid7_tijdig b (some (⟨2024, 1, 29⟩ : Datum).nr) = false := by decide +kernel
@@ -241,7 +241,7 @@ def art2_34c_magNogVerstrekken (d : Drank) : Bool := Wetgeving.Alcoholwet.art1_z
 
 /-- Een café dat bier schenkt valt onder 2:34c, een koffiehuis zonder alcohol niet. Na de beperking
 mag het café nog bier schenken, maar geen jenever. -/
-example :
+theorem art2_34c_alleenZwakAlcoholhoudend :
     let glas (p : Nat) : Verstrekking := ⟨{ promille := p }, true, false, true, true⟩
     art2_34c_kanBeperken .elders [glas 50] True False False False ∧
     ¬ art2_34c_kanBeperken .elders [glas 0] True False False False ∧
@@ -331,7 +331,7 @@ def art2_39_lid3_moetWeigeren {L : Type} (ontoelaatbareInvloedWoonLeefOfOrde : P
 
 /-- Een (verzonnen) plan dat op perceel 1 alleen openbare inrichtingen toelaat, dwingt daar tot
 weigeren van een speelgelegenheid; op perceel 2 niet. -/
-example :
+theorem art2_39_lid3_planBeslist :
     let d : Wetgeving.OmgevingsplanNissewaard.LokaalDeel Nat := { besluiten := [
       { figuur := .bestemmingsplan, inwerkingtreding := 0
         regels := [{ bron := "voorbeeld", geldtOp := (· == 1)

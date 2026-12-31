@@ -232,7 +232,7 @@ def art2_10_voorbeeldContainer : Art2_10_Situatie :=
 /-- Gemeld op vrijdag 2 februari is precies vijf werkdagen van tevoren. Een melding op zaterdag
 3 februari is te laat; zonder vergunning is dat een overtreding. In een voor publiek open gebouw geldt
 2:10 niet. -/
-example :
+theorem art2_10_vijfWerkdagenVooraf :
     ¬ art2_10_verboden art2_10_voorbeeldContainer ∧
     art2_10_verboden { art2_10_voorbeeldContainer with
       melding := some (⟨2024, 2, 3⟩ : Datum).nr } ∧

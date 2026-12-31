@@ -397,7 +397,7 @@ def voorbeeldDierenbesluit : Dierenbesluit :=
 
 /-- Een huurder van een woning kan ontheffing krijgen; de huurder van een losse kraam niet,
 en buiten de aangewezen plaats niemand. -/
-example :
+theorem art2_60_lid2_alleenRechthebbendeOpPlaats :
     let kan := art2_60_lid2_kanOntheffen [voorbeeldDierenbesluit] .college (some .huur)
     kan BurgerlijkWetboek.voorbeeldWoning "centrum" voorbeelddag.nr = true ∧
     kan BurgerlijkWetboek.voorbeeldKraam "centrum" voorbeelddag.nr = false ∧
@@ -582,7 +582,7 @@ def voorbeeldBijen : Art2_64_Situatie :=
     gebouwen := [{ afstand := meter 10, bouwsel := H1.voorbeeldSchuur, overdagMensen := true }] }
 
 /-- De ontheffing van rechtswege uit het voorbeeld hierboven werkt vanaf dag 62. -/
-example :
+theorem art2_64_lid6_ontheffingWerktVanafDag62 :
     let o := (art2_64_lid6_ontheffingVanRechtswege 0 H1.geenVerdaging
       [.aanvulling 10 (some 14)] 60 none).map (·.inWerking)
     art2_64_overtreding voorbeeldBijen = true ∧

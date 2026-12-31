@@ -144,7 +144,7 @@ example :
 /-- 3:20: de politie en een aangewezen ROBT-medewerker mogen het bevel geven, een burger niet en de
 ROBT-medewerker niet vóór de aanwijzing van 2 maart 2023. De rijksrecherche is geen toezichthouder
 (6:2) maar wel ambtenaar van politie. -/
-example :
+theorem art3_20_politieOfToezichthouder :
     let mag (p : H6.Persoon) (op : Datum) := art3_20_magVerwijderingsbevelGeven p op true true
     mag { functie := .politie (.politie .politietaak) } voorbeelddag = true ∧
     mag { functie := .politie (.rijksrecherche .politietaak) } voorbeelddag = true ∧

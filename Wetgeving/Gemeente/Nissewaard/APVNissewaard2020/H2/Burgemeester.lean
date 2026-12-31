@@ -150,7 +150,7 @@ theorem art2_76_gat2026 (d : Dag) (h1 : (⟨2026, 3, 16⟩ : Datum).nr ≤ d) (h
   rw [this, Bool.false_and]
 
 /-- Op 9 februari 2024 kon er in de vier oude gebieden preventief worden gefouilleerd, daarbuiten niet. -/
-example :
+theorem art2_76_alleenAangewezenGebied :
     art2_76_veiligheidsrisicogebied [.d] voorbeelddag.nr = true ∧
     art2_76_veiligheidsrisicogebied [] voorbeelddag.nr = false ∧
     art2_76_officierBevoegd [.d] voorbeelddag.nr true = true ∧
@@ -288,6 +288,12 @@ theorem art2_78_lid2_eerderBevel (bs : List Art2_78_Belang) (a : Art2_78_Aanleid
     (b : Art2_78_Bevel) (h : b.krachtensLid2 = true) (p : Option Bool) :
     art2_78_kanBevelen bs a f [] b p = false := by
   simp [art2_78_kanBevelen, h]
+
+/-- **Het feit waarvoor iemand het eerste bevel kreeg, telt niet nog eens mee voor zes weken**: lid 3 vraagt een feit
+ná het geven van het eerdere bevel. -/
+theorem art2_78_lid3_pasNaEerderBevel (eerder : Art2_78_Bevel) (feit : Moment)
+    (h : feit.tijdstip ≤ eerder.gegeven.tijdstip) : art2_78_lid3_binnenZesMaanden eerder feit = false := by
+  simp [art2_78_lid3_binnenZesMaanden, Nat.not_lt.mpr h]
 
 /-- Na wildplassen (4:8) kan een bevel van 72 uur worden gegeven, niet langer. Plassen in een toilet is geen
 aanleiding. Bij herhaling binnen zes maanden kan zes weken, daarna niet meer. -/
@@ -437,7 +443,7 @@ def art2_79_lid5_nageleefd (op : Datum) : Bool :=
   AanpakWoonoverlastNissewaard.par10_looptijd.geldtOp op
 
 /-- Op 9 februari 2024 is aan lid 5 voldaan; voor 10 april 2018 waren er geen beleidsregels. -/
-example : art2_79_lid5_nageleefd voorbeelddag = true ∧ art2_79_lid5_nageleefd ⟨2018, 4, 9⟩ = false := by
+theorem art2_79_lid5_sindsBeleidsregels : art2_79_lid5_nageleefd voorbeelddag = true ∧ art2_79_lid5_nageleefd ⟨2018, 4, 9⟩ = false := by
   decide
 
 /-- Aanhoudende geluidsoverlast na een waarschuwing: de burgemeester kan een last onder dwangsom opleggen,

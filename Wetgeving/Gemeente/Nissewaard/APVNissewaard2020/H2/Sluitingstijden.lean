@@ -315,7 +315,7 @@ theorem art2_29_lid4_peildatum :
 
 /-- Het beleid beslist: een café in Zuidland dat vrijdag om 01.00 uur dicht moet, krijgt een uur
 extra, geen twee; een snackbar daar krijgt nooit ontheffing. -/
-example :
+theorem art2_29_lid4_beleidPerGebied :
     let o (uur : Nat) (h : hm uur 0 < 1440) : Ontheffing :=
       ⟨.inPeilweek .vrijdag 1 0, .inPeilweek .vrijdag uur 0 h⟩
     art2_29_lid4_binnenBeleid (.dorp .zuidland .drie) 0 true (o 2 (by decide)) = true ∧

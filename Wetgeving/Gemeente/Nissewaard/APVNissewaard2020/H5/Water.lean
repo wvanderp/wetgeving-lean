@@ -316,7 +316,7 @@ def voorbeeldWoonboot : Wetgeving.BesluitBouwwerkenLeefomgeving.DrijvendObject :
 /-- Zonder aanwijzingsbesluit is niets verboden. Met een besluit is de ligplaats van het jacht
 verboden, maar niet die van een woonboot (Bbl), niet op de Oude Maas (BPR 9.03), niet in
 een rijkswater (Bal) en niet waar een bestemmingsplan ligplaatsen regelt. -/
-example :
+theorem art5_25_aanwijzingEnUitzonderingen :
     let b : Aanwijzingsbesluit := { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["haven"] }
     let s := art5_25_voorbeeldJacht
     let oudeMaas : Samenloop.Ligplaatsfeiten :=

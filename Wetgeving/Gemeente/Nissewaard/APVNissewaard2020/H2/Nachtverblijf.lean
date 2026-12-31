@@ -112,7 +112,7 @@ def art2_37a_voorbeeld : Art2_37a_Pand where
 
 /-- Het Bouwbesluit beslist: het studentenhuis is een kamerverhuurbedrijf. Met twee logieskamers in
 hetzelfde pand is het dat niet meer, ook niet voor de gewone kamers. -/
-example : art2_37a_kamerverhuurbedrijf art2_37a_voorbeeld ∧
+theorem art2_37a_tweeLogieskamers : art2_37a_kamerverhuurbedrijf art2_37a_voorbeeld ∧
     ¬ art2_37a_kamerverhuurbedrijf { art2_37a_voorbeeld with
       verhuur := { functies := [.woon, .logies], functieKamer := .woon, logiesverblijven := 2 } } := by
   decide
@@ -212,7 +212,7 @@ def art2_37b_lid3_moetWeigeren {L : Type} (overigOordeelOntoelaatbaar : Prop) (v
       { a with gebruik := .kamerverhuurbedrijf } = true
 
 /-- De beleidsregels beslissen: vier bewoners op 80 m² is geen reden om te weigeren, vijf wel. -/
-example :
+theorem art2_37b_lid3_vijfBewoners :
     let weiger (n : Nat) := art2_37b_lid3_moetWeigeren False
       { Wetgeving.KamerverhuurNissewaard.voorbeeldVerkamering with bewoners := n } false
       ({} : LokaalDeel Unit) voorbeelddag ()

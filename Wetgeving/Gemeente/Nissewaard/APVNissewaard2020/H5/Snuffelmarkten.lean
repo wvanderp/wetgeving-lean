@@ -71,7 +71,7 @@ def art5_23_voorbeeldRuimte : Marktruimte := { ruimte := ⟨true, true, false⟩
 2:25). Het mag wel in een ruimte die voortdurend een
 winkel is. Bij een ruimte waar alleen diensten worden verkocht helpt lid 2 niet: dat is volgens de
 Winkeltijdenwet geen winkel. -/
-example :
+theorem art5_23_lid2_alleenWinkel :
     let winkel : Marktruimte := ⟨⟨true, true, true⟩, true, true⟩
     let kapper : Marktruimte := ⟨⟨true, true, false⟩, true, true⟩
     let markt := marktZonderVermaak art5_22_voorbeeldSporthal
@@ -88,7 +88,7 @@ def voorbeeldPlan (perceel : Locatie) : Wetgeving.OmgevingsplanNissewaard.Lokaal
         [⟨"verzonnen", (· == perceel), .functie fun a => a.gebruik == .ander⟩], 0⟩] }
 
 /-- Op dat perceel moet de burgemeester weigeren, op een ander niet. -/
-example : art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") voorbeelddag.nr "sporthal" = true ∧
+theorem art5_23_lid3_planBeslist : art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") voorbeelddag.nr "sporthal" = true ∧
     art5_23_lid3_moetWeigeren (voorbeeldPlan "sporthal") voorbeelddag.nr "elders" = false := by
   decide +kernel
 

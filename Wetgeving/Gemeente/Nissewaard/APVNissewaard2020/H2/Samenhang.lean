@@ -1,13 +1,16 @@
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.AlcoholEnKansspelen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Dieren
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Drugsoverlast
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Evenementen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Nachtverblijf
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareInrichtingen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.OpenbareOrde
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Sluitingstijden
 
 /-!
 # APV Nissewaard, hoofdstuk 2: grenzen van enkele verboden
 
-Stellingen die in een breekproef ontbraken. Geen ander bestand hangt hiervan af.
+Stellingen die in een breekproef ontbraken of een losse regel vastleggen. Geen ander bestand hangt hiervan af.
 -/
 
 namespace Wetgeving.APVNissewaard2020.H2
@@ -50,5 +53,44 @@ theorem art2_64_dertigMeter (s : Art2_64_Situatie) (h : ∀ x ∈ s.plaatsen, me
     · simp [Nat.not_lt.mpr h]
     · simp [h]
   simp [art2_64_lid1b_verboden, this]
+
+/-- **Stoppen zonder het schriftelijk te melden, kan de vergunning raken**: de exploitant die de burgemeester alleen belt, overtreedt 2:28i, en
+dat is een grond van 2:28h onder a. Met een brief op tijd is die grond er niet. -/
+theorem art2_28h_mondelingGestopt :
+    let stopt (schriftelijk : Bool) := art2_28h_kanIngrijpen art2_27_voorbeeldCafe
+      [({ voorRekeningEnRisico := true }, .beeindigen { voorPubliekOpenstaandGebouw := true } voorbeelddag.nr
+        (some { dag := voorbeelddag.nr + 14, schriftelijk := schriftelijk }))] [] [] voorbeelddag False False False False
+    stopt false ∧ ¬ stopt true := by
+  simp only [art2_28h_kanIngrijpen, art2_28h_a, List.mem_singleton, exists_eq_left, Art2_28h_Feit.overtreedt, false_or]
+  decide +kernel
+
+/-- **De koper van een café mag alleen doordraaien als hij een vergunning heeft aangevraagd**, en ook dan alleen tot de dag van het besluit
+(APV 2:28i lid 2). -/
+theorem art2_28i_lid2_nietZonderAanvraag (ongewijzigd verzoek : Prop) (besluit t : Dag) :
+    ¬ art2_28i_lid2_kanToestaan ongewijzigd verzoek False ∧
+    (besluit ≤ t → art2_28i_lid2_toestemmingGeldt true (some besluit) t = false) :=
+  ⟨fun h => h.2.2, fun h => by simp [art2_28i_lid2_toestemmingGeldt, Nat.not_lt.mpr h]⟩
+
+/-- **Slecht levensgedrag is alleen bij aangewezen vechtsport een extra weigeringsgrond**: een braderie kan er niet op stuiten (APV 2:25 lid 8). -/
+theorem art2_25_lid8_alleenVechtsport (op : Datum) (a : Art2_24_Activiteit) (h : ∀ v, a.mede ≠ some (.vechtsport v)) :
+    art2_25_lid8_weigeringsgrond op a true = false := by
+  unfold art2_25_lid8_weigeringsgrond art2_24_lid2f_aangewezen
+  split
+  · next v hv => exact absurd hv (h v)
+  · rfl
+
+/-- **Twee huisgenoten zonder gemeenschappelijke huishouding zijn geen huishouden**, wie alleen woont altijd (APV 2:37a onder b). -/
+theorem art2_37a_losseHuisgenoten (n : Nat) (h : 2 ≤ n) (g : Prop) :
+    art2_37a_huishouden 1 g ∧ (art2_37a_huishouden n g ↔ g) := by
+  refine ⟨.inl rfl, fun x => ?_, fun x => .inr ⟨h, x⟩⟩
+  rcases x with x | x
+  · omega
+  · exact x.2
+
+/-- **Een kennisgeving van een betoging zonder route is alleen onvolledig als er een route is** (APV 2:3 lid 2). -/
+theorem art2_3_lid2_routeAlleenBijOptocht (k : Art2_3_Kennisgeving) (h : art2_3_lid2_volledig k = true) :
+    art2_3_lid2_volledig { k with route := false } = !k.routeVanToepassing := by
+  simp only [art2_3_lid2_volledig, Bool.and_eq_true] at h ⊢
+  simp [h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.2, h.2]
 
 end Wetgeving.APVNissewaard2020.H2

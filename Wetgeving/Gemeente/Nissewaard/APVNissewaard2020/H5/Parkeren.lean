@@ -522,6 +522,14 @@ tot 18.00 uur" (halfopen, zoals `Wetgeving.APVNissewaard2020.tussen`). -/
 def art5_8_lid3b_vrijgesteld (t : Moment) : Bool :=
   art5_8_lid3b_werkdag t.dag && decide (tussen (hm 8 0) (hm 18 0) t.minuut)
 
+/-- **Een vrachtwagen mag op een werkdag van acht tot zes op straat staan**: niet om 07.59 uur, wel om 08.00 en 17.59 uur, niet
+meer om 18.00 uur, en op zaterdag helemaal niet. -/
+theorem art5_8_lid3b_achtTotZes :
+    art5_8_lid3b_vrijgesteld (.inPeilweek .vrijdag 7 59) = false ∧ art5_8_lid3b_vrijgesteld (.inPeilweek .vrijdag 8 0) = true ∧
+    art5_8_lid3b_vrijgesteld (.inPeilweek .vrijdag 17 59) = true ∧ art5_8_lid3b_vrijgesteld (.inPeilweek .vrijdag 18 0) = false ∧
+    art5_8_lid3b_vrijgesteld (.inPeilweek .zaterdag 12 0) = false := by
+  decide +kernel
+
 /-- APV 5:8 lid 3 onder c: kampeervoertuigen die "niet langer dan drie achtereenvolgende dagen
 op de weg worden geplaatst of gehouden" vallen niet onder lid 2. -/
 @[artikel "5:8" 3]

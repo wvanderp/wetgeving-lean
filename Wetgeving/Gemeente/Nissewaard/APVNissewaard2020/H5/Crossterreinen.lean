@@ -163,7 +163,7 @@ def motorsportterrein : Wetgeving.BesluitActiviteitenLeefomgeving.Art3_304_Feite
 /-- Geen van de regelingen voorziet: het verbod geldt. Zonder kenteken, op zondag 11 februari of op
 een geëxploiteerd motorsportterrein wijkt het. Alleen aanwezig zijn met de kentekenloze motor
 blijft verboden. -/
-example :
+theorem art5_32_wanneerVerboden :
     let s := art5_32_voorbeeldWeiland
     let zonderKenteken := { s with
       voertuig := Wetgeving.BesluitGeluidproduktieSportmotoren.voorbeeldCrossmotor }

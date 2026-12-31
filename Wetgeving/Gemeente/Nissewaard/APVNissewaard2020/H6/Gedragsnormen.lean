@@ -88,8 +88,9 @@ inductive Gedragsnorm : Verwijzing → Prop → Prop where
   | art2_6_lid1 (besluiten p l d verspreiden huisAanHuis ontheffing) :
       Gedragsnorm ⟨⟨2, 6, .geen⟩, some 1, none⟩
         (H2.art2_6_verboden besluiten p l d verspreiden huisAanHuis ontheffing)
-  | art2_9_lid1 (lezing besluiten p l d o ontheffing) :
-      Gedragsnorm ⟨⟨2, 9, .geen⟩, some 1, none⟩ (H2.art2_9_verboden lezing besluiten p l d o ontheffing)
+  | art2_9_lid1 (lezing besluiten p l d o voorPubliek ontheffing) :
+      Gedragsnorm ⟨⟨2, 9, .geen⟩, some 1, none⟩
+        (H2.art2_9_verboden lezing besluiten p l d o voorPubliek ontheffing)
   | art2_10_lid1 (s) :
       Gedragsnorm ⟨⟨2, 10, .geen⟩, some 1, none⟩ (H2.art2_10_verboden s)
   | art2_11_lid1 (s) :
@@ -129,9 +130,9 @@ inductive Gedragsnorm : Verwijzing → Prop → Prop where
   | art2_28g_lid1 (vergund werkelijk wijziging melding) :
       Gedragsnorm ⟨⟨2, 28, .g⟩, some 1, none⟩
         (¬ H2.art2_28g_lid1_nageleefd vergund werkelijk wijziging melding)
-  | art2_28i_lid1 (beeindiging melding) :
+  | art2_28i_lid1 (object beeindiging melding) :
       Gedragsnorm ⟨⟨2, 28, .i⟩, some 1, none⟩
-        (Option.any (H2.art2_28i_lid1_tijdig beeindiging) melding = false)
+        (H2.art2_28i_lid1_nageleefd object beeindiging melding = false)
   | art2_29_lid1 (i t) :
       Gedragsnorm ⟨⟨2, 29, .geen⟩, some 1, none⟩ (H2.art2_29_overtredingInrichting i t)
   | art2_29_lid9 (wm i t geopend) :

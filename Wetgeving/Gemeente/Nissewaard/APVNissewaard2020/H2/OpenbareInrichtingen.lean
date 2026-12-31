@@ -223,7 +223,7 @@ def art2_28a_voorbeeld : Art2_28a_Aanvraag where
 /-- Elke wet telt mee: de aanvraag is volledig, maar niet meer met een verlopen identiteitskaart, een
 VOG van een dag te vroeg, een nummer zonder vestiging op het adres, een hypotheek in plaats van huur,
 of een vreemdeling zonder verblijfstitel. -/
-example :
+theorem art2_28a_lid2_elkStukTelt :
     let volledig := art2_28a_lid2_volledig Wetgeving.Handelsregisterwet2007.voorbeeldRegister
     let v := art2_28a_voorbeeld
     let vog (d : Datum) := some ⟨.minister, true, true, d.nr⟩
@@ -558,12 +558,63 @@ theorem art2_28h_g_verzoeken_overbodig (vs : List Art2_28h_Verzoek) (t : Dag) :
 def art2_28h_b (personen : List Art2_28d_Persoon) (op : Datum) : Bool :=
   personen.any (fun p => !art2_28d_voldoet p op)
 
+/-! ## APV 2:33 Wie bevoegd is, voor 2:28i en onderaan dit bestand -/
+
+/-- De artikelen die 2:33 noemt: "artikel 2:28 tot en met 2:30". We lezen dat inclusief
+2:28a–2:28i (die tussen 2:28 en 2:29 staan). -/
+@[artikel "2:33"]
+inductive Art2_33_Artikel where
+  | a2_28 | a2_28a | a2_28b | a2_28c | a2_28d | a2_28e | a2_28f | a2_28g | a2_28h | a2_28i
+  | a2_29 | a2_30
+  /-- Elk ander artikel. -/
+  | ander
+  deriving DecidableEq, Repr
+
+/-- APV 2:33: wie is bevoegd? Het college als de inrichting geen publiek gebouw of erf in de
+zin van art. 174 Gemeentewet is (en het artikel in de reeks 2:28–2:30 valt), anders de
+burgemeester (zoals in die artikelen zelf staat). -/
+@[artikel "2:33"]
+def art2_33_bevoegd (o : Wetgeving.Gemeentewet.Art174_Object) (a : Art2_33_Artikel) :
+    Bestuursorgaan :=
+  if !Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o && a != .ander then .college
+  else .burgemeester
+
 /-! ## APV 2:28i Beëindiging en overgang exploitatie -/
 
 /-- APV 2:28i lid 1: melding van beëindiging "binnen twee weken". -/
 @[artikel "2:28i" 1]
 def art2_28i_lid1_tijdig (beeindiging melding : Dag) : Bool :=
   binnenTermijn beeindiging melding (.weken 2)
+
+/-- De melding van 2:28i lid 1. -/
+@[artikel "2:28i" 1]
+structure Art2_28i_Melding where
+  dag : Dag
+  schriftelijk : Bool := true
+  ontvanger : Bestuursorgaan := .burgemeester
+  deriving DecidableEq, Repr
+
+/-- APV 2:28i lid 1: de beëindiging is binnen twee weken schriftelijk gemeld aan de burgemeester, of aan het
+college als 2:33 het college aanwijst. -/
+@[artikel "2:28i" 1]
+def art2_28i_lid1_nageleefd (o : Wetgeving.Gemeentewet.Art174_Object) (beeindiging : Dag)
+    (melding : Option Art2_28i_Melding) : Bool :=
+  melding.any fun m => art2_28i_lid1_tijdig beeindiging m.dag && m.schriftelijk &&
+    m.ontvanger == art2_33_bevoegd o .a2_28i
+
+/-- De melding na vrijdag 9 februari 2024 kan tot en met vrijdag 23 februari, alleen schriftelijk. Van een
+café hoort zij bij de burgemeester, van een inrichting die geen publiek gebouw is bij het college (2:33). -/
+theorem art2_28i_lid1_melding :
+    let cafe : Wetgeving.Gemeentewet.Art174_Object := { voorPubliekOpenstaandGebouw := true }
+    let dicht := (⟨2024, 2, 9⟩ : Datum).nr
+    let m : Art2_28i_Melding := { dag := dicht + 14 }
+    art2_28i_lid1_nageleefd cafe dicht (some m) = true ∧
+    art2_28i_lid1_nageleefd cafe dicht none = false ∧
+    art2_28i_lid1_nageleefd cafe dicht (some { m with dag := dicht + 15 }) = false ∧
+    art2_28i_lid1_nageleefd cafe dicht (some { m with schriftelijk := false }) = false ∧
+    art2_28i_lid1_nageleefd cafe dicht (some { m with ontvanger := .college }) = false ∧
+    art2_28i_lid1_nageleefd {} dicht (some { m with ontvanger := .college }) = true := by
+  decide +kernel
 
 /-- APV 2:28i lid 2: de toestemming tot voortzetting geldt totdat op de aanvraag is beslist. -/
 @[artikel "2:28i" 2]
@@ -701,7 +752,7 @@ inductive Art2_28h_Feit where
   /-- 2:28g lid 1: een wijziging, en of die is gemeld. -/
   | wijzigen (vergund werkelijk : Art2_28c_Omschrijving) (dag : Dag) (melding : Option Dag)
   /-- 2:28i lid 1: de exploitatie beëindigen, en of dat is gemeld. -/
-  | beeindigen (dag : Dag) (melding : Option Dag)
+  | beeindigen (object : Wetgeving.Gemeentewet.Art174_Object) (dag : Dag) (melding : Option Art2_28i_Melding)
   /-- 2:29 leden 1, 5 en 7 en 2:30: de inrichting `i` op `t` geopend hebben. -/
   | inrichtingOpen (i : Art2_29_Inrichting) (t : Moment)
   /-- 2:29 leden 2, 6 en 9: het terras op `t` geopend hebben. -/
@@ -717,7 +768,7 @@ def Art2_28h_Feit.overtreedt (r : Art2_27_Ruimte) : Art2_28h_Feit → Prop
   | .stukken v a => art2_28c_lid3_nageleefd v a = false
   | .geopendMet v a vs => art2_28e_verboden r true v a vs
   | .wijzigen v w d m => ¬ art2_28g_lid1_nageleefd v w d m
-  | .beeindigen d m => m.any (art2_28i_lid1_tijdig d) = false
+  | .beeindigen o d m => art2_28i_lid1_nageleefd o d m = false
   | .inrichtingOpen i t => art2_29_overtredingInrichting { i with ruimte := r } t ∨
       art2_30_overtreding { i with ruimte := r } t
   | .terrasOpen wm i t => art2_29_lid9_overtredingTerras wm { i with ruimte := r } t True
@@ -759,25 +810,6 @@ def art2_28h_kanIngrijpen (r : Art2_27_Ruimte)
     discriminatie ∨ vreesGevaar ∨ art2_28h_g verzoeken op.nr = true
 
 /-! ## APV 2:33 Het college als bevoegd bestuursorgaan -/
-
-/-- De artikelen die 2:33 noemt: "artikel 2:28 tot en met 2:30". We lezen dat inclusief
-2:28a–2:28i (die tussen 2:28 en 2:29 staan). -/
-@[artikel "2:33"]
-inductive Art2_33_Artikel where
-  | a2_28 | a2_28a | a2_28b | a2_28c | a2_28d | a2_28e | a2_28f | a2_28g | a2_28h | a2_28i
-  | a2_29 | a2_30
-  /-- Elk ander artikel. -/
-  | ander
-  deriving DecidableEq, Repr
-
-/-- APV 2:33: wie is bevoegd? Het college als de inrichting geen publiek gebouw of erf in de
-zin van art. 174 Gemeentewet is (en het artikel in de reeks 2:28–2:30 valt), anders de
-burgemeester (zoals in die artikelen zelf staat). -/
-@[artikel "2:33"]
-def art2_33_bevoegd (o : Wetgeving.Gemeentewet.Art174_Object) (a : Art2_33_Artikel) :
-    Bestuursorgaan :=
-  if !Wetgeving.Gemeentewet.art174_lid1_publiekGebouwOfErf o && a != .ander then .college
-  else .burgemeester
 
 /-- Voor een publiek gebouw of erf blijft de burgemeester bevoegd, in lijn met art. 174 lid 3
 Gemeentewet. -/

@@ -321,7 +321,7 @@ example : art3_9_lid1_intrekken basisFeiten basisSituatie none = false ∧
 van 17, een voor mensenhandel (art. 273f Sr) veroordeelde medewerker en zes maanden ongebruik geven
 de bevoegdheid. Een voorschrift dat niet in de vergunning staat, een bezoeker van 18, een voor
 diefstal veroordeelde en vijf weken ongebruik niet. -/
-example :
+theorem art3_9_lid2_grondenUitFeiten :
     let mag (f : art3_9_Feiten) := art3_9_lid2_magSchorsenOfIntrekken [] f basisSituatie none
     let bezoeker (d : Datum) := mag { basisFeiten with
       toegelaten := [{ op := .inPeilweek .maandag 20 0, geboren := d }] }
@@ -512,7 +512,7 @@ def art3_11_lid1_verleng (v : art3_3_Vergunning) (s : art3_7_Situatie) (nieuwTot
 
 /-- Verlengen kan niet met een onvolledig dossier. Zonder grond van 3:7 lid 5 heeft de wens om te weigeren
 geen gevolg. -/
-example :
+theorem art3_11_lid1_volledigDossier :
     let r : art3_11_Aanvraag := { aanvraag := { voorbeeldEscortAanvraag with stukken := [] } }
     let verlengd (r : art3_11_Aanvraag) (kiest : Bool) := (art3_11_lid1_verleng voorbeeldVergunning
       basisSituatie (Datum.nr ⟨2030, 1, 5⟩) r kiest).isSome

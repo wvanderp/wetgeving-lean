@@ -128,7 +128,7 @@ def art2_67_lid3_vrijstellingVanRechtswege (ontvangen : Dag) (v : H1.Verdaging)
 
 /-- Een aanvraag van 8 januari 2024 waarop op 1 april niet is beslist, geeft een vrijstelling; op
 1 maart is de beslistermijn nog niet voorbij. -/
-example :
+theorem art2_67_lid3_naBeslistermijn :
     let vr (peildag : Datum) := art2_67_lid3_vrijstellingVanRechtswege (⟨2024, 1, 8⟩ : Datum).nr
       H1.geenVerdaging [] peildag.nr none
     (vr ⟨2024, 4, 1⟩).isSome = true ∧ vr ⟨2024, 3, 1⟩ = none := by decide +kernel
