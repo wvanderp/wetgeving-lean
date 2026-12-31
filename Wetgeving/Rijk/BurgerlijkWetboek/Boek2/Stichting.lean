@@ -207,7 +207,8 @@ def art2_291a_geldt (op : Datum) : Bool := art2_291a_inwerking.any (·.nr ≤ op
 @[artikel "2:291a" 3]
 def art2_291a_lid3_vermeld (op : Datum) (takenVerdeeld soortVermeld : Bool) : Bool := !(art2_291a_geldt op && takenVerdeeld) || soortVermeld
 
-/-- Art. 2:291a lid 5 (nog niet in werking), met dezelfde woorden als art. 2:44a lid 4: een uitvoerende bestuurder besluit op deze dag hierover mee. Zolang het lid niet geldt, kent de wet voor hem geen verbod. -/
+/-- Art. 2:291a lid 5 (nog niet in werking), met dezelfde woorden als art. 2:44a lid 4: een uitvoerende bestuurder besluit op deze dag hierover mee. Zolang het lid niet geldt, volgt er uit dit lid geen verbod; heeft hij een
+tegenstrijdig persoonlijk belang, dan sluit art. 2:291 lid 6 hem nu al uit. -/
 @[artikel "2:291a" 5]
 def art2_291a_lid5_besluitMee (op : Datum) (t : Bestuurstaak) : Bool := !art2_291a_geldt op || art2_44a_lid4_besluitMee t
 
@@ -262,11 +263,11 @@ attribute [artikel "2:292a" 1] art2_140_raad
 attribute [artikel "2:292a" 2, artikel "2:292a" 6] Toezichttaak.vanRaad
 attribute [artikel "2:292a" 10, artikel "2:292a" 11] art2_141_geinformeerd
 
-/-- Art. 2:292a lid 3: de bestuurder is op deze dag geschorst: door een raad die dat mag, en sindsdien niet opgeheven door "het orgaan dat of de persoon die bevoegd is tot benoeming" (`benoemer`, als nummer). `opgeheven`: de laatste opheffing, met wie dat deed. De
+/-- Art. 2:292a lid 3: de bestuurder is op deze dag geschorst: door een raad die dat mag, en sindsdien niet opgeheven door "het orgaan dat of de persoon die bevoegd is tot benoeming" (`benoemer`, als nummer). `opgeheven`: elke opheffing, met wie dat deed. De
 raad kan "te allen tijde" opnieuw schorsen. -/
 @[artikel "2:292a" 3]
-def art2_292a_lid3_geschorst (raadBestaat statutenAnders : Bool) (geschorstOp : Option Dag) (benoemer : Nat) (opgeheven : Option (Dag × Nat)) (op : Dag) : Bool :=
-  art2_147_magSchorsen raadBestaat statutenAnders && art2_47_schorsingLoopt geschorstOp ((opgeheven.filter (·.2 == benoemer)).map (·.1)) op
+def art2_292a_lid3_geschorst (raadBestaat statutenAnders : Bool) (geschorstOp : Option Dag) (benoemer : Nat) (opgeheven : List (Dag × Nat)) (op : Dag) : Bool :=
+  art2_147_magSchorsen raadBestaat statutenAnders && (none :: (opgeheven.filter (·.2 == benoemer)).map (some ·.1)).all (art2_47_schorsingLoopt geschorstOp · op)
 
 /-- Art. 2:292a lid 9: de voordracht of aanbeveling is volledig: dezelfde gegevens als bij een vereniging (art. 2:47a lid 2), dus zonder aandelenbezit. -/
 @[artikel "2:292a" 9]
@@ -274,8 +275,8 @@ def art2_292a_lid9_volledig (k : Kandidaatgegevens) (gemotiveerd herbenoeming fu
 
 /-- **De raad van toezicht kan de directeur schorsen, en alleen wie hem benoemt, kan dat terugdraaien.** Zonder besluit van de raad is er niets te schorsen, en na een opheffing kan de raad opnieuw schorsen. Een bv kan geen toezichthouder zijn. -/
 theorem art2_292a_schorsen : let raad := art2_140_raad true false true 3; let f := art2_292a_lid3_geschorst
-    f raad false (some 10) 7 none 20 = true ∧ f raad false none 7 none 20 = false ∧ f raad false (some 10) 7 (some (15, 7)) 20 = false ∧ f raad false (some 10) 7 (some (15, 8)) 20 = true ∧ f raad false (some 10) 7 (some (15, 7)) 14 = true ∧
-    f raad false (some 18) 7 (some (15, 7)) 20 = true ∧ f raad false (some 21) 7 none 20 = false ∧ f (art2_140_raad true false false 3) false (some 10) 7 none 20 = false ∧ f true true (some 10) 7 none 20 = false := by decide
+    f raad false (some 10) 7 [] 20 = true ∧ f raad false none 7 [] 20 = false ∧ f raad false (some 10) 7 [(15, 7)] 20 = false ∧ f raad false (some 10) 7 [(15, 8)] 20 = true ∧ f raad false (some 10) 7 [(15, 7)] 14 = true ∧ f raad false (some 10) 7 [(15, 7), (18, 8)] 20 = false ∧
+    f raad false (some 18) 7 [(15, 7)] 20 = true ∧ f raad false (some 21) 7 [] 20 = false ∧ f (art2_140_raad true false false 3) false (some 10) 7 [] 20 = false ∧ f true true (some 10) 7 [] 20 = false := by decide
 
 /-- **"Zij kent de sector goed" is geen voordracht**: leeftijd, beroep, betrekkingen en andere commissariaten moeten erbij, met de reden. Aandelen hoeven niet te worden genoemd, anders dan bij een nv. -/
 theorem art2_292a_voordracht : art2_292a_lid9_volledig {} true false false = true ∧ art2_292a_lid9_volledig {} false true false = false ∧ art2_292a_lid9_volledig {} true true false = false ∧ art2_292a_lid9_volledig {} true true true = true ∧
@@ -338,24 +339,24 @@ theorem art2_294_ziekte (b : Bool) : let w := Wijzigingsnood.ongewildeGevolgen t
     art2_294_lid2_binnenGrenzen true (some (true, true)) = true ∧ art2_294_lid2_binnenGrenzen true (some (true, false)) = false ∧ art2_294_lid2_binnenGrenzen true (some (false, true)) = false ∧ art2_294_lid2_binnenGrenzen false none = false ∧ art2_294_lid2_binnenGrenzen true none = true ∧
     art2_293_wijziging false true b b = (false, true) ∧ art2_293_wijziging true false b b = (false, true) ∧ art2_293_wijziging true true b true = (true, b) ∧ art2_293_wijziging true true true b = (true, b) := by cases b <;> decide
 
-/-- Art. 2:295 en 2:296: de rechtbank kan een statutenwijziging vernietigen: zij maakt dat de stichting kan worden ontbonden en leidt niet tot omzetting. Op verzoek van de stichting, een belanghebbende of het openbaar ministerie, of ambtshalve in een ontbindingsgeding, wie daar verder ook iets vraagt (`none`: niemand).
+/-- Art. 2:295 en 2:296: de rechtbank kan een statutenwijziging vernietigen: zij maakt dat de stichting kan worden ontbonden en leidt niet tot omzetting. Op verzoek van de stichting, een belanghebbende of het openbaar ministerie, of ambtshalve in een geding over ontbinding op grond van art. 2:21 of 2:301 lid 1 onder a (`inOntbindingsgeding`; niet onder b), wie daar verder ook iets vraagt (`none`: niemand).
 Een termijn is er niet ("te allen tijde"): art. 2:295 noemt van art. 2:15 alleen lid 3 en 4. -/
 @[artikel "2:295", artikel "2:296"]
 def art2_295_vernietigbaar (maaktOntbindingMogelijk leidtTotOmzetting : Bool) (v : Option Stichtingsverzoeker) (inOntbindingsgeding : Bool) : Bool :=
   maaktOntbindingMogelijk && !leidtTotOmzetting && (inOntbindingsgeding || v.any fun v => v == .stichting || v == .belanghebbende || v == .openbaarMinisterie)
 
 /-- Art. 2:295, laatste zin, met 2:15 lid 3 en 4: de gang naar de rechter: de rechtbank van de woonplaats, en wie de vordering tegen of namens de stichting voert. Uitkomst als bij `VernietigingsvorderingBesluit.uitslag`. Lid 5 geldt niet, dus er loopt
-geen termijn. -/
+geen termijn. `none`: het openbaar ministerie verzoekt; dat hoeft geen eigen belang te hebben. -/
 @[artikel "2:295"]
-def art2_295_rechtsgang (v : VernietigingsvorderingBesluit) (rechtbankWoonplaats : Bool) (ingesteld : Dag) : Bool × Bool × Bool :=
-  v.uitslag { totstandkomingsgebrek := true } rechtbankWoonplaats none none none ingesteld
+def art2_295_rechtsgang (v : Option VernietigingsvorderingBesluit) (rechtbankWoonplaats : Bool) (ingesteld : Dag) : Bool × Bool × Bool :=
+  v.elim (rechtbankWoonplaats, false, false) (·.uitslag { totstandkomingsgebrek := true } rechtbankWoonplaats none none none ingesteld)
 
 -- Art. 2:295 verklaart ook art. 2:16 van toepassing: de uitspraak bindt eenieder, en een wederpartij te goeder trouw wordt beschermd.
 attribute [artikel "2:295"] art2_16_binding art2_16_wederpartij
 
 /-- **Is de wijziging vernietigd, dan geldt dat voor iedereen, maar wie te goeder trouw met de stichting handelde, merkt er niets van.** De rechtbank van een andere woonplaats kan het niet doen. -/
-theorem art2_295_iedereen (d : Dag) : (art2_295_rechtsgang (.belanghebbende true true) true d).1 = true ∧ (art2_295_rechtsgang (.belanghebbende true true) false d).1 = false ∧ (art2_16_binding true true false false false).1 = true ∧
-    (art2_16_wederpartij true true false false false).1 = false ∧ (art2_16_wederpartij true true false false true).1 = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
+theorem art2_295_iedereen (d : Dag) : (art2_295_rechtsgang (some (.belanghebbende true true)) true d).1 = true ∧ (art2_295_rechtsgang (some (.belanghebbende true true)) false d).1 = false ∧ (art2_295_rechtsgang none true d).1 = true ∧ (art2_295_rechtsgang none false d).1 = false ∧ (art2_295_rechtsgang (some (.belanghebbende false true)) true d).1 = false ∧ (art2_16_binding true true false false false).1 = true ∧
+    (art2_16_wederpartij true true false false false).1 = false ∧ (art2_16_wederpartij true true false false true).1 = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Verandert het bestuur het doel in "geld verdienen voor ons", dan kan de rechter dat ook na tien jaar nog terugdraaien.** Een gewoon gebrekkig besluit staat na een jaar vast (art. 2:15 lid 5). -/
 theorem art2_295_naTienJaar (b : Bool) : let d := Datum.nr ⟨2016, 3, 1⟩
@@ -599,7 +600,7 @@ theorem art2_300a_penningmeester (b : Bestuursbeleid) (d : Dag) (hk : b.kennelij
 /-- **Een belaste stichting met een klein bedrijf hoeft haar cijfers niet te publiceren, en dan levert zwijgen ook geen vermoeden op.** Is zij groot genoeg voor titel 9, dan wel. -/
 theorem art2_300a_nietGepubliceerd : let b : Bestuursbeleid := { failliet := Datum.nr ⟨2026, 9, 1⟩, cijfers := [{ plicht := .publicatie (Datum.nr ⟨2024, 12, 31⟩) none none }] }
     let groot : Ondernemingsfeiten := { inHandelsregister := true, omzetten := [8000000, 8000000] }
-    b.verzuim = true ∧ b.aansprakelijkStichting { vennootschapsbelasting := true } = false ∧ b.aansprakelijkStichting { vennootschapsbelasting := true, onderneming := groot } = true ∧ b.aansprakelijkStichting { onderneming := groot } = false ∧
+    b.verzuim = true ∧ b.aansprakelijkStichting { vennootschapsbelasting := true, onderneming := { inHandelsregister := true, omzetten := [100000, 100000] } } = false ∧ b.aansprakelijkStichting { vennootschapsbelasting := true } = false ∧ b.aansprakelijkStichting { vennootschapsbelasting := true, onderneming := groot } = true ∧ b.aansprakelijkStichting { onderneming := groot } = false ∧
     b.aansprakelijkStichting { wettelijkeVerantwoording := true, onderneming := { groot with andereOpenbareVerantwoording := true } } = false := by decide +kernel
 
 /-- Kennelijk wanbestuur dat het faillissement veroorzaakte, telt bij elke stichting. Misleidende cijfers brengen alleen het bestuur van een stichting als bedoeld in lid 2 in de problemen, en haar commissarissen alleen bij de jaarrekening. -/

@@ -340,7 +340,8 @@ Gekozen lezingen:
 - **2:154 lid 4**: een voorstel is alleen nodig als het regime verplicht was, niet als het alleen vrijwillig in de statuten staat (2:157).
 - **2:154 lid 5**: de ondernemingskamer kan de statuten vaststellen zodra de vergadering het voorstel heeft verworpen, of als twaalf maanden voorbij zijn. Een voorstel van vóór het besluit van lid 4 telt niet. Andere lezing: altijd pas na twaalf maanden.
 - **2:158 lid 4 en 5**: een gebrek in de voorbereiding maakt de benoeming niet vanzelf ongedaan; het artikel noemt geen gevolg.
-- **2:158 lid 7**: vier weken overleg moeten vol zijn voordat het verzoek wordt ingediend.
+- **2:158 lid 6 en 7**: vier weken overleg moeten vol zijn voordat het verzoek wordt ingediend; de Algemene termijnenwet verlengt ze. Tot de ondernemingskamer beslist, hoeft de raad een kandidaat waartegen hij bezwaar maakte, niet voor te dragen.
+- **2:161a lid 1 en 2**: zonder tijdige mededeling aan de ondernemingsraad, of van zijn standpunt aan de raad van commissarissen, is het besluit nietig tot die het bekrachtigt (2:14 lid 2); zonder redenen is het vernietigbaar. Andere lezing: elk gebrek houdt het ontslag tegen.
 - **2:158 lid 9**: is de tweede vergadering bijeengeroepen, dan wacht de raad met benoemen. Andere lezing: hij kan meteen benoemen.
 - **2:158 lid 10**: de overdracht eindigt op dezelfde datum twee jaar later; op die dag heeft de vergadering het recht weer zelf.
 - **2:161 lid 2 en 3**: anders dan bij de coöperatie (2:63i) blijft een schorsing alleen in stand door een verzoek van de vennootschap zelf, hoeft de ondernemingsraad niet eerst te overleggen, en geldt 2:158 lid 10 mee.
@@ -375,19 +376,29 @@ Gekozen lezingen:
 - **2:195**: het verbod van lid 3 en de beperking van lid 4 komen naast lid 1, tenzij de statuten ook dat uitsluiten.
 - **2:195 lid 7**: "onderscheidenlijk": elk geval heeft zijn eigen verzoeker.
 - **2:198 lid 3**: de statuten kunnen van beide eerste zinnen afwijken; bij 2:197 lid 3 alleen van de tweede.
-- **2:206a lid 1**: "voor zover de statuten niet anders bepalen" geldt ook voor het voorkeursrecht zelf.
+- **2:206a lid 1**: "voor zover de statuten niet anders bepalen" geldt ook voor het voorkeursrecht zelf. Een eigen meerderheid in de statuten neemt de eis "telkens voor een enkele uitgifte" niet weg; daar moeten zij apart van afwijken.
+- **2:206a lid 5 en 2:96a lid 5**: de Algemene termijnenwet verlengt de vier (nv: twee) weken als zij in een weekend of op een feestdag eindigen.
+- **2:207 lid 3 en 2:216 lid 3**: betaalden de bestuurders maar een deel van het tekort, dan gaat de teruggave van de ontvanger eerst naar de vennootschap, tot haar tekort is gedekt. Andere lezing: meteen naar de bestuurders.
 - **2:207a lid 1**: een verkrijging waarna de bv haar schulden niet kan betalen, is niet nietig: het artikel noemt alleen de reserves en de statuten. Andere lezing: wel, omdat 2:207 lid 2 haar verbiedt.
 - **2:207d lid 1**: "slechts anders dan om niet … indien het bestuur … heeft ingestemd" is gelezen als: tegen betaling alleen met instemming, om niet altijd.
-- **2:208 lid 6**: gaat terugbetaling of ontheffing boven de vrije ruimte uit, dan is het hele besluit ongeldig. Andere lezing: alleen het meerdere ("voor zover").
+- **2:208 lid 6 en 2:216 lid 1**: gaat een uitkering, terugbetaling of ontheffing boven de vrije ruimte uit, dan is het hele besluit ongeldig. Andere lezing: alleen het meerdere ("voor zover").
+- **2:208 lid 2**: een soort of uitgelote aandelen intrekken op grond van de statuten kan alleen als er echt iets wordt terugbetaald.
 - **2:216 lid 2**: het bestuur moet weigeren als het de betalingsproblemen voorziet, en mag om geen andere reden weigeren.
 - **2:224 lid 1**: plaats en tijd noemt het lid niet; de regel eist ze dus niet.
-- **2:225 en 2:224a**: terugtellen gaat in gewone dagen, zoals bij de nv.
+- **2:224 lid 3**: een mededeling kan ook alleen in het stuk op kantoor, als de oproeping ernaar verwijst, zoals bij de nv. Andere lezing van "alsmede": zij moet ook in de oproeping zelf.
+- **2:225 en 2:224a**: terugtellen gaat in gewone dagen, zoals bij de nv. Bij een beursgenoteerde bv gelden de 42 dagen van 2:115 lid 2; wat er bij een te late oproeping gebeurt, blijft 2:225.
+- **2:220 lid 1**: een kortere termijn uit de statuten wordt niet door de Algemene termijnenwet verlengd, de vier weken uit de wet wel.
+- **2:227 lid 3 en 6**: wie geen vergaderrecht heeft omdat het is opgeschort, kan in de vergadering ook niet stemmen.
+- **2:238 lid 2**: konden bestuurders en commissarissen niet adviseren, dan is het besluit genomen maar vernietigbaar (2:15 lid 1 onder a). Andere lezing: er is geen besluit.
 - **2:244 lid 1**: een ander orgaan kan volgens de statuten ontslaan, maar niet schorsen.
 - **2:253**: wat een soortvergadering benoemt, telt niet mee voor het derde deel dat "anderen" mogen benoemen.
+- **2:267 lid 1**: verdwijnt de ondernemingsraad en komt er later een nieuwe, dan geldt de statutaire regeling weer. Andere lezing: zij is haar gelding voorgoed kwijt.
+- **2:265a lid 2**: een echtgenoot of partner staat gelijk met een natuurlijke persoon; hebben zij samen alle aandelen, dan is daarnaast de regeling tot samenwerking van lid 1 nodig. Andere lezing: zij tellen samen als één persoon.
 - **2:268 lid 4 en 5**: het standpunt van de ondernemingsraad hoeft niet te worden afgewacht; de zin daarover in 2:158 ontbreekt.
 - **2:187 en 2:220 lid 1**: de machtiging bij een beursgenoteerde bv rekent met acht dagen oproepen. De 42 dagen van 2:115 lid 2 passen niet in de vier weken van 2:220.
 - **2:224 lid 2 en 2:224a lid 1**: een onderwerp waarom houders tijdig verzochten, mag na de oproeping op dezelfde wijze worden aangekondigd, mits binnen de oproepingstermijn. Andere lezing: ook dan moeten alle vergadergerechtigden instemmen.
 - **2:227b**: buiten de beurs telt een stem vooraf alleen als de stemmer bij de vergadering nog aandeelhouder is. Noemen de statuten een registratiedag, dan gaat die voor; de wet regelt dat voor de bv niet.
+- **Zonder eigen regel**: dat de ondernemingskamer zo nodig "de gevolgen" regelt (2:264 lid 7, 2:271a lid 3), dat de minister aan een ontheffing voorschriften kan verbinden (2:266), en dat de ondernemingsraad zijn standpunt kan laten toelichten (2:271a lid 2).
 - **2:249**: "voor zover deze bekend zijn gemaakt" slaat op de tussentijdse cijfers en het bestuursverslag. Andere lezing: ook op de jaarrekening.
 
 ### Stichting (titel 6)
@@ -397,13 +408,18 @@ Gekozen lezingen:
 
 Gekozen lezingen:
 
+- **2:285 lid 1**: een notariële akte, een vermogen en een doel in de statuten zijn genoeg; ontbreekt iets anders van 2:286 lid 4, dan bestaat de stichting wel, maar kan de rechtbank haar ontbinden (2:21).
 - **2:285 lid 3**: "ideële of sociale strekking" is een oordeel en dus invoer; aan oprichters en organen helpt het niet.
 - **2:286 lid 2**: ook in een testament kunnen de statuten alleen Fries zijn bij een zetel in Fryslân ("ook dan").
 - **2:287**: de zetel van de notaris geldt alleen als de statuten er geen noemen; dat 2:286 lid 4 er een eist, maakt het artikel niet zinloos.
 - **2:290**: alleen uitkeringen van niet meer dan een kwart horen in het eigen register, zoals er staat.
 - **2:292 lid 2**: een losse bestuurder zonder statutaire bevoegdheid bindt de stichting nooit; schijn van bevoegdheid (3:61) blijft buiten de regel.
+- **2:296**: loopt er een geding over ontbinding, dan kan de rechtbank ambtshalve wijzigen of vernietigen, ook als iemand dat vroeg die het zelf niet mag vragen.
 - **2:295**: "te allen tijde": de termijn van een jaar van 2:15 lid 5 geldt niet.
-- **2:297a lid 1**: de cijfers voor de grens worden als invoer gegeven, met de totale baten in plaats van de omzet.
+- **2:297a lid 1**: de cijfers voor de grens worden als invoer gegeven, met de bedrijfsopbrengsten of baten die de stichting volgens bijzondere wetgeving in haar verantwoording opneemt, in plaats van de omzet. Dat 2:398 lid 5 geldt, is niet uitgewerkt.
+- **2:300 lid 1**: een kleine stichting hoeft ook de overige gegevens niet toe te voegen, omdat 2:396 lid 7 ook 2:392 opzijzet. Andere lezing: het lid noemt 2:396 lid 7 alleen voor het bestuursverslag.
+- **2:300a lid 2**: een gemiste publicatie geeft alleen een vermoeden als titel 9 voor de stichting geldt (2:360 lid 3); anders had zij uit 2:394 geen verplichting. Voor de administratie van 2:10 geldt het altijd.
+- **2:301 lid 1**: het bestuur en de stichting zelf zijn als zodanig geen belanghebbende; een bestuurder kan dat voor zichzelf wel zijn.
 - **2:298 lid 3**: het verbod loopt tot en met dezelfde datum vijf jaar later.
 
 Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen zodra titel 8 en 9 en Boek 7 er zijn:
@@ -511,6 +527,11 @@ Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De hers
 |---|---|---|
 | 2:175–2:186, 2:189, 2:189a | 13 | ook wie geen buitenlands bestuursverbod heeft, moet dat verklaren (2:175a lid 5); werkdagen eindigden op zondag (2:175a lid 3); een Amerikaan kon elektronisch oprichten (2:176); verzet te laat of zonder waarborg telde (2:182 lid 3) |
 | 2:190–2:194, 2:196–2:196c, 2:199, 2:201, 2:202 | 12 | de Algemene termijnenwet verlengt de drie maanden van 2:192 lid 4 en 2:192a; opschorten per recht (2:192 lid 4); 2:202 vraagt, anders dan 2:92b, dat het certificaat in strijd met het verbod is uitgegeven |
+| 2:203–2:216 | 15 | bij 2:208 gold een verbod om de statuten te wijzigen niet, en kwam er ontheffing uit een besluit dat alleen terugbetaalde; een fusie of een geschenk gaf een tekort dat bestuurders moesten vergoeden (2:207 lid 5); de rechtsgevolgen van 2:207a en 2:207d ontbraken; dividend in aandelen (2:216 lid 11) |
+| 2:187, 2:217–2:238 | 12 | een wijziging naar een vergaderplaats in Antwerpen of ander stemrecht kon met een gewone meerderheid (2:231 lid 4); instemmen met de plaats herstelde ook een te late oproeping (2:226 lid 3); besluiten buiten vergadering telden niet voor 2:222; leesvervanging van 2:187 |
+| 2:239–2:260 | 9 | onder het structuurregime benoemde de raad zichzelf (2:252); elke soort aandelen telde als dezelfde soort (2:242, 2:244, 2:257); het bestuur kon zichzelf aanwijzingen geven (2:239) |
+| 2:262–2:276 | 8 | een bezwaar waarover nog niet was beslist, dwong de raad toch tot voordragen (2:268 lid 6 en 7, ook 2:158); aftreden voor het regime gold (2:271 lid 1); drempel bij een beursgenoteerde bv (2:264 lid 6) |
+| 2:285–2:304 | 15 | een stichting zonder zetel in de statuten bestond niet (2:285 lid 1); een bestuurder was geschorst zonder besluit (2:292a lid 3); een bevel zonder verzoek (2:297 lid 2); 2:303 vroeg een inschrijving; vermoeden zonder publicatieplicht (2:300a lid 2) |
 | 2:195, 2:197, 2:198, 2:201a en 2:92a lid 5 en 7 | 10 | na een aanbod mocht iedereen kopen, en een verlopen verkoopverbod nam ook de aanbiedplicht weg (2:195); een latere afspraak over het stemrecht sloeg goedkeuring over (2:197 en 2:198 lid 3); een stille pandhouder stemde (2:198 lid 5) |
 
 ### Nagekeken: titel 1 tot en met 4
@@ -1586,4 +1607,4 @@ Breekproef: 78 veranderingen, 76 gevangen. De overige 2 veranderen de betekenis 
 
 ## Interpretatiekeuzes
 
-- "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres.
+- "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres. Noemen de statuten van een stichting geen zetel, dan telt de standplaats van de notaris (2:287).
