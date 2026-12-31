@@ -46,7 +46,11 @@ Open, en niet als regel uitgewerkt:
 - Art. 2:350 lid 2, laatste zin, en lid 3, derde zin (vergoeding van de onderzoekers) en laatste zin (zekerheid): discretionair, geen regel.
 - Art. 2:350 lid 2 en 2:354: de woonplaats die de verzoeker heeft gekozen geldt als zijn woonplaats voor de vordering: geen regel.
 - Art. 2:353 lid 2, laatste zin en lid 4 (ter inzage; Staatscourant): geen regel.
-- Art. 2:357 lid 1 en lid 2 (geldingsduur, gevolgen), lid 5 en lid 7 (belangen die zich verzetten): invoer; zie de regels.
+- Art. 2:357 lid 1 en lid 2 (de geldingsduur bepalen en de gevolgen regelen): discretionaire bevoegdheden zonder eigen voorwaarde; geen regel.
+- Art. 2:350 lid 3, vierde zin, eerste deel ("de rechtspersoon betaalt de kosten van het onderzoek"): geen regel; alleen de verweerkosten
+  (`art2_350_lid3_verweer`) zijn gemodelleerd.
+- Art. 2:352a, tweede zin (de onderzoekers mogen bij het verhoor aanwezig zijn en vragen stellen): geen regel.
+- Art. 2:357 lid 7 ("belang van de leden of aandeelhouders ... of het openbaar belang"): het belang dat zich verzet is invoer.
 - Art. 2:358 lid 2 (handelsregister): de nederlegging is een handeling van de griffier; het register is niet gemodelleerd.
 - Art. 2:348 en 2:355 lid 4 noemen de ECB; het toezicht van de ECB berust op verordening (EU) 1024/2013. Die staat niet in Lean
   (volgens de README van het BW; niet opnieuw gezocht). `EnqueteToezichthouder.ecb` is alleen een keuze van de toezichthouder.
