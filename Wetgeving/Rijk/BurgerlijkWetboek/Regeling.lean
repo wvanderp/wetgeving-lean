@@ -230,11 +230,15 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Medehuur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtAlgemeen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtBijzonder
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtDuur
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtEinde
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtGoedkeuring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtLosLand
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtPachter
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtPrijs
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtVerpachter
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtVoorkeur
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten

@@ -61,6 +61,28 @@ theorem pachttermijnEinde_gevallen :
     pachttermijnEinde (Datum.nr ⟨2026, 2, 8⟩) 6 = Datum.nr ⟨2026, 8, 8⟩ ∧
     pachttermijnEinde (Datum.nr ⟨2025, 2, 28⟩) 2 = Datum.nr ⟨2025, 4, 30⟩ := by decide +kernel
 
+/-- De eerste dag na een duur of periode van `maanden` maanden die ingaat op dag `ingang`; die dag telt zelf mee. Zo eindigt zes jaar vanaf 29 februari 2028 na 28 februari 2034, op 1 maart. -/
+def eersteDagNaMaanden (ingang : Dag) (maanden : Nat) : Dag := termijnEindeMaanden (ingang - 1) maanden + 1
+
+/-- **Een duur die op 29 februari ingaat, is net zo lang als een andere.** Drie maanden vanaf 30 november lopen tot 1 maart. -/
+theorem eersteDagNaMaanden_gevallen :
+    eersteDagNaMaanden (Datum.nr ⟨2026, 4, 1⟩) 72 = Datum.nr ⟨2032, 4, 1⟩ ∧ eersteDagNaMaanden (Datum.nr ⟨2028, 2, 29⟩) 72 = Datum.nr ⟨2034, 3, 1⟩ ∧
+    eersteDagNaMaanden (Datum.nr ⟨2026, 11, 30⟩) 3 = Datum.nr ⟨2027, 3, 1⟩ := by decide +kernel
+
+/-- Een machtiging van de grondkamer. Zij kan er "voorwaarden aan verbinden of daarbij een last opleggen" (art. 7:348 lid 4, 7:354 lid 5 en 7:396 lid 4). -/
+@[artikel "7:348" 4, artikel "7:354" 5, artikel "7:396" 4]
+inductive Pachtmachtiging where
+  | geen
+  /-- Verleend. `voorwaardenVervuld`: aan elke voorwaarde is voldaan, of er zijn er geen gesteld. -/
+  | verleend (voorwaardenVervuld : Bool)
+  deriving DecidableEq, Repr
+
+/-- Kan er van de machtiging gebruik worden gemaakt? Niet zolang een voorwaarde niet is vervuld. Een last verandert daar niets aan. -/
+@[artikel "7:348" 4, artikel "7:354" 5, artikel "7:396" 4]
+def Pachtmachtiging.werkt : Pachtmachtiging → Bool
+  | .geen => false
+  | .verleend vervuld => vervuld
+
 /-! ## De bepalingen die worden uitgesloten -/
 
 /-- Een bepaling van titel 5. `letter` is de letter achter het nummer (`some 'a'` bij 7:399a). Zonder `lid` is het hele artikel bedoeld; bij een
@@ -249,18 +271,22 @@ def Loslandpacht.isLosLand (l : Loslandpacht) : Bool := l.goed.losLand && !l.hoe
 
 /-- Is de overeenkomst aangegaan voor ten hoogste zoveel jaar? `none`: zij heeft geen einddatum. De termijn loopt vanaf de ingangsdag, die zelf meetelt. -/
 def Loslandpacht.hoogstensJaren (l : Loslandpacht) (jaren : Nat) : Option Bool :=
-  l.eersteDagNa.map fun e => decide (e ≤ termijnEinde (l.ingang - 1) jaren + 1)
+  l.eersteDagNa.map fun e => decide (e ≤ eersteDagNaMaanden l.ingang (12 * jaren))
 
 /-- Art. 7:395 lid 1, 2 en 4: los land dat niet groter is dan de grens. -/
 @[artikel "7:395" 1]
 def art7_395_klein (l : Loslandpacht) : Bool :=
   l.isLosLand && decide (art7_395_lid4_oppervlakte l.oppervlakte l.andere ≤ art7_395_grens l.besluit l.tak)
 
+/-- Art. 7:396 lid 1 onder a, b en c: los land, met de afspraak, voor een korte teelt en met nodige vruchtwisseling. -/
+@[artikel "7:396" 1]
+def art7_396_lid1_abc (l : Loslandpacht) : Bool :=
+  l.isLosLand && l.bepaald396 && (l.teelt.hoogsteJaren.any fun n => l.hoogstensJaren n == some true) && l.vruchtwisselingNodig
+
 /-- Art. 7:396 lid 1 onder a tot en met d: alle vier de voorwaarden, op dag `op` (lezing 4 en 5). -/
 @[artikel "7:396" 1]
 def art7_396_lid1_teelt (l : Loslandpacht) (op : Dag) : Bool :=
-  l.isLosLand && l.bepaald396 && (l.teelt.hoogsteJaren.any fun n => l.hoogstensJaren n == some true) && l.vruchtwisselingNodig &&
-    l.registratie.any fun g => g.voldoet l.aangegaan && decide (g.ingezonden ≤ op)
+  art7_396_lid1_abc l && l.registratie.any fun g => g.voldoet l.aangegaan && decide (g.ingezonden ≤ op)
 
 /-- Art. 7:397 lid 1: partijen hebben het bepaald en de duur is zes jaar of korter. -/
 @[artikel "7:397" 1]
@@ -299,11 +325,11 @@ def art7_397_lid3_magWijzigen (voor na : Loslandpacht) : Bool :=
 /-! ## Onderverpachting voor een teelt (art. 7:396 lid 4) -/
 
 /-- Art. 7:396 lid 4: mag de grondkamer de pachter machtigen tot onderverpachting voor een teelt? De verpachter weigerde de toestemming van 7:355, de
-onderverpachting voldoet aan lid 1 (`onder`, op dag `op`), zij dient het algemeen landbouwbelang en geen redelijk belang van de verpachter verzet zich. De
-grondkamer "verleent" haar dan. -/
+gewenste onderverpachting voldoet aan lid 1 onder a, b en c (`onder`), zij dient het algemeen landbouwbelang en geen redelijk belang van de verpachter verzet zich. De
+grondkamer "verleent" haar dan. De registratie (onder d) volgt pas als de onderverpachting is gesloten. -/
 @[artikel "7:396" 4]
-def art7_396_lid4_machtiging (toestemmingGeweigerd gevraagd : Bool) (onder : Loslandpacht) (op : Dag) (dientLandbouw redelijkBelangVerzet : Bool) : Bool :=
-  toestemmingGeweigerd && gevraagd && art7_396_lid1_teelt onder op && dientLandbouw && !redelijkBelangVerzet
+def art7_396_lid4_machtiging (toestemmingGeweigerd gevraagd : Bool) (onder : Loslandpacht) (dientLandbouw redelijkBelangVerzet : Bool) : Bool :=
+  toestemmingGeweigerd && gevraagd && art7_396_lid1_abc onder && dientLandbouw && !redelijkBelangVerzet
 
 /-- Art. 7:396 lid 4, slot: de tegenprestatie die de pachter na de machtiging aan zijn verpachter betaalt. Op verzoek van de verpachter kan de grondkamer haar
 herzien (`herzien`), ook boven de grens van 7:327 lid 1, als de prijs van de onderverpachting daartoe aanleiding geeft. -/
@@ -330,7 +356,7 @@ theorem art7_395_397_gebouw (l : Loslandpacht) (op : Dag) (m : Option Prijsmaatr
     (l.regime op m).geldt b = true := by
   have hg : l.goed.gebouwen = true := by simp only [art7_313_lid2_gebouwGeldtAlsLosLand, Bool.and_eq_true] at h; exact h.1
   have hl : l.isLosLand = false := by simp [Loslandpacht.isLosLand, Pachtgoed.losLand, hg]
-  simp [Loslandpacht.regime, art7_395_klein, art7_396_lid1_teelt, art7_397_lid1_hoogstensZes, art7_397_lid2_langerDanZes, hl, Pachtregime.geldt]
+  simp [Loslandpacht.regime, art7_395_klein, art7_396_lid1_teelt, art7_396_lid1_abc, art7_397_lid1_hoogstensZes, art7_397_lid2_langerDanZes, hl, Pachtregime.geldt]
 
 /-- **Een hectare is klein, een vierkante meter meer niet.** Een tweede perceel van dezelfde verpachter telt mee, ook als het huur heet, en een perceel dat om de
 grens op naam van een ander staat ook. Zonder tegenprestatie of voor iets anders dan landbouw telt het niet mee. -/
@@ -445,14 +471,13 @@ theorem art7_397_lid3_blijft :
   have b : art7_397_lid2_langerDanZes na = false := by simp [art7_397_lid2_langerDanZes, hn]
   simp only [art7_397_lid3_magWijzigen, h, a, b]; rfl
 
-/-- **Weigert de verpachter, dan kan de grondkamer onderverpachting voor een teelt toestaan als dat het landbouwbelang dient en de verpachter er geen redelijk belang tegen heeft.** Is de
-onderverpachting niet geregistreerd of is geen toestemming geweigerd, dan niet. Alleen op verzoek van de verpachter kan zijn eigen pachtprijs omhoog, ook boven de gewone grens. -/
+/-- **Weigert de verpachter, dan kan de grondkamer onderverpachting voor een teelt toestaan als dat het landbouwbelang dient en de verpachter er geen redelijk belang tegen heeft.** Registreren
+hoeft dan nog niet. Is het geen wisselbouw of is geen toestemming geweigerd, dan kan het niet. Alleen op verzoek van de verpachter kan zijn eigen pachtprijs omhoog, ook boven de gewone grens. -/
 theorem art7_396_lid4_onderverpachten :
-    let op := Datum.nr ⟨2026, 6, 1⟩
-    art7_396_lid4_machtiging true true bietenland op true false = true ∧ art7_396_lid4_machtiging true true bietenland op true true = false ∧
-    art7_396_lid4_machtiging true true bietenland op false false = false ∧ art7_396_lid4_machtiging false true bietenland op true false = false ∧
-    art7_396_lid4_machtiging true false bietenland op true false = false ∧
-    art7_396_lid4_machtiging true true { bietenland with registratie := none } op true false = false ∧
+    art7_396_lid4_machtiging true true bietenland true false = true ∧ art7_396_lid4_machtiging true true bietenland true true = false ∧
+    art7_396_lid4_machtiging true true bietenland false false = false ∧ art7_396_lid4_machtiging false true bietenland true false = false ∧
+    art7_396_lid4_machtiging true false bietenland true false = false ∧
+    art7_396_lid4_machtiging true true { bietenland with registratie := none } true false = true ∧ art7_396_lid4_machtiging true true { bietenland with vruchtwisselingNodig := false } true false = false ∧
     art7_396_lid4_tegenprestatie true true true 800 (some 1200) = 1200 ∧ art7_396_lid4_tegenprestatie true false true 800 (some 1200) = 800 ∧
     art7_396_lid4_tegenprestatie true true false 800 (some 1200) = 800 ∧ art7_396_lid4_tegenprestatie false true true 800 (some 1200) = 800 ∧
     art7_396_lid4_tegenprestatie true true true 800 none = 800 := by decide +kernel

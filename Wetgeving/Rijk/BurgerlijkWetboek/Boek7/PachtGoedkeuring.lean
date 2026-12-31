@@ -391,7 +391,8 @@ def weigeringsgronden (v : Goedkeuringsvraag) (verleend : Bool) : List Onderdeel
 /-- Art. 7:319 lid 1: de grondkamer keurt de overeenkomst goed, tenzij een van de onderdelen zich voordoet en lid 2 dat
 niet opheft. Strijd met een andere wet dan titel 5 staat daar niet bij (lezing 6). Deze toets geldt voor
 de pachtovereenkomst, de wijziging en de beëindiging; voor de wijziging en de beëindiging is zij ook in lid 7 genoemd. Een onderdeel dat
-7:395 tot en met 7:397 uitsluiten, is geen weigeringsgrond. -/
+7:395 tot en met 7:397 uitsluiten, is geen weigeringsgrond. Is het hele artikel uitgesloten, dan is er geen toets; `true` zegt dan alleen dat niets de overeenkomst
+tegenhoudt. -/
 @[artikel "7:319" 1]
 def art7_319_lid1_keurtGoed (v : Goedkeuringsvraag) (verleend : Bool) : Bool :=
   (weigeringsgronden v verleend).isEmpty

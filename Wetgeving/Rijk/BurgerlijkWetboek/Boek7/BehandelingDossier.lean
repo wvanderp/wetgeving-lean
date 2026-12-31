@@ -18,6 +18,8 @@ map; wat 7:453 en 7:458a ervan gebruiken, staat hier.
 5. *De standaard (7:453 lid 1).* Handelen "in overeenstemming met" de verantwoordelijkheid uit de standaard lezen wij als: elk onderdeel volgen dat voor deze patiënt geldt. Laat de standaard zelf een gemotiveerde afwijking toe,
    dan geldt dat onderdeel voor die patiënt niet en hoort het niet in de invoer.
 6. *Bewaren (7:454 lid 3).* De twintig jaar lopen vanaf de laatste wijziging. De dag twintig jaar later telt nog mee, zoals bij verjaring (`termijnEinde`).
+7. *Inlichten in plaats van de patiënt (7:448 lid 4).* Dat blijft binnen de grens van 7:457 lid 1, tweede zin: niet als het de levenssfeer van weer een ander schaadt. "Onverminderd" staat alleen in de eerste zin. Andere lezing: 7:448
+   lid 4 is zelf een wettelijke plicht in de zin van de derde zin, en gaat voor.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -102,28 +104,28 @@ structure Dossiergegeven where
   belangAnder : Bool := false
   /-- Art. 7:455 lid 2 en 7:464 lid 2 onder a: een wettelijke bepaling verzet zich tegen vernietiging. -/
   wetVerzetZich : Bool := false
-  /-- Art. 7:464 lid 2 onder a: de laatste dag waarop bewaren noodzakelijk is voor het doel van een keuring. Alleen van belang bij een keuring van art. 7:446 lid 4. -/
-  nodigVoorDoelTot : Dag := 0
+  /-- Art. 7:464 lid 2 onder a: de laatste dag waarop bewaren noodzakelijk is voor het doel van een keuring. Alleen van belang bij een keuring van art. 7:446 lid 4. `none`: het doel is nog niet bereikt. -/
+  nodigVoorDoelTot : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 7:455: moet de hulpverlener dit gegeven op dag `op` vernietigen omdat de patiënt erom vroeg? -/
 @[artikel "7:455" 1, artikel "7:455" 2]
 def Dossiergegeven.vernietigenOpVerzoek (g : Dossiergegeven) (op : Dag) : Bool := g.verzoek.any (decide <| · ≤ op) && g.opSchrift && !g.belangAnder && !g.wetVerzetZich
 
-/-- Art. 7:454 lid 3: de laatste dag van de gewone bewaartermijn: twintig jaar, of langer als goede zorg dat vraagt (lezing 5). -/
+/-- Art. 7:454 lid 3: de laatste dag van de gewone bewaartermijn: twintig jaar, of langer als goede zorg dat vraagt (lezing 6). -/
 @[artikel "7:454" 3]
 def Dossiergegeven.bewaartermijn (g : Dossiergegeven) : Dag := max (termijnEinde g.laatsteWijziging 20) (g.langerTot.getD 0)
 
 /-- Art. 7:454 lid 3, 7:455 en 7:464 lid 2 onder a: moet het gegeven op dag `op` bewaard blijven? Een keuring heeft geen twintig jaar: dan telt alleen wat voor het doel nodig is. Verzet een wet zich tegen vernietiging, dan blijft het. -/
 @[artikel "7:454" 3, artikel "7:455" 1, artikel "7:464" 2]
 def Dossiergegeven.bewaren (g : Dossiergegeven) (op : Dag) (b : Behandeling := {}) : Bool :=
-  g.wetVerzetZich || (!g.vernietigenOpVerzoek op && decide (op ≤ if b.keuringVoorAnder then g.nodigVoorDoelTot else g.bewaartermijn))
+  g.wetVerzetZich || (!g.vernietigenOpVerzoek op && decide (op ≤ if art7_464_lid2_vraagOfHijWil b then g.nodigVoorDoelTot.getD op else g.bewaartermijn))
 
 /-- Art. 7:455 lid 1 en 7:464 lid 2 onder a: moet het gegeven op dag `op` weg zijn? Op verzoek van de patiënt, en bij een keuring zodra het doel is bereikt ("slechts bewaard zolang"). Na de twintig jaar van art. 7:454 lid 3 zegt deze
 afdeling dat niet. -/
 @[artikel "7:455" 1, artikel "7:464" 2]
 def Dossiergegeven.moetWeg (g : Dossiergegeven) (op : Dag) (b : Behandeling := {}) : Bool :=
-  g.vernietigenOpVerzoek op || (b.keuringVoorAnder && !g.wetVerzetZich && decide (g.nodigVoorDoelTot < op))
+  g.vernietigenOpVerzoek op || (art7_464_lid2_vraagOfHijWil b && !g.wetVerzetZich && g.nodigVoorDoelTot.any (decide <| · < op))
 
 /-- **Een dossier blijft twintig jaar na de laatste wijziging, tenzij de patiënt om vernietiging vraagt.** Een ander met een groot belang of een wet houdt vernietiging tegen, en een mondeling verzoek is niet genoeg. -/
 theorem art7_454_455_bewaren :
@@ -139,9 +141,11 @@ theorem art7_454_455_bewaren :
 /-- **Een keuringsarts moet de gegevens weggooien zodra het doel is bereikt**, ook ver voor de twintig jaar, tenzij een wet zich verzet. -/
 theorem art7_464_lid2_a_keuring :
     let k : Behandeling := { keuring := some { verband := .verzekeringOfVoorziening } }
-    let g : Dossiergegeven := { laatsteWijziging := Datum.nr ⟨2026, 5, 1⟩, nodigVoorDoelTot := Datum.nr ⟨2026, 8, 1⟩ }
+    let g : Dossiergegeven := { laatsteWijziging := Datum.nr ⟨2026, 5, 1⟩, nodigVoorDoelTot := some (Datum.nr ⟨2026, 8, 1⟩) }
     g.bewaren (Datum.nr ⟨2026, 8, 1⟩) k = true ∧ g.moetWeg (Datum.nr ⟨2026, 8, 1⟩) k = false ∧ g.bewaren (Datum.nr ⟨2026, 8, 2⟩) k = false ∧ g.moetWeg (Datum.nr ⟨2026, 8, 2⟩) k = true ∧
     g.bewaren (Datum.nr ⟨2026, 8, 2⟩) = true ∧ g.moetWeg (Datum.nr ⟨2026, 8, 2⟩) = false ∧
+    { g with nodigVoorDoelTot := none }.bewaren (Datum.nr ⟨2050, 1, 1⟩) k = true ∧ { g with nodigVoorDoelTot := none }.moetWeg (Datum.nr ⟨2050, 1, 1⟩) k = false ∧
+    g.moetWeg (Datum.nr ⟨2026, 8, 2⟩) { k with geneeskundigBeroep := false } = false ∧
     { g with wetVerzetZich := true }.bewaren (Datum.nr ⟨2027, 8, 2⟩) k = true ∧ { g with wetVerzetZich := true }.moetWeg (Datum.nr ⟨2027, 8, 2⟩) k = false := by decide +kernel
 
 /-- Art. 7:456: krijgt de patiënt op zijn verzoek inzage in en afschrift van dit gegeven? Niet voor zover het achterhouden noodzakelijk is om de persoonlijke levenssfeer van een ander te beschermen. -/

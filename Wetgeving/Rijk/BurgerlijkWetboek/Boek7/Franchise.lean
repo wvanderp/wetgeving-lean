@@ -23,7 +23,8 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 7. *"Tijdens deze termijn" (7:914 lid 2).* De vier weken die beginnen als alle stukken er zijn. Andere lezing: de vier weken vlak voor het sluiten, ook als de stukken eerder kwamen.
 8. *Het bedrag bij het niveau (7:921).* Bij een gewijzigde bijdrage telt de verhoging, niet het nieuwe totaal, en lasten van dezelfde soort tellen bij elkaar op. De tekst zegt beide niet.
-9. *Boekjaar (7:916 lid 2).* Het boekjaar is hier een kalenderjaar, en de melding komt in het jaar erna.
+9. *Niemand geraakt (7:921 lid 1, 2°).* Wordt geen franchisenemer in Nederland geraakt, dan is er niemand van wie instemming nodig is, en is 2° vervuld.
+10. *Boekjaar (7:916 lid 2).* Het boekjaar is hier een kalenderjaar, en de melding komt in het jaar erna.
 
 **Invoer.** Open normen zoals "tijdig", "goed franchisegever", "redelijkerwijs van belang" en "onmisbaar".
 -/
@@ -368,7 +369,7 @@ structure Dekkingsbericht where
   dekkingVermeld : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 7:916 lid 2: informeert de franchisegever de franchisenemer jaarlijks over het voorafgaande boekjaar (lezing 9)? `boekjaren`: die waarin de franchisenemer verplichte bijdragen deed. -/
+/-- Art. 7:916 lid 2: informeert de franchisegever de franchisenemer jaarlijks over het voorafgaande boekjaar (lezing 10)? `boekjaren`: die waarin de franchisenemer verplichte bijdragen deed. -/
 @[artikel "7:916" 2]
 def art7_916_lid2_jaarlijks (boekjaren : List Nat) (berichten : List Dekkingsbericht) : Bool :=
   boekjaren.all fun j => berichten.any fun b => b.boekjaar == j && b.op.jaar == j + 1 && b.dekkingVermeld
@@ -513,17 +514,17 @@ def Franchiseconcurrentiebeding.geldigheid (b : Franchiseconcurrentiebeding) (f 
 inductive Franchisebeding where
   /-- Een beperking na het einde (art. 7:920 lid 2). -/
   | concurrentie (b : Franchiseconcurrentiebeding)
-  /-- Een beding over goodwill. `sluitUit`: het sluit de vergoeding of de vaststelling van art. 7:920 lid 1 uit. -/
-  | goodwill (sluitUit : Bool)
+  /-- Een beding over goodwill. `doetTekort`: het sluit de vaststelling of vergoeding van art. 7:920 lid 1 uit, of beperkt haar zo dat goodwill die aan de franchisenemer toekomt niet wordt vergoed. Dat laatste is een oordeel. -/
+  | goodwill (doetTekort : Bool)
   /-- Een ander beding. `tenNadele`: het wijkt ten nadele van de franchisenemer van deze titel af. -/
   | ander (tenNadele : Bool)
   deriving DecidableEq, Repr
 
 /-- Art. 7:922: het gevolg van een beding: ten nadele van een franchisenemer in Nederland afwijken van deze titel kan niet, en een beding in strijd met art. 7:920 is nietig (lezing 5 en 6). -/
-@[artikel "7:920" 2, artikel "7:922", artikel "3:40" 2]
+@[artikel "7:920" 1, artikel "7:920" 2, artikel "7:922", artikel "3:40" 2]
 def Franchiseverhouding.beding (f : Franchiseverhouding) : Franchisebeding → Geldigheid
   | .concurrentie b => b.geldigheid f
-  | .goodwill sluitUit => if f.nemerInNederland && sluitUit then ({} : Wetsstrijd).gevolg .meerzijdig else .geldig
+  | .goodwill doetTekort => if f.nemerInNederland && doetTekort then ({} : Wetsstrijd).gevolg .meerzijdig else .geldig
   | .ander tenNadele => halfdwingend tenNadele (!f.nemerInNederland)
 
 /-- **Een concurrentiebeding mag één jaar duren, in het eigen gebied, op schrift, en alleen als de knowhow niet anders te beschermen is.** Ontbreekt één eis, dan is het nietig, ook als partijen Belgisch recht kozen. -/
@@ -588,12 +589,11 @@ structure Ketenlid where
   stemdeVoorafIn : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 7:921 lid 1, 1° en 2°: is de instemming er? Een meerderheid van alle franchisenemers in Nederland, "of" elk van hen die wordt geraakt. Is er geen franchisenemer in Nederland, dan valt er
-niemand om instemming te vragen. -/
+/-- Art. 7:921 lid 1, 1° en 2°: is de instemming er? Een meerderheid van alle franchisenemers in Nederland, "of" elk van hen die wordt geraakt (lezing 9). -/
 @[artikel "7:921" 1]
 def art7_921_ingestemd (keten : List Ketenlid) : Bool :=
   let nl := keten.filter (·.inNederland)
-  nl.isEmpty || decide (nl.length < 2 * nl.countP (·.stemdeVoorafIn)) || (nl.any (·.geraakt) && (nl.filter (·.geraakt)).all (·.stemdeVoorafIn))
+  decide (nl.length < 2 * nl.countP (·.stemdeVoorafIn)) || (nl.filter (·.geraakt)).all (·.stemdeVoorafIn)
 
 /-- Staat art. 7:921 niet aan de uitvoering in de weg? Voor het wijzigen van de overeenkomst zelf geldt het artikel niet; daarvoor is de wederpartij nodig. -/
 @[artikel "7:921" 1, artikel "7:921" 2]
@@ -614,7 +614,7 @@ theorem art7_921_tweeWegen :
     let ja : Ketenlid := { stemdeVoorafIn := true }
     let nee : Ketenlid := { stemdeVoorafIn := false }
     art7_921_ingestemd [ja, nee] = false ∧ art7_921_ingestemd [ja, ja, nee] = true ∧ art7_921_ingestemd [ja, { nee with geraakt := false }, { nee with geraakt := false }] = true ∧
-    art7_921_ingestemd [ja, nee, { ja with inNederland := false }] = false ∧ art7_921_ingestemd [ja, { nee with inNederland := false }] = true ∧ art7_921_ingestemd [{ nee with geraakt := false }] = false ∧ art7_921_ingestemd [{ nee with inNederland := false }] = true ∧
+    art7_921_ingestemd [ja, nee, { ja with inNederland := false }] = false ∧ art7_921_ingestemd [ja, { nee with inNederland := false }] = true ∧ art7_921_ingestemd [{ nee with geraakt := false }] = true ∧ art7_921_ingestemd [{ nee with inNederland := false }] = true ∧
     art7_921_geenBeletsel .afgeleideFormule [(.omzetderving, 5000)] (fun _ => none) [ja, nee] = false ∧ art7_921_geenBeletsel .afgeleideFormule [(.omzetderving, 5000)] (fun _ => some 9000) [ja, nee] = true ∧
     art7_921_geenBeletsel .formuleWijzigen [(.investering, 5000)] (fun _ => none) [ja, ja, nee] = true := by decide
 

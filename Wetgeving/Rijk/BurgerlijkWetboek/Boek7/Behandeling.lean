@@ -293,11 +293,12 @@ def Zorgbepaling.genoemd (z : Zorgbepaling) : Bool :=
 def Behandeling.overeenkomstig (b : Behandeling) (aardVerzetZich : Bool) : Bool :=
   b.geneeskundigBeroep && b.verrichting.geneeskunst && !b.behandelingsovereenkomst && !aardVerzetZich
 
-/-- Art. 7:464 lid 1: geldt deze bepaling van titel 7, afdeling 1 of 5, voor de handeling? Bij een behandelingsovereenkomst rechtstreeks, want die is ook een opdracht (7:400). Daarbuiten alleen de genoemde bepalingen, en
-bij een keuring van 7:446 lid 4 niet de bewaartermijn van 7:454 lid 3, want lid 2 onder a geeft daarvoor een eigen regel. -/
+/-- Art. 7:464 lid 1: geldt deze bepaling van titel 7, afdeling 1 of 5, voor de handeling? Bij een behandelingsovereenkomst rechtstreeks, want die is ook een opdracht (7:400), maar niet
+7:408 lid 2 (7:460 gaat voor) en 7:464 (dat gaat over handelen zonder overeenkomst). Daarbuiten alleen de genoemde bepalingen, en bij een keuring van 7:446 lid 4 niet de bewaartermijn van 7:454 lid 3, want lid 2 onder a geeft daarvoor een eigen regel. -/
 @[artikel "7:464" 1, artikel "7:464" 2]
 def Behandeling.bepalingGeldt (b : Behandeling) (z : Zorgbepaling) (aardVerzetZich : Bool) : Bool :=
-  b.behandelingsovereenkomst || (z.genoemd && b.overeenkomstig aardVerzetZich && !(b.keuringVoorAnder && z.artikel == 454 && z.lid == some 3))
+  (b.behandelingsovereenkomst && ((decide (400 ≤ z.artikel) && decide (z.artikel ≤ 413) && !(z.artikel == 408 && z.lid == some 2)) || (z.genoemd && z.artikel != 464))) ||
+    (z.genoemd && b.overeenkomstig aardVerzetZich && !(b.keuringVoorAnder && z.artikel == 454 && z.lid != some 1 && z.lid != some 2))
 
 /-- Art. 7:457 lid 1 geldt: rechtstreeks bij een behandelingsovereenkomst, en via art. 7:464 lid 1 ook daarbuiten. -/
 @[artikel "7:457" 1, artikel "7:464" 1]
@@ -308,12 +309,15 @@ helemaal buiten. -/
 theorem art7_464_keuring : let keuring : Behandeling := { keuring := some { verband := .arbeidOfWerkzaamheden } }
     keuring.behandelingsovereenkomst = false ∧ keuring.geheim false = true ∧ keuring.geheim true = false ∧
     keuring.bepalingGeldt { artikel := 405, lid := some 1 } false = false ∧ keuring.bepalingGeldt { artikel := 405, lid := some 2 } false = true ∧
-    keuring.bepalingGeldt { artikel := 408 } false = false ∧ ({} : Behandeling).bepalingGeldt { artikel := 408 } false = true ∧
+    keuring.bepalingGeldt { artikel := 408 } false = false ∧ ({} : Behandeling).bepalingGeldt { artikel := 408, lid := some 1 } false = true ∧ ({} : Behandeling).bepalingGeldt { artikel := 408, lid := some 2 } false = false ∧
+    ({} : Behandeling).bepalingGeldt { artikel := 425 } false = false ∧ ({} : Behandeling).bepalingGeldt { artikel := 464, lid := some 2 } false = false ∧ ({} : Behandeling).bepalingGeldt { artikel := 400 } false = true ∧
+    ({} : Behandeling).bepalingGeldt { artikel := 413 } false = true ∧ ({} : Behandeling).bepalingGeldt { artikel := 399 } false = false ∧ ({} : Behandeling).bepalingGeldt { artikel := 414 } false = false ∧
+    keuring.bepalingGeldt { artikel := 454 } false = false ∧ keuring.bepalingGeldt { artikel := 454, lid := some 1 } false = true ∧
     keuring.bepalingGeldt { artikel := 454, lid := some 3 } false = false ∧ keuring.bepalingGeldt { artikel := 454, lid := some 2 } false = true ∧ keuring.bepalingGeldt { artikel := 458, letter := some 'a' } false = true ∧
     ({ overeenkomst := false } : Behandeling).bepalingGeldt { artikel := 454, lid := some 3 } false = true ∧ ({ geneeskundigBeroep := false } : Behandeling).geheim false = false ∧
     ({} : Behandeling).geheim true = true := by decide
 
-/-- **De afdeling loopt van 7:446 tot en met 7:468, met 7:404, 7:405 lid 2 en 7:406 erbij.** Art. 7:457 lid 1 hoort daar dus bij, en zo geldt het geheim ook zonder behandelingsovereenkomst. -/
+/-- **De afdeling loopt van 7:446 tot en met 7:468, met 7:404, 7:405 lid 2 en 7:406 erbij.** Het geheim is dat van art. 7:457 lid 1. -/
 theorem art7_464_lid1_bepalingen (b : Behandeling) (a : Bool) :
     ((List.range 600).filter fun n => ({ artikel := n } : Zorgbepaling).genoemd) = [404, 406] ++ List.range' 446 23 ∧
     ({ artikel := 405, lid := some 2 } : Zorgbepaling).genoemd = true ∧ ({ artikel := 405, lid := some 1 } : Zorgbepaling).genoemd = false ∧

@@ -111,7 +111,7 @@ vaststellen. Zo'n besluit vervalt een jaar na het tijdstip van zijn inwerkingtre
 zelf (lezing 3), en geldt ook niet vóór dat tijdstip. `peil` is de dag waarop het besluit wordt getoetst. Het besluit moet ook aan lid 4 voldoen (lezing 2). -/
 @[artikel "7:327" 3]
 def art7_327_lid3_geldig (inwerking peil : Dag) (goedgekeurd bekendgemaakt : Bool) : Bool :=
-  art7_327_lid4_eisen goedgekeurd bekendgemaakt && decide (inwerking ≤ peil) && decide (peil < maandenLater inwerking 12)
+  art7_327_lid4_eisen goedgekeurd bekendgemaakt && decide (inwerking ≤ peil) && decide (peil < eersteDagNaMaanden inwerking 12)
 
 /-- Art. 7:327 lid 2: de regelen strekken tot pachtprijzen in een redelijke verhouding tot de bedrijfsuitkomsten bij een behoorlijke
 bedrijfsvoering, met dien verstande dat de redelijke belangen van de verpachter mede in acht worden genomen. Beide zijn open
@@ -143,7 +143,7 @@ theorem art7_327_319_a_grens :
     art7_319_lid1_a { v with waarde := 120, hoogsteToegelaten := art7_327_lid1_grens .gewoon 100 (some 150) 0 0 true true } = true := by
   decide
 
-/-- **Onder 7:397 en bij een hectare of bieten mag de prijs vrij worden afgesproken: er is geen grens, en dus keurt de grondkamer een hoge prijs niet af.** Voor langer dan zes jaar geldt de
+/-- **Onder 7:397 lid 1 en bij een hectare of bieten mag de prijs vrij worden afgesproken: er is geen grens, en dus keurt de grondkamer een hoge prijs niet af.** Voor langer dan zes jaar geldt de
 grens wel, en voor zes jaar of korter ook zodra een maatregel van bestuur dat zegt (7:397 lid 4). -/
 theorem art7_327_losLand :
     let grens (r : Pachtregime) := art7_327_lid1_grens r 100 none 0 0 true true
@@ -155,13 +155,13 @@ theorem art7_327_losLand :
 
 /-- **Een besluit van de grondkamer telt niet vóór zijn inwerkingtreding, niet op de vervaldag zelf, en niet zonder goedkeuring of bekendmaking (lezing 2 en 3).** -/
 theorem art7_327_lid3_lid4_eisen :
-    art7_327_lid3_geldig 0 (maandenLater 0 12 - 1) true true = true ∧
-    art7_327_lid3_geldig 0 (maandenLater 0 12) true true = false ∧
+    art7_327_lid3_geldig (Datum.nr ⟨2026, 9, 1⟩) (Datum.nr ⟨2027, 8, 31⟩) true true = true ∧
+    art7_327_lid3_geldig (Datum.nr ⟨2026, 9, 1⟩) (Datum.nr ⟨2027, 9, 1⟩) true true = false ∧
     art7_327_lid3_geldig 10 9 true true = false ∧
     art7_327_lid3_geldig 10 10 true true = true ∧
     art7_327_lid3_geldig 0 0 false true = false ∧
     art7_327_lid3_geldig 0 0 true false = false := by
-  decide
+  decide +kernel
 
 /-- **Een regel die de belangen van de verpachter niet meeweegt, voldoet niet aan de strekking van lid 2.** -/
 theorem art7_327_lid2_verpachter :
@@ -441,7 +441,7 @@ verzoeken de tegenprestatie te herzien. `begin` is de eerste dag van die periode
 liggen (lezing 8). -/
 @[artikel "7:333" 3]
 def art7_333_lid3_verzoek (r : Pachtregime) (begin verzoek : Dag) : Bool :=
-  r.geldt { artikel := 333, lid := some 3 } && decide (begin ≤ verzoek) && decide (verzoek < maandenLater begin 36)
+  r.geldt { artikel := 333, lid := some 3 } && decide (begin ≤ verzoek) && decide (verzoek < eersteDagNaMaanden begin 36)
 
 /-- Art. 7:333 lid 4, eerste zin: de herziening van lid 1 en 2 gaat in met ingang van het pachtjaar volgend op het pachtjaar waarin de
 wijziging in werking is getreden. `aanvang j` is de aanvang van pachtjaar `j`, en `wijzigingPachtjaar` het nummer van dat pachtjaar
@@ -454,7 +454,7 @@ def art7_333_lid4_ingangLid1en2 (aanvang : Nat → Dag) (wijzigingPachtjaar : Na
 de vorige periode van drie jaar, die op `begin` begon (lezing 10). -/
 @[artikel "7:333" 4]
 def art7_333_lid4_ingangLid3 (begin : Dag) : Dag :=
-  maandenLater begin 36
+  eersteDagNaMaanden begin 36
 
 /-- **Een wijziging van de regelen leidt van rechtswege tot herziening. Een verhoging die de verpachter geheel en schriftelijk heeft
 afgezien, gaat niet door. Gedeeltelijk afzien, of geheel afzien zonder schriftelijke mededeling, laat de herziening bestaan. Een
@@ -484,7 +484,7 @@ theorem art7_333_lid3_326_lid1_koppel (r : Pachtregime) (b v : Dag) (h : art7_33
     v < art7_333_lid4_ingangLid3 b ∧ art7_326_lid1_verzoekMag r v (art7_333_lid4_ingangLid3 b) true = false ∧
     (let begin := Datum.nr ⟨2026, 10, 1⟩
      let eind := art7_325_lid1_eersteDagNa .gewoon { land := true, landbouw := true } begin
-     art7_333_lid4_ingangLid3 begin = Datum.nr ⟨2029, 10, 1⟩ ∧
+     art7_333_lid4_ingangLid3 begin = Datum.nr ⟨2029, 10, 1⟩ ∧ art7_333_lid3_verzoek .gewoon (Datum.nr ⟨2028, 2, 29⟩) (Datum.nr ⟨2031, 2, 28⟩) = true ∧
      art7_333_lid3_verzoek .gewoon begin begin = true ∧ art7_333_lid3_verzoek .gewoon begin (begin - 1) = false ∧
      art7_333_lid3_verzoek .gewoon begin (Datum.nr ⟨2029, 9, 30⟩) = true ∧ art7_333_lid3_verzoek .gewoon begin (Datum.nr ⟨2029, 10, 1⟩) = false ∧
      eind = some (Datum.nr ⟨2032, 10, 1⟩) ∧ eind.any (art7_326_lid1_verzoekMag .gewoon (Datum.nr ⟨2032, 9, 30⟩) · false) = true) := by

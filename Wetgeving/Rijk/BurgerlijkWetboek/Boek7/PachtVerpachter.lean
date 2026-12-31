@@ -7,16 +7,16 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtDuur
 # Burgerlijk Wetboek Boek 7, titel 5: verplichtingen van de verpachter (art. 7:336–7:345)
 
 Bron: BWBR0005290, toestand 9 december 2026 (`boek7.xml` in de bron-map, inwerkingtreding 9 december 2026), art. 7:336 t/m
-7:345, afdeling 6 van titel 5. <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
+7:345, afdeling 6 van titel 5, en art. 7:351, dat 7:339 en 7:340 gebruiken.
+<https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 
 Dit bestand bevat: het ter beschikking stellen en laten van het verpachte (7:336), wat een gebrek is (7:337), de herstelplicht en
 het verhaal van de kosten (7:339), de vermindering van de pachtprijs (7:340), de schadevergoeding en het beding daarover (7:341 en
 7:342), de ontbinding bij een gebrek dat het genot geheel onmogelijk maakt (7:343), de vrijwaring tegen derden (7:344) en de
 wederopbouw na brand of storm (7:345).
 
-**Geen regel.** Art. 7:338 bevat geen verplichting van de verpachter. Het zegt dat de rechten van de pachter uit deze afdeling
-hem toekomen, onverminderd alle andere rechten en vorderingen. Dat is een regel over de cumulatie van rechten van de pachter, geen
-norm voor de verpachter, en er is daarom geen regel voor geschreven.
+**Rechten naast elkaar (7:338).** De rechten uit deze afdeling komen de pachter toe "onverminderd alle andere rechten en vorderingen". `art7_338_rechten` laat dat zien
+voor ontbinding wegens een tekortkoming (6:265), die bij pacht wel door de rechter gaat (7:376).
 
 **Verwijzingen.** Binnen het BW geen `vereist`, maar bestaande definities in Lean:
 - 6:267: `Ontbindingswijze.op` (Boek6/Ontbinding.lean), in 7:343 lid 1.
@@ -28,11 +28,10 @@ norm voor de verpachter, en er is daarom geen regel voor geschreven.
   Dat koppelt lid 3 aan 7:344; zie de stelling `art7_344_337_koppel`. Lezing: de bewering van
   7:337 lid 3 is de vordering zoals 7:344 lid 1 die beschrijft: uitwinning, een recht waarmee het verpachte niet belast mocht zijn, of
   (lid 3) een vordering van de hoofdverpachter.
-7:351 (kleine herstellingen) staat wel in de bron, maar niet in Lean, en is een open verwijzing binnen het BW: geen `vereist`, alleen
-de docstring van `kleinePachterHerstelling`.
+7:351 (kleine herstellingen) staat hieronder als `kleinePachterHerstelling`; `PachtPachter.lean` vergelijkt haar met huur.
 Geen andere regeling is hier nodig, dus ook geen `vereist`.
 
-**Nog niet in Lean, dus invoer.** Art. 7:351 staat niet in Lean; de soort van de kleine herstelling is invoer
+**Invoer.** Wat een kleine herstelling is (7:351), is invoer
 (`Gebrekfeiten.kleineHerstelling`), en de uitzondering van 7:351 (de herstelling is nodig geworden door het tekortschieten van de
 verpachter) is `nodigDoorTekortVerpachter`. De grondkamer (7:345 lid 2) en de Uitvoeringswet grondkamers (BWBR0021912) staan niet in
 Lean en zijn niet gelezen; het ontheffingsbesluit is `art7_345_lid2_ontheven`. De rechter (7:345 lid 3) en zijn machtiging zijn
@@ -174,10 +173,10 @@ structure Gebrekfeiten where
   aanPachterToerekenbaar : Bool := false
   /-- Art. 7:337 lid 2, open norm: het genot dat de pachter mag verwachten, wordt niet verschaft. -/
   genotNietVerwacht : Bool := false
-  /-- Art. 7:351 (niet in Lean; invoer): de soort van de kleine herstelling. Of de pachter haar moet verrichten, zie
+  /-- Art. 7:351 (`kleinePachterHerstelling`): de soort van de kleine herstelling. Of de pachter haar moet verrichten, zie
   `kleinePachterHerstelling`. -/
   kleineHerstelling : Bool := false
-  /-- Art. 7:351 (niet in Lean; invoer): de kleine herstelling is nodig geworden door het tekortschieten van de verpachter in het verhelpen
+  /-- Art. 7:351 (`kleinePachterHerstelling`): de kleine herstelling is nodig geworden door het tekortschieten van de verpachter in het verhelpen
   van gebreken. Dan rust zij niet op de pachter. -/
   nodigDoorTekortVerpachter : Bool := false
   /-- Art. 7:339 lid 2 en 7:340 lid 2: de pachter is jegens de verpachter aansprakelijk voor het ontstaan van het gebrek. Invoer
@@ -215,10 +214,11 @@ theorem art7_337_gebrek (t : Bool) :
 
 /-! ## De herstelplicht en het verhaal van de kosten (art. 7:339) -/
 
-/-- Art. 7:351 (niet in Lean, dus geen regel; de bron staat in de kop): de pachter is verplicht te zijnen koste de kleine herstellingen te
+/-- Art. 7:351: de pachter is verplicht te zijnen koste de kleine herstellingen te
 verrichten, tenzij deze nodig zijn geworden door het tekortschieten van de verpachter in de nakoming van zijn verplichting tot het verhelpen
 van gebreken. Deze functie geeft die verplichting van de pachter weer: de soort is invoer (`kleineHerstelling`), de uitzondering telt mee
 (`nodigDoorTekortVerpachter`). -/
+@[artikel "7:351"]
 def kleinePachterHerstelling (g : Gebrekfeiten) : Bool := g.kleineHerstelling && !g.nodigDoorTekortVerpachter
 
 /-- Art. 7:339 lid 1, eerste zin: de verpachter is verplicht op verlangen van de pachter gebreken te verhelpen, tenzij dat onmogelijk is
@@ -384,6 +384,35 @@ theorem art7_342_beding_stelling :
     art7_342_beding true false true = .geldig ∧
     art7_342_beding true true false = .geldig := by
   decide
+
+/-! ## Alle andere rechten blijven (art. 7:338) -/
+
+/-- Wat een pachter bij een gebrek kan inroepen (art. 7:338). -/
+@[artikel "7:338"]
+inductive Pachtersrecht where
+  /-- Art. 7:339. -/
+  | herstel
+  /-- Art. 7:340. -/
+  | vermindering
+  /-- Art. 7:341. -/
+  | schadevergoeding
+  /-- Een recht buiten deze afdeling: ontbinding wegens een tekortkoming (art. 6:265). -/
+  | ontbinding
+  deriving DecidableEq, Repr
+
+/-- Art. 7:338: de rechten uit deze afdeling en die daarbuiten bestaan naast elkaar, elk op zijn eigen voorwaarden. `herstel`: de tekortkoming in de herstelplicht. -/
+@[artikel "7:338"]
+def art7_338_rechten (g : Gebrekfeiten) (s : Schadefeiten) (herstel : Tekortkoming) (op : Dag) (gerechtvaardigd : Bool) : List Pachtersrecht :=
+  (if art7_339_plicht g true false false then [.herstel] else []) ++ (if art7_340_aanspraak g then [.vermindering] else []) ++ (if art7_341_schadeplicht g s then [.schadevergoeding] else []) ++
+    (if art7_339_plicht g true false false && herstel.magOntbinden op gerechtvaardigd then [.ontbinding] else [])
+
+/-- **Een pachter met een lekkende stal hoeft niet te kiezen**: herstel, een lagere pacht, schadevergoeding en ontbinding kunnen naast elkaar. Is de verpachter nog niet in verzuim, dan ontbreekt alleen de ontbinding. Een kleine herstelling geeft hem niets. -/
+theorem art7_338_naastElkaar :
+    let g : Gebrekfeiten := { genotNietVerwacht := true }
+    let s : Schadefeiten := { schadeDoorGebrek := true, naAangaan := true, toerekenbaar := true }
+    let h : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 114] }
+    art7_338_rechten g s h 130 true = [.herstel, .vermindering, .schadevergoeding, .ontbinding] ∧ art7_338_rechten g s h 114 true = [.herstel, .vermindering, .schadevergoeding] ∧
+    art7_338_rechten g {} h 130 true = [.herstel, .vermindering, .ontbinding] ∧ art7_338_rechten { g with genotNietVerwacht := false } s h 130 true = [] := by decide
 
 /-! ## De ontbinding bij een gebrek dat het genot geheel onmogelijk maakt (art. 7:343) -/
 

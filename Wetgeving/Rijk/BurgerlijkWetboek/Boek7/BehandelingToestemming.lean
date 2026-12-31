@@ -215,12 +215,12 @@ def Patient.nakomenMetGoedeZorg (p : Patient) (op : Datum) (onverenigbaar : Bool
 
 /-- Art. 7:448 lid 1: wie de hulpverlener inlicht: wie van art. 7:465 volgt, en een kind onder de twaalf zelf ook, op een manier die bij zijn bevattingsvermogen past (tweede zin). -/
 @[artikel "7:448" 1, artikel "7:465" 1]
-def Patient.inlichten (p : Patient) (op : Datum) : List Nakomingspartij :=
-  (if p.geboren.leeftijdBereikt op 12 then [] else [.patient]) ++ [p.nakomenJegens op]
+def Patient.inlichten (p : Patient) (op : Datum) (ouderOnverenigbaar : Bool := false) : List Nakomingspartij :=
+  (if p.geboren.leeftijdBereikt op 12 then [] else [.patient]) ++ [p.nakomenMetGoedeZorg op ouderOnverenigbaar]
 
 /-- **Een kind van acht krijgt zelf uitleg, naast zijn ouders.** Werkt een vertegenwoordiger goede zorg tegen, dan hoeft de arts niet met hem verder; de patiënt zelf houdt zijn rechten altijd. -/
 theorem art7_448_lid1_kind (b : Bool) : let kind : Patient := { geboren := ⟨2018, 1, 1⟩ }
-    kind.inlichten ⟨2026, 12, 31⟩ = [.patient, .vertegenwoordiger .gezag] ∧ kind.inlichten ⟨2030, 1, 1⟩ = [.patient] ∧
+    kind.inlichten ⟨2026, 12, 31⟩ true = [.patient, .niemand] ∧ kind.inlichten ⟨2026, 12, 31⟩ = [.patient, .vertegenwoordiger .gezag] ∧ kind.inlichten ⟨2030, 1, 1⟩ = [.patient] ∧
     kind.nakomenMetGoedeZorg ⟨2026, 12, 31⟩ true = .niemand ∧ kind.nakomenMetGoedeZorg ⟨2026, 12, 31⟩ false = .vertegenwoordiger .gezag ∧
     kind.nakomenMetGoedeZorg ⟨2030, 1, 1⟩ b = .patient := by cases b <;> decide
 
@@ -400,7 +400,7 @@ theorem art7_465_lid6_verzet :
     ja.magUitvoeren = false ∧ { ja with kennelijkNodig := true }.magUitvoeren = true ∧ { ja with ingrijpend := false }.magUitvoeren = true ∧
     { ja with patient := { geboren := ⟨2020, 1, 1⟩ } }.magUitvoeren = true ∧ { ja with patient := { geboren := ⟨2012, 1, 1⟩, kanWaarderen := false } }.magUitvoeren = false := by decide +kernel
 
-/-- **Is er geen tijd om de partner te bereiken, dan mag de arts ernstig nadeel voorkomen.** Is er wel tijd, dan is zijn ja nodig, tenzij goede zorg zich daartegen verzet. Is er niemand, dan mag een ingreep alleen bij spoed en bloeddruk meten altijd. -/
+/-- **Is er geen tijd om de partner te bereiken, dan mag de arts ernstig nadeel voorkomen.** Is er wel tijd, dan is zijn ja nodig, tenzij goede zorg zich daartegen verzet. Is er niemand, dan mag een ingreep alleen bij spoed en bloeddruk meten ook zonder, tenzij de patiënt dat eerder schriftelijk weigerde. -/
 theorem art7_466_spoed :
     operatieDement.magUitvoeren = false ∧ { operatieDement with kennelijkNodig := true, geenTijd := true }.magUitvoeren = true ∧
     { operatieDement with kennelijkNodig := true }.magUitvoeren = false ∧ { operatieDement with geenTijd := true }.magUitvoeren = false ∧
