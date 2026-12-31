@@ -521,18 +521,29 @@ Breekproef: 114 veranderingen, 113 gevangen, 1 ongeldig.
 
 ### Nagekeken: titel 5 en 6
 
-Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna door een ander gelezen.
+Op 31 december 2026: elk lid van de geldende artikelen van 2:175 tot en met 2:304 (ongeveer 430 leden), door een lezer die de regels niet schreef. De herstelde regels zijn daarna door een ander gelezen; dat gaf nog 29 fouten, vooral in regels die net waren hersteld.
+Elke fout is hersteld, vrijwel altijd met een stelling die haar vangt. Een deel zat in regels die de bv met de nv deelt en is dus ook daar hersteld.
 
 | Artikelen | Fout in de eerste lezing | Belangrijkste |
 |---|---|---|
-| 2:175–2:186, 2:189, 2:189a | 13 | ook wie geen buitenlands bestuursverbod heeft, moet dat verklaren (2:175a lid 5); werkdagen eindigden op zondag (2:175a lid 3); een Amerikaan kon elektronisch oprichten (2:176); verzet te laat of zonder waarborg telde (2:182 lid 3) |
-| 2:190–2:194, 2:196–2:196c, 2:199, 2:201, 2:202 | 12 | de Algemene termijnenwet verlengt de drie maanden van 2:192 lid 4 en 2:192a; opschorten per recht (2:192 lid 4); 2:202 vraagt, anders dan 2:92b, dat het certificaat in strijd met het verbod is uitgegeven |
+| 2:175–2:186, 2:189, 2:189a | 11 | ook wie geen buitenlands bestuursverbod heeft, moet dat verklaren (2:175a lid 5); werkdagen eindigden op zondag (2:175a lid 3); een Amerikaan kon elektronisch oprichten (2:176); verzet te laat of zonder waarborg telde (2:182 lid 3) |
+| 2:190–2:194, 2:196–2:196c, 2:199, 2:201, 2:202 | 9 | de Algemene termijnenwet verlengt de drie maanden van 2:192 lid 4 en 2:192a; opschorten per recht (2:192 lid 4); 2:202 vraagt, anders dan 2:92b, dat het certificaat in strijd met het verbod is uitgegeven |
 | 2:203–2:216 | 15 | bij 2:208 gold een verbod om de statuten te wijzigen niet, en kwam er ontheffing uit een besluit dat alleen terugbetaalde; een fusie of een geschenk gaf een tekort dat bestuurders moesten vergoeden (2:207 lid 5); de rechtsgevolgen van 2:207a en 2:207d ontbraken; dividend in aandelen (2:216 lid 11) |
-| 2:187, 2:217–2:238 | 12 | een wijziging naar een vergaderplaats in Antwerpen of ander stemrecht kon met een gewone meerderheid (2:231 lid 4); instemmen met de plaats herstelde ook een te late oproeping (2:226 lid 3); besluiten buiten vergadering telden niet voor 2:222; leesvervanging van 2:187 |
-| 2:239–2:260 | 9 | onder het structuurregime benoemde de raad zichzelf (2:252); elke soort aandelen telde als dezelfde soort (2:242, 2:244, 2:257); het bestuur kon zichzelf aanwijzingen geven (2:239) |
+| 2:187, 2:217–2:238 | 9 | een wijziging naar een vergaderplaats in Antwerpen of ander stemrecht kon met een gewone meerderheid (2:231 lid 4); instemmen met de plaats herstelde ook een te late oproeping (2:226 lid 3); besluiten buiten vergadering telden niet voor 2:222; leesvervanging van 2:187 |
+| 2:239–2:260 | 8 | onder het structuurregime benoemde de raad zichzelf (2:252); elke soort aandelen telde als dezelfde soort (2:242, 2:244, 2:257); het bestuur kon zichzelf aanwijzingen geven (2:239) |
 | 2:262–2:276 | 8 | een bezwaar waarover nog niet was beslist, dwong de raad toch tot voordragen (2:268 lid 6 en 7, ook 2:158); aftreden voor het regime gold (2:271 lid 1); drempel bij een beursgenoteerde bv (2:264 lid 6) |
 | 2:285–2:304 | 15 | een stichting zonder zetel in de statuten bestond niet (2:285 lid 1); een bestuurder was geschorst zonder besluit (2:292a lid 3); een bevel zonder verzoek (2:297 lid 2); 2:303 vroeg een inschrijving; vermoeden zonder publicatieplicht (2:300a lid 2) |
 | 2:195, 2:197, 2:198, 2:201a en 2:92a lid 5 en 7 | 10 | na een aanbod mocht iedereen kopen, en een verlopen verkoopverbod nam ook de aanbiedplicht weg (2:195); een latere afspraak over het stemrecht sloeg goedkeuring over (2:197 en 2:198 lid 3); een stille pandhouder stemde (2:198 lid 5) |
+
+Breekproef op dezelfde dag, met alle veranderingen die `tools/breek.py` kent, in een aparte werkmap:
+
+| Deel | Geprobeerd | Eerst onopgemerkt | Daarna gevangen met een stelling | Maakt geen verschil | Ongeldig |
+|---|---|---|---|---|---|
+| Bv en stichting (8 bestanden) | 779 | 14 | 3 | 11 | 0 |
+| Gedeelde regels die zijn gewijzigd (9 bestanden) | 1234 | 25 | 1 | 24 | 5 |
+
+Nog open, als twijfel van een lezer: een voorzitter van een ander statutair toezichtorgaan (2:242a lid 1 onder b), functies in de eigen groep (2:252a lid 2 onder b), de vrijstelling van het bestuursverslag bij het verzuim van 2:248 lid 2,
+de grond voor matiging (2:248 lid 4), het verband tussen misleiding en schade (2:249), stemrechtloze aandelen in de telling van 2:220, 2:224a en 2:265a, en de centrale ondernemingsraad bij 2:268 lid 11.
 
 ### Nagekeken: titel 1 tot en met 4
 

@@ -355,7 +355,7 @@ def art2_295_rechtsgang (v : Option VernietigingsvorderingBesluit) (rechtbankWoo
 attribute [artikel "2:295"] art2_16_binding art2_16_wederpartij
 
 /-- **Is de wijziging vernietigd, dan geldt dat voor iedereen, maar wie te goeder trouw met de stichting handelde, merkt er niets van.** De rechtbank van een andere woonplaats kan het niet doen. -/
-theorem art2_295_iedereen (d : Dag) : (art2_295_rechtsgang (some (.belanghebbende true true)) true d).1 = true ∧ (art2_295_rechtsgang (some (.belanghebbende true true)) false d).1 = false ∧ (art2_295_rechtsgang none true d).1 = true ∧ (art2_295_rechtsgang none false d).1 = false ∧ (art2_295_rechtsgang (some (.belanghebbende false true)) true d).1 = false ∧ (art2_16_binding true true false false false).1 = true ∧
+theorem art2_295_iedereen (d : Dag) : (art2_295_rechtsgang (some (.belanghebbende true true)) true d).1 = true ∧ (art2_295_rechtsgang (some (.belanghebbende true true)) false d).1 = false ∧ art2_295_rechtsgang none true d = (true, false, false) ∧ (art2_295_rechtsgang none false d).1 = false ∧ (art2_295_rechtsgang (some (.belanghebbende false true)) true d).1 = false ∧ (art2_16_binding true true false false false).1 = true ∧
     (art2_16_wederpartij true true false false false).1 = false ∧ (art2_16_wederpartij true true false false true).1 = true := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Verandert het bestuur het doel in "geld verdienen voor ons", dan kan de rechter dat ook na tien jaar nog terugdraaien.** Een gewoon gebrekkig besluit staat na een jaar vast (art. 2:15 lid 5). -/
@@ -513,7 +513,7 @@ theorem art2_300_buurt : let e := art2_10a_eindeBoekjaar 2025 none; let f : Onde
     ok {} {} 0 .bestuur none = true ∧ ok j f 0 .bestuur dag = true ∧ ok { j with jaarrekeningTerInzage := laat } f 0 .bestuur dag = false ∧ ok { j with verslagTerInzage := laat } f 0 .bestuur dag = false ∧ ok j f 0 .bestuur laat = false ∧
     ok { j with vastgesteld := some (Datum.nr ⟨2026, 8, 1⟩) } f 0 .bestuur dag = false ∧ ok { j with vastgesteld := none } f 0 .bestuur dag = false ∧ ok { j with ondertekendDoorAllen := false } f 0 .bestuur dag = false ∧
     ok { j with ondertekendDoorAllen := false, redenOntbrekendGemeld := true } f 0 .bestuur dag = true ∧ ok { j with jaarrekeningTerInzage := laat } f 1 .bestuur dag = false ∧ ok { j with jaarrekeningTerInzage := laat } f 1 .toezichthoudendOrgaan dag = true ∧
-    ok { j with jaarrekeningTerInzage := some (e + 900) } f 0 .bestuur dag = false := by decide +kernel
+    ok { j with jaarrekeningTerInzage := some (e + 900) } f 0 .bestuur dag = false ∧ ok { j with jaarrekeningTerInzage := some e } f 0 .bestuur dag = false ∧ ok { j with jaarrekeningTerInzage := some (e + 1) } f 0 .bestuur dag = true := by decide +kernel
 
 attribute [artikel "2:300" 4] tekortDelgbaar
 attribute [artikel "2:300" 5] art2_49_ontheffingMogelijk
