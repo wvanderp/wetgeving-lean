@@ -38,15 +38,6 @@ inductive Moederspartner where
   | vrouw
   deriving DecidableEq, Repr
 
-/-- Art. 1 onder c van de Wet donorgegevens kunstmatige bevruchting: waarmee de zwangerschap tot stand kwam. -/
-@[artikel "1:198" 1, artikel "1:227" 4]
-inductive Donorsoort where
-  /-- Sub 1: zaadcellen van een ander dan de echtgenoot, partner of levensgezel van de vrouw. -/
-  | zaadcellen
-  /-- Sub 2: eicellen van een andere vrouw. -/
-  | eicellen
-  deriving DecidableEq, Repr
-
 /-- De verklaring van het College donorgegevens kunstmatige bevruchting. -/
 @[artikel "1:198" 1, artikel "1:227" 4]
 structure Donorverklaring where
@@ -62,13 +53,17 @@ structure Donorverklaring where
 @[artikel "1:198" 1, artikel "1:227" 4]
 structure Donorbevruchting where
   dag : Dag
-  soort : Donorsoort := .zaadcellen
+  /-- Sub 1: met "zaadcellen van een ander dan de echtgenoot", partner of levensgezel van de vrouw. -/
+  zaadVanDonor : Bool := true
+  /-- Sub 2: met "eicellen van een andere vrouw". Dat kan samengaan met zaad van een donor, bijvoorbeeld als de ene vrouw het kind draagt uit een eicel van de andere. -/
+  eicelVanAnder : Bool := false
   verklaring : Option Donorverklaring := none
   deriving DecidableEq, Repr
 
-/-- Art. 1:198 lid 1 onder b: maakt deze bevruchting de echtgenote of partner moeder? Alleen "sub 1" (zaadcellen), met een verklaring over een onbekende donor die bij de geboorteaangifte is overgelegd. -/
+/-- Art. 1:198 lid 1 onder b: maakt deze bevruchting de echtgenote of partner moeder? Alleen "als bedoeld in artikel 1, onder c, sub 1" (zaadcellen van een donor), met een verklaring over een onbekende donor die bij de geboorteaangifte is overgelegd. Of er ook een eicel van een ander is gebruikt,
+maakt niet uit. -/
 @[artikel "1:198" 1]
-def Donorbevruchting.maaktMoeder (d : Donorbevruchting) : Bool := d.soort == .zaadcellen && d.verklaring.any fun v => v.donorOnbekend && v.bijAangifte
+def Donorbevruchting.maaktMoeder (d : Donorbevruchting) : Bool := d.zaadVanDonor && d.verklaring.any fun v => v.donorOnbekend && v.bijAangifte
 
 /-- De partner van de geboortemoeder die vóór de geboorte is overleden. -/
 structure OverledenPartner where
@@ -135,12 +130,13 @@ theorem art1_198_manEnVrouw (d : Dag) (b : Option Donorbevruchting) :
   refine ⟨rfl, ?_⟩
   cases h : b.any (·.maaktMoeder) <;> simp [Geboortesituatie.tweedeOuder, h]
 
-/-- **De verklaring moet over een onbekende donor gaan, bij de aangifte liggen en zaadcellen betreffen.** Komt zij later, is de donor bekend of ging het om een eicel van een ander, dan is de echtgenote niet door
-de geboorte moeder. -/
-theorem art1_198_verklaring (d : Dag) (s : Donorsoort) (onbekend aangifte adoptie : Bool) :
-    ({ dag := d, soort := s, verklaring := some ⟨onbekend, aangifte, adoptie⟩ } : Donorbevruchting).maaktMoeder = (s == .zaadcellen && onbekend && aangifte) ∧
-      ({ dag := d, soort := s } : Donorbevruchting).maaktMoeder = false := by
-  cases s <;> cases onbekend <;> cases aangifte <;> exact ⟨rfl, rfl⟩
+/-- **De verklaring moet over een onbekende donor gaan en bij de aangifte liggen, en er moet zaad van een donor zijn gebruikt.** Komt zij later, is de donor bekend of was alleen de eicel van een ander, dan is de echtgenote niet door
+de geboorte moeder. Draagt een vrouw een kind uit de eicel van haar echtgenote en zaad van een donor, dan is die echtgenote dat wel. -/
+theorem art1_198_verklaring (d : Dag) (zaad eicel onbekend aangifte adoptie : Bool) :
+    ({ dag := d, zaadVanDonor := zaad, eicelVanAnder := eicel, verklaring := some ⟨onbekend, aangifte, adoptie⟩ } : Donorbevruchting).maaktMoeder = (zaad && onbekend && aangifte) ∧
+      ({ dag := d, zaadVanDonor := zaad, eicelVanAnder := eicel } : Donorbevruchting).maaktMoeder = false ∧
+      ({ geboren := d + 270, partner := some .vrouw, donorbevruchting := some { dag := d, eicelVanAnder := true, verklaring := some { donorOnbekend := true, bijAangifte := true } } } : Geboortesituatie).tweedeOuder = some (.huidige .vrouw) := by
+  cases zaad <;> cases onbekend <;> cases aangifte <;> exact ⟨rfl, rfl, rfl⟩
 
 /-- **De 306 dagen gelden alleen voor een overleden man.** Overleed hij 307 dagen voor de geboorte, dan is hij geen vader; een overleden vrouw blijft moeder als de bevruchting voor haar dood was. -/
 theorem art1_199_grens (d : Nat) :
@@ -646,9 +642,15 @@ def Aantasting.uiterlijk (a : Aantasting) : Option Dag := match a.soort with
 @[artikel "1:200" 5, artikel "1:200" 6, artikel "1:202a" 3, artikel "1:202a" 4, artikel "1:205" 3, artikel "1:205" 4]
 def Aantasting.opTijd (a : Aantasting) (op : Dag) : Bool := a.uiterlijk.all fun d => decide (op ≤ d)
 
-/-- Het verzoek kan op deze dag worden gedaan: er is een grond en de termijn is niet voorbij. -/
+/-- Is er al een ouderschap om aan te tasten? Ontkennen kan pas vanaf de geboorte: de moeder verzoekt "binnen een jaar na de geboorte van het kind", en eerder is er geen vader of moeder door huwelijk of partnerschap. Een ongeboren kind kan wel zijn erkend. -/
+@[artikel "1:200" 5, artikel "1:200" 6, artikel "1:202a" 3, artikel "1:202a" 4]
+def Aantasting.begonnen (a : Aantasting) (op : Dag) : Bool := match a.soort with
+  | .ontkenningVaderschap _ | .ontkenningMoederschap _ => decide (a.termijn.geboren ≤ op)
+  | .vernietigingErkenning _ => true
+
+/-- Het verzoek kan op deze dag worden gedaan: er is een grond, het ouderschap bestaat al en de termijn is niet voorbij. -/
 @[artikel "1:200" 1, artikel "1:200" 5, artikel "1:200" 6, artikel "1:202a" 1, artikel "1:202a" 3, artikel "1:202a" 4, artikel "1:205" 1, artikel "1:205" 3, artikel "1:205" 4]
-def Aantasting.kan (a : Aantasting) (op : Dag) : Bool := a.grond && a.opTijd op
+def Aantasting.kan (a : Aantasting) (op : Dag) : Bool := a.grond && a.begonnen op && a.opTijd op
 
 /-- **Een vader die niets vermoedt, kan zijn vaderschap ook na twintig jaar nog ontkennen; zodra hij het vermoedt, heeft hij een jaar.** De moeder kan het dan al lang niet meer. -/
 theorem art1_200_grondEnTermijn :
@@ -657,6 +659,14 @@ theorem art1_200_grondEnTermijn :
     let nu := Datum.nr ⟨2024, 2, 9⟩
     (a .partner none).kan nu = true ∧ (a .partner (some (Datum.nr ⟨2023, 2, 9⟩))).kan nu = true ∧ (a .partner (some (Datum.nr ⟨2023, 2, 8⟩))).kan nu = false ∧
       (a .geboortemoeder none).kan nu = false ∧ { a .partner none with feiten := { biologischeOuder := true } }.kan nu = false := by decide +kernel
+
+/-- **Tijdens de zwangerschap kan niemand het vaderschap of moederschap ontkennen**, een erkenning van het ongeboren kind kan dan wel al worden vernietigd. Vanaf de geboorte kunnen de ouders ontkennen. -/
+theorem art1_200_nietVoorGeboorte (w : Ontkenner) (f : Ontkenningsfeiten) (t : Termijnfeiten) (op : Dag) (h : op < t.geboren) :
+    (⟨.ontkenningVaderschap w, f, t⟩ : Aantasting).kan op = false ∧ (⟨.ontkenningMoederschap w, f, t⟩ : Aantasting).kan op = false ∧
+      (let g := Datum.nr ⟨2024, 1, 1⟩; let t : Termijnfeiten := { geboren := g, meerderjarigOp := Datum.nr ⟨2042, 1, 1⟩, bekend := some (g - 90) }
+       [Ontkenner.geboortemoeder, .partner].map (fun w => (⟨.ontkenningVaderschap w, { biologischeOuder := false }, t⟩ : Aantasting).kan g) = [true, true] ∧
+         (⟨.vernietigingErkenning (.ouder (some .dwaling) false), { grond := .erkenning, biologischeOuder := false }, t⟩ : Aantasting).kan (g - 90) = true) := by
+  refine ⟨by simp [Aantasting.kan, Aantasting.begonnen, Nat.not_le.2 h], by simp [Aantasting.kan, Aantasting.begonnen, Nat.not_le.2 h], by decide +kernel⟩
 
 /-- Wie na het overlijden kan verzoeken. -/
 @[artikel "1:201" 1, artikel "1:201" 2, artikel "1:202b" 1, artikel "1:202b" 2, artikel "1:205" 5, artikel "1:205a" 2]
@@ -698,12 +708,12 @@ het verzoek al eerder kan doen. -/
 def Aantasting.nabestaandeUiterlijk (a : Aantasting) (overleden bekend : Dag) : Dag :=
   Kalender.jarenLater (max bekend (if a.soort.rol == .kind then max overleden a.termijn.meerderjarigOp else overleden)) 1
 
-/-- Art. 1:201, 1:202b en 1:205 lid 5: kan een nabestaande het verzoek op deze dag doen? Alleen als de overledene stierf "voor de afloop" van zijn eigen termijn (`Aantasting.uiterlijk`: voor elk verzoek een andere), en binnen een
-jaar. `bekend`: de dag waarop de nabestaande van het overlijden hoorde. Gekozen lezing: de nabestaande heeft niet meer recht dan de overledene; wie zelf geen grond had (art. 1:200 lid 2 en 3), laat er ook geen na. Andere lezing:
+/-- Art. 1:201, 1:202b en 1:205 lid 5: kan een nabestaande het verzoek op deze dag doen? Alleen als de overledene stierf "voor de afloop" van zijn eigen termijn (`Aantasting.uiterlijk`: voor elk verzoek een andere), op zijn vroegst op de dag van het overlijden en na de geboorte, en binnen een
+jaar. Een vader die tijdens de zwangerschap overleed (art. 1:199 onder b), had de termijn nog voor zich. `bekend`: de dag waarop de nabestaande van het overlijden hoorde. Gekozen lezing: de nabestaande heeft niet meer recht dan de overledene; wie zelf geen grond had (art. 1:200 lid 2 en 3), laat er ook geen na. Andere lezing:
 die beperking geldt alleen voor "de vader of moeder" zelf. -/
 @[artikel "1:201" 1, artikel "1:201" 2, artikel "1:202b" 1, artikel "1:202b" 2, artikel "1:205" 5, artikel "1:205a" 2]
 def Aantasting.nabestaandeKan (a : Aantasting) (n : Nabestaande) (overledeneHadKinderen : Bool) (overleden bekend op : Dag) : Bool :=
-  a.kan overleden && n.treedtOp a.soort.rol overledeneHadKinderen && decide (op ≤ a.nabestaandeUiterlijk overleden bekend)
+  a.grond && a.opTijd overleden && n.treedtOp a.soort.rol overledeneHadKinderen && decide (overleden ≤ op) && a.begonnen op && decide (op ≤ a.nabestaandeUiterlijk overleden bekend)
 
 /-- **Overlijdt een kind zonder zelf kinderen te hebben, dan vervalt de ontkenning namens het kind.** Lid 2 noemt alleen zijn afstammelingen, terwijl lid 1 ook de ouders van een
 overleden echtgenoot laat verzoeken. De regel voor een minderjarig overleden kind betreft dus alleen wie zelf al jong ouder was. -/
@@ -719,6 +729,13 @@ theorem art1_202b_termijn :
     (a (.ontkenningMoederschap .partner)).nabestaandeKan .kindVanOverledene true dood dood nu = false ∧ (a (.ontkenningVaderschap .partner)).nabestaandeKan .kindVanOverledene true dood dood nu = true ∧
       (a (.ontkenningVaderschap .partner)).nabestaandeKan .ouderVanOverledene true dood dood nu = false ∧ (a (.ontkenningVaderschap .partner)).nabestaandeKan .ouderVanOverledene false dood dood nu = true := by
   decide +kernel
+
+/-- **Zolang de vader leeft, kan zijn kind niet in zijn plaats ontkennen**, en ook na zijn dood niet voordat het andere kind er is. Overleed hij tijdens de zwangerschap, dan kan het vanaf de geboorte. Overleden op 1 juni 2023, geboren op 1 september 2023. -/
+theorem art1_201_naOverlijden (a : Aantasting) (n : Nabestaande) (k : Bool) (o b op : Dag) (h : op < o) : a.nabestaandeKan n k o b op = false ∧
+    (let a : Aantasting := { soort := .ontkenningVaderschap .partner, feiten := { biologischeOuder := false }, termijn := { geboren := Datum.nr ⟨2023, 9, 1⟩, meerderjarigOp := Datum.nr ⟨2041, 9, 1⟩ } }
+     let dood := Datum.nr ⟨2023, 6, 1⟩
+     [(⟨2023, 8, 31⟩ : Datum), ⟨2023, 9, 1⟩, ⟨2024, 6, 1⟩, ⟨2024, 6, 2⟩].map (fun d => a.nabestaandeKan .kindVanOverledene true dood dood d.nr) = [false, true, true, false]) := by
+  refine ⟨by simp [Aantasting.nabestaandeKan, Nat.not_le.2 h], by decide +kernel⟩
 
 /-- **Voor de kinderen van wie minderjarig overleed, begint het jaar pas op de dag dat hij meerderjarig zou zijn geworden**, of later als zij het later hoorden. Overleden op 1 juni 2023, achttien op 1 januari 2024. -/
 theorem art1_201_minderjarig :
@@ -794,14 +811,15 @@ termijn. -/
 def Vaststellingsverzoek.moederUiterlijk (v : Vaststellingsverzoek) : Option Dag :=
   v.identiteitBekend.bind fun i => v.verblijfplaatsBekend.map fun p => Kalender.jarenLater (max v.geboren.nr (max i.nr p.nr)) 5
 
-/-- Art. 1:207 lid 1, 3 en 4: wie, tot wanneer. De moeder zolang het kind geen zestien is, het kind zonder termijn. Een kind van het overleden kind binnen een jaar na dat overlijden of nadat het ervan hoorde, en alleen als de ouder bij
-het verzoek nog leeft. -/
+/-- Art. 1:207 lid 1, 3 en 4: wie, tot wanneer. De moeder zolang het kind geen zestien is, het kind zonder termijn. Een kind van het overleden kind na dat overlijden, binnen een jaar daarna of nadat het ervan hoorde, en alleen als de ouder bij
+het verzoek nog leeft. Gekozen lezing: lid 4 komt naast de rechten van lid 1. De moeder kan dus ook na de dood van het kind binnen haar eigen termijn verzoeken, en een verzoek dat het kind zelf deed, blijft toewijsbaar als het kind voor de uitspraak overlijdt.
+Andere lezing: na zijn dood kan alleen nog zijn afstammeling verzoeken. -/
 @[artikel "1:207" 1, artikel "1:207" 3, artikel "1:207" 4]
 def Vaststellingsverzoek.opTijd (v : Vaststellingsverzoek) : Bool := match v.door with
   | .moeder => !v.geboren.leeftijdBereikt v.verzoek 16 && v.moederUiterlijk.all fun d => decide (v.verzoek.nr ≤ d)
   | .kind => v.kindOverleden.all fun d => decide (v.verzoek.nr ≤ d.nr)
   | .kleinkind => v.ouderOverleden.all (fun d => decide (v.verzoek.nr ≤ d.nr)) &&
-      v.kindOverleden.any fun d => decide (v.verzoek.nr ≤ Kalender.jarenLater (max d.nr ((v.overlijdenKindBekend.getD d).nr)) 1)
+      v.kindOverleden.any fun d => decide (d.nr ≤ v.verzoek.nr) && decide (v.verzoek.nr ≤ Kalender.jarenLater (max d.nr ((v.overlijdenKindBekend.getD d).nr)) 1)
 
 /-- Het ouderschap kan worden vastgesteld. -/
 @[artikel "1:207" 1, artikel "1:207" 2, artikel "1:207" 3, artikel "1:207" 4]
@@ -815,12 +833,18 @@ theorem art1_207_kleinkind (v : Vaststellingsverzoek) (d : Datum) (h : v.ouderOv
   · simp [Vaststellingsverzoek.toewijsbaar, Vaststellingsverzoek.opTijd, h, Nat.not_le.2 e]
   · simp [Vaststellingsverzoek.toewijsbaar, Vaststellingsverzoek.opTijd, Vaststellingsverzoek.uitgesloten]
 
-/-- **Een kleinkind heeft een jaar vanaf de dag dat het van het overlijden hoorde**, zolang de ouder nog leeft. -/
+/-- **Een kleinkind heeft een jaar vanaf de dag dat het van het overlijden hoorde**, zolang de ouder nog leeft. Voor het overlijden kan het niets vragen. -/
 theorem art1_207_lid4_jaar :
     let v (op : Datum) : Vaststellingsverzoek :=
       { door := .kleinkind, grond := some .verwekker, ouderGeboren := ⟨1950, 1, 1⟩, geboren := ⟨1975, 1, 1⟩, kindOverleden := some ⟨2022, 1, 1⟩, overlijdenKindBekend := some ⟨2023, 2, 9⟩, verzoek := op }
     (v ⟨2024, 2, 9⟩).toewijsbaar = true ∧ (v ⟨2024, 2, 10⟩).toewijsbaar = false ∧ { v ⟨2024, 2, 9⟩ with overlijdenKindBekend := some ⟨2022, 1, 1⟩ }.toewijsbaar = false ∧
-      { v ⟨2024, 2, 9⟩ with grond := none }.toewijsbaar = false := by decide +kernel
+      { v ⟨2024, 2, 9⟩ with grond := none }.toewijsbaar = false ∧ (v ⟨2021, 12, 31⟩).toewijsbaar = false := by decide +kernel
+
+/-- **Overlijdt het kind, dan houdt de moeder haar eigen vijf jaar en gaat het verzoek van het kind door**; een nieuw verzoek namens het dode kind kan niet. Kind geboren op 1 januari 2020, overleden op 1 maart 2024. -/
+theorem art1_207_kindOverleden :
+    let v (door : VerzoekerVaststelling) (verzoek uitspraak : Datum) : Vaststellingsverzoek :=
+      { door := door, grond := some .verwekker, ouderGeboren := ⟨1980, 1, 1⟩, geboren := ⟨2020, 1, 1⟩, kindOverleden := some ⟨2024, 3, 1⟩, verzoek := verzoek, uitspraak := uitspraak }
+    (v .moeder ⟨2025, 1, 1⟩ ⟨2025, 6, 1⟩).toewijsbaar = true ∧ (v .moeder ⟨2025, 1, 2⟩ ⟨2025, 6, 1⟩).toewijsbaar = false ∧ (v .kind ⟨2024, 2, 1⟩ ⟨2024, 6, 1⟩).toewijsbaar = true ∧ (v .kind ⟨2024, 3, 2⟩ ⟨2024, 6, 1⟩).toewijsbaar = false := by decide +kernel
 
 /-- **Een vader onder de zestien ontkomt aan de vaststelling zolang hij leeft; op zijn zestiende verjaardag kan het alsnog**, en als hij eerder overleed meteen. -/
 theorem art1_207_jongeVader :

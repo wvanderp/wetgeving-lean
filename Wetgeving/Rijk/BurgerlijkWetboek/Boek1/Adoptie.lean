@@ -196,13 +196,13 @@ def Adoptieverzoek.verwekkerNaWijziging (a : Adoptieverzoek) : Bool :=
 /-- Art. 1:227 lid 4: donorbevruchting "als bedoeld in artikel 1, onder c" van de wet, dus met zaad- of eicellen, met een verklaring over een onbekende donor bij het verzoek. Anders dan art. 1:198 noemt het lid niet alleen sub 1,
 en ook niet de geboorteaangifte. -/
 @[artikel "1:227" 4]
-def Donorbevruchting.lichteAdoptie (d : Donorbevruchting) : Bool := d.verklaring.any fun v => v.donorOnbekend && v.bijAdoptieverzoek
+def Donorbevruchting.lichteAdoptie (d : Donorbevruchting) : Bool := (d.zaadVanDonor || d.eicelVanAnder) && d.verklaring.any fun v => v.donorOnbekend && v.bijAdoptieverzoek
 
-/-- **Bij een eicel van een onbekende donor, of een verklaring die niet bij de aangifte lag, wordt de partner geen moeder door de geboorte, maar adopteert zij wel volgens de lichte maatstaf.** -/
-theorem art1_227_lid4_ruimer (d : Dag) (s : Donorsoort) (aangifte : Bool) :
-    let b : Donorbevruchting := { dag := d, soort := s, verklaring := some { donorOnbekend := true, bijAangifte := aangifte, bijAdoptieverzoek := true } }
-    b.lichteAdoptie = true ∧ b.maaktMoeder = (s == .zaadcellen && aangifte) ∧ { b with verklaring := none }.lichteAdoptie = false ∧
-      { b with verklaring := some { donorOnbekend := false, bijAdoptieverzoek := true } }.lichteAdoptie = false := by cases s <;> cases aangifte <;> exact ⟨rfl, rfl, rfl, rfl⟩
+/-- **Is alleen de eicel van een onbekende donor, of was er een verklaring die niet bij de aangifte lag, dan wordt de partner geen moeder door de geboorte, maar adopteert zij wel volgens de lichte maatstaf.** -/
+theorem art1_227_lid4_ruimer (d : Dag) (zaad aangifte : Bool) :
+    let b : Donorbevruchting := { dag := d, zaadVanDonor := zaad, eicelVanAnder := !zaad, verklaring := some { donorOnbekend := true, bijAangifte := aangifte, bijAdoptieverzoek := true } }
+    b.lichteAdoptie = true ∧ b.maaktMoeder = (zaad && aangifte) ∧ { b with verklaring := none }.lichteAdoptie = false ∧
+      { b with verklaring := some { donorOnbekend := false, bijAdoptieverzoek := true } }.lichteAdoptie = false := by cases zaad <;> cases aangifte <;> exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Lid 3 of lid 4: normaal moet het belang van het kind blijken; bij een onbekende donor binnen de relatie moet juist blijken dat adoptie er níet mee strookt. Die "maatstaf van het vierde lid"
 geldt ook voor wie het kind na een wijziging van het geslacht zelf verwekte, als het binnen de relatie is geboren (art. 1:28c lid 3). -/
@@ -297,7 +297,7 @@ theorem art1_228_gezag (g : Oudergezag) :
 /-- Een stiefouder kan niet adopteren zonder dat de ouder zelf erbij staat: iemand moet het gezag houden. -/
 theorem art1_228_blijvendeOuder : { adoptieDuomoeder with ouders := [] }.belemmeringen = [.gezag] := by decide +kernel
 
-/-- **Een kind dat bij het verzoek tien maanden wordt verzorgd, kan na veertien maanden worden geadopteerd.** Was de verzorging zeventig dagen onderbroken, dan is het jaar later vol. -/
+/-- **Een kind dat bij het verzoek tien maanden wordt verzorgd, kan worden geadopteerd zodra het jaar vol is.** Was de verzorging zeventig dagen onderbroken, dan is het jaar later vol. -/
 theorem art1_228_jaar :
     let a (u : Datum) (n : Nat) : Adoptieverzoek := { adoptieEchtpaar with verzorgingSinds := some ⟨2023, 4, 9⟩, uitspraak := u, verzorgingOnderbroken := n }
     (a ⟨2024, 4, 8⟩ 0).belemmeringen = [.tekortVerzorgd] ∧ (a ⟨2024, 4, 9⟩ 0).toewijsbaar = true ∧ (a ⟨2024, 6, 9⟩ 70).belemmeringen = [.tekortVerzorgd] ∧ (a ⟨2024, 7, 1⟩ 70).toewijsbaar = true := by
@@ -345,10 +345,10 @@ def Stamboom.vervaltDoorAdoptie (s : Stamboom) (kind : Nat) (blijvendeOuder : Op
   s.filter fun b => b.kind == kind && b.grond.teltAlsGeboorte && some b.ouder != blijvendeOuder
 
 /-- Art. 1:229: de ouderbanden na adoptie. De oude banden vallen weg (lid 2), behalve die met de ouder wiens partner adopteert (lid 3). Van een band door geboorte blijft over dat zij er van nature is; dat telt voor het
-huwelijksverbod van art. 1:41 ("hetzij van nature"). -/
+huwelijksverbod van art. 1:41 ("hetzij van nature"). `nietVanNature`: ouders die alleen door hun huwelijk of partnerschap met de moeder ouder zijn (`Oudergrond.partnerVanMoeder`), zonder biologische band, zoals een duomoeder; van hun band blijft niets over. -/
 @[artikel "1:229" 1, artikel "1:229" 2, artikel "1:229" 3]
-def Stamboom.naAdoptie (s : Stamboom) (kind : Nat) (adoptanten : List Nat) (blijvendeOuder : Option Nat) : Stamboom :=
-  s.filterMap (fun b => if !(s.vervaltDoorAdoptie kind blijvendeOuder).contains b then some b else if b.grond == .geboorte then some { b with grond := .alleenBiologisch } else none) ++
+def Stamboom.naAdoptie (s : Stamboom) (kind : Nat) (adoptanten : List Nat) (blijvendeOuder : Option Nat) (nietVanNature : List Nat := []) : Stamboom :=
+  s.filterMap (fun b => if !(s.vervaltDoorAdoptie kind blijvendeOuder).contains b then some b else if b.grond == .geboorte && !nietVanNature.contains b.ouder then some { b with grond := .alleenBiologisch } else none) ++
     adoptanten.map (⟨·, kind, .adoptie⟩)
 
 /-- **Na adoptie zijn oorspronkelijke ouders en broers geen familie meer, na stiefouderadoptie de achterblijvende ouder wel.** Kinderen 3 en 4 van 1 en 2; 3 wordt geadopteerd door 9. -/
@@ -363,6 +363,14 @@ theorem art1_229_huwelijk :
     let na := s.naAdoptie 3 [9] none
     huwelijkVerboden (na.huwelijksverwantschappen 3 4) true = true ∧ huwelijkVerboden (na.huwelijksverwantschappen 1 3) true = true ∧
       huwelijkVerboden (s.huwelijksverwantschappen 3 5) false = true ∧ huwelijkVerboden (na.huwelijksverwantschappen 3 5) false = false := by decide +kernel
+
+/-- **Na adoptie mag een kind van twee moeders trouwen met het eigen kind van de moeder die het niet baarde**, want van nature zijn zij geen familie; voor de adoptie mocht het niet. Met een kind van zijn geboortemoeder mag het nog steeds niet. Kind 3 van
+geboortemoeder 1 en duomoeder 2; 4 is een kind van 1, 5 van 2; 9 adopteert kind 3. -/
+theorem art1_229_duomoeder :
+    let s : Stamboom := [⟨1, 3, .geboorte⟩, ⟨2, 3, Oudergrond.partnerVanMoeder.band⟩, ⟨1, 4, .geboorte⟩, ⟨2, 5, .geboorte⟩]
+    let na := s.naAdoptie 3 [9] none [2]
+    huwelijkVerboden (s.huwelijksverwantschappen 3 5) false = true ∧ huwelijkVerboden (na.huwelijksverwantschappen 3 5) false = false ∧ huwelijkVerboden (na.huwelijksverwantschappen 3 4) false = true ∧
+      huwelijkVerboden ((s.naAdoptie 3 [9] none).huwelijksverwantschappen 3 5) false = true := by decide +kernel
 
 /-- Art. 1:229 lid 5: heeft het kind "op het tijdstip van de adoptie omgang" met een ouder wiens band ophoudt, dan "kan de rechtbank bepalen" dat zij recht op omgang houden. De grenzen daarvan staan bij `Adoptieomgang`. -/
 @[artikel "1:229" 5]
@@ -428,15 +436,15 @@ def Stamboom.naHerroeping (na : Stamboom) (kind : Nat) (adoptanten : List Nat) (
   na.filter (fun b => !(b.kind == kind && b.grond == .adoptie && adoptanten.contains b.ouder)) ++ vervallen
 
 /-- **Na herroeping zijn de familierechtelijke banden weer precies die van voor de adoptie**, ook als het kind al eerder door een ander was geadopteerd. -/
-theorem art1_232_herleeft (s : Stamboom) (kind : Nat) (adoptanten : List Nat) (blijvend : Option Nat) (h : ∀ a ∈ adoptanten, (⟨a, kind, .adoptie⟩ : Ouderband) ∉ s) (b : Ouderband) :
-    b ∈ ((s.naAdoptie kind adoptanten blijvend).naHerroeping kind adoptanten (s.vervaltDoorAdoptie kind blijvend)).familierechtelijk ↔ b ∈ s.familierechtelijk := by
+theorem art1_232_herleeft (s : Stamboom) (kind : Nat) (adoptanten : List Nat) (blijvend : Option Nat) (nn : List Nat) (h : ∀ a ∈ adoptanten, (⟨a, kind, .adoptie⟩ : Ouderband) ∉ s) (b : Ouderband) :
+    b ∈ ((s.naAdoptie kind adoptanten blijvend nn).naHerroeping kind adoptanten (s.vervaltDoorAdoptie kind blijvend)).familierechtelijk ↔ b ∈ s.familierechtelijk := by
   have m (c : Ouderband) : c ∈ s.vervaltDoorAdoptie kind blijvend ↔ c ∈ s ∧ ((c.kind = kind ∧ c.grond.teltAlsGeboorte = true) ∧ some c.ouder ≠ blijvend) := by
     simp [Stamboom.vervaltDoorAdoptie, List.mem_filter]
   simp only [Stamboom.familierechtelijk, Stamboom.naHerroeping, Stamboom.naAdoptie, List.mem_filter, List.mem_append, List.mem_filterMap, List.mem_map]
   constructor
   · rintro ⟨⟨⟨c, hc, e⟩ | ⟨a, ha, rfl⟩, n⟩ | v, t⟩
     · by_cases w : c ∈ s.vervaltDoorAdoptie kind blijvend
-      · by_cases g : c.grond = .geboorte
+      · by_cases g : c.grond = .geboorte ∧ c.ouder ∉ nn
         · simp [w, g] at e; subst e; simp [Ouderschapsgrond.teltAlsGeboorte] at t
         · simp [w, g] at e
       · simp [w] at e; subst e; exact ⟨hc, t⟩
@@ -469,7 +477,7 @@ def art1_232_werktVanaf (geborenBinnenRelatie verbreektAndereBand : Bool) (gebor
 def Stamboom.bijHerroepingOp (na : Stamboom) (kind : Nat) (adoptanten : List Nat) (vervallen : Stamboom) (werktVanaf op : Dag) : Stamboom :=
   if werktVanaf ≤ op then na.naHerroeping kind adoptanten vervallen else na
 
-/-- **Een herroeping werkt altijd pas vanaf de dag dat de uitspraak onherroepelijk is.** Terugwerken kan alleen bij een verzoek tot zes maanden na de geboorte, en herroeping vraagt een geadopteerde die al twee jaar meerderjarig is. De dag
+/-- **Komt het verzoek tot herroeping later dan zes maanden na de geboorte (`z`), dan werkt zij pas vanaf de dag dat de uitspraak onherroepelijk is.** Dat is zo bij een geadopteerde die al twee jaar meerderjarig is; zie het geval in `art1_232_verzoekLaat`. De dag
 ervoor is hij dus nog kind van zijn adoptiefouders. -/
 theorem art1_232_lid3_nietTerug (r x : Bool) (geboren verzoek gewijsde : Dag) (h : geboren ≤ verzoek) (z : Kalender.maandenLater geboren 6 < verzoek) (na : Stamboom) (k : Nat) (l : List Nat) (w : Stamboom) :
     art1_232_werktVanaf r x geboren verzoek gewijsde = gewijsde ∧ ∀ op, op < gewijsde → na.bijHerroepingOp k l w (art1_232_werktVanaf r x geboren verzoek gewijsde) op = na := by
@@ -477,7 +485,7 @@ theorem art1_232_lid3_nietTerug (r x : Bool) (geboren verzoek gewijsde : Dag) (h
     simp [art1_232_werktVanaf, art1_230_werktVanaf, Nat.not_lt.2 h, Nat.not_le.2 z]
   exact ⟨e, fun op g => by simp [Stamboom.bijHerroepingOp, e, Nat.not_le.2 g]⟩
 
-/-- **Zes maanden na de geboorte is altijd ruim voor een verzoek tot herroeping**: geboren op 1 januari 2004, verzoek op zijn vroegst op 1 januari 2024. -/
+/-- **Wie op 1 januari 2004 is geboren, kan op zijn vroegst op 1 januari 2024 herroeping vragen, ver na de zes maanden van art. 1:230 lid 2.** -/
 theorem art1_232_verzoekLaat :
     let g : Datum := ⟨2004, 1, 1⟩; let v : Datum := ⟨2024, 1, 1⟩
     art1_231_herroepbaar true (g.plusJaren 18) v true true = true ∧ g.nr ≤ v.nr ∧ Kalender.maandenLater g.nr 6 < v.nr := by decide +kernel
