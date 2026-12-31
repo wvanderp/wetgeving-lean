@@ -23,7 +23,7 @@ in Lean en zijn niet gelezen. Alleen de Omgevingswet staat in Lean; 7:329 heeft 
 omdat de tekst het artikel niet noemt. De grens voor reservaten (7:393, "onderscheidenlijk 393" in 7:319 lid 1 onder a)
 staat niet in dit bestand.
 
-**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 2, 3, 7 en 11 zijn
+**Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 2, 3 en 11 zijn
 twijfelgevallen.
 
 1. *Grens van 7:319 lid 1 onder a (7:327 lid 1 en lid 3). Twijfel.* Onder a is de pachtprijs hoger dan "ingevolge het
@@ -45,9 +45,9 @@ twijfelgevallen.
    vereiste, en de twee gevallen als alternatief.
 6. *Lid 2 (7:330).* Onder b staan twee open normen ("toe te rekenen" en "redelijkerwijs had kunnen voorkomen") die wij
    als alternatief lezen. Elk van de drie onderdelen van lid 2 sluit de vermindering op zich uit.
-7. *Afzien van een verhoging (7:333 lid 1). Twijfel.* De verpachter kan "geheel of ten dele" afzien. Wij modelleren alleen
-   geheel afzien, en alleen van een verhoging; een verlaging gaat altijd door. Andere lezing: gedeeltelijk afzien telt ook,
-   met een bedrag dat invoer is.
+7. *Afzien van een verhoging (7:333 lid 1). Zekerheid.* De verpachter kan "geheel of ten dele" afzien, en alleen een verhoging;
+   een verlaging gaat altijd door. Het model kent alleen geheel afzien (`geheelAfgezien`). Bij gedeeltelijk afzien blijft de
+   herziening bestaan, met een lager bedrag. Dat bedrag is invoer en niet gemodelleerd.
 8. *Verzoektermijn van drie jaar (7:333 lid 3).* Het verzoek moet vóór de eerste dag ná de periode liggen, zoals 7:326
    lid 1 in `PachtDuur.lean` (lezing 1 daar).
 9. *Tegenprestatie: 7:326 lid 1 en 7:333 lid 3.* 7:326 lid 1 sluit de tegenprestatie uit. De herziening daarvan regelt
@@ -55,8 +55,9 @@ twijfelgevallen.
 10. *Ingang van de herziening (7:333 lid 4).* Lid 1 en 2: het pachtjaar volgend op het pachtjaar van inwerkingtreding van
     de wijziging, zoals 7:322 lid 1 in `PachtDuur.lean`. Lid 3: de eerste dag ná de vorige driejarige periode.
 11. *Afwijking en de toets van lid 4 (7:328). Twijfel.* Lid 4 zegt dat de tegenprestatie bij een goedgekeurde afwijking
-    "wordt beoordeeld naar de strekking" van 7:327 lid 1 en 2. Wij lezen dat als vervanging: dan telt alleen de strekking,
-    en de toets van lid 1 en 2 valt weg. Andere lezing: lid 1 en 2 blijven ook gelden, en de strekking komt erbij.
+    "wordt beoordeeld naar de strekking" van 7:327 lid 1 en 2. Het oordeel daarover van de grondkamer is invoer (`beoordeling`).
+    Wij lezen dat als vervanging: bij een goedgekeurde afwijking telt alleen dat oordeel, en de toets van lid 1 en 2 valt weg.
+    Andere lezing: lid 1 en 2 blijven ook gelden, naast het oordeel.
 12. *Vorm van de pachtprijs (7:328 lid 2).* De drie eisen (uitsluitend naar tijdruimte; niet van de prijs van produkten of
     andere factoren afhankelijk; in Nederlands geld) gelden samen; elk is een zelfstandige grond om af te vallen.
 13. *Bijkomstige verplichtingen (7:328 lid 1).* "Bijkomstig" is niet gedefinieerd. Of er naast de pachtprijs iets anders
@@ -65,8 +66,9 @@ twijfelgevallen.
     welke wet het is, is invoer. Het beding is alleen gedekt voor een deel ("ten dele"); een volledige overname valt er niet
     onder. "Zijn of zullen worden opgelegd" is invoer.
 15. *6:258 (7:335).* 7:335 sluit het verzoek op grond van 6:258 uit voor de tegenprestatie en de vergoeding. De vergoeding
-    is niet gedefinieerd; of de vordering daarover gaat, is invoer. De overige onderdelen blijven onder 7:326 lid 4, dat
-    voor de herziening van de duur en de overige bepalingen hetzelfde zegt.
+    is niet gedefinieerd; of de vordering daarover gaat, is invoer. Over de overige onderdelen zegt 7:335 niets; daar blijft het
+    toewijsbaar-oordeel van 6:258 staan. Die onderdelen zijn hier niet gemodelleerd; 7:326 lid 4 (in `PachtDuur.lean`) sluit
+    6:258 uit voor de herziening op grond van 7:326.
 
 **Invoer (open normen en besluiten).** De AMvB-grens en de nadere besluiten van de grondkamer (7:327), de open normen van
 7:327 lid 2, de bijkomstige verplichtingen (7:328), de buitengewone omstandigheden (7:330 lid 1, 7:331 lid 1 en 7:332 lid 1),
@@ -74,7 +76,7 @@ de feiten van lasten en werken (7:331 en 7:332), de open normen van 7:333 lid 2 
 omstandigheden), de aanvang van de pachtjaren (lezing 4), en de feiten van het verzoek op grond van 6:258.
 
 **Niet gemodelleerd.** De bedragen van een vermindering, verhoging of herziening: het gaat hier om of er recht is, niet om
-hoeveel. Het gedeeltelijk afzien (lezing 7). Het moment waarop de grondkamer een afwijking verleent (7:328 lid 3). De partij
+hoeveel. Het bedrag bij gedeeltelijk afzien (lezing 7). Het moment waarop de grondkamer een afwijking verleent (7:328 lid 3). De partij
 die verzoekt. Wat 7:393 regelt.
 
 **Beperkingen van de stellingen.** `art7_327_319_a_grens` bewijst de verbinding tussen de grens en 7:319 onder a, niet het
@@ -103,7 +105,7 @@ def art7_327_lid3_geldig (inwerking peil : Dag) (goedgekeurd bekendgemaakt : Boo
 
 /-- Art. 7:327 lid 2: de regelen strekken tot pachtprijzen in een redelijke verhouding tot de bedrijfsuitkomsten bij een behoorlijke
 bedrijfsvoering, met dien verstande dat de redelijke belangen van de verpachter mede in acht worden genomen. Beide zijn open
-normen (invoer). Deze strekking is de maatstaf van 7:328 lid 4. -/
+normen (invoer). Het oordeel van 7:328 lid 4 gaat naar deze strekking; het oordeel zelf is invoer. -/
 @[artikel "7:327" 2]
 def art7_327_lid2_strekking (redelijkeVerhouding verpachterMeegewogen : Bool) : Bool :=
   redelijkeVerhouding && verpachterMeegewogen
@@ -126,7 +128,7 @@ theorem art7_327_319_a_grens :
     art7_319_lid1_a { v with hoogsteToegelaten := art7_327_lid1_grens 100 (some 90) 0 0 true true } = true ∧
     art7_319_lid1_a { v with waarde := 90, hoogsteToegelaten := art7_327_lid1_grens 100 (some 90) 0 0 true true } = false ∧
     art7_319_lid1_a { v with hoogsteToegelaten := art7_327_lid1_grens 100 (some 90) 0 0 false true } = false ∧
-    art7_319_lid1_a { v with hoogsteToegelaten := art7_327_lid1_grens 100 (some 150) 0 0 true true } = false := by
+    art7_319_lid1_a { v with waarde := 120, hoogsteToegelaten := art7_327_lid1_grens 100 (some 150) 0 0 true true } = true := by
   decide
 
 /-- **Een besluit van de grondkamer telt niet op de vervaldag zelf, en niet zonder goedkeuring of bekendmaking (lezing 2 en 3).** -/
@@ -182,11 +184,11 @@ def art7_328_lid3_afwijking (opVerzoekVoorAangaan bijDeToetsing verleend : Bool)
   (opVerzoekVoorAangaan || bijDeToetsing) && verleend
 
 /-- Art. 7:328 lid 4: heeft de grondkamer zulk een goedkeuring verleend, dan wordt de tegenprestatie beoordeeld naar de strekking
-van 7:327 lid 1 en 2 (`strekking`, zie `art7_327_lid2_strekking`). Zonder afwijking gelden lid 1 en 2 (lezing 11: een afwijking
-vervangt die toets). -/
+van 7:327 lid 1 en 2. Het oordeel daarover van de grondkamer is invoer (`beoordeling`; lezing 11). Zonder afwijking gelden lid 1
+en 2 (lezing 11: een afwijking vervangt die toets). -/
 @[artikel "7:328" 4]
-def art7_328_lid4_toegelaten (t : PachtTegenprestatie) (afwijking strekking : Bool) : Bool :=
-  if afwijking then strekking else art7_328_lid1_tegenprestatie t && art7_328_lid2_vorm t.vorm
+def art7_328_lid4_toegelaten (t : PachtTegenprestatie) (afwijking beoordeling : Bool) : Bool :=
+  if afwijking then beoordeling else art7_328_lid1_tegenprestatie t && art7_328_lid2_vorm t.vorm
 
 /-- **Elk van de drie eisen van de vorm is een zelfstandige grond om af te vallen (lezing 12).** -/
 theorem art7_328_lid2_cumulatief :
@@ -195,20 +197,18 @@ theorem art7_328_lid2_cumulatief :
   decide
 
 /-- **Naast de pachtprijs iets anders bedingen maakt de tegenprestatie ongeldig, ook met een goede vorm. Een vorm die niet deugt, is
-alleen toegelaten met een goedgekeurde afwijking; dan telt de strekking van 7:327, niet de vorm (lezing 11 en 13).** -/
-theorem art7_328_lid1_2_4 :
-    let t : PachtTegenprestatie := { pachtprijs := true, anders := true, vorm := ⟨true, true, true⟩ }
-    let u : PachtTegenprestatie := { pachtprijs := true, vorm := ⟨true, false, true⟩ }
-    art7_328_lid4_toegelaten t false (art7_327_lid2_strekking true true) = false ∧
-    art7_328_lid4_toegelaten u false (art7_327_lid2_strekking true true) = false ∧
-    art7_328_lid4_toegelaten u (art7_328_lid3_afwijking true false true) (art7_327_lid2_strekking true true) = true ∧
-    art7_328_lid4_toegelaten u (art7_328_lid3_afwijking true false true) (art7_327_lid2_strekking true false) = false := by
-  decide
+alleen toegelaten met een goedgekeurde afwijking; dan telt het oordeel naar de strekking, niet de vorm (lezing 11 en 13).** -/
+theorem art7_328_lid1_2_4 (b : Bool) :
+    art7_328_lid4_toegelaten { pachtprijs := true, anders := true, vorm := ⟨true, true, true⟩ } false b = false ∧
+    art7_328_lid4_toegelaten { pachtprijs := true, vorm := ⟨true, false, true⟩ } false b = false ∧
+    art7_328_lid4_toegelaten { pachtprijs := true, vorm := ⟨true, false, true⟩ } (art7_328_lid3_afwijking true false true) b = b := by
+  cases b <;> decide
 
-/-- **Een goedgekeurde afwijking vervangt de toets van lid 1 en 2 door de strekking. Zonder afwijking geldt die toets (lezing 11).** -/
-theorem art7_328_lid4_vervangt (t : PachtTegenprestatie) (s : Bool) :
-    art7_328_lid4_toegelaten t true s = s ∧
-    art7_328_lid4_toegelaten t false s = (art7_328_lid1_tegenprestatie t && art7_328_lid2_vorm t.vorm) := by
+/-- **Een goedgekeurde afwijking vervangt de toets van lid 1 en 2 door het oordeel naar de strekking. Zonder afwijking geldt die toets
+(lezing 11).** -/
+theorem art7_328_lid4_vervangt (t : PachtTegenprestatie) (beoordeling : Bool) :
+    art7_328_lid4_toegelaten t true beoordeling = beoordeling ∧
+    art7_328_lid4_toegelaten t false beoordeling = (art7_328_lid1_tegenprestatie t && art7_328_lid2_vorm t.vorm) := by
   constructor <;> simp [art7_328_lid4_toegelaten]
 
 /-- **Een afwijking kan alleen op verzoek van een partij vóór het aangaan, of bij de toetsing, en alleen als de grondkamer haar goedkeurt.** -/
@@ -359,8 +359,9 @@ theorem art7_331_332_grondslag :
 /-! ## Herziening van de tegenprestatie en de pachtprijs (art. 7:333) -/
 
 /-- Art. 7:333 lid 1: de pachtprijs wordt van rechtswege herzien overeenkomstig de wijziging van de regelen krachtens 7:327 lid 1
-(`regelGewijzigd`). De verpachter kan, onder schriftelijke mededeling, van een verhoging geheel afzien. `verhoging`: de herziening is
-een verhoging. Een verlaging gaat altijd door; gedeeltelijk afzien is hier niet gemodelleerd (lezing 7). -/
+(`regelGewijzigd`). De verpachter kan, onder schriftelijke mededeling, geheel of ten dele van een verhoging afzien. `verhoging`: de
+herziening is een verhoging; `geheelAfgezien`: de verpachter heeft geheel afgezien. Een verlaging gaat altijd door. Bij gedeeltelijk
+afzien blijft de herziening bestaan, met een lager bedrag; dat bedrag is invoer en niet gemodelleerd (lezing 7). -/
 @[artikel "7:333" 1]
 def art7_333_lid1_vanRechtswege (regelGewijzigd verhoging geheelAfgezien schriftelijk : Bool) : Bool :=
   regelGewijzigd && !(verhoging && geheelAfgezien && schriftelijk)
@@ -397,10 +398,12 @@ def art7_333_lid4_ingangLid3 (eersteDagNa : Dag) : Dag :=
   eersteDagNa
 
 /-- **Een wijziging van de regelen leidt van rechtswege tot herziening. Een verhoging die de verpachter geheel en schriftelijk heeft
-afgezien, gaat niet door. Een verlaging gaat altijd door (lezing 7).** -/
+afgezien, gaat niet door. Gedeeltelijk afzien, of geheel afzien zonder schriftelijke mededeling, laat de herziening bestaan. Een
+verlaging gaat altijd door (lezing 7).** -/
 theorem art7_333_lid1_vanRechtswege_gevallen :
     art7_333_lid1_vanRechtswege true true true true = false ∧
     art7_333_lid1_vanRechtswege true true true false = true ∧
+    art7_333_lid1_vanRechtswege true true false true = true ∧
     art7_333_lid1_vanRechtswege true false true true = true ∧
     art7_333_lid1_vanRechtswege false true false false = false := by
   decide
@@ -425,12 +428,25 @@ theorem art7_333_lid3_326_lid1_koppel (e v : Dag) :
     unfold art7_333_lid3_verzoek at h
     exact of_decide_eq_true h
 
-/-- **De herziening van lid 1 en 2 gaat in op de aanvang van het pachtjaar volgend op dat van de wijziging. Is de wijziging binnen
-pachtjaar `j` ingegaan, dan gaat de herziening na de inwerkingtreding in (lezing 4 en 10).** -/
-theorem art7_333_lid4_naWijziging (aanvang : Nat → Dag) (j : Nat) (inwerking : Dag)
-    (hIn : inwerking < aanvang (j + 1)) : inwerking < art7_333_lid4_ingangLid1en2 aanvang j := by
-  unfold art7_333_lid4_ingangLid1en2
-  exact hIn
+/-- **De herziening van lid 1 en 2 gaat in op het eerste begin van een pachtjaar ná de inwerkingtreding van de wijziging. De wijziging
+valt in pachtjaar `j` (`aanvang j ≤ inwerking < aanvang (j + 1)`); de aanvangen van de pachtjaren volgen elkaar in tijd (`aanvang` is
+niet-dalend, invoer). Dan ligt de ingang ná de inwerkingtreding, en geen eerder begin van een pachtjaar ná die datum ligt vóór de
+ingang (lezing 4 en 10).** -/
+theorem art7_333_lid4_naWijziging (aanvang : Nat → Dag) (hMono : ∀ {a b : Nat}, a ≤ b → aanvang a ≤ aanvang b)
+    (j : Nat) (inwerking : Dag)
+    (hJaar : aanvang j ≤ inwerking ∧ inwerking < aanvang (j + 1)) :
+    inwerking < art7_333_lid4_ingangLid1en2 aanvang j ∧
+    ∀ k, inwerking < aanvang k → art7_333_lid4_ingangLid1en2 aanvang j ≤ aanvang k := by
+  constructor
+  · unfold art7_333_lid4_ingangLid1en2
+    exact hJaar.2
+  · intro k hk
+    unfold art7_333_lid4_ingangLid1en2
+    rcases Nat.lt_or_ge k (j + 1) with h | h
+    · have h1 : aanvang k ≤ aanvang j := hMono (Nat.le_of_lt_succ h)
+      have h2 := hJaar.1
+      exact absurd (Nat.lt_of_le_of_lt (Nat.le_trans h1 h2) hk) (Nat.lt_irrefl _)
+    · exact hMono h
 
 /-! ## Geen 6:258 voor de tegenprestatie en de vergoeding (art. 7:335) -/
 
@@ -442,11 +458,11 @@ def art7_335_vorderbaar (overTegenprestatieOfVergoeding : Bool) (o : Omstandighe
   !overTegenprestatieOfVergoeding && o.toewijsbaar
 
 /-- **Een 6:258-verzoek om de tegenprestatie of de vergoeding te wijzigen, is niet vorderbaar, ook als het in alle andere opzichten
-toewijsbaar is. De overige onderdelen van de pachtovereenkomst blijven onder 7:326 lid 4 (lezing 15).** -/
+toewijsbaar is. Over de overige onderdelen zegt 7:335 niets; daar blijft het toewijsbaar-oordeel staan (lezing 15).** -/
 theorem art7_335_tegenprestatie :
     art7_335_vorderbaar true (Omstandighedenverzoek.mk true true true false) = false ∧
     (Omstandighedenverzoek.mk true true true false).toewijsbaar = true ∧
-    art7_326_lid4_vorderbaar (Omstandighedenverzoek.mk true true true false).toewijsbaar = false := by
+    art7_335_vorderbaar false (Omstandighedenverzoek.mk true true true false) = true := by
   decide
 
 end Wetgeving.BurgerlijkWetboek
