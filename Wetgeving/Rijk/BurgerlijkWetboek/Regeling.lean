@@ -55,6 +55,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.ConsolidatieEnMicro
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Cooperatie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.CooperatieToezicht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.EigenAandelen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Enquete
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Geschillenregeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Jaarrekening
