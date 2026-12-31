@@ -38,11 +38,12 @@ def art7_428_lid1_agentuur (c : Contract) (bemiddelingBijTotstandkoming : Bool) 
     | .werk _ inDienst _ => !inDienst
     | _ => false)
 
-/-- **Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425: een opdracht, tegen loon, met bemiddeling bij de
-totstandkoming. Het verschil met 7:425 is de niet-ondergeschikte rol (in dienst niet) en de eigen omschrijving van 7:428 lid 1 (zie README).** -/
-theorem art7_428_is_bemiddeling (c : Contract) (b : Bool) (h : art7_428_lid1_agentuur c b = true) : art7_425_bemiddeling c b = true := by
-  simp only [art7_428_lid1_agentuur, Bool.and_eq_true] at h
-  exact h.1
+/-- **Een agentuur is precies een bemiddelingsovereenkomst van 7:425 die niet in dienst is: voor elke soort werk, elke tijdsduur, elke tegenprestatie
+en elke bemiddeling.** Het verschil met 7:425 is dus de niet-ondergeschikte rol; de omschrijving van 7:428 lid 1 is in 7:425 al begrepen. -/
+theorem art7_428_lid1_is_425_niet_in_dienst : ∀ (s : Werksoort) (d z : Bool) (t : Tegenprestatie) (b : Bool),
+    art7_428_lid1_agentuur ⟨.werk s d z, t⟩ b = (art7_425_bemiddeling ⟨.werk s d z, t⟩ b && !d) := by
+  intro s d z t b
+  cases s <;> cases d <;> cases z <;> cases t <;> cases b <;> decide
 
 /-- Art. 7:428 lid 2: deze afdeling is niet van toepassing op een agentuurovereenkomst waarop de Wet op het financieel toezicht van toepassing is. -/
 @[artikel "7:428" 2]
@@ -57,7 +58,7 @@ def art7_428_lid3_geschrift (verzoekGedaan geschriftVerstrekt ondertekend inhoud
   !verzoekGedaan || (geschriftVerstrekt && ondertekend && inhoudDanGeldend)
 
 /-- **Getalvoorbeelden van 7:428 lid 1: een agent zonder ondergeschiktheid die tegen loon bemiddelt, heeft een agentuur en geen arbeidsovereenkomst; een
-agent in dienst niet. De algemene koppeling met 7:425 staat in `art7_428_is_bemiddeling`.** -/
+agent in dienst niet. De algemene koppeling met 7:425 staat in `art7_428_lid1_is_425_niet_in_dienst`.** -/
 theorem art7_428_voorbeelden : art7_428_lid1_agentuur ⟨.werk .dienst false true, .geld⟩ true = true ∧
     art7_428_lid1_agentuur ⟨.werk .dienst true true, .geld⟩ true = false ∧
     art7_428_lid1_agentuur ⟨.werk .dienst false true, .geen⟩ true = false ∧
@@ -94,8 +95,8 @@ def art7_429_lid2_omvang (delcredereBeding schriftelijkAnders : Bool) : Delcrede
 betrekking heeft op een bepaalde overeenkomst of op overeenkomsten die hij zelf in naam van de principaal sluit. `aansprakelijkVoorgesteld`:
 het bedrag waarvoor hij zich aansprakelijk stelt. -/
 @[artikel "7:429" 3]
-def art7_429_lid3_maximum (aansprakelijkVoorgesteld provisie : Nat) (bepaaldeOvereenkomstOfEigenNaam : Bool) : Nat :=
-  if bepaaldeOvereenkomstOfEigenNaam then aansprakelijkVoorgesteld else min aansprakelijkVoorgesteld provisie
+def art7_429_lid3_maximum (aansprakelijkVoorgesteld provisie : Nat) (bepaaldeOvereenkomstOfInNaamVanPrincipaal : Bool) : Nat :=
+  if bepaaldeOvereenkomstOfInNaamVanPrincipaal then aansprakelijkVoorgesteld else min aansprakelijkVoorgesteld provisie
 
 /-- Art. 7:429 lid 4: bij een kennelijke wanverhouding tussen het risico van de handelsagent en de bedongen provisie, kan de rechter het bedrag
 waarvoor hij aansprakelijk is matigen, voor zover dat de provisie te boven gaat. Het deel tot de provisie blijft staan. `overschotNaMatiging`: wat
@@ -104,7 +105,7 @@ de rechter van het deel boven de provisie laat (invoer). Zonder wanverhouding of
 def art7_429_lid4_matiging (kennelijkeWanverhouding : Bool) (bedrag provisie overschotNaMatiging : Nat) : Nat :=
   if kennelijkeWanverhouding && provisie < bedrag then provisie + min (bedrag - provisie) overschotNaMatiging else bedrag
 
-/-- **Getalvoorbeelden van 7:429 lid 1 tot en met 4. De algemene grenzen staan in `art7_429_lid3_begrensd`, `art7_429_lid3_eigenNaam` en
+/-- **Getalvoorbeelden van 7:429 lid 1 tot en met 4. De algemene grenzen staan in `art7_429_lid3_begrensd`, `art7_429_lid3_uitzondering` en
 `art7_429_lid4_grenzen`.** -/
 theorem art7_429_voorbeelden :art7_429_lid1_aansprakelijk true false = false ∧ art7_429_lid1_aansprakelijk true true = true ∧
     art7_429_lid2_omvang true false = .gegoedheidAlleen ∧ art7_429_lid2_omvang true true = .schriftelijkAnders ∧
@@ -121,8 +122,9 @@ theorem art7_429_lid3_begrensd (voorgesteld provisie : Nat) : art7_429_lid3_maxi
   simp only [Bool.false_eq_true, ite_false]
   exact Nat.min_le_right _ _
 
-/-- **Met de uitzondering (één bepaalde overeenkomst, of eigen naam) blijft het voorgestelde bedrag gelden, bij elk bedrag.** -/
-theorem art7_429_lid3_eigenNaam (voorgesteld provisie : Nat) : art7_429_lid3_maximum voorgesteld provisie true = voorgesteld := rfl
+/-- **Met de uitzondering van lid 3 (een bepaalde overeenkomst, of overeenkomsten die hij in naam van de principaal sluit) geldt het voorgestelde
+bedrag, bij elk bedrag.** -/
+theorem art7_429_lid3_uitzondering (voorgesteld provisie : Nat) : art7_429_lid3_maximum voorgesteld provisie true = voorgesteld := rfl
 
 /-- **De rechter matigt alleen het deel boven de provisie: het bedrag blijft tussen de provisie en het oorspronkelijke bedrag, bij elk bedrag, als de
 provisie niet hoger is dan het bedrag.** -/
@@ -209,8 +211,7 @@ dan bestaat het recht (`rechtBestaat`). -/
 def art7_432_lid3_uiterlijk (uitvoeringsbeding derdeKlaar rechtBestaat : Bool) : Bool :=
   !(uitvoeringsbeding && derdeKlaar) || rechtBestaat
 
-/-- **Een principaal die niet tijdig weigert, heeft de order aanvaard; wie wel tijdig weigert, niet. Het recht op provisie volgt uit 7:431 lid 1,
-niet uit 7:426.** -/
+/-- **Weigert de principaal na de uiterste dag, dan telt de order als aanvaard, als de rol beperkt is.** -/
 @[verkeerdeVerwijzing in "7:432" lid 1, staat "7:426", bedoeld "7:431" lid 1]
 theorem art7_432_lid1_te_laat (rol weigertOfVoorbehoud : Bool) (reactieDag uiterlijk : Dag) (h : uiterlijk < reactieDag) :
     art7_432_lid1_geachtAanvaard rol weigertOfVoorbehoud reactieDag uiterlijk = rol := by
@@ -222,8 +223,8 @@ theorem art7_432_lid1_op_tijd (rol : Bool) (reactieDag uiterlijk : Dag) (h : rea
     art7_432_lid1_geachtAanvaard rol true reactieDag uiterlijk = false := by
   simp [art7_432_lid1_geachtAanvaard, h]
 
-/-- Getalvoorbeelden van 7:432 lid 1: de termijn, de weigering op de uiterste dag en de provisie uit 7:431 lid 1 (zie `art7_432_lid1_te_laat` voor de
-verwijzing). -/
+/-- Getalvoorbeelden van 7:432 lid 1: de termijn, de weigering op de uiterste dag, en een voorbeeld van 7:431 lid 1 (tussenkomst). De algemene regels
+staan in `art7_432_lid1_te_laat` en `art7_432_lid1_op_tijd`. -/
 theorem art7_432_lid1_tijdig : art7_432_lid1_geachtAanvaard true true 5 4 = true ∧ art7_432_lid1_geachtAanvaard true true 3 4 = false ∧
     art7_432_lid1_geachtAanvaard true false 3 4 = true ∧ art7_432_lid1_geachtAanvaard false true 3 4 = false ∧ art7_432_lid1_geachtAanvaard true true 4 4 = false ∧
     art7_431_lid1_recht true true false false false = true := by decide
@@ -586,7 +587,8 @@ toestemming en zonder inachtneming van de termijn en zonder dringende reden; (b)
 onverwijld gemelde reden waarvoor de principaal een verwijt treft; (c) door een rechterlijke uitspraak op omstandigheden waarvoor de principaal een
 verwijt treft. Argumenten: `principaalZonderReden` is (a), de uitkomst van art. 7:439 lid 1. Voor (b) zijn `agentDringend`, `onverwijldMedegedeeld`
 en `verwijtPrincipaal` alle drie nodig: de dringende reden moet onverwijld aan de principaal zijn gemeld, en de principaal moet een verwijt treffen.
-`rechterVerwijtPrincipaal` is (c), de uitkomst van art. 7:440 lid 2. -/
+`rechterVerwijtPrincipaal` is (c): een rechterlijke uitspraak, gegrond op omstandigheden waarvoor de principaal een verwijt treft. Een voorbeeld is de
+uitkomst van art. 7:440 lid 2 (ontbinding op grond van lid 1 onder a, met verwijt); andere uitspraken met dezelfde grond vallen er ook onder. -/
 @[artikel "7:443" 3]
 def art7_443_lid3_geenRechten (principaalZonderReden agentDringend onverwijldMedegedeeld verwijtPrincipaal rechterVerwijtPrincipaal : Bool) : Bool :=
   principaalZonderReden || (agentDringend && onverwijldMedegedeeld && verwijtPrincipaal) || rechterVerwijtPrincipaal
@@ -605,7 +607,7 @@ theorem art7_443_lid2_twee_jaar (e : Dag) :
 /-- **Een dringende reden die niet onverwijld aan de principaal is gemeld, geeft de principaal bij de handelsagent geen beroep op het beding (lid 3
 onder b), wat het verwijt ook is. Met de onverwijlde mededeling en een verwijt van de principaal wel, en dan is het de uitkomst van 7:439 lid 3.** -/
 theorem art7_443_lid3_onverwijld : (∀ d v : Bool, art7_443_lid3_geenRechten false d false v false = false) ∧
-    art7_443_lid3_geenRechten false true true true false = art7_439_lid3_wederpartijSchadeplichtig true true ∧
+    (∀ d v : Bool, art7_443_lid3_geenRechten false d true v false = art7_439_lid3_wederpartijSchadeplichtig d v) ∧
     art7_443_lid3_geenRechten false true true true false = true ∧
     art7_443_lid3_geenRechten false true false true false = false ∧
     art7_443_lid3_geenRechten false true true false false = false ∧

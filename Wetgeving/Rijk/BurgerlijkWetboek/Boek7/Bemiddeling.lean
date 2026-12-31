@@ -83,12 +83,13 @@ is nageleefd (zonder tussenpersoonsrelatie of zonder dubbel werk is er niets te 
 def art7_427_417lid2_toestemming (tussenpersoonRelatie werktVoorWederpartij opdrachtgeverConsument schriftelijkeToestemming : Bool) : Bool :=
   !tussenpersoonRelatie || art7_417_lid2_toestemming werktVoorWederpartij opdrachtgeverConsument schriftelijkeToestemming
 
-/-- Art. 7:427, met art. 7:417 lid 4: is de opdrachtgever een consument en gaat de tussenpersoon over de koop, verkoop, huur of verhuur van een
-onroerende zaak, dan heeft hij geen recht op loon. Lezing zoals bij 7:417 lid 4: de consument is de koper of huurder. Het resultaat is `true`
-als hij zijn loon verliest. -/
+/-- Art. 7:427, met art. 7:417 lid 4: gaat de tussenpersoon over de koop, verkoop, huur of verhuur van een onroerende zaak, en is de opdrachtgever
+een consument die zelf de koper of huurder is, dan heeft hij geen recht op loon jegens die koper of huurder. `opdrachtgeverConsument` en
+`opdrachtgeverIsKoperOfHuurder` zijn de twee feiten; een consument-verkoper valt er dus niet onder. Lezing zoals bij 7:417 lid 4: de consument-lastgever
+is de koper of huurder. Het resultaat is `true` als de tussenpersoon zijn loon verliest. -/
 @[artikel "7:427"]
-def art7_427_417lid4_geenLoon (tussenpersoonRelatie opdrachtgeverConsument onroerendeKoopOfHuur : Bool) : Bool :=
-  tussenpersoonRelatie && art7_417_lid4_geenLoon opdrachtgeverConsument onroerendeKoopOfHuur
+def art7_427_417lid4_geenLoon (tussenpersoonRelatie opdrachtgeverConsument opdrachtgeverIsKoperOfHuurder onroerendeKoopOfHuur : Bool) : Bool :=
+  tussenpersoonRelatie && art7_417_lid4_geenLoon (opdrachtgeverConsument && opdrachtgeverIsKoperOfHuurder) onroerendeKoopOfHuur
 
 /-- **Een tussenpersoon die voor de wederpartij werkt en niet nauwkeurig optreedt, verliest zijn loon (417 lid 3); een nauwkeurige inhoud niet.** Een
 tussenpersoon met een eigen belang die niet meldt, verliest zijn loon (418 lid 2), en niet wanneer hij meldt of voor de wederpartij werkt. Zonder
@@ -100,18 +101,20 @@ theorem art7_427_voorbeelden : art7_427_417_inStrijd true true false = true ∧ 
     art7_427_418_geenLoon true false true false false = true ∧ art7_427_418_geenLoon true false true false true = false ∧
     art7_427_418_geenLoon true true true false false = false ∧ art7_427_418_geenLoon false false true false false = false := by decide
 
-/-- **Een tussenpersoon die voor de wederpartij werkt, heeft de toestemming van een consument-opdrachtgever nodig, anders verliest hij zijn loon
-(417 lid 2 en 3). Bij een consument-opdrachtgever en een onroerende koop of huur heeft hij geen loon (417 lid 4).** -/
-theorem art7_427_417_lid2_lid4 : art7_427_417lid2_toestemming true true true false = false ∧
-    art7_427_417lid2_toestemming true true true true = true ∧ art7_427_417lid2_toestemming true true false false = true ∧
-    art7_427_417lid2_toestemming true false true false = true ∧ art7_427_417lid2_toestemming false true true false = true ∧
-    art7_417_lid3_loon (!art7_427_417lid2_toestemming true true true false) 100000 = 0 ∧
-    art7_427_417lid4_geenLoon true true true = true ∧ art7_427_417lid4_geenLoon true false true = false ∧
-    art7_427_417lid4_geenLoon false true true = false := by decide
+/-- **Een tussenpersoon die voor de wederpartij werkt, heeft de toestemming van een consument-opdrachtgever nodig (417 lid 2); zonder die toestemming
+is zijn loon nul (417 lid 3). Is de opdrachtgever een consument die de koper of huurder is, en gaat het om een onroerende koop of huur, dan heeft hij
+geen loon (417 lid 4). Dat geldt voor elke combinatie van de feiten.** -/
+theorem art7_427_417_lid2_lid4 :
+    (∀ w c s : Bool, art7_427_417lid2_toestemming true w c s = false ↔ (w = true ∧ c = true ∧ s = false)) ∧
+    (∀ w c s : Bool, art7_427_417lid2_toestemming false w c s = true) ∧
+    (∀ c k o : Bool, art7_427_417lid4_geenLoon true c k o = true ↔ (c = true ∧ k = true ∧ o = true)) ∧
+    (∀ c k o : Bool, art7_427_417lid4_geenLoon false c k o = false) ∧
+    (∀ c k o : Bool, art7_427_417lid4_geenLoon true c k o = art7_417_lid4_geenLoon (c && k) o) := by decide
 
-/-- **Zonder de toestemming van 417 lid 2 is het loon nul, bij elk bedrag.** -/
-theorem art7_427_toestemming_verlies (loon : Nat) (h : art7_427_417lid2_toestemming true true true false = false) :
-    art7_417_lid3_loon (!art7_427_417lid2_toestemming true true true false) loon = 0 := by
+/-- **Zonder de toestemming van 417 lid 2 is het loon nul, bij elk bedrag en elke combinatie van de feiten.** -/
+theorem art7_427_toestemming_verlies (loon : Nat) : ∀ t w c s : Bool,
+    art7_427_417lid2_toestemming t w c s = false → art7_417_lid3_loon (!art7_427_417lid2_toestemming t w c s) loon = 0 := by
+  intro t w c s h
   rw [h]
   simp [art7_417_lid3_loon]
 

@@ -1014,7 +1014,7 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`: `Bemid
 | 7:426 lid 1 | `art7_426_lid1_loonRecht` |
 | 7:426 lid 2 | `art7_426_lid2_loonBijNietUitvoering` |
 | 7:427 | `art7_427_417_inStrijd` (met 7:417 lid 1 en lid 3), `art7_427_417lid2_toestemming` (met 7:417 lid 2), `art7_427_417lid4_geenLoon` (met 7:417 lid 4), `art7_427_418_geenLoon` (met 7:418 lid 1 en 2) |
-| 7:428 lid 1 | `art7_428_lid1_agentuur` (7:425 zonder ondergeschiktheid, dus niet in dienst; `art7_428_is_bemiddeling`) |
+| 7:428 lid 1 | `art7_428_lid1_agentuur` (7:425 zonder ondergeschiktheid, dus niet in dienst; `art7_428_lid1_is_425_niet_in_dienst`) |
 | 7:428 lid 2 | `art7_428_lid2_afdelingGeldt`; `vereist` Wet op het financieel toezicht |
 | 7:428 lid 3 | `art7_428_lid3_geschrift` |
 | 7:429 lid 1 | `art7_429_lid1_aansprakelijk` |
@@ -1072,8 +1072,8 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 
 ### Samenhang in Lean
 
-- 7:425 is een opdracht (7:400 lid 1). Een agent in dienst voor zekere tijd tegen loon is geen agent (7:610 lid 1, `art7_428_voorbeelden`). Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_is_bemiddeling`).
-- 7:427 past 7:417 lid 2 (toestemming), lid 3 (loon) en lid 4 (geen loon bij een onroerende koop of huur met een consument) en 7:418 lid 2 (meldplicht) toe op de tussenpersoon (`art7_427_417_lid2_lid4`, `art7_427_toestemming_verlies`, `art7_427_voorbeelden`).
+- 7:425 is een opdracht (7:400 lid 1). Een agent in dienst voor zekere tijd tegen loon is geen agent (7:610 lid 1, `art7_428_voorbeelden`). Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_niet_in_dienst`).
+- 7:427 past 7:417 lid 2 (toestemming), lid 3 (loon) en lid 4 (geen loon bij een onroerende koop of huur, met een consument die koper of huurder is) en 7:418 lid 2 (meldplicht) toe op de tussenpersoon (`art7_427_417_lid2_lid4`, `art7_427_toestemming_verlies`, `art7_427_voorbeelden`).
 - 7:436 maakt de overeenkomst onbepaald; 7:437 lid 1 geeft dan de opzegbevoegdheid. Zonder afspraak is de termijn van 7:437 lid 1 bij een looptijd van nul jaar vier maanden, en dat is ook wat 7:438 lid 2 zelf noemt (`art7_438_voorbeelden`).
 - 7:438 lid 2 gebruikt de wettelijke verdeling van 4:13.
 - 7:440 lid 1 onder a gebruikt de dringende reden van 7:439 lid 2. 7:440 lid 2 en 7:439 lid 3 bepalen de schadeplicht; 7:441 lid 1 rekent met 7:439 lid 1 en 7:440 lid 2.
@@ -1091,14 +1091,14 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 - 7:444 zonder stuiting van de verjaring (Boek 3).
 - 7:445 lid 1 noemt 7:401 tot en met 7:403 en 7:426 lid 2 als dwingend. Of de opdrachtregels op de agentuur van toepassing zijn, zegt de tekst niet; hier is alleen het verbod vastgelegd, niet gekoppeld aan `Opdracht.lean`.
 - De berekening van het gemiddelde in 7:442 lid 2 (de laatste vijf jaren, of de hele duur bij een kortere overeenkomst): het bedrag `beloningEenJaar` is invoer. Reden: de rekenregel is een feit dat partijen vaststellen; het model legt de grens vast, niet de berekening.
-- De agentuur is een bemiddelingsovereenkomst van 7:425 zonder ondergeschiktheid (`art7_428_is_bemiddeling`); de eigen omschrijving van 7:428 lid 1 komt daarbovenop. Welke regels van 7:425 tot 7:427 op de agentuur gelden, is niet uitgewerkt: 7:426 gaat over loon, de handelsagent krijgt provisie. Of de afdelingen 3 en 4 elkaar uitsluiten, zegt de tekst niet en is niet nagegaan.
+- De agentuur is een bemiddelingsovereenkomst van 7:425 zonder ondergeschiktheid (`art7_428_lid1_is_425_niet_in_dienst`); de eigen omschrijving van 7:428 lid 1 komt daarbovenop. Welke regels van 7:425 tot 7:427 op de agentuur gelden, is niet uitgewerkt: 7:426 gaat over loon, de handelsagent krijgt provisie. Of de afdelingen 3 en 4 elkaar uitsluiten, zegt de tekst niet en is niet nagegaan.
 - Rechtspraak, literatuur en de parlementaire geschiedenis van de agentuur (handelsagent) zijn niet geraadpleegd.
 
 ### Gekozen lezingen
 
 - **7:425, tegen loon**: elke tegenprestatie die geen `geen` is, ook loon in natura (zoals 7:610). Andere lezing: alleen in geld.
-- **7:427**: een tussenpersoon die voor de wederpartij werkt, is in 7:417 lid 1 een dubbele lasthebber, en 7:418 geldt dan niet naast 7:417 (`alGeregeldIn416Of417`). Voor 7:417 lid 2 en lid 4 geldt de opdrachtgever als consument (lezing). Andere lezing: 7:418 geldt ook daarnaast. De tweede zin leest als uitbreiding: de regel geldt met of zonder loon.
-- **7:428 lid 1, zonder ondergeschikt te zijn**: niet "in dienst" in de zin van 7:610. Andere lezing: ondergeschiktheid als feit (gezag in de praktijk). De agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_is_bemiddeling`); andere lezing: een eigen overeenkomst naast 7:425, zonder die koppeling.
+- **7:427**: een tussenpersoon die voor de wederpartij werkt, is in 7:417 lid 1 een dubbele lasthebber, en 7:418 geldt dan niet naast 7:417 (`alGeregeldIn416Of417`). Voor 7:417 lid 2 geldt de opdrachtgever als consument; voor lid 4 moet de opdrachtgever consument zijn én de koper of huurder (lezing, zoals bij 7:417 lid 4). Andere lezing: 7:418 geldt ook daarnaast. De tweede zin leest als uitbreiding: de regel geldt met of zonder loon.
+- **7:428 lid 1, zonder ondergeschikt te zijn**: niet "in dienst" in de zin van 7:610. Andere lezing: ondergeschiktheid als feit (gezag in de praktijk). De agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425 (`art7_428_lid1_is_425_niet_in_dienst`); andere lezing: een eigen overeenkomst naast 7:425, zonder die koppeling.
 - **7:426 lid 2**: "hem" in "niet aan hem kan worden toegerekend" is de opdrachtgever.
 - **7:432 lid 1, "krachtens artikel 426"**: de XML zegt "krachtens artikel 426". Gelezen als 7:431 lid 1, omdat 7:426 over loon bij bemiddeling gaat en de agent provisie krijgt. Zie BEVINDINGEN.md en `@[verkeerdeVerwijzing]` bij `art7_432_lid1_te_laat`. Andere lezing: letterlijk 7:426; dan volgt uit 7:432 lid 1 geen provisierecht.
 - **7:432 lid 1, termijn**: de in de overeenkomst bepaalde uiterste dag (invoer); anders één maand na de mededeling van de order. De redelijke termijn van 7:430 lid 4 is hier niet dezelfde invoer als de termijn in de overeenkomst.
@@ -1116,7 +1116,7 @@ Alle leden hebben een regel. Elke regel komt in een stelling voor, of gebruikt e
 
 ### Breekproef
 
-Op 31 december 2026 is met `tools/breek.py --alles` elke verandering in `Bemiddeling.lean` (12 veranderingen) en in `Agentuur.lean` (147) gemaakt. Bemiddeling: alle 12 gevangen.
+Op 31 december 2026 is met `tools/breek.py --alles` elke verandering in `Bemiddeling.lean` (13 veranderingen) en in `Agentuur.lean` (147) gemaakt. Bemiddeling: alle 13 gevangen.
 
 Agentuur: eerst 142 gevangen en 5 gemist. Na nieuwe stellingen (de niet-agentuur-gevallen van 7:428 lid 1, de `&&` en `||` in 7:431 lid 2, de grens `≤` in 7:432 lid 1 en de grens in 7:437 lid 2) 146 gevangen. Na de herziening van 7:428 lid 1 via 7:425 en de nieuwe stellingen blijven er 145 gevangen en 2 gemist; beide zijn gelijkwaardig. De `| _ => false`-tak van 7:428 lid 1 verandert niets, want 7:425 geeft al `false` voor elke prestatie die geen dienst is. In 7:429 lid 4 verandert `<` naar `≤` de uitkomst niet, want bij gelijke provisie en bedrag is het resultaat gelijk.
 
