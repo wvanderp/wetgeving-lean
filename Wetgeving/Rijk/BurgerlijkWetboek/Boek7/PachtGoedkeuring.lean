@@ -592,7 +592,7 @@ structure Gevolg322 where
 grondkamer nog niet goedgekeurd, dan geldt het gevolg. Lid 1 spreekt van "de pachtovereenkomst" die voor onbepaalde tijd
 geldt en niet opzegbaar is; het gevolg geldt daarom alleen voor de pachtovereenkomst (`aangaan`). Voor de wijziging en de
 beëindiging is niets geregeld (`none`); zie lezing 13 in de kop. `eersteInzending` is `none` als niemand heeft ingezonden.
-De duur die na goedkeuring ingaat (art. 7:325) is hier niet uitgewerkt. -/
+De duur van art. 7:325 is hier niet uitgewerkt; de ingang volgt uit 7:322 lid 1 (aanvang van het pachtjaar volgend op dat van de inzending, mogelijk vóór de goedkeuring) en staat in PachtDuur.lean. -/
 @[artikel "7:322" 1]
 def art7_322_lid1_gevolg (h : Pachthandeling) (aangegaan : Dag) (eersteInzending : Option Dag)
     (goedgekeurd : Bool) : Option Gevolg322 :=
