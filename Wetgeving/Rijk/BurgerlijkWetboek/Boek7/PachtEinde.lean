@@ -17,8 +17,13 @@ Bron: BWBR0005290, toestand 9 december 2026. Art. 7:375 is vervallen.
 4. *Aanbod met een andere pachtprijs (7:370 lid 1 onder d).* Zo'n aanbod telt niet als redelijk aanbod. Andere lezing: alleen het deel over de prijs telt niet mee.
 5. *Kort uitstel (7:371 lid 1).* De rechter bepaalt de termijn; de maand is het maximum. De Algemene termijnenwet verlengt haar niet.
 6. *Algemeen belang (7:377 lid 1).* "wordt geacht" laat geen tegenbewijs toe: past het doel in een onherroepelijk omgevingsplan, dan is aan de eis voldaan.
-7. *"het bepaalde in het tweede lid" (7:377 lid 6).* Lid 2 gaat over gedeeltelijke ontbinding en is door lid 5 niet uitgesloten. Bedoeld is lid 4, dat lid 5 buiten toepassing laat. Zo rekent de regel.
+7. *"het bepaalde in het tweede lid" (7:377 lid 6).* Lid 2 gaat over gedeeltelijke ontbinding en is door lid 5 niet uitgesloten. Bedoeld is lid 4, dat lid 5 buiten toepassing laat. Zo rekent de regel, en dan vervalt lid 5 helemaal, ook de fictie van
+   de tweede zin. Andere lezing: alleen de verlenging telt weer mee.
 8. *Duur bij onbepaalde tijd (7:377 lid 7).* Is geen duur afgesproken, dan rekent de regel met de duur van 7:325 lid 1, die het lid als maximum noemt.
+9. *Medepachter (7:365).* Bij lid 1 en 2 wijst de rechter bij ernstige schade af. Lid 3 noemt geen maatstaf voor de beslissing; wij lezen daar ook de billijkheid. Andere lezing bij lid 3: de grond alleen is genoeg.
+10. *Gedeeltelijke toewijzing (7:374).* "op grond van de billijkheid" hoort bij beide mogelijkheden, op verzoek en ambtshalve. Andere lezing: alleen bij ambtshalve.
+11. *Natuurwaarden (7:376 lid 1 onder b).* "deze natuurwaarden" zijn de waarden die op het gepachte aanwezig zijn, ook als er geen beheersverplichting voor is vastgelegd. Andere lezing: alleen de waarden waarvoor dat wel is gedaan.
+12. *Verlenging bij 7:322 (7:377 lid 7).* Dan wordt altijd aangenomen dat verlenging mogelijk was, ook bij een korte afgesproken duur. Andere lezing: alleen als lid 4 dat bij een tijdig ingezonden pacht ook zou doen.
 
 **Invoer.** Open normen (billijkheid, "goed pachter", dringend, redelijk), de beslissing van de rechter, en de hoogte van een schadeloosstelling.
 -/
@@ -54,7 +59,7 @@ def Pachtrelatie.eersteGraad : Pachtrelatie → Bool
   | .bloedverwant v | .aanverwant v => v.graad == 1
   | p => p.naaste
 
-/-- Een kind, een schoonkind, een kleinkind en een broer, als voorbeeld. -/
+/-- Een kind, als voorbeeld. -/
 def pachtkind : Pachtrelatie := .bloedverwant ⟨1, 0⟩
 
 /-- **Een kleinkind kan opvolgen, maar de verpachter kan voor zijn kleinkind niet opzeggen.** Een broer kan geen van beide. -/
@@ -87,6 +92,8 @@ structure Pachtopvolging where
   /-- Lid 2 van art. 7:363: de vordering komt van de verpachter, nadat de pachter er een deed. -/
   doorVerpachter : Bool := false
   naVorderingPachter : Bool := false
+  /-- Lid 2: hij stelt anderen voor dan de pachter deed. -/
+  andereDanPachter : Bool := true
   /-- Wat elke voorgestelde persoon van de pachter is. -/
   voorgesteld : List Pachtrelatie
   /-- Lid 3: het oordeel naar billijkheid. -/
@@ -104,7 +111,7 @@ structure Pachtopvolging where
 @[artikel "7:363" 1, artikel "7:363" 2, artikel "7:364" 1]
 def Pachtopvolging.ontvankelijk (p : Pachtopvolging) : Bool :=
   p.regime.geldt { artikel := if p.alsMedepachter then 364 else 363 } && !p.voorgesteld.isEmpty &&
-    p.voorgesteld.all (fun v => v.naaste || (!p.alsMedepachter && v == .medepachter)) && (!p.doorVerpachter || (!p.alsMedepachter && p.naVorderingPachter))
+    p.voorgesteld.all (fun v => v.naaste || (!p.alsMedepachter && v == .medepachter)) && (!p.doorVerpachter || (!p.alsMedepachter && p.naVorderingPachter && p.andereDanPachter))
 
 /-- Art. 7:363 lid 4: zou de goedkeuring worden onthouden op grond van art. 7:319 lid 1 onder d of e, eerste zinsnede (lezing 1), met inachtneming van de leden 2 en 5 van dat artikel? -/
 @[artikel "7:363" 4]
@@ -127,14 +134,26 @@ def Pachtopvolging.beslissing (p : Pachtopvolging) : Option Opvolgingsbeslissing
   else if p.goedkeuringBelet then some (if p.rechterWijzigt then .toegewezen true else .afgewezen)
   else some (.toegewezen false)
 
-/-- Art. 7:363 lid 7: de rechter kan voorwaarden stellen "in het belang van de verpachter". Werkt de toewijzing? Pas als elke voorwaarde is vervuld. -/
+/-- Art. 7:363 lid 7: de rechter kan voorwaarden stellen "in het belang van de verpachter". Werkt de toewijzing? Pas als elke voorwaarde is vervuld, en niet als de voorgestelde afzag (lid 8). -/
 @[artikel "7:363" 7, artikel "7:364" 2]
-def Opvolgingsbeslissing.werkt (b : Opvolgingsbeslissing) (voorwaardenVervuld : List Bool) : Bool := b != .afgewezen && voorwaardenVervuld.all id
+def Opvolgingsbeslissing.werkt (b : Opvolgingsbeslissing) (voorwaardenVervuld : List Bool) (zagAf : Bool := false) : Bool := b != .afgewezen && !zagAf && voorwaardenVervuld.all id
 
 /-- Art. 7:363 lid 8: kan de voorgestelde (mede)pachter nog afzien? Als de overeenkomst tegen zijn wil is gewijzigd, binnen een maand na de dag van het vonnis, met een aangetekende brief aan de verpachter. Doet hij dat, dan staat hem geen beroep open. -/
 @[artikel "7:363" 8, artikel "7:364" 2]
 def Opvolgingsbeslissing.zietAf (b : Opvolgingsbeslissing) (tegenZijnWil : Bool) (vonnis bericht : Dag) (vorm : Pachtbericht) : Bool :=
   b == .toegewezen true && tegenZijnWil && binnenPachtmaanden vonnis 1 bericht && vorm == .aangetekendeBrief
+
+/-- Art. 7:363 lid 8, tweede zin: staat voor de voorgestelde (mede)pachter beroep open? Niet als hij afzag. -/
+@[artikel "7:363" 8]
+def beroepVoorgestelde (zagAf : Bool) : Bool := !zagAf
+
+/-- Art. 7:363 lid 6, tweede zin, met art. 7:320 lid 2: de gewijzigde overeenkomst geldt als aangegaan en goedgekeurd, en de rechter regelt zo nodig de gevolgen. `punten`: wat is gewijzigd; dat kan alleen d of e zijn. -/
+@[artikel "7:363" 6, artikel "7:320" 2]
+def Opvolgingsbeslissing.alsGoedkeuring (b : Opvolgingsbeslissing) (punten : List Onderdeel319) : Option Goedkeuringsuitkomst := if b == .toegewezen true then some (.gewijzigd punten) else none
+
+/-- **Wijzigt de rechter de pacht bij een opvolging, dan geldt zij als goedgekeurd en kan hij de gevolgen regelen.** -/
+theorem art7_363_lid6_gevolgen : let u := (Opvolgingsbeslissing.toegewezen true).alsGoedkeuring [.e]
+    u.map (·.geldtAlsGoedgekeurd) = some true ∧ u.map (·.gevolgenZoNodig) = some true ∧ (Opvolgingsbeslissing.toegewezen false).alsGoedkeuring [.e] = none ∧ Opvolgingsbeslissing.afgewezen.alsGoedkeuring [.d] = none := by decide
 
 /-- **De pachter kan zijn kind laten opvolgen, maar niet zijn broer.** Wie de landbouw in het gebied schaadt of het bedrijf niet kan leiden, wordt geen pachter, tenzij de rechter het eerste met een wijziging oplost. Dat het bedrijf klein is, telt
 hier niet. -/
@@ -156,13 +175,14 @@ theorem art7_363_opvolgen :
 theorem art7_363_364_wie :
     let p : Pachtopvolging := { voorgesteld := [pachtkind], toets := { regime := .gewoon, hoogsteToegelaten := none } }
     { p with doorVerpachter := true }.ontvankelijk = false ∧ { p with doorVerpachter := true, naVorderingPachter := true }.ontvankelijk = true ∧ { p with doorVerpachter := true, naVorderingPachter := true, alsMedepachter := true }.ontvankelijk = false ∧
+    { p with doorVerpachter := true, naVorderingPachter := true, andereDanPachter := false }.ontvankelijk = false ∧
     { p with voorgesteld := [.medepachter] }.ontvankelijk = true ∧ { p with voorgesteld := [.medepachter], alsMedepachter := true }.ontvankelijk = false ∧ { p with alsMedepachter := true }.ontvankelijk = true ∧
     (∀ r ∈ [({ klein := true } : Pachtregime), { teelt := true }, { hoogstensZes := true }, { langerDanZes := true }], { p with regime := r }.ontvankelijk = false ∧ { p with regime := r, alsMedepachter := true }.ontvankelijk = false) := by decide
 
 /-- **Wie tegen zijn wil een gewijzigde pacht krijgt, heeft een maand om ervan af te zien.** Een gewone brief is niet genoeg, en zonder wijziging kan het niet. -/
 theorem art7_363_lid8_afzien : let w := Datum.nr ⟨2026, 3, 2⟩; let b := Opvolgingsbeslissing.toegewezen true
     b.zietAf true w (Datum.nr ⟨2026, 4, 2⟩) .aangetekendeBrief = true ∧ b.zietAf true w (Datum.nr ⟨2026, 4, 3⟩) .aangetekendeBrief = false ∧ b.zietAf true w w .anders = false ∧ b.zietAf true w w .exploot = false ∧
-    b.zietAf false w w .aangetekendeBrief = false ∧ (Opvolgingsbeslissing.toegewezen false).zietAf true w w .aangetekendeBrief = false := by decide +kernel
+    b.zietAf false w w .aangetekendeBrief = false ∧ b.werkt [] (b.zietAf true w w .aangetekendeBrief) = false ∧ beroepVoorgestelde (b.zietAf true w w .aangetekendeBrief) = false ∧ beroepVoorgestelde (b.zietAf true w w .anders) = true ∧ (Opvolgingsbeslissing.toegewezen false).zietAf true w w .aangetekendeBrief = false := by decide +kernel
 
 /-! ## Een medepachter eruit (art. 7:365) -/
 
@@ -214,10 +234,11 @@ def eindigtDoorDood (r : Pachtregime) : Option Bool := if r.geldt { artikel := 3
 def Erfgenamenopzegging.goed (e : Erfgenamenopzegging) (r : Pachtregime) : Bool :=
   r.geldt { artikel := 366 } && !e.mogenInGebruikGeven && binnenPachtmaanden e.overleden 6 e.op && decide (termijnEindeMaanden e.op 6 < e.tegen) && e.vorm.formeel
 
-/-- Art. 7:366 lid 3: moet de verpachter meewerken als de gezamenlijke erfgenamen de pacht aan een of meer van hen toedelen? Bij twee of meer erfgenamen, tenzij hij tegen een aangewezene redelijke bezwaren heeft. -/
+/-- Art. 7:366 lid 3: moet de verpachter meewerken als de gezamenlijke erfgenamen de pacht aan een of meer van hen toedelen? Bij twee of meer erfgenamen, tenzij hij tegen een aangewezene redelijke bezwaren heeft. `aangewezen`: per persoon of
+hij erfgenaam is, en of de verpachter redelijke bezwaren heeft. -/
 @[artikel "7:366" 3]
-def art7_366_lid3_meewerken (r : Pachtregime) (erfgenamen : Nat) (doorGezamenlijke : Bool) (redelijkeBezwaren : List Bool) : Bool :=
-  r.geldt { artikel := 366 } && decide (2 ≤ erfgenamen) && doorGezamenlijke && !redelijkeBezwaren.any id
+def art7_366_lid3_meewerken (r : Pachtregime) (erfgenamen : Nat) (doorGezamenlijke : Bool) (aangewezen : List (Bool × Bool)) : Bool :=
+  r.geldt { artikel := 366 } && decide (2 ≤ erfgenamen) && doorGezamenlijke && !aangewezen.isEmpty && aangewezen.all fun (erfgenaam, bezwaar) => erfgenaam && !bezwaar
 
 /-- **De pacht gaat na een overlijden door, en de erfgenamen hebben een half jaar om op te zeggen.** Een dag te laat, een te korte termijn of een gewone brief werkt niet. -/
 theorem art7_366_erfgenamen : let g := Pachtregime.gewoon
@@ -225,8 +246,8 @@ theorem art7_366_erfgenamen : let g := Pachtregime.gewoon
     eindigtDoorDood g = some false ∧ eindigtDoorDood { klein := true } = none ∧ (∀ r ∈ [({ teelt := true } : Pachtregime), { hoogstensZes := true }, { langerDanZes := true }], eindigtDoorDood r = some false ∧ e.goed r = false) ∧
     e.goed g = true ∧ { e with op := Datum.nr ⟨2026, 9, 2⟩, tegen := Datum.nr ⟨2028, 1, 1⟩ }.goed g = false ∧ { e with tegen := Datum.nr ⟨2027, 3, 1⟩ }.goed g = false ∧ { e with vorm := .anders }.goed g = false ∧ { e with vorm := .exploot }.goed g = true ∧
     { e with mogenInGebruikGeven := true }.goed g = false ∧
-    art7_366_lid3_meewerken g 2 true [false] = true ∧ art7_366_lid3_meewerken g 1 true [false] = false ∧ art7_366_lid3_meewerken g 3 true [false, true] = false ∧ art7_366_lid3_meewerken g 2 false [false] = false ∧
-    art7_366_lid3_meewerken { klein := true } 2 true [false] = false := by decide +kernel
+    art7_366_lid3_meewerken g 2 true [(true, false)] = true ∧ art7_366_lid3_meewerken g 2 true [(false, false)] = false ∧ art7_366_lid3_meewerken g 2 true [] = false ∧ art7_366_lid3_meewerken g 1 true [(true, false)] = false ∧ art7_366_lid3_meewerken g 3 true [(true, false), (true, true)] = false ∧ art7_366_lid3_meewerken g 2 false [(true, false)] = false ∧
+    art7_366_lid3_meewerken { klein := true } 2 true [(true, false)] = false := by decide +kernel
 
 /-! ## De gronden (art. 7:370, 7:371 en 7:391 lid 2) -/
 
@@ -236,18 +257,26 @@ structure Pachtaanbod where
   redelijk : Bool := true
   /-- Het houdt een wijziging van de pachtprijs in. -/
   wijzigtPrijs : Bool := false
-  /-- Het is voor een kortere duur dan die van art. 7:325 lid 1; dan met de omstandigheden, en of de algemene belangen van de landbouw worden geschaad. -/
-  korter : Option (Korteduur × Bool) := none
+  goed : Pachtgoed := { land := true, landbouw := true }
+  /-- De aangeboden duur in maanden; `none`: de wettelijke. -/
+  maanden : Option Nat := none
+  /-- Bij een kortere duur: de bijzondere omstandigheden, en of de algemene belangen van de landbouw worden geschaad. -/
+  omstandigheden : Korteduur := {}
+  schaadtLandbouw : Bool := false
   /-- De rechter vermeldt in dat geval de reden (art. 7:325 lid 4, tweede zin). -/
   redenVermeld : Bool := true
   /-- De dag waarop de pachter het aanbod alsnog aanvaardde. -/
   aanvaard : Option Dag := none
   deriving DecidableEq, Repr
 
+/-- Is het aanbod voor een kortere duur dan die van art. 7:325 lid 1? -/
+@[artikel "7:371" 2]
+def Pachtaanbod.korter (a : Pachtaanbod) : Bool := a.maanden.any fun m => (art7_325_lid1_minimumMaanden .gewoon a.goed).any (decide <| m < ·)
+
 /-- Art. 7:371 lid 2: kan de rechter het aanbod als redelijk aanmerken? Bij een kortere duur alleen om bijzondere omstandigheden en zonder schade voor de landbouw; beperkingen van derden tellen niet, en hij vermeldt de reden (art. 7:325 lid 4). -/
 @[artikel "7:370" 1, artikel "7:371" 2]
 def Pachtaanbod.telt (a : Pachtaanbod) : Bool :=
-  a.redelijk && !a.wijzigtPrijs && a.korter.all fun (k, schaadt) => art7_325_lid4_beschikkingVoldoet .gewoon k schaadt a.redenVermeld true
+  a.redelijk && !a.wijzigtPrijs && (!a.korter || art7_325_lid4_beschikkingVoldoet .gewoon a.omstandigheden a.schaadtLandbouw a.redenVermeld true)
 
 /-- Waarvoor de verpachter het verpachte zelf wil gebruiken (art. 7:370 lid 1 onder b). -/
 @[artikel "7:370" 1, artikel "7:370" 2]
@@ -332,20 +361,26 @@ theorem art7_370_gronden (u g : Dag) :
 alsnog aan, dan vervalt de grond; langer dan een maand kan die termijn niet zijn. -/
 theorem art7_370_371_aanbod : let u := Datum.nr ⟨2026, 3, 2⟩; let g := Datum.nr ⟨2026, 6, 1⟩
     (Pachtgrond.aanbod {}).voldoet u g = true ∧ (Pachtgrond.aanbod { wijzigtPrijs := true }).voldoet u g = false ∧ (Pachtgrond.aanbod { redelijk := false }).voldoet u g = false ∧
-    (Pachtgrond.aanbod { korter := some ({ andere := true }, false) }).voldoet u g = true ∧ (Pachtgrond.aanbod { korter := some ({ beperkingDerden := true }, false) }).voldoet u g = false ∧
-    (Pachtgrond.aanbod { korter := some ({ andere := true }, true) }).voldoet u g = false ∧ (Pachtgrond.aanbod { korter := some ({ andere := true }, false), redenVermeld := false }).voldoet u g = false ∧
+    (Pachtgrond.aanbod { maanden := some 71, omstandigheden := { andere := true } }).voldoet u g = true ∧ (Pachtgrond.aanbod { maanden := some 71, omstandigheden := { beperkingDerden := true } }).voldoet u g = false ∧ (Pachtgrond.aanbod { maanden := some 72 }).voldoet u g = true ∧
+    (Pachtgrond.aanbod { maanden := some 72, goed := { land := true, landbouw := true, gebouwen := true } }).voldoet u g = false ∧
+    (Pachtgrond.aanbod { maanden := some 71, omstandigheden := { andere := true }, schaadtLandbouw := true }).voldoet u g = false ∧ (Pachtgrond.aanbod { maanden := some 71, omstandigheden := { andere := true }, redenVermeld := false }).voldoet u g = false ∧
     (Pachtgrond.aanbod { aanvaard := some (Datum.nr ⟨2026, 4, 2⟩) }).voldoet u g = false ∧ (Pachtgrond.aanbod { aanvaard := some (Datum.nr ⟨2026, 4, 3⟩) }).voldoet u g = true ∧
     (Pachtgrond.aanbod { aanvaard := some (Datum.nr ⟨2026, 3, 20⟩) }).voldoet u (Datum.nr ⟨2026, 3, 19⟩) = true := by decide +kernel
 
-/-- Art. 7:371 lid 2, laatste zin: aanvaardt de pachter een aanbod voor een kortere duur, dan gelden 7:325 lid 6 en 7: niet van rechtswege verlengd, wel eventueel door de rechter. -/
+/-- Art. 7:371 lid 2, laatste zin: aanvaardt de pachter een aanbod voor een kortere duur, dan gelden 7:325 lid 6 en 7: niet van rechtswege verlengd, wel eventueel door de rechter. Het aanbod moet op tijd zijn aanvaard. -/
 @[artikel "7:371" 2]
-def Pachtaanbod.verlengdDoorRechter (a : Pachtaanbod) (maanden : Nat) (vorderingVanPachter nietVoorgedaan nietMeerMogelijk binnenTermijn : Bool) (einde : Dag) (periode : Nat) : Option Dag :=
-  art7_325_lid6_verlengdDoorRechter .gewoon maanden (a.korter.isSome && a.aanvaard.isSome) vorderingVanPachter nietVoorgedaan nietMeerMogelijk binnenTermijn einde periode
+def Pachtaanbod.vanRechtswege (a : Pachtaanbod) (uitspraak gegund : Dag) : Bool :=
+  a.alsnogAanvaard uitspraak gegund && art7_325_lid5_vanRechtswege .gewoon ((art7_325_lid1_minimumMaanden .gewoon a.goed).getD 0) (a.maanden.getD ((art7_325_lid1_minimumMaanden .gewoon a.goed).getD 0)) a.korter false
+
+@[artikel "7:371" 2, inherit_doc Pachtaanbod.vanRechtswege]
+def Pachtaanbod.verlengdDoorRechter (a : Pachtaanbod) (uitspraak gegund : Dag) (vorderingVanPachter nietVoorgedaan nietMeerMogelijk binnenTermijn : Bool) (einde : Dag) (periode : Nat) : Option Dag :=
+  art7_325_lid6_verlengdDoorRechter .gewoon (a.maanden.getD 0) (a.korter && a.alsnogAanvaard uitspraak gegund) vorderingVanPachter nietVoorgedaan nietMeerMogelijk binnenTermijn einde periode
 
 /-- **Een aanvaard aanbod voor drie jaar kan de rechter verlengen, een voor een jaar niet.** -/
-theorem art7_371_lid2_verlengen : let a : Pachtaanbod := { korter := some ({ andere := true }, false), aanvaard := some 0 }; let e := Datum.nr ⟨2029, 4, 1⟩
-    a.verlengdDoorRechter 36 true true true true e 12 = some (Datum.nr ⟨2030, 4, 1⟩) ∧ a.verlengdDoorRechter 12 true true true true e 12 = none ∧ { a with aanvaard := none }.verlengdDoorRechter 36 true true true true e 12 = none ∧
-    { a with korter := none }.verlengdDoorRechter 36 true true true true e 12 = none := by decide +kernel
+theorem art7_371_lid2_verlengen : let u := Datum.nr ⟨2026, 3, 2⟩; let g := Datum.nr ⟨2026, 4, 2⟩; let e := Datum.nr ⟨2029, 4, 1⟩
+    let a : Pachtaanbod := { maanden := some 36, omstandigheden := { andere := true }, aanvaard := some g }
+    a.verlengdDoorRechter u g true true true true e 12 = some (Datum.nr ⟨2030, 4, 1⟩) ∧ { a with maanden := some 12 }.verlengdDoorRechter u g true true true true e 12 = none ∧ { a with aanvaard := none }.verlengdDoorRechter u g true true true true e 12 = none ∧
+    { a with aanvaard := some (g + 1) }.verlengdDoorRechter u g true true true true e 12 = none ∧ { a with maanden := some 72 }.verlengdDoorRechter u g true true true true e 12 = none ∧ a.vanRechtswege u g = false ∧ { a with maanden := some 72 }.vanRechtswege u g = true := by decide +kernel
 
 /-! ## Opzeggen en verzet (art. 7:367 tot en met 7:369) -/
 
@@ -360,10 +395,10 @@ structure Pachtopzegging where
   deriving DecidableEq, Repr
 
 /-- Art. 7:367 lid 1 en 2: is de opzegging volgens de regels? Tegen het einde van een termijn van art. 7:325 (`termijneinden`: de eerste dag erna, lezing 2), met ten minste een jaar, bij exploot of aangetekende brief. `opzegbaar`: niet als art. 7:322 lid 1
-opzegging uitsluit. -/
+opzegging uitsluit. Geldt 7:367 niet, dan stelt deze titel geen eisen. -/
 @[artikel "7:367" 1, artikel "7:367" 2]
 def Pachtopzegging.volgensRegels (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (gevolg322 : Option Gevolg322 := none) : Bool :=
-  r.geldt { artikel := 367 } && termijneinden.contains z.tegen && decide (termijnEinde z.op 1 < z.tegen) && z.vorm.formeel && gevolg322.all (·.opzegbaar)
+  !r.geldt { artikel := 367 } || (termijneinden.contains z.tegen && decide (termijnEinde z.op 1 < z.tegen) && z.vorm.formeel && gevolg322.all (·.opzegbaar))
 
 /-- Art. 7:368: een opzegging door de verpachter zonder gronden is nietig. De pachter hoeft geen gronden te noemen. -/
 @[artikel "7:368"]
@@ -372,15 +407,20 @@ def Pachtopzegging.geldigheid (z : Pachtopzegging) (r : Pachtregime) : Geldighei
 
 /-- Art. 7:367 lid 3: eindigen partijen samen, dan is geen opzegging nodig, maar alleen als zij dat afspraken nadat de pachtovereenkomst tot stand kwam. -/
 @[artikel "7:367" 3]
-def art7_367_lid3_zonderOpzegging (wederzijds : Bool) (totStand afgesproken : Dag) : Bool := wederzijds && decide (totStand < afgesproken)
+def art7_367_lid3_zonderOpzegging (wederzijds naTotstandkoming : Bool) : Bool := wederzijds && naTotstandkoming
 
 /-- **Een jaar van tevoren, aangetekend, tegen het einde van een termijn, en de verpachter met zijn redenen.** Bij een te laat ingezonden pacht kan niemand opzeggen. -/
 theorem art7_367_368_opzeggen : let g := Pachtregime.gewoon; let eind := [Datum.nr ⟨2032, 4, 1⟩]
     let z : Pachtopzegging := { doorVerpachter := true, op := Datum.nr ⟨2031, 3, 31⟩, tegen := Datum.nr ⟨2032, 4, 1⟩, gronden := [.belangen true] }
     z.volgensRegels g eind = true ∧ { z with op := Datum.nr ⟨2031, 4, 1⟩ }.volgensRegels g eind = false ∧ { z with tegen := Datum.nr ⟨2032, 4, 2⟩ }.volgensRegels g eind = false ∧ { z with vorm := .anders }.volgensRegels g eind = false ∧
-    { z with vorm := .exploot }.volgensRegels g eind = true ∧ z.volgensRegels g eind (some ⟨false, true, false⟩) = false ∧ z.volgensRegels { hoogstensZes := true } eind = false ∧
+    { z with vorm := .exploot }.volgensRegels g eind = true ∧ z.volgensRegels g eind (some ⟨false, true, false⟩) = false ∧ { z with vorm := .anders }.volgensRegels { hoogstensZes := true } eind = true ∧
     z.geldigheid g = .geldig ∧ { z with gronden := [] }.geldigheid g = .nietig ∧ { z with gronden := [], doorVerpachter := false }.geldigheid g = .geldig ∧ { z with gronden := [] }.geldigheid { klein := true } = .geldig ∧
-    art7_367_lid3_zonderOpzegging true 100 101 = true ∧ art7_367_lid3_zonderOpzegging true 100 100 = false ∧ art7_367_lid3_zonderOpzegging false 100 101 = false := by decide +kernel
+    art7_367_lid3_zonderOpzegging true true = true ∧ art7_367_lid3_zonderOpzegging true false = false ∧ art7_367_lid3_zonderOpzegging false true = false := by decide +kernel
+
+/-- Art. 7:367 en 7:368: heeft de opzegging gevolg? Zij is volgens de regels en niet nietig. -/
+@[artikel "7:367" 1, artikel "7:367" 2, artikel "7:368"]
+def Pachtopzegging.werkt (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (gevolg322 : Option Gevolg322 := none) : Bool :=
+  z.volgensRegels r termijneinden gevolg322 && z.geldigheid r != .nietig
 
 /-- Het verzet van de pachter (art. 7:369 lid 1). -/
 @[artikel "7:369" 1]
@@ -392,8 +432,8 @@ structure Pachtverzet where
 
 /-- Art. 7:369 lid 1: heeft de pachter zich goed en op tijd verzet? Binnen zes weken na de opzegging; eindigt die termijn in een weekend of op een feestdag, dan de werkdag erna. -/
 @[artikel "7:369" 1]
-def Pachtopzegging.goedVerzet (z : Pachtopzegging) (v : Pachtverzet) : Bool :=
-  z.doorVerpachter && decide (z.op ≤ v.op) && ((AlgemeneTermijnenwet.einddag z.op (.weken 6)).any (decide <| v.op ≤ ·)) && v.vorm.formeel && v.metRedenen
+def Pachtopzegging.goedVerzet (z : Pachtopzegging) (r : Pachtregime) (v : Pachtverzet) : Bool :=
+  r.geldt { artikel := 369 } && z.doorVerpachter && decide (z.op ≤ v.op) && ((AlgemeneTermijnenwet.einddag z.op (.weken 6)).any (decide <| v.op ≤ ·)) && v.vorm.formeel && v.metRedenen
 
 /-- Wat de rechter op de vordering van de verpachter besliste (art. 7:369). -/
 @[artikel "7:369" 1, artikel "7:369" 2]
@@ -407,10 +447,10 @@ structure Pachtvonnis where
   bijVoorraad : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:369 lid 1: loopt de opgezegde pacht op dag `d` nog (lezing 3)? Zonder goed verzet eindigt zij op de dag waartegen is opgezegd. -/
+/-- Art. 7:369 lid 1: loopt de opgezegde pacht op dag `d` nog (lezing 3)? Een opzegging die niet werkt, verandert niets. Zonder goed verzet eindigt de pacht op de dag waartegen is opgezegd. -/
 @[artikel "7:369" 1]
-def Pachtopzegging.looptNog (z : Pachtopzegging) (verzet : Option Pachtverzet) (vonnis : Option Pachtvonnis) (d : Dag) : Bool :=
-  decide (d < z.tegen) || (verzet.any z.goedVerzet && match vonnis with
+def Pachtopzegging.looptNog (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (verzet : Option Pachtverzet) (vonnis : Option Pachtvonnis) (d : Dag) : Bool :=
+  !z.werkt r termijneinden || decide (d < z.tegen) || (verzet.any (z.goedVerzet r) && match vonnis with
     | none => true
     | some w => match w.einde with
       | none => true
@@ -418,25 +458,28 @@ def Pachtopzegging.looptNog (z : Pachtopzegging) (verzet : Option Pachtverzet) (
 
 /-- Art. 7:369 lid 2 en 7:370: kan de rechter de vordering toewijzen? Na een goed verzet, en alleen op gronden die in de opzegging staan. -/
 @[artikel "7:369" 2, artikel "7:370" 1]
-def Pachtopzegging.toewijsbaar (z : Pachtopzegging) (r : Pachtregime) (verzet : Pachtverzet) (uitspraak gegund : Dag) : Bool :=
-  r.geldt { artikel := 370 } && z.goedVerzet verzet && z.gronden.any (·.voldoet uitspraak gegund)
+def Pachtopzegging.toewijsbaar (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (verzet : Pachtverzet) (uitspraak gegund : Dag) : Bool :=
+  r.geldt { artikel := 370 } && z.werkt r termijneinden && z.goedVerzet r verzet && z.gronden.any (·.voldoet uitspraak gegund)
 
-/-- **Een pachter die zich binnen zes weken verzet, mag blijven tot de rechter onherroepelijk heeft beslist.** Doet hij niets, dan is hij weg op de dag waartegen is opgezegd. Alleen bij een kennelijk ongegrond verweer kan het eerder. -/
+/-- **Een pachter die zich binnen zes weken verzet, mag blijven tot de rechter onherroepelijk heeft beslist.** Doet hij niets, dan is hij weg op de dag waartegen is opgezegd. Alleen bij een kennelijk ongegrond verweer kan het eerder. Noemde de
+verpachter geen gronden, dan loopt de pacht ook zonder verzet door. Onder 7:397 bestaat dit verzet niet. -/
 theorem art7_369_verzet : let g := Pachtregime.gewoon
     let z : Pachtopzegging := { doorVerpachter := true, op := Datum.nr ⟨2026, 3, 2⟩, tegen := Datum.nr ⟨2027, 4, 1⟩, gronden := [.belangen true] }
     let v : Pachtverzet := { op := Datum.nr ⟨2026, 4, 13⟩ }
-    let na := Datum.nr ⟨2027, 6, 1⟩
+    let na := Datum.nr ⟨2027, 6, 1⟩; let ein := [Datum.nr ⟨2027, 4, 1⟩]
+    { z with gronden := [] }.looptNog g ein none none na = true ∧ { z with vorm := .anders }.looptNog g ein none none na = true ∧ z.looptNog { hoogstensZes := true } ein (some { op := Datum.nr ⟨2026, 4, 13⟩ }) none na = false ∧
+    { z with op := Datum.nr ⟨2026, 4, 1⟩ }.toewijsbaar g ein { op := Datum.nr ⟨2026, 4, 13⟩ } na na = false ∧ (
     let w : Pachtvonnis := { einde := some (Datum.nr ⟨2027, 5, 1⟩), onherroepelijk := some (Datum.nr ⟨2027, 9, 1⟩) }
-    z.goedVerzet v = true ∧ z.goedVerzet { v with op := Datum.nr ⟨2026, 4, 14⟩ } = false ∧ z.goedVerzet { v with vorm := .anders } = false ∧ z.goedVerzet { v with metRedenen := false } = false ∧
-    { z with op := Datum.nr ⟨2026, 3, 1⟩ }.goedVerzet { op := Datum.nr ⟨2026, 4, 13⟩ } = true ∧ { z with doorVerpachter := false }.goedVerzet v = false ∧
-    z.looptNog none none na = false ∧ z.looptNog none none (Datum.nr ⟨2027, 3, 31⟩) = true ∧ z.looptNog (some v) none na = true ∧ z.looptNog (some v) (some w) na = true ∧ z.looptNog (some v) (some w) (Datum.nr ⟨2027, 9, 1⟩) = false ∧
-    z.looptNog (some v) (some { w with bijVoorraad := true, kennelijkOngegrond := true }) na = false ∧ z.looptNog (some v) (some { w with bijVoorraad := true }) na = true ∧ z.looptNog (some v) (some { w with einde := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
-    z.looptNog (some v) (some { w with onherroepelijk := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
-    z.toewijsbaar g v na na = true ∧ { z with gronden := [.belangen false] }.toewijsbaar g v na na = false ∧ z.toewijsbaar g { v with vorm := .anders } na na = false ∧ z.toewijsbaar { teelt := true } v na na = false := by decide +kernel
+    z.goedVerzet g v = true ∧ z.goedVerzet g { v with op := Datum.nr ⟨2026, 4, 14⟩ } = false ∧ z.goedVerzet g { v with vorm := .anders } = false ∧ z.goedVerzet g { v with metRedenen := false } = false ∧
+    { z with op := Datum.nr ⟨2026, 3, 1⟩ }.goedVerzet g { op := Datum.nr ⟨2026, 4, 13⟩ } = true ∧ { z with doorVerpachter := false }.goedVerzet g v = false ∧
+    z.looptNog g ein none none na = false ∧ z.looptNog g ein none none (Datum.nr ⟨2027, 3, 31⟩) = true ∧ z.looptNog g ein (some v) none na = true ∧ z.looptNog g ein (some v) (some w) na = true ∧ z.looptNog g ein (some v) (some w) (Datum.nr ⟨2027, 9, 1⟩) = false ∧
+    z.looptNog g ein (some v) (some { w with bijVoorraad := true, kennelijkOngegrond := true }) na = false ∧ z.looptNog g ein (some v) (some { w with bijVoorraad := true }) na = true ∧ z.looptNog g ein (some v) (some { w with einde := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
+    z.looptNog g ein (some v) (some { w with onherroepelijk := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
+    z.toewijsbaar g ein v na na = true ∧ { z with gronden := [.belangen false] }.toewijsbaar g ein v na na = false ∧ z.toewijsbaar g ein { v with vorm := .anders } na na = false ∧ z.toewijsbaar { teelt := true } ein v na na = false) := by decide +kernel
 
 /-! ## Na de toewijzing (art. 7:372 tot en met 7:374) -/
 
-/-- Art. 7:372 lid 1: tot welke dag de pachter kan worden ontruimd: het tijdstip dat de rechter bij de toewijzing vaststelt. De toewijzing geldt als veroordeling tot ontruiming tegen dat tijdstip. -/
+/-- Art. 7:372 lid 1: vanaf welke dag de pachter kan worden ontruimd: het tijdstip dat de rechter bij de toewijzing vaststelt. De toewijzing geldt als veroordeling tot ontruiming tegen dat tijdstip. -/
 @[artikel "7:372" 1]
 def art7_372_lid1_ontruimingstitel (r : Pachtregime) (toegewezen : Bool) (tijdstip : Dag) : Option Dag := if r.geldt { artikel := 372 } && toegewezen then some tijdstip else none
 
@@ -456,13 +499,26 @@ theorem art7_372_toewijzing (t : Dag) : let g := Pachtregime.gewoon
   have ht : ({ teelt := true } : Pachtregime).geldt { artikel := 372 } = false := by decide
   simp [art7_372_lid1_ontruimingstitel, art7_372_lid2_tegemoetkoming, alleenProceskosten, hg, hk, ht, Nat.not_succ_le_self]
 
+/-- Hoe het tot het einde kwam (art. 7:373 lid 1 en 7:377 lid 9). -/
+@[artikel "7:373" 1, artikel "7:377" 9]
+inductive Pachteindeweg where
+  /-- Na een opzegging stemde de pachter toe. -/
+  | toegestemd
+  /-- Na een opzegging wees de rechter de vordering toe. -/
+  | toegewezen
+  /-- De rechter ontbond volgens art. 7:377. -/
+  | ontbonden377
+  /-- Anders, bijvoorbeeld doordat de termijn afliep. -/
+  | anders
+  deriving DecidableEq, Repr
+
 /-- De verpachter kreeg de pachter eruit voor eigen gebruik of een ander doel (art. 7:373). -/
 @[artikel "7:373" 1, artikel "7:373" 2, artikel "7:377" 9]
 structure Pachtvoornemen where
   /-- De grond van de opzegging, of van de ontbinding (art. 7:377 lid 9). -/
   grond : Pachtgrond
-  /-- De pachter stemde toe, of de vordering is op die grond toegewezen. -/
-  zoGeeindigd : Bool := true
+  weg : Pachteindeweg := .toegewezen
+  /-- De laatste dag van de pacht. -/
   einde : Dag
   /-- De dag waarop het duurzaam in gebruik werd genomen of de bestemming kreeg. -/
   uitgevoerd : Option Dag := none
@@ -480,16 +536,17 @@ def Pachtvoornemen.binnenJaar (p : Pachtvoornemen) : Bool :=
     | _ => true
 
 /-- Art. 7:373 lid 1 en 2: moet de verpachter schade vergoeden? Alleen bij grond b of e, en als de wil in werkelijkheid ontbrak. Dat wordt aangenomen als er binnen een jaar niets van kwam, "behoudens tegenbewijs". -/
-@[artikel "7:373" 1, artikel "7:373" 2]
+@[artikel "7:373" 1, artikel "7:373" 2, artikel "7:377" 9]
 def Pachtvoornemen.schadeplichtig (p : Pachtvoornemen) (r : Pachtregime) : Bool :=
-  r.geldt { artikel := 373 } && p.zoGeeindigd && (match p.grond with
-    | .eigenGebruik _ | .bestemming _ _ => true
-    | _ => false) && !p.bewezen.getD p.binnenJaar
+  (match p.weg, p.grond with
+    | .toegestemd, .eigenGebruik _ | .toegestemd, .bestemming .. | .toegewezen, .eigenGebruik _ | .toegewezen, .bestemming .. => r.geldt { artikel := 373 }
+    | .ontbonden377, .bestemming .. => r.geldt { artikel := 377 }
+    | _, _ => false) && !p.bewezen.getD p.binnenJaar
 
-/-- Art. 7:373 lid 1, 3 en 4: wat de pachter op dag `d` kan vorderen: zijn schade, en ten minste het bedrag dat de rechter bij de toewijzing al bepaalde. Na vijf jaar na het einde vervalt de vordering. -/
+/-- Art. 7:373 lid 1, 3 en 4: wat de pachter op dag `d` kan vorderen: zijn schade, en ten minste het bedrag dat de rechter in zijn beslissing (art. 7:372, of de ontbinding) al bepaalde. Na vijf jaar na het einde vervalt de vordering. -/
 @[artikel "7:373" 1, artikel "7:373" 3, artikel "7:373" 4]
 def Pachtvoornemen.vordering (p : Pachtvoornemen) (r : Pachtregime) (vooraf : Option Nat) (schade : Nat) (d : Dag) : Nat :=
-  if p.schadeplichtig r && decide (d ≤ termijnEinde p.einde 5) then max schade (vooraf.getD 0) else 0
+  if p.schadeplichtig r && decide (d ≤ termijnEinde p.einde 5) then max schade (if p.weg == .toegestemd then 0 else vooraf.getD 0) else 0
 
 /-- **Wie opzegt voor eigen gebruik en er een jaar niets mee doet, betaalt, tenzij hij bewijst dat hij het echt van plan was.** Gaat zijn dochter er boeren, dan is dat goed; zijn neef niet. De pachter heeft vijf jaar. -/
 theorem art7_373_smoes : let g := Pachtregime.gewoon
@@ -497,7 +554,9 @@ theorem art7_373_smoes : let g := Pachtregime.gewoon
     let gebruikt (d : Datum) (door : Option Pachtrelatie) : Pachtvoornemen := { p with uitgevoerd := some d.nr, door := door }
     p.schadeplichtig g = true ∧ { p with bewezen := some true }.schadeplichtig g = false ∧ (gebruikt ⟨2027, 4, 1⟩ none).schadeplichtig g = false ∧ (gebruikt ⟨2027, 4, 2⟩ none).schadeplichtig g = true ∧
     { gebruikt ⟨2026, 5, 1⟩ none with bewezen := some false }.schadeplichtig g = true ∧ (gebruikt ⟨2026, 5, 1⟩ (some pachtkind)).schadeplichtig g = false ∧ (gebruikt ⟨2026, 5, 1⟩ (some (.bloedverwant ⟨2, 1⟩))).schadeplichtig g = true ∧
-    { p with grond := .belangen true }.schadeplichtig g = false ∧ { p with grond := .bestemming {} true }.schadeplichtig g = true ∧ { p with zoGeeindigd := false }.schadeplichtig g = false ∧ p.schadeplichtig { klein := true } = false ∧
+    { p with grond := .belangen true }.schadeplichtig g = false ∧ { p with grond := .bestemming {} true }.schadeplichtig g = true ∧ { p with weg := .anders }.schadeplichtig g = false ∧ { p with weg := .toegestemd }.schadeplichtig g = true ∧ { p with weg := .toegestemd }.vordering g (some 900) 500 (Datum.nr ⟨2031, 4, 1⟩) = 500 ∧
+    { p with grond := .bestemming {} true, weg := .ontbonden377 }.schadeplichtig { hoogstensZes := true } = true ∧ { p with grond := .bestemming {} true }.schadeplichtig { hoogstensZes := true } = false ∧
+    { p with grond := .bestemming {} true, weg := .ontbonden377 }.schadeplichtig { klein := true } = false ∧ p.schadeplichtig { klein := true } = false ∧
     p.vordering g (some 900) 500 (Datum.nr ⟨2031, 4, 1⟩) = 900 ∧ p.vordering g (some 900) 1500 (Datum.nr ⟨2031, 4, 1⟩) = 1500 ∧ p.vordering g none 500 (Datum.nr ⟨2031, 4, 2⟩) = 0 := by decide +kernel
 
 /-- Een beëindiging die maar een deel van het verpachte raakt (art. 7:374, 7:377 lid 2 en 7:387 lid 3). -/
@@ -547,15 +606,15 @@ inductive Pachttekort where
   | gedrag (p : Pachtersgedrag)
   deriving DecidableEq, Repr
 
-/-- Art. 7:376 lid 1 en 4: geldt dit op dag `d` als tekortkoming van de pachter? -/
+/-- Art. 7:376 lid 1 en 4: geldt dit op dag `d` als tekortkoming van de pachter? Is 7:376 uitgesloten, dan telt alleen het gewone gedrag. -/
 @[artikel "7:376" 1, artikel "7:376" 4]
-def Pachttekort.telt (d : Dag) : Pachttekort → Bool
-  | .geenLandbouw | .natuurschade => true
-  | .beheerNietNageleefd vastgelegd => vastgelegd
-  | .aanwijzingNietOpgevolgd nietToerekenbaar => !nietToerekenbaar
+def Pachttekort.telt (r : Pachtregime) (d : Dag) : Pachttekort → Bool
+  | .geenLandbouw | .natuurschade => r.geldt { artikel := 376 }
+  | .beheerNietNageleefd vastgelegd => r.geldt { artikel := 376 } && vastgelegd
+  | .aanwijzingNietOpgevolgd nietToerekenbaar => r.geldt { artikel := 376 } && !nietToerekenbaar
   | .gedrag p => p.tekort d
 
-/-- Art. 7:376 lid 1: kan de pacht zo worden ontbonden? Wegens een tekortkoming van de pachter alleen door de rechter. Bij een gebrek als bedoeld in art. 7:343 lid 1 kan het ook met een verklaring. -/
+/-- Art. 7:376 lid 1: kan de pacht zo worden ontbonden? Wegens een tekortkoming van de pachter alleen door de rechter. Bij een gebrek als bedoeld in art. 7:343 lid 1 (`bevoegd343`, zie `art7_343_lid1_bevoegd`) kan het ook met een verklaring. -/
 @[artikel "7:376" 1]
 def art7_376_lid1_ontbonden (r : Pachtregime) (bevoegd343 : Bool) (o : Ontbindingswijze) : Option Dag :=
   if !r.geldt { artikel := 376 } || bevoegd343 then o.op else match o with
@@ -575,12 +634,12 @@ def art7_376_lid3_aanwijzingen (r : Pachtregime) (verzoekVerpachter onderzocht a
 /-- **Een verpachter kan de pacht niet zelf met een brief ontbinden, ook niet als de pachter stopt met boeren.** Daarvoor is de rechter nodig. Bij een klein perceel kan de brief wel. Wie de aanwijzingen van de rechter negeert, schiet tekort, tenzij hij daar niets aan
 kan doen. -/
 theorem art7_376_rechter (d : Dag) : let g := Pachtregime.gewoon; let brief : Ontbindingswijze := .verklaring .schriftelijk ⟨some d, d, false, none⟩
-    art7_376_lid1_ontbonden g false brief = none ∧ art7_376_lid1_ontbonden g false (.uitspraak d) = some d ∧ art7_376_lid1_ontbonden g true brief = some d ∧ art7_376_lid1_ontbonden { klein := true } false brief = some d ∧
+    art7_376_lid1_ontbonden g false brief = none ∧ art7_376_lid1_ontbonden g false (.uitspraak d) = some d ∧ art7_376_lid1_ontbonden g (art7_343_lid1_bevoegd { genotNietVerwacht := true } true false true) brief = some d ∧ art7_376_lid1_ontbonden { klein := true } false brief = some d ∧
     art7_376_lid1_ontbonden { teelt := true, hoogstensZes := true } false brief = none ∧
-    Pachttekort.geenLandbouw.telt d = true ∧ Pachttekort.natuurschade.telt d = true ∧ (Pachttekort.beheerNietNageleefd true).telt d = true ∧ (Pachttekort.beheerNietNageleefd false).telt d = false ∧
-    (Pachttekort.aanwijzingNietOpgevolgd false).telt d = true ∧ (Pachttekort.aanwijzingNietOpgevolgd true).telt d = false ∧ (Pachttekort.gedrag { goedPachter := false }).telt d = true ∧ (Pachttekort.gedrag {}).telt d = false := by
-  refine ⟨rfl, rfl, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Pachttekort.telt, Pachtersgedrag.tekort], rfl⟩ <;>
-    simp [art7_376_lid1_ontbonden, Ontbindingswijze.op, Verklaringsvorm.voldoet, Bezorging.werktOp, show ({ klein := true } : Pachtregime).geldt { artikel := 376 } = false by decide]
+    Pachttekort.geenLandbouw.telt { klein := true } d = false ∧ Pachttekort.geenLandbouw.telt g d = true ∧ Pachttekort.natuurschade.telt g d = true ∧ (Pachttekort.beheerNietNageleefd true).telt g d = true ∧ (Pachttekort.beheerNietNageleefd false).telt g d = false ∧
+    (Pachttekort.aanwijzingNietOpgevolgd false).telt g d = true ∧ (Pachttekort.aanwijzingNietOpgevolgd true).telt g d = false ∧ (Pachttekort.gedrag { goedPachter := false }).telt g d = true ∧ (Pachttekort.gedrag {}).telt g d = false := by
+  refine ⟨rfl, rfl, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Pachttekort.telt, Pachtersgedrag.tekort], rfl⟩ <;>
+    simp [art7_376_lid1_ontbonden, Ontbindingswijze.op, Verklaringsvorm.voldoet, Bezorging.werktOp, show art7_343_lid1_bevoegd { genotNietVerwacht := true } true false true = true by decide, show ({ klein := true } : Pachtregime).geldt { artikel := 376 } = false by decide]
 
 /-- **De rechter kan de pachter nog een kans geven, en eerst laten onderzoeken of hij het land goed onderhoudt.** -/
 theorem art7_376_kans : let g := Pachtregime.gewoon
@@ -598,6 +657,7 @@ def art7_377_lid1_ontbindt (r : Pachtregime) (vorderingVerpachter : Bool) (n : N
 /-- Een pacht die voor een ander doel wordt ontbonden, met wat de schadeloosstelling bepaalt (art. 7:377 lid 3 tot en met 7). -/
 @[artikel "7:377" 3, artikel "7:377" 4, artikel "7:377" 5, artikel "7:377" 6, artikel "7:377" 7]
 structure Bestemmingsontbinding where
+  regime : Pachtregime := .gewoon
   goed : Pachtgoed
   ingang : Dag
   /-- De afgesproken duur in maanden; `none`: voor onbepaalde tijd. -/
@@ -623,33 +683,42 @@ def Bestemmingsontbinding.familieVanVoorPlan (b : Bestemmingsontbinding) : Bool 
 @[artikel "7:377" 5, artikel "7:377" 6]
 def Bestemmingsontbinding.beperkt (b : Bestemmingsontbinding) : Bool := b.naFunctiewijziging && !b.familieVanVoorPlan
 
+/-- Art. 7:377 lid 5: "twaalf, onderscheidenlijk zes jaren" voor een hoeve en voor los land, in maanden. Die getallen staan in lid 5 zelf en gelden dus ook als 7:325 is uitgesloten. -/
+@[artikel "7:377" 5]
+def Bestemmingsontbinding.grensLid5 (b : Bestemmingsontbinding) : Nat := (art7_325_lid1_minimumMaanden .gewoon b.goed).getD 0
+
+/-- Geldt de overeenkomst voor ten minste de duur van art. 7:325 lid 1? Ook als niets is afgesproken; dan geldt die duur. -/
+@[artikel "7:377" 4]
+def Bestemmingsontbinding.wettelijkeDuur (b : Bestemmingsontbinding) : Bool := (art7_325_lid1_minimumMaanden b.regime b.goed).any fun m => b.duur.all (decide <| m ≤ ·)
+
 /-- De duur waarmee wordt gerekend, in maanden: de afgesproken duur; zonder afspraak die van art. 7:325 lid 1 (lezing 8); en bij de beperking van lid 5 hoogstens twaalf of zes jaar. -/
 @[artikel "7:377" 5, artikel "7:377" 7]
 def Bestemmingsontbinding.rekenduur (b : Bestemmingsontbinding) : Nat :=
-  let wettelijk := (art7_325_lid1_minimumMaanden .gewoon b.goed).getD 0
-  let duur := b.duur.getD wettelijk
-  if b.beperkt then min duur wettelijk else duur
+  let duur := b.duur.getD ((art7_325_lid1_minimumMaanden b.regime b.goed).getD 0)
+  if b.beperkt then min duur b.grensLid5 else duur
 
 /-- De eerste termijngrens na dag `op`, als er vanaf `einde` telkens zes jaar bij komt. Tien verlengingen zijn genoeg voor zestig jaar. -/
 def verlengdTotNa (op : Dag) : Nat → Dag → Dag
   | 0, einde => einde
   | n + 1, einde => if einde ≤ op then verlengdTotNa op n (art7_325_lid5_verlengd einde) else einde
 
-/-- Art. 7:377 lid 3, 5 en 7: tot welke dag (niet meegerekend) de pachter zonder ontbinding had kunnen blijven. Bij de beperking van lid 5 wordt de pacht geacht telkens voor zes jaar te zijn verlengd. -/
+/-- Art. 7:377 lid 3, 5 en 7: tot welke dag (niet meegerekend) de pachter zonder ontbinding had kunnen blijven. Is een langere pacht door lid 5 tot twaalf of zes jaar beperkt, dan wordt zij
+geacht telkens voor zes jaar te zijn verlengd. Anders telt de termijn die nu loopt; is die niet gegeven, dan verlengt de regel een pacht van de wettelijke duur zelf (art. 7:325 lid 5). -/
 @[artikel "7:377" 3, artikel "7:377" 5, artikel "7:377" 7]
 def Bestemmingsontbinding.hadKunnenBlijvenTot (b : Bestemmingsontbinding) : Dag :=
   let einde := eersteDagNaMaanden b.ingang b.rekenduur
-  if b.beperkt then verlengdTotNa b.ontbonden 10 einde else b.lopendTot.getD einde
+  if b.beperkt && b.duur.any (decide <| b.grensLid5 < ·) then verlengdTotNa b.ontbonden 10 einde
+  else b.lopendTot.getD (if b.wettelijkeDuur || b.volgens322 then verlengdTotNa b.ontbonden 10 einde else einde)
 
 /-- Art. 7:377 lid 3: de dagen waarover de verpachter de pachter schadeloos stelt. -/
 @[artikel "7:377" 3]
-def Bestemmingsontbinding.dagen (b : Bestemmingsontbinding) : Nat := b.hadKunnenBlijvenTot - b.ontbonden
+def Bestemmingsontbinding.dagen (b : Bestemmingsontbinding) : Nat := if b.regime.geldt { artikel := 377 } then b.hadKunnenBlijvenTot - b.ontbonden else 0
 
 /-- Art. 7:377 lid 4 tot en met 7: telt ook mee dat de pacht had kunnen worden verlengd? Bij ten minste de wettelijke duur, na een verlenging voor zes jaar, en bij art. 7:322; niet bij de beperking van lid 5. Dat de verpachter het land een ander doel wil geven,
 telt bij die mogelijkheid niet mee (lid 4, tweede zin). -/
 @[artikel "7:377" 4, artikel "7:377" 5, artikel "7:377" 6, artikel "7:377" 7]
 def Bestemmingsontbinding.verlengingTeltMee (b : Bestemmingsontbinding) : Bool :=
-  !b.beperkt && (b.volgens322 || b.kortDaarnaVerlengd || b.duur.any fun m => (art7_325_lid1_minimumMaanden .gewoon b.goed).any (decide <| · ≤ m))
+  b.regime.geldt { artikel := 377 } && !b.beperkt && (b.volgens322 || b.kortDaarnaVerlengd || b.wettelijkeDuur)
 
 /-- Art. 7:377 lid 4, tweede zin, en lid 8: een omstandigheid waarop bij de schadeloosstelling niet wordt gelet. -/
 @[artikel "7:377" 4, artikel "7:377" 8]
@@ -671,15 +740,17 @@ theorem art7_377_woonwijk : let g := Pachtregime.gewoon; let land : Pachtgoed :=
     let b : Bestemmingsontbinding := { goed := land, ingang := Datum.nr ⟨2026, 4, 1⟩, duur := some 72, ontbonden := Datum.nr ⟨2032, 3, 1⟩ }
     art7_377_lid1_ontbindt g true { inOmgevingsplan := true, onherroepelijk := true } = true ∧ art7_377_lid1_ontbindt g false { algemeenBelang := true } = false ∧ art7_377_lid1_ontbindt g true {} = false ∧
     art7_377_lid1_ontbindt { klein := true } true { algemeenBelang := true } = false ∧ art7_377_lid1_ontbindt { teelt := true, hoogstensZes := true } true { algemeenBelang := true } = true ∧
-    b.dagen = 31 ∧ b.verlengingTeltMee = true ∧ { b with duur := some 60 }.verlengingTeltMee = false ∧ { b with duur := some 60, kortDaarnaVerlengd := true }.verlengingTeltMee = true ∧
+    b.dagen = 31 ∧ b.verlengingTeltMee = true ∧ { b with duur := none }.verlengingTeltMee = true ∧ { b with regime := { langerDanZes := true }, duur := some 96 }.verlengingTeltMee = false ∧ { b with regime := { langerDanZes := true }, duur := some 96 }.hadKunnenBlijvenTot = Datum.nr ⟨2034, 4, 1⟩ ∧
+    { b with regime := { klein := true } }.dagen = 0 ∧ { b with ontbonden := Datum.nr ⟨2033, 1, 1⟩ }.hadKunnenBlijvenTot = Datum.nr ⟨2038, 4, 1⟩ ∧ { b with duur := some 60 }.verlengingTeltMee = false ∧ { b with duur := some 60, kortDaarnaVerlengd := true }.verlengingTeltMee = true ∧
     { b with ontbonden := Datum.nr ⟨2033, 4, 1⟩, lopendTot := some (Datum.nr ⟨2038, 4, 1⟩) }.hadKunnenBlijvenTot = Datum.nr ⟨2038, 4, 1⟩ ∧
     Schadeloosfactor.voornemenVerpachter.teltMee = false ∧ (Schadeloosfactor.verandering true).teltMee = false ∧ (Schadeloosfactor.verandering false).teltMee = true := by decide +kernel
 
 /-- **Wie pacht nadat het land al voor woningen was bestemd, krijgt minder.** Een contract van dertig jaar telt dan als zes jaar, met telkens zes jaar erbij, en een kans op verlenging telt niet mee. Zit dezelfde familie er al van vóór het plan, dan geldt die beperking niet. -/
+@[verkeerdeVerwijzing in "7:377" lid 6, staat "7:377" lid 2, bedoeld "7:377" lid 4]
 theorem art7_377_lid5_lid6 : let land : Pachtgoed := { land := true, landbouw := true }
     let b : Bestemmingsontbinding := { goed := land, ingang := Datum.nr ⟨2026, 4, 1⟩, duur := some 360, ontbonden := Datum.nr ⟨2030, 1, 1⟩, naFunctiewijziging := true }
     b.hadKunnenBlijvenTot = Datum.nr ⟨2032, 4, 1⟩ ∧ b.verlengingTeltMee = false ∧ { b with ontbonden := Datum.nr ⟨2032, 4, 1⟩ }.hadKunnenBlijvenTot = Datum.nr ⟨2038, 4, 1⟩ ∧ { b with ontbonden := Datum.nr ⟨2040, 4, 1⟩ }.hadKunnenBlijvenTot = Datum.nr ⟨2044, 4, 1⟩ ∧
-    { b with goed := { land with gebouwen := true } }.hadKunnenBlijvenTot = Datum.nr ⟨2038, 4, 1⟩ ∧ { b with duur := some 36 }.hadKunnenBlijvenTot = Datum.nr ⟨2035, 4, 1⟩ ∧
+    { b with goed := { land with gebouwen := true } }.hadKunnenBlijvenTot = Datum.nr ⟨2038, 4, 1⟩ ∧ { b with duur := some 36, lopendTot := some (Datum.nr ⟨2031, 4, 1⟩) }.hadKunnenBlijvenTot = Datum.nr ⟨2031, 4, 1⟩ ∧ { b with duur := some 36 }.hadKunnenBlijvenTot = Datum.nr ⟨2029, 4, 1⟩ ∧ { b with regime := { langerDanZes := true } }.hadKunnenBlijvenTot = Datum.nr ⟨2032, 4, 1⟩ ∧
     { b with naFunctiewijziging := false }.hadKunnenBlijvenTot = Datum.nr ⟨2056, 4, 1⟩ ∧
     { b with opvolgers := some [pachtkind, .medepachter] }.hadKunnenBlijvenTot = Datum.nr ⟨2056, 4, 1⟩ ∧ { b with opvolgers := some [pachtkind] }.verlengingTeltMee = true ∧ { b with opvolgers := some [pachtkind, .geen] }.beperkt = true ∧
     { b with opvolgers := some [] }.beperkt = false := by decide +kernel

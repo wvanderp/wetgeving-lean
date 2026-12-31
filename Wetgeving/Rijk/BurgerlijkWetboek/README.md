@@ -1595,7 +1595,6 @@ Op 29 december 2026 zijn de artikelen uitgewerkt waar andere regelingen met `ver
 | `Boek6/Overeenkomst.lean` | 6:193a, 6:213, 6:230g, 6:261 | – |
 | `Boek7/Overeenkomsten.lean` | 7:1, 7:5, 7:129, 7:175, 7:186, 7:400, 7:610, 7:690 | titel 2C en 3, Grondwet 19, Wet op de ondernemingsraden 1 |
 | `Boek7/Verhuurobject.lean` | 7:233, 7:234, 7:290 | – |
-| `Boek7/Behandeling.lean` | 7:446, 7:457, 7:464 | Arbeidsomstandighedenwet 14 |
 | `Boek7/ZiekteEnOntslag.lean` | 7:658a, 7:677, 7:678 | Arbeidsomstandighedenwet 4, Wiv 2017 34 en 103, Wet Nationale ombudsman 11 |
 | `Boek10/Partnerschap.lean` | 10:61, 10:62 | Rijkswet op het Nederlanderschap 1 |
 | `Boek10/Adoptie.lean` | 10:108, 10:109, 10:111 | Rijkswet op het Nederlanderschap 5b |
@@ -1630,23 +1629,30 @@ Vaak is maar een deel van het artikel uitgewerkt; welke leden, zegt het bestand.
 - **6:119a lid 2 onder b en c**: staat de ontvangst van de factuur niet vast, dan telt de prestatie, ook als een keuring is bedongen.
 - **10:108 en 10:109**: woonden de ouders in Nederland, dan geldt alleen 10:109. Naar de letter past ook 10:108 lid 1 onder b, maar dan zou erkenning in Nederland afhangen van erkenning in Nederland.
 
-## Boek 7, titel 5: pacht (art. 7:311 tot en met 7:345)
+## Boek 7, titel 5: pacht (art. 7:311 tot en met 7:399e)
 
-De titel is nog niet af: afdeling 7 tot en met 14 (7:346 tot en met 7:399e, 59 artikelen) heeft nog geen regel.
+Alle geldende artikelen hebben een regel. 7:334 en 7:375 zijn vervallen.
 
 | Afdeling | Artikelen | Bestand |
 |---|---|---|
-| 1 en 2 Algemeen en vorm | 7:311–7:317 | `HuurEnPacht.lean` (7:311, 7:312), `PachtAlgemeen.lean` |
+| 1 en 2 Algemeen en vorm | 7:311–7:317 | `HuurEnPacht.lean` (7:311, 7:312), `PachtAlgemeen.lean`; 7:317 in `PachtGoedkeuring.lean` |
 | 3 Goedkeuring door de grondkamer | 7:318–7:324 | `PachtGoedkeuring.lean` |
 | 4 Duur | 7:325, 7:326 | `PachtDuur.lean` |
-| 5 Pachtprijs | 7:327–7:335 (7:334 is vervallen) | `PachtPrijs.lean` |
-| 6 Verplichtingen van de verpachter | 7:336–7:345, zonder 7:338 | `PachtVerpachter.lean` |
+| 5 Pachtprijs | 7:327–7:335 | `PachtPrijs.lean` |
+| 6 Verplichtingen van de verpachter | 7:336–7:345, en 7:351 | `PachtVerpachter.lean` |
+| 7 en 8 Verplichtingen van de pachter, en een nieuwe verpachter | 7:346–7:362 | `PachtPachter.lean` |
+| 9 en 10 Opvolging en einde | 7:363–7:377 | `PachtEinde.lean` |
+| 11 Voorkeursrecht | 7:378–7:384 | `PachtVoorkeur.lean` |
+| 12 Bijzondere pacht | 7:385–7:394 en 7:398; 7:395–7:397 | `PachtBijzonder.lean`, `PachtLosLand.lean` |
+| 13 en 14 Dwingend recht en bijzondere bepalingen | 7:399–7:399e | `PachtBijzonder.lean` |
 
-Art. 7:338 bevat geen verplichting en heeft daarom geen regel. De gekozen lezingen, met de twijfelgevallen, staan in de kop van elk bestand.
+**Los land (7:395 tot en met 7:397).** `Pachtregime` zegt welke bepalingen niet gelden voor een klein perceel, voor een- of tweejarige teelt en voor pacht waarvoor partijen 7:397 kozen. Elke regel uit een artikel
+dat kan zijn uitgesloten, vraagt dat regime; een stelling met de naam `…_losLand` zet gewone pacht en de uitzonderingen naast elkaar. `Loslandpacht.regime` leidt het af uit de feiten.
 
-Wat ontbreekt: de Uitvoeringswet grondkamers (BWBR0021912), de maatregel van bestuur van 7:327 lid 1 en de besluiten van de grondkamers
-staan niet in Lean; hun uitkomst is invoer. Bij 7:329 verwijst een `vereist` naar art. 12.3 en 13.9 van de Omgevingswet, want
-landinrichting is daar nog niet uitgewerkt.
+De gekozen lezingen staan met de andere lezing in de kop van elk bestand.
+
+Wat ontbreekt: de Uitvoeringswet grondkamers (BWBR0021912; in de bron-map, niet in Lean) en de maatregelen van bestuur van 7:327 lid 1, 7:393 lid 3 en 7:397 lid 4 (niet gezocht). De besluiten van de grondkamers zijn invoer. Bij 7:329
+verwijst een `vereist` naar art. 12.3 en 13.9 van de Omgevingswet, en bij 7:381 lid 3 naar art. 3.1 en 9.1 daarvan.
 
 ### Nagekeken
 
@@ -1676,7 +1682,7 @@ dat de schuur al weg was, 7:319 lid 6 gold niet voor strijd met titel 5, en twee
 
 Breekproef op de vijf bestanden na het herstel: 298 van 298 veranderingen gevangen.
 
-Niet gemodelleerd: de uitsluitingen van 7:395 tot en met 7:397 voor bepaalde pacht van los land; zij horen bij afdeling 12, die nog geen regel heeft.
+@@PACHT@@
 
 ## Boek 7, titel 7, afdeling 1 en 2: opdracht en lastgeving
 
@@ -1965,6 +1971,33 @@ van vóór de gebeurtenis telde als "binnen twee jaar na"; onder a de betrekking
 verkrijgen") en 10:26 (de voornamen; de latere vermelding verving de akte).
 
 Breekproef: 85 veranderingen, 84 gevangen. De overige verandert de betekenis niet.
+
+## Boek 7, titel 7, afdeling 5: geneeskundige behandeling (art. 7:446 tot en met 7:468)
+
+| Onderwerp | Artikelen | Bestand |
+|---|---|---|
+| De overeenkomst, minderjarigen, opzeggen, loon, ziekenhuis, handelen zonder overeenkomst, dwingend recht | 7:446, 7:447, 7:460–7:464, 7:468 | `Boek7/Behandeling.lean` |
+| Informatie, toestemming en vertegenwoordiging | 7:448–7:451, 7:465, 7:466 | `Boek7/BehandelingToestemming.lean` |
+| Goede zorg, dossier, geheim, onderzoek | 7:452–7:459, 7:467 | `Boek7/BehandelingDossier.lean` |
+
+Alle artikelen hebben een regel. Gekoppeld aan opdracht (7:401, 7:405, 7:408), minderjarigheid en bekwaamheid (1:233, 1:234), onderhoud (1:404), curatele en mentorschap (1:381, 1:453), tekortkoming (6:74) en vernietigbaarheid (3:40).
+De Arbeidsomstandighedenwet (art. 14) gebruikt het geheim en de eerste kennisneming.
+
+Wat ontbreekt: de Wet kwaliteit, klachten en geschillen zorg (BWBR0037173), de Wet langdurige zorg (BWBR0035917) en de Wet afbreking zwangerschap (BWBR0003396) hebben geen map in Lean. Wat 7:453 en 7:458a van de eerste gebruiken (art. 1
+"nabestaande" en 2a lid 1 en 2), is gelezen en staat in `BehandelingDossier.lean`. De Algemene verordening gegevensbescherming is niet vergeleken met 7:454 tot en met 7:458.
+
+### Nagekeken
+
+@@ZORG@@
+
+## Boek 7, titel 16: franchise (art. 7:911 tot en met 7:922)
+
+Alles staat in `Boek7/Franchise.lean`. Art. 7:918 heeft geen regel: het maakt alleen een maatregel van bestuur mogelijk. Of die er is, is niet gezocht. Gekoppeld aan dochter- en groepsmaatschappijen (2:24a en 2:24b) en aan nietigheid en
+vernietigbaarheid (3:40).
+
+### Nagekeken
+
+@@FRANCHISE@@
 
 ## Boek 7, titel 9: bewaarneming (art. 7:600 tot en met 7:609)
 

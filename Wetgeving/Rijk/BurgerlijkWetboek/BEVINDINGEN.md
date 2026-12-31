@@ -393,7 +393,16 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Pacht (titel 5)
 
 - **Schrijffout in 7:340 lid 2.** Er staat "krachten artikel 351" in plaats van "krachtens". De betekenis verandert niet.
-- Redactie: 7:314 "degenen die duurzaam als eigen kind is onderhouden"; 7:319 lid 5 "is toegedeeld heeft gekregen".
+- **7:377 lid 6 verwijst naar het verkeerde lid.** "blijft het bepaalde in het tweede lid van toepassing": lid 5 zet lid 4 opzij, niet lid 2. Bedoeld is lid 4 (`art7_377_lid5_lid6`).
+- **Een natuurverplichting op grond van een provincie kan buitensporig zijn, op grond van de Staat niet** (7:388 naast 7:389 lid 2 onder a). Een reservaat kan van elke publiekrechtelijke rechtspersoon zijn, maar onder a staan alleen de Staat en een
+  aangewezen natuurorganisatie (`art7_388_389_natuur`).
+- **Bij overlijden zegt de titel niets over een klein perceel.** 7:395 sluit 7:366 uit en 7:398 geldt alleen voor 7:396 en 7:397 (`art7_366_erfgenamen`, `art7_398_voortzetten`).
+- Redactie: 7:314 "degenen die duurzaam als eigen kind is onderhouden"; 7:319 lid 5 "is toegedeeld heeft gekregen"; 7:354 lid 2 "toestemming van pachter"; 7:373 lid 2 en 7:380 lid 1 onder b "bloed of aanverwant" zonder streepje.
+
+### Franchise (titel 16)
+
+- **7:921 lid 1 noemt bij het niveau de kosten van onderdeel c niet, lid 2 wel.** In de slotzin van lid 1 gaat het om "deze investering, vergoeding, opslag of andere financiële bijdrage of verwachte omzetderving". Of voor andersoortige kosten altijd
+  instemming nodig is, blijft daardoor open. Wij laten het niveau ook daarvoor gelden (`art7_921_drempel`).
 
 ### Agentuur (titel 7, afdeling 4)
 

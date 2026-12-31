@@ -12,9 +12,10 @@ Veel van deze artikelen zeggen hetzelfde als bij huur. Dan rekent de regel met d
 rekenen ermee.
 
 **Lezingen.**
-1. *De last om op te ruimen (7:349 lid 2).* De tekst noemt "de bevoegdheid van de rechter … op de voet van artikel 348 lid 4", maar dat lid geeft haar aan de grondkamer. Wij lezen: de grondkamer. Zie `BEVINDINGEN.md`.
+1. *De last om op te ruimen (7:349 lid 2).* De tekst noemt "de bevoegdheid van de rechter … op de voet van artikel 348 lid 4", maar dat lid geeft haar aan de grondkamer. De rechter heeft
+   haar bij een verbetering waartoe hij machtigt (7:350 lid 3 en 4). Wij lezen lid 2 voor allebei: wie machtigde, kan de last opleggen.
 2. *Vergoeding voor verbeteringen (7:350 lid 2).* Eerst het billijke bedrag, hoogstens de waardestijging, en daarvan gaat af wat de pachter al aan vruchten genoot. De tekst zegt niet hoeveel lager de vergoeding daardoor wordt; het bedrag
-   is invoer.
+   is invoer. De vergoeding is er pas "bij het einde"; een vordering van vóór die dag is te vroeg. Andere lezing: eerder vorderen kan ook.
 3. *Opleveren (7:358).* Lid 2 geldt alleen voor gebouwen waarvan een beschrijving is opgemaakt. Daarbuiten geldt lid 1: "weer in goede staat", met het vermoeden van 7:352 lid 3 dat het gepachte in goede staat is ontvangen. De
    uitzondering voor ouderdom staat alleen in lid 2.
 4. *Een klein perceel zonder 7:350.* Is 7:350 uitgesloten (7:395), dan geldt ook lid 6 niet, en kan de pachter een vergoeding wegens ongerechtvaardigde verrijking (6:212) vorderen.
@@ -58,6 +59,8 @@ structure Pachtverandering where
   toestemming : Option Verklaringsvorm := none
   /-- Lid 2: de grondkamer heeft de pachter gemachtigd. -/
   machtiging : Pachtmachtiging := .geen
+  /-- Art. 7:350 lid 3: de rechter heeft de pachter gemachtigd tot het aanbrengen van deze verbetering. -/
+  machtigingRechter : Pachtmachtiging := .geen
   /-- Lid 3: noodzakelijk voor een doelmatig gebruik van het gepachte door de pachter. -/
   noodzakelijkVoorDoelmatigGebruik : Bool := false
   /-- Lid 3: zwaarwichtige bezwaren aan de zijde van de verpachter verzetten zich. -/
@@ -69,10 +72,10 @@ structure Pachtverandering where
 def Pachtverandering.magMachtigen (v : Pachtverandering) (r : Pachtregime) (verzoek : Bool) : Bool :=
   r.geldt { artikel := 348, lid := some 2 } && r.geldt { artikel := 348, lid := some 3 } && verzoek && !v.toestemming.any (·.voldoet true) && v.noodzakelijkVoorDoelmatigGebruik && !v.zwaarwichtigBezwaarVerpachter
 
-/-- Art. 7:348 lid 1 en 2: is de verandering geoorloofd? -/
-@[artikel "7:348" 1, artikel "7:348" 2]
+/-- Art. 7:348 lid 1 en 2 en 7:350 lid 3: is de verandering geoorloofd? -/
+@[artikel "7:348" 1, artikel "7:348" 2, artikel "7:350" 3]
 def Pachtverandering.geoorloofd (v : Pachtverandering) (r : Pachtregime) : Bool :=
-  v.makkelijkOngedaan || v.toestemming.any (·.voldoet true) || (r.geldt { artikel := 348, lid := some 2 } && v.machtiging.werkt)
+  v.makkelijkOngedaan || v.toestemming.any (·.voldoet true) || (r.geldt { artikel := 348, lid := some 2 } && v.machtiging.werkt) || (r.geldt { artikel := 350 } && v.machtigingRechter.werkt)
 
 /-- Art. 7:348 lid 2, tweede en derde zin, en 7:350 lid 4: wie de verpachter tijdig in het geding moet laten roepen. `verpachter`: het recht dat hij zelf op de zaak heeft. Is hij geen eigenaar, vruchtgebruiker of erfpachter, dan diegene; en
 altijd de hypotheekhouder. -/
@@ -80,9 +83,10 @@ altijd de hypotheekhouder. -/
 def art7_348_lid2_oproepen (r : Pachtregime) (verpachter : Recht) (rechtenOpZaak : List Recht) : List Recht :=
   if r.geldt { artikel := 348, lid := some 2 } then art7_215_oproepen verpachter rechtenOpZaak else []
 
-/-- Art. 7:348 lid 4, tweede zin: de pachtprijs na de machtiging. De grondkamer kan haar op verzoek van de verpachter verhogen, als de veranderingen daartoe aanleiding geven. -/
+/-- Art. 7:348 lid 4, tweede zin: de pachtprijs na de machtiging. De grondkamer kan haar op verzoek van de verpachter verhogen, als de veranderingen daartoe aanleiding geven. `verhoging`: wat zij toekent. -/
 @[artikel "7:348" 4]
-def art7_348_lid4_pachtprijs (r : Pachtregime) (m : Machtigingsvoorwaarden) (oud : Nat) : Nat := if r.geldt { artikel := 348, lid := some 4 } then m.huurprijs oud else oud
+def art7_348_lid4_pachtprijs (r : Pachtregime) (m : Pachtmachtiging) (verzoekVerpachter aanleiding : Bool) (oud verhoging : Nat) : Nat :=
+  if r.geldt { artikel := 348, lid := some 4 } && m != .geen && verzoekVerpachter && aanleiding then oud + verhoging else oud
 
 /-- **De pachter mag alleen verbouwen met een brief van de verpachter, tenzij het zo weer weg is.** Weigert de verpachter, dan kan de grondkamer helpen als het nodig is en de verpachter geen zwaar bezwaar heeft. Bij een perceel tot een hectare kan
 dat niet. -/
@@ -97,8 +101,8 @@ theorem art7_348_veranderen (r : Pachtregime) : let g := Pachtregime.gewoon; let
 /-- **Een onderverpachter moet ook de eigenaar en diens bank laten oproepen, een eigenaar alleen zijn bank.** Een hogere prijs komt er alleen op verzoek en met reden. -/
 theorem art7_348_lid2_lid4 : let g := Pachtregime.gewoon; let klein : Pachtregime := { klein := true }
     art7_348_lid2_oproepen g .pacht [.eigendom, .hypotheek] = [.eigendom, .hypotheek] ∧ art7_348_lid2_oproepen g .eigendom [.eigendom, .hypotheek] = [.hypotheek] ∧ art7_348_lid2_oproepen klein .eigendom [.hypotheek] = [] ∧
-    art7_348_lid4_pachtprijs g { verhogingGevorderd := some 100, aanleiding := true } 900 = 1000 ∧ art7_348_lid4_pachtprijs g { verhogingGevorderd := some 100 } 900 = 900 ∧ art7_348_lid4_pachtprijs g { aanleiding := true } 900 = 900 ∧
-    art7_348_lid4_pachtprijs klein { verhogingGevorderd := some 100, aanleiding := true } 900 = 900 := by decide
+    art7_348_lid4_pachtprijs g (.verleend true) true true 900 100 = 1000 ∧ art7_348_lid4_pachtprijs g (.verleend true) true false 900 100 = 900 ∧ art7_348_lid4_pachtprijs g (.verleend true) false true 900 100 = 900 ∧
+    art7_348_lid4_pachtprijs g .geen true true 900 100 = 900 ∧ art7_348_lid4_pachtprijs klein (.verleend true) true true 900 100 = 900 := by decide
 
 /-- Art. 7:349 lid 1: mag de pachter weghalen wat hij aanbracht? Tot de ontruiming, en met herstel van een toestand die redelijkerwijs met de oorspronkelijke overeenkomt, net als bij huur (art. 7:216 lid 1). -/
 @[artikel "7:349" 1]
@@ -107,11 +111,12 @@ def art7_349_lid1_magWegnemen (zelfAangebracht ontruimd toestandHersteld : Bool)
 /-- Art. 7:349 lid 2: moet de pachter de verandering ongedaan maken? Een geoorloofde niet, behalve als dat bij de machtiging als last is opgelegd (art. 7:348 lid 4, lezing 1). -/
 @[artikel "7:349" 2, artikel "7:348" 4]
 def Pachtverandering.moetOngedaan (v : Pachtverandering) (r : Pachtregime) (m : Machtigingsvoorwaarden := {}) : Bool :=
-  !v.geoorloofd r || (r.geldt { artikel := 348, lid := some 4 } && v.machtiging.werkt && m.ongedaanmaken)
+  !v.geoorloofd r || (((r.geldt { artikel := 348, lid := some 4 } && v.machtiging.werkt) || (r.geldt { artikel := 350 } && v.machtigingRechter.werkt)) && m.ongedaanmaken)
 
-/-- **Wat met een brief is gebouwd, mag blijven staan. Wat zonder is gebouwd, moet weg.** Bij een machtiging kan de grondkamer opruimen opleggen. Zelf weghalen mag tot de ontruiming, als de oude toestand terugkomt. -/
+/-- **Wat met een brief is gebouwd, mag blijven staan. Wat zonder is gebouwd, moet weg.** Bij een machtiging kan opruimen worden opgelegd. Zelf weghalen mag tot de ontruiming, als de oude toestand terugkomt. -/
 theorem art7_349_ongedaan : let g := Pachtregime.gewoon
-    ({ toestemming := some .schriftelijk } : Pachtverandering).moetOngedaan g { ongedaanmaken := true } = false ∧ ({} : Pachtverandering).moetOngedaan g = true ∧ ({ machtiging := .verleend true } : Pachtverandering).moetOngedaan g = false ∧
+    ({ toestemming := some .schriftelijk } : Pachtverandering).moetOngedaan g { ongedaanmaken := true } = false ∧ ({} : Pachtverandering).moetOngedaan g = true ∧ ({ machtiging := .verleend true } : Pachtverandering).moetOngedaan g = false ∧ ({ machtigingRechter := .verleend true } : Pachtverandering).moetOngedaan g = false ∧
+    ({ machtigingRechter := .verleend true } : Pachtverandering).moetOngedaan g { ongedaanmaken := true } = true ∧ ({ machtigingRechter := .verleend true } : Pachtverandering).moetOngedaan { klein := true } = true ∧
     ({ machtiging := .verleend true } : Pachtverandering).moetOngedaan g { ongedaanmaken := true } = true ∧ ({ machtiging := .verleend true, toestemming := some .schriftelijk } : Pachtverandering).moetOngedaan { klein := true } { ongedaanmaken := true } = false ∧
     art7_349_lid1_magWegnemen true false true = true ∧ art7_349_lid1_magWegnemen true true true = false ∧ art7_349_lid1_magWegnemen true false false = false ∧ art7_349_lid1_magWegnemen false false true = false := by decide
 
@@ -129,8 +134,8 @@ structure Pachtverbetering where
   ontvangen : Dag
   /-- De dag waarop de verpachter zich verzette. -/
   verzet : Option Dag := none
-  /-- De rechter heeft de pachter op zijn vordering gemachtigd. -/
-  gemachtigd : Bool := false
+  /-- De rechter heeft de pachter op zijn vordering gemachtigd, eventueel met voorwaarden (lid 4 met art. 7:348 lid 4, eerste zin). -/
+  gemachtigd : Pachtmachtiging := .geen
   /-- Het einde van de pachtovereenkomst, en de dag waarop de vergoeding is gevorderd. -/
   einde : Dag
   gevorderd : Dag
@@ -141,9 +146,9 @@ structure Pachtverbetering where
 def Pachtverbetering.tijdigVerzet (v : Pachtverbetering) : Bool := v.verzet.any fun d => decide (d ≤ pachttermijnEinde v.ontvangen 1)
 
 /-- Art. 7:350 lid 3 en 5: kan de pachter vergoeding vorderen? Na een schriftelijke, tijdige mededeling met kosten, zonder tijdig verzet of met machtiging van de rechter, bij of na het einde van de pacht en niet later dan drie maanden daarna. -/
-@[artikel "7:350" 1, artikel "7:350" 3, artikel "7:350" 5]
+@[artikel "7:350" 1, artikel "7:350" 3, artikel "7:350" 4, artikel "7:350" 5]
 def Pachtverbetering.vorderbaar (v : Pachtverbetering) (r : Pachtregime) : Bool :=
-  r.geldt { artikel := 350 } && v.mededeling.any (·.voldoet true) && v.tijdig && v.metKosten && (!v.tijdigVerzet || v.gemachtigd) && binnenPachtmaanden v.einde 3 v.gevorderd
+  r.geldt { artikel := 350 } && v.mededeling.any (·.voldoet true) && v.tijdig && v.metKosten && (!v.tijdigVerzet || v.gemachtigd.werkt) && binnenPachtmaanden v.einde 3 v.gevorderd
 
 /-- Art. 7:350 lid 1, 2 en 6: het bedrag. `billijk`: naar billijkheid bepaald; `waardestijging`: door de verbetering, bij het einde; `genoten`: wat eraf gaat omdat de pachter er al vruchten van had (lezing 2). `verrijking`: wat hij op grond van art.
 6:212 zou kunnen vorderen; dat telt alleen als art. 7:350 niet geldt (lezing 4). -/
@@ -158,7 +163,7 @@ theorem art7_350_lid3_lid5 : let g := Pachtregime.gewoon
     v.vorderbaar g = true ∧ { v with gevorderd := Datum.nr ⟨2027, 2, 2⟩ }.vorderbaar g = false ∧ { v with gevorderd := Datum.nr ⟨2026, 10, 30⟩ }.vorderbaar g = false ∧ { v with mededeling := some .mondeling }.vorderbaar g = false ∧
     { v with mededeling := none }.vorderbaar g = false ∧ { v with tijdig := false }.vorderbaar g = false ∧ { v with metKosten := false }.vorderbaar g = false ∧
     { v with verzet := some (Datum.nr ⟨2026, 4, 2⟩) }.vorderbaar g = false ∧ { v with verzet := some (Datum.nr ⟨2026, 4, 3⟩) }.vorderbaar g = true ∧
-    { v with verzet := some (Datum.nr ⟨2026, 4, 2⟩), gemachtigd := true }.vorderbaar g = true ∧ v.vorderbaar { klein := true } = false := by decide +kernel
+    { v with verzet := some (Datum.nr ⟨2026, 4, 2⟩), gemachtigd := .verleend true }.vorderbaar g = true ∧ { v with verzet := some (Datum.nr ⟨2026, 4, 2⟩), gemachtigd := .verleend false }.vorderbaar g = false ∧ v.vorderbaar { klein := true } = false := by decide +kernel
 
 /-- **De vergoeding is nooit hoger dan wat de verbetering het land meer waard maakte.** Wie een klein perceel pacht, heeft art. 7:350 niet, maar mag dan wel vergoeding wegens verrijking vragen. Een gewone pachter mag dat niet, ook niet als hij de
 mededeling vergat. -/
@@ -224,15 +229,15 @@ def Verpachtersverbetering.magMachtigen (v : Verpachtersverbetering) (verzoek : 
 
 /-- Art. 7:354 lid 5, tweede zin: de pachtprijs na de machtiging: herzien, dus hoger of lager, op verzoek van de pachter of de verpachter en als de verbeteringen daartoe aanleiding geven. -/
 @[artikel "7:354" 5]
-def art7_354_lid5_pachtprijs (verzoek aanleiding : Bool) (oud : Nat) (herzien : Option Nat) : Nat := if verzoek && aanleiding then herzien.getD oud else oud
+def art7_354_lid5_pachtprijs (m : Pachtmachtiging) (verzoek aanleiding : Bool) (oud : Nat) (herzien : Option Nat) : Nat := if m != .geen && verzoek && aanleiding then herzien.getD oud else oud
 
-/-- **De verpachter mag niet zomaar gaan verbeteren.** Ook hij heeft een brief nodig of een machtiging. Een likje verf dat zo weer weg is, is voor hem geen uitzondering, voor de pachter wel. Dringend werk moet de pachter toelaten. -/
+/-- **De verpachter mag niet zomaar gaan verbeteren.** Ook hij heeft een brief nodig of een machtiging. Dringend werk moet de pachter toelaten. -/
 theorem art7_354_verpachter :
     ({} : Verpachtersverbetering).bevoegd = false ∧ ({ toestemming := some .mondeling } : Verpachtersverbetering).bevoegd = false ∧ ({ toestemming := some .schriftelijk } : Verpachtersverbetering).bevoegd = true ∧
     ({ machtiging := .verleend true } : Verpachtersverbetering).bevoegd = true ∧ ({ machtiging := .verleend false } : Verpachtersverbetering).bevoegd = false ∧ ({ noodzakelijkVoorDoelmatigGebruik := true } : Verpachtersverbetering).magMachtigen true = true ∧
     ({ noodzakelijkVoorDoelmatigGebruik := true, zwaarwichtigBezwaarPachter := true } : Verpachtersverbetering).magMachtigen true = false ∧ ({} : Verpachtersverbetering).magMachtigen true = false ∧
     ({ noodzakelijkVoorDoelmatigGebruik := true } : Verpachtersverbetering).magMachtigen false = false ∧ ({ noodzakelijkVoorDoelmatigGebruik := true, toestemming := some .schriftelijk } : Verpachtersverbetering).magMachtigen true = false ∧
-    art7_354_lid5_pachtprijs true true 900 (some 800) = 800 ∧ art7_354_lid5_pachtprijs true false 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs false true 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs true true 900 none = 900 ∧
+    art7_354_lid5_pachtprijs .geen true true 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs (.verleend true) true true 900 (some 800) = 800 ∧ art7_354_lid5_pachtprijs (.verleend true) true false 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs (.verleend true) false true 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs (.verleend true) true true 900 none = 900 ∧
     art7_354_lid1_gelegenheid .dringend = true ∧ art7_354_lid1_gelegenheid .uitstelbaar = false ∧ art7_354_lid1_gelegenheid (.naburigErf ⟨true, true, true, false⟩) = true := by decide
 
 /-! ## Onderverpachting, melden en dulden (art. 7:355 tot en met 7:357) -/
@@ -241,7 +246,7 @@ theorem art7_354_verpachter :
 @[artikel "7:355", artikel "7:396" 4]
 def art7_355_onderverpachten (toestemming : Option Verklaringsvorm) (machtiging396 : Pachtmachtiging) : Bool := toestemming.any (·.voldoet true) || machtiging396.werkt
 
-/-- **Een huurder mag een kamer onderverhuren zonder het te vragen, een pachter mag niets onderverpachten zonder brief.** Voor bieten in wisselbouw kan de grondkamer de weigering opzijzetten. -/
+/-- **Een pachter mag niets onderverpachten zonder brief.** Voor bieten in wisselbouw kan de grondkamer de weigering opzijzetten. -/
 theorem art7_355_brief : art7_355_onderverpachten none .geen = false ∧ art7_355_onderverpachten (some .mondeling) .geen = false ∧ art7_355_onderverpachten (some .schriftelijk) .geen = true ∧
     art7_355_onderverpachten none (.verleend true) = true ∧ art7_355_onderverpachten none (.verleend false) = false ∧
     art7_396_lid4_machtiging true true bietenland true false = true ∧ art7_396_lid4_machtiging true true akkerZesJaar true false = false := by decide +kernel
@@ -335,20 +340,26 @@ theorem art7_360_wissel : Bijpachtwissel.afgaandePachter.vergoedenAan = [.opkome
 @[artikel "7:361" 1, artikel "7:361" 2]
 def art7_361_pachtGaatOver (h : Huurhandeling) (door : Vervreemder) : Bool := h.huurGaatOver door
 
-/-- Art. 7:361 lid 1 en 3: gaat dit recht of deze verplichting mee? Alleen wat na de overgang opeisbaar wordt en onmiddellijk verband houdt met het gebruik tegen de tegenprestatie. -/
+/-- Art. 7:361 lid 1 en 3: gaat dit recht of deze verplichting van de verpachter mee? Alleen wat na de overgang opeisbaar wordt. Lid 3 beperkt waaraan de verkrijger "wordt gebonden", dus alleen verplichtingen: die moeten onmiddellijk verband houden met het
+gebruik tegen de tegenprestatie. -/
 @[artikel "7:361" 1, artikel "7:361" 3]
-def art7_361_voorVerkrijger (v : Huurverplichting) (overgang : Dag) : Bool := v.voorVerkrijger overgang
+def art7_361_voorVerkrijger (isRecht : Bool) (v : Huurverplichting) (overgang : Dag) : Bool := decide (overgang < v.opeisbaar) && (isRecht || v.onmiddellijkVerband)
 
 /-- Art. 7:362: moet de houder van een beperkt recht dat niet onder art. 7:361 lid 1 valt, een uitoefening nalaten die de pachter belemmert? -/
 @[artikel "7:362"]
-def art7_362_moetNalaten (h : Huurhandeling) (belemmertPachter : Bool) : Bool := h.moetNalaten belemmertPachter
+def art7_362_moetNalaten (h : Huurhandeling) (door : Vervreemder) (belemmertPachter : Bool) : Bool := match h with
+  | .beperktRecht r _ => art3_8_beperkt r && !art7_361_pachtGaatOver h door && belemmertPachter
+  | .overdracht => false
 
-/-- **Koop breekt geen pacht.** De nieuwe eigenaar krijgt de pacht van na de levering en is gebonden aan wat bij het gebruik van het land hoort. Een nieuw recht van overpad moet om de pachter heen. -/
+/-- **Koop breekt geen pacht.** De nieuwe eigenaar krijgt de pacht van na de levering en is gebonden aan wat bij het gebruik van het land hoort. Een nieuw recht van overpad moet om de pachter heen, en
+een opstalrecht van een eigenaar die zelf niet de verpachter is ook. -/
 theorem art7_361_362_koop (o : Dag) :
     art7_361_pachtGaatOver .overdracht .verhuurder = true ∧ art7_361_pachtGaatOver .overdracht .schuldeiserVanVerhuurder = true ∧ art7_361_pachtGaatOver .overdracht .ander = false ∧
     art7_361_pachtGaatOver (.beperktRecht .erfpacht true) .verhuurder = true ∧ art7_361_pachtGaatOver (.beperktRecht .vruchtgebruik true) .schuldeiserVanVerhuurder = false ∧ art7_361_pachtGaatOver (.beperktRecht .hypotheek true) .verhuurder = false ∧
-    art7_361_voorVerkrijger { opeisbaar := o } o = false ∧ art7_361_voorVerkrijger { opeisbaar := o + 1 } o = true ∧ art7_361_voorVerkrijger { opeisbaar := o + 1, onmiddellijkVerband := false } o = false ∧
-    art7_362_moetNalaten (.beperktRecht .erfdienstbaarheid false) true = true ∧ art7_362_moetNalaten (.beperktRecht .erfdienstbaarheid false) false = false ∧ art7_362_moetNalaten (.beperktRecht .erfpacht true) true = false :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, (art7_226_achterstand o).1, (art7_226_achterstand o).2.1, (art7_226_achterstand o).2.2, rfl, rfl, rfl⟩
+    art7_361_voorVerkrijger false { opeisbaar := o } o = false ∧ art7_361_voorVerkrijger true { opeisbaar := o } o = false ∧ art7_361_voorVerkrijger false { opeisbaar := o + 1 } o = true ∧
+    art7_361_voorVerkrijger false { opeisbaar := o + 1, onmiddellijkVerband := false } o = false ∧ art7_361_voorVerkrijger true { opeisbaar := o + 1, onmiddellijkVerband := false } o = true ∧
+    art7_362_moetNalaten (.beperktRecht .erfdienstbaarheid false) .verhuurder true = true ∧ art7_362_moetNalaten (.beperktRecht .erfdienstbaarheid false) .verhuurder false = false ∧ art7_362_moetNalaten (.beperktRecht .erfpacht true) .verhuurder true = false ∧
+    art7_362_moetNalaten (.beperktRecht .opstal true) .ander true = true := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl⟩ <;> simp [art7_361_voorVerkrijger]
 
 end Wetgeving.BurgerlijkWetboek
