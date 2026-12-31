@@ -190,6 +190,17 @@ theorem art3_83_lid3_overgang : let v : Overdraagbaarheid := .vordering false (s
 theorem art3_83_lid4_uitzondering (u : VerbodToegestaan) (d op : Dag) (h : d ≤ op) : (Overdraagbaarheid.vordering false (some { gemaaktOp := d, soort := .handel (some u) })).overdraagbaar op = false := by
   simp [Overdraagbaarheid.overdraagbaar, Overdrachtsverbod.geldt, Overdrachtsverbod.nietig, Vorderingssoort.lid3Geldt, h]
 
+/-- Wat er met het goed gebeurt (art. 3:84 en 3:98). -/
+@[artikel "3:84" 1, artikel "3:98"]
+inductive Goederenhandeling where
+  /-- Overdracht van het goed, ook van een beperkt recht dat al bestaat. -/
+  | overdracht
+  /-- Vestiging van een beperkt recht. -/
+  | vestiging
+  /-- Afstand van een beperkt recht. -/
+  | afstand
+  deriving DecidableEq, Repr
+
 /-- De titel: de rechtsverhouding die tot overdracht verplicht, zoals koop of schenking (art. 3:84 lid 1–3). -/
 @[artikel "3:84" 1, artikel "3:84" 2, artikel "3:84" 3]
 structure Overdrachtstitel where
@@ -200,10 +211,11 @@ structure Overdrachtstitel where
   totZekerheidOfZonderVermogensstrekking : Bool := false
   deriving DecidableEq, Repr
 
-/-- Een vernietigbare titel is geldig zolang hij niet is vernietigd; wordt hij dat, dan met terugwerkende kracht (`vernietigd`, art. 3:53). -/
+/-- Een vernietigbare titel is geldig zolang hij niet is vernietigd; wordt hij dat, dan met terugwerkende kracht (`vernietigd`, art. 3:53). Leeskeuze: lid 3 noemt alleen de "titel van overdracht" en geldt dus niet bij vestiging of afstand van een beperkt recht. Bij pand en hypotheek kan het niet anders: die
+strekken juist tot zekerheid (art. 3:227 lid 1), zodat "de wet anders bepaalt" (art. 3:98). Andere lezing: via art. 3:98 kan ook bijvoorbeeld een vruchtgebruik niet tot zekerheid worden gevestigd. -/
 @[artikel "3:84" 1, artikel "3:84" 2, artikel "3:84" 3]
-def Overdrachtstitel.geldig (t : Overdrachtstitel) (vernietigd : Bool := false) : Bool :=
-  t.geldigheid != .nietig && !(t.geldigheid == .vernietigbaar && vernietigd) && t.voldoendeBepaald && !t.totZekerheidOfZonderVermogensstrekking
+def Overdrachtstitel.geldig (t : Overdrachtstitel) (vernietigd : Bool := false) (handeling : Goederenhandeling := .overdracht) : Bool :=
+  t.geldigheid != .nietig && !(t.geldigheid == .vernietigbaar && vernietigd) && t.voldoendeBepaald && !(handeling == .overdracht && t.totZekerheidOfZonderVermogensstrekking)
 
 /-- **Elk gebrek in de titel is er een te veel**: nietig, vernietigd, onbepaald, of een overdracht tot zekerheid. Een vernietigbare titel houdt stand zolang niemand hem vernietigt. -/
 theorem art3_84_titel (v : Bool) : Overdrachtstitel.geldig {} v = true ∧ Overdrachtstitel.geldig { geldigheid := .nietig } v = false ∧ Overdrachtstitel.geldig { geldigheid := .vernietigbaar } v = !v ∧ Overdrachtstitel.geldig { voldoendeBepaald := false } v = false ∧
@@ -345,17 +357,6 @@ structure Leveringsakte where
 @[artikel "3:89" 2, artikel "3:89" 3]
 def Leveringsakte.voldoet (a : Leveringsakte) : Bool := art3_89_akteVoldoet a.titelNauwkeurig a.volmachtNauwkeurig.isSome (a.volmachtNauwkeurig == some true)
 
-/-- Wat er met het goed gebeurt (art. 3:84 en 3:98). -/
-@[artikel "3:84" 1, artikel "3:98"]
-inductive Goederenhandeling where
-  /-- Overdracht van het goed, ook van een beperkt recht dat al bestaat. -/
-  | overdracht
-  /-- Vestiging van een beperkt recht. -/
-  | vestiging
-  /-- Afstand van een beperkt recht. -/
-  | afstand
-  deriving DecidableEq, Repr
-
 /-- Art. 3:84 lid 1: de overdracht. Via art. 3:98 ook de vestiging, overdracht of afstand van een beperkt recht (`handeling`): `goed` is dan dat recht. -/
 @[artikel "3:84" 1, artikel "3:98"]
 structure Overdracht where
@@ -375,7 +376,7 @@ structure Overdracht where
   deriving DecidableEq, Repr
 
 /-- Art. 3:83: de hoofdregel per goed. Eigendom, beperkte rechten en vorderingen zijn overdraagbaar (lid 1), een ander recht niet (lid 5). Een aandeel volgt het goed. Bij een recht van gebruik en bewoning verzet de wet zich (art. 3:226 lid 4), bij pand, hypotheek en erfdienstbaarheid de aard:
-een afhankelijk recht gaat alleen mee met het recht waaraan het is verbonden (art. 3:7 en 3:82). -/
+een afhankelijk recht gaat alleen mee met het recht waaraan het is verbonden (art. 3:7 en 3:82). Of een opstal of erfpacht afhankelijk is verleend, zegt `Goed` niet: hier geldt zij als zelfstandig. Is zij afhankelijk, vul dan `Overdracht.overdraagbaarheid` in met `.eigendomOfBeperktRecht true`. -/
 @[artikel "3:83" 1, artikel "3:83" 5, artikel "3:226" 4]
 def Goed.overdraagbaarheid : Goed → Overdraagbaarheid
   | .zaak .. => .eigendomOfBeperktRecht false
@@ -384,20 +385,34 @@ def Goed.overdraagbaarheid : Goed → Overdraagbaarheid
   | .aandeel g => g.overdraagbaarheid
   | .anderRecht _ => .ander false
 
-/-- Welk recht overdraagbaar moet zijn: bij overdracht het goed zelf, bij vestiging het goed waarop het nieuwe beperkte recht komt te rusten (art. 3:81 lid 1). Iets anders dan een beperkt recht kan men niet vestigen. -/
+/-- Art. 3:227 lid 1: het zekerheidsrecht op een goed: hypotheek op een registergoed, anders pand. -/
+@[artikel "3:227" 1]
+def zekerheidsrecht (g : Goed) : Recht := if g.registergoed then .hypotheek else .pand
+
+/-- Art. 3:81 lid 1 en 3:98: kan dit recht op dit goed worden gevestigd? Alleen een beperkt recht. Hypotheek kan op een registergoed en pand op een ander goed (art. 3:227 lid 1); erfdienstbaarheid, erfpacht en opstal alleen op een onroerende zaak of een recht daarop (`Recht.mogelijkOp`). -/
+@[artikel "3:81" 1, artikel "3:98", artikel "3:227" 1]
+def Recht.vestigbaarOp (r : Recht) (g : Goed) : Bool := art3_8_beperkt r && match r with
+  | .pand | .hypotheek => r == zekerheidsrecht g
+  | .erfdienstbaarheid | .erfpacht | .opstal => match g.kern with
+    | .zaak z _ => r.mogelijkOp z
+    | _ => false
+  | _ => true
+
+/-- Welk recht overdraagbaar moet zijn: bij overdracht het goed zelf, bij vestiging het goed waarop het nieuwe beperkte recht komt te rusten (art. 3:81 lid 1). -/
 @[artikel "3:81" 1, artikel "3:83" 1, artikel "3:98"]
 def Overdracht.hoofdregel (o : Overdracht) : Overdraagbaarheid := match o.handeling, o.goed with
-  | .vestiging, .beperktRecht r g => if art3_8_beperkt r then g.overdraagbaarheid else .ander false
-  | .vestiging, _ => .ander false
+  | .vestiging, .beperktRecht _ g => g.overdraagbaarheid
   | _, g => g.overdraagbaarheid
 
-/-- Laat art. 3:83 de handeling toe? Afstand vraagt geen overdraagbaar recht, alleen een beperkt recht: het gaat niet over op een ander maar eindigt (art. 3:81 lid 2 onder c). -/
+/-- Laat art. 3:83 de handeling toe? Vestigen kan men alleen een beperkt recht dat op dit goed kan rusten (`Recht.vestigbaarOp`), wat er ook in `overdraagbaarheid` staat. Bij pand en hypotheek houdt ook een beding tegen dat alleen verpanding uitsluit (`Overdraagbaarheid.verpandbaar`, met de leeskeuze; art. 3:228). Afstand vraagt geen overdraagbaar recht, alleen een beperkt recht: het gaat niet over op een ander maar eindigt (art. 3:81 lid 2 onder c). -/
 @[artikel "3:83" 1, artikel "3:83" 2, artikel "3:83" 5, artikel "3:98"]
-def Overdracht.overdraagbaar (o : Overdracht) : Bool := match o.handeling, o.goed, o.overdraagbaarheid with
-  | .afstand, .beperktRecht r _, _ => art3_8_beperkt r
-  | .afstand, _, _ => false
-  | _, _, some (x, op) => x.overdraagbaar op
-  | _, _, none => o.hoofdregel.overdraagbaar 0
+def Overdracht.overdraagbaar (o : Overdracht) : Bool :=
+  let (x, op) := o.overdraagbaarheid.getD (o.hoofdregel, 0)
+  match o.handeling, o.goed with
+  | .overdracht, _ => x.overdraagbaar op
+  | .vestiging, .beperktRecht r g => r.vestigbaarOp g && if r == .pand || r == .hypotheek then x.verpandbaar op else x.overdraagbaar op
+  | .afstand, .beperktRecht r _ => art3_8_beperkt r
+  | .vestiging, _ | .afstand, _ => false
 
 /-- Is er geleverd op de voorgeschreven manier? Leeskeuze: een notariële akte die de titel of de volmacht niet nauwkeurig vermeldt, is geen levering, omdat art. 3:89 lid 2 en 3 "moet" zeggen en een gebrek in de voorgeschreven vorm nietig maakt (art. 3:39). Andere lezing: deze eisen gaan over de inhoud en niet over de vorm, en zijn een ordevoorschrift, zodat de levering toch geldt. -/
 @[artikel "3:84" 1, artikel "3:89" 2, artikel "3:89" 3, artikel "3:89" 4]
@@ -405,7 +420,7 @@ def Overdracht.geleverd (o : Overdracht) : Bool := (o.goed.levering o.omstandigh
 
 /-- Alles wat een overdracht behalve de bevoegdheid nodig heeft: een overdraagbaar goed, een geldige titel en de levering. Derdenbescherming (art. 3:86 en 3:88) herstelt alleen de bevoegdheid. -/
 @[artikel "3:83" 1, artikel "3:84" 1]
-def Overdracht.inOrdeBuitenBevoegdheid (o : Overdracht) (titelVernietigd : Bool := false) : Bool := o.overdraagbaar && o.titel.geldig titelVernietigd && o.geleverd
+def Overdracht.inOrdeBuitenBevoegdheid (o : Overdracht) (titelVernietigd : Bool := false) : Bool := o.overdraagbaar && o.titel.geldig titelVernietigd o.handeling && o.geleverd
 
 /-- Is de overdracht geldig, bij een bevoegde vervreemder? Bij een voorwaardelijke verbintenis is wat daardoor wordt verkregen "slechts" een voorwaardelijk recht (lid 4); of de verkrijger al rechthebbende is, zegt `Overdracht.verkrijgt`. -/
 @[artikel "3:84" 1]
@@ -420,10 +435,21 @@ theorem art3_84_overdraagbaar : let verbod (s : Vorderingssoort) (op : Dag) : Ov
 /-- **Een woonrecht kan men niet verkopen en niet bezwaren, maar wel opgeven** (art. 3:226 lid 4). Een erfdienstbaarheid, pand of hypotheek kan men wel vestigen, maar niet los overdragen; een vruchtgebruik wel. Huur is geen beperkt recht: men kan haar overdragen, maar niet zo vestigen of er afstand van doen. -/
 theorem art3_98_handeling : let mag (h : Goederenhandeling) (g : Goed) : Bool := Overdracht.geldig { goed := g, handeling := h, levering := .akteEnInschrijving }; let recht (r : Recht) : Goed := .beperktRecht r voorbeeldGrond
     [Goederenhandeling.overdracht, .vestiging, .afstand].map (mag · (recht .gebruikOfBewoning)) = [false, true, true] ∧ [Goederenhandeling.overdracht, .vestiging, .afstand].map (mag · (recht .vruchtgebruik)) = [true, true, true] ∧
-    [Recht.erfdienstbaarheid, .hypotheek].all (fun r => !mag .overdracht (recht r) && mag .vestiging (recht r) && mag .afstand (recht r)) = true ∧ mag .vestiging (.beperktRecht .hypotheek (recht .gebruikOfBewoning)) = false ∧ mag .vestiging (.beperktRecht .hypotheek (recht .erfpacht)) = true ∧
+    [Recht.erfdienstbaarheid, .hypotheek].all (fun r => !mag .overdracht (recht r) && mag .vestiging (recht r) && mag .afstand (recht r)) = true ∧
+    [Goederenhandeling.overdracht, .vestiging, .afstand].map (fun h => Overdracht.geldig { goed := .beperktRecht .pand voorbeeldFiets, handeling := h, levering := .bezitsverschaffing }) = [false, true, true] ∧ mag .vestiging (.beperktRecht .hypotheek (recht .gebruikOfBewoning)) = false ∧ mag .vestiging (.beperktRecht .hypotheek (recht .erfpacht)) = true ∧
     mag .vestiging voorbeeldGrond = false ∧ mag .afstand voorbeeldGrond = false ∧
     Overdracht.geldig { goed := recht .gebruikOfBewoning, handeling := .afstand, levering := .akteEnInschrijving, overdraagbaarheid := some (.eigendomOfBeperktRecht true, 0) } = true ∧
     (let huur (h : Goederenhandeling) : Overdracht := { goed := recht .huur, handeling := h, levering := .akteEnMededeling }; (huur .overdracht).geldig = true ∧ (huur .vestiging).geldig = false ∧ (huur .afstand).geldig = false) := by decide
+
+/-- **Dat iets overdraagbaar is, maakt het nog geen beperkt recht**: huur en de grond zelf kan men niet vestigen, ook niet als `overdraagbaarheid` is ingevuld (art. 3:81 lid 1). -/
+theorem art3_81_alleenBeperktRecht (o : Overdracht) (x : Overdraagbaarheid × Dag) (r : Recht) (g : Goed) (hh : o.handeling = .vestiging) (hx : o.overdraagbaarheid = some x) (hg : (o.goed = .beperktRecht r g ∧ art3_8_beperkt r = false) ∨ o.goed = voorbeeldGrond) (v : Bool) : o.geldig v = false := by
+  rcases hg with ⟨hg, hr⟩ | hg <;> simp_all [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdracht.overdraagbaar, Recht.vestigbaarOp, voorbeeldGrond]
+
+/-- **Pand op grond, hypotheek op een fiets en erfpacht op een fiets of een vordering kan men niet vestigen**, ook niet met de levering die bij dat goed past (art. 3:227 lid 1, 5:70, 5:85 en 5:101). Vruchtgebruik kan op alle drie, en ondererfpacht op erfpacht. -/
+theorem art3_98_pastBijGoed : let kan (r : Recht) (g : Goed) (l : Levering) : Bool := Overdracht.geldig { goed := .beperktRecht r g, handeling := .vestiging, levering := l }
+    kan .pand voorbeeldGrond .akteEnInschrijving = false ∧ kan .hypotheek voorbeeldFiets .bezitsverschaffing = false ∧ kan .hypotheek (.zaak {} true) .akteEnInschrijving = true ∧ kan .pand (.vordering .opNaam) .akteEnMededeling = true ∧
+    [Recht.erfdienstbaarheid, .erfpacht, .opstal].all (fun r => !kan r voorbeeldFiets .bezitsverschaffing && !kan r (.vordering .opNaam) .akteEnMededeling && kan r voorbeeldGrond .akteEnInschrijving && kan r (.beperktRecht .erfpacht voorbeeldGrond) .akteEnInschrijving) = true ∧
+    kan .vruchtgebruik voorbeeldGrond .akteEnInschrijving = true ∧ kan .vruchtgebruik voorbeeldFiets .bezitsverschaffing = true ∧ kan .vruchtgebruik (.vordering .opNaam) .akteEnMededeling = true := by decide
 
 /-- **Een notariële akte moet de titel en de volmacht nauwkeurig noemen**, in de gekozen lezing op straffe van een mislukte levering, ook bij een schip (art. 3:89 lid 4). Handelde er geen gevolmachtigde, dan hoeft er niets over in. Bij een fiets speelt de akte geen rol. -/
 theorem art3_89_akte (g : Goed) (a : Leveringsakte) (h : g.registergoed = true) : (Overdracht.geleverd { goed := g, levering := .akteEnInschrijving, akte := a } = true ↔ a.titelNauwkeurig = true ∧ a.volmachtNauwkeurig ≠ some false) ∧
@@ -441,8 +467,12 @@ theorem art3_84_sleutel (t : Overdrachtstitel) (o : Leveringsomstandigheden) (l 
 /-- **De vernietiging van de koop neemt ook de eigendom weg.** Nederland kent het causale stelsel: zonder geldige titel geen overdracht, ook niet na een goede levering. -/
 theorem art3_84_causaal (o : Overdracht) (h : o.titel.geldigheid = .vernietigbaar) : o.geldig true = false := by simp [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig, h]
 
-/-- **Een auto overdragen "tot zekerheid" werkt niet**: daarvoor zijn pand en hypotheek. -/
-theorem art3_84_zekerheid (o : Overdracht) (h : o.titel.totZekerheidOfZonderVermogensstrekking = true) (v : Bool) : o.geldig v = false := by simp [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig, h]
+/-- **Een auto overdragen "tot zekerheid" werkt niet, en een bestaand vruchtgebruik of aandeel evenmin**: daarvoor zijn pand en hypotheek. Die vestigt men wel tot zekerheid, en ook afstand van een beperkt recht valt niet onder lid 3. -/
+theorem art3_84_zekerheid (o : Overdracht) (h : o.titel.totZekerheidOfZonderVermogensstrekking = true) (hh : o.handeling = .overdracht) (v : Bool) : o.geldig v = false ∧
+    (let totZekerheid (h : Goederenhandeling) (g : Goed) (l : Levering) : Bool := Overdracht.geldig { goed := g, handeling := h, titel := { totZekerheidOfZonderVermogensstrekking := true }, levering := l };
+      totZekerheid .vestiging (.beperktRecht .hypotheek voorbeeldGrond) .akteEnInschrijving = true ∧ totZekerheid .vestiging (.beperktRecht .pand voorbeeldFiets) .bezitsverschaffing = true ∧ totZekerheid .afstand (.beperktRecht .erfpacht voorbeeldGrond) .akteEnInschrijving = true) := by
+  refine ⟨?_, by decide⟩
+  simp [Overdracht.geldig, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig, h, hh]
 
 /-- Art. 3:84 lid 4: is geleverd om een voorwaardelijke verbintenis uit te voeren, dan is het verkregen recht aan dezelfde voorwaarde onderworpen. -/
 @[artikel "3:84" 4]
@@ -475,9 +505,9 @@ def Overdracht.werktTegenOudere (o : Overdracht) (s : Overdrachtsstand) : Bool :
 
 /-! ## Beperkte rechten vestigen en laten eindigen (art. 3:81 en 3:98) -/
 
-/-- Art. 3:81 lid 1, tweede zin: overdracht onder voorbehoud van het beperkte recht `nieuw` op hetzelfde goed. De voorschriften van beide moeten zijn gevolgd: die voor de overdracht van het goed en die voor de vestiging van het recht (art. 3:98). Voor pand gelden andere vormen (`Pandvestiging.geldig`). -/
+/-- Art. 3:81 lid 1, tweede zin: overdracht onder voorbehoud van het beperkte recht `nieuw` op hetzelfde goed. De voorschriften van beide moeten zijn gevolgd: die voor de overdracht van het goed en die voor de vestiging van het recht (art. 3:98), dus ook een geldige titel en bevoegdheid (art. 3:84). Voor pand gelden andere vormen (`Pandvestiging.geldig`). -/
 @[artikel "3:81" 1, artikel "3:98"]
-def art3_81_voorbehoud (nieuw : Recht) (overdracht vestiging : Overdracht) : Bool := vestiging.goed == .beperktRecht nieuw overdracht.goed && overdracht.geleverd && vestiging.geleverd
+def art3_81_voorbehoud (nieuw : Recht) (overdracht vestiging : Overdracht) : Bool := vestiging.goed == .beperktRecht nieuw overdracht.goed && { overdracht with handeling := .overdracht }.geldig && { vestiging with handeling := .vestiging }.geldig
 
 /-- Art. 3:81 lid 1: wie een zelfstandig en overdraagbaar recht heeft, kan er de beperkte rechten op vestigen die de wet noemt, "binnen de grenzen van dat recht". Dat gaat over de inhoud (`binnenGrenzen`): niet meer bevoegdheden dan hij zelf heeft. De duur houdt de vestiging niet tegen
 (`art3_81_laatsteDag`). `voorbehoud`: hij draagt zijn recht over en houdt het beperkte recht zelf. -/
@@ -485,9 +515,18 @@ def art3_81_voorbehoud (nieuw : Recht) (overdracht vestiging : Overdracht) : Boo
 def art3_81_kanVestigen (zelfstandig overdraagbaar : Bool) (nieuw : Recht) (binnenGrenzen : Bool := true) (voorbehoud : Option (Overdracht × Overdracht) := none) : Bool :=
   zelfstandig && overdraagbaar && art3_8_beperkt nieuw && binnenGrenzen && voorbehoud.all fun (o, v) => art3_81_voorbehoud nieuw o v
 
-/-- Art. 3:81 lid 2 onder a en b: de laatste dag van een beperkt recht dat voor de tijd tot en met `nieuwTot` is gevestigd op een recht dat zelf tot en met `eigenTot` loopt. Het eindigt uiterlijk met het recht waaruit het is afgeleid. `none`: zonder einddag. -/
-@[artikel "3:81" 1, artikel "3:81" 2]
-def art3_81_laatsteDag (eigenTot nieuwTot : Option Dag) : Option Dag := eerste eigenTot nieuwTot
+/-- Art. 5:84 lid 3 en 5:93 lid 2: bij welk recht (`nieuw`), gevestigd door wie zelf het recht `van` heeft, kan de eigenaar van de zaak door in te stemmen zorgen dat het blijft als `van` eindigt? Bij een erfdienstbaarheid van een erfpachter, opstaller of vruchtgebruiker, bij ondererfpacht, en bij opstal van
+wie een zelfstandig opstalrecht heeft (art. 5:104 lid 2). Voor een hypotheek of vruchtgebruik op de erfpacht zegt de wet zoiets niet. -/
+@[artikel "5:84" 3, artikel "5:93" 2, artikel "5:104" 2]
+def instemmingEigenaarHelpt (van nieuw : Recht) : Bool := match van, nieuw with
+  | .erfpacht, .erfdienstbaarheid | .opstal, .erfdienstbaarheid | .vruchtgebruik, .erfdienstbaarheid | .erfpacht, .erfpacht | .opstal, .opstal => true
+  | _, _ => false
+
+/-- Art. 3:81 lid 2 onder a en b: de laatste dag van een beperkt recht dat voor de tijd tot en met `nieuwTot` is gevestigd op een recht dat zelf tot en met `eigenTot` loopt. Het eindigt uiterlijk met het recht waaruit het is afgeleid, tenzij de eigenaar bij ingeschreven akte (voor ondererfpacht een notariële)
+met de vestiging instemde en dat helpt (art. 5:84 lid 3 en 5:93 lid 2). `ingestemd`: het recht van wie vestigde en het nieuwe recht, als hij instemde. `none` bij een dag: zonder einddag. Alleen tijdsverloop; voor afstand, vermenging en opzegging zie `Tenietgaan.werktTegenover`. -/
+@[artikel "3:81" 1, artikel "3:81" 2, artikel "5:84" 3, artikel "5:93" 2]
+def art3_81_laatsteDag (eigenTot nieuwTot : Option Dag) (ingestemd : Option (Recht × Recht) := none) : Option Dag :=
+  if ingestemd.any fun (van, nieuw) => instemmingEigenaarHelpt van nieuw then nieuwTot else eerste eigenTot nieuwTot
 
 /-- **Een erfpachter kan een hypotheek geven, maar niet meer dan hij heeft**: het eigen recht moet zelfstandig en overdraagbaar zijn, het nieuwe een beperkt recht uit de wet, en de inhoud binnen de grenzen van het eigen recht. -/
 theorem art3_81_grenzen : art3_81_kanVestigen true true .hypotheek = true ∧ art3_81_kanVestigen true true .vruchtgebruik = true ∧ art3_81_kanVestigen false true .hypotheek = false ∧ art3_81_kanVestigen true false .hypotheek = false ∧ art3_81_kanVestigen true true .huur = false ∧
@@ -497,6 +536,10 @@ theorem art3_81_grenzen : art3_81_kanVestigen true true .hypotheek = true ∧ ar
 theorem art3_81_eindigtMetMoederrecht (e n : Dag) : art3_81_kanVestigen true true .hypotheek = true ∧ art3_81_laatsteDag (some e) none = some e ∧ (e ≤ n → art3_81_laatsteDag (some e) (some n) = some e) ∧ (n ≤ e → art3_81_laatsteDag (some e) (some n) = some n) ∧
     art3_81_laatsteDag none (some n) = some n ∧ art3_81_laatsteDag none none = none :=
   ⟨by decide, rfl, fun h => congrArg some (Nat.min_eq_left h), fun h => congrArg some (Nat.min_eq_right h), rfl, rfl⟩
+
+/-- **Een voorbehoud van vruchtgebruik bij een nietige koop, of door wie niet bevoegd is, levert niets op** (art. 3:81 lid 1, tweede zin, met 3:84). -/
+theorem art3_81_voorbehoudTitel : let kan (t : Geldigheid) (b : Bool) := art3_81_voorbehoud .vruchtgebruik { goed := voorbeeldGrond, titel := { geldigheid := t }, bevoegd := b, levering := .akteEnInschrijving } { goed := .beperktRecht .vruchtgebruik voorbeeldGrond, levering := .akteEnInschrijving }
+    kan .geldig true = true ∧ kan .nietig true = false ∧ kan .geldig false = false := by decide
 
 /-- **Wie zijn huis verkoopt en het vruchtgebruik houdt, moet voor beide langs de notaris**, en het vruchtgebruik moet op datzelfde huis rusten. Wat hij houdt, moet ook het recht zijn dat wordt gevestigd: een akte voor erfpacht levert geen vruchtgebruik op. -/
 theorem art3_81_voorbehoudHuis : let kan (huis recht : Levering) (op : Goed) (r : Recht) := art3_81_kanVestigen true true .vruchtgebruik (voorbehoud := some ({ goed := voorbeeldGrond, levering := huis }, { goed := .beperktRecht r op, levering := recht }))
@@ -544,7 +587,7 @@ def Tenietgaan.voltooid : Tenietgaan → Bool
   | .afstand o s verklaring =>
     let a := { o with handeling := .afstand }
     let bijOvereenkomst := match o.goed with
-      | .beperktRecht .pand _ => a.bevoegd && a.titel.geldig s.titelVernietigd && verklaring.any (·.voldoet)
+      | .beperktRecht .pand _ => a.bevoegd && a.titel.geldig s.titelVernietigd .afstand && verklaring.any (·.voldoet)
       | _ => false
     (a.geldig s.titelVernietigd || bijOvereenkomst) && a.voorwaardeLaatToe s
   | .opzegging door toegekendAan => toegekendAan.contains door
@@ -555,14 +598,16 @@ def Tenietgaan.voltooid : Tenietgaan → Bool
 inductive DerdeBijTenietgaan where
   /-- Heeft een recht op het tenietgaande recht, zoals een hypotheek op de erfpacht. -/
   | rechtOpBeperktRecht
+  /-- Heeft zo'n recht, en de eigenaar van de zaak stemde bij ingeschreven akte met de vestiging in, zoals bij ondererfpacht of erfdienstbaarheid kan (`instemmingEigenaarHelpt`; art. 5:84 lid 3 en 5:93 lid 2). -/
+  | onderrechtMetInstemming
   /-- Heeft een later recht op het bezwaarde goed zelf en moest het tenietgaande recht eerbiedigen. -/
   | lagerOpBezwaardGoed
   deriving DecidableEq, Repr
 
-/-- Art. 3:81 lid 2 en 3: is het beperkte recht tegenover deze derde verdwenen? Afstand en vermenging werken niet in het nadeel van wie er zelf een recht op had, en vermenging niet in het voordeel van lagere gerechtigden. -/
-@[artikel "3:81" 2, artikel "3:81" 3]
+/-- Art. 3:81 lid 2 en 3: is het beperkte recht tegenover deze derde verdwenen? Afstand en vermenging werken niet in het nadeel van wie er zelf een recht op had, en vermenging niet in het voordeel van lagere gerechtigden. Een onderrecht waarmee de eigenaar instemde, blijft hoe het recht ook eindigt (art. 5:84 lid 3 en 5:93 lid 2). -/
+@[artikel "3:81" 2, artikel "3:81" 3, artikel "5:84" 3, artikel "5:93" 2]
 def Tenietgaan.werktTegenover (t : Tenietgaan) (d : DerdeBijTenietgaan) : Bool := t.voltooid && match t, d with
-  | .afstand .., .rechtOpBeperktRecht | .vermenging, _ => false
+  | .afstand .., .rechtOpBeperktRecht | .vermenging, _ | _, .onderrechtMetInstemming => false
   | _, _ => true
 
 /-- **Koopt de erfpachter de grond, dan houdt de bank haar hypotheek op de erfpacht. Zegt de eigenaar de erfpacht op, dan is ook de hypotheek weg.** Art. 3:81 lid 3 noemt opzegging niet, en ook tijdsverloop, het einde van het moederrecht en verjaring niet. -/

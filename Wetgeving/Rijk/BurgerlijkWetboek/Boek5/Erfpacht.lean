@@ -316,6 +316,12 @@ theorem art5_93_onder (t : Bool) (a o : Option Bool) : art5_93_ondererfpachterMa
     art5_93_vrijUitwinnen true = false ∧ onderrechtVervalt (.opzegging .hoofdgerechtigde [.hoofdgerechtigde]) true = false := by
   refine ⟨by simp [art5_93_ondererfpachterMag, Erfpachtgebruik.mag], rfl, rfl, rfl, rfl⟩
 
+/-- **Ondererfpacht tot 2060 op erfpacht tot 2050 eindigt in 2050, maar loopt door tot 2060 als de eigenaar bij notariële akte instemde** (art. 5:93 lid 2 tegenover 3:81 lid 2 onder a). Voor een hypotheek of vruchtgebruik op die erfpacht helpt zijn instemming niet, en voor onderopstal wel (art. 5:104 lid 2). -/
+theorem art5_93_einddag (e n : Dag) (h : e < n) (i : Bool) : art3_81_laatsteDag (some e) (some n) (if i then some (.erfpacht, .erfpacht) else none) = some (if onderrechtVervalt .tijdOfOntbindendeVoorwaarde i then e else n) ∧
+    [Recht.hypotheek, .vruchtgebruik, .pand, .opstal].map (fun r => art3_81_laatsteDag (some e) (some n) (some (.erfpacht, r))) = List.replicate 4 (some e) ∧ art3_81_laatsteDag (some e) (some n) (some (.opstal, .opstal)) = some n := by
+  have : min e n = e := Nat.min_eq_left (Nat.le_of_lt h)
+  cases i <;> simp [art3_81_laatsteDag, instemmingEigenaarHelpt, onderrechtVervalt, eerste, this, List.replicate]
+
 /-- Art. 5:94 lid 2: de soort huur, met de zesde afdeling van titel 4 van Boek 7 voor bedrijfsruimte (art. 7:290). -/
 @[artikel "5:94" 2]
 def huursoortVan (v : Verhuurobject) (jaren : Nat) (langerDanPlaatselijkGebruik : Bool) : Huursoort := if v.bedrijfsruimte then .bedrijfsruimte jaren else .gewoon langerDanPlaatselijkGebruik

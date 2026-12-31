@@ -98,7 +98,7 @@ def Overdracht.beschermd88 (o : Overdracht) (v : Verkrijgerspositie) (s : Overdr
 def Overdracht.verkrijgt (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand := {}) : Bool := (o.geldig s.titelVernietigd || o.beschermd86 v s || o.beschermd88 v s) && o.voorwaardeLaatToe s
 
 /-- **Derdenbescherming herstelt alleen de onbevoegdheid.** Is de koop nietig of vernietigd, is er niet goed geleverd of is het goed niet overdraagbaar, dan helpt goede trouw niet. -/
-theorem art3_86_titelNodig (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand) (h : o.titel.geldig s.titelVernietigd = false ∨ o.geleverd = false ∨ o.overdraagbaar = false) : o.verkrijgt v s = false := by
+theorem art3_86_titelNodig (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand) (h : o.titel.geldig s.titelVernietigd o.handeling = false ∨ o.geleverd = false ∨ o.overdraagbaar = false) : o.verkrijgt v s = false := by
   have h' : o.inOrdeBuitenBevoegdheid s.titelVernietigd = false := by rcases h with h | h | h <;> simp [Overdracht.inOrdeBuitenBevoegdheid, h]
   simp [Overdracht.verkrijgt, Overdracht.geldig, Overdracht.beschermd86, Overdracht.beschermd88, h']
 
@@ -164,10 +164,10 @@ theorem art3_94_lid3_goedeTrouw : let o (l : Levering) : Overdracht := { goed :=
 /-- Art. 3:86 lid 2: vervalt een beperkt recht van een ander bij deze overdracht? Als de verkrijger het "kent noch behoort te kennen" (`wetenschapRecht`; art. 3:11) en de overdracht aan lid 1 voldoet: een geldige titel, een tegenprestatie, levering volgens art. 3:90, 3:91 of 3:93, en een vervreemder die
 bevoegd is of wiens onbevoegdheid lid 1 dekt. Wie zijn wegwijzersplicht schendt, kan zich er niet op beroepen (art. 3:87), en zolang de zaak bij de vervreemder blijft, werkt de levering niet tegen het oudere recht (art. 3:90 lid 2). Bij een opschortende voorwaarde vervalt het recht pas als die is vervuld, ook
 bij papier (art. 3:93). Leeskeuze: het lid geldt alleen bij overdracht, van het goed zelf of van een aandeel of beperkt recht dat al bestaat. Wordt een beperkt recht gevestigd, dan vervalt het oudere recht hierdoor niet; bij pand zakt het in rang (art. 3:238 lid 2). Andere lezing: via art. 3:98 vervalt het
-ook bij vestiging. -/
+ook bij vestiging. `rustOpOvergedragenGoed`: het oude recht rust op het goed "dat wordt overgedragen". Wie een aandeel in een fiets of een bestaand vruchtgebruik daarop koopt, doet dus niets af aan een pandrecht op de hele fiets. -/
 @[artikel "3:86" 2, artikel "3:87" 1, artikel "3:90" 2, artikel "3:93"]
-def art3_86_lid2_vervalt (o : Overdracht) (v : Verkrijgerspositie) (wetenschapRecht : Wetenschap) (s : Overdrachtsstand := {}) : Bool :=
-  o.handeling == .overdracht && o.beschermd86 { v with wetenschap := wetenschapRecht } s && (o.bevoegd || o.beschermd86 v s) && (o.omstandigheden.voorwaarde != some .opschortend || o.voorwaardeLaatToe s)
+def art3_86_lid2_vervalt (o : Overdracht) (v : Verkrijgerspositie) (wetenschapRecht : Wetenschap) (s : Overdrachtsstand := {}) (rustOpOvergedragenGoed : Bool := true) : Bool :=
+  rustOpOvergedragenGoed && o.handeling == .overdracht && o.beschermd86 { v with wetenschap := wetenschapRecht } s && (o.bevoegd || o.beschermd86 v s) && (o.omstandigheden.voorwaarde != some .opschortend || o.voorwaardeLaatToe s)
 
 /-- **Wie goede reden had om een pandrecht te vermoeden en niets onderzocht, koopt de machine met het pandrecht erop**, ook als onderzoek onmogelijk was (art. 3:11). Wie van niets wist of na onderzoek gerust mocht zijn, krijgt haar vrij; wie haar cadeau kreeg niet. -/
 theorem art3_86_lid2_twijfel (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand) (w : Wetenschap) (h : w.redenTotTwijfel = true) (hn : w.twijfelWeggenomen = false ∨ w.onderzoekOnmogelijk = true) : art3_86_lid2_vervalt o v w s = false ∧
@@ -184,9 +184,10 @@ theorem art3_86_lid2_geldigeOverdracht (v : Verkrijgerspositie) : let koop (b : 
   refine ⟨?_, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
   simp [art3_86_lid2_vervalt, Overdracht.beschermd86, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig]
 
-/-- **Wie een fiets koopt, krijgt haar vrij van een onbekend pandrecht; wie er alleen vruchtgebruik op krijgt, laat het pandrecht bestaan.** Wie een bestaand vruchtgebruik of een aandeel koopt, is wel als een koper beschermd. -/
+/-- **Wie een fiets koopt, krijgt haar vrij van een onbekend pandrecht; wie er alleen vruchtgebruik op krijgt, laat het pandrecht bestaan.** Wie een bestaand vruchtgebruik of een aandeel koopt, is wel als een koper beschermd, maar alleen tegen een pandrecht op dat vruchtgebruik of aandeel zelf, niet tegen een pandrecht op de fiets. -/
 theorem art3_86_lid2_vestiging : let o (g : Goed) (h : Goederenhandeling) : Overdracht := { goed := g, handeling := h, levering := .bezitsverschaffing }; let recht : Goed := .beperktRecht .vruchtgebruik voorbeeldFiets
-    art3_86_lid2_vervalt (o voorbeeldFiets .overdracht) {} {} = true ∧ art3_86_lid2_vervalt (o recht .vestiging) {} {} = false ∧ (o recht .vestiging).verkrijgt {} = true ∧ art3_86_lid2_vervalt (o recht .overdracht) {} {} = true ∧ art3_86_lid2_vervalt (o (.aandeel voorbeeldFiets) .overdracht) {} {} = true := by decide
+    art3_86_lid2_vervalt (o voorbeeldFiets .overdracht) {} {} = true ∧ art3_86_lid2_vervalt (o recht .vestiging) {} {} = false ∧ (o recht .vestiging).verkrijgt {} = true ∧ art3_86_lid2_vervalt (o recht .overdracht) {} {} = true ∧ art3_86_lid2_vervalt (o (.aandeel voorbeeldFiets) .overdracht) {} {} = true ∧
+    [recht, .aandeel voorbeeldFiets].all (fun g => !art3_86_lid2_vervalt (o g .overdracht) {} {} (rustOpOvergedragenGoed := false)) = true := by decide
 
 /-- **Wie op afbetaling koopt, krijgt de machine pas na de laatste betaling vrij van pand, en wie haar bij de verkoper laat staan pas als hij haar ophaalt.** Voor toonderpapier geldt hetzelfde. Een ontbindende voorwaarde stelt het verval niet uit. -/
 theorem art3_86_lid2_voorwaarde : let o (g : Goed) (l : Levering) (vw : Option Voorwaarde) (blijft : Bool) : Overdracht := { goed := g, levering := l, omstandigheden := { voorwaarde := vw }, blijftBijVervreemder := blijft }; let vervalt (o : Overdracht) (s : Overdrachtsstand) := art3_86_lid2_vervalt o {} {} s

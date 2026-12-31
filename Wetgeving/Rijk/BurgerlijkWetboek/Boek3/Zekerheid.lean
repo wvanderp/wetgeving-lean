@@ -6,14 +6,10 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
 Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
-Pand en hypotheek zijn hetzelfde soort recht op een ander soort goed: `zekerheidsrecht` kiest op grond van art. 3:10. Een art. 3:232 bestaat niet. Pand staat verder in `Pand.lean`, hypotheek in `Hypotheek.lean`.
+Pand en hypotheek zijn hetzelfde soort recht op een ander soort goed: `zekerheidsrecht` (in `Verkrijging.lean`) kiest op grond van art. 3:10. Een art. 3:232 bestaat niet. Pand staat verder in `Pand.lean`, hypotheek in `Hypotheek.lean`.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
-
-/-- Art. 3:227 lid 1: het zekerheidsrecht op een goed: hypotheek op een registergoed, anders pand. -/
-@[artikel "3:227" 1]
-def zekerheidsrecht (g : Goed) : Recht := if g.registergoed then .hypotheek else .pand
 
 /-- **Pand op een huis en hypotheek op een auto bestaan niet, maar hypotheek op een schip wel.** -/
 theorem art3_227_huisAutoSchip : zekerheidsrecht voorbeeldGrond = .hypotheek ∧ zekerheidsrecht voorbeeldFiets = .pand ∧ zekerheidsrecht (.zaak {} true) = .hypotheek := by decide
@@ -38,6 +34,13 @@ theorem art3_228_beding (d op : Dag) (h : d ≤ op) : let alleenPand : Overdraag
 /-- **Een ondernemer kan zijn openstaande facturen aan de bank verpanden, wat zijn klanten ook in hun inkoopvoorwaarden zetten** (sinds 1 oktober 2025 ook bij oude voorwaarden, art. 3:83 lid 3). -/
 theorem art3_228_facturen (d op : Dag) (w : Verbodstrekking) (hd : d ≤ op) (ho : Datum.nr ⟨2025, 10, 1⟩ ≤ op) : art3_228_mogelijk (.vordering false (some { gemaaktOp := d, soort := .handel none, strekking := w })) op = true := by
   rw [art3_228_mogelijk, (art3_83_lid3_zonderGevolg false _ op rfl hd ho).2]; rfl
+
+/-- **Wat art. 3:228 niet toelaat, kan men ook niet vestigen**: voor pand en hypotheek beslist bij `Overdracht` hetzelfde als hier, en niet of het goed kan worden overgedragen. Een particuliere vordering met een beding dat alleen verpanding uitsluit, kan men dus niet openbaar verpanden, wel overdragen en in vruchtgebruik geven. -/
+theorem art3_228_vestiging (g : Goed) (x : Overdraagbaarheid) (op : Dag) (l : Levering) : Overdracht.overdraagbaar { goed := .beperktRecht (zekerheidsrecht g) g, handeling := .vestiging, levering := l, overdraagbaarheid := some (x, op) } = art3_228_mogelijk x op ∧
+    (let o (h : Goederenhandeling) (g : Goed) : Overdracht := { goed := g, handeling := h, levering := .akteEnMededeling, overdraagbaarheid := some (.vordering false (some { gemaaktOp := 0, strekking := .sluitVerpandingUit }), 0) };
+      (o .vestiging (.beperktRecht .pand (.vordering .opNaam))).geldig = false ∧ (o .overdracht (.vordering .opNaam)).geldig = true ∧ (o .vestiging (.beperktRecht .vruchtgebruik (.vordering .opNaam))).geldig = true) := by
+  refine ⟨?_, by decide +kernel⟩
+  cases h : g.registergoed <;> simp [Overdracht.overdraagbaar, Recht.vestigbaarOp, zekerheidsrecht, art3_8_beperkt, art3_228_mogelijk, h]
 
 /-- Art. 3:229: het zekerheidsrecht geeft vanzelf pand op de vergoeding die in de plaats van het goed komt, boven elk ander pandrecht daarop. `anderPand`: wat andere pandhouders op die vergoeding te vorderen hebben. Uitkomst: wat de houder en de anderen van de uitkering krijgen. -/
 @[artikel "3:229" 1, artikel "3:229" 2]

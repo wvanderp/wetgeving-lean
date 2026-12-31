@@ -280,7 +280,7 @@ def Recht.geldtAlsErfeigenaar : Recht → Bool
   | .eigendom | .erfpacht | .opstal | .vruchtgebruik => true
   | _ => false
 
-/-- Art. 5:84 lid 3 en 5:93 lid 2: vervalt een recht dat een beperkt gerechtigde op de zaak vestigde als zijn eigen recht eindigt? Ja, behalve bij vermenging of afstand, of als de eigenaar bij ingeschreven akte met de vestiging instemde. -/
+/-- Art. 5:84 lid 3 en 5:93 lid 2: vervalt een erfdienstbaarheid of ondererfpacht die een beperkt gerechtigde vestigde als zijn eigen recht eindigt? Voor andere rechten, zoals een hypotheek op de erfpacht, helpt instemming niet (`instemmingEigenaarHelpt`). Ja, behalve bij vermenging of afstand, of als de eigenaar bij ingeschreven akte met de vestiging instemde. -/
 @[artikel "5:84" 3, artikel "5:93" 2]
 def onderrechtVervalt (einde : Tenietgaan) (eigenaarStemdeInBijIngeschrevenAkte : Bool) : Bool := match einde with
   | .vermenging | .afstand .. => false
@@ -294,8 +294,15 @@ def art5_84_voordeelVervalt (volgensVestigingsakte : Bool) : Bool := volgensVest
 theorem art5_84_erfpachter : art5_84_voordeelVervalt false = false ∧ onderrechtVervalt .tijdOfOntbindendeVoorwaarde false = true ∧ onderrechtVervalt .tijdOfOntbindendeVoorwaarde true = false ∧
     onderrechtVervalt (.afstand voorbeeldAfstand) false = false ∧ Recht.erfpacht.geldtAlsErfeigenaar = true ∧ Recht.huur.geldtAlsErfeigenaar = false := by decide
 
-/-- **Afstand mag niemand schaden die er een recht op had**: in art. 5:84 lid 3 precies zoals in art. 3:81 lid 3. Bij opzegging en tijdsverloop verliest de derde in beide regels. Het beperkte recht moet wel echt zijn geëindigd (`h`). -/
-theorem art5_84_als3_81 (t : Tenietgaan) (h : t.voltooid = true) : onderrechtVervalt t false = t.werktTegenover .rechtOpBeperktRecht := by
-  cases t <;> simp_all [onderrechtVervalt, Tenietgaan.werktTegenover]
+/-- **Afstand mag niemand schaden die er een recht op had**: in art. 5:84 lid 3 precies zoals in art. 3:81 lid 3. Bij opzegging en tijdsverloop verliest de derde in beide regels, tenzij de eigenaar met zijn recht instemde (`i`). Het beperkte recht moet wel echt zijn geëindigd (`h`). -/
+theorem art5_84_als3_81 (t : Tenietgaan) (i : Bool) (h : t.voltooid = true) : onderrechtVervalt t i = t.werktTegenover (if i then .onderrechtMetInstemming else .rechtOpBeperktRecht) := by
+  cases i <;> cases t <;> simp_all [onderrechtVervalt, Tenietgaan.werktTegenover]
+
+/-- **Een recht van overpad dat de erfpachter tot 2060 gaf op erfpacht tot 2050, loopt tot 2060 als de eigenaar instemde, en anders tot 2050.** De einddag van art. 3:81 volgt dus art. 5:84 lid 3. Instemming helpt bij een erfdienstbaarheid van iedereen die voor titel 6 als eigenaar geldt (lid 4) en zelf een beperkt recht heeft. -/
+theorem art5_84_einddag (van : Recht) (e : Dag) (n : Option Dag) (i : Bool) (h : van.geldtAlsErfeigenaar = true) (hb : art3_8_beperkt van = true) :
+    art3_81_laatsteDag (some e) n (if i then some (van, .erfdienstbaarheid) else none) = (if onderrechtVervalt .tijdOfOntbindendeVoorwaarde i then eerste (some e) n else n) ∧
+    (∀ r, instemmingEigenaarHelpt r .erfdienstbaarheid = (r.geldtAlsErfeigenaar && art3_8_beperkt r)) := by
+  refine ⟨?_, fun r => by cases r <;> rfl⟩
+  cases i <;> cases van <;> simp_all [art3_81_laatsteDag, onderrechtVervalt, instemmingEigenaarHelpt, Recht.geldtAlsErfeigenaar, art3_8_beperkt]
 
 end Wetgeving.BurgerlijkWetboek

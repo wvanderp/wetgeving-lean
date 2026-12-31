@@ -250,7 +250,7 @@ theorem art7_51_i_eenSaldo (s w : Nat) : ((art7_51_i_saldo s w).1 = 0 ∨ (art7_
 
 /-! ## Overdracht als waarborg (art. 7:55) -/
 
-/-- Art. 7:55: de titel voor een overdracht als waarborg. Onder titel 2 geldt zij niet als overdracht tot zekerheid in de zin van art. 3:84 lid 3; daarbuiten wel. -/
+/-- Art. 7:55: de titel voor een overdracht als waarborg. Onder titel 2 geldt zij niet als overdracht tot zekerheid in de zin van art. 3:84 lid 3; daarbuiten wel. Bij een pandrecht is de strekking ook zekerheid, maar lid 3 raakt de vestiging niet. -/
 @[artikel "7:55"]
 def Zekerheidsovereenkomst.titel (z : Zekerheidsovereenkomst) : Overdrachtstitel := { totZekerheidOfZonderVermogensstrekking := !(z.titelGeldt && z.vorm == .overdracht) }
 
@@ -258,8 +258,9 @@ def Zekerheidsovereenkomst.titel (z : Zekerheidsovereenkomst) : Overdrachtstitel
 @[artikel "7:55"]
 def Zekerheidsovereenkomst.pandregels (z : Zekerheidsovereenkomst) : Bool := z.vorm == .pandrecht
 
-/-- **Wat Nederland sinds 1992 verbiedt, mag hier wel: iets overdragen als zekerheid.** Een bedrijf dat aandelen als waarborg aan zijn bank overdraagt, maakt die bank echt rechthebbende; draagt het ze over aan een ander bedrijf, dan is de overdracht ongeldig (art. 3:84 lid 3). -/
+/-- **Wat Nederland sinds 1992 verbiedt, mag hier wel: iets overdragen als zekerheid.** Een bedrijf dat aandelen als waarborg aan zijn bank overdraagt, maakt die bank echt rechthebbende; draagt het ze over aan een ander bedrijf, dan is de overdracht ongeldig (art. 3:84 lid 3). In pand geven kan het ze ook aan dat andere bedrijf. -/
 theorem art7_55_fiducia : let z (n : Zekerheidspartij) : Zekerheidsovereenkomst := ⟨.overdracht, .effecten true false, .ander ⟨false, true⟩, n⟩; let o (n : Zekerheidspartij) : Overdracht := { goed := .vordering .aanToonder, titel := (z n).titel, levering := .papier }
-    (o .financieleOnderneming).geldig = true ∧ (o (.ander ⟨false, true⟩)).geldig = false ∧ (z .financieleOnderneming).pandregels = false ∧ (Zekerheidsovereenkomst.mk .pandrecht (.effecten true false) .overheid .overheid).pandregels = true := by decide
+    (o .financieleOnderneming).geldig = true ∧ (o (.ander ⟨false, true⟩)).geldig = false ∧
+    Overdracht.geldig { goed := .beperktRecht .pand (.vordering .aanToonder), handeling := .vestiging, titel := ({ z (.ander ⟨false, true⟩) with vorm := .pandrecht } : Zekerheidsovereenkomst).titel, levering := .papier } = true ∧ (z .financieleOnderneming).pandregels = false ∧ (Zekerheidsovereenkomst.mk .pandrecht (.effecten true false) .overheid .overheid).pandregels = true := by decide
 
 end Wetgeving.BurgerlijkWetboek
