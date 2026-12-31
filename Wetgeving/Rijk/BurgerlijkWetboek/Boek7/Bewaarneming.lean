@@ -33,12 +33,13 @@ def bewaringVoorbeeldGedrag : Gedraging := { inbreukOpRecht := true }
 
 /-- Art. 7:600: bewaarneming is de overeenkomst waarbij de bewaarnemer zich verbindt een zaak die de bewaargever hem toevertrouwt
 of zal toevertrouwen, te bewaren en terug te geven. Bewaren is een soort werk dat 7:400 lid 1 uit de opdracht houdt. Het object is een
-zaak in de zin van 3:2a lid 2, dus ook een dier. Wie in dienst tegen loon voor zekere tijd bewaart, heeft een arbeidsovereenkomst
-(7:610), geen bewaarneming. De teruggave zelf is 7:605 lid 1. -/
+zaak in de zin van 3:2a lid 2, dus ook een dier. Wie in dienst tegen loon voor zekere tijd bewaart, voldoet ook aan de omschrijving van
+7:610 lid 1. Volgens 7:610 lid 2 gelden de bepalingen van beide soorten dan naast elkaar, en bij strijd gaat 7:610 voor. Die strijd
+beslist deze regel niet. De teruggave zelf is 7:605 lid 1. -/
 @[artikel "7:600", artikel "7:400" 1]
 def art7_600_bewaarneming (c : Contract) (zaak : Object) : Bool :=
   match c.prestatie with
-  | .werk .bewaren _ _ => art3_2a_zaakbepalingenGelden zaak && !art7_610_arbeidsovereenkomst c
+  | .werk .bewaren _ _ => art3_2a_zaakbepalingenGelden zaak
   | _ => false
 
 /-- Art. 7:600 met 3:2a lid 2: een hond die iemand in bewaring geeft, is een bewaarneming, ook al is een dier geen zaak in de zin van
@@ -47,18 +48,28 @@ theorem art7_600_dier :
     art7_600_bewaarneming bewaringVoorbeeldOmNiet { dier := true } = true ∧
       art3_2_zaak { dier := true } = false := by decide
 
-/-- Art. 7:600 en 7:610: een werk in dienst tegen loon gedurende zekere tijd is een arbeidsovereenkomst en geen bewaarneming. Een
-werk dat geen bewaren is, is evenmin een bewaarneming. -/
+/-- Art. 7:600 en 7:610 lid 2: een werk in dienst tegen loon voor zekere tijd voldoet aan beide omschrijvingen. Beide bepalingen gelden
+naast elkaar, dus is het ook een bewaarneming. Een werk dat geen bewaren is, is geen bewaarneming. -/
 theorem art7_600_onderscheid :
-    art7_600_bewaarneming { prestatie := .werk .bewaren true true, tegenprestatie := .geld } {} = false ∧
+    art7_600_bewaarneming { prestatie := .werk .bewaren true true, tegenprestatie := .geld } {} = true ∧
+      art7_610_arbeidsovereenkomst { prestatie := .werk .bewaren true true, tegenprestatie := .geld } = true ∧
       art7_600_bewaarneming { prestatie := .werk .bewaren true false, tegenprestatie := .geld } {} = true ∧
       art7_600_bewaarneming { prestatie := .werk .stoffelijkWerk false false, tegenprestatie := .geen } {} = false := by decide
 
 /-- Art. 7:601 lid 1: loon is verschuldigd als de bewaarnemer de overeenkomst in de uitoefening van zijn beroep of bedrijf is aangegaan.
-De tweede bron, een prijs in geld die partijen bedongen (`Tegenprestatie.geld`), staat niet in lid 1 maar in de overeenkomst. -/
+Alleen het beroep noemt lid 1. -/
 @[artikel "7:601" 1]
-def art7_601_lid1_loon (c : Contract) (beroepOfBedrijf : Bool) : Bool :=
-  beroepOfBedrijf || c.tegenprestatie == .geld
+def art7_601_lid1_loon (beroepOfBedrijf : Bool) : Bool := beroepOfBedrijf
+
+/-- Loon in de zin van 7:617 lid 1: elke tegenprestatie die geen `geen` is, geld of iets in natura. Dit komt niet uit 7:601 lid 1 maar uit
+de overeenkomst zelf. -/
+@[artikel "7:617" 1]
+def bewaarloonBedongen (c : Contract) : Bool := c.tegenprestatie != .geen
+
+/-- Art. 7:601 lid 1 samen met de overeenkomst: loon is verschuldigd bij het beroep, en ook als een tegenprestatie is bedongen. -/
+@[artikel "7:601" 1]
+def art7_601_loonVerschuldigd (c : Contract) (beroepOfBedrijf : Bool) : Bool :=
+  art7_601_lid1_loon beroepOfBedrijf || bewaarloonBedongen c
 
 /-- Art. 7:601 lid 2: is loon verschuldigd en is de hoogte niet door partijen bepaald, dan is het gebruikelijke loon verschuldigd, of bij
 gebreke daarvan een redelijk loon. `gebruikelijk`: het loon op de gebruikelijke wijze berekend, als dat bestaat (feit). `redelijk`: het
@@ -72,19 +83,21 @@ def art7_601_lid2_hoogte (loonVerschuldigd hoogteDoorPartijen : Bool) (gebruikel
 @[artikel "7:601" 3]
 def art7_601_lid3_vergoeding (onkosten inLoonBegrepen schade : Nat) : Nat := onkosten - inLoonBegrepen + schade
 
-/-- Art. 7:601 lid 1 en 2: een bewaarnemer die in zijn beroep bewaart, heeft loon, ook zonder afspraak; zonder beroep en zonder bedongen
-prijs niet. Heeft hij loon, dan is zonder afspraak over de hoogte het gebruikelijke loon de uitkomst, en anders het redelijke. -/
+/-- Art. 7:601 lid 1 en 2: een bewaarnemer die in zijn beroep bewaart, heeft loon, ook zonder afspraak. Een bedongen tegenprestatie
+anders dan `geen` is ook loon. Zonder beroep en zonder bedongen prijs is er geen loon. Heeft hij loon, dan is zonder afspraak over de
+hoogte het gebruikelijke loon de uitkomst, en anders het redelijke. -/
 theorem art7_601_loon :
-    art7_601_lid1_loon bewaringVoorbeeldOmNiet true = true ∧
-      art7_601_lid1_loon bewaringVoorbeeldOmNiet false = false ∧
-      art7_601_lid1_loon { bewaringVoorbeeldOmNiet with tegenprestatie := .geld } false = true ∧
+    art7_601_lid1_loon true = true ∧ art7_601_lid1_loon false = false ∧
+      art7_601_loonVerschuldigd { bewaringVoorbeeldOmNiet with tegenprestatie := .geld } false = true ∧
+      art7_601_loonVerschuldigd { bewaringVoorbeeldOmNiet with tegenprestatie := .anders } false = true ∧
+      art7_601_loonVerschuldigd bewaringVoorbeeldOmNiet false = false ∧
       art7_601_lid2_hoogte true false (some 900) 1000 = some 900 ∧
       art7_601_lid2_hoogte true false none 1000 = some 1000 ∧
       art7_601_lid2_hoogte true true (some 900) 1000 = none ∧
       art7_601_lid2_hoogte false false (some 900) 1000 = none := by decide
 
-/-- Art. 7:601 lid 1: zonder beroep en zonder bedongen prijs is de bewaring om niet, en ontstaat er geen loon; het beroep alleen maakt het loon. -/
-theorem art7_601_lid1_om_niet : ∀ b : Bool, art7_601_lid1_loon bewaringVoorbeeldOmNiet b = b := by decide
+/-- Art. 7:601 lid 1: zonder beroep en zonder bedongen prijs is de bewaring om niet, en ontstaat er geen loon. -/
+theorem art7_601_lid1_om_niet : ∀ b : Bool, art7_601_loonVerschuldigd bewaringVoorbeeldOmNiet b = b := by decide
 
 /-- Art. 7:601 lid 3: het deel van de onkosten dat in het loon zit, wordt niet vergoed; de schade komt er altijd bij. -/
 theorem art7_601_lid3_grenzen :
@@ -114,10 +127,10 @@ def art7_603_lid2_onderbewaring (toestemming inBelangBewaargeverNoodzakelijk : B
 
 /-- Art. 7:603 lid 3: de bewaarnemer is voor een onderbewaarnemer op gelijke wijze aansprakelijk als voor eigen gedragingen, tenzij de
 bewaring niet tegen loon geschiedt en hij tot onderbewaring genoodzaakt was door omstandigheden die hem niet zijn toe te rekenen. Of de
-bewaring tegen loon is, volgt uit 7:601 (`art7_601_lid1_loon`). -/
+bewaring tegen loon is, volgt uit 7:601 (`art7_601_loonVerschuldigd`). Hier is alleen de bevrijding gemodelleerd, niet het bedrag. -/
 @[artikel "7:603" 3]
 def art7_603_lid3_aansprakelijk (c : Contract) (beroepOfBedrijf genoodzaaktDoorNietToerekenbareOmstandigheden : Bool) : Bool :=
-  art7_601_lid1_loon c beroepOfBedrijf || !genoodzaaktDoorNietToerekenbareOmstandigheden
+  art7_601_loonVerschuldigd c beroepOfBedrijf || !genoodzaaktDoorNietToerekenbareOmstandigheden
 
 /-- Art. 7:603 lid 1 en 2: gebruik en onderbewaring kunnen alleen met toestemming of op de genoemde gronden. -/
 theorem art7_603_gebruik_en_onderbewaring :
@@ -129,11 +142,13 @@ theorem art7_603_gebruik_en_onderbewaring :
 /-- Art. 7:603 lid 1 en 2: gebruik of onderbewaring is alleen geoorloofd met toestemming of op een van de andere gronden. -/
 theorem art7_603_lid1_alleenAls : ∀ t n : Bool, art7_603_lid1_gebruik t n = true → t = true ∨ n = true := by decide
 
-/-- Art. 7:603 lid 3: een gratis bewaarnemer die door niet-toerekenbare omstandigheden moest onderbewaren, is niet aansprakelijk; tegen
-loon, of zonder die noodzaak, wel. Een beroepsbewaarnemer heeft loon en blijft aansprakelijk. -/
+/-- Art. 7:603 lid 3: een gratis bewaarnemer die door niet-toerekenbare omstandigheden moest onderbewaren, is niet aansprakelijk. Tegen
+loon, ook met een andere tegenprestatie dan geen, of zonder die noodzaak, blijft hij aansprakelijk. Een beroepsbewaarnemer heeft loon en
+blijft aansprakelijk. -/
 theorem art7_603_lid3_uitzondering :
     art7_603_lid3_aansprakelijk bewaringVoorbeeldOmNiet false true = false ∧
       art7_603_lid3_aansprakelijk { bewaringVoorbeeldOmNiet with tegenprestatie := .geld } false true = true ∧
+      art7_603_lid3_aansprakelijk { bewaringVoorbeeldOmNiet with tegenprestatie := .anders } false true = true ∧
       art7_603_lid3_aansprakelijk bewaringVoorbeeldOmNiet false false = true ∧
       art7_603_lid3_aansprakelijk bewaringVoorbeeldOmNiet true true = true := by decide
 
@@ -177,12 +192,13 @@ theorem art7_605_lid2_grenzen :
       art7_605_lid2_tijdstip 50 (some 40) (some 45) true true true = 40 ∧
       art7_605_lid2_tijdstip 50 none (some 45) true true true = 50 := by decide
 
-/-- Art. 7:605 lid 2: het tijdstip van de kantonrechter geldt alleen als gewichtige redenen, een verzoek en geen gerechtelijke bewaring samen komen. -/
+/-- Art. 7:605 lid 2: het tijdstip van de kantonrechter geldt alleen als gewichtige redenen, een verzoek en geen gerechtelijke bewaring
+samen komen. -/
 theorem art7_605_lid2_alleenMet :
     ∀ g v gb : Bool, art7_605_lid2_tijdstip 50 (some 40) (some 45) g v gb = 45 → g = true ∧ v = true ∧ gb = false := by decide
 
 /-- Art. 7:605 lid 3: de teruggave is op de plaats waar de zaak volgens de overeenkomst moet worden bewaard, tenzij de overeenkomst een
-andere plaats aanwijst. Dezelfde vorm als art. 6:41. -/
+andere plaats aanwijst. -/
 @[artikel "7:605" 3]
 def art7_605_lid3_plaats {Plaats : Type} (bewaarplaats : Plaats) (anderePlaats : Option Plaats) : Plaats :=
   anderePlaats.getD bewaarplaats
@@ -191,36 +207,48 @@ def art7_605_lid3_plaats {Plaats : Type} (bewaarplaats : Plaats) (anderePlaats :
 theorem art7_605_lid3_voorbeeld :
     art7_605_lid3_plaats (Plaats := Nat) 3 (some 7) = 7 ∧ art7_605_lid3_plaats (Plaats := Nat) 3 none = 3 := by decide
 
-/-- Art. 7:605 lid 4: de bewaarnemer geeft de zaak terug in de staat waarin hij haar heeft ontvangen. `gelijkAanOntvangst`: een feit. Strikt
-gelezen is elke andere staat niet nagekomen; zie de README. -/
+/-- Art. 7:605 lid 4: de bewaarnemer geeft de zaak terug in de staat waarin hij haar heeft ontvangen. Is de zaak zo teruggegeven
+(`gelijkAanOntvangst`, een feit), dan is de prestatie op de teruggavedag nagekomen (`Tekortkoming.nagekomen`). Zo niet, dan blijft zij
+openstaand. Strikt gelezen is elke andere staat niet nagekomen; zie de README. -/
 @[artikel "7:605" 4]
-def art7_605_lid4_nagekomen (gelijkAanOntvangst : Bool) : Bool := gelijkAanOntvangst
+def art7_605_lid4_nagekomen (gelijkAanOntvangst : Bool) (teruggaveDag : Dag) : Option Dag :=
+  if gelijkAanOntvangst then some teruggaveDag else none
 
-/-- Art. 7:605 lid 4 met 6:74 en 6:75: een andere staat bij teruggave is een niet-nagekomen verplichting, maar zonder schuld is zij niet
-schadeplichtig. Met schuld (7:602) wel. -/
-theorem art7_605_lid4_zonderSchuld :
-    art7_605_lid4_nagekomen false = false ∧
-      (bewaringVoorbeeldTekortkoming {}).schadeplichtig 5 = false ∧
-      (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)).schadeplichtig 5 = true := by decide
+/-- Art. 7:605 lid 4 met 6:74 en 6:75: een teruggave in een andere staat laat de prestatie openstaand. Met schuld (7:602) is dat
+schadeplichtig; zonder schuld niet. Is de zaak in de ontvangen staat teruggegeven, dan is er geen schadeplicht meer. -/
+theorem art7_605_lid4_openstaand :
+    ({ bewaringVoorbeeldTekortkoming (art7_602_oorzaak false) with nagekomen := art7_605_lid4_nagekomen false 3 }).openstaand 5 = true ∧
+      ({ bewaringVoorbeeldTekortkoming (art7_602_oorzaak false) with nagekomen := art7_605_lid4_nagekomen true 3 }).openstaand 5 = false ∧
+      ({ bewaringVoorbeeldTekortkoming (art7_602_oorzaak false) with nagekomen := art7_605_lid4_nagekomen false 3 }).schadeplichtig 5 = true ∧
+      ({ bewaringVoorbeeldTekortkoming {} with nagekomen := art7_605_lid4_nagekomen false 3 }).schadeplichtig 5 = false ∧
+      ({ bewaringVoorbeeldTekortkoming (art7_602_oorzaak false) with nagekomen := art7_605_lid4_nagekomen true 3 }).schadeplichtig 5 = false := by
+  decide
 
-/-- Art. 7:606: twee of meer personen die samen een zaak in bewaring hebben genomen, zijn hoofdelijk verbonden tot teruggave en tot
-vergoeding van de schade bij tekortschieten, tenzij de tekortkoming aan geen van hen kan worden toegerekend. Lezing: "tenzij" geldt voor
-beide onderdelen; zie de README. Zonder hoofdelijkheid geldt de gewone verdeling van art. 6:6. -/
-@[artikel "7:606"]
-def art7_606_verdeling (aantalBewaarnemers : Nat) (tekortkomingToerekenbaar : Bool) : VerdelingAansprakelijkheid :=
+/-- Art. 7:606 en 6:6 lid 2: de teruggave van één zaak is ondeelbaar, zodat ieder van de bewaarnemers voor het geheel verbonden is. De
+uitkomst is hoofdelijk, ook zonder tekortkoming. Lezing: de "tenzij" van 7:606 geldt alleen voor de schadevergoeding, omdat de
+ondeelbaarheid de teruggave al hoofdelijk maakt; zie de README. Bij twee of meer bewaarnemers. -/
+@[artikel "7:606", artikel "6:6" 2]
+def art7_606_teruggave : VerdelingAansprakelijkheid := art6_6_verdeling true none none false
+
+/-- Art. 7:606 en 6:6 lid 1 en 2: schadevergoeding bij tekortschieten is hoofdelijk, tenzij de tekortkoming aan geen van hen kan worden
+toegerekend; dan gelden gelijke delen (6:6 lid 1). `tekortkomingToerekenbaar`: de tekortkoming is toerekenbaar aan ten minste één van
+hen. -/
+@[artikel "7:606", artikel "6:6" 1, artikel "6:6" 2]
+def art7_606_schade (aantalBewaarnemers : Nat) (tekortkomingToerekenbaar : Bool) : VerdelingAansprakelijkheid :=
   art6_6_verdeling false
     (if decide (2 ≤ aantalBewaarnemers) && tekortkomingToerekenbaar then some .hoofdelijk else none) none false
 
-/-- Art. 7:606: hoofdelijk bij twee of meer bewaarnemers met een toerekenbare tekortkoming; anders gelijke delen. -/
+/-- Art. 7:606: de teruggave is hoofdelijk, en de schade bij twee of meer bewaarnemers alleen met een toerekenbare tekortkoming. -/
 theorem art7_606_hoofdelijk :
-    art7_606_verdeling 2 true = .hoofdelijk ∧ art7_606_verdeling 3 true = .hoofdelijk ∧
-      art7_606_verdeling 2 false = .gelijk ∧ art7_606_verdeling 1 true = .gelijk :=
-  ⟨rfl, rfl, rfl, rfl⟩
+    art7_606_teruggave = .hoofdelijk ∧
+      art7_606_schade 2 true = .hoofdelijk ∧ art7_606_schade 3 true = .hoofdelijk ∧
+      art7_606_schade 2 false = .gelijk ∧ art7_606_schade 1 true = .gelijk :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Art. 7:606: hoofdelijkheid bestaat alleen als de tekortkoming aan een van hen toerekenbaar is. -/
-theorem art7_606_alleenBijTekortkoming : ∀ tb : Bool, art7_606_verdeling 2 tb = .hoofdelijk → tb = true := by
+/-- Art. 7:606: hoofdelijkheid van de schade bestaat alleen als de tekortkoming aan een van hen toerekenbaar is. -/
+theorem art7_606_alleenBijTekortkoming : ∀ tb : Bool, art7_606_schade 2 tb = .hoofdelijk → tb = true := by
   intro tb h
-  cases tb <;> simp_all [art7_606_verdeling, art6_6_verdeling]
+  cases tb <;> simp_all [art7_606_schade, art6_6_verdeling]
 
 /-- Art. 7:607 lid 2: lid 1 is niet van toepassing op registergoederen. Wat een registergoed is, volgt uit Boek 3 (art. 3:10, `Goed.registergoed`).
 -/
@@ -248,43 +276,54 @@ behoren te weten dat zijn wederpartij niet bevoegd was de zaak aan hem in bewari
 @[artikel "7:608" 4]
 def art7_608_lid4_inroepbaar (wistOfBehoordeTeWeten : Bool) : Bool := !wistOfBehoordeTeWeten
 
-/-- Art. 7:608 lid 1 tot en met 3: de aansprakelijkheid buiten overeenkomst (art. 6:162, hier gerekend met de gedraging, de schuld, de
-toerekening en de schade) is niet verder dan als wederpartij uit de overeenkomst, `schadeplichtig` uit art. 6:74. Is de grens niet
-inroepbaar (lid 4), dan telt de aansprakelijkheid buiten overeenkomst alleen. -/
+/-- De grens van 7:608 lid 1 tot en met 3: de aansprakelijkheid buiten overeenkomst (art. 6:162, hier gerekend met de gedraging, de schuld,
+de toerekening en de schade) gaat niet verder dan die als wederpartij uit de overeenkomst (`schadeplichtig`, art. 6:74). Is de grens niet
+inroepbaar (lid 4), dan geldt alleen de aansprakelijkheid buiten overeenkomst. -/
 def art7_608_grens (g : Gedraging) (schuld voorZijnRekening schade : Bool) (inroepbaar : Bool)
     (t : Tekortkoming) (d : Dag) : Bool :=
   art6_162_lid1_schadevergoeding g (art6_162_lid3_toerekenbaar schuld voorZijnRekening) schade &&
     (!inroepbaar || t.schadeplichtig d)
 
-/-- Art. 7:608 lid 1: de bewaargever die buiten overeenkomst wordt aangesproken, krijgt niet meer dan de wederpartij uit de overeenkomst. -/
+/-- Art. 7:608 lid 1: een onderbewaarnemer die door een bewaargever buiten overeenkomst voor de geleden schade wordt aangesproken, is
+niet verder aansprakelijk dan als wederpartij bij de overeenkomst waarbij de bewaargever de zaak in bewaring gaf. `t`: de tekortkoming van
+de onderbewaarnemer, gerekend als was hij bewaarnemer. -/
 @[artikel "7:608" 1]
-def art7_608_lid1_bewaargever (g : Gedraging) (schuld voorZijnRekening schade : Bool) (inroepbaar : Bool)
+def art7_608_lid1_onderbewaarnemerTegenBewaargever (g : Gedraging) (schuld voorZijnRekening schade : Bool) (inroepbaar : Bool)
     (t : Tekortkoming) (d : Dag) : Bool :=
   art7_608_grens g schuld voorZijnRekening schade inroepbaar t d
 
-/-- Art. 7:608 lid 2: een derde die geen bewaargever is, krijgt niet meer dan de bewaargever uit de overeenkomst zou krijgen. -/
+/-- Art. 7:608 lid 2: een bewaarnemer die buiten overeenkomst door een derde wordt aangesproken, wanneer die derde geen bewaargever is.
+Die derde is hier de eiser. De bewaarnemer is niet verder aansprakelijk dan als wederpartij van de bewaargever uit de met deze gesloten
+overeenkomst. -/
 @[artikel "7:608" 2]
 def art7_608_lid2_derde (g : Gedraging) (schuld voorZijnRekening schade : Bool) (inroepbaar : Bool)
     (t : Tekortkoming) (d : Dag) : Bool :=
   art7_608_grens g schuld voorZijnRekening schade inroepbaar t d
 
-/-- Art. 7:608 lid 3: een onderbewaarnemer die door zo'n derde wordt aangesproken, is niet verder aansprakelijk dan als bewaarnemer op grond
-van lid 2. -/
+/-- Art. 7:608 lid 3: een onderbewaarnemer die door zo'n derde, de eiser van lid 2, wordt aangesproken, is niet verder aansprakelijk dan
+als bewaarnemer op grond van lid 2. -/
 @[artikel "7:608" 3]
 def art7_608_lid3_onderbewaarnemer (g : Gedraging) (schuld voorZijnRekening schade : Bool) (inroepbaar : Bool)
     (t : Tekortkoming) (d : Dag) : Bool :=
   art7_608_lid2_derde g schuld voorZijnRekening schade inroepbaar t d
 
-/-- Art. 7:608 lid 1 en 4: de grens van de overeenkomst geldt alleen als zij inroepbaar is. Een bewaarnemer die de zorg in acht nam (7:602)
-is als wederpartij niet aansprakelijk, dus valt een gegronde vordering buiten overeenkomst bij hem weg, tenzij hij de grens niet kan
-inroepen. -/
+/-- Art. 7:608 lid 1 en 4: de grens van de overeenkomst geldt alleen als zij inroepbaar is. Een onderbewaarnemer die de zorg in acht nam
+(7:602) is als wederpartij niet aansprakelijk, dus valt een gegronde vordering buiten overeenkomst bij hem weg, tenzij hij de grens niet
+kan inroepen. -/
 theorem art7_608_grens_voorbeelden :
-    art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = true ∧
-      art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak true)) 5 = false ∧
-      art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false true false (bewaringVoorbeeldTekortkoming (art7_602_oorzaak true)) 5 = true ∧
-      art7_608_lid1_bewaargever bewaringVoorbeeldGedrag false false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = false ∧
-      art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false false true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = false ∧
+    art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = true ∧
+      art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak true)) 5 = false ∧
+      art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true false (bewaringVoorbeeldTekortkoming (art7_602_oorzaak true)) 5 = true ∧
+      art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag false false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = false ∧
+      art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false false true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 5 = false ∧
       art7_608_lid4_inroepbaar true = false ∧ art7_608_lid4_inroepbaar false = true := by decide
+
+/-- Art. 7:608 lid 1 met 6:74 en 6:83: de grens bindt pas vanaf de eerste dag van verzuim, de dag na de termijn. Op de dag van de termijn zelf
+nog niet. -/
+theorem art7_608_pas_na_verzuim :
+    art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 0 = false ∧
+      art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 1 = true := by
+  decide
 
 /-- Art. 7:608 lid 3: de onderbewaarnemer krijgt dezelfde grens als lid 2: met een zorgvuldige bewaarder niet aansprakelijk, met een fout wel. -/
 theorem art7_608_lid3_voorbeeld :
@@ -293,20 +332,13 @@ theorem art7_608_lid3_voorbeeld :
       art7_608_lid3_onderbewaarnemer bewaringVoorbeeldGedrag true false true true
         (bewaringVoorbeeldTekortkoming (art7_602_oorzaak true)) 5 = false := by decide
 
-/-- Art. 7:608 lid 4: is de grens niet inroepbaar, dan telt de vordering buiten overeenkomst onverkort, ook als de bewaarnemer de zorg wel
-in acht nam (de stelling geldt voor elke tekortkoming `t`). -/
+/-- Art. 7:608 lid 4: is de grens niet inroepbaar, dan telt de vordering buiten overeenkomst onverkort, ook als de onderbewaarnemer de zorg
+wel in acht nam (de stelling geldt voor elke tekortkoming `t`). -/
 theorem art7_608_niet_inroepbaar :
-    ∀ (t : Tekortkoming) (d : Dag), art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false true false t d = true := by
+    ∀ (t : Tekortkoming) (d : Dag), art7_608_lid1_onderbewaarnemerTegenBewaargever bewaringVoorbeeldGedrag true false true false t d = true := by
   intro t d
-  simp [art7_608_lid1_bewaargever, art7_608_grens, art6_162_lid1_schadevergoeding, art6_162_lid2_onrechtmatig,
+  simp [art7_608_lid1_onderbewaarnemerTegenBewaargever, art7_608_grens, art6_162_lid1_schadevergoeding, art6_162_lid2_onrechtmatig,
     art6_162_lid3_toerekenbaar, bewaringVoorbeeldGedrag]
-
-/-- Art. 7:608 lid 1 met 6:74 en 6:83: de grens bindt pas vanaf de eerste dag van verzuim, de dag na de termijn. Op de dag van de termijn zelf
-nog niet. -/
-theorem art7_608_pas_na_verzuim :
-    art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 0 = false ∧
-      art7_608_lid1_bewaargever bewaringVoorbeeldGedrag true false true true (bewaringVoorbeeldTekortkoming (art7_602_oorzaak false)) 1 = true := by
-  decide
 
 /-- Art. 7:609 lid 1: de hotelhouder is als bewaarnemer aansprakelijk voor beschadiging of verlies van zaken die een gast met intrek in het
 hotel heeft meegebracht. Zonder gast met intrek, of zaken die niet zijn meegebracht, geldt het niet. -/
@@ -344,13 +376,14 @@ def art7_609_lid3_retentie (gastMetIntrek zaakMeegebracht inMacht : Bool) (logie
     vorderingOntstaan := vorderingOntstaan, inMachtSinds := inMachtSinds }
 
 /-- Art. 7:609 lid 3: het retentierecht van de hotelhouder bestaat alleen voor zaken van de gast met intrek, die hij in zijn macht heeft,
-en alleen zolang er iets openstaat. Ook de som van de posten telt. -/
+en alleen zolang er iets openstaat. Het openstaande bedrag is de som van de vier posten. -/
 theorem art7_609_lid3_retentie_voorbeelden :
     (art7_609_lid3_retentie true true true 100 0 0 0 1 1).magOpschorten = true ∧
       (art7_609_lid3_retentie false true true 100 0 0 0 1 1).magOpschorten = false ∧
       (art7_609_lid3_retentie true false true 100 0 0 0 1 1).magOpschorten = false ∧
       (art7_609_lid3_retentie true true false 100 0 0 0 1 1).magOpschorten = false ∧
       (art7_609_lid3_retentie true true true 0 0 0 0 1 1).magOpschorten = false ∧
-      (art7_609_lid3_retentie true true true 0 0 0 40 1 1).magOpschorten = true := by decide
+      (art7_609_lid3_retentie true true true 0 0 0 40 1 1).magOpschorten = true ∧
+      (art7_609_lid3_retentie true true true 10 20 30 40 1 1).openstaand = 100 := by decide
 
 end Wetgeving.BurgerlijkWetboek

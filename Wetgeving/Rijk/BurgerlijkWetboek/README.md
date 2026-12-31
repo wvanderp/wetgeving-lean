@@ -1296,22 +1296,22 @@ Toestand 9 december 2026 van BWBR0005290. Het bestand is `Boek7/Bewaarneming.lea
 | Artikel | Regel |
 |---|---|
 | 7:600 | `art7_600_bewaarneming` (met 7:400 lid 1, 3:2a lid 2 en 7:610) |
-| 7:601 lid 1 | `art7_601_lid1_loon` |
+| 7:601 lid 1 | `art7_601_lid1_loon` (het beroep); `art7_601_loonVerschuldigd` (met `bewaarloonBedongen`, 7:617 lid 1) |
 | 7:601 lid 2 | `art7_601_lid2_hoogte` |
 | 7:601 lid 3 | `art7_601_lid3_vergoeding` |
 | 7:602 | `art7_602_oorzaak` (zorg als invoer; schuld in de zin van 6:75) |
 | 7:603 lid 1 | `art7_603_lid1_gebruik` |
 | 7:603 lid 2 | `art7_603_lid2_onderbewaring` |
-| 7:603 lid 3 | `art7_603_lid3_aansprakelijk` (met 7:601 lid 1) |
+| 7:603 lid 3 | `art7_603_lid3_aansprakelijk` (met `art7_601_loonVerschuldigd`) |
 | 7:604 | `art7_604_afdracht` |
 | 7:605 lid 1 | `art7_605_lid1_terugteven` |
 | 7:605 lid 2 | `art7_605_lid2_tijdstip` |
 | 7:605 lid 3 | `art7_605_lid3_plaats` |
-| 7:605 lid 4 | `art7_605_lid4_nagekomen` (met 6:74 in `art7_605_lid4_zonderSchuld`) |
-| 7:606 | `art7_606_verdeling` (met `art6_6_verdeling`) |
+| 7:605 lid 4 | `art7_605_lid4_nagekomen` (`Tekortkoming.nagekomen`; zie `art7_605_lid4_openstaand`) |
+| 7:606 | `art7_606_teruggave` (6:6 lid 2), `art7_606_schade` (6:6 lid 1 en 2) |
 | 7:607 lid 1 | `art7_607_lid1_leveringZaken` |
 | 7:607 lid 2 | `art7_607_lid2_registergoed` |
-| 7:608 lid 1 | `art7_608_lid1_bewaargever` (met `art7_608_grens`) |
+| 7:608 lid 1 | `art7_608_lid1_onderbewaarnemerTegenBewaargever` (met `art7_608_grens`) |
 | 7:608 lid 2 | `art7_608_lid2_derde` |
 | 7:608 lid 3 | `art7_608_lid3_onderbewaarnemer` |
 | 7:608 lid 4 | `art7_608_lid4_inroepbaar` |
@@ -1334,6 +1334,10 @@ Elk lid met een norm heeft een regel.
 
 ### Wat niet is gemodelleerd
 
+- 7:600: "toevertrouwt of zal toevertrouwen" is niet gemodelleerd. Het object is de zaak die bewaard wordt; of die al is overgedragen, staat er niet.
+- 7:603 lid 3: de aansprakelijkheid "op gelijke wijze als voor eigen gedragingen" is hier alleen ja of nee. Wat de aansprakelijkheid inhoudt en hoeveel het is, is niet gemodelleerd.
+- 7:605 lid 1: de teruggave-dag is niet gekoppeld aan verzuim (6:82). De regel rekent met de vordering als tijdstip, zonder ingebrekestelling.
+- 7:610 lid 2: wanneer 7:600 tot en met 7:609 botsen met de arbeidsovereenkomst van titel 10, en die dan voorgaat, wordt niet beslist. Deze regels gelden naast 7:610.
 - 7:605 lid 1, tweede deel: het recht van de bewaarnemer op "onverwijlde terugneming". Het tijdstip van lid 2 is er wel, maar niet dit recht.
 - De bevoegde rechter (de kantonrechter van het arrondissement waar de zaak is) en de procedure. "Gerechtelijke bewaring" in 7:605 lid 2 is invoer; de tekst geeft geen artikelnummer, en `WetboekVanBurgerlijkeRechtsvordering` is niet nagegaan.
 - Gedeeltelijke bedragen, "voor zover": 7:601 lid 3 rekent met een getal, 7:603 lid 1 met een Bool. Een deel dat over de grens valt, is niet uitgewerkt.
@@ -1345,8 +1349,8 @@ Elk lid met een norm heeft een regel.
 ### Gekozen lezingen
 
 - **7:600 en dieren**: een dier is een zaak in de zin van 7:600 via 3:2a lid 2. Andere lezing: alleen zaken in de zin van 3:2. De stelling `art7_600_dier` laat het verschil zien.
-- **7:600 en 7:610**: bewaren in dienst tegen loon voor zekere tijd is een arbeidsovereenkomst en geen bewaarneming. Andere lezing: ook de in-dienst-bewaring is een bewaarneming.
-- **7:601 lid 1, bedongen prijs**: loon is verschuldigd bij beroep, en ook bij een bedongen prijs in geld (`Tegenprestatie.geld`). Die tweede bron staat niet in lid 1 maar in de overeenkomst. Andere lezing: lid 1 is het enige geval, en een afgesproken prijs is geen loon in de zin van lid 2.
+- **7:600 en 7:610 lid 2**: bewaren in dienst tegen loon voor zekere tijd voldoet aan beide omschrijvingen. Volgens 7:610 lid 2 gelden de bepalingen naast elkaar, en bij strijd gaat 7:610 voor. Deze regel blijft dus gelden; de strijd zelf is niet beslist. Andere lezing: de in-dienst-bewaring is alleen een arbeidsovereenkomst en valt dan buiten 7:600.
+- **7:601 lid 1 en loon**: lid 1 noemt alleen het beroep. Loon in de zin van 7:617 lid 1 (geld of in natura) is elke tegenprestatie die geen `geen` is; dat komt uit de overeenkomst (`bewaarloonBedongen`), niet uit lid 1. Andere lezing: alleen geld is loon in de zin van 7:601.
 - **7:601 lid 2**: het gebruikelijke loon gaat voor het redelijke loon, en is geen gebruikelijk loon, dan geldt het redelijke. Andere lezing: de rechter bepaalt beide.
 - **7:602**: het niet in acht nemen van de zorg is schuld in de zin van 6:75 (`art7_602_oorzaak`). Andere lezing: schuld is een afzonderlijk oordeel over verwijtbaarheid, en het niet nemen van de zorg is daarvan één feit.
 - **7:603 lid 3**: de uitzondering geldt alleen voor een gratis bewaring waarin de bewaarnemer door niet-toerekenbare omstandigheden moest onderbewaren. Lezing: "genoodzaakt" en "door niet toe te rekenen omstandigheden" zijn één voorwaarde (één vlag), want de tekst koppelt ze met "ten gevolge van".
@@ -1354,7 +1358,7 @@ Elk lid met een norm heeft een regel.
 - **7:605 lid 1 en 2**: een tijdstip in de overeenkomst geldt voor lid 1 (de vordering), en lid 2 gaat daar van uit. Andere lezing: lid 1 is een recht dat geen tijdstip van de overeenkomst opheft.
 - **7:605 lid 2**: het tijdstip van de kantonrechter gaat voor de overeenkomst, alleen met gewichtige redenen, op verzoek, en niet in gerechtelijke bewaring. De stelling `art7_605_lid2_alleenMet` toont de voorwaarden.
 - **7:605 lid 4**: elke afwijkende staat bij teruggave is niet nagekomen. Andere lezing: een verbetering met gebruik dat 7:603 lid 1 toestaat, valt daar buiten. De tekst van lid 4 zegt dat niet.
-- **7:606**: "tenzij" geldt voor de teruggave én de schadevergoeding. Zonder toerekenbare tekortkoming is de verdeling van 6:6 de uitkomst, dus gelijke delen. Andere lezing: de teruggave is altijd hoofdelijk, en alleen de schade hangt van de toerekening af.
+- **7:606**: de teruggave van één zaak is ondeelbaar (6:6 lid 2), dus hoofdelijk ook zonder tekortkoming (`art7_606_teruggave`). De "tenzij" van 7:606 geldt daarom alleen voor de schadevergoeding (`art7_606_schade`), met `tekortkomingToerekenbaar` als toerekenbaar aan ten minste één van hen. Andere lezing: de "tenzij" geldt ook voor de teruggave, die dan zonder tekortkoming gelijke delen zou zijn. Dat botst met 6:6 lid 2.
 - **7:608 lid 1 tot en met 3**: de grens is de schadeplicht van de bewaarnemer als wederpartij (`schadeplichtig`, 6:74). Lid 3 neemt dezelfde tekortkoming als lid 2 voor de onderbewaarnemer. Andere lezing: de onderbewaarnemer heeft een eigen overeenkomst met de bewaarnemer.
 - **7:608 lid 4**: "wist of had behoren te weten" is een feit. Is dat waar, dan vervalt de grens, en de vordering buiten overeenkomst geldt onverkort (`art7_608_niet_inroepbaar`).
 - **7:609 lid 1**: de hotelhouder is als bewaarnemer aansprakelijk als zijn tekortkoming schadeplichtig is (6:74). Andere lezing: de aansprakelijkheid volgt rechtstreeks uit de bewaring, zonder tekortkoming.
@@ -1367,7 +1371,7 @@ Elk lid met een norm heeft een regel.
 
 ### Breekproef
 
-Op 31 december 2026 is met `breek.sh --alles` (`tools/breek.py --alles`) elke verandering in `Bewaarneming.lean` gemaakt: 40 veranderingen. In de eerste ronde zijn 35 gevangen en 5 gemist. Twee daarvan waren echte gaten: de grens van 7:608 binnen de termijn (`art7_608_pas_na_verzuim`, een stelling op de dag van verzuim) en de onderbewaarnemer (`art7_608_lid3_voorbeeld`, toegevoegd). Na de nieuwe stelling zijn 36 gevangen en 4 gemist. De vier gemiste veranderen geen uitkomst van een regel: twee zijn een vlag van de voorbeeldbewaring `bewaringVoorbeeldOmNiet` (de arbeidsovereenkomst vereist beide vlaggen), één is `opeisbaar` van de voorbeeldtekortkoming (de termijngrond gebruikt die niet), en één is `bijRechtsopvolging` in 7:606 (beide opties zijn `none`, dus de uitkomst blijft `gelijk`).
+Op 31 december 2026 is met `breek.sh --alles` elke verandering in `Bewaarneming.lean` gemaakt: 40 veranderingen, 35 gevangen en 5 gemist. In de eerste ronde waren er 35 gevangen en 5 gemist; de grens binnen de termijn (`art7_608_pas_na_verzuim`) en de onderbewaarnemer (`art7_608_lid3_voorbeeld`) zijn daarna als stelling toegevoegd. Na de tegenlezing is 7:606 herzien (`art7_606_teruggave`, ondeelbaar); de verandering van `ondeelbaar` wordt door `art7_606_hoofdelijk` gevangen. De vijf gemiste veranderen geen uitkomst van een regel: twee zijn een vlag van de voorbeeldbewaring `bewaringVoorbeeldOmNiet` (7:600 kijkt daar niet naar), één is `opeisbaar` van de voorbeeldtekortkoming (de termijngrond gebruikt die niet), en twee zijn `bijRechtsopvolging` in 7:606 (bij beide opties is de uitkomst hetzelfde).
 
 ## Interpretatiekeuzes
 
