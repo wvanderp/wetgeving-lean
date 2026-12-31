@@ -404,4 +404,18 @@ def art4_129_uitstel (g : GiftBijDode) (alUitgevoerd : Bool) (bevoordeelde : Uit
 theorem art4_129_vriendin (w : Bool) : art4_129_uitstel (.verblijvingsbeding false w) false (.levensgezel true true) true = true ∧ art4_129_uitstel (.verblijvingsbeding false w) false (.levensgezel true false) true = false ∧
     art4_129_uitstel (.verzekering true) false .echtgenoot false = false := by cases w <;> decide
 
+/-- **Regelt het testament wie een legaat overneemt, of verzet de aard van de prestatie zich ertegen, dan gaat het niet vanzelf over.** -/
+theorem art4_118_andersGeregeld (w : WeggevallenBelaste) (b : Bool) : w.opvolger true b = none ∧ w.opvolger b true = none := by cases w <;> cases b <;> decide
+
+/-- Een nicht die niets met het legaat te maken heeft, hoeft niemand te berichten; een executeur die treuzelt met het bericht, schiet tekort. -/
+theorem art4_119_treuzelen (a : Bool) (g : Option (Kennisgeving × Bool)) : Legaatbetrokkene.ander.voldaan a g = true ∧ Legaatbetrokkene.executeur.voldaan true (some (.aanLegataris, false)) = false ∧ Legaatbetrokkene.executeur.voldaan true (some (.aanLegataris, true)) = true ∧
+    Legaatbetrokkene.executeur.voldaan false (some (.aanKantonrechter, false)) = true := by cases a <;> cases g <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Kiest de legataris de waarde na aftrek, dan krijgt hij het goed niet meer. -/
+theorem art4_122_nietMeer (w v : Nat) : (Verminderkeuze.niets.gevolg w v).1 = false := rfl
+
+/-- Op de dag dat de wijziging ingaat, geldt zij al. -/
+theorem art4_123_eersteDag : let e : Erfrechtwijziging := { werktVanaf := 100, uitspraak := { uitspraak := 200, uitstapTot := some 230 }, naarBedoelingErflater := true }
+    e.stand 100 300 = e.uitspraak.stand 300 ∧ e.stand 100 300 ≠ .ongewijzigd ∧ e.stand 99 300 = .ongewijzigd := by decide
+
 end Wetgeving.BurgerlijkWetboek

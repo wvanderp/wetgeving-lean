@@ -489,4 +489,29 @@ theorem art4_73_teLaat : let o := Datum.nr ⟨2026, 1, 12⟩
     (Nagelaten.legaat { opeisbaarOp := some (Datum.nr ⟨2026, 7, 13⟩) }).vrijTeVerwerpen o = false ∧ (Nagelaten.legaat { opeisbaarOp := some (Datum.nr ⟨2026, 7, 14⟩) }).vrijTeVerwerpen o = true ∧
     (Nagelaten.legaat { medeErfgenaamNaVerdeling := true }).vrijTeVerwerpen o = true := by decide +kernel
 
+/-- Zonder echtgenoot tellen alleen de kinderen. -/
+theorem art4_64_alleenKinderen (k d : Nat) : art4_64_aantal false k d = k + d ∧ art4_64_aantal true k d = k + d + 1 := by simp [art4_64_aantal]; omega
+
+/-- **Een gift om het kind te benadelen telt altijd mee, en een herroepbare ook**, hoe lang geleden ook. Levert een woonrecht nog € 1 aan genot, dan werkte de gift na de dood. -/
+theorem art4_67_langGeleden : let g : Gift := { vorm := .gewoon 5000, prestatie := Datum.nr ⟨2000, 1, 1⟩ }; let o := Datum.nr ⟨2026, 1, 1⟩
+    g.inAanmerking o = false ∧ { g with kennelijkBenadelend := true }.inAanmerking o = true ∧ { g with herroepbaarOfInkortbaar := true }.inAanmerking o = true ∧ { g with vorm := .tegenRechtOpLeven 5000 1 1 }.inAanmerking o = true := by decide +kernel
+
+/-- Een gift die als legaat geldt, wordt niet bij de goederen geteld, want zij is er nog; een oude gift ook niet. -/
+theorem art4_65_alsLegaat : let g : Gift := { vorm := .gewoon 5000, prestatie := Datum.nr ⟨2025, 1, 1⟩ }; let o := Datum.nr ⟨2026, 1, 1⟩
+    Boedel.legitimaireMassa { goederen := 1000, schulden := [] } [g] o = 6000 ∧ Boedel.legitimaireMassa { goederen := 1000, schulden := [] } [{ g with alsLegaat := true }] o = 1000 ∧ Boedel.legitimaireMassa { goederen := 1000, schulden := [] } [{ g with prestatie := Datum.nr ⟨2000, 1, 1⟩ }] o = 1000 := by decide +kernel
+
+/-- **Een legaat van een schilderij mag een onterfd kind altijd weigeren zonder dat het van zijn legitieme afgaat**, ook na jaren. -/
+theorem art4_73_schilderij (w : Nat) (o v : Dag) (t : Option Dag) : Nagelaten.anderLegaat.aftrek w o (some v) t = 0 := by simp [Nagelaten.aftrek, Nagelaten.vrijTeVerwerpen, Nagelaten.termijnGeldt]
+
+/-- Op de laatste dag kan het kind nog zekerheid vragen; heeft de rechter niets bevolen, dan is er niets uitgebleven. -/
+theorem art4_74_laatsteDag : let o := Datum.nr ⟨2026, 1, 12⟩; let z : Termijnenzekerheid := { verzochtOp := Datum.nr ⟨2026, 4, 13⟩, bevolenTot := some (Datum.nr ⟨2026, 6, 1⟩) }
+    (legitiemetermijn o 3 none) = some (Datum.nr ⟨2026, 4, 13⟩) ∧ z.uitgebleven o (Datum.nr ⟨2026, 6, 2⟩) = true ∧ { z with bevolenTot := none }.uitgebleven o (Datum.nr ⟨2026, 6, 2⟩) = false := by decide +kernel
+
+/-- Wie het bewind niet betwist, of nog geen uitspraak heeft, krijgt geen geld ineens. -/
+theorem art4_75_nietBetwist (o : Dag) (t g u : Option Dag) : ({ betwistOp := none, oordeel := .nietBewezen, uitspraakGewijsde := u, geldGevraagdOp := g } : Bewindgeschil).gevolg o t = .blijftZo ∧ ({ betwistOp := g, oordeel := .nietBewezen, geldGevraagdOp := g } : Bewindgeschil).gevolg o t = .blijftZo := by
+  constructor <;> cases legitiemetermijn o 3 t <;> simp_all [Bewindgeschil.gevolg]
+
+/-- Een kind dat zelf erfgenaam is, vraagt de executeur niet via dit artikel om inlichtingen. -/
+theorem art4_78_zelfErfgenaam (b : Bool) : (Boedelhouder.executeur b).aanspreekbaar true = false ∧ (Boedelhouder.executeur true).aanspreekbaar false = true := by cases b <;> decide
+
 end Wetgeving.BurgerlijkWetboek

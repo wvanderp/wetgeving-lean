@@ -16,7 +16,7 @@ theorem art1_12_schenkingsbewind (d : Dag) (a : Bool) : let b : Schenkingsbewind
 /-- **Het bewind over een schenking en dat over een erfenis eindigen verschillend als de gever er nog is.** Na een gezamenlijk besluit van gever en ontvanger blijft van het schenkingsbewind alleen het belang van een ander over; bij een erfenis blijft juist het belang van de rechthebbende
 over, want daar beslist hij samen met die ander (art. 4:179 lid 1 en 7:182 lid 2 onder b). -/
 theorem art7_182_art4_179 (d : Dag) (g : Bool) : let belang : Bewindbelang := { rechthebbende := true, ander := true, gemeenschappelijk := g }
-    ({ uitgevoerd := d, belang := belang } : Schenkingsbewind).naBesluit true = { belang with rechthebbende := false } ∧ Bewindseinde.gemeenschappelijkBesluit.rest belang = { belang with ander := false } := ⟨rfl, rfl⟩
+    ({ uitgevoerd := d, belang := belang } : Schenkingsbewind).naBesluit true = { belang with rechthebbende := false } ∧ (Bewindseinde.gemeenschappelijkBesluit true true).rest belang = { belang with ander := false } := ⟨rfl, rfl⟩
 
 /-- Art. 7:177 lid 1 met art. 4:126 lid 1: is deze schenking na het overlijden een legaat voor de inkorting en de schuldeisers? Alleen als zij niet is vervallen en nog moet worden uitgevoerd. -/
 @[artikel "7:177" 1, artikel "4:126" 1]

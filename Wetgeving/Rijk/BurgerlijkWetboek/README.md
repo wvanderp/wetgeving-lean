@@ -162,8 +162,6 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 | 2 | 2:24b (staat in Lean, nog niet gekoppeld) | 1:383, 1:435, 1:452 |
 | 2 | 2:1, 2:44a, 2:291a (staan in Lean, nog niet gekoppeld) | 3:305a, 3:305b |
 | 2 | 2:309, 2:334a | 3:80 |
-| 4 | 4:29, 4:30, 4:34–4:38, 4:63–4:92, 4:126 (staan in Lean, nog niet gekoppeld) | 1:133 |
-| 4 | titel 5 afdeling 7 (staat in Lean, nog niet gekoppeld) | 3:168, 3:221 |
 | 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
 | 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
 | 6 | 6:228–6:230 | 3:199 |
@@ -603,7 +601,7 @@ Alle 234 geldende artikelen hebben een regel; art. 4:99 is vervallen. Bron: BWBR
 | [`VerdelingNalatenschap.lean`](Boek4/VerdelingNalatenschap.lean) | 4:15 lid 3, 4:227–4:233 | toerekening en inbreng |
 
 [`Samenhang/OpheffingEnBeslag.lean`](Samenhang/OpheffingEnBeslag.lean) verbindt art. 1:110 met de bewarende maatregelen van art. 768 Wetboek van Burgerlijke Rechtsvordering.
-[`Samenhang/ErfrechtEnGemeenschap.lean`](Samenhang/ErfrechtEnGemeenschap.lean) verbindt Boek 4 met art. 1:12, 1:94, 1:104 en 3:219, en
+[`Samenhang/ErfrechtEnGemeenschap.lean`](Samenhang/ErfrechtEnGemeenschap.lean) verbindt Boek 4 met art. 1:12, 1:94, 1:104, 1:133, 3:168, 3:219 en 3:221, en
 [`Samenhang/BewindInHandelsregister.lean`](Samenhang/BewindInHandelsregister.lean) met de Handelsregisterwet 2007.
 [`Scenarios/OnterfdeDochter.lean`](Scenarios/OnterfdeDochter.lean) volgt een onterfd kind naast een weduwe.
 
@@ -633,8 +631,12 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 - **4:104**: ook in nood geldt wat 4:95 lid 1 en 2 over lezen en waarmerken zegt.
 - **4:125 lid 1**: een geldlegaat is opeisbaar op de dag nadat zes maanden om zijn, zoals de legitieme. Andere lezing: op de laatste dag zelf.
 - **4:140 lid 1**: de dertig jaar zijn bereikt op de dertigste verjaardag van de sterfdag.
+- **4:159 lid 2**: ontbreekt een verdeling in de uiterste wil, dan gaat wat de kantonrechter over de verdeling van het loon bepaalt voor wat de bewindvoerders afspreken.
 - **4:167**: een bewind dat alleen in een gemeenschappelijk belang is ingesteld, valt onder lid 2; lid 3 geldt pas als het ook voor de rechthebbende zelf is.
 - **4:192 lid 4**: aanvaardt een mede-erfgenaam beneficiair voordat de gestelde termijn afloopt, dan geldt wie blijft zwijgen als beneficiair en niet als zuiver aanvaardend.
+- **4:206 lid 6**: alleen de benoeming komt in de Staatscourant, het einde van de hoedanigheid alleen in het boedelregister.
+- **4:220 lid 1**: de zes maanden voor consignatie lopen vanaf de dag waarop de uitdelingslijst verbindend werd; de wet noemt geen begin.
+- **4:226 lid 1**: na een wettelijke verdeling telt alleen of de echtgenoot de goederen wil; weigert die, dan gaan zij naar de Staat, ook als een kind bereid is.
 - **4:233 lid 2**: wie meer kreeg dan zijn aandeel, valt uit de verdeling weg; de anderen delen de boedel met alleen hun eigen inbreng.
 
 ### Wat bij Boek 4 nog ontbreekt
@@ -657,6 +659,11 @@ Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De hers
 | 4:34, 4:79–4:92 | 32 | een legaat aan een ander wachtte op het overlijden (4:81 lid 2); een clausule voor wie geen contract had werkte (4:82); beide legitimarissen kregen geen gelijk deel (4:87 lid 3); de polis en het gedeeltelijk uitsluiten (4:91); 4:90 lid 2 gold ook voor de weduwe (4:34) |
 | 4:93–4:114 | 20 | een plaatsvervanger aan boord was altijd bevoegd (4:101); een briefje zonder datum was nietig (4:97); de onderhandse noodwil kende geen getuigen, omstandigheden of vernietigbaarheid (4:104, 4:105 en 4:108) |
 | 4:118–4:141 | 30 | een legaat kwam uit de hele nalatenschap in plaats van uit het erfdeel van de belaste (4:120 lid 2); geldlegaten gaven vruchten (4:124); verzuim (4:125 lid 3); een voorwaardelijk geldlegaat verviel na dertig jaar (4:140 lid 2) |
+| 4:116, 4:142–4:152, 4:182–4:189 | ongeveer 45 | een zuiver aanvaard hebbende erfgenaam blokkeerde of beschikte zonder naar het beheer van de executeur te kijken (4:145); wie de rekening krijgt (4:151); schorsing en ontslag (4:149); aansprakelijkheid met het eigen vermogen (4:184 lid 2) |
+| 4:153–4:181 | ongeveer 40 | de volgorde van rechter en afspraak bij het loon (4:159 lid 2); een mondeling besluit hief het bewind op (4:179 lid 2); verwerping werkte terug (4:177 lid 2) |
+| 4:190–4:201, 4:227–4:233 | ongeveer 35 | wie vereffenaar is naast een benoemde (4:195); beraad en gestelde termijn (4:185 en 4:192); inbreng (4:229–4:233) |
+| 4:202–4:226 | ongeveer 64 | het overschot ging ook van erfgenamen-vereffenaars weg, en bij een wettelijke verdeling telden de kinderen mee (4:226 lid 1); niet elke last deelt mee (4:211 lid 1); een te late schuldeiser kon de erfgenamen niet aanspreken (4:220 lid 2); een uitgestelde legitieme stond op de lijst (4:218 lid 4) |
+| 5:91 lid 3 | 1 | het beding werkte ook tegen de erfpachter zelf en zijn erfgenaam alleen als het in de splitsingsakte stond |
 
 De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, bijna alle ontstaan door het herstel; ook die zijn hersteld.
 

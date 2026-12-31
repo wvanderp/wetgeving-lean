@@ -297,4 +297,7 @@ theorem art4_140_veertig : let v : Langlopendevoorwaarde := { soort := .opschort
 /-- **Na een kind of een broer kan ook diens kind erven dat bij het overlijden nog niet geboren was** (art. 4:56 lid 2), en na een vriend het nog ongeboren kind van een vooroverleden broer (lid 3). Rechtstreeks, onder een gewone voorwaarde, kan een ongeborene niets krijgen (art. 4:56 lid 1). -/
 theorem art4_141_ongeboren (b : Bool) : (Bevoordeelde.naEerste true true).kanKrijgen = true ∧ (Bevoordeelde.naEerste false true).kanKrijgen = false ∧ (Bevoordeelde.inPlaatsVanTweede true true true).kanKrijgen = true ∧ art4_137_krijgt false b b = false ∧ Bevoordeelde.nogNietBestaand.kanKrijgen = false := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+/-- **Eenendertig jaar in het testament is al te lang**, en wie geen termijn noemt, schrijft niets ongeldigs. -/
+theorem art4_140_eenendertig (o : Dag) : ({ soort := .opschortend, overleden := o, jarenVolgensTestament := some 31 } : Langlopendevoorwaarde).afwijking = .nietig ∧ ({ soort := .opschortend, overleden := o } : Langlopendevoorwaarde).afwijking = .geldig := ⟨rfl, rfl⟩
+
 end Wetgeving.BurgerlijkWetboek

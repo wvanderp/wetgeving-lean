@@ -414,4 +414,10 @@ theorem art4_54_bedrog : let k : Testamentkennis := { dood := some (Datum.nr ⟨
 theorem art4_54_onbekend (d g : Option Dag) : (Testamentkennis.mk d none g).laatsteDag = none := by
   cases d <;> cases g <;> rfl
 
+/-- Een beding dat gewoon mag, geldt gewoon. -/
+theorem art4_45_gewoonBeding (b : Bool) : Bijkomendbeding.toegestaan.gevolg b = (true, .geldig) := rfl
+
+/-- **Blijft het partnerschap in stand, dan blijft ook wat de ene partner de ander naliet.** Een scheiding van tafel en bed op de dag van het testament zelf doet het wel vervallen. -/
+theorem art4_52_nogGetrouwd (d : Dag) : ({ gemaaktOp := d, bandBijMaken := some .geregistreerd } : Partnerbeschikking).vervalt = false ∧ ({ gemaaktOp := d, bandBijMaken := some .geregistreerd, tafelEnBedOp := some d } : Partnerbeschikking).vervalt = true := by simp [Partnerbeschikking.vervalt, Partnerbegrip.gelijkgesteld]
+
 end Wetgeving.BurgerlijkWetboek

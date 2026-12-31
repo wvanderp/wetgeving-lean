@@ -223,7 +223,7 @@ end Schenkingsbewind
 
 /-- **Vader en zoon kunnen het bewind over de schenking samen opheffen; na een erfenis kan dat niet**, want de erflater leeft niet meer (art. 4:178). Was het bewind er ook voor een ander, dan blijft het voor hem bestaan. -/
 theorem art7_182_samenOpheffen (d : Dag) (m : Bool) : ({ uitgevoerd := d } : Schenkingsbewind).geldig = true ∧ ({ uitgevoerd := d, schriftelijkAanbod := false } : Schenkingsbewind).geldig = false ∧ ({ uitgevoerd := d, belang := {} } : Schenkingsbewind).geldig = false ∧ (({ uitgevoerd := d } : Schenkingsbewind).naBesluit true).bestaat = false ∧
-    (({ uitgevoerd := d } : Schenkingsbewind).naBesluit false).bestaat = true ∧ (({ uitgevoerd := d, belang := { rechthebbende := true, ander := true } } : Schenkingsbewind).naBesluit true).bestaat = true ∧ (Bewindseinde.gemeenschappelijkBesluit.rest { rechthebbende := true, ander := m }).bestaat = true := by cases m <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (({ uitgevoerd := d } : Schenkingsbewind).naBesluit false).bestaat = true ∧ (({ uitgevoerd := d, belang := { rechthebbende := true, ander := true } } : Schenkingsbewind).naBesluit true).bestaat = true ∧ ((Bewindseinde.gemeenschappelijkBesluit true true).rest { rechthebbende := true, ander := m }).bestaat = true := by cases m <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Na vijf jaar kan de zoon de rechter vragen om zelf over zijn cadeau te beschikken**, gerekend vanaf de dag dat hij het kreeg, niet vanaf de dood van zijn vader. Een deelgenoot kan een gemeenschappelijk bewind dan opzeggen. -/
 theorem art7_182_vijfJaar : let b : Schenkingsbewind := { uitgevoerd := Datum.nr ⟨2020, 3, 1⟩ }

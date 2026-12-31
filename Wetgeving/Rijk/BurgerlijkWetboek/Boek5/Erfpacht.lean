@@ -244,8 +244,9 @@ inductive Erfpachtbeschikking where
   | overdracht
   /-- Lid 2: splitsen door een deel over te dragen. -/
   | splitsing
-  /-- Lid 3: een appartementsrecht overdragen waarin hij het gebouw splitste; `inSplitsingsakte`: het beding is in de akte van splitsing omschreven. -/
-  | appartementsrecht (inSplitsingsakte : Bool)
+  /-- Lid 3: een appartementsrecht overdragen, toedelen of zelf weer splitsen, waarin hij het gebouw splitste; `inSplitsingsakte`: het beding is in de akte van splitsing omschreven; `tegenBijzondereVerkrijger`: het wordt tegengeworpen aan wie onder bijzondere titel een recht op het appartementsrecht kreeg, zoals een koper, en niet
+  aan de erfpachter zelf of zijn erfgenaam. -/
+  | appartementsrecht (inSplitsingsakte : Bool) (tegenBijzondereVerkrijger : Bool := true)
   /-- Lid 1, tweede zin: executie door schuldeisers. -/
   | executie
   deriving DecidableEq, Repr
@@ -254,8 +255,12 @@ inductive Erfpachtbeschikking where
 @[artikel "5:91" 1, artikel "5:91" 2, artikel "5:91" 3]
 def Erfpachtbeschikking.bedingWerkt (b : Erfpachtbeschikking) (bedingInVestigingsakte : Bool) : Bool := bedingInVestigingsakte && match b with
   | .overdracht | .splitsing => true
-  | .appartementsrecht inAkte => inAkte
+  | .appartementsrecht inAkte bijzondere => inAkte || !bijzondere
   | .executie => false
+
+/-- **Staat het beding niet in de splitsingsakte, dan is een koper van een appartement er niet aan gebonden, maar de erfgenaam van de erfpachter wel** (lid 3, tweede zin). -/
+theorem art5_91_lid3_erfgenaam (b : Bool) : (Erfpachtbeschikking.appartementsrecht false true).bedingWerkt true = false ∧ (Erfpachtbeschikking.appartementsrecht false false).bedingWerkt true = true ∧ (Erfpachtbeschikking.appartementsrecht true b).bedingWerkt true = true ∧ (Erfpachtbeschikking.appartementsrecht b b).bedingWerkt false = false := by
+  cases b <;> decide
 
 /-- Art. 5:91 met 3:83 lid 1: de overdraagbaarheid van de erfpacht. Het beding is een verzet dat de wet toelaat. -/
 @[artikel "5:91" 1, artikel "5:91" 4]

@@ -552,4 +552,24 @@ def art4_34_kantonrechter (artikelnummer : Nat) : Bool := [34, 35, 36, 37].conta
 /-- **Een geschil over de som ineens gaat naar de kantonrechter; voor een geschil over de legitieme zelf zegt de wet dat niet.** -/
 theorem art4_34_rechter : art4_34_kantonrechter 36 = true ∧ art4_34_kantonrechter 80 = false := by decide
 
+/-- **Heeft de weduwe het vruchtgebruik en gaat zij failliet, dan is de legitieme opeisbaar, maar niet eerder dan zes maanden na de dood**; bij een wettelijke verdeling kan dat al op de eerste dag. -/
+theorem art4_81_failliet : let o : Legitiemeopeisbaarheid := { begin' := Datum.nr ⟨2026, 1, 10⟩, vruchtgebruikBestaat := true, langstlevende := { failliet := some (Datum.nr ⟨2026, 1, 10⟩) } }
+    o.opeisbaar (Datum.nr ⟨2026, 3, 1⟩) = false ∧ o.opeisbaar (Datum.nr ⟨2026, 7, 11⟩) = true ∧ { o with langstlevende := {} }.opeisbaar (Datum.nr ⟨2027, 1, 1⟩) = false ∧
+    { o with vruchtgebruikBestaat := false, verdeeldNaar13 := true }.opeisbaar (Datum.nr ⟨2026, 1, 10⟩) = true ∧ { o with vruchtgebruikBestaat := false, verdeeldNaar13 := true }.opeisbaar (Datum.nr ⟨2026, 1, 9⟩) = false := by decide +kernel
+
+/-- Doet niemand iets, dan vervalt de aanspraak; staat het vruchtgebruik op de allerlaatste dag vast, dan niet. -/
+theorem art4_85_laatsteDag : let d := Datum.nr ⟨2026, 1, 10⟩
+    art4_85_lid2_vervalt d none none none = true ∧ art4_85_lid2_vervalt d (some (Datum.nr ⟨2026, 10, 10⟩)) none none = false ∧ art4_85_lid2_vervalt d (some (Datum.nr ⟨2026, 10, 11⟩)) none none = true := by decide +kernel
+
+/-- **De begiftigde kan een kortere termijn stellen, geen langere**: na vijf jaar is het hoe dan ook voorbij. -/
+theorem art4_90_korter : let o := Datum.nr ⟨2026, 1, 10⟩
+    art4_90_inkortenTot o none = Datum.nr ⟨2031, 1, 10⟩ ∧ art4_90_inkortenTot o (some (Datum.nr ⟨2027, 1, 10⟩)) = Datum.nr ⟨2027, 1, 10⟩ ∧ art4_90_inkortenTot o (some (Datum.nr ⟨2031, 6, 1⟩)) = Datum.nr ⟨2031, 1, 10⟩ := by decide +kernel
+
+/-- Een oude gift aan een buurman kan ook voor de sommen ineens niet worden ingekort. -/
+theorem art4_34_oudeGift : let g : Gift := { vorm := .gewoon 5000, prestatie := Datum.nr ⟨2025, 1, 1⟩ }; let o := Datum.nr ⟨2026, 1, 1⟩
+    (art4_34_vatbareGiften [g] o).length = 1 ∧ art4_34_vatbareGiften [{ g with prestatie := Datum.nr ⟨2000, 1, 1⟩ }] o = [] := by decide +kernel
+
+/-- De kantonrechter is er voor precies deze vier artikelen. -/
+theorem art4_34_vier : ((List.range 60).filter art4_34_kantonrechter) = [34, 35, 36, 37] := by decide
+
 end Wetgeving.BurgerlijkWetboek

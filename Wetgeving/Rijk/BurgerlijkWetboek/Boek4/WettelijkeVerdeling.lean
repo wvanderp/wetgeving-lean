@@ -443,4 +443,11 @@ theorem art4_17_eenVanBeide (g v : Bool) : ({ heeftWilsrecht := true, termijnGes
     ({ heeftWilsrecht := true, termijnGesteld := true, vrijBeheer := false, goedkeuringKantonrechter := true } : VroegeBetaling).mag = true ∧ ({ heeftWilsrecht := true, vrijBeheer := v, goedkeuringKantonrechter := g } : VroegeBetaling).mag = false := by
   cases g <;> cases v <;> decide
 
+/-- **Zit moeder in de schuldsanering, dan kan het kind zijn geld opeisen zolang die loopt**; daarna niet meer. -/
+theorem art4_13_sanering : ({ schuldsanering := some 10 } : Langstlevende).vorderingOpeisbaar 20 = true ∧ ({ schuldsanering := some 10, saneringBeeindigd := some 30 } : Langstlevende).vorderingOpeisbaar 29 = true ∧ ({ schuldsanering := some 10, saneringBeeindigd := some 30 } : Langstlevende).vorderingOpeisbaar 30 = false := by decide
+
+/-- Ook wat moeder op de dag van haar verklaring nog betaalde, wordt verrekend. -/
+theorem art4_18_verrekenenOpDeDag : let d := Datum.nr ⟨2026, 4, 1⟩
+    ({ overleden := Datum.nr ⟨2026, 1, 12⟩, verklaring := d, ingeschreven := d } : Ongedaanmaking).verrekening [(d, 900)] [1, 1, 1] = some [300, 300, 300] := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

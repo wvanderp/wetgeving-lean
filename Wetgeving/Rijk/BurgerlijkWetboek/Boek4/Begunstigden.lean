@@ -239,4 +239,11 @@ def art4_62_lid4_afwenden (heeftTegenprestatie : Bool) (a : Afwending) : Bool :=
 theorem art4_62_lid4_tegenprestatie (a : Afwending) : art4_62_lid4_afwenden false a = false ∧ art4_62_lid4_afwenden true { heftNadeelOp := true } = true ∧ art4_62_lid4_afwenden true {} = false ∧
     art4_62_lid4_afwenden true { heftNadeelOp := true, tijdig := false } = false ∧ art4_62_lid4_afwenden true { rechterWijzigt := true } = false ∧ art4_62_lid4_afwenden true { wijzigingVerlangd := true, rechterWijzigt := true } = true := ⟨rfl, by decide, by decide, by decide, by decide, by decide⟩
 
+/-- **De leraar bij wie een minderjarige inwoont en het verzorgingstehuis krijgen niets**, ook geen erfdeel uit dank; een passend legaat voor bewezen diensten mag, en familie tot en met de vierde graad ook. Een nicht in de vijfde graad telt niet meer als familie. -/
+theorem art4_58_59_leraar : let nicht : BandMetErflater := { bloedverwant := some ⟨3, 2⟩ }; let neef : BandMetErflater := { bloedverwant := some ⟨2, 2⟩ }
+    (Vertrouwenspositie.leermeester true true).uitgesloten {} = true ∧ (Vertrouwenspositie.leermeester true false).uitgesloten {} = false ∧ (Vertrouwenspositie.leermeester false true).uitgesloten {} = false ∧
+    (Vertrouwenspositie.leermeester true true).uitgesloten {} (.legaat true) = false ∧ (Vertrouwenspositie.leermeester true true).uitgesloten {} (.legaat false) = true ∧ (Vertrouwenspositie.leermeester true true).uitgesloten neef = false ∧
+    (Vertrouwenspositie.instelling true).uitgesloten {} = true ∧ (Vertrouwenspositie.instelling false).uitgesloten {} = false ∧ (Vertrouwenspositie.instelling true).uitgesloten {} (.legaat true) = false ∧ (Vertrouwenspositie.instelling true).uitgesloten {} (.legaat false) = true ∧
+    (Vertrouwenspositie.instelling true).uitgesloten neef = false ∧ (Vertrouwenspositie.instelling true).uitgesloten nicht = true ∧ (Vertrouwenspositie.instelling true).uitgesloten { aanverwant := some ⟨3, 2⟩ } = true ∧ Vertrouwenspositie.geen.uitgesloten {} = false := by decide
+
 end Wetgeving.BurgerlijkWetboek

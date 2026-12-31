@@ -435,4 +435,10 @@ def art4_27_geldt (betrokken : Bool) (uitgezonderd : List String) (bepaling : St
 /-- **Vader kan zijn stiefzoon wel geld laten erven maar niet de spullen**: zondert hij art. 4:21 uit, dan blijft de rest van de afdeling gelden. -/
 theorem art4_27_uitzondering (u : List String) (b : String) : art4_27_geldt true ["4:21"] "4:21" = false ∧ art4_27_geldt true ["4:21"] "4:13" = true ∧ art4_27_geldt false u b = false := ⟨by decide, by decide, rfl⟩
 
+/-- Is er niets over te dragen, dan is er ook geen vruchtgebruik; draagt de stiefouder een goed uit de nalatenschap over, dan valt dat er altijd onder, en een goed dat voor € 1 van € 2 daaruit is betaald ook. -/
+theorem art4_24_uitDeNalatenschap (s : Bool) : (Verdelingsschuldenaar.ouderLeeft false).houdtVruchtgebruik s = false ∧ Goedherkomst.nalatenschap.valtEronder s = true ∧ (Goedherkomst.inDePlaats 1 1).valtEronder s = true := by cases s <;> decide
+
+/-- **Voor een kind in de schuldsanering beslist de bewindvoerder, met machtiging**; bij surseance is die machtiging er ook nodig. -/
+theorem art4_26_machtiging : Staatkind.schuldsanering.uitoefening = (StaatEchtgenoot.schuldsanering.verklaarder, true) ∧ Staatkind.surseance.uitoefening.2 = true ∧ Staatkind.vorderingOnderBewind.uitoefening.2 = false := by decide
+
 end Wetgeving.BurgerlijkWetboek
