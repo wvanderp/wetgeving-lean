@@ -103,14 +103,18 @@ def Opzeggingsgrond.door : Opzeggingsgrond → OpzeggerBeperktRecht
   | .doorErfpachter _ => .beperktGerechtigde
   | .tekortkoming .. | .volgensAkte .. => .hoofdgerechtigde
 
-/-- Art. 5:87 met 3:81 lid 2 onder d: de opzegging als einde van het recht. De bevoegdheid komt uit de wet of de akte; een ongeldige opzegging heeft niemand die haar kan doen. -/
-@[artikel "5:87" 1, artikel "5:87" 2, artikel "5:87" 3, artikel "3:81" 2]
-def Erfpachtopzegging.alsTenietgaan (o : Erfpachtopzegging) : Tenietgaan := .opzegging o.grond.door (if o.geldig then [o.grond.door] else [])
+/-- Art. 5:87 met 3:81 lid 2 onder d: de opzegging als einde van het recht. De wet of de akte geeft de bevoegdheid (`Opzeggingsgrond.bevoegd`). `none`: er is niet rechtsgeldig opgezegd, omdat het exploot, de termijn of de betekening ontbreekt (art. 5:87 lid 2 en 5:88 lid 1). -/
+@[artikel "5:87" 1, artikel "5:87" 2, artikel "5:87" 3, artikel "5:88" 1, artikel "3:81" 2]
+def Erfpachtopzegging.alsTenietgaan (o : Erfpachtopzegging) : Option Tenietgaan :=
+  if o.exploot && o.termijnGehaald && o.betekendAanAllen then some (.opzegging o.grond.door (if o.grond.bevoegd o.op then [o.grond.door] else [])) else none
 
-/-- **De erfpacht eindigt door opzegging alleen als die geldig is** (art. 3:81 lid 2 onder d en 5:87), wie er ook opzegt. -/
-theorem art5_87_als3_81 (o : Erfpachtopzegging) : o.alsTenietgaan.voltooid = o.geldig ∧ (Opzeggingsgrond.doorErfpachter false).door = .beperktGerechtigde ∧ (Opzeggingsgrond.volgensAkte true false).door = .hoofdgerechtigde := by
-  refine ⟨?_, rfl, rfl⟩
-  cases h : o.geldig <;> simp [Erfpachtopzegging.alsTenietgaan, Tenietgaan.voltooid, h]
+/-- **De erfpacht eindigt door opzegging alleen als die geldig is** (art. 3:81 lid 2 onder d en 5:87), wie er ook opzegt. Een erfpachter die een dag te laat opzegt, is wel bevoegd maar beëindigt niets; sluit de akte zijn opzegging uit, dan mist hij de bevoegdheid. -/
+theorem art5_87_als3_81 (o : Erfpachtopzegging) : o.alsTenietgaan.any (·.voltooid) = o.geldig ∧ (Opzeggingsgrond.doorErfpachter false).door = .beperktGerechtigde ∧ (Opzeggingsgrond.volgensAkte true false).door = .hoofdgerechtigde ∧
+    (let z (uitgesloten : Bool) (tegen : Datum) : Erfpachtopzegging := { grond := .doorErfpachter uitgesloten, op := Datum.nr ⟨2026, 3, 2⟩, tegen := tegen.nr };
+      (z false ⟨2027, 3, 1⟩).alsTenietgaan = none ∧ (z false ⟨2027, 3, 1⟩).grond.bevoegd 0 = true ∧ (z false ⟨2027, 3, 2⟩).alsTenietgaan = some (.opzegging .beperktGerechtigde [.beperktGerechtigde]) ∧ (z true ⟨2027, 3, 2⟩).alsTenietgaan = some (.opzegging .beperktGerechtigde [])) := by
+  refine ⟨?_, rfl, rfl, by decide +kernel⟩
+  cases hb : o.grond.bevoegd o.op <;> cases he : o.exploot <;> cases ht : o.termijnGehaald <;> cases ha : o.betekendAanAllen <;>
+    simp [Erfpachtopzegging.alsTenietgaan, Erfpachtopzegging.geldig, Tenietgaan.voltooid, hb, he, ht, ha]
 
 /-- Art. 5:88 lid 2: de bewaarder weigert de inschrijving als bij tekortschieten de betekeningen niet zijn overgelegd: dan ontbreekt een nodig stuk (art. 3:19 lid 1). De opzegging zelf moet een exploot zijn (lid 1). -/
 @[artikel "5:88" 2]
@@ -136,7 +140,7 @@ theorem art5_88_inschrijven : let o : Erfpachtopzegging := { grond := .tekortkom
 
 /-- **Waarom de bank het moet weten: met de erfpacht verdwijnt haar hypotheek** (art. 3:81 lid 3). Zegt de erfpachter zelf op, dan verdwijnt die ook, en dan hoeft niemand de bank in te lichten. -/
 theorem art5_87_bankOngeweten (op tegen : Dag) (h : jarenLater op 1 ≤ tegen) : let o : Erfpachtopzegging := { grond := .doorErfpachter false, op, tegen, betekendAanIngeschrevenen := [none] }
-    o.geldig = true ∧ o.alsTenietgaan.werktTegenover .rechtOpBeperktRecht = true := by
+    o.geldig = true ∧ o.alsTenietgaan.any (·.werktTegenover .rechtOpBeperktRecht) = true := by
   simp [Erfpachtopzegging.alsTenietgaan, Tenietgaan.voltooid, Erfpachtopzegging.geldig, Erfpachtopzegging.termijnGehaald, Erfpachtopzegging.betekendAanAllen, Opzeggingsgrond.bevoegd, Opzeggingsgrond.isTekortkoming, Tenietgaan.werktTegenover, h]
 
 /-- **Een beding dat de eigenaar sneller laat opzeggen bij wanbetaling is nietig**, ook als het in de akte staat. Voor een andere reden, zoals een bouwplan, kan de akte het wel toestaan, met een jaar opzegtermijn. -/

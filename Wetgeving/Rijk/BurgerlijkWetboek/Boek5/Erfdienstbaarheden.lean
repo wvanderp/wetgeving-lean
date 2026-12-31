@@ -85,13 +85,13 @@ inductive OntstaanErfdienstbaarheid where
 /-- Art. 5:72: is er op dag `op` een erfdienstbaarheid? Verjaring kan te goeder trouw (art. 3:99, tien jaar) en anders na twintig jaar (art. 3:105). -/
 @[artikel "5:72"]
 def OntstaanErfdienstbaarheid.ontstaan (w : OntstaanErfdienstbaarheid) (op : Dag) : Bool := match w with
-  | .vestiging o => (match o.goed with | .beperktRecht .erfdienstbaarheid (.zaak z _) => art3_3_onroerend z | _ => false) && o.geldig
+  | .vestiging o => (match o.goed with | .beperktRecht .erfdienstbaarheid (.zaak z _) => art3_3_onroerend z | _ => false) && { o with handeling := .vestiging }.geldig
   | .verjaring fasen => isVerjaard (art3_99_laatsteDag (.beperktRecht .erfdienstbaarheid voorbeeldGrond) fasen) op ||
       (fasen.head?.any fun f => isVerjaard (art3_105_laatsteDag f.van) op)
 
 /-- **Een handdruk over de schutting geeft geen recht van overpad, twintig jaar bezit ervan wel, en tien jaar als men te goeder trouw was.** Het moet dan wel bezit zijn: wie toestemming heeft, houdt voor een ander (art. 3:111). -/
 theorem art5_72_handdruk (op : Dag) : let recht := Goed.beperktRecht .erfdienstbaarheid voorbeeldGrond; let begin_ := Datum.nr ⟨2004, 2, 8⟩
-    (OntstaanErfdienstbaarheid.vestiging { goed := recht, levering := .akte }).ontstaan op = false ∧ (OntstaanErfdienstbaarheid.vestiging { goed := recht, levering := .akteEnInschrijving }).ontstaan op = true ∧
+    (OntstaanErfdienstbaarheid.vestiging { goed := recht, levering := .akte }).ontstaan op = false ∧ (OntstaanErfdienstbaarheid.vestiging { goed := recht, handeling := .vestiging, levering := .akteEnInschrijving }).ontstaan op = true ∧
     (OntstaanErfdienstbaarheid.verjaring [{ van := begin_ }]).ontstaan (Datum.nr ⟨2014, 2, 9⟩) = true ∧ (OntstaanErfdienstbaarheid.verjaring [{ van := begin_, teGoederTrouw := false }]).ontstaan (Datum.nr ⟨2024, 2, 8⟩) = false ∧
     (OntstaanErfdienstbaarheid.verjaring [{ van := begin_, teGoederTrouw := false }]).ontstaan (Datum.nr ⟨2024, 2, 9⟩) = true := by
   refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
@@ -278,7 +278,7 @@ def Recht.geldtAlsErfeigenaar : Recht → Bool
 /-- Art. 5:84 lid 3 en 5:93 lid 2: vervalt een recht dat een beperkt gerechtigde op de zaak vestigde als zijn eigen recht eindigt? Ja, behalve bij vermenging of afstand, of als de eigenaar bij ingeschreven akte met de vestiging instemde. -/
 @[artikel "5:84" 3, artikel "5:93" 2]
 def onderrechtVervalt (einde : Tenietgaan) (eigenaarStemdeInBijIngeschrevenAkte : Bool) : Bool := match einde with
-  | .vermenging | .afstand _ => false
+  | .vermenging | .afstand .. => false
   | _ => !eigenaarStemdeInBijIngeschrevenAkte
 
 /-- Art. 5:84 lid 2: een erfdienstbaarheid ten behoeve van de zaak blijft juist bestaan als het beperkte recht eindigt, tenzij de vestigingsakte anders bepaalt. -/

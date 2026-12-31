@@ -157,10 +157,9 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 ### Overdracht, bezit en verjaring
 
-- **3:83 lid 2 laat een beding alleen de overdraagbaarheid uitsluiten, lid 3 gaat ervan uit dat ook de verpandbaarheid kan worden uitgesloten.** Of een verbod op alleen verpanding van een particuliere vordering tegen de pandhouder werkt, zegt de tekst niet. Hier wel (`art3_83_strekking`, `art3_228_beding`).
-- **3:89 lid 2 en 3 zeggen niet wat er gebeurt als de leveringsakte de titel of de volmacht niet nauwkeurig vermeldt.** Hier is er dan niet geleverd (`art3_89_akte`).
-- **3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is** (`art3_94_lid5_mondeling`).
-- **3:94 lid 3 zegt niet of de koper bij een stille cessie ook al bij de levering te goeder trouw moet zijn.** Hier telt alleen het tijdstip van de mededeling (`art3_94_lid3_goedeTrouw`).
+- **3:83 lid 2 laat een beding alleen de overdraagbaarheid uitsluiten, lid 3 gaat ervan uit dat ook de verpandbaarheid kan worden uitgesloten.** Of een verbod op alleen verpanding van een particuliere vordering tegen de pandhouder werkt, zegt lid 2 niet. Hier wel, omdat 3:98 de regels over overdracht van overeenkomstige toepassing verklaart op de vestiging van een beperkt recht (`art3_83_strekking`, `art3_228_beding`).
+- **3:89 lid 2 en 3 zeggen niet wat er gebeurt als de leveringsakte de titel of de volmacht niet nauwkeurig vermeldt.** Een gebrek in de voorgeschreven vorm maakt nietig (3:39), maar of deze eisen aan de inhoud vorm zijn, blijft open. Hier is er dan niet geleverd (`art3_89_akte`).
+- **3:94 lid 5 en 3:239 lid 5 zeggen niet wat er gebeurt als de mededeling mondeling is.** Volgens 3:39 is een handeling zonder de voorgeschreven vorm nietig, tenzij uit de wet anders voortvloeit; of het hier om meer dan een ordevoorschrift gaat, blijft open. Hier telt een mondelinge mededeling niet (`art3_94_lid5_mondeling`).
 - **Een erfgenaam te goeder trouw erft de kwade trouw** en begint geen eigen verjaring (3:102, `art3_102_erfgenaam`).
 - **De eigenaar die zijn fiets heimelijk terughaalt, verliest de bezitsactie van de dief** (3:125 lid 2, `art3_125_eigenrichting`).
 

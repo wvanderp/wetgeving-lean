@@ -82,6 +82,12 @@ def art3_238_beschermd (g : Goed) (inMacht : Option Wetenschap) : Bool := g.pand
 /-- **Een stil pandrecht van een onbevoegde is niets waard, hoe goed het vertrouwen van de bank ook was.** Eerst moet de zaak worden afgegeven, en dan moet zij nog steeds te goeder trouw zijn. -/
 theorem art3_238_stil (g : Goed) : art3_238_beschermd g none = false := by simp [art3_238_beschermd]
 
+/-- **Voor een vuistpand op een geleende fiets beslist art. 3:238 en niet art. 3:86 of 3:88**: `Overdracht.verkrijgt` zegt daar dus nee, terwijl de pandhouder te goeder trouw wel een geldig pandrecht heeft. -/
+theorem art3_238_nietArt86 (v : Verkrijgerspositie) : Overdracht.verkrijgt { goed := .beperktRecht .pand voorbeeldFiets, handeling := .vestiging, bevoegd := false, levering := .bezitsverschaffing } v = false ∧ art3_238_beschermd voorbeeldFiets (some {}) = true := by
+  have h : (Goed.beperktRecht .pand voorbeeldFiets).pandVolgensArt3_238 = true := by decide
+  refine ⟨?_, by decide⟩
+  simp [Overdracht.verkrijgt, Overdracht.geldig, Overdracht.beschermd86, Overdracht.beschermd88, Overdracht.valtOnderArt86, h]
+
 /-- Art. 3:238 lid 2: een ouder beperkt recht dat hij op dat moment "kent noch behoort te kennen", komt in rang na zijn pand. Wie goede reden tot twijfel had, geldt als iemand die het behoorde te kennen (art. 3:11). Bij eigendomsoverdracht vervalt zo'n recht (art. 3:86 lid 2), hier zakt het alleen. -/
 @[artikel "3:238" 2]
 def art3_238_gaatVoor (g : Goed) (kendeRecht : Option Wetenschap) : Bool := g.pandAlsZaak && kendeRecht.any (·.teGoederTrouw)
@@ -107,12 +113,17 @@ def art3_238_lid4_nietTegenwerpbaar (e : Cultuurgoedeiser) (ministerArt6_15 : Bo
 
 vereist Erfgoedwet art "6.15" voor art3_238_lid4_nietTegenwerpbaar omdat "art. 3:238 lid 4: de vordering van de minister"
 
-/-- Art. 3:239 lid 4: bij stil pand op een vordering beschermt art. 3:88 alleen wie bij de mededeling nog te goeder trouw is. -/
+/-- Art. 3:239 lid 4: bij stil pand op een vordering beschermt art. 3:88 alleen wie ook bij de mededeling nog te goeder trouw is. Leeskeuze: dat komt bij de goede trouw die art. 3:88 zelf al bij de vestiging vraagt, net als bij stille cessie (`art3_94_goedeTrouwBeslissend`). Andere lezing: alleen het tijdstip van de mededeling telt.
+`bijMededeling`: `none` zolang niet is meegedeeld. -/
 @[artikel "3:239" 4]
-def art3_239_lid4_beschermd (bijMededeling : Option Wetenschap) (oorzaak : OorzaakOnbevoegdheid) : Bool := bijMededeling.any (·.teGoederTrouw) && oorzaak == .gebrekInVroegereTitelOfLevering
+def art3_239_lid4_beschermd (bijVestiging : Wetenschap) (bijMededeling : Option Wetenschap) (oorzaak : OorzaakOnbevoegdheid) : Bool := bijVestiging.teGoederTrouw && bijMededeling.any (·.teGoederTrouw) && oorzaak == .gebrekInVroegereTitelOfLevering
 
-/-- **Wie een vordering stil koopt, is op hetzelfde moment en onder dezelfde voorwaarden beschermd als wie haar stil in pand neemt**: art. 3:94 lid 3 en 3:239 lid 4 vragen allebei goede trouw bij de mededeling. -/
-theorem art3_239_lid4_alsCessie (v : Verkrijgerspositie) : Overdracht.verkrijgt { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } v = art3_239_lid4_beschermd v.bijMededeling v.oorzaak := by
+/-- **Wist de bank bij de akte al dat de vordering niet van de pandgever was, dan helpt het niet dat zij bij de mededeling te goeder trouw lijkt**; hoort zij het tussen akte en mededeling, dan is zij ook niet beschermd. -/
+theorem art3_239_lid4_tweeTijdstippen : let f (a : Wetenschap) (b : Option Wetenschap) := art3_239_lid4_beschermd a b .gebrekInVroegereTitelOfLevering
+    f {} (some {}) = true ∧ f { kende := true } (some {}) = false ∧ f {} (some { kende := true }) = false ∧ f {} none = false ∧ art3_239_lid4_beschermd {} (some {}) .anders = false := by decide
+
+/-- **Wie een vordering stil koopt, is op dezelfde momenten en onder dezelfde voorwaarden beschermd als wie haar stil in pand neemt**: art. 3:94 lid 3 en 3:239 lid 4 vragen allebei goede trouw bij de akte en bij de mededeling. -/
+theorem art3_239_lid4_alsCessie (v : Verkrijgerspositie) : Overdracht.verkrijgt { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } v = art3_239_lid4_beschermd v.wetenschap v.bijMededeling v.oorzaak := by
   have h1 : Overdracht.valtOnderArt86 { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } = false := by decide
   have h2 : Overdracht.inOrdeBuitenBevoegdheid { goed := .vordering .opNaam, bevoegd := false, levering := .authentiekeOfGeregistreerdeAkte } false = true := by decide
   simp [Overdracht.verkrijgt, Overdracht.geldig, Overdracht.beschermd86, Overdracht.beschermd88, Overdracht.voorwaardeLaatToe, art3_84_lid4_isRechthebbende, art3_94_goedeTrouwBeslissend, art3_239_lid4_beschermd, Goed.pandVolgensArt3_238, h1, h2]
@@ -319,13 +330,20 @@ inductive Pandeinde where
 @[artikel "3:258" 1, artikel "3:258" 2]
 def Pandeinde.eindigt : Pandeinde → Bool
   | .terugBijPandgever stil => !stil
-  | .afstand schriftelijk elektronisch => schriftelijk || elektronisch.any (·.alsSchriftelijk)
+  | .afstand schriftelijk elektronisch => Afstandsverklaring.voldoet { schriftelijk, elektronisch }
 
 /-- **Mondeling een pandrecht prijsgeven kan niet, per e-mail alleen als aan alle eisen van art. 6:227a is voldaan.** -/
 theorem art3_258_lid2_vorm (e : ElektronischeVorm) : (Pandeinde.afstand false).eindigt = false ∧ (Pandeinde.afstand true).eindigt = true ∧
     ((Pandeinde.afstand false (some e)).eindigt = true ↔ e = ⟨true, true, true, true⟩) := by
   obtain ⟨a, b, c, d⟩ := e
   cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+/-- **Afstand van pand volgens art. 3:258 lid 2 is ook afstand volgens art. 3:81 lid 2 onder c**, op welk goed het pand ook rust. Is er niet zo geleverd als art. 3:98 vraagt, dan hangt alles van de verklaring af. -/
+theorem art3_258_lid2_alsTenietgaan (g : Goed) (s : Bool) (e : Option ElektronischeVorm) : let o (g : Goed) : Overdracht := { goed := .beperktRecht .pand g, handeling := .afstand, levering := .akte }
+    ((Pandeinde.afstand s e).eindigt = true → (Tenietgaan.afstand (o g) {} (some ⟨s, e⟩)).voltooid = true) ∧ (Tenietgaan.afstand (o voorbeeldFiets) {} (some ⟨s, e⟩)).voltooid = (Pandeinde.afstand s e).eindigt := by
+  have h : Overdracht.geldig { goed := .beperktRecht .pand voorbeeldFiets, handeling := .afstand, levering := .akte } = false := by decide
+  refine ⟨fun hv => ?_, ?_⟩ <;>
+    simp_all [Tenietgaan.voltooid, Pandeinde.eindigt, Overdrachtstitel.geldig, Overdracht.voorwaardeLaatToe, art3_84_lid4_isRechthebbende]
 
 /-- **Geeft de bank van lening het horloge "even" terug, dan is zij haar pand kwijt; een stil pand gaat daardoor niet verloren.** Dat laatste moet ook wel: bij stil pand heeft de pandgever de zaak de hele tijd. -/
 theorem art3_258_horloge : (Pandeinde.terugBijPandgever false).eindigt = true ∧ (Pandeinde.terugBijPandgever true).eindigt = false := by decide

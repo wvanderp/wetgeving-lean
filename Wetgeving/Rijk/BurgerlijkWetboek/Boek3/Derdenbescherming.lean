@@ -15,8 +15,6 @@ registers (art. 3:24–3:26, `OpenbareRegisters.lean`).
 
 namespace Wetgeving.BurgerlijkWetboek
 
-open Kalender (jarenLater)
-
 /-! ## Bescherming tegen onbevoegdheid (art. 3:86 en 3:88) -/
 
 /-- Waarom de vervreemder onbevoegd was (art. 3:88 lid 1). -/
@@ -45,9 +43,9 @@ structure Wegwijzersvraag where
   geld : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 3:87: schendt de verkrijger zijn plicht? Vraagt iemand binnen drie jaar na de verkrijging van wie het goed kwam, dan moet hij onverwijld de nodige gegevens geven, of die hij destijds voldoende mocht achten. Niet voor geld. -/
+/-- Art. 3:87: schendt de verkrijger zijn plicht? Vraagt iemand binnen drie jaar na de verkrijging van wie het goed kwam, dan moet hij onverwijld de nodige gegevens geven, of die hij destijds voldoende mocht achten. Niet voor geld. De drie jaar worden geteld zoals bij art. 3:86 lid 3 (`termijnEinde`). -/
 @[artikel "3:87" 1, artikel "3:87" 2]
-def Wegwijzersvraag.geschonden (w : Wegwijzersvraag) : Bool := decide (w.gevraagdOp ≤ jarenLater w.verkregenOp 3) && !(w.onverwijld && (w.nodigeGegevens || w.destijdsVoldoende)) && !w.geld
+def Wegwijzersvraag.geschonden (w : Wegwijzersvraag) : Bool := decide (w.gevraagdOp ≤ termijnEinde w.verkregenOp 3) && !(w.onverwijld && (w.nodigeGegevens || w.destijdsVoldoende)) && !w.geld
 
 /-- De positie van de verkrijger. -/
 @[artikel "3:86" 1, artikel "3:88" 1]
@@ -83,11 +81,11 @@ def Overdracht.valtOnderArt86 (o : Overdracht) : Bool := o.goed.kern.roerendOfTo
 def Overdracht.beschermd86 (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand := {}) : Bool :=
   o.valtOnderArt86 && o.inOrdeBuitenBevoegdheid s.titelVernietigd && !v.omNiet && v.wetenschap.teGoederTrouw && !v.wegwijzersplichtGeschonden && o.werktTegenOudere s
 
-/-- Welke goede trouw voor art. 3:88 telt. Gewoon die bij de levering; bij een stille cessie die op het tijdstip van de mededeling (art. 3:94 lid 3, laatste zin), zodat er zonder mededeling nog geen beroep op art. 3:88 is. Leeskeuze: het tijdstip van de mededeling komt in de plaats van dat van
-de levering, net als bij stil pand (`art3_239_lid4_beschermd`). Andere lezing: "slechts, indien" is een extra eis, zodat hij op beide tijdstippen te goeder trouw moet zijn. -/
+/-- Welke goede trouw voor art. 3:88 telt. Altijd die bij de levering; bij een stille cessie ook die op het tijdstip van de mededeling (art. 3:94 lid 3, laatste zin), zodat er zonder mededeling nog geen beroep op art. 3:88 is. Leeskeuze: "geldt artikel 88 lid 1 slechts, indien" voegt een eis toe aan
+die van art. 3:88 zelf, net als bij stil pand (`art3_239_lid4_beschermd`). Wil de wet het tijdstip vervangen, dan zegt zij dat, zoals in art. 7:111. Andere lezing: het tijdstip van de mededeling komt in de plaats van dat van de levering. -/
 @[artikel "3:88" 1, artikel "3:94" 3]
 def art3_94_goedeTrouwBeslissend (l : Levering) (bijLevering : Wetenschap) (bijMededeling : Option Wetenschap) : Bool :=
-  if l == .authentiekeOfGeregistreerdeAkte then bijMededeling.any (·.teGoederTrouw) else bijLevering.teGoederTrouw
+  bijLevering.teGoederTrouw && (l != .authentiekeOfGeregistreerdeAkte || bijMededeling.any (·.teGoederTrouw))
 
 /-- Art. 3:88 lid 1: registergoederen, rechten op naam en andere goederen "waarop artikel 86 niet van toepassing is". "Anders dan om niet" staat hier niet. Leeskeuze: art. 3:86 geldt ook niet voor een roerende zaak die met een akte wordt geleverd omdat zij niet in de macht van de vervreemder is
 (art. 3:95); dan kan art. 3:88 gelden. Andere lezing: beslissend is alleen het soort goed. -/
@@ -95,7 +93,7 @@ def art3_94_goedeTrouwBeslissend (l : Levering) (bijLevering : Wetenschap) (bijM
 def Overdracht.beschermd88 (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand := {}) : Bool :=
   !o.valtOnderArt86 && !o.goed.pandVolgensArt3_238 && o.inOrdeBuitenBevoegdheid s.titelVernietigd && art3_94_goedeTrouwBeslissend o.levering v.wetenschap v.bijMededeling && v.oorzaak == .gebrekInVroegereTitelOfLevering
 
-/-- Is de verkrijger op dag `s.op` rechthebbende, bevoegd geleverd of beschermd? Bij een voorwaardelijke verbintenis hangt dat van de voorwaarde af (art. 3:84 lid 4). -/
+/-- Is de verkrijger op dag `s.op` rechthebbende, bevoegd geleverd of beschermd? Bij een voorwaardelijke verbintenis hangt dat van de voorwaarde af (art. 3:84 lid 4). Niet voor pand op een zaak of papier van een onbevoegde: of dat geldig is, zegt `art3_238_beschermd`. -/
 @[artikel "3:84" 1, artikel "3:84" 4, artikel "3:86" 1, artikel "3:88" 1]
 def Overdracht.verkrijgt (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand := {}) : Bool := (o.geldig s.titelVernietigd || o.beschermd86 v s || o.beschermd88 v s) && o.voorwaardeLaatToe s
 
@@ -131,11 +129,11 @@ theorem art3_90_lid2_lener : let bij (g : Goed) (l : Levering) (b : Bool) : Over
     (bij (.vordering .aanToonder) .papier false).verkrijgt {} = false ∧ (bij voorbeeldFiets .bezitsverschaffing true).verkrijgt {} = true ∧ (bij (.vordering .opNaam) .akteEnMededeling true).werktTegenOudere {} = true := by decide
 
 /-- **Wie te goeder trouw tegen betaling vruchtgebruik op een geleende boot krijgt, of een aandeel daarin koopt, is beschermd als een koper van die boot** (art. 3:96 en 3:98). Een pandhouder niet: voor hem geldt art. 3:238. Voor vruchtgebruik van een vordering op naam en voor de huur van een fiets geldt art. 3:86 niet. -/
-theorem art3_98_vruchtgebruikBoot : let o (g : Goed) (l : Levering) : Overdracht := { goed := g, bevoegd := false, levering := l }; let gebrek : Verkrijgerspositie := { oorzaak := .gebrekInVroegereTitelOfLevering }
-    (o (.beperktRecht .vruchtgebruik voorbeeldFiets) .bezitsverschaffing).verkrijgt {} = true ∧ (o (.aandeel voorbeeldFiets) .bezitsverschaffing).verkrijgt {} = true ∧
-    (o (.beperktRecht .pand voorbeeldFiets) .bezitsverschaffing).verkrijgt gebrek = false ∧ (o (.aandeel (.beperktRecht .pand voorbeeldFiets)) .bezitsverschaffing).verkrijgt gebrek = false ∧
+theorem art3_98_vruchtgebruikBoot : let o (g : Goed) (l : Levering) (h : Goederenhandeling := .vestiging) : Overdracht := { goed := g, handeling := h, bevoegd := false, levering := l }; let gebrek : Verkrijgerspositie := { oorzaak := .gebrekInVroegereTitelOfLevering }
+    (o (.beperktRecht .vruchtgebruik voorbeeldFiets) .bezitsverschaffing).verkrijgt {} = true ∧ (o (.aandeel voorbeeldFiets) .bezitsverschaffing .overdracht).verkrijgt {} = true ∧
+    (o (.beperktRecht .pand voorbeeldFiets) .bezitsverschaffing).verkrijgt gebrek = false ∧ (Goed.aandeel (.beperktRecht .pand voorbeeldFiets)).pandVolgensArt3_238 = true ∧
     (o (.beperktRecht .vruchtgebruik (.vordering .opNaam)) .akteEnMededeling).verkrijgt {} = false ∧ (o (.beperktRecht .vruchtgebruik (.vordering .opNaam)) .akteEnMededeling).verkrijgt gebrek = true ∧ (o (.beperktRecht .pand (.vordering .opNaam)) .akteEnMededeling).verkrijgt gebrek = true ∧
-    (o (.beperktRecht .huur voorbeeldFiets) .akteEnMededeling).verkrijgt {} = false ∧ (o (.beperktRecht .huur voorbeeldFiets) .akteEnMededeling).verkrijgt gebrek = true := by decide
+    (o (.beperktRecht .huur voorbeeldFiets) .akteEnMededeling .overdracht).verkrijgt {} = false ∧ (o (.beperktRecht .huur voorbeeldFiets) .akteEnMededeling .overdracht).verkrijgt gebrek = true := by decide
 
 /-- **Bij een huis is het omgekeerd: ook een geschonken huis kan beschermd zijn, maar een koper van een oplichter niet.** Beslissend is waar de fout zat: in een vroegere koop, of in wie er verkocht. -/
 theorem art3_88_huis : let o : Overdracht := { goed := voorbeeldGrond, bevoegd := false, levering := .akteEnInschrijving }
@@ -157,17 +155,19 @@ theorem art3_86_opNaam (o : Overdracht) (v : Verkrijgerspositie) (s : Overdracht
 theorem art3_88_fietsPerAkte : let perAkte : Overdracht := { goed := voorbeeldFiets, bevoegd := false, levering := .akte, omstandigheden := { inMachtVervreemder := false } }; let gebrek : Verkrijgerspositie := { oorzaak := .gebrekInVroegereTitelOfLevering }
     perAkte.verkrijgt gebrek = true ∧ perAkte.verkrijgt {} = false ∧ Overdracht.beschermd88 { goed := voorbeeldFiets, bevoegd := false, levering := .bezitsverschaffing } gebrek = false := by decide
 
-/-- **Bij een stille cessie telt wat de koper wist toen de schuldenaar het hoorde.** Zolang niemand het de schuldenaar vertelde, is de koper niet beschermd; bij een openbare cessie telt de levering. -/
+/-- **Bij een stille cessie moet de koper twee keer te goeder trouw zijn: bij de akte en toen de schuldenaar het hoorde.** Kende hij het gebrek bij de akte, dan helpt het niet dat hij later van niets lijkt te weten. Zolang niemand het de schuldenaar vertelde, is de koper niet beschermd; bij een openbare cessie telt alleen de levering. -/
 theorem art3_94_lid3_goedeTrouw : let o (l : Levering) : Overdracht := { goed := .vordering .opNaam, bevoegd := false, levering := l }; let v (bij : Wetenschap) (later : Option Wetenschap) : Verkrijgerspositie := { wetenschap := bij, bijMededeling := later, oorzaak := .gebrekInVroegereTitelOfLevering }
-    (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v {} none) = false ∧ (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v {} (some {})) = true ∧ (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v {} (some { kende := true })) = false ∧
+    (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v {} none) = false ∧ (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v {} (some {})) = true ∧ (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v {} (some { kende := true })) = false ∧ (o .authentiekeOfGeregistreerdeAkte).verkrijgt (v { kende := true } (some {})) = false ∧
+    (o .akteEnMededeling).verkrijgt (v {} (some { kende := true })) = true ∧
     (o .akteEnMededeling).verkrijgt (v {} none) = true ∧ (o .akteEnMededeling).verkrijgt (v { kende := true } (some {})) = false ∧ (o .authentiekeOfGeregistreerdeAkte).verkrijgt { bijMededeling := some {} } = false := by decide
 
 /-- Art. 3:86 lid 2: vervalt een beperkt recht van een ander bij deze overdracht? Als de verkrijger het "kent noch behoort te kennen" (`wetenschapRecht`; art. 3:11) en de overdracht aan lid 1 voldoet: een geldige titel, een tegenprestatie, levering volgens art. 3:90, 3:91 of 3:93, en een vervreemder die
 bevoegd is of wiens onbevoegdheid lid 1 dekt. Wie zijn wegwijzersplicht schendt, kan zich er niet op beroepen (art. 3:87), en zolang de zaak bij de vervreemder blijft, werkt de levering niet tegen het oudere recht (art. 3:90 lid 2). Bij een opschortende voorwaarde vervalt het recht pas als die is vervuld, ook
-bij papier (art. 3:93). -/
+bij papier (art. 3:93). Leeskeuze: het lid geldt alleen bij overdracht, van het goed zelf of van een aandeel of beperkt recht dat al bestaat. Wordt een beperkt recht gevestigd, dan vervalt het oudere recht hierdoor niet; bij pand zakt het in rang (art. 3:238 lid 2). Andere lezing: via art. 3:98 vervalt het
+ook bij vestiging. -/
 @[artikel "3:86" 2, artikel "3:87" 1, artikel "3:90" 2, artikel "3:93"]
 def art3_86_lid2_vervalt (o : Overdracht) (v : Verkrijgerspositie) (wetenschapRecht : Wetenschap) (s : Overdrachtsstand := {}) : Bool :=
-  o.beschermd86 { v with wetenschap := wetenschapRecht } s && (o.bevoegd || o.beschermd86 v s) && (o.omstandigheden.voorwaarde != some .opschortend || o.voorwaardeLaatToe s)
+  o.handeling == .overdracht && o.beschermd86 { v with wetenschap := wetenschapRecht } s && (o.bevoegd || o.beschermd86 v s) && (o.omstandigheden.voorwaarde != some .opschortend || o.voorwaardeLaatToe s)
 
 /-- **Wie goede reden had om een pandrecht te vermoeden en niets onderzocht, koopt de machine met het pandrecht erop**, ook als onderzoek onmogelijk was (art. 3:11). Wie van niets wist of na onderzoek gerust mocht zijn, krijgt haar vrij; wie haar cadeau kreeg niet. -/
 theorem art3_86_lid2_twijfel (o : Overdracht) (v : Verkrijgerspositie) (s : Overdrachtsstand) (w : Wetenschap) (h : w.redenTotTwijfel = true) (hn : w.twijfelWeggenomen = false ∨ w.onderzoekOnmogelijk = true) : art3_86_lid2_vervalt o v w s = false ∧
@@ -183,6 +183,10 @@ theorem art3_86_lid2_geldigeOverdracht (v : Verkrijgerspositie) : let koop (b : 
     art3_86_lid2_vervalt (koop true .vernietigbaar) {} {} { titelVernietigd := true } = false := by
   refine ⟨?_, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
   simp [art3_86_lid2_vervalt, Overdracht.beschermd86, Overdracht.inOrdeBuitenBevoegdheid, Overdrachtstitel.geldig]
+
+/-- **Wie een fiets koopt, krijgt haar vrij van een onbekend pandrecht; wie er alleen vruchtgebruik op krijgt, laat het pandrecht bestaan.** Wie een bestaand vruchtgebruik of een aandeel koopt, is wel als een koper beschermd. -/
+theorem art3_86_lid2_vestiging : let o (g : Goed) (h : Goederenhandeling) : Overdracht := { goed := g, handeling := h, levering := .bezitsverschaffing }; let recht : Goed := .beperktRecht .vruchtgebruik voorbeeldFiets
+    art3_86_lid2_vervalt (o voorbeeldFiets .overdracht) {} {} = true ∧ art3_86_lid2_vervalt (o recht .vestiging) {} {} = false ∧ (o recht .vestiging).verkrijgt {} = true ∧ art3_86_lid2_vervalt (o recht .overdracht) {} {} = true ∧ art3_86_lid2_vervalt (o (.aandeel voorbeeldFiets) .overdracht) {} {} = true := by decide
 
 /-- **Wie op afbetaling koopt, krijgt de machine pas na de laatste betaling vrij van pand, en wie haar bij de verkoper laat staan pas als hij haar ophaalt.** Voor toonderpapier geldt hetzelfde. Een ontbindende voorwaarde stelt het verval niet uit. -/
 theorem art3_86_lid2_voorwaarde : let o (g : Goed) (l : Levering) (vw : Option Voorwaarde) (blijft : Bool) : Overdracht := { goed := g, levering := l, omstandigheden := { voorwaarde := vw }, blijftBijVervreemder := blijft }; let vervalt (o : Overdracht) (s : Overdrachtsstand) := art3_86_lid2_vervalt o {} {} s
@@ -283,10 +287,11 @@ theorem art3_87_zwijgen (v : Verkrijgerspositie) (w : Wegwijzersvraag) (hv : v.w
   | false => rfl
   | true => simpa [h'] using ((art3_86_voorwaarden v).1 hw).2.2
 
-/-- **Een snel antwoord met wat nodig is, of met wat destijds genoeg leek, redt de koper.** Een laat antwoord niet, en een snel antwoord zonder bruikbare gegevens ook niet. Na drie jaar hoeft hij niets meer te vertellen, en over geld nooit. Verkregen op 9 februari 2021. -/
+/-- **Een snel antwoord met wat nodig is, of met wat destijds genoeg leek, redt de koper.** Een laat antwoord niet, en een snel antwoord zonder bruikbare gegevens ook niet. Na drie jaar hoeft hij niets meer te vertellen, en over geld nooit. Verkregen op 9 februari 2021. De schrikkeldag telt mee zoals bij diefstal (`art3_86_schrikkeldag`). -/
 theorem art3_87_antwoord : let w (gevraagd : Datum) (snel nodig destijds geld : Bool) : Bool := Wegwijzersvraag.geschonden ⟨Datum.nr ⟨2021, 2, 9⟩, gevraagd.nr, snel, nodig, destijds, geld⟩
     w ⟨2024, 2, 9⟩ false false false false = true ∧ w ⟨2024, 2, 10⟩ false false false false = false ∧ w ⟨2024, 2, 9⟩ true true false false = false ∧ w ⟨2024, 2, 9⟩ true false true false = false ∧ w ⟨2024, 2, 9⟩ true false false false = true ∧
-    w ⟨2024, 2, 9⟩ false true true false = true ∧ w ⟨2024, 2, 9⟩ false false false true = false := by decide +kernel
+    w ⟨2024, 2, 9⟩ false true true false = true ∧ w ⟨2024, 2, 9⟩ false false false true = false ∧
+    Wegwijzersvraag.geschonden { verkregenOp := Datum.nr ⟨2025, 2, 28⟩, gevraagdOp := Datum.nr ⟨2028, 2, 29⟩ } = true ∧ Wegwijzersvraag.geschonden { verkregenOp := Datum.nr ⟨2025, 2, 28⟩, gevraagdOp := Datum.nr ⟨2028, 3, 1⟩ } = false := by decide +kernel
 
 /-! ## Cultuurgoederen (art. 3:86a, 3:86b, 3:87a en 3:88 lid 2) -/
 
@@ -307,11 +312,21 @@ def Cultuurgoedeiser.doorbreektBescherming : Cultuurgoedeiser → Bool
   | .eerStaat a b => a && b
   | .eigenaarErfgoedwet b | .unesco b => b
 
+/-- Art. 3:86a, 3:86b lid 1 en 3:88 lid 2: kan de verkrijger zijn bescherming tegen onbevoegdheid (art. 3:86 of 3:88 lid 1) aan deze eiser tegenwerpen? -/
+@[artikel "3:86a" 1, artikel "3:86a" 2, artikel "3:86b" 1, artikel "3:88" 2]
+def Overdracht.beschermingTegenwerpbaar (o : Overdracht) (v : Verkrijgerspositie) (e : Cultuurgoedeiser) (s : Overdrachtsstand := {}) : Bool := (o.beschermd86 v s || o.beschermd88 v s) && !e.doorbreektBescherming
+
+/-- **Tegen Frankrijk, de eigenaar van beschermd erfgoed of Peru helpt goede trouw de koper niet**, of hij het beeld nu in handen kreeg (art. 3:86) of met een akte geleverd kreeg terwijl het elders stond (art. 3:88 lid 2). Voldoet de eiser niet aan zijn eigen eisen, dan houdt de koper zijn bescherming. -/
+theorem art3_88_lid2_cultuurgoed : let inHanden : Overdracht := { goed := voorbeeldFiets, bevoegd := false, levering := .bezitsverschaffing }; let perAkte : Overdracht := { inHanden with levering := .akte, omstandigheden := { inMachtVervreemder := false } }; let gebrek : Verkrijgerspositie := { oorzaak := .gebrekInVroegereTitelOfLevering }
+    [inHanden, perAkte].all (fun o => [Cultuurgoedeiser.eerStaat true true, .eigenaarErfgoedwet true, .unesco true].all fun e => !o.beschermingTegenwerpbaar gebrek e) = true ∧
+    [inHanden, perAkte].all (fun o => [Cultuurgoedeiser.eerStaat true false, .eigenaarErfgoedwet false, .unesco false].all fun e => o.beschermingTegenwerpbaar gebrek e) = true ∧
+    inHanden.beschermingTegenwerpbaar { omNiet := true } (.unesco false) = false := by decide
+
 /-- Art. 3:86a lid 2, tweede zin: wie in het register of op de inventarislijst als eigenaar stond, wordt vermoed dat toen te zijn geweest. -/
 @[artikel "3:86a" 2]
 def art3_86a_vermoedEigenaar (vermeld tegenbewijs : Bool) : Bool := vermeld && !tegenbewijs
 
-/-- **Elke eiser moet aan de eisen van zijn eigen grond voldoen**: een EER-staat aan twee, de andere aan een. Wie de bescherming doorbreekt, doet dat bij art. 3:86 en bij art. 3:88. -/
+/-- **Elke eiser moet aan de eisen van zijn eigen grond voldoen**: een EER-staat aan twee, de andere aan een. -/
 theorem art3_86a_doorbreekt (a b : Bool) : ((Cultuurgoedeiser.eerStaat a b).doorbreektBescherming = true ↔ a = true ∧ b = true) ∧ (Cultuurgoedeiser.eigenaarErfgoedwet a).doorbreektBescherming = a ∧ (Cultuurgoedeiser.unesco a).doorbreektBescherming = a := by
   cases a <;> cases b <;> decide
 
@@ -428,10 +443,11 @@ theorem art3_86a_verschil (b m : Nat) : let z (e : Cultuurgoedeiser) (op : Datum
   have h3 : art3_87a_volledigGewogen [.documentatieHerkomst, .uitvoervergunningen, .hoedanigheidPartijen, .prijs, .registersEnInstantiesGeraadpleegd, .overigeRedelijkeStappen] = true := by decide
   simp [Cultuurgoedzaak.vergoeding, Cultuurgoedeiser.doorbreektBescherming, art3_87a_zorgvuldig, h1, h2, h3]
 
-/-- **Een zorgvuldige koper die niet zegt van wie hij het beeld kocht, krijgt van Frankrijk niets** (art. 3:87 lid 1). Ook niets als de vordering wordt afgewezen, niet op art. 3:86a berust, of hij onzorgvuldig was. Het bedrag is nooit lager dan het minimum en wordt pas bij de afgifte betaald. -/
+/-- **Een zorgvuldige koper die niet zegt van wie hij het beeld kocht, krijgt van Frankrijk niets** (art. 3:87 lid 1). Ook niets als de vordering wordt afgewezen, niet op art. 3:86a berust, of hij onzorgvuldig was. Het bedrag is nooit lager dan het minimum en wordt pas bij de afgifte betaald. Was het goed niet gestolen, dan betalen ook een Nederlandse eigenaar en Peru. -/
 theorem art3_86a_vergoeding : let z : Cultuurgoedzaak := { eiser := .eerStaat true true, zorgvuldigheid := { oordeelRechter := true }, billijk := 700, minimum := 500 }
     z.vergoeding = 700 ∧ { z with billijk := 300 }.vergoeding = 500 ∧ { z with wegwijzer := some { verkregenOp := 0, gevraagdOp := 0 } }.vergoeding = 0 ∧ { z with wegwijzer := some { verkregenOp := 0, gevraagdOp := 0, onverwijld := true, nodigeGegevens := true } }.vergoeding = 700 ∧
-    { z with toegewezen := false }.vergoeding = 0 ∧ { z with eiser := .eerStaat true false }.vergoeding = 0 ∧ { z with zorgvuldigheid := { oordeelRechter := false } }.vergoeding = 0 ∧ z.uitTeKeren false = 0 ∧ z.uitTeKeren true = 700 := by decide +kernel
+    { z with toegewezen := false }.vergoeding = 0 ∧ { z with eiser := .eerStaat true false }.vergoeding = 0 ∧ { z with zorgvuldigheid := { oordeelRechter := false } }.vergoeding = 0 ∧ z.uitTeKeren false = 0 ∧ z.uitTeKeren true = 700 ∧
+    { z with eiser := .eigenaarErfgoedwet true }.vergoeding = 700 ∧ { z with eiser := .unesco true }.vergoeding = 700 := by decide +kernel
 
 /-- Art. 3:87a lid 3: een veilinghouder die een cultuurgoed ter veiling aanneemt of het aan de aanbieder teruggeeft zonder aan de eisen van lid 1 en 2 te voldoen, handelt onrechtmatig "jegens degenen die een vordering tot teruggave als bedoeld in artikel 86b kunnen instellen", en dus niet tegenover een
 ander. De eisen van lid 2 gelden voor hem altijd, ook als hij geen handelaar is. -/

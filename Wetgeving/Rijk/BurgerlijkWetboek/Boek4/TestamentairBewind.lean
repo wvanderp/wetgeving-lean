@@ -1,3 +1,4 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Derdenbescherming
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Beschermingsbewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Executeurs
 
@@ -385,13 +386,16 @@ inductive Latereverkrijging where
   | anders
   deriving DecidableEq, Repr
 
-/-- Art. 4:168 lid 2: is een latere verkrijger veilig, als de eerste beschikking door het bewind ongeldig was? Alleen te goeder trouw, en bij een goed als bedoeld in art. 3:88: een registergoed, recht op naam of ander goed waarop art. 3:86 niet van toepassing is. Bij een aandeel of een beperkt recht beslist het goed eronder (art. 3:96 en 3:98). -/
+/-- Art. 4:168 lid 2: is een latere verkrijger veilig, als de eerste beschikking door het bewind ongeldig was? Alleen te goeder trouw, en bij een goed als bedoeld in art. 3:88: een registergoed, recht op naam of ander goed waarop art. 3:86 niet van toepassing is. Zoals bij art. 3:88 zelf (`Overdracht.beschermd88`) telt ook hoe is geleverd: een roerende zaak die met een akte wordt geleverd, valt eronder. `o`: de latere verkrijging. -/
 @[artikel "4:168" 2]
-def art4_168_lid2_derde (goed : Goed) (v : Latereverkrijging) (w : Wetenschap) : Bool := !goed.kern.roerendOfToonder && v != .anders && w.teGoederTrouw
+def art4_168_lid2_derde (o : Overdracht) (v : Latereverkrijging) (w : Wetenschap) : Bool := !o.valtOnderArt86 && !o.goed.pandVolgensArt3_238 && v != .anders && w.teGoederTrouw
 
 /-- **Wie niets van het bewind wist, heeft een geldige koop maar kan de rechter niet om levering van het huis vragen.** Bij beschermingsbewind (art. 1:439) staat die beperking er niet. Wist de koper wel van het bewind, dan is pas een volgende koper te goeder trouw veilig, en de bank die van die koper te goeder trouw een hypotheek kreeg. -/
-theorem art4_168_koper : art4_168_gevolg false true = .geldigZonderLevering ∧ art4_168_gevolg true true = .ongeldig ∧ art4_168_gevolg false false = .geldig ∧ art4_168_lid2_derde voorbeeldGrond .overdracht {} = true ∧ art4_168_lid2_derde voorbeeldGrond .beperktRecht {} = true ∧
-    art4_168_lid2_derde voorbeeldGrond .anders {} = false ∧ art4_168_lid2_derde voorbeeldFiets .overdracht {} = false ∧ art4_168_lid2_derde (.aandeel voorbeeldFiets) .overdracht {} = false ∧ art4_168_lid2_derde voorbeeldGrond .overdracht { redenTotTwijfel := true } = false := by decide
+theorem art4_168_koper : let huis : Overdracht := { goed := voorbeeldGrond, levering := .akteEnInschrijving }; let fiets : Overdracht := { goed := voorbeeldFiets, levering := .bezitsverschaffing }; art4_168_gevolg false true = .geldigZonderLevering ∧ art4_168_gevolg true true = .ongeldig ∧ art4_168_gevolg false false = .geldig ∧ art4_168_lid2_derde huis .overdracht {} = true ∧
+    art4_168_lid2_derde { huis with goed := .beperktRecht .hypotheek voorbeeldGrond, handeling := .vestiging } .beperktRecht {} = true ∧
+    art4_168_lid2_derde huis .anders {} = false ∧ art4_168_lid2_derde fiets .overdracht {} = false ∧ art4_168_lid2_derde { fiets with goed := .aandeel voorbeeldFiets } .overdracht {} = false ∧
+    art4_168_lid2_derde { fiets with levering := .akte, omstandigheden := { inMachtVervreemder := false } } .overdracht {} = true ∧ art4_168_lid2_derde { fiets with goed := .beperktRecht .pand voorbeeldFiets, handeling := .vestiging, levering := .akte } .beperktRecht {} = false ∧
+    art4_168_lid2_derde huis .overdracht { redenTotTwijfel := true } = false := by decide
 
 /-! ## Wat de bewindvoerder mag (art. 4:169–4:174) -/
 
