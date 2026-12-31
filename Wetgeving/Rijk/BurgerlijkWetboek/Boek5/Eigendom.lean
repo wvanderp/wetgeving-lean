@@ -85,10 +85,13 @@ theorem art5_2_garage (r : Retentie) (d : Dag) (b : Bool) (hw : r.wettelijkGeval
     simp_all [art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, Retentiegrondslag.tegenOuderRecht, Nat.ne_of_gt]
 
 /-- Art. 3:295: raakt de zaak uit de macht van de retentor, dan kan hij haar opeisen "onder dezelfde voorwaarden als een eigenaar" (art. 5:2). `r`: het retentierecht voor het verlies; `t`: op grond waarvan de ander haar heeft, ook tegenover de eigenaar; `sinds`: de dag waarop de ander zijn recht op de zaak kreeg. Kwam zij bij de schuldenaar of de rechthebbende, dan is het recht geëindigd (art. 3:294).
-Leeskeuze: een recht waartegen het retentierecht werkt (art. 3:291 lid 1 en 2), houdt de retentor niet tegen, ook als de eigenaar het wel moet dulden. Andere lezing: hij staat precies gelijk met de eigenaar. -/
+Leeskeuze: een gebruiksrecht waartegen het retentierecht werkt (art. 3:291 lid 1 en 2), houdt de retentor niet tegen, ook als de eigenaar het wel moet dulden. Andere lezing: hij staat precies gelijk met de eigenaar.
+Heeft de ander zelf een retentierecht, dan telt `sinds` niet: de retentor kan de zaak niet opeisen als de eigenaar dat niet kan, en ook niet als dat recht tegen hem werkt. Zijn eigen recht is dan van de dag waarop hij vordering en zaak allebei had. -/
 @[artikel "3:295"]
 def Retentie.kanOpeisen (r : Retentie) (m : Machtsverlies) (t : Houdtitel) (sinds : Option Dag := none) : Bool :=
-  r.magOpschorten && m == .bijDerde false && (art5_2_kanOpeisen true t || sinds.any fun d => r.werktTegen (.rechthebbende d))
+  r.magOpschorten && m == .bijDerde false && match t with
+    | .retentierecht ander _ => art5_2_kanOpeisen true t && !ander.werktTegen (.rechthebbende (max r.vorderingOntstaan r.inMachtSinds))
+    | _ => art5_2_kanOpeisen true t || sinds.any fun d => r.werktTegen (.rechthebbende d)
 
 /-- **Verhuurt de eigenaar de auto terwijl de garage hem vasthoudt, en haalt de huurder hem weg, dan kan de garage hem opeisen; de eigenaar kan dat niet.** Van een huurder van voor de reparatie alleen als het retentierecht ook tegen een ouder recht werkt (art. 3:291 lid 2). Vordering en macht van dag 5. -/
 theorem art3_295_huurder (n : Nat) (g : Retentiegrondslag) : let r : Retentie := { openstaand := n + 1, vorderingOntstaan := 5, inMachtSinds := 5, grondslag := g }; let huur : Houdtitel := .gebruiksrecht .huur true
@@ -97,13 +100,23 @@ theorem art3_295_huurder (n : Nat) (g : Retentiegrondslag) : let r : Retentie :=
   have hh : art5_2_kanOpeisen true (.gebruiksrecht .huur true) = false := by decide
   simp [Retentie.kanOpeisen, Retentie.werktTegen, Retentie.magOpschorten, hh]
 
-/-- **Wordt de auto uit de garage gestolen, dan kan ook de garage hem bij de dief opeisen**, niet alleen de eigenaar. Niet als de rekening al was betaald, als zij de auto zelf aan de klant meegaf, of als zij hem al terug heeft; en net als een eigenaar niet van wie hem met recht heeft, tenzij het retentierecht tegen dat recht werkt (`art3_295_huurder`). -/
-theorem art3_295_dief (r : Retentie) (t : Houdtitel) (h : r.magOpschorten = true) (d : Option Dag) : r.kanOpeisen (.bijDerde false) t = art5_2_kanOpeisen true t ∧ r.kanOpeisen (.bijDerde false) .geen = true ∧ r.kanOpeisen (.bijDerde false) (.gebruiksrecht .huur true) = false ∧
+/-- **Laat de dief de gestolen auto bij een tweede garage repareren die niets kon vermoeden, dan kan de eerste garage hem daar niet opeisen**, net zomin als de eigenaar (art. 3:291 lid 2 en 3:295). Kon de tweede garage het wel vermoeden, of is haar rekening betaald, dan kan de eerste dat wel. Ook als haar recht alleen tegen de eigenaar niet werkt, maar wel tegen de eerste garage, valt er niets op te eisen. Eerste garage van dag 5, tweede van dag 9. -/
+theorem art3_295_tweedeGarage (e : Dag) (he : e ≤ 9) (sinds : Option Dag) : let eerste : Retentie := { openstaand := 100, vorderingOntstaan := 5, inMachtSinds := 5 }; let tweede (geenTwijfel : Bool) : Retentie := { openstaand := 100, vorderingOntstaan := 9, inMachtSinds := 9, grondslag := .overeenkomst false geenTwijfel }
+    let bij (r : Retentie) : Houdtitel := .retentierecht r (.rechthebbende e); eerste.kanOpeisen (.bijDerde false) (bij (tweede true)) sinds = false ∧ art5_2_kanOpeisen true (bij (tweede true)) = false ∧ eerste.kanOpeisen (.bijDerde false) (bij (tweede false)) sinds = true ∧
+    eerste.kanOpeisen (.bijDerde false) (bij { tweede true with openstaand := 0 }) sinds = true ∧
+    (let vroeger : Retentie := { openstaand := 100, vorderingOntstaan := 3, inMachtSinds := 3 }; art5_2_kanOpeisen true (.retentierecht vroeger (.rechthebbende 2)) = true ∧ eerste.kanOpeisen (.bijDerde false) (.retentierecht vroeger (.rechthebbende 2)) sinds = false) := by
+  have h9 : ¬ (9 : Dag) < e := Nat.not_lt.2 he
+  simp [Retentie.kanOpeisen, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, Retentiegrondslag.tegenOuderRecht, h9]
+
+/-- **Wordt de auto uit de garage gestolen, dan kan ook de garage hem bij de dief opeisen**, niet alleen de eigenaar. Niet als de rekening al was betaald, als zij de auto zelf aan de klant meegaf, of als zij hem al terug heeft; en net als een eigenaar niet van wie hem met recht heeft, tenzij het retentierecht tegen dat gebruiksrecht werkt (`art3_295_huurder`). Voor een ander met een retentierecht, zie `art3_295_tweedeGarage`. -/
+theorem art3_295_dief (r : Retentie) (t : Houdtitel) (h : r.magOpschorten = true) (d : Option Dag) : ((∀ a e, t ≠ .retentierecht a e) → r.kanOpeisen (.bijDerde false) t = art5_2_kanOpeisen true t) ∧ r.kanOpeisen (.bijDerde false) .geen = true ∧ r.kanOpeisen (.bijDerde false) (.gebruiksrecht .huur true) = false ∧
     r.kanOpeisen (.bijSchuldenaarOfRechthebbende d) t = false ∧ r.kanOpeisen (.bijDerde true) t = false ∧ Retentie.kanOpeisen { r with wettelijkGeval := false } (.bijDerde false) t = false := by
   have ho : art5_2_kanOpeisen true .geen = true := rfl
   have hh : art5_2_kanOpeisen true (.gebruiksrecht .huur true) = false := by decide
-  simp [Retentie.kanOpeisen, h, ho, hh]
-  simp [Retentie.magOpschorten]
+  refine ⟨fun ht => ?_, ?_⟩
+  · cases t <;> simp_all [Retentie.kanOpeisen]
+  · simp [Retentie.kanOpeisen, h, ho, hh]
+    simp [Retentie.magOpschorten]
 
 /-- **De eigendom zelf verjaart niet, maar na twintig jaar is de bezitter eigenaar en valt er niets meer op te eisen** (art. 3:105). Bezit van een dief sinds 8 februari 2004: op 8 februari 2024 kan de eigenaar nog, een dag later niet meer. -/
 theorem art5_2_naTwintigJaar : let nogEigenaar := fun op => !art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit (Datum.nr ⟨2004, 2, 8⟩))).laatsteDag [{ van := Datum.nr ⟨2004, 2, 8⟩, teGoederTrouw := false }] op

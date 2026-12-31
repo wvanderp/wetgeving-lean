@@ -164,7 +164,8 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 ### Zekerheid en verhaal
 
 - **De wet regelt niet hoe een retentierecht en kosten tot behoud zich verhouden** (3:284 en 3:292). Hier staan zij gelijk (`art3_292_naastBehoud`).
-- **De voorrang kan een kring vormen, en de wet zegt niet hoe dan bij een tekort wordt verdeeld** (`art3_281_kring`). Een reparateur gaat voor een stil pandrecht (3:285 lid 2), dat pandrecht gaat voor een ander voorrecht op de zaak (3:279), en dat voorrecht staat gelijk met dat van de reparateur (3:281 lid 1). Ook een achterstelling bij één van de gewone schuldeisers (3:277 lid 2) geeft hier zo'n kring. Dat is een leeskeuze: men kan de afspraak ook alleen tussen die twee laten werken, zodat een derde zijn evenredige deel houdt en het deel van de achtergestelde eerst naar de ander gaat. Hoe dat gaat bij meer achtergestelden, zegt lid 2 niet. Buiten de kring, of als er genoeg is, staat ieders deel wel vast (`art3_277_buitenKring`).
+- **De voorrang kan een kring vormen, en de wet zegt niet hoe dan bij een tekort wordt verdeeld** (`art3_281_kring`). Een reparateur gaat voor een stil pandrecht (3:285 lid 2), dat pandrecht gaat voor een ander voorrecht op de zaak (3:279), en dat voorrecht staat gelijk met dat van de reparateur (3:281 lid 1). Buiten de kring, of als er genoeg is, staat ieders deel wel vast (`art3_277_buitenKring`).
+- **3:277 lid 2 zegt niet in welke volgorde achterstellingen bij bepaalde schuldeisers werken als er meer zijn** (`art3_277_lid2_volgorde`). Bij één zo'n afspraak is er wel een uitkomst: het deel van de achtergestelde gaat naar de genoemde schuldeiser tot die vol is betaald, en een derde houdt wat hij had (`art3_277_lid2_derde`). Zijn het er meer, dan gaan zij hier in de volgorde van de lijst.
 - **3:289 geeft nog voorrang aan heffingen onder het EGKS-verdrag**, dat in 2002 afliep.
 
 ### Rechtsvorderingen

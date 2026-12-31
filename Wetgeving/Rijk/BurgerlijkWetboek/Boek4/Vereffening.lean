@@ -667,7 +667,7 @@ structure Lijstregel where
   deriving DecidableEq, Repr
 
 /-- Art. 4:218 lid 4 en 5: wat ieder op de lijst krijgt: in de rangen van art. 4:7 lid 2, en binnen een rang naar evenredigheid, over alleen wat in geld op de lijst komt. Of er schulden onder f zijn, hangt af van alle schulden, ook die in natura worden voldaan. Goederen die in natura worden geleverd, tellen niet bij
-`goederen`. Voorrang uit Boek 3: `Voorrangsschuld.krijgt`; de rekenregels van de Faillissementswet staan hier niet in. -/
+`goederen`. Voorrang uit Boek 3: `Voorrangsschuld.verdeling`; de rekenregels van de Faillissementswet staan hier niet in. -/
 @[artikel "4:218" 4, artikel "4:218" 5]
 def uitdelingslijst (goederen : Nat) (regels : List Lijstregel) : List (List Nat) :=
   let metF := ({ goederen := goederen, schulden := regels.map fun r => (r.soort, r.bedrag) } : Boedel).metF
