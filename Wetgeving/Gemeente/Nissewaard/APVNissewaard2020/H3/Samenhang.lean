@@ -29,6 +29,12 @@ theorem opbouw_telling :
     (leden.map List.length).sum = 89 ∧ (leden.map List.sum).sum = 4 := by
   decide +kernel
 
+/-- Art. 3:9 verwijst in lid 1 zestien keer (onder c zes, onder e negen, onder g één) en in lid 2 één keer; 3:10 één keer. -/
+theorem art3_verwijzingen_uit3_9En3_10 :
+    [p3 9 (lid := some 1), p3 9 (lid := some 2), p3 10].map (fun v =>
+      (art3_verwijzingen.filter fun w => w.van.art == v.art && w.van.lid == v.lid).length) = [16, 1, 1] := by
+  decide +kernel
+
 /-- **Voor alles wat 3:1 uitschakelt, komen maar drie artikelen in de plaats**: 3:3, 3:9 en 3:7. -/
 theorem art3_1_drieVervangers :
     (art3_1_nietVanToepassing.filterMap art3_1_vervanger).eraseDups = [⟨3, 3, 0⟩, ⟨3, 9, 0⟩, ⟨3, 7, 0⟩] := by

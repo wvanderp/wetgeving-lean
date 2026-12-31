@@ -72,6 +72,28 @@ De APV verwijst naar besluiten die niet in CVDR of het Gemeenteblad zijn gevonde
 - Hoofdstuk 5: 5:3; 5:6 lid 1 onder b; 5:8 lid 1; 5:10; 5:18 (formulier); 5:25; 5:32; 5:33; 5:36 lid 2. Voor 5:12 is er sinds
   6 november 2025 het [besluit voor het station](../FietsenstallingStationNissewaard/README.md).
 
+## Nagekeken
+
+Op 31 december 2026 zijn 34 getrokken artikelen (`shuf`) lid voor lid naast de tekst van versie 9 gelegd: 1:2, 2:9, 2:15, 2:16, 2:23, 2:28c, 2:28i,
+2:30, 2:31, 2:36, 2:37d, 2:42, 2:48, 2:53, 2:64, 2:67, 2:68, 2:74, 2:75, 2:77, 3:7, 3:8, 4:1, 4:3, 4:6, 4:6c, 4:9b, 4:18, 5:7, 5:13, 5:15, 5:24, 5:28 en 5:32.
+Twee fouten, allebei een weggelaten voorwaarde en allebei hersteld:
+
+- 2:9 lid 1: alleen wie "ten behoeve van publiek" optreedt, valt onder het verbod (`art2_9_nietVoorPubliek`);
+- 2:28i lid 1: de melding is schriftelijk en gaat naar de burgemeester, of naar het college als 2:33 dat aanwijst (`art2_28i_lid1_melding`).
+
+De nummers en leden van alle 212 artikelen (`H6.artikelen`) en de onderdelen van hoofdstuk 3 (`H3.opbouw`) zijn met een script vergeleken met de tekst: geen
+verschillen. Van het collecterooster bij 5:13 was alleen 2024 uitgewerkt; 2025 tot en met 2027 zijn toegevoegd.
+
+Breekproef op dezelfde dag (zaad 20261231):
+
+| Hoofdstuk | Mogelijk | Getrokken | Eerst gemist | Nu nog gemist |
+|---|---:|---:|---:|---:|
+| 1, 2 en 5 | 1922 | 120 | 27 | 5 |
+| 3, 4 en 6 | 2589 | 100 | 40 | 2 |
+
+Wat overblijft, verandert de betekenis niet: vijf keer een waarde in een voorbeeld, een termijn van 2:68 die altijd een einddag heeft, en bij 6:1 lid 3
+een kenmerk dat er in de overgangsfase van de Omgevingswet niet toe doet (`art2_1a_wijziging_irrelevant`). De andere veranderingen zijn niet geprobeerd.
+
 ## Een nieuwe versie
 
 Zet de nieuwe XML in `bron/` en draai `python3 -I tools/bron_cvdr.py <pad naar de XML>`. Pas dan de regels aan. Bewijzen
