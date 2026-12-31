@@ -33,18 +33,20 @@ def art138_lid2_andereAmbtenaar (w : Gemeentewet.Heffingswijze) (inVerordening :
 theorem art138_lid2_kaartjes (v : Bool) : art138_lid2_andereAmbtenaar .andere v = v ∧ art138_lid2_andereAmbtenaar .aanslag v = false := by cases v <;> decide
 
 /-- Art. 138 lid 3: gaat de waterschapsbelasting op een onroerende zaak, geheven van de eigenaar of beperkt gerechtigde, voor deze vordering? Boven hypotheek en alle andere voorrechten, behalve dat van art. 3:288 onder a BW (de aanvraag van het faillissement) en dat
-van art. 3:284 BW voor kosten tot behoud die na de vaststelling van de aanslag zijn gemaakt (`naAanslag`). Een retentierecht is geen voorrecht; daarover zegt het lid niets. -/
+van art. 3:284 BW voor kosten tot behoud die na de vaststelling van de aanslag (`aanslag`) zijn gemaakt. Een retentierecht is geen voorrecht; daarover zegt het lid niets. -/
 @[artikel "138" 3]
-def art138_lid3_gaatVoor (v : BurgerlijkWetboek.Voorranggrond) (naAanslag : Bool) : Bool :=
+def art138_lid3_gaatVoor (v : BurgerlijkWetboek.Voorranggrond) (aanslag : Dag) : Bool :=
   match v with
-  | .kostenBehoud => !naAanslag
+  | .kostenBehoud gemaaktOp => !decide (aanslag < gemaaktOp)
   | .algemeenVoorrecht plaats => some plaats != BurgerlijkWetboek.AlgemeenVoorrecht.aanvraagFaillissement.plaats
-  | .retentie => false
-  | .bearbeiding _ | .pandOfHypotheek _ | .bijzonderVoorrecht | .geen | .achtergesteld => true
+  | .retentie _ => false
+  | .bearbeiding _ | .bijdragen _ | .opVerzekering _ | .bijzonderVoorrecht _ | .pandOfHypotheek _ | .geen => true
 
-/-- **Het waterschap gaat voor de bank.** Normaal gaat een hypotheek voor een voorrecht (art. 3:279 BW); deze wet draait dat om. Wie de zaak na de aanslag van de ondergang redde, gaat weer voor het waterschap. Ook loon en alimentatie moeten wachten. -/
-theorem art138_lid3_voorBank (n : Bool) (r : Nat) : art138_lid3_gaatVoor (.pandOfHypotheek r) n = true ∧ (BurgerlijkWetboek.Voorranggrond.pandOfHypotheek 0).trap.1 < BurgerlijkWetboek.Voorranggrond.bijzonderVoorrecht.trap.1 ∧ art138_lid3_gaatVoor .kostenBehoud n = !n ∧
-    art138_lid3_gaatVoor (.algemeenVoorrecht 0) n = false ∧ [1, 2, 3, 4, 5].all (fun p => art138_lid3_gaatVoor (.algemeenVoorrecht p) n) = true ∧ art138_lid3_gaatVoor .retentie n = false := by cases n <;> exact ⟨rfl, by decide, rfl, by decide, by decide, rfl⟩
+/-- **Het waterschap gaat voor de bank.** Normaal gaat een hypotheek voor een voorrecht (art. 3:279 BW); deze wet draait dat om. Wie de zaak na de aanslag van de ondergang redde, gaat weer voor het waterschap. Wie dat op of voor de dag van de aanslag deed, niet. Ook loon, alimentatie, de aannemer en de vereniging van eigenaars moeten wachten. -/
+theorem art138_lid3_voorBank (n d : Dag) (z : BurgerlijkWetboek.Zekerheidsrecht) (r : BurgerlijkWetboek.Retentie) : art138_lid3_gaatVoor (.pandOfHypotheek z) n = true ∧ (BurgerlijkWetboek.Voorranggrond.pandOfHypotheek z).gaatVoor (.bijzonderVoorrecht d) = true ∧ art138_lid3_gaatVoor (.kostenBehoud (n + 1)) n = false ∧ art138_lid3_gaatVoor (.kostenBehoud n) n = true ∧
+    [BurgerlijkWetboek.Voorranggrond.bearbeiding d, .bijdragen d, .bijzonderVoorrecht d, .geen].all (art138_lid3_gaatVoor · n) = true ∧
+    art138_lid3_gaatVoor (.algemeenVoorrecht 0) n = false ∧ [1, 2, 3, 4, 5].all (fun p => art138_lid3_gaatVoor (.algemeenVoorrecht p) n) = true ∧ art138_lid3_gaatVoor (.retentie r) n = false := by
+  refine ⟨rfl, rfl, ?_, ?_, rfl, rfl, rfl, rfl⟩ <;> simp [art138_lid3_gaatVoor]
 
 /-- Art. 139 lid 1: de laatste betaaldag: die van de verordening, of anders zes weken na de dagtekening (art. 9 Invorderingswet 1990). -/
 @[artikel "139" 1]

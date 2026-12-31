@@ -162,16 +162,16 @@ def pandrechtSinds (p : Pandgebruik) : Option Dag := p.teruggegeven.map fun _ =>
 
 end Pandgebruik
 
-/-- Art. 7:53 lid 3: de rang van de gever voor zijn vordering tot teruggave: een voorrecht op het geld en de effecten die de nemer heeft. -/
+/-- Art. 7:53 lid 3: de rang van de gever voor zijn vordering tot teruggave: een voorrecht op het geld en de effecten die de nemer heeft. `ontstaan`: de dag waarop zijn vordering ontstond. -/
 @[artikel "7:53" 3]
-def art7_53_lid3_rang (opGeldOfEffectenVanNemer : Bool) : Voorranggrond := if opGeldOfEffectenVanNemer then .bijzonderVoorrecht else .geen
+def art7_53_lid3_rang (opGeldOfEffectenVanNemer : Bool) (ontstaan : Dag) : Voorranggrond := if opGeldOfEffectenVanNemer then .bijzonderVoorrecht ontstaan else .geen
 
 /-- **De bank mag de verpande aandelen uitlenen als dat is afgesproken, en geeft op de vervaldag dezelfde soort terug.** Gaat de bank failliet, dan gaat de klant op haar geld en effecten voor gewone schuldeisers, maar na wie er een pandrecht op heeft. Leningen mag de bank zo niet gebruiken. -/
-theorem art7_53_uitlenen (r : Nat) (b : Bool) : let z (g : Zekerheidsgoed) (v : Zekerheidsvorm) : Zekerheidsovereenkomst := ⟨v, g, .ander ⟨false, true⟩, .financieleOnderneming⟩; let p : Pandgebruik := { gesloten := 10, voldoenOp := 100 }
+theorem art7_53_uitlenen (r : Zekerheidsrecht) (d : Dag) (b : Bool) : let z (g : Zekerheidsgoed) (v : Zekerheidsvorm) : Zekerheidsovereenkomst := ⟨v, g, .ander ⟨false, true⟩, .financieleOnderneming⟩; let p : Pandgebruik := { gesloten := 10, voldoenOp := 100 }
     (z (.effecten true false) .pandrecht).magGebruiken b = b ∧ (z (.geld true) .pandrecht).magGebruiken true = true ∧ (z (.kredietvordering true ⟨false, true⟩) .pandrecht).magGebruiken b = false ∧ (z (.effecten true false) .overdracht).magGebruiken b = false ∧
     p.tekort 100 = false ∧ p.tekort 101 = true ∧ { p with teruggegeven := some 101 }.tekort 101 = false ∧ { p with verrekenbeding := true }.tekort 101 = false ∧ { p with teruggegeven := some 102 }.tekort 101 = true ∧ { p with verrekenbeding := true, voldoenOp := 101 }.verrekenenVanaf = some 101 ∧ { p with verrekenbeding := true, executiegrond := some 50 }.verrekenenVanaf = some 50 ∧ { p with verrekenbeding := true, executiegrond := some 150 }.verrekenenVanaf = some 100 ∧
-    { p with teruggegeven := some 90 }.pandrechtSinds = some 10 ∧ p.pandrechtSinds = none ∧ (art7_53_lid3_rang true).gaatVoor .geen = true ∧ (Voorranggrond.pandOfHypotheek r).gaatVoor (art7_53_lid3_rang true) = true ∧ art7_53_lid3_rang false = .geen := by
-  cases b <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Voorranggrond.gaatVoor, Voorranggrond.trap, art7_53_lid3_rang], rfl⟩
+    { p with teruggegeven := some 90 }.pandrechtSinds = some 10 ∧ p.pandrechtSinds = none ∧ (art7_53_lid3_rang true d).gaatVoor .geen = true ∧ (Voorranggrond.pandOfHypotheek r).gaatVoor (art7_53_lid3_rang true d) = true ∧ art7_53_lid3_rang false d = .geen := by
+  cases b <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap, art7_53_lid3_rang], rfl⟩
 
 /-! ## Uitwinnen (art. 7:51 onder h en i en 7:54) -/
 

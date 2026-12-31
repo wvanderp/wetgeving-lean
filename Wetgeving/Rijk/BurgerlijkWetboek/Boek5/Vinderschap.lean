@@ -217,15 +217,15 @@ theorem art5_9_geld (n : Nat) : let v : Vondst := { inBewaring := some { op := D
 
 /-! ## Kosten (art. 5:10 lid 1) -/
 
-/-- Art. 5:10 lid 1: tot de kosten van bewaring, onderhoud en opsporing zijn betaald, mag de gemeente of de vinder die zijn plichten nakwam de afgifte opschorten. Dat is een retentierecht (art. 3:290). -/
+/-- Art. 5:10 lid 1: tot de kosten van bewaring, onderhoud en opsporing zijn betaald, mag de gemeente of de vinder die zijn plichten nakwam de afgifte opschorten. Dat is een retentierecht (art. 3:290). Wie de zaak opeist, moet zelf de kosten vergoeden en is dus altijd de schuldenaar (`Afgifteiser.schuldenaar`), hoe oud zijn recht ook is. -/
 @[artikel "5:10" 1]
 def Vondst.retentie (v : Vondst) (kosten betaald : Nat) (gevondenOp kostenOp : Dag) : Retentie :=
   { wettelijkGeval := v.voldaan || v.inBewaring.isSome, openstaand := kosten - betaald, vorderingOntstaan := kostenOp, inMachtSinds := gevondenOp }
 
 /-- **De slordige vinder moet de hond meteen teruggeven, de keurige pas na betaling van het voer.** -/
-theorem art5_10_voer (g k : Dag) (d e : Dag) : let slordig : Vondst := {}; let keurig : Vondst := { terstondGemeldAanEigenaar := some d }
-    art5_2_kanOpeisen true (.retentierecht (slordig.retentie 5000 0 g k) e) = true ∧ art5_2_kanOpeisen true (.retentierecht (keurig.retentie 5000 0 g k) e) = false ∧
-    art5_2_kanOpeisen true (.retentierecht (keurig.retentie 5000 5000 g k) e) = true := by
+theorem art5_10_voer (g k : Dag) (d : Dag) : let slordig : Vondst := {}; let keurig : Vondst := { terstondGemeldAanEigenaar := some d }
+    art5_2_kanOpeisen true (.retentierecht (slordig.retentie 5000 0 g k) .schuldenaar) = true ∧ art5_2_kanOpeisen true (.retentierecht (keurig.retentie 5000 0 g k) .schuldenaar) = false ∧
+    art5_2_kanOpeisen true (.retentierecht (keurig.retentie 5000 5000 g k) .schuldenaar) = true := by
   simp [art5_2_kanOpeisen, Houdtitel.geeftRecht, Vondst.retentie, Retentie.werktTegen, Retentie.magOpschorten, Vondst.voldaan, Vondst.geldigeAangifte]
 
 /-- Art. 5:10 lid 1, laatste zin: wie de kosten niet binnen een maand na de opgave betaalt, wordt geacht zijn recht te hebben prijsgegeven. -/

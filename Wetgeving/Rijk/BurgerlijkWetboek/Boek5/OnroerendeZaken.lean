@@ -89,14 +89,14 @@ theorem art5_22_weiland : Erftoegang.magBetreden {} = true ∧ Erftoegang.magBet
 @[artikel "5:23" 1]
 def art5_23_moetToestaan (opzetOfGroveNalatigheid verzocht : Bool) : Bool := verzocht && !opzetOfGroveNalatigheid
 
-/-- Art. 5:23 lid 2: de schade door het zoeken en weghalen moet worden vergoed. Tot die tijd heeft de grondeigenaar een retentierecht op het voorwerp of dier. -/
+/-- Art. 5:23 lid 2: de schade door het zoeken en weghalen moet worden vergoed. Tot die tijd heeft de grondeigenaar een retentierecht op het voorwerp of dier. De eigenaar daarvan is zelf de schuldenaar (`Afgifteiser.schuldenaar`). -/
 @[artikel "5:23" 2]
 def art5_23_retentie (schade betaald : Nat) (op : Dag) : Retentie := { openstaand := schade - betaald, vorderingOntstaan := op, inMachtSinds := op }
 
-/-- **De buurman moet de bal laten halen, maar mag hem houden tot de vertrapte tulpen zijn betaald.** Zonder schade is er niets om de bal voor vast te houden. -/
-theorem art5_23_bal (d e : Dag) (n : Nat) : art5_23_moetToestaan false true = true ∧ art5_23_moetToestaan true true = false ∧
-    art5_2_kanOpeisen true (.retentierecht (art5_23_retentie (n + 1) 0 d) e) = false ∧ art5_2_kanOpeisen true (.retentierecht (art5_23_retentie n n d) e) = true := by
-  simp [art5_23_moetToestaan, art5_23_retentie, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten]
+/-- **De buurman moet de bal laten halen, maar mag hem houden tot de vertrapte tulpen zijn betaald.** Zonder schade is er niets om de bal voor vast te houden. Ook wie de bal daarna van de eigenaar koopt, moet wachten. -/
+theorem art5_23_bal (d e : Dag) (n : Nat) (h : d < e) : art5_23_moetToestaan false true = true ∧ art5_23_moetToestaan true true = false ∧
+    art5_2_kanOpeisen true (.retentierecht (art5_23_retentie (n + 1) 0 d) .schuldenaar) = false ∧ art5_2_kanOpeisen true (.retentierecht (art5_23_retentie (n + 1) 0 d) (.rechthebbende e)) = false ∧ art5_2_kanOpeisen true (.retentierecht (art5_23_retentie n n d) .schuldenaar) = true := by
+  simp [art5_23_moetToestaan, art5_23_retentie, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, h]
 
 /-! ## Grond van de Staat en van openbare lichamen (art. 5:24–5:28) -/
 

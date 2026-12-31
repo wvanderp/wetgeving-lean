@@ -413,11 +413,17 @@ def Achterlating.retentie (a : Achterlating) (vorderingEigenaar betaald : Nat) (
 @[artikel "5:100" 3]
 def art5_100_retentieEigenaar (vorderingEigenaar betaald : Nat) (einde : Dag) : Retentie := { openstaand := vorderingEigenaar - betaald, vorderingOntstaan := einde, inMachtSinds := einde }
 
+/-- Wie de zaak na de erfpacht opeist: de eigenaar bij het einde, die de vergoeding zelf schuldig is (art. 5:99 lid 1 en 3:290), of wie de grond pas daarna kreeg en dus een derde is (art. 3:291 lid 1). -/
+@[artikel "5:100" 1]
+def art5_100_opeiser (einde eigenaarSinds : Dag) : Afgifteiser := if eigenaarSinds ≤ einde then .schuldenaar else .rechthebbende eigenaarSinds
+
 /-- **Wie op erfpachtgrond een woning liet bouwen en betaalde, krijgt haar waarde altijd vergoed, wat de akte ook zegt**, en mag blijven zitten tot het geld er is. Voor een bedrijfshal kan de akte de vergoeding wel uitsluiten, en zegt de bewoner
-zelf op dan ook. -/
-theorem art5_99_woning (w : Nat) (b : Bool) (s e d : Dag) : let huis : Achterlating := { waarde := w + 1, akteSluitUit := true, voorWoningbouw := true }
-    huis.vergoeding 0 = w + 1 ∧ art5_2_kanOpeisen true (.retentierecht (huis.retentie 0 0 s e b) d) = false ∧ Achterlating.vergoeding { huis with voorWoningbouw := false } 0 = 0 ∧ Achterlating.vergoeding { huis with erfpachterZegdeOp := true } 0 = 0 := by
-  simp [Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten]
+zelf op dan ook. Ook wie de grond kort na het einde koopt, moet wachten tot de vergoeding is betaald. -/
+theorem art5_99_woning (w : Nat) (b : Bool) (s e d : Dag) (hs : s ≤ e) : let huis : Achterlating := { waarde := w + 1, akteSluitUit := true, voorWoningbouw := true }
+    huis.vergoeding 0 = w + 1 ∧ art5_2_kanOpeisen true (.retentierecht (huis.retentie 0 0 s e b) (art5_100_opeiser e d)) = false ∧ Achterlating.vergoeding { huis with voorWoningbouw := false } 0 = 0 ∧ Achterlating.vergoeding { huis with erfpachterZegdeOp := true } 0 = 0 := by
+  by_cases hd : d ≤ e
+  · simp [Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, hd]
+  · simp [Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, hd, Nat.not_le.1 hd, Nat.lt_of_le_of_lt hs (Nat.not_le.1 hd)]
 
 /-- **De twee houden elkaar in evenwicht**: hoogstens een van beiden heeft nog iets te vorderen, omdat de eigenaar zijn canon eerst van de vergoeding aftrekt. -/
 theorem art5_100_evenwicht (a : Achterlating) (v : Nat) (s e : Dag) (h : (a.retentie v 0 s e).magOpschorten = true) : v < a.waarde ∧ (art5_100_retentieEigenaar v a.waarde e).magOpschorten = false := by

@@ -414,16 +414,16 @@ theorem art7_609_aansprakelijkheid (v z : Bool) :
   cases v <;> cases z <;> decide
 
 /-- Art. 7:609 lid 3: de hotelhouder heeft op de zaken van lid 1 een retentierecht voor logies, kost, consumpties en diensten. Het model is
-`Retentie` (art. 3:290 en 3:293): de zaken van lid 1 zijn het wettelijk geval, de vordering is het openstaande bedrag. `zorgkosten`: noodzakelijke kosten van de zorg voor de zaak, waarvoor art. 3:293 elk retentierecht ook geeft. Bedragen in centen. -/
+`Retentie` (art. 3:290 en 3:293): de zaken van lid 1 zijn het wettelijk geval, de vordering is het openstaande bedrag. `zorgkosten`: noodzakelijke kosten van de zorg voor de zaak, waarvoor art. 3:293 elk retentierecht ook geeft. `grondslag`: of de overeenkomst met de gast een overeenkomst met betrekking tot deze zaak is, en of hij die mocht sluiten; dat telt alleen tegen een ouder recht van een ander (art. 3:291 lid 2). Bedragen in centen. -/
 @[artikel "7:609" 3]
 def art7_609_lid3_retentie (gastMetIntrek zaakMeegebracht inMacht : Bool) (logies kost consumpties diensten : Nat)
-    (vorderingOntstaan inMachtSinds : Dag) (zorgkosten : Nat := 0) : Retentie :=
+    (vorderingOntstaan inMachtSinds : Dag) (zorgkosten : Nat := 0) (grondslag : Retentiegrondslag := .anders) : Retentie :=
   { wettelijkGeval := art7_609_lid1_zaak gastMetIntrek zaakMeegebracht, inMacht := inMacht,
     openstaand := logies + kost + consumpties + diensten, zorgkosten := zorgkosten,
-    vorderingOntstaan := vorderingOntstaan, inMachtSinds := inMachtSinds }
+    vorderingOntstaan := vorderingOntstaan, inMachtSinds := inMachtSinds, grondslag := grondslag }
 
 /-- Art. 7:609 lid 3: het retentierecht van de hotelhouder bestaat alleen voor zaken van de gast met intrek, die hij in zijn macht heeft,
-en alleen zolang er iets openstaat of er noodzakelijke zorgkosten zijn (3:293). Het openstaande bedrag is de som van de vier posten. -/
+en alleen zolang er iets openstaat of er noodzakelijke zorgkosten zijn (3:293). Het openstaande bedrag is de som van de vier posten. De gast zelf moet dus wachten, maar de eigenaar van een geleende koffer alleen als art. 3:291 lid 2 hem bindt. -/
 theorem art7_609_lid3_retentie_voorbeelden :
     (art7_609_lid3_retentie true true true 100 0 0 0 1 1).magOpschorten = true ∧
       (art7_609_lid3_retentie false true true 100 0 0 0 1 1).magOpschorten = false ∧
@@ -432,6 +432,9 @@ theorem art7_609_lid3_retentie_voorbeelden :
       (art7_609_lid3_retentie true true true 0 0 0 0 1 1).magOpschorten = false ∧
       (art7_609_lid3_retentie true true true 0 0 0 40 1 1).magOpschorten = true ∧
       (art7_609_lid3_retentie true true true 0 0 0 0 1 1 15).magOpschorten = true ∧
-      (art7_609_lid3_retentie true true true 10 20 30 40 1 1).openstaand = 100 := by decide
+      (art7_609_lid3_retentie true true true 10 20 30 40 1 1).openstaand = 100 ∧
+      (art7_609_lid3_retentie true true true 100 0 0 0 5 5).werktTegen .schuldenaar = true ∧
+      (art7_609_lid3_retentie true true true 100 0 0 0 5 5).werktTegen (.rechthebbende 1) = false ∧
+      (art7_609_lid3_retentie true true true 100 0 0 0 5 5 0 (.overeenkomst false true)).werktTegen (.rechthebbende 1) = true := by decide
 
 end Wetgeving.BurgerlijkWetboek

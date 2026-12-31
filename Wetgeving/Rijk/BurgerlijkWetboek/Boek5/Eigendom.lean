@@ -61,14 +61,14 @@ inductive Houdtitel where
   | geen
   /-- Een zakelijk of persoonlijk recht dat gebruik geeft; `tegenEigenaar`: het is ook tegen deze eigenaar in te roepen. -/
   | gebruiksrecht (r : Recht) (tegenEigenaar : Bool)
-  /-- Een retentierecht (art. 3:290) tegenover een eigenaar die zijn recht op deze dag verkreeg. -/
-  | retentierecht (r : Retentie) (eigenaarSinds : Dag)
+  /-- Een retentierecht (art. 3:290). `eigenaar`: is hij zelf de schuldenaar van de vordering, of een derde die zijn recht op een bepaalde dag verkreeg (art. 3:291)? -/
+  | retentierecht (r : Retentie) (eigenaar : Afgifteiser)
   deriving DecidableEq, Repr
 
 def Houdtitel.geeftRecht : Houdtitel → Bool
   | .geen => false
   | .gebruiksrecht r tegen => r.geeftGebruik && tegen
-  | .retentierecht r sinds => r.werktTegen (.rechthebbende sinds)
+  | .retentierecht r eigenaar => r.werktTegen eigenaar
 
 /-- Art. 5:2: de eigenaar kan de zaak opeisen van een ieder die haar zonder recht houdt. -/
 @[artikel "5:2"]
@@ -77,13 +77,24 @@ def art5_2_kanOpeisen (isEigenaar : Bool) (t : Houdtitel) : Bool := isEigenaar &
 /-- **Een hypotheek geeft geen recht om in het huis te blijven, huur wel.** -/
 theorem art5_2_huurderEnBank : art5_2_kanOpeisen true (.gebruiksrecht .huur true) = false ∧ art5_2_kanOpeisen true (.gebruiksrecht .hypotheek true) = true := by decide
 
-/-- **Is de rekening betaald, dan moet de garage de auto teruggeven.** Tot dan houdt het retentierecht de eigenaar tegen, als de garage niet hoefde te twijfelen (art. 3:291 lid 2). -/
-theorem art5_2_garage (r : Retentie) (d : Dag) (hw : r.wettelijkGeval = true) (hm : r.inMacht = true) (ht : r.geenRedenTotTwijfel = true) (hz : r.zorgkosten = 0) :
-    art5_2_kanOpeisen true (.retentierecht r d) = decide (r.openstaand = 0) := by
-  simp only [art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, hw, hm, ht, hz]
-  rcases Nat.eq_zero_or_pos r.openstaand with h | h
-  · simp [h]
-  · simp [h, Nat.ne_of_gt h]
+/-- **Is de rekening betaald, dan moet de garage de auto teruggeven.** Tot dan houdt het retentierecht de eigenaar tegen: altijd als hij zelf de klant is, en anders als de garage niet hoefde te twijfelen (art. 3:291 lid 2). -/
+theorem art5_2_garage (r : Retentie) (d : Dag) (b : Bool) (hw : r.wettelijkGeval = true) (hm : r.inMacht = true) (hz : r.zorgkosten = 0) :
+    art5_2_kanOpeisen true (.retentierecht r .schuldenaar) = decide (r.openstaand = 0) ∧
+    (r.grondslag = .overeenkomst b true → art5_2_kanOpeisen true (.retentierecht r (.rechthebbende d)) = decide (r.openstaand = 0)) := by
+  refine ⟨?_, fun ht => ?_⟩ <;> rcases Nat.eq_zero_or_pos r.openstaand with h | h <;>
+    simp_all [art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, Retentiegrondslag.tegenOuderRecht, Nat.ne_of_gt]
+
+/-- Art. 3:295: raakt de zaak uit de macht van de retentor, dan kan hij haar opeisen "onder dezelfde voorwaarden als een eigenaar" (art. 5:2). `r`: het retentierecht voor het verlies; `t`: op grond waarvan de ander haar heeft. Kwam zij bij de schuldenaar of de rechthebbende, dan is het recht geëindigd (art. 3:294). -/
+@[artikel "3:295"]
+def Retentie.kanOpeisen (r : Retentie) (m : Machtsverlies) (t : Houdtitel) : Bool := r.magOpschorten && m == .bijDerde false && art5_2_kanOpeisen true t
+
+/-- **Wordt de auto uit de garage gestolen, dan kan ook de garage hem bij de dief opeisen**, niet alleen de eigenaar. Niet als de rekening al was betaald, als zij de auto zelf aan de klant meegaf, of als zij hem al terug heeft; en net als een eigenaar niet van wie hem met recht heeft. -/
+theorem art3_295_dief (r : Retentie) (t : Houdtitel) (h : r.magOpschorten = true) (d : Option Dag) : r.kanOpeisen (.bijDerde false) t = art5_2_kanOpeisen true t ∧ r.kanOpeisen (.bijDerde false) .geen = true ∧ r.kanOpeisen (.bijDerde false) (.gebruiksrecht .huur true) = false ∧
+    r.kanOpeisen (.bijSchuldenaarOfRechthebbende d) t = false ∧ r.kanOpeisen (.bijDerde true) t = false ∧ Retentie.kanOpeisen { r with wettelijkGeval := false } (.bijDerde false) t = false := by
+  have ho : art5_2_kanOpeisen true .geen = true := rfl
+  have hh : art5_2_kanOpeisen true (.gebruiksrecht .huur true) = false := by decide
+  simp [Retentie.kanOpeisen, h, ho, hh]
+  simp [Retentie.magOpschorten]
 
 /-- **De eigendom zelf verjaart niet, maar na twintig jaar is de bezitter eigenaar en valt er niets meer op te eisen** (art. 3:105). Bezit van een dief sinds 8 februari 2004: op 8 februari 2024 kan de eigenaar nog, een dag later niet meer. -/
 theorem art5_2_naTwintigJaar : let nogEigenaar := fun op => !art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit (Datum.nr ⟨2004, 2, 8⟩))).laatsteDag [{ van := Datum.nr ⟨2004, 2, 8⟩, teGoederTrouw := false }] op

@@ -174,14 +174,14 @@ def Vruchtgebruikverhaal.vruchtgebruikWerkt : Vruchtgebruikverhaal → Bool
   | .schuldNalatenschap | .gemeenschapsschuldEchtgenoot => false
   | .andereSchuld => true
 
-/-- Art. 4:23 lid 6, tweede zin: de vergoeding van art. 3:282 als het vruchtgebruik door de uitwinning vervalt. Bij deze twee soorten schulden is die er niet. -/
+/-- Art. 4:23 lid 6, tweede zin: de vergoeding van art. 3:282 als het vruchtgebruik door de uitwinning vervalt, omdat het tegen `nietTegen` niet is in te roepen (`none`: het blijft in stand). Bij deze twee soorten schulden is die er niet. -/
 @[artikel "4:23" 6]
-def Vruchtgebruikverhaal.vergoeding (v : Vruchtgebruikverhaal) (netto voorgaand waarde : Nat) : Nat := if v.vruchtgebruikWerkt then art3_282_vergoeding netto voorgaand waarde else 0
+def Vruchtgebruikverhaal.vergoeding (v : Vruchtgebruikverhaal) (nietTegen : Option Uitwinner) (netto voorgaand waarde : Nat) : Nat := if v.vruchtgebruikWerkt then art3_282_vergoeding (.beperktRecht .vruchtgebruik waarde) nietTegen netto voorgaand else 0
 
-/-- **De bank van de overledene kan het huis vrij van vruchtgebruik verkopen, de schuldeiser van het kind niet**, en de weduwe krijgt daar geen vergoeding voor. Een van beiden alleen kan de regeling niet veranderen. -/
-theorem art4_23_uitwinning (n g w : Nat) : Vruchtgebruikverhaal.schuldNalatenschap.vruchtgebruikWerkt = false ∧ Vruchtgebruikverhaal.andereSchuld.vruchtgebruikWerkt = true ∧
-    Vruchtgebruikverhaal.schuldNalatenschap.vergoeding n g w = 0 ∧ Vruchtgebruikverhaal.gemeenschapsschuldEchtgenoot.vergoeding n g w = 0 ∧ Vruchtgebruikverhaal.andereSchuld.vergoeding 100 60 50 = 40 ∧
-    art4_23_nadereRegeling true false false = false ∧ art4_23_nadereRegeling false true false = false ∧ art4_23_nadereRegeling true true false = true ∧ art4_23_nadereRegeling false false false true = true := ⟨rfl, rfl, rfl, rfl, by decide, rfl, rfl, rfl, rfl⟩
+/-- **De bank van de overledene kan het huis vrij van vruchtgebruik verkopen, de schuldeiser van het kind niet**, en de weduwe krijgt daar geen vergoeding voor. Vervalt haar vruchtgebruik bij een schuld van het kind omdat er al een hypotheek was, dan krijgt zij die wel; blijft het in stand, dan is er niets te vergoeden. Een van beiden alleen kan de regeling niet veranderen. -/
+theorem art4_23_uitwinning (n g w : Nat) (u : Option Uitwinner) : Vruchtgebruikverhaal.schuldNalatenschap.vruchtgebruikWerkt = false ∧ Vruchtgebruikverhaal.andereSchuld.vruchtgebruikWerkt = true ∧
+    Vruchtgebruikverhaal.schuldNalatenschap.vergoeding u n g w = 0 ∧ Vruchtgebruikverhaal.gemeenschapsschuldEchtgenoot.vergoeding u n g w = 0 ∧ Vruchtgebruikverhaal.andereSchuld.vergoeding (some .hypotheekhouder) 100 60 50 = 40 ∧ Vruchtgebruikverhaal.andereSchuld.vergoeding none 100 60 50 = 0 ∧
+    art4_23_nadereRegeling true false false = false ∧ art4_23_nadereRegeling false true false = false ∧ art4_23_nadereRegeling true true false = true ∧ art4_23_nadereRegeling false false false true = true := ⟨rfl, rfl, rfl, rfl, by decide, by decide, rfl, rfl, rfl, rfl⟩
 
 /-! ## Welke goederen (art. 4:24) -/
 

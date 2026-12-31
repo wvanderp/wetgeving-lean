@@ -97,12 +97,14 @@ inductive Vastgehouden where
 /-- Art. 5:105 lid 3 met 5:99 en 5:100: kan de grondeigenaar dit opeisen zolang de vergoeding openstaat? Het retentierecht omvat alleen de gebouwen, werken en beplantingen. -/
 @[artikel "5:105" 3]
 def art5_105_kanOpeisen (wat : Vastgehouden) (a : Achterlating) (vorderingEigenaar betaald : Nat) (sinds einde eigenaarSinds : Dag) : Bool :=
-  art5_2_kanOpeisen true (match wat with | .grond => .geen | .gebouwenWerkenBeplantingen => .retentierecht (a.retentie vorderingEigenaar betaald sinds einde) eigenaarSinds)
+  art5_2_kanOpeisen true (match wat with | .grond => .geen | .gebouwenWerkenBeplantingen => .retentierecht (a.retentie vorderingEigenaar betaald sinds einde) (art5_100_opeiser einde eigenaarSinds))
 
 /-- **De opstaller mag zijn huis bezet houden tot hij is betaald, de tuin eromheen moet hij meteen teruggeven.** Een erfpachter houdt ook de grond. Weghalen mag hij alleen wat hij onverplicht bouwde (art. 5:105 lid 2). -/
-theorem art5_105_tuin (w : Nat) (s e d : Dag) : let huis : Achterlating := { waarde := w + 1, voorWoningbouw := true }
+theorem art5_105_tuin (w : Nat) (s e d : Dag) (hs : s ≤ e) : let huis : Achterlating := { waarde := w + 1, voorWoningbouw := true }
     art5_105_kanOpeisen .grond huis 0 0 s e d = true ∧ art5_105_kanOpeisen .gebouwenWerkenBeplantingen huis 0 0 s e d = false ∧ art5_105_kanOpeisen .gebouwenWerkenBeplantingen huis 0 (w + 1) s e d = true ∧
     magWegnemen none false false true = false := by
-  simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen]
+  by_cases hd : d ≤ e
+  · simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen, hd]
+  · simp [art5_105_kanOpeisen, Achterlating.vergoeding, Achterlating.uitsluitingWerkt, Achterlating.retentie, art5_100_opeiser, art5_2_kanOpeisen, Houdtitel.geeftRecht, Retentie.werktTegen, Retentie.magOpschorten, magWegnemen, hd, Nat.not_le.1 hd, Nat.lt_of_le_of_lt hs (Nat.not_le.1 hd)]
 
 end Wetgeving.BurgerlijkWetboek

@@ -24,10 +24,10 @@ def Gerechtigde.voorranggrond (g : Gerechtigde) : Voorranggrond := ((g.voorrecht
 /-- **Bevoorrecht is precies wie bij de alimentatie zelf ook vooraan staat**: de eerste rang van art. 1:400. -/
 theorem art3_288_f_alsRang (g : Gerechtigde) : g.voorrecht.isSome = true ↔ g.rang = 1 := by cases g <;> simp [Gerechtigde.voorrecht, Gerechtigde.rang]
 
-/-- **Het kind gaat in een faillissement voor de ex-partner en de leveranciers, maar na het loon en na de bank.** Partneralimentatie is een gewone schuld. -/
-theorem art3_288_f_volgorde (r : Nat) :
+/-- **Het kind gaat in een faillissement voor de ex-partner en de leveranciers, maar na wat de werkgever zijn personeel schuldig is en na de bank.** Partneralimentatie is een gewone schuld. -/
+theorem art3_288_f_volgorde (z : Zekerheidsrecht) :
     Gerechtigde.kindTot21.voorranggrond.gaatVoor Gerechtigde.echtgenootOfGewezen.voorranggrond = true ∧ Gerechtigde.kindTot21.voorranggrond.gaatVoor .geen = true ∧
-      (Voorranggrond.algemeenVoorrecht 4).gaatVoor Gerechtigde.kindTot21.voorranggrond = true ∧ (Voorranggrond.pandOfHypotheek r).gaatVoor Gerechtigde.kindTot21.voorranggrond = true := by
-  simp [Gerechtigde.voorranggrond, Gerechtigde.voorrecht, AlgemeenVoorrecht.plaats, Voorranggrond.gaatVoor, Voorranggrond.trap]
+      ((Boedelvordering.wegensBeeindiging true).grond 1).gaatVoor Gerechtigde.kindTot21.voorranggrond = true ∧ (Voorranggrond.pandOfHypotheek z).gaatVoor Gerechtigde.kindTot21.voorranggrond = true := by
+  simp [Gerechtigde.voorranggrond, Gerechtigde.voorrecht, Boedelvordering.grond, Boedelvordering.voorrecht, AlgemeenVoorrecht.plaats, Voorranggrond.gaatVoor, Voorranggrond.bijzonderBoven, Voorranggrond.trap]
 
 end Wetgeving.BurgerlijkWetboek

@@ -92,7 +92,7 @@ theorem art6_262_kleinGebrek (b : Opschortingsbeletsel) (n g d r : Bool) : (Opsc
 door. Roept de derde een eigen recht op de vastgehouden zaak in, dan beslist art. 3:291. -/
 @[artikel "6:53", artikel "6:57"]
 def Opschortingsgrond.werktTegenDerde (g : Opschortingsgrond) (b : Opschortingsbeletsel)
-    (derde : Option (Retentie × OpeisendeDerde)) : Bool :=
+    (derde : Option (Retentie × Afgifteiser)) : Bool :=
   match derde with
   | none => g.magOpschorten b
   | some (r, opeiser) => r.werktTegen opeiser
@@ -103,7 +103,7 @@ theorem art6_57_ouderRecht :
     let grond := Opschortingsgrond.algemeen true true
     let r : Retentie :=
       { openstaand := 1, vorderingOntstaan := 2, inMachtSinds := 2,
-        schuldenaarBevoegd := false, geenRedenTotTwijfel := false }
+        grondslag := .overeenkomst false false }
     grond.werktTegenDerde {} none = true ∧
     grond.werktTegenDerde {} (some (r, .rechthebbende 1)) = r.werktTegen (.rechthebbende 1) ∧
     r.werktTegen (.rechthebbende 1) = false ∧

@@ -752,7 +752,7 @@ theorem art3_264_lid7_plaats : let e (nietTegen : List Nat) : Executie := { koop
 
 /-- **Een vruchtgebruik tussen twee hypotheken in wordt na de eerste vergoed** (art. 3:282), tenzij het ook niet tegen een beslag kon worden ingeroepen; dan pas na de beslagleggers. Dezelfde regel als `art3_282_vergoeding`. -/
 theorem art3_282_tussenHypotheken : let e (b : Bool) : Executie := { koopprijs := 300, kosten := 0, hypotheken := [voorbeeldhypotheek 1 "A" 200, voorbeeldhypotheek 2 "B" 60], vervallenRechten := [{ schade := 70, nietTegen := [1], ookNietTegenBeslag := b }], beslagleggers := [10] }
-    (e false).verdeling = ([[200], [70], [30], [], [0], []], 0) ∧ art3_282_vergoeding 300 200 70 = 70 ∧ (e true).verdeling = ([[200], [], [60], [], [10], [30]], 0) ∧ art3_282_vergoeding 300 270 70 = 30 := by decide
+    (e false).verdeling = ([[200], [70], [30], [], [0], []], 0) ∧ art3_282_vergoeding (.beperktRecht .vruchtgebruik 70) (some .hypotheekhouder) 300 200 = 70 ∧ (e true).verdeling = ([[200], [], [60], [], [10], [30]], 0) ∧ art3_282_vergoeding (.beperktRecht .vruchtgebruik 70) (some .beslaglegger) 300 270 = 30 := by decide
 
 /-- Art. 3:264 lid 1 onder b en lid 6: worden alle hypotheekhouders `metBeding` (die het beding maakten en het tegen de huurder kunnen inroepen) ook voldaan als de huur blijft? `e` is de te verwachten executie met de huur in stand. Hogere hypotheken zonder beding gaan daarbij gewoon voor. -/
 @[artikel "3:264" 1, artikel "3:264" 6]
