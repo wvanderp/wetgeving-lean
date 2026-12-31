@@ -91,7 +91,7 @@ def Voornamenwijziging.toegewezen (w : Voornamenwijziging) : Bool := w.door != .
 @[artikel "1:4" 4, artikel "1:20" 1, artikel "1:20a" 1]
 def Voornamenwijziging.vermelden (w : Voornamenwijziging) (op : Dag) : Option Moederakte :=
   let v := LatereVermelding.uitspraakNaamOfAfstamming
-  if w.toegewezen && v.uitspraakRijp w.beschikking op false then some v.akte else none
+  if w.toegewezen && v.uitspraakRijp w.beschikking op false then v.akten.head? else none
 
 /-- Lid 1 en 4: de voornamen op een dag. "De wijziging geschiedt doordat" de latere vermelding wordt toegevoegd, dus niet al door de beschikking, en "overeenkomstig artikel 20a, eerste
 lid", dus op een dag waarop de ambtenaar haar mocht vermelden. Gekozen lezing: een te vroege vermelding werkt nooit, ook niet als de drie maanden later om zijn; de ambtenaar moet haar dan opnieuw
@@ -136,49 +136,25 @@ theorem art1_4_lid4_eersteDag :
       { w with vermeld := some (Datum.nr ⟨2026, 1, 16⟩) }.voornamen ["Kim"] (Datum.nr ⟨2026, 1, 16⟩) = ["Kim"] ∧
       { w with vermeld := some (Datum.nr ⟨2026, 1, 16⟩) }.voornamen ["Kim"] (Datum.nr ⟨2030, 1, 1⟩) = ["Kim"] := by decide +kernel
 
-/-- Wat er over een geboorte buiten Nederland is. -/
-@[artikel "1:4" 4]
-inductive Buitenlandsgeboortestuk where
-  /-- Een geboorteakte volgens de plaatselijke voorschriften (art. 1:25). -/
-  | geboorteakte
-  /-- Een akte of uitspraak van art. 1:25g lid 1; `strijdMetOpenbareOrde` staat inschrijving in de weg. -/
-  | gelijkwaardig (strijdMetOpenbareOrde : Bool)
-  | geen
-  deriving DecidableEq, Repr
-
-/-- Wat de rechtbank dan ambtshalve toevoegt (art. 1:4 lid 4, derde zin). -/
-@[artikel "1:4" 4]
-inductive Geboortelast where
-  | lastTotInschrijving
-  /-- De beschikking van art. 1:25c, waarin de geboortegegevens worden vastgesteld. -/
-  | vaststelling
-  deriving DecidableEq, Repr
 
 /-- Art. 1:4 lid 4, derde zin: wijzigt de rechtbank de voornamen (`w`) van een buiten Nederland geboren persoon, dan geeft zij "voor zoveel nodig ambtshalve"
 een last tot inschrijving of de beschikking van art. 1:25c. Niet nodig is dat als er al een akte in de Nederlandse registers staat. De wijziging vraagt een
 latere vermelding, dus ook een vreemdeling valt onder art. 1:25 en 1:25c. -/
 @[artikel "1:4" 4, artikel "1:25" 2, artikel "1:25c" 1, artikel "1:25g" 1]
 def art1_4_lid4_ambtshalve (w : Voornamenwijziging) (buitenNederlandGeboren alIngeschreven : Bool) (stuk : Buitenlandsgeboortestuk) (b : Aktebetrokkene) (dag : Dag) : Option Geboortelast :=
-  let b := { b with latereVermeldingNodig := true }
-  if !w.toegewezen || !buitenNederlandGeboren || alIngeschreven then none
-  else
-    let ingeschreven := match stuk with
-      | .geboorteakte => b.inschrijven true dag
-      | .gelijkwaardig strijd => art1_25g_inschrijven true b dag strijd
-      | .geen => false
-    if ingeschreven then some .lastTotInschrijving
-    else if art1_25c_vaststellen (stuk == .geboorteakte) b dag then some .vaststelling else none
+  if w.toegewezen then stuk.last buitenNederlandGeboren alIngeschreven { b with latereVermeldingNodig := true } dag else none
 
 /-- **Een vreemdeling zonder geboorteakte die zijn voornaam wijzigt, krijgt er een in Den Haag bij.** Met een buitenlandse akte wordt die ingeschreven, en
 wie al in de registers staat, heeft niets nodig. Wijst de rechtbank het verzoek af, dan gelast zij niets. -/
 theorem art1_4_lid4_buitenland (w : Voornamenwijziging) (h : w.toegewezen = true) (b : Aktebetrokkene) (dag : Dag) (s : Buitenlandsgeboortestuk) (x y : Bool) :
-    art1_4_lid4_ambtshalve w true false .geen b dag = some .vaststelling ∧ art1_4_lid4_ambtshalve w true false .geboorteakte b dag = some .lastTotInschrijving ∧
-      art1_4_lid4_ambtshalve w true false (.gelijkwaardig false) b dag = some .lastTotInschrijving ∧
-      art1_4_lid4_ambtshalve w true false (.gelijkwaardig true) b dag = some .vaststelling ∧
+    art1_4_lid4_ambtshalve w true false .geen b dag = some .vaststelling ∧ art1_4_lid4_ambtshalve w true false (.geboorteakte {}) b dag = some .lastTotInschrijving ∧
+      art1_4_lid4_ambtshalve w true false (.gelijkwaardig {} false) b dag = some .lastTotInschrijving ∧
+      art1_4_lid4_ambtshalve w true false (.gelijkwaardig {} true) b dag = some .vaststelling ∧
       art1_4_lid4_ambtshalve w true true s b dag = none ∧ art1_4_lid4_ambtshalve w false false s b dag = none ∧
       art1_4_lid4_ambtshalve { w with gelast := none } x y s b dag = none := by
   have h' : ({ w with gelast := none } : Voornamenwijziging).toegewezen = false := by simp [Voornamenwijziging.toegewezen]
-  simp [h, h', art1_4_lid4_ambtshalve, Aktebetrokkene.inschrijven, art1_25g_inschrijven, art1_25c_vaststellen]
+  simp [h, h', art1_4_lid4_ambtshalve, Buitenlandsgeboortestuk.last, Buitenlandsgeboortestuk.geldigeAkte, art1_25_inschrijven, art1_25g_inschrijven, Aktebetrokkene.groepArt25,
+    Aktebetrokkene.groepArt25c, Buitenlandsstuk.geldig, Buitenlandseakte.overGeboorte]
 
 /-! ## De geslachtsnaam van een kind (art. 1:5) -/
 
@@ -395,7 +371,7 @@ def Keuzemoment.stukken (levenloos : Bool := false) : Keuzemoment → List Naams
 als latere vermelding op de geboorteakte (art. 1:20a lid 1). Bij een levenloos geboren kind staat de keuze in de akte die art. 1:19i daarvoor geeft. -/
 theorem art1_5_akteVanNaamskeuze (m : Keuzemoment) :
     (m.stukken.contains .akteVanNaamskeuze = true ↔ m = .voorAangifte ∨ m = .huwelijkOfPartnerschap ∨ m = .ontkenning) ∧
-      LatereVermelding.naamskeuze.akte = .geboorteakte ∧
+      LatereVermelding.naamskeuze.akten = [.geboorteakte] ∧
       (∀ a ∈ art1_19i_akten false false, (Keuzemoment.voorAangifte.stukken true).contains (.standakte a) = true ∧
         Keuzemoment.aangifte.stukken true = [.standakte a]) := by
   cases m <;> decide

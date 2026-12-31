@@ -17,6 +17,7 @@ opkomt en hoe een dwangsom werkt.
 | [Boek1/KortGeding](Boek1/KortGeding.lean) | 254 lid 1, 257 | kort geding |
 | [Boek1/Rechtsmiddelen](Boek1/Rechtsmiddelen.lean) | 332–335, 337, 339 lid 1–3, 340, 398–400, 401b lid 1, 402 lid 1 en 2 | hoger beroep en cassatie |
 | [Boek2/Dwangsom](Boek2/Dwangsom.lean) | 611a–611h | de dwangsom |
+| [Boek3/BuitenlandseBeslissing](Boek3/BuitenlandseBeslissing.lean) | 986 lid 3 en 4 | legalisatie, vertaling en aanvulling van stukken |
 
 Een paar uitkomsten:
 
@@ -40,8 +41,8 @@ Gaza](../../../Rechtspraak/GerechtshofDenHaag/ConsulaireBijstandGazaHof2026/READ
 - [Gemeentewet](../Gemeentewet/Samenhang/Rechtsvordering.lean): over het raadsdebat hoeft niemand te getuigen, over het collegeberaad wel.
 - [Boek 1 BW](../BurgerlijkWetboek/Samenhang/OpheffingEnBeslag.lean): wat een echtgenoot kan doen die opheffing van de gemeenschap verzoekt (art. 768).
 - [Algemene wet bestuursrecht](../AlgemeneWetBestuursrecht/Samenhang/UitspraakInnen.lean): de uitspraak van de bestuursrechter als executoriale titel (art. 430).
-- [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md): de akte van de burgerlijke stand (art. 1:22) en het verzet over registergoederen (art. 3:29 en 3:301) rekenen met
-  art. 157 en 143.
+- [Burgerlijk Wetboek](../BurgerlijkWetboek/README.md): de akte van de burgerlijke stand (art. 1:22), het verzet over registergoederen (art. 3:29 en 3:301) en de verklaring over een buitenlandse
+  akte (art. 1:26d) rekenen met art. 157, 143 en 986.
 
 ## Interpretatiekeuzes
 

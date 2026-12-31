@@ -103,7 +103,16 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   Andere lezing: dan is zij op die laatste dag nog geldig.
 - **1:22 lid 2**: de beperkte bewijskracht geldt alleen voor een akte volgens 1:19f lid 2, niet voor die na een overlijden op een installatie op zee (lid 3). Andere lezing: ook daarvoor, omdat lid 3 lid 2 van
   overeenkomstige toepassing verklaart.
+- **1:20a lid 1 en 2**: letterlijk gelezen. Een echtscheiding komt als latere vermelding aan de huwelijksakte en ook aan de geboorteakte (`art1_20a_echtscheiding`). Andere lezing: alleen aan de huwelijksakte,
+  omdat lid 2 haar daar plaatst.
+- **1:21 lid 1**: een beëindiging met wederzijds goedvinden van een partnerschap waarvan de akte niet in Nederland staat, wordt ingeschreven zonder gewijsde, want er is geen uitspraak
+  (`art1_21_vernietiging`). Andere lezing: het lid gaat alleen over uitspraken.
 - **1:25 lid 1 onder b**: "c en d" is gelezen als "of".
+- **1:28 lid 2**: een in Den Haag ingeschreven buitenlandse vaststelling van de geboorte (1:25g) telt ook als geboorteakte. Lid 2 noemt haar niet, maar 1:25 geldt voor haar overeenkomstig. Andere lezing: zij telt
+  niet, en dan schrijft Den Haag bij de aangifte de geboorteakte alsnog in.
+- **1:28 lid 3**: een niet-Nederlander moet een jaar in Nederland wonen én een jaar een verblijfstitel hebben (`art1_28_lid3_eenJaar`). Andere lezing: het jaar geldt alleen voor de woonplaats, en de titel hoeft er
+  alleen bij de aangifte te zijn.
+- **1:28a lid 1**: de zes maanden zijn teruggerekend vanaf de aangifte (`art1_28a_zesMaanden`). Andere lezing: vooruit vanaf de verklaring, en dan is 28 februari te vroeg voor 31 augustus.
 - **1:31**: geldt voor alle paren, niet alleen voor "een man en een vrouw" (`art1_31_letterlijk`).
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
 - **1:49a lid 4**: de verklaring van huwelijksbevoegdheid vervalt zes maanden na de afgifte op hetzelfde uur, want dit lid telt vanaf het "tijdstip" (`art1_49a_tijdstip`). Bestaat de datum niet, dan op de laatste

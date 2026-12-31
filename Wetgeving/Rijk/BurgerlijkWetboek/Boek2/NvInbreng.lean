@@ -1,3 +1,4 @@
+import Basis.Terugrekenen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Aandelen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 
@@ -12,16 +13,7 @@ Bedragen zijn hele eurocenten.
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-- De dag die `n` maanden vóór dagnummer `d` ligt, geklemd op de laatste dag van die maand: 31 augustus min 18 maanden is
-28 februari. Zo wordt teruggerekend waar de tekst een termijn vóór een dag stelt: "ten vroegste vijf maanden voor de oprichting"
-(art. 2:93a lid 1), "niet eerder dan zes maanden voor" (art. 2:94a, 2:94b, 2:204a en 2:204b) en "achttien maanden voor" (art. 2:359b lid 4).
-Andere lezing: vooruitrekenen vanaf de vroegere dag; dan is 28 februari te vroeg voor 31 augustus min zes maanden. -/
-def maandenEerder (d : Dag) (n : Nat) : Dag :=
-  let dat := Kalender.datumVan d
-  let totaal := dat.jaar * 12 + (dat.maand - 1) - n
-  let j := totaal / 12
-  let m := totaal % 12 + 1
-  (⟨j, m, min dat.dag (Kalender.maandLengte j m)⟩ : Datum).nr
+export Kalender (maandenEerder)
 
 /-- Hoe een rechtshandeling van art. 2:94 lid 1 bij de oprichting is vastgelegd. -/
 @[artikel "2:94" 1]

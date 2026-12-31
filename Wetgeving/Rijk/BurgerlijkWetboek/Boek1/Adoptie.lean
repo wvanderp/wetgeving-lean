@@ -79,6 +79,10 @@ structure Adoptieverzoek where
   gelijkGeslacht : Bool := false
   /-- Verklaring dat het kind door donorbevruchting met een onbekende donor is verwekt (art. 1:227 lid 4). -/
   donorverklaring : Bool := false
+  /-- De dag waarop de adoptant het kind zelf heeft verwekt, of instemde met "een daad die de verwekking van het kind met eigen zaad tot gevolg heeft gehad" (art. 1:28c lid 3). -/
+  verwektMetEigenZaad : Option Dag := none
+  /-- De dag vanaf wanneer de wijziging van het geslacht van de adoptant werkt (art. 1:28c lid 1). -/
+  geslachtGewijzigd : Option Dag := none
   bezwaarKind : Bool := false
   /-- Een kind onder de twaalf dat zijn belangen redelijk kan waarderen. -/
   jongKindOordeelt : Bool := false
@@ -134,10 +138,17 @@ def Adoptieverzoek.genoegSamengeleefd (a : Adoptieverzoek) : Bool :=
   | .samen => drieJaar
   | .partnerVanOuder => drieJaar || a.geborenBinnenRelatie
 
-/-- Lid 3 of lid 4: normaal moet het belang van het kind blijken; bij een onbekende donor binnen de relatie moet juist blijken dat adoptie er níet mee strookt. -/
-@[artikel "1:227" 3, artikel "1:227" 4]
+/-- Art. 1:28c lid 3, tweede zin: de adoptant heeft het kind "na de wijziging van de vermelding van het geslacht" zelf verwekt, of toen met zo'n verwekking ingestemd. De wijziging werkt vanaf haar
+dag (lid 1), dus die dag telt mee. -/
+@[artikel "1:28c" 3]
+def Adoptieverzoek.verwekkerNaWijziging (a : Adoptieverzoek) : Bool :=
+  a.geslachtGewijzigd.any fun w => a.verwektMetEigenZaad.any fun v => decide (w ≤ v)
+
+/-- Lid 3 of lid 4: normaal moet het belang van het kind blijken; bij een onbekende donor binnen de relatie moet juist blijken dat adoptie er níet mee strookt. Die "maatstaf van het vierde lid"
+geldt ook voor wie het kind na een wijziging van het geslacht zelf verwekte, als het binnen de relatie is geboren (art. 1:28c lid 3). -/
+@[artikel "1:227" 3, artikel "1:227" 4, artikel "1:28c" 3]
 def Adoptieverzoek.belangVoldaan (a : Adoptieverzoek) : Bool :=
-  if a.geborenBinnenRelatie && a.donorverklaring then !a.kennelijkNietInBelang else a.kennelijkBelang && a.nietsMeerTeVerwachten
+  if a.geborenBinnenRelatie && (a.donorverklaring || a.verwekkerNaWijziging) then !a.kennelijkNietInBelang else a.kennelijkBelang && a.nietsMeerTeVerwachten
 
 /-- Alle belemmeringen. Art. 1:227 lid 1: twee mensen die naar art. 1:41 niet mogen trouwen, kunnen niet samen adopteren. -/
 @[artikel "1:227" 1, artikel "1:227" 2, artikel "1:227" 3, artikel "1:227" 4]
@@ -157,6 +168,15 @@ def adoptieDuomoeder : Adoptieverzoek :=
 kind meestal wel erkennen. -/
 theorem art1_228_lid3_ongelijk : adoptieDuomoeder.belemmeringen = [] ∧
     ({ adoptieDuomoeder with gelijkGeslacht := false } : Adoptieverzoek).belemmeringen = [.tekortVerzorgd] := by decide +kernel
+
+/-- **Een trans vrouw adopteert het kind dat zij na haar wijziging met eigen zaad verwekte volgens de lichte maatstaf van art. 1:227 lid 4**, al is er geen onbekende donor (art. 1:28c lid 3).
+Verwekte zij het de dag ervoor, of is het niet binnen de relatie geboren, dan moet het belang van het kind blijken. Ook met de lichte maatstaf gaat het niet door als de adoptie kennelijk niet
+in zijn belang is. -/
+theorem art1_28c_lid3_adoptie :
+    let a : Adoptieverzoek := { adoptieDuomoeder with donorverklaring := false, geslachtGewijzigd := some 100, verwektMetEigenZaad := some 100 }
+    a.toewijsbaar = true ∧ { a with verwektMetEigenZaad := some 99 }.belemmeringen = [.belang] ∧ { a with verwektMetEigenZaad := none }.belemmeringen = [.belang] ∧
+      { a with geslachtGewijzigd := none }.belemmeringen = [.belang] ∧ { a with kennelijkNietInBelang := true }.belemmeringen = [.belang] ∧
+      { a with geborenBinnenRelatie := false }.belangVoldaan = false := by decide +kernel
 
 /-- **Achttien jaar verschil is echt achttien**: een dag te weinig is te weinig. -/
 theorem art1_228_leeftijdsverschil :

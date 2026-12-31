@@ -20,8 +20,10 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 - **Een kind van zestien kiest zijn naam zelf als twee mensen het adopteren, maar volgens de letter niet als één persoon dat doet** (1:5 lid 7, `art1_5_lid7_eenAdoptant`). Lid 3 regelt adoptie door één persoon sinds 1 juli 2025, maar lid 7 spreekt nog van "beide ouders".
 - **1:18b lid 1 onder c verwijst naar 1:18 lid 4, dat niet in werking is.** Is de ambtenaar zelf partij, dan hoeft hij dat volgens 1:18a lid 5 en 1:18c niet te melden.
 - **"De derde dag" van 1:19e lid 7 schuift door de Algemene termijnenwet op** (`art1_19e_donderdag`). In lid 9 zijn d en e verkeerd gesplitst. 1:19g lid 2 schrijft "voertuig" waar 1:19a "vaartuig" heeft.
-- **De nietigverklaring van een huwelijk wordt na drie maanden ingeschreven, ook als de uitspraak nog niet vaststaat** (1:20 lid 1, `art1_20_nietigverklaringZonderGewijsde`). Redactie: "of, of" in 1:20 lid 1 onder a en "de naamskeuze, de erkenning" in 1:20f.
-- **1:25b noemt de buitenlandse akte van geregistreerd partnerschap niet** (`Buitenlandseakte.latereVermeldingLetterlijk`). Tussen 1:25 lid 1 a en b ontbreekt "of".
+- **De nietigverklaring van een huwelijk wordt na drie maanden als latere vermelding toegevoegd, ook als de uitspraak nog niet vaststaat** (1:20 lid 1, `art1_20_nietigverklaringZonderGewijsde`). Redactie: "of, of" in 1:20 lid 1 onder a en "de naamskeuze, de erkenning" in 1:20f.
+- **Naar de letter van 1:20a lid 1 komt een echtscheiding ook in de geboorteakte, en een nietigverklaring niet** (`art1_20a_echtscheiding`). De uitzondering noemt 1:20 lid 1 onder b, maar niet 1:20 lid 2, terwijl
+  1:20a lid 2 beide aan de huwelijksakte toevoegt. Waarschijnlijk is lid 2 vergeten. Lid 3 schrijft "geboortenakten".
+- **1:25b noemt de buitenlandse akte van geregistreerd partnerschap niet** (`art1_25b_partnerschapOntbreekt`). Tussen de onderdelen van 1:25 lid 1 en van 1:25c lid 1 ontbreekt "of", dat er in 1:25 lid 4 wel staat.
 - **Naar de letter van 1:24b lid 1 wordt ook een ontbrekende latere vermelding aangevuld met een nieuwe akte** (`art1_24b_lid1_letterlijk`). 1:24 lid 1 rekent zo'n vermelding tot de aanvulling, maar een latere vermelding hoort bij een bestaande akte (1:20a).
 
 ### Huwelijk en geregistreerd partnerschap

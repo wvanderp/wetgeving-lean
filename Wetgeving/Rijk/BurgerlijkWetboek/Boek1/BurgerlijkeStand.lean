@@ -270,7 +270,7 @@ theorem art1_16c_dagen :
 /-- Wat een bepaling over een algemene maatregel van bestuur zegt. -/
 @[artikel "1:16d", artikel "1:18b" 2]
 inductive Delegatiewijze where
-  /-- "Worden regels gesteld", "wordt geregeld", "te stellen", "te vermelden": de maatregel moet er komen. -/
+  /-- "Worden regels gesteld", "wordt geregeld", "te stellen", "vast te stellen", "te vermelden", "aangewezen": de maatregel moet er komen. -/
   | wordtGeregeld
   /-- "Kunnen (…) worden gesteld". -/
   | kan
@@ -279,7 +279,7 @@ inductive Delegatiewijze where
 /-- Onderwerpen die een algemene maatregel van bestuur regelt. Niet in de lijst staat de andere wijze om de identiteit van een aangever vast te stellen (art. 1:19e lid 8 en 1:19h lid 3, zie
 `art1_19e_identiteit`): zij is een alternatief voor het identiteitsbewijs, en de tekst zegt niet of de maatregel er moet komen. -/
 @[artikel "1:16d", artikel "1:17c", artikel "1:18" 5, artikel "1:18b" 2, artikel "1:18d" 1, artikel "1:18d" 2, artikel "1:19j" 1, artikel "1:19j" 2,
-  artikel "1:20d", artikel "1:21" 3, artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 4, artikel "1:24b" 2]
+  artikel "1:20d", artikel "1:21" 3, artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 4, artikel "1:24b" 2, artikel "1:25" 6, artikel "1:28a" 1]
 inductive StandAmvb where
   /-- Art. 1:16d: de voorzieningen van burgemeester en wethouders, en verder de taak van de ambtenaar. -/
   | voorzieningenEnTaak
@@ -307,11 +307,15 @@ inductive StandAmvb where
   | afschriftenEnUittreksels
   /-- Art. 1:24b lid 2. -/
   | vermeldingVerbetering
+  /-- Art. 1:25 lid 6: welke gegevens de akte van inschrijving van een buitenlandse akte vermeldt. -/
+  | gegevensInschrijvingsakte
+  /-- Art. 1:28a lid 1: de deskundigen die verklaren over een wijziging van het geslacht. De aanwijzing kan ook "krachtens" de maatregel. -/
+  | deskundigenGeslacht
   deriving DecidableEq, Repr
 
 /-- Waar de maatregel op berust. -/
 @[artikel "1:16d", artikel "1:17c", artikel "1:18" 5, artikel "1:18b" 2, artikel "1:18d" 1, artikel "1:18d" 2, artikel "1:19j" 1, artikel "1:19j" 2,
-  artikel "1:20d", artikel "1:21" 3, artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 4, artikel "1:24b" 2]
+  artikel "1:20d", artikel "1:21" 3, artikel "1:23b" 1, artikel "1:23b" 2, artikel "1:23b" 4, artikel "1:24b" 2, artikel "1:25" 6, artikel "1:28a" 1]
 def StandAmvb.grondslag : StandAmvb → List Vindplaats
   | .voorzieningenEnTaak => [⟨"1:16d", none⟩]
   | .inrichtingRegisters => [⟨"1:17c", none⟩]
@@ -326,6 +330,8 @@ def StandAmvb.grondslag : StandAmvb → List Vindplaats
   | .gegevensInStuk => [⟨"1:23b", some 1⟩, ⟨"1:23b", some 2⟩]
   | .afschriftenEnUittreksels => [⟨"1:23b", some 4⟩]
   | .vermeldingVerbetering => [⟨"1:24b", some 2⟩]
+  | .gegevensInschrijvingsakte => [⟨"1:25", some 6⟩]
+  | .deskundigenGeslacht => [⟨"1:28a", some 1⟩]
 
 /-- Moet de maatregel er komen, of kan het? -/
 @[artikel "1:16d", artikel "1:18b" 2]
