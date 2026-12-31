@@ -253,15 +253,17 @@ structure Bezitsrekening where
   overigeVoordelen : Nat := 0
   /-- Kosten ten behoeve van het goed, van voor het inroepen. -/
   kosten : Nat := 0
-  /-- Kosten tot winning van de vruchten, van voor het inroepen. Te kwader trouw komen zij voor vergoeding in aanmerking (art. 3:121 lid 2); te goeder trouw verkleinen zij alleen het voordeel dat hij van de vruchten had. -/
+  /-- Kosten tot winning van `vruchtenVoorInroepen`. Te kwader trouw komen zij voor vergoeding in aanmerking (art. 3:121 lid 2); te goeder trouw houdt hij die vruchten, en verkleinen deze kosten alleen het voordeel dat hij ervan had. -/
   kostenVruchten : Nat := 0
-  /-- Kosten van beide soorten van na het inroepen. -/
+  /-- Kosten ten behoeve van het goed, van na het inroepen. -/
   kostenNaInroepen : Nat := 0
+  /-- Kosten tot winning van `vruchtenNaInroepen`, ook als zij al voor het inroepen zijn gemaakt, zoals bij zaaien. Leeskeuze: winningskosten volgen de vruchten waarvoor zij zijn gemaakt. Moet hij die afgeven, dan geldt ook te goeder trouw art. 3:121 lid 2. Andere lezing: beslissend is wanneer de kosten zijn gemaakt. -/
+  kostenVruchtenNaInroepen : Nat := 0
   /-- Schade van voor het inroepen waarvoor de bezitter uit hoofde van zijn bezit jegens derden aansprakelijk is (titel 3 van Boek 6). -/
   schadeDerden : Nat := 0
   /-- Wat van `kosten` en `kostenVruchten` via ongerechtvaardigde verrijking kan worden gevorderd (`Bezitsrekening.metVerrijking`). -/
   kostenAlsVerrijking : Nat := 0
-  /-- Hetzelfde voor `kostenNaInroepen` (`Bezitsrekening.metVerrijkingNa`). -/
+  /-- Hetzelfde voor `kostenNaInroepen` en `kostenVruchtenNaInroepen` (`Bezitsrekening.metVerrijkingNa`). -/
   kostenNaAlsVerrijking : Nat := 0
   deriving DecidableEq, Repr
 
@@ -294,11 +296,11 @@ structure Bezittersvergoeding where
 @[artikel "3:120" 2, artikel "3:121" 2]
 def Bezittersvergoeding.totaal (v : Bezittersvergoeding) : Nat := v.volgens120 + v.volgens121
 
-/-- Art. 3:120 lid 2 en 3:121 lid 2 en 3: wat de bezitter vergoed krijgt. Te goeder trouw: kosten ten behoeve van het goed en schade, voor zover de vruchten en voordelen hem niet al schadeloos stellen; de rechter kan dat beperken. Voor de kosten van na het inroepen, en te kwader trouw voor alle kosten, alleen wat hij als ongerechtvaardigde verrijking kan vorderen.
+/-- Art. 3:120 lid 2 en 3:121 lid 2 en 3: wat de bezitter vergoed krijgt. Te goeder trouw: kosten ten behoeve van het goed en schade, voor zover de vruchten en voordelen hem niet al schadeloos stellen; de rechter kan dat beperken. Voor de kosten van na het inroepen en die tot winning van de vruchten van daarna, en te kwader trouw voor alle kosten, alleen wat hij als ongerechtvaardigde verrijking kan vorderen.
 Leeskeuze: "door de vruchten … schadeloos gesteld" is hij voor wat zij hem netto opleverden, na aftrek van de kosten tot winning. Andere lezing: de hele opbrengst telt. -/
 @[artikel "3:120" 2, artikel "3:121" 2, artikel "3:121" 3]
 def Bezitsrekening.vergoedingen (r : Bezitsrekening) (teGoederTrouw : Bool) (beperking : Option Vergoedingsbeperking := none) : Bezittersvergoeding :=
-  let naInroepen := min r.kostenNaInroepen r.kostenNaAlsVerrijking
+  let naInroepen := min (r.kostenNaInroepen + r.kostenVruchtenNaInroepen) r.kostenNaAlsVerrijking
   if teGoederTrouw then
     let vol := (r.kosten + r.schadeDerden) - ((r.vruchtenVoorInroepen - r.kostenVruchten) + r.overigeVoordelen)
     { volgens120 := beperking.elim vol (·.toegepast vol), volgens121 := naInroepen }
@@ -308,17 +310,17 @@ def Bezitsrekening.vergoedingen (r : Bezitsrekening) (teGoederTrouw : Bool) (bep
 @[artikel "3:120" 2, artikel "3:121" 2, artikel "3:121" 3]
 def Bezitsrekening.vergoeding (r : Bezitsrekening) (teGoederTrouw : Bool) (beperking : Option Vergoedingsbeperking := none) : Nat := (r.vergoedingen teGoederTrouw beperking).totaal
 
-/-- Art. 3:121 lid 2 met art. 6:212: de vergoeding voor de kosten van voor het inroepen, ook die tot winning van de vruchten, binnen de grenzen van ongerechtvaardigde verrijking. -/
+/-- Art. 3:121 lid 2 met art. 6:212: de vergoeding voor de kosten van voor het inroepen, ook die tot winning van de vruchten van daarvoor, binnen de grenzen van ongerechtvaardigde verrijking. -/
 @[artikel "3:121" 2]
 def Bezitsrekening.metVerrijking (r : Bezitsrekening) (verrijking : Nat)
     (redelijkMaximum : Option Nat := none) (verminderingen : List VerminderingVerrijking := []) : Bezitsrekening :=
   { r with kostenAlsVerrijking := art6_212_vergoeding (r.kosten + r.kostenVruchten) verrijking redelijkMaximum verminderingen }
 
-/-- Art. 3:121 lid 2 en 3 met art. 6:212: hetzelfde voor de kosten van na het inroepen, die ook de bezitter te goeder trouw alleen zo vergoed krijgt. -/
+/-- Art. 3:121 lid 2 en 3 met art. 6:212: hetzelfde voor de kosten van na het inroepen en die tot winning van de vruchten van daarna, die ook de bezitter te goeder trouw alleen zo vergoed krijgt. -/
 @[artikel "3:121" 2, artikel "3:121" 3]
 def Bezitsrekening.metVerrijkingNa (r : Bezitsrekening) (verrijking : Nat)
     (redelijkMaximum : Option Nat := none) (verminderingen : List VerminderingVerrijking := []) : Bezitsrekening :=
-  { r with kostenNaAlsVerrijking := art6_212_vergoeding r.kostenNaInroepen verrijking redelijkMaximum verminderingen }
+  { r with kostenNaAlsVerrijking := art6_212_vergoeding (r.kostenNaInroepen + r.kostenVruchtenNaInroepen) verrijking redelijkMaximum verminderingen }
 
 /-- De bezitter te kwader trouw ontvangt bij verrijking alleen het laagste
 bedrag uit gemaakte kosten, verrijking en de redelijke grens. -/
@@ -332,6 +334,11 @@ theorem art3_121_ongerechtvaardigdeVerrijking :
 /-- **Een dief krijgt zijn oogstkosten terug voor zover de eigenaar erdoor is verrijkt; de bezitter te goeder trouw niet, want die houdt de oogst** (art. 3:121 lid 2 en 3:120 lid 1). -/
 theorem art3_121_lid2_oogst : let r := ({ vruchtenVoorInroepen := 900, kostenVruchten := 300 } : Bezitsrekening).metVerrijking 300
     (r.afTeGeven false, r.vergoeding false) = (900, 300) ∧ (r.afTeGeven true, r.vergoeding true) = (0, 0) ∧ (({ kosten := 200, kostenVruchten := 300 } : Bezitsrekening).metVerrijking 900).vergoeding false = 500 := by decide
+
+/-- **Wie zaait voordat de eigenaar zijn recht inroept en daarna oogst, geeft de oogst af en krijgt het zaaien vergoed, te goeder trouw net zo goed als te kwader trouw** (art. 3:121 lid 2 en 3), voor zover de eigenaar erdoor is verrijkt. Kosten aan het goed zelf komen daar nog bij. -/
+theorem art3_121_lid3_zaaien : let r : Bezitsrekening := { vruchtenNaInroepen := 900, kostenVruchtenNaInroepen := 300 }
+    (∀ g, (r.afTeGeven g, (r.metVerrijkingNa 300).vergoeding g) = (900, 300) ∧ (r.metVerrijkingNa 200).vergoeding g = 200) ∧
+    (({ r with kostenNaInroepen := 50 } : Bezitsrekening).metVerrijkingNa 900).vergoeding true = 350 := by decide
 
 /-- **Wie doorbouwt nadat de eigenaar zijn recht heeft ingeroepen, krijgt ook te goeder trouw alleen de verrijking vergoed** (art. 3:121 lid 3). De 100 van daarvoor krijgt hij gewoon, en de latere kosten worden niet met de eerdere vruchten verrekend. -/
 theorem art3_121_lid3_kostenDaarna : let r : Bezitsrekening := { kosten := 100, kostenNaInroepen := 500 }
@@ -351,8 +358,8 @@ theorem art3_120_lid2_nettoVruchten : let na (oogst : Nat) := ({ vruchtenVoorInr
     na 300 = 100 ∧ na 220 = 20 ∧ na 0 = 0 ∧ na 500 = 100 := by decide
 
 /-- **De bezitter te goeder trouw hoeft nooit bij te betalen over de tijd voor de opeising, ook niet als hij meer kreeg dan hij uitgaf.** -/
-theorem art3_120_overschot (r : Bezitsrekening) (h : r.vruchtenNaInroepen = 0) (hk : r.kostenNaInroepen = 0) (hv : r.kosten + r.schadeDerden ≤ r.vruchtenVoorInroepen - r.kostenVruchten) : r.afTeGeven true = 0 ∧ r.vergoeding true = 0 := by
-  simp [Bezitsrekening.afTeGeven, Bezitsrekening.vergoeding, Bezitsrekening.vergoedingen, Bezittersvergoeding.totaal, h, hk]; omega
+theorem art3_120_overschot (r : Bezitsrekening) (h : r.vruchtenNaInroepen = 0) (hk : r.kostenNaInroepen = 0) (hw : r.kostenVruchtenNaInroepen = 0) (hv : r.kosten + r.schadeDerden ≤ r.vruchtenVoorInroepen - r.kostenVruchten) : r.afTeGeven true = 0 ∧ r.vergoeding true = 0 := by
+  simp [Bezitsrekening.afTeGeven, Bezitsrekening.vergoeding, Bezitsrekening.vergoedingen, Bezittersvergoeding.totaal, h, hk, hw]; omega
 
 /-- **Kwade trouw kost de bezitter precies de vruchten van voor het inroepen.** -/
 theorem art3_121_meer (r : Bezitsrekening) : r.afTeGeven false = r.vruchtenVoorInroepen + r.afTeGeven true := rfl
@@ -399,25 +406,30 @@ structure AangebrachteVerandering where
   kiestWegnemen : Bool
   /-- Hij brengt de zaak in de oude toestand terug. -/
   hersteltOudeToestand : Bool
-  /-- De vergoeding ervoor volgt uit art. 3:121: aangebracht na het inroepen, of te kwader trouw. -/
-  volgens121 : Bool := false
+  /-- Aangebracht nadat de rechthebbende zijn recht inriep. -/
+  naInroepen : Bool
   deriving DecidableEq, Repr
 
 /-- Art. 3:123: neemt de bezitter deze verandering bevoegd weg? Dit geldt te goeder en te kwader trouw. -/
 @[artikel "3:123"]
 def AangebrachteVerandering.weggenomen (v : AangebrachteVerandering) : Bool := v.kiestWegnemen && v.hersteltOudeToestand
 
+/-- Volgt de vergoeding ervoor uit art. 3:121? Te kwader trouw altijd, te goeder trouw vanaf het inroepen. -/
+@[artikel "3:123", artikel "3:121" 2, artikel "3:121" 3]
+def AangebrachteVerandering.volgens121 (v : AangebrachteVerandering) (teGoederTrouw : Bool) : Bool := !teGoederTrouw || v.naInroepen
+
 /-- Art. 3:123: wat er van de vergoeding overblijft, want wegnemen komt per verandering "in plaats van" de vergoeding daarvoor. -/
 @[artikel "3:123"]
-def art3_123_vergoeding (v : Bezittersvergoeding) (veranderingen : List AangebrachteVerandering) : Bezittersvergoeding :=
-  let weg (volgens121 : Bool) := ((veranderingen.filter fun a => a.weggenomen && a.volgens121 == volgens121).map (·.vergoeding)).sum
+def art3_123_vergoeding (teGoederTrouw : Bool) (v : Bezittersvergoeding) (veranderingen : List AangebrachteVerandering) : Bezittersvergoeding :=
+  let weg (volgens121 : Bool) := ((veranderingen.filter fun a => a.weggenomen && a.volgens121 teGoederTrouw == volgens121).map (·.vergoeding)).sum
   { volgens120 := v.volgens120 - weg false, volgens121 := v.volgens121 - weg true }
 
 /-- **Wie de nieuwe kozijnen meeneemt, krijgt ze niet ook nog betaald**; voor het dak dat blijft zitten, krijgt hij wel geld. Wie de oude toestand niet herstelt, mag niets wegnemen en houdt zijn vergoeding.
-Kozijnen van na het inroepen verkleinen alleen de vergoeding van art. 3:121. -/
+Kozijnen van na het inroepen verkleinen alleen de vergoeding van art. 3:121. Te kwader trouw gaat alles van die vergoeding af, wanneer het ook is aangebracht. -/
 theorem art3_123_kozijnen : let kozijnen (weg herstel : Bool) : AangebrachteVerandering := ⟨500, weg, herstel, false⟩; let dak : AangebrachteVerandering := ⟨300, false, true, false⟩
-    art3_123_vergoeding ⟨800, 600⟩ [kozijnen true true, dak] = ⟨300, 600⟩ ∧ art3_123_vergoeding ⟨800, 600⟩ [kozijnen false true, dak] = ⟨800, 600⟩ ∧ art3_123_vergoeding ⟨800, 600⟩ [kozijnen true false, dak] = ⟨800, 600⟩ ∧
-    art3_123_vergoeding ⟨800, 600⟩ [{ kozijnen true true with volgens121 := true }, dak] = ⟨800, 100⟩ ∧ (kozijnen true true).weggenomen = true ∧ (kozijnen true false).weggenomen = false := by decide
+    art3_123_vergoeding true ⟨800, 600⟩ [kozijnen true true, dak] = ⟨300, 600⟩ ∧ art3_123_vergoeding true ⟨800, 600⟩ [kozijnen false true, dak] = ⟨800, 600⟩ ∧ art3_123_vergoeding true ⟨800, 600⟩ [kozijnen true false, dak] = ⟨800, 600⟩ ∧
+    art3_123_vergoeding true ⟨800, 600⟩ [{ kozijnen true true with naInroepen := true }, dak] = ⟨800, 100⟩ ∧
+    (∀ na, art3_123_vergoeding false ⟨0, 800⟩ [{ kozijnen true true with naInroepen := na }, dak] = ⟨0, 300⟩) ∧ (kozijnen true true).weggenomen = true ∧ (kozijnen true false).weggenomen = false := by decide
 
 /-- De rechtsverhouding waarin een houder stond tot degene voor wie hij hield (art. 3:124). -/
 @[artikel "3:124"]

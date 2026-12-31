@@ -86,7 +86,7 @@ theorem art5_2_garage (r : Retentie) (d : Dag) (hw : r.wettelijkGeval = true) (h
   · simp [h, Nat.ne_of_gt h]
 
 /-- **De eigendom zelf verjaart niet, maar na twintig jaar is de bezitter eigenaar en valt er niets meer op te eisen** (art. 3:105). Bezit van een dief sinds 8 februari 2004: op 8 februari 2024 kan de eigenaar nog, een dag later niet meer. -/
-theorem art5_2_naTwintigJaar : let nogEigenaar := fun op => !art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit (Datum.nr ⟨2004, 2, 8⟩))).laatsteDag (some { van := Datum.nr ⟨2004, 2, 8⟩, teGoederTrouw := false }) op
+theorem art5_2_naTwintigJaar : let nogEigenaar := fun op => !art3_105_verkrijgt (Bezitsaanspraak.vordering (.beeindigingBezit (Datum.nr ⟨2004, 2, 8⟩))).laatsteDag [{ van := Datum.nr ⟨2004, 2, 8⟩, teGoederTrouw := false }] op
     art5_2_kanOpeisen (nogEigenaar (Datum.nr ⟨2024, 2, 8⟩)) .geen = true ∧ art5_2_kanOpeisen (nogEigenaar (Datum.nr ⟨2024, 2, 9⟩)) .geen = false := by decide +kernel
 
 /-! ## Bestanddelen (art. 5:3) -/

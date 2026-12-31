@@ -62,7 +62,7 @@ def art6_206_en_207_afrekening (rekening : Bezitsrekening) (teGoederTrouw : Bool
     (houder : Option Houdersverhouding := none) (veranderingen : List AangebrachteVerandering := [])
     (beperking : Option Vergoedingsbeperking := none) : Nat × Nat :=
   let extra := if teGoederTrouw then min redelijk (kostenOntvangstTeruggave + andersUitgeblevenVóórVoorzien) else 0
-  (rekening.afTeGeven teGoederTrouw, (art3_123_vergoeding (rekening.vergoedingenVan teGoederTrouw houder beperking) veranderingen).totaal + extra)
+  (rekening.afTeGeven teGoederTrouw, (art3_123_vergoeding teGoederTrouw (rekening.vergoedingenVan teGoederTrouw houder beperking) veranderingen).totaal + extra)
 
 /-- Art. 6:208: na afstand van terugvordering en, waar nodig, geldige overdracht
 op kosten van de wederpartij vervalt het recht op vergoedingen. De ontvanger
@@ -76,6 +76,7 @@ def art6_208_vergoedingNaAfstand (vergoeding : Nat) (afstand overdrachtNodig aan
 
 /-- Een ontvanger te goeder trouw krijgt redelijke bijkomende kosten vergoed.
 Neemt hij weg wat hij aanbracht, dan vervalt de vergoeding daarvoor, maar niet die van de bijkomende kosten.
+Ook te kwader trouw krijgt hij niet de keuken van 40 én het geld ervoor: van 100 blijft 60 over.
 Beperkt de rechter de vergoeding uit Boek 3 tot 5, dan komt de 30 aan bijkomende kosten daar nog bij.
 Bij afstand zonder de noodzakelijke overdracht blijft die aanspraak bestaan. -/
 theorem art6_206_tot_208_kosten :
@@ -84,6 +85,7 @@ theorem art6_206_tot_208_kosten :
     art6_206_en_207_afrekening r true 15 25 30 (some ⟨20, 0⟩) = (10, 50) ∧
     art6_206_en_207_afrekening r true 15 25 30 none [⟨40, true, true, false⟩] = (10, 30) ∧
     art6_206_en_207_afrekening r false 15 25 30 = (70, 0) ∧
+    art6_206_en_207_afrekening (({ kosten := 100 } : Bezitsrekening).metVerrijking 100) false 0 0 0 none [⟨40, true, true, false⟩] = (0, 60) ∧
     art6_206_en_207_afrekening r true 15 25 30 none [] (some ⟨true, 5⟩) = (10, 35) ∧
     art6_206_en_207_afrekening r true 15 25 30 (some ⟨20, 0⟩) [] (some ⟨true, 5⟩) = (10, 35) ∧
     art6_208_vergoedingNaAfstand 70 true true true none = (70, true) ∧

@@ -147,14 +147,17 @@ def art6_24_ongedaanmaken (vervuld : Option Dag) (d : Dag) (prestatieOntvangen i
 
 /-- Art. 6:24 lid 2: na vervulling geeft de ontvanger de afgescheiden natuurlijke
 en opeisbare burgerlijke vruchten af. Voor de kosten en schade die na de vervulling
-ontstonden gelden art. 3:120–3:124 overeenkomstig, ook de beperking door de rechter. -/
+ontstonden gelden art. 3:120–3:124 overeenkomstig, ook de beperking door de rechter.
+De vruchten uit die tijd komen aan de schuldenaar toe; de ontvanger heeft ze dus niet genoten, en zij gaan niet
+van zijn vergoeding af (art. 3:120 lid 2). Kosten tot winning van die vruchten horen in `kostenVruchtenNaInroepen`,
+want ook hier moet hij de vruchten afgeven. -/
 @[artikel "6:24" 2]
 def art6_24_afrekenen (vrucht : Vruchtsoort) (afgescheiden opeisbaar : Bool)
     (vervulling ontstaan : Dag) (rekeningNaVervulling : Bezitsrekening)
     (teGoederTrouw : Bool) (houder : Option Houdersverhouding := none)
     (beperking : Option Vergoedingsbeperking := none) : Bool × Nat :=
   (decide (vervulling < ontstaan) && vrucht.zelfstandig afgescheiden opeisbaar,
-    (rekeningNaVervulling.vergoedingenVan teGoederTrouw houder beperking).totaal)
+    ({ rekeningNaVervulling with vruchtenVoorInroepen := 0 }.vergoedingenVan teGoederTrouw houder beperking).totaal)
 
 /-- Art. 6:25 met art. 6:203: een betaalde prestatie onder opschortende voorwaarde
 kan worden teruggevorderd zolang de voorwaarde nog niet in vervulling is gegaan. -/
@@ -185,18 +188,24 @@ theorem art6_23_en_25_betaaldVoorVervulling (d : Dag) :
   simp [art6_23_vervulling, art6_22_verbintenisWerkt, art6_25_terugvordering, art6_203_terugvordering,
     art6_24_ongedaanmaken, art6_26_regelToepasselijk, Voorwaarde.werkt]
 
-/-- Art. 6:24 lid 2: een vóór de vervulling afgescheiden vrucht blijft bij de
+/-- Art. 6:24 lid 2: een vóór of op de dag van de vervulling afgescheiden vrucht blijft bij de
 schuldeiser. Een daarna opeisbaar geworden burgerlijke vrucht gaat naar de
 schuldenaar; de vergoeding volgt de bezitsrekening voor de periode erna.
+Tegenover 100 aan kosten tellen 60 aan afgegeven vruchten niet mee, andere voordelen wel.
 Van 500 aan kosten kan de rechter 200 maken als meer onbillijk zou zijn. -/
-theorem art6_24_vruchten (r : Bezitsrekening) (h : Houdersverhouding) :
+theorem art6_24_vruchten (r : Bezitsrekening) (h : Houdersverhouding) (hr : r.vruchtenVoorInroepen = 0) (v : Nat) :
     art6_24_afrekenen .natuurlijk true false 5 4 r true = (false, r.vergoeding true) ∧
+    art6_24_afrekenen .natuurlijk true false 5 5 r true = (false, r.vergoeding true) ∧
     art6_24_afrekenen .burgerlijk false true 5 6 r true = (true, r.vergoeding true) ∧
     art6_24_afrekenen .burgerlijk true false 5 6 r true = (false, r.vergoeding true) ∧
+    art6_24_afrekenen .natuurlijk true false 5 6 { r with vruchtenVoorInroepen := v } true = (true, r.vergoeding true) ∧
+    art6_24_afrekenen .natuurlijk true false 5 6 { kosten := 100, vruchtenVoorInroepen := 60 } true = (true, 100) ∧
+    art6_24_afrekenen .natuurlijk true false 5 6 { kosten := 100, vruchtenVoorInroepen := 60, overigeVoordelen := 30 } true = (true, 70) ∧
     art6_24_afrekenen .burgerlijk false true 5 6 r true (some h) = (true, art3_124_vergoedingHouder r true h) ∧
     art6_24_afrekenen .natuurlijk true false 5 6 { kosten := 500 } true none (some ⟨true, 200⟩) = (true, 200) ∧
     art6_24_afrekenen .natuurlijk true false 5 6 { kosten := 500 } true none (some ⟨false, 200⟩) = (true, 500) := by
-  simp [art6_24_afrekenen, Vruchtsoort.zelfstandig, Bezitsrekening.vergoedingenVan, Bezitsrekening.vergoeding,
+  have h0 : { r with vruchtenVoorInroepen := 0 } = r := by cases r; simp_all
+  simp [h0, hr, art6_24_afrekenen, Vruchtsoort.zelfstandig, Bezitsrekening.vergoedingenVan, Bezitsrekening.vergoeding,
     Bezitsrekening.vergoedingen, Bezittersvergoeding.totaal, art3_124_vergoedingHouder, Vergoedingsbeperking.toegepast]
 
 /-- Art. 6:27: wie een bepaalde zaak moet afleveren, moet daarop tot aflevering
