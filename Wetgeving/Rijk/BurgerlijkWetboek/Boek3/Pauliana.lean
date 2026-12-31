@@ -59,13 +59,18 @@ def Positie.telt (p : Positie) (verrichtOp : Dag) : Bool := match p with
 theorem art3_46_afgetreden : let verkoop := Datum.nr ⟨2026, 6, 1⟩
     (Positie.geeindigd (Datum.nr ⟨2025, 6, 2⟩)).telt verkoop = true ∧ (Positie.geeindigd (Datum.nr ⟨2025, 6, 1⟩)).telt verkoop = false ∧ Positie.huidig.telt verkoop = true ∧ Positie.nooit.telt verkoop = false := by decide +kernel
 
-/-- Aandelen, rechtstreeks of middellijk gehouden; `houder` is gezien vanuit de persoon om wie het gaat. Een aandeel dat binnen de kring is overgedragen, telt één keer. -/
+/-- Aandelen, rechtstreeks of middellijk gehouden; `houder` is gezien vanuit de persoon om wie het gaat. Een aandeel dat binnen de kring is overgedragen, telt één keer: zie `overgedragenAandelen`. -/
 @[artikel "3:46" 1, artikel "3:46" 4]
 structure Kapitaaldeelname where
   houder : NaasteVanPersoon
   aantal : Nat
   positie : Positie := .huidig
   deriving DecidableEq, Repr
+
+/-- Aandelen die de persoon zelf op de dag `op` aan `verkrijger` overdroeg. Zolang zijn oude positie volgens lid 4 nog telt, staan zij bij hem, en daarna bij de verkrijger. -/
+@[artikel "3:46" 1, artikel "3:46" 4]
+def overgedragenAandelen (verkrijger : NaasteVanPersoon) (aantal : Nat) (op verrichtOp : Dag) : Kapitaaldeelname :=
+  if (Positie.geeindigd op).telt verrichtOp then ⟨.persoonZelf, aantal, .geeindigd op⟩ else ⟨verkrijger, aantal, .huidig⟩
 
 /-- Wie in een rechtspersoon deelnemen (art. 3:46 lid 1). -/
 @[artikel "3:46" 1]
@@ -162,6 +167,11 @@ theorem art3_46_opgegeven : let handel := Datum.nr ⟨2026, 6, 1⟩; let kort :=
       .zelfdeAandeelhouder (zestig p) (zestig .huidig), .zelfdeAandeelhouder (zestig .huidig) (zestig p)]
     (zestig kort).helft handel = true ∧ (zestig lang).helft handel = false ∧ (banden kort).all (·.nauw handel) = true ∧ (banden lang).any (·.nauw handel) = false ∧
     Kapitaalbelang.zelfDeelnemer ⟨100, [⟨.persoonZelf, 1, lang⟩, ⟨.echtgenootPartnerOfLevensgezel, 60, .huidig⟩]⟩ handel = false := by decide +kernel
+
+/-- **De aandelen snel op naam van je partner zetten helpt niet** (5° d en lid 4): een half jaar later neemt de persoon zelf nog in beide bv's deel, na twee jaar alleen zijn partner nog. Die aandelen tellen ook dan mee voor de helft. -/
+theorem art3_46_aanPartner : let handel := Datum.nr ⟨2026, 6, 1⟩; let bv (op : Dag) : Kapitaalbelang := ⟨100, [overgedragenAandelen .echtgenootPartnerOfLevensgezel 60 op handel]⟩
+    let kort := bv (Datum.nr ⟨2025, 12, 1⟩); let lang := bv (Datum.nr ⟨2024, 6, 1⟩)
+    (Wederpartijband.zelfdeAandeelhouder kort kort).nauw handel = true ∧ (Wederpartijband.zelfdeAandeelhouder lang lang).nauw handel = false ∧ kort.helft handel = true ∧ lang.helft handel = true := by decide +kernel
 
 /-- **Een holding boven de holding telt ook** (5° a en lid 5): bestuurt C de bv B en B de bv A, dan is handel tussen A en C verdacht, maar niet als een van die stappen ontbreekt. Ook als de partner van de ene bestuurder de andere bestuurt (5° b), en
 binnen een groep (6°). -/
