@@ -19,8 +19,8 @@ grondkamers (lid 3) staan niet in Lean en zijn niet opgehaald; hun bedragen en b
 de grondkamer en de Centrale Grondkamer, en de Uitvoeringswet grondkamers (BWBR0021912), staan niet in Lean en zijn niet
 gelezen. Ook de Landinrichtingswet, de Wet inrichting landelijk gebied, de Reconstructiewet Midden-Delfland, de
 Reconstructiewet concentratiegebieden en de Herinrichtingswet Oost-Groningen en de Gronings-Drentse Veenkoloniën staan niet
-in Lean en zijn niet gelezen. Alleen de Omgevingswet staat in Lean; 7:329 heeft daarvoor een `vereist` zonder artikel,
-omdat de tekst het artikel niet noemt. De grens voor reservaten (7:393, "onderscheidenlijk 393" in 7:319 lid 1 onder a)
+in Lean en zijn niet gelezen. De Omgevingswet staat in Lean, maar niet de artikelen over landinrichting (12.3) en de kosten en omslag daarvan (13.8 t/m
+13.10). 7:329 verwijst daarnaar met `vereist`; die status blijft open tot die artikelen in Lean staan. De grens voor reservaten (7:393, "onderscheidenlijk 393" in 7:319 lid 1 onder a)
 staat niet in dit bestand.
 
 **Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 2, 3 en 11 zijn
@@ -63,7 +63,9 @@ twijfelgevallen.
 13. *Bijkomstige verplichtingen (7:328 lid 1).* "Bijkomstig" is niet gedefinieerd. Of er naast de pachtprijs iets anders
     is bedongen dan bijkomstige verplichtingen, is invoer (`anders`).
 14. *Lasten van de genoemde regelingen (7:329).* Landinrichting, reconstructie en herinrichting zijn elk één categorie;
-    welke wet het is, is invoer. Het beding is alleen gedekt voor een deel ("ten dele"); een volledige overname valt er niet
+    welke wet het is, is invoer. Bij landinrichting op grond van de Omgevingswet nemen wij de lasten die de verpachter als eigenaar
+    kan treffen: de kosten van herverkaveling en de omslag (13.9 lid 2 en 4) met de heffing (13.10). De kosten die de provincie
+    draagt (13.8) en die van andere openbare lichamen (13.9 lid 1) laten wij buiten beschouwing. Het beding is alleen gedekt voor een deel ("ten dele"); een volledige overname valt er niet
     onder. "Zijn of zullen worden opgelegd" is invoer.
 15. *6:258 (7:335).* 7:335 sluit het verzoek op grond van 6:258 uit voor de tegenprestatie en de vergoeding. De vergoeding
     is niet gedefinieerd; of de vordering daarover gaat, is invoer. Over de overige onderdelen zegt 7:335 niets; daar blijft het
@@ -221,7 +223,7 @@ theorem art7_328_lid3_eisen :
 
 /-- De publiekrechtelijke regelingen die 7:329 noemt, gegroepeerd naar soort. Welke wet het is, en of de last erop berust, is invoer. -/
 inductive Lastenregime329 where
-  /-- Landinrichting: de Landinrichtingswet, de Wet inrichting landelijk gebied, of landinrichting op grond van de Omgevingswet. -/
+  /-- Landinrichting: de Landinrichtingswet, de Wet inrichting landelijk gebied, of landinrichting op grond van de Omgevingswet (art. 12.3). -/
   | landinrichting
   /-- Reconstructie: de Reconstructiewet Midden-Delfland of de Reconstructiewet concentratiegebieden. -/
   | reconstructie
@@ -232,12 +234,15 @@ inductive Lastenregime329 where
 /-- Art. 7:329, de enige alinea (zonder lidnummer): bedongen kan worden dat de lasten die de verpachter ten gevolge van de genoemde
 landinrichting, reconstructie of herinrichting zijn of zullen worden opgelegd, ten dele ten laste van de pachter komen. `regime` is
 de genoemde regeling waaronder de last is opgelegd; `none` als geen van die regelingen. `tenDele`: het beding legt een deel bij de
-pachter, niet het geheel (lezing 14). -/
+pachter, niet het geheel (lezing 14). Voor landinrichting op grond van de Omgevingswet (art. 12.3) gaat het om de lasten die de
+eigenaar treffen: de kosten van herverkaveling en de omslag over de eigenaren (art. 13.9 lid 2 en 4), met de heffing van art. 13.10.
+Die artikelen staan niet in Lean; zie de `vereist`-regels hieronder. -/
 @[artikel "7:329"]
 def art7_329_bedingGedekt (regime : Option Lastenregime329) (tenDele : Bool) : Bool :=
   regime.isSome && tenDele
 
-vereist Omgevingswet voor art7_329_bedingGedekt omdat "landinrichting op grond van de Omgevingswet is een van de lasten die 7:329 noemt"
+vereist Omgevingswet art "12.3" voor art7_329_bedingGedekt omdat "landinrichting op grond van de Omgevingswet (de regeling die 7:329 noemt)"
+vereist Omgevingswet art "13.9" voor art7_329_bedingGedekt omdat "kosten van herverkaveling en de omslag over de eigenaren: lasten die de verpachter als eigenaar kan treffen"
 
 /-- **Een beding dat lasten volledig bij de pachter legt, valt niet onder 7:329. Een last uit een andere regeling valt er ook niet
 onder (lezing 14).** -/
