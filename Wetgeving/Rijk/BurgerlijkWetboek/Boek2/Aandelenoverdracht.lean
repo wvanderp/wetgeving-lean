@@ -367,7 +367,7 @@ theorem art2_88_weduwe (v : Verdelingsschuldenaar) :
   | stiefouderLeeft => decide
   | stiefouderOverleden => decide
 
-/-- **Bij aandelen beslist art. 2:88 en niet de hoofdregel van art. 3:219**: is bij de vestiging bepaald dat de vruchtgebruiker stemt, maar kan hij de aandelen niet vrij verkrijgen, dan stemt toch de aandeelhouder. Bij een ander goed
+/-- **Bij aandelen beslist art. 2:88 en niet de hoofdregel van art. 3:219**: is bij de vestiging bepaald dat de vruchtgebruiker stemt, maar kan hij de aandelen niet vrij verkrijgen, dan stemt zonder goedkeuring toch de aandeelhouder. Bij een ander goed
 was de afspraak genoeg geweest. -/
 theorem art2_88_en_3_219 : let stemt (s : Stemrechtafspraak) := art3_219_stemgerechtigde false (some (art2_88_stemtVruchtgebruiker s false false)) (some true)
     stemt { bepaald := true } = .hoofdgerechtigde ∧ stemt { bepaald := true, vrijOverdraagbaar := true } = .vruchtgebruiker ∧ art3_219_stemgerechtigde false none (some true) = .vruchtgebruiker := by decide

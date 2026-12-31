@@ -391,7 +391,7 @@ def stemrechtAppartement (r : Recht) (andersBepaald : Bool) : Stemgerechtigde :=
   let wet : Stemgerechtigde := match r with | .erfpacht | .vruchtgebruik => .andereGerechtigde | _ => .eigenaar
   if andersBepaald then (if wet = .eigenaar then .andereGerechtigde else .eigenaar) else wet
 
-/-- **De weduwe met vruchtgebruik van een appartement stemt zelf in de vergadering**, terwijl ze dat op aandelen alleen kan als het vruchtgebruik erfrechtelijk is of het zo is afgesproken (art. 3:219). -/
+/-- **De weduwe met vruchtgebruik van een appartement stemt zelf in de vergadering**, terwijl ze dat bij een ander goed zonder eigen regel alleen kan als het vruchtgebruik erfrechtelijk is of het zo is afgesproken (art. 3:219). Voor aandelen gelden art. 2:88 en 2:197. -/
 theorem art5_123_weduweStemt : stemrechtAppartement .vruchtgebruik false = .andereGerechtigde ∧ (Vruchtgebruikhandeling.stemmen false).bevoegd = false ∧
     art3_219_stemgerechtigde false (some (stemrechtAppartement .vruchtgebruik false == .andereGerechtigde)) none = .vruchtgebruiker ∧ art3_219_stemgerechtigde true (some (stemrechtAppartement .vruchtgebruik true == .andereGerechtigde)) none = .hoofdgerechtigde ∧ stemrechtAppartement .opstal false = .eigenaar ∧ stemrechtAppartement .erfpacht false = .andereGerechtigde ∧
     stemrechtAppartement .vruchtgebruik true = .eigenaar := by decide

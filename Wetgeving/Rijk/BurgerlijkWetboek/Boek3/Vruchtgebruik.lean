@@ -271,21 +271,32 @@ structure Vruchtgebruikvoorwaarden where
 @[artikel "3:212" 2, artikel "3:215" 1]
 def Vruchtgebruikvoorwaarden.verruimd (v : Vruchtgebruikvoorwaarden) : Bool := v.magBeschikken || v.magVerteren
 
-/-- Art. 3:215 lid 2: werkt ieder mee die moet meewerken: alle aangewezen personen en, bij bewind, de bewindvoerder? De twee eisen gelden naast elkaar. -/
+/-- Art. 3:215 lid 2, eerste zin: stemmen alle personen toe die "bij verlening van de bevoegdheid" zijn aangewezen? Dat telt alleen als hij op die verleende bevoegdheid steunt. -/
 @[artikel "3:215" 2]
-def Vruchtgebruikvoorwaarden.medewerking (v : Vruchtgebruikvoorwaarden) : Bool := v.aangewezenen.all id && v.bewindvoerder.getD true
+def Vruchtgebruikvoorwaarden.aangewezenenStemmenToe (v : Vruchtgebruikvoorwaarden) : Bool := v.aangewezenen.all id
 
-/-- Mag de vruchtgebruiker het alleen? Het beheer van art. 3:207 lid 2 kan niet worden uitgesloten, omdat die zin geen "tenzij" kent. Steunt een vervreemding op de verleende bevoegdheid, dan is de medewerking van art. 3:215 lid 2 nodig; bij toestemming van de hoofdgerechtigde of voor verkoopwaar niet. Leeskeuze: bezwaren telt daarbij als
-vervreemden, en de medewerking van een bewindvoerder is ook nodig als hij alleen mag beschikken. Andere lezing: art. 3:215 lid 2 noemt alleen vervreemding en vertering, en alleen bij wie beide mag. -/
+/-- Art. 3:215 lid 2, tweede zin: werkt de bewindvoerder mee, als er bewind is? Zonder hem kan het niet, waar de bevoegdheid ook op steunt. -/
+@[artikel "3:215" 2]
+def Vruchtgebruikvoorwaarden.bewindvoerderWerktMee (v : Vruchtgebruikvoorwaarden) : Bool := v.bewindvoerder.getD true
+
+/-- Art. 3:215 lid 2: laat het bewind deze handeling toe? Vervreemden kan alleen met de bewindvoerder, ook met toestemming van de hoofdgerechtigde en ook bij verkoopwaar. Leeskeuze: bezwaren telt daarbij als vervreemden. Andere lezing: het lid noemt alleen vervreemding en vertering. Voor beheren, innen, verhuren en de rest regelen art. 4:166 en
+4:167 wat onder bewind kan (`Rechthebbendehandeling.wijze`); die beperking zit niet in deze regel. -/
+@[artikel "3:215" 2]
+def Vruchtgebruikhandeling.bewindLaatToe (h : Vruchtgebruikhandeling) (v : Vruchtgebruikvoorwaarden) : Bool := match h with
+  | .vervreemden _ _ | .bezwaren => v.bewindvoerderWerktMee
+  | _ => true
+
+/-- Mag de vruchtgebruiker het alleen? Het beheer van art. 3:207 lid 2 kan niet worden uitgesloten, omdat die zin geen "tenzij" kent. Steunt een vervreemding op de verleende bevoegdheid, dan moeten de aangewezen personen toestemmen (art. 3:215 lid 2); bij toestemming van de hoofdgerechtigde of voor verkoopwaar niet. Een bewindvoerder moet aan elke
+vervreemding of bezwaring meewerken (`bewindLaatToe`); wat het bewind verder beperkt (art. 4:166 en 4:167), staat hier niet. Leeskeuze: de aangewezenen tellen ook bij bezwaren, en bij wie alleen mag beschikken. Andere lezing: art. 3:215 lid 2 noemt alleen vervreemding en vertering, en alleen bij wie beide mag. -/
 @[artikel "3:207" 1, artikel "3:207" 2, artikel "3:208" 1, artikel "3:210" 1, artikel "3:210" 2, artikel "3:212" 1, artikel "3:212" 2, artikel "3:212" 3, artikel "3:215" 2, artikel "3:217" 1, artikel "3:217" 2, artikel "3:218", artikel "3:219"]
-def Vruchtgebruikhandeling.bevoegd (h : Vruchtgebruikhandeling) (v : Vruchtgebruikvoorwaarden := {}) : Bool := match h with
+def Vruchtgebruikhandeling.bevoegd (h : Vruchtgebruikhandeling) (v : Vruchtgebruikvoorwaarden := {}) : Bool := h.bewindLaatToe v && match h with
   | .gebruiken regels aard gewoonten => regels.getD (aard && gewoonten)
   | .beheren => true
   | .bestemmingWijzigen => v.toestemmingOfMachtiging || v.verruimd
   | .innen => v.innen.getD true
   | .ontbindenOfOpzeggen b => v.ontbinden.getD (b || v.verruimd)
-  | .vervreemden bestemd volgens => (bestemd && volgens) || v.toestemmingOfMachtiging || (v.verruimd && v.medewerking)
-  | .bezwaren => v.toestemmingOfMachtiging || (v.verruimd && v.medewerking)
+  | .vervreemden bestemd volgens => (bestemd && volgens) || v.toestemmingOfMachtiging || (v.verruimd && v.aangewezenenStemmenToe)
+  | .bezwaren => v.toestemmingOfMachtiging || (v.verruimd && v.aangewezenenStemmenToe)
   | .verhuren b => v.verhuren.getD (!b || v.toestemmingOfMachtiging || v.verruimd)
   | .procederen b => b
   | .stemmen erfrechtelijk eigenRegel => eigenRegel.getD (v.stemmen.getD erfrechtelijk)
@@ -300,10 +311,11 @@ theorem art3_212_apart : let huis := Vruchtgebruikhandeling.vervreemden false fa
     mag {} = [false, false, false, false, false, false] ∧ mag { verhuren := some true } = [false, false, false, false, true, false] ∧ mag { ontbinden := some true } = [false, false, false, true, false, false] ∧ mag { stemmen := some true } = [false, false, false, false, false, true] ∧
     mag { magBeschikken := true } = [true, true, true, true, true, false] ∧ mag { magVerteren := true } = [true, true, true, true, true, false] ∧ mag { toestemmingOfMachtiging := true } = [true, true, true, false, true, false] := by decide
 
-/-- **Het huis verkopen kan ook wie dat mag, niet zonder de bewindvoerder en iedereen die daarvoor is aangewezen.** Geeft de hoofdgerechtigde zelf toestemming, dan zijn zij daarvoor niet nodig. -/
+/-- **Het huis verkopen kan ook wie dat mag, niet zonder de bewindvoerder en iedereen die daarvoor is aangewezen.** Geeft de hoofdgerechtigde zelf toestemming, dan zijn de aangewezen personen niet nodig, maar de bewindvoerder wel. Ook winkelvoorraad kan niet zonder hem worden verkocht. -/
 theorem art3_215_lid2_verkoop : let mag (v : Vruchtgebruikvoorwaarden) := ((Vruchtgebruikhandeling.vervreemden false false).bevoegd v, Vruchtgebruikhandeling.bezwaren.bevoegd v); let v : Vruchtgebruikvoorwaarden := { magVerteren := true }
     mag { v with bewindvoerder := some false } = (false, false) ∧ mag { v with bewindvoerder := some true } = (true, true) ∧ mag { v with aangewezenen := [true, false] } = (false, false) ∧ mag { v with aangewezenen := [true, true] } = (true, true) ∧ mag { v with aangewezenen := [true], bewindvoerder := some false } = (false, false) ∧
-    mag { v with aangewezenen := [false], bewindvoerder := some true } = (false, false) ∧ mag { v with bewindvoerder := some false, toestemmingOfMachtiging := true } = (true, true) := by decide
+    mag { v with aangewezenen := [false], bewindvoerder := some true } = (false, false) ∧ mag { v with bewindvoerder := some false, toestemmingOfMachtiging := true } = (false, false) ∧ mag { bewindvoerder := some true, toestemmingOfMachtiging := true } = (true, true) ∧ mag { v with aangewezenen := [false], toestemmingOfMachtiging := true } = (true, true) ∧
+    (let voorraad := Vruchtgebruikhandeling.vervreemden true true; voorraad.bevoegd { bewindvoerder := some false } = false ∧ voorraad.bevoegd { bewindvoerder := some true } = true ∧ voorraad.bevoegd { aangewezenen := [false] } = true) := by decide
 
 /-- **De regels van de akte gaan voor op de gewoonte**: wat zij verbiedt mag niet, hoe gebruikelijk het ook is. Zegt zij niets, dan tellen aard en gewoonte allebei. Een vordering innen mag hij, tenzij de akte dat uitsluit; een overeenkomst opzeggen alleen voor goed beheer. -/
 theorem art3_207_volgorde (a g : Bool) : (Vruchtgebruikhandeling.gebruiken (some false) a g).bevoegd = false ∧ (Vruchtgebruikhandeling.gebruiken (some true) a g).bevoegd = true ∧ (Vruchtgebruikhandeling.gebruiken none a g).bevoegd = (a && g) ∧ Vruchtgebruikhandeling.beheren.bevoegd = true ∧
@@ -331,21 +343,26 @@ def Vruchtgebruikhandeling.hoofdgerechtigdeAlleen (h : Vruchtgebruikhandeling) (
   | .stemmen e r => art3_219_stemgerechtigde e r v.stemmen == .hoofdgerechtigde
   | _ => false
 
-/-- Art. 3:207 lid 2, tweede zin: mogen deze mensen het samen? Wat de vruchtgebruiker of de hoofdgerechtigde niet alleen mag, mogen zij "slechts tezamen". -/
+/-- Art. 3:207 lid 2, tweede zin: mogen deze mensen het samen? Wat de vruchtgebruiker of de hoofdgerechtigde niet alleen mag, mogen zij "slechts tezamen". Staat het vruchtgebruik onder bewind, dan kunnen zij ook samen niet zonder de bewindvoerder vervreemden (art. 3:215 lid 2). -/
 @[artikel "3:207" 2, artikel "3:210" 3, artikel "3:218"]
 def Vruchtgebruikhandeling.mogen (h : Vruchtgebruikhandeling) (wie : List Vruchtgebruikzijde) (v : Vruchtgebruikvoorwaarden := {}) (toestemmingVruchtgebruiker machtiging : Bool := false) : Bool :=
   let vruchtgebruiker := wie.contains .vruchtgebruiker
   let hoofdgerechtigde := wie.contains .hoofdgerechtigde
-  (vruchtgebruiker && hoofdgerechtigde) || (vruchtgebruiker && h.bevoegd v) || (hoofdgerechtigde && h.hoofdgerechtigdeAlleen v toestemmingVruchtgebruiker machtiging)
+  (vruchtgebruiker && hoofdgerechtigde && h.bewindLaatToe v) || (vruchtgebruiker && h.bevoegd v) || (hoofdgerechtigde && h.hoofdgerechtigdeAlleen v toestemmingVruchtgebruiker machtiging)
 
-/-- **Samen kunnen vruchtgebruiker en eigenaar alles, alleen kan geen van beiden het huis slopen.** Een buitenstaander kan niets. -/
-theorem art3_207_samen (h : Vruchtgebruikhandeling) (v : Vruchtgebruikvoorwaarden) : h.mogen [.vruchtgebruiker, .hoofdgerechtigde] v = true ∧ h.mogen [.hoofdgerechtigde, .vruchtgebruiker] v = true ∧ h.mogen [.ander] v = false ∧ Vruchtgebruikhandeling.overig.mogen [.vruchtgebruiker] v = false ∧
+/-- **Zonder bewind kunnen vruchtgebruiker en eigenaar samen alles, alleen kan geen van beiden het huis slopen.** Een buitenstaander kan niets. -/
+theorem art3_207_samen (h : Vruchtgebruikhandeling) (v : Vruchtgebruikvoorwaarden) (hb : v.bewindvoerder = none) : h.mogen [.vruchtgebruiker, .hoofdgerechtigde] v = true ∧ h.mogen [.hoofdgerechtigde, .vruchtgebruiker] v = true ∧ h.mogen [.ander] v = false ∧ Vruchtgebruikhandeling.overig.mogen [.vruchtgebruiker] v = false ∧
     Vruchtgebruikhandeling.overig.mogen [.hoofdgerechtigde] v = false ∧ Vruchtgebruikhandeling.beheren.mogen [.vruchtgebruiker] v = true ∧ Vruchtgebruikhandeling.beheren.mogen [.hoofdgerechtigde] v = false := by
-  refine ⟨?_, ?_, ?_, rfl, rfl, rfl, rfl⟩ <;> simp [Vruchtgebruikhandeling.mogen]
+  refine ⟨?_, ?_, ?_, rfl, rfl, rfl, rfl⟩ <;> cases h <;> simp [Vruchtgebruikhandeling.mogen, Vruchtgebruikhandeling.bewindLaatToe, Vruchtgebruikvoorwaarden.bewindvoerderWerktMee, hb]
 
-/-- **De schuldenaar van een vordering in vruchtgebruik moet aan de vruchtgebruiker betalen, niet aan de schuldeiser zelf**, tenzij de akte het innen uitsluit of de schuldeiser toestemming of een machtiging heeft. Voor opzeggen geldt hetzelfde. -/
+/-- **Staat het vruchtgebruik onder bewind, dan kunnen vruchtgebruiker en eigenaar het huis ook samen niet buiten de bewindvoerder om verkopen of bezwaren** (art. 3:215 lid 2). Andere dingen houdt dit lid niet tegen. -/
+theorem art3_215_lid2_samen : let samen (h : Vruchtgebruikhandeling) (b : Bool) := h.mogen [.vruchtgebruiker, .hoofdgerechtigde] { bewindvoerder := some b }
+    [samen (.vervreemden false false) false, samen .bezwaren false, samen (.vervreemden false false) true, samen .bezwaren true, samen .overig false] = [false, false, true, true, true] := by decide
+
+/-- **De schuldenaar van een vordering in vruchtgebruik moet aan de vruchtgebruiker betalen, niet aan de schuldeiser zelf**, tenzij die toestemming of een machtiging heeft. Voor opzeggen geldt hetzelfde. Sluit de akte het innen door de vruchtgebruiker uit, dan mag geen van beiden het zonder meer alleen. Leeskeuze: ook dan is de schuldeiser "slechts bevoegd" met toestemming of machtiging (lid 3). Andere lezing: wat de vruchtgebruiker
+niet krijgt, blijft bij de schuldeiser. -/
 theorem art3_210_innen (t m b : Bool) : let innen (z : Vruchtgebruikzijde) (v : Vruchtgebruikvoorwaarden) (t m : Bool) := Vruchtgebruikhandeling.innen.mogen [z] v t m
-    innen .vruchtgebruiker {} false false = true ∧ innen .vruchtgebruiker { innen := some false } false false = false ∧ innen .hoofdgerechtigde {} t m = (t || m) ∧ innen .hoofdgerechtigde { innen := some false } false false = false ∧ (Vruchtgebruikhandeling.ontbindenOfOpzeggen b).mogen [.hoofdgerechtigde] {} t m = (t || m) ∧ Vruchtgebruikhandeling.innen.mogen [.hoofdgerechtigde] = false := by
+    innen .vruchtgebruiker {} false false = true ∧ innen .vruchtgebruiker { innen := some false } false false = false ∧ innen .hoofdgerechtigde {} t m = (t || m) ∧ innen .hoofdgerechtigde { innen := some false } t m = (t || m) ∧ (Vruchtgebruikhandeling.ontbindenOfOpzeggen b).mogen [.hoofdgerechtigde] {} t m = (t || m) ∧ Vruchtgebruikhandeling.innen.mogen [.hoofdgerechtigde] = false := by
   cases t <;> cases m <;> cases b <;> decide
 
 /-- **Ieder van beiden kan over beider recht procederen, maar niet achter de rug van de ander om** (art. 3:218). Stemmen doet er een van de twee (art. 3:219). -/
@@ -497,14 +514,14 @@ inductive Vertering where
 
 /-- Art. 3:215 lid 2 en 3: mag de vruchtgebruiker verteren of weggeven? Alleen met de bevoegdheid om te vervreemden en te verteren, en met ieders medewerking. Leeskeuze: die is ook voor een klein geschenk nodig, omdat schenken vervreemden is. Andere lezing: lid 3 staat het zonder die medewerking toe. -/
 @[artikel "3:215" 2, artikel "3:215" 3]
-def Vertering.mag (w : Vertering) (v : Vruchtgebruikvoorwaarden) : Bool := v.magVerteren && v.medewerking && match w with
+def Vertering.mag (w : Vertering) (v : Vruchtgebruikvoorwaarden) : Bool := v.magVerteren && v.aangewezenenStemmenToe && v.bewindvoerderWerktMee && match w with
   | .verteren => true
   | .schenken klein => klein
 
 /-- **Wie het spaargeld mag opmaken, mag er ook een verjaardagscadeau van kopen, maar geen auto weggeven.** Alleen mogen beschikken is niet genoeg, en de bewindvoerder en de aangewezen personen moeten meewerken. -/
 theorem art3_215_cadeau (w : Vertering) (b : Bool) : let v : Vruchtgebruikvoorwaarden := { magVerteren := true }
     Vertering.verteren.mag v = true ∧ (Vertering.schenken b).mag v = b ∧ w.mag { magBeschikken := true } = false ∧ w.mag { v with bewindvoerder := some false } = false ∧ w.mag { v with aangewezenen := [b, false] } = false := by
-  cases w <;> cases b <;> simp [Vertering.mag, Vruchtgebruikvoorwaarden.medewerking]
+  cases w <;> cases b <;> simp [Vertering.mag, Vruchtgebruikvoorwaarden.aangewezenenStemmenToe, Vruchtgebruikvoorwaarden.bewindvoerderWerktMee]
 
 /-! ## Huur na het einde (art. 3:217 lid 3–5) -/
 
@@ -562,7 +579,7 @@ theorem art3_217_winkel (m t v : Bool) (h : Huursoort) : let tien : Huursoort :=
 theorem art3_212_huurBlijft (t o w : Bool) (h : Huursoort) : let na (v : Vruchtgebruikvoorwaarden) (h : Huursoort) := art3_217_gestandDoen ((Vruchtgebruikhandeling.verhuren true).bevoegd v) v.verruimd t o w false h
     na { magBeschikken := true } h = true ∧ art3_217_gestandDoen ((Vruchtgebruikhandeling.verhuren true).bevoegd { verhuren := some true }) (Vruchtgebruikvoorwaarden.verruimd { verhuren := some true }) false false false false (.gewoon true) = false := by
   refine ⟨?_, by decide⟩
-  simp [art3_217_gestandDoen, Vruchtgebruikhandeling.bevoegd, Vruchtgebruikvoorwaarden.verruimd]
+  simp [art3_217_gestandDoen, Vruchtgebruikhandeling.bevoegd, Vruchtgebruikhandeling.bewindLaatToe, Vruchtgebruikvoorwaarden.verruimd]
 
 /-! ## Lasten, misstanden, overdracht en einde (art. 3:220–3:225) -/
 
@@ -645,18 +662,20 @@ structure Schuldbetaling where
   betaaldOp : Dag
   deriving DecidableEq, Repr
 
-/-- Art. 3:222: wat hij op dag `op` op grond van dit artikel kan terugvragen. De hoofdgerechtigde meteen, met rente vanaf de dag van betaling; de vruchtgebruiker "eerst bij het einde van het vruchtgebruik", en over rente voor hem zegt het lid niets. `rente`: de rente over het bedrag van de ene dag tot de andere. `none`: (nog) niets. -/
+/-- Art. 3:222: wat hij op dag `op` op grond van dit artikel kan terugvragen. De hoofdgerechtigde meteen, met rente vanaf de dag van betaling; de vruchtgebruiker "eerst bij het einde van het vruchtgebruik", en over rente voor hem zegt het lid niets. Is het vruchtgebruik bij de betaling al geëindigd, dan geeft dit artikel niets meer: er is geen vruchtgebruik waaruit kan worden teruggegeven. Leeskeuze: wie vóór het einde betaalde, houdt zijn vordering daarna, en de rente loopt door.
+Andere lezing: "uit het vruchtgebruik" betekent dat hij het vóór het einde moet vragen. `rente`: de rente over het bedrag van de ene dag tot de andere. `none`: (nog) niets. -/
 @[artikel "3:222" 1, artikel "3:222" 2]
 def Schuldbetaling.terug (b : Schuldbetaling) (rente : Dag → Dag → Nat) (einde : Option Dag) (op : Dag) : Option Nat :=
-  if !b.schuld.uitGoederen || decide (op < b.betaaldOp) then none else match b.door with
+  if !b.schuld.uitGoederen || decide (op < b.betaaldOp) || einde.any (· ≤ b.betaaldOp) then none else match b.door with
     | .hoofdgerechtigde => some (b.bedrag + rente b.betaaldOp op)
     | .vruchtgebruiker => if einde.any (· ≤ op) then some b.bedrag else none
     | .ander => none
 
-/-- **Betaalt de eigenaar een schuld van de nalatenschap, dan krijgt hij die meteen terug met rente; de vruchtgebruiker wacht tot het einde en krijgt geen rente.** Voor een buitengewone last op één huis geldt hetzelfde, voor een gewone schuld van de eigenaar niet. -/
+/-- **Betaalt de eigenaar een schuld van de nalatenschap, dan krijgt hij die meteen terug met rente; de vruchtgebruiker wacht tot het einde en krijgt geen rente.** Voor een buitengewone last op één huis geldt hetzelfde, voor een gewone schuld van de eigenaar niet. Betaalt een van hen pas als het vruchtgebruik voorbij is, dan geeft dit artikel niets. -/
 theorem art3_222_voorschot : let terug (s : Vruchtgebruikschuld) (z : Vruchtgebruikzijde) (einde : Option Dag) (op : Dag) := Schuldbetaling.terug ⟨s, z, 1000, 100⟩ (fun van tot => tot - van) einde op
     terug .vanAlgemeenheid .hoofdgerechtigde none 100 = some 1000 ∧ terug .vanAlgemeenheid .hoofdgerechtigde none 130 = some 1030 ∧ terug .vanAlgemeenheid .hoofdgerechtigde none 99 = none ∧ terug .buitengewoneLastOpGoed .hoofdgerechtigde none 130 = some 1030 ∧ terug .andere .hoofdgerechtigde none 130 = none ∧
     terug .vanAlgemeenheid .vruchtgebruiker none 130 = none ∧ terug .vanAlgemeenheid .vruchtgebruiker (some 200) 199 = none ∧ terug .vanAlgemeenheid .vruchtgebruiker (some 200) 200 = some 1000 ∧ terug .andere .vruchtgebruiker (some 200) 200 = none ∧ terug .vanAlgemeenheid .ander (some 200) 200 = none ∧
+    terug .vanAlgemeenheid .hoofdgerechtigde (some 200) 300 = some 1200 ∧ terug .vanAlgemeenheid .hoofdgerechtigde (some 101) 130 = some 1030 ∧ [100, 50].all (fun e => terug .vanAlgemeenheid .hoofdgerechtigde (some e) 130 == none && terug .vanAlgemeenheid .vruchtgebruiker (some e) 130 == none) = true ∧
     [Vruchtgebruikschuld.vanAlgemeenheid, .buitengewoneLastOpGoed, .andere].map (·.uitGoederen) = [true, true, false] := by decide
 
 /-- Een overgedragen vruchtgebruik (art. 3:223). -/
@@ -673,7 +692,7 @@ structure OvergedragenVruchtgebruik where
 @[artikel "3:223"]
 def OvergedragenVruchtgebruik.einde (o : OvergedragenVruchtgebruik) : Option Dag := o.oorspronkelijk.einde o.gevestigd o.afgesproken
 
-/-- Art. 3:223, derde zin: de ruimere bevoegdheid tot "vervreemding, verbruik of vertering" gaat niet mee; de bevoegdheid om te verhuren, te innen of te stemmen wel. Leeskeuze: ook de bevoegdheid om te bezwaren blijft achter, omdat zij in dezelfde verlening zit (art. 3:212 lid 2). Andere lezing: de zin noemt bezwaren niet, dus gaat die mee. -/
+/-- Art. 3:223, derde zin: de ruimere bevoegdheid tot "vervreemding, verbruik of vertering" gaat niet mee; de bevoegdheid om te verhuren, te innen of te stemmen wel. Leeskeuze: ook de bevoegdheid om te bezwaren blijft achter, omdat zij in dezelfde verlening zit (art. 3:212 lid 2). Andere lezing: de zin noemt bezwaren niet, dus gaat die mee. Let op: verbruiken staat niet in deze voorwaarden, omdat `Vruchtgebruikhandeling.gebruiken` zelf de regels van de akte meekrijgt; voor verbruik door de verkrijger geldt `art3_223_verkrijgerVerbruikt`. -/
 @[artikel "3:223"]
 def OvergedragenVruchtgebruik.voorwaardenVerkrijger (o : OvergedragenVruchtgebruik) : Vruchtgebruikvoorwaarden := { o.voorwaarden with magBeschikken := false, magVerteren := false }
 
@@ -748,7 +767,7 @@ def GebruikVorm.vruchten (g : GebruikVorm) (opbrengst behoefte : Nat) : Nat := m
 @[artikel "3:226" 1, artikel "3:226" 4]
 def GebruikVorm.overTeDragenOfTeVerhuren (g : GebruikVorm) : Bool := g == .vruchtgebruik
 
-/-- Art. 3:226 lid 1 en 4: mag de rechthebbende deze handeling alleen? De regels van vruchtgebruik gelden ook bij gebruik en bewoning, maar de zaak aan een ander verhuren kan dan niet, ook niet met toestemming. -/
+/-- Art. 3:226 lid 1 en 4: mag de rechthebbende deze handeling alleen? De regels van vruchtgebruik gelden ook bij gebruik en bewoning, maar de zaak aan een ander verhuren kan dan niet. Leeskeuze: ook niet met toestemming van de eigenaar, omdat lid 4 geen uitzondering noemt. Andere lezing: via lid 1 geldt ook art. 3:207 lid 2, en kunnen zij het samen wel. -/
 @[artikel "3:226" 1, artikel "3:226" 4]
 def GebruikVorm.bevoegd (g : GebruikVorm) (h : Vruchtgebruikhandeling) (v : Vruchtgebruikvoorwaarden := {}) : Bool := match h with
   | .verhuren _ => g.overTeDragenOfTeVerhuren && h.bevoegd v
@@ -758,7 +777,7 @@ def GebruikVorm.bevoegd (g : GebruikVorm) (h : Vruchtgebruikhandeling) (v : Vruc
 @[artikel "3:226" 1]
 def GebruikVorm.einde (_g : GebruikVorm) (v : Vruchtgebruiker) (gevestigd : Dag) (afgesproken : Option Dag := none) : Option Dag := v.einde gevestigd afgesproken
 
-/-- **Wie een woonrecht heeft en naar een verpleeghuis gaat, mag het huis niet verhuren, ook niet als de eigenaar het goedvindt; een vruchtgebruiker mag dat vaak wel.** Beheren mag ieder van hen, en het recht eindigt net als vruchtgebruik bij de dood. -/
+/-- **Wie een woonrecht heeft en naar een verpleeghuis gaat, mag het huis niet verhuren; een vruchtgebruiker mag dat vaak wel.** In de gekozen lezing helpt het ook niet als de eigenaar het goedvindt (zie `GebruikVorm.bevoegd`). Beheren mag ieder van hen, en het recht eindigt net als vruchtgebruik bij de dood. -/
 theorem art3_226_verpleeghuis (d g : Dag) (b : Bool) : [GebruikVorm.gebruik, .bewoning, .gebruikEnBewoning].all (fun r => !r.overTeDragenOfTeVerhuren && !r.bevoegd (.verhuren b) && !r.bevoegd (.verhuren b) { toestemmingOfMachtiging := true, verhuren := some true } && r.bevoegd .beheren && !r.bevoegd .bestemmingWijzigen) = true ∧
     GebruikVorm.vruchtgebruik.bevoegd (.verhuren false) = true ∧ GebruikVorm.vruchtgebruik.bevoegd (.verhuren true) = false ∧ GebruikVorm.vruchtgebruik.overTeDragenOfTeVerhuren = true ∧ GebruikVorm.bewoning.einde (.mens (some d)) g = some d ∧ GebruikVorm.gebruik.einde (.mens none) g (some d) = some d := by
   refine ⟨by cases b <;> decide, by decide, by decide, rfl, rfl, rfl⟩
