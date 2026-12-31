@@ -275,7 +275,7 @@ Elk geldend artikel van Boek 3 met een norm heeft een regel. Toestand 1 juli 202
 | 4 Verkrijging en verlies | 3:80–3:98 | `Verkrijging.lean`, `Derdenbescherming.lean` (3:86–3:88) |
 | 4 Verjaring van bezit | 3:99–3:106 | `VerkrijgendeVerjaring.lean` |
 | 5 Bezit en houderschap | 3:107–3:125 | `Bezit.lean` |
-| 7 Gemeenschap | 3:166–3:200 | `Gemeenschap.lean`, `Verdeling.lean` (3:195–3:200) |
+| 7 Gemeenschap | 3:166–3:200 | `Gemeenschap.lean`, `Verdeling.lean` (3:179 lid 3, 3:181 lid 2 en 3:195–3:200) |
 | 8 Vruchtgebruik | 3:201–3:226 | `Vruchtgebruik.lean` |
 | 9 Pand en hypotheek | 3:227–3:275 | `Zekerheid.lean` (3:227–3:235), `Pand.lean`, `Hypotheek.lean` (vanaf 3:260) |
 | 10 Verhaal en retentierecht | 3:276–3:295 | `Verhaal.lean`, `Kinderalimentatie.lean` (3:288 onder f) |
@@ -322,33 +322,72 @@ De schakelbepalingen 3:15, 3:15c, 3:59, 3:79 en 3:326 staan samen in `Schakelbep
 - **3:69 lid 4**: na de gestelde termijn kan bekrachtigen alleen als wie haar stelde daarmee instemt. De tekst zegt dat niet.
 - **3:76 lid 1 onder a**: een bekendmaking volgens 3:75 lid 2 valt hieronder.
 - **3:78**: noemt 3:76 en 3:77 niet. Bij een andere vertegenwoordiger werkt het einde dus tegenover iedereen, behalve wie 3:36 beschermt; 3:75 lid 2 neemt ook dat beroep weg. Andere lezing: de titel zwijgt.
+- **3:81 lid 1**: de duur houdt de vestiging niet tegen; het nieuwe recht eindigt uiterlijk met het moederrecht, tenzij de wet de eigenaar laat instemmen (5:84 en 5:93).
+- **3:83**: een verbod op alleen verpanden werkt ook tegen de pandhouder (3:98). Gebruik en bewoning, pand, hypotheek en erfdienstbaarheid zijn niet los over te dragen; afstand vraagt geen overdraagbaarheid.
+- **3:84 lid 3**: raakt alleen de titel van overdracht, niet de vestiging van pand, hypotheek of een ander beperkt recht.
 - **3:83 lid 3**: alleen een afspraak wijkt; de wet of de aard van het recht kan een handelsvordering nog onoverdraagbaar maken.
+- **3:86 en 3:88**: bij een aandeel of beperkt recht beslist het goed waar het op rust (3:96 en 3:98), behalve bij pand op een zaak of papier (3:238). 3:88 kan ook gelden voor een roerende zaak die met een akte wordt geleverd; zo ook bij 4:168 lid 2.
+- **3:86 lid 2**: geldt bij overdracht, niet bij vestiging van een nieuw recht. Andere lezing: via 3:98 ook bij vestiging.
+- **3:87 en 3:87a**: de drie jaar van 3:87 tellen als die van 3:86 lid 3; de lijst van 3:87a lid 1 geldt niet voor een vordering volgens 3:86a lid 2.
+- **3:89 lid 2 en 3**: met een onvolledige akte is er niet geleverd.
+- **3:94 lid 3 en 3:239 lid 4**: goede trouw is nodig bij de akte en bij de mededeling. Andere lezing: alleen bij de mededeling.
 - **3:86 lid 3**: de drie jaar lopen tot en met dezelfde datum als de diefstal; die dag zelf telt dus niet mee.
 - **3:94 lid 5 en 3:239 lid 5**: een mondelinge mededeling heeft bij een handelsvordering geen gevolg (3:39). Andere lezing: het is een ordevoorschrift.
-- **3:99**: voor een beperkt recht of aandeel telt het goed waar het op rust.
+- **3:99**: voor een beperkt recht of aandeel telt het goed waar het op rust. Wie pas later te goeder trouw wordt, begint daarmee geen verjaring. Begin op de dag van aanwijzing telt als erna (lid 2).
+- **3:104 lid 1**: een verlengingsgrond wordt getoetst aan het einde van de drie of tien jaar.
+- **3:118 lid 2**: "eenmaal" hoeft niet het begin van het bezit te zijn.
+- **3:119 lid 2**: een verkrijging op dezelfde dag telt als nadien.
+- **3:120 lid 3**: opschorten kan niet voor kosten van na het inroepen, want daarvoor geldt 3:121.
+- **3:124**: afgedragen vruchten gaan niet van de vergoeding van de houder af.
+- **3:170 lid 1**: onderhoud dat een deelgenoot niet zelfstandig hoeft te doen, telt als beheer.
+- **3:171**: onder bewind procedeert en stuit alleen de bewindvoerder. Andere lezing: een deelgenoot kan het zelf ook.
+- **3:175 lid 3**: geldt ook bij uitwinning van een aandeel in het geheel.
+- **3:178 lid 5**: een afspraak bindt alleen wie meedeed en wie daarna van hem verkrijgt, ook op de dag van de afspraak.
 - **3:178 lid 3 en 5**: van een te lange uitsluiting van verdeling blijft het toegestane deel over. Andere lezing: zij is helemaal nietig.
-- **3:180**: een afspraak om niet te verdelen bindt een schuldeiser niet, omdat het artikel alleen 3:178 lid 3 noemt.
+- **3:180**: een afspraak om niet te verdelen bindt een schuldeiser niet, omdat het artikel alleen 3:178 lid 3 noemt. De aard van de gemeenschap houdt hem wel tegen. "Niet verder dan nodig" betekent dat geen van de goederen gemist kan worden.
 - **3:188 lid 3**: drie jaar vanaf de laatste van de twee momenten.
+- **3:212 en 3:215**: wie mag verteren, mag ook beschikken; bezwaren telt als vervreemden, ook bij 3:223. De bewindvoerder moet altijd meewerken, ook als de hoofdgerechtigde instemt.
+- **3:217 lid 3**: weigeren treft de hele huur; voor bedrijfsruimte geldt alleen de grens van vijf jaar.
+- **3:219**: "eveneens" betekent dat de vruchtgebruiker stemt in plaats van de hoofdgerechtigde.
+- **3:221 lid 3**: de voorschriften van de rechtbank gaan voor de genoemde artikelen. Andere lezing: zij gelden ernaast.
+- **3:226 lid 4**: verhuren kan ook niet met toestemming van de eigenaar. Andere lezing: samen kunnen zij het wel (3:207 lid 2).
+- **3:227 lid 1**: alleen een vordering tot betaling van geld telt, ook een toekomstige schadevergoeding.
+- **3:233**: zolang het goed de vordering dekt, is de waarborg niet in gevaar.
+- **3:210 lid 3 en 3:222**: sluit de akte het innen door de vruchtgebruiker uit, dan mag geen van beiden het alleen. Wat na het einde van het vruchtgebruik wordt betaald, valt buiten 3:222.
+- **3:237 lid 2 en 3**: de verklaring over andere rechten moet kloppen; bij meer pandrechten is goede vrees niet genoeg om afgifte te eisen.
+- **3:239 lid 3 en 3:246 lid 3**: een mededeling door wie daartoe niet bevoegd was, telt niet. Deelt alleen een lagere pandhouder mee, dan blijft de pandgever innen.
+- **3:252**: de Algemene termijnenwet verlengt een afgesproken termijn niet.
 - **3:249**: drie volle dagen tussen aankondiging en verkoop.
 - **3:260**: ook de keuze van woonplaats is een voorwaarde voor een geldige hypotheek. Andere lezing: alleen een ordevoorschrift.
-- **3:264 lid 7**: de vergoeding van de huurder komt na alle hypotheken; dat klopt als elke hypotheekhouder het huurbeding kan inroepen.
+- **3:262**: wisselen twee hypotheken vaker van rang, dan telt de laatste wissel.
+- **3:263 lid 2**: het maximumbedrag van de hypotheek telt als vermeld maximum; is het beding nietig, dan geldt lid 1.
+- **3:264 lid 5**: een hospita heeft in de eerste negen maanden geen verlof nodig.
+- **3:264 lid 7**: de vergoeding van de huurder komt meteen na de laatste hypotheek waartegen hij zijn recht niet kon inroepen. Vergoedingen op dezelfde plaats delen naar evenredigheid.
+- **3:267a**: de hypotheekgever moet ook bij een winkel bezichtiging dulden.
+- **3:268 lid 2 en 3:274 lid 4**: de hypotheekgever hoeft geen belang aan te tonen; bij vermenging hoeft de verklaring niet te zijn ingeschreven.
+- **3:277 lid 2**: eerst wordt naar de wettelijke rang verdeeld; daarna gaat het deel van wie zich bij een bepaalde ander achterstelde naar die ander, tot diens vordering vol is. Voor derden verandert er niets. Noemen de achtergestelden niet dezelfde schuldeisers of is een genoemde zelf achtergesteld, dan geeft Lean bij een tekort geen bedrag; dat is een grens van het model.
+- **3:287 lid 2 en 3:284 lid 3**: latere kosten tot behoud gaan voor het slachtoffer. Andere lezing: het slachtoffer gaat voor.
 - **3:292**: het retentierecht heeft dezelfde rang als kosten tot behoud (3:284). De wet regelt die samenloop niet.
+- **3:294**: na terugkeer van de schuldenaar telt de macht over de zaak vanaf die dag.
 - **3:305a lid 2 onder a**: of niet-uitvoerende bestuurders als toezichthoudend orgaan tellen, is invoer. De toelichting (Kamerstukken II 36 638, nr. 3) zegt dat de bestaande praktijk kan doorgaan.
-- **3:305a lid 6**: representativiteit en de eis over de financier blijven ook in het lichte regime gelden.
+- **3:301**: het artikel gaat over de uitspraak in plaats van een akte (3:300 lid 2). Of het ook voor lid 1 geldt, blijft open.
+- **3:305a lid 3 onder c, lid 5 en 6:240 lid 4**: de Algemene termijnenwet verlengt de twee weken en de acht dagen. Lid 5 geldt ook voor een kleine stichting; in het register van lid 7 horen alleen vorderingen van een stichting of vereniging.
+- **3:305a lid 6**: representativiteit en de eis over de financier blijven ook in het lichte regime gelden. Bij de grond voor het lichte regime gaat het om de aard van de vordering, ook die van de personen.
+- **3:305d lid 1 onder c**: rectificatie kan alleen naast een bevel ("tevens").
 - **3:310 lid 4**: de dag van overlijden telt nog mee.
 - **3:310b lid 1 en 3:310c lid 2**: bezitsverlies op de dag van de aanwijzing telt als erna; kerkelijk bezit op een inventaris hoeft geen openbare collectie te zijn.
 - **3:314 lid 2**: het vroegste van de twee beginpunten telt.
 - **3:316 lid 2**: een nieuwe eis van vóór het einde van het eerste geding telt niet.
 - **3:310 lid 2**: "de laatste daardoor veroorzaakte bodembeweging" is de laatste van de hele gaswinning, ook als die dit huis niet raakte.
 - **3:323 lid 3**: de twintig jaar gelden alleen als de hypotheek er was voordat de verjaring, met stuiting en verlenging, was voltooid.
-- **3:324 lid 2 en 4**: na een aantasting blijft de verjaring van de hoofdveroordeling de grens, tenzij die dan al voorbij is en de bijkomende veroordeling voor het geding door eigen stuiting of verlenging al langer liep.
+- **3:324 lid 2 en 4**: na een aantasting blijft de verjaring van de hoofdveroordeling de grens, tenzij die dan al voorbij is terwijl de bijkomende veroordeling zelf langer liep, door stuiting, verlenging of een hypotheek. Andere lezing: de grens blijft altijd.
 - **3:324 lid 3**: een bedrag dat pas na de uitspraak vervalt, verjaart vanaf die vervaldag. De tekst zegt dat niet.
 - **3:319 lid 2**: de "oorspronkelijke" termijn is de korte. Dat maakt alleen bij 3:310a verschil.
 - **8:93 Awb met 3:310**: ook de twintig jaar beginnen pas als het besluit is vernietigd.
 - "Binnen" of "na verloop van" een aantal jaren loopt tot en met dezelfde datum. Begint de termijn na 28 februari op 1 maart, dan telt een schrikkeldag aan het einde mee (`termijnEinde`). Een termijn van zes maanden (3:316 lid 2, 3:317 lid 2 en 3:320) loopt tot dezelfde datum zes maanden later. Bedragen zijn hele centen, naar beneden afgerond.
 
 Vereenvoudigd: "gemakkelijk, rechtstreeks en permanent toegankelijk" (3:15d) is één feit; bij 3:15j horen eiser en boekhouding bij dezelfde nalatenschap, gemeenschap of vennootschap; wat een feit van 3:17 inhoudt voor 3:24 lid 2 en 3, geeft de
-gebruiker op. Of een deel onverbrekelijk verband houdt (3:41), is één gegeven per deel; "voor zover" in 3:74 lid 1 geldt per handeling; "geheel of ten dele" (3:53 lid 2) staat alleen in de docstring; niet meedelen (3:51 lid 3) heeft geen gevolg voor het verweer. Hoger beroep en cassatie samen tellen bij 3:324 lid 2 als één geding.
+gebruiker op. Of een deel onverbrekelijk verband houdt (3:41), is één gegeven per deel; "voor zover" in 3:74 lid 1 geldt per handeling; "geheel of ten dele" (3:53 lid 2) staat alleen in de docstring; niet meedelen (3:51 lid 3) heeft geen gevolg voor het verweer. Hoger beroep en cassatie samen tellen bij 3:324 lid 2 als één geding. Of een opstal of erfpacht afhankelijk is verleend (3:7), vult de gebruiker in bij `overdraagbaarheid`; wat de houder toekomt (3:124) en het deel per verandering (3:123) zijn invoer. Bij verhaal heeft een vordering één grond voor voorrang. Bij 3:270 lid 2 is verondersteld dat de verkoper zijn verklaring geeft.
 
 Het overgangsrecht (Overgangswet nieuw Burgerlijk Wetboek), ook dat bij 3:310 lid 5, is niet uitgewerkt, behalve art. 85a bij 3:83 lid 3. Voorrechten uit andere wetten, zoals dat van de fiscus, staan niet in de rangorde.
 
@@ -360,26 +399,33 @@ Deze staan in de docstring bij het artikel en zijn te koppelen zodra het andere 
 |---|---|---|
 | 2 | 2:1, 2:44a, 2:291a (staan in Lean, nog niet gekoppeld) | 3:305a, 3:305b |
 | 2 | 2:309, 2:334a | 3:80 |
-| 6 | 6:2, 6:60, titel 2 afdeling 3 | 3:166, 3:92, 3:179 |
-| 6 | 6:198, 6:212 | 3:120, 3:121, 3:243 |
+| 6 | 6:60 | 3:92 |
+| 6 | 6:198, 6:212 | 3:120, 3:121 |
 | 6 | 6:228–6:230 | 3:199 |
 | 7 | de rest van titel 7 (opdracht en behandelingsovereenkomst) | 1:90 lid 3 (alleen 7:403 lid 2 is gekoppeld); 1:453 |
 | 7 | 7:936 | 3:287 |
 
 ### Nagekeken in Boek 3
 
-Vanaf 31 december 2026: elk lid, door een lezer die de regels niet schreef. De herstelde regels zijn daarna nog twee keer door anderen gelezen. Elke fout is hersteld met een stelling die haar vangt. De andere artikelen volgen.
+Op 31 december 2026: elk van de ongeveer 650 leden, door een lezer die de regels niet schreef. De herstelde regels zijn daarna nog een tot vier keer door anderen gelezen. Bijna elke fout is hersteld met een stelling die haar vangt.
 
 | Artikelen | Leden | Fout in de eerste lezing | Belangrijkste |
 |---|---|---|---|
 | 3:1–3:15j | 37 | 9 | huur van grond was een registergoed (3:10); twijfel sloot goede trouw altijd uit (3:11); de regels voor webwinkels golden voor iedereen (3:15d en 3:15e); een vennoot kon de privéboekhouding van een ander opeisen (3:15j) |
 | 3:16–3:31 | 36 | 9 | de rang van twee inschrijvingen hing van de akte af, ook bij verenigbare rechten (3:21 lid 2); een bevel in hoger beroep redde de rang (3:20 lid 4); doorhalen kon zonder inschrijving van de verklaring of het vonnis (3:28 en 3:29) |
-
 | 3:32–3:48, 3:57–3:59 | 45 | 12 | een grap waarvan de ander wist, bond toch (3:35); een ongevraagde bode bond de afzender (3:37 lid 4); de kring van een bestuurder werd vanaf de verkeerde kant gezien (3:46); een termijn van een dag was genoeg (3:57) |
 | 3:49–3:56, 3:60–3:79 | 54 | 11 | een voorstel van de wederpartij redde ook een bedreiging (3:54); de termijn wachtte op ouders die niets meer te zeggen hadden (3:52); een gedeeltelijke bekrachtiging was niet te weigeren zonder termijn (3:69 lid 4) |
+| 3:80–3:98 | 58 | 20 | een overdracht lukte ook bij een verboden cessie, een vernietigde koop of een onvervulde voorwaarde (3:84); de regels voor cultuurgoed keken niet naar de wegwijzersplicht (3:87); een stille cessie gaf goede trouw zonder mededeling (3:94) |
+| 3:99–3:125 | 48 | 16 | wie het bezit kwijtraakte, verkreeg toch (3:99); de verhuurder die verkocht, maakte de huurder bezitter (3:111); kosten van na het inroepen telden niet (3:121 lid 3) |
+| 3:166–3:200 | 79 | 15 | een van twee beheerders kon niet procederen (3:171); een afspraak bond ook wie niet meedeed (3:178); een deel bijleggen was genoeg (3:197); wie vergat iets te melden, verloor zijn aandeel (3:194) |
+| 3:201–3:235 | 71 | 17 | wie mocht verhuren, mocht ook verkopen en stemmen (3:212); de duur ging verloren bij overdracht (3:223); schade telde ook als de vordering gedekt bleef (3:233) |
+| 3:236–3:259 | 54 | 12 | elk beperkt recht op een vordering was stil te verpanden (3:239); een tweede pandhouder die verkocht, betaalde eerst de eerste (3:253); een aankondiging aan één belanghebbende was genoeg (3:249) |
+| 3:260–3:275 | 54 | 14 | de vergoeding van de huurder kwam na alle hypotheken (3:264 lid 7); hypotheken vervielen zonder betaling (3:273); een bank kreeg verlof zonder te kijken naar wie voorging (3:264 lid 6) |
+| 3:276–3:295 | 33 | 14 | elke voorrang had één vaste plaats, ook waar de wet per schuldeiser verschilt (3:284–3:292); een achterstelling gold tegenover iedereen (3:277) |
+| 3:296–3:305e | 35 | 16 | een eis zonder belang werd toegewezen (3:303); de overlegtermijn was een dag te kort (3:305a en 6:240); elke gedragscode gold als verboden (3:305d) |
 | 3:306–3:326 | 50 | 14 | een termijn die na 28 februari begon, kon een dag te vroeg eindigen; de dood van de dader werkte terug (3:310 lid 4); een lopend rechtsmiddel hield de verjaring van het vonnis niet tegen (3:324 lid 2) |
 
-In 3:1–3:79 en 3:306–3:326 kregen ook 43 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:27 lid 1, 3:48, 3:66 lid 2 en 3:78. De tweede lezing vond nog vijftien fouten, waarvan enkele door het herstel zelf; de derde nog twee, in 3:324, en enkele in een stelling of toelichting.
+In Boek 3 kregen ook 135 leden of zinnen zonder regel er een, zoals 3:12, 3:18, 3:27 lid 1, 3:48, 3:66 lid 2 en 3:78. De volgende lezingen vonden nog ongeveer 65 fouten, waarvan een deel door het herstel zelf. Bij 3:80–3:125 waren vier of meer lezingen nodig, bij de andere delen twee of drie.
 
 Breekproef met alle veranderingen die `tools/breek.py` kent:
 
@@ -394,10 +440,23 @@ Breekproef met alle veranderingen die `tools/breek.py` kent:
 | `Pauliana.lean` | 67 | 1 | 0 |
 | `Vernietiging.lean` | 57 | 2 | 0 |
 | `Volmacht.lean` | 122 | 0 | 0 |
-| `Verjaring.lean` | 111 | 6 | 4 |
+| `Verkrijging.lean` | 131 | 3 | 1 |
+| `Derdenbescherming.lean` | 93 | 2 | 1 |
+| `VerkrijgendeVerjaring.lean` | 49 | 11 | 1 |
+| `Bezit.lean` | 61 | 0 | 0 |
+| `Gemeenschap.lean` | 194 | 2 | 2 |
+| `Verdeling.lean` | 33 | 0 | 0 |
+| `Vruchtgebruik.lean` | 136 | 0 | 0 |
+| `Zekerheid.lean` | 36 | 0 | 0 |
+| `Pand.lean` | 161 | 5 | 4 |
+| `Hypotheek.lean` | 263 | 1 | 1 |
+| `Verhaal.lean` | 149 | 4 | 2 |
+| `Rechtsvorderingen.lean` | 42 | 1 | 1 |
+| `CollectieveActie.lean` | 118 | 2 | 2 |
+| `Verjaring.lean` | 109 | 6 | 4 |
 | `VerjaringStrafbaarFeit.lean` | 1 | 0 | 0 |
 
-Wat overblijft, maakt geen verschil voor de uitkomst: een einddag die er altijd is, een geval dat de voorwaarde ernaast al uitsluit, en het gewicht van een rang waarvan alleen de volgorde telt. Dat is een oordeel, geen bewijs.
+Wat overblijft, maakt geen verschil voor de uitkomst: een einddag die er altijd is, een geval dat de voorwaarde ernaast al uitsluit, het gewicht van een rang waarvan alleen de volgorde telt, en vaste waarden in een gedeelde regel die hier niet meetellen. In `Kinderalimentatie.lean` en `Evenredig.lean` valt niets te veranderen. Dat is een oordeel, geen bewijs.
 
 ## Boek 2: rechtspersonen
 
@@ -842,7 +901,7 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 ### Gekozen lezingen in Boek 4
 
 - **Termijnen**: op een termijn van hoogstens drie maanden past de Algemene termijnenwet (art. 4 van die wet), op een langere niet. "Niet opeisbaar voordat zes maanden zijn verstreken" is opeisbaar vanaf de dag erna.
-- **4:7 lid 2**: legaten en giften die als legaat gelden staan niet in de rangorde en komen achteraan (4:120 lid 1), in de omgekeerde volgorde van de vermindering (4:120 lid 3 en 4:126 lid 1). Voorrang uit Boek 3 werkt binnen de rang van 4:7 (`Voorrangsschuld`); de opbrengst van een verpand of verhypothekeerd goed is niet van de rest gescheiden.
+- **4:7 lid 2**: legaten en giften die als legaat gelden staan niet in de rangorde en komen achteraan (4:120 lid 1), in de omgekeerde volgorde van de vermindering (4:120 lid 3 en 4:126 lid 1). Voorrang uit Boek 3 werkt binnen de rang van 4:7 (`Voorrangsschuld`), maar een afgesproken achterstelling (3:277 lid 2) gaat voor die rang, bij achterstelling bij allen ook tegenover legaten; de opbrengst van een verpand of verhypothekeerd goed is niet van de rest gescheiden.
 - **4:12**: binnen een staak zijn halfbroers niet onderscheiden, omdat 4:11 lid 2 naar de band met de erflater kijkt.
 - **4:18 lid 2**: betalingen van voor de ongedaanmaking worden naar erfdeel verrekend; de wet noemt geen maatstaf.
 - **4:23 lid 3**: ook de vordering na een vervreemding is na een schuldsanering weer niet opeisbaar, al noemt 4:23 lid 5 van 4:13 niet.
@@ -1607,7 +1666,7 @@ Alle artikelen met een norm hebben een regel per lid, behalve 7:414 lid 2: dat i
 - **7:422 lid 1**: "behalve door opzegging" betekent "naast opzegging". Bij dood en curatele van de lastgever eindigt de lastgeving pas als de lasthebber het weet; bij faillissement en schuldsanering telt de dag van het feit.
 - **7:423 lid 1**: "noch behoorden te kennen" betekent: de uitsluiting werkt tegen een derde die haar kende of had moeten kennen. Een derde te goeder trouw is beschermd.
 - **7:423 lid 2, slot**: de verdeling van de nalatenschap is de regel van art. 4:13 lid 1 (`art4_13_vanToepassing`). Verdeeld naar die regel, dan gaat de bevoegdheid van de erfgenamen naar de partner.
-- **7:412**: de termijn begint de dag na het einde van de bemoeiingen en duurt vijf jaar; de laatste dag is dezelfde datum vijf jaar later (`Verjaringstermijn` met `dagZelfTeltMee := false`, de gewone telling van Boek 3).
+- **7:412**: de termijn begint de dag na het einde van de bemoeiingen en duurt vijf jaar; de laatste dag is dezelfde datum vijf jaar later, met de schrikkeldag erbij als de termijn na 28 februari begint (`Verjaringstermijn` met `dagZelfTeltMee := false`, de gewone telling van Boek 3).
 
 ### Nagekeken
 
