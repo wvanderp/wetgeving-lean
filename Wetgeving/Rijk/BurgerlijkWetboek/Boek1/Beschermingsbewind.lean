@@ -210,8 +210,8 @@ def art1_436_zekerheidLoopt (z : Zekerheidsverloop) (op : Dag) : Bool := art1_36
 
 /-- **Wie weinig bezit, krijgt een bewind zonder boedelbeschrijving, zolang de kantonrechter er niet om vraagt.** Een gestelde zekerheid loopt tot de rekening is goedgekeurd of de vorderingen zijn verjaard. -/
 theorem art1_436_klein : art1_436_verklaringVolstaat 11250 = true ∧ art1_436_verklaringVolstaat 11251 = false ∧ art1_436_verklaringVolstaat 100 true = false ∧
-    art1_436_zekerheidLoopt {} 10 = true ∧ art1_436_zekerheidLoopt { eindrekeningGoedgekeurd := some 10 } 10 = false ∧
-    art1_436_zekerheidLoopt { eindeVoogdij := some (Datum.nr ⟨2019, 2, 9⟩) } (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_436_zekerheidLoopt { eindeVoogdij := some (Datum.nr ⟨2019, 2, 9⟩) } (Datum.nr ⟨2024, 2, 10⟩) = false := by decide +kernel
+    art1_436_zekerheidLoopt { verlengingen := [] } 10 = true ∧ art1_436_zekerheidLoopt { eindrekeningGoedgekeurd := some 10, verlengingen := [] } 10 = false ∧
+    art1_436_zekerheidLoopt { eindeVoogdij := some (Datum.nr ⟨2019, 2, 9⟩), verlengingen := [] } (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_436_zekerheidLoopt { eindeVoogdij := some (Datum.nr ⟨2019, 2, 9⟩), verlengingen := [] } (Datum.nr ⟨2024, 2, 10⟩) = false := by decide +kernel
 
 vereist Handelsregisterwet2007 voor art1_436_verplicht omdat "art. 1:436 lid 3: inschrijving in het handelsregister"
 
@@ -513,7 +513,7 @@ def art1_445_opnieuwVragen (bewindGeeindigd onredelijk : Bool) : Bool := bewindG
 /-- Art. 1:445 lid 5: het "aangaande de voogdijrekening" bepaalde geldt "voor het overige". Hier de verjaring van vorderingen over het bewind (art. 1:377): vijf jaar na de dag waarop de taak van deze bewindvoerder eindigt, ook als het bewind met een ander doorgaat, want art. 1:377
 rekent vanaf het einde van de voogdij "van laatstgenoemde", de voogd zelf. Zij verjaren niet zolang zijn eindrekening niet is gesloten (art. 3:321 lid 1 onder c en lid 2, `verlengingen`). -/
 @[artikel "1:445" 5]
-def art1_445_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
+def art1_445_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting) (verlengingen : List Verlenging) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
 
 /-- Art. 1:445 lid 5 met 1:375: een kwijting die de rechthebbende geeft voordat er rekening is afgelegd, is vernietigbaar. -/
 @[artikel "1:445" 5]
@@ -521,14 +521,14 @@ def art1_445_kwijtingVernietigbaar (a : Voogdafspraak) (beroepDoorRechthebbende 
 
 /-- **De termijn voor vorderingen loopt per bewindvoerder**: gaat het bewind door met een opvolger, dan verjaart de vordering op de eerste vijf jaar na diens vertrek als zijn eindrekening is gesloten. Is zij dat nooit, dan verjaart die niet; na een stuiting loopt een nieuwe termijn. -/
 theorem art1_445_opvolger : let eersteWeg := Datum.nr ⟨2018, 2, 8⟩; let bewindVoorbij := Datum.nr ⟨2023, 1, 1⟩; let nu := Datum.nr ⟨2024, 2, 9⟩
-    let grond (weg : Dag) (gesloten : Option Dag) : List Verlenging := [{ grond := .bewindvoerder, van := Datum.nr ⟨2015, 1, 1⟩, tot := some weg, eindrekening := gesloten }]
+    let grond (weg : Dag) (gesloten : Option Dag) : List Verlenging := [{ grond := .bewindvoerder true, van := Datum.nr ⟨2015, 1, 1⟩, tot := some weg, eindrekening := gesloten }]
     art1_445_vorderingVerjaard eersteWeg nu [] (grond eersteWeg (some (eersteWeg + 60))) = true ∧ art1_445_vorderingVerjaard eersteWeg nu [] (grond eersteWeg none) = false ∧
       art1_445_vorderingVerjaard bewindVoorbij nu [] (grond bewindVoorbij (some (bewindVoorbij + 60))) = false ∧
       art1_445_vorderingVerjaard eersteWeg nu [{ op := Datum.nr ⟨2022, 1, 1⟩, gevolg := .nieuweTermijn (Datum.nr ⟨2022, 1, 1⟩) }] (grond eersteWeg (some (eersteWeg + 60))) = false := by decide +kernel
 
 /-- **Wie weer voor zichzelf zorgt, kan alsnog uitleg vragen over de jaren onder bewind**, ook over een rekening die de rechter goedkeurde. Zijn vordering verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. -/
 theorem art1_445_achteraf (o : Bool) : art1_445_opnieuwVragen true false = true ∧ art1_445_opnieuwVragen false o = false ∧ art1_445_opnieuwVragen true true = false ∧ art1_445_kwijtingVernietigbaar { op := 10 } true = true ∧
-    art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = true ∧ art1_445_vorderingVerjaard (Datum.nr ⟨2020, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧
+    art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [] = true ∧ art1_445_vorderingVerjaard (Datum.nr ⟨2020, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [] = false ∧
     (let verjaard (gesloten : Option Dag) := art1_445_vorderingVerjaard (Datum.nr ⟨2018, 2, 8⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [{ grond := .bewindvoerder true, van := Datum.nr ⟨2015, 1, 1⟩, tot := some (Datum.nr ⟨2018, 2, 8⟩), eindrekening := gesloten }]; verjaard (some (Datum.nr ⟨2018, 5, 1⟩)) = true ∧ verjaard none = false) := by
   refine ⟨rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
 

@@ -813,9 +813,14 @@ theorem art1_363_pand : let pand (b : Bewaarplaats) := Zekerheidsaard.pandToonde
 @[artikel "1:363" 3]
 def art1_363_afstandMogelijk (belangVoogdEistVolstrekt handhavingNodig : Bool) : Bool := belangVoogdEistVolstrekt || !handhavingNodig
 
-/-- Art. 1:377: vorderingen "op grond van het gevoerde voogdijbewind" verjaren vijf jaar na de dag waarop de voogdij van deze voogd is geëindigd, van beide kanten. Stuiting en verlenging volgen Boek 3 (`verjaringMet`). -/
+/-- Art. 1:377: vorderingen "op grond van het gevoerde voogdijbewind" verjaren vijf jaar na de dag waarop de voogdij van deze voogd is geëindigd, van beide kanten. Hoe de vijf jaar worden geteld (`termijnEinde`),
+stuiting en verlenging volgen Boek 3 (`verjaringMet`). Zolang de eindrekening niet is gesloten, loopt de termijn niet af (art. 3:321 lid 2): geef dat door met `voogdijverlenging`. -/
 @[artikel "1:377"]
-def art1_377_verjaard (eindeVoogdij op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := isVerjaard (verjaringMet (Kalender.jarenLater eindeVoogdij 5) 5 stuitingen verlengingen) op
+def art1_377_verjaard (eindeVoogdij op : Dag) (stuitingen : List Stuiting) (verlengingen : List Verlenging) : Bool := isVerjaard (verjaringMet (termijnEinde eindeVoogdij 5) 5 stuitingen verlengingen) op
+
+/-- **Eindigt de voogdij op 28 februari 2023, dan telt de schrikkeldag van 2028 nog mee**: de vijf jaar beginnen op 1 maart. -/
+theorem art1_377_schrikkeldag : let einde := Datum.nr ⟨2023, 2, 28⟩
+    art1_377_verjaard einde (Datum.nr ⟨2028, 2, 29⟩) [] [] = false ∧ art1_377_verjaard einde (Datum.nr ⟨2028, 3, 1⟩) [] [] = true := by decide +kernel
 
 /-- Wat er met een gestelde zekerheid gebeurde. -/
 @[artikel "1:363" 3, artikel "1:364" 1]
@@ -826,7 +831,8 @@ structure Zekerheidsverloop where
   eindeVoogdij : Option Dag := none
   /-- Wat de verjaring van de vorderingen over zijn bewind stuitte of verlengde, voor de vordering die het langst blijft bestaan. -/
   stuitingen : List Stuiting := []
-  verlengingen : List Verlenging := []
+  /-- Ook of de eindrekening is gesloten (`voogdijverlenging`); daarom zonder standaardwaarde. -/
+  verlengingen : List Verlenging
   /-- De dag waarop hij met machtiging afstand deed (`art1_363_afstandMogelijk`). -/
   afstand : Option Dag := none
   /-- De dag waarop de kantonrechter een andere zekerheid in de plaats liet komen. -/
@@ -852,9 +858,9 @@ def voogdijverlenging (begin' einde : Dag) (gesloten : Option Dag) : Verlenging 
 zekerheid toestaat. De doorhaling betaalt het kind alleen in de gevallen van art. 1:364. -/
 theorem art1_364_einde (v n : Bool) : let einde := Datum.nr ⟨2019, 2, 9⟩; let vijf := Datum.nr ⟨2024, 2, 9⟩; let voogdij := voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) einde
     let z : Zekerheidsverloop := { eindeVoogdij := some einde, verlengingen := [voogdij (some (einde + 30))] }; let geding : Zekerheidsverloop := { z with stuitingen := [⟨Datum.nr ⟨2022, 1, 1⟩, .geenTermijn⟩] }; let open_ : Zekerheidsverloop := { z with verlengingen := [voogdij none] }
-    art1_364_zekerheidLoopt {} vijf = true ∧ art1_364_zekerheidLoopt z vijf = true ∧ art1_364_zekerheidLoopt z (vijf + 1) = false ∧ art1_364_zekerheidLoopt { z with eindrekeningGoedgekeurd := some (einde + 90) } (einde + 90) = false ∧
-    art1_364_zekerheidLoopt { afstand := some einde } einde = false ∧ art1_364_zekerheidLoopt { vervangen := some einde } einde = false ∧ z.doorhalenOpKostenVanKind .hypotheek (vijf + 1) = true ∧ z.doorhalenOpKostenVanKind .hypotheek vijf = false ∧
-    z.doorhalenOpKostenVanKind .pandSchuldregister (vijf + 1) = true ∧ z.doorhalenOpKostenVanKind (.overig "borgtocht") (vijf + 1) = false ∧ { afstand := some einde : Zekerheidsverloop }.doorhalenOpKostenVanKind .hypotheek einde = false ∧
+    art1_364_zekerheidLoopt { verlengingen := [] } vijf = true ∧ art1_364_zekerheidLoopt z vijf = true ∧ art1_364_zekerheidLoopt z (vijf + 1) = false ∧ art1_364_zekerheidLoopt { z with eindrekeningGoedgekeurd := some (einde + 90) } (einde + 90) = false ∧
+    art1_364_zekerheidLoopt { afstand := some einde, verlengingen := [] } einde = false ∧ art1_364_zekerheidLoopt { vervangen := some einde, verlengingen := [] } einde = false ∧ z.doorhalenOpKostenVanKind .hypotheek (vijf + 1) = true ∧ z.doorhalenOpKostenVanKind .hypotheek vijf = false ∧
+    z.doorhalenOpKostenVanKind .pandSchuldregister (vijf + 1) = true ∧ z.doorhalenOpKostenVanKind (.overig "borgtocht") (vijf + 1) = false ∧ { afstand := some einde, verlengingen := [] : Zekerheidsverloop }.doorhalenOpKostenVanKind .hypotheek einde = false ∧
     art1_364_zekerheidLoopt geding (vijf + 1) = true ∧ geding.doorhalenOpKostenVanKind .hypotheek (vijf + 1) = false ∧ art1_364_zekerheidLoopt open_ (vijf + 1000) = true ∧ open_.doorhalenOpKostenVanKind .hypotheek (vijf + 1000) = false ∧ art1_363_afstandMogelijk v n = (v || !n) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩ <;> decide +kernel
 
@@ -1136,20 +1142,35 @@ structure Voogdafspraak where
   betreftVoogdij : Bool := true
   /-- Gericht tot of verricht met de voogd, niet met een ander. -/
   metVoogd : Bool := true
+  /-- Een overeenkomst "met" de voogd, of `.eenzijdigGericht`: een verklaring die hij "richt tot" de voogd, zoals een eenzijdige kwijting. De voogd geldt dan mede als partij (art. 3:56 onder a). -/
+  zijdigheid : Zijdigheid := .meerzijdig
   op : Dag
   /-- De dag waarop de rekening en verantwoording is afgelegd; `none`: nog niet. -/
   rekeningAfgelegd : Option Dag := none
   /-- Art. 3:55 lid 1: de dag waarop hij de handeling tegenover de voogd heeft bevestigd. Voor het afleggen van de rekening is dat zelf een vernietigbare handeling, en telt het niet. -/
   bevestigdOp : Option Dag := none
+  /-- Art. 3:321 lid 2: de dag waarop de eindrekening van de voogd is gesloten; `none`: nog niet. -/
+  eindrekeningGesloten : Option Dag := none
+  /-- Stuitingen van de verjaring, op volgorde (art. 3:316–3:319). -/
+  stuitingen : List Stuiting := []
+  /-- De dag waarop een eerder beroep slaagde; daarna valt er niets meer te bevestigen (art. 3:55). -/
+  eerderVernietigdOp : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Art. 1:375: is zij vernietigbaar? Als zij is verricht "vóór het afleggen van de rekening en verantwoording", ook als die later alsnog kwam. Alleen "van de zijde van de meerderjarig gewordene" (`beroepDoorMeerderjarige`), dus niet door de voogd. -/
 @[artikel "1:375"]
 def art1_375_vernietigbaar (a : Voogdafspraak) (beroepDoorMeerderjarige : Bool) : Bool := a.betreftVoogdij && a.metVoogd && a.rekeningAfgelegd.all (fun d => decide (a.op < d)) && beroepDoorMeerderjarige
 
-/-- Art. 1:375 met 3:49 tot en met 3:52: slaagt het beroep langs deze weg op deze dag? De drie jaar van art. 3:52 lid 1 onder d lopen vanaf de handeling zelf: dan was hij al meerderjarig en kon hij haar aantasten. -/
+/-- Het beroep van art. 1:375 als poging in de zin van Boek 3. De drie jaar van art. 3:52 lid 1 onder d lopen vanaf de handeling zelf: dan was hij al meerderjarig en kon hij haar aantasten. Tussen de voogd en het kind bestaat een grond voor
+verlenging tot de eindrekening is gesloten (art. 3:320 en 3:321 lid 1 onder b en lid 2). De voogdij begon en eindigde voor de handeling; de precieze dagen maken daarom niet uit, en 0 en de dag van de handeling staan ervoor in de plaats. -/
+@[artikel "1:375", artikel "3:321" 2]
+def Voogdafspraak.poging (a : Voogdafspraak) (weg : Vernietigingsweg) (op : Dag) : Vernietigingspoging :=
+  { weg := weg, grond := .andere (some a.op), op := op, zijdigheid := a.zijdigheid, stuitingen := a.stuitingen, verlengingen := [voogdijverlenging 0 a.op a.eindrekeningGesloten],
+    bevestigdOp := a.bevestigdOp.filter fun b => a.rekeningAfgelegd.any fun d => decide (d ≤ b), eerderVernietigdOp := a.eerderVernietigdOp }
+
+/-- Art. 1:375 met 3:49 tot en met 3:52: slaagt het beroep langs deze weg op deze dag? -/
 @[artikel "1:375"]
-def Voogdafspraak.beroepSlaagt (a : Voogdafspraak) (door : Bool) (weg : Vernietigingsweg) (op : Dag) : Bool := art1_375_vernietigbaar a door && Vernietigingspoging.slaagt { weg := weg, grond := .andere (some a.op), op := op, bevestigdOp := a.bevestigdOp.filter fun b => a.rekeningAfgelegd.any fun d => decide (d ≤ b) }
+def Voogdafspraak.beroepSlaagt (a : Voogdafspraak) (door : Bool) (weg : Vernietigingsweg) (op : Dag) : Bool := art1_375_vernietigbaar a door && (a.poging weg op).slaagt
 
 /-- **Wie voor akkoord tekende voordat de rekening er was, kan daarop terugkomen, ook als zij daarna alsnog kwam; de voogd kan dat niet.** -/
 theorem art1_375_kwijting (d : Dag) (o : Option Dag) (b : Bool) : art1_375_vernietigbaar { op := d } true = true ∧ art1_375_vernietigbaar { op := d, rekeningAfgelegd := some (d + 28) } true = true ∧ art1_375_vernietigbaar { op := d, rekeningAfgelegd := some d } true = false ∧
@@ -1160,25 +1181,48 @@ theorem art1_375_kwijting (d : Dag) (o : Option Dag) (b : Bool) : art1_375_verni
 @[artikel "1:376"]
 def art1_376_rente (rekeningGesloten inVerzuim : Bool) : Bool := rekeningGesloten && inVerzuim
 
-/-- **Een vernietigbare kwijting kun je drie jaar lang aanvallen; als verweer blijft art. 1:375 daarna werken.** De voogd kan er nooit een beroep op doen. -/
-theorem art1_375_termijn (a : Voogdafspraak) (op : Dag) (h : art1_375_vernietigbaar a true = true) (hb : a.bevestigdOp = none) (w : Vernietigingsweg) :
-    (op ≤ termijnEinde a.op 3 → a.beroepSlaagt true (.verklaring { partijen := true }) op = true) ∧ (termijnEinde a.op 3 < op → a.beroepSlaagt true (.verklaring { partijen := true }) op = false ∧ a.beroepSlaagt true (.vordering { partijen := true }) op = false ∧ a.beroepSlaagt true .verweer op = true) ∧
-      a.beroepSlaagt false w op = false := by
-  refine ⟨fun k => ?_, fun k => ?_, by simp [Voogdafspraak.beroepSlaagt, art1_375_vernietigbaar]⟩
-  · have hl : (Vernietigingsgrond.andere (some a.op)).laatsteDag = some (termijnEinde a.op 3) := rfl
-    simp [Voogdafspraak.beroepSlaagt, h, hb, Vernietigingspoging.slaagt, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Vernietigingspoging.laatsteDag_gewoon, Partijkring.volledig, Zijdigheid.medePartij, isVerjaard, hl, Nat.not_lt.mpr k]
-  · have ⟨x, y, z⟩ := art3_51_schild (.andere (some a.op)) op _ rfl k
-    simp [Voogdafspraak.beroepSlaagt, h, hb, x, y, z]
+/-- **Zonder gesloten eindrekening verjaart de vernietiging niet; daarna tot drie jaar na de handeling, en nooit eerder dan zes maanden na het sluiten** (art. 3:320 en 3:321 lid 2). -/
+theorem art1_375_laatsteDag (a : Voogdafspraak) (w : Vernietigingsweg) (op : Dag) (hs : a.stuitingen = []) :
+    (a.poging w op).laatsteDag = a.eindrekeningGesloten.map fun g => max (termijnEinde a.op 3) (Kalender.maandenLater (max a.op g) 6) := by
+  cases h : a.eindrekeningGesloten <;>
+    simp [Voogdafspraak.poging, Vernietigingspoging.laatsteDag, Vernietigingsgrond.laatsteDag, Vernietigingsgrond.begint, verjaringMet, verlengMet, Verlenging.verleng, Verlengingsgrond.geldt, Verlenging.einde, voogdijverlenging, h, hs]
 
-/-- **De kwijting kan al niet meer met een verklaring worden vernietigd voordat de vordering verjaart.** Wie op de dag dat hij achttien werd zonder rekening kwijting gaf, kan dat drie jaar lang doen; als verweer blijft het beroep daarna mogelijk (`art1_375_termijn`). Zijn vordering op de voogd verjaart vijf jaar na het einde als de eindrekening is gesloten; is zij dat nooit, dan verjaart de
-vordering niet (art. 3:321 lid 2). Een tweede handtekening helpt de voogd pas als er een rekening is. Rente loopt pas na het sluiten van de rekening. -/
-theorem art1_377_teLaat (v : Bool) : let achttien := Datum.nr ⟨2018, 2, 8⟩; let k : Voogdafspraak := { op := achttien }; let verjaard (gesloten : Option Dag) (op : Datum) := art1_377_verjaard achttien op.nr [] [voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) achttien gesloten]
-    k.beroepSlaagt true (.verklaring { partijen := true }) (Datum.nr ⟨2021, 2, 8⟩) = true ∧ k.beroepSlaagt true (.verklaring { partijen := true }) (Datum.nr ⟨2022, 2, 8⟩) = false ∧ verjaard (some (achttien + 30)) ⟨2022, 2, 8⟩ = false ∧ verjaard (some (achttien + 30)) ⟨2023, 2, 8⟩ = false ∧
-      verjaard (some (achttien + 30)) ⟨2023, 2, 9⟩ = true ∧ verjaard none ⟨2040, 2, 9⟩ = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 8⟩) = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 9⟩) = true ∧
-      (let na : Voogdafspraak := { k with rekeningAfgelegd := some (achttien + 30), bevestigdOp := some (achttien + 30) }
+/-- **Een vernietigbare kwijting kun je aanvallen tot de termijn van `art1_375_laatsteDag` om is, en zonder gesloten eindrekening altijd; als verweer blijft art. 1:375 daarna werken.** De voogd kan er nooit een beroep op doen. -/
+theorem art1_375_termijn (a : Voogdafspraak) (op : Dag) (h : art1_375_vernietigbaar a true = true) (hb : a.bevestigdOp = none) (hs : a.stuitingen = []) (hz : a.zijdigheid = .meerzijdig) (w : Vernietigingsweg) :
+    let teLaat := a.eindrekeningGesloten.any fun g => decide (max (termijnEinde a.op 3) (Kalender.maandenLater (max a.op g) 6) < op)
+    a.beroepSlaagt true (.verklaring { partijen := true }) op = !teLaat ∧ a.beroepSlaagt true (.vordering { partijen := true }) op = !teLaat ∧ a.beroepSlaagt true .verweer op = true ∧ a.beroepSlaagt false w op = false := by
+  have hl (w : Vernietigingsweg) := art1_375_laatsteDag a w op hs
+  have hv (w : Vernietigingsweg) : (a.poging w op).vervallen = false := by simp [Voogdafspraak.poging, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, hb]
+  have hk (w : Vernietigingsweg) : (a.poging w op).weg = w ∧ (a.poging w op).op = op ∧ (a.poging w op).doorBeschermde = true ∧ (a.poging w op).zijdigheid = .meerzijdig ∧ (a.poging w op).registergoedMetAkteOfInschrijving = false := ⟨rfl, rfl, rfl, hz, rfl⟩
+  refine ⟨?_, ?_, ?_, by simp [Voogdafspraak.beroepSlaagt, art1_375_vernietigbaar]⟩ <;>
+    cases hg : a.eindrekeningGesloten <;> simp [Voogdafspraak.beroepSlaagt, h, Vernietigingspoging.slaagt, hv, hk, hl, hg, isVerjaard, Partijkring.volledig, Zijdigheid.medePartij]
+
+/-- **Een eenzijdige kwijting vernietig je met een brief of vordering die de voogd bereikt**: hij is er geen partij bij, maar geldt mede als partij omdat zij tot hem is gericht (art. 3:56 onder a). -/
+theorem art1_375_eenzijdig (d : Dag) (voogd : Bool) : let k : Voogdafspraak := { op := d, zijdigheid := .eenzijdigGericht }
+    k.beroepSlaagt true (.verklaring { partijen := true, geadresseerden := voogd }) d = voogd ∧ k.beroepSlaagt true (.vordering { partijen := true, geadresseerden := voogd }) d = voogd := by
+  have hl (w : Vernietigingsweg) := art1_375_laatsteDag { op := d, zijdigheid := .eenzijdigGericht } w d rfl
+  simp [Voogdafspraak.poging] at hl
+  simp [Voogdafspraak.beroepSlaagt, art1_375_vernietigbaar, Voogdafspraak.poging, Vernietigingspoging.slaagt, hl, Vernietigingspoging.vervallen, Vernietigingspoging.bevestigingen, Vernietigingspoging.nadeelOpgeheven, Partijkring.volledig, Zijdigheid.medePartij, isVerjaard]
+
+/-- **Wie de kwijting al heeft vernietigd, kan haar daarna niet meer bevestigen**, ook niet als de rekening er dan is. Een dagvaarding binnen de drie jaar geeft een nieuwe termijn van drie jaar. -/
+theorem art1_375_eerderVernietigd :
+    (let k : Voogdafspraak := { op := 10, rekeningAfgelegd := some 30, bevestigdOp := some 40 }
+     { k with eerderVernietigdOp := some 20 }.beroepSlaagt true .verweer 50 = true ∧ k.beroepSlaagt true .verweer 50 = false) ∧
+    (let dag := Datum.nr ⟨2018, 2, 8⟩; let k (gestuit : Bool) : Voogdafspraak := { op := dag, eindrekeningGesloten := some (dag + 30), stuitingen := if gestuit then [⟨Datum.nr ⟨2020, 1, 1⟩, .nieuweTermijn (Datum.nr ⟨2020, 1, 1⟩)⟩] else [] }
+     let brief (gestuit : Bool) (op : Datum) := (k gestuit).beroepSlaagt true (.verklaring { partijen := true }) op.nr
+     brief true ⟨2023, 1, 1⟩ = true ∧ brief true ⟨2023, 1, 2⟩ = false ∧ brief false ⟨2023, 1, 1⟩ = false) := by decide +kernel
+
+/-- **Is de eindrekening gesloten, dan kan de kwijting al niet meer met een verklaring worden vernietigd voordat de vordering verjaart; is zij nooit gesloten, dan loopt geen van beide termijnen af** (art. 3:321 lid 2). Wie op de dag dat hij achttien werd kwijting gaf en een maand later de rekening kreeg, kan drie jaar lang
+vernietigen; als verweer blijft het beroep daarna mogelijk (`art1_375_termijn`). Zijn vordering op de voogd verjaart vijf jaar na het einde. Sluit de rekening pas laat, dan kan hij nog zes maanden vernietigen. Een tweede handtekening helpt de voogd pas als er een rekening is. Rente loopt pas na het sluiten van de rekening. -/
+theorem art1_377_teLaat (v : Bool) : let achttien := Datum.nr ⟨2018, 2, 8⟩; let verjaard (gesloten : Option Dag) (op : Datum) := art1_377_verjaard achttien op.nr [] [voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) achttien gesloten]
+    let k (gesloten : Option Dag) : Voogdafspraak := { op := achttien, rekeningAfgelegd := gesloten, eindrekeningGesloten := gesloten }; let brief (gesloten : Option Dag) (op : Datum) := (k gesloten).beroepSlaagt true (.verklaring { partijen := true }) op.nr
+    let maand := some (achttien + 30); let laat := some (Datum.nr ⟨2021, 1, 1⟩)
+    brief maand ⟨2021, 2, 8⟩ = true ∧ brief maand ⟨2021, 2, 9⟩ = false ∧ verjaard maand ⟨2023, 2, 8⟩ = false ∧ verjaard maand ⟨2023, 2, 9⟩ = true ∧ brief none ⟨2022, 2, 8⟩ = true ∧ brief none ⟨2040, 2, 9⟩ = true ∧ verjaard none ⟨2040, 2, 9⟩ = false ∧
+      brief laat ⟨2021, 7, 1⟩ = true ∧ brief laat ⟨2021, 7, 2⟩ = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 8⟩) [] [] = false ∧ art1_377_verjaard achttien (Datum.nr ⟨2023, 2, 9⟩) [] [] = true ∧
+      (let na : Voogdafspraak := { k maand with bevestigdOp := maand }
        na.beroepSlaagt true .verweer (achttien + 30) = false ∧ na.beroepSlaagt true .verweer (achttien + 29) = true ∧ { na with bevestigdOp := some (achttien + 29) }.beroepSlaagt true .verweer (achttien + 90) = true ∧ { na with rekeningAfgelegd := none }.beroepSlaagt true .verweer (achttien + 90) = true) ∧
       art1_376_rente false v = false ∧ art1_376_rente true v = v := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl⟩
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl⟩
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "771" voor art1_374_vervolg omdat "art. 1:374 lid 3 en 1:370 lid 8: de rekenprocedure"
 vereist WetboekVanBurgerlijkeRechtsvordering art "87" voor Voogdhandeling.kantonrechterNodig omdat "art. 1:345 lid 3: de schikking ter zitting"

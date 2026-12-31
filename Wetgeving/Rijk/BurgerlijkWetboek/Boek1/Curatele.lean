@@ -299,13 +299,13 @@ def art1_385_rente (rekeningGesloten inVerzuim : Bool) : Bool := art1_376_rente 
 
 /-- Art. 1:385 lid 1 met 1:377: een vordering over het bewind van de curator verjaart vijf jaar na de dag waarop de taak van deze curator eindigt, maar niet zolang zijn eindrekening niet is gesloten (art. 3:321 lid 1 onder b en lid 2, `voogdijverlenging`). -/
 @[artikel "1:385" 1]
-def art1_385_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
+def art1_385_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting) (verlengingen : List Verlenging) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
 
 /-- **Tekent iemand na zijn curatele voor akkoord zonder de rekening te hebben gezien, dan kan hij daarop terugkomen**, maar zijn vordering op de curator verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. Na een stuiting loopt een nieuwe termijn. -/
 theorem art1_385_naEinde (v : Bool) (o : Nat) : art1_385_kwijtingVernietigbaar { op := 10 } true = true ∧ art1_385_kwijtingVernietigbaar { op := 10, rekeningAfgelegd := some 9 } true = false ∧ art1_385_kwijtingVernietigbaar { op := 10 } false = false ∧ art1_385_rente false v = false ∧ art1_385_rente true true = true ∧
-    art1_385_rekeningkosten 1000 1000 o .minderjarige = 1000 ∧ art1_385_rekeningkosten 1000 400 0 .staat = 600 ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) = true ∧
+    art1_385_rekeningkosten 1000 1000 o .minderjarige = 1000 ∧ art1_385_rekeningkosten 1000 400 0 .staat = 600 ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) [] [] = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [] [] = true ∧
     (let verjaard (gesloten : Option Dag) := art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [] [voogdijverlenging (Datum.nr ⟨2015, 1, 1⟩) (Datum.nr ⟨2019, 2, 9⟩) gesloten]; verjaard (some (Datum.nr ⟨2019, 5, 1⟩)) = true ∧ verjaard none = false) ∧
-    art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [{ op := Datum.nr ⟨2023, 1, 1⟩, gevolg := .nieuweTermijn (Datum.nr ⟨2023, 1, 1⟩) }] = false := by
+    art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [{ op := Datum.nr ⟨2023, 1, 1⟩, gevolg := .nieuweTermijn (Datum.nr ⟨2023, 1, 1⟩) }] [] = false := by
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:386 lid 1: de curator legt elk jaar rekening af, tenzij de kantonrechter een ander tijdstip bepaalt, net als een bewindvoerder (art. 1:445 lid 1); een voogd alleen als de kantonrechter dat vraagt (art. 1:359). -/
@@ -341,7 +341,7 @@ def art1_386_zekerheidLoopt (z : Zekerheidsverloop) (op : Dag) : Bool := art1_36
 /-- **Een curator begint met een boedelbeschrijving, net als een voogd**: de gelden binnen acht weken, de beschrijving binnen acht maanden, tenzij het vermogen klein is. Toondereffecten thuis bewaren mag alleen als de kantonrechter dat bepaalt. -/
 theorem art1_386_boedel : art1_386_opgaveVoor .geldenEnEffecten (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 4, 5⟩) ∧ art1_386_opgaveVoor .boedelbeschrijving (Datum.nr ⟨2024, 2, 9⟩) = some (Datum.nr ⟨2024, 10, 9⟩) ∧
     art1_386_verklaringVolstaat 11250 = true ∧ art1_386_verklaringVolstaat 11251 = false ∧ art1_386_verklaringVolstaat 100 true = false ∧ art1_386_verklaringVolstaat 100 false false = false ∧ art1_386_verklaringVolstaat 100 false true false = false ∧ art1_386_bewaring (.anders "thuis") = false ∧ art1_386_bewaring .bankInNederland = true ∧
-    art1_386_bewaring (.anders "thuis") (some [.anders "thuis"]) = true ∧ art1_386_zekerheidLoopt {} 10 = true ∧ art1_386_zekerheidLoopt { eindrekeningGoedgekeurd := some 10 } 10 = false := by decide +kernel
+    art1_386_bewaring (.anders "thuis") (some [.anders "thuis"]) = true ∧ art1_386_zekerheidLoopt { verlengingen := [] } 10 = true ∧ art1_386_zekerheidLoopt { eindrekeningGoedgekeurd := some 10, verlengingen := [] } 10 = false := by decide +kernel
 
 /-- Art. 1:386 lid 1 met 1:347: is wat de curator namens de betrokkene deed vernietigbaar omdat hij de machtiging van de kantonrechter miste? Alleen van de kant van de betrokkene, en niet tegenover een wederpartij te goeder trouw die iets betaalde, of als er geen nadeel is. -/
 @[artikel "1:386" 1]

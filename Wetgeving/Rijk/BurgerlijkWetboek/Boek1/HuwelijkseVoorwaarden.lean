@@ -579,6 +579,30 @@ theorem art1_136_huisVanLoon (w : Nat) :
   simp [art1_135_lid3_vergoeding, teVerrekenen, Vermogenspost.teVerrekenenDeel, Vermogenspost.telt, Verrekenbeding.afdelingGeldt, art1_136_aandeel, Verwerving.aangewend]
   all_goals omega
 
+/-- **Spraken de echtgenoten af de gemeenschap voorlopig niet te verdelen, dan kan geen van beiden dat na de ontbinding of samen met het verzoek vorderen** (art. 1:99 lid 4 met 3:178 lid 5). Een afspraak die alleen de ander met iemand sloot, bindt hem niet, en na het tijdvak kan het weer. -/
+theorem art1_99_lid4_afspraak (p : Huwelijkspartner) (tegelijk : Bool) : let afspraak (ps : List Huwelijkspartner) : List Verdelingsuitsluiting := [{ partijen := some (ps.map (·.naam)), van := 100, tot := 1000 }]
+    art1_99_verdelingVorderen p.naam true tegelijk (afspraak [.eerste, .tweede]) 500 = false ∧ art1_99_verdelingVorderen p.naam false tegelijk (afspraak [.eerste, .tweede]) 500 = false ∧
+      art1_99_verdelingVorderen p.naam true tegelijk (afspraak [p.ander]) 500 = true ∧ art1_99_verdelingVorderen p.naam true tegelijk (afspraak [.eerste, .tweede]) 1001 = true := by
+  cases p <;> cases tegelijk <;> decide +kernel
+
+/-- Wie er bij de verrekening voor een echtgenoot staat, en hoe hij meedoet. -/
+@[artikel "1:135" 2, artikel "3:183" 1, artikel "3:195" 1]
+inductive Verrekenzijde where
+  | zelf (d : Deelname)
+  /-- Hij is overleden: al zijn erfgenamen, ieder onder een eigen naam. Een langstlevende die ook erft, staat alleen als echtgenoot. -/
+  | erfgenamen (es : List (String × Deelname))
+  deriving DecidableEq, Repr
+
+/-- Wie er van deze kant moeten meewerken, met hoe zij dat doen. -/
+@[artikel "1:135" 2, artikel "3:195" 1]
+def Verrekenzijde.deelnemers (z : Verrekenzijde) (p : Huwelijkspartner) : List (Medewerker × Deelname) := match z with
+  | .zelf d => [(.deelgenoot p.naam, d)]
+  | .erfgenamen es => es.map fun e => (.deelgenoot e.1, e.2)
+
+/-- Doet er van deze kant iemand niet mee? -/
+@[artikel "1:135" 2, artikel "3:181" 1]
+def Verrekenzijde.weigert (z : Verrekenzijde) (p : Huwelijkspartner) : Bool := (z.deelnemers p).any (·.2 == .afwezig)
+
 /-- Een uitgevoerde verrekening, met wat er misging. -/
 @[artikel "1:135" 2]
 structure Verrekening where
@@ -588,14 +612,18 @@ structure Verrekening where
   /-- Wat de benadeelde toekwam en wat hij kreeg, naar de waarde op deze dag. -/
   waardering : Dag → Toedeling
   verrekendOp : Dag
-  /-- Wie eraan meededen. -/
-  deelname : List Deelname := [.vrijBeheer, .vrijBeheer]
+  /-- Hoe de ene echtgenoot eraan meedeed, of zijn erfgenamen. -/
+  eerste : Verrekenzijde := .zelf .vrijBeheer
+  /-- Hoe de andere echtgenoot eraan meedeed, of zijn erfgenamen. -/
+  tweede : Verrekenzijde := .zelf .vrijBeheer
   notarieel : Bool := false
   /-- Art. 3:183 lid 2: de kantonrechter keurde haar goed. -/
   goedgekeurd : Bool := false
-  /-- Art. 3:183 lid 2: "tenzij de rechter anders bepaalt". -/
-  rechterBepaaltAnders : Bool := false
-  /-- Art. 3:195 lid 1: de dag waarop de verrekening ter kennis kwam van wie niet meedeed. -/
+  /-- Art. 3:183 lid 2, "tenzij de rechter anders bepaalt": er is geen notariële akte nodig. -/
+  rechterZonderAkte : Bool := false
+  /-- Art. 3:183 lid 2, "tenzij de rechter anders bepaalt": er is geen goedkeuring nodig. -/
+  rechterZonderGoedkeuring : Bool := false
+  /-- Art. 3:195 lid 1: de dag waarop de verrekening ter kennis kwam van degene die niet meedeed en haar wil laten vernietigen. -/
   bekendAanAfwezige : Option Dag := none
   /-- Art. 3:196 lid 1, aanhef: zij is vernietigbaar op een algemene grond, zoals bedrog of bedreiging. -/
   algemeneGrond : Bool := false
@@ -620,30 +648,60 @@ theorem art1_135_lid2_peildatum :
       { v ⟨2024, 6, 1⟩ with bijgelegd := 20000 }.aantastbaar (Datum.nr ⟨2025, 1, 1⟩) = true ∧ { v ⟨2024, 6, 1⟩ with bijgelegd := 40000 }.aantastbaar (Datum.nr ⟨2025, 1, 1⟩) = false ∧
       { v ⟨2024, 6, 1⟩ with afgesproken := some (.geschrift, Datum.nr ⟨2024, 7, 1⟩) }.aantastbaar (Datum.nr ⟨2025, 1, 1⟩) = false := by decide +kernel
 
-/-- Art. 1:135 lid 2 met art. 3:183: de vorm. Beheren beiden hun goederen vrij, dan staat die vrij. -/
-@[artikel "1:135" 2, artikel "3:183" 1, artikel "3:183" 2]
-def Verrekening.vorm (v : Verrekening) : Verdelingsvorm := vereisteVerdelingsvorm v.deelname v.rechterBepaaltAnders
-
-/-- Art. 1:135 lid 2 met art. 3:195 lid 1: wie van de echtgenoten meewerkte. Aan een verrekening moeten zij beiden meewerken (`huwelijksdeelgenoten`). -/
+/-- Art. 1:135 lid 2 met art. 3:195 lid 1: wie er aan de verrekening moeten meewerken, met hoe zij dat deden: beide echtgenoten, of na een overlijden de erfgenamen in de plaats van de overledene. -/
 @[artikel "1:135" 2, artikel "3:195" 1]
-def Verrekening.meegewerkt (v : Verrekening) : List Medewerker := (((huwelijksdeelgenoten.medewerkers [] []).zip v.deelname).filter (·.2 != .afwezig)).map (·.1)
+def Verrekening.deelnemers (v : Verrekening) : List (Medewerker × Deelname) := v.eerste.deelnemers .eerste ++ v.tweede.deelnemers .tweede
 
-/-- Art. 1:135 lid 2 met art. 3:183 en 3:195 lid 1: is de verrekening geldig, gelet op wie meededen en op de vorm? Zonder een van beiden is zij nietig, of met een notariële akte vernietigbaar. Deed iemand mee die zijn goederen niet vrij beheert, maar niet in de vorm van art. 3:183
+/-- Art. 1:135 lid 2 met art. 3:195 lid 1: alle personen wier medewerking nodig is. -/
+@[artikel "1:135" 2, artikel "3:195" 1]
+def Verrekening.nodig (v : Verrekening) : List Medewerker := v.deelnemers.map (·.1)
+
+/-- Art. 1:135 lid 2 met art. 3:183: de vorm. Beheren allen hun goederen vrij, dan staat die vrij. -/
+@[artikel "1:135" 2, artikel "3:183" 1, artikel "3:183" 2]
+def Verrekening.vorm (v : Verrekening) : Verdelingsvorm := vereisteVerdelingsvorm (v.deelnemers.map (·.2)) v.rechterZonderAkte v.rechterZonderGoedkeuring
+
+/-- Art. 1:135 lid 2 met art. 3:195 lid 1: wie van hen meewerkte. -/
+@[artikel "1:135" 2, artikel "3:195" 1]
+def Verrekening.meegewerkt (v : Verrekening) : List Medewerker := (v.deelnemers.filter (·.2 != .afwezig)).map (·.1)
+
+/-- Art. 3:183 lid 2: is aan deze vorm voldaan? -/
+@[artikel "1:135" 2, artikel "3:183" 2]
+def Verdelingsvorm.nageleefd (vorm : Verdelingsvorm) (notarieel goedgekeurd : Bool) : Bool := match vorm with
+  | .vormvrij => true
+  | .notarieel => notarieel
+  | .metGoedkeuring => goedgekeurd
+  | .notarieelMetGoedkeuring => notarieel && goedgekeurd
+
+/-- Art. 1:135 lid 2 met art. 3:183 en 3:195 lid 1: is de verrekening geldig, gelet op wie meededen en op de vorm? Doet iemand niet mee, dan is zij nietig, of met een notariële akte vernietigbaar. Deed iemand mee die zijn goederen niet vrij beheert, maar niet in de vorm van art. 3:183
 lid 2, dan is zij nietig volgens art. 3:39. Gekozen lezing: ook als de ander niet meedeed, want die vorm beschermt wie wel meedeed. Andere lezing: art. 3:195 lid 1 regelt de verrekening waaraan niet allen meededen volledig, en met een notariële akte is zij dan
 alleen vernietigbaar. -/
 @[artikel "1:135" 2, artikel "3:183" 2, artikel "3:195" 1, artikel "3:39"]
 def Verrekening.geldigheid (v : Verrekening) : Geldigheid :=
-  let vormVoorAanwezigen := vereisteVerdelingsvorm (v.deelname.filter (· != .afwezig)) v.rechterBepaaltAnders
-  if vormVoorAanwezigen == .notarieelMetGoedkeuring && !(v.notarieel && v.goedgekeurd) then (Gebrek.vorm none).gevolg .meerzijdig else art3_195_geldigheid (huwelijksdeelgenoten.medewerkers [] []) v.meegewerkt v.notarieel
+  let vormVoorAanwezigen := vereisteVerdelingsvorm ((v.deelnemers.map (·.2)).filter (· != .afwezig)) v.rechterZonderAkte v.rechterZonderGoedkeuring
+  if !vormVoorAanwezigen.nageleefd v.notarieel v.goedgekeurd then (Gebrek.vorm none).gevolg .meerzijdig else art3_195_geldigheid v.nodig v.meegewerkt v.notarieel
 
 /-- Art. 1:135 lid 2 met art. 3:195 lid 1 en 3:200: kan wie niet meedeed, een notariële verrekening op dag `op` laten vernietigen? Tot een jaar nadat hij ervan hoorde, en hoogstens tot drie jaar na de verrekening. -/
 @[artikel "1:135" 2, artikel "3:195" 1, artikel "3:200"]
 def Verrekening.afwezigeKanVernietigen (v : Verrekening) (op : Dag) : Bool := v.geldigheid == .vernietigbaar && decide (op ≤ vernietigingVerdelingLaatsteDag v.verrekendOp v.bekendAanAfwezige)
 
-/-- Art. 1:135 lid 2 met art. 3:181: werkt iemand niet mee aan een bevolen verrekening, dan benoemt de rechter op verzoek van de meest gerede partij een onzijdig persoon die hem vertegenwoordigt, als dat niet al bij het bevel is gebeurd. Werken beiden niet mee, dan krijgt ieder er een: bij een verrekening zijn hun belangen tegenstrijdig. -/
+/-- Art. 1:135 lid 2 met art. 3:181: werkt iemand niet mee aan een bevolen verrekening, dan benoemt de rechter op verzoek van de meest gerede partij een onzijdig persoon die hem vertegenwoordigt, als dat niet al bij het bevel is gebeurd. Weigert er van beide kanten iemand, dan zijn hun belangen
+tegenstrijdig en krijgt "ieder van hen" er een. Weigeren alleen erfgenamen van dezelfde echtgenoot, dan volstaat er een voor hen samen, tenzij ook hun belangen botsen (`erfgenamenTegenstrijdig`). -/
 @[artikel "1:135" 2, artikel "3:181" 1]
-def Verrekening.onzijdigePersonen (v : Verrekening) (bevolen verzoekMeestGeredePartij : Bool) (alBenoemdBijBevel : Bool := false) : Nat :=
-  art3_181_aantalOnzijdigePersonen bevolen verzoekMeestGeredePartij alBenoemdBijBevel (huwelijksdeelgenoten.medewerkers [] []) v.meegewerkt true
+def Verrekening.onzijdigePersonen (v : Verrekening) (bevolen verzoekMeestGeredePartij : Bool) (alBenoemdBijBevel erfgenamenTegenstrijdig : Bool := false) : Nat :=
+  art3_181_aantalOnzijdigePersonen bevolen verzoekMeestGeredePartij alBenoemdBijBevel v.nodig v.meegewerkt ((v.eerste.weigert .eerste && v.tweede.weigert .tweede) || erfgenamenTegenstrijdig)
+
+/-- Art. 1:135 lid 2 met art. 3:181 lid 2: geldt deze regel voor de voogd ook voor de onzijdige persoon bij een verrekening? Hij neemt in ontvangst wat aan zijn vertegenwoordigde toekomt, en voert daarover het bewind tot hij het afgeeft. -/
+@[artikel "1:135" 2, artikel "3:181" 2]
+def art1_135_lid2_voogdregelGeldt (ontvangen afgegeven : Bool) (artikelnummer : Nat) (lid : Nat := 1) : Bool := art3_181_voogdregelGeldt ontvangen afgegeven artikelnummer lid
+
+/-- Art. 1:135 lid 2 met art. 3:181 lid 3: wat de onzijdige persoon bij een verrekening verdient, en wie dat betaalt: de `rechthebbende` voor wie hij optrad. -/
+@[artikel "1:135" 2, artikel "3:181" 3]
+def art1_135_lid2_beloning (verzoekVanOnzijdigePersoon : Bool) (rechter benoemdDoor rechthebbende : String) (vastgesteld : Nat) : Option (String × Nat) := art3_181_beloning verzoekVanOnzijdigePersoon rechter benoemdDoor rechthebbende vastgesteld
+
+/-- **Wie voor de weigerende echtgenoot het verrekende geld ontvangt, beheert het tot hij het afgeeft**, en heeft voor een belangrijke stap de machtiging van art. 1:345 nodig. Zijn loon komt niet uit art. 1:358 lid 3, maar stelt de rechter die hem benoemde op zijn verzoek vast, ten laste van die echtgenoot. -/
+theorem art1_135_lid2_onzijdigePersoon (n l b : Nat) : let betaler := Huwelijkspartner.tweede.naam
+    art1_135_lid2_voogdregelGeldt true false 345 = true ∧ art1_135_lid2_voogdregelGeldt true false 358 3 = false ∧ art1_135_lid2_voogdregelGeldt true true n l = false ∧ art1_135_lid2_voogdregelGeldt false false n l = false ∧
+      art1_135_lid2_beloning true "rechtbank" "rechtbank" betaler b = some (betaler, b) ∧ art1_135_lid2_beloning false "rechtbank" "rechtbank" betaler b = none ∧ art1_135_lid2_beloning true "hof" "rechtbank" betaler b = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 1:135 lid 2 met art. 3:198: kan de rechter de verrekening wijzigen in plaats van haar te vernietigen? Bij elk "beroep in rechte op vernietigbaarheid": wegens benadeling, omdat een van beiden niet meedeed, of op een algemene grond. Een nietige
 verrekening valt er niet onder. -/
@@ -651,35 +709,56 @@ verrekening valt er niet onder. -/
 def Verrekening.wijzigbaar (v : Verrekening) (op : Dag) (partijVerlangt : Bool) : Bool :=
   art3_198_kanWijzigen (v.geldigheid != .nietig && (v.aantastbaar op || v.afwezigeKanVernietigen op || (v.algemeneGrond && decide (op ≤ vernietigingVerdelingLaatsteDag v.verrekendOp)))) partijVerlangt
 
-/-- Art. 1:135 lid 2 met art. 3:195 lid 2: wat een echtgenoot moet teruggeven die "voor een groter aandeel dan hem toekwam" opkwam; de verrekening blijft verder staan. `aandeel`: het aandeel in procenten waarvoor hij opkwam, terwijl hem de helft toekomt (art. 1:135 lid 1). -/
+/-- Art. 1:135 lid 2 met art. 3:195 lid 2: wat `naam` moet teruggeven, omdat hij meedeed zonder gerechtigd te zijn, of opkwam "voor een groter aandeel dan hem toekwam"; de verrekening blijft verder staan. `verrekendAls`: wie meededen en voor welk aandeel. `gerechtigd`: wie dat hadden moeten zijn;
+standaard de echtgenoten, ieder voor de helft (art. 1:135 lid 1), na een overlijden ook de erfgenamen. -/
 @[artikel "1:135" 2, artikel "3:195" 2]
-def art1_135_lid2_terug (teVerrekenen aandeel : Nat) : Nat :=
-  huwelijksdeelgenoten.terug { deelgenoten := [{ naam := Huwelijkspartner.eerste.naam, aandeel := aandeel }, { naam := Huwelijkspartner.tweede.naam, aandeel := 100 - aandeel }] } teVerrekenen Huwelijkspartner.eerste.naam
+def art1_135_lid2_terug (teVerrekenen : Nat) (verrekendAls : Deelgenootschap) (naam : String) (gerechtigd : Deelgenootschap := huwelijksdeelgenoten) : Nat := gerechtigd.terug verrekendAls teVerrekenen naam
+
+/-- **Wie van 300.000 voor twee derde opkwam, geeft 50.000 terug; wie ten onrechte als erfgenaam meedeed, geeft alles terug.** Wie niet meer dan zijn deel vroeg, houdt wat hij kreeg. -/
+theorem art1_135_lid2_teVeel : let als (a b : Nat) : Deelgenootschap := { deelgenoten := [{ naam := Huwelijkspartner.eerste.naam, aandeel := a }, { naam := Huwelijkspartner.tweede.naam, aandeel := b }] }
+    let weduwe := Huwelijkspartner.eerste.naam; let boedel (w : Nat) (es : List String) : Deelgenootschap := { deelgenoten := { naam := weduwe, aandeel := w } :: es.map fun e => { naam := e } }
+    let terug (naam : String) := art1_135_lid2_terug 300000 (boedel 3 ["zoon", "dochter", "vermeend"]) naam (boedel 2 ["zoon", "dochter"])
+    art1_135_lid2_terug 300000 (als 2 1) weduwe = 50000 ∧ art1_135_lid2_terug 300000 (als 2 1) Huwelijkspartner.tweede.naam = 0 ∧ art1_135_lid2_terug 100 (als 70 30) weduwe = 20 ∧ art1_135_lid2_terug 100 (als 50 50) weduwe = 0 ∧
+      terug "vermeend" = 50000 ∧ terug "zoon" = 0 ∧ terug weduwe = 0 := by decide +kernel
 
 /-- Art. 1:135 lid 2 met art. 3:199: de gewone regels over dwaling (art. 6:228–6:230) gelden voor een verrekening niet, net als voor een verdeling. -/
 @[artikel "1:135" 2, artikel "3:199"]
 def art1_135_lid2_gewoneDwaling : Bool := art3_199_gewoneDwalingGeldt true
 
 /-- **Verrekenen gaat als het verdelen van een erfenis.** Staat een van beiden onder curatele, dan zijn er een notaris en de goedkeuring van de kantonrechter nodig, en anders is zij nietig; doet een van beiden niet mee, dan is de verrekening nietig
-en kan de rechter op verzoek iemand voor hem aanwijzen. Wie van 100 voor 70 procent opkwam, geeft 20 terug. De rechter wijzigt
+en kan de rechter op verzoek iemand voor hem aanwijzen. De rechter wijzigt
 een verrekening alleen als een partij dat verlangt, en een gewoon beroep op dwaling kan niet. -/
-theorem art1_135_lid2_alsVerdeling (x : Verrekening) (g : Bool) (op : Dag) :
-    let v (d : Deelname) (notarieel goedgekeurd : Bool) : Verrekening := { x with deelname := [.vrijBeheer, d], notarieel := notarieel, goedgekeurd := goedgekeurd, rechterBepaaltAnders := false }
+theorem art1_135_lid2_alsVerdeling (x : Verrekening) (d : Deelname) (g : Bool) (op : Dag) :
+    let v (d : Deelname) (notarieel goedgekeurd : Bool) : Verrekening := { x with eerste := .zelf .vrijBeheer, tweede := .zelf d, notarieel := notarieel, goedgekeurd := goedgekeurd, rechterZonderAkte := false, rechterZonderGoedkeuring := false }
     (v .vrijBeheer false g).vorm = .vormvrij ∧ (v .zonderVrijBeheer false g).vorm = .notarieelMetGoedkeuring ∧ (v .vrijBeheer false false).geldigheid = .geldig ∧ (v .zonderVrijBeheer false true).geldigheid = .nietig ∧
-      (v .zonderVrijBeheer true false).geldigheid = .nietig ∧ (v .zonderVrijBeheer true true).geldigheid = .geldig ∧ { v .zonderVrijBeheer false false with rechterBepaaltAnders := true }.geldigheid = .geldig ∧
+      (v .zonderVrijBeheer true false).geldigheid = .nietig ∧ (v .zonderVrijBeheer true true).geldigheid = .geldig ∧ (v d false g).nodig = huwelijksdeelgenoten.medewerkers [] [] ∧
       (v .afwezig false g).geldigheid = .nietig ∧ (v .afwezig true g).geldigheid = .vernietigbaar ∧
       (v .afwezig true g).onzijdigePersonen true true = 1 ∧ (v .afwezig true g).onzijdigePersonen false true = 0 ∧ (v .afwezig true g).onzijdigePersonen true false = 0 ∧ (v .afwezig true g).onzijdigePersonen true true true = 0 ∧ x.wijzigbaar op false = false ∧
-      art1_135_lid2_terug 100 70 = 20 ∧ art1_135_lid2_terug 100 50 = 0 ∧ art1_135_lid2_gewoneDwaling = false := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Verrekening.wijzigbaar, art3_198_kanWijzigen], by decide, by decide, rfl⟩
+      art1_135_lid2_gewoneDwaling = false := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [Verrekening.wijzigbaar, art3_198_kanWijzigen], rfl⟩
 
 /-- **Werken beide echtgenoten niet mee aan een bevolen verrekening, dan krijgt ieder op verzoek een eigen onzijdig persoon**, want hun belangen zijn tegengesteld. Werken zij allebei mee, dan is er geen nodig. -/
 theorem art1_135_lid2_beidenWeigeren (x : Verrekening) :
-    { x with deelname := [.afwezig, .afwezig] }.onzijdigePersonen true true = 2 ∧ { x with deelname := [.vrijBeheer, .zonderVrijBeheer] }.onzijdigePersonen true true = 0 := ⟨rfl, rfl⟩
+    { x with eerste := .zelf .afwezig, tweede := .zelf .afwezig }.onzijdigePersonen true true = 2 ∧ { x with eerste := .zelf .vrijBeheer, tweede := .zelf .zonderVrijBeheer }.onzijdigePersonen true true = 0 := ⟨rfl, rfl⟩
+
+/-- **De rechter kan de notaris laten vallen, de goedkeuring, of allebei; wat hij niet laat vallen, blijft nodig.** Doet er iemand mee die onder curatele staat, dan is de verrekening nietig zodra er een van de twee ontbreekt. -/
+theorem art1_135_lid2_rechterAnders (x : Verrekening) (akte goedgekeurd zonderAkte zonderGoedkeuring : Bool) :
+    { x with eerste := .zelf .vrijBeheer, tweede := .zelf .zonderVrijBeheer, notarieel := akte, goedgekeurd := goedgekeurd, rechterZonderAkte := zonderAkte, rechterZonderGoedkeuring := zonderGoedkeuring }.geldigheid =
+      if (akte || zonderAkte) && (goedgekeurd || zonderGoedkeuring) then .geldig else .nietig := by
+  cases akte <;> cases goedgekeurd <;> cases zonderAkte <;> cases zonderGoedkeuring <;> rfl
+
+/-- **Verrekent een weduwe met de erfgenamen van haar man, dan moeten zij allemaal meedoen.** Is de dochter overgeslagen, dan is de verrekening nietig, en met een notariële akte vernietigbaar. Weigeren zoon en dochter allebei, dan is een vertegenwoordiger genoeg, tenzij hun belangen botsen; weigert de weduwe
+ook, dan krijgt ieder er een. -/
+theorem art1_135_lid2_erfgenamen (x : Verrekening) :
+    let v (weduwe zoon dochter : Deelname) (akte : Bool) : Verrekening := { x with eerste := .zelf weduwe, tweede := .erfgenamen [("zoon", zoon), ("dochter", dochter)], notarieel := akte, rechterZonderAkte := false, rechterZonderGoedkeuring := false }
+    (v .vrijBeheer .vrijBeheer .vrijBeheer false).geldigheid = .geldig ∧ (v .vrijBeheer .vrijBeheer .afwezig false).geldigheid = .nietig ∧ (v .vrijBeheer .vrijBeheer .afwezig true).geldigheid = .vernietigbaar ∧
+      (v .vrijBeheer .vrijBeheer .zonderVrijBeheer false).vorm = .notarieelMetGoedkeuring ∧ (v .vrijBeheer .vrijBeheer .afwezig false).onzijdigePersonen true true = 1 ∧ (v .vrijBeheer .afwezig .afwezig false).onzijdigePersonen true true = 1 ∧
+      (v .vrijBeheer .afwezig .afwezig false).onzijdigePersonen true true false true = 2 ∧ (v .afwezig .vrijBeheer .afwezig false).onzijdigePersonen true true = 2 ∧ (v .afwezig .afwezig .afwezig false).onzijdigePersonen true true = 3 := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Dat de een niet is gevraagd, geneest het gebrek bij de ander niet**: tekent iemand onder curatele zonder goedkeuring van de kantonrechter, dan is de verrekening nietig, of zijn echtgenoot nu meedeed of niet. Is zij wel goedgekeurd, dan kan alleen de afwezige
 haar nog aantasten. -/
 theorem art1_135_lid2_samenloop (x : Verrekening) (d : Deelname) :
-    let v (d : Deelname) (goedgekeurd : Bool) : Verrekening := { x with deelname := [.zonderVrijBeheer, d], notarieel := true, goedgekeurd := goedgekeurd, rechterBepaaltAnders := false }
+    let v (d : Deelname) (goedgekeurd : Bool) : Verrekening := { x with eerste := .zelf .zonderVrijBeheer, tweede := .zelf d, notarieel := true, goedgekeurd := goedgekeurd, rechterZonderAkte := false, rechterZonderGoedkeuring := false }
     (v d false).geldigheid = .nietig ∧ (v .afwezig true).geldigheid = .vernietigbaar ∧ (v .vrijBeheer true).geldigheid = .geldig := by
   refine ⟨?_, rfl, rfl⟩
   cases d <;> rfl
@@ -687,9 +766,9 @@ theorem art1_135_lid2_samenloop (x : Verrekening) (d : Deelname) :
 /-- **Wie bij de notaris is overgeslagen, kan de verrekening ook laten wijzigen als hij niet te weinig kreeg**, tot een jaar nadat hij ervan hoorde, en nooit later dan drie jaar na de verrekening. Bij bedrog kan wijzigen ook, tot en met de laatste dag
 van die drie jaar; een nietige verrekening valt niet te wijzigen. -/
 theorem art1_135_lid2_wijzigen :
-    let v : Verrekening := { einde := .verzoek (Datum.nr ⟨2023, 6, 1⟩) (Datum.nr ⟨2023, 12, 1⟩), waardering := fun _ => { toekomend := 100, gekregen := 100 }, verrekendOp := Datum.nr ⟨2024, 1, 1⟩, deelname := [.vrijBeheer, .afwezig], notarieel := true,
+    let v : Verrekening := { einde := .verzoek (Datum.nr ⟨2023, 6, 1⟩) (Datum.nr ⟨2023, 12, 1⟩), waardering := fun _ => { toekomend := 100, gekregen := 100 }, verrekendOp := Datum.nr ⟨2024, 1, 1⟩, tweede := .zelf .afwezig, notarieel := true,
                              bekendAanAfwezige := some (Datum.nr ⟨2024, 3, 1⟩) }
-    let w : Verrekening := { v with deelname := [.vrijBeheer, .vrijBeheer] }
+    let w : Verrekening := { v with tweede := .zelf .vrijBeheer }
     v.aantastbaar (Datum.nr ⟨2025, 3, 1⟩) = false ∧ v.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = true ∧ v.wijzigbaar (Datum.nr ⟨2025, 3, 2⟩) true = false ∧ { v with bekendAanAfwezige := none }.wijzigbaar (Datum.nr ⟨2027, 1, 1⟩) true = true ∧
       { v with bekendAanAfwezige := none }.wijzigbaar (Datum.nr ⟨2027, 1, 2⟩) true = false ∧ { v with bekendAanAfwezige := some (Datum.nr ⟨2026, 12, 1⟩) }.wijzigbaar (Datum.nr ⟨2027, 1, 2⟩) true = false ∧
       { v with notarieel := false }.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ w.wijzigbaar (Datum.nr ⟨2025, 3, 1⟩) true = false ∧ [(⟨2025, 3, 1⟩ : Datum), ⟨2027, 1, 1⟩, ⟨2027, 1, 2⟩].map (fun d => { w with algemeneGrond := true }.wijzigbaar d.nr true) = [true, true, false] ∧
@@ -921,7 +1000,7 @@ theorem art1_141_lid4_bv (i r : Nat) :
 /-- Art. 1:141 lid 6: is de vordering tot verrekening verjaard? "Niet eerder dan drie jaren na de beëindiging van het huwelijk dan wel na de inschrijving van de beschikking tot scheiding van tafel en bed". `einde`: die dag; `none`: het huwelijk duurt nog.
 Verkorten mag niet (`Afwijking.mag`). -/
 @[artikel "1:141" 6]
-def art1_141_lid6_verjaard (gewoneVerjaring : Dag) (einde : Option Dag) (op : Dag) : Bool := einde.any fun e => decide (max gewoneVerjaring (Kalender.jarenLater e 3) < op)
+def art1_141_lid6_verjaard (gewoneVerjaring : Dag) (einde : Option Dag) (op : Dag) : Bool := einde.any fun e => decide (max gewoneVerjaring (termijnEinde e 3) < op)
 
 /-- **Tijdens het huwelijk verjaart een vergeten verrekening nooit, en daarna hebben zij nog drie jaar**, ook als de gewone termijn allang voorbij is. -/
 theorem art1_141_lid6_drieJaar (g op : Dag) :
@@ -930,6 +1009,10 @@ theorem art1_141_lid6_drieJaar (g op : Dag) :
   refine ⟨rfl, by decide +kernel, by decide +kernel, fun h => ?_⟩
   simp only [art1_141_lid6_verjaard, Option.any_some, decide_eq_false_iff_not]
   exact Nat.not_lt.2 (Nat.le_trans h (Nat.le_max_left ..))
+
+/-- **Eindigt het huwelijk op 28 februari 2021, dan kan de vordering ook op de schrikkeldag van 2024 nog**: drie jaar "na" die dag beginnen op 1 maart. -/
+theorem art1_141_lid6_schrikkeldag : let einde := some (Datum.nr ⟨2021, 2, 28⟩)
+    art1_141_lid6_verjaard 0 einde (Datum.nr ⟨2024, 2, 29⟩) = false ∧ art1_141_lid6_verjaard 0 einde (Datum.nr ⟨2024, 3, 1⟩) = true := by decide +kernel
 
 /-! ### Beschrijving (art. 1:143) -/
 

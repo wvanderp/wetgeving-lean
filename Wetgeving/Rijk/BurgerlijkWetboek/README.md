@@ -144,6 +144,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:88 lid 4**: een begunstiging in een verzekering die gebruikelijk en niet bovenmatig is, heeft geen toestemming nodig (`art1_88_lid4_begunstiging`). Andere lezing: elke begunstiging wel, hoe klein ook.
 - **1:88 lid 7**: woont de andere echtgenoot buiten Nederland, dan geldt 1:88 als het huwelijksvermogensstelsel Nederlands is (`art1_88_lid7_nederland`). Andere lezing: dan geldt het artikel helemaal niet.
 - **1:89 lid 1**: de drie jaar van 3:52 beginnen als de andere echtgenoot van de handeling hoort (`Beroep89.poging`). Andere lezing: bij de handeling zelf.
+- **1:89 lid 3**: stuit de andere echtgenoot de verjaring, dan kan hij zich als schuldenaar ook langer verweren (`art1_89_gestuit`). Andere lezing: alleen tijdens de eerste drie jaar.
 - **1:91 lid 2**: heft de rechtbank de opdracht om te besturen op, dan bestuurt de ander meteen weer, tegenover iedereen (`Bestuursopdracht91.werkt`). Andere lezing: tegen wie dat niet wist pas veertien dagen na de
   inschrijving, zoals bij de opdracht zelf.
 - **1:97 lid 1**: een goed op naam van beiden besturen zij gezamenlijk (`Gemeenschapsgoed97.gewoonBestuur`). Andere lezing: ieder van beiden is bevoegd.

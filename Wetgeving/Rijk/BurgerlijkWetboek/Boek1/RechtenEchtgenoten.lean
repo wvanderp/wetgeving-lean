@@ -525,7 +525,7 @@ theorem art1_88_alleenPartners (h : Handeling88) (p : Option Handelingsplicht) (
     h.toestemmingNodig .geeindigd p t = false ∧ h.toestemmingNodig .tafelEnBedGescheiden p t = false := by
   simp [Handeling88.toestemmingNodig, Relatie.titel6]
 
-/-- Hoe de andere echtgenoot vernietigt (art. 1:89 lid 1 en 4). -/
+/-- Hoe de andere echtgenoot vernietigt (art. 1:89 lid 1 en 4). Wederpartij is ook wie volgens art. 3:56 mede als partij geldt, zoals de verhuurder aan wie de huur van de woning is opgezegd (art. 1:88 lid 1 onder a). -/
 @[artikel "1:89" 1, artikel "1:89" 4]
 inductive Vernietigingsweg89 where
   | verklaring (aanWederpartijen aanHandelendeEchtgenoot : Bool)
@@ -552,22 +552,30 @@ structure Beroep89 where
   schuldenaarDoorEinde : Bool := false
   /-- Art. 3:50 lid 2: de handeling over een registergoed leidde tot een inschrijving of een leveringsakte. -/
   registergoedMetAkteOfInschrijving : Bool := false
-  allenBerusten : Bool := false
+  /-- Art. 3:50 lid 2: alle wederpartijen berusten in de vernietiging. -/
+  wederpartijenBerusten : Bool := false
+  /-- Art. 3:50 lid 2: de echtgenoot die de handeling verrichtte, berust ook. Dat blijft nodig: lid 4 wijkt alleen af "van de artikelen 50 lid 1 en 51 lid 2". -/
+  handelendeEchtgenootBerust : Bool := false
   bevestigdOp : Option Dag := none
   keuzetermijn : Option Bevestigingstermijn := none
+  /-- Stuitingen van de verjaring, op volgorde (art. 3:316–3:319). -/
+  stuitingen : List Stuiting := []
+  /-- De dag waarop een eerder beroep slaagde; daarna valt er niets meer te bevestigen of te kiezen (art. 3:55). -/
+  eerderVernietigdOp : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Het beroep van art. 1:89 als poging in de zin van Boek 3, met een andere grond (art. 3:52 lid 1 onder d). Gekozen lezing: de bevoegdheid komt de echtgenoot pas "ten dienste" als hij van de handeling weet, en dan
 beginnen de drie jaar. Andere lezing: zij beginnen bij de handeling zelf. -/
 @[artikel "1:89" 1, artikel "1:89" 4]
 def Beroep89.poging (b : Beroep89) : Vernietigingspoging :=
-  { weg := b.weg.volgensBoek3, grond := .andere b.bekend, op := b.op, registergoedMetAkteOfInschrijving := b.registergoedMetAkteOfInschrijving, berusting := { partijen := b.allenBerusten }, bevestigdOp := b.bevestigdOp,
-    keuzetermijn := b.keuzetermijn }
+  { weg := b.weg.volgensBoek3, grond := .andere b.bekend, op := b.op, registergoedMetAkteOfInschrijving := b.registergoedMetAkteOfInschrijving, berusting := { partijen := b.wederpartijenBerusten && b.handelendeEchtgenootBerust },
+    bevestigdOp := b.bevestigdOp, keuzetermijn := b.keuzetermijn, stuitingen := b.stuitingen, eerderVernietigdOp := b.eerderVernietigdOp }
 
 /-- Art. 1:89 lid 1, 3 en 4: slaagt het beroep, als de handeling vernietigbaar is? Werd hij door het einde van het huwelijk schuldenaar, dan kan hij zich ook niet meer verweren na de drie jaar: art. 3:51 lid 3 geldt voor
-hem "slechts, zolang de termijn van artikel 52 lid 1 van Boek 3 niet is verstreken". -/
+hem "slechts, zolang de termijn van artikel 52 lid 1 van Boek 3 niet is verstreken". Gekozen lezing: een stuiting schuift ook die termijn op. Andere lezing: dan tellen alleen de eerste drie jaar. Had hij de handeling al vernietigd, dan is er
+geen schuld meer en blijft het verweer mogelijk. -/
 @[artikel "1:89" 1, artikel "1:89" 3, artikel "1:89" 4]
-def Beroep89.slaagt (b : Beroep89) : Bool := b.poging.slaagt && !(b.schuldenaarDoorEinde && b.weg == .verweer && isVerjaard b.poging.grond.laatsteDag b.op)
+def Beroep89.slaagt (b : Beroep89) : Bool := b.poging.slaagt && !(b.schuldenaarDoorEinde && b.weg == .verweer && b.eerderVernietigdOp.all (b.op < ·) && isVerjaard b.poging.laatsteDag b.op)
 
 /-- **Wie drie jaar wacht nadat hij van de borgtocht van zijn echtgenoot hoorde, kan niet meer vernietigen, maar zich nog wel verweren als de bank komt**, tenzij hij door de scheiding zelf schuldenaar werd: dan
 kan ook dat alleen binnen de drie jaar. -/
@@ -576,12 +584,30 @@ theorem art1_89_naDrieJaar :
     (b (.verklaring true false) ⟨2024, 2, 9⟩).slaagt = false ∧ (b .verweer ⟨2024, 2, 9⟩).slaagt = true ∧ { b .verweer ⟨2024, 2, 9⟩ with schuldenaarDoorEinde := true }.slaagt = false ∧
       { b .verweer ⟨2023, 5, 1⟩ with schuldenaarDoorEinde := true }.slaagt = true ∧ (b (.verklaring true false) ⟨2023, 5, 1⟩).slaagt = true := by decide +kernel
 
-/-- **Een brief aan de koper is genoeg, de eigen echtgenoot hoeft er geen te krijgen** (lid 4); een brief aan alleen de echtgenoot helpt niet. Is het huis al geleverd en berust de koper niet, dan is een vordering nodig
-(art. 3:50 lid 2). -/
-theorem art1_89_lid4_alleenDeKoper (dag : Dag) (e : Bool) :
+/-- **Een brief aan de koper is genoeg, de eigen echtgenoot hoeft er geen te krijgen** (lid 4); een brief aan alleen de echtgenoot helpt niet. Is het huis al geleverd, dan werkt de brief alleen als zowel de koper
+als de eigen echtgenoot erin berust; anders is een vordering nodig (art. 3:50 lid 2). -/
+theorem art1_89_lid4_alleenDeKoper (dag : Dag) (e koper verkoper : Bool) :
     let b : Beroep89 := { weg := .verklaring true e, bekend := none, op := dag }
     b.slaagt = true ∧ { b with weg := .verklaring false e }.slaagt = false ∧ { b with registergoedMetAkteOfInschrijving := true }.slaagt = false ∧
-      { b with registergoedMetAkteOfInschrijving := true, weg := .vordering true e }.slaagt = true ∧ { b with registergoedMetAkteOfInschrijving := true, allenBerusten := true }.slaagt = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
+      { b with registergoedMetAkteOfInschrijving := true, weg := .vordering true e }.slaagt = true ∧ { b with registergoedMetAkteOfInschrijving := true, wederpartijenBerusten := koper, handelendeEchtgenootBerust := verkoper }.slaagt = (koper && verkoper) := by
+  refine ⟨rfl, rfl, rfl, rfl, ?_⟩
+  cases koper <;> cases verkoper <;> rfl
+
+/-- **Heeft zij de borgtocht al met een brief aan de bank vernietigd, dan hoeft zij niet nog eens te kiezen**: een termijn die de bank daarna stelt, mag zij laten verlopen. Ook als zij door de scheiding zelf schuldenaar werd, kan zij zich na de drie jaar
+nog op die vernietiging beroepen. Bereikte de brief de bank niet, dan kost zwijgen haar het beroep wel. -/
+theorem art1_89_eerderVernietigd :
+    let brief (aan : Bool) : Beroep89 := { weg := .verklaring aan false, bekend := some 10, op := 10 }
+    let later (aan : Bool) : Beroep89 := { brief aan with weg := .verweer, op := 27, eerderVernietigdOp := if (brief aan).slaagt then some 10 else none }
+    let termijn : Option Bevestigingstermijn := some { gesteldOp := 11, tot := 20 }
+    { later true with keuzetermijn := termijn }.slaagt = true ∧ { later false with keuzetermijn := termijn }.slaagt = false ∧ { later true with bevestigdOp := some 12 }.slaagt = true ∧ { later false with bevestigdOp := some 12 }.slaagt = false ∧
+      { later true with op := 5000, schuldenaarDoorEinde := true }.slaagt = true ∧ { later false with op := 5000, schuldenaarDoorEinde := true }.slaagt = false := by decide +kernel
+
+/-- **Wie binnen de drie jaar naar de rechter stapt, houdt de vernietiging open**: na een dagvaarding op 1 juni 2022 lopen er drie nieuwe jaren, ook voor het verweer van wie door de scheiding zelf schuldenaar werd. -/
+theorem art1_89_gestuit :
+    let b (weg : Vernietigingsweg89) (gestuit : Bool) (op : Datum) : Beroep89 :=
+      { weg, bekend := some (Datum.nr ⟨2020, 5, 1⟩), op := op.nr, schuldenaarDoorEinde := true, stuitingen := if gestuit then [⟨Datum.nr ⟨2022, 6, 1⟩, .nieuweTermijn (Datum.nr ⟨2022, 6, 1⟩)⟩] else [] }
+    [Vernietigingsweg89.verklaring true false, .vordering true false, .verweer].all fun weg =>
+      (b weg true ⟨2025, 6, 1⟩).slaagt && !(b weg true ⟨2025, 6, 2⟩).slaagt && !(b weg false ⟨2025, 6, 1⟩).slaagt := by decide +kernel
 
 /-- Art. 1:89 lid 5: wie een beroep op de vernietigingsgrond heeft gedaan, "kan tevens alle uit de nietigheid voortvloeiende rechtsvorderingen instellen" (`uitNietigheid`), zoals het terugvorderen van wat is geleverd. `vernietigbaar`: volgens lid 1
 en 2 (`art1_89_vernietigbaar`); zonder dat levert het beroep niets op. -/
