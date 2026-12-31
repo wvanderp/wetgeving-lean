@@ -126,10 +126,10 @@ structure Werknemersvereniging where
   leden : List Personeelslid
   deriving Repr
 
-/-- Volledige rechtsbevoegdheid: een vereniging met notariële statuten (art. 2:26, 2:27 en 2:30 BW). -/
+/-- Volledige rechtsbevoegdheid: een vereniging met notariële statuten (art. 2:26 en 2:30 BW). -/
 @[artikel "9" 2, artikel "36a"]
 def Werknemersvereniging.volledigRechtsbevoegd (v : Werknemersvereniging) : Bool :=
-  BurgerlijkWetboek.art2_26_vereniging v.organisatie && BurgerlijkWetboek.art2_27_statutenInAkte v.organisatie
+  BurgerlijkWetboek.art2_26_vereniging v.organisatie && BurgerlijkWetboek.art2_30_volledigRechtsbevoegd v.organisatie
 
 /-- De eisen die art. 9 lid 2 onder a en 36a delen, met een volledige rechtsbevoegdheid van twee jaar. -/
 @[artikel "9" 2, artikel "36a"]
@@ -162,7 +162,7 @@ theorem informeleClub (v : Werknemersvereniging) (h : v.organisatie.notarieleAkt
     (hl : v.leden ≠ []) (hk : ∀ p ∈ v.leden, p.kiesgerechtigd e = true) :
     (Lijstindiener.vereniging v o).toegestaan op e = false ∧ (Lijstindiener.personen (v.leden.map (·, false))).toegestaan op e = true := by
   constructor
-  · simp [Lijstindiener.toegestaan, Werknemersvereniging.erkend, Werknemersvereniging.volledigRechtsbevoegd, BurgerlijkWetboek.art2_27_statutenInAkte, h]
+  · simp [Lijstindiener.toegestaan, Werknemersvereniging.erkend, Werknemersvereniging.volledigRechtsbevoegd, BurgerlijkWetboek.art2_30_volledigRechtsbevoegd, h]
   · simp only [Lijstindiener.toegestaan, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff, ne_eq, List.map_eq_nil_iff, hl,
       not_false_eq_true, true_and, List.all_eq_true, List.mem_map]
     rintro ⟨p, l⟩ ⟨q, hq, he⟩

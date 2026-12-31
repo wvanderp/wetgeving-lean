@@ -369,7 +369,8 @@ theorem art5_134_namen (d : Bool) : art5_134_kennisgeving false true d = (true, 
 
 /-- **De jaarstukken volgen de regels van een gewone vereniging** (art. 5:135 met 2:48): een vergadering binnen zes maanden na het boekjaar, en zonder accountant een kascommissie van twee leden die niet in het bestuur zitten. -/
 theorem art5_135_kascommissie : Boek2bepaling.geldtVoorVve { artikel := 48, lid := 2 } = true ∧ art2_48_kascommissie false none 1 true true true = false ∧ art2_48_kascommissie false none 2 true true true = true ∧
-    art2_48_gewoneStukken (Datum.nr ⟨2025, 12, 31⟩) (some (Datum.nr ⟨2026, 7, 1⟩)) none true true false false = false ∧ Vertegenwoordiger.statutairAangewezen.alleenBevoegd = art2_45_vertegenwoordigt true false false false false false none 0 := by decide +kernel
+    art2_48_gewoneStukken {} (Datum.nr ⟨2025, 12, 31⟩) (some (Datum.nr ⟨2026, 7, 1⟩)) none true true true = false ∧
+    art2_48_gewoneStukken {} (Datum.nr ⟨2025, 12, 31⟩) (some (Datum.nr ⟨2026, 6, 30⟩)) none true true true = true ∧ Vertegenwoordiger.statutairAangewezen.alleenBevoegd = art2_45_vertegenwoordigt (.anderVolgensStatuten true) false .geen {} false false none 0 := by decide +kernel
 
 /-! ## Verzekering en herstel (art. 5:136 en 5:138) -/
 

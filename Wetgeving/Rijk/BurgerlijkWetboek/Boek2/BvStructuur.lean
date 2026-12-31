@@ -73,7 +73,7 @@ theorem art2_264_drieJaar : let o : Structuuropgaaf := { ingeschreven := Datum.n
     Structuurstand.groot { vermogen := 100, raden := [.wet], werknemersInNederland := 100 } 100 = true ∧ Structuurstand.groot { vermogen := 100, raden := [.wet], werknemersInNederland := 99 } 100 = false ∧ o.regimeGeldt (Datum.nr ⟨2023, 6, 30⟩) = false ∧ o.regimeGeldt (Datum.nr ⟨2023, 7, 1⟩) = true ∧
     regimesterkte (some o) [] .anders none d = .volledig ∧ regimesterkte (some o) [] (.buitenlandsConcern 50 100 40 100) none d = .verzwakt ∧ regimesterkte (some o) [] (.mensen 100 100) none d = .verzwakt ∧ regimesterkte (some o) [] (.mensen 100 100) (some true) d = .volledig ∧ regimesterkte none [] .anders (some false) d = .verzwakt ∧
     regimesterkte (some o) [.samenwerking 2 50 100] .anders none d = .geen ∧ Familielid.echtgenootOfPartner.gelijkgesteld = true ∧ (voorbeeldAfhankelijk.afhankelijke true [3] 1).contains 3 = true ∧ StemrechtVoorTelling.statutairStemloosBv.teltMee "262" = true ∧
-    artikelenNaOntheffing ["2:268", "2:274"] ["2:274"] true true false = ["2:268"] ∧ opgaafOpTijd d none = false ∧ verslagmeldingen true false false = [.datumOpgaaf] ∧ nieuwGrensbedrag 16000000 0 16000000 1000 1100 d = 18000000 ∧ o.statutenOpTijd (some (Datum.nr ⟨2023, 7, 2⟩)) = false ∧ vrijwilligRegimeGeldt true [] d = false := by decide +kernel
+    artikelenNaOntheffing ["2:268", "2:274"] ["2:274"] true true false true = ["2:268"] ∧ opgaafOpTijd d none = false ∧ verslagmeldingen true false false = [.datumOpgaaf] ∧ nieuwGrensbedrag 16000000 0 16000000 1000 1100 d = 18000000 ∧ o.statutenOpTijd (some (Datum.nr ⟨2023, 7, 2⟩)) = false ∧ vrijwilligRegimeGeldt true [] d = false := by decide +kernel
 
 /-! ## Commissarissen (art. 2:268–2:271a) -/
 
@@ -114,8 +114,8 @@ attribute [artikel "2:271a" 3, artikel "2:271a" 4] volgendeStapNaWantrouwen
 /-- **De aandeelhouders van een structuur-bv kunnen hun commissarissen alleen allemaal tegelijk wegsturen**, met een derde van het kapitaal en dertig dagen nadat de ondernemingsraad het hoorde. Een vakbondsman van het eigen bedrijf kan geen commissaris zijn. -/
 theorem art2_271a_allemaal : let v := Datum.nr ⟨2026, 9, 30⟩; let w : Wantrouwensbesluit := { stemming := { voor := 60, uitgebracht := 100, kapitaalVoor := 34, geplaatst := 100 }, raadIngelicht := some (v - 30), vergadering := v }
     w.ontslaatRaad = true ∧ ({ w with raadIngelicht := some (v - 29) } : Wantrouwensbesluit).ontslaatRaad = false ∧ art2_254_mag .algemeneVergadering .algemeneVergadering true true true = false ∧ volgendeStapNaWantrouwen false false = .verzoekOndernemingskamer ∧ Commissarisband.vakbondVanDitBedrijf.kanCommissaris = false ∧
-    art2_159_benoemer 0 false = .algemeneVergadering ∧ art2_159_benoemer 0 true = .ondernemingskamer ∧ art2_159_lid2_ingelicht true false = false ∧ art2_159_lid3_versterkt 3 = 1 ∧ aftredenUiterlijk (Datum.nr ⟨2022, 5, 10⟩) false 0 [] = Datum.nr ⟨2026, 5, 10⟩ ∧ ontslagCommissarisMogelijk .ondernemingsraad .verwaarlozing = true ∧
-    schorsingCommissarisWerkt true v none (v + 60) = false := by decide +kernel
+    art2_159_benoemer 0 false = .algemeneVergadering ∧ art2_159_benoemer 0 true = .ondernemingskamer ∧ art2_159_lid2_ingelicht true false = false ∧ art2_159_lid3_versterkt 3 = 1 ∧ aftredenUiterlijk (Datum.nr ⟨2022, 5, 10⟩) false 0 [] = some (Datum.nr ⟨2026, 5, 10⟩) ∧ ontslagCommissarisMogelijk .ondernemingsraad .verwaarlozing = true ∧
+    schorsingCommissarisWerkt true true v none (v + 60) = false ∧ schorsingCommissarisWerkt true true v (some (v, .ondernemingsraad)) (v + 60) = false := by decide +kernel
 
 /-! ## Bestuur benoemen en grote besluiten (art. 2:272–2:274a) -/
 
@@ -125,9 +125,13 @@ attribute [artikel "2:268" 1, artikel "2:274a" 1] art2_164a_toezicht
 attribute [artikel "2:274a" 3, artikel "2:274a" 4] goedkeuringNietUitvoerenden
 attribute [artikel "2:274" 2] zonderGoedkeuring
 
-/-- Art. 2:274 lid 1: goedkeuring van de raad van commissarissen is nodig. De lijst is die van art. 2:164 lid 1. Onder b staat "certificaten op naam van aandelen"; andere mag een bv niet uitgeven (art. 2:202). -/
+/-- Art. 2:274 lid 1: goedkeuring van de raad van commissarissen is nodig. De lijst is die van art. 2:164 lid 1, maar onder c staan alleen "schuldbrieven onderscheidenlijk certificaten", geen aandelen. Onder b staat "certificaten op naam van aandelen"; andere mag een bv niet uitgeven (art. 2:202). -/
 @[artikel "2:274" 1]
-def Structuurbesluit.goedkeuringNodigBv (vermogen : Nat) (b : Structuurbesluit) : Bool := b.goedkeuringNodig true vermogen
+def Structuurbesluit.goedkeuringNodigBv (vermogen : Nat) (b : Structuurbesluit) : Bool := b != .notering .aandelen && b.goedkeuringNodig true vermogen
+
+/-- **Een bv die haar aandelen laat noteren, hoeft dat volgens de letter niet aan de commissarissen te vragen, een nv wel.** Voor certificaten is het bij allebei nodig. -/
+theorem art2_274_notering (k : Nat) : (Structuurbesluit.notering .aandelen).goedkeuringNodigBv k = false ∧ (Structuurbesluit.notering .aandelen).goedkeuringNodig true k = true ∧
+    (Structuurbesluit.notering .certificaten).goedkeuringNodigBv k = true ∧ (Structuurbesluit.notering .schuldbrieven).goedkeuringNodigBv k = true := by simp [Structuurbesluit.goedkeuringNodigBv, Structuurbesluit.goedkeuringNodig]
 
 /-- **De commissarissen van een grote bv kiezen de directie en keuren een investering van een kwart van het vermogen goed.** Vergeet het bestuur het te vragen, dan is de bv toch gebonden. Bij één bestuur beslist de meerderheid van de niet uitvoerende bestuurders. -/
 theorem art2_274_kwart (k : Nat) : (Structuurbesluit.investering k).goedkeuringNodigBv (4 * k) = true ∧ (Structuurbesluit.investering k).goedkeuringNodigBv (4 * k + 1) = false ∧ Structuurbesluit.certificaten.goedkeuringNodigBv k = true ∧ Structuurbesluit.kapitaalvermindering.goedkeuringNodigBv k = true ∧ Structuurbesluit.anders.goedkeuringNodigBv k = false ∧

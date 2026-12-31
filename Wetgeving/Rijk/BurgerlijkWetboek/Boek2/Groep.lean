@@ -6,8 +6,8 @@ import Basis.Verwijzing
 Bron: BWBR0003045, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0003045/2026-07-01>
 
-Vennootschappen hebben een nummer. Aandelen die iemand voor een ander houdt of die zijn verpand, tellen bij degene die
-`Aandeelhouding.stemmenBij` aanwijst; de lijst met belangen is de stand daarna.
+Vennootschappen hebben een nummer. Een belang staat op naam van de houder. Houdt hij de aandelen voor een ander of zijn zij
+verpand, dan zegt `Belang.houding` dat en rekenen de regels de rechten toe volgens art. 2:24a lid 3 en 4.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -30,9 +30,41 @@ def Aandeelhouding.stemmenBij (houder : Nat) : Aandeelhouding → Option Nat
   | .voorRekeningVan ander b => if b then some ander else none
   | .verpand p b l e => if b && (!l || e) then some p else some houder
 
+/-- Art. 2:24a lid 3: bij wie de andere rechten aan de aandelen tellen, zoals een eigen recht om bestuurders te benoemen.
+Lid 4 rekent bij pand alleen de stemrechten toe aan de pandhouder; wat uit die stemmen volgt, gaat mee (`stemmenBij`). -/
+@[artikel "2:24a" 3, artikel "2:24a" 4]
+def Aandeelhouding.benoemingBij (houder : Nat) : Aandeelhouding → Option Nat
+  | .verpand .. => some houder
+  | h => h.stemmenBij houder
+
+/-- Art. 2:24c lid 1: wie "voor eigen rekening … kapitaal verschaffen of doen verschaffen". Wie aandelen voor een ander
+houdt, verschaft niet zelf; die ander doet verschaffen. -/
+@[artikel "2:24c" 1]
+def Aandeelhouding.kapitaalBij (houder : Nat) : Aandeelhouding → Nat
+  | .voorRekeningVan ander _ => ander
+  | _ => houder
+
 /-- **Een bank die geld uitleent tegen verpande aandelen, krijgt er niet vanzelf een dochter bij**: pas als zij de stemmen in haar eigen belang gebruikt. -/
 theorem art2_24a_lid4_bank (houder bank : Nat) : (Aandeelhouding.verpand bank true true false).stemmenBij houder = some houder ∧
     (Aandeelhouding.verpand bank true true true).stemmenBij houder = some bank := ⟨rfl, rfl⟩
+
+/-- Art. 2:24d: een lidmaatschap of aandeel is stemgerechtigd, wettelijk
+stemloos of stemloos door een statutaire regeling voor een bv (art. 2:228 lid 5). -/
+@[artikel "2:24d" 1, artikel "2:24d" 2]
+inductive StemrechtVoorTelling where
+  | stemgerechtigd | wettelijkStemloos | statutairStemloosBv
+  deriving DecidableEq, Repr
+
+/-- Art. 2:24d lid 1 en 2: zonder stem tellen lidmaatschappen of aandelen niet mee.
+De opgesomde wettelijke berekeningen tellen statutair stemloze bv-aandelen wel mee. -/
+@[artikel "2:24d" 1, artikel "2:24d" 2]
+def StemrechtVoorTelling.teltMee (artikelnummer : String) : StemrechtVoorTelling → Bool
+  | .stemgerechtigd => true
+  | .wettelijkStemloos => false
+  | .statutairStemloosBv =>
+    (["24c", "63a", "152", "201a", "220", "224a", "262", "265a", "333a lid 2",
+      "334ii lid 2", "336a lid 1", "346", "379 lid 1", "379 lid 2", "407 lid 2", "408 lid 1", "414"] :
+      List String).contains artikelnummer
 
 /-- Een rechtspersoon met zijn totalen: stemmen in de algemene vergadering, bestuurders, commissarissen en geplaatst kapitaal. -/
 structure Vennootschap where
@@ -48,12 +80,25 @@ structure Vennootschap where
 structure Belang where
   houder : Nat
   van : Nat
+  /-- De houder is "lid of aandeelhouder" (lid 1 onder b). -/
+  lidOfAandeelhouder : Bool := false
+  /-- Voor eigen rekening, voor een ander, of verpand (lid 3 en 4). -/
+  houding : Aandeelhouding := .eigenRekening
+  /-- De stemrechten die hij kan uitoefenen, "al dan niet krachtens overeenkomst met andere stemgerechtigden": stemmen waarover hij
+  door een stemovereenkomst beschikt, tellen hier mee en niet bij de ander. -/
   stemmen : Nat := 0
-  /-- Hoeveel bestuurders en commissarissen de houder kan benoemen of ontslaan, ook als iedereen stemt. Hij is lid of aandeelhouder. -/
+  /-- Hoeveel bestuurders en commissarissen hij met deze stemmen kan benoemen of ontslaan, ook krachtens zo'n overeenkomst en "ook
+  indien alle stemgerechtigden stemmen". Deze macht volgt de stemmen, ook bij pand (lid 4). -/
   bestuurders : Nat := 0
   commissarissen : Nat := 0
-  /-- Verschaft kapitaal, voor eigen rekening. -/
+  /-- Hoeveel bestuurders en commissarissen hij kan benoemen of ontslaan door een eigen recht, los van de stemmen: krachtens de statuten
+  of door een bijzondere soort aandelen. Dit recht blijft bij pand bij de aandeelhouder. -/
+  bestuurdersEigenRecht : Nat := 0
+  commissarissenEigenRecht : Nat := 0
+  /-- Het verschafte kapitaal. Houdt hij de aandelen voor een ander, dan telt het bij die ander (`Aandeelhouding.kapitaalBij`). -/
   kapitaal : Nat := 0
+  /-- Of voor deze aandelen kan worden gestemd (art. 2:24d). Heeft iemand twee soorten, neem dan twee belangen op. -/
+  stemrecht : StemrechtVoorTelling := .stemgerechtigd
   /-- Lid 2: hij is vennoot en "volledig jegens schuldeisers aansprakelijk" in een vennootschap onder eigen naam. -/
   volledigAansprakelijk : Bool := false
   deriving DecidableEq, Repr
@@ -67,13 +112,39 @@ structure Concern where
 /-- De belangen die deze houders samen in één vennootschap hebben. -/
 def Concern.samen (c : Concern) (houders : List Nat) (van : Nat) : List Belang := c.belangen.filter fun b => houders.contains b.houder && b.van == van
 
-/-- Art. 2:24a lid 1 en 2: deze houders kunnen "alleen of samen meer dan de helft" van de stemmen uitbrengen, of van de bestuurders of commissarissen
-benoemen, of een van hen is als vennoot volledig aansprakelijk. -/
+/-- Art. 2:24a lid 1 met lid 3 en 4: de belangen in `van` waarvan de stemmen aan deze houders worden toegerekend. Aandelen zonder stem
+tellen volgens art. 2:24d niet mee; lid 2 van dat artikel maakt voor art. 2:24a geen uitzondering. -/
+@[artikel "2:24a" 1, artikel "2:24a" 3, artikel "2:24a" 4, artikel "2:24d" 1]
+def Concern.stemmendVoor (c : Concern) (houders : List Nat) (van : Nat) : List Belang :=
+  c.belangen.filter fun b => b.van == van && b.stemrecht.teltMee "24a" && (b.houding.stemmenBij b.houder).any houders.contains
+
+/-- Art. 2:24a lid 1 onder a met lid 3 en 4: de stemmen in `van` die aan deze houders worden toegerekend. -/
+@[artikel "2:24a" 1, artikel "2:24a" 3, artikel "2:24a" 4]
+def Concern.stemmenVan (c : Concern) (houders : List Nat) (van : Nat) : Nat := ((c.stemmendVoor houders van).map (·.stemmen)).sum
+
+/-- Art. 2:24a lid 1 onder b: `wie` is in `van` "lid of aandeelhouder", ook door aandelen die een ander voor zijn rekening houdt (lid 3). Een
+pandhouder is dat niet door het pand: lid 4 rekent hem alleen stemrechten toe. -/
+@[artikel "2:24a" 1, artikel "2:24a" 3, artikel "2:24a" 4]
+def Concern.isLidVan (c : Concern) (van wie : Nat) : Bool :=
+  c.belangen.any fun b => b.van == van && b.lidOfAandeelhouder && b.houding.benoemingBij b.houder == some wie
+
+/-- Art. 2:24a lid 1 onder b met lid 3 en 4: hoeveel bestuurders of commissarissen van `van` deze houders als lid of aandeelhouder kunnen
+benoemen of ontslaan. Wat uit de stemmen volgt (`metStemmen`), telt bij wie de stemmen heeft; een `eigenRecht` blijft bij pand bij de
+aandeelhouder. Gekozen lezing: een pandhouder zonder eigen aandelen valt niet onder b, want hij is geen lid of aandeelhouder; zijn
+stemmen tellen wel onder a. Andere lezing: met de stemrechten krijgt hij voor lid 1 ook de plaats van de aandeelhouder. -/
+@[artikel "2:24a" 1, artikel "2:24a" 3, artikel "2:24a" 4]
+def Concern.benoembaar (c : Concern) (houders : List Nat) (van : Nat) (metStemmen eigenRecht : Belang → Nat) : Nat :=
+  (((c.stemmendVoor houders van).filter fun b => (b.houding.stemmenBij b.houder).any (c.isLidVan van)).map metStemmen).sum +
+    ((c.belangen.filter fun b => b.van == van && b.lidOfAandeelhouder &&
+      (b.houding.benoemingBij b.houder).any houders.contains).map eigenRecht).sum
+
+/-- Art. 2:24a lid 1 en 2: deze houders kunnen "alleen of samen meer dan de helft" van de stemmen uitbrengen, of als lid of
+aandeelhouder van de bestuurders of commissarissen benoemen, of een van hen is als vennoot volledig aansprakelijk. -/
 @[artikel "2:24a" 1, artikel "2:24a" 2]
 def Concern.beheerst (c : Concern) (houders : List Nat) (v : Vennootschap) : Bool :=
-  let b := c.samen houders v.nr
-  decide (v.stemmen < 2 * (b.map (·.stemmen)).sum) || decide (v.bestuurders < 2 * (b.map (·.bestuurders)).sum) ||
-    decide (v.commissarissen < 2 * (b.map (·.commissarissen)).sum) || b.any (·.volledigAansprakelijk)
+  decide (v.stemmen < 2 * c.stemmenVan houders v.nr) ||
+    decide (v.bestuurders < 2 * c.benoembaar houders v.nr (·.bestuurders) (·.bestuurdersEigenRecht)) ||
+    decide (v.commissarissen < 2 * c.benoembaar houders v.nr (·.commissarissen) (·.commissarissenEigenRecht)) || (c.samen houders v.nr).any (·.volledigAansprakelijk)
 
 /-- Art. 2:24a: de dochtermaatschappijen van `moeder`. Belangen van dochters tellen mee, dus er wordt net zo vaak opnieuw gekeken als er
 vennootschappen zijn. -/
@@ -82,11 +153,56 @@ def Concern.dochters (c : Concern) (moeder : Nat) : List Nat :=
   c.vennootschappen.foldl (fun ds _ => ((c.vennootschappen.filter fun v => v.nr != moeder && c.beheerst (moeder :: ds) v).map (·.nr))) []
 
 /-- **Precies de helft is niet genoeg.** Wie niet meer dan de helft van de stemmen, bestuurders en commissarissen heeft en geen vennoot is, beheerst niet. -/
-theorem art2_24a_helft (c : Concern) (hs : List Nat) (v : Vennootschap) (h1 : 2 * ((c.samen hs v.nr).map (·.stemmen)).sum ≤ v.stemmen)
-    (h2 : 2 * ((c.samen hs v.nr).map (·.bestuurders)).sum ≤ v.bestuurders) (h3 : 2 * ((c.samen hs v.nr).map (·.commissarissen)).sum ≤ v.commissarissen)
+theorem art2_24a_helft (c : Concern) (hs : List Nat) (v : Vennootschap) (h1 : 2 * c.stemmenVan hs v.nr ≤ v.stemmen)
+    (h2 : 2 * c.benoembaar hs v.nr (·.bestuurders) (·.bestuurdersEigenRecht) ≤ v.bestuurders)
+    (h3 : 2 * c.benoembaar hs v.nr (·.commissarissen) (·.commissarissenEigenRecht) ≤ v.commissarissen)
     (h4 : (c.samen hs v.nr).any (·.volledigAansprakelijk) = false) : c.beheerst hs v = false := by
   simp only [Concern.beheerst, h4, Bool.or_false, Bool.or_eq_false_iff, decide_eq_false_iff_not, Nat.not_lt]
   exact ⟨⟨h1, h2⟩, h3⟩
+
+/-- **Wie drie van de vijf bestuurders mag benoemen, heeft pas een dochter als hij ook lid of aandeelhouder is.** -/
+theorem art2_24a_lidOfAandeelhouder : let c (lid : Bool) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
+        belangen := [{ houder := 1, van := 2, lidOfAandeelhouder := lid, bestuurders := 3 }] }
+    let eigen (lid : Bool) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 5, 0⟩]
+        belangen := [{ houder := 1, van := 2, lidOfAandeelhouder := lid, commissarissenEigenRecht := 3 }] }
+    (c true).dochters 1 = [2] ∧ (c false).dochters 1 = [] ∧ (eigen true).dochters 1 = [2] ∧ (eigen false).dochters 1 = [] := by decide
+
+/-- **Een stroman heeft geen dochter, zijn opdrachtgever wel**, als die over de rechten beslist; anders heeft niemand er een.
+Zijn 60 van de 100 stemmen verpand aan iemand die erover beslist, dan heeft alleen de pandhouder een dochter, ook als met die stemmen
+alle bestuurders zijn te benoemen. Een eigen benoemingsrecht krachtens de statuten blijft wel bij de aandeelhouder. -/
+theorem art2_24a_toerekening : let c (h : Aandeelhouding) (stemmen bestuurders eigen : Nat) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
+        belangen := [{ houder := 1, van := 2, lidOfAandeelhouder := true, houding := h, stemmen, bestuurders,
+                       bestuurdersEigenRecht := eigen }] }
+    let stroman := Aandeelhouding.voorRekeningVan 9 true
+    let pand := Aandeelhouding.verpand 9 true false false
+    (c stroman 60 5 0).dochters 1 = [] ∧ (c stroman 60 0 0).dochters 9 = [2] ∧ (c stroman 0 0 3).dochters 9 = [2] ∧
+    (c stroman 0 0 3).dochters 1 = [] ∧
+    (c (.voorRekeningVan 9 false) 60 5 3).dochters 1 = [] ∧ (c (.voorRekeningVan 9 false) 60 5 3).dochters 9 = [] ∧
+    (c pand 60 5 0).dochters 1 = [] ∧ (c pand 60 5 0).dochters 9 = [2] ∧
+    (c pand 0 0 3).dochters 1 = [2] ∧ (c pand 0 0 3).dochters 9 = [] := by decide
+
+/-- **Een bank met 40 van de 100 stemmen uit pand, genoeg om alle bestuurders te benoemen, heeft geen dochter zolang zij zelf geen aandeel heeft.**
+Met een eigen aandeel valt zij wel onder b. De aandeelhouder die de stemmen kwijt is, heeft er geen. Laat de bank zelf iemand voor haar
+rekening een aandeel houden, dan is zij ook aandeelhouder; een aandeel in een andere vennootschap helpt haar niet. -/
+theorem art2_24a_pandhouder : let c (eigen : List Belang) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
+        belangen := { houder := 1, van := 2, lidOfAandeelhouder := true, houding := .verpand 9 true false false, stemmen := 40,
+                      bestuurders := 5 } :: eigen }
+    (c []).dochters 9 = [] ∧ (c []).dochters 1 = [] ∧
+    (c [{ houder := 9, van := 2, lidOfAandeelhouder := true, stemmen := 1 }]).dochters 9 = [2] ∧
+    (c [{ houder := 9, van := 2, lidOfAandeelhouder := false }]).dochters 9 = [] ∧
+    (c [{ houder := 9, van := 3, lidOfAandeelhouder := true }]).dochters 9 = [] ∧
+    (c [{ houder := 8, van := 2, lidOfAandeelhouder := true, houding := .voorRekeningVan 9 true }]).dochters 9 = [2] := by decide
+
+/-- **Stemloze aandelen maken geen dochter**, ook niet als de stemloosheid uit de statuten van een bv komt (art. 2:24d). -/
+theorem art2_24a_stemloos : let c (stem : StemrechtVoorTelling) (stemmen bestuurders : Nat) : Concern :=
+      { vennootschappen := [⟨2, 100, 5, 0, 0⟩]
+        belangen := [{ houder := 1, van := 2, lidOfAandeelhouder := true, stemrecht := stem, stemmen, bestuurders }] }
+    (c .stemgerechtigd 60 0).dochters 1 = [2] ∧ (c .statutairStemloosBv 60 0).dochters 1 = [] ∧
+    (c .wettelijkStemloos 60 0).dochters 1 = [] ∧ (c .statutairStemloosBv 0 5).dochters 1 = [] := by decide
 
 /-- Moeder 1 heeft 60 van de 100 stemmen in 2. Samen hebben 1 en 2 er 51 van de 100 in 3, geen van beide alleen. -/
 def voorbeeldConcern : Concern :=
@@ -102,25 +218,47 @@ theorem art2_24a_kleindochter : (voorbeeldConcern.dochters 1).contains 3 = true 
 @[artikel "2:24b"]
 def art2_24b_groep (economischeEenheid organisatorischVerbonden : Bool) : Bool := economischeEenheid && organisatorischVerbonden
 
+/-- Art. 2:24b, tweede zin: groepsmaatschappijen zijn "met elkaar in een groep … verbonden". `a` en `b`: het nummer van de groep
+waarin elk zit (`art2_24b_groep`), `none` als hij in geen groep zit. -/
+@[artikel "2:24b"]
+def art2_24b_groepsmaatschappijen (a b : Option Nat) : Bool := a.isSome && a == b
+
 /-- **Meer dan de helft van de stemmen maakt een dochter, maar nog geen groepsmaatschappij.** Een belegger die een bedrijf op afstand houdt, heeft een
 dochter zonder groep. -/
 theorem art2_24b_dochterZonderGroep (e : Bool) : (voorbeeldConcern.dochters 1).contains 2 = true ∧ art2_24b_groep e false = false := by
   refine ⟨by decide, by simp [art2_24b_groep]⟩
 
+/-- Het kapitaal dat deze houders voor eigen rekening in `van` verschaffen of doen verschaffen, geteld voor artikel `voor`:
+zonder de aandelen die volgens art. 2:24d niet meetellen. -/
+@[artikel "2:24c" 1, artikel "2:24d" 1, artikel "2:24d" 2]
+def Concern.kapitaalVan (c : Concern) (voor : String) (houders : List Nat) (van : Nat) : Nat :=
+  ((c.belangen.filter fun b => b.van == van && houders.contains (b.houding.kapitaalBij b.houder) && b.stemrecht.teltMee voor).map
+    (·.kapitaal)).sum
+
+/-- Het geplaatste kapitaal van `v` voor artikel `voor`, zonder de aandelen die volgens art. 2:24d niet meetellen. Ook aandelen
+die `v` zelf houdt, staan daarvoor in de belangen. -/
+@[artikel "2:24d" 1, artikel "2:24d" 2]
+def Concern.geplaatstVoor (c : Concern) (voor : String) (v : Vennootschap) : Nat :=
+  v.kapitaal - ((c.belangen.filter fun b => b.van == v.nr && !b.stemrecht.teltMee voor).map (·.kapitaal)).sum
+
 /-- Het kapitaal dat een rechtspersoon met zijn dochters voor eigen rekening in een ander steekt (art. 2:24c lid 1). -/
 @[artikel "2:24c" 1]
-def Concern.verschaftKapitaal (c : Concern) (moeder van : Nat) : Nat := ((c.samen (moeder :: c.dochters moeder) van).map (·.kapitaal)).sum
+def Concern.verschaftKapitaal (c : Concern) (moeder van : Nat) : Nat := c.kapitaalVan "24c" (moeder :: c.dochters moeder) van
 
 /-- Art. 2:24c lid 1: een deelneming in een rechtspersoon: kapitaal verschaffen om "duurzaam verbonden te zijn ten dienste van de eigen werkzaamheid".
 `duurzaam`: wat daarover vaststaat; `none` als niets is gebleken. Vanaf een vijfde van het geplaatste kapitaal wordt een deelneming vermoed. -/
 @[artikel "2:24c" 1]
 def Concern.deelneming (c : Concern) (moeder : Nat) (v : Vennootschap) (duurzaam : Option Bool) : Bool :=
   let k := c.verschaftKapitaal moeder v.nr
-  decide (0 < k) && duurzaam.getD (decide (v.kapitaal ≤ 5 * k))
+  decide (0 < k) && duurzaam.getD (decide (c.geplaatstVoor "24c" v ≤ 5 * k))
 
-/-- Art. 2:24c lid 2: een deelneming in een vennootschap: als volledig aansprakelijke vennoot, of als andere vennoot met een duurzame band. -/
+/-- Art. 2:24c lid 2: een deelneming in vennootschap `van`: "hij of een dochtermaatschappij" is daarin volledig aansprakelijke vennoot, of
+anderszins vennoot met een duurzame band. `anderszinsVennoten`: de andere vennoten, elk met de vraag of hij vennoot is "teneinde met die
+vennootschap duurzaam verbonden te zijn ten dienste van de eigen werkzaamheid". -/
 @[artikel "2:24c" 2]
-def art2_24c_lid2_inVennootschap (volledigAansprakelijk anderszinsVennoot duurzaam : Bool) : Bool := volledigAansprakelijk || (anderszinsVennoot && duurzaam)
+def Concern.deelnemingInVennootschap (c : Concern) (moeder van : Nat) (anderszinsVennoten : List (Nat × Bool)) : Bool :=
+  let samen := moeder :: c.dochters moeder
+  (c.samen samen van).any (·.volledigAansprakelijk) || anderszinsVennoten.any fun (wie, duurzaam) => samen.contains wie && duurzaam
 
 /-- **Tien procent van moeder en tien procent van dochter is samen een vermoede deelneming.** De dochter alleen haalt de grens niet. Het vermoeden is te
 weerleggen. -/
@@ -129,25 +267,36 @@ theorem art2_24c_samen : let v : Vennootschap := ⟨3, 100, 0, 0, 1000⟩
     voorbeeldConcern.deelneming 2 v (some true) = true := by decide
 
 /-- Een volledig aansprakelijke vennoot heeft altijd een deelneming, en de vennootschap is dan ook zijn dochter. -/
-theorem art2_24c_vennoot (d a : Bool) (c : Concern) (m : Nat) (v : Vennootschap) (h : (c.samen [m] v.nr).any (·.volledigAansprakelijk) = true) :
-    art2_24c_lid2_inVennootschap true a d = true ∧ c.beheerst [m] v = true := by simp [art2_24c_lid2_inVennootschap, Concern.beheerst, h]
+theorem art2_24c_vennoot (c : Concern) (m : Nat) (v : Vennootschap) (l : List (Nat × Bool))
+    (h : (c.samen [m] v.nr).any (·.volledigAansprakelijk) = true) :
+    c.deelnemingInVennootschap m v.nr l = true ∧ c.beheerst [m] v = true := by
+  refine ⟨?_, by simp [Concern.beheerst, h]⟩
+  simp only [Concern.samen, List.any_eq_true, List.mem_filter] at h
+  obtain ⟨b, ⟨hb, hv⟩, ha⟩ := h
+  simp only [Concern.deelnemingInVennootschap, Concern.samen, Bool.or_eq_true, List.any_eq_true, List.mem_filter]
+  refine Or.inl ⟨b, ⟨hb, ?_⟩, ha⟩
+  simp only [List.contains_cons, List.contains_nil, Bool.or_false, Bool.and_eq_true] at hv ⊢
+  exact ⟨by simp [hv.1], hv.2⟩
 
-/-- Art. 2:24d: een lidmaatschap of aandeel is stemgerechtigd, wettelijk
-stemloos of stemloos door een statutaire regeling voor een bv (art. 2:228 lid 5). -/
-@[artikel "2:24d" 1, artikel "2:24d" 2]
-inductive StemrechtVoorTelling where
-  | stemgerechtigd | wettelijkStemloos | statutairStemloosBv
+/-- **Is de dochter vennoot, dan heeft de moeder ook een deelneming in de vennootschap.** Een gewone vennoot heeft er een als de band
+duurzaam is; een vennoot buiten het concern telt niet mee. -/
+theorem art2_24c_dochterIsVennoot : let c : Concern := { voorbeeldConcern with
+      belangen := { houder := 2, van := 4, volledigAansprakelijk := true } :: voorbeeldConcern.belangen }
+    c.deelnemingInVennootschap 1 4 [] = true ∧ voorbeeldConcern.deelnemingInVennootschap 1 4 [] = false ∧
+    voorbeeldConcern.deelnemingInVennootschap 1 4 [(2, true)] = true ∧
+    voorbeeldConcern.deelnemingInVennootschap 1 4 [(2, false)] = false ∧
+    voorbeeldConcern.deelnemingInVennootschap 1 4 [(9, true)] = false := by decide
 
-/-- Art. 2:24d lid 1 en 2: zonder stem tellen lidmaatschappen of aandelen niet mee.
-De opgesomde wettelijke berekeningen tellen statutair stemloze bv-aandelen wel mee. -/
-@[artikel "2:24d" 1, artikel "2:24d" 2]
-def StemrechtVoorTelling.teltMee (artikelnummer : String) : StemrechtVoorTelling → Bool
-  | .stemgerechtigd => true
-  | .wettelijkStemloos => false
-  | .statutairStemloosBv =>
-    (["24c", "63a", "152", "201a", "220", "224a", "262", "265a", "333a lid 2",
-      "334ii lid 2", "336a lid 1", "346", "379 lid 1", "379 lid 2", "407 lid 2", "408 lid 1", "414"] :
-      List String).contains artikelnummer
+/-- **Wie 250 van de 1000 aandelen heeft, waarvan 100 zonder stem volgens de wet, haalt het vermoeden niet**: 150 van 900 is minder dan een
+vijfde. Zijn die 100 statutair stemloze bv-aandelen, dan tellen zij wel mee. Houdt een ander ze voor zijn rekening, dan doet hij verschaffen. -/
+theorem art2_24d_deelneming : let v : Vennootschap := ⟨2, 0, 0, 0, 1000⟩
+    let c (stem : StemrechtVoorTelling) (h : Aandeelhouding) : Concern := { vennootschappen := [v], belangen :=
+      [{ houder := 1, van := 2, kapitaal := 150 }, { houder := 1, van := 2, kapitaal := 100, stemrecht := stem, houding := h }] }
+    (c .wettelijkStemloos .eigenRekening).deelneming 1 v none = false ∧
+    (c .statutairStemloosBv .eigenRekening).deelneming 1 v none = true ∧
+    (c .stemgerechtigd (.voorRekeningVan 9 false)).deelneming 1 v none = false ∧
+    (c .stemgerechtigd (.voorRekeningVan 9 false)).verschaftKapitaal 9 2 = 100 ∧
+    (c .wettelijkStemloos .eigenRekening).geplaatstVoor "24c" v = 900 := by decide
 
 /-- Bij de dochtertoets tellen statutair stemloze aandelen niet mee. Bij de
 kapitaaltoets voor de deelneming uit art. 2:24c tellen zij wel mee. -/
@@ -157,21 +306,12 @@ theorem art2_24d_stemloosKapitaal :
     StemrechtVoorTelling.wettelijkStemloos.teltMee "24c" = false ∧
     StemrechtVoorTelling.statutairStemloosBv.teltMee "408 lid 1" = true := by decide
 
-/-- Art. 2:24c en 2:24d lid 2: in de kapitaaltelling voor een deelneming
-blijft statutair stemloos kapitaal van een bv meetellen. -/
-@[artikel "2:24c" 1, artikel "2:24d" 2]
-def Concern.verschaftKapitaalMetStemrecht (c : Concern) (moeder van : Nat)
-    (stemrecht : Belang → StemrechtVoorTelling) : Nat :=
-  (((c.samen (moeder :: c.dochters moeder) van).filter
-    (fun belang => (stemrecht belang).teltMee "24c")).map (·.kapitaal)).sum
-
-/-- De kapitaaltelling blijft gelijk als alle belangen statutair stemloze
-bv-aandelen zijn. De dochterrelaties worden door deze kapitaaltelling niet gewijzigd. -/
-theorem art2_24d_kapitaal (c : Concern) (moeder van : Nat) :
-    c.verschaftKapitaalMetStemrecht moeder van (fun _ => .statutairStemloosBv) =
-      c.verschaftKapitaal moeder van := by
-  have h : (c.samen (moeder :: c.dochters moeder) van).filter (fun _ => true) =
-      c.samen (moeder :: c.dochters moeder) van := List.filter_eq_self.mpr (fun _ _ => rfl)
-  simp [Concern.verschaftKapitaalMetStemrecht, Concern.verschaftKapitaal, StemrechtVoorTelling.teltMee, h]
+/-- **Twee bedrijven die allebei buiten een groep staan, zijn geen groepsmaatschappijen van elkaar.** Eén aandeel van de vijf is genoeg voor het
+vermoeden van een deelneming; zonder kapitaal is er geen, hoe duurzaam de band ook is. -/
+theorem art2_24b_24c_grens : let v : Vennootschap := ⟨2, 0, 0, 0, 5⟩
+    let c (k : Nat) : Concern := { vennootschappen := [v], belangen := [{ houder := 1, van := 2, kapitaal := k }] }
+    art2_24b_groepsmaatschappijen (some 7) (some 7) = true ∧ art2_24b_groepsmaatschappijen (some 7) (some 8) = false ∧
+    art2_24b_groepsmaatschappijen none none = false ∧ art2_24b_groepsmaatschappijen (some 7) none = false ∧
+    (c 1).deelneming 1 v none = true ∧ (c 0).deelneming 1 v (some true) = false := by decide
 
 end Wetgeving.BurgerlijkWetboek

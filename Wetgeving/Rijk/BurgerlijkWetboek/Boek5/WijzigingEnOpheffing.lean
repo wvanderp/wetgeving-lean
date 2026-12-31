@@ -55,11 +55,11 @@ alle eigenaars mee en is lid 1 ook vervuld. -/
 @[artikel "5:139" 2]
 def Wijzigingsvergadering.besluitVoldoet (w : Wijzigingsvergadering) : Bool :=
   w.stemming.vierVijfde w.grotereMeerderheid && (w.voltalligEnUnaniem || decide (15 ≤ w.dagenOproeping)) &&
-    art2_42_voorbereiding w.voorstelVermeld w.voltalligEnUnaniem w.voltalligEnUnaniem false true true w.dagenOproeping w.dagenInzage
+    art2_42_voorbereiding w.voorstelVermeld w.voltalligEnUnaniem w.voltalligEnUnaniem false true true true w.dagenOproeping w.dagenInzage
 
 /-- **Een gewone vereniging wijzigt haar statuten met zeven dagen oproeping, een flat haar akte met vijftien.** Vergeet het bestuur het voorstel te vermelden, dan is het besluit niet goed, tenzij iedereen er is en voorstemt. -/
 theorem art5_139_vijftienDagen : let w : Wijzigingsvergadering := { stemming := ⟨8, 1, 10, none⟩, dagenOproeping := 14, dagenInzage := 5 }
-    w.besluitVoldoet = false ∧ Wijzigingsvergadering.besluitVoldoet { w with dagenOproeping := 15 } = true ∧ art2_42_voorbereiding true false false false true true 14 5 = true ∧
+    w.besluitVoldoet = false ∧ Wijzigingsvergadering.besluitVoldoet { w with dagenOproeping := 15 } = true ∧ art2_42_voorbereiding true false false false true true true 14 5 = true ∧
     Wijzigingsvergadering.besluitVoldoet { w with dagenOproeping := 15, voorstelVermeld := false } = false ∧ Wijzigingsvergadering.besluitVoldoet { w with stemming := ⟨10, 0, 10, none⟩, dagenOproeping := 1, voorstelVermeld := false } = true ∧
     Wijzigingsvergadering.besluitVoldoet { w with stemming := ⟨7, 0, 10, none⟩, dagenOproeping := 30 } = false := by decide
 
@@ -292,7 +292,7 @@ def Boek2bepaling.geldtBijVereffeningVve (b : Boek2bepaling) : Bool := (b.artike
 
 /-- Art. 5:147 lid 3: wat na de schulden overblijft gaat naar wie bij de opheffing eigenaar was, naar de aandelen van art. 5:113 lid 1, in plaats van naar statutaire gerechtigden of leden (art. 2:23b lid 1). -/
 @[artikel "5:147" 3]
-def vveOverschot (vermogen schulden : Nat) (v : Appartementsverdeling) : List Nat × Nat := art2_23b_verdeling vermogen schulden v.delen [] false
+def vveOverschot (vermogen schulden : Nat) (v : Appartementsverdeling) : List Nat × Nat := art2_23b_verdeling false vermogen schulden v.delen [] false false
 
 /-- **Het reservefonds gaat terug naar wie op het laatst eigenaar was**, ook als een vorige eigenaar er jaren in stortte. Er gaat niets naar de Staat zolang er eigenaars zijn. -/
 theorem art5_147_reservefonds : vveOverschot 500000 200000 ⟨["A", "B"], some [1, 2]⟩ = ([100000, 200000], 0) ∧ vveOverschot 100000 200000 ⟨["A", "B"], none⟩ = ([0, 0], 0) ∧ (OpheffingSplitsing.rechtEindigt false false).ontbindtVereniging = true ∧
@@ -300,7 +300,7 @@ theorem art5_147_reservefonds : vveOverschot 500000 200000 ⟨["A", "B"], some [
 
 /-- **Duikt er na de vereffening nog een schuldeiser op, dan kan de vereffening van een flat niet worden heropend, die van een gewone vereniging wel** (art. 2:23c lid 1). Toch laat art. 5:147 lid 4 de verlenging van de verjaring in art. 2:23c lid 2 staan, die op zo'n heropening is gebouwd. -/
 theorem art5_147_heropening : Boek2bepaling.geldtBijVereffeningVve { artikel := 23, letter := "c", lid := 1 } = false ∧ Boek2bepaling.geldtBijVereffeningVve { artikel := 23, letter := "c", lid := 2 } = true ∧
-    (art2_23c_heropening true true true true 300 200).1 = true ∧ Boek2bepaling.geldtBijVereffeningVve { artikel := 23, letter := "b", lid := 5 } = true ∧ Boek2bepaling.geldtBijVereffeningVve { artikel := 23, lid := 4 } = false := by decide
+    (art2_23c_heropening false true true true true false 300 200).1 = true ∧ Boek2bepaling.geldtBijVereffeningVve { artikel := 23, letter := "b", lid := 5 } = true ∧ Boek2bepaling.geldtBijVereffeningVve { artikel := 23, lid := 4 } = false := by decide
 
 /-- Een taak bij de vereffening die op een plaats moet gebeuren (art. 5:147 lid 4). -/
 @[artikel "5:147" 4]

@@ -28,8 +28,9 @@ def SoortRechtspersoon.rechtspersoonlijkheid : SoortRechtspersoon → Bool
   | _ => true
 
 /-- Art. 2:1 lid 3 en 2:2 lid 2: toepassing van de volgende bepalingen van titel 1.
-Art. 2:5 geldt rechtstreeks. Voor kerkelijke lichamen gaan wet en eigen statuut voor
-en is overeenkomstige toepassing van de overige bepalingen onder voorwaarden geoorloofd. -/
+Art. 2:5 geldt rechtstreeks. Voor kerkelijke lichamen gelden de overige bepalingen niet;
+overeenkomstige toepassing is "geoorloofd, voor zover deze is te verenigen met hun statuut
+en met de aard der onderlinge verhoudingen". Voor hen betekent `true` dus: het mag. -/
 @[artikel "2:1" 3, artikel "2:2" 2]
 def SoortRechtspersoon.titel1Geldt (s : SoortRechtspersoon) (artikelnummer : Nat)
     (verenigbaarMetStatuut verenigbaarMetVerhoudingen : Bool) : Bool :=
@@ -99,6 +100,30 @@ def art2_4_verbondenen (bestuurBijOpeisbaarheid bestuurBijRechtshandeling handel
   else if !bestuurBijRechtshandeling.isEmpty then bestuurBijRechtshandeling
   else handelenden
 
+/-- Art. 2:4 lid 4: wat de schuldeiser van een schuld bij deze persoon kan halen. Wie verbonden is, is
+"hoofdelijk verbonden": voor het geheel, niet voor een deel. -/
+@[artikel "2:4" 4]
+def art2_4_teVorderenVan (verbondenen : List Nat) (persoon schuld : Nat) : Nat :=
+  if verbondenen.contains persoon then schuld else 0
+
+/-- Art. 2:4 lid 4, eerste zin, en lid 5: het vermogen "wordt vereffend als dat van een ontbonden rechtspersoon
+in de voorgewende rechtsvorm". Uitkomst: de rechtsvorm waarvan de regels gelden; `none` als er niets te
+vereffenen is, omdat de rechter inbreng toestond of de rechtsvorm geen rechtspersoon is. -/
+@[artikel "2:4" 4, artikel "2:4" 5]
+def art2_4_vereffendAls (voorgewend : Rechtsvorm) (inbrengToegestaan : Bool) : Option Rechtsvorm :=
+  if art2_3_rechtspersoon voorgewend && !inbrengToegestaan then some voorgewend else none
+
+/-- **Wie doet alsof er een bv is, wordt afgewikkeld als een bv**, en elke verbonden bestuurder kan voor de hele
+schuld worden aangesproken. Mag het vermogen in de opvolger, dan is er geen vereffening. -/
+theorem art2_4_voorgewend (s : Nat) :
+    art2_4_vereffendAls .beslotenVennootschap (art2_4_vereffening false true true true true false).2 = some .beslotenVennootschap ∧
+    art2_4_vereffendAls .beslotenVennootschap (art2_4_vereffening false true true true true true).2 = none ∧
+    art2_4_vereffendAls .personenvennootschap false = none ∧
+    art2_4_teVorderenVan (art2_4_verbondenen [1, 2] [3] [4]) 1 s = s ∧
+    art2_4_teVorderenVan (art2_4_verbondenen [1, 2] [3] [4]) 2 s = s ∧
+    art2_4_teVorderenVan (art2_4_verbondenen [1, 2] [3] [4]) 3 s = 0 := by
+  simp [art2_4_vereffendAls, art2_4_vereffening, art2_3_rechtspersoon, art2_4_teVorderenVan, art2_4_verbondenen]
+
 /-- Een opvolger kan het vermogen alleen met toestemming van de rechter inbrengen.
 Voor schulden gaan bestuurders die optraden toen de schuld opeisbaar werd voor. -/
 theorem art2_4_inbrengEnSchulden :
@@ -124,7 +149,8 @@ theorem art2_5_gemeenteEnStichting :
 wettelijk toegelaten beroep op een statutaire vertegenwoordigingsbeperking, werkt
 tegen een reeds bekende wederpartij. Is die onkundig, dan is tijdige volledige
 openbaarmaking vereist. Bij statutenwijziging hoort de openbaarmaking van de gewijzigde
-statuten bij die volledige openbaarmaking. -/
+statuten bij die volledige openbaarmaking. Volgens lid 2, tweede zin, geldt hetzelfde voor een
+beperking bij "anderen dan bestuurders" met statutaire bevoegdheid (zie `Ondertekenaar.bindt`). -/
 @[artikel "2:6" 1, artikel "2:6" 2]
 def art2_6_tegenwerpelijk (beroepWettelijkToegelaten wederpartijWist : Bool)
     (volledigOpenbaarOp : Option Dag) (dag : Dag) : Bool :=
@@ -136,6 +162,29 @@ in het faillissements- of surseanceregister uit. -/
 @[artikel "2:6" 3, artikel "2:6" 5]
 def art2_6_registergebrekInroepbaar (wederpartijWist ingeschrevenInsolventieUitspraak : Bool) : Bool :=
   wederpartijWist || ingeschrevenInsolventieUitspraak
+
+/-- Waarmee de rechtspersoon wil bewijzen dat de wederpartij de fout in het register kende. -/
+@[artikel "2:6" 3]
+inductive Bekendheidsbewijs where
+  /-- "Juiste en volledige inschrijving elders" -/
+  | juistElders
+  /-- "openbaarmaking van de statuten" -/
+  | statutenOpenbaar
+  /-- Iets anders, zoals een brief aan de wederpartij; of dat overtuigt, is een oordeel. -/
+  | ander (overtuigt : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 2:6 lid 3, tweede zin: staat vast dat de wederpartij niet onkundig was? Inschrijving elders of
+openbaarmaking van de statuten is "op zichzelf niet voldoende bewijs". -/
+@[artikel "2:6" 3]
+def art2_6_kennisBewezen (bewijs : List Bekendheidsbewijs) : Bool := bewijs.contains (.ander true)
+
+/-- **Een fout in het register herstel je niet door naar de statuten te wijzen.** Alleen met ander, overtuigend
+bewijs kan de rechtspersoon de fout inroepen. -/
+theorem art2_6_lid3_bewijs :
+    art2_6_registergebrekInroepbaar (art2_6_kennisBewezen [.juistElders, .statutenOpenbaar]) false = false ∧
+    art2_6_registergebrekInroepbaar (art2_6_kennisBewezen [.statutenOpenbaar, .ander false]) false = false ∧
+    art2_6_registergebrekInroepbaar (art2_6_kennisBewezen [.statutenOpenbaar, .ander true]) false = true := by decide
 
 /-- Art. 2:6 lid 4 en 5: de onkundige wederpartij kan onbekendheid slechts inroepen
 voor zover de wet dat toelaat, de voorgeschreven openbaarmaking niet geheel is
@@ -194,11 +243,22 @@ theorem art2_8_verschillendeMaatstaven :
     art2_8_regelToepasselijk true true false = true ∧
     art2_8_regelToepasselijk true true true = false := by decide
 
-/-- Art. 2:9 lid 1: alle niet aan anderen toebedeelde taken behoren tot de taak van
-de bestuurder. Jegens de rechtspersoon moet hij deze behoorlijk vervullen. -/
+/-- Aan wie een bestuurstaak is overgelaten. -/
 @[artikel "2:9" 1]
-def art2_9_taakNageleefd (aanAnderToebedeeld behoorlijkVervuld : Bool) : Bool :=
-  aanAnderToebedeeld || behoorlijkVervuld
+inductive Taaktoedeling where
+  | niet
+  /-- Aan een of meer andere bestuurders. `geregeld`: "bij of krachtens de wet of de statuten". -/
+  | andereBestuurder (geregeld : Bool)
+  /-- Aan iemand die geen bestuurder is, zoals een boekhouder. -/
+  | nietBestuurder
+  deriving DecidableEq, Repr
+
+/-- Art. 2:9 lid 1 en lid 2, eerste zin: "alle bestuurstaken die niet bij of krachtens de wet of de statuten aan een
+of meer andere bestuurders zijn toebedeeld" behoren tot de taak van de bestuurder, en hij moet ze behoorlijk
+vervullen. Voor "de algemene gang van zaken" blijft elke bestuurder verantwoordelijk, hoe de taken ook zijn verdeeld. -/
+@[artikel "2:9" 1, artikel "2:9" 2]
+def art2_9_taakNageleefd (algemeneGangVanZaken : Bool) (toedeling : Taaktoedeling) (behoorlijkVervuld : Bool) : Bool :=
+  (!algemeneGangVanZaken && toedeling == .andereBestuurder true) || behoorlijkVervuld
 
 /-- Art. 2:9 lid 2: een bestuurder is voor het geheel aansprakelijk bij onbehoorlijk
 bestuur. Hij ontkomt daaraan alleen als hem geen ernstig verwijt treft, mede gelet op
@@ -207,11 +267,15 @@ de taakverdeling, én hij niet nalatig was bij het afwenden van de gevolgen. -/
 def art2_9_aansprakelijk (onbehoorlijkBestuur ernstigVerwijt nalatigBijAfwenden : Bool) : Bool :=
   onbehoorlijkBestuur && (ernstigVerwijt || nalatigBijAfwenden)
 
-/-- Een taakverdeling kan van de eigen uitvoering ontslaan. De verantwoordelijkheid
-voor onbehoorlijk bestuur blijft bij nalaten om de gevolgen af te wenden. -/
+/-- Een taakverdeling volgens de statuten kan van de eigen uitvoering ontslaan. Een mondelinge afspraak met een
+medebestuurder of een boekhouder kan dat niet, en de algemene gang van zaken blijft van iedereen. De
+verantwoordelijkheid voor onbehoorlijk bestuur blijft bij nalaten om de gevolgen af te wenden. -/
 theorem art2_9_taakverdeling :
-    art2_9_taakNageleefd true false = true ∧
-    art2_9_taakNageleefd false false = false ∧
+    art2_9_taakNageleefd false (.andereBestuurder true) false = true ∧
+    art2_9_taakNageleefd false (.andereBestuurder false) false = false ∧
+    art2_9_taakNageleefd false .nietBestuurder false = false ∧ art2_9_taakNageleefd false .niet false = false ∧
+    art2_9_taakNageleefd true (.andereBestuurder true) false = false ∧
+    art2_9_taakNageleefd true .niet true = true ∧
     art2_9_aansprakelijk true false true = true ∧ art2_9_aansprakelijk true false false = false ∧
     art2_9_aansprakelijk false true true = false := by decide
 

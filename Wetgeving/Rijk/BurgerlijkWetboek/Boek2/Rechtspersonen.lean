@@ -62,14 +62,28 @@ structure Organisatie where
   deriving DecidableEq, Repr
 
 /-- Art. 2:26 lid 1 en 2: vereniging. Een notariële akte is niet vereist (vgl. 2:28, 2:30). -/
-@[artikel "2:26"]
+@[artikel "2:26" 1, artikel "2:26" 2]
 def art2_26_vereniging (o : Organisatie) : Bool :=
   o.heeftLeden && o.bepaaldDoel && !o.doelVanCooperatieOfOnderlinge && o.meerzijdigOpgericht
 
-/-- Art. 2:27 en 2:30 lid 1: statuten in een notariële akte, met de voorgeschreven inhoud. -/
-@[artikel "2:27"]
+/-- Art. 2:27 lid 1, 3 en 4: statuten in een notariële akte, met de voorgeschreven inhoud. De taal van de akte en de
+schriftelijke volmacht (lid 2) toetst `art2_28_statutenInAkte`. -/
+@[artikel "2:27" 1, artikel "2:27" 3, artikel "2:27" 4]
 def art2_27_statutenInAkte (o : Organisatie) : Bool :=
   o.notarieleAkte && o.statuten.any art2_27_lid4_volledig
+
+/-- Art. 2:30 lid 1: de vereniging heeft volledige rechtsbevoegdheid: haar statuten zijn "opgenomen in een notariële akte". Dat er iets aan
+de inhoud ontbreekt, doet daar niet aan af; de rechtbank kan haar dan ontbinden (art. 2:21 lid 1 onder b). -/
+@[artikel "2:30" 1]
+def art2_30_volledigRechtsbevoegd (o : Organisatie) : Bool := o.notarieleAkte && o.statuten.isSome
+
+/-- **Een vergeten bepaling in de akte kost een vereniging haar rechtsbevoegdheid niet.** Zonder akte heeft zij die niet, hoe volledig
+de statuten ook zijn. -/
+theorem art2_30_gebrekkigeStatuten (o : Organisatie) (s : Statuten) :
+    let zonderSaldo : Organisatie := { o with notarieleAkte := true, statuten := some { s with bestemmingSaldo := false } }
+    art2_30_volledigRechtsbevoegd zonderSaldo = true ∧ art2_27_statutenInAkte zonderSaldo = false ∧
+    art2_30_volledigRechtsbevoegd { o with notarieleAkte := false } = false := by
+  simp [art2_30_volledigRechtsbevoegd, art2_27_statutenInAkte, art2_27_lid4_volledig]
 
 /-- Art. 2:285 lid 1 met 2:286 lid 1 en 4: stichting. -/
 @[artikel "2:285" 1]

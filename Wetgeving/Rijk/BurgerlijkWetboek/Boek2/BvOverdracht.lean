@@ -177,7 +177,7 @@ theorem art2_198_tweeZinnen : let s : Stemrechtafspraak := { bepaald := true, vr
     art2_198_pandhouderStemt s true = false ∧ art2_88_stemtVruchtgebruiker s false false = true ∧ art2_88_stemtVruchtgebruiker {} true false = true ∧ art2_88_stemtVruchtgebruiker {} true true = false ∧
     beperktRechtOpAandeel true false true = true ∧ beperktRechtOpAandeel false false true = false ∧ art2_197_lid5_vergoeding 100 30 = 30 ∧ art2_197_lid5_vergoeding 100 200 = 100 := by decide
 
-/-- **Boek 3 vindt een beding genoeg om de pandhouder te laten stemmen, Boek 2 niet altijd**: kunnen de aandelen niet vrij aan de bank worden overgedragen, dan moet ook de vergadering (of het orgaan uit de statuten) het goedvinden. Bij het vruchtgebruik van art. 4:19 en 4:21 zeggen
+/-- **Bij pand op aandelen in een bv is een beding niet altijd genoeg.** Art. 3:247, waar een beding volstaat, geldt "Buiten de gevallen, geregeld in de artikelen 89 en 198 van Boek 2". Volgens art. 2:198: kunnen de aandelen niet vrij aan de bank worden overgedragen, dan moet ook de vergadering (of het orgaan uit de statuten) het goedvinden. Bij het vruchtgebruik van art. 4:19 en 4:21 zeggen
 art. 3:219 en 2:197 hetzelfde. -/
 theorem art2_198_en_3_247 (e : Bool) : art3_247_stemrechtPandhouder true = true ∧ art2_198_pandhouderStemt { bepaald := true } true = false ∧ art2_198_pandhouderStemt { bepaald := true, vrijOverdraagbaar := true } true = art3_247_stemrechtPandhouder true ∧
     art2_88_stemtVruchtgebruiker {} e false = (Vruchtgebruikhandeling.stemmen e).bevoegd := by cases e <;> decide
@@ -215,25 +215,37 @@ def UitkoopBv.genoeg (u : UitkoopBv) : Bool := u.basis.genoeg && decide (95 * u.
 @[artikel "2:201a" 1, artikel "2:201a" 4]
 def UitkoopBv.toewijsbaar (u : UitkoopBv) : Bool := u.genoeg && u.basis.toewijsbaar
 
-/-- Art. 2:201a lid 3: bij verstek onderzoekt de rechter zelf of de eisers de 95 procent van kapitaal en stemmen halen. -/
-@[artikel "2:201a" 3]
-def UitkoopBv.bijVerstek (u : UitkoopBv) (verstek : Bool) : Bool := if verstek then u.genoeg else u.toewijsbaar
+/-- Art. 2:201a lid 1, 3 en 4: de rechter mag toewijzen. Bij verstek moet hij ambtshalve onderzoeken of de eisers de 95 procent van kapitaal en stemmen halen; de afwijzingsgronden van lid 4 blijven gelden. -/
+@[artikel "2:201a" 3, artikel "2:201a" 4]
+def UitkoopBv.magToewijzen (u : UitkoopBv) (verstek ambtshalveOnderzocht : Bool) : Bool :=
+  u.toewijsbaar && art2_92a_lid3_ambtshalve verstek ambtshalveOnderzocht
 
 -- Art. 2:201a lid 2 en 5–8 luiden als art. 2:92a lid 2 en 5–8.
 attribute [artikel "2:201a" 2] art2_92a_rechter
 attribute [artikel "2:201a" 5] art2_92a_prijs art2_92a_deskundigen
-attribute [artikel "2:201a" 6] art2_92a_lid6_veroordeling
-attribute [artikel "2:201a" 7] art2_92a_lid7_bekendgemaakt
-attribute [artikel "2:201a" 8] art2_92a_lid8_consignatie
+attribute [artikel "2:201a" 6] art2_92a_lid6_veroordeling art2_92a_lid6_kosten
+attribute [artikel "2:201a" 7] art2_92a_lid7_kennisgeving
+attribute [artikel "2:201a" 8] art2_92a_lid8_bevrijd art2_92a_lid8_consignatie art2_92a_lid8_bekendmaking
 
 /-- **Met 96 procent van het geld maar 94 procent van de stemmen kun je bij een bv niemand uitkopen, bij een nv wel.** Aandelen zonder stem tellen wel mee voor het kapitaal (art. 2:24d lid 2). -/
-theorem art2_201a_stemmen : let u : UitkoopBv := { basis := { kapitaalEisers := [96], geplaatst := 100 }, stemmenEisers := 95, stemmenTotaal := 100 }
-    u.toewijsbaar = true ∧ ({ u with stemmenEisers := 94 } : UitkoopBv).toewijsbaar = false ∧ ({ u with stemmenEisers := 9499, stemmenTotaal := 10000 } : UitkoopBv).toewijsbaar = false ∧ u.basis.toewijsbaar = true ∧ ({ u with basis := { u.basis with kapitaalEisers := [94] } } : UitkoopBv).toewijsbaar = false ∧ StemrechtVoorTelling.statutairStemloosBv.teltMee "201a" = true ∧
-    ({ u with basis := { u.basis with prioriteitsaandeel := true } } : UitkoopBv).toewijsbaar = false ∧ ({ u with basis := { u.basis with prioriteitsaandeel := true } } : UitkoopBv).bijVerstek true = true ∧ ({ u with basis := { u.basis with prioriteitsaandeel := true } } : UitkoopBv).bijVerstek false = false ∧
-    ({ u with stemmenEisers := 94 } : UitkoopBv).bijVerstek true = false ∧ ({ u with stemmenEisers := 94 } : UitkoopBv).bijVerstek false = false ∧ art2_92a_rechter 0 = some .ondernemingskamer ∧ art2_92a_deskundigen 2 = false ∧ art2_92a_lid8_consignatie true true true = ⟨true, true, false⟩ ∧
-    art2_92a_lid7_bekendgemaakt false true false = false ∧ art2_92a_lid6_veroordeling true false = (true, false) := by decide
+theorem art2_201a_stemmen : let u : UitkoopBv := { basis := { eisers := [{ kapitaal := 96 }], geplaatst := 100 }, stemmenEisers := 95, stemmenTotaal := 100 }
+    u.toewijsbaar = true ∧ ({ u with stemmenEisers := 94 } : UitkoopBv).toewijsbaar = false ∧ ({ u with stemmenEisers := 9499, stemmenTotaal := 10000 } : UitkoopBv).toewijsbaar = false ∧ u.basis.toewijsbaar = true ∧
+    ({ u with basis := { u.basis with eisers := [{ kapitaal := 94 }] } } : UitkoopBv).toewijsbaar = false ∧ StemrechtVoorTelling.statutairStemloosBv.teltMee "201a" = true ∧
+    ({ u with basis := { u.basis with aanEiser := false } } : UitkoopBv).toewijsbaar = false ∧
+    ({ u with basis := { u.basis with eisers := [{ kapitaal := 96, wettelijkStemloos := 30 }] } } : UitkoopBv).toewijsbaar = false ∧
+    ({ u with basis := { u.basis with prioriteitsaandeel := true } } : UitkoopBv).toewijsbaar = false := by decide
 
-/-- Zolang de prijs niet is betaald, loopt de wettelijke rente ook bij de bv door. -/
-theorem art2_201a_rente : art2_92a_prijs (fun _ => 600) 10000 (Datum.nr ⟨2025, 1, 1⟩) (Datum.nr ⟨2026, 1, 1⟩) none = 10600 := by decide +kernel
+/-- **Verstek maakt de uitkoop niet makkelijker**: de rechter onderzoekt dan zelf de 95 procent van kapitaal en stemmen, en een aandeel met
+bijzondere zeggenschap, ernstige schade of een afstand houdt de uitkoop ook dan tegen (art. 2:201a lid 3 en 4). -/
+theorem art2_201a_verstek : let u : UitkoopBv := { basis := { eisers := [{ kapitaal := 96 }], geplaatst := 100 }, stemmenEisers := 95, stemmenTotaal := 100 }
+    u.magToewijzen true true = true ∧ u.magToewijzen true false = false ∧ u.magToewijzen false false = true ∧
+    ({ u with stemmenEisers := 94 } : UitkoopBv).magToewijzen true true = false ∧
+    ({ u with basis := { u.basis with prioriteitsaandeel := true } } : UitkoopBv).magToewijzen true true = false ∧
+    ({ u with basis := { u.basis with ernstigeSchade := true } } : UitkoopBv).magToewijzen true true = false ∧
+    ({ u with basis := { u.basis with afstandGedaan := true } } : UitkoopBv).magToewijzen true true = false := by decide
+
+/-- Zolang en voor zover de prijs niet is betaald, loopt de wettelijke rente ook bij de bv door. -/
+theorem art2_201a_rente : let d := Datum.nr ⟨2025, 1, 1⟩; let o := Datum.nr ⟨2026, 1, 1⟩
+    art2_92a_prijs (fun _ => 600) 10000 d o [] [] = 10600 ∧ art2_92a_prijs (fun _ => 600) 10000 d o [] [(d, 5000)] = 5300 := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

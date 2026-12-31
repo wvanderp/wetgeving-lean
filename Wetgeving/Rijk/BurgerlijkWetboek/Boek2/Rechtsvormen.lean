@@ -28,6 +28,16 @@ def art2_3_rechtspersoon : Rechtsvorm → Bool
 
 /-! ## Coöperatie en onderlinge waarborgmaatschappij (art. 2:53) -/
 
+/-- Wie het bedrijf uitoefent waarin een vereniging met haar leden overeenkomsten sluit. -/
+@[artikel "2:53" 1, artikel "2:53" 2]
+inductive Bedrijfsuitoefening where
+  /-- "in het bedrijf dat zij … uitoefent" -/
+  | zelf
+  /-- "of doet uitoefenen" (alleen lid 1). -/
+  | doorAnder
+  | geen
+  deriving DecidableEq, Repr
+
 /-- Wat een vereniging volgens haar statuten voor haar leden doet. -/
 @[artikel "2:53" 1, artikel "2:53" 2]
 structure Ledenbedrijf where
@@ -37,17 +47,17 @@ structure Ledenbedrijf where
   overeenkomstenMetLeden : Bool
   /-- Die overeenkomsten zijn verzekeringen. -/
   verzekering : Bool
-  /-- In een bedrijf dat zij daarvoor ten behoeve van de leden uitoefent of laat uitoefenen. -/
-  bedrijf : Bool
+  /-- Het bedrijf dat daarvoor ten behoeve van de leden wordt uitgeoefend. -/
+  bedrijf : Bedrijfsuitoefening
   deriving DecidableEq, Repr
 
-/-- Art. 2:53 lid 1, tweede zin: het doel van een coöperatie. -/
+/-- Art. 2:53 lid 1, tweede zin: het doel van een coöperatie. Zij kan het bedrijf ook door een ander laten uitoefenen. -/
 @[artikel "2:53" 1]
-def Ledenbedrijf.cooperatiedoel (b : Ledenbedrijf) : Bool := b.stoffelijkeBehoeften && b.overeenkomstenMetLeden && !b.verzekering && b.bedrijf
+def Ledenbedrijf.cooperatiedoel (b : Ledenbedrijf) : Bool := b.stoffelijkeBehoeften && b.overeenkomstenMetLeden && !b.verzekering && b.bedrijf != .geen
 
-/-- Art. 2:53 lid 2, tweede zin: het doel van een onderlinge waarborgmaatschappij. -/
+/-- Art. 2:53 lid 2, tweede zin: het doel van een onderlinge waarborgmaatschappij: het verzekeringsbedrijf "dat zij … uitoefent", dus zelf. -/
 @[artikel "2:53" 2]
-def Ledenbedrijf.onderlingedoel (b : Ledenbedrijf) : Bool := b.overeenkomstenMetLeden && b.verzekering && b.bedrijf
+def Ledenbedrijf.onderlingedoel (b : Ledenbedrijf) : Bool := b.overeenkomstenMetLeden && b.verzekering && b.bedrijf == .zelf
 
 /-- Art. 2:53 lid 1: "een bij notariële akte als coöperatie opgerichte vereniging". `alsZodanig`: de akte noemt haar een coöperatie. -/
 @[artikel "2:53" 1]
@@ -59,22 +69,27 @@ def art2_53_lid1_cooperatie (o : Organisatie) (alsZodanig : Bool) (b : Ledenbedr
 def art2_53_lid2_onderlinge (o : Organisatie) (alsZodanig : Bool) (b : Ledenbedrijf) : Bool :=
   o.heeftLeden && o.meerzijdigOpgericht && o.notarieleAkte && alsZodanig && b.onderlingedoel
 
-/-- Art. 2:53 lid 3 en 4: mag zij ook met anderen dan leden zulke overeenkomsten sluiten? Een onderlinge alleen als haar leden geen tekorten
-hoeven aan te vullen. De leden mogen niet bijzaak worden. -/
+/-- Art. 2:53 lid 3 en 4: mag zij ook met anderen dan leden zulke overeenkomsten sluiten? Een onderlinge alleen als "iedere verplichting van leden of oud-leden
+om in de tekorten bij te dragen is uitgesloten". De leden mogen niet bijzaak worden. -/
 @[artikel "2:53" 3, artikel "2:53" 4]
-def art2_53_lid3_ookMetAnderen (inStatuten onderlinge bijdrageplicht ledenOndergeschikt : Bool) : Bool :=
-  inStatuten && !(onderlinge && bijdrageplicht) && !ledenOndergeschikt
+def art2_53_lid3_ookMetAnderen (inStatuten onderlinge ledenDragenBij oudLedenDragenBij ledenOndergeschikt : Bool) : Bool :=
+  inStatuten && !(onderlinge && (ledenDragenBij || oudLedenDragenBij)) && !ledenOndergeschikt
 
-/-- **Een coöperatie is geen gewone vereniging en ook geen onderlinge.** Art. 2:26 lid 2 sluit het doel van art. 2:53 uit. -/
+/-- **Een coöperatie is geen gewone vereniging en ook geen onderlinge.** Art. 2:26 lid 1 sluit het doel van art. 2:53 uit. -/
 theorem art2_53_sluitUit (o : Organisatie) (z z' : Bool) (b : Ledenbedrijf) (hd : o.doelVanCooperatieOfOnderlinge = (b.cooperatiedoel || b.onderlingedoel))
     (h : art2_53_lid1_cooperatie o z b = true) : art2_26_vereniging o = false ∧ art2_53_lid2_onderlinge o z' b = false ∧ art2_285_stichting o = false := by
   obtain ⟨s, c, v, w⟩ := b
   simp only [art2_53_lid1_cooperatie, Ledenbedrijf.cooperatiedoel, Bool.and_eq_true, Bool.not_eq_true'] at h
   simp_all [art2_26_vereniging, art2_53_lid2_onderlinge, art2_285_stichting, Ledenbedrijf.cooperatiedoel, Ledenbedrijf.onderlingedoel]
 
-/-- **Wie zijn leden kan laten bijbetalen, verzekert geen buitenstaanders.** Voor een coöperatie maakt die bijdrageplicht niet uit. -/
-theorem art2_53_lid3_bijdrageplicht (s o : Bool) : art2_53_lid3_ookMetAnderen s true true o = false ∧
-    art2_53_lid3_ookMetAnderen true false true false = true := by cases s <;> cases o <;> decide
+/-- **Een coöperatie mag het werk uitbesteden, een onderlinge moet zelf verzekeren.** Alleen lid 1 zegt "of doet uitoefenen". -/
+theorem art2_53_uitbesteden : (Ledenbedrijf.mk true true false .doorAnder).cooperatiedoel = true ∧ (Ledenbedrijf.mk true true false .geen).cooperatiedoel = false ∧
+    (Ledenbedrijf.mk true true true .doorAnder).onderlingedoel = false ∧ (Ledenbedrijf.mk true true true .zelf).onderlingedoel = true := by decide
+
+/-- **Wie zijn leden of oud-leden kan laten bijbetalen, verzekert geen buitenstaanders.** Voor een coöperatie maakt die bijdrageplicht niet uit. -/
+theorem art2_53_lid3_bijdrageplicht (s l o : Bool) : art2_53_lid3_ookMetAnderen s true true l o = false ∧ art2_53_lid3_ookMetAnderen s true l true o = false ∧
+    art2_53_lid3_ookMetAnderen true true false false false = true ∧ art2_53_lid3_ookMetAnderen true false true true false = true := by
+  cases s <;> cases l <;> cases o <;> decide
 
 /-! ## Naamloze en besloten vennootschap (art. 2:64 en 2:175) -/
 
@@ -94,6 +109,12 @@ structure Aandelenvennootschap where
   /-- Aan zo'n aandeel zit ook stemrecht vast. -/
   stemrechtBijAnder : Bool
   deriving DecidableEq, Repr
+
+/-- Art. 2:64 lid 2 en 2:175 lid 2, tweede zin: de akte is getekend "door iedere oprichter en door ieder die blijkens deze akte een
+of meer aandelen neemt". Personen zijn nummers; er is ten minste één oprichter. -/
+@[artikel "2:64" 2, artikel "2:175" 2]
+def akteDoorIederGetekend (oprichters nemers getekend : List Nat) : Bool :=
+  !oprichters.isEmpty && (oprichters ++ nemers).all getekend.contains
 
 /-- Art. 2:64: de naamloze vennootschap is "een rechtspersoon met een in overdraagbare aandelen verdeeld maatschappelijk kapitaal". -/
 @[artikel "2:64" 1, artikel "2:64" 2]
@@ -123,5 +144,25 @@ def aandeelhouderDraagtBij (teStorten gestort verlies : Nat) : Nat := min (teSto
 /-- **Wie zijn aandelen heeft volgestort, betaalt niets meer**, hoe groot het verlies ook is. -/
 theorem aandeelhouder_volgestort (s g v : Nat) (h : s ≤ g) : aandeelhouderDraagtBij s g v = 0 := by
   simp [aandeelhouderDraagtBij, Nat.sub_eq_zero_of_le h]
+
+/-- Waarom een schuldeiser van de vennootschap een aandeelhouder zelf aanspreekt. -/
+@[artikel "2:64" 1, artikel "2:175" 1]
+inductive Aandeelhoudersgrond where
+  /-- Alleen omdat hij aandelen heeft. -/
+  | aandeelhouder
+  /-- Een eigen grond, zoals een borgtocht of een onrechtmatige daad van hemzelf. -/
+  | eigenGrond
+  deriving DecidableEq, Repr
+
+/-- Art. 2:64 lid 1 en 2:175 lid 1: "Een aandeelhouder is niet persoonlijk aansprakelijk voor hetgeen in naam van de vennootschap wordt
+verricht". Uitkomst: wat de schuldeiser van een schuld van de vennootschap bij hem zelf kan halen. -/
+@[artikel "2:64" 1, artikel "2:175" 1]
+def Aandeelhoudersgrond.persoonlijkVerschuldigd (g : Aandeelhoudersgrond) (schuld : Nat) : Nat := if g == .eigenGrond then schuld else 0
+
+/-- **De leverancier van de vennootschap kan niet bij de aandeelhouder aankloppen**, ook niet als die zijn aandelen nog moet volstorten; die
+storting is hij aan de vennootschap verschuldigd. Wie borg staat, betaalt wel. -/
+theorem aandeelhouder_nietPersoonlijk (s : Nat) : Aandeelhoudersgrond.aandeelhouder.persoonlijkVerschuldigd s = 0 ∧
+    Aandeelhoudersgrond.eigenGrond.persoonlijkVerschuldigd s = s ∧ aandeelhouderDraagtBij 100 40 1000 = 60 := by
+  simp [Aandeelhoudersgrond.persoonlijkVerschuldigd, aandeelhouderDraagtBij]
 
 end Wetgeving.BurgerlijkWetboek

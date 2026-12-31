@@ -646,8 +646,9 @@ inductive Beperktgerechtigde where
   /-- Vruchtgebruiker, bij de nv (art. 2:88) of de bv (art. 2:197). `erfrechtelijk`: het vruchtgebruik van art. 4:19 of 4:21; `andersBepaald`: partijen
   of de kantonrechter bepaalden daarbij anders. -/
   | vruchtgebruiker (s : Stemrechtafspraak) (erfrechtelijk andersBepaald : Bool := false)
-  /-- Pandhouder bij de nv (art. 2:89). -/
-  | pandhouderNv (s : Stemrechtafspraak)
+  /-- Pandhouder bij de nv (art. 2:89). `stil`, `erkendOfBetekend`: een stil pand op beursaandelen geeft pas rechten na erkenning of
+  betekening (lid 6). -/
+  | pandhouderNv (s : Stemrechtafspraak) (stil erkendOfBetekend : Bool := false)
   /-- Pandhouder bij de bv (art. 2:198). `voorwaardeVervuld`: een opschortende voorwaarde is vervuld, of er is er geen. -/
   | pandhouderBv (s : Stemrechtafspraak) (voorwaardeVervuld : Bool)
   deriving DecidableEq, Repr
@@ -656,7 +657,7 @@ inductive Beperktgerechtigde where
 @[artikel "2:342" 1]
 def Beperktgerechtigde.stemt : Beperktgerechtigde → Bool
   | .vruchtgebruiker s erfrechtelijk andersBepaald => art2_88_stemtVruchtgebruiker s erfrechtelijk andersBepaald
-  | .pandhouderNv s => s.naarAnder
+  | .pandhouderNv s stil erkend => art2_89_pandhouderStemt s stil erkend
   | .pandhouderBv s voorwaardeVervuld => art2_198_pandhouderStemt s voorwaardeVervuld
 
 /-- Art. 2:342 lid 1: op verzoek van houders van ten minste een derde van het kapitaal kan de ondernemingskamer bevelen dat het stemrecht van
@@ -711,6 +712,8 @@ theorem art2_342_overgang : let b : Beperktgerechtigde := .vruchtgebruiker { bep
     kan gewoon 34 (.vruchtgebruiker {}) true = false ∧ kan gewoon 34 (.vruchtgebruiker {} true) true = true ∧
     kan gewoon 34 (.vruchtgebruiker {} true true) true = false ∧
     kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true }) true = true ∧
+    kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true } true) true = false ∧
+    kan gewoon 34 (.pandhouderNv { bepaald := true, vrijOverdraagbaar := true, overgegaan := some false }) true = false ∧
     kan gewoon 34 (.pandhouderBv { bepaald := true, vrijOverdraagbaar := true } false) true = false ∧
     art2_342_lid1_bevelen [] [] b true = false ∧ art2_342_lid3_stemtNog (.vruchtgebruiker {} true) true none 5 = true := by decide
 
@@ -804,8 +807,9 @@ def art2_343_lid1_nv (i : Inkoop) (t : Toetsbalans) (s : StatutenBijVerzoek) (aa
   let t' : Toetsbalans := { t with stand := s.stand t.stand }
   grootsteAantal (fun n =>
     let nominaal := n * nominaalPerAandeel
-    let gedacht : Inkoopmachtiging := { verleend := i.op, maanden := 0, maximum := nominaal }
-    ({ i with prijs := n * prijsPerAandeel, nominaal, statutenVerbieden := s.verbiedt n, machtiging := some gedacht } : Inkoop).toegestaan t') aantal
+    let prijs := n * prijsPerAandeel
+    let gedacht : Inkoopmachtiging := { verleend := i.op, maanden := 0, maximum := nominaal, prijsgrenzen := some (prijs, prijs) }
+    ({ i with prijs, nominaal, statutenVerbieden := s.verbiedt n, machtiging := some gedacht } : Inkoop).toegestaan t') aantal
 
 /-- Art. 2:343 lid 1, derde zin, bv: hetzelfde met art. 2:207. Alleen een verkrijging die geldig én toegestaan is (art. 2:207 lid 1, 2 en 4) wordt
 toegewezen. Of het bestuur moet voorzien dat de bv haar schulden niet kan blijven betalen, hangt af van het aantal: `nietBetalenVanaf` is het

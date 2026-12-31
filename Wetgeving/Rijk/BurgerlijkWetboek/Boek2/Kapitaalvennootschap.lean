@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Administratie
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
 
 /-!
@@ -27,7 +28,8 @@ theorem binnenTermijn_weekend : let d := Datum.nr ⟨2026, 10, 2⟩
 
 /-! ## Notering (art. 1:1 van de Wet op het financieel toezicht) -/
 
-/-- Waar aandelen of certificaten van een vennootschap worden verhandeld. Boek 2 trekt de kring per artikel anders. -/
+/-- Waar aandelen of certificaten van een vennootschap worden verhandeld. Boek 2 trekt de kring per artikel anders. Staan alleen certificaten
+genoteerd, dan zegt `Notering.metMedewerking` of dat meetelt voor de artikelen die medewerking van de vennootschap eisen. -/
 inductive Notering where
   | geen
   /-- Een gereglementeerde markt, zoals een effectenbeurs. -/
@@ -45,6 +47,17 @@ def Notering.beurs (n : Notering) : Bool := n == .gereglementeerdeMarkt
 /-- "een gereglementeerde markt of een multilaterale handelsfaciliteit … of een … vergelijkbaar systeem": de ruime kring, bijvoorbeeld in art. 2:86c, 2:98 en 2:114b. -/
 @[artikel "2:86c" 1, artikel "2:98" 2, artikel "2:114b" 1]
 def Notering.ruim (n : Notering) : Bool := n != .geen
+
+/-- "aandelen … of met medewerking van de vennootschap uitgegeven certificaten daarvan" (art. 2:113 lid 6, 2:135a lid 1 en 2:167 lid 1; art. 2:114b
+lid 10 stelt alleen zulke certificaten met aandelen gelijk): de notering die voor die artikelen telt. Art. 2:86c lid 1 en 2:98 lid 9 noemen
+certificaten zonder die eis. -/
+@[artikel "2:113" 6, artikel "2:114b" 10, artikel "2:135a" 1, artikel "2:167" 1]
+def Notering.metMedewerking (n : Notering) (aandelenGenoteerd certificatenMetMedewerking : Bool) : Notering :=
+  if aandelenGenoteerd || certificatenMetMedewerking then n else .geen
+
+/-- **Laat een aandeelhouder buiten de vennootschap om certificaten naar de beurs brengen, dan gelden de beursregels van art. 2:113 niet.** -/
+theorem notering_metMedewerking (n : Notering) : (n.metMedewerking false false).beurs = false ∧ (n.metMedewerking false false).ruim = false ∧
+    n.metMedewerking true false = n ∧ n.metMedewerking false true = n := by cases n <;> decide
 
 vereist WetOpHetFinancieelToezicht art "1:1" voor Notering omdat "wat een gereglementeerde markt en een multilaterale handelsfaciliteit is"
 
@@ -64,6 +77,8 @@ structure Stemming where
   kapitaalVoor : Nat := 0
   /-- Het kapitaal dat in de vergadering is vertegenwoordigd. -/
   vertegenwoordigd : Nat := 0
+  /-- "het gehele geplaatste kapitaal". Net als bij `vertegenwoordigd` tellen aandelen waarvoor volgens de wet geen stem kan worden uitgebracht niet mee, zoals
+  eigen aandelen van de vennootschap (art. 2:24d lid 1 en 2:118 lid 7); bij een bv ook stemrechtloze aandelen niet. -/
   geplaatst : Nat := 1
   deriving DecidableEq, Repr
 
@@ -160,7 +175,7 @@ def Uiting.volledigeNaam (u : Uiting) : Bool := u == .geschrift
 maximum (art. 2:58 lid 1 en 2:101 lid 1). -/
 @[artikel "2:58" 1, artikel "2:101" 1]
 def opmaakUiterlijk (eindeBoekjaar : Dag) (maanden maxVerlenging verleend : Nat) (bijzondereOmstandigheden : Bool) : Dag :=
-  Kalender.maandenLater eindeBoekjaar (maanden + if bijzondereOmstandigheden then min verleend maxVerlenging else 0)
+  maandenNaAfloop eindeBoekjaar (maanden + if bijzondereOmstandigheden then min verleend maxVerlenging else 0)
 
 /-- "Ten laste van de door de wet voorgeschreven reserves mag een tekort slechts worden gedelgd voor zover de wet dat toestaat" (art. 2:58 lid 4 en 2:104). Uitkomst: het
 deel van het tekort dat uit de reserves kan worden weggeboekt. -/

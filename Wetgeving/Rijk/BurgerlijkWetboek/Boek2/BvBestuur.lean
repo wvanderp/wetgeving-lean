@@ -58,7 +58,8 @@ attribute [artikel "2:239a" 3] alleenBesluiten
 
 -- Art. 2:240 en 2:241 luiden als art. 2:130 en 2:131.
 attribute [artikel "2:240" 1, artikel "2:240" 2, artikel "2:240" 3, artikel "2:240" 4] Ondertekenaar.bindt
-attribute [artikel "2:241"] Bestuurderszaak.bijRechtbank
+attribute [artikel "2:240" 1, artikel "2:240" 3] Ondertekenaar.bindtBinnenWet
+attribute [artikel "2:241"] Bestuurderszaak.bijRechtbank Bestuurderszaak.bevoegdeRechter
 
 /-- **Ook in een bv kan de directeur niet voorzitter van zijn eigen toezicht zijn**, en bindt hij de bv boven zijn interne grens. Zijn arbeidszaak komt niet bij de kantonrechter. -/
 theorem art2_239a_directeur (d : Dag) : taakverdelingGeldig true 1 1 true [.overig] [.toezicht, .voorzitterschap] = true ∧ taakverdelingGeldig true 1 1 true [.voorzitterschap] [.toezicht] = false ∧ art2_129a_lid2_besluitMee .bezoldigingUitvoerenden = false ∧ alleenBesluiten false true false true = false ∧
@@ -91,7 +92,7 @@ theorem art2_242_families : art2_242_benoemer false false (some { meebeslissen :
     art2_242_benoemer false true (some { meebeslissen := [1, 1] }) = some .raadVanCommissarissen ∧ art2_242_benoemer true false (some { meebeslissen := [1, 1] }) = none ∧ art2_242_benoemer false false none = some .algemeneVergadering ∧
     SoortBenoeming.toegestaan { meebeslissen := [1], vanafOprichting := false, stemming := { voor := 9, uitgebracht := 10, vertegenwoordigd := 100, geplaatst := 100 } } = false ∧ SoortBenoeming.toegestaan { meebeslissen := [1], vanafOprichting := false, stemming := { voor := 10, uitgebracht := 10, vertegenwoordigd := 100, geplaatst := 100 } } = true := by decide
 
--- Art. 2:242 lid 1, tweede zin: bij verdeelde taken zegt het besluit of iemand uitvoerend wordt, zoals art. 2:132 lid 1.
+-- Art. 2:242 lid 1, tweede zin: bij verdeelde taken zegt het besluit of iemand uitvoerend wordt, zoals art. 2:132 lid 1; niet als de raad van commissarissen volgens art. 2:272 benoemt (vierde zin).
 attribute [artikel "2:242" 1] art2_132_soortBepaald
 
 /-- Art. 2:242 lid 2 en 2:252 lid 1: de kandidaat is benoembaar: hij voldoet aan de eisen uit de statuten, of de vergadering zet ze opzij met een besluit zoals voor een statutenwijziging. -/
@@ -100,11 +101,16 @@ def voldoetAanKwaliteitseisBv (voldoet : Bool) (terzijde : Statutenwijziging) : 
 
 /-- **Een diploma-eis opzij zetten kan bij een bv met een gewone meerderheid, bij een nv alleen met twee derde.** Tenzij de statuten van de bv zelf een zwaardere meerderheid voor wijziging vragen. -/
 theorem art2_242_diploma : let s : Stemming := { voor := 6, uitgebracht := 10, kapitaalVoor := 60, vertegenwoordigd := 100, geplaatst := 100 }
-    voldoetAanKwaliteitseisBv false { stemming := s } = true ∧ voldoetAanKwaliteitseis false s = false ∧ voldoetAanKwaliteitseisBv false { stemming := s, beperking := some false } = false ∧ voldoetAanKwaliteitseisBv true { stemming := { s with voor := 0 } } = true ∧ art2_132_soortBepaald true none = false := by decide
+    voldoetAanKwaliteitseisBv false { stemming := s } = true ∧ voldoetAanKwaliteitseis false s = false ∧
+    voldoetAanKwaliteitseisBv false { stemming := s, beperking := some false } = false ∧
+    voldoetAanKwaliteitseisBv true { stemming := { s with voor := 0 } } = true ∧
+    art2_132_soortBepaald (art2_242_benoemer false false none) true none = false ∧
+    art2_132_soortBepaald (art2_242_benoemer false true none) true none = true := by decide
 
 -- Art. 2:242a en 2:252a luiden woordelijk als art. 2:132a en 2:142a; de grens van twee, vijf en het dubbele voorzitterschap gelden dus ook hier, en functies bij grote stichtingen (art. 2:297a) tellen mee.
 attribute [artikel "2:242a" 1, artikel "2:242a" 2] art2_132a_kanBestuurder
 attribute [artikel "2:252a" 1, artikel "2:252a" 2] art2_142a_kanCommissaris
+attribute [artikel "2:242a" 2, artikel "2:252a" 2] Benoemingsfunctie.kanKrijgen fondsfuncties
 attribute [artikel "2:242a" 3, artikel "2:252a" 3] besluitMetNietigBenoemde
 
 /-- Art. 2:243: de benoeming uit een voordracht. Lid 1–3 en 5: dezelfde regels als art. 2:133, ook als een soort benoemt; lid 4: niet als de raad van commissarissen benoemt. -/
@@ -130,51 +136,81 @@ attribute [artikel "2:244" 4, artikel "2:252" 4] beletregeling
 /-- **Een directeur die door één familie is gekozen, kan toch door iedereen samen worden ontslagen**, als de statuten van de bv dat zeggen. Schorsen kan de vergadering hem dan niet: de tekst noemt alleen ontslag. -/
 theorem art2_244_ontslag : art2_244_mag .soortvergadering .soortvergadering true none false false false = true ∧ art2_244_mag .algemeneVergadering .soortvergadering true none false false false = false ∧ art2_244_mag .algemeneVergadering .soortvergadering true (some .algemeneVergadering) false false false = true ∧
     art2_244_mag .algemeneVergadering .soortvergadering false (some .algemeneVergadering) false false false = false ∧ art2_244_mag .algemeneVergadering .raadVanCommissarissen true (some .algemeneVergadering) true false false = false ∧ art2_244_mag .bestuur .algemeneVergadering false none false true true = true ∧
-    ontslagdrempelToegestaan 3 2 2 1 = true ∧ ontslagdrempelToegestaan 4 3 2 1 = false ∧ herstelArbeidsovereenkomstMogelijk true = false ∧ beletregeling false true = (false, false) := by decide
+    ontslagdrempelToegestaan 3 2 2 1 = true ∧ ontslagdrempelToegestaan 4 3 2 1 = false ∧ herstelArbeidsovereenkomstMogelijk true = false ∧ beletregeling false true = (false, true) := by decide
 
-/-- Art. 2:245: het besluit over de beloning van een bestuurder is in orde: van de algemene vergadering, tenzij de statuten anders bepalen. Een bezoldigingsbeleid hoeft een bv niet te hebben, behalve als zij een bank is (lid 2: art. 2:135 geldt dan) of op een gereglementeerde
-markt staat (art. 2:187 noemt art. 2:135 lid 1 en 4). -/
+/-- Art. 2:245: het besluit over de beloning van een bestuurder is in orde: van de algemene vergadering, "Voor zover bij de statuten niet anders is
+bepaald". De statuten kunnen dus ook een buitenstaander aanwijzen, anders dan bij de nv ("een ander orgaan", art. 2:135 lid 4). Een bank volgt art. 2:135
+(lid 2). Op een gereglementeerde markt gelden art. 2:135 lid 1, 4 en 9 (art. 2:187): dan is er een beleid nodig en moet het een orgaan zijn. -/
 @[artikel "2:245" 1, artikel "2:245" 2]
 def art2_245_inOrde (b : Beloningsbesluit) (bank : Bool) (n : Notering) : Bool :=
-  if bank then b.inOrde else ({ b with aandelenregeling := none, binnenBeleid := b.binnenBeleid || !AanvullendNvArtikel.bezoldigingsbeleid.geldtVoorBv n } : Beloningsbesluit).inOrde
+  if bank then b.inOrde
+  else if AanvullendNvArtikel.bezoldigingsbeleid.geldtVoorBv n then ({ b with aandelenregeling := none } : Beloningsbesluit).inOrde
+  else b.door == b.aangewezen.getD .algemeneVergadering
 
 vereist WetOpHetFinancieelToezicht art "1:1" voor art2_245_inOrde omdat "art. 2:245 lid 2 en 2:415: een vergunning voor het bedrijf van bank"
 
 /-- **Een gewone bv kan haar directeur betalen wat de aandeelhouders willen, zonder beleid op papier.** Is de bv een bank, dan gelden de regels van de nv, en mag een ander orgaan geen aandelen weggeven zonder de vergadering. -/
-theorem art2_245_bank : let b : Beloningsbesluit := { door := .algemeneVergadering, binnenBeleid := false }; let r : Beloningsbesluit := { door := .raadVanCommissarissen, aangewezen := true, aandelenregeling := some false }
-    art2_245_inOrde b false .geen = true ∧ art2_245_inOrde b true .geen = false ∧ art2_245_inOrde b false .gereglementeerdeMarkt = false ∧ art2_245_inOrde r false .geen = true ∧ art2_245_inOrde r true .geen = false ∧ art2_245_inOrde { r with aangewezen := false } false .geen = false := by decide
+theorem art2_245_bank : let b : Beloningsbesluit := { door := .algemeneVergadering, binnenBeleid := false }; let r : Beloningsbesluit := { door := .raadVanCommissarissen, aangewezen := some .raadVanCommissarissen, aandelenregeling := some {} }
+    art2_245_inOrde b false .geen = true ∧ art2_245_inOrde b true .geen = false ∧
+    art2_245_inOrde b false .gereglementeerdeMarkt = false ∧ art2_245_inOrde r false .gereglementeerdeMarkt = true ∧
+    art2_245_inOrde { r with door := .buitenstaander, aangewezen := some .buitenstaander } false .geen = true ∧
+    art2_245_inOrde { r with door := .buitenstaander, aangewezen := some .buitenstaander } false .gereglementeerdeMarkt = false ∧ art2_245_inOrde r false .geen = true ∧
+    art2_245_inOrde r true .geen = false ∧ art2_245_inOrde { r with aangewezen := none } false .geen = false ∧
+    art2_245_inOrde { r with door := .algemeneVergadering } false .geen = false := by decide
 
 /-! ## Faillissement en aansprakelijkheid (art. 2:246–2:249) -/
 
--- Art. 2:246, 2:247 en 2:249 luiden als art. 2:136, 2:137 en 2:139.
+-- Art. 2:246 en 2:247 luiden als art. 2:136 en 2:137.
 attribute [artikel "2:246"] art2_136_magAangifte
 attribute [artikel "2:247" 1, artikel "2:247" 2] Zelfhandeling.geldigheid
-attribute [artikel "2:249", artikel "2:260"] Misleidendstuk.aansprakelijk
+attribute [artikel "2:247" 1] Zelfhandeling.metZichzelf alleAandelenInGemeenschap
 -- Art. 2:248 lid 1–9 luiden als art. 2:138 lid 1–9, en lid 10 verklaart art. 2:138 lid 10 van toepassing.
-attribute [artikel "2:248" 1, artikel "2:248" 2] Bestuursbeleid.aansprakelijk
-attribute [artikel "2:248" 2] Bestuursbeleid.verzuim
+attribute [artikel "2:248" 1, artikel "2:248" 2, artikel "2:248" 6] Bestuursbeleid.aansprakelijk
+attribute [artikel "2:248" 2] Bestuursbeleid.verzuim Cijferplicht.geschondenOp Cijferverzuim.telt
 attribute [artikel "2:248" 3, artikel "2:248" 7] Aangesprokene.meeAansprakelijk
 attribute [artikel "2:248" 1, artikel "2:248" 4, artikel "2:248" 6] art2_138_bedrag
 attribute [artikel "2:248" 4] Matigingsgrond.voorAllen
 attribute [artikel "2:248" 5] art2_138_lid5_staat
 attribute [artikel "2:248" 6] art2_138_binnenDrieJaar
 attribute [artikel "2:248" 8] art2_138_lid8_ookArt9
-attribute [artikel "2:248" 9] Wegmaking.vernietigdVoor
+attribute [artikel "2:248" 9] Wegmaking.vernietigdVoor Wegmaking.vernietigdTegenDerde
 attribute [artikel "2:248" 10] art2_138_lid10_verzoek
 
+/-- Art. 2:249 en 2:260: deze bestuurder of commissaris van een bv is aansprakelijk voor een misleidend stuk, zoals bij de nv (art. 2:139 en
+2:150), met twee verschillen. Tussentijdse cijfers en bestuursverslag tellen alleen "voor zover deze bekend zijn gemaakt", en een commissaris
+staat alleen in voor "de openbaar gemaakte jaarrekening". Leeskeuze: "deze" slaat niet op de jaarrekening, zodat een bestuurder ook voor een niet
+gepubliceerde jaarrekening instaat; andere lezing: op alle drie. -/
+@[artikel "2:249", artikel "2:260"]
+def Misleidendstuk.aansprakelijkBv (m : Misleidendstuk) (bekendgemaakt commissaris bewijstNietTeWijten : Bool) : Bool :=
+  m.aansprakelijk commissaris bewijstNietTeWijten && (bekendgemaakt || (m == .jaarrekening && !commissaris))
+
+/-- **Liet een bv haar misleidende jaarrekening alleen aan de bank zien, dan kan die de bestuurder aanspreken, maar niet de commissaris.** Voor een
+bestuursverslag dat de deur niet uitging, staat bij een bv niemand in; bij een nv de bestuurder wel. -/
+theorem art2_249_nietGepubliceerd (c : Bool) : Misleidendstuk.jaarrekening.aansprakelijkBv false false false = true ∧
+    Misleidendstuk.jaarrekening.aansprakelijkBv false true false = false ∧ Misleidendstuk.jaarrekening.aansprakelijkBv true c false = true ∧
+    Misleidendstuk.bestuursverslag.aansprakelijkBv false c false = false ∧ Misleidendstuk.bestuursverslag.aansprakelijkBv true false false = true ∧
+    Misleidendstuk.bestuursverslag.aansprakelijk false false = true ∧ Misleidendstuk.jaarrekening.aansprakelijkBv true c true = false ∧
+    (Misleidendstuk.tussentijdseCijfers true).aansprakelijkBv true true false = false := by cases c <;> decide
+
 /-- **Een bv die haar jaarrekening nooit publiceerde en failliet gaat, sleept haar bestuurder mee.** Dat geldt ook voor een bv met één cent kapitaal en ook als de aandeelhouders hem kwijting gaven. -/
-theorem art2_248_nooitGepubliceerd (k : Bool) (v : Nat) : let b : Bestuursbeleid := { publicatie := some (Datum.nr ⟨2024, 12, 31⟩, none) }
+theorem art2_248_nooitGepubliceerd (k : Bool) (v : Nat) : let b : Bestuursbeleid := { failliet := Datum.nr ⟨2026, 9, 1⟩, cijfers := [{ plicht := .publicatie (Datum.nr ⟨2024, 12, 31⟩) none none }] }
     b.verzuim = true ∧ b.aansprakelijk = true ∧ ({ b with belangrijkeOorzaak := some false } : Bestuursbeleid).aansprakelijk = false ∧ Aangesprokene.meeAansprakelijk { bestuurder := false, feitelijkBeleidsbepaler := true } = true ∧ art2_138_bedrag 1000 400 none none v k = 600 ∧ Matigingsgrond.tijdInFunctie.voorAllen = false ∧ art2_138_lid5_staat false = true ∧
-    art2_138_binnenDrieJaar (Datum.nr ⟨2023, 8, 31⟩) (Datum.nr ⟨2026, 9, 1⟩) = false ∧ art2_138_lid8_ookArt9 true true false false = true ∧ Wegmaking.vernietigdVoor {} 300 200 = 200 ∧ art2_138_lid10_verzoek true true true false false = true := by
+    art2_138_binnenDrieJaar (Datum.nr ⟨2023, 8, 31⟩) (Datum.nr ⟨2026, 9, 1⟩) = false ∧
+    art2_138_lid8_ookArt9 true true false false = true ∧ Wegmaking.vernietigdVoor {} true 300 200 = 200 ∧
+    art2_138_lid10_verzoek true true true false false = true := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide, ?_, rfl, rfl, by decide +kernel, by decide, by decide, by decide⟩
   simp [art2_138_bedrag, VerdelingAansprakelijkheid.teVorderen]
 
 /-- **Ook wie zijn bv verder netjes bestuurde, kan voor één dividend te veel betalen.** Zonder kennelijk onbehoorlijk bestuur is er geen aansprakelijkheid volgens art. 2:248, maar art. 2:216 lid 3 laat hem dan nog het tekort door die uitkering vergoeden. -/
-theorem art2_248_en_216 : Bestuursbeleid.aansprakelijk {} = false ∧ tekortVanBestuurder 500 true true {} = 500 := by decide +kernel
+theorem art2_248_en_216 (f : Dag) : Bestuursbeleid.aansprakelijk { failliet := f } = false ∧
+    tekortVanBestuurder 500 true true {} = 500 := ⟨rfl, by decide +kernel⟩
 
 /-- **De enige aandeelhouder van een bv die met zichzelf handelt, zet het op papier**, of de curator kan het ongedaan maken. Zijn bestuur mag het faillissement niet zonder de vergadering aanvragen, tenzij de statuten het toelaten. -/
 theorem art2_247_papier : Zelfhandeling.geldigheid { bezit := [{ houder := 1, aandelen := 100 }] } = .vernietigbaar ∧ Zelfhandeling.geldigheid { bezit := [{ houder := 1, aandelen := 100 }], schriftelijk := true } = .geldig ∧ Zelfhandeling.geldigheid { bezit := [{ houder := 1, aandelen := 100 }], gewoneBedrijfsuitoefening := true } = .geldig ∧
-    art2_136_magAangifte false false = false ∧ Misleidendstuk.tussentijdseCijfers.aansprakelijk false false = true ∧ Misleidendstuk.tussentijdseCijfers.aansprakelijk true false = false ∧ Misleidendstuk.jaarrekening.aansprakelijk true false = true := by decide
+    art2_136_magAangifte false false = false ∧
+    (Misleidendstuk.tussentijdseCijfers true).aansprakelijkBv true false false = true ∧
+    (Misleidendstuk.tussentijdseCijfers true).aansprakelijkBv true true false = false ∧
+    Misleidendstuk.jaarrekening.aansprakelijkBv true true false = true := by decide
 
 /-! ## De raad van commissarissen (art. 2:250–2:259) -/
 
@@ -186,7 +222,7 @@ attribute [artikel "2:250" 4] meervoudigStemrecht
 attribute [artikel "2:250" 5] beslisserBijBelang
 attribute [artikel "2:251" 1, artikel "2:251" 2] art2_141_geinformeerd
 attribute [artikel "2:252" 3] art2_142_lid3_volledig
-attribute [artikel "2:259"] art2_149_commissaris Bestuurderszaak.bijRechtbank
+attribute [artikel "2:259"] art2_149_commissaris Bestuurderszaak.bijRechtbank Bestuurderszaak.bevoegdeRechter
 
 /-- Art. 2:253: anderen dan de algemene vergadering of een soort mogen zoveel commissarissen benoemen: hooguit een derde, volgens de statuten, en niet onder het structuurregime. Wat een soort benoemt, telt niet als "anderen", maar iedere aandeelhouder met stemrecht houdt invloed
 op ten minste één zetel. -/
@@ -222,8 +258,11 @@ theorem art2_253_derde : let i : SoortBenoeming := { meebeslissen := [1, 1] }
     art2_142_lid3_volledig true false true false false = false := by decide
 
 /-- **Een commissaris van een bv die nooit om stukken vroeg, is niet beter af dan een die ze kreeg en niet las.** Het bestuur moet hem elk jaar schriftelijk informeren, en in faillissement staat hij voor zijn toezicht in zoals een bestuurder. -/
-theorem art2_259_stukken : let d := Datum.nr ⟨2025, 6, 1⟩; let slecht : Bestuursbeleid := { kennelijkOnbehoorlijk := true, belangrijkeOorzaak := some true }
-    art2_141_geinformeerd true (some d) (Datum.nr ⟨2026, 6, 2⟩) = false ∧ art2_141_geinformeerd true (some d) (Datum.nr ⟨2026, 6, 1⟩) = true ∧ art2_149_commissaris slecht true false {} = (true, true) ∧ art2_149_commissaris slecht false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧
+theorem art2_259_stukken : let d := Datum.nr ⟨2025, 6, 1⟩; let slecht : Bestuursbeleid := { failliet := d, kennelijkOnbehoorlijk := some (d - 1), belangrijkeOorzaak := some true }
+    art2_141_geinformeerd true (some d) (Datum.nr ⟨2026, 6, 2⟩) = false ∧
+    art2_141_geinformeerd true (some d) (Datum.nr ⟨2026, 6, 1⟩) = true ∧
+    art2_149_commissaris slecht false true false {} = (true, true) ∧
+    art2_149_commissaris slecht true false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧
     Toezichttaak.advies.vanRaad = true ∧ (Toezichttaak.andere false).vanRaad = false := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

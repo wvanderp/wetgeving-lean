@@ -69,6 +69,18 @@ theorem art2_20_lid5_grenzen (b : Verbodsbevel) (op : Dag) : (b.gegevenAan = .an
   · intro h; simp [Verbodsbevel.geldt, h]
   · intro d h hd; simp [Verbodsbevel.geldt, h, Nat.not_lt.2 hd]
 
+/-- Art. 2:20 lid 6: werkt de verbodenverklaring op deze dag? Zij is "uitvoerbaar bij voorraad", en "Het instellen van een
+rechtsmiddel schorst de werking niet". Zij eindigt pas als een hogere rechter haar vernietigt. -/
+@[artikel "2:20" 6]
+def art2_20_lid6_verklaringWerkt (uitgesproken : Dag) (_rechtsmiddelIngesteld : Bool) (vernietigd : Option Dag) (op : Dag) : Bool :=
+  decide (uitgesproken ≤ op) && vernietigd.all (op < ·)
+
+/-- **In hoger beroep gaan houdt het verbod niet tegen, het beroep winnen wel.** -/
+theorem art2_20_lid6_hogerBeroep (d : Dag) (r : Bool) : art2_20_lid6_verklaringWerkt d r none (d + 100) = true ∧
+    art2_20_lid6_verklaringWerkt d r (some (d + 50)) (d + 49) = true ∧ art2_20_lid6_verklaringWerkt d r (some (d + 50)) (d + 50) = false ∧
+    art2_20_lid6_verklaringWerkt (d + 1) r none d = false := by
+  simp [art2_20_lid6_verklaringWerkt]
+
 /-- Waar een rechtspersoon op een sanctielijst staat (art. 2:20 lid 4). -/
 @[artikel "2:20" 4]
 inductive Sanctielijst where

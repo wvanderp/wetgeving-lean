@@ -33,8 +33,8 @@ inductive Bestuurstaak where
 @[artikel "2:129a" 1, artikel "2:44a" 1]
 def Bestuurstaak.aanUitvoerende (t : Bestuurstaak) : Bool := !([Bestuurstaak.voorzitterschap, .voordrachtBestuurder, .bezoldigingUitvoerenden].contains t)
 
-/-- Art. 2:129a lid 1: de verdeling van taken is geldig: de statuten maken haar mogelijk, er is van beide soorten ten minste één bestuurder, de niet uitvoerende zijn mensen en
-houden het toezicht, en de uitvoerende krijgen niets wat hun niet kan worden gegeven. -/
+/-- Art. 2:44a lid 1 en 2:129a lid 1: de verdeling van taken is geldig: de statuten maken haar mogelijk, er is van beide soorten ten minste één bestuurder, de niet uitvoerende zijn mensen en
+houden als groep het toezicht (wie van hen dat doet, zegt de lijst niet), en de uitvoerende krijgen niets wat hun niet kan worden gegeven. -/
 @[artikel "2:129a" 1, artikel "2:44a" 1]
 def taakverdelingGeldig (inStatuten : Bool) (uitvoerend nietUitvoerend : Nat) (nietUitvoerendenNatuurlijk : Bool) (takenUitvoerend takenNietUitvoerend : List Bestuurstaak) : Bool :=
   inStatuten && decide (1 ≤ uitvoerend ∧ 1 ≤ nietUitvoerend) && nietUitvoerendenNatuurlijk && takenNietUitvoerend.contains .toezicht &&
@@ -48,9 +48,9 @@ def art2_129a_lid2_besluitMee : Bestuurstaak → Bool
 
 vereist WetToezichtAccountantsorganisaties art "27" voor art2_129a_lid2_besluitMee omdat "art. 2:129a lid 2: wat een externe accountant is"
 
-/-- Art. 2:44a lid 2 en 2:129a lid 3: een of meer bestuurders kunnen rechtsgeldig alleen besluiten over een zaak die tot hun taak hoort. `bijStatuten`: de statuten zeggen het zelf;
+/-- Art. 2:129a lid 3 (en 2:44a lid 2 zodra dat geldt, zie `art2_44a_lid2_alleenBesluiten`): een of meer bestuurders kunnen rechtsgeldig alleen besluiten over een zaak die tot hun taak hoort. `bijStatuten`: de statuten zeggen het zelf;
 anders moet een regeling krachtens de statuten schriftelijk zijn. -/
-@[artikel "2:129a" 3, artikel "2:44a" 2]
+@[artikel "2:129a" 3]
 def alleenBesluiten (bijStatuten krachtensStatuten schriftelijk hoortBijTaak : Bool) : Bool := (bijStatuten || (krachtensStatuten && schriftelijk)) && hoortBijTaak
 
 /-- **De directeur kan niet de voorzitter zijn die op hem let, en ook niet zijn eigen loon bepalen.** Een bv als niet uitvoerende bestuurder kan niet, en het toezicht blijft bij de
@@ -72,21 +72,38 @@ theorem alleenBesluiten_schriftelijk (s : Bool) : alleenBesluiten false true fal
 @[artikel "2:44a", artikel "2:63k"]
 def art2_44a_inwerking : Option Datum := none
 
+/-- Art. 2:44a geldt op deze dag. -/
+@[artikel "2:44a"]
+def art2_44a_geldt (op : Datum) : Bool := art2_44a_inwerking.any (·.nr ≤ op.nr)
+
 /-- Art. 2:44a lid 1: de vereniging kan de taken op deze dag zo verdelen. -/
 @[artikel "2:44a" 1]
 def art2_44a_magVerdelen (op : Datum) (inStatuten : Bool) (uitvoerend nietUitvoerend : Nat) (natuurlijk : Bool) (tu tn : List Bestuurstaak) : Bool :=
-  art2_44a_inwerking.any (·.nr ≤ op.nr) && taakverdelingGeldig inStatuten uitvoerend nietUitvoerend natuurlijk tu tn
+  art2_44a_geldt op && taakverdelingGeldig inStatuten uitvoerend nietUitvoerend natuurlijk tu tn
 
-/-- Art. 2:44a lid 4: een uitvoerende bestuurder besluit hierover mee. Anders dan art. 2:129a lid 2 noemt het lid de accountantsopdracht niet. -/
+/-- Art. 2:44a lid 2: een bestuurder van een vereniging kan op deze dag alleen besluiten over een zaak die tot zijn taak hoort. -/
+@[artikel "2:44a" 2]
+def art2_44a_lid2_alleenBesluiten (op : Datum) (bijStatuten krachtensStatuten schriftelijk hoortBijTaak : Bool) : Bool :=
+  art2_44a_geldt op && alleenBesluiten bijStatuten krachtensStatuten schriftelijk hoortBijTaak
+
+/-- Art. 2:44a lid 4, zodra het geldt: een uitvoerende bestuurder besluit hierover mee. Anders dan art. 2:129a lid 2 noemt het lid de accountantsopdracht niet. -/
 @[artikel "2:44a" 4]
 def art2_44a_lid4_besluitMee (t : Bestuurstaak) : Bool := t != .bezoldigingUitvoerenden
 
-/-- Art. 2:44a lid 3 en 2:134 lid 1, tweede zin: het bestuur mag te allen tijde een uitvoerende bestuurder schorsen, naast wie hem benoemde. -/
-@[artikel "2:44a" 3, artikel "2:134" 1]
+/-- Art. 2:134 lid 1, tweede zin (en 2:44a lid 3 zodra dat geldt): het bestuur mag te allen tijde een uitvoerende bestuurder schorsen, naast wie hem benoemde. -/
+@[artikel "2:134" 1]
 def bestuurKanSchorsen (takenVerdeeld betrokkeneUitvoerend : Bool) : Bool := takenVerdeeld && betrokkeneUitvoerend
 
-/-- **Vandaag kan een vereniging nog geen toezichthouders in het bestuur zetten**, wat de statuten ook zeggen. Een raad van commissarissen kan wel (art. 2:47). -/
-theorem art2_44a_nogNiet (s n : Bool) (u v : Nat) (tu tn : List Bestuurstaak) : art2_44a_magVerdelen peildatum s u v n tu tn = false := rfl
+/-- Art. 2:44a lid 3: het bestuur van een vereniging kan op deze dag een uitvoerende bestuurder schorsen. -/
+@[artikel "2:44a" 3]
+def art2_44a_lid3_kanSchorsen (op : Datum) (takenVerdeeld betrokkeneUitvoerend : Bool) : Bool :=
+  art2_44a_geldt op && bestuurKanSchorsen takenVerdeeld betrokkeneUitvoerend
+
+/-- **Vandaag kan een vereniging nog geen toezichthouders in het bestuur zetten**, wat de statuten ook zeggen. Een raad van commissarissen kan wel (art. 2:47). Ook
+alleen besluiten en schorsen door het bestuur kunnen nog niet op art. 2:44a steunen; bij een nv kan dat al wel. -/
+theorem art2_44a_nogNiet (s n k : Bool) (u v : Nat) (tu tn : List Bestuurstaak) : art2_44a_magVerdelen peildatum s u v n tu tn = false ∧
+    art2_44a_lid2_alleenBesluiten peildatum true k n true = false ∧ alleenBesluiten true k n true = true ∧
+    art2_44a_lid3_kanSchorsen peildatum true true = false ∧ bestuurKanSchorsen true true = true := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Bij een vereniging mag de directeur straks wel meebeslissen over de accountant, bij een nv niet.** Over zijn loon in geen van beide. Schorsen kan het bestuur alleen een uitvoerende. -/
 theorem art2_44a_accountant (t : Bestuurstaak) : (art2_44a_lid4_besluitMee t = art2_129a_lid2_besluitMee t ↔ t ≠ .accountantsopdracht) ∧

@@ -29,21 +29,43 @@ attribute [artikel "2:191b" 2] art2_80b_lid2_opTijd
 /-- **Bij een bv kan de hele storting worden uitgesteld, bij een nv nooit meer dan drie vierde.** Verrekenen of kwijtschelden kan ook bij de bv niet. -/
 theorem art2_191_uitstel (n : Nat) (t : Tegenvordering) : art2_191_direct (4 * n) (4 * n) = 0 ∧ n ≤ ({ nominaal := 4 * n, koers := 4 * n, bedongenUitstel := 4 * n } : Aandeelneming).direct ∧ art2_191_direct (4 * n) 0 = 4 * n ∧
     (Stortingsverweer.verrekening t).slaagt = false ∧ (Stortingsverweer.kwijtgescholden false).slaagt = false ∧ (Stortingsverweer.kwijtgescholden true).slaagt = true := by
-  refine ⟨by simp [art2_191_direct], by simp only [Aandeelneming.direct]; omega, rfl, rfl, rfl, rfl⟩
+  refine ⟨by simp [art2_191_direct], by simp [Aandeelneming.direct, Aandeelneming.onderPari]; omega, rfl, rfl, rfl, rfl⟩
 
 /-- **Zonder stem en zonder winst blijft er niets over**: zo'n recht is geen aandeel. Een van beide is genoeg. -/
 theorem art2_190_niets : art2_190_aandeel false false = false ∧ art2_190_aandeel true false = true ∧ art2_190_aandeel false true = true := by decide
 
-/-- Art. 2:191a lid 1, 2 en 4 en 2:191b lid 1: deze storting kan. Bij een elektronische oprichting kan alleen inbreng in geld worden afgesproken. `Storting.toegestaan` geeft de regels die ook voor de nv gelden. -/
-@[artikel "2:191a" 1, artikel "2:191a" 2, artikel "2:191a" 4, artikel "2:191b" 1]
-def art2_191a_toegestaan (s : Storting) (bijElektronischeOprichting : Bool) : Bool :=
-  s.toegestaan && !(bijElektronischeOprichting && match s with | .inNatura .. | .werkOfDiensten => true | _ => false)
-
-/-- Art. 2:191a lid 2: storten in vreemd geld is toegestaan: bij de oprichting als de akte dat vermeldt, daarna met toestemming van de vennootschap, tenzij de statuten anders bepalen. -/
+/-- Art. 2:191a lid 2: storten "in een andere geldeenheid dan die waarin het nominale bedrag van de aandelen luidt" is toegestaan: bij de oprichting als de akte dat vermeldt, daarna met toestemming van de vennootschap, tenzij de statuten anders bepalen. -/
 @[artikel "2:191a" 2]
 def art2_191a_vreemdGeld (naOprichting inAkte toestemming : Bool) (statutenAnders : Option Bool) : Bool := if naOprichting then statutenAnders.getD toestemming else inAkte
 
-/-- Art. 2:191a lid 3: het bedrag in eurocent waarvoor is voldaan: altijd naar de koers op de dag van de storting. `koers`: eurocenten voor honderd eenheden. -/
+/-- Waarmee een aandeel in een bv wordt volgestort. -/
+@[artikel "2:191a" 1, artikel "2:191a" 2, artikel "2:191b" 1]
+inductive StortingBv where
+  /-- De munt van de storting en die van het nominale bedrag, als "EUR" of "USD"; de rest is als bij `Storting.vreemdGeld`. -/
+  | geld (munt muntAandeel : String) (naOprichting inAkte toestemming : Bool)
+  /-- Als bij `Storting.inNatura`. -/
+  | inNatura (overeengekomen waardeerbaar : Bool)
+  | werkOfDiensten
+  deriving DecidableEq, Repr
+
+/-- Art. 2:191a lid 1, 2 en 4 en 2:191b lid 1: deze storting kan. De maatstaf is de munt van het aandeel, dus op een dollaraandeel is de euro de andere munt. Bij een nv is dat altijd de euro of de
+gulden (art. 2:67 en 2:80a). Bij een elektronische oprichting kan alleen inbreng in geld worden afgesproken. -/
+@[artikel "2:191a" 1, artikel "2:191a" 2, artikel "2:191a" 4, artikel "2:191b" 1]
+def art2_191a_toegestaan (s : StortingBv) (bijElektronischeOprichting : Bool) (statutenAnders : Option Bool := none) : Bool := match s with
+  | .geld munt muntAandeel na akte toestemming => munt == muntAandeel || art2_191a_vreemdGeld na akte toestemming statutenAnders
+  | .inNatura o w => (Storting.inNatura o w).toegestaan && !bijElektronischeOprichting
+  | .werkOfDiensten => Storting.werkOfDiensten.toegestaan
+
+/-- **Wie euro's stort op een dollaraandeel, heeft ook toestemming nodig; wie dollars stort niet.** Bij de oprichting moet het in de akte staan. De statuten van een bv kunnen het vrij laten of
+verbieden; bij een nv blijft toestemming nodig. -/
+theorem art2_191a_dollaraandeel (e b : Bool) : art2_191a_toegestaan (.geld "USD" "USD" b false false) e = true ∧ art2_191a_toegestaan (.geld "EUR" "EUR" b false false) e = true ∧
+    art2_191a_toegestaan (.geld "EUR" "USD" true b false) e = false ∧ art2_191a_toegestaan (.geld "EUR" "USD" true b true) e = true ∧
+    art2_191a_toegestaan (.geld "EUR" "USD" false false b) e = false ∧ art2_191a_toegestaan (.geld "USD" "EUR" false true b) e = true ∧
+    art2_191a_toegestaan (.geld "USD" "EUR" true b false) e (some true) = true ∧ art2_191a_toegestaan (.geld "USD" "EUR" true b true) e (some false) = false ∧
+    (Storting.vreemdGeld true b false).toegestaan = false := by cases e <;> cases b <;> decide
+
+/-- Art. 2:191a lid 3: het bedrag waarvoor is voldaan, in centen van de munt van het aandeel: altijd naar de koers op de dag van de storting. `koers`: die centen voor honderd eenheden van de
+gestorte munt. -/
 @[artikel "2:191a" 3]
 def art2_191a_voldaan (bedrag : Nat) (koers : Dag → Nat) (gestortOp : Dag) : Nat := bedrag * koers gestortOp / 100
 
@@ -54,9 +76,9 @@ theorem art2_191a_dollars : let maart := Datum.nr ⟨2026, 3, 1⟩; let juni := 
 
 /-- **Een bv die je vanaf je bank opricht, kan niet met je bestelbus worden volgestort.** Bij een gewone akte kan dat wel. Werk beloven telt nergens. -/
 theorem art2_191a_bestelbus (e : Bool) (d : Dag) : art2_191a_toegestaan (.inNatura true true) true = false ∧ art2_191a_toegestaan (.inNatura true true) false = true ∧ art2_191a_toegestaan (.inNatura true false) false = false ∧ art2_191a_toegestaan (.inNatura false true) false = false ∧
-    art2_191a_toegestaan .euro e = true ∧ art2_191a_toegestaan (.vreemdGeld true) e = true ∧ art2_191a_toegestaan (.vreemdGeld false) e = false ∧ art2_191a_toegestaan .werkOfDiensten e = false ∧
+    art2_191a_toegestaan (.geld "EUR" "EUR" false false false) true = true ∧ art2_191a_toegestaan .werkOfDiensten e = false ∧
     art2_80b_lid2_opTijd d none (d + 30) false = false ∧ art2_80b_lid2_opTijd d (some (d + 30)) (d + 30) false = true := by
-  cases e <;> simp [art2_191a_toegestaan, Storting.toegestaan, art2_80b_lid2_opTijd]
+  cases e <;> simp [art2_191a_toegestaan, art2_191a_vreemdGeld, Storting.toegestaan, art2_80b_lid2_opTijd]
 
 -- Art. 2:193, eerste zin, en art. 2:84 geven vereffenaar en curator dezelfde bevoegdheid.
 attribute [artikel "2:193"] Opvrager.magInnen
@@ -95,8 +117,8 @@ structure Lastenregeling where
 @[artikel "2:192" 1, artikel "2:192" 2]
 def Lastenregeling.bindt (l : Lastenregeling) : Bool := l.stemdeIn && l.naBesluitVan.all (fun (o, genomen) => o.orgaan && genomen) && !l.ontheffingDoor.any (·.orgaan)
 
-/-- **De statuten van een bv kunnen je verplichten de vennootschap geld te lenen, die van een nv niet.** Bij een nv is de storting het maximum (art. 2:81). Wie niet instemde, zit er ook bij de bv niet aan vast. -/
-theorem art2_192_lenen : Lastenregeling.bindt { last := .verbintenis } = true ∧ Lastenregeling.bindt { last := .verbintenis, stemdeIn := false } = false ∧ art2_81_kanOpleggen 100 100 50 false = false ∧
+/-- **De statuten van een bv kunnen je verplichten de vennootschap geld te lenen, die van een nv niet.** Bij een nv is de storting de enige plicht die tegen iemands wil kan (art. 2:81). Wie niet instemde, zit er ook bij de bv niet aan vast. -/
+theorem art2_192_lenen : Lastenregeling.bindt { last := .verbintenis } = true ∧ Lastenregeling.bindt { last := .verbintenis, stemdeIn := false } = false ∧ art2_81_kanOpleggen .overig false = false ∧
     Lastenregeling.bindt { last := .eis, naBesluitVan := some (.bestuur, false) } = false ∧ Lastenregeling.bindt { last := .eis, naBesluitVan := some (.bestuur, true) } = true ∧ Lastenregeling.bindt { last := .eis, naBesluitVan := some (.buitenstaander, true) } = false ∧
     Lastenregeling.bindt { last := .aanbieden, ontheffingDoor := some .algemeneVergadering } = false ∧ Lastenregeling.bindt { last := .aanbieden, ontheffingDoor := some .buitenstaander } = true := by decide
 
@@ -240,30 +262,33 @@ def art2_196_vormGoed (l : Aandelenlevering) : Bool := ({ l with notering := .ge
 
 /-- Art. 2:196a lid 1: de verkrijger kan de rechten uit het aandeel uitoefenen: na erkenning, betekening of inschrijving, of als de bv zelf partij was. -/
 @[artikel "2:196a" 1]
-def art2_196a_rechtenUitoefenen (l : Aandelenlevering) (ingeschreven : Bool) : Bool := ({ l with notering := .geen, spoedigGenoteerd := false } : Aandelenlevering).rechtenUitoefenen ingeschreven
+def art2_196a_rechtenUitoefenen (l : Aandelenlevering) : Bool := ({ l with notering := .geen, spoedigGenoteerd := false } : Aandelenlevering).rechtenUitoefenen
 
 -- Art. 2:196 lid 2 en 2:196a lid 2 en 3 luiden als art. 2:86 lid 2 en 2:86a lid 2 en 3.
 attribute [artikel "2:196" 2] art2_86_lid2_volledig
-attribute [artikel "2:196a" 2] Erkenningswijze.plichtNagekomen
+attribute [artikel "2:196a" 2] Erkenningswijze.plichtNagekomen art2_86a_lid2_erkenningsdatum
 attribute [artikel "2:196a" 3] art2_86a_lid3_tegenwerpelijk
 
 /-- Art. 2:196b en 2:196c: de erkenning of betekening is geldig. Voor een aandeel is een notarieel afschrift nodig; voor een certificaat met vergaderrecht volstaat een afschrift van de akte van levering. -/
 @[artikel "2:196a" 2, artikel "2:196b" 1, artikel "2:196b" 2, artikel "2:196b" 3, artikel "2:196c"]
 def Erkenningswijze.geldigBv (e : Erkenningswijze) (certificaat : Bool) : Bool := match e with
-  | .opAfschrift n g => (Erkenningswijze.opAfschrift (n || certificaat) g).geldig
-  | .betekening n => (Erkenningswijze.betekening (n || certificaat)).geldig
+  | .opAfschrift s g => (certificaat && g) || (Erkenningswijze.opAfschrift s g).geldig
+  | .betekening s => certificaat || (Erkenningswijze.betekening s).geldig
   | e => e.geldig
 
 /-- **Aandelen in een bv gaan altijd langs de notaris, zelfs als zij op de beurs staan**; bij een nv valt die eis dan weg. Daarna moet de bv het nog weten voordat de koper kan stemmen. -/
-theorem art2_196_notaris (n : Notering) : art2_196_vormGoed { notering := n, erkendOfBetekend := true } = false ∧ Aandelenlevering.vormGoed { notering := .gereglementeerdeMarkt, erkendOfBetekend := true } = true ∧ art2_196_vormGoed { notering := n, notarieel := true } = true ∧
-    art2_196_vormGoed { bijOprichting := true } = true ∧ art2_196_vormGoed { spoedigGenoteerd := true, vennootschapPartij := true } = false ∧ art2_196a_rechtenUitoefenen { notering := n, notarieel := true } false = false ∧ art2_196a_rechtenUitoefenen { notering := n, notarieel := true } true = true ∧
-    art2_196a_rechtenUitoefenen { notering := n, erkendOfBetekend := true } true = false ∧ art2_196a_rechtenUitoefenen { spoedigGenoteerd := true, erkendOfBetekend := true } true = false ∧
-    art2_86_lid2_volledig false true [.titelEnVerkrijging, .aantalEnSoort, .vennootschap] = false := by cases n <;> decide
+theorem art2_196_notaris (n : Notering) : let e : Option Erkenningswijze := some .inAkte
+    let i : Option Erkenningswijze := some (.eigenBeweging true false true)
+    art2_196_vormGoed { notering := n, erkenning := e } = false ∧ Aandelenlevering.vormGoed { notering := .gereglementeerdeMarkt, erkenning := e } = true ∧ art2_196_vormGoed { notering := n, notarieel := true } = true ∧
+    art2_196_vormGoed { handeling := .uitgifte true } = true ∧ art2_196_vormGoed { notering := n, handeling := .uitgifte false } = false ∧ art2_196_vormGoed { spoedigGenoteerd := true, vennootschapPartij := true } = false ∧
+    art2_196a_rechtenUitoefenen { notering := n, notarieel := true } = false ∧ art2_196a_rechtenUitoefenen { notering := n, notarieel := true, erkenning := i } = true ∧
+    art2_196a_rechtenUitoefenen { notering := n, erkenning := i } = false ∧ art2_196a_rechtenUitoefenen { spoedigGenoteerd := true, erkenning := e } = false ∧
+    art2_86_lid2_volledig [{ rechtspersoon := true, vermeld := [.naam] }] [.titelEnVerkrijging, .aantalEnSoort, .vennootschap] = false := by cases n <;> decide
 
 /-- **Voor een certificaat is een gewone kopie genoeg, voor een aandeel niet.** Wie de overdracht niet laat inschrijven, kan haar niet inroepen tegen wie op het register vertrouwde. -/
-theorem art2_196c_kopie (b : Bool) : (Erkenningswijze.opAfschrift false true).geldigBv true = true ∧ (Erkenningswijze.opAfschrift false true).geldigBv false = false ∧ (Erkenningswijze.opAfschrift true false).geldigBv true = false ∧ (Erkenningswijze.opAfschrift true true).geldigBv false = true ∧
-    (Erkenningswijze.betekening false).geldigBv true = true ∧ (Erkenningswijze.betekening false).geldigBv false = false ∧ (Erkenningswijze.betekening true).geldigBv false = true ∧ (Erkenningswijze.eigenBeweging true true b).geldigBv b = false ∧ Erkenningswijze.inAkte.geldigBv b = true ∧
-    (Erkenningswijze.eigenBeweging true false false).plichtNagekomen = false ∧ art2_86a_lid3_tegenwerpelijk false true { kende := true } = false := by cases b <;> decide
+theorem art2_196c_kopie (b : Bool) : (Erkenningswijze.opAfschrift .gewoonAfschrift true).geldigBv true = true ∧ (Erkenningswijze.opAfschrift .gewoonAfschrift true).geldigBv false = false ∧ (Erkenningswijze.opAfschrift .notarieelAfschrift false).geldigBv true = false ∧ (Erkenningswijze.opAfschrift .notarieelAfschrift true).geldigBv false = true ∧
+    (Erkenningswijze.betekening .gewoonAfschrift).geldigBv true = true ∧ (Erkenningswijze.betekening .gewoonAfschrift).geldigBv false = false ∧ (Erkenningswijze.betekening .notarieelAfschrift).geldigBv false = true ∧ (Erkenningswijze.eigenBeweging true true b).geldigBv b = false ∧ Erkenningswijze.inAkte.geldigBv b = true ∧
+    (Erkenningswijze.eigenBeweging true false false).plichtNagekomen = false ∧ art2_86a_lid3_tegenwerpelijk false true true { kende := true } = false := by cases b <;> decide
 
 /-! ## Vorige houders, gelijke behandeling en certificaten aan toonder (art. 2:199, 2:201 en 2:202) -/
 
@@ -277,7 +302,7 @@ attribute [artikel "2:202"] art2_92b_certificaat
 
 /-- **Wie niet volgestorte bv-aandelen verkoopt, blijft nog een jaar na zijn ontslag aanspreekbaar**, en omdat bij een bv de hele storting kan worden uitgesteld, kan dat om het volle nominale bedrag gaan. -/
 theorem art2_199_volleBedrag (n : Nat) : let d := Datum.nr ⟨2026, 9, 1⟩
-    art2_90_blijftAansprakelijk (some d) true (Datum.nr ⟨2027, 9, 1⟩) = true ∧ art2_90_blijftAansprakelijk (some d) true (Datum.nr ⟨2027, 9, 2⟩) = false ∧ art2_90_lid2_verhaal (n - art2_191_direct n n) n = (0, n) := by
+    art2_90_blijftAansprakelijk (some { op := d }) (Datum.nr ⟨2027, 9, 1⟩) = true ∧ art2_90_blijftAansprakelijk (some { op := d }) (Datum.nr ⟨2027, 9, 2⟩) = false ∧ art2_90_lid2_verhaal (n - art2_191_direct n n) n = (0, n) := by
   refine ⟨by decide +kernel, by decide +kernel, by simp [art2_90_lid2_verhaal, art2_191_direct]⟩
 
 /-- **Gelijke aandelen, gelijke rechten, ook in een bv.** Een voorrecht moet in de statuten staan, en achter een certificaat aan toonder slaapt het aandeel. -/

@@ -15,7 +15,7 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-- Art. 2:140 lid 1: de nv heeft een geldige raad van commissarissen volgens haar statuten: niet naast één bestuur met niet uitvoerende bestuurders, en alleen met mensen als lid. Zo ook bij de vereniging (art. 2:47). -/
 @[artikel "2:140" 1]
-def art2_140_raad (inStatuten takenVerdeeld alleenMensen : Bool) (leden : Nat) : Bool := (art2_47_raad inStatuten takenVerdeeld alleenMensen leden false false false true true).1
+def art2_140_raad (inStatuten takenVerdeeld alleenMensen : Bool) (leden : Nat) : Bool := art2_47_bestaat inStatuten takenVerdeeld alleenMensen leden
 
 /-- Een taak of bevoegdheid van de raad. -/
 @[artikel "2:140" 2, artikel "2:140" 3]
@@ -67,7 +67,7 @@ def art2_142_lid2_benoemd (structuurregime : Bool) (bindendInStatuten : Bool) (k
 /-- Art. 2:142 lid 3: de voordracht of aanbeveling is volledig. Anders dan bij de vereniging (art. 2:47a lid 2) hoort het bedrag van zijn aandelen in de nv erbij. -/
 @[artikel "2:142" 3]
 def art2_142_lid3_volledig (gegevensEnBetrekkingen aandelenbezitGenoemd gemotiveerd herbenoeming functionerenMeegewogen : Bool) : Bool :=
-  aandelenbezitGenoemd && art2_47a_toets false false true gegevensEnBetrekkingen gemotiveerd herbenoeming functionerenMeegewogen
+  aandelenbezitGenoemd && art2_47a_voordracht gegevensEnBetrekkingen gemotiveerd herbenoeming functionerenMeegewogen
 
 /-- Art. 2:144 lid 1: wie een commissaris mag schorsen of ontslaan: wie hem benoemde. Onder het structuurregime ontslaat de ondernemingskamer of zegt de vergadering het vertrouwen in de hele raad op (art. 2:161 en 2:161a). -/
 @[artikel "2:144" 1]
@@ -80,14 +80,28 @@ theorem art2_143_derde : let nee : Stemming := { voor := 1, uitgebracht := 10, g
     art2_142_lid2_benoemd false true 1 nee nee = true ∧ art2_142_lid2_benoemd true true 1 nee nee = false ∧ art2_144_mag .algemeneVergadering .algemeneVergadering false = true ∧ art2_144_mag .algemeneVergadering .algemeneVergadering true = false ∧ art2_144_mag .bestuur .algemeneVergadering false = false := by
   decide
 
-/-- Art. 2:149: een commissaris is aansprakelijk zoals een bestuurder: tegenover de nv (art. 2:9) en in faillissement tegenover de boedel (art. 2:138), nu voor zijn toezicht. Uitkomst: (tegenover de nv, tegenover de boedel). -/
+/-- Art. 2:149: een commissaris is aansprakelijk zoals een bestuurder: tegenover de nv (art. 2:9) en in faillissement tegenover de boedel (art. 2:138), nu voor zijn toezicht. Uitkomst: (tegenover de nv, tegenover de boedel). Voor de nv is onbehoorlijk
+toezicht genoeg (`onbehoorlijk`); alleen art. 2:138 vraagt dat het "kennelijk" onbehoorlijk is. -/
 @[artikel "2:149"]
-def art2_149_commissaris (toezicht : Bestuursbeleid) (ernstigVerwijt nalatig : Bool) (a : Aangesprokene) : Bool × Bool := (art2_9_aansprakelijk toezicht.kennelijkOnbehoorlijk ernstigVerwijt nalatig, toezicht.aansprakelijk && a.meeAansprakelijk)
+def art2_149_commissaris (toezicht : Bestuursbeleid) (onbehoorlijk ernstigVerwijt nalatig : Bool)
+    (a : Aangesprokene) : Bool × Bool :=
+  (art2_9_aansprakelijk (onbehoorlijk || toezicht.kennelijkOnbehoorlijk.isSome) ernstigVerwijt nalatig,
+    toezicht.aansprakelijk && a.meeAansprakelijk)
 
-/-- **Een commissaris die wegkeek, betaalt mee aan het tekort.** Hij ontkomt als hij bewijst dat het hem niet valt te verwijten en dat hij ingreep. Ook voor zijn zaak is de rechtbank bevoegd en niet de kantonrechter. -/
-theorem art2_149_wegkijken : let slecht : Bestuursbeleid := { kennelijkOnbehoorlijk := true, belangrijkeOorzaak := some true }
-    art2_149_commissaris slecht true false {} = (true, true) ∧ art2_149_commissaris slecht false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧ art2_149_commissaris { kennelijkOnbehoorlijk := true } true false {} = (true, false) ∧ art2_149_commissaris {} true true {} = (false, false) := by
-  decide
+-- Art. 2:149 verklaart ook art. 2:131 van overeenkomstige toepassing: de rechter voor een zaak tegen een commissaris.
+attribute [artikel "2:149"] Bestuurderszaak.bijRechtbank Bestuurderszaak.bevoegdeRechter
+
+/-- **Een commissaris die wegkeek, betaalt mee aan het tekort.** Hij ontkomt als hij bewijst dat het hem niet valt te verwijten en dat hij ingreep. Was zijn toezicht onbehoorlijk maar niet kennelijk, dan betaalt hij alleen de nv. Een vordering van meer dan € 25.000 komt bij de rechtbank en niet
+bij de kantonrechter. -/
+theorem art2_149_wegkijken : let f := Datum.nr ⟨2026, 9, 1⟩; let slecht : Bestuursbeleid := { failliet := f, kennelijkOnbehoorlijk := some (f - 1), belangrijkeOorzaak := some true }
+    art2_149_commissaris slecht false true false {} = (true, true) ∧
+    art2_149_commissaris slecht true false false { nietTeWijten := true, nietNalatig := true } = (false, false) ∧
+    art2_149_commissaris { failliet := f, kennelijkOnbehoorlijk := some (f - 1) } false true false {} = (true, false) ∧
+    art2_149_commissaris { failliet := f } true true false {} = (true, false) ∧
+    art2_149_commissaris { failliet := f } false true true {} = (false, false) ∧
+    (Bestuurderszaak.vordering (some 2500001)).bevoegdeRechter 1 1 false = true ∧
+    (Bestuurderszaak.vordering (some 2500001)).bevoegdeRechter 1 1 true = false := by
+  decide +kernel
 
 /-! ## Vrouwen en mannen (art. 2:142b en 2:166) -/
 
@@ -179,7 +193,7 @@ structure Zetelbeleid where
 def Zetelbeleid.voldoet (z : Zetelbeleid) (jaren : List Jaarcijfers) (quotumGeldt : Bool) (eindeBoekjaar : Dag) : Bool :=
   !grootVoorLimiet jaren || z.doorGroepshoofd ||
     ([Streefgroep.bestuur, .raadVanCommissarissen, .leidinggevenden].all (fun g => z.streefcijfers.contains g || (g == .raadVanCommissarissen && quotumGeldt) || (g != .leidinggevenden && z.gezamenlijkBijEenPersoon)) && z.passendEnAmbitieus && z.plan &&
-      z.verslagAanSer.any (· ≤ Kalender.maandenLater eindeBoekjaar 10))
+      z.verslagAanSer.any (· ≤ maandenNaAfloop eindeBoekjaar 10))
 
 vereist WetOpDeSociaalEconomischeRaad voor Zetelbeleid.voldoet omdat "art. 2:166 lid 4: het jaarlijkse verslag aan de raad"
 
@@ -279,7 +293,7 @@ theorem art2_170_dochter (d : Dag) : let t : PartijTransactie := { partij := .be
     t.goedkeuringDoor true false = none ∧ t.openbaarVoldaan d (some d) alles = true ∧ t.openbaarVoldaan d (some (d + 1)) alles = false ∧ t.openbaarVoldaan d none alles = false ∧ t.openbaarVoldaan d (some d) [.aardRelatie, .datum, .waarde, .beoordeling] = false ∧
     ({ t with voorwetenschap := false } : PartijTransactie).openbaarVoldaan d none [] = true ∧ art2_169_lid4_beslisser false [true, true] true false = .algemeneVergadering ∧ art2_169_lid4_beslisser false [true, false] true false = .raadVanCommissarissen ∧
     art2_169_lid4_beslisser true [true] true false = .raadVanCommissarissen ∧ art2_168_procedureDoor true = .bestuur ∧ art2_168_procedureDoor false = .raadVanCommissarissen := by
-  simp [PartijTransactie.goedkeuringDoor, PartijTransactie.openbaarVoldaan, PartijTransactie.bijzonder, VerbondenPartij.verbonden, art2_169_lid4_beslisser, beslisserBijBelang, art2_44_en_47_beslisser, art2_168_procedureDoor]
+  simp [PartijTransactie.goedkeuringDoor, PartijTransactie.openbaarVoldaan, PartijTransactie.bijzonder, VerbondenPartij.verbonden, art2_169_lid4_beslisser, beslisserBijBelang, art2_44_en_47_beslisser, Orgaanlid.doetMee, art2_168_procedureDoor]
 
 /-! ## Grenzen -/
 

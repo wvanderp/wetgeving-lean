@@ -6,8 +6,8 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Rechtsvormen
 Bron: BWBR0003045, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0003045/2026-07-01>
 
-Uitgewerkt zijn art. 2:360 lid 1 en 3, 2:361 lid 1 en 2, 2:362 lid 6, 2:392 lid 1 en 5, 2:393 lid 1 en 5–7, 2:396 lid 1 en 7, 2:397 lid 1, 2:398 lid 1 en 7
-en 2:405 lid 1. De microrechtspersoon en het meetellen van groepsmaatschappijen staan in ConsolidatieEnMicro.lean. Bedragen zijn hele euro's.
+Uitgewerkt zijn art. 2:360 lid 1 en 3, 2:361 lid 1 en 2, 2:362 lid 6, 2:392 lid 1 en 5, 2:393 lid 1 en 5–7, 2:396 lid 1 en 7, 2:397 lid 1, 2:398 lid 1 en 7,
+2:403 lid 3 en 2:405 lid 1. De microrechtspersoon en het meetellen van groepsmaatschappijen staan in ConsolidatieEnMicro.lean. Bedragen zijn hele euro's.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -182,6 +182,38 @@ hoeven de regels over de winst niet. -/
 @[artikel "2:392" 1, artikel "2:392" 5, artikel "2:396" 7]
 def OverigGegeven.verplicht (r : Rechtsvorm) (g : Grootte) (o : OverigGegeven) : Bool :=
   g != .klein && !(o == .winstbestemming && [Rechtsvorm.stichting, .vereniging].contains r)
+
+/-- Art. 2:403 lid 3: voor een rechtspersoon die de groepsvrijstelling van lid 1 gebruikt, "gelden de artikelen 391 tot en met 394 niet".
+Uitkomst: dit artikel van titel 9 geldt, wat die vrijstelling betreft. -/
+@[artikel "2:403" 3]
+def art2_403_lid3_geldt (groepsvrijstelling : Bool) (nummer : Nat) : Bool := !(groepsvrijstelling && decide (391 ≤ nummer ∧ nummer ≤ 394))
+
+/-- Art. 2:396 lid 7 en 2:403 lid 3: er moet een bestuursverslag (art. 2:391) zijn: niet bij een kleine rechtspersoon en niet met de
+groepsvrijstelling. -/
+@[artikel "2:396" 7, artikel "2:403" 3]
+def bestuursverslagNodig (g : Grootte) (groepsvrijstelling : Bool) : Bool := g != .klein && art2_403_lid3_geldt groepsvrijstelling 391
+
+/-- Art. 2:392 lid 1 en 5, 2:396 lid 7 en 2:403 lid 3: de overige gegevens zijn compleet. `doenZichVoor`: de gegevens waarvoor aanleiding is, zoals
+een nevenvestiging (f) of een statutaire bijdrage in een tekort die "van de wettelijke bepalingen afwijkt" (c). De accountantsverklaring, "of een
+mededeling waarom deze ontbreekt" (a), hoort er altijd bij. -/
+@[artikel "2:392" 1, artikel "2:392" 5, artikel "2:396" 7, artikel "2:403" 3]
+def overigeGegevensCompleet (r : Rechtsvorm) (g : Grootte) (groepsvrijstelling : Bool) (doenZichVoor bijgevoegd : List OverigGegeven) : Bool :=
+  !art2_403_lid3_geldt groepsvrijstelling 392 || (.accountantsverklaring :: doenZichVoor).all fun o => !o.verplicht r g || bijgevoegd.contains o
+
+/-- **Wie geen nevenvestiging heeft, hoeft er niets over te melden; wie er een verzwijgt, is niet compleet.** Met de groepsvrijstelling vervallen
+bestuursverslag en overige gegevens, maar de regels over de inrichting (art. 2:361) en de groottetoets (art. 2:396) niet. -/
+theorem overigeGegevens_voordoen (r : Rechtsvorm) (g : Grootte) (z b : List OverigGegeven) :
+    overigeGegevensCompleet r .groot false [] [.accountantsverklaring] = true ∧ overigeGegevensCompleet r .groot false [] [] = false ∧
+    overigeGegevensCompleet r .middelgroot false [.nevenvestigingen] [.accountantsverklaring] = false ∧
+    overigeGegevensCompleet r .middelgroot false [.nevenvestigingen] [.accountantsverklaring, .nevenvestigingen] = true ∧
+    overigeGegevensCompleet .stichting .groot false [.winstbestemming] [.accountantsverklaring] = true ∧
+    overigeGegevensCompleet .cooperatie .groot false [.winstbestemming] [.accountantsverklaring] = false ∧
+    overigeGegevensCompleet r g true z b = true ∧ overigeGegevensCompleet r .klein false z b = true ∧
+    bestuursverslagNodig .middelgroot false = true ∧ bestuursverslagNodig .klein false = false ∧ bestuursverslagNodig g true = false ∧
+    [390, 391, 394, 395].map (art2_403_lid3_geldt true) = [true, false, false, true] ∧ art2_403_lid3_geldt false 392 = true := by
+  refine ⟨by cases r <;> decide, by cases r <;> decide, by cases r <;> decide, by cases r <;> decide, by decide, by decide, rfl, ?_, by decide,
+    by decide, by cases g <;> decide, by decide, by decide⟩
+  simp [overigeGegevensCompleet, OverigGegeven.verplicht]
 
 /-- Art. 2:405 lid 1: een geconsolideerde jaarrekening toont de cijfers van alle maatschappijen van de groep of het groepsdeel "als één geheel". `groep` en `opgenomen`
 zijn nummers; er mogen ook andere maatschappijen in staan. -/

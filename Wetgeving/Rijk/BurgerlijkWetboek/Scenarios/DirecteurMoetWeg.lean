@@ -16,7 +16,7 @@ def vergadering : Dag := Datum.nr ⟨2027, 5, 20⟩
 
 def verzoekNoor : Agendaverzoek := { kapitaal := 5, geplaatst := 100, ontvangen := Datum.nr ⟨2027, 2, 1⟩ }
 
-def rem : Bedenktijdbesluit := { notering := .gereglementeerdeMarkt, grond := .personeelsvoorstel }
+def rem : Bedenktijdbesluit := { notering := .gereglementeerdeMarkt, grond := .personeelsvoorstel (.agenda verzoekNoor vergadering) }
 
 /-- De laatste dag voor een agendaverzoek is de zestigste dag voor de vergadering. -/
 def start : Bedenkbegin := .uiterlijkeIndiening (vergadering - 60)
@@ -27,11 +27,11 @@ def stemming : Stemming := { voor := 60, uitgebracht := 100, kapitaalVoor := 60,
 def ontslagen : Bool :=
   art2_134_mag .algemeneVergadering .algemeneVergadering true false false &&
     Vergaderbesluit.wettig { opgeroepen := some (Datum.nr ⟨2027, 4, 1⟩), vergadering := vergadering, notering := .gereglementeerdeMarkt, stemming := stemming } && stemming.volstrekt &&
-    !Vergaderbevoegdheid.benoemenSchorsenOntslaan.opgeschort (rem.geldig && decide (start.eersteDag ≤ vergadering ∧ vergadering ≤ start.laatsteDag 250 none none)) false
+    !Vergaderbevoegdheid.benoemenSchorsenOntslaan.opgeschort (rem.geldig && start.eersteDag.any (· ≤ vergadering) && (start.laatsteDag 250 none none).any (vergadering ≤ ·)) false
 
 /-- **Noors punt moet op de agenda, maar Teun blijft zitten.** De stemming telt niet, omdat de bedenktijd de bevoegdheid opschort; zonder bedenktijd was hij weg geweest. Het bestuur kan dit volhouden tot en met 26 november 2027. Noor kan de ondernemingskamer vragen eerder een einde te maken, als het bestuur in
 redelijkheid niet tot zijn oordeel kon komen. Een arbeidsovereenkomst heeft Teun als bestuurder van een beursfonds niet. -/
-theorem uitkomst : verzoekNoor.moetOpAgenda vergadering = true ∧ rem.geldig = true ∧ ontslagen = false ∧ Vergaderbevoegdheid.benoemenSchorsenOntslaan.opgeschort false false = false ∧ start.laatsteDag 250 none none = Datum.nr ⟨2027, 11, 26⟩ ∧
+theorem uitkomst : verzoekNoor.moetOpAgenda vergadering = true ∧ rem.geldig = true ∧ ontslagen = false ∧ Vergaderbevoegdheid.benoemenSchorsenOntslaan.opgeschort false false = false ∧ start.laatsteDag 250 none none = some (Datum.nr ⟨2027, 11, 26⟩) ∧
     Bedenktijdeinde.oordeelOnredelijk.toewijzen verzoekNoor = true ∧ art2_132_arbeidsovereenkomst true .gereglementeerdeMarkt = false := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek.Scenarios.DirecteurMoetWeg
