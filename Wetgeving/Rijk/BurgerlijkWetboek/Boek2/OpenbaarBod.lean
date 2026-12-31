@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Aandelenoverdracht
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Enquete
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.NvVergadering
@@ -10,56 +11,35 @@ import Wetgeving.Rijk.AlgemeneTermijnenwet.H01.Kalender
 Bron: BWBR0003045, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0003045/2026-07-01>
 
-Alle vier artikelen zijn geldend in de XML (status `goed`); geen is vervallen. Artikel 2:359a bepaalt voor welke vennootschap de afdeling geldt. Artikel 2:359b
-geeft de statutaire maatregelen bij een bod. Artikel 2:359c is de uitkoop door de bieder, 2:359d de uitkoop door de minderheid tegen de bieder. Lean rekent
-alleen met de voorwaarden die de tekst noemt. Niet bewezen: dat de regels van 2:359b tot en met 2:359d alleen gelden voor een vennootschap die aan 2:359a lid 1 voldoet. De regels nemen die invoer niet op; `enquete_359a_kring` bewijst alleen de kring, niet die samenhang.
+Artikel 2:359a zegt voor welke vennootschap de afdeling geldt, 2:359b geeft de statutaire maatregelen bij een bod, 2:359c is de uitkoop door de bieder en
+2:359d de overneming op verzoek van de minderheid. Geen artikel is vervallen. "Aandeel" en "aandeelhouder" omvatten in de hele afdeling het certificaat dat met
+medewerking van de vennootschap is uitgegeven, en zijn houder (art. 2:359a lid 2, `Effectensoort.telt`).
 
 Gekozen lezingen, één plek. De andere lezing staat erbij.
-- Art. 2:114b lid 1 (NvVergadering, `Bedenktijdbesluit.gebruikt359b`): de uitzondering "die geen gebruik maakt van de mogelijkheid bedoeld in artikel 359b
-  lid 1 onderdeel a" is gelezen als op de vennootschap gericht, zodat zij geldt voor alle noteringen (zoals `Bedenktijdbesluit.geldig` doet). Andere lezing:
-  "die" hoort bij "staat", en dan geldt de uitzondering alleen voor een vergelijkbaar systeem uit een staat buiten de EU. Koppeling:
-  `enquete_359b_lid1_a_bedenktijd`. "Gebruik maakt" is gelezen als: de statuten bevatten de bepaling (niet: er is een mededeling gedaan).
-- Art. 2:359b lid 1, aanhef: de gevolgen van de statutaire bepaling (onderdelen a tot en met e) ontstaan pas met een openbare mededeling over een bod
-  (`art2_359b_lid1_actief`). Voor de bedenktijd is de statutaire bepaling zelf de invoer (zie hierboven). Andere lezing: de bepaling blokkeert de bedenktijd
-  alleen als er een bod is, dus niet bij een verzoek van houders (2:114b lid 2 onder a).
-- Art. 2:359b lid 1 onder a en b: de tijdige oproep (ten minste 42 dagen) is een voorwaarde van de goedkeuring door de algemene vergadering. Andere lezing: de
-  oproep is alleen een verplichting van de vennootschap; dan maakt een late oproep de goedkeuring niet ongeldig.
-- Art. 2:359b lid 4: "niet eerder dan 18 maanden voordat het bod is aangekondigd" is: de goedkeuring is verleend op of na de dag die 18 maanden voor de
-  aankondiging ligt (`verleend` ≥ de dag die 18 maanden vóór `aankondiging` ligt, geklemd op de laatste dag van die maand; `art2_359b_lid4_terugMaanden`). Een gelijke dag telt mee.
-- Art. 2:359c lid 1 en 2:359d lid 1: groepsmaatschappij is gelezen als art. 2:24b (`art2_24b_groep`: economische eenheid en organisatorisch verbonden). De
-  eisers zijn de bieder alleen, of twee of meer groepsmaatschappijen. Een mengvorm (de bieder met groepsmaatschappijen) is niet gemodelleerd.
-- Art. 2:359c lid 3 en 2:359d lid 3: "na afloop" telt de dag van afloop niet mee, en de einddag is een modelkeuze, zoals bij 2:355 lid 2. Geen Atw-regel: de Atw-tekst zegt niet hoe de dag van afloop telt, en niet dat maanden op de laatste dag klemmen. Wel verschuift art. 1 lid 1 Atw een einddag op een weekend of feestdag.
-- Art. 2:359c lid 6, eerste tot en met vierde zin: de tegenprestatie geldt als billijke prijs bij een bod van 5:70 Wft en bij een bod van 5:74 Wft als ten
-  minste 90 procent van de aandelen waarop het bod betrekking had, is verworven. De rechter kan in alle gevallen deskundigen bevelen ("in afwijking van de
-  tweede of derde zin"). Andere lezing: deskundigen alleen waar de tegenprestatie-regel geldt.
-- Art. 2:359c lid 6, zevende zin (rente en uitkeringen): dezelfde zin als 2:92a lid 5, daarom dezelfde functie, `art2_92a_prijs`. Die houdt één uitkering bij.
-- Art. 2:359d lid 7: "van overeenkomstige toepassing" op 2:359c lid 6, 7 en 9, niet op lid 8. Lid 6 van 2:359d schrijft zelf de mededeling (aan alle houders,
-  zonder dagblad, zonder vermelding van de prijs).
+- Art. 2:114b lid 1 (`Bedenktijdbesluit.gebruikt359b`): "die geen gebruik maakt van de mogelijkheid bedoeld in artikel 359b lid 1 onderdeel a" slaat op de
+  vennootschap, dus bij elke notering. Andere lezing: "die" hoort bij "staat". "Gebruik maakt" betekent dat de statuten de bepaling bevatten; een
+  mededeling over een bod is daarvoor niet nodig.
+- Art. 2:359b lid 1: de statuten kunnen elk onderdeel apart overnemen. Art. 2:114b lid 1 noemt ook alleen onderdeel a. Andere lezing: alles of niets.
+- Art. 2:359b lid 1 onder a en b, en lid 2: de tijdige oproep (42 dagen) is een voorwaarde voor de goedkeuring en voor de bijzondere vergadering van lid 2.
+  Andere lezing: het is alleen een plicht, en een late oproep tast het gevolg niet aan.
+- Art. 2:359b lid 1 onder b: zonder de vereiste goedkeuring mag het besluit niet verder worden uitgevoerd.
+- Art. 2:359b lid 2, derde zin: één stem per aandeel geldt "ten aanzien van dat besluit"; de beperkingen van het stemrecht vervallen voor de hele vergadering,
+  want die woorden staan daar niet bij. Andere lezing: ook alleen voor dat besluit.
+- Art. 2:359b lid 4: een goedkeuring op de dag die precies 18 maanden voor de aankondiging ligt, is op tijd (`art2_359b_lid4_terugMaanden`; bestaat die dag niet,
+  dan de laatste van de maand).
+- Art. 2:359c lid 1, tweede zin, en 2:359d lid 1, tweede zin: groepsmaatschappijen zitten met elkaar in één groep (art. 2:24b). Bij 2:359d moet een van hen de
+  bieder zijn; bij 2:359c staat dat er niet, alleen dat de overdracht aan de bieder is.
+- Art. 2:359c lid 2 en 2:359d lid 2: bij verschillende soorten geldt de drempel ook per soort. In 2:359d lid 2 ontbreekt het woord "slechts"; wij lezen het erbij.
+- Art. 2:359c lid 3 en 2:359d lid 3: de drie maanden beginnen op de dag na afloop, en verschuiven volgens art. 1 lid 1 van de Algemene termijnenwet.
+- Art. 2:359c lid 6, vierde zin: deskundigen kunnen "in afwijking van de tweede of derde zin". Stelt de rechter de prijs zonder die vermoedens vast, dan laat de
+  eerste zin hem vrij; ook dan kan hij deskundigen bevelen.
+- Art. 2:359c lid 6, zevende zin: een uitkering strekt tot betaling "van de prijs": zij verlaagt het bedrag waarover daarna rente loopt, en de al gelopen rente
+  blijft staan. Andere lezing, die `art2_92a_prijs` (2:92a lid 5) volgt: eerst gaat de gelopen rente eraf, en over wat overblijft loopt weer rente.
+- Art. 2:359d lid 7 noemt lid 8 van 2:359c niet, maar lid 9, laatste zin, wel: alleen het consigneren wordt zo ook in een dagblad bekendgemaakt.
 
-Open, en niet als regel uitgewerkt:
-- "op korte termijn" (2:359b lid 2): invoer `opKorteTermijn`. De bijzondere statutaire rechten van lid 2 zijn gemodelleerd als een recht dat in die vergadering over benoeming of ontslag niet geldt (`art2_359b_lid2_bijzonderRechtGeldt`); wat die rechten inhouden, is invoer.
-- 2:359b lid 1, aanhef: "op aandelen uitgegeven door de vennootschap" is niet gemodelleerd. Het bod gaat over aandelen van de vennootschap zelf; dat is niet als voorwaarde ingevoerd.
-- 2:359b lid 5: `andereLidstaatEU` is invoer: de toezichthouder van een andere lidstaat van de Europese Unie. Een land buiten de EU telt niet mee; de regel controleert dat niet.
-- 2:359c lid 6, zevende zin: "uitkeringen" is meervoud; `art2_92a_prijs` houdt één uitkering bij, zoals 2:92a lid 5. Meer uitkeringen zijn niet gemodelleerd.
-- 2:359c lid 8: "aan de houders van wie hij het adres kent" is niet gemodelleerd. `adresVanAllen` bepaalt alleen of het dagblad geldt.
-- 2:359c lid 9, tweede zin: aan wie de mededeling van de bekende rechten en beslagen gaat, zegt de tekst niet. De regel modelleert alleen het overgaan van het beslag op het recht op uitkering (`art2_359c_lid9_beslag`).
-- De hoogte van de billijke vergoeding (2:359b lid 3): alleen of er recht op vergoeding is, niet het bedrag.
-- De eerste drie zinnen van 2:350 lid 3 en de artikelen 2:351 en 2:352 voor de deskundigen (2:359c lid 6, zesde zin): niet gemodelleerd.
-- De mededeling van 2:359c lid 9, vijfde zin: die gaat "op de wijze van lid 8"; alleen lid 8 zelf is gemodelleerd.
-- Het getal van "de prijs luidt in geld" (2:359c lid 6): de prijs is een bedrag in euro (`Nat`); omrekening van een andere tegenprestatie is niet gemodelleerd.
-- De toezichthouders van andere lidstaten (2:359b lid 5): alleen of er gemeld wordt, niet aan wie.
-- "Een dochtermaatschappij" en "een vergelijkbare bepaling" (2:359b lid 4): invoer `anderBod`.
-- De richtlijn 2004/25/EG (artikel 9 lid 2 en 3, artikel 11, genoemd in 2:359b lid 4) staat niet in Lean.
-
-Koppelingen:
-- 2:359a lid 1 aan `Notering.beurs` (1:1 Wft, in Kapitaalvennootschap).
-- 2:359b lid 1 onder a aan `Bedenktijdbesluit.gebruikt359b` (2:114b lid 1, NvVergadering; het label van `Bedenktijdbesluit` loopt over lid 1 tot en met 3): `enquete_359b_lid1_a_bedenktijd`.
-- 2:359c lid 4 en 2:359d lid 4 aan de rechterlijke volgorde van 2:92a lid 2 (`Uitkooprechter`).
-- 2:359c lid 6 aan `art2_92a_deskundigen` (een of drie deskundigen) en `art2_92a_prijs` (rente).
-- 2:359c lid 1 en 2:359d lid 1 aan `art2_24b_groep` (2:24b, Groep.lean).
-- 2:359c lid 3 en 2:359d lid 3 aan `Wetgeving.AlgemeneTermijnenwet.einddag` (het Atw-model; zie de lezingen).
-- 2:359b lid 4 aan `art2_359b_lid4_terugMaanden` (de terugrekening, met `Kalender.datumVan` en `Kalender.maandLengte`).
-- 2:359c en 2:359d tegen het 95-procentsregime van 2:92a: dat is een ander regime (geen bod, andere eisers); niet gerekend met `Uitkoop`.
+Open: wat "op korte termijn" is (2:359b lid 2) en hoe hoog een billijke vergoeding (2:359b lid 3) of prijs (2:359c lid 6) is, zijn open normen: invoer. "De prijs luidt
+in geld" (2:359c lid 6): alle prijzen zijn bedragen in euro. Richtlijn 2004/25/EG (2:359b lid 4) staat niet in Lean; of de bieder een vergelijkbare
+bepaling toepast, is daarom invoer.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -103,9 +83,12 @@ def art2_359b_lid3_vergoeding (m : Maatregel359b) (schadeGeleden : Bool) : Bool 
 
 /-- Art. 2:359b lid 1, aanhef: de statuten kunnen bepalen dat een openbare mededeling over de aankondiging van een openbaar bod, als bedoeld in art. 5:70 of
 5:74 Wft, tot gevolg heeft dat de onderdelen a tot en met e gelden. Het gevolg ontstaat dus pas met die mededeling. `statutair`: de statuten bevatten de
-bepaling (dat is `Bedenktijdbesluit.gebruikt359b`); `mededeling`: de mededeling is gedaan. -/
-@[artikel "2:359b" 1]
-def art2_359b_lid1_actief (statutair mededeling : Bool) : Bool := statutair && mededeling
+bepaling voor het onderdeel waar het om gaat (voor onderdeel a is dat `Bedenktijdbesluit.gebruikt359b`); `mededeling`: de mededeling is gedaan;
+`opEigenAandelen`: het bod is op "aandelen uitgegeven door de vennootschap"; `buitenWerking`: de vennootschap besloot volgens lid 4 dat het niet geldt
+(`art2_359b_lid4_besluitGeldig`). -/
+@[artikel "2:359b" 1, artikel "2:359b" 4]
+def art2_359b_lid1_actief (statutair mededeling opEigenAandelen buitenWerking : Bool) : Bool :=
+  statutair && mededeling && opEigenAandelen && !buitenWerking
 
 /-- Art. 2:359b lid 1 onder a en b, en lid 2: de oproeping voor de algemene vergadering geschiedt niet later dan op de tweeënveertigste dag voor die van de
 vergadering. `dagenVoor`: het aantal dagen tussen de oproeping en de vergadering. -/
@@ -146,12 +129,12 @@ def art2_359b_lid1_e_stemtal (actief overAOrB : Bool) (stemmenPerAandeel : Nat) 
   if actief && overAOrB then 1 else stemmenPerAandeel
 
 /-- Art. 2:359b lid 2: de houder van ten minste 75 procent van het geplaatste kapitaal, door een openbaar bod, kan op korte termijn na het einde van de
-aanvaardingstermijn een algemene vergadering bijeenroepen waarin de bijzondere statutaire rechten bij benoeming, schorsing of ontslag van bestuurders of
-commissarissen niet gelden. De statuten moeten dat bepalen. `kapitaal`: het kapitaal van de houder; `geplaatst`: het geplaatste kapitaal;
-`opKorteTermijn`: de vergadering is op korte termijn bijeengeroepen (invoer: "op korte termijn" is open). `dagenVoor`: het aantal dagen tussen de oproeping en de vergadering, met de dagen-regel van lid 1 (`art2_359b_lid1_oproep`). -/
-@[artikel "2:359b" 2]
-def art2_359b_lid2_bevoegd (statutair doorBod : Bool) (kapitaal geplaatst : Nat) (opKorteTermijn : Bool) (dagenVoor : Nat) : Bool :=
-  statutair && doorBod && decide (75 * geplaatst ≤ 100 * kapitaal) && opKorteTermijn && art2_359b_lid1_oproep dagenVoor
+aanvaardingstermijn een algemene vergadering bijeenroepen waarin de bijzondere statutaire rechten van aandeelhouders bij benoeming of ontslag van een bestuurder of
+commissaris niet gelden. De statuten moeten dat bepalen. `kapitaal`: het kapitaal van de houder; `geplaatst`: het geplaatste kapitaal;
+`naAanvaarding`: de periode voor aanvaarding is voorbij; `opKorteTermijn`: de vergadering wordt daarna op korte termijn bijeengeroepen (open norm); `buitenWerking`: zie lid 1. `dagenVoor`: het aantal dagen tussen de oproeping en de vergadering, met de dagen-regel van lid 1 (`art2_359b_lid1_oproep`). -/
+@[artikel "2:359b" 2, artikel "2:359b" 4]
+def art2_359b_lid2_bevoegd (statutair buitenWerking doorBod : Bool) (kapitaal geplaatst : Nat) (naAanvaarding opKorteTermijn : Bool) (dagenVoor : Nat) : Bool :=
+  statutair && !buitenWerking && doorBod && decide (75 * geplaatst ≤ 100 * kapitaal) && naAanvaarding && opKorteTermijn && art2_359b_lid1_oproep dagenVoor
 
 /-- Art. 2:359b lid 2: in die vergadering gelden de bijzondere statutaire rechten bij benoeming of ontslag van een bestuurder of commissaris niet.
 `bijzonderRecht`: de statuten geven zo'n recht; `bevoegd`: de houder is bevoegd; `benoemingOfOntslag`: het besluit gaat over benoeming of ontslag. -/
@@ -159,10 +142,11 @@ def art2_359b_lid2_bevoegd (statutair doorBod : Bool) (kapitaal geplaatst : Nat)
 def art2_359b_lid2_bijzonderRechtGeldt (bijzonderRecht bevoegd benoemingOfOntslag : Bool) : Bool :=
   bijzonderRecht && !(bevoegd && benoemingOfOntslag)
 
-/-- Art. 2:359b lid 2: in die vergadering geeft elk aandeel ten aanzien van het besluit één stem. `bevoegd`: de houder is bevoegd, zie hierboven. -/
+/-- Art. 2:359b lid 2: in die vergadering geeft elk aandeel "ten aanzien van dat besluit" (benoeming of ontslag) één stem; bij andere besluiten blijft het
+gewone stemtal. `bevoegd`: de houder is bevoegd, zie hierboven. -/
 @[artikel "2:359b" 2]
-def art2_359b_lid2_stemtal (bevoegd : Bool) (stemmenPerAandeel : Nat) : Nat :=
-  if bevoegd then 1 else stemmenPerAandeel
+def art2_359b_lid2_stemtal (bevoegd benoemingOfOntslag : Bool) (stemmenPerAandeel : Nat) : Nat :=
+  if bevoegd && benoemingOfOntslag then 1 else stemmenPerAandeel
 
 /-- Art. 2:359b lid 2: in die vergadering gelden statutaire en overeengekomen beperkingen van het stemrecht niet. `beperking`: er is zo'n beperking. -/
 @[artikel "2:359b" 2]
@@ -177,10 +161,10 @@ def art2_359b_lid4_terugMaanden (d : Dag) (n : Nat) : Dag :=
   let m := totaal % 12 + 1
   (⟨j, m, min dat.dag (Kalender.maandLengte j m)⟩ : Datum).nr
 
-/-- Art. 2:359b lid 4: wordt een openbaar bod aangekondigd op een vennootschap die lid 1 of lid 2 toepast, door een bieder die niet dezelfde of een
-vergelijkbare bepaling toepast (of een dochtermaatschappij daarvan), dan kan de doelvennootschap besluiten dat lid 1 of lid 2 niet geldt. Dat besluit vraagt
+/-- Art. 2:359b lid 4: wordt een openbaar bod aangekondigd op een vennootschap die lid 1 of lid 2 toepast, door een rechtspersoon die niet dezelfde of een
+vergelijkbare bepaling toepast, of door een dochtermaatschappij van zo'n rechtspersoon, dan kan de doelvennootschap besluiten dat lid 1 of lid 2 niet geldt. Dat besluit vraagt
 goedkeuring van de algemene vergadering, die niet eerder mag zijn verleend dan 18 maanden voor de aankondiging. Geeft of het besluit geldig is.
-`toepast`: de vennootschap past lid 1 of lid 2 toe; `anderBod`: de bieder past niet dezelfde of een vergelijkbare bepaling toe (invoer);
+`toepast`: de vennootschap past lid 1 of lid 2 toe; `anderBod`: de bieder, of de rechtspersoon waarvan hij dochter is, past niet zo'n bepaling toe (invoer);
 `goedgekeurd`: de algemene vergadering heeft goedgekeurd; `verleend`, `aankondiging`: de dag van goedkeuring en de dag van aankondiging. -/
 @[artikel "2:359b" 4]
 def art2_359b_lid4_besluitGeldig (toepast anderBod goedgekeurd : Bool) (verleend aankondiging : Dag) : Bool :=
@@ -230,30 +214,57 @@ inductive Openbaarbod where
 vereist WetOpHetFinancieelToezicht art "5:70" voor Openbaarbod omdat "de mededeling betreft een openbaar bod als bedoeld in art. 5:70 Wft"
 vereist WetOpHetFinancieelToezicht art "5:74" voor Openbaarbod omdat "de mededeling betreft een openbaar bod als bedoeld in art. 5:74 Wft; alleen daar telt het 90 procent-criterium van 2:359c lid 6"
 
-/-- Art. 2:359c lid 1: wie de vordering instelt, is de bieder zelf, die het bod heeft uitgebracht (`eiserIsBieder`), of twee of meer groepsmaatschappijen die
-samen de vordering instellen tot overdracht aan de bieder. `eisers`: per eiser (economische eenheid, organisatorisch verbonden), met art. 2:24b. -/
-@[artikel "2:359c" 1]
-def art2_359c_lid1_eiser (uitgebracht eiserIsBieder : Bool) (eisers : List (Bool × Bool)) : Bool :=
-  uitgebracht && (eiserIsBieder || decide (2 ≤ (eisers.filter fun p => art2_24b_groep p.1 p.2).length))
+/-- Een aandeelhouder die mee eist (2:359c) of tegen wie wordt geëist (2:359d), met zijn deel van de doelvennootschap. -/
+structure Grootaandeelhouder where
+  /-- Het kapitaal dat hij "als aandeelhouder voor eigen rekening" verschaft. Wat hij voor rekening van een ander houdt, telt niet. -/
+  kapitaalEigenRekening : Nat
+  /-- De stemrechten die hij vertegenwoordigt. -/
+  stemrechten : Nat
+  /-- Hij heeft het openbaar bod uitgebracht. -/
+  bieder : Bool := false
+  /-- De groep van art. 2:24b waarin hij zit, als nummer; `none`: hij is geen groepsmaatschappij. -/
+  groep : Option Nat := none
+  deriving DecidableEq, Repr
 
-/-- Art. 2:359c lid 1: de eisers verschaffen samen ten minste 95 procent van het geplaatste kapitaal van de doelvennootschap, en vertegenwoordigen samen
-ten minste 95 procent van de stemrechten. `kapitaalEisers`, `stemmenEisers`: van de eisers samen; `geplaatst`, `stemrechten`: van de doelvennootschap. -/
-@[artikel "2:359c" 1]
-def art2_359c_lid1_drempel (kapitaalEisers geplaatst stemmenEisers stemrechten : Nat) : Bool :=
-  decide (95 * geplaatst ≤ 100 * kapitaalEisers) && decide (95 * stemrechten ≤ 100 * stemmenEisers)
+/-- Of zij samen een groep vormen waarvan de delen worden opgeteld: twee of meer groepsmaatschappijen, allemaal in dezelfde groep (art. 2:24b). -/
+@[artikel "2:359c" 1, artikel "2:359d" 1, artikel "2:24b"]
+def zijnGroepsmaatschappijen : List Grootaandeelhouder → Bool
+  | a :: b :: rest => a.groep.isSome && (b :: rest).all (·.groep == a.groep)
+  | _ => false
 
-/-- Art. 2:359c lid 2: zijn er verschillende soorten aandelen, dan kan de vordering alleen worden ingesteld ten aanzien van de soort waarvan de eisers ten
-minste 95 procent van het kapitaal en de stemrechten hebben. `soortVoldoet`: de drempel van lid 1 haalt de eisers in die soort. -/
-@[artikel "2:359c" 2]
-def art2_359c_lid2_soort (verschillendeSoorten soortVoldoet : Bool) : Bool := !verschillendeSoorten || soortVoldoet
+/-- Art. 2:359c lid 1 en 2:359d lid 1: samen ten minste 95 procent van het geplaatste kapitaal "alsmede" ten minste 95 procent van de stemrechten. -/
+@[artikel "2:359c" 1, artikel "2:359d" 1]
+def halen95 (l : List Grootaandeelhouder) (geplaatst stemrechten : Nat) : Bool :=
+  decide (95 * geplaatst ≤ 100 * (l.map (·.kapitaalEigenRekening)).sum) && decide (95 * stemrechten ≤ 100 * (l.map (·.stemrechten)).sum)
+
+/-- Art. 2:359c lid 1: de bieder die zelf 95 procent haalt, kan tegen de gezamenlijke andere aandeelhouders overdracht aan hem vorderen. Twee of meer
+groepsmaatschappijen die samen 95 procent halen, kunnen dat ook, als zij de vordering samen instellen "tot overdracht aan degene die het openbaar bod heeft
+uitgebracht". `eisers`: wie de vordering instellen; `tegenAllen`: tegen alle andere aandeelhouders; `aanBieder`: tot overdracht aan de bieder. -/
+@[artikel "2:359c" 1]
+def art2_359c_lid1_kan (eisers : List Grootaandeelhouder) (geplaatst stemrechten : Nat) (tegenAllen aanBieder : Bool) : Bool :=
+  (match eisers with
+    | [a] => a.bieder
+    | _ => zijnGroepsmaatschappijen eisers) && halen95 eisers geplaatst stemrechten && tegenAllen && aanBieder
+
+/-- Een soort aandelen: het geplaatste kapitaal en de stemrechten ervan, en wat de grootaandeelhouders daarin hebben. -/
+structure Aandelensoort where
+  houders : List Grootaandeelhouder
+  geplaatst : Nat
+  stemrechten : Nat
+  deriving DecidableEq, Repr
+
+/-- Art. 2:359c lid 2 en 2:359d lid 2: zijn er verschillende soorten, dan kan de vordering worden ingesteld voor de soort waarvan de eisers (of bij 2:359d de
+bieder, alleen of samen met groepsmaatschappijen) 95 procent van het kapitaal en van de stemrechten hebben. Uitkomst: voor die soort kan het. -/
+@[artikel "2:359c" 2, artikel "2:359d" 2]
+def Aandelensoort.vatbaar (s : Aandelensoort) (verschillendeSoorten : Bool) : Bool :=
+  !verschillendeSoorten || halen95 s.houders s.geplaatst s.stemrechten
 
 /-- Art. 2:359c lid 3: de vordering moet binnen drie maanden na afloop van de termijn voor aanvaarding van het bod worden ingesteld. `aanvaardingEinde`: de
-laatste dag van die termijn; `ingesteld`: de dag van instelling. Lezing: "na afloop" telt de dag van afloop niet mee, en de einddag is een modelkeuze (zie de kop)
-(zoals 2:355 lid 2): maanden klemmen op de laatste dag van de maand (modelkeuze); een zaterdag, zondag of feestdag schuift op (Atw art. 1 lid 1). -/
+laatste dag van die termijn; `ingesteld`: de dag van instelling. De termijn begint na afloop,
+en een laatste dag op een zaterdag, zondag of feestdag schuift op (zie de kop). -/
 @[artikel "2:359c" 3]
 def art2_359c_lid3_tijdig (aanvaardingEinde ingesteld : Dag) : Bool :=
-  aanvaardingEinde < ingesteld &&
-    (Wetgeving.AlgemeneTermijnenwet.einddag aanvaardingEinde (Wetgeving.AlgemeneTermijnenwet.Termijnduur.maanden 3) .overig).any (ingesteld ≤ ·)
+  decide (aanvaardingEinde < ingesteld) && binnenTermijn aanvaardingEinde (.maanden 3) (some ingesteld)
 
 /-- Art. 2:359c lid 4: over de vordering oordeelt in eerste aanleg de ondernemingskamer van het gerechtshof Amsterdam; van de uitspraak staat alleen beroep in
 cassatie open. `ronde`: 0 is de eerste aanleg, 1 de cassatie. -/
@@ -268,18 +279,23 @@ def art2_359c_lid4_rechter : Nat → Option Uitkooprechter
 @[artikel "2:359c" 5]
 def art2_359c_lid5_ambtshalve (verstek ambtshalveOnderzocht : Bool) : Bool := !verstek || ambtshalveOnderzocht
 
+/-- Art. 2:359c lid 6, eerste zin: beletten lid 1 en 2 de toewijzing niet, dan stelt de rechter een billijke prijs vast. Ook de termijn van lid 3 moet in acht
+zijn genomen. Uitkomst: hij komt aan de prijs toe. -/
+@[artikel "2:359c" 6]
+def art2_359c_lid6_prijsNodig (lid1 lid2 tijdig : Bool) : Bool := lid1 && lid2 && tijdig
+
 /-- Welke weg de rechter voor de billijke prijs volgt (art. 2:359c lid 6). -/
 inductive Prijsbepaling359c where
   /-- De waarde van de bij het bod geboden tegenprestatie geldt als billijke prijs. -/
   | tegenprestatie
-  /-- Een of drie deskundigen berichten over de waarde van de aandelen. -/
+  /-- Een of drie deskundigen berichten over de waarde van de aandelen; daarna stelt de rechter de prijs vast. -/
   | deskundigen
-  /-- De rechter stelt de prijs zelf vast. -/
+  /-- De rechter stelt de prijs vast zonder vermoeden en zonder deskundigen. -/
   | rechter
   deriving DecidableEq, Repr
 
 /-- Art. 2:359c lid 6, tweede en derde zin: de waarde van de tegenprestatie is een billijke prijs bij een bod als bedoeld in art. 5:70 Wft, en bij een bod als
-bedoeld in art. 5:74 Wft als ten minste 90 procent van de aandelen waarop het bod betrekking had, is verworven. Daarbuiten stelt de rechter de prijs vast.
+bedoeld in art. 5:74 Wft "mits" ten minste 90 procent van de aandelen waarop het bod betrekking had, is verworven. Daarbuiten stelt de rechter de prijs vast.
 Vierde zin: in afwijking van de tweede of derde zin kan de rechter deskundigen bevelen (`deskundigenBevolen`). `verworven`, `bodOmvang`: het aantal
 aandelen dat is verworven, en het aantal waarop het bod betrekking had. -/
 @[artikel "2:359c" 6]
@@ -293,43 +309,72 @@ def art2_359c_lid6_prijsbepaling (bod : Openbaarbod) (verworven bodOmvang : Nat)
 @[artikel "2:359c" 6]
 def art2_359c_lid6_aantalDeskundigen (aantal : Nat) : Bool := art2_92a_deskundigen aantal
 
-/-- Art. 2:359c lid 6, zevende zin: de prijs wordt verhoogd met de wettelijke rente vanaf de dag die de rechter bepaalt, tot de overdracht. Uitkeringen die in
-die tijd betaalbaar worden gesteld, gaan op de dag van betaalbaarstelling af van de prijs. Dat is de regel van 2:92a lid 5, daarom dezelfde functie
-(`art2_92a_prijs`; die houdt één uitkering bij). -/
-@[artikel "2:359c" 6]
-def art2_359c_lid6_rente (voet : Dag → Nat) (prijs : Nat) (peildag overdracht : Dag) (uitkering : Option (Dag × Nat)) : Nat :=
-  art2_92a_prijs voet prijs peildag overdracht uitkering
+-- Art. 2:359c lid 6, vijfde zin: beveelt de rechter een deskundigenbericht, dan gelden de eerste drie zinnen van art. 2:350 lid 3 en art. 2:351 en 2:352, zoals
+-- bij de uitkoop van 2:92a lid 5.
+attribute [artikel "2:359c" 6] uitkoopdeskundigenGeregeld art2_350_lid3_verhogen art2_350_lid3_vergoeding art2_351_lid1_inzage
+  art2_351_lid1_inlichtingsplicht art2_351_lid2_machtiging art2_351_lid2_inlichtingen art2_351_lid3_toegestaan art2_351_lid4_hoor art2_351_lid4_geheim
+  art2_351_lid5_uitsluitingVervalt art2_352_lid1_bevelen art2_352_lid2_last art2_352_lid2_binnentreden
 
-/-- Art. 2:359c lid 7: wie de vordering toewijst, veroordeelt de overnemer tot betaling van de vastgestelde prijs met rente, tegen levering van het onbezwaarde
-recht op de aandelen. `toegewezen`: de vordering is toegewezen. -/
+/-- Art. 2:359c lid 6, zevende zin: de prijs met de uitkeringen verwerkt, van `van` tot `overdracht`. `rente`: de rente die al is gelopen. De uitkeringen staan
+op volgorde van dag. -/
+def prijsMetUitkeringen (voet : Dag → Nat) (overdracht : Dag) (prijs rente : Nat) (van : Dag) : List (Dag × Nat) → Nat
+  | [] => prijs + rente + art6_119_rente voet prijs van overdracht
+  | (d, b) :: rest =>
+    let gelopen := rente + art6_119_rente voet prijs van d
+    prijsMetUitkeringen voet overdracht (prijs - b) (gelopen - (b - prijs)) d rest
+
+/-- Art. 2:359c lid 6, zevende zin: wat er per aandeel moet worden betaald: de prijs, met de wettelijke rente vanaf de dag die de rechter bepaalde (`peildag`)
+tot de overdracht. Uitkeringen die "in dit tijdvak" betaalbaar worden gesteld, strekken op die dag tot betaling van de prijs; eerdere en latere niet.
+`uitkeringen`: op volgorde van dag. Zie de kop voor de lezing. -/
+@[artikel "2:359c" 6]
+def art2_359c_lid6_rente (voet : Dag → Nat) (prijs : Nat) (peildag overdracht : Dag) (uitkeringen : List (Dag × Nat)) : Nat :=
+  prijsMetUitkeringen voet overdracht prijs 0 peildag (uitkeringen.filter fun u => decide (peildag ≤ u.1) && decide (u.1 ≤ overdracht))
+
+/-- Art. 2:359c lid 7, eerste zin: wijst de rechter de vordering toe, dan veroordeelt hij de overnemer de prijs met rente te betalen "tegen levering van het
+onbezwaarde recht op de aandelen". Uitkomst: wat de overnemer nu aan deze houder moet betalen. -/
 @[artikel "2:359c" 7]
-def art2_359c_lid7_veroordeling (toegewezen : Bool) : Bool := toegewezen
+def art2_359c_lid7_veroordeling (toegewezen levertOnbezwaard : Bool) (prijsMetRente : Nat) : Nat :=
+  if toegewezen && levertOnbezwaard then prijsMetRente else 0
 
 /-- Art. 2:359c lid 7: over de kosten beslist de rechter. Een verweerder die geen verweer heeft gevoerd, wordt niet in de kosten veroordeeld; `verweerGevoerd`:
 die verweerder heeft verweer gevoerd, dus kan hij worden veroordeeld. -/
 @[artikel "2:359c" 7]
 def art2_359c_lid7_kosten (verweerGevoerd : Bool) : Bool := verweerGevoerd
 
-/-- Art. 2:359c lid 8: staat het bevel tot overdracht vast, dan deelt de overnemer dag, plaats en prijs schriftelijk mee aan de houders van wie hij het adres
-kent, en kondigt het aan in een landelijk verspreid dagblad, tenzij hij van allen het adres kent. Geeft `(schriftelijk, dagblad)`. `gewijsde`: het bevel staat
-vast; `adresVanAllen`: hij kent van allen het adres. -/
-@[artikel "2:359c" 8]
-def art2_359c_lid8_kennisgeving (gewijsde adresVanAllen : Bool) : Bool × Bool :=
-  (gewijsde, gewijsde && !adresVanAllen)
+/-- Hoe de overnemer een bericht doet (art. 2:359c lid 8 en 9). -/
+structure Overnamebericht where
+  /-- Aan hoeveel houders hij schriftelijk mededeling doet. -/
+  schriftelijkAan : Nat
+  /-- Hij kondigt het ook aan in een landelijk verspreid dagblad. -/
+  dagblad : Bool
+  deriving DecidableEq, Repr
 
-/-- Art. 2:359c lid 9, eerste zin: de overnemer kan zich altijd van de verplichtingen van lid 7 en 8 bevrijden door de prijs met rente voor alle nog niet
-overgenomen aandelen te consigneren. `consigneertAlles`: dat is gedaan. Er is geen termijn. -/
+/-- Art. 2:359c lid 8: staat het bevel tot overdracht bij gewijsde vast, dan deelt de overnemer de dag en plaats van betaalbaarstelling en de prijs schriftelijk
+mee aan de houders "van wie hij het adres kent", en kondigt hij ze aan in een landelijk verspreid dagblad, tenzij hij van allen het adres kent. `none`: er
+hoeft nog niets. `houders`: het aantal houders van de over te nemen aandelen; `adresBekend`: van hoeveel hij het adres kent. -/
+@[artikel "2:359c" 8]
+def art2_359c_lid8_kennisgeving (gewijsde : Bool) (houders adresBekend : Nat) : Option Overnamebericht :=
+  if gewijsde then some ⟨adresBekend, decide (adresBekend < houders)⟩ else none
+
+/-- Art. 2:359c lid 9, eerste zin: de overnemer kan zich altijd bevrijden door de vastgestelde prijs met rente voor alle nog niet overgenomen aandelen te
+consigneren, "onder mededeling van hem bekende rechten van pand en vruchtgebruik en de hem bekende beslagen". Er is geen termijn. -/
 @[artikel "2:359c" 9]
-def art2_359c_lid9_bevrijd (consigneertAlles : Bool) : Bool := consigneertAlles
+def art2_359c_lid9_bevrijd (voorAlleAandelen metRente lastenGemeld : Bool) : Bool := voorAlleAandelen && metRente && lastenGemeld
+
+/-- Art. 2:359c lid 9, laatste zin: de overnemer maakt het consigneren en de prijs per aandeel bekend "op de wijze van lid 8". Dat het bevel in gewijsde is
+gegaan, is daarvoor niet nodig: hij kan zich "altijd" bevrijden. -/
+@[artikel "2:359c" 9]
+def art2_359c_lid9_bekendmaking (geconsigneerd : Bool) (houders adresBekend : Nat) : Option Overnamebericht :=
+  art2_359c_lid8_kennisgeving geconsigneerd houders adresBekend
 
 /-- Art. 2:359c lid 9, derde zin: door het consigneren gaat het recht op de aandelen onbezwaard op de overnemer over, en gaan rechten van pand of vruchtgebruik
-over op het recht op uitkering. Geeft `(onbezwaard, op de uitkering)`. `pandOfVruchtgebruik`: die rechten bestaan. -/
+over op het recht op uitkering. `consigneertAlles`: hij consigneerde volgens de eerste zin (`art2_359c_lid9_bevrijd`). Geeft `(onbezwaard, op de uitkering)`. -/
 @[artikel "2:359c" 9]
 def art2_359c_lid9_overgang (consigneertAlles pandOfVruchtgebruik : Bool) : Bool × Bool :=
   (consigneertAlles, consigneertAlles && pandOfVruchtgebruik)
 
 /-- Art. 2:359c lid 9, tweede zin: door de mededeling van de bekende beslagen gaat het beslag op de aandelen over op het recht op uitkering.
-`mededeling`: de consignatie gaat met die mededeling gepaard; `beslagBekend`: er is een bekend beslag. Aan wie de mededeling gaat, zegt de tekst niet (zie de kop). -/
+`mededeling`: de consignatie gaat met die mededeling gepaard; `beslagBekend`: er is een bekend beslag. Aan wie de mededeling gaat, zegt de tekst niet. -/
 @[artikel "2:359c" 9]
 def art2_359c_lid9_beslag (mededeling beslagBekend : Bool) : Bool := mededeling && beslagBekend
 
@@ -340,23 +385,12 @@ def art2_359c_lid9_bewijsRecht (overgegaan uitkeringNaOvergang : Bool) : Bool :=
 
 /-! ## Overneming door de minderheid (art. 2:359d) -/
 
-/-- Art. 2:359d lid 1: een andere aandeelhouder kan de vordering tot overneming van zijn aandelen instellen tegen de bieder die als aandeelhouder voor eigen
-rekening ten minste 95 procent van het kapitaal en de stemrechten heeft, of tegen twee of meer groepsmaatschappijen die dat samen doen, waarvan er een het bod
-heeft uitgebracht. `bieder`: de verweerder is de bieder zelf; `groepen`: per verweerder (economische eenheid, organisatorisch verbonden), met art. 2:24b;
-`eenVanHenBod`: een van hen heeft het bod uitgebracht. -/
+/-- Art. 2:359d lid 1: een andere aandeelhouder kan vorderen dat zijn aandelen worden overgenomen door de bieder die zelf 95 procent haalt, of door twee of meer
+groepsmaatschappijen die dat samen halen, "en een van hen het openbaar bod heeft uitgebracht". `eiserIsAnder`: de eiser is een andere aandeelhouder. -/
 @[artikel "2:359d" 1]
-def art2_359d_lid1_verweerder (bieder : Bool) (groepen : List (Bool × Bool)) (eenVanHenBod : Bool) : Bool :=
-  bieder || (decide (2 ≤ (groepen.filter fun p => art2_24b_groep p.1 p.2).length) && eenVanHenBod)
-
-/-- Art. 2:359d lid 1: de drempel van 95 procent, zoals in 2:359c lid 1, nu voor de verweerders. -/
-@[artikel "2:359d" 1]
-def art2_359d_lid1_drempel (kapitaalVerweerders geplaatst stemmenVerweerders stemrechten : Nat) : Bool :=
-  art2_359c_lid1_drempel kapitaalVerweerders geplaatst stemmenVerweerders stemrechten
-
-/-- Art. 2:359d lid 2: zijn er verschillende soorten aandelen, dan kan de vordering alleen ten aanzien van de soort worden ingesteld waarvan degene die het bod
-heeft uitgebracht, alleen of samen met groepsmaatschappijen, ten minste 95 procent heeft. `soortVoldoet`: die drempel is in die soort gehaald. -/
-@[artikel "2:359d" 2]
-def art2_359d_lid2_soort (verschillendeSoorten soortVoldoet : Bool) : Bool := !verschillendeSoorten || soortVoldoet
+def art2_359d_lid1_kan (eiserIsAnder : Bool) (verweerders : List Grootaandeelhouder) (geplaatst stemrechten : Nat) : Bool :=
+  eiserIsAnder && verweerders.any (·.bieder) && (verweerders.length == 1 || zijnGroepsmaatschappijen verweerders) &&
+    halen95 verweerders geplaatst stemrechten
 
 /-- Art. 2:359d lid 3: binnen drie maanden na afloop van de termijn voor aanvaarding, zoals 2:359c lid 3. -/
 @[artikel "2:359d" 3]
@@ -371,18 +405,14 @@ def art2_359d_lid4_rechter : Nat → Option Uitkooprechter := art2_359c_lid4_rec
 def art2_359d_lid5_ambtshalve (verstek ambtshalveOnderzocht : Bool) : Bool := art2_359c_lid5_ambtshalve verstek ambtshalveOnderzocht
 
 /-- Art. 2:359d lid 6: staat het bevel tot overneming vast, dan deelt de overnemer dag en plaats van betaalbaarstelling van de prijs schriftelijk mee aan de
-houders van de over te nemen aandelen. Anders dan 2:359c lid 8: aan alle houders, zonder dagblad, en de prijs wordt in de mededeling niet genoemd.
-`gewijsde`: het bevel staat vast. -/
+houders van de over te nemen aandelen. Anders dan in 2:359c lid 8 staat er niet "van wie hij het adres kent", en ook geen dagblad. `houders`: hun aantal. -/
 @[artikel "2:359d" 6]
-def art2_359d_lid6_mededeling (gewijsde : Bool) : Bool := gewijsde
+def art2_359d_lid6_mededeling (gewijsde : Bool) (houders : Nat) : Option Overnamebericht := if gewijsde then some ⟨houders, false⟩ else none
 
-/-- Art. 2:359d lid 7: 2:359c lid 6, 7 en 9 zijn van overeenkomstige toepassing, lid 8 niet. Geeft de drie uitkomsten volgens de regels van 2:359c: de
-prijsbepaling (lid 6), de kosten van het verweer (lid 7, `verweerGevoerd`) en de bevrijding door consignatie (lid 9, `consigneertAlles`). -/
-@[artikel "2:359d" 7]
-def art2_359d_lid7_overeenkomstig (bod : Openbaarbod) (verworven bodOmvang : Nat) (deskundigenBevolen verweerGevoerd consigneertAlles : Bool) :
-    Prijsbepaling359c × Bool × Bool :=
-  (art2_359c_lid6_prijsbepaling bod verworven bodOmvang deskundigenBevolen, art2_359c_lid7_kosten verweerGevoerd,
-    art2_359c_lid9_bevrijd consigneertAlles)
+-- Art. 2:359d lid 7: art. 2:359c leden 6, 7 en 9 zijn van overeenkomstige toepassing; lid 8 niet.
+attribute [artikel "2:359d" 7] art2_359c_lid6_prijsNodig art2_359c_lid6_prijsbepaling art2_359c_lid6_aantalDeskundigen art2_359c_lid6_rente
+  art2_359c_lid7_veroordeling art2_359c_lid7_kosten art2_359c_lid9_bevrijd art2_359c_lid9_bekendmaking art2_359c_lid9_overgang art2_359c_lid9_beslag
+  art2_359c_lid9_bewijsRecht uitkoopdeskundigenGeregeld
 
 /-! ## Stellingen -/
 
@@ -401,7 +431,8 @@ zoeken naar een alternatief bod mag altijd. Met 41 dagen is de goedkeuring niet 
 @[artikel "2:359b" 1]
 theorem enquete_359b_lid1_a :
     art2_359b_lid1_oproep 42 = true ∧ art2_359b_lid1_oproep 41 = false ∧
-    art2_359b_lid1_actief true true = true ∧ art2_359b_lid1_actief true false = false ∧ art2_359b_lid1_actief false true = false ∧
+    art2_359b_lid1_actief true true true false = true ∧ art2_359b_lid1_actief true false true false = false ∧
+    art2_359b_lid1_actief false true true false = false ∧ art2_359b_lid1_actief true true false false = false ∧
     art2_359b_lid1_a_mag true true true false true false = false ∧ art2_359b_lid1_a_mag true true true true true false = true ∧
     art2_359b_lid1_a_mag true true true true false false = false ∧ art2_359b_lid1_a_mag true true true false false true = true ∧
     art2_359b_lid1_a_mag true false true false false false = true ∧ art2_359b_lid1_a_mag false true true false false false = true := by
@@ -427,16 +458,17 @@ theorem enquete_359b_lid1_cde :
   decide
 
 /-- **Een houder van 75 procent kan na het bod een vergadering bijeenroepen, maar niet met 74 procent, niet zonder statutenbepaling, en niet zonder korte
-termijn of met een oproep van tien dagen. Het stemrecht wordt één stem per aandeel.** -/
+termijn of met een oproep van tien dagen. Over benoeming of ontslag geeft elk aandeel dan
+één stem, over andere besluiten het gewone aantal.** -/
 @[artikel "2:359b" 2]
 theorem enquete_359b_lid2 :
-    art2_359b_lid2_bevoegd true true 75 100 true 42 = true ∧ art2_359b_lid2_bevoegd true true 74 100 true 42 = false ∧
-    art2_359b_lid2_bevoegd true true 745 1000 true 42 = false ∧
-    art2_359b_lid2_bevoegd true true 75 100 false 42 = false ∧ art2_359b_lid2_bevoegd false true 75 100 true 42 = false ∧
-    art2_359b_lid2_bevoegd true false 75 100 true 42 = false ∧ art2_359b_lid2_bevoegd true true 75 100 true 10 = false ∧
+    art2_359b_lid2_bevoegd true false true 75 100 true true 42 = true ∧ art2_359b_lid2_bevoegd true false true 74 100 true true 42 = false ∧
+    art2_359b_lid2_bevoegd true false true 745 1000 true true 42 = false ∧
+    art2_359b_lid2_bevoegd true false true 75 100 true false 42 = false ∧ art2_359b_lid2_bevoegd true false true 75 100 false true 42 = false ∧ art2_359b_lid2_bevoegd false false true 75 100 true true 42 = false ∧
+    art2_359b_lid2_bevoegd true false false 75 100 true true 42 = false ∧ art2_359b_lid2_bevoegd true false true 75 100 true true 10 = false ∧
     art2_359b_lid2_bijzonderRechtGeldt true true true = false ∧ art2_359b_lid2_bijzonderRechtGeldt true true false = true ∧
     art2_359b_lid2_bijzonderRechtGeldt true false true = true ∧
-    art2_359b_lid2_stemtal true 10 = 1 ∧ art2_359b_lid2_stemtal false 10 = 10 ∧
+    art2_359b_lid2_stemtal true true 10 = 1 ∧ art2_359b_lid2_stemtal false true 10 = 10 ∧ art2_359b_lid2_stemtal true false 10 = 10 ∧
     art2_359b_lid2_beperkingGeldt true true = false ∧ art2_359b_lid2_beperkingGeldt true false = true ∧
     art2_359b_lid1_oproep 10 = false := by
   decide
@@ -462,7 +494,15 @@ theorem enquete_359b_lid4_termijn :
     art2_359b_lid4_besluitGeldig true true true (Datum.nr ⟨2025, 2, 27⟩) (Datum.nr ⟨2026, 8, 31⟩) = false := by
   decide +kernel
 
-/-- **De melding gaat altijd naar de AFM, en naar de toezichthouder van een andere lidstaat van de Europese Unie alleen als de aandelen daar zijn toegelaten of toelating is aangevraagd.** -/
+/-- **Een geldig besluit van lid 4 zet zowel lid 1 als lid 2 buiten werking; met een te oude goedkeuring blijven zij gelden.** -/
+@[artikel "2:359b" 4]
+theorem enquete_359b_lid4_buitenWerking : let besluit := fun d => art2_359b_lid4_besluitGeldig true true true (Datum.nr d) (Datum.nr ⟨2026, 7, 1⟩)
+    art2_359b_lid1_actief true true true (besluit ⟨2025, 1, 1⟩) = false ∧ art2_359b_lid1_actief true true true (besluit ⟨2024, 12, 31⟩) = true ∧
+    art2_359b_lid2_bevoegd true (besluit ⟨2025, 1, 1⟩) true 75 100 true true 42 = false ∧
+    art2_359b_lid2_bevoegd true (besluit ⟨2024, 12, 31⟩) true 75 100 true true 42 = true := by
+  decide +kernel
+
+/-- **Wie lid 1 of lid 2 toepast, meldt dat aan de AFM, en naar de toezichthouder van een andere lidstaat van de Europese Unie alleen als de aandelen daar zijn toegelaten of toelating is aangevraagd.** -/
 @[artikel "2:359b" 5]
 theorem enquete_359b_lid5_melding :
     art2_359b_lid5_meldAFM true = true ∧ art2_359b_lid5_meldAFM false = false ∧
@@ -483,36 +523,44 @@ theorem enquete_359b_lid6_wie :
 /-- **Werkt de bepaling van 2:359b lid 1 onder a (statuten en mededeling), dan heeft de nv geen geldige bedenktijd.** De invoer `gebruikt359b` van het bedenktijdbesluit
 (2:114b lid 1, NvVergadering; het label van `Bedenktijdbesluit` loopt over lid 1 tot en met 3) is die statutaire bepaling. Met de statuten alleen is de bedenktijd al ongeldig (`Bedenktijdbesluit.geldig`); deze stelling neemt de mededeling erbij, zodat de regel van 2:359b lid 1 zelf in de stelling staat. Lezing: zie de kop. -/
 @[artikel "2:114b" 1, artikel "2:359b" 1]
-theorem enquete_359b_lid1_a_bedenktijd (b : Bedenktijdbesluit) (statuten mededeling : Bool) (hStatuten : b.gebruikt359b = statuten)
-    (hActief : art2_359b_lid1_actief statuten mededeling = true) : b.geldig = false := by
+theorem enquete_359b_lid1_a_bedenktijd (b : Bedenktijdbesluit) (statuten mededeling opEigenAandelen buitenWerking : Bool) (hStatuten : b.gebruikt359b = statuten)
+    (hActief : art2_359b_lid1_actief statuten mededeling opEigenAandelen buitenWerking = true) : b.geldig = false := by
   have hs : statuten = true := by
     simp only [art2_359b_lid1_actief, Bool.and_eq_true] at hActief
-    exact hActief.1
+    exact hActief.1.1.1
   have hg : b.gebruikt359b = true := by rw [hStatuten, hs]
   simp [Bedenktijdbesluit.geldig, hg]
 
-/-- **Een uitkoop na een bod vraagt 95 procent van het kapitaal én van de stemrechten, en bij meer soorten aandelen 95 procent per soort. Alleen de bieder zelf of
-twee of meer groepsmaatschappijen kunnen eisen; een groepsmaatschappij zonder organisatorisch verband telt niet mee.** -/
-@[artikel "2:359c" 1, artikel "2:359c" 2]
-theorem enquete_359c_eiser_drempel :
-    art2_359c_lid1_drempel 95 100 95 100 = true ∧ art2_359c_lid1_drempel 94 100 95 100 = false ∧
-    art2_359c_lid1_drempel 95 100 94 100 = false ∧ art2_359c_lid1_drempel 945 1000 950 1000 = false ∧
-    art2_359c_lid1_drempel 950 1000 945 1000 = false ∧
-    art2_359c_lid1_eiser true true [] = true ∧ art2_359c_lid1_eiser true false [(true, true)] = false ∧
-    art2_359c_lid1_eiser true false [(true, true), (true, true)] = true ∧
-    art2_359c_lid1_eiser true false [(true, true), (true, false)] = false ∧
-    art2_359c_lid1_eiser false true [] = false ∧
-    art2_359c_lid2_soort true (art2_359c_lid1_drempel 90 100 95 100) = false ∧
-    art2_359c_lid2_soort true (art2_359c_lid1_drempel 95 100 95 100) = true ∧
-    art2_359c_lid2_soort false (art2_359c_lid1_drempel 90 100 95 100) = true := by
+/-- **De bieder met 95 procent van kapitaal én stemmen kan uitkopen; groepsmaatschappijen alleen samen, uit één groep, en tot overdracht aan de bieder.** Een
+buitenstaander erbij maakt de vordering onmogelijk, ook als de anderen samen genoeg hebben. -/
+@[artikel "2:359c" 1, artikel "2:24b"]
+theorem enquete_359c_eiser_drempel : let kan := fun l => art2_359c_lid1_kan l 1000 1000 true true
+    let bieder : Grootaandeelhouder := { kapitaalEigenRekening := 950, stemrechten := 950, bieder := true }
+    let g : Grootaandeelhouder := { kapitaalEigenRekening := 475, stemrechten := 475, groep := some 1 }
+    kan [bieder] = true ∧ kan [{ bieder with kapitaalEigenRekening := 949 }] = false ∧ kan [{ bieder with stemrechten := 949 }] = false ∧
+    kan [{ bieder with bieder := false }] = false ∧ kan [g, g] = true ∧ kan [g, { g with groep := some 2 }] = false ∧
+    kan [g, { g with groep := none }] = false ∧ kan [{ g with groep := none }, { g with groep := none }] = false ∧
+    kan [g, g, { kapitaalEigenRekening := 50, stemrechten := 50 }] = false ∧ kan [] = false ∧
+    art2_359c_lid1_kan [bieder] 1000 1000 false true = false ∧ art2_359c_lid1_kan [g, g] 1000 1000 true false = false := by
   decide
 
-/-- **Binnen drie maanden na de dag van afloop, en niet op die dag zelf: 30 juni is de laatste dag, 1 juli niet.** -/
+/-- **Bij meer soorten telt elke soort apart: 95 procent van de ene soort helpt niet voor de andere.** -/
+@[artikel "2:359c" 2, artikel "2:359d" 2]
+theorem enquete_359c_soorten : let s := fun k v => ({ houders := [{ kapitaalEigenRekening := k, stemrechten := v, bieder := true }], geplaatst := 100, stemrechten := 100 } : Aandelensoort)
+    (s 95 95).vatbaar true = true ∧ (s 94 95).vatbaar true = false ∧ (s 95 94).vatbaar true = false ∧ (s 94 94).vatbaar false = true ∧
+    art2_359c_lid6_prijsNodig true true true = true ∧ art2_359c_lid6_prijsNodig true ((s 94 95).vatbaar true) true = false ∧
+    art2_359c_lid6_prijsNodig false true true = false ∧ art2_359c_lid6_prijsNodig true true false = false := by
+  decide
+
+/-- **Binnen drie maanden na de dag van afloop, en niet op die dag zelf: 30 juni is de laatste dag, 1 juli niet.** 2 mei 2026 is
+een zaterdag: dan is maandag 4 mei de laatste dag. -/
 @[artikel "2:359c" 3]
 theorem enquete_359c_lid3_termijn :
     art2_359c_lid3_tijdig (Datum.nr ⟨2026, 3, 31⟩) (Datum.nr ⟨2026, 6, 30⟩) = true ∧
     art2_359c_lid3_tijdig (Datum.nr ⟨2026, 3, 31⟩) (Datum.nr ⟨2026, 7, 1⟩) = false ∧
-    art2_359c_lid3_tijdig (Datum.nr ⟨2026, 3, 31⟩) (Datum.nr ⟨2026, 3, 31⟩) = false := by
+    art2_359c_lid3_tijdig (Datum.nr ⟨2026, 3, 31⟩) (Datum.nr ⟨2026, 3, 31⟩) = false ∧
+    art2_359c_lid3_tijdig (Datum.nr ⟨2026, 2, 2⟩) (Datum.nr ⟨2026, 5, 4⟩) = true ∧
+    art2_359c_lid3_tijdig (Datum.nr ⟨2026, 2, 2⟩) (Datum.nr ⟨2026, 5, 5⟩) = false := by
   decide +kernel
 
 /-- **De ondernemingskamer oordeelt eerst, daarna alleen de Hoge Raad. Verstek zonder ambtshalve onderzoek mag niet.** -/
@@ -535,36 +583,56 @@ theorem enquete_359c_lid6_prijs :
     art2_359c_lid6_aantalDeskundigen 1 = true ∧ art2_359c_lid6_aantalDeskundigen 2 = false ∧ art2_359c_lid6_aantalDeskundigen 3 = true := by
   decide
 
-/-- **De rente loopt vanaf de dag die de rechter bepaalt, en een uitkering die in die tijd betaalbaar wordt gesteld, gaat van de prijs af.** Dezelfde getallen als
-2:92a lid 5, want het is dezelfde regel. -/
+/-- **De rente loopt vanaf de dag die de rechter bepaalt. Uitkeringen in die tijd gaan van de prijs af, allemaal, maar een uitkering van ervoor of erna niet.** Een
+uitkering halverwege verlaagt de rente daarna, zonder dat er rente over rente loopt. -/
 @[artikel "2:359c" 6]
-theorem enquete_359c_lid6_rente :
-    art2_359c_lid6_rente (fun _ => 600) 10000 (Datum.nr ⟨2025, 1, 1⟩) (Datum.nr ⟨2026, 1, 1⟩) none = 10600 ∧
-    art2_359c_lid6_rente (fun _ => 600) 10000 (Datum.nr ⟨2025, 1, 1⟩) (Datum.nr ⟨2026, 1, 1⟩) (some (Datum.nr ⟨2025, 1, 1⟩, 1000)) = 9540 := by
+theorem enquete_359c_lid6_rente : let p := Datum.nr ⟨2025, 1, 1⟩
+    let o := Datum.nr ⟨2026, 1, 1⟩
+    let na := fun u => art2_359c_lid6_rente (fun _ => 600) 10000 p o u
+    na [] = 10600 ∧ na [(p, 1000)] = 9540 ∧ na [(p, 1000), (p, 1000)] = 8480 ∧ na [(p - 1, 1000)] = 10600 ∧ na [(o + 1, 1000)] = 10600 ∧
+    na [(o, 1000)] = 9600 := by
   decide +kernel
 
-/-- **Kosten alleen voor een verweerder die verweer voerde. Dagblad alleen als niet van allen het adres bekend is. Consignatie bevrijdt, en pand of
-vruchtgebruik gaat over op de uitkering.** -/
-@[artikel "2:359c" 7, artikel "2:359c" 8, artikel "2:359c" 9]
-theorem enquete_359c_veroordeling_kennisgeving_consignatie :
-    art2_359c_lid7_kosten false = false ∧ art2_359c_lid7_kosten true = true ∧
-    art2_359c_lid8_kennisgeving true true = (true, false) ∧ art2_359c_lid8_kennisgeving true false = (true, true) ∧
-    art2_359c_lid8_kennisgeving false false = (false, false) ∧
-    art2_359c_lid9_beslag true true = true ∧ art2_359c_lid9_beslag false true = false ∧ art2_359c_lid9_beslag true false = false ∧
-    art2_359c_lid9_bevrijd true = true ∧ art2_359c_lid9_bevrijd false = false ∧
-    art2_359c_lid9_overgang true true = (true, true) ∧ art2_359c_lid9_overgang true false = (true, false) ∧
-    art2_359c_lid9_bewijsRecht true true = false ∧ art2_359c_lid9_bewijsRecht true false = true ∧
-    art2_359c_lid9_bewijsRecht false true = true := by
+/-- **Zonder uitkeringen geeft 2:359c lid 6 altijd hetzelfde als 2:92a lid 5.** De twee leden gebruiken dezelfde woorden. -/
+@[artikel "2:359c" 6, artikel "2:92a" 5]
+theorem enquete_359c_lid6_als_92a (voet : Dag → Nat) (prijs : Nat) (p o : Dag) :
+    art2_359c_lid6_rente voet prijs p o [] = art2_92a_prijs voet prijs p o none := by
+  simp [art2_359c_lid6_rente, prijsMetUitkeringen, art2_92a_prijs]
+
+/-- **Betaald wordt alleen tegen onbezwaarde levering, en in de kosten kan alleen wie verweer voerde.** -/
+@[artikel "2:359c" 7]
+theorem enquete_359c_veroordeling : art2_359c_lid7_veroordeling true true 10600 = 10600 ∧ art2_359c_lid7_veroordeling true false 10600 = 0 ∧
+    art2_359c_lid7_veroordeling false true 10600 = 0 ∧ art2_359c_lid7_kosten false = false ∧ art2_359c_lid7_kosten true = true := by
   decide
 
-/-- **De minderheid vordert van de bieder zelf, of van twee of meer groepsmaatschappijen waarvan één het bod deed. Een groepsmaatschappij alleen niet.** -/
-@[artikel "2:359d" 1, artikel "2:359d" 2]
-theorem enquete_359d_verweerder :
-    art2_359d_lid1_verweerder true [] false = true ∧ art2_359d_lid1_verweerder false [(true, true)] true = false ∧
-    art2_359d_lid1_verweerder false [(true, true), (true, true)] true = true ∧
-    art2_359d_lid1_verweerder false [(true, true), (true, true)] false = false ∧
-    art2_359d_lid1_drempel 95 100 95 100 = true ∧ art2_359d_lid1_drempel 94 100 95 100 = false ∧
-    art2_359d_lid2_soort true false = false ∧ art2_359d_lid2_soort false false = true := by
+/-- **Een brief gaat alleen naar houders met een bekend adres, en een dagblad is nodig zodra er één ontbreekt.** Bij consignatie gaat het net zo. -/
+@[artikel "2:359c" 8, artikel "2:359c" 9]
+theorem enquete_359c_kennisgeving : art2_359c_lid8_kennisgeving true 10 10 = some ⟨10, false⟩ ∧ art2_359c_lid8_kennisgeving true 10 9 = some ⟨9, true⟩ ∧
+    art2_359c_lid8_kennisgeving true 10 0 = some ⟨0, true⟩ ∧ art2_359c_lid8_kennisgeving false 10 9 = none ∧
+    art2_359c_lid9_bekendmaking true 10 9 = some ⟨9, true⟩ ∧ art2_359c_lid9_bekendmaking false 10 9 = none := by
+  decide
+
+/-- **Consigneren bevrijdt alleen met rente, voor alle aandelen, en met melding van de bekende lasten. Pand en vruchtgebruik gaan dan over op de uitkering, en
+beslag door de mededeling.** Aan bewijzen met een latere uitkering is daarna geen recht meer te ontlenen. -/
+@[artikel "2:359c" 9]
+theorem enquete_359c_consignatie : art2_359c_lid9_bevrijd true true true = true ∧ art2_359c_lid9_bevrijd false true true = false ∧
+    art2_359c_lid9_bevrijd true false true = false ∧ art2_359c_lid9_bevrijd true true false = false ∧
+    art2_359c_lid9_beslag true true = true ∧ art2_359c_lid9_beslag false true = false ∧ art2_359c_lid9_beslag true false = false ∧
+    art2_359c_lid9_overgang (art2_359c_lid9_bevrijd true true true) true = (true, true) ∧
+    art2_359c_lid9_overgang (art2_359c_lid9_bevrijd true true false) true = (false, false) ∧ art2_359c_lid9_overgang true false = (true, false) ∧
+    art2_359c_lid9_bewijsRecht true true = false ∧ art2_359c_lid9_bewijsRecht true false = true ∧ art2_359c_lid9_bewijsRecht false true = true := by
+  decide
+
+/-- **De minderheid vordert van de bieder zelf, of van groepsmaatschappijen uit één groep waarvan er een het bod deed.** Bij 2:359c hoeft de bieder niet onder de
+eisende groepsmaatschappijen te zijn, hier wel onder de verweerders. -/
+@[artikel "2:359d" 1, artikel "2:359c" 1]
+theorem enquete_359d_verweerder : let kan := fun l => art2_359d_lid1_kan true l 1000 1000
+    let bieder : Grootaandeelhouder := { kapitaalEigenRekening := 950, stemrechten := 950, bieder := true }
+    let g : Grootaandeelhouder := { kapitaalEigenRekening := 475, stemrechten := 475, groep := some 1 }
+    kan [bieder] = true ∧ art2_359d_lid1_kan false [bieder] 1000 1000 = false ∧ kan [{ bieder with bieder := false }] = false ∧
+    kan [{ bieder with kapitaalEigenRekening := 949 }] = false ∧ kan [{ bieder with stemrechten := 949 }] = false ∧
+    kan [g, { g with bieder := true }] = true ∧ kan [g, g] = false ∧ art2_359c_lid1_kan [g, g] 1000 1000 true true = true ∧
+    kan [g, { g with bieder := true, groep := some 2 }] = false := by
   decide
 
 /-- **Binnen drie maanden na afloop, zoals bij 2:359c. De ondernemingskamer oordeelt eerst, en verstek vraagt een ambtshalve onderzoek.** -/
@@ -576,15 +644,10 @@ theorem enquete_359d_termijn_rechter_verstek :
     art2_359d_lid5_ambtshalve true false = false := by
   decide +kernel
 
-/-- **De mededeling van de overneming is aan alle houders, en de prijsregel van 2:359c lid 6 geldt ook hier: bij 5:74 zonder 90 procent is de prijs aan de rechter.**
-Lid 8 van 2:359c (dagblad) geldt niet. -/
-@[artikel "2:359d" 6, artikel "2:359d" 7]
-theorem enquete_359d_mededeling_prijs :
-    art2_359d_lid6_mededeling true = true ∧ art2_359d_lid6_mededeling false = false ∧
-    (art2_359d_lid7_overeenkomstig .artikel574 89 100 false false false).1 = .rechter ∧
-    (art2_359d_lid7_overeenkomstig .artikel570 1 100 false false false).1 = .tegenprestatie ∧
-    art2_359d_lid7_overeenkomstig .artikel570 1 100 false false true = (.tegenprestatie, false, true) ∧
-    art2_359d_lid7_overeenkomstig .artikel570 1 100 false true false = (.tegenprestatie, true, false) := by
+/-- **Bij de overneming krijgen alle houders een brief en is er geen dagblad, ook als adressen ontbreken; bij de uitkoop door de bieder is dat andersom.** -/
+@[artikel "2:359d" 6, artikel "2:359c" 8]
+theorem enquete_359d_mededeling : art2_359d_lid6_mededeling true 10 = some ⟨10, false⟩ ∧ art2_359d_lid6_mededeling false 10 = none ∧
+    art2_359c_lid8_kennisgeving true 10 7 = some ⟨7, true⟩ := by
   decide
 
 end Wetgeving.BurgerlijkWetboek
