@@ -160,17 +160,20 @@ structure Vermistenoproep where
   /-- Gedaan volgens de regels voor oproeping in de verzoekschriftprocedure (derde afdeling van de derde titel van Boek 1 Rv). -/
   volgensRv : Bool := true
 
-/-- Art. 1:414 lid 1: "een termijn van een maand of zoveel langer als de rechtbank mocht bevelen"; korter kan niet. -/
+/-- Art. 1:414 lid 1: "een termijn van een maand of zoveel langer als de rechtbank mocht bevelen"; korter kan niet. Beval zij een termijn in uren, dan telt die hier in hele dagen, naar boven afgerond. -/
 @[artikel "1:414" 1]
 def Vermistenoproep.geldig (o : Vermistenoproep) : Bool := o.volgensRv && decide (Kalender.maandenLater o.oproep 1 ≤ o.zitting) &&
-  o.bevolen.all fun t => (AlgemeneTermijnenwet.nominaleEinddag o.oproep t).any (· ≤ o.zitting)
+  o.bevolen.all fun
+    | .uren n => decide (o.oproep + (n + 23) / 24 ≤ o.zitting)
+    | t => (AlgemeneTermijnenwet.nominaleEinddag o.oproep t).any (· ≤ o.zitting)
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "271" voor Vermistenoproep.geldig omdat "art. 1:414 lid 1: hoe de vermiste wordt opgeroepen"
 
-/-- **Beveelt de rechtbank drie maanden, dan is een oproep van vijf weken te kort**, ook al is dat meer dan een maand. Ook zes weken kan zij bevelen, maar twee weken nooit. -/
+/-- **Beveelt de rechtbank drie maanden, dan is een oproep van vijf weken te kort**, ook al is dat meer dan een maand. Ook zes weken of duizend uur kan zij bevelen; beveelt zij twee weken of 48 uur, dan geldt toch de maand. -/
 theorem art1_414_oproepLanger :
     let o (m : Option AlgemeneTermijnenwet.Termijnduur) (z : Datum) : Vermistenoproep := { oproep := Datum.nr ⟨2024, 1, 1⟩, zitting := z.nr, bevolen := m }
     (o none ⟨2024, 2, 5⟩).geldig = true ∧ (o (some (.maanden 3)) ⟨2024, 2, 5⟩).geldig = false ∧ (o (some (.maanden 3)) ⟨2024, 4, 1⟩).geldig = true ∧ (o (some (.weken 6)) ⟨2024, 2, 11⟩).geldig = false ∧ (o (some (.weken 6)) ⟨2024, 2, 12⟩).geldig = true ∧
+      (o (some (.uren 48)) ⟨2024, 2, 5⟩).geldig = true ∧ (o (some (.uren 48)) ⟨2024, 1, 31⟩).geldig = false ∧ (o (some (.uren 1000)) ⟨2024, 2, 11⟩).geldig = false ∧ (o (some (.uren 1000)) ⟨2024, 2, 12⟩).geldig = true ∧ (o (some (.uren 984)) ⟨2024, 2, 11⟩).geldig = true ∧
       (o (some (.weken 2)) ⟨2024, 1, 31⟩).geldig = false ∧ (o none ⟨2024, 1, 31⟩).geldig = false ∧
       { o none ⟨2024, 2, 5⟩ with volgensRv := false }.geldig = false := by decide +kernel
 

@@ -301,11 +301,12 @@ def art1_385_rente (rekeningGesloten inVerzuim : Bool) : Bool := art1_376_rente 
 @[artikel "1:385" 1]
 def art1_385_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting := []) (verlengingen : List Verlenging := []) : Bool := art1_377_verjaard eindeTaak op stuitingen verlengingen
 
-/-- **Tekent iemand na zijn curatele voor akkoord zonder de rekening te hebben gezien, dan kan hij daarop terugkomen**, maar zijn vordering op de curator verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. -/
+/-- **Tekent iemand na zijn curatele voor akkoord zonder de rekening te hebben gezien, dan kan hij daarop terugkomen**, maar zijn vordering op de curator verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. Na een stuiting loopt een nieuwe termijn. -/
 theorem art1_385_naEinde (v : Bool) (o : Nat) : art1_385_kwijtingVernietigbaar { op := 10 } true = true ∧ art1_385_kwijtingVernietigbaar { op := 10, rekeningAfgelegd := some 9 } true = false ∧ art1_385_kwijtingVernietigbaar { op := 10 } false = false ∧ art1_385_rente false v = false ∧ art1_385_rente true true = true ∧
     art1_385_rekeningkosten 1000 1000 o .minderjarige = 1000 ∧ art1_385_rekeningkosten 1000 400 0 .staat = 600 ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 9⟩) = false ∧ art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) = true ∧
-    (let verjaard (gesloten : Option Dag) := art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [] [voogdijverlenging (Datum.nr ⟨2015, 1, 1⟩) (Datum.nr ⟨2019, 2, 9⟩) gesloten]; verjaard (some (Datum.nr ⟨2019, 5, 1⟩)) = true ∧ verjaard none = false) := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel⟩
+    (let verjaard (gesloten : Option Dag) := art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [] [voogdijverlenging (Datum.nr ⟨2015, 1, 1⟩) (Datum.nr ⟨2019, 2, 9⟩) gesloten]; verjaard (some (Datum.nr ⟨2019, 5, 1⟩)) = true ∧ verjaard none = false) ∧
+    art1_385_vorderingVerjaard (Datum.nr ⟨2019, 2, 9⟩) (Datum.nr ⟨2024, 2, 10⟩) [{ op := Datum.nr ⟨2023, 1, 1⟩, gevolg := .nieuweTermijn (Datum.nr ⟨2023, 1, 1⟩) }] = false := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Art. 1:386 lid 1: de curator legt elk jaar rekening af, tenzij de kantonrechter een ander tijdstip bepaalt, net als een bewindvoerder (art. 1:445 lid 1); een voogd alleen als de kantonrechter dat vraagt (art. 1:359). -/
 @[artikel "1:386" 1]

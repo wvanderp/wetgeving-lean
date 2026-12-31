@@ -852,9 +852,10 @@ theorem art1_56_stuitingTelt (h : Huwelijksvoornemen) (d : Huwelijksdossier) (s 
 
 /-- **Gaf de kantonrechter toestemming voor een huwelijk van iemand onder curatele, dan trouwt de ambtenaar het paar niet voordat hij dat bij de griffie heeft nagevraagd.** Het paar hoeft daar niet op te wachten: de wachttijd loopt vanaf de melding, dus belt de ambtenaar
 op de trouwdag zelf, dan is dat op tijd; een dag later niet. Een vraag van voor de beschikking telt niet, en hebben zij allebei een beschikking nodig, dan ook niet een van
-voor de laatste. Gaf de curator toestemming, zoals nadat het gerechtshof die van de kantonrechter vernietigde, of is de curatele intussen opgeheven, dan hoeft hij niets na te vragen. -/
+voor de laatste. Gaf bij drank- of drugsmisbruik de curator toestemming, zoals nadat het gerechtshof die van de kantonrechter vernietigde, of is de curatele intussen opgeheven, dan hoeft hij niets na te vragen; bij een curatele wegens
+de lichamelijke of geestelijke toestand telt de toestemming van de curator niet (art. 1:38). -/
 theorem art1_44_griffie (h : Huwelijksvoornemen) (d : Huwelijksdossier) (a : Aanstaande) (ha : a = h.een ∨ a = h.ander)
-    (c : a.curatele.isSome = true) (n : a.toestemmingCurator = false) (k : a.toestemmingKantonrechter.isSome = true) :
+    (c : a.curatele.isSome = true) (n : a.toestemmingCurator = false ∨ a.curatele = some .toestand) (k : a.toestemmingKantonrechter.isSome = true) :
     magVoltrekken h { d with griffieGeraadpleegdOp := none } = false ∧
       (let een : Aanstaande := { geboren := ⟨1990, 1, 1⟩, curatele := some .toestand, toestemmingKantonrechter := some { beschikking := Datum.nr ⟨2023, 12, 1⟩ } }
        let paar : Huwelijksvoornemen := { een := een, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 23⟩ }
@@ -869,7 +870,7 @@ theorem art1_44_griffie (h : Huwelijksvoornemen) (d : Huwelijksdossier) (a : Aan
        magVoltrekken { een := een, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 23⟩ } { gemeente := "Zwolle", gemeld := some (Datum.nr ⟨2024, 2, 9⟩) } = true) := by
   refine ⟨?_, by decide +kernel, by decide +kernel⟩
   obtain ⟨t, k⟩ := Option.isSome_iff_exists.1 k
-  have v : a.teVerifierenToestemming = some t := by cases z : a.curatele <;> simp_all [Aanstaande.teVerifierenToestemming]
+  have v : a.teVerifierenToestemming = some t := by rcases n with n | n <;> cases z : a.curatele <;> simp_all [Aanstaande.teVerifierenToestemming]
   have g : h.griffieInOrde none = false := by rcases ha with rfl | rfl <;> simp [Huwelijksvoornemen.griffieInOrde, v]
   simp [magVoltrekken, Huwelijksdossier.vrij, g]
 

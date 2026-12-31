@@ -432,6 +432,8 @@ structure Verwerving where
   /-- "het bij de verkrijging uit het te verrekenen vermogen aangewende gedeelte". -/
   uitTeVerrekenen : Nat := 0
   schulden : List Verwervingsschuld := []
+  /-- Art. 1:134: is het goed voor een deel geschonken, zoals bij koop onder de waarde: hoeveel het toen meer waard was dan de tegenprestatie. -/
+  geschonken : Nat := 0
   deriving DecidableEq, Repr
 
 /-- Art. 1:136 lid 1: welk deel van de tegenprestatie komt uit het te verrekenen vermogen? Een schuld telt mee "voor zover de schuld daartoe wordt gerekend of daaruit is afgelost of betaald". Nooit meer dan de hele tegenprestatie. -/
@@ -479,13 +481,15 @@ theorem art1_133_134_herkomst (w : Nat) (t : Bool) :
       ({ waarde := w, tijdensVerrekenplicht := false } : Vermogenspost).telt = false := by cases t <;> exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Art. 1:133 lid 2, 1:134 en 1:136 lid 1: voor welk bedrag de post tot het te verrekenen vermogen hoort. Is het goed "onder aanwending van te verrekenen vermogen" verkregen, dan voor het aandeel van art. 1:136, ook als het beding alleen over inkomsten gaat;
-bepalen de voorwaarden dat de post meetelt, dan telt hij helemaal (art. 1:132 lid 2), maar sloot de gever verrekening uit, dan houdt art. 1:134 alleen de gift erbuiten en blijft het aandeel van art. 1:136 staan. Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
+bepalen de voorwaarden dat de post meetelt, dan telt hij helemaal (art. 1:132 lid 2), maar sloot de gever verrekening uit, dan blijft het aandeel van art. 1:136 staan en telt van de rest alleen wat is
+gekocht, naar de verhouding bij de verkrijging tussen de tegenprestatie en de gift (`Verwerving.geschonken`): art. 1:134 houdt alleen de gift erbuiten. Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
 apart. Andere lezing: het geschonken deel blijft er volgens art. 1:133 lid 2 en 1:134 buiten. -/
 @[artikel "1:132" 2, artikel "1:133" 2, artikel "1:134", artikel "1:136" 1]
 def Vermogenspost.teVerrekenenDeel (p : Vermogenspost) (b : Verrekenbeding := {}) : Nat :=
   match p.volgensVoorwaarden, p.verkregenMet with
   | none, some v => art1_136_aandeel p.waarde v
-  | some true, some v => if p.telt b then p.waarde else art1_136_aandeel p.waarde v
+  | some true, some v => if p.telt b then p.waarde else
+      art1_136_aandeel p.waarde v + (p.waarde - art1_136_aandeel p.waarde v) * v.tegenprestatie / (v.tegenprestatie + v.geschonken)
   | _, _ => if p.telt b then p.waarde else 0
 
 /-- Wat een echtgenoot aan te verrekenen vermogen heeft. Houden de voorwaarden geen verrekenplicht in, dan niets. -/
@@ -544,12 +548,15 @@ theorem art1_135_lid3_nietMeer (p : Vermogenspost) (b : Verrekenbeding) (o d : B
   split <;> omega
 
 /-- **Koopt iemand een huis voor de helft van de waarde van zijn vader en betaalt hij alles van zijn loon, dan telt het hele huis mee**, ook al is de andere helft een gift waarvan de vader verrekening uitsloot (gekozen lezing). Is niets uit
-te verrekenen vermogen betaald, dan telt het voor niets mee. Bepalen de voorwaarden dat het huis meetelt, dan verandert dat door de uitsluiting niets aan deze uitkomst; zonder uitsluiting telt het dan altijd helemaal. -/
+te verrekenen vermogen betaald, dan telt het voor niets mee. Bepalen de voorwaarden dat het huis meetelt, dan houdt de uitsluiting alleen de gift erbuiten: betaalde hij alles van spaargeld van voor het huwelijk, dan telt de gekochte helft, en kwam de helft van de prijs uit zijn loon,
+dan telt driekwart. Zonder uitsluiting telt het dan altijd helemaal. -/
 theorem art1_136_deelsGeschonken (w : Nat) :
-    let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, herkomst := .erfenisOfGift, uitgeslotenDoorGever := true, verkregenMet := some { tegenprestatie := 150000, uitTeVerrekenen := uitLoon } }
-    (huis 150000).teVerrekenenDeel = w ∧ (huis 0).teVerrekenenDeel = 0 ∧ { huis 150000 with volgensVoorwaarden := some true }.teVerrekenenDeel = w ∧ { huis 0 with volgensVoorwaarden := some true }.teVerrekenenDeel = 0 ∧
+    let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, herkomst := .erfenisOfGift, uitgeslotenDoorGever := true, verkregenMet := some { tegenprestatie := 150000, uitTeVerrekenen := uitLoon, geschonken := 150000 } }
+    (huis 150000).teVerrekenenDeel = w ∧ (huis 0).teVerrekenenDeel = 0 ∧ { huis 150000 with volgensVoorwaarden := some true }.teVerrekenenDeel = w ∧ { huis 0 with volgensVoorwaarden := some true }.teVerrekenenDeel = w / 2 ∧
+      { huis 75000 with waarde := 300000, volgensVoorwaarden := some true }.teVerrekenenDeel = 225000 ∧
       { huis 0 with volgensVoorwaarden := some true, uitgeslotenDoorGever := false }.teVerrekenenDeel = w := by
   simp [Vermogenspost.teVerrekenenDeel, Vermogenspost.telt, Vermogensherkomst.uitTeSluiten, art1_136_aandeel, Verwerving.aangewend]
+  omega
 
 /-- **Een beding dat een goed laat meetellen, maakt nooit dat er minder wordt verrekend dan wanneer de voorwaarden zwijgen**, wat de gever ook uitsloot. -/
 theorem art1_132_lid2_nooitMinder (p : Vermogenspost) (b : Verrekenbeding) :
@@ -866,7 +873,7 @@ theorem art1_141_lid1_belegd (s v : Nat) (u : Dag) :
 
 /-- De dag waarop het huwelijk of partnerschap zelf eindigt, die na de peildatum van art. 1:142 kan liggen: bij een verzoek de dag waarop de uitspraak werkt, bij wederzijds goedvinden de inschrijving. Bij scheiding van tafel en bed en bij opheffing
 duurt het huwelijk voort. Gekozen lezing: dan geldt lid 3 ook, vanaf de dag waarop die werkt, want ook dan eindigt de verrekenplicht (art. 1:142 lid 1) en is art. 1:143 van toepassing. Andere lezing: lid 3 geldt alleen als het huwelijk zelf
-eindigt. -/
+eindigt, want lid 6 noemt de scheiding van tafel en bed naast "de beëindiging van het huwelijk" en lid 3 niet. -/
 @[artikel "1:141" 3]
 def Gemeenschapseinde.huwelijkEindigtOp : Gemeenschapseinde → Dag
   | .overlijden d | .verzoek _ d | .wederzijdsGoedvinden _ d | .vermissingEnNieuwHuwelijk _ d | .huwelijkseVoorwaarden d => d
@@ -878,13 +885,13 @@ bij het einde van het huwelijk nog loopt. Noemen zij geen termijn, dan moet er m
 def nietNageleefd (tijdvakken : List Verrekentijdvak) (peil einde : Dag) : Bool :=
   tijdvakken.any fun t => !t.afgerekend && decide (t.laatsteDag < peil) && decide (t.afrekenenVoor.getD t.laatsteDag < einde)
 
-/-- Art. 1:141 lid 3: welk vermogen wordt "bij het einde van het huwelijk" vermoed te zijn gevormd uit wat verrekend had moeten worden? Al het vermogen dat er dan is. `einde`: de dag waarop het huwelijk is geëindigd; `none`: het duurt nog.
-`bewezenAnders`: het deel waarvan het tegendeel vaststaat of waarvoor redelijkheid en billijkheid anders meebrengen. -/
+/-- Art. 1:141 lid 3: welk vermogen wordt "bij het einde van het huwelijk" vermoed te zijn gevormd uit wat verrekend had moeten worden? Al het vermogen dat er dan is. `einde`: de dag van `Gemeenschapseinde.huwelijkEindigtOp`, dus ook die van een scheiding van tafel en bed of
+opheffing (gekozen lezing); `none`: er is nog geen einde. `bewezenAnders`: het deel waarvan het tegendeel vaststaat of waarvoor redelijkheid en billijkheid anders meebrengen. -/
 @[artikel "1:141" 3]
 def art1_141_vermogen (einde : Option Dag) (tijdvakken : List Verrekentijdvak) (peil : Dag) (eindvermogen bewezenAnders : Nat) : Nat :=
   if einde.any (nietNageleefd tijdvakken peil) then eindvermogen - bewezenAnders else 0
 
-/-- **Een vergeten jaarlijkse verrekening wordt een finale**: zonder tegenbewijs wordt aan het einde al het vermogen gedeeld. Eén overgeslagen jaar is genoeg. Zolang het huwelijk duurt, geldt het vermoeden niet. Wie elk jaar netjes
+/-- **Een vergeten jaarlijkse verrekening wordt een finale**: zonder tegenbewijs wordt aan het einde al het vermogen gedeeld. Eén overgeslagen jaar is genoeg. Zolang er geen einde is, geldt het vermoeden niet. Wie elk jaar netjes
 afrekende en halverwege het jaar gaat scheiden, heeft er geen last van (gekozen lezing). -/
 theorem art1_141_vergeten (a b x p e : Nat) (t : Verrekentijdvak) (ts : List Verrekentijdvak) (h : t.afgerekend = false) (k : t.laatsteDag < p) (m : p ≤ e) (z : t.afrekenenVoor = none) :
     art1_135_betaling (art1_141_vermogen (some e) (t :: ts) p a 0) (art1_141_vermogen (some e) (t :: ts) p b 0) = art1_135_betaling a b ∧ art1_141_vermogen (some e) (ts ++ [t]) p a x = a - x ∧

@@ -772,7 +772,7 @@ theorem art1_19i_lid3_tweeGemeenten (s : Aangeversituatie) (h : s.barendeMoeder 
   have c : s.burgemeesterDoetHet = false := by simp [Aangeversituatie.burgemeesterDoetHet, Aangeversituatie.beschikbaar, h]
   refine ⟨?_, by decide, ?_, ?_, ?_, ?_⟩ <;> simp [Pasgeborene.burgemeesterVanGeboorteakte, Sterfgeval.gevondenLijk, Sterfgeval.vanInstallatie, a, b, c, Aangeversituatie.burgemeesterVan, Geboorteplaats.gemeenteVanAkte]
 
-/-- **Doet de hulpofficier van justitie de aangifte van het overlijden, dan doet hij ook die van de geboorte, en geen burgemeester**, zoals bij een baby die dood is gevonden terwijl niet vaststaat waar hij stierf. -/
+/-- **Stierf een kind binnen de aangiftetermijn voordat de geboorte was aangegeven, en doet de hulpofficier van justitie de aangifte van het overlijden, dan doet hij ook die van de geboorte, en geen burgemeester**, zoals bij een baby die dood is gevonden terwijl niet vaststaat waar hij stierf. -/
 theorem art1_19i_lid3_hulpofficier (p : Pasgeborene) (g : Geboorteplaats) (s : Aangeversituatie) (sterf : Sterfgeval) (k : Bool) (m : Option Lijkmachtiging) (h : p.overledenVoorAangifte = true)
     (o : art1_19h_aangever sterf k m = some .hulpofficierVanJustitie) :
     p.magAangeven s (art1_19h_aangever sterf k m) .geboorte (.overlijden .hulpofficierVanJustitie) = true ∧ p.burgemeesterVanGeboorteakte g s sterf k m = none := by

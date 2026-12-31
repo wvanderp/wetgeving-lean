@@ -307,9 +307,8 @@ hij het huwelijk niet meer nietig laten verklaren wegens zijn ontbrekende toeste
 def Rechterstoestemming.nietigverklaringVerloren (t : Rechterstoestemming) (voltrokken : Dag) : Bool :=
   !t.aangezegdOp.any (fun d => decide (t.beschikking ≤ d) && (art1_39_beroepTot t.beschikking).any (d ≤ ·)) && t.vernietigdOp.any (voltrokken < ·)
 
-/-- **Alleen wie een huwelijk aantast dat met een werkende toestemming is gesloten, kan zijn recht door het verzuim verliezen**: de beschikking is vernietigd, en trouwden zij na de beroepstermijn,
-dan gold de toestemming toen nog. Vernietigt het gerechtshof haar op of voor de trouwdag, of helemaal niet, dan doet het verzuim er niet toe. -/
-theorem art1_39_lid2_alleenBijWerkendeToestemming (t : Rechterstoestemming) (voltrokken : Dag) (h : t.nietigverklaringVerloren voltrokken = true) :
+/-- **Het verzuim kost iemand zijn recht alleen als de beschikking is vernietigd, en trouwden zij na de beroepstermijn, alleen als de toestemming op de trouwdag nog gold.** Vernietigt het gerechtshof haar op of voor de trouwdag, of helemaal niet, dan doet het verzuim er niet toe. -/
+theorem art1_39_lid2_alleenBijVernietiging (t : Rechterstoestemming) (voltrokken : Dag) (h : t.nietigverklaringVerloren voltrokken = true) :
     t.vernietigdOp.isSome = true ∧ ∀ laatste, art1_39_beroepTot t.beschikking = some laatste → laatste < voltrokken → t.werkt voltrokken = true := by
   cases v : t.vernietigdOp with
   | none => simp [Rechterstoestemming.nietigverklaringVerloren, v] at h

@@ -732,23 +732,24 @@ theorem art1_265b_lid3_gesloten :
     (u .gewoon).magPlaatsen mrt true = false ∧ (u .gewoon).magPlaatsen mrt false = true ∧ (u .gesloten).magPlaatsen mrt true = true ∧ (u .gesloten).magPlaatsen mrt false = true ∧
       (u .geslotenSpoed).magPlaatsen mrt true = true ∧ (u .geslotenSpoed).magPlaatsen jun true = false ∧ (u .geslotenSpoed).einde = Datum.nr ⟨2024, 3, 29⟩ ∧ (u .gesloten).magPlaatsen jun true = true := by decide +kernel
 
-/-- **Is verblijf niet meer nodig, dan kan een kind niet met dezelfde machtiging opnieuw worden opgesloten**; een gewone machtiging blijft dan bestaan. Een spoedmachtiging houdt op zodra de kinderrechter over de gewone machtiging beslist, ook als hij die weigert. Voor een
+/-- **Is verblijf niet meer nodig, dan kan een kind niet met dezelfde machtiging opnieuw worden opgesloten**; een gewone machtiging blijft dan bestaan. Een spoedmachtiging houdt op zodra de kinderrechter over de gewone machtiging beslist, ook als hij die weigert, en ook zij vervalt als verblijf niet meer nodig is. Voor een
 gesloten machtiging telt voorlopig toezicht gewoon mee in het jaar. -/
 theorem art1_265b_lid3_vervalt :
     let u (s : Plaatsingsmachtiging) : Uithuisplaatsing := { machtiging := Datum.nr ⟨2024, 3, 1⟩, tot := Datum.nr ⟨2026, 3, 1⟩, uitgevoerd := some (Datum.nr ⟨2024, 3, 1⟩), soort := s }
     let apr := Datum.nr ⟨2024, 4, 1⟩; let weg (s : Plaatsingsmachtiging) : Uithuisplaatsing := { u s with verblijfNietNodigOp := some apr }
     let spoed : Uithuisplaatsing := { u .geslotenSpoed with beslistOp := some (Datum.nr ⟨2024, 3, 10⟩) }
-    (weg .gesloten).magPlaatsen apr true = false ∧ (weg .gesloten).magPlaatsen (apr - 1) true = true ∧ (weg .gewoon).magPlaatsen apr false = true ∧ spoed.magPlaatsen (Datum.nr ⟨2024, 3, 10⟩) true = true ∧
+    ({ u .geslotenSpoed with verblijfNietNodigOp := some (Datum.nr ⟨2024, 3, 10⟩) } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 9⟩ ∧ (weg .gesloten).magPlaatsen apr true = false ∧ (weg .gesloten).magPlaatsen (apr - 1) true = true ∧ (weg .gewoon).magPlaatsen apr false = true ∧ spoed.magPlaatsen (Datum.nr ⟨2024, 3, 10⟩) true = true ∧
       spoed.magPlaatsen (Datum.nr ⟨2024, 3, 11⟩) true = false ∧ ({ u .geslotenSpoed with beslistOp := some apr } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ ∧
       ({ u .gesloten with voorlopigTot := some (Datum.nr ⟨2024, 6, 1⟩) } : Uithuisplaatsing).einde = Datum.nr ⟨2025, 3, 1⟩ ∧
       ({ u .geslotenSpoed with beslissingen := [.verlenging (Datum.nr ⟨2024, 3, 20⟩) (Datum.nr ⟨2024, 6, 1⟩)] } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ ∧
       ({ u .geslotenSpoed with beslissingen := [.behoud (Datum.nr ⟨2024, 3, 20⟩) (Datum.nr ⟨2025, 3, 1⟩)] } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ := by decide +kernel
 
-/-- **Wordt het toezicht opgeheven, dan is een gewone machtiging niets meer waard**, hoe lang zij ook nog had geduurd. Een machtiging voor gesloten jeugdhulp loopt door, bijvoorbeeld als de instelling die het toezicht had voogd wordt. -/
+/-- **Wordt het toezicht opgeheven, dan is een gewone machtiging niets meer waard**, hoe lang zij ook nog had geduurd. Een machtiging of spoedmachtiging voor gesloten jeugdhulp loopt door, bijvoorbeeld als de instelling die het toezicht had voogd wordt. -/
 theorem art1_265b_zonderToezicht (u : Uithuisplaatsing) (t op : Dag) (g : Bool) (h : t < op) : ({ u with toezichtTot := some t, soort := .gewoon } : Uithuisplaatsing).magPlaatsen op g = false ∧
-    ({ u with toezichtTot := some t, soort := .gesloten } : Uithuisplaatsing).einde = ({ u with toezichtTot := none, soort := .gesloten } : Uithuisplaatsing).einde := by
+    ({ u with toezichtTot := some t, soort := .gesloten } : Uithuisplaatsing).einde = ({ u with toezichtTot := none, soort := .gesloten } : Uithuisplaatsing).einde ∧
+    ({ u with toezichtTot := some t, soort := .geslotenSpoed } : Uithuisplaatsing).einde = ({ u with toezichtTot := none, soort := .geslotenSpoed } : Uithuisplaatsing).einde := by
   have he : ({ u with toezichtTot := some t, soort := .gewoon } : Uithuisplaatsing).einde ≤ t := Nat.min_le_right _ _
-  refine ⟨?_, rfl⟩
+  refine ⟨?_, rfl, rfl⟩
   simp [Uithuisplaatsing.magPlaatsen, Uithuisplaatsing.geldtOp, Nat.not_le.mpr (Nat.lt_of_le_of_lt he h)]
 
 /-- Art. 1:265d lid 1: de instelling kan de plaatsing beëindigen als zij niet meer nodig is en het belang van het kind zich niet verzet. -/
@@ -910,17 +911,24 @@ theorem art1_265g_lid3_looptDoor (r : Toezichtsregeling) : art1_265g_status true
 @[artikel "1:265i" 1, artikel "1:265i" 2]
 def art1_265i_magVerplaatsen (sinds op : Datum) (toestemmingKinderrechter : Bool) : Bool := !pleegjaar sinds op || toestemmingKinderrechter
 
-/-- Art. 1:265i lid 3, tweede zin: zolang de machtiging `u` door de beslissing bij de weigering van kracht blijft, is de instelling "gehouden" haar ten uitvoer te leggen. Was zij al vervallen, dan valt er niets uit te voeren. -/
+/-- Art. 1:265i lid 3, tweede zin: bepaalde de kinderrechter bij de weigering dat de machtiging `u` van kracht blijft (`Machtigingsbeslissing.behoud`), dan is de instelling zolang "gehouden" haar ten uitvoer te leggen. Was zij al vervallen, of trekt de kinderrechter haar daarna in of
+bekort hij haar (art. 1:265d lid 4), dan valt er niets meer uit te voeren. -/
 @[artikel "1:265i" 3]
-def art1_265i_lid3_moetPlaatsen (u : Uithuisplaatsing) (weigering bepaald op : Dag) : Bool :=
-  decide (weigering ≤ op) && decide (op ≤ art1_265i_lid3_tot weigering bepaald) && ({ u with beslissingen := u.beslissingen ++ [.behoud weigering bepaald] } : Uithuisplaatsing).geldtOp op
+def art1_265i_lid3_moetPlaatsen (u : Uithuisplaatsing) (op : Dag) : Bool :=
+  u.geldtOp op && u.beslissingen.any fun
+    | .behoud weigering bepaald => decide (weigering ≤ op) && decide (op ≤ art1_265i_lid3_tot weigering bepaald)
+    | _ => false
 
 /-- **Weigert de kinderrechter een verplaatsing, dan kan de instelling het kind niet alsnog naar huis laten gaan**: zij moet de plaatsing een jaar lang uitvoeren als de rechter dat bepaalt. Een machtiging die bij de weigering al was afgelopen, hoeft zij niet uit te
-voeren. Voor het eerste jaar in het pleeggezin om is, had zij geen toestemming nodig. -/
+voeren, en na een latere intrekking of bekorting houdt de plicht op. Voor het eerste jaar in het pleeggezin om is, had zij geen toestemming nodig. -/
 theorem art1_265i_weigering :
-    let u (tot : Datum) : Uithuisplaatsing := { machtiging := Datum.nr ⟨2023, 3, 1⟩, tot := tot.nr, uitgevoerd := some (Datum.nr ⟨2023, 3, 1⟩) }
-    let w := Datum.nr ⟨2024, 2, 9⟩; let b := Datum.nr ⟨2026, 1, 1⟩
-    art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩) w b (Datum.nr ⟨2025, 2, 9⟩) = true ∧ art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩) w b (Datum.nr ⟨2025, 2, 10⟩) = false ∧ art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩) w b w = true ∧ art1_265i_lid3_moetPlaatsen (u ⟨2024, 2, 8⟩) w b (Datum.nr ⟨2024, 6, 1⟩) = false ∧
+    let u (tot : Datum) (b : List Machtigingsbeslissing) : Uithuisplaatsing := { machtiging := Datum.nr ⟨2023, 3, 1⟩, tot := tot.nr, uitgevoerd := some (Datum.nr ⟨2023, 3, 1⟩), beslissingen := b }
+    let behoud := Machtigingsbeslissing.behoud (Datum.nr ⟨2024, 2, 9⟩) (Datum.nr ⟨2026, 1, 1⟩)
+    let moet (tot : Datum) (b : List Machtigingsbeslissing) (dagen : List Datum) := dagen.map fun op => art1_265i_lid3_moetPlaatsen (u tot b) op.nr
+    moet ⟨2024, 3, 1⟩ [behoud] [⟨2024, 2, 8⟩, ⟨2024, 2, 9⟩, ⟨2025, 2, 9⟩, ⟨2025, 2, 10⟩] = [false, true, true, false] ∧ moet ⟨2024, 2, 8⟩ [behoud] [⟨2024, 6, 1⟩] = [false] ∧ moet ⟨2024, 3, 1⟩ [] [⟨2024, 2, 9⟩] = [false] ∧
+      moet ⟨2024, 3, 1⟩ [behoud, .verlenging (Datum.nr ⟨2025, 2, 1⟩) (Datum.nr ⟨2025, 8, 1⟩)] [⟨2025, 2, 9⟩, ⟨2025, 2, 10⟩] = [true, false] ∧
+      moet ⟨2024, 3, 1⟩ [behoud, .intrekking (Datum.nr ⟨2024, 6, 1⟩)] [⟨2024, 5, 31⟩, ⟨2024, 6, 1⟩, ⟨2024, 8, 1⟩] = [true, false, false] ∧
+      moet ⟨2024, 3, 1⟩ [behoud, .bekorting (Datum.nr ⟨2024, 7, 1⟩)] [⟨2024, 7, 1⟩, ⟨2024, 7, 2⟩] = [true, false] ∧
       art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 9⟩ false = false ∧ art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 8⟩ false = true := by decide +kernel
 
 /-- Art. 1:265j: uiterste dag waarop de instelling de raad inlicht: twee maanden voor het einde (niet verlengen, of verlengen na twee jaar), een maand voor een tussentijdse beëindiging. -/

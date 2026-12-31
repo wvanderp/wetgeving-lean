@@ -314,11 +314,11 @@ theorem art1_228_leeftijden :
     { adoptieEchtpaar with adoptanten := [{ geboren := ⟨1980, 1, 1⟩ }, { geboren := ⟨1999, 1, 2⟩ }] }.belemmeringen = [.leeftijdsverschil] ∧
       { adoptieEchtpaar with moederGeboren := some ⟨2008, 2, 9⟩ }.toewijsbaar = true ∧ { adoptieEchtpaar with moederGeboren := some ⟨2008, 2, 10⟩ }.belemmeringen = [.moederJongerDanZestien] := by decide +kernel
 
-/-- **Twee adoptanten moeten op de dag van het verzoek drie jaar samenleven, en een stiefouder met de ouder ook; wie alleen adopteert, hoeft met niemand samen te leven** (art. 1:227 lid 2). -/
+/-- **Twee adoptanten moeten op de dag van het verzoek drie jaar samenleven, en een stiefouder met de ouder ook, tenzij het kind binnen hun relatie is geboren; wie alleen adopteert, hoeft met niemand samen te leven** (art. 1:227 lid 2). -/
 theorem art1_227_lid2_drieJaar :
     let a (sinds : Option Datum) : Adoptieverzoek := { adoptieEchtpaar with samenlevingSinds := sinds }
     (a (some ⟨2021, 2, 9⟩)).toewijsbaar = true ∧ (a (some ⟨2021, 2, 10⟩)).belemmeringen = [.tekortSamengeleefd] ∧ (a none).belemmeringen = [.tekortSamengeleefd] ∧
-      { a none with vorm := .partnerVanOuder }.genoegSamengeleefd = false ∧ { a none with vorm := .alleen, adoptanten := [{ geboren := ⟨1980, 1, 1⟩ }] }.toewijsbaar = true := by decide +kernel
+      { a none with vorm := .partnerVanOuder }.genoegSamengeleefd = false ∧ { a none with vorm := .partnerVanOuder, geborenBinnenRelatie := true }.genoegSamengeleefd = true ∧ { a none with vorm := .alleen, adoptanten := [{ geboren := ⟨1980, 1, 1⟩ }] }.toewijsbaar = true := by decide +kernel
 
 /-- **Bij stiefouderadoptie moet de blijvende ouder juist wel gezag hebben**, alleen of met de adoptant; de andere ouder niet. Adopteert een vreemde, dan heeft geen ouder gezag. -/
 theorem art1_228_gezag (g : Oudergezag) :

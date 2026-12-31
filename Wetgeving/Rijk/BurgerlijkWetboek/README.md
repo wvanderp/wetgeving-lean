@@ -153,13 +153,13 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:135 lid 2**: deed iemand mee die zijn goederen niet vrij beheert, zonder goedkeuring van de kantonrechter, dan is de verrekening nietig, ook als de ander niet meedeed (`art1_135_lid2_samenloop`). Andere lezing: 3:195 lid 1
   gaat dan voor, en een notariële akte is alleen vernietigbaar.
 - **1:136 lid 1**: is een goed voor een deel geschonken en de prijs uit te verrekenen vermogen betaald, dan telt het hele goed mee, want 1:136 kijkt alleen naar de tegenprestatie (`art1_136_deelsGeschonken`). Andere lezing: het
-  geschonken deel blijft er volgens 1:133 lid 2 en 1:134 buiten.
+  geschonken deel blijft er volgens 1:133 lid 2 en 1:134 buiten. Tellen de voorwaarden het goed mee en sloot de gever verrekening uit, dan blijft alleen de gift erbuiten, voor zover zij niet al volgens 1:136 meetelt.
 - **1:138 lid 2**: "jaarlijks" om een opgave vragen kan een vol jaar na de vorige keer (`art1_138_139_opgave`). Andere lezing: een keer per kalenderjaar.
 - **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Een tijdvak dat toen
   al voorbij was, telt ook niet als de termijn die de voorwaarden voor de afrekening geven bij het einde van het huwelijk nog loopt (`art1_141_lid3_termijnLoopt`); zonder zo'n termijn moet er meteen na het tijdvak worden afgerekend.
   Andere lezing: elk tijdvak zonder afrekening telt.
 - **1:141 lid 3**: het vermoeden en de beschrijving gelden ook na een scheiding van tafel en bed of een opheffing van de verrekenplicht, al duurt het huwelijk dan voort (`Gemeenschapseinde.huwelijkEindigtOp`). Andere lezing: alleen als het
-  huwelijk zelf eindigt.
+  huwelijk zelf eindigt, want lid 6 noemt de scheiding van tafel en bed apart en lid 3 niet.
 - **1:142 lid 2**: van de peildatum bij overlijden, vermissing en opheffing bij huwelijkse voorwaarden kan niet worden afgeweken, ook niet in huwelijkse voorwaarden (`art1_142_alsGemeenschap`). Andere lezing: lid 2 staat voor de
   andere gevallen alleen een lichtere vorm toe, en huwelijkse voorwaarden kunnen van alle onderdelen afwijken (1:132 lid 2).
 - **1:156 lid 3**: de rechter kan ook voorwaarden stellen zonder een termijn, en omgekeerd (`art1_156_lid3_korter`). Andere lezing: alleen allebei samen, want er staat "voorwaarden en [...] een termijn".
@@ -188,7 +188,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   toestemming.
 - **1:241 lid 6**: bij een asielkind kan de kinderrechter de voorlopige voogdij aan een aanvaarde rechtspersoon opdragen, maar ook nog aan een gecertificeerde instelling (`art1_241_lid6_keuze`). Andere lezing: "in
   afwijking van het tweede lid" zet de rechtspersoon in de plaats van de instelling.
-- **1:253q lid 5**: waren twee ouders met gezamenlijk gezag allebei onbevoegd, dan vraagt een van hen het gezag terug als iemand die het alleen had (`herstelNaUitval`). De tekst noemt alleen die laatste.
+- **1:253q lid 5**: waren twee ouders met gezamenlijk gezag allebei onbevoegd, dan vraagt een van hen het gezag terug als iemand die het alleen had (`herstelNaUitval`, `Gezin.gezagVerloren`). De tekst noemt alleen die laatste. Trouwen
+  de ouders voor het eerst nadat de moeder het gezag alleen had en door onbevoegdheid verloor, dan hebben zij het volgens 1:251 lid 1 samen zodra zij bevoegd is. Andere lezing: ook dan beslist eerst de rechter.
 - **1:253s lid 3**: een onherroepelijke beslissing over een maatregel binnen de termijn van de afwijzing maakt die termijn niet korter (`art1_253s_lid3_zesMaanden`). Andere lezing: de afwijzing eindigt dan meteen.
 - **1:253t lid 5**: "een ouder en de ander" is letterlijk gelezen: ook de naam van de ouder zonder gezag kan met die van de ander worden gecombineerd (`art1_253t_lid5_namen`). Andere lezing: alleen die van de ouder met
   gezag.
@@ -208,6 +209,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   haar opheft, want de tekst noemt dan geen einde.
 - **1:277 lid 2**: het gezag is alleen aan de andere ouder "opgedragen" als de rechtbank dat deed (1:274 lid 2), niet als hij na gezamenlijk gezag vanzelf alleen doorging (`art1_277_lid2_grond`). Andere lezing: ook dan.
 - **1:292 lid 2**: noemt een ouder een persoon en een rechtspersoon samen, dan blijft de aanwijzing van de persoon over (`art1_292_stichting`). Andere lezing: dan geldt de hele aanwijzing niet.
+- **1:292 lid 4**: zijn testament en aantekening van dezelfde dag, dan telt het testament (`art1_292_geldende`). Andere lezing: wat later op die dag kwam.
 - **1:297 lid 3**: letterlijk gelezen: de tijdelijke voogd krijgt alleen ontslag als dat voor het kind noodzakelijk is (`art1_296_lid2_wie`). Andere lezing: ontslag, tenzij het belang van het kind zich verzet.
 - **1:331 lid 2**: zijn beide voogden geschorst of was er maar een, dan krijgt een instelling de voorlopige voogdij, zoals bij ouders (1:268 lid 3); 1:331a gaat daarvan uit (`art1_331_beiden`). Andere lezing: 1:331
   regelt dat niet, en de voorlopige voogdij moet apart worden gevraagd (1:241).
@@ -239,8 +241,10 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
   is al meerderjarig.
 - **1:389 lid 3, 1:449 lid 3 en 1:462 lid 3**: verlenging kan alleen worden gevraagd zolang de maatregel niet is afgelopen (`verlengen_teLaat`). Andere lezing: het lid noemt geen uiterste dag.
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
+- **1:402a lid 2**: een bedrag dat op 1 januari zelf is vastgesteld, stijgt die dag niet mee (`art1_402a_opDeDag`). Andere lezing: wel, want het lid zondert die dag niet uit.
 - **1:406 lid 2**: ook tegelijk met een gezagsbeslissing bepaalt de rechtbank het bedrag alleen op verzoek van de andere ouder of de voogd, omdat het lid spreekt van "het in het vorige lid bedoelde bedrag"
   (`art1_406_reeds`). Andere lezing: zij kan het dan ook ambtshalve.
+- **1:408 lid 4**: de zes maanden zijn teruggerekend vanaf het verzoek (`art1_408_zesMaanden`), zoals bij 1:28a. Andere lezing: vooruit vanaf de tekortkoming, en dan is 29 februari te vroeg voor 31 augustus.
 - **1:408 lid 5**: tot de veertiende dag na de brief kan het LBIO niets innen (`art1_408_brief`). Andere lezing: alleen de inning met kosten moet wachten, omdat de eerste zin spreekt van "invordering met verhaal van
   kosten".
 - **1:412 lid 3**: de termijnen van 1:423 lopen hier vanaf de dag van de machtiging, want een akte van overlijden is er niet (`art1_412_broer`). Andere lezing: vanaf de dag waarop de goederen in bezit zijn genomen.

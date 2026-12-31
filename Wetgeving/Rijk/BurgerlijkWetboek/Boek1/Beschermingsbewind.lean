@@ -519,9 +519,12 @@ def art1_445_vorderingVerjaard (eindeTaak op : Dag) (stuitingen : List Stuiting 
 @[artikel "1:445" 5]
 def art1_445_kwijtingVernietigbaar (a : Voogdafspraak) (beroepDoorRechthebbende : Bool) : Bool := art1_375_vernietigbaar a beroepDoorRechthebbende
 
-/-- **De termijn voor vorderingen loopt per bewindvoerder**: gaat het bewind door met een opvolger, dan verjaart de vordering op de eerste vijf jaar na diens vertrek. -/
+/-- **De termijn voor vorderingen loopt per bewindvoerder**: gaat het bewind door met een opvolger, dan verjaart de vordering op de eerste vijf jaar na diens vertrek als zijn eindrekening is gesloten. Is zij dat nooit, dan verjaart die niet; na een stuiting loopt een nieuwe termijn. -/
 theorem art1_445_opvolger : let eersteWeg := Datum.nr ⟨2018, 2, 8⟩; let bewindVoorbij := Datum.nr ⟨2023, 1, 1⟩; let nu := Datum.nr ⟨2024, 2, 9⟩
-    art1_445_vorderingVerjaard eersteWeg nu = true ∧ art1_445_vorderingVerjaard bewindVoorbij nu = false := by decide +kernel
+    let grond (weg : Dag) (gesloten : Option Dag) : List Verlenging := [{ grond := .bewindvoerder, van := Datum.nr ⟨2015, 1, 1⟩, tot := some weg, eindrekening := gesloten }]
+    art1_445_vorderingVerjaard eersteWeg nu [] (grond eersteWeg (some (eersteWeg + 60))) = true ∧ art1_445_vorderingVerjaard eersteWeg nu [] (grond eersteWeg none) = false ∧
+      art1_445_vorderingVerjaard bewindVoorbij nu [] (grond bewindVoorbij (some (bewindVoorbij + 60))) = false ∧
+      art1_445_vorderingVerjaard eersteWeg nu [{ op := Datum.nr ⟨2022, 1, 1⟩, gevolg := .nieuweTermijn (Datum.nr ⟨2022, 1, 1⟩) }] (grond eersteWeg (some (eersteWeg + 60))) = false := by decide +kernel
 
 /-- **Wie weer voor zichzelf zorgt, kan alsnog uitleg vragen over de jaren onder bewind**, ook over een rekening die de rechter goedkeurde. Zijn vordering verjaart na vijf jaar als de eindrekening is gesloten; is zij dat nooit, dan verjaart die niet. -/
 theorem art1_445_achteraf (o : Bool) : art1_445_opnieuwVragen true false = true ∧ art1_445_opnieuwVragen false o = false ∧ art1_445_opnieuwVragen true true = false ∧ art1_445_kwijtingVernietigbaar { op := 10 } true = true ∧

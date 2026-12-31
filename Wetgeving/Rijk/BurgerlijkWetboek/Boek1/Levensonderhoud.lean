@@ -53,7 +53,7 @@ theorem art1_394_alsOuder (l : Nat) (b : Bool) : Onderhoudsband.verwekkerOfInste
 /-- **Een rijke grootvader hoeft zijn kleinkind niets te geven, een schoonzoon zijn schoonmoeder wel** (als zij behoeftig is). -/
 theorem art1_392_familie : Onderhoudsband.andereFamilie.plichtig 5 true = false ∧ (Onderhoudsband.behuwdkind false false).plichtig 70 true = true := by decide
 
-/-- **Tussen schoonfamilie houdt de plicht op zodra één ding verandert**: het huwelijk is ontbonden, de schoonouder is hertrouwd of het behuwdkind is van tafel en bed gescheiden (art. 1:396). Zonder behoefte is er nooit een plicht. -/
+/-- **Na de ontbinding van het huwelijk zijn schoonouder en behuwdkind elkaar niets meer verplicht; hertrouwt de schoonouder, dan vervalt alleen de plicht jegens hem, en scheidt het behuwdkind van tafel en bed, dan alleen die jegens dat kind** (art. 1:396). Zonder behoefte is er nooit een plicht. -/
 theorem art1_396_vervalt (l : Nat) (b x : Bool) :
     (Onderhoudsband.behuwdkind true x).plichtig l b = false ∧ (Onderhoudsband.behuwdkind x true).plichtig l b = false ∧ (Onderhoudsband.schoonouder true x).plichtig l b = false ∧
       (Onderhoudsband.schoonouder x true).plichtig l b = false ∧ (Onderhoudsband.behuwdkind false x).plichtig l false = false ∧ (Onderhoudsband.schoonouder false x).plichtig l false = false ∧
@@ -537,10 +537,10 @@ structure Inningsverzoek where
   titelOverhandigd : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 1:408 lid 2 en 4: op verzoek van de gerechtigde alleen bij een tekortkoming in de zes maanden ervoor; op verzoek van de plichtige of samen altijd. -/
+/-- Art. 1:408 lid 2 en 4: op verzoek van de gerechtigde alleen bij een tekortkoming in de zes maanden ervoor, teruggerekend vanaf het verzoek (gekozen lezing, zoals bij art. 1:28a); op verzoek van de plichtige of samen altijd. -/
 @[artikel "1:408" 2, artikel "1:408" 4]
 def Inningsverzoek.inbehandeling (i : Inningsverzoek) : Bool :=
-  !i.doorGerechtigde || i.achterstandOp.any fun a => decide (a ≤ i.verzoek) && decide (i.verzoek ≤ Kalender.maandenLater a 6)
+  !i.doorGerechtigde || i.achterstandOp.any fun a => decide (a ≤ i.verzoek) && decide (Kalender.maandenEerder i.verzoek 6 ≤ a)
 
 /-- Lid 2, derde zin: de overhandiging van de titel "machtigt het Bureau tot het doen van de invordering, zo nodig door middel van executie". Zonder titel int het niet. Vanaf welke dag, zegt lid 5 (`Kostenbrief.bevoegdOp`). -/
 @[artikel "1:408" 2]
@@ -548,7 +548,7 @@ def Inningsverzoek.magInvorderen (i : Inningsverzoek) : Bool := i.inbehandeling 
 
 /-- Lid 4, slot: int het LBIO deze post? Bij een verzoek van de gerechtigde alleen wat hoogstens zes maanden voor het verzoek verschuldigd werd. -/
 @[artikel "1:408" 2, artikel "1:408" 4]
-def Inningsverzoek.intPost (i : Inningsverzoek) (verschuldigdOp : Dag) : Bool := i.magInvorderen && (!i.doorGerechtigde || decide (i.verzoek ≤ Kalender.maandenLater verschuldigdOp 6))
+def Inningsverzoek.intPost (i : Inningsverzoek) (verschuldigdOp : Dag) : Bool := i.magInvorderen && (!i.doorGerechtigde || decide (Kalender.maandenEerder i.verzoek 6 ≤ verschuldigdOp))
 
 /-- **Zonder titel, of zonder aannemelijke achterstand, int het LBIO niets**, ook niet wat gisteren verschuldigd werd. -/
 theorem art1_408_zonderTitel (i : Inningsverzoek) (d : Dag) (h : i.titelOverhandigd = false ∨ i.doorGerechtigde = true ∧ i.achterstandOp = none) : i.intPost d = false := by
@@ -559,11 +559,13 @@ theorem art1_408_wachten :
     let i : Inningsverzoek := { verzoek := Datum.nr ⟨2024, 2, 9⟩, achterstandOp := some (Datum.nr ⟨2024, 2, 1⟩) }
     i.inbehandeling = true ∧ i.intPost (Datum.nr ⟨2023, 2, 15⟩) = false ∧ i.intPost (Datum.nr ⟨2023, 9, 1⟩) = true := by decide +kernel
 
-/-- **Het LBIO kijkt precies zes maanden terug vanaf het verzoek van de gerechtigde**, zowel voor de tekortkoming als voor wat het int (lid 4). Een tekortkoming van na het verzoek telt niet. Verzoek op 9 februari 2024. -/
+/-- **Het LBIO kijkt precies zes maanden terug vanaf het verzoek van de gerechtigde**, zowel voor de tekortkoming als voor wat het int (lid 4). Een tekortkoming van na het verzoek telt niet. Verzoek op 9 februari 2024; bij een verzoek op 31 augustus telt 29 februari nog mee. -/
 theorem art1_408_zesMaanden :
     let i (a : Datum) : Inningsverzoek := { verzoek := Datum.nr ⟨2024, 2, 9⟩, achterstandOp := some a.nr }
     [(⟨2023, 8, 8⟩ : Datum), ⟨2023, 8, 9⟩, ⟨2024, 2, 9⟩, ⟨2024, 2, 10⟩].map (fun a => (i a).inbehandeling) = [false, true, true, false] ∧
-      (i ⟨2024, 2, 1⟩).intPost (Datum.nr ⟨2023, 8, 8⟩) = false ∧ (i ⟨2024, 2, 1⟩).intPost (Datum.nr ⟨2023, 8, 9⟩) = true := by decide +kernel
+      (i ⟨2024, 2, 1⟩).intPost (Datum.nr ⟨2023, 8, 8⟩) = false ∧ (i ⟨2024, 2, 1⟩).intPost (Datum.nr ⟨2023, 8, 9⟩) = true ∧
+      (let aug (a : Datum) : Inningsverzoek := { i a with verzoek := Datum.nr ⟨2024, 8, 31⟩ }
+       [(⟨2024, 2, 28⟩ : Datum), ⟨2024, 2, 29⟩].map (fun a => ((aug a).inbehandeling, (aug ⟨2024, 8, 1⟩).intPost a.nr)) = [(false, false), (true, true)]) := by decide +kernel
 
 /-- De brief waarmee het LBIO inning met verhaal van kosten aankondigt. -/
 @[artikel "1:408" 5]

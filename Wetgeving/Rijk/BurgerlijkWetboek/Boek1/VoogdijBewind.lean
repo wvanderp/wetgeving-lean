@@ -168,7 +168,7 @@ structure Voogdinlevering where
   volgensModel : Bool := true
   deriving DecidableEq, Repr
 
-/-- Art. 1:338 lid 2 tot en met 4: voldoet dit aan de plicht van de voogd? De boedelbeschrijving is ondertekend en bevat de wijzigingen "tot het ogenblik dat zij wordt opgemaakt"; een verklaring in plaats daarvan moet volgens art. 1:339 volstaan, dus niet als de kantonrechter alsnog een beschrijving vroeg (`rechterVraagtBeschrijving`). -/
+/-- Art. 1:338 lid 2 tot en met 4: voldoet dit aan de plicht van de voogd? De boedelbeschrijving is ondertekend en bevat de wijzigingen "tot het ogenblik dat zij wordt opgemaakt"; een verklaring in plaats daarvan moet volgens art. 1:339 volstaan, dus niet als de kantonrechter alsnog een beschrijving vroeg (`rechterVraagtBeschrijving`); `begin'` is dan de dag van zijn beschikking (art. 1:339 lid 2, `art1_339_alsnogVoor`). -/
 @[artikel "1:338" 2, artikel "1:338" 3, artikel "1:338" 4]
 def Voogdinlevering.voldoet (i : Voogdinlevering) (begin' : Dag) (verlenging : Option Boedeltermijnverlenging := none) (rechterVraagtBeschrijving : Bool := false) : Bool :=
   i.schriftelijk && i.juisteGriffie && (i.soort.uiterlijk begin' verlenging).any (fun d => decide (i.op ≤ d)) && match i.soort with
@@ -177,12 +177,13 @@ def Voogdinlevering.voldoet (i : Voogdinlevering) (begin' : Dag) (verlenging : O
       | some waarden => !waarden.isEmpty && art1_339_verklaringVolstaat waarden rechterVraagtBeschrijving i.ondertekend i.volgensModel
       | none => i.ondertekend && decide (i.opgemaakt ≤ i.bijgewerktTot)
 
-/-- **Een lijst van de stand bij het begin van de voogdij is niet genoeg**: wat er sindsdien bij kwam of af ging, hoort erin. De opgave van de gelden hoeft niet te worden ondertekend, en een verklaring volstaat alleen bij een klein vermogen. -/
+/-- **Een lijst van de stand bij het begin van de voogdij is niet genoeg**: wat er sindsdien bij kwam of af ging, hoort erin. De opgave van de gelden hoeft niet te worden ondertekend, en een verklaring volstaat alleen bij een klein vermogen. Vraagt de rechter op 1 december alsnog een beschrijving, dan is die op 1 maart op tijd. -/
 theorem art1_338_bijgewerkt : let b := Datum.nr ⟨2024, 2, 9⟩; let i : Voogdinlevering := { soort := .boedelbeschrijving, op := Datum.nr ⟨2024, 10, 9⟩, opgemaakt := Datum.nr ⟨2024, 10, 1⟩, bijgewerktTot := Datum.nr ⟨2024, 10, 1⟩ }
     i.voldoet b = true ∧ { i with bijgewerktTot := b }.voldoet b = false ∧ { i with ondertekend := false }.voldoet b = false ∧ { i with op := Datum.nr ⟨2024, 10, 10⟩ }.voldoet b = false ∧ { i with juisteGriffie := false }.voldoet b = false ∧ { i with schriftelijk := false }.voldoet b = false ∧
       { i with verklaringOver := some [11250], bijgewerktTot := b }.voldoet b = true ∧ { i with verklaringOver := some [1000000] }.voldoet b = false ∧ { i with verklaringOver := some [5000] }.voldoet b none true = false ∧ { i with verklaringOver := some [] }.voldoet b = false ∧ { i with verklaringOver := some [11250], ondertekend := false }.voldoet b = false ∧ { i with verklaringOver := some [11250], volgensModel := false }.voldoet b = false ∧
       ({ soort := .geldenEnEffecten, op := Datum.nr ⟨2024, 4, 5⟩, ondertekend := false, opgemaakt := b + 1, bijgewerktTot := b } : Voogdinlevering).voldoet b = true ∧ art1_338_geinventariseerd (b + 7) (some (b + 7)) = true ∧
-      art1_338_geinventariseerd (b + 7) (some (b + 8)) = false ∧ art1_338_geinventariseerd (b + 7) none = false := by decide +kernel
+      art1_338_geinventariseerd (b + 7) (some (b + 8)) = false ∧ art1_338_geinventariseerd (b + 7) none = false ∧
+      (let vraag := Datum.nr ⟨2024, 12, 1⟩; { i with op := Datum.nr ⟨2025, 3, 1⟩, opgemaakt := vraag, bijgewerktTot := vraag }.voldoet vraag none true) = true := by decide +kernel
 
 /-- **Twee kinderen halen de gezamenlijke grens nooit als elk onder de zijne blijft; vanaf drie kinderen telt zij pas.** Heeft een van de twee € 12.000, dan moet er voor beiden een beschrijving komen. -/
 theorem art1_339_tweeKinderen (a b : Nat) : art1_339_verklaringVolstaat [a, b] = (decide (a ≤ 11250) && decide (b ≤ 11250)) ∧ art1_339_verklaringVolstaat [8000, 8000, 8000] = false ∧ art1_339_verklaringVolstaat [12000, 1000] = false ∧
@@ -1169,7 +1170,7 @@ theorem art1_375_termijn (a : Voogdafspraak) (op : Dag) (h : art1_375_vernietigb
   · have ⟨x, y, z⟩ := art3_51_schild (.andere (some a.op)) op _ rfl k
     simp [Voogdafspraak.beroepSlaagt, h, hb, x, y, z]
 
-/-- **De kwijting is eerder onaantastbaar dan de vordering verjaart.** Wie op de dag dat hij achttien werd zonder rekening kwijting gaf, kan die na drie jaar niet meer vernietigen. Zijn vordering op de voogd verjaart vijf jaar na het einde als de eindrekening is gesloten; is zij dat nooit, dan verjaart de
+/-- **De kwijting kan al niet meer met een verklaring worden vernietigd voordat de vordering verjaart.** Wie op de dag dat hij achttien werd zonder rekening kwijting gaf, kan dat drie jaar lang doen; als verweer blijft het beroep daarna mogelijk (`art1_375_termijn`). Zijn vordering op de voogd verjaart vijf jaar na het einde als de eindrekening is gesloten; is zij dat nooit, dan verjaart de
 vordering niet (art. 3:321 lid 2). Een tweede handtekening helpt de voogd pas als er een rekening is. Rente loopt pas na het sluiten van de rekening. -/
 theorem art1_377_teLaat (v : Bool) : let achttien := Datum.nr ⟨2018, 2, 8⟩; let k : Voogdafspraak := { op := achttien }; let verjaard (gesloten : Option Dag) (op : Datum) := art1_377_verjaard achttien op.nr [] [voogdijverlenging (Datum.nr ⟨2010, 1, 1⟩) achttien gesloten]
     k.beroepSlaagt true (.verklaring { partijen := true }) (Datum.nr ⟨2021, 2, 8⟩) = true ∧ k.beroepSlaagt true (.verklaring { partijen := true }) (Datum.nr ⟨2022, 2, 8⟩) = false ∧ verjaard (some (achttien + 30)) ⟨2022, 2, 8⟩ = false ∧ verjaard (some (achttien + 30)) ⟨2023, 2, 8⟩ = false ∧
