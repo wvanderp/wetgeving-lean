@@ -4,19 +4,39 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Woonplaats
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Vruchtgebruik
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.TestamentairBewind
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Vereffening
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Opdracht
 
 /-!
 # Samenhang: Boek 1 en Boek 3 van het Burgerlijk Wetboek met het erfrecht van Boek 4
 
-Waar het huwelijksvermogensrecht, de woonplaats, de gemeenschap en het vruchtgebruik naar Boek 4 verwijzen.
+Waar het huwelijksvermogensrecht, de woonplaats, de gemeenschap en het vruchtgebruik naar Boek 4 verwijzen. Ook staan hier het bestuur dat een echtgenoot aan de ander overlaat (art. 1:90 lid 3, met de opdracht van Boek 7) en de opheffing van
+de gemeenschap bij huwelijkse voorwaarden (art. 1:99 met 1:120).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
 
 /-- **Wat iemand krachtens de wettelijke rechten van Boek 4 krijgt, valt buiten zijn volgende huwelijk, ook als de voorwaarden erfenissen wel laten meedelen**; een gewone erfenis volgt dan de voorwaarden (art. 1:94 lid 2 onder c en lid 4). De
 erflater kan die rechten niet uitsluiten (art. 4:41). -/
-theorem art1_94_wettelijkeRechten (c : Clausule) (k v : Bool) : (⟨.pensioenOfBoek4, c, k⟩ : Huwelijksgoed).inGemeenschap v = false ∧ (⟨.erfenisOfGift, .geen, false⟩ : Huwelijksgoed).inGemeenschap true = true ∧
-    WettelijkRecht.vruchtgebruik.uitTeSluiten = false := by cases k <;> exact ⟨rfl, rfl, rfl⟩
+theorem art1_94_wettelijkeRechten (c : Clausule) (v : Bool) : (⟨.krachtensBoek4 29, c⟩ : Huwelijksgoed).inGemeenschap v = false ∧ (⟨.erfenisOfGift, .geen⟩ : Huwelijksgoed).inGemeenschap true = true ∧
+    WettelijkRecht.vruchtgebruik.uitTeSluiten = false := by cases c <;> exact ⟨rfl, rfl, rfl⟩
+
+/-- **Heffen echtgenoten de gemeenschap op bij huwelijkse voorwaarden, dan geldt tegenover een derde hetzelfde als voor elke andere bepaling in die voorwaarden**: wie van niets wist, merkt er niets van tot zij veertien dagen in het register staan
+(art. 1:99 lid 1 onder g en 1:120 lid 2). -/
+theorem art1_99_opheffingBijVoorwaarden (v : HuwelijkseVoorwaarden) (g : v.geldig = true) (t : v.huwelijk ≤ v.akteOp) (onkundig : Bool) (op : Dag) (w : v.werktVanaf ≤ op) :
+    (Gemeenschapseinde.huwelijkseVoorwaarden v.werktVanaf).tegenDerde onkundig v.ingeschreven op = v.tegenDerde onkundig op ∧ (Gemeenschapseinde.huwelijkseVoorwaarden v.werktVanaf).ontbondenOp = v.werktVanaf := by
+  refine ⟨?_, rfl⟩
+  simp [Gemeenschapseinde.tegenDerde, HuwelijkseVoorwaarden.tegenDerde, g, w, Nat.not_lt.2 t]
+
+/-- Art. 1:90 lid 3 en 1:91 lid 2: laat een echtgenoot zijn bestuur aan de ander over, of draagt de rechtbank het op, dan zijn "de bepalingen omtrent opdracht van overeenkomstige toepassing", hier de verantwoording van art. 7:403 lid 2, "met inachtneming
+van de aard van de huwelijksverhouding en de aard der goederen" (`aardVerzetZich`). -/
+@[artikel "1:90" 3, artikel "1:91" 2, artikel "7:403" 2]
+def art1_90_lid3_verantwoording (aardVerzetZich verantwoordingGedaan geldUitgegevenOfOntvangen rekeningGedaan : Bool) : Bool :=
+  aardVerzetZich || art7_403_lid2_verantwoording verantwoordingGedaan geldUitgegevenOfOntvangen rekeningGedaan
+
+/-- **Wie de effecten van zijn echtgenoot beheert, moet zeggen wat hij heeft gedaan en wat het heeft gekost**, zoals elke opdrachtnemer; voor de boodschappen verzet de aard van het huwelijk zich daartegen. -/
+theorem art1_90_lid3_effecten (v g r : Bool) :
+    art1_90_lid3_verantwoording false true true false = false ∧ art1_90_lid3_verantwoording false v g r = art7_403_lid2_verantwoording v g r ∧ art1_90_lid3_verantwoording true v g r = true := by
+  simp [art1_90_lid3_verantwoording, art7_403_lid2_verantwoording]
 
 /-- **Alleen het vruchtgebruik dat de langstlevende bij een overdracht houdt, geeft stemrecht op aandelen**: art. 3:219 noemt art. 4:19 en 4:21, en dat zijn precies de gevallen waarin de ouder of stiefouder nog leeft. Voor het
 verzorgingsvruchtgebruik van art. 4:29 en 4:30 geldt de gewone regel: de hoofdgerechtigde stemt. -/
@@ -36,8 +56,8 @@ theorem art1_12_testamentairBewind (sterfdag : Dag) (p : Woonpersoon) (b : Plaat
 /-- **Doet de weduwnaar afstand van de gemeenschap, dan moet hij dat binnen drie maanden doen, net als bij de verdeling ongedaan maken** (art. 1:104 en 4:18): beide termijnen beginnen bij hetzelfde overlijden. Alleen op de tweede past de Algemene
 termijnenwet hier een weekend toe; valt de laatste dag op een werkdag, dan eindigen zij samen. -/
 theorem art1_104_art4_18 : let d := Datum.nr ⟨2026, 2, 3⟩
-    ({ einde := .overlijden d, ingeschreven := d } : Afstand).uiterlijk = Datum.nr ⟨2026, 5, 3⟩ ∧ ({ overleden := d, verklaring := d, ingeschreven := d } : Ongedaanmaking).uiterlijk = some (Datum.nr ⟨2026, 5, 4⟩) ∧
-    ({ einde := .overlijden (d + 1), ingeschreven := d } : Afstand).uiterlijk = Datum.nr ⟨2026, 5, 4⟩ ∧ ({ overleden := d + 1, verklaring := d, ingeschreven := d } : Ongedaanmaking).uiterlijk = some (Datum.nr ⟨2026, 5, 4⟩) := by decide +kernel
+    ({ einde := .overlijden d, bekendMetOverlijden := some d, ingeschreven := d } : Afstand).uiterlijk = some (Datum.nr ⟨2026, 5, 3⟩) ∧ ({ overleden := d, verklaring := d, ingeschreven := d } : Ongedaanmaking).uiterlijk = some (Datum.nr ⟨2026, 5, 4⟩) ∧
+    ({ einde := .overlijden (d + 1), bekendMetOverlijden := some (d + 1), ingeschreven := d } : Afstand).uiterlijk = some (Datum.nr ⟨2026, 5, 4⟩) ∧ ({ overleden := d + 1, verklaring := d, ingeschreven := d } : Ongedaanmaking).uiterlijk = some (Datum.nr ⟨2026, 5, 4⟩) := by decide +kernel
 
 /-- Een verkrijging op grond van Boek 4, voor de derde zin van art. 1:133 lid 2. -/
 @[artikel "1:133" 2]
@@ -63,6 +83,27 @@ def Boek4verkrijging.buitenVerrekening : Boek4verkrijging → Bool
   | .vruchtgebruik | .somIneens | .bedrijfsovername | .legitieme => true
   | .bijDode (.verzekering isGift _) => isGift
   | .bijDode g => g.alsLegaat false
+
+/-- Hoe art. 1:94 lid 2 dezelfde verkrijging ziet, als zij tijdens de gemeenschap is gedaan. Een begunstiging die een gift is, valt onder a; een beding tegen een redelijke prestatie is een gewone verkrijging tegen betaling. -/
+@[artikel "1:94" 2]
+def Boek4verkrijging.alsVerkrijging : Boek4verkrijging → Verkrijging
+  | .blijvenWonen => .krachtensBoek4 28
+  | .vruchtgebruik => .krachtensBoek4 29
+  | .somIneens => .krachtensBoek4 35
+  | .bedrijfsovername => .krachtensBoek4 38
+  | .legitieme => .krachtensBoek4 63
+  | .bijDode .gift => .krachtensBoek4 126 1
+  | .bijDode .omzetting => .krachtensBoek4 126 2 (some 'c')
+  | .bijDode (.verblijvingsbeding t w d) => if (GiftBijDode.verblijvingsbeding t w d).alsLegaat false then .krachtensBoek4 126 2 (some 'a') else .tijdensTegenBetaling 0 1
+  | .bijDode (.verzekering isGift _) => if isGift then .erfenisOfGift else .tijdensAnders
+
+/-- **Wat niet hoeft te worden verrekend, valt ook buiten de wettelijke gemeenschap, en omgekeerd**: art. 1:94 lid 2 en 1:133 lid 2 noemen dezelfde artikelen van Boek 4. Het half jaar blijven wonen en een verzekering die geen gift is, staan bij geen
+van beide. -/
+theorem art1_94_zoalsArt1_133 (v : Boek4verkrijging) : (⟨v.alsVerkrijging, .geen⟩ : Huwelijksgoed).inGemeenschap = !v.buitenVerrekening := by
+  rcases v with _ | _ | _ | _ | _ | g <;> try decide
+  rcases g with _ | ⟨t, w, d⟩ | ⟨b, d⟩ | _ <;> try decide
+  · cases t <;> cases w <;> cases d <;> decide
+  · cases b <;> cases d <;> decide
 
 /-- **Kreeg een onterfde dochter haar legitieme, dan hoeft zij die niet met haar man te delen**, ook al spraken zij af om alles te verrekenen. Een polis die geen gift was, moet wel worden verrekend. -/
 theorem art1_133_legitieme (w : Nat) (d r : Bool) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, erfenisGiftOfBoek4 := v.buitenVerrekening }

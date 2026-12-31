@@ -32,6 +32,6 @@ theorem uitkomst :
     afbetaling.huurkoop = true ∧ (afbetaling.alsKrediet false).regime = .volledig ∧
     kredietvergoedingMag .volgensRegeling (.vast gesloten) 1400 (Datum.nr ⟨2026, 3, 31⟩) (Datum.nr ⟨2026, 4, 1⟩) = false ∧ kredietvergoedingMag .volgensRegeling (.vast gesloten) 1200 (Datum.nr ⟨2026, 3, 31⟩) (Datum.nr ⟨2026, 4, 1⟩) = true ∧
     webkoop.ontbonden bedenktijd [] mail = true ∧ webkoop.ontbonden bedenktijd [] (.verklaring (Datum.nr ⟨2026, 3, 19⟩) true) = false ∧ (afbetaling.alsKrediet false).eindigtMetKoop financiering (webkoop.ontbonden bedenktijd [] mail) .bedenktijd = true ∧
-    art1_89_vernietigbaar .gehuwd false false false true (afbetaling.alsHandeling88 false) = true := by decide +kernel
+    art1_89_vernietigbaar .gehuwd none {} false true (afbetaling.alsHandeling88 false) = true := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek.Scenarios.TvOpAfbetaling

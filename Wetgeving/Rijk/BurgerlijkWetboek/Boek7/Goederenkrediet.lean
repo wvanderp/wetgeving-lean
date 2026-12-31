@@ -107,8 +107,8 @@ def Goederenkrediet.alsHandeling88 (k : Goederenkrediet) (hoofdzakelijkVoorEigen
 
 /-- **Een bank op afbetaling kopen vraagt de handtekening van je echtgenoot; in één keer betalen of binnen drie maanden niet.** -/
 theorem art1_88_opAfbetaling : let k := voorbeeldAfbetaling
-    (k.alsHandeling88 false).toestemmingNodig .gehuwd false = true ∧ ({ k with laatsteTermijn := Datum.nr ⟨2026, 6, 2⟩ }.alsHandeling88 false).toestemmingNodig .gehuwd false = false ∧ (k.alsHandeling88 true).toestemmingNodig .gehuwd false = false ∧
-    art1_89_vernietigbaar .gehuwd false false false true (k.alsHandeling88 false) = true := by decide +kernel
+    (k.alsHandeling88 false).toestemmingNodig .gehuwd none = true ∧ ({ k with laatsteTermijn := Datum.nr ⟨2026, 6, 2⟩ }.alsHandeling88 false).toestemmingNodig .gehuwd none = false ∧ (k.alsHandeling88 true).toestemmingNodig .gehuwd none = false ∧
+    art1_89_vernietigbaar .gehuwd none {} false true (k.alsHandeling88 false) = true := by decide +kernel
 
 /-! ## Vorm en inhoud (art. 7:86) -/
 

@@ -85,7 +85,7 @@ theorem art7_177_briefje : let briefje : Schenkingsakte := .onderhands true true
     ({ akte := .geen, inhoud := .klerenOfSieraden } : Doodsschenking).blijftBestaan = false ∧ GiftBijDode.gift.alsLegaat false = true ∧ GiftBijDode.gift.alsLegaat true = false := by decide
 
 /-- **Voor een schenking na de dood is geen handtekening van de echtgenoot nodig** (art. 1:88 lid 4), voor dezelfde schenking bij leven wel. -/
-theorem art7_177_echtgenoot (g : Bool) : (Handeling88.gift g true false).toestemmingNodig .gehuwd false = false ∧ (Handeling88.gift false false false).toestemmingNodig .gehuwd false = true := by cases g <;> decide
+theorem art7_177_echtgenoot (g : Bool) : (Handeling88.gift g true false).toestemmingNodig .gehuwd none = false ∧ (Handeling88.gift false false false).toestemmingNodig .gehuwd none = true := by cases g <;> decide
 
 /-- Hoe een schenking bij dode wordt herroepen (art. 7:177 lid 2). -/
 @[artikel "7:177" 2]
