@@ -86,28 +86,35 @@ inductive Voltrekker where
   deriving DecidableEq, Repr
 
 /-- Art. 10:30: in Nederland kan een huwelijk slechts worden voltrokken ten overstaan van de ambtenaar van de burgerlijke stand, met
-inachtneming van het Nederlandse recht. Een buitenlandse diplomatieke of consulaire ambtenaar mag meewerken volgens het recht van de staat
-die hij vertegenwoordigt, zolang geen der partijen uitsluitend of mede de Nederlandse nationaliteit bezit. Dit gaat over de voltrekking in
-Nederland. `eenPartijNlNationaliteit` en `nlRechtInAcht` zijn feiten. -/
+inachtneming van het Nederlandse recht. Een buitenlandse diplomatieke of consulaire ambtenaar mag meewerken in overeenstemming met de
+voorschriften van het recht van de staat die hij vertegenwoordigt, zolang geen der partijen uitsluitend of mede de Nederlandse nationaliteit
+bezit. Dit gaat over de voltrekking in Nederland. `eenPartijNlNationaliteit`, `nlRechtInAcht` en `volgensRechtVertegenwoordigdeStaat` zijn
+feiten. -/
 @[artikel "10:30"]
-def art10_30_toegelaten (v : Voltrekker) (eenPartijNlNationaliteit nlRechtInAcht : Bool) : Bool :=
+def art10_30_toegelaten (v : Voltrekker) (eenPartijNlNationaliteit nlRechtInAcht volgensRechtVertegenwoordigdeStaat : Bool) : Bool :=
   match v with
   | .ambtenaarBurgerlijkeStand => nlRechtInAcht
-  | .diplomatiekOfConsulair => !eenPartijNlNationaliteit
+  | .diplomatiekOfConsulair => !eenPartijNlNationaliteit && volgensRechtVertegenwoordigdeStaat
 
 vereist HuwelijksVerdrag1978 art "2" voor art10_30_toegelaten omdat "art. 2 van het Verdrag: de vorm van de voltrekking volgt het recht van de staat van voltrekking, hier het Nederlandse recht; de uitzondering voor diplomaten en consuls is Nederlands recht"
 
-/-- **Een diplomaat mag in Nederland niet voltrekken als een partij de Nederlandse nationaliteit heeft.** -/
-theorem art10_30_diplomaatMetNlNationaliteit (nlRecht : Bool) :
-    art10_30_toegelaten .diplomatiekOfConsulair true nlRecht = false := rfl
+/-- **Een diplomaat mag in Nederland niet voltrekken als een partij de Nederlandse nationaliteit heeft, ook niet volgens het recht van zijn staat.** -/
+theorem art10_30_diplomaatMetNlNationaliteit (nlRecht volgens : Bool) :
+    art10_30_toegelaten .diplomatiekOfConsulair true nlRecht volgens = false := rfl
 
 /-- **De ambtenaar van de burgerlijke stand moet het Nederlandse recht in acht nemen.** -/
-theorem art10_30_ambtenaarZonderNlRecht (eenNl : Bool) :
-    art10_30_toegelaten .ambtenaarBurgerlijkeStand eenNl false = false := rfl
+theorem art10_30_ambtenaarZonderNlRecht (eenNl volgens : Bool) :
+    art10_30_toegelaten .ambtenaarBurgerlijkeStand eenNl false volgens = false := rfl
 
-/-- **Een diplomaat mag in Nederland voltrekken als geen partij de Nederlandse nationaliteit heeft.** -/
+/-- **Een diplomaat mag in Nederland voltrekken als geen partij de Nederlandse nationaliteit heeft en hij volgens de voorschriften van het
+recht van de vertegenwoordigde staat voltrekt.** -/
 theorem art10_30_diplomaatZonderNlNationaliteit (nlRecht : Bool) :
-    art10_30_toegelaten .diplomatiekOfConsulair false nlRecht = true := rfl
+    art10_30_toegelaten .diplomatiekOfConsulair false nlRecht true = true := rfl
+
+/-- **Een diplomaat die niet volgens de voorschriften van het recht van de vertegenwoordigde staat voltrekt, mag dat in Nederland niet, ook
+als geen partij de Nederlandse nationaliteit heeft.** -/
+theorem art10_30_diplomaatZonderVoorschriften (nlRecht : Bool) :
+    art10_30_toegelaten .diplomatiekOfConsulair false nlRecht false = false := rfl
 
 /-! ## Erkenning van een buiten Nederland voltrokken huwelijk (art. 10:31 t/m 10:33) -/
 
@@ -128,12 +135,15 @@ def art10_31_lid1 (rechtsgeldigNaRecht : Staat → Bool) (terug : Staat → Opti
 
 vereist HuwelijksVerdrag1978 art "9" voor art10_31_lid1 omdat "art. 9 eerste zin van het Verdrag: een huwelijk dat rechtsgeldig is volgens het recht van de staat van voltrekking, of dat later rechtsgeldig wordt, wordt in iedere verdragsluitende staat als zodanig beschouwd"
 
-/-- Art. 10:31 lid 2: een huwelijk dat ten overstaan van een diplomatieke of consulaire ambtenaar is voltrokken en voldoet aan het recht van de
-staat die hij vertegenwoordigt, wordt als rechtsgeldig erkend, tenzij die voltrekking in de staat waar zij plaatsvond niet was toegestaan.
-`toegestaan` is een feit over die staat. -/
+/-- Art. 10:31 lid 2: een huwelijk dat ten overstaan van een diplomatieke of consulaire ambtenaar is voltrokken en voldoet aan de vereisten van
+het recht van de staat die hij vertegenwoordigt, wordt als rechtsgeldig erkend, tenzij die voltrekking in de staat waar zij plaatsvond niet
+was toegestaan. Lid 3 telt onder recht mede het IPR, ook voor lid 2. Het oordeel `voldoetAanRecht` wordt daarom gevraagd voor het recht dat
+`art10_31_lid3_recht` uit de vertegenwoordigde staat maakt, dus na de terugverwijzing, net als in lid 1. `voldoetAanRecht` en `toegestaan`
+zijn feiten; `toegestaan` gaat over de staat waar de voltrekking plaatsvond. -/
 @[artikel "10:31" 2]
-def art10_31_lid2 (diplomatiek voldoetAanVertegenwoordigdeStaat toegestaan : Bool) : Bool :=
-  diplomatiek && voldoetAanVertegenwoordigdeStaat && toegestaan
+def art10_31_lid2 (voldoetAanRecht : Staat → Bool) (terug : Staat → Option Staat) (vertegenwoordigdeStaat : Staat)
+    (diplomatiek toegestaan : Bool) : Bool :=
+  diplomatiek && voldoetAanRecht (art10_31_lid3_recht vertegenwoordigdeStaat terug) && toegestaan
 
 vereist HuwelijksVerdrag1978 art "9" voor art10_31_lid2 omdat "art. 9 tweede zin van het Verdrag: een huwelijk voltrokken ten overstaan van een diplomatiek of consulair ambtenaar volgens diens recht wordt eveneens als rechtsgeldig beschouwd, mits de voltrekking in de staat van voltrekking niet verboden is"
 
@@ -157,7 +167,21 @@ theorem art10_31_lid1_nadien (rg : Staat → Bool) (terug : Staat → Option Sta
   simp [art10_31_lid1]
 
 /-- **Een diplomatiek huwelijk dat niet was toegestaan in de staat van voltrekking, wordt niet erkend.** -/
-theorem art10_31_lid2_nietToegestaan : art10_31_lid2 true true false = false := rfl
+theorem art10_31_lid2_nietToegestaan (rg : Staat → Bool) (terug : Staat → Option Staat) (s : Staat) :
+    art10_31_lid2 rg terug s true false = false := by
+  simp [art10_31_lid2]
+
+/-- **Een huwelijk dat niet ten overstaan van een diplomatieke of consulaire ambtenaar is voltrokken, valt niet onder lid 2.** -/
+theorem art10_31_lid2_nietDiplomatiek (rg : Staat → Bool) (terug : Staat → Option Staat) (s : Staat) :
+    art10_31_lid2 rg terug s false true = false := by
+  simp [art10_31_lid2]
+
+/-- **Een terugverwijzing van het IPR van de vertegenwoordigde staat telt mee in lid 2, net als in lid 1: is het huwelijk naar het recht waarnaar
+wordt teruggewezen rechtsgeldig, dan wordt het erkend.** -/
+theorem art10_31_lid2_renvoiTelt (rg : Staat → Bool) (terug : Staat → Option Staat) (s t : Staat)
+    (h : terug s = some t) (ht : rg t = true) :
+    art10_31_lid2 rg terug s true true = true := by
+  simp [art10_31_lid2, art10_31_lid3_recht, art10_19_renvoi, h, ht]
 
 /-- **Een vermoeden dat is weerlegd, geldt niet meer.** -/
 theorem art10_31_lid4_weerlegd : art10_31_lid4 true true = false := rfl
@@ -174,8 +198,10 @@ structure Erkenningsfeiten where
   /-- Art. 10:32 onder a: een der echtgenoten had op dat tijdstip een geregistreerd partnerschap met een persoon die de Nederlandse
   nationaliteit bezat, of zelf de Nederlandse nationaliteit bezat, of in Nederland zijn gewone verblijfplaats had. -/
   partnerschapMetNlBand : Bool := false
-  /-- Uitzondering onder a: het eerder gesloten huwelijk of partnerschap is ontbonden of nietig verklaard. -/
-  eerdereBandOpgeheven : Bool := false
+  /-- Uitzondering onder a, voor het eerdere huwelijk: dat huwelijk is ontbonden of nietig verklaard. -/
+  eerdereHuwelijkOpgeheven : Bool := false
+  /-- Uitzondering onder a, voor het partnerschap: dat geregistreerd partnerschap is ontbonden of nietig verklaard. -/
+  eerderPartnerschapOpgeheven : Bool := false
   /-- Art. 10:32 onder b: een der echtgenoten was aan de ander in de rechte lijn verwant, of diens broer of zuster, door bloed of adoptie. -/
   rechteLijnOfBroerZus : Bool := false
   /-- Uitzondering onder b: de familierechtelijke betrekking is later verbroken, wegens het ontbreken van biologische verwantschap of de
@@ -195,11 +221,12 @@ structure Erkenningsfeiten where
   nietVrijToestemming : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 10:32 onder a: een eerder huwelijk, of een partnerschap met een Nederlandse band, tenzij het eerdere huwelijk of partnerschap is opgeheven.
-Lezing: de Nederlandse band hoort bij het partnerschap, niet bij het eerdere huwelijk. -/
+/-- Art. 10:32 onder a: een eerder huwelijk, of een partnerschap met een Nederlandse band, tenzij het eerdere huwelijk of het eerdere
+partnerschap is ontbonden of nietig verklaard. Lezing: de Nederlandse band hoort bij het partnerschap, niet bij het eerdere huwelijk. De
+uitzondering geldt per band: een ontbonden huwelijk heft het partnerschap met een Nederlandse band niet op, en andersom. -/
 @[artikel "10:32"]
 def Erkenningsfeiten.onderA (f : Erkenningsfeiten) : Bool :=
-  (f.reedsGehuwd || f.partnerschapMetNlBand) && !f.eerdereBandOpgeheven
+  (f.reedsGehuwd && !f.eerdereHuwelijkOpgeheven) || (f.partnerschapMetNlBand && !f.eerderPartnerschapOpgeheven)
 
 /-- Art. 10:32 onder b: een verwantschap in de rechte lijn of tussen broer en zus, tenzij de betrekking later is verbroken. -/
 @[artikel "10:32"]
@@ -247,7 +274,19 @@ theorem art10_32_partnerschapNlBand : art10_32_onthouden false { partnerschapMet
 
 /-- **Een eerder huwelijk dat is ontbonden of nietig verklaard, stopt de weigering op grond van onder a.** -/
 theorem art10_32_onderAOpgeheven :
-    art10_32_onthouden false { reedsGehuwd := true, eerdereBandOpgeheven := true } = false := by
+    art10_32_onthouden false { reedsGehuwd := true, eerdereHuwelijkOpgeheven := true } = false := by
+  decide
+
+/-- **Een ontbonden huwelijk heft het partnerschap met een Nederlandse band niet op: de weigering blijft.** -/
+theorem art10_32_huwelijkOpgeheven_partnerschapBlijft :
+    art10_32_onthouden false
+      { reedsGehuwd := true, eerdereHuwelijkOpgeheven := true, partnerschapMetNlBand := true } = true := by
+  decide
+
+/-- **Een ontbonden partnerschap heft het eerdere huwelijk niet op: de weigering blijft.** -/
+theorem art10_32_partnerschapOpgeheven_huwelijkBlijft :
+    art10_32_onthouden false
+      { reedsGehuwd := true, eerderPartnerschapOpgeheven := true, partnerschapMetNlBand := true } = true := by
   decide
 
 /-- **Zijn beiden achttien jaar of ouder op het moment dat erkenning wordt gevraagd, dan valt de leeftijdsgrond onder c weg.** -/
@@ -291,50 +330,82 @@ def art10_34_lid1_vanToepassing (voltrokken : Datum) : Bool :=
 
 vereist HuwelijksVerdrag1978 art "15" voor art10_34_lid1_vanToepassing omdat "art. 15 van het Verdrag: een staat kan voorbehouden het hoofdstuk niet toe te passen op huwelijken die voor de inwerkingtreding voor die staat zijn voltrokken (1 mei 1991 voor Nederland in Europa); de datum van 1 januari 1990 is een keuze van de BW; of het voorbehoud is gemaakt, is niet nagegaan"
 
-/-- Art. 10:34 lid 2, periode: na 1 januari 1990 en voor 15 januari 1999. -/
+/-- Art. 10:34 lid 2, periode: na 1 januari 1990 en voor 15 januari 1999. De dag zelf, 1 januari 1990, valt er niet onder; de periode
+begint de dag erna. -/
 @[artikel "10:34" 2]
 def art10_34_lid2_periode (voltrokken : Datum) : Bool :=
-  decide (Datum.nr ⟨1990, 1, 1⟩ ≤ voltrokken.nr) && decide (voltrokken.nr < Datum.nr ⟨1999, 1, 15⟩)
+  decide (Datum.nr ⟨1990, 1, 1⟩ < voltrokken.nr) && decide (voltrokken.nr < Datum.nr ⟨1999, 1, 15⟩)
+
+/-- De nationaliteiten van één partij bij een huwelijk, voor art. 10:34 lid 2. Beide velden zijn feiten. -/
+structure Partijnationaliteit where
+  /-- De Nederlandse nationaliteit, uitsluitend of mede. -/
+  nederlandseNationaliteit : Bool := false
+  /-- De nationaliteit van de staat die de diplomatieke of consulaire ambtenaar vertegenwoordigt, uitsluitend of mede. -/
+  nationaliteitVertegenwoordigdeStaat : Bool := false
+  deriving DecidableEq, Repr
 
 /-- Art. 10:34 lid 2: een huwelijk dat in de periode van lid 2 ten overstaan van een buitenlandse diplomatieke of consulaire ambtenaar is
-voltrokken overeenkomstig het recht van de vertegenwoordigde staat, wordt als geldig aangemerkt als een partij uitsluitend of mede de
-Nederlandse nationaliteit heeft en de andere de nationaliteit van die staat, onverminderd art. 10:6. Dat laatste: de vertegenwoordigde staat
-wordt niet toegepast als de openbare orde zich ertegen verzet (`art10_6_openbareOrde`). Alle feiten zijn invoer. -/
+voltrokken overeenkomstig het recht van de vertegenwoordigde staat, wordt als geldig aangemerkt als de ene partij uitsluitend of mede de
+Nederlandse nationaliteit heeft en de andere partij uitsluitend of mede de nationaliteit van die staat, onverminderd art. 10:6. Dat laatste:
+de vertegenwoordigde staat wordt niet toegepast als de openbare orde zich ertegen verzet (`art10_6_openbareOrde`). Alle feiten zijn invoer.
+`partijA` en `partijB` zijn de twee partijen, elk met haar eigen feiten. De voorwaarde wordt per partij gecontroleerd: één partij moet de
+Nederlandse nationaliteit hebben en de andere die van de staat. Welke partij welke rol heeft, maakt niet uit. Heeft één partij beide en de
+andere geen van beide, dan is de voorwaarde niet vervuld (`art10_34_lid2_beideBijEen`). -/
 @[artikel "10:34" 2]
-def art10_34_lid2_geldig (voltrokken : Datum) (diplomatiekNaarRecht eenPartijNl anderPartijNatie : Bool)
+def art10_34_lid2_geldig (voltrokken : Datum) (diplomatiekNaarRecht : Bool) (partijA partijB : Partijnationaliteit)
     (vertegenwoordigdeStaat : Staat) (kennelijkOnverenigbaar : Bool) : Bool :=
-  art10_34_lid2_periode voltrokken && diplomatiekNaarRecht && eenPartijNl && anderPartijNatie &&
+  art10_34_lid2_periode voltrokken && diplomatiekNaarRecht &&
+    ((partijA.nederlandseNationaliteit && partijB.nationaliteitVertegenwoordigdeStaat) ||
+      (partijB.nederlandseNationaliteit && partijA.nationaliteitVertegenwoordigdeStaat)) &&
     (art10_6_openbareOrde vertegenwoordigdeStaat kennelijkOnverenigbaar).isSome
 
 vereist HuwelijksVerdrag1978 art "9" voor art10_34_lid2_geldig omdat "art. 9 tweede zin van het Verdrag: een huwelijk ten overstaan van een diplomatiek of consulair ambtenaar, volgens diens recht, wordt als rechtsgeldig beschouwd, mits de voltrekking in de staat van voltrekking niet verboden is; de voorwaarde van lid 2 over de nationaliteiten en de periode is Nederlands recht"
 
 /-- Art. 10:34 lid 3: art. 10:30 is van toepassing op huwelijken die na 15 januari 1999 ten overstaan van buitenlandse diplomatieke en
-consulaire ambtenaren zijn voltrokken. Dit is de periode na die datum. -/
+consulaire ambtenaren zijn voltrokken. Dit is de periode na die datum, en alleen voor de voltrekker die een buitenlandse diplomatieke of
+consulaire ambtenaar is. Voor de ambtenaar van de burgerlijke stand verandert lid 3 niets. -/
 @[artikel "10:34" 3]
-def art10_34_lid3_periode (voltrokken : Datum) : Bool :=
-  decide (Datum.nr ⟨1999, 1, 15⟩ < voltrokken.nr)
+def art10_34_lid3_periode (voltrokken : Datum) (voltrekker : Voltrekker) : Bool :=
+  decide (Datum.nr ⟨1999, 1, 15⟩ < voltrokken.nr) && decide (voltrekker = .diplomatiekOfConsulair)
 
 /-- **Lid 2 en lid 3 sluiten elkaar uit: de periode van lid 2 is voor 15 januari 1999 en die van lid 3 erna.** -/
-theorem art10_34_lid2_lid3_nietTegelijk (d : Datum) (h : art10_34_lid2_periode d = true) :
-    art10_34_lid3_periode d = false := by
+theorem art10_34_lid2_lid3_nietTegelijk (d : Datum) (v : Voltrekker) (h : art10_34_lid2_periode d = true) :
+    art10_34_lid3_periode d v = false := by
   unfold art10_34_lid2_periode at h
   unfold art10_34_lid3_periode
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  exact decide_eq_false (fun hh => Nat.lt_asymm h.2 hh)
+  have hn : ¬ (Datum.nr ⟨1999, 1, 15⟩ < d.nr) := fun hh => Nat.lt_asymm h.2 hh
+  simp [hn]
+
+/-- **Na 15 januari 1999 geldt art. 10:30 voor een buitenlandse diplomatieke of consulaire ambtenaar.** -/
+theorem art10_34_lid3_diplomaat : art10_34_lid3_periode ⟨2000, 1, 1⟩ .diplomatiekOfConsulair = true := by
+  decide +kernel
+
+/-- **Na 15 januari 1999 geldt lid 3 niet voor de ambtenaar van de burgerlijke stand: hij valt al onder art. 10:30.** -/
+theorem art10_34_lid3_ambtenaarBuiten : art10_34_lid3_periode ⟨2000, 1, 1⟩ .ambtenaarBurgerlijkeStand = false := by
+  decide +kernel
 
 /-- **Bevinding: 15 januari 1999 zelf valt onder geen van lid 2 en lid 3.** Lid 2 loopt tot 15 januari 1999 (voor), lid 3 begint na die dag.
 De tekst laat de dag zelf open; zie BEVINDINGEN.md. Dit bewijs laat de gaten zien, het repareert ze niet. -/
 theorem art10_34_gat15Januari1999 :
-    art10_34_lid2_periode ⟨1999, 1, 15⟩ = false ∧ art10_34_lid3_periode ⟨1999, 1, 15⟩ = false := by
+    art10_34_lid2_periode ⟨1999, 1, 15⟩ = false ∧ art10_34_lid3_periode ⟨1999, 1, 15⟩ .diplomatiekOfConsulair = false := by
   decide +kernel
 
 /-- **Het overgangsrecht van lid 1 en de periode van lid 2 overlappen niet: wat voor 1 januari 1990 is voltrokken, valt buiten lid 2.** -/
 theorem art10_34_lid1_lid2 (d : Datum) (h : art10_34_lid1_vanToepassing d = false) :
     art10_34_lid2_periode d = false := by
-  have h1 : ¬ (Datum.nr ⟨1990, 1, 1⟩ ≤ d.nr) := by
+  have h1 : ¬ (Datum.nr ⟨1990, 1, 1⟩ < d.nr) := by
     intro hh
-    simp [art10_34_lid1_vanToepassing, hh] at h
+    simp [art10_34_lid1_vanToepassing, Nat.le_of_lt hh] at h
   simp [art10_34_lid2_periode, h1]
+
+/-- **De dag zelf, 1 januari 1990, valt niet onder lid 2: de periode begint de dag erna.** Die dag valt wel onder lid 1. -/
+theorem art10_34_lid2_dagZelfNiet : art10_34_lid2_periode ⟨1990, 1, 1⟩ = false := by
+  decide +kernel
+
+/-- **De dag erna, 2 januari 1990, valt wel onder lid 2.** -/
+theorem art10_34_lid2_dagErna : art10_34_lid2_periode ⟨1990, 1, 2⟩ = true := by
+  decide +kernel
 
 /-! ## Elke voorwaarde telt -/
 
@@ -377,12 +448,25 @@ theorem art10_33_onthoudenWint (v : Vraagwijze) : art10_33_erkend v true true = 
 
 /-- **Elke voorwaarde van lid 2 van art. 10:34 telt, en de openbare orde van art. 10:6 gaat voor.** -/
 theorem art10_34_lid2_voorwaarden :
-    art10_34_lid2_geldig ⟨1985, 6, 1⟩ true true true "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ false true true "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true false true "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true true false "Frankrijk" false = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true true true "Frankrijk" true = false ∧
-    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true true true "Frankrijk" false = true := by
+    art10_34_lid2_geldig ⟨1985, 6, 1⟩ true { nederlandseNationaliteit := true }
+      { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ false { nederlandseNationaliteit := true }
+      { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true {} { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true } {} "Frankrijk" false = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true }
+      { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" true = false ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nederlandseNationaliteit := true }
+      { nationaliteitVertegenwoordigdeStaat := true } "Frankrijk" false = true ∧
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true { nationaliteitVertegenwoordigdeStaat := true }
+      { nederlandseNationaliteit := true } "Frankrijk" false = true := by
+  decide +kernel
+
+/-- **Heeft één partij beide nationaliteiten en de andere geen van beide, dan geldt lid 2 niet.** Losse feiten over de partijen samen lieten
+dit geval door: de Nederlandse nationaliteit en die van de vertegenwoordigde staat zaten dan bij dezelfde partij. -/
+theorem art10_34_lid2_beideBijEen :
+    art10_34_lid2_geldig ⟨1992, 1, 1⟩ true
+      { nederlandseNationaliteit := true, nationaliteitVertegenwoordigdeStaat := true } {} "Frankrijk" false = false := by
   decide +kernel
 
 end Wetgeving.BurgerlijkWetboek
