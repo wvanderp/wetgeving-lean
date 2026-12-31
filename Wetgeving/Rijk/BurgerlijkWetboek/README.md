@@ -600,7 +600,7 @@ Toestand 9 december 2026 van BWBR0005290. De bestanden staan in `Boek7/`.
 | 1AA Digitale inhoud en digitale diensten | 7:50aa–7:50ap | `DigitaleInhoud.lean`; 7:50ad, 7:50ae en 7:50af lid 1 in `Conformiteit.lean` |
 | 1A Gebruik in deeltijd | 7:50a–7:50i | `Deeltijdgebruik.lean` |
 | 2 Financiëlezekerheidsovereenkomsten | 7:51–7:55 | `FinancieleZekerheid.lean` |
-| 12 Aanneming, alleen wat de koop nodig heeft | 7:750, 7:767, 7:768 | `AannemingVanWerk.lean` |
+| 12 Aanneming van werk | 7:750–7:769 (ook 7:757a en 7:765a) | `AannemingVanWerk.lean`, zie [titel 12](#boek-7-titel-12-aanneming-van-werk) |
 
 Bedragen zijn in centen. Open normen (verwachte eigenschappen, redelijke termijn, bekwame tijd, ernstige overlast) zijn invoer. Rechtspraak over koop is niet geraadpleegd.
 Verordening (EEG, Euratom) nr. 1182/71 over termijnen, waar 7:9 lid 4 en 7:50i lid 1 naar verwijzen, is nog niet uitgewerkt: `verschuif` geeft de dag die zij aanwijst. De modellen in de bijlagen bij Richtlijn 2008/122/EG zijn niet uitgewerkt.
@@ -640,6 +640,37 @@ Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt die pro
 | 2 | 73 | 3 | 2 |
 
 De zes die overblijven, veranderen de uitkomst niet, bijvoorbeeld een ander niet-bestaand lid of een grens waar de rente toch nul is. De proef bracht één fout aan het licht: herstelde de verkoper op de dag zelf, dan kon de koper bij 7:21 lid 6 toch nog kosten verhalen.
+
+## Boek 7, titel 12: aanneming van werk
+
+Toestand 9 december 2026 van BWBR0005290. Alle 22 geldende artikelen van titel 12 staan in `Boek7/AannemingVanWerk.lean`. Het bestand volgt de titel per afdeling: 7:750–7:764 en 7:757a (afdeling 1, aanneming in het algemeen), 7:765–7:769 en 7:765a (afdeling 2, woning voor een natuurlijk persoon).
+
+| Onderdeel | Artikelen | Opmerking |
+|---|---|---|
+| Aanneming, zonder regel voor 7:756 lid 3 | 7:750–7:764 | 7:756 lid 3 (de rechter bepaalt de gevolgen) is een oordeel van de rechter en heeft geen regel; de docstring zegt dat. |
+| Woning voor een natuurlijk persoon | 7:765, 7:765a, 7:766, 7:767, 7:768, 7:769 | Depot, termijnen en bouwwaarschuwing. |
+
+Gekoppeld aan andere regelingen: de koop (`Overeenkomsten`, 7:400 en 7:1), de oorzaak en verjaring van Boek 6 en Boek 3 (6:75–6:77, 3:320), de schuldeisersverzuim- en opschortingsregel van 6:262, `ElektronischContracteren` (6:227a) en de Algemene termijnenwet (art. 1–4) voor de termijnen van hoogstens drie maanden in 7:768 en 7:766. Voor 7:761 lid 3 is het mechanisme van 3:320 uit `Verlenging.verleng` gehaald als `verlengTijdvak`, dat voor elk tijdvak geldt. `Verlenging.verleng` gebruikt het nu zelf; het gedrag voor de bestaande gronden van 3:321 is hetzelfde.
+
+Gekozen lezingen (in de moduledoc, met de andere lezing erbij):
+- **7:752 lid 2**: wie niet meewerkt aan een redelijke vraag, kan zich niet op de uitzondering voor de waarschuwing beroepen.
+- **7:758 lid 1**: zwijgen telt niet als aanvaarden; een keuring binnen de termijn telt als aanvaarding. Dat kan in de praktijk anders uitpakken.
+- **7:758 lid 4**: een niet-toegestane afwijking is vernietigbaar, zoals bij `halfdwingend`.
+- **7:761 lid 3**: de verlenging geldt ook voor de termijn van lid 2 ("in ieder geval").
+- **7:764 lid 2**: bij werkelijke kosten telt de besparing niet af; de optelling van de grondslagen is een leeskeuze.
+- **7:766 lid 2**: een nieuwe overeenkomst op de dag van de ontbinding telt niet als "na" (zie `art7_766_lid2_zelfdeDag`). **Te beslissen**: de andere lezing (wel "na") geeft een tweede bedenktijd op die dag; dan moet de stelling omdraaien.
+- **7:767**: "althans bij benadering" is exact gemodelleerd; het teveel is het verschil met het maximum van voortgang en waarde.
+- **7:768**: de termijnen van twee en drie maanden lopen via de Algemene termijnenwet (`art7_768_einddag`).
+
+Open: 7:756 lid 3 (oordeel van de rechter, geen regel); 7:760 "voor zover" (niet gekwantificeerd); 7:764 lid 1 kent een gedeeltelijke opzegging zonder bedrag.
+
+### Nagekeken
+
+Op 31 december 2026 is elke afdeling één keer langs de officiële tekst gelegd, door een agent die de regels niet schreef. Afdeling 1: vier fouten en twee omissies gevonden (7:752 lid 2, 7:756 lid 1, 7:757 bij opzet van de opdrachtgever, 7:761 lid 3; omissies 7:759 lid 1 en 7:764 lid 1), alle hersteld met een stelling. Afdeling 2: vier fouten (de docstring bij 7:767, en de termijnen van 7:768 lid 2, lid 3 en lid 5 die de Algemene termijnenwet niet volgden; 7:769 en 6:262), alle hersteld. Na het herstel is de tegenlezing niet nog een keer gedraaid.
+
+Breekproef op de hele titel: 151 veranderingen. In de eerste ronde werden er 140 gevangen en 11 gemist. Daarna zijn 10 van de 11 gevangen met een nieuwe stelling, elk getest met `breek.sh --alleen`. De laatste ronde: 150 gevangen, 1 gemist. De gemiste verandering (7:768 lid 5, `tot ≤ vanaf` wordt `<`) verandert de uitkomst niet, omdat de rente over een tijdvak van nul dagen nul is.
+
+Niet gecontroleerd: of de Boek 3-aanpassing (`verlengTijdvak`) in andere bestanden die Boek 3 importeren ongewijzigd werkt (de bouw van die bestanden is niet nagelopen); de feestdagen van de Algemene termijnenwet zijn niet tegen de wet gelegd; rechtspraak over titel 12 is niet geraadpleegd.
 
 ## Boek 7, titel 2A tot en met 2D en titel 3: krediet, geldlening, pandbelening en schenking
 
