@@ -1,7 +1,9 @@
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Gedragsnormen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Slotbepalingen
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H6.Strafbepaling
 
 /-!
-# APV Nissewaard, hoofdstuk 6: ordeovertredingen zijn gedragsnormen
+# APV Nissewaard, hoofdstuk 6: verbanden met de andere hoofdstukken
 
 De ophouding van 2:75 en de gebiedsontzegging van 2:78 gaan uit van gedragingen die de APV elders verbiedt. Hier staat het bewijs dat
 het dezelfde verboden zijn als waar art. 6:1 mee rekent. Geen ander bestand hangt hiervan af.
@@ -57,5 +59,17 @@ theorem ordeovertreding_isGedragsnorm (o : H2.Ordeovertreding) (h : o.begaan) :
   | art2_74a => exact ⟨_, _, .art2_74a _, h, rfl⟩
   | art4_8 => exact ⟨_, _, .art4_8 _ _ _, h, rfl⟩
   | art5_34 => exact ⟨_, _, .art5_34_lid1 _, h, rfl⟩
+
+/-- **Een aanwijzing als toezichthouder die is verlopen of over iets anders gaat, geeft geen toezicht** (6:2 lid 2), ook al nam het college haar. -/
+theorem art6_2_lid2_verlopenOfAndersonderwerp (o : Bestuursorgaan) (l : Wetgeving.Looptijd) (f : ArtId → Bool) (g : ArtId) (op : Wetgeving.Datum)
+    (h : l.geldtOp op = false ∨ f g = false) : art6_2_lid2 { aanwijzing := some (.ander o l f) } g op = false := by
+  rcases h with h | h <;> simp [art6_2_lid2, Aanwijzing.omvat, h]
+
+/-- **Wie een voorschrift bij een omgevingsvergunning schendt, is niet via 6:1 strafbaar**, bijvoorbeeld bij een uitweg (2:12) of een kapvergunning
+(4:11): 1:4 geldt daar niet (lid 3). -/
+theorem art6_1_nietBijOmgevingsvergunning {P B : Type} (g : ArtId) (v : H1.Vergunning P B) (b n : H1.Voorschrift B → Prop) (r : Regime)
+    (h : isOmgevingsvergunning v.grondslag v.planologisch = true) : ¬ art6_1_voorschriftGeschonden g v b n r := by
+  intro ⟨_, _, _, ht, _⟩
+  simp [H1.art1_4_vanToepassing, H1.geenOmgevingsvergunning, h] at ht
 
 end Wetgeving.APVNissewaard2020.H6

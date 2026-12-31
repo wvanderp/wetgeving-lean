@@ -193,10 +193,20 @@ theorem art3_verwijzingen_kapot :
 /-- Aantal gecontroleerde verwijzingen. -/
 theorem art3_verwijzingen_aantal : art3_verwijzingen.length = 70 := by decide
 
+/-- Elke verwijzing staat op een plek die bestaat, en geen staat dubbel in de lijst. -/
+theorem art3_verwijzingen_vindplaats :
+    art3_verwijzingen.all (·.van.bestaat) = true ∧ art3_verwijzingen.eraseDups = art3_verwijzingen := by
+  decide +kernel
+
 /-- 3:9 lid 2 loopt tot en met onder i: onderdeel i bestaat, onderdeel j niet. -/
 theorem art3_9_lid2_tot_en_met_i :
     (p3 9 (lid := some 2) (ond := some 9)).bestaat = true ∧
     (p3 9 (lid := some 2) (ond := some 10)).bestaat = false := by decide
+
+/-- 3:17 lid 2 onder b loopt van 1° tot en met 4°; een 0° of 5° is er niet, en onder a heeft geen cijfers. -/
+theorem art3_17_lid2_subonderdelen :
+    [0, 1, 4, 5].map (fun j => (p3 17 (lid := some 2) (ond := some 2) (sub := some j)).bestaat) = [false, true, true, false] ∧
+    (p3 17 (lid := some 2) (ond := some 1) (sub := some 1)).bestaat = false := by decide
 
 /-- 3:16 is gereserveerd: het artikel bestaat als nummer, maar heeft geen enkel lid. -/
 theorem gereserveerd_3_16_heeft_geen_leden : opbouw ⟨3, 16, 0⟩ = some [] := rfl

@@ -58,6 +58,13 @@ def art3_19_overtreding (vs : Vergunningenregister) (t : Dag) (g : art3_19_Gedra
     (((g.opOfAanPlaats || g.zichtbaarVanafPlaats) && !g.inInrichting.any (vs.seksinrichting · t) &&
       g.houdtZichOpMetKennelijkDoel) || (g.opOfAanPlaats && g.ontuchtKennelijkInKaderVanProstitutie))
 
+/-- **Achter een raam dat vanaf de straat te zien is, mag het alleen in een vergunde seksinrichting**: in een gewoon huis is het straatprostitutie. -/
+theorem art3_19_achterHetRaam (vs : Vergunningenregister) (t : Dag) (p : H1.Plaats) (h : H1.art1_1_openbarePlaats p) (adres : Nat) :
+    let g : art3_19_Gedraging := { plaats := p, zichtbaarVanafPlaats := true, houdtZichOpMetKennelijkDoel := true }
+    art3_19_overtreding vs t g = true ∧
+    art3_19_overtreding vs t { g with inInrichting := some adres } = !vs.seksinrichting adres t := by
+  simp [art3_19_overtreding, h]
+
 /-- APV 3:20: een politieambtenaar (art. 2 Politiewet 2012) of een toezichthouder (APV 6:2) mag op dag
 `op` bevelen zich onmiddellijk in een bepaalde richting te verwijderen. -/
 @[artikel "3:20"]

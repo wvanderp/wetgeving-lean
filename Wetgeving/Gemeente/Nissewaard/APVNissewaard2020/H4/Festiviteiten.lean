@@ -466,6 +466,21 @@ def art4_2_aangewezen (a : Art4_2_Aanwijzing) (voorGeluid : Bool) (locatie : Pla
     decide (a.bekendgemaakt ≤ datum) && a.gebied locatie &&
     a.eenheden.any (fun e => e.omvat datum minuut)
 
+/-- **Een aanwijzing voor de lichten van het sportveld geeft geen vrijbrief voor geluid**, en andersom: lid 1 en lid 2 zijn elk een eigen
+aanwijzing. -/
+theorem art4_2_geluidOfVerlichting (a : Art4_2_Aanwijzing) (l : Plaats) (d m : Nat) :
+    (a.geluid = false → art4_2_aangewezen a true l d m = false) ∧ (a.verlichting = false → art4_2_aangewezen a false l d m = false) := by
+  constructor <;> intro h <;> simp [art4_2_aangewezen, h]
+
+/-- **De avond eindigt om 23.00 uur en dan begint de nacht, die tot 07.00 uur de volgende dag duurt.** Zo sluiten de drie dagdelen aan zonder
+gat of overlap. -/
+theorem Eenheid.dagdelen_sluitenAan (d : Nat) :
+    let in_ (deel : Dagdeel) (dag uur minuut : Nat) := Eenheid.omvat ⟨d, some deel⟩ dag (hm uur minuut)
+    in_ .dag d 6 59 = false ∧ in_ .dag d 7 0 = true ∧ in_ .dag d 18 59 = true ∧ in_ .dag d 19 0 = false ∧
+    in_ .avond d 18 59 = false ∧ in_ .avond d 19 0 = true ∧ in_ .avond d 22 59 = true ∧ in_ .avond d 23 0 = false ∧
+    in_ .nacht d 22 59 = false ∧ in_ .nacht d 23 0 = true ∧ in_ .nacht (d + 1) 6 59 = true ∧ in_ .nacht (d + 1) 7 0 = false := by
+  simp [Eenheid.omvat, tussen, hm]
+
 /-- Voorbeeld lid 4: een aanwijzing voor 2026, bekendgemaakt op 5 december 2025, is te laat
 (minder dan vier weken voor 1 januari 2026); op 1 november 2025 is zij tijdig. -/
 def aanwijzingGeluid (jaar : Nat) (bekendgemaakt : Datum) : Art4_2_Aanwijzing :=

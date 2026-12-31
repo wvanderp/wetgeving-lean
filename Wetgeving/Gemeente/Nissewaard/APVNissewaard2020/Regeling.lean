@@ -29,6 +29,7 @@ import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H2.Werkdagen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Begrippen
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Intrekking
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Prostitutie
+import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Samenhang
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Uitoefening
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Vergunning
 import Wetgeving.Gemeente.Nissewaard.APVNissewaard2020.H3.Verwijzingen

@@ -289,10 +289,15 @@ def vanHoofdstuk (h : Nat) : List ArtikelInfo := artikelen.filter (·.id.hoofdst
 
 /-! ## Sanity checks op de data -/
 
-example : artikelen.length = 212 := by decide +kernel
+theorem artikelen_aantal : artikelen.length = 212 := by decide +kernel
 example : (vanHoofdstuk 6).length = 7 := by decide +kernel
 example : heeftLid ⟨4, 5, .geen⟩ 4 = false ∧ heeftLid ⟨4, 5, .geen⟩ 5 = true := by decide +kernel
+/-- **In elk artikel zijn de leden doorgenummerd, op één na**: 4:5 springt van lid 3 naar lid 5. -/
+theorem artikelen_ledenDoorgenummerd :
+    (artikelen.filter fun x => x.leden != (List.range x.leden.length).map (· + 1)) = [⟨⟨4, 5, .geen⟩, .geldend, [1, 2, 3, 5]⟩] := by
+  decide +kernel
+
 /-- Elk nummer komt precies één keer voor, sinds 19 december 2026 ook 2:38a. -/
-example : artikelen.all (fun x => aantalKeer x.id == 1) = true := by decide +kernel
+theorem artikelen_uniek : artikelen.all (fun x => aantalKeer x.id == 1) = true := by decide +kernel
 
 end Wetgeving.APVNissewaard2020.H6

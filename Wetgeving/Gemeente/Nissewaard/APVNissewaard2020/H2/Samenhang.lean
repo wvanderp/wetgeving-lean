@@ -71,6 +71,16 @@ theorem art2_28i_lid2_nietZonderAanvraag (ongewijzigd verzoek : Prop) (besluit t
     (besluit ≤ t → art2_28i_lid2_toestemmingGeldt true (some besluit) t = false) :=
   ⟨fun h => h.2.2, fun h => by simp [art2_28i_lid2_toestemmingGeldt, Nat.not_lt.mpr h]⟩
 
+/-- **Eén leidinggevende zonder VOG houdt de hele aanvraag tegen**, op welk formulier zij ook is gedaan (APV 2:28a). -/
+theorem art2_28a_eenZonderVog (r : List (Wetgeving.Handelsregisterwet2007.Inschrijving String)) (a : Art2_28a_Aanvraag)
+    (wie : Art2_27_Betrokkene) (f g h : Prop) (p : Art2_28a_Persoon) (hp : p ∈ a.personen) (hv : p.vog = none) :
+    ¬ art2_28a_nageleefd r a wie f g h := by
+  intro ⟨_, _, hvol, _⟩
+  simp only [art2_28a_lid2_volledig, Bool.and_eq_true, List.all_eq_true] at hvol
+  have ho := (hvol.1.1.1.1.1.2 p hp).2
+  rw [Art2_28a_Persoon.h_zonderVog p _ hv] at ho
+  exact Bool.noConfusion ho
+
 /-- **Slecht levensgedrag is alleen bij aangewezen vechtsport een extra weigeringsgrond**: een braderie kan er niet op stuiten (APV 2:25 lid 8). -/
 theorem art2_25_lid8_alleenVechtsport (op : Datum) (a : Art2_24_Activiteit) (h : ∀ v, a.mede ≠ some (.vechtsport v)) :
     art2_25_lid8_weigeringsgrond op a true = false := by

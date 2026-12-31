@@ -862,6 +862,12 @@ def art4_13_lid2_magNadereRegelsStellen (orgaan : Bestuursorgaan)
     (bijAanwijzing uiterlijkAanzien overlast openbareGezondheid : Bool) : Prop :=
   orgaan =.college ∧ bijAanwijzing = true ∧ (uiterlijkAanzien || overlast || openbareGezondheid) = true
 
+/-- **Eén belang is genoeg voor nadere regels over opslag, maar zonder belang of zonder aanwijzing kan het niet.** -/
+theorem art4_13_lid2_eenBelang (u v w : Bool) :
+    (art4_13_lid2_magNadereRegelsStellen .college true u v w ↔ u = true ∨ v = true ∨ w = true) ∧
+    ¬ art4_13_lid2_magNadereRegelsStellen .college false u v w ∧ ¬ art4_13_lid2_magNadereRegelsStellen .burgemeester true u v w := by
+  simp [art4_13_lid2_magNadereRegelsStellen, or_assoc]
+
 /-- Een verzonnen aanwijzing voor de voorbeelden. -/
 def voorbeeldOpslagbesluit : Aanwijzingsbesluit :=
   { looptijd := ⟨⟨2024, 1, 1⟩, none⟩, locaties := ["Havenweg"] }
