@@ -532,13 +532,13 @@ inductive Aanvechting where
   | verzoekAanInstelling (ontvangen : Dag) (beslist : Option Dag) (verzoekSchriftelijk : Bool := true)
   deriving DecidableEq, Repr
 
-/-- De laatste dag van de twee weken na een beslissing: gewoonlijk "met ingang van de dag na die waarop de beslissing is verzonden of uitgereikt" (art. 1:264 lid 3). Beslist de instelling pas na haar eigen termijn ("alsnog"), dan "met ingang van de dag waarop"
+/-- De laatste dag van de twee weken na een beslissing (een mondeling verzoek gold niet als afgewezen, dus daarna telt altijd de gewone termijn): gewoonlijk "met ingang van de dag na die waarop de beslissing is verzonden of uitgereikt" (art. 1:264 lid 3). Beslist de instelling pas na haar eigen termijn ("alsnog"), dan "met ingang van de dag waarop"
 (art. 1:265 lid 4), dus een dag eerder. `none`: er is nog geen beslissing en de termijn loopt door. -/
 @[artikel "1:264" 3, artikel "1:265" 3, artikel "1:265" 4, artikel "1:265d" 4, artikel "1:265f" 2]
 def Aanvechting.laatsteDag : Aanvechting → Option Dag
   | .aanwijzing d => AlgemeneTermijnenwet.einddag d (.weken 2)
   | .verzoekAanInstelling _ none _ => none
-  | .verzoekAanInstelling o (some b) _ => AlgemeneTermijnenwet.einddag (if art1_265_lid2_opTijd o b then b else b - 1) (.weken 2)
+  | .verzoekAanInstelling o (some b) schriftelijk => AlgemeneTermijnenwet.einddag (if art1_265_lid2_opTijd o b || !schriftelijk then b else b - 1) (.weken 2)
 
 /-- Is er op deze dag iets om tegen op te komen: een aanwijzing, een beslissing, of een afwijzing doordat de beslissing uitblijft? -/
 @[artikel "1:264" 1, artikel "1:265" 4, artikel "1:265d" 4]
@@ -561,6 +561,7 @@ aanwijzing van dezelfde dag is dat 9 februari (art. 1:264 lid 3). -/
 theorem art1_265_lid4_dagEerder : let a := Aanvechting.verzoekAanInstelling (Datum.nr ⟨2024, 1, 2⟩) (some (Datum.nr ⟨2024, 1, 26⟩))
     a.laatsteDag = some (Datum.nr ⟨2024, 2, 8⟩) ∧ art1_264_ontvankelijk a (Datum.nr ⟨2024, 2, 8⟩) = true ∧ art1_264_ontvankelijk a (Datum.nr ⟨2024, 2, 9⟩) = false ∧
       (Aanvechting.aanwijzing (Datum.nr ⟨2024, 1, 26⟩)).laatsteDag = some (Datum.nr ⟨2024, 2, 9⟩) ∧
+      (Aanvechting.verzoekAanInstelling (Datum.nr ⟨2024, 1, 2⟩) (some (Datum.nr ⟨2024, 1, 26⟩)) false).laatsteDag = some (Datum.nr ⟨2024, 2, 9⟩) ∧
       (Aanvechting.verzoekAanInstelling (Datum.nr ⟨2024, 1, 15⟩) (some (Datum.nr ⟨2024, 1, 26⟩))).laatsteDag = some (Datum.nr ⟨2024, 2, 9⟩) := by decide +kernel
 
 /-- **Naar de kinderrechter gaan kan pas als er is beslist of de twee weken van de instelling om zijn**, en zolang zij zwijgt kan het altijd nog. Tegen een aanwijzing die er nog niet is, kan niemand opkomen, ook niet met een goed excuus. -/
@@ -638,7 +639,8 @@ structure Uithuisplaatsing where
   voorlopigTot : Option Dag := none
   /-- Latere beslissingen van de kinderrechter, de oudste voorop. -/
   beslissingen : List Machtigingsbeslissing := []
-  /-- De laatste dag van de ondertoezichtstelling, als die is geëindigd. De machtiging is voor de instelling "die belast is met de uitvoering" daarvan (art. 1:265b lid 1) en eindigt mee. -/
+  /-- De laatste dag van de ondertoezichtstelling, als die is geëindigd. De machtiging is voor de instelling "die belast is met de uitvoering" daarvan (art. 1:265b lid 1) en eindigt mee; een machtiging voor
+  gesloten jeugdhulp niet. -/
   toezichtTot : Option Dag := none
   /-- Bij een spoedmachtiging: de dag waarop is beslist op het verzoek om een machtiging (art. 6.1.12 lid 2 Jeugdwet). -/
   beslistOp : Option Dag := none
@@ -663,13 +665,12 @@ def Uithuisplaatsing.uiterste (u : Uithuisplaatsing) : Dag := match u.soort with
       | some v => max u.machtiging (min v (Kalender.maandenLater u.machtiging 3))
       | none => u.machtiging) 1
 
-/-- De laatste dag van de machtiging, na alle latere beslissingen. Een spoedmachtiging wordt niet verlengd. Eindigt het toezicht, dan eindigt de machtiging ook; een machtiging voor gesloten jeugdhulp "vervalt" bovendien zodra de instelling bepaalt dat verblijf
-niet meer nodig is. -/
+/-- De laatste dag van de machtiging, na alle latere beslissingen. Een spoedmachtiging wordt niet verlengd of in stand gehouden: zij duurt "ten hoogste vier weken". Eindigt het toezicht, dan eindigt een gewone machtiging ook. Een machtiging
+voor gesloten jeugdhulp kan ook rusten op voogdij van een instelling (art. 6.1.2 lid 3 Jeugdwet) en eindigt niet met het toezicht (gekozen lezing); zij "vervalt" wel zodra de instelling bepaalt dat verblijf niet meer nodig is (art. 6.1.12 lid 4 Jeugdwet). -/
 @[artikel "1:265c" 1, artikel "1:265c" 2, artikel "1:265d" 4]
 def Uithuisplaatsing.einde (u : Uithuisplaatsing) : Dag :=
-  let einde := (u.beslissingen.filter fun b => u.soort != .geslotenSpoed || !(b matches .verlenging _ _)).foldl (fun e b => b.nieuwEinde e) (min u.tot u.uiterste)
-  let metToezicht := u.toezichtTot.elim einde (min einde)
-  if u.soort == .gewoon then metToezicht else u.verblijfNietNodigOp.elim metToezicht fun d => min metToezicht (d - 1)
+  let einde := (u.beslissingen.filter fun b => u.soort != .geslotenSpoed || !(b matches .verlenging _ _ | .behoud _ _)).foldl (fun e b => b.nieuwEinde e) (min u.tot u.uiterste)
+  if u.soort == .gewoon then u.toezichtTot.elim einde (min einde) else u.verblijfNietNodigOp.elim einde fun d => min einde (d - 1)
 
 /-- Art. 1:265c: geldt de machtiging op deze dag? Zij "vervalt indien deze na verloop van drie maanden niet ten uitvoer is gelegd" (lid 3; voor gesloten jeugdhulp art. 6.1.12 lid 3 Jeugdwet). -/
 @[artikel "1:265c" 1, artikel "1:265c" 2, artikel "1:265c" 3]
@@ -740,17 +741,14 @@ theorem art1_265b_lid3_vervalt :
     (weg .gesloten).magPlaatsen apr true = false ∧ (weg .gesloten).magPlaatsen (apr - 1) true = true ∧ (weg .gewoon).magPlaatsen apr false = true ∧ spoed.magPlaatsen (Datum.nr ⟨2024, 3, 10⟩) true = true ∧
       spoed.magPlaatsen (Datum.nr ⟨2024, 3, 11⟩) true = false ∧ ({ u .geslotenSpoed with beslistOp := some apr } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ ∧
       ({ u .gesloten with voorlopigTot := some (Datum.nr ⟨2024, 6, 1⟩) } : Uithuisplaatsing).einde = Datum.nr ⟨2025, 3, 1⟩ ∧
-      ({ u .geslotenSpoed with beslissingen := [.verlenging (Datum.nr ⟨2024, 3, 20⟩) (Datum.nr ⟨2024, 6, 1⟩)] } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ := by decide +kernel
+      ({ u .geslotenSpoed with beslissingen := [.verlenging (Datum.nr ⟨2024, 3, 20⟩) (Datum.nr ⟨2024, 6, 1⟩)] } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ ∧
+      ({ u .geslotenSpoed with beslissingen := [.behoud (Datum.nr ⟨2024, 3, 20⟩) (Datum.nr ⟨2025, 3, 1⟩)] } : Uithuisplaatsing).einde = Datum.nr ⟨2024, 3, 29⟩ := by decide +kernel
 
-/-- **Wordt het toezicht opgeheven, dan is de machtiging niets meer waard**, hoe lang zij ook nog had geduurd. -/
-theorem art1_265b_zonderToezicht (u : Uithuisplaatsing) (t op : Dag) (g : Bool) (h : t < op) : ({ u with toezichtTot := some t } : Uithuisplaatsing).magPlaatsen op g = false := by
-  have he : ({ u with toezichtTot := some t } : Uithuisplaatsing).einde ≤ t := by
-    simp only [Uithuisplaatsing.einde, Option.elim_some]
-    split
-    · exact Nat.min_le_right _ _
-    · cases u.verblijfNietNodigOp with
-      | none => exact Nat.min_le_right _ _
-      | some d => exact Nat.le_trans (Nat.min_le_left _ _) (Nat.min_le_right _ _)
+/-- **Wordt het toezicht opgeheven, dan is een gewone machtiging niets meer waard**, hoe lang zij ook nog had geduurd. Een machtiging voor gesloten jeugdhulp loopt door, bijvoorbeeld als de instelling die het toezicht had voogd wordt. -/
+theorem art1_265b_zonderToezicht (u : Uithuisplaatsing) (t op : Dag) (g : Bool) (h : t < op) : ({ u with toezichtTot := some t, soort := .gewoon } : Uithuisplaatsing).magPlaatsen op g = false ∧
+    ({ u with toezichtTot := some t, soort := .gesloten } : Uithuisplaatsing).einde = ({ u with toezichtTot := none, soort := .gesloten } : Uithuisplaatsing).einde := by
+  have he : ({ u with toezichtTot := some t, soort := .gewoon } : Uithuisplaatsing).einde ≤ t := Nat.min_le_right _ _
+  refine ⟨?_, rfl⟩
   simp [Uithuisplaatsing.magPlaatsen, Uithuisplaatsing.geldtOp, Nat.not_le.mpr (Nat.lt_of_le_of_lt he h)]
 
 /-- Art. 1:265d lid 1: de instelling kan de plaatsing beëindigen als zij niet meer nodig is en het belang van het kind zich niet verzet. -/
@@ -912,13 +910,17 @@ theorem art1_265g_lid3_looptDoor (r : Toezichtsregeling) : art1_265g_status true
 @[artikel "1:265i" 1, artikel "1:265i" 2]
 def art1_265i_magVerplaatsen (sinds op : Datum) (toestemmingKinderrechter : Bool) : Bool := !pleegjaar sinds op || toestemmingKinderrechter
 
-/-- Art. 1:265i lid 3, tweede zin: zolang de machtiging zo van kracht blijft, is de instelling "gehouden" haar ten uitvoer te leggen. -/
+/-- Art. 1:265i lid 3, tweede zin: zolang de machtiging `u` door de beslissing bij de weigering van kracht blijft, is de instelling "gehouden" haar ten uitvoer te leggen. Was zij al vervallen, dan valt er niets uit te voeren. -/
 @[artikel "1:265i" 3]
-def art1_265i_lid3_moetPlaatsen (weigering bepaald op : Dag) : Bool := decide (weigering ≤ op) && decide (op ≤ art1_265i_lid3_tot weigering bepaald)
+def art1_265i_lid3_moetPlaatsen (u : Uithuisplaatsing) (weigering bepaald op : Dag) : Bool :=
+  decide (weigering ≤ op) && decide (op ≤ art1_265i_lid3_tot weigering bepaald) && ({ u with beslissingen := u.beslissingen ++ [.behoud weigering bepaald] } : Uithuisplaatsing).geldtOp op
 
-/-- **Weigert de kinderrechter een verplaatsing, dan kan de instelling het kind niet alsnog naar huis laten gaan**: zij moet de plaatsing een jaar lang uitvoeren als de rechter dat bepaalt. Voor het eerste jaar in het pleeggezin om is, had zij geen toestemming nodig. -/
-theorem art1_265i_weigering : let w := Datum.nr ⟨2024, 2, 9⟩; let b := Datum.nr ⟨2026, 1, 1⟩
-    art1_265i_lid3_moetPlaatsen w b (Datum.nr ⟨2025, 2, 9⟩) = true ∧ art1_265i_lid3_moetPlaatsen w b (Datum.nr ⟨2025, 2, 10⟩) = false ∧ art1_265i_lid3_moetPlaatsen w b w = true ∧
+/-- **Weigert de kinderrechter een verplaatsing, dan kan de instelling het kind niet alsnog naar huis laten gaan**: zij moet de plaatsing een jaar lang uitvoeren als de rechter dat bepaalt. Een machtiging die bij de weigering al was afgelopen, hoeft zij niet uit te
+voeren. Voor het eerste jaar in het pleeggezin om is, had zij geen toestemming nodig. -/
+theorem art1_265i_weigering :
+    let u (tot : Datum) : Uithuisplaatsing := { machtiging := Datum.nr ⟨2023, 3, 1⟩, tot := tot.nr, uitgevoerd := some (Datum.nr ⟨2023, 3, 1⟩) }
+    let w := Datum.nr ⟨2024, 2, 9⟩; let b := Datum.nr ⟨2026, 1, 1⟩
+    art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩) w b (Datum.nr ⟨2025, 2, 9⟩) = true ∧ art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩) w b (Datum.nr ⟨2025, 2, 10⟩) = false ∧ art1_265i_lid3_moetPlaatsen (u ⟨2024, 3, 1⟩) w b w = true ∧ art1_265i_lid3_moetPlaatsen (u ⟨2024, 2, 8⟩) w b (Datum.nr ⟨2024, 6, 1⟩) = false ∧
       art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 9⟩ false = false ∧ art1_265i_magVerplaatsen ⟨2023, 2, 9⟩ ⟨2024, 2, 8⟩ false = true := by decide +kernel
 
 /-- Art. 1:265j: uiterste dag waarop de instelling de raad inlicht: twee maanden voor het einde (niet verlengen, of verlengen na twee jaar), een maand voor een tussentijdse beëindiging. -/

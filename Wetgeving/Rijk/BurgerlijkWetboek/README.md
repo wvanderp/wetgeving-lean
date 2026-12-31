@@ -198,7 +198,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:256 lid 1**: de asielaanvraag "is ingediend" zolang er nog niet op is beslist, gemeten op de dag dat de kinderrechter het kind onder toezicht stelt (`AanvaardeRechtspersoon.toezichtOp`). Andere lezing: elke
   aanvraag telt, ook als er alleen nog beroep loopt.
 - **1:258 en 1:265c lid 1**: "ten hoogste een jaar" loopt tot en met dezelfde datum een jaar later (`art1_265c_plank`). Andere lezing: tot en met de dag ervoor, omdat de eerste dag meetelt.
-- **1:265b lid 1**: eindigt het toezicht, dan eindigt de machtiging ook, omdat zij is gegeven aan de instelling die het toezicht uitvoert (`art1_265b_zonderToezicht`). De tekst zegt dat niet uitdrukkelijk.
+- **1:265b lid 1**: eindigt het toezicht, dan eindigt een gewone machtiging ook, omdat zij is gegeven aan de instelling die het toezicht uitvoert (`art1_265b_zonderToezicht`). Een machtiging voor gesloten jeugdhulp loopt
+  door, want die kan ook rusten op voogdij van een instelling (6.1.2 lid 3 Jeugdwet) en 6.1.12 Jeugdwet noemt het einde van het toezicht niet. Andere lezing: ook zij eindigt, tenzij de instelling voogd wordt.
 - **1:265c lid 1**: een machtiging voor gesloten jeugdhulp duurt hoogstens een jaar, ook als het kind eerst voorlopig onder toezicht stond (`art1_265b_lid3_vervalt`), omdat 6.1.12 lid 2 Jeugdwet die uitzondering niet kent. Andere
   lezing: de voorlopige maanden tellen ook dan niet mee, want 6.1.2 lid 6 Jeugdwet stelt haar gelijk aan een machtiging van 1:265b.
 - **1:265g lid 2**: de instelling kan alleen tijdens het toezicht om wijziging van de regeling vragen (`art1_265g_ouder`); daarna gelden 1:253a en 1:377e. Andere lezing: ook daarna, want lid 2 noemt geen einde.
