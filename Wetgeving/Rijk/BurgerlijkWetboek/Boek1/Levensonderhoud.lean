@@ -53,6 +53,13 @@ theorem art1_394_alsOuder (l : Nat) (b : Bool) : Onderhoudsband.verwekkerOfInste
 /-- **Een rijke grootvader hoeft zijn kleinkind niets te geven, een schoonzoon zijn schoonmoeder wel** (als zij behoeftig is). -/
 theorem art1_392_familie : Onderhoudsband.andereFamilie.plichtig 5 true = false ∧ (Onderhoudsband.behuwdkind false false).plichtig 70 true = true := by decide
 
+/-- **Tussen schoonfamilie houdt de plicht op zodra één ding verandert**: het huwelijk is ontbonden, de schoonouder is hertrouwd of het behuwdkind is van tafel en bed gescheiden (art. 1:396). Zonder behoefte is er nooit een plicht. -/
+theorem art1_396_vervalt (l : Nat) (b x : Bool) :
+    (Onderhoudsband.behuwdkind true x).plichtig l b = false ∧ (Onderhoudsband.behuwdkind x true).plichtig l b = false ∧ (Onderhoudsband.schoonouder true x).plichtig l b = false ∧
+      (Onderhoudsband.schoonouder x true).plichtig l b = false ∧ (Onderhoudsband.behuwdkind false x).plichtig l false = false ∧ (Onderhoudsband.schoonouder false x).plichtig l false = false ∧
+      (Onderhoudsband.schoonouder false false).plichtig l true = true := by
+  cases b <;> cases x <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-- Art. 1:392 lid 3: familie hoeft niet te betalen "voor zover" het levensonderhoud van een (gewezen) echtgenoot of partner kan worden verkregen. Wat er dan voor de familie overblijft, in eurocent. -/
 @[artikel "1:392" 3]
 def art1_392_lid3_restbehoefte (behoefte vanEchtgenoot : Nat) : Nat := behoefte - vanEchtgenoot
@@ -70,6 +77,11 @@ def Onderhoudsband.beslissingLooptDoor (o : Onderhoudsband) (doorRechterBepaald 
 theorem art1_395b_tot21 (g : Bool) : Onderhoudsband.ouder.beslissingLooptDoor true true 18 = true ∧ Onderhoudsband.verwekkerOfInstemmend.beslissingLooptDoor true true 20 = true ∧
     Onderhoudsband.ouder.beslissingLooptDoor true true 21 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor false true 18 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor true false 18 = false ∧
     (Onderhoudsband.stiefouder false g).beslissingLooptDoor true true 18 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor true true 17 = false ∧ Onderhoudsband.ouder.beslissingLooptDoor true true 17 true = true := by cases g <;> decide
+
+/-- **Alleen een beslissing over de bijdrage van een ouder, stiefouder of verwekker loopt door.** Wat een kind of een schoonkind aan een ander moet betalen, wordt geen bijdrage in levensonderhoud en studie, hoe jong die ander ook is. -/
+theorem art1_395b_alleenOuders (d g m o h : Bool) (l : Nat) : Onderhoudsband.kind.beslissingLooptDoor d g l m = false ∧ (Onderhoudsband.behuwdkind o h).beslissingLooptDoor d g l m = false ∧
+    (Onderhoudsband.schoonouder o h).beslissingLooptDoor d g l m = false := by
+  simp [Onderhoudsband.beslissingLooptDoor, Onderhoudsband.plichtig]
 
 /-! ## Hoeveel (art. 1:397–1:400) -/
 
@@ -143,6 +155,10 @@ def Gerechtigde.rang : Gerechtigde → Nat
   | .kindTot21 => 1
   | .echtgenootOfGewezen | .ouder | .kindVanaf21 => 2
   | .behuwdkindOfSchoonouder => 3
+
+/-- **Er zijn drie rangen: kinderen onder de 21 gaan voor iedereen, en de ex, de ouders en de oudere kinderen voor de schoonfamilie.** De ex, een ouder en een kind van 21 staan gelijk. -/
+theorem art1_400_rangorde (g : Gerechtigde) : 1 ≤ g.rang ∧ g.rang ≤ 3 ∧ (g ≠ .kindTot21 → Gerechtigde.kindTot21.rang < g.rang) ∧ (g ≠ .behuwdkindOfSchoonouder → g.rang < Gerechtigde.behuwdkindOfSchoonouder.rang) ∧
+    Gerechtigde.ouder.rang = Gerechtigde.echtgenootOfGewezen.rang ∧ Gerechtigde.kindVanaf21.rang = Gerechtigde.echtgenootOfGewezen.rang := by cases g <;> decide
 
 /-- Wat er per rang overblijft: de eerste rang gaat geheel voor, dan de tweede, dan de derde. Over verdeling binnen een rang zegt de wet niets. -/
 @[artikel "1:400" 1]
@@ -304,10 +320,21 @@ theorem art1_402_ingang (b : Nat) (r : Betaalritme) (d e : Nat) (h : d < e) :
   have : ¬ d ≤ d - 1 := by omega
   simp [Onderhoudsbedrag.verschuldigdOp, this]
 
+/-- **Bepaalde de rechter geen einddag, dan blijft het bedrag verschuldigd**, hoe lang het ook duurt. -/
+theorem art1_402_zonderEinddag (b : Nat) (r : Betaalritme) (d op : Dag) : ({ bedrag := b, ritme := r, vanaf := d } : Onderhoudsbedrag).verschuldigdOp op = true ↔ d ≤ op := by
+  simp [Onderhoudsbedrag.verschuldigdOp]
+
 /-- Art. 1:402a lid 1: het procentuele verschil tussen het indexcijfer der lonen per 30 september en dat van een jaar eerder, in honderdsten van een procent; verdere cijfers achter de komma zijn afgekapt. Een daling is negatief.
 Wat het indexcijfer is, bepaalt een algemene maatregel van bestuur (lid 3), die niet in Lean staat; de cijfers zijn invoer. -/
 @[artikel "1:402a" 1, artikel "1:402a" 3]
 def art1_402a_verschil (vorigJaar ditJaar : Nat) : Int := (((ditJaar : Int) - vorigJaar) * 10000).tdiv vorigJaar
+
+/-- **Verdubbelt het indexcijfer, dan is het verschil precies honderd procent**, en blijft het gelijk, dan nul. Van 1200 naar 1227 is precies 2,25 procent. -/
+theorem art1_402a_verdubbeld (n : Nat) (h : 0 < n) : art1_402a_verschil n (2 * n) = 10000 ∧ art1_402a_verschil n n = 0 ∧ art1_402a_verschil 1200 1227 = 225 := by
+  refine ⟨?_, by simp [art1_402a_verschil], by decide⟩
+  have e : ((2 * n : Nat) : Int) - n = n := by omega
+  rw [art1_402a_verschil, e]
+  exact Int.mul_tdiv_cancel_left _ (by omega)
 
 /-- Art. 1:402a lid 4: het percentage afgerond op tienden. Het "kan" zo worden afgerond; de minister kiest. Is het tweede cijfer achter de komma een vijf, dan gaat het naar beneden, ook als er nog cijfers achter komen: 2,255 wordt
 2,2. Bij een daling geldt hetzelfde voor de cijfers zonder het minteken. -/
@@ -379,6 +406,12 @@ theorem art1_402a_vijfhonderd :
       b { uitsluiting := .geheel } (dag 2024 1) = 50000 ∧ b { uitsluiting := .geheel, eigenRegeling := [(dag 2023 1, 1020), (dag 2024 1, 1020)] } (dag 2024 1) = 52020 ∧
       b { eigenRegeling := [(dag 2023 1, 1020)] } (dag 2023 2) = 51700 := by decide +kernel
 
+/-- **Een bedrag dat op 1 januari zelf is vastgesteld, stijgt die dag niet mee; een dag eerder vastgesteld wel.** Is de wijziging uitgesloten tot en met 1 januari, dan gaat die van 1 januari niet door; is zij uitgesloten tot en met 31 december, dan gaat die wel door. -/
+theorem art1_402a_opDeDag :
+    let w : List Loonindexering := [⟨2022, 1034⟩]; let nieuwjaar := Datum.nr ⟨2023, 1, 1⟩
+    let b (a : Indexeringsafspraak) (vastgesteld : Dag) := a.bedragOp 50000 w vastgesteld (nieuwjaar + 30)
+    b {} nieuwjaar = 50000 ∧ b {} (nieuwjaar - 1) = 51700 ∧ b { uitsluiting := .totEnMet nieuwjaar } (nieuwjaar - 1) = 50000 ∧ b { uitsluiting := .totEnMet (nieuwjaar - 1) } (nieuwjaar - 1) = 51700 := by decide +kernel
+
 /-- Art. 1:402a lid 6: "bij de uitspraak, waarbij de tweede zin van het vorige lid toepassing heeft gevonden, en ook nadien," kan de rechter bepalen hoe en wanneer de plichtige gegevens verschaft, op verzoek van de plichtige of de gerechtigde. `bijUitspraak`: de eigen regeling
 staat in een uitspraak; spraken partijen haar zelf af, dan geeft het lid de rechter die bevoegdheid niet. -/
 @[artikel "1:402a" 6]
@@ -439,6 +472,11 @@ theorem art1_208_overleden :
       { door := .kind, grond := some .verwekker, ouderGeboren := ⟨1975, 1, 1⟩, geboren := ⟨2015, 1, 1⟩, verzoek := ⟨2024, 2, 1⟩, uitspraak := ⟨2024, 2, 20⟩, kindOverleden := kind, ouderOverleden := ouder }
     (v (some ⟨2024, 3, 1⟩) none).bijdrage true = some .verzorgingEnOpvoeding ∧ (v none (some ⟨2024, 3, 1⟩)).bijdrage true = some .verzorgingEnOpvoeding ∧ (v (some ⟨2024, 2, 10⟩) none).toewijsbaar = true ∧
       (v (some ⟨2024, 2, 10⟩) none).bijdrage true = none ∧ (v (some ⟨2024, 2, 20⟩) none).bijdrage true = none ∧ (v none (some ⟨2024, 2, 10⟩)).bijdrage true = none := by decide +kernel
+
+/-- **Overlijdt de vader op de dag van de uitspraak, dan wordt hij wel vader maar betaalt hij niets**, net als bij een kind dat die dag overlijdt. -/
+theorem art1_208_sterfdag :
+    let v : Vaststellingsverzoek := { door := .kind, grond := some .verwekker, ouderGeboren := ⟨1975, 1, 1⟩, geboren := ⟨2015, 1, 1⟩, verzoek := ⟨2024, 2, 1⟩, uitspraak := ⟨2024, 2, 20⟩ }
+    { v with ouderOverleden := some v.uitspraak }.toewijsbaar = true ∧ { v with ouderOverleden := some v.uitspraak }.bijdrage true = none ∧ { v with kindOverleden := some v.uitspraak }.bijdrage true = none := by decide +kernel
 
 /-- Art. 1:406: de rechtbank bepaalt op verzoek van de andere ouder of de voogd wat een ouder of stiefouder betaalt: als hij zijn plicht "niet of niet behoorlijk" nakomt (lid 1), of "reeds" zonder dat, gelijktijdig met een beslissing
 van de rechtbank over het gezag (lid 2). -/
@@ -520,6 +558,12 @@ theorem art1_408_zonderTitel (i : Inningsverzoek) (d : Dag) (h : i.titelOverhand
 theorem art1_408_wachten :
     let i : Inningsverzoek := { verzoek := Datum.nr ⟨2024, 2, 9⟩, achterstandOp := some (Datum.nr ⟨2024, 2, 1⟩) }
     i.inbehandeling = true ∧ i.intPost (Datum.nr ⟨2023, 2, 15⟩) = false ∧ i.intPost (Datum.nr ⟨2023, 9, 1⟩) = true := by decide +kernel
+
+/-- **Het LBIO kijkt precies zes maanden terug vanaf het verzoek van de gerechtigde**, zowel voor de tekortkoming als voor wat het int (lid 4). Een tekortkoming van na het verzoek telt niet. Verzoek op 9 februari 2024. -/
+theorem art1_408_zesMaanden :
+    let i (a : Datum) : Inningsverzoek := { verzoek := Datum.nr ⟨2024, 2, 9⟩, achterstandOp := some a.nr }
+    [(⟨2023, 8, 8⟩ : Datum), ⟨2023, 8, 9⟩, ⟨2024, 2, 9⟩, ⟨2024, 2, 10⟩].map (fun a => (i a).inbehandeling) = [false, true, true, false] ∧
+      (i ⟨2024, 2, 1⟩).intPost (Datum.nr ⟨2023, 8, 8⟩) = false ∧ (i ⟨2024, 2, 1⟩).intPost (Datum.nr ⟨2023, 8, 9⟩) = true := by decide +kernel
 
 /-- De brief waarmee het LBIO inning met verhaal van kosten aankondigt. -/
 @[artikel "1:408" 5]
