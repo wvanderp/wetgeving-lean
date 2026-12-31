@@ -74,7 +74,8 @@ def Legaatbetrokkene.moetMelden (b : Legaatbetrokkene) (adresBekend : Bool) : Op
 @[artikel "4:119"]
 def Legaatbetrokkene.voldaan (b : Legaatbetrokkene) (adresBekend : Bool) (gemeld : Option (Kennisgeving × Bool)) : Bool := match b.moetMelden adresBekend, gemeld with
   | none, _ => true
-  | some k, some (g, spoedig) => k == g && (spoedig || g == .aanKantonrechter)
+  | some _, some (.aanLegataris, spoedig) => spoedig
+  | some k, some (.aanKantonrechter, _) => k == .aanKantonrechter
   | some _, none => false
 
 /-- Wat de kantonrechter kan gelasten als de legataris niet is gevonden (art. 4:119, tweede zin). -/
@@ -409,7 +410,7 @@ theorem art4_118_andersGeregeld (w : WeggevallenBelaste) (b : Bool) : w.opvolger
 
 /-- Een nicht die niets met het legaat te maken heeft, hoeft niemand te berichten; een executeur die treuzelt met het bericht, schiet tekort. -/
 theorem art4_119_treuzelen (a : Bool) (g : Option (Kennisgeving × Bool)) : Legaatbetrokkene.ander.voldaan a g = true ∧ Legaatbetrokkene.executeur.voldaan true (some (.aanLegataris, false)) = false ∧ Legaatbetrokkene.executeur.voldaan true (some (.aanLegataris, true)) = true ∧
-    Legaatbetrokkene.executeur.voldaan false (some (.aanKantonrechter, false)) = true := by cases a <;> cases g <;> exact ⟨rfl, rfl, rfl, rfl⟩
+    Legaatbetrokkene.executeur.voldaan false (some (.aanKantonrechter, false)) = true ∧ Legaatbetrokkene.executeur.voldaan false (some (.aanLegataris, true)) = true ∧ Legaatbetrokkene.executeur.voldaan true (some (.aanKantonrechter, true)) = false := by cases a <;> cases g <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Kiest de legataris de waarde na aftrek, dan krijgt hij het goed niet meer. -/
 theorem art4_122_nietMeer (w v : Nat) : (Verminderkeuze.niets.gevolg w v).1 = false := rfl

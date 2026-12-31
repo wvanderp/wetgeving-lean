@@ -417,7 +417,7 @@ theorem art4_54_onbekend (d g : Option Dag) : (Testamentkennis.mk d none g).laat
 /-- Een beding dat gewoon mag, geldt gewoon. -/
 theorem art4_45_gewoonBeding (b : Bool) : Bijkomendbeding.toegestaan.gevolg b = (true, .geldig) := rfl
 
-/-- **Blijft het partnerschap in stand, dan blijft ook wat de ene partner de ander naliet.** Een scheiding van tafel en bed op de dag van het testament zelf doet het wel vervallen. -/
+/-- **Blijft het partnerschap in stand, dan blijft ook wat de ene partner de ander naliet.** Bij gehuwden (`.geregistreerd` staat voor het begrip "gehuwd", art. 4:8 lid 2) doet een scheiding van tafel en bed op de dag van het testament zelf het wel vervallen; leeskeuze: die dag geldt als "daarna". -/
 theorem art4_52_nogGetrouwd (d : Dag) : ({ gemaaktOp := d, bandBijMaken := some .geregistreerd } : Partnerbeschikking).vervalt = false ∧ ({ gemaaktOp := d, bandBijMaken := some .geregistreerd, tafelEnBedOp := some d } : Partnerbeschikking).vervalt = true := by simp [Partnerbeschikking.vervalt, Partnerbegrip.gelijkgesteld]
 
 end Wetgeving.BurgerlijkWetboek

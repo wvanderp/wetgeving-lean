@@ -41,9 +41,9 @@ theorem art1_104_art4_18 : let d := Datum.nr ⟨2026, 2, 3⟩
 inductive Boek4verkrijging where
   /-- Art. 4:28: zes maanden blijven wonen. -/
   | blijvenWonen
-  /-- Art. 4:29 en 4:30: het recht op vestiging van vruchtgebruik, of dat vruchtgebruik zelf. -/
+  /-- Art. 4:29 en 4:30: het recht op vestiging van vruchtgebruik, of dat vruchtgebruik zelf, en wat daarvoor volgens art. 4:34 van begiftigden komt. -/
   | vruchtgebruik
-  /-- Art. 4:35 en 4:36, en wat daarvoor volgens art. 4:34 van begiftigden komt. -/
+  /-- Art. 4:35 en 4:36. -/
   | somIneens
   /-- Art. 4:38: de overdracht van goederen of aandelen van een bedrijf. -/
   | bedrijfsovername
@@ -53,18 +53,18 @@ inductive Boek4verkrijging where
   | bijDode (g : GiftBijDode)
   deriving DecidableEq, Repr
 
-/-- Art. 1:133 lid 2, derde zin: valt zij buiten de verplichting tot verrekening? Genoemd zijn art. 4:29, 4:30, 4:34, 4:35, 4:36, 4:38, 4:63 tot en met 4:92 en 4:126 lid 1 en lid 2 onder a en c. Een uitkering uit een sommenverzekering (lid 2 onder b) staat er niet bij; die valt er alleen buiten als zij een gift is (tweede zin). -/
+/-- Art. 1:133 lid 2, derde zin: valt zij buiten de verplichting tot verrekening? Genoemd zijn art. 4:29, 4:30, 4:34, 4:35, 4:36, 4:38, 4:63 tot en met 4:92 en 4:126 lid 1 en lid 2 onder a en c. Een uitkering uit een sommenverzekering (lid 2 onder b) staat er niet bij; die valt er alleen buiten als zij een gift is (tweede zin). Een beding tegen een redelijke prestatie, of dat niet door het overlijden wordt toegepast, valt niet onder art. 4:126. -/
 @[artikel "1:133" 2]
 def Boek4verkrijging.buitenVerrekening : Boek4verkrijging → Bool
   | .blijvenWonen => false
   | .vruchtgebruik | .somIneens | .bedrijfsovername | .legitieme => true
   | .bijDode (.verzekering isGift _) => isGift
-  | .bijDode _ => true
+  | .bijDode g => g.alsLegaat false
 
 /-- **Kreeg een onterfde dochter haar legitieme, dan hoeft zij die niet met haar man te delen**, ook al spraken zij af om alles te verrekenen. Een polis die geen gift was, moet wel worden verrekend. -/
-theorem art1_133_legitieme (w : Nat) (d t r : Bool) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, erfenisGiftOfBoek4 := v.buitenVerrekening }
-    teVerrekenen [post .legitieme, post .vruchtgebruik, post .somIneens, post .bedrijfsovername, post (.bijDode (.verblijvingsbeding t r d)), post (.bijDode .omzetting), post (.bijDode .gift), post (.bijDode (.verzekering true d))] = 0 ∧ teVerrekenen [post (.bijDode (.verzekering false d))] = w := by
-  simp [teVerrekenen, Vermogenspost.telt, Boek4verkrijging.buitenVerrekening]
+theorem art1_133_legitieme (w : Nat) (d r : Bool) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, erfenisGiftOfBoek4 := v.buitenVerrekening }
+    teVerrekenen [post .legitieme, post .vruchtgebruik, post .somIneens, post .bedrijfsovername, post (.bijDode (.verblijvingsbeding false r)), post (.bijDode .omzetting), post (.bijDode .gift), post (.bijDode (.verzekering true d))] = 0 ∧ teVerrekenen [post (.bijDode (.verzekering false d))] = w ∧ teVerrekenen [post (.bijDode (.verblijvingsbeding true r d))] = w := by
+  simp [teVerrekenen, Vermogenspost.telt, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat]
 
 /-- Een bewind buiten het erfrecht dat de regels van titel 5, afdeling 7 van Boek 4 leent (art. 3:168 lid 5 en 3:221 lid 3). -/
 @[artikel "3:168" 5, artikel "3:221" 3]
@@ -94,7 +94,7 @@ def geleendBewindZekerheid (bijInstelling bevelKantonrechter : Bool) : Bool := (
 def geleendBewindOpgeheven (gezamenlijkBesluit verzoekVanEenHunner rechterHeftOp : Bool) : Bool := gezamenlijkBesluit || (verzoekVanEenHunner && rechterHeftOp)
 
 /-- **Staat een vakantiehuis van drie zussen onder bewind, dan gelden de regels van het testamentaire bewind, maar niet alle**: het loon is ook een procent, de rechter mag er makkelijker van afwijken en altijd om zekerheid vragen, en de zussen kunnen het samen beëindigen. Alleen bij vruchtgebruik eindigt het
-door het verstrijken van een termijn volgens art. 4:177 lid 1 en geldt art. 4:170 over wat de bewindvoerder zelf mag. -/
+door het verstrijken van een termijn volgens art. 4:177 lid 1 en geldt art. 4:170 over het verdelen van een gemeenschap. -/
 theorem art3_168_vakantiehuis (v : Nat) (w : Bool) : geleendBewindsloon v none w = eenPercent v ∧ geleendBewindsloon 100000 (some { bedrag := 5000, onvoorzieneOmstandigheden := false }) true = 5000 ∧ bewindvoerdersloon 100000 none (some { bedrag := 5000, onvoorzieneOmstandigheden := false }) = 1000 ∧
     geleendBewindZekerheid false true = true ∧ geleendBewindZekerheid false false = false ∧ geleendBewindZekerheid true false = true ∧ geleendBewindOpgeheven true false false = true ∧ geleendBewindOpgeheven false true true = true ∧ geleendBewindOpgeheven false false true = false ∧
     ((List.range 30).map (· + 153)).filter (Geleendbewind.gemeenschap.geldt · 1) = [154, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 168, 172, 173, 174] ∧

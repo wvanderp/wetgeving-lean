@@ -91,7 +91,7 @@ inductive Onenigheid where
   deriving DecidableEq, Repr
 
 /-- Art. 4:142 lid 2 en 3, 4:158 lid 1 en 2 en 4:206 lid 2: mag een van meer beheerders deze handeling alleen verrichten? Ieder alleen, tenzij anders bepaald; zijn zij het oneens, dan volgens de beslissing daarover. Bij executeurs kan alleen de erflater voorschrijven dat zij samen handelen, bij een
-bewind ook de kantonrechter, en bij benoemde vereffenaars alleen de rechter. Voor vereffenaars die het oneens zijn, kent de wet geen aparte regel: ieder blijft alleen bevoegd. -/
+bewind ook de kantonrechter, en bij benoemde vereffenaars alleen de rechter. Voor vereffenaars die het oneens zijn, kent de wet geen aparte regel: ieder blijft alleen bevoegd. Leeskeuze: zijn executeurs of bewindvoerders het oneens, dan wachten zij de kantonrechter af, ook als die nog niet is gevraagd. -/
 @[artikel "4:142" 2, artikel "4:142" 3, artikel "4:158" 1, artikel "4:158" 2, artikel "4:206" 2]
 def meerBeheerders (w : Nalatenschapsbeheerder) (samenVolgensWil samenVolgensRechter : Bool) (o : Onenigheid) : Bool :=
   if w == .vereffenaar then !samenVolgensRechter else match o with
@@ -133,8 +133,8 @@ inductive Executeurshandeling where
   | erfgenamenVertegenwoordigen (bijZijnTaak : Bool)
   /-- Art. 4:146 lid 1. -/
   | boedelnotarisAanwijzen
-  /-- Art. 4:147 lid 1: een goed verkopen; `nodigVoorSchuldenOfLasten`. -/
-  | teGeldeMaken (nodigVoorSchuldenOfLasten : Bool)
+  /-- Art. 4:147 lid 1: een goed verkopen, omdat dat nodig is voor schulden of voor lasten. -/
+  | teGeldeMaken (nodigVoorSchulden : Bool) (nodigVoorLasten : Bool := false)
   /-- De nalatenschap verdelen. -/
   | verdelen
   deriving DecidableEq, Repr
@@ -144,22 +144,24 @@ inductive Executeurshandeling where
 structure Executeurstaak where
   beheer : Bool := true
   schulden : Bool := true
-  /-- Zijn beheer is geëindigd (art. 4:149 en 4:150). -/
+  /-- Zijn beheer is geëindigd (art. 4:150). -/
   beheerGeeindigd : Bool := false
+  /-- Zijn hele taak is geëindigd (art. 4:149 lid 1), bijvoorbeeld door ontslag. -/
+  taakGeeindigd : Bool := false
   deriving DecidableEq, Repr
 
 /-- Heeft hij nu het beheer? -/
 @[artikel "4:144" 1, artikel "4:145" 2]
-def Executeurstaak.beheert (t : Executeurstaak) : Bool := t.beheer && !t.beheerGeeindigd
+def Executeurstaak.beheert (t : Executeurstaak) : Bool := t.beheer && !t.beheerGeeindigd && !t.taakGeeindigd
 
-/-- Art. 4:144–4:147: is de executeur bevoegd? Een opgelegde last staat los van het beheer ("Onverminderd de testamentaire lasten"). -/
+/-- Art. 4:144–4:147: is de executeur bevoegd? Een opgelegde last staat los van het beheer ("Onverminderd de testamentaire lasten"), maar niet van zijn taak. Verkopen mag hij alleen voor schulden die hij zelf moet voldoen ("tot zijn taak behorende") en voor lasten. -/
 @[artikel "4:144" 1, artikel "4:145" 2, artikel "4:146" 1, artikel "4:147" 1]
 def Executeurshandeling.bevoegd (t : Executeurstaak) : Executeurshandeling → Bool
   | .beheren | .boedelnotarisAanwijzen => t.beheert
   | .schuldenVoldoen tijdens => t.beheert && t.schulden && tijdens
   | .erfgenamenVertegenwoordigen taak => t.beheert && taak
-  | .teGeldeMaken nodig => t.beheert && nodig
-  | .opgelegdeLast => true
+  | .teGeldeMaken schulden lasten => t.beheert && ((schulden && t.schulden) || lasten)
+  | .opgelegdeLast => !t.taakGeeindigd
   | .verdelen => false
 
 /-- **De executeur mag het huis verkopen als dat voor de schulden nodig is, maar niet beslissen wie wat krijgt.** -/
@@ -219,15 +221,17 @@ structure Loonverdeling where
   uitersteWil : Option (List Nat) := none
   /-- De kantonrechter bepaalt een andere verdeling. -/
   kantonrechter : Option (List Nat) := none
+  /-- De kantonrechter mag van de uiterste wil afwijken: bij onvoorziene omstandigheden (art. 4:159 lid 3), of omdat executeurs van mening verschillen (art. 4:142 lid 3, tweede zin). -/
+  kantonrechterGaatVoorWil : Bool := false
   /-- Zij komen "tezamen", dus allemaal, een andere verdeling overeen: de verhouding en wie instemden. -/
   afspraak : Option (List Nat × Nat) := none
   deriving DecidableEq, Repr
 
-/-- Art. 4:159 lid 2, ook voor executeurs (art. 4:144 lid 3): wat elk van het loon krijgt. Bevat de uiterste wil een regeling, dan die; anders gelijk, tenzij de kantonrechter anders bepaalt of zij het samen anders afspreken. Leeskeuze: de kantonrechter gaat voor de afspraak. De lijsten zijn verhoudingen. -/
+/-- Art. 4:159 lid 2, ook voor executeurs (art. 4:144 lid 3): wat elk van het loon krijgt. Bevat de uiterste wil een regeling, dan die, tenzij de kantonrechter daarvan mag afwijken; anders gelijk, tenzij de kantonrechter anders bepaalt of zij het samen anders afspreken. Leeskeuze: de kantonrechter gaat voor de afspraak. De lijsten zijn verhoudingen. -/
 @[artikel "4:144" 3, artikel "4:159" 2, artikel "4:142" 3]
 def Loonverdeling.verdeel (v : Loonverdeling) (loon : Nat) : List Nat :=
   let afspraak := (v.afspraak.filter fun a => a.2 == v.aantal).map (·.1)
-  evenredig loon ((v.uitersteWil.or (v.kantonrechter.or afspraak)).getD (List.replicate v.aantal 1))
+  evenredig loon (((if v.kantonrechterGaatVoorWil then v.kantonrechter else none).or (v.uitersteWil.or (v.kantonrechter.or afspraak))).getD (List.replicate v.aantal 1))
 
 /-- **Bij een vermogen van € 400.000 krijgen twee executeurs samen € 4.000, ieder € 2.000**, eenmalig. De kantonrechter kan daar alleen om iets onvoorziens van afwijken, en voor een bepaalde tijd. -/
 theorem art4_144_loon : executeursloon 400000 none none = 4000 ∧ ({ aantal := 2 } : Loonverdeling).verdeel (executeursloon 400000 none none) = [2000, 2000] ∧ executeursloon 400000 (some 0) none = 0 ∧ executeursloon 400000 (some 0) (some { bedrag := 1500 }) = 1500 ∧
@@ -236,8 +240,9 @@ theorem art4_144_loon : executeursloon 400000 none none = 4000 ∧ ({ aantal := 
 
 /-- **Twee bewindvoerders mogen € 1.000 ook als 700 en 300 verdelen, maar alleen als zij het allebei willen**, of als de kantonrechter het zo bepaalt. Verdeelt het testament zelf, dan geldt dat. -/
 theorem art4_159_verdeling (l : List Nat) (k : Option (List Nat)) (a : Option (List Nat × Nat)) : ({ aantal := 2, afspraak := some ([7, 3], 2) } : Loonverdeling).verdeel 1000 = [700, 300] ∧ ({ aantal := 3, afspraak := some ([7, 3, 0], 2) } : Loonverdeling).verdeel 900 = [300, 300, 300] ∧
-    ({ aantal := 2, kantonrechter := some [7, 3] } : Loonverdeling).verdeel 1000 = [700, 300] ∧ ({ aantal := 2, uitersteWil := some l, kantonrechter := k, afspraak := a } : Loonverdeling).verdeel 1000 = evenredig 1000 l :=
-  ⟨by decide, by decide, by decide, rfl⟩
+    ({ aantal := 2, kantonrechter := some [7, 3] } : Loonverdeling).verdeel 1000 = [700, 300] ∧ ({ aantal := 2, uitersteWil := some l, kantonrechter := k, afspraak := a } : Loonverdeling).verdeel 1000 = evenredig 1000 l ∧
+    ({ aantal := 2, uitersteWil := some [1, 1], kantonrechter := some [7, 3], kantonrechterGaatVoorWil := true } : Loonverdeling).verdeel 1000 = [700, 300] ∧ ({ aantal := 2, uitersteWil := some [1, 1], kantonrechterGaatVoorWil := true } : Loonverdeling).verdeel 1000 = [500, 500] :=
+  ⟨by decide, by decide, by decide, rfl, by decide, by decide⟩
 
 /-- De stand rond een executeur als een erfgenaam over een goed wil beschikken (art. 4:145 lid 1 en 4:152). -/
 @[artikel "4:145" 1]
@@ -302,7 +307,8 @@ theorem art4_146_stuiting : verjaringMet (Datum.nr ⟨2026, 3, 1⟩) 5 [aanmeldi
 @[artikel "4:147" 2, artikel "4:147" 3, artikel "4:147" 4]
 structure Tegeldemaking where
   taak : Executeurstaak := {}
-  nodigVoorSchuldenOfLasten : Bool
+  nodigVoorSchulden : Bool
+  nodigVoorLasten : Bool := false
   /-- Lid 2: hij overlegde zoveel mogelijk met de erfgenamen en de vruchtgebruikers over de keuze en de wijze. -/
   overlegd : Bool := true
   /-- Lid 3: het testament eist toestemming. -/
@@ -315,6 +321,8 @@ structure Tegeldemaking where
   bezwaar : Bool := false
   /-- Hij kreeg de gelegenheid de kantonrechter te laten beslissen. -/
   gelegenheidGegeven : Bool := false
+  /-- Is de beslissing van de kantonrechter ingeroepen, dan wachtte hij haar af. -/
+  beslissingAfgewacht : Bool := true
   /-- De kantonrechter besliste over het bezwaar; `false`: de verkoop mag zo niet. -/
   kantonrechterStaatToe : Option Bool := none
   /-- De erflater beschikte anders over het overleg. -/
@@ -324,14 +332,14 @@ structure Tegeldemaking where
 /-- Art. 4:147: handelt hij met deze verkoop zoals het hoort? -/
 @[artikel "4:147" 1, artikel "4:147" 2, artikel "4:147" 3, artikel "4:147" 4]
 def Tegeldemaking.correct (t : Tegeldemaking) : Bool :=
-  (Executeurshandeling.teGeldeMaken t.nodigVoorSchuldenOfLasten).bevoegd t.taak && (!t.toestemmingVoorgeschreven || (t.toestemmingErfgenamen && t.toestemmingVruchtgebruikers) || t.machtigingKantonrechter) &&
-    (t.overlegUitgesloten || (t.overlegd && (!t.bezwaar || (t.gelegenheidGegeven && t.kantonrechterStaatToe.getD true))))
+  (Executeurshandeling.teGeldeMaken t.nodigVoorSchulden t.nodigVoorLasten).bevoegd t.taak && (!t.toestemmingVoorgeschreven || (t.toestemmingErfgenamen && t.toestemmingVruchtgebruikers) || t.machtigingKantonrechter) &&
+    (t.overlegUitgesloten || (t.overlegd && (!t.bezwaar || (t.gelegenheidGegeven && t.beslissingAfgewacht && t.kantonrechterStaatToe.getD true))))
 
 /-- **Bezwaar van een kind houdt de verkoop van de caravan niet vanzelf tegen, maar geeft het wel de kans naar de kantonrechter te gaan**, en die kan haar verbieden. Zonder iemand iets te vragen verkopen mag niet. -/
-theorem art4_147_caravan : let t : Tegeldemaking := { nodigVoorSchuldenOfLasten := true }
+theorem art4_147_caravan : let t : Tegeldemaking := { nodigVoorSchulden := true }
     { t with bezwaar := true }.correct = false ∧ { t with bezwaar := true, gelegenheidGegeven := true }.correct = true ∧ { t with bezwaar := true, gelegenheidGegeven := true, kantonrechterStaatToe := some false }.correct = false ∧ { t with overlegd := false }.correct = false ∧
     { t with toestemmingVoorgeschreven := true }.correct = false ∧ { t with toestemmingVoorgeschreven := true, toestemmingErfgenamen := true }.correct = true ∧ { t with toestemmingVoorgeschreven := true, toestemmingErfgenamen := true, toestemmingVruchtgebruikers := false }.correct = false ∧
-    { t with toestemmingVoorgeschreven := true, machtigingKantonrechter := true }.correct = true ∧ { t with nodigVoorSchuldenOfLasten := false, toestemmingErfgenamen := true }.correct = false ∧ { t with taak := { beheer := false } }.correct = false := by decide
+    { t with toestemmingVoorgeschreven := true, machtigingKantonrechter := true }.correct = true ∧ { t with nodigVoorSchulden := false, toestemmingErfgenamen := true }.correct = false ∧ { t with taak := { beheer := false } }.correct = false := by decide
 
 /-- Iemand die bij de nalatenschap belang heeft, voor de bepalingen over de executeur (art. 4:152). -/
 @[artikel "4:152"]
@@ -347,12 +355,12 @@ inductive Executelebelang where
 @[artikel "4:152"]
 def Executelebelang.alsErfgenaam (b : Executelebelang) : Bool := b != .ander
 
-/-- Art. 4:148 en 4:152: geeft de executeur hem alle gewenste inlichtingen? -/
+/-- Art. 4:148 en 4:152: geeft de executeur hem alle gewenste inlichtingen? Alleen "omtrent de uitoefening van zijn taak" (`overZijnTaak`). -/
 @[artikel "4:148", artikel "4:152"]
-def art4_148_inlichten (b : Executelebelang) : Bool := b.alsErfgenaam
+def art4_148_inlichten (b : Executelebelang) (overZijnTaak : Bool := true) : Bool := b.alsErfgenaam && overZijnTaak
 
 /-- **Een onterfde weduwe die van het huis vruchtgebruik heeft, kan de executeur om uitleg vragen**; een legataris kan dat niet. -/
-theorem art4_152_weduwe : art4_148_inlichten .echtgenootMetVruchtgebruik = true ∧ art4_148_inlichten .erfgenaam = true ∧ art4_148_inlichten .ander = false := by decide
+theorem art4_152_weduwe : art4_148_inlichten .echtgenootMetVruchtgebruik = true ∧ art4_148_inlichten .erfgenaam = true ∧ art4_148_inlichten .ander = false ∧ art4_148_inlichten .erfgenaam false = false := by decide
 
 /-! ## Het einde (art. 4:149–4:151) -/
 
@@ -423,11 +431,21 @@ structure Ontslagprocedure where
   geschorstSinds : Option Dag := none
   /-- De dag met ingang waarvan het ontslag is verleend; `none`: nog niet beslist of afgewezen. -/
   ontslagMetIngangVan : Option Dag := none
+  /-- De dag waarop het onderzoek zonder ontslag eindigde, bijvoorbeeld door een afwijzing; dan vervalt de schorsing. -/
+  onderzoekTot : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Kan hij op deze dag zijn taak uitoefenen? Niet vanaf de dag van het ontslag, en niet zolang hij is geschorst. -/
 @[artikel "4:149" 1, artikel "4:149" 2, artikel "4:164" 1, artikel "4:164" 2]
-def Ontslagprocedure.inFunctie (o : Ontslagprocedure) (op : Dag) : Bool := !o.ontslagMetIngangVan.any (· ≤ op) && !o.geschorstSinds.any fun d => decide (o.onderzoekSinds ≤ d) && decide (d ≤ op)
+def Ontslagprocedure.inFunctie (o : Ontslagprocedure) (op : Dag) : Bool := !o.ontslagMetIngangVan.any (· ≤ op) && !o.geschorstSinds.any fun d => decide (o.onderzoekSinds ≤ d) && decide (d ≤ op) && o.onderzoekTot.all (op < ·)
+
+/-- Art. 4:149 lid 2, 4:164 lid 2 en 4:206 lid 5: kan de rechter nu voorlopige voorzieningen in het beheer treffen of hem schorsen? Alleen "hangende het onderzoek". Bij een vereffenaar is die rechter de rechtbank. -/
+@[artikel "4:149" 2, artikel "4:164" 2, artikel "4:206" 5]
+def Ontslagprocedure.voorzieningMogelijk (o : Ontslagprocedure) (op : Dag) : Bool := decide (o.onderzoekSinds ≤ op) && o.onderzoekTot.all (op < ·) && o.ontslagMetIngangVan.all (op < ·)
+
+/-- **Wijst de kantonrechter het ontslag af, dan is ook de schorsing voorbij.** -/
+theorem art4_149_afgewezen : let o : Ontslagprocedure := { onderzoekSinds := 10, geschorstSinds := some 20, onderzoekTot := some 40 }
+    o.inFunctie 39 = false ∧ o.inFunctie 40 = true ∧ o.voorzieningMogelijk 9 = false ∧ o.voorzieningMogelijk 10 = true ∧ o.voorzieningMogelijk 40 = false ∧ { o with onderzoekTot := none, ontslagMetIngangVan := some 30 }.voorzieningMogelijk 30 = false := by decide
 
 /-- **De kantonrechter kan een executeur meteen stilzetten en later beslissen**; het ontslag werkt pas vanaf de dag die hij noemt. -/
 theorem art4_149_schorsen : let o : Ontslagprocedure := { onderzoekSinds := 10, ontslagMetIngangVan := some 40 }
@@ -461,16 +479,16 @@ inductive Waarneemplicht where
   | nieuweBewindvoerderVragen
   deriving DecidableEq, Repr
 
-/-- Art. 4:149 lid 3 en 4 en 4:165 lid 2 en 3: wat hij moet doen; `none`: niets (meer). De erfgenamen van een overleden beheerder hoeven alleen te melden of te vragen; de anderen moeten waarnemen "totdat degene die na hem tot het beheer bevoegd is, dit heeft aanvaard". -/
+/-- Art. 4:149 lid 3 en 4 en 4:165 lid 2 en 3: wat hij moet doen; `none`: niets (meer). De erfgenamen van een overleden beheerder hoeven alleen te melden of te vragen; de anderen moeten waarnemen "totdat degene die na hem tot het beheer bevoegd is, dit heeft aanvaard". Voor een vereffenaar bepaalt de wet dit niet. -/
 @[artikel "4:149" 3, artikel "4:149" 4, artikel "4:165" 2, artikel "4:165" 3]
-def Waarnemer.plicht (n : Waarnemer) (w : Nalatenschapsbeheerder) (opvolgerAanvaardde : Option Dag) (op : Dag) : Option Waarneemplicht := match n with
+def Waarnemer.plicht (n : Waarnemer) (w : Nalatenschapsbeheerder) (opvolgerAanvaardde : Option Dag) (op : Dag) : Option Waarneemplicht := if w == .vereffenaar then none else match n with
   | .erfgenamenVanHem => some (if w == .bewindvoerder then .nieuweBewindvoerderVragen else .overlijdenMelden)
   | _ => if opvolgerAanvaardde.any (· ≤ op) then none else some .nietUitTeStellen
 
 /-- **Wie als executeur ontslag neemt, moet lekkende daken nog laten repareren tot er een opvolger is**; gaat hij failliet, dan is dat voor zijn curator. Sterft hij, dan hoeven zijn erfgenamen dat alleen te melden; die van een bewindvoerder vragen de kantonrechter om een ander. -/
-theorem art4_149_lek (k : Bool) (d op : Dag) (w : Nalatenschapsbeheerder) (h : d ≤ op) : Beheerderseinde.ontslag.waarnemer k = some .gewezenBeheerder ∧ (Beheerderseinde.beletsel .failliet).waarnemer true = some .curator ∧ Beheerderseinde.dood.waarnemer false = none ∧
-    Waarnemer.gewezenBeheerder.plicht w none op = some .nietUitTeStellen ∧ Waarnemer.gewezenBeheerder.plicht w (some d) op = none ∧ Waarnemer.erfgenamenVanHem.plicht .executeur none op = some .overlijdenMelden ∧ Waarnemer.erfgenamenVanHem.plicht .bewindvoerder none op = some .nieuweBewindvoerderVragen := by
-  refine ⟨by cases k <;> rfl, by decide, by decide, rfl, by simp [Waarnemer.plicht, h], rfl, rfl⟩
+theorem art4_149_lek (k : Bool) (d op : Dag) (w : Nalatenschapsbeheerder) (n : Waarnemer) (h : d ≤ op) (hw : w ≠ .vereffenaar) : Beheerderseinde.ontslag.waarnemer k = some .gewezenBeheerder ∧ (Beheerderseinde.beletsel .failliet).waarnemer true = some .curator ∧ Beheerderseinde.dood.waarnemer false = none ∧
+    Waarnemer.gewezenBeheerder.plicht w none op = some .nietUitTeStellen ∧ Waarnemer.gewezenBeheerder.plicht w (some d) op = none ∧ Waarnemer.erfgenamenVanHem.plicht .executeur none op = some .overlijdenMelden ∧ Waarnemer.erfgenamenVanHem.plicht .bewindvoerder none op = some .nieuweBewindvoerderVragen ∧ n.plicht .vereffenaar none op = none := by
+  refine ⟨by cases k <;> rfl, by decide, by decide, by cases w <;> simp_all [Waarnemer.plicht], by simp [Waarnemer.plicht, h], rfl, rfl, rfl⟩
 
 /-- De stand van de afwikkeling (art. 4:150). -/
 @[artikel "4:150" 1, artikel "4:150" 2, artikel "4:150" 3]
@@ -484,6 +502,8 @@ structure Afwikkeling where
   middelenVerschaft : Bool := false
   /-- De kantonrechter verlengde de termijn op verzoek van een executeur tot en met deze dag, ook achteraf. -/
   verlengdTot : Option Dag := none
+  /-- Lid 2: "de erfgenamen" doen het samen; een van hen alleen kan het niet. -/
+  allenDoenMee : Bool := true
   deriving DecidableEq, Repr
 
 /-- Art. 4:150 lid 2 onder b: de laatste dag waarop hij na het begin mag blijven beheren als de erfgenamen dat niet meer willen: een jaar en zes maanden; verlengen maakt die tijd nooit korter. -/
@@ -505,13 +525,13 @@ inductive Beheerrest where
 /-- Art. 4:150 lid 2 en 3 en 4:152: kan deze belanghebbende met de anderen het beheer nu beëindigen, en wat blijft er dan over? `none`: het kan niet. Ook de echtgenoot met vruchtgebruik heeft deze bevoegdheid. -/
 @[artikel "4:150" 2, artikel "4:150" 3, artikel "4:152"]
 def Afwikkeling.beeindigen (a : Afwikkeling) (door : Executelebelang) (op : Dag) : Option Beheerrest :=
-  if !door.alsErfgenaam then none
+  if !door.alsErfgenaam || !a.allenDoenMee then none
   else if a.allesVoldaan op || decide (a.beheerTot < op) then some .niets
   else if a.middelenVerschaft then some .alleenVerschafteMiddelen else none
 
 /-- **Na anderhalf jaar kunnen de erfgenamen de executeur het beheer afnemen, ook als hij niet klaar is**, tenzij de kantonrechter hem meer tijd gaf. Geven zij hem geld voor de laatste schuld, dan kan het eerder, maar houdt hij dat geld in beheer. -/
 theorem art4_150_anderhalfJaar : let a : Afwikkeling := { overleden := Datum.nr ⟨2025, 1, 5⟩, beheerMogelijkSinds := Datum.nr ⟨2025, 2, 1⟩, openstaand := [Datum.nr ⟨2025, 1, 5⟩] }
-    a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 1⟩) = none ∧ a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .echtgenootMetVruchtgebruik (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .ander (Datum.nr ⟨2026, 8, 2⟩) = none ∧
+    a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 1⟩) = none ∧ a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .echtgenootMetVruchtgebruik (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .ander (Datum.nr ⟨2026, 8, 2⟩) = none ∧ { a with allenDoenMee := false }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = none ∧
     { a with verlengdTot := some (Datum.nr ⟨2027, 2, 1⟩) }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = none ∧ { a with verlengdTot := some (Datum.nr ⟨2026, 2, 1⟩) }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 1⟩) = none ∧
     { a with middelenVerschaft := true }.beeindigen .erfgenaam (Datum.nr ⟨2025, 3, 1⟩) = some .alleenVerschafteMiddelen := by decide +kernel
 
@@ -534,15 +554,20 @@ inductive Afronding where
 def art4_150_afronding (taakVolbracht alleErfgenamenBekend allenBereid : Bool) : Option Afronding :=
   if !taakVolbracht then none else some (if alleErfgenamenBekend && allenBereid then .aanErfgenamen else .zoalsVereffenaar)
 
-/-- Art. 4:151 en 4:207: aan wie de gewezen executeur of vereffenaar rekening en verantwoording aflegt: aan wie na hem tot het beheer bevoegd is. Dat gaat "op de wijze als voor bewindvoerders is bepaald": kan die persoon de rekening niet opnemen of is onzeker wie hij is, dan aan de kantonrechter (art. 4:161 lid 2). -/
+/-- Art. 4:151 en 4:207: aan wie de gewezen executeur of vereffenaar rekening en verantwoording aflegt: aan wie na hem tot het beheer bevoegd is. Dat gaat "op de wijze als voor bewindvoerders is bepaald": kan die persoon de rekening niet opnemen of is onzeker wie hij is, dan aan de kantonrechter, tenzij de uiterste wil iemand anders aanwijst (`volgensUitersteWil`, art. 4:161 lid 2). -/
 @[artikel "4:151", artikel "4:207"]
-def rekeningAan (opvolger : Option String) (kanOpnemenEnBekend : Bool := true) : String := if kanOpnemenEnBekend then opvolger.getD "de erfgenamen" else "de kantonrechter"
+def rekeningAan (opvolger : Option String) (kanOpnemenEnBekend : Bool := true) (volgensUitersteWil : Option String := none) : String := if kanOpnemenEnBekend then opvolger.getD "de erfgenamen" else volgensUitersteWil.getD "de kantonrechter"
 
-/-- **Ook een vriendschappelijke executeur moet aan het eind verantwoording afleggen**: aan de vereffenaar als die hem opvolgt, anders aan de erfgenamen, en voor een klein kind aan de kantonrechter. Zolang er nog schulden te betalen zijn, kan hij er niet zelf mee ophouden. -/
-theorem art4_151_rekening (o : Option String) (a b : Bool) : rekeningAan none = "de erfgenamen" ∧ rekeningAan (some "vereffenaar") = "vereffenaar" ∧ rekeningAan o false = "de kantonrechter" ∧
-    art4_150_afronding true true false = some .zoalsVereffenaar ∧ art4_150_afronding true false true = some .zoalsVereffenaar ∧ art4_150_afronding true true true = some .aanErfgenamen ∧ art4_150_afronding false a b = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+/-- **Ook een vriendschappelijke executeur moet aan het eind verantwoording afleggen**: aan de vereffenaar als die hem opvolgt, anders aan de erfgenamen, en aan de kantonrechter als niet zeker is wie dat zijn. Zolang er nog schulden te betalen zijn, kan hij zijn beheer niet zelf beëindigen (art. 4:150 lid 1); wel kan hij om ontslag vragen. -/
+theorem art4_151_rekening (o : Option String) (a b : Bool) : rekeningAan none = "de erfgenamen" ∧ rekeningAan (some "vereffenaar") = "vereffenaar" ∧ rekeningAan o false = "de kantonrechter" ∧ rekeningAan o false (some "oom Jan") = "oom Jan" ∧
+    art4_150_afronding true true false = some .zoalsVereffenaar ∧ art4_150_afronding true false true = some .zoalsVereffenaar ∧ art4_150_afronding true true true = some .aanErfgenamen ∧ art4_150_afronding false a b = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Zonder bezwaar is geen gang naar de kantonrechter nodig, en bepaalde de erflater dat er niet hoeft te worden overlegd, dan ook met bezwaar niet. -/
-theorem art4_147_vrijgesteld : ({ nodigVoorSchuldenOfLasten := true } : Tegeldemaking).correct = true ∧ ({ nodigVoorSchuldenOfLasten := true, overlegd := false, bezwaar := true, overlegUitgesloten := true } : Tegeldemaking).correct = true := by decide
+theorem art4_147_vrijgesteld : ({ nodigVoorSchulden := true } : Tegeldemaking).correct = true ∧ ({ nodigVoorSchulden := true, overlegd := false, bezwaar := true, overlegUitgesloten := true } : Tegeldemaking).correct = true := by decide
+
+/-- **Mag de executeur volgens het testament de schulden niet betalen, dan mag hij daarvoor ook het huis niet verkopen**; voor een last wel. Een ontslagen executeur mag ook de opgelegde last niet meer uitvoeren, een executeur zonder beheer nog wel. -/
+theorem art4_147_nietZijnTaak : (Executeurshandeling.teGeldeMaken true).bevoegd { schulden := false } = false ∧ (Executeurshandeling.teGeldeMaken true true).bevoegd { schulden := false } = true ∧ (Executeurshandeling.teGeldeMaken false true).bevoegd {} = true ∧ Executeurshandeling.opgelegdeLast.bevoegd { taakGeeindigd := true } = false ∧
+    Executeurshandeling.opgelegdeLast.bevoegd { beheerGeeindigd := true } = true ∧ Executeurshandeling.beheren.bevoegd { taakGeeindigd := true } = false ∧
+    ({ nodigVoorSchulden := true, bezwaar := true, gelegenheidGegeven := true, beslissingAfgewacht := false } : Tegeldemaking).correct = false := by decide
 
 end Wetgeving.BurgerlijkWetboek

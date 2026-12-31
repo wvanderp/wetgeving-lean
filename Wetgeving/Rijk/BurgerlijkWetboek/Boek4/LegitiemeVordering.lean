@@ -270,7 +270,7 @@ def Inkortingslagen.inkorten (l : Inkortingslagen) (schuld : Nat) : List (List N
 @[artikel "4:87" 3]
 def Inkortingslagen.vanMedelegitimaris (l : Inkortingslagen) (schuld : Nat) : Nat :=
   let rest := schuld - ((l.inkorten schuld).map List.sum).sum
-  l.medelegitimaris.elim 0 fun m => min rest (m.hadAl + m.toekomend - (art4_87_lid3 (m.eiserHadAl + (schuld - rest) + m.hadAl + m.toekomend) m.portieEiser m.portie).getD 1 0)
+  l.medelegitimaris.elim 0 fun m => min (min rest m.toekomend) (m.hadAl + m.toekomend - (art4_87_lid3 (m.eiserHadAl + (schuld - rest) + m.hadAl + m.toekomend) m.portieEiser m.portie).getD 1 0)
 
 /-- **De kinderen van de onterfde zoon betalen hun eigen vader als eersten**, daarna de rest van de erfgenamen, dan wie iets in het testament kreeg, een legaat uit morele plicht pas daarna, en een onherroepelijke schenking op papier het laatst. Het testament kan de volgorde van de makingen veranderen. -/
 theorem art4_87_volgorde : let l : Inkortingslagen := { aanAfstammelingVanHem := 20, onbeschikt := 30, makingen := [40, 60], natuurlijkeVerbintenissen := [25], giftenAlsLegaat := [50] }
@@ -296,7 +296,7 @@ theorem art4_87_nietMeer (l : Inkortingslagen) (s : Nat) : ((l.inkorten s).map L
     simp only [Inkortingslagen.vanMedelegitimaris]
     cases l.medelegitimaris with
     | none => exact Nat.zero_le _
-    | some m => exact Nat.min_le_left ..
+    | some m => exact Nat.le_trans (Nat.min_le_left ..) (Nat.min_le_left ..)
   omega
 
 /-- **Twee kinderen met een gelijke legitieme eindigen gelijk**, ook als alleen de een in het testament staat. -/
@@ -557,7 +557,7 @@ theorem art4_81_failliet : let o : Legitiemeopeisbaarheid := { begin' := Datum.n
     o.opeisbaar (Datum.nr ⟨2026, 3, 1⟩) = false ∧ o.opeisbaar (Datum.nr ⟨2026, 7, 11⟩) = true ∧ { o with langstlevende := {} }.opeisbaar (Datum.nr ⟨2027, 1, 1⟩) = false ∧
     { o with vruchtgebruikBestaat := false, verdeeldNaar13 := true }.opeisbaar (Datum.nr ⟨2026, 1, 10⟩) = true ∧ { o with vruchtgebruikBestaat := false, verdeeldNaar13 := true }.opeisbaar (Datum.nr ⟨2026, 1, 9⟩) = false := by decide +kernel
 
-/-- Doet niemand iets, dan vervalt de aanspraak; staat het vruchtgebruik op de allerlaatste dag vast, dan niet. -/
+/-- Doet niemand iets, dan vervalt het deel van de vordering dat ten laste van de echtgenoot zou komen; staat het vruchtgebruik op de allerlaatste dag vast, dan niet. -/
 theorem art4_85_laatsteDag : let d := Datum.nr ⟨2026, 1, 10⟩
     art4_85_lid2_vervalt d none none none = true ∧ art4_85_lid2_vervalt d (some (Datum.nr ⟨2026, 10, 10⟩)) none none = false ∧ art4_85_lid2_vervalt d (some (Datum.nr ⟨2026, 10, 11⟩)) none none = true := by decide +kernel
 
@@ -565,11 +565,14 @@ theorem art4_85_laatsteDag : let d := Datum.nr ⟨2026, 1, 10⟩
 theorem art4_90_korter : let o := Datum.nr ⟨2026, 1, 10⟩
     art4_90_inkortenTot o none = Datum.nr ⟨2031, 1, 10⟩ ∧ art4_90_inkortenTot o (some (Datum.nr ⟨2027, 1, 10⟩)) = Datum.nr ⟨2027, 1, 10⟩ ∧ art4_90_inkortenTot o (some (Datum.nr ⟨2031, 6, 1⟩)) = Datum.nr ⟨2031, 1, 10⟩ := by decide +kernel
 
-/-- Een oude gift aan een buurman kan ook voor de sommen ineens niet worden ingekort. -/
+/-- Een oude gift aan een buurman kan ook voor het verzorgingsvruchtgebruik van de weduwe niet worden ingekort. -/
 theorem art4_34_oudeGift : let g : Gift := { vorm := .gewoon 5000, prestatie := Datum.nr ⟨2025, 1, 1⟩ }; let o := Datum.nr ⟨2026, 1, 1⟩
     (art4_34_vatbareGiften [g] o).length = 1 ∧ art4_34_vatbareGiften [{ g with prestatie := Datum.nr ⟨2000, 1, 1⟩ }] o = [] := by decide +kernel
 
 /-- De kantonrechter is er voor precies deze vier artikelen. -/
 theorem art4_34_vier : ((List.range 60).filter art4_34_kantonrechter) = [34, 35, 36, 37] := by decide
+
+/-- Kreeg de andere legitimaris vooral giften, dan kan er van de nalatenschap niet meer af dan hem daaruit toekomt. -/
+theorem art4_87_hoogstensToekomend : ({ medelegitimaris := some { portie := 60, toekomend := 5, hadAl := 50, portieEiser := 60 } } : Inkortingslagen).vanMedelegitimaris 60 = 5 := by decide
 
 end Wetgeving.BurgerlijkWetboek

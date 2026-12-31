@@ -306,10 +306,10 @@ structure Opheffingsverzoek where
   voordrachtRechterCommissaris : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 4:209 lid 1: kan het bevel worden gegeven, en door welke rechter? Het horen is alleen voor opheffing voorgeschreven. Is er een rechter-commissaris, dan beslist de rechtbank, op zijn voordracht. -/
+/-- Art. 4:209 lid 1: kan het bevel worden gegeven, en door welke rechter? Het horen is alleen voor opheffing voorgeschreven. Is er een rechter-commissaris, dan beslist de rechtbank, op zijn voordracht. Leeskeuze: die voordracht komt in de plaats van het verzoek. -/
 @[artikel "4:209" 1]
 def Opheffingsverzoek.rechter (o : Opheffingsverzoek) : Option Vereffeningsrechter :=
-  if o.geringeBaten && o.doorVereffenaarOfBelanghebbende && (!o.opheffing || o.allenGehoordOfOpgeroepen) && (!o.rechterCommissarisBenoemd || o.voordrachtRechterCommissaris)
+  if o.geringeBaten && (!o.opheffing || o.allenGehoordOfOpgeroepen) && (if o.rechterCommissarisBenoemd then o.voordrachtRechterCommissaris else o.doorVereffenaarOfBelanghebbende)
   then some (Vereffeningsbeslissing.kosteloosOfOpheffen.rechter o.rechterCommissarisBenoemd) else none
 
 /-- **Een boedel met alleen oude meubels kan de kantonrechter laten stoppen**, na de familie te hebben gehoord. Met een rechter-commissaris gaat het via de rechtbank, maar niet zonder dat hij het voordraagt. -/
@@ -317,16 +317,16 @@ theorem art4_209_oudeMeubels : ({} : Opheffingsverzoek).rechter = some .kantonre
     ({ allenGehoordOfOpgeroepen := false } : Opheffingsverzoek).rechter = none ∧ ({ allenGehoordOfOpgeroepen := false, opheffing := false } : Opheffingsverzoek).rechter = some .kantonrechter ∧ ({ rechterCommissarisBenoemd := true } : Opheffingsverzoek).rechter = none ∧
     ({ rechterCommissarisBenoemd := true, voordrachtRechterCommissaris := true } : Opheffingsverzoek).rechter = some .rechtbank := by decide
 
-/-- Art. 4:209 lid 2: hoe de vastgestelde kosten na opheffing worden gedragen: eerst de boedel, de rest door erfgenamen "voor zover dezen met hun gehele vermogen aansprakelijk zijn" (art. 4:184 lid 2). Eerst het deel van de boedel, dan dat van hen. -/
+/-- Art. 4:209 lid 2: hoe de vastgestelde kosten na opheffing worden gedragen: eerst de boedel, de rest door erfgenamen "voor zover dezen met hun gehele vermogen aansprakelijk zijn" (art. 4:184 lid 2). Eerst het deel van de boedel, dan dat van hen. Wie alleen voor een uitgestelde legitieme met zijn hele vermogen instaat (art. 4:87 lid 5), doet dat niet voor deze kosten. -/
 @[artikel "4:209" 2]
-def art4_209_kosten (kosten baten : Nat) (erfgenamen : List Erfgenaamgedrag) : Nat × Nat := (min kosten baten, if erfgenamen.any (·.metEigenVermogen) then kosten - baten else 0)
+def art4_209_kosten (kosten baten : Nat) (erfgenamen : List Erfgenaamgedrag) : Nat × Nat := (min kosten baten, if erfgenamen.any (fun e => { e with uitstelLegitieme := .geen }.metEigenVermogen) then kosten - baten else 0)
 
 /-- Art. 4:209 lid 5: kan na de opheffing opnieuw om een vereffenaar worden gevraagd? Alleen als de verzoeker aantoont dat er genoeg baten zijn voor de kosten. Wat na de opheffing overblijft, gaat naar wie art. 4:226 aanwijst (lid 3, `art4_226_ontvanger`). -/
 @[artikel "4:209" 5]
 def art4_209_opnieuw (aangetoondeBaten kosten : Nat) : Bool := decide (kosten ≤ aangetoondeBaten)
 
 /-- **Een lege boedel wordt niet eindeloos afgewikkeld**: de rechter heft op, en wie beneficiair aanvaardde en netjes handelde, betaalt niets bij; wie zuiver aanvaardde of spullen verstopte wel. -/
-theorem art4_209_leeg : art4_209_kosten 3000 500 [{ keuze := some .beneficiair }] = (500, 0) ∧ art4_209_kosten 3000 500 [{ keuze := some .zuiver }] = (500, 2500) ∧ art4_209_kosten 3000 500 [{ keuze := some .beneficiair, goederenOnttrokken := true }] = (500, 2500) ∧
+theorem art4_209_leeg : art4_209_kosten 3000 500 [{ keuze := some .beneficiair }] = (500, 0) ∧ art4_209_kosten 3000 500 [{ keuze := some .zuiver }] = (500, 2500) ∧ art4_209_kosten 3000 500 [{ keuze := some .beneficiair, goederenOnttrokken := true }] = (500, 2500) ∧ art4_209_kosten 3000 500 [{ keuze := some .beneficiair, uitstelLegitieme := .wettelijkeVerdeling }] = (500, 0) ∧
     art4_209_opnieuw 2000 3000 = false ∧ art4_209_opnieuw 3000 3000 = true := by decide
 
 /-- Art. 4:210 met art. 4:208 lid 2 onder a: aan wie de vereffenaar alle gewenste inlichtingen geeft en wiens aanwijzingen hij volgt, en of die rechter getuigen en deskundigen kan horen; dat laatste alleen een rechter-commissaris (lid 2). -/
@@ -547,16 +547,21 @@ structure Vereffeningsverkoop where
   /-- Een erfgenaam, vruchtgebruiker van de nalatenschap (lid 3) of die schuldeiser heeft bezwaar. -/
   bezwaar : Bool := false
   gelegenheidKantonrechter : Bool := false
+  /-- Is de beslissing van de kantonrechter ingeroepen, dan wachtte hij haar af. -/
+  beslissingAfgewacht : Bool := true
+  /-- De kantonrechter besliste over het bezwaar; `false`: de verkoop mag zo niet. -/
+  kantonrechterStaatToe : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- Art. 4:215 lid 1–3: handelt de vereffenaar hiermee zoals het hoort? -/
 @[artikel "4:215" 1, artikel "4:215" 2, artikel "4:215" 3]
-def Vereffeningsverkoop.correct (v : Vereffeningsverkoop) : Bool := v.nodigVoorSchulden && !(v.opeisbaarDoorSchuldeiser && v.andereGoederenOver) && v.overlegd && (!v.bezwaar || v.gelegenheidKantonrechter)
+def Vereffeningsverkoop.correct (v : Vereffeningsverkoop) : Bool := v.nodigVoorSchulden && !(v.opeisbaarDoorSchuldeiser && v.andereGoederenOver) && v.overlegd && (!v.bezwaar || (v.gelegenheidKantonrechter && v.beslissingAfgewacht && v.kantonrechterStaatToe.getD true))
 
 /-- **Het schilderij dat aan de nicht is vermaakt, wordt als laatste verkocht.** De vereffenaar heeft dezelfde grens als de executeur: alleen wat voor de schulden nodig is. -/
-theorem art4_215_schilderij (n b g o : Bool) : ({ nodigVoorSchulden := true, opeisbaarDoorSchuldeiser := true, andereGoederenOver := true } : Vereffeningsverkoop).correct = false ∧
-    ({ nodigVoorSchulden := n, bezwaar := b, gelegenheidKantonrechter := g, overlegd := o } : Vereffeningsverkoop).correct = ({ nodigVoorSchuldenOfLasten := n, bezwaar := b, gelegenheidGegeven := g, overlegd := o } : Tegeldemaking).correct := by
-  cases n <;> cases b <;> cases g <;> cases o <;> decide
+theorem art4_215_schilderij (n b g o a : Bool) (k : Option Bool) : ({ nodigVoorSchulden := true, opeisbaarDoorSchuldeiser := true, andereGoederenOver := true } : Vereffeningsverkoop).correct = false ∧
+    ({ nodigVoorSchulden := n, bezwaar := b, gelegenheidKantonrechter := g, overlegd := o, beslissingAfgewacht := a, kantonrechterStaatToe := k } : Vereffeningsverkoop).correct = ({ nodigVoorSchulden := n, bezwaar := b, gelegenheidGegeven := g, overlegd := o, beslissingAfgewacht := a, kantonrechterStaatToe := k } : Tegeldemaking).correct ∧
+    ({ nodigVoorSchulden := true, bezwaar := true, gelegenheidKantonrechter := true, kantonrechterStaatToe := some false } : Vereffeningsverkoop).correct = false := by
+  cases n <;> cases b <;> cases g <;> cases o <;> cases a <;> cases k <;> simp [Vereffeningsverkoop.correct, Tegeldemaking.correct, Executeurshandeling.bevoegd, Executeurstaak.beheert]
 
 /-- Art. 4:215 lid 4: kan de vereffenaar zelf koper zijn? Als de inhoud van de handeling zo vaststaat dat strijd van belangen is uitgesloten, "tenzij anders is bepaald" (art. 3:68). -/
 @[artikel "4:215" 4]
@@ -591,6 +596,7 @@ def art4_217_verrekening (schuldenaarEnSchuldeiser deelgenootInVerdeeldeGemeensc
 
 vereist Faillissementswet art "53" voor art4_217_verrekening omdat "verrekenen kan als schuld en vordering voor het overlijden ontstonden of voortvloeien uit handelingen van daarvoor"
 vereist Faillissementswet art "54" voor art4_217_verrekening omdat "wie een schuld of vordering overneemt om te kunnen verrekenen, krijgt die bevoegdheid niet"
+vereist Faillissementswet art "55" voor art4_217_verrekening omdat "art. 4:217 lid 1 verklaart art. 53 tot en met 55 van overeenkomstige toepassing"
 vereist Faillissementswet art "56" voor art4_217_verrekening omdat "toerekening bij verdeling van een gemeenschap tijdens de vereffening"
 
 /-- Wie met vader samen een boot had en ook nog geld van hem kreeg, heeft met beide regels te maken. -/
@@ -615,8 +621,8 @@ theorem art4_218_voorbeeld : art4_218_termijnen (Datum.nr ⟨2026, 3, 31⟩) non
 @[artikel "4:218" 4]
 inductive BijzondereVordering where
   | geld
-  /-- Levering van een goed, of een beperkt recht daarop; `tekortVraagtHet`: er is te weinig om het goed af te geven. -/
-  | goed (tekortVraagtHet : Bool)
+  /-- Levering van een goed, of een beperkt recht daarop; `tekort`: voor welk bedrag een tekort omzetting in geld nodig maakt. -/
+  | goed (tekort : Nat)
   /-- Niet in geld, of onder een opschortende voorwaarde; `verzoek`: de schuldeiser wil op de lijst. -/
   | nietInGeldOfVoorwaardelijk (verzoek : Bool)
   /-- De legitieme die nog niet opeisbaar is door art. 4:81 lid 2, 4:82 of 4:83. -/
@@ -635,7 +641,7 @@ inductive Lijstplaats where
 @[artikel "4:218" 4]
 def BijzondereVordering.plaats : BijzondereVordering → Lijstplaats
   | .geld => .inGeld
-  | .goed tekort => if tekort then .inGeld else .inNatura
+  | .goed tekort => if tekort == 0 then .inNatura else .inGeld
   | .nietInGeldOfVoorwaardelijk verzoek => if verzoek then .inGeld else .nietOpgenomen
   | .uitgesteldeLegitieme => .nietOpgenomen
 
@@ -645,6 +651,12 @@ vereist Faillissementswet art "180" voor BijzondereVordering.plaats omdat "de ui
 @[artikel "4:218" 4]
 def art4_218_inGeldOmgezet (waardeGoed tekort : Nat) : Nat := min waardeGoed tekort
 
+/-- Art. 4:218 lid 4: voor welk bedrag de vordering in geld op de lijst staat. Een goed alleen voor zover een tekort dat nodig maakt; de rest wordt in natura geleverd. -/
+@[artikel "4:218" 4]
+def BijzondereVordering.inGeld (b : BijzondereVordering) (bedrag : Nat) : Nat := match b with
+  | .goed tekort => art4_218_inGeldOmgezet bedrag tekort
+  | _ => if b.plaats == .inGeld then bedrag else 0
+
 /-- Een regel van de uitdelingslijst: de schuld met wat er bijzonder aan is. -/
 @[artikel "4:218" 4]
 structure Lijstregel where
@@ -653,16 +665,30 @@ structure Lijstregel where
   bijzonder : BijzondereVordering := .geld
   deriving DecidableEq, Repr
 
-/-- Art. 4:218 lid 4 en 5: wat ieder op de lijst krijgt: in de rangen van art. 4:7 lid 2, en binnen een rang naar evenredigheid, over alleen de vorderingen die in geld op de lijst komen. Goederen die in natura worden geleverd, tellen niet bij `goederen`. Voorrang uit Boek 3: `Voorrangsschuld.krijgt`; de rekenregels
-van de Faillissementswet staan hier niet in. -/
+/-- Art. 4:218 lid 4 en 5: wat ieder op de lijst krijgt: in de rangen van art. 4:7 lid 2, en binnen een rang naar evenredigheid, over alleen wat in geld op de lijst komt. Of er schulden onder f zijn, hangt af van alle schulden, ook die in natura worden voldaan. Goederen die in natura worden geleverd, tellen niet bij
+`goederen`. Voorrang uit Boek 3: `Voorrangsschuld.krijgt`; de rekenregels van de Faillissementswet staan hier niet in. -/
 @[artikel "4:218" 4, artikel "4:218" 5]
 def uitdelingslijst (goederen : Nat) (regels : List Lijstregel) : List (List Nat) :=
-  ({ goederen := goederen, schulden := (regels.filter (·.bijzonder.plaats == .inGeld)).map fun r => (r.soort, r.bedrag) } : Boedel).voldoening
+  let metF := ({ goederen := goederen, schulden := regels.map fun r => (r.soort, r.bedrag) } : Boedel).metF
+  let geld := (regels.map fun r => (r.soort, r.bijzonder.inGeld r.bedrag)).filter (0 < ·.2)
+  verdeelOpbrengst goederen ([0, 1, 2, 3, 4, 5].map fun r => (geld.filter (·.1.rang metF == r)).map (·.2))
 
 /-- **Een onterfd kind dat op moeders dood moet wachten, staat niet op de lijst van vader**, zodat een legataris nu alles krijgt; het kind heeft zijn verhaal later (art. 4:220 lid 4). Een goed gaat pas in geld over voor zover er te weinig is. -/
 theorem art4_218_lijst (g : Nat) (rs : List Lijstregel) : uitdelingslijst 100 [⟨.legitieme, 50, .uitgesteldeLegitieme⟩, ⟨.legaat, 100, .geld⟩] = [[], [], [], [], [], [100]] ∧ uitdelingslijst 100 [⟨.legitieme, 50, .geld⟩, ⟨.legaat, 100, .geld⟩] = [[], [50], [], [], [], [50]] ∧
-    (BijzondereVordering.goed false).plaats = .inNatura ∧ (BijzondereVordering.goed true).plaats = .inGeld ∧ (BijzondereVordering.nietInGeldOfVoorwaardelijk false).plaats = .nietOpgenomen ∧ (BijzondereVordering.nietInGeldOfVoorwaardelijk true).plaats = .inGeld ∧ art4_218_inGeldOmgezet 1000 300 = 300 ∧
-    ((uitdelingslijst g rs).map List.sum).sum ≤ g := ⟨by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, by decide, art4_7_nietMeer _⟩
+    uitdelingslijst 1000 [⟨.legaat, 1000, .goed 300⟩] = [[], [], [], [], [], [300]] ∧ uitdelingslijst 1000 [⟨.legaat, 1000, .goed 0⟩] = [[], [], [], [], [], []] ∧ (BijzondereVordering.goed 0).plaats = .inNatura ∧ (BijzondereVordering.goed 1).plaats = .inGeld ∧
+    (BijzondereVordering.nietInGeldOfVoorwaardelijk false).plaats = .nietOpgenomen ∧ (BijzondereVordering.nietInGeldOfVoorwaardelijk true).inGeld 70 = 70 ∧ art4_218_inGeldOmgezet 1000 300 = 300 ∧ art4_218_inGeldOmgezet 200 300 = 200 ∧
+    ((uitdelingslijst g rs).map List.sum).sum ≤ g := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, by decide, by decide, art3_277_nietMeer _ _⟩
+
+/-- **Ook als de weduwe haar vruchtgebruik gewoon in natura krijgt, gaat de executele voor de legitieme**: er is dan een schuld onder f, en dan zijn de rangen anders (art. 4:7 lid 2). Zonder zo'n schuld delen zij gelijk. -/
+theorem art4_218_vruchtgebruikInNatura : uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩, ⟨.wettelijkeRechten, 50, .goed 0⟩] ≠ uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩] ∧
+    ((uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩, ⟨.wettelijkeRechten, 50, .goed 0⟩]).flatten) = [100, 0] ∧ ((uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩]).flatten) = [50, 50] := by decide +kernel
+
+/-- Art. 4:218 lid 2: hoe de vereffenaar de neerlegging bekendmaakt: openlijk, op dezelfde wijze als de oproep om vorderingen aan te melden, en met een brief aan wie `Lijstlezer.uitdelingslijst` noemt. De maand voor verzet (lid 3) loopt vanaf de openlijke bekendmaking. -/
+@[artikel "4:218" 2]
+def art4_218_bekendmaken (l : Lijstlezer) (adresBekend : Bool) : List Oproepwijze := .openlijk :: if l.uitdelingslijst.2 && adresBekend then [.perBrief] else []
+
+/-- Een buurman moet het uit de openlijke bekendmaking hebben; een schuldeiser die zich meldde, krijgt een brief. -/
+theorem art4_218_brief : art4_218_bekendmaken .ander true = [.openlijk] ∧ art4_218_bekendmaken .aangemeldeSchuldeiser true = [.openlijk, .perBrief] := by decide
 
 /-- Art. 4:220 lid 1, eerste zin: moet de vereffenaar nu uitkeren wat de lijst iemand toekent? Vanaf het verbindend worden. -/
 @[artikel "4:220" 1]
@@ -683,7 +709,7 @@ structure LateSchuldeiser where
   /-- Wat hij nog te vorderen heeft. -/
   schuld : Nat
   soort : Nalatenschapsschuld
-  /-- Lid 2: hij kwam pas op nadat de lijst verbindend was geworden; dan heeft hij alleen recht op wat er nog is. -/
+  /-- Lid 2: hij kwam pas op nadat de lijst verbindend was geworden; dan heeft hij recht op wat er nog in de boedel is. Wie op de lijst stond en niet volledig is voldaan (`false`), kreeg zijn deel volgens de lijst; hem helpt dit artikel alleen met lid 3. -/
   pasNaLijst : Bool := true
   /-- Onverkochte goederen en saldo van de nalatenschap. -/
   nogInBoedel : Nat
@@ -705,12 +731,12 @@ structure Laatverhaal where
   legataris : Nat
   deriving DecidableEq, Repr
 
-/-- Art. 4:220 lid 2 en 3: tot welk bedrag hij elk kan aanspreken; samen nooit meer dan zijn schuld (`Laatverhaal.hoogstens`). Verhaal op een legataris is er alleen voor schulden a tot en met g, tot drie jaar na het verbindend worden van de lijst, en voor zover die geen voldoende goederen van de nalatenschap aanwijst. -/
+/-- Art. 4:220 lid 2 en 3: tot welk bedrag hij elk kan aanspreken; samen nooit meer dan zijn schuld (`Laatverhaal.hoogstens`). Verhaal op een legataris is er alleen voor schulden a tot en met g, tot drie jaar na het verbindend worden van de lijst, en voor zover die geen voldoende goederen aanwijst "als bedoeld in het vorige lid": van de nalatenschap, of van erfgenamen die geheel aansprakelijk zijn. -/
 @[artikel "4:220" 2, artikel "4:220" 3]
 def LateSchuldeiser.verhaal (l : LateSchuldeiser) : Laatverhaal :=
-  { boedel := min l.schuld l.nogInBoedel
+  { boedel := if l.pasNaLijst && decide (l.lijstVerbindend ≤ l.op) then min l.schuld l.nogInBoedel else 0
     erfgenamen := min l.schuld l.bijErfgenamen
-    legataris := if !l.soort.alsLegaat && decide (l.lijstVerbindend ≤ l.op) && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - min l.legatarisWijstAan l.nogInBoedel) l.legaatUitgekeerd else 0 }
+    legataris := if !l.soort.alsLegaat && decide (l.lijstVerbindend ≤ l.op) && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - min l.legatarisWijstAan (l.nogInBoedel + l.bijErfgenamen)) l.legaatUitgekeerd else 0 }
 
 /-- Wat hij in totaal kan krijgen. -/
 def Laatverhaal.hoogstens (v : Laatverhaal) (schuld : Nat) : Nat := min schuld (v.boedel + v.erfgenamen + v.legataris)
@@ -718,7 +744,8 @@ def Laatverhaal.hoogstens (v : Laatverhaal) (schuld : Nat) : Nat := min schuld (
 /-- **De loodgieter die zich te laat meldt, moet het doen met wat er nog is, en kan drie jaar lang bij de legatarissen terecht.** Wijst een legataris spullen uit de boedel aan, dan moet hij daar eerst heen. Een zoon die zuiver aanvaardde, kan hij ook aanspreken; een vergeten legataris kan andere legatarissen niet aanspreken. -/
 theorem art4_220_loodgieter : let l : LateSchuldeiser := { schuld := 3000, soort := .vanErflater, nogInBoedel := 1000, legaatUitgekeerd := 5000, lijstVerbindend := Datum.nr ⟨2024, 5, 1⟩, op := Datum.nr ⟨2027, 5, 1⟩ }
     l.verhaal = ⟨1000, 0, 3000⟩ ∧ l.verhaal.hoogstens 3000 = 3000 ∧ { l with legatarisWijstAan := 1000 }.verhaal = ⟨1000, 0, 2000⟩ ∧ { l with legatarisWijstAan := 9000 }.verhaal = ⟨1000, 0, 2000⟩ ∧ { l with op := Datum.nr ⟨2027, 5, 2⟩ }.verhaal = ⟨1000, 0, 0⟩ ∧
-    { l with soort := .legaat }.verhaal = ⟨1000, 0, 0⟩ ∧ { l with nogInBoedel := 0, legaatUitgekeerd := 0, bijErfgenamen := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with op := Datum.nr ⟨2024, 4, 30⟩ }.verhaal.legataris = 0 := by decide +kernel
+    { l with soort := .legaat }.verhaal = ⟨1000, 0, 0⟩ ∧ { l with nogInBoedel := 0, legaatUitgekeerd := 0, bijErfgenamen := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with op := Datum.nr ⟨2024, 4, 30⟩ }.verhaal = ⟨0, 0, 0⟩ ∧
+    { l with nogInBoedel := 0, bijErfgenamen := 9000, legatarisWijstAan := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with pasNaLijst := false }.verhaal = ⟨0, 0, 3000⟩ := by decide +kernel
 
 /-- Art. 4:220 lid 2, tweede zin: wat late schuldeisers uit de boedel krijgen: "naar gelang zij zich aanmelden", dus wie eerst komt gaat voor, zonder evenredigheid of rang. De lijst staat in volgorde van aanmelding. -/
 @[artikel "4:220" 2]
@@ -825,6 +852,10 @@ theorem art4_224_niets (b : Boedel) (p : List Nat) (h : b.goederen ≤ (b.rangen
 @[artikel "4:225" 1]
 def art4_225_opsporen (alleErfgenamenBekend : Bool) : Bool := !alleErfgenamenBekend
 
+/-- Art. 4:225 lid 1: spoort hij op de goede manier op? Door oproepingen in veel gelezen dagbladen of door andere doelmatige middelen. -/
+@[artikel "4:225" 1]
+def art4_225_goedOpgespoord (veelGelezenDagbladen anderDoelmatigMiddel : Bool) : Bool := veelGelezenDagbladen || anderDoelmatigMiddel
+
 /-- Art. 4:225 lid 2: eindigt de vereffening voortijdig? Als zij begon omdat niemand beheerde, zodra alle erfgenamen het beheer aanvaarden en de kosten betalen. -/
 @[artikel "4:225" 2]
 def art4_225_eindigt (wegensOnbeheerd allenAanvaardenBeheer kostenVoldaan : Bool) : Bool := wegensOnbeheerd && allenAanvaardenBeheer && kostenVoldaan
@@ -915,5 +946,26 @@ theorem art4_215_laatsteGoed : ({ nodigVoorSchulden := true, opeisbaarDoorSchuld
 
 /-- **Tijdens de vereffening gelden van titel 7 precies deze regels**: redelijkheid, zaaksvervanging, gebruik, noodzakelijk beheer en de straf op verzwijgen; geen enkel ander artikel van 3:166 tot en met 3:200, dus niet het gezamenlijke beheer van art. 3:170 lid 2 of de regeling van art. 3:168. -/
 theorem art4_222_precies : ((List.range 35).map (· + 166)).filter (fun a => art4_222_geldt a 1) = [166, 167, 169, 170] ∧ ((List.range 35).map (· + 166)).filter (fun a => art4_222_geldt a 2) = [166, 167, 169, 194] := by decide
+
+/-- Een oproep op internet of via een erfgenamenonderzoeker mag ook, als dat maar werkt. -/
+theorem art4_225_middelen : art4_225_goedOpgespoord true false = true ∧ art4_225_goedOpgespoord false true = true ∧ art4_225_goedOpgespoord false false = false := by decide
+
+/-- Wat vader alleen had, valt altijd onder de vereffening. -/
+theorem art4_204_alleenVanVader (v h : Bool) (p : Afwikkelingsprobleem) : Vereffeningsobject.alleenVanErflater.omvat v p h = true := rfl
+
+/-- Zolang de benoeming niet vaststaat of is meegedeeld, is er geen vereffenaar. -/
+theorem art4_206_nogNiet (op : Dag) : art4_206_inFunctie {} none op = false := rfl
+
+/-- **Is er één kind dat zuiver aanvaardde, dan betaalt dat de kosten die de boedel niet dekt**, ook als de anderen beneficiair aanvaardden. -/
+theorem art4_209_eenZuiver : art4_209_kosten 3000 500 [{ keuze := some .beneficiair }, { keuze := some .zuiver }] = (500, 2500) := by decide
+
+/-- Een buitenstaander mag de boedelbeschrijving niet inzien. -/
+theorem art4_211_buitenstaander (o e : Bool) : Inzagevrager.ander.inzage o e = false := by cases o <;> cases e <;> rfl
+
+/-- Op de dag dat de lijst verbindend wordt, is er al verhaal. -/
+theorem art4_220_eersteDag : ({ schuld := 100, soort := .vanErflater, nogInBoedel := 30, legaatUitgekeerd := 100, lijstVerbindend := 10, op := 10 } : LateSchuldeiser).verhaal = ⟨30, 0, 100⟩ := by decide +kernel
+
+/-- Eén onbetaalde schuld is genoeg om de lijst toch te moeten neerleggen. -/
+theorem art4_221_eenOnbetaald : art4_221_allesVoldaan 100 [(90, true), (90, false)] = false := by decide
 
 end Wetgeving.BurgerlijkWetboek

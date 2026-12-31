@@ -29,6 +29,8 @@ structure Keuzeverklaring where
   overDeel : Bool := false
   /-- Lid 3: het gaat alleen om wat hem opkwam doordat een voorwaarde bij een erfstelling werd vervuld. -/
   aangroeiDoorVoorwaarde : Bool := false
+  /-- Over die aangroei koos hij al. -/
+  aangroeiAlGekozen : Bool := false
   /-- Art. 4:191 lid 1: ter griffie van de rechtbank van het sterfhuis. -/
   terGriffie : Bool := true
   /-- Wat hij al eerder koos. -/
@@ -44,7 +46,7 @@ voorwaarde opkomt, kan "een erfgenaam die reeds aanvaard heeft" apart kiezen. -/
 @[artikel "4:190" 2, artikel "4:190" 3, artikel "4:190" 4, artikel "4:191" 1, artikel "4:194" 1, artikel "4:194a" 1]
 def Keuzeverklaring.geldig (k : Keuzeverklaring) : Bool :=
   k.naOpenvallen && !k.voorwaardelijk && k.terGriffie &&
-    if k.aangroeiDoorVoorwaarde then k.alGekozen == some .zuiver || k.alGekozen == some .beneficiair
+    if k.aangroeiDoorVoorwaarde then !k.aangroeiAlGekozen && (k.alGekozen == some .zuiver || k.alGekozen == some .beneficiair)
     else !k.overDeel && (k.alGekozen.isNone || (k.machtigingAlsnogBeneficiair && k.alGekozen == some .zuiver && k.keuze == .beneficiair))
 
 /-- **Je kunt niet het huis aanvaarden en de schulden weigeren**, niet bij leven van vader afzien, en niet terugkomen op je keuze. Vader kan verwerpen ook niet verbieden. -/
@@ -111,7 +113,7 @@ structure Keuzetermijn where
   betekend : Dag
   ingeschreven : Dag
   duurInDagen : Nat
-  /-- Verlengingen op verzoek van de erfgenaam: wanneer verleend, en tot en met welke dag. -/
+  /-- Verlengingen op verzoek van de erfgenaam: wanneer verleend, en tot en met welke dag. Ook zij komen in het boedelregister (`Boedelregisterfeit.keuzetermijn`). -/
   verlengingen : List (Dag × Dag) := []
   deriving DecidableEq, Repr
 
@@ -178,18 +180,19 @@ def art4_193_geldt (doorFaillissementscurator : Bool) : Bool := !doorFaillisseme
 
 vereist Faillissementswet art "41" voor art4_193_geldt omdat "de curator aanvaardt alleen beneficiair en verwerpt met machtiging van de rechter-commissaris"
 
-/-- Art. 4:193 lid 1–3: hoe een vertegenwoordigde erfgenaam op dag `op` geldt als zijn vertegenwoordiger niets doet: na drie maanden (of een verlenging, die de termijn nooit korter maakt) beneficiair. Voor een curator in een faillissement geldt dit niet. -/
+/-- Art. 4:193 lid 1–3: hoe een vertegenwoordigde erfgenaam op dag `op` geldt als zijn vertegenwoordiger niets doet: na drie maanden beneficiair. `verlenging`: wanneer die is verleend en tot en met welke dag; zij telt alleen als zij "voor de afloop" is verleend (art. 4:192 lid 2, tweede zin) en maakt de termijn nooit korter. De kantonrechter kan het in het boedelregister laten aantekenen (`Boedelregisterfeit.tijdsverloopVertegenwoordiger`). Voor een curator in een faillissement geldt dit niet. -/
 @[artikel "4:193" 1, artikel "4:193" 2, artikel "4:193" 3]
-def art4_193_geldtAls (toegekomen : Dag) (verlengdTot : Option Dag) (op : Dag) (doorFaillissementscurator : Bool := false) : Option Erfkeuze :=
-  if art4_193_geldt doorFaillissementscurator && ((AlgemeneTermijnenwet.einddag toegekomen (.maanden 3)).map fun e => max e (verlengdTot.getD e)).any (· < op) then some .beneficiair else none
+def art4_193_geldtAls (toegekomen : Dag) (verlenging : Option (Dag × Dag)) (op : Dag) (doorFaillissementscurator : Bool := false) : Option Erfkeuze :=
+  if art4_193_geldt doorFaillissementscurator && ((AlgemeneTermijnenwet.einddag toegekomen (.maanden 3)).map fun e => max e (((verlenging.filter (·.1 ≤ e)).map (·.2)).getD e)).any (· < op) then some .beneficiair else none
 
 /-- **Een kind komt niet door niets te doen met de schulden van opa te zitten**: zuiver aanvaarden kan niet, en als de ouders zwijgen geldt het als beneficiair. Verwerpen mag niet zonder de kantonrechter. -/
-theorem art4_193_kind (m : Bool) (d op : Dag) (v : Option Dag) : art4_193_mag .zuiver m = false ∧ art4_193_mag .verworpen false = false ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) none (Datum.nr ⟨2026, 4, 14⟩) = some .beneficiair ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) none (Datum.nr ⟨2026, 4, 13⟩) = none ∧
-    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 6, 1⟩)) (Datum.nr ⟨2026, 6, 1⟩) = none ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 2, 1⟩)) (Datum.nr ⟨2026, 4, 13⟩) = none ∧ art4_193_geldtAls d v op true = none ∧
-    ({ keuze := some .beneficiair } : Erfgenaamgedrag).metEigenVermogen = false := by refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, by decide⟩
+theorem art4_193_kind (m : Bool) (d op : Dag) (v : Option (Dag × Dag)) : art4_193_mag .zuiver m = false ∧ art4_193_mag .verworpen false = false ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) none (Datum.nr ⟨2026, 4, 14⟩) = some .beneficiair ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) none (Datum.nr ⟨2026, 4, 13⟩) = none ∧
+    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 1⟩)) (Datum.nr ⟨2026, 6, 1⟩) = none ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 5, 1⟩, Datum.nr ⟨2026, 6, 1⟩)) (Datum.nr ⟨2026, 5, 10⟩) = some .beneficiair ∧
+    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 1, 20⟩, Datum.nr ⟨2026, 2, 1⟩)) (Datum.nr ⟨2026, 4, 13⟩) = none ∧ art4_193_geldtAls d v op true = none ∧
+    ({ keuze := some .beneficiair } : Erfgenaamgedrag).metEigenVermogen = false := by refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, by decide⟩
 
 /-- Ook een voogd die een gewone erfenis aanneemt, komt niet verder dan beneficiair; een erfenis met lasten vraagt daarbij nog een machtiging (art. 1:345). -/
-theorem art4_193_voogd : Voogdhandeling.aannemenMetLast.kantonrechterNodig = true ∧ art4_193_mag .beneficiair false = true := by decide
+theorem art4_193_voogd : Voogdhandeling.aannemenMetLast.kantonrechterNodig = true ∧ art4_193_mag .beneficiair false = true ∧ art4_193_mag .zuiver true = false := by decide
 
 theorem art4_193_curator : art4_193_geldt true = false ∧ art4_193_geldt false = true := by decide
 
@@ -200,8 +203,10 @@ theorem art4_193_curator : art4_193_geldt true = false ∧ art4_193_geldt false 
 inductive Ontdekking where
   /-- Art. 4:194 lid 1: een uiterste wil waardoor hij legaten en lasten minder goed uit zijn erfdeel kan betalen. -/
   | wilMetMeerLasten
-  /-- Art. 4:194 lid 2: een uiterste wil of latere gebeurtenis die zijn erfdeel groter maakt. -/
+  /-- Art. 4:194 lid 2: een uiterste wil die zijn erfdeel groter maakt. -/
   | groterErfdeel
+  /-- Art. 4:194 lid 2: een gebeurtenis op deze dag die zijn erfdeel groter maakte, zoals een verwerping door een ander. -/
+  | vergrotendeGebeurtenis (voorgevallenOp : Dag)
   /-- Art. 4:194a: een schuld; `hoordeTeKennen`: hij kende haar of behoorde haar te kennen. -/
   | schuld (kendeOfHoordeTeKennen : Bool)
   /-- Bijvoorbeeld dat het huis minder waard is. -/
@@ -212,10 +217,11 @@ inductive Ontdekking where
 @[artikel "4:194" 1, artikel "4:194" 2, artikel "4:194a" 1, artikel "4:194a" 2]
 def binnenDrieMaandenNaOntdekking (ontdekt verzoek : Dag) : Bool := (AlgemeneTermijnenwet.einddag ontdekt (.maanden 3)).any (verzoek ≤ ·)
 
-/-- Art. 4:194 en 4:194a lid 1: machtigt de kantonrechter hem om alsnog beneficiair te aanvaarden? Als hij zuiver heeft aanvaard, het pas daarna ontdekte, en het binnen drie maanden na de ontdekking vraagt. -/
+/-- Art. 4:194 en 4:194a lid 1: machtigt de kantonrechter hem om alsnog beneficiair te aanvaarden? Als hij zuiver heeft aanvaard, het pas daarna ontdekte (een gebeurtenis moet ook pas na zijn aanvaarding zijn voorgevallen), en het binnen drie maanden na de ontdekking vraagt. -/
 @[artikel "4:194" 1, artikel "4:194" 2, artikel "4:194a" 1]
 def Ontdekking.alsnogBeneficiair (o : Ontdekking) (zuiverAanvaardOp : Option Dag) (ontdekt verzoek : Dag) : Bool := zuiverAanvaardOp.any (· ≤ ontdekt) && binnenDrieMaandenNaOntdekking ontdekt verzoek && match o with
   | .wilMetMeerLasten | .groterErfdeel => true
+  | .vergrotendeGebeurtenis d => zuiverAanvaardOp.any (· ≤ d)
   | .schuld k => !k
   | .tegenvallendeWaarde => false
 
@@ -245,7 +251,7 @@ def Erfdeellasten.blijftEigenLast (e : Erfdeellasten) (oudErfdeel : Nat) : Nat :
 @[artikel "4:194" 2]
 def art4_194_lid2_eigenLast (schuldenEnLasten oudErfdeel : Nat) : Nat := schuldenEnLasten - oudErfdeel
 
-/-- **De machtiging maakt de oude vergissing niet goed, alleen de nieuwe**: wie al € 5.000 tekortkwam, blijft die betalen, ook als een deel van de schulden hem toen onbekend was. Alleen het legaat dat pas later opdook, hoeft niet uit eigen zak. -/
+/-- **De machtiging maakt de oude vergissing niet goed, alleen de nieuwe**: wie al € 5.000 tekortkwam, blijft die betalen, ook als een deel van de schulden hem toen onbekend was. Alleen de legaten en lasten die hij toen niet kende, hoeven niet uit eigen zak. -/
 theorem art4_194_oudeTekort (s e n m : Nat) (h : s ≤ e) : ({ schulden := s, onbekendeLegaten := n, onbekendeLasten := m } : Erfdeellasten).blijftEigenLast e = 0 ∧ ({ schulden := 25000, onbekendeLegaten := 40000 } : Erfdeellasten).blijftEigenLast 20000 = 5000 ∧
     ({ schulden := 15000, bekendeLegaten := 4000, bekendeLasten := 3000 } : Erfdeellasten).blijftEigenLast 20000 = 2000 ∧ art4_194_lid2_eigenLast 25000 20000 = 5000 := by
   refine ⟨by simp [Erfdeellasten.blijftEigenLast]; omega, by decide, by decide, by decide⟩
@@ -389,9 +395,9 @@ theorem art4_199_tekort (g s : Nat) (b : Bool) (k : Option Nat) : art4_199_melde
     art4_199_zekerheid true .ander k = none ∧ art4_199_zekerheid false .belanghebbende k = none := by
   refine ⟨by decide, by decide, by simp [art4_199_melden], by simp [art4_199_melden], by decide, by decide, by decide, rfl, rfl, rfl⟩
 
-/-- Art. 4:200 lid 1: geldt de bescherming van dit artikel? Alleen voor wie beneficiair aanvaardde, tot het einde van de vereffening, en niet als hij met zijn hele vermogen aansprakelijk is. -/
+/-- Art. 4:200 lid 1: geldt de bescherming van dit artikel? Alleen voor wie beneficiair aanvaardde, tot het einde van de vereffening, en niet als hij met zijn hele vermogen aansprakelijk is. Leeskeuze: dat hij dat alleen voor een uitgestelde legitieme is (art. 4:87 lid 5), neemt de bescherming niet weg. -/
 @[artikel "4:200" 1]
-def Erfgenaamgedrag.beschermd200 (e : Erfgenaamgedrag) (vereffeningLoopt : Bool) : Bool := e.keuze == some .beneficiair && vereffeningLoopt && !e.metEigenVermogen
+def Erfgenaamgedrag.beschermd200 (e : Erfgenaamgedrag) (vereffeningLoopt : Bool) : Bool := e.keuze == some .beneficiair && vereffeningLoopt && !{ e with uitstelLegitieme := .geen }.metEigenVermogen
 
 /-- Art. 4:200 lid 1 en 2: gaan vorderingen en beperkte rechten tussen de erflater en deze erfgenaam door vermenging teniet? `none`: hij heeft nog niet gekozen, dus dat staat nog niet vast. Wie verwierp, volgt de erflater niet op en houdt zijn eigen vordering. -/
 @[artikel "4:200" 1, artikel "4:200" 2]
@@ -434,7 +440,12 @@ theorem art4_201_zwijgen (t : Option Dag) (o : Bool) (op : Dag) : art4_201_heeft
     art4_201_heeftLegaat (some 5) (some 4) none true 9 = true ∧ art4_201_heeftLegaat (some 12) none (some 10) true 20 = true ∧ art4_201_heeftLegaat (some 10) none (some 10) true 20 = false ∧ art4_201_heeftLegaat (some 5) none none false 9 = true := by
   refine ⟨rfl, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-- Op de laatste dag van de termijn kan hij nog kiezen; de dag erna niet meer. -/
-theorem art4_192_laatsteDag : ({ termijn := some (70, 100) } : Stilzitten).geldtAls 100 = none ∧ ({ termijn := some (70, 100), medeErfgenaamBeneficiair := some 100 } : Stilzitten).geldtAls 101 = some .beneficiair := by decide
+/-- Op de laatste dag van de termijn kan hij nog kiezen; de dag erna geldt hij als zuiver aanvaardend. Koos een mede-erfgenaam op die laatste dag nog beneficiair, dan geldt hij ook als beneficiair. -/
+theorem art4_192_laatsteDag : ({ termijn := some (70, 100) } : Stilzitten).geldtAls 100 = none ∧ ({ termijn := some (70, 100) } : Stilzitten).geldtAls 101 = some .zuiver ∧ ({ termijn := some (70, 100), medeErfgenaamBeneficiair := some 100 } : Stilzitten).geldtAls 101 = some .beneficiair := by decide
+
+/-- **Verwierp een zus al voordat hij zuiver aanvaardde, dan kan hij daar later niet op terugkomen**; deed zij het erna, dan wel. Over wat er door een vervulde voorwaarde bij komt, kiest hij één keer. Een weduwe die wegens een uitgestelde legitieme geheel aansprakelijk is, houdt voor het overige haar bescherming. -/
+theorem art4_194_zusVerwerpt : (Ontdekking.vergrotendeGebeurtenis 50).alsnogBeneficiair (some 60) 70 71 = false ∧ (Ontdekking.vergrotendeGebeurtenis 65).alsnogBeneficiair (some 60) 70 71 = true ∧
+    ({ keuze := .beneficiair, aangroeiDoorVoorwaarde := true, alGekozen := some .zuiver } : Keuzeverklaring).geldig = true ∧ ({ keuze := .beneficiair, aangroeiDoorVoorwaarde := true, alGekozen := some .zuiver, aangroeiAlGekozen := true } : Keuzeverklaring).geldig = false ∧
+    ({ keuze := some .beneficiair, uitstelLegitieme := .wettelijkeVerdeling } : Erfgenaamgedrag).beschermd200 true = true := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

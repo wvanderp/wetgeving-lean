@@ -97,8 +97,8 @@ theorem art4_155_kleinkind : Bewindvoorwerp.erfdeelOfLegaat.vermoeden = { rechth
 /-- Hoe de bewindvoerder is aangewezen (art. 4:157). -/
 @[artikel "4:157" 1, artikel "4:157" 5, artikel "4:157" 6]
 inductive Bewindvoerdersbenoeming where
-  /-- Door of volgens de uiterste wil; `aanvaard`: de dag van aanvaarding. -/
-  | uitersteWil (aanvaard : Dag)
+  /-- Door of volgens de uiterste wil; `aanvaard`: de dag van aanvaarding. Zij werkt niet voor het overlijden (`overleden`). -/
+  | uitersteWil (aanvaard : Dag) (overleden : Dag := 0)
   /-- Door de kantonrechter, omdat de uiterste wil niets regelt. `later`: een later tijdstip in de beschikking. Hij kan tijdelijk zijn (lid 4). -/
   | kantonrechter (meegedeeld : Dag) (later : Option Dag)
   deriving DecidableEq, Repr
@@ -106,7 +106,7 @@ inductive Bewindvoerdersbenoeming where
 /-- Art. 4:157 lid 5 en 6: de dag waarop hij bewindvoerder wordt: de dag na de mededeling of de aanvaarding. -/
 @[artikel "4:157" 5, artikel "4:157" 6]
 def Bewindvoerdersbenoeming.vanaf : Bewindvoerdersbenoeming → Dag
-  | .uitersteWil a => a + 1
+  | .uitersteWil a o => max (a + 1) o
   | .kantonrechter m later => max (m + 1) (later.getD 0)
 
 /-- Wie benoemd kan worden (art. 4:157 lid 2–4). -/
@@ -143,7 +143,8 @@ def Bewindvoerdersbenoeming.inFunctie (b : Bewindvoerdersbenoeming) (tijdelijkTo
 
 /-- **Een tijdelijke bewindvoerder houdt vanzelf op**, zonder ontslag; een gewone blijft tot er een andere grond is. Wijst vader in zijn testament een failliete vriend aan, dan wordt die het niet. -/
 theorem art4_157_tijdelijk : (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie (some 20) 20 = true ∧ (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie (some 20) 21 = false ∧ (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie none 9 = false ∧
-    (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie none 500 = true ∧ (Bewindvoerdersbenoeming.uitersteWil 9).inFunctie none 10 (.mens [.failliet] true) = false ∧ Beheerderseinde.tijdverloop.eindigt .bewindvoerder = true := by decide
+    (Bewindvoerdersbenoeming.kantonrechter 9 none).inFunctie none 500 = true ∧ (Bewindvoerdersbenoeming.uitersteWil 9).inFunctie none 10 (.mens [.failliet] true) = false ∧ Beheerderseinde.tijdverloop.eindigt .bewindvoerder = true ∧
+    (Bewindvoerdersbenoeming.uitersteWil 9 20).inFunctie none 10 = false ∧ (Bewindvoerdersbenoeming.uitersteWil 9 20).inFunctie none 20 = true := by decide
 
 /-- Art. 4:159 lid 1 en 3: het jaarloon van de bewindvoerders samen: een procent van het vermogen aan het einde van dat jaar, tenzij de uiterste wil anders zegt of de kantonrechter het om onvoorziene omstandigheden anders regelt. `eindJaar`: de dag waarover de vraag gaat. -/
 @[artikel "4:159" 1, artikel "4:159" 3]
@@ -207,7 +208,10 @@ def art4_161_opnemers (kanOpnemen bekendWie wilAnders eindeMetOpvolger : Bool) :
 /-- Art. 4:161 lid 1 en 3: hoe vaak de rekening moet. -/
 @[artikel "4:161" 1, artikel "4:161" 3]
 structure Rekeningplicht where
+  /-- De vorige rekening, of de eerste dag van het bewind. -/
   vorige : Dag
+  /-- De vorige rekening ten overstaan van de rechter, als dat een andere is. -/
+  vorigeVoorRechter : Option Dag := none
   /-- De volgende dag die bij de instelling is bepaald, in plaats van een jaar later. -/
   volgende : Option Dag := none
   /-- De dag waarop zijn bewind eindigde. -/
@@ -216,8 +220,8 @@ structure Rekeningplicht where
   doorRechterBenoemd : Bool := false
   /-- Lid 3: de kantonrechter stelde hem vrij van de periodieke rekening te zijnen overstaan. -/
   vrijgesteld : Bool := false
-  /-- Lid 3: of liet die maar eens in dit aantal jaren afleggen. -/
-  omDeJaren : Nat := 1
+  /-- Lid 3: of liet die maar eens in dit aantal jaren zo afleggen; `none`: elke keer. -/
+  omDeJaren : Option Nat := none
   deriving DecidableEq, Repr
 
 /-- Art. 4:161 lid 1: is er op deze dag weer een rekening verschuldigd? Jaarlijks of op de bepaalde tijdstippen, en altijd aan het einde van zijn bewind. -/
@@ -227,7 +231,7 @@ def Rekeningplicht.verschuldigd (r : Rekeningplicht) (op : Dag) : Bool := r.eind
 /-- Art. 4:161 lid 1, derde zin, en lid 3: moet die rekening ten overstaan van de rechter? Een vrijstelling geldt alleen voor de periodieke rekening op die wijze, niet voor de rekening zelf en niet voor die aan het einde. -/
 @[artikel "4:161" 1, artikel "4:161" 3]
 def Rekeningplicht.tenOverstaanVanRechter (r : Rekeningplicht) (op : Dag) : Bool :=
-  r.doorRechterBenoemd && r.verschuldigd op && (r.einde.any (· ≤ op) || (!r.vrijgesteld && decide (jarenLater r.vorige r.omDeJaren ≤ op)))
+  r.doorRechterBenoemd && r.verschuldigd op && (r.einde.any (· ≤ op) || (!r.vrijgesteld && r.omDeJaren.all fun n => decide (jarenLater (r.vorigeVoorRechter.getD r.vorige) n ≤ op)))
 
 /-- Art. 4:161 lid 2, tweede zin: kan de rechthebbende opnieuw rekening vragen over een tijd die de kantonrechter al goedkeurde? Pas na het einde van het bewind, en voor zover niet onredelijk, zoals bij een afwezige (art. 1:410 lid 3). -/
 @[artikel "4:161" 2]
@@ -240,14 +244,15 @@ theorem art4_161_kind (o : Bool) : art4_161_opnemers false true false false = [.
 /-- **Vrijstelling van de kantonrechter betekent niet dat de zoon geen rekening meer krijgt**: die blijft jaarlijks, en aan het einde kijkt de rechter weer mee. Stopt het bewind na een half jaar, dan is er meteen een eindrekening. -/
 theorem art4_161_vrijgesteld : let r : Rekeningplicht := { vorige := Datum.nr ⟨2025, 1, 1⟩, doorRechterBenoemd := true }; let na := Datum.nr ⟨2026, 1, 1⟩
     r.verschuldigd na = true ∧ r.verschuldigd (na - 1) = false ∧ r.tenOverstaanVanRechter na = true ∧ { r with vrijgesteld := true }.verschuldigd na = true ∧ { r with vrijgesteld := true }.tenOverstaanVanRechter na = false ∧
-    { r with vrijgesteld := true, einde := some (Datum.nr ⟨2025, 7, 1⟩) }.tenOverstaanVanRechter (Datum.nr ⟨2025, 7, 1⟩) = true ∧ { r with omDeJaren := 3 }.tenOverstaanVanRechter na = false ∧ { r with omDeJaren := 3 }.tenOverstaanVanRechter (Datum.nr ⟨2028, 1, 1⟩) = true ∧
+    { r with vrijgesteld := true, einde := some (Datum.nr ⟨2025, 7, 1⟩) }.tenOverstaanVanRechter (Datum.nr ⟨2025, 7, 1⟩) = true ∧ { r with omDeJaren := some 3 }.tenOverstaanVanRechter na = false ∧
+    { r with vorige := Datum.nr ⟨2027, 1, 1⟩, vorigeVoorRechter := some (Datum.nr ⟨2025, 1, 1⟩), omDeJaren := some 3 }.tenOverstaanVanRechter (Datum.nr ⟨2028, 1, 1⟩) = true ∧ { r with volgende := some (Datum.nr ⟨2025, 4, 1⟩) }.tenOverstaanVanRechter (Datum.nr ⟨2025, 4, 1⟩) = true ∧
     { r with volgende := some (Datum.nr ⟨2025, 4, 1⟩) }.verschuldigd (Datum.nr ⟨2025, 4, 1⟩) = true ∧ { r with doorRechterBenoemd := false }.tenOverstaanVanRechter na = false := by decide +kernel
 
 /-- Art. 4:161 lid 4 met art. 1:377: de laatste dag van vorderingen over het bewind: vijf jaar na het einde, zoals bij de voogdij. -/
 @[artikel "4:161" 4]
 def art4_161_lid4_verjaard (eindeBewind op : Dag) : Bool := art1_377_verjaard eindeBewind op
 
-/-- Art. 4:161 lid 4: wat er uit de voogdijrekening (art. 1:372–1:376) verder overeenkomstig geldt. -/
+/-- Art. 4:161 lid 4: wat er uit de voogdijrekening (paragraaf 10 en 11: art. 1:360–1:362 en 1:372–1:376) verder overeenkomstig geldt. Art. 1:374 lid 3 (niet meewerken) verwijst naar art. 771 en volgende Rv en staat hier niet in. -/
 @[artikel "4:161" 4]
 inductive Voogdijrekeningregel where
   /-- Art. 1:372: de kosten van de eindrekening zijn voor de rechthebbende, voor zover zij op hem te verhalen zijn; de bewindvoerder schiet ze voor. De ouders en de Staat, die art. 1:372 bij een kind noemt, passen niet bij een bewind. -/
@@ -256,18 +261,34 @@ inductive Voogdijrekeningregel where
   | kwijtingVooraf (rekeningAfgelegd : Bool)
   /-- Art. 1:376: rente over wat de rechthebbende de bewindvoerder schuldig is, pas na sluiting en verzuim. -/
   | renteRechthebbende (rekeningGesloten inVerzuim : Bool)
+  /-- Art. 1:360 lid 1 en 1:374 lid 2: bij verschil van mening over de rekening beslist de kantonrechter, die verbetering kan gelasten. -/
+  | kantonrechterBeslistGeschil (verschilVanMening : Bool)
+  /-- Art. 1:360 lid 2 en 3: de kosten van een deskundig onderzoek ten laste van de bewindvoerder. -/
+  | onderzoekskostenVoorBewindvoerder (slechtBewind : Bool)
+  /-- Art. 1:361: de periodieke rekening of een afschrift blijft ter griffie, als zij daar is ingediend. -/
+  | blijftTerGriffie (periodiek : Bool)
+  /-- Art. 1:362: de kantonrechter stelt schade vast die uit de rekening blijkt en veroordeelt de bewindvoerder tot vergoeding. -/
+  | schadeVaststellen (blijktUitRekening doorSlechtBewind : Bool)
+  /-- Art. 1:373 lid 1: na het overlijden van de rechthebbende gaat de eindrekening naar diens erfgenamen. -/
+  | eindrekeningAanErfgenamen (rechthebbendeOverleden : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 4:161 lid 4: treedt het gevolg van die bepaling in? De geschillen over de rekening beslist de kantonrechter (art. 1:374). -/
+/-- Art. 4:161 lid 4: treedt het gevolg van die bepaling in, of kan de kantonrechter het bevelen? -/
 @[artikel "4:161" 4]
 def Voogdijrekeningregel.gevolg : Voogdijrekeningregel → Bool
   | .kostenVoorRechthebbende v => art1_372_kosten v false == .minderjarige
   | .kwijtingVooraf afgelegd => art1_375_vernietigbaar true afgelegd true
   | .renteRechthebbende gesloten verzuim => art1_376_rente gesloten verzuim
+  | .kantonrechterBeslistGeschil verschil => verschil
+  | .onderzoekskostenVoorBewindvoerder slecht => art1_360_kostenVoorVoogd slecht
+  | .blijftTerGriffie periodiek => periodiek
+  | .schadeVaststellen blijkt slecht => blijkt && slecht
+  | .eindrekeningAanErfgenamen overleden => art1_373_aan overleden true false == .erfgenamen
 
 /-- **Tekent de zoon op zijn dertigste dat alles in orde was zonder ooit een rekening te hebben gezien, dan kan hij daarop terugkomen**, net als een pupil bij zijn voogd. -/
 theorem art4_161_lid4_kwijting : (Voogdijrekeningregel.kwijtingVooraf false).gevolg = true ∧ (Voogdijrekeningregel.kwijtingVooraf true).gevolg = false ∧ (Voogdijrekeningregel.renteRechthebbende false true).gevolg = false ∧ (Voogdijrekeningregel.renteRechthebbende true true).gevolg = true ∧
-    (Voogdijrekeningregel.kostenVoorRechthebbende true).gevolg = true := by decide
+    (Voogdijrekeningregel.kostenVoorRechthebbende true).gevolg = true ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder false).gevolg = false ∧ (Voogdijrekeningregel.onderzoekskostenVoorBewindvoerder true).gevolg = true ∧ (Voogdijrekeningregel.schadeVaststellen true false).gevolg = false ∧
+    (Voogdijrekeningregel.schadeVaststellen true true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen true).gevolg = true ∧ (Voogdijrekeningregel.eindrekeningAanErfgenamen false).gevolg = false := by decide
 
 theorem art4_161_lid4_vijfJaar : art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 1⟩) = false ∧ art4_161_lid4_verjaard (Datum.nr ⟨2020, 1, 1⟩) (Datum.nr ⟨2025, 1, 2⟩) = true := by decide +kernel
 
@@ -281,25 +302,25 @@ def art4_162_uitkering (nettoVruchten loon : Nat) (rechthebbendeBekend kanOntvan
 theorem art4_162_rente : art4_162_uitkering 3000 1000 true true false = 2000 ∧ art4_162_uitkering 3000 1000 true false false = 0 ∧ art4_162_uitkering 3000 1000 false true false = 0 ∧ art4_162_uitkering 3000 1000 true false true = 2000 ∧
     art4_162_uitkering 3000 1000 true true false (some 0) = 0 := by decide
 
-/-- Art. 4:162 lid 1: op welke dagen wordt uitgekeerd: "telkens bij het afleggen van de rekening", of op andere tijdstippen die de kantonrechter op verzoek van de gerechtigde vaststelt. -/
+/-- Art. 4:162 lid 1: op welke dagen wordt uitgekeerd: "telkens bij het afleggen van de rekening", of op de dagen die bij de instelling zijn bepaald (`bijInstelling`), of op andere tijdstippen die de kantonrechter op verzoek van de gerechtigde vaststelt. -/
 @[artikel "4:162" 1]
-def art4_162_dagen (rekeningdagen : List Dag) (verzoekGerechtigde : Bool) (doorKantonrechter : Option (List Dag)) : List Dag := if verzoekGerechtigde then doorKantonrechter.getD rekeningdagen else rekeningdagen
+def art4_162_dagen (rekeningdagen : List Dag) (verzoekGerechtigde : Bool) (doorKantonrechter : Option (List Dag)) (bijInstelling : Option (List Dag) := none) : List Dag := ((if verzoekGerechtigde then doorKantonrechter else none).or bijInstelling).getD rekeningdagen
 
 /-- De zoon die elke maand van de huur moet leven, kan de kantonrechter om maandelijkse uitkering vragen. -/
-theorem art4_162_maandelijks (r m : List Dag) : art4_162_dagen r true (some m) = m ∧ art4_162_dagen r true none = r ∧ art4_162_dagen r false (some m) = r := ⟨rfl, rfl, rfl⟩
+theorem art4_162_maandelijks (r m t : List Dag) : art4_162_dagen r true (some m) = m ∧ art4_162_dagen r true none = r ∧ art4_162_dagen r false (some m) = r ∧ art4_162_dagen r false none (some t) = t ∧ art4_162_dagen r true (some m) (some t) = m := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Art. 4:163: is de bewindvoerder aansprakelijk? Dezelfde maatstaf als bij beschermingsbewind (art. 1:444). -/
 @[artikel "4:163"]
 def art4_163_aansprakelijk (schietTekort toerekenbaar : Bool) : Bool := beschermerAansprakelijk schietTekort toerekenbaar
 
-/-- Art. 4:165 lid 1: aan wie de gewezen bewindvoerder de goederen nu moet afgeven: aan degene die na hem tot het beheer bevoegd is, een nieuwe bewindvoerder of na het einde van het bewind de rechthebbende. `none`: hij mag nog wachten, tot een saldo dat hij te goed heeft is betaald. -/
+/-- Art. 4:165 lid 1: aan wie de gewezen bewindvoerder de goederen nu moet afgeven: aan degene die na hem tot het beheer bevoegd is: na het einde van het bewind de rechthebbende, en anders zijn opvolger of een medebewindvoerder. `none`: hij draagt nog niet af, omdat een saldo dat hij te goed heeft nog niet is betaald, of omdat het bewind doorloopt en er nog niemand anders bevoegd is. -/
 @[artikel "4:165" 1]
-def art4_165_afgevenAan (nieuweBewindvoerder : Option String) (openstaandSaldo : Nat) : Option String := if openstaandSaldo == 0 then some (nieuweBewindvoerder.getD "rechthebbende") else none
+def art4_165_afgevenAan (bewindGeeindigd : Bool) (andereBewindvoerder : Option String) (openstaandSaldo : Nat) : Option String := if openstaandSaldo != 0 then none else if bewindGeeindigd then some "rechthebbende" else andereBewindvoerder
 
 /-- **Wie zijn loon nog krijgt, mag de sleutels zolang houden**, maar moet wel doen wat niet kan wachten (art. 4:165 lid 2). -/
-theorem art4_165_loon (n : Nat) (k : Bool) (o : Option String) : art4_165_afgevenAan o (n + 1) = none ∧ art4_165_afgevenAan none 0 = some "rechthebbende" ∧ art4_165_afgevenAan (some "stichting") 0 = some "stichting" ∧ Beheerderseinde.voltooid.waarnemer k = some .gewezenBeheerder ∧
+theorem art4_165_loon (n : Nat) (k : Bool) (o : Option String) : art4_165_afgevenAan k o (n + 1) = none ∧ art4_165_afgevenAan true o 0 = some "rechthebbende" ∧ art4_165_afgevenAan false (some "stichting") 0 = some "stichting" ∧ art4_165_afgevenAan false none 0 = none ∧ Beheerderseinde.voltooid.waarnemer k = some .gewezenBeheerder ∧
     art4_163_aansprakelijk true false = false := by
-  refine ⟨rfl, rfl, rfl, by cases k <;> rfl, by decide⟩
+  refine ⟨rfl, rfl, rfl, rfl, by cases k <;> rfl, by decide⟩
 
 /-! ## Wat de rechthebbende nog mag (art. 4:166–4:168) -/
 
@@ -367,7 +388,7 @@ inductive Latereverkrijging where
 @[artikel "4:168" 2]
 def art4_168_lid2_derde (goed : Goed) (v : Latereverkrijging) (w : Wetenschap) : Bool := !goed.roerendOfToonder && v != .anders && w.teGoederTrouw
 
-/-- **Wie niets van het bewind wist, heeft een geldige koop maar kan de rechter niet om levering van het huis vragen.** Bij beschermingsbewind (art. 1:439) staat die beperking er niet. Verkocht de zoon het huis toch, dan is pas de volgende koper veilig, en de bank die van die koper te goeder trouw een hypotheek kreeg. -/
+/-- **Wie niets van het bewind wist, heeft een geldige koop maar kan de rechter niet om levering van het huis vragen.** Bij beschermingsbewind (art. 1:439) staat die beperking er niet. Wist de koper wel van het bewind, dan is pas een volgende koper te goeder trouw veilig, en de bank die van die koper te goeder trouw een hypotheek kreeg. -/
 theorem art4_168_koper : art4_168_gevolg false true = .geldigZonderLevering ∧ art4_168_gevolg true true = .ongeldig ∧ art4_168_gevolg false false = .geldig ∧ art4_168_lid2_derde voorbeeldGrond .overdracht {} = true ∧ art4_168_lid2_derde voorbeeldGrond .beperktRecht {} = true ∧
     art4_168_lid2_derde voorbeeldGrond .anders {} = false ∧ art4_168_lid2_derde voorbeeldFiets .overdracht {} = false ∧ art4_168_lid2_derde voorbeeldGrond .overdracht { redenTotTwijfel := true } = false := by decide
 
@@ -482,6 +503,13 @@ inductive Bewindoptreden where
 def Bewindoptreden.bindtRechthebbende (o : Bewindoptreden) (binnenBevoegdheid wederpartijKendeBeperking : Bool) (bekrachtigd : Option Bekrachtiging := none) : Bool :=
   o == .inNaamVanRechthebbende && art1_442_bindt binnenBevoegdheid wederpartijKendeBeperking bekrachtigd
 
+/-- Art. 4:172 lid 2, tweede zin: kan een gebrek in de bevoegdheid aan de wederpartij worden tegengeworpen? Alleen als die de regel of het feit kende of behoorde te kennen. Dat geldt ook als de bewindvoerder in eigen naam handelde. -/
+@[artikel "4:172" 2]
+def art4_172_tegenwerpen (binnenBevoegdheid wederpartijKendeBeperking : Bool) : Bool := !binnenBevoegdheid && wederpartijKendeBeperking
+
+/-- Wie niet kon weten dat de bewindvoerder toestemming nodig had, hoeft daar niets van te merken; ook de rechthebbende is dan bij vertegenwoordiging gebonden. -/
+theorem art4_172_onbekend (b : Bool) : art4_172_tegenwerpen b false = false ∧ art4_172_tegenwerpen false true = true ∧ Bewindoptreden.inNaamVanRechthebbende.bindtRechthebbende false false = true := by cases b <;> decide
+
 /-- Art. 4:173, eerste zin: kan hij in een geding over goederen onder bewind optreden? Altijd, ook zonder machtiging, zoals bij beschermingsbewind (art. 1:443). -/
 @[artikel "4:173"]
 def art4_173_ontvankelijk (gemachtigd : Bool) : Bool := art1_443_ontvankelijk gemachtigd
@@ -515,7 +543,7 @@ inductive Bewindsschuld where
   | overDeGoederen
   /-- c: uit een handeling die de rechthebbende mocht verrichten. -/
   | bevoegdRechthebbende
-  /-- d: uit een handeling die door art. 4:168 lid 1 toch geldig is; `anderVerhaal`: de bewindvoerder wijst goederen buiten het bewind aan die verhaal bieden. -/
+  /-- d: uit een handeling die door art. 4:168 lid 1 toch geldig is; `anderVerhaal`: de bewindvoerder wijst goederen buiten het bewind aan die geheel of gedeeltelijk verhaal bieden. -/
   | onbevoegdMaarGeldig (anderVerhaal : Bool)
   /-- e: door gedragingen van de bewindvoerder (art. 4:174). -/
   | doorBewindvoerder
@@ -550,7 +578,7 @@ theorem art4_175_schuldeisers : Bewindsschuld.priveschuld.uitwinning { rechthebb
 @[artikel "4:175" 2]
 def Bewindsschuld.volgtGoed (s : Bewindsschuld) (overgegaanOnderLast : Bool) : Bool := s == .doorBewindvoerder && overgegaanOnderLast
 
-/-- **Wie een huis koopt met het bewind erop, kan het kwijtraken aan de schuldeisers van de bewindvoerder**, al wordt hij zelf niet hun schuldenaar. -/
+/-- **Wie een huis koopt met het bewind erop, kan het kwijtraken aan de schuldeisers met wie de bewindvoerder zaken deed**, al wordt hij zelf niet hun schuldenaar. Het gaat om schulden van de vorige rechthebbende (art. 4:174), niet om eigen schulden van de bewindvoerder. -/
 theorem art4_175_koper : Bewindsschuld.doorBewindvoerder.volgtGoed true = true ∧ Bewindsschuld.bevoegdRechthebbende.volgtGoed true = false ∧ Bewindsschuld.doorBewindvoerder.volgtGoed false = false := by decide
 
 /-! ## Het einde (art. 4:177–4:181) -/
@@ -645,6 +673,20 @@ def Opzegbaarbewind.naJaren : Opzegbaarbewind → Option Nat
   | .gemeenschappelijkBelang => some 5
   | .overig => none
 
+/-- Welk belang overblijft als het bewind door opzegging eindigt. Opzegging na vijf jaar raakt alleen het gemeenschappelijke belang ("voor zover", art. 4:180 lid 1); die na dertig jaar het belang van de ander (art. 4:179), of een bewind dat uitsluitend voor een rechtspersoon was (art. 4:178 lid 1). Leeskeuze: "voor zover" uit
+lid 1 van art. 4:179 en 4:180 werkt door in lid 2. -/
+@[artikel "4:178" 1, artikel "4:179" 2, artikel "4:180" 1, artikel "4:180" 2]
+def Opzegbaarbewind.restNaOpzegging (o : Opzegbaarbewind) (b : Bewindbelang) : Bewindbelang := match o with
+  | .voorRechtspersoon => if b.ander || b.gemeenschappelijk then b else {}
+  | .voorToekomstigeOfLast => { b with ander := false }
+  | .gemeenschappelijkBelang => { b with gemeenschappelijk := false }
+  | .overig => b
+
+/-- **Zegt een zus na vijf jaar het bewind over het familiehuis op, dan houdt het deel dat haar zelf moest beschermen aan.** -/
+theorem art4_180_deelBlijft (b : Bewindbelang) : (Opzegbaarbewind.gemeenschappelijkBelang.restNaOpzegging { rechthebbende := true, gemeenschappelijk := true }) = { rechthebbende := true } ∧ (Opzegbaarbewind.gemeenschappelijkBelang.restNaOpzegging { gemeenschappelijk := true }).bestaat = false ∧
+    (Opzegbaarbewind.voorToekomstigeOfLast.restNaOpzegging { ander := true }).bestaat = false ∧ (Opzegbaarbewind.voorRechtspersoon.restNaOpzegging { rechthebbende := true }).bestaat = false ∧ (Opzegbaarbewind.voorRechtspersoon.restNaOpzegging { rechthebbende := true, ander := true }).bestaat = true ∧
+    Opzegbaarbewind.overig.restNaOpzegging b = b := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-- Een opzegging (art. 4:181). -/
 @[artikel "4:181" 1, artikel "4:181" 2]
 structure Bewindsopzegging where
@@ -658,7 +700,7 @@ structure Bewindsopzegging where
   tegen : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- Art. 4:181: de dag waarop het bewind door de opzegging eindigt: een maand later, of op de latere dag waartegen is opgezegd. `none`: de opzegging werkt niet. Bij een bewind in gemeenschappelijk belang dat er ook voor de rechthebbende zelf is, beëindigt zij alleen het gemeenschappelijke deel (art. 4:180 lid 1: "voor zover"). -/
+/-- Art. 4:181: de dag waarop het bewind door de opzegging eindigt: een maand later, of op de latere dag waartegen is opgezegd. `none`: de opzegging werkt niet. Bij een bewind in gemeenschappelijk belang dat er ook voor de rechthebbende zelf is, beëindigt zij alleen het gemeenschappelijke deel (`Opzegbaarbewind.restNaOpzegging`). -/
 @[artikel "4:178" 1, artikel "4:179" 2, artikel "4:180" 2, artikel "4:181" 1, artikel "4:181" 2]
 def Bewindsopzegging.eindigtOp (z : Bewindsopzegging) (b : Opzegbaarbewind) (overleden : Dag) : Option Dag :=
   if z.doorRechthebbende && z.schriftelijk && z.aanBewindvoerder && z.aanBelanghebbenden && b.naJaren.any (jarenLater overleden · < z.gedaan) then some (max (maandenLater z.gedaan 1) (z.tegen.getD 0)) else none

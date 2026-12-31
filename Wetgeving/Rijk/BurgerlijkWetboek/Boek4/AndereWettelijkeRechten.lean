@@ -345,6 +345,8 @@ structure Verzorgingsberoep where
   gesteld : Option Dag := none
   /-- Art. 4:31 lid 4: de erflater ontzegde het voorbehoud van vruchtgebruik, en op deze dag is dit goed door een kind opgevraagd. -/
   naOntzegging : Option Dag := none
+  /-- Art. 4:31 lid 4: de erflater ontzegde dat voorbehoud, maar het goed is nog niet opgevraagd; dan loopt er nog geen termijn. -/
+  ontzegdNogNietOpgevraagd : Bool := false
   /-- De kantonrechter hief de plicht om mee te werken op (art. 4:29 lid 1, tweede zin, en 4:33 lid 2 onder a). -/
   opgeheven : Bool := false
   /-- Wanneer hij verklaarde dat hij het vruchtgebruik wil. -/
@@ -356,7 +358,7 @@ structure Verzorgingsberoep where
 def Verzorgingsberoep.mogelijk (v : Verzorgingsberoep) (op : Dag) : Bool :=
   let (uiterlijk, verjaard) := v.recht.dagen (erfrechtBegin v.overleden v.beschikkingGewijsde) v.gesteld v.naOntzegging
   v.relatie.echtgenootInTitel3 && !v.scheiding.any (·.sluitUit v.overleden) && !v.opgeheven &&
-    (match v.verklaardOp with
+    (v.ontzegdNogNietOpgevraagd || match v.verklaardOp with
       | none => uiterlijk.any (op ≤ ·)
       | some d => uiterlijk.any (d ≤ ·) && decide (op ≤ verjaard))
 
@@ -365,7 +367,7 @@ theorem art4_29_wachten : let v : Verzorgingsberoep := { recht := .woningEnInboe
     art4_29_magBeschikken .erfgenaam (v.mogelijk (Datum.nr ⟨2026, 7, 10⟩)) = false ∧ art4_29_magBeschikken .erfgenaam (v.mogelijk (Datum.nr ⟨2026, 7, 11⟩)) = true ∧
     { v with verklaardOp := some (Datum.nr ⟨2026, 7, 10⟩) }.mogelijk (Datum.nr ⟨2027, 4, 10⟩) = true ∧ { v with verklaardOp := some (Datum.nr ⟨2026, 7, 10⟩) }.mogelijk (Datum.nr ⟨2027, 4, 11⟩) = false ∧
     { v with verklaardOp := some (Datum.nr ⟨2026, 7, 11⟩) }.mogelijk (Datum.nr ⟨2026, 7, 11⟩) = false ∧
-    { v with opgeheven := true }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false ∧ { v with naOntzegging := some (Datum.nr ⟨2030, 1, 10⟩) }.mogelijk (Datum.nr ⟨2030, 2, 1⟩) = true ∧
+    { v with opgeheven := true }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false ∧ { v with ontzegdNogNietOpgevraagd := true }.mogelijk (Datum.nr ⟨2028, 1, 10⟩) = true ∧ { v with naOntzegging := some (Datum.nr ⟨2030, 1, 10⟩) }.mogelijk (Datum.nr ⟨2030, 2, 1⟩) = true ∧
     { v with scheiding := some ⟨Datum.nr ⟨2023, 1, 10⟩, true⟩ }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false ∧ { v with relatie := .tafelEnBedGescheiden }.mogelijk (Datum.nr ⟨2026, 2, 1⟩) = false := by decide +kernel
 
 /-- **Bij een vermiste loopt de tijd voor de weduwe pas vanaf de beschikking** (art. 4:40), niet vanaf de dag waarop hij geacht wordt te zijn overleden. -/
@@ -668,5 +670,8 @@ def WettelijkRecht.inzageAlsLegitimaris (r : WettelijkRecht) (isErfgenaam : Bool
 /-- **Elk recht met inzage is ook dwingend**: de erflater kan er niet van afwijken. Het blijven wonen is wel dwingend, maar geeft geen recht op stukken. -/
 theorem art4_41_dwingend (r : WettelijkRecht) (h : r.inzageAlsLegitimaris false = true) : r.uitTeSluiten = false ∧ WettelijkRecht.wettelijkeVerdeling.uitTeSluiten = true ∧
     WettelijkRecht.blijvenWonen.uitTeSluiten = false ∧ WettelijkRecht.blijvenWonen.inzageAlsLegitimaris false = false := by cases r <;> revert h <;> decide
+
+/-- Ook als de weduwe maar € 1 te veel vruchtgebruik heeft, kan het voor dat deel eindigen. -/
+theorem art4_33_eenEuro : Vruchtgebruikmaatregel.beeindigenZonderBehoefte.mogelijk ⟨false, false, { nodig := 100 }, 101⟩ .hoofdgerechtigde = true := by decide
 
 end Wetgeving.BurgerlijkWetboek

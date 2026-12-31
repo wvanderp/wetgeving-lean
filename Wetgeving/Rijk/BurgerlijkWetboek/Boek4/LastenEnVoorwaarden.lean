@@ -206,7 +206,7 @@ inductive Bezwaardehandeling where
   | verteren
   deriving DecidableEq, Repr
 
-/-- Art. 4:138: mag de bezwaarde dit? `verwachter`: er is een aansluitende erfstelling voor een ander. `erflater`: wat hij over verteren en vrij vervreemden bepaalde. `toestemming`: van de verwachter, of een machtiging van de kantonrechter (art. 3:212). Zonder verwachter heeft hij de ruimere bevoegdheid
+/-- Art. 4:138: mag de bezwaarde dit? `verwachter`: er staat een ander klaar, door een aansluitende erfstelling of omdat de voorwaarde voor hem opschortend is; `false` alleen bij een ontbindende voorwaarde zonder vervolg (lid 3). `erflater`: wat hij over verteren en vrij vervreemden bepaalde. `toestemming`: van de verwachter, of een machtiging van de kantonrechter (art. 3:212). Zonder verwachter heeft hij de ruimere bevoegdheid
 van art. 3:215 tenzij de erflater anders bepaalde (lid 3), met een verwachter alleen als die is toegekend (lid 2). Naar buiten is hij de enige rechthebbende (lid 1). -/
 @[artikel "4:138" 1, artikel "4:138" 2, artikel "4:138" 3]
 def Bezwaardehandeling.mag (h : Bezwaardehandeling) (verwachter : Bool) (erflater : Option Bool) (toestemming : Bool := false) : Bool := match h with

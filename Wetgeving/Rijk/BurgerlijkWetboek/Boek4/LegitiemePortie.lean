@@ -500,8 +500,8 @@ theorem art4_67_langGeleden : let g : Gift := { vorm := .gewoon 5000, prestatie 
 theorem art4_65_alsLegaat : let g : Gift := { vorm := .gewoon 5000, prestatie := Datum.nr ⟨2025, 1, 1⟩ }; let o := Datum.nr ⟨2026, 1, 1⟩
     Boedel.legitimaireMassa { goederen := 1000, schulden := [] } [g] o = 6000 ∧ Boedel.legitimaireMassa { goederen := 1000, schulden := [] } [{ g with alsLegaat := true }] o = 1000 ∧ Boedel.legitimaireMassa { goederen := 1000, schulden := [] } [{ g with prestatie := Datum.nr ⟨2000, 1, 1⟩ }] o = 1000 := by decide +kernel
 
-/-- **Een legaat van een schilderij mag een onterfd kind altijd weigeren zonder dat het van zijn legitieme afgaat**, ook na jaren. -/
-theorem art4_73_schilderij (w : Nat) (o v : Dag) (t : Option Dag) : Nagelaten.anderLegaat.aftrek w o (some v) t = 0 := by simp [Nagelaten.aftrek, Nagelaten.vrijTeVerwerpen, Nagelaten.termijnGeldt]
+/-- **Een legaat dat geen goed uit de nalatenschap is en ook geen geld, mag een onterfd kind altijd weigeren zonder dat het van zijn legitieme afgaat**, ook na jaren. Een schilderij van vader zelf valt juist onder art. 4:73 lid 1 (`Nagelaten.legaat`). -/
+theorem art4_73_anderLegaat (w : Nat) (o v : Dag) (t : Option Dag) : Nagelaten.anderLegaat.aftrek w o (some v) t = 0 := by simp [Nagelaten.aftrek, Nagelaten.vrijTeVerwerpen, Nagelaten.termijnGeldt]
 
 /-- Op de laatste dag kan het kind nog zekerheid vragen; heeft de rechter niets bevolen, dan is er niets uitgebleven. -/
 theorem art4_74_laatsteDag : let o := Datum.nr ⟨2026, 1, 12⟩; let z : Termijnenzekerheid := { verzochtOp := Datum.nr ⟨2026, 4, 13⟩, bevolenTot := some (Datum.nr ⟨2026, 6, 1⟩) }

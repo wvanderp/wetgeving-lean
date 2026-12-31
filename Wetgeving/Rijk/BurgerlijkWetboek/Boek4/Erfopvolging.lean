@@ -192,8 +192,8 @@ theorem art4_130_executeur (p a : Bool) : art4_130_opErfgenamen .executeur p fal
 theorem art4_10_volgorde : art4_10_erfgenamen [{ band := .overgrootouder }, { band := .grootouder }, { band := .ouder }, { band := .broerOfZus }] = [{ band := .ouder }, { band := .broerOfZus }] ∧
     art4_10_erfgenamen [{ band := .overgrootouder }, { band := .grootouder }] = [{ band := .grootouder }] := by decide
 
-/-- De graden van art. 1:3 lid 1: een kind en een ouder staan in de eerste graad, een broer in de tweede. Daarom erft het kind van een achterkleinkind van een broer nog (zesde graad), en diens kind niet meer. -/
-theorem art4_12_graden : [Erfband.kind, .ouder, .broerOfZus, .grootouder, .overgrootouder].map Erfband.graad = [1, 1, 2, 2, 3] := by decide
+/-- De graden van art. 1:3 lid 1: een kind en een ouder staan in de eerste graad, een broer in de tweede. Met vier generaties onder die broer is de zesde graad bereikt, de laatste die erft. -/
+theorem art4_12_graden : [Erfband.kind, .ouder, .broerOfZus, .grootouder, .overgrootouder].map Erfband.graad = [1, 1, 2, 2, 3] ∧ Erfband.broerOfZus.graad + 4 = 6 := by decide
 
 /-- Is een legaat ondeelbaar, dan is wie er niet mee is belast, niets verschuldigd. -/
 theorem art4_117_ondeelbaar : art4_117_lid3_bijdragen 900 false [2, 1] (.erfgenamen [1]) none = [0, 900] := by decide
