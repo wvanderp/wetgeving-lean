@@ -340,6 +340,7 @@ Verwijzingen binnen het BW naar artikelen die nog geen regel hebben, te koppelen
 | 2:398 lid 5 | 2:297a |
 | 2:403, 2:415, 2:427 | 2:53a, 2:58, 2:101, 2:210, 2:245, 2:300 |
 | 7:631 | 2:304 |
+| 7:904 | 2:343c |
 | 7:671b, 7:671c | 2:131, 2:241 |
 
 De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlijnen 2006/43/EG en 2013/34/EU (2:94a), de verordeningen
@@ -348,7 +349,7 @@ verslaggevingsstandaarden (2:167).
 
 ### Geschillenregeling (titel 8, afdeling 1)
 
-[`Geschillenregeling.lean`](Boek2/Geschillenregeling.lean) werkt 2:336–2:343c uit; 2:342a is vervallen en heeft geen regel. Elk geldend lid met een norm heeft een regel. De artikelen van het Wetboek van Burgerlijke Rechtsvordering (71 lid 4, 186–191, 190 lid 4, 202 lid 1, 223, 271, 279, 282 lid 1) en 7:904 BW staan als `vereist`. 2:351 en 2:352 zijn ook `vereist`, tot afdeling 2 van titel 8 is uitgewerkt.
+[`Geschillenregeling.lean`](Boek2/Geschillenregeling.lean) werkt 2:336–2:343c uit; 2:342a is vervallen en heeft geen regel. Elk geldend lid met een norm heeft een regel. De artikelen van het Wetboek van Burgerlijke Rechtsvordering (71 lid 4, 186–191, 190 lid 4, 202 lid 1, 223, 271, 279, 282 lid 1) staan als `vereist`. Binnen het BW zelf, 2:351, 2:352 en 7:904 lid 1 en 2, hebben nog geen regel; ze staan in de tabel hierboven en in een opmerking in het bestand, niet als `vereist` (dat mag niet naar de eigen regeling).
 
 Gekozen lezingen:
 

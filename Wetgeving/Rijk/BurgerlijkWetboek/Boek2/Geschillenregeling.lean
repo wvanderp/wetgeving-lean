@@ -250,8 +250,7 @@ vereist WetboekVanBurgerlijkeRechtsvordering art "188" voor art2_339_lid1_deskun
 vereist WetboekVanBurgerlijkeRechtsvordering art "189" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
 vereist WetboekVanBurgerlijkeRechtsvordering art "190" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
 vereist WetboekVanBurgerlijkeRechtsvordering art "191" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
-vereist BurgerlijkWetboek art "2:351" voor art2_339_lid1_deskundigen omdat "de deskundigen hebben de inzage van art. 2:351 nodig"
-vereist BurgerlijkWetboek art "2:352" voor art2_339_lid1_deskundigen omdat "bevelen bij belemmering van de inzage, art. 2:352"
+-- Art. 2:351 en 2:352 (inzage door de deskundigen en bevelen daarbij) hebben nog geen regel, want zij staan in deze regeling zelf. De koppeling komt in afdeling 2 van deze titel; zie de README van het BW.
 
 /-- Art. 2:339 lid 1: tegen de benoeming van deskundigen staat geen hogere voorziening open. -/
 @[artikel "2:339" 1]
@@ -669,8 +668,7 @@ def art2_343c_lid4_beroepOpen (verklaard : Bool) (verzondenOp : Dag) (beroepOp :
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "190" lid 4 voor art2_343c_lid4_beroepOpen omdat "het voorlopig deskundigenbericht"
 vereist WetboekVanBurgerlijkeRechtsvordering art "202" lid 1 voor art2_343c_lid4_beroepOpen omdat "het voorlopig deskundigenbericht"
-vereist BurgerlijkWetboek art "7:904" lid 1 voor art2_343c_lid4_beroepOpen omdat "de vaststellingsovereenkomst na het deskundigenbericht"
-vereist BurgerlijkWetboek art "7:904" lid 2 voor art2_343c_lid4_beroepOpen omdat "de ondernemingskamer is bevoegd bij toepassing van lid 2"
+-- Art. 7:904 lid 1 en 2 (vaststellingsovereenkomst na het deskundigenbericht) hebben nog geen regel; het staat in dezelfde regeling, het BW. Zie de README van het BW.
 
 /-- Art. 2:343c lid 5: tegen beslissingen van de ondernemingskamer op grond van dit artikel staat geen hogere voorziening open. -/
 @[artikel "2:343c" 5]
