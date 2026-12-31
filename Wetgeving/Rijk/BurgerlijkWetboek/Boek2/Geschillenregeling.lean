@@ -280,7 +280,7 @@ theorem art2_339_lid3_of : art2_339_lid3_zonderDeskundigen true false false = tr
 /-! ## De prijs en de kosten (art. 2:340) -/
 
 /-- Wie de kosten van het deskundigenbericht kan dragen (art. 2:340 lid 1). -/
-inductive Kostendrager where
+inductive Geschilkostendrager where
   | verzoeker
   | verweerder
   | vennootschap
@@ -289,7 +289,7 @@ inductive Kostendrager where
 /-- Art. 2:340 lid 1: na het bericht van de deskundigen bepaalt de ondernemingskamer de prijs, en in dezelfde beschikking wie van de partijen
 de kosten draagt. De vennootschap draagt de kosten alleen na te zijn gehoord. `dragers`: de partijen die dragen; dat zijn er ten minste één. -/
 @[artikel "2:340" 1]
-def art2_340_lid1_kosten (dragers : List Kostendrager) (vennootschapGehoord : Bool) : Bool :=
+def art2_340_lid1_kosten (dragers : List Geschilkostendrager) (vennootschapGehoord : Bool) : Bool :=
   !dragers.isEmpty && (!dragers.contains .vennootschap || vennootschapGehoord)
 
 /-- Art. 2:340 lid 1, hogere voorziening. De tekst zwijgt; art. 2:341a lid 1 gaat uit van een rechtsmiddel tegen deze beschikking. Lezing:
