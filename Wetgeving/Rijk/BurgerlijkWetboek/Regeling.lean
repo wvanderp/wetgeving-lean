@@ -227,6 +227,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.PachtPrijs
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Pandbelening
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Schenking
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Servicekosten
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Vaststelling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Verhuurobject
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woningkrediet
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Woonruimte

@@ -435,7 +435,19 @@ theorem art7_907_lid3_stel :
     art7_907_lid3_afgewezen vol { vergoedingOnredelijk := true } = true ∧
     art7_907_lid3_afgewezen vol { geenOnafhankelijkeBeslechting := true } = true ∧
     art7_907_lid3_afgewezen vol { derdeVerstrekt := true, derdeGeenPartij := true } = true ∧
-    art7_907_lid3_afgewezen vol { derdeVerstrekt := true } = false := by
+    art7_907_lid3_afgewezen vol { derdeVerstrekt := true } = false ∧
+    art7_907_lid3_afgewezen vol { derdeGeenPartij := true } = false ∧
+    art7_907_lid3_afgewezen vol { zekerheidOnvoldoende := true } = true ∧
+    art7_907_lid3_afgewezen { vol with gebeurtenis := false } {} = true ∧
+    art7_907_lid3_afgewezen { vol with groepen := false } {} = true ∧
+    art7_907_lid3_afgewezen { vol with aantalPersonen := false } {} = true ∧
+    art7_907_lid3_afgewezen { vol with vergoeding := false } {} = true ∧
+    art7_907_lid3_afgewezen { vol with voorwaarden := false } {} = true ∧
+    art7_907_lid3_afgewezen { vol with wijzeVanVaststelling := false } {} = true ∧
+    art7_907_lid3_afgewezen { vol with mededelingAdres := false } {} = true ∧
+    art7_907_lid3_afgewezen vol { belangenOnvoldoendeGewaarborgd := true } = true ∧
+    art7_907_lid3_afgewezen vol { onvoldoendeRepresentatief := true } = true ∧
+    art7_907_lid3_afgewezen vol { groepTeKlein := true } = true := by
   decide
 
 /-- **De gronden onder e, f en g wijzen het verzoek elk af, ook alleen: een onvoldoende gewaarborgd belang, een stichting die niet representatief is, en een te kleine groep.** -/
