@@ -65,10 +65,10 @@ def Partnerschapseinde.voorNaamgebruik : Partnerschapseinde → Art1_9_Einde
   | _ => .anders
 
 /-- **Na een partnerschap kan de naam ook worden ontnomen als er kinderen zijn, na een huwelijk niet.** Art. 1:9 lid 2 stelt de eis dat er geen afstammelingen leven alleen aan de
-echtscheiding. -/
+echtscheiding. Na een nieuwe band (`n`) valt er niets meer te ontnemen. -/
 theorem art1_80c_naamMetKinderen (n : Bool) :
-    art1_9_lid2_kanOntnemen (.geeindigd Partnerschapseinde.ontbindingDoorRechter.voorNaamgebruik n) true true = true ∧
-      art1_9_lid2_kanOntnemen (.geeindigd (.echtscheiding true) n) true true = false := ⟨rfl, rfl⟩
+    art1_9_lid2_kanOntnemen (.geeindigd Partnerschapseinde.ontbindingDoorRechter.voorNaamgebruik n) true true = !n ∧
+      art1_9_lid2_kanOntnemen (.geeindigd (.echtscheiding true) n) true true = false := by cases n <;> exact ⟨rfl, rfl⟩
 
 /-- Een beëindiging met wederzijds goedvinden. -/
 @[artikel "1:80c" 1, artikel "1:80c" 2, artikel "1:80c" 3, artikel "1:80d" 1, artikel "1:80d" 3]

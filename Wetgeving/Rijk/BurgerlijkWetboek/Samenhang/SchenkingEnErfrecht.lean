@@ -9,9 +9,14 @@ Waar een schenking of verzekering na de dood van de gever de regels van een test
 
 namespace Wetgeving.BurgerlijkWetboek
 
-/-- **Loopt naast curatele een schenkingsbewind, dan kan één kantonrechter beide doen** (art. 1:12 lid 4), net als bij een testamentair bewind. Is het bewind niet schriftelijk ingesteld, dan bestaat het niet (art. 7:182 lid 1). -/
-theorem art1_12_schenkingsbewind (d : Dag) (a : Bool) : let b : Schenkingsbewind := { uitgevoerd := d }
-    art1_12_lid4_eenRechter true b.geldig true = true ∧ art1_12_lid4_eenRechter true b.geldig false = false ∧ art1_12_lid4_eenRechter true { b with schriftelijkAanbod := false }.geldig a = false := by cases a <;> exact ⟨rfl, rfl, rfl⟩
+/-- **Loopt naast curatele een schenkingsbewind, dan kan één kantonrechter beide doen** (art. 1:12 lid 4), net als bij een testamentair bewind. Is het bewind niet schriftelijk ingesteld, dan bestaat het niet (art. 7:182 lid 1). Na de aanwijzing telt de
+woonplaats van de betrokkene, anders die van de bewindvoerder. -/
+theorem art1_12_schenkingsbewind (d : Dag) (a : Bool) (p : Woonpersoon) (w : Plaats) (h : p.bewindvoerder = some w) : let b : Schenkingsbewind := { uitgevoerd := d }
+    p.woonplaats (.bevoegdeRechterAnderBewind true b.geldig true) = p.eigen.woonplaats ∧ p.woonplaats (.bevoegdeRechterAnderBewind true b.geldig false) = some w ∧
+    art1_12_lid4_eenRechter true { b with schriftelijkAanbod := false }.geldig a = false := by
+  have g : ({ uitgevoerd := d } : Schenkingsbewind).geldig = true := rfl
+  have g' : ({ uitgevoerd := d, schriftelijkAanbod := false } : Schenkingsbewind).geldig = false := rfl
+  simp [Woonpersoon.woonplaats, art1_12_lid4_eenRechter, h, g, g']
 
 /-- **Het bewind over een schenking en dat over een erfenis eindigen verschillend als de gever er nog is.** Na een gezamenlijk besluit van gever en ontvanger blijft van het schenkingsbewind alleen het belang van een ander over; bij een erfenis blijft juist het belang van de rechthebbende
 over, want daar beslist hij samen met die ander (art. 4:179 lid 1 en 7:182 lid 2 onder b). -/

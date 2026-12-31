@@ -32,8 +32,8 @@ Gekozen lezingen, met de andere erbij:
 - Art. 10:25 lid 1 onder b, "minderjarigheid": naar Nederlands recht (art. 1:233), omdat het om een Nederlandse naamskeuze gaat. Andere lezing: naar het
   nationale recht van het kind (art. 10:11 lid 1).
 
-Open: art. 1:5 lid 8 laat de ouders alleen voor hun eerste kind kiezen. Of dat ook voor de keuze van art. 10:25 geldt, zegt de tekst niet, en Boek 1 heeft er in Lean nog
-geen regel voor. De regels van 10:25 zeggen daarom alleen wie wanneer kan kiezen.
+Open: art. 1:5 lid 8 laat de ouders alleen voor hun eerste kind kiezen. Of dat ook voor de keuze van art. 10:25 geldt, zegt de tekst niet. De regels van 10:25 zeggen
+daarom alleen wie wanneer uit welke namen kan kiezen; `art10_25_volgendKind` laat zien waar dat van Boek 1 afwijkt.
 
 Waar de wet een oordeel vraagt (`andereGrond`, `inhoudBekend`, `onverenigbaar`, `nlDoorErkenning`), is dat invoer (ADR 0003). Het
 recht van een andere staat dat niet in Lean staat, is invoer in de vorm van een terugverwijzing (`terug`) of een `Bool`.
@@ -412,7 +412,8 @@ b, d en e de geboorte met twee ouders (1:5 lid 4 en 5 onder a; onder b noemt art
 door twee adoptanten: de namen van lid 3 zin 2 (`adoptieOverig`). Zin 1 en zin 4 geven dezelfde namen (`art10_25_lid1_c_zinnen`). Zin 3, één
 adoptant, past niet bij "hun beider" in c; dat is een lezing. -/
 def Onderdeel25.naamgeval : Onderdeel25 → Naamgeval
-  | .a | .f => .erkenningOfVaststelling
+  | .a => .erkenning
+  | .f => .vaststelling
   | .b | .d | .e => .geboorteTweeOuders
   | .c => .adoptieOverig
 
@@ -655,9 +656,19 @@ theorem art10_25_lid1_c_zinnen (n : Naambronnen) (k : Geslachtsnaam) :
 
 /-- **Een naam die 1:5 voor onderdeel a niet toestaat, en die ook geen naam van lid 3 is, kan onder a niet.** -/
 theorem art10_25_naamUit15 (n : Naambronnen) (p : Nationaliteiten) (na : List Staat) (f : Geslachtsnaam → Bool) (k : Geslachtsnaam)
-    (h1 : Naamgeval.erkenningOfVaststelling.keuzeToegestaan n k = false)
+    (h1 : Naamgeval.erkenning.keuzeToegestaan n k = false)
     (h2 : art10_25_lid3_vreemdeNaam p na f k = false) : art10_25_naamMag .a n p na f k = false := by
   simp [art10_25_naamMag, Onderdeel25.naamgeval, h1, h2]
+
+/-- **Voor een tweede kind geven art. 10:25 en art. 1:5 lid 8 een andere uitkomst.** Het eerste kind heet Smit, naar de vader; het tweede is in Spanje geboren en heet in de akte García.
+Onder e staat art. 10:25 de naam De Vries toe. Naar Boek 1 telt die keuze niet: het kind houdt García, tot de ouders verklaren dat het net zo heet als het eerste. -/
+theorem art10_25_volgendKind :
+    let n : Naambronnen := ⟨["De Vries"], ["Smit"], []⟩
+    let kind : Naamsituatie :=
+      { geval := Onderdeel25.e.naamgeval, bronnen := n, eerdere := [{ naam := ["Smit"] }], afwijkend := some ["García"],
+        keuzeOuders := some ⟨["De Vries"], .aangifte⟩ }
+    art10_25_naamMag .e n { staten := [nederland, "Spanje"] } [] (fun _ => false) ["De Vries"] = true ∧ kind.naam = ["García"] ∧
+      { kind with verklaardZelfdeNaam := true }.naam = ["Smit"] ∧ { kind with eerdere := [] }.naam = ["De Vries"] := by decide
 
 /-- **Lid 3 geeft alleen een extra naam aan een kind dat Nederlander is en nog een andere nationaliteit heeft, of die na de registratie zal krijgen.** -/
 theorem art10_25_lid3_grenzen : let ja : Geslachtsnaam → Bool := fun _ => true

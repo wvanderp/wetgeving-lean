@@ -131,7 +131,7 @@ theorem art1_41_vijfde (v : Verwantschap) (z : v.zijlijn = true) (g : 5 ≤ v.gr
 /-- **Een schoonvader mag met zijn schoondochter trouwen**: aanverwantschap is geen beletsel, want art. 1:41 en 1:41a noemen alleen bloedverwantschap. In
 `voorbeeldfamilie` is 8 de gewezen partner van 3, een kind van 1. -/
 theorem art1_41_aanverwant :
-    voorbeeldfamilie.kortste 1 8 = none ∧ aanverwantschap voorbeeldfamilie [⟨3, 8, true⟩] 1 8 = some ⟨0, 1⟩ ∧
+    voorbeeldfamilie.kortste 1 8 = none ∧ aanverwantschap voorbeeldfamilie [{ een := 3, ander := 8, geeindigd := true }] 1 8 = some ⟨0, 1⟩ ∧
       ({ een := { geboren := ⟨1960, 1, 1⟩ }, ander := { geboren := ⟨1985, 1, 1⟩ }, op := ⟨2024, 2, 9⟩,
          verwantschap := voorbeeldfamilie.kortste 1 8 } : Huwelijksvoornemen).magTrouwen = true := by decide +kernel
 

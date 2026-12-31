@@ -26,9 +26,12 @@ theorem art3_219_wilsrechten (v : Verdelingsschuldenaar) (p : Overdrachtsplichti
   rw [e]
   exact art4_21_vruchtgebruikBijLeven v p houdt h
 
-/-- **Loopt naast curatele een testamentair bewind, dan kan één kantonrechter beide doen** (art. 1:12 lid 4). Dat bewind geldt vanaf de sterfdag; zonder aanwijzing blijven er twee rechters. -/
-theorem art1_12_testamentairBewind (sterfdag : Dag) : art1_12_lid4_eenRechter true (art4_153_inWerking sterfdag none sterfdag) true = true ∧ art1_12_lid4_eenRechter true (art4_153_inWerking sterfdag none sterfdag) false = false := by
-  simp [art4_153_inWerking, art1_12_lid4_eenRechter]
+/-- **Loopt naast curatele een testamentair bewind, dan kan één kantonrechter beide doen** (art. 1:12 lid 4). Dat bewind geldt vanaf de sterfdag; zonder aanwijzing blijven er twee rechters: de ene
+naar de woonplaats van de betrokkene, de andere naar die van de bewindvoerder. -/
+theorem art1_12_testamentairBewind (sterfdag : Dag) (p : Woonpersoon) (b : Plaats) (h : p.bewindvoerder = some b) :
+    let bewind := art4_153_inWerking sterfdag none sterfdag
+    p.woonplaats (.bevoegdeRechterAnderBewind true bewind true) = p.woonplaats .bevoegdeRechterBescherming ∧ p.woonplaats (.bevoegdeRechterAnderBewind true bewind false) = some b := by
+  simp [art4_153_inWerking, art1_12_lid4_eenRechter, Woonpersoon.woonplaats, h]
 
 /-- **Doet de weduwnaar afstand van de gemeenschap, dan moet hij dat binnen drie maanden doen, net als bij de verdeling ongedaan maken** (art. 1:104 en 4:18): beide termijnen beginnen bij hetzelfde overlijden. Alleen op de tweede past de Algemene
 termijnenwet hier een weekend toe; valt de laatste dag op een werkdag, dan eindigen zij samen. -/

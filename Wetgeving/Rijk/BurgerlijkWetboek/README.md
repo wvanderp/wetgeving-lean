@@ -67,11 +67,21 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - 1:262a: ingetrokken voordat het in werking trad; de tekst verwijst nog naar de Wet op de jeugdzorg.
 - 1:424: vervallen. Het BWB voert het nog zonder de status "vervallen", zodat `dekking` het als ontbrekend telt.
 - 1:18 lid 4: nog niet in werking.
+- 1:7 lid 5: het besluit met de gronden voor naamswijziging staat niet in Lean; of eraan is voldaan, is invoer.
 
 ### Gekozen lezingen
 
+- **1:3 lid 2 en 3**: wie pas na het einde van een huwelijk bloedverwant van de een wordt, wordt geen aanverwant van de ander (`art1_3_lid2_kindNaScheiding`).
+- **1:5 lid 2**: alsnog kiezen bij het huwelijk kan na een erkenning, niet na een gerechtelijke vaststelling, omdat de zin daarvóór staat. Andere lezing: ook daarna.
 - **1:5 lid 7**: een kind van zestien kiest niet zelf bij adoptie door één persoon, omdat de tekst een betrekking "met beide ouders" eist. Andere lezing: wel, omdat het lid naar heel lid 3 verwijst.
+- **1:5 lid 8**: hield het eerste, geadopteerde kind alleen zijn oude naam, dan mogen de ouders voor het volgende kind kiezen. Andere lezing: dan geldt de naam zonder keuze. Een oude naam die het
+  kind zonder keuze houdt, werkt net zo min door als een gekozen oude naam.
+- **1:5 lid 9**: "de ouders" omvat ook de partner die volgens lid 4 of 6 meekiest.
 - **1:5 lid 11**: alleen de hele naam telt. De tekst zegt niet wat er bij een combinatie van namen gebeurt (`art1_5_lid11_lezingen`).
+- **1:5 lid 14**: heten beide ouders Smit, dan mag het kind Smit Smit heten (`art1_5_lid14_zelfdeNaam`).
+- **1:7 lid 7**: de twintig weken lopen vanaf het verzoek. Andere lezing: vanaf de dag dat het verzoek volledig is.
+- **1:10 lid 2**: wijzen de wet en de statuten een andere zetel aan, dan gaat de wet voor. Het lid zelf geeft geen voorrang.
+- **1:11 lid 2**: ook een te late verhuisaangifte geeft het vermoeden, als zij bij de nieuwe gemeente is gedaan.
 - **1:19e**: de melding van een te late geboorteaangifte volgt de verlenging van de Algemene termijnenwet.
 - **1:25 lid 1 onder b**: "c en d" is gelezen als "of".
 - **1:31**: geldt voor alle paren, niet alleen voor "een man en een vrouw" (`art1_31_letterlijk`).
@@ -1582,9 +1592,9 @@ erbij.
 - **Verdrag van München** (5 september 1980, Trb. 1981, 72): niet in Lean. `naamrecht` laat een bindende regeling wel voorgaan (10:1), met haar uitkomst als invoer.
 - **Rijkswet op het Nederlanderschap**: art. 6 lid 6 en 12, gekoppeld aan 10:22 lid 2.
 - **Wet op de rechtsbijstand**: `vereist` bij de kosteloze behandeling van 10:23 lid 2. De wet noemt geen artikel, en die wet heeft in Lean nog geen regels.
-- **Boek 1**: 1:5 (`Naamgeval.keuzeToegestaan`), 1:24 lid 1 en 1:233.
+- **Boek 1**: 1:5 (`Naamgeval.keuzeToegestaan`, `Naamsituatie.naam`), 1:24 lid 1 en 1:233.
 
-**Open**: 1:5 lid 8 (alleen voor het eerste kind) heeft nog geen regel in Boek 1, en 10:25 zegt niet of het ook daar geldt.
+**Open**: 10:25 zegt niet of 1:5 lid 8 (alleen kiezen voor het eerste kind) ook daar geldt; de uitkomst verschilt (`art10_25_volgendKind`).
 
 **Nagekeken** op 31 december 2026: elk lid van 10:18–10:26, ook het eerder herstelde 10:25, door een lezer die de regels niet schreef, en de herstelde regels daarna door een tweede. 16 fouten hersteld, elk met een
 stelling: 10:19 lid 1 (staatlozen), 10:21 (de naam die hij voert), 10:22 lid 1 (een nieuwe Nederlander kon onder vreemd recht vallen), 10:22 lid 2 (art. 12 RWN was maar half verwerkt; mogen kiezen telde als

@@ -518,8 +518,8 @@ theorem art4_8_naScheiding (s : Stamboom) (h : List Partnerband) (e k : Nat) : a
   simp [art4_8_stiefkind, partnersVan]
 
 /-- **Wie het kind van zijn partner adopteert, maakt van een stiefkind een eigen kind.** In de voorbeeldfamilie is 5 een kind van 3 en trouwde 8 met 3. -/
-theorem art4_8_adoptie : art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] true 8 5 = true ∧ art4_8_stiefkind (⟨8, 5, .adoptie⟩ :: voorbeeldfamilie) [⟨3, 8, false⟩] true 8 5 = false ∧
-    art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] true 3 5 = false := by decide +kernel
+theorem art4_8_adoptie : art4_8_stiefkind voorbeeldfamilie [{ een := 3, ander := 8 }] true 8 5 = true ∧ art4_8_stiefkind (⟨8, 5, .adoptie⟩ :: voorbeeldfamilie) [{ een := 3, ander := 8 }] true 8 5 = false ∧
+    art4_8_stiefkind voorbeeldfamilie [{ een := 3, ander := 8 }] true 3 5 = false := by decide +kernel
 
 /-! ## Termijnen en rente voor heel Boek 4 -/
 
