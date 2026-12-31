@@ -744,17 +744,19 @@ Niet gecontroleerd: de feestdagen van de Algemene termijnenwet; rechtspraak over
 
 Toestand 9 december 2026 van BWBR0005290. Alle 21 artikelen van titel 14 (7:850–7:870) staan in `Boek7/Borgtocht.lean`, in drie afdelingen: 7:850–7:856 (algemene bepalingen), 7:857–7:864 (borgtocht buiten beroep of bedrijf) en 7:865–7:870 (gevolgen tussen hoofdschuldenaar, borg en borgen).
 
-Gekoppeld aan Boek 6: de hoofdelijkheid (6:6, 6:7 lid 2, 6:9 lid 1–2 voor 7:850 lid 3), het verhaal en de bijdrage (6:10–6:14, voor 7:865–7:869), de verweren (6:11) en de subrogatie (6:154 voor 7:862 onder b, en `Boek6/OvergangVorderingen.lean` voor de gevolgen van de overgang), de verzuimregels (6:61, 6:80–6:83) en de rente (6:119) voor 7:856 en 7:866. Het verweer van de verjaring hangt aan Boek 3 (3:51 lid 3, de vernietiging).
+Gekoppeld aan Boek 6: de hoofdelijkheid (6:6, 6:7 lid 2, 6:9 lid 1–2 voor 7:850 lid 3), het verhaal en de bijdrage (6:10, 6:12 en 6:152, voor 7:862, 7:866 en 7:869), de verweren (6:11), de verzuimregels (6:61, 6:81–6:83) en de rente (6:119) voor 7:856 en 7:866. Het verweer van de verjaring hangt aan Boek 3 (3:51 lid 3, de vernietiging). Art. 6:154 zelf heeft hier geen koppeling.
 
 Gekozen lezingen (in de moduledoc of de kop van elke afdeling, met de andere lezing erbij):
 - **7:855 lid 1**: "tekort geschoten" is de tekortkoming van 6:74, niet de vervroegde van 6:80 lid 1.
-- **7:855 lid 2**: "doen" is de dag van ontvangst door de borg (3:37 lid 3), niet de verzending.
-- **7:856 lid 1**: de borg betaalt rente over zijn eigen verzuim; het schuldeisersverzuim van de hoofdschuldenaar is gekoppeld via 6:83 onder b, niet als eigen tijdvak van de borg (`Tekortkoming.eersteVerzuimdag` houdt daar geen rekening mee: gedocumenteerd, niet opgelost).
+- **7:855 lid 2**: de borg moet de mededeling uiterlijk hebben op de dag waarop de ingebrekestelling werkt. Andere lezing: de verzending telt.
+- **7:856 lid 1**: de borg betaalt rente over zijn eigen verzuim en over dat van de hoofdschuldenaar krachtens 6:83 onder b, elk van begin tot einde (`Tekortkoming.verzuimtijdvak`).
+- **7:858 tot en met 7:862**: gelden alleen binnen 7:857; elke regel vraagt die uitkomst (`scope`).
 - **7:858 lid 2**: "ongeacht dit maximum" is gelezen als "ook als er een maximum is"; de andere lezing (ook bij nietigheid) staat erbij.
-- **7:861 lid 1 onder b**: de vijfde verjaardag telt mee. De andere lezing (de dag erna) staat erbij; de ATW-regel over het tellen van jaren is niet gecontroleerd.
+- **7:861 lid 1 onder b**: de vijfde verjaardag telt mee. Andere lezing: de dag erna. De Algemene termijnenwet geldt niet voor termijnen van jaren.
 - **7:864 lid 1, tweede zin**: de opzegging volgt dezelfde "indien" als de eerste zin (de naaste lezing); de andere lezing (de tweede zin staat op zichzelf) staat erbij.
 - **7:866 lid 1**: "de hele schuld" is hoofdsom, rente en kosten samen; de andere lezing (de grens alleen op de hoofdsom) staat erbij.
-- **7:866 lid 3**: de hoofdelijke hoofdschuldenaren verhalen het volle verhaalbare bedrag; de aandeelgrens geldt niet voor die tak (`verhaalbaar` is zonder de aandeelgrens bedoeld).
+- **7:866 lid 2**: alleen verzuim door omstandigheden die de borg persoonlijk betreffen, sluit verhaal van rente uit.
+- **7:866 lid 3**: de borg verhaalt op elk van de hoofdelijke hoofdschuldenaren het volle verhaalbare bedrag; de aandeelgrens geldt niet voor die tak.
 - **7:868**: de aanspreekvoorwaarde ("krachtens 6:10 aangesproken") is invoer. Een afwijkende regel uit 6:11 lid 4 vervangt de leden 1–3, niet de aanspreekvoorwaarde.
 - **7:869 lid 3**: het openstaande bedrag is `bijgedragen − teruggehaald`; de andere lezing (het volle bijgedragene) staat erbij.
 
@@ -764,17 +766,24 @@ Open punten (niet opgelost):
 
 ### Nagekeken
 
-Op 31 december 2026 is elke afdeling één keer langs de officiële tekst gelegd, door een agent die de regels niet schreef.
+Op 31 december 2026 opnieuw nagekeken, 7:850 tot en met 7:870, elk lid, door een agent die de regels niet schreef. Eerdere lezingen hadden elf echte
+fouten gemist. Hersteld, met een stelling die de fout had gevangen:
 
-- **Afdeling 1 (7:850–7:856)**: één zekere fout (7:856 lid 1, verzuim onder 6:83 onder b zonder de voorwaarden van 6:81 en 6:61 lid 2; hersteld met een stelling), en één onvolledige koppeling (7:850 lid 3, 6:7 en 6:9 toegevoegd). Twijfelpunten zijn leeskeuzes of docstrings geworden. De `rfl`-stelling bij 7:850 lid 2 is vervangen door concrete gevallen.
-- **Afdeling 2 (7:857–7:864)**: geen zekere fouten; één waarschijnlijke (7:864 lid 1, tweede zin): de naaste lezing is nu in de regel gezet, met een stelling die de andere lezing vangt. De overige punten zijn leeskeuzes.
-- **Afdeling 3 (7:865–7:870)**: één waarschijnlijke fout (7:866 lid 3, hoofdelijke tak begrensd op het aandeel; hersteld en getest met twee hoofdschuldenaren), en één ontbrekende voorwaarde (7:868, aanspreekvoorwaarde; hersteld als invoer met een stelling). Twijfelpunten zijn leeskeuzes.
+- **7:852 lid 3**: de borg mocht al opschorten als de hoofdschuldenaar het mocht maar niet deed (`art7_852_lid3_meeOpschorten`).
+- **7:854**: de schade door te late nakoming viel weg zodra alsnog was nagekomen (`art7_854_schade`).
+- **7:855 lid 2**: wie de borg een dag eerder inlichtte, voldeed niet (`art7_855_lid2_mededeling`).
+- **7:856 lid 1**: de rente liep door nadat het verzuim voorbij was (`art7_856_lid1_einde`).
+- **7:858 tot en met 7:862**: de bescherming gold ook voor een bank of bv (`art7_858_bank`, `art7_859_bewijs`, `art7_860_zwaarder`, `art7_862_a_lijst`).
+- **7:858 lid 1**: een afgesproken maximum telde niet bij een vast bedrag (`art7_858_lid1_maximum`).
+- **7:859 lid 1**: "tegenover de borg" ontbrak (`art7_859_bewijs`).
+- **7:861 lid 3**: de borg stond ook in voor schade waarvoor de hoofdschuldenaar niet aansprakelijk is (`art7_861_lid3_voorkombaar`).
+- **7:862 onder b**: een gewone borg had de bescherming van 6:154 niet (`art7_862_b_subrogatie`).
+- **7:864 lid 1, tweede zin**: van 7:861 was alleen lid 1 toegepast (`art7_864_lid1_als861`).
+- **7:866 lid 2**: elk eigen verzuim sloot verhaal van rente uit (`art7_866_lid2_persoonlijk`).
 
-Na het herstel is de tegenlezing niet nog een keer over de gewijzigde leden gedraaid.
+Breekproef na het herstel: BREEKT14
 
-Breekproef op de hele titel: 103 veranderingen. In de eerste ronde werden er 95 gevangen en 8 gemist. De acht zijn beoordeeld: één raakt de uitkomst (7:866 lid 2, de tak zonder tijdvak; daar is een stelling voor gekomen, `art7_866_lid2_geenTijdvak`), zeven doen dat niet (de kosten- en bijdragevelden die de functie niet gebruikt, de vaste `betalerKonVerjaringInroepen`, en 7:850 lid 3 met `bijRechtsopvolging`, waarvan beide takken dezelfde uitkomst geven). Eindstand: 96 gevangen, 7 onbetekenend.
-
-Niet gecontroleerd: de rechtspraak over titel 14; de ATW-regel over het tellen van jaren (7:861 lid 1 onder b); de rekenkern van 6:119 (alleen de interface); en of de Boek 3-regels (3:51, 3:320) van dezelfde toestand zijn als Boek 7 (Boek 3 is toestand 1 juli 2025, zoals de README van het BW zegt).
+Niet gecontroleerd: de rechtspraak over titel 14 en de rekenkern van 6:119.
 
 ## Boek 7, titel 15: vaststellingsovereenkomst
 

@@ -23,26 +23,27 @@ Bedragen in centen; een percentage is naar beneden afgerond. Open normen ("redel
 Leeskeuzes, op één plek:
 - Art. 7:850 lid 3: de verdeling tussen borg en hoofdschuldenaar is hoofdelijk (art. 6:6), tenzij een afwijking uit de titel of een andere rechtshandeling anders bepaalt (`afwijkendeVerdeling`). De tekst zegt "voor zover daarvan in deze titel niet wordt afgeweken"; of een afwijking buiten de titel voorgaat, volgt uit art. 6:6 lid 2 en 3.
 - Art. 7:851 lid 1: de borgverplichting bestaat op een dag alleen als de hoofdverbintenis er op die dag is en de borgtocht niet teniet is (art. 7:853). De hoofdverbintenis is invoer.
-- Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). Bevestiging en keuzetermijn (art. 3:54–3:55) zijn hier niet verwerkt. Leeskeuze: "bevoegd om ... een beroep op een vernietigingsgrond te doen" is het zwaard, de vordering of de verklaring, en dat verjaart. Art. 3:51 lid 3 laat het verweer "te allen tijde" toe, en dat blijft na verjaring (`art3_51_schild`). De termijn van lid 2 geldt "ter uitoefening van die bevoegdheid", en een verweer krijgt geen termijn. Andere lezing: ook na verjaring schort de borg op binnen de termijn, zolang de hoofdschuldenaar zich ter afwering kan beroepen. Zie `art7_852_lid2_verweerBlijft`.
+- Art. 7:852 lid 2: de borg schort op gedurende de termijn, de dag van stellen en de laatste dag inbegrepen. De hoofdschuldenaar is bevoegd zolang de vernietigingsgrond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). Is de bevoegdheid door bevestiging of een verlopen keuzetermijn vervallen (art. 3:55), dan schort de borg ook niet meer op (`vervallen`, invoer). Leeskeuze: "bevoegd om ... een beroep op een vernietigingsgrond te doen" is het zwaard, de vordering of de verklaring, en dat verjaart. Art. 3:51 lid 3 laat het verweer "te allen tijde" toe, en dat blijft na verjaring (`art3_51_schild`). De termijn van lid 2 geldt "ter uitoefening van die bevoegdheid", en een verweer krijgt geen termijn. Andere lezing: ook na verjaring schort de borg op binnen de termijn, zolang de hoofdschuldenaar zich ter afwering kan beroepen. Zie `art7_852_lid2_verweerBlijft`.
 - Art. 7:853: "voltooiing van de verjaring" is de dag ná de laatste dag van de termijn. De laatste dag komt van `Vordering.laatsteDag` of `verjaringMet` (met stuiting), in Boek 3.
 - Art. 7:854: de schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`). De vorm in geld (art. 6:103) blijft buiten beschouwing.
 - Art. 7:855 lid 1: "tekort geschoten" is: de prestatie is opeisbaar (de dag zelf telt mee) en op die dag niet verricht. Toerekening en verzuim doen er niet aan af. Overmacht maakt de hoofdschuldenaar dus ook tekort. De tekst zegt dat niet uitdrukkelijk. Leeskeuze: die tekortkoming is die van art. 6:74 lid 1, dat haar van de toerekening scheidt. Schuldeisersverzuim van de hoofdschuldenaar (art. 6:58) doet er ook niet aan af: hij is dan tekort, maar niet in verzuim (art. 6:61). Andere lezing: art. 6:80 lid 1 laat de gevolgen van niet-nakoming al vóór de opeisbaarheid intreden (een mededeling dat hij zal tekortschieten, of vrees na een schriftelijke aanmaning). Dan is de hoofdschuldenaar tekort vanaf die dag (`Tekortkoming.vervroegd`), en is de borg eerder vorderbaar. De regel volgt de eerste lezing.
-- Art. 7:855 lid 2: "overeenkomstig artikel 82" betekent een ingebrekestelling die verzuim geeft (`verzuimVanaf`). "Tegelijkertijd" is de dag waarop de ingebrekestelling werkt (`bezorgdOp`). "Doen" is hier de dag waarop de borg de mededeling ontvangt (`borgMedeOp`), want een mededeling werkt pas als zij bereikt (art. 3:37 lid 3). Andere lezing: de dag waarop de schuldeiser haar verzendt; dan telt een mededeling die de borg later ontvangt wel.
-- Art. 7:856 lid 1: "over het tijdvak dat hijzelf in verzuim is, tenzij de hoofdschuldenaar krachtens artikel 83 onder b van Boek 6 in verzuim is". Dan telt ook het verzuim van de hoofdschuldenaar mee, en dat is het verzuim van art. 6:81 met zijn voorwaarden: toerekenbaar, prestatie nog openstaand, niet blijvend onmogelijk, en geen schuldeisersverzuim op die dag (art. 6:61 lid 2). Dat is `hoofdVerzuim83b`. De borg betaalt rente vanaf het eerste van beide (`eerste`). Leeskeuze: het schuldeisersverzuim van de hoofdschuldenaar reikt niet tot het eigen tijdvak van de borg, want art. 6:61 gaat over de schuldenaar van de eigen verbintenis, en de tekst koppelt alleen art. 83 onder b. Andere lezing: de borg is met de hoofdschuldenaar verbonden, dus stopt diens schuldeisersverzuim ook zijn eigen verzuim, en valt rente over die dagen weg. Beperking: het eigen tijdvak (`Tekortkoming.eersteVerzuimdag`) houdt geen rekening met schuldeisersverzuim of blijvende onmogelijkheid van de borg zelf. Art. 6:119 gaat daar ook van uit (`art6_119_overVerzuim`), en de regel neemt aan dat de borgverbintenis die niet heeft.
-- Art. 7:856 lid 2: "tijdig" betekent dat de mededeling vóór de dag van de kosten is gedaan. Op dezelfde dag is het te laat.
+- Art. 7:855 lid 2: "overeenkomstig artikel 82" betekent een ingebrekestelling die verzuim geeft (`verzuimVanaf`). "Tegelijkertijd" is: de borg heeft de mededeling (`borgMedeOp`) uiterlijk op de dag waarop de ingebrekestelling werkt (`bezorgdOp`). Andere lezing: de dag van verzending telt.
+- Art. 7:856 lid 1: de borg betaalt rente over de dagen dat hij zelf in verzuim is, en daarnaast over de dagen dat de hoofdschuldenaar krachtens art. 6:83 onder b in verzuim is. Beide tijdvakken (`Tekortkoming.verzuimtijdvak`) beginnen en eindigen volgens art. 6:81 en 6:61: het verzuim stopt bij nakoming, bij schuldeisersverzuim en bij blijvende onmogelijkheid. Leeskeuze: schuldeisersverzuim tegenover de hoofdschuldenaar raakt het eigen verzuim van de borg niet. Andere lezing: dan stopt ook dat.
+- Art. 7:856 lid 2: de mededeling moet er zijn vóór de kosten worden gemaakt, en zo vroeg dat de borg ze kon voorkomen (`genoegTijd`, open norm).
 
 Niet uitgewerkt in afdeling 1: het bedrag van de kosten (`kosten` is invoer), de hoofdsom van de rente (invoer), en de stuiting van de verjaring van de hoofdvordering (invoer, als resultaat van `verjaringMet`).
 
 Afdeling 2 (art. 7:857–7:864), leeskeuzes:
+- Art. 7:858 tot en met 7:862 gelden alleen voor een borgtocht als in art. 7:857. Elke regel vraagt daarom als eerste `scope`, de uitkomst van `art7_857_van_toepassing`. Voor een bank of een bv beperkt de afdeling niets.
 - Art. 7:857: de uitzondering vraagt vier feiten tegelijk: een nv of bv, de borg als bestuurder, de meerderheid der aandelen alleen of met medebestuurders, en de normale uitoefening van het bedrijf van die vennootschap. Dan geldt de afdeling niet. Een stichting, of een bv zonder meerderheid, valt wel binnen de afdeling.
 - Art. 7:858 lid 2: "ongeacht dit maximum" is gelezen als "ook als er een maximum is": rente en kosten komen bovenop het gekapte bedrag. Zonder geldige borgtocht (lid 1) vordert niemand er rente of kosten over. Andere lezing: ook bij nietigheid blijven rente en kosten verschuldigd. De rente loopt over de hoofdsom na het maximum, want dat is wat de borg werkelijk schuldig is.
-- Art. 7:861 lid 1, onder b: "na vijf jaren" is vanaf de dag `jarenLater aangegaan 5`, en die dag zelf telt mee. Andere lezing: pas de dag erna. Boek 3 rekent een termijn van vijf jaar zo dat de vijfde verjaardag de laatste dag is (`Verjaringstermijn.laatsteDag` in `Boek3/Verjaring.lean`), en dat steunt die andere lezing. De ATW-regel over het tellen van jaren is niet gecontroleerd; de tekst staat niet in bw-bron. Het recht van opzegging is dat van de borg ("kan").
+- Art. 7:861 lid 1, onder b: "na vijf jaren" is vanaf de dag `jarenLater aangegaan 5`, en die dag zelf telt mee. Andere lezing: pas de dag erna. Boek 3 rekent een termijn van vijf jaar zo dat de vijfde verjaardag de laatste dag is (`Verjaringstermijn.laatsteDag` in `Boek3/Verjaring.lean`), en dat steunt die andere lezing. De Algemene termijnenwet geldt niet voor termijnen van jaren (art. 4 onder a van die wet) en beslist dit niet. Het recht van opzegging is dat van de borg ("kan").
 - Art. 7:861 lid 2: "reeds ontstaan" is vóór de dag van opzegging. Een verbintenis die op die dag ontstaat, telt niet mee.
 - Art. 7:861 lid 4: "nadat" is op een dag vóór die van de rechtshandeling. Op dezelfde dag telt het niet.
-- Art. 7:862, onder b: "met het oog op diens mogelijke subrogatie" wordt op het moment van de voldoening gelezen: de grond van art. 6:150 is die van dat moment (`gaatOver`), en het beding is gemaakt bij het aangaan. Andere lezing: de mogelijkheid van subrogatie op het moment van het beding telt. Dan hoort de grond bij dat moment, ook als zij bij de voldoening is weggevallen.
+- Art. 7:862, onder b: de borg wordt gesubrogeerd als hij de schuld voldoet (art. 7:850 lid 3 met 6:12; art. 7:866 lid 2 noemt artikel 12). De plichten van art. 6:154 gelden dus jegens elke borg, ook vóór de voldoening ("mogelijke subrogatie").
 - Art. 7:863: "met een andere inhoud" is een eis; een overeenkomst met dezelfde inhoud valt er niet onder.
 - Art. 7:864 lid 1, eerste zin: wat de afdeling de opdrachtgever als borg zou hebben belet, is invoer (`geblokkeerd`). Een voorbeeld rekent het uit met art. 7:858 lid 1. Dat is het effect van de hele afdeling; wat de opdrachtnemer verder terugkrijgt, volgt uit andere regels en is hier niet gemodelleerd.
-- Art. 7:864 lid 1, tweede zin: de opzegging van art. 7:861 geldt onder dezelfde voorwaarden als de eerste zin (`geldt`). Gekozen is de naaste lezing: de tweede zin volgt op die voorwaarden in hetzelfde lid. Andere lezing: de tweede zin staat op zichzelf en geldt ook als de opdrachtgever geen persoon onder art. 7:857 is, of geen opdracht voor rekening. Open: lid 2 laat afwijken "van het eerste lid", en dat lid bevat ook de tweede zin. Of een geldige afwijking ook de opzegging uit de tweede zin wegneemt, is hier niet gemodelleerd.
+- Art. 7:864 lid 1, tweede zin: de opzegging van art. 7:861 geldt onder dezelfde voorwaarden als de eerste zin (`geldt`). Gekozen is de naaste lezing: de tweede zin volgt op die voorwaarden in hetzelfde lid. Andere lezing: de tweede zin staat op zichzelf en geldt ook als de opdrachtgever geen persoon onder art. 7:857 is, of geen opdracht voor rekening. Lid 2 laat afwijken "van het eerste lid", en dat lid bevat ook de tweede zin; bij een geldige afwijking geldt dus ook voor de opzegging de afspraak.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -88,7 +89,7 @@ theorem art7_850_lid3_hoofdelijk (schuld : Nat) :
     art7_850_lid3_verdeling (some (.ongelijk 300)) = .ongelijk 300 := by
   simp [art7_850_lid3_verdeling, art6_6_verdeling, VerdelingAansprakelijkheid.teVorderen]
 
-/-- Art. 7:850 lid 3 met art. 6:7 lid 2: nakoming door de hoofdschuldenaar bevrijdt ook de borg, voor het voldane. Wat overblijft, is wat de borg nog verschuldigd is. -/
+/-- Art. 7:850 lid 3 met art. 6:7 lid 2: nakoming door de hoofdschuldenaar bevrijdt ook de borg, voor het voldane. Wat overblijft, is de rest van de schuld; is er een maximum (art. 7:858), dan is de borg daarvan niet meer dan dat maximum verschuldigd. -/
 @[artikel "7:850" 3, artikel "6:7" 2]
 theorem art7_850_lid3_bevrijding (schuld nakoming : Nat) :
     art6_7_restMedeschuld schuld nakoming 0 none false false = schuld - nakoming ∧
@@ -144,10 +145,10 @@ theorem art7_852_lid1_verweer :
     art7_852_lid1_inroepbaar true .tijdstip = true ∧ art7_852_lid1_inroepbaar true .ander = false ∧
     art7_852_lid1_inroepbaar false .bestaan = false := by decide
 
-/-- Art. 7:852 lid 2: is de hoofdschuldenaar bevoegd een vernietigingsgrond in te roepen, en is hem door de borg of de schuldeiser een redelijke termijn gesteld, dan is de borg "gedurende die termijn" bevoegd op te schorten. `grond`: de vernietigingsgrond (art. 3:49 e.v., `Vernietigingsgrond`), of `none`. Bevoegd op dag `op` is de hoofdschuldenaar als die grond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). `termijnGesteld` en `redelijk` zijn invoer; de termijn loopt van `van` tot en met `tot`. -/
+/-- Art. 7:852 lid 2: is de hoofdschuldenaar bevoegd een vernietigingsgrond in te roepen, en is hem door de borg of de schuldeiser een redelijke termijn gesteld, dan is de borg "gedurende die termijn" bevoegd op te schorten. `grond`: de vernietigingsgrond (art. 3:49 e.v., `Vernietigingsgrond`), of `none`. Bevoegd op dag `op` is de hoofdschuldenaar als die grond niet is verjaard (art. 3:52, `Vernietigingsgrond.laatsteDag`). `termijnGesteld` en `redelijk` zijn invoer; de termijn loopt van `van` tot en met `tot`. `vervallen`: de bevoegdheid is door bevestiging of een verlopen keuzetermijn weg (art. 3:55). -/
 @[artikel "7:852" 2]
-def art7_852_lid2_schorten (grond : Option Vernietigingsgrond) (termijnGesteld redelijk : Bool) (van tot op : Dag) : Bool :=
-  grond.any (fun g => !isVerjaard g.laatsteDag op) && termijnGesteld && redelijk && decide (van ≤ op) && decide (op ≤ tot)
+def art7_852_lid2_schorten (grond : Option Vernietigingsgrond) (termijnGesteld redelijk : Bool) (van tot op : Dag) (vervallen : Bool := false) : Bool :=
+  !vervallen && grond.any (fun g => !isVerjaard g.laatsteDag op) && termijnGesteld && redelijk && decide (van ≤ op) && decide (op ≤ tot)
 
 /-- **De borg schort alleen op binnen de termijn. Zonder een redelijke termijn, of zonder grond, schort hij niet op.** -/
 theorem art7_852_lid2_termijn :
@@ -156,6 +157,8 @@ theorem art7_852_lid2_termijn :
     art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 21 = false ∧
     art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 9 = false ∧
     art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true false 10 20 15 = false ∧
+    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) false true 10 20 15 = false ∧
+    art7_852_lid2_schorten (some (.bedrogDwalingOfBenadeling none)) true true 10 20 15 true = false ∧
     art7_852_lid2_schorten none true true 10 20 15 = false := by decide
 
 /-- **Is de vernietigingsgrond verjaard, dan schort de borg niet meer op, ook niet binnen de termijn.** -/
@@ -171,16 +174,16 @@ theorem art7_852_lid2_verweerBlijft (g : Vernietigingsgrond) (e van tot op : Dag
       Vernietigingspoging.slaagt { weg := .verweer, grond := g, op := op } = true :=
   ⟨art7_852_lid2_verjaard g e van tot op h hop, (art3_51_schild g op e h hop ha).2.2⟩
 
-/-- Art. 7:852 lid 3: "Zolang de hoofdschuldenaar bevoegdelijk de nakoming van zijn verbintenis jegens de schuldeiser opschort, is ook de borg bevoegd de nakoming van zijn verbintenis op te schorten." Dat is dezelfde grond en hetzelfde beletsel als bij de hoofdschuldenaar (art. 6:52, 6:262–6:263, `Opschortingsgrond.magOpschorten`). -/
+/-- Art. 7:852 lid 3: "Zolang de hoofdschuldenaar bevoegdelijk de nakoming van zijn verbintenis jegens de schuldeiser opschort, is ook de borg bevoegd de nakoming van zijn verbintenis op te schorten." Dat is dezelfde grond en hetzelfde beletsel als bij de hoofdschuldenaar (art. 6:52, 6:262–6:263, `Opschortingsgrond.magOpschorten`). `hoofdSchortOp`: hij schort ook werkelijk op; dat hij het zou mogen, is niet genoeg. -/
 @[artikel "7:852" 3]
-def art7_852_lid3_schorten (hoofdGrond : Opschortingsgrond) (hoofdBeletsel : Opschortingsbeletsel) : Bool :=
-  hoofdGrond.magOpschorten hoofdBeletsel
+def art7_852_lid3_schorten (hoofdSchortOp : Bool) (hoofdGrond : Opschortingsgrond) (hoofdBeletsel : Opschortingsbeletsel) : Bool :=
+  hoofdSchortOp && hoofdGrond.magOpschorten hoofdBeletsel
 
-/-- **De borg mag pas opschorten als de hoofdschuldenaar dat bevoegdelijk mag.** Schuldeisersverzuim, of een vordering zonder samenhang, laat ook de borg niet opschorten. -/
+/-- **De borg mag pas opschorten als de hoofdschuldenaar dat bevoegdelijk doet.** Schuldeisersverzuim, of een vordering zonder samenhang, laat ook de borg niet opschorten. -/
 theorem art7_852_lid3_meeOpschorten :
-    art7_852_lid3_schorten (.algemeen true true) {} = true ∧
-    art7_852_lid3_schorten (.algemeen true true) { schuldeisersverzuim := true } = false ∧
-    art7_852_lid3_schorten (.algemeen true false) {} = false := by decide
+    art7_852_lid3_schorten true (.algemeen true true) {} = true ∧
+    art7_852_lid3_schorten true (.algemeen true true) { schuldeisersverzuim := true } = false ∧ art7_852_lid3_schorten false (.algemeen true true) {} = false ∧
+    art7_852_lid3_schorten true (.algemeen true false) {} = false := by decide
 
 /-! ### De verjaring (art. 7:853) -/
 
@@ -203,16 +206,18 @@ theorem art7_851_lid1_afhankelijk (e : Dag) :
 
 /-! ### Schadevergoeding in plaats van de prestatie (art. 7:854) -/
 
-/-- Art. 7:854: "Strekt de verbintenis van de hoofdschuldenaar tot iets anders dan tot betaling van een geldsom, dan geldt de borgtocht voor de vordering tot schadevergoeding in geld, verschuldigd op grond van niet-nakoming van die verbintenis, tenzij uitdrukkelijk anders is bedongen." De schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`); de vorm in geld (art. 6:103) blijft buiten beschouwing. Bij een geldsom zegt dit artikel niets. -/
+/-- Art. 7:854: "Strekt de verbintenis van de hoofdschuldenaar tot iets anders dan tot betaling van een geldsom, dan geldt de borgtocht voor de vordering tot schadevergoeding in geld, verschuldigd op grond van niet-nakoming van die verbintenis, tenzij uitdrukkelijk anders is bedongen." De schadeplicht is die van art. 6:74 (`Tekortkoming.schadeplichtig`); de vorm in geld (art. 6:103) blijft buiten beschouwing. Bij een geldsom zegt dit artikel niets. Komt de hoofdschuldenaar te laat alsnog na, dan blijft de schade over de dagen van zijn verzuim verschuldigd (art. 6:85) en blijft de borg daarvoor instaan. -/
 @[artikel "7:854"]
 def art7_854_dekt (t : Tekortkoming) (d : Dag) (geldsom uitdrukkelijkAnders : Bool) : Bool :=
-  !geldsom && !uitdrukkelijkAnders && t.schadeplichtig d
+  !geldsom && !uitdrukkelijkAnders && (t.schadeplichtig d || t.nagekomen.any fun n => decide (n ≤ d) && t.schadeplichtig (n - 1))
 
-/-- **Bij een niet-geldsom verbintenis dekt de borgtocht de schade wegens niet-nakoming, tenzij uitdrukkelijk anders is bedongen. Een geldsom valt hier niet onder, en schade zonder toerekening (overmacht) ook niet.** -/
+/-- **Bij een niet-geldsom verbintenis dekt de borgtocht de schade wegens niet-nakoming, tenzij uitdrukkelijk anders is bedongen. Een geldsom valt hier niet onder, en schade zonder toerekening (overmacht) ook niet. Levert de hoofdschuldenaar te laat, dan dekt zij nog de schade van de vertraging.** -/
 theorem art7_854_schade :
     art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] } 12 false false = true ∧
     art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] } 12 true false = false ∧
     art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] } 12 false true = false ∧
+    art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9], nagekomen := some 20 } 25 false false = true ∧
+    art7_854_dekt { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9], nagekomen := some 10 } 25 false false = false ∧
     art7_854_dekt { opeisbaar := 10, gronden := [.termijn 9] } 12 false false = false := by decide
 
 /-! ### Pas na tekortkoming, en de mededeling aan de borg (art. 7:855) -/
@@ -232,87 +237,100 @@ theorem art7_855_lid1_tekort :
 def Ingebrekestelling.bezorgdOp : Ingebrekestelling → Option Dag
   | .aanmaning _ b _ _ | .aansprakelijkstelling _ b _ _ => b.werktOp
 
-/-- Art. 7:855 lid 2: de schuldeiser die de hoofdschuldenaar "overeenkomstig artikel 82 van Boek 6 in gebreke stelt, is verplicht hiervan tegelijkertijd de borg mededeling te doen". `i` is die ingebrekestelling; één die verzuim geeft (`verzuimVanaf`) is overeenkomstig art. 6:82. "Tegelijkertijd" is op dagniveau de dag waarop zij werkt (`bezorgdOp`). `borgMedeOp`: de dag waarop de borg de mededeling kreeg. Is er geen ingebrekestelling volgens art. 6:82, dan is er geen plicht. -/
+/-- Art. 7:855 lid 2: de schuldeiser die de hoofdschuldenaar "overeenkomstig artikel 82 van Boek 6 in gebreke stelt, is verplicht hiervan tegelijkertijd de borg mededeling te doen". `i` is die ingebrekestelling; één die verzuim geeft (`verzuimVanaf`) is overeenkomstig art. 6:82. "Tegelijkertijd" is op dagniveau uiterlijk de dag waarop zij werkt (`bezorgdOp`). `borgMedeOp`: de dag waarop de borg de mededeling kreeg. Is er geen ingebrekestelling volgens art. 6:82, dan is er geen plicht. -/
 @[artikel "7:855" 2]
 def art7_855_lid2_voldaan (i : Ingebrekestelling) (borgMedeOp : Option Dag) : Bool :=
   match i.verzuimVanaf, i.bezorgdOp with
-  | some _, some d => borgMedeOp == some d
+  | some _, some d => borgMedeOp.any (decide <| · ≤ d)
   | _, _ => true
 
-/-- **De schuldeiser moet de borg dezelfde dag informeren als de ingebrekestelling werkt; een mondelinge aanmaning brengt die plicht niet mee.** -/
+/-- **De borg moet het weten zodra de ingebrekestelling werkt, en mag het eerder weten; een mondelinge aanmaning brengt die plicht niet mee.** -/
 theorem art7_855_lid2_mededeling :
     let i := Ingebrekestelling.aansprakelijkstelling .schriftelijk ⟨some 10, 10, false, none⟩ true false
-    art7_855_lid2_voldaan i (some 10) = true ∧ art7_855_lid2_voldaan i (some 11) = false ∧
+    art7_855_lid2_voldaan i (some 10) = true ∧ art7_855_lid2_voldaan i (some 9) = true ∧ art7_855_lid2_voldaan i (some 11) = false ∧
     art7_855_lid2_voldaan i none = false ∧
     art7_855_lid2_voldaan (.aansprakelijkstelling .mondeling ⟨some 10, 10, false, none⟩ true false) none = true := by
   decide
 
 /-! ### Rente en kosten (art. 7:856) -/
 
-/-- Art. 7:856 lid 1, uitzondering: de hoofdschuldenaar is krachtens art. 6:83 onder b in verzuim, zonder ingebrekestelling, als zijn verbintenis uit onrechtmatige daad voortvloeit of strekt tot schadevergoeding van art. 6:74 lid 1 en zij niet terstond is nagekomen (`Verzuimgrond.schadevergoeding`). Dat is verzuim van art. 6:81, dus met zijn voorwaarden: de tekortkoming is toerekenbaar, de prestatie staat op die dag nog open, nakoming is niet blijvend onmogelijk, en de schuldeiser is die dag niet zelf in verzuim (art. 6:61 lid 2). Dat toetst `Tekortkoming.inVerzuim` met die ene grond. Het begin is de eerste dag waarop dat verzuim geldt. -/
-@[artikel "7:856" 1]
-def hoofdVerzuim83b (hoofd : Tekortkoming) : Option Dag :=
-  hoofd.gronden.foldr (fun g r => match g with
-    | .schadevergoeding _ =>
-      eerste ((hoofd.begin_ g).filter fun b => ({ hoofd with gronden := [g] } : Tekortkoming).inVerzuim b) r
-    | _ => r) none
+/-- Het tijdvak waarin iemand vóór dag `tot` in verzuim is door een van de gronden die `telt` aanwijst: de eerste dag, en de dag waarop het voorbij is (die telt niet mee). Het begint volgens art. 6:81 (`Tekortkoming.inVerzuim`) en eindigt door nakoming, door
+schuldeisersverzuim (art. 6:61 lid 1) of als nakoming blijvend onmogelijk wordt. -/
+@[artikel "7:856" 1, artikel "6:81", artikel "6:61" 1]
+def Tekortkoming.verzuimtijdvak (t : Tekortkoming) (telt : Verzuimgrond → Bool) (tot : Dag) : Option (Dag × Dag) :=
+  let begin_ := t.gronden.foldr (fun g r =>
+    if telt g then eerste ((t.begin_ g).filter fun d => ({ t with gronden := [g] } : Tekortkoming).inVerzuim d) r else r) none
+  begin_.bind fun b =>
+    let einden := [t.nagekomen, t.schuldeiser.bind fun s => if s.grond.geldt then some s.van else none, t.onmogelijk.map (·.sinds)]
+    let einde := einden.foldr (fun c r => min r ((c.filter (decide <| b < ·)).getD tot)) tot
+    if b < einde then some (b, einde) else none
 
-/-- Art. 7:856 lid 1: de borg is rente verschuldigd "over het tijdvak dat hijzelf in verzuim is", tenzij de hoofdschuldenaar krachtens art. 6:83 onder b in verzuim is; dan telt ook dat tijdvak mee. Het begin is het eerste van beide (`eerste`). -/
-@[artikel "7:856" 1]
-def art7_856_lid1_renteVanaf (borg hoofd : Tekortkoming) : Option Dag :=
-  eerste borg.eersteVerzuimdag (hoofdVerzuim83b hoofd)
+/-- Art. 7:856 lid 1, uitzondering: telt deze verzuimgrond van de hoofdschuldenaar? Alleen die van art. 6:83 onder b: een verbintenis uit onrechtmatige daad of tot schadevergoeding die niet terstond is nagekomen. -/
+@[artikel "7:856" 1, artikel "6:83"]
+def isGrond83b : Verzuimgrond → Bool
+  | .schadevergoeding _ => true
+  | _ => false
 
-/-- Art. 7:856 lid 1: de wettelijke rente over de hoofdsom van de borg (art. 6:119 lid 1, `art6_119_rente`), van het begin uit `art7_856_lid1_renteVanaf` tot en met de dag `tot`. Zonder begin is er geen rente. -/
+/-- Art. 7:856 lid 1: de tijdvakken vóór `tot` waarover de borg rente verschuldigd is: "het tijdvak dat hijzelf in verzuim is", en dat waarin de hoofdschuldenaar "in verzuim is krachtens artikel 83 onder b van Boek 6". Sluiten zij aan of overlappen zij, dan is het er één. -/
+@[artikel "7:856" 1]
+def art7_856_lid1_tijdvakken (borg hoofd : Tekortkoming) (tot : Dag) : List (Dag × Dag) :=
+  match borg.verzuimtijdvak (fun _ => true) tot, hoofd.verzuimtijdvak isGrond83b tot with
+  | some (a, b), some (c, d) => if max a c ≤ min b d then [(min a c, max b d)] else [(a, b), (c, d)]
+  | some t, none | none, some t => [t]
+  | none, none => []
+
+/-- De wettelijke rente (art. 6:119) over een rij tijdvakken. -/
+def renteOver (voet : Dag → Nat) (hoofdsom : Nat) (tijdvakken : List (Dag × Dag)) : Nat :=
+  (tijdvakken.map fun t => art6_119_rente voet hoofdsom t.1 t.2).sum
+
+/-- Art. 7:856 lid 1: de wettelijke rente over de hoofdsom van de borg (art. 6:119 lid 1) over de tijdvakken van `art7_856_lid1_tijdvakken`; dag `tot` telt niet mee. -/
 @[artikel "7:856" 1]
 def art7_856_lid1_rente (voet : Dag → Nat) (hoofdsom : Nat) (borg hoofd : Tekortkoming) (tot : Dag) : Nat :=
-  match art7_856_lid1_renteVanaf borg hoofd with
-  | some van => art6_119_rente voet hoofdsom van tot
-  | none => 0
+  renteOver voet hoofdsom (art7_856_lid1_tijdvakken borg hoofd tot)
 
-/-- **De borg betaalt rente vanaf zijn eigen verzuim, of eerder als de hoofdschuldenaar krachtens art. 6:83 onder b in verzuim is. Is de hoofdschuldenaar op een andere grond in verzuim, dan telt zijn tijdvak niet mee.** -/
-theorem art7_856_lid1_renteVanaf_stel :
-    art7_856_lid1_renteVanaf { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4] } = some 4 ∧
-    art7_856_lid1_renteVanaf { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } = some 10 ∧
-    art7_856_lid1_renteVanaf { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4] } = some 4 ∧
-    art7_856_lid1_renteVanaf { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } = none := by
+/-- Een verbintenis die door schuld niet is nagekomen, voor de voorbeelden. -/
+private def nietNagekomen (opeisbaar : Dag) (g : Verzuimgrond) : Tekortkoming := { opeisbaar := opeisbaar, oorzaak := { schuld := true }, gronden := [g] }
+
+/-- **De borg betaalt rente over zijn eigen verzuim, en over dat van de hoofdschuldenaar alleen als die schadevergoeding schuldig is (art. 6:83 onder b).** Is de hoofdschuldenaar op een andere grond in verzuim, dan telt zijn tijdvak niet mee. -/
+theorem art7_856_lid1_tijdvakken_stel :
+    art7_856_lid1_tijdvakken (nietNagekomen 10 (.termijn 9)) (nietNagekomen 0 (.schadevergoeding 4)) 20 = [(4, 20)] ∧
+    art7_856_lid1_tijdvakken (nietNagekomen 10 (.termijn 9)) (nietNagekomen 0 (.termijn 4)) 20 = [(10, 20)] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } (nietNagekomen 0 (.schadevergoeding 4)) 20 = [(4, 20)] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } (nietNagekomen 0 (.termijn 4)) 20 = [] ∧
+    art7_856_lid1_tijdvakken (nietNagekomen 10 (.termijn 9)) (nietNagekomen 0 (.termijn 4)) 10 = [] := by
   decide
 
-/-- **Een schadevergoedingsverzuim van de hoofdschuldenaar telt niet mee als zijn schuldeiser op die dag zelf in verzuim is, of als nakoming blijvend onmogelijk is (art. 6:61 lid 2, 6:81). Is het schuldeisersverzuim eerder geëindigd, dan telt het verzuim wel.** -/
-@[artikel "7:856" 1, artikel "6:61" 2, artikel "6:83"]
-theorem art7_856_lid1_hoofdVerzuimVoorwaarden :
-    art7_856_lid1_renteVanaf { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4],
-          schuldeiser := some ⟨.verhindering true true, 2, none⟩ } = none ∧
-    art7_856_lid1_renteVanaf { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4],
-          schuldeiser := some ⟨.verhindering true true, 2, some 3⟩ } = some 4 ∧
-    art7_856_lid1_renteVanaf { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4],
-          onmogelijk := some { sinds := 4 } } = none := by
+/-- **De rente stopt als het verzuim stopt**: bij betaling, als de schuldeiser zelf in verzuim raakt, of als nakoming blijvend onmogelijk wordt. Wie op tijd betaalde, is nooit in verzuim geweest. Twee losse tijdvakken blijven los. -/
+@[artikel "7:856" 1, artikel "6:61" 1, artikel "6:81"]
+theorem art7_856_lid1_einde : let h := nietNagekomen 0 (.schadevergoeding 4); let b := nietNagekomen 10 (.termijn 9)
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } { h with nagekomen := some 8 } 20 = [(4, 8)] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } { h with schuldeiser := some ⟨.verhindering true true, 6, none⟩ } 20 = [(4, 6)] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } { h with schuldeiser := some ⟨.verhindering true true, 2, none⟩ } 20 = [] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } { h with schuldeiser := some ⟨.verhindering true true, 2, some 3⟩ } 20 = [(4, 20)] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } { h with schuldeiser := some ⟨.verhindering true false, 6, none⟩ } 20 = [(4, 20)] ∧
+    art7_856_lid1_tijdvakken { opeisbaar := 10 } { h with onmogelijk := some { sinds := 7 } } 20 = [(4, 7)] ∧
+    art7_856_lid1_tijdvakken { b with nagekomen := some 8 } (nietNagekomen 0 (.termijn 4)) 20 = [] ∧
+    art7_856_lid1_tijdvakken b { h with nagekomen := some 8 } 20 = [(10, 20), (4, 8)] ∧
+    art7_856_lid1_tijdvakken b { h with nagekomen := some 10 } 20 = [(4, 20)] := by
   decide
 
 /-- **De rente van de borg is die van art. 6:119 over het tijdvak van art. 7:856, en nul zonder tijdvak.** -/
-theorem art7_856_lid1_rente_bedrag (voet : Dag → Nat) (hoofdsom tot : Nat) :
-    art7_856_lid1_rente voet hoofdsom { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4] } tot =
-      art6_119_rente voet hoofdsom 4 tot ∧
-    art7_856_lid1_rente voet hoofdsom { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } tot = 0 :=
-  ⟨rfl, rfl⟩
+theorem art7_856_lid1_rente_bedrag (voet : Dag → Nat) (hoofdsom : Nat) :
+    art7_856_lid1_rente voet hoofdsom (nietNagekomen 10 (.termijn 9)) (nietNagekomen 0 (.schadevergoeding 4)) 20 = art6_119_rente voet hoofdsom 4 20 ∧
+    art7_856_lid1_rente voet hoofdsom { opeisbaar := 10 } (nietNagekomen 0 (.termijn 4)) 20 = 0 := by
+  have h1 : art7_856_lid1_tijdvakken (nietNagekomen 10 (.termijn 9)) (nietNagekomen 0 (.schadevergoeding 4)) 20 = [(4, 20)] := by decide
+  have h2 : art7_856_lid1_tijdvakken { opeisbaar := 10 } (nietNagekomen 0 (.termijn 4)) 20 = [] := by decide
+  simp [art7_856_lid1_rente, renteOver, h1, h2]
 
-/-- Art. 7:856 lid 2: de borg is gehouden de kosten van rechtsvervolging van de hoofdschuldenaar te vergoeden, "indien hij tijdig door mededeling van het voornemen tot rechtsvervolging in de gelegenheid is gesteld deze kosten te voorkomen". Tijdig: de mededeling is gedaan vóór de dag waarop de kosten zijn gemaakt (`kostenOp`); op dezelfde dag is het te laat. `kosten` is invoer. -/
+/-- Art. 7:856 lid 2: de borg is gehouden de kosten van rechtsvervolging van de hoofdschuldenaar te vergoeden, "indien hij tijdig door mededeling van het voornemen tot rechtsvervolging in de gelegenheid is gesteld deze kosten te voorkomen". De mededeling is gedaan vóór de dag waarop de kosten zijn gemaakt (`kostenOp`), en zo vroeg dat hij ze kon voorkomen (`genoegTijd`: "tijdig", open norm). `kosten` is invoer. -/
 @[artikel "7:856" 2]
-def art7_856_lid2_kosten (kosten : Nat) (mededelingOp : Option Dag) (kostenOp : Dag) : Nat :=
-  if mededelingOp.any (· < kostenOp) then kosten else 0
+def art7_856_lid2_kosten (kosten : Nat) (mededelingOp : Option Dag) (kostenOp : Dag) (genoegTijd : Bool) : Nat :=
+  if mededelingOp.any (· < kostenOp) && genoegTijd then kosten else 0
 
-/-- **De borg betaalt de kosten alleen als hij vóór die kosten is gewaarschuwd. Op dezelfde dag, of helemaal niet, betaalt hij niets.** -/
+/-- **De borg betaalt de kosten alleen als hij zo tijdig is gewaarschuwd dat hij ze kon voorkomen. Anders, of zonder waarschuwing, betaalt hij niets.** -/
 theorem art7_856_lid2_tijdig :
-    art7_856_lid2_kosten 500 (some 3) 5 = 500 ∧ art7_856_lid2_kosten 500 (some 5) 5 = 0 ∧
-    art7_856_lid2_kosten 500 none 5 = 0 := by decide
+    art7_856_lid2_kosten 500 (some 3) 5 true = 500 ∧ art7_856_lid2_kosten 500 (some 5) 5 true = 0 ∧
+    art7_856_lid2_kosten 500 (some 4) 5 false = 0 ∧ art7_856_lid2_kosten 500 none 5 true = 0 := by decide
 
 /-! ## Afdeling 2: borgtocht buiten beroep of bedrijf (art. 7:857–7:864) -/
 
@@ -346,70 +364,75 @@ theorem art7_857_scope :
 
 /-! ### Het maximum (art. 7:858) -/
 
-/-- Art. 7:858 lid 1: is het bedrag van de verbintenis van de hoofdschuldenaar op het aangaan niet vast, dan is de borgtocht slechts geldig voor zover een in geld uitgedrukt maximum is overeengekomen (`maximum`, in centen). `vastBedrag` is invoer. -/
+/-- Art. 7:858 lid 1: is het bedrag van de verbintenis van de hoofdschuldenaar op het aangaan niet vast, dan is de borgtocht slechts geldig voor zover een in geld uitgedrukt maximum is overeengekomen (`maximum`, in centen). `vastBedrag` is invoer. Dat geldt alleen voor een borg van art. 7:857 (`scope`). -/
 @[artikel "7:858" 1]
-def art7_858_lid1_geldig (vastBedrag : Bool) (maximum : Option Nat) : Bool :=
-  vastBedrag || maximum.isSome
+def art7_858_lid1_geldig (scope vastBedrag : Bool) (maximum : Option Nat) : Bool :=
+  !scope || vastBedrag || maximum.isSome
 
-/-- Art. 7:858 lid 1: het deel van de hoofdsom waarvoor de borg geldig instaat. Bij een vast bedrag de hele hoofdsom; anders het maximum, en zonder maximum niets. -/
+/-- Art. 7:858 lid 1: het deel van de hoofdsom waarvoor de borg geldig instaat: niet meer dan een afgesproken maximum, ook als het bedrag vaststaat. Zonder maximum de hele hoofdsom, of niets als de borgtocht zonder maximum niet geldig is. -/
 @[artikel "7:858" 1]
-def art7_858_lid1_hoofdsom (vastBedrag : Bool) (maximum : Option Nat) (hoofdsom : Nat) : Nat :=
-  if vastBedrag then hoofdsom else match maximum with
-    | some m => min m hoofdsom
-    | none => 0
+def art7_858_lid1_hoofdsom (scope vastBedrag : Bool) (maximum : Option Nat) (hoofdsom : Nat) : Nat :=
+  if art7_858_lid1_geldig scope vastBedrag maximum then min (maximum.getD hoofdsom) hoofdsom else 0
 
 /-- Art. 7:858 lid 2: rente en kosten, verschuldigd volgens art. 7:856, "kunnen ongeacht dit maximum worden gevorderd". Leeskeuze: "ongeacht dit maximum" is gelezen als "ook als er een maximum is", dus zij komen bovenop het deel van lid 1. Bij een borgtocht die niet geldig is (lid 1) geeft de regel nul; de andere lezing, dat rente en kosten ook dan verschuldigd blijven, staat in de moduledoc. `rente` en `kosten` komen uit art. 7:856 lid 1 en lid 2. -/
 @[artikel "7:858" 2]
-def art7_858_lid2_vordering (vastBedrag : Bool) (maximum : Option Nat) (hoofdsom rente kosten : Nat) : Nat :=
-  if art7_858_lid1_geldig vastBedrag maximum then
-    art7_858_lid1_hoofdsom vastBedrag maximum hoofdsom + rente + kosten
+def art7_858_lid2_vordering (scope vastBedrag : Bool) (maximum : Option Nat) (hoofdsom rente kosten : Nat) : Nat :=
+  if art7_858_lid1_geldig scope vastBedrag maximum then
+    art7_858_lid1_hoofdsom scope vastBedrag maximum hoofdsom + rente + kosten
   else 0
 
-/-- **Een niet-vast bedrag vraagt een in geld uitgedrukt maximum, en de borg staat niet in voor meer dan dat. Een vast bedrag heeft geen maximum nodig.** -/
+/-- **Een particulier die borg staat voor een bedrag dat nog niet vaststaat, zit nergens aan vast zonder maximum in geld.** Een afgesproken maximum telt altijd, ook bij een vast bedrag. -/
 theorem art7_858_lid1_maximum :
-    art7_858_lid1_geldig false (some 500) = true ∧ art7_858_lid1_geldig false none = false ∧
-    art7_858_lid1_geldig true none = true ∧
-    art7_858_lid1_hoofdsom false (some 500) 800 = 500 ∧ art7_858_lid1_hoofdsom false (some 500) 300 = 300 ∧
-    art7_858_lid1_hoofdsom false none 800 = 0 ∧ art7_858_lid1_hoofdsom true none 800 = 800 := by
+    art7_858_lid1_geldig true false (some 500) = true ∧ art7_858_lid1_geldig true false none = false ∧
+    art7_858_lid1_geldig true true none = true ∧
+    art7_858_lid1_hoofdsom true false (some 500) 800 = 500 ∧ art7_858_lid1_hoofdsom true false (some 500) 300 = 300 ∧
+    art7_858_lid1_hoofdsom true false none 800 = 0 ∧ art7_858_lid1_hoofdsom true true none 800 = 800 ∧
+    art7_858_lid1_hoofdsom true true (some 500) 800 = 500 := by
   decide
+
+/-- **Een bank die borg staat zonder maximum, staat voor alles in**: buiten art. 7:857 geldt de eis niet. -/
+theorem art7_858_bank (hoofdsom : Nat) : art7_858_lid1_geldig (art7_857_van_toepassing false true none) false none = true ∧
+    art7_858_lid1_hoofdsom (art7_857_van_toepassing false true none) false none hoofdsom = hoofdsom := by
+  have h : art7_857_van_toepassing false true none = false := by decide
+  simp [art7_858_lid1_hoofdsom, art7_858_lid1_geldig, h]
 
 /-- **Rente en kosten gaan buiten het maximum: bij 500 maximum, een hoofdsom van 800, 20 rente en 15 kosten is de vordering 535. Zonder geldig maximum vordert niemand er iets over.** -/
 theorem art7_858_lid2_buitenMaximum :
-    art7_858_lid2_vordering false (some 500) 800 20 15 = 535 ∧
-    art7_858_lid2_vordering false none 800 20 15 = 0 ∧
-    art7_858_lid2_vordering true none 800 20 15 = 835 := by
+    art7_858_lid2_vordering true false (some 500) 800 20 15 = 535 ∧
+    art7_858_lid2_vordering true false none 800 20 15 = 0 ∧
+    art7_858_lid2_vordering true true none 800 20 15 = 835 := by
   decide
 
 /-- **De rente van art. 7:856 loopt over het gekapte bedrag en komt bovenop het maximum: de vordering is het gekapte bedrag plus die rente.** -/
 theorem art7_858_lid2_renteOverGekapt (voet : Dag → Nat) (m hoofdsom tot : Nat) (borg hoofd : Tekortkoming) :
-    art7_858_lid2_vordering false (some m) hoofdsom
-        (art7_856_lid1_rente voet (art7_858_lid1_hoofdsom false (some m) hoofdsom) borg hoofd tot) 0 =
-      art7_858_lid1_hoofdsom false (some m) hoofdsom +
-        art7_856_lid1_rente voet (art7_858_lid1_hoofdsom false (some m) hoofdsom) borg hoofd tot := by
+    art7_858_lid2_vordering true false (some m) hoofdsom
+        (art7_856_lid1_rente voet (art7_858_lid1_hoofdsom true false (some m) hoofdsom) borg hoofd tot) 0 =
+      min m hoofdsom + art7_856_lid1_rente voet (min m hoofdsom) borg hoofd tot := by
   simp [art7_858_lid2_vordering, art7_858_lid1_geldig, art7_858_lid1_hoofdsom]
 
 /-! ### Het bewijs (art. 7:859) -/
 
-/-- Art. 7:859 lid 1: tegenover de borg wordt de borgtocht slechts bewezen door een door hem ondertekend geschrift. `ondertekend`: zo'n geschrift is er. -/
-@[artikel "7:859" 1]
-def art7_859_lid1_bewezen (ondertekend : Bool) : Bool := ondertekend
+/-- Het bewijs dat er van een borgtocht is, of van de overeenkomst die tot het aangaan ervan verplicht (art. 7:859). -/
+@[artikel "7:859" 1, artikel "7:859" 2, artikel "7:859" 3]
+structure Borgbewijs where
+  /-- Lid 1: een door de borg ondertekend geschrift. -/
+  doorBorgOndertekend : Bool := false
+  /-- Ander bewijs, zoals getuigen of een geschrift van iemand anders. -/
+  anderBewijs : Bool := false
+  /-- Lid 2: vast staat dat de borg de verbintenis van de hoofdschuldenaar geheel of gedeeltelijk is nagekomen. -/
+  geheelOfDeelsNagekomen : Bool := false
+  deriving DecidableEq, Repr
 
-/-- Art. 7:859 lid 2: staat vast dat de borg de verbintenis van de hoofdschuldenaar geheel of gedeeltelijk is nagekomen, dan kan de borgtocht door alle middelen worden bewezen. `nagekomen`: die nakoming staat vast; `andersBewezen`: er is ander bewijs dan het geschrift. -/
-@[artikel "7:859" 2]
-def art7_859_lid2_alleMiddelen (nagekomen andersBewezen : Bool) : Bool := nagekomen && andersBewezen
+/-- Art. 7:859 lid 1 tot en met 3: is de borgtocht, of de verplichting om haar aan te gaan, bewezen? "Tegenover de borg" (`tegenDeBorg`) alleen door zijn ondertekend geschrift, of na nakoming door alle middelen. Beroept de borg zelf zich erop, of valt hij niet onder art. 7:857 (`scope`), dan telt elk bewijs. -/
+@[artikel "7:859" 1, artikel "7:859" 2, artikel "7:859" 3]
+def Borgbewijs.voldoet (b : Borgbewijs) (scope tegenDeBorg : Bool) : Bool :=
+  b.doorBorgOndertekend || (b.anderBewijs && (b.geheelOfDeelsNagekomen || !(scope && tegenDeBorg)))
 
-/-- Art. 7:859 lid 3: voor het bewijs van de overeenkomst die tot het aangaan van de borgtocht verplicht, geldt dezelfde eis als lid 1, en bij nakoming dezelfde vrijheid als lid 2. -/
-@[artikel "7:859" 3]
-def art7_859_lid3_verplichting (ondertekend nagekomen andersBewezen : Bool) : Bool :=
-  art7_859_lid1_bewezen ondertekend || art7_859_lid2_alleMiddelen nagekomen andersBewezen
-
-/-- **Zonder geschrift is er geen bewijs tenzij de borg (ook gedeeltelijk) heeft nagekomen. Bij nakoming telt elk ander bewijs; zonder nakoming telt het niet, ook niet met een geschrift van iemand anders.** -/
+/-- **Tegen een particuliere borg telt zonder zijn handtekening geen enkel bewijs, tot hij zelf iets heeft betaald.** Beroept hij zichzelf op de borgtocht, of is hij een bank, dan telt ook ander bewijs. -/
 theorem art7_859_bewijs :
-    art7_859_lid1_bewezen true = true ∧
-    art7_859_lid3_verplichting false false true = false ∧
-    art7_859_lid3_verplichting false true true = true ∧
-    art7_859_lid3_verplichting false true false = false ∧
-    art7_859_lid3_verplichting true false false = true := by
+    ({ doorBorgOndertekend := true } : Borgbewijs).voldoet true true = true ∧ ({ anderBewijs := true } : Borgbewijs).voldoet true true = false ∧
+    ({ anderBewijs := true, geheelOfDeelsNagekomen := true } : Borgbewijs).voldoet true true = true ∧ ({ geheelOfDeelsNagekomen := true } : Borgbewijs).voldoet true true = false ∧
+    ({ anderBewijs := true } : Borgbewijs).voldoet true false = true ∧ ({ anderBewijs := true } : Borgbewijs).voldoet false true = true := by
   decide
 
 /-! ### De voorwaarden van de borg (art. 7:860) -/
@@ -420,33 +443,34 @@ structure BorgVoorwaarde where
   betreftBewijs : Bool
   deriving DecidableEq, Repr
 
-/-- Art. 7:860: de borg is aan een voorwaarde gebonden, tenzij zij bezwarender is dan die van de hoofdschuldenaar, en niet over het bewijs gaat. -/
+/-- Art. 7:860: de borg is aan een voorwaarde gebonden, tenzij zij bezwarender is dan die van de hoofdschuldenaar, en niet over het bewijs gaat. Is alleen een deel zwaarder ("voor zover"), zoals tien procent rente tegenover zes, dan is hij aan dat meerdere niet gebonden; geef zo'n voorwaarde in als twee. -/
 @[artikel "7:860"]
-def art7_860_gebonden (v : BorgVoorwaarde) : Bool := !v.zwaarderDanHoofd || v.betreftBewijs
+def art7_860_gebonden (scope : Bool) (v : BorgVoorwaarde) : Bool := !scope || !v.zwaarderDanHoofd || v.betreftBewijs
 
-/-- **Een zwaardere voorwaarde bindt de borg niet, behalve een over het bewijs van de hoofdverbintenis. Een voorwaarde die niet zwaarder is, bindt hem altijd.** -/
+/-- **Een zwaardere voorwaarde bindt de borg niet, behalve een over het bewijs van de hoofdverbintenis. Een voorwaarde die niet zwaarder is, bindt hem altijd, en een bank is ook aan een zwaardere gebonden.** -/
 theorem art7_860_zwaarder :
-    art7_860_gebonden ⟨true, false⟩ = false ∧ art7_860_gebonden ⟨true, true⟩ = true ∧
-    art7_860_gebonden ⟨false, false⟩ = true ∧ art7_860_gebonden ⟨false, true⟩ = true := by
+    art7_860_gebonden true ⟨true, false⟩ = false ∧ art7_860_gebonden true ⟨true, true⟩ = true ∧
+    art7_860_gebonden true ⟨false, false⟩ = true ∧ art7_860_gebonden true ⟨false, true⟩ = true ∧ art7_860_gebonden false ⟨true, false⟩ = true := by
   decide
 
 /-! ### Opzegging voor toekomstige verbintenissen (art. 7:861) -/
 
-/-- Art. 7:861 lid 1: een borgtocht voor toekomstige verbintenissen (`zalKrijgen`) kan worden opgezegd: a. te allen tijde zonder bepaalde duur; b. na vijf jaren met bepaalde duur, gerekend vanaf de dag van aangaan (`aangegaan`); de vijfde verjaardag zelf telt mee. `opzegOp`: de dag van opzegging. Voor een bestaande verbintenis (`heeft`) geeft lid 1 geen recht. Leeskeuze: de vijfde verjaardag zelf telt mee; de andere lezing, pas de dag erna, staat in de moduledoc. De ATW-regel over het tellen van jaren is niet gecontroleerd (de tekst staat niet in bw-bron). -/
+/-- Art. 7:861 lid 1: een borgtocht voor toekomstige verbintenissen (`zalKrijgen`) kan worden opgezegd: a. te allen tijde zonder bepaalde duur; b. na vijf jaren met bepaalde duur, gerekend vanaf de dag van aangaan (`aangegaan`); de vijfde verjaardag zelf telt mee. `opzegOp`: de dag van opzegging. Voor een bestaande verbintenis (`heeft`) geeft lid 1 geen recht. Leeskeuze: de vijfde verjaardag zelf telt mee; de andere lezing, pas de dag erna, staat in de moduledoc. Buiten art. 7:857 (`scope`) geeft lid 1 geen recht. -/
 @[artikel "7:861" 1]
-def art7_861_lid1_opzegbaar (b : Borgtocht) (bepaaldeDuur : Bool) (aangegaan opzegOp : Dag) : Bool :=
-  match b.hoofd with
+def art7_861_lid1_opzegbaar (scope : Bool) (b : Borgtocht) (bepaaldeDuur : Bool) (aangegaan opzegOp : Dag) : Bool :=
+  scope && match b.hoofd with
   | .heeft => false
   | .zalKrijgen => !bepaaldeDuur || decide (Kalender.jarenLater aangegaan 5 ≤ opzegOp)
 
 /-- **Zonder bepaalde duur kan een borgtocht voor toekomstige verbintenissen altijd worden opgezegd; met bepaalde duur pas vanaf de vijfde verjaardag. Voor een bestaande verbintenis geeft lid 1 geen recht.** -/
 theorem art7_861_lid1_opzegging (a o : Dag) :
-    art7_861_lid1_opzegbaar { hoofd := .zalKrijgen } false a o = true ∧
-    (art7_861_lid1_opzegbaar { hoofd := .zalKrijgen } true a o = true ↔ Kalender.jarenLater a 5 ≤ o) ∧
-    art7_861_lid1_opzegbaar { hoofd := .heeft } true a o = false := by
+    art7_861_lid1_opzegbaar true { hoofd := .zalKrijgen } false a o = true ∧
+    (art7_861_lid1_opzegbaar true { hoofd := .zalKrijgen } true a o = true ↔ Kalender.jarenLater a 5 ≤ o) ∧
+    art7_861_lid1_opzegbaar true { hoofd := .heeft } true a o = false ∧ art7_861_lid1_opzegbaar true { hoofd := .heeft } false a o = false ∧
+    art7_861_lid1_opzegbaar false { hoofd := .zalKrijgen } false a o = false := by
   simp [art7_861_lid1_opzegbaar]
 
-/-- Art. 7:861 lid 2: na de opzegging duurt de borgtocht voor de reeds ontstane verbintenissen voort. `opzegOp`: de dag van opzegging (`none`: niet opgezegd); `ontstaan`: de dag waarop de verbintenis ontstond. Reeds ontstaan is: vóór de dag van opzegging. -/
+/-- Art. 7:861 lid 2: na de opzegging duurt de borgtocht voor de reeds ontstane verbintenissen voort. `opzegOp`: de dag van opzegging (`none`: niet opgezegd); `ontstaan`: de dag waarop de verbintenis ontstond. Reeds ontstaan is: vóór de dag van opzegging. Of de opzegging geldig was, beslist lid 1; een ongeldige opzegging telt hier niet als opzegging. -/
 @[artikel "7:861" 2]
 def art7_861_lid2_voortduur (opzegOp : Option Dag) (ontstaan : Dag) : Bool :=
   opzegOp.all fun d => decide (ontstaan < d)
@@ -457,63 +481,63 @@ theorem art7_861_lid2_grens :
     art7_861_lid2_voortduur none 50 = true := by
   decide
 
-/-- Art. 7:861 lid 3: een borg is niet verbonden voor toekomstige schadevergoeding waarvoor de hoofdschuldenaar aansprakelijk is, voor zover de schuldeiser die schade door een redelijk toezicht had kunnen voorkomen. `toekomstig` en `schadeAansprakelijk`: invoer; `schade`: het bedrag; `voorkombaar`: het deel dat de schuldeiser had kunnen voorkomen (open norm: invoer). Het gebonden bedrag is wat overblijft. -/
-@[artikel "7:861" 3]
-def art7_861_lid3_gebonden (toekomstig schadeAansprakelijk : Bool) (schade voorkombaar : Nat) : Nat :=
-  if toekomstig && schadeAansprakelijk then schade - voorkombaar else schade
+/-- Art. 7:861 lid 3: een borg is niet verbonden voor toekomstige schadevergoeding waarvoor de hoofdschuldenaar aansprakelijk is, voor zover de schuldeiser die schade door een redelijk toezicht had kunnen voorkomen. `toekomstig` en `hoofdAansprakelijk`: invoer; `schade`: het bedrag; `voorkombaar`: het deel dat de schuldeiser had kunnen voorkomen (open norm: invoer). Het gebonden bedrag is wat overblijft.
+Is de hoofdschuldenaar niet aansprakelijk, dan is er niets om voor in te staan (art. 7:851 lid 1). -/
+@[artikel "7:861" 3, artikel "7:851" 1]
+def art7_861_lid3_gebonden (scope toekomstig hoofdAansprakelijk : Bool) (schade voorkombaar : Nat) : Nat :=
+  if !hoofdAansprakelijk then 0 else if scope && toekomstig then schade - voorkombaar else schade
 
-/-- **De borg is niet gebonden voor het deel van toekomstige schade dat de schuldeiser door redelijk toezicht had kunnen voorkomen. Voor andere schade blijft hij gebonden.** -/
-theorem art7_861_lid3_voorkombaar :
-    art7_861_lid3_gebonden true true 100 30 = 70 ∧ art7_861_lid3_gebonden true true 100 150 = 0 ∧
-    art7_861_lid3_gebonden true false 100 30 = 100 ∧ art7_861_lid3_gebonden false true 100 30 = 100 := by
-  decide
+/-- **De borg hoeft niet op te draaien voor schade die de schuldeiser door beter op te letten had voorkomen, en niet voor schade waarvoor de hoofdschuldenaar zelf niet aansprakelijk is.** Voor schade die al bestond, en voor een bank, geldt de vermindering niet. -/
+theorem art7_861_lid3_voorkombaar (s t : Bool) :
+    art7_861_lid3_gebonden true true true 100 30 = 70 ∧ art7_861_lid3_gebonden true true true 100 150 = 0 ∧
+    art7_861_lid3_gebonden s t false 100 30 = 0 ∧ art7_861_lid3_gebonden true false true 100 30 = 100 ∧ art7_861_lid3_gebonden false true true 100 30 = 100 := by
+  cases s <;> cases t <;> decide
 
 /-- Art. 7:861 lid 4: een borg is niet verbonden voor toekomstige verbintenissen uit een rechtshandeling die de schuldeiser onverplicht heeft verricht, nadat hij bekend was geworden met omstandigheden die het verhaal op de hoofdschuldenaar aanmerkelijk verminderden, tenzij de borg uitdrukkelijk heeft ingestemd of de handeling geen uitstel kon lijden. `bekendOp`: de dag van die bekendheid (`none`: nooit); `verrichtOp`: de dag van de rechtshandeling. "Nadat" is: op een dag vóór die van de rechtshandeling. `toekomstigUitHandeling`, `onverplicht`, `ingestemd` en `geenUitstel` zijn invoer. -/
 @[artikel "7:861" 4]
-def art7_861_lid4_verbonden (toekomstigUitHandeling onverplicht : Bool) (bekendOp : Option Dag) (verrichtOp : Dag)
+def art7_861_lid4_verbonden (scope toekomstigUitHandeling onverplicht : Bool) (bekendOp : Option Dag) (verrichtOp : Dag)
     (ingestemd geenUitstel : Bool) : Bool :=
-  !(toekomstigUitHandeling && onverplicht && bekendOp.any (fun d => decide (d < verrichtOp)) &&
+  !(scope && toekomstigUitHandeling && onverplicht && bekendOp.any (fun d => decide (d < verrichtOp)) &&
     !(ingestemd || geenUitstel))
 
 /-- **Na bekendheid met minder verhaal, bij een onverplichte rechtshandeling, is de borg niet verbonden, tenzij hij heeft ingestemd of uitstel niet kon lijden. Op de dag van bekendheid zelf telt "nadat" niet.** -/
 theorem art7_861_lid4_grenzen :
-    art7_861_lid4_verbonden true true (some 5) 10 false false = false ∧
-    art7_861_lid4_verbonden true true (some 5) 10 true false = true ∧
-    art7_861_lid4_verbonden true true (some 5) 10 false true = true ∧
-    art7_861_lid4_verbonden true true (some 10) 10 false false = true ∧
-    art7_861_lid4_verbonden true true none 10 false false = true ∧
-    art7_861_lid4_verbonden true false (some 5) 10 false false = true ∧
-    art7_861_lid4_verbonden false true (some 5) 10 false false = true := by
+    art7_861_lid4_verbonden true true true (some 5) 10 false false = false ∧
+    art7_861_lid4_verbonden true true true (some 5) 10 true false = true ∧
+    art7_861_lid4_verbonden true true true (some 5) 10 false true = true ∧
+    art7_861_lid4_verbonden true true true (some 10) 10 false false = true ∧
+    art7_861_lid4_verbonden true true true none 10 false false = true ∧
+    art7_861_lid4_verbonden true true false (some 5) 10 false false = true ∧
+    art7_861_lid4_verbonden true false true (some 5) 10 false false = true ∧
+    art7_861_lid4_verbonden false true true (some 5) 10 false false = true := by
   decide
 
 /-! ### Niet ten nadele van de borg (art. 7:862) -/
 
-/-- Art. 7:862, onder a: van de artikelen 852 tot en met 856 en 858 tot en met 861 kan niet ten nadele van de borg worden afgeweken. `artikel`: het nummer van de bepaling die wordt afgeweken (in Boek 7, titel 14); `tenNadeel`: de afwijking is ten nadele van de borg. -/
+/-- Art. 7:862, onder a: van de artikelen 852 tot en met 856 en 858 tot en met 861 kan niet ten nadele van de borg worden afgeweken. `artikel`: het nummer van de bepaling die wordt afgeweken (in Boek 7, titel 14); `tenNadeel`: de afwijking is ten nadele van de borg. Alleen voor een borg van art. 7:857 (`scope`). -/
 @[artikel "7:862"]
-def art7_862_a_verboden (artikel : Nat) (tenNadeel : Bool) : Bool :=
-  tenNadeel && ((decide (852 ≤ artikel) && decide (artikel ≤ 856)) || (decide (858 ≤ artikel) && decide (artikel ≤ 861)))
+def art7_862_a_verboden (scope : Bool) (artikel : Nat) (tenNadeel : Bool) : Bool :=
+  scope && tenNadeel && ((decide (852 ≤ artikel) && decide (artikel ≤ 856)) || (decide (858 ≤ artikel) && decide (artikel ≤ 861)))
 
-/-- **Van 851, 857 en 862 tot en met 864 kan wel worden afgeweken; van 852 tot en met 856 en 858 tot en met 861 niet ten nadele van de borg. Een afwijking die niet ten nadele is, mag altijd.** -/
+/-- **Van 852 tot en met 856 en 858 tot en met 861 kan niet ten nadele van een particuliere borg worden afgeweken; 851, 857 en 862 tot en met 864 noemt onderdeel a niet (voor 864 zie lid 2 daarvan). Een afwijking die niet ten nadele is, mag altijd, en een bank of bv kan van alles afzien.** -/
 theorem art7_862_a_lijst :
-    art7_862_a_verboden 851 true = false ∧ art7_862_a_verboden 852 true = true ∧
-    art7_862_a_verboden 856 true = true ∧ art7_862_a_verboden 857 true = false ∧
-    art7_862_a_verboden 858 true = true ∧ art7_862_a_verboden 861 true = true ∧
-    art7_862_a_verboden 862 true = false ∧ art7_862_a_verboden 864 true = false ∧
-    art7_862_a_verboden 856 false = false := by
+    art7_862_a_verboden true 851 true = false ∧ art7_862_a_verboden true 852 true = true ∧
+    art7_862_a_verboden true 856 true = true ∧ art7_862_a_verboden true 857 true = false ∧
+    art7_862_a_verboden true 858 true = true ∧ art7_862_a_verboden true 861 true = true ∧
+    art7_862_a_verboden true 862 true = false ∧ art7_862_a_verboden true 864 true = false ∧
+    art7_862_a_verboden true 856 false = false ∧ art7_862_a_verboden false 855 true = false := by
   decide
 
-/-- Art. 7:862, onder b: ook de verplichtingen die de schuldeiser krachtens art. 6:154 jegens de borg heeft, mogen niet ten nadele van de borg worden afgeweken. `g`: de subrogatiegrond van art. 6:150, zoals die bij de voldoening geldt (`gaatOver` op dat moment); `bedingUitsluit`: een beding dat die plicht uitsluit. Leeskeuze: het beding is gemaakt bij het aangaan, de grond is die bij de voldoening. Die momenten kunnen verschillen; de regel neemt het moment van de voldoening. De andere lezing, dat de mogelijkheid van subrogatie op het moment van het beding telt, staat in de moduledoc. -/
+/-- Art. 7:862, onder b: ook van de verplichtingen die de schuldeiser krachtens art. 6:154 jegens de borg heeft "met het oog op diens mogelijke subrogatie", kan niet ten nadele van de borg worden afgeweken. Zij gelden jegens elke borg, want wie als borg betaalt, wordt gesubrogeerd (art. 6:12). `raaktPlicht154`: het beding sluit die plichten uit of beperkt ze. -/
 @[artikel "7:862"]
-def art7_862_b_verboden (g : Subrogatiegrond) (bedingUitsluit tenNadeel : Bool) : Bool :=
-  bedingUitsluit && tenNadeel && g.gaatOver
+def art7_862_b_verboden (scope raaktPlicht154 tenNadeel : Bool) : Bool := scope && raaktPlicht154 && tenNadeel
 
-/-- **Een beding dat de plicht van art. 6:154 uitsluit, mag niet ten nadele van de borg zijn. Zonder overgang van de vordering (`geen`) speelt die plicht niet, en telt het beding niet mee.** -/
-theorem art7_862_b_subrogatie :
-    art7_862_b_verboden .eigenGoedVerbonden true true = true ∧
-    art7_862_b_verboden .eigenGoedVerbonden true false = false ∧
-    art7_862_b_verboden .eigenGoedVerbonden false true = false ∧
-    art7_862_b_verboden .geen true true = false := by
-  decide
+/-- **De schuldeiser moet zuinig zijn op de zekerheden waar een betalende borg op rekent, en kan dat bij een particuliere borg niet wegcontracteren.** Dat die borg gesubrogeerd zal worden, volgt uit art. 6:12: hij krijgt de vordering voor wat hij betaalde. -/
+theorem art7_862_b_subrogatie (betaald : Nat) :
+    art7_862_b_verboden true true true = true ∧ art7_862_b_verboden true true false = false ∧
+    art7_862_b_verboden true false true = false ∧ art7_862_b_verboden false true true = false ∧
+    art6_12_subrogatie betaald 0 betaald = betaald := by
+  simp [art7_862_b_verboden, art6_12_subrogatie]
 
 /-! ### Overeenkomsten als een borgtocht (art. 7:863) -/
 
@@ -544,10 +568,21 @@ def art7_864_lid1_vergoeding (geldt afwijkingGeldig : Bool) (voldaan geblokkeerd
   else if afwijkingGeldig then none
   else some (voldaan - geblokkeerd)
 
-/-- Art. 7:864 lid 1, tweede zin: art. 7:861 is tussen opdrachtgever en opdrachtnemer van overeenkomstige toepassing. `geldt`: de voorwaarden van de eerste zin (`art7_864_lid1_geldt`). Leeskeuze: de tweede zin valt onder dezelfde "indien" als de eerste, de naaste lezing; zonder `geldt` geeft deze regel geen opzegrecht (`false`). De andere lezing staat in de moduledoc. Verder dezelfde opzegging als art. 7:861 lid 1, met dezelfde invoer. -/
+/-- Art. 7:864 lid 1, tweede zin: art. 7:861 is tussen opdrachtgever en opdrachtnemer van overeenkomstige toepassing; hier lid 1, de opzegging. `geldt`: de voorwaarden van de eerste zin (`art7_864_lid1_geldt`), zonder geldige afwijking van lid 2. Leeskeuze: de tweede zin valt onder dezelfde "indien" als de eerste, de naaste lezing. De andere lezing staat in de moduledoc. -/
 @[artikel "7:864" 1]
 def art7_864_lid1_opzegbaar (geldt : Bool) (b : Borgtocht) (bepaaldeDuur : Bool) (aangegaan opzegOp : Dag) : Bool :=
-  geldt && art7_861_lid1_opzegbaar b bepaaldeDuur aangegaan opzegOp
+  art7_861_lid1_opzegbaar geldt b bepaaldeDuur aangegaan opzegOp
+
+/-- Art. 7:864 lid 1, tweede zin, met art. 7:861 lid 2 en 4: moet de opdrachtgever ook voor deze verbintenis van de hoofdschuldenaar instaan tegenover de opdrachtnemer? Niet als zij pas na de opzegging ontstond (lid 2), of uit een onverplichte handeling nadat het verhaal bekend slechter was geworden (lid 4, `uitgesloten4`:
+de tegenhanger van `art7_861_lid4_verbonden`). -/
+@[artikel "7:864" 1]
+def art7_864_lid1_verbonden (geldt : Bool) (opzegOp : Option Dag) (ontstaan : Dag) (uitgesloten4 : Bool) : Bool :=
+  !geldt || (art7_861_lid2_voortduur opzegOp ontstaan && !uitgesloten4)
+
+/-- Art. 7:864 lid 1, tweede zin, met art. 7:861 lid 3: het deel van toekomstige schade waarvoor de opdrachtgever tegenover de opdrachtnemer instaat. -/
+@[artikel "7:864" 1]
+def art7_864_lid1_schade (geldt toekomstig hoofdAansprakelijk : Bool) (schade voorkombaar : Nat) : Nat :=
+  art7_861_lid3_gebonden geldt toekomstig hoofdAansprakelijk schade voorkombaar
 
 /-- Art. 7:864 lid 2: van lid 1 kan slechts worden afgeweken bij een door de opdrachtgever ondertekend geschrift dat de aard van de afwijking omschrijft, en als het een opdracht betreft aan een bank of andere instelling die het verstrekken van borgtochten als bedrijf doet. `afgesproken`: er is een afwijking afgesproken. Alle vier moeten gelden. -/
 @[artikel "7:864" 2]
@@ -557,7 +592,7 @@ def art7_864_lid2_afwijkingGeldig (afgesproken ondertekend aardOmschreven aanIns
 /-- **Het geblokkeerde deel is wat de borgtocht van de opdrachtgever boven het maximum zou zijn. Bij een maximum van 500 en een betaling van 800 krijgt de opdrachtnemer 500 terug. Is de opdrachtgever geen persoon onder art. 7:857, dan beperkt de afdeling niets; bij een geldige afwijking geldt de afspraak.** -/
 theorem art7_864_lid1_maximum :
     art7_864_lid1_vergoeding (art7_864_lid1_geldt true true (art7_857_van_toepassing true false none)) false 800
-        (800 - art7_858_lid1_hoofdsom false (some 500) 800) = some 500 ∧
+        (800 - art7_858_lid1_hoofdsom true false (some 500) 800) = some 500 ∧
     art7_864_lid1_vergoeding (art7_864_lid1_geldt true true (art7_857_van_toepassing false false none)) false 800 300 =
       some 800 ∧
     art7_864_lid1_vergoeding (art7_864_lid1_geldt true true (art7_857_van_toepassing true false none)) true 800 300 =
@@ -587,12 +622,18 @@ theorem art7_864_lid1_opzegging (a o : Dag) :
     art7_864_lid1_opzegbaar false { hoofd := .zalKrijgen } false a o = false := by
   simp [art7_864_lid1_opzegbaar, art7_861_lid1_opzegbaar]
 
+/-- **Laat iemand een bank borg staan en zegt hij dat op, dan draait hij niet meer op voor wat de hoofdschuldenaar daarna nog schuldig wordt.** Ook het gebrek aan toezicht en de onverplichte lening van art. 7:861 lid 3 en 4 kan hij de bank tegenwerpen. -/
+theorem art7_864_lid1_als861 : art7_864_lid1_verbonden true (some 10) 12 false = false ∧ art7_864_lid1_verbonden true (some 10) 9 false = true ∧
+    art7_864_lid1_verbonden true none 12 (!art7_861_lid4_verbonden true true true (some 5) 10 false false) = false ∧ art7_864_lid1_verbonden false (some 10) 12 true = true ∧
+    art7_864_lid1_schade true true true 100 30 = 70 ∧ art7_864_lid1_schade false true true 100 30 = 100 := by
+  decide
+
 /-! ## Afdeling 3: de gevolgen tussen hoofdschuldenaar en borg, en tussen borgen (art. 7:865–7:870)
 
 Leeskeuzes, op één plek:
 - Art. 7:865: de aanhef noemt artikel 2 van Boek 6, niet de verhaalsregels van art. 6:10 e.v. Gevolgd is de tekst uit `boek7.xml`: art. 6:2 leden 1 en 2 gelden overeenkomstig voor de betrekking tussen hoofdschuldenaar en borg, en voor die tussen borgen en niet-schuldenaren. De verhaalsregels van art. 6:10 gelden daarnaast via art. 7:850 lid 3 (hoofdelijke verbintenissen), en art. 7:866 lid 1 noemt art. 6:10 uitdrukkelijk. Niet nagegaan: of de aanhef in de officiële bekendmaking zo luidt.
 - Art. 7:866 lid 1: "het gehele bedrag" is hoofdsom, rente en kosten samen, en de grens van `hoofdDeel` geldt op dat totaal (`min(hoofdsom + rente + kosten, hoofdDeel)`). Andere lezing: de grens geldt alleen de hoofdsom, en rente en kosten komen daarbovenop (`min(hoofdsom, hoofdDeel) + rente + kosten`). Het verschil ligt bij een `hoofdDeel` kleiner dan het totaal: bij hoofdsom 800, rente 20, kosten 15 en `hoofdDeel` 500 is de regel 500, de andere lezing 535.
-- Art. 7:866 lid 2: "persoonlijk betreffende omstandigheden" is gelezen als het eigen verzuim van de borg (`eersteVerzuimdag`). Het verhaalbare deel van de rente is het deel vóór dat verzuim. Andere lezing: alleen verzuim dat uit de persoon van de borg voortkomt, niet elk eigen verzuim. De regel maakt dat onderscheid niet.
+- Art. 7:866 lid 2: niet elk eigen verzuim van de borg telt, alleen dat "door hem persoonlijk betreffende omstandigheden" (`persoonlijk`, invoer), zoals geldgebrek. Is de borg in verzuim omdat de hoofdschuldenaar hem verkeerd inlichtte, dan verhaalt hij ook die rente. Andere lezing: elk eigen verzuim telt; dan blijft er van de rente in lid 1 weinig over.
 - Art. 7:866 lid 2: "in redelijkheid niet behoefden te worden gemaakt" is invoer (`nietNodig`), een open norm.
 - Art. 7:866 lid 3: bij twee of meer hoofdelijk verbonden hoofdschuldenaren mag de borg van elk het volle verhaalbare bedrag vorderen, niet het aandeel. `meerdereHoofdelijk` is invoer. `verhaalbaar` is het bedrag zonder de grens van het aandeel: de leden 1 en 2 met de volle schuld als `hoofdDeel`. Krijgt de hoofdelijke tak het aandeel als `hoofdDeel`, dan blijft hij bij het aandeel steken; zie `art7_866_lid3_tweeHoofdschuldenaren`.
 - Art. 7:867 gaat over de overdracht van de vordering wegens onverschuldigde betaling (art. 6:203), niet over verweermiddelen; die staan in art. 7:868. Of de hoofdschuldenaar volstaat, is aan hemzelf (`kan`).
@@ -640,56 +681,37 @@ theorem art7_866_lid1_gehele :
   intro hoofdsom rente kosten hoofdDeel
   simp [art6_12_subrogatie, art7_866_lid1_vordering, art6_10_bijdrage]
 
-/-- Art. 7:866 lid 2: de rente over het tijdvak waarin de borg zelf in verzuim is, kan hij niet op de hoofdschuldenaar verhalen, ook niet via art. 6:12. Verhaalbaar is de rente van art. 7:856 vanaf `van` tot het eigen verzuim van de borg (`borg.eersteVerzuimdag`, die dag niet meegerekend); zonder eigen verzuim is alles verhaalbaar. `tot` telt zoals in art. 6:119 zelf niet mee. Leeskeuze: zie de afdelingsdoc. -/
-@[artikel "7:866" 2, artikel "6:119" 1]
-def art7_866_lid2_renteVerhaalbaar (voet : Dag → Nat) (hoofdsom : Nat) (borg hoofd : Tekortkoming) (tot : Dag) : Nat :=
-  match art7_856_lid1_renteVanaf borg hoofd, borg.eersteVerzuimdag with
-  | some van, some eigen => if van < eigen then art6_119_rente voet hoofdsom van (min tot eigen) else 0
-  | some van, none => art6_119_rente voet hoofdsom van tot
-  | none, _ => 0
-
-/-- **De rente over de dagen vóór het eigen verzuim van de borg is verhaalbaar, tot dat verzuim.** -/
-@[artikel "7:866" 2, artikel "6:119" 1]
-theorem art7_866_lid2_voorEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat) (borg hoofd : Tekortkoming) (van eigen : Dag)
-    (hv : art7_856_lid1_renteVanaf borg hoofd = some van) (he : borg.eersteVerzuimdag = some eigen) (hvoor : van < eigen) :
-    art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = art6_119_rente voet hoofdsom van (min tot eigen) := by
-  simp [art7_866_lid2_renteVerhaalbaar, hv, he, hvoor]
-
-/-- **Vanaf het eigen verzuim van de borg is de rente niet verhaalbaar.** -/
+/-- Art. 7:866 lid 2: de tijdvakken van art. 7:856 waarover de borg de rente op de hoofdschuldenaar kan verhalen, ook via art. 6:12. Niet "over de periode waarin hij door hem persoonlijk betreffende omstandigheden in verzuim is geweest" (`persoonlijk`, invoer): dan vallen de dagen van zijn eigen verzuim weg, en blijft over wat vóór
+en na dat verzuim ligt. Anders is alles verhaalbaar. -/
 @[artikel "7:866" 2]
-theorem art7_866_lid2_vanEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat) (borg hoofd : Tekortkoming) (van eigen : Dag)
-    (hv : art7_856_lid1_renteVanaf borg hoofd = some van) (he : borg.eersteVerzuimdag = some eigen) (hge : eigen ≤ van) :
-    art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = 0 := by
-  have hniet : ¬ van < eigen := Nat.not_lt.mpr hge
-  simp [art7_866_lid2_renteVerhaalbaar, hv, he, hniet]
+def art7_866_lid2_tijdvakken (persoonlijk : Bool) (borg hoofd : Tekortkoming) (tot : Dag) : List (Dag × Dag) :=
+  if !persoonlijk then art7_856_lid1_tijdvakken borg hoofd tot
+  else match hoofd.verzuimtijdvak isGrond83b tot, borg.verzuimtijdvak (fun _ => true) tot with
+    | some (c, d), some (a, b) => [(c, min d a), (max c b, d)].filter fun t => decide (t.1 < t.2)
+    | some t, none => [t]
+    | none, _ => []
 
-/-- **Heeft de borg zelf geen verzuim, dan is de hele rente van art. 7:856 verhaalbaar.** -/
+/-- Art. 7:866 lid 2: de wettelijke rente die de borg op de hoofdschuldenaar kan verhalen (art. 6:119 over `art7_866_lid2_tijdvakken`). -/
 @[artikel "7:866" 2, artikel "6:119" 1]
-theorem art7_866_lid2_geenEigenVerzuim (voet : Dag → Nat) (hoofdsom tot : Nat) (borg hoofd : Tekortkoming) (van : Dag)
-    (hv : art7_856_lid1_renteVanaf borg hoofd = some van) (he : borg.eersteVerzuimdag = none) :
-    art7_866_lid2_renteVerhaalbaar voet hoofdsom borg hoofd tot = art6_119_rente voet hoofdsom van tot := by
-  simp [art7_866_lid2_renteVerhaalbaar, hv, he]
+def art7_866_lid2_renteVerhaalbaar (voet : Dag → Nat) (hoofdsom : Nat) (persoonlijk : Bool) (borg hoofd : Tekortkoming) (tot : Dag) : Nat :=
+  renteOver voet hoofdsom (art7_866_lid2_tijdvakken persoonlijk borg hoofd tot)
 
-/-- **Zonder tijdvak is niets verhaalbaar: is de borg niet in verzuim en de hoofdschuldenaar alleen op een termijn, dan is de rente van art. 7:856 nul en verhaalt de borg geen cent.** Bij een hoofdsom van € 1.000 en een voet van 4% is dat nul, niet één cent. -/
-@[artikel "7:866" 2, artikel "7:856" 1]
-theorem art7_866_lid2_geenTijdvak :
-    art7_866_lid2_renteVerhaalbaar (fun _ => 400) 100000
-        { opeisbaar := 10 }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } 20 = 0 := by
+/-- **Betaalt de borg te laat omdat hij zelf krap zat, dan is de rente over die dagen voor hem; lag het aan iets anders, dan verhaalt hij alles.** De rente over de dagen vóór en na zijn eigen verzuim verhaalt hij altijd. -/
+@[artikel "7:866" 2]
+theorem art7_866_lid2_persoonlijk : let borg := nietNagekomen 10 (.termijn 9); let hoofd := nietNagekomen 0 (.schadevergoeding 4)
+    art7_866_lid2_tijdvakken true borg hoofd 20 = [(4, 10)] ∧ art7_866_lid2_tijdvakken false borg hoofd 20 = [(4, 20)] ∧
+    art7_866_lid2_tijdvakken true { borg with nagekomen := some 15 } hoofd 20 = [(4, 10), (15, 20)] ∧
+    art7_866_lid2_tijdvakken true borg (nietNagekomen 0 (.termijn 4)) 20 = [] ∧ art7_866_lid2_tijdvakken false borg (nietNagekomen 0 (.termijn 4)) 20 = [(10, 20)] ∧
+    art7_866_lid2_tijdvakken true { opeisbaar := 10 } hoofd 20 = [(4, 20)] := by
   decide
 
-/-- **Bij een borg die vanaf dag 10 zelf in verzuim is, en een hoofdschuldenaar die vanaf dag 4 in verzuim is, is verhaalbaar de rente van dag 4 tot 10. Gaat de hoofdschuldenaar pas vanaf dag 10, dan is niets verhaalbaar.** -/
-@[artikel "7:866" 2]
-theorem art7_866_lid2_voorbeeld (voet : Dag → Nat) (hoofdsom : Nat) :
-    art7_866_lid2_renteVerhaalbaar voet hoofdsom
-        { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.schadevergoeding 4] } 20 =
-      art6_119_rente voet hoofdsom 4 10 ∧
-    art7_866_lid2_renteVerhaalbaar voet hoofdsom
-        { opeisbaar := 10, oorzaak := { schuld := true }, gronden := [.termijn 9] }
-        { opeisbaar := 0, oorzaak := { schuld := true }, gronden := [.termijn 4] } 20 = 0 :=
-  ⟨art7_866_lid2_voorEigenVerzuim voet hoofdsom 20 _ _ 4 10 (by decide) (by decide) (by decide),
-    art7_866_lid2_vanEigenVerzuim voet hoofdsom 20 _ _ 10 10 (by decide) (by decide) (Nat.le_refl 10)⟩
+/-- **Lag het verzuim niet aan de borg persoonlijk, dan verhaalt hij precies de rente die hij zelf schuldig was; anders nooit iets over een eigen verzuim zonder dat van de hoofdschuldenaar.** -/
+@[artikel "7:866" 2, artikel "7:856" 1]
+theorem art7_866_lid2_volledig (voet : Dag → Nat) (hoofdsom : Nat) (borg hoofd : Tekortkoming) (tot : Dag) :
+    art7_866_lid2_renteVerhaalbaar voet hoofdsom false borg hoofd tot = art7_856_lid1_rente voet hoofdsom borg hoofd tot ∧
+    (hoofd.verzuimtijdvak isGrond83b tot = none → art7_866_lid2_renteVerhaalbaar voet hoofdsom true borg hoofd tot = 0) := by
+  refine ⟨by simp [art7_866_lid2_renteVerhaalbaar, art7_866_lid2_tijdvakken, art7_856_lid1_rente], fun h => ?_⟩
+  simp [art7_866_lid2_renteVerhaalbaar, art7_866_lid2_tijdvakken, h, renteOver]
 
 /-- Art. 7:866 lid 2: kosten die de borg persoonlijk betreffen, of die hij in redelijkheid niet behoefde te maken, verhaalt hij niet (art. 6:10 lid 3). De overige kosten verhaalt hij volledig: de hoofdschuldenaar draagt alle kosten, dus deel en schuld zijn gelijk. `nietNodig`: open norm, invoer. -/
 @[artikel "7:866" 2, artikel "6:10" 3]
@@ -797,7 +819,7 @@ theorem art7_869_stel :
     art7_869_eigenDeel 90000 100000 [⟨50000, 20000⟩] = 70000 := by
   decide
 
-/-- **Wat de borg van een ander nog niet terug heeft gekregen, kan hij later alsnog vorderen.** -/
+/-- **Wie meebetaalde aan wat eerst niet te verhalen was, kan dat later alsnog terugvragen van wie toen geen verhaal bood, voor zover hij het nog niet terug heeft.** -/
 @[artikel "7:869", artikel "6:152" 3]
 theorem art7_869_terug_stel :
     art7_869_terug [30000] [0] = [30000] ∧ art7_869_terug [30000] [30000] = [0] := by
