@@ -14,8 +14,8 @@ namespace Wetgeving.Waterschapswet
 /-- De regel in de bijlage bij de Wet open overheid over deze wet. -/
 def bijlageregels : List WetOpenOverheid.Bijlageregel := WetOpenOverheid.bijlage.filter (·.regeling == "Waterschapswet")
 
-/-- **De bijlage noemt art. 35 lid 4 en 5; na 1 januari 2027 zijn dat andere leden.** Lid 5 is dan de geheimhouding, maar het verslag van lid 6 valt erbuiten, en lid 4 gaat over het besluit om de deuren dicht te houden. -/
-theorem bijlage_waterschapswet : bijlageregels.map (·.bepalingen) = ["de artikelen 35, vierde en vijfde lid, 55b, 55c en 55d"] ∧ [4, 5].filterMap (art35_lid peildatum) = [.geheimhouding, .apartVerslag] ∧ [4, 5].filterMap (art35_lid ⟨2027, 1, 1⟩) = [.besluitOverBeslotenheid, .geheimhouding] := by
+/-- **De bijlage noemt art. 35 lid 4 en 5; sinds 1 januari 2027 zijn dat andere leden.** Lid 5 is nu de geheimhouding, maar het verslag van lid 6 valt erbuiten, en lid 4 gaat over het besluit om de deuren dicht te houden. -/
+theorem bijlage_waterschapswet : bijlageregels.map (·.bepalingen) = ["de artikelen 35, vierde en vijfde lid, 55b, 55c en 55d"] ∧ [4, 5].filterMap (art35_lid ⟨2026, 12, 31⟩) = [.geheimhouding, .apartVerslag] ∧ [4, 5].filterMap (art35_lid ⟨2027, 1, 1⟩) = [.besluitOverBeslotenheid, .geheimhouding] := by
   refine ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- **Met geheimhouding kan een waterschap gegevens over lozingen achterhouden die het volgens de Woo zou moeten geven**, net als een provincie. Art. 55b zondert zulke gegevens niet uit. -/

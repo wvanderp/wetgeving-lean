@@ -64,7 +64,7 @@ Breekproef op `H11/`, alle 150 veranderingen: 75 bleven eerst onopgemerkt, na de
 
 De tekst van alle artikelen is met een script vergeleken. Gewijzigd zijn:
 
-- **19a** (nieuw, **geldt vanaf 1 januari 2027**, Stb. 2026, 409 en 475): de raad kan dan bij uitzondering elektronisch vergaderen, maar niet besloten (`art19a_nogNiet`).
+- **19a** (nieuw, **geldt vanaf 1 januari 2027**, Stb. 2026, 409 en 475): de raad kan dan bij uitzondering elektronisch vergaderen, maar niet besloten (`art19a_vanaf2027`).
 - **81j, 81l–81n, 184, 185**: de raad neemt griffiepersoneel voor de rekenkamer aan; waterschappen kunnen meedoen.
 - **124–124b en de bijlage**: een ingreep staat in het provinciaal blad of de Staatscourant, niet meer in het gemeenteblad. Er zijn twee wetten bij, waarvan een bij twee ministers.
 - **150, 170**: participatie bij voorbereiding, uitvoering en evaluatie. Inspraak volgens de Awb geldt alleen nog als de raad daarvoor kiest. Het overgangsrecht voor bestaande verordeningen is niet nagegaan.

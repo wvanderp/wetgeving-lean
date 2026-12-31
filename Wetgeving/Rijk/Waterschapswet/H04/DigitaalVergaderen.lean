@@ -66,12 +66,11 @@ def DigitaleVergadering.voldoet (v : DigitaleVergadering) : Bool :=
 @[artikel "37" 1]
 def DigitaleVergadering.toegestaan (v : DigitaleVergadering) (op : Datum) : Bool := decide (art37_inwerking.nr ≤ op.nr) && v.voldoet
 
-/-- **Het algemeen bestuur kan nu nog niet digitaal vergaderen**; vanaf 1 januari 2027 beslissen alleen de eisen van het artikel. Raad en provinciale staten volgen dezelfde dag. -/
-theorem art37_nogNiet (v : DigitaleVergadering) : v.toegestaan peildatum = false ∧ v.toegestaan ⟨2026, 12, 31⟩ = false ∧ v.toegestaan ⟨2027, 1, 1⟩ = v.voldoet ∧ Gemeentewet.art19a_inwerking = some art37_inwerking := by
-  have h1 : decide (art37_inwerking.nr ≤ peildatum.nr) = false := by decide +kernel
+/-- **Sinds 1 januari 2027 kan het algemeen bestuur digitaal vergaderen**; dan beslissen alleen de eisen van het artikel. Raad en provinciale staten volgen dezelfde dag. -/
+theorem art37_vanaf2027 (v : DigitaleVergadering) : v.toegestaan ⟨2026, 12, 31⟩ = false ∧ v.toegestaan ⟨2027, 1, 1⟩ = v.voldoet ∧ Gemeentewet.art19a_inwerking = some art37_inwerking := by
   have h2 : decide (art37_inwerking.nr ≤ (⟨2026, 12, 31⟩ : Datum).nr) = false := by decide +kernel
   have h3 : decide (art37_inwerking.nr ≤ (⟨2027, 1, 1⟩ : Datum).nr) = true := by decide +kernel
-  simp only [DigitaleVergadering.toegestaan, h1, h2, h3, Bool.false_and, Bool.true_and, true_and]; rfl
+  simp only [DigitaleVergadering.toegestaan, h2, h3, Bool.false_and, Bool.true_and, true_and]; rfl
 
 /-- Elke eis telt; vijf uur vooraf aankondigen is te laat. -/
 theorem art37_elkeEis (f n t a b h : Bool) : (DigitaleVergadering.mk f n 10 16 t [] a b h).voldoet = (f && n && t && a && b && h) ∧ (DigitaleVergadering.mk true true 10 15 true [] true true true).voldoet = false ∧
@@ -104,10 +103,10 @@ inductive Art35_Inhoud where
 def art35_lid (op : Datum) (lid : Nat) : Option Art35_Inhoud :=
   (if art37_inwerking.nr ≤ op.nr then [Art35_Inhoud.openbaar, .digitaalTeVolgen, .deurenSluiten, .besluitOverBeslotenheid, .geheimhouding, .apartVerslag] else [.openbaar, .deurenSluiten, .besluitOverBeslotenheid, .geheimhouding, .apartVerslag])[lid - 1]?
 
-/-- **Op 1 januari 2027 wijzen twee verwijzingen naar art. 35 naar het verkeerde lid.** Art. 55c lid 1 en de bijlage bij de Wet open overheid noemen lid 4 (en 5) voor geheimen uit een besloten vergadering. Dat klopt nu; na de vernummering staat de
+/-- **Sinds 1 januari 2027 wijzen twee verwijzingen naar art. 35 naar het verkeerde lid.** Art. 55c lid 1 en de bijlage bij de Wet open overheid noemen lid 4 (en 5) voor geheimen uit een besloten vergadering. Dat klopte tot en met 31 december 2026; na de vernummering staat de
 geheimhouding in lid 5 en het aparte verslag in lid 6, en die verwijzingen past Stb. 2026, 409 niet aan. -/
 @[verkeerdeVerwijzing in "55c" lid 1, staat "35" lid 4, bedoeld "35" lid 5 vanaf "2027-01-01"]
-theorem art35_vernummering : art35_lid peildatum 4 = some .geheimhouding ∧ art35_lid peildatum 5 = some .apartVerslag ∧ art35_lid ⟨2027, 1, 1⟩ 4 = some .besluitOverBeslotenheid ∧ art35_lid ⟨2027, 1, 1⟩ 5 = some .geheimhouding ∧
-    art35_lid ⟨2027, 1, 1⟩ 6 = some .apartVerslag ∧ art35_lid peildatum 6 = none ∧ art35_lid ⟨2027, 1, 1⟩ 2 = some .digitaalTeVolgen := by decide +kernel
+theorem art35_vernummering : art35_lid ⟨2026, 12, 31⟩ 4 = some .geheimhouding ∧ art35_lid ⟨2026, 12, 31⟩ 5 = some .apartVerslag ∧ art35_lid ⟨2027, 1, 1⟩ 4 = some .besluitOverBeslotenheid ∧ art35_lid ⟨2027, 1, 1⟩ 5 = some .geheimhouding ∧
+    art35_lid ⟨2027, 1, 1⟩ 6 = some .apartVerslag ∧ art35_lid ⟨2026, 12, 31⟩ 6 = none ∧ art35_lid ⟨2027, 1, 1⟩ 2 = some .digitaalTeVolgen := by decide +kernel
 
 end Wetgeving.Waterschapswet

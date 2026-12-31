@@ -12,8 +12,8 @@ strafmaxima, zoals die van art. 98, 197 en 272, staan alleen in de versiegeschie
 De Wet seksuele misdrijven heeft geen overgangsrecht. De samenloopwet (Stb. 2026, 20) wel: art. III laat het oude maximum gelden voor feiten van vóór
 1 juli 2026 en zegt welke eerdere straffen dan tellen (`samenloopMaximum`, `meetellendOvergang`). Over één berechting van feiten van vóór en na die dag zwijgt hij.
 
-**Toekomstig recht.** De bron bevat vijf artikelen die nog niet gelden: art. 285ba vanaf 1 januari 2027, en art. 273fa, 273fb, 273h en 273i vanaf
-1 april 2027. Zij staan in `Boek2/Vanaf2027.lean`, met hun datum, en tellen niet mee als geldend recht.
+**Toekomstig recht.** De bron bevat vier artikelen die nog niet gelden: art. 273fa, 273fb, 273h en 273i, vanaf 1 april 2027. Zij staan in `Boek2/Vanaf2027.lean`, met
+hun datum, en tellen niet mee als geldend recht. Art. 285ba (conversiehandelingen) geldt sinds 1 januari 2027 en telt wel mee (`bepalingen2027_ingang`).
 
 ## Wat er sinds 1 januari 2024 veranderde
 
@@ -27,6 +27,7 @@ De Wet seksuele misdrijven heeft geen overgangsrecht. De samenloopwet (Stb. 2026
 | 1 januari 2026 | vijfde boetecategorie bij negen misdrijven, ruimere ontzetting van rechten, verborgen ruimte in een auto (189a), ontneming bij een economische eenheid (36e) |
 | 1 juli 2026 | samenloop: de helft erbij in plaats van een derde (57, 58), een later ontdekt feit (63) |
 | 17 december 2026 | een jaar op verblijf van een ongewenste vreemdeling (197) |
+| 1 januari 2027 | conversiehandelingen strafbaar (285ba), met de verjaring (71) en de ontzetting uit rechten (286); uit Stb. 2026, 294, want het Basiswettenbestand toont die versie nog niet |
 
 Waar vervallen artikelen bleven:
 
@@ -73,7 +74,7 @@ Waar vervallen artikelen bleven:
 | `Boek2/Valsheid.lean` | 208–238 | titel X–XIII: geld, zegels, geschrift, burgerlijke staat |
 | `Boek2/Zeden.lean`, `Boek2/GeweldZedenMensenhandel.lean` | 239–254d | titel XIV |
 | `Boek2/Zeden2024.lean` | – | titel XIV zoals hij gold tot 1 juli 2024, naast de nieuwe |
-| `Boek2/Vanaf2027.lean` | 273fa–273i, 285ba | wat pas in 2027 gaat gelden |
+| `Boek2/Vanaf2027.lean` | 273fa–273i | wat op 1 april 2027 gaat gelden |
 | `Boek2/PersoonEnVrijheid.lean` | 255–286a | titel XV–XVIII: verlating, belediging, geheimen, vrijheid |
 | `Boek2/LevenEnLichaam.lean` | 287–309 | titel XIX–XXI |
 | `Boek2/Vermogen.lean` | 310–349 | titel XXII–XXVI |

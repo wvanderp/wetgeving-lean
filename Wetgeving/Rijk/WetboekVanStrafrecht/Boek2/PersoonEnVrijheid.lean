@@ -8,8 +8,8 @@ import Wetgeving.Rijk.WetboekVanStrafrecht.Boek2.Zeden
 Bron: BWBR0001854, toestand 17 december 2026.
 <https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
-Art. 263 en 264 staan niet (meer) in de tekst. Art. 273fa, 273fb, 273h, 273i en 285ba staan er al wel in maar gelden nog niet; zie
-`Vanaf2027.lean`.
+Art. 263 en 264 staan niet (meer) in de tekst. Art. 273fa, 273fb, 273h en 273i staan er al wel in maar gelden nog niet; zie
+`Vanaf2027.lean`. Art. 285ba geldt sinds 1 januari 2027 (Stb. 2026, 294); de tekst komt uit de versie van 17 december 2026.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht
@@ -817,10 +817,91 @@ def art285d_lid2 : Strafbepaling := strafbaar sr!"285d" 2 art285d_lid1.straf.der
 def art285d_toepasselijk (gegevensVerschaftOfVerspreid oogmerk : Bool) (tegen : Option BeschermdeFunctie) : Option Strafbepaling :=
   (if tegen.isSome then art285d_lid2 else art285d_lid1).als (gegevensVerschaftOfVerspreid && oogmerk)
 
+/-! ## Art. 285ba: conversiehandelingen (sinds 1 januari 2027) -/
+
+/-- Art. 285ba lid 1: iemand onder de achttien van seksuele gerichtheid of genderidentiteit willen veranderen. -/
+@[artikel "285ba" 1]
+def art285ba_lid1 : Strafbepaling := strafbaar sr!"285ba" 1 (gevangenisOfBoete (jaar 1) .vierde)
+/-- Art. 285ba lid 3: hetzelfde bij een meerderjarige, door misbruik van feitelijk overwicht. -/
+@[artikel "285ba" 3]
+def art285ba_lid3 : Strafbepaling := strafbaar sr!"285ba" 3 art285ba_lid1.straf
+/-- Art. 285ba lid 4: zulke diensten openlijk aanbieden (a), of rechtstreeks aan een minderjarige (b). -/
+@[artikel "285ba" 4]
+def art285ba_lid4 : Strafbepaling := strafbaar sr!"285ba" 4 (gevangenisOfBoete (maand 6) .derde)
+/-- Art. 285ba lid 5: gewoonte of verenigde personen. -/
+@[artikel "285ba" 5]
+def art285ba_lid5 : Strafbepaling := strafbaar sr!"285ba" 5 (gevangenisOfBoete (jaar 2) .vierde)
+
+/-- Waar de handelingen op zijn gericht (art. 285ba lid 1 en 2). -/
+@[artikel "285ba" 1, artikel "285ba" 2]
+inductive Conversieoogmerk where
+  /-- Seksuele gerichtheid of genderidentiteit veranderen of onderdrukken. -/
+  | veranderenOfOnderdrukken
+  /-- Lid 2: oproepen tot terughoudendheid, voorzichtigheid of reflectie bij een sociale of medische transitie. -/
+  | reflectieBijTransitie
+  | ander
+  deriving DecidableEq, Repr
+
+/-- De feiten van art. 285ba. -/
+@[artikel "285ba"]
+structure Conversiehandeling where
+  oogmerk : Conversieoogmerk
+  /-- In de uitoefening van ambt, beroep of bedrijf, of in het verband van een organisatie. -/
+  beroepOfOrganisatie : Bool
+  /-- Stelselmatig of anderszins indringend. -/
+  stelselmatigOfIndringend : Bool := true
+  leeftijd : Nat
+  misbruikOverwicht : Bool := false
+  gewoonte : Bool := false
+  personen : Nat := 1
+  /-- Lid 7: een arts of andere zorgverlener die volgens zijn zorgvuldigheidseisen handelt. -/
+  zorgvuldigeZorgverlener : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Art. 285ba lid 1, 2, 3, 5 en 7: welk lid geldt voor de handeling zelf? -/
+@[artikel "285ba" 1, artikel "285ba" 2, artikel "285ba" 3, artikel "285ba" 5, artikel "285ba" 7]
+def Conversiehandeling.toepasselijk (c : Conversiehandeling) : Option Strafbepaling :=
+  let minderjarig := decide (c.leeftijd < 18)
+  (if c.gewoonte || 2 ≤ c.personen then art285ba_lid5 else if minderjarig then art285ba_lid1 else art285ba_lid3).als
+    (c.oogmerk == .veranderenOfOnderdrukken && c.beroepOfOrganisatie && c.stelselmatigOfIndringend && (minderjarig || c.misbruikOverwicht) &&
+      !c.zorgvuldigeZorgverlener)
+
+/-- Art. 285ba lid 4: het aanbod van zulke diensten. -/
+@[artikel "285ba" 4]
+def art285ba_aanbod (openlijk rechtstreeks : Bool) (leeftijd : Nat) : Option Strafbepaling :=
+  art285ba_lid4.als (openlijk || (rechtstreeks && decide (leeftijd < 18)))
+
+/-- Art. 285ba lid 6: beroepsontzetting. -/
+@[artikel "285ba" 6]
+def art285ba_bijkomend (inBeroepBegaan : Bool) : Bijkomend := { beroep := inBeroepBegaan }
+
+/-- **Ouders die hun kind zelf willen "genezen", blijven buiten het verbod; de genezer die zij inhuren niet.** Het verbod geldt alleen in ambt,
+beroep, bedrijf of organisatie. Doen vader en moeder het samen, dan helpt ook lid 5 niet, want dat bouwt op lid 1. -/
+theorem art285ba_ouders (l n : Nat) (g : Bool) :
+    ({ oogmerk := .veranderenOfOnderdrukken, beroepOfOrganisatie := false, leeftijd := l, personen := n, gewoonte := g } :
+      Conversiehandeling).toepasselijk = none ∧
+    ({ oogmerk := .veranderenOfOnderdrukken, beroepOfOrganisatie := true, leeftijd := 17 } : Conversiehandeling).toepasselijk =
+      some art285ba_lid1 := by
+  refine ⟨by simp [Conversiehandeling.toepasselijk, Strafbepaling.als], by decide⟩
+
+/-- Wie tot nadenken over een transitie oproept, is niet strafbaar, ook niet als hij dat stelselmatig en beroepsmatig doet. -/
+theorem art285ba_reflectie (c : Conversiehandeling) (h : c.oogmerk = .reflectieBijTransitie) : c.toepasselijk = none := by
+  simp [Conversiehandeling.toepasselijk, h, Strafbepaling.als]
+
+/-- **Een volwassene die er zelf om vraagt, mag worden behandeld, maar niemand mag dat openlijk aanbieden.** -/
+theorem art285ba_volwassene (l : Nat) (h : 18 ≤ l) :
+    ({ oogmerk := .veranderenOfOnderdrukken, beroepOfOrganisatie := true, leeftijd := l } : Conversiehandeling).toepasselijk = none ∧
+    art285ba_aanbod true false l = some art285ba_lid4 ∧ art285ba_aanbod false true l = none := by
+  have : ¬ l < 18 := by omega
+  simp [Conversiehandeling.toepasselijk, art285ba_aanbod, Strafbepaling.als, this]
+
+/-! ## Bijkomende straffen en overzicht -/
+
 /-- Art. 286 en 286a: de bijkomende straffen van titel XVIII. -/
 @[artikel "286", artikel "286a"]
 def art286_bijkomend (p : Wetsplaats) : Bijkomend :=
-  if srs!"274 t/m 282".bevat p.artikel || (p.artikel == sr!"285" && (p.lid == 1 || p.lid == 2)) then { rechten := rechten1_2_4 }
+  if srs!"274 t/m 282".bevat p.artikel || (p.artikel == sr!"285" && (p.lid == 1 || p.lid == 2)) ||
+      (p.artikel == sr!"285ba" && decide (1 ≤ p.lid ∧ p.lid ≤ 4)) then { rechten := rechten1_2_4 }
   else if srs!"282b, 282c".bevat p.artikel || (p.artikel == sr!"285" && p.lid == 3) then { rechten := [.kiesrecht] }
   else {}
 
@@ -834,12 +915,18 @@ maar bij lid 3 kan de rechter alleen het kiesrecht ontnemen. -/
 theorem art286_bedreiging : (art286_bijkomend art285_lid1.plaats).rechten = rechten1_2_4 ∧
     (art286_bijkomend art285_lid3.plaats).rechten = [.kiesrecht] := by decide
 
+/-- **Bevinding: wie van conversiehandelingen een gewoonte maakt, houdt zijn rechten.** Art. 286 noemt art. 285ba lid 1 tot en met 4 (Stb. 2026, 294, art. I onder C), niet de zwaardere vorm van
+lid 5. -/
+theorem art286_conversie : [art285ba_lid1, art285ba_lid3, art285ba_lid4].all (fun b => (art286_bijkomend b.plaats).rechten == rechten1_2_4) = true ∧
+    art286_bijkomend art285ba_lid5.plaats = {} ∧ art285ba_lid1.gevangenis < art285ba_lid5.gevangenis := by decide
+
 /-- De strafbepalingen van titel XVIII. -/
 def titelXVIII : List Strafbepaling :=
   [art273f_lid1, art273f_lid3, art273f_lid4, art273f_lid5, art273g_lid1, art273g_lid2, art274, art275_lid1, art275_lid2,
    art276, art277, art278, art279_lid1, art279_lid2, art280, art280_onder12, art281_onder1, art281_onder2, art282_lid1,
    art282_lid2, art282_lid3, art282a_lid1, art282a_lid2, art282b, art282c_lid1, art282c_lid2, art283_lid1, art283_lid2,
-   art283_lid3, art284, art284a, art285_lid1, art285_lid2, art285_lid3, art285a, art285b, art285c, art285d_lid1,
+   art283_lid3, art284, art284a, art285_lid1, art285_lid2, art285_lid3, art285a, art285b, art285ba_lid1,
+   art285ba_lid3, art285ba_lid4, art285ba_lid5, art285c, art285d_lid1,
    art285d_lid2]
 
 end Wetgeving.WetboekVanStrafrecht

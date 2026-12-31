@@ -29,8 +29,8 @@ def art22_lid1_noemt (artikel : String) (op : Datum) : Bool :=
 
 /-- **Een begroting mag achter gesloten deuren worden vastgesteld.** Art. 24 Gemeentewet verbiedt dat de raad, maar art. 22 noemt het niet. Ook art. 27 ontbreekt: stemmen zonder last is hier niet
 voorgeschreven. -/
-theorem art22_ontbreekt : ["21", "23", "24", "25", "27", "19a"].map (art22_lid1_noemt · peildatum) = [false, false, false, false, false, false] ∧
-    Gemeentewet.art24_magBesloten .begrotingOfJaarrekening = false ∧ ["16", "17", "19", "20", "22", "26", "28", "29", "30", "31", "32", "32a", "33"].all (art22_lid1_noemt · peildatum) = true ∧
+theorem art22_ontbreekt : ["21", "23", "24", "25", "27"].map (art22_lid1_noemt · ⟨2027, 1, 1⟩) = [false, false, false, false, false] ∧ art22_lid1_noemt "19a" ⟨2026, 12, 31⟩ = false ∧
+    Gemeentewet.art24_magBesloten .begrotingOfJaarrekening = false ∧ ["16", "17", "19", "20", "22", "26", "28", "29", "30", "31", "32", "32a", "33"].all (art22_lid1_noemt · ⟨2027, 1, 1⟩) = true ∧
     art22_lid1_noemt "19a" ⟨2027, 1, 1⟩ = true := by decide +kernel
 
 /-- De vergaderregels die art. 22 lid 1 van een andere wet leent. -/
@@ -149,9 +149,9 @@ theorem besloten_bestuurBeslist (n v : Nat) (b : Bool) : besloten n v true b = b
 def magElektronisch (v : Gemeentewet.ElektronischeVergadering) (op : Datum) : Bool := art22_lid1_noemt "19a" op && v.toegestaan op
 
 /-- **Samenwerkingsverbanden kunnen op dezelfde dag als de raad digitaal gaan vergaderen**: 1 januari 2027. -/
-theorem elektronisch_alsRaad (v : Gemeentewet.ElektronischeVergadering) : magElektronisch v ⟨2027, 1, 1⟩ = v.voldoet ∧ magElektronisch v peildatum = false := by
+theorem elektronisch_alsRaad (v : Gemeentewet.ElektronischeVergadering) : magElektronisch v ⟨2027, 1, 1⟩ = v.voldoet ∧ magElektronisch v ⟨2026, 12, 31⟩ = false := by
   have h : art22_lid1_noemt "19a" ⟨2027, 1, 1⟩ = true := by decide +kernel
-  simp [magElektronisch, h, Gemeentewet.art19a_vanaf2027 v, Gemeentewet.art19a_nogNiet v]
+  simp [magElektronisch, h, Gemeentewet.art19a_vanaf2027 v]
 
 /-- De leden van art. 22 zoals zij vanaf 2027 heten, na de vernummering door Stb. 2026, 409. -/
 @[artikel "22" 4, artikel "22" 5]

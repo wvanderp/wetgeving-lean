@@ -54,12 +54,11 @@ def DigitaleVergadering.voldoet (v : DigitaleVergadering) : Bool :=
 @[artikel "19a" 1]
 def DigitaleVergadering.toegestaan (v : DigitaleVergadering) (op : Datum) : Bool := decide (art19a_inwerking.nr ≤ op.nr) && v.voldoet
 
-/-- **Provinciale staten kunnen nu nog niet digitaal vergaderen**; vanaf 1 januari 2027 beslissen alleen de eisen van het artikel. -/
-theorem art19a_nogNiet (v : DigitaleVergadering) : v.toegestaan peildatum = false ∧ v.toegestaan ⟨2026, 12, 31⟩ = false ∧ v.toegestaan ⟨2027, 1, 1⟩ = v.voldoet := by
-  have h1 : decide (art19a_inwerking.nr ≤ peildatum.nr) = false := by decide +kernel
+/-- **Sinds 1 januari 2027 kunnen provinciale staten digitaal vergaderen**; dan beslissen alleen de eisen van het artikel. Een dag eerder kon het nooit. -/
+theorem art19a_vanaf2027 (v : DigitaleVergadering) : v.toegestaan ⟨2026, 12, 31⟩ = false ∧ v.toegestaan ⟨2027, 1, 1⟩ = v.voldoet := by
   have h2 : decide (art19a_inwerking.nr ≤ (⟨2026, 12, 31⟩ : Datum).nr) = false := by decide +kernel
   have h3 : decide (art19a_inwerking.nr ≤ (⟨2027, 1, 1⟩ : Datum).nr) = true := by decide +kernel
-  simp only [DigitaleVergadering.toegestaan, h1, h2, h3, Bool.false_and, Bool.true_and, and_self]
+  simp only [DigitaleVergadering.toegestaan, h2, h3, Bool.false_and, Bool.true_and, and_self]
 
 /-- Elke eis telt, en elk van de drie uitgezonderde onderwerpen houdt de vergadering tegen. -/
 theorem art19a_elkeEis (f n t : Bool) : (DigitaleVergadering.mk f n 10 16 t []).voldoet = (f && n && t) ∧ (DigitaleVergadering.mk true true 10 15 true []).voldoet = false ∧

@@ -100,13 +100,12 @@ theorem art1_alleenGenoemdeNachten (l : Lezing) (g : Gebied) (d : Datum) (m : Na
   have h (j : Nat) : d ≠ ⟨j, 1, 1⟩ := fun e => h1 (by simp [e])
   simp [art1_afwijking, art1_gesloten2020, nieuwjaarsbesluiten, Nieuwjaarsbesluit.gesloten, h, h2]
 
-/-- Op de peildatum is er dus geen afwijkende sluitingstijd; het besluit voor 2027 werkt pas op 1 januari, en alleen die dag. -/
-theorem art1_nietOpPeildatum (l : Lezing) (g : Gebied) (m : Nat) :
-    art1_afwijking l g peildatum m = none ∧
-      nieuwjaarsbesluiten.all (!·.looptijd.geldtOp peildatum) = true ∧
-      nieuwjaarsbesluiten.filter (·.looptijd.geldtOp ⟨2027, 1, 1⟩) = [art1_besluit2027] ∧
-      art2_looptijd2020.geldtOp peildatum = false :=
-  ⟨art1_alleenGenoemdeNachten l g peildatum m (by decide) (by decide), by decide, by decide, by decide⟩
+/-- **Het besluit voor 2027 werkt één dag.** Op oudejaarsdag 2026 en op 2 januari 2027 geldt geen enkel besluit en dus geen afwijkende sluitingstijd; op 1 januari 2027 alleen dat van 2027. -/
+theorem art1_alleenNieuwjaarsdag (l : Lezing) (g : Gebied) (m : Nat) :
+    art1_afwijking l g ⟨2026, 12, 31⟩ m = none ∧ art1_afwijking l g ⟨2027, 1, 2⟩ m = none ∧
+      nieuwjaarsbesluiten.all (fun b => !b.looptijd.geldtOp ⟨2026, 12, 31⟩ && !b.looptijd.geldtOp ⟨2027, 1, 2⟩) = true ∧
+      nieuwjaarsbesluiten.filter (·.looptijd.geldtOp ⟨2027, 1, 1⟩) = [art1_besluit2027] ∧ art2_looptijd2020.geldtOp ⟨2027, 1, 1⟩ = false :=
+  ⟨art1_alleenGenoemdeNachten l g _ m (by decide) (by decide), art1_alleenGenoemdeNachten l g _ m (by decide) (by decide), by decide, by decide, by decide⟩
 
 /-- Elk besluit geldt op 1 januari van zijn eigen jaar, een dag van maandag tot en met vrijdag. -/
 theorem nieuwjaarsbesluiten_doordeweeks :

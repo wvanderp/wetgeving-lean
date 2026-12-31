@@ -210,7 +210,7 @@ structure Verjaringsbegin where
   registersOvergebracht : Option Dag := none
   deriving DecidableEq, Repr
 
-/-- De dag waarna de termijn begint te lopen. -/
+/-- De dag waarna de termijn begint te lopen. Onder 3° staat sinds 1 januari 2027 ook art. 285ba lid 1 (Stb. 2026, 294, art. I onder A). -/
 @[artikel "71"]
 def Verjaringsbegin.peildag (b : Verjaringsbegin) (f : Verjaringsfeit) : Dag :=
   let a := f.artikel
@@ -218,7 +218,7 @@ def Verjaringsbegin.peildag (b : Verjaringsbegin) (f : Verjaringsfeit) : Dag :=
   if (a == sr!"173" && f.lid == 1) || a == sr!"173b" then bij b.bekendBijOpsporing
   else if b.gebruikVervalsing.isSome then bij b.gebruikVervalsing
   else if f.minderjarigSlachtoffer &&
-      (srs!"251, 284, 285c".bevat a || (srs!"300 t/m 302".bevat a && b.lichamelijkGenoemd)) then bij b.slachtofferAchttien
+      (srs!"251, 284, 285c".bevat a || (a == sr!"285ba" && f.lid == 1) || (srs!"300 t/m 302".bevat a && b.lichamelijkGenoemd)) then bij b.slachtofferAchttien
   else if a == sr!"279" || (a == sr!"282" && f.lid ≤ 2) then bij b.bevrijdingOfDood
   else if srs!"465, 466, 467".bevat a then bij b.registersOvergebracht
   else b.gepleegdOp
@@ -232,6 +232,14 @@ theorem schuldaanranding_minderjarige (b : Verjaringsbegin) (hv : b.gebruikVerva
     (f sr!"240" 2).termijn = some 6 ∧ b.peildag (f sr!"240" 2) = b.gepleegdOp ∧ (f sr!"241" 6).termijn = none ∧
     b.peildag (f sr!"251" 2) = b.slachtofferAchttien.getD b.gepleegdOp := by
   refine ⟨by decide, ?_, by decide, ?_⟩ <;> simp [Verjaringsbegin.peildag, hv, Opsomming.bevat, Artikelnr.le]
+
+/-- **Wie als kind een conversiebehandeling onderging, heeft vanaf zijn achttiende zes jaar.** De verjaring wacht op die verjaardag (art. 71 onder 3°). Bij de zwaardere vorm van lid 5, met een
+gewoonte of met meer personen, wacht zij niet: art. 71 noemt alleen lid 1. -/
+theorem art71_conversie (b : Verjaringsbegin) (hv : b.gebruikVervalsing = none) :
+    let f (l jaren : Nat) : Verjaringsfeit :=
+      { artikel := sr!"285ba", lid := l, maxima := (gevangenisOfBoete (jaar jaren) .vierde).maxima .misdrijf, minderjarigSlachtoffer := true }
+    (f 1 1).termijn = some 6 ∧ b.peildag (f 1 1) = b.slachtofferAchttien.getD b.gepleegdOp ∧ b.peildag (f 5 2) = b.gepleegdOp := by
+  refine ⟨by decide, ?_, ?_⟩ <;> simp [Verjaringsbegin.peildag, hv, Opsomming.bevat, Artikelnr.le]
 
 /-- Een verjaringstermijn van zoveel jaar die begint op de dag na `na`: de laatste dag waarop vervolging nog kan. -/
 def laatsteDag (na : Dag) (jaren : Nat) : Dag := jarenLater na jaren

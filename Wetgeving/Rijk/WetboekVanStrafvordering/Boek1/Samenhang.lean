@@ -59,7 +59,7 @@ theorem art67_grillig :
 
 /-- **Bij een op de drie strafbepalingen van Boek 2 kan geen voorlopige hechtenis worden bevolen**, behalve van wie geen vaste woonplaats heeft
 (art. 67 lid 2). -/
-theorem art67_aandeel : (boek2_bepalingen.filter fun b => !art67_boek2 b).length = 215 ∧ boek2_bepalingen.length = 658 := by decide +kernel
+theorem art67_aandeel : (boek2_bepalingen.filter fun b => !art67_boek2 b).length = 219 ∧ boek2_bepalingen.length = 662 := by decide +kernel
 
 /-- **Een ongewenst verklaarde vreemdeling kan ook na de verdubbeling van de straf niet op die grond in voorlopige hechtenis.** Art. 197 Sr kent sinds
 17 december 2026 een jaar en staat niet in de lijst. Alleen zonder vaste woonplaats kan het wel (lid 2). -/

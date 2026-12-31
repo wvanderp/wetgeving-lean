@@ -226,11 +226,11 @@ def art51d_geldt (persoon51f_lid2 individueleBeoordeling : Bool) : Bool := perso
 
 /-! ## Art. 51e: het spreekrecht -/
 
-/-- Art. 51e lid 1: bij welke misdrijven met minder dan acht jaar toch spreekrecht bestaat. -/
+/-- Art. 51e lid 1: bij welke misdrijven met minder dan acht jaar toch spreekrecht bestaat. Art. 285ba lid 1 en 3 staan er sinds 1 januari 2027 bij (Stb. 2026, 294, art. II). -/
 @[artikel "51e" 1]
 def art51e_genoemd (artikel : Artikelnr) (lid : Nat) : Bool :=
   srs!"240, 242, 252, 285, 285b, 306 t/m 308, 318, 372".bevat artikel || (srs!"241, 245".bevat artikel && lid == 1) ||
-    (srs!"300, 301".bevat artikel && (lid == 2 || lid == 3))
+    (srs!"300, 301".bevat artikel && (lid == 2 || lid == 3)) || (artikel == sr!"285ba" && (lid == 1 || lid == 3))
 
 /-- Art. 51e lid 1: bestaat bij dit misdrijf spreekrecht? `art6WVW`: overtreding van art. 6 Wegenverkeerswet 1994. -/
 @[artikel "51e" 1]
@@ -243,6 +243,9 @@ vereist Wegenverkeerswet1994 art "6" voor art51e_misdrijf omdat "spreekrecht bij
 (art. 311, zes jaar) niet. -/
 example : art51e_genoemd sr!"300" 1 = false ∧ art51e_genoemd sr!"300" 2 = true ∧ art51e_genoemd sr!"285b" 1 = true ∧
     art51e_genoemd sr!"311" 1 = false := by decide
+
+/-- **Het slachtoffer van een conversiebehandeling mag spreken, behalve als de behandelaar er een gewoonte van maakt.** Lid 5 van art. 285ba Sr staat niet in de lijst, en er staat twee jaar op. -/
+theorem art51e_conversie : [1, 2, 3, 4, 5].map (art51e_genoemd sr!"285ba") = [true, false, true, false, false] := by decide
 
 /-- **Het slachtoffer van grooming of wraakporno mag niet spreken, dat van aanranding wel.** Art. 51e noemt art. 251 en 254ba Sr niet, en daar staat
 minder dan acht jaar op. -/

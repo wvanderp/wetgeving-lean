@@ -178,14 +178,14 @@ def DigitaleVergadering.alsRaad (v : DigitaleVergadering) : Gemeentewet.Elektron
 
 /-- **Provinciale staten en de raad kunnen vanaf dezelfde dag, onder dezelfde eisen, digitaal vergaderen**: 1 januari 2027. -/
 theorem art19a_alsGemeentewet (v : DigitaleVergadering) : some art19a_inwerking = Gemeentewet.art19a_inwerking ∧ v.voldoet = v.alsRaad.voldoet ∧
-    v.toegestaan peildatum = v.alsRaad.toegestaan peildatum ∧ v.toegestaan ⟨2027, 1, 1⟩ = v.alsRaad.toegestaan ⟨2027, 1, 1⟩ := by
+    v.toegestaan ⟨2026, 12, 31⟩ = v.alsRaad.toegestaan ⟨2026, 12, 31⟩ ∧ v.toegestaan ⟨2027, 1, 1⟩ = v.alsRaad.toegestaan ⟨2027, 1, 1⟩ := by
   have h : v.voldoet = v.alsRaad.voldoet := by
     simp only [DigitaleVergadering.voldoet, Gemeentewet.ElektronischeVergadering.voldoet, DigitaleVergadering.alsRaad, List.all_map]
     congr 2
     funext o; cases o <;> rfl
   refine ⟨rfl, h, ?_, ?_⟩
-  · rw [(art19a_nogNiet v).1, Gemeentewet.art19a_nogNiet]
-  · rw [(art19a_nogNiet v).2.2, (Gemeentewet.art19a_vanaf2027 _).1, h]
+  · rw [(art19a_vanaf2027 v).1, (Gemeentewet.art19a_vanaf2027 _).2]
+  · rw [(art19a_vanaf2027 v).2, (Gemeentewet.art19a_vanaf2027 _).1, h]
 
 /-! ## Gedeputeerden en wethouders (art. 34–50) -/
 

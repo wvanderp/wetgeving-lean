@@ -58,7 +58,7 @@ De belangrijkste verschillen:
 ## Komt eraan
 
 De Wet digitaal vergaderen decentrale overheden (Stb. 2026, 409, art. II) gaat in op 1 januari 2027 (Stb. 2026, 475). Zij voegt art. 19a toe en wijzigt art. 20, 29, 80 en 81. De wetstekst in het Basiswettenbestand heeft dat nog niet;
-`art19a_nogNiet` bewijst dat het nu nog niet kan. Bij het bijwerken schuiven art. 20 lid 2 en 3 door naar lid 3 en 4.
+`art19a_vanaf2027` bewijst vanaf welke dag het kan. Bij het bijwerken schuiven art. 20 lid 2 en 3 door naar lid 3 en 4.
 
 ## Gekozen lezingen
 

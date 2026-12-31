@@ -11,7 +11,7 @@ Bron: BWBR0001854, toestand 17 december 2026.
 <https://wetten.overheid.nl/BWBR0001854/2026-12-17>
 
 De lijst `boek2_bepalingen` maakt het mogelijk iets over het hele boek te zeggen: over de verhouding tussen vrijheidsstraf en
-geldboete, over de verjaring en over de verwijzingen in art. 83. Zij bevat wat nu geldt; wat pas in 2027 ingaat, staat in `Vanaf2027.lean`.
+geldboete, over de verjaring en over de verwijzingen in art. 83. Zij bevat wat nu geldt; wat pas op 1 april 2027 ingaat, staat in `Vanaf2027.lean`.
 -/
 
 namespace Wetgeving.WetboekVanStrafrecht

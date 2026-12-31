@@ -19,6 +19,7 @@ Op 26 december 2026 zijn alle artikelen die sinds 1 januari 2024 veranderden naa
 | 1 juli 2025 | verplicht verschijnen (258a), slachtoffergegevens uit het dossier (149a), de minister licht het slachtoffer in (51ac, 257d), betekening (36e, 36g), benadeelde partij (361), stukken bij de Hoge Raad (434), geweld door ambtenaren (511aa), de rechter over de tenuitvoerlegging (6:6:1), slachtoffer bij tbs-verlenging (6:6:13, 6:6:15), herstelde verwijzingen (495, 5.3.16, 5.4.10) | 2025, 124; 2021, 220 |
 | 1 januari 2026 | zaken verenigen bij een andere rechtbank (6, 70, 282b, 419a), functioneel parket (2, 9), voorlopige hechtenis (67), wraking (513, 515, 518) | 2025, 333 |
 | 1 juli 2026 | opnamen van de zitting vervallen (559, 562, 564, 566, 568, 569), hulpofficier (570), mediation (573, 574a) | 2026, 49 |
+| 1 januari 2027 | spreekrecht bij conversiehandelingen (51e); nog niet in het Basiswettenbestand | 2026, 294 |
 
 **Overgangsrecht.** Geen van deze wetten regelt het voor dit wetboek, ook niet voor zaken die al liepen. Oude regels zijn daarom niet bewaard. Of een veroordeling voor een
 overtreding van vóór 1 juli 2024 ook recht geeft op het voorschot van art. 6:4:2 lid 7, zegt de wet niet.

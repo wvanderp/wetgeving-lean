@@ -85,10 +85,10 @@ def art1_besluit2027 : Besluit where
 def besluiten : List Besluit :=
   [art1_besluit2020, art1_besluit2024, art1_besluit2025, art1_besluit2026, art1_besluit2027]
 
-/-- Sinds 2024 is er voor elk jaar precies één besluit. Op de peildatum is dat het besluit voor 2026; op 1 januari 2027 neemt dat voor
-2027 het vanzelf over. -/
+/-- Sinds 2024 is er voor elk jaar precies één besluit. Tot en met 31 december 2026 is dat het besluit voor 2026; op 1 januari
+2027 neemt dat voor 2027 het over. -/
 theorem besluiten_perDag :
-    besluiten.filter (·.looptijd.geldtOp peildatum) = [art1_besluit2026] ∧
+    besluiten.filter (·.looptijd.geldtOp ⟨2026, 1, 1⟩) = [art1_besluit2026] ∧
     besluiten.filter (·.looptijd.geldtOp ⟨2026, 12, 31⟩) = [art1_besluit2026] ∧
     besluiten.filter (·.looptijd.geldtOp ⟨2027, 1, 1⟩) = [art1_besluit2027] ∧
     besluiten.filter (·.looptijd.geldtOp ⟨2028, 1, 1⟩) = [] := by decide +kernel

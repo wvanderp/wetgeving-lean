@@ -235,13 +235,7 @@ def ElektronischeVergadering.voldoet (v : ElektronischeVergadering) : Bool :=
 def ElektronischeVergadering.toegestaan (v : ElektronischeVergadering) (op : Datum) : Bool :=
   art19a_inwerking.any (·.nr ≤ op.nr) && v.voldoet
 
-/-- **De raad kan nu nog niet elektronisch vergaderen**, ook niet als aan alle eisen van art. 19a is voldaan: het artikel staat in de wet,
-maar geldt nog niet. -/
-theorem art19a_nogNiet (v : ElektronischeVergadering) : v.toegestaan peildatum = false := by
-  have : art19a_inwerking.any (·.nr ≤ peildatum.nr) = false := by decide +kernel
-  simp [ElektronischeVergadering.toegestaan, this]
-
-/-- Vanaf 1 januari 2027 beslissen alleen nog de eisen van het artikel zelf; op oudejaarsdag 2026 kan het nog niet. -/
+/-- **Sinds 1 januari 2027 kan de raad elektronisch vergaderen**, als aan de eisen van art. 19a is voldaan. Een dag eerder kon het nooit, hoe ernstig de omstandigheden ook waren. -/
 theorem art19a_vanaf2027 (v : ElektronischeVergadering) : v.toegestaan ⟨2027, 1, 1⟩ = v.voldoet ∧ v.toegestaan ⟨2026, 12, 31⟩ = false := by
   have h1 : art19a_inwerking.any (·.nr ≤ (⟨2027, 1, 1⟩ : Datum).nr) = true := by decide +kernel
   have h2 : art19a_inwerking.any (·.nr ≤ (⟨2026, 12, 31⟩ : Datum).nr) = false := by decide +kernel

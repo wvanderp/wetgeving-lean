@@ -62,7 +62,7 @@ De **verontreinigingsheffing** staat niet in deze wet maar in hoofdstuk 7 van de
 
 ## Komt eraan
 
-De Wet digitaal vergaderen decentrale overheden (Stb. 2026, 409, art. III) gaat in op 1 januari 2027 (Stb. 2026, 475). Zij voegt art. 37 en een nieuw art. 35 lid 2 toe. `art37_nogNiet` bewijst dat het nu nog niet kan. Bij het bijwerken schuiven de leden van art. 35 op.
+De Wet digitaal vergaderen decentrale overheden (Stb. 2026, 409, art. III) gaat in op 1 januari 2027 (Stb. 2026, 475). Zij voegt art. 37 en een nieuw art. 35 lid 2 toe. `art37_vanaf2027` bewijst vanaf welke dag het kan. Bij het bijwerken schuiven de leden van art. 35 op.
 
 ## Gekozen lezingen
 

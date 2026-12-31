@@ -73,7 +73,7 @@ nagegaan. Tussen haakjes staat waar het in Lean is vastgelegd. "Naar de letter" 
 
 ## Voorlopige hechtenis en de zwaarte van het feit
 
-- **Grillig.** Bij beelden van seks met dieren (zes maanden) kan voorlopige hechtenis, bij hulp bij zelfdoding (drie jaar) niet (`art67_grillig`). Van de 658 strafbepalingen van Boek 2 Sr geven er 215 geen grond (`art67_aandeel`).
+- **Grillig.** Bij beelden van seks met dieren (zes maanden) kan voorlopige hechtenis, bij hulp bij zelfdoding (drie jaar) niet (`art67_grillig`). Van de 662 strafbepalingen van Boek 2 Sr geven er 219 geen grond (`art67_aandeel`).
 - **Spreekrecht.** Slachtoffers van grooming en wraakporno hebben geen spreekrecht, die van schuldaanranding wel (`art51e_seksueleMisdrijven`).
 - **Overbodig.** Art. 344a Sr hoeft niet in de lijst: er staat overal vier jaar of meer op (`art67_overbodig`). Alle verwijzingen bestaan nog (`art67_verwijzingenKloppen`).
 
