@@ -1,4 +1,5 @@
 import Basis.Verwijzing
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H04.MarifoonRadarAis
 
@@ -37,6 +38,11 @@ de lichten van een varend schip blijven voeren. -/
 @[artikel "12.03"]
 def art12_03_magVarendeLichten (westerscheldeVeerdienst inDienst : Bool) : Bool :=
   westerscheldeVeerdienst && inDienst
+
+/-- Voor een vrijvarende veerpont zegt art. 3.22 lid 2 al hetzelfde: in dienst mag het heklicht aan blijven, buiten dienst moet het uit. Art. 12.03 geldt ook voor schepen van een
+veerdienst die geen veerpont zijn. -/
+theorem art12_03_alsVeerpont (inDienst : Bool) : heklicht ∈ (art3_22 true inDienst true).nacht ↔ art12_03_magVarendeLichten true inDienst = true := by
+  cases inDienst <;> decide
 
 /-- Art. 12.04: een zeegaand schip met een goed functionerende radar mag radar gebruiken zonder
 de goedgekeurde installatie en bochtaanwijzer en zonder radarpatenthouder van art. 4.06 lid 1. -/

@@ -1,4 +1,5 @@
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H03.StilliggendEnBijzonder
+import Wetgeving.Rijk.Binnenvaartpolitiereglement.H04.MarifoonRadarAis
 import Wetgeving.Rijk.Binnenvaartpolitiereglement.H06.KunstwerkenSlechtZicht
 
 /-!
@@ -71,6 +72,17 @@ theorem art6_04a_antwoorden (groot : Bool) : (∀ a, art6_04a_antwoordToegestaan
   · intro h; simpa [art6_04a_antwoordToegestaan] using h .kleinVerleentVoorrang
   · intro h a; subst h; cases a <;> rfl
 
+/-- **Drie kleine boten aan elkaar blijven een klein schip, en een amfibievoertuig ook, hoe lang zij ook zijn** (6.01 lid 2). Verder beslist art. 1.01 onder A.3. -/
+theorem art6_01_lid2_klein (v : Vaartuig) (kleineSchepen amfibie : Bool) :
+    (Deelnemer.van v kleineSchepen amfibie).groot = true ↔ art1_01_A3_grootSchip v = true ∧ kleineSchepen = false ∧ amfibie = false := by
+  cases kleineSchepen <;> cases amfibie <;> simp [Deelnemer.van]
+
+/-- **Op de Maas en de IJssel telt de richting, niet wie eerst wordt genoemd** (6.05 lid 2). Varen twee grote schepen dezelfde kant op, dan zegt het artikel niets. -/
+theorem art6_05_richting :
+    let schip (r : Vaarrichting) : RivierDeelnemer := ⟨{ groot := true, aandrijving := .motor }, r⟩
+    art6_05 (schip .opvarend) (schip .afvarend) = .eersteVerleent ∧ art6_05 (schip .afvarend) (schip .opvarend) = .tweedeVerleent ∧
+      art6_05 (schip .opvarend) (schip .opvarend) = .geenRegel ∧ art6_05 (schip .afvarend) (schip .afvarend) = .geenRegel := by decide
+
 /-! ## Engten en voorbijlopen -/
 
 /-- **Te weinig ruimte maakt een plaats tot engte, en verbiedt voorbijvaren** (6.07 lid 1 en 6.03 lid 1). Een open brug is ook een engte als er wel ruimte is. -/
@@ -83,6 +95,19 @@ engte is voorbijlopen zonder uitzondering verboden. -/
 theorem art6_07_6_11_botsing (o u l : Bool) :
     art6_11_verboden "A.4" false true = false ∧ art6_07_lid1_engte false true false false = true ∧ art6_07_lid3_4_overtreding true o u l = true :=
   ⟨rfl, rfl, rfl⟩
+
+/-- **Loopt er stroom, dan gaat in een engte de stroom voor de grootte**: een groot schip tegen stroom wacht op een klein schip dat met de stroom mee vaart (6.07 lid 5). Zonder stroom is het
+andersom (lid 6). Varen beide voor stroom, dan is er geen tegenligger en geen regel. -/
+theorem art6_07_lid5_stroom (a b : Deelnemer) :
+    art6_07 true { d := a } { d := b, voorStroom := true } = .eersteVerleent ∧ art6_07 true { d := a, voorStroom := true } { d := b } = .tweedeVerleent ∧
+      art6_07 true { d := a, voorStroom := true } { d := b, voorStroom := true } = .geenRegel ∧
+      art6_07 false { d := { groot := true, aandrijving := .motor } } { d := { groot := false, aandrijving := .motor }, voorStroom := true } = .tweedeVerleent := by
+  refine ⟨rfl, rfl, rfl, by decide⟩
+
+/-- **Een kano mag een vaarweg met teken A.1a op, een motorboot niet** (6.22 lid 2). Voor een gestremde vaarweg (A.1, lid 1) geldt die uitzondering niet. -/
+theorem art6_22_lid2_kano :
+    art6_22_overtreding false false true true true false = false ∧ art6_22_overtreding false false true true false false = true ∧
+      art6_22_overtreding true true false true true false = true := by decide
 
 /-- Wie volgens 6.08 door mag, overtreedt het stilhoudgebod van 6.22 lid 1 niet; staat er een teken A.1, dan helpt een E.1 ernaast niet. -/
 theorem art6_08_6_22 (a1 e1 k : Bool) : (art6_08_mag a1 e1 = true → art6_22_overtreding a1 true false true k false = false) ∧ art6_08_mag true e1 = false := by
@@ -217,6 +242,17 @@ theorem art6_28_lid5_volgorde (a b : Wachtend) (h : art6_28_lid5_eerder a b = tr
   refine ⟨?_, by decide⟩
   cases g <;> cases v <;> cases g' <;> cases v' <;> simp_all [art6_28_lid5_eerder] <;> omega
 
+/-- **Met het certificaat van goedkeuring mag een schip bij een sluis de blauwe kegel tonen en dan naast een schip met één kegel liggen** (3.14 lid 7 en 6.28 lid 12 onder b). Zonder dat
+certificaat blijft het 10 m. -/
+theorem art3_14_lid7_schutten (certificaat eisen : Bool) :
+    art6_28_minAfstand .inSluis false { blauw := 0, certificaatLid7 := art3_14_lid7_mag certificaat eisen true } { blauw := 1 } =
+      if certificaat && eisen then 0 else 10 := by cases certificaat <;> cases eisen <;> decide
+
+/-- **In een sluis moet elk anker omhoog, ook een anker dat in gebruik is** (6.28 lid 7). Elders geldt dat alleen voor een ongebruikt anker (1.12 lid 2). -/
+theorem art6_28_lid7_anker (klip stok : Bool) (s : Art6_28_InSluis) (h : s.ankersVoorgehaald = false) :
+    art1_12_lid2_nageleefd true false klip stok = true ∧ art6_28_lid7_9_nageleefd s = false := by
+  simp [art1_12_lid2_nageleefd, art6_28_lid7_9_nageleefd, h]
+
 /-- Eén rood en één groen licht betekenen bij het uitvaren van een sluis hetzelfde als bij het invaren (6.28a lid 1 en 2). -/
 theorem art6_28a_inEnUit :
     (art6_28a_lid1 .eenGroen).map (·.doorvaren) = some (art6_28a_lid2_uitvarenToegestaan true) ∧
@@ -245,6 +281,29 @@ theorem art6_33_veerpontEnKlein (v : Bool) :
 
 /-- Een klein of snel schip zegt over de marifoon ook naar welke zijde het uitwijkt; een groot schip laat dat open (6.32 lid 3 en 4). -/
 theorem art6_32_uitwijkzijde (k : Bool) : Positiemelding.uitwijkzijde ∈ art6_32_melding k ↔ k = true := by cases k <;> decide
+
+/-- Een schip op een gevaarlijke plaats meldt zich alleen als er een ander nadert, en in een haven nooit (6.31 lid 1). -/
+theorem art6_31_wanneer (g h n v : Bool) (hp : art6_31_plicht g h n v = true) : h = false ∧ n = true ∧ g = true := by
+  cases g <;> cases h <;> cases n <;> cases v <;> simp_all [art6_31_plicht]
+
+/-! ## Marifoon en AIS -/
+
+/-- **Uitluisteren is meer dan luisteren.** Wie oproepen niet beantwoordt, luistert volgens 1.01 onder D.12 niet uit, en een varend groot schip overtreedt dan 4.05 lid 4. -/
+theorem art4_05_uitluisteren (f : Art4_05_Feiten) (u : Uitluisteren) (h : u.oproepenBeantwoorden = false) (hv : f.varend = true) (hg : f.groot = true)
+    (hs : f.ookSchipperVanSamenstel = true) (ho : f.ontheffingLid7 = false) :
+    art4_05_lid4_nageleefd { f with uitluisterenSchipSchip := art1_01_D12_uitluisteren u } = false := by
+  simp [art4_05_lid4_nageleefd, art1_01_D12_uitluisteren, h, hv, hg, hs, ho]
+
+/-- **Een klein schip hoeft geen marifoon, tenzij het AIS aanzet** (4.05 lid 3 naast 4.07 lid 7). -/
+theorem art4_07_lid7_marifoon (f : Art4_05_Feiten) (h : f.groot = false) :
+    art4_05_lid3_nageleefd f = true ∧ art4_07_lid7_nageleefd true false = false ∧ art4_07_lid7_nageleefd false false = true := by
+  simp [art4_05_lid3_nageleefd, h, art4_07_lid7_nageleefd]
+
+/-- Roepen in plaats van een hoorn kan alleen op een klein schip zonder motor (4.01 lid 1); een sein mag in een samenstel alleen komen van het schip met de schipper (lid 3). -/
+theorem art4_01_roepen (v : Vaartuig) :
+    (art4_01_lid1_middelToegestaan v .mond = true ↔ art1_01_A3_grootSchip v = false ∧ art1_01_A2_motorschip v = false) ∧ art4_01_lid3_magSeinen true false = false := by
+  unfold art4_01_lid1_middelToegestaan
+  cases art1_01_A3_grootSchip v <;> cases art1_01_A2_motorschip v <;> decide
 
 /-- Wat een klein schip moet laten horen, mag het ook (4.02 lid 2 naast lid 3), en klokslagen gaan nooit met een geel licht samen (4.01 lid 2). -/
 theorem art4_02_moetDusMag (s : Geluidssein) (v : Vaartuig) (h : art4_02_lid2_kleinMoet s = true) :

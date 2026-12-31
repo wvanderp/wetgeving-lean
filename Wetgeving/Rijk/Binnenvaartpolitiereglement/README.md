@@ -36,6 +36,9 @@ Op 1 januari 2027 zijn de hoofdstukken 1 tot en met 10, 12 en 13 lid voor lid na
 
 Aangevuld: het gele licht van een slepend schip mag gewoon zijn (3.09 lid 1), en wie bij een haven voorrang moet verlenen, mag geen medewerking verlangen (6.16 lid 5 en 8).
 
+Breekproef op dezelfde dag, dertig getrokken veranderingen in `Vaarregels`, `StilliggendEnBijzonder`, `Westerschelde` en `DenHelder` (zaad 1): 13 gevangen, 7 ongeldig en 10 gemist. Voor
+negen daarvan is een stelling geschreven; de tiende (`Vaarregels/art6_07#20`) verandert de uitkomst niet. De andere 278 veranderingen in deze bestanden zijn niet geprobeerd.
+
 ## Interpretatiekeuzes
 
 - 12.06: een zeeschip mag op radar varen zonder de radarpatenthouder; de tweede persoon van 6.32 lid 1 blijft nodig. Andere lezing: heel 6.32 lid 1 geldt dan niet.

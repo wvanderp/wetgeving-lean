@@ -127,6 +127,18 @@ theorem art3_20_lid2_boeg (voor achter : Cm) (h : art3_20_lid2_hoogtenInOrde voo
   have : ¬ voor + 200 ≤ achter := by unfold Cm at *; omega
   simp [art3_20_lid2_hoogtenInOrde, this]
 
+/-- De laagste hoogten die mogen: 4 m voorop en 2 m achter. Een centimeter lager, voor of achter, en het voldoet niet (3.20 lid 2). -/
+theorem art3_20_lid2_laagste :
+    art3_20_lid2_hoogtenInOrde 400 200 = true ∧ art3_20_lid2_hoogtenInOrde 399 200 = false ∧ art3_20_lid2_hoogtenInOrde 400 199 = false ∧
+      art3_20_lid2_hoogtenInOrde 400 201 = false := by decide
+
+/-- **Elke uitzondering van 3.20 lid 5 is op zichzelf genoeg om de lichten en de bol weg te laten**, en voor een veerpont of een vastgevaren schip geldt het artikel nooit (lid 6). -/
+theorem art3_20_lid5_elkGenoeg (s : Art3_20_Soort) (u : Art3_20_Lid5) :
+    art3_20 s { aangewezenVaarweg := true } false = {} ∧ art3_20 s { varenOnmogelijkOfVerboden := true } false = {} ∧
+      art3_20 s { gemeerdEnVerlicht := true } false = {} ∧ art3_20 s { veiligeLigplaats := true } false = {} ∧
+      art3_20 s { toestemmingAangeduideLigplaats := true } false = {} ∧ art3_20 s u true = {} := by
+  simp [art3_20, art3_20_lid5_vrijgesteld]
+
 /-- **Het bord met de afstand vervalt zodra het schip blauwe tekens voert** (3.33 lid 3), ook als het stilligt (3.21). -/
 theorem art3_33_lid3_blauw (s : GevaarlijkeStof) :
     art3_33_lid3_vanToepassing (decide (0 < (art3_21 [s]).aantalLichten .blauw)) = false ∧
