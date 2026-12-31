@@ -901,7 +901,7 @@ inductive Toezichtsstuk where
   | verslagVerloop
   deriving DecidableEq, Repr
 
-/-- Art. 1:265k lid 2 en 3: dient de instelling een verzoek in of wordt zij opgeroepen, dan stuurt zij plan en verslag aan de kinderrechter én aan de raad. -/
+/-- Art. 1:265k lid 2 en 3: dient de instelling een verzoek in of wordt zij opgeroepen, dan stuurt zij "bij het verzoekschrift of onverwijld na de oproep" plan en verslag aan de kinderrechter, en ook aan de raad. -/
 @[artikel "1:265k" 2, artikel "1:265k" 3]
 def art1_265k_stukkenCompleet (aanKinderrechter aanRaad : List Toezichtsstuk) : Bool := [Toezichtsstuk.plan, .verslagVerloop].all fun s => aanKinderrechter.contains s && aanRaad.contains s
 
