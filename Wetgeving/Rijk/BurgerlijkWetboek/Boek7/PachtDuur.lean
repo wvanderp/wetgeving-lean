@@ -10,7 +10,7 @@ art. 7:325 en 7:326. <https://wetten.overheid.nl/BWBR0005290/2026-12-09>
 Dit bestand bevat: de wettelijke duur van twaalf jaar voor een hoeve en zes jaar voor los land (7:325 lid 1), de langere en
 de kortere duur (lid 2 en 3), de eisen aan een goedkeuring van een kortere duur (lid 4), de verlenging van rechtswege (lid 5),
 de verlenging door de rechter na een kortere goedgekeurde termijn (lid 6 en 7), de herziening aan het eind van een termijn
-(7:326), en de ingang bij goedkeuring (7:322 lid 1 en 2, aangehaald in 7:325 lid 1).
+(7:326), en de ingang bij goedkeuring (7:322 lid 1 en 2, die naar 7:325 verwijzen).
 
 Gebruikt: 7:313 (hoeve en los land, `PachtAlgemeen.lean`), 7:322 (`PachtGoedkeuring.lean`), 6:258 (`Boek6/GevolgenOvereenkomst.lean`)
 en de datumhulp `maandenLater` (`Basis/Kalender.lean`).
@@ -43,7 +43,7 @@ op die dag (lezing 1).
    bepalingen over hoeven voor beide (7:313 lid 3) en is de duur twaalf jaar (`hoeveregels`). Of die twaalf jaar dan vanaf de oude of
    de nieuwe ingang lopen, zegt de tekst niet.
 5. *Bijzondere omstandigheden (7:325 lid 4).* De open norm is invoer (`andere`). Een beperking die aan de verpachter door derden
-   is opgelegd, is volgens de tweede zin geen bijzondere omstandigheid; zij telt niet mee (`beperkingDerden`). Of de algemene
+   is opgelegd, is volgens de derde zin geen bijzondere omstandigheid; zij telt niet mee (`beperkingDerden`). Of de algemene
    belangen van de landbouw worden geschaad, is ook invoer.
 6. *Goedkeuring en de kortere duur (7:325 lid 3 en lid 4).* Lid 3 eist een vaste einddatum en goedkeuring (`verleend`, het besluit
    van de grondkamer, invoer). Lid 4 beperkt wat die goedkeuring mag inhouden; dat is een eis aan de beschikking
@@ -140,12 +140,12 @@ def art7_325_lid3_korter (r : Pachtregime) (minimum maanden : Nat) (eindeVast ve
 structure Korteduur where
   /-- Bijzondere omstandigheden van het geval, een open norm (invoer). -/
   andere : Bool := false
-  /-- Een beperking die aan de verpachter door derden is opgelegd. Volgens art. 7:325 lid 4 tweede zin is dat geen bijzondere
+  /-- Een beperking die aan de verpachter door derden is opgelegd. Volgens art. 7:325 lid 4 derde zin is dat geen bijzondere
   omstandigheid. -/
   beperkingDerden : Bool := false
   deriving DecidableEq, Repr
 
-/-- Art. 7:325 lid 4, eerste zin: bijzondere omstandigheden van het geval. Een beperking van derden telt niet mee (tweede zin). -/
+/-- Art. 7:325 lid 4, eerste zin: bijzondere omstandigheden van het geval. Een beperking van derden telt niet mee (derde zin). -/
 @[artikel "7:325" 4]
 def art7_325_lid4_bijzonder (k : Korteduur) : Bool := k.andere
 
@@ -247,7 +247,7 @@ theorem art7_325_lid1_landEnSchuur :
     art7_325_lid1_metTweede .gewoon true land schuur d1 d2 (d2 - 1) = some 72 ∧
     art7_325_lid1_metTweede .gewoon false land schuur d1 d2 d2 = some 72 ∧
     art7_325_lid1_metTweede { klein := true } true land schuur d1 d2 d2 = some 144 ∧ art7_325_lid1_metTweede { klein := true } true land schuur d1 d2 (d2 - 1) = none ∧
-    art7_325_lid1_eersteDagNa .gewoon land d1 true = some (Datum.nr ⟨2032, 1, 1⟩) := by
+    art7_325_lid1_eersteDagNa .gewoon land d1 true = some (Datum.nr ⟨2032, 1, 1⟩) ∧ art7_325_lid1_eersteDagNa { klein := true } land d1 true = some (Datum.nr ⟨2032, 1, 1⟩) := by
   decide +kernel
 
 /-! ## Stellingen over langere en kortere duur (art. 7:325 lid 2 en 3) -/

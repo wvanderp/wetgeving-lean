@@ -1682,7 +1682,18 @@ dat de schuur al weg was, 7:319 lid 6 gold niet voor strijd met titel 5, en twee
 
 Breekproef op de vijf bestanden na het herstel: 298 van 298 veranderingen gevangen.
 
-@@PACHT@@
+**7:317 tot en met 7:345 opnieuw, 7:338, en 7:346 tot en met 7:399e, op 31 december 2026.** Elk lid is gelezen door een agent die de regels niet schreef, en de herstelde regels daarna door een andere. Echte fouten, telkens hersteld met een
+stelling die haar had gevangen:
+
+- **7:395–7:397 en de oudere regels** (2): de machtiging van 7:396 lid 4 eiste een registratie die dan nog niet kan bestaan, en een duur of periode die op 29 februari begint, was een dag te kort (7:325, 7:327 lid 3, 7:333).
+- **7:346–7:377** (8): 7:366 lid 3 vroeg niet of de aangewezene erfgenaam is; een nietige opzegging beëindigde de pacht, en verzet gold ook waar 7:369 is uitgesloten (7:368, 7:369); 7:322 hield een opzegging niet overal tegen (tweede lezing);
+  7:373 gold na een ontbinding niet onder 7:396 en 7:397 (7:377 lid 9); en bij de schadeloosstelling van 7:377 ontbraken het regime, "of geldt" (lid 4) en de grens "langer dan" (lid 5).
+- **7:378–7:399e** (8): bij 7:384 betaalde ook een buitenstaander die doorverkocht; 7:378 kende de duur van 7:390 en 7:313 lid 3 niet; bij 7:391 lid 2 telde de billijkheid maar bij één grond, en daarna nog niet vanzelf (tweede lezing); een zakelijk recht van
+  25 jaar en een dag viel onder 7:399d; 7:329 en 7:399a spraken elkaar tegen bij een klein perceel; een maand voor 28 februari was 31 januari (7:382, tweede lezing); 7:387 lid 3 beschreef een uitkomst die niet kon (tweede lezing).
+
+Alleen in een docstring, zonder eigen regel: dat de pachter bij 7:354 lid 1 zijn andere aanspraken houdt, en de plichten tot mededeling in 7:396 lid 3 en 7:397 lid 4.
+
+Breekproef: de nieuwe en gewijzigde bestanden worden na deze levering opnieuw gedraaid; de uitslag volgt.
 
 ## Boek 7, titel 7, afdeling 1 en 2: opdracht en lastgeving
 
@@ -1988,7 +1999,11 @@ Wat ontbreekt: de Wet kwaliteit, klachten en geschillen zorg (BWBR0037173), de W
 
 ### Nagekeken
 
-@@ZORG@@
+Op 31 december 2026, 7:446 tot en met 7:468, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna door een andere. Vijf echte fouten in de regels, elk hersteld met een stelling: veronderstelde toestemming telde niet als er geen
+vertegenwoordiger is (7:466 lid 2); elke vertegenwoordiger mocht inlichtingen krijgen en meekijken, ook als zijn toestemming niet nodig is (7:457 lid 3 en 7:459 lid 3); 7:464 lid 1 begrensde ook wat rechtstreeks geldt; bij een keuring ontbrak de plicht om
+gegevens weg te gooien (7:464 lid 2 onder a); en 7:447 lid 2 gold ook voor optreden in rechte. De tweede lezing vond alleen fouten in docstrings en verwijzingen naar lezingen.
+
+Breekproef: 279 van 297 veranderingen gevangen. Vijf van de gemiste zijn daarna met een stelling gevangen; de rest wijzigt een voorbeelddatum of een uitkomst niet.
 
 ## Boek 7, titel 16: franchise (art. 7:911 tot en met 7:922)
 
@@ -1997,7 +2012,10 @@ vernietigbaarheid (3:40).
 
 ### Nagekeken
 
-@@FRANCHISE@@
+Op 31 december 2026, elk lid, door een agent die de regels niet schreef; de herstelde regels daarna door een andere. Drie echte fouten, elk hersteld met een stelling: twee regels spraken elkaar tegen over een te lang concurrentiebeding van een
+franchisenemer in het buitenland (7:920 lid 2 en 7:922), een losse geheimhoudingsafspraak was verboden (7:914 lid 2 onder b), en tekenen vóór de informatie er was, mocht (7:914 lid 1). De tweede lezing vond geen fout in een regel.
+
+Breekproef: 136 van 136 veranderingen gevangen.
 
 ## Boek 7, titel 9: bewaarneming (art. 7:600 tot en met 7:609)
 

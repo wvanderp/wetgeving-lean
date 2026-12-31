@@ -45,7 +45,7 @@ def Pachtersgedrag.tekort (p : Pachtersgedrag) (d : Dag) : Bool := p.termijnen.a
 theorem art7_346_347_tekort (d : Dag) :
     ({ termijnen := [art7_346_pachttermijn d (some d)] } : Pachtersgedrag).tekort (d + 1) = false ∧ ({ termijnen := [art7_346_pachttermijn d (some d) false] } : Pachtersgedrag).tekort (d + 1) = true ∧
     ({ termijnen := [art7_346_pachttermijn d] } : Pachtersgedrag).tekort (d + 1) = true ∧ ({ termijnen := [art7_346_pachttermijn d] } : Pachtersgedrag).tekort d = false ∧
-    ({ goedPachter := false } : Pachtersgedrag).tekort d = true := by
+    ({ goedPachter := false } : Pachtersgedrag).tekort d = true ∧ ({ termijnen := [art7_346_pachttermijn d (some d), art7_346_pachttermijn d] } : Pachtersgedrag).tekort (d + 1) = true ∧ ({} : Pachtersgedrag).tekort d = false := by
   simp [Pachtersgedrag.tekort, art7_346_pachttermijn, (art7_212_verzuim d).1, (art7_212_verzuim d).2.1, (art7_212_verzuim d).2.2]
 
 /-! ## Veranderingen door de pachter (art. 7:348 en 7:349) -/
@@ -236,7 +236,7 @@ theorem art7_354_verpachter :
     ({} : Verpachtersverbetering).bevoegd = false ∧ ({ toestemming := some .mondeling } : Verpachtersverbetering).bevoegd = false ∧ ({ toestemming := some .schriftelijk } : Verpachtersverbetering).bevoegd = true ∧
     ({ machtiging := .verleend true } : Verpachtersverbetering).bevoegd = true ∧ ({ machtiging := .verleend false } : Verpachtersverbetering).bevoegd = false ∧ ({ noodzakelijkVoorDoelmatigGebruik := true } : Verpachtersverbetering).magMachtigen true = true ∧
     ({ noodzakelijkVoorDoelmatigGebruik := true, zwaarwichtigBezwaarPachter := true } : Verpachtersverbetering).magMachtigen true = false ∧ ({} : Verpachtersverbetering).magMachtigen true = false ∧
-    ({ noodzakelijkVoorDoelmatigGebruik := true } : Verpachtersverbetering).magMachtigen false = false ∧ ({ noodzakelijkVoorDoelmatigGebruik := true, toestemming := some .schriftelijk } : Verpachtersverbetering).magMachtigen true = false ∧
+    ({ noodzakelijkVoorDoelmatigGebruik := true } : Verpachtersverbetering).magMachtigen false = false ∧ ({ noodzakelijkVoorDoelmatigGebruik := true, toestemming := some .schriftelijk } : Verpachtersverbetering).magMachtigen true = false ∧ ({ noodzakelijkVoorDoelmatigGebruik := true, toestemming := some .mondeling } : Verpachtersverbetering).magMachtigen true = true ∧
     art7_354_lid5_pachtprijs .geen true true 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs (.verleend true) true true 900 (some 800) = 800 ∧ art7_354_lid5_pachtprijs (.verleend true) true false 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs (.verleend true) false true 900 (some 800) = 900 ∧ art7_354_lid5_pachtprijs (.verleend true) true true 900 none = 900 ∧
     art7_354_lid1_gelegenheid .dringend = true ∧ art7_354_lid1_gelegenheid .uitstelbaar = false ∧ art7_354_lid1_gelegenheid (.naburigErf ⟨true, true, true, false⟩) = true := by decide
 
@@ -359,7 +359,7 @@ theorem art7_361_362_koop (o : Dag) :
     art7_361_voorVerkrijger false { opeisbaar := o } o = false ∧ art7_361_voorVerkrijger true { opeisbaar := o } o = false ∧ art7_361_voorVerkrijger false { opeisbaar := o + 1 } o = true ∧
     art7_361_voorVerkrijger false { opeisbaar := o + 1, onmiddellijkVerband := false } o = false ∧ art7_361_voorVerkrijger true { opeisbaar := o + 1, onmiddellijkVerband := false } o = true ∧
     art7_362_moetNalaten (.beperktRecht .erfdienstbaarheid false) .verhuurder true = true ∧ art7_362_moetNalaten (.beperktRecht .erfdienstbaarheid false) .verhuurder false = false ∧ art7_362_moetNalaten (.beperktRecht .erfpacht true) .verhuurder true = false ∧
-    art7_362_moetNalaten (.beperktRecht .opstal true) .ander true = true := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl⟩ <;> simp [art7_361_voorVerkrijger]
+    art7_362_moetNalaten (.beperktRecht .opstal true) .ander true = true ∧ art7_362_moetNalaten .overdracht .ander true = false := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl, rfl⟩ <;> simp [art7_361_voorVerkrijger]
 
 end Wetgeving.BurgerlijkWetboek

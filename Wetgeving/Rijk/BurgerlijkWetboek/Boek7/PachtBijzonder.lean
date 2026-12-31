@@ -11,13 +11,14 @@ Hier staan land met een openbare bestemming (7:385–7:387), reservaten (7:388�
 rechten (7:399d) en de zetboer (7:399e). Klein los land, teeltpacht en 7:397 staan in `PachtLosLand.lean`.
 
 **Lezingen.**
-1. *Einde bij een reservaat (7:390 en 7:391).* "in zoverre" in afwijking van 7:325: alleen de duur van zes jaar en de verlenging met zes jaar zijn anders; voor een hoeve dus korter dan de gewone twaalf.
+1. *Einde bij een reservaat (7:390 en 7:391).* "in zoverre" in afwijking van 7:325: alleen de duur van zes jaar en de verlenging met zes jaar zijn anders; voor een hoeve dus korter dan de gewone twaalf. De
+   verlenging geldt ook na een korte duur, waar 7:325 lid 6 en 7 haar niet toelaten. Is 7:325 zelf uitgesloten (7:395 tot en met 7:397), dan valt er niets af te wijken en gelden 7:390 en 7:391 lid 1 niet. Andere lezing: zij gelden ook dan.
 2. *Hoogste vergoeding (7:393 lid 2 en 3).* De laagste van twee grenzen telt: de goedgekeurde pachtprijs en de grens uit de maatregel van bestuur.
 3. *Voortzetting (7:398 lid 2 en 3).* Wie de mededeling doet, zegt de tekst niet. De maand of de drie maanden eindigen op een werkdag (Algemene termijnenwet).
 4. *Afwijken (7:399).* Een beding ten nadele van de pachter is vernietigbaar (3:40 lid 2), zoals bij de andere titels. Afspreken dat 7:396 of 7:397 geldt, is geen afwijking: de wet laat dat zelf toe.
 5. *Lasten (7:399a naast 7:329).* 7:399a verklaart nietig elk beding dat publiekrechtelijke lasten bij de pachter legt; 7:329 laat dat voor landinrichting ten dele toe en gaat als bijzondere regel voor.
 6. *Zakelijk recht voor onbepaalde tijd (7:399d lid 1).* De dag vijfentwintig jaar na de vestiging telt nog mee. Een recht met een einddatum duurt vijfentwintig jaar als de laatste dag de dag vóór die verjaardag is.
-7. *De rest beëindigen (7:387 lid 3).* De tekst noemt geen dag. Wij nemen de dag van het bericht, of die van de gedeeltelijke beëindiging als die later is. Bij 7:374 en 7:377 noemt de wet de dag wel.
+7. *De rest beëindigen (7:387 lid 3).* De tekst noemt geen dag. Wij nemen de dag van het bericht. Dat kan pas vanaf de gedeeltelijke beëindiging. Bij 7:374 en 7:377 noemt de wet de dag wel.
 8. *Herziening bij een reservaat (7:392).* Daarvoor is een verzoek van art. 7:326 lid 1 nodig: 7:392 geeft een extra grond, geen eigen procedure.
 
 **Invoer.** De maatregel van bestuur van 7:393 lid 3 (niet gezocht), de aanwijzing van natuurorganisaties bij koninklijk besluit, en de oordelen van de grondkamer.
@@ -76,15 +77,16 @@ def Openbaarnutverzoek.goedgekeurd (o : Openbaarnutverzoek) : Bool :=
 @[artikel "7:385"]
 def metBeding (o : Option Openbaarnutverzoek) : Bool := o.any (·.goedgekeurd)
 
-/-- Art. 7:385 onder a: de duur in maanden: met dit beding de afgesproken tijd, anders de wettelijke als die langer is, tenzij de grondkamer een kortere duur goedkeurde (art. 7:325 lid 3). -/
+/-- Art. 7:385 onder a: de duur in maanden: met dit beding de afgesproken tijd, anders de wettelijke als die langer is, tenzij de grondkamer een kortere duur goedkeurde (art. 7:325 lid 3). Bij reservaatpacht is de wettelijke duur
+zes jaar (art. 7:390). -/
 @[artikel "7:385"]
-def art7_385_a_duur (beding : Option Openbaarnutverzoek) (r : Pachtregime) (p : Pachtgoed) (afgesproken : Nat) (kortGoedgekeurd : Bool := false) : Nat :=
-  if metBeding beding || kortGoedgekeurd then afgesproken else max afgesproken ((art7_325_lid1_minimumMaanden r p).getD 0)
+def art7_385_a_duur (beding : Option Openbaarnutverzoek) (r : Pachtregime) (p : Pachtgoed) (afgesproken : Nat) (kortGoedgekeurd reservaatpacht : Bool := false) : Nat :=
+  if metBeding beding || kortGoedgekeurd then afgesproken else max afgesproken ((art7_390_duur r reservaatpacht p).getD 0)
 
 /-- Art. 7:385 onder b: blijft verlenging uit? Als de verpachter bij exploot of aangetekend schrijven uiterlijk zes maanden voor het einde van de termijn opzegt, omdat verlenging met de bestemming onverenigbaar is. `termijnTot`: de laatste dag van de termijn. -/
 @[artikel "7:385"]
 def art7_385_b_geenVerlenging (beding : Option Openbaarnutverzoek) (op termijnTot : Dag) (vorm : Pachtbericht) (onverenigbaar : Bool) : Bool :=
-  metBeding beding && decide (termijnEindeMaanden op 6 ≤ termijnTot) && vorm.formeel && onverenigbaar
+  metBeding beding && decide (op ≤ maandenEerder termijnTot 6) && vorm.formeel && onverenigbaar
 
 /-- Art. 7:385 onder c met 7:348 lid 2: kan de pachter machtiging vragen? -/
 @[artikel "7:385", artikel "7:348" 2]
@@ -101,7 +103,7 @@ def art7_387_dagen (b : Openbaarnutbeding) (beeindigd hadKunnenBlijvenTot : Dag)
 /-- Art. 7:387 lid 3: de dag waarop de pachter na een gedeeltelijke beëindiging ook de rest beëindigt (lezing 7): met een aangetekende brief binnen een maand. -/
 @[artikel "7:387" 3]
 def art7_387_lid3_restEindigt (beeindigd bericht : Dag) (vorm : Pachtbericht) : Option Dag :=
-  ({ vanaf := beeindigd, eindeDeel := max beeindigd bericht, bericht := some (bericht, vorm) } : Deelbeeindiging).restEindigt
+  ({ vanaf := beeindigd, eindeDeel := bericht, bericht := some (bericht, vorm) } : Deelbeeindiging).restEindigt
 
 /-- **De grondkamer kijkt alleen of het beding bij de bestemming past, niet of de bestemming verstandig is.** Een particulier kan zulke bedingen niet laten goedkeuren. -/
 theorem art7_385_386_goedkeuring :
@@ -112,14 +114,14 @@ theorem art7_385_386_goedkeuring :
 /-- **Op een oefenterrein kan de pacht korter duren, op tijd aflopen en zelfs tussendoor eindigen.** Alleen bij dat laatste krijgt de pachter de resterende tijd vergoed, en bij een deel mag hij binnen een maand ook van de rest af. -/
 theorem art7_385_387_gevolgen : let land : Pachtgoed := { land := true, landbouw := true }; let tot := Datum.nr ⟨2032, 3, 31⟩
     let ja : Option Openbaarnutverzoek := some { eigenaar := .rijk }; let particulier : Option Openbaarnutverzoek := some { eigenaar := .ander }
-    art7_385_a_duur ja .gewoon land 24 = 24 ∧ art7_385_a_duur none .gewoon land 24 = 72 ∧ art7_385_a_duur none .gewoon land 100 = 100 ∧ art7_385_a_duur none .gewoon land 24 true = 24 ∧ art7_385_a_duur particulier .gewoon land 24 = 72 ∧
+    art7_385_a_duur ja .gewoon land 24 = 24 ∧ art7_385_a_duur none .gewoon land 24 = 72 ∧ art7_385_a_duur none .gewoon land 100 = 100 ∧ art7_385_a_duur none .gewoon land 24 true = 24 ∧ art7_385_a_duur none .gewoon { land with gebouwen := true } 72 = 144 ∧ art7_385_a_duur none .gewoon { land with gebouwen := true } 72 false true = 72 ∧ art7_385_a_duur particulier .gewoon land 24 = 72 ∧
     art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 9, 30⟩) tot .exploot true = true ∧ art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 10, 1⟩) tot .exploot true = false ∧ art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 9, 1⟩) tot .anders true = false ∧
     art7_385_b_geenVerlenging ja (Datum.nr ⟨2031, 9, 1⟩) tot .exploot false = false ∧ art7_385_b_geenVerlenging none (Datum.nr ⟨2031, 9, 1⟩) tot .exploot true = false ∧
     art7_385_c_magMachtigen ja { noodzakelijkVoorDoelmatigGebruik := true } .gewoon = false ∧ art7_385_c_magMachtigen none { noodzakelijkVoorDoelmatigGebruik := true } .gewoon = true ∧
     art7_385_d_magBeeindigen ja true = true ∧ art7_385_d_magBeeindigen ja false = false ∧ art7_385_d_magBeeindigen none true = false ∧ art7_385_d_magBeeindigen particulier true = false ∧
     art7_387_dagen .geenVerlenging 100 400 = 0 ∧ art7_387_dagen .altijdBeeindigen 100 400 = 300 ∧
     art7_387_lid3_restEindigt (Datum.nr ⟨2030, 1, 7⟩) (Datum.nr ⟨2030, 2, 7⟩) .aangetekendeBrief = some (Datum.nr ⟨2030, 2, 7⟩) ∧ art7_387_lid3_restEindigt (Datum.nr ⟨2030, 1, 7⟩) (Datum.nr ⟨2030, 2, 8⟩) .aangetekendeBrief = none ∧
-    art7_387_lid3_restEindigt (Datum.nr ⟨2030, 1, 7⟩) (Datum.nr ⟨2030, 1, 8⟩) .anders = none := by decide +kernel
+    art7_387_lid3_restEindigt (Datum.nr ⟨2030, 1, 7⟩) (Datum.nr ⟨2030, 1, 8⟩) .anders = none ∧ art7_387_lid3_restEindigt (Datum.nr ⟨2030, 1, 7⟩) (Datum.nr ⟨2030, 1, 6⟩) .aangetekendeBrief = none := by decide +kernel
 
 /-! ## Reservaten (art. 7:388 tot en met 7:394) -/
 
@@ -170,9 +172,9 @@ def Natuurverplichting.nietBuitensporig (n : Natuurverplichting) : Bool :=
 def Natuurverplichting.buitensporig (n : Natuurverplichting) (oordeel : Bool) : Bool := oordeel && !n.nietBuitensporig
 
 /-- Art. 7:391 lid 1: de eerste dag na de volgende termijn als art. 7:389 is toegepast: telkens zes jaar erbij, "in afwijking van artikel 325". Dus ook na een kortere goedgekeurde duur, waar art. 7:325 lid 6 en 7 dat niet toelaten. `none`: art. 7:389
-is niet toegepast; dan geldt art. 7:325. -/
+is niet toegepast, of 7:325 geldt niet (lezing 1). -/
 @[artikel "7:391" 1]
-def art7_391_lid1_verlengd (reservaatpacht : Bool) (einde : Dag) : Option Dag := if reservaatpacht then some (eersteDagNaMaanden einde 72) else none
+def art7_391_lid1_verlengd (r : Pachtregime) (reservaatpacht : Bool) (einde : Dag) : Option Dag := if r.geldt { artikel := 325 } && reservaatpacht then some (eersteDagNaMaanden einde 72) else none
 
 /-- Art. 7:392: herziet de grondkamer de andere bepalingen dan de tegenprestatie? Bij reservaatpacht ook als dat gewenst is voor de natuurwaarden. Anders gelden de eisen van art. 7:326 lid 2. `verzoekMag`: het verzoek kan volgens art. 7:326 lid 1 (lezing 8). -/
 @[artikel "7:392", artikel "7:326" 1]
@@ -191,11 +193,11 @@ theorem art7_388_389_natuur : let n : Natuurverplichting := {}
 
 /-- **In een reservaat duurt ook de pacht van een hoeve zes jaar in plaats van twaalf, en komt er telkens zes jaar bij.** De verpachter kan daar bovendien opzeggen voor natuurbeheer (7:391 lid 2). -/
 theorem art7_390_392_duur (u g : Dag) : let hoeve : Pachtgoed := { land := true, landbouw := true, gebouwen := true }
-    art7_390_duur .gewoon true hoeve = some 72 ∧ art7_390_duur .gewoon false hoeve = some 144 ∧ art7_390_duur .gewoon true { land := true, landbouw := true } = some 72 ∧ art7_390_duur { hoogstensZes := true } true hoeve = none ∧ art7_391_lid1_verlengd true (Datum.nr ⟨2032, 4, 1⟩) = some (Datum.nr ⟨2038, 4, 1⟩) ∧ art7_391_lid1_verlengd false u = none ∧
+    art7_390_duur .gewoon true hoeve = some 72 ∧ art7_390_duur .gewoon false hoeve = some 144 ∧ art7_390_duur .gewoon true { land := true, landbouw := true } = some 72 ∧ art7_390_duur { hoogstensZes := true } true hoeve = none ∧ art7_391_lid1_verlengd .gewoon true (Datum.nr ⟨2032, 4, 1⟩) = some (Datum.nr ⟨2038, 4, 1⟩) ∧ art7_391_lid1_verlengd .gewoon false u = none ∧ art7_391_lid1_verlengd { hoogstensZes := true } true u = none ∧
     (Pachtgrond.natuurbeheer true true).voldoet u g = true ∧ (Pachtgrond.natuurbeheer false true).voldoet u g = false ∧
     art7_392_herziet .gewoon true true false true true true = true ∧ art7_392_herziet .gewoon false true false false false true = false ∧ art7_392_herziet .gewoon true true false false false false = false ∧ art7_392_herziet .gewoon false true true false false false = true ∧
     art7_392_herziet .gewoon true false true false false true = false :=
-  ⟨by decide, by decide, by decide, by decide, by decide +kernel, rfl, rfl, rfl, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨by decide, by decide, by decide, by decide, by decide +kernel, rfl, rfl, rfl, rfl, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- Art. 7:393 lid 2 en 3: de hoogste vergoeding: niet meer dan de pachtprijs uit een door de grondkamer goedgekeurde overeenkomst, en niet meer dan de maatregel van bestuur toelaat (lezing 2). Is er geen goedgekeurde prijs, dan geldt alleen de maatregel. -/
 @[artikel "7:393" 2, artikel "7:393" 3]
@@ -240,7 +242,7 @@ theorem art7_393_394_vergoeding : let b := Datum.nr ⟨2026, 11, 1⟩; let nw :=
     art7_393_binnenGrenzen 800 600 (some 800) (some 600) = true ∧ art7_393_binnenGrenzen 800 601 (some 800) (some 600) = false ∧ art7_393_binnenGrenzen 801 1 (some 800) (some 600) = false ∧ art7_393_binnenGrenzen 900 900 none none = true ∧
     (Vergoedingsverzoek.driejaarsperiode b).herzienVanaf (Datum.nr ⟨2029, 10, 31⟩) true false = some (Datum.nr ⟨2029, 11, 1⟩) ∧ (Vergoedingsverzoek.driejaarsperiode b).herzienVanaf (Datum.nr ⟨2029, 11, 1⟩) true false = none ∧
     (Vergoedingsverzoek.driejaarsperiode b).herzienVanaf (b - 1) true false = none ∧ (Vergoedingsverzoek.driejaarsperiode b).herzienVanaf b false false = none ∧ (Vergoedingsverzoek.driejaarsperiode b).herzienVanaf b false true = some (Datum.nr ⟨2029, 11, 1⟩) ∧
-    nw.herzienVanaf (Datum.nr ⟨2028, 7, 1⟩) true false = some (Datum.nr ⟨2027, 11, 1⟩) ∧ nw.herzienVanaf (Datum.nr ⟨2028, 7, 2⟩) true false = none ∧ nw.herzienVanaf (Datum.nr ⟨2027, 6, 30⟩) true false = none ∧
+    nw.herzienVanaf (Datum.nr ⟨2028, 7, 1⟩) true false = some (Datum.nr ⟨2027, 11, 1⟩) ∧ nw.herzienVanaf (Datum.nr ⟨2028, 7, 2⟩) true false = none ∧ nw.herzienVanaf (Datum.nr ⟨2027, 6, 30⟩) true false = none ∧ nw.herzienVanaf (Datum.nr ⟨2027, 7, 1⟩) true false = some (Datum.nr ⟨2027, 11, 1⟩) ∧
     art7_394_lid5_nieuweRegelen 100 101 true = true ∧ art7_394_lid5_nieuweRegelen 100 100 true = false ∧ art7_394_lid5_nieuweRegelen 100 101 false = false := by decide +kernel
 
 /-! ## Overlijden bij teeltpacht en onder 7:397 (art. 7:398) -/
@@ -291,18 +293,19 @@ def art7_399_beding (r : Pachtregime) (b : Pachtbepaling) (tenNadelePachter : Bo
 theorem art7_399_opsomming (b : Pachtbepaling) (r : Pachtregime) :
     (List.range' 311 89).filter (fun n => art7_399_genoemd { artikel := n }) = List.range' 311 4 ++ List.range' 317 16 ++ [335, 345, 347, 348, 350, 353] ++ List.range' 360 24 ++ List.range' 390 5 ++ [398] ∧
     [352, 354, 384, 389, 395, 396].map (fun a => (List.range' 1 7).filter fun l => art7_399_genoemd { artikel := a, lid := some l }) = [[3], [2, 3, 4, 5], [2, 3], [2], [4], [2, 3, 4]] ∧
+    [355, 385, 397].map (fun a => (List.range' 1 7).filter fun l => art7_399_genoemd { artikel := a, lid := some l }) = [[], [], []] ∧
     art7_399_beding .gewoon { artikel := 367 } true = .vernietigbaar ∧ art7_399_beding .gewoon { artikel := 333 } true = .geldig ∧ art7_399_beding { hoogstensZes := true } { artikel := 367 } true = .geldig ∧ art7_399_beding r b false = .geldig ∧
     art7_399_genoemd { artikel := 399, letter := some 'a' } = false := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by simp [art7_399_beding, halfdwingend], by decide⟩
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by simp [art7_399_beding, halfdwingend], by decide⟩
 
 /-- Art. 7:399a: het gevolg van een beding dat geldelijke lasten van een publiekrechtelijk lichaam geheel of deels bij de pachter legt: nietig, behalve wat art. 7:329 toelaat (lezing 5). -/
 @[artikel "7:399a", artikel "7:329"]
 def art7_399a_lastenbeding (r : Pachtregime) (publiekeLast : Bool) (regeling : Option Lastenregime329) (tenDele : Bool) : Geldigheid :=
   if r.geldt { artikel := 399, letter := some 'a' } && publiekeLast && !art7_329_bedingGedekt r regeling tenDele then ({} : Wetsstrijd).gevolg .meerzijdig else .geldig
 
-/-- **De waterschapsbelasting kan de verpachter niet doorschuiven, een deel van de kosten van landinrichting wel.** Onder 7:397 lid 1 is dat vrij, zolang geen maatregel van bestuur anders zegt. -/
+/-- **De waterschapsbelasting kan de verpachter niet doorschuiven, een deel van de kosten van landinrichting wel, behalve bij een perceel tot een hectare.** Onder 7:397 lid 1 is dat vrij, zolang geen maatregel van bestuur anders zegt. -/
 theorem art7_399a_waterschap : let g := Pachtregime.gewoon
-    art7_399a_lastenbeding g true none true = .nietig ∧ art7_399a_lastenbeding g true none false = .nietig ∧ art7_399a_lastenbeding g false none true = .geldig ∧ art7_399a_lastenbeding g true (some .landinrichting) true = .geldig ∧
+    art7_399a_lastenbeding g true none true = .nietig ∧ art7_399a_lastenbeding g true none false = .nietig ∧ art7_399a_lastenbeding g false none true = .geldig ∧ art7_399a_lastenbeding g true (some .landinrichting) true = .geldig ∧ art7_399a_lastenbeding { klein := true } true (some .landinrichting) true = .nietig ∧
     art7_399a_lastenbeding g true (some .landinrichting) false = .nietig ∧ art7_399a_lastenbeding { hoogstensZes := true } true none false = .geldig ∧ art7_399a_lastenbeding { hoogstensZes := true, maatregel := true } true none false = .nietig ∧
     art7_399a_lastenbeding { langerDanZes := true } true none false = .nietig ∧ art7_399a_lastenbeding { teelt := true } true none false = .nietig := by decide
 
@@ -367,7 +370,7 @@ theorem art7_399d_erfpacht : let s := Datum.nr ⟨2026, 1, 1⟩
     let e : Landbouwgenotsrecht := { recht := .erfpacht, gevestigd := s, tot := some (Datum.nr ⟨2050, 12, 31⟩) }
     e.pachtregels (Datum.nr ⟨2050, 1, 1⟩) = true ∧ { e with tot := some (Datum.nr ⟨2051, 1, 1⟩) }.pachtregels (Datum.nr ⟨2030, 1, 1⟩) = false ∧ { e with tot := none }.pachtregels (Datum.nr ⟨2051, 1, 1⟩) = true ∧
     { e with tot := none }.pachtregels (Datum.nr ⟨2051, 1, 2⟩) = false ∧ { e with vergoeding := false }.pachtregels s = false ∧ { e with recht := .hypotheek }.pachtregels s = false ∧ { e with recht := .opstal }.pachtregels s = true ∧ { e with recht := .vruchtgebruik }.pachtregels s = true ∧
-    { e with goed := {} }.pachtregels s = false ∧ e.pachtregels (Datum.nr ⟨2051, 1, 1⟩) = false ∧ e.pachtregels (s - 1) = false ∧ { e with recht := .gebruikOfBewoning }.pachtregels s = true ∧ e.eigenRegelGeldt s true = false ∧ e.eigenRegelGeldt s false = true ∧ { e with vergoeding := false }.eigenRegelGeldt s true = true := by decide +kernel
+    { e with goed := {} }.pachtregels s = false ∧ e.pachtregels (Datum.nr ⟨2051, 1, 1⟩) = false ∧ e.pachtregels (Datum.nr ⟨2050, 12, 31⟩) = true ∧ e.pachtregels (s - 1) = false ∧ { e with recht := .gebruikOfBewoning }.pachtregels s = true ∧ e.eigenRegelGeldt s true = false ∧ e.eigenRegelGeldt s false = true ∧ { e with vergoeding := false }.eigenRegelGeldt s true = true := by decide +kernel
 
 /-- Iemand die voor een ander een boerderij leidt (art. 7:399e lid 2). -/
 @[artikel "7:399e" 2]

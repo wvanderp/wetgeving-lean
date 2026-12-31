@@ -69,6 +69,17 @@ theorem eersteDagNaMaanden_gevallen :
     eersteDagNaMaanden (Datum.nr ⟨2026, 4, 1⟩) 72 = Datum.nr ⟨2032, 4, 1⟩ ∧ eersteDagNaMaanden (Datum.nr ⟨2028, 2, 29⟩) 72 = Datum.nr ⟨2034, 3, 1⟩ ∧
     eersteDagNaMaanden (Datum.nr ⟨2026, 11, 30⟩) 3 = Datum.nr ⟨2027, 3, 1⟩ := by decide +kernel
 
+/-- De uiterste dag voor iets dat ten minste `maanden` maanden vóór dag `d` moet gebeuren: teruggerekend tot dezelfde datum, of de laatste dag van een kortere maand. De Algemene termijnenwet verschuift zo'n termijn niet (art. 1 lid 2 van die wet). -/
+def maandenEerder (d : Dag) (maanden : Nat) : Dag :=
+  let v := Kalender.datumVan d
+  let n := v.jaar * 12 + v.maand - 1 - maanden
+  (⟨n / 12, n % 12 + 1, min v.dag (Kalender.maandLengte (n / 12) (n % 12 + 1))⟩ : Datum).nr
+
+/-- **Een maand voor 28 februari is 28 januari, niet 31 januari.** Een maand voor 31 maart is 28 februari, en een maand voor nieuwjaar valt in het oude jaar. -/
+theorem maandenEerder_gevallen :
+    maandenEerder (Datum.nr ⟨2026, 2, 28⟩) 1 = Datum.nr ⟨2026, 1, 28⟩ ∧ maandenEerder (Datum.nr ⟨2026, 3, 31⟩) 1 = Datum.nr ⟨2026, 2, 28⟩ ∧ maandenEerder (Datum.nr ⟨2026, 1, 1⟩) 1 = Datum.nr ⟨2025, 12, 1⟩ ∧
+    maandenEerder (Datum.nr ⟨2032, 3, 31⟩) 6 = Datum.nr ⟨2031, 9, 30⟩ := by decide +kernel
+
 /-- Een machtiging van de grondkamer. Zij kan er "voorwaarden aan verbinden of daarbij een last opleggen" (art. 7:348 lid 4, 7:354 lid 5 en 7:396 lid 4). -/
 @[artikel "7:348" 4, artikel "7:354" 5, artikel "7:396" 4]
 inductive Pachtmachtiging where

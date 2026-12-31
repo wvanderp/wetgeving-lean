@@ -459,10 +459,12 @@ def Pachtopzegging.looptNog (z : Pachtopzegging) (r : Pachtregime) (termijneinde
       | some e => decide (d < e) || (!(w.bijVoorraad && w.kennelijkOngegrond) && w.onherroepelijk.all (decide <| d < ·)))
 
 /-- Art. 7:369 lid 2 en 7:370: kan de rechter de vordering toewijzen? Na een goed verzet, en alleen op gronden die in de opzegging staan. `reservaatBillijk`: bij toepassing van art. 7:389 houdt hij bij elke grond rekening met de billijkheid in verband met de bijzondere
-aard van de overeenkomst (art. 7:391 lid 2, tweede zin); `none` bij andere pacht. -/
+aard van de overeenkomst (art. 7:391 lid 2, tweede zin); `none`: niets ingevuld; dat kan alleen als geen van de gronden zegt dat 7:389 is toegepast. -/
 @[artikel "7:369" 2, artikel "7:370" 1, artikel "7:391" 2]
 def Pachtopzegging.toewijsbaar (z : Pachtopzegging) (r : Pachtregime) (termijneinden : List Dag) (verzet : Pachtverzet) (uitspraak gegund : Dag) (reservaatBillijk : Option Bool := none) (gevolg322 : Option Gevolg322 := none) : Bool :=
-  r.geldt { artikel := 370 } && z.werkt r termijneinden gevolg322 && z.goedVerzet r verzet && z.gronden.any (·.voldoet uitspraak gegund) && reservaatBillijk.all id
+  r.geldt { artikel := 370 } && z.werkt r termijneinden gevolg322 && z.goedVerzet r verzet && z.gronden.any (·.voldoet uitspraak gegund) && reservaatBillijk.getD (!z.gronden.any fun g => match g with
+    | .natuurbeheer reservaat _ => reservaat
+    | _ => false)
 
 /-- **Een pachter die zich binnen zes weken verzet, mag blijven tot de rechter onherroepelijk heeft beslist.** Doet hij niets, dan is hij weg op de dag waartegen is opgezegd. Alleen bij een kennelijk ongegrond verweer kan het eerder. Noemde de
 verpachter geen gronden, dan loopt de pacht ook zonder verzet door. Onder 7:397 bestaat dit verzet niet. -/
@@ -479,7 +481,7 @@ theorem art7_369_verzet : let g := Pachtregime.gewoon
     z.looptNog g ein none none na = false ∧ z.looptNog g ein none none (Datum.nr ⟨2027, 3, 31⟩) = true ∧ z.looptNog g ein (some v) none na = true ∧ z.looptNog g ein (some v) (some w) na = true ∧ z.looptNog g ein (some v) (some w) (Datum.nr ⟨2027, 9, 1⟩) = false ∧
     z.looptNog g ein (some v) (some { w with bijVoorraad := true, kennelijkOngegrond := true }) na = false ∧ z.looptNog g ein (some v) (some { w with bijVoorraad := true }) na = true ∧ z.looptNog g ein (some v) (some { w with einde := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
     z.looptNog g ein (some v) (some { w with onherroepelijk := none }) (Datum.nr ⟨2030, 1, 1⟩) = true ∧
-    z.toewijsbaar g ein v na na = true ∧ z.toewijsbaar g ein v na na (some true) = true ∧ z.toewijsbaar g ein v na na (some false) = false ∧ { z with gronden := [.belangen false] }.toewijsbaar g ein v na na = false ∧ z.toewijsbaar g ein { v with vorm := .anders } na na = false ∧ z.toewijsbaar { teelt := true } ein v na na = false) := by decide +kernel
+    z.toewijsbaar g ein v na na = true ∧ z.toewijsbaar g ein v na na (some true) = true ∧ z.toewijsbaar g ein v na na (some false) = false ∧ { z with gronden := [.natuurbeheer true true] }.toewijsbaar g ein v na na = false ∧ { z with gronden := [.natuurbeheer true true] }.toewijsbaar g ein v na na (some true) = true ∧ { z with gronden := [.belangen false] }.toewijsbaar g ein v na na = false ∧ z.toewijsbaar g ein { v with vorm := .anders } na na = false ∧ z.toewijsbaar { teelt := true } ein v na na = false) := by decide +kernel
 
 /-! ## Na de toewijzing (art. 7:372 tot en met 7:374) -/
 
