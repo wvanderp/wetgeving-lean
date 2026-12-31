@@ -787,7 +787,8 @@ def bijAchterstelling {α : Type} (achterBij : α → α → Bool) (bedrag : α 
   decide (0 < bedrag x) && alle.any fun y => decide (0 < bedrag y) && (achterBij x y || achterBij y x)
 
 /-- Art. 3:277 lid 2: wat `x` uit de groep betrokkenen krijgt, als eerst naar de rang van de wet is verdeeld (`deel`). Hun delen vormen samen een pot. De genoemden krijgen daaruit eerst, naar hun eigen rang; wat overblijft, gaat naar de achtergestelden, ook naar hun eigen rang.
-Dat kan als alle achtergestelden dezelfde schuldeisers noemen en geen genoemde zelf is achtergesteld, ook niet bij allen (`laatst`). `none`: dat is niet zo, of een van hen zit in een kring met een tekort. Dat is een grens van dit model en geen gat in de wet. Is de pot leeg of genoeg voor hen allen, dan staat ieders deel toch vast. -/
+Dat kan als alle achtergestelden dezelfde schuldeisers noemen en geen genoemde zelf is achtergesteld, ook niet bij allen (`laatst`). `none`: dat is niet zo, of een van hen zit in een kring met een tekort. Bij een kring (`art3_281_kring`) en bij twee schuldeisers die zich bij elkaar achterstelden, zegt de wet niet hoe het moet; bij andere combinaties, zoals een keten van
+afspraken, is `none` een grens van dit model. Is de pot leeg of genoeg voor hen allen, dan staat ieders deel toch vast. -/
 @[artikel "3:277" 2]
 def naAchterstelling {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (deel : α → Option Nat) (groep : List α) (x : α) : Option Nat :=
   let genoemd := fun y => groep.any (achterBij · y)
@@ -801,7 +802,7 @@ def naAchterstelling {α : Type} (voor achterBij : α → α → Bool) (laatst :
   else none
 
 /-- Art. 3:277: wat ieder krijgt, in de volgorde van de lijst. Eerst wordt verdeeld naar de rang `voor` (`krijgtNaRang`), daarna werken de achterstellingen bij bepaalde schuldeisers, allemaal tegelijk (`naAchterstelling`).
-Leeskeuze: een achterstelling "jegens bepaalde andere schuldeisers" werkt alleen tussen die schuldeisers en de achtergestelde; een ander houdt wat hij zonder de afspraak had. Delen worden op hele centen naar beneden afgerond. -/
+Leeskeuze: een achterstelling "jegens bepaalde andere schuldeisers" werkt alleen tussen die schuldeisers en de achtergestelde; een ander houdt wat hij zonder de afspraak had. Delen worden op hele centen naar beneden afgerond, bij zo'n achterstelling twee keer: eerst elk deel, dan het deel uit de pot. Een genoemde kan daardoor een paar cent minder krijgen dan het exacte bedrag. -/
 @[artikel "3:277" 1, artikel "3:277" 2]
 def verdeelMetAfspraken {α : Type} (voor achterBij : α → α → Bool) (laatst : α → Bool) (bedrag : α → Nat) (netto : Nat) (alle : List α) : List (Option Nat) :=
   let betrokken := bijAchterstelling achterBij bedrag alle

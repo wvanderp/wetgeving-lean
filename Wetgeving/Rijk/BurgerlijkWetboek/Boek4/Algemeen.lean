@@ -463,10 +463,10 @@ theorem art4_7_leningNaZoon : let lening (a : Achterstelling) : Voorrangsschuld 
     uit 200 [lening (.bij [5]), gewoon 2, zoon] = [some 0, some 100, some 100] ∧ uit 299 [lening (.bij [5]), gewoon 2, zoon] = [some 99, some 100, some 100] ∧
     uit 350 [lening (.bij [2]), gewoon 2, gewoon 3, zoon] = [some 100, some 100, some 100, some 50] ∧ uit 150 [lening (.bij [2]), gewoon 2, gewoon 3, zoon] = [some 0, some 100, some 50, some 0] := by decide +kernel
 
-/-- **Twee leners van 100 die zich allebei bij de onterfde zoon achterstelden, delen gelijk in wat hij overlaat** (art. 3:277 en 4:7 lid 2). De zoon heeft 100 te vorderen: tot 100 is alles voor hem, bij 200 krijgen de leners elk 50, bij 299 elk 99, en de volgorde maakt niet uit. Een winkel die gelijk staat met de leners, houdt zijn 100.
+/-- **Twee leners van 100 die zich allebei bij de onterfde zoon achterstelden, delen gelijk in wat hij overlaat** (art. 3:277 en 4:7 lid 2). De zoon heeft 100 te vorderen: tot 100 is alles voor hem (op een cent afronding na, zoals bij 99), bij 200 krijgen de leners elk 50, bij 299 elk 99, en de volgorde maakt niet uit. Een winkel die gelijk staat met de leners, houdt zijn 100.
 Staat de zoon zelf bij allen achter, dan geeft dit model bij een tekort geen bedrag. -/
 theorem art4_7_tweeLeners : let lener (n : Nat) : Voorrangsschuld := { soort := .vanErflater, bedrag := 100, achterstelling := .bij [5], nummer := n }; let zoon : Voorrangsschuld := { soort := .legitieme, bedrag := 100, nummer := 5 }; let winkel : Voorrangsschuld := { soort := .vanErflater, bedrag := 100, nummer := 3 }; let uit := Voorrangsschuld.verdeling
-    [98, 100, 102, 200, 299, 300].map (uit · [lener 1, lener 2, zoon]) = [[some 0, some 0, some 98], [some 0, some 0, some 100], [some 1, some 1, some 100], [some 50, some 50, some 100], [some 99, some 99, some 100], [some 100, some 100, some 100]] ∧
+    [98, 99, 100, 102, 200, 299, 300].map (uit · [lener 1, lener 2, zoon]) = [[some 0, some 0, some 98], [some 0, some 0, some 98], [some 0, some 0, some 100], [some 1, some 1, some 100], [some 50, some 50, some 100], [some 99, some 99, some 100], [some 100, some 100, some 100]] ∧
     uit 200 [zoon, lener 2, lener 1] = [some 100, some 50, some 50] ∧ uit 300 [lener 1, winkel, lener 2, zoon] = [some 50, some 100, some 50, some 100] ∧
     uit 200 [lener 1, lener 2, { zoon with achterstelling := .bijAllen }] = [none, none, none] := by decide +kernel
 
