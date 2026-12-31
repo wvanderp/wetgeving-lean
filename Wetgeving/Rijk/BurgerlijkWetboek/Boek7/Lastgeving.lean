@@ -85,10 +85,10 @@ def art7_417_lid3_loon (inStrijd : Bool) (loon : Nat) : Nat := if inStrijd then 
 def art7_417_lid3_dwingend (afwijkingTenNadeelLastgever : Bool) : Geldigheid := halfdwingend afwijkingTenNadeelLastgever false
 
 /-- Art. 7:417 lid 4: is een van de lastgevers een consument (art. 7:408 lid 3) en gaat de rechtshandeling over de koop, verkoop, huur of verhuur van
-een onroerende zaak of een recht daarop, dan heeft de lasthebber geen recht op loon jegens de koper of huurder. Lezing: de koper of huurder is de
-consument-lastgever (zie README). -/
+een onroerende zaak of een recht daarop, dan heeft de lasthebber geen recht op loon jegens de koper of huurder. `eenLastgeverConsument`: "een der
+lastgevers" is consument; dat hoeft niet de koper of huurder te zijn. -/
 @[artikel "7:417" 4]
-def art7_417_lid4_geenLoon (lastgeverConsument onroerendeKoopOfHuur : Bool) : Bool := lastgeverConsument && onroerendeKoopOfHuur
+def art7_417_lid4_geenLoon (eenLastgeverConsument onroerendeKoopOfHuur : Bool) : Bool := eenLastgeverConsument && onroerendeKoopOfHuur
 
 /-- Art. 7:417 lid 4, slot: van deze bepaling kan niet ten nadele van de koper of huurder worden afgeweken. -/
 @[artikel "7:417" 4]

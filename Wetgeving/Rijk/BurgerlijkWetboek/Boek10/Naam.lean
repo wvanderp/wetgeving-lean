@@ -370,7 +370,7 @@ def art10_25_lid1_a (geboren erkenning verklaring : Datum) (buitenlands nlDoorEr
 
 /-- Art. 10:25 lid 1 onder b: een kind dat tijdens zijn minderjarigheid door een Nederlander is erkend, of door wettiging het kind van een Nederlander
 is geworden, verkrijgt door optie het Nederlanderschap. Staat het op het moment van de optie tot beide ouders in familierechtelijke betrekking
-(`beideOuders`), dan verklaren de ouders ter gelegenheid van de optie gezamenlijk. Was het kind op dat moment zestien, dan verklaart het zelf.
+(`beideOuders`), dan verklaren de ouders ter gelegenheid van de optie gezamenlijk. Was het kind op dat moment zestien, dan "verklaart het zelf", in plaats van de ouders.
 Hier geldt geen termijn van twee jaar. `erkenning` is het moment van erkenning of wettiging; `optie` het moment van de optie.
 `meerderjarigVerklaard`: invoer, of het kind al vóór de erkenning met toepassing van art. 1:253ha meerderjarig was verklaard. Dan was het bij de
 erkenning niet minderjarig (1:233) en valt het niet onder b. Een verklaring na de erkenning telt niet mee; de aanroeper geeft dan `false`. Er is
@@ -378,7 +378,7 @@ geen standaardwaarde: de aanroeper moet dat zeggen. -/
 @[artikel "10:25" 1]
 def art10_25_lid1_b (geboren erkenning optie : Datum) (erkendDoorNederlander beideOuders meerderjarigVerklaard : Bool) : List Keuzemaker :=
   if erkendDoorNederlander && art1_233_minderjarig geboren erkenning meerderjarigVerklaard && beideOuders then
-    .ouders :: (if zestienOp geboren optie then [.kind] else [])
+    if zestienOp geboren optie then [.kind] else [.ouders]
   else []
 
 /-- Art. 10:25 lid 1 onder c: een kind dat door een buiten Nederland uitgesproken adoptie het Nederlanderschap heeft verkregen, en wiens naam na de
@@ -430,7 +430,8 @@ theorem art10_25_lid1_a_kind (g e v : Datum) (bu nl no : Bool) :
 /-- **Onder b verklaren de ouders alleen als het kind als minderjarige is erkend door een Nederlander, en beide ouders het bij de optie hebben.** -/
 theorem art10_25_lid1_b_voorwaarden (g e o : Datum) (ed bo mv : Bool) :
     art10_25_lid1_b g e o ed bo mv ≠ [] ↔ (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true) := by
-  cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> simp [art10_25_lid1_b, hm]
+  cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
+    simp [art10_25_lid1_b, hm, hz]
 
 /-- **Was het kind al vóór de erkenning meerderjarig verklaard, dan valt het niet onder b, hoe de optie ook verloopt.** -/
 theorem art10_25_lid1_b_meerderjarigVerklaard (g e o : Datum) (ed bo : Bool) :
@@ -441,6 +442,14 @@ theorem art10_25_lid1_b_meerderjarigVerklaard (g e o : Datum) (ed bo : Bool) :
 theorem art10_25_lid1_b_kind (g e o : Datum) (ed bo mv : Bool) :
     Keuzemaker.kind ∈ art10_25_lid1_b g e o ed bo mv ↔
       (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true ∧ zestienOp g o = true) := by
+  cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
+    simp [art10_25_lid1_b, hm, hz]
+
+/-- **Onder b verklaren de ouders alleen als het kind bij de optie nog geen zestien was; daarna is de keuze van het kind zelf.** -/
+@[artikel "10:25" 1]
+theorem art10_25_lid1_b_ouders (g e o : Datum) (ed bo mv : Bool) :
+    Keuzemaker.ouders ∈ art10_25_lid1_b g e o ed bo mv ↔
+      (ed = true ∧ art1_233_minderjarig g e mv = true ∧ bo = true ∧ zestienOp g o = false) := by
   cases ed <;> cases bo <;> cases hm : art1_233_minderjarig g e mv <;> cases hz : zestienOp g o <;>
     simp [art10_25_lid1_b, hm, hz]
 
