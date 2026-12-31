@@ -404,8 +404,10 @@ evenmin. -/
 def Aangeversituatie.burgemeesterDoetHet (s : Aangeversituatie) : Bool :=
   !([.barendeMoeder, .andereOuder, .aanwezigeBijGeboorte, .bewonerOfHoofd] : List Geboorteaangever).any fun a => (a == .barendeMoeder || s.verplicht a) && s.beschikbaar a
 
-/-- **De burgemeester komt alleen als niemand die aangifte mag doen, dat ook kan en doet**; op hem hoeft hij zelf niet te wachten. -/
-theorem art1_19e_lid6_sluitstuk (s : Aangeversituatie) (a : Geboorteaangever) (h : s.burgemeesterDoetHet = true) : (s.verplicht a && s.beschikbaar a) = false ∧ s.beschikbaar .burgemeester = false := by
+/-- **De burgemeester komt alleen als niemand die aangifte mag doen, dat ook kan en doet**; op hem hoeft hij zelf niet te wachten. Ook de moeder uit wie het kind is geboren telt mee: zij mag
+het, al is zij het niet verplicht. -/
+theorem art1_19e_lid6_sluitstuk (s : Aangeversituatie) (a : Geboorteaangever) (h : s.burgemeesterDoetHet = true) :
+    ((a == .barendeMoeder || s.verplicht a) && s.beschikbaar a) = false ∧ s.beschikbaar .burgemeester = false := by
   refine ⟨?_, rfl⟩
   simp only [Aangeversituatie.burgemeesterDoetHet, Bool.not_eq_true', List.any_cons, List.any_nil, Bool.or_eq_false_iff] at h
   cases a <;> simp_all [Aangeversituatie.beschikbaar, Aangeversituatie.verplicht]

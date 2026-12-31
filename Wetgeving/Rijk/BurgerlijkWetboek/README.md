@@ -157,7 +157,12 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:201, 1:202b en 1:205 lid 5**: een nabestaande heeft niet meer recht dan de overledene; wie zelf niet mocht ontkennen, laat dat recht ook niet na (`Aantasting.nabestaandeKan`). Andere lezing: 1:200 lid 2 en 3
   gelden alleen voor de vader en de moeder zelf.
 - **1:201 lid 2**: bij een kind dat minderjarig overleed, loopt de termijn vanaf de dag dat het meerderjarig zou zijn geworden. Andere lezing: zijn bijzondere curator had al kunnen verzoeken.
+- **1:207 lid 4**: na de dood van het kind kan de moeder binnen haar eigen termijn nog verzoeken, en een verzoek dat het kind zelf deed, blijft toewijsbaar (`art1_207_kindOverleden`). Andere lezing: dan kan alleen
+  nog een kind van het kind verzoeken.
+- **1:208**: of er een bijdrage is en welke, hangt af van de dag van de uitspraak (`art1_208_welke`). Andere lezing: ook over de tijd ervoor, tot het overlijden van de ouder of de 21ste verjaardag, want de
+  vaststelling werkt terug.
 - **1:228 lid 1 onder f**: het jaar van verzorging moet vol zijn op de dag van de uitspraak en hoeft niet aaneengesloten te zijn (`art1_228_jaar`). Andere lezing: vol op de dag van het verzoek.
+- **1:229 lid 4**: ook een adoptiefouder en de levensgezel die het kind later adopteert, hebben samen gezag (`art1_229_lid4_altijd`). Andere lezing: alleen wie samen adopteren.
 - **1:230 lid 2, laatste zin**: het verzoek moet uiterlijk zes maanden na de geboorte binnen zijn. Adoptie na het overlijden kan ook als zij een band met een andere ouder verbreekt. Andere lezing: dan niet, omdat de
   tweede zin de hele eerste zin opzij zet.
 - **1:297 lid 3**: letterlijk gelezen.
@@ -180,9 +185,15 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:397**: onderhoudsplichtigen dragen bij naar draagkracht; hoe zwaar hun verhouding tot de gerechtigde weegt, blijft een oordeel van de rechter. Binnen een rang van 1:400 zegt de wet niet hoe de rechter verdeelt.
 - **1:406 lid 2**: ook tegelijk met een gezagsbeslissing bepaalt de rechtbank het bedrag alleen op verzoek van de andere ouder of de voogd, omdat het lid spreekt van "het in het vorige lid bedoelde bedrag"
   (`art1_406_reeds`). Andere lezing: zij kan het dan ook ambtshalve.
-- **1:412 lid 3**: de termijnen van 1:423 lopen hier vanaf de dag van de machtiging, want een akte van overlijden is er niet (`art1_412_broer`).
+- **1:408 lid 5**: tot de veertiende dag na de brief kan het LBIO niets innen (`art1_408_brief`). Andere lezing: alleen de inning met kosten moet wachten, omdat de eerste zin spreekt van "invordering met verhaal van
+  kosten".
+- **1:412 lid 3**: de termijnen van 1:423 lopen hier vanaf de dag van de machtiging, want een akte van overlijden is er niet (`art1_412_broer`). Andere lezing: vanaf de dag waarop de goederen in bezit zijn genomen.
+- **1:414 lid 3**: zijn er aanwijzingen dat de vermiste na het laatste bericht nog leefde, dan geldt de dag na die waarop hij volgens die aanwijzingen nog leefde (`art1_414_naBericht`). Andere lezing: de rechtbank
+  kiest de dag vrij.
 - **1:419**: de plicht om stukken ter griffie neer te leggen vervalt niet na vijf jaar, omdat 1:418 lid 7 alleen gaat over "de in dit artikel genoemde verplichtingen" (`ErfgenaamPlicht.geldt`). Andere lezing: zij
   vervalt met de plichten waar zij bij hoort.
+- **1:420 lid 1**: een bewind kan alleen wegens een plicht die nog geldt (`art1_420_waarom`). Andere lezing: genoeg is dat zij gold toen zij werd geschonden.
+- **1:427 lid 2**: "zo mogelijk" slaat op alles wat erna komt (`art1_427_zonderDag`). Andere lezing: alleen op de plaats van het overlijden.
 - **1:432a lid 4**: de bewindvoerder bericht het college over elk bewind zolang het artikel van toepassing is (`Gemeenteadvies.berichtVoor`). Andere lezing: alleen als de stukken naar het college moeten.
 - **1:434 lid 2 en 1:451 lid 5**: is het voor de meerderjarigheid uitgesproken, dan werkt het vanaf die dag, ook als de beschikking een later tijdstip noemt (`werktVanaf_achttien`). Andere lezing: dan vanaf dat tijdstip.
 - **1:435 lid 10 en 1:452 lid 10**: is de maatregel voor de meerderjarigheid uitgesproken, dan begint de taak van de bewindvoerder of mentor toch de dag na verzending (`werktVanaf_achttien`). Andere lezing: samen met
@@ -190,7 +201,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:441 lid 3**: een doorlopende machtiging kan niet voor een verdeling, omdat het lid alleen "het vorige lid" noemt (`art1_441_schikkenTot`). Andere lezing: wel, omdat 1:441 lid 4 naar lid 2 verwijst.
 - **1:448 lid 3**: ook de bewindvoerder over de goederen van de gewezen bewindvoerder heeft alleen nazorg als hij van het bewind weet (`nazorg_overlijden`). Andere lezing: die eis geldt alleen voor de gevallen
   van lid 1 onder c.
-- "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later. Voor "te rekenen vanaf de datum" geldt dat niet; zie 1:19k, 1:46 en 1:49.
+- "Binnen een jaar na" een dag loopt tot en met dezelfde datum een jaar later. Voor "te rekenen vanaf de datum" geldt dat niet; zie 1:19k, 1:46 en 1:49, en 1:413 ("te rekenen van").
 
 Open normen ("in het belang van het kind", "klemmende redenen", "gewichtige redenen") en feiten zijn invoer.
 

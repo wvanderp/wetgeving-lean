@@ -22,10 +22,11 @@ theorem art1_94_wettelijkeRechten (c : Clausule) (v : Bool) : (⟨.krachtensBoek
 
 /-- **Heffen echtgenoten de gemeenschap op bij huwelijkse voorwaarden, dan geldt tegenover een derde hetzelfde als voor elke andere bepaling in die voorwaarden**: wie van niets wist, merkt er niets van tot zij veertien dagen in het register staan
 (art. 1:99 lid 1 onder g en 1:120 lid 2). -/
-theorem art1_99_opheffingBijVoorwaarden (v : HuwelijkseVoorwaarden) (g : v.geldig = true) (t : v.vooraf = false) (onkundig : Bool) (op : Dag) (w : v.werktVanaf ≤ op) :
+theorem art1_99_opheffingBijVoorwaarden (v : HuwelijkseVoorwaarden) (g : v.geldig = true) (t : v.vooraf = false) (onkundig : Bool) (op : Dag) :
     (Gemeenschapseinde.huwelijkseVoorwaarden v.werktVanaf).tegenDerde onkundig v.ingeschreven op = v.tegenDerde onkundig op ∧ (Gemeenschapseinde.huwelijkseVoorwaarden v.werktVanaf).ontbondenOp = v.werktVanaf := by
   refine ⟨?_, rfl⟩
-  simp [Gemeenschapseinde.tegenDerde, HuwelijkseVoorwaarden.tegenDerde, g, w, t]
+  simp [Gemeenschapseinde.tegenDerde, Gemeenschapseinde.ontbondenOp, HuwelijkseVoorwaarden.tegenDerde, g, t]
+  rfl
 
 /-- Art. 1:90 lid 3 en 1:91 lid 2: laat een echtgenoot zijn bestuur aan de ander over, of draagt de rechtbank het op, dan zijn "de bepalingen omtrent opdracht van overeenkomstige toepassing", hier de verantwoording van art. 7:403 lid 2, "met inachtneming
 van de aard van de huwelijksverhouding en de aard der goederen" (`aardVerzetZich`). -/

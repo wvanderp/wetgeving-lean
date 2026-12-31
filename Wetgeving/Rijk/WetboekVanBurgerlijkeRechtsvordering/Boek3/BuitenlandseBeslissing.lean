@@ -71,10 +71,10 @@ inductive Stukkenvervolg where
 @[artikel "986" 4]
 def art986_lid4_vervolg (genoegzaam gelegenheidGehad : Bool) : Stukkenvervolg := if genoegzaam then .voldoende else if gelegenheidGehad then .onvoldoende else .gelegenheidTotAanvulling
 
-/-- Art. 986 lid 2, 3 en 4: de stukken van lid 2 moeten er altijd zijn, en alleen een stuk dat heeft wat de rechtbank verlangt (lid 3), telt mee. -/
+/-- Art. 986 lid 2, 3 en 4: de stukken van lid 2 moeten er altijd zijn, en elk overgelegd stuk moet hebben wat de rechtbank verlangt (lid 3): "de beslissing en de overige overgelegde stukken". -/
 @[artikel "986" 2, artikel "986" 3, artikel "986" 4]
 def art986_stukken (verlangd : Stukeisen) (overgelegd : List Overgelegdstuk) (gelegenheidGehad : Bool) : Stukkenvervolg :=
-  art986_lid4_vervolg (art986_lid2_compleet (overgelegd.filter (·.voldoet verlangd))) gelegenheidGehad
+  art986_lid4_vervolg (art986_lid2_compleet overgelegd && overgelegd.all (·.voldoet verlangd)) gelegenheidGehad
 
 /-- **Een verzoek strandt nooit op de stukken zonder dat de verzoeker ze mocht aanvullen**, maar een verzoek zonder stukken is nooit genoeg, ook als de rechtbank niets extra's verlangt. -/
 theorem art986_lid4_eerstAanvullen (v : Stukeisen) (o : List Overgelegdstuk) :
@@ -90,13 +90,14 @@ theorem art986_lid2_beide :
       art986_stukken {} [{ vonnis with authentiek := false }, bewijs] true = .onvoldoende := by decide
 
 /-- **Een vertaling door een vriend telt niet, die van een beëdigde vertaler wel**, ook als die in het andere land is toegelaten. Alleen het vonnis vertalen of legaliseren is niet genoeg: het geldt ook voor
-de overige stukken. -/
+alle overige stukken, dus ook voor een tweede bewijs van uitvoerbaarheid. -/
 theorem art986_lid3_vertaling :
     let stuk (s : Stuksoort) (v : Option Eensluidendverklaarder) (l : Bool) : Overgelegdstuk := { soort := s, vertaling := v, gelegaliseerd := l }
     let met (v : Eensluidendverklaarder) := art986_stukken { vertaling := true } [stuk .beslissing (some v) false, stuk .uitvoerbaarheid (some v) false]
     met .ander false = .gelegenheidTotAanvulling ∧ met .ander true = .onvoldoende ∧ met .beedigdVertalerNederland true = .voldoende ∧
       met .beedigdVertalerLandVanBeslissing true = .voldoende ∧ met .vertegenwoordigerInNederland true = .voldoende ∧
       art986_stukken { vertaling := true } [stuk .beslissing (some .beedigdVertalerNederland) false, stuk .uitvoerbaarheid none false] true = .onvoldoende ∧
+      art986_stukken { vertaling := true } [stuk .beslissing (some .beedigdVertalerNederland) false, stuk .uitvoerbaarheid (some .beedigdVertalerNederland) false, stuk .uitvoerbaarheid none false] true = .onvoldoende ∧
       art986_stukken { legalisatie := true } [stuk .beslissing none true, stuk .uitvoerbaarheid none false] true = .onvoldoende ∧
       art986_stukken { legalisatie := true } [stuk .beslissing none true, stuk .uitvoerbaarheid none true] true = .voldoende := by decide
 

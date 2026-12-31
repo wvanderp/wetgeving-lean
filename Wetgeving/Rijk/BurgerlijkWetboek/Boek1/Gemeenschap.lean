@@ -345,14 +345,16 @@ theorem art1_96a_alleenGift (u p t : Nat) (d g : Bool) :
     art1_96a_vergoeding d false u p t = 0 ∧ art1_96a_vergoeding false g u p t = 0 ∧ art1_96a_vergoeding true true 100000 50 200 = 25000 := by
   refine ⟨by simp [art1_96a_vergoeding], by simp [art1_96a_vergoeding], by decide⟩
 
-/-- Art. 1:96b: anders afspreken mag, wat niet nauwkeurig vaststaat wordt geschat, en "voor zover" met het `betaald` bedrag een eigen verbintenis is nagekomen (`nakoming`), is er geen vergoeding (art. 1:87 lid 4, tweede zin). -/
+/-- Art. 1:96b: anders afspreken mag, wat niet nauwkeurig vaststaat wordt geschat (en van die schatting gaat niets meer af), en "voor zover" met het `betaald` bedrag een eigen verbintenis is nagekomen (`nakoming`), is er geen vergoeding (art. 1:87 lid 4, tweede zin). -/
 @[artikel "1:96b", artikel "1:87" 4]
 def art1_96b_vergoeding (wettelijk afspraak : Option Nat) (betaald nakoming schatting : Nat) : Nat :=
-  zonderEigenVerbintenis (afspraak.getD (vastgesteldOfGeschat wettelijk schatting)) betaald nakoming
+  match afspraak with
+  | some a => zonderEigenVerbintenis a betaald nakoming
+  | none => vastgesteldOfGeschat (wettelijk.map (zonderEigenVerbintenis · betaald nakoming)) schatting
 
-/-- **Is van 100 een deel van 40 nakoming van een eigen verbintenis, dan blijft er 60 te vergoeden.** -/
-theorem art1_96b_voorZover (s : Nat) :
-    art1_96b_vergoeding (some 100) none 100 40 s = 60 ∧ art1_96b_vergoeding (some 100) (some 50) 100 0 s = 50 ∧ art1_96b_vergoeding none none 100 50 80 = 40 := by
+/-- **Is van 100 een deel van 40 nakoming van een eigen verbintenis, dan blijft er 60 te vergoeden.** Wordt de vergoeding op 80 geschat, dan is het 80: de eigen verbintenis zit al in de schatting. -/
+theorem art1_96b_voorZover (s n : Nat) :
+    art1_96b_vergoeding (some 100) none 100 40 s = 60 ∧ art1_96b_vergoeding (some 100) (some 50) 100 0 s = 50 ∧ art1_96b_vergoeding (some 100) (some 50) 100 40 s = 30 ∧ art1_96b_vergoeding none none 100 n s = s := by
   simp [art1_96b_vergoeding, zonderEigenVerbintenis, vastgesteldOfGeschat]
 
 /-! ## Bestuur (art. 1:97) -/
@@ -405,13 +407,15 @@ def Gemeenschapsgoed97.gewoonBestuur (g : Gemeenschapsgoed97) : Bestuurder :=
   | false, false => .iederVanBeiden
 
 /-- Art. 1:97 lid 1 en 2: wie het goed bestuurt op dag `op`. Is het dienstbaar aan het bedrijf van de een, met toestemming van de ander, die het "alleen of mede" bestuurde, dan bestuurt de een bij normale uitoefening van het bedrijf
-alleen, "en voor het overige" beiden gezamenlijk. Een goed dat de ondernemer al alleen bestuurde, blijft van hem. -/
-@[artikel "1:97" 1, artikel "1:97" 2]
-def Gemeenschapsgoed97.bestuur (g : Gemeenschapsgoed97) (normaleUitoefening : Bool) (op : Dag) : Bestuurder :=
-  match g.dienstbaar with
-  | some d =>
+alleen, "en voor het overige" beiden gezamenlijk. Een goed dat de ondernemer al alleen bestuurde, blijft van hem. Droeg de rechtbank het bestuur over dit goed
+(`nummer`) aan een van hen op, dan bestuurt die het "met uitsluiting van" de ander (art. 1:91 lid 1), tegenover een derde die daar niets van wist pas zoals bij art. 1:86 (`derdeOnkundig`). -/
+@[artikel "1:97" 1, artikel "1:97" 2, artikel "1:91" 1, artikel "1:91" 2]
+def Gemeenschapsgoed97.bestuur (g : Gemeenschapsgoed97) (normaleUitoefening : Bool) (op : Dag) (opdracht : Option Bestuursopdracht91 := none) (nummer : Nat := 0) (derdeOnkundig : Bool := false) : Bestuurder :=
+  match opdracht.filter fun o => o.omvat nummer && o.werkt derdeOnkundig op, g.dienstbaar with
+  | some o, _ => .alleen o.aan
+  | none, some d =>
     if d.geldt op && g.gewoonBestuur != .alleen d.bedrijfVan then (if normaleUitoefening then .alleen d.bedrijfVan else .gezamenlijk) else g.gewoonBestuur
-  | none => g.gewoonBestuur
+  | none, none => g.gewoonBestuur
 
 /-- **Mede-eigendom is geen medezeggenschap**: een auto op naam van de een valt in de gemeenschap, maar alleen hij bestuurt hem, ook als hij hem in zijn eigen bedrijf gebruikt. -/
 theorem art1_97_opNaam (p : Huwelijkspartner) (d : Dienstbaarheid97) (h : d.bedrijfVan = p) (n : Bool) (op : Dag) :
@@ -454,6 +458,21 @@ theorem art1_97_spoedreparatie (p : Huwelijkspartner) (b : Bestuurder) :
       (Bestuurder.alleen p).magHandelen [p.ander] .procederen = false ∧ (Bestuurder.alleen p).magHandelen [p] .anders = true ∧ Bestuurder.gezamenlijk.magHandelen [p] .anders = false ∧ Bestuurder.gezamenlijk.magHandelen [p, p.ander] .anders = true ∧
       Bestuurder.iederVanBeiden.magHandelen [p] .anders = true := by
   cases p <;> cases b <;> (try rename_i q; cases q) <;> decide
+
+/-- **Laat de een de gezamenlijke auto op zijn naam verkommeren, dan kan de rechtbank het bestuur aan de ander geven: die kan hem daarna verkopen en hij niet meer.** Dat geldt ook voor een goed dat zij allebei bestuurden. Wie van niets weet, kan de auto nog van
+hem kopen zolang de beschikking niet is ingeschreven; na de opheffing en voor een goed buiten de opdracht is alles gewoon. -/
+theorem art1_91_gemeenschapsgoed (p : Huwelijkspartner) (b op : Dag) (h : b ≤ op) (n : Bool) (d : Option Dienstbaarheid97) (nr : Nat) (nrs : List Nat) (k : nr ∉ nrs) :
+    let o : Bestuursopdracht91 := { aan := p.ander, beschikking := { beschikking := b, ingeschreven := none } }
+    let auto : Gemeenschapsgoed97 := { opNaamVan := [p] }
+    art1_91_kanOpdragen true false true true = true ∧ auto.bestuur n op (some o) nr = .alleen p.ander ∧ (auto.bestuur n op (some o) nr).magHandelen [p] .anders = false ∧ (auto.bestuur n op (some o) nr).magHandelen [p.ander] .anders = true ∧
+      ({ dienstbaar := d } : Gemeenschapsgoed97).bestuur n op (some o) nr = .alleen p.ander ∧ auto.bestuur n op (some o) nr true = .alleen p ∧ auto.bestuur n op (some { o with goederen := some nrs }) nr = .alleen p ∧
+      auto.bestuur n op (some { o with beschikking := { o.beschikking with opgeheven := some op } }) nr = .alleen p := by
+  have e : ∀ q : Huwelijkspartner, (Bestuurder.alleen q).magHandelen [q.ander] .anders = false ∧ (Bestuurder.alleen q).magHandelen [q] .anders = true := by intro q; cases q <;> decide
+  have e1 := e p.ander
+  have a : p.ander.ander = p := by cases p <;> rfl
+  rw [a] at e1
+  have f : ({ opNaamVan := [p] } : Gemeenschapsgoed97).gewoonBestuur = .alleen p := by cases p <;> rfl
+  simp [Gemeenschapsgoed97.bestuur, Bestuursopdracht91.omvat, Bestuursopdracht91.werkt, Ontheffing86.bekendVoorDerden, Option.filter, h, k, e1, f, art1_91_kanOpdragen]
 
 /-- Wat een echtgenoot de rechtbank over het bestuur kan voorleggen (art. 1:97 lid 2 en 3). -/
 @[artikel "1:97" 2, artikel "1:97" 3]
@@ -507,19 +526,22 @@ theorem art1_99_eerderDanHuwelijk (t i u d : Dag) (h : i ≤ d) (_nogGetrouwd : 
       art1_94_lid1_bestaat t true none d = false := by
   simp [art1_94_lid1_bestaat, Gemeenschapseinde.ontbondenOp, Huwelijksgoed.inGemeenschap, Nat.not_lt.2 h]
 
-/-- Art. 1:99 lid 2 en 1:120 lid 2: kan de ontbinding op dag `op` aan een derde worden tegengeworpen? Bij b tot en met e aan wie het niet wist alleen als het verzoek of de overeenkomst in het huwelijksgoederenregister stond; bij g alleen als de
+/-- Art. 1:99 lid 2 en 1:120 lid 2: kan de ontbinding op dag `op` aan een derde worden tegengeworpen? Alleen als de gemeenschap dan al is ontbonden. Bij b tot en met e aan wie het niet wist alleen als het verzoek of de overeenkomst in het huwelijksgoederenregister stond; bij g alleen als de
 voorwaarden er "ten minste veertien dagen" in stonden. `ingeschreven`: de dag van inschrijving. Dat voorwaarden ook geldig moeten zijn, staat bij `HuwelijkseVoorwaarden.tegenDerde`. -/
 @[artikel "1:99" 2, artikel "1:120" 2]
-def Gemeenschapseinde.tegenDerde (derdeOnkundig : Bool) (ingeschreven : Option Dag) (op : Dag) : Gemeenschapseinde → Bool
+def Gemeenschapseinde.tegenDerde (derdeOnkundig : Bool) (ingeschreven : Option Dag) (op : Dag) (e : Gemeenschapseinde) : Bool := decide (e.ontbondenOp ≤ op) && match e with
   | .verzoek .. | .wederzijdsGoedvinden .. => !derdeOnkundig || ingeschreven.any (decide <| · ≤ op)
   | .huwelijkseVoorwaarden _ => !derdeOnkundig || ingeschreven.any fun d => decide (d + 14 ≤ op)
   | .overlijden _ | .vermissingEnNieuwHuwelijk .. => true
 
-/-- **Een verzoek dat niet is ingeschreven, en voorwaarden die dat niet zijn, werken niet tegen een bank die van niets weet; een overlijden wel.** -/
-theorem art1_99_lid2_onkundig (i u w d op : Dag) :
+/-- **Een verzoek dat niet is ingeschreven, en voorwaarden die dat niet zijn, werken niet tegen een bank die van niets weet; een overlijden wel.** Voor het verzoek is er nog niets tegen te werpen, ook niet aan wie weet dat het
+eraan komt. -/
+theorem art1_99_lid2_onkundig (i u w d op : Dag) (hi : i ≤ op) (hd : d ≤ op) (k : Bool) (r : Option Dag) (e : Gemeenschapseinde) :
     (Gemeenschapseinde.verzoek i u).tegenDerde true none op = false ∧ (Gemeenschapseinde.huwelijkseVoorwaarden w).tegenDerde true none op = false ∧ (Gemeenschapseinde.verzoek i u).tegenDerde true (some op) op = true ∧
-      (Gemeenschapseinde.huwelijkseVoorwaarden w).tegenDerde true (some op) op = false ∧ (Gemeenschapseinde.overlijden d).tegenDerde true none op = true ∧ (Gemeenschapseinde.verzoek i u).tegenDerde false none op = true := by
-  simp [Gemeenschapseinde.tegenDerde]
+      (Gemeenschapseinde.huwelijkseVoorwaarden w).tegenDerde true (some op) op = false ∧ (Gemeenschapseinde.overlijden d).tegenDerde true none op = true ∧ (Gemeenschapseinde.verzoek i u).tegenDerde false none op = true ∧
+      (op < e.ontbondenOp → e.tegenDerde k r op = false) := by
+  refine ⟨by simp [Gemeenschapseinde.tegenDerde], by simp [Gemeenschapseinde.tegenDerde], by simp [Gemeenschapseinde.tegenDerde, Gemeenschapseinde.ontbondenOp, hi], by simp [Gemeenschapseinde.tegenDerde],
+    by simp [Gemeenschapseinde.tegenDerde, Gemeenschapseinde.ontbondenOp, hd], by simp [Gemeenschapseinde.tegenDerde, Gemeenschapseinde.ontbondenOp, hi], fun l => by simp [Gemeenschapseinde.tegenDerde, Nat.not_le.2 l]⟩
 
 /-- Art. 1:99 lid 3: leidt het verzoek nergens meer toe, dan is de gemeenschap geacht te zijn doorgelopen, tenzij er intussen een andere grond is. Lid 4: verdeling kan al bij het verzoek worden gevorderd
 (`art1_99_verdelingVorderen`). -/
@@ -527,14 +549,20 @@ theorem art1_99_lid2_onkundig (i u w d op : Dag) :
 def art1_99_lid3_doorgelopen (kanNietMeerLeiden andereGrond : Bool) : Bool := kanNietMeerLeiden && !andereGrond
 
 /-- Art. 1:99 lid 3, tweede zin: gold er voor een handeling op dag `handeling` een gemeenschap, als op dag `blijkt` vaststaat dat het verzoek (of de overeenkomst) van dag `verzoek` nergens toe leidt? De gemeenschap geldt als doorgelopen, maar
-"nochtans wordt de geldigheid van rechtshandelingen" uit de tussentijd "beoordeeld naar het tijdstip van de handeling", en toen was zij ontbonden. -/
+"nochtans wordt de geldigheid van rechtshandelingen" uit de tussentijd "beoordeeld naar het tijdstip van de handeling", en toen was zij ontbonden. Heeft zich "een andere grond voor ontbinding" voorgedaan (`andereGrond`), zoals een overlijden, dan is zij vanaf dat tijdstip ontbonden. -/
 @[artikel "1:99" 3]
-def art1_99_lid3_voorGeldigheid (verzoek blijkt handeling : Dag) : Bool := decide (handeling < verzoek) || decide (blijkt ≤ handeling)
+def art1_99_lid3_voorGeldigheid (verzoek blijkt handeling : Dag) (andereGrond : Option Gemeenschapseinde := none) : Bool :=
+  (decide (handeling < verzoek) || decide (blijkt ≤ handeling)) && andereGrond.all fun e => decide (handeling < e.ontbondenOp)
 
-/-- **Trekken zij het verzoek in, dan is de gemeenschap er altijd geweest, maar een verkoop uit de tussentijd blijft geldig als die toen geldig was.** -/
-theorem art1_99_lid3_tussentijd (v b h : Dag) (g : v ≤ h) (k : h < b) :
-    art1_99_lid3_doorgelopen true false = true ∧ art1_99_lid3_voorGeldigheid v b h = false ∧ art1_99_lid3_voorGeldigheid v b b = true ∧ art1_99_lid3_doorgelopen true true = false := by
-  simp [art1_99_lid3_doorgelopen, art1_99_lid3_voorGeldigheid, Nat.not_lt.2 g, Nat.not_le.2 k]
+/-- **Trekken zij het verzoek in, dan is de gemeenschap er altijd geweest, maar een verkoop uit de tussentijd blijft geldig als die toen geldig was.** Sterft een van hen voordat blijkt dat het verzoek nergens toe leidt, dan is er
+daarna geen gemeenschap meer. -/
+theorem art1_99_lid3_tussentijd (v b h : Dag) (g : v ≤ h) (k : h < b) (e : Gemeenschapseinde) :
+    art1_99_lid3_doorgelopen true false = true ∧ art1_99_lid3_voorGeldigheid v b h = false ∧ art1_99_lid3_voorGeldigheid v b b = true ∧ art1_99_lid3_doorgelopen true true = false ∧
+      art1_99_lid3_voorGeldigheid v b b (some e) = art1_99_lid3_doorgelopen true (decide (e.ontbondenOp ≤ b)) ∧ art1_99_lid3_voorGeldigheid 1 60 61 (some (.overlijden 59)) = false := by
+  refine ⟨rfl, by simp [art1_99_lid3_voorGeldigheid, Nat.not_lt.2 g, Nat.not_le.2 k], by simp [art1_99_lid3_voorGeldigheid], rfl, ?_, by decide⟩
+  by_cases x : e.ontbondenOp ≤ b
+  · simp [art1_99_lid3_doorgelopen, art1_99_lid3_voorGeldigheid, x, Nat.not_lt.2 x]
+  · simp [art1_99_lid3_doorgelopen, art1_99_lid3_voorGeldigheid, x, Nat.not_le.1 x]
 
 /-- Art. 1:99 lid 4 met art. 3:178 en 3:189: een echtgenoot kan verdeling vorderen zodra de gemeenschap is ontbonden, en samen met het verzoek dat haar ontbindt al eerder. -/
 @[artikel "1:99" 4]
@@ -688,7 +716,10 @@ structure Afstand where
   bekendMetOverlijden : Option Dag := none
   /-- Art. 1:105 lid 1, tweede geval: de echtgenoot overleed later zelf "zonder afstand te hebben gedaan", en een erfgenaam doet het. -/
   overledenZonderAfstand : Option Overlijden105 := none
+  /-- Art. 1:106: verlengingen van de termijn van de echtgenoot, of van de erfgenaam van wie door zijn overlijden de gemeenschap ontbond. -/
   verlengingen : List Termijnverlenging := []
+  /-- Art. 1:106: verlengingen van de nieuwe termijn van de erfgenaam bij `overledenZonderAfstand`. Die termijn is een andere, dus een verlenging voor de echtgenoot telt daarvoor niet. -/
+  verlengingenErfgenaam : List Termijnverlenging := []
   ingeschreven : Dag
   /-- Art. 1:107 lid 1: zich goederen aangetrokken, weggemaakt of verduisterd; "Daden van dagelijks bestuur of tot behoud van de goederen" tellen niet. -/
   goederenAangetrokken : Bool := false
@@ -708,7 +739,7 @@ termijn loopt nog niet. -/
 @[artikel "1:104" 1, artikel "1:104" 2, artikel "1:105" 1, artikel "1:106"]
 def Afstand.uiterlijk (a : Afstand) : Option Dag :=
   match a.overledenZonderAfstand with
-  | some o => if a.eersteTermijn.all (decide <| o.op ≤ ·) then o.bekend.map fun b => metVerlengingen (Kalender.maandenLater (max o.op b) 3) a.verlengingen else a.eersteTermijn
+  | some o => if a.eersteTermijn.all (decide <| o.op ≤ ·) then o.bekend.map fun b => metVerlengingen (Kalender.maandenLater (max o.op b) 3) a.verlengingenErfgenaam else a.eersteTermijn
   | none => a.eersteTermijn
 
 /-- Art. 1:103 lid 1, 1:104 en 1:107 lid 1: is de afstand geldig? Ingeschreven "na de ontbinding" en op tijd, door iemand die zich de goederen niet heeft aangetrokken. -/
@@ -738,6 +769,15 @@ theorem art1_105_laatsteDag :
     na (.verzoek (Datum.nr ⟨2024, 1, 10⟩) 0) ⟨Datum.nr ⟨2024, 4, 10⟩, some (Datum.nr ⟨2024, 4, 12⟩)⟩ = some (Datum.nr ⟨2024, 7, 12⟩) ∧ na (.overlijden maart) ⟨maart + 1, some (maart + 1)⟩ = some (Datum.nr ⟨2024, 6, 2⟩) ∧
       na (.overlijden maart) ⟨maart + 1, some maart⟩ = some (Datum.nr ⟨2024, 6, 2⟩) ∧
       ({ einde := .overlijden maart, bekendMetOverlijden := some (maart - 1), ingeschreven := maart } : Afstand).uiterlijk = some (Datum.nr ⟨2024, 6, 1⟩) := by decide +kernel
+
+/-- **Uitstel voor de echtgenoot is geen uitstel voor zijn erfgenamen**: kreeg hij tot 1 december en sterft hij op 1 april, dan hebben zij tot 1 juli, tenzij zij zelf verlenging krijgen. Sterft hij pas in november, dus in de verlengde termijn, dan krijgen zij
+nog steeds hun eigen drie maanden. -/
+theorem art1_105_106_eigenTermijn :
+    let n (m d : Nat) := Datum.nr ⟨2024, m, d⟩
+    let a (sterft : Dag) (erf : List Termijnverlenging) : Afstand :=
+      { einde := .verzoek (n 1 10) (n 8 1), verlengingen := [⟨n 3 1, n 12 1, true⟩], overledenZonderAfstand := some ⟨sterft, some sterft⟩, verlengingenErfgenaam := erf, ingeschreven := n 6 1 }
+    (a (n 4 1) []).uiterlijk = some (n 7 1) ∧ (a (n 4 1) [⟨n 6 1, n 9 1, true⟩]).uiterlijk = some (n 9 1) ∧ (a (n 11 1) []).uiterlijk = some (Datum.nr ⟨2025, 2, 1⟩) ∧
+      { a (n 4 1) [] with overledenZonderAfstand := none }.uiterlijk = some (n 12 1) := by decide +kernel
 
 /-- **De rechtbank kan de termijn meer dan eens verlengen, maar niet meer als zij al voorbij is** (gekozen lezing), en alleen om een bijzondere reden. -/
 theorem art1_106_opTijd (e : Dag) :
@@ -771,18 +811,38 @@ theorem art1_103_lid1_nietWegTeGeven (h : Bool) (v : Verzet93) :
     art1_103_overeenkomst true = .nietig ∧ art1_93_afwijken h .uitdrukkelijk = false ∧ art1_93_afwijken h .naarHaarAard = false ∧ art1_93_afwijken false v = false ∧ art1_93_afwijken true .geen = true := by
   cases h <;> cases v <;> decide
 
-/-- Art. 1:103 lid 2, 1:105 lid 1 en 1:108 lid 1: hoe het saldo van de gemeenschap na afstand is verdeeld: eerst wie afstand deed (met zijn erfgenamen), dan de ander. Zijn deel "wast aan bij het deel van de andere echtgenoot"; een erfgenaam doet
-alleen afstand "voor hun aandeel": `deel` van de `van` delen van zijn helft. Deed de ander al eerder afstand, dan wast er niets aan. -/
-@[artikel "1:103" 2, artikel "1:105" 1, artikel "1:108" 1]
-def art1_103_aanwas (goederen schulden deel van : Nat) (anderDeedAlAfstand : Bool) : Nat × Nat :=
-  let (eigen, ander) := (art1_100_verdeling goederen schulden).1
-  let weg := if anderDeedAlAfstand then 0 else eigen * min deel van / van
-  (eigen - weg, ander + weg)
+/-- Een geldige afstand van een echtgenoot, of van een van zijn erfgenamen. -/
+@[artikel "1:103" 2, artikel "1:105" 1]
+structure Afstandsdaad where
+  /-- De echtgenoot zelf, of die van wie hij erfgenaam is. -/
+  kant : Huwelijkspartner
+  /-- Art. 1:105 lid 1: een erfgenaam doet afstand "voor hun aandeel": `deel` van de `delen` van het aandeel van de echtgenoot. -/
+  deel : Nat := 1
+  delen : Nat := 1
+  deriving DecidableEq, Repr
 
-/-- **Wie afstand doet, houdt niets, en de ander krijgt alles; doet een van twee erfgenamen het, dan een kwart.** Doen beide echtgenoten het, dan verandert er niets aan de verdeling. -/
-theorem art1_103_lid2_alles (g s : Nat) :
-    (art1_103_aanwas g s 1 1 false).1 = 0 ∧ (art1_103_aanwas 400 0 1 2 false) = (100, 300) ∧ art1_103_aanwas g s 1 1 true = (art1_100_verdeling g s).1 := by
-  refine ⟨by simp [art1_103_aanwas], by decide, by simp [art1_103_aanwas]⟩
+/-- Art. 1:108 lid 1: van welke van deze afstanden, op volgorde van tijd, wast het deel aan? Niet van een afstand die is gedaan "nadat door de andere echtgenoot of een of meer van diens erfgenamen afstand werd gedaan". -/
+@[artikel "1:108" 1]
+def afstandenMetAanwas : List Afstandsdaad → List Afstandsdaad
+  | [] => []
+  | a :: as => a :: as.takeWhile (·.kant == a.kant)
+
+/-- Art. 1:103 lid 2, 1:105 lid 1 en 1:108 lid 1: hoe het saldo van de gemeenschap na deze afstanden, op volgorde van tijd, is verdeeld: eerst de eerste echtgenoot (met zijn erfgenamen), dan de tweede. Het deel van art. 1:100 "waarvan afstand wordt
+gedaan, wast aan bij het deel van de andere echtgenoot", ook als dat deel volgens de huwelijkse voorwaarden geen helft is. Afgerond in hele centen. -/
+@[artikel "1:103" 2, artikel "1:105" 1, artikel "1:108" 1, artikel "1:100" 1]
+def art1_103_aanwas (goederen schulden : Nat) (afstanden : List Afstandsdaad) (afspraak : Option Aandeelafspraak := none) : Nat × Nat :=
+  let (eerste, tweede) := (art1_100_verdeling goederen schulden afspraak).1
+  let weg (k : Huwelijkspartner) (eigen : Nat) := min eigen (((afstandenMetAanwas afstanden).filter (·.kant == k)).map fun a => eigen * min a.deel a.delen / a.delen).sum
+  (eerste - weg .eerste eerste + weg .tweede tweede, tweede - weg .tweede tweede + weg .eerste eerste)
+
+/-- **Wie afstand doet, houdt niets, en de ander krijgt alles, wat er ook over de aandelen is afgesproken.** Doet een van twee erfgenamen het, dan gaat de helft van dat aandeel over: bij 400 een kwart, en bij een aandeel van 80 procent 160. Doen
+zij het allebei, dan alles. -/
+theorem art1_103_lid2_alles (g s : Nat) (a : Option Aandeelafspraak) :
+    art1_103_aanwas g s [{ kant := .eerste }] a = (0, g - s) ∧ art1_103_aanwas g s [{ kant := .tweede }] a = (g - s, 0) ∧ art1_103_aanwas g s [] a = (art1_100_verdeling g s a).1 ∧
+      art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩] = (100, 300) ∧ art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩] (some ⟨80, .huwelijkseVoorwaarden⟩) = (160, 240) ∧ art1_103_aanwas 400 0 [⟨.eerste, 1, 2⟩, ⟨.eerste, 1, 2⟩] = (0, 400) := by
+  have h := art1_100_lid1_samen g s a none
+  refine ⟨?_, ?_, by simp [art1_103_aanwas, afstandenMetAanwas], by decide, by decide, by decide⟩ <;>
+    simp only [art1_103_aanwas, afstandenMetAanwas] <;> generalize art1_100_verdeling g s a = v at h ⊢ <;> rcases v with ⟨⟨x, y⟩, z⟩ <;> simp at h ⊢ <;> omega
 
 /-- Wie de aanspraak op zijn bed en kleren uitoefent (art. 1:105 lid 2). -/
 @[artikel "1:105" 2]
@@ -866,28 +926,33 @@ inductive Afstandsrol where
   deriving DecidableEq, Repr
 
 /-- Art. 1:103 lid 5 en 6: wat de `betaler` op de ander kan verhalen. Waren beiden "voor het geheel aansprakelijk", dan elk alles boven de helft. Was de andere echtgenoot niet aansprakelijk, dan heeft die voor alles verhaal op wie afstand deed.
-Voor zijn eigen schuld heeft niemand verhaal. -/
-@[artikel "1:103" 5, artikel "1:103" 6]
-def art1_103_verhaal (betaald schuld : Nat) (betaler : Afstandsrol) (afstanddoenerAansprakelijk andereAansprakelijk : Bool) : Nat :=
-  if afstanddoenerAansprakelijk && andereAansprakelijk then betaald - schuld / 2
+Voor zijn eigen schuld heeft niemand verhaal. Verloor wie afstand deed zijn bescherming (art. 1:107 lid 2 en 1:108 lid 2), dan is hij ook voor de schuld van de ander aansprakelijk en draagt hij de helft (`art1_103_draagt`); dan geldt hetzelfde als wanneer
+beiden aansprakelijk waren. -/
+@[artikel "1:103" 5, artikel "1:103" 6, artikel "1:107" 2, artikel "1:108" 2]
+def art1_103_verhaal (betaald schuld : Nat) (betaler : Afstandsrol) (afstanddoenerAansprakelijk andereAansprakelijk : Bool) (v : Beschermingsverlies := {}) : Nat :=
+  if art1_103_nogAansprakelijk afstanddoenerAansprakelijk v && andereAansprakelijk then betaald - schuld / 2
   else if betaler == .andere && !andereAansprakelijk then betaald else 0
 
-/-- **Wie afstand deed en zijn eigen schuld betaalt, krijgt niets terug; betaalt de ander die schuld, dan krijgt die alles terug.** Na het verhaal draagt wie afstand deed precies zijn deel (behoudens de afronding bij een oneven bedrag). -/
-theorem art1_103_verhaal_eigenSchuld (s : Nat) (v : Beschermingsverlies) (r : Afstandsrol) :
+/-- **Wie afstand deed en zijn eigen schuld betaalt, krijgt niets terug; betaalt de ander die schuld, dan krijgt die alles terug.** Na het verhaal draagt wie afstand deed precies zijn deel (behoudens de afronding bij een oneven bedrag),
+ook van een schuld van de ander als hij goederen wegmaakte en zijn bescherming verloor. -/
+theorem art1_103_verhaal_eigenSchuld (s : Nat) (v w : Beschermingsverlies) (hw : w.verloren = true) (r : Afstandsrol) :
     art1_103_verhaal s s .deedAfstand true false = 0 ∧ art1_103_verhaal s s .andere true false = s ∧ art1_103_verhaal s s .andere false true = 0 ∧
-      art1_103_verhaal s s .deedAfstand true false + art1_103_draagt s true false v = s ∧ art1_103_verhaal s s r true true + art1_103_draagt s true true v = s := by
-  refine ⟨rfl, rfl, rfl, by simp [art1_103_verhaal, art1_103_draagt], ?_⟩
-  simp only [art1_103_verhaal, art1_103_draagt, Bool.and_self, ite_true]
-  omega
+      art1_103_verhaal s s .deedAfstand true false v + art1_103_draagt s true false v = s ∧ art1_103_verhaal s s r true true v + art1_103_draagt s true true v = s ∧
+      art1_103_verhaal s s r false true w + art1_103_draagt s false true w = s := by
+  refine ⟨rfl, rfl, rfl, by simp [art1_103_verhaal, art1_103_draagt], ?_, ?_⟩ <;>
+    simp [art1_103_verhaal, art1_103_draagt, art1_103_nogAansprakelijk, hw] <;> omega
 
-/-- Art. 1:108 lid 1: doen beiden afstand, dan wast niets aan en moeten zij de gemeenschap vereffenen, zoveel mogelijk volgens Boek 4 (titel 6, afdeling 3). -/
+/-- Art. 1:108 lid 1: doen beiden afstand, dan moeten zij die tot de gemeenschap zijn gerechtigd haar vereffenen, zoveel mogelijk volgens Boek 4 (titel 6, afdeling 3). -/
 @[artikel "1:108" 1]
 def art1_108_vereffenen (eenAfstand anderAfstand : Bool) : Bool := eenAfstand && anderAfstand
 
-/-- **Doet maar één van beiden afstand, dan hoeft er niets te worden vereffend: de ander heeft dan alles.** Doen zij het allebei, dan vereffenen zij wat nog van beiden is. -/
-theorem art1_108_eenOfBeide (g s : Nat) :
-    art1_108_vereffenen true false = false ∧ (art1_103_aanwas g s 1 1 false).1 = 0 ∧ art1_108_vereffenen true true = true ∧ art1_103_aanwas g s 1 1 true = (art1_100_verdeling g s).1 :=
-  ⟨rfl, (art1_103_lid2_alles g s).1, rfl, (art1_103_lid2_alles g s).2.2⟩
+/-- **Doet maar één van beiden afstand, dan hoeft er niets te worden vereffend: de ander heeft dan alles.** Doen zij het allebei, dan moet er wel worden vereffend, maar **de tweede afstand en wat daarna
+komt, verandert niets aan de verdeling**: wie als eerste afstand deed, krijgt zijn deel niet terug. -/
+theorem art1_108_eenOfBeide (g s : Nat) (a : Option Aandeelafspraak) (een ander : Afstandsdaad) (h : een.kant ≠ ander.kant) (later : List Afstandsdaad) :
+    art1_108_vereffenen true false = false ∧ (art1_103_aanwas g s [{ kant := .eerste }] a).1 = 0 ∧ art1_108_vereffenen true true = true ∧ art1_103_aanwas g s (een :: ander :: later) a = art1_103_aanwas g s [een] a ∧
+      art1_103_aanwas 400 0 [{ kant := .eerste }, { kant := .tweede }] = (0, 400) := by
+  refine ⟨rfl, by rw [(art1_103_lid2_alles g s a).1], rfl, ?_, by decide⟩
+  simp [art1_103_aanwas, afstandenMetAanwas, List.takeWhile, beq_eq_false_iff_ne.2 (Ne.symm h)]
 
 /-! ## Opheffing (art. 1:109–1:113) -/
 
