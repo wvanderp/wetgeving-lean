@@ -3,7 +3,7 @@ import Basis.Verwijzing
 /-!
 # Regeling nationale EZ-, LVVN- en KGG-subsidies, art. 4.2.a1: begrippen bij energie-innovatie
 
-Bron: BWBR0035474, toestand 22 december 2026. <https://wetten.overheid.nl/BWBR0035474/2026-12-22>. Dit artikel is die dag ingevoegd.
+Bron: BWBR0035474, toestand 31 december 2026. <https://wetten.overheid.nl/BWBR0035474/2026-12-31>. Dit artikel is op 22 december 2026 ingevoegd.
 -/
 
 namespace Wetgeving.RegelingNationaleEZSubsidies

@@ -1,6 +1,6 @@
 # Implementatieregeling drinkwatercontactmaterialen en -chemicaliën
 
-BWBR0053673, toestand van 2026-12-22, [brontekst](https://wetten.overheid.nl/BWBR0053673/2026-12-22).
+BWBR0053673, toestand van 2026-12-31, [brontekst](https://wetten.overheid.nl/BWBR0053673/2026-12-31).
 
 ## Uitgewerkt
 

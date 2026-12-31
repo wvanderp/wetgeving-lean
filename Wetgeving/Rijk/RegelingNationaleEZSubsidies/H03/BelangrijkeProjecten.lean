@@ -5,7 +5,7 @@ import Basis.Looptijd
 /-!
 # Regeling nationale EZ-, LVVN- en KGG-subsidies, titel 3.27: Important Projects of Common European Interest (IPCEI)
 
-Bron: BWBR0035474, toestand 22 december 2026. <https://wetten.overheid.nl/BWBR0035474/2026-12-22>
+Bron: BWBR0035474, toestand 31 december 2026. <https://wetten.overheid.nl/BWBR0035474/2026-12-31>
 
 Subsidie voor het Nederlandse deel van grote Europese projecten in halfgeleiders en kunstmatige intelligentie. Bedragen zijn hele euro's,
 percentages hele procenten.

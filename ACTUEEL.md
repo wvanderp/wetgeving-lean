@@ -2,11 +2,11 @@
 
 Geschreven door `python3 -I tools/actualiteit.py`; niet met de hand bewerken.
 
-Vergeleken met de officiële registers op 2026-12-31. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
+Vergeleken met de officiële registers op 2027-01-01. De peildatum in `Basis/Looptijd.lean` is 2026-12-29.
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 299 |
+| actueel | 300 |
 | gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
@@ -36,21 +36,16 @@ Deze regelingen gelden niet meer. Zij blijven staan voor oude gevallen en verwij
 
 Al bekendgemaakt, nog niet in werking.
 
-- AfwijkendeSluitingstijdenNissewaard: 2027-01-01; vervalt op 2027-01-02
-- CollectieveFestiviteitenNissewaard: 2027-01-01; vervalt op 2028-01-01
-- NadereRegelsJeugdhulpNissewaard: 2027-01-01
-- NadereRegelsWmoNissewaard: 2027-01-01
-- NaheffingskostenNissewaard2027: 2027-01-01
-- ParkeerverordeningNissewaard: 2027-01-01
-- VerordeningOpvangZHE: 2027-01-01
+- AfwijkendeSluitingstijdenNissewaard: 2027-01-02; vervalt op 2027-01-02
 - VeiligheidsrisicogebiedenNissewaard: 2027-07-17; vervalt op 2027-07-17
+- CollectieveFestiviteitenNissewaard: 2028-01-01; vervalt op 2028-01-01
 - CameratoezichtNissewaard: 2029-01-01; vervalt op 2029-01-01
 
 Het Basiswettenbestand toont een nieuwe versie van een wet meestal pas rond de dag van ingang.
 
 ## Nieuwe wetten
 
-In werking na 2024-02-09 en nog niet in dit project. 95 wetten die andere wetten wijzigen, zijn weggelaten: de gewijzigde wetten staan hierboven.
+In werking na 2024-02-09 en nog niet in dit project. 97 wetten die andere wetten wijzigen, zijn weggelaten: de gewijzigde wetten staan hierboven.
 
 - [ ] 2026-10-16: [Wijzigingswet Wet terugkeer en vreemdelingenbewaring, enz. (handhaven mogelijkheden maatregelen ten aanzien van overlastgevende vreemdelingen, verruimen mogelijkheden ongewenstverklaring en verhogen strafmaximum van artikel 197, Wetboek van Strafrecht)](https://wetten.overheid.nl/BWBR0053236)
 - [ ] 2026-10-16: [Wet terugkeer en vreemdelingenbewaring](https://wetten.overheid.nl/BWBR0053231)
@@ -123,27 +118,14 @@ Of er bij een APV-artikel een uitvoeringsbesluit is, is voor het laatst onderzoc
 - [ ] 2026-02-10: [Besluit instellen stembureaus en aanwijzen stemlokalen gemeenteraadsverkiezing 2026](https://lokaleregelgeving.overheid.nl/CVDR756572)
 - [ ] 2026-02-10: [Beleidsregels voor het aanwijzen van een belastingplichtige en een WOZ-belanghebbende in een keuzesituatie](https://lokaleregelgeving.overheid.nl/CVDR756537)
 - [ ] 2026-01-22: [Nota Grondbeleid 2024](https://lokaleregelgeving.overheid.nl/CVDR755570)
-- [ ] 2026-01-01: [Verordening maatschappelijke opvang en vrouwenopvang Zuid-Hollandse Eilanden 2026](https://lokaleregelgeving.overheid.nl/CVDR751566)
-- [ ] 2026-01-01: [Verordening maatschappelijke ondersteuning in beschermde woonvormen Zuid-Hollandse Eilanden 2026](https://lokaleregelgeving.overheid.nl/CVDR751520)
 - [ ] 2026-01-01: [Verordening maatschappelijke ondersteuning Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR751554)
 - [ ] 2026-01-01: [Verordening jeugdhulp Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR751547)
 - [ ] 2026-01-01: [Verordening Bedrijveninvesteringszone Stadscentrum Spijkenisse 2026-2030](https://lokaleregelgeving.overheid.nl/CVDR744401)
-- [ ] 2026-01-01: [Nadere regels jeugdhulp Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR753292)
 - [ ] 2026-01-01: [Nadere regels beschermde woonvormen en opvang Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR753160)
 - [ ] 2026-01-01: [Besluit van de raad van de gemeente Nissewaard, houdende (Nissewaard) Verordening Bedrijveninvesteringszone Halfweg-Molenwatering 2026-2030](https://lokaleregelgeving.overheid.nl/CVDR745694)
 - [ ] 2026-01-01: [Beleidsregels maatschappelijke ondersteuning in beschermde woonvormen Zuid-Hollandse Eilanden 2026](https://lokaleregelgeving.overheid.nl/CVDR753187)
 - [ ] 2025-12-23: [Financiële verordening Nissewaard 2025](https://lokaleregelgeving.overheid.nl/CVDR751960)
 - [ ] 2025-12-23: [Controleverordening Nissewaard 2025](https://lokaleregelgeving.overheid.nl/CVDR751958)
-- [ ] 2025-12-20: [Verordening toeristenbelasting 2026](https://lokaleregelgeving.overheid.nl/CVDR750872)
-- [ ] 2025-12-20: [Verordening rioolheffing 2026](https://lokaleregelgeving.overheid.nl/CVDR750871)
-- [ ] 2025-12-20: [Verordening precariobelasting 2026](https://lokaleregelgeving.overheid.nl/CVDR750882)
-- [ ] 2025-12-20: [Verordening onroerende-zaakbelastingen 2026](https://lokaleregelgeving.overheid.nl/CVDR750873)
-- [ ] 2025-12-20: [Verordening marktgelden 2026](https://lokaleregelgeving.overheid.nl/CVDR750878)
-- [ ] 2025-12-20: [Verordening lijkbezorgingsrechten 2026](https://lokaleregelgeving.overheid.nl/CVDR750879)
-- [ ] 2025-12-20: [Verordening hondenbelasting 2026](https://lokaleregelgeving.overheid.nl/CVDR750881)
-- [ ] 2025-12-20: [Verordening forensenbelasting 2026](https://lokaleregelgeving.overheid.nl/CVDR750876)
-- [ ] 2025-12-20: [Verordening afvalstoffenheffing 2026](https://lokaleregelgeving.overheid.nl/CVDR750880)
-- [ ] 2025-12-20: [Besluit vaststelling kosten naheffingsaanslag Nissewaard 2026](https://lokaleregelgeving.overheid.nl/CVDR750610)
 - [ ] 2025-12-18: [Beleidsregels Wet Bibob Nissewaard 2025](https://lokaleregelgeving.overheid.nl/CVDR750183)
 - [ ] 2025-11-04: [Advies- en participatieplichtige buitenplanse omgevingsplanactiviteiten en van beleidsregels over participatie onder de Omgevingswet](https://lokaleregelgeving.overheid.nl/CVDR746210)
 - [ ] 2025-10-28: [Beleid participatie door derden bij omgevingsvergunningen voor de buitenplanse omgevingsplanactiviteiten](https://lokaleregelgeving.overheid.nl/CVDR745883)

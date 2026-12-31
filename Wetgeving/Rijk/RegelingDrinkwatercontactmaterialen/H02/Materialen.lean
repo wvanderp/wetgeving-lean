@@ -4,7 +4,7 @@ import Basis.Looptijd
 /-!
 # Implementatieregeling drinkwatercontactmaterialen en -chemicaliën
 
-Bron: BWBR0053673, toestand 22 december 2026. <https://wetten.overheid.nl/BWBR0053673/2026-12-22>
+Bron: BWBR0053673, toestand 31 december 2026. <https://wetten.overheid.nl/BWBR0053673/2026-12-31>
 
 De Europese eisen zelf (Richtlijn (EU) 2020/2184 en zes uitvoeringsteksten) staan niet in Lean. Of een materiaal daaraan voldoet, is
 invoer. Uitgewerkt is wat de regeling daaraan verbindt: vanaf wanneer, voor welk materiaal en met welke uitzonderingen.

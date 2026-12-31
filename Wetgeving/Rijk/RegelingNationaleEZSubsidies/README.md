@@ -1,6 +1,6 @@
 # Regeling nationale EZ-, LVVN- en KGG-subsidies
 
-BWBR0035474, toestand van 2026-12-22, [brontekst](https://wetten.overheid.nl/BWBR0035474/2026-12-22).
+BWBR0035474, toestand van 2026-12-31, [brontekst](https://wetten.overheid.nl/BWBR0035474/2026-12-31).
 
 ## Uitgewerkt
 

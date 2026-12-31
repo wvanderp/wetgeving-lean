@@ -10,7 +10,7 @@ def regeling : Regelingsgegevens where
   naam := "Regeling nationale EZ-, LVVN- en KGG-subsidies"
   soort := .ministerieleRegeling
   id := some "BWBR0035474"
-  toestand := some "2026-12-22"
-  bron := some "https://wetten.overheid.nl/BWBR0035474/2026-12-22"
+  toestand := some "2026-12-31"
+  bron := some "https://wetten.overheid.nl/BWBR0035474/2026-12-31"
 
 end Wetgeving.RegelingNationaleEZSubsidies
