@@ -709,8 +709,6 @@ structure LateSchuldeiser where
   /-- Wat hij nog te vorderen heeft. -/
   schuld : Nat
   soort : Nalatenschapsschuld
-  /-- Lid 2: hij kwam pas op nadat de lijst verbindend was geworden; dan heeft hij recht op wat er nog in de boedel is. Wie op de lijst stond en niet volledig is voldaan (`false`), kreeg zijn deel volgens de lijst; hem helpt dit artikel alleen met lid 3. -/
-  pasNaLijst : Bool := true
   /-- Onverkochte goederen en saldo van de nalatenschap. -/
   nogInBoedel : Nat
   /-- Wat hij op eigen goederen kan verhalen van erfgenamen die met hun gehele vermogen aansprakelijk zijn (art. 4:184 lid 2). -/
@@ -731,12 +729,12 @@ structure Laatverhaal where
   legataris : Nat
   deriving DecidableEq, Repr
 
-/-- Art. 4:220 lid 2 en 3: tot welk bedrag hij elk kan aanspreken; samen nooit meer dan zijn schuld (`Laatverhaal.hoogstens`). Verhaal op een legataris is er alleen voor schulden a tot en met g, tot drie jaar na het verbindend worden van de lijst, en voor zover die geen voldoende goederen aanwijst "als bedoeld in het vorige lid": van de nalatenschap, of van erfgenamen die geheel aansprakelijk zijn. -/
+/-- Art. 4:220 lid 2 en 3: tot welk bedrag hij elk kan aanspreken; samen nooit meer dan zijn schuld (`Laatverhaal.hoogstens`). Verhaal op een legataris is er alleen voor schulden a tot en met g, tot drie jaar na het verbindend worden van de lijst, en voor zover die geen voldoende goederen aanwijst "als bedoeld in het vorige lid": van de nalatenschap, of van erfgenamen die geheel aansprakelijk zijn. Leeskeuze: dat geldt ook voor wie wel op de lijst stond maar niet is voldaan; op wat er in de boedel over is, houdt die zijn verhaal van art. 4:184 lid 1. -/
 @[artikel "4:220" 2, artikel "4:220" 3]
 def LateSchuldeiser.verhaal (l : LateSchuldeiser) : Laatverhaal :=
-  { boedel := if l.pasNaLijst && decide (l.lijstVerbindend ≤ l.op) then min l.schuld l.nogInBoedel else 0
+  { boedel := if decide (l.lijstVerbindend ≤ l.op) then min l.schuld l.nogInBoedel else 0
     erfgenamen := min l.schuld l.bijErfgenamen
-    legataris := if !l.soort.alsLegaat && decide (l.lijstVerbindend ≤ l.op) && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - min l.legatarisWijstAan ((if l.pasNaLijst then l.nogInBoedel else 0) + l.bijErfgenamen)) l.legaatUitgekeerd else 0 }
+    legataris := if !l.soort.alsLegaat && decide (l.lijstVerbindend ≤ l.op) && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - min l.legatarisWijstAan (l.nogInBoedel + l.bijErfgenamen)) l.legaatUitgekeerd else 0 }
 
 /-- Wat hij in totaal kan krijgen. -/
 def Laatverhaal.hoogstens (v : Laatverhaal) (schuld : Nat) : Nat := min schuld (v.boedel + v.erfgenamen + v.legataris)
@@ -745,7 +743,7 @@ def Laatverhaal.hoogstens (v : Laatverhaal) (schuld : Nat) : Nat := min schuld (
 theorem art4_220_loodgieter : let l : LateSchuldeiser := { schuld := 3000, soort := .vanErflater, nogInBoedel := 1000, legaatUitgekeerd := 5000, lijstVerbindend := Datum.nr ⟨2024, 5, 1⟩, op := Datum.nr ⟨2027, 5, 1⟩ }
     l.verhaal = ⟨1000, 0, 3000⟩ ∧ l.verhaal.hoogstens 3000 = 3000 ∧ { l with legatarisWijstAan := 1000 }.verhaal = ⟨1000, 0, 2000⟩ ∧ { l with legatarisWijstAan := 9000 }.verhaal = ⟨1000, 0, 2000⟩ ∧ { l with op := Datum.nr ⟨2027, 5, 2⟩ }.verhaal = ⟨1000, 0, 0⟩ ∧
     { l with soort := .legaat }.verhaal = ⟨1000, 0, 0⟩ ∧ { l with nogInBoedel := 0, legaatUitgekeerd := 0, bijErfgenamen := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with op := Datum.nr ⟨2024, 4, 30⟩ }.verhaal = ⟨0, 0, 0⟩ ∧
-    { l with nogInBoedel := 0, bijErfgenamen := 9000, legatarisWijstAan := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with pasNaLijst := false }.verhaal = ⟨0, 0, 3000⟩ ∧ { l with pasNaLijst := false, legatarisWijstAan := 1000 }.verhaal = ⟨0, 0, 3000⟩ := by decide +kernel
+    { l with nogInBoedel := 0, bijErfgenamen := 9000, legatarisWijstAan := 9000 }.verhaal = ⟨0, 3000, 0⟩ := by decide +kernel
 
 /-- Art. 4:220 lid 2, tweede zin: wat late schuldeisers uit de boedel krijgen: "naar gelang zij zich aanmelden", dus wie eerst komt gaat voor, zonder evenredigheid of rang. De lijst staat in volgorde van aanmelding. -/
 @[artikel "4:220" 2]

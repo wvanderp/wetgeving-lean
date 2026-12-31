@@ -205,7 +205,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Een testament dat door misbruik van omstandigheden is gemaakt, is niet aantastbaar, een schenking wel** (4:43 lid 1, `art4_43_misbruik`).
 - **Bij een vermiste is de termijn om giften in te korten al voorbij voordat iemand het kan vragen.** 4:86 verschuift de termijnen van 4:81 en 4:85 naar de beschikking, maar noemt 4:90 lid 3 niet (`art4_90_vermiste`).
-- **De clausule van 4:82 kan een onterfd kind bij insolventie van de langstlevende slechter maken dan de andere kinderen**: 4:81 lid 2 maakt hun vorderingen dan opeisbaar, 4:82 noemt alleen het overlijden. Dat geldt als 4:82 ook dan voorgaat; zie de gekozen lezing in de README (`art4_82_insolventie`).
+- **De clausule van 4:82 kan een onterfd kind bij insolventie van de langstlevende slechter maken dan de andere kinderen**: 4:13 lid 3 maakt hun vorderingen dan opeisbaar, 4:82 noemt alleen het overlijden. Dat geldt als 4:82 ook dan voorgaat; zie de gekozen lezing in de README (`art4_82_insolventie`).
 - **Eén zin in het testament over de reden van een bewind neemt een kind de vrije verwerping af** (4:75, `art4_75_grond`).
 - **De uitzonderingen van 4:60 gelden niet voor de voogd, de notaris en de getuige** (`art4_60_bereik`): 4:60 spreekt van "de twee voorgaande artikelen".
 

@@ -431,13 +431,13 @@ structure Ontslagprocedure where
   geschorstSinds : Option Dag := none
   /-- De dag met ingang waarvan het ontslag is verleend; `none`: nog niet beslist of afgewezen. -/
   ontslagMetIngangVan : Option Dag := none
-  /-- De dag waarop het onderzoek eindigde, door een afwijzing of door een beslissing tot ontslag; dan vervalt de schorsing. `none`: het loopt nog. -/
+  /-- De dag waarop het onderzoek eindigde, door een afwijzing of door een beslissing tot ontslag. `none`: het loopt nog. Leeskeuze: een schorsing vervalt bij afwijzing, maar duurt bij ontslag voort tot het ontslag ingaat. -/
   onderzoekTot : Option Dag := none
   deriving DecidableEq, Repr
 
 /-- Kan hij op deze dag zijn taak uitoefenen? Niet vanaf de dag van het ontslag, en niet zolang hij is geschorst. -/
 @[artikel "4:149" 1, artikel "4:149" 2, artikel "4:164" 1, artikel "4:164" 2]
-def Ontslagprocedure.inFunctie (o : Ontslagprocedure) (op : Dag) : Bool := !o.ontslagMetIngangVan.any (· ≤ op) && !o.geschorstSinds.any fun d => decide (o.onderzoekSinds ≤ d) && decide (d ≤ op) && o.onderzoekTot.all (op < ·)
+def Ontslagprocedure.inFunctie (o : Ontslagprocedure) (op : Dag) : Bool := !o.ontslagMetIngangVan.any (· ≤ op) && !o.geschorstSinds.any fun d => decide (o.onderzoekSinds ≤ d) && decide (d ≤ op) && o.onderzoekTot.all (d < ·) && (o.ontslagMetIngangVan.isSome || o.onderzoekTot.all (op < ·))
 
 /-- Art. 4:149 lid 2, 4:164 lid 2 en 4:206 lid 5: kan de rechter nu voorlopige voorzieningen in het beheer treffen of hem schorsen? Alleen "hangende het onderzoek". Bij een vereffenaar is die rechter de rechtbank. -/
 @[artikel "4:149" 2, artikel "4:164" 2, artikel "4:206" 5]
@@ -445,7 +445,8 @@ def Ontslagprocedure.voorzieningMogelijk (o : Ontslagprocedure) (op : Dag) : Boo
 
 /-- **Wijst de kantonrechter het ontslag af, dan is ook de schorsing voorbij.** -/
 theorem art4_149_afgewezen : let o : Ontslagprocedure := { onderzoekSinds := 10, geschorstSinds := some 20, onderzoekTot := some 40 }
-    o.inFunctie 39 = false ∧ o.inFunctie 40 = true ∧ o.voorzieningMogelijk 9 = false ∧ o.voorzieningMogelijk 10 = true ∧ o.voorzieningMogelijk 40 = false ∧ { o with onderzoekTot := none, ontslagMetIngangVan := some 30 }.voorzieningMogelijk 30 = false ∧ { o with onderzoekTot := some 30, ontslagMetIngangVan := some 100 }.voorzieningMogelijk 50 = false := by decide
+    o.inFunctie 39 = false ∧ o.inFunctie 40 = true ∧ o.voorzieningMogelijk 9 = false ∧ o.voorzieningMogelijk 10 = true ∧ o.voorzieningMogelijk 40 = false ∧ { o with onderzoekTot := none, ontslagMetIngangVan := some 30 }.voorzieningMogelijk 30 = false ∧ { o with onderzoekTot := some 30, ontslagMetIngangVan := some 100 }.voorzieningMogelijk 50 = false ∧ { o with onderzoekTot := some 30, ontslagMetIngangVan := some 100 }.inFunctie 50 = false ∧
+    { o with onderzoekTot := some 30, geschorstSinds := some 35, ontslagMetIngangVan := some 100 }.inFunctie 50 = true := by decide
 
 /-- **De kantonrechter kan een executeur meteen stilzetten en later beslissen**; het ontslag werkt pas vanaf de dag die hij noemt. -/
 theorem art4_149_schorsen : let o : Ontslagprocedure := { onderzoekSinds := 10, ontslagMetIngangVan := some 40 }

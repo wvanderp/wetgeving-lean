@@ -631,11 +631,19 @@ de erflater zijn invoer. Rechtspraak over Boek 4 is niet geraadpleegd.
 - **4:104**: ook in nood geldt wat 4:95 lid 1 en 2 over lezen en waarmerken zegt.
 - **4:125 lid 1**: een geldlegaat is opeisbaar op de dag nadat zes maanden om zijn, zoals de legitieme. Andere lezing: op de laatste dag zelf.
 - **4:140 lid 1**: de dertig jaar zijn bereikt op de dertigste verjaardag van de sterfdag.
+- **4:142 lid 3 en 4:158 lid 2**: zijn beheerders het oneens, dan wachten zij de kantonrechter af, ook als die nog niet is gevraagd.
+- **4:149 lid 2, 4:164 lid 2 en 4:206 lid 5**: een schorsing vervalt bij afwijzing van het ontslag, maar duurt bij ontslag voort tot het ontslag ingaat.
+- **4:152**: de echtgenoot met vruchtgebruik kan het beheer van de executeur zelfstandig beëindigen; de erfgenamen alleen samen.
 - **4:159 lid 2**: ontbreekt een verdeling in de uiterste wil, dan gaat wat de kantonrechter over de verdeling van het loon bepaalt voor wat de bewindvoerders afspreken.
 - **4:167**: een bewind dat alleen in een gemeenschappelijk belang is ingesteld, valt onder lid 2; lid 3 geldt pas als het ook voor de rechthebbende zelf is.
+- **4:179 en 4:180 lid 2**: ook bij opzegging geldt "voor zover": alleen het belang waarvoor die opzegging er is, valt weg.
+- **4:184**: verhaal op een beneficiaire erfgenaam (lid 3) gaat niet verder dan het deel waarvoor hij verbonden is; 4:14 lid 3 beschermt een kind niet dat voldoening verhindert, goederen wegmaakt of als vereffenaar ernstig tekortschiet (b, c en d). Tijdens de vereffening is ook op de vordering van een beneficiair kind op de echtgenoot geen verhaal mogelijk (4:223 lid 1).
 - **4:192 lid 4**: aanvaardt een mede-erfgenaam beneficiair voordat de gestelde termijn afloopt, dan geldt wie blijft zwijgen als beneficiair en niet als zuiver aanvaardend.
+- **4:200 lid 1**: wie alleen voor een uitgestelde legitieme met zijn hele vermogen instaat (4:87 lid 5), houdt de bescherming tegen vermenging.
 - **4:206 lid 6**: alleen de benoeming komt in de Staatscourant, het einde van de hoedanigheid alleen in het boedelregister.
+- **4:209 lid 1**: is er een rechter-commissaris, dan komt zijn voordracht in de plaats van een verzoek.
 - **4:220 lid 1**: de zes maanden voor consignatie lopen vanaf de dag waarop de uitdelingslijst verbindend werd; de wet noemt geen begin.
+- **4:220 lid 3**: een legataris kan goederen aanwijzen, ook tegenover wie wel op de lijst stond maar niet is voldaan.
 - **4:226 lid 1**: na een wettelijke verdeling telt alleen of de echtgenoot de goederen wil; weigert die, dan gaan zij naar de Staat, ook als een kind bereid is.
 - **4:233 lid 2**: wie meer kreeg dan zijn aandeel, valt uit de verdeling weg; de anderen delen de boedel met alleen hun eigen inbreng.
 
@@ -662,10 +670,10 @@ Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De hers
 | 4:116, 4:142–4:152, 4:182–4:189 | ongeveer 45 | wie zuiver aanvaardde, stond voor de hele schuld in en niet voor zijn deel, en een kind bij de wettelijke verdeling was niet beschermd (4:184 lid 2 met 4:14 lid 3); verkopen kon zonder overleg (4:147 lid 2); schorsing had geen gevolg (4:149 lid 2); de rekening als niet zeker is wie erft (4:151) |
 | 4:153–4:181 | ongeveer 40 | de rechter kon het loon altijd aanpassen, en bewindvoerders konden geen andere verdeling afspreken (4:159 lid 2 en 3); een mondeling besluit hief het bewind op (4:179 lid 1) |
 | 4:190–4:201, 4:227–4:233 | ongeveer 35 | naast een benoemde vereffenaar bleven de erfgenamen vereffenaar (4:195); een verlenging kon de termijn korter maken (4:193); aan wie een toegerekende schuld ten goede komt en voor welk bedrag (4:228); inbreng tot een bepaald bedrag (4:229 lid 1) |
-| 4:202–4:226 | ongeveer 64 | een kind dat de spullen niet wilde, liet ze bij de Staat belanden terwijl moeder alles al had (4:226 lid 1); elke last telde als legaat (4:211 lid 1); een te late schuldeiser kon erfgenamen niet aanspreken (4:220 lid 2); een uitgestelde legitieme stond op de lijst (4:218 lid 4) |
+| 4:202–4:226 | ongeveer 64 | een kind dat de spullen niet wilde, liet ze bij de Staat belanden terwijl moeder alles al had (4:226 lid 1); elke last telde als legaat (4:211 lid 1); een te late schuldeiser kon erfgenamen niet aanspreken (4:220 lid 2); de uitdelingslijst nam een uitgestelde legitieme mee (4:218 lid 4) |
 | 5:91 lid 3 | 1 | het beding werkte ook tegenover de erfpachter en zijn erfgenaam niet als het niet in de splitsingsakte stond |
 
-De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, die van 4:142 tot en met 4:233 ongeveer dertig en een derde lezing van de laatste wijzigingen nog drie, veel ervan ontstaan door het herstel; ook die zijn hersteld.
+De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, die van 4:142 tot en met 4:233 ongeveer dertig en een derde en vierde lezing van de laatste wijzigingen nog zes, veel ervan ontstaan door het herstel; ook die zijn hersteld.
 
 ## Boek 5: zakelijke rechten
 
