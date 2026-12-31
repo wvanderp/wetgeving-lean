@@ -30,7 +30,7 @@ inductive Toerekenbareschuld where
 @[artikel "4:228" 1, artikel "4:228" 2]
 def Toerekenbareschuld.toerekenen (verlangd : Bool) : Toerekenbareschuld → Bool
   | .aanErflater => verlangd
-  | .aanMedeErfgenaam s opeisbaar => verlangd && opeisbaar && [Nalatenschapsschuld.wettelijkeRechten, .legitieme, .legaat].contains s
+  | .aanMedeErfgenaam s opeisbaar => verlangd && opeisbaar && [Nalatenschapsschuld.wettelijkeRechten, .legitieme, .legaat, .legaatNatuurlijk].contains s
 
 /-- **Wie van moeder leende, krijgt minder uit de erfenis**, met precies de rekenwijze van art. 3:184: drie erfgenamen, een boedel van € 90.000 en een lening van € 30.000. Een legaat dat nog niet opeisbaar is, wacht. -/
 theorem art4_228_lening : art4_227_titel7 = true ∧ Toerekenbareschuld.aanErflater.toerekenen true = true ∧ voorbeeldBoedel.naToerekening 90000 30000 { naam := "A" } = 10000 ∧
@@ -50,12 +50,12 @@ structure Inbrenggift where
 
 /-- Art. 4:229: moet zij worden ingebracht? Alleen als de erflater dat voorschreef; de uiterste wil heeft het laatste woord. Een gift aan de echtgenoot zonder verrijking telt niet (art. 4:68). -/
 @[artikel "4:229" 1, artikel "4:229" 2, artikel "4:233" 1]
-def Inbrenggift.verplicht (g : Inbrenggift) : Bool := g.uitersteWil.getD g.bijGift && !g.gift.echtgenootNietVerrijkt
+def Inbrenggift.verplicht (g : Inbrenggift) : Bool := g.uitersteWil.getD g.bijGift && decide (0 < g.gift.vorm.waarde - g.gift.zonderVerrijking)
 
 /-- **Kreeg je zus bij leven een ton, dan telt dat bij de verdeling alleen mee als vader dat heeft gezegd**; voor de legitieme telt het altijd (art. 4:67 onder d). In zijn testament kan hij zich bedenken. -/
 theorem art4_229_zus (o : Dag) : let g : Gift := { vorm := .gewoon 100000, prestatie := 0, aanLegitimaireTak := true }
     ({ gift := g } : Inbrenggift).verplicht = false ∧ ({ gift := g, bijGift := true } : Inbrenggift).verplicht = true ∧ ({ gift := g, bijGift := true, uitersteWil := some false } : Inbrenggift).verplicht = false ∧ g.inAanmerking o = true := by
-  simp [Inbrenggift.verplicht, Gift.inAanmerking, Gift.isGift]
+  simp [Inbrenggift.verplicht, Gift.inAanmerking, Giftvorm.waarde]
 
 /-- Art. 4:230: wat wie bij plaatsvervulling erft moet inbrengen: zijn eigen giften en, naar zijn erfdeel, die aan wie hij vervangt. -/
 @[artikel "4:230"]
@@ -112,12 +112,23 @@ def art4_232_gaatMee (erfdeelGaatOver : Bool) : Bool := erfdeelGaatOver
 theorem art4_232_schulden (i : List Nat) : (inbrengverdeling 60000 [(1, 120000), (1, 0), (1, 0)]).headD 1 = 0 ∧ art4_232_verbonden 9000 [1, 1, 1] i = [3000, 3000, 3000] ∧ art4_232_gaatMee true = true := by
   refine ⟨by decide, by simp [art4_232_verbonden, art4_182_verbondenVoor, evenredig], rfl⟩
 
-/-- Art. 4:15 lid 3: telt inbreng ook als de vordering van een kind bij de wettelijke verdeling wordt vastgesteld? Dezelfde berekening, met de echtgenoot als een van de erfgenamen. -/
+/-- Art. 4:15 lid 3: de vorderingen van de kinderen als er bij de vaststelling inbreng is. Dezelfde berekening als bij een gewone verdeling, met de echtgenoot als een van de erfgenamen; ook die kan een gift moeten inbrengen (art. 4:229 lid 1). Per erfgenaam het gewicht en de inbreng. -/
 @[artikel "4:15" 3]
-def art4_15_lid3_vorderingen (saldo : Nat) (echtgenoot : Nat) (kinderen : List (Nat × Nat)) : List Nat := (inbrengverdeling saldo ((echtgenoot, 0) :: kinderen)).tail
+def art4_15_lid3_vorderingen (saldo : Nat) (echtgenoot : Nat × Nat) (kinderen : List (Nat × Nat)) : List Nat := (inbrengverdeling saldo (echtgenoot :: kinderen)).tail
 
-/-- Zonder inbreng komt daar hetzelfde uit als bij de gewone verdeling van art. 4:13; met een voorgeschreven inbreng krijgt het bevoordeelde kind een kleinere vordering. -/
-theorem art4_15_lid3_inbreng : art4_15_lid3_vorderingen 300000 1 [(1, 0), (1, 0)] = (art4_13_verdeling 340000 40000 0 1 [1, 1]).vorderingen ∧ art4_15_lid3_vorderingen 300000 1 [(1, 30000), (1, 0)] = [80000, 110000] := by decide
+/-- **Zonder inbreng krijgt elk kind dezelfde vordering als bij art. 4:13.** -/
+theorem art4_15_lid3_zonderInbreng (g s l e : Nat) (ks : List Nat) : art4_15_lid3_vorderingen (g - (s + l)) (e, 0) (ks.map (·, 0)) = (art4_13_verdeling g s l e ks).vorderingen := by
+  have n0 (l : List Nat) : (l.map fun _ => 0).sum = 0 := by induction l <;> simp_all
+  have fid (l : List Nat) : (l.map fun x => (x, 0, true)).filter (·.2.2) = l.map fun x => (x, 0, true) := List.filter_eq_self.2 (by simp)
+  have g1 (l : List Nat) : ((l.map fun x => (x, 0, true)).map (·.1 : Nat × Nat × Bool → Nat)) = l := by simp [Function.comp_def]
+  have a : (inbrengverdeling (g - (s + l)) ((e :: ks).map (·, 0))) = evenredig (g - (s + l)) (e :: ks) := by
+    simp only [inbrengverdeling, List.length_map, List.length_cons, List.map_map, Function.comp_def, inbrengverdeling.ronde]
+    rw [fid (e :: ks), g1 (e :: ks)]
+    simp [evenredig, Function.comp_def, n0]
+  simpa [art4_15_lid3_vorderingen, art4_13_verdeling] using congrArg List.tail a
+
+/-- **Kreeg een kind al een gift die het moet inbrengen, dan wordt zijn vordering kleiner; kreeg moeder die, dan worden de vorderingen van de kinderen groter.** -/
+theorem art4_15_lid3_inbreng : art4_15_lid3_vorderingen 300000 (1, 0) [(1, 30000), (1, 0)] = [80000, 110000] ∧ art4_15_lid3_vorderingen 300000 (1, 30000) [(1, 0), (1, 0)] = [110000, 110000] := by decide
 
 /-- Wie in een latere ronde precies zijn aandeel al heeft, doet nog mee en krijgt nul; de laatste krijgt de hele boedel. -/
 theorem art4_233_precies : inbrengverdeling 60000 [(1, 200000), (1, 60000), (1, 0)] = [0, 0, 60000] ∧ inbrengverdeling 60000 [(1, 200000), (1, 70000), (1, 0)] = [0, 0, 60000] ∧ inbrengverdeling 60000 [(1, 200000), (1, 20000), (1, 0)] = [0, 20000, 40000] := by decide

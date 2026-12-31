@@ -405,7 +405,7 @@ structure LateSchuldeiser where
 @[artikel "4:220" 2, artikel "4:220" 3]
 def LateSchuldeiser.verhaal (l : LateSchuldeiser) : Nat × Nat :=
   let uitBoedel := min l.schuld l.nogInBoedel
-  (uitBoedel, if l.soort != .legaat && l.soort != .giftAlsLegaat && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - uitBoedel) l.legaatUitgekeerd else 0)
+  (uitBoedel, if !l.soort.alsLegaat && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - uitBoedel) l.legaatUitgekeerd else 0)
 
 /-- **De loodgieter die zich te laat meldt, moet het doen met wat er nog is, en kan daarna drie jaar bij de legatarissen terecht.** Een vergeten legataris kan dat niet. -/
 theorem art4_220_loodgieter : let l : LateSchuldeiser := { schuld := 3000, soort := .vanErflater, nogInBoedel := 1000, legaatUitgekeerd := 5000, lijstVerbindend := Datum.nr ⟨2024, 5, 1⟩, op := Datum.nr ⟨2027, 5, 1⟩ }
@@ -417,8 +417,8 @@ theorem art4_220_loodgieter : let l : LateSchuldeiser := { schuld := 3000, soort
 def art4_220_legitimaris (o : Legitiemeopeisbaarheid) (op : Dag) (deelOpHem : Nat) : Nat := if o.opeisbaar op then deelOpHem else 0
 
 /-- Overlijdt de weduwe, dan kan het kind de uitgestelde legitieme alsnog bij haar nalatenschap halen; eerder niet. -/
-theorem art4_220_naOverlijden (b d : Dag) (n : Nat) : art4_220_legitimaris { begin' := b, uitgesteldTotOverlijden := true, langstlevende := { overleden := some d } } d n = n ∧
-    art4_220_legitimaris { begin' := b, uitgesteldTotOverlijden := true } d n = 0 := by simp [art4_220_legitimaris, Legitiemeopeisbaarheid.opeisbaar]
+theorem art4_220_naOverlijden (b d : Dag) (n : Nat) (h : maandenLater b 6 < d) : art4_220_legitimaris { begin' := b, voorwaarde82 := some .echtgenoot, langstlevende := { overleden := some d } } d n = n ∧
+    art4_220_legitimaris { begin' := b, voorwaarde82 := some .echtgenoot } d n = 0 := by simp [art4_220_legitimaris, Legitiemeopeisbaarheid.opeisbaar, Uitstelgerechtigde.uitstelMogelijk, h]
 
 /-- Art. 4:221: moet deze vereffenaar rekening en uitdelingslijst neerleggen? Erfgenamen alleen als de kantonrechter dat bepaalt (lid 1); een benoemde niet als alle bekende schulden ten volle zijn betaald of hij is vrijgesteld, wat niet kan als een schuldeiser bezwaar maakt (lid 2). Zonder neerlegging krijgen de gerechtigden tot het overschot rekening zoals bij een bewindvoerder (lid 3). -/
 @[artikel "4:221" 1, artikel "4:221" 2, artikel "4:221" 3]

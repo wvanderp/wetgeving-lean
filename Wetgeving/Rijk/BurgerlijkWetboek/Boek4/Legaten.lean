@@ -170,13 +170,15 @@ def art4_125_opschorten (belasteIsErfgenaam tegenVergoeding erflaterAnders alVer
 @[artikel "4:125" 3]
 def art4_125_verzuim (termijnVerstreken inGebrekeGesteld : Bool) : Bool := termijnVerstreken && inGebrekeGesteld
 
-/-- Art. 4:125 lid 4: uitstel door de rechtbank zoals bij art. 4:5. -/
+/-- Art. 4:125 lid 4: uitstel door de rechtbank zoals bij art. 4:5, voor "legaten van een geldsom". -/
 @[artikel "4:125" 4]
-def art4_125_lid4_uitstel (gewichtigeRedenen rechterWijstToe zekerheidGevraagd zekerheidGesteld : Bool) : Bool := art4_5_uitstel true gewichtigeRedenen rechterWijstToe zekerheidGevraagd zekerheidGesteld
+def art4_125_lid4_uitstel (geldsom : Bool) (u : Uitstelverzoek) (op : Dag) : Bool := geldsom && { u with grond := .boek4 }.uitstel op
 
 /-- **Op een geldlegaat moet je een half jaar wachten, en rente krijg je pas na een aanmaning.** Zijn er gewichtige redenen, dan kan de rechtbank nog langer uitstel geven. -/
 theorem art4_125_wachten : art4_125_opeisbaar (Datum.nr ⟨2026, 1, 10⟩) none = Datum.nr ⟨2026, 7, 11⟩ ∧ art4_125_verzuim true false = false ∧ art4_125_verzuim true true = true ∧
-    art4_125_opschorten true true false false = true ∧ art4_125_opschorten false true false false = false ∧ art4_125_lid4_uitstel true true false false = true ∧ art4_125_lid4_uitstel false true false false = false := by decide +kernel
+    art4_125_opschorten true true false false = true ∧ art4_125_opschorten false true false false = false ∧
+    art4_125_lid4_uitstel true { gewichtigeRedenen := true, rechterWijstToe := true } 0 = true ∧ art4_125_lid4_uitstel true { gewichtigeRedenen := false, rechterWijstToe := true } 0 = false ∧
+    art4_125_lid4_uitstel false { gewichtigeRedenen := true, rechterWijstToe := true } 0 = false := by decide +kernel
 
 /-- Vroeger dan een geldlegaat is de legitieme ook niet opeisbaar: beide wachten zes maanden (art. 4:81 lid 1). -/
 theorem art4_125_alsLegitieme (d op : Dag) : ({ begin' := d } : Legitiemeopeisbaarheid).opeisbaar op = decide (art4_125_opeisbaar d none ≤ op) := rfl
@@ -236,13 +238,14 @@ def GiftBijDode.terugTeHalen (g : GiftBijDode) (onredelijk : Bool) : Bool := mat
 theorem art4_128_verblijving : (GiftBijDode.verblijvingsbeding false).terugTeHalen false = false ∧ (GiftBijDode.verblijvingsbeding false).alsLegaat false = true ∧ (GiftBijDode.verzekering true).terugTeHalen false = true ∧
     (GiftBijDode.verzekering true).terugTeHalen true = false ∧ Medewerkingsplichtige.giftbevoordeelde.gebonden = true := by decide
 
-/-- Art. 4:126 lid 3: ook hier geldt de waardering van art. 4:66 en telt een gift aan de echtgenoot zonder verrijking niet mee (art. 4:68). -/
+/-- Art. 4:126 lid 3: ook hier geldt de waardering van art. 4:66 en telt een gift aan de echtgenoot niet mee voor zover zij hem niet verrijkte (art. 4:68). Art. 4:69 wordt niet genoemd: ook een gebruikelijke gift telt hier voor de volle waarde. -/
 @[artikel "4:126" 3]
-def art4_126_lid3_waarde (g : Gift) : Nat := if g.echtgenootNietVerrijkt then 0 else g.vorm.waarde
+def art4_126_lid3_waarde (g : Gift) : Nat := g.vorm.waarde - g.zonderVerrijking
 
 /-- Een nog niet betaalde schenking telt niet verder dan de nalatenschap reikt. -/
-theorem art4_126_lid3_toereikend (w u : Nat) (d : Dag) : art4_126_lid3_waarde { vorm := .nietVerricht w u, prestatie := d } ≤ u ∧ art4_126_lid3_waarde { vorm := .gewoon w, prestatie := d, echtgenootNietVerrijkt := true } = 0 :=
-  ⟨Nat.min_le_right .., rfl⟩
+theorem art4_126_lid3_toereikend (w u : Nat) (d : Dag) (k : Giftkarakter) : art4_126_lid3_waarde { vorm := .nietVerricht w u, prestatie := d } ≤ u ∧ art4_126_lid3_waarde { vorm := .gewoon w, prestatie := d, zonderVerrijking := w } = 0 ∧
+    art4_126_lid3_waarde { vorm := .gewoon w, prestatie := d, karakter := k } = w :=
+  ⟨Nat.min_le_right .., Nat.sub_self w, rfl⟩
 
 /-- Art. 4:129: kan de opeisbaarheid van de legitieme ook worden uitgesteld bij wie door zo'n handeling is bevoordeeld? Ja, met dezelfde voorwaarde als art. 4:82: de vriendin die het huis door een verblijvingsbeding krijgt, is zo te beschermen. -/
 @[artikel "4:129"]

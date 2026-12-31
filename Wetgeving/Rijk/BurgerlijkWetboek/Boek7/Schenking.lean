@@ -128,7 +128,7 @@ def Zorgbegiftigde.geldigheid (z : Zorgbegiftigde) (via : Tussenpersoon := .zelf
 /-- **Een schenking aan de verpleegkundige is vernietigbaar, ook als het geld naar haar man gaat, en ook als zij een nicht is.** Bij een testament maakt familie tot de vierde graad wel een uitzondering en telt alleen de laatste ziekte (art. 4:59 en 4:60). Ook een passend bedankje is hier niet uitgezonderd. -/
 theorem art7_178_verpleegkundige : let z : Zorgbegiftigde := .verzorger true true
     z.geldigheid = .vernietigbaar ∧ z.geldigheid .naasteVanUitgeslotene = .vernietigbaar ∧ z.geldigheid .naasteVanUitgeslotene { bloedverwant := some ⟨0, 1⟩ } = .geldig ∧ (Zorgbegiftigde.verzorger false true).geldigheid = .geldig ∧ (Zorgbegiftigde.verzorger true false).geldigheid = .geldig ∧ (Zorgbegiftigde.instelling true).geldigheid = .vernietigbaar ∧
-    (Zorgbegiftigde.instelling false).geldigheid = .geldig ∧ Zorgbegiftigde.ander.geldigheid = .geldig ∧ z.geldigheid .zelf { bloedverwant := some ⟨2, 2⟩ } = .vernietigbaar ∧ (Vertrouwenspositie.zorgverlener true true).uitgesloten { bloedverwant := some ⟨2, 2⟩ } false = false ∧ (Vertrouwenspositie.zorgverlener true true).uitgesloten {} true = false := by decide
+    (Zorgbegiftigde.instelling false).geldigheid = .geldig ∧ Zorgbegiftigde.ander.geldigheid = .geldig ∧ z.geldigheid .zelf { bloedverwant := some ⟨2, 2⟩ } = .vernietigbaar ∧ (Vertrouwenspositie.zorgverlener true true).uitgesloten { bloedverwant := some ⟨2, 2⟩ } = false ∧ (Vertrouwenspositie.zorgverlener true true).uitgesloten {} (.legaat true) = false := by decide
 
 /-- Art. 7:178 lid 4 en 5: de laatste dag om te vernietigen: drie jaar na het einde van de ziekte of het verblijf; na het overlijden voor wie nadeel lijdt ook hoogstens de termijn van art. 4:54. -/
 @[artikel "7:178" 4, artikel "7:178" 5]
@@ -187,7 +187,7 @@ def art7_181_kanAanvaarden (a : Schenkingsaanbod) (b : Bevoordeelde) : Bool := !
 
 /-- **Een kleinkind dat nog geboren moet worden, kan zelf geen cadeau van zijn overleden opa aannemen, maar wel de tweede in de rij zijn.** Hetzelfde geldt bij een testament. -/
 theorem art7_181_ongeboren : let a : Schenkingsaanbod := { herroepbaar := false }
-    art7_181_kanAanvaarden a .nogNietBestaand = false ∧ art7_181_kanAanvaarden a .latereAfstammeling = true ∧ art7_181_kanAanvaarden a (.verwachterVanOverschot true) = true ∧ art7_181_kanAanvaarden a (.verwachterVanOverschot false) = false ∧ art7_181_kanAanvaarden a (.mens true none) = true ∧ art7_181_kanAanvaarden {} (.mens true none) = false := by decide
+    art7_181_kanAanvaarden a .nogNietBestaand = false ∧ art7_181_kanAanvaarden a (.naEerste true true) = true ∧ art7_181_kanAanvaarden a (.verwachterVanOverschot ⟨0, 2⟩ true) = true ∧ art7_181_kanAanvaarden a (.verwachterVanOverschot ⟨3, 4⟩ true) = false ∧ art7_181_kanAanvaarden a (.mens .leeft) = true ∧ art7_181_kanAanvaarden {} (.mens .leeft) = false := by decide
 
 /-! ## Schenking onder bewind (art. 7:182) -/
 
@@ -337,10 +337,11 @@ theorem art7_187_halvePrijs : let s : Doodsschenking := { akte := .geen }
 
 /-- Art. 7:187 lid 3: kan de begiftigde die iets terugdeed, de vernietiging van art. 7:178 voorkomen? Door het nadeel op te heffen, of doordat de rechter de gevolgen wijzigt (art. 3:54), zoals een legataris (art. 4:62 lid 4). -/
 @[artikel "7:187" 3]
-def Giftsoort.vernietigingAfwenden (g : Giftsoort) (nadeelOpgeheven rechterWijzigt : Bool) : Bool := art4_62_lid4_afwenden (g == .metTegenprestatie) nadeelOpgeheven rechterWijzigt
+def Giftsoort.vernietigingAfwenden (g : Giftsoort) (a : Afwending) : Bool := art4_62_lid4_afwenden (g == .metTegenprestatie) a
 
 /-- De verpleegkundige die het huis te goedkoop kocht, kan bijbetalen; wie het gewoon kreeg niet. -/
-theorem art7_187_lid3_bijbetalen (n r : Bool) : Giftsoort.metTegenprestatie.vernietigingAfwenden true r = true ∧ Giftsoort.metTegenprestatie.vernietigingAfwenden false true = true ∧ Giftsoort.metTegenprestatie.vernietigingAfwenden false false = false ∧ Giftsoort.schenking.vernietigingAfwenden n r = false := by cases n <;> cases r <;> decide
+theorem art7_187_lid3_bijbetalen (a : Afwending) : Giftsoort.metTegenprestatie.vernietigingAfwenden { heftNadeelOp := true } = true ∧ Giftsoort.metTegenprestatie.vernietigingAfwenden { wijzigingVerlangd := true, rechterWijzigt := true } = true ∧
+    Giftsoort.metTegenprestatie.vernietigingAfwenden { heftNadeelOp := true, tijdig := false } = false ∧ Giftsoort.schenking.vernietigingAfwenden a = false := ⟨by decide, by decide, by decide, rfl⟩
 
 /-- De aanwijzing van een begunstigde bij een sommenverzekering, zoals een levensverzekering (art. 7:188). -/
 @[artikel "7:188" 1, artikel "7:188" 2, artikel "7:188" 3]
@@ -374,11 +375,11 @@ def Begunstiging.alsGift (b : Begunstiging) (prestatie : Dag) : Gift := { vorm :
 theorem art7_188_legitieme (d o : Dag) : let b : Begunstiging := { uitkering := 10000000 }
     b.waardeGift = 10000000 ∧ (b.alsGift d).inAanmerking o = true ∧ Boedel.legitimaireMassa { goederen := 2000000 } [b.alsGift d] o = 12000000 ∧ (GiftBijDode.verzekering b.isGift).alsLegaat true = true ∧ Giftvorm.waarde (b.alsGift d).vorm = b.waardeGift := by
   have h : (({ uitkering := 10000000 } : Begunstiging).alsGift d).inAanmerking o = true := by
-    simp [Gift.inAanmerking, Gift.isGift, Begunstiging.alsGift, Giftvorm.naDeDood]
+    simp [Gift.inAanmerking, Begunstiging.alsGift, Giftvorm.naDeDood]
   have w : ({ uitkering := 10000000 } : Begunstiging).waardeGift = 10000000 := by decide +kernel
   refine ⟨w, h, ?_, by decide, by simp [Begunstiging.alsGift, Giftvorm.waarde]⟩
   simp only [Boedel.legitimaireMassa, List.filter, h]
-  simp [Begunstiging.alsGift, Giftvorm.waarde, w, Boedel.schuldenVan]
+  simp [Begunstiging.alsGift, Gift.waarde, Giftvorm.waarde, Giftvorm.ontoereikend, Giftkarakter.geenGift, w, Boedel.schuldenVan]
 
 /-- **Dient de polis om een schuld of een pensioenplicht na te komen, dan is de uitkering geen gift.** Is zij voor de helft een gift en houdt de verzekeraar € 10.000 in, dan gaat die inhouding helemaal van de gift af. -/
 theorem art7_188_inhouding : let b : Begunstiging := { uitkering := 10000000 }

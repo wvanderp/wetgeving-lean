@@ -223,6 +223,6 @@ theorem art4_140_dertigJaar (s : Voorwaarde) : let o := Datum.nr ⟨1996, 3, 1�
   refine ⟨by decide +kernel, by decide +kernel, by cases s <;> decide +kernel, fun d => by cases s <;> simp [Langlopendevoorwaarde.lot]⟩
 
 /-- **De tweetrapsmaking kan ook een kind bevoordelen dat bij het overlijden nog niet geboren was** (art. 4:56 lid 2 en 3), een gewone voorwaardelijke making niet (art. 4:137). -/
-theorem art4_141_ongeboren (b : Bool) : Bevoordeelde.latereAfstammeling.kanKrijgen = true ∧ art4_137_krijgt false b b = false := ⟨rfl, rfl⟩
+theorem art4_141_ongeboren (b : Bool) : (Bevoordeelde.naEerste true true).kanKrijgen = true ∧ art4_137_krijgt false b b = false := ⟨rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

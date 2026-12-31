@@ -1,5 +1,5 @@
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek1.Verwantschap
-import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Algemeen
 
 /-!
 # Burgerlijk Wetboek Boek 4, titel 2: erfdelen en plaatsvervulling bij versterf (art. 4:9, 4:11 en 4:12)
@@ -14,14 +14,34 @@ namespace Wetgeving.BurgerlijkWetboek
 
 /-! ## Bestaan (art. 4:9) -/
 
-/-- Art. 4:9: bestond de erfgenaam op het ogenblik van het openvallen? Een ongeboren kind geldt als al geboren als zijn belang dat vordert, maar niet als het dood ter wereld komt (art. 1:2). -/
+/-- Hoe het met iemand staat op het ogenblik dat de nalatenschap openvalt (art. 4:9). -/
 @[artikel "4:9"]
-def art4_9_bestaat (geboren : Bool) (ongeboren : Option Vrucht) : Bool := geboren || ongeboren.any (art1_2_alsGeboren · true)
+inductive Bestaan where
+  | leeft
+  /-- Hij is ook overleden. `volgorde` vergelijkt hem (de eerste) met de erflater (de tweede), zoals in art. 4:2 lid 1. -/
+  | overleden (volgorde : Overlijdensvolgorde)
+  /-- Verwekt maar nog niet geboren. -/
+  | verwekt (vrucht : Vrucht)
+  /-- Nog niet verwekt. -/
+  | nogNiet
+  deriving DecidableEq, Repr
 
-/-- **Een kind dat na de dood van zijn vader wordt geboren, erft mee**; komt het dood ter wereld, dan heeft het nooit geërfd. -/
-theorem art4_9_ongeboren : (∀ v, v ≠ .doodGeboren → art4_9_bestaat false (some v) = true) ∧ art4_9_bestaat false (some .doodGeboren) = false ∧ art4_9_bestaat false none = false := by
+/-- Art. 4:9: bestaat de erfgenaam op het ogenblik van het openvallen? Wie eerder stierf of van wie dat niet te bepalen is (art. 4:2 lid 1), niet. Een kind waarvan de vrouw al zwanger is, geldt als geboren als zijn belang dat vordert,
+maar niet als het dood ter wereld komt (art. 1:2). -/
+@[artikel "4:9"]
+def art4_9_bestaat : Bestaan → Bool
+  | .leeft => true
+  | .overleden v => v.eersteErftVanTweede
+  | .verwekt v => art1_2_alsGeboren v true
+  | .nogNiet => false
+
+/-- **Een kind dat na de dood van zijn vader wordt geboren, erft mee**; komt het dood ter wereld of was het nog niet verwekt, dan erft het niet. -/
+theorem art4_9_ongeboren : (∀ v, v ≠ .doodGeboren → art4_9_bestaat (.verwekt v) = true) ∧ art4_9_bestaat (.verwekt .doodGeboren) = false ∧ art4_9_bestaat .nogNiet = false := by
   refine ⟨fun v h => ?_, by decide, by decide⟩
   cases v <;> simp_all [art4_9_bestaat, art1_2_alsGeboren]
+
+/-- **Een zoon die vóór zijn vader stierf, erft niet van hem; stierf hij een dag later, dan wel**, en is de volgorde niet te bepalen, dan ook niet. -/
+theorem art4_9_overleden (v : Overlijdensvolgorde) : art4_9_bestaat (.overleden v) = true ↔ v = .tweedeEerder := by cases v <;> decide
 
 /-! ## Gelijke delen, halfbroers en het kwart van de ouder (art. 4:11) -/
 
@@ -94,16 +114,6 @@ theorem art4_11_nietMeer (b : Nat) (es : List Erfhoofd) : (art4_11_erfdelen b es
 
 /-! ## Plaatsvervulling (art. 4:12) -/
 
-/-- Waarom iemand die zou erven, wegvalt (art. 4:12 lid 1). -/
-@[artikel "4:12" 1]
-inductive Wegvalgrond where
-  | bestaatNietMeer
-  | onwaardig
-  | onterfd
-  | verworpen
-  | erfrechtVervallen
-  deriving DecidableEq, Repr
-
 /-- Een kind, broer, zus, grootouder of overgrootouder met zijn afstammelingen (art. 4:12 lid 2). `weg`: waarom hij zelf niet erft; `none` als hij erft. -/
 @[artikel "4:12" 1, artikel "4:12" 2]
 inductive Stamtak where
@@ -149,10 +159,14 @@ theorem art4_12_zesdeGraad : (Verwantschap.mk 3 3).totEnMet 6 = true ∧ (Verwan
     (Stamtak.tak "achterneef" none []).erft (Verwantschap.mk 3 3).graad = true ∧
     (Stamtak.tak "achterneef" (some .bestaatNietMeer) [.tak "kind" none []]).erft (Verwantschap.mk 3 3).graad = false := by decide +kernel
 
-/-- Uit een kandidaat van art. 4:10 zijn staak: valt hij weg, dan komt hij alleen in aanmerking als zijn band plaatsvervulling kent en er afstammelingen zijn. -/
-theorem art4_12_zoalsArt10 (g : Wegvalgrond) (b : Erfband) (hb : b.plaatsvervulling = true) (n : String) :
-    ({ band := b, leeft := false, afstammelingen := true } : Erfkandidaat).komtInAanmerking = (Stamtak.tak n (some g) [.tak "kind" none []]).erft 1 := by
-  cases b <;> simp_all [Erfkandidaat.komtInAanmerking, Erfband.plaatsvervulling, Stamtak.erft, Stamtak.eenErft]
+/-- Een staak waarin pas de afstammeling `n` geboorten verder nog leeft. -/
+def Stamtak.keten : Nat → Stamtak
+  | 0 => .tak "erfgenaam" none []
+  | n + 1 => .tak "overleden" (some .bestaatNietMeer) [Stamtak.keten n]
+
+/-- **Of een staak in aanmerking komt (art. 4:10) en of er iemand uit erft (art. 4:12), is dezelfde vraag**: voor elke band met plaatsvervulling en elke afstand tot zeven geboorten, dus ook voorbij de zesde graad. -/
+theorem art4_12_zoalsArt10 : ∀ b ∈ [Erfband.kind, .broerOfZus, .grootouder, .overgrootouder], ∀ n ∈ [1, 2, 3, 4, 5, 6, 7],
+    ({ band := b, weg := some .bestaatNietMeer, afstammeling := some n } : Erfkandidaat).komtInAanmerking = (Stamtak.keten n).erft b.graad := by decide +kernel
 
 /-- Wie in de zesde graad bestaat, krijgt nog het hele deel van zijn staak. -/
 theorem art4_12_zesdeGraad_deel : art4_12_staaksgewijs 5 600 [.tak "oom" (some .bestaatNietMeer) [.tak "neef" none []]] = [("neef", 600)] ∧

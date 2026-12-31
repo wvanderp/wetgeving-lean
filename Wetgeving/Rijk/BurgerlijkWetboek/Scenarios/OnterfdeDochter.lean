@@ -28,8 +28,8 @@ def vordering : Legitiemeopeisbaarheid := { begin' := overleden, verdeeldNaar13 
 /-- Anna is geen erfgenaam, maar kan € 50.000 vragen: een zesde van € 300.000, waarin de schenking meetelt. Zij moet bij Ria zijn, want met Bram als erfgenaam geldt de wettelijke verdeling. De nalatenschap is groot genoeg, dus de begiftigde vriend hoeft
 niets terug te geven. Zij was op tijd, maar krijgt het geld pas als Ria overlijdt. Het legaat van € 20.000 blijft heel en is vanaf 13 juli 2026 opeisbaar. -/
 theorem uitkomst :
-    art4_1_grond true (some .onterving) = none ∧ art4_13_vanToepassing true .gehuwd 1 false = true ∧ portie = 50000 ∧
-    boedel.legitiemeUitNalatenschap [portie] = [50000] ∧ legitiemeSchuldenaren true (art4_89_tekort portie 50000 0) = [.echtgenoot] ∧
+    art4_1_gronden true true (some .onterving) = [] ∧ art4_13_vanToepassing true .gehuwd 1 false = true ∧ portie = 50000 ∧
+    boedel.legitiemeUitNalatenschap [portie] = [50000] ∧ legitiemeSchuldenaren true true (art4_89_tekort portie 50000 0) schenking.waarde = [.echtgenoot] ∧
     decide (Datum.nr ⟨2026, 3, 1⟩ ≤ art4_85_verklarenTot overleden none) = true ∧ vordering.opeisbaar (Datum.nr ⟨2040, 1, 1⟩) = false ∧
     { vordering with langstlevende := { overleden := some (Datum.nr ⟨2041, 6, 1⟩) } }.opeisbaar (Datum.nr ⟨2041, 6, 1⟩) = true ∧
     { boedel with schulden := (.legitieme, portie) :: boedel.schulden }.voorLegaten = 190000 ∧ art4_125_opeisbaar overleden none = Datum.nr ⟨2026, 7, 13⟩ := by

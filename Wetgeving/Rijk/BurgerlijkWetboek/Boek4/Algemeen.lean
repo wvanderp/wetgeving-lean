@@ -6,6 +6,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Gemeenschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Goederen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verhaal
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.Erfopvolging
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek6.WettelijkeRente
 
 /-!
@@ -40,16 +41,16 @@ inductive Wilsafwijking where
   | andereBeschikking
   deriving DecidableEq, Repr
 
-/-- Art. 4:1: op welke grond iemand erft. Alleen een erfstelling of een onterving wijkt af van het versterferfrecht. -/
+/-- Art. 4:1: op welke gronden iemand erft. Alleen een erfstelling of een onterving wijkt af van het versterferfrecht. `restOverig`: de erfstellingen verdelen niet de hele nalatenschap; alleen over de rest erft men volgens de wet. -/
 @[artikel "4:1" 1, artikel "4:1" 2]
-def art4_1_grond (erftVolgensWet : Bool) : Option Wilsafwijking → Option Erfrechtsgrond
-  | some .erfstelling => some .uitersteWil
-  | some .onterving => none
-  | some .andereBeschikking | none => if erftVolgensWet then some .versterf else none
+def art4_1_gronden (erftVolgensWet restOverig : Bool) (w : Option Wilsafwijking) : List Erfrechtsgrond :=
+  (if w == some .erfstelling then [.uitersteWil] else []) ++ (if erftVolgensWet && restOverig && w != some .onterving then [.versterf] else [])
 
-/-- **Een legaat aan een zoon maakt hem niet minder erfgenaam, een onterving wel**, en een vriend erft alleen door een erfstelling. -/
-theorem art4_1_afwijken : art4_1_grond true (some .andereBeschikking) = some .versterf ∧ art4_1_grond true (some .onterving) = none ∧
-    art4_1_grond false (some .andereBeschikking) = none ∧ art4_1_grond false (some .erfstelling) = some .uitersteWil := by decide
+/-- **Een legaat aan een zoon maakt hem niet minder erfgenaam, een onterving wel**, en een vriend erft alleen door een erfstelling. Krijgt een ander alles, dan blijft er ook voor een zoon die het testament niet noemt niets over;
+kreeg de zoon zelf een kwart, dan erft hij in de rest volgens de wet. -/
+theorem art4_1_afwijken : art4_1_gronden true true (some .andereBeschikking) = [.versterf] ∧ art4_1_gronden true true (some .onterving) = [] ∧
+    art4_1_gronden false true (some .andereBeschikking) = [] ∧ art4_1_gronden false true (some .erfstelling) = [.uitersteWil] ∧
+    art4_1_gronden true false none = [] ∧ art4_1_gronden true true (some .erfstelling) = [.uitersteWil, .versterf] := by decide
 
 /-- Wat over de volgorde van twee sterfgevallen vaststaat (art. 4:2 lid 1). -/
 @[artikel "4:2" 1]
@@ -73,22 +74,28 @@ def Overlijdensvolgorde.andersom : Overlijdensvolgorde → Overlijdensvolgorde
 theorem art4_2_ongeluk (v : Overlijdensvolgorde) : (v.eersteErftVanTweede && v.andersom.eersteErftVanTweede) = false ∧
     ((v.eersteErftVanTweede || v.andersom.eersteErftVanTweede) = false ↔ v = .nietTeBepalen) := by cases v <;> decide
 
-/-- Art. 4:2 lid 2: kan de rechter uitstel geven voor het bewijs van de volgorde? Dat mag vaker, zolang het bewijs redelijkerwijs binnen het uitstel te leveren is. -/
+/-- Art. 4:2 lid 2: kan de rechter een belanghebbende uitstel geven voor het bewijs van de volgorde? Hij moet moeite hebben met dat bewijs. Uitstel mag vaker, zolang het bewijs redelijkerwijs binnen het uitstel te leveren is. -/
 @[artikel "4:2" 2]
-def art4_2_uitstel (bewijsnoodToerekenbaar binnenUitstelTeLeveren : Bool) : Bool := !bewijsnoodToerekenbaar && binnenUitstelTeLeveren
+def art4_2_uitstel (moeilijkTeBewijzen toerekenbaar binnenUitstelTeLeveren : Bool) : Bool := moeilijkTeBewijzen && !toerekenbaar && binnenUitstelTeLeveren
 
-/-- **Wie zijn bewijs zelf kwijtmaakte, krijgt geen uitstel**, en uitstel zonder uitzicht op bewijs ook niet. -/
-theorem art4_2_uitstel_grens (b : Bool) : art4_2_uitstel true b = false ∧ art4_2_uitstel b false = false ∧ art4_2_uitstel false true = true := by cases b <;> decide
+/-- **Wie zijn bewijs zelf kwijtmaakte, krijgt geen uitstel**, uitstel zonder uitzicht op bewijs is er ook niet, en wie het bewijs gewoon kan leveren, heeft het niet nodig. -/
+theorem art4_2_uitstel_grens (a b : Bool) : art4_2_uitstel a true b = false ∧ art4_2_uitstel a b false = false ∧ art4_2_uitstel false a b = false ∧ art4_2_uitstel true false true = true := by cases a <;> cases b <;> decide
 
 /-! ## Onwaardigheid (art. 4:3) -/
+
+/-- Hoe iemand bij het misdrijf betrokken was (art. 4:3 lid 1 onder a en b). -/
+@[artikel "4:3" 1]
+inductive Betrokkenheid where
+  | gepleegd | poging | voorbereiding | deelneming
+  deriving DecidableEq, Repr
 
 /-- Een feit dat onwaardig kan maken (art. 4:3 lid 1 onder a–e). -/
 @[artikel "4:3" 1]
 inductive Onwaardigheidsfeit where
-  /-- a: de overledene ombrengen; poging, voorbereiding en deelneming tellen mee. -/
-  | ombrengen (onherroepelijkVeroordeeld : Bool)
-  /-- b: een ander opzettelijk misdrijf tegen de erflater; `maximum`: de hoogste vrijheidsstraf in jaren die de Nederlandse wet erop stelt. -/
-  | misdrijf (opzettelijk : Bool) (maximum : Nat) (onherroepelijkVeroordeeld : Bool)
+  /-- a: de overledene ombrengen. -/
+  | ombrengen (onherroepelijkVeroordeeld : Bool) (rol : Betrokkenheid := .gepleegd)
+  /-- b: een ander opzettelijk misdrijf tegen de erflater; `maximum`: de hoogste vrijheidsstraf in jaren die de Nederlandse wet op het voltooide misdrijf zelf stelt, ook bij poging of voorbereiding. -/
+  | misdrijf (opzettelijk : Bool) (maximum : Nat) (onherroepelijkVeroordeeld : Bool) (rol : Betrokkenheid := .gepleegd)
   /-- c: de erflater lasterlijk van een misdrijf beschuldigen; `maximum`: de straf op dat misdrijf. -/
   | laster (maximum : Nat) (onherroepelijkVastgesteld : Bool)
   /-- d: met een feitelijkheid of bedreiging een uiterste wil afdwingen of beletten. -/
@@ -97,11 +104,11 @@ inductive Onwaardigheidsfeit where
   | knoeienMetUitersteWil
   deriving DecidableEq, Repr
 
-/-- Art. 4:3 lid 1: maakt dit feit van rechtswege onwaardig? -/
+/-- Art. 4:3 lid 1: maakt dit feit van rechtswege onwaardig? Poging, voorbereiding en deelneming tellen bij a en b net zo. -/
 @[artikel "4:3" 1]
 def Onwaardigheidsfeit.maaktOnwaardig : Onwaardigheidsfeit → Bool
-  | .ombrengen o => o
-  | .misdrijf opzet maximum o => opzet && decide (4 ≤ maximum) && o
+  | .ombrengen o _ => o
+  | .misdrijf opzet maximum o _ => opzet && decide (4 ≤ maximum) && o
   | .laster maximum o => decide (4 ≤ maximum) && o
   | .dwangRondUitersteWil | .knoeienMetUitersteWil => true
 
@@ -117,6 +124,10 @@ theorem art4_3_verdachte : art4_3_onwaardig [(.ombrengen false, false)] = false 
 theorem art4_3_grens (n : Nat) : (Onwaardigheidsfeit.misdrijf true 3 true).maaktOnwaardig = false ∧ (Onwaardigheidsfeit.misdrijf true 4 true).maaktOnwaardig = true ∧
     (Onwaardigheidsfeit.misdrijf false n true).maaktOnwaardig = false ∧ (Onwaardigheidsfeit.laster 3 true).maaktOnwaardig = false := by
   simp [Onwaardigheidsfeit.maaktOnwaardig]
+
+/-- **Een mislukte poging maakt net zo onwaardig als de daad zelf**, en voorbereiden of meedoen ook. -/
+theorem art4_3_poging (r : Betrokkenheid) (o v : Bool) (n : Nat) : (Onwaardigheidsfeit.ombrengen v r).maaktOnwaardig = (Onwaardigheidsfeit.ombrengen v).maaktOnwaardig ∧
+    (Onwaardigheidsfeit.misdrijf o n v r).maaktOnwaardig = (Onwaardigheidsfeit.misdrijf o n v).maaktOnwaardig := ⟨rfl, rfl⟩
 
 /-- **Vergeving werkt per gedraging**: wie de mishandeling vergaf, vergaf daarmee niet het vervalste testament. -/
 theorem art4_3_vergeven : art4_3_onwaardig [(.misdrijf true 4 true, true)] = false ∧
@@ -145,7 +156,7 @@ theorem art4_3_derde : ({ omNiet := true } : VerkrijgingVanOnwaardige).geeerbied
 
 /-! ## Afspraken vooraf en uitstel van betaling (art. 4:4 en 4:5) -/
 
-/-- Een handeling over een nalatenschap (art. 4:4). -/
+/-- Een handeling over een nalatenschap, of één beding daarvan (art. 4:4). Lid 1 zegt "voor zover": het gaat per beding. -/
 @[artikel "4:4" 1, artikel "4:4" 2]
 structure HandelingOverNalatenschap where
   voorOpenvallen : Bool
@@ -166,18 +177,68 @@ theorem art4_4_verkoopVooraf : ({ voorOpenvallen := true, isOvereenkomst := true
     ({ voorOpenvallen := false, isOvereenkomst := true, overGeheelOfEvenredigDeel := true } : HandelingOverNalatenschap).geldigheid = .geldig ∧
     ({ voorOpenvallen := true, isOvereenkomst := true } : HandelingOverNalatenschap).geldigheid = .geldig := by decide
 
-/-- Art. 4:5 lid 1: mag de schuldenaar van een geldsom uit het erfrecht later of in termijnen betalen? De rechtbank kan zekerheid als voorwaarde stellen; dan geldt hetzelfde als bij de verdeling (art. 3:185 lid 3). -/
+/-- **Eén verboden beding haalt de andere bedingen niet onderuit**: in een overeenkomst waarin een dochter ook belooft nooit haar legitieme te vragen, is alleen die belofte nietig (lid 1: "voor zover"). -/
+theorem art4_4_voorZover : [({ voorOpenvallen := true, isOvereenkomst := true } : HandelingOverNalatenschap), { voorOpenvallen := true, isOvereenkomst := true, belemmertBevoegdheid := true }].map (·.geldigheid) =
+    [.geldig, .nietig] := by decide
+
+/-- Waar de geldsom vandaan komt waarvoor uitstel wordt gevraagd (art. 4:5 lid 1). -/
 @[artikel "4:5" 1]
-def art4_5_uitstel (verzoekSchuldenaar gewichtigeRedenen rechterWijstToe zekerheidGevraagd zekerheidGesteld : Bool) : Bool :=
-  verzoekSchuldenaar && gewichtigeRedenen && art3_185_termijnen rechterWijstToe zekerheidGevraagd zekerheidGesteld
+inductive Geldsomgrond where
+  /-- Verschuldigd "krachtens dit Boek". -/
+  | boek4
+  /-- Verschuldigd krachtens titel 7 van Boek 3 "in verband met de verdeling van de nalatenschap". -/
+  | verdelingNalatenschap
+  /-- Iets anders, zoals een koopprijs die de erflater nog schuldig was. -/
+  | anders
+  deriving DecidableEq, Repr
+
+/-- De voorwaarde dat binnen een bepaalde tijd zekerheid wordt gesteld (art. 4:5 lid 1, tweede zin). -/
+@[artikel "4:5" 1]
+structure Zekerheidsvoorwaarde where
+  uiterlijk : Dag
+  /-- Wanneer de zekerheid is gesteld, en of de rechtbank haar goedkeurde. -/
+  gesteldOp : Option Dag := none
+  goedgekeurd : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Een verzoek om een geldsom later te mogen betalen, met de beslissing (art. 4:5 lid 1). -/
+@[artikel "4:5" 1]
+structure Uitstelverzoek where
+  grond : Geldsomgrond := .boek4
+  doorSchuldenaar : Bool := true
+  gewichtigeRedenen : Bool
+  /-- De rechtbank wijst toe; zij let daarbij op de belangen van beide partijen. -/
+  rechterWijstToe : Bool
+  zekerheid : Option Zekerheidsvoorwaarde := none
+  /-- De rente die de beschikking erbij legt, als bedrag; `none`: geen rente. -/
+  rente : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- Art. 4:5 lid 1: mag de schuldenaar op deze dag nog wachten met betalen of in termijnen betalen? Is zekerheid gevraagd, dan alleen zolang de tijd daarvoor loopt of als zij op tijd is gesteld; verder zoals bij de verdeling (art. 3:185 lid 3). -/
+@[artikel "4:5" 1]
+def Uitstelverzoek.uitstel (u : Uitstelverzoek) (op : Dag) : Bool :=
+  u.grond != .anders && u.doorSchuldenaar && u.gewichtigeRedenen &&
+    art3_185_termijnen u.rechterWijstToe u.zekerheid.isSome (u.zekerheid.any fun z => decide (op ≤ z.uiterlijk) || (z.goedgekeurd && z.gesteldOp.any (· ≤ z.uiterlijk)))
+
+/-- Art. 4:5 lid 1: wat hij in totaal betaalt: de som, "al dan niet vermeerderd met een in de beschikking te bepalen rente". -/
+@[artikel "4:5" 1]
+def Uitstelverzoek.teBetalen (u : Uitstelverzoek) (hoofdsom : Nat) : Nat := hoofdsom + u.rente.getD 0
 
 /-- Art. 4:5 lid 2: wijzigen kan op verzoek van een partij om omstandigheden die toen niet waren voorzien. -/
 @[artikel "4:5" 2]
 def art4_5_wijzigen (verzoekPartij toenVoorzien : Bool) : Bool := verzoekPartij && !toenVoorzien
 
-/-- **Uitstel vraagt gewichtige redenen, en wie de gevraagde zekerheid niet stelt, moet meteen betalen.** Wat bij de beschikking al was voorzien, geeft geen wijziging. -/
-theorem art4_5_zekerheid : art4_5_uitstel true true true true false = false ∧ art4_5_uitstel true true true true true = true ∧
-    art4_5_uitstel true false true false false = false ∧ art4_5_wijzigen true true = false ∧ art4_5_wijzigen true false = true := by decide
+/-- **Uitstel vraagt gewichtige redenen, en wie de gevraagde zekerheid niet op tijd stelt, moet na die tijd meteen betalen.** Wat bij de beschikking al was voorzien, geeft geen wijziging. -/
+theorem art4_5_zekerheid : let u : Uitstelverzoek := { gewichtigeRedenen := true, rechterWijstToe := true, zekerheid := some { uiterlijk := 30 } }
+    let gesteld (d : Dag) (goed : Bool) : Uitstelverzoek := { u with zekerheid := some { uiterlijk := 30, gesteldOp := some d, goedgekeurd := goed } }
+    u.uitstel 30 = true ∧ u.uitstel 31 = false ∧ (gesteld 30 true).uitstel 99 = true ∧ (gesteld 31 true).uitstel 99 = false ∧ (gesteld 30 false).uitstel 99 = false ∧
+    { u with gewichtigeRedenen := false }.uitstel 1 = false ∧ { u with rechterWijstToe := false }.uitstel 1 = false ∧ { u with doorSchuldenaar := false }.uitstel 1 = false ∧
+    art4_5_wijzigen true true = false ∧ art4_5_wijzigen true false = true ∧ art4_5_wijzigen false false = false := by decide
+
+/-- **Voor een gewone rekening van de erflater geeft art. 4:5 geen uitstel, voor een bedrag wegens overbedeling wel.** Rente is er alleen als de rechtbank haar bepaalt. -/
+theorem art4_5_welkeSom (n r : Nat) (op : Dag) : let u (g : Geldsomgrond) : Uitstelverzoek := { grond := g, gewichtigeRedenen := true, rechterWijstToe := true }
+    (u .anders).uitstel op = false ∧ (u .verdelingNalatenschap).uitstel op = true ∧ (u .boek4).uitstel op = true ∧
+    (u .boek4).teBetalen n = n ∧ { u .boek4 with rente := some r }.teBetalen n = n + r := by simp [Uitstelverzoek.uitstel, Uitstelverzoek.teBetalen, art3_185_termijnen]
 
 /-! ## Waarde en schulden (art. 4:6 en 4:7) -/
 
@@ -202,7 +263,7 @@ theorem art4_6_stijging (n l l' v v' : Nat) : (Goederenwaarde.mk n l v).erfrecht
 /-- De schulden van de nalatenschap (art. 4:7 lid 1 onder a–i). -/
 @[artikel "4:7" 1]
 inductive Nalatenschapsschuld where
-  /-- a: schulden van de erflater die niet met zijn dood tenietgaan. -/
+  /-- a: schulden van de erflater die niet met zijn dood tenietgaan, "voor zover niet begrepen in onderdeel i". -/
   | vanErflater
   /-- b: lijkbezorging, voor zover passend bij de omstandigheden van de overledene. -/
   | lijkbezorging
@@ -216,20 +277,60 @@ inductive Nalatenschapsschuld where
   | wettelijkeRechten
   /-- g: legitieme porties waarop aanspraak is gemaakt (art. 4:80). -/
   | legitieme
-  /-- h -/
+  /-- h: legaten "welke op een of meer erfgenamen rusten"; een sublegaat van een legataris is geen schuld van de nalatenschap. -/
   | legaat
-  /-- i: giften die als legaat gelden (art. 4:126). -/
+  /-- h: een legaat ter voldoening aan een natuurlijke verbintenis van de erflater (art. 4:120 lid 3). -/
+  | legaatNatuurlijk
+  /-- i: giften die als legaat gelden en als laatste worden verminderd (art. 4:126 lid 1, tweede zin). -/
   | giftAlsLegaat
+  /-- i: zulke giften die tot het overlijden te herroepen waren of waarbij anders is bepaald; zij delen met de gewone legaten (art. 4:126 lid 1). -/
+  | giftHerroepbaar
   deriving DecidableEq, Repr
 
-/-- Art. 4:7 lid 2: de rang bij de voldoening, 0 eerst. `metF`: er zijn schulden als bedoeld onder f. Ontbreken die, dan zakken d en e naar de rang van g. Wat lid 2 niet noemt (h en i), komt achteraan. -/
-@[artikel "4:7" 2]
+/-- Art. 4:7 lid 1 onder h en i: gaat het om een legaat of iets dat zo geldt? -/
+@[artikel "4:7" 1]
+def Nalatenschapsschuld.alsLegaat : Nalatenschapsschuld → Bool
+  | .legaat | .legaatNatuurlijk | .giftAlsLegaat | .giftHerroepbaar => true
+  | _ => false
+
+/-- Een uitgave of verplichting rond een overlijden, voordat vaststaat hoeveel daarvan een schuld van de nalatenschap is (art. 4:7 lid 1). -/
+@[artikel "4:7" 1]
+inductive Overlijdenslast where
+  /-- Een schuld van de erflater; `onderI`: het deel dat een gift is die als legaat geldt. -/
+  | vanErflater (bedrag onderI : Nat) (gaatTenietDoorDood : Bool)
+  /-- De uitvaart; `passend`: wat past bij de omstandigheden van de overledene. -/
+  | uitvaart (kosten passend : Nat)
+  /-- Belasting over het openvallen; `opErfgenamen`: het deel dat op de erfgenamen komt te rusten. -/
+  | belasting (totaal opErfgenamen : Nat)
+  /-- Een legaat, met wie het moet betalen. -/
+  | legaat (waarde : Nat) (belaste : Belaste)
+  deriving DecidableEq, Repr
+
+/-- Art. 4:7 lid 1 onder a, b, e, h en i: welke schulden van de nalatenschap het oplevert, telkens "voor zover". -/
+@[artikel "4:7" 1]
+def Overlijdenslast.schulden : Overlijdenslast → List (Nalatenschapsschuld × Nat)
+  | .vanErflater b i teniet => if teniet then [] else [(.vanErflater, b - i), (.giftAlsLegaat, min b i)]
+  | .uitvaart k p => [(.lijkbezorging, min k p)]
+  | .belasting t e => [(.belasting, min t e)]
+  | .legaat w b => if b == .erfgenaam then [(.legaat, w)] else []
+
+/-- **Een uitvaart die veel te duur is, komt maar voor het passende deel uit de nalatenschap.** Een schenking die pas na de dood wordt uitgevoerd, is geen gewone schuld maar staat bij de legaten; een sublegaat en een persoonlijke dienst die met de dood
+ophoudt, zijn helemaal geen schuld van de nalatenschap. -/
+theorem art4_7_voorZover (n : Nat) : (Overlijdenslast.uitvaart 40000 9000).schulden = [(.lijkbezorging, 9000)] ∧ (Overlijdenslast.vanErflater 5000 5000 false).schulden = [(.vanErflater, 0), (.giftAlsLegaat, 5000)] ∧
+    (Overlijdenslast.vanErflater n 0 true).schulden = [] ∧ (Overlijdenslast.legaat n .legataris).schulden = [] ∧ (Overlijdenslast.legaat n .erfgenaam).schulden = [(.legaat, n)] ∧
+    (Overlijdenslast.belasting 1000 800).schulden = [(.belasting, 800)] := ⟨by decide, by decide, rfl, rfl, rfl, by decide⟩
+
+/-- Art. 4:7 lid 2: de rang bij de voldoening, 0 eerst. `metF`: er zijn schulden als bedoeld onder f. Ontbreken die, dan zakken d en e naar de rang van g. Wat lid 2 niet noemt (h en i), komt achteraan (art. 4:120 lid 1),
+in de omgekeerde volgorde van de vermindering (art. 4:120 lid 3 en 4:126 lid 1). -/
+@[artikel "4:7" 2, artikel "4:120" 3, artikel "4:126" 1]
 def Nalatenschapsschuld.rang (metF : Bool) : Nalatenschapsschuld → Nat
   | .vanErflater | .lijkbezorging | .vereffening => 0
   | .executele | .belasting => if metF then 0 else 1
   | .wettelijkeRechten => 1
   | .legitieme => if metF then 2 else 1
-  | .legaat | .giftAlsLegaat => 3
+  | .giftAlsLegaat => 3
+  | .legaatNatuurlijk => 4
+  | .legaat | .giftHerroepbaar => 5
 
 /-- Een nalatenschap in cijfers: de waarde van de goederen (art. 4:6) en de schulden. -/
 @[artikel "4:6", artikel "4:7" 1]
@@ -244,13 +345,13 @@ def Boedel.schuldenVan (b : Boedel) (soorten : List Nalatenschapsschuld) : Nat :
 /-- De goederen na aftrek van bepaalde schulden; nooit minder dan nul. -/
 def Boedel.na (b : Boedel) (soorten : List Nalatenschapsschuld) : Nat := b.goederen - b.schuldenVan soorten
 
-/-- Zijn er schulden als bedoeld onder f? -/
-def Boedel.metF (b : Boedel) : Bool := b.schulden.any (·.1 == .wettelijkeRechten)
+/-- Zijn er schulden als bedoeld onder f? Een schuld van nul euro is geen schuld. -/
+def Boedel.metF (b : Boedel) : Bool := b.schulden.any fun s => s.1 == .wettelijkeRechten && decide (0 < s.2)
 
-/-- Art. 4:7 lid 2: de schulden in hun rangen. Binnen een rang delen de schuldeisers naar evenredigheid (art. 3:277); voorrechten en zekerheden uit Boek 3 staan hier niet in. -/
+/-- Art. 4:7 lid 2: de schulden in hun rangen. Binnen een rang delen de schuldeisers naar evenredigheid (art. 3:277). Heeft een van hen een voorrecht, pand of hypotheek, gebruik dan `voldoeningMetVoorrang`. -/
 @[artikel "4:7" 2]
 def Boedel.rangen (b : Boedel) : List (List Nat) :=
-  [0, 1, 2, 3].map fun r => (b.schulden.filter fun s => s.1.rang b.metF == r).map (·.2)
+  [0, 1, 2, 3, 4, 5].map fun r => (b.schulden.filter fun s => s.1.rang b.metF == r).map (·.2)
 
 /-- Art. 4:7 lid 2: wat ieder krijgt, met de verdeling van art. 3:277. -/
 @[artikel "4:7" 2]
@@ -259,10 +360,55 @@ def Boedel.voldoening (b : Boedel) : List (List Nat) := verdeelOpbrengst b.goede
 /-- De nalatenschap betaalt nooit meer dan er aan goederen is. -/
 theorem art4_7_nietMeer (b : Boedel) : (b.voldoening.map List.sum).sum ≤ b.goederen := art3_277_nietMeer _ _
 
-/-- **Of de weduwe haar vruchtgebruik gebruikt, bepaalt of de executeur vóór de onterfde zoon gaat.** Met een schuld onder f krijgt de executeur zijn loon helemaal, zonder zo'n schuld deelt hij het tekort met de legitimaris. -/
-theorem art4_7_executeur : let zonder : Boedel := { goederen := 3000, schulden := [(.executele, 2000), (.legitieme, 4000)] }
-    zonder.voldoening = [[], [1000, 2000], [], []] ∧
-    { zonder with schulden := (.wettelijkeRechten, 0) :: zonder.schulden }.voldoening = [[2000], [0], [1000], []] := by decide +kernel
+/-- **Of een kind een som ineens vraagt, bepaalt of de executeur vóór de onterfde zoon gaat.** Met een schuld onder f krijgt de executeur zijn loon helemaal, zonder zo'n schuld, of met een van nul euro, deelt hij het tekort met de legitimaris. -/
+theorem art4_7_executeur : let met (f : Nat) : Boedel := { goederen := 3000, schulden := [(.wettelijkeRechten, f), (.executele, 2000), (.legitieme, 4000)] }
+    { met 0 with schulden := (met 0).schulden.tail }.voldoening = [[], [1000, 2000], [], [], [], []] ∧ (met 0).voldoening = [[], [0, 1000, 2000], [], [], [], []] ∧
+    (met 100).voldoening = [[2000], [100], [900], [], [], []] := by decide +kernel
+
+/-- **Een schenking op papier die niet meer te herroepen was, gaat voor een legaat**, een herroepbare deelt mee, en een legaat uit een morele schuld zit ertussenin. -/
+theorem art4_7_giften : ({ goederen := 100, schulden := [(.legaat, 100), (.giftAlsLegaat, 100)] } : Boedel).voldoening = [[], [], [], [100], [], [0]] ∧
+    ({ goederen := 100, schulden := [(.legaat, 100), (.giftHerroepbaar, 100)] } : Boedel).voldoening = [[], [], [], [], [], [50, 50]] ∧
+    ({ goederen := 100, schulden := [(.legaat, 100), (.legaatNatuurlijk, 60)] } : Boedel).voldoening = [[], [], [], [], [60], [40]] := by decide +kernel
+
+/-- Een schuld van de nalatenschap met de voorrang die Boek 3 haar geeft (art. 3:278). -/
+@[artikel "4:7" 2]
+structure Voorrangsschuld where
+  soort : Nalatenschapsschuld
+  bedrag : Nat
+  voorrang : Voorranggrond := .geen
+  deriving DecidableEq, Repr
+
+/-- De voorrang van deze schuld: de kosten van lijkbezorging zijn altijd bevoorrecht op alle goederen (art. 3:288 onder b). -/
+@[artikel "4:7" 2]
+def Voorrangsschuld.grond (s : Voorrangsschuld) : Voorranggrond :=
+  if s.soort == .lijkbezorging && s.voorrang == .geen then (AlgemeenVoorrecht.lijkbezorging.plaats).elim .geen .algemeenVoorrecht else s.voorrang
+
+/-- Gaat schuld `a` voor op `b`? Eerst telt de rang van art. 4:7 lid 2, binnen die rang de voorrang van Boek 3. -/
+@[artikel "4:7" 2]
+def Voorrangsschuld.gaatVoor (metF : Bool) (a b : Voorrangsschuld) : Bool :=
+  decide (a.soort.rang metF < b.soort.rang metF) || (a.soort.rang metF == b.soort.rang metF && a.grond.gaatVoor b.grond)
+
+/-- Art. 4:7 lid 2 met de voorrang van Boek 3: wat deze schuldeiser krijgt: eerst wie voorgaat, daarna deelt hij met wie gelijk staat. Leeskeuze: een voorrecht uit Boek 3 werkt binnen de rang van art. 4:7 en tilt een schuld niet naar een hogere. De opbrengst van een verpand
+of verhypothekeerd goed is hier niet van de rest gescheiden. -/
+@[artikel "4:7" 2]
+def Voorrangsschuld.krijgt (goederen : Nat) (alle : List Voorrangsschuld) (s : Voorrangsschuld) : Nat :=
+  let metF := alle.any fun x => x.soort == .wettelijkeRechten && decide (0 < x.bedrag)
+  let som (l : List Voorrangsschuld) := (l.map (·.bedrag)).sum
+  let voor := som (alle.filter (·.gaatVoor metF s))
+  let gelijk := som (alle.filter fun x => !x.gaatVoor metF s && !s.gaatVoor metF x)
+  min s.bedrag ((goederen - voor) * s.bedrag / gelijk)
+
+/-- **De uitvaart gaat voor de gewone schuldeisers, en de bank met hypotheek voor de uitvaart** (art. 3:279 en 3:288 onder b), al staan zij alle drie in de eerste rang van art. 4:7. De onterfde zoon komt daarna pas. -/
+theorem art4_7_voorrang : let bank : Voorrangsschuld := { soort := .vanErflater, bedrag := 600, voorrang := .pandOfHypotheek 0 }
+    let uitvaart : Voorrangsschuld := { soort := .lijkbezorging, bedrag := 300 }
+    let winkels : Voorrangsschuld := { soort := .vanErflater, bedrag := 200 }
+    let zoon : Voorrangsschuld := { soort := .legitieme, bedrag := 100 }
+    ([bank, uitvaart, winkels, zoon].map (·.krijgt 1000 [bank, uitvaart, winkels, zoon])) = [600, 300, 100, 0] ∧
+    ([bank, uitvaart, winkels, zoon].map (·.krijgt 700 [bank, uitvaart, winkels, zoon])) = [600, 100, 0, 0] := by decide +kernel
+
+/-- Een voorrecht tilt een legaat niet boven een gewone schuldeiser uit. -/
+theorem art4_7_voorrang_binnenRang (f : Bool) (g : Voorranggrond) (n m : Nat) : ({ soort := .vanErflater, bedrag := n } : Voorrangsschuld).gaatVoor f { soort := .legaat, bedrag := m, voorrang := g } = true := by
+  cases f <;> simp [Voorrangsschuld.gaatVoor, Nalatenschapsschuld.rang]
 
 /-- **Schuldeisers en de uitvaart gaan altijd voor legaten**, wat er verder ook speelt. -/
 theorem art4_7_legatenLaatst (f : Bool) (s : Nalatenschapsschuld) : s.rang f ≤ Nalatenschapsschuld.legaat.rang f ∧ Nalatenschapsschuld.vanErflater.rang f < Nalatenschapsschuld.legaat.rang f ∧
@@ -290,6 +436,38 @@ def Relatie.echtgenootInTitel3 (r : Relatie) : Bool := r.echtgenootInBoek4 && r 
 /-- **De echtgenoot van titel 3 is precies de echtgenoot die nog de rechten en plichten van het huwelijk heeft** (Boek 1, titel 6). -/
 theorem art4_13_lid6_alsTitel6 (r : Relatie) : r.echtgenootInTitel3 = r.titel6 := by cases r <;> rfl
 
+/-- Woorden uit het huwelijksrecht waar Boek 4 mee werkt (art. 4:8 lid 2). -/
+@[artikel "4:8" 2]
+inductive Huwelijksbegrip where
+  | huwelijk | gehuwd | huwelijksgemeenschap | trouwbeloften | echtscheiding
+  deriving DecidableEq, Repr
+
+/-- Wat er bij geregistreerde partners mee overeenkomt (art. 4:8 lid 2). `onderdeel`: de letter van art. 1:80c lid 1 waardoor het partnerschap eindigt. -/
+@[artikel "4:8" 2]
+inductive Partnerbegrip where
+  | partnerschap | geregistreerd | gemeenschapVanPartnerschap | belofteVanPartnerschap
+  | beeindiging (onderdeel : String)
+  deriving DecidableEq, Repr
+
+/-- Art. 4:8 lid 2: onder welk huwelijksbegrip het valt. `none`: Boek 4 stelt het nergens mee gelijk, zoals de omzetting in een huwelijk. -/
+@[artikel "4:8" 2]
+def Partnerbegrip.gelijkgesteld : Partnerbegrip → Option Huwelijksbegrip
+  | .partnerschap => some .huwelijk
+  | .geregistreerd => some .gehuwd
+  | .gemeenschapVanPartnerschap => some .huwelijksgemeenschap
+  | .belofteVanPartnerschap => some .trouwbeloften
+  | .beeindiging o => if o == "c" || o == "d" then some .echtscheiding else none
+
+/-- **Wie elkaar een partnerschap beloofden, staan er in het erfrecht net zo voor als verloofden**, en elk begrip uit het huwelijk heeft zijn tegenhanger. -/
+theorem art4_8_lid2_tegenhanger : Partnerbegrip.belofteVanPartnerschap.gelijkgesteld = some .trouwbeloften ∧ Partnerbegrip.gemeenschapVanPartnerschap.gelijkgesteld = some .huwelijksgemeenschap ∧
+    ∀ h : Huwelijksbegrip, ∃ p : Partnerbegrip, p.gelijkgesteld = some h :=
+  ⟨rfl, rfl, fun
+    | .huwelijk => ⟨.partnerschap, rfl⟩
+    | .gehuwd => ⟨.geregistreerd, rfl⟩
+    | .huwelijksgemeenschap => ⟨.gemeenschapVanPartnerschap, rfl⟩
+    | .trouwbeloften => ⟨.belofteVanPartnerschap, rfl⟩
+    | .echtscheiding => ⟨.beeindiging "c", rfl⟩⟩
+
 /-- Hoe een relatie eindigt anders dan door de dood (art. 4:8 lid 2 onder e). -/
 @[artikel "4:8" 2]
 inductive Relatieeinde where
@@ -304,7 +482,7 @@ inductive Relatieeinde where
 @[artikel "4:8" 2]
 def Relatieeinde.alsEchtscheiding : Relatieeinde → Bool
   | .echtscheiding => true
-  | .beeindigingPartnerschap o => o == "c" || o == "d"
+  | .beeindigingPartnerschap o => (Partnerbegrip.beeindiging o).gelijkgesteld == some .echtscheiding
   | .omzettingInHuwelijk => false
 
 /-- **Wie zijn partnerschap in een huwelijk omzet, is niet gescheiden**; een beschikking voor de partner blijft dus staan (art. 4:52). -/
@@ -314,19 +492,24 @@ theorem art4_8_omzetting : Relatieeinde.omzettingInHuwelijk.alsEchtscheiding = f
 /-- Is `ouder` in familierechtelijke betrekking ouder van `kind`? -/
 def Stamboom.isOuder (s : Stamboom) (ouder kind : Nat) : Bool := s.familierechtelijk.any fun b => b.ouder == ouder && b.kind == kind
 
-/-- Art. 4:8 lid 3: een stiefkind is een kind van de (gewezen) echtgenoot of partner van wie de erflater zelf geen ouder is. Het blijft stiefkind als de relatie eindigt. -/
+/-- Art. 4:8 lid 3: een stiefkind is een kind van de echtgenoot of partner van wie de erflater zelf geen ouder is. Het "blijft" stiefkind als de relatie eindigt; het moet het dus al zijn geweest. `alKindTijdensBand`: het was al kind van die partner voordat de relatie eindigde. -/
 @[artikel "4:8" 3]
-def art4_8_stiefkind (s : Stamboom) (h : List Partnerband) (erflater kind : Nat) : Bool :=
-  (partnersVan h erflater).any (s.isOuder · kind) && !s.isOuder erflater kind
+def art4_8_stiefkind (s : Stamboom) (h : List Partnerband) (alKindTijdensBand : Bool) (erflater kind : Nat) : Bool :=
+  (partnersVan (h.filter fun b => !b.geeindigd || alKindTijdensBand) erflater).any (s.isOuder · kind) && !s.isOuder erflater kind
 
 /-- **Na een scheiding blijft een stiefkind stiefkind.** -/
-theorem art4_8_scheiding (s : Stamboom) (h : List Partnerband) (e k : Nat) : art4_8_stiefkind s (h.map fun b => { b with geeindigd := true }) e k = art4_8_stiefkind s h e k := by
+theorem art4_8_scheiding (s : Stamboom) (h : List Partnerband) (e k : Nat) : art4_8_stiefkind s (h.map fun b => { b with geeindigd := true }) true e k = art4_8_stiefkind s h true e k := by
+  have alle (l : List Partnerband) : l.filter (fun b => !b.geeindigd || true) = l := List.filter_eq_self.2 fun b _ => Bool.or_true _
   have : partnersVan (h.map fun x => { x with geeindigd := true }) e = partnersVan h e := by simp only [partnersVan, List.filterMap_map]; rfl
-  simp [art4_8_stiefkind, this]
+  simp only [art4_8_stiefkind, alle, this]
+
+/-- **Een kind dat de ex pas na de scheiding kreeg, is nooit een stiefkind geweest.** -/
+theorem art4_8_naScheiding (s : Stamboom) (h : List Partnerband) (e k : Nat) : art4_8_stiefkind s (h.map fun b => { b with geeindigd := true }) false e k = false := by
+  simp [art4_8_stiefkind, partnersVan]
 
 /-- **Wie het kind van zijn partner adopteert, maakt van een stiefkind een eigen kind.** In de voorbeeldfamilie is 5 een kind van 3 en trouwde 8 met 3. -/
-theorem art4_8_adoptie : art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] 8 5 = true ∧ art4_8_stiefkind (⟨8, 5, .adoptie⟩ :: voorbeeldfamilie) [⟨3, 8, false⟩] 8 5 = false ∧
-    art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] 3 5 = false := by decide +kernel
+theorem art4_8_adoptie : art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] true 8 5 = true ∧ art4_8_stiefkind (⟨8, 5, .adoptie⟩ :: voorbeeldfamilie) [⟨3, 8, false⟩] true 8 5 = false ∧
+    art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] true 3 5 = false := by decide +kernel
 
 /-! ## Termijnen en rente voor heel Boek 4 -/
 
@@ -334,7 +517,8 @@ theorem art4_8_adoptie : art4_8_stiefkind voorbeeldfamilie [⟨3, 8, false⟩] 8
 @[artikel "4:18" 4, artikel "4:40", artikel "4:86"]
 def erfrechtBegin (overleden : Dag) (beschikkingGewijsde : Option Dag) : Dag := beschikkingGewijsde.getD overleden
 
-/-- **Bij een vermiste zou elke erfrechtelijke termijn anders al voorbij zijn.** Wie vijf jaar vermist is, geldt als overleden op de dag na het laatste bericht (art. 1:414); de termijnen beginnen pas bij de beschikking. -/
+/-- **Bij een vermiste zou een termijn van drie maanden anders al voorbij zijn voordat hij kan beginnen.** Wordt na vijf jaar vastgesteld dat iemand vermoedelijk is overleden, dan geldt de dag na het laatste bericht als sterfdag (art. 1:414); de termijn begint pas
+bij de beschikking. -/
 theorem erfrechtBegin_vermiste (laatste gewijsde : Dag) (h : art1_413_vanaf laatste false ≤ gewijsde) (hj : maandenLater (art1_414_dag laatste none) 3 < jarenLater laatste 5) :
     maandenLater (art1_414_dag laatste none) 3 < erfrechtBegin (art1_414_dag laatste none) (some gewijsde) := Nat.lt_of_lt_of_le hj h
 
@@ -348,6 +532,11 @@ def enkelvoudigeRente (voet : Dag → Nat) (hoofdsom : Nat) (van : Dag) : Nat �
   | 0 => 0
   | n + 1 => enkelvoudigeRente voet hoofdsom van n + renteInJaar voet hoofdsom (jarenLater van n) (jarenLater van (n + 1) - jarenLater van n) (jarenLater van (n + 1))
 
+/-- Enkelvoudige rente over hele jaren en de losse dagen daarna; die dagen tellen naar het rentejaar waarin zij vallen. -/
+@[artikel "4:13" 4, artikel "4:84"]
+def enkelvoudigeRenteMetDagen (voet : Dag → Nat) (hoofdsom : Nat) (van : Dag) (jaren dagen : Nat) : Nat :=
+  enkelvoudigeRente voet hoofdsom van jaren + renteInJaar voet hoofdsom (jarenLater van jaren) dagen (jarenLater van (jaren + 1))
+
 /-- **Elk rentejaar begint waar het vorige eindigde**: begint de rente op 29 februari 2024, dan telt ook 28 februari 2028 mee. De voet is hier alleen op die dag niet nul. -/
 theorem enkelvoudigeRente_schrikkeldag : let dag := Datum.nr ⟨2028, 2, 28⟩
     enkelvoudigeRente (fun d => if d = dag then 36600 else 0) 10000 (Datum.nr ⟨2024, 2, 29⟩) 4 = 100 := by decide +kernel
@@ -360,5 +549,10 @@ theorem enkelvoudigeRente_nul (h : Nat) (van : Dag) (n : Nat) (voet : Dag → Na
   induction n with
   | zero => rfl
   | succ n ih => simp [enkelvoudigeRente, renteInJaar, ih, som]
+
+/-- Ook over losse dagen niet. -/
+theorem enkelvoudigeRenteMetDagen_nul (h : Nat) (van : Dag) (n dagen : Nat) (voet : Dag → Nat) (hv : ∀ d, voet d = 0) : enkelvoudigeRenteMetDagen voet h van n dagen = 0 := by
+  have : (List.range dagen).map (fun i => voet (jarenLater van n + i)) = List.replicate dagen 0 := by simp [hv, List.map_const']
+  simp [enkelvoudigeRenteMetDagen, enkelvoudigeRente_nul h van n voet hv, renteInJaar, voetsom, this]
 
 end Wetgeving.BurgerlijkWetboek

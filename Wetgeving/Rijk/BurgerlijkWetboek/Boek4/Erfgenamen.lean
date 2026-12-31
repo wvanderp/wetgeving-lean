@@ -109,6 +109,13 @@ def art4_184_verhaal (schuld goederenNalatenschap alUitgekeerd : Nat) (e : Erfge
 /-- **Beneficiair aanvaarden beschermt je geld, niet wat je al uit de erfenis kreeg.** -/
 theorem art4_184_uitgekeerd : art4_184_verhaal 50000 10000 15000 { keuze := some .beneficiair } = 25000 ∧ art4_184_verhaal 50000 10000 15000 { keuze := some .zuiver } = 50000 := by decide
 
+/-- Art. 4:14 lid 4, "onverminderd artikel 184 lid 2": hoeveel de echtgenoot van een tekort uit eigen vermogen moet bijleggen. Onderling draagt zij alle schulden, maar buiten de gevallen van art. 4:184 lid 2 blijft haar eigen vermogen buiten schot. -/
+@[artikel "4:14" 4, artikel "4:184" 2]
+def art4_14_lid4_uitEigenVermogen (schulden baten : Nat) (echtgenoot : Erfgenaamgedrag) : Nat := if echtgenoot.metEigenVermogen then (art4_14_draagplicht schulden).1 - baten else 0
+
+/-- **Laat vader meer schulden dan bezit na, dan legt moeder alleen bij als zij zuiver aanvaardde**; de kinderen dragen onderling hoe dan ook niets. -/
+theorem art4_14_lid4_tekort : art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .beneficiair } = 0 ∧ art4_14_lid4_uitEigenVermogen 50000 30000 { keuze := some .zuiver } = 20000 ∧ (art4_14_draagplicht 50000).2 = 0 := by decide
+
 /-! ## De eerste drie maanden (art. 4:185) -/
 
 /-- Art. 4:185: kan een schuldeiser nu verhaal nemen op de goederen? Drie maanden lang niet als niet alle erfgenamen zuiver hebben aanvaard, tenzij hij het ook in een faillissement kon (zoals een hypotheekhouder). De kantonrechter kan de termijn tegenover bepaalde schuldeisers verlengen (lid 3) en intussen maatregelen nemen (lid 2). -/
@@ -226,7 +233,8 @@ theorem art4_188a_pools : art4_188a_afgeven true false true false = false ∧ ar
 @[artikel "4:189"]
 def art4_189_naarStaat (erfgenamen : List Erfkandidaat) : Bool := (art4_10_erfgenamen erfgenamen).isEmpty
 
-/-- **Zonder partner, familie tot de overgrootouders en testament gaat alles naar de Staat**; een stiefkind houdt dat niet tegen. -/
-theorem art4_189_stiefkind : art4_189_naarStaat [] = true ∧ art4_189_naarStaat [{ band := .kind, familierechtelijk := false }] = true ∧ art4_189_naarStaat [{ band := .overgrootouder, leeft := false, afstammelingen := true }] = false := by decide
+/-- **Zonder partner, familie tot de overgrootouders en testament gaat alles naar de Staat**; een stiefkind houdt dat niet tegen, en iemand voorbij de zesde graad ook niet. -/
+theorem art4_189_stiefkind : let staak (n : Nat) : Erfkandidaat := { band := .overgrootouder, weg := some .bestaatNietMeer, afstammeling := some n }
+    art4_189_naarStaat [] = true ∧ art4_189_naarStaat [{ band := .kind, familierechtelijk := false }] = true ∧ art4_189_naarStaat [staak 3] = false ∧ art4_189_naarStaat [staak 4] = true := by decide
 
 end Wetgeving.BurgerlijkWetboek
