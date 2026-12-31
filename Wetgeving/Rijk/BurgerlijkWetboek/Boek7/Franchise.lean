@@ -320,7 +320,7 @@ theorem art7_914_vierWeken :
 theorem art7_914_lid2_wachttijd :
     [Wachttijdhandeling.ontwerpWijzigen true, .ontwerpWijzigen false, .franchiseSluiten, .verbondenOvereenkomst, .geheimhouding true true, .geheimhouding true false, .geheimhouding false false, .aanzettenTotBetalen true, .aanzettenTotBetalen false].map
       (·.mag 100 127) = [true, false, false, false, true, false, true, false, true] ∧ Wachttijdhandeling.franchiseSluiten.mag 100 99 = false ∧
-    (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 99 = true ∧ (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 128 = true ∧
+    (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 99 = true ∧ (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 100 = false ∧ (Wachttijdhandeling.aanzettenTotBetalen true).mag 100 128 = true ∧
     Wachttijdhandeling.franchiseSluiten.mag 100 128 = true ∧ Wachttijdhandeling.franchiseSluiten.mag 100 100 = false ∧
     Wachttijdhandeling.franchiseSluiten.mag 100 110 (some { eerdereNemer := 1, nieuweNemer := 1 }) = true := by decide
 
@@ -385,7 +385,7 @@ theorem art7_916_melden :
     (Franchisemelding.overig true false).voldaan false = false ∧ (Franchisemelding.overig false true).voldaan false = false ∧ (Franchisemelding.overig false false).voldaan false = true ∧
     art7_916_lid2_jaarlijks [2024, 2025] [⟨2025, ⟨2026, 3, 1⟩, true⟩] = false ∧ art7_916_lid2_jaarlijks [2024, 2025] [⟨2025, ⟨2026, 3, 1⟩, true⟩, ⟨2024, ⟨2025, 3, 1⟩, true⟩] = true ∧
     art7_916_lid2_jaarlijks [2023] [⟨2023, ⟨2026, 3, 1⟩, true⟩] = false ∧ art7_916_lid2_jaarlijks [2023] [⟨2023, ⟨2024, 3, 1⟩, false⟩] = false ∧
-    art7_916_lid3_overleg [2025, 2026] [⟨2025, 1, 5⟩, ⟨2025, 12, 5⟩] = false ∧ art7_916_lid3_overleg [2025, 2026] [⟨2025, 1, 5⟩, ⟨2026, 12, 5⟩] = true := by decide
+    art7_916_lid3_overleg [2025, 2026] [⟨2025, 1, 5⟩, ⟨2025, 12, 5⟩] = false ∧ art7_916_lid3_overleg [2025, 2026] [⟨2025, 1, 5⟩, ⟨2026, 12, 5⟩] = true ∧ art7_916_lid3_overleg [2026] [⟨2025, 1, 5⟩] = false := by decide
 
 /-- Wie de informatie van art. 7:913 of 7:916 verstrekt, en waarvoor. -/
 @[artikel "7:917" 1, artikel "7:917" 2]
@@ -608,6 +608,11 @@ theorem art7_921_drempel (v : Franchisevoornemen) (h : v ≠ .overeenkomstWijzig
   refine ⟨fun n => ?_, ?_⟩
   · cases v <;> cases l <;> first | exact absurd rfl h | simp [art7_921_instemmingNodig]
   · cases v <;> cases l <;> first | exact absurd rfl h | decide
+
+/-- **Elke soort last heeft een eigen drempel.** Een investering boven haar niveau telt, ook als andere kosten er ruim onder blijven. -/
+theorem art7_921_perSoort : let niveau : Franchiselast → Option Nat := fun l => if l = .investering then some 5 else some 1000
+    art7_921_instemmingNodig .formuleWijzigen [(.investering, 10)] niveau = true ∧ art7_921_instemmingNodig .formuleWijzigen [(.kosten, 10)] niveau = false ∧
+    art7_921_instemmingNodig .afgeleideFormule [(.investering, 5), (.omzetderving, 1000)] niveau = false := by decide
 
 /-- **De helft is geen meerderheid.** Is er geen meerderheid, dan mag het ook als iedereen die er last van heeft instemt. Franchisenemers in het buitenland tellen niet mee. -/
 theorem art7_921_tweeWegen :
