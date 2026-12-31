@@ -511,6 +511,10 @@ theorem art4_110_vormfout : let d := some (Datum.nr ⟨2020, 1, 1⟩); let k : T
     art4_110_opTijd k {} (.vordering true) (Datum.nr ⟨2023, 1, 1⟩) = true ∧ art4_110_opTijd k {} (.vordering true) (Datum.nr ⟨2023, 1, 2⟩) = false ∧ art4_110_opTijd k {} .verweer (Datum.nr ⟨2024, 6, 1⟩) = true ∧
     art4_110_opTijd {} { dood := d, uitersteWil := d, vernietigingsgrond := d } (.vordering true) (Datum.nr ⟨2021, 1, 2⟩) = false := by decide +kernel
 
+/-- **Hoorde noch de dochter noch haar vader ooit van het testament, dan kan zij het nog altijd vernietigen**; wist haar vader ervan, dan loopt haar tijd af zonder dat zij iets weet. -/
+theorem art4_110_onwetend : let d := some (Datum.nr ⟨2020, 1, 1⟩); let niets : Testamentkennis := { dood := none, uitersteWil := none, vernietigingsgrond := none }
+    art4_110_opTijd niets niets (.vordering true) (Datum.nr ⟨2030, 1, 1⟩) = true ∧ art4_110_opTijd niets { dood := d, uitersteWil := d, vernietigingsgrond := d } (.vordering true) (Datum.nr ⟨2030, 1, 1⟩) = false := by decide +kernel
+
 /-! ## Herroepen (art. 4:111, 4:112 en 4:114) -/
 
 /-- In welke vorm iemand een beschikking wil herroepen. -/

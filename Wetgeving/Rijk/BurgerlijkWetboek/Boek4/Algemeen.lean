@@ -412,6 +412,10 @@ theorem art4_7_voorrang : let bank : Voorrangsschuld := { soort := .vanErflater,
     ([bank, uitvaart, winkels, zoon].map (·.krijgt 1000 [bank, uitvaart, winkels, zoon])) = [600, 300, 100, 0] ∧
     ([bank, uitvaart, winkels, zoon].map (·.krijgt 700 [bank, uitvaart, winkels, zoon])) = [600, 100, 0, 0] := by decide +kernel
 
+/-- **Vraagt de weduwe één euro op grond van haar wettelijke rechten, dan gaat het loon van de executeur ineens voor de legitieme**; vraagt zij niets, dan delen die twee gelijk (art. 4:7 lid 2). Per schuldeiser geldt dus hetzelfde als voor de hele boedel (`Boedel.metF`). -/
+theorem art4_7_voorrang_metF : let executele : Voorrangsschuld := { soort := .executele, bedrag := 100 }; let zoon : Voorrangsschuld := { soort := .legitieme, bedrag := 100 }; let weduwe (n : Nat) : Voorrangsschuld := { soort := .wettelijkeRechten, bedrag := n }
+    [executele, zoon].map (·.krijgt 100 [executele, zoon, weduwe 1]) = [100, 0] ∧ [executele, zoon].map (·.krijgt 100 [executele, zoon, weduwe 0]) = [50, 50] ∧ [executele, zoon].map (·.krijgt 100 [executele, zoon]) = [50, 50] := by decide +kernel
+
 /-- Een voorrecht tilt een legaat niet boven een gewone schuldeiser uit. -/
 theorem art4_7_voorrang_binnenRang (f : Bool) (g : Voorranggrond) (n m : Nat) : ({ soort := .vanErflater, bedrag := n } : Voorrangsschuld).gaatVoor f { soort := .legaat, bedrag := m, voorrang := g } = true := by
   cases f <;> simp [Voorrangsschuld.gaatVoor, Nalatenschapsschuld.rang]

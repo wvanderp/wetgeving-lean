@@ -118,6 +118,9 @@ def kanWerkVerdelen (w : Nalatenschapsbeheerder) (verzocht verschilVanMening gew
 theorem art4_142_verdelen (o g : Bool) (w : Nalatenschapsbeheerder) : kanWerkVerdelen .executeur true true g = true ∧ kanWerkVerdelen .executeur true false g = false ∧ kanWerkVerdelen .bewindvoerder true o true = true ∧ kanWerkVerdelen .bewindvoerder true o false = false ∧
     kanWerkVerdelen w false o g = false := by cases w <;> cases o <;> cases g <;> decide
 
+/-- Bij vereffenaars kan de kantonrechter het werk niet verdelen, ook niet als zij ruziën; art. 4:206 lid 2 kent alleen de regel dat ieder alleen of dat zij samen handelen. -/
+theorem art4_206_nietVerdelen (z v g : Bool) : kanWerkVerdelen .vereffenaar z v g = false := by cases z <;> rfl
+
 /-! ## Taak, loon en bevoegdheid (art. 4:144–4:148) -/
 
 /-- Wat een executeur wil doen. -/
@@ -391,6 +394,9 @@ def Beheerderseinde.eindigt (w : Nalatenschapsbeheerder) : Beheerderseinde → B
 theorem art4_149_vereffening : Beheerderseinde.vereffeningVerplicht.eindigt .executeur = true ∧ Beheerderseinde.vereffeningVerplicht.eindigt .bewindvoerder = false ∧ (Beheerderseinde.beletsel .failliet).eindigt .executeur = true ∧
     Beheerderseinde.tijdverloop.eindigt .executeur = true ∧ Beheerderseinde.gevalUitUitersteWil.eindigt .bewindvoerder = true ∧ Beheerderseinde.tijdverloop.eindigt .vereffenaar = false ∧ Beheerderseinde.gevalUitUitersteWil.eindigt .vereffenaar = false := by decide
 
+/-- **Een executeur, bewindvoerder of vereffenaar die sterft, wordt ontslagen of klaar is, is zijn taak altijd kwijt**: dat geldt voor alle drie. -/
+theorem art4_149_altijdEinde (w : Nalatenschapsbeheerder) : Beheerderseinde.dood.eindigt w = true ∧ Beheerderseinde.ontslag.eindigt w = true ∧ Beheerderseinde.voltooid.eindigt w = true := ⟨rfl, rfl, rfl⟩
+
 /-- Wie om ontslag kan vragen (art. 4:149 lid 2 en 4:164 lid 2). -/
 @[artikel "4:149" 2, artikel "4:164" 2, artikel "4:206" 5]
 inductive Ontslagverzoeker where
@@ -422,6 +428,10 @@ def Ontslagverzoeker.ontslagMogelijk (v : Ontslagverzoeker) (w : Nalatenschapsbe
 theorem art4_149_wieVraagt (g : Bool) : Ontslagverzoeker.ander.ontslagMogelijk .executeur g = false ∧ Ontslagverzoeker.erfgenaam.ontslagMogelijk .executeur true = true ∧ Ontslagverzoeker.erfgenaam.ontslagMogelijk .executeur false = false ∧
     Ontslagverzoeker.schuldeiserNalatenschap.ontslagMogelijk .executeur g = false ∧ Ontslagverzoeker.schuldeiserNalatenschap.ontslagMogelijk .vereffenaar true = true := by cases g <;> decide
 
+/-- **Wie zelf weg wil, heeft geen reden nodig.** De rechthebbende kan de bewindvoerder om een gewichtige reden laten ontslaan, maar de executeur en de vereffenaar niet. -/
+theorem art4_164_rechthebbende (w : Nalatenschapsbeheerder) (g : Bool) : Ontslagverzoeker.zelf.ontslagMogelijk w g = true ∧ Ontslagverzoeker.belanghebbendeBijBewind.ontslagMogelijk .bewindvoerder g = g ∧
+    Ontslagverzoeker.belanghebbendeBijBewind.ontslagMogelijk .executeur g = false ∧ Ontslagverzoeker.belanghebbendeBijBewind.ontslagMogelijk .vereffenaar g = false := by cases g <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Het ontslag, en wat er loopt zolang de kantonrechter het onderzoekt (art. 4:149 lid 1 onder f en lid 2 en 4:164 lid 1 onder e en lid 2). -/
 @[artikel "4:149" 1, artikel "4:149" 2, artikel "4:164" 1, artikel "4:164" 2]
 structure Ontslagprocedure where
@@ -447,6 +457,11 @@ def Ontslagprocedure.voorzieningMogelijk (o : Ontslagprocedure) (op : Dag) : Boo
 theorem art4_149_afgewezen : let o : Ontslagprocedure := { onderzoekSinds := 10, geschorstSinds := some 20, onderzoekTot := some 40 }
     o.inFunctie 39 = false ∧ o.inFunctie 40 = true ∧ o.voorzieningMogelijk 9 = false ∧ o.voorzieningMogelijk 10 = true ∧ o.voorzieningMogelijk 40 = false ∧ { o with onderzoekTot := none, ontslagMetIngangVan := some 30 }.voorzieningMogelijk 30 = false ∧ { o with onderzoekTot := some 30, ontslagMetIngangVan := some 100 }.voorzieningMogelijk 50 = false ∧ { o with onderzoekTot := some 30, ontslagMetIngangVan := some 100 }.inFunctie 50 = false ∧
     { o with onderzoekTot := some 30, geschorstSinds := some 35, ontslagMetIngangVan := some 100 }.inFunctie 50 = true := by decide
+
+/-- **Schorsen kan vanaf de eerste dag van het onderzoek, en niet meer op de dag waarop dat eindigt** ("hangende het onderzoek"). Zolang het loopt, kan de kantonrechter ingrijpen. -/
+theorem art4_149_hangende : let o : Ontslagprocedure := { onderzoekSinds := 10 }
+    { o with geschorstSinds := some 10 }.inFunctie 10 = false ∧ { o with onderzoekTot := some 30, geschorstSinds := some 30, ontslagMetIngangVan := some 100 }.inFunctie 50 = true ∧ { o with onderzoekTot := some 30, geschorstSinds := some 29, ontslagMetIngangVan := some 100 }.inFunctie 50 = false ∧
+    o.voorzieningMogelijk 50 = true := by decide
 
 /-- **De kantonrechter kan een executeur meteen stilzetten en later beslissen**; het ontslag werkt pas vanaf de dag die hij noemt. -/
 theorem art4_149_schorsen : let o : Ontslagprocedure := { onderzoekSinds := 10, ontslagMetIngangVan := some 40 }
@@ -540,6 +555,10 @@ theorem art4_150_anderhalfJaar : let a : Afwikkeling := { overleden := Datum.nr 
 theorem art4_150_eersteJaar : let a (d : Datum) : Afwikkeling := { overleden := Datum.nr ⟨2025, 1, 5⟩, beheerMogelijkSinds := Datum.nr ⟨2025, 2, 1⟩, openstaand := [d.nr] }
     (a ⟨2026, 7, 1⟩).beeindigen .erfgenaam (Datum.nr ⟨2025, 6, 1⟩) = some .niets ∧ (a ⟨2026, 1, 5⟩).beeindigen .erfgenaam (Datum.nr ⟨2025, 6, 1⟩) = none ∧ (a ⟨2026, 1, 6⟩).beeindigen .erfgenaam (Datum.nr ⟨2025, 6, 1⟩) = some .niets ∧
     (a ⟨2026, 1, 6⟩).beeindigen .erfgenaam (Datum.nr ⟨2026, 1, 6⟩) = none := by decide +kernel
+
+/-- **Eén open schuld is genoeg om de executeur te laten zitten**, ook als een andere pas later opkomt; is er niets meer te betalen, dan kunnen de erfgenamen het beheer meteen beëindigen. -/
+theorem art4_150_eenOpenSchuld : let a : Afwikkeling := { overleden := Datum.nr ⟨2025, 1, 5⟩, beheerMogelijkSinds := Datum.nr ⟨2025, 2, 1⟩, openstaand := [Datum.nr ⟨2025, 1, 5⟩, Datum.nr ⟨2026, 7, 1⟩] }
+    a.beeindigen .erfgenaam (Datum.nr ⟨2025, 6, 1⟩) = none ∧ { a with openstaand := [] }.beeindigen .erfgenaam (Datum.nr ⟨2025, 6, 1⟩) = some .niets := by decide +kernel
 
 /-- Art. 4:150 lid 1 en 4 en 4:151: wat de executeur doet als zijn taak klaar is. -/
 @[artikel "4:150" 1, artikel "4:150" 4, artikel "4:151"]

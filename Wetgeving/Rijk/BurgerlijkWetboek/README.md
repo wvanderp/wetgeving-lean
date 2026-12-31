@@ -675,6 +675,47 @@ Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De hers
 
 De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, die van 4:142 tot en met 4:233 ongeveer dertig en een derde en vierde lezing van de laatste wijzigingen nog zes, veel ervan ontstaan door het herstel; ook die zijn hersteld.
 
+### Breekproef op Boek 4
+
+Op 31 december 2026 is in elke rekenregel van Boek 4, en in de drie bestanden daarbuiten die eraan vastzitten, elk getal, elke vergelijking, elke ontkenning, elke en/of en elk minimum of maximum een voor een veranderd, met een script en zonder steekproef.
+"Eerst gemist" komt uit een eerdere ronde, toen de regels en dus de aantallen nog iets anders waren (–: toen niet of niet helemaal getest). "Gemist op de eindstand" is geteld na het laatste herstel van de regels, "na nieuwe stellingen" nadat er nog 22 stellingen bij kwamen.
+Constructoren, standaardwaarden, docstrings en de keuze van invoer raakt de proef niet.
+
+| Bestand | Veranderingen | Eerst gemist | Gemist op de eindstand | Na nieuwe stellingen |
+|---|---|---|---|---|
+| `Aanvaarding.lean` | 114 | – | 10 | 4 |
+| `Algemeen.lean` | 108 | 9 | 6 | 1 |
+| `AndereWettelijkeRechten.lean` | 134 | 14 | 9 | 5 |
+| `Begunstigden.lean` | 60 | 15 | 1 | 1 |
+| `Erfgenamen.lean` | 87 | 1 | 4 | 2 |
+| `Erfopvolging.lean` | 32 | 4 | 2 | 2 |
+| `Executeurs.lean` | 124 | – | 11 | 2 |
+| `LastenEnVoorwaarden.lean` | 49 | 2 | 0 | 0 |
+| `Legaten.lean` | 61 | 6 | 1 | 0 |
+| `LegitiemePortie.lean` | 99 | 16 | 4 | 4 |
+| `LegitiemeVordering.lean` | 96 | 12 | 2 | 2 |
+| `TestamentairBewind.lean` | 143 | 4 | 5 | 5 |
+| `UitersteWil.lean` | 60 | 5 | 2 | 1 |
+| `VerdelingNalatenschap.lean` | 14 | 1 | 0 | 0 |
+| `Vereffening.lean` | 191 | 7 | 3 | 1 |
+| `Versterf.lean` | 29 | 1 | 1 | 1 |
+| `VormUitersteWil.lean` | 124 | 1 | 1 | 0 |
+| `WettelijkeVerdeling.lean` | 66 | 4 | 2 | 2 |
+| `Wilsrechten.lean` | 61 | 6 | 1 | 0 |
+| `Boek5/Erfpacht.lean` | 86 | – | 11 | 5 |
+| `Boek7/Schenking.lean` | 72 | – | 2 | 2 |
+| `Samenhang/ErfrechtEnGemeenschap.lean` | 32 | – | 2 | 1 |
+| Samen | 1842 | 108 | 80 | 41 |
+
+De 41 die overblijven, veranderen de uitkomst niet, of alleen voor een geval dat niet bestaat:
+- *een* of *alle* bij een einddag of beslissing die er op dat punt altijd is, of bij zekerheid die niet is gevraagd (17);
+- een verlenging of later tijdstip dat ontbreekt en dan als dag 1 telt in plaats van dag 0, binnen een maximum, en een standaardwaarde voor een element dat er altijd is (5);
+- een argument dat voor dat geval niet meetelt, zoals de ouders en de Staat bij de kosten van een bewind, en een voorwaarde die ernaast al is vervuld (8);
+- een grens die de regel ernaast al dekt: 21 jaar in `art4_35_studieGedekt` en de zesde graad in `Stamtak.verdeel` (3);
+- een ander gelijk gewicht of rangnummer, en de graad van de echtgenoot, die er geen heeft (3);
+- behoeftigheid in `art4_35_studieGedekt` (1): die telt alleen bij een band die een echtgenoot met een kind van de erflater niet kan hebben;
+- de dag waarop de canon in een voorbeeld verviel (4).
+
 ## Boek 5: zakelijke rechten
 
 Toestand 1 januari 2024 van BWBR0005288. De bestanden staan in `Boek5/`.

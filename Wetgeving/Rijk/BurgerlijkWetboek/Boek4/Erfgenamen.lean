@@ -239,6 +239,10 @@ theorem art4_185_verlengen : let d := Datum.nr ⟨2026, 1, 13⟩; let v : Rustve
     art4_185_rustTot d [v, { v with verleendOp := Datum.nr ⟨2026, 5, 20⟩, tot := Datum.nr ⟨2026, 7, 1⟩ }] = some (Datum.nr ⟨2026, 7, 1⟩) ∧
     art4_185_maatregelen d (Datum.nr ⟨2026, 4, 13⟩) true = true ∧ art4_185_maatregelen d (Datum.nr ⟨2026, 4, 14⟩) true = false ∧ art4_185_maatregelen d (Datum.nr ⟨2026, 2, 1⟩) false = false := by decide +kernel
 
+/-- **Op de laatste dag van de drie maanden kan de rechter de rust nog verlengen**, en vanaf de sterfdag zelf kan hij het huis laten verzekeren; daarvoor is er nog geen nalatenschap. -/
+theorem art4_185_grensdagen : let d := Datum.nr ⟨2026, 1, 13⟩; let v : Rustverlenging := { verleendOp := Datum.nr ⟨2026, 4, 13⟩, tot := Datum.nr ⟨2026, 6, 1⟩ }
+    art4_185_rustTot d [v] = some (Datum.nr ⟨2026, 6, 1⟩) ∧ art4_185_rustTot d [{ v with verleendOp := Datum.nr ⟨2026, 4, 14⟩ }] = some (Datum.nr ⟨2026, 4, 13⟩) ∧ art4_185_maatregelen d d true = true ∧ art4_185_maatregelen d (Datum.nr ⟨2026, 1, 12⟩) true = false := by decide +kernel
+
 /-- **Erfgenamen krijgen drie maanden rust om te kiezen**; alleen wie een pand of hypotheek heeft, hoeft niet te wachten, en aanvaarden allen die overblijven zuiver, dan is de rust voorbij. -/
 theorem art4_185_rust : let d := Datum.nr ⟨2026, 1, 13⟩
     art4_185_verhaalMogelijk [some .zuiver, none] false d (Datum.nr ⟨2026, 4, 13⟩) = false ∧ art4_185_verhaalMogelijk [some .zuiver, none] false d (Datum.nr ⟨2026, 4, 14⟩) = true ∧

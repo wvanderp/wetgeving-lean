@@ -115,6 +115,10 @@ theorem art5_87_bank : let o : Erfpachtopzegging := { grond := .tekortkoming [on
     Erfpachtopzegging.geldig { o with betekendAanIngeschrevenen := [none] } = false ∧ Erfpachtopzegging.geldig { o with tegen := Datum.nr ⟨2026, 4, 1⟩ } = false ∧
     (Erfpachtopzegging.aanbieding { o with betekendAanIngeschrevenen := [none] } false o.op 0).inschrijven = false := by decide +kernel
 
+/-- **Heeft de bank de opzegging gekregen en ligt het bewijs daarvan erbij, dan schrijft de bewaarder haar in**; staat er niemand ingeschreven, dan hoeft er niets bij (art. 5:88 lid 2). -/
+theorem art5_88_inschrijven : let o : Erfpachtopzegging := { grond := .tekortkoming [onbetaaldeCanon 2025, onbetaaldeCanon 2026] false, op := Datum.nr ⟨2026, 3, 2⟩, tegen := Datum.nr ⟨2026, 4, 2⟩ }
+    (Erfpachtopzegging.aanbieding { o with betekendAanIngeschrevenen := [some (Datum.nr ⟨2026, 3, 10⟩)] } true o.op 0).inschrijven = true ∧ (o.aanbieding false o.op 0).inschrijven = true := by decide +kernel
+
 /-- **Waarom de bank het moet weten: met de erfpacht verdwijnt haar hypotheek** (art. 3:81 lid 3). Zegt de erfpachter zelf op, dan verdwijnt die ook, en dan hoeft niemand de bank in te lichten. -/
 theorem art5_87_bankOngeweten (op tegen : Dag) (h : jarenLater op 1 ≤ tegen) : let o : Erfpachtopzegging := { grond := .doorErfpachter false, op, tegen, betekendAanIngeschrevenen := [none] }
     o.geldig = true ∧ (Tenietgaan.opzegging o.geldig).werktTegenover .rechtOpBeperktRecht = true := by
@@ -161,6 +165,11 @@ theorem art5_98_halfJaar (b : Bool) : let e : Erfpachtduur := { gevestigd := Dat
   refine ⟨?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
   have h : Erfpachtduur.loopt { gevestigd := Datum.nr ⟨1976, 3, 1⟩, jaren := some 50 } (Datum.nr ⟨2027, 1, 1⟩) none false = true := by decide +kernel
   exact h
+
+/-- **Een erfpacht zonder einddatum loopt door tot iemand geldig opzegt**: op de dag waartegen is opgezegd is zij voorbij, en een opzegging met te weinig tijd doet niets. Ontruimt de erfpachter op de einddag, dan eindigt zij die dag. -/
+theorem art5_98_opgezegd : let e : Erfpachtduur := { gevestigd := Datum.nr ⟨1976, 3, 1⟩ }; let o : Erfpachtopzegging := { grond := .doorErfpachter false, op := Datum.nr ⟨2026, 3, 1⟩, tegen := Datum.nr ⟨2027, 3, 1⟩ }
+    e.loopt (Datum.nr ⟨2126, 3, 1⟩) = true ∧ e.loopt (Datum.nr ⟨2027, 2, 28⟩) (some o) = true ∧ e.loopt (Datum.nr ⟨2027, 3, 1⟩) (some o) = false ∧ e.loopt (Datum.nr ⟨2027, 3, 1⟩) (some { o with op := Datum.nr ⟨2026, 3, 2⟩ }) = true ∧
+    Erfpachtduur.loopt { e with jaren := some 50, ontruimd := true } (Datum.nr ⟨2026, 3, 1⟩) = false ∧ Erfpachtduur.loopt { e with jaren := some 50, ontruimd := true } (Datum.nr ⟨2026, 2, 28⟩) = true := by decide +kernel
 
 /-! ## Genot, bestemming en vruchten (art. 5:85 lid 1, 5:89 en 5:90) -/
 
@@ -309,6 +318,9 @@ theorem art5_94_winkelier (a t o v : Bool) (h : Huursoort) : let winkel := huurs
 /-- Art. 5:95: ieder van beiden mag procederen over het recht van de eigenaar en de erfpachter samen, als hij de ander tijdig laat oproepen. -/
 @[artikel "5:95"]
 def art5_95_magProcederen (betreftBeideRechten anderTijdigGeroepen : Bool) : Bool := !betreftBeideRechten || anderTijdigGeroepen
+
+/-- **De erfpachter mag ook voor de eigenaar procederen, maar niet achter zijn rug om.** Gaat het alleen om zijn eigen recht, dan hoeft hij niemand te roepen. -/
+theorem art5_95_roepen : art5_95_magProcederen true false = false ∧ art5_95_magProcederen true true = true ∧ art5_95_magProcederen false false = true := by decide
 
 /-- Een vordering tot wijziging of opheffing van de erfpacht (art. 5:97). -/
 @[artikel "5:97" 1, artikel "5:97" 2, artikel "5:97" 3]

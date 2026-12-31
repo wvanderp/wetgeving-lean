@@ -428,6 +428,10 @@ theorem art4_27_alleenStiefkinderen (n : String) : art4_13_vanToepassing true .g
 theorem art4_27_plaatsvervulling (n m : String) (g : Wegvalgrond) : art4_27_meedelend [.tak n none []] [.tak m (some g) [.tak n none []]] true = 2 ∧ art4_27_meedelend [.tak n none []] [.tak m (some g) []] true = 1 := by
   simp [art4_27_meedelend, Stamtak.erft, Stamtak.eenErft]
 
+/-- **De afstammelingen van een stiefkind tellen mee tot en met de zesde graad**, gerekend vanaf de erflater alsof het zijn eigen kind was (art. 4:12 lid 3 en 4:27). -/
+theorem art4_27_zesdeGraad : let weg (t : Stamtak) : Stamtak := .tak "" (some .bestaatNietMeer) [t]; let leeft : Stamtak := .tak "Noor" none []
+    art4_27_meedelend [] [weg (weg (weg (weg (weg leeft))))] true = 1 ∧ art4_27_meedelend [] [weg (weg (weg (weg (weg (weg leeft)))))] true = 0 := by decide
+
 /-- Art. 4:27, tweede zin: geldt een bepaling van deze afdeling voor het betrokken stiefkind? Ja, "behoudens voor zover de erflater anders heeft bepaald", dus per bepaling. -/
 @[artikel "4:27"]
 def art4_27_geldt (betrokken : Bool) (uitgezonderd : List String) (bepaling : String) : Bool := betrokken && !uitgezonderd.contains bepaling

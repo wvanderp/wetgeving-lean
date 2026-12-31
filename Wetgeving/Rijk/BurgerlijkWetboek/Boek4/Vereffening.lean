@@ -679,6 +679,9 @@ theorem art4_218_lijst (g : Nat) (rs : List Lijstregel) : uitdelingslijst 100 [�
     (BijzondereVordering.nietInGeldOfVoorwaardelijk false).plaats = .nietOpgenomen ∧ (BijzondereVordering.nietInGeldOfVoorwaardelijk true).inGeld 70 = 70 ∧ art4_218_inGeldOmgezet 1000 300 = 300 ∧ art4_218_inGeldOmgezet 200 300 = 200 ∧
     ((uitdelingslijst g rs).map List.sum).sum ≤ g := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, rfl, rfl, rfl, by decide, by decide, art3_277_nietMeer _ _⟩
 
+/-- **Een gift op papier die niet meer te herroepen was, gaat ook op de uitdelingslijst voor een legaat**, en ook een vordering van één euro komt op de lijst (art. 4:7 lid 2 en 4:218 lid 4 en 5). -/
+theorem art4_218_giftVoorLegaat : uitdelingslijst 100 [⟨.legaat, 100, .geld⟩, ⟨.giftAlsLegaat, 100, .geld⟩] = [[], [], [], [100], [], [0]] ∧ uitdelingslijst 100 [⟨.legaat, 1, .geld⟩] = [[], [], [], [], [], [1]] := by decide +kernel
+
 /-- **Ook als de weduwe haar vruchtgebruik gewoon in natura krijgt, gaat de executele voor de legitieme**: er is dan een schuld onder f, en dan zijn de rangen anders (art. 4:7 lid 2). Zonder zo'n schuld delen zij gelijk. -/
 theorem art4_218_vruchtgebruikInNatura : uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩, ⟨.wettelijkeRechten, 50, .goed 0⟩] ≠ uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩] ∧
     ((uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩, ⟨.wettelijkeRechten, 50, .goed 0⟩]).flatten) = [100, 0] ∧ ((uitdelingslijst 100 [⟨.executele, 100, .geld⟩, ⟨.legitieme, 100, .geld⟩]).flatten) = [50, 50] := by decide +kernel

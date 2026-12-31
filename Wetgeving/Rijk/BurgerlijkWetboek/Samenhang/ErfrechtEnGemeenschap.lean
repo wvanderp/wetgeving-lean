@@ -66,6 +66,10 @@ theorem art1_133_legitieme (w : Nat) (d r : Bool) : let post (v : Boek4verkrijgi
     teVerrekenen [post .legitieme, post .vruchtgebruik, post .somIneens, post .bedrijfsovername, post (.bijDode (.verblijvingsbeding false r)), post (.bijDode .omzetting), post (.bijDode .gift), post (.bijDode (.verzekering true d))] = 0 ∧ teVerrekenen [post (.bijDode (.verzekering false d))] = w ∧ teVerrekenen [post (.bijDode (.verblijvingsbeding true r d))] = w := by
   simp [teVerrekenen, Vermogenspost.telt, Boek4verkrijging.buitenVerrekening, GiftBijDode.alsLegaat]
 
+/-- **Het half jaar blijven wonen (art. 4:28) staat niet in het rijtje van art. 1:133 lid 2**, het vruchtgebruik van de woning (art. 4:29) wel. -/
+theorem art1_133_blijvenWonen (w : Nat) : let post (v : Boek4verkrijging) : Vermogenspost := { waarde := w, erfenisGiftOfBoek4 := v.buitenVerrekening }
+    teVerrekenen [post .blijvenWonen, post .vruchtgebruik] = w := by simp [teVerrekenen, Vermogenspost.telt, Boek4verkrijging.buitenVerrekening]
+
 /-- Een bewind buiten het erfrecht dat de regels van titel 5, afdeling 7 van Boek 4 leent (art. 3:168 lid 5 en 3:221 lid 3). -/
 @[artikel "3:168" 5, artikel "3:221" 3]
 inductive Geleendbewind where

@@ -535,6 +535,9 @@ theorem art4_35_stiefmoeder (l n : Nat) (g : Bool) : let som (o : Onderhoudsband
   have h' : art4_35_studieGedekt .ouder 19 = true := by decide
   refine ⟨by simp [Kindersom.som, h'], by simp [Kindersom.som, h], h l, by decide⟩
 
+/-- De studietijd waarvoor de eigen ouder moet betalen, begint op de achttiende verjaardag; daarvoor gaat het om verzorging en opvoeding (art. 4:35 lid 2). -/
+theorem art4_35_vanafAchttien : art4_35_studieGedekt .ouder 17 = false ∧ art4_35_studieGedekt .ouder 18 = true ∧ art4_35_studieGedekt .ouder 20 = true := by decide
+
 /-- Wie voor te weinig loon meewerkte (art. 4:36 lid 1). -/
 @[artikel "4:36" 1]
 inductive Meewerker where
@@ -585,6 +588,10 @@ def art4_37_dagen (begin' : Dag) (gesteld : Option Dag) (echtgenootOverleden : O
 theorem art4_37_halfJaar : let d := Datum.nr ⟨2026, 1, 10⟩
     art4_37_dagen d none none = (Datum.nr ⟨2026, 10, 10⟩, Datum.nr ⟨2026, 7, 11⟩, some (Datum.nr ⟨2027, 1, 10⟩)) ∧ (art4_37_dagen d none (some none)).2.2 = none ∧
     (art4_37_dagen d none (some (some (Datum.nr ⟨2030, 5, 1⟩)))).2.2 = some (Datum.nr ⟨2031, 5, 1⟩) ∧ (art4_37_dagen d none (some (some (Datum.nr ⟨2023, 5, 1⟩)))).2.2 = some (Datum.nr ⟨2027, 1, 10⟩) := by decide +kernel
+
+/-- **De erfgenamen kunnen het kind sneller laten kiezen, maar niet meer tijd geven dan negen maanden**: "en uiterlijk negen maanden na het overlijden" (art. 4:37 lid 1). -/
+theorem art4_37_gesteldeTermijn : let d := Datum.nr ⟨2026, 1, 10⟩
+    (art4_37_dagen d (some (Datum.nr ⟨2026, 5, 1⟩)) none).1 = Datum.nr ⟨2026, 5, 1⟩ ∧ (art4_37_dagen d (some (Datum.nr ⟨2026, 12, 1⟩)) none).1 = Datum.nr ⟨2026, 10, 10⟩ := by decide +kernel
 
 /-- Art. 4:37 lid 4: de waarde waaraan de sommen worden getoetst: de goederen min de schulden a tot en met e. -/
 @[artikel "4:37" 4]

@@ -165,6 +165,10 @@ theorem art4_192_kiezenTot : let s : Stilzitten := { medeErfgenaamBeneficiair :=
     s.kiezenTot = some (Datum.nr ⟨2026, 4, 13⟩) ∧ { s with termijn := some (Datum.nr ⟨2026, 1, 1⟩, Datum.nr ⟨2026, 3, 1⟩) }.kiezenTot = some (Datum.nr ⟨2026, 3, 1⟩) ∧
     { s with termijn := some (Datum.nr ⟨2026, 2, 1⟩, Datum.nr ⟨2026, 3, 1⟩) }.kiezenTot = some (Datum.nr ⟨2026, 4, 13⟩) ∧ { s with termijn := some (Datum.nr ⟨2025, 12, 1⟩, Datum.nr ⟨2026, 1, 4⟩) }.kiezenTot = none := by decide +kernel
 
+/-- **Op de grensdagen telt de termijn van de rechter mee**: begint of eindigt zij op de dag waarop de zus beneficiair aanvaardt, dan "liep" zij toen en heeft de broer tot het einde daarvan. Vanaf diezelfde dag geldt hij als beneficiair. -/
+theorem art4_192_grensdagen : ({ medeErfgenaamBeneficiair := some 100, termijn := some (100, 130) } : Stilzitten).kiezenTot = some 130 ∧ ({ medeErfgenaamBeneficiair := some 100, termijn := some (70, 100) } : Stilzitten).kiezenTot = some 100 ∧
+    ({ medeErfgenaamBeneficiair := some 100 } : Stilzitten).geldtAls 100 = some .beneficiair ∧ ({ medeErfgenaamBeneficiair := some 100 } : Stilzitten).geldtAls 99 = none := by decide
+
 /-! ## Minderjarigen en anderen met een vertegenwoordiger (art. 4:193) -/
 
 /-- Wat een wettelijke vertegenwoordiger voor de erfgenaam wil kiezen. -/
@@ -190,6 +194,10 @@ theorem art4_193_kind (m : Bool) (d op : Dag) (v : List (Dag × Dag)) : art4_193
     art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [(Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 1⟩)] (Datum.nr ⟨2026, 6, 1⟩) = none ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [(Datum.nr ⟨2026, 5, 1⟩, Datum.nr ⟨2026, 6, 1⟩)] (Datum.nr ⟨2026, 5, 10⟩) = some .beneficiair ∧
     art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [(Datum.nr ⟨2026, 1, 20⟩, Datum.nr ⟨2026, 2, 1⟩)] (Datum.nr ⟨2026, 4, 13⟩) = none ∧ art4_193_geldtAls d v op true = none ∧
     ({ keuze := some .beneficiair } : Erfgenaamgedrag).metEigenVermogen = false := by refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, by decide⟩
+
+/-- **Op de laatste dag van de drie maanden kan de kantonrechter de voogd nog meer tijd geven**, een dag later niet meer. -/
+theorem art4_193_verlengenLaatsteDag : let d := Datum.nr ⟨2026, 1, 13⟩; let op := Datum.nr ⟨2026, 5, 10⟩
+    art4_193_geldtAls d [(Datum.nr ⟨2026, 4, 13⟩, Datum.nr ⟨2026, 6, 1⟩)] op = none ∧ art4_193_geldtAls d [(Datum.nr ⟨2026, 4, 14⟩, Datum.nr ⟨2026, 6, 1⟩)] op = some .beneficiair := by decide +kernel
 
 /-- Ook een voogd die een gewone erfenis aanneemt, komt niet verder dan beneficiair; een erfenis met lasten vraagt daarbij nog een machtiging (art. 1:345). -/
 theorem art4_193_voogd : Voogdhandeling.aannemenMetLast.kantonrechterNodig = true ∧ art4_193_mag .beneficiair false = true ∧ art4_193_mag .zuiver true = false := by decide
@@ -440,6 +448,9 @@ theorem art4_201_zwijgen (t : Option Dag) (o : Bool) (op : Dag) : art4_201_heeft
     art4_201_heeftLegaat (some 5) (some 4) none true 9 = true ∧ art4_201_heeftLegaat (some 12) none (some 10) true 20 = true ∧ art4_201_heeftLegaat (some 10) none (some 10) true 20 = false ∧ art4_201_heeftLegaat (some 5) none none false 9 = true := by
   refine ⟨rfl, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
+/-- **Wie een legaat aanneemt, kan het diezelfde dag niet meer verwerpen**; wie eerst verwerpt, is het kwijt, ook als hij de dag erna spijt heeft. -/
+theorem art4_201_zelfdeDag : art4_201_heeftLegaat (some 5) (some 5) none true 5 = true ∧ art4_201_heeftLegaat (some 5) (some 6) none true 6 = false := by decide
+
 /-- Op de laatste dag van de termijn kan hij nog kiezen; de dag erna geldt hij als zuiver aanvaardend. Koos een mede-erfgenaam op die laatste dag nog beneficiair, dan geldt hij ook als beneficiair. -/
 theorem art4_192_laatsteDag : ({ termijn := some (70, 100) } : Stilzitten).geldtAls 100 = none ∧ ({ termijn := some (70, 100) } : Stilzitten).geldtAls 101 = some .zuiver ∧ ({ termijn := some (70, 100), medeErfgenaamBeneficiair := some 100 } : Stilzitten).geldtAls 101 = some .beneficiair := by decide
 
@@ -447,6 +458,9 @@ theorem art4_192_laatsteDag : ({ termijn := some (70, 100) } : Stilzitten).geldt
 theorem art4_194_zusVerwerpt : (Ontdekking.vergrotendeGebeurtenis 50).alsnogBeneficiair (some 60) 70 71 = false ∧ (Ontdekking.vergrotendeGebeurtenis 65).alsnogBeneficiair (some 60) 70 71 = true ∧
     ({ keuze := .beneficiair, aangroeiDoorVoorwaarde := true, alGekozen := some .zuiver } : Keuzeverklaring).geldig = true ∧ ({ keuze := .beneficiair, aangroeiDoorVoorwaarde := true, alGekozen := some .zuiver, aangroeiAlGekozen := true } : Keuzeverklaring).geldig = false ∧
     ({ keuze := some .beneficiair, uitstelLegitieme := .wettelijkeVerdeling } : Erfgenaamgedrag).beschermd200 true = true := by decide +kernel
+
+/-- **Verwerpt een zus op dezelfde dag als waarop hij zuiver aanvaardt, dan kan hij nog terug; de dag ervoor niet.** De wet zegt "na zijn aanvaarding"; het model rekent in dagen en geeft hem hier het voordeel. -/
+theorem art4_194_zelfdeDag : (Ontdekking.vergrotendeGebeurtenis 60).alsnogBeneficiair (some 60) 70 71 = true ∧ (Ontdekking.vergrotendeGebeurtenis 59).alsnogBeneficiair (some 60) 70 71 = false := by decide +kernel
 
 /-- Een tweede verlenging, verleend terwijl de eerste nog liep, telt ook. -/
 theorem art4_193_tweemaal : let v := [(Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 1⟩), (Datum.nr ⟨2026, 5, 20⟩, Datum.nr ⟨2026, 9, 1⟩)]

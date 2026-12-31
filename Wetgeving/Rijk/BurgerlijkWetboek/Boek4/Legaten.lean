@@ -293,6 +293,10 @@ def art4_125_opschorten (belasteIsErfgenaam tegenVergoeding erflaterAnders alVer
 @[artikel "4:125" 3]
 def art4_125_verzuim (gronden : List Verzuimgrond) (op : Dag) : Bool := (gronden.filter fun g => match g with | .termijn .. => false | _ => true).any fun g => g.vanaf.any (· ≤ op)
 
+/-- **Bellen brengt de erfgenaam die een geldlegaat niet betaalt niet in verzuim, een brief wel**: de ingebrekestelling moet aan art. 6:82 voldoen. -/
+theorem art4_125_bellen : let b : Bezorging := ⟨some 5, 5, false, none⟩
+    art4_125_verzuim [.ingebrekestelling (.aanmaning .mondeling b 10 true)] 50 = false ∧ art4_125_verzuim [.ingebrekestelling (.aanmaning .schriftelijk b 10 true)] 11 = true ∧ art4_125_verzuim [.ingebrekestelling (.aanmaning .schriftelijk b 10 true)] 10 = false := by decide
+
 /-- Art. 4:125 lid 4: uitstel door de rechtbank zoals bij art. 4:5, voor "legaten van een geldsom". -/
 @[artikel "4:125" 4]
 def art4_125_lid4_uitstel (geldsom : Bool) (u : Uitstelverzoek) (op : Dag) : Bool := geldsom && { u with grond := .boek4 }.uitstel op
