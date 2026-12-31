@@ -121,4 +121,8 @@ example : art2_285_stichting voorbeeldStichting = true ∧
     statutairAlgemeenBelangIn "Nissewaard" (fun _ => true) voorbeeldStichting = true ∧
     statutairAlgemeenBelangIn "Rotterdam" (fun _ => true) voorbeeldStichting = false := by decide
 
+/-- **Een notariële akte zonder statuten maakt geen vereniging of stichting met volledige rechtsbevoegdheid.** -/
+theorem art2_27_en_285_zonderStatuten (o : Organisatie) (h : o.statuten = none) : art2_27_statutenInAkte o = false ∧ art2_285_stichting o = false := by
+  simp [art2_27_statutenInAkte, art2_285_stichting, h]
+
 end Wetgeving.BurgerlijkWetboek

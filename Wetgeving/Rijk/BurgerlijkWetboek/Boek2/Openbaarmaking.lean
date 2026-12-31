@@ -128,4 +128,17 @@ theorem art2_394_taalEnVaststelling :
     art2_394_nietVastgesteld v inmiddels false true true false false = true ∧
     art2_394_bevelenTijdig v (some v) false = false ∧ art2_394_bevelenTijdig v (some v) true = true := by decide +kernel
 
+/-- **Openbaar maken kan tot en met de achtste dag, maar niet voor de vaststelling.** Een mededeling aan de AFM helpt alleen een vennootschap op een
+gereglementeerde markt, en zo'n vennootschap heeft er zonder die mededeling niets aan. -/
+theorem art2_394_dagen : let e := Datum.nr ⟨2025, 12, 31⟩; let v := Datum.nr ⟨2026, 6, 1⟩
+    let u (op : Option Dag) := art2_394_openbaarGemaakt e v op true true true .nederlands false false
+    u (some v) = true ∧ u (some (v + 8)) = true ∧ u (some (v + 9)) = false ∧ u (some (v - 1)) = false ∧ u none = false ∧
+    art2_394_openbaarGemaakt e v (some v) true false true .nederlands true false = false ∧
+    art2_394_openbaarGemaakt e v (some v) true false true .nederlands false true = false ∧
+    art2_394_openbaarGemaakt e v (some v) true false true .nederlands true true = true := by decide +kernel
+
+/-- **Alleen een belanghebbende kan nakoming vorderen, en alleen als er iets niet is nagekomen** (art. 2:394 lid 7). -/
+theorem art2_394_lid7_wie : (art2_394_registerplicht false false false true).2.2 = true ∧ (art2_394_registerplicht false false false false).2.2 = false ∧
+    (art2_394_registerplicht false false true true).2.2 = false := by decide
+
 end Wetgeving.BurgerlijkWetboek

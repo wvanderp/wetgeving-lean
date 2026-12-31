@@ -296,4 +296,16 @@ theorem art2_11_bestuursperiode (d : Dag) :
     art2_11_hoofdelijkeAansprakelijkheid (art2_9_aansprakelijk true false false) d d none = false := by
   simp [art2_11_hoofdelijkeAansprakelijkheid, art2_9_aansprakelijk]
 
+/-- **Een bestaande rechtspersoon, of een vermogen dat er niet is, krijgt geen vereffenaar volgens art. 2:4 lid 3.** Titel 1 geldt voor een vereniging
+gewoon, ook als niemand haar statuten of verhoudingen heeft bekeken. -/
+theorem art2_4_geenBoedel (a b : Bool) :
+    art2_4_vereffening true true true false false false = (false, false) ∧ art2_4_vereffening false false true false false false = (false, false) ∧
+    (SoortRechtspersoon.privaatrechtelijk .vereniging).titel1Geldt 8 a b = true := ⟨rfl, rfl, rfl⟩
+
+/-- **Wie van niets wist, kan zich daarop beroepen zodra één van de redenen van art. 2:6 lid 4 en 5 er is.** Is alles volledig openbaar en meegedeeld, dan
+niet. -/
+theorem art2_6_eenReden : art2_6_onbekendheidInroepbaar false true true true false = true ∧ art2_6_onbekendheidInroepbaar false false false true false = true ∧
+    art2_6_onbekendheidInroepbaar false false true true true = true ∧ art2_6_onbekendheidInroepbaar false false true true false = false ∧
+    art2_6_onbekendheidInroepbaar true true false false true = false := by decide
+
 end Wetgeving.BurgerlijkWetboek

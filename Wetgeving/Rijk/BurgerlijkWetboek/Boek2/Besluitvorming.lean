@@ -267,4 +267,33 @@ theorem art2_16_benoeming :
     art2_16_binding false true false false true = (false, false) ∧
     art2_16_binding true true false false true = (true, true) := by decide
 
+/-- **De statuten kunnen het stemrecht ontzeggen aan het lid zelf, aan diens partner en aan diens kinderen, elk apart.** Aan een vreemde niet. -/
+theorem art2_12_elkApart : art2_12_magStemOntzeggen true true true false none = true ∧ art2_12_magStemOntzeggen true true false true none = true ∧
+    art2_12_magStemOntzeggen true true false false (some ⟨0, 1⟩) = true ∧ art2_12_magStemOntzeggen true true false false none = false := by decide
+
+/-- **Alleen onredelijk gedrag is al genoeg om een besluit te laten vernietigen** (art. 2:15 lid 1 onder b). Is er geen termijn gesteld, dan kan de ander nog
+steeds bekrachtigen. -/
+theorem art2_15_onredelijk (d : Dag) : ({ gedragRedelijkEnBillijk := false } : Besluitgebreken).geldigheid = .vernietigbaar ∧
+    ({ voorafgaandeHandelingOfMededelingOntbreekt := true } : Besluitgebreken).naBekrachtiging true true none d = .geldig := by
+  simp [Besluitgebreken.naBekrachtiging, Besluitgebreken.geldigheid, art2_8_gedragNageleefd]
+
+/-- **Wie een besluit wil laten vernietigen, moet aan alle eisen van art. 2:15 lid 3 voldoen.** Vordert de rechtspersoon zelf, dan met een bestuursbesluit, tegen
+een aangewezene en op eigen kosten; vordert een bestuurder in eigen naam, dan moet er een vervanger voor het bestuur komen. Is het besluit nog nergens bekend,
+dan loopt er geen termijn. -/
+theorem art2_15_wieVordert : let d := Datum.nr ⟨2026, 9, 1⟩; let b : Besluitgebreken := { totstandkomingsgebrek := true }
+    let u (v : VernietigingsvorderingBesluit) := v.uitslag b true none (some d) none d
+    u (.belanghebbende true true) = (true, false, false) ∧ u (.belanghebbende false true) = (false, false, false) ∧ u (.belanghebbende true false) = (false, false, false) ∧
+    u (.rechtspersoon true true) = (true, true, false) ∧ u (.rechtspersoon false true) = (false, true, false) ∧ u (.rechtspersoon true false) = (false, true, false) ∧
+    u (.bestuurderEigenNaam true true) = (true, false, true) ∧ u (.bestuurderEigenNaam false true) = (false, false, true) ∧
+    u (.bestuurderEigenNaam true false) = (false, false, true) ∧
+    (VernietigingsvorderingBesluit.rechtspersoon true true).uitslag b false none (some d) none d = (false, true, false) ∧
+    (VernietigingsvorderingBesluit.bestuurderEigenNaam true true).uitslag b false none (some d) none d = (false, false, true) ∧
+    (VernietigingsvorderingBesluit.belanghebbende true true).uitslag b true none none none d = (true, false, false) := by decide +kernel
+
+/-- **Een vordering van de dag van de bevestiging zelf is niet "tevoren" ingesteld**, en zonder vordering is er niets om opnieuw te nemen. -/
+theorem art2_15_nietTevoren (d : Dag) : let b : Besluitgebreken := { totstandkomingsgebrek := true }
+    b.bevestiging true (some d) d true false false = (true, false) ∧ b.bevestiging true none d false true false = (true, false) ∧
+    b.bevestiging true (some d) (d + 1) true false false = (false, false) := by
+  simp [Besluitgebreken.bevestiging, Besluitgebreken.geldigheid, art2_8_gedragNageleefd]
+
 end Wetgeving.BurgerlijkWetboek

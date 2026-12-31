@@ -365,6 +365,9 @@ structure VerminderingBv where
   ontheffing : Nat := 0
   /-- Bij terugbetaling: de goedkeuring van het bestuur (art. 2:216 lid 2). -/
   bestuurKeurtGoed : Bool := false
+  /-- Art. 2:231 lid 4: per soort of aanduiding aan wier rechten het afstempelen "specifiek afbreuk doet": die groep keurde goed, of de wijziging was
+  bij de toekenning van het recht voorbehouden. -/
+  benadeeldeGroepen : List Bool := []
   deriving DecidableEq, Repr
 
 /-- Art. 2:208 lid 3 en 4: de wijze van vermindering, waarbij de bedragen beslissen of er bij het afstempelen iets wordt terugbetaald of kwijtgescholden. -/
@@ -388,10 +391,13 @@ def VerminderingBv.voorbereid (v : VerminderingBv) : Bool :=
   art2_233_kanBesluiten { v.voorstel with gemeld := v.doelEnWijzeVermeld && (v.voorstel.gemeld || !v.wijze.bijStatutenwijziging) } v.allenStemmenInMetBesluiten v.adviesMogelijk
 
 /-- Art. 2:208: het besluit is geldig en heeft gevolg. Schuldeisers hebben geen verzet zoals bij de nv. Terugbetaling en ontheffing kunnen alleen uit het vermogen boven de verplichte reserves (lid 6, tweede zin); de goedkeuring van het bestuur (art. 2:216
-lid 2) is alleen nodig bij "terugbetaling op aandelen" (lid 6, eerste zin). -/
-@[artikel "2:208" 1, artikel "2:208" 5, artikel "2:208" 6]
+lid 2) is alleen nodig bij "terugbetaling op aandelen" (lid 6, eerste zin). Afstempelen is een statutenwijziging: een groep aandeelhouders die er specifiek
+door wordt benadeeld, moet het goedkeuren (art. 2:231 lid 4). Gekozen lezing van "voor zover" in lid 6: gaat het bedrag boven de vrije ruimte uit, dan
+is het hele besluit ongeldig. Andere lezing: alleen het meerdere is niet toegestaan. -/
+@[artikel "2:208" 1, artikel "2:208" 5, artikel "2:208" 6, artikel "2:231" 4]
 def VerminderingBv.geldig (v : VerminderingBv) (t : Uitkeringstoets) : Bool :=
-  v.kan && v.aandelenEnUitvoering && v.stemming.volstrekt && v.voorbereid && (v.terugbetaling == 0 || v.bestuurKeurtGoed) && decide (v.terugbetaling + v.ontheffing ≤ t.stand.vrijBv)
+  v.kan && v.aandelenEnUitvoering && v.stemming.volstrekt && v.voorbereid && (v.terugbetaling == 0 || v.bestuurKeurtGoed) &&
+    (!v.wijze.bijStatutenwijziging || v.benadeeldeGroepen.all id) && decide (v.terugbetaling + v.ontheffing ≤ t.stand.vrijBv)
 
 /-- Art. 2:208 lid 4, eerste zin: ontheffing van de stortingsplicht kan "slechts … ter uitvoering van een besluit tot vermindering van het bedrag van de aandelen". Voor terugbetaling staat dat er, anders dan in art. 2:99 lid 4, niet. -/
 @[artikel "2:208" 4]
@@ -420,6 +426,14 @@ theorem art2_208_lid5_voorbereiding : let t : Uitkeringstoets := { stand := ⟨1
     Verminderingsbesluit.geldig { wijze := v.wijze, stemming := s, doelEnWijzeVermeld := false } = false ∧ Verminderingsbesluit.geldig { wijze := v.wijze, stemming := { s with voor := 100 }, doelEnWijzeVermeld := false } = true ∧
     art2_208_lid4_ontheffingKan none t = false ∧ art2_208_lid4_ontheffingKan (some v) t = true ∧ art2_208_lid4_ontheffingKan (some { v with aandelenEnUitvoering := false }) t = false ∧
     art2_208_lid4_ontheffingKan (some { v with wijze := .afstempelen false .alleAandelen false false }) t = false ∧ art2_208_lid4_ontheffingKan (some { v with wijze := .eigenAandelenIntrekken }) t = false := by decide
+
+/-- **Verlaagt een bv alleen het bedrag van de preferente aandelen, dan moeten de preferente houders dat zelf goedkeuren** (art. 2:231 lid 4). Eigen aandelen
+intrekken is geen statutenwijziging; daar geldt die eis niet. -/
+theorem art2_208_benadeeldeSoort : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }
+    let v : VerminderingBv := { wijze := .afstempelen false .binnenSoort false false, stemming := { voor := 6, uitgebracht := 10 } }
+    ({ v with benadeeldeGroepen := [false] } : VerminderingBv).geldig t = false ∧ ({ v with benadeeldeGroepen := [true, false] } : VerminderingBv).geldig t = false ∧
+    ({ v with benadeeldeGroepen := [true] } : VerminderingBv).geldig t = true ∧
+    ({ v with wijze := .eigenAandelenIntrekken, benadeeldeGroepen := [false] } : VerminderingBv).geldig t = true := by decide
 
 /-- **Wie eigen aandelen intrekt, kan niemand van zijn stortingsplicht ontheffen, en geld teruggeven aan één soort is geen gewone afboeking.** De bedragen beslissen, niet hoe het besluit zich noemt. Verdeeld over alle aandelen, of met een statutaire grond of
 ieders instemming, kan het wel. -/

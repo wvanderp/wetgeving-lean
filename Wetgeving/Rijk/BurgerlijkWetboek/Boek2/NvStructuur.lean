@@ -439,7 +439,7 @@ theorem art2_154_lid4_gebeurtenissen : let o : Structuuropgaaf := { ingeschreven
     regimesterkte none none .anders (some true) [] d = .geen ∧
     art2_154_lid4_voorstelNodig vrij vrij = false ∧
     art2_154_lid4_voorstelNodig vrij { vrij with eigenaar := .mensen 100 100 } = false ∧
-    art2_154_lid4_voorstelNodig e e = false ∧ art2_154_lid4_voorstelNodig e moeder = true ∧
+    art2_154_lid4_voorstelNodig e e = false ∧ art2_154_lid4_voorstelNodig e vrij = false ∧ art2_154_lid4_voorstelNodig e moeder = true ∧
     art2_154_lid4_voorstelNodig e moeder true = false ∧ art2_154_lid4_voorstelNodig moeder moeder = false ∧
     art2_154_lid4_voorstelNodig e concern = true ∧ art2_154_lid4_voorstelNodig concern concern = false ∧
     art2_154_lid4_voorstelNodig concern familie = true ∧ art2_154_lid4_voorstelNodig familie concern = true ∧

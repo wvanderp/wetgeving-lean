@@ -94,7 +94,7 @@ theorem art2_80_onderPari : let a : Aandeelneming := { nominaal := 100, koers :=
     ({ p with koers := 98, bedongenUitstel := 1 } : Aandeelneming).direct = 97 ∧ ({ p with koers := 98 } : Aandeelneming).koersToegestaan 94 = true ∧
     ({ p with minderOvereengekomen := false } : Aandeelneming).koersToegestaan 95 = false ∧
     ({ p with beroepsmatigPlaatser := false } : Aandeelneming).koersToegestaan 95 = false ∧
-    ({ p with koers := 93 } : Aandeelneming).koersToegestaan 94 = false ∧ ({ a with koers := 100 } : Aandeelneming).koersToegestaan 0 = true := by decide
+    ({ p with koers := 93 } : Aandeelneming).koersToegestaan 94 = false ∧ ({ p with koers := 94 } : Aandeelneming).koersToegestaan 94 = true ∧ ({ a with koers := 100 } : Aandeelneming).koersToegestaan 0 = true := by decide
 
 /-- Art. 2:80 lid 3 en 4: wat een aandeelhouder of voormalig aandeelhouder tegen zijn stortingsplicht inbrengt, helpt. Kwijtschelden kan alleen via een kapitaalvermindering (art. 2:99), en
 verrekenen niet. -/

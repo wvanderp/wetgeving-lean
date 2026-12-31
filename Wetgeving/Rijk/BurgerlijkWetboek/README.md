@@ -209,7 +209,7 @@ Gekozen lezingen in titel 1 en 2:
 - **2:19a lid 4**: zijn brief en publicatie allebei nodig, dan tellen de acht weken vanaf de laatste (andere lezing: een van beide is genoeg). "Voordien" is vóór de beschikking (andere lezing: binnen de acht weken). Een grond die pas na het voornemen opkomt, telt niet mee.
 - **2:21 lid 2**: geslaagd herstel houdt alleen ontbinding volgens lid 1 tegen. Naar de letter geldt het ook voor lid 3.
 - **2:24a lid 1 onder b en lid 4**: het is genoeg dat de rechtspersoon of een van zijn dochters lid of aandeelhouder is; dan tellen de stemmen en benoemingsrechten van hen allemaal. Pand alleen maakt niemand aandeelhouder. Andere lezing: met de stemrechten krijgt de pandhouder voor heel lid 1 de plaats van de aandeelhouder.
-- **2:24a lid 3**: wie aandelen voor zijn rekening laat houden en over de rechten beslist, geldt voor onder b als aandeelhouder.
+- **2:24a lid 3**: wie aandelen voor zijn rekening laat houden en over de rechten beslist of zich de aandelen kan verschaffen, geldt voor onder b als aandeelhouder.
 - **2:35 lid 4**: de maand is alleen een uiterste grens: ook vóór ontvangst van het bericht, of na een bericht zonder redenen of niet op schrift, kan het lid in beroep. De schorsing eindigt met de beslissing op het beroep; letterlijk duurt zij in elk geval tot het einde van de beroepstermijn. Het lidmaatschap eindigt pas als de termijn zonder beroep voorbij is of het beroep is verworpen. Een langere termijn uit de statuten wordt niet verlengd door de Algemene termijnenwet.
 - **2:36 lid 1 en 2**: wie tegen een latere dag opzegt, blijft tot die dag lid; het einde van elk later boekjaar is altijd toegelaten, ook bij strengere statuten.
 - **2:37 lid 4 en 5**: een te hoog statutair quorum of een te hoge drempel telt als het hoogste toegelaten aantal, naar beneden afgerond. Andere lezing: de bepaling vervalt helemaal.
@@ -373,6 +373,7 @@ Gekozen lezingen:
 - **2:206a lid 1**: "voor zover de statuten niet anders bepalen" geldt ook voor het voorkeursrecht zelf.
 - **2:207a lid 1**: een verkrijging waarna de bv haar schulden niet kan betalen, is niet nietig: het artikel noemt alleen de reserves en de statuten. Andere lezing: wel, omdat 2:207 lid 2 haar verbiedt.
 - **2:207d lid 1**: "slechts anders dan om niet … indien het bestuur … heeft ingestemd" is gelezen als: tegen betaling alleen met instemming, om niet altijd.
+- **2:208 lid 6**: gaat terugbetaling of ontheffing boven de vrije ruimte uit, dan is het hele besluit ongeldig. Andere lezing: alleen het meerdere ("voor zover").
 - **2:216 lid 2**: het bestuur moet weigeren als het de betalingsproblemen voorziet, en mag om geen andere reden weigeren.
 - **2:224 lid 1**: plaats en tijd noemt het lid niet; de regel eist ze dus niet.
 - **2:225 en 2:224a**: terugtellen gaat in gewone dagen, zoals bij de nv.

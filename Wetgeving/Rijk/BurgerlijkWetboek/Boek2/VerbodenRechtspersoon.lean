@@ -104,4 +104,10 @@ theorem art2_20_lid4_lijst (w : Werkzaamheid) : art2_20_lid1_verbieden false w =
     (Sanctielijst.standpunt931 true).verbodenVanRechtswege = true ∧ (Sanctielijst.standpunt931 false).verbodenVanRechtswege = false := by
   simp [art2_20_lid1_verbieden, Sanctielijst.verbodenVanRechtswege]
 
+/-- **Verbod en bevel werken al op de dag zelf**, en een dag eerder niet. -/
+theorem art2_20_zelfdeDag (d : Dag) (r : Bool) (b : Verbodsbevel) (h : b.verboden = true ∧ b.belangOpenbareOrde = true ∧ b.gegevenAan ≠ .ander ∧ b.onherroepelijkOp = none) :
+    b.geldt b.gegevenOp = true ∧ b.geldt (b.gegevenOp + 1) = true ∧ art2_20_lid6_verklaringWerkt d r none d = true ∧ art2_20_lid6_verklaringWerkt (d + 1) r none d = false := by
+  obtain ⟨h1, h2, h3, h4⟩ := h
+  simp [Verbodsbevel.geldt, art2_20_lid6_verklaringWerkt, h1, h2, h3, h4]
+
 end Wetgeving.BurgerlijkWetboek
