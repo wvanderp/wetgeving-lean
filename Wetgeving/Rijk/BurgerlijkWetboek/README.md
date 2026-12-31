@@ -1120,6 +1120,12 @@ Op 31 december 2026 is met `tools/breek.py --alles` elke verandering in `Bemidde
 
 Agentuur: eerst 142 gevangen en 5 gemist. Na nieuwe stellingen (de niet-agentuur-gevallen van 7:428 lid 1, de `&&` en `||` in 7:431 lid 2, de grens `≤` in 7:432 lid 1 en de grens in 7:437 lid 2) 146 gevangen. Na de herziening van 7:428 lid 1 via 7:425 en de nieuwe stellingen blijven er 145 gevangen en 2 gemist; beide zijn gelijkwaardig. De `| _ => false`-tak van 7:428 lid 1 verandert niets, want 7:425 geeft al `false` voor elke prestatie die geen dienst is. In 7:429 lid 4 verandert `<` naar `≤` de uitkomst niet, want bij gelijke provisie en bedrag is het resultaat gelijk.
 
+### Nagekeken
+
+Nagekeken op 31 december 2026, door drie andere agents tegengelezen tegen de officiële tekst, alle artikelen 7:425 tot en met 7:445 (alle leden die een regel hebben, en de leden die alleen een gat zijn). Gevonden en hersteld: 7:443 lid 3 onder b zonder de onverwijld-eis (een fout in de regel; stelling `art7_443_lid3_onverwijld`); 7:427 zonder 417 lid 2 en lid 4 (gat; stellingen `art7_427_417_lid2_lid4`); 7:428 lid 1 los van 7:425 (`art7_428_lid1_is_425_niet_in_dienst`); de verwisselde naam van de uitzondering in 7:429 lid 3 (eigen naam tegenover "in naam van de principaal"); het loon van 7:427 lid 4 dat ook een consument-verkoper beschermde; en acht docstrings die meer beloofden dan het bewijs. In de laatste ronde is de docstring van 7:443 lid 3 onder b omgedraaid gevonden en hersteld.
+
+Blijft open: de stelling `art7_427_toestemming_verlies` herhaalt de definitie en vangt zelf geen fout; de controle staat in `art7_427_417_lid2_lid4`. De 'zekere tijd' van 7:610 lid 1, die 7:400 en 7:425 gebruiken, is een lezing (zie 7:400 lid 1 bij afdeling 1 en 2). Bij 7:432 lid 1 moet de aanroeper een termijn omrekenen naar een dag; dat wordt niet afgedwongen.
+
 ## Interpretatiekeuzes
 
 - "in de gemeente Nissewaard gevestigd" (5:13 lid 3 c) is gelezen als statutaire zetel (2:27 lid 4 a, 2:286 lid 4 d), niet als feitelijk adres.

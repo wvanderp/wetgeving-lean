@@ -604,8 +604,7 @@ theorem art7_443_lid2_twee_jaar (e : Dag) :
   unfold art7_443_lid2_duur
   exact ⟨decide_eq_true (Nat.le_refl _), decide_eq_false (Nat.not_succ_le_self _)⟩
 
-/-- **Een dringende reden die niet onverwijld aan de principaal is gemeld, geeft de principaal bij de handelsagent geen beroep op het beding (lid 3
-onder b), wat het verwijt ook is. Met de onverwijlde mededeling en een verwijt van de principaal wel, en dan is het de uitkomst van 7:439 lid 3.** -/
+/-- **Een dringende reden die niet onverwijld aan de principaal is gemeld, valt niet onder lid 3 onder b: de principaal kan dan wel aanspraak maken op het beding, ook als hij een verwijt treft.** Met de onverwijlde mededeling en een verwijt van de principaal wel, en dan is het de uitkomst van 7:439 lid 3. -/
 theorem art7_443_lid3_onverwijld : (∀ d v : Bool, art7_443_lid3_geenRechten false d false v false = false) ∧
     (∀ d v : Bool, art7_443_lid3_geenRechten false d true v false = art7_439_lid3_wederpartijSchadeplichtig d v) ∧
     art7_443_lid3_geenRechten false true true true false = true ∧
