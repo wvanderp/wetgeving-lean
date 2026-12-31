@@ -438,8 +438,8 @@ theorem art7_395_396_397_leden :
     let lid (a n : Nat) : Pachtbepaling := { artikel := a, lid := some n }
     let o (c : Char) : Pachtbepaling := { artikel := 319, lid := some 1, onderdeel := some c }
     (∀ u ∈ [art7_395_lid1_uitgesloten, art7_396_lid1_uitgesloten, art7_397_lid1_uitgesloten true, art7_397_lid2_uitgesloten],
-      u (lid 313 2) = true ∧ u (lid 313 1) = false ∧ u (lid 313 3) = false ∧ u (lid 313 4) = false ∧ u { artikel := 399, letter := some 'a' } = false) ∧
-    [1, 2, 3, 4].map (fun n => art7_395_lid1_uitgesloten (lid 348 n)) = [false, true, true, true] ∧
+      u (lid 314 2) = false ∧ u { artikel := 320, lid := some 1, onderdeel := some 'c' } = u { artikel := 320 } ∧ u { artikel := 320, lid := some 1, onderdeel := some 'a' } = u { artikel := 320 } ∧ u (lid 313 2) = true ∧ u (lid 313 1) = false ∧ u (lid 313 3) = false ∧ u (lid 313 4) = false ∧ u { artikel := 399, letter := some 'a' } = false) ∧
+    [1, 2, 3, 4].map (fun n => art7_395_lid1_uitgesloten (lid 348 n)) = [false, true, true, true] ∧ (∀ n ∈ [1, 2], art7_395_lid1_uitgesloten (lid 349 n) = false) ∧ art7_397_lid1_uitgesloten false { artikel := 320, lid := some 1, onderdeel := some 'a' } = false ∧
     (∀ n ∈ [1, 2, 3, 4], art7_396_lid1_uitgesloten (lid 348 n) = false ∧ art7_397_lid1_uitgesloten false (lid 348 n) = false) ∧
     ['a', 'b', 'c', 'd', 'e', 'f'].map (fun c => art7_397_lid1_uitgesloten false (o c)) = [true, false, true, true, false, false] ∧
     ['a', 'b', 'c', 'd', 'e', 'f'].map (fun c => art7_397_lid1_uitgesloten true (o c)) = [false, false, true, true, false, false] ∧

@@ -385,35 +385,6 @@ theorem art7_342_beding_stelling :
     art7_342_beding true true false = .geldig := by
   decide
 
-/-! ## Alle andere rechten blijven (art. 7:338) -/
-
-/-- Wat een pachter bij een gebrek kan inroepen (art. 7:338). -/
-@[artikel "7:338"]
-inductive Pachtersrecht where
-  /-- Art. 7:339. -/
-  | herstel
-  /-- Art. 7:340. -/
-  | vermindering
-  /-- Art. 7:341. -/
-  | schadevergoeding
-  /-- Een recht buiten deze afdeling: ontbinding wegens een tekortkoming (art. 6:265). -/
-  | ontbinding
-  deriving DecidableEq, Repr
-
-/-- Art. 7:338: de rechten uit deze afdeling en die daarbuiten bestaan naast elkaar, elk op zijn eigen voorwaarden. `herstel`: de tekortkoming in de herstelplicht. -/
-@[artikel "7:338"]
-def art7_338_rechten (g : Gebrekfeiten) (s : Schadefeiten) (herstel : Tekortkoming) (op : Dag) (gerechtvaardigd : Bool) : List Pachtersrecht :=
-  (if art7_339_plicht g true false false then [.herstel] else []) ++ (if art7_340_aanspraak g then [.vermindering] else []) ++ (if art7_341_schadeplicht g s then [.schadevergoeding] else []) ++
-    (if art7_339_plicht g true false false && herstel.magOntbinden op gerechtvaardigd then [.ontbinding] else [])
-
-/-- **Een pachter met een lekkende stal hoeft niet te kiezen**: herstel, een lagere pacht, schadevergoeding en ontbinding kunnen naast elkaar. Is de verpachter nog niet in verzuim, dan ontbreekt alleen de ontbinding. Een kleine herstelling geeft hem niets. -/
-theorem art7_338_naastElkaar :
-    let g : Gebrekfeiten := { genotNietVerwacht := true }
-    let s : Schadefeiten := { schadeDoorGebrek := true, naAangaan := true, toerekenbaar := true }
-    let h : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 114] }
-    art7_338_rechten g s h 130 true = [.herstel, .vermindering, .schadevergoeding, .ontbinding] ∧ art7_338_rechten g s h 114 true = [.herstel, .vermindering, .schadevergoeding] ∧
-    art7_338_rechten g {} h 130 true = [.herstel, .vermindering, .ontbinding] ∧ art7_338_rechten { g with genotNietVerwacht := false } s h 130 true = [] := by decide
-
 /-! ## De ontbinding bij een gebrek dat het genot geheel onmogelijk maakt (art. 7:343) -/
 
 /-- Art. 7:343 lid 1: bevoegd tot ontbinden zijn zowel de pachter als de verpachter, als een gebrek dat de verpachter ingevolge art. 7:339
@@ -452,6 +423,43 @@ theorem art7_343_gevolgen :
     art7_343_lid2_omvat (art7_341_schadeplicht g s) true = true ∧
     art7_343_lid2_omvat (art7_341_schadeplicht g { s with toerekenbaar := false }) true = false := by
   decide
+
+/-! ## Alle andere rechten blijven (art. 7:338) -/
+
+/-- Wat een pachter bij een gebrek kan inroepen (art. 7:338). -/
+@[artikel "7:338"]
+inductive Pachtersrecht where
+  /-- Art. 7:339 lid 1. -/
+  | herstel
+  /-- Art. 7:339 lid 3: zelf herstellen en de kosten verhalen. -/
+  | zelfHerstellen
+  /-- Art. 7:343 lid 1: ontbinding als herstel niet hoeft en het genot geheel onmogelijk is. -/
+  | ontbinding343
+  /-- Art. 7:340. -/
+  | vermindering
+  /-- Art. 7:341. -/
+  | schadevergoeding
+  /-- Een recht buiten deze afdeling: ontbinding wegens een tekortkoming (art. 6:265). -/
+  | ontbinding
+  deriving DecidableEq, Repr
+
+/-- Art. 7:338: de rechten uit deze afdeling en die daarbuiten bestaan naast elkaar, elk op zijn eigen voorwaarden. `herstel`: de tekortkoming in de
+herstelplicht; `onmogelijk`: herstel is onmogelijk; `genotWeg`: het genot is geheel onmogelijk. -/
+@[artikel "7:338"]
+def art7_338_rechten (g : Gebrekfeiten) (s : Schadefeiten) (herstel : Tekortkoming) (op : Dag) (gerechtvaardigd : Bool) (onmogelijk : Bool := false) (genotWeg : Bool := false) : List Pachtersrecht :=
+  (if art7_339_plicht g true onmogelijk false then [.herstel] else []) ++ (if art7_339_plicht g true onmogelijk false && herstel.inVerzuim op then [.zelfHerstellen] else []) ++ (if art7_340_aanspraak g then [.vermindering] else []) ++ (if art7_341_schadeplicht g s then [.schadevergoeding] else []) ++
+    (if art7_343_lid1_bevoegd g onmogelijk false genotWeg then [.ontbinding343] else []) ++
+    (if art7_339_plicht g true onmogelijk false && herstel.magOntbinden op gerechtvaardigd then [.ontbinding] else [])
+
+/-- **Een pachter met een lekkende stal hoeft niet te kiezen**: herstel, een lagere pacht, schadevergoeding en ontbinding kunnen naast elkaar. Is de verpachter nog niet in verzuim, dan ontbreekt alleen de ontbinding. Zonder gebrek heeft hij niets, en bij
+een kleine herstelling geen herstel en geen lagere pacht. Is herstel onmogelijk, dan kan hij wel ontbinden als het genot helemaal weg is (7:343). -/
+theorem art7_338_naastElkaar :
+    let g : Gebrekfeiten := { genotNietVerwacht := true }
+    let s : Schadefeiten := { schadeDoorGebrek := true, naAangaan := true, toerekenbaar := true }
+    let h : Tekortkoming := { opeisbaar := 100, oorzaak := { schuld := true }, gronden := [.termijn 114] }
+    art7_338_rechten g s h 130 true = [.herstel, .zelfHerstellen, .vermindering, .schadevergoeding, .ontbinding] ∧ art7_338_rechten g s h 114 true = [.herstel, .vermindering, .schadevergoeding] ∧
+    art7_338_rechten g {} h 130 true = [.herstel, .zelfHerstellen, .vermindering, .ontbinding] ∧ art7_338_rechten { g with kleineHerstelling := true } {} h 130 true = [] ∧
+    art7_338_rechten g {} h 130 true true true = [.vermindering, .ontbinding343] ∧ art7_338_rechten g {} h 130 true true = [.vermindering] ∧ art7_338_rechten { g with genotNietVerwacht := false } s h 130 true = [] := by decide
 
 /-! ## De vrijwaring tegen derden (art. 7:344) -/
 

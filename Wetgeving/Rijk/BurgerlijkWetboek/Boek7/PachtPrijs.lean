@@ -267,8 +267,8 @@ landinrichting, reconstructie of herinrichting zijn of zullen worden opgelegd, t
 de genoemde regeling waaronder de last is opgelegd; `none` als geen van die regelingen. `tenDele`: het beding legt een deel bij de
 pachter, niet het geheel (lezing 14). Voor landinrichting op grond van de Omgevingswet (art. 12.3) gaat het om de lasten die de
 eigenaar treffen: de kosten van herverkaveling en de omslag over de eigenaren (art. 13.9 lid 2 en 4), met de heffing van art. 13.10.
-Die artikelen staan niet in Lean; zie de `vereist`-regels hieronder. `r` is het regime van 7:395 tot en met 7:397: bij een perceel van ten hoogste een hectare geldt 7:329 niet, maar 7:328 ook
-niet, dus daar beperkt niets zo'n beding. -/
+Die artikelen staan niet in Lean; zie de `vereist`-regels hieronder. `r` is het regime van 7:395 tot en met 7:397: bij een perceel van ten hoogste een hectare geldt 7:329 niet; dan
+blijft het verbod van 7:399a over (`art7_399a_lastenbeding` in `PachtBijzonder.lean`). -/
 @[artikel "7:329"]
 def art7_329_bedingGedekt (r : Pachtregime) (regime : Option Lastenregime329) (tenDele : Bool) : Bool :=
   r.geldt { artikel := 329 } && regime.isSome && tenDele
@@ -284,7 +284,8 @@ theorem art7_329_tenDele :
     art7_329_bedingGedekt .gewoon none true = false := by
   decide
 
-/-- **Het beding van 7:329 bestaat ook bij bieten en onder 7:397.** Alleen bij een hectare geldt het artikel niet; daar mag het beding toch, omdat 7:328 er de tegenprestatie niet beperkt. -/
+/-- **Het beding van 7:329 bestaat ook bij bieten en onder 7:397.** Alleen bij een hectare geldt het artikel niet. 7:328 beperkt de tegenprestatie daar niet, maar 7:399a geldt er wel, en dat maakt
+het beding nietig (`art7_399a_waterschap`). -/
 theorem art7_329_losLand :
     vijfRegimes.map (art7_329_bedingGedekt · (some .landinrichting) true) = [true, false, true, true, true] ∧
     (∀ r ∈ vijfRegimes, art7_329_bedingGedekt r (some .landinrichting) true = false →
