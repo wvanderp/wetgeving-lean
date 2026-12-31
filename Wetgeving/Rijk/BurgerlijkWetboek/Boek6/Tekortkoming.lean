@@ -77,8 +77,8 @@ theorem art6_82_schriftelijk (b : Bezorging) (u z : Dag) (r : Bool) (v : Verklar
 /-- **Wat een ingebrekestelling nodig heeft.** Een bezorgde aanmaning werkt alleen schriftelijk (of bij exploit), met een redelijke termijn die bij ontvangst nog niet om is. Zonder termijn kan het ook, maar alleen schriftelijk en als nakomen
 tijdelijk niet kan of aanmanen nutteloos is; dan begint het verzuim meteen. -/
 theorem art6_82_eisen (v : Verklaringsvorm) (b u : Dag) (r t n : Bool) :
-    ((Ingebrekestelling.aanmaning v ⟨some b, b, false, none⟩ u r).verzuimVanaf = some (u + 1) ↔ (v = .schriftelijk ∨ v = .exploit) ∧ r = true ∧ b ≤ u) ∧
-    ((Ingebrekestelling.aansprakelijkstelling v ⟨some b, b, false, none⟩ t n).verzuimVanaf = some b ↔ (v = .schriftelijk ∨ v = .exploit) ∧ (t = true ∨ n = true)) := by
+    ((Ingebrekestelling.aanmaning v ⟨some b, b, false, none⟩ u r).verzuimVanaf = some (u + 1) ↔ (v = .schriftelijk ∨ v = .exploit ∨ v = .notarieleAkte) ∧ r = true ∧ b ≤ u) ∧
+    ((Ingebrekestelling.aansprakelijkstelling v ⟨some b, b, false, none⟩ t n).verzuimVanaf = some b ↔ (v = .schriftelijk ∨ v = .exploit ∨ v = .notarieleAkte) ∧ (t = true ∨ n = true)) := by
   cases v <;> cases r <;> cases t <;> cases n <;> simp [Ingebrekestelling.verzuimVanaf, Bezorging.werktOp, Verklaringsvorm.voldoet]
 
 /-- Waardoor de schuldenaar in verzuim komt. -/
@@ -369,7 +369,7 @@ theorem art6_87_schadeplichtig (t : Tekortkoming) (v : Verklaringsvorm) (m d : D
     cases hh : t.onmogelijk with
     | none => rfl
     | some o => simp_all [Option.filter]
-  simp only [Tekortkoming.omgezet, Bezorging.werktOp, Bool.false_eq_true, ite_false, Option.any_none, Option.bind_some, Option.any_some, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
+  simp only [Tekortkoming.omgezet, Bezorging.werktOp, Bool.false_eq_true, ite_false, Option.any_none, Option.any_some, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨_, h⟩, _⟩, _⟩ := h
   cases h with
   | inl h =>

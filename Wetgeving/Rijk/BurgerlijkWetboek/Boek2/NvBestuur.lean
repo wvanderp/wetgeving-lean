@@ -696,11 +696,11 @@ def Wegmaking.vernietigdVoor (w : Wegmaking) (aansprakelijk : Bool) (waarde onve
     art3_45_omvang waarde onverhaalbaar else 0
 
 /-- Art. 2:138 lid 9, tweede zin: hetzelfde tegenover een derde die het goed daarna kreeg; art. 3:45 lid 5 beschermt hem
-als hij te goeder trouw was en betaalde, of niet meer gebaat is. -/
+als hij te goeder trouw was en betaalde, of voor zover hij aantoont bij het opeisen niet gebaat te zijn. -/
 @[artikel "2:138" 9]
 def Wegmaking.vernietigdTegenDerde (w : Wegmaking) (aansprakelijk : Bool) (waarde onverhaalbaar : Nat)
-    (teGoederTrouw omNiet nietGebaatBewezen : Bool) : Nat :=
-  if art3_45_derdeHoudt teGoederTrouw omNiet nietGebaatBewezen then 0 else w.vernietigdVoor aansprakelijk waarde onverhaalbaar
+    (teGoederTrouw omNiet : Bool) (opgeeistOp : Dag) (aangetoondNietGebaat : Dag → Nat) : Nat :=
+  min (w.vernietigdVoor aansprakelijk waarde onverhaalbaar) (waarde - art3_45_derdeHoudt teGoederTrouw omNiet waarde opgeeistOp aangetoondNietGebaat)
 
 /-- **Het huis snel aan je partner verkopen helpt niet**, en anders dan bij de gewone pauliana (art. 3:45) hoeft de
 curator dan niets te bewijzen over wat die partner wist. Bij een gift hoeft dat ook volgens art. 3:45 niet. Een derde
@@ -713,11 +713,11 @@ theorem art2_138_huisWeg : let f := Datum.nr ⟨2026, 9, 1⟩; let wanbeleid : B
     Wegmaking.vernietigdVoor { onverplicht := false } true 300 200 = 0 ∧
     Wegmaking.vernietigdVoor { kanNietBetalen := false } true 300 200 = 0 ∧
     Wegmaking.vernietigdVoor { verhaalVerminderd := false } true 300 200 = 0 ∧
-    Benadelingshandeling.vernietigbaar {} { bewezen := true } {} = false ∧
-    Benadelingshandeling.vernietigbaar { omNiet := true } { bewezen := true } {} = true ∧
-    Wegmaking.vernietigdTegenDerde {} true 300 200 true false false = 0 ∧
-    Wegmaking.vernietigdTegenDerde {} true 300 200 true true false = 200 ∧
-    Wegmaking.vernietigdTegenDerde {} true 300 200 false false false = 200 ∧
+    Benadelingshandeling.vernietigbaar { verrichtOp := f - 1, ingeroepenOp := f } { bewezen := true } {} = false ∧
+    Benadelingshandeling.vernietigbaar { verrichtOp := f - 1, ingeroepenOp := f, omNiet := true } { bewezen := true } {} = true ∧
+    Wegmaking.vernietigdTegenDerde {} true 300 200 true false f (fun _ => 0) = 0 ∧
+    Wegmaking.vernietigdTegenDerde {} true 300 200 true true f (fun _ => 0) = 200 ∧ Wegmaking.vernietigdTegenDerde {} true 300 200 true true f (fun _ => 180) = 120 ∧
+    Wegmaking.vernietigdTegenDerde {} true 300 200 false false f (fun _ => 300) = 200 ∧
     art2_138_lid8_ookArt9 true true false false = true ∧ art2_138_lid8_ookArt9 false false false true = true ∧
     art2_138_lid8_ookArt9 false true true false = false := by decide +kernel
 

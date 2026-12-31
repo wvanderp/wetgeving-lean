@@ -8,7 +8,7 @@ import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Rechtshandelingen
 Bron: BWBR0005291, toestand 1 juli 2025 (`BWBR0005291_2025-07-01_0.xml`).
 <https://wetten.overheid.nl/BWBR0005291/2025-07-01>
 
-"Voor zover de wet niet anders bepaalt" verwijst naar Boek 1: minderjarigen (art. 1:234) en mensen onder curatele (art. 1:381). Een geestelijke stoornis maakt niet onbekwaam; daarvoor is art. 3:34.
+"Voor zover de wet niet anders bepaalt" verwijst vooral naar Boek 1: minderjarigen (art. 1:234) en mensen onder curatele (art. 1:381). Voor een arbeidsovereenkomst (art. 7:612) en een testament (art. 4:55) gelden eigen regels. Een geestelijke stoornis maakt niet onbekwaam; daarvoor is art. 3:34.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -23,20 +23,34 @@ inductive Handelende where
   | onderCuratele (grond : Art1_378_Grond) (handeling : Curandushandeling) (toestemming : Curatortoestemming)
   deriving DecidableEq, Repr
 
-/-- Art. 3:32 lid 1: iedere natuurlijke persoon is bekwaam, voor zover Boek 1 niet anders bepaalt. -/
+/-- Art. 3:32 lid 1: iedere natuurlijke persoon is bekwaam, "voor zover de wet niet anders bepaalt". Dat doet Boek 1. `wetAnders`: wat een bijzondere bepaling over deze handeling zegt, in beide richtingen, zoals art. 7:612 (`art7_612_bekwaam`) of
+art. 4:55 (`Testeerder.kan`); zij gaat voor. -/
 @[artikel "3:32" 1]
-def Handelende.bekwaam (h : Handelende) (soort : Handelingssoort) : Bool := match h with
+def Handelende.bekwaam (h : Handelende) (soort : Handelingssoort) (wetAnders : Option Bool := none) : Bool := wetAnders.getD <| match h with
   | .meerderjarig => true
   | .minderjarig t g hl => art1_234_bekwaam soort t g hl
   | .onderCuratele g c t => c.bekwaam g t
 
 /-- Art. 3:32 lid 2: het gebrek dat de onbekwaamheid geeft, om in `Rechtshandeling.gebreken` te zetten. -/
 @[artikel "3:32" 1, artikel "3:32" 2]
-def Handelende.gebreken (h : Handelende) (soort : Handelingssoort) : List Gebrek := if h.bekwaam soort then [] else [.onbekwaamheid]
+def Handelende.gebreken (h : Handelende) (soort : Handelingssoort) (wetAnders : Option Bool := none) : List Gebrek := if h.bekwaam soort wetAnders then [] else [.onbekwaamheid]
 
 /-- **Een kind koopt geldig een ijsje, en zonder toestemming geen scooter.** De scooterkoop is niet nietig maar vernietigbaar: de ouders kunnen haar ook laten bestaan. -/
 theorem art3_32_scooter :
     Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := (Handelende.minderjarig .geen true []).gebreken .overig } = .geldig ∧
       Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := (Handelende.minderjarig .geen false []).gebreken .overig } = .vernietigbaar := by decide
+
+/-- Art. 7:612 lid 1, eerste zin: vanaf zestien jaar is een minderjarige bekwaam om een arbeidsovereenkomst aan te gaan. `none`: jonger, dan zegt deze zin niets en geldt Boek 1. -/
+@[artikel "7:612" 1]
+def art7_612_bekwaam (geboren op : Datum) : Option Bool := if geboren.leeftijdBereikt op 16 then some true else none
+
+/-- **Een zestienjarige kan zonder zijn ouders een baan aannemen, maar geen scooter kopen.** Een dag voor zijn zestiende verjaardag is ook de arbeidsovereenkomst nog vernietigbaar, tenzij de ouders toestemming gaven. -/
+theorem art3_32_bijbaan : let kind : Handelende := .minderjarig .geen false []; let baan (op : Datum) := art7_612_bekwaam ⟨2010, 6, 1⟩ op
+    Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := kind.gebreken .overig (baan ⟨2026, 6, 1⟩) } = .geldig ∧ Rechtshandeling.geldigheid { zijdigheid := .meerzijdig, gebreken := kind.gebreken .overig (baan ⟨2026, 5, 31⟩) } = .vernietigbaar ∧
+    (Handelende.minderjarig .bepaald false []).bekwaam .overig (baan ⟨2026, 5, 31⟩) = true ∧ kind.bekwaam .overig = false := by decide +kernel
+
+/-- **Wie meerderjarig is, is bekwaam, en een andere wet kan dat ook wegnemen**: een bijzondere bepaling gaat in beide richtingen voor Boek 1. -/
+theorem art3_32_wetAnders (h : Handelende) (s : Handelingssoort) (b : Bool) : Handelende.meerderjarig.bekwaam s = true ∧ h.bekwaam s (some b) = b ∧ (Handelende.onderCuratele .toestand .gewoon .geen).bekwaam s = false :=
+  ⟨rfl, rfl, by cases s <;> decide⟩
 
 end Wetgeving.BurgerlijkWetboek

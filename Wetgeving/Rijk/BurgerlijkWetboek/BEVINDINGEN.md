@@ -154,8 +154,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Een schuldeiser kan op grond van 3:15j pas bij faillissement of schuldsanering openlegging van de administratie vorderen** (`art3_15j_schuldeiser`).
 - **3:21 lid 2 regelt niet wie voorgaat** bij onverenigbare rechten uit stukken die tegelijk zijn aangeboden, op dezelfde dag zijn opgemaakt en niet allebei notarieel zijn (`art3_21_gat`).
-- **3:40 lid 2 beperkt de vernietigbaarheid tot meerzijdige handelingen.** Een eenzijdige handeling in strijd met een beschermende bepaling is nietig, tenzij uit de strekking iets anders volgt (`art3_40_eenzijdig`).
-- **Een volle neef valt buiten het bewijsvermoeden van 3:46, een oom of tante niet** (`art3_46_neef`).
 - **3:52 kent geen uiterste termijn** voor wie het bedrog niet ontdekt (`art3_52_geenUiterste`). De termijn kan wel aflopen terwijl de beschermde nog minderjarig is (`art3_52_ouderWistHet`).
 - **3:74 noemt faillissement niet** bij de volmacht die niet eindigt (`art3_74_faillissement`), en 3:78 noemt 3:61 lid 2 niet: bij andere vertegenwoordigers regelt Boek 3 de schijn van bevoegdheid dus niet (`art3_78_geenSchijn`).
 - De vijf schakelbepalingen verschillen: 3:15 en 3:326 kijken alleen naar de rechtsbetrekking, 3:15c, 3:59 en 3:79 ook naar de rechtshandeling.

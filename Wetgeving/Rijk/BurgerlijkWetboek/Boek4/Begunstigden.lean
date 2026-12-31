@@ -35,6 +35,12 @@ theorem art4_55_zestien : (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 6, 1
     (Testeerder.onderCuratele .toestand (some true)).kan = true ∧ (Testeerder.onderCuratele .toestand (some false)).kan = false ∧
     (Handelende.onderCuratele .drankOfDrugs (.gewoon .overig false) .geen).bekwaam .overig = false := by decide +kernel
 
+/-- **Art. 4:55 gaat voor Boek 1** ("voor zover de wet niet anders bepaalt", art. 3:32 lid 1): dezelfde zestienjarige is onbekwaam voor een koop en bekwaam voor een testament, toestemming van de ouders helpt een vijftienjarige niet, en wie door dementie onder curatele staat, wordt met de toestemming van de
+curator nog niet bekwaam om te testeren. -/
+theorem art4_55_naastArt3_32 : (Handelende.minderjarig .geen false []).bekwaam .overig = false ∧ (Handelende.minderjarig .geen false []).bekwaam .overig (some (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 6, 1⟩).kan) = true ∧
+    (Handelende.minderjarig .bepaald false []).bekwaam .overig (some (Testeerder.minderjarig ⟨2010, 6, 1⟩ ⟨2026, 5, 31⟩).kan) = false ∧ (Handelende.minderjarig .bepaald false []).bekwaam .overig = true ∧
+    (Handelende.onderCuratele .toestand .gewoon .handeling).bekwaam .overig = true ∧ (Handelende.onderCuratele .toestand .gewoon .handeling).bekwaam .overig (some (Testeerder.onderCuratele .toestand none).kan) = false := by decide +kernel
+
 /-- Art. 4:55 lid 3: de staat bij het maken telt, niet die bij het overlijden: het gebrek van een te vroeg gemaakt testament, met het gevolg van art. 3:32 lid 2. -/
 @[artikel "4:55" 3]
 def Testeerder.geldigheid (bijMaken _bijOverlijden : Testeerder) : Geldigheid := if bijMaken.kan then .geldig else Gebrek.onbekwaamheid.gevolg .eenzijdigOngericht

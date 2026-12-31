@@ -42,10 +42,10 @@ structure Keuzeverklaring where
   deriving DecidableEq, Repr
 
 /-- Art. 4:190 lid 2–4 en 4:191 lid 1: werkt de verklaring? Een verbod van de erflater telt niet: hij "kan de erfgenamen in hun keuze niet beperken". Terugkomen op een keuze kan niet; alleen wie zuiver aanvaardde, kan met een machtiging alsnog beneficiair aanvaarden. Over wat later door een vervulde
-voorwaarde opkomt, kan "een erfgenaam die reeds aanvaard heeft" apart kiezen. -/
+voorwaarde opkomt, kan "een erfgenaam die reeds aanvaard heeft" apart kiezen. Lid 3 is een wet die een voorwaarde of tijdsbepaling uitsluit (art. 3:38 lid 1). -/
 @[artikel "4:190" 2, artikel "4:190" 3, artikel "4:190" 4, artikel "4:191" 1, artikel "4:194" 1, artikel "4:194a" 1]
 def Keuzeverklaring.geldig (k : Keuzeverklaring) : Bool :=
-  k.naOpenvallen && !k.voorwaardelijk && k.terGriffie &&
+  k.naOpenvallen && art3_38_toegestaan k.voorwaardelijk true false && k.terGriffie &&
     if k.aangroeiDoorVoorwaarde then !k.aangroeiAlGekozen && (k.alGekozen == some .zuiver || k.alGekozen == some .beneficiair)
     else !k.overDeel && (k.alGekozen.isNone || (k.machtigingAlsnogBeneficiair && k.alGekozen == some .zuiver && k.keuze == .beneficiair))
 
