@@ -1,7 +1,10 @@
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvOverdracht
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.BvVermogen
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.EigenAandelen
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Groep
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek2.Kapitaalvennootschap
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Evenredig
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Vaststelling
 
 /-!
 # Burgerlijk Wetboek Boek 2, titel 8 afdeling 1: de geschillenregeling (art. 2:336–2:343c)
@@ -14,15 +17,15 @@ Art. 2:342a is vervallen; er is geen regel voor. De ondernemingskamer van het ge
 
 Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:336a lid 2 ("voor zover certificaten door anderen worden gehouden"): het verzoek mag voor het deel van de aandelen waarvoor de
-  voorwaarde geldt. `Verzoeker.mag` geeft dat aantal. Een beheerder vraagt voor zijn beheerde aandelen, of niet: de instemming is er of niet.
+  voorwaarde geldt. `Verzoeker.mag` geeft dat aantal. Een beheerder vraagt het voor de beheerde aandelen waarvoor is ingestemd.
 - Art. 2:337 lid 1 ("voorzover"): de afwijking wordt als geheel getoetst. Open punt: een deel dat wel kan, is niet uitgewerkt; de regels kennen
   geen onderdelen van een afwijking.
 - Art. 2:340 lid 3 ("voorzover ... tot een kennelijk onredelijke prijs"): open punt. De tekst geeft geen maat voor het onredelijke deel van de
   prijs; het beding telt geheel of niet.
-- Art. 2:343 lid 1, derde zin ("voorzover artikel 98 of 207 ... in de weg staat"): bij de nv valt alleen het nominale bedrag boven de helft van
-  het kapitaal af (art. 2:98 lid 2); `art2_343_lid1_nv` geeft het aantal dat wordt toegewezen. De overige eisen (statuten, prijs, vrije ruimte)
-  gelden voor het geheel; de prijs van het geheel blijft gelden, want de tekst geeft geen prijs per aandeel. Open punt bij de bv (art. 2:207):
-  de toets gaat over de prijs, en `art2_343_lid1_bv` blijft een Bool.
+- Art. 2:343 lid 1, derde zin ("voorzover artikel 98 of 207 ... in de weg staat"): "voorzover" gaat over het aantal aandelen: toegewezen wordt het
+  grootste aantal dat de vennootschap voor de vastgestelde prijs per aandeel mag verkrijgen (`grootsteAantal`). Andere lezing: alles of niets.
+  De grens van de helft (art. 2:98 lid 2, tweede zin) geldt alleen voor genoteerde nv's, en die vallen buiten deze afdeling (art. 2:336).
+  Bij de bv telt ook art. 2:207a mee, dat het verkrijgen van het laatste stemgerechtigde aandeel nietig maakt; dit lid noemt het niet.
 - Art. 2:336a lid 7: splitsen kan alleen als er een vordering van lid 6 is; het verzoek alleen is niet te splitsen.
 - Art. 2:338 lid 1 ("tot de dag waarop de beschikking onherroepelijk is"): het verbod geldt tot die dag, niet tot en met.
   De betekening telt mee op de dag zelf.
@@ -30,20 +33,28 @@ Gekozen lezingen, één plek. De andere lezing staat erbij.
 - Art. 2:340 lid 1: de tekst zegt niets over een hogere voorziening tegen de prijsbeschikking. Art. 2:341a lid 1 gaat ervan uit dat
   er een is; daarom is die hier open.
 - Art. 2:341a en 2:343b: de "beschikking als bedoeld in art. 2:343a lid 1" is de prijsbeschikking.
+- Art. 2:341 lid 1 en 2:341a lid 1 noemen alleen de beschikking van art. 2:340 lid 1. Zonder deskundigen staat de prijs in de beschikking van lid 2; die
+  telt hier net zo. Naar de letter was er dan geen termijn om te leveren (zie BEVINDINGEN.md).
 - Art. 2:343c lid 3, "lid 6": lid 6 van art. 2:343, niet van art. 2:343c (dat geen lid 6 heeft).
 - Art. 2:341 lid 2 en 2:343a lid 2: "onverwijld" is geen termijn en niet als termijn uitgewerkt.
-- Art. 2:343 lid 1 ("verkrijging in de weg staat"), nv en bv: de machtiging van art. 2:98 lid 4 wordt als verleend gedacht. Een verbod in de
-  statuten telt alleen als het op de dag van het verzoek gold én nog geldt. Een wijziging na het verzoek die ten nadele van de verzoeker is,
-  telt niet mee; een die hem ten goede komt, wel.
+- Art. 2:343 lid 1 ("verkrijging in de weg staat"), nv en bv: de machtiging van art. 2:98 lid 4, en "een daarmee vergelijkbaar statutair voorschrift", worden
+  als vervuld gedacht. Een verbod in de statuten telt alleen als het op de dag van het verzoek gold én nog geldt, en van de verplichte reserves telt
+  het laagste bedrag van toen en nu. Een wijziging na het verzoek ten nadele van de verzoeker telt dus niet mee; een die hem ten goede komt, wel.
 - Art. 2:341 lid 1 ("geschiedt nadat"): een verklaring of onherroepelijkheid op de dag van betekening telt mee (`≤`). De strikte lezing
   (alleen op een eerdere dag) zou `≤` vervangen door `<`; op dagniveau beslist de tekst dat niet.
 - Art. 2:341 lid 1 ("tenzij anders wordt overeengekomen"): de verdeling naar evenredigheid geldt zonder die afspraak. Met een afspraak geeft de
   wet geen verdeling (`none`).
+- Art. 2:339 lid 2: een waardebeding dat art. 2:337 lid 1 niet doorstaat, bindt ook de deskundigen niet. Lid 2 noemt die toets niet zelf.
+- "Zoveel mogelijk naar evenredigheid" (art. 2:341 en 2:343a): hele aandelen, naar beneden afgerond. Over de rest zegt de wet niets.
+- Art. 2:338 lid 1 en 2: na de toewijzing beslist alleen lid 2, zodat de levering volgens art. 2:341 niet op het verbod van lid 1 stuit.
 - Art. 2:343c lid 2 ("voorzover partijen niet eenstemmig zijn"): per aanwijzing afzonderlijk (waarderingsmaatstaf, datum, overige
   omstandigheden); `art2_343c_lid2_beslist` geeft per aanwijzing wie beslist.
 
 De regels van art. 2:343 lid 2 en 2:343c lid 3 zijn met `attribute` aan de bestaande regels gehangen; de tekst noemt die regels
 daar, niet opnieuw.
+
+Zonder eigen regel, want het zijn aanwijzingen voor de rechter zonder uitkomst om mee te rekenen: gesplitste zaken gaan verder "in de stand waarin zij
+zich bevinden" (art. 2:336a lid 7, tweede zin) en een verzoek om een voorlopige voorziening krijgt "de meeste spoed" (art. 2:338 lid 3, derde zin).
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -59,7 +70,7 @@ inductive HogereVoorziening where
 /-! ## Toepassingsbereik (art. 2:336) -/
 
 /-- Art. 2:336: deze afdeling geldt voor de bv en de nv, tenzij hun aandelen of certificaten zijn toegelaten tot de ruime kring
-(`Notering.ruim`: een gereglementeerde markt, een multilaterale handelsfaciliteit of een vergelijkbaar systeem buiten de EU). -/
+(`Notering.ruim`: een gereglementeerde markt, een multilaterale handelsfaciliteit of een vergelijkbaar systeem uit een staat die geen lidstaat is). -/
 @[artikel "2:336"]
 def art2_336_van (r : Rechtsvorm) (n : Notering) : Bool :=
   (r == .beslotenVennootschap || r == .naamlozeVennootschap) && !n.ruim
@@ -72,75 +83,119 @@ theorem art2_336_kringen : art2_336_van .naamlozeVennootschap .multilateraleHand
 
 /-! ## Uitstoting op verzoek van een derde van het kapitaal (art. 2:336a) -/
 
-/-- De verzoekers samen en het geplaatste kapitaal, beide als nominaal bedrag. -/
+/-- De verzoekers samen en het geplaatste kapitaal, beide als nominaal bedrag. Welke aandelen meetellen, zegt art. 2:24d (`Verzoekersbelang.van`). -/
 structure Verzoekersbelang where
   kapitaal : Nat
   geplaatst : Nat
   deriving DecidableEq, Repr
 
+/-- Art. 2:24d: het belang waarmee voor `artikelnummer` wordt gerekend. Aandelen zonder stem tellen niet mee, maar statutair stemloze bv-aandelen voor
+art. 2:336a lid 1 wel; art. 2:342 staat niet in die rij. `verzoekers` en `overige`: de nominale bedragen, met het stemrecht van die aandelen. -/
+@[artikel "2:24d" 1, artikel "2:24d" 2, artikel "2:336a" 1, artikel "2:342" 1]
+def Verzoekersbelang.van (artikelnummer : String) (verzoekers overige : List (Nat × StemrechtVoorTelling)) : Verzoekersbelang :=
+  let tel := fun (l : List (Nat × StemrechtVoorTelling)) => ((l.filter fun a => a.2.teltMee artikelnummer).map (·.1)).sum
+  { kapitaal := tel verzoekers, geplaatst := tel verzoekers + tel overige }
+
 /-- Art. 2:336a lid 1 en 2:342 lid 1: de verzoekers verschaffen samen ten minste een derde van het geplaatste kapitaal. -/
 @[artikel "2:336a" 1, artikel "2:342" 1]
 def art2_336a_lid1_derde (v : Verzoekersbelang) : Bool := decide (v.geplaatst ≤ 3 * v.kapitaal)
 
-/-- Art. 2:336a lid 1: de ondernemingskamer kan bevelen dat een aandeelhouder zijn aandelen overdraagt (art. 2:341) als de verzoekers
-een derde hebben en zijn gedragingen het belang van de vennootschap zodanig schaden dat zijn aandeelhouderschap in redelijkheid niet
-kan worden geduld. `zodanigOnduldbaar` is dat oordeel: invoer, geen berekening. -/
-@[artikel "2:336a" 1]
-def art2_336a_lid1_bevelen (v : Verzoekersbelang) (zodanigOnduldbaar : Bool) : Bool :=
-  art2_336a_lid1_derde v && zodanigOnduldbaar
+/-- **Statutair stemloze bv-aandelen tellen mee voor de uitstoting (2:336a lid 1), maar niet voor het stemrecht (2:342 lid 1).** Wie er 40 van de 100
+heeft, kan het eerste vragen en het tweede niet. -/
+theorem art2_336a_342_stemloos : let v := fun a => Verzoekersbelang.van a [(40, .statutairStemloosBv)] [(60, .stemgerechtigd)]
+    art2_336a_lid1_derde (v "336a lid 1") = true ∧ art2_336a_lid1_derde (v "342 lid 1") = false := by decide
 
 /-- Wie het verzoek van art. 2:336a lid 1 indient. -/
 @[artikel "2:336a" 2]
 inductive Verzoeker where
   /-- De vennootschap of een dochter van haar. -/
   | vennootschapOfDochter
-  /-- Een houder van aandelen waarvan de vennootschap of een dochter certificaten houdt. `anderenHouden`: het aantal aandelen waarvan de certificaten bij anderen berusten. -/
+  /-- De houder van aandelen waarvan de vennootschap of een dochter certificaten houdt. `anderenHouden`: het aantal van die aandelen waarvan de certificaten bij anderen berusten. -/
   | certificatenBijVennootschap (anderenHouden : Nat)
-  /-- Een aandeelhouder ten titel van beheer. `certificaathoudersVooraf`: de certificaathouders hebben vooraf ingestemd. -/
-  | beheerder (certificaathoudersVooraf : Bool)
-  /-- Ieder ander. -/
+  /-- Een aandeelhouder ten titel van beheer. `vooraf`: het aantal door hem beheerde aandelen waarvoor "de desbetreffende certificaathouders" tevoren hebben ingestemd. -/
+  | beheerder (vooraf : Nat)
+  /-- Iedere andere aandeelhouder. -/
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 2:336a lid 2: de vennootschap of een dochter vraagt het nooit. Wie certificaten heeft die niet alleen bij de vennootschap of een
-dochter berusten, vraagt het voor zover die van anderen zijn. Een beheerder vraagt het alleen voor de aandelen die hij beheert, en alleen
-met instemming van de certificaathouders. `aantal`: voor hoeveel aandelen de verzoeker het vraagt. Uitkomst: voor hoeveel het mag (zie de kop). -/
+/-- Art. 2:336a lid 2: de vennootschap of een dochter vraagt het nooit. Wie aandelen houdt waarvan de vennootschap of een dochter certificaten
+heeft, vraagt het voor zover die certificaten van anderen zijn. Een beheerder vraagt het alleen voor de aandelen die hij beheert, en alleen
+als de certificaathouders van die aandelen tevoren hebben ingestemd. `aantal`: voor hoeveel aandelen de verzoeker het vraagt. Uitkomst: voor hoeveel het mag (zie de kop). -/
 @[artikel "2:336a" 2]
 def Verzoeker.mag : Verzoeker → Nat → Nat
   | .vennootschapOfDochter, _ => 0
   | .certificatenBijVennootschap anderenHouden, aantal => min anderenHouden aantal
-  | .beheerder vooraf, aantal => if vooraf then aantal else 0
+  | .beheerder vooraf, aantal => min vooraf aantal
   | .ander, aantal => aantal
+
+/-- Art. 2:336a lid 1: de ondernemingskamer kan bevelen dat een aandeelhouder zijn aandelen overdraagt (art. 2:341) als de verzoekers een derde hebben,
+lid 2 het verzoek toelaat, en zijn gedragingen het belang van de vennootschap zodanig schaden "of hebben geschaad" dat zijn aandeelhouderschap in
+redelijkheid niet kan worden geduld. `zodanigOnduldbaar` is dat oordeel: invoer. `aantal`: het aantal aandelen waarvoor `z` het vraagt. -/
+@[artikel "2:336a" 1, artikel "2:336a" 2]
+def art2_336a_lid1_bevelen (v : Verzoekersbelang) (z : Verzoeker) (aantal : Nat) (zodanigOnduldbaar : Bool) : Bool :=
+  decide (0 < z.mag aantal) && art2_336a_lid1_derde v && zodanigOnduldbaar
 
 /-- Hoe de verweerders worden opgeroepen. -/
 inductive Oproepvorm where
-  /-- Bij dagvaarding, zoals art. 271 Rv gewoon is. -/
-  | dagvaarding
+  /-- Door de griffier bij gewone brief, zoals art. 271 Rv voorschrijft. -/
+  | gewoneBrief
   /-- Bij exploot, zoals art. 2:336a lid 3 voorschrijft. -/
   | exploot
   deriving DecidableEq, Repr
 
-/-- Art. 2:336a lid 3: de ondernemingskamer beveelt in ieder geval de oproeping van de verweerders, bij exploot en niet bij dagvaarding.
+/-- Art. 2:336a lid 3: de ondernemingskamer beveelt in ieder geval de oproeping van de verweerders, bij exploot en niet bij brief van de griffier.
 `verweerders`: het aantal. Zonder verweerders is er niemand om op te roepen (`none`). -/
 @[artikel "2:336a" 3]
 def art2_336a_lid3_oproep (verweerders : Nat) : Option Oproepvorm :=
   if 0 < verweerders then some .exploot else none
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "271" voor art2_336a_lid3_oproep omdat "lid 3 wijkt af van de dagvaarding"
+vereist WetboekVanBurgerlijkeRechtsvordering art "271" voor art2_336a_lid3_oproep omdat "lid 3 wijkt af van de oproeping door de griffier bij gewone brief"
 vereist WetboekVanBurgerlijkeRechtsvordering art "279" voor art2_336a_lid3_oproep omdat "onverminderd art. 279 Rv"
 
-/-- Art. 2:336a lid 4: iedere belanghebbende kan een verweerschrift indienen tot een door de ondernemingskamer bepaald tijdstip voor de
-aanvang van de mondelinge behandeling. `opTijd`: het is op of voor dat tijdstip ingediend. -/
+/-- Art. 2:336a lid 4: iedere belanghebbende kan een verweerschrift indienen "tot een door de ondernemingskamer bepaald tijdstip voorafgaand aan de
+aanvang van de mondelinge behandeling". `ingediend`, `tijdstip` en `aanvang`: momenten, bijvoorbeeld in minuten. Een tijdstip dat niet voor de aanvang
+ligt, is geen geldige grens. -/
 @[artikel "2:336a" 4]
-def art2_336a_lid4_verweerschrift (belanghebbende opTijd : Bool) : Bool := belanghebbende && opTijd
+def art2_336a_lid4_verweerschrift (belanghebbende : Bool) (ingediend tijdstip aanvang : Nat) : Bool :=
+  belanghebbende && decide (tijdstip < aanvang) && decide (ingediend < tijdstip)
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "282" lid 1 voor art2_336a_lid4_verweerschrift omdat "lid 4 wijkt af van de termijn voor het verweerschrift"
 
-/-- Art. 2:336a lid 5 en 2:343 lid 5: de ondernemingskamer kan haar beslissing voor een termijn aanhouden als blijkt dat de vennootschap
-of aandeelhouders maatregelen toezeggen die het nadeel zoveel mogelijk ongedaan maken of beperken. `toegezegdEnGeschikt`: dat oordeel,
-invoer. -/
-@[artikel "2:336a" 5, artikel "2:343" 5]
-def art2_336a_lid5_aanhouden (toegezegdEnGeschikt : Bool) : Bool := toegezegdEnGeschikt
+/-- Wie op zich neemt maatregelen te treffen (art. 2:336a lid 5 en 2:343 lid 5). -/
+inductive Maatregelnemer where
+  | vennootschap
+  /-- Een andere aandeelhouder dan wie de uittreding van art. 2:343 vraagt. -/
+  | medeAandeelhouder
+  /-- De aandeelhouder die de uittreding vraagt. -/
+  | uittreder
+  | buitenstaander
+  deriving DecidableEq, Repr
+
+/-- Wiens nadeel de maatregelen zoveel mogelijk ongedaan maken of beperken. -/
+inductive Benadeelde where
+  | vennootschap
+  | uittreder
+  deriving DecidableEq, Repr
+
+/-- Art. 2:336a lid 5: de ondernemingskamer kan haar beslissing aanhouden, voor een termijn die zij bepaalt, als de vennootschap of een of meer
+aandeelhouders maatregelen op zich nemen die "het nadeel dat de vennootschap lijdt" zoveel mogelijk ongedaan maken of beperken. -/
+@[artikel "2:336a" 5]
+def art2_336a_lid5_aanhouden (door : Maatregelnemer) (beperktNadeelVan : List Benadeelde) : Bool :=
+  door != .buitenstaander && beperktNadeelVan.contains .vennootschap
+
+/-- Art. 2:343 lid 5: bij uittreding gaat het om "het nadeel dat de aandeelhouder lijdt", en om maatregelen van de vennootschap of van
+mede-aandeelhouders. -/
+@[artikel "2:343" 5]
+def art2_343_lid5_aanhouden (door : Maatregelnemer) (beperktNadeelVan : List Benadeelde) : Bool :=
+  (door == .vennootschap || door == .medeAandeelhouder) && beperktNadeelVan.contains .uittreder
+
+/-- **Bij uitstoting telt het nadeel van de vennootschap, bij uittreding dat van de aandeelhouder.** Wie alleen het ene beperkt, krijgt in de andere
+procedure geen aanhouding, en wie zelf wil uittreden kan haar niet met eigen maatregelen uitlokken. -/
+theorem art2_336a_343_aanhouden : art2_336a_lid5_aanhouden .vennootschap [.vennootschap] = true ∧
+    art2_336a_lid5_aanhouden .medeAandeelhouder [.vennootschap] = true ∧ art2_336a_lid5_aanhouden .vennootschap [.uittreder] = false ∧
+    art2_336a_lid5_aanhouden .buitenstaander [.vennootschap] = false ∧ art2_343_lid5_aanhouden .vennootschap [.uittreder] = true ∧
+    art2_343_lid5_aanhouden .medeAandeelhouder [.uittreder] = true ∧ art2_343_lid5_aanhouden .vennootschap [.vennootschap] = false ∧
+    art2_343_lid5_aanhouden .uittreder [.uittreder] = false ∧ art2_343_lid5_aanhouden .buitenstaander [.uittreder] = false := by decide
 
 /-- Art. 2:336a lid 6: de ondernemingskamer behandelt ook vorderingen die samenhangen met de gedragingen van lid 1, tussen dezelfde partijen
 of tussen een van hen en de vennootschap. Die kunnen met een verzoekschrift worden ingediend. -/
@@ -154,7 +209,7 @@ te splitsen (lezing, zie de kop). `oordeel`: invoer. -/
 @[artikel "2:336a" 7]
 def art2_336a_lid7_splitsen (vorderingLid6 oordeel : Bool) : Bool := vorderingLid6 && oordeel
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "71" lid 4 voor art2_336a_lid7_splitsen omdat "de gesplitste zaken gaan verder in de stand waarin zij zijn"
+vereist WetboekVanBurgerlijkeRechtsvordering art "71" lid 4 voor art2_336a_lid7_splitsen omdat "de beslissing tot splitsing vermeldt hoe partijen verschijnen en welk griffierecht zij betalen"
 
 /-- **Een derde is precies een derde: 33 van de 100 is te weinig, 34 genoeg, en 100 van 300 ook.** -/
 theorem art2_336a_derde : art2_336a_lid1_derde ⟨33, 100⟩ = false ∧ art2_336a_lid1_derde ⟨34, 100⟩ = true ∧
@@ -162,14 +217,14 @@ theorem art2_336a_derde : art2_336a_lid1_derde ⟨33, 100⟩ = false ∧ art2_33
 
 /-- **De vennootschap en haar dochter vragen het nooit; een beheerder alleen voor zijn beheerde aandelen en met instemming van de
 certificaathouders. Bij certificaten van anderen mag het verzoek voor zover die van anderen zijn, en niet voor meer aandelen dan gevraagd.** -/
-theorem art2_336a_verzoeker : Verzoeker.mag .vennootschapOfDochter 10 = 0 ∧ Verzoeker.mag (.beheerder false) 10 = 0 ∧
-    Verzoeker.mag (.beheerder true) 10 = 10 ∧ Verzoeker.mag (.certificatenBijVennootschap 0) 10 = 0 ∧
+theorem art2_336a_verzoeker : Verzoeker.mag .vennootschapOfDochter 10 = 0 ∧ Verzoeker.mag (.beheerder 0) 10 = 0 ∧
+    Verzoeker.mag (.beheerder 10) 10 = 10 ∧ Verzoeker.mag (.beheerder 6) 10 = 6 ∧ Verzoeker.mag (.certificatenBijVennootschap 0) 10 = 0 ∧
     Verzoeker.mag (.certificatenBijVennootschap 4) 10 = 4 ∧ Verzoeker.mag (.certificatenBijVennootschap 12) 10 = 10 := by decide
 
 /-! ## Afwijken van de regeling (art. 2:337) -/
 
-/-- Art. 2:337 lid 1: een afwijking in de statuten of een overeenkomst van deze afdeling werkt niet, voor zover zij de overdracht
-onmogelijk of uiterst bezwaarlijk maakt. `maaktOnmogelijkOfBezwaarlijk`: dat is het geval. Lezing: de afwijking wordt als geheel getoetst. -/
+/-- Art. 2:337 lid 1: op een afwijking van deze afdeling in de statuten of een overeenkomst "kan ... geen beroep worden gedaan", voor zover zij de
+overdracht onmogelijk of uiterst bezwaarlijk maakt. Zij is dus niet nietig, maar niet in te roepen. `maaktOnmogelijkOfBezwaarlijk`: dat is het geval. Lezing: de afwijking wordt als geheel getoetst. -/
 @[artikel "2:337" 1]
 def art2_337_lid1_werkt (maaktOnmogelijkOfBezwaarlijk : Bool) : Bool := !maaktOnmogelijkOfBezwaarlijk
 
@@ -209,10 +264,10 @@ def art2_338_lid1_okToestemming (verzoekersWeigeren verzocht redelijkBelang : Bo
 @[artikel "2:338" 1]
 def art2_338_lid1_hogereVoorziening : HogereVoorziening := .uitgesloten
 
-/-- Art. 2:338 lid 2: na toewijzing kan de verweerder de aandelen alleen overdragen met inachtneming van art. 2:339 tot en met 2:341.
-`volgensAfdeling`: de overdracht gaat zo. -/
+/-- Art. 2:338 lid 1 en 2: of de verweerder zijn aandelen kan overdragen. Voor de toewijzing beslist het verbod van lid 1 (`verbod`); daarna kan het
+"slechts ... met inachtneming van de artikelen 339 tot en met 341" (`volgensAfdeling`), ook als de verzoekers iets anders goedvinden. -/
 @[artikel "2:338" 2]
-def art2_338_lid2_overdracht (toegewezen volgensAfdeling : Bool) : Bool := !toegewezen || volgensAfdeling
+def art2_338_lid2_overdracht (verbod toegewezen volgensAfdeling : Bool) : Bool := if toegewezen then volgensAfdeling else !verbod
 
 /-- Art. 2:338 lid 3: de ondernemingskamer kan een voorlopige voorziening treffen, die werkt tot het tijdstip van de overdracht.
 `overdracht`: die dag, als zij al bekend is. -/
@@ -232,17 +287,19 @@ theorem art2_338_verbod : let b : Option Dag := some 10
     art2_338_lid1_verbod b o 15 (art2_338_lid1_okToestemming true true true) = false ∧
     art2_338_lid1_verbod b o 15 (art2_338_lid1_okToestemming false true true) = true ∧
     art2_338_lid1_okToestemming true false true = false ∧
-    art2_338_lid2_overdracht true false = false ∧ art2_338_lid2_overdracht false false = true := by decide
+    art2_338_lid2_overdracht false true false = false ∧ art2_338_lid2_overdracht true true true = true ∧
+    art2_338_lid2_overdracht (art2_338_lid1_verbod b o 15 false) false false = false ∧
+    art2_338_lid2_overdracht (art2_338_lid1_verbod b o 15 true) false false = true := by decide
 
 /-! ## De deskundigen en de waarde (art. 2:339) -/
 
 /-- Art. 2:339 lid 1: bij toewijzing benoemt de ondernemingskamer een of meer deskundigen die schriftelijk over de prijs berichten. Dat
-moet, tenzij lid 3 het achterwege laat (`zonderUitzondering`). `aantal`: het aantal benoemde deskundigen. De artikelen 186 tot en met
+moet, tenzij de ondernemingskamer het volgens lid 3 achterwege laat (`achterwege`). `aantal`: het aantal benoemde deskundigen. De artikelen 186 tot en met
 191 Rv zijn voor het overige van overeenkomstige toepassing, tenzij de aard van de zaak zich daartegen verzet; de artikelen 2:351 en 2:352
 gelden zonder dat voorbehoud. -/
 @[artikel "2:339" 1]
-def art2_339_lid1_deskundigen (toegewezen zonderUitzondering : Bool) (aantal : Nat) : Bool :=
-  !toegewezen || zonderUitzondering || decide (1 ≤ aantal)
+def art2_339_lid1_deskundigen (toegewezen achterwege : Bool) (aantal : Nat) : Bool :=
+  !toegewezen || achterwege || decide (1 ≤ aantal)
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "186" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
 vereist WetboekVanBurgerlijkeRechtsvordering art "187" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
@@ -250,7 +307,7 @@ vereist WetboekVanBurgerlijkeRechtsvordering art "188" voor art2_339_lid1_deskun
 vereist WetboekVanBurgerlijkeRechtsvordering art "189" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
 vereist WetboekVanBurgerlijkeRechtsvordering art "190" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
 vereist WetboekVanBurgerlijkeRechtsvordering art "191" voor art2_339_lid1_deskundigen omdat "deskundigen, overeenkomstig toegepast"
--- Art. 2:351 en 2:352 (inzage door de deskundigen en bevelen daarbij) hebben nog geen regel, want zij staan in deze regeling zelf. De koppeling komt in afdeling 2 van deze titel; zie de README van het BW.
+-- Art. 2:351 en 2:352 (bevoegdheden van de deskundigen) staan in Enquete.lean; die regels dragen daar ook het label van 2:339 lid 1.
 
 /-- Art. 2:339 lid 1: tegen de benoeming van deskundigen staat geen hogere voorziening open. -/
 @[artikel "2:339" 1]
@@ -274,7 +331,7 @@ en zonder maatstaf blijft de benoeming verplicht. Lezing met "en" zou de overeen
 theorem art2_339_lid3_of : art2_339_lid3_zonderDeskundigen true false false = true ∧
     art2_339_lid3_zonderDeskundigen false true true = true ∧ art2_339_lid3_zonderDeskundigen false true false = false ∧
     art2_339_lid3_zonderDeskundigen false false true = false ∧ art2_339_lid1_deskundigen true false 0 = false ∧
-    art2_339_lid1_deskundigen true true 0 = true := by decide
+    art2_339_lid1_deskundigen true (art2_339_lid3_zonderDeskundigen true false false) 0 = true := by decide
 
 /-! ## De prijs en de kosten (art. 2:340) -/
 
@@ -285,7 +342,16 @@ inductive Geschilkostendrager where
   | vennootschap
   deriving DecidableEq, Repr
 
-/-- Art. 2:340 lid 1: na het bericht van de deskundigen bepaalt de ondernemingskamer de prijs, en in dezelfde beschikking wie van de partijen
+/-- Art. 2:340 lid 1, eerste zin: zijn er deskundigen benoemd, dan bepaalt de ondernemingskamer de prijs pas "nadat de deskundigen hun bericht hebben
+uitgebracht". -/
+@[artikel "2:340" 1]
+def art2_340_lid1_prijsBepalen (deskundigenBenoemd berichtUitgebracht : Bool) : Bool := !deskundigenBenoemd || berichtUitgebracht
+
+/-- **Met deskundigen komt de prijs na hun bericht, en niet al in de toewijzing; zonder deskundigen staat hij in de toewijzing.** -/
+theorem art2_340_prijsmoment (bericht : Bool) : art2_340_lid1_prijsBepalen true false = false ∧ art2_340_lid1_prijsBepalen true true = true ∧
+    art2_340_lid1_prijsBepalen false bericht = true := by cases bericht <;> decide
+
+/-- Art. 2:340 lid 1, tweede tot en met vierde zin: na het bericht van de deskundigen bepaalt de ondernemingskamer de prijs, en in dezelfde beschikking wie van de partijen
 de kosten draagt. De vennootschap draagt de kosten alleen na te zijn gehoord. `dragers`: de partijen die dragen; dat zijn er ten minste één. -/
 @[artikel "2:340" 1]
 def art2_340_lid1_kosten (dragers : List Geschilkostendrager) (vennootschapGehoord : Bool) : Bool :=
@@ -320,24 +386,37 @@ theorem art2_340_kosten : art2_340_lid1_kosten [.vennootschap] false = false ∧
 
 /-! ## Overname van aandelen na de beschikking (art. 2:341 en 2:343a) -/
 
-/-- Art. 2:341 lid 1 en 2:343a lid 1, laatste zin: betekening van de beschikking telt voor de termijn alleen als de beschikking
+/-- Art. 2:341 lid 1 en 2:343a lid 1, tweede zin: betekening van de beschikking telt voor de termijn alleen als de beschikking
 uitvoerbaar bij voorraad is bij het uitspreken (`uitvoerbaarBijBeschikking`), of later alsnog zo verklaard, of als zij onherroepelijk is
 geworden. `betekend`: de dag van betekening; de andere data zijn de dag van die gebeurtenis, als zij er is. -/
-@[artikel "2:341" 1, artikel "2:343a" 1]
+@[artikel "2:341" 1, artikel "2:343a" 1, artikel "2:341" 2, artikel "2:343a" 2]
 def art2_341_343a_betekeningWerkt (betekend : Dag) (uitvoerbaarBijBeschikking : Bool) (uitvoerbaarVerklaardOp onherroepelijkOp : Option Dag) :
     Bool :=
   uitvoerbaarBijBeschikking || uitvoerbaarVerklaardOp.any (· ≤ betekend) || onherroepelijkOp.any (· ≤ betekend)
 
-/-- Art. 2:341 lid 1 en 2:343a lid 1: de aandelen worden binnen twee weken na de betekening geleverd tegen gelijktijdige betaling.
-`geleverdOp`: de dag van de levering, als die er is. -/
-@[artikel "2:341" 1, artikel "2:343a" 1]
-def art2_341_343a_levering (betekend : Dag) (geleverdOp : Option Dag) : Bool :=
-  binnenTermijn betekend (.weken 2) geleverdOp
+/-- Iets is uiterlijk op de laatste dag van de termijn gedaan; eerder dan het begin mag ook. -/
+def uiterlijkBinnen (van : Dag) (duur : AlgemeneTermijnenwet.Termijnduur) (gedaan : Option Dag) : Bool :=
+  gedaan.any fun d => (AlgemeneTermijnenwet.einddag van duur).any (d ≤ ·)
 
-/-- Art. 2:341 lid 1, laatste zin, en 2:343a lid 1, laatste zin: wie in het verweerschrift vraagt in dezelfde positie te worden geplaatst als
-de verzoekers of de verweerders, telt mee. `partij`: hij is zelf verzoeker of verweerder. -/
+/-- Art. 2:341 lid 1 en 2:343a lid 1, eerste zin: de aandelen worden geleverd binnen twee weken nadat de beschikking is betekend, "behoudens" lid 2.
+`werkt`: de betekening heeft dat gevolg (`art2_341_343a_betekeningWerkt`). `eerstAanbieden`: lid 2 geldt, en de aandelen zijn niet volgens lid 3
+teruggevallen. `geleverdOp`: de dag van de levering. Uitkomst: de plicht is nagekomen, of zij geldt nog niet. -/
 @[artikel "2:341" 1, artikel "2:343a" 1]
-def art2_341_343a_gelijkgesteld (partij wensInVerweerschrift : Bool) : Bool := partij || wensInVerweerschrift
+def art2_341_343a_levering (betekend : Dag) (werkt eerstAanbieden : Bool) (geleverdOp : Option Dag) : Bool :=
+  !werkt || eerstAanbieden || uiterlijkBinnen betekend (.weken 2) geleverdOp
+
+/-- Art. 2:341 lid 1 en 2:343a lid 1, eerste zin: de andere kant (de verzoekers, of bij uittreding de verweerders) moet de aandelen aanvaarden tegen
+gelijktijdige betaling van de vastgestelde prijs. `aangeboden`: de levering wordt aangeboden. -/
+@[artikel "2:341" 1, artikel "2:343a" 1]
+def art2_341_343a_aanvaarden (werkt eerstAanbieden aangeboden aanvaard betaald : Bool) : Bool :=
+  !(werkt && !eerstAanbieden && aangeboden) || (aanvaard && betaald)
+
+/-- Art. 2:341 lid 1, vierde zin, en 2:343a lid 1, derde zin: wie in het verweerschrift vraagt in dezelfde positie te worden geplaatst als
+de verzoekers of de verweerders, telt mee, als hij aandeelhouder is. Iedere belanghebbende mag een verweerschrift indienen, maar alleen "de aandeelhouders" worden gelijkgesteld.
+`partij`: hij is zelf verzoeker of verweerder. -/
+@[artikel "2:341" 1, artikel "2:343a" 1]
+def art2_341_343a_gelijkgesteld (partij aandeelhouder wensInVerweerschrift : Bool) : Bool :=
+  partij || (aandeelhouder && wensInVerweerschrift)
 
 /-- Art. 2:341 lid 1, derde zin: de aanvaarding gaat zoveel mogelijk naar evenredigheid van ieders aandelenbezit, tenzij anders wordt
 overeengekomen. `anders`: dat is overeengekomen; dan geeft de wet geen verdeling (`none`). Lid 5 kent dat voorbehoud niet: daar is `anders`
@@ -346,41 +425,73 @@ false. `bezit`: het aantal aandelen van ieder. -/
 def art2_341_verdeling (anders : Bool) (aantal : Nat) (bezit : List Nat) : Option (List Nat) :=
   if anders then none else some (evenredig aantal bezit)
 
-/-- Art. 2:341 lid 2 en 2:343a lid 2: moeten de aandelen eerst worden aangeboden aan de anderen (art. 2:195 of een regeling in de statuten),
-dan biedt de vennootschap ze namens de verweerder of verzoeker aan, verdeeld zoals art. 2:195 lid 1 dat doet. -/
-@[artikel "2:341" 2, artikel "2:343a" 2]
-def art2_341_lid2_aanbod (aantal soort : Nat) (mede : List Medeaandeelhouder) (statutenRuimer : Bool) : List Nat :=
-  art2_195_aanbod aantal soort mede statutenRuimer
+/-- Of de aandelen eerst aan anderen moeten worden aangeboden, en volgens welke regeling (art. 2:341 lid 2 en 2:343a lid 2). -/
+inductive Aanbiedingsregeling where
+  | geen
+  /-- Art. 2:195 lid 1, bij de bv. `statutenRuimer`: de statuten laten ook andere soorten toe. -/
+  | wettelijk (statutenRuimer : Bool)
+  /-- Een regeling in de statuten, met de verdeling die daaruit volgt; ook aan "anderen" dan mede-aandeelhouders. -/
+  | statutair (verdeling : List Nat)
+  deriving DecidableEq, Repr
 
-/-- Art. 2:341 lid 2 en 2:343a lid 2: de aandeelhouders kunnen het aanbod binnen één maand na verzending aanvaarden.
-`aanvaardOp`: de dag van de aanvaarding, als die er is. -/
+/-- Art. 2:341 lid 2 en 2:343a lid 2, eerste zin: moeten de aandelen "ingevolge artikel 195 of een regeling in de statuten" worden aangeboden, dan biedt
+de vennootschap ze namens de verweerder of verzoeker aan, zoveel mogelijk volgens die regeling. Dat gebeurt schriftelijk, met de vastgestelde prijs erbij
+en onverwijld na een betekening die werkt (vijfde zin; `werkt`). `none`: er is geen aanbod. -/
 @[artikel "2:341" 2, artikel "2:343a" 2]
-def art2_341_lid2_aanvaarding (verzondenOp : Dag) (aanvaardOp : Option Dag) : Bool :=
-  binnenTermijn verzondenOp (.maanden 1) aanvaardOp
+def art2_341_lid2_aanbod (r : Aanbiedingsregeling) (werkt : Bool) (aantal soort : Nat) (mede : List Medeaandeelhouder) : Option (List Nat) :=
+  if !werkt then none else match r with
+    | .geen => none
+    | .wettelijk ruimer => some (art2_195_aanbod aantal soort mede ruimer)
+    | .statutair verdeling => some verdeling
 
-/-- Art. 2:341 lid 2 en 2:343a lid 2: binnen een week na het verstrijken van die maand deelt de vennootschap mee wie hoeveel heeft aanvaard.
+/-- **Zonder aanbiedingsregeling, of zonder werkende betekening, is er geen aanbod. De statuten verdelen anders dan art. 2:195.** -/
+theorem art2_341_lid2_aanbod_grenzen : let mede : List Medeaandeelhouder := [{ aantal := 30 }, { aantal := 10 }]
+    art2_341_lid2_aanbod .geen true 8 0 mede = none ∧ art2_341_lid2_aanbod (.wettelijk false) true 8 0 mede = some [6, 2] ∧
+    art2_341_lid2_aanbod (.wettelijk false) false 8 0 mede = none ∧ art2_341_lid2_aanbod (.statutair [8, 0]) true 8 0 mede = some [8, 0] := by decide
+
+/-- Art. 2:341 lid 2 en 2:343a lid 2, tweede zin: zij kunnen het aanbod binnen een maand na verzending aanvaarden "door schriftelijke kennisgeving aan de
+vennootschap". `aanvaardOp`: de dag van de aanvaarding, als die er is. -/
+@[artikel "2:341" 2, artikel "2:343a" 2]
+def art2_341_lid2_aanvaarding (verzondenOp : Dag) (aanvaardOp : Option Dag) (schriftelijkAanVennootschap : Bool) : Bool :=
+  schriftelijkAanVennootschap && binnenTermijn verzondenOp (.maanden 1) aanvaardOp
+
+/-- Art. 2:341 lid 2 en 2:343a lid 2, vierde zin: na ontvangst van de mededeling moet de verweerder (of de verzoeker) de toegewezen aandelen onverwijld
+leveren aan wie ze heeft aanvaard, tegen gelijktijdige betaling. `onverwijldGeleverd`: open norm. -/
+@[artikel "2:341" 2, artikel "2:343a" 2]
+def art2_341_lid2_leveren (mededelingOntvangen betalingAangeboden onverwijldGeleverd : Bool) : Bool :=
+  !(mededelingOntvangen && betalingAangeboden) || onverwijldGeleverd
+
+/-- Art. 2:341 lid 2 en 2:343a lid 2: binnen een week na het verstrijken van die maand deelt de vennootschap aan de verweerder en de
+verzoekers mee of en hoeveel aandelen zijn aanvaard en aan wie zij zijn toegewezen.
 `mededeeldOp`: de dag van die mededeling, als zij er is. -/
 @[artikel "2:341" 2, artikel "2:343a" 2]
 def art2_341_lid2_mededeling (verzondenOp : Dag) (mededeeldOp : Option Dag) : Bool :=
   (AlgemeneTermijnenwet.einddag verzondenOp (.maanden 1)).any fun e => binnenTermijn e (.weken 1) mededeeldOp
 
-/-- Art. 2:341 lid 3 en 2:343a lid 3: lid 1 geldt voor de aandelen die niet of niet volledig zijn aanvaard, of waarvoor de prijs niet binnen
-twee weken na de mededeling tijdig is betaald aan de partij die tot gelijktijdige levering wilde overgaan. `aangeboden` en `aanvaard`:
-aantallen aandelen. `gelijktijdigeLeveringGewild`: die partij wilde dat; zonder die wens telt de betaaltermijn niet. -/
+/-- Art. 2:341 lid 3 en 2:343a lid 3: voor hoeveel aandelen lid 1 alsnog geldt: wat niet is aanvaard, en wat wel is aanvaard maar niet is betaald
+"binnen twee weken na ontvangst van de mededeling". `aanvaardingen`: per aanvaarder het aantal en de dag van betaling. `ontvangenOp`: de dag waarop de
+verweerder (of de verzoeker) die mededeling ontving. `wildeLeveren`: hij wilde tot gelijktijdige levering overgaan; anders telt de betaaltermijn niet. -/
 @[artikel "2:341" 3, artikel "2:343a" 3]
-def art2_341_lid3_terug (aangeboden aanvaard : Nat) (mededeeldOp : Dag) (betaaldOp : Option Dag) (gelijktijdigeLeveringGewild : Bool) : Bool :=
-  decide (aanvaard < aangeboden) || (gelijktijdigeLeveringGewild && !binnenTermijn mededeeldOp (.weken 2) betaaldOp)
+def art2_341_lid3_terug (aangeboden : Nat) (aanvaardingen : List (Nat × Option Dag)) (ontvangenOp : Dag) (wildeLeveren : Bool) : Nat :=
+  let nietBetaald := aanvaardingen.filter fun a => wildeLeveren && !uiterlijkBinnen ontvangenOp (.weken 2) a.2
+  (aangeboden - (aanvaardingen.map (·.1)).sum) + (nietBetaald.map (·.1)).sum
 
-/-- Art. 2:341 lid 4 en 2:343a lid 4: blijft de verweerder (of de verzoeker) in gebreke met de levering, dan levert de vennootschap namens hem
-tegen gelijktijdige betaling. -/
+/-- Wie de aandelen levert. -/
 inductive Leverancier where
   | zelf
   | vennootschapNamens
   deriving DecidableEq, Repr
 
+/-- Art. 2:341 lid 4 en 2:343a lid 4: blijft de verweerder (of de verzoeker) in gebreke met de levering, dan levert de vennootschap namens hem
+tegen gelijktijdige betaling. -/
 @[artikel "2:341" 4, artikel "2:343a" 4]
 def art2_341_lid4_leverancier (inGebreke : Bool) : Leverancier :=
   if inGebreke then .vennootschapNamens else .zelf
+
+/-- **Alleen wie in gebreke blijft, wordt door de vennootschap vervangen; de andere kant hoeft pas te leveren na de mededeling en tegen betaling.** -/
+theorem art2_341_lid4_grenzen : art2_341_lid4_leverancier true = .vennootschapNamens ∧ art2_341_lid4_leverancier false = .zelf ∧
+    art2_341_lid2_leveren true true false = false ∧ art2_341_lid2_leveren true true true = true ∧
+    art2_341_lid2_leveren false true false = true ∧ art2_341_lid2_leveren true false false = true := by decide
 
 /-- Art. 2:341 lid 5 en 2:343a lid 5: blijft een van de aanvaarders in gebreke, dan moeten de overigen binnen twee weken nadat dat vaststaat
 die aandelen overnemen. `inGebrek`: er is iemand in gebreke; `vastgesteldOp`: de dag waarop dat vaststaat; `overgenomenOp`: de dag waarop de
@@ -401,12 +512,21 @@ de andere die aansprakelijk zijn dat deel betalen. `aansprakelijk`: de eerste zi
 def art2_341_lid6_overigen (aansprakelijk inGebrek betaaltAndere : Bool) : Bool :=
   !(aansprakelijk && inGebrek) || betaaltAndere
 
+/-- Art. 2:341 lid 6 en 2:343a lid 6: ieder van de aansprakelijke certificaathouders draagt "zoveel mogelijk naar evenredigheid van zijn bezit aan
+certificaten". Blijft er een in gebreke, dan verdelen de overigen zijn deel op dezelfde manier. `certificaten`: het bezit van wie aansprakelijk is. -/
+@[artikel "2:341" 6, artikel "2:343a" 6]
+def art2_341_lid6_delen (verschuldigd : Nat) (certificaten : List Nat) : List Nat := evenredig verschuldigd certificaten
+
+/-- **De certificaathouders delen naar hun certificaten, niet per hoofd, en samen nooit meer dan verschuldigd is.** -/
+theorem art2_341_lid6_delen_nietMeer (n : Nat) (c : List Nat) : (art2_341_lid6_delen n c).sum ≤ n ∧
+    art2_341_lid6_delen 100 [30, 10] = [75, 25] := ⟨evenredig_nietMeer n c, by decide⟩
+
 /-- Art. 2:340 lid 4: de beschikking veroordeelt de verzoekers tot contante betaling van de aandelen die zij, zo nodig na art. 2:341 lid 5,
 moeten overnemen. Is art. 2:341 lid 6 van toepassing, dan omvat die veroordeling ook de certificaathouders die met het verzoek hebben
 ingestemd. Uitkomst: (verzoekers veroordeeld, certificaathouders mede veroordeeld). Hier staat de def omdat zij art. 2:341 lid 6 gebruikt. -/
 @[artikel "2:340" 4]
-def art2_340_lid4_veroordeling (beheer certificaathoudersIngestemd : Bool) : Bool × Bool :=
-  (true, art2_341_lid6_aansprakelijk beheer certificaathoudersIngestemd)
+def art2_340_lid4_veroordeling (toegewezen beheer certificaathoudersIngestemd : Bool) : Bool × Bool :=
+  (toegewezen, toegewezen && art2_341_lid6_aansprakelijk beheer certificaathoudersIngestemd)
 
 /-- Art. 2:341 lid 7, ook van 2:343a lid 7 en 2:343c lid 4, laatste zin: op verzoek van een partij beslist de ondernemingskamer over
 geschillen over de uitvoering. `geschil`: het gaat over de uitvoering. -/
@@ -426,8 +546,16 @@ telt tot en met de veertiende dag, niet later.** -/
 theorem art2_341_termijn : let b := Datum.nr ⟨2026, 9, 1⟩
     art2_341_343a_betekeningWerkt b false (some (b + 1)) none = false ∧ art2_341_343a_betekeningWerkt b false (some (b - 1)) none = true ∧
     art2_341_343a_betekeningWerkt b true none none = true ∧ art2_341_343a_betekeningWerkt b false none none = false ∧
-    art2_341_343a_levering b (some (b + 14)) = true ∧ art2_341_343a_levering b (some (b + 15)) = false ∧
-    art2_341_343a_levering b none = false := by decide +kernel
+    art2_341_343a_levering b true false (some (b + 14)) = true ∧ art2_341_343a_levering b true false (some (b + 15)) = false ∧
+    art2_341_343a_levering b true false none = false := by decide +kernel
+
+/-- **Zonder werkende betekening, of zolang de aandelen eerst aan anderen worden aangeboden, hoeft er nog niet te worden geleverd of aanvaard.**
+Daarna moet de een leveren en de ander aanvaarden en betalen. -/
+theorem art2_341_plichten : let b := Datum.nr ⟨2026, 9, 1⟩
+    art2_341_343a_levering b (art2_341_343a_betekeningWerkt b false none none) false none = true ∧ art2_341_343a_levering b true true none = true ∧
+    art2_341_343a_aanvaarden true false true true false = false ∧ art2_341_343a_aanvaarden true false true false true = false ∧
+    art2_341_343a_aanvaarden true false true true true = true ∧ art2_341_343a_aanvaarden true true true false false = true ∧
+    art2_341_343a_aanvaarden false false true false false = true ∧ art2_341_343a_aanvaarden true false false false false = true := by decide +kernel
 
 /-- **Een verdeling naar evenredigheid laat nooit meer over dan er is, of het nu gaat om het bezit van de verzoekers of om het aantal dat
 de verweerders moeten nemen.** Zonder afspraak is het de verdeling van de wet; is er iets anders overeengekomen, dan is er geen. -/
@@ -462,12 +590,14 @@ def art2_341a_lid2_uitkering (beperkt onbillijkBevoordeeld : Bool) : Bool := bep
 
 /-- Art. 2:343b: bij vernietiging van de prijsbeschikking (art. 2:343a lid 1) is art. 2:341a van overeenkomstige toepassing. Die beschikking
 heeft een hogere voorziening, zoals die van art. 2:340 lid 1. -/
-@[artikel "2:343b" 1]
-def art2_343b_lid1 (vernietigd : Bool) : Bool × Bool := art2_341a_lid1 .mogelijk vernietigd
+@[artikel "2:343b"]
+def art2_343b (vernietigd : Bool) : Bool × Bool := art2_341a_lid1 art2_340_lid1_hogereVoorziening vernietigd
+
+attribute [artikel "2:343b"] art2_341a_lid2_beperken art2_341a_lid2_uitkering
 
 /-- **Een vernietigde prijsbeschikking haalt de levering niet terug; zij maakt een verbintenis tot ongedaanmaking, die de ondernemingskamer
 kan beperken.** Zonder hogere voorziening is er niets om te vernietigen. -/
-theorem art2_341a_grens : art2_341a_lid1 .mogelijk true = (true, true) ∧ art2_341a_lid1 .uitgesloten true = (true, false) ∧
+theorem art2_341a_grens : art2_343b true = (true, true) ∧ art2_343b false = (true, false) ∧ art2_341a_lid1 .mogelijk true = (true, true) ∧ art2_341a_lid1 .uitgesloten true = (true, false) ∧
     art2_341a_lid1 .mogelijk false = (true, false) ∧ art2_341a_lid2_beperken false false true = false ∧
     art2_341a_lid2_beperken true false false = false ∧
     art2_341a_lid2_uitkering (art2_341a_lid2_beperken true false true) true = true ∧
@@ -475,17 +605,56 @@ theorem art2_341a_grens : art2_341a_lid1 .mogelijk true = (true, true) ∧ art2_
 
 /-! ## Het stemrecht van de vruchtgebruiker of pandhouder (art. 2:342) -/
 
-/-- Art. 2:342 lid 1: op verzoek van houders van ten minste een derde van het kapitaal kan de ondernemingskamer bevelen dat het stemrecht van
-een vruchtgebruiker of pandhouder op de aandeelhouder overgaat, als die door zijn gedragingen het belang van de vennootschap zodanig schaadt dat
-hij het stemrecht niet kan blijven uitoefenen. `s`: wat over het stemrecht is afgesproken; `naarAnder` betekent dat het bij hem ligt. -/
-@[artikel "2:342" 1]
-def art2_342_lid1_bevelen (v : Verzoekersbelang) (s : Stemrechtafspraak) (zodanigOnduldbaar : Bool) : Bool :=
-  art2_336a_lid1_derde v && s.naarAnder && zodanigOnduldbaar
+/-- Wie een beperkt recht op het aandeel heeft, met wat over het stemrecht is afgesproken. -/
+inductive Beperktgerechtigde where
+  /-- Vruchtgebruiker, bij de nv (art. 2:88) of de bv (art. 2:197). `erfrechtelijk`: het vruchtgebruik van art. 4:19 of 4:21; `andersBepaald`: partijen
+  of de kantonrechter bepaalden daarbij anders. -/
+  | vruchtgebruiker (s : Stemrechtafspraak) (erfrechtelijk andersBepaald : Bool := false)
+  /-- Pandhouder bij de nv (art. 2:89). -/
+  | pandhouderNv (s : Stemrechtafspraak)
+  /-- Pandhouder bij de bv (art. 2:198). `voorwaardeVervuld`: een opschortende voorwaarde is vervuld, of er is er geen. -/
+  | pandhouderBv (s : Stemrechtafspraak) (voorwaardeVervuld : Bool)
+  deriving DecidableEq, Repr
 
-/- Art. 2:342 lid 2: van toepassing of van overeenkomstige toepassing zijn art. 2:336a leden 2 tot en met 5, art. 2:337, art. 2:338 lid 1
-(de vruchtgebruiker of pandhouder kan het recht niet op een ander overdragen) en art. 2:339 lid 2. Die regels hebben hier hun eigen label. -/
+/-- Of hij stemgerechtigd is (art. 2:342 lid 1: "een stemgerechtigde vruchtgebruiker of pandhouder"). -/
+@[artikel "2:342" 1]
+def Beperktgerechtigde.stemt : Beperktgerechtigde → Bool
+  | .vruchtgebruiker s erfrechtelijk andersBepaald => art2_88_stemtVruchtgebruiker s erfrechtelijk andersBepaald
+  | .pandhouderNv s => s.naarAnder
+  | .pandhouderBv s voorwaardeVervuld => art2_198_pandhouderStemt s voorwaardeVervuld
+
+/-- Art. 2:342 lid 1: op verzoek van houders van ten minste een derde van het kapitaal kan de ondernemingskamer bevelen dat het stemrecht van
+een stemgerechtigde vruchtgebruiker of pandhouder overgaat op de aandeelhouder, als hij door zijn gedragingen het belang van de vennootschap zodanig
+schaadt dat in redelijkheid niet kan worden geduld dat hij het stemrecht blijft uitoefenen (`zodanigOnduldbaar`). Anders dan in 2:336a lid 1
+staat er niet "of heeft geschaad". Lid 2 past art. 2:336a lid 2 toe: `z` moet het voor ten minste een van zijn `aantal` aandelen mogen vragen. -/
+@[artikel "2:342" 1, artikel "2:342" 2]
+def art2_342_lid1_bevelen (v : Verzoekersbelang) (z : Verzoeker) (aantal : Nat) (b : Beperktgerechtigde) (zodanigOnduldbaar : Bool) : Bool :=
+  decide (0 < z.mag aantal) && art2_336a_lid1_derde v && b.stemt && zodanigOnduldbaar
+
+/- Art. 2:342 lid 2: van toepassing zijn art. 2:336a leden 2 tot en met 5 en art. 2:339 lid 2; van overeenkomstige toepassing zijn art. 2:337 en
+art. 2:338 leden 1 en 3, tweede volzin. Die regels hebben hier hun eigen label. -/
 attribute [artikel "2:342" 2] Verzoeker.mag art2_336a_lid3_oproep art2_336a_lid4_verweerschrift art2_336a_lid5_aanhouden
-  art2_337_lid1_werkt art2_337_lid2_forum art2_338_lid1_verbod art2_338_lid1_okToestemming art2_339_lid2_metBeding
+  art2_337_lid1_werkt art2_337_lid2_forum art2_338_lid1_okToestemming art2_338_lid1_hogereVoorziening art2_339_lid2_metBeding
+
+/-- Art. 2:342 lid 2 met art. 2:338 lid 1: zolang het verbod loopt, kan de vruchtgebruiker of pandhouder "het vruchtgebruik of het pandrecht niet op een
+ander ... doen overgaan". Over de aandelen zelf gaat dit verbod niet. -/
+@[artikel "2:342" 2, artikel "2:338" 1]
+def art2_342_lid2_kanRechtOverdragen (betekend onherroepelijk : Option Dag) (op : Dag) (toegestaan : Bool) : Bool :=
+  !art2_338_lid1_verbod betekend onherroepelijk op toegestaan
+
+/-- Art. 2:342 lid 2 met art. 2:338 lid 3, tweede volzin: alleen art. 223 Rv geldt, dus een voorlopige voorziening "voor de duur van het geding". De
+langere werking van de eerste volzin, tot de overdracht van de aandelen, past hier niet: er worden geen aandelen overgedragen. -/
+@[artikel "2:342" 2, artikel "2:338" 3]
+def art2_342_lid2_voorlopig (getroffen gedingLoopt : Bool) : Bool := getroffen && gedingLoopt
+
+vereist WetboekVanBurgerlijkeRechtsvordering art "223" voor art2_342_lid2_voorlopig omdat "alleen art. 223 Rv geldt overeenkomstig"
+
+/-- **Tijdens het verbod kan de vruchtgebruiker zijn recht niet overdragen, en een voorlopige voorziening eindigt met het geding.** Bij uitstoting werkt
+zij door tot de overdracht. -/
+theorem art2_342_lid2_grenzen : art2_342_lid2_kanRechtOverdragen (some 10) (some 20) 15 false = false ∧
+    art2_342_lid2_kanRechtOverdragen (some 10) (some 20) 15 true = true ∧ art2_342_lid2_kanRechtOverdragen (some 10) (some 20) 20 false = true ∧
+    art2_342_lid2_voorlopig true false = false ∧ art2_342_lid2_voorlopig true true = true ∧ art2_342_lid2_voorlopig false true = false ∧
+    art2_338_lid3_voorlopig true none 30 = true := by decide
 
 /-- Art. 2:342 lid 3: het stemrecht gaat over door het in kracht van gewijsde gaan van de toewijzing, niet bij de beschikking zelf.
 `onherroepelijkOp`: die dag. Tot dan stemt de vruchtgebruiker of pandhouder nog. -/
@@ -497,8 +666,12 @@ def art2_342_lid3_stemtNog (s : Stemrechtafspraak) (toegewezen : Bool) (onherroe
 pandhouder, ook als de ondernemingskamer al heeft toegewezen. Een bevel vraagt een derde van het kapitaal. -/
 theorem art2_342_overgang : let s : Stemrechtafspraak := { bepaald := true, vrijOverdraagbaar := true }
     s.naarAnder = true ∧ art2_342_lid3_stemtNog s true (some 20) 19 = true ∧ art2_342_lid3_stemtNog s true (some 20) 20 = false ∧
-    art2_342_lid3_stemtNog s false (some 20) 25 = true ∧ art2_342_lid1_bevelen ⟨34, 100⟩ s true = true ∧
-    art2_342_lid1_bevelen ⟨33, 100⟩ s true = false ∧ art2_342_lid1_bevelen ⟨34, 100⟩ {} true = false := by decide
+    art2_342_lid3_stemtNog s false (some 20) 25 = true ∧ art2_342_lid1_bevelen ⟨34, 100⟩ .ander 34 (.vruchtgebruiker s) true = true ∧
+    art2_342_lid1_bevelen ⟨34, 100⟩ .ander 34 (.vruchtgebruiker s) false = false ∧
+    art2_342_lid1_bevelen ⟨33, 100⟩ .ander 33 (.vruchtgebruiker s) true = false ∧
+    art2_342_lid1_bevelen ⟨34, 100⟩ .vennootschapOfDochter 34 (.pandhouderNv s) true = false ∧
+    art2_342_lid1_bevelen ⟨34, 100⟩ .ander 34 (.pandhouderBv s false) true = false ∧
+    art2_342_lid1_bevelen ⟨34, 100⟩ .ander 34 (.vruchtgebruiker {}) true = false := by decide
 
 /-! ## Uittreding en overname door medeaandeelhouders of de vennootschap (art. 2:343) -/
 
@@ -514,42 +687,105 @@ vragen de houders van certificaten te bevelen hun aandelen over te nemen. Een ce
 def art2_343_lid6_bevelbaar (verzoeker overnemer : Houder) : Bool :=
   !(verzoeker == .aandeelhouder && overnemer == .certificaathouder)
 
-/-- Art. 2:343 lid 1, eerste zin: op verzoek van de aandeelhouder die door gedragingen van één of meer mede-aandeelhouders in zijn rechten of
-belangen is geschaad, kan de ondernemingskamer die mede-aandeelhouders bevelen zijn aandelen over te nemen, volgens art. 2:343a lid 1 tot en
-met 3. `onduldbaar`: zijn aandeelhouderschap kan in redelijkheid niet meer van hem worden gevergd (invoer). -/
-@[artikel "2:343" 1]
-def art2_343_lid1_medeAandeelhouders (verzoeker overnemer : Houder) (onduldbaar : Bool) : Bool :=
-  onduldbaar && art2_343_lid6_bevelbaar verzoeker overnemer
+/-- Van wie de gedragingen zijn waardoor de aandeelhouder in zijn rechten of belangen is geschaad (art. 2:343 lid 1). -/
+inductive Gedraging where
+  /-- Van de mede-aandeelhouder die moet overnemen. -/
+  | overnemer
+  /-- Van een andere mede-aandeelhouder. -/
+  | andereMedeAandeelhouder
+  | vennootschap
+  /-- Van iemand anders. -/
+  | buitenstaander
+  deriving DecidableEq, Repr
 
-/-- Art. 2:343 lid 1, tweede zin: de ondernemingskamer kan ook bevelen dat de vennootschap de aandelen overneemt, op grond van gedragingen van
-mede-aandeelhouders of van de vennootschap zelf. `toegestaan`: de verkrijging is voor de vennootschap toegestaan (zie de verkrijging hieronder). -/
+/-- Art. 2:343 lid 1, eerste zin: op verzoek van de aandeelhouder die door gedragingen van een of meer mede-aandeelhouders zodanig is geschaad dat het
+voortduren van zijn aandeelhouderschap in redelijkheid niet meer van hem kan worden gevergd (`onduldbaar`, invoer), kan de ondernemingskamer "die
+mede-aandeelhouders" bevelen zijn aandelen over te nemen, volgens art. 2:343a lid 1 tot en met 3. `door`: van wie de gedragingen zijn. -/
 @[artikel "2:343" 1]
-def art2_343_lid1_vennootschap (onduldbaar toegestaan : Bool) : Bool := onduldbaar && toegestaan
+def art2_343_lid1_medeAandeelhouders (verzoeker overnemer : Houder) (door : List Gedraging) (onduldbaar : Bool) : Bool :=
+  onduldbaar && door.contains .overnemer && art2_343_lid6_bevelbaar verzoeker overnemer
 
-/-- Art. 2:343 lid 1, derde zin, nv: het verzoek kan niet worden toegewezen voor zover art. 2:98 de verkrijging door de vennootschap in de weg
-staat. Dat is het nominale bedrag boven de helft van het kapitaal (2:98 lid 2); de rest wordt wel toegewezen, als de overige eisen gelden.
-Geen rekening met het vereiste van een machtiging (art. 2:98 lid 4): een machtiging voor het hele bedrag wordt gedacht op de dag van het
-verzoek. `statutenBijIndienen`: een verbod in de statuten op die dag; `i.statutenVerbieden` is de stand nu. Een verbod telt alleen als het
-beide gold (zie de kop). Uitkomst: het nominale bedrag dat wordt toegewezen, `0` als het geheel niet mag. -/
+/-- Art. 2:343 lid 1, tweede en derde zin: de ondernemingskamer kan ook bevelen dat de vennootschap de aandelen overneemt, op grond van gedragingen van
+mede-aandeelhouders of van de vennootschap zelf. `aantal`: hoeveel aandelen de vennootschap mag verkrijgen (`art2_343_lid1_nv` of
+`art2_343_lid1_bv`). Uitkomst: het aantal aandelen dat zij moet overnemen. -/
 @[artikel "2:343" 1]
-def art2_343_lid1_nv (i : Inkoop) (t : Toetsbalans) (statutenBijIndienen : Bool) : Nat :=
-  let gedacht : Inkoopmachtiging := { verleend := i.op, maanden := 0, maximum := i.nominaal }
-  let j : Inkoop := { i with statutenVerbieden := statutenBijIndienen && i.statutenVerbieden, machtiging := some gedacht }
-  let toe := min i.nominaal (if i.notering.ruim then (i.geplaatst - 2 * i.alGehouden) / 2 else i.nominaal)
-  if ({ j with nominaal := toe } : Inkoop).toegestaan t then toe else 0
+def art2_343_lid1_vennootschap (door : List Gedraging) (onduldbaar : Bool) (aantal : Nat) : Nat :=
+  if onduldbaar && door.any (· != .buitenstaander) then aantal else 0
 
-/-- Art. 2:343 lid 1, derde zin, bv: het verzoek kan niet worden toegewezen voor zover art. 2:207 de verkrijging in de weg staat. Alleen een
-verkrijging die geldig is (art. 2:207 lid 2 en 4) wordt toegewezen. `statutenBijIndienen`: het statutenverbod op de dag van het verzoek; het
-verbod telt alleen als het ook nu geldt (zie de kop). Open punt: het deel dat wel mag, is hier niet gemeten; de toets gaat over de prijs. -/
+/-- Het grootste aantal, hooguit `aantal`, waarvoor `mag` geldt; `0` als dat er niet is. -/
+def grootsteAantal (mag : Nat → Bool) : Nat → Nat
+  | 0 => 0
+  | n + 1 => if mag (n + 1) then n + 1 else grootsteAantal mag n
+
+/-- **Het gevonden aantal is nooit meer dan gevraagd, en als het niet nul is, mag het ook.** -/
+theorem grootsteAantal_mag (mag : Nat → Bool) (n : Nat) :
+    grootsteAantal mag n ≤ n ∧ (grootsteAantal mag n = 0 ∨ mag (grootsteAantal mag n) = true) := by
+  induction n with
+  | zero => simp [grootsteAantal]
+  | succ n ih =>
+    unfold grootsteAantal
+    split
+    · rename_i h; exact ⟨Nat.le_refl _, .inr h⟩
+    · exact ⟨Nat.le_succ_of_le ih.1, ih.2⟩
+
+/-- Wat de statuten over het verkrijgen van eigen aandelen zeggen. -/
+inductive Statuteneis where
+  | geen
+  /-- De verkrijging valt onder een verbod of een beperking. -/
+  | verbod
+  /-- Een "vergelijkbaar statutair voorschrift": zij vraagt een machtiging of goedkeuring. -/
+  | machtiging
+  deriving DecidableEq, Repr
+
+/-- De statuten en de reserves die zij eisen, op de dag van het verzoek en nu (art. 2:343 lid 1, derde zin). -/
+structure StatutenBijVerzoek where
+  toen : Statuteneis := .geen
+  nu : Statuteneis := .geen
+  /-- De verplichte reserves volgens de wet en de statuten van toen. `none`: sindsdien niet verhoogd. -/
+  reservesToen : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- Art. 2:343 lid 1, derde zin: een statutair verbod telt alleen als het bij het verzoek gold en nog geldt. Een eis van machtiging telt nooit. -/
 @[artikel "2:343" 1]
-def art2_343_lid1_bv (i : InkoopBv) (t : Uitkeringstoets) (statutenBijIndienen : Bool) : Bool :=
-  ({ i with statutenVerbieden := statutenBijIndienen && i.statutenVerbieden } : InkoopBv).gevolg t == .geldig
+def StatutenBijVerzoek.verbiedt (s : StatutenBijVerzoek) : Bool := s.toen == .verbod && s.nu == .verbod
 
-/-- Art. 2:343 lid 1, laatste zin: bij toewijzing van het verzoek is art. 2:207 lid 3 niet van toepassing. De bestuurders betalen dan niet
-het tekort dat de bv door de verkrijging leed. `tekort`: het tekort; `kanNietBetalen` en `wistOfBehoorde`: de voorwaarden van art. 2:207 lid 3. -/
+/-- Art. 2:343 lid 1, derde zin: een statutenwijziging na het verzoek die de verplichte reserves verhoogt, is ten nadele van de verzoeker en telt niet. -/
+@[artikel "2:343" 1]
+def StatutenBijVerzoek.stand (s : StatutenBijVerzoek) (v : Vermogensstand) : Vermogensstand :=
+  { v with verplichteReserves := min v.verplichteReserves (s.reservesToen.getD v.verplichteReserves) }
+
+/-- Art. 2:343 lid 1, derde zin, nv: het verzoek kan niet worden toegewezen "voorzover" art. 2:98 de verkrijging door de vennootschap in de weg staat.
+Uitkomst: hoeveel van de `aantal` aandelen wel (zie de kop). `i`: de verkrijging, waarvan prijs en nominaal bedrag per aandeel worden ingevuld. De
+machtiging van art. 2:98 lid 4 wordt gedacht. -/
+@[artikel "2:343" 1]
+def art2_343_lid1_nv (i : Inkoop) (t : Toetsbalans) (s : StatutenBijVerzoek) (aantal prijsPerAandeel nominaalPerAandeel : Nat) : Nat :=
+  let t' : Toetsbalans := { t with stand := s.stand t.stand }
+  grootsteAantal (fun n =>
+    let nominaal := n * nominaalPerAandeel
+    let gedacht : Inkoopmachtiging := { verleend := i.op, maanden := 0, maximum := nominaal }
+    ({ i with prijs := n * prijsPerAandeel, nominaal, statutenVerbieden := s.verbiedt, machtiging := some gedacht } : Inkoop).toegestaan t') aantal
+
+/-- Art. 2:343 lid 1, derde zin, bv: hetzelfde met art. 2:207. Alleen een verkrijging die geldig én toegestaan is (art. 2:207 lid 1, 2 en 4) wordt
+toegewezen. Of het bestuur moet voorzien dat de bv haar schulden niet kan blijven betalen, hangt af van het aantal: `nietBetalenVanaf` is het
+kleinste aantal aandelen waarbij dat zo is. -/
+@[artikel "2:343" 1]
+def art2_343_lid1_bv (i : InkoopBv) (stand : Vermogensstand) (nietBetalenVanaf : Option Nat) (s : StatutenBijVerzoek)
+    (aantal prijsPerAandeel : Nat) : Nat :=
+  grootsteAantal (fun n =>
+    ({ i with prijs := n * prijsPerAandeel, statutenVerbieden := s.verbiedt } : InkoopBv).gevolg
+      { stand := s.stand stand, voorzienbaarNietBetalen := nietBetalenVanaf.any (· ≤ n) } == .geldig) aantal
+
+/-- Art. 2:343 lid 1, laatste zin: bij toewijzing is art. 2:207 lid 3 niet van toepassing. De bestuurders vergoeden dan het tekort niet dat de bv door
+de verkrijging leed. `kanNietBetalen` en `wistOfBehoorde`: de voorwaarden van art. 2:207 lid 3. -/
 @[artikel "2:343" 1]
 def art2_343_lid1_geenTekort (toegewezen : Bool) (tekort : Nat) (kanNietBetalen wistOfBehoorde : Bool) (a : Aangesprokene) : Nat :=
   if toegewezen then 0 else tekortVanBestuurder tekort kanNietBetalen wistOfBehoorde a
+
+/-- Art. 2:343 lid 1, laatste zin: ook de uittreder zelf, "de vervreemder van de aandelen" in art. 2:207 lid 3, betaalt bij toewijzing niets terug.
+`prijs`: wat hij voor zijn aandelen kreeg. -/
+@[artikel "2:343" 1]
+def art2_343_lid1_geenTekortUittreder (toegewezen : Bool) (tekort prijs : Nat) (wistOfBehoorde : Bool) : Nat :=
+  if toegewezen then 0 else tekortVanOntvanger tekort prijs wistOfBehoorde
 
 /- Art. 2:343 lid 2: van toepassing of van overeenkomstige toepassing zijn art. 2:336a leden 3, 4, 6 en 7, art. 2:337, art. 2:338 leden 1
 en 3, art. 2:339 en art. 2:340 leden 1 tot en met 3. Die regels hebben hier hun eigen label; art. 2:343c lid 3 gebruikt ze ook, behalve
@@ -557,7 +793,8 @@ de leden 6 en 7 van art. 2:336a. -/
 attribute [artikel "2:343" 2] art2_336a_lid3_oproep art2_336a_lid4_verweerschrift art2_336a_lid6_samenhang
   art2_336a_lid7_splitsen art2_337_lid1_werkt art2_337_lid2_forum art2_338_lid1_verbod art2_338_lid1_okToestemming art2_338_lid3_voorlopig
   art2_339_lid1_deskundigen art2_339_lid2_metBeding art2_339_lid3_zonderDeskundigen art2_340_lid1_kosten
-  art2_340_lid2_prijsInToewijzing art2_340_lid3_rekeningMet
+  art2_340_lid2_prijsInToewijzing art2_340_lid3_rekeningMet art2_340_lid1_prijsBepalen art2_338_lid1_hogereVoorziening
+  art2_339_lid1_hogereVoorziening art2_340_lid1_hogereVoorziening
 
 /-- Art. 2:343 lid 3: de ondernemingskamer kan desverzocht een billijke verhoging van de prijs toepassen voor gedragingen van de verweerder of van
 anderen, als aannemelijk is dat die gedragingen de waarde hebben verminderd en die vermindering niet, of niet volledig, voor rekening van de
@@ -566,39 +803,49 @@ verzoeker hoort te blijven. `volledigVoorVerzoeker`: de vermindering blijft gehe
 def art2_343_lid3_verhoging (verzocht aannemelijk volledigVoorVerzoeker : Bool) : Bool :=
   verzocht && aannemelijk && !volledigVoorVerzoeker
 
-/-- Art. 2:343 lid 4: bij toewijzing van het verzoek tot uittreding veroordeelt de beschikking de verzoeker tot levering aan de verweerders,
-zo nodig na art. 2:343a lid 5. -/
+/-- Art. 2:343 lid 4: bij toewijzing veroordeelt de beschikking de verzoeker ook tot levering aan de verweerders van "de hun, zo nodig na toepassing van
+artikel 343a lid 5, over te dragen aandelen". `perVerweerder`: het vastgestelde aantal van ieder; `extra`: wat ieder volgens art. 2:343a lid 5
+overneemt van wie in gebreke blijft. Uitkomst: hoeveel hij aan ieder moet leveren. -/
 @[artikel "2:343" 4]
-def art2_343_lid4_veroordeling (toegewezen : Bool) : Bool := toegewezen
+def art2_343_lid4_veroordeling (toegewezen : Bool) (perVerweerder extra : List Nat) : List Nat :=
+  if toegewezen then List.zipWith (· + ·) perVerweerder extra else []
 
-/-- **Een aandeelhouder kan niet vragen dat certificaathouders worden bevolen, maar een certificaathouder kan wel aandeelhouders bevelen.** -/
+/-- **De uittreder levert ieder zijn deel, met wat hij van een nalatige verweerder overneemt; zonder toewijzing niets.** De nalatige krijgt hier 0. -/
+theorem art2_343_lid4_grenzen : art2_343_lid4_veroordeling true [6, 2, 0] (evenredig 4 [6, 2, 0]) = [9, 3, 0] ∧
+    art2_343_lid4_veroordeling false [6, 2, 0] [3, 1, 0] = [] := by decide
+
+/-- **Een aandeelhouder kan niet vragen dat certificaathouders zijn aandelen moeten overnemen, maar een certificaathouder kan dat wel van aandeelhouders
+vragen. Alleen wie zich zelf misdroeg, kan worden bevolen; gedrag van een ander of van de vennootschap is niet genoeg.** -/
 theorem art2_343_certificaten : art2_343_lid6_bevelbaar .aandeelhouder .certificaathouder = false ∧
     art2_343_lid6_bevelbaar .certificaathouder .aandeelhouder = true ∧ art2_343_lid6_bevelbaar .aandeelhouder .aandeelhouder = true ∧
-    art2_343_lid1_medeAandeelhouders .aandeelhouder .certificaathouder true = false := by decide
+    art2_343_lid1_medeAandeelhouders .aandeelhouder .certificaathouder [.overnemer] true = false ∧
+    art2_343_lid1_medeAandeelhouders .aandeelhouder .aandeelhouder [.overnemer] true = true ∧
+    art2_343_lid1_medeAandeelhouders .aandeelhouder .aandeelhouder [.overnemer] false = false ∧
+    art2_343_lid1_medeAandeelhouders .aandeelhouder .aandeelhouder [.vennootschap, .andereMedeAandeelhouder] true = false := by decide
 
-/-- **Een verhoging is er alleen als de verzoeker er om vraagt, aannemelijk is dat de waarde is gedrukt en het verlies niet geheel voor hem is.**
-Wat de verzoeker zelf veroorzaakte, valt daaronder niet. -/
+/-- **Een verhoging is er alleen als de verzoeker er om vraagt, aannemelijk is dat de waarde is gedrukt en het verlies niet geheel voor hem is.** -/
 theorem art2_343_lid3_grens : art2_343_lid3_verhoging true true false = true ∧ art2_343_lid3_verhoging false true false = false ∧
     art2_343_lid3_verhoging true false false = false ∧ art2_343_lid3_verhoging true true true = false := by decide
 
-/-- **Een nv krijgt alleen toegewezen wat art. 2:98 toelaat: het deel boven de helft van het kapitaal valt af, de rest niet. Een machtiging telt
-niet mee. Een statutenverbod telt alleen als het bij het verzoek gold én nog geldt: een verbod dat later is opgeheven of ingevoerd, telt niet.** -/
+/-- **De nv neemt zoveel aandelen over als haar vrije vermogen toelaat, niet alles of niets.** Met € 400 vrij en € 40 per aandeel zijn dat er tien. Een
+machtiging telt niet mee, een statutair verbod alleen als het toen en nu geldt, en een later verhoogde reserve niet. -/
 theorem art2_343_lid1_nv_grens : let t : Toetsbalans := { stand := ⟨1000, 500, 100⟩ }
-    let i : Inkoop := { op := Datum.nr ⟨2026, 9, 1⟩, prijs := 400, nominaal := 50, geplaatst := 500 }
-    art2_343_lid1_nv i t false = 50 ∧ art2_343_lid1_nv i t true = 50 ∧ art2_343_lid1_nv { i with statutenVerbieden := true } t true = 0 ∧
-    art2_343_lid1_nv { i with statutenVerbieden := true } t false = 50 ∧ art2_343_lid1_nv { i with prijs := 401 } t false = 0 ∧
-    art2_343_lid1_nv { i with notering := .gereglementeerdeMarkt, nominaal := 260 } t false = 250 ∧
-    art2_343_lid1_nv { i with notering := .gereglementeerdeMarkt, nominaal := 251 } t false = 250 ∧
-    art2_343_lid1_nv { i with notering := .gereglementeerdeMarkt, nominaal := 250 } t false = 250 ∧
-    art2_343_lid1_nv { i with notering := .gereglementeerdeMarkt, nominaal := 260, alGehouden := 50 } t false = 200 := by decide +kernel
+    let i : Inkoop := { op := Datum.nr ⟨2026, 9, 1⟩, nominaal := 0, geplaatst := 500 }
+    art2_343_lid1_nv i t {} 10 40 5 = 10 ∧ art2_343_lid1_nv i t {} 15 40 5 = 10 ∧ art2_343_lid1_nv i t {} 15 41 5 = 9 ∧
+    art2_343_lid1_nv i t { toen := .verbod, nu := .verbod } 10 40 5 = 0 ∧ art2_343_lid1_nv i t { nu := .verbod } 10 40 5 = 10 ∧
+    art2_343_lid1_nv i t { toen := .verbod } 10 40 5 = 10 ∧ art2_343_lid1_nv i t { toen := .machtiging, nu := .machtiging } 10 40 5 = 10 ∧
+    art2_343_lid1_nv i { stand := ⟨1000, 500, 300⟩ } {} 10 40 5 = 5 ∧
+    art2_343_lid1_nv i { stand := ⟨1000, 500, 300⟩ } { reservesToen := some 100 } 10 40 5 = 10 ∧
+    art2_343_lid1_nv i t { reservesToen := some 300 } 10 40 5 = 10 := by decide +kernel
 
-/-- **Een bv neemt de aandelen alleen over als de verkrijging geldig is; het tekort komt bij toewijzing niet op de bestuurders.** -/
-theorem art2_343_lid1_bv_grens : let t : Uitkeringstoets := { stand := ⟨1000, 600, 300⟩ }
-    let i : InkoopBv := { prijs := 700 }
-    art2_343_lid1_bv i t false = true ∧ art2_343_lid1_bv { i with prijs := 701 } t false = false ∧
-    art2_343_lid1_bv i { t with voorzienbaarNietBetalen := true } false = false ∧ art2_343_lid1_bv i t true = true ∧
-    art2_343_lid1_bv { i with statutenVerbieden := true } t true = false ∧ art2_343_lid1_bv { i with statutenVerbieden := true } t false = true ∧
-    art2_343_lid1_geenTekort true 500 true true {} = 0 ∧ art2_343_lid1_geenTekort false 500 true true {} = 500 := by decide +kernel
+/-- **Ook de bv neemt over zoveel als mag, en niet meer dan zij kan blijven betalen. Bij toewijzing vergoeden bestuurders en uittreder geen tekort.** -/
+theorem art2_343_lid1_bv_grens : let v : Vermogensstand := ⟨1000, 600, 300⟩
+    art2_343_lid1_bv {} v none {} 10 70 = 10 ∧ art2_343_lid1_bv {} v none {} 10 71 = 9 ∧
+    art2_343_lid1_bv {} v (some 4) {} 10 70 = 3 ∧ art2_343_lid1_bv {} v (some 1) {} 10 70 = 0 ∧
+    art2_343_lid1_bv {} v none { toen := .verbod, nu := .verbod } 10 70 = 0 ∧ art2_343_lid1_bv {} v none { nu := .verbod } 10 70 = 10 ∧
+    art2_343_lid1_bv { volgestort := false } v none {} 10 70 = 0 ∧
+    art2_343_lid1_geenTekort true 500 true true {} = 0 ∧ art2_343_lid1_geenTekort false 500 true true {} = 500 ∧
+    art2_343_lid1_geenTekortUittreder true 500 300 true = 0 ∧ art2_343_lid1_geenTekortUittreder false 500 300 true = 300 := by decide +kernel
 
 /-! ## De overname door de verweerders (art. 2:343a) -/
 
@@ -613,6 +860,11 @@ de certificaathouders die de ondernemingskamer heeft opgeroepen. `anders`: het r
 def art2_343a_lid6_aansprakelijk (verweerderBeheer opgeroepen anders : Bool) : Bool :=
   verweerderBeheer && opgeroepen && anders
 
+/-- Art. 2:343a lid 6, vierde zin: zo nodig verstrekt de verweerder (de beheerder) de ondernemingskamer de gegevens die zij nodig heeft om de
+certificaathouders op te roepen. Uitkomst: die plicht is nagekomen, of zij geldt niet. -/
+@[artikel "2:343a" 6]
+def art2_343a_lid6_gegevens (verweerderBeheer nodig verstrekt : Bool) : Bool := !(verweerderBeheer && nodig) || verstrekt
+
 /-- Art. 2:343a lid 8: voor dit artikel zijn certificaten aandelen, en in lid 6 gaat het om certificaathouders anders dan de verzoeker. -/
 @[artikel "2:343a" 8]
 def art2_343a_lid8_anders (certificaathouder verzoekerZelf : Bool) : Bool := certificaathouder && !verzoekerZelf
@@ -621,26 +873,28 @@ def art2_343a_lid8_anders (certificaathouder verzoekerZelf : Bool) : Bool := cer
 theorem art2_343a_certificaten : art2_343a_lid6_aansprakelijk true true (art2_343a_lid8_anders true false) = true ∧
     art2_343a_lid6_aansprakelijk true false (art2_343a_lid8_anders true false) = false ∧
     art2_343a_lid6_aansprakelijk true true (art2_343a_lid8_anders true true) = false ∧
-    art2_343a_lid6_aansprakelijk false true true = false := by decide
+    art2_343a_lid6_aansprakelijk false true true = false ∧ art2_343a_lid6_gegevens true true false = false ∧
+    art2_343a_lid6_gegevens true false false = true ∧ art2_343a_lid6_gegevens false true false = true ∧
+    art2_343a_lid6_gegevens true true true = true := by decide
 
 /-- **De verweerders delen de rest naar het aantal dat zij moeten nemen, en de rest gaat nooit over de grens heen.** -/
 theorem art2_343a_verdeling_nietMeer (n : Nat) (vastgesteld : List Nat) : (art2_343a_verdeling n vastgesteld).sum ≤ n :=
   evenredig_nietMeer n vastgesteld
 
-/-! ## Afspraken over de waarde zonder de rechter (art. 2:343c) -/
+/-! ## De prijs vaststellen als partijen het over de overdracht eens zijn (art. 2:343c) -/
 
-/-- Hoe de waarde wordt bepaald: door partijen, of naar billijkheid door de ondernemingskamer. -/
+/-- Wie bepaalt welke aanwijzing de deskundigen krijgen: partijen samen, of de ondernemingskamer naar billijkheid. -/
 inductive Waardering where
   | partijen
   | naarBillijkheid
   deriving DecidableEq, Repr
 
 /-- Art. 2:343c lid 1: bestaat overeenstemming dat de aandeelhouder zijn aandelen zal overdragen tegen een nader vast te stellen prijs, dan
-kunnen partijen gezamenlijk de ondernemingskamer vragen die prijs vast te stellen. Eén partij kan het vragen als de andere in het
-verweerschrift geen verzet voert. -/
+kunnen partijen gezamenlijk de ondernemingskamer vragen die prijs vast te stellen. Eén partij kan het vragen als de andere in
+haar verweerschrift verklaart zich niet te verzetten; zwijgen is niet genoeg. -/
 @[artikel "2:343c" 1]
-def art2_343c_lid1_verzoek (overeenstemming gezamenlijk eenzijdigZonderVerzet : Bool) : Bool :=
-  overeenstemming && (gezamenlijk || eenzijdigZonderVerzet)
+def art2_343c_lid1_verzoek (overeenstemming gezamenlijk anderVerklaartGeenVerzet : Bool) : Bool :=
+  overeenstemming && (gezamenlijk || anderVerklaartGeenVerzet)
 
 /-- Art. 2:343c lid 2: partijen kunnen aanwijzingen vragen over de waarderingsmaatstaf, de waarderingsdatum en andere omstandigheden. Voorzover
 partijen het daarover niet eens zijn, beslist de ondernemingskamer naar billijkheid. Lezing: dat geldt per aanwijzing (zie de kop). `eensOver`:
@@ -657,24 +911,44 @@ attribute [artikel "2:343c" 3] art2_336a_lid3_oproep art2_336a_lid4_verweerschri
   art2_343_lid6_bevelbaar art2_341_343a_betekeningWerkt art2_341_343a_levering art2_341_343a_gelijkgesteld
   art2_341_lid2_aanbod art2_341_lid2_aanvaarding art2_341_lid2_mededeling art2_341_lid3_terug art2_343a_verdeling
   art2_341_lid4_leverancier art2_341_lid5_overigenOvernemen art2_341_lid6_overigen art2_343a_lid6_aansprakelijk
-  art2_343a_lid8_anders
+  art2_343a_lid8_anders art2_343a_lid6_gegevens art2_341_lid6_delen art2_341_lid2_leveren art2_341_343a_aanvaarden
+  art2_341_lid7_beslist art2_340_lid1_prijsBepalen
 
 /-- Art. 2:343c lid 4: verklaren partijen dat het deskundigenbericht tussen hen als vaststellingsovereenkomst zal werken, dan geldt het
-voorlopige deskundigenbericht (art. 190 lid 4 en 202 lid 1 Rv). Een partij kan zich op art. 7:904 lid 1 BW pas beroepen binnen vier weken
-na de verzending van dat bericht. `verklaard`: de verklaring is gedaan; `verzondenOp` en `beroepOp`: de dagen. Uitkomst: het beroep is toegelaten. -/
+voorlopige deskundigenbericht (art. 190 lid 4 en 202 lid 1 Rv). Een partij kan zich op art. 7:904 lid 1 BW slechts beroepen gedurende
+vier weken vanaf de verzending van dat bericht aan haar door de griffier. `verklaard`: de verklaring is gedaan; `verzondenOp` en `beroepOp`: de dagen. Uitkomst: het beroep is toegelaten. -/
 @[artikel "2:343c" 4]
 def art2_343c_lid4_beroepOpen (verklaard : Bool) (verzondenOp : Dag) (beroepOp : Option Dag) : Bool :=
   verklaard && binnenTermijn verzondenOp (.weken 4) beroepOp
 
 vereist WetboekVanBurgerlijkeRechtsvordering art "190" lid 4 voor art2_343c_lid4_beroepOpen omdat "het voorlopig deskundigenbericht"
 vereist WetboekVanBurgerlijkeRechtsvordering art "202" lid 1 voor art2_343c_lid4_beroepOpen omdat "het voorlopig deskundigenbericht"
--- Art. 7:904 lid 1 en 2 (vaststellingsovereenkomst na het deskundigenbericht) hebben nog geen regel; het staat in dezelfde regeling, het BW. Zie de README van het BW.
+
+/-- Art. 2:343c lid 4, tweede zin, met art. 7:904 lid 1: het deskundigenbericht is een beslissing van een derde. Is gebondenheid daaraan onaanvaardbaar,
+dan is het vernietigbaar, maar alleen voor de partij die er binnen de vier weken een beroep op doet. -/
+@[artikel "2:343c" 4, artikel "7:904" 1]
+def art2_343c_lid4_vernietigbaar (verklaard : Bool) (verzondenOp : Dag) (beroepOp : Option Dag) (onaanvaardbaar : Bool) : Bool :=
+  art2_343c_lid4_beroepOpen verklaard verzondenOp beroepOp && art7_904_lid1_vernietigbaar .derde onaanvaardbaar
+
+/-- Art. 2:343c lid 4, derde zin: "Bij toepassing van artikel 904 lid 2 van Boek 7 is de ondernemingskamer bevoegd." Zij, en niet de gewone rechter,
+vervangt een bericht dat is vernietigd, nietig blijkt of niet op tijd komt. -/
+@[artikel "2:343c" 4, artikel "7:904" 2]
+def art2_343c_lid4_vervangt (verklaard vernietigd nietig nietOpTijd anders : Bool) : Bool :=
+  verklaard && art7_904_lid2_rechter .derde vernietigd nietig nietOpTijd anders
+
+/-- **Na vier weken staat het deskundigenbericht vast, hoe onaanvaardbaar het ook is; daarvoor is het vernietigbaar en vervangt de ondernemingskamer
+het.** Zonder de verklaring van partijen geldt dit alles niet. -/
+theorem art2_343c_lid4_grenzen : let b := Datum.nr ⟨2026, 9, 1⟩
+    art2_343c_lid4_vernietigbaar true b (some (b + 28)) true = true ∧ art2_343c_lid4_vernietigbaar true b (some (b + 29)) true = false ∧
+    art2_343c_lid4_vernietigbaar true b (some (b + 28)) false = false ∧ art2_343c_lid4_vernietigbaar false b (some b) true = false ∧
+    art2_343c_lid4_vervangt true true false false false = true ∧ art2_343c_lid4_vervangt false true false false false = false ∧
+    art2_343c_lid4_vervangt true false false false false = false := by decide +kernel
 
 /-- Art. 2:343c lid 5: tegen beslissingen van de ondernemingskamer op grond van dit artikel staat geen hogere voorziening open. -/
 @[artikel "2:343c" 5]
 def art2_343c_lid5_hogereVoorziening : HogereVoorziening := .uitgesloten
 
-/-- **Partijen die het eens zijn, vragen samen om de prijs; één partij vraagt het alleen als de ander geen verzet voert. Zonder overeenstemming
+/-- **Partijen die het eens zijn, vragen samen om de prijs; één partij vraagt het alleen als de ander verklaart zich niet te verzetten. Zonder overeenstemming
 is er niets om vast te stellen. Over een aanwijzing waarover zij het niet eens zijn, beslist de ondernemingskamer naar billijkheid.** Na een vaststelling met deskundigen heeft een partij vier weken om zich op art. 7:904 lid 1 BW te beroepen. -/
 theorem art2_343c_verzoek : let b := Datum.nr ⟨2026, 9, 1⟩
     art2_343c_lid1_verzoek true true false = true ∧ art2_343c_lid1_verzoek true false true = true ∧
@@ -694,15 +968,18 @@ theorem art2_341a_geenRechtsmiddel : (art2_341a_lid1 art2_338_lid1_hogereVoorzie
 /-! ## Grenzen van de regels -/
 
 /-- **Een verzoek vraagt een derde én een onduldbaar belang. Een samenhangende vordering wordt alleen met het verzoek behandeld als zij tussen
-de juiste partijen loopt, en een oproep is er alleen als er een verweerder is.** -/
-theorem art2_336a_grenzen : art2_336a_lid1_bevelen ⟨33, 100⟩ true = false ∧ art2_336a_lid1_bevelen ⟨34, 100⟩ false = false ∧
-    art2_336a_lid1_bevelen ⟨34, 100⟩ true = true ∧ art2_336a_lid6_samenhang true true false = true ∧
+de juiste partijen loopt, en een oproep is er alleen als er een verweerder is. Een verweerschrift komt voor het
+bepaalde tijdstip, dat zelf voor de mondelinge behandeling ligt.** -/
+theorem art2_336a_grenzen : art2_336a_lid1_bevelen ⟨33, 100⟩ .ander 33 true = false ∧
+    art2_336a_lid1_bevelen ⟨34, 100⟩ .ander 34 false = false ∧ art2_336a_lid1_bevelen ⟨34, 100⟩ .ander 34 true = true ∧
+    art2_336a_lid1_bevelen ⟨34, 100⟩ .vennootschapOfDochter 34 true = false ∧
+    art2_336a_lid1_bevelen ⟨34, 100⟩ (.beheerder 0) 34 true = false ∧ art2_336a_lid6_samenhang true true false = true ∧
     art2_336a_lid6_samenhang true false true = true ∧ art2_336a_lid6_samenhang true false false = false ∧
     art2_336a_lid6_samenhang false true true = false ∧ art2_336a_lid7_splitsen false true = false ∧
     art2_336a_lid7_splitsen true false = false ∧ art2_336a_lid7_splitsen true true = true ∧
     art2_336a_lid3_oproep 0 = none ∧ art2_336a_lid3_oproep 1 = some .exploot ∧
-    art2_336a_lid4_verweerschrift false true = false ∧ art2_336a_lid4_verweerschrift true false = false ∧
-    art2_336a_lid4_verweerschrift true true = true := by decide
+    art2_336a_lid4_verweerschrift false 9 10 20 = false ∧ art2_336a_lid4_verweerschrift true 10 10 20 = false ∧
+    art2_336a_lid4_verweerschrift true 9 10 20 = true ∧ art2_336a_lid4_verweerschrift true 9 20 20 = false := by decide
 
 /-- **Ook een gewone aandeelhouder kan het verzoek doen.** -/
 theorem art2_336a_ander : Verzoeker.mag .ander 10 = 10 := by decide
@@ -726,29 +1003,31 @@ theorem art2_339_metBeding_grenzen : art2_339_lid2_metBeding false false = false
 /-- **Betekening telt op de dag zelf mee, en een verklaring of onherroepelijkheid op de dag van betekening ook.** -/
 theorem art2_341_betekening_grenzen : let b := Datum.nr ⟨2026, 9, 1⟩
     art2_341_343a_betekeningWerkt b false (some b) none = true ∧ art2_341_343a_betekeningWerkt b false none (some b) = true ∧
-    art2_341_343a_betekeningWerkt b false none none = false ∧ art2_341_343a_gelijkgesteld true false = true ∧
-    art2_341_343a_gelijkgesteld false false = false ∧ art2_341_343a_gelijkgesteld false true = true := by decide +kernel
+    art2_341_343a_betekeningWerkt b false none none = false ∧ art2_341_343a_gelijkgesteld true true false = true ∧
+    art2_341_343a_gelijkgesteld false true false = false ∧ art2_341_343a_gelijkgesteld false true true = true ∧
+    art2_341_343a_gelijkgesteld false false true = false := by decide +kernel
 
 /-- **Een maand om te aanvaarden, en daarna een week om mee te delen.** Na één maand is het 1 oktober; de mededeling mag tot en met 8 oktober. -/
 theorem art2_341_termijnen : let b := Datum.nr ⟨2026, 9, 1⟩
-    art2_341_lid2_aanvaarding b (some (Datum.nr ⟨2026, 10, 1⟩)) = true ∧
-    art2_341_lid2_aanvaarding b (some (Datum.nr ⟨2026, 10, 2⟩)) = false ∧
+    art2_341_lid2_aanvaarding b (some (Datum.nr ⟨2026, 10, 1⟩)) true = true ∧
+    art2_341_lid2_aanvaarding b (some (Datum.nr ⟨2026, 10, 1⟩)) false = false ∧
+    art2_341_lid2_aanvaarding b (some (Datum.nr ⟨2026, 10, 2⟩)) true = false ∧
     art2_341_lid2_mededeling b (some (Datum.nr ⟨2026, 10, 8⟩)) = true ∧
     art2_341_lid2_mededeling b (some (Datum.nr ⟨2026, 10, 9⟩)) = false := by decide +kernel
 
-/-- **Wie gelijktijdige levering wilde en niet binnen twee weken betaald krijgt, verliest zijn aandelen aan de anderen; wie alles aanvaardt en op
-tijd betaalt, niet. Zonder die wens telt de betaaltermijn niet.** Betaald binnen twee weken na de mededeling, en niet later. -/
+/-- **Lid 1 geldt alleen voor de aandelen die niet zijn aanvaard of niet binnen twee weken zijn betaald, niet voor de rest.** De termijn telt tot en met
+de veertiende dag na ontvangst van de mededeling, en alleen als de aandeelhouder wilde leveren. -/
 theorem art2_341_lid3_grenzen : let b := Datum.nr ⟨2026, 9, 1⟩
-    art2_341_lid3_terug 5 5 b (some (b + 1)) true = false ∧ art2_341_lid3_terug 5 4 b (some (b + 1)) true = true ∧
-    art2_341_lid3_terug 5 5 b none true = true ∧ art2_341_lid3_terug 5 5 b (some (b + 14)) true = false ∧
-    art2_341_lid3_terug 5 5 b (some (b + 15)) true = true ∧ art2_341_lid3_terug 5 5 b none false = false := by decide +kernel
+    art2_341_lid3_terug 5 [(5, some (b + 1))] b true = 0 ∧ art2_341_lid3_terug 5 [(4, some (b + 1))] b true = 1 ∧
+    art2_341_lid3_terug 5 [] b true = 5 ∧ art2_341_lid3_terug 5 [(3, none), (2, some (b + 14))] b true = 3 ∧
+    art2_341_lid3_terug 5 [(3, some (b + 15)), (1, some b)] b true = 4 ∧ art2_341_lid3_terug 5 [(5, none)] b false = 0 := by decide +kernel
 
 /-- **Blijft een verzoeker in gebreke, dan moeten de anderen binnen twee weken overnemen, en niet later.** -/
 theorem art2_341_lid5_grenzen : let b := Datum.nr ⟨2026, 9, 1⟩
     art2_341_lid5_overigenOvernemen false b none = true ∧ art2_341_lid5_overigenOvernemen true b (some (b + 14)) = true ∧
     art2_341_lid5_overigenOvernemen true b (some (b + 15)) = false ∧ art2_341_lid5_overigenOvernemen true b none = false := by decide +kernel
 
-/-- **Certificaathouders zijn alleen aansprakelijk als de verzoeker of verweerder beheerder is én zij hebben ingestemd, en de anderen betalen
+/-- **Bij uitstoting zijn certificaathouders alleen aansprakelijk als de verzoeker beheerder is én zij met het verzoek hebben ingestemd, en de anderen betalen
 het deel van wie in gebreke blijft.** -/
 theorem art2_341_lid6_grenzen : art2_341_lid6_aansprakelijk false true = false ∧ art2_341_lid6_aansprakelijk true false = false ∧
     art2_341_lid6_aansprakelijk true true = true ∧ art2_341_lid6_overigen true true false = false ∧
@@ -756,8 +1035,8 @@ theorem art2_341_lid6_grenzen : art2_341_lid6_aansprakelijk false true = false �
     art2_341_lid6_overigen false false false = true := by decide
 
 /-- **De prijsveroordeling van art. 2:340 lid 4 omvat de certificaathouders alleen bij een beheerder die ze laat instemmen.** -/
-theorem art2_340_lid4_grenzen : art2_340_lid4_veroordeling false false = (true, false) ∧
-    art2_340_lid4_veroordeling true true = (true, true) := by decide
+theorem art2_340_lid4_grenzen : art2_340_lid4_veroordeling true false false = (true, false) ∧
+    art2_340_lid4_veroordeling true true true = (true, true) ∧ art2_340_lid4_veroordeling false true true = (false, false) := by decide
 
 /-- **Een beslissing over de uitvoering komt alleen op verzoek van een partij én over een geschil.** -/
 theorem art2_341_lid7_grenzen : art2_341_lid7_beslist true false = false ∧ art2_341_lid7_beslist false true = false ∧
@@ -768,8 +1047,9 @@ theorem art2_342_zonderOnherroepelijk : let s : Stemrechtafspraak := { bepaald :
     art2_342_lid3_stemtNog s true none 5 = true ∧ art2_342_lid3_stemtNog s false none 5 = true ∧
     art2_342_lid3_stemtNog ({} : Stemrechtafspraak) true none 5 = false := by decide
 
-/-- **De vennootschap neemt over als de gedragingen het rechtvaardigen én de verkrijging mag.** -/
-theorem art2_343_vennootschap_grenzen : art2_343_lid1_vennootschap false true = false ∧
-    art2_343_lid1_vennootschap true false = false ∧ art2_343_lid1_vennootschap true true = true := by decide
+/-- **De vennootschap neemt over wat zij mag verkrijgen, ook als alleen zij zich misdroeg, maar niet om gedrag van een buitenstaander.** -/
+theorem art2_343_vennootschap_grenzen : art2_343_lid1_vennootschap [.vennootschap] true 7 = 7 ∧
+    art2_343_lid1_vennootschap [.andereMedeAandeelhouder] true 7 = 7 ∧ art2_343_lid1_vennootschap [.buitenstaander] true 7 = 0 ∧
+    art2_343_lid1_vennootschap [.vennootschap] false 7 = 0 ∧ art2_343_lid1_vennootschap [] true 7 = 0 := by decide
 
 end Wetgeving.BurgerlijkWetboek

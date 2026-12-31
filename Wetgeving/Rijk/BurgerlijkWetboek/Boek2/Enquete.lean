@@ -13,85 +13,36 @@ import Wetgeving.Rijk.WetOpDeOndernemingsraden.H02.Instelling
 Bron: BWBR0003045, toestand 1 juli 2026.
 <https://wetten.overheid.nl/BWBR0003045/2026-07-01>
 
-Alle artikelen van deze afdeling (2:344 tot en met 2:359) zijn geldend in de XML (status `goed`); geen is vervallen. Artikel 2:359b
-staat in afdeling 3 en is hier niet uitgewerkt; alleen 2:114b lid 4 (NvVergadering) verwijst ernaar.
+Geen artikel van deze afdeling is vervallen. Oordelen van de ondernemingskamer (OK) zijn invoer: de regel zegt wat volgt als zij er een heeft gegeven.
 
 Gekozen lezingen, één plek. De andere lezing staat erbij.
-- Art. 2:346 lid 1 onder b ("rechthebbenden zijn op een bedrag van aandelen ... tot een nominale waarde van € 225 000"): de letter zegt "tot",
-  en leest dan als een plafond. Wij lezen het als een ondergrens, een alternatief naast het tiende deel ("ten minste"). Drie redenen: een
-  plafond zou elke kleine aandeelhouder de bevoegdheid geven, en dan is het geen drempel meer; onderdelen a, c en d gebruiken "ten minste";
-  en "of zoveel minder als de statuten bepalen" heeft alleen zin bij een ondergrens. Andere lezing: een plafond. `Enquetebelang.nominaal`
-  telt de aandelen en certificaten van alle verzoekers samen.
+- Art. 2:346 lid 1 onder b ("rechthebbenden zijn op een bedrag van aandelen ... tot een nominale waarde van € 225 000"): "tot" hoort bij "een bedrag" en
+  betekent "ten bedrage van". Het is dus een ondergrens, naast het tiende deel. Dat volgt uit de hele zin: "of zoveel minder als de statuten bepalen"
+  maakt de drempel lager, en als plafond zou de voorwaarde iedere houder van één aandeel bevoegd maken, zodat het tiende deel niets meer deed.
 - Art. 2:346 lid 1 onder d: "in afwijking van de onderdelen b en c" betekent dat op de beurs (`Notering.ruim`) alleen de honderdste of de
   slotkoers van € 20 miljoen telt, ook bij een kapitaal tot € 22,5 miljoen. Voor een niet-genoteerde nv of bv telt de slotkoers niet.
-- "Zoveel minder als de statuten bepalen" (onderdelen a tot en met d): `statutair` is invoer: de verzoekers halen de lagere statutaire
-  drempel. Het getal van die drempel is niet gemodelleerd.
-- Art. 2:349a lid 2 ("een zodanige voorziening ... voor ten hoogste de duur van het geding"): een onmiddellijke voorziening is een van
-  onderdelen a tot en met e van art. 2:356, niet ontbinding (onderdeel f). Reden: de tekst van lid 2 noemt de voorzieningen niet bij name, en
-  een ontbinding kan niet gelden "voor ten hoogste de duur van het geding"; zij is van aard definitief. Dat is een lezing. Onderdelen a en b
-  zijn ook niet tijdelijk van aard, maar art. 2:358 lid 1 noemt a tot en met e als de voorzieningen die de ondernemingskamer voorlopig ten
-  uitvoer mag laten leggen, dus die houden we erin. Andere lezing: alle zes. `Enquetevoorziening.onmiddellijkMogelijk`.
-- Art. 2:350 lid 3, eerste zin: die stelt alleen bij toewijzing een maximum vast. Over het geval van afwijzing zwijgt de zin; de regel beweert
-  daar niets (geen "geen maximum"). Het bedrag zelf is invoer (`art2_350_lid3_vaststellen`).
-- Art. 2:353 lid 1: de vermelding over 2:351 lid 4, tweede zin, is een eis aan de inhoud van het verslag. De tekst koppelt er geen gevolg aan
-  voor de nederlegging, en de regel doet dat dus ook niet (`art2_353_lid1_inhoud`).
-- Art. 2:355 lid 2 ("binnen twee maanden na nederlegging"): de termijn wordt uitgerekend met het Atw-model (`einddag`, art. 1 tot en met 4 Atw): de
-  dag van nederlegging telt niet mee: dat volgt uit "na nederlegging" in lid 2 zelf. De Atw-tekst in de cache (BWBR0002448, art. 1 tot en met 4) bevat
-  geen telregel voor de dag van de gebeurtenis; de niet-meetelling is de aanname van het model (`nominaleEinddag` laat de termijn beginnen op de
-  dag na het beginpunt). Dat is een lezing, geen Atw-bron. Het verlengen volgt uit art. 1 lid 1 Atw: een einddag op een zaterdag, zondag of
-  algemeen erkende feestdag verschuift naar de eerstvolgende dag die dat niet is (de termijn is vooruitgerekend, dus lid 2 geldt niet).
-  Maanden klemmen op de laatste dag van de maand (`Kalender.plusMaanden`): 31 december plus twee maanden is 28 of 29 februari. Dat is een modelkeuze;
-  de BW-tekst zegt er niets over.
-- Art. 2:355 lid 5: de regel is een eigen regel (`art2_355_lid5_aanhouden`), niet die van 2:336a lid 5. Die noemt ook de vennootschap en
-  aandeelhouders als degenen die maatregelen toezeggen; 2:355 lid 5 noemt alleen de rechtspersoon.
-- Art. 2:359 lid 1 ("buiten de personen bedoeld in artikel 426 lid 1 Rv ... ongeacht of deze bij de ondernemingskamer is verschenen"): de
-  rechtspersoon heeft cassatie, ook als zij niet verscheen.
-- Art. 2:351 lid 2, tweede zin: de derde en vierde volzin van lid 1 (inlichtingsplicht) gelden "overeenkomstig" voor de nauw verbonden
-  rechtspersoon. Lezing: die plicht hangt niet af van de machtiging uit de eerste zin, want die machtiging gaat over raadplegen en
-  bezittingen, niet over inlichtingen (`art2_351_lid2_inlichtingen`). Andere lezing: de plicht geldt pas na machtiging.
-- Art. 2:349 lid 1: de rechtspersoon die het verzoek doet, en de curator (art. 2:346 lid 3), zijn vrijgesteld van de eis van vooraf
-  kenbaar gemaakte bezwaren. De curator is vrijgesteld van het hele artikel; de rechtspersoon alleen van die eis. De advocaat-generaal
-  is niet vrijgesteld.
+- "Zoveel minder als de statuten bepalen": de statutaire drempel is een aantal leden (onderdeel a) of een nominaal bedrag (b tot en met d). Drukken de
+  statuten haar uit in stemmen of koerswaarde, dan moet zij eerst worden omgerekend.
+- Art. 2:349 lid 1, derde zin (wie wordt op de hoogte gesteld): de twee keer "onderscheidenlijk" lezen wij als twee rijen. De raad van commissarissen hoort
+  het voornemen, het bestuur en de ondernemingsraad horen het indienen. Wie zelf indient, hoeft zichzelf niet in te lichten. Andere lezing: het
+  orgaan dat niet indient hoort het voornemen, en de ondernemingsraad het indienen.
+- Art. 2:349a lid 2: een onmiddellijke voorziening geldt "voor ten hoogste de duur van het geding", en ontbinding kan dat niet; van de rij van art. 2:356
+  blijven dus a tot en met e over. Lid 2 verwijst zelf niet naar die rij: ook een voorziening die daar niet staat, is niet uitgesloten.
+- Art. 2:349a lid 1 zegt "aanvang van de behandeling", art. 2:336a lid 4 "aanvang van de mondelinge behandeling". Dat lezen wij als hetzelfde moment.
+- Art. 2:351 lid 2, tweede zin: de inlichtingenplicht bij de nauw verbonden rechtspersoon geldt pas als de OK de onderzoekers voor die rechtspersoon heeft
+  gemachtigd, want de zin sluit bij de eerste aan. Andere lezing: de plicht geldt ook zonder machtiging.
+- Art. 2:351 lid 4, derde zin: het verbod geldt voor het hele concept en voor delen ervan. "Die hem ... zijn voorgelegd" zegt hoe men eraan komt; wie
+  er op een andere manier aan komt, valt naar deze lezing ook onder "een ieder".
+- Art. 2:354: "dan wel" geeft twee gronden met elk een eigen voorwaarde. Doen beide zich voor, dan kan op beide groepen worden verhaald. Andere lezing: de
+  OK moet kiezen.
+- Art. 2:355 lid 2 ("binnen twee maanden na nederlegging"): de termijn begint op de dag na de nederlegging, en verschuift volgens art. 1 lid 1 van de
+  Algemene termijnenwet als de laatste dag een zaterdag, zondag of feestdag is. Een verzoek op de dag van nederlegging zelf is niet te vroeg. Bestaat de
+  dag niet in de tweede maand, dan eindigt de termijn op de laatste dag van die maand (`Kalender.plusMaanden`).
 
-Open, en niet als regel uitgewerkt:
-- Art. 2:345 lid 1 en 2:346 lid 1: de omvang van het onderzoek (geheel, een gedeelte, een tijdvak, en het beleid van een cv of vof waarvan de
-  rechtspersoon volledig aansprakelijk vennoot is) is niet gemodelleerd; de bevoegdheid geldt voor het gevraagde onderzoek.
-- Art. 2:349 lid 1 ("zodanige termijn ... redelijkerwijs de gelegenheid"): een open norm; `termijnVerlopen` is invoer.
-- Art. 2:349 lid 2, tweede zin, en lid 1, laatste zin: de mededelingsplicht van de advocaat-generaal en de kennisgeving van de
-  rechtspersoon zijn geen voorwaarde voor ontvankelijkheid. De kennisgeving van de rechtspersoon is wel gemodelleerd
-  (`art2_349_lid1_kennisgeving`); die van de advocaat-generaal niet.
-- Art. 2:349a lid 1, vierde zin ("ambtshalve getuigen en deskundigen horen"): een discretionaire bevoegdheid zonder voorwaarde; geen regel.
-- Art. 2:349a lid 3, laatste zin ("binnen een redelijke termijn"): geen regel.
-- Art. 2:350 lid 3, derde zin (vergoeding van de onderzoekers) en vijfde zin (zekerheid): discretionair, geen regel.
-- Art. 2:345 lid 2, tweede zin, tweede deel (de rechtspersoon moet inlichtingen geven en inzage verlenen): geen regel; `art2_345_lid2_voorbereiding`
-  modelleert alleen de advocaat-generaal.
-- Art. 2:350 lid 2 en 2:354: de woonplaats die de verzoeker heeft gekozen geldt als zijn woonplaats voor de vordering: geen regel.
-- Art. 2:353 lid 2, laatste zin en lid 4 (ter inzage; Staatscourant): geen regel.
-- Art. 2:357 lid 1 en lid 2 (de geldingsduur bepalen en de gevolgen regelen): discretionaire bevoegdheden zonder eigen voorwaarde; geen regel.
-- Art. 2:350 lid 3, vierde zin, eerste deel ("de rechtspersoon betaalt de kosten van het onderzoek"): geen regel; alleen de verweerkosten
-  (`art2_350_lid3_verweer`) zijn gemodelleerd.
-- Art. 2:352a, tweede zin (de onderzoekers mogen bij het verhoor aanwezig zijn en vragen stellen): geen regel.
-- Art. 2:357 lid 7 ("belang van de leden of aandeelhouders ... of het openbaar belang"): het belang dat zich verzet is invoer.
-- Art. 2:358 lid 2 (handelsregister): de nederlegging is een handeling van de griffier; het register is niet gemodelleerd.
-- Art. 2:348 en 2:355 lid 4 noemen de ECB; het toezicht van de ECB berust op verordening (EU) 1024/2013. Die staat niet in Lean
-  (volgens de README van het BW; niet opnieuw gezocht). `EnqueteToezichthouder.ecb` is alleen een keuze van de toezichthouder.
-
-Koppelingen aan bestaande regels (zie de README van het BW):
-- Art. 2:349a lid 2 en 2:356 onder c ("tijdelijke aanstelling ... niet als benoeming"): `Enquetevoorziening.toezichtfunctie` (NvBestuur,
-  2:132a en 2:142a, en via die regels 2:242a, 2:252a, 2:297a, 2:297b), `Enquetevoorziening.quotum` (NvToezicht, 2:142b lid 4) en
-  `Enquetevoorziening.aangesprokene` (NvBestuur, 2:138 lid 7 en 2:248 lid 7). De stelling `enquete_aanstelling_telt_niet` bewijst het.
-- Art. 2:349a lid 1, tweede tot en met derde zin: `art2_336a_lid4_verweerschrift` en `art2_349a_lid1_verschijning` gelden ook voor 2:114b
-  lid 4 (de bedenktijd) en 2:355 lid 3. Lezing: 2:336a lid 4 zegt "aanvang van de mondelinge behandeling", 2:349a lid 1 alleen "aanvang van
-  de behandeling". De regel rekent alleen met een tijdstip, en wij lezen "behandeling" in 2:349a en 2:114b als de mondelinge behandeling,
-  zoals in 2:336a. Andere lezing: ook een eerdere, schriftelijke behandeling.
-- Art. 2:349a lid 2 ("Artikel 357 lid 6 is van overeenkomstige toepassing"): `art2_357_lid6_verweerkosten` hangt aan 2:349a lid 2 (attribute).
-- Art. 2:350 lid 3, eerste zin, en art. 2:351 en 2:352: de uitkoopdeskundigen van 2:92a lid 5 en 2:201a lid 5 (`uitkoopdeskundigeKostenregel`,
-  de stelling `enquete_uitkoop_deskundigen`).
-- Art. 2:355 lid 2: `Wetgeving.AlgemeneTermijnenwet.einddag` (Atw-model, art. 1 tot en met 4) rekent de termijn in maanden uit.
-
-Eigen-BW verwijzingen naar artikelen zonder regel (geen `vereist`; zie de README-tabel "Verwijzingen binnen het BW"):
-- Art. 2:71 lid 3 verwijst naar 2:351 en 2:352 voor de schadeloosstelling bij omzetting; 2:71 heeft nog geen regel.
-- Art. 2:346 lid 2 verwijst naar 2:129a en 2:239a: 2:129a heeft een regel (Bestuurstaken.lean), 2:239a nog niet. Het regime is invoer.
+Zonder regel, want de zin geeft de rechter ruimte of tempo zonder uitkomst om mee te rekenen: de meeste spoed en het ambtshalve horen van getuigen en
+deskundigen (2:349a lid 1), de redelijke termijn (2:349a lid 3), de raadsheer-commissaris die ook anderen kan horen (2:350 lid 4, zesde zin) en het zo
+nodig regelen van gevolgen (2:357 lid 2). Het handelsregister zelf (2:358 lid 2) is niet gemodelleerd, en verordening (EU) 1024/2013 over het toezicht
+van de ECB (2:348) staat niet in Lean.
 -/
 
 namespace Wetgeving.BurgerlijkWetboek
@@ -129,7 +80,7 @@ def Enquetevoorziening.voorlopigUitvoerbaar : Enquetevoorziening → Bool
   | _ => true
 
 /-- Art. 2:349a lid 2 (lezing, zie de kop): een onmiddellijke voorziening voor ten hoogste de duur van het geding is een van a tot en met e.
-Dezelfde reeks als 2:358 lid 1, omdat zo'n voorziening tijdelijk is en een ontbinding dat niet is. -/
+Dezelfde reeks als 2:358 lid 1: alleen ontbinding kan niet voor de duur van het geding gelden. -/
 @[artikel "2:349a" 2]
 def Enquetevoorziening.onmiddellijkMogelijk (v : Enquetevoorziening) : Bool := v.voorlopigUitvoerbaar
 
@@ -139,15 +90,15 @@ commissaris "door de ondernemingskamer aangesteld" maakt. -/
 def Enquetevoorziening.doorOKAangesteld (v : Enquetevoorziening) : Bool := v == .tijdelijkeAanstelling
 
 /-- De flag `tijdelijkDoorOndernemingskamer` van een toezichtfunctie (art. 2:132a en 2:142a, in NvBestuur) krijgt haar waarde uit de voorziening.
-Een tijdelijke aanstelling telt niet als benoeming; een schorsing of ontslag doet dat niet. -/
+Een tijdelijke aanstelling telt niet als benoeming. Een andere voorziening verandert niets aan wat al gold. -/
 @[artikel "2:132a" 2, artikel "2:142a" 2, artikel "2:356", artikel "2:349a" 2]
 def Enquetevoorziening.toezichtfunctie (v : Enquetevoorziening) (f : Toezichtfunctie) : Toezichtfunctie :=
-  { f with tijdelijkDoorOndernemingskamer := v.doorOKAangesteld }
+  { f with tijdelijkDoorOndernemingskamer := f.tijdelijkDoorOndernemingskamer || v.doorOKAangesteld }
 
 /-- De flag van art. 2:142b lid 4 (NvToezicht): een tijdelijke aanstelling door de ondernemingskamer is geen benoeming. -/
 @[artikel "2:142b" 4, artikel "2:356", artikel "2:349a" 2]
 def Enquetevoorziening.quotum (v : Enquetevoorziening) (q : Quotumbenoeming) : Quotumbenoeming :=
-  { q with tijdelijkDoorOndernemingskamer := v.doorOKAangesteld }
+  { q with tijdelijkDoorOndernemingskamer := q.tijdelijkDoorOndernemingskamer || v.doorOKAangesteld }
 
 /-- Iemand die de curator aanspreekt (art. 2:138 lid 7 en 2:248 lid 7, in NvBestuur). Een bestuurder die de ondernemingskamer aanstelt (art. 2:356
 onder c) is, net als een bewindvoerder van de rechter, niet mee aansprakelijk. -/
@@ -178,30 +129,43 @@ theorem art2_344_wor (o : Wetgeving.WetOpDeOndernemingsraden.Onderneming) (d : D
     art2_344_van .stichting (art2_344_orVerplicht o d) true = true := by
   simp [art2_344_orVerplicht, Wetgeving.WetOpDeOndernemingsraden.Onderneming.wettelijkVerplicht, art2_344_van, Wetgeving.WetOpDeOndernemingsraden.grensOndernemingsraad, hp, hn]
 
-/-- **Een coöperatie, een nv of een bv valt er altijd onder; een stichting of vereniging alleen als zij een onderneming met ondernemingsraad drijft.** -/
+/-- **Een coöperatie, onderlinge waarborgmaatschappij, nv of bv valt er altijd onder; een stichting of vereniging alleen als zij een onderneming met ondernemingsraad drijft.** -/
 theorem art2_344_kringen : art2_344_van .cooperatie false false = true ∧ art2_344_van .naamlozeVennootschap false false = true ∧
+    art2_344_van .beslotenVennootschap false false = true ∧ art2_344_van .onderlingeWaarborgmaatschappij false false = true ∧
     art2_344_van .stichting false true = false ∧ art2_344_van .stichting true true = true ∧
     art2_344_van .vereniging true false = false ∧ art2_344_van .vereniging true true = true ∧
     art2_344_van .natuurlijkPersoon true true = false := by decide
 
-/-! ## Het verzoek om een onderzoek (art. 2:345) -/
+/-! ## Het onderzoek (art. 2:345) -/
 
-/-- Art. 2:345 lid 1: de ondernemingskamer kan op schriftelijk verzoek van wie daartoe bevoegd is (art. 2:346 en 2:347) een onderzoek instellen,
-als het verzoek ontvankelijk is (art. 2:349). Zie de kop voor de omvang van het onderzoek. -/
+/-- Van wie het beleid en de gang van zaken worden onderzocht (art. 2:345 lid 1). -/
+inductive Onderzoeksobject where
+  | rechtspersoon
+  /-- Een commanditaire vennootschap of vennootschap onder firma. `volledigAansprakelijk`: de rechtspersoon is daarvan volledig aansprakelijke vennoot. -/
+  | cvOfVof (volledigAansprakelijk : Bool)
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 2:345 lid 1, tweede zin: het beleid van de rechtspersoon omvat ook dat van een cv of vof "waarvan de rechtspersoon volledig aansprakelijke
+vennoot is". -/
 @[artikel "2:345" 1]
-def art2_345_lid1_kanBenoemen (bevoegdeVerzoeker ontvankelijk : Bool) : Bool := bevoegdeVerzoeker && ontvankelijk
+def Onderzoeksobject.valtEronder : Onderzoeksobject → Bool
+  | .rechtspersoon => true
+  | .cvOfVof volledigAansprakelijk => volledigAansprakelijk
+  | .ander => false
 
-/-- Art. 2:345 lid 2, eerste zin: de advocaat-generaal kan om redenen van openbaar belang een verzoek doen (`openbaarBelang`: dat oordeel is invoer). -/
-@[artikel "2:345" 2]
-def art2_345_lid2_ag (openbaarBelang : Bool) : Bool := openbaarBelang
-
-/-- Art. 2:345 lid 2, tweede zin: de advocaat-generaal kan ter voorbereiding van zijn verzoek een of meer deskundigen belasten met het inwinnen van
-inlichtingen over het beleid en de gang van zaken. `ag`: het is de advocaat-generaal; `voorbereiding`: hij doet dat ter voorbereiding van een verzoek.
-De plicht van de rechtspersoon om die inlichtingen te geven en inzage te verlenen is niet gemodelleerd (zie de kop). -/
+/-- Art. 2:345 lid 2, tweede zin: de advocaat-generaal kan ter voorbereiding van een verzoek een of meer deskundigen belasten met het inwinnen van
+inlichtingen over het beleid en de gang van zaken. -/
 @[artikel "2:345" 2]
 def art2_345_lid2_voorbereiding (ag voorbereiding : Bool) : Bool := ag && voorbereiding
 
-/-! ## Wie mag verzoeken (art. 2:346–2:347) -/
+/-- Art. 2:345 lid 2, derde zin: de rechtspersoon moet die deskundigen de gevraagde inlichtingen geven, en desgevraagd ook inzage in zijn boeken en
+bescheiden. `belast`: de advocaat-generaal heeft hen belast. Uitkomst: de plicht is nagekomen, of zij geldt niet. -/
+@[artikel "2:345" 2]
+def art2_345_lid2_inlichtingen (belast inlichtingenGevraagd inlichtingenGegeven inzageGevraagd inzageGegeven : Bool) : Bool :=
+  !belast || ((!inlichtingenGevraagd || inlichtingenGegeven) && (!inzageGevraagd || inzageGegeven))
+
+/-! ## Wie mag verzoeken (art. 2:345 lid 2, 2:346 en 2:347) -/
 
 /-- De leden van een vereniging, coöperatie of onderlinge waarborgmaatschappij en wat zij samen vertegenwoordigen (art. 2:346 lid 1 onder a). -/
 structure Ledenbelang where
@@ -212,7 +176,8 @@ structure Ledenbelang where
   deriving DecidableEq, Repr
 
 /-- Het geplaatste kapitaal van een nv of bv, en wat de verzoekers samen hebben (art. 2:346 lid 1 onder b tot en met d). Bedragen in euro:
-`nominaal` is het nominale bedrag van de aandelen of certificaten van de verzoekers; `slotwaarde` hun waarde volgens de slotkoers. -/
+`nominaal` is het nominale bedrag van de aandelen of certificaten van de verzoekers; `slotwaarde` hun waarde volgens de slotkoers op de laatste
+handelsdag voor de indiening. Statutair stemloze bv-aandelen tellen mee (art. 2:24d lid 2 noemt art. 2:346). -/
 structure Enquetebelang where
   geplaatst : Nat
   nominaal : Nat
@@ -223,101 +188,165 @@ structure Enquetebelang where
 @[artikel "2:346" 1]
 def enqueteKapitaalGrens : Nat := 22500000
 
-/-- Art. 2:346 lid 1 onder a: ten minste 300 leden, of zoveel leden als een tiende van het ledental, of zoveel als een tiende van de stemmen;
-of zoveel minder als de statuten bepalen. `statutair`: de verzoekers halen die lagere drempel. -/
+/-- Art. 2:346 lid 1 onder a: ten minste 300 leden, of zoveel leden als een tiende van het ledental, of zoveel als samen een tiende van de stemmen
+kunnen uitbrengen, "of zoveel minder als de statuten bepalen". `statutair`: het aantal leden dat volgens de statuten genoeg is. -/
 @[artikel "2:346" 1]
-def art2_346_lid1_a (l : Ledenbelang) (statutair : Bool) : Bool :=
-  decide (300 ≤ l.verzoekers) || decide (l.ledental ≤ 10 * l.verzoekers) || decide (l.stemmenTotaal ≤ 10 * l.stemmenVerzoekers) || statutair
+def art2_346_lid1_a (l : Ledenbelang) (statutair : Option Nat) : Bool :=
+  decide (300 ≤ l.verzoekers) || decide (l.ledental ≤ 10 * l.verzoekers) || decide (l.stemmenTotaal ≤ 10 * l.stemmenVerzoekers) ||
+    statutair.any (· ≤ l.verzoekers)
 
-/-- Art. 2:346 lid 1 onder b: een nv of bv met een geplaatst kapitaal van ten hoogste € 22,5 miljoen: een tiende van het kapitaal, of aandelen met
-een nominaal bedrag van € 225 000 (lezing: een ondergrens, zie de kop), of zoveel minder als de statuten bepalen. -/
+/-- Art. 2:346 lid 1 onder b: een nv of bv met een geplaatst kapitaal van maximaal € 22,5 miljoen: een tiende van het kapitaal, of aandelen met
+een nominale waarde van € 225 000 (zie de kop), of zoveel minder als de statuten bepalen. `statutair`: het nominale bedrag dat volgens de statuten
+genoeg is. -/
 @[artikel "2:346" 1]
-def art2_346_lid1_b (e : Enquetebelang) (statutair : Bool) : Bool :=
-  decide (e.geplaatst ≤ enqueteKapitaalGrens) && (decide (e.geplaatst ≤ 10 * e.nominaal) || decide (225000 ≤ e.nominaal) || statutair)
+def art2_346_lid1_b (e : Enquetebelang) (statutair : Option Nat) : Bool :=
+  decide (e.geplaatst ≤ enqueteKapitaalGrens) &&
+    (decide (e.geplaatst ≤ 10 * e.nominaal) || decide (225000 ≤ e.nominaal) || statutair.any (· ≤ e.nominaal))
 
 /-- Art. 2:346 lid 1 onder c: een nv of bv met meer dan € 22,5 miljoen geplaatst kapitaal: een honderdste van het kapitaal, of zoveel minder als de
 statuten bepalen. -/
 @[artikel "2:346" 1]
-def art2_346_lid1_c (e : Enquetebelang) (statutair : Bool) : Bool :=
-  decide (enqueteKapitaalGrens < e.geplaatst) && (decide (e.geplaatst ≤ 100 * e.nominaal) || statutair)
+def art2_346_lid1_c (e : Enquetebelang) (statutair : Option Nat) : Bool :=
+  decide (enqueteKapitaalGrens < e.geplaatst) && (decide (e.geplaatst ≤ 100 * e.nominaal) || statutair.any (· ≤ e.nominaal))
 
-/-- Art. 2:346 lid 1 onder d: voor een nv of bv waarvan de aandelen of certificaten op een gereglementeerde markt, een multilaterale handelsfaciliteit
-of een vergelijkbaar systeem buiten de EU zijn toegelaten, in plaats van b en c: een honderdste van het kapitaal, of een waarde van € 20 miljoen
-volgens de slotkoers van de laatste handelsdag, of zoveel minder als de statuten bepalen. -/
+/-- Art. 2:346 lid 1 onder d: voor een nv of bv waarvan de aandelen of certificaten zijn toegelaten tot een gereglementeerde markt, een multilaterale
+handelsfaciliteit of een vergelijkbaar systeem uit een staat die geen lidstaat is, in plaats van b en c: een honderdste van het kapitaal, of een waarde
+van € 20 miljoen volgens de slotkoers, of zoveel minder als de statuten bepalen. -/
 @[artikel "2:346" 1]
-def art2_346_lid1_d (e : Enquetebelang) (statutair : Bool) : Bool :=
-  decide (e.geplaatst ≤ 100 * e.nominaal) || decide (20000000 ≤ e.slotwaarde) || statutair
+def art2_346_lid1_d (e : Enquetebelang) (statutair : Option Nat) : Bool :=
+  decide (e.geplaatst ≤ 100 * e.nominaal) || decide (20000000 ≤ e.slotwaarde) || statutair.any (· ≤ e.nominaal)
 
-/-- Wie het verzoek om een onderzoek mag indienen, en op welke grond (art. 2:346 lid 1 onder a tot en met f). -/
+/-- Wie het verzoek om een onderzoek indient, en op welke grond. -/
 inductive Enqueteverzoeker where
-  /-- a: de leden van een vereniging, coöperatie of onderlinge waarborgmaatschappij. -/
-  | leden (l : Ledenbelang) (statutair : Bool)
-  /-- b tot en met d: de houders van aandelen of certificaten van een nv of bv. `notering`: of die op een beurs of in de ruime kring zijn toegelaten. -/
-  | aandeelhouders (notering : Notering) (e : Enquetebelang) (statutair : Bool)
-  /-- e: de rechtspersoon als bedoeld in art. 2:344 zelf. -/
+  /-- 2:346 lid 1 onder a: de leden van een vereniging, coöperatie of onderlinge waarborgmaatschappij. -/
+  | leden (l : Ledenbelang) (statutair : Option Nat)
+  /-- 2:346 lid 1 onder b tot en met d: de houders van aandelen of certificaten van een nv of bv. -/
+  | aandeelhouders (notering : Notering) (e : Enquetebelang) (statutair : Option Nat)
+  /-- 2:346 lid 1 onder e: de rechtspersoon zelf, door zijn bestuur. -/
   | rechtspersoon
-  /-- f: wie daartoe bij de statuten of bij overeenkomst met de rechtspersoon de bevoegdheid heeft. -/
+  /-- 2:346 lid 1 onder f: wie de bevoegdheid heeft bij de statuten of bij overeenkomst met de rechtspersoon. -/
   | toegekend
+  /-- 2:346 lid 2, namens de rechtspersoon: de raad van commissarissen, of een toezichthoudend orgaan dat bij of krachtens de statuten is ingesteld. -/
+  | toezichthouders
+  /-- 2:346 lid 2, namens de rechtspersoon: de niet uitvoerende bestuurders. `taakverdeling`: art. 2:129a of 2:239a is toegepast. -/
+  | nietUitvoerendeBestuurders (taakverdeling : Bool)
+  /-- 2:346 lid 3: de curator. `failliet`: de rechtspersoon is failliet. -/
+  | curator (failliet : Bool)
+  /-- 2:347: een vereniging van werknemers. `ledenInOnderneming`: zij telt in de onderneming werkzame personen onder haar leden; `jaren`: hoe lang zij
+  volledige rechtsbevoegdheid heeft; `statutairDoel`: zij behartigt volgens haar statuten de belangen van haar leden als werknemers; `werkzaam`: zij is
+  als zodanig in de bedrijfstak of onderneming werkzaam. -/
+  | werknemersvereniging (ledenInOnderneming : Bool) (jaren : Nat) (statutairDoel werkzaam : Bool)
+  /-- 2:345 lid 2: de advocaat-generaal bij het ressortsparket. `openbaarBelang`: hij doet het om redenen van openbaar belang. -/
+  | advocaatGeneraal (openbaarBelang : Bool)
   deriving DecidableEq, Repr
 
-/-- Art. 2:346 lid 1: bevoegd om een verzoek in te dienen. Voor de aandeelhouders van een nv of bv geldt onderdeel d als de aandelen op een beurs of
-in de ruime kring zijn toegelaten, anders b of c. -/
-@[artikel "2:346" 1]
-def Enqueteverzoeker.bevoegd : Enqueteverzoeker → Bool
-  | .leden l statutair => art2_346_lid1_a l statutair
-  | .aandeelhouders n e statutair => if n.ruim then art2_346_lid1_d e statutair else art2_346_lid1_b e statutair || art2_346_lid1_c e statutair
-  | .rechtspersoon => true
-  | .toegekend => true
-
-/-- Art. 2:346 lid 2: namens de rechtspersoon kan de raad van commissarissen (of een ander toezichthoudend orgaan) het verzoek indienen; als art. 2:129a
-of 2:239a van toepassing is, ook een niet-uitvoerend bestuurder. `toezichthouder`: de indiener is de raad of het toezichthoudend orgaan. -/
-@[artikel "2:346" 2]
-def art2_346_lid2_namens (toezichthouder regime129a239a nietUitvoerendBestuurder : Bool) : Bool :=
-  toezichthouder || (regime129a239a && nietUitvoerendBestuurder)
-
-/-- Art. 2:346 lid 3: bij faillissement kan de curator het verzoek indienen; art. 2:349 is dan niet van toepassing. -/
-@[artikel "2:346" 3]
-def art2_346_lid3_curator (faillissement curator : Bool) : Bool := faillissement && curator
-
-/-- Art. 2:347: een vereniging van werknemers is bevoegd als zij werknemers van de onderneming onder haar leden telt, ten minste twee jaar volledige
-rechtsbevoegdheid heeft, statutair de belangen van werknemers behartigt en als zodanig in de bedrijfstak of onderneming werkzaam is.
-`jaren`: de jaren volledige rechtsbevoegdheid. -/
+/-- Art. 2:347: een vereniging van werknemers is bevoegd met leden in de onderneming, ten minste twee jaar volledige rechtsbevoegdheid, en "mits" zij
+volgens haar statuten haar leden als werknemers behartigt en als zodanig werkzaam is. -/
 @[artikel "2:347"]
-def art2_347_bevoegd (werknemersLeden : Bool) (jaren : Nat) (statutairDoel werkzaam : Bool) : Bool :=
-  werknemersLeden && decide (2 ≤ jaren) && statutairDoel && werkzaam
+def art2_347_bevoegd (ledenInOnderneming : Bool) (jaren : Nat) (statutairDoel werkzaam : Bool) : Bool :=
+  ledenInOnderneming && decide (2 ≤ jaren) && statutairDoel && werkzaam
 
-/-- Art. 2:348: staat de rechtspersoon wegens haar bedrijf onder toezicht van De Nederlandsche Bank, de Autoriteit Financiële Markten of de Europese
-Centrale Bank, dan krijgt die instelling een afschrift van het verzoekschrift. `Option`: `none` is geen toezicht, dus geen afschrift. -/
+/-- Art. 2:346 en 2:347: bevoegd om een verzoek als bedoeld in art. 2:345 lid 1 in te dienen bij een rechtspersoon met rechtsvorm `r`. Onderdeel a geldt
+voor de vereniging, de coöperatie en de onderlinge waarborgmaatschappij, onderdelen b tot en met d voor de nv en de bv. De advocaat-generaal ontleent
+zijn verzoek aan art. 2:345 lid 2, niet aan deze artikelen. -/
+@[artikel "2:346" 1, artikel "2:346" 2, artikel "2:346" 3, artikel "2:347"]
+def Enqueteverzoeker.bevoegd (r : Rechtsvorm) : Enqueteverzoeker → Bool
+  | .leden l statutair =>
+    (r == .vereniging || r == .cooperatie || r == .onderlingeWaarborgmaatschappij) && art2_346_lid1_a l statutair
+  | .aandeelhouders n e statutair => (r == .naamlozeVennootschap || r == .beslotenVennootschap) &&
+    if n.ruim then art2_346_lid1_d e statutair else art2_346_lid1_b e statutair || art2_346_lid1_c e statutair
+  | .rechtspersoon | .toegekend | .toezichthouders => true
+  | .nietUitvoerendeBestuurders taakverdeling => taakverdeling
+  | .curator failliet => failliet
+  | .werknemersvereniging ledenInOnderneming jaren statutairDoel werkzaam => art2_347_bevoegd ledenInOnderneming jaren statutairDoel werkzaam
+  | .advocaatGeneraal _ => false
+
+/-- Art. 2:345: wie een verzoek kan doen: wie bevoegd is volgens art. 2:346 en 2:347 (lid 1), en de advocaat-generaal om redenen van openbaar belang
+(lid 2, eerste zin). -/
+@[artikel "2:345" 1, artikel "2:345" 2]
+def Enqueteverzoeker.magVerzoeken (r : Rechtsvorm) : Enqueteverzoeker → Bool
+  | .advocaatGeneraal openbaarBelang => openbaarBelang
+  | v => v.bevoegd r
+
+/-- Of het verzoek is "gedaan door de rechtspersoon" (art. 2:349 lid 1, tweede zin), ook als een orgaan het namens hem doet (art. 2:346 lid 2). -/
+@[artikel "2:346" 2, artikel "2:349" 1]
+def Enqueteverzoeker.isRechtspersoon : Enqueteverzoeker → Bool
+  | .rechtspersoon | .toezichthouders | .nietUitvoerendeBestuurders _ => true
+  | _ => false
+
+/-! ## Toezichthouders (art. 2:348) -/
+
+/-- Een toezichthouder op de rechtspersoon. -/
+structure Enquetetoezicht where
+  instelling : EnqueteToezichthouder
+  /-- Het toezicht bestaat "wegens het bedrijf dat hij uitoefent". -/
+  wegensBedrijf : Bool := true
+  deriving DecidableEq, Repr
+
+/-- Art. 2:348: de griffier stuurt een afschrift van het verzoekschrift ook aan De Nederlandsche Bank, de Autoriteit Financiële Markten of de Europese
+Centrale Bank, als de rechtspersoon wegens zijn bedrijf onder haar toezicht staat. Dat kan er meer dan één zijn. -/
 @[artikel "2:348"]
-def art2_348_afschrift (toezicht : Option EnqueteToezichthouder) : Option EnqueteToezichthouder := toezicht
+def art2_348_afschrift (toezicht : List Enquetetoezicht) : List EnqueteToezichthouder :=
+  (toezicht.filter (·.wegensBedrijf)).map (·.instelling)
 
 /-! ## Ontvankelijkheid (art. 2:349) -/
 
-/-- Art. 2:349 lid 1, eerste zin: de verzoekers en de advocaat-generaal zijn niet ontvankelijk, tenzij zij vooraf schriftelijk hun bezwaren aan het bestuur
-en de raad van commissarissen kenbaar hebben gemaakt en daarna een zodanige termijn is verlopen dat de rechtspersoon die bezwaren had kunnen onderzoeken.
-`vrijgesteld`: het verzoek is van de rechtspersoon (de tweede zin) of van de curator (art. 2:346 lid 3). `termijnVerlopen`: invoer. -/
-@[artikel "2:349" 1]
-def art2_349_lid1_ontvankelijk (vrijgesteld bezwaarKenbaar termijnVerlopen : Bool) : Bool :=
-  vrijgesteld || (bezwaarKenbaar && termijnVerlopen)
-
-/-- Waarvan de rechtspersoon de raad van commissarissen, het bestuur of de ondernemingsraad op de hoogte moet stellen (art. 2:349 lid 1, laatste zin). -/
-inductive EnqueteKennisgeving where
-  /-- Het voornemen om het verzoek in te dienen: de raad van commissarissen. -/
-  | voornemenAanRaad
-  /-- Het indienen: het bestuur en de ondernemingsraad. -/
-  | indienenAanBestuurEnOndernemingsraad
+/-- Wat er voor het verzoek is gebeurd (art. 2:349). -/
+structure Enquetevoorfase where
+  /-- De bezwaren zijn tevoren schriftelijk kenbaar gemaakt aan het bestuur. -/
+  bezwaarAanBestuur : Bool := false
+  /-- En aan de raad van commissarissen, of een toezichthoudend orgaan volgens de statuten (lid 1, vierde zin). `none`: zo'n orgaan is er niet. -/
+  bezwaarAanRaad : Option Bool := none
+  /-- Sindsdien is er zoveel tijd verlopen dat de rechtspersoon redelijkerwijs de bezwaren kon onderzoeken en maatregelen kon nemen (open norm). -/
+  tijdGehad : Bool := false
+  /-- De ondernemingsraad van een onderneming die de rechtspersoon zelfstandig of als volledig aansprakelijke vennoot in stand houdt, kon tevoren
+  schriftelijk van zijn gevoelen doen blijken. `none`: er is zo'n raad niet. -/
+  ondernemingsraad : Option Bool := none
   deriving DecidableEq, Repr
 
-/-- Art. 2:349 lid 1, laatste zin: als de rechtspersoon zelf het verzoek doet, stelt zij zo spoedig mogelijk de raad van commissarissen op de hoogte van het
-voornemen, en het bestuur en de ondernemingsraad van het indienen. `voornemen`: het gaat om het voornemen (anders om het indienen). -/
-@[artikel "2:349" 1]
-def art2_349_lid1_kennisgeving (doorRechtspersoon voornemen : Bool) : Option EnqueteKennisgeving :=
-  if !doorRechtspersoon then none else if voornemen then some .voornemenAanRaad else some .indienenAanBestuurEnOndernemingsraad
+/-- Art. 2:349 lid 1: de verzoekers en de advocaat-generaal zijn niet ontvankelijk als niet blijkt dat zij hun bezwaren tevoren schriftelijk aan het
+bestuur en de raad van commissarissen kenbaar hebben gemaakt en de rechtspersoon daarna genoeg tijd had. Dat geldt niet voor een verzoek van de
+rechtspersoon (tweede zin), en niet voor de curator (art. 2:346 lid 3). -/
+@[artikel "2:349" 1, artikel "2:346" 3]
+def art2_349_lid1_ontvankelijk (v : Enqueteverzoeker) (f : Enquetevoorfase) : Bool :=
+  v.isRechtspersoon || v matches .curator _ || (f.bezwaarAanBestuur && f.bezwaarAanRaad.getD true && f.tijdGehad)
 
-/-- Art. 2:349 lid 2, eerste zin: een vereniging van werknemers is niet ontvankelijk als zij niet tevoren de ondernemingsraad in de gelegenheid heeft gesteld
-zijn gevoelen te geven. `orGehoord`: dat is gebeurd. -/
+/-- Art. 2:349 lid 2, eerste zin: een vereniging van werknemers is "voorts" niet ontvankelijk als zij de ondernemingsraad niet tevoren de gelegenheid gaf
+schriftelijk zijn gevoelen te geven. Is er geen ondernemingsraad, dan geldt die eis niet. -/
 @[artikel "2:349" 2]
-def art2_349_lid2_ontvankelijk (werknemersvereniging orGehoord : Bool) : Bool := !werknemersvereniging || orGehoord
+def art2_349_lid2_ontvankelijk (v : Enqueteverzoeker) (f : Enquetevoorfase) : Bool :=
+  !(v matches .werknemersvereniging ..) || f.ondernemingsraad.getD true
+
+/-- Art. 2:349 lid 2, tweede zin: de advocaat-generaal deelt bij zijn verzoek mee of hij de ondernemingsraad de gelegenheid gaf. Dat hij het deed,
+is geen eis. `meegedeeld`: wat hij erover meldt; `none`: niets. -/
+@[artikel "2:349" 2]
+def art2_349_lid2_agMeldt (v : Enqueteverzoeker) (meegedeeld : Option Bool) : Bool := !(v matches .advocaatGeneraal _) || meegedeeld.isSome
+
+/-- Wie bij een verzoek van de rechtspersoon wordt ingelicht (art. 2:349 lid 1, derde zin), en waarover. -/
+inductive EnqueteKennisgeving where
+  /-- De raad van commissarissen (of het toezichthoudend orgaan), van het voornemen om het verzoek in te dienen. -/
+  | raadVanVoornemen
+  /-- Het bestuur, van het indienen. -/
+  | bestuurVanIndienen
+  /-- De ondernemingsraad, van het indienen. -/
+  | ondernemingsraadVanIndienen
+  deriving DecidableEq, Repr
+
+/-- Art. 2:349 lid 1, derde zin: doet de rechtspersoon het verzoek, dan worden zo spoedig mogelijk ingelicht "de raad van commissarissen onderscheidenlijk
+het bestuur en de ondernemingsraad" over "het voornemen ... onderscheidenlijk het indienen". Wie zelf indient, valt weg (lezing, zie de kop). -/
+@[artikel "2:349" 1]
+def art2_349_lid1_kennisgeving : Enqueteverzoeker → List EnqueteKennisgeving
+  | .rechtspersoon => [.raadVanVoornemen, .ondernemingsraadVanIndienen]
+  | .toezichthouders | .nietUitvoerendeBestuurders _ => [.bestuurVanIndienen, .ondernemingsraadVanIndienen]
+  | _ => []
+
+/-- Art. 2:345 lid 1: de ondernemingskamer kan op schriftelijk verzoek een of meer personen benoemen tot het instellen van een onderzoek, als deze
+afdeling op de rechtspersoon van toepassing is (art. 2:344, `vanToepassing`), de verzoeker het mag vragen, het verzoek ontvankelijk is (art. 2:349) en
+het onderzoek over de rechtspersoon gaat. -/
+@[artikel "2:345" 1, artikel "2:345" 2]
+def art2_345_lid1_kanBenoemen (r : Rechtsvorm) (vanToepassing schriftelijk : Bool) (v : Enqueteverzoeker) (f : Enquetevoorfase)
+    (o : Onderzoeksobject) : Bool :=
+  vanToepassing && schriftelijk && v.magVerzoeken r && art2_349_lid1_ontvankelijk v f && art2_349_lid2_ontvankelijk v f && o.valtEronder
 
 /-! ## De behandeling (art. 2:349a, 2:350) -/
 
@@ -335,160 +364,240 @@ inductive EnqueteVerschijning where
 @[artikel "2:349a" 1]
 def art2_349a_lid1_verschijning (v : EnqueteVerschijning) : Bool := v != .zonderAdvocaat
 
--- Art. 2:349a lid 1, tweede zin: in afwijking van art. 282 lid 1 Rv kan iedere belanghebbende een verweerschrift indienen tot een tijdstip dat de
--- ondernemingskamer bepaalt, voor de behandeling. Het is dezelfde regel als art. 2:336a lid 4 (Geschillenregeling.lean); hier gehangen aan 2:349a lid 1,
--- aan 2:114b lid 4 (de bedenktijd) en aan 2:355 lid 3. Lezing: 2:336a lid 4 zegt "aanvang van de mondelinge behandeling", 2:349a lid 1 alleen
--- "aanvang van de behandeling". De regel rekent alleen met een tijdstip; "behandeling" lezen wij als de mondelinge behandeling, zoals in 2:336a.
+-- Art. 2:349a lid 1, tweede zin, is dezelfde regel als art. 2:336a lid 4 (Geschillenregeling.lean). Art. 2:114b lid 4 (de bedenktijd) past lid 1 toe
+-- zonder de eerste zin, art. 2:355 lid 3 het hele artikel.
 attribute [artikel "2:349a" 1, artikel "2:114b" 4, artikel "2:355" 3] art2_336a_lid4_verweerschrift
 attribute [artikel "2:114b" 4, artikel "2:355" 3] art2_349a_lid1_verschijning
 
-/-- Art. 2:349a lid 2: in elke stand van het geding kan de ondernemingskamer, op verzoek van de indiener van het verzoek (art. 2:345), een onmiddellijke
-voorziening treffen als die gelet op de belangen van de rechtspersoon of het belang van het onderzoek vereist is. `onmiddellijkVereist`: dat oordeel is
-invoer. De voorziening geldt voor ten hoogste de duur van het geding; art. 2:357 lid 6 geldt overeenkomstig. -/
-@[artikel "2:349a" 2]
-def art2_349a_lid2_kan (indiener onmiddellijkVereist : Bool) (v : Enquetevoorziening) : Bool :=
-  indiener && onmiddellijkVereist && v.onmiddellijkMogelijk
-
-/-- Art. 2:349a lid 3: is er nog geen onderzoek gelast, dan wordt een onmiddellijke voorziening alleen getroffen bij gegronde redenen om aan een juist
-beleid te twijfelen. `onderzoekGelast`: er is al een onderzoek gelast; dan is die eis er niet. -/
+/-- Art. 2:349a lid 3, eerste zin: is er nog geen onderzoek gelast, dan komt er alleen een onmiddellijke voorziening als er naar het voorlopig oordeel van
+de ondernemingskamer gegronde redenen zijn om aan een juist beleid of juiste gang van zaken te twijfelen. -/
 @[artikel "2:349a" 3]
 def art2_349a_lid3_voorlopig (onderzoekGelast gegrondeTwijfel : Bool) : Bool := onderzoekGelast || gegrondeTwijfel
 
-/-- Art. 2:350 lid 1: de ondernemingskamer wijst het verzoek alleen toe bij gegronde redenen om aan een juist beleid of een juiste gang van zaken te
-twijfelen. `gegrond`: die redenen zijn er. -/
-@[artikel "2:350" 1]
-def art2_350_lid1_toewijzen (gegrond : Bool) : Bool := gegrond
+/-- Waarom een onmiddellijke voorziening nodig is (art. 2:349a lid 2). -/
+structure Voorzieningsgrond where
+  /-- "in verband met de toestand van de rechtspersoon". -/
+  toestand : Bool := false
+  /-- "in het belang van het onderzoek". -/
+  onderzoek : Bool := false
+  /-- Zij is ook vereist "gelet op de belangen van de rechtspersoon en degenen die krachtens de wet en de statuten bij zijn organisatie zijn betrokken". -/
+  belangenVragenHet : Bool := false
+  deriving DecidableEq, Repr
 
-/-- Art. 2:350 lid 2: wijst de ondernemingskamer het verzoek af en oordeelt zij het niet op redelijke grond gedaan, dan kan de rechtspersoon van de
-verzoekers schadevergoeding vorderen. -/
+/-- Art. 2:349a lid 2 en 3: in elke stand van het geding kan de ondernemingskamer op verzoek van de indieners een onmiddellijke voorziening treffen, als die
+gelet op de belangen van de rechtspersoon en de betrokkenen vereist is wegens de toestand van de rechtspersoon of in het belang van het onderzoek. -/
+@[artikel "2:349a" 2, artikel "2:349a" 3]
+def art2_349a_lid2_kan (opVerzoekIndieners : Bool) (g : Voorzieningsgrond) (onderzoekGelast gegrondeTwijfel : Bool) (v : Enquetevoorziening) : Bool :=
+  opVerzoekIndieners && g.belangenVragenHet && (g.toestand || g.onderzoek) && art2_349a_lid3_voorlopig onderzoekGelast gegrondeTwijfel &&
+    v.onmiddellijkMogelijk
+
+/-- Art. 2:349a lid 2: de voorziening geldt "voor ten hoogste de duur van het geding". `tot`: de dag die de ondernemingskamer eventueel bepaalde;
+`eindeGeding`: de dag waarop het geding eindigde. -/
+@[artikel "2:349a" 2]
+def art2_349a_lid2_geldt (getroffenOp : Dag) (tot eindeGeding : Option Dag) (op : Dag) : Bool :=
+  decide (getroffenOp ≤ op) && tot.all (op < ·) && eindeGeding.all (op < ·)
+
+/-- Art. 2:350 lid 1: de ondernemingskamer wijst het verzoek slechts toe als blijkt van gegronde redenen om aan een juist beleid of juiste gang van zaken
+te twijfelen (`gegrond`). `kanBenoemen`: aan art. 2:345 is voldaan (`art2_345_lid1_kanBenoemen`). -/
+@[artikel "2:350" 1]
+def art2_350_lid1_toewijzen (kanBenoemen gegrond : Bool) : Bool := kanBenoemen && gegrond
+
+/-- Art. 2:350 lid 2, eerste zin: wijst de ondernemingskamer het verzoek af en beslist zij daarbij dat het niet op redelijke grond is gedaan, dan kan de
+rechtspersoon van de verzoekers vergoeding vorderen van de schade die hij door het verzoek lijdt. -/
 @[artikel "2:350" 2]
 def art2_350_lid2_schadevordering (afgewezen nietOpRedelijkeGrond : Bool) : Bool := afgewezen && nietOpRedelijkeGrond
 
-/-- Art. 2:350 lid 3, eerste zin: wordt het verzoek toegewezen, dan stelt de ondernemingskamer het bedrag vast dat het onderzoek ten hoogste mag kosten.
-`toegewezen`: het verzoek is toegewezen; dan stelt de zin een maximum vast (het bedrag is invoer). Over het geval van afwijzing zegt de zin niets;
-die gevallen worden hier niet beweerd. -/
-@[artikel "2:350" 3]
-def art2_350_lid3_vaststellen (toegewezen : Bool) : Bool := toegewezen
+/-- Art. 2:350 lid 2, tweede zin, ook voor art. 2:354: voor zo'n vordering geldt als woonplaats van de verzoeker "mede" de woonplaats die hij voor de
+indiening koos. Zijn eigen woonplaats blijft dus ook tellen. -/
+@[artikel "2:350" 2, artikel "2:354"]
+def art2_350_lid2_woonplaatsen (eigen : String) (gekozen : Option String) : List String := eigen :: gekozen.toList
 
-/-- Art. 2:350 lid 3, tweede zin: hangende het onderzoek kan het maximum op verzoek van de benoemde personen omhoog, maar alleen na verhoor, althans
-oproeping van de oorspronkelijke verzoekers. `verzocht`: de benoemde personen hebben het gevraagd; `gehoordOfOpgeroepen`: dat is gebeurd;
-`vastgesteld`: er is een maximum vastgesteld (eerste zin). -/
+/-- Art. 2:350 lid 3, eerste zin: wordt het verzoek toegewezen, dan stelt de ondernemingskamer vast hoeveel het onderzoek ten hoogste mag kosten.
+Uitkomst: dat is gebeurd, of het hoefde niet. -/
 @[artikel "2:350" 3]
-def art2_350_lid3_verhogen (verzocht gehoordOfOpgeroepen vastgesteld : Bool) : Bool :=
-  verzocht && gehoordOfOpgeroepen && vastgesteld
+def art2_350_lid3_vastgesteld (toegewezen : Bool) (maximum : Option Nat) : Bool := !toegewezen || maximum.isSome
 
-/-- Art. 2:350 lid 3, vierde zin, tweede deel: de rechtspersoon betaalt de redelijke en in redelijkheid gemaakte kosten van verweer van de onderzoekers,
-terzake de vaststelling van aansprakelijkheid vanwege het onderzoek of het verslag. Niet gemodelleerd: de betaling van de kosten van het onderzoek
-zelf (vierde zin, eerste deel) en de zekerheid (vijfde zin). -/
+/-- Art. 2:350 lid 3, tweede zin: hangende het onderzoek kan de ondernemingskamer het maximum verhogen, op verzoek van de benoemde personen en na verhoor,
+althans oproeping van de oorspronkelijke verzoekers. Uitkomst: het maximum dat daarna geldt; verlagen kan zo niet. -/
+@[artikel "2:350" 3]
+def art2_350_lid3_verhogen (verzocht gehoordOfOpgeroepen : Bool) (maximum nieuw : Nat) : Nat :=
+  if verzocht && gehoordOfOpgeroepen then max maximum nieuw else maximum
+
+/-- Art. 2:350 lid 3, derde zin: de ondernemingskamer bepaalt de vergoeding van de personen die zij benoemt; zij spreken die dus niet zelf af.
+Uitkomst: wat hun toekomt; `none` zolang er niets is bepaald. -/
+@[artikel "2:350" 3]
+def art2_350_lid3_vergoeding (benoemdDoorOK : Bool) (bepaald : Option Nat) : Option Nat := if benoemdDoorOK then bepaald else none
+
+/-- Art. 2:350 lid 3, vierde zin: of verweerkosten van de onderzoekers voor rekening van de rechtspersoon komen: zij zijn redelijk en in redelijkheid
+gemaakt, en gaan over de vaststelling van aansprakelijkheid vanwege het onderzoek of het verslag. -/
 @[artikel "2:350" 3]
 def art2_350_lid3_verweer (redelijkEnGemaakt terzakeVanAansprakelijkheid : Bool) : Bool := redelijkEnGemaakt && terzakeVanAansprakelijkheid
 
-/-- Art. 2:350 lid 4, tweede zin: de raadsheer-commissaris kan aanwijzingen geven over de uitvoering van het onderzoek, als de goede gang van zaken dat
-vereist en de verzoekers of belanghebbenden dat verlangen. Hij beslist pas nadat de onderzoekers hun zienswijze hebben kunnen geven.
-`zienswijzeGegeven`: dat is gebeurd. -/
-@[artikel "2:350" 4]
-def art2_350_lid4_aanwijzingVerzoekers (goedeGangVereist verlangd zienswijzeGegeven : Bool) : Bool :=
-  goedeGangVereist && verlangd && zienswijzeGegeven
+/-- Art. 2:350 lid 3, vierde zin: wat de rechtspersoon betaalt: de kosten van het onderzoek, hooguit het maximum van de eerste zin, "alsmede" de
+verweerkosten. Het maximum gaat over het onderzoek, niet over het verweer. -/
+@[artikel "2:350" 3]
+def art2_350_lid3_betaalt (maximum onderzoekskosten verweerkosten : Nat) (redelijkEnGemaakt terzakeVanAansprakelijkheid : Bool) : Nat :=
+  min maximum onderzoekskosten + if art2_350_lid3_verweer redelijkEnGemaakt terzakeVanAansprakelijkheid then verweerkosten else 0
 
-/-- Art. 2:350 lid 4, vierde en vijfde zin: de raadsheer-commissaris kan ook de onderzoekers op hun verlangen een aanwijzing geven. Daarvoor is geen goede
-gang van zaken nodig. Hij beslist pas nadat de rechtspersoon zijn zienswijze heeft kunnen geven, maar alleen als die in de procedure is verschenen.
-`rechtspersoonVerschenen`: de rechtspersoon is verschenen; `zienswijzeRechtspersoon`: hij heeft zijn zienswijze kunnen geven. -/
-@[artikel "2:350" 4]
-def art2_350_lid4_aanwijzingOnderzoekers (verlangd rechtspersoonVerschenen zienswijzeRechtspersoon : Bool) : Bool :=
-  verlangd && (!rechtspersoonVerschenen || zienswijzeRechtspersoon)
+/-- Art. 2:350 lid 3, vierde zin, slot: bij geschil over die kosten beslist de ondernemingskamer op verzoek van de meest gerede partij. -/
+@[artikel "2:350" 3]
+def art2_350_lid3_geschil (geschil opVerzoek : Bool) : Bool := geschil && opVerzoek
 
-/-- Art. 2:350 lid 4, laatste zin: tegen beslissingen van de raadsheer-commissaris staat geen beroep in cassatie open. -/
+/-- Art. 2:350 lid 3, vijfde zin: de rechtspersoon moet zekerheid stellen als de ondernemingskamer dat heeft bepaald. Uitkomst: aan die plicht is voldaan,
+of zij is er niet. -/
+@[artikel "2:350" 3]
+def art2_350_lid3_zekerheid (bepaald gesteld : Bool) : Bool := !bepaald || gesteld
+
+/-- Art. 2:350 lid 4, eerste zin: tegelijk met de onderzoekers benoemt de ondernemingskamer een raadsheer-commissaris. `onderzoekersOp` en `rcOp`: de dagen
+van benoeming. -/
+@[artikel "2:350" 4]
+def art2_350_lid4_benoemd (onderzoekersOp rcOp : Option Dag) : Bool := onderzoekersOp.isNone || rcOp == onderzoekersOp
+
+/-- Art. 2:350 lid 4, tweede en derde zin: de raadsheer-commissaris kan op verlangen van verzoekers of belanghebbenden aanwijzingen geven over de wijze
+waarop het onderzoek wordt uitgevoerd, als de goede gang van zaken van het onderzoek dat vereist, en niet dan nadat de onderzoekers hun zienswijze
+konden geven (`gelegenheid`). -/
+@[artikel "2:350" 4]
+def art2_350_lid4_aanwijzingVerzoekers (goedeGangVereist verlangd gelegenheid : Bool) : Bool :=
+  goedeGangVereist && verlangd && gelegenheid
+
+/-- Art. 2:350 lid 4, vierde en vijfde zin: de raadsheer-commissaris kan ook de onderzoekers op hun verlangen een aanwijzing geven. De eis van de goede gang
+van zaken staat daar niet. Hij beslist niet dan nadat de rechtspersoon zijn zienswijze kon geven, als die in de procedure is verschenen. -/
+@[artikel "2:350" 4]
+def art2_350_lid4_aanwijzingOnderzoekers (verlangd rechtspersoonVerschenen gelegenheidRechtspersoon : Bool) : Bool :=
+  verlangd && (!rechtspersoonVerschenen || gelegenheidRechtspersoon)
+
+/-- Art. 2:350 lid 4, laatste zin: tegen beslissingen van de raadsheer-commissaris "als bedoeld in dit lid" staat geen beroep in cassatie open. Over de
+bevelen van art. 2:352 zegt de zin niets. -/
 @[artikel "2:350" 4]
 def art2_350_lid4_beroep : HogereVoorziening := .uitgesloten
 
 /-! ## De bevoegdheden van de onderzoekers (art. 2:351, 2:352, 2:352a) -/
 
-/-- Art. 2:351 lid 1, eerste zin: de onderzoekers mogen de boeken, bescheiden en andere gegevensdragers raadplegen waarvan zij de kennisneming voor hun
-taak nodig achten, en de bezittingen moeten hun desgevraagd worden getoond. `nodig`: de kennisneming is nodig. -/
-@[artikel "2:351" 1]
-def art2_351_lid1_inzage (nodig : Bool) : Bool := nodig
+/-- Wat de onderzoekers willen zien (art. 2:351 lid 1). -/
+inductive Onderzoeksmateriaal where
+  /-- Boeken, bescheiden en andere gegevensdragers. -/
+  | gegevensdragers
+  /-- De bezittingen. -/
+  | bezittingen
+  deriving DecidableEq, Repr
 
-/-- Art. 2:351 lid 1, derde zin: wie bestuurder, commissaris of in dienst is van de rechtspersoon of van de vennootschap van art. 2:345 lid 1, moet
-desgevraagd alle nodige inlichtingen verstrekken. Eenzelfde plicht rust op wie dat in het tijdvak van het onderzoek was. `nu`: hij is het nu;
-`wasDat` en `gedurendeHetTijdvak`: hij was het, in het tijdvak van het onderzoek. -/
+/-- Art. 2:351 lid 1, eerste en tweede zin: de onderzoekers mogen de gegevensdragers raadplegen waarvan zij zelf de kennisneming voor hun taak "nodig
+achten", en de bezittingen moeten hun "desverlangd" worden getoond. Het gaat om de rechtspersoon en de cv of vof van art. 2:345 lid 1 (`o`). -/
 @[artikel "2:351" 1]
-def art2_351_lid1_inlichtingsplicht (nu wasDat gedurendeHetTijdvak : Bool) : Bool := nu || (wasDat && gedurendeHetTijdvak)
+def art2_351_lid1_inzage (o : Onderzoeksobject) (m : Onderzoeksmateriaal) (achtenNodig verlangd : Bool) : Bool :=
+  o.valtEronder && match m with
+    | .gegevensdragers => achtenNodig
+    | .bezittingen => verlangd
 
-/-- Art. 2:351 lid 2: de ondernemingskamer kan de onderzoekers, op hun verzoek en als dat voor hun taak nodig is, machtigen tot raadpleging bij een nauw
-verbonden rechtspersoon. -/
+/-- Art. 2:351 lid 1, derde en vierde zin: bestuurders, commissarissen en wie in dienst is van de rechtspersoon of de vennootschap, moeten desgevraagd alle
+inlichtingen geven die nodig zijn voor het onderzoek. Dat geldt ook voor wie dat was gedurende het tijdvak van het onderzoek. -/
+@[artikel "2:351" 1]
+def art2_351_lid1_inlichtingsplicht (gevraagd nodig nu wasGedurendeTijdvak : Bool) : Bool := gevraagd && nodig && (nu || wasGedurendeTijdvak)
+
+/-- Art. 2:351 lid 2, eerste zin: de ondernemingskamer kan de onderzoekers, op hun verzoek en als het voor de juiste vervulling van hun taak nodig is,
+machtigen tot raadpleging van de gegevensdragers en het zich doen tonen van de bezittingen van een nauw verbonden rechtspersoon. -/
 @[artikel "2:351" 2]
 def art2_351_lid2_machtiging (verzocht nodig nauwVerbonden : Bool) : Bool := verzocht && nodig && nauwVerbonden
 
-/-- Art. 2:351 lid 2, tweede zin: de derde en vierde volzin van lid 1 zijn van overeenkomstige toepassing op de nauw verbonden rechtspersoon. Zijn
-bestuurders, commissarissen en personeel moeten dus inlichtingen geven, en ook wie dat in het tijdvak van het onderzoek was (zie de kop voor de lezing
-over de machtiging). `nauwVerbonden`: het gaat om zo'n rechtspersoon; de overige argumenten zoals in lid 1. -/
+/-- Art. 2:351 lid 2, tweede zin: de inlichtingenplicht van lid 1 geldt overeenkomstig bij de nauw verbonden rechtspersoon, als er een machtiging is
+(lezing, zie de kop). -/
 @[artikel "2:351" 2]
-def art2_351_lid2_inlichtingen (nauwVerbonden nu wasDat gedurendeHetTijdvak : Bool) : Bool :=
-  nauwVerbonden && art2_351_lid1_inlichtingsplicht nu wasDat gedurendeHetTijdvak
+def art2_351_lid2_inlichtingen (gemachtigd gevraagd nodig nu wasGedurendeTijdvak : Bool) : Bool :=
+  gemachtigd && art2_351_lid1_inlichtingsplicht gevraagd nodig nu wasGedurendeTijdvak
 
-/-- Art. 2:351 lid 3: wat de onderzoekers bij het onderzoek vernemen, mogen zij niet verder bekendmaken dan hun opdracht meebrengt.
-`verderDanOpdracht`: de bekendmaking gaat verder dan dat. De regel is `true` als zij mag. -/
+/-- Art. 2:351 lid 3: wat de onderzoekers bij het onderzoek blijkt, mogen zij niet verder bekendmaken dan hun opdracht met zich brengt. -/
 @[artikel "2:351" 3]
 def art2_351_lid3_toegestaan (verderDanOpdracht : Bool) : Bool := !verderDanOpdracht
 
-/-- Art. 2:351 lid 4, eerste en tweede zin: de onderzoekers stellen een verslag op. Wie daarin wordt genoemd, krijgt de gelegenheid om op te merken over
-wezenlijke bevindingen die op hem betrekking hebben. `genoemdEnWezenlijk`: hij wordt zo genoemd; `gelegenheid`: hij heeft die gekregen. -/
+/-- Art. 2:351 lid 4, eerste en tweede zin: de onderzoekers stellen een verslag op, en geven wie daarin wordt genoemd de gelegenheid opmerkingen te maken
+over wezenlijke bevindingen die op hemzelf betrekking hebben. -/
 @[artikel "2:351" 4]
-def art2_351_lid4_hoor (genoemdEnWezenlijk gelegenheid : Bool) : Bool := !genoemdEnWezenlijk || gelegenheid
+def art2_351_lid4_hoor (genoemd wezenlijkOverHemzelf gelegenheid : Bool) : Bool := !(genoemd && wezenlijkOverHemzelf) || gelegenheid
 
-/-- Art. 2:351 lid 4, derde zin: niemand mag mededelingen doen uit de inhoud van het concept-verslag, of uit het deel dat hem ter voldoening aan de
-tweede zin is voorgelegd. `uitConceptOfVoorgelegdDeel`: de mededeling komt daaruit. De regel is `true` als zij mag. -/
+/-- Art. 2:351 lid 4, derde zin: het is een ieder verboden mededelingen te doen uit het conceptverslag of delen daarvan die hem voor die opmerkingen zijn
+voorgelegd. `uitConcept`: de mededeling komt daaruit. De regel is `true` als zij mag. -/
 @[artikel "2:351" 4]
-def art2_351_lid4_geheim (uitConceptOfVoorgelegdDeel : Bool) : Bool := !uitConceptOfVoorgelegdDeel
+def art2_351_lid4_geheim (uitConcept : Bool) : Bool := !uitConcept
 
-/-- Art. 2:351 lid 5: de onderzoekers zijn niet aansprakelijk voor schade door het verslag, tenzij zij opzettelijk onbehoorlijk hebben gehandeld, of met
-kennelijk grove miskenning van wat een behoorlijke taakvervulling meebrengt. -/
+/-- Art. 2:351 lid 5: de onderzoekers zijn niet aansprakelijk voor schade door het verslag, "tenzij" zij opzettelijk onbehoorlijk handelden of met kennelijk
+grove miskenning van een behoorlijke taakvervulling. Uitkomst: de uitsluiting vervalt. Of zij dan aansprakelijk zijn, volgt uit andere regels. -/
 @[artikel "2:351" 5]
-def art2_351_lid5_aansprakelijk (opzettelijkOnbehoorlijk kennelijkGroveMiskenning : Bool) : Bool := opzettelijkOnbehoorlijk || kennelijkGroveMiskenning
+def art2_351_lid5_uitsluitingVervalt (opzettelijkOnbehoorlijk kennelijkGroveMiskenning : Bool) : Bool :=
+  opzettelijkOnbehoorlijk || kennelijkGroveMiskenning
 
-/-- Art. 2:352 lid 1: wordt een onderzoeker de inzage of het tonen van de bezittingen geweigerd, dan geeft de raadsheer-commissaris (art. 2:350 lid 4) op zijn
-verzoek de nodige bevelen. `geweigerd`: dat is gebeurd. -/
+/-- Art. 2:352 lid 1: wordt een onderzoeker de inzage of het tonen van bezittingen geweigerd waarop hij volgens art. 2:351 recht heeft, dan geeft de
+raadsheer-commissaris "op verzoek van die persoon" de bevelen die de omstandigheden nodig maken. -/
 @[artikel "2:352" 1]
-def art2_352_lid1_bevelen (geweigerd : Bool) : Bool := geweigerd
+def art2_352_lid1_bevelen (rechtOpInzage geweigerd opVerzoek : Bool) : Bool := rechtOpInzage && geweigerd && opVerzoek
 
-/-- Art. 2:352 lid 2: de bevelen kunnen de openbare macht bijstand laten verlenen en een last tot binnentreden van een woning inhouden. Een woning wordt
-niet tegen de wil van de bewoner binnengetreden dan na vertoon van de last van de raadsheer-commissaris. `zonderToestemming`: de bewoner wil het niet. -/
+/-- Art. 2:352 lid 2, eerste zin: het bevel kan een last inhouden om een woning binnen te treden, als het gezochte in een woning is of op een plaats die
+alleen door een woning toegankelijk is. (Het kan ook de openbare macht opdragen bijstand te verlenen, voor zoveel nodig.) -/
 @[artikel "2:352" 2]
-def art2_352_lid2_woning (woning zonderToestemming lastVertoond : Bool) : Bool := !(woning && zonderToestemming) || lastVertoond
+def art2_352_lid2_last (inWoning alleenDoorWoning : Bool) : Bool := inWoning || alleenDoorWoning
 
-/-- Art. 2:352a: de onderzoekers kunnen de ondernemingskamer verzoeken één of meer personen als getuigen te horen. Het verzoek noemt hun namen en adressen en
-de feiten waarover zij moeten worden gehoord. -/
+/-- Art. 2:352 lid 2, tweede zin: de woning wordt niet tegen de wil van de bewoner binnengetreden dan na vertoon van de last van de
+raadsheer-commissaris. -/
+@[artikel "2:352" 2]
+def art2_352_lid2_binnentreden (tegenWilBewoner lastVertoond : Bool) : Bool := !tegenWilBewoner || lastVertoond
+
+/-- Art. 2:352a, eerste en tweede zin: de onderzoekers kunnen de ondernemingskamer verzoeken personen als getuigen te horen. Het verzoek vermeldt hun namen
+en adressen, en de feiten en omstandigheden waarover zij moeten worden gehoord. -/
 @[artikel "2:352a"]
-def art2_352a_verzoek (namenEnAdressen feiten : Bool) : Bool := namenEnAdressen && feiten
+def art2_352a_verzoek (doorOnderzoekers namenEnAdressen feitenEnOmstandigheden : Bool) : Bool :=
+  doorOnderzoekers && namenEnAdressen && feitenEnOmstandigheden
 
--- De uitkoopdeskundigen van 2:92a lid 5 en 2:201a lid 5 hebben dezelfde bevoegdheden en verantwoordelijkheid als de onderzoekers van 2:351 en 2:352,
--- en de eerste drie zinnen van 2:350 lid 3 gelden voor hen. Hier gehangen aan de regels van die artikelen.
-attribute [artikel "2:92a" 5, artikel "2:201a" 5] art2_351_lid1_inzage art2_351_lid1_inlichtingsplicht art2_351_lid2_machtiging
-  art2_351_lid3_toegestaan art2_351_lid4_hoor art2_351_lid4_geheim art2_351_lid5_aansprakelijk art2_352_lid1_bevelen art2_352_lid2_woning
-  art2_350_lid3_verhogen
+/-- Art. 2:352a, derde zin: bij zo'n verhoor mogen de onderzoekers aanwezig zijn en de getuigen vragen stellen. -/
+@[artikel "2:352a"]
+def art2_352a_bijVerhoor (onderzoeker verhoorVanGetuige : Bool) : Bool := onderzoeker && verhoorVanGetuige
+
+-- Art. 2:351 en 2:352 gelden ook voor de deskundigen van art. 2:339 lid 1 (overeenkomstig, en via 2:343 lid 2 en 2:343c lid 3 ook daar), van 2:71 lid 3,
+-- en van 2:92a lid 5 en 2:201a lid 5, waar ook de eerste drie zinnen van art. 2:350 lid 3 gelden.
+attribute [artikel "2:71" 3, artikel "2:92a" 5, artikel "2:201a" 5, artikel "2:339" 1, artikel "2:343" 2, artikel "2:343c" 3]
+  art2_351_lid1_inzage art2_351_lid1_inlichtingsplicht art2_351_lid2_machtiging art2_351_lid2_inlichtingen art2_351_lid3_toegestaan
+  art2_351_lid4_hoor art2_351_lid4_geheim art2_351_lid5_uitsluitingVervalt art2_352_lid1_bevelen art2_352_lid2_last art2_352_lid2_binnentreden
+attribute [artikel "2:92a" 5, artikel "2:201a" 5] art2_350_lid3_verhogen art2_350_lid3_vergoeding
 
 /-! ## Het verslag (art. 2:353) -/
 
-/-- Art. 2:353 lid 1: uit het verslag moet blijken of aan art. 2:351 lid 4, tweede zin, is voldaan. Dit is een eis aan de inhoud van het verslag.
-`vermeld`: `none` als het er niet in staat. De tekst koppelt geen gevolg aan een verslag zonder die vermelding; de nederlegging hangt er dus niet van af. -/
+/-- Art. 2:353 lid 1: het verslag wordt ter griffie van het gerechtshof Amsterdam neergelegd, en eruit moet blijken of aan art. 2:351 lid 4, tweede zin, is
+voldaan. `vermeld`: wat het daarover zegt; `none`: niets. Ook "er is niet aan voldaan" is een vermelding. -/
 @[artikel "2:353" 1]
-def art2_353_lid1_inhoud (vermeld : Option Bool) : Bool := vermeld.isSome
+def art2_353_lid1_voldaan (terGriffie : Bool) (vermeld : Option Bool) : Bool := terGriffie && vermeld.isSome
 
-/-- Wie een exemplaar van het verslag krijgt (art. 2:353 lid 2, eerste zin). -/
+/-- Wie een exemplaar van het verslag krijgt (art. 2:353 lid 2, eerste en tweede zin). -/
 inductive Verslagontvanger where
   | advocaatGeneraal
   | rechtspersoon
   | verzoekers
-  | toezichthouder
+  | advocatenVanVerzoekers
+  | toezichthouder (t : EnqueteToezichthouder)
+  | ander
   deriving DecidableEq, Repr
 
-/-- Art. 2:353 lid 2: de advocaat-generaal, de rechtspersoon, de verzoekers en hun advocaten krijgen een exemplaar; de toezichthouder van art. 2:348 ook
-als er toezicht is. `onderToezicht`: de rechtspersoon staat onder toezicht. -/
+/-- Art. 2:353 lid 2, eerste en tweede zin: de advocaat-generaal, de rechtspersoon, de verzoekers en hun advocaten krijgen een exemplaar, en in het geval van
+art. 2:348 ook de toezichthouder. -/
 @[artikel "2:353" 2]
-def art2_353_lid2_exemplaar (w : Verslagontvanger) (onderToezicht : Bool) : Bool :=
-  match w with
-  | .toezichthouder => onderToezicht
+def art2_353_lid2_exemplaar (toezicht : List Enquetetoezicht) : Verslagontvanger → Bool
+  | .toezichthouder t => (art2_348_afschrift toezicht).contains t
+  | .ander => false
   | _ => true
+
+/-- Voor wie het verslag, of het deel waar het om gaat, volgens de ondernemingskamer ter inzage ligt (art. 2:353 lid 2, derde zin). -/
+inductive Verslaginzage where
+  /-- Er is niets bepaald. -/
+  | geen
+  /-- Voor door haar aangewezen andere personen. -/
+  | aangewezenen
+  /-- Voor een ieder. -/
+  | iedereen
+  deriving DecidableEq, Repr
+
+/-- Art. 2:353 lid 2, derde zin: of het verslag voor iemand ter inzage ligt. `aangewezen`: de ondernemingskamer wees hem aan. -/
+@[artikel "2:353" 2]
+def Verslaginzage.voor : Verslaginzage → (aangewezen : Bool) → Bool
+  | .geen, _ => false
+  | .aangewezenen, aangewezen => aangewezen
+  | .iedereen, _ => true
 
 /-- Wie mededelingen mag doen uit het verslag (art. 2:353 lid 3). -/
 inductive Verslagmededeler where
@@ -497,294 +606,472 @@ inductive Verslagmededeler where
   | ander
   deriving DecidableEq, Repr
 
-/-- Art. 2:353 lid 3: aan derden mag niemand dan de rechtspersoon mededelingen doen uit het verslag, behalve als het voor een ieder ter inzage ligt of de
-voorzitter van de ondernemingskamer hem daartoe heeft gemachtigd. Een vereniging van werknemers mag zonder machtiging mededelen aan de ondernemingsraad.
-`voorIedereen`: het verslag ligt voor een ieder ter inzage; `machtiging`: die is er; `aanOndernemingsraad`: de mededeling gaat naar die raad. -/
+/-- Art. 2:353 lid 3: anderen dan de rechtspersoon mogen derden niets meedelen uit het verslag, "voor zover dat niet voor een ieder ter inzage ligt", tenzij de
+voorzitter van de ondernemingskamer hen op hun verzoek heeft gemachtigd. Een vereniging van werknemers mag het zonder machtiging aan de ondernemingsraad
+van een door de rechtspersoon gedreven onderneming. `i`: de inzage in het deel waaruit wordt meegedeeld. -/
 @[artikel "2:353" 3]
-def art2_353_lid3_mededelen (wie : Verslagmededeler) (voorIedereen machtiging aanOndernemingsraad : Bool) : Bool :=
+def art2_353_lid3_mededelen (wie : Verslagmededeler) (i : Verslaginzage) (machtiging aanOndernemingsraad : Bool) : Bool :=
   match wie with
   | .rechtspersoon => true
-  | .verenigingVanWerknemers => aanOndernemingsraad || voorIedereen || machtiging
-  | .ander => voorIedereen || machtiging
+  | .verenigingVanWerknemers => aanOndernemingsraad || i == .iedereen || machtiging
+  | .ander => i == .iedereen || machtiging
 
-/-! ## Kosten, wanbeleid en de voorzieningen (art. 2:354–2:355) -/
+/-- Waar de nederlegging van het verslag bekend wordt gemaakt (art. 2:353 lid 4). -/
+inductive Nederleggingsbericht where
+  | aanVerzoekers
+  | aanRechtspersoon
+  | staatscourant
+  deriving DecidableEq, Repr
+
+/-- Art. 2:353 lid 4: ten spoedigste na de nederlegging geeft de griffier daarvan kennis aan de verzoekers en de rechtspersoon. Alleen als de ondernemingskamer
+dat beveelt, zorgt hij ook voor bekendmaking in de Staatscourant, met de beschikking over de inzage van lid 2. -/
+@[artikel "2:353" 4]
+def art2_353_lid4_berichten (bevolen : Bool) : List Nederleggingsbericht :=
+  [.aanVerzoekers, .aanRechtspersoon] ++ if bevolen then [.staatscourant] else []
+
+/-! ## Kosten en wanbeleid (art. 2:354–2:355) -/
 
 /-- Op wie de rechtspersoon de kosten van het onderzoek kan verhalen (art. 2:354). -/
 inductive Kostenverhaal where
   | opVerzoekers
-  | opBestuurderCommissarisOfAnder
+  /-- Op een bestuurder, een commissaris of een ander in dienst van de rechtspersoon. -/
+  | opVerantwoordelijke
   deriving DecidableEq, Repr
 
-/-- Art. 2:354: na kennisneming van het verslag kan de ondernemingskamer op verzoek van de rechtspersoon de kosten verhalen op de verzoekers, als uit het
-verslag blijkt dat het verzoek niet op redelijke grond is gedaan, en op een bestuurder, commissaris of ander in dienst, als uit het verslag blijkt dat die
-verantwoordelijk is voor een onjuist beleid of een onbevredigende gang van zaken. `verzocht`: de rechtspersoon heeft het gevraagd. -/
+/-- Art. 2:354: op verzoek van de rechtspersoon kan de ondernemingskamer beslissen dat hij de kosten van het onderzoek geheel of gedeeltelijk kan verhalen: op
+de verzoekers, als uit het verslag blijkt dat het verzoek niet op redelijke grond is gedaan, dan wel op een bestuurder, commissaris of ander in dienst,
+als daaruit blijkt dat die verantwoordelijk is voor een onjuist beleid of onbevredigende gang van zaken. Uitkomst: op wie het kan (zie de kop). -/
 @[artikel "2:354"]
-def art2_354_verhaal (verzocht nietOpRedelijkeGrond verantwoordelijk : Bool) : List Kostenverhaal :=
-  if !verzocht then []
-  else (if nietOpRedelijkeGrond then [.opVerzoekers] else []) ++ (if verantwoordelijk then [.opBestuurderCommissarisOfAnder] else [])
+def art2_354_verhaal (verzochtDoorRechtspersoon nietOpRedelijkeGrond verantwoordelijk : Bool) : List Kostenverhaal :=
+  if !verzochtDoorRechtspersoon then []
+  else (if nietOpRedelijkeGrond then [.opVerzoekers] else []) ++ (if verantwoordelijk then [.opVerantwoordelijke] else [])
 
-/-- Art. 2:355 lid 1: uit het verslag blijkt wanbeleid. Dan kan de ondernemingskamer voorzieningen treffen op verzoek van de oorspronkelijke verzoekers; van
-anderen die aan art. 2:346 of 2:347 voldoen, als het verslag voor hen ter inzage ligt; of van de advocaat-generaal om redenen van openbaar belang.
-`inzageEnBevoegd`: die anderen zijn er. -/
+/-- Wie na het verslag voorzieningen vraagt (art. 2:355 lid 1). -/
+inductive Wanbeleidverzoeker where
+  | oorspronkelijk
+  /-- Een ander. `v`: op welke grond van art. 2:346 of 2:347; `i` en `aangewezen`: de inzage in het verslag. -/
+  | ander (v : Enqueteverzoeker) (i : Verslaginzage) (aangewezen : Bool)
+  /-- De advocaat-generaal. `openbaarBelang`: om redenen van openbaar belang. -/
+  | advocaatGeneraal (openbaarBelang : Bool)
+  deriving DecidableEq, Repr
+
+/-- Art. 2:355 lid 1: wie voorzieningen kan vragen: de oorspronkelijke verzoekers; anderen die aan art. 2:346 of 2:347 voldoen, als het verslag voor hen ter
+inzage ligt; en de advocaat-generaal om redenen van openbaar belang. -/
 @[artikel "2:355" 1]
-def art2_355_lid1_verzoekbevoegd (wanbeleid oorspronkelijk inzageEnBevoegd ag : Bool) : Bool :=
-  wanbeleid && (oorspronkelijk || inzageEnBevoegd || ag)
+def Wanbeleidverzoeker.mag (r : Rechtsvorm) : Wanbeleidverzoeker → Bool
+  | .oorspronkelijk => true
+  | .ander v i aangewezen => v.bevoegd r && i.voor aangewezen
+  | .advocaatGeneraal openbaarBelang => openbaarBelang
 
-/-- Art. 2:355 lid 2: het verzoek moet binnen twee maanden na de nederlegging van het verslag ter griffie worden gedaan. De einddag rekent het Atw-model uit:
-twee maanden na de nederlegging, en verlengd naar de eerstvolgende dag die geen zaterdag, zondag of algemeen erkende feestdag is (Atw art. 1 lid 1).
-`nedergelegd < verzoek`: "na" sluit de dag van nederlegging uit; de Atw-bron voor die premisse ontbreekt (zie de kop). Maanden klemmen op de laatste dag
-van de maand (zie de kop). -/
+/-- Art. 2:355 lid 1: blijkt uit het verslag wanbeleid, dan kan de ondernemingskamer op zo'n verzoek een of meer voorzieningen van art. 2:356 treffen "welke
+zij op grond van de uitkomst van het onderzoek geboden acht". -/
+@[artikel "2:355" 1]
+def art2_355_lid1_treffen (r : Rechtsvorm) (wanbeleidUitVerslag : Bool) (w : Wanbeleidverzoeker) (gebodenGeacht : Bool) : Bool :=
+  wanbeleidUitVerslag && w.mag r && gebodenGeacht
+
+/-- Art. 2:355 lid 2: het verzoek moet binnen twee maanden na de nederlegging van het verslag ter griffie worden gedaan (zie de kop voor de telling). -/
 @[artikel "2:355" 2]
-def art2_355_lid2_tijdig (nedergelegd verzoek : Dag) : Bool :=
-  nedergelegd < verzoek && (Wetgeving.AlgemeneTermijnenwet.einddag nedergelegd (Wetgeving.AlgemeneTermijnenwet.Termijnduur.maanden 2) .overig).any (verzoek ≤ ·)
+def art2_355_lid2_tijdig (nedergelegd verzoek : Dag) : Bool := binnenTermijn nedergelegd (.maanden 2) (some verzoek)
 
-/-- Art. 2:355 lid 4: gaat het om een zaak als bedoeld in art. 2:348, dan neemt de ondernemingskamer geen beslissing voordat de toezichthouder is gehoord.
-`toezicht`: wie er toezicht houdt. -/
+/-- Art. 2:355 lid 4: in het geval van art. 2:348 beslist de ondernemingskamer niet voordat zij de toezichthouder "in de gelegenheid" heeft gesteld over het
+verzoek te worden gehoord. Of die daar gebruik van maakt, doet er niet toe. `gelegenheid`: welke instellingen die gelegenheid kregen. -/
 @[artikel "2:355" 4]
-def art2_355_lid4_beslissen (toezicht : Option EnqueteToezichthouder) (gehoord : Bool) : Bool := toezicht.isNone || gehoord
+def art2_355_lid4_beslissen (toezicht : List Enquetetoezicht) (gelegenheid : List EnqueteToezichthouder) : Bool :=
+  (art2_348_afschrift toezicht).all gelegenheid.contains
 
-attribute [artikel "2:355" 3] art2_349a_lid2_kan art2_349a_lid3_voorlopig art2_348_afschrift art2_349a_lid1_verschijning
+attribute [artikel "2:355" 3] art2_349a_lid2_kan art2_349a_lid2_geldt art2_349a_lid3_voorlopig art2_348_afschrift
 
-/-- Art. 2:355 lid 5: de ondernemingskamer kan haar beslissing aanhouden als de rechtspersoon zelf maatregelen toezegt die een einde maken aan het
-wanbeleid of de gevolgen ervan beperken. `toegezegdDoorRechtspersoon`: de rechtspersoon heeft het toegezegd; `toegezegdEnGeschikt`: dat is ook
-geschikt, invoer. Eigen regel, niet die van 2:336a lid 5: die noemt ook de vennootschap en aandeelhouders als toezeggende partij. -/
+/-- Art. 2:355 lid 5: de ondernemingskamer kan haar beslissing aanhouden, voor een termijn die zij bepaalt, als de rechtspersoon op zich neemt bepaalde
+maatregelen te treffen die een einde maken aan het wanbeleid, of de gevolgen zoveel mogelijk ongedaan maken of beperken. Anders dan bij art. 2:336a lid
+5 telt een toezegging van aandeelhouders hier niet. -/
 @[artikel "2:355" 5]
-def art2_355_lid5_aanhouden (toegezegdDoorRechtspersoon toegezegdEnGeschikt : Bool) : Bool := toegezegdDoorRechtspersoon && toegezegdEnGeschikt
+def art2_355_lid5_aanhouden (rechtspersoonNeemtOpZich beeindigtWanbeleid beperktGevolgen : Bool) : Bool :=
+  rechtspersoonNeemtOpZich && (beeindigtWanbeleid || beperktGevolgen)
 
 /-! ## De voorzieningen (art. 2:357–2:359) -/
 
-/-- Art. 2:357 lid 3: een door de ondernemingskamer getroffen voorziening kan de rechtspersoon niet ongedaan maken; een besluit daartoe is nietig. Het
-besluit werkt dus nooit. `_besluitTotOngedaanMaken`: het besluit is genomen of niet. -/
+/-- Wie vraagt om de duur van een voorziening te veranderen (art. 2:357 lid 1). -/
+inductive Duurverzoeker where
+  /-- De verzoekers van art. 2:355. -/
+  | verzoekers
+  | rechtspersoon
+  | advocaatGeneraal
+  | ander
+  deriving DecidableEq, Repr
+
+/-- Art. 2:357 lid 1: de ondernemingskamer bepaalt hoe lang een tijdelijke voorziening geldt; op verzoek van de verzoekers, de rechtspersoon of de
+advocaat-generaal kan zij die duur verlengen of verkorten. `tot`: de eerste dag waarop de voorziening niet meer geldt; `gewijzigd`: wie om een andere dag
+vroeg, en welke dag de ondernemingskamer bepaalde. -/
+@[artikel "2:357" 1]
+def art2_357_lid1_geldt (vanaf tot : Dag) (gewijzigd : Option (Duurverzoeker × Dag)) (op : Dag) : Bool :=
+  let einde := match gewijzigd with
+    | some (.ander, _) | none => tot
+    | some (_, nieuw) => nieuw
+  decide (vanaf ≤ op) && decide (op < einde)
+
+/-- Art. 2:357 lid 3: een voorziening van de ondernemingskamer kan de rechtspersoon niet ongedaan maken; "een besluit daartoe is nietig". `ongedaan`: het
+besluit strekt daartoe. Uitkomst: het besluit is om deze reden nietig. -/
 @[artikel "2:357" 3]
-def art2_357_lid3_besluitWerkt (_besluitTotOngedaanMaken : Bool) : Bool := false
+def art2_357_lid3_nietig (ongedaan : Bool) : Bool := ongedaan
 
-/-- Art. 2:357 lid 4: de ondernemingskamer kan aan wie zij tijdelijk aanstelt tot bestuurder, commissaris of beheerder van aandelen, een beloning ten laste
-van de rechtspersoon toekennen. `tijdelijkAangesteld`: het gaat om zo iemand. -/
+/-- De voorzieningen waarbij iemand tijdelijk wordt aangesteld "tot bestuurder, commissaris of beheerder van aandelen" (art. 2:357 lid 4): art. 2:356 onder
+c en e. -/
+@[artikel "2:356", artikel "2:357" 4]
+def Enquetevoorziening.steltIemandAan (v : Enquetevoorziening) : Bool := v == .tijdelijkeAanstelling || v == .tijdelijkeOverdrachtBeheer
+
+/-- Art. 2:357 lid 4: de ondernemingskamer kan zo iemand een beloning ten laste van de rechtspersoon toekennen. Uitkomst: wat de rechtspersoon betaalt. -/
 @[artikel "2:357" 4]
-def art2_357_lid4_beloning (tijdelijkAangesteld : Bool) : Bool := tijdelijkAangesteld
+def art2_357_lid4_beloning (v : Enquetevoorziening) (toegekend : Option Nat) : Nat := if v.steltIemandAan then toegekend.getD 0 else 0
 
-/-- Art. 2:357 lid 5: de ondernemingskamer kan aan de tijdelijk aangestelden opdragen regelmatig verslag uit te brengen. -/
+/-- Art. 2:357 lid 5: zij kan hun opdragen haar regelmatig verslag uit te brengen. Uitkomst: die plicht is er. -/
 @[artikel "2:357" 5]
-def art2_357_lid5_verslag (tijdelijkAangesteld opgedragen : Bool) : Bool := tijdelijkAangesteld && opgedragen
+def art2_357_lid5_verslag (v : Enquetevoorziening) (opgedragen : Bool) : Bool := v.steltIemandAan && opgedragen
 
-/-- Art. 2:357 lid 6: de ondernemingskamer kan bepalen dat de rechtspersoon de redelijke en in redelijkheid gemaakte kosten van verweer van een bestuurder,
-commissaris of beheerder van aandelen betaalt, terzake de vaststelling van aansprakelijkheid vanwege onbehoorlijke taakvervulling tijdens de tijdelijke
-aanstelling. `bepaald`: de ondernemingskamer heeft dat bepaald; `redelijkEnGemaakt`: de kosten zijn redelijk en in redelijkheid gemaakt;
-`terzakeVanAansprakelijkheid`: het gaat om die vaststelling van aansprakelijkheid tijdens de aanstelling. -/
-@[artikel "2:357" 6]
+/-- Art. 2:357 lid 6, ook voor art. 2:349a lid 2: de ondernemingskamer kan bepalen dat de rechtspersoon de redelijke en in redelijkheid gemaakte verweerkosten
+van de bestuurder, commissaris of beheerder betaalt, over aansprakelijkheid wegens onbehoorlijke taakvervulling tijdens de tijdelijke aanstelling. Anders
+dan bij de onderzoekers (art. 2:350 lid 3) moet dat dus zijn bepaald. -/
+@[artikel "2:357" 6, artikel "2:349a" 2]
 def art2_357_lid6_verweerkosten (bepaald redelijkEnGemaakt terzakeVanAansprakelijkheid : Bool) : Bool :=
   bepaald && redelijkEnGemaakt && terzakeVanAansprakelijkheid
 
-attribute [artikel "2:349a" 2] art2_357_lid6_verweerkosten
-
-/-- Art. 2:357 lid 7: de ondernemingskamer spreekt de ontbinding niet uit als het belang van de leden of aandeelhouders, of van wie in dienst is, of het
-openbaar belang zich daartegen verzet. -/
+/-- Art. 2:357 lid 7: de ondernemingskamer spreekt ontbinding niet uit als het belang van de leden of aandeelhouders, van wie in dienst is, of het openbaar
+belang zich daartegen verzet. Voor de andere voorzieningen geldt dat niet. -/
 @[artikel "2:357" 7]
-def art2_357_lid7_ontbinden (belangVerzet : Bool) : Bool := !belangVerzet
+def art2_357_lid7_uitspreken (v : Enquetevoorziening) (ledenVerzet personeelVerzet openbaarVerzet : Bool) : Bool :=
+  v != .ontbinding || !(ledenVerzet || personeelVerzet || openbaarVerzet)
 
-/-- Art. 2:358 lid 1: de ondernemingskamer kan de voorlopige tenuitvoerlegging bevelen van de voorzieningen van art. 2:356 onder a tot en met e.
-`bevolen`: zij heeft dat gedaan. -/
+/-- Art. 2:358 lid 1: de ondernemingskamer kan de voorlopige tenuitvoerlegging bevelen van de voorzieningen van art. 2:356 onder a tot en met e. -/
 @[artikel "2:358" 1]
 def art2_358_lid1_voorlopig (v : Enquetevoorziening) (bevolen : Bool) : Bool := bevolen && v.voorlopigUitvoerbaar
 
-/-- Art. 2:358 lid 2: beschikkingen die voorlopig ten uitvoer kunnen worden gelegd, worden nedergelegd bij het handelsregister; de andere pas als zij in kracht
-van gewijsde zijn gegaan. `inKrachtVanGewijsde`: dat is zo. -/
+/-- Art. 2:358 lid 2: de griffier legt een afschrift van de beschikkingen neer bij het handelsregister; van een beschikking die niet voorlopig ten uitvoer kan
+worden gelegd pas zodra zij in kracht van gewijsde is gegaan. -/
 @[artikel "2:358" 2]
 def art2_358_lid2_nederleggen (voorlopigUitvoerbaar inKrachtVanGewijsde : Bool) : Bool := voorlopigUitvoerbaar || inKrachtVanGewijsde
 
-/-- Art. 2:358 lid 3: in het geval van art. 2:348 ontvangt de toezichthouder van de griffier een afschrift van de beschikkingen van de ondernemingskamer.
-Dat is een ander afschrift dan dat van het verzoekschrift (2:348). `toezicht`: de rechtspersoon staat onder toezicht; dan gaat er een afschrift naar die
-toezichthouder. -/
+/-- Art. 2:358 lid 3: in het geval van art. 2:348 krijgt de toezichthouder van de griffier ook een afschrift van de beschikkingen. -/
 @[artikel "2:358" 3]
-def art2_358_lid3_afschrift (toezicht : Option EnqueteToezichthouder) : Bool := toezicht.isSome
+def art2_358_lid3_afschrift (toezicht : List Enquetetoezicht) (t : EnqueteToezichthouder) : Bool := (art2_348_afschrift toezicht).contains t
 
-/-- Art. 2:359 lid 1: tegen de beschikkingen van de ondernemingskamer uit deze afdeling kan de rechtspersoon in cassatie gaan, ook als zij niet bij de
-ondernemingskamer is verschenen. `_verschenen`: dat maakt niet uit. -/
+/-- Art. 2:359 lid 1: cassatie staat open voor "de personen bedoeld in artikel 426, eerste lid" Rv, dus voor wie in een vorige instantie is verschenen, en
+daarnaast voor de rechtspersoon, ook als die niet is verschenen. -/
 @[artikel "2:359" 1]
-def art2_359_lid1_cassatie (rechtspersoon _verschenen : Bool) : Bool := rechtspersoon
+def art2_359_lid1_cassatie (rechtspersoon verschenen : Bool) : Bool := rechtspersoon || verschenen
 
-vereist WetboekVanBurgerlijkeRechtsvordering art "426" lid 1 voor art2_359_lid1_cassatie omdat "de rechtspersoon is bevoegd naast de personen van art. 426 lid 1 Rv"
+vereist WetboekVanBurgerlijkeRechtsvordering art "426" lid 1 voor art2_359_lid1_cassatie omdat "wie in een vorige instantie is verschenen, kan in cassatie"
 
-/-- Art. 2:359 lid 2: komt door vernietiging van de beschikking, waarbij iemand is belast met een onderzoek of aangesteld, de grondslag weg, dan wordt de
-vergoeding of beloning geacht niet onverschuldigd te zijn. `grondslagWeg`: dat is zo. -/
+/-- Art. 2:359 lid 2: valt door vernietiging de grondslag weg onder de beschikking waarbij iemand is belast met een onderzoek of is aangesteld, dan wordt de
+vergoeding of beloning die de ondernemingskamer hem toekende "geacht niet onverschuldigd te zijn". Uitkomst: het betaalde is onverschuldigd. -/
 @[artikel "2:359" 2]
-def art2_359_lid2_nietOnverschuldigd (grondslagWeg : Bool) : Bool := grondslagWeg
+def art2_359_lid2_onverschuldigd (grondslagWeg toegekendDoorOK : Bool) : Bool := grondslagWeg && !toegekendDoorOK
+
+/-! ## De deskundigen bij de uitkoop (art. 2:92a lid 5 en 2:201a lid 5) -/
+
+/-- Art. 2:92a lid 5 en 2:201a lid 5: beveelt de rechter een bericht van een of drie deskundigen, dan gelden de eerste drie zinnen van art. 2:350 lid 3. Het
+bevel neemt daar de plaats in van de toewijzing, want de uitkoop zelf wordt pas later toegewezen. Uitkomst: het aantal is goed en het maximum van de
+kosten is vastgesteld. -/
+@[artikel "2:92a" 5, artikel "2:201a" 5, artikel "2:350" 3]
+def uitkoopdeskundigenGeregeld (aantal : Nat) (maximum : Option Nat) : Bool :=
+  art2_92a_deskundigen aantal && art2_350_lid3_vastgesteld true maximum
 
 /-! ## Stellingen -/
 
-/-- **Een bevoegde verzoeker telt een tiende van het kapitaal tot € 22,5 miljoen, en daarboven een honderdste. Precies 22,5 miljoen valt nog onder het tiende.**
-Met € 225 000 aan aandelen komt een nv tot € 22,5 miljoen ook aan de bevoegdheid, maar niet met € 224 999. -/
-theorem art2_346_drempels : Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨2000000, 200000, 0⟩ false) = true ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨2000000, 199999, 0⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨22500000, 224999, 0⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨22500000, 225000, 0⟩ false) = true ∧
-    art2_346_lid1_b ⟨22500000, 2250000, 0⟩ false = true ∧ art2_346_lid1_c ⟨22500000, 2250000, 0⟩ false = false ∧
-    art2_346_lid1_c ⟨22500001, 225000, 0⟩ false = false ∧ art2_346_lid1_c ⟨22500001, 225001, 0⟩ false = true ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨30000000, 299999, 20000000⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨30000000, 300000, 0⟩ false) = true := by decide
+/-- **Tot en met € 22,5 miljoen kapitaal telt een tiende of € 225 000 nominaal, daarboven alleen een honderdste.** Voor een kapitaal boven € 2,25 miljoen
+is € 225 000 dus de lagere drempel. -/
+theorem art2_346_drempels : let bv := fun e => Enqueteverzoeker.bevoegd .beslotenVennootschap (.aandeelhouders .geen e none)
+    bv ⟨2000000, 200000, 0⟩ = true ∧ bv ⟨2000000, 199999, 0⟩ = false ∧
+    bv ⟨22500000, 224999, 0⟩ = false ∧ bv ⟨22500000, 225000, 0⟩ = true ∧
+    bv ⟨22500001, 225000, 0⟩ = false ∧ bv ⟨22500001, 225001, 0⟩ = true ∧
+    bv ⟨30000000, 299999, 20000000⟩ = false ∧ bv ⟨30000000, 300000, 0⟩ = true := by decide
 
-/-- **Op de beurs telt de honderdste, ook bij een klein kapitaal, of de slotkoers van € 20 miljoen. Een niet-genoteerde nv telt de slotkoers niet.** -/
-theorem art2_346_beurs : Enqueteverzoeker.bevoegd (.aandeelhouders .gereglementeerdeMarkt ⟨2000000, 20000, 0⟩ false) = true ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .geen ⟨2000000, 20000, 0⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .multilateraleHandelsfaciliteit ⟨30000000, 1000, 20000000⟩ false) = true ∧
-    Enqueteverzoeker.bevoegd (.aandeelhouders .vergelijkbaarBuitenEU ⟨30000000, 299999, 19999999⟩ false) = false := by decide
+/-- **€ 225 000 is een ondergrens: wie meer heeft, is ook bevoegd, en wie één euro heeft niet.** Als plafond gelezen was het andersom. -/
+theorem art2_346_ondergrens (n : Nat) (h : 225000 ≤ n) : art2_346_lid1_b ⟨22500000, n, 0⟩ none = true ∧
+    art2_346_lid1_b ⟨22500000, 1, 0⟩ none = false := by
+  refine ⟨?_, by decide⟩
+  simp [art2_346_lid1_b, enqueteKapitaalGrens, h]
 
-/-- **Een vereniging telt 300 leden, of een tiende van het ledental, of een tiende van de stemmen: 299 leden met te weinig stemmen is te weinig.** -/
-theorem art2_346_leden : Enqueteverzoeker.bevoegd (.leden ⟨10000, 300, 10000, 0⟩ false) = true ∧
-    Enqueteverzoeker.bevoegd (.leden ⟨10000, 299, 10000, 0⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.leden ⟨1000, 100, 1000, 0⟩ false) = true ∧
-    Enqueteverzoeker.bevoegd (.leden ⟨1000, 99, 1000, 0⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.leden ⟨10000, 10, 1000, 100⟩ false) = true ∧
-    Enqueteverzoeker.bevoegd (.leden ⟨10000, 10, 1000, 99⟩ false) = false ∧
-    Enqueteverzoeker.bevoegd (.leden ⟨10000, 10, 1000, 99⟩ true) = true ∧
-    Enqueteverzoeker.bevoegd .rechtspersoon = true := by decide
+/-- **Op de beurs telt de honderdste, ook bij een klein kapitaal, of de slotkoers van € 20 miljoen. Bij een niet-genoteerde nv telt de slotkoers niet.** -/
+theorem art2_346_beurs : let nv := fun n e => Enqueteverzoeker.bevoegd .naamlozeVennootschap (.aandeelhouders n e none)
+    nv .gereglementeerdeMarkt ⟨2000000, 20000, 0⟩ = true ∧ nv .geen ⟨2000000, 20000, 0⟩ = false ∧
+    nv .multilateraleHandelsfaciliteit ⟨30000000, 1000, 20000000⟩ = true ∧ nv .geen ⟨30000000, 1000, 20000000⟩ = false ∧
+    nv .vergelijkbaarBuitenEU ⟨30000000, 299999, 19999999⟩ = false := by decide
 
-/-- **Een vereniging van werknemers moet twee jaar volledige rechtsbevoegdheid hebben; met één jaar is zij niet bevoegd.** -/
-theorem art2_347_twee_jaar : art2_347_bevoegd true 1 true true = false ∧ art2_347_bevoegd true 2 true true = true ∧
-    art2_347_bevoegd false 5 true true = false ∧ art2_347_bevoegd true 5 false true = false := by decide
+/-- **Een vereniging telt 300 leden, een tiende van het ledental, of een tiende van de stemmen.** -/
+theorem art2_346_leden : let ver := fun l s => Enqueteverzoeker.bevoegd .vereniging (.leden l s)
+    ver ⟨10000, 300, 10000, 0⟩ none = true ∧ ver ⟨10000, 299, 10000, 0⟩ none = false ∧
+    ver ⟨1000, 100, 1000, 0⟩ none = true ∧ ver ⟨1000, 99, 1000, 0⟩ none = false ∧
+    ver ⟨10000, 10, 1000, 100⟩ none = true ∧ ver ⟨10000, 10, 1000, 99⟩ none = false ∧
+    ver ⟨10000, 10, 1000, 0⟩ (some 10) = true ∧ ver ⟨10000, 10, 1000, 0⟩ (some 11) = false := by decide
 
-/-- **Het verzoek van de rechtspersoon zelf en van de curator is niet aan de bezwaareis gebonden; dat van de advocaat-generaal wel.** -/
-theorem art2_349_ontvankelijk : art2_349_lid1_ontvankelijk true false false = true ∧
-    art2_349_lid1_ontvankelijk false false true = false ∧ art2_349_lid1_ontvankelijk false true true = true ∧
-    art2_349_lid1_ontvankelijk false true false = false ∧ art2_349_lid2_ontvankelijk true false = false ∧
-    art2_349_lid2_ontvankelijk true true = true ∧ art2_349_lid2_ontvankelijk false false = true ∧
-    art2_349_lid1_kennisgeving true true = some .voornemenAanRaad ∧
-    art2_349_lid1_kennisgeving true false = some .indienenAanBestuurEnOndernemingsraad ∧
-    art2_349_lid1_kennisgeving false true = none := by decide
+/-- **De statuten kunnen de drempels alleen verlagen: wie zonder statutaire drempel bevoegd is, blijft dat met elke statutaire drempel.** -/
+theorem art2_346_statutenVerlagen (l : Ledenbelang) (e : Enquetebelang) (s : Option Nat) :
+    (art2_346_lid1_a l none = true → art2_346_lid1_a l s = true) ∧ (art2_346_lid1_b e none = true → art2_346_lid1_b e s = true) ∧
+    (art2_346_lid1_c e none = true → art2_346_lid1_c e s = true) ∧ (art2_346_lid1_d e none = true → art2_346_lid1_d e s = true) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp only [art2_346_lid1_a, art2_346_lid1_b, art2_346_lid1_c, art2_346_lid1_d, Option.any_none, Bool.or_false, Bool.and_eq_true, Bool.or_eq_true]
+  · exact fun h => .inl h
+  · exact fun h => ⟨h.1, .inl h.2⟩
+  · exact fun h => ⟨h.1, .inl h.2⟩
+  · exact fun h => .inl h
 
-/-- **Een ontbinding is geen onmiddellijke voorziening; een tijdelijke aanstelling is er wel een, mits de indiener het vraagt en de voorziening nodig is (lid 2).** -/
-theorem art2_349a_voorziening : art2_349a_lid2_kan true true .ontbinding = false ∧
-    art2_349a_lid2_kan true true .tijdelijkeAanstelling = true ∧ art2_349a_lid2_kan false true .tijdelijkeAanstelling = false ∧
-    art2_349a_lid2_kan true false .tijdelijkeAanstelling = false ∧ art2_349a_lid3_voorlopig false false = false ∧
-    art2_349a_lid3_voorlopig true false = true ∧ art2_349a_lid3_voorlopig false true = true ∧
-    art2_349a_lid1_verschijning .zonderAdvocaat = false ∧ art2_349a_lid1_verschijning .bijgestaan = true := by decide
+/-- **Een statutaire drempel in euro's werkt ook boven € 22,5 miljoen en op de beurs.** -/
+theorem art2_346_statutair : art2_346_lid1_b ⟨20000000, 1000, 0⟩ (some 1000) = true ∧ art2_346_lid1_b ⟨20000000, 999, 0⟩ (some 1000) = false ∧
+    art2_346_lid1_c ⟨30000000, 1000, 0⟩ (some 1000) = true ∧ art2_346_lid1_c ⟨30000000, 999, 0⟩ (some 1000) = false ∧
+    art2_346_lid1_d ⟨30000000, 1000, 0⟩ (some 1000) = true ∧ art2_346_lid1_d ⟨30000000, 999, 0⟩ (some 1000) = false := by decide
 
-/-- **De raadsheer-commissaris geeft de onderzoekers een aanwijzing zonder goede gang van zaken, maar de verzoekers niet.** Het maximum van de kosten
-gaat alleen omhoog na verhoor of oproeping, en alleen als de ondernemingskamer een maximum heeft vastgesteld. -/
-theorem art2_350_aanwijzingen : art2_350_lid4_aanwijzingOnderzoekers true true true = true ∧
-    art2_350_lid4_aanwijzingVerzoekers false true true = false ∧ art2_350_lid4_aanwijzingVerzoekers true true false = false ∧
-    art2_350_lid4_aanwijzingVerzoekers true true true = true ∧
-    art2_350_lid3_verhogen true false true = false ∧ art2_350_lid3_verhogen true true false = false ∧
-    art2_350_lid3_verhogen true true true = true ∧
-    art2_350_lid3_vaststellen true = true ∧ art2_350_lid4_beroep = .uitgesloten := by decide
+/-- **Leden zijn geen aandeelhouders: elk onderdeel geldt alleen voor zijn eigen rechtsvormen.** De niet uitvoerende bestuurders mogen het alleen bij een
+taakverdeling volgens art. 2:129a of 2:239a, de curator alleen bij faillissement, en de advocaat-generaal alleen via art. 2:345 lid 2. -/
+theorem art2_346_wie : Enqueteverzoeker.bevoegd .naamlozeVennootschap (.leden ⟨10, 10, 10, 10⟩ none) = false ∧
+    Enqueteverzoeker.bevoegd .cooperatie (.leden ⟨10, 10, 10, 10⟩ none) = true ∧
+    Enqueteverzoeker.bevoegd .onderlingeWaarborgmaatschappij (.leden ⟨10, 10, 10, 10⟩ none) = true ∧
+    Enqueteverzoeker.bevoegd .vereniging (.aandeelhouders .geen ⟨100, 100, 0⟩ none) = false ∧
+    Enqueteverzoeker.bevoegd .stichting .toegekend = true ∧ Enqueteverzoeker.bevoegd .stichting .rechtspersoon = true ∧
+    Enqueteverzoeker.bevoegd .stichting .toezichthouders = true ∧
+    Enqueteverzoeker.bevoegd .naamlozeVennootschap (.nietUitvoerendeBestuurders true) = true ∧
+    Enqueteverzoeker.bevoegd .naamlozeVennootschap (.nietUitvoerendeBestuurders false) = false ∧
+    Enqueteverzoeker.bevoegd .stichting (.curator true) = true ∧ Enqueteverzoeker.bevoegd .stichting (.curator false) = false ∧
+    Enqueteverzoeker.bevoegd .stichting (.advocaatGeneraal true) = false ∧
+    Enqueteverzoeker.magVerzoeken .stichting (.advocaatGeneraal true) = true ∧
+    Enqueteverzoeker.magVerzoeken .stichting (.advocaatGeneraal false) = false ∧
+    Enqueteverzoeker.magVerzoeken .stichting (.curator false) = false := by decide
 
-/-- **Een onderzoeker die de inzage geweigerd krijgt, kan de raadsheer-commissaris om bevelen vragen; een woning gaat alleen open na vertoon van de last.** -/
-theorem art2_352_bevelen : art2_352_lid2_woning true true false = false ∧ art2_352_lid2_woning true true true = true ∧
-    art2_352_lid2_woning true false false = true ∧ art2_352_lid1_bevelen false = false := by decide
+/-- **Een vereniging van werknemers moet aan alle vier de eisen voldoen; één jaar rechtsbevoegdheid is te kort.** -/
+theorem art2_347_eisen : art2_347_bevoegd true 2 true true = true ∧ art2_347_bevoegd true 1 true true = false ∧
+    art2_347_bevoegd false 2 true true = false ∧ art2_347_bevoegd true 2 false true = false ∧ art2_347_bevoegd true 2 true false = false ∧
+    Enqueteverzoeker.bevoegd .stichting (.werknemersvereniging true 2 true true) = true ∧
+    Enqueteverzoeker.bevoegd .stichting (.werknemersvereniging true 1 true true) = false := by decide
 
-/-- **Een onderzoeker is alleen aansprakelijk bij opzet of kennelijk grove miskenning, niet bij gewone nalatigheid.** -/
-theorem art2_351_aansprakelijk : art2_351_lid5_aansprakelijk false false = false ∧ art2_351_lid5_aansprakelijk true false = true ∧
-    art2_351_lid5_aansprakelijk false true = true ∧ art2_351_lid4_hoor true false = false ∧ art2_351_lid4_hoor false false = true := by decide
+/-- **De rechtspersoon, ook via zijn commissarissen, en de curator hoeven vooraf geen bezwaren te melden; ieder ander wel, ook de advocaat-generaal.** De
+bezwaren gaan aan het bestuur én, als die er is, aan de raad. -/
+theorem art2_349_lid1_grenzen : let vol : Enquetevoorfase := { bezwaarAanBestuur := true, bezwaarAanRaad := some true, tijdGehad := true }
+    art2_349_lid1_ontvankelijk .rechtspersoon {} = true ∧ art2_349_lid1_ontvankelijk .toezichthouders {} = true ∧
+    art2_349_lid1_ontvankelijk (.nietUitvoerendeBestuurders true) {} = true ∧
+    art2_349_lid1_ontvankelijk (.curator true) {} = true ∧ art2_349_lid1_ontvankelijk (.advocaatGeneraal true) {} = false ∧
+    art2_349_lid1_ontvankelijk (.advocaatGeneraal true) vol = true ∧
+    art2_349_lid1_ontvankelijk .toegekend { vol with bezwaarAanBestuur := false } = false ∧
+    art2_349_lid1_ontvankelijk .toegekend { vol with bezwaarAanRaad := some false } = false ∧
+    art2_349_lid1_ontvankelijk .toegekend { vol with bezwaarAanRaad := none } = true ∧
+    art2_349_lid1_ontvankelijk .toegekend { vol with tijdGehad := false } = false := by decide
 
-/-- **Wie nu bestuurder, commissaris of in dienst is, moet inlichtingen geven; wie dat in het tijdvak van het onderzoek was, ook. Wie het daarna was, niet.** -/
-theorem art2_351_inlichtingen : art2_351_lid1_inlichtingsplicht false true false = false ∧ art2_351_lid1_inlichtingsplicht false true true = true ∧
-    art2_351_lid1_inlichtingsplicht true false false = true ∧
-    art2_351_lid2_inlichtingen true false true true = true ∧ art2_351_lid2_inlichtingen false false true true = false ∧
-    art2_351_lid2_inlichtingen true false false true = false := by decide
+/-- **Een vakbond moet de ondernemingsraad eerst laten spreken, maar alleen als die er is. De advocaat-generaal hoeft dat niet, als hij maar meldt hoe het
+zit.** -/
+theorem art2_349_lid2_grenzen : let bond : Enqueteverzoeker := .werknemersvereniging true 2 true true
+    art2_349_lid2_ontvankelijk bond { ondernemingsraad := some false } = false ∧
+    art2_349_lid2_ontvankelijk bond { ondernemingsraad := some true } = true ∧ art2_349_lid2_ontvankelijk bond {} = true ∧
+    art2_349_lid2_ontvankelijk (.advocaatGeneraal true) { ondernemingsraad := some false } = true ∧
+    art2_349_lid2_agMeldt (.advocaatGeneraal true) none = false ∧ art2_349_lid2_agMeldt (.advocaatGeneraal true) (some false) = true ∧
+    art2_349_lid2_agMeldt bond none = true := by decide
 
-/-- **Het verslag moet zeggen of de betrokkene is gehoord; zonder die vermelding voldoet het niet aan lid 1. Aan derden mag de rechtspersoon, en een ander
-alleen met machtiging of bij inzage voor een ieder; een vereniging van werknemers ook aan haar ondernemingsraad.** -/
-theorem art2_353_verslag : art2_353_lid1_inhoud none = false ∧ art2_353_lid1_inhoud (some false) = true ∧
-    art2_353_lid3_mededelen .ander false false false = false ∧ art2_353_lid3_mededelen .ander true false false = true ∧
-    art2_353_lid3_mededelen .ander false true false = true ∧ art2_353_lid3_mededelen .ander false false true = false ∧
-    art2_353_lid3_mededelen .verenigingVanWerknemers false false true = true ∧
-    art2_353_lid3_mededelen .verenigingVanWerknemers false false false = false ∧
-    art2_353_lid3_mededelen .rechtspersoon false false false = true := by decide
+/-- **Dient het bestuur in, dan hoort de raad het voornemen; dient de raad in, dan hoort het bestuur pas het indienen. De ondernemingsraad hoort het altijd, en
+bij een verzoek van een ander geldt deze plicht niet.** -/
+theorem art2_349_kennisgeving : art2_349_lid1_kennisgeving .rechtspersoon = [.raadVanVoornemen, .ondernemingsraadVanIndienen] ∧
+    art2_349_lid1_kennisgeving .toezichthouders = [.bestuurVanIndienen, .ondernemingsraadVanIndienen] ∧
+    art2_349_lid1_kennisgeving (.nietUitvoerendeBestuurders true) = [.bestuurVanIndienen, .ondernemingsraadVanIndienen] ∧
+    art2_349_lid1_kennisgeving .toegekend = [] := by decide
 
-/-- **Een verzoek om kosten te verhalen op de verzoekers vereist dat de rechtspersoon het vraagt en dat het verzoek niet op redelijke grond was.** -/
-theorem art2_354_verhaal_stelling : art2_354_verhaal true true false = [.opVerzoekers] ∧ art2_354_verhaal false true true = [] ∧
-    art2_354_verhaal true false true = [.opBestuurderCommissarisOfAnder] := by decide
+/-- **Een onderzoek komt er alleen na een schriftelijk en ontvankelijk verzoek van een bevoegde, over een rechtspersoon van art. 2:344, en alleen bij gegronde
+twijfel.** Een cv telt mee als de rechtspersoon er volledig aansprakelijke vennoot van is. -/
+theorem art2_345_kanBenoemen : let kan := fun van s v o => art2_345_lid1_kanBenoemen .naamlozeVennootschap van s v {} o
+    kan true true .rechtspersoon .rechtspersoon = true ∧ kan true false .rechtspersoon .rechtspersoon = false ∧
+    kan (art2_344_van .naamlozeVennootschap false false) true .rechtspersoon .rechtspersoon = true ∧
+    kan (art2_344_van .stichting false false) true .rechtspersoon .rechtspersoon = false ∧ kan true true .toegekend .rechtspersoon = false ∧
+    kan true true (.curator false) .rechtspersoon = false ∧ kan true true .rechtspersoon (.cvOfVof true) = true ∧
+    kan true true .rechtspersoon (.cvOfVof false) = false ∧ kan true true .rechtspersoon .ander = false ∧
+    art2_345_lid1_kanBenoemen .naamlozeVennootschap true true (.werknemersvereniging true 2 true true)
+      { bezwaarAanBestuur := true, tijdGehad := true, ondernemingsraad := some false } .rechtspersoon = false ∧
+    art2_350_lid1_toewijzen true true = true ∧ art2_350_lid1_toewijzen true false = false ∧ art2_350_lid1_toewijzen false true = false := by decide
 
-/-- **Het verzoek na wanbeleid moet binnen twee maanden na nederlegging van het verslag; de tweede maand eindigt op dezelfde dag.** -/
-theorem art2_355_termijn : art2_355_lid2_tijdig (Datum.nr ⟨2026, 1, 15⟩) (Datum.nr ⟨2026, 3, 16⟩) = true ∧
-    art2_355_lid2_tijdig (Datum.nr ⟨2026, 1, 15⟩) (Datum.nr ⟨2026, 3, 17⟩) = false ∧
-    art2_355_lid2_tijdig (Datum.nr ⟨2026, 1, 31⟩) (Datum.nr ⟨2026, 3, 31⟩) = true ∧
-    art2_355_lid2_tijdig (Datum.nr ⟨2026, 1, 31⟩) (Datum.nr ⟨2026, 4, 1⟩) = false ∧
-    art2_355_lid2_tijdig (Datum.nr ⟨2026, 1, 31⟩) (Datum.nr ⟨2026, 1, 31⟩) = false ∧
-    art2_355_lid1_verzoekbevoegd false true false false = false ∧ art2_355_lid1_verzoekbevoegd true false false false = false ∧
-    art2_355_lid1_verzoekbevoegd true false true false = true ∧ art2_355_lid1_verzoekbevoegd true false false true = true ∧
-    art2_355_lid4_beslissen (some .dnb) false = false ∧ art2_355_lid4_beslissen none false = true ∧
-    art2_355_lid5_aanhouden false true = false ∧ art2_355_lid5_aanhouden true true = true ∧
-    art2_355_lid2_tijdig (Datum.nr ⟨2025, 12, 31⟩) (Datum.nr ⟨2026, 3, 2⟩) = true ∧
-    art2_355_lid2_tijdig (Datum.nr ⟨2025, 12, 31⟩) (Datum.nr ⟨2026, 3, 3⟩) = false := by decide +kernel
+/-- **De deskundigen van de advocaat-generaal krijgen inlichtingen en inzage als zij erom vragen; de rechtspersoon mag dat niet weigeren.** -/
+theorem art2_345_lid2_grenzen : art2_345_lid2_voorbereiding true false = false ∧ art2_345_lid2_voorbereiding false true = false ∧
+    art2_345_lid2_voorbereiding true true = true ∧ art2_345_lid2_inlichtingen true true false false false = false ∧
+    art2_345_lid2_inlichtingen true false false true false = false ∧ art2_345_lid2_inlichtingen true true true true true = true ∧
+    art2_345_lid2_inlichtingen true false false false false = true ∧ art2_345_lid2_inlichtingen false true false true false = true := by decide
 
-/-- **Een door de ondernemingskamer getroffen voorziening kan de rechtspersoon niet ongedaan maken; een besluit daartoe werkt nooit.** -/
-theorem art2_357_besluitWerkt : art2_357_lid3_besluitWerkt true = false ∧ art2_357_lid3_besluitWerkt false = false ∧
-    art2_357_lid7_ontbinden true = false ∧ art2_357_lid7_ontbinden false = true := by decide
+/-- **Alleen een toezichthouder wegens het bedrijf telt, en als er twee zijn, tellen beide: zij krijgen het verzoekschrift, het verslag en de beschikkingen, en
+moeten allebei de gelegenheid krijgen te worden gehoord. Dat zij echt zijn gehoord, is niet nodig.** -/
+theorem art2_348_toezichthouders : let t : List Enquetetoezicht := [{ instelling := .dnb }, { instelling := .ecb }, { instelling := .afm, wegensBedrijf := false }]
+    art2_348_afschrift t = [.dnb, .ecb] ∧ art2_355_lid4_beslissen t [.dnb] = false ∧ art2_355_lid4_beslissen t [.ecb, .dnb] = true ∧
+    art2_355_lid4_beslissen [] [] = true ∧ art2_353_lid2_exemplaar t (.toezichthouder .ecb) = true ∧
+    art2_353_lid2_exemplaar t (.toezichthouder .afm) = false ∧ art2_358_lid3_afschrift t .dnb = true ∧ art2_358_lid3_afschrift t .afm = false ∧
+    art2_358_lid3_afschrift [] .dnb = false := by decide
 
-/-- **Een ontbinding is geen voorlopig uitvoerbare voorziening; een tijdelijke aanstelling wel.** -/
+/-- **Een onmiddellijke voorziening vraagt een verzoek van de indieners, een belangenafweging en een van de twee gronden; zonder gelast onderzoek ook
+gegronde twijfel. Ontbinding kan zo niet.** -/
+theorem art2_349a_voorziening : let g : Voorzieningsgrond := { toestand := true, belangenVragenHet := true }
+    let a : Enquetevoorziening := .tijdelijkeAanstelling
+    art2_349a_lid2_kan true g false true a = true ∧ art2_349a_lid2_kan true g false false a = false ∧ art2_349a_lid2_kan true g true false a = true ∧
+    art2_349a_lid2_kan false g true true a = false ∧ art2_349a_lid2_kan true { g with toestand := false } true true a = false ∧
+    art2_349a_lid2_kan true { g with toestand := false, onderzoek := true } true true a = true ∧
+    art2_349a_lid2_kan true { g with belangenVragenHet := false } true true a = false ∧ art2_349a_lid2_kan true g true true .ontbinding = false ∧
+    art2_349a_lid1_verschijning .zonderAdvocaat = false ∧ art2_349a_lid1_verschijning .bijgestaan = true ∧
+    art2_349a_lid1_verschijning .advocaat = true := by decide
+
+/-- **Een onmiddellijke voorziening overleeft het geding niet, ook niet als er geen einddag is bepaald.** -/
+theorem art2_349a_duur (van einde op : Dag) (tot : Option Dag) (h : einde ≤ op) : art2_349a_lid2_geldt van tot (some einde) op = false ∧
+    art2_349a_lid2_geldt 5 none none 5 = true ∧ art2_349a_lid2_geldt 5 none none 4 = false ∧ art2_349a_lid2_geldt 5 (some 8) none 8 = false := by
+  refine ⟨?_, by decide, by decide, by decide⟩
+  have : ¬ op < einde := Nat.not_lt.mpr h
+  simp [art2_349a_lid2_geldt, this]
+
+/-- **De rechtspersoon betaalt het onderzoek tot het maximum, en daarbovenop redelijke verweerkosten. Het maximum gaat alleen omhoog, na een verzoek en verhoor
+of oproeping.** -/
+theorem art2_350_kosten : art2_350_lid3_vastgesteld true none = false ∧ art2_350_lid3_vastgesteld true (some 100) = true ∧
+    art2_350_lid3_vastgesteld false none = true ∧ art2_350_lid3_verhogen true true 100 150 = 150 ∧ art2_350_lid3_verhogen true false 100 150 = 100 ∧
+    art2_350_lid3_verhogen false true 100 150 = 100 ∧ art2_350_lid3_verhogen true true 100 50 = 100 ∧
+    art2_350_lid3_betaalt 100 80 30 true true = 110 ∧ art2_350_lid3_betaalt 100 120 30 true true = 130 ∧
+    art2_350_lid3_betaalt 100 80 30 false true = 80 ∧ art2_350_lid3_betaalt 100 80 30 true false = 80 ∧
+    art2_350_lid3_zekerheid true false = false ∧ art2_350_lid3_zekerheid false false = true ∧ art2_350_lid3_zekerheid true true = true ∧
+    art2_350_lid3_geschil true false = false ∧ art2_350_lid3_geschil false true = false ∧ art2_350_lid3_geschil true true = true ∧
+    art2_350_lid3_vergoeding true (some 9) = some 9 ∧ art2_350_lid3_vergoeding false (some 9) = none := by decide
+
+/-- **Een schadevordering vraagt afwijzing én het oordeel dat het verzoek niet op redelijke grond is gedaan. Zij kan naar de gekozen en naar de eigen
+woonplaats.** -/
+theorem art2_350_lid2_grenzen : art2_350_lid2_schadevordering true true = true ∧ art2_350_lid2_schadevordering true false = false ∧
+    art2_350_lid2_schadevordering false true = false ∧ art2_350_lid2_woonplaatsen "Assen" (some "Amsterdam") = ["Assen", "Amsterdam"] ∧
+    art2_350_lid2_woonplaatsen "Assen" none = ["Assen"] := by decide
+
+/-- **Voor een aanwijzing op verlangen van de verzoekers moet de goede gang van zaken haar vereisen; op verlangen van de onderzoekers niet. Steeds kan de ander
+eerst zijn zienswijze geven, de rechtspersoon alleen als die is verschenen.** De raadsheer-commissaris wordt tegelijk met de onderzoekers benoemd. -/
+theorem art2_350_aanwijzingen : art2_350_lid4_aanwijzingVerzoekers true true true = true ∧ art2_350_lid4_aanwijzingVerzoekers false true true = false ∧
+    art2_350_lid4_aanwijzingVerzoekers true false true = false ∧ art2_350_lid4_aanwijzingVerzoekers true true false = false ∧
+    art2_350_lid4_aanwijzingOnderzoekers true false false = true ∧ art2_350_lid4_aanwijzingOnderzoekers true true false = false ∧
+    art2_350_lid4_aanwijzingOnderzoekers true true true = true ∧ art2_350_lid4_aanwijzingOnderzoekers false false false = false ∧
+    art2_350_lid4_benoemd (some 5) none = false ∧ art2_350_lid4_benoemd (some 5) (some 6) = false ∧ art2_350_lid4_benoemd (some 5) (some 5) = true ∧
+    art2_350_lid4_benoemd none none = true ∧ art2_350_lid4_beroep = .uitgesloten := by decide
+
+/-- **De onderzoekers bepalen zelf welke stukken zij nodig achten, en bezittingen moeten worden getoond zodra zij het vragen, ook zonder die noodzaak.** Bij een
+cv geldt dat alleen als de rechtspersoon er volledig aansprakelijke vennoot van is. -/
+theorem art2_351_inzage : art2_351_lid1_inzage .rechtspersoon .gegevensdragers true false = true ∧
+    art2_351_lid1_inzage .rechtspersoon .gegevensdragers false true = false ∧ art2_351_lid1_inzage .rechtspersoon .bezittingen false true = true ∧
+    art2_351_lid1_inzage .rechtspersoon .bezittingen true false = false ∧ art2_351_lid1_inzage (.cvOfVof true) .bezittingen false true = true ∧
+    art2_351_lid1_inzage (.cvOfVof false) .gegevensdragers true true = false := by decide
+
+/-- **Wie nu bestuurder, commissaris of in dienst is, of het in het onderzochte tijdvak was, geeft desgevraagd de nodige inlichtingen. Bij een nauw verbonden
+rechtspersoon geldt dat pas na een machtiging, en die vraagt een verzoek, noodzaak en verbondenheid.** -/
+theorem art2_351_inlichtingen : art2_351_lid1_inlichtingsplicht true true true false = true ∧ art2_351_lid1_inlichtingsplicht true true false true = true ∧
+    art2_351_lid1_inlichtingsplicht true true false false = false ∧ art2_351_lid1_inlichtingsplicht false true true false = false ∧
+    art2_351_lid1_inlichtingsplicht true false true false = false ∧
+    art2_351_lid2_inlichtingen (art2_351_lid2_machtiging true true true) true true true false = true ∧
+    art2_351_lid2_inlichtingen (art2_351_lid2_machtiging false true true) true true true false = false ∧
+    art2_351_lid2_machtiging true false true = false ∧ art2_351_lid2_machtiging true true false = false ∧
+    art2_351_lid2_inlichtingen true true true false false = false := by decide
+
+/-- **Onderzoekers houden zich aan hun opdracht, wie in het verslag wordt genoemd mag reageren op wat hemzelf raakt, en het concept blijft geheim. De uitsluiting
+van aansprakelijkheid vervalt alleen bij opzet of kennelijk grove miskenning.** -/
+theorem art2_351_verslag : art2_351_lid3_toegestaan true = false ∧ art2_351_lid3_toegestaan false = true ∧
+    art2_351_lid4_hoor true true false = false ∧ art2_351_lid4_hoor true true true = true ∧ art2_351_lid4_hoor true false false = true ∧
+    art2_351_lid4_hoor false true false = true ∧ art2_351_lid4_geheim true = false ∧ art2_351_lid4_geheim false = true ∧
+    art2_351_lid5_uitsluitingVervalt false false = false ∧ art2_351_lid5_uitsluitingVervalt true false = true ∧
+    art2_351_lid5_uitsluitingVervalt false true = true := by decide
+
+/-- **De raadsheer-commissaris geeft alleen bevelen op verzoek van de onderzoeker, na een weigering van wat die mocht zien. Een last tot binnentreden is er
+alleen voor een woning of wat daarachter ligt; met instemming van de bewoner hoeft zij niet te worden vertoond.** -/
+theorem art2_352_bevelen : let mag := art2_351_lid1_inzage .rechtspersoon .bezittingen false true
+    art2_352_lid1_bevelen mag true true = true ∧ art2_352_lid1_bevelen mag true false = false ∧ art2_352_lid1_bevelen mag false true = false ∧
+    art2_352_lid1_bevelen false true true = false ∧ art2_352_lid2_last true false = true ∧ art2_352_lid2_last false true = true ∧
+    art2_352_lid2_last false false = false ∧ art2_352_lid2_binnentreden true false = false ∧ art2_352_lid2_binnentreden true true = true ∧
+    art2_352_lid2_binnentreden false false = true := by decide
+
+/-- **Alleen de onderzoekers vragen dit getuigenverhoor, met namen, adressen en feiten, en zij mogen erbij zijn en vragen stellen.** -/
+theorem art2_352a_grenzen : art2_352a_verzoek true true true = true ∧ art2_352a_verzoek false true true = false ∧
+    art2_352a_verzoek true false true = false ∧ art2_352a_verzoek true true false = false ∧ art2_352a_bijVerhoor true true = true ∧
+    art2_352a_bijVerhoor false true = false ∧ art2_352a_bijVerhoor true false = false := by decide
+
+/-- **Ook de advocaten van de verzoekers krijgen een exemplaar. Het verslag moet iets zeggen over het horen, ook als er niet is gehoord. De verzoekers en de
+rechtspersoon horen altijd van de nederlegging; de Staatscourant komt er alleen op bevel bij.** -/
+theorem art2_353_nederlegging : art2_353_lid2_exemplaar [] .advocatenVanVerzoekers = true ∧ art2_353_lid2_exemplaar [] .verzoekers = true ∧
+    art2_353_lid2_exemplaar [] .advocaatGeneraal = true ∧ art2_353_lid2_exemplaar [] .rechtspersoon = true ∧ art2_353_lid2_exemplaar [] .ander = false ∧
+    art2_353_lid1_voldaan true none = false ∧ art2_353_lid1_voldaan true (some false) = true ∧ art2_353_lid1_voldaan false (some true) = false ∧
+    art2_353_lid4_berichten false = [.aanVerzoekers, .aanRechtspersoon] ∧
+    art2_353_lid4_berichten true = [.aanVerzoekers, .aanRechtspersoon, .staatscourant] := by decide
+
+/-- **De rechtspersoon mag uit het verslag meedelen, een ander alleen met machtiging of als het voor een ieder ter inzage ligt; inzage voor aangewezen personen
+is niet genoeg. Een vakbond mag het ook aan de ondernemingsraad.** -/
+theorem art2_353_mededelen : art2_353_lid3_mededelen .rechtspersoon .geen false false = true ∧ art2_353_lid3_mededelen .ander .geen false false = false ∧
+    art2_353_lid3_mededelen .ander .aangewezenen false false = false ∧ art2_353_lid3_mededelen .ander .iedereen false false = true ∧
+    art2_353_lid3_mededelen .ander .geen true false = true ∧ art2_353_lid3_mededelen .ander .geen false true = false ∧
+    art2_353_lid3_mededelen .verenigingVanWerknemers .geen false true = true ∧
+    art2_353_lid3_mededelen .verenigingVanWerknemers .geen false false = false ∧
+    art2_353_lid3_mededelen .verenigingVanWerknemers .iedereen false false = true ∧
+    art2_353_lid3_mededelen .verenigingVanWerknemers .geen true false = true := by decide
+
+/-- **Verhaal kan alleen als de rechtspersoon het vraagt, en op ieder om zijn eigen reden.** -/
+theorem art2_354_grenzen : art2_354_verhaal true true false = [.opVerzoekers] ∧ art2_354_verhaal false true true = [] ∧
+    art2_354_verhaal true false true = [.opVerantwoordelijke] ∧ art2_354_verhaal true false false = [] ∧
+    art2_354_verhaal true true true = [.opVerzoekers, .opVerantwoordelijke] := by decide
+
+/-- **Voorzieningen komen er alleen na gebleken wanbeleid, als de ondernemingskamer ze geboden acht. Een ander dan de oorspronkelijke verzoeker moet zelf bevoegd
+zijn én inzage hebben; de advocaat-generaal moet het openbaar belang dienen.** -/
+theorem art2_355_lid1_grenzen : let anders := fun v i a => Wanbeleidverzoeker.mag .stichting (.ander v i a)
+    anders .toegekend .iedereen false = true ∧ anders .toegekend .aangewezenen true = true ∧ anders .toegekend .aangewezenen false = false ∧
+    anders .toegekend .geen true = false ∧ anders (.curator false) .iedereen true = false ∧ anders (.advocaatGeneraal true) .iedereen true = false ∧
+    Wanbeleidverzoeker.mag .stichting (.advocaatGeneraal true) = true ∧ Wanbeleidverzoeker.mag .stichting (.advocaatGeneraal false) = false ∧
+    art2_355_lid1_treffen .stichting true .oorspronkelijk true = true ∧ art2_355_lid1_treffen .stichting false .oorspronkelijk true = false ∧
+    art2_355_lid1_treffen .stichting true .oorspronkelijk false = false ∧
+    art2_355_lid1_treffen .stichting true (.advocaatGeneraal false) true = false := by decide
+
+/-- **Het verzoek kan vanaf de dag van nederlegging, tot en met twee maanden daarna, en langer als die dag een weekend- of feestdag is.** 15 maart 2026 is een
+zondag; 28 februari 2026 een zaterdag. -/
+theorem art2_355_termijn : let tijdig := fun a b => art2_355_lid2_tijdig (Datum.nr a) (Datum.nr b)
+    tijdig ⟨2026, 1, 15⟩ ⟨2026, 3, 16⟩ = true ∧ tijdig ⟨2026, 1, 15⟩ ⟨2026, 3, 17⟩ = false ∧ tijdig ⟨2026, 1, 31⟩ ⟨2026, 1, 31⟩ = true ∧
+    tijdig ⟨2026, 1, 31⟩ ⟨2026, 1, 30⟩ = false ∧ tijdig ⟨2026, 1, 31⟩ ⟨2026, 3, 31⟩ = true ∧ tijdig ⟨2026, 1, 31⟩ ⟨2026, 4, 1⟩ = false ∧
+    tijdig ⟨2025, 12, 31⟩ ⟨2026, 3, 2⟩ = true ∧ tijdig ⟨2025, 12, 31⟩ ⟨2026, 3, 3⟩ = false := by decide +kernel
+
+/-- **Alleen een toezegging van de rechtspersoon zelf geeft aanhouding, en een einde aan het wanbeleid of minder gevolgen is allebei genoeg.** -/
+theorem art2_355_lid5_grenzen : art2_355_lid5_aanhouden true true false = true ∧ art2_355_lid5_aanhouden true false true = true ∧
+    art2_355_lid5_aanhouden true false false = false ∧ art2_355_lid5_aanhouden false true true = false := by decide
+
+/-- **De bepaalde duur verandert op verzoek van de verzoekers, de rechtspersoon of de advocaat-generaal, langer of korter, maar niet op verzoek van een
+ander.** -/
+theorem art2_357_duur : art2_357_lid1_geldt 10 20 none 19 = true ∧ art2_357_lid1_geldt 10 20 none 20 = false ∧ art2_357_lid1_geldt 10 20 none 9 = false ∧
+    art2_357_lid1_geldt 10 20 (some (.rechtspersoon, 30)) 25 = true ∧ art2_357_lid1_geldt 10 20 (some (.verzoekers, 15)) 15 = false ∧
+    art2_357_lid1_geldt 10 20 (some (.advocaatGeneraal, 30)) 29 = true ∧ art2_357_lid1_geldt 10 20 (some (.ander, 30)) 25 = false := by decide
+
+/-- **De rechtspersoon kan een voorziening niet terugdraaien. Alleen een aangestelde bestuurder, commissaris of beheerder kan een beloning en een verslagplicht
+krijgen, en verweerkosten alleen als dat is bepaald.** -/
+theorem art2_357_aangestelden : art2_357_lid3_nietig true = true ∧ art2_357_lid3_nietig false = false ∧
+    art2_357_lid4_beloning .tijdelijkeAanstelling (some 100) = 100 ∧ art2_357_lid4_beloning .tijdelijkeOverdrachtBeheer (some 100) = 100 ∧
+    art2_357_lid4_beloning .schorsenOfOntslag (some 100) = 0 ∧ art2_357_lid4_beloning .tijdelijkeAanstelling none = 0 ∧
+    art2_357_lid5_verslag .tijdelijkeOverdrachtBeheer true = true ∧ art2_357_lid5_verslag .tijdelijkeAanstelling false = false ∧
+    art2_357_lid5_verslag .ontbinding true = false ∧ art2_357_lid6_verweerkosten true true true = true ∧
+    art2_357_lid6_verweerkosten false true true = false ∧ art2_357_lid6_verweerkosten true false true = false ∧
+    art2_357_lid6_verweerkosten true true false = false := by decide
+
+/-- **Elk van de drie belangen houdt een ontbinding tegen, maar niet een andere voorziening.** -/
+theorem art2_357_ontbinding : art2_357_lid7_uitspreken .ontbinding true false false = false ∧ art2_357_lid7_uitspreken .ontbinding false true false = false ∧
+    art2_357_lid7_uitspreken .ontbinding false false true = false ∧ art2_357_lid7_uitspreken .ontbinding false false false = true ∧
+    art2_357_lid7_uitspreken .schorsenOfOntslag true true true = true := by decide
+
+/-- **Een ontbinding is niet voorlopig uitvoerbaar, de andere vijf wel, op bevel. Zonder voorlopige uitvoerbaarheid wacht het handelsregister op kracht van
+gewijsde.** -/
 theorem art2_358_voorlopig : art2_358_lid1_voorlopig .ontbinding true = false ∧
-    art2_358_lid1_voorlopig .tijdelijkeAanstelling true = true ∧ art2_358_lid1_voorlopig .tijdelijkeAanstelling false = false ∧
-    art2_358_lid2_nederleggen false false = false ∧ art2_358_lid2_nederleggen true false = true ∧
-    art2_358_lid3_afschrift (some .dnb) = true ∧ art2_358_lid3_afschrift none = false := by decide
+    ([Enquetevoorziening.besluitSchorsenOfVernietigen, .schorsenOfOntslag, .tijdelijkeAanstelling, .tijdelijkeAfwijkingStatuten,
+      .tijdelijkeOverdrachtBeheer].all (art2_358_lid1_voorlopig · true)) = true ∧
+    art2_358_lid1_voorlopig .tijdelijkeAanstelling false = false ∧ art2_358_lid2_nederleggen false false = false ∧
+    art2_358_lid2_nederleggen true false = true ∧ art2_358_lid2_nederleggen false true = true := by decide
 
-/-- **De rechtspersoon heeft cassatie, ook als zij niet verscheen.** -/
-theorem art2_359_cassatie : art2_359_lid1_cassatie true false = true ∧ art2_359_lid1_cassatie true true = true ∧
-    art2_359_lid1_cassatie false true = false ∧ art2_359_lid2_nietOnverschuldigd false = false := by decide
+/-- **In cassatie kan wie is verschenen, en de rechtspersoon altijd. Wie niet verscheen en niet de rechtspersoon is, kan het niet.** -/
+theorem art2_359_cassatie : art2_359_lid1_cassatie true false = true ∧ art2_359_lid1_cassatie false true = true ∧
+    art2_359_lid1_cassatie true true = true ∧ art2_359_lid1_cassatie false false = false := by decide
+
+/-- **Een vergoeding die de ondernemingskamer toekende, hoeft na vernietiging niet terug.** -/
+theorem art2_359_lid2_grenzen : art2_359_lid2_onverschuldigd true true = false ∧ art2_359_lid2_onverschuldigd true false = true ∧
+    art2_359_lid2_onverschuldigd false false = false := by decide
 
 /-- **Een tijdelijke aanstelling door de ondernemingskamer telt niet mee voor de grenzen van art. 2:132a en 2:142a, en maakt de aangestelde niet mee
-aansprakelijk (2:138, 2:248). Een schorsing of ontslag doet dat niet.** Dat geldt ook voor de quotumregel van 2:142b lid 4. -/
-theorem enquete_aanstelling_telt_niet :
-    telbareFuncties [Enquetevoorziening.tijdelijkeAanstelling.toezichtfunctie {}] = [] ∧
-    (telbareFuncties [Enquetevoorziening.schorsenOfOntslag.toezichtfunctie {}]).length = 1 ∧
-    Aangesprokene.meeAansprakelijk (Enquetevoorziening.tijdelijkeAanstelling.aangesprokene {}) = false ∧
-    Aangesprokene.meeAansprakelijk (Enquetevoorziening.schorsenOfOntslag.aangesprokene {}) = true ∧
-    (Enquetevoorziening.tijdelijkeAanstelling.quotum { zittend := ⟨3, 0⟩, vrouw := false }).kan = true ∧
-    (Enquetevoorziening.schorsenOfOntslag.quotum { zittend := ⟨3, 0⟩, vrouw := false }).kan = false := by decide
+aansprakelijk (2:138, 2:248); ook de quotumregel van 2:142b lid 4 geldt er niet voor. Een schorsing doet dat niet, en wist een eerdere aanstelling
+door de ondernemingskamer ook niet uit.** -/
+theorem enquete_aanstelling_telt_niet : let aan := Enquetevoorziening.tijdelijkeAanstelling
+    let sch := Enquetevoorziening.schorsenOfOntslag
+    telbareFuncties [aan.toezichtfunctie {}] = [] ∧ (telbareFuncties [sch.toezichtfunctie {}]).length = 1 ∧
+    telbareFuncties [sch.toezichtfunctie (aan.toezichtfunctie {})] = [] ∧
+    Aangesprokene.meeAansprakelijk (aan.aangesprokene {}) = false ∧ Aangesprokene.meeAansprakelijk (sch.aangesprokene {}) = true ∧
+    Aangesprokene.meeAansprakelijk (sch.aangesprokene (aan.aangesprokene {})) = false ∧
+    (aan.quotum { zittend := ⟨3, 0⟩, vrouw := false }).kan = true ∧ (sch.quotum { zittend := ⟨3, 0⟩, vrouw := false }).kan = false ∧
+    (sch.quotum (aan.quotum { zittend := ⟨3, 0⟩, vrouw := false })).kan = true := by decide
 
-/-- **Een onderzoek wordt pas benoemd als het verzoek bevoegd én ontvankelijk is. Het voorbereidende onderzoek van de advocaat-generaal (lid 2) heeft die eis
-niet; het hangt alleen af van zijn eigen verzoek.** -/
-theorem art2_345_kanBenoemen : art2_345_lid1_kanBenoemen true false = false ∧ art2_345_lid1_kanBenoemen false true = false ∧
-    art2_345_lid1_kanBenoemen true true = true ∧ art2_345_lid2_voorbereiding true false = false ∧
-    art2_345_lid2_voorbereiding false true = false ∧ art2_345_lid2_voorbereiding true true = true := by decide
-
-/-- **Wie het verzoek mag indienen: een toegekende bevoegdheid, de raad van commissarissen namens de rechtspersoon, een niet-uitvoerend bestuurder alleen
-als art. 2:129a geldt, en de curator alleen bij faillissement.** -/
-theorem art2_346_wie : Enqueteverzoeker.bevoegd .toegekend = true ∧ art2_346_lid2_namens true false false = true ∧
-    art2_346_lid2_namens false true false = false ∧ art2_346_lid2_namens false false true = false ∧
-    art2_346_lid2_namens false true true = true ∧ art2_346_lid3_curator true true = true ∧
-    art2_346_lid3_curator true false = false ∧ art2_346_lid3_curator false true = false := by decide
-
-/-- **Een schadevordering tegen de verzoekers vereist zowel afwijzing als een oordeel dat het verzoek niet op redelijke grond was. Verweerkosten vereisen
-redelijkheid én een vaststelling van aansprakelijkheid. De aanwijzing aan de onderzoekers vereist de zienswijze van de rechtspersoon alleen als die
-is verschenen; is zij niet verschenen, dan is die zienswijze niet nodig.** -/
-theorem art2_350_schade : art2_350_lid2_schadevordering true true = true ∧ art2_350_lid2_schadevordering true false = false ∧
-    art2_350_lid2_schadevordering false true = false ∧ art2_350_lid3_verweer true false = false ∧
-    art2_350_lid3_verweer false true = false ∧ art2_350_lid3_verweer true true = true ∧
-    art2_350_lid4_aanwijzingOnderzoekers false false false = false ∧ art2_350_lid4_aanwijzingOnderzoekers true false false = true ∧
-    art2_350_lid4_aanwijzingOnderzoekers true true false = false ∧ art2_350_lid4_aanwijzingOnderzoekers true true true = true := by decide
-
-/-- **De machtiging voor een nauw verbonden vennootschap vereist verzoek, noodzaak en die verbondenheid. Bekendmaking verder dan de opdracht en het gebruik
-van het concept-verslag zijn verboden. Een getuigenverzoek noemt namen, adressen en feiten.** -/
-theorem art2_351_machtiging : art2_351_lid2_machtiging false true true = false ∧ art2_351_lid2_machtiging true false true = false ∧
-    art2_351_lid2_machtiging true true false = false ∧ art2_351_lid2_machtiging true true true = true ∧
-    art2_351_lid3_toegestaan true = false ∧ art2_351_lid3_toegestaan false = true ∧
-    art2_351_lid4_geheim true = false ∧ art2_351_lid4_geheim false = true ∧
-    art2_352a_verzoek true false = false ∧ art2_352a_verzoek false true = false ∧ art2_352a_verzoek true true = true := by decide
-
-/-- **Het verslag gaat naar de advocaat-generaal, de rechtspersoon en de verzoekers, en naar de toezichthouder alleen bij toezicht. Een vereniging van
-werknemers mag aan haar ondernemingsraad mededelen zonder machtiging; een ander mag mededelen als het verslag voor een ieder ter inzage ligt, of met machtiging.** -/
-theorem art2_353_exemplaar : art2_353_lid2_exemplaar .advocaatGeneraal false = true ∧ art2_353_lid2_exemplaar .rechtspersoon false = true ∧
-    art2_353_lid2_exemplaar .verzoekers false = true ∧ art2_353_lid2_exemplaar .toezichthouder false = false ∧
-    art2_353_lid2_exemplaar .toezichthouder true = true ∧
-    art2_353_lid3_mededelen .verenigingVanWerknemers false true false = true ∧
-    art2_353_lid3_mededelen .verenigingVanWerknemers true false false = true ∧
-    art2_353_lid3_mededelen .verenigingVanWerknemers false false false = false := by decide
-
-/-- **Een tijdelijk aangestelde krijgt een verslagplicht alleen als die is opgedragen, en de verweerkosten alleen als ze bepaald én redelijk zijn.** -/
-theorem art2_357_verslag_verweer : art2_357_lid5_verslag true false = false ∧ art2_357_lid5_verslag false true = false ∧
-    art2_357_lid5_verslag true true = true ∧ art2_357_lid6_verweerkosten true true false = false ∧
-    art2_357_lid6_verweerkosten false true true = false ∧ art2_357_lid6_verweerkosten true true true = true := by decide
-
-/-- Art. 2:92a lid 5 en 2:201a lid 5: de uitkoopdeskundigen zijn er één of drie, en dan gelden de eerste drie zinnen van art. 2:350 lid 3. Hier alleen
-de eerste zin (`art2_350_lid3_vaststellen`). `aantal`: het aantal deskundigen; `toegewezen`: de uitkoop is toegewezen. -/
-@[artikel "2:92a" 5, artikel "2:201a" 5, artikel "2:350" 3]
-def uitkoopdeskundigeKostenregel (aantal : Nat) (toegewezen : Bool) : Bool :=
-  art2_92a_deskundigen aantal && art2_350_lid3_vaststellen toegewezen
-
-/-- **Bij de uitkoop met twee deskundigen geldt de kostenregel van 2:350 lid 3 niet: 2:92a lid 5 laat er maar één of drie toe. Met één of drie geldt zij
-alleen bij toewijzing.** -/
-theorem enquete_uitkoop_deskundigen : uitkoopdeskundigeKostenregel 2 true = false ∧ uitkoopdeskundigeKostenregel 3 true = true ∧
-    uitkoopdeskundigeKostenregel 1 false = false := by decide
+/-- **Bij de uitkoop horen een of drie deskundigen en een maximum voor hun kosten, zodra de rechter hun bericht beveelt.** -/
+theorem enquete_uitkoop_deskundigen : uitkoopdeskundigenGeregeld 2 (some 100) = false ∧ uitkoopdeskundigenGeregeld 3 (some 100) = true ∧
+    uitkoopdeskundigenGeregeld 1 (some 100) = true ∧ uitkoopdeskundigenGeregeld 1 none = false := by decide
 
 end Wetgeving.BurgerlijkWetboek
