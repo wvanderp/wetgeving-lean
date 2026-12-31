@@ -23,6 +23,9 @@ in Lean en zijn niet gelezen. De Omgevingswet staat in Lean, maar niet de artike
 13.10). 7:329 verwijst daarnaar met `vereist`; die status blijft open tot die artikelen in Lean staan. De grens voor reservaten (7:393, "onderscheidenlijk 393" in 7:319 lid 1 onder a)
 staat niet in dit bestand.
 
+Art. 7:395 tot en met 7:397 (nog zonder regel) sluiten 7:327, 7:328, 7:332 en 7:333 en deels 7:326 uit voor bepaalde pacht van los land.
+Dit bestand gaat over gewone pacht.
+
 **Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 1, 2, 3 en 11 zijn
 twijfelgevallen.
 
@@ -72,7 +75,7 @@ twijfelgevallen.
     draagt (13.8) en die van andere openbare lichamen (13.9 lid 1) laten wij buiten beschouwing. Het beding is alleen gedekt voor een deel ("ten dele"); een volledige overname valt er niet
     onder. "Zijn of zullen worden opgelegd" is invoer.
 15. *6:258 (7:335 en 7:326 lid 4).* 7:335 sluit een wijziging op grond van 6:258 uit voor de tegenprestatie en de vergoeding, 7:326 lid 4
-    voor de andere bepalingen. Samen blijft er niets over (`pachtwijziging258`). "De vergoeding" is die van 7:389 lid 2 onder c (7:393 lid 1).
+    voor de andere bepalingen. Samen blijft er bij gewone pacht niets over (`pachtwijziging258`). "De vergoeding" is die van 7:389 lid 2 onder c (7:393 lid 1).
     Ontbinding op grond van 6:258 noemen beide artikelen niet; dat is niet gemodelleerd.
 
 **Invoer (open normen en besluiten).** De AMvB-grens en de nadere besluiten van de grondkamer (7:327), de open normen van
@@ -257,7 +260,7 @@ theorem art7_329_tenDele :
 @[artikel "7:330" 1, artikel "7:330" 2]
 structure Verminderingsoorzaak where
   /-- Lid 1: het is een buitengewone omstandigheid (open norm). -/
-  buitengewoon : Bool := true
+  buitengewoon : Bool := false
   /-- Lid 1: ten gevolge hiervan is de opbrengst aanzienlijk minder geweest dan bij het aangaan te verwachten was. -/
   opbrengstMinder : Bool := false
   /-- Lid 1: ten gevolge hiervan heeft de pachter tijdelijk het genot van het gepachte geheel of voor een deel moeten missen. -/
@@ -299,12 +302,12 @@ def vervaltZesMaandenNa (einde vordering : Dag) : Bool :=
 def art7_330_lid3_tijdig (einde vordering : Dag) : Bool :=
   vervaltZesMaandenNa einde vordering
 
-/-- **Een oorzaak van lid 2 geeft zelf geen vermindering, maar houdt een andere oorzaak niet tegen.** Hagel die de oogst vernielt, telt dus
+/-- **Een oorzaak van lid 2 geeft zelf geen vermindering, maar houdt een andere oorzaak niet tegen.** Hagel die de oogst vernielt en waartegen de pachter zich niet kon verzekeren, telt dus
 ook in een jaar waarin de melkprijs daalt. -/
 theorem art7_330_lid2_perOorzaak (o : Verminderingsoorzaak) (rest : List Verminderingsoorzaak)
     (h : o.prijsdaling = true ∨ o.toerekenbaar = true ∨ o.voorkombaar = true ∨ o.verhaalbaar = true) :
     art7_330_vermindering (o :: rest) = art7_330_vermindering rest ∧
-    art7_330_vermindering [{ opbrengstMinder := true, prijsdaling := true }, { opbrengstMinder := true }] = true := by
+    art7_330_vermindering [{ buitengewoon := true, opbrengstMinder := true, prijsdaling := true }, { buitengewoon := true, opbrengstMinder := true }] = true := by
   refine ⟨?_, by decide⟩
   rcases h with h | h | h | h <;> simp [art7_330_vermindering, Verminderingsoorzaak.uitgesloten, h]
 
@@ -317,10 +320,10 @@ theorem art7_330_lid3_zesMaanden :
 /-- **Lid 1 vraagt een buitengewone omstandigheid met een van de twee gevolgen: een lagere opbrengst of gemist genot. Zonder
 buitengewone omstandigheden is er geen aanspraak, ook niet bij een lagere opbrengst (lezing 5).** -/
 theorem art7_330_lid1_gevallen :
-    art7_330_vermindering [{ opbrengstMinder := true }] = true ∧
-    art7_330_vermindering [{ genotMist := true }] = true ∧
-    art7_330_vermindering [{ buitengewoon := false, opbrengstMinder := true, genotMist := true }] = false ∧
-    art7_330_vermindering [{}] = false ∧ art7_330_vermindering [] = false := by
+    art7_330_vermindering [{ buitengewoon := true, opbrengstMinder := true }] = true ∧
+    art7_330_vermindering [{ buitengewoon := true, genotMist := true }] = true ∧
+    art7_330_vermindering [{ opbrengstMinder := true, genotMist := true }] = false ∧
+    art7_330_vermindering [{ buitengewoon := true }] = false ∧ art7_330_vermindering [] = false := by
   decide
 
 /-! ## Verhoging van de pachtprijs (art. 7:331 en 7:332) -/
@@ -388,7 +391,7 @@ verzoeken de tegenprestatie te herzien. `begin` is de eerste dag van die periode
 liggen (lezing 8). -/
 @[artikel "7:333" 3]
 def art7_333_lid3_verzoek (begin verzoek : Dag) : Bool :=
-  decide (verzoek < maandenLater begin 36)
+  decide (begin ≤ verzoek) && decide (verzoek < maandenLater begin 36)
 
 /-- Art. 7:333 lid 4, eerste zin: de herziening van lid 1 en 2 gaat in met ingang van het pachtjaar volgend op het pachtjaar waarin de
 wijziging in werking is getreden. `aanvang j` is de aanvang van pachtjaar `j`, en `wijzigingPachtjaar` het nummer van dat pachtjaar
@@ -430,9 +433,10 @@ theorem art7_333_lid3_326_lid1_koppel (b v : Dag) (h : art7_333_lid3_verzoek b v
     (let begin := Datum.nr ⟨2026, 10, 1⟩
      let eind := art7_325_lid1_eersteDagNa { land := true, landbouw := true } begin
      art7_333_lid4_ingangLid3 begin = Datum.nr ⟨2029, 10, 1⟩ ∧
+     art7_333_lid3_verzoek begin begin = true ∧ art7_333_lid3_verzoek begin (begin - 1) = false ∧
      art7_333_lid3_verzoek begin (Datum.nr ⟨2029, 9, 30⟩) = true ∧ art7_333_lid3_verzoek begin (Datum.nr ⟨2029, 10, 1⟩) = false ∧
      eind = some (Datum.nr ⟨2032, 10, 1⟩) ∧ eind.any (art7_326_lid1_verzoekMag (Datum.nr ⟨2032, 9, 30⟩) · false) = true) := by
-  refine ⟨of_decide_eq_true h, by simp [art7_326_lid1_verzoekMag], by decide +kernel⟩
+  refine ⟨by simp only [art7_333_lid3_verzoek, Bool.and_eq_true, decide_eq_true_eq] at h; exact h.2, by simp [art7_326_lid1_verzoekMag], by decide +kernel⟩
 
 /-- **De herziening van lid 1 en 2 gaat in op het eerste begin van een pachtjaar ná de inwerkingtreding van de wijziging. De wijziging
 valt in pachtjaar `j` (`aanvang j ≤ inwerking < aanvang (j + 1)`); de aanvangen van de pachtjaren volgen elkaar in tijd (`aanvang` is
@@ -466,7 +470,7 @@ def art7_335_uitgesloten (o : Pachtonderwerp258) : Bool := o == .tegenprestatie 
 def pachtwijziging258 (o : Pachtonderwerp258) (v : Omstandighedenverzoek) : Bool :=
   !art7_326_lid4_uitgesloten o && !art7_335_uitgesloten o && v.toewijsbaar
 
-/-- **Bij pacht kan de rechter niets wijzigen op grond van 6:258: niet de prijs of de vergoeding (7:335), en ook niet een andere bepaling
+/-- **Bij gewone pacht kan de rechter niets wijzigen op grond van 6:258: niet de prijs of de vergoeding (7:335), en ook niet een andere bepaling
 (7:326 lid 4), hoe onvoorzien de omstandigheden ook zijn.** Elk van de twee artikelen sluit een ander deel uit. -/
 theorem art7_335_geen258 (o : Pachtonderwerp258) (v : Omstandighedenverzoek) :
     pachtwijziging258 o v = false ∧ (art7_326_lid4_uitgesloten o = !art7_335_uitgesloten o) ∧

@@ -20,7 +20,7 @@ Dit bestand bevat: wat verpacht wordt (7:313), het pleegkind in deze titel (7:31
 - *7:315, 5:30 lid 1 en 2:* de vastlegging "geldt jegens een ieder". Zij bindt dus ook een verpachter die er zelf niet bij was, zoals wie het land later kocht of wie geen eigenaar is. Wie erbij was, telt alleen voor de vraag of er een vastlegging is: de werkelijke eigenaar van toen, of de ingeschrevene in zijn plaats zonder tijdig verzet (`art5_30_geldtVoorEigenaar`). Andere lezing: "de verpachter ... is gebonden" vraagt dat de verpachter zelf partij was.
 - *7:315, 5:34:* 7:315 noemt 5:29 en 5:34 samen. De omvang gebruikt 5:29, de grens die meeschuift. 5:34, waar de oeverlijn ligt, zit in `art7_315_landzijde`. De twee zijn niet in één functie gecombineerd.
 - *7:316 lid 2:* de uitzondering geldt alleen voor ontbinding door de rechter die anders bepaalt. Buitengerechtelijke ontbinding noemt de tekst niet. De andere lezing: elke ontbinding.
-- *7:317 lid 2:* "de overeenkomst" is de pachtovereenkomst (aangaan). Voor wijziging en beëindiging geeft lid 2 geen vordering. De andere lezing: ook voor die twee.
+- *7:317 lid 2:* "de overeenkomst" is elk van de drie overeenkomsten van lid 1, dus ook een mondelinge wijziging of beëindiging. De andere lezing: alleen de pachtovereenkomst zelf.
 - *7:317 lid 3:* alleen een nietig beding wordt door de rechter in overeenstemming met de wet gebracht. Een vernietigbaar beding blijft staan tot het is vernietigd.
 - *7:317 lid 1:* de tekst zegt niet welk gevolg een mondelinge handeling heeft (nietig of alleen niet af te dwingen). Wij modelleren alleen de vorm. Lid 2 geeft één gevolg, de vordering.
 
@@ -137,7 +137,7 @@ def art7_315_omvangVolgtOever (v : Option Grensvastlegging) (eigenaarWasPartij s
 def art7_315_landzijde (w : Waterstand) (hoogte : Int) (landplanten : Bool) : Bool :=
   w.landzijde hoogte landplanten
 
-/-- **Een weiland aan het water groeit mee met de oever, tot de eigenaars van land en water de grens hebben vastgelegd; wie daarna verpachter wordt, zit daaraan vast. Was de ingeschrevene partij, dan bindt de vastlegging ook de werkelijke eigenaar, tenzij die vóór de inschrijving verzette.** Een droogmaking neemt de grens niet mee. Grond boven de normale waterstand ligt aan de landzijde; grond eronder alleen als er planten op groeien die niet in het water leven. -/
+/-- **Een weiland aan het water groeit mee met de oever, tot de eigenaars van land en water de grens hebben vastgelegd. Was de ingeschrevene partij, dan bindt de vastlegging ook de werkelijke eigenaar, tenzij die vóór de inschrijving verzette.** Een droogmaking neemt de grens niet mee. Grond boven de normale waterstand ligt aan de landzijde; grond eronder alleen als er planten op groeien die niet in het water leven. -/
 theorem art7_315_pachtVolgtOever :
     let akte := Grensvastlegging.akte (Datum.nr ⟨2026, 3, 2⟩) (Datum.nr ⟨2026, 3, 11⟩)
     let na := Datum.nr ⟨2026, 4, 1⟩
@@ -217,7 +217,7 @@ theorem art7_317_lid1_schriftelijk (h : Pachthandeling) :
     art7_317_lid1_vormVoldaan h false = false ∧ art7_317_lid1_vormVoldaan h true = true := by
   cases h <;> exact ⟨rfl, rfl⟩
 
-/-- Art. 7:317 lid 2: zolang de pachtovereenkomst niet schriftelijk is aangegaan, kan de meest gerede partij de schriftelijke vastlegging vorderen. `meestGerede` is invoer: wie dat is, is een oordeel. -/
+/-- Art. 7:317 lid 2: zolang de overeenkomst (elk van de drie van lid 1) niet schriftelijk is aangegaan, kan de meest gerede partij de schriftelijke vastlegging vorderen. `meestGerede` is invoer: wie dat is, is een oordeel. -/
 @[artikel "7:317" 2]
 def art7_317_lid2_vorderbaar (schriftelijkAangegaan meestGerede : Bool) : Bool :=
   !schriftelijkAangegaan && meestGerede

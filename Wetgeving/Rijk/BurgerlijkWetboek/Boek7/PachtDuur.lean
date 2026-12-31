@@ -15,12 +15,12 @@ de verlenging door de rechter na een kortere goedgekeurde termijn (lid 6 en 7), 
 Gebruikt: 7:313 (hoeve en los land, `PachtAlgemeen.lean`), 7:322 (`PachtGoedkeuring.lean`), 6:258 (`Boek6/GevolgenOvereenkomst.lean`)
 en de datumhulp `maandenLater` (`Basis/Kalender.lean`).
 
-**Rekenwijze.** Duren zijn in maanden, twaalf per jaar; een aangebroken maand telt als een hele, zodat
-een jaar en twee weken geen "jaar of korter" is (7:325 lid 7). Een einddatum is de eerste dag ná de termijn: de volgende termijn begint
+**Rekenwijze.** Duren zijn in maanden, twaalf per jaar. Een duur met een deel van een maand past
+niet in het model. Een einddatum is de eerste dag ná de termijn: de volgende termijn begint
 op die dag (lezing 1).
 
 **Lezingen.** Elke keuze die de tekst open laat, staat hier met de andere lezing erbij. Nummers 4, 7, 8 en 9 zijn twijfelgevallen.
-Art. 7:395 tot en met 7:397 (nog zonder regel) sluiten 7:325 uit voor bepaalde pacht van los land; dit bestand gaat over gewone pacht.
+Art. 7:395 tot en met 7:397 (nog zonder regel) sluiten 7:325 (en deels 7:326) uit voor bepaalde pacht van los land; dit bestand gaat over gewone pacht.
 
 1. *Einddatum (7:325 lid 1, 7:326 lid 1 en lid 3).* De tekst zegt niet of de einddatum de laatste dag van de termijn is of de dag
    erna. Wij nemen de dag erna. Dan begint de volgende termijn op die dag, en een verzoek is tijdig op een dag vóór die dag
@@ -100,8 +100,8 @@ def art7_325_lid1_metTweede (zelfdePartijen : Bool) (a b : Pachtgoed) (geslotenA
 /-- Art. 7:325 lid 1, met lezing 1 en 2: de eerste dag ná de wettelijke duur, die ingaat op `ingang`. `none` als er geen
 wettelijke duur is. -/
 @[artikel "7:325" 1]
-def art7_325_lid1_eersteDagNa (p : Pachtgoed) (ingang : Dag) : Option Dag :=
-  (art7_325_lid1_minimumMaanden p).map (maandenLater ingang)
+def art7_325_lid1_eersteDagNa (p : Pachtgoed) (ingang : Dag) (hoeveregels : Bool := false) : Option Dag :=
+  (art7_325_lid1_minimumMaanden p hoeveregels).map (maandenLater ingang)
 
 /-- Art. 7:322 lid 1, tweede deel: is niet voldaan aan art. 7:321 lid 1 (binnen twee maanden inzenden) en wordt de goedkeuring toch
 verleend, dan gaat de in artikel 325 bedoelde duur in bij de aanvang van
@@ -236,7 +236,8 @@ theorem art7_325_lid1_landEnSchuur :
     art7_325_lid1_metTweede true land schuur d1 d2 d2 = some 144 ∧
     art7_325_lid1_metTweede true schuur land d2 d1 d2 = some 144 ∧
     art7_325_lid1_metTweede true land schuur d1 d2 (d2 - 1) = some 72 ∧
-    art7_325_lid1_metTweede false land schuur d1 d2 d2 = some 72 := by
+    art7_325_lid1_metTweede false land schuur d1 d2 d2 = some 72 ∧
+    art7_325_lid1_eersteDagNa land d1 true = some (Datum.nr ⟨2032, 1, 1⟩) := by
   decide +kernel
 
 /-! ## Stellingen over langere en kortere duur (art. 7:325 lid 2 en 3) -/

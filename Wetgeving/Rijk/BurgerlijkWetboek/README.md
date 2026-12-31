@@ -1010,13 +1010,18 @@ steekproef hadden achttien echte fouten in de regels gemist. Hersteld, telkens m
   inzending (`art7_322_325_koppel`).
 - **7:323**: na goedkeuring zijn partijen volledig gebonden, niet "niet gebonden" (`art7_323_lid1_terugtreden`).
 - **7:324 lid 3**: een inzending op de dag van de goedkeuring telt (`art7_324_lid3_tweeMaanden`).
-- **7:326 lid 4 en 7:335**: een wijziging op grond van 6:258 is bij pacht helemaal uitgesloten (`art7_335_geen258`).
+- **7:326 lid 4 en 7:335**: een wijziging op grond van 6:258 is bij gewone pacht helemaal uitgesloten (`art7_335_geen258`).
 - **7:327 lid 3 en 7:333 lid 2**: een besluit of verzoek van vóór de inwerkingtreding telde al.
 - **7:330 lid 2**: een prijsdaling hield de vermindering wegens hagel tegen (`art7_330_lid2_perOorzaak`).
 - **7:333 lid 3**: de drie jaar ontbraken (`art7_333_lid3_326_lid1_koppel`).
 - **7:337 lid 3**: een losse stoornis door een derde hief een ander gebrek op, en een bewering buiten 7:344 telde als gebrek (`art7_344_337_koppel`).
 - **7:344 lid 1 en 3**: bij uitwinning en bij de hoofdverpachter gold een eis te veel (`art7_344_vrijwaring`, `art7_344_als_211`).
-- **7:345 lid 3**: de rechter kon ook machtigen als er geen plicht tot wederopbouw is, en een verzekering tegen alleen brand was genoeg (`art7_345_wederopbouw`).
+- **7:345 lid 3**: de rechter kon ook machtigen als de verpachter nooit hoeft op te bouwen, en een verzekering tegen alleen brand was genoeg (`art7_345_wederopbouw`).
+
+De herstelde regels zijn daarna nog eens gelezen door een derde agent. Die vond vier fouten in het herstel, ook hersteld: de machtiging van 7:345 lid 3 vroeg
+dat de schuur al weg was, 7:319 lid 6 gold niet voor strijd met titel 5, en twee keer ging het om de duur in 7:325.
+
+Breekproef op de vijf bestanden na het herstel: 298 van 298 veranderingen gevangen.
 
 Niet gemodelleerd: de uitsluitingen van 7:395 tot en met 7:397 voor bepaalde pacht van los land; zij horen bij afdeling 12, die nog geen regel heeft.
 

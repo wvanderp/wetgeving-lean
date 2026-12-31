@@ -297,9 +297,9 @@ theorem art7_319_lid4_persoonTeltNiet (v : Goedkeuringsvraag) (p : Bool) :
     art7_319_lid1_e { v with persoonPachterGoed := p } = art7_319_lid1_e v := rfl
 
 /-- Art. 7:319 lid 6: voor de geldigheid van bepalingen die in strijd met de wet zijn, kan op de goedkeuring door de
-grondkamer geen beroep worden gedaan. -/
+grondkamer geen beroep worden gedaan. Titel 5 hoort ook bij "de wet". -/
 @[artikel "7:319" 6]
-def art7_319_lid6_beroepOpGoedkeuring (v : Goedkeuringsvraag) : Bool := !v.strijdigMetDeWet
+def art7_319_lid6_beroepOpGoedkeuring (v : Goedkeuringsvraag) : Bool := !(v.strijdigMetDeWet || v.strijdigMetTitel5)
 
 /-- Art. 7:319 lid 7: wat in de leden 1 t/m 6 is bepaald, geldt overeenkomstig voor de overeenkomst tot wijziging en die
 tot beëindiging. Voor de pachtovereenkomst zelf gelden de leden 1 t/m 6 rechtstreeks. -/
@@ -390,6 +390,7 @@ theorem art7_319_lid6_lid7 (h : Pachthandeling) (hh : h ≠ .aangaan) :
     let w : Goedkeuringsvraag := { hoogsteToegelaten := 0, strijdigMetDeWet := true }
     art7_319_lid6_beroepOpGoedkeuring w = false ∧
     art7_319_lid6_beroepOpGoedkeuring { w with strijdigMetDeWet := false } = true ∧
+    art7_319_lid6_beroepOpGoedkeuring { w with strijdigMetDeWet := false, strijdigMetTitel5 := true } = false ∧
     art7_319_lid1_keurtGoed w false = true ∧
     art7_319_lid1_keurtGoed { w with strijdigMetTitel5 := true } false = false ∧
     art7_319_lid7_keurtGoed h w false = some true ∧
@@ -695,7 +696,7 @@ def art7_324_lid2_voorwaarden (v : Goedkeuringsvraag) (verleend : Bool) : List O
   weigeringsgronden v verleend
 
 /-- **Een ontwerp kan voor een pachtovereenkomst of een wijziging worden ingezonden, niet voor een beëindiging. Zonder
-weigeringsgronden is er geen voorwaarde; strijd met een andere wet is er geen, want lid 2 noemt 7:319 lid 6 niet.** -/
+weigeringsgronden is er geen voorwaarde; strijd met een andere wet dan titel 5 is er geen (lezing 6).** -/
 theorem art7_324_lid1_lid2 :
     art7_324_lid1_ontwerp .aangaan = true ∧
     art7_324_lid1_ontwerp .wijziging = true ∧

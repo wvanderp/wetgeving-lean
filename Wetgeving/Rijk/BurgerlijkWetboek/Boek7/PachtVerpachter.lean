@@ -25,7 +25,8 @@ norm voor de verpachter, en er is daarom geen regel voor geschreven.
 - 7:341: `art7_341_schadeplicht`, in 7:343 lid 2.
 - 7:344 lid 1: `Pachtersproces.magNiet`. Dezelfde vordering is de "bewering van recht" van 7:337 lid 3 (`Pachtgebreksoort.derde`).
   Dat koppelt lid 3 aan 7:344; zie de stelling `art7_344_337_koppel`. Lezing: de bewering van
-  7:337 lid 3 is de vordering zoals 7:344 lid 1 die beschrijft: uitwinning, of een recht waarmee het verpachte niet belast mocht zijn.
+  7:337 lid 3 is de vordering zoals 7:344 lid 1 die beschrijft: uitwinning, een recht waarmee het verpachte niet belast mocht zijn, of
+  (lid 3) een vordering van de hoofdverpachter.
 7:351 (kleine herstellingen) staat wel in de bron, maar niet in Lean, en is een open verwijzing binnen het BW: geen `vereist`, alleen
 de docstring van `kleinePachterHerstelling`.
 Geen andere regeling is hier nodig, dus ook geen `vereist`.
@@ -77,7 +78,8 @@ dat `art7_337_lid1_geldt` dezelfde uitkomst geeft als lid 2 (in de stelling `art
     kostenregel geldt hier alleen als lid 1 de plicht geeft (de vordering en de kennisgeving). Andere lezing: de vergoeding volgt de
     vordering, ook zonder kennisgeving.
 16. *7:345 lid 1, "voorzover ... noodzakelijk":* de plicht is ja of nee per opstal; een deel van de opstallen is niet gemodelleerd.
-17. *7:345 lid 1, "kortere dan de wettelijke duur" (twijfel):* onbepaalde tijd (`none`) is niet korter. Geen wettelijke duur volgens
+17. *7:345 lid 1, "kortere dan de wettelijke duur" (twijfel):* komt er bij los land later een schuur van dezelfde verpachter (7:313 lid 3), dan maakt
+    dat de bestaande pacht niet "korter": de duur volgt dan de regels voor hoeven. onbepaalde tijd (`none`) is niet korter. Geen wettelijke duur volgens
     7:325 (`none`) betekent ook: niet korter. Andere lezing voor het laatste: de plicht vervalt dan.
 18. *7:345 lid 2, "of":* de twee gronden voor ontheffing zijn alternatieven: niet verzekerbaar op redelijke voorwaarden, of
     aannemelijk dat de plicht bij het tenietgaan zal vervallen op grond van lid 4 eerste zin. Het besluit van de grondkamer is invoer
@@ -481,20 +483,25 @@ structure Wederopbouwfeiten where
   deriving DecidableEq, Repr
 
 /-- Art. 7:345 lid 1, tweede zin: de pachtovereenkomst geldt voor kortere dan de wettelijke duur van 7:325 lid 1. `duurMaanden`: de duur in
-maanden; `none` is onbepaalde tijd. Is er geen wettelijke duur (`none` van 7:325), dan is niets korter (lezing 17). `hoeveregels`: 7:313
-lid 3 geldt, zodat de wettelijke duur twaalf jaar is. -/
+maanden; `none` is onbepaalde tijd. Is er geen wettelijke duur (`none` van 7:325), dan is niets korter (lezing 17). -/
 @[artikel "7:345" 1]
-def art7_345_lid1_kortDanWettelijk (p : Pachtgoed) (duurMaanden : Option Nat) (hoeveregels : Bool := false) : Bool :=
-  match art7_325_lid1_minimumMaanden p hoeveregels, duurMaanden with
+def art7_345_lid1_kortDanWettelijk (p : Pachtgoed) (duurMaanden : Option Nat) : Bool :=
+  match art7_325_lid1_minimumMaanden p, duurMaanden with
   | some m, some d => decide (d < m)
   | _, _ => false
+
+/-- Art. 7:345 lid 1: zou de verpachter deze opstallen na brand of storm moeten opbouwen? Alleen als dat voor het bedrijf noodzakelijk is,
+niet bij een kortere duur, en niet de onderverpachter. Dat staat al vast vóór er iets is gebeurd; lid 3 rekent ermee. -/
+@[artikel "7:345" 1]
+def art7_345_lid1_bijVerlies (w : Wederopbouwfeiten) (kortDanWettelijk : Bool) : Bool :=
+  w.noodzakelijkVoorBedrijf && !w.onderverpachter && !kortDanWettelijk
 
 /-- Art. 7:345 lid 1, eerste zin: de verpachter is verplicht tot wederopbouw van de door brand of storm tenietgegane opstallen, voor zover
 noodzakelijk voor het bedrijf. Geen plicht bij een kortere duur, en niet voor de onderverpachter. Dit is de plicht vóór de ontheffing, het
 vervallen en de schorsing. -/
 @[artikel "7:345" 1]
 def art7_345_lid1_plicht (w : Wederopbouwfeiten) (kortDanWettelijk : Bool) : Bool :=
-  w.tenietDoorBrandOfStorm && w.noodzakelijkVoorBedrijf && !w.onderverpachter && !kortDanWettelijk
+  w.tenietDoorBrandOfStorm && art7_345_lid1_bijVerlies w kortDanWettelijk
 
 /-- Art. 7:345 lid 2: de voorwaarden waaronder de grondkamer de verpachter op zijn verzoek van de plicht kan ontheffen: het verzoek, vóór
 het aangaan of bij een toetsing, en de opstallen zijn niet op redelijke voorwaarden voor de herbouwwaarde verzekerbaar, of het is
@@ -515,11 +522,11 @@ def art7_345_lid3_afdoende (tegenBrand tegenStorm : Bool) (verzekerd herbouwwaar
 
 /-- Art. 7:345 lid 3, eerste zin: de voorwaarden waaronder de rechter de pachter op diens verzoek kan machtigen een verzekering te sluiten:
 de verpachter is niet of niet afdoende verzekerd, de opstallen zijn op redelijke voorwaarden voor de herbouwwaarde verzekerbaar, en de
-verpachter biedt geen andere zekerheid dat hij "de in lid 1 genoemde verplichting" zal nakomen. `plicht`: die verplichting rust op hem
-(lid 1 en 2). `afdoende`: zie `art7_345_lid3_afdoende`. -/
+verpachter biedt geen andere zekerheid dat hij "de in lid 1 genoemde verplichting" zal nakomen. `zouGelden`: die verplichting krijgt hij als de
+opstallen tenietgaan (`art7_345_lid1_bijVerlies`, zonder ontheffing). `afdoende`: zie `art7_345_lid3_afdoende`. -/
 @[artikel "7:345" 3]
-def art7_345_lid3_voorwaarden (plicht verzoek verzekerbaarRedelijk afdoende anderszinsZekerheid : Bool) : Bool :=
-  plicht && verzoek && verzekerbaarRedelijk && !afdoende && !anderszinsZekerheid
+def art7_345_lid3_voorwaarden (zouGelden verzoek verzekerbaarRedelijk afdoende anderszinsZekerheid : Bool) : Bool :=
+  zouGelden && verzoek && verzekerbaarRedelijk && !afdoende && !anderszinsZekerheid
 
 /-- Art. 7:345 lid 3: de machtiging van de rechter geldt voor ten hoogste de duur van de lopende pachttermijn. Een aanvullende verzekering
 sluit de pachter bij de verzekeraar van de opstallen, tenzij de rechter anders bepaalt. De premie komt voor rekening van de verpachter; dat
@@ -549,7 +556,8 @@ def art7_345_verschuldigd (plicht ontheven vervallen geschorst : Bool) : Bool :=
   plicht && !ontheven && !vervallen && !geschorst
 
 /-- **Wederopbouw geldt voor opstallen die door brand of storm zijn tenietgegaan, voor zover voor het bedrijf nodig, en niet bij een
-kortere duur of voor de onderverpachter. Zonder plicht is er ook geen machtiging voor een verzekering. Een ontheffing telt alleen met de voorwaarden van lid 2. Een verzekering dekt als het bedrag de
+kortere duur of voor de onderverpachter. De machtiging voor een verzekering kan al
+worden gevraagd zolang de schuur er nog staat, maar niet als de verpachter haar nooit hoeft op te bouwen. Een ontheffing telt alleen met de voorwaarden van lid 2. Een verzekering dekt als het bedrag de
 herbouwwaarde niet onderschrijdt; een machtiging van de rechter blijft binnen de lopende termijn.** -/
 theorem art7_345_wederopbouw :
     let w : Wederopbouwfeiten := { tenietDoorBrandOfStorm := true, noodzakelijkVoorBedrijf := true }
@@ -571,14 +579,14 @@ theorem art7_345_wederopbouw :
     art7_345_lid2_ontheven (art7_345_lid2_voorwaarden true true true false) true = true ∧
     art7_345_lid2_ontheven (art7_345_lid2_voorwaarden true true false false) true = false ∧
     art7_345_lid1_plicht { w with tenietDoorBrandOfStorm := false } false = false ∧
-    art7_345_lid1_kortDanWettelijk losLand (some 100) true = true ∧
     art7_345_lid2_voorwaarden true false true true = false ∧
     art7_345_lid3_afdoende true true 100 100 = true ∧
     art7_345_lid3_afdoende true true 99 100 = false ∧
     art7_345_lid3_afdoende true false 100 100 = false ∧
     art7_345_lid3_afdoende false true 100 100 = false ∧
     art7_345_lid3_voorwaarden true true true false false = true ∧
-    art7_345_lid3_voorwaarden (art7_345_lid1_plicht { w with onderverpachter := true } false) true true false false = false ∧
+    art7_345_lid3_voorwaarden (art7_345_lid1_bijVerlies { w with onderverpachter := true } false) true true false false = false ∧
+    art7_345_lid3_voorwaarden (art7_345_lid1_bijVerlies { w with tenietDoorBrandOfStorm := false } false) true true false false = true ∧
     art7_345_lid3_voorwaarden true false true false false = false ∧
     art7_345_lid3_voorwaarden true true false false false = false ∧
     art7_345_lid3_voorwaarden true true true true false = false ∧
