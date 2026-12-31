@@ -748,27 +748,66 @@ theorem art1_19i_lid3_juisteAangever (p : Pasgeborene) (s : Aangeversituatie) (h
   exact ⟨fun n => by simp [Pasgeborene.magAangeven, n], fun n => by simp [Pasgeborene.magAangeven, Pasgeborene.aangifteVolgens, n]⟩
 
 /-- Art. 1:19i lid 3, met art. 1:19e lid 6 en 1:19h lid 5: van welke gemeente de burgemeester de geboorte van dit kind aangeeft: altijd die waar de geboorteakte moet worden opgemaakt. In het geval van
-lid 2 geldt art. 1:19h overeenkomstig: hij doet het als niemand die ervan weet tijdig aangifte doet, zelf of door een gemachtigde. `none`: hij hoeft het niet te doen, of er is geen aangifte. -/
-@[artikel "1:19i" 3, artikel "1:19e" 6, artikel "1:19h" 5]
-def Pasgeborene.burgemeesterVanGeboorteakte (p : Pasgeborene) (geborenIn : Geboorteplaats) (s : Aangeversituatie) (kennerDoetTijdigAangifte : Bool) (machtiging : Option Lijkmachtiging) :
-    Option String :=
-  match p.aangifteVolgens .geboorte with
+lid 2 geldt art. 1:19h overeenkomstig: hij doet het als niemand die ervan weet tijdig aangifte doet, zelf of door een gemachtigde, en niet als dit sterfgeval er een is van art. 1:19f lid 2 of 3, want dan doet de hulpofficier van
+justitie de aangifte (lid 6). `none`: hij hoeft het niet te doen, of er is geen aangifte. -/
+@[artikel "1:19i" 3, artikel "1:19e" 6, artikel "1:19h" 5, artikel "1:19h" 6]
+def Pasgeborene.burgemeesterVanGeboorteakte (p : Pasgeborene) (geborenIn : Geboorteplaats) (s : Aangeversituatie) (sterfgeval : Sterfgeval) (kennerDoetTijdigAangifte : Bool)
+    (machtiging : Option Lijkmachtiging) : Option String :=
+  if p.alAangegeven then none else match p.aangifteVolgens .geboorte with
   | some .art1_19e => s.burgemeesterVan geborenIn
   | some .art1_19h =>
-    if kennerDoetTijdigAangifte || machtiging.any (·.geldig) || geborenIn == .zeeOfInternationaleVlucht then none else some geborenIn.gemeenteVanAkte
+    if sterfgeval.gevondenLijk || sterfgeval.vanInstallatie || kennerDoetTijdigAangifte || machtiging.any (·.geldig) || geborenIn == .zeeOfInternationaleVlucht then none else some geborenIn.gemeenteVanAkte
   | none => none
 
 /-- **Een kind wordt in Utrecht geboren en sterft de volgende dag in Amersfoort, en niemand doet aangifte: dan geeft de burgemeester van Utrecht de geboorte aan en die van Amersfoort het overlijden.** Dat
-de moeder de geboorte had kunnen aangeven, doet er dan niet meer toe. Leeft het kind nog, dan wel. -/
+de moeder de geboorte had kunnen aangeven, doet er dan niet meer toe. Leeft het kind nog, dan wel. Is de geboorte al aangegeven, dan hoeft geen burgemeester dat nog te doen. -/
 theorem art1_19i_lid3_tweeGemeenten (s : Aangeversituatie) (h : s.barendeMoeder = .beschikbaar) :
     let p : Pasgeborene := { bevalling := Datum.nr ⟨2024, 2, 5⟩, overleden := some (Datum.nr ⟨2024, 2, 6⟩) }
-    p.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s false none = some "Utrecht" ∧ ({ plaats := .gemeente "Amersfoort" } : Sterfgeval).burgemeesterVan false none = some "Amersfoort" ∧
-      p.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s true none = none ∧ { p with overleden := none }.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s false none = none ∧
-      p.burgemeesterVanGeboorteakte .zeeOfInternationaleVlucht s false none = none := by
+    let sterf : Sterfgeval := { plaats := .gemeente "Amersfoort" }
+    p.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s sterf false none = some "Utrecht" ∧ sterf.burgemeesterVan false none = some "Amersfoort" ∧
+      p.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s sterf true none = none ∧ { p with overleden := none }.burgemeesterVanGeboorteakte (.gemeente "Utrecht") s sterf false none = none ∧
+      p.burgemeesterVanGeboorteakte .zeeOfInternationaleVlucht s sterf false none = none ∧ ∀ (q : Pasgeborene) g t k m, { q with alAangegeven := true }.burgemeesterVanGeboorteakte g t sterf k m = none := by
   have a : ({ bevalling := Datum.nr ⟨2024, 2, 5⟩, overleden := some (Datum.nr ⟨2024, 2, 6⟩) } : Pasgeborene).aangifteVolgens .geboorte = some .art1_19h := by decide +kernel
   have b : ({ bevalling := Datum.nr ⟨2024, 2, 5⟩, overleden := none } : Pasgeborene).aangifteVolgens .geboorte = some .art1_19e := by decide +kernel
   have c : s.burgemeesterDoetHet = false := by simp [Aangeversituatie.burgemeesterDoetHet, Aangeversituatie.beschikbaar, h]
-  refine ⟨?_, by decide, ?_, ?_, ?_⟩ <;> simp [Pasgeborene.burgemeesterVanGeboorteakte, a, b, c, Aangeversituatie.burgemeesterVan, Geboorteplaats.gemeenteVanAkte]
+  refine ⟨?_, by decide, ?_, ?_, ?_, ?_⟩ <;> simp [Pasgeborene.burgemeesterVanGeboorteakte, Sterfgeval.gevondenLijk, Sterfgeval.vanInstallatie, a, b, c, Aangeversituatie.burgemeesterVan, Geboorteplaats.gemeenteVanAkte]
+
+/-- **Doet de hulpofficier van justitie de aangifte van het overlijden, dan doet hij ook die van de geboorte, en geen burgemeester**, zoals bij een baby die dood is gevonden terwijl niet vaststaat waar hij stierf. -/
+theorem art1_19i_lid3_hulpofficier (p : Pasgeborene) (g : Geboorteplaats) (s : Aangeversituatie) (sterf : Sterfgeval) (k : Bool) (m : Option Lijkmachtiging) (h : p.overledenVoorAangifte = true)
+    (o : art1_19h_aangever sterf k m = some .hulpofficierVanJustitie) :
+    p.magAangeven s (art1_19h_aangever sterf k m) .geboorte (.overlijden .hulpofficierVanJustitie) = true ∧ p.burgemeesterVanGeboorteakte g s sterf k m = none := by
+  have hl : p.levend = true := by simp [Pasgeborene.overledenVoorAangifte] at h; exact h.1.1
+  have r : p.aangifteVolgens .geboorte = some .art1_19h := by simp [Pasgeborene.aangifteVolgens, Pasgeborene.akten, art1_19i_akten, hl, h]
+  have v : (sterf.gevondenLijk || sterf.vanInstallatie) = true := by
+    cases z : (sterf.gevondenLijk || sterf.vanInstallatie) with
+    | true => rfl
+    | false =>
+      simp only [art1_19h_aangever, z] at o
+      revert o; repeat' split
+      all_goals simp_all
+  refine ⟨by simp [Pasgeborene.magAangeven, r, o], ?_⟩
+  simp only [Pasgeborene.burgemeesterVanGeboorteakte, r, v]
+  simp
+
+/-- Art. 1:19i lid 3 met lid 1 en 1:19h lid 5: van welke gemeente de burgemeester een levenloos geboren kind aangeeft als niemand dat tijdig doet. `terWereld`: waar en wanneer het kind levenloos ter wereld kwam. Gekozen lezing: de gemeente volgt
+overeenkomstig uit art. 1:19f en 1:19g, want art. 1:19i noemt er geen en de akte komt "in het register van overlijden". Andere lezing: de gemeente van art. 1:19 en 1:19a, zoals bij een geboorte. `none`: hij hoeft het niet te doen, of er komt
+geen akte van lid 1. -/
+@[artikel "1:19i" 1, artikel "1:19i" 3, artikel "1:19h" 5]
+def Pasgeborene.burgemeesterVanLevenlozeAkte (p : Pasgeborene) (terWereld : Sterfgeval) (kennerDoetTijdigAangifte : Bool) (machtiging : Option Lijkmachtiging) : Option String :=
+  if p.aangifteVolgens .levenloosGeboren == some .art1_19h then terWereld.burgemeesterVan kennerDoetTijdigAangifte machtiging else none
+
+/-- **Geeft niemand een kind aan dat in Utrecht levenloos is geboren, dan doet de burgemeester van Utrecht dat**, niet als geboorte maar in het register van overlijden. Doet de vader het tijdig, dan hoeft het niet, en bij een kind dat heeft geleefd
+komt deze akte er niet. -/
+theorem art1_19i_lid1_burgemeester (p : Pasgeborene) (g : Geboorteplaats) (s : Aangeversituatie) (h : p.levend = false) :
+    let utrecht : Sterfgeval := { plaats := .gemeente "Utrecht" }
+    p.burgemeesterVanLevenlozeAkte utrecht false none = some "Utrecht" ∧ p.burgemeesterVanLevenlozeAkte utrecht true none = none ∧
+      p.burgemeesterVanGeboorteakte g s utrecht false none = none ∧ { p with levend := true }.burgemeesterVanLevenlozeAkte utrecht false none = none := by
+  have u (k : Bool) : ({ plaats := .gemeente "Utrecht" } : Sterfgeval).burgemeesterVan k none = if k then none else some "Utrecht" := by cases k <;> decide
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [Pasgeborene.burgemeesterVanLevenlozeAkte, Pasgeborene.aangifteVolgens, Pasgeborene.akten, art1_19i_akten, h, u]
+  · simp [Pasgeborene.burgemeesterVanLevenlozeAkte, u]
+  · simp [Pasgeborene.burgemeesterVanGeboorteakte, Pasgeborene.aangifteVolgens, Pasgeborene.akten, art1_19i_akten, h]
+  · cases p.overleden <;> simp [Pasgeborene.burgemeesterVanLevenlozeAkte, Pasgeborene.aangifteVolgens, Pasgeborene.akten, art1_19i_akten]
 
 /-- **Sterft het kind op de laatste dag voor de aangifte, dan geldt lid 2 nog; een dag later niet meer.** Een kind dat leeft, valt er nooit onder. Geboren op maandag 5 februari 2024: de laatste dag is
 donderdag. -/

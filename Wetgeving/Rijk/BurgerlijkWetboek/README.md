@@ -102,6 +102,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:19a lid 2 en 1:19g lid 2**: een onjuist gegeven waarvoor de ambtenaar niets beters heeft, komt niet in de akte (`art1_19a_aanvullen`). Andere lezing: dan blijft het staan, omdat de akte het afschrift volgt.
 - **1:19e**: de melding van een te late geboorteaangifte volgt de verlenging van de Algemene termijnenwet.
 - **1:19e lid 5**: de bewoner is pas verplicht als iedereen die bij de geboorte was ontbreekt of verhinderd is. Andere lezing: als "een" van hen dat is.
+- **1:19i lid 1 en 3**: van welke gemeente de akte van een levenloos geboren kind is, volgt overeenkomstig uit 1:19f en 1:19g (`art1_19i_lid1_burgemeester`). Andere lezing: uit 1:19 en 1:19a, zoals bij een geboorte.
 - **1:19k lid 3**: op dezelfde datum zes maanden na de afgifte is de attestatie de vita niet meer geldig. Bestaat die datum niet, dan is de laatste dag van die maand de eerste ongeldige (`art1_19k_grens`).
   Andere lezing: dan is zij op die laatste dag nog geldig.
 - **1:22 lid 2**: de beperkte bewijskracht geldt alleen voor een akte volgens 1:19f lid 2, niet voor die na een overlijden op een installatie op zee (lid 3). Andere lezing: ook daarvoor, omdat lid 3 lid 2 van
@@ -125,7 +126,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:41**: aanverwantschap is geen huwelijksbeletsel.
 - **1:44 lid 1**: het voornemen is pas "kenbaar gemaakt" als alle gegevens die nodig zijn, zijn verstrekt; dan pas beginnen de termijnen van 1:46, 1:49 en 1:62 (`art1_44_neefEnNicht`). Andere lezing: ook een
   onvolledige melding telt.
-- **1:44 lid 1 onder b**: de ambtenaar moet een toestemming van de rechter bij de griffie hebben nagevraagd voordat hij het huwelijk voltrekt, op de trouwdag zelf nog op tijd; de wachttijd loopt intussen door (`art1_44_griffie`). Andere lezing: het artikel
+- **1:44 lid 1 onder b**: de ambtenaar moet een toestemming van de rechter bij de griffie hebben nagevraagd voordat hij het huwelijk voltrekt, na de beschikking en uiterlijk op de trouwdag; de wachttijd loopt intussen door (`art1_44_griffie`). Andere lezing: het artikel
   noemt geen moment, dus een verzuim houdt de voltrekking niet tegen.
 - **1:46 en 1:49 lid 2**: "te rekenen vanaf de datum waarop" telt de dag van de melding mee, dus op dezelfde datum een jaar (of achttien maanden) later is het te laat (`art1_46_62_venster`, `art1_49_vanafMelding`),
   net als bij 1:19k lid 3. Andere lezing: op die datum kan het nog.
@@ -157,6 +158,8 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:141 lid 3**: het tijdvak dat op de peildatum nog loopt, telt niet als niet nageleefd; wie elk jaar afrekende en halverwege het jaar gaat scheiden, heeft geen last van het vermoeden (`art1_141_vergeten`). Een tijdvak dat toen
   al voorbij was, telt ook niet als de termijn die de voorwaarden voor de afrekening geven bij het einde van het huwelijk nog loopt (`art1_141_lid3_termijnLoopt`); zonder zo'n termijn moet er meteen na het tijdvak worden afgerekend.
   Andere lezing: elk tijdvak zonder afrekening telt.
+- **1:141 lid 3**: het vermoeden en de beschrijving gelden ook na een scheiding van tafel en bed of een opheffing van de verrekenplicht, al duurt het huwelijk dan voort (`Gemeenschapseinde.huwelijkEindigtOp`). Andere lezing: alleen als het
+  huwelijk zelf eindigt.
 - **1:142 lid 2**: van de peildatum bij overlijden, vermissing en opheffing bij huwelijkse voorwaarden kan niet worden afgeweken, ook niet in huwelijkse voorwaarden (`art1_142_alsGemeenschap`). Andere lezing: lid 2 staat voor de
   andere gevallen alleen een lichtere vorm toe, en huwelijkse voorwaarden kunnen van alle onderdelen afwijken (1:132 lid 2).
 - **1:156 lid 3**: de rechter kan ook voorwaarden stellen zonder een termijn, en omgekeerd (`art1_156_lid3_korter`). Andere lezing: alleen allebei samen, want er staat "voorwaarden en [...] een termijn".
@@ -213,6 +216,7 @@ Elk geldend artikel van Boek 1 heeft een regel. Toestand 5 juli 2025 van BWBR000
 - **1:359 lid 3**: de twee maanden voor bezwaren lopen vanaf de ontvangst van het afschrift (`art1_359_bezwaarTot`). Andere lezing: vanaf de indiening van de rekening.
 - **1:365 onder d**: "die hij niet te diens name heeft doen stellen" slaat alleen op de toondereffecten (`art1_365_opNaam`). Andere lezing: ook op spaarbankboekjes en gelden.
 - **1:370 lid 2**: wat de kantonrechter ten laste van de voogden brengt, rust bij twee voogden op ieder voor het geheel; het kind krijgt het een keer (`art1_370_lasten`). Andere lezing: ieder de helft (6:6 lid 1).
+- **1:377b lid 3**: alleen een ouder kan een beslissing over informatie laten wijzigen, zoals 1:377b zelf zegt (`art1_377e_weekend`). Andere lezing: ook een ander met een nauwe persoonlijke betrekking, die 1:377e noemt.
 - **1:377b lid 3**: laat de rechter de informatieplicht buiten toepassing, dan geldt daarvoor 1:377e lid 2 en 3 zoals voor een ontzegging van omgang (`art1_377e_weekend`). Andere lezing: alleen 1:377e lid 1 past
   daar.
 - **1:377e lid 3**: ontzegging voor onbepaalde tijd telt als "twee jaar of meer". De langere wachttijd geldt alleen voor "de ouder", niet voor de biologische ouder die lid 2 apart noemt (`art1_377e_doding`). Andere

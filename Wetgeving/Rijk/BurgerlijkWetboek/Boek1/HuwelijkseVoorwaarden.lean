@@ -466,12 +466,13 @@ theorem art1_133_134_herkomst (w : Nat) (t : Bool) :
       ({ waarde := w, tijdensVerrekenplicht := false } : Vermogenspost).telt = false := by cases t <;> exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Art. 1:133 lid 2, 1:134 en 1:136 lid 1: voor welk bedrag de post tot het te verrekenen vermogen hoort. Is het goed "onder aanwending van te verrekenen vermogen" verkregen, dan voor het aandeel van art. 1:136, ook als het beding alleen over inkomsten gaat;
-bepalen de voorwaarden zelf iets over de post, dan geldt dat (art. 1:132 lid 2). Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
+bepalen de voorwaarden dat de post meetelt, dan telt hij helemaal (art. 1:132 lid 2), maar sloot de gever verrekening uit, dan houdt art. 1:134 alleen de gift erbuiten en blijft het aandeel van art. 1:136 staan. Anders telt hij helemaal of niet. Gekozen lezing: art. 1:136 telt alleen de tegenprestatie, dus is een goed voor een deel geschonken, dan blijft de gift niet
 apart. Andere lezing: het geschonken deel blijft er volgens art. 1:133 lid 2 en 1:134 buiten. -/
 @[artikel "1:132" 2, artikel "1:133" 2, artikel "1:134", artikel "1:136" 1]
 def Vermogenspost.teVerrekenenDeel (p : Vermogenspost) (b : Verrekenbeding := {}) : Nat :=
   match p.volgensVoorwaarden, p.verkregenMet with
   | none, some v => art1_136_aandeel p.waarde v
+  | some true, some v => if p.telt b then p.waarde else art1_136_aandeel p.waarde v
   | _, _ => if p.telt b then p.waarde else 0
 
 /-- Wat een echtgenoot aan te verrekenen vermogen heeft. Houden de voorwaarden geen verrekenplicht in, dan niets. -/
@@ -530,11 +531,22 @@ theorem art1_135_lid3_nietMeer (p : Vermogenspost) (b : Verrekenbeding) (o d : B
   split <;> omega
 
 /-- **Koopt iemand een huis voor de helft van de waarde van zijn vader en betaalt hij alles van zijn loon, dan telt het hele huis mee**, ook al is de andere helft een gift waarvan de vader verrekening uitsloot (gekozen lezing). Is niets uit
-te verrekenen vermogen betaald, dan telt het voor niets mee. -/
+te verrekenen vermogen betaald, dan telt het voor niets mee. Bepalen de voorwaarden dat het huis meetelt, dan verandert dat door de uitsluiting niets aan deze uitkomst; zonder uitsluiting telt het dan altijd helemaal. -/
 theorem art1_136_deelsGeschonken (w : Nat) :
     let huis (uitLoon : Nat) : Vermogenspost := { waarde := w, herkomst := .erfenisOfGift, uitgeslotenDoorGever := true, verkregenMet := some { tegenprestatie := 150000, uitTeVerrekenen := uitLoon } }
-    (huis 150000).teVerrekenenDeel = w ∧ (huis 0).teVerrekenenDeel = 0 := by
-  simp [Vermogenspost.teVerrekenenDeel, art1_136_aandeel, Verwerving.aangewend]
+    (huis 150000).teVerrekenenDeel = w ∧ (huis 0).teVerrekenenDeel = 0 ∧ { huis 150000 with volgensVoorwaarden := some true }.teVerrekenenDeel = w ∧ { huis 0 with volgensVoorwaarden := some true }.teVerrekenenDeel = 0 ∧
+      { huis 0 with volgensVoorwaarden := some true, uitgeslotenDoorGever := false }.teVerrekenenDeel = w := by
+  simp [Vermogenspost.teVerrekenenDeel, Vermogenspost.telt, Vermogensherkomst.uitTeSluiten, art1_136_aandeel, Verwerving.aangewend]
+
+/-- **Een beding dat een goed laat meetellen, maakt nooit dat er minder wordt verrekend dan wanneer de voorwaarden zwijgen**, wat de gever ook uitsloot. -/
+theorem art1_132_lid2_nooitMinder (p : Vermogenspost) (b : Verrekenbeding) :
+    { p with volgensVoorwaarden := none }.teVerrekenenDeel b ≤ { p with volgensVoorwaarden := some true }.teVerrekenenDeel b := by
+  have k (v : Verwerving) : art1_136_aandeel p.waarde v ≤ p.waarde :=
+    Nat.div_le_of_le_mul (by rw [Nat.mul_comm v.tegenprestatie]; exact Nat.mul_le_mul_left _ (Nat.min_le_left ..))
+  cases p.verkregenMet with
+  | some v => simp only [Vermogenspost.teVerrekenenDeel]; split <;> simp [k]
+  | none =>
+    cases p.herkomst <;> simp [Vermogenspost.teVerrekenenDeel, Vermogenspost.telt, Vermogensherkomst.uitTeSluiten] <;> split <;> simp
 
 /-- **Koopt hij van zijn nooit verrekende loon een huis, dan hoort dat huis bij de verrekening, ook als alleen verrekening van inkomsten is afgesproken**, en verzwijgt hij het, dan is hij de hele waarde kwijt. Kwam de helft van de prijs uit een erfenis, dan telt
 de andere helft mee, ook bij een beding over al het vermogen; kwam alles daaruit, dan niets. De voorwaarden kunnen anders bepalen. -/
@@ -803,6 +815,7 @@ structure Verrekentijdvak where
   laatsteDag : Dag
   /-- De laatste dag om over dit tijdvak af te rekenen, als de voorwaarden die noemen, zoals 1 juli van het volgende jaar. -/
   afrekenenVoor : Option Dag := none
+  /-- Over dit tijdvak is afgerekend. Voor art. 1:141 lid 3 telt de stand "bij het einde van het huwelijk": wie pas daarna afrekent, heeft dan nog niet voldaan. -/
   afgerekend : Bool := false
   /-- "het saldo, ontstaan door belegging en herbelegging van hetgeen niet verrekend is". -/
   saldo : Nat := 0
@@ -826,7 +839,8 @@ theorem art1_141_lid1_belegd (s v : Nat) (u : Dag) :
   refine ⟨rfl, rfl, ?_, ?_⟩ <;> simp only [Verrekentijdvak.looptTot, art1_142_peildatum, Gemeenschapseinde.ontbondenOp] <;> decide +kernel
 
 /-- De dag waarop het huwelijk of partnerschap zelf eindigt, die na de peildatum van art. 1:142 kan liggen: bij een verzoek de dag waarop de uitspraak werkt, bij wederzijds goedvinden de inschrijving. Bij scheiding van tafel en bed en bij opheffing
-duurt het huwelijk voort; dan is het de dag waarop die werkt. -/
+duurt het huwelijk voort. Gekozen lezing: dan geldt lid 3 ook, vanaf de dag waarop die werkt, want ook dan eindigt de verrekenplicht (art. 1:142 lid 1) en is art. 1:143 van toepassing. Andere lezing: lid 3 geldt alleen als het huwelijk zelf
+eindigt. -/
 @[artikel "1:141" 3]
 def Gemeenschapseinde.huwelijkEindigtOp : Gemeenschapseinde → Dag
   | .overlijden d | .verzoek _ d | .wederzijdsGoedvinden _ d | .vermissingEnNieuwHuwelijk _ d | .huwelijkseVoorwaarden d => d

@@ -80,11 +80,16 @@ def Huwelijksgegeven.alle : List Huwelijksgegeven :=
   [.persoonEnVerwantschap, .toestemmingen, .overledenToestemmers, .eerdereRelaties, .opgehevenStuiting, .ontheffingMinister, .vrijstellingWachttijd, .getuigen,
    .geenSchijnhuwelijk, .gemeenteVanVoltrekking]
 
-/-- Art. 1:44 lid 1 onder b: "Is de toestemming door de rechter verleend, dan verifieert de ambtenaar het bestaan daarvan bij de betrokken griffie". Onder b geldt alleen "indien toestemming tot het aangaan van een huwelijk is
-vereist", dus voor wie nu onder curatele staat. -/
+/-- Art. 1:44 lid 1 onder b: "Is de toestemming door de rechter verleend, dan verifieert de ambtenaar het bestaan daarvan bij de betrokken griffie". Welke toestemming is dat voor deze echtgenoot? Onder b geldt alleen "indien toestemming
+tot het aangaan van een huwelijk is vereist", dus voor wie nu onder curatele staat; en gaf bij drank- of drugsmisbruik de curator zelf toestemming, dan komt het op die van de rechter niet aan. -/
 @[artikel "1:44" 1]
-def Huwelijksvoornemen.griffieRaadplegen (h : Huwelijksvoornemen) : Bool := 
-  [h.een, h.ander].any fun a => a.curatele.isSome && a.toestemmingKantonrechter.isSome
+def Aanstaande.teVerifierenToestemming (a : Aanstaande) : Option Rechterstoestemming :=
+  if a.curatele.isNone || (a.curatele == some .drankOfDrugs && a.toestemmingCurator) then none else a.toestemmingKantonrechter
+
+/-- Art. 1:44 lid 1 onder b: is uiterlijk op de trouwdag bij de griffie nagegaan dat elke rechterlijke toestemming die nodig is, bestaat? Dat kan pas vanaf de dag van de beschikking. -/
+@[artikel "1:44" 1]
+def Huwelijksvoornemen.griffieInOrde (h : Huwelijksvoornemen) (geraadpleegdOp : Option Dag) : Bool :=
+  [h.een, h.ander].all fun a => a.teVerifierenToestemming.all fun t => geraadpleegdOp.any fun d => decide (t.beschikking ≤ d) && decide (d ≤ h.op.nr)
 
 /-- Wat zij onder a over hun verwantschap verklaren. -/
 @[artikel "1:44" 1]
@@ -819,7 +824,7 @@ structure Huwelijksdossier where
   stuitingen : List Huwelijksstuiting := []
   partnerEen : Aktepartner := ⟨true, { status := .andere }⟩
   partnerAnder : Aktepartner := ⟨true, { status := .andere }⟩
-  /-- Art. 1:44 lid 1 onder b: de dag waarop de ambtenaar een rechterlijke toestemming "bij de betrokken griffie" heeft nagegaan. -/
+  /-- Art. 1:44 lid 1 onder b: de laatste dag waarop de ambtenaar een rechterlijke toestemming "bij de betrokken griffie" heeft nagegaan. -/
   griffieGeraadpleegdOp : Option Dag := none
   /-- Art. 1:58 lid 1: de ambtenaar heeft het verblijfsrecht opnieuw nagegaan. -/
   verblijfOpnieuwNagegaan : Bool := false
@@ -832,7 +837,7 @@ Gekozen lezing: de ambtenaar moet de toestemming bij de griffie hebben nagegaan 
 Dit geldt ook voor een geregistreerd partnerschap (art. 1:80a lid 4 en 5). -/
 @[artikel "1:44" 1, artikel "1:46", artikel "1:56", artikel "1:58" 1, artikel "1:58" 2, artikel "1:62"]
 def Huwelijksdossier.vrij (d : Huwelijksdossier) (h : Huwelijksvoornemen) : Bool :=
-  !d.stuitingen.any (·.staatOpen) && d.gemeld.any (binnenHuwelijksvenster · h.op.nr d.vrijstelling) && (!h.griffieRaadplegen || d.griffieGeraadpleegdOp.any (· ≤ h.op.nr)) &&
+  !d.stuitingen.any (·.staatOpen) && d.gemeld.any (binnenHuwelijksvenster · h.op.nr d.vrijstelling) && h.griffieInOrde d.griffieGeraadpleegdOp &&
     (!(d.partnerEen.verblijfOpnieuwNagaan || d.partnerAnder.verblijfOpnieuwNagaan) || d.verblijfOpnieuwNagegaan) &&
     (art1_58_weigeringen d.partnerEen d.partnerAnder h.op.nr d.oordeelSchijnhuwelijk).isEmpty
 
@@ -846,20 +851,26 @@ theorem art1_56_stuitingTelt (h : Huwelijksvoornemen) (d : Huwelijksdossier) (s 
   cases c : s.staatOpen <;> simp [magVoltrekken, Huwelijksdossier.vrij, c]
 
 /-- **Gaf de kantonrechter toestemming voor een huwelijk van iemand onder curatele, dan trouwt de ambtenaar het paar niet voordat hij dat bij de griffie heeft nagevraagd.** Het paar hoeft daar niet op te wachten: de wachttijd loopt vanaf de melding, dus belt de ambtenaar
-op de trouwdag zelf, dan is dat op tijd; een dag later niet. Gaf de curator toestemming, of is de curatele intussen opgeheven, dan hoeft hij niets na te vragen. -/
+op de trouwdag zelf, dan is dat op tijd; een dag later niet. Een vraag van voor de beschikking telt niet, en hebben zij allebei een beschikking nodig, dan ook niet een van
+voor de laatste. Gaf de curator toestemming, zoals nadat het gerechtshof die van de kantonrechter vernietigde, of is de curatele intussen opgeheven, dan hoeft hij niets na te vragen. -/
 theorem art1_44_griffie (h : Huwelijksvoornemen) (d : Huwelijksdossier) (a : Aanstaande) (ha : a = h.een ∨ a = h.ander)
-    (c : a.curatele.isSome = true) (k : a.toestemmingKantonrechter.isSome = true) :
+    (c : a.curatele.isSome = true) (n : a.toestemmingCurator = false) (k : a.toestemmingKantonrechter.isSome = true) :
     magVoltrekken h { d with griffieGeraadpleegdOp := none } = false ∧
       (let een : Aanstaande := { geboren := ⟨1990, 1, 1⟩, curatele := some .toestand, toestemmingKantonrechter := some { beschikking := Datum.nr ⟨2023, 12, 1⟩ } }
        let paar : Huwelijksvoornemen := { een := een, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 23⟩ }
        let melding : Option Dag := ({ voornemen := paar, op := Datum.nr ⟨2024, 2, 9⟩ } : Meldsituatie).kenbaarOp { gegevens := Huwelijksgegeven.alle }
        let dossier : Huwelijksdossier := { gemeente := "Zwolle", gemeld := melding, griffieGeraadpleegdOp := some paar.op.nr }
        magVoltrekken paar dossier = true ∧ magVoltrekken paar { dossier with griffieGeraadpleegdOp := some (paar.op.nr + 1) } = false ∧ magVoltrekken paar { dossier with griffieGeraadpleegdOp := none } = false ∧
+         [(⟨2023, 11, 30⟩ : Datum), ⟨2023, 12, 1⟩].map (fun op => magVoltrekken paar { dossier with griffieGeraadpleegdOp := some op.nr }) = [false, true] ∧
+         (let later : Aanstaande := { een with toestemmingKantonrechter := some { beschikking := Datum.nr ⟨2024, 1, 5⟩ } }
+          [(⟨2024, 1, 4⟩ : Datum), ⟨2024, 1, 5⟩].map (fun op => ({ paar with ander := later } : Huwelijksvoornemen).griffieInOrde (some op.nr)) = [false, true]) ∧
          magVoltrekken { paar with een := { een with curatele := none } } { dossier with griffieGeraadpleegdOp := none } = true) ∧
-      (let een : Aanstaande := { geboren := ⟨1990, 1, 1⟩, curatele := some .drankOfDrugs, toestemmingCurator := true }
+      (let een : Aanstaande := { geboren := ⟨1990, 1, 1⟩, curatele := some .drankOfDrugs, toestemmingCurator := true, toestemmingKantonrechter := some { beschikking := Datum.nr ⟨2023, 12, 1⟩, vernietigdOp := some (Datum.nr ⟨2024, 1, 10⟩) } }
        magVoltrekken { een := een, ander := { geboren := ⟨1991, 1, 1⟩ }, op := ⟨2024, 2, 23⟩ } { gemeente := "Zwolle", gemeld := some (Datum.nr ⟨2024, 2, 9⟩) } = true) := by
   refine ⟨?_, by decide +kernel, by decide +kernel⟩
-  have g : h.griffieRaadplegen = true := by rcases ha with rfl | rfl <;> simp [Huwelijksvoornemen.griffieRaadplegen, c, k]
+  obtain ⟨t, k⟩ := Option.isSome_iff_exists.1 k
+  have v : a.teVerifierenToestemming = some t := by cases z : a.curatele <;> simp_all [Aanstaande.teVerifierenToestemming]
+  have g : h.griffieInOrde none = false := by rcases ha with rfl | rfl <;> simp [Huwelijksvoornemen.griffieInOrde, v]
   simp [magVoltrekken, Huwelijksdossier.vrij, g]
 
 /-- **Uitwijken naar een andere gemeente helpt niet tegen een stuiting**: is in Zwolle geldig gestuit, dan mag het paar ook in Assen niet trouwen. -/

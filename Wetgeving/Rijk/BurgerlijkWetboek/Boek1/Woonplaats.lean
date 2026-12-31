@@ -101,8 +101,9 @@ geldt "wanneer hij daarvan [...] heeft kennis gegeven". Andere lezing: na de aan
 def Woonsituatie.naKennisgeving (w : Woonsituatie) (v : Verhuisbericht) (op : Dag) (tegenbewijs : Bool) : Woonsituatie :=
   if v.voorgeschreven w.woonstede && decide (v.per ≤ op) && decide (v.gedaan ≤ op) && !tegenbewijs then { w with woonstede := some v.nieuw } else w
 
-/-- **Wie zijn verhuizing schriftelijk bij de nieuwe gemeente aangeeft, woont daar vanaf de gemelde dag, tenzij blijkt dat hij niet echt is verhuisd.** Een mededeling aan de balie of een brief
-aan de oude gemeente geeft geen vermoeden, en vóór de gemelde dag is er ook geen. -/
+/-- **Wie zijn verhuizing schriftelijk bij de nieuwe gemeente aangeeft, woont daar vanaf de gemelde dag, of vanaf zijn aangifte als die later was, tenzij blijkt dat hij niet echt is verhuisd.** Een mededeling aan de balie of een brief
+aan de oude gemeente geeft geen vermoeden, en vóór de gemelde dag of de aangifte is er ook geen
+(gekozen lezing, `art1_11_lid2_achteraf`). -/
 theorem art1_11_lid2_vermoeden (w : Woonsituatie) (nieuw oud : Plaats) (per gedaan op : Dag) (h : oud ≠ nieuw) (d : per ≤ op) (g : gedaan ≤ op) :
     let v : Verhuisbericht := { nieuw := nieuw, bij := nieuw, schriftelijk := true, per := per, gedaan := gedaan }
     (w.naKennisgeving v op false).woonplaats = some nieuw ∧ w.naKennisgeving v op true = w ∧ w.naKennisgeving { v with bij := oud } op false = w ∧
