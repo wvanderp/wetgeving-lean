@@ -114,6 +114,15 @@ theorem art1_20_nietigverklaringZonderGewijsde (d : Dag) :
 @[artikel "1:20" 1, artikel "1:20" 2]
 def LatereVermelding.eistRelatieakte (v : LatereVermelding) : Bool := v == .nietigverklaring || v == .echtscheidingOfOntbinding
 
+/-- **Een naamskeuze, een erkenning of een besluit wordt meteen vermeld**: alleen een uitspraak moet drie maanden oud of onherroepelijk zijn. Een huwelijksakte in Nederland is alleen nodig als het huwelijk
+zelf nietig is verklaard of is ontbonden. -/
+theorem art1_20_zonderWachten (v : LatereVermelding) (d op : Dag) :
+    ((∀ x y, v.uitspraakRijp x y false = true) ↔ v ∉ [.uitspraakNaamOfAfstamming, .nietigverklaring, .echtscheidingOfOntbinding]) ∧
+      (v ∉ [.uitspraakNaamOfAfstamming, .nietigverklaring, .echtscheidingOfOntbinding] → v.uitspraakRijp d op false = true) ∧
+      (v.eistRelatieakte = true ↔ v = .nietigverklaring ∨ v = .echtscheidingOfOntbinding) := by
+  have h : ¬ ∀ x y : Dag, Kalender.maandenLater x 3 ≤ y := fun h => absurd (h 0 0) (by decide)
+  cases v <;> simp [LatereVermelding.uitspraakRijp, LatereVermelding.eistRelatieakte] <;> exact Classical.not_forall.mp h |>.imp fun _ => by simp
+
 /-- Art. 1:20 en 1:20a: aan welke akten de ambtenaar op een dag de vermelding toevoegt: alleen aan een akte die in een Nederlands register staat (`inNederland`), want hij voegt toe aan "de onder hem
 berustende akten". Of de stukken in orde zijn, zegt `art1_20c_magVermelden`. -/
 @[artikel "1:20" 1, artikel "1:20" 2, artikel "1:20a" 1, artikel "1:20a" 2]
@@ -468,6 +477,15 @@ theorem art1_25g_zoalsGeboorteakte (s : Buitenlandsstuk) (b : Aktebetrokkene) (a
 def sterkVerblijfsrecht (nederlander : Bool) (v : Verblijf) (dag : Dag) : Bool :=
   nederlander || (art8_gronden v dag).any fun r => r == .b || r == .d || r == .e
 
+/-- **Een Unieburger heeft een sterk verblijfsrecht, maar geen asielstatus**: hij hoeft bij de inschrijving van zijn huwelijk niets te verklaren, en zijn huwelijksakte zelf valt niet onder art. 1:25 lid 1
+onder b. Voor wie een asielvergunning heeft, is het omgekeerd. -/
+theorem art1_25_unieburger :
+    let unie : Verblijf := { status := .gemeenschapsonderdaan .unieburger, verblijfsrechtUnie := true }
+    let asiel : Verblijf := { status := .andere, vergunningen := [{ soort := .asiel, vanaf := 0, tot := none }] }
+    let b (v : Verblijf) : Aktebetrokkene := { isOfWasNederlander := false, verblijf := v }
+    sterkVerblijfsrecht false unie 100 = true ∧ (b unie).asielstatus 100 = false ∧ (b unie).groepArt25 .huwelijk 100 = false ∧
+      sterkVerblijfsrecht false asiel 100 = false ∧ (b asiel).asielstatus 100 = true ∧ (b asiel).groepArt25 .huwelijk 100 = true := by decide +kernel
+
 /-- Een echtgenoot of geregistreerde partner op de in te schrijven akte. -/
 @[artikel "1:25" 4]
 structure Aktepartner where
@@ -722,6 +740,11 @@ theorem art1_25_adoptie (b : Aktebetrokkene) (dag : Dag) (stuk : Buitenlandsgebo
   simp only [art1_25_bijAdoptie, h]
   simp [Buitenlandsgeboortestuk.last, Buitenlandsgeboortestuk.geldigeAkte, art1_25_inschrijven, art1_25g_inschrijven, Aktebetrokkene.groepArt25, Aktebetrokkene.groepArt25c,
     Buitenlandsstuk.geldig, Buitenlandseakte.overGeboorte]
+
+/-- **Voor een vreemdeling die buiten de drie groepen van art. 1:25c valt, stelt de rechtbank niets vast**, ook niet als er geen akte is. -/
+theorem art1_25c_lid3_buitenDeGroep (b : Aktebetrokkene) (dag : Dag) (x y : Bool) (h : b.groepArt25c dag = false) :
+    Buitenlandsgeboortestuk.geen.last x y b dag = none := by
+  simp [Buitenlandsgeboortestuk.last, h]
 
 /-- Een beschikking over de geboortegegevens. -/
 @[artikel "1:25f" 2, artikel "1:25f" 3]
@@ -982,6 +1005,11 @@ theorem art1_27_waarEnWanneer :
       mag { w with tegen := .latereVermelding } = true ∧ mag { w with tegen := .andereVerrichting } = true ∧
       art1_27_ontvankelijk [.eigenZaak] w = false ∧ art1_27_ontvankelijk [.openbareOrde] w = true := by decide +kernel
 
+/-- **Op de dag van verzending kan het verzoek al worden gedaan**: dan is er een besluit. -/
+theorem art1_27_zelfdeDag :
+    ({ tegen := .akteOpmaken, standplaats := ⟨"Utrecht", .utrecht⟩, rechtbank := .middenNederland, verzonden := Datum.nr ⟨2026, 1, 5⟩, verzoek := Datum.nr ⟨2026, 1, 5⟩ } :
+      Weigeringsverzoek).goedIngediend = true := by decide +kernel
+
 /-- Art. 1:27a: bij de beschikking over de weigering kan de rechtbank "op verzoek van een belanghebbende partij of ambtshalve" ook een verklaring van art. 1:26 geven, "alsmede een last als bedoeld in
 artikel 26a, onderscheidenlijk artikel 26b". Uitkomst: de verklaring over het stuk `s`, en de lasten. Gekozen lezing: ook hier geeft alleen de rechtbank Den Haag een last van art. 1:26b, zoals dat artikel
 zegt. Andere lezing: elke rechtbank die over de weigering oordeelt, kan het, want art. 1:27a zegt "De rechtbank". -/
@@ -1132,12 +1160,12 @@ theorem art1_28_deskundige (g : Geslachtsaangifte) (h : g.deskundigenverklaring 
   rcases h with h | h <;> simp [Geslachtsaangifte.vermelden, Geslachtsaangifte.verklaringInOrde, Geslachtsaangifte.bevoegd, h]
 
 /-- **De verklaring mag zes maanden oud zijn, teruggerekend vanaf de aangifte.** Bij een aangifte op 9 februari is een verklaring van 9 augustus op tijd en een van 8 augustus niet. Bij een aangifte op 31
-augustus 2023 is 28 februari de uiterste dag. Een verklaring van na de aangifte telt niet. -/
+augustus 2023 is 28 februari de uiterste dag. Een verklaring van de dag zelf telt, een van na de aangifte niet. -/
 theorem art1_28a_zesMaanden :
     let oud (aangifte afgegeven : Datum) := (
       { geboren := ⟨2000, 1, 1⟩, aangifte, gedaanIn := "Utrecht", akte := some (.opgemaaktIn "Utrecht"), deskundigenverklaring := some { afgegeven } } : Geslachtsaangifte).vermelden
     oud ⟨2024, 2, 9⟩ ⟨2023, 8, 9⟩ = true ∧ oud ⟨2024, 2, 9⟩ ⟨2023, 8, 8⟩ = false ∧ oud ⟨2023, 8, 31⟩ ⟨2023, 2, 28⟩ = true ∧ oud ⟨2023, 8, 31⟩ ⟨2023, 2, 27⟩ = false ∧
-      oud ⟨2024, 2, 9⟩ ⟨2024, 2, 10⟩ = false := by decide +kernel
+      oud ⟨2024, 2, 9⟩ ⟨2024, 2, 10⟩ = false ∧ oud ⟨2024, 2, 9⟩ ⟨2024, 2, 9⟩ = true := by decide +kernel
 
 /-- **Twijfelt de deskundige met reden, dan komt er geen verklaring en dus geen wijziging.** Ook een verklaring waarin een van de drie punten ontbreekt, of van iemand die niet is aangewezen, helpt niet. -/
 theorem art1_28a_lid2_twijfel (g : Geslachtsaangifte) (v : Deskundigenverklaring) :
