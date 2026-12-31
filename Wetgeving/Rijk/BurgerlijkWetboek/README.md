@@ -346,6 +346,25 @@ De Wet giraal effectenverkeer (2:82) staat niet in Lean, evenmin als de richtlij
 (EG) 2157/2001 en 1435/2003 over de Europese vennootschap en coöperatie (2:153), (EU) 596/2014 over marktmisbruik en (EU) 1024/2013 over bankentoezicht (2:167 en 2:169) en de internationale
 verslaggevingsstandaarden (2:167).
 
+### Geschillenregeling (titel 8, afdeling 1)
+
+[`Geschillenregeling.lean`](Boek2/Geschillenregeling.lean) werkt 2:336–2:343c uit; 2:342a is vervallen en heeft geen regel. Elk geldend lid met een norm heeft een regel. De artikelen van het Wetboek van Burgerlijke Rechtsvordering (71 lid 4, 186–191, 190 lid 4, 202 lid 1, 223, 271, 279, 282 lid 1) en 7:904 BW staan als `vereist`. 2:351 en 2:352 zijn ook `vereist`, tot afdeling 2 van titel 8 is uitgewerkt.
+
+Gekozen lezingen:
+
+- **2:338 lid 1**: het verbod eindigt op de dag van onherroepelijkheid. De andere lezing: tot en met die dag.
+- **2:339 lid 3**: "alsmede" geeft twee alternatieve gronden. De andere lezing: beide moeten gelden.
+- **2:340 lid 1**: tegen een prijsbeschikking staat hoger beroep open. De tekst zwijgt daarover; 2:341a lid 1 gaat ervan uit.
+- **2:341 lid 1**: een betekening telt op de dag zelf mee, terwijl de tekst "nadat" zegt; de kop van het bestand legt dat vast.
+
+Open:
+
+- **2:337 lid 1 en 2:340 lid 3**: "voorzover" laat een gedeeltelijke afwijking of een gedeeltelijk onredelijke prijs toe. Het model kent geen onderdelen van een afwijking, dus dat blijft open (staat in de kop).
+- **2:343 lid 1, bv-tak**: de toets van 2:207 en de uitkeringstoets zijn niet gemodelleerd; de gedeeltelijkheid van de prijs ook niet.
+- **2:343 lid 3 en 2:341 lid 5–6**: de bedragen van de billijke verhoging en de kostenverdeling zijn niet berekend, alleen of ze mogen.
+
+Nagekeken: 31 december 2026, door een tegenlezer die de regels niet schreef, met de officiële tekst naast elk lid van 2:336–2:343c. Elf bevindingen: negen hersteld, één stelling herschreven (2:337, arbitrage; geen fout in de tekst), en 2:343c lid 1 bleek geen fout. De drie open punten staan hierboven. Breekproef: 113 veranderingen, 111 gevangen; de twee overige zijn gelijkwaardig.
+
 ### Nagekeken: breekproef op titel 1 tot en met 4
 
 Op 30 december 2026 zijn in de nieuwe bestanden alle veranderingen van één getal, teken, voorwaarde of waarheidswaarde geprobeerd die het script kende, elk in een kopie buiten de repo. Alleen het bestand zelf is
