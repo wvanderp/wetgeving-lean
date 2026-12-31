@@ -162,13 +162,15 @@ structure Verhaalserfgenaam where
   uitgekeerd : Nat := 0
   /-- Van welk bedrag de kantonrechter hem onthief (art. 4:194a lid 2), als dat niet de hele schuld is. -/
   ontheffing : Nat := 0
+  /-- Van een kind bij de wettelijke verdeling: wat van zijn geldvordering op de echtgenoot nog openstaat (art. 4:13 lid 3). -/
+  openGeldvordering : Nat := 0
   /-- Een kind bij de wettelijke verdeling wijst goederen van de echtgenoot aan die voldoende verhaal bieden (art. 4:14 lid 3). -/
   echtgenootBiedtVerhaal : Bool := false
   deriving DecidableEq, Repr
 
 /-- Art. 4:184 lid 2 en 3: hoeveel de schuldeiser op het vermogen van deze erfgenaam kan verhalen:
 - met zijn hele vermogen aansprakelijk: het deel waarvoor hij is verbonden, min een ontheffing (art. 4:194a lid 2), maar altijd wat hij krachtens erfrecht verkreeg;
-- een kind bij de wettelijke verdeling: hoogstens wat het al op zijn vordering kreeg, en niets als het goederen van de echtgenoot aanwijst (art. 4:14 lid 3);
+- een kind bij de wettelijke verdeling: wat er van zijn geldvordering nog openstaat (`Verhaalsobjectkind.uitwinbaar`), en van zijn andere goederen hoogstens wat het al op die vordering kreeg, maar dat laatste niet als het goederen van de echtgenoot aanwijst (art. 4:14 lid 3);
 - beneficiair of geheel ontheven: hoogstens wat hij uit de nalatenschap verkreeg. Tijdens de vereffening kan dat bij beneficiaire aanvaarding alleen als het ook in een faillissement kon (lid 3, tweede zin, met art. 4:223 lid 1).
 Leeskeuze: ook bij lid 3 gaat het niet verder dan het deel waarvoor hij is verbonden (art. 4:182 lid 2). -/
 @[artikel "4:184" 2, artikel "4:184" 3, artikel "4:14" 3, artikel "4:194a" 2]
@@ -176,7 +178,7 @@ def Verhaalserfgenaam.verhaal (v : Verhaalserfgenaam) (vereffeningLoopt separati
   let ontvangen := min v.verbondenVoor v.uitgekeerd
   if v.gedrag.metEigenVermogen then max ontvangen (art4_184_uitEigenVermogen v.verbondenVoor v.ontheffing v.gedrag)
   else if v.gedrag.keuze == some .verworpen || v.gedrag.keuze.isNone || (v.gedrag.keuze == some .beneficiair && vereffeningLoopt && !separatist) then 0
-  else if v.gedrag.kindBijWettelijkeVerdeling then art4_14_uitwinbaarBijKind v.verbondenVoor v.uitgekeerd v.echtgenootBiedtVerhaal
+  else if v.gedrag.kindBijWettelijkeVerdeling then min v.verbondenVoor ((Verhaalsobjectkind.geldvordering v.openGeldvordering).uitwinbaar v.verbondenVoor v.uitgekeerd v.echtgenootBiedtVerhaal + Verhaalsobjectkind.eigenGoederen.uitwinbaar v.verbondenVoor v.uitgekeerd v.echtgenootBiedtVerhaal)
   else ontvangen
 
 /-- Art. 4:184 lid 1–3: hoeveel een schuldeiser in totaal kan halen: uit de nalatenschap en van de erfgenamen. Ook op de nalatenschap zelf kan hij tijdens de vereffening alleen uitwinnen als hij het in een faillissement kon (art. 4:223 lid 1). -/
@@ -402,9 +404,9 @@ theorem art4_189_stiefkind : let staak (n : Nat) : Erfkandidaat := { band := .ov
 /-- **Benoemt iemand zonder familie een vriend tot erfgenaam, dan krijgt de Staat niets; benoemt hij hem voor de helft, dan de andere helft.** Is er een zus, dan krijgt die de rest. -/
 theorem art4_189_vriend : art4_189_staatsdeel 100 100 [] = 0 ∧ art4_189_staatsdeel 100 50 [] = 50 ∧ art4_189_staatsdeel 100 0 [] = 100 ∧ art4_189_staatsdeel 100 50 [{ band := .broerOfZus }] = 0 := by decide
 
-/-- **Een kind dat bij de wettelijke verdeling al € 15.000 van moeder kreeg, kan dat bedrag aan vaders schuldeisers kwijtraken**, maar niet als het spullen van moeder aanwijst. Wie van een onverwachte schuld is ontheven, betaalt nog wel met wat hij erfde. -/
+/-- **Een kind dat bij de wettelijke verdeling al € 15.000 van moeder kreeg, kan dat bedrag aan vaders schuldeisers kwijtraken**, maar niet als het spullen van moeder aanwijst. Zijn vordering op moeder kunnen zij altijd uitwinnen. Wie van een onverwachte schuld is ontheven, betaalt nog wel met wat hij erfde. -/
 theorem art4_184_kindEnOntheven : let k : Verhaalserfgenaam := { gedrag := { keuze := some .zuiver, kindBijWettelijkeVerdeling := true }, verbondenVoor := 25000, uitgekeerd := 15000 }; let z : Verhaalserfgenaam := { gedrag := { keuze := some .zuiver }, verbondenVoor := 25000, uitgekeerd := 15000 }
-    k.verhaal false false = 15000 ∧ { k with echtgenootBiedtVerhaal := true }.verhaal false false = 0 ∧ { z with gedrag := { keuze := some .zuiver, ontheven := true } }.verhaal false false = 15000 ∧ { z with ontheffing := 5000 }.verhaal false false = 20000 ∧ { z with ontheffing := 20000 }.verhaal false false = 15000 ∧
+    k.verhaal false false = 15000 ∧ { k with echtgenootBiedtVerhaal := true }.verhaal false false = 0 ∧ { k with echtgenootBiedtVerhaal := true, openGeldvordering := 10000 }.verhaal false false = 10000 ∧ { k with uitgekeerd := 0, openGeldvordering := 25000 }.verhaal false false = 25000 ∧ { z with gedrag := { keuze := some .zuiver, ontheven := true } }.verhaal false false = 15000 ∧ { z with ontheffing := 5000 }.verhaal false false = 20000 ∧ { z with ontheffing := 20000 }.verhaal false false = 15000 ∧
     z.verhaal false false = 25000 ∧ { z with gedrag := { keuze := some .verworpen } }.verhaal false false = 0 ∧ ({ keuze := none, uitstelLegitieme := .wettelijkeVerdeling } : Erfgenaamgedrag).metEigenVermogen = false := by decide
 
 /-- Hebben allen zuiver aanvaard, dan is er geen rusttijd en ook geen maatregel. -/

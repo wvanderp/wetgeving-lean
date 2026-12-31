@@ -198,7 +198,6 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **De vordering van de kinderen groeit niet zolang de wettelijke rente niet boven zes procent komt**, hoe lang de langstlevende ook leeft (4:13 lid 4, `art4_13_geenGroei`).
 - **Een betaling aan een kind gaat eerst van de hoofdsom af, bij een gewone schuld eerst van de rente** (4:17 en 6:44, `art4_17_andersDan6_44`).
-- **4:31 lid 1 is met één woord op twee manieren te lezen, met tegengestelde uitkomst**: uitwinnen kan niet "indien de echtgenoot niet met vruchtgebruik belaste goederen [...] aanwijst" (`art4_31_niet`). De lezing waarin aanwijzen helpt, past bij 4:14 lid 3.
 - **Wie alleen mag blijven wonen (4:28), krijgt geen recht op inlichtingen**: 4:39 noemt 4:28 niet (`art4_41_dwingend`).
 - **Een stiefouder hoeft de studie van een kind na het overlijden niet te betalen**, omdat 1:395a alleen tijdens het huwelijk geldt; de som ineens van 4:35 vult dat gat (`art4_35_stiefmoeder`).
 
@@ -206,7 +205,7 @@ Vetgedrukt is de bevinding; tussen haakjes staat de stelling die haar laat zien.
 
 - **Een testament dat door misbruik van omstandigheden is gemaakt, is niet aantastbaar, een schenking wel** (4:43 lid 1, `art4_43_misbruik`).
 - **Bij een vermiste is de termijn om giften in te korten al voorbij voordat iemand het kan vragen.** 4:86 verschuift de termijnen van 4:81 en 4:85 naar de beschikking, maar noemt 4:90 lid 3 niet (`art4_90_vermiste`).
-- **De clausule van 4:82 kan een onterfd kind bij insolventie van de langstlevende slechter maken dan de andere kinderen**: 4:81 lid 2 maakt hun vorderingen dan opeisbaar, 4:82 noemt alleen het overlijden (`art4_82_insolventie`).
+- **De clausule van 4:82 kan een onterfd kind bij insolventie van de langstlevende slechter maken dan de andere kinderen**: 4:81 lid 2 maakt hun vorderingen dan opeisbaar, 4:82 noemt alleen het overlijden. Dat geldt als 4:82 ook dan voorgaat; zie de gekozen lezing in de README (`art4_82_insolventie`).
 - **Eén zin in het testament over de reden van een bewind neemt een kind de vrije verwerping af** (4:75, `art4_75_grond`).
 - **De uitzonderingen van 4:60 gelden niet voor de voogd, de notaris en de getuige** (`art4_60_bereik`): 4:60 spreekt van "de twee voorgaande artikelen".
 

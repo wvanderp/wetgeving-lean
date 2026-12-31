@@ -74,7 +74,7 @@ structure Inbrenggift where
   gift : Gift
   /-- De begiftigde is erfgenaam; wie verwierp, brengt niets in. -/
   isErfgenaam : Bool := true
-  /-- Tot welk bedrag inbreng bij de gift is voorgeschreven; `Voorschrift.geheel` voor de hele gift. -/
+  /-- Tot welk bedrag inbreng bij de gift is voorgeschreven; `Inbrengvoorschrift.geheel` voor de hele gift. -/
   bijGift : Inbrengvoorschrift := .geen
   /-- Wat de uiterste wil erover zegt; `some .geen` maakt een bij de gift opgelegde verplichting ongedaan. -/
   uitersteWil : Option Inbrengvoorschrift := none
@@ -220,5 +220,8 @@ theorem art4_15_lid3_inbreng : art4_15_lid3_vorderingen 300000 (1, 0) [(1, 30000
 
 /-- Wie in een latere ronde precies zijn aandeel al heeft, doet nog mee en krijgt nul; de laatste krijgt de hele boedel. -/
 theorem art4_233_precies : inbrengverdeling 60000 [(1, 200000), (1, 60000), (1, 0)] = [0, 0, 60000] ∧ inbrengverdeling 60000 [(1, 200000), (1, 70000), (1, 0)] = [0, 0, 60000] ∧ inbrengverdeling 60000 [(1, 200000), (1, 20000), (1, 0)] = [0, 20000, 40000] := by decide
+
+/-- Is inbreng tot € 1 voorgeschreven, dan moet die ene euro worden ingebracht; zonder voorschrift niets. -/
+theorem art4_229_eenEuro (d : Dag) : ({ gift := { vorm := .gewoon 5000, prestatie := d }, bijGift := .tot 1 } : Inbrenggift).verplicht = true ∧ ({ gift := { vorm := .gewoon 5000, prestatie := d } } : Inbrenggift).verplicht = false := ⟨rfl, rfl⟩
 
 end Wetgeving.BurgerlijkWetboek

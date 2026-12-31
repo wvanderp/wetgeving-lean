@@ -431,7 +431,7 @@ structure Ontslagprocedure where
   geschorstSinds : Option Dag := none
   /-- De dag met ingang waarvan het ontslag is verleend; `none`: nog niet beslist of afgewezen. -/
   ontslagMetIngangVan : Option Dag := none
-  /-- De dag waarop het onderzoek zonder ontslag eindigde, bijvoorbeeld door een afwijzing; dan vervalt de schorsing. -/
+  /-- De dag waarop het onderzoek eindigde, door een afwijzing of door een beslissing tot ontslag; dan vervalt de schorsing. `none`: het loopt nog. -/
   onderzoekTot : Option Dag := none
   deriving DecidableEq, Repr
 
@@ -445,7 +445,7 @@ def Ontslagprocedure.voorzieningMogelijk (o : Ontslagprocedure) (op : Dag) : Boo
 
 /-- **Wijst de kantonrechter het ontslag af, dan is ook de schorsing voorbij.** -/
 theorem art4_149_afgewezen : let o : Ontslagprocedure := { onderzoekSinds := 10, geschorstSinds := some 20, onderzoekTot := some 40 }
-    o.inFunctie 39 = false ∧ o.inFunctie 40 = true ∧ o.voorzieningMogelijk 9 = false ∧ o.voorzieningMogelijk 10 = true ∧ o.voorzieningMogelijk 40 = false ∧ { o with onderzoekTot := none, ontslagMetIngangVan := some 30 }.voorzieningMogelijk 30 = false := by decide
+    o.inFunctie 39 = false ∧ o.inFunctie 40 = true ∧ o.voorzieningMogelijk 9 = false ∧ o.voorzieningMogelijk 10 = true ∧ o.voorzieningMogelijk 40 = false ∧ { o with onderzoekTot := none, ontslagMetIngangVan := some 30 }.voorzieningMogelijk 30 = false ∧ { o with onderzoekTot := some 30, ontslagMetIngangVan := some 100 }.voorzieningMogelijk 50 = false := by decide
 
 /-- **De kantonrechter kan een executeur meteen stilzetten en later beslissen**; het ontslag werkt pas vanaf de dag die hij noemt. -/
 theorem art4_149_schorsen : let o : Ontslagprocedure := { onderzoekSinds := 10, ontslagMetIngangVan := some 40 }
@@ -502,7 +502,7 @@ structure Afwikkeling where
   middelenVerschaft : Bool := false
   /-- De kantonrechter verlengde de termijn op verzoek van een executeur tot en met deze dag, ook achteraf. -/
   verlengdTot : Option Dag := none
-  /-- Lid 2: "de erfgenamen" doen het samen; een van hen alleen kan het niet. -/
+  /-- Lid 2: "de erfgenamen" doen het samen; een van hen alleen kan het niet. Leeskeuze: de echtgenoot met vruchtgebruik van art. 4:152 kan het zelfstandig, want de bevoegdheid komt "mede aan die echtgenoot toe". -/
   allenDoenMee : Bool := true
   deriving DecidableEq, Repr
 
@@ -525,13 +525,13 @@ inductive Beheerrest where
 /-- Art. 4:150 lid 2 en 3 en 4:152: kan deze belanghebbende met de anderen het beheer nu beëindigen, en wat blijft er dan over? `none`: het kan niet. Ook de echtgenoot met vruchtgebruik heeft deze bevoegdheid. -/
 @[artikel "4:150" 2, artikel "4:150" 3, artikel "4:152"]
 def Afwikkeling.beeindigen (a : Afwikkeling) (door : Executelebelang) (op : Dag) : Option Beheerrest :=
-  if !door.alsErfgenaam || !a.allenDoenMee then none
+  if !door.alsErfgenaam || (door == .erfgenaam && !a.allenDoenMee) then none
   else if a.allesVoldaan op || decide (a.beheerTot < op) then some .niets
   else if a.middelenVerschaft then some .alleenVerschafteMiddelen else none
 
 /-- **Na anderhalf jaar kunnen de erfgenamen de executeur het beheer afnemen, ook als hij niet klaar is**, tenzij de kantonrechter hem meer tijd gaf. Geven zij hem geld voor de laatste schuld, dan kan het eerder, maar houdt hij dat geld in beheer. -/
 theorem art4_150_anderhalfJaar : let a : Afwikkeling := { overleden := Datum.nr ⟨2025, 1, 5⟩, beheerMogelijkSinds := Datum.nr ⟨2025, 2, 1⟩, openstaand := [Datum.nr ⟨2025, 1, 5⟩] }
-    a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 1⟩) = none ∧ a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .echtgenootMetVruchtgebruik (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .ander (Datum.nr ⟨2026, 8, 2⟩) = none ∧ { a with allenDoenMee := false }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = none ∧
+    a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 1⟩) = none ∧ a.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .echtgenootMetVruchtgebruik (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧ a.beeindigen .ander (Datum.nr ⟨2026, 8, 2⟩) = none ∧ { a with allenDoenMee := false }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = none ∧ { a with allenDoenMee := false }.beeindigen .echtgenootMetVruchtgebruik (Datum.nr ⟨2026, 8, 2⟩) = some .niets ∧
     { a with verlengdTot := some (Datum.nr ⟨2027, 2, 1⟩) }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 2⟩) = none ∧ { a with verlengdTot := some (Datum.nr ⟨2026, 2, 1⟩) }.beeindigen .erfgenaam (Datum.nr ⟨2026, 8, 1⟩) = none ∧
     { a with middelenVerschaft := true }.beeindigen .erfgenaam (Datum.nr ⟨2025, 3, 1⟩) = some .alleenVerschafteMiddelen := by decide +kernel
 
@@ -569,5 +569,8 @@ theorem art4_147_vrijgesteld : ({ nodigVoorSchulden := true } : Tegeldemaking).c
 theorem art4_147_nietZijnTaak : (Executeurshandeling.teGeldeMaken true).bevoegd { schulden := false } = false ∧ (Executeurshandeling.teGeldeMaken true true).bevoegd { schulden := false } = true ∧ (Executeurshandeling.teGeldeMaken false true).bevoegd {} = true ∧ Executeurshandeling.opgelegdeLast.bevoegd { taakGeeindigd := true } = false ∧
     Executeurshandeling.opgelegdeLast.bevoegd { beheerGeeindigd := true } = true ∧ Executeurshandeling.beheren.bevoegd { taakGeeindigd := true } = false ∧
     ({ nodigVoorSchulden := true, bezwaar := true, gelegenheidGegeven := true, beslissingAfgewacht := false } : Tegeldemaking).correct = false := by decide
+
+/-- Voor een vereffenaar noemt de wet vooraf geen beletsel, en wie na de gestelde termijn aanvaardt, wordt geen executeur. -/
+theorem art4_143_teLaat (b : Beheerbeletsel) : b.verhindertBenoeming .vereffenaar = false ∧ art4_143_wordtExecuteur .doorErflater 10 (some 21) (some 20) [] = false ∧ art4_143_wordtExecuteur .doorErflater 10 (some 20) (some 20) [] = true ∧ art4_143_wordtExecuteur .doorErflater 10 (some 500) none [] = true := ⟨rfl, by decide, by decide, by decide⟩
 
 end Wetgeving.BurgerlijkWetboek

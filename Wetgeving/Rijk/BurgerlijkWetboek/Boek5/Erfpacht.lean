@@ -382,4 +382,11 @@ theorem art5_100_evenwicht (a : Achterlating) (v : Nat) (s e : Dag) (h : (a.rete
   refine ⟨this, ?_⟩
   simp [art5_100_retentieEigenaar, Retentie.magOpschorten, Nat.sub_eq_zero_of_le (Nat.le_of_lt this)]
 
+/-- Is de toestemming er al, dan valt er niets te vervangen. -/
+theorem art5_91_alGegeven : Toestemming.gegeven.vervangbaar = false ∧ Toestemming.geenVerklaring.vervangbaar = true := ⟨rfl, rfl⟩
+
+/-- **Zijn er twee banken ingeschreven, dan moet de eigenaar aan allebei laten betekenen**; staat er niemand ingeschreven, dan hoeft er niets bij de inschrijving te worden overgelegd. -/
+theorem art5_87_beideBanken : let o : Erfpachtopzegging := { grond := .doorErfpachter false, op := Datum.nr ⟨2026, 3, 2⟩, tegen := Datum.nr ⟨2027, 6, 1⟩ }
+    { o with grond := .tekortkoming [] true, betekendAanIngeschrevenen := [some (Datum.nr ⟨2026, 3, 3⟩), none] }.betekendAanAllen = false ∧ ({ o with grond := .tekortkoming [] true }.aanbieding false o.op 0).stukkenVolledig = true := by decide +kernel
+
 end Wetgeving.BurgerlijkWetboek

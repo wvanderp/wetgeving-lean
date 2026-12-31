@@ -180,15 +180,15 @@ def art4_193_geldt (doorFaillissementscurator : Bool) : Bool := !doorFaillisseme
 
 vereist Faillissementswet art "41" voor art4_193_geldt omdat "de curator aanvaardt alleen beneficiair en verwerpt met machtiging van de rechter-commissaris"
 
-/-- Art. 4:193 lid 1–3: hoe een vertegenwoordigde erfgenaam op dag `op` geldt als zijn vertegenwoordiger niets doet: na drie maanden beneficiair. `verlenging`: wanneer die is verleend en tot en met welke dag; zij telt alleen als zij "voor de afloop" is verleend (art. 4:192 lid 2, tweede zin) en maakt de termijn nooit korter. De kantonrechter kan het in het boedelregister laten aantekenen (`Boedelregisterfeit.tijdsverloopVertegenwoordiger`). Voor een curator in een faillissement geldt dit niet. -/
+/-- Art. 4:193 lid 1–3: hoe een vertegenwoordigde erfgenaam op dag `op` geldt als zijn vertegenwoordiger niets doet: na drie maanden beneficiair. `verlengingen`: "een of meer malen", in volgorde, telkens wanneer verleend en tot en met welke dag; elk telt alleen als zij "voor de afloop" van de dan lopende termijn is verleend (art. 4:192 lid 2, tweede zin) en maakt die nooit korter. De kantonrechter kan het in het boedelregister laten aantekenen (`Boedelregisterfeit.tijdsverloopVertegenwoordiger`). Voor een curator in een faillissement geldt dit niet. -/
 @[artikel "4:193" 1, artikel "4:193" 2, artikel "4:193" 3]
-def art4_193_geldtAls (toegekomen : Dag) (verlenging : Option (Dag × Dag)) (op : Dag) (doorFaillissementscurator : Bool := false) : Option Erfkeuze :=
-  if art4_193_geldt doorFaillissementscurator && ((AlgemeneTermijnenwet.einddag toegekomen (.maanden 3)).map fun e => max e (((verlenging.filter (·.1 ≤ e)).map (·.2)).getD e)).any (· < op) then some .beneficiair else none
+def art4_193_geldtAls (toegekomen : Dag) (verlengingen : List (Dag × Dag)) (op : Dag) (doorFaillissementscurator : Bool := false) : Option Erfkeuze :=
+  if art4_193_geldt doorFaillissementscurator && ((AlgemeneTermijnenwet.einddag toegekomen (.maanden 3)).map fun e => verlengingen.foldl (fun t v => if v.1 ≤ t then max t v.2 else t) e).any (· < op) then some .beneficiair else none
 
 /-- **Een kind komt niet door niets te doen met de schulden van opa te zitten**: zuiver aanvaarden kan niet, en als de ouders zwijgen geldt het als beneficiair. Verwerpen mag niet zonder de kantonrechter. -/
-theorem art4_193_kind (m : Bool) (d op : Dag) (v : Option (Dag × Dag)) : art4_193_mag .zuiver m = false ∧ art4_193_mag .verworpen false = false ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) none (Datum.nr ⟨2026, 4, 14⟩) = some .beneficiair ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) none (Datum.nr ⟨2026, 4, 13⟩) = none ∧
-    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 1⟩)) (Datum.nr ⟨2026, 6, 1⟩) = none ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 5, 1⟩, Datum.nr ⟨2026, 6, 1⟩)) (Datum.nr ⟨2026, 5, 10⟩) = some .beneficiair ∧
-    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) (some (Datum.nr ⟨2026, 1, 20⟩, Datum.nr ⟨2026, 2, 1⟩)) (Datum.nr ⟨2026, 4, 13⟩) = none ∧ art4_193_geldtAls d v op true = none ∧
+theorem art4_193_kind (m : Bool) (d op : Dag) (v : List (Dag × Dag)) : art4_193_mag .zuiver m = false ∧ art4_193_mag .verworpen false = false ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [] (Datum.nr ⟨2026, 4, 14⟩) = some .beneficiair ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [] (Datum.nr ⟨2026, 4, 13⟩) = none ∧
+    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [(Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 1⟩)] (Datum.nr ⟨2026, 6, 1⟩) = none ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [(Datum.nr ⟨2026, 5, 1⟩, Datum.nr ⟨2026, 6, 1⟩)] (Datum.nr ⟨2026, 5, 10⟩) = some .beneficiair ∧
+    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) [(Datum.nr ⟨2026, 1, 20⟩, Datum.nr ⟨2026, 2, 1⟩)] (Datum.nr ⟨2026, 4, 13⟩) = none ∧ art4_193_geldtAls d v op true = none ∧
     ({ keuze := some .beneficiair } : Erfgenaamgedrag).metEigenVermogen = false := by refine ⟨rfl, rfl, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, rfl, by decide⟩
 
 /-- Ook een voogd die een gewone erfenis aanneemt, komt niet verder dan beneficiair; een erfenis met lasten vraagt daarbij nog een machtiging (art. 1:345). -/
@@ -447,5 +447,9 @@ theorem art4_192_laatsteDag : ({ termijn := some (70, 100) } : Stilzitten).geldt
 theorem art4_194_zusVerwerpt : (Ontdekking.vergrotendeGebeurtenis 50).alsnogBeneficiair (some 60) 70 71 = false ∧ (Ontdekking.vergrotendeGebeurtenis 65).alsnogBeneficiair (some 60) 70 71 = true ∧
     ({ keuze := .beneficiair, aangroeiDoorVoorwaarde := true, alGekozen := some .zuiver } : Keuzeverklaring).geldig = true ∧ ({ keuze := .beneficiair, aangroeiDoorVoorwaarde := true, alGekozen := some .zuiver, aangroeiAlGekozen := true } : Keuzeverklaring).geldig = false ∧
     ({ keuze := some .beneficiair, uitstelLegitieme := .wettelijkeVerdeling } : Erfgenaamgedrag).beschermd200 true = true := by decide +kernel
+
+/-- Een tweede verlenging, verleend terwijl de eerste nog liep, telt ook. -/
+theorem art4_193_tweemaal : let v := [(Datum.nr ⟨2026, 4, 1⟩, Datum.nr ⟨2026, 6, 1⟩), (Datum.nr ⟨2026, 5, 20⟩, Datum.nr ⟨2026, 9, 1⟩)]
+    art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) v (Datum.nr ⟨2026, 9, 1⟩) = none ∧ art4_193_geldtAls (Datum.nr ⟨2026, 1, 13⟩) v (Datum.nr ⟨2026, 9, 2⟩) = some .beneficiair := by decide +kernel
 
 end Wetgeving.BurgerlijkWetboek

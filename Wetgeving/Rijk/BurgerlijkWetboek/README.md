@@ -659,13 +659,13 @@ Op 31 december 2026: elk lid, door een lezer die de regels niet schreef. De hers
 | 4:34, 4:79–4:92 | 32 | een legaat aan een ander wachtte op het overlijden (4:81 lid 2); een clausule voor wie geen contract had werkte (4:82); beide legitimarissen kregen geen gelijk deel (4:87 lid 3); de polis en het gedeeltelijk uitsluiten (4:91); 4:90 lid 2 gold ook voor de weduwe (4:34) |
 | 4:93–4:114 | 20 | een plaatsvervanger aan boord was altijd bevoegd (4:101); een briefje zonder datum was nietig (4:97); de onderhandse noodwil kende geen getuigen, omstandigheden of vernietigbaarheid (4:104, 4:105 en 4:108) |
 | 4:118–4:141 | 30 | een legaat kwam uit de hele nalatenschap in plaats van uit het erfdeel van de belaste (4:120 lid 2); geldlegaten gaven vruchten (4:124); verzuim (4:125 lid 3); een voorwaardelijk geldlegaat verviel na dertig jaar (4:140 lid 2) |
-| 4:116, 4:142–4:152, 4:182–4:189 | ongeveer 45 | een zuiver aanvaard hebbende erfgenaam blokkeerde of beschikte zonder naar het beheer van de executeur te kijken (4:145); wie de rekening krijgt (4:151); schorsing en ontslag (4:149); aansprakelijkheid met het eigen vermogen (4:184 lid 2) |
-| 4:153–4:181 | ongeveer 40 | de volgorde van rechter en afspraak bij het loon (4:159 lid 2); een mondeling besluit hief het bewind op (4:179 lid 1); verwerping werkte terug (4:177 lid 2) |
-| 4:190–4:201, 4:227–4:233 | ongeveer 35 | wie vereffenaar is naast een benoemde (4:195); beraad en gestelde termijn (4:185 en 4:192); inbreng (4:229–4:233) |
-| 4:202–4:226 | ongeveer 64 | het overschot ging ook van erfgenamen-vereffenaars weg, en bij een wettelijke verdeling telden de kinderen mee (4:226 lid 1); niet elke last deelt mee (4:211 lid 1); een te late schuldeiser kon de erfgenamen niet aanspreken (4:220 lid 2); een uitgestelde legitieme stond op de lijst (4:218 lid 4) |
-| 5:91 lid 3 | 1 | het beding werkte ook tegen de erfpachter zelf en zijn erfgenaam alleen als het in de splitsingsakte stond |
+| 4:116, 4:142–4:152, 4:182–4:189 | ongeveer 45 | wie zuiver aanvaardde, stond voor de hele schuld in en niet voor zijn deel, en een kind bij de wettelijke verdeling was niet beschermd (4:184 lid 2 met 4:14 lid 3); verkopen kon zonder overleg (4:147 lid 2); schorsing had geen gevolg (4:149 lid 2); de rekening als niet zeker is wie erft (4:151) |
+| 4:153–4:181 | ongeveer 40 | de rechter kon het loon altijd aanpassen, en bewindvoerders konden geen andere verdeling afspreken (4:159 lid 2 en 3); een mondeling besluit hief het bewind op (4:179 lid 1) |
+| 4:190–4:201, 4:227–4:233 | ongeveer 35 | naast een benoemde vereffenaar bleven de erfgenamen vereffenaar (4:195); een verlenging kon de termijn korter maken (4:193); aan wie een toegerekende schuld ten goede komt en voor welk bedrag (4:228); inbreng tot een bepaald bedrag (4:229 lid 1) |
+| 4:202–4:226 | ongeveer 64 | een kind dat de spullen niet wilde, liet ze bij de Staat belanden terwijl moeder alles al had (4:226 lid 1); elke last telde als legaat (4:211 lid 1); een te late schuldeiser kon erfgenamen niet aanspreken (4:220 lid 2); een uitgestelde legitieme stond op de lijst (4:218 lid 4) |
+| 5:91 lid 3 | 1 | het beding werkte ook tegenover de erfpachter en zijn erfgenaam niet als het niet in de splitsingsakte stond |
 
-De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, bijna alle ontstaan door het herstel; ook die zijn hersteld.
+De tweede lezing van 4:1 tot en met 4:141 vond nog dertien fouten, die van 4:142 tot en met 4:233 ongeveer dertig en een derde lezing van de laatste wijzigingen nog drie, veel ervan ontstaan door het herstel; ook die zijn hersteld.
 
 ## Boek 5: zakelijke rechten
 

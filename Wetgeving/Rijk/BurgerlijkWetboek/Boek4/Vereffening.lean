@@ -736,7 +736,7 @@ structure Laatverhaal where
 def LateSchuldeiser.verhaal (l : LateSchuldeiser) : Laatverhaal :=
   { boedel := if l.pasNaLijst && decide (l.lijstVerbindend ≤ l.op) then min l.schuld l.nogInBoedel else 0
     erfgenamen := min l.schuld l.bijErfgenamen
-    legataris := if !l.soort.alsLegaat && decide (l.lijstVerbindend ≤ l.op) && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - min l.legatarisWijstAan (l.nogInBoedel + l.bijErfgenamen)) l.legaatUitgekeerd else 0 }
+    legataris := if !l.soort.alsLegaat && decide (l.lijstVerbindend ≤ l.op) && decide (l.op ≤ jarenLater l.lijstVerbindend 3) then min (l.schuld - min l.legatarisWijstAan ((if l.pasNaLijst then l.nogInBoedel else 0) + l.bijErfgenamen)) l.legaatUitgekeerd else 0 }
 
 /-- Wat hij in totaal kan krijgen. -/
 def Laatverhaal.hoogstens (v : Laatverhaal) (schuld : Nat) : Nat := min schuld (v.boedel + v.erfgenamen + v.legataris)
@@ -745,7 +745,7 @@ def Laatverhaal.hoogstens (v : Laatverhaal) (schuld : Nat) : Nat := min schuld (
 theorem art4_220_loodgieter : let l : LateSchuldeiser := { schuld := 3000, soort := .vanErflater, nogInBoedel := 1000, legaatUitgekeerd := 5000, lijstVerbindend := Datum.nr ⟨2024, 5, 1⟩, op := Datum.nr ⟨2027, 5, 1⟩ }
     l.verhaal = ⟨1000, 0, 3000⟩ ∧ l.verhaal.hoogstens 3000 = 3000 ∧ { l with legatarisWijstAan := 1000 }.verhaal = ⟨1000, 0, 2000⟩ ∧ { l with legatarisWijstAan := 9000 }.verhaal = ⟨1000, 0, 2000⟩ ∧ { l with op := Datum.nr ⟨2027, 5, 2⟩ }.verhaal = ⟨1000, 0, 0⟩ ∧
     { l with soort := .legaat }.verhaal = ⟨1000, 0, 0⟩ ∧ { l with nogInBoedel := 0, legaatUitgekeerd := 0, bijErfgenamen := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with op := Datum.nr ⟨2024, 4, 30⟩ }.verhaal = ⟨0, 0, 0⟩ ∧
-    { l with nogInBoedel := 0, bijErfgenamen := 9000, legatarisWijstAan := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with pasNaLijst := false }.verhaal = ⟨0, 0, 3000⟩ := by decide +kernel
+    { l with nogInBoedel := 0, bijErfgenamen := 9000, legatarisWijstAan := 9000 }.verhaal = ⟨0, 3000, 0⟩ ∧ { l with pasNaLijst := false }.verhaal = ⟨0, 0, 3000⟩ ∧ { l with pasNaLijst := false, legatarisWijstAan := 1000 }.verhaal = ⟨0, 0, 3000⟩ := by decide +kernel
 
 /-- Art. 4:220 lid 2, tweede zin: wat late schuldeisers uit de boedel krijgen: "naar gelang zij zich aanmelden", dus wie eerst komt gaat voor, zonder evenredigheid of rang. De lijst staat in volgorde van aanmelding. -/
 @[artikel "4:220" 2]
