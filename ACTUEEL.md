@@ -6,7 +6,7 @@ Vergeleken met de officiële registers op 2026-12-31. De peildatum in `Basis/Loo
 
 | Stand | Regelingen |
 |---|---:|
-| actueel | 293 |
+| actueel | 294 |
 | gewijzigd, regels nakijken | 0 |
 | gewijzigd, onze regels niet geraakt | 0 |
 | vervallen | 10 |
