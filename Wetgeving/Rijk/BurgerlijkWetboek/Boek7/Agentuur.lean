@@ -1,4 +1,5 @@
 import Basis.VerkeerdeVerwijzing
+import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Bemiddeling
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek7.Overeenkomsten
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek3.Verjaring
 import Wetgeving.Rijk.BurgerlijkWetboek.Boek4.WettelijkeVerdeling
@@ -32,9 +33,16 @@ overeenkomsten, "tegen beloning" en "zonder aan deze ondergeschikt te zijn". Ond
 "eventueel" en geen eis. -/
 @[artikel "7:428" 1]
 def art7_428_lid1_agentuur (c : Contract) (bemiddelingBijTotstandkoming : Bool) : Bool :=
-  match c.prestatie with
-  | .werk .dienst inDienst _ => !inDienst && bemiddelingBijTotstandkoming && c.tegenprestatie != .geen
-  | _ => false
+  art7_425_bemiddeling c bemiddelingBijTotstandkoming &&
+    (match c.prestatie with
+    | .werk _ inDienst _ => !inDienst
+    | _ => false)
+
+/-- **Een agentuur zonder ondergeschiktheid is een bemiddelingsovereenkomst van 7:425: een opdracht, tegen loon, met bemiddeling bij de
+totstandkoming. Het verschil met 7:425 is de niet-ondergeschikte rol (in dienst niet) en de eigen omschrijving van 7:428 lid 1 (zie README).** -/
+theorem art7_428_is_bemiddeling (c : Contract) (b : Bool) (h : art7_428_lid1_agentuur c b = true) : art7_425_bemiddeling c b = true := by
+  simp only [art7_428_lid1_agentuur, Bool.and_eq_true] at h
+  exact h.1
 
 /-- Art. 7:428 lid 2: deze afdeling is niet van toepassing op een agentuurovereenkomst waarop de Wet op het financieel toezicht van toepassing is. -/
 @[artikel "7:428" 2]
@@ -48,7 +56,8 @@ inhoud van de agentuurovereenkomst weergeeft. Is er verzocht, dan moet het gesch
 def art7_428_lid3_geschrift (verzoekGedaan geschriftVerstrekt ondertekend inhoudDanGeldend : Bool) : Bool :=
   !verzoekGedaan || (geschriftVerstrekt && ondertekend && inhoudDanGeldend)
 
-/-- **Een agent zonder ondergeschiktheid die tegen loon bemiddelt, heeft een agentuur, geen arbeidsovereenkomst. Een agent in dienst niet.** -/
+/-- **Getalvoorbeelden van 7:428 lid 1: een agent zonder ondergeschiktheid die tegen loon bemiddelt, heeft een agentuur en geen arbeidsovereenkomst; een
+agent in dienst niet. De algemene koppeling met 7:425 staat in `art7_428_is_bemiddeling`.** -/
 theorem art7_428_voorbeelden : art7_428_lid1_agentuur ⟨.werk .dienst false true, .geld⟩ true = true ∧
     art7_428_lid1_agentuur ⟨.werk .dienst true true, .geld⟩ true = false ∧
     art7_428_lid1_agentuur ⟨.werk .dienst false true, .geen⟩ true = false ∧
@@ -95,9 +104,9 @@ de rechter van het deel boven de provisie laat (invoer). Zonder wanverhouding of
 def art7_429_lid4_matiging (kennelijkeWanverhouding : Bool) (bedrag provisie overschotNaMatiging : Nat) : Nat :=
   if kennelijkeWanverhouding && provisie < bedrag then provisie + min (bedrag - provisie) overschotNaMatiging else bedrag
 
-/-- **Een handelsagent stelt zich nooit hoger aansprakelijk dan zijn provisie, tenzij voor één overeenkomst of zijn eigen; de rechter matigt alleen
-het deel boven de provisie.** -/
-theorem art7_429_grenzen : art7_429_lid1_aansprakelijk true false = false ∧ art7_429_lid1_aansprakelijk true true = true ∧
+/-- **Getalvoorbeelden van 7:429 lid 1 tot en met 4. De algemene grenzen staan in `art7_429_lid3_begrensd`, `art7_429_lid3_eigenNaam` en
+`art7_429_lid4_grenzen`.** -/
+theorem art7_429_voorbeelden :art7_429_lid1_aansprakelijk true false = false ∧ art7_429_lid1_aansprakelijk true true = true ∧
     art7_429_lid2_omvang true false = .gegoedheidAlleen ∧ art7_429_lid2_omvang true true = .schriftelijkAnders ∧
     art7_429_lid2_omvang false true = .geenBeding ∧
     art7_429_lid3_maximum 50000 20000 false = 20000 ∧ art7_429_lid3_maximum 50000 20000 true = 50000 ∧
@@ -105,6 +114,22 @@ theorem art7_429_grenzen : art7_429_lid1_aansprakelijk true false = false ∧ ar
     art7_429_lid4_matiging true 50000 20000 25000 = 45000 ∧ art7_429_lid4_matiging true 50000 20000 60000 = 50000 ∧
     art7_429_lid4_matiging false 50000 20000 25000 = 50000 ∧ art7_429_lid4_matiging true 15000 20000 0 = 15000 ∧
     art7_429_lid4_matiging true 50000 20000 0 = 20000 := by decide
+
+/-- **Zonder de uitzondering van lid 3 is de aansprakelijkheid nooit hoger dan de provisie, bij elk bedrag.** -/
+theorem art7_429_lid3_begrensd (voorgesteld provisie : Nat) : art7_429_lid3_maximum voorgesteld provisie false ≤ provisie := by
+  unfold art7_429_lid3_maximum
+  simp only [Bool.false_eq_true, ite_false]
+  exact Nat.min_le_right _ _
+
+/-- **Met de uitzondering (één bepaalde overeenkomst, of eigen naam) blijft het voorgestelde bedrag gelden, bij elk bedrag.** -/
+theorem art7_429_lid3_eigenNaam (voorgesteld provisie : Nat) : art7_429_lid3_maximum voorgesteld provisie true = voorgesteld := rfl
+
+/-- **De rechter matigt alleen het deel boven de provisie: het bedrag blijft tussen de provisie en het oorspronkelijke bedrag, bij elk bedrag, als de
+provisie niet hoger is dan het bedrag.** -/
+theorem art7_429_lid4_grenzen (kennelijk : Bool) (b p o : Nat) (h : p ≤ b) :
+    p ≤ art7_429_lid4_matiging kennelijk b p o ∧ art7_429_lid4_matiging kennelijk b p o ≤ b := by
+  unfold art7_429_lid4_matiging
+  split <;> omega
 
 /-! ## Verplichtingen van de principaal (art. 7:430) -/
 
@@ -187,6 +212,18 @@ def art7_432_lid3_uiterlijk (uitvoeringsbeding derdeKlaar rechtBestaat : Bool) :
 /-- **Een principaal die niet tijdig weigert, heeft de order aanvaard; wie wel tijdig weigert, niet. Het recht op provisie volgt uit 7:431 lid 1,
 niet uit 7:426.** -/
 @[verkeerdeVerwijzing in "7:432" lid 1, staat "7:426", bedoeld "7:431" lid 1]
+theorem art7_432_lid1_te_laat (rol weigertOfVoorbehoud : Bool) (reactieDag uiterlijk : Dag) (h : uiterlijk < reactieDag) :
+    art7_432_lid1_geachtAanvaard rol weigertOfVoorbehoud reactieDag uiterlijk = rol := by
+  have hn : ¬ reactieDag ≤ uiterlijk := Nat.not_le.mpr h
+  cases weigertOfVoorbehoud <;> simp [art7_432_lid1_geachtAanvaard, hn]
+
+/-- **Weigert de principaal op of vóór de uiterste dag, dan telt de order niet als aanvaard.** -/
+theorem art7_432_lid1_op_tijd (rol : Bool) (reactieDag uiterlijk : Dag) (h : reactieDag ≤ uiterlijk) :
+    art7_432_lid1_geachtAanvaard rol true reactieDag uiterlijk = false := by
+  simp [art7_432_lid1_geachtAanvaard, h]
+
+/-- Getalvoorbeelden van 7:432 lid 1: de termijn, de weigering op de uiterste dag en de provisie uit 7:431 lid 1 (zie `art7_432_lid1_te_laat` voor de
+verwijzing). -/
 theorem art7_432_lid1_tijdig : art7_432_lid1_geachtAanvaard true true 5 4 = true ∧ art7_432_lid1_geachtAanvaard true true 3 4 = false ∧
     art7_432_lid1_geachtAanvaard true false 3 4 = true ∧ art7_432_lid1_geachtAanvaard false true 3 4 = false ∧ art7_432_lid1_geachtAanvaard true true 4 4 = false ∧
     art7_431_lid1_recht true true false false false = true := by decide
@@ -259,8 +296,9 @@ opeisbaarheid. -/
 @[artikel "7:434"]
 def art7_434_opeisbaar (opgaveUiterlijk opeisbaarVanaf : Dag) : Bool := opeisbaarVanaf ≤ opgaveUiterlijk
 
-/-- **De opgave is tijdig tot het einde van de maand na de periode, en de provisie is uiterlijk op die dag opeisbaar. Na een periode die op 31 januari
-2027 eindigt, is de deadline 28 februari 2027 (geen schrikkeljaar); na 31 december 2027 is het 31 januari 2028.** -/
+/-- **Getalvoorbeelden van de deadline van 7:433 lid 1: na een periode die op 31 januari 2027 eindigt, is de opgave uiterlijk 28 februari 2027 (geen
+schrikkeljaar); na 31 december 2027 is dat 31 januari 2028; na 30 november 2027 31 december 2027. Ook de opgave op de deadline is tijdig, de dag erna
+niet. `art7_433_lid1_uiterlijk` rekent de kalendermaand uit; de algemene regel staat in die definitie.** -/
 theorem art7_433_kalender : art7_433_lid1_uiterlijk (Datum.nr ⟨2027, 1, 31⟩) = Datum.nr ⟨2027, 2, 28⟩ ∧
     art7_433_lid1_uiterlijk (Datum.nr ⟨2027, 12, 31⟩) = Datum.nr ⟨2028, 1, 31⟩ ∧
     art7_433_lid1_uiterlijk (Datum.nr ⟨2027, 11, 30⟩) = Datum.nr ⟨2027, 12, 31⟩ ∧
@@ -482,9 +520,19 @@ def art7_441_lid2_verminderen (som : Nat) (teHoog : Bool) (verminderdTot : Nat) 
 @[artikel "7:441" 3]
 def art7_441_lid3_volledig (kiestVolledigeSchade omvangBewezen : Bool) : Bool := !kiestVolledigeSchade || omvangBewezen
 
-/-- **Schadeplicht geeft een som gelijk aan de beloning over de resterende tijd, nooit meer dan die; zonder schadeplicht niets. De volledige schade
-moet bewezen worden.** -/
-theorem art7_441_voorbeelden : art7_441_lid1_som true 100000 = 100000 ∧ art7_441_lid1_som false 100000 = 0 ∧
+/-- **De som is nooit meer dan de beloning over de resterende tijd, bij elk bedrag.** -/
+theorem art7_441_lid1_begrensd (schadeplichtig : Bool) (beloning : Nat) : art7_441_lid1_som schadeplichtig beloning ≤ beloning := by
+  unfold art7_441_lid1_som
+  split <;> omega
+
+/-- **De rechter kan de som alleen verlagen: het bedrag na lid 2 is nooit hoger dan de som, bij elk bedrag en elke vermindering.** -/
+theorem art7_441_lid2_begrensd (som : Nat) (teHoog : Bool) (verminderdTot : Nat) : art7_441_lid2_verminderen som teHoog verminderdTot ≤ som := by
+  unfold art7_441_lid2_verminderen
+  split <;> omega
+
+/-- **Getalvoorbeelden van 7:441: schadeplicht geeft de beloning over de resterende tijd en zonder schadeplicht niets; de rechter kan de som verlagen,
+en de volledige schade vergt bewijs van de omvang. De algemene grenzen staan in `art7_441_lid1_begrensd` en `art7_441_lid2_begrensd`.** -/
+theorem art7_441_voorbeelden :art7_441_lid1_som true 100000 = 100000 ∧ art7_441_lid1_som false 100000 = 0 ∧
     art7_441_lid1_som (art7_439_lid1_schadeplichtig true false true true) 50000 = 0 ∧
     art7_441_lid1_som (art7_439_lid1_schadeplichtig true false false true) 50000 = 50000 ∧
     art7_441_lid2_verminderen 100000 true 60000 = 60000 ∧ art7_441_lid2_verminderen 100000 false 60000 = 100000 ∧
@@ -536,23 +584,43 @@ def art7_443_lid2_duur (eindeOvereenkomst eindeBeding : Dag) : Bool := eindeBedi
 /-- Art. 7:443 lid 3: de principaal kan aan het beding geen rechten ontlenen als de overeenkomst is geëindigd (a) door zijn beëindiging zonder
 toestemming en zonder inachtneming van de termijn en zonder dringende reden; (b) door de beëindiging van de handelsagent wegens een dringende,
 onverwijld gemelde reden waarvoor de principaal een verwijt treft; (c) door een rechterlijke uitspraak op omstandigheden waarvoor de principaal een
-verwijt treft. De drie argumenten zijn de uitkomst van art. 7:439 lid 1 (a), art. 7:439 lid 3 (b) en art. 7:440 lid 2 (c). -/
+verwijt treft. Argumenten: `principaalZonderReden` is (a), de uitkomst van art. 7:439 lid 1. Voor (b) zijn `agentDringend`, `onverwijldMedegedeeld`
+en `verwijtPrincipaal` alle drie nodig: de dringende reden moet onverwijld aan de principaal zijn gemeld, en de principaal moet een verwijt treffen.
+`rechterVerwijtPrincipaal` is (c), de uitkomst van art. 7:440 lid 2. -/
 @[artikel "7:443" 3]
-def art7_443_lid3_geenRechten (a b c : Bool) : Bool := a || b || c
+def art7_443_lid3_geenRechten (principaalZonderReden agentDringend onverwijldMedegedeeld verwijtPrincipaal rechterVerwijtPrincipaal : Bool) : Bool :=
+  principaalZonderReden || (agentDringend && onverwijldMedegedeeld && verwijtPrincipaal) || rechterVerwijtPrincipaal
 
 /-- Art. 7:443 lid 4: de rechter kan, op verzoek van de handelsagent, het beding geheel of gedeeltelijk teniet doen, als de handelsagent er in verhouding
 tot het te beschermen belang van de principaal onbillijk door wordt benadeeld. -/
 @[artikel "7:443" 4]
 def art7_443_lid4_tenietDoen (verzoekHandelsagent onbillijkBenadeeld : Bool) : Bool := verzoekHandelsagent && onbillijkBenadeeld
 
+/-- **Een beding loopt nooit langer dan twee jaar na het einde van de overeenkomst: op de dag twee jaar later nog wel, één dag later niet.** -/
+theorem art7_443_lid2_twee_jaar (e : Dag) :
+    art7_443_lid2_duur e (jarenLater e 2) = true ∧ art7_443_lid2_duur e (jarenLater e 2 + 1) = false := by
+  unfold art7_443_lid2_duur
+  exact ⟨decide_eq_true (Nat.le_refl _), decide_eq_false (Nat.not_succ_le_self _)⟩
+
+/-- **Een dringende reden die niet onverwijld aan de principaal is gemeld, geeft de principaal bij de handelsagent geen beroep op het beding (lid 3
+onder b), wat het verwijt ook is. Met de onverwijlde mededeling en een verwijt van de principaal wel, en dan is het de uitkomst van 7:439 lid 3.** -/
+theorem art7_443_lid3_onverwijld : (∀ d v : Bool, art7_443_lid3_geenRechten false d false v false = false) ∧
+    art7_443_lid3_geenRechten false true true true false = art7_439_lid3_wederpartijSchadeplichtig true true ∧
+    art7_443_lid3_geenRechten false true true true false = true ∧
+    art7_443_lid3_geenRechten false true false true false = false ∧
+    art7_443_lid3_geenRechten false true true false false = false ∧
+    art7_443_lid3_geenRechten true false false false false = true ∧
+    art7_443_lid3_geenRechten false false false false true = true ∧
+    art7_443_lid3_geenRechten false false false false (art7_440_lid2_schadeplicht true true) = true := by decide
+
 /-- Art. 7:444: rechtsvorderingen op grond van art. 7:439 en 7:440 verjaren door verloop van één jaar na het feit dat de vordering deed ontstaan.
 Het is de termijn van Boek 3 die de dag van het feit niet meetelt. Stuiting is niet gemodelleerd. -/
 @[artikel "7:444"]
 def art7_444_verjaard (feit op : Dag) : Bool := isVerjaard (some ({ feit := feit, jaren := 1 } : Verjaringstermijn).laatsteDag) op
 
-/-- **Een klantenvergoeding is er niet bij beëindiging door de agent zonder rechtvaardiging, of bij een overdracht volgens afspraak; de principaal die
-het beëindigt om de agent, zonder dringende reden van de agent, betaalt haar wel. Het concurrentiebeding geldt ten hoogste twee jaar, en de rechter
-kan het teniet doen als het onbillijk is.** -/
+/-- **Getalvoorbeelden van 7:442 lid 1 en lid 4: geen klantenvergoeding als de agent zonder rechtvaardiging beëindigt, als de principaal wegens een
+dringende reden die aan de agent te wijten is beëindigt, of bij overdracht volgens afspraak; wel als de agent nieuwe klanten bracht en de principaal
+ze nog wil houden. De duur van het concurrentiebeding staat in `art7_443_lid2_twee_jaar`.** -/
 theorem art7_442_voorbeelden : art7_442_lid1_recht true true true = true ∧ art7_442_lid1_recht true true false = false ∧
     art7_442_lid1_recht true false true = false ∧
     art7_442_lid2_maximum 500000 300000 = 300000 ∧ art7_442_lid2_maximum 200000 300000 = 200000 ∧
@@ -569,9 +637,6 @@ theorem art7_442_voorbeelden : art7_442_lid1_recht true true true = true ∧ art
     art7_443_lid1_geldig true false true = false ∧
     art7_443_lid2_duur (Datum.nr ⟨2027, 1, 1⟩) (Datum.nr ⟨2029, 1, 1⟩) = true ∧
     art7_443_lid2_duur (Datum.nr ⟨2027, 1, 1⟩) (Datum.nr ⟨2029, 1, 2⟩) = false ∧
-    art7_443_lid3_geenRechten (art7_439_lid1_schadeplichtig true false false true) false false = true ∧
-    art7_443_lid3_geenRechten false (art7_439_lid3_wederpartijSchadeplichtig true true) false = true ∧
-    art7_443_lid3_geenRechten false false false = false ∧
     art7_443_lid4_tenietDoen true true = true ∧ art7_443_lid4_tenietDoen false true = false ∧
     art7_443_lid4_tenietDoen true false = false ∧
     art7_444_verjaard (Datum.nr ⟨2026, 3, 1⟩) (Datum.nr ⟨2027, 3, 1⟩) = false ∧

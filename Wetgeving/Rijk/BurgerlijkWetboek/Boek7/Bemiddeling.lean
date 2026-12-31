@@ -8,7 +8,7 @@ Bron: BWBR0005290, toestand 9 december 2026.
 
 De bemiddelingsovereenkomst is een overeenkomst van opdracht (art. 7:425, met art. 7:400 lid 1 uit `Overeenkomsten.lean`). De tussenpersoon
 heeft recht op loon zodra zijn bemiddeling tot een overeenkomst heeft geleid (art. 7:426 lid 1). Art. 7:427 past de regels van de lastgeving
-over meldplicht en belangenconflict (art. 7:417 en 7:418, uit `Lastgeving.lean`) toe op de tussenpersoon.
+over toestemming, loon en belangenconflict (art. 7:417 lid 1 tot en met 4 en art. 7:418, uit `Lastgeving.lean`) toe op de tussenpersoon.
 
 Open normen ("tussenpersoon", "bemiddeling", "tot stand gekomen", "niet aan hem toe te rekenen", "gelijkgesteld", "nauwkeurig") zijn invoer.
 -/
@@ -76,6 +76,20 @@ def art7_427_418_geenLoon (tussenpersoonRelatie werktVoorWederpartij belangBijTo
   tussenpersoonRelatie &&
     art7_418_lid2_geenLoon (art7_418_lid1_meldplicht belangBijTotstandkoming werktVoorWederpartij inhoudNauwkeurig) gemeld
 
+/-- Art. 7:427, met art. 7:417 lid 2: de toestemming van een consument-opdrachtgever is nodig voor de tussenpersoon die tevens voor de wederpartij
+werkt. `opdrachtgeverConsument`: de opdrachtgever is een natuurlijk persoon als bedoeld in art. 7:408 lid 3. Het resultaat is `true` als de regel
+is nageleefd (zonder tussenpersoonsrelatie of zonder dubbel werk is er niets te toetsen). -/
+@[artikel "7:427"]
+def art7_427_417lid2_toestemming (tussenpersoonRelatie werktVoorWederpartij opdrachtgeverConsument schriftelijkeToestemming : Bool) : Bool :=
+  !tussenpersoonRelatie || art7_417_lid2_toestemming werktVoorWederpartij opdrachtgeverConsument schriftelijkeToestemming
+
+/-- Art. 7:427, met art. 7:417 lid 4: is de opdrachtgever een consument en gaat de tussenpersoon over de koop, verkoop, huur of verhuur van een
+onroerende zaak, dan heeft hij geen recht op loon. Lezing zoals bij 7:417 lid 4: de consument is de koper of huurder. Het resultaat is `true`
+als hij zijn loon verliest. -/
+@[artikel "7:427"]
+def art7_427_417lid4_geenLoon (tussenpersoonRelatie opdrachtgeverConsument onroerendeKoopOfHuur : Bool) : Bool :=
+  tussenpersoonRelatie && art7_417_lid4_geenLoon opdrachtgeverConsument onroerendeKoopOfHuur
+
 /-- **Een tussenpersoon die voor de wederpartij werkt en niet nauwkeurig optreedt, verliest zijn loon (417 lid 3); een nauwkeurige inhoud niet.** Een
 tussenpersoon met een eigen belang die niet meldt, verliest zijn loon (418 lid 2), en niet wanneer hij meldt of voor de wederpartij werkt. Zonder
 tussenpersoonsrelatie gebeurt niets. -/
@@ -85,5 +99,20 @@ theorem art7_427_voorbeelden : art7_427_417_inStrijd true true false = true ∧ 
     art7_417_lid3_loon (art7_427_417_inStrijd true false false) 100000 = 100000 ∧
     art7_427_418_geenLoon true false true false false = true ∧ art7_427_418_geenLoon true false true false true = false ∧
     art7_427_418_geenLoon true true true false false = false ∧ art7_427_418_geenLoon false false true false false = false := by decide
+
+/-- **Een tussenpersoon die voor de wederpartij werkt, heeft de toestemming van een consument-opdrachtgever nodig, anders verliest hij zijn loon
+(417 lid 2 en 3). Bij een consument-opdrachtgever en een onroerende koop of huur heeft hij geen loon (417 lid 4).** -/
+theorem art7_427_417_lid2_lid4 : art7_427_417lid2_toestemming true true true false = false ∧
+    art7_427_417lid2_toestemming true true true true = true ∧ art7_427_417lid2_toestemming true true false false = true ∧
+    art7_427_417lid2_toestemming true false true false = true ∧ art7_427_417lid2_toestemming false true true false = true ∧
+    art7_417_lid3_loon (!art7_427_417lid2_toestemming true true true false) 100000 = 0 ∧
+    art7_427_417lid4_geenLoon true true true = true ∧ art7_427_417lid4_geenLoon true false true = false ∧
+    art7_427_417lid4_geenLoon false true true = false := by decide
+
+/-- **Zonder de toestemming van 417 lid 2 is het loon nul, bij elk bedrag.** -/
+theorem art7_427_toestemming_verlies (loon : Nat) (h : art7_427_417lid2_toestemming true true true false = false) :
+    art7_417_lid3_loon (!art7_427_417lid2_toestemming true true true false) loon = 0 := by
+  rw [h]
+  simp [art7_417_lid3_loon]
 
 end Wetgeving.BurgerlijkWetboek
